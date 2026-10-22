@@ -2554,9 +2554,30 @@ its derivative and variation from the actual real parameter are bounded
 by `16*M` and `16*M*norm(z)`, respectively. The generic dispersion
 perturbation estimate is in
 [ComplexLatticeDispersion.lean](../../Analysis/ComplexLatticeDispersion.lean).
-These local Gaussian continuation estimates do not yet establish a uniform
-analytic bound for the full physical precision or spatial conditional
-inverse decay. They do not assert nonlinear higher-response control.
+The same module now continues the full pole-cleared precision. Define
+`nz(R,M,a)=min(R/2,a*R/(8*M))`,
+`H=exp(1/4)^10+81*M`,
+`r0=min(nz(1/4,exp(1/4),1/2),nz(1/4,H,1/1024))` and
+`A=65536*(1+663552*M)`. Then `rho=nz(r0,A,1/132)>0` is fixed before
+volume, finite depth, compatible unit roots, character and coordinate.
+On each coordinate disc `norm(z)<=rho`, the diagonal denominators have
+norm at least `1/2048`, the cleared gauge factor has norm at least `1/264`,
+and every precision entry has norm at most `10^10`. The entries are
+holomorphic inside the disc, with order-k response bounded by
+`k!*10^10/(rho/2)^k` and half-disc variation bounded by
+`(4*10^10/rho)*norm(z)`.
+
+`continuedParameter_actual` identifies the complete continued parameter
+with the actual diagonal flow at all unit perturbations.
+`continuedPrecision_actual` identifies the matrix on nearby unit phases
+whenever the perturbed coarse covariant gradient is nonzero; it does not
+merely compare values at the base point. The generic Cauchy and
+nonvanishing estimates are in
+[HolomorphicDiskBounds.lean](../../Analysis/HolomorphicDiskBounds.lean).
+Global periodic character transport, the remaining resonant operator
+identifications and spatial conditional inverse decay are separate
+obligations. No nonlinear higher-response or Haar reserve bound follows
+from these Gaussian estimates.
 
 The exact temporal alias formulas are in
 [SU2WilsonAveragedTemporal.lean](SU2WilsonAveragedTemporal.lean).

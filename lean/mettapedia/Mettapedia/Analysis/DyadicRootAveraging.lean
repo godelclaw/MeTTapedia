@@ -1,3 +1,4 @@
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Complex.Order
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
@@ -21,6 +22,9 @@ no branch continuity or complex analyticity is assumed or asserted.
 For nonzero complex phases, pairing a filter with the reciprocal phase
 gives exact binary norm identities. Compatible radial bounds telescope
 through depth, rather than accumulating an independent loss at each step.
+The perturbation `q_k*exp(t/2^k)` has an entire normalized filter bounded
+by `exp(delta)` when `norm(t)<=delta`, uniformly in depth. Its exact
+gradient identity continues to complex momentum.
 -/
 
 set_option autoImplicit false
@@ -202,5 +206,134 @@ lemma radialProduct_le (R : ℕ → ℝ) (hR : ∀k,1≤R k) (hs : ∀k,(R (k+1)
   have h:=mul_le_mul_of_nonneg_left (hR J) hp
   rw [mul_one,radialProduct_mul R hs J] at h
   exact h
+
+def radialRadius (δ : ℝ) (k : ℕ) : ℝ:=Real.exp (δ/(2:ℝ)^k)
+
+lemma radialRadius_ge_one {δ : ℝ} (hδ : 0≤δ) (k : ℕ) : 1≤radialRadius δ k := by
+  rw [radialRadius,Real.one_le_exp_iff]
+  positivity
+
+lemma radialRadius_square (δ : ℝ) (k : ℕ) : (radialRadius δ (k+1))^2=radialRadius δ k := by
+  unfold radialRadius
+  rw [←Real.exp_nat_mul]
+  congr 1
+  norm_num only [Nat.cast_ofNat]
+  rw [pow_succ]
+  field_simp
+
+def perturbedPhase (q : ℕ → ℂ) (t : ℂ) (k : ℕ) : ℂ:=q k*Complex.exp (t/(2:ℂ)^k)
+
+def continuedFilter (q : ℕ → ℂ) (t : ℂ) (J : ℕ) : ℂ:=filter (perturbedPhase q t) J
+
+lemma perturbedPhase_zero (q : ℕ → ℂ) : perturbedPhase q 0=q := by
+  funext k
+  simp [perturbedPhase]
+
+lemma perturbedPhase_reciprocal (q : ℕ → ℂ) (t : ℂ) (k : ℕ) :
+    perturbedPhase (fun j=>(q j)⁻¹) (-t) k=(perturbedPhase q t k)⁻¹ := by
+  unfold perturbedPhase
+  rw [mul_inv,←Complex.exp_neg,neg_div]
+
+lemma continuedFilter_zero (q : ℕ → ℂ) (J : ℕ) : continuedFilter q 0 J=filter q J := by
+  rw [continuedFilter,perturbedPhase_zero]
+
+lemma perturbedPhase_square (q : ℕ → ℂ) (hq : ∀k,q (k+1)^2=q k) (t : ℂ) (k : ℕ) :
+    perturbedPhase q t (k+1)^2=perturbedPhase q t k := by
+  unfold perturbedPhase
+  rw [mul_pow,hq,←Complex.exp_nat_mul]
+  congr 2
+  rw [pow_succ]
+  field_simp
+  ring
+
+/-- No independent radial loss is paid at every scale. -/
+theorem continuedFilter_norm_le (q : ℕ → ℂ) (hunit : ∀k,‖q k‖=1)
+    {δ : ℝ} (hδ : 0≤δ) {t : ℂ} (ht : ‖t‖≤δ) (J : ℕ) :
+    ‖continuedFilter q t J‖≤Real.exp δ := by
+  have hn (k : ℕ) : ‖perturbedPhase q t k‖≤radialRadius δ k := by
+    rw [perturbedPhase,norm_mul,hunit,one_mul]
+    have hb : ‖t/(2:ℂ)^k‖≤δ/(2:ℝ)^k := by
+      simp only [norm_div,norm_pow,Complex.norm_ofNat]
+      exact div_le_div_of_nonneg_right ht (by positivity)
+    exact (Complex.norm_exp_le_exp_norm _).trans (Real.exp_le_exp.mpr hb)
+  have hstep (k : ℕ) : ‖(1+perturbedPhase q t k)/2‖≤radialRadius δ k := by
+    rw [norm_div]
+    norm_num only [Complex.norm_ofNat]
+    apply (div_le_iff₀ (by norm_num : (0:ℝ)<2)).mpr
+    have hh:=norm_add_le (1:ℂ) (perturbedPhase q t k)
+    rw [norm_one] at hh
+    linarith [hn k,radialRadius_ge_one hδ k]
+  calc
+    _=∏k∈range J,‖(1+perturbedPhase q t (k+1))/2‖:=by rw [continuedFilter,filter,norm_prod]
+    _≤radialProduct (radialRadius δ) J:=prod_le_prod (fun _ _=>norm_nonneg _) (fun k _=>hstep (k+1))
+    _≤radialRadius δ 0:=radialProduct_le _ (radialRadius_ge_one hδ) (radialRadius_square δ) J
+    _=Real.exp δ:=by simp [radialRadius]
+
+lemma differentiable_continuedFilter (q : ℕ → ℂ) (J : ℕ) :
+    Differentiable ℂ (fun t=>continuedFilter q t J) := by
+  unfold continuedFilter filter perturbedPhase
+  fun_prop
+
+/-- The exact coarse gradient is preserved also at complex momentum. -/
+theorem continuedFilter_gradient (q : ℕ → ℂ) (hq : ∀k,q (k+1)^2=q k) (t : ℂ) (J : ℕ) :
+    (2:ℂ)^J*continuedFilter q t J*(perturbedPhase q t J-1)=q 0*Complex.exp t-1 := by
+  have h:=filter_gradient J (perturbedPhase q t) (perturbedPhase_square q hq t)
+  simpa only [continuedFilter,perturbedPhase,pow_zero,div_one] using h
+
+lemma filter_inverse (q : ℕ → ℂ) (hunit : ∀k,‖q k‖=1) (J : ℕ) :
+    filter (fun k=>(q k)⁻¹) J=star (filter q J) := by
+  unfold filter
+  simp_rw [Complex.inv_eq_conj (hunit _)]
+  simp only [Complex.star_def,map_prod,map_div₀,map_add,map_one,map_ofNat]
+
+lemma continuedFilter_zero_lower (q : ℕ → ℂ) (hunit : ∀k,‖q k‖=1)
+    (hq : ∀k,q (k+1)^2=q k) (hprincipal : ∀k,0≤(q (k+1)).re) (J : ℕ) :
+    1/2≤‖continuedFilter q 0 J‖ := by
+  rw [continuedFilter_zero]
+  nlinarith [(filter_sq_bounds J q hunit hq hprincipal).1,norm_nonneg (filter q J)]
+
+def rescaledGradient (q : ℕ → ℂ) (t : ℂ) (J : ℕ) : ℂ:=
+  (2:ℂ)^J*(perturbedPhase q t J-1)
+
+lemma rescaledGradient_zero (q : ℕ → ℂ) (J : ℕ) :
+    rescaledGradient q 0 J=(2:ℂ)^J*(q J-1) := by simp [rescaledGradient,perturbedPhase]
+
+lemma differentiable_rescaledGradient (q : ℕ → ℂ) (J : ℕ) :
+    Differentiable ℂ (fun t=>rescaledGradient q t J) := by
+  unfold rescaledGradient perturbedPhase
+  fun_prop
+
+lemma rescaledGradient_sub (q : ℕ → ℂ) (t : ℂ) (J : ℕ) :
+    rescaledGradient q t J-rescaledGradient q 0 J=
+      (2:ℂ)^J*q J*(Complex.exp (t/(2:ℂ)^J)-1) := by
+  rw [rescaledGradient_zero,rescaledGradient,perturbedPhase]
+  ring
+
+lemma rescaledGradient_variation (q : ℕ → ℂ) (hunit : ∀k,‖q k‖=1)
+    {t : ℂ} (ht : ‖t‖≤1) (J : ℕ) :
+    ‖rescaledGradient q t J-rescaledGradient q 0 J‖≤2*‖t‖ := by
+  have hz : ‖t/(2:ℂ)^J‖≤1 := by
+    simp only [norm_div,norm_pow,Complex.norm_ofNat]
+    apply (div_le_iff₀ (by positivity : (0:ℝ)<2^J)).mpr
+    nlinarith [one_le_pow₀ (by norm_num : (1:ℝ)≤2) (n:=J)]
+  have hb:=Complex.norm_exp_sub_one_le hz
+  rw [rescaledGradient_sub,norm_mul,norm_mul,norm_pow,hunit]
+  norm_num only [Complex.norm_ofNat,mul_one]
+  calc
+    _≤(2:ℝ)^J*(2*‖t/(2:ℂ)^J‖):=mul_le_mul_of_nonneg_left hb (by positivity)
+    _=2*‖t‖:=by rw [norm_div,norm_pow];norm_num only [Complex.norm_ofNat];field_simp
+
+lemma continuedFilter_mul_rescaledGradient (q : ℕ → ℂ) (hq : ∀k,q (k+1)^2=q k) (t : ℂ) (J : ℕ) :
+    continuedFilter q t J*rescaledGradient q t J=q 0*Complex.exp t-1 := by
+  have h:=continuedFilter_gradient q hq t J
+  rw [rescaledGradient]
+  calc
+    _=(2:ℂ)^J*continuedFilter q t J*(perturbedPhase q t J-1):=by ring
+    _=_:=h
+
+lemma rescaledGradient_inverse_zero (q : ℕ → ℂ) (hunit : ∀k,‖q k‖=1) (J : ℕ) :
+    rescaledGradient (fun k=>(q k)⁻¹) 0 J=star (rescaledGradient q 0 J) := by
+  rw [rescaledGradient_zero,rescaledGradient_zero,Complex.inv_eq_conj (hunit J)]
+  simp only [Complex.star_def,map_mul,map_sub,map_pow,map_ofNat,map_one]
 
 end Mettapedia.Analysis.DyadicRootAveraging

@@ -1,10 +1,9 @@
 import Mettapedia.Analysis.ComplexLatticeDispersion
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedGaussianPrecision
-import Mathlib.Analysis.Complex.Liouville
-import Mathlib.Analysis.Calculus.MeanValue
+import Mettapedia.Analysis.HolomorphicDiskBounds
 
 /-!
-# Uniform analytic regular part of the actual averaged Gaussian reference
+# Uniform analytic bounds for the actual averaged Gaussian precision
 
 Keep the real principal alias selected by the actual finite-character
 recursion. Perturb each coarse covariant momentum by a complex parameter
@@ -29,9 +28,23 @@ at most `16*M` and the variation from the actual real parameter is at most
 
 The retained alias is held fixed during this local continuation. The
 canonical branch can change between base points; no globally continuous
-principal choice is assumed. These are Gaussian regular-part estimates,
-not yet an analytic bound for the complete physical precision, spatial
-conditional inverse decay, or nonlinear Haar response control. Physical
+principal choice is assumed.
+
+The pole-cleared complete precision also has an explicit positive complex
+radius independent of volume, depth and compatible unit roots. The diagonal
+denominators have norm at least `1/2048`, and the cleared gauge factor has
+norm at least `1/264`. Each precision entry is bounded by `10^10` and is
+holomorphic in every momentum coordinate on that radius. Its order-k
+response is at most `k!*10^10/(precisionRadius/2)^k`.
+
+The continued complete parameter equals the actual diagonal transport at
+all unit perturbations. On the precision disc this gives equality of the
+continued matrix with the actual pointwise `precisionFamily` whenever the
+perturbed coarse covariant gradient is nonzero. This agreement throughout
+nearby physical phases is stronger than equality only at the base point.
+
+Global periodic character transport, spatial conditional inverse decay
+and nonlinear Haar response bounds remain separate obligations. Physical
 harmonic modes remain separate from the algebraic bare inverse convention.
 -/
 
@@ -49,6 +62,7 @@ open SU2WilsonAveragedGaugeCoordinates SU2WilsonAveragedGaugePropagator
 open SU2WilsonAveragedPropagatorChain SU2WilsonAveragedGaussianNoise
 open SU2WilsonAveragedGaussianRemainder SU2WilsonAveragedTemporal
 open SU2WilsonAveragedGaussianPrecision
+open Mettapedia.Analysis
 open Mettapedia.Analysis.DyadicRootAveraging
 open Mettapedia.Analysis.ComplexLatticeDispersion
 
@@ -270,20 +284,6 @@ lemma perturbedRoots_ne_zero (u : ℕ → Fin 4 → ℂ) (hunit : ∀k μ,‖u k
   have hn:=hunit k μ
   rw [he,norm_zero] at hn
   norm_num at hn
-
-def radialRadius (δ : ℝ) (k : ℕ) : ℝ:=Real.exp (δ/(2:ℝ)^k)
-
-lemma radialRadius_ge_one {δ : ℝ} (hδ : 0≤δ) (k : ℕ) : 1≤radialRadius δ k := by
-  rw [radialRadius,Real.one_le_exp_iff]
-  positivity
-
-lemma radialRadius_square (δ : ℝ) (k : ℕ) : (radialRadius δ (k+1))^2=radialRadius δ k := by
-  unfold radialRadius
-  rw [←Real.exp_nat_mul]
-  congr 1
-  norm_num only [Nat.cast_ofNat]
-  rw [pow_succ]
-  field_simp
 
 lemma perturbedRoots_norm_bound (u : ℕ → Fin 4 → ℂ) (hunit : ∀k μ,‖u k μ‖=1)
     (t : Fin 4 → ℂ) {δ : ℝ} (ht : ∀μ,‖t μ‖≤δ) (k : ℕ) (μ : Fin 4) :
@@ -734,43 +734,21 @@ theorem continuedRegularPart_iteratedDeriv_bound (n : ℕ) (u : ℕ → Fin 4 �
     (j : ℕ) (ψ : AddChar (Site 4 n) ℂ) (μ ν : Fin 4) (k : ℕ) :
     ‖iteratedDeriv k (fun z=>continuedRegularPart n u (coordinatePerturb ν z) j ψ μ) 0‖≤
       (k.factorial:ℝ)*regularMajorant*8^k := by
-  have hd:=differentiableOn_continuedRegularPart n u hunit hu j ψ μ ν
-  have hsub : Metric.closedBall (0:ℂ) (1/8)⊆Metric.ball 0 (1/4) := by
-    intro z hz
-    have hz' : ‖z‖≤1/8:=by simpa only [Metric.mem_closedBall,dist_zero_right] using hz
-    simp only [Metric.mem_ball,dist_zero_right]
-    linarith
-  have hb:=Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le k
-    (by norm_num : (0:ℝ)<1/8) (hd.diffContOnCl_ball hsub)
-    (fun z hz=>continuedRegularPart_norm_le n u hunit hu _
-      (coordinatePerturb_norm (by
-        have hz' : ‖z‖=1/8:=by simpa only [Metric.mem_sphere,dist_zero_right] using hz
-        linarith) ν) j ψ μ)
+  have hb:=HolomorphicDiskBounds.iteratedDeriv_bound _ (by norm_num : (0:ℝ)<1/4)
+    (differentiableOn_continuedRegularPart n u hunit hu j ψ μ ν)
+    (fun z hz=>continuedRegularPart_norm_le n u hunit hu _ (coordinatePerturb_norm hz ν) j ψ μ) k
+  norm_num only [show (1/4:ℝ)/2=1/8 by ring] at hb
   simpa only [regularMajorant,one_div,inv_pow,div_inv_eq_mul] using hb
-
-private lemma norm_lt_quarter_of_near {x y : ℂ} (hx : ‖x‖≤1/8) (hy : ‖y-x‖≤1/16) :
-    ‖y‖<1/4 := by
-  have h : ‖y‖≤‖y-x‖+‖x‖:=by simpa only [sub_add_cancel] using norm_add_le (y-x) x
-  linarith
 
 /-- Uniform first response throughout the inner disc. -/
 theorem continuedRegularPart_deriv_bound (n : ℕ) (u : ℕ → Fin 4 → ℂ)
     (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
     (j : ℕ) (ψ : AddChar (Site 4 n) ℂ) (μ ν : Fin 4) {z : ℂ} (hz : ‖z‖≤1/8) :
     ‖deriv (fun w=>continuedRegularPart n u (coordinatePerturb ν w) j ψ μ) z‖≤16*regularMajorant := by
-  have hd:=differentiableOn_continuedRegularPart n u hunit hu j ψ μ ν
-  have hsub : Metric.closedBall z (1/16)⊆Metric.ball 0 (1/4) := by
-    intro w hw
-    simp only [Metric.mem_ball,dist_zero_right]
-    apply norm_lt_quarter_of_near hz
-    simpa only [Metric.mem_closedBall,dist_eq_norm] using hw
-  have hb:=Complex.norm_deriv_le_of_forall_mem_sphere_norm_le
-    (by norm_num : (0:ℝ)<1/16) (hd.diffContOnCl_ball hsub)
-    (fun w hw=>continuedRegularPart_norm_le n u hunit hu _
-      (coordinatePerturb_norm (by
-        apply le_of_lt (norm_lt_quarter_of_near hz _)
-        have hh : ‖w-z‖=1/16:=by simpa only [Metric.mem_sphere,dist_eq_norm] using hw
-        exact hh.le) ν) j ψ μ)
+  have hb:=HolomorphicDiskBounds.deriv_bound _ (by norm_num : (0:ℝ)<1/4)
+    (differentiableOn_continuedRegularPart n u hunit hu j ψ μ ν)
+    (fun z hz=>continuedRegularPart_norm_le n u hunit hu _ (coordinatePerturb_norm hz ν) j ψ μ)
+    (show ‖z‖≤(1/4:ℝ)/2 by norm_num only [show (1/4:ℝ)/2=1/8 by ring];exact hz)
   dsimp only [regularMajorant]
   linarith
 
@@ -780,20 +758,1018 @@ theorem continuedRegularPart_sub_norm_le (n : ℕ) (u : ℕ → Fin 4 → ℂ)
     (j : ℕ) (ψ : AddChar (Site 4 n) ℂ) (μ ν : Fin 4) {z : ℂ} (hz : ‖z‖≤1/8) :
     ‖continuedRegularPart n u (coordinatePerturb ν z) j ψ μ-fullRemainder n 4 u j ψ μ‖≤
       16*regularMajorant*‖z‖ := by
-  have hd:=differentiableOn_continuedRegularPart n u hunit hu j ψ μ ν
-  have hsub : Metric.closedBall (0:ℂ) (1/8)⊆Metric.ball 0 (1/4) := by
-    intro w hw
-    have hw' : ‖w‖≤1/8:=by simpa only [Metric.mem_closedBall,dist_zero_right] using hw
-    simp only [Metric.mem_ball,dist_zero_right]
+  have hb:=HolomorphicDiskBounds.variation_bound _ (by norm_num : (0:ℝ)<1/4)
+    (differentiableOn_continuedRegularPart n u hunit hu j ψ μ ν)
+    (fun z hz=>continuedRegularPart_norm_le n u hunit hu _ (coordinatePerturb_norm hz ν) j ψ μ)
+    (show ‖z‖≤(1/4:ℝ)/2 by norm_num only [show (1/4:ℝ)/2=1/8 by ring];exact hz)
+  simp only [coordinatePerturb_zero,continuedRegularPart_zero n u hunit] at hb
+  dsimp only [regularMajorant]
+  convert hb using 1 <;> ring
+
+/-! ## Complete pole-cleared precision and its physical dictionary -/
+
+def continuedScaledLaplacian (n : ℕ) (u : ℕ → Fin 4 → ℂ) (t : Fin 4 → ℂ) (J : ℕ)
+    (ψ : AddChar (Site 4 n) ℂ) : ℂ:=
+  (4:ℂ)^J*continuedLaplacian n u t J (principalChar n u J ψ)
+
+lemma continuedScaledLaplacian_zero (n : ℕ) (u : ℕ → Fin 4 → ℂ) (hunit : ∀k μ,‖u k μ‖=1)
+    (J : ℕ) (ψ : AddChar (Site 4 n) ℂ) :
+    continuedScaledLaplacian n u 0 J ψ=(scaledLaplacian n u J ψ:ℂ) := by
+  rw [continuedScaledLaplacian,continuedLaplacian_zero n u hunit]
+  exact (scaledLaplacian_eq n J u ψ).symm
+
+/-- Uniform complex bound on the normalized principal dispersion. -/
+theorem continuedScaledLaplacian_norm_le (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (t : Fin 4 → ℂ) (ht : ∀μ,‖t μ‖≤1/4) (J : ℕ) (ψ : AddChar (Site 4 n) ℂ) :
+    ‖continuedScaledLaplacian n u t J ψ‖≤81 := by
+  let L:ℝ:=(2:ℝ)^J
+  let v:=fun μ=>(u J μ)^2*principalChar n u J ψ (step μ)
+  let z:=fun μ=>t μ/(2:ℂ)^J
+  have hL : 0<L:=by dsimp [L];positivity
+  have hLsq : L^2=(4:ℝ)^J:=by dsimp [L];rw [←pow_mul,Nat.mul_comm J 2,pow_mul];norm_num
+  have hv (μ : Fin 4) : ‖v μ‖=1:=by dsimp only [v];rw [norm_mul,norm_pow,hunit,AddChar.norm_apply];norm_num
+  have he (μ : Fin 4) : L*‖v μ-1‖≤8 := by
+    have h:=scaledGradient_norm_le_eight n u hunit hu J ψ μ
+    simpa only [scaledGradient,modeGradient,norm_mul,norm_pow,Complex.norm_ofNat,L,v] using h
+  have hz (μ : Fin 4) : L*‖z μ‖≤1/4 := by
+    dsimp only [z]
+    rw [norm_div,norm_pow,Complex.norm_ofNat]
+    change L*(‖t μ‖/L)≤1/4
+    rw [mul_div_cancel₀ _ hL.ne']
+    exact ht μ
+  have hterm (μ : Fin 4) : (4:ℝ)^J*‖dispersion (v μ)-dispersion (v μ*Complex.exp (z μ))‖≤33/8 := by
+    have hb:=dispersion_exp_sub_norm_le (hv μ) (perturbation_norm_le t ht J μ)
+    change ‖dispersion (v μ)-dispersion (v μ*Complex.exp (z μ))‖≤2*‖v μ-1‖*‖z μ‖+2*‖z μ‖^2 at hb
+    have hm:=mul_le_mul_of_nonneg_left hb (sq_nonneg L)
+    have hp:=mul_le_mul (he μ) (hz μ) (mul_nonneg hL.le (norm_nonneg (z μ))) (by norm_num : (0:ℝ)≤8)
+    have hq:=pow_le_pow_left₀ (mul_nonneg hL.le (norm_nonneg (z μ))) (hz μ) 2
+    rw [←hLsq]
+    nlinarith
+  have hdiff : ‖continuedScaledLaplacian n u 0 J ψ-continuedScaledLaplacian n u t J ψ‖≤33/2 := by
+    have hid : continuedScaledLaplacian n u 0 J ψ-continuedScaledLaplacian n u t J ψ=
+        (4:ℂ)^J*∑μ : Fin 4,(dispersion (v μ)-dispersion (v μ*Complex.exp (z μ))) := by
+      unfold continuedScaledLaplacian continuedLaplacian complexLaplacian
+      simp only [Pi.zero_apply,zero_div,Complex.exp_zero,mul_one]
+      rw [←mul_sub,←sum_sub_distrib]
+      congr 1
+      apply sum_congr rfl
+      intro μ _
+      dsimp only [v,z]
+      congr 2
+      ring
+    rw [hid,norm_mul,norm_pow]
+    norm_num only [Complex.norm_ofNat]
+    calc
+      _≤(4:ℝ)^J*∑μ : Fin 4,‖dispersion (v μ)-dispersion (v μ*Complex.exp (z μ))‖:=
+        mul_le_mul_of_nonneg_left (norm_sum_le _ _) (by positivity)
+      _=∑μ : Fin 4,(4:ℝ)^J*‖dispersion (v μ)-dispersion (v μ*Complex.exp (z μ))‖:=by rw [mul_sum]
+      _≤∑_ : Fin 4,(33/8:ℝ):=sum_le_sum (fun μ _=>hterm μ)
+      _=33/2:=by norm_num
+  have hzero : ‖continuedScaledLaplacian n u 0 J ψ‖≤64 := by
+    rw [continuedScaledLaplacian_zero n u hunit,Complex.norm_real,Real.norm_eq_abs,
+      abs_of_nonneg (scaledLaplacian_bounds n u hunit hu J ψ).1]
+    exact (scaledLaplacian_bounds n u hunit hu J ψ).2
+  have hh : ‖continuedScaledLaplacian n u t J ψ‖≤
+      ‖continuedScaledLaplacian n u 0 J ψ‖+‖continuedScaledLaplacian n u 0 J ψ-continuedScaledLaplacian n u t J ψ‖ := by
+    calc
+      _=‖continuedScaledLaplacian n u 0 J ψ-
+          (continuedScaledLaplacian n u 0 J ψ-continuedScaledLaplacian n u t J ψ)‖:=by congr 1;ring
+      _≤_:=norm_sub_le _ _
+  linarith
+
+
+def continuedMean (n : ℕ) (u : ℕ → Fin 4 → ℂ) (t : Fin 4 → ℂ) (J : ℕ)
+    (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) : ℂ:=
+  continuedFilter (fun k=>principalPhase n u k ψ μ) (t μ) J
+
+def continuedPartner (n : ℕ) (u : ℕ → Fin 4 → ℂ) (t : Fin 4 → ℂ) (J : ℕ)
+    (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) : ℂ:=
+  continuedFilter (fun k=>(principalPhase n u k ψ μ)⁻¹) (-t μ) J
+
+lemma continuedMean_zero (n : ℕ) (u : ℕ → Fin 4 → ℂ) (J : ℕ)
+    (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
+    continuedMean n u 0 J ψ μ=principalMean n u J ψ μ := by
+  rw [continuedMean,Pi.zero_apply,continuedFilter_zero]
+  rfl
+
+lemma continuedPartner_zero (n : ℕ) (u : ℕ → Fin 4 → ℂ) (hunit : ∀k μ,‖u k μ‖=1)
+    (J : ℕ) (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
+    continuedPartner n u 0 J ψ μ=star (principalMean n u J ψ μ) := by
+  rw [continuedPartner,Pi.zero_apply,neg_zero,continuedFilter_zero,filter_inverse _
+    (fun k=>principalPhase_norm n u hunit k ψ μ)]
+  rfl
+
+lemma continuedMean_norm_le (n : ℕ) (u : ℕ → Fin 4 → ℂ) (hunit : ∀k μ,‖u k μ‖=1)
+    (t : Fin 4 → ℂ) {δ : ℝ} (hδ : 0≤δ) (ht : ∀μ,‖t μ‖≤δ) (J : ℕ)
+    (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
+    ‖continuedMean n u t J ψ μ‖≤Real.exp δ ∧ ‖continuedPartner n u t J ψ μ‖≤Real.exp δ := by
+  constructor
+  · exact continuedFilter_norm_le _ (fun k=>principalPhase_norm n u hunit k ψ μ) hδ (ht μ) J
+  · exact continuedFilter_norm_le _
+      (fun k=>by rw [norm_inv,principalPhase_norm n u hunit k ψ μ,inv_one]) hδ (by simpa only [norm_neg] using ht μ) J
+
+lemma differentiable_continuedMean (n : ℕ) (u : ℕ → Fin 4 → ℂ) (J : ℕ)
+    (ψ : AddChar (Site 4 n) ℂ) (μ ν : Fin 4) :
+    Differentiable ℂ (fun z=>continuedMean n u (coordinatePerturb ν z) J ψ μ) := by
+  exact (differentiable_continuedFilter _ J).comp (differentiable_coordinatePerturb ν μ)
+
+lemma differentiable_continuedPartner (n : ℕ) (u : ℕ → Fin 4 → ℂ) (J : ℕ)
+    (ψ : AddChar (Site 4 n) ℂ) (μ ν : Fin 4) :
+    Differentiable ℂ (fun z=>continuedPartner n u (coordinatePerturb ν z) J ψ μ) := by
+  exact (differentiable_continuedFilter _ J).comp (differentiable_coordinatePerturb ν μ).neg
+
+def filterRadius : ℝ:=HolomorphicDiskBounds.nonzeroRadius (1/4) (Real.exp (1/4)) (1/2)
+
+lemma filterRadius_pos : 0<filterRadius :=
+  HolomorphicDiskBounds.nonzeroRadius_pos (by norm_num) (Real.exp_pos _) (by norm_num)
+
+lemma continuedMean_norm_lower (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (J : ℕ) (ψ : AddChar (Site 4 n) ℂ) (μ ν : Fin 4) {z : ℂ} (hz : ‖z‖≤filterRadius) :
+    1/4≤‖continuedMean n u (coordinatePerturb ν z) J ψ μ‖ ∧
+      1/4≤‖continuedPartner n u (coordinatePerturb ν z) J ψ μ‖ := by
+  have hbase : 1/2≤‖principalMean n u J ψ μ‖ := by
+    nlinarith [(principalMean_sq_bounds n u hunit hu J ψ μ).1,norm_nonneg (principalMean n u J ψ μ)]
+  constructor
+  · have hb:=HolomorphicDiskBounds.norm_ge_half _ (by norm_num : (0:ℝ)<1/4)
+      (Real.exp_pos (1/4)) (by norm_num : (0:ℝ)<1/2)
+      (differentiable_continuedMean n u J ψ μ ν).differentiableOn
+      (fun w hw=>(continuedMean_norm_le n u hunit _ (by norm_num : (0:ℝ)≤1/4) (coordinatePerturb_norm hw ν) J ψ μ).1)
+      (show 1/2≤‖continuedMean n u (coordinatePerturb ν 0) J ψ μ‖ by rw [coordinatePerturb_zero,continuedMean_zero];exact hbase)
+      hz
+    norm_num only [show (1/2:ℝ)/2=1/4 by ring] at hb
+    exact hb
+  · have hb:=HolomorphicDiskBounds.norm_ge_half _ (by norm_num : (0:ℝ)<1/4)
+      (Real.exp_pos (1/4)) (by norm_num : (0:ℝ)<1/2)
+      (differentiable_continuedPartner n u J ψ μ ν).differentiableOn
+      (fun w hw=>(continuedMean_norm_le n u hunit _ (by norm_num : (0:ℝ)≤1/4) (coordinatePerturb_norm hw ν) J ψ μ).2)
+      (show 1/2≤‖continuedPartner n u (coordinatePerturb ν 0) J ψ μ‖ by
+        rw [coordinatePerturb_zero,continuedPartner_zero n u hunit,norm_star];exact hbase)
+      hz
+    norm_num only [show (1/2:ℝ)/2=1/4 by ring] at hb
+    exact hb
+
+def continuedCellFilter (n : ℕ) (u : ℕ → Fin 4 → ℂ) (t : Fin 4 → ℂ) (J : ℕ)
+    (ψ : AddChar (Site 4 n) ℂ) : ℂ:=
+  ∏μ : Fin 4,continuedMean n u t J ψ μ*continuedPartner n u t J ψ μ
+
+lemma continuedMean_pair_zero (n : ℕ) (u : ℕ → Fin 4 → ℂ) (hunit : ∀k μ,‖u k μ‖=1)
+    (J : ℕ) (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
+    continuedMean n u 0 J ψ μ*continuedPartner n u 0 J ψ μ=((‖principalMean n u J ψ μ‖^2:ℝ):ℂ) := by
+  rw [continuedMean_zero,continuedPartner_zero n u hunit,Complex.star_def,Complex.mul_conj,Complex.normSq_eq_norm_sq]
+
+lemma continuedCellFilter_zero (n : ℕ) (u : ℕ → Fin 4 → ℂ) (hunit : ∀k μ,‖u k μ‖=1)
+    (J : ℕ) (ψ : AddChar (Site 4 n) ℂ) :
+    continuedCellFilter n u 0 J ψ=(cellFilter n u J ψ:ℂ) := by
+  simp only [continuedCellFilter,continuedMean_pair_zero n u hunit]
+  rw [←Complex.ofReal_prod]
+  rfl
+
+lemma continuedCellFilter_norm_le (n : ℕ) (u : ℕ → Fin 4 → ℂ) (hunit : ∀k μ,‖u k μ‖=1)
+    (t : Fin 4 → ℂ) {δ : ℝ} (hδ : 0≤δ) (ht : ∀μ,‖t μ‖≤δ) (J : ℕ)
+    (ψ : AddChar (Site 4 n) ℂ) : ‖continuedCellFilter n u t J ψ‖≤(Real.exp δ)^8 := by
+  rw [continuedCellFilter,norm_prod]
+  calc
+    _≤∏_ : Fin 4,(Real.exp δ)^2:=prod_le_prod (fun _ _=>norm_nonneg _) (fun μ _=>by
+      rw [norm_mul,pow_two]
+      exact mul_le_mul (continuedMean_norm_le n u hunit t hδ ht J ψ μ).1
+        (continuedMean_norm_le n u hunit t hδ ht J ψ μ).2 (norm_nonneg _) (Real.exp_nonneg _))
+    _=(Real.exp δ)^8:=by norm_num [←pow_mul]
+
+lemma differentiable_continuedCellFilter (n : ℕ) (u : ℕ → Fin 4 → ℂ) (J : ℕ)
+    (ψ : AddChar (Site 4 n) ℂ) (ν : Fin 4) :
+    Differentiable ℂ (fun z=>continuedCellFilter n u (coordinatePerturb ν z) J ψ) := by
+  apply Differentiable.fun_finsetProd
+  intro μ _
+  exact (differentiable_continuedMean n u J ψ μ ν).mul (differentiable_continuedPartner n u J ψ μ ν)
+
+lemma continuedCellFilter_norm_lower (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (J : ℕ) (ψ : AddChar (Site 4 n) ℂ) (ν : Fin 4) {z : ℂ} (hz : ‖z‖≤filterRadius) :
+    1/65536≤‖continuedCellFilter n u (coordinatePerturb ν z) J ψ‖ := by
+  rw [continuedCellFilter,norm_prod]
+  have hb : (∏_ : Fin 4,(1/16:ℝ))≤∏μ : Fin 4,
+      ‖continuedMean n u (coordinatePerturb ν z) J ψ μ*continuedPartner n u (coordinatePerturb ν z) J ψ μ‖ := by
+    apply prod_le_prod (fun _ _=>by norm_num)
+    intro μ _
+    rw [norm_mul]
+    have h:=continuedMean_norm_lower n u hunit hu J ψ μ ν hz
+    have hp:=mul_le_mul h.1 h.2 (by norm_num : (0:ℝ)≤1/4) (norm_nonneg _)
+    norm_num at hp
+    exact hp
+  norm_num only [prod_const,card_univ,Fintype.card_fin] at hb
+  exact hb
+
+
+def continuedDiagonal (n : ℕ) (u : ℕ → Fin 4 → ℂ) (t : Fin 4 → ℂ) (j : ℕ)
+    (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) : ℂ:=
+  continuedCellFilter n u t (j+1) ψ*(continuedMean n u t (j+1) ψ μ*continuedPartner n u t (j+1) ψ μ)+
+    continuedScaledLaplacian n u t (j+1) ψ*continuedRegularPart n u t j ψ μ
+
+def diagonalMajorant : ℝ:=(Real.exp (1/4))^10+81*regularMajorant
+
+lemma regularMajorant_pos : 0<regularMajorant := by unfold regularMajorant;positivity
+lemma diagonalMajorant_pos : 0<diagonalMajorant := by
+  unfold diagonalMajorant
+  have h:=regularMajorant_pos
+  positivity
+
+lemma continuedDiagonal_norm_le (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (t : Fin 4 → ℂ) (ht : ∀μ,‖t μ‖≤1/4) (j : ℕ) (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
+    ‖continuedDiagonal n u t j ψ μ‖≤diagonalMajorant := by
+  have hc:=continuedCellFilter_norm_le n u hunit t (by norm_num : (0:ℝ)≤1/4) ht (j+1) ψ
+  have hf:=continuedMean_norm_le n u hunit t (by norm_num : (0:ℝ)≤1/4) ht (j+1) ψ μ
+  have hp : ‖continuedCellFilter n u t (j+1) ψ*(continuedMean n u t (j+1) ψ μ*continuedPartner n u t (j+1) ψ μ)‖≤(Real.exp (1/4))^10 := by
+    rw [norm_mul,norm_mul]
+    have hh:=mul_le_mul hc (mul_le_mul hf.1 hf.2 (norm_nonneg _) (Real.exp_nonneg _))
+      (mul_nonneg (norm_nonneg _) (norm_nonneg _)) (by positivity : (0:ℝ)≤(Real.exp (1/4))^8)
+    refine hh.trans_eq ?_
+    ring
+  have hr:=continuedScaledLaplacian_norm_le n u hunit hu t ht (j+1) ψ
+  have hb:=continuedRegularPart_norm_le n u hunit hu t ht j ψ μ
+  have hq : ‖continuedScaledLaplacian n u t (j+1) ψ*continuedRegularPart n u t j ψ μ‖≤81*regularMajorant := by
+    rw [norm_mul]
+    exact mul_le_mul hr hb (norm_nonneg _) (by norm_num : (0:ℝ)≤81)
+  exact (norm_add_le _ _).trans (add_le_add hp hq)
+
+lemma differentiable_continuedScaledLaplacian (n : ℕ) (u : ℕ → Fin 4 → ℂ) (hunit : ∀k μ,‖u k μ‖=1)
+    (J : ℕ) (ψ : AddChar (Site 4 n) ℂ) (ν : Fin 4) :
+    Differentiable ℂ (fun z=>continuedScaledLaplacian n u (coordinatePerturb ν z) J ψ) := by
+  exact (differentiable_const ((4:ℂ)^J)).mul (differentiable_continuedLaplacian n u hunit J _ ν)
+
+lemma differentiableOn_continuedDiagonal (n : ℕ) (u : ℕ → Fin 4 → ℂ) (hunit : ∀k μ,‖u k μ‖=1)
+    (hu : ∀k μ,(u (k+1) μ)^2=u k μ) (j : ℕ) (ψ : AddChar (Site 4 n) ℂ) (μ ν : Fin 4) :
+    DifferentiableOn ℂ (fun z=>continuedDiagonal n u (coordinatePerturb ν z) j ψ μ) (Metric.ball 0 (1/4)) := by
+  exact ((differentiable_continuedCellFilter n u (j+1) ψ ν).mul
+    ((differentiable_continuedMean n u (j+1) ψ μ ν).mul (differentiable_continuedPartner n u (j+1) ψ μ ν))).differentiableOn.add
+    ((differentiable_continuedScaledLaplacian n u hunit (j+1) ψ ν).differentiableOn.mul
+      (differentiableOn_continuedRegularPart n u hunit hu j ψ μ ν))
+
+lemma continuedDiagonal_zero (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (j : ℕ) (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
+    continuedDiagonal n u 0 j ψ μ=(clearedDiagonal n u j ψ μ:ℂ) := by
+  rw [continuedDiagonal,continuedCellFilter_zero n u hunit,continuedMean_pair_zero n u hunit,
+    continuedScaledLaplacian_zero n u hunit,continuedRegularPart_zero n u hunit,
+    fullRemainder_eq_real n u hunit hu]
+  simp only [clearedDiagonal,Complex.ofReal_add,Complex.ofReal_mul]
+
+def diagonalRadius : ℝ:=HolomorphicDiskBounds.nonzeroRadius (1/4) diagonalMajorant (1/1024)
+
+lemma diagonalRadius_pos : 0<diagonalRadius :=
+  HolomorphicDiskBounds.nonzeroRadius_pos (by norm_num) diagonalMajorant_pos (by norm_num)
+
+/-- The diagonal denominators stay nonzero on one explicit depth-independent disc. -/
+theorem continuedDiagonal_norm_lower (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (j : ℕ) (ψ : AddChar (Site 4 n) ℂ) (μ ν : Fin 4) {z : ℂ} (hz : ‖z‖≤diagonalRadius) :
+    1/2048≤‖continuedDiagonal n u (coordinatePerturb ν z) j ψ μ‖ := by
+  have hh:=(clearedDiagonal_bounds n u hunit hu j ψ μ).1
+  have hb:=HolomorphicDiskBounds.norm_ge_half _ (by norm_num : (0:ℝ)<1/4)
+    diagonalMajorant_pos (by norm_num : (0:ℝ)<1/1024)
+    (differentiableOn_continuedDiagonal n u hunit hu j ψ μ ν)
+    (fun w hw=>continuedDiagonal_norm_le n u hunit hu _ (coordinatePerturb_norm hw ν) j ψ μ)
+    (show 1/1024≤‖continuedDiagonal n u (coordinatePerturb ν 0) j ψ μ‖ by
+      rw [coordinatePerturb_zero,continuedDiagonal_zero n u hunit hu,Complex.norm_real,Real.norm_eq_abs,
+        abs_of_nonneg (le_trans (by norm_num) hh)]
+      exact hh)
+    hz
+  norm_num only [show (1/1024:ℝ)/2=1/2048 by ring] at hb
+  exact hb
+
+
+def continuedLinkGradient (n : ℕ) (u : ℕ → Fin 4 → ℂ) (t : Fin 4 → ℂ) (J : ℕ)
+    (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) : ℂ:=
+  rescaledGradient (fun k=>principalPhase n u k ψ μ) (t μ) J
+
+def continuedGradientPartner (n : ℕ) (u : ℕ → Fin 4 → ℂ) (t : Fin 4 → ℂ) (J : ℕ)
+    (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) : ℂ:=
+  rescaledGradient (fun k=>(principalPhase n u k ψ μ)⁻¹) (-t μ) J
+
+lemma continuedLinkGradient_zero (n : ℕ) (u : ℕ → Fin 4 → ℂ) (J : ℕ)
+    (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
+    continuedLinkGradient n u 0 J ψ μ=scaledGradient n u J ψ μ := by
+  rw [continuedLinkGradient,Pi.zero_apply,rescaledGradient_zero]
+  rfl
+
+lemma continuedGradientPartner_zero (n : ℕ) (u : ℕ → Fin 4 → ℂ) (hunit : ∀k μ,‖u k μ‖=1)
+    (J : ℕ) (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
+    continuedGradientPartner n u 0 J ψ μ=star (scaledGradient n u J ψ μ) := by
+  rw [continuedGradientPartner,Pi.zero_apply,neg_zero,rescaledGradient_inverse_zero _
+    (fun k=>principalPhase_norm n u hunit k ψ μ),rescaledGradient_zero]
+  rfl
+
+lemma continuedGradient_pair_zero (n : ℕ) (u : ℕ → Fin 4 → ℂ) (hunit : ∀k μ,‖u k μ‖=1)
+    (J : ℕ) (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
+    continuedLinkGradient n u 0 J ψ μ*continuedGradientPartner n u 0 J ψ μ=((‖scaledGradient n u J ψ μ‖^2:ℝ):ℂ) := by
+  rw [continuedLinkGradient_zero,continuedGradientPartner_zero n u hunit,Complex.star_def,Complex.mul_conj,Complex.normSq_eq_norm_sq]
+
+lemma continuedGradient_norm_le (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (t : Fin 4 → ℂ) (ht : ∀μ,‖t μ‖≤1/4) (J : ℕ) (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
+    ‖continuedLinkGradient n u t J ψ μ‖≤9 ∧ ‖continuedGradientPartner n u t J ψ μ‖≤9 := by
+  have hbase:=scaledGradient_norm_le_eight n u hunit hu J ψ μ
+  have hvar:=rescaledGradient_variation (fun k=>principalPhase n u k ψ μ)
+    (fun k=>principalPhase_norm n u hunit k ψ μ) (show ‖t μ‖≤1 by linarith [ht μ]) J
+  have hv : ‖continuedLinkGradient n u t J ψ μ-continuedLinkGradient n u 0 J ψ μ‖≤2*‖t μ‖:=hvar
+  rw [continuedLinkGradient_zero] at hv
+  have hsub:=norm_sub_norm_le (continuedLinkGradient n u t J ψ μ) (scaledGradient n u J ψ μ)
+  have hvar':=rescaledGradient_variation (fun k=>(principalPhase n u k ψ μ)⁻¹)
+    (fun k=>by rw [norm_inv,principalPhase_norm n u hunit k ψ μ,inv_one])
+    (show ‖-t μ‖≤1 by rw [norm_neg];linarith [ht μ]) J
+  have hv' : ‖continuedGradientPartner n u t J ψ μ-continuedGradientPartner n u 0 J ψ μ‖≤2*‖t μ‖:=by simpa only [continuedGradientPartner,Pi.zero_apply,neg_zero,norm_neg] using hvar'
+  rw [continuedGradientPartner_zero n u hunit] at hv'
+  have hsub':=norm_sub_norm_le (continuedGradientPartner n u t J ψ μ) (star (scaledGradient n u J ψ μ))
+  rw [norm_star] at hsub'
+  constructor <;> nlinarith [ht μ]
+
+lemma differentiable_continuedLinkGradient (n : ℕ) (u : ℕ → Fin 4 → ℂ) (J : ℕ)
+    (ψ : AddChar (Site 4 n) ℂ) (μ ν : Fin 4) :
+    Differentiable ℂ (fun z=>continuedLinkGradient n u (coordinatePerturb ν z) J ψ μ) :=
+  (differentiable_rescaledGradient _ J).comp (differentiable_coordinatePerturb ν μ)
+
+lemma differentiable_continuedGradientPartner (n : ℕ) (u : ℕ → Fin 4 → ℂ) (J : ℕ)
+    (ψ : AddChar (Site 4 n) ℂ) (μ ν : Fin 4) :
+    Differentiable ℂ (fun z=>continuedGradientPartner n u (coordinatePerturb ν z) J ψ μ) :=
+  (differentiable_rescaledGradient _ J).comp (differentiable_coordinatePerturb ν μ).neg
+
+def referenceRadius : ℝ:=min filterRadius diagonalRadius
+
+lemma referenceRadius_pos : 0<referenceRadius:=lt_min filterRadius_pos diagonalRadius_pos
+lemma referenceRadius_le_eighth : referenceRadius≤1/8 := by
+  have hh:=HolomorphicDiskBounds.nonzeroRadius_le_half (1/4) diagonalMajorant (1/1024)
+  have hm : referenceRadius≤diagonalRadius:=min_le_right _ _
+  change diagonalRadius≤(1/4:ℝ)/2 at hh
+  linarith
+
+def continuedGaugeFactor (n : ℕ) (u : ℕ → Fin 4 → ℂ) (t : Fin 4 → ℂ) (j : ℕ)
+    (ψ : AddChar (Site 4 n) ℂ) : ℂ:=
+  (1-∑μ : Fin 4,continuedLinkGradient n u t (j+1) ψ μ*continuedGradientPartner n u t (j+1) ψ μ*
+    continuedRegularPart n u t j ψ μ/continuedDiagonal n u t j ψ μ)/continuedCellFilter n u t (j+1) ψ
+
+lemma continuedGaugeFactor_zero (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (j : ℕ) (ψ : AddChar (Site 4 n) ℂ) :
+    continuedGaugeFactor n u 0 j ψ=(clearedGaugeFactor n u j ψ:ℂ) := by
+  simp only [continuedGaugeFactor,continuedGradient_pair_zero n u hunit,
+    continuedRegularPart_zero n u hunit,fullRemainder_eq_real n u hunit hu,
+    continuedDiagonal_zero n u hunit hu,continuedCellFilter_zero n u hunit]
+  simp only [clearedGaugeFactor,Complex.ofReal_div,Complex.ofReal_sub,Complex.ofReal_one,
+    Complex.ofReal_sum,Complex.ofReal_mul]
+
+
+lemma continuedDiagonal_inv_norm_le (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (j : ℕ) (ψ : AddChar (Site 4 n) ℂ) (μ ν : Fin 4) {z : ℂ} (hz : ‖z‖≤referenceRadius) :
+    ‖(continuedDiagonal n u (coordinatePerturb ν z) j ψ μ)⁻¹‖≤2048 := by
+  have hh:=continuedDiagonal_norm_lower n u hunit hu j ψ μ ν (hz.trans (min_le_right _ _))
+  have hp : 0<‖continuedDiagonal n u (coordinatePerturb ν z) j ψ μ‖:=lt_of_lt_of_le (by norm_num) hh
+  rw [norm_inv]
+  apply (inv_le_iff_one_le_mul₀ hp).mpr
+  nlinarith
+
+lemma continuedCellFilter_inv_norm_le (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (J : ℕ) (ψ : AddChar (Site 4 n) ℂ) (ν : Fin 4) {z : ℂ} (hz : ‖z‖≤referenceRadius) :
+    ‖(continuedCellFilter n u (coordinatePerturb ν z) J ψ)⁻¹‖≤65536 := by
+  have hh:=continuedCellFilter_norm_lower n u hunit hu J ψ ν (hz.trans (min_le_left _ _))
+  have hp : 0<‖continuedCellFilter n u (coordinatePerturb ν z) J ψ‖:=lt_of_lt_of_le (by norm_num) hh
+  rw [norm_inv]
+  apply (inv_le_iff_one_le_mul₀ hp).mpr
+  nlinarith
+
+def gaugeMajorant : ℝ:=65536*(1+663552*regularMajorant)
+lemma gaugeMajorant_pos : 0<gaugeMajorant := by
+  unfold gaugeMajorant
+  have h:=regularMajorant_pos
+  positivity
+
+lemma continuedGaugeFactor_norm_le (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (j : ℕ) (ψ : AddChar (Site 4 n) ℂ) (ν : Fin 4) {z : ℂ} (hz : ‖z‖≤referenceRadius) :
+    ‖continuedGaugeFactor n u (coordinatePerturb ν z) j ψ‖≤gaugeMajorant := by
+  let t:=coordinatePerturb ν z
+  have hzq : ‖z‖≤1/4:=by have h:=hz.trans referenceRadius_le_eighth;linarith
+  have ht : ∀μ,‖t μ‖≤1/4:=coordinatePerturb_norm hzq ν
+  have hM : 0≤regularMajorant:=regularMajorant_pos.le
+  have hterm (μ : Fin 4) :
+      ‖continuedLinkGradient n u t (j+1) ψ μ*continuedGradientPartner n u t (j+1) ψ μ*
+        continuedRegularPart n u t j ψ μ/continuedDiagonal n u t j ψ μ‖≤81*regularMajorant*2048 := by
+    have hg:=continuedGradient_norm_le n u hunit hu t ht (j+1) ψ μ
+    have hb:=continuedRegularPart_norm_le n u hunit hu t ht j ψ μ
+    have hi:=continuedDiagonal_inv_norm_le n u hunit hu j ψ μ ν hz
+    rw [div_eq_mul_inv,norm_mul,norm_mul,norm_mul]
+    have hgg : ‖continuedLinkGradient n u t (j+1) ψ μ‖*‖continuedGradientPartner n u t (j+1) ψ μ‖≤81 := by
+      have hh:=mul_le_mul hg.1 hg.2 (norm_nonneg (continuedGradientPartner n u t (j+1) ψ μ)) (by norm_num : (0:ℝ)≤9)
+      nlinarith
+    exact mul_le_mul (mul_le_mul hgg hb (norm_nonneg _) (by norm_num)) hi
+      (norm_nonneg _) (mul_nonneg (by norm_num) hM)
+  have hsum : ‖∑μ : Fin 4,continuedLinkGradient n u t (j+1) ψ μ*continuedGradientPartner n u t (j+1) ψ μ*
+        continuedRegularPart n u t j ψ μ/continuedDiagonal n u t j ψ μ‖≤663552*regularMajorant := by
+    calc
+      _≤∑μ : Fin 4,‖continuedLinkGradient n u t (j+1) ψ μ*continuedGradientPartner n u t (j+1) ψ μ*
+          continuedRegularPart n u t j ψ μ/continuedDiagonal n u t j ψ μ‖:=norm_sum_le _ _
+      _≤∑_ : Fin 4,(81*regularMajorant*2048):=sum_le_sum (fun μ _=>hterm μ)
+      _=663552*regularMajorant:=by simp only [sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul];ring
+  have houter : ‖1-∑μ : Fin 4,continuedLinkGradient n u t (j+1) ψ μ*continuedGradientPartner n u t (j+1) ψ μ*
+        continuedRegularPart n u t j ψ μ/continuedDiagonal n u t j ψ μ‖≤1+663552*regularMajorant := by
+    refine (norm_sub_le _ _).trans ?_
+    rw [norm_one]
     linarith
-  have he:=Convex.norm_image_sub_le_of_norm_deriv_le
-    (fun w hw=>hd.differentiableAt (Metric.isOpen_ball.mem_nhds (hsub hw)))
-    (fun w hw=>continuedRegularPart_deriv_bound n u hunit hu j ψ μ ν
-      (by simpa only [Metric.mem_closedBall,dist_zero_right] using hw))
-    (convex_closedBall (0:ℂ) (1/8))
-    (show (0:ℂ)∈Metric.closedBall 0 (1/8) by simp)
-    (show z∈Metric.closedBall 0 (1/8) by simpa only [Metric.mem_closedBall,dist_zero_right] using hz)
-  simpa only [coordinatePerturb_zero,continuedRegularPart_zero n u hunit,sub_zero] using he
+  rw [continuedGaugeFactor,div_eq_mul_inv,norm_mul]
+  have hc:=continuedCellFilter_inv_norm_le n u hunit hu (j+1) ψ ν hz
+  have hh:=mul_le_mul houter hc (norm_nonneg _) (show 0≤1+663552*regularMajorant by positivity)
+  exact hh.trans_eq (by unfold gaugeMajorant;ring)
+
+private lemma referenceRadius_subset : Metric.ball (0:ℂ) referenceRadius⊆Metric.ball 0 (1/4) := by
+  intro z hz
+  have hz' : ‖z‖<referenceRadius:=by simpa only [Metric.mem_ball,dist_zero_right] using hz
+  simp only [Metric.mem_ball,dist_zero_right]
+  linarith [referenceRadius_le_eighth]
+
+lemma differentiableOn_continuedGaugeFactor (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (j : ℕ) (ψ : AddChar (Site 4 n) ℂ) (ν : Fin 4) :
+    DifferentiableOn ℂ (fun z=>continuedGaugeFactor n u (coordinatePerturb ν z) j ψ) (Metric.ball 0 referenceRadius) := by
+  have hden (μ : Fin 4) : DifferentiableOn ℂ (fun z=>continuedDiagonal n u (coordinatePerturb ν z) j ψ μ) (Metric.ball 0 referenceRadius):=
+    (differentiableOn_continuedDiagonal n u hunit hu j ψ μ ν).mono referenceRadius_subset
+  have hdn (μ : Fin 4) (z : ℂ) (hz : z∈Metric.ball 0 referenceRadius) :
+      continuedDiagonal n u (coordinatePerturb ν z) j ψ μ≠0 := by
+    have hh : ‖z‖≤referenceRadius:=by exact (show ‖z‖<referenceRadius by simpa only [Metric.mem_ball,dist_zero_right] using hz).le
+    exact norm_pos_iff.mp (lt_of_lt_of_le (by norm_num)
+      (continuedDiagonal_norm_lower n u hunit hu j ψ μ ν (hh.trans (min_le_right _ _))))
+  have hterms (μ : Fin 4) : DifferentiableOn ℂ (fun z=>continuedLinkGradient n u (coordinatePerturb ν z) (j+1) ψ μ*
+      continuedGradientPartner n u (coordinatePerturb ν z) (j+1) ψ μ*
+      continuedRegularPart n u (coordinatePerturb ν z) j ψ μ/continuedDiagonal n u (coordinatePerturb ν z) j ψ μ)
+      (Metric.ball 0 referenceRadius) :=
+    (((differentiable_continuedLinkGradient n u (j+1) ψ μ ν).mul
+      (differentiable_continuedGradientPartner n u (j+1) ψ μ ν)).differentiableOn.mul
+        ((differentiableOn_continuedRegularPart n u hunit hu j ψ μ ν).mono referenceRadius_subset)).div (hden μ) (hdn μ)
+  apply DifferentiableOn.div
+  · exact (differentiable_const (1:ℂ)).differentiableOn.sub (DifferentiableOn.fun_sum (fun μ _=>hterms μ))
+  · exact (differentiable_continuedCellFilter n u (j+1) ψ ν).differentiableOn
+  · intro z hz
+    have hh : ‖z‖≤referenceRadius:=by exact (show ‖z‖<referenceRadius by simpa only [Metric.mem_ball,dist_zero_right] using hz).le
+    exact norm_pos_iff.mp (lt_of_lt_of_le (by norm_num)
+      (continuedCellFilter_norm_lower n u hunit hu (j+1) ψ ν (hh.trans (min_le_left _ _))))
+
+def precisionRadius : ℝ:=HolomorphicDiskBounds.nonzeroRadius referenceRadius gaugeMajorant (1/132)
+
+lemma precisionRadius_pos : 0<precisionRadius :=
+  HolomorphicDiskBounds.nonzeroRadius_pos referenceRadius_pos gaugeMajorant_pos (by norm_num)
+
+lemma precisionRadius_le_reference : precisionRadius≤referenceRadius := by
+  have h:=HolomorphicDiskBounds.nonzeroRadius_le_half referenceRadius gaugeMajorant (1/132)
+  change precisionRadius≤referenceRadius/2 at h
+  linarith [referenceRadius_pos]
+
+/-- The remaining gauge denominator stays nonzero at the same rate for all depths. -/
+theorem continuedGaugeFactor_norm_lower (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (j : ℕ) (ψ : AddChar (Site 4 n) ℂ) (ν : Fin 4) {z : ℂ} (hz : ‖z‖≤precisionRadius) :
+    1/264≤‖continuedGaugeFactor n u (coordinatePerturb ν z) j ψ‖ := by
+  have hh:=(clearedGaugeFactor_bounds n u hunit hu j ψ).1
+  have hb:=HolomorphicDiskBounds.norm_ge_half _ referenceRadius_pos gaugeMajorant_pos (by norm_num : (0:ℝ)<1/132)
+    (differentiableOn_continuedGaugeFactor n u hunit hu j ψ ν)
+    (fun w hw=>continuedGaugeFactor_norm_le n u hunit hu j ψ ν hw)
+    (show 1/132≤‖continuedGaugeFactor n u (coordinatePerturb ν 0) j ψ‖ by
+      rw [coordinatePerturb_zero,continuedGaugeFactor_zero n u hunit hu,Complex.norm_real,Real.norm_eq_abs,
+        abs_of_nonneg (le_trans (by norm_num) hh)]
+      exact hh)
+    hz
+  norm_num only [show (1/132:ℝ)/2=1/264 by ring] at hb
+  exact hb
+
+
+def continuedCoarseGradient (n : ℕ) (u : ℕ → Fin 4 → ℂ) (t : Fin 4 → ℂ)
+    (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) : ℂ:=principalPhase n u 0 ψ μ*Complex.exp (t μ)-1
+
+def continuedCoarsePartner (n : ℕ) (u : ℕ → Fin 4 → ℂ) (t : Fin 4 → ℂ)
+    (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) : ℂ:=(principalPhase n u 0 ψ μ)⁻¹*Complex.exp (-t μ)-1
+
+lemma continuedCoarseGradient_zero (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
+    continuedCoarseGradient n u 0 ψ μ=modeGradient (fun κ=>(u 0 κ)^2) ψ μ := by
+  simp only [continuedCoarseGradient,Pi.zero_apply,Complex.exp_zero,mul_one]
+  rfl
+
+lemma continuedCoarsePartner_zero (n : ℕ) (u : ℕ → Fin 4 → ℂ) (hunit : ∀k μ,‖u k μ‖=1)
+    (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
+    continuedCoarsePartner n u 0 ψ μ=star (modeGradient (fun κ=>(u 0 κ)^2) ψ μ) := by
+  simp only [continuedCoarsePartner,Pi.zero_apply,neg_zero,Complex.exp_zero,mul_one]
+  rw [Complex.inv_eq_conj (principalPhase_norm n u hunit 0 ψ μ)]
+  simp only [modeGradient,principalPhase,principalChar,Complex.star_def,map_sub,map_one]
+  rfl
+
+private lemma unit_exponential_gradient_norm {v t : ℂ} (hv : ‖v‖=1) (ht : ‖t‖≤1/4) :
+    ‖v*Complex.exp t-1‖≤3 := by
+  have hid : v*Complex.exp t-1=(v-1)+v*(Complex.exp t-1) := by ring
+  have hb:=Complex.norm_exp_sub_one_le (show ‖t‖≤1 by linarith)
+  have hvb : ‖v-1‖≤2:=by have h:=norm_sub_le v (1:ℂ);rw [hv,norm_one] at h;norm_num at h;exact h
+  rw [hid]
+  have hh:=norm_add_le (v-1) (v*(Complex.exp t-1))
+  rw [norm_mul,hv,one_mul] at hh
+  linarith
+
+lemma continuedCoarseGradient_norm_le (n : ℕ) (u : ℕ → Fin 4 → ℂ) (hunit : ∀k μ,‖u k μ‖=1)
+    (t : Fin 4 → ℂ) (ht : ∀μ,‖t μ‖≤1/4) (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
+    ‖continuedCoarseGradient n u t ψ μ‖≤3 ∧ ‖continuedCoarsePartner n u t ψ μ‖≤3 := by
+  constructor
+  · exact unit_exponential_gradient_norm (principalPhase_norm n u hunit 0 ψ μ) (ht μ)
+  · exact unit_exponential_gradient_norm (by rw [norm_inv,principalPhase_norm n u hunit 0 ψ μ,inv_one])
+      (by simpa only [norm_neg] using ht μ)
+
+lemma differentiable_continuedCoarseGradient (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (ψ : AddChar (Site 4 n) ℂ) (μ ν : Fin 4) :
+    Differentiable ℂ (fun z=>continuedCoarseGradient n u (coordinatePerturb ν z) ψ μ) := by
+  have ht:=differentiable_coordinatePerturb ν μ
+  unfold continuedCoarseGradient
+  fun_prop
+
+lemma differentiable_continuedCoarsePartner (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (ψ : AddChar (Site 4 n) ℂ) (μ ν : Fin 4) :
+    Differentiable ℂ (fun z=>continuedCoarsePartner n u (coordinatePerturb ν z) ψ μ) := by
+  have ht:=differentiable_coordinatePerturb ν μ
+  unfold continuedCoarsePartner
+  fun_prop
+
+lemma continuedGaugeFactor_inv_norm_le (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (j : ℕ) (ψ : AddChar (Site 4 n) ℂ) (ν : Fin 4) {z : ℂ} (hz : ‖z‖≤precisionRadius) :
+    ‖(continuedGaugeFactor n u (coordinatePerturb ν z) j ψ)⁻¹‖≤264 := by
+  have hh:=continuedGaugeFactor_norm_lower n u hunit hu j ψ ν hz
+  have hp : 0<‖continuedGaugeFactor n u (coordinatePerturb ν z) j ψ‖:=lt_of_lt_of_le (by norm_num) hh
+  rw [norm_inv]
+  apply (inv_le_iff_one_le_mul₀ hp).mpr
+  nlinarith
+
+def continuedPrecision (n : ℕ) (u : ℕ → Fin 4 → ℂ) (t : Fin 4 → ℂ) (j : ℕ)
+    (ψ : AddChar (Site 4 n) ℂ) : Matrix (Fin 4) (Fin 4) ℂ:=
+  Matrix.diagonal (fun μ=>continuedScaledLaplacian n u t (j+1) ψ/continuedDiagonal n u t j ψ μ)-
+    Matrix.of (fun μ κ=>(continuedCoarseGradient n u t ψ μ/continuedDiagonal n u t j ψ μ)*
+      (continuedGaugeFactor n u t j ψ)⁻¹*(continuedCoarsePartner n u t ψ κ/continuedDiagonal n u t j ψ κ))
+
+lemma continuedPrecision_zero (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (j : ℕ) (ψ : AddChar (Site 4 n) ℂ) :
+    continuedPrecision n u 0 j ψ=clearedPrecision n u j ψ := by
+  simp only [continuedPrecision,continuedScaledLaplacian_zero n u hunit,continuedDiagonal_zero n u hunit hu,
+    continuedCoarseGradient_zero,continuedCoarsePartner_zero n u hunit,continuedGaugeFactor_zero n u hunit hu,
+    clearedPrecision]
+
+/-- Uniform boundedness of the explicit pole-cleared expression on one fixed disc. -/
+theorem continuedPrecision_entry_norm_le (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (j : ℕ) (ψ : AddChar (Site 4 n) ℂ) (ν μ κ : Fin 4) {z : ℂ} (hz : ‖z‖≤precisionRadius) :
+    ‖continuedPrecision n u (coordinatePerturb ν z) j ψ μ κ‖≤10^10 := by
+  let t:=coordinatePerturb ν z
+  have hzr:=hz.trans precisionRadius_le_reference
+  have hzq : ‖z‖≤1/4:=by have h:=hzr.trans referenceRadius_le_eighth;linarith
+  have ht : ∀ι,‖t ι‖≤1/4:=coordinatePerturb_norm hzq ν
+  have hr:=continuedScaledLaplacian_norm_le n u hunit hu t ht (j+1) ψ
+  have hhi (ι : Fin 4) : ‖(continuedDiagonal n u t j ψ ι)⁻¹‖≤2048:=
+    continuedDiagonal_inv_norm_le n u hunit hu j ψ ι ν hzr
+  have ha:=continuedGaugeFactor_inv_norm_le n u hunit hu j ψ ν hz
+  have hd (ι : Fin 4) :=continuedCoarseGradient_norm_le n u hunit t ht ψ ι
+  have hq (ι : Fin 4) : ‖continuedCoarseGradient n u t ψ ι/continuedDiagonal n u t j ψ ι‖≤6144 ∧
+      ‖continuedCoarsePartner n u t ψ ι/continuedDiagonal n u t j ψ ι‖≤6144 := by
+    constructor
+    · rw [div_eq_mul_inv,norm_mul]
+      have h:=mul_le_mul (hd ι).1 (hhi ι) (norm_nonneg _) (by norm_num : (0:ℝ)≤3)
+      norm_num at h
+      simpa only [norm_inv] using h
+    · rw [div_eq_mul_inv,norm_mul]
+      have h:=mul_le_mul (hd ι).2 (hhi ι) (norm_nonneg _) (by norm_num : (0:ℝ)≤3)
+      norm_num at h
+      simpa only [norm_inv] using h
+  have hdiag : ‖Matrix.diagonal (fun ι=>continuedScaledLaplacian n u t (j+1) ψ/continuedDiagonal n u t j ψ ι) μ κ‖≤128*2048 := by
+    by_cases hmk : μ=κ
+    · subst κ
+      rw [Matrix.diagonal_apply_eq,div_eq_mul_inv,norm_mul]
+      exact mul_le_mul (hr.trans (by norm_num)) (hhi μ) (norm_nonneg _) (by norm_num)
+    · rw [Matrix.diagonal_apply_ne _ hmk,norm_zero]
+      norm_num
+  have houter : ‖(continuedCoarseGradient n u t ψ μ/continuedDiagonal n u t j ψ μ)*
+      (continuedGaugeFactor n u t j ψ)⁻¹*(continuedCoarsePartner n u t ψ κ/continuedDiagonal n u t j ψ κ)‖≤6144*264*6144 := by
+    rw [norm_mul,norm_mul]
+    exact mul_le_mul (mul_le_mul (hq μ).1 ha (norm_nonneg _) (by norm_num)) (hq κ).2 (norm_nonneg _) (by norm_num)
+  have hh:=norm_sub_le (Matrix.diagonal (fun ι=>continuedScaledLaplacian n u t (j+1) ψ/continuedDiagonal n u t j ψ ι) μ κ)
+    ((continuedCoarseGradient n u t ψ μ/continuedDiagonal n u t j ψ μ)*
+      (continuedGaugeFactor n u t j ψ)⁻¹*(continuedCoarsePartner n u t ψ κ/continuedDiagonal n u t j ψ κ))
+  change ‖continuedPrecision n u t j ψ μ κ‖≤_
+  change ‖Matrix.diagonal (fun ι=>continuedScaledLaplacian n u t (j+1) ψ/continuedDiagonal n u t j ψ ι) μ κ-
+    (continuedCoarseGradient n u t ψ μ/continuedDiagonal n u t j ψ μ)*
+      (continuedGaugeFactor n u t j ψ)⁻¹*(continuedCoarsePartner n u t ψ κ/continuedDiagonal n u t j ψ κ)‖≤_
+  nlinarith
+
+private lemma precisionRadius_subset : Metric.ball (0:ℂ) precisionRadius⊆Metric.ball 0 referenceRadius := by
+  intro z hz
+  have hz' : ‖z‖<precisionRadius:=by simpa only [Metric.mem_ball,dist_zero_right] using hz
+  simp only [Metric.mem_ball,dist_zero_right]
+  exact hz'.trans_le precisionRadius_le_reference
+
+/-- Holomorphy of every pole-cleared entry, without division by the massless scalar. -/
+theorem differentiableOn_continuedPrecision (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (j : ℕ) (ψ : AddChar (Site 4 n) ℂ) (ν μ κ : Fin 4) :
+    DifferentiableOn ℂ (fun z=>continuedPrecision n u (coordinatePerturb ν z) j ψ μ κ) (Metric.ball 0 precisionRadius) := by
+  have hs : Metric.ball (0:ℂ) precisionRadius⊆Metric.ball 0 (1/4):=precisionRadius_subset.trans referenceRadius_subset
+  have hd (ι : Fin 4) : DifferentiableOn ℂ (fun z=>continuedDiagonal n u (coordinatePerturb ν z) j ψ ι) (Metric.ball 0 precisionRadius):=
+    (differentiableOn_continuedDiagonal n u hunit hu j ψ ι ν).mono hs
+  have hdn (ι : Fin 4) (z : ℂ) (hz : z∈Metric.ball 0 precisionRadius) :
+      continuedDiagonal n u (coordinatePerturb ν z) j ψ ι≠0 := by
+    have hh : ‖z‖≤referenceRadius:=(show ‖z‖<precisionRadius by simpa only [Metric.mem_ball,dist_zero_right] using hz).le.trans precisionRadius_le_reference
+    exact norm_pos_iff.mp (lt_of_lt_of_le (by norm_num)
+      (continuedDiagonal_norm_lower n u hunit hu j ψ ι ν (hh.trans (min_le_right _ _))))
+  have had : DifferentiableOn ℂ (fun z=>continuedGaugeFactor n u (coordinatePerturb ν z) j ψ) (Metric.ball 0 precisionRadius):=
+    (differentiableOn_continuedGaugeFactor n u hunit hu j ψ ν).mono precisionRadius_subset
+  have han (z : ℂ) (hz : z∈Metric.ball 0 precisionRadius) : continuedGaugeFactor n u (coordinatePerturb ν z) j ψ≠0 := by
+    have hh : ‖z‖≤precisionRadius:=(show ‖z‖<precisionRadius by simpa only [Metric.mem_ball,dist_zero_right] using hz).le
+    exact norm_pos_iff.mp (lt_of_lt_of_le (by norm_num) (continuedGaugeFactor_norm_lower n u hunit hu j ψ ν hh))
+  have hplus : DifferentiableOn ℂ (fun z=>continuedCoarseGradient n u (coordinatePerturb ν z) ψ μ/
+      continuedDiagonal n u (coordinatePerturb ν z) j ψ μ) (Metric.ball 0 precisionRadius) :=
+    (differentiable_continuedCoarseGradient n u ψ μ ν).differentiableOn.div (hd μ) (hdn μ)
+  have hminus : DifferentiableOn ℂ (fun z=>continuedCoarsePartner n u (coordinatePerturb ν z) ψ κ/
+      continuedDiagonal n u (coordinatePerturb ν z) j ψ κ) (Metric.ball 0 precisionRadius) :=
+    (differentiable_continuedCoarsePartner n u ψ κ ν).differentiableOn.div (hd κ) (hdn κ)
+  have hout:= (hplus.mul (had.inv han)).mul hminus
+  have hdiag : DifferentiableOn ℂ (fun z=>Matrix.diagonal (fun ι=>continuedScaledLaplacian n u (coordinatePerturb ν z) (j+1) ψ/
+      continuedDiagonal n u (coordinatePerturb ν z) j ψ ι) μ κ) (Metric.ball 0 precisionRadius) := by
+    by_cases hmk : μ=κ
+    · subst κ
+      simp only [Matrix.diagonal_apply_eq]
+      exact (differentiable_continuedScaledLaplacian n u hunit (j+1) ψ ν).differentiableOn.div (hd μ) (hdn μ)
+    · simp only [Matrix.diagonal_apply_ne _ hmk]
+      change DifferentiableOn ℂ (fun _ : ℂ=>(0:ℂ)) (Metric.ball 0 precisionRadius)
+      exact (differentiable_const (0:ℂ)).differentiableOn
+  exact hdiag.sub hout
+
+/-- Explicit order dependence for the continued pole-cleared matrix entries. -/
+theorem continuedPrecision_iteratedDeriv_bound (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (j : ℕ) (ψ : AddChar (Site 4 n) ℂ) (ν μ κ : Fin 4) (k : ℕ) :
+    ‖iteratedDeriv k (fun z=>continuedPrecision n u (coordinatePerturb ν z) j ψ μ κ) 0‖≤
+      (k.factorial:ℝ)*10^10/(precisionRadius/2)^k :=
+  HolomorphicDiskBounds.iteratedDeriv_bound _ precisionRadius_pos
+    (differentiableOn_continuedPrecision n u hunit hu j ψ ν μ κ)
+    (fun _ hz=>continuedPrecision_entry_norm_le n u hunit hu j ψ ν μ κ hz) k
+
+
+lemma continuedMean_gradient (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hu : ∀k μ,(u (k+1) μ)^2=u k μ) (t : Fin 4 → ℂ) (J : ℕ)
+    (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
+    continuedMean n u t J ψ μ*continuedLinkGradient n u t J ψ μ=continuedCoarseGradient n u t ψ μ :=
+  continuedFilter_mul_rescaledGradient _ (fun k=>principalPhase_square n u hu k ψ μ) _ J
+
+lemma continuedPartner_gradient (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hu : ∀k μ,(u (k+1) μ)^2=u k μ) (t : Fin 4 → ℂ) (J : ℕ)
+    (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
+    continuedPartner n u t J ψ μ*continuedGradientPartner n u t J ψ μ=continuedCoarsePartner n u t ψ μ := by
+  apply continuedFilter_mul_rescaledGradient
+  intro k
+  rw [inv_pow,principalPhase_square n u hu k ψ μ]
+
+lemma continuedScaledLaplacian_eq_gradientPair (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (t : Fin 4 → ℂ) (J : ℕ) (ψ : AddChar (Site 4 n) ℂ) :
+    continuedScaledLaplacian n u t J ψ=∑μ : Fin 4,
+      continuedLinkGradient n u t J ψ μ*continuedGradientPartner n u t J ψ μ := by
+  rw [continuedScaledLaplacian,continuedLaplacian,complexLaplacian,mul_sum]
+  apply sum_congr rfl
+  intro μ _
+  let q:=fun k=>principalPhase n u k ψ μ
+  have hp : (u J μ)^2*Complex.exp (t μ/(2:ℂ)^J)*principalChar n u J ψ (step μ)=perturbedPhase q (t μ) J := by
+    dsimp only [q,perturbedPhase,principalPhase]
+    ring
+  rw [hp]
+  change (4:ℂ)^J*dispersion (perturbedPhase q (t μ) J)=
+    rescaledGradient q (t μ) J*rescaledGradient (fun k=>(q k)⁻¹) (-t μ) J
+  rw [rescaledGradient,rescaledGradient,perturbedPhase_reciprocal]
+  have hz : perturbedPhase q (t μ) J≠0 := by
+    apply mul_ne_zero _ (Complex.exp_ne_zero _)
+    exact norm_ne_zero_iff.mp (by rw [principalPhase_norm n u hunit J ψ μ];norm_num)
+  have hs : (2:ℂ)^J*(2:ℂ)^J=(4:ℂ)^J:=by rw [←mul_pow];norm_num
+  unfold dispersion
+  calc
+    _=(4:ℂ)^J*((perturbedPhase q (t μ) J-1)*((perturbedPhase q (t μ) J)⁻¹-1)):=by field_simp [hz];ring
+    _=_:=by rw [←hs];ring
+
+lemma continuedGaugeFactor_identity (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (j : ℕ) (ψ : AddChar (Site 4 n) ℂ) (ν : Fin 4) {z : ℂ} (hz : ‖z‖≤referenceRadius) :
+    continuedScaledLaplacian n u (coordinatePerturb ν z) (j+1) ψ*continuedGaugeFactor n u (coordinatePerturb ν z) j ψ=
+      ∑μ : Fin 4,continuedCoarsePartner n u (coordinatePerturb ν z) ψ μ*
+        (continuedDiagonal n u (coordinatePerturb ν z) j ψ μ)⁻¹*continuedCoarseGradient n u (coordinatePerturb ν z) ψ μ := by
+  let t:=coordinatePerturb ν z
+  have hc : continuedCellFilter n u t (j+1) ψ≠0:=norm_pos_iff.mp (lt_of_lt_of_le (by norm_num)
+    (continuedCellFilter_norm_lower n u hunit hu (j+1) ψ ν (hz.trans (min_le_left _ _))))
+  have hh (μ : Fin 4) : continuedDiagonal n u t j ψ μ≠0:=norm_pos_iff.mp (lt_of_lt_of_le (by norm_num)
+    (continuedDiagonal_norm_lower n u hunit hu j ψ μ ν (hz.trans (min_le_right _ _))))
+  have he:=clearGaugeSum (continuedCellFilter n u t (j+1) ψ) (continuedScaledLaplacian n u t (j+1) ψ)
+    (fun μ=>continuedLinkGradient n u t (j+1) ψ μ*continuedGradientPartner n u t (j+1) ψ μ)
+    (fun μ=>continuedMean n u t (j+1) ψ μ*continuedPartner n u t (j+1) ψ μ)
+    (fun μ=>continuedRegularPart n u t j ψ μ) hc hh (continuedScaledLaplacian_eq_gradientPair n u hunit t (j+1) ψ)
+  refine he.trans ?_
+  apply sum_congr rfl
+  intro μ _
+  rw [←continuedMean_gradient n u hu t (j+1) ψ μ,←continuedPartner_gradient n u hu t (j+1) ψ μ]
+  dsimp only [t,continuedDiagonal]
+  ring
+
+lemma longRawSymbol_branch_filter (n : ℕ) (v : ℕ → Fin 4 → ℂ)
+    (χ : (k : ℕ) → AddChar (Site 4 (scaleIndex n k)) ℂ)
+    (hχ : ∀k,restrictChar (χ (k+1))=χ k) :
+    ∀J (μ : Fin 4),longRawSymbol n v J (χ J) μ=
+      (2:ℂ)^J*(∏κ : Fin 4,DyadicRootAveraging.filter (fun k=>(v k κ)^2*χ k (step κ)) J)*
+        DyadicRootAveraging.filter (fun k=>(v k μ)^2*χ k (step μ)) J := by
+  intro J
+  induction J with
+  | zero=>intro μ;simp only [longRawSymbol,pow_zero,DyadicRootAveraging.filter_zero,prod_const_one,one_mul]
+  | succ J ih=>
+    intro μ
+    rw [longRawSymbol,hχ,ih,rawSymbol_character_product]
+    simp only [DyadicRootAveraging.filter_succ,prod_mul_distrib,prod_div_distrib,prod_const,card_univ,Fintype.card_fin]
+    rw [pow_succ]
+    ring_nf; ac_rfl
+
+lemma perturbedRoots_phase (n : ℕ) (u : ℕ → Fin 4 → ℂ) (t : Fin 4 → ℂ)
+    (J : ℕ) (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
+    (perturbedRoots u t J μ)^2*principalChar n u J ψ (step μ)=
+      perturbedPhase (fun k=>principalPhase n u k ψ μ) (t μ) J := by
+  rw [perturbedRoots_square]
+  dsimp only [perturbedPhase,principalPhase]
+  ring
+
+lemma longRaw_continuedMean (n : ℕ) (u : ℕ → Fin 4 → ℂ) (t : Fin 4 → ℂ) (J : ℕ)
+    (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
+    longRawSymbol n (perturbedRoots u t) J (principalChar n u J ψ) μ=
+      (2:ℂ)^J*(∏κ : Fin 4,continuedMean n u t J ψ κ)*continuedMean n u t J ψ μ := by
+  have h:=longRawSymbol_branch_filter n (perturbedRoots u t) (fun k=>principalChar n u k ψ)
+    (fun k=>principalChar_restrict n k u ψ) J μ
+  simp_rw [perturbedRoots_phase] at h
+  exact h
+
+lemma longRaw_continuedPartner (n : ℕ) (u : ℕ → Fin 4 → ℂ) (t : Fin 4 → ℂ) (J : ℕ)
+    (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
+    longRawSymbol n (fun k κ=>(perturbedRoots u t k κ)⁻¹) J (principalChar n u J ψ)⁻¹ μ=
+      (2:ℂ)^J*(∏κ : Fin 4,continuedPartner n u t J ψ κ)*continuedPartner n u t J ψ μ := by
+  have h:=longRawSymbol_branch_filter n (fun k κ=>(perturbedRoots u t k κ)⁻¹) (fun k=>(principalChar n u k ψ)⁻¹)
+    (fun k=>by rw [restrictChar_inv,principalChar_restrict]) J μ
+  simp only [inv_pow,AddChar.inv_apply',←mul_inv] at h
+  simp_rw [perturbedRoots_phase,←perturbedPhase_reciprocal] at h
+  exact h
+
+def continuedPole (n : ℕ) (u : ℕ → Fin 4 → ℂ) (t : Fin 4 → ℂ) (J : ℕ)
+    (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) : ℂ:=
+  longPolarizedWeight n (perturbedRoots u t) J (principalChar n u J ψ) μ*
+    (continuedLaplacian n u t J (principalChar n u J ψ))⁻¹
+
+lemma continuedPole_eq_filter (n : ℕ) (u : ℕ → Fin 4 → ℂ) (t : Fin 4 → ℂ) (J : ℕ)
+    (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
+    continuedPole n u t J ψ μ=
+      continuedCellFilter n u t J ψ*(continuedMean n u t J ψ μ*continuedPartner n u t J ψ μ)/continuedScaledLaplacian n u t J ψ := by
+  have hp : (1/16:ℂ)^J*(2:ℂ)^J*(2:ℂ)^J=((4:ℂ)^J)⁻¹ := by
+    rw [←mul_pow,←mul_pow,←inv_pow]
+    congr 1
+    norm_num
+  rw [continuedPole,longPolarizedWeight,longRaw_continuedMean,longRaw_continuedPartner]
+  calc
+    _=((1/16:ℂ)^J*(2:ℂ)^J*(2:ℂ)^J)*continuedCellFilter n u t J ψ*
+        (continuedMean n u t J ψ μ*continuedPartner n u t J ψ μ)*
+        (continuedLaplacian n u t J (principalChar n u J ψ))⁻¹ := by
+      rw [continuedCellFilter,prod_mul_distrib]
+      ring
+    _=_:=by rw [hp,continuedScaledLaplacian,div_eq_mul_inv,mul_inv_rev];ring
+
+lemma perturbedRoots_compatible (u : ℕ → Fin 4 → ℂ) (hu : ∀k μ,(u (k+1) μ)^2=u k μ) (t : Fin 4 → ℂ) :
+    ∀k μ,(perturbedRoots u t (k+1) μ)^2=perturbedRoots u t k μ := by
+  intro k μ
+  rw [perturbedRoots_square,hu k μ]
+  rfl
+
+lemma perturbedRoots_unit (u : ℕ → Fin 4 → ℂ) (hunit : ∀k μ,‖u k μ‖=1)
+    (t : Fin 4 → ℂ) (ht : ∀μ,(t μ).re=0) : ∀k μ,‖perturbedRoots u t k μ‖=1 := by
+  intro k μ
+  rw [perturbedRoots,norm_mul,hunit,one_mul,Complex.norm_exp]
+  have he : (t μ/(2:ℂ)^(k+1)).re=0 := by
+    calc
+      _=(t μ/Complex.ofReal ((2:ℝ)^(k+1))).re:=by congr 2;norm_cast
+      _=(t μ).re/(2:ℝ)^(k+1):=Complex.div_ofReal_re _ _
+      _=0:=by rw [ht,zero_div]
+  rw [he,Real.exp_zero]
+
+lemma continuedLaplacian_actual (n : ℕ) (u : ℕ → Fin 4 → ℂ) (hunit : ∀k μ,‖u k μ‖=1)
+    (t : Fin 4 → ℂ) (ht : ∀μ,(t μ).re=0) (J : ℕ) (χ : AddChar (Site 4 (scaleIndex n J)) ℂ) :
+    continuedLaplacian n u t J χ=modeLaplacian (fun μ=>(perturbedRoots u t J μ)^2) χ := by
+  have he : (fun μ=>(perturbedRoots u t J μ)^2)=(fun μ=>(u J μ)^2*Complex.exp (t μ/(2:ℂ)^J)) := by
+    funext μ
+    exact perturbedRoots_square u t J μ
+  rw [continuedLaplacian,←he]
+  exact complexLaplacian_eq _ (fun μ=>by rw [norm_pow,perturbedRoots_unit u hunit t ht J μ,one_pow]) χ
+
+
+lemma continuedNoise_actual (n : ℕ) (u : ℕ → Fin 4 → ℂ) (hunit : ∀k μ,‖u k μ‖=1)
+    (t : Fin 4 → ℂ) (ht : ∀μ,(t μ).re=0) (J : ℕ) (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
+    continuedNoise u t J ψ μ=noiseProfile 4 J (fun κ=>(perturbedRoots u t 0 κ)^2) ψ μ := by
+  let v:=principalPhase n u 0 ψ μ
+  have hv : ‖v*Complex.exp (t μ)‖=1:=by
+    rw [norm_mul,principalPhase_norm n u hunit 0 ψ μ,one_mul,Complex.norm_exp,ht,Real.exp_zero]
+  have hs : star (v*Complex.exp (t μ))=v⁻¹*Complex.exp (-t μ) := by
+    rw [Complex.star_def,←Complex.inv_eq_conj hv,mul_inv,←Complex.exp_neg]
+  unfold continuedNoise noiseProfile affineProfile phaseCos
+  dsimp only
+  rw [perturbedRoots_square]
+  simp only [pow_zero,div_one]
+  have he : (u 0 μ)^2*Complex.exp (t μ)*ψ (step μ)=v*Complex.exp (t μ) := by dsimp only [v,principalPhase,principalChar];ring_nf;rfl
+  rw [he,hs]
+  dsimp only [v,principalPhase,principalChar]
+  norm_num only [Complex.ofReal_ofNat]
+  ring_nf
+  ac_rfl
+
+def continuedParameter (n : ℕ) (u : ℕ → Fin 4 → ℂ) (t : Fin 4 → ℂ) (j : ℕ)
+    (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) : ℂ:=
+  continuedNoise u t (j+1) ψ μ+∑χ : LongFiber n (j+1) ψ,
+    longPolarizedWeight n (perturbedRoots u t) (j+1) χ.val μ*(continuedLaplacian n u t (j+1) χ.val)⁻¹
+
+/-- Agreement throughout nearby unit phases, not only at the real base point. -/
+theorem continuedParameter_actual (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (t : Fin 4 → ℂ) (ht : ∀μ,(t μ).re=0) (j : ℕ) (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
+    continuedParameter n u t j ψ μ=
+      diagonalFlow n 4 (perturbedRoots u t) j (barePropagator (fun κ=>(perturbedRoots u t (j+1) κ)^2)) ψ μ := by
+  rw [diagonalFlow_noise_decomposition n 4 (perturbedRoots u t) (perturbedRoots_unit u hunit t ht)
+    (perturbedRoots_compatible u hu t) j]
+  simp only [Pi.add_apply]
+  rw [diagonalFlow_zero_long_alias]
+  unfold continuedParameter
+  rw [continuedNoise_actual n u hunit t ht]
+  congr 1
+  rw [mul_sum]
+  apply sum_congr rfl
+  intro χ _
+  rw [continuedLaplacian_actual n u hunit t ht,longPolarizedWeight_unit n _ (perturbedRoots_unit u hunit t ht)]
+  unfold barePropagator
+  ring
+
+lemma continuedParameter_decomposition (n : ℕ) (u : ℕ → Fin 4 → ℂ) (t : Fin 4 → ℂ) (j : ℕ)
+    (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
+    continuedParameter n u t j ψ μ=continuedPole n u t (j+1) ψ μ+continuedRegularPart n u t j ψ μ := by
+  let p : LongFiber n (j+1) ψ:=⟨principalChar n u (j+1) ψ,principalChar_longRestrict n u (j+1) ψ⟩
+  have heq (χ : LongFiber n (j+1) ψ) : (χ.val=principalChar n u (j+1) ψ)↔χ=p:=
+    ⟨(fun h=>by apply Subtype.ext;exact h),fun h=>congrArg Subtype.val h⟩
+  unfold continuedParameter continuedRegularPart continuedBareRemainder
+  simp_rw [heq]
+  rw [sum_except_eq_sub]
+  dsimp only [p,continuedPole]
+  ring
+
+lemma continuedParameter_fraction (n : ℕ) (u : ℕ → Fin 4 → ℂ) (t : Fin 4 → ℂ) (j : ℕ)
+    (ψ : AddChar (Site 4 n) ℂ) (hr : continuedScaledLaplacian n u t (j+1) ψ≠0) (μ : Fin 4) :
+    continuedParameter n u t j ψ μ=continuedDiagonal n u t j ψ μ/continuedScaledLaplacian n u t (j+1) ψ := by
+  rw [continuedParameter_decomposition,continuedPole_eq_filter,continuedDiagonal]
+  field_simp [hr]
+
+lemma continuedCoarseGradient_actual (n : ℕ) (u : ℕ → Fin 4 → ℂ) (t : Fin 4 → ℂ)
+    (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
+    continuedCoarseGradient n u t ψ μ=modeGradient (fun κ=>(perturbedRoots u t 0 κ)^2) ψ μ := by
+  rw [modeGradient,perturbedRoots_square]
+  simp only [pow_zero,div_one,continuedCoarseGradient,principalPhase,principalChar]
+  ring_nf; ac_rfl
+
+lemma continuedCoarsePartner_actual (n : ℕ) (u : ℕ → Fin 4 → ℂ) (hunit : ∀k μ,‖u k μ‖=1)
+    (t : Fin 4 → ℂ) (ht : ∀μ,(t μ).re=0) (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
+    continuedCoarsePartner n u t ψ μ=star (continuedCoarseGradient n u t ψ μ) := by
+  let v:=principalPhase n u 0 ψ μ
+  have hv : ‖v*Complex.exp (t μ)‖=1:=by
+    rw [norm_mul,principalPhase_norm n u hunit 0 ψ μ,one_mul,Complex.norm_exp,ht,Real.exp_zero]
+  have hs : star (v*Complex.exp (t μ))=v⁻¹*Complex.exp (-t μ) := by
+    rw [Complex.star_def,←Complex.inv_eq_conj hv,mul_inv,←Complex.exp_neg]
+  rw [continuedCoarsePartner,continuedCoarseGradient,star_sub,star_one]
+  exact congrArg (fun w : ℂ=>w-1) hs.symm
+
+
+lemma continuedScaledLaplacian_ne_zero (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (t : Fin 4 → ℂ) (ht : ∀μ,(t μ).re=0) (J : ℕ) (ψ : AddChar (Site 4 n) ℂ)
+    (hd : modeGradient (fun μ=>(perturbedRoots u t 0 μ)^2) ψ≠0) :
+    continuedScaledLaplacian n u t J ψ≠0 := by
+  have hf : modeGradient (fun μ=>(perturbedRoots u t J μ)^2) (principalChar n u J ψ)≠0 := by
+    intro he
+    apply hd
+    funext μ
+    have h:=finePhase_power n J (perturbedRoots u t) (perturbedRoots_compatible u hu t) (principalChar n u J ψ) μ
+    rw [principalChar_longRestrict] at h
+    have heμ : (perturbedRoots u t J μ)^2*principalChar n u J ψ (step μ)=1 :=
+      sub_eq_zero.mp (congrFun he μ)
+    rw [heμ,one_pow] at h
+    change (perturbedRoots u t 0 μ)^2*ψ (step μ)-1=0
+    rw [←h,sub_self]
+  rw [continuedScaledLaplacian,continuedLaplacian_actual n u hunit t ht]
+  exact mul_ne_zero (pow_ne_zero _ (by norm_num)) (ne_of_gt (modeLaplacian_pos _ _ hf))
+
+private lemma coordinatePerturb_re_zero {z : ℂ} (hz : z.re=0) (ν μ : Fin 4) :
+    (coordinatePerturb ν z μ).re=0 := by
+  unfold coordinatePerturb
+  split_ifs
+  · exact hz
+  · rfl
+
+lemma continuedPrecision_modePrecision (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (j : ℕ) (ψ : AddChar (Site 4 n) ℂ) (ν : Fin 4) {z : ℂ}
+    (hz : ‖z‖≤precisionRadius) (hzreal : z.re=0)
+    (hr : continuedScaledLaplacian n u (coordinatePerturb ν z) (j+1) ψ≠0) :
+    modePrecision (continuedCoarseGradient n u (coordinatePerturb ν z) ψ)
+      (fun μ=>(continuedParameter n u (coordinatePerturb ν z) j ψ μ)⁻¹)=
+      continuedPrecision n u (coordinatePerturb ν z) j ψ := by
+  let t:=coordinatePerturb ν z
+  let r:=continuedScaledLaplacian n u t (j+1) ψ
+  let a:=continuedGaugeFactor n u t j ψ
+  have ht : ∀μ,(t μ).re=0:=coordinatePerturb_re_zero hzreal ν
+  have hinv (μ : Fin 4) : (continuedParameter n u t j ψ μ)⁻¹=r/continuedDiagonal n u t j ψ μ := by
+    rw [continuedParameter_fraction n u t j ψ hr μ,inv_div]
+  have hstar (μ : Fin 4) : star (continuedCoarseGradient n u t ψ μ)=continuedCoarsePartner n u t ψ μ:=
+    (continuedCoarsePartner_actual n u hunit t ht ψ μ).symm
+  have hsum : (∑μ : Fin 4,star (continuedCoarseGradient n u t ψ μ)*(continuedParameter n u t j ψ μ)⁻¹*
+      continuedCoarseGradient n u t ψ μ)=r^2*a := by
+    simp_rw [hinv,hstar]
+    calc
+      _=r*∑μ : Fin 4,continuedCoarsePartner n u t ψ μ*(continuedDiagonal n u t j ψ μ)⁻¹*continuedCoarseGradient n u t ψ μ := by
+        rw [mul_sum]
+        apply sum_congr rfl
+        intro μ _
+        ring
+      _=r*(r*a):=by rw [←continuedGaugeFactor_identity n u hunit hu j ψ ν (hz.trans precisionRadius_le_reference)]
+      _=r^2*a:=by ring
+  have hcancel : r*r*(r^2*a)⁻¹=a⁻¹ := by
+    calc
+      _=(r^2*(r^2)⁻¹)*a⁻¹:=by rw [mul_inv_rev];ring
+      _=_:=by rw [mul_inv_cancel₀ (pow_ne_zero _ hr),one_mul]
+  ext μ κ
+  change Matrix.diagonal (fun ι=>(continuedParameter n u t j ψ ι)⁻¹) μ κ-
+      ((continuedParameter n u t j ψ μ)⁻¹*continuedCoarseGradient n u t ψ μ*
+        (∑ι : Fin 4,star (continuedCoarseGradient n u t ψ ι)*(continuedParameter n u t j ψ ι)⁻¹*
+          continuedCoarseGradient n u t ψ ι)⁻¹*star (continuedCoarseGradient n u t ψ κ)*
+        (continuedParameter n u t j ψ κ)⁻¹)=
+    Matrix.diagonal (fun ι=>r/continuedDiagonal n u t j ψ ι) μ κ-
+      (continuedCoarseGradient n u t ψ μ/continuedDiagonal n u t j ψ μ)*a⁻¹*
+        (continuedCoarsePartner n u t ψ κ/continuedDiagonal n u t j ψ κ)
+  rw [hsum]
+  simp_rw [hinv,hstar]
+  congr 1
+  calc
+    _=(continuedCoarseGradient n u t ψ μ/continuedDiagonal n u t j ψ μ)*
+        (r*r*(r^2*a)⁻¹)*(continuedCoarsePartner n u t ψ κ/continuedDiagonal n u t j ψ κ):=by ring
+    _=_:=by rw [hcancel]
+
+/-- Exact pointwise agreement with the actual generated diagonal family at nearby unit phases. -/
+theorem continuedPrecision_actual (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (j : ℕ) (ψ : AddChar (Site 4 n) ℂ) (ν : Fin 4) {z : ℂ}
+    (hz : ‖z‖≤precisionRadius) (hzreal : z.re=0)
+    (hd : modeGradient (fun μ=>(perturbedRoots u (coordinatePerturb ν z) 0 μ)^2) ψ≠0) :
+    precisionFamily (fun μ=>(perturbedRoots u (coordinatePerturb ν z) 0 μ)^2)
+      (diagonalFlow n 4 (perturbedRoots u (coordinatePerturb ν z)) j
+        (barePropagator (fun μ=>(perturbedRoots u (coordinatePerturb ν z) (j+1) μ)^2))) ψ=
+      continuedPrecision n u (coordinatePerturb ν z) j ψ := by
+  let t:=coordinatePerturb ν z
+  have ht : ∀μ,(t μ).re=0:=coordinatePerturb_re_zero hzreal ν
+  have hD : diagonalFlow n 4 (perturbedRoots u t) j (barePropagator (fun μ=>(perturbedRoots u t (j+1) μ)^2)) ψ=
+      continuedParameter n u t j ψ := by
+    funext μ
+    exact (continuedParameter_actual n u hunit hu t ht j ψ μ).symm
+  have hg : modeGradient (fun μ=>(perturbedRoots u t 0 μ)^2) ψ=continuedCoarseGradient n u t ψ := by
+    funext μ
+    exact (continuedCoarseGradient_actual n u t ψ μ).symm
+  unfold precisionFamily
+  rw [hD,hg]
+  exact continuedPrecision_modePrecision n u hunit hu j ψ ν hz hzreal
+    (continuedScaledLaplacian_ne_zero n u hunit hu t ht (j+1) ψ hd)
+
+/-- First response throughout the half-radius precision disc. -/
+theorem continuedPrecision_deriv_bound (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (j : ℕ) (ψ : AddChar (Site 4 n) ℂ) (ν μ κ : Fin 4) {z : ℂ}
+    (hz : ‖z‖≤precisionRadius/2) :
+    ‖deriv (fun w=>continuedPrecision n u (coordinatePerturb ν w) j ψ μ κ) z‖≤
+      4*10^10/precisionRadius :=
+  HolomorphicDiskBounds.deriv_bound _ precisionRadius_pos
+    (differentiableOn_continuedPrecision n u hunit hu j ψ ν μ κ)
+    (fun _ hw=>continuedPrecision_entry_norm_le n u hunit hu j ψ ν μ κ hw) hz
+
+/-- A uniform perturbation bound around the actual real pole-cleared precision. -/
+theorem continuedPrecision_sub_norm_le (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (j : ℕ) (ψ : AddChar (Site 4 n) ℂ) (ν μ κ : Fin 4) {z : ℂ}
+    (hz : ‖z‖≤precisionRadius/2) :
+    ‖continuedPrecision n u (coordinatePerturb ν z) j ψ μ κ-clearedPrecision n u j ψ μ κ‖≤
+      (4*10^10/precisionRadius)*‖z‖ := by
+  have hb:=HolomorphicDiskBounds.variation_bound _ precisionRadius_pos
+    (differentiableOn_continuedPrecision n u hunit hu j ψ ν μ κ)
+    (fun _ hw=>continuedPrecision_entry_norm_le n u hunit hu j ψ ν μ κ hw) hz
+  simpa only [coordinatePerturb_zero,continuedPrecision_zero n u hunit hu] using hb
 
 #print axioms perturbed_longPolarized_uniform
 #print axioms complex_nonprincipal_scaled_gap
@@ -802,5 +1778,15 @@ theorem continuedRegularPart_sub_norm_le (n : ℕ) (u : ℕ → Fin 4 → ℂ)
 #print axioms differentiableOn_continuedRegularPart
 #print axioms continuedRegularPart_iteratedDeriv_bound
 #print axioms continuedRegularPart_sub_norm_le
+
+#print axioms precisionRadius_pos
+#print axioms continuedDiagonal_norm_lower
+#print axioms continuedGaugeFactor_norm_lower
+#print axioms continuedPrecision_entry_norm_le
+#print axioms differentiableOn_continuedPrecision
+#print axioms continuedPrecision_iteratedDeriv_bound
+#print axioms continuedParameter_actual
+#print axioms continuedPrecision_actual
+#print axioms continuedPrecision_sub_norm_le
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedGaussianAnalytic

@@ -253,6 +253,15 @@ theorem scaledLaplacian_bounds (n : ℕ) (u : ℕ → Fin 4 → ℂ)
   exact (scaledLaplacian_le n u hunit hu J ψ).trans
     (by nlinarith [coarseLaplacian_le_sixteen n u hunit ψ])
 
+lemma scaledGradient_norm_le_eight (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (J : ℕ) (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
+    ‖scaledGradient n u J ψ μ‖≤8 := by
+  have hh:=single_le_sum (fun ν (_ : ν∈(univ : Finset (Fin 4)))=>sq_nonneg ‖scaledGradient n u J ψ ν‖) (mem_univ μ)
+  have hb:=(scaledLaplacian_bounds n u hunit hu J ψ).2
+  change _≤scaledLaplacian n u J ψ at hh
+  nlinarith [norm_nonneg (scaledGradient n u J ψ μ)]
+
 def regularPart (n : ℕ) (u : ℕ → Fin 4 → ℂ) (j : ℕ) (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) : ℝ:=
   (fullRemainder n 4 u j ψ μ).re
 
@@ -301,7 +310,7 @@ def clearedGaugeFactor (n : ℕ) (u : ℕ → Fin 4 → ℂ) (j : ℕ) (ψ : Add
   (1-∑μ : Fin 4,‖scaledGradient n u (j+1) ψ μ‖^2*regularPart n u j ψ μ/clearedDiagonal n u j ψ μ)/
     cellFilter n u (j+1) ψ
 
-private lemma clear_sum {ι : Type*} [Fintype ι] (c r : ℝ) (E F B : ι → ℝ)
+theorem clearGaugeSum {𝕜 : Type*} [Field 𝕜] {ι : Type*} [Fintype ι] (c r : 𝕜) (E F B : ι → 𝕜)
     (hc : c≠0) (hh : ∀i,c*F i+r*B i≠0) (hr : r=∑i,E i) :
     r*((1-∑i,E i*B i/(c*F i+r*B i))/c)=∑i,E i*F i/(c*F i+r*B i) := by
   have hterm (i : ι) : E i*F i/(c*F i+r*B i)=
@@ -322,7 +331,7 @@ theorem clearedGaugeFactor_identity (n : ℕ) (u : ℕ → Fin 4 → ℂ)
   have hc : cellFilter n u (j+1) ψ≠0:=ne_of_gt (lt_of_lt_of_le (by norm_num) (cellFilter_bounds n u hunit hu (j+1) ψ).1)
   have hh (μ : Fin 4) : clearedDiagonal n u j ψ μ≠0:=
     ne_of_gt (lt_of_lt_of_le (by norm_num) (clearedDiagonal_bounds n u hunit hu j ψ μ).1)
-  exact clear_sum _ _ (fun μ=>‖scaledGradient n u (j+1) ψ μ‖^2)
+  exact clearGaugeSum _ _ (fun μ=>‖scaledGradient n u (j+1) ψ μ‖^2)
     (fun μ=>‖principalMean n u (j+1) ψ μ‖^2) (regularPart n u j ψ) hc hh rfl
 
 /-- Uniform nonvanishing of the remaining scalar gauge denominator. -/
