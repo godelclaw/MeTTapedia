@@ -87,6 +87,25 @@ colouring tables. General geometric coverage remains open; the checked
 recognition obstruction above remains outside this class. No additional
 certificate or coverage entry is removed from **633 / 628 / 32**.
 
+The [mixed cap class](../../../lean/fourcolor-classical/MettapediaFourColor/MixedCapInduction.lean)
+allows each end to choose independently among the collapsed disk, a
+Franklin wheel, a coupled cap and its specified diagonal exchange.
+All sixteen combinations have actual spherical rotations at every length.
+The new chorded-theta list law repairs the exchanged cap uniformly in its
+two path lengths. Exact cap projections and their commuting joint quotient
+retain one complete exterior field through both reconstructions; native
+planar carriers and strict actual dart descent are proved separately.
+
+Two actual mixed chains have `88 -> 69 -> 50` and `69 -> 53 -> 34`
+vertices. The first also satisfies the short-cycle geometric guards while
+excluding the three declared old degree-profile recognizers. This does not
+exclude every possible generic occurrence or other known reductions.
+The [mixed receipt](mixed-cap-measurements.json) records 31 geometry roots,
+19 reconstruction roots and a fresh replay of the unchanged complete
+assembly. The closed class has fixed circumference sixteen and arbitrary
+length; general supply and continued reduction outside this class remain
+open. The baseline stays **633 / 628 / 32**.
+
 The conditional P2 development separates a checked payoff from the open
 repair law. `P2Replay62.fourColorTheorem_of_P2` proves the
 reference's real-plane Four Colour statement under the explicit hypothesis
