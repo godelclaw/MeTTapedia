@@ -600,6 +600,13 @@ boundary terms and exact source-moment identification. Quantitative residual
 moments and spatial influence bounds remain required. Separate finite-volume
 Haar importance runs retain the actual nonlinear cost and variable Jacobian;
 their errors and weight diagnostics remain statistical.
+The Gaussian precision has an exact formula with the apparent massless
+pole cleared. Its remaining real denominators are uniformly positive in
+volume and depth. The actual regular parameter, including the accumulated
+kernel noise, has a local complex continuation bounded by
+`M=exp(5/4)/4+exp(1/4)/3` on a fixed radius `1/4`, with Gaussian
+order-k responses bounded by `k!*M*8^k`. Full physical-precision analyticity,
+spatial conditional covariance decay and nonlinear reserve remain open.
 The actual nonlinear normalizer Hessian now has a parameter-uniform bound:
 `65536` times squared fine link amplitudes for one-step geodesics, and
 `131072` times the explicit physical speed/acceleration budget through every
