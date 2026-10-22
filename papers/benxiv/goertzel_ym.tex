@@ -42,10 +42,10 @@
 \title{Exact Wilson Blocking and the Yang--Mills Route\\
 Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
-\date{21 October 2026}
+\date{22 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/02112788325dc908fead590f9ab8324099ecc533/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/02112788325dc908fead590f9ab8324099ecc533/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2762a1d4068f5e85e68ef81ac6ddd6907b8a490c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2762a1d4068f5e85e68ef81ac6ddd6907b8a490c/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -2534,6 +2534,22 @@ conditional scores. The theorem therefore does not give the full
 $G_{J,\beta}$ barrier, arbitrary small-plaquette retained backgrounds,
 a depth-independent neighborhood or spatial covariance decay.
 
+\begin{samepage}
+The explicit threshold also limits the depth range of this certificate.
+Writing $j=J-1$ for the response modules' index of $J$ eliminated levels,
+Lean proves both explicit chart thresholds are at least $17^j$.
+Their admissibility therefore requires
+\[
+ J\leq1+\frac{\log\beta}{\log17}.
+\]
+More explicitly, for every $c>0$, $\beta>c^{-2}$ and $j\geq c\beta$,
+the same threshold exceeds $\beta$.
+This restricts the sufficient chart certificate; the generated conditional
+Gaussian gap in \eqref{eq:averaged-generated-gap} remains independent of depth.
+
+\end{samepage}
+
+\begin{samepage}
 \begin{theorem}[Classical trial histories for the actual generated law; Lean]
 Fix volume, positive depth, $\alpha\geq0$, terminal field $V$, trial history
 $h$ and $\varepsilon>0$. There exists $B$, possibly depending on all these
@@ -2547,6 +2563,7 @@ $H_J$ exist at increasing depths, then no positive depth-uniform eventual
 lower barrier for $G_{J,\beta}(V)/\beta$ exists, even allowing arbitrary
 depth-dependent coupling thresholds.
 \end{theorem}
+\end{samepage}
 
 Compactness, full support of product Haar and the exact normalizer bound
 prove the trial-history estimate. This is an upper bound and a test for a
@@ -2684,7 +2701,7 @@ $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/02112788325dc908fead590f9ab8324099ecc533/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/2762a1d4068f5e85e68ef81ac6ddd6907b8a490c/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -2719,7 +2736,7 @@ classical history nor a uniform finite-temperature theorem. The source
 and adjacent result file give the complete calculation and its scope.
 
 The separate
-\href{https://github.com/godelclaw/MeTTapedia/blob/02112788325dc908fead590f9ab8324099ecc533/tools/yang-mills/averaged_haar_importance.py}{Haar importance diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/2762a1d4068f5e85e68ef81ac6ddd6907b8a490c/tools/yang-mills/averaged_haar_importance.py}{Haar importance diagnostic}
 uses the complete coupled Gaussian proposal and evaluates the actual
 nonlinear history cost, all normalizers and the variable exponential-chart
 Haar Jacobian. Two independent seeds give the following fixed-volume
@@ -2737,7 +2754,7 @@ Side & Depth & $\alpha$ & Gaussian $D$ & Estimated $G$ & Pairs \\
 Errors are one paired delta-method standard error, with antithetic pairs
 as the independent samples. Gaussian energy and nonlinear gauge/center
 controls have residuals below $3\times10^{-11}$ in these runs. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/02112788325dc908fead590f9ab8324099ecc533/tools/yang-mills/averaged_haar_importance_results.json}{recorded data}
+\href{https://github.com/godelclaw/MeTTapedia/blob/2762a1d4068f5e85e68ef81ac6ddd6907b8a490c/tools/yang-mills/averaged_haar_importance_results.json}{recorded data}
 retain source hashes, raw paired log weights and the lower-coupling checks.
 Observed effective sample sizes exceed $99.9\%$ at this coupling, but
 neither they nor these standard errors bound unsampled rare tails or
@@ -3809,7 +3826,7 @@ inverse-matrix estimate for the exact Haar tangent, rather than nonlinear
 conditional covariance decay or a curvature-relative entropy estimate.
 
 \paragraph{Local Gaussian entropy and summed spatial bounds.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/02112788325dc908fead590f9ab8324099ecc533/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/2762a1d4068f5e85e68ef81ac6ddd6907b8a490c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
 also control the matrix logarithm of the complete charged tangent. Write $A_J=U_\alpha+\gamma_J$ and
 \[
  \mathcal L_N(M)=\log(A_J)I-
@@ -4209,7 +4226,7 @@ theorem, not a supplied numerical certificate. Neither a uniform sign nor
 nonlinear finite-temperature relative errors follow from these identities.
 
 \paragraph{A positive-mode shortcut fails.}
-A separate \href{https://github.com/godelclaw/MeTTapedia/blob/02112788325dc908fead590f9ab8324099ecc533/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
+A separate \href{https://github.com/godelclaw/MeTTapedia/blob/2762a1d4068f5e85e68ef81ac6ddd6907b8a490c/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
 continues the finite diagonal factor $F$ in $X=\cos k_0$, summing the time
 aliases with the finite Chebyshev resolvent and retaining every spatial
 alias. At $\alpha=4$, $J=3$ and exact rational transverse angles
@@ -4611,7 +4628,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/02112788325dc908fead590f9ab8324099ecc533/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{021127883}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/2762a1d4068f5e85e68ef81ac6ddd6907b8a490c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{2762a1d40}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -4645,7 +4662,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/02112788325dc908fead590f9ab8324099ecc533/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/2762a1d4068f5e85e68ef81ac6ddd6907b8a490c/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -4801,7 +4818,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/02112788325dc908fead590f9ab8324099ecc533/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/2762a1d4068f5e85e68ef81ac6ddd6907b8a490c/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -5035,7 +5052,10 @@ relative free-energy estimate follows.
 \ymlean{SU2WilsonAveragedMarginalCurvature} proves
 \path{relativeDensity_eq_referenceIntegral},
 \path{jointLogHamiltonian_hessian_gap} and
-\path{chartLogMarginal_second_lower}.
+\path{chartLogMarginal_second_lower}. Its
+\path{pow_le_jointBeta}, \path{depth_le_log_of_jointBeta_le}
+and \path{not_jointBeta_le_of_linear_depth} identify the current
+chart certificate's logarithmic depth range.
 \ymlean{SU2WilsonAveragedRegionalResponse} proves
 \path{regional_curvature_with_bad_mass},
 \path{regional_haar_second_lower}, \path{regionLogMarginal_deriv_zero},
@@ -6588,7 +6608,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/02112788325dc908fead590f9ab8324099ecc533/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/2762a1d4068f5e85e68ef81ac6ddd6907b8a490c/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.
