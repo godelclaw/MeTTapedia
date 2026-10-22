@@ -43,6 +43,12 @@ The centered beta-normalized charged quadratic Wilson energy obeys the
 beta-independent bound `((32/gamma)*exp(-lambda*(d-4)))^2`. Its factor
 one half agrees with the proved charged Wilson tangent row norm.
 Shifted-square bounds retain the contribution from the retained means.
+The identity-background matrix is real at every depth. Its normalized real
+law supplies the neutral component. The product of this law and the charged
+law has centered quadratic curvature energy covariance bounded by
+`(3/2)*((32/gamma)*exp(-lambda*(d-4)))^2`, uniformly in beta, volume, depth
+and compatible Cartan background. Exact Schur marginal transport applies
+to the normalized actual charged history, retaining its generated interaction.
 These are exact quadratic-reference expectations. They do not assert decay
 of the full massless covariance, a nonlinear Haar covariance estimate, or
 a positive finite-temperature reserve.
@@ -52,6 +58,7 @@ set_option autoImplicit false
 set_option maxHeartbeats 800000
 set_option synthInstance.maxSize 512
 set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
 open Finset Matrix Filter
 open scoped Classical Topology ComplexOrder Matrix Matrix.Norms.L2Operator
@@ -622,6 +629,366 @@ theorem conditionalGaussian_curvature_energy_decay (n j : ℕ) {β : ℝ} (hβ :
       · exact hn p
       · exact hn q
     _=_:=by ring
+
+
+/-! ## Real neutral conditional precision -/
+
+lemma extendL_realEmbed (n : ℕ) (a : RootIndex n → ℝ) (e : Link 4 (doubleIndex n)) :
+    extendL n (realEmbed a) e=(SU2WilsonAveragedCartanJets.extendFree (W:=ℝ) n a e:ℂ) :=
+  extendFree_map n (fun x : ℝ=>(x:ℂ)) (by rfl) a e
+
+lemma extendMatrix_real (n : ℕ) : ∀e i,(extendMatrix n e i).im=0 := by
+  intro e i
+  change (extendL n (Pi.single i 1) e).im=0
+  rw [←realEmbed_single i,extendL_realEmbed]
+  rfl
+
+lemma curlMatrix_one_real (n : ℕ) : ∀p e,(curlMatrix n (fun _=>1) p e).im=0 := by
+  intro p e
+  have he (l : Link 4 n) : ((Pi.single e (1:ℂ) : Link 4 n → ℂ) l).im=0 :=by
+    by_cases h : l=e <;> simp [h]
+  simp only [curlMatrix,LinearMap.toMatrix'_apply,curlL_apply,curlAt,one_mul,
+    Complex.add_im,Complex.sub_im,he,zero_add,sub_zero]
+
+lemma rootBlockMatrix_one_real (n : ℕ) : ∀l i,(rootBlockMatrix n (fun _=>1) l i).im=0 := by
+  intro l i
+  change (blockL (fun _=>1) (extendL n (Pi.single i 1)) l).im=0
+  rw [←realEmbed_single i]
+  have he (e : Link 4 (doubleIndex n)) : (extendL n (realEmbed (Pi.single i 1)) e).im=0 :=by
+    rw [extendL_realEmbed];rfl
+  rw [blockL_apply]
+  have hc : (1/16:ℂ).im=0:=by norm_num
+  simp only [MaxwellAveragedBackground.block,cellPhase,one_pow,Finset.prod_const_one,one_mul,
+    Complex.mul_im,Complex.im_sum,Complex.add_im,he,hc,mul_zero,zero_mul,zero_add,sum_const_zero]
+
+lemma maxwellPrecision_one_real (n : ℕ) : ∀e f,(maxwellPrecision n (fun _=>1) e f).im=0 :=
+  real_entries_mul _ _ (real_entries_conjTranspose _ (curlMatrix_one_real n)) (curlMatrix_one_real n)
+
+lemma conditionalPrecision_one_real (n : ℕ) (α : ℝ)
+    (A : Matrix (Link 4 (doubleIndex n)) (Link 4 (doubleIndex n)) ℂ)
+    (hA : ∀e f,(A e f).im=0) : ∀i k,(conditionalPrecision n α (fun _=>1) A i k).im=0 := by
+  have h1:=real_entries_mul _ _ (real_entries_mul _ _
+    (real_entries_conjTranspose _ (extendMatrix_real n)) hA) (extendMatrix_real n)
+  have h2:=real_entries_mul _ _ (real_entries_conjTranspose _ (rootBlockMatrix_one_real n)) (rootBlockMatrix_one_real n)
+  intro i k
+  simp only [conditionalPrecision,Matrix.add_apply,Matrix.smul_apply,smul_eq_mul,Complex.add_im,
+    Complex.mul_im,Complex.ofReal_im,Complex.ofReal_re,h1,h2,mul_zero,zero_mul,add_zero]
+
+lemma eliminatedPrecision_one_real (n : ℕ) (α : ℝ)
+    (A : Matrix (Link 4 (doubleIndex n)) (Link 4 (doubleIndex n)) ℂ)
+    (hA : ∀e f,(A e f).im=0) : ∀i k,(eliminatedPrecision n α (fun _=>1) A i k).im=0 := by
+  have h1:=real_entries_mul _ _ (real_entries_mul _ _ (rootBlockMatrix_one_real n)
+    (real_entries_inv _ (conditionalPrecision_one_real n α A hA)))
+    (real_entries_conjTranspose _ (rootBlockMatrix_one_real n))
+  intro i k
+  simp only [eliminatedPrecision,Matrix.sub_apply,Matrix.smul_apply,smul_eq_mul,←Complex.ofReal_pow,
+    Complex.sub_im,Complex.mul_im,Complex.ofReal_im,Complex.ofReal_re,h1,mul_zero,zero_mul,zero_add]
+  simp [Matrix.one_apply,apply_ite]
+
+lemma generatedPrecision_one_real (n : ℕ) (α : ℝ) :
+    ∀j (A : Matrix (Link 4 (scaleIndex n (j+1))) (Link 4 (scaleIndex n (j+1))) ℂ),
+      (∀e f,(A e f).im=0) → ∀e f,(generatedPrecision n α (fun _ _=>1) j A e f).im=0 := by
+  intro j
+  induction j with
+  | zero=>
+    intro A hA
+    simpa only [generatedPrecision,one_pow] using eliminatedPrecision_one_real n α A hA
+  | succ j ih=>
+    intro A hA
+    simp only [generatedPrecision,one_pow]
+    exact ih _ (eliminatedPrecision_one_real _ α A hA)
+
+theorem generatedConditional_identity_real (n j : ℕ) :
+    ∀i k,(generatedConditional n j 4 (fun _ _=>1) i k).im=0 := by
+  simp only [generatedConditional,Circle.coe_one,one_pow]
+  exact conditionalPrecision_one_real n 4 _
+    (generatedPrecision_one_real _ 4 _ _ (maxwellPrecision_one_real _))
+
+
+/-! ## Normalized neutral and three-component curvature references
+
+The neutral component is one real identity-background Gaussian. The charged
+component is one complex Cartan-background Gaussian. Their product is the
+centered quadratic reference on the current free coordinates, with the
+three Wilson tangent components and their different square-covariance
+factors retained. It is not the nonlinear conditional Haar law. The marks
+below use the next-finer ordered curvature rows; transport of original
+finest observables is a separate assertion.
+-/
+
+/-- Exact normalized marginal transport at every finite earlier elimination depth. -/
+theorem historyGaussian_eliminate (n j : ℕ) (α : ℝ) (u : ℕ → Fin 4 → ℂ)
+    (A : Matrix (Link 4 (scaleIndex n (j+2))) (Link 4 (scaleIndex n (j+2))) ℂ)
+    (hA : (historyPrecision n (j+1) α u A).PosDef) {β : ℝ} (hβ : 0<β) :
+    MeasurePreserving (fun z : NoiseIndex n (j+1) → ℂ=>z ∘ Sum.inl)
+      (law (β • historyPrecision n (j+1) α u A))
+      (law (β • historyPrecision n j α u
+        (eliminatedPrecision (scaleIndex n (j+1)) α (fun μ=>(u (j+2) μ)^2) A))) := by
+  have hM : (Matrix.fromBlocks (oldPrecision n j α u) (crossCoupling n j α u)
+      (crossCoupling n j α u).conjTranspose
+      (conditionalPrecision (scaleIndex n (j+1)) α (fun μ=>(u (j+2) μ)^2) A)).PosDef :=
+    historyPrecision_succ_blocks n j α u A ▸ hA
+  have hm:=measurePreserving_schur_marginal_scaled (oldPrecision n j α u) (crossCoupling n j α u)
+    (conditionalPrecision (scaleIndex n (j+1)) α (fun μ=>(u (j+2) μ)^2) A)
+    hM (conditionalPrecision_posDef n j α u A hA) hβ
+  rw [←historyPrecision_succ_blocks,historyPrecision_schur_eq_generated] at hm
+  exact hm
+
+/-- The normalized actual charged history marginal uses its generated Schur interaction. -/
+theorem chargedHistoryGaussian_eliminate (n j : ℕ) {α β : ℝ} (hα : 0<α) (hβ : 0<β)
+    (b : ℕ → Fin 4 → Circle) (hb : ∀k μ,(b (k+1) μ)^2=b k μ) :
+    MeasurePreserving (fun z : NoiseIndex n (j+1) → ℂ=>z ∘ Sum.inl)
+      (law (β • gramMatrix n (j+1) α (fun k μ=>(b k μ:ℂ))))
+      (law (β • historyPrecision n j α (fun k μ=>(b k μ:ℂ))
+        (eliminatedPrecision (scaleIndex n (j+1)) α (fun μ=>(b (j+2) μ:ℂ)^2)
+          (maxwellPrecision (scaleIndex n (j+2)) (fun μ=>(b (j+2) μ:ℂ)^2))))) := by
+  rw [gramMatrix_eq_historyPrecision hα.le]
+  apply historyGaussian_eliminate n j α (fun k μ=>(b k μ:ℂ)) _ _ hβ
+  rw [←gramMatrix_eq_historyPrecision hα.le]
+  exact gramMatrix_posDef hα n (j+1) b hb
+
+/-- The neutral component uses one real coordinate and the identity precision. -/
+def conditionalNeutralGaussianLaw (n j : ℕ) (β : ℝ) : Measure (RootIndex n → ℝ):=
+  realLaw (β • generatedConditional n j 4 (fun _ _=>1))
+
+lemma conditionalNeutralGaussian_isProbability (n j : ℕ) {β : ℝ} (hβ : 0<β) :
+    IsProbabilityMeasure (conditionalNeutralGaussianLaw n j β) :=
+  isProbability_realLaw _ ((generatedConditional_posDef (by norm_num) n j (fun _ _=>1) (by intros;simp)).smul hβ)
+    (real_entries_real_smul _ (generatedConditional_identity_real n j) β)
+
+lemma curvatureSource_one_real (n : ℕ) (p : Plaquette 4 (doubleIndex n)) (i : RootIndex n) :
+    (curvatureSource n (fun _=>1) p i).im=0 := by
+  have he (e : Link 4 (doubleIndex n)) : (extendL n (Pi.single i 1) e).im=0 :=by
+    rw [←realEmbed_single i,extendL_realEmbed]
+    rfl
+  rw [curvatureSource_apply,curlL_apply]
+  simp only [curlAt,one_pow,one_mul,Complex.star_def,Complex.conj_im,
+    Complex.add_im,Complex.sub_im,he,zero_add,sub_zero,neg_zero]
+
+lemma curvatureSource_one_realEmbed (n : ℕ) (p : Plaquette 4 (doubleIndex n)) :
+    realEmbed (fun i=>(curvatureSource n (fun _=>1) p i).re)=curvatureSource n (fun _=>1) p := by
+  funext i
+  apply Complex.ext <;> simp only [realEmbed,Complex.ofReal_re,Complex.ofReal_im,curvatureSource_one_real]
+
+lemma neutral_curvature_eq_source (n : ℕ) (p : Plaquette 4 (doubleIndex n)) (a : RootIndex n → ℝ) :
+    (curlL (fun _=>1) (extendL n (realEmbed a)) p).re=
+      (fun i=>(curvatureSource n (fun _=>1) p i).re) ⬝ᵥ a := by
+  have he:=congrArg Complex.re (complexSource_curvatureSource n (fun _=>1) p (realEmbed a))
+  simp only [one_pow] at he
+  rw [←he]
+  simp only [complexSource,realEmbed,dotProduct,Complex.re_sum,Pi.star_apply,Complex.star_def,
+    Complex.mul_re,Complex.conj_re,Complex.ofReal_re,Complex.ofReal_im,mul_zero,sub_zero]
+
+theorem conditionalNeutralGaussian_curvature_covariance (n j : ℕ) {β : ℝ} (hβ : 0<β)
+    (p q : Plaquette 4 (doubleIndex n)) :
+    covariance (fun a=>(curlL (fun _=>1) (extendL n (realEmbed a)) p).re)
+      (fun a=>(curlL (fun _=>1) (extendL n (realEmbed a)) q).re) (conditionalNeutralGaussianLaw n j β)=
+      (star (curvatureSource n (fun _=>1) p) ⬝ᵥ
+        ((generatedConditional n j 4 (fun _ _=>1))⁻¹ *ᵥ curvatureSource n (fun _=>1) q)).re/β := by
+  simp_rw [neutral_curvature_eq_source]
+  change covariance _ _ (realLaw (β • generatedConditional n j 4 (fun _ _=>1)))=_
+  rw [covariance_realSource_scaled _ (generatedConditional_posDef (by norm_num) n j (fun _ _=>1) (by intros;simp))
+    (generatedConditional_identity_real n j) hβ,curvatureSource_one_realEmbed,curvatureSource_one_realEmbed]
+
+
+theorem conditionalNeutralGaussian_curvature_decay (n j : ℕ) {β : ℝ} (hβ : 0<β)
+    (p q : Plaquette 4 (doubleIndex n)) :
+    ‖covariance (fun a=>(curlL (fun _=>1) (extendL n (realEmbed a)) p).re)
+      (fun a=>(curlL (fun _=>1) (extendL n (realEmbed a)) q).re) (conditionalNeutralGaussianLaw n j β)‖≤
+      (32/(β*uniformConditionalRate 4))*
+        Real.exp (-conditionalInverseRate*(dist (projectLink n 1 (p.1,0))
+          (projectLink n 1 (q.1,0))-4)) := by
+  have hcov : covariance (fun a=>(curlL (fun _=>1) (extendL n (realEmbed a)) p).re)
+      (fun a=>(curlL (fun _=>1) (extendL n (realEmbed a)) q).re) (conditionalNeutralGaussianLaw n j β)=
+      covariance (source (curvatureSource n (fun _=>1) p)) (source (curvatureSource n (fun _=>1) q))
+        (conditionalGaussianLaw n j β (fun _ _=>1)) :=by
+    rw [conditionalNeutralGaussian_curvature_covariance n j hβ,
+      conditionalGaussian_covariance_source n j hβ (fun _ _=>1) (by intros;simp)]
+  rw [hcov]
+  have h:=conditionalGaussian_source_decay n j hβ (fun _ _=>1) (by intros;simp)
+    (curvatureSource n (fun _=>1) p) (curvatureSource n (fun _=>1) q) _ (curvatureSource_separation n (fun _=>1) p q)
+  have hn:=curvatureSource_norm_sum_le n (fun _=>1) (by intro μ;norm_num)
+  calc
+    _≤(2/(β*uniformConditionalRate 4))*
+        Real.exp (-conditionalInverseRate*(dist (projectLink n 1 (p.1,0))
+          (projectLink n 1 (q.1,0))-4))*
+        (∑i,‖curvatureSource n (fun _=>1) p i‖)*(∑i,‖curvatureSource n (fun _=>1) q i‖) :=h
+    _≤(2/(β*uniformConditionalRate 4))*
+        Real.exp (-conditionalInverseRate*(dist (projectLink n 1 (p.1,0))
+          (projectLink n 1 (q.1,0))-4))*4*4 :=by
+      have hr : 0≤(2/(β*uniformConditionalRate 4))*Real.exp (-conditionalInverseRate*(dist
+          (projectLink n 1 (p.1,0)) (projectLink n 1 (q.1,0))-4)) :=by
+        apply mul_nonneg _ (Real.exp_nonneg _)
+        exact div_nonneg (by norm_num) (mul_nonneg hβ.le (uniformConditionalRate_pos (by norm_num)).le)
+      gcongr
+      · exact hn p
+      · exact hn q
+    _=_:=by ring
+
+/-- One neutral real component carries the same Wilson factor one half. -/
+def conditionalNeutralGaussianCurvatureEnergy (n j : ℕ) (β : ℝ)
+    (p : Plaquette 4 (doubleIndex n)) (a : RootIndex n → ℝ) : ℝ:=
+  (β/2)*((curlL (fun _=>1) (extendL n (realEmbed a)) p).re^2-
+    ∫y,(curlL (fun _=>1) (extendL n (realEmbed y)) p).re^2 ∂conditionalNeutralGaussianLaw n j β)
+
+theorem conditionalNeutralGaussian_curvature_energy_covariance (n j : ℕ) {β : ℝ} (hβ : 0<β)
+    (p q : Plaquette 4 (doubleIndex n)) :
+    covariance (conditionalNeutralGaussianCurvatureEnergy n j β p) (conditionalNeutralGaussianCurvatureEnergy n j β q)
+      (conditionalNeutralGaussianLaw n j β)=
+      (1/2:ℝ)*((star (curvatureSource n (fun _=>1) p) ⬝ᵥ
+        ((generatedConditional n j 4 (fun _ _=>1))⁻¹ *ᵥ curvatureSource n (fun _=>1) q)).re)^2 := by
+  unfold conditionalNeutralGaussianCurvatureEnergy conditionalNeutralGaussianLaw
+  simp_rw [neutral_curvature_eq_source]
+  rw [covariance_centered_realSource_energy _
+    (generatedConditional_posDef (by norm_num) n j (fun _ _=>1) (by intros;simp))
+    (generatedConditional_identity_real n j) hβ,curvatureSource_one_realEmbed,curvatureSource_one_realEmbed]
+
+theorem conditionalNeutralGaussian_curvature_energy_decay (n j : ℕ) {β : ℝ} (hβ : 0<β)
+    (p q : Plaquette 4 (doubleIndex n)) :
+    ‖covariance (conditionalNeutralGaussianCurvatureEnergy n j β p) (conditionalNeutralGaussianCurvatureEnergy n j β q)
+      (conditionalNeutralGaussianLaw n j β)‖≤
+      (1/2:ℝ)*((32/uniformConditionalRate 4)*
+        Real.exp (-conditionalInverseRate*(dist (projectLink n 1 (p.1,0))
+          (projectLink n 1 (q.1,0))-4)))^2 := by
+  rw [conditionalNeutralGaussian_curvature_energy_covariance n j hβ,Real.norm_of_nonneg (mul_nonneg (by norm_num) (sq_nonneg _))]
+  have h:=conditionalGaussian_curvature_energy_decay n j hβ (fun _ _=>1) (by intros;simp) p q
+  rw [conditionalGaussian_curvature_energy_covariance n j hβ (fun _ _=>1) (by intros;simp),Real.norm_of_nonneg (sq_nonneg _)] at h
+  simp only [Circle.coe_one] at h
+  have hr:=Complex.abs_re_le_norm (star (curvatureSource n (fun _=>1) p) ⬝ᵥ
+    ((generatedConditional n j 4 (fun _ _=>1))⁻¹ *ᵥ curvatureSource n (fun _=>1) q))
+  have hs:=(pow_le_pow_left₀ (abs_nonneg _) hr 2)
+  rw [sq_abs] at hs
+  exact mul_le_mul_of_nonneg_left (hs.trans h) (by norm_num)
+
+
+/-- One neutral real coordinate and one charged complex coordinate per free link. -/
+def conditionalColorGaussianLaw (n j : ℕ) (β : ℝ) (b : ℕ → Fin 4 → Circle) :
+    Measure ((RootIndex n → ℝ) × (RootIndex n → ℂ)):=
+  (conditionalNeutralGaussianLaw n j β).prod (conditionalGaussianLaw n j β b)
+
+def conditionalColorGaussianCurvatureEnergy (n j : ℕ) (β : ℝ) (b : ℕ → Fin 4 → Circle)
+    (p : Plaquette 4 (doubleIndex n)) (az : (RootIndex n → ℝ) × (RootIndex n → ℂ)) : ℝ:=
+  conditionalNeutralGaussianCurvatureEnergy n j β p az.1+conditionalGaussianCurvatureEnergy n j β b p az.2
+
+lemma conditionalNeutralGaussianCurvatureEnergy_memLp (n j : ℕ) {β : ℝ} (hβ : 0<β)
+    (p : Plaquette 4 (doubleIndex n)) :
+    MemLp (conditionalNeutralGaussianCurvatureEnergy n j β p) 2 (conditionalNeutralGaussianLaw n j β) := by
+  unfold conditionalNeutralGaussianCurvatureEnergy
+  simp_rw [neutral_curvature_eq_source]
+  change MemLp _ 2 (realLaw (β • generatedConditional n j 4 (fun _ _=>1)))
+  let :=isProbability_realLaw (β • generatedConditional n j 4 (fun _ _=>1))
+    ((generatedConditional_posDef (by norm_num) n j (fun _ _=>1) (by intros;simp)).smul hβ)
+    (real_entries_real_smul _ (generatedConditional_identity_real n j) β)
+  have hp:=realSource_sq_memLp (β • generatedConditional n j 4 (fun _ _=>1))
+    ((generatedConditional_posDef (by norm_num) n j (fun _ _=>1) (by intros;simp)).smul hβ)
+    (real_entries_real_smul _ (generatedConditional_identity_real n j) β)
+    (fun i=>(curvatureSource n (fun _=>1) p i).re)
+  simpa only [Pi.sub_def] using (hp.sub (memLp_const _)).const_mul (β/2)
+
+lemma conditionalGaussianCurvatureEnergy_memLp (n j : ℕ) {β : ℝ} (hβ : 0<β)
+    (b : ℕ → Fin 4 → Circle) (hb : ∀k μ,(b (k+1) μ)^2=b k μ) (p : Plaquette 4 (doubleIndex n)) :
+    MemLp (conditionalGaussianCurvatureEnergy n j β b p) 2 (conditionalGaussianLaw n j β b) := by
+  unfold conditionalGaussianCurvatureEnergy
+  simp_rw [←complexSource_curvatureSource n (fun μ=>(b 1 μ:ℂ)) p]
+  change MemLp _ 2 (law (β • generatedConditional n j 4 b))
+  let :=isProbability_law (β • generatedConditional n j 4 b)
+    ((generatedConditional_posDef (by norm_num) n j b hb).smul hβ)
+  have hp:=complexSource_norm_sq_memLp (β • generatedConditional n j 4 b)
+    ((generatedConditional_posDef (by norm_num) n j b hb).smul hβ)
+    (curvatureSource n (fun μ=>(b 1 μ:ℂ)) p)
+  simpa only [Pi.sub_def] using (hp.sub (memLp_const _)).const_mul (β/2)
+
+theorem conditionalColorGaussian_curvature_energy_covariance (n j : ℕ) {β : ℝ} (hβ : 0<β)
+    (b : ℕ → Fin 4 → Circle) (hb : ∀k μ,(b (k+1) μ)^2=b k μ) (p q : Plaquette 4 (doubleIndex n)) :
+    covariance (conditionalColorGaussianCurvatureEnergy n j β b p) (conditionalColorGaussianCurvatureEnergy n j β b q)
+      (conditionalColorGaussianLaw n j β b)=
+      (1/2:ℝ)*((star (curvatureSource n (fun _=>1) p) ⬝ᵥ
+        ((generatedConditional n j 4 (fun _ _=>1))⁻¹ *ᵥ curvatureSource n (fun _=>1) q)).re)^2+
+      ‖star (curvatureSource n (fun μ=>(b 1 μ:ℂ)) p) ⬝ᵥ
+        ((generatedConditional n j 4 b)⁻¹ *ᵥ curvatureSource n (fun μ=>(b 1 μ:ℂ)) q)‖^2 := by
+  let μ:=conditionalNeutralGaussianLaw n j β
+  let ν:=conditionalGaussianLaw n j β b
+  let :=conditionalNeutralGaussian_isProbability n j hβ
+  let :=conditionalGaussian_isProbability n j hβ b hb
+  have hN (r : Plaquette 4 (doubleIndex n)) : MemLp (conditionalNeutralGaussianCurvatureEnergy n j β r) 2 μ:=
+    conditionalNeutralGaussianCurvatureEnergy_memLp n j hβ r
+  have hC (r : Plaquette 4 (doubleIndex n)) : MemLp (conditionalGaussianCurvatureEnergy n j β b r) 2 ν:=
+    conditionalGaussianCurvatureEnergy_memLp n j hβ b hb r
+  have hn : covariance (fun az : (RootIndex n → ℝ) × (RootIndex n → ℂ)=>conditionalNeutralGaussianCurvatureEnergy n j β p az.1)
+      (fun az=>conditionalNeutralGaussianCurvatureEnergy n j β q az.1) (μ.prod ν)=
+      covariance (conditionalNeutralGaussianCurvatureEnergy n j β p) (conditionalNeutralGaussianCurvatureEnergy n j β q) μ := by
+    have hh:=covariance_map_fun (μ:=μ.prod ν) (Z:=Prod.fst)
+      (X:=conditionalNeutralGaussianCurvatureEnergy n j β p) (Y:=conditionalNeutralGaussianCurvatureEnergy n j β q)
+      (by simpa only [Measure.map_fst_prod,measure_univ,one_smul] using (hN p).aestronglyMeasurable)
+      (by simpa only [Measure.map_fst_prod,measure_univ,one_smul] using (hN q).aestronglyMeasurable)
+      measurable_fst.aemeasurable
+    simpa only [Measure.map_fst_prod,measure_univ,one_smul] using hh.symm
+  have hc : covariance (fun az : (RootIndex n → ℝ) × (RootIndex n → ℂ)=>conditionalGaussianCurvatureEnergy n j β b p az.2)
+      (fun az=>conditionalGaussianCurvatureEnergy n j β b q az.2) (μ.prod ν)=
+      covariance (conditionalGaussianCurvatureEnergy n j β b p) (conditionalGaussianCurvatureEnergy n j β b q) ν := by
+    have hh:=covariance_map_fun (μ:=μ.prod ν) (Z:=Prod.snd)
+      (X:=conditionalGaussianCurvatureEnergy n j β b p) (Y:=conditionalGaussianCurvatureEnergy n j β b q)
+      (by simpa only [Measure.map_snd_prod,measure_univ,one_smul] using (hC p).aestronglyMeasurable)
+      (by simpa only [Measure.map_snd_prod,measure_univ,one_smul] using (hC q).aestronglyMeasurable)
+      measurable_snd.aemeasurable
+    simpa only [Measure.map_snd_prod,measure_univ,one_smul] using hh.symm
+  change covariance ((fun az=>conditionalNeutralGaussianCurvatureEnergy n j β p az.1)+
+      (fun az=>conditionalGaussianCurvatureEnergy n j β b p az.2))
+      ((fun az=>conditionalNeutralGaussianCurvatureEnergy n j β q az.1)+
+      (fun az=>conditionalGaussianCurvatureEnergy n j β b q az.2)) (μ.prod ν)=_
+  rw [covariance_add_left ((hN p).comp_fst ν) ((hC p).comp_snd μ) (((hN q).comp_fst ν).add ((hC q).comp_snd μ)),
+    covariance_add_right ((hN p).comp_fst ν) ((hN q).comp_fst ν) ((hC q).comp_snd μ),
+    covariance_add_right ((hC p).comp_snd μ) ((hN q).comp_fst ν) ((hC q).comp_snd μ),
+    hn,hc,covariance_fst_snd_prod (hN p) (hC q),
+    covariance_comm (μ:=μ.prod ν)
+      (fun az : (RootIndex n → ℝ) × (RootIndex n → ℂ)=>conditionalGaussianCurvatureEnergy n j β b p az.2)
+      (fun az : (RootIndex n → ℝ) × (RootIndex n → ℂ)=>conditionalNeutralGaussianCurvatureEnergy n j β q az.1),
+    covariance_fst_snd_prod (hN q) (hC p),conditionalNeutralGaussian_curvature_energy_covariance n j hβ,
+    conditionalGaussian_curvature_energy_covariance n j hβ b hb]
+  ring
+
+/-- Correct three-component quadratic reference bound, uniform in volume and depth.
+The distance shift includes coincident and nearby plaquettes. -/
+theorem conditionalColorGaussian_curvature_energy_decay (n j : ℕ) {β : ℝ} (hβ : 0<β)
+    (b : ℕ → Fin 4 → Circle) (hb : ∀k μ,(b (k+1) μ)^2=b k μ)
+    (p q : Plaquette 4 (doubleIndex n)) :
+    ‖covariance (conditionalColorGaussianCurvatureEnergy n j β b p) (conditionalColorGaussianCurvatureEnergy n j β b q)
+      (conditionalColorGaussianLaw n j β b)‖≤
+      (3/2:ℝ)*((32/uniformConditionalRate 4)*
+        Real.exp (-conditionalInverseRate*(dist (projectLink n 1 (p.1,0))
+          (projectLink n 1 (q.1,0))-4)))^2 := by
+  have he : covariance (conditionalColorGaussianCurvatureEnergy n j β b p) (conditionalColorGaussianCurvatureEnergy n j β b q)
+      (conditionalColorGaussianLaw n j β b)=
+      covariance (conditionalNeutralGaussianCurvatureEnergy n j β p) (conditionalNeutralGaussianCurvatureEnergy n j β q)
+        (conditionalNeutralGaussianLaw n j β)+
+      covariance (conditionalGaussianCurvatureEnergy n j β b p) (conditionalGaussianCurvatureEnergy n j β b q)
+        (conditionalGaussianLaw n j β b) := by
+    rw [conditionalColorGaussian_curvature_energy_covariance n j hβ b hb,
+      conditionalNeutralGaussian_curvature_energy_covariance n j hβ,
+      conditionalGaussian_curvature_energy_covariance n j hβ b hb]
+  rw [he]
+  calc
+    _≤‖covariance (conditionalNeutralGaussianCurvatureEnergy n j β p) (conditionalNeutralGaussianCurvatureEnergy n j β q)
+        (conditionalNeutralGaussianLaw n j β)‖+
+      ‖covariance (conditionalGaussianCurvatureEnergy n j β b p) (conditionalGaussianCurvatureEnergy n j β b q)
+        (conditionalGaussianLaw n j β b)‖ :=norm_add_le _ _
+    _≤(1/2:ℝ)*((32/uniformConditionalRate 4)*
+        Real.exp (-conditionalInverseRate*(dist (projectLink n 1 (p.1,0))
+          (projectLink n 1 (q.1,0))-4)))^2+
+      ((32/uniformConditionalRate 4)*
+        Real.exp (-conditionalInverseRate*(dist (projectLink n 1 (p.1,0))
+          (projectLink n 1 (q.1,0))-4)))^2 :=
+      add_le_add (conditionalNeutralGaussian_curvature_energy_decay n j hβ p q)
+        (conditionalGaussian_curvature_energy_decay n j hβ b hb p q)
+    _=_:=by ring
+
+
+#print axioms historyGaussian_eliminate
+#print axioms chargedHistoryGaussian_eliminate
+#print axioms conditionalNeutralGaussian_curvature_energy_decay
+#print axioms conditionalColorGaussian_curvature_energy_covariance
+#print axioms conditionalColorGaussian_curvature_energy_decay
+#print axioms generatedConditional_identity_real
 
 #print axioms conditionalGaussian_curvature_energy_covariance
 #print axioms conditionalGaussian_curvature_energy_decay

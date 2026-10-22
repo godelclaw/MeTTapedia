@@ -21,7 +21,13 @@ the density with precision `beta * H`, for positive `beta`.
 
 Fourth-moment polarization gives covariance of squares. Retained means are
 explicit in the shifted-square formula; the linear correction is not
-dropped. These are exact finite Gaussian integrals. No non-Gaussian
+dropped. For real precision entries the actual real-coordinate density is
+normalized explicitly, and the complex law splits into its independent
+real and imaginary laws. Exact Schur innovation coordinates preserve
+Lebesgue measure and transport the complete normalized law, including
+marked marginals and inverse-coupling scaling.
+
+These are exact finite Gaussian integrals. No non-Gaussian
 covariance or nonlinear approximation estimate is asserted.
 -/
 
@@ -575,6 +581,485 @@ theorem covariance_centered_complexSource_energy (H : Matrix ι ι ℂ) (hH : H.
     covariance_complexSource_norm_sq_scaled H hH hβ]
   field_simp [hβ.ne']
   ring
+
+/-! ## Exact transport of positive density weights -/
+
+/-- Transport a density that is the exact pullback of the target density. -/
+lemma measurePreserving_density {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
+    {μ : Measure X} {ν : Measure Y} {f : X → Y} (hf : MeasurePreserving f μ ν)
+    (ρ : X → ℝ) (τ : Y → ℝ) (hτ : Measurable τ) (hρ : ∀x,ρ x=τ (f x)) :
+    MeasurePreserving f (μ.withDensity (fun x=>ENNReal.ofReal (ρ x)))
+      (ν.withDensity (fun y=>ENNReal.ofReal (τ y))) := by
+  have hρm : Measurable ρ := by
+    have he : ρ=τ ∘ f:=funext hρ
+    rw [he]
+    exact hτ.comp hf.measurable
+  refine ⟨hf.measurable,?_⟩
+  apply Measure.ext_of_lintegral
+  intro φ hφ
+  rw [lintegral_map hφ hf.measurable,
+    lintegral_withDensity_eq_lintegral_mul μ (f:=fun x=>ENNReal.ofReal (ρ x))
+      (g:=fun x=>φ (f x)) hρm.ennreal_ofReal (hφ.comp hf.measurable),
+    lintegral_withDensity_eq_lintegral_mul ν (f:=fun y=>ENNReal.ofReal (τ y))
+      (g:=φ) hτ.ennreal_ofReal hφ]
+  simpa only [Pi.mul_apply,hρ] using hf.lintegral_comp (hτ.ennreal_ofReal.mul hφ)
+
+
+/-! ## Actual real-coordinate Gaussian densities -/
+
+def realEmbed (x : ι → ℝ) : ι → ℂ:=fun i=>(x i:ℂ)
+
+omit [Fintype ι] in
+lemma realEmbed_single (i : ι) :
+    realEmbed (Pi.single i (1:ℝ))=Pi.single i (1:ℂ) := by
+  funext k
+  by_cases h : k=i <;> simp [realEmbed,h]
+
+def splitRealEquiv : (ι → ℂ) ≃ᵐ (ι → ℝ) × (ι → ℝ):=
+  (MeasurableEquiv.piCongrRight (fun _ : ι=>Complex.measurableEquivRealProd)).trans
+    (MeasurableEquiv.arrowProdEquivProdArrow ℝ ℝ ι)
+
+omit [Fintype ι] [DecidableEq ι] in
+lemma splitRealEquiv_apply (z : ι → ℂ) : splitRealEquiv z=(fun i=>(z i).re,fun i=>(z i).im) :=rfl
+
+omit [Fintype ι] [DecidableEq ι] in
+lemma splitRealEquiv_symm_apply (p : (ι → ℝ) × (ι → ℝ)) :
+    splitRealEquiv.symm p=(fun i=>Complex.mk (p.1 i) (p.2 i)) :=rfl
+
+omit [DecidableEq ι] in
+lemma measurePreserving_splitRealEquiv : MeasurePreserving (splitRealEquiv (ι:=ι)) volume volume :=
+  (volume_measurePreserving_arrowProdEquivProdArrow ℝ ℝ ι).comp
+    (measurePreserving_pi (fun _ : ι=>(volume : Measure ℂ)) (fun _=>volume)
+      (fun _=>Complex.volume_preserving_equiv_real_prod))
+
+omit [DecidableEq ι] in
+lemma quadratic_real_split (H : Matrix ι ι ℂ) (hR : ∀i k,(H i k).im=0) (z : ι → ℂ) :
+    quadratic H z=quadratic H (realEmbed (fun i=>(z i).re))+
+      quadratic H (realEmbed (fun i=>(z i).im)) := by
+  simp only [quadratic,realEmbed,dotProduct,mulVec,Complex.re_sum,Complex.im_sum,
+    Complex.mul_re,Complex.mul_im,Pi.star_apply,Complex.star_def,Complex.conj_re,
+    Complex.conj_im,Complex.ofReal_re,Complex.ofReal_im,hR,mul_zero,zero_mul,
+    sub_zero,add_zero,neg_mul,sub_neg_eq_add,sum_add_distrib]
+
+
+def realDensity (H : Matrix ι ι ℂ) (x : ι → ℝ) : ℝ:=density H (realEmbed x)
+
+def realPartition (H : Matrix ι ι ℂ) : ℝ:=∫x : ι → ℝ,realDensity H x
+
+omit [DecidableEq ι] in
+lemma density_real_split (H : Matrix ι ι ℂ) (hR : ∀i k,(H i k).im=0) (z : ι → ℂ) :
+    density H z=realDensity H (fun i=>(z i).re)*realDensity H (fun i=>(z i).im) := by
+  change Real.exp (-quadratic H z/2)=Real.exp (-quadratic H (realEmbed (fun i=>(z i).re))/2)*
+    Real.exp (-quadratic H (realEmbed (fun i=>(z i).im))/2)
+  rw [quadratic_real_split H hR,←Real.exp_add]
+  congr 1
+  ring
+
+omit [DecidableEq ι] in
+theorem partition_real_split (H : Matrix ι ι ℂ) (hR : ∀i k,(H i k).im=0) :
+    partition H=realPartition H*realPartition H := by
+  rw [partition]
+  have he : (∫z : ι → ℂ,density H z)=
+      ∫p : (ι → ℝ) × (ι → ℝ),density H (splitRealEquiv.symm p) :=
+    (measurePreserving_splitRealEquiv.symm.integral_comp' (density H)).symm
+  rw [he]
+  simp_rw [density_real_split H hR,splitRealEquiv_symm_apply]
+  change (∫p : (ι → ℝ) × (ι → ℝ),realDensity H p.1*realDensity H p.2)=_
+  exact integral_prod_mul (realDensity H) (realDensity H)
+
+lemma realPartition_pos (H : Matrix ι ι ℂ) (hH : H.PosDef) (hR : ∀i k,(H i k).im=0) :
+    0<realPartition H := by
+  have he:=partition_pos H hH
+  rw [partition_real_split H hR] at he
+  have hn : 0≤realPartition H:=integral_nonneg (fun _=>Real.exp_nonneg _)
+  nlinarith only [he,hn]
+
+lemma integrable_realDensity (H : Matrix ι ι ℂ) (hH : H.PosDef) (hR : ∀i k,(H i k).im=0) :
+    Integrable (realDensity H) := by
+  by_contra hi
+  have he:=realPartition_pos H hH hR
+  rw [realPartition,integral_undef hi] at he
+  exact lt_irrefl _ he
+
+
+def realRawMeasure (H : Matrix ι ι ℂ) : Measure (ι → ℝ):=
+  volume.withDensity (fun x=>ENNReal.ofReal (realDensity H x))
+
+def realLaw (H : Matrix ι ι ℂ) : Measure (ι → ℝ):=
+  (ENNReal.ofReal (realPartition H))⁻¹ • realRawMeasure H
+
+omit [DecidableEq ι] in
+@[fun_prop] lemma measurable_realDensity (H : Matrix ι ι ℂ) : Measurable (realDensity H) := by
+  unfold realDensity density realEmbed
+  fun_prop
+
+lemma realRawMeasure_univ (H : Matrix ι ι ℂ) (hH : H.PosDef) (hR : ∀i k,(H i k).im=0) :
+    realRawMeasure H Set.univ=ENNReal.ofReal (realPartition H) := by
+  rw [realRawMeasure,withDensity_apply _ MeasurableSet.univ,Measure.restrict_univ]
+  exact (ofReal_integral_eq_lintegral_ofReal (integrable_realDensity H hH hR)
+    (Eventually.of_forall (fun _=>Real.exp_nonneg _))).symm
+
+lemma isProbability_realLaw (H : Matrix ι ι ℂ) (hH : H.PosDef) (hR : ∀i k,(H i k).im=0) :
+    IsProbabilityMeasure (realLaw H) := by
+  constructor
+  rw [realLaw,Measure.smul_apply,smul_eq_mul,realRawMeasure_univ H hH hR]
+  exact ENNReal.inv_mul_cancel (ENNReal.ofReal_ne_zero_iff.mpr (realPartition_pos H hH hR)) ENNReal.ofReal_ne_top
+
+omit [DecidableEq ι] in
+lemma measurePreserving_split_raw (H : Matrix ι ι ℂ) (hR : ∀i k,(H i k).im=0) :
+    MeasurePreserving splitRealEquiv (rawMeasure H) ((realRawMeasure H).prod (realRawMeasure H)) := by
+  refine ⟨splitRealEquiv.measurable,?_⟩
+  apply Measure.ext_of_lintegral
+  intro f hf
+  rw [lintegral_map hf splitRealEquiv.measurable,rawMeasure]
+  rw [lintegral_withDensity_eq_lintegral_mul (volume : Measure (ι → ℂ))
+    (f:=fun z=>ENNReal.ofReal (density H z)) (g:=fun z=>f (splitRealEquiv z))
+    (by unfold density;fun_prop) (hf.comp splitRealEquiv.measurable)]
+  rw [realRawMeasure,prod_withDensity ((measurable_realDensity H).ennreal_ofReal) ((measurable_realDensity H).ennreal_ofReal),
+    lintegral_withDensity_eq_lintegral_mul _ (by fun_prop) hf]
+  have hm (x y : ι → ℝ) : ENNReal.ofReal (realDensity H x*realDensity H y)=
+      ENNReal.ofReal (realDensity H x)*ENNReal.ofReal (realDensity H y) :=
+    ENNReal.ofReal_mul (show 0≤realDensity H x from Real.exp_nonneg _)
+  simp_rw [density_real_split H hR,hm]
+  exact measurePreserving_splitRealEquiv.lintegral_comp
+    (f:=fun p : (ι → ℝ) × (ι → ℝ)=>(ENNReal.ofReal (realDensity H p.1)*ENNReal.ofReal (realDensity H p.2))*f p)
+    (((((measurable_realDensity H).ennreal_ofReal).comp measurable_fst).mul
+      (((measurable_realDensity H).ennreal_ofReal).comp measurable_snd)).mul hf)
+
+
+theorem measurePreserving_split_law (H : Matrix ι ι ℂ) (hH : H.PosDef) (hR : ∀i k,(H i k).im=0) :
+    MeasurePreserving splitRealEquiv (law H) ((realLaw H).prod (realLaw H)) := by
+  let : SigmaFinite (realRawMeasure H):=by unfold realRawMeasure;infer_instance
+  refine ⟨splitRealEquiv.measurable,?_⟩
+  simp only [law,realLaw]
+  rw [Measure.map_smul,(measurePreserving_split_raw H hR).map_eq,
+    Measure.prod_smul_left,Measure.prod_smul_right,smul_smul]
+  congr 1
+  rw [partition_real_split H hR,ENNReal.ofReal_mul (realPartition_pos H hH hR).le,ENNReal.mul_inv] <;> simp
+
+theorem realLaw_eq_map_re (H : Matrix ι ι ℂ) (hH : H.PosDef) (hR : ∀i k,(H i k).im=0) :
+    (law H).map (fun z=>fun i=>(z i).re)=realLaw H := by
+  let :=isProbability_realLaw H hH hR
+  have he : (fun z : ι → ℂ=>fun i=>(z i).re)=Prod.fst ∘ splitRealEquiv:=rfl
+  rw [he,←Measure.map_map measurable_fst splitRealEquiv.measurable,
+    (measurePreserving_split_law H hH hR).map_eq,Measure.map_fst_prod,measure_univ,one_smul]
+
+
+lemma measurePreserving_re (H : Matrix ι ι ℂ) (hH : H.PosDef) (hR : ∀i k,(H i k).im=0) :
+    MeasurePreserving (fun z : ι → ℂ=>fun i=>(z i).re) (law H) (realLaw H) :=
+  ⟨by fun_prop,realLaw_eq_map_re H hH hR⟩
+
+omit [DecidableEq ι] in
+lemma source_realEmbed (v : ι → ℝ) (z : ι → ℂ) :
+    source (realEmbed v) z=v ⬝ᵥ (fun i=>(z i).re) := by
+  simp only [source,realEmbed,dotProduct,Pi.star_apply,Complex.star_def,Complex.conj_ofReal,
+    Complex.re_sum,Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero]
+
+lemma realSource_memLp (H : Matrix ι ι ℂ) (hH : H.PosDef) (hR : ∀i k,(H i k).im=0)
+    (v : ι → ℝ) (p : ℝ≥0) : MemLp (fun x=>v ⬝ᵥ x) p (realLaw H) := by
+  have hv : Continuous (fun x : ι → ℝ=>v ⬝ᵥ x):=by unfold dotProduct;fun_prop
+  have hre : Measurable (fun z : ι → ℂ=>fun i=>(z i).re):=by fun_prop
+  have he : source (realEmbed v)=(fun x=>v ⬝ᵥ x) ∘ (fun z : ι → ℂ=>fun i=>(z i).re):=
+    funext (source_realEmbed v)
+  rw [←realLaw_eq_map_re H hH hR]
+  apply (memLp_map_measure_iff hv.aestronglyMeasurable hre.aemeasurable).mpr
+  rw [←he]
+  exact source_memLp H hH (realEmbed v) p
+
+lemma integral_realSource_pow (H : Matrix ι ι ℂ) (hH : H.PosDef) (hR : ∀i k,(H i k).im=0)
+    (v : ι → ℝ) (k : ℕ) :
+    (∫x,(v ⬝ᵥ x)^k ∂realLaw H)=∫z,(source (realEmbed v) z)^k ∂law H := by
+  have hv : Continuous (fun x : ι → ℝ=>(v ⬝ᵥ x)^k):=by unfold dotProduct;fun_prop
+  have hre : Measurable (fun z : ι → ℂ=>fun i=>(z i).re):=by fun_prop
+  rw [←realLaw_eq_map_re H hH hR,integral_map hre.aemeasurable hv.aestronglyMeasurable]
+  simp only [←source_realEmbed]
+
+theorem covariance_realSource (H : Matrix ι ι ℂ) (hH : H.PosDef) (hR : ∀i k,(H i k).im=0)
+    (v w : ι → ℝ) :
+    covariance (fun x=>v ⬝ᵥ x) (fun x=>w ⬝ᵥ x) (realLaw H)=
+      (star (realEmbed v) ⬝ᵥ (H⁻¹ *ᵥ realEmbed w)).re := by
+  have hv : Continuous (fun x : ι → ℝ=>v ⬝ᵥ x):=by unfold dotProduct;fun_prop
+  have hw : Continuous (fun x : ι → ℝ=>w ⬝ᵥ x):=by unfold dotProduct;fun_prop
+  have hre : Measurable (fun z : ι → ℂ=>fun i=>(z i).re):=by fun_prop
+  rw [←realLaw_eq_map_re H hH hR,covariance_map hv.aestronglyMeasurable hw.aestronglyMeasurable hre.aemeasurable]
+  simp only [Function.comp_def,←source_realEmbed]
+  exact covariance_source H hH _ _
+
+theorem covariance_realSource_shift_sq (H : Matrix ι ι ℂ) (hH : H.PosDef) (hR : ∀i k,(H i k).im=0)
+    (v w : ι → ℝ) (a c : ℝ) :
+    covariance (fun x=>(v ⬝ᵥ x+a)^2) (fun x=>(w ⬝ᵥ x+c)^2) (realLaw H)=
+      2*((star (realEmbed v) ⬝ᵥ (H⁻¹ *ᵥ realEmbed w)).re)^2+
+      4*a*c*(star (realEmbed v) ⬝ᵥ (H⁻¹ *ᵥ realEmbed w)).re := by
+  have hv : Continuous (fun x : ι → ℝ=>(v ⬝ᵥ x+a)^2):=by unfold dotProduct;fun_prop
+  have hw : Continuous (fun x : ι → ℝ=>(w ⬝ᵥ x+c)^2):=by unfold dotProduct;fun_prop
+  have hre : Measurable (fun z : ι → ℂ=>fun i=>(z i).re):=by fun_prop
+  rw [←realLaw_eq_map_re H hH hR,covariance_map hv.aestronglyMeasurable hw.aestronglyMeasurable hre.aemeasurable]
+  simp only [Function.comp_def,←source_realEmbed]
+  exact covariance_source_shift_sq H hH _ _ a c
+
+
+omit [Fintype ι] [DecidableEq ι] in
+lemma real_entries_conjTranspose {κ : Type*} (H : Matrix ι κ ℂ) (hR : ∀i k,(H i k).im=0) :
+    ∀k i,(H.conjTranspose k i).im=0 := by
+  intro k i
+  simp only [Matrix.conjTranspose_apply,Complex.star_def,Complex.conj_im,hR,neg_zero]
+
+omit [Fintype ι] [DecidableEq ι] in
+lemma real_entries_mul {κ τ : Type*} [Fintype κ] (A : Matrix ι κ ℂ) (B : Matrix κ τ ℂ)
+    (hA : ∀i k,(A i k).im=0) (hB : ∀k l,(B k l).im=0) :
+    ∀i l,((A*B) i l).im=0 := by
+  intro i l
+  simp only [Matrix.mul_apply,Complex.im_sum,Complex.mul_im,hA,hB,mul_zero,zero_mul,zero_add,sum_const_zero]
+
+lemma real_entries_inv (H : Matrix ι ι ℂ) (hR : ∀i k,(H i k).im=0) :
+    ∀i k,(H⁻¹ i k).im=0 := by
+  have ht : H.conjTranspose=H.transpose := by
+    ext i k
+    apply Complex.ext
+    · rfl
+    · simp only [Matrix.conjTranspose_apply,Matrix.transpose_apply,Complex.star_def,Complex.conj_im,hR,neg_zero]
+  have hi : (H⁻¹).conjTranspose=(H⁻¹).transpose := by
+    rw [Matrix.conjTranspose_nonsing_inv,ht,Matrix.transpose_nonsing_inv]
+  intro i k
+  have he:=congrArg Complex.im (congrFun (congrFun hi k) i)
+  change -(H⁻¹ i k).im=(H⁻¹ i k).im at he
+  linarith only [he]
+
+omit [Fintype ι] [DecidableEq ι] in
+lemma real_entries_real_smul {κ : Type*} (H : Matrix ι κ ℂ) (hR : ∀i k,(H i k).im=0) (β : ℝ) :
+    ∀i k,((β • H) i k).im=0 := by
+  intro i k
+  simp only [Matrix.smul_apply,Complex.real_smul,Complex.mul_im,Complex.ofReal_re,Complex.ofReal_im,
+    hR,mul_zero,zero_mul,zero_add]
+
+theorem covariance_realSource_scaled (H : Matrix ι ι ℂ) (hH : H.PosDef) (hR : ∀i k,(H i k).im=0)
+    {β : ℝ} (hβ : 0<β) (v w : ι → ℝ) :
+    covariance (fun x=>v ⬝ᵥ x) (fun x=>w ⬝ᵥ x) (realLaw (β • H))=
+      (star (realEmbed v) ⬝ᵥ (H⁻¹ *ᵥ realEmbed w)).re/β := by
+  rw [covariance_realSource (β • H) (hH.smul hβ) (real_entries_real_smul H hR β),
+    inverse_real_smul H hH hβ,pair_real_smul,Complex.real_smul]
+  simp only [Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero]
+  ring
+
+
+lemma realSource_sq_memLp (H : Matrix ι ι ℂ) (hH : H.PosDef) (hR : ∀i k,(H i k).im=0)
+    (v : ι → ℝ) : MemLp (fun x=>(v ⬝ᵥ x)^2) 2 (realLaw H) := by
+  let : ENNReal.HolderTriple 4 4 2 := ⟨by
+    change ((4:ℝ≥0):ℝ≥0∞)⁻¹+((4:ℝ≥0):ℝ≥0∞)⁻¹=((2:ℝ≥0):ℝ≥0∞)⁻¹
+    norm_cast
+    norm_num⟩
+  simpa only [pow_two,Pi.mul_def] using
+    (show MemLp (fun x=>v ⬝ᵥ x) 4 (realLaw H) from realSource_memLp H hH hR v 4).mul
+      (show MemLp (fun x=>v ⬝ᵥ x) 4 (realLaw H) from realSource_memLp H hH hR v 4)
+
+theorem covariance_centered_realSource_energy (H : Matrix ι ι ℂ) (hH : H.PosDef) (hR : ∀i k,(H i k).im=0)
+    {β : ℝ} (hβ : 0<β) (v w : ι → ℝ) :
+    covariance (fun x=>(β/2)*((v ⬝ᵥ x)^2-∫y,(v ⬝ᵥ y)^2 ∂realLaw (β • H)))
+      (fun x=>(β/2)*((w ⬝ᵥ x)^2-∫y,(w ⬝ᵥ y)^2 ∂realLaw (β • H))) (realLaw (β • H))=
+      (1/2:ℝ)*((star (realEmbed v) ⬝ᵥ (H⁻¹ *ᵥ realEmbed w)).re)^2 := by
+  rw [integral_realSource_pow (β • H) (hH.smul hβ) (real_entries_real_smul H hR β) v 2,
+    integral_realSource_pow (β • H) (hH.smul hβ) (real_entries_real_smul H hR β) w 2]
+  have hv : Continuous (fun x : ι → ℝ=>(β/2)*((v ⬝ᵥ x)^2-∫y,(source (realEmbed v) y)^2 ∂law (β • H))) :=by
+    unfold dotProduct
+    fun_prop
+  have hw : Continuous (fun x : ι → ℝ=>(β/2)*((w ⬝ᵥ x)^2-∫y,(source (realEmbed w) y)^2 ∂law (β • H))) :=by
+    unfold dotProduct
+    fun_prop
+  have hre : Measurable (fun z : ι → ℂ=>fun i=>(z i).re):=by fun_prop
+  rw [←realLaw_eq_map_re (β • H) (hH.smul hβ) (real_entries_real_smul H hR β),
+    covariance_map hv.aestronglyMeasurable hw.aestronglyMeasurable hre.aemeasurable]
+  simp only [Function.comp_def,←source_realEmbed]
+  exact covariance_centered_source_energy H hH hβ _ _
+
+
+/-! ## Gaussian Schur innovation and marginal laws -/
+
+section SchurTransport
+variable {κ : Type*} [Fintype κ] [DecidableEq κ]
+open GaussianSchurComplement
+
+omit [DecidableEq ι] [DecidableEq κ] in
+lemma quadratic_fromBlocks (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (H : Matrix κ κ ℂ)
+    (x : ι → ℂ) (y : κ → ℂ) :
+    quadratic (Matrix.fromBlocks A B B.conjTranspose H) (Sum.elim x y)=
+      quadratic A x+2*(star x ⬝ᵥ (B *ᵥ y)).re+quadratic H y := by
+  have hc : (star y ⬝ᵥ (B.conjTranspose *ᵥ x)).re=(star x ⬝ᵥ (B *ᵥ y)).re := by
+    rw [←adjoint_dot B y x,real_dot_symm]
+  have hstar : star (Sum.elim x y)=Sum.elim (star x) (star y) := by
+    funext i
+    cases i <;> rfl
+  simp only [quadratic,Matrix.fromBlocks_mulVec,Function.comp_def,Sum.elim_inl,Sum.elim_inr,
+    hstar,sumElim_dotProduct_sumElim,dotProduct_add,Complex.add_re]
+  rw [hc]
+  ring
+
+omit [DecidableEq ι] in
+lemma quadratic_schur_split (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (H : Matrix κ κ ℂ)
+    (hH : H.PosDef) (x : ι → ℂ) (y : κ → ℂ) :
+    quadratic (Matrix.fromBlocks A B B.conjTranspose H) (Sum.elim x y)=
+      quadratic (A-B*H⁻¹*B.conjTranspose) x+quadratic H (y+H⁻¹ *ᵥ (B.conjTranspose *ᵥ x)) := by
+  have hc : (star y ⬝ᵥ (B.conjTranspose *ᵥ x)).re=(star x ⬝ᵥ (B *ᵥ y)).re := by
+    rw [←adjoint_dot B y x,real_dot_symm]
+  have hq : quadratic H (H⁻¹ *ᵥ (B.conjTranspose *ᵥ x))=quadratic H⁻¹ (B.conjTranspose *ᵥ x) := by
+    unfold quadratic
+    rw [inverse_mulVec H hH,real_dot_symm]
+  have hr : quadratic (B*H⁻¹*B.conjTranspose) x=quadratic H⁻¹ (B.conjTranspose *ᵥ x) := by
+    simpa only [Matrix.conjTranspose_conjTranspose] using restricted_quadratic B.conjTranspose H⁻¹ x
+  have hs : quadratic (A-B*H⁻¹*B.conjTranspose) x=quadratic A x-quadratic H⁻¹ (B.conjTranspose *ᵥ x) := by
+    rw [←hr]
+    simp only [quadratic,Matrix.sub_mulVec,dotProduct_sub,Complex.sub_re]
+  rw [quadratic_fromBlocks,quadratic_add H hH.isHermitian,inverse_mulVec H hH,hq,hs,hc]
+  ring
+
+omit [DecidableEq ι] in
+lemma density_schur_split (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (H : Matrix κ κ ℂ)
+    (hH : H.PosDef) (x : ι → ℂ) (y : κ → ℂ) :
+    density (Matrix.fromBlocks A B B.conjTranspose H) (Sum.elim x y)=
+      density (A-B*H⁻¹*B.conjTranspose) x*density H (y+H⁻¹ *ᵥ (B.conjTranspose *ᵥ x)) := by
+  change Real.exp (-quadratic (Matrix.fromBlocks A B B.conjTranspose H) (Sum.elim x y)/2)=
+    Real.exp (-quadratic (A-B*H⁻¹*B.conjTranspose) x/2)*Real.exp (-quadratic H (y+H⁻¹ *ᵥ (B.conjTranspose *ᵥ x))/2)
+  rw [quadratic_schur_split A B H hH,←Real.exp_add]
+  congr 1
+  ring
+
+def schurCoordinates (B : Matrix ι κ ℂ) (H : Matrix κ κ ℂ) :
+    ((ι ⊕ κ) → ℂ) ≃ᵐ (ι → ℂ) × (κ → ℂ) where
+  toFun z:=(z ∘ Sum.inl,z ∘ Sum.inr+H⁻¹ *ᵥ (B.conjTranspose *ᵥ (z ∘ Sum.inl)))
+  invFun p:=Sum.elim p.1 (p.2-H⁻¹ *ᵥ (B.conjTranspose *ᵥ p.1))
+  left_inv z:=by
+    funext i
+    cases i <;> simp only [Sum.elim_inl,Sum.elim_inr,Function.comp_def,add_sub_cancel_right]
+  right_inv p:=by
+    apply Prod.ext
+    · rfl
+    · funext k
+      simp only [Function.comp_def,Sum.elim_inl,Sum.elim_inr,Pi.sub_apply,Pi.add_apply,sub_add_cancel]
+  measurable_toFun:=by
+    have h1 : Measurable (fun z : (ι ⊕ κ) → ℂ=>z ∘ Sum.inl):=by fun_prop
+    have h2 : Measurable (fun z : (ι ⊕ κ) → ℂ=>z ∘ Sum.inr+H⁻¹ *ᵥ (B.conjTranspose *ᵥ (z ∘ Sum.inl))) :=by
+      unfold Matrix.mulVec dotProduct
+      fun_prop
+    exact h1.prodMk h2
+  measurable_invFun:=by
+    apply measurable_pi_lambda
+    intro i
+    cases i with
+    | inl i=>exact (measurable_pi_apply i).comp measurable_fst
+    | inr k=>
+      change Measurable (fun p : (ι → ℂ) × (κ → ℂ)=>p.2 k-(H⁻¹ *ᵥ (B.conjTranspose *ᵥ p.1)) k)
+      unfold Matrix.mulVec dotProduct
+      fun_prop
+
+omit [DecidableEq ι] in
+lemma measurePreserving_schurCoordinates (B : Matrix ι κ ℂ) (H : Matrix κ κ ℂ) :
+    MeasurePreserving (schurCoordinates B H) volume volume := by
+  let e:=MeasurableEquiv.sumPiEquivProdPi (fun _ : ι ⊕ κ=>ℂ)
+  let T : (ι → ℂ) × (κ → ℂ) → (ι → ℂ) × (κ → ℂ):=
+    fun p=>(p.1,p.2+H⁻¹ *ᵥ (B.conjTranspose *ᵥ p.1))
+  have hT : MeasurePreserving T volume volume := by
+    change MeasurePreserving (fun p : (ι → ℂ) × (κ → ℂ)=>(id p.1,p.2+H⁻¹ *ᵥ (B.conjTranspose *ᵥ p.1)))
+      ((volume : Measure (ι → ℂ)).prod (volume : Measure (κ → ℂ)))
+      ((volume : Measure (ι → ℂ)).prod (volume : Measure (κ → ℂ)))
+    apply MeasurePreserving.skew_product (g:=fun a b=>b+H⁻¹ *ᵥ (B.conjTranspose *ᵥ a))
+      (MeasurePreserving.id (volume : Measure (ι → ℂ)))
+    · unfold Function.uncurry
+      unfold Matrix.mulVec dotProduct
+      fun_prop
+    · exact Eventually.of_forall (fun a=>(measurePreserving_add_right (volume : Measure (κ → ℂ))
+        (H⁻¹ *ᵥ (B.conjTranspose *ᵥ a))).map_eq)
+  have he : (schurCoordinates B H : ((ι ⊕ κ) → ℂ) → (ι → ℂ) × (κ → ℂ))=T ∘ e:=rfl
+  rw [he]
+  exact hT.comp (volume_measurePreserving_sumPiEquivProdPi (fun _ : ι ⊕ κ=>ℂ))
+
+
+omit [DecidableEq ι] in
+lemma measurePreserving_schur_raw (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (H : Matrix κ κ ℂ)
+    (hH : H.PosDef) :
+    MeasurePreserving (schurCoordinates B H) (rawMeasure (Matrix.fromBlocks A B B.conjTranspose H))
+      ((rawMeasure (A-B*H⁻¹*B.conjTranspose)).prod (rawMeasure H)) := by
+  have hm0 : MeasurePreserving (schurCoordinates B H)
+      (volume : Measure ((ι ⊕ κ) → ℂ))
+      ((volume : Measure (ι → ℂ)).prod (volume : Measure (κ → ℂ))) :=
+    measurePreserving_schurCoordinates B H
+  have hm:=measurePreserving_density hm0
+    (density (Matrix.fromBlocks A B B.conjTranspose H))
+    (fun p : (ι → ℂ) × (κ → ℂ)=>density (A-B*H⁻¹*B.conjTranspose) p.1*density H p.2)
+    (by unfold density;fun_prop) (by
+      intro z
+      change density (Matrix.fromBlocks A B B.conjTranspose H) z=
+        density (A-B*H⁻¹*B.conjTranspose) (z ∘ Sum.inl)*
+          density H (z ∘ Sum.inr+H⁻¹ *ᵥ (B.conjTranspose *ᵥ (z ∘ Sum.inl)))
+      have he : z=Sum.elim (z ∘ Sum.inl) (z ∘ Sum.inr) :=by funext i;cases i <;>rfl
+      exact (congrArg (density (Matrix.fromBlocks A B B.conjTranspose H)) he).trans
+        (density_schur_split A B H hH _ _))
+  have hS : Measurable (fun x=>ENNReal.ofReal (density (A-B*H⁻¹*B.conjTranspose) x)) :=by unfold density;fun_prop
+  have hH' : Measurable (fun y=>ENNReal.ofReal (density H y)) :=by unfold density;fun_prop
+  have hmul (p : (ι → ℂ) × (κ → ℂ)) :
+      ENNReal.ofReal (density (A-B*H⁻¹*B.conjTranspose) p.1*density H p.2)=
+        ENNReal.ofReal (density (A-B*H⁻¹*B.conjTranspose) p.1)*ENNReal.ofReal (density H p.2) :=
+    ENNReal.ofReal_mul (Real.exp_nonneg _)
+  simpa only [rawMeasure,prod_withDensity hS hH',hmul] using hm
+
+/-- The entire Gaussian law factors in the exact Schur innovation coordinates. -/
+theorem measurePreserving_schur_law (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (H : Matrix κ κ ℂ)
+    (hM : (Matrix.fromBlocks A B B.conjTranspose H).PosDef) (hH : H.PosDef) :
+    MeasurePreserving (schurCoordinates B H) (law (Matrix.fromBlocks A B B.conjTranspose H))
+      ((law (A-B*H⁻¹*B.conjTranspose)).prod (law H)) := by
+  let : SigmaFinite (rawMeasure H):=by unfold rawMeasure;infer_instance
+  let : SigmaFinite (rawMeasure (A-B*H⁻¹*B.conjTranspose)):=by unfold rawMeasure;infer_instance
+  refine ⟨(schurCoordinates B H).measurable,?_⟩
+  simp only [law]
+  rw [Measure.map_smul,(measurePreserving_schur_raw A B H hH).map_eq,
+    Measure.prod_smul_left,Measure.prod_smul_right,smul_smul]
+  congr 1
+  rw [partition_fromBlocks A B H hM hH,ENNReal.ofReal_mul (partition_pos H hH).le,ENNReal.mul_inv] <;> simp [mul_comm]
+
+/-- Exact marginal transport for every measurable observable, with all normalizers paid. -/
+theorem measurePreserving_schur_marginal (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (H : Matrix κ κ ℂ)
+    (hM : (Matrix.fromBlocks A B B.conjTranspose H).PosDef) (hH : H.PosDef) :
+    MeasurePreserving (fun z : (ι ⊕ κ) → ℂ=>z ∘ Sum.inl)
+      (law (Matrix.fromBlocks A B B.conjTranspose H)) (law (A-B*H⁻¹*B.conjTranspose)) := by
+  let :=isProbability_law H hH
+  have hf : MeasurePreserving Prod.fst ((law (A-B*H⁻¹*B.conjTranspose)).prod (law H))
+      (law (A-B*H⁻¹*B.conjTranspose)) :=measurePreserving_fst
+  change MeasurePreserving (Prod.fst ∘ schurCoordinates B H) _ _
+  exact hf.comp (measurePreserving_schur_law A B H hM hH)
+
+
+omit [Fintype ι] [DecidableEq ι] in
+lemma schur_real_smul (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (H : Matrix κ κ ℂ)
+    (hH : H.PosDef) {β : ℝ} (hβ : 0<β) :
+    β • A-(β • B)*(β • H)⁻¹*(β • B).conjTranspose=
+      β • (A-B*H⁻¹*B.conjTranspose) := by
+  rw [inverse_real_smul H hH hβ]
+  simp only [Matrix.conjTranspose_smul,star_trivial,Matrix.smul_mul,Matrix.mul_smul,
+    smul_smul,smul_sub,inv_mul_cancel₀ hβ.ne',mul_one]
+
+omit [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ] in
+lemma fromBlocks_real_smul (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (H : Matrix κ κ ℂ) (β : ℝ) :
+    Matrix.fromBlocks (β • A) (β • B) (β • B).conjTranspose (β • H)=
+      β • Matrix.fromBlocks A B B.conjTranspose H := by
+  rw [Matrix.conjTranspose_smul]
+  simp only [star_trivial,Matrix.fromBlocks_smul]
+
+theorem measurePreserving_schur_marginal_scaled (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (H : Matrix κ κ ℂ)
+    (hM : (Matrix.fromBlocks A B B.conjTranspose H).PosDef) (hH : H.PosDef) {β : ℝ} (hβ : 0<β) :
+    MeasurePreserving (fun z : (ι ⊕ κ) → ℂ=>z ∘ Sum.inl)
+      (law (β • Matrix.fromBlocks A B B.conjTranspose H))
+      (law (β • (A-B*H⁻¹*B.conjTranspose))) := by
+  have hM' : (Matrix.fromBlocks (β • A) (β • B) (β • B).conjTranspose (β • H)).PosDef :=by
+    rw [fromBlocks_real_smul]
+    exact hM.smul hβ
+  have hm:=measurePreserving_schur_marginal (β • A) (β • B) (β • H) hM' (hH.smul hβ)
+  simpa only [fromBlocks_real_smul,schur_real_smul A B H hH hβ] using hm
+
+
+end SchurTransport
+
+#print axioms measurePreserving_split_law
+#print axioms covariance_centered_realSource_energy
+#print axioms measurePreserving_schur_law
+#print axioms measurePreserving_schur_marginal_scaled
 
 #print axioms covariance_complexSource_norm_sq
 #print axioms covariance_centered_source_energy

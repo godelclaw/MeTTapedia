@@ -2634,7 +2634,12 @@ and every scalar moment, including empty coordinate sets. Real source
 covariance is `re(v*H^-1*w)/beta`; complex conjugated covariance is
 `2*(v*H^-1*w)/beta`, and the unconjugated complex second moment vanishes.
 Square covariances follow by fourth-moment polarization. Retained means
-are explicit in the shifted-square formula.
+are explicit in the shifted-square formula. For a real-entry precision it
+also normalizes the actual real-coordinate density, proves independent real
+and imaginary factorization, and gives real source-square covariances.
+The exact Schur innovation map preserves Lebesgue measure and transports
+the full normalized Gaussian law to the product of its Schur marginal and
+conditional innovation. All normalizers and positive-beta scalings are explicit.
 
 The conditional locality module applies these identities to its actual
 centered charged reference `conditionalGaussianLaw`. Ordered plaquette curl
@@ -2647,9 +2652,20 @@ covariance by `(32/(beta*gamma))*exp(-lambda*(d-4))`.
 distance between the projected plaquette bases in the current coarse metric.
 All positive beta, every spatial volume and elimination depth, and every
 compatible constant Cartan background are included, with diagonal and nearby
-contacts. These are exact Gaussian reference expectations. They do not
-identify the full nonlinear Haar covariance, the neutral-plus-charged Wilson
-observable under that law, or a positive nonlinear reserve.
+contacts. The identity-background conditional matrix is real at every
+depth. `conditionalNeutralGaussianLaw` is its actual normalized real law,
+and `conditionalColorGaussianLaw` is its product with the charged law:
+one neutral real component and one charged complex component.
+`conditionalColorGaussian_curvature_energy_covariance` is exactly one half
+the squared real neutral inverse form plus the squared norm of the charged
+inverse form. `conditionalColorGaussian_curvature_energy_decay` bounds it
+by `(3/2)*((32/gamma)*exp(-lambda*(d-4)))^2`, with the same quantifier order
+and all contacts included. `chargedHistoryGaussian_eliminate` transports
+the complete normalized charged history to its generated Schur marginal.
+These are exact centered quadratic reference expectations on the current
+free coordinates and the next-finer curl rows. They do not identify the
+full nonlinear Haar covariance or original finest marks after arbitrary
+depth, and do not prove a positive nonlinear reserve.
 
 The reusable finite matrix argument is in
 [LocalizedResolvent.lean](../../ProbabilityTheory/LocalizedResolvent.lean).
