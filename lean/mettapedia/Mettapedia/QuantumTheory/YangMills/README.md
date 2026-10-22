@@ -2598,9 +2598,37 @@ The reusable finite-grid proof is in
 It derives uniform real derivatives from the local holomorphic germs and
 uses every finite Fourier coefficient exactly. It assumes no infinite-grid
 limit or continuous principal branch. The remaining resonant operator
-identifications, spatial conditional inverse/source estimates and nonlinear
-Haar reserve are separate obligations. The full massless covariance is not
-asserted to decay exponentially.
+identifications and nonlinear Haar reserve are separate obligations. The
+full massless covariance is not asserted to decay exponentially.
+
+[SU2WilsonAveragedConditionalLocality.lean](SU2WilsonAveragedConditionalLocality.lean)
+proves the actual next conditional upper quadratic rate `5*alpha/4`, before
+volume, depth and compatible Cartan background. At `alpha=4` combine its
+upper bound `5` with `gamma=4/(36*65544*pi^2)>0`. Put
+`eta0=precisionDecayRate/2`,
+`C=2*10^10*exponentialVolumeBound 4 eta0 +
+49*exp(4*(eta0+1))*exponentialVolumeBound 4 1` and `q=1-gamma/6`.
+The rate
+`lambda=eta0*(-log q)/(2*(log(1+C/6)-log q))` is positive and fixed before
+volume and elimination depth. Actual inverse entries are bounded by
+`(2/gamma)*exp(-lambda*dist)`, and the half-rate weighted row constant is
+`(98/gamma)*exponentialVolumeBound 4 (lambda/2)`. The coordinate origins
+are their actual ancestor cells on the current coarse circle torus.
+Coincident and nearby coordinates are included. Arbitrary separated linear
+sources obey the corresponding inverse-form bound with their counting-sum
+norms. These spatial theorems retain the nonresonant charged-background
+premise; the separate identity-background theorems cover harmonic zeros.
+Other resonant operator identifications remain open. No nonlinear Haar
+covariance estimate or Gaussian covariance normalization is inferred from
+these inverse forms.
+
+The reusable finite matrix argument is in
+[LocalizedResolvent.lean](../../ProbabilityTheory/LocalizedResolvent.lean).
+Powers of `I-H/M` have both operator bound `q^k` and a spatial weighted row
+bound `A^k`; interpolation and an exact finite geometric identity give the
+inverse decay. Its constants contain no matrix-size factor or finite-range
+premise. Applications separately supply coercivity, the upper rate and the
+spatial row bound.
 
 The exact temporal alias formulas are in
 [SU2WilsonAveragedTemporal.lean](SU2WilsonAveragedTemporal.lean).

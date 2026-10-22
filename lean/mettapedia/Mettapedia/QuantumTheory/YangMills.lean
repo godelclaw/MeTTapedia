@@ -63,4 +63,5 @@ import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedStein
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedGaussianRemainder
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedGaussianPrecision
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedGaussianAnalytic
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedConditionalLocality
 import Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge
