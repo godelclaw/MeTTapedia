@@ -17,6 +17,10 @@ multiplying independent lower bounds at each level.
 The same product transports the fine gradient exactly to the coarse one,
 including the factor `2^J`. These are finite algebraic and norm identities;
 no branch continuity or complex analyticity is assumed or asserted.
+
+For nonzero complex phases, pairing a filter with the reciprocal phase
+gives exact binary norm identities. Compatible radial bounds telescope
+through depth, rather than accumulating an independent loss at each step.
 -/
 
 set_option autoImplicit false
@@ -130,5 +134,73 @@ theorem filter_gradient (J : ℕ) (z : ℕ → ℂ) (hsquare : ∀k,z (k+1)^2=z 
     calc
       _=(2:ℂ)^J*filter z J*(z (J+1)^2-1):=by ring
       _=_:=by rw [h];exact ih
+
+def polarizedFactor (z : ℂ) : ℂ := (1+z)*(1+z⁻¹)
+
+lemma norm_polarizedFactor {z : ℂ} (hz : z≠0) :
+    ‖polarizedFactor z‖=(‖z‖^2+1+2*z.re)/‖z‖ := by
+  have he : polarizedFactor z=(1+z)^2/z := by
+    unfold polarizedFactor
+    field_simp
+    ring
+  rw [he,norm_div,norm_pow]
+  congr 1
+  simp only [Complex.sq_norm,Complex.normSq_apply,Complex.add_re,Complex.one_re,
+    Complex.add_im,Complex.one_im,zero_add]
+  ring
+
+lemma norm_polarized_pair {z : ℂ} (hz : z≠0) :
+    ‖polarizedFactor z‖+‖polarizedFactor (-z)‖=2*(‖z‖+‖z‖⁻¹) := by
+  rw [norm_polarizedFactor hz,norm_polarizedFactor (neg_ne_zero.mpr hz),norm_neg,Complex.neg_re]
+  field_simp [norm_ne_zero_iff.mpr hz]
+  ring
+
+lemma norm_polarized_difference {z : ℂ} (hz : z≠0) :
+    ‖polarizedFactor z‖-‖polarizedFactor (-z)‖=4*z.re/‖z‖ := by
+  rw [norm_polarizedFactor hz,norm_polarizedFactor (neg_ne_zero.mpr hz),norm_neg,Complex.neg_re]
+  ring
+
+lemma norm_polarized_pair_le {z : ℂ} (hz : z≠0) {R : ℝ}
+    (hr : ‖z‖≤R) (hi : ‖z‖⁻¹≤R) :
+    ‖polarizedFactor z‖+‖polarizedFactor (-z)‖≤4*R := by
+  rw [norm_polarized_pair hz]
+  linarith
+
+lemma norm_polarized_pair_sq_le {z : ℂ} (hz : z≠0) {R : ℝ} (hR : 1≤R)
+    (hr : ‖z‖≤R) (hi : ‖z‖⁻¹≤R) :
+    ‖polarizedFactor z‖^2+‖polarizedFactor (-z)‖^2≤16*R^2 := by
+  have hs:=norm_polarized_pair_le hz hr hi
+  have hs0 : 0≤‖polarizedFactor z‖+‖polarizedFactor (-z)‖:=by positivity
+  have hR0 : 0≤R:=by linarith
+  have hsum_sq : (‖polarizedFactor z‖+‖polarizedFactor (-z)‖)^2≤16*R^2:=by nlinarith
+  have hd : |‖polarizedFactor z‖-‖polarizedFactor (-z)‖|≤4 := by
+    rw [norm_polarized_difference hz,abs_div,abs_mul,abs_of_nonneg (by norm_num : (0:ℝ)≤4),abs_norm]
+    apply (div_le_iff₀ (norm_pos_iff.mpr hz)).mpr
+    nlinarith [Complex.abs_re_le_norm z]
+  have hdiff_sq : (‖polarizedFactor z‖-‖polarizedFactor (-z)‖)^2≤16 := by
+    rw [←sq_abs]
+    nlinarith [abs_nonneg (‖polarizedFactor z‖-‖polarizedFactor (-z)‖)]
+  nlinarith [sq_nonneg (R-1)]
+
+def radialProduct (R : ℕ → ℝ) (J : ℕ) : ℝ := ∏k∈range J,R (k+1)
+
+lemma radialProduct_mul (R : ℕ → ℝ) (hs : ∀k,(R (k+1))^2=R k) :
+    ∀J,radialProduct R J*R J=R 0 := by
+  intro J
+  induction J with
+  | zero=>simp [radialProduct]
+  | succ J ih=>
+    rw [radialProduct,prod_range_succ]
+    change radialProduct R J*R (J+1)*R (J+1)=R 0
+    calc
+      _=radialProduct R J*(R (J+1))^2:=by ring
+      _=_:=by rw [hs J];exact ih
+
+lemma radialProduct_le (R : ℕ → ℝ) (hR : ∀k,1≤R k) (hs : ∀k,(R (k+1))^2=R k)
+    (J : ℕ) : radialProduct R J≤R 0 := by
+  have hp : 0≤radialProduct R J:=prod_nonneg (fun k _=>le_trans (by norm_num) (hR (k+1)))
+  have h:=mul_le_mul_of_nonneg_left (hR J) hp
+  rw [mul_one,radialProduct_mul R hs J] at h
+  exact h
 
 end Mettapedia.Analysis.DyadicRootAveraging

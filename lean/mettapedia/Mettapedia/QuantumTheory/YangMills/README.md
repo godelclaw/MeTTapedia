@@ -2539,6 +2539,25 @@ obligation. The reusable root-chain estimate is in
 These real-momentum identities do not establish a complex strip, spatial
 conditional covariance decay or nonlinear Haar reserve.
 
+[SU2WilsonAveragedGaussianAnalytic.lean](SU2WilsonAveragedGaussianAnalytic.lean)
+continues the actual regular parameter locally while holding the retained
+alias fixed. Opposite phases replace conjugation of the complex momentum.
+The complete raw weights have norm sum at most `4^(-J)*exp(5*delta)`.
+Every excluded alias has rescaled real Maxwell symbol at least `8`; on
+the polydisc `norm(t_mu)<=1/4` its continued real part is at least
+`4*4^(-J)`. The complete remainder includes the exact noise at `alpha=4`
+and has the bound `M=exp(5/4)/4+exp(1/4)/3`, before volume, depth and
+compatible unit roots. At zero perturbation it is exactly `fullRemainder`.
+It is holomorphic in each momentum coordinate on the same disc, with
+order-k derivative bound `k!*M*8^k`. On the inner disc `norm(z)<=1/8`
+its derivative and variation from the actual real parameter are bounded
+by `16*M` and `16*M*norm(z)`, respectively. The generic dispersion
+perturbation estimate is in
+[ComplexLatticeDispersion.lean](../../Analysis/ComplexLatticeDispersion.lean).
+These local Gaussian continuation estimates do not yet establish a uniform
+analytic bound for the full physical precision or spatial conditional
+inverse decay. They do not assert nonlinear higher-response control.
+
 The exact temporal alias formulas are in
 [SU2WilsonAveragedTemporal.lean](SU2WilsonAveragedTemporal.lean).
 Every finest character occurs once among the `16^J` aliases. The cell and
