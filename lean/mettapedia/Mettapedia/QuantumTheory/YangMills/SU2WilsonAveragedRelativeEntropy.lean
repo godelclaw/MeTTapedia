@@ -1,5 +1,6 @@
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedCartanJets
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedLimit
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedStein
 import Mettapedia.QuantumTheory.YangMills.WilsonBoundaryResponse
 import Mathlib.Analysis.Calculus.DerivativeTest
 /-!
@@ -39,7 +40,8 @@ namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedRelativeEntropy
 open StrongCouplingCrossing WilsonDyadicGeometry SU2WilsonBlockPilot SU2WilsonCoordinates
 open SU2WilsonAveragedKernel SU2WilsonAveragedPaths SU2WilsonAveragedClassical
 open SU2WilsonAveragedBlock SU2WilsonAveragedLaplace SU2WilsonAveragedCartanJets
-open WilsonBlockElimination WilsonBoundaryResponse
+open WilsonBlockElimination WilsonBoundaryResponse SU2WilsonAveragedStein
+open SU2WilsonAveragedRootedHistory SU2WilsonAveragedHaarHistory
 attribute [local fun_prop] Quaternion.continuous_re Quaternion.continuous_imI
 local instance history_nonempty (n j : ℕ) : Nonempty (History n j):=
   nonempty_of_isProbabilityMeasure (historyMeasure n j)
@@ -133,6 +135,34 @@ lemma expectation_source (n j : ℕ) (β α : ℝ) (V W : Field n) :
   filter_upwards [] with h
   exact (historyWeight_source n j β α V W h).symm
 
+/-- The unchanged complete Haar coordinate law carries the original retained source. -/
+lemma coordinate_source_integral (n j : ℕ) (β α : ℝ) (V R : Field n) :
+    (∫A in logDomain (NoiseIndex n j),historyCoordinateWeight n j β α R A*
+      Real.exp (retainedSource n j β α V R (historyChart n j R A)))=relativeDensity n j β α V := by
+  rw [relativeDensity_eq_referenceCoordinateIntegral n j β α V R]
+  apply integral_congr_ae
+  filter_upwards [] with A
+  have h:=historyWeight_source n j β α V R (historyChart n j R A)
+  change Real.exp (-historyCost n j β α (V,historyChart n j R A))=
+    Real.exp (-historyCost n j β α (R,historyChart n j R A))*Real.exp (retainedSource n j β α V R (historyChart n j R A)) at h
+  dsimp only [historyCoordinateWeight]
+  rw [h]
+  ring
+
+lemma coordinate_source_moment (n j : ℕ) (β α : ℝ) (V R : Field n) :
+    (∫A in logDomain (NoiseIndex n j),historyCoordinateWeight n j β α R A*
+      Real.exp (retainedSource n j β α V R (historyChart n j R A)))/relativeDensity n j β α R=
+      relativeDensity n j β α V/relativeDensity n j β α R := by
+  rw [coordinate_source_integral]
+
+
+lemma expectation_source_eq_coordinate (n j : ℕ) (β α : ℝ) (V R : Field n) :
+    WilsonBlockElimination.expectation (historyMeasure n j) (historyWeight n j β α R)
+      (sourceMark n j β α V R)=
+        (∫A in logDomain (NoiseIndex n j),historyCoordinateWeight n j β α R A*
+          Real.exp (retainedSource n j β α V R (historyChart n j R A)))/relativeDensity n j β α R := by
+  rw [expectation_source,coordinate_source_moment]
+
 /-- The actual identity-relative free energy is minus the log source moment. -/
 lemma generatedFreeEnergy_source (n j : ℕ) (β α : ℝ) (V : Field n) :
     generatedFreeEnergy n j β α V=
@@ -153,6 +183,13 @@ lemma freeEnergy_lower_iff_source (n j : ℕ) (β α c : ℝ) (V : Field n) :
   have hp:=source_expectation_pos n j β α V 1
   rw [←Real.log_le_iff_le_exp hp]
   constructor <;> intro h <;> linarith only [h]
+
+/-- The actual nonlinear free-energy obligation in full rooted Haar coordinates. -/
+lemma freeEnergy_lower_iff_coordinate (n j : ℕ) (β α c : ℝ) (V : Field n) :
+    c≤generatedFreeEnergy n j β α V ↔
+      (∫A in logDomain (NoiseIndex n j),historyCoordinateWeight n j β α 1 A*
+        Real.exp (retainedSource n j β α V 1 (historyChart n j 1 A)))/relativeDensity n j β α 1≤Real.exp (-c) := by
+  rw [freeEnergy_lower_iff_source,expectation_source_eq_coordinate]
 
 /-- A retained Cartan rotation profile; the fine Haar fields are not restricted. -/
 def profileField (n : ℕ) (a : Link 4 n → ℝ) (t : ℝ) : Field n:=
@@ -535,6 +572,7 @@ lemma curvature_coercivity_requires_susceptibility (n j : ℕ) (β α κ : ℝ) 
   rw [hv] at hnonneg
   exact sub_nonneg.mp hnonneg
 
+#print axioms freeEnergy_lower_iff_coordinate
 #print axioms freeEnergy_lower_iff_source
 #print axioms hasDerivAt_generatedFreeEnergy_profile_deriv
 #print axioms gauge_profile_ward

@@ -2593,15 +2593,25 @@ The packet is `currentYangMillsAveragedRelativeEntropy_packet`.
 These exact identities supply neither the required positive susceptibility
 bound nor a nonlinear barrier or a uniform coupling threshold.
 
-[SU2WilsonAveragedStein.lean](SU2WilsonAveragedStein.lean) proves global
-C² regularity of the complete history cost along smooth rooted curves,
-including vanishing path means. Its coordinate density integrates on the
-original product of radius-pi balls to the actual `relativeDensity`.
-The Haar Jacobian and its first derivative vanish at the boundary, giving
-an exact second Gaussian Stein identity on full history coordinate slices.
-All kernel normalizers remain explicit. The full-dimensional
-disintegration and quantitative bounds on the correction remain open;
-the slice identity does not establish a positive susceptibility reserve.
+[SU2WilsonAveragedStein.lean](SU2WilsonAveragedStein.lean) proves smoothness
+of the actual Haar normalizer in all quaternion coordinates and global C²
+regularity of the complete history coordinate weight, including vanishing
+path means. The density integrates on the original product of radius-pi
+balls to the actual `relativeDensity`. The Haar Jacobian and its first
+derivative vanish at the boundary, so zero extension preserves C¹
+regularity. The general extension and compact integration lemmas are in
+[CompactIntegrationByParts.lean](../../Analysis/CompactIntegrationByParts.lean).
+
+`history_coordinate_ibp` gives integration by parts for every C¹ mark
+under the full original coordinate law. `history_gaussian_residual`
+expresses the normalized correction to a linear second moment through the
+actual weighted derivative residual. The retained field and rooting
+reference can be chosen independently. The original source moment equals
+the coordinate moment exactly, and `freeEnergy_lower_iff_coordinate`
+states the genuine nonlinear free-energy inequality in that same law.
+All kernel normalizers remain explicit. Second-order slice identities
+are retained. Quantitative spatial bounds on the residual and a positive
+susceptibility reserve remain open.
 
 The numerical [Haar importance diagnostic](../../../../../tools/yang-mills/averaged_haar_importance.py)
 uses the complete coupled Gaussian proposal, the actual nonlinear ordered
