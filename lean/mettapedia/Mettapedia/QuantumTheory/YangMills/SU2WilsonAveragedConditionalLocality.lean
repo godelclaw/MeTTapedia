@@ -1,5 +1,6 @@
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedGaussianAnalytic
 import Mettapedia.ProbabilityTheory.LocalizedResolvent
+import Mettapedia.ProbabilityTheory.GaussianQuadraticMoments
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedEntropyLocality
 
 /-!
@@ -32,10 +33,19 @@ including resonance, by continuity of the actual finite Schur recursion.
 Closed-form operator identifications at other resonant backgrounds remain
 a separate dictionary obligation. Identity-background corollaries include
 the physical harmonic zero of the generated finer precision.
-These are inverse-form and source estimates for the actual Haar tangent,
-before choosing a real or complex Gaussian covariance normalization. They
-do not assert decay of the full massless covariance, nor a nonlinear Haar
-covariance estimate or a positive finite-temperature reserve.
+The normalized centered charged reference is the actual product-complex-
+Lebesgue Gaussian density with precision `beta*generatedConditional`. Its
+real source covariance is the inverse form divided by beta; the complex
+conjugated covariance has an additional factor two. Ordered plaquette curl
+rows have coefficient sum at most four and radius at most two, giving real
+curvature covariance at most `(32/(beta*gamma))*exp(-lambda*(d-4))`.
+The centered beta-normalized charged quadratic Wilson energy obeys the
+beta-independent bound `((32/gamma)*exp(-lambda*(d-4)))^2`. Its factor
+one half agrees with the proved charged Wilson tangent row norm.
+Shifted-square bounds retain the contribution from the retained means.
+These are exact quadratic-reference expectations. They do not assert decay
+of the full massless covariance, a nonlinear Haar covariance estimate, or
+a positive finite-temperature reserve.
 -/
 
 set_option autoImplicit false
@@ -359,6 +369,267 @@ theorem generatedConditional_identity_source_decay (n j : ℕ) (v w : RootIndex 
   exact bilinear_bound_of_entries _
     (div_nonneg (by norm_num) (uniformConditionalRate_pos (by norm_num)).le)
     conditionalInverseRate_pos.le (generatedConditional_identity_inverse_exp_decay n j) v w hsep
+
+
+/-! ## Normalized conditional Gaussian expectations -/
+
+open _root_.MeasureTheory _root_.ProbabilityTheory
+open Mettapedia.ProbabilityTheory.GaussianQuadraticMoments
+
+/-- Centered charged conditional reference, with its actual Lebesgue normalization. -/
+def conditionalGaussianLaw (n j : ℕ) (β : ℝ) (b : ℕ → Fin 4 → Circle) :
+    Measure (RootIndex n → ℂ):=law (β • generatedConditional n j 4 b)
+
+lemma conditionalGaussian_isProbability (n j : ℕ) {β : ℝ} (hβ : 0<β)
+    (b : ℕ → Fin 4 → Circle) (hb : ∀k μ,(b (k+1) μ)^2=b k μ) :
+    IsProbabilityMeasure (conditionalGaussianLaw n j β b) :=
+  isProbability_law _ ((generatedConditional_posDef (by norm_num) n j b hb).smul hβ)
+
+theorem conditionalGaussian_mgf_source (n j : ℕ) {β : ℝ} (hβ : 0<β)
+    (b : ℕ → Fin 4 → Circle) (hb : ∀k μ,(b (k+1) μ)^2=b k μ)
+    (v : RootIndex n → ℂ) (t : ℝ) :
+    mgf (source v) (conditionalGaussianLaw n j β b) t=
+      Real.exp (quadratic (generatedConditional n j 4 b)⁻¹ v*t^2/(2*β)) :=
+  mgf_source_scaled _ (generatedConditional_posDef (by norm_num) n j b hb) hβ v t
+
+theorem conditionalGaussian_covariance_source (n j : ℕ) {β : ℝ} (hβ : 0<β)
+    (b : ℕ → Fin 4 → Circle) (hb : ∀k μ,(b (k+1) μ)^2=b k μ)
+    (v w : RootIndex n → ℂ) :
+    covariance (source v) (source w) (conditionalGaussianLaw n j β b)=
+      (star v ⬝ᵥ ((generatedConditional n j 4 b)⁻¹ *ᵥ w)).re/β :=
+  covariance_source_scaled _ (generatedConditional_posDef (by norm_num) n j b hb) hβ v w
+
+/-- The spatial constants precede volume, depth and every compatible Cartan background.
+`D` can be nonpositive, so coincident and nearby sources are included. -/
+theorem conditionalGaussian_source_decay (n j : ℕ) {β : ℝ} (hβ : 0<β)
+    (b : ℕ → Fin 4 → Circle) (hb : ∀k μ,(b (k+1) μ)^2=b k μ)
+    (v w : RootIndex n → ℂ) (D : ℝ)
+    (hsep : ∀i k,v i≠0 → w k≠0 → D≤dist (rootOrigin n i) (rootOrigin n k)) :
+    ‖covariance (source v) (source w) (conditionalGaussianLaw n j β b)‖≤
+      (2/(β*uniformConditionalRate 4))*Real.exp (-conditionalInverseRate*D)*
+        (∑i,‖v i‖)*(∑k,‖w k‖) := by
+  rw [conditionalGaussian_covariance_source n j hβ b hb,norm_div,Real.norm_of_nonneg hβ.le]
+  calc
+    _≤‖star v ⬝ᵥ ((generatedConditional n j 4 b)⁻¹ *ᵥ w)‖/β :=
+      div_le_div_of_nonneg_right (by simpa only [Real.norm_eq_abs] using Complex.abs_re_le_norm (star v ⬝ᵥ ((generatedConditional n j 4 b)⁻¹ *ᵥ w))) hβ.le
+    _≤((2/uniformConditionalRate 4)*Real.exp (-conditionalInverseRate*D)*(∑i,‖v i‖)*(∑k,‖w k‖))/β :=
+      div_le_div_of_nonneg_right (generatedConditional_source_decay n j b hb v w D hsep) hβ.le
+    _=_:=by simp only [div_eq_mul_inv,mul_inv];ring
+
+/-- Complex charged tests have twice the real covariance. -/
+theorem conditionalGaussian_complexSource_decay (n j : ℕ) {β : ℝ} (hβ : 0<β)
+    (b : ℕ → Fin 4 → Circle) (hb : ∀k μ,(b (k+1) μ)^2=b k μ)
+    (v w : RootIndex n → ℂ) (D : ℝ)
+    (hsep : ∀i k,v i≠0 → w k≠0 → D≤dist (rootOrigin n i) (rootOrigin n k)) :
+    ‖∫z,complexSource v z*star (complexSource w z) ∂conditionalGaussianLaw n j β b‖≤
+      (4/(β*uniformConditionalRate 4))*Real.exp (-conditionalInverseRate*D)*
+        (∑i,‖v i‖)*(∑k,‖w k‖) := by
+  change ‖∫z,complexSource v z*star (complexSource w z) ∂law (β • generatedConditional n j 4 b)‖≤_
+  rw [integral_complexSource_mul_conj_scaled _ (generatedConditional_posDef (by norm_num) n j b hb) hβ,
+    norm_mul,Complex.norm_real,Real.norm_of_nonneg (div_nonneg (by norm_num) hβ.le)]
+  calc
+    _≤(2/β)*((2/uniformConditionalRate 4)*Real.exp (-conditionalInverseRate*D)*(∑i,‖v i‖)*(∑k,‖w k‖)) :=
+      mul_le_mul_of_nonneg_left (generatedConditional_source_decay n j b hb v w D hsep)
+        (div_nonneg (by norm_num) hβ.le)
+    _=_:=by simp only [div_eq_mul_inv,mul_inv];ring
+
+theorem conditionalGaussian_square_decay (n j : ℕ) {β : ℝ} (hβ : 0<β)
+    (b : ℕ → Fin 4 → Circle) (hb : ∀k μ,(b (k+1) μ)^2=b k μ)
+    (v w : RootIndex n → ℂ) (D : ℝ)
+    (hsep : ∀i k,v i≠0 → w k≠0 → D≤dist (rootOrigin n i) (rootOrigin n k)) :
+    ‖covariance (fun z=>(source v z)^2) (fun z=>(source w z)^2) (conditionalGaussianLaw n j β b)‖≤
+      2*((2/(β*uniformConditionalRate 4))*Real.exp (-conditionalInverseRate*D)*
+        (∑i,‖v i‖)*(∑k,‖w k‖))^2 := by
+  have he : covariance (fun z=>(source v z)^2) (fun z=>(source w z)^2) (conditionalGaussianLaw n j β b)=
+      2*(covariance (source v) (source w) (conditionalGaussianLaw n j β b))^2 := by
+    rw [conditionalGaussian_covariance_source n j hβ b hb]
+    change covariance (fun z=>(source v z)^2) (fun z=>(source w z)^2) (law (β • generatedConditional n j 4 b))=_
+    rw [covariance_source_sq_scaled _ (generatedConditional_posDef (by norm_num) n j b hb) hβ]
+    ring
+  rw [he,norm_mul,Real.norm_ofNat,norm_pow]
+  exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) (conditionalGaussian_source_decay n j hβ b hb v w D hsep) 2) (by norm_num)
+
+/-- An explicit retained mean contributes at the slower linear decay rate. -/
+theorem conditionalGaussian_shift_square_decay (n j : ℕ) {β : ℝ} (hβ : 0<β)
+    (b : ℕ → Fin 4 → Circle) (hb : ∀k μ,(b (k+1) μ)^2=b k μ)
+    (v w : RootIndex n → ℂ) (a c D : ℝ)
+    (hsep : ∀i k,v i≠0 → w k≠0 → D≤dist (rootOrigin n i) (rootOrigin n k)) :
+    let R:=(2/(β*uniformConditionalRate 4))*Real.exp (-conditionalInverseRate*D)*(∑i,‖v i‖)*(∑k,‖w k‖)
+    ‖covariance (fun z=>(source v z+a)^2) (fun z=>(source w z+c)^2) (conditionalGaussianLaw n j β b)‖≤
+      2*R^2+4*|a*c| * R := by
+  dsimp only
+  have he : covariance (fun z=>(source v z+a)^2) (fun z=>(source w z+c)^2) (conditionalGaussianLaw n j β b)=
+      covariance (fun z=>(source v z)^2) (fun z=>(source w z)^2) (conditionalGaussianLaw n j β b)+
+      4*(a*c)*covariance (source v) (source w) (conditionalGaussianLaw n j β b) := by
+    rw [conditionalGaussian_covariance_source n j hβ b hb]
+    simp only [conditionalGaussianLaw]
+    rw [covariance_source_shift_sq_scaled _ (generatedConditional_posDef (by norm_num) n j b hb) hβ,
+      covariance_source_sq_scaled _ (generatedConditional_posDef (by norm_num) n j b hb) hβ]
+    ring
+  rw [he]
+  refine (norm_add_le _ _).trans (add_le_add (conditionalGaussian_square_decay n j hβ b hb v w D hsep) ?_)
+  rw [norm_mul,norm_mul,Real.norm_ofNat,Real.norm_eq_abs]
+  exact mul_le_mul_of_nonneg_left (conditionalGaussian_source_decay n j hβ b hb v w D hsep) (mul_nonneg (by norm_num) (abs_nonneg _))
+
+
+open StrongCouplingCrossing WilsonDyadicGeometry MaxwellAveragedBackground
+open SU2WilsonAveragedCartanJets SU2WilsonAveragedGaussian SU2WilsonAveragedResolvent SU2WilsonAveragedFourier SU2WilsonAveragedAlias
+
+/-- The actual charged plaquette row, expressed as a conjugate-linear source. -/
+def curvatureSource (n : ℕ) (u : Fin 4 → ℂ) (p : Plaquette 4 (doubleIndex n)) : RootIndex n → ℂ:=
+  fun i=>star (rowMatrix n 0 4 (fun _ μ=>u μ) (.inl p) i)
+
+lemma complexSource_curvatureSource (n : ℕ) (u : Fin 4 → ℂ) (p : Plaquette 4 (doubleIndex n))
+    (z : RootIndex n → ℂ) :
+    complexSource (curvatureSource n u p) z=curlL (fun μ=>(u μ)^2) (extendL n z) p := by
+  change (∑i,star (star (rowMatrix n 0 4 (fun _ μ=>u μ) (.inl p) i))*z i)=_
+  simp only [star_star]
+  exact congrFun (rowMatrix_mulVec n 0 4 (fun _ μ=>u μ) z) (.inl p)
+
+lemma curvatureSource_apply (n : ℕ) (u : Fin 4 → ℂ) (p : Plaquette 4 (doubleIndex n)) (i : RootIndex n) :
+    curvatureSource n u p i=star (curlL (fun μ=>(u μ)^2) (extendL n (Pi.single i 1)) p) := by
+  have he:=congrArg star (complexSource_curvatureSource n u p (Pi.single i 1))
+  simpa only [complexSource,dotProduct_single,mul_one,Pi.star_apply,star_star] using he
+
+lemma extend_basis_row_sum_le (n : ℕ) (e : Link 4 (doubleIndex n)) :
+    (∑i : RootIndex n,‖extendL n (Pi.single i 1) e‖)≤1 := by
+  by_cases ht : WilsonBlockGauge.IsTree e
+  · simp only [extendL_apply,extendFree_tree n _ e ht,norm_zero,sum_const_zero,zero_le_one]
+  · obtain ⟨k,rfl⟩:=freeEdge_surjective n e ht
+    simp only [extendL_apply,extendFree_freeEdge,Pi.single_apply,apply_ite,norm_one,norm_zero]
+    simp
+
+lemma norm_curlAt_le {n : ℕ} (u : Fin 4 → ℂ) (hu : ∀μ,‖u μ‖=1)
+    (A : Link 4 n → ℂ) (x : Site 4 n) (μ ν : Fin 4) :
+    ‖curlAt (fun μ=>(u μ)^2) A x μ ν‖≤
+      ‖A (x,μ)‖+‖A (x+step μ,ν)‖+‖A (x+step ν,μ)‖+‖A (x,ν)‖ := by
+  have h1:=norm_sub_le (A (x,μ)+(u μ)^2*A (x+step μ,ν)-(u ν)^2*A (x+step ν,μ)) (A (x,ν))
+  have h2:=norm_sub_le (A (x,μ)+(u μ)^2*A (x+step μ,ν)) ((u ν)^2*A (x+step ν,μ))
+  have h3:=norm_add_le (A (x,μ)) ((u μ)^2*A (x+step μ,ν))
+  simp only [norm_mul,norm_pow,hu,one_pow,one_mul] at h2 h3
+  exact (show ‖A (x,μ)+(u μ)^2*A (x+step μ,ν)-(u ν)^2*A (x+step ν,μ)-A (x,ν)‖≤_ from by
+    linarith only [h1,h2,h3])
+
+lemma curvatureSource_norm_sum_le (n : ℕ) (u : Fin 4 → ℂ) (hu : ∀μ,‖u μ‖=1)
+    (p : Plaquette 4 (doubleIndex n)) : (∑i,‖curvatureSource n u p i‖)≤4 := by
+  calc
+    _≤∑i : RootIndex n,(‖extendL n (Pi.single i 1) (p.1,p.2.1.1)‖+
+      ‖extendL n (Pi.single i 1) (p.1+step p.2.1.1,p.2.1.2)‖+
+      ‖extendL n (Pi.single i 1) (p.1+step p.2.1.2,p.2.1.1)‖+
+      ‖extendL n (Pi.single i 1) (p.1,p.2.1.2)‖) := by
+      apply sum_le_sum
+      intro i _
+      rw [curvatureSource_apply,norm_star,curlL_apply]
+      exact norm_curlAt_le u hu _ _ _ _
+    _≤4 := by
+      rw [sum_add_distrib,sum_add_distrib,sum_add_distrib]
+      linarith only [extend_basis_row_sum_le n (p.1,p.2.1.1),
+        extend_basis_row_sum_le n (p.1+step p.2.1.1,p.2.1.2),
+        extend_basis_row_sum_le n (p.1+step p.2.1.2,p.2.1.1),extend_basis_row_sum_le n (p.1,p.2.1.2)]
+
+lemma curvatureSource_support (n : ℕ) (u : Fin 4 → ℂ) (p : Plaquette 4 (doubleIndex n))
+    (i : RootIndex n) (hi : 2<dist (rootOrigin n i) (projectLink n 1 (p.1,0))) :
+    curvatureSource n u p i=0 := by
+  unfold curvatureSource
+  rw [rowMatrix_zero n 0 4 (fun _ μ=>u μ) (.inl p) i hi,star_zero]
+
+lemma curvatureSource_separation (n : ℕ) (u : Fin 4 → ℂ) (p q : Plaquette 4 (doubleIndex n)) :
+    ∀i k,curvatureSource n u p i≠0 → curvatureSource n u q k≠0 →
+      dist (projectLink n 1 (p.1,0)) (projectLink n 1 (q.1,0))-4≤dist (rootOrigin n i) (rootOrigin n k) := by
+  intro i k hi hk
+  have hp : dist (rootOrigin n i) (projectLink n 1 (p.1,0))≤2:=
+    le_of_not_gt (fun hh=>hi (curvatureSource_support n u p i hh))
+  have hq : dist (rootOrigin n k) (projectLink n 1 (q.1,0))≤2:=
+    le_of_not_gt (fun hh=>hk (curvatureSource_support n u q k hh))
+  have h1:=dist_triangle (projectLink n 1 (p.1,0)) (rootOrigin n i) (projectLink n 1 (q.1,0))
+  have h2:=dist_triangle (rootOrigin n i) (rootOrigin n k) (projectLink n 1 (q.1,0))
+  rw [dist_comm (projectLink n 1 (p.1,0)) (rootOrigin n i)] at h1
+  linarith only [hp,hq,h1,h2]
+
+/-- Actual ordered Wilson curl rows have four unit-modulus coefficients at most.
+No positive-separation premise excludes diagonal or nearby contacts. -/
+theorem conditionalGaussian_curvature_decay (n j : ℕ) {β : ℝ} (hβ : 0<β)
+    (b : ℕ → Fin 4 → Circle) (hb : ∀k μ,(b (k+1) μ)^2=b k μ)
+    (p q : Plaquette 4 (doubleIndex n)) :
+    ‖covariance (fun z=>(curlL (fun μ=>(b 1 μ:ℂ)^2) (extendL n z) p).re)
+      (fun z=>(curlL (fun μ=>(b 1 μ:ℂ)^2) (extendL n z) q).re) (conditionalGaussianLaw n j β b)‖≤
+      (32/(β*uniformConditionalRate 4))*
+        Real.exp (-conditionalInverseRate*(dist (projectLink n 1 (p.1,0)) (projectLink n 1 (q.1,0))-4)) := by
+  have he (r : Plaquette 4 (doubleIndex n)) :
+      (fun z=>(curlL (fun μ=>(b 1 μ:ℂ)^2) (extendL n z) r).re)=source (curvatureSource n (fun μ=>(b 1 μ:ℂ)) r) := by
+    funext z
+    rw [←complexSource_curvatureSource]
+    rfl
+  rw [he p,he q]
+  have hn:=curvatureSource_norm_sum_le n (fun μ=>(b 1 μ:ℂ)) (fun μ=>(b 1 μ).norm_coe)
+  have hrate : 0≤(2/(β*uniformConditionalRate 4))*
+      Real.exp (-conditionalInverseRate*(dist (projectLink n 1 (p.1,0)) (projectLink n 1 (q.1,0))-4)) :=by
+    exact mul_nonneg (div_nonneg (by norm_num) (mul_nonneg hβ.le (uniformConditionalRate_pos (by norm_num)).le)) (Real.exp_nonneg _)
+  calc
+    _≤(2/(β*uniformConditionalRate 4))*
+        Real.exp (-conditionalInverseRate*(dist (projectLink n 1 (p.1,0)) (projectLink n 1 (q.1,0))-4))*
+        (∑i,‖curvatureSource n (fun μ=>(b 1 μ:ℂ)) p i‖)*(∑i,‖curvatureSource n (fun μ=>(b 1 μ:ℂ)) q i‖) :=
+      conditionalGaussian_source_decay n j hβ b hb _ _ _ (curvatureSource_separation n _ p q)
+    _≤(2/(β*uniformConditionalRate 4))*
+        Real.exp (-conditionalInverseRate*(dist (projectLink n 1 (p.1,0)) (projectLink n 1 (q.1,0))-4))*4*4 := by
+      gcongr
+      · exact hn p
+      · exact hn q
+    _=_:=by ring
+
+/-- The centered beta-normalized charged quadratic Wilson plaquette.
+The half-norm-square is the charged Wilson tangent normalization. -/
+def conditionalGaussianCurvatureEnergy (n j : ℕ) (β : ℝ) (b : ℕ → Fin 4 → Circle)
+    (p : Plaquette 4 (doubleIndex n)) (z : RootIndex n → ℂ) : ℝ:=
+  (β/2)*(‖curlL (fun μ=>(b 1 μ:ℂ)^2) (extendL n z) p‖^2-
+    ∫y,‖curlL (fun μ=>(b 1 μ:ℂ)^2) (extendL n y) p‖^2 ∂conditionalGaussianLaw n j β b)
+
+theorem conditionalGaussian_curvature_energy_covariance (n j : ℕ) {β : ℝ} (hβ : 0<β)
+    (b : ℕ → Fin 4 → Circle) (hb : ∀k μ,(b (k+1) μ)^2=b k μ)
+    (p q : Plaquette 4 (doubleIndex n)) :
+    covariance (conditionalGaussianCurvatureEnergy n j β b p) (conditionalGaussianCurvatureEnergy n j β b q)
+      (conditionalGaussianLaw n j β b)=
+      ‖star (curvatureSource n (fun μ=>(b 1 μ:ℂ)) p) ⬝ᵥ
+        ((generatedConditional n j 4 b)⁻¹ *ᵥ curvatureSource n (fun μ=>(b 1 μ:ℂ)) q)‖^2 := by
+  unfold conditionalGaussianCurvatureEnergy conditionalGaussianLaw
+  simp_rw [←complexSource_curvatureSource n (fun μ=>(b 1 μ:ℂ)) p,
+    ←complexSource_curvatureSource n (fun μ=>(b 1 μ:ℂ)) q]
+  exact covariance_centered_complexSource_energy _ (generatedConditional_posDef (by norm_num) n j b hb) hβ _ _
+
+/-- The centered charged energy bound has no inverse-coupling factor.
+Its spatial constants are fixed before beta, volume, depth and flat Cartan background. -/
+theorem conditionalGaussian_curvature_energy_decay (n j : ℕ) {β : ℝ} (hβ : 0<β)
+    (b : ℕ → Fin 4 → Circle) (hb : ∀k μ,(b (k+1) μ)^2=b k μ)
+    (p q : Plaquette 4 (doubleIndex n)) :
+    ‖covariance (conditionalGaussianCurvatureEnergy n j β b p) (conditionalGaussianCurvatureEnergy n j β b q)
+      (conditionalGaussianLaw n j β b)‖≤
+      ((32/uniformConditionalRate 4)*
+        Real.exp (-conditionalInverseRate*(dist (projectLink n 1 (p.1,0)) (projectLink n 1 (q.1,0))-4)))^2 := by
+  rw [conditionalGaussian_curvature_energy_covariance n j hβ b hb,Real.norm_of_nonneg (sq_nonneg _)]
+  apply pow_le_pow_left₀ (norm_nonneg _)
+  have hn:=curvatureSource_norm_sum_le n (fun μ=>(b 1 μ:ℂ)) (fun μ=>(b 1 μ).norm_coe)
+  have hrate : 0≤(2/uniformConditionalRate 4)*
+      Real.exp (-conditionalInverseRate*(dist (projectLink n 1 (p.1,0)) (projectLink n 1 (q.1,0))-4)) :=by
+    exact mul_nonneg (div_nonneg (by norm_num) (uniformConditionalRate_pos (by norm_num)).le) (Real.exp_nonneg _)
+  calc
+    _≤(2/uniformConditionalRate 4)*
+        Real.exp (-conditionalInverseRate*(dist (projectLink n 1 (p.1,0)) (projectLink n 1 (q.1,0))-4))*
+        (∑i,‖curvatureSource n (fun μ=>(b 1 μ:ℂ)) p i‖)*(∑i,‖curvatureSource n (fun μ=>(b 1 μ:ℂ)) q i‖) :=
+      generatedConditional_source_decay n j b hb _ _ _ (curvatureSource_separation n _ p q)
+    _≤(2/uniformConditionalRate 4)*
+        Real.exp (-conditionalInverseRate*(dist (projectLink n 1 (p.1,0)) (projectLink n 1 (q.1,0))-4))*4*4 := by
+      gcongr
+      · exact hn p
+      · exact hn q
+    _=_:=by ring
+
+#print axioms conditionalGaussian_curvature_energy_covariance
+#print axioms conditionalGaussian_curvature_energy_decay
+#print axioms conditionalGaussian_source_decay
+#print axioms conditionalGaussian_complexSource_decay
+#print axioms conditionalGaussian_square_decay
+#print axioms conditionalGaussian_shift_square_decay
+#print axioms conditionalGaussian_curvature_decay
 
 #print axioms generatedConditional_inverse_exp_decay
 #print axioms generatedConditional_identity_inverse_exp_decay

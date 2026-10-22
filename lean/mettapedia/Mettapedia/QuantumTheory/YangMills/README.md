@@ -2625,9 +2625,31 @@ sources obey the corresponding inverse-form bound with their counting-sum
 norms. These spatial theorems now cover every compatible Cartan background,
 including resonance, with the same constants. Identity-background corollaries
 cover the physical harmonic zero of the generated finer precision.
-Other resonant closed-form operator identifications remain open. No nonlinear Haar
-covariance estimate or Gaussian covariance normalization is inferred from
-these inverse forms.
+Other resonant closed-form operator identifications remain open.
+
+[GaussianQuadraticMoments.lean](../../ProbabilityTheory/GaussianQuadraticMoments.lean)
+normalizes the actual positive Hermitian density against product complex
+Lebesgue measure. Completing the square proves the normalized source MGF
+and every scalar moment, including empty coordinate sets. Real source
+covariance is `re(v*H^-1*w)/beta`; complex conjugated covariance is
+`2*(v*H^-1*w)/beta`, and the unconjugated complex second moment vanishes.
+Square covariances follow by fourth-moment polarization. Retained means
+are explicit in the shifted-square formula.
+
+The conditional locality module applies these identities to its actual
+centered charged reference `conditionalGaussianLaw`. Ordered plaquette curl
+sources have coefficient sum at most four and radius at most two.
+`conditionalGaussian_curvature_decay` bounds a real charged curvature
+covariance by `(32/(beta*gamma))*exp(-lambda*(d-4))`.
+`conditionalGaussian_curvature_energy_decay` bounds the centered
+`beta/2` times charged curl-square covariance by
+`((32/gamma)*exp(-lambda*(d-4)))^2`, independent of beta. Here `d` is the
+distance between the projected plaquette bases in the current coarse metric.
+All positive beta, every spatial volume and elimination depth, and every
+compatible constant Cartan background are included, with diagonal and nearby
+contacts. These are exact Gaussian reference expectations. They do not
+identify the full nonlinear Haar covariance, the neutral-plus-charged Wilson
+observable under that law, or a positive nonlinear reserve.
 
 The reusable finite matrix argument is in
 [LocalizedResolvent.lean](../../ProbabilityTheory/LocalizedResolvent.lean).
