@@ -86949,3 +86949,186 @@ matrix order, determinant and signed-credit identities. These finite
 checks do not certify the PDE or stochastic argument in Lean.
 
     python3 lean/navier-stokes/labs/continuation_calibration.py
+
+## Physical vorticity forecast and a paid original pressure bank
+
+[`pressure_forecast_payment.py`](pressure_forecast_payment.py) checks a
+physical observation that avoids charging raw material-curl variance as
+physical stretching. The classical gradient/pressure equations are reused;
+see the [pressure-Hessian discussion, Section 2](https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/role-of-pressure-in-the-dynamics-of-intense-velocity-gradients-in-turbulent-flows/19A1B3483B38CBFAB9D772236AB1CC3A)
+and the [Constantin--Iyer representation](https://www.math.cmu.edu/~gautam/research/papers/200511-detsns.pdf).
+The continuation comparison and original-bank estimate below are analytic.
+No arbitrary-data renewal price or new Lean theorem is proved here.
+
+Work on an actual smooth unforced NS prefix of length `S<=H`, with
+viscosity `nu>0` and ONE prescribed original horizon `H>0`. Use the admitted
+smooth Sobolev data, boundary/decay conditions and the fixed original-mean
+Galilean frame for the periodic continuation application. On a fixed
+periodic torus use physical frequencies and normalized volume; the
+whole-space formulas use the unitary Fourier transform. Set
+
+```text
+L=partial_t+u.grad-nu Delta, B=grad u, omega=curl u, P=Hess p,
+tau=H-t, W=I+tau B, psi=W omega.
+L B=-B^2-P, L omega=B omega,
+L psi=-tau P omega-2nu tau sum_j(partial_jB)(partial_jomega). (PF1)
+```
+
+The matrix order and BOTH diffusion product terms are retained. Pressure
+is the full physical pressure. `W` is an observation of the current fluid,
+not an asserted finite-time flow map or reconstruction of the future.
+The mixed viscous term has a sign; it is not free damping.
+
+Retain the existing SAME-path material curl `z`, its physical mean
+`E z=omega`, raw moment `C=E[z tensor z]` and centered covariance
+`M=C-omega tensor omega`. For deterministic current `W(t,x)`,
+
+```text
+|psi|^2=trace(W C W^T)-trace(W M W^T)
+       =trace(W T W^T)-(1/2)trace(W M W^T),
+T=(C+omega tensor omega)/2.
+```
+
+This is exact covariance subtraction, not independent averaging or a
+reset of old memory. The original random inverse label remains in `z`.
+Indeed `L M=B M+M B^T+2nu G`, with
+`G=sum_j partial_jomega tensor partial_jomega`; subtracting it from the
+raw-moment law restores physical diffusion. No inverse covariance or
+whole-space isotropic seed is needed. This recovers the physical mean;
+it does not bound its unknown future production.
+
+### A continuation comparison without an inverse matrix
+
+Let `J=int|psi|^2`, `Dpsi=int|grad psi|^2`, `Z=int|omega|^2`,
+`Pal=int|grad omega|^2` and `Q=int|B omega|^2`. Actual incompressibility,
+the enstrophy equation and whole-domain integration give
+
+```text
+Jprime+2nu Dpsi=R,
+R=-2tau int psi.Pomega
+  -4nu tau sum_j int psi.(partial_jB)(partial_jomega),
+J=Z+tau Zprime+2nu tau Pal+tau^2 Q>=Z+tau Zprime.          (PF2)
+```
+
+Thus an ORIGINAL bound `J<=KJ` on every same-datum prefix yields
+
+```text
+Z(t)<=(1-t/H)Z0+(t/H)KJ<=max(Z0,KJ), 0<=t<H.            (PF3)
+```
+
+To prove this, integrate `(Z/tau)prime<=KJ/tau^2`. No inverse of `W`
+is used, even when it is singular. For `S<H` the proof stays on the
+supplied prefix; existence through `H` is not assumed. For `S=H`,
+endpoint continuity suffices. The resulting enstrophy bound reaches the
+existing whole-space and periodic order-one continuation consumers,
+with their original admissibility, reality, solenoidality, higher-order
+data and fixed-period norm conversions. The adapters here remain analytic.
+In particular, the whole-space `orderEnergy 1` is gradient energy, equal
+to `Z`. The periodic `velocityEnergy 1` instead uses `(1+|k|)^2`:
+on every finite mode set it is at most `4Z` in the mean-zero normalized
+period-2pi convention. A different fixed period requires the same-viscosity
+NS rescaling, retaining its amplitude and time factors.
+
+### One original bank pays the complete known-parent part
+
+Let `h=exp(nu t Delta)u0`, `B_h=grad h` and let `p_h` be the canonical
+pressure of `h tensor h`. This is a source decomposition; `h` is not
+assumed to solve nonlinear NS. With `b=u-h`, the remaining pressure is
+exactly the pressure of `h tensor b+b tensor h+b tensor b`, and
+`b_t-nu Delta b=-P_sol[(u.grad)u]`, `b(0)=0`. All cross interactions,
+phases and already generated parents remain in this actual equation.
+
+Split `R=R_h+R_gen`, where the two terms of the generated bill stay joint:
+
+```text
+R_h=-2tau int psi.Hess(p_h)omega
+    -4nu tau sum_j int psi.(partial_jB_h)(partial_jomega),
+R_gen=-2tau int psi.Hess(p-p_h)omega
+      -4nu tau sum_j int psi.(partial_j(B-B_h))(partial_jomega). (PF4)
+```
+
+Define original heat Wiener moments `A_j(t)` by summing
+`|k|^j |h_hat(k)|` on the torus, or by
+`(2pi)^(-3/2)int |k|^j |h_hat(k)|` on R3. The admitted original smooth
+data give finite `A0,A2,A3`; original `H^s`, `s>9/2`, suffices. Fourier
+convolution and the pressure multiplier give
+
+```text
+||Hess p_h||op,infinity<=4 A0 A2,
+||grad B_h||F,infinity<=A2, ||Delta B_h||op,infinity<=A3.
+```
+
+Integrate the original mixed term by parts once. Its two outputs are
+`4nu tau int partial_jpsi.(partial_jB_h)omega` and
+`4nu tau int psi.(Delta B_h)omega`. Young's square then gives
+
+```text
+a(t)=tau[4 A0(t)A2(t)+2nu A3(t)],
+b_h(t)=a(t)+8nu tau^2 A2(t)^2,
+R_h<=(nu/2)Dpsi+a(t)J+b_h(t)Z.                           (PF5)
+```
+
+These coefficients depend only on the ORIGINAL heat history. Explicitly,
+put `c0=4A0(0)A2(0)+2nu A3(0)` and
+`b_star=H c0+8nu H^2 A2(0)^2`. Then `b_star>=b_h(t)` and
+`beta=exp(-int_0^t a)>=exp(-c0 H^2/2)>0`. The single kinetic-energy
+account `E=int|u|^2`, `Eprime=-2nu Z`, supplies the nonnegative partial bank
+
+```text
+Y=beta[J+b_star E/(2nu)],
+sigma_h=(nu/2)Dpsi+aJ+b_h Z-R_h>=0,
+Yprime=beta R_gen-(3nu/2)beta Dpsi-beta sigma_h
+       -beta(b_star-b_h)Z-a beta b_star E/(2nu).          (PF6)
+```
+
+This pays the complete original contribution on EVERY smooth unforced
+prefix at arbitrary amplitude. The actual parents, the absolute clock,
+remaining energy and spent work are carried through every seam. The
+coefficient may be large; this partial payment does not pay `R_gen`.
+
+The remaining theorem would supply one finite ORIGINAL `Bgen>=0` with
+
+```text
+spent(t)=int_0^t beta[R_gen-(nu/2)Dpsi]<=Bgen(u0,nu,H)    (PF7)
+```
+
+on every time of every same-datum prefix. No such allowance is constructed
+here. If it existed, `R_total=Y+Bgen-spent` would be nonnegative and would
+decrease by `nu beta Dpsi` and the three other nonnegative costs in PF6.
+Its finite original initial value would give
+`J<=exp(c0H^2/2)(Y0+Bgen)`, hence PF3 and continuation. A future supremum
+or another known regular-family payment is not a proof of PF7. The
+earlier full intrinsic price `B_c0` and its credits remain unchanged and open.
+
+### Complete-history calibration and retained filters
+
+Reuse `U=(sin z+cos y,sin x+cos z,sin y+cos x)`, with `curl U=U`.
+For every finite `a` and `nu>0`, the exact global unforced flow is
+`u=qU`, `q=a exp(-nu t)`, `p=q^2(3-|U|^2)/2`. Its whole forecast history is
+
+```text
+J=3q^2+(3/2)tau^2q^4, Dpsi=3q^2+3tau^2q^4,
+R_h=-3tau q^4, R_gen=0,
+Jprime+2nu Dpsi=-3tau q^4<=0.
+```
+
+The nonzero canonical pressure supplies a favorable return. The mixed
+viscous term vanishes by an exact identity in THIS calibration. Here
+`h=u`, so the class cannot test mature generated-parent renewal or pass
+the arbitrary-data payment gate. The general mixed term is still present.
+
+Forced momentum adds `tau(grad f)omega+W curl f` to PF1 and its kinetic
+work to the bank. Zero kinetic force work does not remove either source.
+An averaged-model residual likewise survives. Under actual NS dilation
+with horizon `H/lambda^2`, `W` is unchanged and `psi` scales as
+`lambda^2`. The complete accumulated bill scales as `lambda` on R3,
+and `lambda^4` on the fixed normalized torus under integer covering.
+Doubling retains the full unpaid pressure/diffusion history.
+
+The checker verifies noncommuting matrix and covariance identities,
+all generated outputs in a nonlinear NS jet and its time variation,
+the entire full-pressure Beltrami history, and the original-bank and
+continuation coefficients. There is no new PDE simulation, global
+regularity proof or claim that the remaining history estimate is easier.
+
+    python3 lean/navier-stokes/labs/pressure_forecast_payment.py

@@ -650,6 +650,18 @@ failure of a continuation-level stochastic payment. An original-data
 price for either the full critical bill or the correctly weighted joint
 vorticity reconstruction remains open. This calibration is analytic.
 
+The [physical vorticity forecast](labs/README.md#physical-vorticity-forecast-and-a-paid-original-pressure-bank)
+uses the actual gradient equation to cancel explicit strain-square
+production while retaining pressure curvature and mixed diffusion. Its
+physical observation subtracts the carried centered covariance exactly.
+A bound on this observation controls enstrophy without an inverse matrix
+or an assumed continuation to the prescribed horizon. One original
+heat/energy bank pays the complete known-parent part on every smooth
+prefix. The joint generated pressure and diffusion history remains
+unpaid. The full-pressure Beltrami calibration is an already regular
+class; it does not establish arbitrary-data payment. These results are
+analytic with exact checks, not new Lean-certified theorems.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its
