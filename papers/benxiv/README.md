@@ -618,9 +618,11 @@ half-rate weighted row bound. Actual repeated Schur operators are identified
 at nonresonant charged backgrounds and at the identity including harmonic
 zeros. The actual next Gaussian conditional inverse and separated linear
 sources now have explicit positive spatial rates uniform in volume and
-depth, under the same nonresonant premise and separately at the identity.
-Other resonant operator identifications and nonlinear Haar reserve remain
-open; inverse forms do not fix a Gaussian covariance normalization.
+depth, for every compatible Cartan background including resonance.
+Continuity of the actual finite Schur recursion removes the earlier
+nonresonance premise without weakening the constants. Other resonant
+closed-form operator identifications and nonlinear Haar reserve remain open;
+inverse forms do not fix a Gaussian covariance normalization.
 The actual nonlinear normalizer Hessian now has a parameter-uniform bound:
 `65536` times squared fine link amplitudes for one-step geodesics, and
 `131072` times the explicit physical speed/acceleration budget through every
