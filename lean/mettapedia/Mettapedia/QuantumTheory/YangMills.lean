@@ -59,4 +59,5 @@ import Mettapedia.QuantumTheory.YangMills.FreeFieldNoCrossing
 import Mettapedia.QuantumTheory.YangMills.WilsonMaxwellBlock
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallFieldSpatial
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedStein
 import Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge

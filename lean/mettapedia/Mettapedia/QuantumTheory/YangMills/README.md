@@ -2593,6 +2593,16 @@ The packet is `currentYangMillsAveragedRelativeEntropy_packet`.
 These exact identities supply neither the required positive susceptibility
 bound nor a nonlinear barrier or a uniform coupling threshold.
 
+[SU2WilsonAveragedStein.lean](SU2WilsonAveragedStein.lean) proves global
+C² regularity of the complete history cost along smooth rooted curves,
+including vanishing path means. Its coordinate density integrates on the
+original product of radius-pi balls to the actual `relativeDensity`.
+The Haar Jacobian and its first derivative vanish at the boundary, giving
+an exact second Gaussian Stein identity on full history coordinate slices.
+All kernel normalizers remain explicit. The full-dimensional
+disintegration and quantitative bounds on the correction remain open;
+the slice identity does not establish a positive susceptibility reserve.
+
 The numerical [Haar importance diagnostic](../../../../../tools/yang-mills/averaged_haar_importance.py)
 uses the complete coupled Gaussian proposal, the actual nonlinear ordered
 paths and all kernel normalizers, with the variable exponential-chart Haar
