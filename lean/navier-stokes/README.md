@@ -662,6 +662,16 @@ unpaid. The full-pressure Beltrami calibration is an already regular
 class; it does not establish arbitrary-data payment. These results are
 analytic with exact checks, not new Lean-certified theorems.
 
+The [generated-only forecast price test](labs/README.md#a-reached-weak-state-exposes-an-old-reference-charge)
+rejects a specified original-coefficient pointwise price on a complete
+actual unforced history. An original phase cancels the passive field's
+outgoing slow mode; the fluid becomes weak while its heat reference
+retains that mode. The positive generated charge cancels favorable
+reference work, and physical enstrophy is decreasing. Thus the next
+signed price retains every earned reference credit. The general
+integrated allowance and arbitrary-data regularity remain open. The
+PDE construction is analytic, supported by exact coefficient checks.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its

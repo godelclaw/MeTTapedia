@@ -87132,3 +87132,167 @@ continuation coefficients. There is no new PDE simulation, global
 regularity proof or claim that the remaining history estimate is easier.
 
     python3 lean/navier-stokes/labs/pressure_forecast_payment.py
+
+## A reached weak state exposes an old-reference charge
+
+[`forecast_generated_price.py`](forecast_generated_price.py) decides one
+specified sufficient pointwise price for the preceding physical forecast.
+It is false on a complete actual unforced NS history. The construction and
+full PDE remainder are analytic; finite exact coefficients and source
+identities are checked. No new Lean theorem or singularity is claimed.
+
+Retain exactly the preceding `psi,J,Dpsi,Z,R_gen,Y,beta` and one original
+horizon `H`. The candidate, for one universal finite `C_D>=0`, is
+
+```text
+R_gen<=(nu/2)Dpsi+C_D kappa_init ZJ,
+kappa_init=(1/nu)[1+(nu H)^(-1/2)+||u0||infinity/nu
+                            +sqrt(||curl u0||infinity/nu)]. (GP)
+```
+
+This is a full sufficient price: `beta J<=Y` and the preceding balance
+would give `Yprime<=-nu beta Dpsi+C_D kappa_init ZY`. The actual kinetic
+law would then make `exp(C_D kappa_init E/(2nu))Y` decrease, providing an
+original-data continuation bound. The counterexample rejects GP at this
+coefficient, not every possible function of the full original datum.
+
+### The actual history and its original phase
+
+On normalized period-2pi T3 set `nu=1`, `a=1/1024` and
+
+```text
+u_N=(a exp(-t)sin y,0,Theta_N(t,x,y)),
+Theta_t+a exp(-t)sin y Theta_x=Delta_xy Theta,
+Theta_N(0)=N[cos x sin y+c sin x], N>1.
+```
+
+This is the known regular triangular NS class, with real mean-zero
+divergence-free data and zero canonical pressure from the full equations.
+There is advection but no reverse feedback into the horizontal parent.
+A universal inequality must hold on this class too; its regularity is
+not being presented as a payment for arbitrary interacting parents.
+
+The one constant `c` is defined from the original parameter `a` by an
+absolutely convergent known heat-kernel series. Let `P_t` be circle heat,
+`Pi0` the mean and `Q=I-Pi0`. For complex `phi(t,y)`, define
+
+```text
+phi_free=exp(-t)sin y,
+(Kphi)_Q=-ia int_0^t P_(t-s)Q[exp(-s)sin y phi(s)]ds,
+(Kphi)_0=+ia int_t^infinity exp(-s)mean[sin y phi(s)]ds,
+phi=sum_(n>=0)K^n phi_free.
+```
+
+In the norm `sup_t exp(t)||phi(t)||Wiener`, `||K||<=3a/2<1/2`.
+At analytic radius one the coefficient is at most `9a/2<1/4` and
+the solution norm is at most four. Differentiating the full series gives
+`phi_t=phi_yy-ia exp(-t)sin y phi`. Its original value is
+`phi(0)=sin y-ic`, with real `c`. Forward uniqueness identifies the same
+actual passive solution from this original datum; no future control is
+applied. The series is explicit in the known parameter, not a bound
+defined using an unknown future NS solution.
+
+Mean cancellation, the first Fourier harmonic and the heat gap give
+
+```text
+|c+a/4|<=(3/2)a^2,       -a/3<=c<=-a/8<0,
+|d-1|<=4a,              1/2<=d<=2,
+||phi-d exp(-t)sin y||analytic_radius_one<=24a exp(-2t),
+Theta_N=N Re[exp(ix-t)phi(t,y)]
+       =N[d exp(-2t)cos x sin y+O_Cm(exp(-3t))].         (GP1)
+```
+
+All fixed spatial derivatives of the remainder are controlled uniformly
+in `N`. The entire infinitely generated harmonic history remains in the
+solution. Finite Neumann checks give
+`c=-a/4-5a^3/384+...` and `d=1+3a^2/32+...`; the infinite construction
+and remainder use the contraction, not extrapolation of these terms.
+
+### The proposed price fails at a late reached state
+
+Prescribe, before evolution,
+
+```text
+tau_star=64/a^2, H_N=log N+tau_star, t_N=log N.
+u_N(t_N)=N^(-1)(a sin y,0,d cos x sin y)+O_Cm(N^(-2)),
+h_N,z(t_N)=N^(-1)cos x sin y+c sin x.
+```
+
+The actual fluid is weak in every fixed derivative norm. Its original
+heat reference retains the slow low mode. For the complete triangular
+field `u=(v(y),0,F(x,y))` and `h=(v(y),0,G(x,y))`, direct differentiation
+gives the exact generated work
+
+```text
+R_gen=-4tau mean v_y[
+   G_xx F_xy-G_xy F_xx+G_xy F_yy-G_yy F_xy].             (GP2)
+```
+
+The actual and heat pressure terms both vanish by their full Poisson
+sources. In GP2 the high heat mode cancels against the proportional
+leading actual mode; the old low mode remains. The full remainder in GP1
+therefore proves
+
+```text
+N^2 Z,N^2 J ->(a^2+d^2)/2,
+N^2 Dpsi ->a^2/2+d^2,
+N^2 R_gen ->-tau_star a c d>=4,
+lim N^2[R_gen-Dpsi/2]>=2-a^2/4>1.                       (GP3)
+```
+
+The full forecast correction is retained: for the leading field its
+quartic term is `tau_star^2 a^2d^2/(16N^4)` in `J` and five times that
+in `Dpsi`. Controlled actual remainders preserve GP3.
+
+The original data have
+`||u0||infinity<=a+N(1+|c|)` and
+`||curl u0||infinity<=a+N(2+|c|)`, hence `kappa_init<=8N`.
+Thus `kappa_init ZJ=O(N^(-3))`. For **every** universal finite `C_D`,
+GP fails at the actual reached `t_N` for all sufficiently large `N`.
+This is not an initial-time sign or an independently supplied state.
+
+Here viscosity is fixed while the prescribed horizons vary across data.
+The same time/amplitude change `v_N(s)=H_N u_N(H_N s)` fixes the horizon
+at one on the same torus and changes viscosity to `H_N`. Its coefficient
+divides by `H_N`; all pointwise costs scale as `H_N^3`. No claim of a
+fixed-viscosity, fixed-horizon counterfamily is made.
+
+### Keep the earned credits in the full history price
+
+In this example `R_h=-R_gen+O(N^(-3))`. Net physical production is
+`O(N^(-3))`, while diffusion is `O(N^(-2))`: both `J` and enstrophy
+are decreasing at these late states. The positive generated charge
+is cancelled reference work, not newly sustained dangerous stretching.
+Initial energy and higher norms grow across the family. Neither an
+arbitrary integrated allowance nor the earlier intrinsic `B_c0` is refuted.
+
+Retain all nonnegative slacks already present in PF6:
+
+```text
+Gamma_h=int_0^t beta[
+  sigma_h+(b_star-b_h)Z+a_h b_star E/(2nu)]>=0,
+S_full=int_0^t beta[R_gen-(nu/2)Dpsi]-Gamma_h,
+Y(t)+nu int_0^t beta Dpsi=Y0+S_full(t).                 (GP4)
+```
+
+The next full signed price is an ORIGINAL finite `Bfull` bounding
+`S_full` on every time of every actual same-datum prefix on both domains.
+If proved, `R=Y+Bfull-S_full` would be nonnegative with
+`Rprime=-nu beta Dpsi` and would pay the existing continuation consumer.
+This price remains **open**. Writing GP4 does not construct `Bfull`.
+The same original clock, physical state and accumulated credits carry
+through every join; no viscosity or energy is allocated twice.
+
+The older stronger PF7 with an arbitrary finite `Bgen` is not disproved
+by this test. GP alone is rejected. The complete credited target retains
+favorable cancellations on the full fluid class; it does not narrow the
+arbitrary-data goal or remove its nonlinear history obligation.
+
+The checker verifies full field-source identities, the retained forecast
+corrections, finite exact Neumann coefficients, contraction and sign
+constants, the sufficient original-energy factor, time normalization and
+the complete credit identity. Full PDE and asymptotic statements remain
+analytic. No new numerical flow, formal dependency or global theorem is
+introduced.
+
+    python3 lean/navier-stokes/labs/forecast_generated_price.py
