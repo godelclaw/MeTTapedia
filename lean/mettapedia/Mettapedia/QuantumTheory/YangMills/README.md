@@ -2574,10 +2574,33 @@ whenever the perturbed coarse covariant gradient is nonzero; it does not
 merely compare values at the base point. The generic Cauchy and
 nonvanishing estimates are in
 [HolomorphicDiskBounds.lean](../../Analysis/HolomorphicDiskBounds.lean).
-Global periodic character transport, the remaining resonant operator
-identifications and spatial conditional inverse decay are separate
-obligations. No nonlinear higher-response or Haar reserve bound follows
-from these Gaussian estimates.
+The complete diagonal flow and pole-cleared matrix now depend only on
+coarse covariant phases, across compatible root choices and torus sizes.
+The real matrix has a global `2*pi`-periodic momentum representative.
+`continuedPrecision_eq_perturbed_cleared` includes a perturbed harmonic
+point via the physical zero symbol, without identifying it with the naive
+finite inverse `precisionFamily` at that point.
+
+Let `eta=rho/(2*pi)>0`. The exact finite-torus multiplier satisfies
+`norm(K_J(e,f))<=2*10^10*exp(-eta*dist(e,f))`, and its row sum weighted by
+`exp((eta/2)*dist)` is at most
+`2*10^10*exponentialVolumeBound 4 (eta/2)`. These constants precede volume,
+all positive finite elimination depths and compatible unit Cartan roots.
+Near and diagonal entries are included. `generatedPrecision_weighted_row_le`
+identifies this bound with the actual repeated Schur operator under its
+nonresonant charged-background premise;
+`generatedPrecision_identity_weighted_row_le` covers the actual identity
+background including harmonic zero modes.
+
+The reusable finite-grid proof is in
+[FiniteDifferenceBounds.lean](../../Analysis/FiniteDifferenceBounds.lean) and
+[FiniteFourierLocalization.lean](../../Analysis/FiniteFourierLocalization.lean).
+It derives uniform real derivatives from the local holomorphic germs and
+uses every finite Fourier coefficient exactly. It assumes no infinite-grid
+limit or continuous principal branch. The remaining resonant operator
+identifications, spatial conditional inverse/source estimates and nonlinear
+Haar reserve are separate obligations. The full massless covariance is not
+asserted to decay exponentially.
 
 The exact temporal alias formulas are in
 [SU2WilsonAveragedTemporal.lean](SU2WilsonAveragedTemporal.lean).

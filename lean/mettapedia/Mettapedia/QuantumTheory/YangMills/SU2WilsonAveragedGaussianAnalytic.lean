@@ -1,6 +1,8 @@
 import Mettapedia.Analysis.ComplexLatticeDispersion
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedGaussianPrecision
 import Mettapedia.Analysis.HolomorphicDiskBounds
+import Mettapedia.Analysis.FiniteFourierLocalization
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedGaussianOrdering
 
 /-!
 # Uniform analytic bounds for the actual averaged Gaussian precision
@@ -43,9 +45,21 @@ continued matrix with the actual pointwise `precisionFamily` whenever the
 perturbed coarse covariant gradient is nonzero. This agreement throughout
 nearby physical phases is stronger than equality only at the base point.
 
-Global periodic character transport, spatial conditional inverse decay
-and nonlinear Haar response bounds remain separate obligations. Physical
-harmonic modes remain separate from the algebraic bare inverse convention.
+The complete real diagonal flow and the cleared matrix depend only on
+coarse covariant phases, across root choices and torus sizes. The precision
+has a global `2*pi`-periodic momentum representative. Uniform real response
+bounds and an exact finite-grid Fourier argument give multiplier entries
+bounded by `2*10^10*exp(-eta*dist)`, where
+`eta=precisionRadius/(2*pi)>0`. The half-rate weighted row sum is bounded
+by `2*10^10*exponentialVolumeBound 4 (eta/2)`, before volume, depth and
+compatible unit Cartan roots. Near and diagonal terms are included.
+
+The actual repeated Schur operator satisfies these bounds for nonresonant
+charged backgrounds and, separately, for the identity background including
+its physical harmonic zero symbol. Other resonant operator identifications,
+spatial conditional inverse/source estimates and nonlinear Haar response
+bounds remain separate obligations. No global continuity of the selected
+principal branch or inversion of a physical harmonic covariance is assumed.
 -/
 
 set_option autoImplicit false
@@ -1771,6 +1785,359 @@ theorem continuedPrecision_sub_norm_le (n : ℕ) (u : ℕ → Fin 4 → ℂ)
     (fun _ hw=>continuedPrecision_entry_norm_le n u hunit hu j ψ ν μ κ hw) hz
   simpa only [coordinatePerturb_zero,continuedPrecision_zero n u hunit hu] using hb
 
+/-! ## Periodic physical symbol and finite-torus spatial precision bounds -/
+
+open Mettapedia.QuantumTheory.YangMills
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonMaxwellBlock
+open SU2WilsonAveragedFourier SU2WilsonAveragedAlias
+open SU2WilsonAveragedGaugeCoordinates SU2WilsonAveragedGaugePropagator
+open SU2WilsonAveragedPropagatorChain SU2WilsonAveragedGaussianNoise
+open SU2WilsonAveragedGaussianRemainder SU2WilsonAveragedTemporal
+open SU2WilsonAveragedGaussianPrecision SU2WilsonAveragedGaussianAnalytic
+open SU2WilsonAveragedGaussianOrdering
+
+theorem diagonalFlow_eq_of_phase (n m j : ℕ) (α : ℝ) (u v : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (hvunit : ∀k μ,‖v k μ‖=1) (hv : ∀k μ,(v (k+1) μ)^2=v k μ)
+    (ψ : AddChar (Site 4 n) ℂ) (φ : AddChar (Site 4 m) ℂ)
+    (hphase : ∀μ,(u 0 μ)^2*ψ (step μ)=(v 0 μ)^2*φ (step μ)) :
+    diagonalFlow n α u j (barePropagator (fun μ=>(u (j+1) μ)^2)) ψ=
+      diagonalFlow m α v j (barePropagator (fun μ=>(v (j+1) μ)^2)) φ := by
+  let : NeZero ((2:ℕ)^(j+1)):=⟨pow_ne_zero _ (by decide)⟩
+  funext μ
+  rw [diagonalFlow_bare_geometric n j α u hu hunit ψ μ,
+    diagonalFlow_bare_geometric m j α v hv hvunit φ μ]
+  apply congrFun (geometricPropagator_branch (2^(j+1)) α (noiseA (j+1)) (noiseB (j+1))
+    (baseFinePhase n (j+1) ψ u) (baseFinePhase m (j+1) φ v)
+    (baseFinePhase_norm n (j+1) ψ u hunit) _) μ
+  intro κ
+  rw [baseFinePhase_power n (j+1) ψ u hu,baseFinePhase_power m (j+1) φ v hv,hphase]
+
+theorem clearedPrecision_eq_of_phase (n m j : ℕ) (u v : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (hvunit : ∀k μ,‖v k μ‖=1) (hv : ∀k μ,(v (k+1) μ)^2=v k μ)
+    (ψ : AddChar (Site 4 n) ℂ) (φ : AddChar (Site 4 m) ℂ)
+    (hphase : ∀μ,(u 0 μ)^2*ψ (step μ)=(v 0 μ)^2*φ (step μ)) :
+    clearedPrecision n u j ψ=clearedPrecision m v j φ := by
+  have hd : modeGradient (fun μ=>(u 0 μ)^2) ψ=modeGradient (fun μ=>(v 0 μ)^2) φ := by
+    funext μ
+    exact congrArg (fun z : ℂ=>z-1) (hphase μ)
+  by_cases hzero : modeGradient (fun μ=>(u 0 μ)^2) ψ=0
+  · rw [clearedPrecision_zero n u hunit hu j ψ hzero,
+      clearedPrecision_zero m v hvunit hv j φ (by rw [←hd];exact hzero)]
+  · have hvzero : modeGradient (fun μ=>(v 0 μ)^2) φ≠0:=by rw [←hd];exact hzero
+    rw [←precisionFamily_eq_cleared n u hunit hu j ψ hzero,
+      ←precisionFamily_eq_cleared m v hvunit hv j φ hvzero]
+    unfold precisionFamily
+    rw [diagonalFlow_eq_of_phase n m j 4 u v hunit hu hvunit hv ψ φ hphase,hd]
+
+theorem continuedPrecision_zero_of_coarseGradient (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (j : ℕ) (ψ : AddChar (Site 4 n) ℂ) (ν : Fin 4) {z : ℂ} (hz : ‖z‖≤precisionRadius)
+    (hd : continuedCoarseGradient n u (coordinatePerturb ν z) ψ=0) :
+    continuedPrecision n u (coordinatePerturb ν z) j ψ=0 := by
+  let t:=coordinatePerturb ν z
+  have he (μ : Fin 4) : continuedLinkGradient n u t (j+1) ψ μ=0 := by
+    have hf : continuedMean n u t (j+1) ψ μ≠0:=norm_pos_iff.mp (lt_of_lt_of_le (by norm_num)
+      (continuedMean_norm_lower n u hunit hu (j+1) ψ μ ν
+        (hz.trans (precisionRadius_le_reference.trans (min_le_left _ _)))).1)
+    have h:=continuedMean_gradient n u hu t (j+1) ψ μ
+    rw [show continuedCoarseGradient n u t ψ μ=0 from congrFun hd μ] at h
+    exact (mul_eq_zero.mp h).resolve_left hf
+  have hr : continuedScaledLaplacian n u t (j+1) ψ=0 := by
+    rw [continuedScaledLaplacian_eq_gradientPair n u hunit]
+    simp only [he,zero_mul,sum_const_zero]
+  change continuedScaledLaplacian n u (coordinatePerturb ν z) (j+1) ψ=0 at hr
+  ext μ κ
+  simp only [continuedPrecision,hr,zero_div,hd,Pi.zero_apply,zero_mul,Matrix.sub_apply,
+    Matrix.diagonal_zero,Matrix.zero_apply,Matrix.of_apply,sub_zero]
+
+theorem continuedPrecision_eq_perturbed_cleared (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (j : ℕ) (ψ : AddChar (Site 4 n) ℂ) (ν : Fin 4) {z : ℂ}
+    (hz : ‖z‖≤precisionRadius) (hzreal : z.re=0) :
+    continuedPrecision n u (coordinatePerturb ν z) j ψ=
+      clearedPrecision n (perturbedRoots u (coordinatePerturb ν z)) j ψ := by
+  let t:=coordinatePerturb ν z
+  have ht : ∀μ,(t μ).re=0:=by intro μ;unfold t coordinatePerturb;split_ifs;exact hzreal;rfl
+  have hvunit:=perturbedRoots_unit u hunit t ht
+  have hv:=perturbedRoots_compatible u hu t
+  by_cases hd : modeGradient (fun μ=>(perturbedRoots u t 0 μ)^2) ψ=0
+  · have hg : continuedCoarseGradient n u t ψ=0 := by
+      funext μ
+      rw [continuedCoarseGradient_actual]
+      exact congrFun hd μ
+    rw [continuedPrecision_zero_of_coarseGradient n u hunit hu j ψ ν hz hg,
+      clearedPrecision_zero n (perturbedRoots u t) hvunit hv j ψ hd]
+  · rw [←continuedPrecision_actual n u hunit hu j ψ ν hz hzreal hd]
+    exact precisionFamily_eq_cleared n (perturbedRoots u t) hvunit hv j ψ hd
+
+def momentumRoots (p : Fin 4 → ℝ) : ℕ → Fin 4 → ℂ:=
+  perturbedRoots (fun _ _=>1) (fun μ=>(p μ:ℂ)*Complex.I)
+
+lemma momentumRoots_unit (p : Fin 4 → ℝ) : ∀k μ,‖momentumRoots p k μ‖=1 :=
+  perturbedRoots_unit _ (by intros;simp) _ (by intro μ;simp)
+
+lemma momentumRoots_compatible (p : Fin 4 → ℝ) : ∀k μ,(momentumRoots p (k+1) μ)^2=momentumRoots p k μ :=
+  perturbedRoots_compatible _ (by intros;simp) _
+
+lemma momentumRoots_coarse (p : Fin 4 → ℝ) (μ : Fin 4) :
+    (momentumRoots p 0 μ)^2=Complex.exp ((p μ:ℂ)*Complex.I) := by
+  rw [momentumRoots,perturbedRoots_square]
+  simp
+
+def momentumPrecision (j : ℕ) (p : Fin 4 → ℝ) : Matrix (Fin 4) (Fin 4) ℂ:=
+  clearedPrecision 0 (momentumRoots p) j 1
+
+lemma momentumPrecision_eq_of_phases (j : ℕ) (p q : Fin 4 → ℝ)
+    (h : ∀μ,Complex.exp ((p μ:ℂ)*Complex.I)=Complex.exp ((q μ:ℂ)*Complex.I)) :
+    momentumPrecision j p=momentumPrecision j q := by
+  apply clearedPrecision_eq_of_phase 0 0 j (momentumRoots p) (momentumRoots q)
+    (momentumRoots_unit p) (momentumRoots_compatible p) (momentumRoots_unit q) (momentumRoots_compatible q) 1 1
+  simpa only [momentumRoots_coarse,AddChar.one_apply,mul_one] using h
+
+theorem momentumPrecision_periodic (j : ℕ) (p : Fin 4 → ℝ) (k : Fin 4 → ℤ) :
+    momentumPrecision j (fun μ=>p μ+2*Real.pi*(k μ:ℝ))=momentumPrecision j p := by
+  apply momentumPrecision_eq_of_phases
+  intro μ
+  push_cast
+  have he : ((p μ:ℂ)+2*(Real.pi:ℂ)*(k μ:ℂ))*Complex.I=
+      (p μ:ℂ)*Complex.I+(k μ:ℂ)*(2*(Real.pi:ℂ)*Complex.I) := by ring
+  rw [he,Complex.exp_add,Complex.exp_int_mul_two_pi_mul_I,mul_one]
+
+theorem clearedPrecision_eq_momentumPrecision (n j : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (ψ : AddChar (Site 4 n) ℂ) (p : Fin 4 → ℝ)
+    (hphase : ∀μ,(u 0 μ)^2*ψ (step μ)=Complex.exp ((p μ:ℂ)*Complex.I)) :
+    clearedPrecision n u j ψ=momentumPrecision j p := by
+  apply clearedPrecision_eq_of_phase n 0 j u (momentumRoots p) hunit hu
+    (momentumRoots_unit p) (momentumRoots_compatible p) ψ 1
+  simpa only [momentumRoots_coarse,AddChar.one_apply,mul_one] using hphase
+
+lemma momentumRoots_perturbed_coarse (p : Fin 4 → ℝ) (t : Fin 4 → ℂ) (μ : Fin 4) :
+    (perturbedRoots (momentumRoots p) t 0 μ)^2=Complex.exp ((p μ:ℂ)*Complex.I)*Complex.exp (t μ) := by
+  rw [perturbedRoots_square,momentumRoots_coarse]
+  simp
+
+theorem momentumPrecision_update (j : ℕ) (p : Fin 4 → ℝ) (ν : Fin 4) {s : ℝ}
+    (hs : |s|≤precisionRadius) :
+    momentumPrecision j (Function.update p ν (p ν+s))=
+      continuedPrecision 0 (momentumRoots p) (coordinatePerturb ν ((s:ℂ)*Complex.I)) j 1 := by
+  let t:=coordinatePerturb ν ((s:ℂ)*Complex.I)
+  have ht : ∀μ,(t μ).re=0 := by intro μ;unfold t coordinatePerturb;split_ifs <;> simp
+  have hvunit:=perturbedRoots_unit (momentumRoots p) (momentumRoots_unit p) t ht
+  have hv:=perturbedRoots_compatible (momentumRoots p) (momentumRoots_compatible p) t
+  have hphase (μ : Fin 4) : (momentumRoots (Function.update p ν (p ν+s)) 0 μ)^2*(1 : AddChar (Site 4 0) ℂ) (step μ)=
+      (perturbedRoots (momentumRoots p) t 0 μ)^2*(1 : AddChar (Site 4 0) ℂ) (step μ) := by
+    simp only [AddChar.one_apply,mul_one,momentumRoots_coarse,momentumRoots_perturbed_coarse]
+    by_cases h : μ=ν
+    · subst μ
+      simp only [Function.update_self,t,coordinatePerturb]
+      change Complex.exp (((p ν+s:ℝ):ℂ)*Complex.I)=Complex.exp ((p ν:ℂ)*Complex.I)*Complex.exp ((s:ℂ)*Complex.I)
+      rw [←Complex.exp_add]
+      congr 1
+      push_cast
+      ring
+    · simp [t,coordinatePerturb,h]
+  calc
+    _=clearedPrecision 0 (perturbedRoots (momentumRoots p) t) j 1 :=
+      clearedPrecision_eq_of_phase 0 0 j _ _ (momentumRoots_unit _) (momentumRoots_compatible _)
+        hvunit hv 1 1 hphase
+    _=_:=(continuedPrecision_eq_perturbed_cleared 0 (momentumRoots p) (momentumRoots_unit p)
+      (momentumRoots_compatible p) j 1 ν (by simpa only [norm_mul,Complex.norm_real,Real.norm_eq_abs,Complex.norm_I,mul_one] using hs) (by simp)).symm
+
+open Mettapedia.QuantumTheory.YangMills
+open StrongCouplingCrossing WilsonDyadicGeometry
+open SU2WilsonAveragedGaussianAnalytic
+open Metric
+open scoped Topology ContDiff
+
+theorem momentumPrecision_germs (j : ℕ) (p : Fin 4 → ℝ) (ν μ κ : Fin 4) (x : ℝ) :
+    ∃F : ℂ → ℂ,DifferentiableOn ℂ F (ball 0 precisionRadius) ∧
+      (∀z : ℂ,‖z‖≤precisionRadius → ‖F z‖≤10^10) ∧
+      (∀t : ℝ,|t|≤precisionRadius → momentumPrecision j (Function.update p ν (x+t)) μ κ=F (t:ℂ)) := by
+  let q:=Function.update p ν x
+  let F:=fun z : ℂ=>continuedPrecision 0 (momentumRoots q) (coordinatePerturb ν (z*Complex.I)) j 1 μ κ
+  refine ⟨F,?_,?_,?_⟩
+  · have houter:=differentiableOn_continuedPrecision 0 (momentumRoots q) (momentumRoots_unit q)
+      (momentumRoots_compatible q) j 1 ν μ κ
+    apply houter.comp (differentiable_id.mul_const Complex.I).differentiableOn
+    intro z hz
+    simpa only [Metric.mem_ball,dist_zero_right,norm_mul,Complex.norm_I,mul_one,id_eq] using hz
+  · intro z hz
+    exact continuedPrecision_entry_norm_le 0 (momentumRoots q) (momentumRoots_unit q)
+      (momentumRoots_compatible q) j 1 ν μ κ (by simpa only [norm_mul,Complex.norm_I,mul_one] using hz)
+  · intro t ht
+    have h:=congrArg (fun A : Matrix (Fin 4) (Fin 4) ℂ=>A μ κ) (momentumPrecision_update j q ν ht)
+    simpa only [q,Function.update_self,Function.update_idem,F] using h
+
+theorem contDiff_momentumPrecision_coordinate (j : ℕ) (p : Fin 4 → ℝ) (ν μ κ : Fin 4) :
+    ContDiff ℝ ∞ (fun x : ℝ=>momentumPrecision j (Function.update p ν x) μ κ) := by
+  apply HolomorphicDiskBounds.contDiff_of_germs _ precisionRadius_pos
+  intro x
+  obtain ⟨F,hF,_,hmatch⟩:=momentumPrecision_germs j p ν μ κ x
+  exact ⟨F,hF,hmatch⟩
+
+theorem real_momentumPrecision_iteratedDeriv_bound (j : ℕ) (p : Fin 4 → ℝ) (ν μ κ : Fin 4) (k : ℕ) (x : ℝ) :
+    ‖iteratedDeriv k (fun y : ℝ=>momentumPrecision j (Function.update p ν y) μ κ) x‖≤
+      (k.factorial:ℝ)*10^10/(precisionRadius/2)^k :=
+  HolomorphicDiskBounds.real_iteratedDeriv_bound _ precisionRadius_pos (momentumPrecision_germs j p ν μ κ) k x
+
+open Mettapedia.QuantumTheory.YangMills
+open StrongCouplingCrossing WilsonDyadicGeometry
+open SU2WilsonAveragedGaussianAnalytic
+open Mettapedia.Analysis.FiniteFourierLocalization
+open SU2WilsonAveragedFourier SU2WilsonAveragedAlias SU2WilsonAveragedGaussianPrecision
+open SU2WilsonAveragedGaugePropagator SU2WilsonAveragedPropagatorChain
+
+theorem momentumPrecision_coordinate_periodic (j : ℕ) (p : Fin 4 → ℝ) (ν μ κ : Fin 4) :
+    Function.Periodic (fun x : ℝ=>momentumPrecision j (Function.update p ν x) μ κ) (2*Real.pi) := by
+  intro x
+  apply congrArg (fun A : Matrix (Fin 4) (Fin 4) ℂ=>A μ κ)
+  apply momentumPrecision_eq_of_phases
+  intro ι
+  by_cases h : ι=ν
+  · subst ι
+    simp only [Function.update_self]
+    push_cast
+    rw [add_mul,Complex.exp_add,Complex.exp_two_pi_mul_I,mul_one]
+  · simp [h]
+
+theorem momentumPrecision_multiCoefficient_decay (N j : ℕ) [NeZero N]
+    (r : Fin 4 → ZMod N) (θ : Fin 4 → ℝ) (ν μ κ : Fin 4) :
+    ‖multiCoefficient (2*Real.pi) N 3 r (fun p : Fin 4 → ℝ=>momentumPrecision j p μ κ) θ‖≤
+      2*10^10*Real.exp (-(precisionRadius/(2*Real.pi))*((r ν).valMinAbs.natAbs:ℝ)) := by
+  apply multiCoefficient_zmod_exp_decay N 3 r _ θ ν precisionRadius_pos
+  · intro b
+    simpa only [Fin.update_insertNth] using contDiff_momentumPrecision_coordinate j (ν.insertNth 0 b) ν μ κ
+  · intro b
+    simpa only [Fin.update_insertNth] using momentumPrecision_coordinate_periodic j (ν.insertNth 0 b) ν μ κ
+  · intro b k x
+    simpa only [Fin.update_insertNth] using real_momentumPrecision_iteratedDeriv_bound j (ν.insertNth 0 b) ν μ κ k x
+
+lemma complexCharacter_comm (N : ℕ) [NeZero N] (r t : ZMod N) :
+    complexCharacter N r t=complexCharacter N t r := by
+  change (AddCircle.toCircle (ZMod.toAddCircle (r*t)):ℂ)=(AddCircle.toCircle (ZMod.toAddCircle (t*r)):ℂ)
+  rw [mul_comm r t]
+
+lemma momentumChar_pair (n : ℕ) (p x y : Site 4 n) :
+    momentumChar n p x*star (momentumChar n p y)=
+      ∏ν : Fin 4,star (complexCharacter (n+3) (y ν-x ν) (p ν)) := by
+  have he : momentumChar n p x*star (momentumChar n p y)=star (momentumChar n p (y-x)) := by
+    simp only [Complex.star_def]
+    rw [←Complex.inv_eq_conj (AddChar.norm_apply (momentumChar n p) y),
+      ←Complex.inv_eq_conj (AddChar.norm_apply (momentumChar n p) (y-x)),
+      AddChar.map_sub_eq_div,inv_div,div_eq_mul_inv]
+  rw [he]
+  change star (∏ν : Fin 4,((AddChar.zmod (n+3) (p ν)) (y ν-x ν):ℂ))=_
+  rw [star_prod]
+  apply prod_congr rfl
+  intro ν _
+  change star (complexCharacter (n+3) (p ν) (y ν-x ν))=star (complexCharacter (n+3) (y ν-x ν) (p ν))
+  rw [complexCharacter_comm]
+
+theorem multiplier_cleared_eq_multiCoefficient (n j : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ)
+    (θ : Fin 4 → ℝ) (hθ : ∀μ,(u 0 μ)^2=Complex.exp ((θ μ:ℂ)*Complex.I)) (e f : Link 4 n) :
+    multiplier n (clearedPrecision n u j) e f=
+      multiCoefficient (2*Real.pi) (n+3) 3 (fun ν=>f.1 ν-e.1 ν)
+        (fun p : Fin 4 → ℝ=>momentumPrecision j p e.2 f.2) θ := by
+  have hc : Fintype.card (Site 4 n)=(n+3)^4:=by simp [Site]
+  unfold multiplier multiCoefficient
+  rw [hc,Nat.cast_pow]
+  have hs:=Equiv.sum_comp (momentumEquiv n) (fun χ : AddChar (Site 4 n) ℂ=>χ e.1*star (χ f.1)*clearedPrecision n u j χ e.2 f.2)
+  rw [←hs]
+  congr 1
+  apply sum_congr rfl
+  intro p _
+  change momentumChar n p e.1*star (momentumChar n p f.1)*clearedPrecision n u j (momentumChar n p) e.2 f.2=_
+  rw [momentumChar_pair]
+  congr 1
+  apply congrArg (fun A : Matrix (Fin 4) (Fin 4) ℂ=>A e.2 f.2)
+  apply clearedPrecision_eq_momentumPrecision n j u hunit hu (momentumChar n p)
+  intro μ
+  rw [hθ,momentumChar_step_exp,Circle.coe_exp,←Complex.exp_add]
+  congr 1
+  unfold mesh
+  push_cast
+  ring
+
+private lemma link_dist_coordinate (n : ℕ) (e f : Link 4 n) :
+    ∃ν : Fin 4,dist e f=((f.1 ν-e.1 ν).valMinAbs.natAbs:ℝ) := by
+  obtain ⟨ν,_,hν⟩:=Finset.exists_mem_eq_sup (univ : Finset (Fin 4)) univ_nonempty
+    (fun ν=>nndist (position e ν) (position f ν))
+  refine ⟨ν,?_⟩
+  rw [dist_link_eq,dist_pi_def,hν]
+  change dist (position e ν) (position f ν)=_
+  rw [dist_comm,dist_eq_norm]
+  change ‖coordinateCircle n (f.1 ν)-coordinateCircle n (e.1 ν)‖=_
+  rw [←map_sub,norm_coordinateCircle_eq]
+
+def precisionDecayRate : ℝ:=precisionRadius/(2*Real.pi)
+lemma precisionDecayRate_pos : 0<precisionDecayRate:=div_pos precisionRadius_pos (by positivity)
+
+theorem multiplier_cleared_entry_exp_decay (n j : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ) (e f : Link 4 n) :
+    ‖multiplier n (clearedPrecision n u j) e f‖≤2*10^10*Real.exp (-precisionDecayRate*dist e f) := by
+  let θ:=fun μ : Fin 4=>Complex.arg ((u 0 μ)^2)
+  have hθ (μ : Fin 4) : (u 0 μ)^2=Complex.exp ((θ μ:ℂ)*Complex.I) := by
+    have h:=Complex.norm_mul_exp_arg_mul_I ((u 0 μ)^2)
+    rw [norm_pow,hunit,one_pow,Complex.ofReal_one,one_mul] at h
+    exact h.symm
+  obtain ⟨ν,hν⟩:=link_dist_coordinate n e f
+  rw [multiplier_cleared_eq_multiCoefficient n j u hunit hu θ hθ e f,hν]
+  exact momentumPrecision_multiCoefficient_decay (n+3) j (fun κ=>f.1 κ-e.1 κ) θ ν e.2 f.2
+
+theorem multiplier_cleared_weighted_row_le (n j : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ) (e : Link 4 n) :
+    (∑f : Link 4 n,Real.exp ((precisionDecayRate/2)*dist e f)*‖multiplier n (clearedPrecision n u j) e f‖)≤
+      2*10^10*exponentialVolumeBound 4 (precisionDecayRate/2) := by
+  have hp (f : Link 4 n) : Real.exp ((precisionDecayRate/2)*dist e f)*‖multiplier n (clearedPrecision n u j) e f‖≤
+      2*10^10*Real.exp (-(precisionDecayRate/2)*dist e f) := by
+    calc
+      _≤Real.exp ((precisionDecayRate/2)*dist e f)*(2*10^10*Real.exp (-precisionDecayRate*dist e f)):=
+        mul_le_mul_of_nonneg_left (multiplier_cleared_entry_exp_decay n j u hunit hu e f) (Real.exp_nonneg _)
+      _=2*10^10*Real.exp (-(precisionDecayRate/2)*dist e f):=by
+        rw [mul_left_comm,←Real.exp_add]
+        congr 2
+        ring
+  calc
+    _≤∑f : Link 4 n,2*10^10*Real.exp (-(precisionDecayRate/2)*dist e f):=sum_le_sum (fun f _=>hp f)
+    _=2*10^10*∑f : Link 4 n,Real.exp (-(precisionDecayRate/2)*dist e f):=by rw [mul_sum]
+    _≤2*10^10*exponentialVolumeBound 4 (precisionDecayRate/2):=
+      mul_le_mul_of_nonneg_left (sum_exp_dist_le (by decide) (by have h:=precisionDecayRate_pos;linarith) e) (by norm_num)
+
+theorem generatedPrecision_entry_exp_decay (n : ℕ) (b : ℕ → Fin 4 → Circle)
+    (hb : ∀k μ,(b (k+1) μ)^2=b k μ)
+    (h0 : ∀ψ : AddChar (Site 4 n) ℂ,SU2WilsonAveragedGaugeCoordinates.modeGradient (fun μ=>(b 0 μ:ℂ)^2) ψ≠0)
+    (j : ℕ) (e f : Link 4 n) :
+    ‖SU2WilsonAveragedStiffness.generatedPrecision n 4 (fun k μ=>(b k μ:ℂ)) j
+      (SU2WilsonAveragedSchur.maxwellPrecision (scaleIndex n (j+1)) (fun μ=>(b (j+1) μ:ℂ)^2)) e f‖≤
+      2*10^10*Real.exp (-precisionDecayRate*dist e f) := by
+  rw [generatedPrecision_eq_cleared n b hb h0 j]
+  exact multiplier_cleared_entry_exp_decay n j _ (fun k μ=>(b k μ).norm_coe)
+    (fun k μ=>by exact_mod_cast hb k μ) e f
+
+theorem generatedPrecision_weighted_row_le (n : ℕ) (b : ℕ → Fin 4 → Circle)
+    (hb : ∀k μ,(b (k+1) μ)^2=b k μ)
+    (h0 : ∀ψ : AddChar (Site 4 n) ℂ,SU2WilsonAveragedGaugeCoordinates.modeGradient (fun μ=>(b 0 μ:ℂ)^2) ψ≠0)
+    (j : ℕ) (e : Link 4 n) :
+    (∑f : Link 4 n,Real.exp ((precisionDecayRate/2)*dist e f)*
+      ‖SU2WilsonAveragedStiffness.generatedPrecision n 4 (fun k μ=>(b k μ:ℂ)) j
+        (SU2WilsonAveragedSchur.maxwellPrecision (scaleIndex n (j+1)) (fun μ=>(b (j+1) μ:ℂ)^2)) e f‖)≤
+      2*10^10*exponentialVolumeBound 4 (precisionDecayRate/2) := by
+  rw [generatedPrecision_eq_cleared n b hb h0 j]
+  exact multiplier_cleared_weighted_row_le n j _ (fun k μ=>(b k μ).norm_coe)
+    (fun k μ=>by exact_mod_cast hb k μ) e
+
+theorem generatedPrecision_identity_weighted_row_le (n j : ℕ) (e : Link 4 n) :
+    (∑f : Link 4 n,Real.exp ((precisionDecayRate/2)*dist e f)*
+      ‖SU2WilsonAveragedStiffness.generatedPrecision n 4 (fun _ _=>1) j
+        (SU2WilsonAveragedSchur.maxwellPrecision (scaleIndex n (j+1)) (fun _=>1)) e f‖)≤
+      2*10^10*exponentialVolumeBound 4 (precisionDecayRate/2) := by
+  rw [generatedPrecision_identity_eq_cleared]
+  exact multiplier_cleared_weighted_row_le n j _ (by intros;norm_num) (by intros;norm_num) e
+
 #print axioms perturbed_longPolarized_uniform
 #print axioms complex_nonprincipal_scaled_gap
 #print axioms continuedRegularPart_zero
@@ -1788,5 +2155,15 @@ theorem continuedPrecision_sub_norm_le (n : ℕ) (u : ℕ → Fin 4 → ℂ)
 #print axioms continuedParameter_actual
 #print axioms continuedPrecision_actual
 #print axioms continuedPrecision_sub_norm_le
+
+#print axioms clearedPrecision_eq_of_phase
+#print axioms continuedPrecision_eq_perturbed_cleared
+#print axioms momentumPrecision_periodic
+#print axioms real_momentumPrecision_iteratedDeriv_bound
+#print axioms multiplier_cleared_eq_multiCoefficient
+#print axioms multiplier_cleared_entry_exp_decay
+#print axioms multiplier_cleared_weighted_row_le
+#print axioms generatedPrecision_weighted_row_le
+#print axioms generatedPrecision_identity_weighted_row_le
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedGaussianAnalytic

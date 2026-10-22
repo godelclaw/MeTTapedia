@@ -1,4 +1,6 @@
 import Mathlib.Analysis.Complex.Liouville
+import Mathlib.Analysis.Complex.RealDeriv
+import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Tactic.Convert
 import Mathlib.Tactic.FieldSimp
@@ -22,7 +24,8 @@ before the function, so one bound applies to an entire family of functions.
 
 set_option autoImplicit false
 noncomputable section
-open Metric
+open Filter Metric
+open scoped Topology ContDiff
 namespace Mettapedia.Analysis.HolomorphicDiskBounds
 
 private lemma near_half_ball {R : ℝ} (hR : 0<R) {x y : ℂ}
@@ -93,6 +96,70 @@ lemma norm_ge_half (f : ℂ → ℂ) {R M a : ℝ} (hR : 0<R) (hM : 0<M) (ha : 0
   rw [norm_sub_rev] at hn
   linarith
 
+/-! ## Real derivative bounds from uniformly bounded local holomorphic germs -/
+
+lemma differentiableOn_iteratedDeriv (F : ℂ → ℂ) {R : ℝ}
+    (hF : DifferentiableOn ℂ F (ball 0 R)) (k : ℕ) :
+    DifferentiableOn ℂ (iteratedDeriv k F) (ball 0 R) := by
+  induction k with
+  | zero=>simpa only [iteratedDeriv_zero] using hF
+  | succ k ih=>rw [iteratedDeriv_succ];exact ih.deriv isOpen_ball
+
+lemma iteratedDeriv_restrict (F : ℂ → ℂ) {R : ℝ}
+    (hF : DifferentiableOn ℂ F (ball 0 R)) (k : ℕ) {x : ℝ}
+    (hx : (x:ℂ)∈ball 0 R) :
+    iteratedDeriv k (fun y : ℝ=>F (y:ℂ)) x=iteratedDeriv k F (x:ℂ) := by
+  induction k generalizing x with
+  | zero=>rfl
+  | succ k ih=>
+    have heq : iteratedDeriv k (fun y : ℝ=>F (y:ℂ))=ᶠ[𝓝 x] (fun y : ℝ=>iteratedDeriv k F (y:ℂ)) := by
+      have hs : {y : ℝ | (y:ℂ)∈ball 0 R}∈𝓝 x:=
+        Complex.continuous_ofReal.continuousAt.preimage_mem_nhds (isOpen_ball.mem_nhds hx)
+      filter_upwards [hs] with y hy
+      exact ih hy
+    rw [iteratedDeriv_succ,heq.deriv_eq,iteratedDeriv_succ]
+    exact (((differentiableOn_iteratedDeriv F hF k).differentiableAt (isOpen_ball.mem_nhds hx)).hasDerivAt.comp_ofReal).deriv
+
+lemma germ_eventuallyEq (f : ℝ → ℂ) (x : ℝ) (F : ℂ → ℂ) {R : ℝ} (hR : 0<R)
+    (hmatch : ∀t : ℝ,|t|≤R → f (x+t)=F (t:ℂ)) :
+    f=ᶠ[𝓝 x] (fun y : ℝ=>F ((y-x:ℝ):ℂ)) := by
+  filter_upwards [Metric.ball_mem_nhds x hR] with y hy
+  have hy' : |y-x|≤R:=le_of_lt (by simpa only [Metric.mem_ball,dist_eq_norm,Real.norm_eq_abs] using hy)
+  have h:=hmatch (y-x) hy'
+  rwa [show x+(y-x)=y by ring] at h
+
+theorem contDiff_of_germs (f : ℝ → ℂ) {R : ℝ} (hR : 0<R)
+    (hgerm : ∀x : ℝ,∃F : ℂ → ℂ,DifferentiableOn ℂ F (ball 0 R) ∧
+      ∀t : ℝ,|t|≤R → f (x+t)=F (t:ℂ)) :
+    ContDiff ℝ ∞ f := by
+  rw [contDiff_iff_contDiffAt]
+  intro x
+  obtain ⟨F,hF,hmatch⟩:=hgerm x
+  have hx : (0:ℂ)∈ball 0 R:=by simpa using hR
+  have hFC : ContDiffAt ℂ ∞ F 0:=(hF.contDiffOn isOpen_ball).contDiffAt (isOpen_ball.mem_nhds hx)
+  have hFR : ContDiffAt ℝ ∞ F (((x-x:ℝ):ℂ)):=by simpa only [sub_self,Complex.ofReal_zero] using hFC.restrict_scalars ℝ
+  have hi : ContDiffAt ℝ ∞ (fun y : ℝ=>((y-x:ℝ):ℂ)) x:=
+    Complex.ofRealCLM.contDiff.contDiffAt.comp x (contDiffAt_id.sub contDiffAt_const)
+  have heq:=germ_eventuallyEq f x F hR hmatch
+  exact (hFR.comp x hi).congr_of_eventuallyEq heq
+
+theorem real_iteratedDeriv_bound (f : ℝ → ℂ) {R M : ℝ} (hR : 0<R)
+    (hgerm : ∀x : ℝ,∃F : ℂ → ℂ,DifferentiableOn ℂ F (ball 0 R) ∧
+      (∀z : ℂ,‖z‖≤R → ‖F z‖≤M) ∧ (∀t : ℝ,|t|≤R → f (x+t)=F (t:ℂ)))
+    (k : ℕ) (x : ℝ) :
+    ‖iteratedDeriv k f x‖≤(k.factorial:ℝ)*M/(R/2)^k := by
+  obtain ⟨F,hF,hB,hmatch⟩:=hgerm x
+  have heq:=germ_eventuallyEq f x F hR hmatch
+  have hshift : iteratedDeriv k (fun y : ℝ=>F ((y-x:ℝ):ℂ)) x=
+      iteratedDeriv k (fun y : ℝ=>F (y:ℂ)) 0 := by
+    have h:=congrFun (iteratedDeriv_comp_sub_const k (fun y : ℝ=>F (y:ℂ)) x) x
+    simpa only [sub_self] using h
+  rw [heq.iteratedDeriv_eq k,hshift]
+  rw [iteratedDeriv_restrict F hF k (show (0:ℂ)∈ball 0 R by simpa using hR)]
+  exact Mettapedia.Analysis.HolomorphicDiskBounds.iteratedDeriv_bound F hR hF hB k
+
 #print axioms norm_ge_half
+#print axioms contDiff_of_germs
+#print axioms real_iteratedDeriv_bound
 
 end Mettapedia.Analysis.HolomorphicDiskBounds
