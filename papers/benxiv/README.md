@@ -605,8 +605,14 @@ pole cleared. Its remaining real denominators are uniformly positive in
 volume and depth. The actual regular parameter, including the accumulated
 kernel noise, has a local complex continuation bounded by
 `M=exp(5/4)/4+exp(1/4)/3` on a fixed radius `1/4`, with Gaussian
-order-k responses bounded by `k!*M*8^k`. Full physical-precision analyticity,
-spatial conditional covariance decay and nonlinear reserve remain open.
+order-k responses bounded by `k!*M*8^k`. The full pole-cleared precision
+now has an explicit positive coordinate-disc radius chosen before volume,
+depth and compatible unit Cartan roots: its diagonal and gauge denominators
+have norm at least `1/2048` and `1/264`, and its entries have norm at most
+`10^10`. Agreement with the actual transported diagonal family holds at
+nearby unit phases with nonzero covariant gradient. Periodic character
+transport, the remaining resonant operator identifications, spatial
+conditional covariance decay and nonlinear reserve remain open.
 The actual nonlinear normalizer Hessian now has a parameter-uniform bound:
 `65536` times squared fine link amplitudes for one-step geodesics, and
 `131072` times the explicit physical speed/acceleration budget through every
