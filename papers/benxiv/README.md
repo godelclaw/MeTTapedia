@@ -1,6 +1,6 @@
 # Ben Goertzel proof-attempt formalization index
 
-Yang–Mills entry updated: 2026-10-21. Four Colour entry updated: 2026-10-20.
+Yang–Mills entry updated: 2026-10-22. Four Colour entry updated: 2026-10-20.
 Navier–Stokes entry updated: 2026-10-14. The P-versus-NP entry retains its earlier status.
 
 The [Four Colour overview](goertzel_4cp.pdf) opens with supplied simultaneous
@@ -630,8 +630,16 @@ bounded by `(32/(beta*gamma))*exp(-lambda*(d-4))`; the centered beta-normalized
 charged quadratic energy covariance is bounded by
 `((32/gamma)*exp(-lambda*(d-4)))^2`, before beta, volume, depth and compatible
 Cartan background, including contacts. Retained means remain explicit in
-shifted-square covariances. These Gaussian reference identities do not
-identify the full nonlinear neutral-plus-charged Wilson covariance.
+shifted-square covariances. The identity-background conditional matrix is
+real at every depth, and its actual normalized real law supplies the neutral
+component. The product with the charged law has energy covariance exactly
+one half the squared real neutral inverse form plus the squared norm of the
+charged inverse form, bounded by `3/2` times the displayed squared envelope.
+Exact Schur innovation coordinates transport the full normalized Gaussian
+law; the actual charged history marginal retains every generated interaction
+and partition. The marks here are current next-finer curls. These reference
+identities do not identify original finest marks at arbitrary depth or the
+full nonlinear Wilson covariance.
 The actual nonlinear normalizer Hessian now has a parameter-uniform bound:
 `65536` times squared fine link amplitudes for one-step geodesics, and
 `131072` times the explicit physical speed/acceleration budget through every
