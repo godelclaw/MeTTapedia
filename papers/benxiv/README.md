@@ -594,7 +594,10 @@ isolates that signed comparison: `G(V)>=c` is equivalent to
 finite-temperature Hessian is the contact term minus the score covariance.
 Gauge profiles cancel exactly; any local curvature lower bound requires
 the resulting susceptibility to dominate the Maxwell form. This necessary
-inequality is not yet a proved positive estimate. Separate finite-volume
+inequality is not yet a proved positive estimate. Full-domain Haar integration
+by parts is proved for the actual coordinate weight, including its vanishing
+boundary terms and exact source-moment identification. Quantitative residual
+moments and spatial influence bounds remain required. Separate finite-volume
 Haar importance runs retain the actual nonlinear cost and variable Jacobian;
 their errors and weight diagnostics remain statistical.
 The actual nonlinear normalizer Hessian now has a parameter-uniform bound:
@@ -920,7 +923,11 @@ profile between `1/alpha` and `4/(3*alpha)`, and weighted row sum at most
 `4*exp(eta)/(3*alpha)` before volume, depth and unit background phases.
 The transported fine Maxwell term is bounded by the coarse massless
 propagator, giving `1/alpha<=D_J<=4/(3*alpha)+1/lambda_coarse` and the
-corresponding cubic bounds on the complete coarse gauge factor. The
+corresponding cubic bounds on the complete coarse gauge factor. Isolating
+the principal alias gives a nonnegative remaining bare contribution at most
+`1/6` and a total coarse Maxwell deficit at most `1/2`, uniformly in depth
+and volume. At `alpha=4`, `norm(D_J-1/lambda_coarse)<=1/3`; nonzero modes
+satisfy `norm(lambda_coarse*D_J-1)<=lambda_coarse/3`. The
 physical harmonic reference remains separate. These are pointwise bounds,
 not an ordering of twisted and untwisted products. A separate Arb calculation
 finds three negative transfer-mode brackets at alpha=4 and depth three,
