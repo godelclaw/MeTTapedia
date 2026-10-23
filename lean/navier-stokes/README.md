@@ -28,6 +28,48 @@ The [upstream correspondence audit](#paper-and-formal-statement-correspondence)
 records the October manuscript/formalization comparison and the retained
 formal hypotheses.
 
+## Current reserve and the regeneration gap
+
+The current all-amplitude candidate is the complete viscous forecast
+`R(u) = 2ν ∫₀∞ ||Λ^(3/2) exp(-s A_u)u||₂² ds`, with
+`A_u = ν(-Δ) + Π(u·∇)`. The same full fluid supplies its advector and
+initial receiver. A fixed domain Sobolev constant gives
+`M ≤ 2R + S_D⁶ R²/ν²`, where `M = ||Λ^(1/2)u||₂²`. This is proper
+coercivity on the whole space and in the mean-zero periodic frame, with
+no smallness hypothesis. Its exact unforced balance is
+`R′ + 2νL = ∫₀∞ D_s ds`; the direct cubic term cancels, while the
+complete changing-parent sensitivity retains pressure and shared phases.
+The [coercivity calculation](labs/viscous_forecast_coercivity.py) and
+[new history tests](labs/thermal_forecast_payment.py) are analytic PDE
+arguments with exact finite certificates, not new Lean proofs.
+
+The latter calculation certifies an actual unforced periodic flow whose
+entire `R` and `G = (M+R)/2` increase while kinetic energy and `M` initially
+decrease. A small genuinely three-dimensional perturbation preserves the
+strict local signs by continuity; no explicit perturbation radius is
+claimed. Thus universal monotonicity of these stocks is unavailable.
+
+There is a direct complete payment in the period-`2π` triangular class
+`u=(U(t,y),0,W(t,x,y))`, where `U_t=νU_yy` and
+`W_t+U W_x=νΔW`. With the current parent amplitude `a=Σ|Û_k|` and
+receiver energy `E_W`, the single joint account
+`J=R+(E_W/ν)(a+a²/ν)` is nonnegative and satisfies
+`J′+2νL+2Z_W(a+a²/ν)≤0`. It pays every compatible continuation without
+resetting credit, at every amplitude and through changing parent shape.
+This class is already classically regular and has no receiver feedback
+into its parent. The proof does not cover general reciprocal parents.
+
+Promoting that parent amplitude to the whole-fluid Wiener norm does not
+produce a universally decreasing account. At an explicit six-mode,
+genuinely three-dimensional unforced datum, its complete all-age
+sensitivity bound proves that `R+E(a+a²)` increases. A separate local
+argument excludes fixed superlinear power variants. Finite original-data allowances
+remain possible. The open estimate is one original-data payment for the
+complete signed renewal history, uniformly over every same-datum prefix;
+nonlinear regeneration and geometric coverage remain unpaid. The
+certified conditional geometric result below remains distinct from this
+arbitrary-data research target.
+
 The revised [Constantin--Ignatova--Vicol theorem](https://arxiv.org/abs/2609.20803v2)
 now has a detailed integration in the living overview, under
 "Anisotropic rigidity, circulation and the scope of forced constructions".
