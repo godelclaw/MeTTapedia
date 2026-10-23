@@ -88,6 +88,15 @@ bill. At the same actual finite-amplitude three-dimensional datum where
 allowance contract differs by a terminal source term; that term must
 remain in the account. This correction has no automatic payment theorem.
 
+The [scalar-correction obstruction](labs/caloric_scalar_correction_obstruction.py)
+excludes universal monotonicity of `R_c+φ(M)` for every fixed differentiable
+scalar function `φ`, including the smooth square-root correction. Two
+actual unforced periodic initial states have the same critical moment
+but require incompatible correction slopes. The argument retains full
+pressure and uses exact parabolic replication of the existing complete
+forecast certificate. It does not exclude datum-dependent or geometric
+history allowances, and is not a new Lean-certified theorem.
+
 A weaker **analytic** target is a uniform original-data bound on the
 critical storage itself. Coercivity then bounds the strong spatial
 `L³` norm. In the whole space, original local Sobolev control and
