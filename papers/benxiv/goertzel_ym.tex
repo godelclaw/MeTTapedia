@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/71bad375082848165b1ffe06a7743cf27def6a48/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/71bad375082848165b1ffe06a7743cf27def6a48/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/40f83b762e5fc69a206b49a82f51ba318db04119/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/40f83b762e5fc69a206b49a82f51ba318db04119/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -2338,6 +2338,87 @@ need local estimates. Dimock~\cite{dimock-large-fields}, \S3.4--3.5,
 illustrates regional decompositions for three-dimensional scalar $\phi^4$;
 its hypotheses do not establish the corresponding compact SU(2) bounds.
 
+\paragraph{Local noise and coherence under the actual joint law.}
+The forward kernel gives a local estimate on its full probability space.
+Let $W(U)>0$ be any continuous current fine density and let
+$\mathbb P^W_s(dV,dU)$ be its actual normalized joint law, with every
+field-dependent kernel normalizer retained. Write
+\[
+ q_\ell(U)=\operatorname{mean}(U)_\ell,\qquad
+ D_\ell(V,U)=|q_\ell(U)|-\langle\operatorname{quat}V_\ell,q_\ell(U)\rangle\geq0.
+\]
+The mark $D_\ell$ is gauge invariant and is exactly the link summand of
+the existing soft penalty.
+
+\begin{theorem}[Actual kernel noise and initial Wilson coherence; Lean]
+\label{thm:averaged-kernel-noise}
+For $s\geq0$ and arbitrary link weights $0\leq t_\ell\leq1/2$,
+\begin{equation}\label{eq:averaged-kernel-noise-source}
+ \mathbb E_{\mathbb P^W_s}
+   \exp\!\left(s\sum_\ell t_\ell D_\ell\right)
+ \leq \exp\!\left(16\sum_\ell t_\ell\right).
+\end{equation}
+Thus $\mathbb E_{\mathbb P^W_s}(sD_\ell)^k\leq k!e^8 2^k$ for every
+$k\geq0$, and for every selected link set $S$ and real $\delta$,
+\[
+ \mathbb P^W_s\{D_\ell\geq\delta\ \forall\ell\in S\}
+ \leq \exp\!\left((8-s\delta/2)|S|\right).
+\]
+These constants precede volume and the entire positive prior $W$.
+
+For the original Wilson fine law at $\beta>0$, let
+$R_\ell(U)=U(2x,\mu)U(2x+e_\mu,\mu)$ for $\ell=(x,\mu)$ and put
+\[
+ m_\ell(U)=1-\langle\operatorname{quat}R_\ell(U),q_\ell(U)\rangle,
+ \quad c=2^{-21},\quad
+ C_k=\frac{k!\,e^{256P}}{c^k},\qquad
+ P=\frac{512}{3}\log(10044372418560).
+\]
+Then $\mathbb E_{\mathrm{Wilson}}(\beta m_\ell)^k\leq C_k$. At the
+implementing width $s=4\beta$, the unchanged stochastic joint law satisfies
+\begin{equation}\label{eq:averaged-kernel-relative-eighth}
+ \mathbb E_{\mathbb P^{\mathrm{Wilson}}_{4\beta}}
+ \left(\beta\,|\operatorname{quat}V_\ell-
+                    \operatorname{quat}R_\ell(U)|^2\right)^4
+ \leq3072e^8+2048C_4.
+\end{equation}
+This relative group-valued fluctuation is gauge invariant. Its local
+incoherent-center tail obeys
+\[
+ \mathbb P^{\mathrm{Wilson}}_{4\beta}\{|q_\ell|\leq1-\delta\}
+ \leq e^{256P-c\beta\delta}.
+\]
+\end{theorem}
+
+The exact one-link Laplace transform is
+$\exp(r_{s|q|}(1-t))\leq e^{16t}$ for $0\leq t\leq1/2$,
+including $q=0$; product integration proves
+\eqref{eq:averaged-kernel-noise-source} for every actual current prior.
+For the starting Wilson law, $m_\ell$ is at most 256 times the sum of at
+most 256 explicitly local physical plaquette potentials. The existing
+original-law source bound therefore pays its moments. The elementary
+chord estimate
+$|\operatorname{quat}V_\ell-\operatorname{quat}R_\ell|^2
+ \leq4(D_\ell+m_\ell)$ gives
+\eqref{eq:averaged-kernel-relative-eighth}.
+The two-link path is a comparison reference only: it does not replace the
+full sixteen-path implementing kernel.
+
+These are forward joint-law estimates, with the retained field integrated
+under its generated law. They do not bound the reverse collar law at a
+fixed retained field. At a zero mean the weighted mismatch vanishes, so
+it cannot by itself pay the loss of directional stiffness. The coherence
+source is proved for the starting Wilson measure; its propagation through
+generated priors, nonquiet interfaces and the signed susceptibility reserve
+remain open. This eighth-moment estimate concerns stochastic coarse-link
+noise; it does not identify that mark with the original finest-plaquette
+remainder in the signed physical-plaquette comparison below.
+
+An independent one-link numerical calibration uses
+$Z(a)=2I_1(a)/a$ for $a>0$, from the integral representation at $\nu=1$
+in \cite{dlmf-bessel}. The Lean bounds use the actual radial-normalizer
+inequality and do not depend on a numerical Bessel evaluation.
+
 \paragraph{Variance under the actual small-field conditional kernels.}
 The local Hessian does give nonlinear fluctuation control after the
 conditioning is stated explicitly. Let $\lambda_{J,\beta,V,r}$ have density
@@ -2855,7 +2936,7 @@ $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/71bad375082848165b1ffe06a7743cf27def6a48/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/40f83b762e5fc69a206b49a82f51ba318db04119/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -2890,7 +2971,7 @@ classical history nor a uniform finite-temperature theorem. The source
 and adjacent result file give the complete calculation and its scope.
 
 The separate
-\href{https://github.com/godelclaw/MeTTapedia/blob/71bad375082848165b1ffe06a7743cf27def6a48/tools/yang-mills/averaged_haar_importance.py}{Haar importance diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/40f83b762e5fc69a206b49a82f51ba318db04119/tools/yang-mills/averaged_haar_importance.py}{Haar importance diagnostic}
 uses the complete coupled Gaussian proposal and evaluates the actual
 nonlinear history cost, all normalizers and the variable exponential-chart
 Haar Jacobian. Two independent seeds give the following fixed-volume
@@ -2908,7 +2989,7 @@ Side & Depth & $\alpha$ & Gaussian $D$ & Estimated $G$ & Pairs \\
 Errors are one paired delta-method standard error, with antithetic pairs
 as the independent samples. Gaussian energy and nonlinear gauge/center
 controls have residuals below $3\times10^{-11}$ in these runs. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/71bad375082848165b1ffe06a7743cf27def6a48/tools/yang-mills/averaged_haar_importance_results.json}{recorded data}
+\href{https://github.com/godelclaw/MeTTapedia/blob/40f83b762e5fc69a206b49a82f51ba318db04119/tools/yang-mills/averaged_haar_importance_results.json}{recorded data}
 retain source hashes, raw paired log weights and the lower-coupling checks.
 Observed effective sample sizes exceed $99.9\%$ at this coupling, but
 neither they nor these standard errors bound unsampled rare tails or
@@ -3980,7 +4061,7 @@ inverse-matrix estimate for the exact Haar tangent, rather than nonlinear
 conditional covariance decay or a curvature-relative entropy estimate.
 
 \paragraph{Local Gaussian entropy and summed spatial bounds.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/71bad375082848165b1ffe06a7743cf27def6a48/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/40f83b762e5fc69a206b49a82f51ba318db04119/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
 also control the matrix logarithm of the complete charged tangent. Write $A_J=U_\alpha+\gamma_J$ and
 \[
  \mathcal L_N(M)=\log(A_J)I-
@@ -4676,7 +4757,7 @@ theorem, not a supplied numerical certificate. Neither a uniform sign nor
 nonlinear finite-temperature relative errors follow from these identities.
 
 \paragraph{A positive-mode shortcut fails.}
-A separate \href{https://github.com/godelclaw/MeTTapedia/blob/71bad375082848165b1ffe06a7743cf27def6a48/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
+A separate \href{https://github.com/godelclaw/MeTTapedia/blob/40f83b762e5fc69a206b49a82f51ba318db04119/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
 continues the finite diagonal factor $F$ in $X=\cos k_0$, summing the time
 aliases with the finite Chebyshev resolvent and retaining every spatial
 alias. At $\alpha=4$, $J=3$ and exact rational transverse angles
@@ -5078,7 +5159,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/71bad375082848165b1ffe06a7743cf27def6a48/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{71bad3750}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/40f83b762e5fc69a206b49a82f51ba318db04119/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{40f83b762}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -5112,7 +5193,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/71bad375082848165b1ffe06a7743cf27def6a48/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/40f83b762e5fc69a206b49a82f51ba318db04119/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -5268,7 +5349,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/71bad375082848165b1ffe06a7743cf27def6a48/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/40f83b762e5fc69a206b49a82f51ba318db04119/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -5653,6 +5734,17 @@ and \path{tendsto_fixedLaw_localHessian_chart}.
 \path{currentYangMillsAveragedFiniteEnergy_packet} fixes the explicit
 constants before volume, depth and all retained fields; the actual
 normalized history and its generated conditional measures remain explicit.
+The same module proves \path{jointLaw_mismatch_exp_moment_le},
+\path{jointLaw_bad_mismatch_pattern_le} and
+\path{jointLaw_mean_chord_eighth_moment_le} under every actual positive
+current prior. \path{meanDefect_local_curvature_le} and
+\path{wilson_meanDefect_exp_moment_le} pay the starting-law coherence source;
+\path{wilson_joint_path_chord_eighth_moment_le},
+\path{path_chord_gauge} and \path{wilson_joint_bad_center_le} give the
+original-Wilson specialization in Theorem~\ref{thm:averaged-kernel-noise}.
+The two-link comparison path leaves the implementing averaged kernel
+unchanged. No generated-prior coherence propagation or reverse
+fixed-retained estimate is asserted.
 \ymlean{SU2WilsonAveragedSmallFieldVariance} proves
 \path{contDiffAt_logHamiltonian},
 \path{logHamiltonian_frechet_hessian_gap},
@@ -5771,7 +5863,7 @@ trace-order and quotient certificates.
 
 The targeted leaves, Yang--Mills aggregate and
 \path{ProofStateRegression} build successfully. The exhaustive audit
-inspected $10717$ originating declarations in one hundred and nine modules,
+inspected $10757$ originating declarations in one hundred and nine modules,
 including the actual normalized kernel and histories, classical costs,
 Fourier/Schur and diagonal propagator recursions, the harmonic reference,
 finite-range added noise, exact cyclic temporal residues, uniform conditional
@@ -5787,6 +5879,8 @@ full-Haar integration by parts, actual selected Haar marginals and their
 signed Hessian, affine-source fourth moments and explicit residual comparison,
 signed non-Abelian plaquette cubics and global quartic errors, their
 original-history remainder estimate in terms of actual eighth moments,
+all-order actual forward-kernel mismatch moments and selected noise patterns,
+local initial-Wilson coherence sources and gauge-relative eighth moments,
 movable seams, \path{ProofState} and \path{ProofStateRegression}.
 The recursive axiom union is exactly
 \path{propext}, \path{Classical.choice} and \path{Quot.sound}.
@@ -6073,6 +6167,10 @@ Annales de l'Institut Henri Poincar\'e C, Analyse non lin\'eaire
 \bibitem{wilson1974} K.~G.~Wilson, \emph{Confinement of quarks},
 Phys. Rev. D \textbf{10} (1974), 2445.\\
 \href{https://doi.org/10.1103/PhysRevD.10.2445}{doi:10.1103/PhysRevD.10.2445}.
+\bibitem{dlmf-bessel} NIST Digital Library of Mathematical Functions,
+\emph{Modified Bessel functions: integral representations},
+\S10.32, equation 10.32.2.\\
+\href{https://dlmf.nist.gov/10.32.E2}{Official integral formula}.
 \end{thebibliography}
 
 \clearpage
@@ -7168,7 +7266,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/71bad375082848165b1ffe06a7743cf27def6a48/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/40f83b762e5fc69a206b49a82f51ba318db04119/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.
