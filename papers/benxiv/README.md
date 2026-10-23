@@ -593,8 +593,13 @@ isolates that signed comparison: `G(V)>=c` is equivalent to
 `E_1 exp(X(V,1))<=exp(-c)`, with all normalizers retained. The genuine
 finite-temperature Hessian is the contact term minus the score covariance.
 Gauge profiles cancel exactly; any local curvature lower bound requires
-the resulting susceptibility to dominate the Maxwell form. This necessary
-inequality is not yet a proved positive estimate. Full-domain Haar integration
+the resulting susceptibility to dominate the Maxwell form. Actual nonlinear
+Cartan-profile free energies and second derivatives also have upper bounds
+with coefficient `s=alpha*beta`, before volume and finite depth. The exact
+finite posterior identity is `G(V)-G(B)=-E_B X(V,B)-KL(P_B||P_V)`;
+finite gauge changes retain source--entropy cancellation. A positive lower
+reserve still requires a quantitative entropy gap or an equivalent signed
+estimate. Full-domain Haar integration
 by parts is proved for the actual coordinate weight, including its vanishing
 boundary terms and exact source-moment identification. Quantitative residual
 moments and spatial influence bounds remain required. Separate finite-volume
