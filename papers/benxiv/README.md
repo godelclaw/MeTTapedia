@@ -667,6 +667,16 @@ finite history. Mean norms must be at least `1/2` at the differentiation
 point. The corresponding beta thresholds precede volume and depth; no
 comparison with a depth-independent rescaled norm or integrated entropy is
 inferred.
+
+For a fresh coarse Wilson plaquette, the actual normalized forward kernel
+also has an explicit leading thermal correction. At `s=4*beta`, subtracting
+the field-dependent clipped-center counterterm leaves normalized error at
+most `512/beta+16*beta*Pr(bad center)`, for every `beta>=1/4` and every
+positive current fine prior, with constants before volume. At a flat input
+the leading normalized contribution is `3/2`. The bad-center probability
+remains under the actual fine law; its propagation and the reverse
+fixed-retained covariance reserve remain open.
+
 The actual independent rooted logarithmic Hamiltonian now has a local
 nonlinear second-derivative gap including the full Haar Jacobian.
 For `alpha>0` and `j+1` eliminated levels, put
