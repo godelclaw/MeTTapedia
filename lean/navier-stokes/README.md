@@ -108,6 +108,24 @@ whole-space theorem cannot be applied to a periodic lift of infinite
 `L³(R³)` norm. These endpoint adapters are not part of the current Lean
 audit. The required original-data critical storage bound remains open.
 
+The [geometric pressure reserve](labs/critical_geometric_pressure.py)
+provides a direct alternative. For originally fixed positive `ε,δ`, set
+`q=sqrt(ε²+|ω|²)−ε+|u|²/(2ν)` and integrate
+`(q+δ)^(3/2)−δ^(3/2)`. This is finite from smooth initial data on both
+domains and controls strong spatial `L³`. Its actual evolution retains
+nonnegative strain and angular-diffusion costs, with one signed pressure
+transfer left to pay. The construction builds on
+[Qian's vorticity–energy estimate](https://doi.org/10.1016/j.crma.2008.11.007).
+
+At any fixed original length, the entire heat-smoothed **full pressure**
+work has an explicit finite-horizon allowance from original energy and
+geometric mass. This includes contributions from fine velocity inputs.
+The signed pressure remainder at smaller scales remains open; the
+proved allowance is not uniform as the length tends to zero. An exact
+actual unforced three-dimensional example also shows that pressure can
+increase the critical reserve despite its full geometric costs. These
+are analytic estimates and exact checks, not new Lean-certified results.
+
 ## Earlier frozen-parent forecast and its benchmarks
 
 The earlier all-amplitude candidate is the complete viscous forecast
