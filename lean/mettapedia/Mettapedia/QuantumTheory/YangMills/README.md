@@ -1946,6 +1946,19 @@ Sfine <= 2^(-80) ->
 contacts in a finite Wilson action comparison. Its quadratic chord error
 has coefficient 12, without a chosen logarithm or small-field premise.
 The exact soft-link identity converts it to the actual kernel mismatch.
+Its signed flat-reference expansion transports every relative link
+increment to the same initial vertex. The cubic is the inner product of
+the imaginary linear sum with half the ordered quadratic commutator sum.
+It vanishes when that linear sum is zero and is nonzero on a checked SU(2)
+example. Its absolute value is at most `3/2` times that linear norm and
+the relative quadratic mass. One quarter of the squared linear norm is
+bounded by the actual potential plus `45` times the chord fourth-power sum.
+The global quartic error is at most `36` times the sum of relative
+chord fourth powers, and the squared beta-normalized error is paid by
+`5184/beta^2` times normalized eighth moments. All group configurations
+are covered; the reference holonomy must equal identity. Loop gauges give
+common conjugation of all relative increments. This is an exact physical
+plaquette estimate, rather than a proof of actual moment smallness.
 
 [SU2WilsonAveragedHistoryStability.lean](SU2WilsonAveragedHistoryStability.lean)
 proves a classical barrier uniform in volume and every positive depth:
@@ -2787,6 +2800,17 @@ are hypotheses, not proved bounds. A running reference coupling and
 holonomy interaction must still be retained. These coordinates differ
 from the parent-relative history chart, and identifying the original
 physical marks requires further transport and nonlinear remainder bounds.
+
+`historyPlaquette_signed_remainder_L2` also compares the original finest
+Wilson plaquette under the actual full normalized history law. It retains
+the signed non-Abelian cubic from `WilsonActionTaylor`. For beta positive,
+the squared beta-normalized error is at most `5184/beta^2` times the sum
+of actual normalized relative eighth moments. The reference plaquette is
+flat and may depend continuously on the history, allowing gauge choices.
+No moment bound, Gaussian replacement, chart conditioning or vanishing
+actual cubic expectation is imposed. Raw link distances from identity
+need not concentrate under a gauge-invariant law; a suitable reference
+and its actual moment estimates remain required.
 
 [SU2WilsonAveragedStein.lean](SU2WilsonAveragedStein.lean) proves smoothness
 of the actual Haar normalizer in all quaternion coordinates and global C²

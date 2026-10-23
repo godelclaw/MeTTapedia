@@ -35,7 +35,12 @@ formed after complementary integration. Explicit residual scales imply a
 normalized inverse-coupling error; those nonlinear scales remain hypotheses.
 The independent chart differs from the parent-relative history chart, and
 raw affine coordinate marks are not identified with original physical
-observables here.
+observables here. A separate physical-plaquette comparison retains the
+actual original finest Wilson mark and its signed ordered cubic under the
+unchanged history law. Its squared normalized remainder is bounded by
+5184/beta^2 times actual normalized relative eighth moments, with an
+explicit possibly history-dependent flat reference. Uniform moment bounds
+and the signed cubic expectation remain separate analytic obligations.
 
 The Wilson action along this curve has second derivative sum(curl(a)^2),
 with the usual one-half coefficient in its quadratic Taylor term. Any
@@ -1515,8 +1520,57 @@ theorem freeMarginalStein_shift_square_covariance (L M : (S → Vector) →ᴬ[�
 end MarginalSteinMoments
 
 
+section PhysicalPlaquetteComparison
+open WilsonActionTaylor SU2WilsonBlockIntegration
+
+/-- The original finest Wilson mark under the actual full history law.
+The signed cubic is retained, and every eighth moment uses that same law.
+The reference may vary continuously with the history, allowing gauge choices. -/
+theorem historyPlaquette_signed_remainder_L2 (n j : ℕ) {β : ℝ} (hβ : 0<β)
+    (α : ℝ) (V : Field n) (p : Plaquette 4 (scaleIndex n (j+1)))
+    (R : C(History n j,Fin 4 → SU2)) (hR : ∀h,holonomy (R h)=1) :
+    let v : History n j → Fin 4 → SU2:=fun h i=>finestField n j h (linkAt p i)
+    (∫h,(β*potential (holonomy (v h))-
+      β*((1/2:ℝ)*‖plaquetteLinear (v h) (R h)‖^2+plaquetteCubic (v h) (R h)))^2
+      ∂historyLaw n j β α V)≤
+      (5184/β^2)*(∫h,∑i,(β*‖quaternion (v h i)-quaternion (R h i)‖^2)^4
+        ∂historyLaw n j β α V) :=by
+  let μ:=historyLaw n j β α V
+  let : IsProbabilityMeasure μ:=historyLaw_probability n j β α V
+  let : Nonempty (History n j):=nonempty_of_isProbabilityMeasure μ
+  let v : History n j → Fin 4 → SU2:=fun h i=>finestField n j h (linkAt p i)
+  have hv : Continuous v:=by
+    apply continuous_pi
+    intro i
+    exact (continuous_apply (linkAt p i)).comp (continuous_finestField n j)
+  have hL:=continuous_plaquetteLinear.comp (hv.prodMk R.continuous)
+  simp only [Function.comp_def] at hL
+  have hC:=continuous_plaquetteCubic.comp (hv.prodMk R.continuous)
+  simp only [Function.comp_def] at hC
+  have hP : Continuous (fun h=>potential (holonomy (v h))) :=by
+    apply potential.continuous.comp
+    exact ((((continuous_apply 0).comp hv).mul ((continuous_apply 1).comp hv)).mul
+      ((continuous_apply 2).comp hv).inv).mul ((continuous_apply 3).comp hv).inv
+  have hI : Integrable (fun h=>(β*potential (holonomy (v h))-
+      β*((1/2:ℝ)*‖plaquetteLinear (v h) (R h)‖^2+plaquetteCubic (v h) (R h)))^2) μ:=
+    CompactTransferGap.IntegralKernel.integrable_continuous_fun μ
+      (((continuous_const.mul hP).sub (continuous_const.mul
+        ((continuous_const.mul (hL.norm.pow 2)).add hC))).pow 2)
+  have hD (i : Fin 4) : Continuous (fun h=>(β*‖quaternion (v h i)-quaternion (R h i)‖^2)^4):=
+    (continuous_const.mul (((continuous_quaternion.comp ((continuous_apply i).comp hv)).sub
+      (continuous_quaternion.comp ((continuous_apply i).comp R.continuous))).norm.pow 2)).pow 4
+  have hJ : Integrable (fun h=>(5184/β^2)*∑i,(β*‖quaternion (v h i)-quaternion (R h i)‖^2)^4) μ:=
+    CompactTransferGap.IntegralKernel.integrable_continuous_fun μ
+      (continuous_const.mul (continuous_finsetSum _ (fun i _=>hD i)))
+  have ht:=integral_mono hI hJ (fun h=>scaled_signed_remainder_sq_le_eighth (v h) (R h) (hR h) hβ)
+  simpa only [integral_const_mul] using ht
+
+
+end PhysicalPlaquetteComparison
+
 end IndependentReference
 
+#print axioms historyPlaquette_signed_remainder_L2
 #print axioms relativeDensity_eq_freeReferenceIntegral
 #print axioms integral_freeMarginalWeight
 #print axioms freeMarginalCost_hessian
