@@ -1,4 +1,6 @@
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedSmallFieldHessian
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedSpatialWeights
+import Mettapedia.ProbabilityTheory.FiniteWitnesses
 
 /-!
 # Finite energy, kernel noise and local coherence of averaged Wilson fields
@@ -24,7 +26,9 @@ cost under every positive current fine prior. The original full Wilson law
 pays the path-mean defect through at most 256 local physical plaquettes.
 This gives volume-uniform thermal eighth moments for genuine relative-link
 fluctuations under the actual stochastic joint law. The reference path is
-not substituted for the full-cell implementing block. These source bounds
+not substituted for the full-cell implementing block. Bounded witness
+overlap also pays simultaneous incoherent-center and relative-noise patterns,
+with a cost per selected link under the original Wilson law. These sources
 are not propagated to generated priors here, and the forward estimates do
 not condition on a fixed retained field.
 
@@ -1003,21 +1007,22 @@ theorem kernel_field_mismatch_exp_moment_le (n : ℕ) {s : ℝ} (hs : 0≤s)
       (fun l _=>kernel_mismatch_exp_moment_le hs (ht l) (ht1 l) (mean U l))
     _ = _ := by rw [←Real.exp_sum,mul_sum]
 
-/-- The forward-kernel bound survives every actual positive current prior.
-The retained field is integrated with its generated law; this is not a
-reverse conditional estimate at a fixed retained field. -/
-theorem jointLaw_mismatch_exp_moment_le (n : ℕ) {s : ℝ} (hs : 0≤s)
+/-- The exact forward noise source remains bounded after every nonnegative
+    continuous fine-field insertion. All prior and kernel normalizers remain. -/
+theorem jointLaw_weighted_mismatch_source_le (n : ℕ) {s : ℝ} (hs : 0≤s)
     (W : C(Field (doubleIndex n),ℝ)) (hW : ∀U,0<W U)
-    (t : Link 4 n → ℝ) (ht : ∀l,0≤t l) (ht1 : ∀l,t l≤1/2) :
-    (∫p,Real.exp (s*∑l,t l*softGap p.1 p.2 l) ∂jointLaw n s W)≤
-      Real.exp (16*∑l,t l) := by
+    (G : C(Field (doubleIndex n),ℝ)) (hG : ∀U,0≤G U)
+    (t : Link 4 n→ℝ) (ht : ∀l,0≤t l) (ht1 : ∀l,t l≤1/2) :
+    (∫p,Real.exp (s*∑l,t l*softGap p.1 p.2 l)*G p.2 ∂jointLaw n s W)≤
+      Real.exp (16*∑l,t l)*(∫U,G U ∂fineLaw n W) := by
   let F : C(Field n × Field (doubleIndex n),ℝ):=
-    ⟨fun p=>Real.exp (s*∑l,t l*softGap p.1 p.2 l),by unfold softGap;fun_prop⟩
+    ⟨fun p=>Real.exp (s*∑l,t l*softGap p.1 p.2 l)*G p.2,by unfold softGap;fun_prop⟩
   change (∫p,F p ∂jointLaw n s W)≤_
-  rw [jointLaw,integral_normalizedLaw _ _ (WilsonKernelTransport.joint_pos volume (kernel n s) W hW)]
+  rw [jointLaw,integral_normalizedLaw _ _ (WilsonKernelTransport.joint_pos volume (kernel n s) W hW),
+    fineLaw,integral_normalizedLaw _ _ hW]
   unfold expectation
-  rw [WilsonKernelTransport.partition_joint]
-  apply (div_le_iff₀ (partition_pos volume W hW)).mpr
+  rw [WilsonKernelTransport.partition_joint,←mul_div_assoc]
+  apply (div_le_div_iff_of_pos_right (partition_pos volume W hW)).mpr
   have hi : Integrable
       (fun p : Field n × Field (doubleIndex n)=>
         WilsonKernelTransport.joint volume (kernel n s) W p*F p) (volume.prod volume) :=
@@ -1026,20 +1031,34 @@ theorem jointLaw_mismatch_exp_moment_le (n : ℕ) {s : ℝ} (hs : 0≤s)
   rw [integral_prod_symm _ hi]
   have hfun (U : Field (doubleIndex n)) :
       (∫V : Field n,WilsonKernelTransport.joint volume (kernel n s) W (V,U)*F (V,U))=
-        W U*(∫V : Field n,Real.exp (s*∑l,t l*softGap V U l)*density n s (V,U)) := by
+        (W U*G U)*(∫V : Field n,Real.exp (s*∑l,t l*softGap V U l)*density n s (V,U)) := by
     simp only [WilsonKernelTransport.joint,WilsonKernelTransport.fineMark,
       ContinuousMap.mul_apply,ContinuousMap.coe_mk,kernel,F]
-    simp_rw [mul_assoc,mul_comm (density n s _)]
-    exact integral_const_mul _ _
+    rw [←integral_const_mul]
+    apply integral_congr_ae
+    exact ae_of_all _ (fun _=>by ring)
   simp_rw [hfun]
-  rw [show Real.exp (16*∑l,t l)*(∫U,W U)=∫U,W U*Real.exp (16*∑l,t l) by
-    rw [integral_mul_const];ring]
+  rw [show Real.exp (16*∑l,t l)*(∫U,W U*G U)=
+      ∫U,(W U*G U)*Real.exp (16*∑l,t l) by rw [integral_mul_const];ring]
   apply integral_mono
   · have hh:=hi.integral_prod_right
     simpa only [hfun] using hh
-  · exact IntegralKernel.integrable_continuous_fun _ (W.continuous.mul continuous_const)
+  · exact IntegralKernel.integrable_continuous_fun _ ((W.continuous.mul G.continuous).mul continuous_const)
   · intro U
-    exact mul_le_mul_of_nonneg_left (kernel_field_mismatch_exp_moment_le n hs t ht ht1 U) (hW U).le
+    exact mul_le_mul_of_nonneg_left (kernel_field_mismatch_exp_moment_le n hs t ht ht1 U)
+      (mul_nonneg (hW U).le (hG U))
+
+/-- The forward-kernel bound survives every actual positive current prior.
+The retained field is integrated with its generated law; this is not a
+reverse conditional estimate at a fixed retained field. -/
+theorem jointLaw_mismatch_exp_moment_le (n : ℕ) {s : ℝ} (hs : 0≤s)
+    (W : C(Field (doubleIndex n),ℝ)) (hW : ∀U,0<W U)
+    (t : Link 4 n → ℝ) (ht : ∀l,0≤t l) (ht1 : ∀l,t l≤1/2) :
+    (∫p,Real.exp (s*∑l,t l*softGap p.1 p.2 l) ∂jointLaw n s W)≤
+      Real.exp (16*∑l,t l) := by
+  let : IsProbabilityMeasure (fineLaw n W):=isProbabilityMeasure_normalizedLaw volume W hW
+  have h:=jointLaw_weighted_mismatch_source_le n hs W hW 1 (fun _=>by simp) t ht ht1
+  simpa using h
 
 theorem jointLaw_selected_mismatch_exp_moment_le (n : ℕ) {s t : ℝ} (hs : 0≤s)
     (ht : 0≤t) (ht1 : t≤1/2)
@@ -1499,5 +1518,259 @@ theorem wilson_joint_bad_center_le (n : ℕ) {β : ℝ} (hβ : 0<β)
   exact hh.trans_eq (Real.exp_sub _ _).symm
 
 end ForwardKernelNoise
+
+/-! ## Simultaneous coherence and relative-fluctuation sources -/
+
+section SimultaneousSources
+
+open SU2WilsonAveragedDissipation Mettapedia.ProbabilityTheory.FiniteWitnesses
+open SU2WilsonAveragedClassical SU2WilsonAveragedCurvature SU2WilsonAveragedNormalizer
+open WilsonBlockElimination SU2WilsonBlockIntegration
+
+/-- The actual path neighborhoods have volume-independent total overlap. -/
+lemma sum_meanCurvatureNeighborhood_le {n : ℕ} (f : Plaquette 4 (doubleIndex n)→ℝ)
+    (hf : ∀p,0≤f p) :
+    (∑l : Link 4 n,∑p∈meanCurvatureNeighborhood l,f p)≤1024*∑p,f p := by
+  have hlocal (l : Link 4 n) :
+      (∑p∈meanCurvatureNeighborhood l,f p)≤
+        ∑b : Cell 4,((∑p∈linkNeighborhood (cellPoint l.1 b,l.2),f p)+
+          ∑p∈linkNeighborhood (cellPoint l.1 b+step l.2,l.2),f p) := by
+    apply (sum_biUnion_le_of_nonneg univ _ f hf).trans
+    apply sum_le_sum
+    intro b _
+    have h:=Finset.sum_union_inter (s₁:=linkNeighborhood (cellPoint l.1 b,l.2))
+      (s₂:=linkNeighborhood (cellPoint l.1 b+step l.2,l.2)) (f:=f)
+    have hp : 0≤∑p∈linkNeighborhood (cellPoint l.1 b,l.2) ∩
+        linkNeighborhood (cellPoint l.1 b+step l.2,l.2),f p:=sum_nonneg (fun p _=>hf p)
+    linarith only [h,hp]
+  have h:=sum_le_sum (fun l (_ : l∈(univ : Finset (Link 4 n)))=>hlocal l)
+  have he:=SU2WilsonAveragedStability.sum_pathStraight_links
+    (fun e : Link 4 (doubleIndex n)=>∑p∈linkNeighborhood e,f p)
+  rw [he] at h
+  have hm:=sum_linkNeighborhood_le f hf
+  exact h.trans (by nlinarith only [hm])
+
+/-- One physical plaquette witnesses at most 1024 coarse-link mean defects. -/
+lemma meanCurvatureNeighborhood_incidence_le {n : ℕ} (p : Plaquette 4 (doubleIndex n)) :
+    Fintype.card {l : Link 4 n // p∈meanCurvatureNeighborhood l}≤1024 := by
+  have h:=sum_meanCurvatureNeighborhood_le (fun q : Plaquette 4 (doubleIndex n)=>
+    if q=p then (1:ℝ) else 0) (fun _=>by split_ifs <;> norm_num)
+  simp only [sum_ite_eq'] at h
+  have he : (∑l : Link 4 n,if p∈meanCurvatureNeighborhood l then (1:ℝ) else 0)=
+      ((univ.filter (fun l : Link 4 n=>p∈meanCurvatureNeighborhood l)).card:ℝ) := by
+    rw [←sum_filter]
+    simp
+  rw [he] at h
+  rw [Fintype.card_subtype]
+  have h' : ((univ.filter (fun l : Link 4 n=>p∈meanCurvatureNeighborhood l)).card:ℝ)≤1024 := by
+    simpa using h
+  exact_mod_cast h'
+
+/-- A selected family has at most 256 physical witnesses per coarse link. -/
+lemma card_meanCurvatureUnion_le {n : ℕ} (S : Finset (Link 4 n)) :
+    (S.biUnion meanCurvatureNeighborhood).card≤256*S.card := by
+  apply (card_biUnion_le).trans
+  apply (sum_le_sum (fun l _=>card_meanCurvatureNeighborhood_le l)).trans_eq
+  simp only [sum_const,nsmul_eq_mul,Nat.cast_id]
+  omega
+
+/-- Both witness amplitude and overlap are paid before taking expectations. -/
+theorem meanDefect_set_curvature_le {n : ℕ} (U : Field (doubleIndex n)) (S : Finset (Link 4 n)) :
+    (∑l∈S,meanDefect U l)≤262144*∑p∈S.biUnion meanCurvatureNeighborhood,
+      potential (holonomy (fun i=>U (linkAt p i))) := by
+  have h:=sum_le_sum (fun l (_ : l∈S)=>meanDefect_local_curvature_le U l)
+  rw [←mul_sum] at h
+  have hi:=sum_neighborhoods_le_incidence meanCurvatureNeighborhood
+    (fun p : Plaquette 4 (doubleIndex n)=>potential (holonomy (fun i=>U (linkAt p i))))
+    (fun p=>(potential_bounds _).1) meanCurvatureNeighborhood_incidence_le S
+  norm_num only [Nat.cast_ofNat] at hi
+  exact h.trans (by nlinarith only [hi])
+
+/-- The simultaneous original-Wilson coherence source rate, equal to `2^(-31)`. -/
+def patternCoherenceScale : ℝ:=coherenceSourceScale/1024
+lemma patternCoherenceScale_pos : 0<patternCoherenceScale:=div_pos coherenceSourceScale_pos (by norm_num)
+
+/-- Arbitrary selected mean defects have an exponential source under the
+    original full Wilson law. No independence or quiet exterior is assumed. -/
+theorem wilson_meanDefect_set_source_le (n : ℕ) {β : ℝ} (hβ : 0<β) (S : Finset (Link 4 n)) :
+    (∫U,Real.exp (patternCoherenceScale*β*(∑l∈S,meanDefect U l))
+      ∂fineLaw n (wilsonDensity n β))≤
+      Real.exp (256*SU2WilsonAssembly.Periodic.partitionCost*S.card) := by
+  let μ:=fineLaw n (wilsonDensity n β)
+  let : IsProbabilityMeasure μ:=isProbabilityMeasure_normalizedLaw volume _ (wilsonDensity_pos n β)
+  let T:=S.biUnion meanCurvatureNeighborhood
+  have hp (U : Field (doubleIndex n)) :
+      patternCoherenceScale*β*(∑l∈S,meanDefect U l)≤
+        SU2WilsonAssembly.ScaleTwo.TreeGauge.jointSourceScale*β*
+          (∑p∈T,SU2WilsonAssembly.ScaleTwo.plaquetteAction p U) := by
+    have h:=mul_le_mul_of_nonneg_left (meanDefect_set_curvature_le U S)
+      (mul_nonneg patternCoherenceScale_pos.le hβ.le)
+    simp only [T,SU2WilsonAssembly.ScaleTwo.plaquetteAction_apply]
+    apply h.trans_eq
+    unfold patternCoherenceScale coherenceSourceScale
+    ring
+  have hi:=integral_mono
+    (f:=fun U : Field (doubleIndex n)=>Real.exp (patternCoherenceScale*β*(∑l∈S,meanDefect U l)))
+    (g:=fun U : Field (doubleIndex n)=>Real.exp
+      (SU2WilsonAssembly.ScaleTwo.TreeGauge.jointSourceScale*β*
+        (∑p∈T,SU2WilsonAssembly.ScaleTwo.plaquetteAction p U))) (μ:=μ)
+    (IntegralKernel.integrable_continuous_fun _ (by unfold meanDefect blockField;fun_prop))
+    (IntegralKernel.integrable_continuous_fun _ (by fun_prop)) (fun U=>Real.exp_le_exp.mpr (hp U))
+  have hs:=SU2WilsonAssembly.ScaleTwo.FullSource.plaquette_set_source_le n hβ T
+  have he : (∫U,Real.exp
+      (SU2WilsonAssembly.ScaleTwo.TreeGauge.jointSourceScale*β*
+        (∑p∈T,SU2WilsonAssembly.ScaleTwo.plaquetteAction p U)) ∂μ)≤
+        Real.exp ((T.card:ℝ)*SU2WilsonAssembly.Periodic.partitionCost) := hs
+  apply hi.trans (he.trans ?_)
+  apply Real.exp_le_exp.mpr
+  have hc : (T.card:ℝ)≤256*S.card:=by exact_mod_cast card_meanCurvatureUnion_le S
+  nlinarith only [mul_le_mul_of_nonneg_right hc SU2WilsonAssembly.Periodic.partitionCost_pos.le]
+
+/-- The actual joint law pays simultaneous noise and fine-coherence sources.
+    The fine coherence estimate is used only for the original Wilson prior. -/
+theorem wilson_joint_mismatch_coherence_source_le (n : ℕ) {β t : ℝ} (hβ : 0<β)
+    (ht : 0≤t) (ht1 : t≤1/2) (S T : Finset (Link 4 n)) :
+    (∫p,Real.exp (t*(4*β)*(∑l∈S,softGap p.1 p.2 l)+
+      patternCoherenceScale*β*(∑l∈T,meanDefect p.2 l))
+      ∂jointLaw n (4*β) (wilsonDensity n β))≤
+      Real.exp (16*t*S.card+256*SU2WilsonAssembly.Periodic.partitionCost*T.card) := by
+  let G : C(Field (doubleIndex n),ℝ):=
+    ⟨fun U=>Real.exp (patternCoherenceScale*β*(∑l∈T,meanDefect U l)),by unfold meanDefect blockField;fun_prop⟩
+  have h:=jointLaw_weighted_mismatch_source_le n (s:=4*β) (by positivity)
+    (wilsonDensity n β) (wilsonDensity_pos n β) G (fun U=>(Real.exp_pos _).le)
+    (fun l=>if l∈S then t else 0)
+    (fun l=>by split_ifs <;> first | exact ht | rfl)
+    (fun l=>by split_ifs <;> first | exact ht1 | norm_num)
+  have he (p : Field n × Field (doubleIndex n)) :
+      (4*β)*(∑l : Link 4 n,(if l∈S then t else 0)*softGap p.1 p.2 l)=
+        t*(4*β)*(∑l∈S,softGap p.1 p.2 l) := by
+    simp only [ite_mul,zero_mul,Finset.sum_ite_mem_eq]
+    rw [←mul_sum]
+    ring
+  have he0 : (∑l : Link 4 n,if l∈S then t else 0)=t*S.card := by
+    simp only [sum_ite_mem_eq,sum_const,nsmul_eq_mul]
+    ring
+  simp_rw [he] at h
+  rw [he0] at h
+  simp only [G,ContinuousMap.coe_mk,←Real.exp_add] at h
+  apply h.trans
+  rw [Real.exp_add]
+  simpa only [mul_assoc] using mul_le_mul_of_nonneg_left
+    (wilson_meanDefect_set_source_le n hβ T) (Real.exp_pos (16*t*S.card)).le
+
+/-- Simultaneous incoherent path centers have a cost per selected link under
+    the original Wilson law. This is an unrestricted probability estimate. -/
+theorem wilson_bad_center_pattern_le (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (S : Finset (Link 4 n)) (δ : ℝ) :
+    (fineLaw n (wilsonDensity n β)).real {U | ∀l∈S,‖mean U l‖≤1-δ}≤
+      Real.exp ((256*SU2WilsonAssembly.Periodic.partitionCost-patternCoherenceScale*β*δ)*S.card) := by
+  let μ:=fineLaw n (wilsonDensity n β)
+  let : IsProbabilityMeasure μ:=isProbabilityMeasure_normalizedLaw volume _ (wilsonDensity_pos n β)
+  let X : Field (doubleIndex n)→ℝ:=fun U=>∑l∈S,meanDefect U l
+  have hi : Integrable (fun U=>Real.exp ((patternCoherenceScale*β)*X U)) μ:=
+    IntegralKernel.integrable_continuous_fun _ (by unfold X meanDefect blockField;fun_prop)
+  have hc:=_root_.ProbabilityTheory.measure_ge_le_exp_mul_mgf (μ:=μ) (X:=X)
+    (t:=patternCoherenceScale*β) (δ*S.card) (by positivity [patternCoherenceScale_pos]) hi
+  have hs:=wilson_meanDefect_set_source_le n hβ S
+  have hm : _root_.ProbabilityTheory.mgf X μ (patternCoherenceScale*β)≤
+      Real.exp (256*SU2WilsonAssembly.Periodic.partitionCost*S.card) := hs
+  have hsub : {U : Field (doubleIndex n) | ∀l∈S,‖mean U l‖≤1-δ}⊆{U | δ*S.card≤X U} := by
+    intro U hU
+    change δ*S.card≤∑l∈S,meanDefect U l
+    have h:=sum_le_sum (fun l hl=>
+      (show δ≤1-‖mean U l‖ by linarith only [hU l hl]).trans (norm_defect_le_meanDefect U l))
+    simpa only [sum_const,nsmul_eq_mul,mul_comm] using h
+  apply (measureReal_mono (μ:=μ) hsub).trans
+  apply (hc.trans (mul_le_mul_of_nonneg_left hm (Real.exp_pos _).le)).trans_eq
+  rw [←Real.exp_add]
+  congr 1
+  ring
+
+lemma patternCoherenceScale_eq : patternCoherenceScale=(1/2147483648:ℝ) := by
+  norm_num [patternCoherenceScale,coherenceSourceScale,
+    SU2WilsonAssembly.ScaleTwo.TreeGauge.jointSourceScale,
+    SU2WilsonAssembly.ScaleTwo.TreeGauge.thermalSourceScale]
+
+private lemma patternCoherenceScale_le_two : patternCoherenceScale≤2 := by
+  norm_num [patternCoherenceScale_eq]
+
+/-- The actual group-relative source rate, equal to `2^(-33)`. -/
+def relativeChordSourceScale : ℝ:=patternCoherenceScale/4
+lemma relativeChordSourceScale_pos : 0<relativeChordSourceScale:=div_pos patternCoherenceScale_pos (by norm_num)
+
+/-- A simultaneous thermal source for actual gauge-relative group chords.
+    The unit two-link paths are observable references only; the implementing
+    kernel still uses all sixteen common-endpoint paths. -/
+theorem wilson_joint_relative_chord_set_source_le (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (S : Finset (Link 4 n)) :
+    (∫p,Real.exp (relativeChordSourceScale*β*(∑l∈S,
+      ‖quaternion (p.1 l)-quaternion (blockField p.2 l)‖^2))
+      ∂jointLaw n (4*β) (wilsonDensity n β))≤
+      Real.exp ((4*patternCoherenceScale+256*SU2WilsonAssembly.Periodic.partitionCost)*S.card) := by
+  let μ:=jointLaw n (4*β) (wilsonDensity n β)
+  let : IsProbabilityMeasure μ:=jointLaw_probability n (4*β) _ (wilsonDensity_pos n β)
+  have hp (p : Field n × Field (doubleIndex n)) :
+      relativeChordSourceScale*β*(∑l∈S,‖quaternion (p.1 l)-quaternion (blockField p.2 l)‖^2)≤
+        (patternCoherenceScale/4)*(4*β)*(∑l∈S,softGap p.1 p.2 l)+
+          patternCoherenceScale*β*(∑l∈S,meanDefect p.2 l) := by
+    have h:=sum_le_sum (fun l (_ : l∈S)=>path_chord_sq_le_mismatch_defect p.1 p.2 l)
+    simp only [mul_add,←mul_sum,sum_add_distrib] at h
+    have hh:=mul_le_mul_of_nonneg_left h
+      (mul_nonneg relativeChordSourceScale_pos.le hβ.le)
+    apply hh.trans_eq
+    unfold relativeChordSourceScale
+    ring
+  have hi:=integral_mono
+    (f:=fun p : Field n × Field (doubleIndex n)=>Real.exp
+      (relativeChordSourceScale*β*(∑l∈S,‖quaternion (p.1 l)-quaternion (blockField p.2 l)‖^2)))
+    (g:=fun p : Field n × Field (doubleIndex n)=>Real.exp
+      ((patternCoherenceScale/4)*(4*β)*(∑l∈S,softGap p.1 p.2 l)+
+        patternCoherenceScale*β*(∑l∈S,meanDefect p.2 l))) (μ:=μ)
+    (IntegralKernel.integrable_continuous_fun _ (by unfold blockField;fun_prop))
+    (IntegralKernel.integrable_continuous_fun _ (by unfold softGap meanDefect blockField;fun_prop))
+    (fun p=>Real.exp_le_exp.mpr (hp p))
+  have hs:=wilson_joint_mismatch_coherence_source_le n hβ
+    (t:=patternCoherenceScale/4) (by positivity [patternCoherenceScale_pos])
+    (by linarith only [patternCoherenceScale_le_two]) S S
+  apply hi.trans (hs.trans_eq ?_)
+  congr 1
+  ring
+
+lemma relativeChordSourceScale_eq : relativeChordSourceScale=(1/8589934592:ℝ) := by
+  norm_num [relativeChordSourceScale,patternCoherenceScale_eq]
+
+/-- Every selected relative-noise pattern costs an exponential factor per
+    link under the actual original-Wilson joint law. This neither conditions
+    on an exterior field nor propagates coherence to a generated prior. -/
+theorem wilson_joint_bad_relative_pattern_le (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (S : Finset (Link 4 n)) (δ : ℝ) :
+    (jointLaw n (4*β) (wilsonDensity n β)).real
+      {p | ∀l∈S,δ≤‖quaternion (p.1 l)-quaternion (blockField p.2 l)‖^2}≤
+      Real.exp ((4*patternCoherenceScale+256*SU2WilsonAssembly.Periodic.partitionCost-
+        relativeChordSourceScale*β*δ)*S.card) := by
+  let μ:=jointLaw n (4*β) (wilsonDensity n β)
+  let : IsProbabilityMeasure μ:=jointLaw_probability n (4*β) _ (wilsonDensity_pos n β)
+  let X : Field n × Field (doubleIndex n)→ℝ:=
+    fun p=>∑l∈S,‖quaternion (p.1 l)-quaternion (blockField p.2 l)‖^2
+  have hi : Integrable (fun p=>Real.exp ((relativeChordSourceScale*β)*X p)) μ:=
+    IntegralKernel.integrable_continuous_fun _ (by unfold X blockField;fun_prop)
+  have hc:=_root_.ProbabilityTheory.measure_ge_le_exp_mul_mgf (μ:=μ) (X:=X)
+    (t:=relativeChordSourceScale*β) (δ*S.card) (by positivity [relativeChordSourceScale_pos]) hi
+  have hs:=wilson_joint_relative_chord_set_source_le n hβ S
+  have hm : _root_.ProbabilityTheory.mgf X μ (relativeChordSourceScale*β)≤
+      Real.exp ((4*patternCoherenceScale+256*SU2WilsonAssembly.Periodic.partitionCost)*S.card) := hs
+  have hsub : {p : Field n × Field (doubleIndex n) |
+      ∀l∈S,δ≤‖quaternion (p.1 l)-quaternion (blockField p.2 l)‖^2}⊆{p | δ*S.card≤X p} := by
+    intro p hp
+    change δ*S.card≤∑l∈S,‖quaternion (p.1 l)-quaternion (blockField p.2 l)‖^2
+    have h:=sum_le_sum hp
+    simpa only [sum_const,nsmul_eq_mul,mul_comm] using h
+  apply (measureReal_mono (μ:=μ) hsub).trans
+  apply (hc.trans (mul_le_mul_of_nonneg_left hm (Real.exp_pos _).le)).trans_eq
+  rw [←Real.exp_add]
+  congr 1
+  ring
+
+end SimultaneousSources
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedFiniteEnergy

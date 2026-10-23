@@ -1673,6 +1673,27 @@ Propagation of the coherence source through generated priors, reverse
 fixed-retained fluctuations, nonquiet interfaces and the signed reserve
 are separate obligations. No all-depth nonlinear contract follows.
 
+Simultaneous starting-law sources pay the overlap of these witnesses:
+one fine plaquette occurs in at most 1024 mean neighborhoods, and the
+union for selected links `S` has size at most `256*S.card`.
+With `c_p=patternCoherenceScale=2^(-31)` and the same `P`,
+`wilson_meanDefect_set_source_le` proves
+`E_Wilson exp(c_p*beta*sum_S meanDefect) <= exp(256*P*S.card)`.
+Thus selected incoherent centers of deficit at least `delta` have
+probability at most `exp((256*P-c_p*beta*delta)*S.card)`.
+The exact weighted forward-noise estimate combines this source with
+the actual `s=4*beta` kernel. For `a=c_p/4=2^(-33)`,
+`wilson_joint_relative_chord_set_source_le` proves
+`E_joint exp(a*beta*sum_S chord(V,blockField(U))^2)`
+`<= exp((4*c_p+256*P)*S.card)`, and
+`wilson_joint_bad_relative_pattern_le` gives the corresponding cost
+`exp((4*c_p+256*P-a*beta*delta)*S.card)` for squared chords at least `delta`.
+These statements include arbitrary selected sets and all positive beta;
+they use no independence or quiet-exterior hypothesis. Their probabilities
+are unrestricted starting-law probabilities, with every field-dependent
+kernel normalizer retained. They neither condition on a fixed retained
+field or exterior nor propagate the coherence source to a generated prior.
+
 [SU2WilsonAveragedSmallFieldVariance.lean](SU2WilsonAveragedSmallFieldVariance.lean)
 proves dimension-independent nonlinear variance for the actual averaged-Haar
 posterior conditioned to its small product chart. Multivariate C2 regularity
