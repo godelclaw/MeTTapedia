@@ -1694,6 +1694,19 @@ are unrestricted starting-law probabilities, with every field-dependent
 kernel normalizer retained. They neither condition on a fixed retained
 field or exterior nor propagate the coherence source to a generated prior.
 
+[LatticeGaugeResponse.lean](../../Analysis/LatticeGaugeResponse.lean) gives
+an independent Abelian Fourier calibration of a proposed relative-error
+estimate. Its four-component Hermitian Laurent response annihilates forward
+gradients and constants, obeys the real-field conjugation identity, and has
+stencil radius three with coefficient rows bounded by `2*exp(3*eta)`.
+Yet at the side-`n+3` torus phase and polarization `(0,1,I,0)` its quadratic
+form is `2*sin(theta)`, while the Maxwell form is `4*(1-cos(theta))`.
+No volume-independent Maxwell-relative bound holds, even after any positive
+scalar reduction. This is not an actual generated SU(2) interaction or a
+failure of its signed reserve. It shows that the comparison needs controlled
+local gauge-invariant interaction data or another proved cancellation;
+linear Ward identities and local row estimates alone do not suffice.
+
 [SU2WilsonAveragedSmallFieldVariance.lean](SU2WilsonAveragedSmallFieldVariance.lean)
 proves dimension-independent nonlinear variance for the actual averaged-Haar
 posterior conditioned to its small product chart. Multivariate C2 regularity
