@@ -42,10 +42,10 @@
 \title{Exact Wilson Blocking and the Yang--Mills Route\\
 Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
-\date{22 October 2026}
+\date{23 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/60133343ce45a1e6e87cf9f2592142d731ad8a0b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/60133343ce45a1e6e87cf9f2592142d731ad8a0b/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/71bad375082848165b1ffe06a7743cf27def6a48/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/71bad375082848165b1ffe06a7743cf27def6a48/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -2799,13 +2799,63 @@ symbolic integration; it is not a nonlinear Yang--Mills estimate. It rules
 out charging the absolute joint residual as though it were the marginal
 comparison error, even at the exact Gaussian reference.
 
+\paragraph{Signed physical plaquettes and fourth-order errors.}
+Wilson's Euclidean gauge-invariant lattice formulation \cite{wilson1974}
+is the starting setting; the following finite coefficients are independently
+checked in \ymlean{WilsonActionTaylor}. Let $v,w$ be four actual SU(2) links
+in plaquette order, with $\operatorname{hol}(w)=1$. Orient both loops and
+transport each relative factor $v_iw_i^{-1}$ by the preceding reference
+path to the initial vertex. Call these unit factors $q_i$ and put
+\[
+ \xi_i=\operatorname{Im}q_i,\quad L=\sum_i\xi_i,\quad
+ B=\tfrac12\sum_{i<j}[\xi_i,\xi_j],\quad
+ C_3=\langle L,B\rangle=-\operatorname{Re}\sum_{i<j<k}\xi_i\xi_j\xi_k.
+\]
+All products retain their displayed order. Under loop gauges every $q_i$
+transforms by the same initial-vertex conjugation; the linear norm and signed
+cubic are invariant under that common change of frame. The signed cubic is odd under simultaneous negation of the
+$\xi_i$, vanishes when $L=0$, and equals one on an explicit unit-quaternion
+example. Set $d_i=\|v_i-w_i\|$ in the quaternion realization. Lean proves
+\begin{equation}\label{eq:averaged-signed-quartic}
+ \begin{split}
+ |V(\operatorname{hol}v)-\tfrac12\|L\|^2-C_3|
+     &\leq36\sum_i d_i^4,\\
+ |C_3|&\leq\tfrac32\|L\|\sum_i d_i^2,\qquad
+ \tfrac14\|L\|^2\leq V(\operatorname{hol}v)+45\sum_i d_i^4.
+ \end{split}
+\end{equation}
+There is no small-chart premise, and every constant precedes the fields
+and volume. This retains the cubic instead of charging an absolute
+third-order error at every scale. Here $L$ is the sum of exact imaginary
+relative increments; it is not asserted to be affine in logarithmic
+coordinates.
+
+The squared beta-normalized error is bounded by
+\[
+ [\beta V(\operatorname{hol}v)-\beta(\tfrac12\|L\|^2+C_3)]^2
+ \leq\frac{5184}{\beta^2}\sum_i(\beta d_i^2)^4\qquad(\beta>0).
+\]
+\ymlean{SU2WilsonAveragedRelativeEntropy} integrates this inequality for
+the original finest plaquette under the unchanged actual full history law.
+The reference loop may depend continuously on that history and must have
+identity holonomy at every history. Joint gauge covariance of a chosen
+history reference must be checked separately. Every eighth moment on the right uses
+the same generated measure and normalization. A uniform bound on these
+normalized moments would give an inverse-beta $L^2$ remainder; it is not
+proved here. Oddness of the leading cubic in centered Gaussian increments
+does not establish a zero expectation under the actual law.
+Gauge-adapted relative moments are needed because raw
+link distances from identity need not concentrate. The moment bounds,
+nonlinear comparison with the affine scores, local bad-region payment and
+spatial susceptibility reserve remain open.
+
 \paragraph{A Gaussian warning about identity-reference entropy.}
 On the coarse torus of side three, set $V_0=e^{\mathbf i\pi/6}$ and
 $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/60133343ce45a1e6e87cf9f2592142d731ad8a0b/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/71bad375082848165b1ffe06a7743cf27def6a48/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -2840,7 +2890,7 @@ classical history nor a uniform finite-temperature theorem. The source
 and adjacent result file give the complete calculation and its scope.
 
 The separate
-\href{https://github.com/godelclaw/MeTTapedia/blob/60133343ce45a1e6e87cf9f2592142d731ad8a0b/tools/yang-mills/averaged_haar_importance.py}{Haar importance diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/71bad375082848165b1ffe06a7743cf27def6a48/tools/yang-mills/averaged_haar_importance.py}{Haar importance diagnostic}
 uses the complete coupled Gaussian proposal and evaluates the actual
 nonlinear history cost, all normalizers and the variable exponential-chart
 Haar Jacobian. Two independent seeds give the following fixed-volume
@@ -2858,7 +2908,7 @@ Side & Depth & $\alpha$ & Gaussian $D$ & Estimated $G$ & Pairs \\
 Errors are one paired delta-method standard error, with antithetic pairs
 as the independent samples. Gaussian energy and nonlinear gauge/center
 controls have residuals below $3\times10^{-11}$ in these runs. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/60133343ce45a1e6e87cf9f2592142d731ad8a0b/tools/yang-mills/averaged_haar_importance_results.json}{recorded data}
+\href{https://github.com/godelclaw/MeTTapedia/blob/71bad375082848165b1ffe06a7743cf27def6a48/tools/yang-mills/averaged_haar_importance_results.json}{recorded data}
 retain source hashes, raw paired log weights and the lower-coupling checks.
 Observed effective sample sizes exceed $99.9\%$ at this coupling, but
 neither they nor these standard errors bound unsampled rare tails or
@@ -3930,7 +3980,7 @@ inverse-matrix estimate for the exact Haar tangent, rather than nonlinear
 conditional covariance decay or a curvature-relative entropy estimate.
 
 \paragraph{Local Gaussian entropy and summed spatial bounds.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/60133343ce45a1e6e87cf9f2592142d731ad8a0b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/71bad375082848165b1ffe06a7743cf27def6a48/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
 also control the matrix logarithm of the complete charged tangent. Write $A_J=U_\alpha+\gamma_J$ and
 \[
  \mathcal L_N(M)=\log(A_J)I-
@@ -4626,7 +4676,7 @@ theorem, not a supplied numerical certificate. Neither a uniform sign nor
 nonlinear finite-temperature relative errors follow from these identities.
 
 \paragraph{A positive-mode shortcut fails.}
-A separate \href{https://github.com/godelclaw/MeTTapedia/blob/60133343ce45a1e6e87cf9f2592142d731ad8a0b/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
+A separate \href{https://github.com/godelclaw/MeTTapedia/blob/71bad375082848165b1ffe06a7743cf27def6a48/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
 continues the finite diagonal factor $F$ in $X=\cos k_0$, summing the time
 aliases with the finite Chebyshev resolvent and retaining every spatial
 alias. At $\alpha=4$, $J=3$ and exact rational transverse angles
@@ -5028,7 +5078,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/60133343ce45a1e6e87cf9f2592142d731ad8a0b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{60133343c}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/71bad375082848165b1ffe06a7743cf27def6a48/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{71bad3750}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -5062,7 +5112,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/60133343ce45a1e6e87cf9f2592142d731ad8a0b/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/71bad375082848165b1ffe06a7743cf27def6a48/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -5218,7 +5268,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/60133343ce45a1e6e87cf9f2592142d731ad8a0b/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/71bad375082848165b1ffe06a7743cf27def6a48/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -5659,7 +5709,16 @@ The matching packets retain the signed contacts, total-action radii and
 harmonic remainder. \ymlean{WilsonCovariantTransport} and
 \ymlean{SU2WilsonAveragedForce} prove \path{coarse_force_energy_le} and
 \path{small_action_force_reserve}. \ymlean{WilsonActionTaylor} proves
-\path{action_comparison_force}. The actual all-history theorem is in
+\path{action_comparison_force},
+\path{plaquette_signed_quartic_remainder},
+\path{plaquetteCubic_abs_le}, \path{plaquette_quadratic_lower},
+\path{scaled_signed_remainder_sq_le_eighth} and
+\path{exists_plaquetteCubic_ne_zero}.
+\ymlean{SU2WilsonAveragedRelativeEntropy} applies the squared bound in
+\path{historyPlaquette_signed_remainder_L2} to the original finest
+plaquette under its actual full history law, with the actual eighth
+moments retained. This supplies no uniform moment bound or signed
+susceptibility reserve. The actual all-history theorem is in
 \ymlean{SU2WilsonAveragedHistoryStability}:
 \path{historyAction_uniform_lower},
 \path{historyAction_lower_of_not_wellCentered},
@@ -5712,7 +5771,7 @@ trace-order and quotient certificates.
 
 The targeted leaves, Yang--Mills aggregate and
 \path{ProofStateRegression} build successfully. The exhaustive audit
-inspected $10645$ originating declarations in one hundred and nine modules,
+inspected $10717$ originating declarations in one hundred and nine modules,
 including the actual normalized kernel and histories, classical costs,
 Fourier/Schur and diagonal propagator recursions, the harmonic reference,
 finite-range added noise, exact cyclic temporal residues, uniform conditional
@@ -5726,6 +5785,8 @@ normalized real and complex Gaussian moments, exact Schur-law transport
 and current neutral-plus-charged curvature energy marks,
 full-Haar integration by parts, actual selected Haar marginals and their
 signed Hessian, affine-source fourth moments and explicit residual comparison,
+signed non-Abelian plaquette cubics and global quartic errors, their
+original-history remainder estimate in terms of actual eighth moments,
 movable seams, \path{ProofState} and \path{ProofStateRegression}.
 The recursive axiom union is exactly
 \path{propext}, \path{Classical.choice} and \path{Quot.sound}.
@@ -6009,6 +6070,9 @@ Annales de l'Institut Henri Poincar\'e C, Analyse non lin\'eaire
 \textbf{7}(5), 461--476 (1990).
 \href{https://www.numdam.org/item/AIHPC_1990__7_5_461_0.pdf}{Primary text}.
 
+\bibitem{wilson1974} K.~G.~Wilson, \emph{Confinement of quarks},
+Phys. Rev. D \textbf{10} (1974), 2445.\\
+\href{https://doi.org/10.1103/PhysRevD.10.2445}{doi:10.1103/PhysRevD.10.2445}.
 \end{thebibliography}
 
 \clearpage
@@ -7104,7 +7168,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/60133343ce45a1e6e87cf9f2592142d731ad8a0b/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/71bad375082848165b1ffe06a7743cf27def6a48/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.

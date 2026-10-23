@@ -1,6 +1,6 @@
 # Ben Goertzel proof-attempt formalization index
 
-Yang–Mills entry updated: 2026-10-22. Four Colour entry updated: 2026-10-20.
+Yang–Mills entry updated: 2026-10-23. Four Colour entry updated: 2026-10-20.
 Navier–Stokes entry updated: 2026-10-14. The P-versus-NP entry retains its earlier status.
 
 The [Four Colour overview](goertzel_4cp.pdf) opens with supplied simultaneous
@@ -651,6 +651,15 @@ hypotheses. A correctly matched running coupling, holonomy interaction,
 local bad-region payment and original physical-mark identification remain
 necessary. The independent background chart is distinguished from the
 parent-relative history chart.
+The original physical plaquette now has a signed non-Abelian cubic
+expansion in a common flat-reference frame, with a global fourth-order
+error. The cubic has a linear-curl factor and is nonzero on an explicit
+SU(2) example. One quarter of the squared linear norm is bounded by the
+actual potential plus `45` times the relative chord fourth-power sum.
+The original finest mark under the actual full history law has squared
+beta-normalized remainder bounded by `5184/beta^2` times actual normalized
+relative eighth moments. Their volume/depth-uniform bounds, the nonlinear
+comparison with affine scores and the signed susceptibility reserve remain open.
 The actual nonlinear normalizer Hessian now has a parameter-uniform bound:
 `65536` times squared fine link amplitudes for one-step geodesics, and
 `131072` times the explicit physical speed/acceleration budget through every
