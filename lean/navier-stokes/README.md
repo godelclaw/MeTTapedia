@@ -28,9 +28,61 @@ The [upstream correspondence audit](#paper-and-formal-statement-correspondence)
 records the October manuscript/formalization comparison and the retained
 formal hypotheses.
 
-## Current reserve and the regeneration gap
+## Caloric forecast, latent feedback and the open history estimate
 
-The current all-amplitude candidate is the complete viscous forecast
+The current forecast retains the full current velocity as both initial
+receiver and heat-evolved parent:
+`a_s=exp(νsΔ)u`, `∂_s f=νΔf−Π(a_s·∇f)`, `f_0=u`.
+Its reserve is `R_c=2ν∫₀∞||Λ^(3/2)f_s||₂² ds`.
+This is a linear, time-dependent auxiliary evolution. It has the
+all-amplitude coercivity `M≤2R_c+S_D⁶R_c²/ν²`, with
+`M=||Λ^(1/2)u||₂²`, on both R3 and the mean-zero torus.
+The [caloric-parent calculation](labs/caloric_parent_forecast.py) retains
+the actual nonlinear source and pressure in its physical evolution.
+
+The [initial-resource and feedback estimate](labs/caloric_feedback_price.py)
+gives `R_c(u₀)²≤E₀Z₀+κ₀E₀²/ν`, where `E₀=||u₀||₂²`,
+`Z₀=||∇u₀||₂²` and `S(u₀)≥−κ₀I`. This supplies a finite bound from the
+full initial datum. The heat coefficient preserves that matrix bound;
+the later physical NS strain is not assumed to preserve it.
+For the complete active action `G_s=Π[(exp(νsΔ)N(u))·∇f_s]`,
+`N(u)=−Π(u·∇u)`, its finite cost `A=∫||G_s||Ḣ⁻¹² ds` bounds the two
+receiver-return terms by `2√2||u||∞√(EA)/ν^(3/2)`.
+The direct signed term `−2∫⟨Λf_s,G_s⟩ ds` remains separate.
+Regeneration of this cost along the physical future is still unpaid.
+
+The [latent-feedback construction](labs/latent_feedback_regeneration.py)
+shows why a zero initial active cost cannot be propagated homogeneously.
+An actual unforced periodic flow starts with zero nonlinear source and
+all its initial time derivatives zero, yet later develops positive active
+cost. The proof includes the entire heat-spectrum remainder and an
+explicit error bound transferring the calculation to actual NS.
+An analytic amplitude argument gives arbitrarily large examples outside
+a discrete exceptional set. These flows are planar and regular: their
+vorticity stretching remains identically zero. Positive active cost alone
+therefore does not identify dangerous stretching.
+
+For the entire planar class, the complete **signed** renewal is paid at
+every amplitude by one original allowance using energy, enstrophy and
+the initial maximum vorticity. This reuses classical planar control,
+whose global continuation is already in
+[`FourierPlanarRegularity`](../mettapedia/Mettapedia/FluidDynamics/NavierStokes/StochasticLagrangian/FourierPlanarRegularity.lean).
+The new forecast estimates, regeneration construction and planar payment
+are analytic arguments with exact symbolic checks, not new Lean proofs.
+
+The arbitrary-data target remains one finite original-data payment for
+`J=R_c+M`. Its exact signed law is
+`J′+3νL=I_c+(Y−ζ)/ν`, with `L=||Λ^(3/2)u||₂²`,
+`Y=||Λ^(−1/2)N(u)||₂²` and `ζ=||Λ^(−1/2)u_t||₂²`.
+All terms belong to the same actual unforced history. The negative
+temporal action is retained. A bound uniform over every same-datum prefix
+would supply the existing continuation consumers on both domains.
+This payment is **open** for general reciprocal three-dimensional
+interactions. The conditional geometric theorem below remains separate.
+
+## Earlier frozen-parent forecast and its benchmarks
+
+The earlier all-amplitude candidate is the complete viscous forecast
 `R(u) = 2ν ∫₀∞ ||Λ^(3/2) exp(-s A_u)u||₂² ds`, with
 `A_u = ν(-Δ) + Π(u·∇)`. The same full fluid supplies its advector and
 initial receiver. A fixed domain Sobolev constant gives
