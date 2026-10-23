@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/40f83b762e5fc69a206b49a82f51ba318db04119/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/40f83b762e5fc69a206b49a82f51ba318db04119/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0ee48fc7651a87186ff05f32d7f88109422a7727/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0ee48fc7651a87186ff05f32d7f88109422a7727/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -2419,6 +2419,47 @@ $Z(a)=2I_1(a)/a$ for $a>0$, from the integral representation at $\nu=1$
 in \cite{dlmf-bessel}. The Lean bounds use the actual radial-normalizer
 inequality and do not depend on a numerical Bessel evaluation.
 
+\paragraph{A reflection shortcut fails for the ordered mean.}
+The starting-law coherence source cannot simply be carried to a generated
+law by assuming that this block commutes with every lattice reflection.
+Let $\Theta_1$ reflect sites by $x_1\mapsto-x_1$, reflect tangential links
+directly, and reverse and invert direction-one links. For real $c,r$ with
+$c^2+r^2=1$, take the actual unit-quaternion field
+\[
+ U_0(x)=\begin{cases}c+r\mathrm i,&x_2\text{ even},\\
+                     c+r\mathrm k,&x_2\text{ odd},\end{cases}
+ \qquad U_1(x)=c+r\mathrm j,\qquad U_2=U_3=1.
+\]
+The definition includes all coordinate-ordered common-endpoint connectors.
+
+\begin{theorem}[A small-field reflection defect; Lean]
+\label{thm:averaged-reflection-defect}
+In every volume and at every coarse site $x$,
+\[
+ \|M(U)_{(x,0)}\|^2-\|M(\Theta_1U)_{(x,0)}\|^2=4c^5r^5.
+\]
+For every $\delta>0$, such a field can have
+$|\operatorname{quat}U_e-1|<\delta$ at every fine link while
+\[
+ M(\Theta_1U)_{(0,0)}\ne
+       \operatorname{quat}(a)M(U)_{(0,0)}\operatorname{quat}(b)^{-1}
+       \qquad\text{for every }a,b\in\mathrm{SU}(2).
+\]
+\end{theorem}
+
+Indeed, set $c=(1-t^2)/(1+t^2)$ and $r=2t/(1+t^2)$.
+Every fine-link chord is at most $2t$ for $t\geq0$, whereas the exact
+squared-norm defect is
+\[
+ \frac{128t^5(1-t^2)^5}{(1+t^2)^{10}}=128t^5+o(t^5).
+\]
+Endpoint gauge frames preserve the norm, so they cannot repair this defect
+at the reflection-fixed coarse link. These are statements about this
+ordered mean. They do not prove that the integrated generated measure
+fails reflection positivity or that the averaged-block attack fails.
+A generated-law chessboard estimate needs a separate measure-level proof
+or a controlled replacement argument.
+
 \paragraph{Variance under the actual small-field conditional kernels.}
 The local Hessian does give nonlinear fluctuation control after the
 conditioning is stated explicitly. Let $\lambda_{J,\beta,V,r}$ have density
@@ -2936,7 +2977,7 @@ $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/40f83b762e5fc69a206b49a82f51ba318db04119/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/0ee48fc7651a87186ff05f32d7f88109422a7727/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -2971,7 +3012,7 @@ classical history nor a uniform finite-temperature theorem. The source
 and adjacent result file give the complete calculation and its scope.
 
 The separate
-\href{https://github.com/godelclaw/MeTTapedia/blob/40f83b762e5fc69a206b49a82f51ba318db04119/tools/yang-mills/averaged_haar_importance.py}{Haar importance diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/0ee48fc7651a87186ff05f32d7f88109422a7727/tools/yang-mills/averaged_haar_importance.py}{Haar importance diagnostic}
 uses the complete coupled Gaussian proposal and evaluates the actual
 nonlinear history cost, all normalizers and the variable exponential-chart
 Haar Jacobian. Two independent seeds give the following fixed-volume
@@ -2989,7 +3030,7 @@ Side & Depth & $\alpha$ & Gaussian $D$ & Estimated $G$ & Pairs \\
 Errors are one paired delta-method standard error, with antithetic pairs
 as the independent samples. Gaussian energy and nonlinear gauge/center
 controls have residuals below $3\times10^{-11}$ in these runs. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/40f83b762e5fc69a206b49a82f51ba318db04119/tools/yang-mills/averaged_haar_importance_results.json}{recorded data}
+\href{https://github.com/godelclaw/MeTTapedia/blob/0ee48fc7651a87186ff05f32d7f88109422a7727/tools/yang-mills/averaged_haar_importance_results.json}{recorded data}
 retain source hashes, raw paired log weights and the lower-coupling checks.
 Observed effective sample sizes exceed $99.9\%$ at this coupling, but
 neither they nor these standard errors bound unsampled rare tails or
@@ -4061,7 +4102,7 @@ inverse-matrix estimate for the exact Haar tangent, rather than nonlinear
 conditional covariance decay or a curvature-relative entropy estimate.
 
 \paragraph{Local Gaussian entropy and summed spatial bounds.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/40f83b762e5fc69a206b49a82f51ba318db04119/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/0ee48fc7651a87186ff05f32d7f88109422a7727/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
 also control the matrix logarithm of the complete charged tangent. Write $A_J=U_\alpha+\gamma_J$ and
 \[
  \mathcal L_N(M)=\log(A_J)I-
@@ -4757,7 +4798,7 @@ theorem, not a supplied numerical certificate. Neither a uniform sign nor
 nonlinear finite-temperature relative errors follow from these identities.
 
 \paragraph{A positive-mode shortcut fails.}
-A separate \href{https://github.com/godelclaw/MeTTapedia/blob/40f83b762e5fc69a206b49a82f51ba318db04119/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
+A separate \href{https://github.com/godelclaw/MeTTapedia/blob/0ee48fc7651a87186ff05f32d7f88109422a7727/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
 continues the finite diagonal factor $F$ in $X=\cos k_0$, summing the time
 aliases with the finite Chebyshev resolvent and retaining every spatial
 alias. At $\alpha=4$, $J=3$ and exact rational transverse angles
@@ -5159,7 +5200,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/40f83b762e5fc69a206b49a82f51ba318db04119/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{40f83b762}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/0ee48fc7651a87186ff05f32d7f88109422a7727/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{0ee48fc76}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -5193,7 +5234,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/40f83b762e5fc69a206b49a82f51ba318db04119/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/0ee48fc7651a87186ff05f32d7f88109422a7727/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -5349,7 +5390,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/40f83b762e5fc69a206b49a82f51ba318db04119/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/0ee48fc7651a87186ff05f32d7f88109422a7727/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -5792,6 +5833,12 @@ signed correction. \ymlean{SU2WilsonAveragedCoherence} proves
 \path{correction_scaled_limit}, \path{quartic_scaled_limit} and
 \path{no_uniform_quartic_payment}. The obstruction packet retains every
 volume, radius and center-regularity quantifier; it supplies no cheap history.
+The same module proves \path{reflection_mean_normSq_defect},
+\path{smallReflection_scaled_limit} and
+\path{exists_small_reflection_defect}, including the ordinary link-reflection
+involution. Theorem~\ref{thm:averaged-reflection-defect} rules out pointwise
+reflection covariance of this ordered mean, even with endpoint frames;
+generated-measure reflection positivity remains a separate question.
 The critical extension is in \ymlean{WilsonCovariantEnergy},
 \ymlean{WilsonLatticeSobolev}, \ymlean{WilsonCovariantSobolev} and
 \ymlean{SU2WilsonAveragedStability}. Its principal statements are
@@ -5863,7 +5910,7 @@ trace-order and quotient certificates.
 
 The targeted leaves, Yang--Mills aggregate and
 \path{ProofStateRegression} build successfully. The exhaustive audit
-inspected $10757$ originating declarations in one hundred and nine modules,
+inspected $10801$ originating declarations in one hundred and nine modules,
 including the actual normalized kernel and histories, classical costs,
 Fourier/Schur and diagonal propagator recursions, the harmonic reference,
 finite-range added noise, exact cyclic temporal residues, uniform conditional
@@ -5881,6 +5928,7 @@ signed non-Abelian plaquette cubics and global quartic errors, their
 original-history remainder estimate in terms of actual eighth moments,
 all-order actual forward-kernel mismatch moments and selected noise patterns,
 local initial-Wilson coherence sources and gauge-relative eighth moments,
+the exact small-field reflection defect of the coordinate-ordered mean,
 movable seams, \path{ProofState} and \path{ProofStateRegression}.
 The recursive axiom union is exactly
 \path{propext}, \path{Classical.choice} and \path{Quot.sound}.
@@ -5909,7 +5957,10 @@ normalizations from the original anchored block. The new full-cell
 four-dimensional link-angle comparison is independently proved; no
 constants are imported. Balaban's four-dimensional
 small-field programme \cite{balaban} motivates the nonlinear analysis but
-does not discharge its remainder or large-field hypotheses here. Benzi,
+does not discharge its remainder or large-field hypotheses here. Its
+shortest-contour permutation averages (printed pp.~252--254) differ from
+our fixed connector order; lattice Euclidean invariance is not imported.
+Benzi,
 Boito and Razouk \cite{benzi} study spectral-projector decay for Hermitian
 families with bounded spectra, controlled sparsity and a stable gap; our
 finite-propagation and approximation estimates are independently proved.
@@ -7266,7 +7317,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/40f83b762e5fc69a206b49a82f51ba318db04119/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/0ee48fc7651a87186ff05f32d7f88109422a7727/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.
