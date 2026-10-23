@@ -68,3 +68,4 @@ import Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge
 import Mettapedia.Analysis.LatticeGaugeResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonGaugeAverage
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedThermalResponse
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedResponseBounds

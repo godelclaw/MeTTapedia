@@ -2891,6 +2891,29 @@ The packet is `currentYangMillsAveragedRelativeEntropy_packet`.
 These exact identities supply neither the required positive susceptibility
 bound nor a nonlinear barrier or a uniform coupling threshold.
 
+[SU2WilsonAveragedResponseBounds.lean](SU2WilsonAveragedResponseBounds.lean)
+proves upper bounds under that same full physical-history law. For every
+`s=alpha*beta>=0`, every volume and finite depth, real retained-link
+profile `a` and angle `t`,
+`G(exp(i*t*a))<=s*sum_l(1-cos(t*a_l))` and
+`d²G(exp(i*t*a))/dt²<=s*sum_l a_l²`. Internal colour conjugation pays
+the odd source before estimation; the score covariance retains its
+negative sign. The fields integrated out remain unrestricted SU(2).
+The exact gauge identity permits replacing `a` by `a+gradient(phi)` in
+the first upper envelope. This link-mass bound is not a proved spatial
+curvature norm or a positive lower reserve.
+
+For arbitrary retained SU(2) backgrounds `V,B`, the same module proves
+`P_V=(P_B).tilted(X(V,B))` and finite genuine relative entropy, with
+`G(V)-G(B)=-E_B X(V,B)-KL(P_B||P_V)`. A finite gauge transformation
+gives exact cancellation between this source mean and entropy. Thus a
+proposed lower barrier `G(V)>=c` is equivalent to
+`KL(P_1||P_V)<=-E_1 X(V,1)-c`; this equivalence does not estimate the
+remaining entropy gap. The reusable measure-theoretic identity is in
+[ExponentialTiltEntropy.lean](../../ProbabilityTheory/ExponentialTiltEntropy.lean).
+It requires integrability of the source and its exponential, proved here
+by compactness and continuity of the actual finite-volume histories.
+
 The same relative-response module now supplies independent compatible
 flat-reference coordinates at arbitrary actual retained fields.
 `relativeDensity_eq_freeReferenceIntegral` and
