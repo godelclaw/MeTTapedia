@@ -80,6 +80,25 @@ would supply the existing continuation consumers on both domains.
 This payment is **open** for general reciprocal three-dimensional
 interactions. The conditional geometric theorem below remains separate.
 
+The [critical source-storage test](labs/smoothed_source_correction.py)
+checks one proposed correction using `V=||Λ^(−3/2)N(u)||₂²`.
+It cancels the positive `Y` term, but creates a nonlinear source-production
+bill. At the same actual finite-amplitude three-dimensional datum where
+`R_c+M` decreases, the corrected stock increases strongly. Its finite
+allowance contract differs by a terminal source term; that term must
+remain in the account. This correction has no automatic payment theorem.
+
+A weaker **analytic** target is a uniform original-data bound on the
+critical storage itself. Coercivity then bounds the strong spatial
+`L³` norm. In the whole space, original local Sobolev control and
+[Tao's quantitative endpoint theorem](https://arxiv.org/abs/1908.04958)
+give a finite BKM bound from these constants. This route can use the
+entire viscous allowance instead of proving a strict unused margin.
+The periodic case requires its own local endpoint transfer; the
+whole-space theorem cannot be applied to a periodic lift of infinite
+`L³(R³)` norm. These endpoint adapters are not part of the current Lean
+audit. The required original-data critical storage bound remains open.
+
 ## Earlier frozen-parent forecast and its benchmarks
 
 The earlier all-amplitude candidate is the complete viscous forecast
