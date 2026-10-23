@@ -1642,10 +1642,36 @@ At every fixed finite beta, the mass of the global product small-field
 chart tends to zero with volume, allowing arbitrary retained backgrounds
 and finite depth choices. In particular this covers the local Hessian
 chart above. Thus global chart concentration cannot transfer that local
-theorem to the full law. This does not refute the averaged kernel or give
-a useful upper bound on a local bad-region probability. Local bad-region control
+theorem to the full law. This chart-mass obstruction does not refute the
+averaged kernel or give a local bad-region upper bound. Nonquiet interfaces
 and signed curvature-relative entropy remain open. The packet is
 `currentYangMillsAveragedFiniteEnergy_packet`.
+
+The same module now pays actual forward-kernel noise without a chart
+condition. With `D=norm(q)-pairing(v,q)`, for all `s>=0`, every center
+including zero, and `0<=t<=1/2`, its exact normalized Haar law satisfies
+`E exp(t*s*D) <= exp(16*t)` and
+`E (s*D)^k <= k!*exp(8)*2^k`. Under every positive current fine prior,
+selected-link mismatch patterns have probability at most
+`exp((8-s*delta/2)*selected.card)`. Every field-dependent normalizer and
+generated interaction remains. These are forward estimates, with the
+retained field integrated under its generated law.
+
+For the original full Wilson starting family, at most 256 local physical
+plaquettes pay the actual path-mean defect with coefficient 256. Write
+`c=TreeGauge.jointSourceScale/256`, `P=Periodic.partitionCost` and
+`C_k=k!*exp(256*P)/c^k`. The module proves
+`E (beta*meanDefect)^k <= C_k`, at all positive beta, before volume and link.
+For the actual joint kernel with `s=4*beta`, it then proves
+`E (beta*norm(quaternion(V_l)-quaternion(blockField(U)_l))^2)^4`
+`<= 3072*exp(8)+2048*C_4`. This genuine group-valued relative fluctuation
+is gauge invariant. Its two-link reference is used only to measure the
+fluctuation; the implementing map remains the full sixteen-path kernel.
+A local incoherent center has probability at most
+`exp(256*P-c*beta*delta)` when its mean norm is at most `1-delta`.
+Propagation of the coherence source through generated priors, reverse
+fixed-retained fluctuations, nonquiet interfaces and the signed reserve
+are separate obligations. No all-depth nonlinear contract follows.
 
 [SU2WilsonAveragedSmallFieldVariance.lean](SU2WilsonAveragedSmallFieldVariance.lean)
 proves dimension-independent nonlinear variance for the actual averaged-Haar
