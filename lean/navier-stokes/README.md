@@ -126,6 +126,36 @@ actual unforced three-dimensional example also shows that pressure can
 increase the critical reserve despite its full geometric costs. These
 are analytic estimates and exact checks, not new Lean-certified results.
 
+The [coarse-parent pressure estimate](labs/coarse_parent_pressure.py)
+pays another entire class of interactions. With the original heat filter
+`H_ell=exp(ell²Δ)`, write `U=H_ell u` and `v=u−U`. Incompressibility gives
+`∇P(U,v)=−(I−Π)((v·∇)U)` for the full bilinear pressure: only the smoothed
+parent is differentiated. The classical `L³` projection bound and original
+energy therefore bound the mixed pressure work by `C₁R`, uniformly over
+all fine frequencies and all actual solution prefixes. Together with the
+coarse pressure and full smooth output, this gives
+`R′+D≤C₀+C₁R+W[(I−H_ell)P(v,v)]`, where `C₀,C₁` depend only on the
+original data, viscosity and fixed filter. No geometric dissipation has
+been spent on these bounds.
+
+The original fine-pressure heat forecast also has a finite allowance
+from the full initial datum. After subtracting that forecast, the remaining
+pressure memory starts at zero but has the actual source
+`(I−H_ell)[P(v,N_v)+P(N_v,v)−2ν∑ⱼP(∂ⱼv,∂ⱼv)]`,
+where `N_v=(I−H_ell)N(u)`, **not** `N(v)`. Its exact heat/adjoint pairing
+retains shared phases and inherited memory. A finite original-data bound
+on its signed work minus the available dissipation remains open; the
+future-dependent adjoint is not itself such a bound.
+
+The additive smooth part of the fine equation has uniform original-data
+spatial analyticity bounds, but its other interaction terms still depend
+on `v`. This does not automatically transfer a forced-fluid exclusion.
+Parabolic concentration leaves the full original pressure-renewal problem
+in the fine remainder and makes the coarse discount ineffective. Thus the
+completed coarse-parent payment is a component, not an easier replacement
+for the missing arbitrary-data estimate. The new results are analytic
+estimates with exact Fourier checks, not newly Lean-certified theorems.
+
 ## Earlier frozen-parent forecast and its benchmarks
 
 The earlier all-amplitude candidate is the complete viscous forecast
