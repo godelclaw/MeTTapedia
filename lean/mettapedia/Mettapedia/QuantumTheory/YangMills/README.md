@@ -1707,6 +1707,25 @@ failure of its signed reserve. It shows that the comparison needs controlled
 local gauge-invariant interaction data or another proved cancellation;
 linear Ward identities and local row estimates alone do not suffice.
 
+[WilsonGaugeAverage.lean](WilsonGaugeAverage.lean) supplies a norm-preserving
+gauge completion of supported interactions. Product-Haar averaging preserves
+each support, Haar centering and the exact reconstructed density, including
+its separate invariant reference and vacuum. Arbitrary nonnegative support
+weights retain their interaction budgets, including spatial tree weights.
+Gauge-invariant field regulators retain the same bounds. At every prescribed
+order, ordered left-rotation finite differences keep the same coefficient,
+with all frames conjugated and repeated links retained. The constant is one,
+before volume, support weights or order.
+
+`chain_reconstruction_average` applies the construction to the actual
+normalized averaged SU(2) chain, conditional on a supplied decomposition;
+`wilsonRegulator_gauge` supplies physical plaquette regulators. The module
+does not prove existence or smallness of the needed generated decomposition,
+a derivative dictionary, or the nonlinear signed reserve. It removes a
+potential loss from enforcing termwise gauge invariance. An extraction
+condition imposed only on the Taylor jet at identity need not survive;
+gauge-compatible extraction requires its own proof.
+
 [SU2WilsonAveragedSmallFieldVariance.lean](SU2WilsonAveragedSmallFieldVariance.lean)
 proves dimension-independent nonlinear variance for the actual averaged-Haar
 posterior conditioned to its small product chart. Multivariate C2 regularity
