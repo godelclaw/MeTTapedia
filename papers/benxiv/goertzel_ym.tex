@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/38153f5ececaeb827af2bc84eb4cef7193c914d6/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/38153f5ececaeb827af2bc84eb4cef7193c914d6/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/86e922c0331d5912e4d458a6d4764945d8e72065/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/86e922c0331d5912e4d458a6d4764945d8e72065/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -2507,6 +2507,48 @@ fails reflection positivity or that the averaged-block attack fails.
 A generated-law chessboard estimate needs a separate measure-level proof
 or a controlled replacement argument.
 
+\paragraph{Linear gauge cancellation does not pay a relative error.}
+The signed comparison must control an error relative to curvature energy,
+not merely in a local link norm. An independent Fourier calibration makes
+the distinction precise. For four unit phases $z_\mu$, put
+$b_\mu=(1+\bar z_\mu)/2$, $c_\mu=(z_\mu-\bar z_\mu)/2$ and
+$T(z)=B^*C(z)B$, where $B=\operatorname{diag}(b_\mu)$ and $C$ is the
+central curl matrix on directions $0,1,2$, with its fourth row and column
+zero.
+
+\begin{theorem}[A local linear gauge calibration; Lean]
+\label{thm:linear-ward-calibration}
+The Hermitian Laurent matrix $T$ satisfies
+\[
+ T(z)(z-1)=0,\qquad T(1)=0,\qquad
+ T(z^{-1})=\overline{T(z)}.
+\]
+Its explicit real Laurent stencil has displacements of $\ell^1$ length
+at most three and weighted coefficient budget at most $2e^{3\eta}$ per
+row, for every $\eta\geq0$ before torus size or phases are chosen.
+For $L=n+3$, $\theta=2\pi/L$, $z=(e^{i\theta},1,1,1)$ and
+$v=(0,1,i,0)$, all phases have period $L$ and
+\[
+ \operatorname{Re}(v^*T(z)v)=2\sin\theta,\qquad
+ \mathcal M(z,v):=\sum_{\mu<\nu}
+       |(z_\mu-1)v_\nu-(z_\nu-1)v_\mu|^2=4(1-\cos\theta).
+\]
+For every $\varepsilon>0$ and $K\geq0$, some $n$ satisfies
+$K\mathcal M(z,v)<\varepsilon\operatorname{Re}(v^*T(z)v)$.
+\end{theorem}
+
+This is an indefinite Abelian Laurent-symbol calibration. The formal
+statement proves the stencil and the valid torus-phase inequality; it does
+not identify a real-space generated SU(2) interaction or show failure of
+its susceptibility reserve. Related first-order Abelian kernels occur on
+the infinite three-dimensional lattice \cite{berruto-lattice-cs}; their
+physical Euclidean Chern--Simons term is imaginary, unlike this independent
+real quadratic error. The calibration rules out a proposed implication
+from small local rows and the linear Ward identity alone. Controlled local
+gauge-invariant interaction data, or another proved first-moment
+cancellation, must supply additional information. The actual generated-law
+relative estimate remains unpaid.
+
 \paragraph{Variance under the actual small-field conditional kernels.}
 The local Hessian does give nonlinear fluctuation control after the
 conditioning is stated explicitly. Let $\lambda_{J,\beta,V,r}$ have density
@@ -3024,7 +3066,7 @@ $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/38153f5ececaeb827af2bc84eb4cef7193c914d6/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/86e922c0331d5912e4d458a6d4764945d8e72065/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -3059,7 +3101,7 @@ classical history nor a uniform finite-temperature theorem. The source
 and adjacent result file give the complete calculation and its scope.
 
 The separate
-\href{https://github.com/godelclaw/MeTTapedia/blob/38153f5ececaeb827af2bc84eb4cef7193c914d6/tools/yang-mills/averaged_haar_importance.py}{Haar importance diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/86e922c0331d5912e4d458a6d4764945d8e72065/tools/yang-mills/averaged_haar_importance.py}{Haar importance diagnostic}
 uses the complete coupled Gaussian proposal and evaluates the actual
 nonlinear history cost, all normalizers and the variable exponential-chart
 Haar Jacobian. Two independent seeds give the following fixed-volume
@@ -3077,7 +3119,7 @@ Side & Depth & $\alpha$ & Gaussian $D$ & Estimated $G$ & Pairs \\
 Errors are one paired delta-method standard error, with antithetic pairs
 as the independent samples. Gaussian energy and nonlinear gauge/center
 controls have residuals below $3\times10^{-11}$ in these runs. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/38153f5ececaeb827af2bc84eb4cef7193c914d6/tools/yang-mills/averaged_haar_importance_results.json}{recorded data}
+\href{https://github.com/godelclaw/MeTTapedia/blob/86e922c0331d5912e4d458a6d4764945d8e72065/tools/yang-mills/averaged_haar_importance_results.json}{recorded data}
 retain source hashes, raw paired log weights and the lower-coupling checks.
 Observed effective sample sizes exceed $99.9\%$ at this coupling, but
 neither they nor these standard errors bound unsampled rare tails or
@@ -4149,7 +4191,7 @@ inverse-matrix estimate for the exact Haar tangent, rather than nonlinear
 conditional covariance decay or a curvature-relative entropy estimate.
 
 \paragraph{Local Gaussian entropy and summed spatial bounds.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/38153f5ececaeb827af2bc84eb4cef7193c914d6/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/86e922c0331d5912e4d458a6d4764945d8e72065/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
 also control the matrix logarithm of the complete charged tangent. Write $A_J=U_\alpha+\gamma_J$ and
 \[
  \mathcal L_N(M)=\log(A_J)I-
@@ -4845,7 +4887,7 @@ theorem, not a supplied numerical certificate. Neither a uniform sign nor
 nonlinear finite-temperature relative errors follow from these identities.
 
 \paragraph{A positive-mode shortcut fails.}
-A separate \href{https://github.com/godelclaw/MeTTapedia/blob/38153f5ececaeb827af2bc84eb4cef7193c914d6/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
+A separate \href{https://github.com/godelclaw/MeTTapedia/blob/86e922c0331d5912e4d458a6d4764945d8e72065/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
 continues the finite diagonal factor $F$ in $X=\cos k_0$, summing the time
 aliases with the finite Chebyshev resolvent and retaining every spatial
 alias. At $\alpha=4$, $J=3$ and exact rational transverse angles
@@ -5247,7 +5289,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/38153f5ececaeb827af2bc84eb4cef7193c914d6/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{38153f5ec}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/86e922c0331d5912e4d458a6d4764945d8e72065/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{86e922c03}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -5281,7 +5323,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/38153f5ececaeb827af2bc84eb4cef7193c914d6/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/86e922c0331d5912e4d458a6d4764945d8e72065/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -5437,7 +5479,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/38153f5ececaeb827af2bc84eb4cef7193c914d6/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/86e922c0331d5912e4d458a6d4764945d8e72065/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -5895,6 +5937,13 @@ The same module proves \path{reflection_mean_normSq_defect},
 involution. Theorem~\ref{thm:averaged-reflection-defect} rules out pointwise
 reflection covariance of this ordered mean, even with endpoint frames;
 generated-measure reflection positivity remains a separate question.
+The independent
+\href{https://github.com/godelclaw/MeTTapedia/blob/86e922c0331d5912e4d458a6d4764945d8e72065/lean/mettapedia/Mettapedia/Analysis/LatticeGaugeResponse.lean}{\path{LatticeGaugeResponse}}
+proves \path{response_gradient}, \path{response_stencil},
+\path{weightedStencilRow_le} and
+\path{no_uniform_small_maxwell_relative_bound}.
+Their scope is Theorem~\ref{thm:linear-ward-calibration}, an Abelian
+Fourier calibration rather than an actual generated-law counterexample.
 The critical extension is in \ymlean{WilsonCovariantEnergy},
 \ymlean{WilsonLatticeSobolev}, \ymlean{WilsonCovariantSobolev} and
 \ymlean{SU2WilsonAveragedStability}. Its principal statements are
@@ -5966,7 +6015,7 @@ trace-order and quotient certificates.
 
 The targeted leaves, Yang--Mills aggregate and
 \path{ProofStateRegression} build successfully. The exhaustive audit
-inspected $10827$ originating declarations in one hundred and nine modules,
+inspected $10911$ originating declarations in one hundred and ten modules,
 including the actual normalized kernel and histories, classical costs,
 Fourier/Schur and diagonal propagator recursions, the harmonic reference,
 finite-range added noise, exact cyclic temporal residues, uniform conditional
@@ -5986,6 +6035,7 @@ all-order actual forward-kernel mismatch moments and selected noise patterns,
 local initial-Wilson coherence sources and gauge-relative eighth moments,
 their simultaneous selected-set sources and initial bad-pattern tails,
 the exact small-field reflection defect of the coordinate-ordered mean,
+the finite-Laurent linear gauge calibration,
 movable seams, \path{ProofState} and \path{ProofStateRegression}.
 The recursive axiom union is exactly
 \path{propext}, \path{Classical.choice} and \path{Quot.sound}.
@@ -6157,6 +6207,12 @@ Sections~9--10. \url{https://arxiv.org/abs/1602.01222v6}.
 \bibitem{dimock} J.~Dimock, \emph{Covariant Axial Gauge},
 Letters in Mathematical Physics \textbf{105} (2015), 959--987.
 \url{https://arxiv.org/abs/1410.2798}.
+\bibitem{berruto-lattice-cs}
+F.~Berruto, M.~C.~Diamantini and P.~Sodano,
+\emph{On Pure Lattice Chern--Simons Gauge Theories},
+arXiv:hep-th/0004203v3 (2000).
+\url{https://arxiv.org/abs/hep-th/0004203v3}.
+
 \bibitem{balaban} T.~Balaban, \emph{Renormalization group approach to lattice
 gauge field theories. I. Generation of effective actions in a small field
 approximation and a coupling constant renormalization in four dimensions},
@@ -7374,7 +7430,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/38153f5ececaeb827af2bc84eb4cef7193c914d6/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/86e922c0331d5912e4d458a6d4764945d8e72065/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.
