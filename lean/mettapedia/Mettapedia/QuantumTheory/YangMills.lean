@@ -67,3 +67,4 @@ import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedConditionalLocality
 import Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge
 import Mettapedia.Analysis.LatticeGaugeResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonGaugeAverage
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedThermalResponse

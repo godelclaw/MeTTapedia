@@ -1694,6 +1694,24 @@ are unrestricted starting-law probabilities, with every field-dependent
 kernel normalizer retained. They neither condition on a fixed retained
 field or exterior nor propagate the coherence source to a generated prior.
 
+[SU2WilsonAveragedThermalResponse.lean](SU2WilsonAveragedThermalResponse.lean)
+computes the actual ordered four-link Haar moment and pays its leading
+thermal correction. Write `q_i=mean(U,linkAt(p,i))`,
+`r_i=max(norm(q_i),1/2)`,
+`c=Re(product4(oriented(q_i/r_i)))` and `R=sum_i 1/r_i`.
+For every `beta>=1/4` and positive continuous current fine prior `W`,
+with the implementing calibration `s=4*beta`,
+`calibrated_thermal_error` proves
+`abs(beta*E_generated(phi_p)-beta*E_W(1-c+3*R*c/(8*beta)))`
+`<=512/beta+16*beta*Pr_W(exists i, norm(q_i)<1/2)`.
+The constants precede volume, the plaquette and the prior. All
+center-dependent normalizers remain. The clipped quaternions define an
+observable counterterm, not a replacement block or density; its leading
+normalized thermal term is `3/2` at the flat fine field.
+The bad-center probability is explicit and is not propagated here.
+The result concerns a fresh coarse plaquette under forward integration,
+not an original finest mark or a reverse fixed-retained covariance reserve.
+
 [LatticeGaugeResponse.lean](../../Analysis/LatticeGaugeResponse.lean) gives
 an independent Abelian Fourier calibration of a proposed relative-error
 estimate. Its four-component Hermitian Laurent response annihilates forward
