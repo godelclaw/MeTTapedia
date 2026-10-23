@@ -4,7 +4,7 @@ import Mathlib.Algebra.Polynomial.Div
 import Mathlib.Algebra.Polynomial.Eval.Coeff
 import Mathlib.Topology.Algebra.Polynomial
 /-!
-# A quartic-only obstruction for the averaged Wilson block
+# Coherence obstructions for the coordinate-ordered averaged Wilson block
 
 An explicit SU(2) field on the even fine torus alternates in the third
 coordinate. Its actual sixteen coordinate-ordered common-endpoint paths
@@ -29,6 +29,16 @@ cheap integration history and does not refute depth-uniform nonlinear
 stability. Spatial curvature differences or coupled lower-field data can
 still contribute to the correction. No estimate for the identity-normalized
 integrated generated density is asserted here.
+
+The final section tests ordinary site reflection in the second coordinate,
+with inversion of reversed normal links. For an actual unit-quaternion
+family, the squared norm of the direction-zero path mean changes by
+`4 * c^5 * s^5`. Its rational small-field specialization has leading
+coefficient `128 * t^5`. In every volume the fine links can be arbitrarily
+close to the identity while no endpoint gauge frames repair this defect.
+Thus this ordered mean does not intertwine that reflection pointwise.
+This is not a failure of reflection positivity of an integrated generated
+measure: that property would require a separate measure-level argument.
 -/
 
 set_option autoImplicit false
@@ -934,5 +944,182 @@ theorem no_uniform_quartic_payment (n : ℕ) (K δ : ℝ) (hδ : 0<δ) :
   rw [quartic_stereo_factor]
   unfold quarticCoefficient at hscaled
   nlinarith only [hscaled,hd]
+
+/-! ## Site reflection of the ordered path mean -/
+
+open SU2WilsonAveragedKernel (frame)
+
+section ReflectionGeometry
+variable {E : Type*} [Group E]
+
+/-- Site reflection in coordinate one (the second coordinate). -/
+def reflectSecondSite {n : ℕ} (x : Site 4 n) : Site 4 n:=Function.update x 1 (-x 1)
+
+lemma reflectSecondSite_involutive {n : ℕ} (x : Site 4 n) :
+    reflectSecondSite (reflectSecondSite x)=x := by
+  ext i
+  by_cases hi : i=1 <;> simp [reflectSecondSite,hi]
+
+lemma reflectSecondSite_sub_step {n : ℕ} (x : Site 4 n) :
+    reflectSecondSite (x-step 1)=reflectSecondSite x+step 1 := by
+  ext i
+  by_cases hi : i=1
+  · simp [reflectSecondSite,hi,step]
+    ring
+  · simp [reflectSecondSite,hi,step]
+
+/-- Tangential links reflect directly; normal links reverse and invert. -/
+def reflectSecond {n : ℕ} (U : Link 4 n → E) : Link 4 n → E:=fun l=>
+  if l.2=1 then (U (reflectSecondSite l.1-step 1,l.2))⁻¹ else U (reflectSecondSite l.1,l.2)
+
+lemma reflectSecond_involutive {n : ℕ} (U : Link 4 n → E) :
+    reflectSecond (reflectSecond U)=U := by
+  ext l
+  rcases l with ⟨x,μ⟩
+  by_cases hl : μ=1 <;>
+    simp [reflectSecond,hl,reflectSecondSite_sub_step,reflectSecondSite_involutive]
+
+lemma reflectSecond_alias (n : ℕ) (X Y : Fin 2 → E) :
+    reflectSecond (aliasField n X Y)=aliasField n X (fun b=>(Y b)⁻¹) := by
+  funext l
+  rcases l with ⟨x,μ⟩
+  fin_cases μ <;>
+    simp [reflectSecond,reflectSecondSite,aliasField,parity,step]
+
+end ReflectionGeometry
+
+/-- The K-axis unit quaternion in the reflection witness. -/
+def reflectionThird (c s : ℝ) (h : c^2+s^2=1) : SU2:=
+  unitOfNormSq (⟨c,0,0,s⟩ : ℍ) (by simpa only [Quaternion.normSq_def',zero_pow (by decide : 2≠0),add_zero,zero_add] using h)
+
+/-- An actual even-torus field whose ordered mean fails reflection covariance. -/
+def reflectionField (n : ℕ) (c s : ℝ) (h : c^2+s^2=1) : Link 4 (doubleIndex n) → SU2:=
+  aliasField n ![unitPair c s 0 (by simpa using h),reflectionThird c s h]
+    (fun _=>unitPair c 0 s (by simpa using h))
+
+/-- The exact defect retains all sixteen paths and their connector order. -/
+theorem reflection_mean_normSq_defect (n : ℕ) (c s : ℝ) (h : c^2+s^2=1) (x : Site 4 n) :
+    Quaternion.normSq (mean (reflectionField n c s h) (x,0))-
+      Quaternion.normSq (mean (reflectSecond (reflectionField n c s h)) (x,0))=4*c^5*s^5 := by
+  unfold reflectionField
+  rw [reflectSecond_alias,mean_alias_zero,mean_alias_zero]
+  simp only [Matrix.cons_val_zero,Matrix.cons_val_one,frameAverage,pow_two,quaternion_mul,
+    SU2WilsonAveragedLinearization.quaternion_inv_star,
+    quaternion_unitPair,reflectionThird,quaternion_unitOfNormSq]
+  simp only [Quaternion.normSq_def',
+    Quaternion.re_mul,Quaternion.imI_mul,Quaternion.imJ_mul,Quaternion.imK_mul,
+    Quaternion.re_smul,Quaternion.imI_smul,Quaternion.imJ_smul,Quaternion.imK_smul,
+    Quaternion.re_add,Quaternion.imI_add,Quaternion.imJ_add,Quaternion.imK_add,
+    Quaternion.re_star,Quaternion.imI_star,Quaternion.imJ_star,Quaternion.imK_star]
+  norm_num only [smul_eq_mul,mul_zero,zero_mul,add_zero,zero_add,neg_zero] at *
+  linear_combination (-2*c^3*s^5)*h
+
+/-- The coarse link at the origin is fixed by reflection, but no endpoint
+    gauge frames repair the changed norm of its path mean. -/
+theorem reflection_mean_not_endpoint_frame (n : ℕ) (c s : ℝ) (h : c^2+s^2=1)
+    (hc : 0<c) (hs : 0<s) (a b : SU2) :
+    mean (reflectSecond (reflectionField n c s h)) (0,0)≠
+      frame a b (mean (reflectionField n c s h) (0,0)) := by
+  intro he
+  have hn:=congrArg (fun q : ℍ=>‖q‖) he
+  rw [(frame a b).norm_map] at hn
+  have hsq : Quaternion.normSq (mean (reflectSecond (reflectionField n c s h)) (0,0))=
+      Quaternion.normSq (mean (reflectionField n c s h) (0,0)) := by
+    rw [Quaternion.normSq_eq_norm_mul_self,Quaternion.normSq_eq_norm_mul_self,hn]
+  have hd:=reflection_mean_normSq_defect n c s h 0
+  rw [hsq,sub_self] at hd
+  have hp : 0<4*c^5*s^5:=mul_pos (mul_pos (by norm_num) (pow_pos hc 5)) (pow_pos hs 5)
+  linarith only [hd,hp]
+
+lemma reflectionField_chord_sq_le (n : ℕ) (c s : ℝ) (h : c^2+s^2=1)
+    (e : Link 4 (doubleIndex n)) :
+    ‖quaternion (reflectionField n c s h e)-1‖^2≤2*(1-c) := by
+  have hc : c≤1:=by nlinarith only [sq_nonneg (c-1),sq_nonneg s,h]
+  rw [norm_quaternion_sub_one_sq,Thermal.potential_eq,scalar_eq_quaternion_re]
+  rcases e with ⟨x,μ⟩
+  fin_cases μ <;>
+    simp [reflectionField,aliasField,quaternion_one,
+      QuaternionAlgebra.re_one]
+  · generalize parity x 2=i
+    fin_cases i <;> simp [quaternion_unitPair,reflectionThird,quaternion_unitOfNormSq]
+  · simp [quaternion_unitPair]
+  · linarith only [hc]
+  · linarith only [hc]
+
+/-- Rational circle coordinate for the reflection witness. -/
+def reflectionCos (t : ℝ) : ℝ:=(1-t^2)/(1+t^2)
+/-- Rational circle coordinate for the reflection witness. -/
+def reflectionSin (t : ℝ) : ℝ:=2*t/(1+t^2)
+
+lemma reflection_unit (t : ℝ) : reflectionCos t^2+reflectionSin t^2=1 := by
+  unfold reflectionCos reflectionSin
+  have h : 1+t^2≠0:=ne_of_gt (by positivity)
+  field_simp
+  ring
+
+/-- A reflection witness with every fine-link chord at most `2 * |t|`. -/
+def smallReflectionField (n : ℕ) (t : ℝ) : Link 4 (doubleIndex n) → SU2:=
+  reflectionField n (reflectionCos t) (reflectionSin t) (reflection_unit t)
+
+theorem smallReflection_normSq_defect (n : ℕ) (t : ℝ) (x : Site 4 n) :
+    Quaternion.normSq (mean (smallReflectionField n t) (x,0))-
+      Quaternion.normSq (mean (reflectSecond (smallReflectionField n t)) (x,0))=
+        128*t^5*(1-t^2)^5/(1+t^2)^10 := by
+  rw [smallReflectionField,reflection_mean_normSq_defect]
+  unfold reflectionCos reflectionSin
+  field_simp
+  ring
+
+/-- This family has a nonzero fifth-order squared-norm defect. -/
+theorem smallReflection_scaled_limit (n : ℕ) (x : Site 4 n) :
+    Tendsto (fun t : ℝ=>
+      (Quaternion.normSq (mean (smallReflectionField n t) (x,0))-
+        Quaternion.normSq (mean (reflectSecond (smallReflectionField n t)) (x,0)))/t^5)
+      (𝓝[≠] 0) (𝓝 128) := by
+  have hcoef : Continuous (fun t : ℝ=>128*(1-t^2)^5/(1+t^2)^10) :=
+    (by fun_prop : Continuous (fun t : ℝ=>128*(1-t^2)^5)).div
+      (by fun_prop) (fun t=>pow_ne_zero _ (ne_of_gt (by positivity)))
+  have ht : Tendsto (fun t : ℝ=>128*(1-t^2)^5/(1+t^2)^10)
+      (𝓝[≠] 0) (𝓝 128) := by
+    simpa using (hcoef.tendsto 0).mono_left (show 𝓝[≠] (0:ℝ)≤𝓝 0 from inf_le_left)
+  apply ht.congr'
+  filter_upwards [self_mem_nhdsWithin] with t ht0
+  have hne : t≠0:=ht0
+  rw [smallReflection_normSq_defect]
+  field_simp
+
+lemma smallReflection_chord_le (n : ℕ) {t : ℝ} (ht : 0≤t)
+    (e : Link 4 (doubleIndex n)) : ‖quaternion (smallReflectionField n t e)-1‖≤2*t := by
+  have h:=reflectionField_chord_sq_le n (reflectionCos t) (reflectionSin t) (reflection_unit t) e
+  have he : 2*(1-reflectionCos t)=4*t^2/(1+t^2) := by
+    unfold reflectionCos
+    field_simp
+    ring
+  rw [he] at h
+  have hb : 4*t^2/(1+t^2)≤4*t^2:=div_le_self (by positivity) (by nlinarith only [sq_nonneg t])
+  apply (sq_le_sq₀ (norm_nonneg _) (by positivity : 0≤2*t)).mp
+  simpa only [smallReflectionField,mul_pow,show (2:ℝ)^2=4 by norm_num] using h.trans hb
+
+/-- Direct reflection covariance fails in every neighborhood of the identity
+    field, even allowing arbitrary endpoint frames. This statement does not
+    assert failure of reflection positivity of an integrated measure. -/
+theorem exists_small_reflection_defect (n : ℕ) (δ : ℝ) (hδ : 0<δ) :
+    ∃ U : Link 4 (doubleIndex n) → SU2,
+      (∀e,‖quaternion (U e)-1‖<δ) ∧
+      ∀a b : SU2,mean (reflectSecond U) (0,0)≠frame a b (mean U (0,0)) := by
+  let t:=min (δ/4) (1/2:ℝ)
+  have ht : 0<t:=lt_min (by positivity) (by norm_num)
+  have ht2 : t≤(1/2:ℝ):=min_le_right _ _
+  have htsq : t^2≤(1/2:ℝ)^2:=(sq_le_sq₀ ht.le (by norm_num)).mpr ht2
+  have hc : 0<reflectionCos t:=div_pos (by nlinarith only [htsq]) (by positivity)
+  have hs : 0<reflectionSin t:=div_pos (mul_pos (by norm_num) ht) (by positivity)
+  refine ⟨smallReflectionField n t,?_,?_⟩
+  · intro e
+    apply (smallReflection_chord_le n ht.le e).trans_lt
+    have hsmall : t≤δ/4:=min_le_left _ _
+    linarith only [hsmall,hδ]
+  · exact reflection_mean_not_endpoint_frame n (reflectionCos t) (reflectionSin t)
+      (reflection_unit t) hc hs
+
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedCoherence

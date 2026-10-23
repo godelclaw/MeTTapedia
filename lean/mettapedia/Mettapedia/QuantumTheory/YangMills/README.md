@@ -1925,6 +1925,20 @@ history or depth-uniform stability result. The packets are
 `currentYangMillsAveragedForce_packet` and
 `currentYangMillsAveragedQuarticCorrectionObstruction_packet`.
 
+The same module tests site reflection in the second coordinate, reversing
+and inverting normal links. Its exact unit-quaternion family has a change
+`4*c^5*s^5` in the squared norm of the direction-zero ordered path mean.
+For `c=(1-t^2)/(1+t^2)` and `s=2*t/(1+t^2)`, the defect divided by `t^5`
+tends to 128. In every volume, every fine link can be arbitrarily close
+to the identity while no pair of endpoint gauge frames repairs the
+reflected mean at the fixed coarse link `(0,0)`.
+`reflection_mean_normSq_defect`, `smallReflection_scaled_limit` and
+`exists_small_reflection_defect` rule out direct pointwise reflection
+covariance of this coordinate-ordered mean. They do not decide reflection
+positivity of the integrated generated law. Transferring the starting
+Wilson chessboard bounds therefore still needs a measure-level proof or
+a separately controlled replacement argument.
+
 [WilsonCovariantEnergy.lean](WilsonCovariantEnergy.lean) retains the actual
 covariant Hodge identity, all twelve signed transport commutators, and the
 ordered Bianchi defect. With Q=sum_p V_p^2, its squared Bianchi defect is at
