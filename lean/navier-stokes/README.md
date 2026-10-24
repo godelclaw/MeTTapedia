@@ -340,6 +340,29 @@ directional correction alone does not establish that payment. These are
 analytic estimates with exact algebraic and full Fourier checks, not new
 Lean-certified results.
 
+The [geometric pressure-moderation test](labs/pressure_moderation_history.py)
+reuses [Tran–Yu's pressure-moderator method](https://doi.org/10.1088/0951-7715/29/10/2990)
+for the actual reserve density. Subtracting a function of `q` leaves its
+integrated pressure work unchanged. An explicit moderator gives an
+auxiliary reference drift bounded by `2ν|k|+√(νδ/2)` on every actual prefix,
+with the nonlinear reference flux retained in the density equation.
+Its residual pressure action vanishes on the entire periodic curl-eigenflow
+class. Bounded reference drift alone does not pay the remaining control;
+the representation retains the full unresolved NS pressure history.
+
+The complete physical envelope includes both pressure parents and the
+geometric derivative `K_k′(q)q_t`. At one fixed finite unforced datum, even
+the best scalar interpolation of the moderator has increasing action
+alongside an increasing critical reserve. Full elliptic and regularization
+remainders certify this assertion. It refutes automatic monotonicity from
+adding a nondecreasing action potential; positive bursts and finite signed
+history allowances remain possible. Spatially varying moderators also
+require a signed interface cost: dropping it predicts positive work on an
+exact regular ABC flow whose physical pressure work is zero. The residual
+action must be paid jointly with its compensating geometric square and
+sinks. That original-data history estimate remains **open**. These are
+analytic arguments with exact checks, not new Lean-certified results.
+
 ## Earlier frozen-parent forecast and its benchmarks
 
 The earlier all-amplitude candidate is the complete viscous forecast
