@@ -241,6 +241,24 @@ Inter-mode phases matter. These are analytic results with exact checks,
 not new Lean proofs. The full signed history bound, including both
 source tensors and their future response, remains open.
 
+The [first nonlinear return](labs/regenerated_parent_return.py) follows
+those generated modes back into eight originally occupied modes. A
+single phase change, preserving every per-mode polarization covariance,
+turns a depleting return into a reinforcing one; initial fine-pressure
+creation is positive in both flows. Their return channels have the same
+negative kinetic work on the original modal component.
+
+The calculation retains the full third NS/reference derivatives and both
+pressure responses. Original norm bounds and a complete time remainder
+give an explicitly bounded actual solution interval. This is an internal
+feedback channel, rather than a periodic state or a closed mode evolution.
+The whole physical critical reserve decreases throughout that same
+interval in both examples. Positive work in one return channel therefore
+does not establish net amplification. A global history estimate must
+retain the compensating pressure and diffusion contributions. These are
+analytic arguments with exact checks; the arbitrary-data payment remains
+open and no new Lean theorem is claimed.
+
 ## Earlier frozen-parent forecast and its benchmarks
 
 The earlier all-amplitude candidate is the complete viscous forecast
