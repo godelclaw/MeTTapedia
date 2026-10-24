@@ -183,6 +183,39 @@ Beltrami family, `g=p_N=0`. An arbitrary-data signed price for `p_N` remains
 open. Periodic tests use the conserved original-mean frame, and composition
 must carry both parent fields and inherited resources forward.
 
+The [internal-transport test](labs/advected_parent_pressure_price.py)
+shows that the analogous critical-size price for this joint heat forecast
+also fails. A smooth mean-zero surrounding shear locally carries a
+Beltrami pattern in opposite directions. The resulting actual unforced NS
+prefix generates new modes, while its principal effect is transport.
+Removing the global mean does not remove these local phase changes.
+
+The construction uses one fluid with the same initial datum throughout.
+An exact Fourier enclosure gives the signed transport coefficient; a full
+shear residual, a box-independent Fourier error estimate and BKM continuation
+transfer the reference to an actual NS prefix. The reference is not treated
+as a forced physical solution or a mixture of independently chosen patches.
+Finite cutoff, discount and positive original regularizers are retained.
+These are analytic PDE arguments with exact supporting checks, not new Lean
+proofs or numerical NS trajectories.
+
+The joint-pressure reconstruction and its original-data forecast allowance
+remain valid. What fails is the standalone `R₀` price for the untransported
+memory. Larger justified full-datum allowances and datum-selected cutoffs
+remain possible. A renewal cost must retain material phase information or
+price the additional resource explicitly; nonlinear mode generation alone
+does not identify dangerous amplification. The arbitrary-data signed
+history estimate remains open.
+
+A transport-aware linear reference has a positive original-data estimate.
+It follows the actual coarse drift and strain, retaining the actual smooth
+source. Its `H³` energy cancels pure transport and has an envelope fixed by
+the original datum, viscosity, filter and horizon. That envelope pays its
+whole reference-pressure contribution with a nonnegative remaining bank.
+The exact remaining source is `N(v)`, retaining all fine parents. Its signed
+history payment and the control of changing relative scales remain open;
+no replacement `R₀` price is assumed.
+
 ## Earlier frozen-parent forecast and its benchmarks
 
 The earlier all-amplitude candidate is the complete viscous forecast
