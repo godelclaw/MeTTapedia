@@ -279,6 +279,25 @@ replace the missing physical critical-cost estimate or its temporal Bellman
 obligations. These are analytic arguments and exact checks, not new Lean
 proofs or an arbitrary-data regularity theorem.
 
+The [directional pressure payment](labs/directional_pressure_payment.py)
+retains a joint geometric observation `L=b·u−a`, with its reference chosen
+from original data. The absolute value of its **signed pressure history**
+has an allowance from original kinetic energy and a linear critical-reserve
+cost on every actual prefix, on both domains. It includes the complete
+pressure, including fine/fine input pairs. A bounded directional-energy
+correction preserves nonnegativity and critical coercivity throughout
+all compatible continuations.
+
+An exact finite-amplitude three-dimensional test distinguishes this
+correction from adding pressure action: the uncorrected reserve and
+intrinsic pressure action both initially increase, while the joint
+correction decreases. Uniform bounds retain the entire elliptic and
+square-root remainders. The leading cancellation holds across the stated
+coherent family, including a transverse mode invisible to the leading
+pressure observations. Persistence of that geometry and payment of the
+remaining pressure-receiver defect are **open**. These are analytic
+arguments with exact checks, not a new Lean or arbitrary-data theorem.
+
 ## Earlier frozen-parent forecast and its benchmarks
 
 The earlier all-amplitude candidate is the complete viscous forecast
