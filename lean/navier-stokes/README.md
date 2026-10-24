@@ -433,6 +433,32 @@ obligations. The pressure bank, stochastic identification and new consumer
 assembly are analytic with exact checks, not new Lean-certified estimates
 or an arbitrary-data regularity theorem.
 
+The [material-observer deformation calculation](labs/material_observer_deformation.py)
+derives the exact strain and fractional commutator in that observer's
+evolution. Its stochastic spatial derivative retains the deformation
+Jacobian and geometric source on the same particle path. An actual
+zero-mean unforced three-dimensional history shows that this observer
+deformation can exceed its diffusion, even with the full regularized
+source and generated parents retained. Automatic damping of that term
+is therefore unavailable. The counterexample is local and does not refute
+a finite full-original-datum history allowance.
+
+The exact joint pressure--observer pairing cancels their common transport
+and diffusion. Its remaining material pressure source splits into a
+Riesz commutator, pressure turning and a viscous tensor product. The last
+term spends kinetic dissipation with a coefficient given by the observer
+tensor; that coefficient and the complete signed history remain **open**
+original-data obligations. The tensor reconstructs the mean-zero observer
+through its trace; it is not a nonnegative reserve.
+
+The established complete curl-eigenflow class calibrates the required
+cancellation: its signed pressure work is zero on every prefix, while the
+ABC geometric observer has a nonzero source. Separate norm bounds can
+overcharge this motion. Subsequent estimates must retain the actual
+pressure, observer, phases and continuation value together. These new
+identities and local-history arguments are analytic, supported by exact
+Fourier checks; no new Lean theorem or arbitrary-data payment is asserted.
+
 ## Earlier frozen-parent forecast and its benchmarks
 
 The earlier all-amplitude candidate is the complete viscous forecast
