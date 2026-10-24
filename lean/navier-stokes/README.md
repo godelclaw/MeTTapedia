@@ -156,6 +156,33 @@ completed coarse-parent payment is a component, not an easier replacement
 for the missing arbitrary-data estimate. The new results are analytic
 estimates with exact Fourier checks, not newly Lean-certified theorems.
 
+The [exact decaying-flow test](labs/beltrami_pressure_seed_price.py)
+refutes one proposed price for that isolated pressure memory:
+`∫exp(−C₁t)W[p_ren]≤R₀+∫exp(−C₁t)D`, with the stated parent coefficient.
+The counterexamples are exact, globally regular, unforced periodic Beltrami
+flows with three independent spatial directions. Viscosity, both original
+regularizers and the filter length are all fixed at one. The full pressure
+work is zero and the geometric reserve decreases, yet the isolated memory
+can exceed this critical-size allowance. The argument retains the finite
+cutoff and discount, and encloses the complete square-root integral by exact
+algebraic Fourier arithmetic. It does not exclude a larger justified
+full-datum allowance or regularity; the result is not newly Lean-certified.
+
+The defect is concrete: heat evolution of the original pressure differs
+from pressure formed after heat-evolving its two velocity parents. This
+can count the viscous product commutator as fresh activity even when the
+projected nonlinear velocity source is identically zero. A joint-parent
+forecast removes that contribution:
+`k=exp(νtΔ)v₀`, `g=v−k`,
+`p_cal=(I−H_ell)P(k,k)`,
+`p_N=(I−H_ell)[P(g,v)+P(k,g)]`.
+These reconstruct the actual fine pressure exactly. Original `H³` data
+pay the entire forecast, while `g_t=νΔg+(I−H_ell)N(u)` retains the actual
+nonlinear history and both shared pressure positions. On the complete
+Beltrami family, `g=p_N=0`. An arbitrary-data signed price for `p_N` remains
+open. Periodic tests use the conserved original-mean frame, and composition
+must carry both parent fields and inherited resources forward.
+
 ## Earlier frozen-parent forecast and its benchmarks
 
 The earlier all-amplitude candidate is the complete viscous forecast
