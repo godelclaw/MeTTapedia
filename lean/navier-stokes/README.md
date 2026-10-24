@@ -311,9 +311,34 @@ stock initially increases, while vorticity decays and stretching is zero.
 The entire actual history has an original stock allowance and an explicit
 BKM bound. This refutes automatic instantaneous diffusion absorption;
 it does not refute finite history payment or construct a singularity.
-The remaining pressure-regenerated turning history is **open**. These
+The arbitrary-data critical pressure history remains **open**. These
 analytic bounds and exact integral enclosures add no Lean certification
 or arbitrary-data regularity theorem.
+
+The [full component-pressure estimate](labs/component_pressure_payment.py)
+now accounts for the moving frame's pressure and signed diffusion history
+on every actual prefix, at every amplitude. With `L=b·u−a` and
+`P_b=−∫L b·∇p`, weighted Hölder and the classical gradient projection give
+`|2σP_b|≤ηD_S+(32σ²C_Q,D²ν²/η)R+(8σ²C_Q,D²√(2ν)/η)||a||₃³`.
+All coefficients are fixed from the original reference and domain; no
+director derivative or future strain bound is assumed. Together with the
+strain estimate, this bounds the signed normalization/diffusion expenditure.
+The entire correction also retains its exact endpoint account
+`∫[−2σP_b+B_S+B_diff+B_a]=σ[E_L(0)−E_L(S)]≤σE_L(0)`.
+These statements preserve shared stock at segment seams. They do not bound
+positive variation or permit spending a dissipation fraction twice.
+
+The continuation pressure has a quadratic receiver, so the same component
+estimate cannot pay it. Keeping both positive regularizers, its whole-space
+absolute bound instead contains
+`C_*R^(1/3)(D_g+D_S)`, with
+`C_*=3√6 C_Q,D S_D/(4√ν)`. The periodic mean has an additional original-data
+lower-order allowance. The coefficient of dissipation is uncontrolled for
+arbitrary data. The remaining task is the signed critical pressure history,
+including the already isolated generated-parent fine/fine sector. A bounded
+directional correction alone does not establish that payment. These are
+analytic estimates with exact algebraic and full Fourier checks, not new
+Lean-certified results.
 
 ## Earlier frozen-parent forecast and its benchmarks
 
