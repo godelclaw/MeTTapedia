@@ -298,6 +298,23 @@ pressure observations. Persistence of that geometry and payment of the
 remaining pressure-receiver defect are **open**. These are analytic
 arguments with exact checks, not a new Lean or arbitrary-data theorem.
 
+The [moving vorticity-frame estimate](labs/moving_vorticity_frame.py)
+identifies the directional observation with a regularized helicity component.
+Its full nonlinear strain-turning work is bounded by a chosen fraction of
+strain dissipation, a linear critical-reserve cost and original reference
+terms, on every actual prefix without a smallness assumption. All director
+normalization and diffusion terms remain.
+
+An exact unforced two-frequency heat shear shows why the rest needs a
+signed history account: its direction turns rapidly and the corrected
+stock initially increases, while vorticity decays and stretching is zero.
+The entire actual history has an original stock allowance and an explicit
+BKM bound. This refutes automatic instantaneous diffusion absorption;
+it does not refute finite history payment or construct a singularity.
+The remaining pressure-regenerated turning history is **open**. These
+analytic bounds and exact integral enclosures add no Lean certification
+or arbitrary-data regularity theorem.
+
 ## Earlier frozen-parent forecast and its benchmarks
 
 The earlier all-amplitude candidate is the complete viscous forecast
