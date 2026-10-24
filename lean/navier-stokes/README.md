@@ -407,6 +407,32 @@ construction or a singularity. The signed nonlocal pressure-history payment
 remains **open**. These PDE arguments are analytic, with exact Fourier
 checks; no new Lean declarations or axioms are introduced.
 
+The [signed pressure-source bank](labs/signed_pressure_source_bank.py)
+pays a further component on **every actual smooth prefix, at every
+amplitude**. A fixed multiple of original kinetic energy pays the full
+pressure's time-integrated half-derivative norm and its remaining norm in
+a logarithmically weakened negative Sobolev space. Thus the signed
+primitive of the entire canonical pressure source has an original bound,
+with all parents and frequencies retained. Current pressure stock and
+spent diffusion share the same energy bank.
+
+This weak payment alone does not control continuation. The complete
+critical pressure work has an identified material observer: it is an
+expected future signed geometric cost along the actual viscous particle
+paths. Its material variation and spatial regularity are the remaining
+unpaid quantities. An exact translated ABC history shows why Eulerian
+observer motion must be retained; uniform inertial motion cancels in the
+material derivative. No coordinate effect is treated as physical renewed
+stretching.
+
+A sufficient original-data observer bound with a strict remaining
+geometric-dissipation margin would give a nonendpoint `L^3_t L^9_x` bound
+and then gradient-energy continuation on both domains. That observer bound
+is **open**. The previous route from an `R`-only bound retains its endpoint
+obligations. The pressure bank, stochastic identification and new consumer
+assembly are analytic with exact checks, not new Lean-certified estimates
+or an arbitrary-data regularity theorem.
+
 ## Earlier frozen-parent forecast and its benchmarks
 
 The earlier all-amplitude candidate is the complete viscous forecast
