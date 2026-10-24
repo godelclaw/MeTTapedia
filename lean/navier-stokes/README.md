@@ -386,6 +386,27 @@ cannot be restarted to pay an arbitrary horizon from the original stock.
 The general signed history estimate remains **open**. These are analytic
 PDE arguments with exact checks, not new Lean certification or simulations.
 
+The [flat-core pressure-history test](labs/flat_core_pressure_history.py)
+constructs actual unforced periodic three-dimensional flows whose initially
+flat core acquires a straining frame through its nonlocal parent pressure.
+The two initial phases have identical entire geometric-density and pressure
+fields and vanishing local velocity jets through order six. Their actual
+pressure-history Hessians have opposite signs. Complete NS time jets at
+two positive viscosities give opposite first local stretching signs, while
+total kinetic energy decreases. An analytic family allows arbitrarily
+many initially vanishing local derivatives.
+
+This rules out a unique pressure-source evolution from just those scalar
+observations, or homogeneous local finite-jet absorption of its Hessian.
+The full velocity still identifies the source; a relational summary may
+retain all compatible parent responses. The phases are translated actual
+histories, so their global integrated critical reserves agree. This is a
+local reconstruction obstruction and a concrete regeneration mechanism,
+not a disproof of a full-original-datum allowance, an infinite renewal
+construction or a singularity. The signed nonlocal pressure-history payment
+remains **open**. These PDE arguments are analytic, with exact Fourier
+checks; no new Lean declarations or axioms are introduced.
+
 ## Earlier frozen-parent forecast and its benchmarks
 
 The earlier all-amplitude candidate is the complete viscous forecast
