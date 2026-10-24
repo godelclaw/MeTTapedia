@@ -476,6 +476,24 @@ sign does not bound that endpoint. The remaining estimate must pay both
 together. These local PDE arguments are analytic with exact Fourier and
 rational checks, not new Lean-certified or arbitrary-data results.
 
+The [saturated tangent payment](labs/saturated_tangent_payment.py) supplies
+an analytic bound at **every amplitude on every available actual prefix**.
+It reuses the existing stock built from critical velocity and its actual
+time derivative. Coupling its saturation weights to the two physical
+Gram constraints gives a nonnegative original-energy bank paying positive
+normalized tangent production after its viscous payment. The resulting amplification
+factor is finite from the full initial datum, viscosity and horizon;
+it needs no future velocity bound or enstrophy ceiling.
+
+This pays the tangent component of the complete stock equation. The
+remaining bill is the **signed nonlinear-minus-temporal action gap**, with
+both actions from the same fluid. A finite original bound on that history
+would feed the existing critical-history and gradient-energy continuation
+consumers. That bound remains **open**; the component does not establish
+arbitrary-data regularity or exclude every averaged model. Exact algebra
+and full pressure/tangent fixtures support the analytic proof; no new
+Lean declarations or axioms are introduced.
+
 ## Earlier frozen-parent forecast and its benchmarks
 
 The earlier all-amplitude candidate is the complete viscous forecast
