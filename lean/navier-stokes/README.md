@@ -459,6 +459,23 @@ pressure, observer, phases and continuation value together. These new
 identities and local-history arguments are analytic, supported by exact
 Fourier checks; no new Lean theorem or arbitrary-data payment is asserted.
 
+The [complete pressure-return test](labs/material_pressure_return.py)
+retains the evolving geometric receiver in the same actual history.
+Although its material pressure-source contribution is negative, receiver
+evolution produces a larger positive contribution. The complete first
+and second returns of pressure work are positive. An entire-field
+analytic enclosure retains both regularizers, positive viscosity and
+newly generated parents; the actual critical reserve has positive first,
+second and third time derivatives on a short interval.
+
+This is a finite burst, compatible with payment from sufficiently large
+original resources. It establishes neither indefinite renewal nor failure
+of a full-datum allowance. In the exact backward-observer identity, the
+time-zero endpoint contains future receiver evolution; a favorable source
+sign does not bound that endpoint. The remaining estimate must pay both
+together. These local PDE arguments are analytic with exact Fourier and
+rational checks, not new Lean-certified or arbitrary-data results.
+
 ## Earlier frozen-parent forecast and its benchmarks
 
 The earlier all-amplitude candidate is the complete viscous forecast
