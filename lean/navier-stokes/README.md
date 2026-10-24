@@ -363,6 +363,29 @@ action must be paid jointly with its compensating geometric square and
 sinks. That original-data history estimate remains **open**. These are
 analytic arguments with exact checks, not new Lean-certified results.
 
+The [residual-pressure history analysis](labs/pressure_renewal_evolution.py)
+derives the complete evolution of that control, including nonlinear
+pressure production, its viscous product commutator and the moderator's
+curvature. Slowing the density drift does not bound this remaining source.
+For the entire known class of Euler-stationary Laplace eigenflows, the
+gross residual action nevertheless has the all-time original price
+`(3/(16ν))∫A_1≤25R₀/4`, uniformly across amplitudes, shells, viscosity
+and positive regularizers. The class includes mixed-helicity cellular
+examples with nonzero action; it has no projected nonlinear generation.
+
+That universal gross price fails on genuinely interacting NS histories.
+A finite positive-viscosity example has optimized gross action exceeding
+`2^100 R₀`, while the signed net charge is at most `255R₀` over the same
+explicitly proved interval. One common elliptic dual test covers every
+scalar moderator choice; original Sobolev estimates control the entire
+actual evolution on that interval. The negative square contains the same
+control, so its cancellation is not independent physical energy. This
+refutes a universal critical-size gross bank, including the optimized
+version. A larger full-datum allowance remains possible. The interval
+cannot be restarted to pay an arbitrary horizon from the original stock.
+The general signed history estimate remains **open**. These are analytic
+PDE arguments with exact checks, not new Lean certification or simulations.
+
 ## Earlier frozen-parent forecast and its benchmarks
 
 The earlier all-amplitude candidate is the complete viscous forecast
