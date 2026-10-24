@@ -494,6 +494,29 @@ arbitrary-data regularity or exclude every averaged model. Exact algebra
 and full pressure/tangent fixtures support the analytic proof; no new
 Lean declarations or axioms are introduced.
 
+The [full pressure-entropy test](labs/full_pressure_entropy_weight.py)
+also gives a direct geometric payment on the periodic domain. An explicit
+sector condition bounds the **full actual pressure work by half the
+geometric dissipation**, uniformly over perturbation phases and an
+unbounded amplitude family. Along actual histories that stay in this
+sector, the original geometric reserve pays the accumulated cost without
+resetting it. Sector invariance, departures and uncovered histories remain
+**open**; this does not supply arbitrary-data coverage.
+
+The same test settles the three-component variant left open by the
+[joint entropy calculation](labs/joint_pressure_entropy.py). One actual
+unforced three-dimensional family has increasing pressure-augmented
+entropy for every fixed weight covered by its uniform block-diffusion
+bound, including a constant chosen from the original datum. Meanwhile
+the critical velocity moment, enstrophy and original geometric reserve
+decrease. The signs persist on a common actual short interval, with all
+pressure components, generated modes and positive viscosity retained.
+
+Thus automatic absorption for the pressure completion fails even inside
+a sector where the actual geometric work is paid. This does not refute a
+finite original-data allowance. Exact rational checks support analytic
+PDE arguments, not new Lean theorems or a singularity construction.
+
 ## Earlier frozen-parent forecast and its benchmarks
 
 The earlier all-amplitude candidate is the complete viscous forecast
