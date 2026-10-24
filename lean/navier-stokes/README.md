@@ -216,6 +216,31 @@ The exact remaining source is `N(v)`, retaining all fine parents. Its signed
 history payment and the control of changing relative scales remain open;
 no replacement `R₀` price is assumed.
 
+The material reference also pays all mixed pressure terms, using only
+its original gradient and spatial `L³` bounds. The [fine-pressure
+calculation](labs/material_fine_pressure.py) leaves the single sector
+`(I−H_ell)P(g,g)`, where `g=u−H_ell u−k` starts at zero. Its exact source
+under the actual combined background `H_ell u+k` is `N(k)+N(g)`.
+The first term can generate memory; zero initial memory does not remove it.
+
+For the fixed Beltrami base at any finite amplitude and any bounded
+finite trigonometric slow shear of mean zero, sufficient original scale
+separation `L` gives an actual unforced history with Fourier `W₁` norm
+`||g||≤C/L` and total fine pressure work at most `C/L²` over the
+prescribed finite intrinsic horizon.
+The filter genuinely separates the parent and micro scales and depends
+on the original datum. This calibrates the transport mechanism in a
+controlled class; strongly interacting parents remain unpaid.
+
+A separate ten-mode phase test retains the full actual NS source.
+Two initial fields have identical per-mode polarization covariance,
+energy and Fourier Sobolev norms, yet produce opposite signs of the
+regenerated-pressure work on actual short solution intervals. The signs
+include the complete square-root remainder and positive regularizers.
+Inter-mode phases matter. These are analytic results with exact checks,
+not new Lean proofs. The full signed history bound, including both
+source tensors and their future response, remains open.
+
 ## Earlier frozen-parent forecast and its benchmarks
 
 The earlier all-amplitude candidate is the complete viscous forecast
