@@ -259,6 +259,26 @@ retain the compensating pressure and diffusion contributions. These are
 analytic arguments with exact checks; the arbitrary-data payment remains
 open and no new Lean theorem is claimed.
 
+The [critical pressure-control calculation](labs/critical_pressure_control.py)
+identifies an auxiliary killed density from the actual fluid and removes
+only divergence-free pressure flux invisible to that density. Its intrinsic
+critical action is gauge invariant and uses nonlinear mobility `sqrt(r)`.
+The exact moment balance retains the geometric sink and the compensating
+diffusion square. At every finite amplitude, the entire fixed coarse-pressure
+action has an original-data allowance on every actual solution prefix.
+The fine-pressure net history remains unpaid.
+
+An exact decaying three-dimensional curl-eigenflow has positive intrinsic
+pressure action but zero total pressure work. The complete action is paid
+for this whole periodic class over all time; this does not cover general
+interacting parents. A separate positive-viscosity control example is a
+genuine finite-entropy Schrödinger bridge starting from uniform density,
+yet has an unbounded critical moment. It is **not an NS history**. Ordinary
+entropy control and instantaneous flux minimization therefore cannot
+replace the missing physical critical-cost estimate or its temporal Bellman
+obligations. These are analytic arguments and exact checks, not new Lean
+proofs or an arbitrary-data regularity theorem.
+
 ## Earlier frozen-parent forecast and its benchmarks
 
 The earlier all-amplitude candidate is the complete viscous forecast
