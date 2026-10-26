@@ -1599,6 +1599,20 @@ a comparison with a depth-independent rescaled coordinate norm, integrated
 relative entropy or nonlinear conditional covariance decay. Generated
 measures and priors are unchanged.
 
+[WilsonCumulantVariance.lean](WilsonCumulantVariance.lean) controls the next
+two radial responses under the actual normalized Haar law. For any
+continuous mark with `abs(F)<=B` under the same positive compact weighted
+probability law, its self-cumulants obey `abs(Cum3)<=2*B*Var(F)` and
+`abs(Cum4)<=7*B^2*Var(F)`. The fourth cumulant retains all three covariance
+pairings. Applied to the scalar SU(2) Haar tilt at every `s>=0`, these give
+`s^2*abs(Cum3)<=208` and `s^2*abs(Cum4)<=728`.
+Differentiation under that same law identifies the genuine third and fourth
+radial remainder derivatives. At every `r>0`, their bounds are
+`208*s/r^2` and `728*s^2/r^2`; for `r>=1/2` they are `832*s` and
+`2912*s^2`. These estimates do not yet include full ordered path contacts,
+zero-center continuation of those contacts, or response bounds under a
+generated conditional Wilson law.
+
 [SU2WilsonAveragedNormalizerExtraction.lean](SU2WilsonAveragedNormalizerExtraction.lean)
 retains the leading local normalizer interaction explicitly. If `r` is
 the actual path-mean norm and `R_s(r)` its existing radial correction,
