@@ -7433,3 +7433,60 @@ This establishes the interpretation of compatible joint exchanges. It
 does not select a successful exchange for an arbitrary capped strip,
 prove a shared strip reduction, or admit a new checker oracle. The
 complete assembly remains **633 coverage / 628 originals / 32 rules**.
+
+### Costed transfer for capped triangle strips
+
+`TriangleChainTransfer.lean` proves reconstruction for triangle chains of
+arbitrary length and either turn. Its twelve states are ordered pairs of
+distinct colours. A matrix entry retains both endpoint pairs from one
+complete colouring; its cost counts violated vertex lists, truncated at
+two. Zero gives a genuine list-colouring, and one gives a genuine
+near-repair witness. Both caps are attached to that same witness.
+The leaf audit checks thirteen roots without original configuration
+certificates or the completed Four Colour theorem.
+
+This is an interpretation theorem, **not a uniform D-reducibility law**.
+It does not supply successful Kempe exchanges, the prescribed-degree
+native occurrence bridge, or a strict-reduction consumer. The Python
+min-plus implementation and the Lean relational matrix also still need
+a proved implementation bridge.
+
+The conjectured family has `t >= 3` triangles, degree-five ends,
+degree-six other core vertices, and ring size `t+6`. Its admissible turn
+words contain neither `LLL` nor `RRR`: every core boundary vertex must
+retain an exterior neighbour. The ordinary chain reconstruction theorem
+itself has no such turn restriction.
+
+`replay_capped_strip_dreducibility.py` independently constructs all 64
+admissible turn words at `t=3,...,8`, including mirror pairs, and replays
+the pinned RSST D-closure. All clear. The two-triangle diamond remains
+as the negative control: 81 extending orbits and 154 survivors. The
+zigzags reproduce R007/R013/R017's extents 211/536/1363. Original RSST
+sources are obtained separately; the replay omits the extent-claim exit
+and contract check, and leaves the D-closure routines unchanged.
+
+```sh
+python3 tools/fourcolor/classical/replay_capped_strip_dreducibility.py \
+  --source RSST_REDUCE_SOURCE --output REPLAY_OUTPUT
+```
+
+`probe_strip_transfer_invariant.py` tests a sound overapproximation after
+each D-round. The complete yes/no matrix plus both cap lists is too weak:
+for R007 it leaves 595 of the 609 initially bad proper boundary orbits.
+Keeping costs zero, one and at least two clears the tested turn words
+`L`, `LL`, `LR`, `LLR`, `LRL` and `LLRR`. Matrix zero entries are checked
+independently against direct graph-colouring search. These are finite
+program tests; abstract survivors are not physical trapped exteriors,
+and finite successes do not establish a uniform bound or induction.
+
+```sh
+python3 tools/fourcolor/classical/probe_strip_transfer_invariant.py \
+  --turns LLRR --cost-cap 2 --output PROBE_OUTPUT
+```
+
+RSST's initial raw code count includes impossible boundary words. For
+R007, 3,070 raw initial codes correspond to 609 bad proper palette
+orbits; the next 555 survivors must be compared with the latter. Neither
+that ratio nor the observed closure depths proves a uniform transfer
+invariant. No new oracle or certificate removal is credited. The
+complete assembly remains **633 / 628 / 32**.
