@@ -49,6 +49,95 @@ independent of the unresolved six-port $L_0$ selector and the unproved P2
 law. Their scoped results and failed mechanisms are retained below as
 background, not as premises of these wheel theorems.
 
+\subsection{Branching trees and the first loop constraint}
+\label{sec:current-branching}
+
+The constructive class now contains genuine branching. Its geometric
+module is a sphere with six disks removed: the 176 integer points
+$|x|+|y|+|z|=9$, with all coordinates between $-5$ and $5$, retain their
+triangular-lattice incidences and complete cyclic stars. Each hole has
+sixteen ordered boundary vertices. Three holes receive child disks, two
+receive the existing even-wheel disk, and the sixth remains the root
+frontier. Filling and exposing these holes are uniform geometric operations
+on independently certified disks.
+
+A tree has five possible leaves---the four earlier end shapes and the
+twice-exchanged locked cap---and one ternary junction. This definition
+contains neither a colouring nor a successful reduction. A separate
+induction constructs a complete colouring in either of two reflected
+boundary modes. On the mesh, coordinate parity followed by two whole
+bichromatic-layer switches supplies the common field. Three child fields
+are transported by explicit palette permutations. Exposing and rotating
+the root frontier preserves the same two modes. The induction therefore
+works at every tree size; it does not run a new colouring search at each
+junction.
+
+The actual native reduction is also uniform in all child disks. Keep the
+eight free root vertices distinct and contract everything else in the
+disk. The free vertices are independent. Removing them from the mesh
+preserves connectedness: every removed vertex can be bypassed along its
+retained neighbour path. Each child disk joins that connected mesh through
+its own original gate. The resulting connected fibre and exact ordered
+attachments supply the common nine-vertex quotient, a faithful planar
+retained-dart carrier and strict decrease of the original dart set.
+The chosen complete field agrees with the quotient on every retained
+root observation. The opposite locked cap and every subsequent two-row
+collar consume that same field.
+
+Two kernel-checked consumers have vertex histories
+\[
+             354\longrightarrow53\longrightarrow34,\qquad
+             665\longrightarrow85\longrightarrow66\longrightarrow34.
+\]
+The first has one junction with three locked leaves. The second has two
+junctions, wheel, coupled, exchanged and locked leaves, and a longer
+annular collar. The general chain with $j$ junctions and $n+1$ outer rows
+has $72+282j+16n$ vertices. Ternary bushes also belong to the class, so the
+unbounded parameter is not merely cylindrical length. Both the source
+geometry and the continued-step guards are derived from the constructors.
+The repair statement concerns the constructed compatible field; it is
+not a claim that every colouring of the nine-vertex quotient extends.
+
+Loop closure exposes two different requirements. First, the actual
+230-vertex mesh quotient has two disjoint maximal bichromatic components
+for colours one and two. Each contains a twenty-cycle at $z=-4$ or $z=4$
+and four attached free vertices. Lean proves their exact component
+membership. Independent vertex switch phases preserve proper colouring
+if and only if they agree on every bichromatic edge, hence throughout
+each of these components. Switching one endpoint alone produces a
+monochromatic physical edge. Switching both complete components instead
+gives exactly the smaller field consumed by the joint reconstruction.
+This is a solved compatibility constraint on actual spherical geometry.
+
+Second, whole-circle sewing is not automatically a spherical constructor.
+An independent rotation replay joins two mesh holes through an annulus
+and fills the other four with wheel disks. It has
+$(V,E,F)=(292,876,584)$, Euler characteristic zero, consistent cyclic stars
+and a nonplanar underlying simple graph. Keeping those two frontiers
+separate and filling them independently gives a sphere with
+$(326,972,648)$. These are program checks, not Lean topology theorems.
+They identify the failed closed-circle operation. The checked phase
+construction above instead keeps the interacting loop inside one
+spherical joint region; more general path-seamed decompositions remain
+open.
+
+The principal declarations are
+\path{TernaryCapTree.colouring},
+\path{TernaryCapContraction.data},
+\path{TernaryNativeHistory.native_steps},
+\path{TernaryClosureMilestone.compatible_native_caps},
+\path{TernaryClosureMilestone.compatible_native_collars}, and
+\path{OctahedralLoopComponents.shared_loop_phase}, all in the
+\path{FourColor} namespace. Separate audits exclude colouring from the
+geometric proofs, and exclude reference noncolourability, the complete
+Four Colour theorem and original configuration certificates from the
+constructive roots. The family retains sixteen-column interfaces and
+eight correlated free-port observations. It has no per-size colour table.
+Its global coverage is exactly the independently defined tree class;
+no theorem supplies that decomposition for all spherical triangulations.
+The complete proof remains at 633 coverage entries, 628 original
+certificates and 32 rules.
+
 \subsection{Joint choices across a genuine boundary obstruction}
 \label{sec:current-joint-boundary}
 
@@ -2615,6 +2704,30 @@ same complete binary field preserved \\
 \bottomrule
 \end{tabular}
 \end{center}
+
+The branching constructor and loop results occupy 38 Lean modules with
+$201\,248$ source bytes. Fresh isolated frontend replays sum to
+$279.563$ seconds, with $10\,215\,616$ compiled proof bytes, using prepared
+upstream artifacts. These totals include elaboration, kernel checking
+and audit commands; they are not pure kernel CPU time. The 176-vertex
+mesh is a fixed geometric base. New tree sizes need no colouring search
+or per-size certificate. The three audits cover 52 geometric roots,
+38 constructive or phase roots, and five additional current-history
+roots. Geometry is independent of colouring; the constructive roots
+use no reference minimality, complete Four Colour theorem or original
+configuration certificate. The complete classical endpoint and its
+dependency audit also replay unchanged. The
+\href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/tools/fourcolor/classical/branching-closure-measurements.json}{branching receipt}
+records all source hashes, individual costs, retained finite bases and
+the separate physical topology test. No further classical dependency
+or whole-proof speedup is credited.
+
+A family-membership oracle can be used in discharging only after its
+recognition implies a sound ambient reducibility contract. Colouring
+the generated tree sources with a constructed joint field does not by
+itself supply arbitrary-exterior repair for every recognized subdisk.
+The existing classical coverage proof remains a fallback while this
+stronger recognition and supply obligation is developed.
 
 The conditional P2 endpoint uses 62 original repairs. Relative to the
 earlier unconditional assembly's 629 original roots, 61 are shared, 568 are absent

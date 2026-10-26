@@ -1,6 +1,6 @@
 # Compositional Four Colour: proof plan and current results
 
-Updated 22 October 2026. Original complete assembly: `b99eaf006`.
+Updated 26 October 2026. Original complete assembly: `b99eaf006`.
 
 The current [complete assembly](../../../lean/fourcolor-classical/MettapediaFourColor/WheelComplete.lean)
 retains **633 coverage entries / 628 original certificates / 32 rules**.
@@ -8,6 +8,61 @@ Franklin's matched even-wheel law replaces R019's repair certificate;
 the four existing diamond replacements remain. The
 [assembly receipt](../../../tools/fourcolor/classical/matched-wheel-assembly-measurements.json)
 records that unconditional saving with attribution to the reused mathematics.
+
+The [branching closure](../../../lean/fourcolor-classical/MettapediaFourColor/TernaryClosureMilestone.lean)
+now extends the constructors beyond serial annuli. A geometric six-hole
+octahedral mesh joins three child disks and exposes a new root frontier.
+A tree has five leaf shapes and one ternary junction; its definition contains
+no colouring or successful history. A separate induction supplies a complete
+field in either of two reflected boundary modes, at arbitrarily many junctions.
+One connected root fibre, exact ordered attachments, native planar carriers
+and strict original-dart descent are proved uniformly in all child sizes.
+
+```text
+independently described branching geometry
+  -> construct the common mesh and complete child fields
+  -> preserve one ordered root observation
+  -> root cap quotient, then opposite cap quotient
+  -> the existing two-row collar reductions
+  -> one formula field for the short parity base
+```
+
+The [actual consumers](../../../lean/fourcolor-classical/MettapediaFourColor/TernaryBranchingConsumers.lean)
+have vertex histories `354 -> 53 -> 34` and `665 -> 85 -> 66 -> 34`.
+The second uses two junctions, four different leaf shapes and a longer collar.
+Chains have `72 + 282*j + 16*n` vertices; ternary bushes also belong to the
+class. Reconstruction uses the constructed compatible field. It does not
+claim that every smaller colouring extends through a locked cap.
+
+The [first loop law](../../../lean/fourcolor-classical/MettapediaFourColor/OctahedralLoopComponents.lean)
+retains actual bichromatic components. Each of the two junction layers has
+a twenty-cycle and four attached free vertices. A proper switch must use
+one phase throughout each whole component. Switching one endpoint fails;
+the two compatible component switches give exactly the field consumed by
+reconstruction. The [two-step history](../../../lean/fourcolor-classical/MettapediaFourColor/OctahedralLoopHistory.lean)
+proves that the second component remains the same actual component after
+the first switch; both intermediate and final fields are proper.
+Separately, the [physical sewing replay](../../../tools/fourcolor/classical/audit_branching_loop.py)
+shows that sewing two whole boundary circles adds a handle: its 292-vertex
+rotation has Euler characteristic zero and a nonplanar underlying graph.
+Keeping the frontiers separate restores a spherical constructor. That
+topology experiment is program evidence; the component and phase laws are
+Lean proofs.
+
+The [measurement receipt](../../../tools/fourcolor/classical/branching-closure-measurements.json)
+separates proof schemes, geometric input, interface information and replay
+cost. No per-size colouring table is added. Sixteen-column interfaces and
+eight correlated free-port observations remain. Supplying a decomposition
+by these operations in arbitrary spherical triangulations is open. Classical
+discharging can validate coverage by a proved family library, but its current
+633-entry replay does not itself supply this tree decomposition. The baseline
+remains **633 / 628 / 32**.
+
+A family-membership oracle in classical discharging also needs a sound
+reducibility theorem for the admitted ambient maps. The selected-field tree
+construction supplies complete colourings of its own closed sources; that
+alone does not justify using every recognized subdisk as an arbitrary-exterior
+repair oracle. Both contracts must retain their exact scope.
 
 The [mixed cap class](../../../lean/fourcolor-classical/MettapediaFourColor/MixedCapInduction.lean)
 allows four independent end choices on a sixteen-column triangular annulus

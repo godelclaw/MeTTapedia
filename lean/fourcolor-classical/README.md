@@ -9,7 +9,36 @@ checks the Four Colour, plane-drawing, source-construction and source-sweep
 endpoints. All 633 coverage entries and 32 discharging rules remain.
 The earlier assembly is preserved as a fallback.
 
-The family has an even hub degree at least six. Its neighbours have
+The [branching milestone](MettapediaFourColor/TernaryClosureMilestone.lean)
+constructs compatible whole colourings on an independently defined
+ternary-tree class with arbitrarily many junctions. One six-hole mesh joins
+three child disks; two reflected boundary modes make the constructor closed
+under nesting. The [native history](MettapediaFourColor/TernaryNativeHistory.lean)
+derives connected root fibres, exact quotients, planar original-dart carriers,
+strict descent and retained observations uniformly in all child disks.
+The next cap and collar guards are supplied by the quotient geometry.
+
+Two [actual consumers](MettapediaFourColor/TernaryBranchingConsumers.lean)
+have vertex histories `354 -> 53 -> 34` and `665 -> 85 -> 66 -> 34`.
+The latter combines two junctions, four leaf shapes and a longer annulus.
+The [loop law](MettapediaFourColor/OctahedralLoopComponents.lean) identifies
+two actual maximal bichromatic components, each containing a twenty-cycle
+and four free cap vertices. Compatible whole-component switches give exactly
+the field used by reconstruction; independently switching one endpoint fails.
+The separate [physical replay](../../tools/fourcolor/classical/audit_branching_loop.py)
+shows that sewing two entire boundary circles introduces a handle, and
+checks a spherical repair. This topology test is program evidence.
+
+The [audit](MettapediaFourColor/BranchingClosureAudit.lean) separates geometry
+from colouring and excludes reference minimality, the complete theorem and
+original configuration certificates from the new constructive roots. The
+[receipt](../../tools/fourcolor/classical/branching-closure-measurements.json)
+records all finite bases, sixteen-column interfaces and fresh replay costs.
+There is no per-junction colouring table. These are selected-field
+constructions and native histories on the stated class; global supply by
+this grammar is open. No further classical dependency removal is credited.
+
+The matched-wheel family has an even hub degree at least six. Its neighbours have
 degrees five in disjoint adjacent pairs and six elsewhere. Native
 minimal-counterexample geometry supplies its complete boundary, a planar
 smaller map and strict descent. One whole smaller colouring reconstructs

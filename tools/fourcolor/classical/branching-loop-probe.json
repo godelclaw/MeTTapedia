@@ -1,0 +1,110 @@
+{
+  "sewing": {
+    "failed_operation": "Sewing two whole mesh frontiers through an annulus",
+    "sewn": {
+      "vertices": 292,
+      "edges": 876,
+      "faces": 584,
+      "euler": 0,
+      "orientable_genus": 1,
+      "connected": true,
+      "complete_cyclic_stars": true,
+      "all_faces_triangles": true,
+      "underlying_graph_planar": false
+    },
+    "repair": "Keep the two frontiers separate and fill them with certified wheel disks",
+    "repaired": {
+      "vertices": 326,
+      "edges": 972,
+      "faces": 648,
+      "euler": 2,
+      "orientable_genus": 0,
+      "connected": true,
+      "complete_cyclic_stars": true,
+      "all_faces_triangles": true,
+      "underlying_graph_planar": true
+    },
+    "scope": "This closed-circle sewing operation adds a handle; other loop decompositions remain available"
+  },
+  "phases": {
+    "quotient_vertices": 230,
+    "colour_pair": [
+      1,
+      2
+    ],
+    "components": [
+      {
+        "height": -4,
+        "core_cycle_vertices": [
+          7,
+          23,
+          27,
+          42,
+          48,
+          60,
+          66,
+          74,
+          80,
+          84,
+          90,
+          94,
+          100,
+          108,
+          114,
+          126,
+          132,
+          147,
+          151,
+          167
+        ],
+        "attached_free_vertices": [
+          178,
+          192,
+          201,
+          205
+        ],
+        "actual_component_size": 24
+      },
+      {
+        "height": 4,
+        "core_cycle_vertices": [
+          8,
+          24,
+          28,
+          43,
+          49,
+          61,
+          67,
+          75,
+          81,
+          85,
+          91,
+          95,
+          101,
+          109,
+          115,
+          127,
+          133,
+          148,
+          152,
+          168
+        ],
+        "attached_free_vertices": [
+          182,
+          188,
+          197,
+          209
+        ],
+        "actual_component_size": 24
+      }
+    ],
+    "disjoint": true,
+    "switched_field_proper": true,
+    "current_components_recomputed": true,
+    "shared_endpoint": [
+      167,
+      151
+    ],
+    "scope": "Exact physical component and formula checks; Lean proves the joint phase and reconstruction laws"
+  }
+}

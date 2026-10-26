@@ -9,6 +9,22 @@ the exact difference from the preserved 629-certificate fallback. Coverage
 remains 633 configurations and 32 rules. This is a shared reduction law
 with native geometric recognition, not universal coverage by such laws.
 
+The [branching closure receipt](branching-closure-measurements.json) records
+the extension from annuli to independently defined ternary cap trees.
+Arbitrarily many junctions have supplied complete fields, native planar
+root contractions, strict original-dart descent and compatible continued
+cap/collar reductions. Actual vertex histories are `354 -> 53 -> 34` and
+`665 -> 85 -> 66 -> 34`. The actual loop components have a proved shared-phase
+law; they are not replaced by independent boundary possibilities.
+
+Replay `python3 tools/fourcolor/classical/audit_branching_loop.py` for the
+physical circle-sewing obstruction and its spherical repair, together with
+the actual 24-vertex bichromatic components. The sewing creates Euler
+characteristic zero; filling the frontiers separately gives Euler
+characteristic two. These topology checks are program evidence, distinct
+from the Lean component, geometry and witness proofs. Global coverage by the
+tree grammar is open, and **633 / 628 / 32** is unchanged.
+
 The [six-star supply theorem](../../../lean/fourcolor-classical/MettapediaFourColor/SphericalSixStarSupply.lean)
 adds a geometric occurrence guarantee for the degree-five/six spherical
 subclass. More than 72 triangulation vertices force a degree-six hub with
