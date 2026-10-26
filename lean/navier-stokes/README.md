@@ -612,10 +612,29 @@ condition on velocity or vorticity. OpenAI's test-operator bounds and
 harmonic uniqueness discharge the identification. Diagonal strain uses
 off-diagonal Riesz transforms; cyclic off-diagonal strain retains a
 difference of diagonal transforms, so the local isotropic terms cancel.
-The whole-space coherence criterion still needs the pointwise
-singular-integral transfer and geometric estimates for the noncompact
-source. The existing compact-source Biot--Savart kernel results cannot
-be applied to the evolving full vorticity without that transfer.
+The [noncompact singular-integral transfer](MettapediaNS/NoncompactQuadraticSingularIntegral.lean)
+now removes the spatial source cutoff. The near integral is eventually
+unchanged at each observation point, and the square-integrable far kernel
+retains the entire exterior contribution. The imported finite-`p` bounds
+hold for smooth `L²` sources belonging to `Lᵖ`, for every `1<p<infinity`,
+with constants independent of the source cutoff. Strong `L²` convergence
+also preserves pairings with noncompact `L²` receivers. These are linear
+source approximations, not assertions that a truncated vector field is
+another incompressible fluid solution.
+
+The [Newtonian/Riesz normalization](MettapediaNS/NewtonianRieszRecovery.lean)
+identifies the physical potential with the Fourier operators, including
+the diagonal local term. The [actual noncompact strain kernels](MettapediaNS/WholeSpaceNoncompactStrain.lean)
+then recover the diagonal and cyclic off-diagonal strain entries almost
+everywhere from the actual curl. The formulas apply to each spatial slice
+of an `NSEvolution`; no compact-support or `L¹` condition is imposed on its
+vorticity. Their signs and factors follow from the existing potential and
+weak recovery theorems, rather than an assumed kernel representation.
+
+The whole-space coherence continuation criterion still needs the geometric
+high/low-vorticity estimate and its energy/Gronwall consumer. This static
+kernel identification does not show that actual histories preserve
+coherence or supply an arbitrary-data stretching budget.
 
 The calibration uses an exact, globally regular, unforced three-dimensional
 ABC flow at every amplitude and positive viscosity. Its actual BKM cost
