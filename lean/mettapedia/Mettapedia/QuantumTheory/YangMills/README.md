@@ -1879,6 +1879,38 @@ interaction decomposition, mixed-color responses, nonlinear backgrounds,
 current-law regulator costs and the conditional score-variance reserve
 remain unpaid. No running-coupling step or nonlinear RG gain follows here.
 
+[WilsonKineticCompletion.lean](WilsonKineticCompletion.lean) gives a
+concrete nonlinear completion of a cycle quadratic form:
+`K_C(h)=(1/2)*sum_i sum_j C(i,j)*inner(chord(h_i),chord(h_j))`, where
+`chord(h)=quaternion(h)-1`. Its exact Wilson-loop expression retains
+`h_i*h_j^-1` in that order. General cross terms use loops based at one
+vertex. `completion_gauge` transports their common base frame, and
+`completion_dependsOn` retains the union of the supplied loop supports.
+
+The full curve Hessian includes cycle acceleration contacts. At identity
+the chords vanish and the genuine second derivative is
+`sum_i sum_j C(i,j)*inner(imaginary(A_i),imaginary(A_j))` for actual SU(2)
+exponential curves. Its Taylor coefficient is half this value.
+`hasDerivAt_deriv_remainder` removes a matched second response without
+asserting a higher-response estimate. Positive semidefinite `C` gives a
+globally nonnegative completion; the global action majorant has coefficient
+`(1/2)*abs(C(i,j))` multiplying `psi(h_i)+psi(h_j)`.
+
+`completion_wilson` reproduces the full Wilson starting action exactly,
+for every torus and every real coupling. The nonzero one-cycle calibration
+has second derivative `beta*norm(A)^2`. `completion_actual_normalizer`
+also identifies the retained sixteen-path normalizer interaction with
+`C(i,j)=(3/512)*(16*delta(i,j)-1)`, at every fine field. This centering
+matrix permits common-endpoint open paths and both endpoint gauge frames;
+its completion is the positive loop sum already retained by
+`SU2WilsonAveragedNormalizerExtraction`.
+
+The module does not construct a controlled local decomposition of a
+generated log density, prove positivity of its individual coefficient
+matrices, bound the actual conditional score variance, or establish a
+running-coupling step. These remain analytic obligations for the actual
+generated measure.
+
 [SU2WilsonAveragedSmallFieldVariance.lean](SU2WilsonAveragedSmallFieldVariance.lean)
 proves dimension-independent nonlinear variance for the actual averaged-Haar
 posterior conditioned to its small product chart. Multivariate C2 regularity
