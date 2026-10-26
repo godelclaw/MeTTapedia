@@ -591,6 +591,72 @@ calibrations are analytic with exact supporting checks, not newly
 Lean-certified results. The arbitrary-data continuation estimate remains
 **open**.
 
+### Directional history and passive diffusion
+
+The [directional Cauchy calculation](labs/directional_cauchy_history.py)
+uses the vector actually reconstructed, rather than the Jacobian's action
+on every possible direction. For an originally fixed `ε>0`, write
+`Z=J_t(A_t(x))ω₀(A_t(x))`, `F=sqrt(1+|Z|²/ε²)`,
+`a=ZᵀSZ/(ε²+|Z|²)`, and `L=∂t+u·∇−νΔ`.
+The exact stochastic transport gives `L E F=E(aF)` and
+`L E log F=E a`. Both retain the joint noise and transported direction.
+
+Let `b` solve the actual passive equation `Lb=0`, with
+`b₀=sqrt(1+|ω₀|²/ε²)`. Its maximum principle gives the original-data bound
+`1≤b≤sqrt(1+||ω₀||∞²/ε²)`. The active log gain `η=log(E F/b)` starts at zero
+and satisfies
+
+```text
+[∂t+(u−2ν∇log b)·∇−νΔ]η = ā+ν|∇η|²,
+ā=E(aF)/E F,
+||ω(t)||∞ ≤ sqrt(ε²+||ω₀||∞²) exp(sup_x η(t,x)).
+```
+
+Thus a uniform original-data allowance for `∫exp(sup_x η)dt` would give
+the required BKM bound. **That allowance remains open.** The corresponding
+Bellman representation has backward sampling drift `−u+2ν∇log b+c` and
+reward `ā−|c|²/(4ν)`. These controls change sampling of the same fluid.
+The potential `ā` still depends on the complete joint history; this is
+not a closed independent control problem or a new fluid forcing.
+
+There is a finite original payment for the ordinary mean component
+`κ=E log F−Pᵘ log F₀`, on **every actual smooth finite-energy prefix**
+of either domain, without amplitude smallness. Here `Pᵘ` is the passive
+propagator and `Lκ=E a`. Its drift-independent scalar smoothing estimate
+`||Pᵘ(t,s)||₂→∞≤C_D[χ_D+(ν(t−s))^(−3/4)]`, together with `|a|≤|∇u|`,
+gives `∫₀ˢ||κ(t)||∞dt≤B(0)` for every available `S≤H`, where
+
+```text
+w_H(s)=C_D[χ_D(H−s)+4ν^(−3/4)(H−s)^(1/4)],
+B(t)=sqrt(E(t)∫_t^H w_H(s)²ds/(2ν)),  E=||u||₂²,
+B′(t)+w_H(t)||∇u(t)||₂≤0.
+```
+
+The constants depend only on the fixed domain, viscosity and original
+energy and horizon; `χ_R3=0`, `χ_T3=1`. The R3 estimate reuses
+[Hess-Childs–Raquepas–Rowan, Corollary 1.10](https://arxiv.org/abs/2503.16723).
+The torus uses its weaker Nash estimate, without importing the paper's
+sharp whole-space comparison. The bank charges each source's entire later
+convolution effect. Composition retains the inherited profile and prepaid
+history. This ordinary-mean payment does **not** bound its exponential.
+
+The remaining difference retains `Cov(F,a)/E F`. Its exact evolution also
+retains pressure, rotation and joint spatial derivatives. With
+`Q=Z⊗Z/(ε²+|Z|²)` and `R=E(FQ)`, the tilted strain equation contains
+`−E(a²F)/E F−ā²`, the full pressure term `−tr[(R/E F)∇²p]`, and
+`−(2ν/E F)∑ⱼtr[(∂ⱼS)(∂ⱼR)]`. The latter terms have no general payment here.
+Replacing the joint average by independent factors would discard the
+precise correlation that still needs control.
+
+An exact unforced periodic shear supplies a calibration at every amplitude
+and positive viscosity. Its actual vorticity only decays, and `a=0` for
+every stochastic realization. Nevertheless `log E F−E log F` is positive:
+it includes passive mixing of the initial profile. At a permanent zero of
+physical vorticity and strain it starts as `A⁴ν²t²/ε⁴+O(t³)`.
+The passive normalization removes this contribution exactly: `η=κ=0`
+throughout that flow. These are analytic stochastic and PDE arguments with
+exact symbolic checks, not new Lean proofs or an arbitrary-data payment.
+
 ## Earlier frozen-parent forecast and its benchmarks
 
 The earlier all-amplitude candidate is the complete viscous forecast
