@@ -1602,16 +1602,21 @@ measures and priors are unchanged.
 [SU2WilsonAveragedNormalizerExtraction.lean](SU2WilsonAveragedNormalizerExtraction.lean)
 retains the leading local normalizer interaction explicitly. If `r` is
 the actual path-mean norm and `R_s(r)` its existing radial correction,
-the remainder `E_s(r)=R_s(r)-(3/2)*(1-r)` obeys
-`abs(E_s(r))<=256*(1-r)/s+3*(1-r)^2` for `s>0` and `1/2<=r<=1`.
-The original kernel and joint-cost decompositions remain exact. This
-leading interaction depends on the fine field; it is not identified with
-a running coarse Wilson coupling.
+the remainder `E_s(r)=R_s(r)-(3/4)*(1-r^2)` obeys
+`abs(E_s(r))<=256*(1-r)/s+4*(1-r)^2` for `s>0` and `1/2<=r<=1`.
+The retained interaction `leading(q)=(3/4)*(1-norm(q)^2)` is smooth to
+every finite order on all quaternion centers, including zero. On the
+actual sixteen-path mean it equals `(3/1024)` times the sum of Wilson
+potentials of the 256 loops `path_b * inverse(path_c)`, in that order.
+It is nonnegative, gauge invariant, and vanishes for every flat fine
+connection, including noncentral holonomies. The original kernel and
+joint-cost decompositions remain exact. This interaction depends on the
+fine field; it is not identified with a running coarse Wilson coupling.
 
 For `A_l` the action of the existing at-most-256-plaquette neighborhood,
 the local remainder is bounded by
-`(65536/s)*A_l+196608*A_l^2`, plus
-`(kernelCorrection(s)+3/2)*1_bad` at arbitrary centers, including zero.
+`(65536/s)*A_l+262144*A_l^2`, plus
+`(kernelCorrection(s)+3/4)*1_bad` at arbitrary centers, including zero.
 Selected sets and arbitrary nonnegative spatial weights keep these
 constants. The extracted interaction is gauge invariant. Its genuine
 Hessian at the trivial fine/coarse background is `(3/2)*pathVariance`, for
@@ -1620,10 +1625,18 @@ actual joint Hessian error is at most `(65536/s)*E_Maxwell`. At `s=4*beta`,
 the beta-normalized error is at most `(16384/beta^2)*E_Maxwell`, before
 volume and the fine and coarse directions.
 
+`rho_gaussian_split` also factors the actual normalized kernel into its
+unit-center vacuum constant, a quadratic ambient quaternion constraint,
+the retained loop interaction and `gaussianRemainder`. The latter is
+smooth to every finite order, including zero centers, and obeys
+`abs(gaussianRemainder)<=256*(1-r)/s+(4+s/2)*(1-r)^2` when `1/2<=r<=1`.
+The extra quartic constraint term remains; the quadratic factor alone is
+not asserted to be a probability kernel or a Gaussian field law.
+These smoothness statements give no uniform analytic derivative norm.
+
 `history_remainder` integrates the scalar bound under the actual
 fixed-retained full-history posterior at each coarsest eliminated link,
-leaving its first two norm-defect
-moments and bad-center probability explicit. Their required quantitative
+leaving its first two norm-defect moments and bad-center probability explicit. Their required quantitative
 bounds remain unpaid. The joint-cost Hessian estimate precedes posterior
 score variance and includes no logarithmic-chart Jacobian. It gives no
 generated free-energy reserve, depth-uniform interaction closure or

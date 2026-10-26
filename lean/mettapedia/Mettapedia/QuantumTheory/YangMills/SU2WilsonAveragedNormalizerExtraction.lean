@@ -8,7 +8,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 # The leading local interaction of the actual averaged Haar normalizer
 
 The normalized kernel is unchanged. Its exact radial correction is split
-into the retained interaction `(3/2) * (1-r)` and a remainder bounded by a
+into the retained polynomial interaction `(3/4) * (1-r^2)` and a remainder bounded by a
 quadratic defect and inverse-width times defect on `r >= 1/2`. Local
 Wilson curvature controls that defect. Zero and small centers remain an
 explicit bad-region contribution; no current-law activity estimate is
@@ -29,8 +29,15 @@ open SU2WilsonAveragedClassical SU2WilsonAveragedLaplace SU2WilsonAveragedRelati
 open SU2WilsonAveragedThermalResponse SU2WilsonAveragedFiniteEnergy
 open WilsonBlockElimination CompactTransferGap
 
-/-- The retained leading term is subtracted, not discarded from the law. -/
-def remainder (s r : ℝ) : ℝ := radialRemainder s r-(3/2:ℝ)*(1-r)
+/-- A globally smooth nonlinear completion of the leading path-variance
+interaction, including a vanishing or zero quaternion center. -/
+def leading (q : ℍ) : ℝ := (3/4:ℝ)*(1-‖q‖^2)
+
+@[fun_prop] lemma contDiff_leading (k : ℕ) : ContDiff ℝ k leading :=
+  contDiff_const.mul (contDiff_const.sub (contDiff_norm_sq ℝ))
+
+/-- The retained leading interaction is subtracted, not discarded. -/
+def remainder (s r : ℝ) : ℝ := radialRemainder s r-(3/4:ℝ)*(1-r^2)
 
 private lemma log_error_rate {s r : ℝ} (hs : 0<s) (hr : (1/2:ℝ)≤r) :
     |s*(radialMean s r-1)+3/(2*r)|≤256/s := by
@@ -59,10 +66,8 @@ theorem radial_log_error {s r : ℝ} (hs : 0<s) (hr : (1/2:ℝ)≤r) (hr1 : r≤
   rw [hf1,zero_sub,norm_neg,Real.norm_eq_abs] at hh
   exact hh
 
-/-- After retaining the explicit leading term, the actual normalizer
-has a quadratic-defect and inverse-width remainder. -/
-theorem remainder_regular {s r : ℝ} (hs : 0<s) (hr : (1/2:ℝ)≤r) (hr1 : r≤1) :
-    |remainder s r|≤(256/s)*(1-r)+3*(1-r)^2 := by
+private lemma linear_remainder_regular {s r : ℝ} (hs : 0<s) (hr : (1/2:ℝ)≤r) (hr1 : r≤1) :
+    |radialRemainder s r-(3/2:ℝ)*(1-r)|≤(256/s)*(1-r)+3*(1-r)^2 := by
   have hd0 : 0≤1-r := by linarith
   have hd1 : |1-r|<1 := by rw [abs_of_nonneg hd0];linarith
   have hl := Real.abs_log_sub_add_sum_range_le hd1 1
@@ -73,8 +78,8 @@ theorem remainder_regular {s r : ℝ} (hs : 0<s) (hr : (1/2:ℝ)≤r) (hr1 : r�
     have he : 1-(1-r)=r := by ring
     rw [he] at hl
     exact hl.trans ((div_le_iff₀ (show 0<r by linarith)).mpr (by nlinarith [sq_nonneg (1-r)]))
-  have he : remainder s r=(radialRemainder s r+(3/2:ℝ)*Real.log r)-
-      (3/2:ℝ)*((1-r)+Real.log r) := by unfold remainder;ring
+  have he : radialRemainder s r-(3/2:ℝ)*(1-r)=(radialRemainder s r+(3/2:ℝ)*Real.log r)-
+      (3/2:ℝ)*((1-r)+Real.log r) := by ring
   rw [he]
   apply (abs_sub _ _).trans
   rw [abs_mul,abs_of_pos (by norm_num : (0:ℝ)<3/2)]
@@ -82,31 +87,43 @@ theorem remainder_regular {s r : ℝ} (hs : 0<s) (hr : (1/2:ℝ)≤r) (hr1 : r�
   have h2:=mul_le_mul_of_nonneg_left hlog (by norm_num : (0:ℝ)≤3/2)
   linarith only [h1,h2]
 
+/-- After retaining the polynomial leading interaction, the actual
+normalizer has a quadratic-defect and inverse-width remainder. -/
+theorem remainder_regular {s r : ℝ} (hs : 0<s) (hr : (1/2:ℝ)≤r) (hr1 : r≤1) :
+    |remainder s r|≤(256/s)*(1-r)+4*(1-r)^2 := by
+  have h:=linear_remainder_regular hs hr hr1
+  have he : remainder s r=(radialRemainder s r-(3/2:ℝ)*(1-r))+
+      (3/4:ℝ)*(1-r)^2 := by unfold remainder;ring
+  rw [he]
+  apply (abs_add_le _ _).trans
+  rw [abs_mul,abs_of_pos (by norm_num : (0:ℝ)<3/4),abs_of_nonneg (sq_nonneg (1-r))]
+  nlinarith only [h,sq_nonneg (1-r)]
+
 @[fun_prop] lemma continuous_remainder (s : ℝ) : Continuous (remainder s) := by
   have hR : Continuous (radialRemainder s) := continuous_iff_continuousAt.mpr
     (fun r=>(hasDerivAt_radialRemainder s r).continuousAt)
-  exact hR.sub (continuous_const.mul (continuous_const.sub continuous_id))
+  exact hR.sub (continuous_const.mul (continuous_const.sub (continuous_id.pow 2)))
 
 /-- This is an exact decomposition of the existing normalized kernel
 cost; the leading interaction remains on the right. -/
 theorem relativeKernelCost_split (s : ℝ) (q : ℍ) (v : SU2) :
     relativeKernelCost s q v=s*(‖q‖-pairing v q)+
-      (3/2:ℝ)*(1-‖q‖)+remainder s ‖q‖ := by
+      leading q+remainder s ‖q‖ := by
   rw [relativeKernelCost_eq]
-  unfold remainder
+  unfold remainder leading
   ring
 
 /-- The actual Wilson joint Haar cost retains both the leading
 normalizer interaction and its nonlinear remainder, with no approximation. -/
 theorem jointCost_split {n : ℕ} (β α : ℝ) (V : Field n) (U : Field (doubleIndex n)) :
     jointCost β α V U=β*classicalAction α V U+
-      (3/2:ℝ)*(∑l : Link 4 n,(1-‖mean U l‖))+
+      (∑l : Link 4 n,leading (mean U l))+
       ∑l : Link 4 n,remainder (α*β) ‖mean U l‖ := by
   have h:=jointCost_sub_classicalAction β α V U
   have he : (∑l : Link 4 n,radialRemainder (α*β) ‖mean U l‖)=
-      (3/2:ℝ)*(∑l : Link 4 n,(1-‖mean U l‖))+
+      (∑l : Link 4 n,leading (mean U l))+
         ∑l : Link 4 n,remainder (α*β) ‖mean U l‖ := by
-    simp only [remainder,sum_sub_distrib,←mul_sum]
+    simp only [remainder,leading,sum_sub_distrib,←mul_sum]
     ring
   rw [he] at h
   linarith only [h]
@@ -166,7 +183,7 @@ normalizer interaction. Constants precede volume, center and width. -/
 theorem remainder_local_curvature {n : ℕ} {s : ℝ} (hs : 0<s)
     (U : Field (doubleIndex n)) (l : Link 4 n) (hU : (1/2:ℝ)≤‖mean U l‖) :
     |remainder s ‖mean U l‖|≤(65536/s)*neighborhoodAction U l+
-      196608*(neighborhoodAction U l)^2 := by
+      262144*(neighborhoodAction U l)^2 := by
   have h:=remainder_regular hs hU (norm_mean_le U l)
   have hd : 0≤1-‖mean U l‖ := sub_nonneg.mpr (norm_mean_le U l)
   have hA:=normDefect_local U l
@@ -190,8 +207,8 @@ theorem remainder_gauge {n : ℕ} (s : ℝ) (g : Site 4 (doubleIndex n) → SU2)
 /-- No restriction on centers is hidden in the cost decomposition.
 The loss at a bad center is kept as a separate explicit term. -/
 theorem remainder_with_bad_center {s r : ℝ} (hs : 0<s) (hr : 0≤r) (hr1 : r≤1) :
-    |remainder s r|≤(256/s)*(1-r)+3*(1-r)^2+
-      (kernelCorrection s+(3/2:ℝ))*(if (1/2:ℝ)≤r then 0 else 1) := by
+    |remainder s r|≤(256/s)*(1-r)+4*(1-r)^2+
+      (kernelCorrection s+(3/4:ℝ))*(if (1/2:ℝ)≤r then 0 else 1) := by
   by_cases hg : (1/2:ℝ)≤r
   · simpa only [ite_eq_left hg,mul_zero,add_zero] using remainder_regular hs hg hr1
   · have hR0:=radialRemainder_nonneg hs.le hr1
@@ -203,52 +220,59 @@ theorem remainder_with_bad_center {s r : ℝ} (hs : 0<s) (hr : 0≤r) (hr1 : r�
       unfold radialRemainder kernelCorrection radialZ
       simp only [one_smul]
       linarith only [hZ]
-    have he : |remainder s r|≤kernelCorrection s+(3/2:ℝ) := by
+    have he : |remainder s r|≤kernelCorrection s+(3/4:ℝ) := by
       unfold remainder
       apply (abs_sub _ _).trans
-      rw [abs_of_nonneg hR0,abs_mul,abs_of_pos (by norm_num : (0:ℝ)<3/2),
-        abs_of_nonneg (by linarith : 0≤1-r)]
-      linarith only [hR,hr]
+      rw [abs_of_nonneg hR0,abs_mul,abs_of_pos (by norm_num : (0:ℝ)<3/4),
+        abs_of_nonneg (by nlinarith [mul_nonneg hr (sub_nonneg.mpr hr1)] : 0≤1-r^2)]
+      nlinarith only [hR,sq_nonneg r]
     simp only [ite_eq_right hg,mul_one]
     have hd0 : 0≤1-r := sub_nonneg.mpr hr1
-    have hp : 0≤(256/s)*(1-r)+3*(1-r)^2 := by positivity
+    have hp : 0≤(256/s)*(1-r)+4*(1-r)^2 := by positivity
     linarith only [he,hp]
 
-/-- The retained nonlinear interaction has exactly the path-variance
-Hessian for arbitrary noncommuting fine-link Lie directions. -/
-theorem normDefect_hessian {n : ℕ} (A : Link 4 (doubleIndex n) → Vector) (l : Link 4 n) :
-    HasDerivAt (deriv (fun t : ℝ=>1-‖mean (fun e=>expChart (t • A e)) l‖))
-      (pathVariance A l) 0 := by
+/-- The globally smooth retained interaction has exactly the required
+path-variance Hessian for arbitrary noncommuting fine-link directions. -/
+theorem leading_hessian {n : ℕ} (A : Link 4 (doubleIndex n) → Vector) (l : Link 4 n) :
+    HasDerivAt (deriv (fun t : ℝ=>leading (mean (fun e=>expChart (t • A e)) l)))
+      ((3/2:ℝ)*pathVariance A l) 0 := by
   let P (ε : PathIndex) (t : ℝ) := quaternion (path (fun e=>expChart (t • A e)) l ε)
   have hP (ε : PathIndex) : ContDiff ℝ 2 (P ε) :=
     contDiff_path (fun t e=>expChart (t • A e)) (fun e=>contDiff_expChart (A e)) l ε
+  have hM:=contDiff_meanCurve P hP
   have hunit (ε : PathIndex) (t : ℝ) : ‖P ε t‖=1 := norm_quaternion _
   have hzero (ε : PathIndex) : P ε 0=1 := quaternion_path_zero A l ε
   have hd : deriv (meanCurve P) 0=imaginary (SU2WilsonAveragedLinearization.colorBlock A l) := by
     rw [deriv_meanCurve P (fun ε=>(hP ε).differentiable (by norm_num))]
     simp only [P,deriv_path_expChart]
     exact (imaginary_colorBlock A l).symm
-  have hn:=hasDerivAt_deriv_norm (contDiff_meanCurve P hP) (meanCurve_zero P hzero)
-    (meanCurve_tangent_re P hP hunit hzero)
-  rw [hd,norm_imaginary,meanCurve_accel_re P hP hunit hzero] at hn
-  have hc : ‖SU2WilsonAveragedLinearization.colorBlock A l‖^2-
-      squareMean (fun ε=>deriv (P ε) 0)=-pathVariance A l := by
-    simp only [P,squareMean,deriv_path_expChart,norm_imaginary,pathVariance]
+  have hi:=hasDerivAt_deriv_inner hM hM
+  simp only [real_inner_self_eq_norm_sq,meanCurve_zero P hzero,inner_one,inner_right_one,
+    hd,norm_imaginary,meanCurve_accel_re P hP hunit hzero] at hi
+  have hq : HasDerivAt (deriv (fun t : ℝ=>‖meanCurve P t‖^2)) (-2*pathVariance A l) 0 := by
+    convert! hi using 1 <;> try rfl
+    simp only [squareMean,P,deriv_path_expChart,norm_imaginary,pathVariance]
     ring
-  rw [←sub_eq_add_neg] at hn
-  rw [hc] at hn
-  have hh:=hn.neg
-  convert! hh using 1
-  · simp only [deriv_const_sub']
-    rfl
-  · exact (neg_neg _).symm
+  let f : ℝ → ℝ := fun t=>‖meanCurve P t‖^2
+  have hf : ContDiff ℝ 2 f := hM.norm_sq ℝ
+  have he : deriv (fun t : ℝ=>leading (meanCurve P t))=(fun t=>(-3/4:ℝ)*deriv f t) := by
+    funext t
+    have h:=(((hasDerivAt_const t (1:ℝ)).sub
+      ((hf.differentiable (by norm_num)).differentiableAt.hasDerivAt)).const_mul (3/4:ℝ)).deriv
+    convert! h using 1 <;> try rfl
+    ring
+  have hh:=hq.const_mul (-3/4:ℝ)
+  change HasDerivAt (deriv (fun t : ℝ=>leading (meanCurve P t))) _ 0
+  rw [he]
+  convert! hh using 1 <;> try rfl
+  ring
 
 private lemma integral_remainder {X : Type*} [TopologicalSpace X] [CompactSpace X]
     [MeasurableSpace X] [BorelSpace X] (μ : Measure X) [IsProbabilityMeasure μ]
     (r : X → ℝ) (hr : Continuous r) (hr0 : ∀x,0≤r x) (hr1 : ∀x,r x≤1)
     {s : ℝ} (hs : 0<s) :
     (∫x,|remainder s (r x)| ∂μ)≤(256/s)*(∫x,1-r x ∂μ)+
-      3*(∫x,(1-r x)^2 ∂μ)+(kernelCorrection s+(3/2:ℝ))*μ.real {x|r x<(1/2:ℝ)} := by
+      4*(∫x,(1-r x)^2 ∂μ)+(kernelCorrection s+(3/4:ℝ))*μ.real {x|r x<(1/2:ℝ)} := by
   let b : X → ℝ := Set.indicator {x|r x<(1/2:ℝ)} (fun _=>1)
   have hbad : MeasurableSet {x|r x<(1/2:ℝ)} := measurableSet_lt hr.measurable measurable_const
   have hbi : Integrable b μ := (integrable_const (μ:=μ) (1:ℝ)).indicator hbad
@@ -260,9 +284,9 @@ private lemma integral_remainder {X : Type*} [TopologicalSpace X] [CompactSpace 
   have hd2 : Integrable (fun x=>((1:ℝ)-r x)^2) μ :=
     IntegralKernel.integrable_continuous_fun μ ((continuous_const.sub hr).pow 2)
   have he := IntegralKernel.integrable_continuous_fun μ ((continuous_remainder s).comp hr).abs
-  have hi := (hd.const_mul (256/s)).add (hd2.const_mul 3)
-  have hpoint (x : X) : |remainder s (r x)|≤(256/s)*(1-r x)+3*(1-r x)^2+
-      (kernelCorrection s+(3/2:ℝ))*b x := by
+  have hi := (hd.const_mul (256/s)).add (hd2.const_mul 4)
+  have hpoint (x : X) : |remainder s (r x)|≤(256/s)*(1-r x)+4*(1-r x)^2+
+      (kernelCorrection s+(3/4:ℝ))*b x := by
     have hh:=remainder_with_bad_center hs (hr0 x) (hr1 x)
     have hb : (if (1/2:ℝ)≤r x then (0:ℝ) else 1)=b x := by
       by_cases hg : (1/2:ℝ)≤r x
@@ -270,12 +294,12 @@ private lemma integral_remainder {X : Type*} [TopologicalSpace X] [CompactSpace 
       · simp only [b,Set.indicator,Set.mem_ofPred_eq,hg,lt_of_not_ge hg,ite_true,ite_false]
     rw [hb] at hh
     exact hh
-  have hh:=integral_mono he (hi.add (hbi.const_mul (kernelCorrection s+(3/2:ℝ)))) hpoint
+  have hh:=integral_mono he (hi.add (hbi.const_mul (kernelCorrection s+(3/4:ℝ)))) hpoint
   simp only [Pi.add_apply,Function.comp_apply] at hh
-  rw [integral_add (f:=fun x=>(256/s)*(1-r x)+3*(1-r x)^2)
-    (g:=fun x=>(kernelCorrection s+(3/2:ℝ))*b x)
-    hi (hbi.const_mul (kernelCorrection s+(3/2:ℝ))),
-    integral_add (hd.const_mul (256/s)) (hd2.const_mul 3),
+  rw [integral_add (f:=fun x=>(256/s)*(1-r x)+4*(1-r x)^2)
+    (g:=fun x=>(kernelCorrection s+(3/4:ℝ))*b x)
+    hi (hbi.const_mul (kernelCorrection s+(3/4:ℝ))),
+    integral_add (hd.const_mul (256/s)) (hd2.const_mul 4),
     integral_const_mul,integral_const_mul,integral_const_mul,hbe] at hh
   exact hh
 
@@ -285,8 +309,8 @@ remain in this same law; this theorem supplies no bound on those inputs. -/
 theorem history_remainder (n j : ℕ) (β α : ℝ) (hs : 0<α*β) (V : Field n) (l : Link 4 n) :
     (∫h,|remainder (α*β) ‖mean (coarsestField n j h) l‖| ∂historyLaw n j β α V)≤
       (256/(α*β))*(∫h,1-‖mean (coarsestField n j h) l‖ ∂historyLaw n j β α V)+
-      3*(∫h,(1-‖mean (coarsestField n j h) l‖)^2 ∂historyLaw n j β α V)+
-      (kernelCorrection (α*β)+(3/2:ℝ))*(historyLaw n j β α V).real
+      4*(∫h,(1-‖mean (coarsestField n j h) l‖)^2 ∂historyLaw n j β α V)+
+      (kernelCorrection (α*β)+(3/4:ℝ))*(historyLaw n j β α V).real
         {h|‖mean (coarsestField n j h) l‖<(1/2:ℝ)} := by
   exact integral_remainder (historyLaw n j β α V)
     (fun h=>‖mean (coarsestField n j h) l‖) (by fun_prop)
@@ -297,8 +321,8 @@ bad-center contribution and no condition on the exterior fine field. -/
 theorem remainder_local_curvature_with_bad {n : ℕ} {s : ℝ} (hs : 0<s)
     (U : Field (doubleIndex n)) (l : Link 4 n) :
     |remainder s ‖mean U l‖|≤(65536/s)*neighborhoodAction U l+
-      196608*(neighborhoodAction U l)^2+
-      (kernelCorrection s+(3/2:ℝ))*(if (1/2:ℝ)≤‖mean U l‖ then 0 else 1) := by
+      262144*(neighborhoodAction U l)^2+
+      (kernelCorrection s+(3/4:ℝ))*(if (1/2:ℝ)≤‖mean U l‖ then 0 else 1) := by
   have h:=remainder_with_bad_center hs (norm_nonneg (mean U l)) (norm_mean_le U l)
   have hd : 0≤1-‖mean U l‖ := sub_nonneg.mpr (norm_mean_le U l)
   have hA:=normDefect_local U l
@@ -318,8 +342,8 @@ theorem weighted_remainder_curvature {n : ℕ} {s : ℝ} (hs : 0<s)
     (hw : ∀l∈S,0≤w l) :
     (∑l∈S,w l*|remainder s ‖mean U l‖|)≤
       ∑l∈S,w l*((65536/s)*neighborhoodAction U l+
-        196608*(neighborhoodAction U l)^2+
-        (kernelCorrection s+(3/2:ℝ))*(if (1/2:ℝ)≤‖mean U l‖ then 0 else 1)) :=
+        262144*(neighborhoodAction U l)^2+
+        (kernelCorrection s+(3/4:ℝ))*(if (1/2:ℝ)≤‖mean U l‖ then 0 else 1)) :=
   sum_le_sum (fun l hl=>mul_le_mul_of_nonneg_left
     (remainder_local_curvature_with_bad hs U l) (hw l hl))
 
@@ -343,5 +367,118 @@ theorem calibrated_corrected_joint_hessian_error {n : ℕ}
   rw [he,abs_div,abs_of_pos hβ]
   have hh:=(div_le_div_iff_of_pos_right hβ).mpr h
   exact hh.trans_eq (by field_simp;ring)
+
+/-- A positive finite sum of genuine Wilson loops. Both paths have
+common endpoints, and their noncommuting multiplication order is retained. -/
+theorem leading_mean_eq_loop_sum {n : ℕ} (U : Field (doubleIndex n)) (l : Link 4 n) :
+    leading (mean U l)=(3/1024:ℝ)*∑b : PathIndex,∑c : PathIndex,
+      SU2WilsonBlockIntegration.potential (path U l b*(path U l c)⁻¹) := by
+  have hp (b c : PathIndex) :
+      SU2WilsonBlockIntegration.potential (path U l b*(path U l c)⁻¹)=
+        1-⟪quaternion (path U l c),quaternion (path U l b)⟫_ℝ := by
+    have h:=pairing_quaternion (path U l c) (path U l b)
+    dsimp only [pairing] at h
+    linarith only [h]
+  have hsum : (∑b : PathIndex,quaternion (path U l b))=(16:ℝ) • mean U l :=
+    SU2WilsonAveragedCurvature.sum_eq_smul_average _
+  have hi : (∑b : PathIndex,∑c : PathIndex,
+      ⟪quaternion (path U l c),quaternion (path U l b)⟫_ℝ)=256*‖mean U l‖^2 := by
+    simp_rw [←sum_inner]
+    rw [←inner_sum,hsum,real_inner_smul_left,real_inner_smul_right,real_inner_self_eq_norm_sq]
+    ring
+  simp_rw [hp,sum_sub_distrib]
+  simp only [sum_const,card_univ,nsmul_eq_mul]
+  norm_num only [PathIndex,MaxwellAveragedBlock.Cell,Fintype.card_fun,Fintype.card_fin,Nat.cast_ofNat]
+  rw [hi]
+  unfold leading
+  ring
+
+/-- The retained interaction is nonnegative at every actual mean. -/
+lemma leading_mean_nonneg {n : ℕ} (U : Field (doubleIndex n)) (l : Link 4 n) :
+    0≤leading (mean U l) := by
+  unfold leading
+  have h:=mul_nonneg (norm_nonneg (mean U l)) (sub_nonneg.mpr (norm_mean_le U l))
+  nlinarith [norm_mean_le U l]
+
+lemma leading_gauge {n : ℕ} (g : Site 4 (doubleIndex n) → SU2)
+    (U : Field (doubleIndex n)) (l : Link 4 n) :
+    leading (mean (gaugeAct g U) l)=leading (mean U l) := by
+  unfold leading
+  rw [mean_gauge]
+  simp only [norm_mul,norm_quaternion,mul_one,one_mul]
+
+/-- A Gaussian constraint reference has its own exact remainder. This
+function is smooth at zero centers; the original normalizer remains. -/
+def gaussianRemainder (s : ℝ) (q : ℍ) : ℝ :=
+  Real.log (Z s q)-Real.log (Z s 1)+(s/2-(3/4:ℝ))*(1-‖q‖^2)
+
+@[fun_prop] lemma contDiff_gaussianRemainder (s : ℝ) (k : ℕ) :
+    ContDiff ℝ k (gaussianRemainder s) := by
+  have hZ : ContDiff ℝ k (fun q : ℍ=>Real.log (Z s q)) :=
+    ((SU2WilsonAveragedStein.contDiff_Z s).of_le (by simp)).log (fun q=>(Z_pos s q).ne')
+  exact (hZ.sub contDiff_const).add
+    (contDiff_const.mul (contDiff_const.sub (contDiff_norm_sq ℝ)))
+
+lemma gaussianRemainder_eq (s : ℝ) (q : ℍ) :
+    gaussianRemainder s q=remainder s ‖q‖-(s/2)*(1-‖q‖)^2 := by
+  unfold gaussianRemainder remainder radialRemainder radialZ
+  rw [←Z_eq_radial s q]
+  simp only [one_smul]
+  ring
+
+/-- Exact Gaussian-constraint decomposition, with no replacement or
+renormalization of the actual stochastic kernel. -/
+theorem relativeKernelCost_gaussian_split (s : ℝ) (q : ℍ) (v : SU2) :
+    relativeKernelCost s q v=(s/2)*‖quaternion v-q‖^2+leading q+gaussianRemainder s q := by
+  rw [relativeKernelCost_split,gaussianRemainder_eq,norm_sub_sq_real,norm_quaternion,one_pow]
+  unfold pairing
+  ring
+
+/-- The genuine quartic constraint correction is retained. It cannot be
+inferred to be small without actual current-law defect estimates. -/
+theorem gaussianRemainder_regular {s : ℝ} (hs : 0<s) (q : ℍ)
+    (hq : (1/2:ℝ)≤‖q‖) (hq1 : ‖q‖≤1) :
+    |gaussianRemainder s q|≤(256/s)*(1-‖q‖)+(4+s/2)*(1-‖q‖)^2 := by
+  rw [gaussianRemainder_eq]
+  apply (abs_sub _ _).trans
+  rw [abs_mul,abs_of_pos (half_pos hs),abs_of_nonneg (sq_nonneg (1-‖q‖))]
+  have h:=remainder_regular hs hq hq1
+  nlinarith only [h]
+
+/-- Every flat fine connection has zero leading interaction, including
+noncentral winding holonomies. The generated fluctuation entropy is not
+removed by this pointwise identity. -/
+theorem leading_flat {n : ℕ} (U : Field (doubleIndex n))
+    (hU : SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) U=0) (l : Link 4 n) :
+    leading (mean U l)=0 := by
+  have he : mean U l=quaternion (blockField U l) := by
+    change SU2WilsonAveragedCurvature.average (fun b=>quaternion (path U l b))=_
+    simp only [SU2WilsonAveragedCartanJets.path_flat_eq_block U hU l]
+    exact SU2WilsonAveragedCurvature.average_const _
+  rw [he,leading,norm_quaternion,one_pow,sub_self,mul_zero]
+
+/-- The actual normalized kernel factors with its unit-center vacuum
+constant and every fine-field interaction explicit. The quadratic
+constraint factor alone is not asserted to be a probability kernel. -/
+theorem rho_gaussian_split (s : ℝ) (q : ℍ) (v : SU2) :
+    rho s q v=rho s 1 1*Real.exp (-((s/2)*‖quaternion v-q‖^2+
+      leading q+gaussianRemainder s q)) := by
+  have h:=relativeKernelCost_gaussian_split s q v
+  unfold relativeKernelCost at h
+  have he : -((s/2)*‖quaternion v-q‖^2+leading q+gaussianRemainder s q)=
+      Real.log (rho s q v)-Real.log (rho s 1 1) := by linarith only [h]
+  rw [he,Real.exp_sub,Real.exp_log (rho_pos s q v),Real.exp_log (rho_pos s 1 1)]
+  field_simp [(rho_pos s 1 1).ne']
+
+/-- The actual covariance/contact problem still sees the explicit
+bad-center term. The extra quartic constraint term is not discarded. -/
+theorem gaussianRemainder_with_bad_center {s : ℝ} (hs : 0<s) (q : ℍ) (hq1 : ‖q‖≤1) :
+    |gaussianRemainder s q|≤(256/s)*(1-‖q‖)+(4+s/2)*(1-‖q‖)^2+
+      (kernelCorrection s+(3/4:ℝ))*(if (1/2:ℝ)≤‖q‖ then 0 else 1) := by
+  rw [gaussianRemainder_eq]
+  apply (abs_sub _ _).trans
+  rw [abs_mul,abs_of_pos (half_pos hs),abs_of_nonneg (sq_nonneg (1-‖q‖))]
+  have h:=remainder_with_bad_center hs (norm_nonneg q) hq1
+  nlinarith only [h]
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedNormalizerExtraction
