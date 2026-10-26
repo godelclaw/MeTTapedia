@@ -696,6 +696,31 @@ Thus a Hölder or Cauchy--Schwarz step can charge deformation that does not
 stretch the actual vorticity. The stochastic bounds are analytic with
 exact finite checks, not new Lean proofs or an arbitrary-data payment.
 
+### Joint histories need a compatible deformation response
+
+The [joint-history calculation](labs/joint_deformation_entropy.py) tests
+an actual local unforced three-dimensional flow from
+`u₀=A(sin y,sin z,sin x)`, at every finite amplitude. Its original heat
+drift is an auxiliary comparison, not a second unforced fluid. Full
+nonlinear acceleration and the generated pressure are retained.
+
+The tracer path laws have a common original-energy relative-entropy bound
+`D(P_u||P_h)=D(P_h||P_u)<=E₀H/ν` on every available prefix. Nevertheless,
+their full position-and-own-Jacobian path laws are mutually singular even
+on arbitrarily short intervals. Both start with the same labels and
+identity Jacobian. The different Jacobian ODEs give a measurable separator;
+no Brownian second derivative or singular endpoint law is assumed.
+
+Applying the **same** actual-gradient observer to both tracer laws preserves
+the finite entropy. Its reference observer then still contains the actual
+unknown gradient. The [complete derivation](labs/README.md#joint-trajectory-entropy-and-the-directed-deformation-response)
+isolates that unpaid matrix response and gives a direct first-moment
+Cauchy comparison on an original-data local interval, including inverse
+labels and correct matrix order. The original clock and inherited response
+must cross each seam. Extending this local price to arbitrary histories is
+open. These are analytic arguments with exact algebraic checks; no new
+Lean theorem or arbitrary-data reserve is claimed.
+
 ### Directional history and passive diffusion
 
 The [directional Cauchy calculation](labs/directional_cauchy_history.py)

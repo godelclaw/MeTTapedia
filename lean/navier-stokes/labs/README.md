@@ -87456,3 +87456,206 @@ inverse-matrix order, moment exponents and finite-horizon constants.
 ```sh
 python3 lean/navier-stokes/labs/endpoint_deformation_moment.py
 ```
+
+## Joint trajectory entropy and the directed deformation response
+
+[`joint_deformation_entropy.py`](joint_deformation_entropy.py) checks a
+physical limitation of using relative entropy to price stochastic fluid
+histories, together with a direct local comparison for the actual Cauchy
+vector. The path-law statements, local PDE bounds and stochastic coupling
+below are analytic. The checker certifies their finite source, pressure,
+matrix-order and integration identities, not a new Lean stochastic theorem
+or an arbitrary-data continuation estimate.
+
+### A genuinely three-dimensional unforced local history
+
+On the normalized `2π`-periodic torus, take `A>0`, `ν>0`, and let `u` be
+the actual local unforced NS solution from
+
+```text
+u₀=A(sin y,sin z,sin x),  h(t)=exp(-νt)u₀,
+E₀=||u₀||₂²=3A²/2,
+N₀=-Π(u₀·∇u₀)=-A²(sin z cos y,sin x cos z,sin y cos x).
+```
+
+Both `u₀` and `N₀` are solenoidal. The initial canonical pressure is zero
+because `tr((∇u₀)²)=0`; its actual generated derivative is
+`p_t(0)=-2A³cos x cos y cos z`, as verified from the differentiated pressure
+Poisson equation. No future mode truncation or pressure omission is made.
+Smooth local NS theory supplies an actual history at every finite `A` and
+
+```text
+u(t)-h(t)=tN₀+O(t²) in C¹,
+C=∇N₀,  C₁₃=-A²cos y cos z,  ||N₀||₂²=3A⁴/4.
+```
+
+The matrix `C` is nonzero at almost every initial label. The heat drift
+`h` is an auxiliary, not another unforced NS solution. If regarded as a
+fluid it needs nonzero curl forcing: `curl((u₀·∇)u₀)(0)=A²(1,1,1)`.
+
+### A paid positional action does not pay each flow's own joint law
+
+Let `P_u,P_h` be the continuous tracer path laws on an available closed
+smooth interval `[0,S]`, with the same uniform initial label, independent
+Brownian noise, and diffusion `sqrt(2ν)`. Divergence-free drifts preserve
+uniform marginals. Bounded coefficients on this interval justify Girsanov
+in both directions; the likelihood is recovered from the canonical torus
+path's increment lift. Thus
+
+```text
+D(P_u||P_h)=D(P_h||P_u)
+ =(4ν)⁻¹∫₀ˢ||u(t)-h(t)||₂²dt <= E₀S/ν <= E₀H/ν, S<=H.
+```
+
+The bound uses only `||u||₂²,||h||₂²<=E₀` and
+`||u-h||₂²<=2||u||₂²+2||h||₂²`. Smoothness identifies the laws on each
+prefix; no unknown future gradient enters the common price. For this
+datum the entropy is `A⁴S³/(16ν)+O(S⁴)` as `S` tends to zero. This is a
+specific application of [Léonard's Girsanov formula, Theorem 2.3](https://arxiv.org/abs/1101.3958).
+
+For a continuous position path `X`, define its observed Jacobian by
+
+```text
+(Jᵇ)'=∇b(t,X_t)Jᵇ, Jᵇ₀=I,
+Q_b=Law(Xᵇ,Jᵇ[Xᵇ]), b=u,h.
+```
+
+These are each drift's genuine spatial-Jacobian histories. The event
+`E_h` that `J_t=I+∫₀ᵗ∇h(s,X_s)J_s ds` for every rational `t` is Borel,
+indeed closed, in the uniform path topology. Continuity extends it to all
+times. It has `Q_h` probability one. On the actual augmented paths,
+
+```text
+R_h(t)=Jᵘ_t-I-∫₀ᵗ∇h(s,Xᵘ_s)Jᵘ_s ds
+      =∫₀ᵗ[∇u-∇h](s,Xᵘ_s)Jᵘ_s ds,
+R_h(t)/t² -> C(X₀)/2 != 0 almost surely.
+```
+
+Only continuity of `X`, `J₀=I`, and the uniform `C¹` expansion are used;
+no second derivative of a Brownian path is required. Hence `Q_u(E_h)=0`:
+the **full joint trajectory laws** are mutually singular, with infinite KL
+divergence in both directions, on every `S>0`. Both initial laws agree
+exactly. This does not assert singularity of one-time endpoint laws or
+infinite deformation moments. It rejects this particular joint-law entropy
+as a finite reserve even when the full fixed initial datum is available.
+
+### The same-observer repair retains an unpaid physical response
+
+Use `T_u(X)=(X,Jᵘ[X])` under **both** positional laws. Position projection
+is its inverse on its image. [Data processing, Theorem 9](https://arxiv.org/abs/1206.2459),
+applied in both directions, gives
+
+```text
+D(T_u#P_u||T_u#P_h)=D(P_u||P_h).
+```
+
+This is legitimate because the observation is the same. But `Jᵘ[Xʰ]`
+still evolves with the actual unknown `∇u`, rather than `∇h`; it is not the
+heat flow's spatial Jacobian. A variational entropy estimate must therefore
+price this actual-gradient observer under the reference sampler. Replacing
+it by the known heat Jacobian would change the observation and invalidate
+the inference. Changing sampling probabilities is also distinct from
+applying a force to the fluid.
+
+The paid positional entropy starts from uniform labels and averages over
+space. It does not itself control the required supremum over fixed
+Eulerian endpoints. The comparison below keeps that endpoint fixed and
+supplies its own uniform estimate.
+
+### A constructive first-moment comparison with a fixed Eulerian endpoint
+
+Fix terminal time `t` and endpoint `x`. Couple the lookback diffusions with
+the same Brownian motion, writing `i=u,h`:
+
+```text
+dYⁱ_s=-i(t-s,Yⁱ_s)ds+sqrt(2ν)dB_s, Yⁱ₀=x,
+Mⁱ_s=(D_xYⁱ_s)⁻¹, (Mⁱ)'=MⁱBⁱ, Bⁱ_s=∇i(t-s,Yⁱ_s).
+```
+
+The multiplication is on the right. At `s=t`, `Mⁱ_t` has the actual
+inverse-label deformation law. On an original-data local interval, suppose
+
+```text
+||u(r)-h(r)||C¹<=K₁r,
+||∇u||∞<=L_u, ||∇h||∞<=L_h, ||∇²h||∞<=K₂.
+```
+
+The same-noise lifts have difference bounded by
+`K₁(ts-s²/2)exp(L_hs)`. For the matrices,
+
+```text
+(Mᵘ-Mʰ)'=(Mᵘ-Mʰ)Bʰ+Mᵘ(Bᵘ-Bʰ),
+||Bᵘ-Bʰ||<=K₁(t-s)+K₂|Yᵘ_s-Yʰ_s|.
+```
+
+Gronwall and integration give
+
+```text
+|Yᵘ_t-Yʰ_t|<=K₁t²exp(L_ht)/2,
+||Mᵘ_t-Mʰ_t||<=K₁exp((L_u+2L_h)t)(t²/2+K₂t³/3).
+```
+
+With `Ω₀=||ω₀||∞`, `L_ω=Lip(ω₀)` and `Zⁱ=Mⁱ_tω₀(Yⁱ_t)`, this implies
+
+```text
+|Zᵘ-Zʰ|<=K₁Ω₀ exp((L_u+2L_h)t)(t²/2+K₂t³/3)
+          +K₁L_ω exp(2L_ht)t²/2.                         (JC)
+```
+
+Both the inverse-label and matrix differences are retained. The inequality
+is uniform in the endpoint and noise, and therefore gives a first-moment
+bound without a higher-moment substitution or expectation/supremum swap.
+For actual NS, the [stochastic Cauchy formula](https://web.math.princeton.edu/~const/detsnsnew.pdf)
+identifies `E Zᵘ` with `ω(t,x)`. The auxiliary `E Zʰ` solves
+`ζ_t+h·∇ζ=ζ·∇h+νΔζ`, `ζ₀=ω₀`; it is **not** `curl h`.
+Its first moment is bounded by the original-data quantity
+`Ω₀ exp(∫₀ᵗ||∇h(r)||∞dr)`, finite on every prescribed finite horizon.
+
+All local constants can be selected from the original datum. For `m>=7`,
+let `M=1+||u₀||Hᵐ` and choose one fixed `C_m` dominating the Sobolev energy,
+product, projection and embedding constants. On
+`S_*=min(H,1/(4C_mM))`, the standard local bound is `||u||Hᵐ<=2M` and
+`||h||Hᵐ<=M`. Enlarging that fixed `C_m` if necessary, take
+
+```text
+L_u=2C_mM, L_h=K₂=C_mM, K₁=C_m(3νM+4M²).
+```
+
+The time-derivative bounds follow from the full projected NS equation in
+`H^(m-2)` and the heat equation. Thus (JC) is a finite original-data local
+price at every amplitude. It is a standard local stability comparison,
+not a new global regularity result. Forward same-label coupling instead
+gives `K₂t³/6`; it also shows that the full joint laws have `O(S²)` local
+Wasserstein-infinity distance in the uniform position/matrix path metric,
+despite their infinite KL distance.
+
+### The directed response and the original clock must survive composition
+
+For the fixed terminal time, let `R_h(s,q)` solve
+`∂q R_h(s,q)=R_h(s,q)Bʰ_q`, `R_h(s,s)=I`. Exact variation of constants gives
+
+```text
+Zᵘ-Zʰ=∫₀ᵗ Mᵘ_s(Bᵘ-Bʰ)_s R_h(s,t)ω₀(Yᵘ_t)ds
+        +Mʰ_t[ω₀(Yᵘ_t)-ω₀(Yʰ_t)].                      (JR)
+```
+
+The transported direction remains inside the ordered response, with shared
+noise and all generated parents. No independence is assumed. A common
+original-data bound for its time-integrated spatial first moment, including
+the label term, would bound the actual Cauchy first moment and feed the
+existing continuation consumers. This arbitrary-horizon bound is **open**.
+Unknown future gradients are not original constants, and replacing the
+directed response by stronger raw moments can overcharge the earlier
+fixed-endpoint calibration.
+
+The original heat reference is fixed once. On a segment `[a,b]`, its source
+profile contributes `∫ₐᵇK₁r dr=K₁(b²-a²)/2`. These costs telescope to
+`K₁S²/2`. Resetting the startup profile at each of `n` seams would falsely
+give `K₁S²/(2n)`, erasing the actual nonlinear departure. The physical clock,
+inherited matrices, joint law and resources already spent must all carry
+through each join. This is the concrete compatibility obligation; writing
+the response does not pay it.
+
+```sh
+python3 lean/navier-stokes/labs/joint_deformation_entropy.py
+```
