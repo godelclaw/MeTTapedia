@@ -1809,6 +1809,31 @@ are unrestricted starting-law probabilities, with every field-dependent
 kernel normalizer retained. They neither condition on a fixed retained
 field or exterior nor propagate the coherence source to a generated prior.
 
+[WilsonAveragedSmallLarge.lean](WilsonAveragedSmallLarge.lean) gives the
+local backward implication for the actual sixteen-path block. In quaternion
+chord units, a coarse plaquette above `4096*theta` forces a fine plaquette
+above `theta` in `backwardPlaquettes`, or a kernel polar-direction mismatch
+above `theta` on one of its four links. The backward set has at most 1028
+fine plaquettes, including periodic seams. A mean length at most `1/2`
+forces a fine chord above `1/512` in its own coherence neighborhood.
+All these bounds hold for arbitrary fine and coarse fields, without
+coupling or small-field assumptions. The polar direction measures kernel
+noise; it does not replace the stochastic implementing block.
+
+`joint_bad_kernel_thermal_pattern_le` also proves probability at most
+`exp(-p^2*selected.card/4)` for specified links with mean length at least
+`1/2` and kernel chord at least `theta`, provided `p^2>=32` and
+`s*theta^2>=4*p^2`. This holds under every positive continuous current
+prior and its exact normalized joint law. `calibrated_radius_source`
+pays the scale premise at `s=4*beta_start`, `theta=p/sqrt(beta)` and
+`0<beta<=beta_start`. It is an integrated forward estimate. It supplies
+neither reverse moments at bad fixed fields nor connected activities.
+At a common threshold on adjacent levels, several small fine fluxes can
+produce a coarse bad field; a separate actual one-step coherent tail is
+still required. Uniform reverse estimates are sought on regular retained
+fields, with the full integral recovered using controlled bad-region
+activities and their interfaces.
+
 [SU2WilsonAveragedThermalResponse.lean](SU2WilsonAveragedThermalResponse.lean)
 computes the actual ordered four-link Haar moment and pays its leading
 thermal correction. Write `q_i=mean(U,linkAt(p,i))`,

@@ -75,4 +75,5 @@ import Mettapedia.QuantumTheory.YangMills.WilsonLocalGaugeCurvature
 import Mettapedia.QuantumTheory.YangMills.WilsonKineticCompletion
 import Mettapedia.QuantumTheory.YangMills.WilsonCumulantVariance
 import Mettapedia.QuantumTheory.YangMills.WilsonHaarColor
+import Mettapedia.QuantumTheory.YangMills.WilsonAveragedSmallLarge
 import Mettapedia.ProbabilityTheory.RegulatedPotentialStability
