@@ -87296,3 +87296,163 @@ analytic. No new numerical flow, formal dependency or global theorem is
 introduced.
 
     python3 lean/navier-stokes/labs/forecast_generated_price.py
+
+## Fixed-endpoint deformation moments and the first-moment boundary
+
+[`endpoint_deformation_moment.py`](endpoint_deformation_moment.py) checks
+an analytic calibration of the actual stochastic deformation, with a fixed
+Eulerian endpoint before expectation. The stochastic identification reuses
+[Constantin--Iyer, Proposition 2.7](https://web.math.princeton.edu/~const/detsnsnew.pdf)
+and the backward Cauchy framework of
+[Eyink--Gupta--Zaki](https://arxiv.org/abs/1912.06677). The stopping and cone
+argument below is analytic; its finite identities are checked exactly.
+No new Lean stochastic theorem, numerical NS trajectory or arbitrary-data
+estimate is asserted.
+
+### The complete unforced history
+
+On the normalized `2π`-periodic torus, take `A>0`, `ν>0` and
+
+```text
+a(t)=A exp(-2νt),
+u=a(t)(sin x cos y,-cos x sin y,0),
+p=a(t)²(cos(2x)+cos(2y))/4,
+ω=(0,0,2a(t)sin x sin y).
+```
+
+Direct substitution verifies the full NS equation, including nonlinear
+advection and pressure. Energy is `a(t)²/2`; its derivative is
+`-2ν||ω||₂²`. This exact globally regular planar flow is embedded in three
+dimensions. It is not a genuinely three-dimensional interacting family.
+Its actual BKM cost through `H` is `A(1-exp(-2νH))/ν`, and its physical
+vortex stretching vanishes throughout.
+
+Let `X_t` be its common-additive-noise stochastic flow, `A_t=X_t⁻¹`, and
+`D_t(x)=DX_t(A_t(x))`. Fix terminal time `t` and the Eulerian endpoint `0`.
+The inverse flow has the law of the lookback diffusion
+
+```text
+dY_s=-u(t-s,Y_s)ds+sqrt(2ν)dB_s,  Y_0=0,
+K_s=D_xY_s,  K_s'=-B_s K_s,
+D_s=K_s⁻¹,   D_s'=D_s B_s,
+B_s=grad u(t-s,Y_s),           0<=s<=t.
+```
+
+The multiplication is on the right. At `s=t`, this is precisely the law
+of `D_t(0)`. The endpoint is deterministic; no label chosen after observing
+the noise is substituted. The vertical component decouples, and the
+horizontal gradient block is
+
+```text
+B_s=a_s [[c,-d],[d,-c]],
+a_s=A exp(-2ν(t-s)), (x_s,y_s)=horizontal part of Y_s,
+c=cos(x_s)cos(y_s), d=sin(x_s)sin(y_s).
+```
+
+### Pay the probability of remaining near the saddle
+
+Choose `0<δ<π/2`, set `k=π/(2δ)`, and stop at the first exit from
+`(-δ,δ)²` in the horizontal variables. The nonnegative test function
+
+```text
+ψ_s(x,y)=exp[-a_s y²/(2ν)]cos(kx)cos(ky),
+b_s=(-a_s sin x cos y,+a_s cos x sin y),
+c_s=(1+δ²)a_s+2νk²
+```
+
+is at most one and vanishes on the square boundary. The actual time
+dependence is `a_s'=2νa_s`. Literal differentiation gives
+
+```text
+(∂s+νΔ+b_s·∇)ψ_s+c_sψ_s
+ =a_s(δ²-y²)ψ_s
+  +(a_s²/ν)y(y-cos x sin y)ψ_s
+  +a_s k sin x cos y sin(kx)cos(ky)exp[-a_s y²/(2ν)]
+  +a_s k(2y-cos x sin y)sin(ky)cos(kx)exp[-a_s y²/(2ν)] >=0.
+```
+
+Each term is nonnegative inside the square: use `|sin y|<=|y|`, the
+coordinate signs of the sines, and nonnegative cosines. Applying Itô to
+`exp(∫c_s ds)ψ_s(Y_s)` stopped at the exit or terminal time gives a
+submartingale with initial value one. The stopped stochastic integral
+has zero expectation because all coefficients and derivatives are bounded
+on this fixed compact space-time cylinder. At exit the test is zero;
+on survival it is at most one. Hence the actual survival event `E_δ`
+satisfies
+
+```text
+P(E_δ)>=exp[-(1+δ²)I_t-νπ²t/(2δ²)],
+I_t=∫₀ᵗa_s ds=A(1-exp(-2νt))/(2ν).
+```
+
+This is the nonlinear periodic fluid's diffusion, rather than an affine
+replacement, controlled drift or probability-one confinement assumption.
+
+### The same event carries the physical matrix stretching
+
+On survival, `c>=1-δ²` and `|d|<=δ²`. For the fixed row written as
+`v_s=D_sᵀe₁`, the correct ordered equation is `v_s'=B_sᵀv_s`. While
+`v₁>0`, put `q=v₂/v₁`; then
+
+```text
+q'=-a_s[d(1+q²)+2cq],
+(log v₁)'=a_s(c+dq).
+```
+
+The cone `|q|<=1/2` is invariant for `δ²<4/9`, with inward margin
+`a_s[1-(9/4)δ²]`. Its first coordinate stays positive and gives
+`||D_t||op>=exp[(1-(3/2)δ²)I_t]`. Multiplying by the probability of that
+same event, for any `p>0`, yields
+
+```text
+E||D_t(0)||opᵖ
+ >=exp[{p(1-(3/2)δ²)-(1+δ²)}I_t-νπ²t/(2δ²)].
+```
+
+For `p=2`, `δ=1/4`, the cone growth is `29/32`, its margin `55/64`,
+and the probability price is `17/16`. Consequently
+
+```text
+E||D_t(0)||op² >=exp[3A(1-exp(-2νt))/(8ν)-8π²νt].
+```
+
+For `C₂(t)=sup_x sqrt(E||D_t(x)||op²)`, integration over
+`[1/(4ν),1/(2ν)]` gives
+
+```text
+∫₀^(1/(2ν)) C₂(t)dt
+ >=(4ν)⁻¹ exp[3(1-exp(-1/2))A/(16ν)-2π²].
+```
+
+For each fixed `p>1`, choose `δ²=(p-1)/(2+3p)<1/3`. The coefficient
+of `I_t` becomes `(p-1)/2>0`, so every such moment has an exponential
+lower bound at fixed positive time. All initial Sobolev norms of this
+family are fixed constants times `A`. Polynomial original-data prices for
+these stronger moment majorants therefore fail at fixed viscosity and
+horizon. Conversely, `||D_t||op<=exp(I_t)` pathwise, so finite exponential
+prices remain valid in this family.
+
+### Preserve the endpoint and the transported direction
+
+At `p=1`, the exponent coefficient in the displayed event estimate is
+`-(5/2)δ²`. The squares for `p>1` shrink to zero as `p` tends to one,
+and their probability-cost constants diverge. Neither that limit nor a
+reversed Hölder inequality gives a first-moment lower bound. The required
+`sup_x E||D_t(x)||op` is not refuted by these higher-moment estimates.
+
+Here `D_s e₃=e₃` pathwise. The actual transported Cauchy vector therefore
+has norm at most `2A`, and its expectation at endpoint zero is the actual
+vorticity there, which is zero. A large raw deformation moment can charge
+directions that do not stretch the fluid's own vorticity. This gives a
+concrete reason to retain the transported direction and expectation order
+when testing a fluctuation–dissipation or Bellman estimate. It does not
+prove a bound for arbitrary first moments, coherence persistence, renewed
+stretching or global regularity.
+
+The checker differentiates the full physical PDE, the time-dependent
+barrier, and the cone ratio independently; it also checks noncommuting
+inverse-matrix order, moment exponents and finite-horizon constants.
+
+```sh
+python3 lean/navier-stokes/labs/endpoint_deformation_moment.py
+```

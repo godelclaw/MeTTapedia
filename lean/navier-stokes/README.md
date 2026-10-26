@@ -593,6 +593,13 @@ prefixes; separate finiteness on each shorter interval is insufficient.
 The Brownian Cauchy identity and the arbitrary-data original-resource
 envelope estimate remain separate obligations.
 
+The current research priority is the **periodic dynamic estimate** feeding
+these consumers: a common original-data deformation or high-vorticity
+coherence bound under the exact unforced evolution. The remaining
+whole-space coherence certification is deferred until a surviving physical
+estimate needs it. The intended arbitrary-data result on both domains
+remains open; the completed whole-space strain reconstruction is retained.
+
 The [periodic high-vorticity coherence criterion](../mettapedia/Mettapedia/FluidDynamics/NavierStokes/StochasticLagrangian/FourierCoherenceRegularity.lean)
 is already proved. Its [normalized-direction adapter](MettapediaNS/DirectionCoherenceContinuation.lean)
 accepts a Lipschitz bound on `omega/||omega||` only where both vorticities
@@ -657,6 +664,37 @@ using NS evolution and its geometric coupling. These new bounds and
 calibrations are analytic with exact supporting checks, not newly
 Lean-certified results. The arbitrary-data continuation estimate remains
 **open**.
+
+### Fixed-endpoint moments can overcharge the actual direction
+
+The [endpoint-moment calculation](labs/endpoint_deformation_moment.py)
+tests an actual globally regular unforced cellular flow at every amplitude:
+`u=A exp(-2νt)(sin x cos y,-cos x sin y,0)`. Its nonzero canonical pressure
+is retained. Actual vorticity is vertical and its stretching is zero.
+
+For `D_t(x)=DX_t(A_t(x))`, a backward-diffusion barrier and an invariant
+matrix cone give, at the **fixed Eulerian point** `x=0`,
+
+```text
+E ||D_t(0)||op² >= exp[3A(1-exp(-2νt))/(8ν)-8π²νt].
+```
+
+More generally, every fixed moment order `p>1` has an exponential lower
+bound in `A/ν`. This concerns expectation before any spatial supremum.
+The [full calculation](labs/README.md#fixed-endpoint-deformation-moments-and-the-first-moment-boundary)
+retains the decaying parent, nonlinear backward drift, stopping probability
+and correct matrix order. It does not exchange the expectation and supremum
+in the earlier ABC example.
+
+These stronger moment majorants cannot have polynomial prices in a fixed
+finite collection of initial Sobolev norms. Finite exponential original-data
+allowances remain possible. No exponential lower bound for the required
+**first moment** follows: the same argument loses its positive exponent at
+`p=1`. Moreover, the transported initial vorticity stays vertical and has
+norm at most `2A` pathwise, despite the large raw deformation moments.
+Thus a Hölder or Cauchy--Schwarz step can charge deformation that does not
+stretch the actual vorticity. The stochastic bounds are analytic with
+exact finite checks, not new Lean proofs or an arbitrary-data payment.
 
 ### Directional history and passive diffusion
 
