@@ -657,6 +657,58 @@ The passive normalization removes this contribution exactly: `η=κ=0`
 throughout that flow. These are analytic stochastic and PDE arguments with
 exact symbolic checks, not new Lean proofs or an arbitrary-data payment.
 
+### Signed pressure feedback and the control-action price
+
+The [pressure-feedback test](labs/directional_pressure_feedback.py) checks
+a specific proposed payment for the remaining history defect. Set
+`Γ=η−κ`, `C=ā−E a`. Its complete signed equation is
+`LΓ=C+2ν∇log b·∇η+ν|∇η|²`. The identified HJB optimizer has quadratic
+sampling cost `ν|∇η|²`. A homogeneous charge of the positive defect to
+a finite multiple of this cost fails, even on exact regular NS flows.
+
+For the globally regular unforced ABC history
+`u=e^(−νt)(α sin z+γ cos y,β sin x+α cos z,γ sin y+β cos x)`, put
+`Σ=α²+β²+γ²`, `Π=α²β²+β²γ²+γ²α²`. At the origin,
+
+```text
+Γ(0)=Γ_t(0)=0,
+Γ_tt(0)=6ναβγ[(ε²+Σ)Σ−4Π]/(ε²+Σ)³.
+```
+
+This retains the covariance and the signed cross-gradient term together.
+For parents `(3λ,λ,λ)`, that coefficient is positive at every amplitude,
+including arbitrarily large vorticity relative to `ε`. The complete signed
+source therefore starts linearly in time, while the optimizer's action
+starts quadratically. Their pointwise and expected integrated sampling
+ratios diverge at startup. No finite coefficient depending on this fixed
+full datum and prescribed horizon repairs a homogeneous action price.
+An additive original reserve remains possible: this exact family has
+`∫₀ᴴexp(sup η)dt≤H exp(sqrt(Σ)/ν)`. Neither regularity nor complete
+history payment is refuted. No later recurrence is inferred from startup.
+
+There is also a favorable signed feedback law for an unbounded family
+of actual local histories. Take
+`V=(sin z−sin y+cos y,sin x−sin z,sin y−sin x)` and
+`W=(0,sin^(2m)(Lx)cos(Lx),0)`, with integers `m≥3,L≥2`.
+The two data `A(V±MW)` share all core velocity derivatives through order
+`2m−1`, every modal Gram matrix, all Sobolev norms and helicity. Their
+internally generated pressure Hessians differ. Both have zero initial
+core strain and the same nonzero vorticity.
+
+For the specified sufficiently large finite `M`, the first stochastic
+weighting correction opposes the pressure-induced turn in both phases.
+It weakens positive stretching in one phase and weakens depletion in the
+other; its positive part is not a separate dangerous-growth invoice.
+The exact matrix and inverse-Laplacian laws retain every pressure mode.
+Classical local existence transfers the strict coefficients to actual
+short histories; no common time interval or invariant geometry is assumed.
+
+These results reject the homogeneous control-action price and preserve
+a local signed mechanism worth testing through subsequent parent returns.
+They do not provide the missing arbitrary-data allowance. The arguments
+are analytic with exact checks, without new Lean certification or
+numerically constructed NS trajectories.
+
 ## Earlier frozen-parent forecast and its benchmarks
 
 The earlier all-amplitude candidate is the complete viscous forecast
