@@ -562,12 +562,50 @@ an additional transported source.
 The [pathwise flow](../mettapedia/Mettapedia/FluidDynamics/NavierStokes/StochasticLagrangian/StochasticLagrangianFlow.lean)
 and its [Jacobian and volume preservation](../mettapedia/Mettapedia/FluidDynamics/NavierStokes/StochasticLagrangian/StochasticFlowJacobian.lean)
 are already formalized on the stated local periodic interval. The
-[existing envelope consumer](../mettapedia/Mettapedia/FluidDynamics/NavierStokes/StochasticLagrangian/VorticityStretchingGate.lean)
+[earlier envelope consumer](../mettapedia/Mettapedia/FluidDynamics/NavierStokes/StochasticLagrangian/VorticityStretchingGate.lean)
 assumes a finite-sample Cauchy bound and gives pointwise time-integral
-estimates. It does not construct the Brownian expectation identity or
-itself establish the actual spatial-supremum continuation transfer.
+estimates.
+
+The [whole-space expectation consumer](MettapediaNS/StochasticCauchyContinuation.lean)
+and [periodic expectation consumer](MettapediaNS/PeriodicStochasticCauchyContinuation.lean)
+now use an arbitrary probability space and control the **spatial supremum**
+of actual vorticity before applying the existing BKM continuation theorem.
+The exact Cauchy reconstruction and its measurability are conditional
+hypotheses. They retain deformation and sampled initial vorticity under
+the same expectation; neither independence nor a Brownian construction is
+assumed to follow from an abstract control problem.
+
+For the actual deformation evaluated at the inverse label, a common
+nonnegative envelope `g(t)` with
+
+```text
+sup_x E ||J_t(A_t(x))||op <= g(t),
+integral_0^H g(t) dt < infinity
+```
+
+gives `integral_0^S ||omega(t)||infinity dt <= Omega0 integral_0^H g(t)dt`
+for every available same-datum prefix `S<=H`. This yields a smooth
+whole-space solution through `H`, and a periodic solution past `H`.
+The supremum is bounded explicitly before its real-valued definition is
+used. A bound on `E sup_label ||J_t||op` also suffices, and exponential
+growth of the envelope is allowed. The constants are common to all
+prefixes; separate finiteness on each shorter interval is insufficient.
+The Brownian Cauchy identity and the arbitrary-data original-resource
+envelope estimate remain separate obligations.
+
 The [periodic high-vorticity coherence criterion](../mettapedia/Mettapedia/FluidDynamics/NavierStokes/StochasticLagrangian/FourierCoherenceRegularity.lean)
-is already proved; arbitrary data are not proved to preserve its geometry.
+is already proved. Its [normalized-direction adapter](MettapediaNS/DirectionCoherenceContinuation.lean)
+accepts a Lipschitz bound on `omega/||omega||` only where both vorticities
+exceed a positive threshold. It reuses the certified angular-kernel and
+eighth-moment estimates to give continuation past one prescribed horizon,
+global periodic existence when the condition holds on every horizon, and
+the existing official periodic statement. No coherence is imposed at zeros,
+and no Lipschitz bound on the vorticity magnitude is substituted for the
+direction condition. These are sufficient conditional consumers;
+arbitrary data are not proved to satisfy their hypotheses. The whole-space
+coherence criterion still needs a separate singular-integral transfer:
+the current whole-space Biot--Savart strain results have compact-support
+hypotheses that cannot be silently imposed on later viscous vorticity.
 
 The calibration uses an exact, globally regular, unforced three-dimensional
 ABC flow at every amplitude and positive viscosity. Its actual BKM cost

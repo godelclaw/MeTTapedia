@@ -17,7 +17,8 @@ which this file pins as the named proposition
 `StochasticStretchingEstimate`.
 
 **Status: open.**  The Jacobian evolves by
-`dJ = ∇u(X_t) J dt + noise`; the drift `∇u` term is the vorticity-stretching
+`dJ = ∇u(X_t) J dt` for the common additive Brownian translation: that
+noise has zero label derivative. The drift `∇u` term is the vorticity-stretching
 difficulty, and no published work closes this estimate for general
 three-dimensional data — global results in this line exist only under
 smallness of the data, in two dimensions, for large viscosity, or for
@@ -36,6 +37,12 @@ bound gives a time-uniform vorticity bound.  Combined with the pushdown
 theorem (`TransportedMomentumData.navierStokes_of_transportedMomentum`),
 this makes the representation a conditional route with exactly one named
 analytic input (`stochasticLagrangian_conditional_route`).
+
+The arbitrary-probability-space expectation bound and its actual spatial
+supremum/BKM consumers on R3 and T3 are in
+`MettapediaNS.StochasticCauchyContinuation` and
+`MettapediaNS.PeriodicStochasticCauchyContinuation`. Their Cauchy
+reconstruction identity remains an explicit conditional hypothesis.
 
 ## References
 
