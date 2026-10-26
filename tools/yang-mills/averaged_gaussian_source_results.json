@@ -1,0 +1,278 @@
+{
+  "scope": "Finite Gaussian source-normalization interval calculation; outside Lean.",
+  "side": 3,
+  "depth": 1,
+  "alpha": "4",
+  "source_strength": "1/144",
+  "global_holonomy_angle_over_pi": "1/2",
+  "coarse_direction_zero_link_angle_over_pi": "1/6",
+  "source_plaquettes": [
+    [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      0,
+      1
+    ],
+    [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      0,
+      2
+    ],
+    [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      0,
+      3
+    ],
+    [
+      [
+        0,
+        0,
+        1,
+        0
+      ],
+      0,
+      3
+    ],
+    [
+      [
+        0,
+        1,
+        0,
+        0
+      ],
+      0,
+      2
+    ],
+    [
+      [
+        0,
+        1,
+        0,
+        0
+      ],
+      0,
+      3
+    ],
+    [
+      [
+        0,
+        1,
+        1,
+        0
+      ],
+      0,
+      3
+    ],
+    [
+      [
+        1,
+        0,
+        0,
+        0
+      ],
+      0,
+      1
+    ],
+    [
+      [
+        1,
+        0,
+        0,
+        0
+      ],
+      0,
+      2
+    ],
+    [
+      [
+        1,
+        0,
+        0,
+        0
+      ],
+      0,
+      3
+    ],
+    [
+      [
+        1,
+        0,
+        1,
+        0
+      ],
+      0,
+      3
+    ],
+    [
+      [
+        1,
+        1,
+        0,
+        0
+      ],
+      0,
+      2
+    ],
+    [
+      [
+        1,
+        1,
+        0,
+        0
+      ],
+      0,
+      3
+    ],
+    [
+      [
+        1,
+        1,
+        1,
+        0
+      ],
+      0,
+      3
+    ],
+    [
+      [
+        2,
+        0,
+        0,
+        0
+      ],
+      0,
+      1
+    ],
+    [
+      [
+        2,
+        0,
+        0,
+        0
+      ],
+      0,
+      2
+    ],
+    [
+      [
+        2,
+        0,
+        0,
+        0
+      ],
+      0,
+      3
+    ],
+    [
+      [
+        2,
+        0,
+        1,
+        0
+      ],
+      0,
+      3
+    ],
+    [
+      [
+        2,
+        1,
+        0,
+        0
+      ],
+      0,
+      2
+    ],
+    [
+      [
+        2,
+        1,
+        0,
+        0
+      ],
+      0,
+      3
+    ],
+    [
+      [
+        2,
+        1,
+        1,
+        0
+      ],
+      0,
+      3
+    ]
+  ],
+  "colours": "Neutral cancels; two charged real colours give one complex logdet.",
+  "versions": {
+    "python": "3.10.12",
+    "python_flint": "0.9.0"
+  },
+  "script_sha256": "dae54a8251345030a91910baf8b4252e04cfb3280edd3b1dce9754a464d76e8c",
+  "reference_script_sha256": "f2317e3845876e45450a0c66abec3ef5d6df37fd77cf95df4567047109982609",
+  "checks": [
+    {
+      "precision_bits": 192,
+      "identity_charged_log_factor": "[0.07263087762635491585431466056150231344166655613618135 +/- 3.77e-54]",
+      "noncentral_charged_log_factor": "[0.07264265990094011049493468934725742510146332339029145 +/- 1.99e-54]",
+      "difference": "[1.178227458519464062002878575511165979676725411010e-5 +/- 4.51e-54]",
+      "checked_rational_bracket": [
+        "11/1000000",
+        "3/250000"
+      ],
+      "identity_positivity_checks": {
+        "conditional_matrices_checked": 81,
+        "every_conditional_determinant_gt": "1",
+        "source_tilt_leading_minors_checked": 21,
+        "every_source_tilt_leading_minor_gt": "9/10"
+      },
+      "noncentral_positivity_checks": {
+        "conditional_matrices_checked": 81,
+        "every_conditional_determinant_gt": "1",
+        "source_tilt_leading_minors_checked": 21,
+        "every_source_tilt_leading_minor_gt": "9/10"
+      },
+      "seconds": 7.132981491740793
+    },
+    {
+      "precision_bits": 256,
+      "identity_charged_log_factor": "[0.07263087762635491585431466056150231344166655613618135282420893428109819130 +/- 4.89e-75]",
+      "noncentral_charged_log_factor": "[0.07264265990094011049493468934725742510146332339029145061798330931976928989 +/- 6.54e-75]",
+      "difference": "[1.178227458519464062002878575511165979676725411009779377437503867109859e-5 +/- 8.41e-75]",
+      "checked_rational_bracket": [
+        "11/1000000",
+        "3/250000"
+      ],
+      "identity_positivity_checks": {
+        "conditional_matrices_checked": 81,
+        "every_conditional_determinant_gt": "1",
+        "source_tilt_leading_minors_checked": 21,
+        "every_source_tilt_leading_minor_gt": "9/10"
+      },
+      "noncentral_positivity_checks": {
+        "conditional_matrices_checked": 81,
+        "every_conditional_determinant_gt": "1",
+        "source_tilt_leading_minors_checked": 21,
+        "every_source_tilt_leading_minor_gt": "9/10"
+      },
+      "seconds": 7.650406857021153
+    }
+  ],
+  "interpretation": "Identity-only normalization leaves a nonzero beta-independent Gaussian source term. Retain the holonomy-dependent normalization/reference interaction.",
+  "limitations": "No nonlinear Haar-integral limit, uniform volume/depth theorem, generated-law reserve or running coupling is certified."
+}

@@ -3309,6 +3309,21 @@ entropy and a nonlinear cheap-history family are not supplied. The negative
 calibration does not reject every alpha, and the positive alpha=4 example
 does not prove nonlinear stability.
 
+The [local-source interval program](../../../../../tools/yang-mills/averaged_gaussian_source.py)
+and [results](../../../../../tools/yang-mills/averaged_gaussian_source_results.json)
+check a different normalization at alpha=4, side three and one step. For
+the specified 21-plaquette Wilson source of strength `1/144`, changing the
+flat direction-zero link from identity to `exp(i*pi/6)` changes the
+conditional Gaussian source log-factor by a number strictly between
+`11/1000000` and `12/1000000`. Both 192-bit and 256-bit runs retain all
+49 free directions and certify positivity of every conditional Gram
+matrix and the source tilt. The neutral colour cancels; the two charged
+real colours contribute one complex log-determinant. This is a Gaussian
+interval calculation outside Lean, not a new nonlinear Haar source-limit
+theorem. Identity-only source normalization would leave a nonzero term
+independent of beta; holonomy-dependent source/reference data must remain
+explicit before asserting a residual of order `1/beta`.
+
 The [signed-mode interval program](../../../../../tools/yang-mills/averaged_gaussian_signed_modes.py)
 and [evidence](../../../../../tools/yang-mills/averaged_gaussian_signed_modes_results.json)
 retain all 512 spatial aliases at depth three and alpha=4. At exact rational
