@@ -500,8 +500,8 @@ sector condition bounds the **full actual pressure work by half the
 geometric dissipation**, uniformly over perturbation phases and an
 unbounded amplitude family. Along actual histories that stay in this
 sector, the original geometric reserve pays the accumulated cost without
-resetting it. Sector invariance, departures and uncovered histories remain
-**open**; this does not supply arbitrary-data coverage.
+resetting it. The condition alone does not control departures or uncovered
+histories; this does not supply arbitrary-data coverage.
 
 The same test settles the three-component variant left open by the
 [joint entropy calculation](labs/joint_pressure_entropy.py). One actual
@@ -516,6 +516,29 @@ Thus automatic absorption for the pressure completion fails even inside
 a sector where the actual geometric work is paid. This does not refute a
 finite original-data allowance. Exact rational checks support analytic
 PDE arguments, not new Lean theorems or a singularity construction.
+
+The [joint-pressure crossing](labs/joint_pressure_sector_crossing.py)
+shows why the earlier coarse condition cannot simply be assumed invariant.
+Track both phases of the actual coherent Fourier component, retaining
+its nonlinear feedback from the remaining fluid. An actual unforced
+three-dimensional history starts strictly inside this tracked region and
+crosses outside. The construction uses full Fourier derivatives and local
+PDE continuous dependence; it does not evolve a closed mode model.
+
+Retaining the **joint canonical pressure** gives a larger sufficient
+region for the same geometric payment. It contains the entire reached
+crossing, with a strict initial margin. The same original reserve and
+already spent dissipation pay the transition; no new allowance is issued
+at the old boundary. Losing a sufficient certificate need not mean
+losing physical depletion.
+
+The coherent component supplies energy to the perturbation, with equal
+and opposite internal transfer. A nonnegative original-energy bank bounds
+the absolute fixed-mode exchange on every available finite-horizon prefix.
+This coarse energy price does not control critical stretching or changing
+scales. The enlarged region's invariance and arbitrary-history coverage
+remain **open**. These are local periodic analytic results with exact
+checks, not new Lean proofs, numerical NS trajectories or global regularity.
 
 ## Earlier frozen-parent forecast and its benchmarks
 
