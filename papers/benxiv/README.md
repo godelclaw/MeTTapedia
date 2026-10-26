@@ -673,6 +673,28 @@ point. The corresponding beta thresholds precede volume and depth; no
 comparison with a depth-independent rescaled norm or integrated entropy is
 inferred.
 
+The actual Haar normalizer now has an explicitly retained smooth leading
+interaction `T=(3/4)*(1-norm(mean)^2)`: exactly `(3/1024)` times the
+256 ordered common-endpoint Wilson-loop potentials. It is gauge invariant,
+nonnegative and zero on every flat fine connection. Its remainder obeys
+`256*(1-r)/s+4*(1-r)^2` for `s>0` and `1/2<=r<=1`, with an explicit local
+curvature and bad-center extension. At `s=4*beta`, retaining this interaction
+improves the beta-normalized joint Hessian error to
+`(16384/beta^2)*E_Maxwell`. Exact Gaussian-constraint factorization retains
+the unit-center vacuum and its quartic correction. These are joint-cost
+statements; actual posterior defect moments, score variance and the
+positive generated kinetic reserve remain open.
+
+The next iteration target follows the actual running kinetic data in one
+fixed rescaled interaction norm. An additive lower step bound gives a
+linear weak-coupling stability horizon only after remainder preservation
+is proved; downward flow and strong-coupling entry need additional bounds.
+All allowed marginal coefficients and holonomy/reference interactions
+remain explicit. Original-law reflection positivity suffices for original
+marks and reconstruction; intermediate-law reflection positivity and
+reverse Haar normalization equal to one are not required. A product
+one-link reference does not remove its joint interactions.
+
 For a fresh coarse Wilson plaquette, the actual normalized forward kernel
 also has an explicit leading thermal correction. At `s=4*beta`, subtracting
 the field-dependent clipped-center counterterm leaves normalized error at
