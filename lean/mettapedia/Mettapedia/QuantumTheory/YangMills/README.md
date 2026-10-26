@@ -1646,14 +1646,15 @@ spatial discarded-covariance estimate.
 proves full-field, volume-uniform bounds for the exact smooth
 `gaussianRemainder`, using the existing gauge-invariant Wilson regulator.
 Fix `c>0`, `beta>=1` and `0<=s<=8*beta` before volume, fine fields and
-rotation directions. Write `A_l` for the same local curvature action,
+rotation directions. Write `G_s(q)=gaussianRemainder s q`, `A_l` for
+the same local curvature action,
 `w_l=exp(-c*beta*A_l)`, and
 `B_l(A)=(1/16)*sum_i pathBudget(norm(A),l,i)^2`, including both endpoint
 connectors. Then
 
-- `beta*w_l*abs(E_s(mean_l)) <= C0(c)`;
-- `beta*(w_l*D_A E_s(mean_l))^2 <= C1(c)*B_l(A)`;
-- `w_l*abs(D_A^2 E_s(mean_l)) <= C2(c)*B_l(A)`.
+- `beta*w_l*abs(G_s(mean_l)) <= C0(c)`;
+- `beta*(w_l*D_A G_s(mean_l))^2 <= C1(c)*B_l(A)`;
+- `w_l*abs(D_A^2 G_s(mean_l)) <= C2(c)*B_l(A)`.
 
 Here `C0(c)=4608/c+134742016/c^2`,
 `C1(c)=331776/c+75497472/c^2+39057358848/c^3`, and
