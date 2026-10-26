@@ -71,3 +71,4 @@ import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedThermalResponse
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedResponseBounds
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedNormalizerExtraction
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedRegulator
+import Mettapedia.QuantumTheory.YangMills.WilsonLocalGaugeCurvature

@@ -1829,6 +1829,40 @@ potential loss from enforcing termwise gauge invariance. An extraction
 condition imposed only on the Taylor jet at identity need not survive;
 gauge-compatible extraction requires its own proof.
 
+[WilsonLocalGaugeCurvature.lean](WilsonLocalGaugeCurvature.lean) proves
+a concrete source-mass-to-curvature dictionary for supported gauge-invariant
+interactions. The functions act on full SU(2) fields; the response probes
+are flat-background profiles in one fixed Cartan color. A translated box
+of radius `R<n+3` is contractible even when it crosses a periodic seam.
+Exact coordinate-path gauge transport and a Stokes identity turn a source
+bound `abs(D_A^2 F)<=C*sum_e A_e^2` into a local curvature bound with
+constant `64*C*R^2*(R+1)^4`.
+
+For arbitrary finite families `F(i,x)` supported in such boxes of radii
+`R(i)` and with source bounds `C(i)>=0`,
+`weighted_curvature_bound` proves
+`sum_i sum_x abs(D_A^2 F(i,x)) <= K(eta)*B*E_Maxwell(A)`, where
+`B=sum_i C(i)*exp(eta*(R(i)+1))` and
+`K(eta)=1024*10!/eta^10` for every fixed `eta>0`.
+The constant precedes radius, volume, fields and family size. The
+`exists_weighted_curvature_second_response` theorem retains C2 regularity
+and certifies the genuine second derivative of the full finite sum.
+The fixed-radius summed constant is `1024*C*R^2*(R+1)^8`.
+
+`local_flat_profile` gives exact insensitivity to every locally flat
+Cartan profile. In particular `constant_profile_invisible` permits
+noncentral periodic winding holonomy. Wrapping reference interactions
+therefore remain explicit. The existing Wilson plaquette satisfies the
+local and gauge hypotheses, with source constant16; a side-three example
+has genuine second response1. Its sharper exact Hessian remains unchanged.
+
+This comparison requires termwise locality and gauge invariance, together
+with the stated source bounds. It does not infer them from the linear Ward
+identity of a total Hessian. Bounds and existence of an actual generated
+interaction decomposition, mixed-color responses, nonlinear backgrounds,
+current-law regulator costs and the conditional score-variance reserve
+remain unpaid. No running-coupling step or nonlinear RG gain follows here.
+
 [SU2WilsonAveragedSmallFieldVariance.lean](SU2WilsonAveragedSmallFieldVariance.lean)
 proves dimension-independent nonlinear variance for the actual averaged-Haar
 posterior conditioned to its small product chart. Multivariate C2 regularity
