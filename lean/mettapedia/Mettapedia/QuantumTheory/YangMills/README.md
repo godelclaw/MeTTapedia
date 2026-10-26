@@ -1853,8 +1853,8 @@ The fixed-radius summed constant is `1024*C*R^2*(R+1)^8`.
 Cartan profile. In particular `constant_profile_invisible` permits
 noncentral periodic winding holonomy. Wrapping reference interactions
 therefore remain explicit. The existing Wilson plaquette satisfies the
-local and gauge hypotheses, with source constant16; a side-three example
-has genuine second response1. Its sharper exact Hessian remains unchanged.
+local and gauge hypotheses, with source constant `16`; a side-three example
+has genuine second response `1`. Its sharper exact Hessian remains unchanged.
 
 This comparison requires termwise locality and gauge invariance, together
 with the stated source bounds. It does not infer them from the linear Ward
