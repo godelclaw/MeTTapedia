@@ -787,6 +787,37 @@ The passive normalization removes this contribution exactly: `η=κ=0`
 throughout that flow. These are analytic stochastic and PDE arguments with
 exact symbolic checks, not new Lean proofs or an arbitrary-data payment.
 
+### Physical depletion requires the cancellation between noisy histories
+
+The [direction-transfer calculation](labs/depletion_direction_transfer.py)
+separates the noisy transported direction from the physical direction
+`ξ=ω/|ω|`. For `F=sqrt(ε²+|Z|²)` and `R=E[F Z⊗Z/(ε²+|Z|²)]/E F`,
+the exact decomposition is `R=r_perp I+c ξ⊗ξ+T`. Physical angular
+coherence depletes the `c ξ⊗ξ` term. The remaining `tr(S T)` has no
+proved spatial half-derivative gain. An exact global unforced Beltrami
+flow has zero physical stretching at a fixed point while its noise-weighted
+rate becomes positive there. The two directions cannot be substituted.
+
+There is a cancellation-preserving bridge. Put `φ=sqrt(ε²+|ω|²)`,
+`m=E F`, let `b` be the actual passive evolution of `φ₀`, and retain
+`ζ=log(m/φ)>=0`. Then the sufficient physical gain is
+`β=log(φ/b)=log(m/b)−ζ`, with the exact equation
+
+```text
+[∂t+(u−2ν∇log b)·∇−νΔ]β
+ =ωᵀSω/(ε²+|ω|²)−νd_ε+ν|∇β|²,
+d_ε=Σⱼ[|∂ⱼω|²/(ε²+|ω|²)−(ω·∂ⱼω)²/(ε²+|ω|²)²]>=0.
+```
+
+The [full transfer](labs/README.md#physical-and-stochastic-directions-with-the-cancellation-retained)
+identifies the physical angular gain, the tensor remainder and the actual
+viscous direction loss. The required original-data bound on
+`∫exp(sup_x β)dt` remains open. This recovers the physical norm equation;
+it does not itself bound the stochastic first moment or prove dynamic
+coherence. Unsigned strain absorption from energy still lacks the critical
+gain. The new stochastic and PDE arguments are analytic with exact finite
+checks; the certified continuation consumers are unchanged.
+
 ### Signed pressure feedback and the control-action price
 
 The [pressure-feedback test](labs/directional_pressure_feedback.py) checks

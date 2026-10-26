@@ -87659,3 +87659,203 @@ the response does not pay it.
 ```sh
 python3 lean/navier-stokes/labs/joint_deformation_entropy.py
 ```
+
+## Physical and stochastic directions with the cancellation retained
+
+[`depletion_direction_transfer.py`](depletion_direction_transfer.py) checks
+the exact connection between physical vorticity-direction depletion and
+the stochastic Cauchy payoff. It retains a tensor remainder and the
+cancellation between noisy histories. An exact global unforced NS flow
+separates the physical and noise-weighted rates. The stochastic moment
+identities and PDE argument are analytic; the checker verifies finite
+chain rules, full physical equations and coefficients. No new Lean theorem
+or original-data arbitrary-history estimate is asserted.
+
+### The critical count and the required gain
+
+For an additive-noise forward flow and a nonzero initial vector `e`, `J'=∇u(X)J` and
+`d log|Je|/dt=e_hatᵀS e_hat`, where `e_hat=Je/|Je|`. Replacing this signed
+directional rate by `|S|` loses the geometry. Under local NS scaling, strain
+has degree two and its path integral has degree zero. Khasminskii upgrades
+an already controlled conditional occupation integral; it supplies no new
+scaling gain.
+
+Scalar incompressible Nash smoothing on each smooth periodic prefix gives
+the short-time factor `(ν age)^(-3/(2q))`, with a domain prefactor and a
+constant long-time term. The drift's unknown future norm is unnecessary
+in that constant. The corresponding sharper whole-space comparison is in
+[Hess-Childs--Raquépas--Rowan, Corollary 1.10](https://arxiv.org/abs/2503.16723);
+the sharp comparison itself does not transfer to the torus. For finite `q`
+and `p>1`, simple Hölder integration requires `2/p+3/q<2`; equality needs
+its own endpoint/Kato hypotheses. The separate `L¹_t L∞_x` endpoint works
+directly. Energy gives `∇u` only in `L²_t L²_x`, with count `5/2`.
+The missing spatial half derivative remains. Deriving a critical bound
+from original data with new NS structure would be valid; assuming one is
+not a proof of the missing estimate.
+
+The fixed Eulerian endpoint also requires the backward diffusion and
+right-ordered inverse-label deformation. A forward fixed-label mean is
+not silently the expectation required by the continuation consumer.
+
+### The physical direction is a different observation
+
+Work on an actual smooth unforced periodic prefix. Set
+
+```text
+L=∂t+u·∇−νΔ, B=∇u, S=(B+Bᵀ)/2, E Z=ω,
+F=sqrt(ε²+|Z|²), Q(Z)=Z⊗Z/(ε²+|Z|²),
+m=E F, R=E[FQ(Z)]/m, bar_a=tr(SR),
+φ=sqrt(ε²+|ω|²), Q_ω=ω⊗ω/φ², a_φ=tr(SQ_ω),
+d_ε=Σⱼ[|∂ⱼω|²/φ²−(ω·∂ⱼω)²/φ⁴]>=0.
+```
+
+Here `ε>0` is fixed from the original data, and `Z` retains its same-noise
+deformation and sampled initial vorticity. The random-field Itô law and
+the physical chain rule differ exactly by the retained diffusion:
+
+```text
+Lm=m bar_a,       Lφ=(a_φ−νd_ε)φ.                       (DT1)
+```
+
+All derivatives and expectations are justified on each supplied compact
+smooth prefix by bounded flow derivatives and the positive regularizer.
+Those prefix bounds justify the identity; they are not original-data
+constants for arbitrary horizons.
+
+Where `ω!=0`, let `ξ=ω/|ω|` and decompose the positive tensor `R` as
+
+```text
+r_parallel=ξᵀRξ, r_perp=(tr R−r_parallel)/2,
+c=r_parallel−r_perp, T=R−r_perp I−c ξ⊗ξ,
+tr T=ξᵀTξ=0, -1/2<=c<=1,
+bar_a=c alpha_physical+tr(S T), alpha_physical=ξᵀSξ.     (DT2)
+```
+
+The coefficient bound follows from `R>=0` and `tr R<=1`. For the principal
+strain kernel, unit separation `n` and source direction `v`,
+
+```text
+D_R(n,v)=(Rn)·(n×v)
+        =c(n·ξ)Det(n,v,ξ)+(Tn)·(n×v).                  (DT3)
+```
+
+The isotropic part vanishes. [Constantin's physical angular mechanism](https://doi.org/10.1137/1036004)
+acts on the first term: a sine-angle bound `K|z|^(1/2)` changes its
+principal singularity from `|z|^-3` to `|z|^(-5/2)`. A bounded `T` alone
+does not give that gain. When `T=0`, the averaged tensor inherits physical
+depletion even if individual noisy directions differ from `ξ`; preservation
+of `T=0` is not assumed. The periodic smooth-kernel remainder and low-field
+complement remain in the existing criterion. The certified adapter uses
+Lipschitz physical directions; the weaker half-Hölder criterion is a
+[published analytic result](https://people.dm.unipi.it/beiraodaveiga/pdf/hbv-89.pdf),
+not newly certified here.
+
+### An actual regular flow has different physical and stochastic rates
+
+Use the complete Beltrami field
+
+```text
+U=(5sin z−cos y,−sin x+5cos z,−sin y−cos x),
+u=A exp(−νt)U,
+p=A²exp(−2νt)(27−|U|²)/2,        A>0, ν>0.
+```
+
+`curl U=U`, `ΔU=−U`, and direct substitution proves full unforced NS with
+this canonical pressure for all times. Fix `x_*=(0,0,z_*)` with
+`sin z_*=3/5`, `cos z_*=4/5`. At zero,
+
+```text
+w=ω₀(x_*)=A(2,4,−1),
+B₀=A [[0,0,4],[−1,0,−3],[0,−1,0]], G=B₀B₀ᵀ.
+```
+
+Physical stretching `alpha_physical(t,x_*)` is zero at this point for
+**every time**. The noise-weighted rate starts at zero but satisfies
+
+```text
+∂t bar_a(0,x_*)=24νA³(ε²+7A²)/(ε²+21A²)²>0.             (DT4)
+```
+
+Thus on a positive actual interval its tilted rate is positive while the
+physical rate remains zero. This separates the observations, and also
+shows that the initially vanishing `T` need not stay zero.
+The coefficient tends to `8νA/21` as `ε` decreases to zero; no stochastic
+limit interchange is used. The flow is globally regular; indeed
+`||∇u||op<=sqrt(27)A exp(−νt)` gives a finite
+original deformation bound. Here `u` equals its original heat drift, so
+this is a direction-transfer test, not a test of mature generated parents.
+
+The coefficient is obtained without dropping the tilt gradient. With
+`ΔR=R−Q_ω`, `L_m=L−2ν∇log m·∇` and `g_j=∂ⱼω`, the complete laws give
+
+```text
+L_m ΔR=BΔR+ΔRBᵀ−E(aFQ)/m−bar_a R+2a_φQ_ω
+       +νΣⱼD²Q(ω)[g_j,g_j]+2ν∇log m·∇Q_ω.             (DT5)
+```
+
+At zero `ΔR=0`, all reaction terms cancel. For `r=ε²+|w|²`, the remaining
+derivative is `νC`, where
+
+```text
+C=2G/r−2[(Gw)wᵀ+w(Gw)ᵀ]/r²
+  −2tr(G)wwᵀ/r²+4(wᵀGw)wwᵀ/r³.
+```
+
+Contracting with the full actual `S₀` yields DT4. The checker also obtains
+this diffusion tensor independently from the Hessian of `FQ` divided by
+`F` and the Hessian of `F`; it does not assume independent noise factors
+or infer a later invariant from a Taylor sign.
+
+### Subtract the cancellation gap before estimating the payoff
+
+Let `Lb=0`, `b₀=φ₀`. The maximum principle gives
+`ε<=b<=sqrt(ε²+||ω₀||∞²)`, and Jensen gives `m>=φ`. Retain
+
+```text
+η=log(m/b), ζ=log(m/φ)>=0, β=η−ζ=log(φ/b).
+```
+
+All three gains start at zero. Exact chain rules yield
+
+```text
+(L−2ν∇log φ·∇)ζ=bar_a−a_φ+νd_ε+ν|∇ζ|²,
+(L−2ν∇log b·∇)β=a_φ−νd_ε+ν|∇β|².                     (DT6)
+```
+
+Where `ρ=|ω|>0`,
+
+```text
+d_ε=ε²|∇ρ|²/(ε²+ρ²)²+ρ²|∇ξ|²/(ε²+ρ²).
+```
+
+This retains both magnitude and direction diffusion. The existing
+[sampling Hamiltonian](../../mettapedia/Mettapedia/FluidDynamics/NavierStokes/StochasticLagrangian/TransportedFrameDirection.lean)
+has control cost `|c_control|²/(4ν)` and drift
+`−u+2ν∇log b+c_control`, now with the physical potential `a_φ−νd_ε`.
+It resamples the same actual fluid. No auxiliary control is identified
+with an applied physical force.
+
+A common original-data bound on `∫exp(sup_x β)dt` would imply the existing
+BKM continuation bound, because
+`|ω|<=sqrt(ε²+||ω₀||∞²)exp(sup_x β)`. This is the **physical norm equation**,
+not a newly closed control problem. No such arbitrary-data payment or
+dynamic direction-coherence bound is constructed; DT6 alone does not
+bound the stronger stochastic first moment.
+
+At a seam, the linear Cauchy operators compose by conditional expectation.
+For that linear observation the older random vector may be replaced by
+the actual full `ω(s)`, retaining the physical state and all its parents.
+Conditional Jensen lowers the norm majorant. It does not preserve `m`,
+`R`, nonlinear costs or an old reserve, and does not provide a fresh
+original allowance for the unknown field at the seam.
+
+Physical forcing adds `ω·curl f/(ε²+|ω|²)` to the physical potential.
+An averaged-model vorticity residual likewise remains. Positive viscosity
+supplies the direction-loss term. Under local NS scaling, `ε` has degree
+two, `β,ζ,R,T` have degree zero, and `a_φ,d_ε` have degree two. The
+`u=2v(2x,4t)` test therefore supplies no free reduction or new gain.
+An actual angular, noise-cancellation or renewal estimate remains required.
+
+```sh
+python3 lean/navier-stokes/labs/depletion_direction_transfer.py
+```
