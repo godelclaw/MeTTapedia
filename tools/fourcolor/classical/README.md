@@ -7409,3 +7409,27 @@ credited; the complete assembly remains **633 / 628 / 32**.
 python3 tools/fourcolor/classical/audit_bounded_fan_transport.py \
   --output AUDIT_OUTPUT
 ```
+
+### Joint exchanges around several holes
+
+`JointEdgeSwitch.lean` gives an exact reconstruction criterion on any
+connected graph. A symmetric edge labelling integrates to one vertex
+field precisely when its sum on every closed walk is zero. Fixing a root
+colour makes that whole field unique. For an exchange of two nonzero edge
+colours, this is equivalent to even selected-edge parity on every closed
+walk. The reconstructed field is proper and, on a finite graph, comes
+with a finite history of actual Kempe component switches. The proof reuses
+physical component decomposition; it stores no colouring table.
+
+`JointEdgeSwitchExample.lean` supplies a soundness control. One edge of a
+theta's middle path leaves the outer cycle even but both inner cycles odd,
+so no vertex field reconstructs. Selecting the other edge of that path as
+well supplies the compatible complete field and physical history.
+`JointEdgeSwitchAudit.lean` audits eleven roots, including the actual
+component decomposition, without configuration certificates or the
+completed Four Colour theorem.
+
+This establishes the interpretation of compatible joint exchanges. It
+does not select a successful exchange for an arbitrary capped strip,
+prove a shared strip reduction, or admit a new checker oracle. The
+complete assembly remains **633 coverage / 628 originals / 32 rules**.
