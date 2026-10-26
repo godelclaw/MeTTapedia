@@ -1642,6 +1642,47 @@ score variance and includes no logarithmic-chart Jacobian. It gives no
 generated free-energy reserve, depth-uniform interaction closure or
 spatial discarded-covariance estimate.
 
+[SU2WilsonAveragedRegulator.lean](SU2WilsonAveragedRegulator.lean)
+proves full-field, volume-uniform bounds for the exact smooth
+`gaussianRemainder`, using the existing gauge-invariant Wilson regulator.
+Fix `c>0`, `beta>=1` and `0<=s<=8*beta` before volume, fine fields and
+rotation directions. Write `A_l` for the same local curvature action,
+`w_l=exp(-c*beta*A_l)`, and
+`B_l(A)=(1/16)*sum_i pathBudget(norm(A),l,i)^2`, including both endpoint
+connectors. Then
+
+- `beta*w_l*abs(E_s(mean_l)) <= C0(c)`;
+- `beta*(w_l*D_A E_s(mean_l))^2 <= C1(c)*B_l(A)`;
+- `w_l*abs(D_A^2 E_s(mean_l)) <= C2(c)*B_l(A)`.
+
+Here `C0(c)=4608/c+134742016/c^2`,
+`C1(c)=331776/c+75497472/c^2+39057358848/c^3`, and
+`C2(c)=512+32768/c+134217728/c^2`. Thus the response weights
+`1`, `beta^(-1/2)` and `beta^(-1)` give local entries of order
+`1/beta`. The regulator is evaluated at the base field, not
+differentiated. The unscaled Hessian is only asserted to be bounded.
+
+The ordered mixed response uses
+`exp(t*A_e)*(exp(u*B_e)*U_e)` at each link and is bounded by
+`(3/2)*C2(c)*(B_l(A)+B_l(B))`. This retains noncommutative contacts
+for coincident as well as distinct links. The source budgets sum to
+at most `129*sum_e norm(A_e)^2`; consequently the summed diagonal
+bound has constant `129*C2(c)`, and the summed mixed bound has
+constant `(387/2)*C2(c)` against the sum of the two source masses.
+All fields are covered, including exactly zero path means. The
+remainder and regulator are gauge invariant; the remainder vanishes
+for every flat fine field, with arbitrary periodic holonomy.
+
+For the unchanged width `s=4*beta_start>=0`, these estimates apply with
+`beta=beta_eff` whenever `beta_eff>=1` and
+`beta_start/2<=beta_eff`. They establish a finite-order local norm
+entry for the explicit kernel interaction, not an evolution law for
+`beta_eff` or for the complete generated density. Bounds on regulators
+under the current conditional law, higher responses, spatial
+interaction extraction and a curvature-relative score-variance
+reserve remain unpaid. Source-mass bounds alone do not establish the
+last estimate.
+
 [SU2WilsonAveragedSmallFieldHessian.lean](SU2WilsonAveragedSmallFieldHessian.lean)
 proves local nonlinear stability for the actual averaged history in its
 independent rooted Haar coordinates. Ordered path jets, all contact terms
