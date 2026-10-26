@@ -7373,3 +7373,39 @@ python3 tools/fourcolor/classical/replay_constructor_oracles.py \
   --rsst RSST_SOURCE --output REPLAY_OUTPUT \
   --receipt RECEIPT_OUTPUT
 ```
+
+### Bounded fans: exact geometry and a whole-parent transport obstruction
+
+`bounded_fan_geometry.py` constructs the family with hub degree `d`,
+`d-3` consecutive prescribed neighbours, and three unrestricted remaining
+neighbours. The prescribed neighbours have degree five, except that the
+penultimate one may have degree six. The free ring has size `d+1+e`, where
+`e` is zero or one. Complete rotation checks identify the pure members at
+`d=7,...,11` with R024/R324/R567/R622/R633, and the one-six members at
+`d=7,...,10` with R026/R327/R570/R623. These identifications supply geometry;
+they do not prove a shared reducibility argument. The excluded three-five
+pattern `(7,5,5,5)` is not a member.
+
+`BoundedFanHistoryObstruction.lean` exhibits two spherical triangulations
+on 25 vertices, both of minimum degree five, containing the degree-seven
+and degree-eight pure fans. Their sole adjacency change is the proposed
+end diagonal flip. All six bichromatic supports of one complete source
+colouring are connected. Consequently **every finite adaptive whole-source
+Kempe history** only renames colours and cannot prepare the new diagonal.
+Deleting the newly internal petal instead permits two certified component
+switches followed by complete target reconstruction. This refutes the
+specified whole-parent history transport, not fan reducibility or repair
+which eliminates and reconstructs interior witnesses.
+
+The leaf audit checks twelve roots and excludes the complete theorem and
+all original configuration repair certificates. The independent replay
+also checks every vertex subset of sizes one through five: neither graph
+has a cut of size at most four, and every five-cut isolates one vertex.
+That cut classification is **program evidence**, not an additional Lean
+minimal-counterexample theorem. No oracle or certificate removal is
+credited; the complete assembly remains **633 / 628 / 32**.
+
+```sh
+python3 tools/fourcolor/classical/audit_bounded_fan_transport.py \
+  --output AUDIT_OUTPUT
+```
