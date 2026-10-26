@@ -1599,6 +1599,36 @@ a comparison with a depth-independent rescaled coordinate norm, integrated
 relative entropy or nonlinear conditional covariance decay. Generated
 measures and priors are unchanged.
 
+[SU2WilsonAveragedNormalizerExtraction.lean](SU2WilsonAveragedNormalizerExtraction.lean)
+retains the leading local normalizer interaction explicitly. If `r` is
+the actual path-mean norm and `R_s(r)` its existing radial correction,
+the remainder `E_s(r)=R_s(r)-(3/2)*(1-r)` obeys
+`abs(E_s(r))<=256*(1-r)/s+3*(1-r)^2` for `s>0` and `1/2<=r<=1`.
+The original kernel and joint-cost decompositions remain exact. This
+leading interaction depends on the fine field; it is not identified with
+a running coarse Wilson coupling.
+
+For `A_l` the action of the existing at-most-256-plaquette neighborhood,
+the local remainder is bounded by
+`(65536/s)*A_l+196608*A_l^2`, plus
+`(kernelCorrection(s)+3/2)*1_bad` at arbitrary centers, including zero.
+Selected sets and arbitrary nonnegative spatial weights keep these
+constants. The extracted interaction is gauge invariant. Its genuine
+Hessian at the trivial fine/coarse background is `(3/2)*pathVariance`, for
+arbitrary noncommuting Lie directions. After retaining this term, the
+actual joint Hessian error is at most `(65536/s)*E_Maxwell`. At `s=4*beta`,
+the beta-normalized error is at most `(16384/beta^2)*E_Maxwell`, before
+volume and the fine and coarse directions.
+
+`history_remainder` integrates the scalar bound under the actual
+fixed-retained full-history posterior at each coarsest eliminated link,
+leaving its first two norm-defect
+moments and bad-center probability explicit. Their required quantitative
+bounds remain unpaid. The joint-cost Hessian estimate precedes posterior
+score variance and includes no logarithmic-chart Jacobian. It gives no
+generated free-energy reserve, depth-uniform interaction closure or
+spatial discarded-covariance estimate.
+
 [SU2WilsonAveragedSmallFieldHessian.lean](SU2WilsonAveragedSmallFieldHessian.lean)
 proves local nonlinear stability for the actual averaged history in its
 independent rooted Haar coordinates. Ordered path jets, all contact terms
