@@ -74,4 +74,5 @@ import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedRegulator
 import Mettapedia.QuantumTheory.YangMills.WilsonLocalGaugeCurvature
 import Mettapedia.QuantumTheory.YangMills.WilsonKineticCompletion
 import Mettapedia.QuantumTheory.YangMills.WilsonCumulantVariance
+import Mettapedia.QuantumTheory.YangMills.WilsonHaarColor
 import Mettapedia.ProbabilityTheory.RegulatedPotentialStability

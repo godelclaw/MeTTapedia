@@ -3104,6 +3104,24 @@ complementary field is integrated with full Haar measure.
 covariance under that exact complementary conditional law. The current
 selected Haar Jacobian remains separate from the logarithmic action.
 
+[WilsonHaarColor.lean](WilsonHaarColor.lean) proves exact color cancellations
+under this full complementary Haar law, for every finite volume and depth
+and every real beta and alpha. The fiber partition is strictly positive,
+and `free_fiber_expectation_eq_logLaw` identifies its normalized group
+expectations with `freeMarginalFiberLaw` at zero selected coordinates.
+At identity retained fields and identity flat-reference fields,
+`fiber_first_color_zero`, `fiber_linear_color_zero` and
+`fiber_mixed_color_covariance_zero` cancel first color-coordinate means,
+their finite linear combinations and covariances between distinct colors.
+For constant Cartan fields with arbitrary holonomy,
+`cartan_fiber_charged_color_zero` and
+`cartan_fiber_neutral_charged_covariance_zero` retain the charged first-mean
+and neutral-charged covariance cancellations. Compatible dyadic Cartan
+families give the original chain's flat-reference coordinates. Neither
+the neutral mean nor three-color scalar triple products are forced to
+vanish. These exact symmetries do not bound the remaining moments,
+general nonlinear scores, bad regions or the nonlinear Hessian reserve.
+
 `freeMarginalSteinResidual_eq` retains that Jacobian contact without
 dividing by a vanishing density. `freeMarginalStein_fourth` and
 `freeMarginalStein_shift_square_covariance` keep actual means, affine
