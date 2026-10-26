@@ -536,9 +536,60 @@ The coherent component supplies energy to the perturbation, with equal
 and opposite internal transfer. A nonnegative original-energy bank bounds
 the absolute fixed-mode exchange on every available finite-horizon prefix.
 This coarse energy price does not control critical stretching or changing
-scales. The enlarged region's invariance and arbitrary-history coverage
-remain **open**. These are local periodic analytic results with exact
+scales. This local payment does not imply invariance or arbitrary-history
+coverage. These are local periodic analytic results with exact
 checks, not new Lean proofs, numerical NS trajectories or global regularity.
+
+The [deformation calibration](labs/stochastic_deformation_calibration.py)
+also tests the stronger pressure condition at its own boundary. An actual
+unforced history crosses the specified observer's exact-pressure and
+split-pressure regions while its original geometric reserve continues
+to decrease. Sharpening those pressure norms therefore does not establish
+an invariant description of physical depletion.
+
+## Stochastic deformation and the remaining physical estimate
+
+The Constantin–Iyer representation retains the actual noisy flow, its
+label Jacobian, and the transported initial vorticity together:
+`ω(t,x)=E[J_t(A_t(x))ω₀(A_t(x))]`, with `A_t=X_t⁻¹`.
+An original-data bound on `∫E sup_label||J_t||op dt` would give a sufficient
+BKM bound. The representation and its forced curl-source correction are
+in [Constantin–Iyer, Proposition 2.7 and Remark 2.8](https://web.math.princeton.edu/~const/detsnsnew.pdf).
+Smooth modified-model velocities still have noisy flows; the special NS
+input is the evolution identity connecting that flow to vorticity without
+an additional transported source.
+
+The [pathwise flow](../mettapedia/Mettapedia/FluidDynamics/NavierStokes/StochasticLagrangian/StochasticLagrangianFlow.lean)
+and its [Jacobian and volume preservation](../mettapedia/Mettapedia/FluidDynamics/NavierStokes/StochasticLagrangian/StochasticFlowJacobian.lean)
+are already formalized on the stated local periodic interval. The
+[existing envelope consumer](../mettapedia/Mettapedia/FluidDynamics/NavierStokes/StochasticLagrangian/VorticityStretchingGate.lean)
+assumes a finite-sample Cauchy bound and gives pointwise time-integral
+estimates. It does not construct the Brownian expectation identity or
+itself establish the actual spatial-supremum continuation transfer.
+The [periodic high-vorticity coherence criterion](../mettapedia/Mettapedia/FluidDynamics/NavierStokes/StochasticLagrangian/FourierCoherenceRegularity.lean)
+is already proved; arbitrary data are not proved to preserve its geometry.
+
+The calibration uses an exact, globally regular, unforced three-dimensional
+ABC flow at every amplitude and positive viscosity. Its actual BKM cost
+is linear in the amplitude-to-viscosity ratio, while the expected maximum
+Jacobian has an exponential lower bound. A complete small-noise shadowing
+argument retains the Brownian probability cost. This excludes uniform
+polynomial prices for that majorant across the family; finite exponential
+allowances remain possible. The order of expectation, absolute value and
+spatial supremum matters, as do the transported vector and its correlations.
+
+There is an original-data payment on **every actual smooth prefix** for
+a weaker quantity. With `E=||u||₂²`, the nonnegative bank
+`sqrt((H−t)E(t)/(2ν))` pays accumulated spatial mean-logarithmic deformation,
+pathwise, on both R3 and the torus. It bounds the material volume with
+large deformation, without controlling the expected spatial maximum.
+This component also follows from energy and volume preservation in
+modified averaged models; it cannot close the NS problem by itself.
+The missing estimate must control the actual directional reconstruction
+using NS evolution and its geometric coupling. These new bounds and
+calibrations are analytic with exact supporting checks, not newly
+Lean-certified results. The arbitrary-data continuation estimate remains
+**open**.
 
 ## Earlier frozen-parent forecast and its benchmarks
 
