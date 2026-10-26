@@ -602,10 +602,20 @@ global periodic existence when the condition holds on every horizon, and
 the existing official periodic statement. No coherence is imposed at zeros,
 and no Lipschitz bound on the vorticity magnitude is substituted for the
 direction condition. These are sufficient conditional consumers;
-arbitrary data are not proved to satisfy their hypotheses. The whole-space
-coherence criterion still needs a separate singular-integral transfer:
-the current whole-space Biot--Savart strain results have compact-support
-hypotheses that cannot be silently imposed on later viscous vorticity.
+arbitrary data are not proved to satisfy their hypotheses.
+
+The [noncompact whole-space strain recovery](MettapediaNS/WholeSpaceStrainRecovery.lean)
+now identifies the actual velocity gradient and symmetric strain with
+double-Riesz transforms of its actual curl in every Schwartz pairing.
+It applies to each slice of an actual `NSEvolution`, with no compact-support
+condition on velocity or vorticity. OpenAI's test-operator bounds and
+harmonic uniqueness discharge the identification. Diagonal strain uses
+off-diagonal Riesz transforms; cyclic off-diagonal strain retains a
+difference of diagonal transforms, so the local isotropic terms cancel.
+The whole-space coherence criterion still needs the pointwise
+singular-integral transfer and geometric estimates for the noncompact
+source. The existing compact-source Biot--Savart kernel results cannot
+be applied to the evolving full vorticity without that transfer.
 
 The calibration uses an exact, globally regular, unforced three-dimensional
 ABC flow at every amplitude and positive viscosity. Its actual BKM cost
