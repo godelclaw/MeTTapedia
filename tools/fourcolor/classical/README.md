@@ -7305,3 +7305,71 @@ complete assembly remains **633 / 628 / 32**. The at-most-72 residual,
 concentrated-curvature regions and universal family supply remain open.
 No fixed interface-width, residual classification, executable scheduling
 cost or near-linear runtime bound follows from this milestone.
+
+## Existing constructor laws in the fixed discharging trace
+
+The [constructor-oracle receipt](constructor-oracle-measurements.json)
+reproduces the **190,147** original `Reduce` stack visits for hubs 7–11.
+These are limited-part checking obligations, including repeated inputs and
+lower-degree branches; they are not 190,147 fully specified planar maps.
+The rules and presentations are unchanged.
+
+Admitted alternatives are the existing four diamond configuration proofs,
+the three native diamond face-pattern reductions, and the native matched
+even-wheel exclusion. A configuration fitted at upper degrees retains
+every original lower-degree branch. Direct wheel closure requires a complete
+fixed-degree cyclic star. Fans drawn only at an uncertain spoke's upper
+bound contribute no trusted triangles.
+
+| Hub | Original visits | Family upper fits or direct exclusions | Residual visits |
+|---|---:|---:|---:|
+| 7 | 49,602 | 5,628 | 43,974 |
+| 8 | 77,304 | 22,312 | 54,992 |
+| 9 | 51,143 | 27,198 | 23,945 |
+| 10 | 10,786 | 7,895 | 2,891 |
+| 11 | 1,312 | 927 | 385 |
+| Total | 190,147 | 63,960 | 126,187 |
+
+The main experiment limits wheel rings to 14. The modified replay makes
+584 direct wheel exclusions, 27,957 direct diamond exclusions and 35,208
+diamond semireduction steps. Of its 162,699 top-level reducibility calls,
+53,872 close entirely through these family inputs. The other calls still
+need classical certificates. Upper-fit counts alone are not whole-axle
+proof counts.
+
+Exactly **625 original certificates** remain used for hubs 7–11: ordinals
+5–633 except 8, 12, 19 and 21. Each has a top-level residual input where it
+is the only catalogue match and no admitted family exclusion applies.
+Disabling every other original slot reproduces the same successful traces;
+also disabling R024 rejects the first residual. These witnesses concern
+the fixed checker and this oracle library, not all possible coverage proofs.
+Allowing the native wheel theorem's larger rings lowers residual visits to
+125,736 but still retains all 625 certificates. The inherited R006 base for
+R003 remains counted. **No new certificate dependency is removed**; the
+complete Lean assembly stays **633 coverage / 628 originals / 32 rules**.
+
+The residual supplies two concrete next tests. R024, a degree-seven hub
+with four consecutive degree-five neighbours, fits 23,021 residual visits;
+R026 fits 15,666. The not-yet-proved longer capped strips R007, R013 and
+R017 jointly fit 21,902. These are leverage measurements, not repair laws.
+
+The theta probe tests complete known active stars. All 1,082,591 smallest
+induced-theta candidates force an edge between vertices required to be
+independent in the contracted rigid part. This rejects that occurrence
+adapter, not theta repair with other supplied geometry. The current collar
+and tube laws require actual annular embeddings and ordered shores that
+this axle adapter does not construct. The capped-strip geometry bridge
+does not prove a repair-preserving extension. None is silently admitted.
+
+The C replay and its matchers are **program evidence**, not a new Lean
+unavoidability proof. Controls compare all 1,984 binary cyclic words at
+hub degrees 6–10 with an independent pairing search, reject uncertain-degree
+and phantom-fan cases, and run address/undefined-behaviour sanitizers.
+Verification requires the success marker as well as the exit status.
+The research-use RSST sources and full traces are supplied separately:
+
+```sh
+python3 tools/fourcolor/classical/replay_constructor_oracles.py \
+  --rsst RSST_SOURCE --output REPLAY_OUTPUT \
+  --receipt RECEIPT_OUTPUT
+```
