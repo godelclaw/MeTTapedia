@@ -1684,6 +1684,22 @@ interaction extraction and a curvature-relative score-variance
 reserve remain unpaid. Source-mass bounds alone do not establish the
 last estimate.
 
+
+[RegulatedPotentialStability.lean](../../ProbabilityTheory/RegulatedPotentialStability.lean)
+shows why these finite-order log-response bounds do not by themselves pay
+that conditional-law obligation. For `A(t)=1-cos(t)` and
+`R_beta(t)=-beta*A(t)^2`, the same three response weights have uniform
+bounds of order `1/beta`, with constants `2/c^2`, `6/c^3` (squared first
+response) and `6/c`. Yet, for any fixed probability reference giving
+positive mass to `A>=3/2`, arbitrarily small responses coexist with an
+arbitrarily large regulator expectation under the exact normalized Gibbs
+law proportional to `exp(-beta*A-R_beta)`. This tests the norm-only
+implication, not the actual Wilson-generated family. Its contract must
+also retain an appropriate lower stability estimate, with local interfaces
+and normalization paid, or use a bound on density activities. The proved
+stability of the full original history remains available; a local version
+under each generated conditional law is still required.
+
 [SU2WilsonAveragedSmallFieldHessian.lean](SU2WilsonAveragedSmallFieldHessian.lean)
 proves local nonlinear stability for the actual averaged history in its
 independent rooted Haar coordinates. Ordered path jets, all contact terms
