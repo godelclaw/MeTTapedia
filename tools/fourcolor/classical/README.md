@@ -7627,3 +7627,37 @@ theorem. No new oracle or certificate removal is credited here.
 python3 tools/fourcolor/classical/audit_strip_round_observers.py \
   --source RSST_SOURCE/reduce.c --output ROUND_AUDIT_OUTPUT
 ```
+
+### A two-state obstruction to the cost-two widening
+
+`probe_strip_cost_observer_kernel.py` gives a stronger negative result for
+the proposed observation on the fourteen-triangle zigzag strip (ring 20).
+The two states both have every middle matrix entry saturated at two.
+Their two-element cap lists are either identical or intersect in one
+colour. These are two orbits under one shared four-colour palette.
+
+For each state, the [saved witness](strip-cost-observer-kernel.json) gives
+one actual ring word and, for each of the three colour pairs, a balanced
+noncrossing matching. **Every subset of its matched switches** returns
+an observation in these two states. The checker verifies all 2,192
+responses, 1,164 distinct words. An independent search on the actual
+induced middle graph rules out every proper field with at most one list
+violation. Six explicit chromograms check the complete matching orbits.
+This uses graph and chromogram definitions directly, beyond the original
+C program's ring limit.
+
+Consequently these states survive every iteration of D-closure followed
+by widening to the matrix and cap lists. This disproves sufficiency of
+that particular cost-two widening for the unbounded strip law, including
+the weaker requirement that it eventually clear rather than reproduce
+exact rounds. Increasing the sample cannot remove this closed kernel.
+
+The witnesses can change representative within an observation. They do
+not supply one Kempe-consistent set of actual words or a physical trapped
+exterior. Strip D-reducibility remains open. A successful invariant must
+retain additional information or use a different proof mechanism.
+
+```sh
+python3 tools/fourcolor/classical/probe_strip_cost_observer_kernel.py \
+  --output COST_KERNEL_OUTPUT.json
+```
