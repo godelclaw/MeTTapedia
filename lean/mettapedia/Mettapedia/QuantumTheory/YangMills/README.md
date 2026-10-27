@@ -1841,6 +1841,63 @@ still required. Uniform reverse estimates are sought on regular retained
 fields, with the full integral recovered using controlled bad-region
 activities and their interfaces.
 
+[WilsonCoherentConcentration.lean](WilsonCoherentConcentration.lean)
+controls coherent curvature of the actual sixteen-path mean. Put
+`c_p(U)=norm(holonomy(polarMean(U),p)-1)` in quaternion coordinates and
+`F_S(U)=sum_(p in S) c_p(U)^2`. The polar mean is an observable of the
+implementing kernel; it does not replace stochastic integration. At zero
+means its prescribed fallback is only a diagnostic. The source is Borel
+measurable and bounded, and it is smooth on its locally regular centers.
+
+If the four mean lengths for every selected plaquette at `U` are at least
+`1/2`, then, for arbitrary comparison field `V`,
+
+```
+sum_(p in S) (c_p(U)-c_p(V))^2 <= 49536*sum_e chord(U_e,V_e)^2
+(F_S(U)-F_S(V))^2
+  <= 99072*(F_S(U)+F_S(V))*sum_e chord(U_e,V_e)^2.
+```
+
+Only the selected backward supports need be regular. Their fine chords
+at most `theta<=1/512` suffice. The comparison field may have zero means.
+In logarithmic curves `exp(B_e+t*A_e)*U_e` with `norm(B_e)<=1`, the genuine
+responses satisfy
+
+```
+abs(F_S'(0))^2 <= 1783296*F_S(0)*sum_e norm(A_e)^2
+abs(F_S''(0))  <= 1393200*sum_e norm(A_e)^2.
+```
+
+These constants include ordered connectors, plaquette incidence and all
+acceleration contacts, and precede volume, pattern, fields and frames.
+They use fine-link counting mass, not the physical Maxwell metric.
+For the unrestricted initial Wilson law and every `beta>0`,
+`wilson_coherentSource_mean_le` proves `E F_S<=C0*S.card/beta`, where
+`C0=33751296*exp(Periodic.partitionCost)/TreeGauge.jointSourceScale`.
+The proof uses the local bound `c_p^2<=32832*sum_backward(p) psi_q` and
+the existing initial physical-plaquette moment theorem. This does not
+establish centering under later generated priors or restricted charts.
+
+For a probability reference on a compact Borel space, positive continuous
+weight `W` and nonnegative continuous mark `F`,
+`tiltWeight W F t=W*exp(t*F)` retains the exact tilted partition.
+For `beta>0`, `tau,v>=0` and natural `N`, if
+`Var_(W exp(sF))(F)<=(v/beta)*E_(W exp(sF)) F` for every
+`0<=s<=tau*beta`, and `E_W F<=C0*N/beta`, then, provided
+`p^2>=2*exp(v*tau)*C0`, `thermal_source_tail_le` gives
+
+```
+P_W(F>=p^2*N/beta) <= exp(-tau*p^2*N/2).
+```
+
+`coherent_pattern_tail_le` applies this bound to the event that every
+selected coarse chord is at least `p/sqrt(beta)`, when `F=F_S` and `p>=0`.
+The generated-law mean and tilted-variance estimates are explicit
+hypotheses. Applying concentration to the forward physical prior also
+requires a fixed matched kinetic metric: the massive current-noise gap
+holds under a different conditional law. Convex local domains, their
+normalization, interfaces and frozen-activity recombination remain open.
+
 [SU2WilsonAveragedThermalResponse.lean](SU2WilsonAveragedThermalResponse.lean)
 computes the actual ordered four-link Haar moment and pays its leading
 thermal correction. Write `q_i=mean(U,linkAt(p,i))`,
