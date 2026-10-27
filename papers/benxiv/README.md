@@ -482,8 +482,13 @@ A separate Lean theorem constructs actual four-dimensional Wilson/Haar
 backgrounds with arbitrarily small link logarithms, thermal-quiet plaquettes
 and a negative Hessian in product logarithmic coordinates. The tested
 direction has zero mean and is orthogonal to infinitesimal gauge variations.
-This rules out inferring full-forward convexity from small plaquettes;
-it leaves the conditional-noise reserve and other variance methods open.
+This rules out inferring full-forward convexity from small plaquettes.
+For the primitive Wilson conditional law, a new Lean theorem instead
+proves a positive Hessian on an explicit rooted chart at every regular
+retained background, including curved fields. The constants cover the
+full width window `4<=s/beta<=8` and include the kernel normalizer and Haar
+Jacobian. Generated-current preservation, full-law variance and normalized
+small/large-field reconstruction remain open.
 
 For the actual SU(2) ordered-product block map, the formalization proves:
 
