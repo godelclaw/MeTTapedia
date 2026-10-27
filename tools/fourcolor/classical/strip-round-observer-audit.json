@@ -1,0 +1,1128 @@
+{
+  "status": "PROGRAM_EVIDENCE_ONLY",
+  "source_sha256": "f49caf1bffe3721f2c45c9fadcf13f45f058a4c744d858ed35d6c2bf6872ec77",
+  "patched_source_sha256": "9b9b4839f3d06cb01ac14cc9d52dddb5eebc3b23a22c7401e67f8be17bd91c75",
+  "input_sha256": "a13ddba5e1828a227050f7d6ae667c2211b6f5fd2d039cc556716f5b3a0bc994",
+  "seconds": 22.638,
+  "new_oracles": 0,
+  "certificates_removed": 0,
+  "protocol": "All six shared edge-palette permutations; suffix labels INVALID, eliminated, live. Counts are the maximum number of distinct suffix languages at an individual column cut of one finite strip and one round.",
+  "scope": "Program evidence only. No uniform automaton, strip D law, or ambient reduction is proved. Exact-observer counterexamples do not refute sound overapproximations.",
+  "records": [
+    {
+      "turns": "",
+      "triangles": 2,
+      "ring": 8,
+      "proper_orbits": 274,
+      "live_orbits_by_round": [
+        193,
+        178,
+        170,
+        164,
+        157,
+        154,
+        154
+      ],
+      "maximum_fixed_length_suffix_classes": 81,
+      "track_lengths": [
+        4,
+        4
+      ],
+      "column_edge_counts": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "cap_windows": [
+        {
+          "half_width": 1,
+          "observed_edges": 4,
+          "mixed_classes_by_round": [
+            14,
+            14,
+            14,
+            14,
+            14,
+            14,
+            14
+          ]
+        },
+        {
+          "half_width": 2,
+          "observed_edges": 8,
+          "mixed_classes_by_round": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "half_width": 3,
+          "observed_edges": 8,
+          "mixed_classes_by_round": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "independent_python": {
+        "independent_graph_initial": true,
+        "independent_chromogram_all_rounds": true,
+        "balanced_grammars": 981,
+        "unshifted_edge_negative_control_mismatches": 108
+      },
+      "observation_exactness": {
+        "costed_matrix": {
+          "exact": false,
+          "classes": 177,
+          "mixed_classes_by_round": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            4,
+            4
+          ],
+          "witness": {
+            "round": 3,
+            "live_code": 128,
+            "dead_code": 370,
+            "live_forward_word": [
+              2,
+              1,
+              1,
+              1,
+              2,
+              3,
+              3,
+              1
+            ],
+            "dead_forward_word": [
+              3,
+              1,
+              1,
+              1,
+              1,
+              2,
+              3,
+              2
+            ],
+            "observation": [
+              "1",
+              "2",
+              "338352524037610400479836106494464237928860435744730556377403261617685"
+            ],
+            "live_survival": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "dead_survival": [
+              true,
+              true,
+              true,
+              false,
+              false,
+              false,
+              false
+            ]
+          }
+        },
+        "literal_ordered_lists": {
+          "exact": false,
+          "classes": 243,
+          "mixed_classes_by_round": [
+            0,
+            0,
+            0,
+            1,
+            2,
+            2,
+            2
+          ],
+          "witness": {
+            "round": 3,
+            "live_code": 128,
+            "dead_code": 370,
+            "live_forward_word": [
+              2,
+              1,
+              1,
+              1,
+              2,
+              3,
+              3,
+              1
+            ],
+            "dead_forward_word": [
+              3,
+              1,
+              1,
+              1,
+              1,
+              2,
+              3,
+              2
+            ],
+            "observation": [
+              "2",
+              "3",
+              "8",
+              "1"
+            ],
+            "live_survival": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "dead_survival": [
+              true,
+              true,
+              true,
+              false,
+              false,
+              false,
+              false
+            ]
+          }
+        },
+        "scope": "Failure of exact observation does not refute sound widening. Identical lists also have identical transfer responses at every cost cutoff."
+      },
+      "restricted_matching_control": {
+        "restricted_full_word_levels": [
+          1155,
+          348,
+          0
+        ],
+        "full_D_final_orbits": 154,
+        "false_positive_if_used_as_D_test": true,
+        "reason": "Restricted grammars remove defender choices. Clearing their UNDERapproximation cannot prove full D-reducibility."
+      }
+    },
+    {
+      "turns": "L",
+      "triangles": 3,
+      "ring": 9,
+      "proper_orbits": 820,
+      "live_orbits_by_round": [
+        609,
+        555,
+        517,
+        455,
+        367,
+        264,
+        132,
+        38,
+        0
+      ],
+      "maximum_fixed_length_suffix_classes": 197,
+      "track_lengths": [
+        3,
+        6
+      ],
+      "column_edge_counts": [
+        2,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "cap_windows": [
+        {
+          "half_width": 1,
+          "observed_edges": 4,
+          "mixed_classes_by_round": [
+            14,
+            14,
+            14,
+            14,
+            14,
+            14,
+            13,
+            6,
+            0
+          ]
+        },
+        {
+          "half_width": 2,
+          "observed_edges": 7,
+          "mixed_classes_by_round": [
+            114,
+            139,
+            155,
+            173,
+            184,
+            181,
+            114,
+            36,
+            0
+          ]
+        },
+        {
+          "half_width": 3,
+          "observed_edges": 9,
+          "mixed_classes_by_round": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "independent_python": {
+        "independent_graph_initial": true,
+        "independent_chromogram_all_rounds": true,
+        "balanced_grammars": 3228,
+        "unshifted_edge_negative_control_mismatches": 310
+      },
+      "dump_comparison": {
+        "all_rounds_equal": true,
+        "ordered_ring_isomorphism": {
+          "orientation": 1,
+          "offset": 8,
+          "vertex_map": [
+            9,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            10,
+            11,
+            12,
+            13,
+            14
+          ]
+        },
+        "compared_orbits": 820,
+        "rounds": 9
+      },
+      "observation_exactness": {
+        "costed_matrix": {
+          "exact": false,
+          "classes": 581,
+          "mixed_classes_by_round": [
+            0,
+            0,
+            10,
+            17,
+            37,
+            47,
+            29,
+            11,
+            0
+          ],
+          "witness": {
+            "round": 2,
+            "live_code": 454,
+            "dead_code": 1532,
+            "live_forward_word": [
+              2,
+              1,
+              1,
+              3,
+              1,
+              2,
+              3,
+              3,
+              2
+            ],
+            "dead_forward_word": [
+              2,
+              1,
+              3,
+              2,
+              3,
+              1,
+              2,
+              3,
+              1
+            ],
+            "observation": [
+              "1",
+              "2",
+              "451136345011076867337851392898609454895598740375161078666871151002418"
+            ],
+            "live_survival": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              false,
+              false,
+              false
+            ],
+            "dead_survival": [
+              true,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          }
+        },
+        "literal_ordered_lists": {
+          "exact": false,
+          "classes": 771,
+          "mixed_classes_by_round": [
+            0,
+            0,
+            2,
+            3,
+            9,
+            13,
+            11,
+            3,
+            0
+          ],
+          "witness": {
+            "round": 2,
+            "live_code": 1212,
+            "dead_code": 1704,
+            "live_forward_word": [
+              1,
+              3,
+              3,
+              3,
+              1,
+              1,
+              2,
+              3,
+              3
+            ],
+            "dead_forward_word": [
+              2,
+              3,
+              3,
+              3,
+              2,
+              1,
+              2,
+              3,
+              3
+            ],
+            "observation": [
+              "8",
+              "9",
+              "6",
+              "2",
+              "1"
+            ],
+            "live_survival": [
+              true,
+              true,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "dead_survival": [
+              true,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          }
+        },
+        "scope": "Failure of exact observation does not refute sound widening. Identical lists also have identical transfer responses at every cost cutoff."
+      }
+    },
+    {
+      "turns": "LR",
+      "triangles": 4,
+      "ring": 10,
+      "proper_orbits": 2461,
+      "live_orbits_by_round": [
+        1925,
+        1646,
+        1509,
+        1321,
+        1078,
+        699,
+        370,
+        130,
+        5,
+        0
+      ],
+      "maximum_fixed_length_suffix_classes": 595,
+      "track_lengths": [
+        5,
+        5
+      ],
+      "column_edge_counts": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "cap_windows": [
+        {
+          "half_width": 1,
+          "observed_edges": 4,
+          "mixed_classes_by_round": [
+            14,
+            14,
+            14,
+            14,
+            14,
+            14,
+            14,
+            14,
+            2,
+            0
+          ]
+        },
+        {
+          "half_width": 2,
+          "observed_edges": 8,
+          "mixed_classes_by_round": [
+            436,
+            536,
+            580,
+            590,
+            593,
+            527,
+            355,
+            130,
+            5,
+            0
+          ]
+        },
+        {
+          "half_width": 3,
+          "observed_edges": 10,
+          "mixed_classes_by_round": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "independent_python": {
+        "independent_graph_initial": true,
+        "independent_chromogram_all_rounds": true,
+        "balanced_grammars": 10798,
+        "unshifted_edge_negative_control_mismatches": 866
+      },
+      "dump_comparison": {
+        "all_rounds_equal": true,
+        "ordered_ring_isomorphism": {
+          "orientation": 1,
+          "offset": 4,
+          "vertex_map": [
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            1,
+            2,
+            3,
+            4,
+            16,
+            14,
+            15,
+            12,
+            13,
+            11
+          ]
+        },
+        "compared_orbits": 2461,
+        "rounds": 10
+      },
+      "observation_exactness": {
+        "costed_matrix": {
+          "exact": false,
+          "classes": 1816,
+          "mixed_classes_by_round": [
+            0,
+            10,
+            42,
+            76,
+            83,
+            109,
+            90,
+            52,
+            4,
+            0
+          ],
+          "witness": {
+            "round": 1,
+            "live_code": 718,
+            "dead_code": 742,
+            "live_forward_word": [
+              1,
+              1,
+              3,
+              3,
+              3,
+              2,
+              3,
+              3,
+              3,
+              2
+            ],
+            "dead_forward_word": [
+              2,
+              2,
+              3,
+              3,
+              3,
+              2,
+              3,
+              3,
+              3,
+              2
+            ],
+            "observation": [
+              "3",
+              "4",
+              "507503000728666416117933741618278434312986869525236630665998547496970"
+            ],
+            "live_survival": [
+              true,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "dead_survival": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          }
+        },
+        "literal_ordered_lists": {
+          "exact": false,
+          "classes": 2235,
+          "mixed_classes_by_round": [
+            0,
+            4,
+            14,
+            29,
+            31,
+            39,
+            38,
+            23,
+            3,
+            0
+          ],
+          "witness": {
+            "round": 1,
+            "live_code": 2670,
+            "dead_code": 3162,
+            "live_forward_word": [
+              1,
+              3,
+              3,
+              3,
+              1,
+              2,
+              2,
+              3,
+              3,
+              3
+            ],
+            "dead_forward_word": [
+              2,
+              3,
+              3,
+              3,
+              2,
+              2,
+              2,
+              3,
+              3,
+              3
+            ],
+            "observation": [
+              "8",
+              "9",
+              "6",
+              "6",
+              "1",
+              "5"
+            ],
+            "live_survival": [
+              true,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "dead_survival": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          }
+        },
+        "scope": "Failure of exact observation does not refute sound widening. Identical lists also have identical transfer responses at every cost cutoff."
+      }
+    },
+    {
+      "turns": "LRL",
+      "triangles": 5,
+      "ring": 11,
+      "proper_orbits": 7381,
+      "live_orbits_by_round": [
+        6018,
+        5126,
+        4586,
+        3937,
+        3148,
+        2090,
+        1088,
+        418,
+        122,
+        0
+      ],
+      "maximum_fixed_length_suffix_classes": 697,
+      "track_lengths": [
+        4,
+        7
+      ],
+      "column_edge_counts": [
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "cap_windows": [
+        {
+          "half_width": 1,
+          "observed_edges": 4,
+          "mixed_classes_by_round": [
+            14,
+            14,
+            14,
+            14,
+            14,
+            14,
+            14,
+            13,
+            12,
+            0
+          ]
+        },
+        {
+          "half_width": 2,
+          "observed_edges": 8,
+          "mixed_classes_by_round": [
+            620,
+            846,
+            932,
+            1002,
+            990,
+            912,
+            720,
+            366,
+            121,
+            0
+          ]
+        },
+        {
+          "half_width": 3,
+          "observed_edges": 10,
+          "mixed_classes_by_round": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "dump_comparison": {
+        "all_rounds_equal": true,
+        "ordered_ring_isomorphism": {
+          "orientation": 1,
+          "offset": 10,
+          "vertex_map": [
+            11,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18
+          ]
+        },
+        "compared_orbits": 7381,
+        "rounds": 10
+      }
+    },
+    {
+      "turns": "LRLR",
+      "triangles": 6,
+      "ring": 12,
+      "proper_orbits": 22144,
+      "live_orbits_by_round": [
+        18701,
+        15516,
+        13699,
+        11496,
+        8737,
+        5726,
+        2927,
+        963,
+        172,
+        0
+      ],
+      "maximum_fixed_length_suffix_classes": 2849,
+      "track_lengths": [
+        6,
+        6
+      ],
+      "column_edge_counts": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "cap_windows": [
+        {
+          "half_width": 1,
+          "observed_edges": 4,
+          "mixed_classes_by_round": [
+            14,
+            14,
+            14,
+            14,
+            14,
+            14,
+            14,
+            14,
+            14,
+            0
+          ]
+        },
+        {
+          "half_width": 2,
+          "observed_edges": 8,
+          "mixed_classes_by_round": [
+            839,
+            1053,
+            1083,
+            1090,
+            1082,
+            1035,
+            899,
+            469,
+            90,
+            0
+          ]
+        },
+        {
+          "half_width": 3,
+          "observed_edges": 12,
+          "mixed_classes_by_round": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "dump_comparison": {
+        "all_rounds_equal": true,
+        "ordered_ring_isomorphism": {
+          "orientation": 1,
+          "offset": 5,
+          "vertex_map": [
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            1,
+            2,
+            3,
+            4,
+            5,
+            20,
+            18,
+            19,
+            17,
+            16,
+            14,
+            15,
+            13
+          ]
+        },
+        "compared_orbits": 22144,
+        "rounds": 10
+      }
+    },
+    {
+      "turns": "LRLRL",
+      "triangles": 7,
+      "ring": 13,
+      "proper_orbits": 66430,
+      "live_orbits_by_round": [
+        57779,
+        47600,
+        41344,
+        34342,
+        25771,
+        16070,
+        7269,
+        2123,
+        582,
+        0
+      ],
+      "maximum_fixed_length_suffix_classes": 5224,
+      "track_lengths": [
+        5,
+        8
+      ],
+      "column_edge_counts": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "cap_windows": [
+        {
+          "half_width": 1,
+          "observed_edges": 4,
+          "mixed_classes_by_round": [
+            14,
+            14,
+            14,
+            14,
+            14,
+            14,
+            14,
+            14,
+            12,
+            0
+          ]
+        },
+        {
+          "half_width": 2,
+          "observed_edges": 8,
+          "mixed_classes_by_round": [
+            861,
+            1088,
+            1091,
+            1094,
+            1094,
+            1087,
+            1011,
+            645,
+            242,
+            0
+          ]
+        },
+        {
+          "half_width": 3,
+          "observed_edges": 11,
+          "mixed_classes_by_round": [
+            4015,
+            8028,
+            9981,
+            10890,
+            10278,
+            7999,
+            4650,
+            1870,
+            582,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "turns": "LRLRLR",
+      "triangles": 8,
+      "ring": 14,
+      "proper_orbits": 199291,
+      "live_orbits_by_round": [
+        177587,
+        145466,
+        125015,
+        102998,
+        76196,
+        47244,
+        21914,
+        6337,
+        716,
+        0
+      ],
+      "maximum_fixed_length_suffix_classes": 9008,
+      "track_lengths": [
+        7,
+        7
+      ],
+      "column_edge_counts": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "cap_windows": [
+        {
+          "half_width": 1,
+          "observed_edges": 4,
+          "mixed_classes_by_round": [
+            14,
+            14,
+            14,
+            14,
+            14,
+            14,
+            14,
+            14,
+            14,
+            0
+          ]
+        },
+        {
+          "half_width": 2,
+          "observed_edges": 8,
+          "mixed_classes_by_round": [
+            864,
+            1094,
+            1094,
+            1094,
+            1094,
+            1094,
+            1080,
+            824,
+            102,
+            0
+          ]
+        },
+        {
+          "half_width": 3,
+          "observed_edges": 12,
+          "mixed_classes_by_round": [
+            17535,
+            31074,
+            35448,
+            36818,
+            33990,
+            25662,
+            14825,
+            5390,
+            716,
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

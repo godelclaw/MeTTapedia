@@ -7578,3 +7578,52 @@ python3 tools/fourcolor/classical/replay_family.py \
   --lean lean --lake lake --modules StripCapReleasedEdge \
   StripCapReleasedGeometry StripCapReleasedAudit
 ```
+
+### Exact strip rounds and the information a transfer loses
+
+`audit_strip_round_observers.py` instruments only the original checker's
+driver. The D routines stay unchanged. It independently decodes balanced
+ternary, filters invalid padding and checks palette/parity round trips.
+RSST ring edge `i` enters vertex `i`; the graph observer's edge leaves that
+vertex. Their words therefore differ by one cyclic shift. Omitting it
+disagrees with independent graph search on 310 of 820 ring-nine orbits.
+The corrected cap-window test still has conflicts in every nonterminal
+round at half-widths one and two. Width three also fails at rings 13–14.
+
+The saved [observer audit](strip-round-observer-audit.json) includes an
+independent graph-search and chromogram replay at rings 8–10, an exact
+ordered-ring comparison with separately generated dumps at rings 9–12,
+and extensions through ring 14. All six successful zigzag strips clear.
+
+| Triangles | Ring | Maximum fixed-length suffix classes |
+| --- | --- | --- |
+| 3 | 9 | 197 |
+| 4 | 10 | 595 |
+| 5 | 11 | 697 |
+| 6 | 12 | 2,849 |
+| 7 | 13 | 5,224 |
+| 8 | 14 | 9,008 |
+
+These are distinct right-languages at individual two-track column cuts,
+using one shared palette and distinguishing invalid, eliminated and live
+suffixes. They are finite discovery measurements; neither a uniform
+finite-state machine nor unbounded state growth follows from this sample.
+
+The complete cost-two matrix with both cap lists is not an exact
+D-round observer. More strongly, two ring-nine words have identical
+literal ordered core lists but disappear in rounds two and three. Thus
+higher cost cutoffs, or a richer ordinary colouring response computed
+only from those lists, cannot repair exactness. The audit saves both words
+and their full survival histories. A sound widening may still be useful
+even when its rounds differ from the exact rounds.
+
+The negative control preserves all 154 final bad orbits of the two-triangle
+diamond. Restricting its matchings to stack depth one incorrectly clears
+it. Such a restriction removes possible exterior responses; its empty
+residual cannot establish D-reducibility without a separate completeness
+theorem. No new oracle or certificate removal is credited here.
+
+```sh
+python3 tools/fourcolor/classical/audit_strip_round_observers.py \
+  --source RSST_SOURCE/reduce.c --output ROUND_AUDIT_OUTPUT
+```
