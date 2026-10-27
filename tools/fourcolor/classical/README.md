@@ -7690,3 +7690,63 @@ python3 tools/fourcolor/classical/replay_family.py \
   --package lean/fourcolor-classical --output MEMORY_REPLAY_OUTPUT \
   --modules KempeTwoTrackMemory KempeTwoTrackMemoryAudit
 ```
+
+### Strip and fan leverage with changed lower-degree branches
+
+The [candidate leverage receipt](strip-fan-leverage.json) tests all 64
+admissible capped-strip turn words through eight triangles (rings 9–14),
+and all-five fans with hub degree `n=7,...,11` and `n-3,...,n-1` consecutive
+petals. It also screens the bounded one-six fan variants separately; these
+require contracts and are not treated as consequences of the all-five
+D-law.
+
+All 190,147 original trace rows match the pinned baseline. Every generated
+fit passes the original isomorphism check. Independent complete plane-map
+comparisons identify fifteen catalogue configurations, and each equivalent
+generated matcher agrees with its original matcher on every row.
+
+The strip candidates cover every saved sole-match residual input of six
+certificates, including the bent shapes:
+
+| Original slot | Representative turn word |
+| --- | --- |
+| R007 | L |
+| R013 | LR |
+| R014 | LL |
+| R017 | LRL |
+| R018 | LLR |
+| R022 | LLRL |
+
+This improves the three-slot screen restricted to zigzags. The corresponding
+all-five fan slots are R024/R324/R567/R622/R633. On the original residual
+trace, strip fits occur at 24,925 visits and all-five fan fits at 24,626;
+these visit counts are not independent proof obligations.
+
+A second experiment **disables the screened original slots** and gives
+priority to the candidate family fits, preserving every lower-degree stack
+branch and the original rules and presentation. All five hub replays pass:
+
+| Assumed new laws | Original hub certificates retained |
+| --- | ---: |
+| Admissible strips through ring 14 | 619 of 625 |
+| All-five fans in the stated domain | 620 of 625 |
+| Both | 614 of 625 |
+
+Disabling the candidate oracles as well makes the checker reject in every
+mode. This separates an actual conditional replay from a count of upper
+fits. The retained slots agree exactly with the sole-match screen even
+after selections and lower-degree branches change.
+
+**These are unproved family hypotheses in a program experiment.** The
+uniform ambient repair laws and their Lean assembly interpretation remain
+open. No new oracle is admitted to the proved pipeline, no original
+certificate removal is credited, and the complete baseline remains
+**633 coverage / 628 original certificates / 32 rules**. Checking 64 new
+independent strip certificates would not establish the intended uniform
+compression.
+
+```sh
+python3 tools/fourcolor/classical/measure_strip_fan_leverage.py \
+  --rsst RSST_SOURCE --traces CONSTRUCTOR_REPLAY_OUTPUT \
+  --output LEVERAGE_OUTPUT --hypothetical-replay
+```
