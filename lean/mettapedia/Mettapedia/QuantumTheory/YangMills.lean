@@ -80,3 +80,4 @@ import Mettapedia.ProbabilityTheory.RegulatedPotentialStability
 import Mettapedia.QuantumTheory.YangMills.WilsonCoherentConcentration
 import Mettapedia.Analysis.CurvatureDuality
 import Mettapedia.QuantumTheory.YangMills.WilsonPhysicalConvexity
+import Mettapedia.QuantumTheory.YangMills.WilsonCurvatureFactorization

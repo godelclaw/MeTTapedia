@@ -1913,6 +1913,15 @@ show physical instability of the block. It does not certify a linear-depth
 horizon. Depth-uniform source or birth-activity preservation, normalized
 local chart restrictions, interfaces and recombination remain unpaid.
 
+The proposed iteration re-derives source bounds from the current effective
+form with the same constants at each level. It does not repeatedly apply
+this lossy transport. A localized kinetic-energy domination, local modified
+partition ratios, quantitative remainder bounds and frozen activities must
+be proved for that form and preserved by the actual step. Conditional
+concentration uses the massive one-step law, retaining its coherent mean,
+kernel normalizers, Haar terms and bad-region interfaces. Its Gaussian gap
+alone is not an actual nonlinear conditional Hessian estimate.
+
 For a probability reference on a compact Borel space, positive continuous
 weight `W` and nonnegative continuous mark `F`,
 `tiltWeight W F t=W*exp(t*F)` retains the exact tilted partition.
@@ -1955,6 +1964,21 @@ Brascamp--Lieb inequality under each actual tilted law, a curvature-gradient
 factorization with its error controlled in the dual metric, and centering
 are still needed to obtain `Var_t(F)<=v*E_t(F)/beta`. The exact coefficient
 is `v=2*Cg/((1-epsilon)*q)` when `norm(g)^2<=Cg*F`.
+
+[WilsonCurvatureFactorization.lean](WilsonCurvatureFactorization.lean)
+tests the bare-curvature coordinate assumption against the actual block.
+For every volume, `fields_same_curvature` and `fields_sources_differ`
+give two fine fields with exactly the same group-valued holonomy at every
+fine plaquette but different values of the selected coherent source.
+`fields_regular` bounds both link and fine plaquette chords by `1/512`
+and every path-mean norm below by `1/2`. `fields_not_gauge_related`
+shows that this is not a change of gauge representative.
+`not_regular_factors_through_fineCurvature` rules out representing the
+source as a function of the complete bare plaquette array on this set.
+The example retains all sixteen ordered paths and polar denominators.
+It does not refute an energy domination, a specified gauge-fixed local
+dictionary, or conditional concentration. Parallel transports and any
+curvature-gradient errors must be accounted for explicitly.
 
 [WilsonPhysicalConvexity.lean](WilsonPhysicalConvexity.lean) checks the
 convexity premise against actual four-dimensional Wilson fields. Put
