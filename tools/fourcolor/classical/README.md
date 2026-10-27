@@ -7534,10 +7534,13 @@ The theorem does **not** release the last defect or prove D-reducibility
 of every capped strip. No new checker oracle or certificate removal is
 credited; the complete assembly remains **633 / 628 / 32**.
 
+With the preceding boundary modules prepared in the package library:
+
 ```sh
 python3 tools/fourcolor/classical/replay_family.py \
   --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
   --package lean/fourcolor-classical --output REPLAY_OUTPUT \
+  --library-output lean/fourcolor-classical/.lake/build/lib/lean \
   --lean lean --lake lake --modules KempeFourExpansion \
   BoundaryCapNearRepair BoundaryCapNearRepairAudit
 ```
