@@ -101,6 +101,16 @@ positive intense vorticity mass. Shrinking-mass peaks remain outside that
 condition. A coupled unforced packet family shows why a source-tail rate
 uniform from energy alone is unavailable; full-datum rates remain open.
 
+The [pressure-parent test](labs/README.md#canonical-pressure-parents-at-the-missing-power-scale)
+retains the actual creation of strain by surrounding fluid. Two smooth
+unit-energy data have identical coherent vortex cores and zero initial
+stretching, but opposite second-order vorticity changes at their centers.
+Their canonical exterior pressure Hessians attain the energy-based
+`R^(-5)` bound, with either sign. At parent distance `R~Ω^(-2/5)` they can
+create strain at order `Ω²`. The construction gives actual short-time
+unforced histories; its PDE argument remains analytic. It excludes no
+larger full-datum threshold and provides no arbitrary-data history bound.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial

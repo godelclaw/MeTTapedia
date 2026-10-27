@@ -88745,3 +88745,163 @@ domain endgames remain open.
 ~~~sh
 python3 lean/navier-stokes/labs/vorticity_mass_history.py
 ~~~
+
+## Canonical pressure parents at the missing power scale
+
+`pressure_parent_power.py` checks exact pressure kernels, actual local NS
+jets and the scale count in this analytic construction. Smooth cutoffs,
+Green-function estimates, local existence and the positive-time transfer
+are not newly Lean-certified or numerically simulated.
+
+The velocity-gradient law and pressure nonlocality are classical; see
+[Wilczek--Meneveau](https://arxiv.org/abs/1401.3351) and
+[Chevillard et al.](https://arxiv.org/abs/1106.1046).
+No statistical or Gaussian closure is imposed here.
+
+### An exterior contribution that energy does pay
+
+For smooth solenoidal velocity on R3, with `G=1/(4pi|x|)`,
+`p=partial_i partial_j G*(u_i u_j)`. An exterior contribution supported
+at distance at least R from the observation satisfies
+
+~~~text
+||Hess p_exterior||op <= [204/(4pi)] R^(-5) integral_exterior |u|^2. (PP1)
+~~~
+
+This follows by differentiating G four times and contracting against the
+velocity twice and a unit observation direction twice. On the fixed torus
+the local Green function has a smooth remainder, giving the same power
+with a domain constant. A fixed separated exterior observation therefore
+has time integral at most `C E0 H/R^5` on unforced prefixes of length at
+most H. A moving cutoff has further evolution terms; none are silently
+discarded. This pays an exterior pressure contribution, not the complete
+strain evolution or a continuation norm.
+
+### Equal-energy parents with opposite effects
+
+Let `rho=sqrt(x^2+y^2)`. Use smooth compact azimuthal fields
+`U=g(rho,z)(-y,x,0)`, even in z and individually normalized to energy one.
+Choose their supports as follows:
+
+~~~text
+axial parent:      1/4<rho<1/2,  1<|z|<5/4,
+equatorial parent: 1<rho<5/4,    |z|<1/8.
+~~~
+
+They are genuine smooth solenoidal velocities. For either one, the full
+canonical pressure satisfies the exact separated-source formula
+
+~~~text
+p_zz(0)=3/(4pi) integral |U|^2 (rho^2-4z^2)/(rho^2+z^2)^(7/2).     (PP2)
+~~~
+
+The axial support gives a strictly negative value; the equatorial support
+gives a strictly positive value. Explicit lower magnitudes are
+`3(15/4)/[4pi(29/16)^(7/2)]` and
+`3(15/16)/[4pi(101/64)^(7/2)]`, respectively. These are bounds throughout
+smooth supports, not point-vortex approximations.
+
+Rescale each parent as `P_R=R^(-3/2)U(x/R)`. Energy stays one, vorticity is
+of size `R^(-5/2)`, and the pressure Hessian has size `R^(-5)`, with its
+chosen sign. The periodic Green remainder contributes only O(1).
+Thus the energy-only power in PP1 cannot be uniformly improved.
+
+### Identical thin receivers with all return vorticity retained
+
+Fix viscosity, set `Omega=C R^(-5/2)` with C larger than both template
+curl norms, and let `a=K sqrt(nu/Omega)`. For small R, `a/R` tends to zero.
+Construct a long thin azimuthal receiver as follows. Let f be a smooth
+cutoff between zero and one, equal to one below 1 and zero above 2. Put
+
+~~~text
+V0(rho)=Omega/rho integral_0^rho s f(s/a) ds,
+Q_R=chi_z(z/R) chi_r(rho/(hR)) V0(rho) e_theta,
+h=1/16.                                                        (PP3)
+~~~
+
+Here chi_z(s) is one for `|s|<=1/4` and zero for `|s|>=1/2`;
+chi_r(s) is one below 1/2 and zero above 1. The receiver
+is smooth, compact and solenoidal. Its inner velocity is
+`(-Omega y/2,Omega x/2,0)` and its inner curl is `Omega e_z`.
+The radial cutoff supplies negative axial return vorticity; the axial
+cutoff supplies radial vorticity. Neither is omitted. Their component
+amplitudes are at most `C0 Omega a^2/R^2` and `C1 Omega a/R`.
+The global maximum absolute component is exactly Omega for small R.
+
+The receiver energy is `O(nu^2 K^4 R[1+log(R/a)])`, tending to zero.
+Its own axial pressure Hessian is only
+
+~~~text
+|p_Q,zz(0)| <= C nu^2 K^4 R^(-4)[1+log(R/a)] = o(R^(-5)).          (PP4)
+~~~
+
+To prove PP4, transfer the two z derivatives to chi_z squared in the
+pressure integral. Their support stays away from the center, removing
+the singularity; the remaining transverse energy is logarithmic. Direct
+absolute estimation of the fourth kernel at the center would be invalid.
+
+Receiver and parent supports are disjoint initially, so their energy and
+quadratic pressure contributions add exactly. Both combined velocities
+have the same energy `1+E_receiver`. Normalize them by the same scalar
+`(1+E_receiver)^(-1/2)`. The two data now have unit energy and identical
+inner velocities, with opposite signs of the complete axial pressure
+Hessian. They are admissible on R3 and on a fixed periodic torus.
+
+### The full NS evolution generates the next strain
+
+For these full pure-swirl initial data, scalar stretching vanishes
+pointwise initially. The transverse vector source generally does not
+vanish, and its nonlinear curl generates new meridional motion. The
+solution is not assumed to remain pure swirl.
+
+In the common receiver core the first actual vorticity time derivative
+is zero on a whole neighborhood. Differentiating the complete NS curl
+equation again at its center gives, with normalized Omega and pressure,
+
+~~~text
+omega_z,tt(0,0) = -Omega p_zz(0,0).                              (PP5)
+~~~
+
+Thus axial parents cause a positive second derivative and equatorial
+parents cause a negative one, each of size `Omega^3`. Viscosity is
+positive; the relevant initial viscous jets vanish locally. Pressure
+time derivatives cancel under curl, not by setting them to zero.
+The pressures in PP5 are the actual canonical pressures of the complete
+data. Smooth local NS existence and Taylor expansion give actual
+positive-time increase or decrease at the center, including all later
+pressure interactions, viscous tails and generated modes.
+The center stays fixed by the preserved quarter-turn and z-reflection
+symmetries, so this comparison also follows the central fluid particle.
+
+For any fixed critical-radius constant c>0 and relative level 0<theta<1,
+choose K sufficiently large before taking R small. The initial component
+gradient is bounded by `C_* Omega/a`. Smooth continuity preserves twice
+that bound on some positive interval. Write `M(t)=max_i||omega_i(t)||_infinity`.
+At any point attaining M, its signed component exceeds theta M throughout
+the `c sqrt(nu/M)` ball. The growing center supplies new
+running records above the initial component maximum. Such early record
+times can therefore still have full critical balls, in every direction.
+No uniform duration or later escape-time assertion is made.
+
+### What remains unpaid
+
+The parent distance is `R~Omega^(-2/5)`, while the critical receiver
+radius is `Omega^(-1/2)`. Their ratio is `Omega^(1/10)`. The parents can
+create strain at order `Omega^2` across that gap. Ordinary diffusion
+across the parent distance takes a factor `Omega^(1/5)` longer than
+diffusion across the critical radius; pressure communicates the parent
+geometry immediately. The actual stochastic deformation must retain
+that generated drift.
+
+The example rules out an improved energy-only exterior pressure power
+and immediate critical sparseness merely above the initial maximum.
+Full higher datum norms grow across the family, leaving a larger
+full-datum threshold B available. No arbitrary-data history payment,
+published escape-time criterion or global regularity theorem is refuted.
+The remaining target is control of the signed near-parent pressure
+history, or a specific additional geometric factor that improves PP1.
+Global kinetic energy decreases throughout each actual unforced history.
+
+~~~sh
+python3 lean/navier-stokes/labs/pressure_parent_power.py
+~~~
