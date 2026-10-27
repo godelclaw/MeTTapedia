@@ -1,4 +1,5 @@
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedNormalizerHessian
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedFiniteEnergy
 import Mettapedia.QuantumTheory.YangMills.WilsonBoundaryResponse
 
 /-!
@@ -8,10 +9,15 @@ For a bounded mark under a positive compact weighted law, its third and
 fourth self-cumulants are bounded by `2 B Var` and `7 B² Var`. The variance
 is computed under the same density; no Gaussian comparison is used.
 
-The actual normalized SU(2) scalar Haar tilt therefore has scaled third
-and fourth cumulants bounded by `208` and `728`. These are radial kernel
-responses. Ordered path contacts, spatial estimates and nonlinear
-generated-law stability require their own bounds.
+The actual normalized SU(2) scalar Haar tilt has variance-scaled third
+and fourth cumulants bounded by `208` and `728`. Its exact thermal mismatch
+moments also give full cubic and quartic scaling. Consequently the true
+third and fourth radial normalizer derivatives are bounded independently
+of the tilt parameter on every fixed positive-radius interval.
+
+These are radial kernel responses under the same normalized Haar law.
+Ordered path contacts, spatial estimates and nonlinear generated-law
+stability require their own bounds.
 -/
 
 set_option autoImplicit false
@@ -30,6 +36,75 @@ lemma thirdMoment_eq_centeredProducts {A : Type*} [CommRing A] [Algebra ℝ A]
   simp only [thirdMoment, mul_sub, sub_mul, mul_smul_comm, smul_mul_assoc,
     one_mul, mul_one, map_sub, map_smul, hP, smul_eq_mul]
   ring
+
+/-- Translation drops out of a third self-cumulant; scaling retains its
+third power. The normalization hypothesis is essential. -/
+lemma thirdMoment_affine_self {A : Type*} [CommRing A] [Algebra ℝ A]
+    (P : A →ₗ[ℝ] ℝ) (hP : P 1=1) (F : A) (a b : ℝ) :
+    thirdMoment P (a • F+b • 1) (a • F+b • 1) (a • F+b • 1)=
+      a^3*thirdMoment P F F F := by
+  simp only [thirdMoment, mul_add, add_mul, smul_mul_assoc, mul_smul_comm,
+    one_mul, mul_one, map_add, map_smul, hP, smul_eq_mul]
+  ring
+
+/-- Fourth self-cumulants have fourth-degree affine transport. -/
+lemma fourthMoment_affine_self {A : Type*} [CommRing A] [Algebra ℝ A]
+    (P : A →ₗ[ℝ] ℝ) (hP : P 1=1) (F : A) (a b : ℝ) :
+    fourthMoment P (a • F+b • 1) (a • F+b • 1) (a • F+b • 1) (a • F+b • 1)=
+      a^4*fourthMoment P F F F F := by
+  simp only [fourthMoment, mul_add, add_mul, smul_mul_assoc, mul_smul_comm,
+    one_mul, mul_one, map_add, map_smul, hP, smul_eq_mul, nsmul_eq_mul]
+  ring
+
+/-- Nonnegative raw moments give an explicit bound without replacing the
+law in the cumulant by a reference law. -/
+lemma abs_thirdMoment_self_le_of_moments {A : Type*} [CommRing A]
+    (P : A → ℝ) (F : A) {M₁ M₂ M₃ : ℝ}
+    (h₁ : 0≤P F) (h₂ : 0≤P (F^2)) (h₃ : 0≤P (F^3))
+    (hM₁ : P F≤M₁) (hM₂ : P (F^2)≤M₂) (hM₃ : P (F^3)≤M₃) :
+    |thirdMoment P F F F|≤M₃+3*M₁*M₂+2*M₁^3 := by
+  have hM₁0 := h₁.trans hM₁
+  have hm12 : P F*P (F^2)≤M₁*M₂ := mul_le_mul hM₁ hM₂ h₂ hM₁0
+  have hm3 : (P F)^3≤M₁^3 := pow_le_pow_left₀ h₁ hM₁ 3
+  have he : thirdMoment P F F F=P (F^3)-3*(P F*P (F^2))+2*(P F)^3 := by
+    simp only [thirdMoment, smul_eq_mul, pow_succ, pow_zero, one_mul]
+    ring
+  rw [he]
+  apply abs_le.mpr
+  constructor
+  · nlinarith only [h₃, hm12, pow_nonneg h₁ 3, hM₃, h₂,
+      mul_nonneg hM₁0 (h₂.trans hM₂), pow_nonneg hM₁0 3]
+  · nlinarith only [hM₃, hm3, hm12, mul_nonneg h₁ h₂,
+      mul_nonneg hM₁0 (h₂.trans hM₂)]
+
+lemma abs_fourthMoment_self_le_of_moments {A : Type*} [CommRing A]
+    (P : A → ℝ) (F : A) {M₁ M₂ M₃ M₄ : ℝ}
+    (h₁ : 0≤P F) (h₂ : 0≤P (F^2)) (h₃ : 0≤P (F^3)) (h₄ : 0≤P (F^4))
+    (hM₁ : P F≤M₁) (hM₂ : P (F^2)≤M₂) (hM₃ : P (F^3)≤M₃)
+    (hM₄ : P (F^4)≤M₄) :
+    |fourthMoment P F F F F|≤
+      M₄+4*M₁*M₃+3*M₂^2+12*M₁^2*M₂+6*M₁^4 := by
+  have hM₁0 := h₁.trans hM₁
+  have hM₂0 := h₂.trans hM₂
+  have hm13 : P F*P (F^3)≤M₁*M₃ := mul_le_mul hM₁ hM₃ h₃ hM₁0
+  have hm22 : (P (F^2))^2≤M₂^2 := pow_le_pow_left₀ h₂ hM₂ 2
+  have hm112 : (P F)^2*P (F^2)≤M₁^2*M₂ :=
+    mul_le_mul (pow_le_pow_left₀ h₁ hM₁ 2) hM₂ h₂ (sq_nonneg M₁)
+  have hm14 : (P F)^4≤M₁^4 := pow_le_pow_left₀ h₁ hM₁ 4
+  have he : fourthMoment P F F F F=
+      P (F^4)-4*(P F*P (F^3))-3*(P (F^2))^2+
+        12*(P F)^2*P (F^2)-6*(P F)^4 := by
+    simp only [fourthMoment, nsmul_eq_mul, pow_succ, pow_zero, one_mul]
+    ring
+  rw [he]
+  apply abs_le.mpr
+  constructor
+  · nlinarith only [h₄, hm13, hm22, hm14,
+      mul_nonneg (sq_nonneg (P F)) h₂, h₄.trans hM₄,
+      mul_nonneg (sq_nonneg M₁) hM₂0]
+  · nlinarith only [hM₄, hm112, mul_nonneg h₁ h₃,
+      sq_nonneg (P (F^2)), pow_nonneg h₁ 4,
+      mul_nonneg hM₁0 (h₃.trans hM₃), sq_nonneg M₂, pow_nonneg hM₁0 4]
 
 section Weighted
 variable {X : Type*} [TopologicalSpace X] [CompactSpace X]
@@ -118,6 +193,102 @@ lemma covariance_scalar (s : ℝ) : covariance volume (weight s 1) scalarMark sc
   apply integral_congr_ae
   filter_upwards [] with v
   ring
+
+/-- The nonnegative thermally scaled mismatch under the actual scalar
+Haar tilt. Affine transport will remove its constant part in cumulants. -/
+def thermalMismatchMark (s : ℝ) : C(SU2,ℝ) := (-s) • scalarMark+s • 1
+
+lemma thermalMismatchMark_apply (s : ℝ) (v : SU2) :
+    thermalMismatchMark s v=s*(1-scalar v) := by
+  simp only [thermalMismatchMark, ContinuousMap.add_apply, ContinuousMap.smul_apply,
+    ContinuousMap.one_apply, scalarMark, ContinuousMap.coe_mk, smul_eq_mul]
+  ring
+
+lemma thermalMismatchMark_nonneg {s : ℝ} (hs : 0≤s) (v : SU2) :
+    0≤thermalMismatchMark s v := by
+  rw [thermalMismatchMark_apply]
+  exact mul_nonneg hs (sub_nonneg.mpr (scalar_bounds v).2)
+
+/-- All moments are taken under the original normalized Haar tilt. -/
+theorem thermalMismatchMark_moment_le {s : ℝ} (hs : 0≤s) (k : ℕ) :
+    expectation volume (weight s 1) (thermalMismatchMark s^k)≤
+      (k.factorial:ℝ)*Real.exp 8/(1/2:ℝ)^k := by
+  have he (F : C(SU2,ℝ)) : expectation volume (weight s 1) F=
+      ∫v : SU2,F v*rho s 1 v := by
+    unfold expectation
+    simp only [rho,←mul_div_assoc,integral_div]
+    congr 1
+    exact integral_congr_ae (ae_of_all _ (fun _=>mul_comm _ _))
+  rw [he]
+  convert SU2WilsonAveragedFiniteEnergy.kernel_mismatch_moment_le hs (1:Quaternion ℝ) k using 1
+  congr 1
+  funext v
+  simp only [ContinuousMap.pow_apply, thermalMismatchMark_apply, norm_one,
+    pairing, Quaternion.inner_def, star_one, mul_one, scalar_eq_quaternion_re]
+
+lemma thermalMismatchMark_moment_nonneg {s : ℝ} (hs : 0≤s) (k : ℕ) :
+    0≤expectation volume (weight s 1) (thermalMismatchMark s^k) :=
+  expectation_nonneg volume (weight s 1) _ (weight_pos s 1)
+    (fun v=>pow_nonneg (thermalMismatchMark_nonneg hs v) k)
+
+/-- A finite constant independent of the Haar-tilt parameter. -/
+def thermalThirdConstant : ℝ :=
+  48*Real.exp 8+48*(Real.exp 8)^2+16*(Real.exp 8)^3
+
+def thermalFourthConstant : ℝ :=
+  384*Real.exp 8+576*(Real.exp 8)^2+384*(Real.exp 8)^3+96*(Real.exp 8)^4
+
+/-- The third cumulant has the full cubic thermal scaling, uniformly in
+every nonnegative tilt. No limiting or Gaussian law is substituted. -/
+theorem thermal_scaled_thirdCumulant_le {s : ℝ} (hs : 0≤s) :
+    s^3*|thirdCumulant volume (weight s 1) scalarMark scalarMark scalarMark|≤
+      thermalThirdConstant := by
+  have h₁ := thermalMismatchMark_moment_le hs 1
+  have h₂ := thermalMismatchMark_moment_le hs 2
+  have h₃ := thermalMismatchMark_moment_le hs 3
+  norm_num at h₁ h₂ h₃
+  have h := abs_thirdMoment_self_le_of_moments
+    (expectation volume (weight s 1)) (thermalMismatchMark s)
+    (by simpa only [pow_one] using thermalMismatchMark_moment_nonneg hs 1)
+    (thermalMismatchMark_moment_nonneg hs 2)
+    (thermalMismatchMark_moment_nonneg hs 3) h₁ h₂ h₃
+  have ha := thirdMoment_affine_self (expectationLinear volume (weight s 1))
+    (expectation_one volume (weight s 1) (weight_pos s 1)) scalarMark (-s) s
+  change thirdMoment (expectation volume (weight s 1)) (thermalMismatchMark s)
+    (thermalMismatchMark s) (thermalMismatchMark s)=
+      (-s)^3*thirdCumulant volume (weight s 1) scalarMark scalarMark scalarMark at ha
+  rw [ha,abs_mul,abs_pow,abs_neg,abs_of_nonneg hs] at h
+  apply h.trans
+  dsimp [thermalThirdConstant]
+  ring_nf
+  exact le_rfl
+
+/-- The fourth thermal scaling retains every pairing term in the true
+fourth cumulant of the same normalized Haar law. -/
+theorem thermal_scaled_fourthCumulant_le {s : ℝ} (hs : 0≤s) :
+    s^4*|fourthCumulant volume (weight s 1) scalarMark scalarMark scalarMark scalarMark|≤
+      thermalFourthConstant := by
+  have h₁ := thermalMismatchMark_moment_le hs 1
+  have h₂ := thermalMismatchMark_moment_le hs 2
+  have h₃ := thermalMismatchMark_moment_le hs 3
+  have h₄ := thermalMismatchMark_moment_le hs 4
+  norm_num at h₁ h₂ h₃ h₄
+  have h := abs_fourthMoment_self_le_of_moments
+    (expectation volume (weight s 1)) (thermalMismatchMark s)
+    (by simpa only [pow_one] using thermalMismatchMark_moment_nonneg hs 1)
+    (thermalMismatchMark_moment_nonneg hs 2)
+    (thermalMismatchMark_moment_nonneg hs 3)
+    (thermalMismatchMark_moment_nonneg hs 4) h₁ h₂ h₃ h₄
+  have ha := fourthMoment_affine_self (expectationLinear volume (weight s 1))
+    (expectation_one volume (weight s 1) (weight_pos s 1)) scalarMark (-s) s
+  change fourthMoment (expectation volume (weight s 1)) (thermalMismatchMark s)
+    (thermalMismatchMark s) (thermalMismatchMark s) (thermalMismatchMark s)=
+      (-s)^4*fourthCumulant volume (weight s 1) scalarMark scalarMark scalarMark scalarMark at ha
+  rw [ha,abs_mul,abs_pow,abs_neg,abs_of_nonneg hs] at h
+  apply h.trans
+  dsimp [thermalFourthConstant]
+  ring_nf
+  exact le_rfl
 
 /-- Actual tilted Haar third cumulant, uniformly in its nonnegative parameter. -/
 theorem scaled_thirdCumulant_le {s : ℝ} (hs : 0≤s) :
@@ -256,6 +427,56 @@ theorem abs_fourthDeriv_radialRemainder_le_half {s r : ℝ} (hs : 0≤s) (hr : 1
   apply (abs_fourthDeriv_radialRemainder_le hs hr0).trans
   apply (div_le_iff₀ (sq_pos_of_pos hr0)).2
   nlinarith [mul_nonneg (sq_nonneg s) (show 0≤r^2-1/4 by nlinarith)]
+
+/-- A genuine third radial derivative bounded before every nonnegative
+kernel parameter. Only the distance from the zero center remains. -/
+theorem abs_thirdDeriv_radialRemainder_uniform_le {s r : ℝ} (hs : 0≤s) (hr : 0<r) :
+    |deriv (deriv (deriv (SU2WilsonAveragedNormalizer.radialRemainder s))) r|≤
+      thermalThirdConstant/r^3 := by
+  rw [(hasDerivAt_radialRemainder_second s r).deriv, abs_mul,
+    abs_of_nonneg (pow_nonneg hs 3)]
+  apply (le_div_iff₀ (pow_pos hr 3)).2
+  calc
+    s^3*|thirdCumulant volume (weight (s*r) 1) scalarMark scalarMark scalarMark| *r^3=
+        (s*r)^3*|thirdCumulant volume (weight (s*r) 1) scalarMark scalarMark scalarMark| := by ring
+    _ ≤ thermalThirdConstant := thermal_scaled_thirdCumulant_le (mul_nonneg hs hr.le)
+
+/-- A genuine fourth radial derivative, with the same uniformity and all
+three covariance pairings in its fourth cumulant. -/
+theorem abs_fourthDeriv_radialRemainder_uniform_le {s r : ℝ} (hs : 0≤s) (hr : 0<r) :
+    |deriv (deriv (deriv (deriv (SU2WilsonAveragedNormalizer.radialRemainder s)))) r|≤
+      thermalFourthConstant/r^4 := by
+  rw [(hasDerivAt_radialRemainder_third s r).deriv, abs_mul,
+    abs_of_nonneg (pow_nonneg hs 4)]
+  apply (le_div_iff₀ (pow_pos hr 4)).2
+  calc
+    s^4*|fourthCumulant volume (weight (s*r) 1) scalarMark scalarMark scalarMark scalarMark| *r^4=
+        (s*r)^4*|fourthCumulant volume (weight (s*r) 1) scalarMark scalarMark scalarMark scalarMark| := by ring
+    _ ≤ thermalFourthConstant := thermal_scaled_fourthCumulant_le (mul_nonneg hs hr.le)
+
+theorem abs_thirdDeriv_radialRemainder_uniform_le_half {s r : ℝ}
+    (hs : 0≤s) (hr : 1/2≤r) :
+    |deriv (deriv (deriv (SU2WilsonAveragedNormalizer.radialRemainder s))) r|≤
+      8*thermalThirdConstant := by
+  have hr0 : 0<r := by linarith
+  apply (abs_thirdDeriv_radialRemainder_uniform_le hs hr0).trans
+  apply (div_le_iff₀ (pow_pos hr0 3)).2
+  have hc : 0≤thermalThirdConstant := by unfold thermalThirdConstant; positivity
+  have hp := pow_le_pow_left₀ (by norm_num : (0:ℝ)≤1/2) hr 3
+  norm_num at hp
+  nlinarith [mul_nonneg hc (sub_nonneg.mpr hp)]
+
+theorem abs_fourthDeriv_radialRemainder_uniform_le_half {s r : ℝ}
+    (hs : 0≤s) (hr : 1/2≤r) :
+    |deriv (deriv (deriv (deriv (SU2WilsonAveragedNormalizer.radialRemainder s)))) r|≤
+      16*thermalFourthConstant := by
+  have hr0 : 0<r := by linarith
+  apply (abs_fourthDeriv_radialRemainder_uniform_le hs hr0).trans
+  apply (div_le_iff₀ (pow_pos hr0 4)).2
+  have hc : 0≤thermalFourthConstant := by unfold thermalFourthConstant; positivity
+  have hp := pow_le_pow_left₀ (by norm_num : (0:ℝ)≤1/2) hr 4
+  norm_num at hp
+  nlinarith [mul_nonneg hc (sub_nonneg.mpr hp)]
 
 end SU2Radial
 end Mettapedia.QuantumTheory.YangMills.WilsonCumulantVariance
