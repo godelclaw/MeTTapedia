@@ -88396,3 +88396,158 @@ review or arbitrary-data regularity bound are asserted.
 ~~~sh
 python3 lean/navier-stokes/labs/pinched_core_flux.py
 ~~~
+
+## Signed Hardy stretching and renewal above an original threshold
+
+`hardy_renewal_entropy.py` checks the local tensor calculus and an exact
+averaging defect. The analytic argument reuses
+[Coifman--Lions--Meyer--Semmes](https://www.numdam.org/item/SEDP_1989-1990____A16_0/),
+[Bradshaw--Grujic's localized entropy argument](https://arxiv.org/abs/1309.2519v5)
+and the second layer of the [Moffatt--Kimura analysis](https://arxiv.org/abs/2511.00725v3).
+The latter retains weighted direction oscillation and scenario geometry
+as hypotheses. It is not an arbitrary-data regularity theorem.
+
+### The signed source has genuine cancellation
+
+For a smooth solenoidal periodic velocity let omega=curl u and
+`N_i=(omega.grad)u_i`. Since div omega=0 and grad u_i is curl free,
+the periodic real/local Hardy form of CLMS gives analytically
+
+~~~text
+||N_i||_h1 <= C ||omega||_2 ||grad u_i||_2,
+sum_i integral_0^H ||N_i||_h1 dt <= C ||u0||_2^2/(2nu). (HC1)
+~~~
+
+Constants depend on the fixed torus and Hardy-norm convention, not on
+the future solution. Time integrals stop at the end of each existing
+smooth prefix; extension to a prescribed horizon is not assumed.
+The identity `||grad u||_2^2=||omega||_2^2` and the
+actual unforced energy inequality supply the second line.
+
+The formal module `MettapediaNS.PeriodicStretchingCancellation` proves
+that this full, untruncated source is strain times the actual curl, and
+is the non-diffusive material source in the NS vorticity equation. It
+also proves, for every constant c and continuous test with its actual
+translation derivatives,
+
+~~~text
+integral phi N_i = -integral (u_i-c) omega.grad phi,
+integral N_i=0.                                       (HC2)
+~~~
+
+Thus a local average can be subtracted before applying Holder and
+Sobolev--Poincare. No derivative of omega is charged in HC2.
+
+HC1 itself is NOT yet Lean-certified. The endpoint proof uses a genuine
+local Hardy maximal norm, local Sobolev--Poincare at exponent 3/2 and
+the Hardy--Littlewood maximal bound at exponent 4/3. Its pointwise
+majorant is the product
+`M(|omega|^(3/2))^(2/3) M(|grad u_i|^(3/2))^(2/3)`.
+The certified cancellation is a precursor to that harmonic-analysis
+proof, not a replacement norm or an assumed CLMS theorem.
+
+### Charge newly amplified vorticity
+
+Fix B>0 from the full original datum with B>=||omega0||_infinity.
+For r>=0 define the convex C1 function
+
+~~~text
+Phi_B(r) = r log(r/B)-r+B  if r>B, and 0 otherwise,
+I_B(t) = integral Phi_B(|omega(t)|), I_B(0)=0.
+~~~
+
+Prepared vorticity below B is uncharged. On actual smooth unforced
+periodic NS histories, the chain rule, incompressible transport and
+integration by parts give
+
+~~~text
+dI_B/dt + nu D_B = integral N . [xi log_+(|omega|/B)],
+D_B = integral_(r>B) [|grad r|^2/r
+                        + r log(r/B)|grad xi|^2],     (HC3)
+r=|omega|, xi=omega/r on r>B.
+~~~
+
+Both diffusion terms are nonnegative. At r=B the value and first
+derivative of Phi_B agree with zero; there is no threshold-surface
+delta term. Smooth convex approximations justify the a.e. Hessian
+identity in HC3. The observer is zero near vorticity zeros. The
+checker verifies the full tensor Hessian, including direction diffusion.
+The space-time PDE argument remains analytic.
+
+The earlier actual-flow seed `u0=A(sin y,sin z,sin x)`, A>nu, gives a
+quantitative activation test. Choose the entropy threshold `B=sqrt(3)A`,
+the initial maximum magnitude. Four initial maxima grow with rate
+`v=sqrt(3)A(A-nu)>0`; their spatial quadratic coefficient is
+`a=A/(2sqrt(3))`. Taylor expansion of the actual local NS solution gives
+
+~~~text
+I_B(t) ~ 64pi v^(7/2)/(105 B a^(3/2)) t^(7/2).
+~~~
+
+For each growing maximum the leading source pairing is
+`8pi q v^(5/2)/(15 B a^(3/2)) t^(5/2)`, with `q=sqrt(3)A^2`.
+The radial diffusion is `16pi v^(5/2)/(5 B sqrt(a)) t^(5/2)`.
+Their difference, including nu, is exactly the time derivative of that
+peak's entropy because `q-v=6nu a`. Direction diffusion is of higher
+order here, `O(t^(7/2))`. Thus a real above-threshold burst is retained
+and its first diffusive cost is explicit. The PDE Taylor argument is
+analytic, supported by exact jet and coefficient checks; subsequent
+generated modes are not constrained to a closed sine ansatz. This is a
+consistency test of the renewal measurement, not a counterexample to a
+larger full-datum threshold or a payment for arbitrarily many returns.
+
+Hardy/BMO duality pays the signed right side if the corresponding BMO
+observer cost is controlled. A finite Hardy source budget alone does
+not bound this observer; taking the positive part of the source before
+pairing would discard the cancellation.
+
+For a concrete connection with the published multiplier method set
+`W_B=max(B,r)` and `xi_B=omega/W_B`. Then
+`xi log_+(r/B)=xi_B log(W_B/B)` everywhere, continuously through r=B.
+Use the modified maximal function `Mcal W=(M sqrt(W))^2`. Splitting
+`log(W_B/B)=log(W_B/Mcal W_B)+log(Mcal W_B/B)` separates an L2-paid
+term from a Hardy/BMO pairing. The first is bounded by
+`C integral (||grad u||_2^2+B sqrt(volume)||grad u||_2)dt`.
+The second requires the weighted multiplier norm of xi_B in
+`bmo_(1/|log r|)`, paired with the enstrophy already spent.
+
+The clipping avoids arbitrary direction choices at weak vorticity and
+zeros. It does not prove an original-data bound on that multiplier.
+Uniform boundedness is sufficient; an original-data bound on its
+enstrophy-weighted time integral would also pay this step. After an
+entropy bound, converting a high-volume estimate to a critical sparse
+slice still requires the relevant intense geometry. The pinched-core
+tests above explain why the full loop length alone is insufficient.
+
+### What the averaged-equation test actually says
+
+The CLMS product estimate is kinematic. For any solenoidal velocity,
+including one evolving by an averaged energy-conserving equation, its
+computed product `(curl u.grad)u_i` has the same bound. Hardy and L1 have
+the same power scaling: HC1 alone is not an algebraic length gain and
+does not bypass [Tao's averaged-equation obstruction](https://arxiv.org/abs/1402.0290).
+
+Write the true equation as `u_t=nu Delta u+B(u,u)`. Replacing B by an
+averaged B_tilde leaves in the physical-u vorticity equation the residual
+
+~~~text
+R_av = curl[(B_tilde-B)(u,u)].                         (HC4)
+~~~
+
+The HC3 law then has the additional term `integral R_av . observer`.
+It must be controlled, not silently identified with the CLMS product.
+As a small structural test, the allowed order-zero output multiplier
+`-Id` preserves kinetic energy cancellation but yields a nonzero HC4.
+For `u=(sin y,sin z,sin x)` it is `(2,2,2)` at the origin. This fixture
+is not Tao's specific blowup operator or a blowup solution. It shows
+that the averaging definition and energy cancellation do not enforce
+the required source identity. No estimate on that residual is claimed.
+
+Under R3 concentration, with B rescaled with the original vorticity,
+I_B and the integrated Hardy price have the same energy scaling.
+This is distinct from fixed-torus replication. The missing dynamic
+direction/occupancy estimate above B remains explicit.
+
+~~~sh
+python3 lean/navier-stokes/labs/hardy_renewal_entropy.py
+~~~

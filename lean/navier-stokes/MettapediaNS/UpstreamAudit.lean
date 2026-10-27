@@ -4,6 +4,7 @@ import MettapediaNS.PeriodicStochasticCauchyContinuation
 import MettapediaNS.DirectionCoherenceContinuation
 import MettapediaNS.SparsenessAnalyticContraction
 import MettapediaNS.PeriodicSparsenessContinuation
+import MettapediaNS.PeriodicStretchingCancellation
 import MettapediaNS.WholeSpaceStrainRecovery
 import MettapediaNS.DistinctionHistory
 import MettapediaNS.AnalyticCoreObstruction
@@ -3589,3 +3590,11 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.WholeSpaceNoncompactStrain.strain_cyclic_eq_principalValue_ae
 #print axioms Mettapedia.FluidDynamics.NavierStokes.WholeSpaceNoncompactStrain.strain_evolution_diagonal_eq_principalValue_ae
 #print axioms Mettapedia.FluidDynamics.NavierStokes.WholeSpaceNoncompactStrain.strain_evolution_cyclic_eq_principalValue_ae
+
+-- Full periodic signed stretching and its mean-subtracted test identity.
+#print axioms MettapediaNS.PeriodicStretchingCancellation.componentSource
+#print axioms MettapediaNS.PeriodicStretchingCancellation.componentSource_eq_strain
+#print axioms MettapediaNS.PeriodicStretchingCancellation.continuous_componentSource
+#print axioms MettapediaNS.PeriodicStretchingCancellation.componentSource_eq_material_inviscid
+#print axioms MettapediaNS.PeriodicStretchingCancellation.integral_test_component_eq
+#print axioms MettapediaNS.PeriodicStretchingCancellation.integral_component_eq_zero

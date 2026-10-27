@@ -82,6 +82,15 @@ remains open. The [detailed construction](labs/README.md#curl-consistent-pinched
 also distinguishes transport of initial curl observations from transport
 of the nonlinear NS evolution.
 
+The [signed stretching cancellation](MettapediaNS/PeriodicStretchingCancellation.lean)
+now identifies the full physical source and proves its mean-subtracted
+periodic test identity in Lean. The [Hardy renewal calculation](labs/README.md#signed-hardy-stretching-and-renewal-above-an-original-threshold)
+uses a convex entropy that charges only vorticity above a fixed original
+threshold, retaining magnitude and direction diffusion. The full periodic
+real-Hardy CLMS estimate is not yet certified. Its analytic bound needs a
+controlled BMO observer and a separate geometric passage to critical
+sparseness; the arbitrary-data history estimate remains open.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial
