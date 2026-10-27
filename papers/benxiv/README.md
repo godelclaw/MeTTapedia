@@ -468,10 +468,16 @@ diagnostics remain in appendices.
 The averaged-kernel response interface includes actual coherent-pattern
 exponential sources under the unrestricted original Wilson law and the
 once-generated prior. Their exact one-step transport has explicit rate and
-entropy losses and does not certify a linear-depth horizon. Jensen's
-inequality improves the initial thermal-centering constant. A gap-free
-curvature-dual estimate also supplies the algebraic positive-tilt reserve. Applying it to the physical
-law still requires a valid convex chart and kinetic-relative source bounds.
+entropy losses and does not certify a linear-depth horizon. The intended
+induction re-derives sources from each current effective action; its local
+energy comparison, modified partition ratio and activity reconstruction
+remain unproved. Jensen's inequality improves the initial thermal-centering
+constant. A gap-free curvature-dual estimate supplies the algebraic
+positive-tilt reserve. Applying it to the physical law still requires the
+actual convex conditional chart and kinetic-relative bounds. An explicit
+regular pair has identical fine plaquette holonomies but different actual
+block sources, so bare curvature data alone do not provide that dictionary.
+This does not refute energy domination or conditional concentration.
 A separate Lean theorem constructs actual four-dimensional Wilson/Haar
 backgrounds with arbitrarily small link logarithms, thermal-quiet plaquettes
 and a negative Hessian in product logarithmic coordinates. The tested
