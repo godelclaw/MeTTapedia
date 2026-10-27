@@ -1847,7 +1847,7 @@ controls coherent curvature of the actual sixteen-path mean. Put
 `F_S(U)=sum_(p in S) c_p(U)^2`. The polar mean is an observable of the
 implementing kernel; it does not replace stochastic integration. At zero
 means its prescribed fallback is only a diagnostic. The source is Borel
-measurable and bounded, and it is smooth on its locally regular centers.
+measurable and bounded, with C2 response along the stated regular curves.
 
 If the four mean lengths for every selected plaquette at `U` are at least
 `1/2`, then, for arbitrary comparison field `V`,
@@ -1893,10 +1893,13 @@ P_W(F>=p^2*N/beta) <= exp(-tau*p^2*N/2).
 `coherent_pattern_tail_le` applies this bound to the event that every
 selected coarse chord is at least `p/sqrt(beta)`, when `F=F_S` and `p>=0`.
 The generated-law mean and tilted-variance estimates are explicit
-hypotheses. Applying concentration to the forward physical prior also
-requires a fixed matched kinetic metric: the massive current-noise gap
-holds under a different conditional law. Convex local domains, their
-normalization, interfaces and frozen-activity recombination remain open.
+hypotheses. A sufficient forward-prior concentration route compares
+curvature and responses in a fixed matched kinetic metric. The massive
+current-noise gap holds under a different conditional law. The finite-tilt
+theorem also accepts a direct variance proof for each indicated tilted
+measure; a fixed-metric or log-Sobolev proof is not required by that theorem.
+Convex local domains, their normalization, interfaces and frozen-activity
+recombination remain open.
 
 [SU2WilsonAveragedThermalResponse.lean](SU2WilsonAveragedThermalResponse.lean)
 computes the actual ordered four-link Haar moment and pays its leading
