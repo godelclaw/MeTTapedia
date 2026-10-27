@@ -818,6 +818,27 @@ coherence. Unsigned strain absorption from energy still lacks the critical
 gain. The new stochastic and PDE arguments are analytic with exact finite
 checks; the certified continuation consumers are unchanged.
 
+### The paid angular bank is not a uniform critical allowance
+
+The [fixed-energy test](labs/compact_euler_bank_obstruction.py) uses a
+published compact steady Euler profile and a uniform Sobolev comparison
+with actual unforced NS. On the **same** periodic torus, fix viscosity,
+horizon, regularizer and positive initial energy. For any bank cap above
+`E₀/(2√2ν)`, actual smooth unforced solution prefixes can have that exact
+initial energy and stay below the bank cap, yet have arbitrarily large
+`∫||ω||∞dt`. The complete nonnegative angular and strain-slack expenditure
+remains paid by the original Qian bank.
+
+The [analytic construction](labs/README.md#fixed-energy-and-angular-payment-do-not-uniformly-bound-critical-exposure)
+retains the full pressure, positive viscosity and the distinction between
+an expanding reference torus and the fixed physical torus. Its initial
+maximum vorticity and higher derivatives grow. This rejects a **uniform**
+conversion of the bounded angular bank into BKM control; prepared persistent
+vorticity suffices, without repeated dangerous amplification. Full-datum
+allowances and the physical β criterion remain possible. The PDE bootstrap
+is analytic with exact scaling checks, not a new Lean theorem. Spatially
+integrating the paid angular loss supplies no automatic critical gain.
+
 ### Signed pressure feedback and the control-action price
 
 The [pressure-feedback test](labs/directional_pressure_feedback.py) checks

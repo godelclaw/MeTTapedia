@@ -87859,3 +87859,208 @@ An actual angular, noise-cancellation or renewal estimate remains required.
 ```sh
 python3 lean/navier-stokes/labs/depletion_direction_transfer.py
 ```
+
+## Fixed energy and angular payment do not uniformly bound critical exposure
+
+[`compact_euler_bank_obstruction.py`](compact_euler_bank_obstruction.py)
+checks the rescaling, normalization and bootstrap constants in the analytic
+construction below. It uses the published existence of a compact steady
+Euler flow and a Sobolev comparison with actual positive-viscosity NS.
+Those PDE arguments are not Lean-certified by this checker. No numerical
+NS trajectory, unforced singularity or infinite renewal is asserted.
+
+### The precise bounded-data class
+
+Use the same flat torus of period 2π, with normalized spatial integral
+⟨f⟩=(2π)^(-3)∫f. Fix ν,H,ε,E_*>0 and any
+R_*>E_*/(2√2ν). The earlier
+[Qian balance](#vorticity-direction-payment-and-the-concentration-obstruction)
+pays the entire angular and strain-slack expenditure from
+
+~~~text
+R_ε(u₀)=⟨sqrt(ε²+|curl u₀|²)−ε⟩+⟨|u₀|²⟩/(2√2ν).
+~~~
+
+Nevertheless, for every N>0 there are smooth mean-zero divergence-free
+initial data and an actual unforced NS solution, smooth through time 2S,
+such that
+
+~~~text
+0<S<H/2,   ⟨|u₀|²⟩=E_*,   R_ε(u₀)<R_*,
+∫₀ˢ ||curl u(t)||∞ dt > N.                              (CE1)
+~~~
+
+Thus there is no finite BKM allowance uniform over this bounded-data
+class. This excludes a price depending only on these fixed parameters and
+an upper bound for the bank. It does not exclude a price using the full
+initial datum. The bank values are bounded, not claimed to be identical;
+no assertion about an arbitrarily discontinuous function of their exact
+values is needed.
+
+### One compact Euler reference and uniform expanding-period constants
+
+[Gavrilov](https://arxiv.org/abs/1810.08020) constructs a nonzero smooth
+compactly supported steady Euler velocity on R³. See also Theorem 1 in
+[Constantin--La--Vicol](https://cims.nyu.edu/~vicol/CLV1.pdf).
+Fix one such pair (U,P). Outside a ball containing the velocity support,
+∇P=0; subtract its exterior constant. Both fields then extend periodically
+to every sufficiently large torus of period 2πλ as the same exact steady
+Euler pair. This uses compact velocity, not merely compact vorticity.
+No boundary cutoff error or pressure image is discarded.
+
+Set V=(2π)³ and, using unnormalized R³ integrals, put
+
+~~~text
+E_U=∫|U|²>0,   M_U=∫|curl U|,   Ω=||curl U||∞>0.
+~~~
+
+The compact field has zero integral: ∫U_i=∫div(x_i U)=0. Its curl cannot
+vanish identically, since a compact divergence-free curl-free smooth
+velocity is zero. Choose an integer m≥6 and λ₀≥1 so that the support fits
+strictly inside every period cell with λ≥λ₀.
+
+All Sobolev norms in this comparison use unnormalized physical measure
+on the expanding torus. The norms of U and its derivatives are independent
+of λ. Sobolev embedding and product constants can also be chosen uniformly
+for λ≥λ₀. For example, the Fourier Cauchy--Schwarz embedding constant for
+H^s→L∞ is controlled by
+
+~~~text
+(2πλ)^(-3) Σ_{k∈Z³}(1+|k/λ|²)^(-s),   s>3/2,
+~~~
+
+which is bounded independently of λ≥λ₀. Applying the derivative versions
+and the usual commutator estimates gives the uniform integer Sobolev
+bounds used below. To see the lattice bound directly, partition R³ into
+cubes of side 1/λ centered at k/λ. For y in the k-th cube,
+1+|y|²≤4(1+|k/λ|²), so the sum is bounded by
+4^s(2π)^(-3)∫(1+|y|²)^(-s)dy. The periodic Leray projection has H^m norm
+at most one, independently of period. Normalized expanding-volume norms would
+not give these same reference constants and are not substituted.
+
+Let v be the actual unforced NS solution on that expanding torus with
+viscosity μ>0 and initial datum U. For r=v−U its full projected equation is
+
+~~~text
+r_t+Π_λ(U·∇r+r·∇U+r·∇r)=μΔr+μΔU,   r(0)=0.           (CE2)
+~~~
+
+The last term is the residual of the Euler comparison. It is not a force
+applied to v. Pressure is retained through the exact Leray projection.
+The H^m energy estimate, including the full nonlinear remainder, gives
+
+~~~text
+D⁺x ≤ C_U x+C_m x²+μK,   x=||r||H^m,   K=||ΔU||H^m>0. (CE3)
+~~~
+
+The constants depend on U,m,λ₀, not λ or the unknown future v. Let C_curl
+satisfy ||curl r||∞≤C_curl||r||H^m uniformly in period, and choose
+
+~~~text
+d=min(1,Ω/(4C_curl)),   C=1+C_U+C_m d.
+~~~
+
+While x≤d, (CE3) implies x(t)≤μK(exp(Ct)−1)/C. For any prescribed finite
+T>0, choose
+
+~~~text
+μ < C d/[2K(exp(CT)−1)].                                (CE4)
+~~~
+
+This keeps x<d/2 throughout [0,T]. The bootstrap and the local Sobolev
+continuation theorem give an actual smooth unforced NS solution through
+T, with a short extension beyond it. Its vorticity satisfies
+||curl v(t)||∞≥Ω/2 throughout that interval. No global arbitrary-data or
+unknown-lifespan estimate enters this argument.
+
+### Return to fixed viscosity, fixed torus and exact fixed energy
+
+Given N, set T=1+4N/Ω and b=R_*−E_*/(2√2ν)>0. Choose a finite A large
+enough that
+
+~~~text
+A > 2νK(exp(CT)−1)/(Cd),
+A² > λ₀VE_*/E_U,
+A > 2E_*M_U/(bE_U),
+A⁵ > TV²E_*²/(HE_U²).
+~~~
+
+Put μ=ν/A, λ=A²E_U/(VE_*), and take the actual solution v from (CE2).
+The physical velocity and pressure on the original torus are
+
+~~~text
+u(t,x)=Aλ v(Aλ²t,λx),
+p_u(t,x)=A²λ² p_v(Aλ²t,λx),
+S=T/(2Aλ²)=TV²E_*²/(2A⁵E_U²).                          (CE5)
+~~~
+
+Every transport, time and pressure term has coefficient A²λ³. The
+viscous term agrees because Aμ=ν. The map from the fixed torus to the
+expanding torus is an isomorphism for any real λ>0; an integer covering
+of a fixed torus is not used. The actual solution u is smooth through
+2S, and the last amplitude condition gives S<H/2.
+
+The exact initial energy is A²E_U/(Vλ)=E_*. Also
+
+~~~text
+⟨sqrt(ε²+|curl u₀|²)−ε⟩
+  ≤⟨|curl u₀|⟩=A M_U/(Vλ)=E_*M_U/(A E_U)<b/2.
+~~~
+
+The original regularizer ε is fixed throughout the family. Thus the
+initial bank is below R_*, and the Qian balance pays all its nonnegative
+angular and strain-slack costs. On the same actual solution,
+
+~~~text
+∫₀ˢ ||curl u(t)||∞dt
+  =∫₀^(T/2) ||curl v(s)||∞ds
+  ≥ΩT/4=N+Ω/4>N.
+~~~
+
+This proves the analytic bounded-data assertion (CE1).
+
+In fact, the total angular and strain-slack expenditure on this same
+interval can be made arbitrarily small. Let G=||∇U||₂+d, a constant
+independent of A and λ. The comparison gives ||∇v||₂≤G. Its exact energy
+identity implies E_U−||v(T/2)||₂²≤μTG². Since the terminal regularized
+vorticity mass is nonnegative, the full Qian balance yields
+
+~~~text
+0≤∫₀ˢ⟨νA_ε+J_ε⟩dt=R_ε(u₀)−R_ε(u(S))
+ ≤E_*/(AE_U) [M_U+TG²/(2√2)].                           (CE6)
+~~~
+
+Here A_ε=φd_ε and J_ε are exactly the earlier nonnegative physical costs,
+with φ=sqrt(ε²+|ω|²). Once T is fixed by N, increasing A makes (CE6)
+as small as desired while retaining (CE1). Nothing is reset or replenished.
+
+### What this does and does not test
+
+The physical observation interval shrinks like T/A⁵, while
+||curl u₀||∞=A⁵E_U²Ω/(V²E_*²). More generally, if
+E_j=∫|∇^j U|², then
+
+~~~text
+⟨|∇^j u₀|²⟩=E_*λ^(2j)E_j/E_U.
+~~~
+
+These full initial resources grow and remain available to a datum-dependent
+allowance. The construction gives a large integral of actual vorticity;
+it does not identify repeated dangerous amplification. Long persistence
+of prepared vorticity suffices. It neither refutes the physical β criterion
+nor constructs infinitely many events from one datum. Compact support is
+used for the steady Euler reference and the initial datum, not asserted
+for the positive-time viscous solution.
+
+The paid spatial angular reserve supplies no automatic critical
+half-derivative gain. A successful continuation estimate must either
+retain the missing original concentration resources or obtain additional
+dynamic direction, cancellation or renewal control. That arbitrary-history
+estimate remains open. The exact checker verifies the scalar bootstrap
+and the rescaling coefficients, not the derivation of (CE3). The compact
+profile, uniform Sobolev bootstrap and PDE continuation are analytic
+arguments, not new Lean proofs.
+
+~~~sh
+python3 lean/navier-stokes/labs/compact_euler_bank_obstruction.py
+~~~
