@@ -7661,3 +7661,32 @@ retain additional information or use a different proof mechanism.
 python3 tools/fourcolor/classical/probe_strip_cost_observer_kernel.py \
   --output COST_KERNEL_OUTPUT.json
 ```
+
+### Exact matching memory on two tracks
+
+`KempeTwoTrackMemory.lean` proves a symbolic limitation of exact matching
+observers. For each `n`, a balanced nested reference chromogram distinguishes
+`2^n` left column words by their right completions. Every mixed word is
+nonzero and zero-sum, hence belongs to the proper boundary-trace domain.
+Fixed anchors prevent identification by a shared palette permutation.
+Any deterministic column reader that reproduces this chromogram's exact
+`matchg` response therefore has at least `2^n` states, even if its transition
+function is specialized to that length.
+
+The proof uses list induction and the pinned reference parser, rather than
+a growing table. Its nine-root audit checks 5,701 dependencies and permits
+only `propext`, `Classical.choice` and `Quot.sound`; it excludes the completed
+Four Colour theorem and original configuration certificates. Fresh leaf
+replays took 4.955 seconds for the theorem and 3.587 seconds for the audit.
+
+This is a lower bound for faithful matching responses, not for the strip
+D-live languages. It does not exclude a sound coarser winning invariant,
+an explicit Kempe strategy or a uniform proof with stack information.
+It admits no new closure oracle and removes no certificate dependency.
+
+```sh
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --package lean/fourcolor-classical --output MEMORY_REPLAY_OUTPUT \
+  --modules KempeTwoTrackMemory KempeTwoTrackMemoryAudit
+```
