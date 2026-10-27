@@ -5,6 +5,7 @@ import MettapediaNS.DirectionCoherenceContinuation
 import MettapediaNS.SparsenessAnalyticContraction
 import MettapediaNS.PeriodicSparsenessContinuation
 import MettapediaNS.PeriodicStretchingCancellation
+import MettapediaNS.PeriodicStretchingEnergy
 import MettapediaNS.WholeSpaceStrainRecovery
 import MettapediaNS.DistinctionHistory
 import MettapediaNS.AnalyticCoreObstruction
@@ -3598,3 +3599,16 @@ unforced Navier–Stokes solutions.
 #print axioms MettapediaNS.PeriodicStretchingCancellation.componentSource_eq_material_inviscid
 #print axioms MettapediaNS.PeriodicStretchingCancellation.integral_test_component_eq
 #print axioms MettapediaNS.PeriodicStretchingCancellation.integral_component_eq_zero
+
+-- Full actual stretching source and its original-energy L1 payment.
+#print axioms MettapediaNS.PeriodicStretchingEnergy.source
+#print axioms MettapediaNS.PeriodicStretchingEnergy.source_eq_strain
+#print axioms MettapediaNS.PeriodicStretchingEnergy.continuous_source
+#print axioms MettapediaNS.PeriodicStretchingEnergy.norm_sum_smul_le
+#print axioms MettapediaNS.PeriodicStretchingEnergy.sum_velocityJet_norm_sq_eq
+#print axioms MettapediaNS.PeriodicStretchingEnergy.norm_source_le
+#print axioms MettapediaNS.PeriodicStretchingEnergy.integral_norm_source_le_enstrophy
+#print axioms MettapediaNS.PeriodicStretchingEnergy.continuous_source_spaceTime
+#print axioms MettapediaNS.PeriodicStretchingEnergy.continuousOn_integral_norm_source
+#print axioms MettapediaNS.PeriodicStretchingEnergy.energy_add_spacetime_norm_source_le_initial
+#print axioms MettapediaNS.PeriodicStretchingEnergy.spacetime_norm_source_le_initial

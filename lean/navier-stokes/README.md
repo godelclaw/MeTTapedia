@@ -91,6 +91,16 @@ real-Hardy CLMS estimate is not yet certified. Its analytic bound needs a
 controlled BMO observer and a separate geometric passage to critical
 sparseness; the arbitrary-data history estimate remains open.
 
+[`PeriodicStretchingEnergy`](MettapediaNS/PeriodicStretchingEnergy.lean)
+certifies the coarser L1 source payment directly from original energy.
+The proposed logarithmic observer price already follows at this level;
+it does not need the planned gradient estimate and gains no positive
+power of the running vorticity maximum. The [mass-history analysis](labs/README.md#actual-vorticity-mass-source-tails-and-persistent-record-peaks)
+gives an explicit conditional bound for record peaks retaining a fixed
+positive intense vorticity mass. Shrinking-mass peaks remain outside that
+condition. A coupled unforced packet family shows why a source-tail rate
+uniform from energy alone is unavailable; full-datum rates remain open.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial

@@ -88551,3 +88551,197 @@ direction/occupancy estimate above B remains explicit.
 ~~~sh
 python3 lean/navier-stokes/labs/hardy_renewal_entropy.py
 ~~~
+
+## Actual vorticity mass, source tails and persistent record peaks
+
+`vorticity_mass_history.py` checks the finite identities and scaling in
+the following actual-flow analysis. The source-energy bound is certified
+in `MettapediaNS.PeriodicStretchingEnergy`; the truncated PDE, record-mass
+criterion and coupled packet construction remain analytic. The classical
+vorticity L1 background is [Constantin's interface estimate](https://doi.org/10.1007/BF02096982).
+No novelty is claimed for the energy-level estimate or a general NS
+regularity theorem. The full real-Hardy endpoint remains uncertified.
+
+### The logarithmic price has an elementary source payment
+
+For actual smooth unforced periodic NS, write
+`r=|omega|`, `N=(omega.grad)u`, `Z=integral|grad u|^2=integral r^2`
+and `E(t)=integral|u|^2`. Young's inequality and the actual div--curl
+identity give
+
+~~~text
+|N| <= [r^2+|grad u|_F^2]/2,
+integral |N| <= Z,
+integral_0^t integral |N| <= [E0-E(t)]/(2nu).          (MT1)
+~~~
+
+All velocity derivatives and vorticity come from the same full field.
+The Lean theorem proves this payment on actual regular prefixes. Its
+summable moment envelope justifies differentiating and integrating on
+that prefix; the bound is independent of the envelope. No Fourier cutoff
+or independent parent evolution is introduced.
+
+With B fixed from the original datum, B>=||omega0||_infinity, the preceding
+entropy observer has norm at most `log_+(Omega(t)/B)`. Thus directly from
+MT1, with `R(t)=max(B,sup_(s<=t)Omega(s))`,
+
+~~~text
+I_B(t)+nu integral_0^t D_B
+    <= integral_0^t Z(s) log(R(s)/B) ds.              (MT2)
+~~~
+
+This proves the proposed logarithmic price without a gradient or Hardy
+estimate. It is still at energy scaling. Certifying a polynomial gradient
+bound merely to derive MT2 would not provide the missing critical gain.
+The guaranteed gain in powers of the running maximum is zero. Moreover,
+integrability of Z alone does not bound its logarithmically weighted
+integral uniformly up to a possible singular endpoint.
+Hardy/BMO cancellation becomes useful when the actual directional observer
+can be paid more sharply than its supremum.
+
+### Tail control on each complete actual history
+
+Set `f=|N|` and fix M>=0. The Kato inequality for the actual curl gives
+`(partial_t+u.grad-nu Delta)r<=f`. Testing its positive part above the
+moving level B+Mt, using convex approximations and incompressibility,
+gives, on every existing smooth prefix t<=S<=H,
+
+~~~text
+integral (r(t)-B-Mt)_+ <= integral_0^t integral(f-M)_+,
+integral_(r(t)>2(B+MH)) r(t)
+                    <=2 integral_0^t integral(f-M)_+. (MT3)
+~~~
+
+Positive viscosity contributes a favorable term. The active level stays
+away from vorticity zeros. The same estimate has the interpretation of
+advecting and diffusing the prepared field and a bounded part of the
+actual source, leaving only its L1 tail. These are auxiliary scalar
+components of the same flow, not forces applied to separate fluids.
+
+On one actual history up to any finite possible singular endpoint,
+MT1 makes f spacetime-integrable. Dominated convergence makes the right
+side of MT3 tend to zero as M grows, uniformly over times on that history.
+Hence its vorticity family is uniformly integrable in L1. This does not
+give a uniform tail rate from original energy alone, nor an original-data
+bound on a critical continuation norm. The source-tail modulus still
+depends on the actual history.
+
+### An explicit bound when record peaks retain intense mass
+
+Let theta in (0,1), `d=1-log theta`, and m>0 be fixed before the future.
+Suppose every new running maximum above `B exp(d)` satisfies
+
+~~~text
+integral_(r(t)>theta R(t)) r(t) >= m.                 (MT4)
+~~~
+
+This is an additional assumption on the actual relative high set. It
+requires no perturbative reference or fixed symmetry. For that set,
+`Phi_B(r)>=r[log(R/B)-d]`. Therefore at a record time
+`log(R/B)<=d+I_B/m`. The temporal running maximum on any regular prefix
+is attained. Put `Y(t)=integral_0^t Z log(R/B)`, a nondecreasing actual
+bill. Equation MT2 gives `sup_(s<=t)I_B(s)<=Y(t)`, whence
+`Y'<=Z(d+Y/m)`. Gronwall and the original energy clock yield
+
+~~~text
+R(t) <= B exp{(1-log theta) exp[E0/(2nu m)]}.          (MT5)
+~~~
+
+All constants are fixed before the future. On each existing prefix S<=H,
+this gives a BKM allowance H times the displayed bound, conditionally on
+MT4, and can therefore be used with the established continuation theorem.
+Survival to H is not assumed. A volume floor
+`R volume{r>theta R}>=kappa` supplies MT4 with `m=theta kappa`.
+MT4 has not been proved for arbitrary data; this conditional result does
+not complete the global objective.
+
+If R diverges at a finite endpoint, splitting the integrable enstrophy
+history at any earlier regular time instead gives
+`I_B(t)/log(R(t)/B)->0`. Consequently the mass in `{r>theta R(t)}` tends
+to zero. A lower intense mass cannot persist through an unlimited
+sequence of growing records. This says nothing quantitative about the
+rate at which that mass can shrink.
+
+The earlier p=2 pinched-core data have intense mass proportional to
+epsilon^(1/2), tending to zero, and critical width proportional to epsilon.
+Their critical ball can remain full for fixed large circulation/viscosity.
+They even have bounded fixed logarithmic vorticity moments. Thus uniform
+integrability and shrinking intense mass do not supply critical line
+sparseness. These are genuine prepared velocity data, not a constructed
+singular history or a refutation of a larger full-datum threshold.
+
+### Coupled NS packets defeat an energy-only source-tail rate
+
+There is an actual unforced counterexample family to a modulus depending
+only on E0, nu and H. Take a trace-free linear core
+
+~~~text
+v(x)=(q x1,-q x2/2-a x3,a x2-q x3/2), a,q>0,
+curl v=2a e1, (curl v.grad)v=2aq e1.
+~~~
+
+Its vector potential is `-x cross v/3`. Choose a fixed smooth radial chi
+equal to one on B1 and zero outside B2, and set
+`U=curl[chi(-x cross v/3)]`. This retains the cutoff-return vorticity and
+gives compact, smooth, mean-zero, solenoidal data. Normalize its energy
+once if desired. The source has a fixed positive magnitude q0 on B1.
+Only there, initial vorticity transport and diffusion vanish. The full
+canonical pressure is retained; its local Poisson source is
+`2a^2-3q^2/2`, not an independently prescribed pressure.
+
+For integer k>=2 let lambda=k^3. Place lambda disjoint copies
+`lambda U(lambda(x-x_j))` on a k-by-k-by-k grid on the fixed 2pi torus.
+Each initial cell has energy `E_seed/lambda`, so their total energy is
+exactly E_seed. After NS rescaling to the expanding torus of period
+2pi lambda, every initial C^j supremum is bounded independently of the
+cell count. The cells are not assumed independent at later times.
+
+The actual common existence interval follows from the periodic mild NS
+operator. Its differentiated Stokes kernel is the periodization of
+
+~~~text
+K_ijk(t)=delta_ij partial_k G_(nu t)
+          + integral_(nu t)^infinity partial_i partial_j partial_k G_s ds.
+~~~
+
+Here G is the Euclidean heat kernel. Gaussian derivative estimates give
+`||K(t)||_1<=C/sqrt(nu t)`.
+Periodizing this differentiated, integrable kernel cannot increase its
+L1 norm; no infinite periodic zero mode is integrated. Picard iteration
+in W1,infinity therefore has a common time c>0 depending only on nu and
+the fixed seed. In addition,
+`||grad V(s)-grad V(0)||_infinity<=nu s M3+C M1^2sqrt(s/nu)`.
+Shrinking c once keeps the actual source at least q0/2 on every normalized
+B_(1/2) core. This uses the full projected equation, including all
+pressure interactions, viscous tails and generated modes. Smooth bootstrap
+and the actual periodic pressure reconstruct a smooth unforced NS solution.
+
+Back on the fixed torus the prefix lasts `S_lambda=c/lambda^2`. Its
+source has magnitude at least `q0 lambda^4/2` on lambda cores of volume
+`vol(B_(1/2))/lambda^3`. For `M<=q0 lambda^4/4`,
+
+~~~text
+integral_0^S_lambda integral (|N_lambda|-M)_+
+                     >=q0 c vol(B_(1/2))/4>0.        (MT6)
+~~~
+
+For every M, a sufficiently large lambda also has S_lambda<=H. Thus no
+source-tail modulus tending to zero can be uniform from E0,nu,H alone.
+Higher initial norms and initial vorticity grow across the family. An
+allowance depending on the full original datum, including its threshold,
+is not refuted. The same family satisfies the analytic integrated CLMS
+bound from the preceding section. Thus that global Hardy budget alone
+does not give a uniform magnitude-tail rate; a sharper signed geometric
+observer estimate remains possible. This analytic local NS construction
+is supported by exact vector-potential, initial-jet and scaling checks;
+it is not newly certified in Lean and is not a finite-time blowup
+construction.
+
+The unresolved renewal problem concerns later peaks above such a larger
+full-datum threshold, with shrinking intense mass and scale. The requested
+critical directional history gain, arbitrary-data continuation and both
+domain endgames remain open.
+
+~~~sh
+python3 lean/navier-stokes/labs/vorticity_mass_history.py
+~~~
