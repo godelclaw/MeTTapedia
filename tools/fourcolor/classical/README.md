@@ -7544,3 +7544,37 @@ python3 tools/fourcolor/classical/replay_family.py \
   --lean lean --lake lake --modules KempeFourExpansion \
   BoundaryCapNearRepair BoundaryCapNearRepairAudit
 ```
+
+### A strip repair must release the auxiliary diagonal
+
+`StripCapReleasedEdge.lean` gives an explicit common-exterior obstruction
+to retaining the auxiliary diagonal during cap repair. Both sixteen-vertex
+graphs are connected spherical triangulations with complete colourings.
+Every auxiliary colouring makes the new target diagonal monochromatic;
+the proof uses forced colours and two cases. Hence no choice of auxiliary
+colouring or history confined to that graph can produce a common field.
+
+Deleting the auxiliary diagonal permits two certified switches on actual
+connected bichromatic components. The final field colours the target and
+identifies the deleted edge's endpoints. This is a positive repair in the
+same exterior, not a universal selector. The fixture has degree-three
+exterior vertices; no minimal-counterexample obstruction is claimed.
+
+`StripCapReleasedGeometry.lean` identifies both filled graphs with the
+actual cap operations on the five-vertex path-square kernel. It proves
+the complete adjacency isomorphisms, prescribed kernel degrees and ordered
+boundary correspondence. The fifteen-root audit excludes original
+configuration certificates and the completed theorem.
+
+This obstruction limits the stronger constructive transfer. It does not
+refute the target strip's D-reducibility or supply a new closure oracle.
+The complete assembly remains **633 / 628 / 32**.
+
+```sh
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --package lean/fourcolor-classical --output REPLAY_OUTPUT \
+  --library-output lean/fourcolor-classical/.lake/build/lib/lean \
+  --lean lean --lake lake --modules StripCapReleasedEdge \
+  StripCapReleasedGeometry StripCapReleasedAudit
+```
