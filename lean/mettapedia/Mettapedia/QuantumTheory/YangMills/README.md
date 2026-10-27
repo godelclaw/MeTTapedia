@@ -1980,6 +1980,39 @@ It does not refute an energy domination, a specified gauge-fixed local
 dictionary, or conditional concentration. Parallel transports and any
 curvature-gradient errors must be accounted for explicitly.
 
+[WilsonConditionalKinetic.lean](WilsonConditionalKinetic.lean) proves an
+actual one-step conditional Hessian estimate at curved retained fields.
+`rootedDistance_le_interior` uses only fine plaquettes whose two plane
+coordinates are not both odd. They are flat at every reference lift.
+For every fine field and retained field, the rooted distance is at most
+`65536*interiorAction+32*softPenalty`. Its true positive Hessian has rate
+`gamma(alpha)=4/(pi^2*(65536+32/alpha))` before volume and every retained
+field. The remaining Wilson contact costs at most `216*theta` times
+independent coordinate mass when retained plaquette chords are at most
+`theta`.
+
+`logHamiltonian_second_lower` includes the actual normalized soft kernel
+and the logarithmic Haar Jacobian:
+
+```
+D2 H(B)[A,A] >=
+  [beta*(gamma(alpha)-216*theta-2^24*(1+alpha)*r)
+   -(2^22+64*exp(2))]*sum_i norm(A_i)^2.
+```
+
+It assumes `alpha>0`, `beta>=0`, `0<=r<=1/66`, `norm(B_i)<=r` and the
+stated retained-curvature bound. For `gamma=gamma(4)`, choose once
+`r*=min(1/66,gamma/(36*2^24))` and
+`B*(p)=max((864*p/gamma)^2,4*(2^22+64*exp(2))/gamma)`.
+`calibrated_logHamiltonian_gap` gives `D2 H>=beta*gamma/4` on that chart
+for `4<=alpha<=8`, `p>=0`, `beta>0`, `beta>=B*(p)` and retained chords
+at most `p/sqrt(beta)`. `runningWidth_logHamiltonian_gap` specializes to
+`s=4*betaStart`, `betaStart/2<=beta<=betaStart`. The constants precede
+volume, backgrounds and directions. The input action is the primitive
+Wilson action at the current parameter. This does not prove preservation
+for generated interactions, full-law variance, source re-derivation or
+normalized reconstruction of bad regions.
+
 [WilsonPhysicalConvexity.lean](WilsonPhysicalConvexity.lean) checks the
 convexity premise against actual four-dimensional Wilson fields. Put
 `U0(x,t)=exp(I*(a+t*h(x2)))`, `U1(x,t)=exp(J*(a-t*h(x2)))` and
