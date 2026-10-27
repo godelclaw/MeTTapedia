@@ -2160,6 +2160,41 @@ matrices, bound the actual conditional score variance, or establish a
 running-coupling step. These remain analytic obligations for the actual
 generated measure.
 
+[WilsonKineticCurvature.lean](WilsonKineticCurvature.lean) gives a positive
+curvature representation of the pole-cleared Gaussian precision symbol
+after every positive finite number of averaged eliminations. Its coefficients are
+`c(mu,nu)=1/(h_mu*h_nu*a)`, with
+`1/278784 <= c(mu,nu) <= 138412032`, before volume, depth and compatible
+unit Cartan phases. The physical zero gradient is included. Each scalar
+curvature coefficient has a uniform holomorphic continuation and an
+exponentially decaying finite-torus kernel. The spatial rate is
+`precisionRadius/(2*pi)`, and the half-rate row bound is
+`2*1107296256*exponentialVolumeBound 4 (rate/2)`.
+Identification with the full repeated Schur operator uses the existing
+nonresonant Cartan or identity-background dictionaries. The coefficient
+bounds alone do not extend those operator identifications to other resonances.
+
+[WilsonKineticReference.lean](WilsonKineticReference.lean) factors these
+coefficients after subtracting `lambda=1/557568`. The factor has an
+explicit positive radius independent of volume and depth, Fourier kernel
+bound `80000*exp(-factorDecayRate*dist)` and a corresponding weighted row
+bound. Its exact action on every finite-torus character is proved.
+Ordered shortest coordinate connectors transport each plaquette to its
+row base. They are gauge covariant and have length at most four times
+the torus sup distance, including across the seam.
+
+The resulting continuous nonlinear energy is a positive Wilson term plus
+two squares per plaquette row. It is gauge invariant, nonzero for an
+explicit field, and globally dominates `lambda` times every selected
+Wilson energy. Thus `q*coherentSource S U <= energy j N(S) U`, with
+`q=lambda/2151710784`, for every field and depth. The full second
+derivative on smooth curves through identity is calculated, including
+the cancellation of connector contacts. The scalar factor symbol agrees
+with the actual Gaussian precision; assembling the full real-field
+Hessian dictionary and its flat-Cartan wrapping terms remains explicit.
+No generated-action remainder bound, normalized source partition ratio,
+bad-region recombination or nonlinear iteration is inferred.
+
 [SU2WilsonAveragedSmallFieldVariance.lean](SU2WilsonAveragedSmallFieldVariance.lean)
 proves dimension-independent nonlinear variance for the actual averaged-Haar
 posterior conditioned to its small product chart. Multivariate C2 regularity
