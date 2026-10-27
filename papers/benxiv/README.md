@@ -672,7 +672,10 @@ The actual nonlinear normalizer Hessian now has a parameter-uniform bound:
 finite history. Mean norms must be at least `1/2` at the differentiation
 point. The corresponding beta thresholds precede volume and depth; no
 comparison with a depth-independent rescaled norm or integrated entropy is
-inferred.
+inferred. Exact thermal mismatch moments also give third and fourth true
+radial normalizer derivative bounds `C3/r^3` and `C4/r^4`, with explicit
+constants independent of every nonnegative kernel parameter. Full ordered
+path contacts and generated-law norm preservation remain separate.
 
 The actual Haar normalizer now has an explicitly retained smooth leading
 interaction `T=(3/4)*(1-norm(mean)^2)`: exactly `(3/1024)` times the
