@@ -88064,3 +88064,128 @@ arguments, not new Lean proofs.
 ~~~sh
 python3 lean/navier-stokes/labs/compact_euler_bank_obstruction.py
 ~~~
+
+
+## Sparse analytic components, critical scales and prepared amplification
+
+Sources: Bradshaw, Farhat and Grujic, [arXiv:1704.05546v4](https://arxiv.org/abs/1704.05546v4),
+*An algebraic reduction of the scaling gap in the Navier--Stokes regularity
+problem*, ARMA 2019, Theorems 19 and 26; Grujic,
+[arXiv:2511.00725v3](https://arxiv.org/abs/2511.00725v3), *On taming
+Moffatt--Kimura vortices of doom in the viscous case*, Theorem 4.6 and
+Remark 5.1. The source BFG theorem is on R3, with viscosity normalized to
+one and the maximum of the absolute components as the vector norm.
+
+### Certified sparse analytic peak consumer
+
+`MettapediaNS.SparsenessAnalyticContraction` proves the following nonsharp
+retuning using Mathlib's Poisson formula and ordinary Harnack inequality.
+If a holomorphic scalar component f is bounded by `(65/64)A` on a closed
+disk of radius r, and its signed positive-part super-level set at
+`(32/65)A` occupies less than `15/16` of the diameter, then a real point
+inside `15r/16` has `Re f <= A/2`. For
+`g=(65/64)A-Re f >= 0`, the Harnack ratio is 31. Consequently
+
+~~~text
+Re f(0) <= [(30*(65/64)+1/2)/31] A = (991/992) A < A.
+~~~
+
+`MettapediaNS.PeriodicSparsenessContinuation` retains actual Fourier NS
+vorticity and jointly specified line, sign, radius, analytic extension and
+Lebesgue sparseness. Supplying such slices at every actual running
+component maximum above an original threshold B bounds each component by
+B. The Euclidean norm used by the existing BKM consumer is then at most
+3B, so every endpoint of every same-datum prefix has BKM integral at most
+3BH. The module proves continuation beyond H, the all-horizon global
+solution implication and the conditional official periodic statement.
+
+The compact-maximum argument and analytic contraction are Lean proofs.
+The critical-radius NS analyticity bridge, 3D-to-1D geometric transfer and
+dynamic production of sparse slices are not silently assumed to be proved.
+This is not the exact numerical or escape-time statement of BFG Theorem 19.
+
+### Remaining scale gap and the prepared part
+
+BFG's whole-space a priori signed-component high-set radius is
+`C(E0)Omega^(-2/5)`, with its radius-at-most-one qualification. It follows
+from a negative-Sobolev estimate for curl and the energy inequality. The
+critical analytic radius is proportional to `sqrt(nu/Omega)`. Their ratio
+grows like `C(E0)nu^(-1/2)Omega^(1/10)`. Improving a geometric a priori
+length exponent is distinct from obtaining a fractional derivative bound
+or a dynamic estimate special to the exact NS transport.
+
+The previous fixed-energy concentration has initial vorticity of order
+A^5 and core width A^-2. It saturates the 2/5 exponent; its core/critical
+ratio grows like `sqrt(A/nu)`. Higher initial norms retain this prepared
+concentration. This does not disprove sparse geometry at sufficiently
+late escape levels of a single datum.
+
+### Actual initial amplification need not be critically sparse
+
+On the fixed 2pi torus take the smooth, mean-zero, divergence-free datum
+`u0=A(sin y,sin z,sin x)`. Its vorticity is
+`-A(cos z,cos x,cos y)`. Write Omega for the maximum absolute vorticity
+component. The curl of the full unforced NS equation gives, at the origin,
+
+~~~text
+Omega(0)=A,
+-d_t omega_j(0,0)=A(A-nu)>0                      if A>nu.
+~~~
+
+For the same passive-scalar comparison `b0=phi0`,
+`phi=sqrt(epsilon^2+|omega|^2)` and `beta=log(phi/b)`, the exact initial
+rate at the origin is
+
+~~~text
+d_t beta(0,0)=3A^3/(epsilon^2+3A^2)>0.
+~~~
+
+Local smooth NS existence and continuity give an actual short interval
+with `Omega(t)>A` and each component's spatial gradient bounded by 2A.
+At any attained signed component peak, on the entire ball of radius
+`c sqrt(nu/Omega(t))`, its drop relative to Omega is at most
+`2c sqrt(nu/A)`. For `A>=64c^2nu` and `A>nu` the signed component is
+therefore at least `(3/4)Omega` throughout that ball. The same holds on
+every smaller ball, and the relevant line high-set density is one.
+
+This refutes the unconditional implication from positive beta, or growth
+beyond the initial vorticity maximum alone, to critical-scale sparseness.
+It is a finite amplification of an actual smooth unforced flow. It does
+not refute a larger original-data threshold, control of later renewal,
+or the conditional analytic-sparseness criterion. The local PDE transfer
+is analytic, supported by the exact NS initial jet; it is not a new Lean
+existence theorem or a numerical simulation.
+
+### Moffatt--Kimura geometry and viscosity tests
+
+For a centered infinite cylinder of radius a in a ball of radius R>=a,
+its occupied fraction is `1-(1-(a/R)^2)^(3/2)`. The smallest centered line
+fraction is `min(a/R,1)`, attained in a transverse direction. A fixed
+circulation gives `a/sqrt(nu/Omega) ~ sqrt(Gamma/nu)`; equality of the
+critical exponents does not settle this constant.
+
+The scenario paper's additional direction-oscillation hypothesis supplies
+a better high-set volume. Its use to bound core width must retain the
+length L of the intense segment: `width^2 ~ volume/L`. A weak-L^(3/2)
+volume bound gives width `Omega^(-3/4)` for fixed positive L, but only
+`Omega^(-1/2)` if `L ~ Omega^(-1/2)`. For improved volume
+`C*phi(Omega)/Omega`, the width/analytic ratio is proportional to
+`sqrt(C*phi(Omega)/(nu*L))`. These are geometry tests, not a claim that the
+scenario's assumptions follow from arbitrary NS data.
+
+Finally, the exact helical solution
+`u=a exp(-nu k^2 t)(sin(kz),cos(kz),0)` has constant pressure and zero
+advection. With `k=n`, `a=1/n`, `nu=1/n^2`, its initial maximum-component
+vorticity is one. At time one a component at imaginary height rho equals
+`exp(-1)cosh(n*rho)`. At `rho=c sqrt(nu)` this is `exp(-1)cosh(c)`, while
+at a fixed positive rho it is unbounded as n grows. Thus any claimed
+viscosity-uniform complex amplitude bound must retain the sqrt(nu) radius
+factor. This does not refute a theorem whose constants depend on nu.
+
+The checker verifies the rational contraction, scaling and cylinder
+identities, and both actual NS fixtures' algebra. It does not prove the
+source papers' PDE theorems or the arbitrary-data renewal estimate.
+
+~~~sh
+python3 lean/navier-stokes/labs/sparseness_scale_audit.py
+~~~

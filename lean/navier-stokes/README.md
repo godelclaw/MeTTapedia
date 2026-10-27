@@ -28,6 +28,46 @@ The [upstream correspondence audit](#paper-and-formal-statement-correspondence)
 records the October manuscript/formalization comparison and the retained
 formal hypotheses.
 
+## Sparse vorticity components and renewed amplification
+
+[`SparsenessAnalyticContraction`](MettapediaNS/SparsenessAnalyticContraction.lean)
+proves a nonsharp sparse-slice contraction from Mathlib's Poisson formula.
+[`PeriodicSparsenessContinuation`](MettapediaNS/PeriodicSparsenessContinuation.lean)
+applies it to the actual periodic NS vorticity. Compatible signed component
+slices at running maxima above one original threshold `B` give a component
+bound `B`, a Euclidean BKM allowance `3BH`, continuation past `H`, and the
+conditional official periodic statement. The slice's physical line,
+holomorphic extension, complex amplitude bound and sparseness are all
+explicit hypotheses referring to the same observation.
+
+This is a third continuation consumer in **sparse analytic peak form**.
+It does not yet certify the complete published escape-time PDE criterion:
+the periodic critical-radius analyticity bridge and the dynamic supply of
+sparse slices remain to be proved. The rational constants are retuned;
+the sharp harmonic-measure theorem is not assumed.
+
+[Bradshaw--Farhat--Grujic](https://arxiv.org/abs/1704.05546) give a whole-space
+a priori signed-component sparseness radius `C(E₀)Ω^(-2/5)` when that radius
+is at most one. Their regularity scale has exponent `Ω^(-1/2)`; with
+viscosity restored it is proportional to `sqrt(ν/Ω)`. The remaining gain
+is a factor `Ω^(-1/10)` in length, including its constants. The a priori
+curl/negative-Sobolev estimate alone is kinematic; it supplies no arbitrary
+history estimate.
+
+The [scale and actual-history tests](labs/sparseness_scale_audit.py) retain
+prepared concentration and show why positive amplification alone cannot
+supply this gain. Actual unforced histories starting from
+`A(sin y,sin z,sin x)` initially amplify beyond their initial maximum while
+remaining nonsparse on every smaller critical ball, for a sufficiently
+large finite amplitude. This leaves a larger threshold fixed from the full
+original datum available. The
+[Moffatt--Kimura scenario analysis](https://arxiv.org/abs/2511.00725)
+provides a conditional geometric test: direction oscillation and the
+length of the intense core must be controlled, in addition to its volume.
+The new local PDE tests are analytic with exact algebraic checks; their
+short-time transfer is not newly Lean-certified. Details and limitations
+are in the [lab catalogue](labs/README.md#sparse-analytic-components-critical-scales-and-prepared-amplification).
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial
