@@ -2,6 +2,8 @@ import Mettapedia.QuantumTheory.YangMills.WilsonAveragedSmallLarge
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedRegulator
 import Mettapedia.QuantumTheory.YangMills.WilsonBoundaryResponse
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import Mathlib.Analysis.Convex.Integral
+import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 /-!
 # Coherent curvature sources of the actual averaged Wilson mean
@@ -14,11 +16,13 @@ centers. The comparison field can be arbitrary, including zero centers.
 
 The finite-difference and second-response constants include both ordered
 connectors and plaquette incidence. A local energy comparison pays thermal
-centering under the unrestricted initial Wilson law. Exact positive tilts
-give a pattern-tail theorem conditional on a mean and tilted-variance
+centering and exponential pattern sources under the unrestricted initial
+Wilson law. Their transport through one actual generated prior retains
+the exact normalizers but loses rate and entropy. Exact positive tilts
+also give a pattern-tail theorem conditional on a mean and tilted-variance
 bound under the same law. The metric estimates use fine-link counting
-mass; conversion to the physical kinetic metric, centering for generated
-laws and the local chart/activity reconstruction remain separate.
+mass; conversion to the physical kinetic metric, depth-uniform sources
+and local chart/activity reconstruction remain separate.
 -/
 
 set_option autoImplicit false
@@ -219,13 +223,8 @@ lemma coherentChord_le_two {n : ℕ} (U : Field (doubleIndex n)) (p : Plaquette 
     coherentChord U p≤2 := by
   exact (norm_sub_le _ _).trans_eq (by rw [norm_quaternion,norm_one]; norm_num)
 
-lemma integrable_coherentSource {n : ℕ} (S : Finset (Plaquette 4 n))
-    (μ : Measure (Field (doubleIndex n))) [IsProbabilityMeasure μ] :
-    Integrable (coherentSource S) μ := by
-  apply (integrable_const (4*(S.card:ℝ))).mono' (measurable_coherentSource S).aestronglyMeasurable
-  apply ae_of_all
-  intro U
-  rw [Real.norm_eq_abs,abs_of_nonneg (coherentSource_nonneg S U)]
+lemma coherentSource_le_four_card {n : ℕ} (S : Finset (Plaquette 4 n))
+    (U : Field (doubleIndex n)) : coherentSource S U≤4*(S.card:ℝ) := by
   have h : (∑p∈S,coherentChord U p^2)≤∑_p∈S,(4:ℝ) := by
     apply sum_le_sum
     intro p _
@@ -234,6 +233,29 @@ lemma integrable_coherentSource {n : ℕ} (S : Finset (Plaquette 4 n))
     norm_num only [show (2:ℝ)^2=4 by norm_num] at hh
     exact hh
   simpa only [sum_const,nsmul_eq_mul,mul_comm,coherentSource] using h
+
+lemma integrable_coherentSource {n : ℕ} (S : Finset (Plaquette 4 n))
+    (μ : Measure (Field (doubleIndex n))) [IsProbabilityMeasure μ] :
+    Integrable (coherentSource S) μ := by
+  apply (integrable_const (4*(S.card:ℝ))).mono' (measurable_coherentSource S).aestronglyMeasurable
+  apply ae_of_all
+  intro U
+  rw [Real.norm_eq_abs,abs_of_nonneg (coherentSource_nonneg S U)]
+  exact coherentSource_le_four_card S U
+
+/-- The measurable polar fallback is retained. No continuity at a zero
+mean is needed for finite exponential sources under a probability law. -/
+lemma integrable_exp_coherentSource {n : ℕ} (S : Finset (Plaquette 4 n))
+    (μ : Measure (Field (doubleIndex n))) [IsProbabilityMeasure μ] (c : ℝ) :
+    Integrable (fun U=>Real.exp (c*coherentSource S U)) μ := by
+  apply (integrable_const (Real.exp (|c| * (4*(S.card:ℝ))))).mono'
+    (((measurable_coherentSource S).const_mul c).exp.aestronglyMeasurable)
+  apply ae_of_all
+  intro U
+  rw [Real.norm_eq_abs,abs_of_pos (Real.exp_pos _)]
+  apply Real.exp_le_exp.mpr
+  exact (mul_le_mul_of_nonneg_right (le_abs_self c) (coherentSource_nonneg S U)).trans
+    (mul_le_mul_of_nonneg_left (coherentSource_le_four_card S U) (abs_nonneg c))
 
 /-- At the first scale the actual polar curvature is bounded by a local
 physical Wilson energy, even at zero means. This is an observable bound,
@@ -309,26 +331,202 @@ theorem coherentSource_mean_le_of_fine_energy {n : ℕ} (S : Finset (Plaquette 4
   change (∫U,(∑p∈S,coherentChord U p^2) ∂μ)*β≤_
   nlinarith only [hsum]
 
-/-- Thermal centering at the actual initial Wilson law, with constants
-before coupling, volume and selected coarse pattern. This is not a
-centering theorem for later generated priors or restricted charts. -/
+/-- Fine-energy price of the selected coherent-curvature source. -/
+def coherentWitnessCost : ℝ := 2*energyWitnessCost
+lemma coherentWitnessCost_pos : 0<coherentWitnessCost :=
+  mul_pos (by norm_num) energyWitnessCost_pos
+
+/-- A fixed fraction of the original Wilson selected-plaquette source rate. -/
+def coherentSourceRate : ℝ :=
+  SU2WilsonAssembly.ScaleTwo.TreeGauge.jointSourceScale/coherentWitnessCost
+
+lemma coherentSourceRate_pos : 0<coherentSourceRate :=
+  div_pos SU2WilsonAssembly.ScaleTwo.TreeGauge.jointSourceScale_pos coherentWitnessCost_pos
+
+def coherentSourceEntropy : ℝ := 1028*SU2WilsonAssembly.Periodic.partitionCost
+lemma coherentSourceEntropy_pos : 0<coherentSourceEntropy :=
+  mul_pos (by norm_num) SU2WilsonAssembly.Periodic.partitionCost_pos
+
+/-- Selected coarse curvature is controlled by its actual fine witnesses.
+Both the size of the witness union and its overlap are independent of volume. -/
+theorem coherentSource_selected_energy_le {n : ℕ} (S : Finset (Plaquette 4 n))
+    (U : Field (doubleIndex n)) :
+    coherentSource S U≤coherentWitnessCost*∑q∈S.biUnion backwardPlaquettes,
+      potential (holonomy (fun i=>U (linkAt q i))) := by
+  have hh := sum_le_sum (s:=S) (fun p _=>coherentChord_sq_local_energy_le U p)
+  rw [←mul_sum] at hh
+  have hi := sum_backwardPlaquettes_selected_le S
+    (fun q=>potential (holonomy (fun i=>U (linkAt q i)))) (fun _=>(potential_bounds _).1)
+  change (∑p∈S,coherentChord U p^2)≤_
+  dsimp only [coherentWitnessCost,energyWitnessCost]
+  nlinarith only [hh,hi]
+
+/-- Any fine selected-energy source bound gives an unrestricted coherent
+source bound. No convexity, quiet exterior, or independence is assumed. -/
+theorem coherentSource_exp_le_of_fine_source {n : ℕ} (S : Finset (Plaquette 4 n))
+    (μ : Measure (Field (doubleIndex n))) [IsProbabilityMeasure μ]
+    {β σ H : ℝ} (hβ : 0≤β) (hσ : 0≤σ) (hH : 0≤H)
+    (hsource : ∀T : Finset (Plaquette 4 (doubleIndex n)),
+      (∫U,Real.exp (σ*β*(∑q∈T,potential (holonomy (fun i=>U (linkAt q i))))) ∂μ)≤
+        Real.exp (H*T.card)) :
+    (∫U,Real.exp ((σ/coherentWitnessCost)*β*coherentSource S U) ∂μ)≤
+      Real.exp ((1028*H)*S.card) := by
+  let T := S.biUnion backwardPlaquettes
+  have hp (U : Field (doubleIndex n)) :
+      (σ/coherentWitnessCost)*β*coherentSource S U≤
+        σ*β*(∑q∈T,potential (holonomy (fun i=>U (linkAt q i)))) := by
+    have hh := mul_le_mul_of_nonneg_left (coherentSource_selected_energy_le S U)
+      (mul_nonneg (div_nonneg hσ coherentWitnessCost_pos.le) hβ)
+    apply hh.trans_eq
+    dsimp only [T]
+    field_simp [coherentWitnessCost_pos.ne']
+  have hi := integral_mono
+    (integrable_exp_coherentSource S μ ((σ/coherentWitnessCost)*β))
+    (CompactTransferGap.IntegralKernel.integrable_continuous_fun μ (by
+      simp only [←SU2WilsonAssembly.ScaleTwo.plaquetteAction_apply]
+      fun_prop))
+    (fun U=>Real.exp_le_exp.mpr (hp U))
+  apply hi.trans ((hsource T).trans ?_)
+  apply Real.exp_le_exp.mpr
+  have hc : (T.card:ℝ)≤1028*(S.card:ℝ) := by exact_mod_cast card_backwardUnion_le S
+  nlinarith only [mul_le_mul_of_nonneg_left hc hH]
+
+/-- An actual exponential coherent source under the unrestricted original
+Wilson law, with constants before positive coupling, volume and pattern. -/
+theorem wilson_coherentSource_exp_moment_le (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (S : Finset (Plaquette 4 n)) :
+    (∫U,Real.exp (coherentSourceRate*β*coherentSource S U)
+      ∂fineLaw n (wilsonDensity n β))≤Real.exp (coherentSourceEntropy*S.card) := by
+  let μ := fineLaw n (wilsonDensity n β)
+  let : IsProbabilityMeasure μ := WilsonBlockElimination.isProbabilityMeasure_normalizedLaw
+    volume _ (wilsonDensity_pos n β)
+  apply coherentSource_exp_le_of_fine_source S μ hβ.le
+    SU2WilsonAssembly.ScaleTwo.TreeGauge.jointSourceScale_pos.le
+    SU2WilsonAssembly.Periodic.partitionCost_pos.le
+  intro T
+  have he : (∫U,Real.exp
+      (SU2WilsonAssembly.ScaleTwo.TreeGauge.jointSourceScale*β*
+        (∑q∈T,SU2WilsonAssembly.ScaleTwo.plaquetteAction q U)) ∂μ)≤
+        Real.exp ((T.card:ℝ)*SU2WilsonAssembly.Periodic.partitionCost) :=
+    SU2WilsonAssembly.ScaleTwo.FullSource.plaquette_set_source_le n hβ T
+  simpa only [SU2WilsonAssembly.ScaleTwo.plaquetteAction_apply,mul_comm] using
+    he
+
+/-- Thermal centering from the logarithm of the actual source bound.
+The entropy cost is linear in the selected pattern, before every volume. -/
 theorem wilson_coherentSource_mean_le (n : ℕ) {β : ℝ} (hβ : 0<β)
     (S : Finset (Plaquette 4 n)) :
     (∫U,coherentSource S U ∂fineLaw n (wilsonDensity n β))≤
-      (33751296*Real.exp SU2WilsonAssembly.Periodic.partitionCost/
-        SU2WilsonAssembly.ScaleTwo.TreeGauge.jointSourceScale)*(S.card:ℝ)/β := by
-  let μ:=fineLaw n (wilsonDensity n β)
-  have hμ : μ=SU2WilsonAssembly.ScaleTwo.fineLaw n β := rfl
-  let : IsProbabilityMeasure μ:=WilsonBlockElimination.isProbabilityMeasure_normalizedLaw
+      (coherentSourceEntropy/coherentSourceRate)*(S.card:ℝ)/β := by
+  let μ := fineLaw n (wilsonDensity n β)
+  let : IsProbabilityMeasure μ := WilsonBlockElimination.isProbabilityMeasure_normalizedLaw
     volume _ (wilsonDensity_pos n β)
-  have h := coherentSource_mean_le_of_fine_energy S μ hβ
-    (div_nonneg (Real.exp_pos _).le SU2WilsonAssembly.ScaleTwo.TreeGauge.jointSourceScale_pos.le)
-    (fun q=>by
-      rw [hμ]
-      simpa only [pow_one,Nat.factorial_one,Nat.cast_one,one_mul,
-        SU2WilsonAssembly.ScaleTwo.plaquetteAction_apply] using
-        SU2WilsonAssembly.ScaleTwo.FullSource.fine_plaquette_moment_le n hβ q 1)
-  exact h.trans_eq (by ring)
+  have hj := convexOn_exp.map_integral_le Real.continuous_exp.continuousOn
+    isClosed_univ (ae_of_all μ (fun _=>Set.mem_univ _))
+    ((integrable_coherentSource S μ).const_mul (coherentSourceRate*β))
+    (integrable_exp_coherentSource S μ (coherentSourceRate*β))
+  rw [integral_const_mul] at hj
+  have hh := Real.exp_le_exp.mp (hj.trans (wilson_coherentSource_exp_moment_le n hβ S))
+  have hpos : 0<coherentSourceRate*β := mul_pos coherentSourceRate_pos hβ
+  calc
+    _≤(coherentSourceEntropy*S.card)/(coherentSourceRate*β) := by
+      apply (le_div_iff₀ hpos).2
+      nlinarith only [hh]
+    _=_ := by ring
+
+/-- A selected coherent source gives a thermal pattern tail under the same
+probability law. No convexity or variance premise is needed. -/
+theorem coherent_pattern_thermal_le_of_source {n : ℕ}
+    (μ : Measure (Field (doubleIndex n))) [IsProbabilityMeasure μ]
+    {β p rate H : ℝ} (hβ : 0<β) (hp : 0≤p) (hrate : 0<rate)
+    (hbudget : 2*H≤rate*p^2) (S : Finset (Plaquette 4 n))
+    (hsource : (∫U,Real.exp (rate*β*coherentSource S U) ∂μ)≤Real.exp (H*S.card)) :
+    μ.real {U | ∀q∈S,p/Real.sqrt β≤coherentChord U q}≤
+      Real.exp (-(rate*p^2/2)*S.card) := by
+  have hc := _root_.ProbabilityTheory.measure_ge_le_exp_mul_mgf (μ:=μ)
+    (X:=coherentSource S) (t:=rate*β) (p^2*S.card/β)
+    (mul_pos hrate hβ).le
+    (integrable_exp_coherentSource S μ (rate*β))
+  have hm : _root_.ProbabilityTheory.mgf (coherentSource S) μ (rate*β)≤
+      Real.exp (H*S.card) := hsource
+  have hsub : {U : Field (doubleIndex n) | ∀q∈S,p/Real.sqrt β≤coherentChord U q}⊆
+      {U | p^2*S.card/β≤coherentSource S U} := by
+    intro U hU
+    have hh := sum_le_sum (s:=S) (fun q hq=>(sq_le_sq₀
+      (div_nonneg hp (Real.sqrt_nonneg β)) (coherentChord_nonneg U q)).mpr (hU q hq))
+    simp only [div_pow,Real.sq_sqrt hβ.le,sum_const,nsmul_eq_mul] at hh
+    change p^2*(S.card:ℝ)/β≤∑q∈S,coherentChord U q^2
+    calc
+      _=(S.card:ℝ)*(p^2/β) := by ring
+      _≤_ := hh
+  apply (measureReal_mono (μ:=μ) hsub).trans
+  apply (hc.trans (mul_le_mul_of_nonneg_left hm (Real.exp_pos _).le)).trans
+  rw [←Real.exp_add]
+  apply Real.exp_le_exp.mpr
+  have he : -(rate*β)*(p^2*(S.card:ℝ)/β)+H*S.card=
+      (H-rate*p^2)*S.card := by
+    field_simp [hβ.ne'];ring
+  rw [he]
+  have hh := mul_le_mul_of_nonneg_right hbudget (Nat.cast_nonneg S.card : (0:ℝ)≤S.card)
+  nlinarith only [hh]
+
+/-- Initial coherent patterns have an actual thermal tail without any
+pointwise convexity or variance premise. The source includes zero means. -/
+theorem wilson_coherent_pattern_thermal_le (n : ℕ) {β p : ℝ} (hβ : 0<β)
+    (hp : 0≤p) (hbudget : 2*coherentSourceEntropy≤coherentSourceRate*p^2)
+    (S : Finset (Plaquette 4 n)) :
+    (fineLaw n (wilsonDensity n β)).real
+      {U | ∀q∈S,p/Real.sqrt β≤coherentChord U q}≤
+        Real.exp (-(coherentSourceRate*p^2/2)*S.card) := by
+  let μ := fineLaw n (wilsonDensity n β)
+  let : IsProbabilityMeasure μ := WilsonBlockElimination.isProbabilityMeasure_normalizedLaw
+    volume _ (wilsonDensity_pos n β)
+  exact coherent_pattern_thermal_le_of_source μ hβ hp coherentSourceRate_pos hbudget S
+    (wilson_coherentSource_exp_moment_le n hβ S)
+
+/-- Source rate after one generated prior and then the next polar mean. -/
+def onceGeneratedSourceRate : ℝ :=
+  (SU2WilsonAssembly.ScaleTwo.TreeGauge.jointSourceScale/energyWitnessCost)/coherentWitnessCost
+
+lemma onceGeneratedSourceRate_pos : 0<onceGeneratedSourceRate :=
+  div_pos (div_pos SU2WilsonAssembly.ScaleTwo.TreeGauge.jointSourceScale_pos
+    energyWitnessCost_pos) coherentWitnessCost_pos
+
+def onceGeneratedSourceEntropy : ℝ :=
+  1028*(1028*SU2WilsonAssembly.Periodic.partitionCost+32)
+
+/-- Coherent sources under the actual once-generated stochastic prior.
+All original-Wilson and kernel normalizers are retained. Its constants
+are weaker than the initial ones and do not certify arbitrary depth. -/
+theorem generated_coherentSource_exp_moment_le (n : ℕ) {β s : ℝ} (hβ : 0<β)
+    (hscale : 4*β≤s) (S : Finset (Plaquette 4 n)) :
+    (∫U,Real.exp (onceGeneratedSourceRate*β*coherentSource S U)
+      ∂coarseLaw (doubleIndex n) s (wilsonDensity (doubleIndex n) β))≤
+        Real.exp (onceGeneratedSourceEntropy*S.card) := by
+  let μ := coarseLaw (doubleIndex n) s (wilsonDensity (doubleIndex n) β)
+  let : IsProbabilityMeasure μ := coarseLaw_probability (doubleIndex n) s _
+    (wilsonDensity_pos (doubleIndex n) β)
+  apply coherentSource_exp_le_of_fine_source S μ hβ.le
+    (div_nonneg SU2WilsonAssembly.ScaleTwo.TreeGauge.jointSourceScale_pos.le
+      energyWitnessCost_pos.le)
+    (by positivity [SU2WilsonAssembly.Periodic.partitionCost_pos])
+  intro T
+  exact wilson_coarse_energy_source_le (doubleIndex n) hβ hscale T
+
+/-- The next coherent bad pattern has a genuine fixed-depth thermal tail
+under that generated law. This is not a uniform-depth concentration theorem. -/
+theorem generated_coherent_pattern_thermal_le (n : ℕ) {β s p : ℝ} (hβ : 0<β)
+    (hscale : 4*β≤s) (hp : 0≤p)
+    (hbudget : 2*onceGeneratedSourceEntropy≤onceGeneratedSourceRate*p^2)
+    (S : Finset (Plaquette 4 n)) :
+    (coarseLaw (doubleIndex n) s (wilsonDensity (doubleIndex n) β)).real
+      {U | ∀q∈S,p/Real.sqrt β≤coherentChord U q}≤
+        Real.exp (-(onceGeneratedSourceRate*p^2/2)*S.card) := by
+  let μ := coarseLaw (doubleIndex n) s (wilsonDensity (doubleIndex n) β)
+  let : IsProbabilityMeasure μ := coarseLaw_probability (doubleIndex n) s _
+    (wilsonDensity_pos (doubleIndex n) β)
+  exact coherent_pattern_thermal_le_of_source μ hβ hp onceGeneratedSourceRate_pos hbudget S
+    (generated_coherentSource_exp_moment_le n hβ hscale S)
 
 /-- A finite-difference self-bound for the actual source. The factor
 contains its two actual endpoint values rather than an extensive maximum. -/

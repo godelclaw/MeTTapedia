@@ -1871,12 +1871,47 @@ abs(F_S''(0))  <= 1393200*sum_e norm(A_e)^2.
 These constants include ordered connectors, plaquette incidence and all
 acceleration contacts, and precede volume, pattern, fields and frames.
 They use fine-link counting mass, not the physical Maxwell metric.
-For the unrestricted initial Wilson law and every `beta>0`,
-`wilson_coherentSource_mean_le` proves `E F_S<=C0*S.card/beta`, where
-`C0=33751296*exp(Periodic.partitionCost)/TreeGauge.jointSourceScale`.
-The proof uses the local bound `c_p^2<=32832*sum_backward(p) psi_q` and
-the existing initial physical-plaquette moment theorem. This does not
-establish centering under later generated priors or restricted charts.
+For the unrestricted initial Wilson law, put
+`CE=energyWitnessCost=1075855392`, `sigma=TreeGauge.jointSourceScale=1/8192`,
+`P=Periodic.partitionCost`, `rho=sigma/(2*CE)` and `h=1028*P`.
+For every `beta>0` and selected pattern `S`,
+`wilson_coherentSource_exp_moment_le` and
+`wilson_coherentSource_mean_le` prove
+
+```
+E exp(rho*beta*F_S) <= exp(h*S.card)
+E F_S <= (h/rho)*S.card/beta.
+```
+
+The latter constant is about `9.26e19`; it replaces the earlier exponential
+in `P`. The exact constants precede volume and pattern. The local inequality
+`c_p^2<=32832*sum_backward(p) psi_q`, witness incidence at most `65537`,
+witness-union size at most `1028*S.card`, and the existing selected-energy
+source theorem pay the bound. No exterior restriction or convexity premise
+is used. For `p>=0` and `2*h<=rho*p^2`,
+`wilson_coherent_pattern_thermal_le` gives
+
+```
+P(forall q in S, p/sqrt(beta)<=c_q) <= exp(-rho*p^2*S.card/2).
+```
+
+[WilsonAveragedSmallLarge.lean](WilsonAveragedSmallLarge.lean) also proves
+`coarse_energy_source_le`: under any actual positive continuous fine
+prior with selected-energy source rate `0<=sigma<=1` and entropy `H>=0`,
+the actual normalized kernel with `s>=4*beta>0` yields selected coarse
+energy sources with rate `sigma/CE` and entropy `1028*H+32`. The initial
+Wilson law pays the premise in `wilson_coarse_energy_source_le`.
+`generated_coherentSource_exp_moment_le` and
+`generated_coherent_pattern_thermal_le` then give the next polar-mean
+source and thermal tail under the actual once-generated prior, with rate
+`rho/CE` and entropy `1028*(1028*P+32)`. Every prior and kernel normalizer
+is retained, including zero means.
+
+For `sigma>0` and `H>=0`, the entropy-to-rate ratio of this absolute-value
+estimate grows by at least `1028*CE=1105979342976` per step. This loss does not
+show physical instability of the block. It does not certify a linear-depth
+horizon. Depth-uniform source or birth-activity preservation, normalized
+local chart restrictions, interfaces and recombination remain unpaid.
 
 For a probability reference on a compact Borel space, positive continuous
 weight `W` and nonnegative continuous mark `F`,
