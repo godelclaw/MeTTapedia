@@ -7509,3 +7509,35 @@ not prove closure under arbitrary triangle insertion.
 python3 tools/fourcolor/classical/probe_strip_transfer_invariant.py \
   --family L LL LR LLR LRL LLRR --cost-cap 2 --output PROBE_OUTPUT
 ```
+
+### Uniform preparation of a cap with one possible defective edge
+
+`KempeFourExpansion.lean` proves universal repair for the reverse
+four-neighbour relation. It prepares a proper zero-sum exterior word,
+then invokes the old repair against the closed joint relation. Both
+short edges, all three long edges and their common hidden colour survive.
+No selected old complete colouring is required to remain fixed.
+
+`BoundaryCapNearRepair.lean` interprets this as an actual graph operation:
+add a triangular ear at `a-b`, then absorb `a` with a three-neighbour fan.
+Full D-repair of the old disk implies full D-repair of this auxiliary
+disk, uniformly in the old graph and the rest of its boundary. The actual
+cap-growth target instead deletes `a-b` and joins the new ear to `c`.
+The auxiliary colouring is therefore a complete target field proper
+except possibly at that one new edge. Distinct endpoint colours finish
+the same field and retain its exterior trace.
+
+The nine-root leaf audit checks the constructive preparation, complete
+graph-colouring reconstruction and exact exceptional-edge calculation.
+It excludes original configuration certificates and the complete theorem.
+The theorem does **not** release the last defect or prove D-reducibility
+of every capped strip. No new checker oracle or certificate removal is
+credited; the complete assembly remains **633 / 628 / 32**.
+
+```sh
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --package lean/fourcolor-classical --output REPLAY_OUTPUT \
+  --lean lean --lake lake --modules KempeFourExpansion \
+  BoundaryCapNearRepair BoundaryCapNearRepairAudit
+```
