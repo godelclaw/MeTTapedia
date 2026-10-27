@@ -7448,8 +7448,16 @@ certificates or the completed Four Colour theorem.
 This is an interpretation theorem, **not a uniform D-reducibility law**.
 It does not supply successful Kempe exchanges, the prescribed-degree
 native occurrence bridge, or a strict-reduction consumer. The Python
-min-plus implementation and the Lean relational matrix also still need
-a proved implementation bridge.
+program is not itself Lean-verified.
+
+`TriangleChainMinPlus.lean` proves the corresponding minimum-cost
+recurrence: one step minimizes over the twelve intermediate pairs and
+four new colours, with costs saturated at two. A flat cache stores all
+144 endpoint entries before the next cell. Its decoder is proved exact
+for every length and turn word, and a decoded zero reconstructs the same
+whole field and both caps. The separate nine-root audit checks that
+this consumer uses the recurrence, cache decoder and complete-colouring
+interpretation, without original certificates or the complete theorem.
 
 The conjectured family has `t >= 3` triangles, degree-five ends,
 degree-six other core vertices, and ring size `t+6`. Its admissible turn
@@ -7490,3 +7498,14 @@ orbits; the next 555 survivors must be compared with the latter. Neither
 that ratio nor the observed closure depths proves a uniform transfer
 invariant. No new oracle or certificate removal is credited. The
 complete assembly remains **633 / 628 / 32**.
+
+The stronger shared-observer test also widens identical matrices across
+all six tested geometries. Its 19,952 initially bad observation classes,
+including 347 shared between different geometries, clear in fifteen
+rounds. This tests one proposed invariant across those cases; it does
+not prove closure under arbitrary triangle insertion.
+
+```sh
+python3 tools/fourcolor/classical/probe_strip_transfer_invariant.py \
+  --family L LL LR LLR LRL LLRR --cost-cap 2 --output PROBE_OUTPUT
+```
