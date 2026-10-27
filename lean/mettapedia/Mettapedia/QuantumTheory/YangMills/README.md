@@ -1901,6 +1901,57 @@ measure; a fixed-metric or log-Sobolev proof is not required by that theorem.
 Convex local domains, their normalization, interfaces and frozen-activity
 recombination remain open.
 
+[CurvatureDuality.lean](../../Analysis/CurvatureDuality.lean) proves the
+curvature-dual estimate without a counting-metric gap. For real Hilbert
+spaces, `a,q>0`, `H>=a*q*M.adjoint*M` in quadratic-form order, and
+`H x=M.adjoint g`, it gives
+`inner(M.adjoint g,x)<=norm(g)^2/(a*q)`. In finite dimension,
+self-adjointness of `H` discharges the range/solution obligation, even
+when gauge null modes remain. The separate curvature-space comparison
+`Q>=q` is also supported.
+
+For a genuine tilted Hessian `H-t*R`, the same module proves the bound
+`2*norm(g)^2/(beta*(1-epsilon)*q)` for `(H-t*R)x=M.adjoint g`,
+provided `beta>0`, `epsilon<1`, `q>0`,
+`H>=beta*(1-epsilon)*q*M.adjoint*M`,
+`R<=C*M.adjoint*M`, `C,tau>=0`, `2*tau*C<=(1-epsilon)*q` and
+`0<=t<=tau*beta`. This is a pointwise operator estimate. A valid
+Brascamp--Lieb inequality under each actual tilted law, a curvature-gradient
+factorization with its error controlled in the dual metric, and centering
+are still needed to obtain `Var_t(F)<=v*E_t(F)/beta`. The exact coefficient
+is `v=2*Cg/((1-epsilon)*q)` when `norm(g)^2<=Cg*F`.
+
+[WilsonPhysicalConvexity.lean](WilsonPhysicalConvexity.lean) checks the
+convexity premise against actual four-dimensional Wilson fields. Put
+`U0(x,t)=exp(I*(a+t*h(x2)))`, `U1(x,t)=exp(J*(a-t*h(x2)))` and
+`U2=U3=1`. `profile_action_second` proves exactly
+
+```
+S''(0)=L^3*(-8*sin(a)^2*sum_z h(z)^2
+             +2*sum_z (h(z)-h(z+1))^2).
+```
+
+The first term is a signed non-Abelian contact. The same curve is the
+actual left-exponential group curve. Its direction is orthogonal to
+all infinitesimal periodic gauge variations. Centered finite tents have
+zero mean in every color, squared mass at least `R^3/4` when `L>=4R`,
+and transverse energy at most `2R`; `sin(a)^2*R^2>2` makes the action
+Hessian negative. The exact product-Haar Jacobian contributes at most
+`64*exp(2)` times the direction's counting mass. With `0<=a<=1`,
+`sin(a)^2*R^2>=4` and `beta*sin(a)^2>64*exp(2)`, the full logarithmic
+Hamiltonian still has a negative second derivative.
+
+`exists_thermal_quiet_negative_logHamiltonian` proves, for every
+`r>0`, a finite witness on the implementing even fine torus with all
+link logarithms at most `r`, zero-mean profile, every plaquette chord
+at most `2/sqrt(beta)`, and negative Haar-inclusive curvature. It uses
+`beta=1/a^4`. Thus small link and plaquette data alone do not pay a
+positive kinetic Hessian for the full forward prior in this product
+logarithmic chart. This does not refute the curvature-dual implication,
+a variance inequality proved by another method, or the conditional
+soft-kernel reserve. The nonlinear comparison to a rooted chart and
+conditioning that fixes additional physical modes are separate statements.
+
 [SU2WilsonAveragedThermalResponse.lean](SU2WilsonAveragedThermalResponse.lean)
 computes the actual ordered four-link Haar moment and pays its leading
 thermal correction. Write `q_i=mean(U,linkAt(p,i))`,

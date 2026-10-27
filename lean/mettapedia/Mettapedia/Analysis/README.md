@@ -118,6 +118,7 @@ or vorticity-gradient supremum is introduced.
 
 | Module | Mathematical content | Scope |
 | --- | --- | --- |
+| [CurvatureDuality.lean](CurvatureDuality.lean) | Curvature-dual inverse estimates without an ambient gap, finite-dimensional range solvability, and the exact positive-tilt reserve | Kinetic-relative convexity and the one-sided source Hessian bound are explicit premises; no probability-law convexity is inferred |
 | `CompactMeanDerivative.lean` | Differentiation under a compact probability-space mean and preservation of uniform sectional Lipschitz bounds | Joint continuity, locally uniform sectional bounds, and almost-everywhere differentiability; shared with the periodic material-balance applications |
 | `UnitTorusWeakDerivative.lean` | Measured fundamental-cube transfer, weak coordinate differentiation, periodic integration by parts, and incompressible transport cancellation | Arbitrary finite index type; locally Lipschitz real lifts, not globally smooth scalar fields |
 | `UnitTorusMaterialBalance.lean` | Almost-everywhere material chain rule, spatial mean balance, and a signed time-weighted identity | Finite-dimensional unit torus; time integrability is proved, no measure-preserving flow is assumed |
