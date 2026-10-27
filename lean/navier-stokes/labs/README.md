@@ -88189,3 +88189,210 @@ source papers' PDE theorems or the arbitrary-data renewal estimate.
 ~~~sh
 python3 lean/navier-stokes/labs/sparseness_scale_audit.py
 ~~~
+
+
+## Curl-consistent pinched cores and the flux they must carry
+
+`pinched_core_flux.py` tests the spatial inference from a small intense
+volume and a fixed macroscopic loop to a small local core width. It also
+identifies a direction-coherence obstruction and a divergence-free flux
+barrier. The analytic constructions use genuine smooth solenoidal velocity
+data and the actual NS initial equation. They do not prove a later renewal
+bound or refute the full conditional Moffatt--Kimura scenario theorem.
+
+The motivating criteria are [BFG's component sparseness](https://arxiv.org/abs/1704.05546v4)
+and the [Moffatt--Kimura analysis](https://arxiv.org/abs/2511.00725v3).
+The [direction-history](https://arxiv.org/abs/2609.05720v3) and
+[log-depletion](https://arxiv.org/abs/2607.08866v4) preprints were already
+catalogued in the alignment-pressure history section. Their profile,
+inflow, cap, tangential-strain and core-history hypotheses are retained;
+no new certification of their full PDE arguments is asserted here.
+
+### A smooth physical family, including return vorticity
+
+On the fixed 2pi torus, write s for the axial coordinate and r for the
+transverse radius. Fix Gamma>0, a sufficiently small a0>0, and a smooth
+monotone radial cutoff chi, equal to one below Rcut/2 and zero above
+Rcut<pi. For each integer p>=1 and 0<epsilon<=1/4, put
+
+~~~text
+q(s)=a0^2[epsilon^2+sin(s)^(2p)],
+V(r,s)=Gamma[1-exp(-r^2/q(s))]/(2pi r),
+u0=chi(r)V(r,s)e_theta.
+~~~
+
+The removable axis singularity gives a smooth, mean-zero, divergence-free
+periodic velocity. Where chi=1, its actual curl is
+
+~~~text
+W=Gamma exp(-r^2/q)/(pi q), c=q_s/(2q),
+omega=(c x W,c y W,W), div omega=0.                    (PC1)
+~~~
+
+The full cutoff curl is `chi omega+chi_r V e_s`. The outer return term is
+bounded uniformly in epsilon on its fixed annulus and is retained. For
+fixed p and small a0, the maximum absolute component, once epsilon is
+small, is `Omega=Gamma/(pi a0^2epsilon^2)` at an axial pinch.
+
+Original kinetic energy is uniformly bounded:
+
+~~~text
+||u0||_2^2 <= Gamma^2[1/4+log(Rcut/a0)+p log2].          (PC2)
+~~~
+
+This follows from `V <= Gamma min(r/q,1/r)/(2pi)` and the integrability of
+`-log|sin s|`. For every fixed integer m>=0 there is also a uniform bound
+on `integral |omega| log(e+|omega|)^m`. Radial Gaussian substitution
+reduces it to fixed Gaussian moments and moments of `|log sin s|`;
+the latter are bounded by `2pi m!`. Higher original Sobolev norms are
+finite for every datum but need not be bounded as epsilon tends to zero.
+
+### Short intense segments defeat a volume-only inference
+
+At a fixed relative signed-component level lambda in (0,1), the core has
+transverse width comparable to `a0 epsilon` and intense axial length
+comparable to `epsilon^(1/p)`. Thus
+
+~~~text
+V_lambda ~ epsilon^(2+1/p) ~ Omega^[-1-1/(2p)].         (PC3)
+~~~
+
+For p=1, the entire vorticity family has a uniform weak-L^(3/2) bound.
+For p=2, the volume exponent is 5/4 and all the fixed logarithmic moments
+above remain uniformly bounded. In both cases local width is still
+proportional to `Omega^(-1/2)`.
+
+Every scale `C Omega^(-3/4)` is eventually much smaller than that width.
+So is `C sqrt(phi(Omega)/Omega)` for any fixed C and phi(Omega) tending
+to zero. At the axial peak the whole ball at either proposed scale lies
+in the high set; every centered line has density one. At the critical
+radius `c sqrt(nu/Omega)` the ratio to actual core width is
+`c sqrt(pi nu/Gamma)`. Large fixed Gamma/nu therefore matters even when
+the two scale exponents agree.
+
+These are counterexamples to the WEAKER spatial inference from the
+specified bounded volume/norm caps and fixed loop size alone. A lower
+bound for the relevant intense axial length is one repair. They are
+prepared data with growing initial Omega, not later escape levels of one
+datum. A full original-data allowance and the conditional regularity
+criteria remain possible. Local smooth NS continuity preserves strict
+nonsparseness on a positive interval for each datum; no common interval
+is claimed over the concentration family.
+
+### Coherence distinguishes the two shapes
+
+In the inner core `xi=(c x,c y,1)/sqrt(1+c^2r^2)`. For p=1 consider the
+cube centered at `(0,0,epsilon/2)` with half-side `h=a0 epsilon/8`.
+Elementary bounds give `1/(16epsilon)<=c<=1/(2epsilon)`. Symmetry makes
+the mean of xi_x zero, while its mean absolute value is at least
+`a0/1024`. The entire cube has `W/Omega>=62/89>2/3`.
+
+Consequently a weighted BMO norm with vanishing weight phi satisfies
+
+~~~text
+||xi||_bmo_phi >= a0/[1024 phi(a0 epsilon/8)].          (PC4)
+~~~
+
+It diverges as the sharp pinch shrinks. This occurs INSIDE intense
+vorticity, without making arbitrary direction choices at zeros. A
+uniform weighted-direction hypothesis really excludes this obstruction.
+
+For p>=2, on the relative high set the direction instead obeys
+`|xi-e_s|<=C(p,lambda)a0 epsilon^(1-1/p)`. The flatter intense core can
+become increasingly aligned while its width remains critical. This is
+an amplitude observation on that set, not a global weighted-BMO or
+Holder bound, and it says nothing about dynamic propagation of coherence.
+Small directional variation, high-volume decay and sparseness remain
+separate observations.
+
+### Viscosity initially drains the peak; generated parents remain
+
+For any smooth pure swirl, in its cylindrical orthonormal frame,
+
+~~~text
+omega=(-V_s,0,V_r+V/r),
+(omega.grad)u=(V V_s/r)e_theta, omega.Somega=0,
+curl[-(u.grad)u]=(2V V_s/r)e_theta.                    (PC5)
+~~~
+
+The source is generally nonzero. The actual initial velocity derivative
+is the periodic Leray projection of `V^2/r e_r`, plus `nu Delta u0`, with
+the canonical pressure; its Poisson source is `2V V_r/r`. At each initial
+axial peak the full positive-viscosity equation gives
+
+~~~text
+partial_t omega_s=-nu Gamma[4+q_ss(0)]/(pi q0^2)<0,
+q_ss(0)=2a0^2 for p=1; q_ss(0)=0 for p>=2.             (PC6)
+~~~
+
+This identifies actual initial diffusive depletion together with
+nonzero generation of additional motion away from the peak. The later
+periodic solution is not assumed to stay pure swirl, or to have a
+continuous rotation symmetry. Its generated parents and full pressure
+cannot be discarded on the next return. That history payment is open.
+
+### Circular rings require a covector transport and reconstruction
+
+A fixed tubular chart makes the same spatial test into a contractible
+circular ring. Replace sin(s) by sin(s/R), and use
+
+~~~text
+Phi(s,X,Y)=((R-X)cos(s/R),(R-X)sin(s/R),Y),
+det D Phi=1-X/R,
+curl[(D Phi)^(-T)U]=(D Phi/det D Phi)curl U.           (PC7)
+~~~
+
+On a thin fixed tube the Jacobian and inverse metric are bounded. The
+covector transport therefore retains the volume/width exponents and
+energy bounds up to fixed constants. It does not automatically retain
+solenoidality of velocity: for `U=(0,-Yb,Xb)` its raw physical divergence
+is `Yb/(R-X)`. Apply the periodic Leray projection and subtract its
+constant mean. These operations preserve curl and do not increase L2
+energy, giving actual smooth admissible initial data with the stated
+ring observations.
+
+Equation PC7 preserves the initial curl observation. It is NOT a
+conjugacy of nonlinear NS evolution under a curved coordinate change.
+The straight-core initial decay identity is not transported into the
+curved ring's dynamics. Positive-time persistence of strict geometry is
+obtained separately from local existence and continuity.
+
+### A flux barrier for a fully isotropic oriented point core
+
+Let omega be C1 and divergence free on the cylinder `rho<=R,0<=z<=R`,
+with 0<ell<R. Suppose `|omega|<=C0/|x|^2` outside the inner ell-ball,
+including the top and side through radius sqrt(2)R. Suppose also that
+`omega_z>=c/rho^2`, c>0, on the bottom annulus ell<=rho<=R. Allow negative
+inner-disk flux of magnitude at most pi C0, as follows for example from
+`|omega|<=C0/ell^2` in the core.
+
+The annular bottom flux is at least `2pi c log(R/ell)`. The top and side
+absolute fluxes are at most `pi C0 log2` and `pi^2 C0/2`, respectively.
+The divergence theorem yields
+
+~~~text
+log(R/ell)<=C0[1+log2+pi/2]/(2c).                      (PC8)
+~~~
+
+Thus ell has a fixed positive lower bound. With a full isotropic
+magnitude lower bound `c0/|x|^2` and an acute direction cone, take
+`c=c0 cos(theta0)>0`. Such a uniformly oriented isotropic critical core
+cannot shrink indefinitely. Thin anisotropic cores can avoid the lower
+profile hypothesis. This exclusion is kinematic: it also applies to
+forced or averaged curl-based flows with these hypotheses, and alone
+supplies no unforced-specific critical gain.
+
+For the same reason the auxiliary input `Phi0 |x|^-2 e3` has divergence
+`-2Phi0 z/|x|^4` and is not itself a physical vorticity curl. A singular-
+integral probe on that input must remain distinct from the actual curl
+and its direction after reconstruction. This qualifies its physical use;
+it is not a refutation of the conditional direction-transfer theorem.
+
+All geometric bounds, local PDE arguments and the flux theorem here are
+analytic, with exact checks of the displayed kernels, finite coefficients
+and NS initial jets. No new Lean declarations, simulation, independent
+review or arbitrary-data regularity bound are asserted.
+
+~~~sh
+python3 lean/navier-stokes/labs/pinched_core_flux.py
+~~~

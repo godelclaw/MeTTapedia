@@ -68,6 +68,20 @@ The new local PDE tests are analytic with exact algebraic checks; their
 short-time transfer is not newly Lean-certified. Details and limitations
 are in the [lab catalogue](labs/README.md#sparse-analytic-components-critical-scales-and-prepared-amplification).
 
+The [curl-consistent core test](labs/pinched_core_flux.py) builds smooth
+periodic velocity data with pinched closed cores, bounded energy and
+bounded fixed logarithmic vorticity moments. Their intense segment can
+shorten while the macroscopic loop stays fixed, so volume bounds alone
+do not supply a smaller local width. Direction oscillation detects the
+sharp pinch inside the intense region. A separate divergence-free flux
+bound excludes a fully isotropic critical core staying in an acute cone,
+under explicit profile and core-flux bounds. These are analytic geometric
+tests, not a uniform unforced-history payment. The initial NS identities
+retain viscosity, actual pressure and generated motion; later renewal
+remains open. The [detailed construction](labs/README.md#curl-consistent-pinched-cores-and-the-flux-they-must-carry)
+also distinguishes transport of initial curl observations from transport
+of the nonlinear NS evolution.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial
