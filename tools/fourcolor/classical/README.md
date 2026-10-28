@@ -8151,3 +8151,51 @@ python3 tools/fourcolor/classical/replay_family.py \
     R078DegreeInputs R078DegreeRepair R078DegreeRepairAudit \
     SkeletonCatalogueResidual SkeletonCatalogueSound SkeletonComplete SkeletonCompleteAudit
 ```
+
+## Moving a hole through an actual facial star
+
+The new [facial selection law](../../../lean/fourcolor-classical/MettapediaFourColor/FacialHoleMobility.lean)
+applies to arbitrary spherical exteriors. Delete a vertex of degree five
+or six and start from any complete colouring of the remaining graph.
+After at most one actual Kempe-component switch, either a colour is free
+at the hole or a target neighbour has a unique colour there. At degree
+five the target is one prescribed neighbour; at degree six it is either
+of two consecutive neighbours. The degree-six statement does not select
+one member of that pair in advance.
+
+The proof uses the four remaining cyclic ports. The two complementary
+connections cannot both cross, so one specified whole component can be
+switched. A small palette-normalized colour check proves that its boundary
+reading has the required outcome. No exterior-state or strategy table is
+used.
+
+[Hole exchange](../../../lean/fourcolor-classical/MettapediaFourColor/FacialHoleExchange.lean)
+then puts that neighbour's colour into the hole and erases the neighbour.
+Every other vertex retains its value from the same switched field. The
+history before the exchange uses the original deleted graph; the exchange
+itself changes which vertex is deleted.
+
+There are [four native consumers](../../../lean/fourcolor-classical/MettapediaFourColor/FacialHoleExamples.lean)
+on two spherical graphs: the three-triangle straight strip and a bent
+four-triangle strip, with their complete prescribed stars. Each supplies
+both a five-star and a six-star application. The target neighbours belong
+to the actual core, and every colouring of each deleted graph is admitted.
+
+The [audit](../../../lean/fourcolor-classical/MettapediaFourColor/FacialHoleMobilityAudit.lean)
+checks 17 roots, uses only standard axioms and excludes original repair
+certificates and the completed theorem. The
+[receipt](facial-hole-mobility-measurements.json) also records an independent
+colour and rotation replay. This is a local movement law. It supplies no
+uniform strip termination, native strict reduction or additional
+certificate removal. The complete assembly remains **633 / 533 / 32**.
+
+```sh
+python3 tools/fourcolor/classical/audit_facial_hole_mobility.py
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --reference-artifacts "$FOURCOLOR_REFERENCE_ARTIFACTS" \
+  --package lean/fourcolor-classical \
+  --output lean/fourcolor-classical/.lake/facial-hole-mobility \
+  --library-output lean/fourcolor-classical/.lake/build/lib/lean \
+  --modules FacialHoleMobility FacialHoleExchange FacialHoleExamples FacialHoleMobilityAudit
+```

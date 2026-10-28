@@ -1,0 +1,160 @@
+{
+  "status": "KERNEL_CHECKED_PHYSICAL_MOVEMENT_AND_NATIVE_CONSUMERS",
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "compiler_options": [
+    "-Dpp.unicode.fun=true",
+    "-DautoImplicit=false",
+    "-DrelaxedAutoImplicit=false",
+    "-Dweak.linter.mathlibStandardSet=true",
+    "-DmaxSynthPendingDepth=3"
+  ],
+  "native_code_generation": false,
+  "modules": [
+    {
+      "module": "MettapediaFourColor.FacialHoleMobility",
+      "source_sha256": "7cb1c189c7f659fbe29863f9a2bb6d8dc8fa8492ce9e317b450964dd04146e11",
+      "exit_code": 0,
+      "frontend_wall_seconds": 28.703,
+      "olean_bytes": 484040,
+      "olean_sha256": "55d85b7f5440bd38819e24f0b7e3f6d093252e95521c5e44532474acd966cf2a"
+    },
+    {
+      "module": "MettapediaFourColor.FacialHoleExchange",
+      "source_sha256": "f1e78d7b5bf751f81a37c56ac3f26e6aeb50d61352ca9b399c726c284273dd81",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.078,
+      "olean_bytes": 411704,
+      "olean_sha256": "c35b3eb649e4edc1cf6eb7d4432ba78621426b2f76e24667767a4bc8af4d72b5"
+    },
+    {
+      "module": "MettapediaFourColor.FacialHoleExamples",
+      "source_sha256": "bb477c68d2671daa32fe687b68afa93eb8799ac0e73340426899b66c5843d732",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.091,
+      "olean_bytes": 1004584,
+      "olean_sha256": "094568447cb2494ceebc52f8c3ff717115b8c4f88b816b3b80da89519b91f780"
+    },
+    {
+      "module": "MettapediaFourColor.FacialHoleMobilityAudit",
+      "source_sha256": "e7bd0441a2566cc3612c8bde6e354654326b1940ad268803b219a8b67e192de1",
+      "exit_code": 0,
+      "frontend_wall_seconds": 10.799,
+      "olean_bytes": 2600,
+      "olean_sha256": "10131b3a5026cbb40e9c56757ca587a60279d48afa83995495d321b901d374a1"
+    }
+  ],
+  "source_artifact_hashes_matched": 4,
+  "audit_roots": 17,
+  "audit_dependency_declarations": 20510,
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "original_configuration_certificate_dependencies": 0,
+  "completed_four_colour_dependencies": 0,
+  "independent_replay": {
+    "status": "EXACT_COLOUR_AND_EMBEDDED_GEOMETRY_REPLAY",
+    "colour_laws": [
+      {
+        "degree": 5,
+        "admitted_bad_colour_words": 48,
+        "proper_partial_transposition_responses": 576,
+        "target_count": 1
+      },
+      {
+        "degree": 6,
+        "admitted_bad_colour_words": 168,
+        "proper_partial_transposition_responses": 4416,
+        "target_count": 2
+      }
+    ],
+    "consumers": [
+      {
+        "consumer": "straight5",
+        "vertices": 15,
+        "darts": 78,
+        "hole": 9,
+        "degree": 5,
+        "ordered_neighbours": [
+          10,
+          11,
+          0,
+          1,
+          2
+        ],
+        "core_targets": [
+          10
+        ]
+      },
+      {
+        "consumer": "straight6",
+        "vertices": 15,
+        "darts": 78,
+        "hole": 10,
+        "degree": 6,
+        "ordered_neighbours": [
+          13,
+          12,
+          11,
+          9,
+          2,
+          3
+        ],
+        "core_targets": [
+          13,
+          12
+        ]
+      },
+      {
+        "consumer": "bent5",
+        "vertices": 17,
+        "darts": 90,
+        "hole": 10,
+        "degree": 5,
+        "ordered_neighbours": [
+          11,
+          12,
+          0,
+          1,
+          2
+        ],
+        "core_targets": [
+          11
+        ]
+      },
+      {
+        "consumer": "bent6",
+        "vertices": 17,
+        "darts": 90,
+        "hole": 11,
+        "degree": 6,
+        "ordered_neighbours": [
+          15,
+          14,
+          13,
+          12,
+          10,
+          2
+        ],
+        "core_targets": [
+          15,
+          14
+        ]
+      }
+    ],
+    "source_sha256": {
+      "FacialHoleMobility": "7cb1c189c7f659fbe29863f9a2bb6d8dc8fa8492ce9e317b450964dd04146e11",
+      "FacialHoleExchange": "f1e78d7b5bf751f81a37c56ac3f26e6aeb50d61352ca9b399c726c284273dd81",
+      "FacialHoleExamples": "bb477c68d2671daa32fe687b68afa93eb8799ac0e73340426899b66c5843d732",
+      "FacialHoleMobilityAudit": "e7bd0441a2566cc3612c8bde6e354654326b1940ad268803b219a8b67e192de1"
+    },
+    "original_certificates_removed": 0,
+    "uniform_strip_repair_claimed": false
+  },
+  "coverage_entries": 633,
+  "retained_original_certificates": 533,
+  "discharging_rules": 32,
+  "additional_original_certificates_removed": 0,
+  "scope": "Uniform physical movement through a facial five/six star, with complete field transport and four native consumers on two spherical strip graphs. No uniform strip termination, native strict reduction, new oracle or certificate removal."
+}
