@@ -124,6 +124,19 @@ with exact symbolic checks, not a bound on the whole spatial integral or
 later returns. The complete signed history payment remains open; no new
 Lean declarations or positive critical power gain are claimed.
 
+The [unequal-parent first-return calculation](labs/README.md#complete-first-return-price-for-unequal-cyclic-parents)
+extends that test to arbitrary strengths of all three original parents.
+An exact spatial identity pays their leading joint pressure return at a
+uniform fraction `20/33` of its observed pressure square. A finite actual
+positive-viscosity example has a complete spatial bill between `503/1000`
+and `511/1000` of the retained dissipation at first activation. Thus a
+free half-price estimate fails there, while a two-thirds price survives
+on a short actual interval. This leaves the finite original allowance in
+the full history target available. The three-mode family is not invariant:
+new velocity and pressure modes must be priced at subsequent returns.
+These are analytic results with exact algebraic enclosures, not new Lean
+proofs or an arbitrary-data payment.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial

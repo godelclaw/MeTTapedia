@@ -89192,3 +89192,208 @@ There is no new Lean certification or independent review of this step.
 ~~~sh
 python3 lean/navier-stokes/labs/joint_direction_pressure_defect.py
 ~~~
+
+## Complete first-return price for unequal cyclic parents
+
+`joint_cycle_pressure_price.py` checks a common spatial pressure law for
+the entire initial family `U=(a sin y,b sin z,c sin x)`, with positive
+a,b,c. `joint_cycle_first_return.py` encloses a finite positive-viscosity
+member using the **complete** rho and Diss of JD6--JD8. It retains the
+current direction, pressure transport, all normalization derivatives and
+every diffusion product.
+
+The general pressure jets are reused from
+`cyclic_pressure_history.py`, including its `reciprocal_pressure_family`
+calculation. The earlier negative center sign for equal parents does not
+give a global sign for unequal parents. This calculation distinguishes
+a shared leading pressure price from the still-unpaid complete history.
+There are no new Lean declarations or independently reviewed PDE proofs.
+
+### Actual pressure jets and a common spatial law
+
+Use normalized torus volume and the original heat reference
+`h(t)=exp(-nu t)U`. Its canonical pressure is zero. At time zero put
+
+~~~text
+B=grad U, omega=curl U, N_NS(U)=-B U, D1=grad N_NS(U),
+p1=-2abc cos x cos y cos z,
+p2=p2E-6nu p1,
+p2E=-(2/3)abc[c sin(2x)cos y sin z
+                 +a sin x sin(2y)cos z+b cos x sin y sin(2z)],
+Q1=Hess p1,
+M1=Hess p2+U.grad Q1-nu Delta Q1+3nu Q1
+  =Hess p2E+U.grad Q1.                                      (CP1)
+~~~
+
+Here p1 and p2 are actual pressure time derivatives. The full velocity
+jets `u1=nu Delta U-BU` and
+`u2=nu Delta u1-(grad u1)U-Bu1-grad p1` verify their canonical Poisson
+equations for every a,b,c,nu. The cancellation in M1 uses
+`Delta Q1=-3Q1`. It removes the viscosity coefficient from this particular
+pressure-source jet, not from the full flow or the remaining correlations.
+The actual pressure transport term remains in M1.
+
+Define
+
+~~~text
+p=D1 omega, q=Q1 omega, z=B omega,
+b0=omega.z, g=|omega|^2, j=M1 omega+Q1 z,
+P_A=2b0 p.q+g p.j, P_B=b0|q|^2+g q.j,
+S4=a^4+b^4+c^4, S22=a^2b^2+b^2c^2+c^2a^2, V=a^2b^2c^2.
+~~~
+
+Angle brackets below are full spatial means. Exact trigonometric
+polynomial integration gives
+
+~~~text
+<P_A>=(5/24)V(S4-3S22), <P_B>=0,
+G=(1/2)<|q|^2 g>=V(11S4+14S22)/32,
+(20/33)T0 G-T0<P_A>=(235/264)T0 V S22>=0.                    (CP2)
+~~~
+
+The leading joint pressure term in the complete first activation is
+`T0<P_A>+T0^2<P_B>`. In particular its T0-squared term cancels only
+after the shared spatial calculation. Independent prices for separate
+parents would lose this cancellation. The uniform fraction 20/33 is
+sharp for this coefficient as one parent dominates the others. Balanced
+parents give negative return; sufficiently unequal ones give positive
+return covered by the same pressure square.
+
+This is a symbolic identity for all three amplitudes, not interpolation
+from a list of fixtures. Spatial translation gives the same law with
+arbitrary independent phases of the three original waves. Common integer
+frequency changes give the corresponding identity by derivative scaling;
+this adds no critical power gain or strict NS reduction.
+
+The leading mixed-viscosity coefficient and observed gradient square are
+also computed exactly. With `C_or=a^4b^2+b^4c^2+c^4a^2`,
+
+~~~text
+-2nu< p.sum_j(partial_j D1)(partial_j omega)> =-nu C_or/8,
+<|grad p|^2>=(7/16)C_or+(9/8)V.                              (CP3)
+~~~
+
+Higher normalization and diffusion terms remain in the complete finite
+calculation. CP2 alone is not their payment.
+
+The shared cancellation has an exact finite-normalization version.
+Joint translation by `(pi,pi,pi)` makes b0, p and j odd, and q and g even.
+Thus `P_B` integrates to zero against every integrable weight depending
+only on g. The viscosity-independent part of the complete first return is
+
+~~~text
+T0< P_A/(delta+g)^2-4b0 g(p.q)/(delta+g)^3 >.                 (CP3a)
+~~~
+
+This retains a signed weighted correlation. It does not assert that the
+20/33 bound extends to every finite delta. The finite checker verifies
+the full coefficient fields against this decomposition before enclosing
+their integrals.
+
+### From a coefficient to a finite actual viscous example
+
+Write the actual expansions as
+`rho(t)=rho2 t^2+o(t^2)` and `Diss(t)=D2 t^2+o(t^2)`.
+All relative fields initially vanish. Holding the original datum and
+horizon fixed, set `delta=L`, `nu=L^(-2)`. Then
+
+~~~text
+L^2 rho2 -> T0<P_A>, L^2 D2 -> T0 G as L -> infinity.          (CP4)
+~~~
+
+Every finite member has positive viscosity. CP4 identifies a coefficient;
+it does not establish a sign for a finite flow. The following remainder
+calculation supplies that separate step.
+
+Take `U=(sin y,10sin z,50sin x)`, `H=1`. Its original
+`M0=||grad U||F,infinity=51`, so `T0=1/52`. Its leading pressure ratio is
+`36681340/72396411`, strictly between 1/2 and 20/33.
+
+The finite calculation keeps the actual smooth normalization
+`n=omega/m`, `m^2=L+g`, and all the following fields:
+
+~~~text
+s1=D1 n, R1=s1 tensor n, Pi1=Q1(n tensor n), W1=R1+T0Pi1,
+v_n=nu[2sum_j partial_jomega(omega.partial_jomega)
+                +omega sum_j|partial_jomega|^2]/m^3
+           -3nu omega sum_j(omega.partial_jomega)^2/m^5,
+Ln=Bn-(n.Bn)n+v_n,
+f1=-(n.Bn)s1+D1 v_n-2nu sum_j(partial_jD1)(partial_jn),
+LN=(Ln)tensor n+n tensor(Ln)-2nu sum_j partial_jn tensor partial_jn,
+Qrest1=M1(n tensor n)+Q1 LN
+                           -2nu sum_j(partial_jQ1)partial_j(n tensor n),
+rho2=<s1,f1>+<W1,f1 tensor n+s1 tensor(Ln)
+                   -2nu sum_j partial_js1 tensor partial_jn+T0Qrest1>,
+D2=nu(||grad s1||2^2+||grad W1||2^2)+(T0/2)||Pi1||2^2.       (CP5)
+~~~
+
+These are the entire first Taylor coefficients of JD6 and JD5, not
+selected favorable terms. M1 is reconstructed independently from the
+actual full second NS pressure jet, retaining all 32 pressure outputs.
+The viscosity dependence of the complete coefficient is affine; the
+checker verifies that dependence before evaluating the positive viscosity
+of the finite witness.
+
+Every term in CP5 has an exact finite Fourier numerator at a power
+`m^(-2)`, `m^(-4)`, `m^(-6)` or `m^(-8)`. Differentiation includes m's
+derivative. For a numerator P, its Fourier coefficient l1 norm bounds
+its spatial L1 norm. Since `0<=g<=2601`,
+
+~~~text
+|L^2/(L+g)^2-1|<=2g/L.
+~~~
+
+Together with positive-denominator bounds on every higher power, this
+gives rational intervals for both complete coefficients. For the finite
+original choices
+
+~~~text
+L=2^25, nu=2^(-50), delta=2^25, H=1, T0=1/52,
+503/1000 < rho2/D2 < 511/1000.                               (CP6)
+~~~
+
+No numerical quadrature, truncated inverse series, closed-mode evolution
+or floating sign decision is used. The equivalent unit-viscosity example
+has amplitudes multiplied by `A=2^50`, horizon `1/A`, clock `1/(52A)`
+and regularizer `2^25 A^2`; both coefficients scale by A to the fifth
+power. This equivalence is a change of amplitude/time/viscosity units,
+not a reduction of uncontrolled NS dynamics.
+
+Smooth local NS and Taylor continuity give a positive actual interval on
+which `Diss(t)/2<rho(t)<2Diss(t)/3`. Its length can depend on the full
+datum and need not reach H. The original beta is positive, so every
+shorter prefix preserves the strict integrated inequalities. The flow is
+genuinely three-dimensional with all parents coupled and all generated
+modes retained. Its total kinetic energy decreases throughout.
+
+### Exact failed price and the remaining obligation
+
+CP6 refutes a **free half-retained-dissipation price** with `B_active=0`
+for this candidate, and refutes `rho<=0` on all actual histories. It does
+not refute JD8 with a finite original allowance, another fraction below
+one, or a different original regularizer. A two-thirds price survives
+on this first interval. The known-bank term in JD7 is also retained;
+this example does not assert that V increases.
+
+The result does not refute regularity, construct unlimited renewal, or
+violate an arbitrary larger full-datum threshold. CP2 is a uniform law
+for a leading pressure coefficient; it is not a finite-normalization or
+complete-family history theorem. Initial amplitudes, phases and common
+frequencies are covered by that law, but the class is not invariant under
+actual NS: new velocity modes already have frequency norm sqrt(2), and
+the first pressure modes have norm sqrt(3). Later returns cannot be priced
+by resetting the heat reference or fitting the evolving fluid back to
+three amplitudes.
+
+The open input remains ONE finite original `B_active` and `theta<1`
+paying the entire signed JD8 history on every same-datum prefix. The next
+physical term is the departure from the original three-parent family and
+its effect on CP2's positive joint slack, with every generated mode kept.
+No new critical power gain or arbitrary-data payment is claimed here.
+The PDE/Taylor transfer, remainder estimates and continuation implications
+are analytic; the scripts check finite algebra and rational enclosures.
+
+~~~sh
+python3 lean/navier-stokes/labs/joint_cycle_pressure_price.py
+python3 lean/navier-stokes/labs/joint_cycle_first_return.py
+~~~
