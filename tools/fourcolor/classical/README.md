@@ -1,13 +1,13 @@
 # Classical Four Colour sources and compression baseline
 
-The current [matched-wheel assembly](../../../lean/fourcolor-classical/MettapediaFourColor/WheelComplete.lean)
-is unconditional and uses **628 original configuration certificates**.
-Franklin's uniform even-wheel reduction replaces R019's original repair;
-the existing four diamond replacements are retained. The
-[audit and measurements](matched-wheel-assembly-measurements.json) record
-the exact difference from the preserved 629-certificate fallback. Coverage
-remains 633 configurations and 32 rules. This is a shared reduction law
-with native geometric recognition, not universal coverage by such laws.
+The current [skeleton-degree assembly](../../../lean/fourcolor-classical/MettapediaFourColor/SkeletonComplete.lean)
+is unconditional and uses **627 original configuration certificates**.
+R080 now shares R095's contraction proof through boundary-triangle descent.
+The existing wheel and four diamond replacements remain. The
+[audit and measurements](skeleton-degree-assembly-measurements.json) record
+the exact difference from the preserved 628-certificate wheel assembly.
+Coverage remains 633 configurations and 32 rules. Shared reconstruction
+laws are proved; universal coverage by a compact family library remains open.
 
 The [branching closure receipt](branching-closure-measurements.json) records
 the extension from annuli to independently defined ternary cap trees.
@@ -7749,4 +7749,73 @@ compression.
 python3 tools/fourcolor/classical/measure_strip_fan_leverage.py \
   --rsst RSST_SOURCE --traces CONSTRUCTOR_REPLAY_OUTPUT \
   --output LEVERAGE_OUTPUT --hypothetical-replay
+```
+
+## Prescribed-degree sharing inside an embedded skeleton
+
+The complete endpoint `FourColor.SkeletonComplete.colorable_of_planeDrawing`
+retains **633 coverage entries / 627 original certificates / 32 rules**.
+Its dependency audit compares all four complete endpoints with the preceding
+wheel assembly: only `FourColor.Bulk.Hyb079.reducible` (configuration R080)
+disappears, and no new original certificate enters. The original R095
+certificate remains. Both complete assemblies are retained.
+
+The shared law is contraction repair under boundary-triangle descent.
+Deleting a boundary edge and inserting a vertex adjacent to its two ends and
+the opposite triangle vertex extends one complete contracted assignment.
+Every selected old edge keeps its equality, every other edge stays proper,
+and no new edge is contracted. A repair of that larger graph then descends
+through the split chromogram on the same exterior. The erased boundary edge
+must be uncontracted. This is an operation on complete witnesses, rather than
+a rule about degree numbers alone.
+
+R080 and R095 have one eight-vertex embedded skeleton. In the aligned
+coordinates, their prescribed degrees are respectively
+`(6,5,5,6,7,6,6,5)` and `(6,5,6,6,7,6,6,5)`; both use the interior contract
+`0--5`. The actual reference boundary triangle, graph isomorphism, complete
+contract assignments and ordered rings are kernel-checked. R080 therefore
+uses R095's certificate through the uniform law, without its own repair data.
+The complete consumer still performs the original planar reconstruction and
+strict reduction; its occurrence coverage is unchanged.
+
+[The skeleton measurement](skeleton-degree-measurements.json) independently
+aligns all 33 catalogue members of this skeleton, preserving the full free
+completion and cyclic stars. Their original ten D checks and 23 contraction
+checks replay with all published assertions intact. The coordinate box has
+216 degree vectors: 209 lie within the original checker's ring-14 bound and
+seven remain outside that bound. Of those tested, 115 are D-reducible and
+53 more admit a single internal-edge contraction. The other 41 fail every
+single internal-edge contract tested; more complicated reducers are not
+excluded.
+
+Plain degree monotonicity is insufficient. No tested downward change loses
+D-reducibility, but two downward changes lose a specified contraction.
+The original, unmodified checker independently confirms both failures.
+At those changes, two exterior attachments merge into one; the operation
+is not a boundary-triangle subdivision. The four-member R448 rectangle is a
+further candidate, but some members need alternative contractions, so its
+additional certificate savings are not credited here. No law for all 33
+degree assignments or all capped strips is claimed.
+
+The [native assembly receipt](skeleton-degree-assembly-measurements.json)
+records the checked sources and artifacts. The new leaves and endpoint
+audits use the pinned prepared reference artifacts; this is not another
+from-scratch replay of all reference certificates. Only standard axioms are
+allowed. No new table of colouring or switching answers is introduced, and
+no kernel-time or certificate-byte saving is credited.
+
+From the repository root:
+
+```sh
+python3 tools/fourcolor/classical/probe_skeleton_degree_law.py \
+  --rsst "$RSST_SOURCES" --output /tmp/skeleton-degree-probe
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --reference-artifacts "$FOURCOLOR_REFERENCE_ARTIFACTS" \
+  --package lean/fourcolor-classical \
+  --output lean/fourcolor-classical/.lake/skeleton-degree-repair \
+  --library-output lean/fourcolor-classical/.lake/build/lib/lean \
+  --modules BoundaryTriangleContractRepair ConfigurationContractRepair \
+    SkeletonDegreeInputs SkeletonDegreeRepair SkeletonDegreeRepairAudit \
+    SkeletonCatalogueResidual SkeletonCatalogueSound SkeletonComplete SkeletonCompleteAudit
 ```

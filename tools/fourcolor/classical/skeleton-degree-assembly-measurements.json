@@ -1,0 +1,109 @@
+{
+  "status": "KERNEL_CHECKED_NATIVE_REPAIR_AND_COMPLETE_ASSEMBLY",
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "compiler_options": [
+    "-Dpp.unicode.fun=true",
+    "-DautoImplicit=false",
+    "-DrelaxedAutoImplicit=false",
+    "-Dweak.linter.mathlibStandardSet=true",
+    "-DmaxSynthPendingDepth=3"
+  ],
+  "native_code_generation": false,
+  "completed": true,
+  "modules": [
+    {
+      "module": "MettapediaFourColor.BoundaryTriangleContractRepair",
+      "source_sha256": "85c6b8d69c50a09fa650c48f18f227edbb51a8f14a1a82648e7bd482044908d9",
+      "olean_sha256": "453f6fff29d25e4d6045ff9fe2b88e2a956170fd62d8cfc0f53f92b3e7d469f5",
+      "olean_bytes": 246008
+    },
+    {
+      "module": "MettapediaFourColor.ConfigurationContractRepair",
+      "source_sha256": "b8f83b9d9fc5af7115b7c13d7e27395d3e07c87646dbb6c78447ed8e32063778",
+      "olean_sha256": "5091ed168802377df94b7de76edc461ecb56d4b1facb9702b3d5a06cd60fcf7b",
+      "olean_bytes": 162400
+    },
+    {
+      "module": "MettapediaFourColor.SkeletonDegreeInputs",
+      "source_sha256": "fa623170b0f77a0a38daa3e1c4a9506af53b295eb2b6bff7fc84f842e2668f42",
+      "olean_sha256": "9f55ce6e9bbb29b0b4afca78cd49f7690546c1164c13115ef29f7bf28541fae0",
+      "olean_bytes": 394608
+    },
+    {
+      "module": "MettapediaFourColor.SkeletonDegreeRepair",
+      "source_sha256": "aa1e64a5371741a4f7914d826492c7c304c5488ca37deec5f9d288a1c66cc6a5",
+      "olean_sha256": "0f1fece73077deb8477a928a13dd83d82a43f6649c96d656146684b64a8d4673",
+      "olean_bytes": 199368
+    },
+    {
+      "module": "MettapediaFourColor.SkeletonDegreeRepairAudit",
+      "source_sha256": "1a02a8213411f6f61e270fb81a1278889a18eb40ae1ae32d1ba69f7deb4f8bb4",
+      "olean_sha256": "255d8481eaf21d71e7ca4fc7cfbfe404cb42e27f100e098133f1d378ea11472c",
+      "olean_bytes": 2600
+    },
+    {
+      "module": "MettapediaFourColor.SkeletonCatalogueResidual",
+      "source_sha256": "130bc7c1639fa907ecb4fe6d896a9687ab8f03dc609c521a5419eac6d35db661",
+      "olean_sha256": "a3a85f3088f7391d9191924ecc4b7f6e9b486d14515e43d6db2e13c44d7f5724",
+      "olean_bytes": 87240
+    },
+    {
+      "module": "MettapediaFourColor.SkeletonCatalogueSound",
+      "source_sha256": "1d902d2457605c817467bdffda3111b52bfefe9368d160842cf8d2e9b529dd2c",
+      "olean_sha256": "7cd7dfd293a7694d037a0c8e34ff30fe47f23f8df2441a833b9279f8b210c954",
+      "olean_bytes": 50608
+    },
+    {
+      "module": "MettapediaFourColor.SkeletonComplete",
+      "source_sha256": "8d273c8ea650693e7cbcd5a100968db517de1e5d79f8c8ea25b45c0e05a7ad62",
+      "olean_sha256": "38ff3ec759129efefcd5ae04c2eb4a0668c6ec885e76121cee90da75bf8b1375",
+      "olean_bytes": 35272
+    },
+    {
+      "module": "MettapediaFourColor.SkeletonCompleteAudit",
+      "source_sha256": "1528c425abcd2f1f1032adc4b79745f3f09983b1058d0277223c6f76b61c6d87",
+      "olean_sha256": "325fbbc098417532b23c28c83032560a67bde4d34a1b0a59d0bc3d264d2cea7a",
+      "olean_bytes": 97072
+    }
+  ],
+  "final_audit": {
+    "module": "MettapediaFourColor.SkeletonCompleteAudit",
+    "source_sha256": "1528c425abcd2f1f1032adc4b79745f3f09983b1058d0277223c6f76b61c6d87",
+    "exit_code": 0,
+    "frontend_wall_seconds": 38.325,
+    "olean_bytes": 97072,
+    "olean_sha256": "325fbbc098417532b23c28c83032560a67bde4d34a1b0a59d0bc3d264d2cea7a"
+  },
+  "native_core_audit_roots": 11,
+  "native_core_audit_declarations": 15929,
+  "core_original_certificate_roots": [
+    "FourColor.Bulk.Hyb094.reducible"
+  ],
+  "complete_endpoint_roots": [
+    "FourColor.SkeletonComplete.fourColorTheorem",
+    "FourColor.SkeletonComplete.colorable_of_planeDrawing",
+    "FourColor.SkeletonComplete.supported_source_construction",
+    "FourColor.SkeletonComplete.supported_source_sweep"
+  ],
+  "baseline_original_certificates": 628,
+  "retained_original_certificates": 627,
+  "removed_original_certificate_roots": [
+    "FourColor.Bulk.Hyb079.reducible"
+  ],
+  "new_original_certificate_roots": [],
+  "complete_dependency_declarations": [
+    217397,
+    220866,
+    214672,
+    213836
+  ],
+  "coverage_entries": 633,
+  "published_rules": 32,
+  "new_colouring_tables": 0,
+  "scope": "Fresh new leaf proofs and exact endpoint dependency audits against pinned prepared reference artifacts. Not a from-scratch replay of all reference certificates.",
+  "kernel_seconds_saved_credited": 0,
+  "certificate_bytes_saved_credited": 0,
+  "sole_match_certificate_slots_fully_discharged": [
+    80
+  ]
+}
