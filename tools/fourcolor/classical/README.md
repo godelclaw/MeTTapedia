@@ -1,11 +1,11 @@
 # Classical Four Colour sources and compression baseline
 
 The current [skeleton-degree assembly](../../../lean/fourcolor-classical/MettapediaFourColor/SkeletonComplete.lean)
-is unconditional and uses **603 original configuration certificates**.
-Twenty-five configurations now share retained base repairs through one
-boundary-triangle law. The independently aligned 33- and 25-member skeleton
-classes retain 20 and 13 original certificates respectively. The existing
-wheel and four diamond replacements remain. The
+is unconditional and uses **593 original configuration certificates**.
+Thirty-five configurations now share retained base repairs through one
+boundary-triangle law. The aligned classes of 33, 25 and 24 members retain
+20, 13 and 14 original certificates respectively. The existing wheel and
+four diamond replacements remain. The
 [audit and measurements](skeleton-degree-assembly-measurements.json) record
 the exact difference from the preserved 628-certificate wheel assembly.
 Coverage remains 633 configurations and 32 rules. Shared reconstruction
@@ -7756,12 +7756,12 @@ python3 tools/fourcolor/classical/measure_strip_fan_leverage.py \
 ## Prescribed-degree sharing inside an embedded skeleton
 
 The complete endpoint `FourColor.SkeletonComplete.colorable_of_planeDrawing`
-retains **633 coverage entries / 603 original certificates / 32 rules**.
+retains **633 coverage entries / 593 original certificates / 32 rules**.
 Its dependency audit compares all four complete endpoints with the preceding
-wheel assembly: exactly twenty-five original repair dependencies disappear,
-and no new original certificate enters. The two aligned skeleton classes
-retain 33 original certificates for 58 members, with one shared law supplying
-the other twenty-five. The earlier wheel assembly is retained.
+wheel assembly: exactly thirty-five original repair dependencies disappear,
+and no new original certificate enters. The three aligned skeleton classes
+retain 47 original certificates for 82 members, with one shared law supplying
+the other thirty-five. The earlier wheel assembly is retained.
 
 The shared law is contraction repair under boundary-triangle descent.
 Deleting a boundary edge and inserting a vertex adjacent to its two ends and
@@ -7849,9 +7849,22 @@ native edge selections, and rejects their contract decoders. Such a vacuous
 repair cannot enter the complete occurrence consumer. R340 therefore retains
 its original repair, and R329 uses a different valid contract from R340.
 
+A third skeleton, anchored by R103, uses the same law. All 24 published
+RSST claims replay unchanged (eight D, sixteen C), and every proposed
+lower contract was screened before the full map bridges were built.
+Five retained parents with single-edge contractions serve ten native members:
+
+| Derived member | Retained original base |
+|---|---|
+| R103, R182, R192 | R219 |
+| R366, R577 | R585 |
+| R431, R598 | R603 |
+| R572 | R580 |
+| R578, R582 | R587 |
+
 R148 also retains its original certificate: the proposed descent reverses
 its ordered ring, and the required reflection transport is not supplied here.
-The retained sets of 20 and 13 certificates are not proved minimal.
+The retained sets of 20, 13 and 14 certificates are not proved minimal.
 Unrestricted coordinate monotonicity, a single base per skeleton, and the
 uniform capped-strip law remain unproved.
 
@@ -7878,5 +7891,6 @@ python3 tools/fourcolor/classical/replay_family.py \
     SkeletonRectangleInputs SkeletonRectangleRepair SkeletonRectangleRepairAudit \
     SkeletonGeneratorInputs SkeletonGeneratorRepair SkeletonGeneratorRepairAudit \
     SkeletonSecondInputs SkeletonSecondRepair SkeletonSecondRepairAudit \
+    SkeletonThirdInputs SkeletonThirdRepair SkeletonThirdRepairAudit \
     SkeletonCatalogueResidual SkeletonCatalogueSound SkeletonComplete SkeletonCompleteAudit
 ```

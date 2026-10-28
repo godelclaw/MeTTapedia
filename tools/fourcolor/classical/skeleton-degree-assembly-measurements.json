@@ -96,37 +96,55 @@
       "olean_bytes": 3376
     },
     {
+      "module": "MettapediaFourColor.SkeletonThirdInputs",
+      "source_sha256": "8b93feed128e88b45dd88a92e84561f9b22f49c33783dbe9966044b509d032d3",
+      "olean_sha256": "51152a077ea540b033d68e0e9788d20d1e4257c666e16177ac040ff622acca5b",
+      "olean_bytes": 1970200
+    },
+    {
+      "module": "MettapediaFourColor.SkeletonThirdRepair",
+      "source_sha256": "053b781ca3259cecea3ba65f90318ddaa1ead7fd93978332d771f211c6bc5be3",
+      "olean_sha256": "96fe997e478356f56c2776ef980d6c84ce38ef435fc385a1aea94280d0ac11c9",
+      "olean_bytes": 735456
+    },
+    {
+      "module": "MettapediaFourColor.SkeletonThirdRepairAudit",
+      "source_sha256": "4467e32ec388b6421c7c0b56f00ec3b9813139f56c6610bd9b1d301fb6e8886b",
+      "olean_sha256": "61a117f773eea3bc19d9a6193e2fba1e6c59e97646a7c00fe5f27b2a1442d891",
+      "olean_bytes": 3368
+    },
+    {
       "module": "MettapediaFourColor.SkeletonCatalogueResidual",
-      "source_sha256": "3731f85aa94c99526ac97feca0997fe6406e17f4a5e138a01c60032cd67e7234",
-      "olean_sha256": "176e1176faad549f3aa6cd018573878161f7680f5272e807dc8ab20ca8931ad4",
-      "olean_bytes": 2190808
+      "source_sha256": "c4b4ee4463413e32b30e0ee44c7c71f16e4bb98839dcdebbb45024551e1471a2",
+      "olean_sha256": "e301bd69b8467b159b763d4c4cfa6f5e33e6e9010044a44aca8c5dc1e26db151",
+      "olean_bytes": 3986480
     },
     {
       "module": "MettapediaFourColor.SkeletonCatalogueSound",
-      "source_sha256": "a17539140de63fc884e6f3ea1cb8af497e72b2130c75f8aa78803018f337d235",
-      "olean_sha256": "7af8cb83fa272fdb407d783c40669c3a87bcdd860bf642fdd10c03181c85f0ad",
-      "olean_bytes": 289616
+      "source_sha256": "6974e31ba5c8832522b15e83fb85f04c3a514cc71f3f4c7c3fa0bd2c238ea67a",
+      "olean_sha256": "9d7362650aae80ae1a627cd27369161ab9c818808b12728578d83ce48888e902",
+      "olean_bytes": 419216
     },
     {
       "module": "MettapediaFourColor.SkeletonComplete",
-      "source_sha256": "89d8f6feb6f141d4cd11a7ab264e92b83f0ae6a71c538c366ea6523459f698f7",
-      "olean_sha256": "39e2e29e8fc3e11350a297e6913989ee89c7d6ec85c701b4b25bcd99d346767b",
+      "source_sha256": "44826e4d26199cf506954e27a559186f73b437e6a59d6c7e94f04721bea7725a",
+      "olean_sha256": "524671b08b9e6a6dbd50df0a4b094139a7832e1686a0199c59894dd5474f94a4",
       "olean_bytes": 35408
     },
     {
       "module": "MettapediaFourColor.SkeletonCompleteAudit",
-      "source_sha256": "673d55be8724d4380b378dbfe3fcb253764b0178e8eba8e379a7cefa7ed2c92a",
-      "olean_sha256": "6f89c663cb8fc17c3d9d7ae01d4c1d0f739c3e3f535aabde2d4d8490bcfafd54",
+      "source_sha256": "a48c45fc8a8c04bff34434e195263acc4327ecb148961d8ec50d9b5434975e76",
+      "olean_sha256": "5222496e77eae96d57df4e2c85347988925653f45d76563450ae97d365c22314",
       "olean_bytes": 97072
     }
   ],
   "final_audit": {
     "module": "MettapediaFourColor.SkeletonCompleteAudit",
-    "source_sha256": "673d55be8724d4380b378dbfe3fcb253764b0178e8eba8e379a7cefa7ed2c92a",
+    "source_sha256": "a48c45fc8a8c04bff34434e195263acc4327ecb148961d8ec50d9b5434975e76",
     "exit_code": 0,
-    "frontend_wall_seconds": 43.223,
+    "frontend_wall_seconds": 44.696,
     "olean_bytes": 97072,
-    "olean_sha256": "6f89c663cb8fc17c3d9d7ae01d4c1d0f739c3e3f535aabde2d4d8490bcfafd54"
+    "olean_sha256": "5222496e77eae96d57df4e2c85347988925653f45d76563450ae97d365c22314"
   },
   "native_core_audit_roots": 11,
   "native_core_audit_declarations": 15929,
@@ -140,7 +158,7 @@
     "FourColor.SkeletonComplete.supported_source_sweep"
   ],
   "baseline_original_certificates": 628,
-  "retained_original_certificates": 603,
+  "retained_original_certificates": 593,
   "removed_original_certificate_roots": [
     "FourColor.Bulk.Cfg021.reducible",
     "FourColor.Bulk.Hyb051.reducible",
@@ -149,31 +167,41 @@
     "FourColor.Bulk.Cfg057.reducible",
     "FourColor.Bulk.Hyb079.reducible",
     "FourColor.Bulk.Cfg080.reducible",
+    "FourColor.Bulk.Cfg102.reducible",
     "FourColor.Bulk.Cfg120.reducible",
     "FourColor.Bulk.Cfg121.reducible",
     "FourColor.Bulk.Cfg125.reducible",
     "FourColor.Bulk.Cfg146.reducible",
     "FourColor.Bulk.Cfg148.reducible",
+    "FourColor.Bulk.Hyb181.reducible",
+    "FourColor.Bulk.Hyb191.reducible",
     "FourColor.Bulk.Cfg243.reducible",
     "FourColor.Bulk.Cfg328.reducible",
     "FourColor.Bulk.Hyb335.reducible",
     "FourColor.Bulk.Cfg336.reducible",
     "FourColor.Bulk.Cfg341.reducible",
     "FourColor.Bulk.Cfg360.reducible",
+    "FourColor.Bulk.Cfg365.reducible",
     "FourColor.Bulk.Cfg401.reducible",
     "FourColor.Bulk.Cfg404.reducible",
     "FourColor.Bulk.Cfg413.reducible",
     "FourColor.Bulk.Cfg414.reducible",
     "FourColor.Bulk.Cfg415.reducible",
     "FourColor.Bulk.Cfg420.reducible",
-    "FourColor.Bulk.Cfg429.reducible"
+    "FourColor.Bulk.Cfg429.reducible",
+    "FourColor.Bulk.Cfg430.reducible",
+    "FourColor.Bulk.Cfg571.reducible",
+    "FourColor.Bulk.Cfg576.reducible",
+    "FourColor.Bulk.Cfg577.reducible",
+    "FourColor.Bulk.Cfg581.reducible",
+    "FourColor.Bulk.Cfg597.reducible"
   ],
   "new_original_certificate_roots": [],
   "complete_dependency_declarations": [
-    218315,
-    221784,
-    215590,
-    214754
+    218081,
+    221550,
+    215356,
+    214520
   ],
   "coverage_entries": 633,
   "published_rules": 32,
@@ -189,24 +217,34 @@
     58,
     80,
     81,
+    103,
     121,
     122,
     126,
     147,
     149,
+    182,
+    192,
     244,
     329,
     336,
     337,
     342,
     361,
+    366,
     402,
     405,
     414,
     415,
     416,
     421,
-    430
+    430,
+    431,
+    572,
+    577,
+    578,
+    582,
+    598
   ],
   "rectangle_core": {
     "audit_roots": 13,
@@ -406,5 +444,77 @@
     },
     "qualification": "R340 retains its independent repair. The inherited R358 contracts for R329 and R340 identify adjacent boundary ends and have no complete source assignment. R329 uses a different, valid contract transported from R340."
   },
-  "new_leaf_scope": "Fresh 18 local modules checked against pinned prepared reference artifacts; not another fresh replay of all original certificates."
+  "new_leaf_scope": "Twenty-one local modules checked against pinned prepared reference artifacts; not another fresh replay of all original certificates.",
+  "third_skeleton_core": {
+    "audit_roots": 30,
+    "audit_declarations": 19109,
+    "original_certificate_roots": [
+      "FourColor.Bulk.Hyb218.reducible",
+      "FourColor.Bulk.Cfg579.reducible",
+      "FourColor.Bulk.Hyb584.reducible",
+      "FourColor.Bulk.Cfg586.reducible",
+      "FourColor.Bulk.Hyb602.reducible"
+    ],
+    "all_parents_single_edge_contracts": true,
+    "new_colouring_tables": 0
+  },
+  "third_skeleton_basis": {
+    "members": [
+      103,
+      151,
+      182,
+      191,
+      192,
+      219,
+      366,
+      380,
+      381,
+      418,
+      431,
+      446,
+      459,
+      461,
+      572,
+      577,
+      578,
+      579,
+      580,
+      582,
+      585,
+      587,
+      598,
+      603
+    ],
+    "baseline_original_certificates": 24,
+    "retained_original_certificates": 14,
+    "retained_original_slots": [
+      151,
+      191,
+      219,
+      380,
+      381,
+      418,
+      446,
+      459,
+      461,
+      579,
+      580,
+      585,
+      587,
+      603
+    ],
+    "shared_slot_to_base": {
+      "103": 219,
+      "182": 219,
+      "192": 219,
+      "366": 585,
+      "431": 603,
+      "572": 580,
+      "577": 585,
+      "578": 587,
+      "582": 587,
+      "598": 603
+    },
+    "qualification": "Direct one-triangle native transports with full selected edges, ordered rings and native validity; not an optimal basis or a new coverage theorem."
+  }
 }

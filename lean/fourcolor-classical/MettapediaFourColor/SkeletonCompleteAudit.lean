@@ -6,7 +6,7 @@ import Lean.Util.CollectAxioms
 # Exact certificate difference after contraction descent
 
 The earlier wheel endpoint supplies the baseline. The new endpoint must
-remove exactly twenty-five original repairs, retaining their original bases,
+remove exactly thirty-five original repairs, retaining their original bases,
 and consume the full graph and contract interpretation of the descent.
 -/
 
@@ -72,6 +72,21 @@ run_cmd do
     `FourColor.Bulk.Hyb410.reducible]
   unless secondOriginals.length == 25 && secondOriginals.all baseline.contains do
     throwError "Expected all 25 second-skeleton certificates in the baseline"
+  let thirdOriginals := [
+    `FourColor.Bulk.Cfg102.reducible, `FourColor.Bulk.Cfg150.reducible,
+    `FourColor.Bulk.Hyb181.reducible, `FourColor.Bulk.Cfg190.reducible,
+    `FourColor.Bulk.Hyb191.reducible, `FourColor.Bulk.Hyb218.reducible,
+    `FourColor.Bulk.Cfg365.reducible, `FourColor.Bulk.Hyb379.reducible,
+    `FourColor.Bulk.Hyb380.reducible, `FourColor.Bulk.Cfg417.reducible,
+    `FourColor.Bulk.Cfg430.reducible, `FourColor.Bulk.Hyb445.reducible,
+    `FourColor.Bulk.Hyb458.reducible, `FourColor.Bulk.Hyb460.reducible,
+    `FourColor.Bulk.Cfg571.reducible, `FourColor.Bulk.Cfg576.reducible,
+    `FourColor.Bulk.Cfg577.reducible, `FourColor.Bulk.Cfg578.reducible,
+    `FourColor.Bulk.Cfg579.reducible, `FourColor.Bulk.Cfg581.reducible,
+    `FourColor.Bulk.Hyb584.reducible, `FourColor.Bulk.Cfg586.reducible,
+    `FourColor.Bulk.Cfg597.reducible, `FourColor.Bulk.Hyb602.reducible]
+  unless thirdOriginals.length == 24 && thirdOriginals.all baseline.contains do
+    throwError "Expected all 24 third-skeleton certificates in the baseline"
   let roots := [``FourColor.SkeletonComplete.fourColorTheorem,
     ``FourColor.SkeletonComplete.colorable_of_planeDrawing,
     ``FourColor.SkeletonComplete.supported_source_construction,
@@ -115,6 +130,16 @@ run_cmd do
     ``FourColor.SkeletonSecondRepair.reducible337,
     ``FourColor.SkeletonSecondRepair.reducible342,
     ``FourColor.SkeletonSecondRepair.reducible402,
+    ``FourColor.SkeletonThirdRepair.reducible103,
+    ``FourColor.SkeletonThirdRepair.reducible182,
+    ``FourColor.SkeletonThirdRepair.reducible192,
+    ``FourColor.SkeletonThirdRepair.reducible366,
+    ``FourColor.SkeletonThirdRepair.reducible431,
+    ``FourColor.SkeletonThirdRepair.reducible572,
+    ``FourColor.SkeletonThirdRepair.reducible577,
+    ``FourColor.SkeletonThirdRepair.reducible578,
+    ``FourColor.SkeletonThirdRepair.reducible582,
+    ``FourColor.SkeletonThirdRepair.reducible598,
     ``FourColor.ReferenceEvenWheelExclusion.exclude,
     ``FourColor.EvenWheelDartCarrier.strict_darts,
     ``FourColor.ClassicalAssembly.no_embedded_reduction,
@@ -151,6 +176,16 @@ run_cmd do
     `FourColor.Bulk.Cfg336, `FourColor.Bulk.Hyb336,
     `FourColor.Bulk.Cfg341, `FourColor.Bulk.Hyb341,
     `FourColor.Bulk.Cfg401, `FourColor.Bulk.Hyb401,
+    `FourColor.Bulk.Cfg102, `FourColor.Bulk.Hyb102,
+    `FourColor.Bulk.Cfg181, `FourColor.Bulk.Hyb181,
+    `FourColor.Bulk.Cfg191, `FourColor.Bulk.Hyb191,
+    `FourColor.Bulk.Cfg365, `FourColor.Bulk.Hyb365,
+    `FourColor.Bulk.Cfg430, `FourColor.Bulk.Hyb430,
+    `FourColor.Bulk.Cfg571, `FourColor.Bulk.Hyb571,
+    `FourColor.Bulk.Cfg576, `FourColor.Bulk.Hyb576,
+    `FourColor.Bulk.Cfg577, `FourColor.Bulk.Hyb577,
+    `FourColor.Bulk.Cfg581, `FourColor.Bulk.Hyb581,
+    `FourColor.Bulk.Cfg597, `FourColor.Bulk.Hyb597,
     `FourColor.reducible_block_10,
     `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
@@ -163,35 +198,42 @@ run_cmd do
       unless seen.contains name do
         throwError m!"Missing required proof in {root}: {name}"
     let repairs := skeletonRepairs seen
-    unless repairs.length == 603 do
-      throwError m!"Expected 603 retained original certificates; found {repairs.length}"
+    unless repairs.length == 593 do
+      throwError m!"Expected 593 retained original certificates; found {repairs.length}"
     unless (repairs.filter skeletonOriginals.contains).length == 20 do
       throwError "Expected 20 retained original certificates among the 33 skeleton entries"
     unless (repairs.filter secondOriginals.contains).length == 13 do
       throwError "Expected 13 retained certificates among the second-skeleton entries"
+    unless (repairs.filter thirdOriginals.contains).length == 14 do
+      throwError "Expected 14 retained certificates among the third-skeleton entries"
     let removed := baseline.filter (!repairs.contains ·)
     let added := repairs.filter (!baseline.contains ·)
     let expected := [
       `FourColor.Bulk.Cfg021.reducible, `FourColor.Bulk.Hyb051.reducible,
       `FourColor.Bulk.Cfg053.reducible, `FourColor.Bulk.Cfg056.reducible,
       `FourColor.Bulk.Cfg057.reducible, `FourColor.Bulk.Hyb079.reducible,
-      `FourColor.Bulk.Cfg080.reducible, `FourColor.Bulk.Cfg120.reducible,
-      `FourColor.Bulk.Cfg121.reducible, `FourColor.Bulk.Cfg125.reducible,
-      `FourColor.Bulk.Cfg146.reducible, `FourColor.Bulk.Cfg148.reducible,
-      `FourColor.Bulk.Cfg243.reducible, `FourColor.Bulk.Cfg328.reducible,
-      `FourColor.Bulk.Hyb335.reducible, `FourColor.Bulk.Cfg336.reducible,
-      `FourColor.Bulk.Cfg341.reducible, `FourColor.Bulk.Cfg360.reducible,
+      `FourColor.Bulk.Cfg080.reducible, `FourColor.Bulk.Cfg102.reducible,
+      `FourColor.Bulk.Cfg120.reducible, `FourColor.Bulk.Cfg121.reducible,
+      `FourColor.Bulk.Cfg125.reducible, `FourColor.Bulk.Cfg146.reducible,
+      `FourColor.Bulk.Cfg148.reducible, `FourColor.Bulk.Hyb181.reducible,
+      `FourColor.Bulk.Hyb191.reducible, `FourColor.Bulk.Cfg243.reducible,
+      `FourColor.Bulk.Cfg328.reducible, `FourColor.Bulk.Hyb335.reducible,
+      `FourColor.Bulk.Cfg336.reducible, `FourColor.Bulk.Cfg341.reducible,
+      `FourColor.Bulk.Cfg360.reducible, `FourColor.Bulk.Cfg365.reducible,
       `FourColor.Bulk.Cfg401.reducible, `FourColor.Bulk.Cfg404.reducible,
       `FourColor.Bulk.Cfg413.reducible, `FourColor.Bulk.Cfg414.reducible,
       `FourColor.Bulk.Cfg415.reducible, `FourColor.Bulk.Cfg420.reducible,
-      `FourColor.Bulk.Cfg429.reducible]
-    unless removed.length == 25 && expected.all removed.contains && added.isEmpty do
+      `FourColor.Bulk.Cfg429.reducible, `FourColor.Bulk.Cfg430.reducible,
+      `FourColor.Bulk.Cfg571.reducible, `FourColor.Bulk.Cfg576.reducible,
+      `FourColor.Bulk.Cfg577.reducible, `FourColor.Bulk.Cfg581.reducible,
+      `FourColor.Bulk.Cfg597.reducible]
+    unless removed.length == 35 && expected.all removed.contains && added.isEmpty do
       throwError m!"Wrong certificate difference in {root}: removed {removed}; added {added}"
     for axiomName in (← liftCoreM <| collectAxioms root) do
       unless allowed.contains axiomName do
         throwError m!"Unexpected axiom in {root}: {axiomName}"
-    logInfo m!"Audited {root}: 603 original certificates; \
-      exactly twenty-five degree-sharing replacements; \
+    logInfo m!"Audited {root}: 593 original certificates; \
+      exactly thirty-five degree-sharing replacements; \
       {seen.toList.length} declarations. \
-      20 of 33 and 13 of 25 skeleton bases; \
+      20 of 33, 13 of 25 and 14 of 24 skeleton bases; \
       all 633 entries and 32 rules retained; standard axioms."
