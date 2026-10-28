@@ -2259,6 +2259,26 @@ The analytic target therefore pairs the response norm with a
 radius-weighted third/fourth cycle Taylor norm. Its actual integration
 gain and comparison to ordered link responses remain unproved.
 
+[WilsonKineticSources.lean](WilsonKineticSources.lean) reduces the
+normalized reference source to selected local Wilson sources under the
+same current probability law. Its explicit loads satisfy
+`0 <= load(q) <= C_E`, `sum_q load(q) <= C_E*card(T)` and
+`energy j T U <= sum_q load(q)*plaquetteAction q U`.
+If that law pays every selected Wilson source at rate `u`, entropy `H>=0`,
+and `sigma*C_E <= u`, then it pays the reference source at `sigma` with
+the same entropy `H*card(T)`. No independence is assumed.
+The reusable [fractional-source lemma](../../ProbabilityTheory/FiniteExponentialSources.lean)
+proves integrability and retains `sum_q w(q)*H` for all `0<=w<=1`.
+Normalizing vertex sources before expansion avoids an extra entropy loss.
+
+`partition_source_of_wilson_sources` fixes `u=kappa/16` and retains both
+physical partition functions for every positive continuous density `W`.
+It applies in particular when `W` is the actual averaged-chain density;
+the selected local Wilson source premise is still under that same law.
+Proving this premise uniformly for generated states remains open. This
+comparison does not transport a source bound from a previous scale or
+discharge the nonlinear source/activity-preservation gate.
+
 [SU2WilsonAveragedSmallFieldVariance.lean](SU2WilsonAveragedSmallFieldVariance.lean)
 proves dimension-independent nonlinear variance for the actual averaged-Haar
 posterior conditioned to its small product chart. Multivariate C2 regularity
