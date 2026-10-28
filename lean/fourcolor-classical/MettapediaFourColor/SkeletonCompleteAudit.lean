@@ -6,8 +6,7 @@ import Lean.Util.CollectAxioms
 # Exact certificate difference after contraction descent
 
 The earlier wheel endpoint supplies the baseline. The new endpoint must
-remove the original repairs for R080, R405, R415 and R421, retain the
-bases R095 and R448,
+remove exactly thirteen original repairs, retaining their original bases,
 and consume the full graph and contract interpretation of the descent.
 -/
 
@@ -37,6 +36,26 @@ run_cmd do
     (skeletonClosure env ``FourColor.WheelComplete.colorable_of_planeDrawing)
   unless baseline.length == 628 do
     throwError m!"Expected 628 original baseline certificates; found {baseline.length}"
+  let skeletonOriginals := [
+    `FourColor.Bulk.Cfg021.reducible, `FourColor.Bulk.Cfg078.reducible,
+    `FourColor.Bulk.Hyb079.reducible, `FourColor.Bulk.Cfg080.reducible,
+    `FourColor.Bulk.Hyb094.reducible, `FourColor.Bulk.Cfg095.reducible,
+    `FourColor.Bulk.Cfg101.reducible, `FourColor.Bulk.Hyb145.reducible,
+    `FourColor.Bulk.Cfg146.reducible, `FourColor.Bulk.Cfg147.reducible,
+    `FourColor.Bulk.Cfg148.reducible, `FourColor.Bulk.Cfg180.reducible,
+    `FourColor.Bulk.Cfg185.reducible, `FourColor.Bulk.Cfg186.reducible,
+    `FourColor.Bulk.Cfg187.reducible, `FourColor.Bulk.Cfg243.reducible,
+    `FourColor.Bulk.Cfg253.reducible, `FourColor.Bulk.Cfg360.reducible,
+    `FourColor.Bulk.Hyb377.reducible, `FourColor.Bulk.Hyb378.reducible,
+    `FourColor.Bulk.Cfg404.reducible, `FourColor.Bulk.Cfg413.reducible,
+    `FourColor.Bulk.Cfg414.reducible, `FourColor.Bulk.Cfg415.reducible,
+    `FourColor.Bulk.Cfg420.reducible, `FourColor.Bulk.Cfg429.reducible,
+    `FourColor.Bulk.Hyb444.reducible, `FourColor.Bulk.Hyb447.reducible,
+    `FourColor.Bulk.Cfg454.reducible, `FourColor.Bulk.Hyb455.reducible,
+    `FourColor.Bulk.Hyb456.reducible, `FourColor.Bulk.Cfg459.reducible,
+    `FourColor.Bulk.Cfg519.reducible]
+  unless skeletonOriginals.length == 33 && skeletonOriginals.all baseline.contains do
+    throwError "The baseline must retain all 33 indexed skeleton certificates"
   let roots := [``FourColor.SkeletonComplete.fourColorTheorem,
     ``FourColor.SkeletonComplete.colorable_of_planeDrawing,
     ``FourColor.SkeletonComplete.supported_source_construction,
@@ -59,6 +78,15 @@ run_cmd do
     ``FourColor.SkeletonRectangleRepair.source415,
     ``FourColor.SkeletonRectangleRepair.source421,
     ``FourColor.Bulk.Hyb447.reducible,
+    ``FourColor.SkeletonGeneratorRepair.reducible022,
+    ``FourColor.SkeletonGeneratorRepair.reducible081,
+    ``FourColor.SkeletonGeneratorRepair.reducible147,
+    ``FourColor.SkeletonGeneratorRepair.reducible149,
+    ``FourColor.SkeletonGeneratorRepair.reducible244,
+    ``FourColor.SkeletonGeneratorRepair.reducible361,
+    ``FourColor.SkeletonGeneratorRepair.reducible414,
+    ``FourColor.SkeletonGeneratorRepair.reducible416,
+    ``FourColor.SkeletonGeneratorRepair.reducible430,
     ``FourColor.ReferenceEvenWheelExclusion.exclude,
     ``FourColor.EvenWheelDartCarrier.strict_darts,
     ``FourColor.ClassicalAssembly.no_embedded_reduction,
@@ -74,6 +102,15 @@ run_cmd do
     `FourColor.Bulk.Cfg404, `FourColor.Bulk.Hyb404,
     `FourColor.Bulk.Cfg414, `FourColor.Bulk.Hyb414,
     `FourColor.Bulk.Cfg420, `FourColor.Bulk.Hyb420,
+    `FourColor.Bulk.Cfg021, `FourColor.Bulk.Hyb021,
+    `FourColor.Bulk.Cfg080, `FourColor.Bulk.Hyb080,
+    `FourColor.Bulk.Cfg146, `FourColor.Bulk.Hyb146,
+    `FourColor.Bulk.Cfg148, `FourColor.Bulk.Hyb148,
+    `FourColor.Bulk.Cfg243, `FourColor.Bulk.Hyb243,
+    `FourColor.Bulk.Cfg360, `FourColor.Bulk.Hyb360,
+    `FourColor.Bulk.Cfg413, `FourColor.Bulk.Hyb413,
+    `FourColor.Bulk.Cfg415, `FourColor.Bulk.Hyb415,
+    `FourColor.Bulk.Cfg429, `FourColor.Bulk.Hyb429,
     `FourColor.reducible_block_10,
     `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
@@ -86,17 +123,26 @@ run_cmd do
       unless seen.contains name do
         throwError m!"Missing required proof in {root}: {name}"
     let repairs := skeletonRepairs seen
-    unless repairs.length == 624 do
-      throwError m!"Expected 624 retained original certificates; found {repairs.length}"
+    unless repairs.length == 615 do
+      throwError m!"Expected 615 retained original certificates; found {repairs.length}"
+    unless (repairs.filter skeletonOriginals.contains).length == 20 do
+      throwError "Expected 20 retained original certificates among the 33 skeleton entries"
     let removed := baseline.filter (!repairs.contains ·)
     let added := repairs.filter (!baseline.contains ·)
-    let expected := [`FourColor.Bulk.Hyb079.reducible, `FourColor.Bulk.Cfg404.reducible,
-      `FourColor.Bulk.Cfg414.reducible, `FourColor.Bulk.Cfg420.reducible]
-    unless removed.length == 4 && expected.all removed.contains && added.isEmpty do
+    let expected := [
+      `FourColor.Bulk.Cfg021.reducible, `FourColor.Bulk.Hyb079.reducible,
+      `FourColor.Bulk.Cfg080.reducible, `FourColor.Bulk.Cfg146.reducible,
+      `FourColor.Bulk.Cfg148.reducible, `FourColor.Bulk.Cfg243.reducible,
+      `FourColor.Bulk.Cfg360.reducible, `FourColor.Bulk.Cfg404.reducible,
+      `FourColor.Bulk.Cfg413.reducible, `FourColor.Bulk.Cfg414.reducible,
+      `FourColor.Bulk.Cfg415.reducible, `FourColor.Bulk.Cfg420.reducible,
+      `FourColor.Bulk.Cfg429.reducible]
+    unless removed.length == 13 && expected.all removed.contains && added.isEmpty do
       throwError m!"Wrong certificate difference in {root}: removed {removed}; added {added}"
     for axiomName in (← liftCoreM <| collectAxioms root) do
       unless allowed.contains axiomName do
         throwError m!"Unexpected axiom in {root}: {axiomName}"
-    logInfo m!"Audited {root}: 624 original certificates; only R080/R405/R415/R421 removed; \
+    logInfo m!"Audited {root}: 615 original certificates; \
+      exactly thirteen degree-sharing replacements; \
       {seen.toList.length} declarations. \
-      All 633 entries and 32 rules retained; standard axioms."
+      20 of 33 skeleton bases; all 633 entries and 32 rules retained; standard axioms."

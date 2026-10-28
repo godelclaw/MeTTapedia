@@ -1,6 +1,7 @@
 import MettapediaFourColor.R019WheelRecognition
 import MettapediaFourColor.SkeletonCatalogueResidual
 import MettapediaFourColor.SkeletonRectangleRepair
+import MettapediaFourColor.SkeletonGeneratorRepair
 import MettapediaFourColor.ClassicalAssembly
 
 /-!
@@ -9,9 +10,10 @@ import MettapediaFourColor.ClassicalAssembly
 A fitted R019 quiz is excluded by the native matched-wheel reduction.
 R080 shares R095's repair by boundary-triangle descent. R405, R415 and
 R421 share R448's contraction through two independent boundary ears.
+Nine more members share retained native contractions by the same operation.
 The remaining fitted entries use the retained classical reconstruction.
 Thus the existing quiz tree and discharging presentations remain sound
-with 624 original repair certificates.
+with 615 original repair certificates.
 -/
 
 namespace FourColor.SkeletonCatalogueSound
@@ -39,24 +41,62 @@ theorem no_fitted_configuration (minimal : G.MinimalCounterExample) (x : D) :
         (cfring (theConfigs[i]'bound)) := embedded.base.base.base.base.quasicubic
     have reducible : ∃ cc : List (cfmap (theConfigs[i]'bound)).Dart,
         (cfmap (theConfigs[i]'bound)).map.CReducible (cfring (theConfigs[i]'bound)) cc := by
-      by_cases first : i = 404
+      by_cases c022 : i = 21
+      · subst i
+        refine ⟨cfcontract SkeletonGeneratorInputs.selected022, ?_⟩
+        exact SkeletonGeneratorRepair.reducible022
+      by_cases c081 : i = 80
+      · subst i
+        refine ⟨cfcontract SkeletonGeneratorInputs.selected081, ?_⟩
+        exact SkeletonGeneratorRepair.reducible081
+      by_cases c147 : i = 146
+      · subst i
+        refine ⟨cfcontract SkeletonGeneratorInputs.selected147, ?_⟩
+        exact SkeletonGeneratorRepair.reducible147
+      by_cases c149 : i = 148
+      · subst i
+        refine ⟨cfcontract SkeletonGeneratorInputs.selected149, ?_⟩
+        exact SkeletonGeneratorRepair.reducible149
+      by_cases c244 : i = 243
+      · subst i
+        refine ⟨cfcontract SkeletonGeneratorInputs.selected244, ?_⟩
+        exact SkeletonGeneratorRepair.reducible244
+      by_cases c361 : i = 360
+      · subst i
+        refine ⟨cfcontract SkeletonGeneratorInputs.selected361, ?_⟩
+        exact SkeletonGeneratorRepair.reducible361
+      by_cases c405 : i = 404
       · subst i
         refine ⟨cfcontract SkeletonRectangleInputs.selected405, ?_⟩
         exact SkeletonRectangleRepair.reducible405
-      by_cases second : i = 414
+      by_cases c414 : i = 413
+      · subst i
+        refine ⟨cfcontract SkeletonGeneratorInputs.selected414, ?_⟩
+        exact SkeletonGeneratorRepair.reducible414
+      by_cases c415 : i = 414
       · subst i
         refine ⟨cfcontract SkeletonRectangleInputs.selected415, ?_⟩
         exact SkeletonRectangleRepair.reducible415
-      by_cases third : i = 420
+      by_cases c416 : i = 415
+      · subst i
+        refine ⟨cfcontract SkeletonGeneratorInputs.selected416, ?_⟩
+        exact SkeletonGeneratorRepair.reducible416
+      by_cases c421 : i = 420
       · subst i
         refine ⟨cfcontract SkeletonRectangleInputs.selected421, ?_⟩
         exact SkeletonRectangleRepair.reducible421
+      by_cases c430 : i = 429
+      · subst i
+        refine ⟨cfcontract SkeletonGeneratorInputs.selected430, ?_⟩
+        exact SkeletonGeneratorRepair.reducible430
       have hi : i < 633 := by simpa only [SkeletonCatalogueResidual.length] using bound
+      have alternate : i ∉ SkeletonCatalogueResidual.alternateSlots := by
+        simp [SkeletonCatalogueResidual.alternateSlots, c022, c081, c147, c149, c244,
+          c361, c405, c414, c415, c416, c421, c430]
       refine ⟨cfcontract (theConfigs[i]'bound), ?_⟩
       change CfReducible (theConfigs[i]'bound)
       simpa only [List.getElem!_eq_getElem?_getD, List.getElem?_eq_getElem bound,
-        Option.getD_some] using SkeletonCatalogueResidual.reducible i hi wheel
-          first second third
+        Option.getD_some] using SkeletonCatalogueResidual.reducible i hi wheel alternate
     obtain ⟨cc, repair⟩ := reducible
     rcases occurrence with ⟨y, hy⟩ | ⟨y, hy⟩
     · exact ClassicalAssembly.no_embedded_reduction embedded minimal

@@ -1,10 +1,11 @@
 # Classical Four Colour sources and compression baseline
 
 The current [skeleton-degree assembly](../../../lean/fourcolor-classical/MettapediaFourColor/SkeletonComplete.lean)
-is unconditional and uses **624 original configuration certificates**.
-R080 shares R095's contraction proof. R405, R415 and R421 share R448's
-contract through two independent boundary ears. The existing wheel and
-four diamond replacements remain. The
+is unconditional and uses **615 original configuration certificates**.
+Thirteen configurations now share retained base repairs through one
+boundary-triangle law. Within the independently aligned 33-member skeleton,
+20 original certificates remain. The existing wheel and four diamond
+replacements remain. The
 [audit and measurements](skeleton-degree-assembly-measurements.json) record
 the exact difference from the preserved 628-certificate wheel assembly.
 Coverage remains 633 configurations and 32 rules. Shared reconstruction
@@ -7755,11 +7756,12 @@ python3 tools/fourcolor/classical/measure_strip_fan_leverage.py \
 ## Prescribed-degree sharing inside an embedded skeleton
 
 The complete endpoint `FourColor.SkeletonComplete.colorable_of_planeDrawing`
-retains **633 coverage entries / 624 original certificates / 32 rules**.
+retains **633 coverage entries / 615 original certificates / 32 rules**.
 Its dependency audit compares all four complete endpoints with the preceding
-wheel assembly: original R080, R405, R415 and R421 repair dependencies
-disappear, and no new original certificate enters. The original R095 and
-R448 bases remain. The earlier wheel assembly is retained.
+wheel assembly: exactly thirteen original repair dependencies disappear,
+and no new original certificate enters. The 33 independently aligned
+skeleton members retain 20 original certificates, with one shared law
+supplying the other thirteen. The earlier wheel assembly is retained.
 
 The shared law is contraction repair under boundary-triangle descent.
 Deleting a boundary edge and inserting a vertex adjacent to its two ends and
@@ -7800,8 +7802,34 @@ boundary triangles may be deleted in either order, retaining the same
 interior contract `0--4` and one complete assignment. Three members use
 alternative contractions, whose validity and reconstruction are checked
 natively. Their original configuration-recognition programs remain unchanged.
-No law for all 33
-degree assignments or all capped strips is claimed.
+
+The native consumers and retained bases are:
+
+| Derived member | Retained original base |
+|---|---|
+| R022, R080 | R095 |
+| R081 | R096 |
+| R147 | R187 |
+| R149 | R188 |
+| R244 | R254 |
+| R361 | R378 |
+| R405, R415, R421 | R448 |
+| R414 | R455 |
+| R416 | R445 |
+| R430 | R456 |
+
+R147 and R244 retain three selected edges each, including exterior
+attachments. These are joint complete assignments, with all selected edges
+transported together. The native occurrence checker consumes the validated
+alternate contracts without changing its configurations or discharging.
+Thus every sole-match input of each replaced slot is covered by the proved
+repair, rather than by a hypothetical family oracle.
+
+R148 still uses its original certificate: the proposed descent reverses its
+ordered ring, and the required reflection transport is not supplied here.
+Twenty is the retained basis in this assembly, not a proved minimum.
+Unrestricted coordinate monotonicity, a single base for the whole skeleton,
+and the uniform capped-strip law remain unproved.
 
 The [native assembly receipt](skeleton-degree-assembly-measurements.json)
 records the checked sources and artifacts. The new leaves and endpoint
@@ -7824,5 +7852,6 @@ python3 tools/fourcolor/classical/replay_family.py \
   --modules BoundaryTriangleContractRepair ConfigurationContractRepair \
     SkeletonDegreeInputs SkeletonDegreeRepair SkeletonDegreeRepairAudit \
     SkeletonRectangleInputs SkeletonRectangleRepair SkeletonRectangleRepairAudit \
+    SkeletonGeneratorInputs SkeletonGeneratorRepair SkeletonGeneratorRepairAudit \
     SkeletonCatalogueResidual SkeletonCatalogueSound SkeletonComplete SkeletonCompleteAudit
 ```
