@@ -7814,6 +7814,45 @@ python3 tools/fourcolor/classical/replay_family.py \
     FanEqualitySourceGeometryAudit
 ```
 
+## An abstract obstruction to merging boundary insertions
+
+`FiveFanSemanticObstruction` rules out a proposed inference using only
+Kempe closure of the old joint relation. The source has five ports and
+thirty literal words, in five palette orbits. Its cyclic vertex fields
+use all four colours. All answers of the selected chromograms remain
+in this relation.
+
+Two successive insertions, adjacent to three and then four old vertices,
+accept every proper four-port word. A merged insertion adjacent to all
+five old vertices accepts none. Both constructions retain one shared
+five-vertex field. The theorem `no_closure_only_descent` formally refutes
+the implication from source Kempe closure and repair of the two insertions
+to repair of the merged insertion.
+
+This is an abstract boundary-relation counterexample. No planar graph
+realizing the source as its total colouring trace is supplied. It refutes
+neither graph degree monotonicity nor fan or strip reducibility. A strip
+induction using this interface needs additional structure supplied by the
+actual strip; Kempe closure alone does not supply it.
+
+The [receipt](five-fan-semantic-measurements.json) records eight audited
+roots, standard axioms and no original configuration repair certificate
+or complete-theorem dependency. The independent replay checks all 100
+chromogram answers and all joint local fields: 84 proper four-vertex
+boundaries are accepted by the two insertions, and none by the merge.
+No new oracle or certificate removal is credited.
+
+```sh
+python3 tools/fourcolor/classical/audit_five_fan_semantics.py
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --reference-artifacts "$FOURCOLOR_REFERENCE_ARTIFACTS" \
+  --package lean/fourcolor-classical \
+  --output lean/fourcolor-classical/.lake/five-fan-semantic \
+  --library-output lean/fourcolor-classical/.lake/build/lib/lean \
+  --modules FiveFanSemanticObstruction FiveFanSemanticObstructionAudit
+```
+
 ## Prescribed-degree sharing inside an embedded skeleton
 
 The complete endpoint `FourColor.SkeletonComplete.colorable_of_planeDrawing`

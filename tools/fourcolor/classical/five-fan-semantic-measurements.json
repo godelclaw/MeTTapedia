@@ -1,0 +1,64 @@
+{
+  "status": "KERNEL_CHECKED_ABSTRACT_OPERATOR_COUNTEREXAMPLE",
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "native_code_generation": false,
+  "compiler_options": [
+    "-Dpp.unicode.fun=true",
+    "-DautoImplicit=false",
+    "-DrelaxedAutoImplicit=false",
+    "-Dweak.linter.mathlibStandardSet=true",
+    "-DmaxSynthPendingDepth=3"
+  ],
+  "checked_modules": [
+    {
+      "module": "MettapediaFourColor.FiveFanSemanticObstruction",
+      "source_sha256": "bcec585235f35f6239344ba4a083f81423f3db9994ef826e950591f722e5b52f",
+      "exit_code": 0,
+      "frontend_wall_seconds": 24.018,
+      "olean_bytes": 267056,
+      "olean_sha256": "673029b56239fc4cb717805633510977908c585e86ba340c753a6eb141262df2"
+    },
+    {
+      "module": "MettapediaFourColor.FiveFanSemanticObstructionAudit",
+      "source_sha256": "851b21bc09fce0ab5fc6699f5571142d06057c35c08e3931b16468773513c1eb",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.87,
+      "olean_bytes": 2608,
+      "olean_sha256": "02468c4b6ad5aaca072c6005a037995f69453cd0c3d6d49f24389e56cc7fffb4"
+    }
+  ],
+  "dependency_audit": {
+    "roots": 8,
+    "declarations": 2972,
+    "original_configuration_certificates": 0,
+    "complete_theorem_used": false,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "program_replay": {
+    "status": "EXACT_ABSTRACT_RELATION_COUNTEREXAMPLE",
+    "source_words": 30,
+    "source_palette_orbits": 5,
+    "source_vertex_fields": 120,
+    "checked_chromogram_answers": 100,
+    "upper_vertex_boundaries": 84,
+    "upper_edge_words": 21,
+    "lower_vertex_boundaries": 0,
+    "planar_source_realization_claimed": false,
+    "fan_or_strip_reducibility_refuted": false,
+    "certificates_removed": 0,
+    "source_sha256": "bcec585235f35f6239344ba4a083f81423f3db9994ef826e950591f722e5b52f"
+  },
+  "auditor_sha256": "fd24ab9f358e42af116c7dcd5894d5688627a69b73d13de6287443bad849b94a",
+  "scope": "Refutes the implication KempeClosed(P) and Repairs(Upper(P),4) imply Repairs(Lower(P),3), where Upper and Lower retain the same old five-vertex field. No planar realization of P is supplied; no graph degree-monotonicity, fan or strip theorem is refuted.",
+  "complete_assembly_unchanged": {
+    "coverage_entries": 633,
+    "original_certificates": 533,
+    "rules": 32
+  },
+  "certificates_removed": 0,
+  "replay_command": "python3 tools/fourcolor/classical/audit_five_fan_semantics.py"
+}
