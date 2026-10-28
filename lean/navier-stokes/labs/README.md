@@ -88905,3 +88905,290 @@ Global kinetic energy decreases throughout each actual unforced history.
 ~~~sh
 python3 lean/navier-stokes/labs/pressure_parent_power.py
 ~~~
+
+## Joint directional pressure defect and its original reference bank
+
+`joint_direction_pressure_defect.py` checks a relative observation that
+retains the same **current actual vorticity direction** in the gradient
+and pressure defects. The motivation is the documented planar thermal
+and sweeping charges in `relative_pressure_renewal.py` and
+`advected_pressure_reference.py`. Their fixed pointwise prices were
+refuted; their general integrated signed allowances remain open.
+The present observation avoids those planar charges without discarding
+the generated pressure or assuming that it has a favorable sign.
+
+The stretching/pressure cancellation is established mathematics; see
+[Galanti--Gibbon--Heritage](https://arxiv.org/abs/chao-dyn/9709003) and
+[Gibbon's account of the Ertel--Ohkitani identity](https://www.ma.imperial.ac.uk/~jdg/PhysDQuat.pdf).
+The existing `directional_parent_energy.py` supplies the normalized
+direction law and the analytic directional-strain continuation argument.
+The relative observation, complete source split and tests below do not
+constitute a general pressure-history payment or new Lean declarations.
+
+### Actual fields and a fixed original clock
+
+Let u be an actual smooth unforced solution on an available prefix
+`0<=t<=S<=H`, with `nu>0`, `H>0`. Use the admissible smooth L2 class
+with all derivatives in L2 on R3, or smooth periodic data in a fixed
+zero-mean frame on T3. The integrations below have the corresponding
+decay or periodic boundary conditions. Write
+
+~~~text
+E0=||u0||2^2, Z0=||grad u0||2^2,
+U0=||u0||infinity, M0=||grad u0||F,infinity,
+L0=||grad^2 u0||F,infinity,
+h(t)=exp(nu t Delta)u0, A=grad h, B=grad u, D=B-A,
+H_p=Hess p, H_h=Hess p_h, Q=H_p-H_h,
+n=omega/sqrt(|omega|^2+delta), N=n tensor n,
+s=D n, R=D N=s tensor n, Pi=Q N,
+T0=(M0+1/H)^(-1), W=R+T0 Pi,
+F=(||s||2^2+||W||2^2)/2.                                    (JD1)
+~~~
+
+Here p and p_h are the canonical pressures of u and h respectively;
+h need not solve NS. All displayed original norms are finite for the
+stated data. The positive regularizer delta is fixed from the original
+datum and parameters, for example `delta=T0^(-2)`. It never resets.
+The same current n occurs in every contraction. There is no inverse of
+n and no independently averaged parent direction. Thus `F>=0`,
+`F(0)=0`, and `F>=||s||2^2/2`. These definitions and identities use
+only the supplied regular prefix, not an extension through H.
+
+### Full directional and pressure evolution
+
+Put `L=partial_t+u.grad-nu Delta` and `a=n.Bn`. The actual equations give
+
+~~~text
+L B=-B^2-H_p, L A=u.grad A,
+L n=B n-a n+v_n,
+v_n=-nu sum_j D2(n_delta)_omega[partial_j omega,partial_j omega],
+L s=-Q n+f+g,
+f=-a s+D v_n-2nu sum_j(partial_j D)(partial_j n),
+g=-A s-(A^2+H_h)n-(u.grad A)n,
+L R=-Pi+U,
+U=(f+g)tensor n+s tensor(L n)
+                       -2nu sum_j(partial_j s)tensor(partial_j n). (JD2)
+~~~
+
+The nonlinear matrix cancellation is `D B-B^2=-A B`, with that order.
+All direction-normalization and diffusion products are retained.
+The reference is transported by actual u, not by an independently
+prescribed velocity.
+
+Let `K=Hess(-Delta)^(-1)`, removing the zero Fourier mode on T3, and
+`q=tr(B^2)`, `q_h=tr(A^2)`, `r=q-q_h`. Then `Q=K r`, and
+
+~~~text
+L q=F_q=-2tr(B^3)-2(sym B):H_p
+                         -2nu sum_j tr((partial_j B)^2),
+(partial_t-nu Delta)q_h=F_h=-2nu sum_j tr((partial_j A)^2),
+L r=F_q-F_h-u.grad q_h,
+L Q=K(L r)+[u.grad,K]r.                                      (JD3)
+~~~
+
+The derivative-square traces are signed, not Frobenius squares. The
+pressure transport commutator is generally nonzero. Define the purely
+original heat-history source
+
+~~~text
+k_h=-2tr(A^3)-2(sym A):H_h-h.grad q_h
+   =2tr[A grad N_NS(h)], N_NS(h)=-P_sol(h.grad h),
+F_delta=L r-k_h
+ =-2[tr(B^3)-tr(A^3)]-2(sym A):Q-2(sym D):H_h-2(sym D):Q
+  -4nu sum_j tr((partial_j A)(partial_j D))
+  -2nu sum_j tr((partial_j D)^2)-(u-h).grad q_h.
+~~~
+
+This retains every cubic, mixed pressure, viscous and transport defect.
+It vanishes algebraically at an exact heat match. The projected pressure
+law is
+
+~~~text
+L N=(L n)tensor n+n tensor(L n)
+                          -2nu sum_j(partial_j n)tensor(partial_j n),
+L Pi=(K k_h)N+Q_rest,
+Q_rest=[K F_delta+[u.grad,K]r]N+Q(L N)
+                           -2nu sum_j(partial_j Q)(partial_j N),
+L W=-Pi+U+T0[(K k_h)N+Q_rest].                               (JD4)
+~~~
+
+These are observations of the actual canonical pressure and its history,
+not a freely chosen force or a force-derivative assumption.
+
+### A pressure square without an inverse direction
+
+Exactly `s.Qn=D:Pi`, and `|R|F<=|D|F` because `|n|<=1`.
+Testing the s and W equations therefore gives
+
+~~~text
+F'+nu(||grad s||2^2+||grad W||2^2)
+ =-<D,Pi>-<R,Pi>-T0||Pi||2^2
+  +<s,f+g>+<W,U+T0[(K k_h)N+Q_rest]>.
+~~~
+
+Two Young squares retain
+
+~~~text
+Diss=nu(||grad s||2^2+||grad W||2^2)+(T0/2)||Pi||2^2,
+F'+Diss <= <s,f+g>+<W,U+T0[(K k_h)N+Q_rest]>
+                         +(||D||2^2+||R||2^2)/T0.             (JD5)
+~~~
+
+The last term has an original-energy payment:
+`int||D||2^2<=2E0/nu` and
+`int(||D||2^2+||R||2^2)/T0<=4E0/(nu T0)` on every prefix.
+No spectral gap for a scalar pressure observation is assumed. The square
+covers the observed tensor; it is not asserted to control all of
+`(sym B):H_p`.
+
+Define the remaining signed physical correlation by
+
+~~~text
+rho=<s,f>+<W,f tensor n+s tensor(L n)
+          -2nu sum_j(partial_j s)tensor(partial_j n)+T0 Q_rest>. (JD6)
+~~~
+
+This is the full remaining bill. Its pressure, transport, direction and
+diffusion terms have not been priced separately and declared paid.
+
+### Finite payment for the reference terms
+
+Write `theta_h=-(A^2+H_h)n-(u.grad A)n`, so `g=-A s+theta_h`.
+The two `-A s` pairings cost at most `3M0 F`. The theta_h pairings cost
+`F/H+H||theta_h||2^2`, and the original pressure forcing costs
+`F/H+(H T0^2/2)||k_h||2^2`. Canonical-pressure L2 contraction and heat
+energy give
+
+~~~text
+||theta_h||2^2<=8M0^2 Z_h+2L0^2 E0, Z_h=||A||2^2,
+int_0^H ||k_h||2^2<=16M0^4 E0/nu+4U0^2 M0^2 Z0/nu.
+~~~
+
+Only actual kinetic energy is used to price `u.grad A`.
+Set
+
+~~~text
+lambda=3M0+2/H, beta(t)=exp(-lambda t),
+c_h(t)=H[8M0^2 Z_h(t)+2L0^2 E0]+(H T0^2/2)||k_h(t)||2^2,
+B_heat(t)=int_t^H c_h(s)ds,
+B_low(t)=2[||u(t)||2^2+||h(t)||2^2]/(nu T0),
+V(t)=beta(t)[F(t)+B_low(t)+B_heat(t)]>=0.
+~~~
+
+Both banks are nonnegative. The actual/heat energy identity gives
+`B_low'=-4(Z_u+Z_h)/T0`, which pays the last term in JD5. Consequently
+
+~~~text
+V'+beta Diss<=beta rho-lambda beta(B_low+B_heat),
+V(0)<=B_known,
+B_known=4E0/(nu T0)+4H M0^2 E0/nu+2H^2 L0^2 E0
+       +8H T0^2 M0^4 E0/nu+2H T0^2 U0^2 M0^2 Z0/nu.          (JD7)
+~~~
+
+This is a complete payment of the known reference terms at every finite
+amplitude. It is not a payment of rho. At composition seams the original
+heat time, fixed parameters, remaining kinetic energy and unspent heat
+bank all carry forward.
+
+The exact missing theorem is a finite original `B_active>=0` and
+`0<=theta<1`, independent of the unknown future prefix, such that
+
+~~~text
+int_0^S beta rho<=theta int_0^S beta Diss+B_active              (JD8)
+~~~
+
+for **every actual same-datum prefix** `0<S<=H`. If proved, it yields
+`beta(S)F(S)+(1-theta)int_0^S beta Diss<=B_known+B_active`.
+Separate suprema may be bounded separately; they cannot be added with
+the same constant. JD8 remains open for arbitrary data.
+
+The resulting original bound on `int||grad s||2^2` would control
+`int||s||6^2` by Sobolev. On T3 its extra L2 term is already paid by
+`int||s||2^2<=2E0/nu`. Since `Bn=s+A n`, the other L6 term is paid by
+heat Sobolev and `int||grad A||2^2<=Z0/(2nu)`. The analytic adapter is
+
+~~~text
+Z_u'+nu Pal <=[C_D nu^(-1/3)||Bn||6^(4/3)+2sqrt(delta)]Z_u,
+Z_u=||omega||2^2=||grad u||2^2, Pal=||grad omega||2^2.          (JD9)
+~~~
+
+It follows from `|omega.Bomega|<=|Bn|(|omega|^2+sqrt(delta)|omega|)`,
+`||Bn||2^2<=Z_u`, interpolation and Young. Periodic curl has zero mean.
+An original L2-time L6 bound makes the coefficient integrable and gives
+an original enstrophy cap. The certified consumers are
+`WholeSpaceViscousFlow.hasNSEvolution_of_orderOne_bound` in
+[`WholeSpaceEnstrophyContinuation.lean`](../MettapediaNS/WholeSpaceEnstrophyContinuation.lean)
+and
+`PeriodicStochasticCauchyContinuation.exists_tameSolutionOn_past_horizon_of_orderOne_bound`.
+The new adapter and JD1--JD9 here are analytic, not newly certified Lean
+theorems; JD8 is the unpaid hypothesis.
+
+### Actual cyclic activation and its signed first return
+
+For planar periodic `u=(u1(x,y),u2(x,y),0)`, B, A, H_p and H_h annihilate
+e_z. Thus s, R, Pi and W vanish on the entire actual planar history,
+even when the full q changes. The old thermal and sweeping examples
+do not create a spurious bill in this observation. Whenever actual
+`u=h`, D and Q vanish, including all amplitudes of exact periodic
+heat-decaying Beltrami flows. General data are not assumed to preserve
+either class.
+
+For actual periodic data `u0=A(sin y,sin z,sin x)`, `A>0`, all nonlinear
+and pressure modes are retained. At the origin let
+`d=3A^2+delta`, `n0=-A(1,1,1)/sqrt(d)`, `N0=n0 tensor n0`.
+The complete first relative jets are
+
+~~~text
+s_t(0)=-A^2 n0,
+(H_p-H_h)_t(0)=2A^3 I, Pi_t(0)=2A^3 N0,
+W_t(0)=A^2(2T0 A-1)N0.
+~~~
+
+The local second stock density is
+`3A^6/d+9A^8(2T0 A-1)^2/d^2>0`, so spatial continuity gives `F''(0)>0`
+for the actual local NS solution. Zero original F is not free payment;
+the original heat terms supply this prepared activation.
+
+The complete remaining local density has a different sign. Put
+`k=3A^2/d`, `z=T0 A`. At the center the direction gradients vanish.
+The full first active pressure source `K F_delta,1+[u0.grad,K]r1`
+has zero diagonal and off-diagonal entries `-4A^4/3`. Its commutator
+is retained and is not identically zero: at A=1 its squared L2 norm
+is `15/4`, with normalized torus volume. Combining it with
+`L n0=A(1-k)n0` gives the complete local density
+
+~~~text
+rho_density(0,t)=
+ -A^5 k^2[2k(2z-1)^2+(2/3)z(5-4z)]t^2+o(t^2).              (JD10)
+~~~
+
+Here `M0=sqrt(3)A`, so `0<z<1/sqrt(3)<5/4`. The coefficient is strictly
+negative for every finite A, positive delta and positive viscosity.
+Smooth local NS and Taylor continuity give a spatial neighborhood and
+a short actual interval with negative density. Their sizes may depend
+on the datum. Viscosity cancels from this particular relative coefficient,
+not from the full evolution. The spatial pressure-source coefficient is
+affine in nu; exact checks at two positive rational viscosities verify
+both coefficients before the all-amplitude symbolic contraction.
+This is a local first-return depletion test while F grows. No sign for
+the whole-domain rho integral, common time window or later returns is
+inferred.
+
+Under whole-space NS scaling, spatial F and B_known scale as lambda,
+and Diss and rho as lambda cubed. Fixed-torus replication has volume
+factor one instead. There is no extra positive critical power gain or
+strict reduction of the uncontrolled NS dynamics. A solenoidal momentum
+residual f adds `grad(f)n+D Dn_delta(curl f)` to the s equation, together
+with its pressure and direction evolution defects. Energy cancellation
+alone does not remove them. The full signed estimate JD8 is still
+required for arbitrary-data continuation on either domain.
+
+The checker verifies finite matrix/product identities, original-bank
+coefficients, scaling and complete Fourier initial jets. Boundary
+integration, heat/pressure norm estimates, local PDE existence, Taylor
+transfer and the conditional continuation argument are analytic here.
+There is no new Lean certification or independent review of this step.
+
+~~~sh
+python3 lean/navier-stokes/labs/joint_direction_pressure_defect.py
+~~~

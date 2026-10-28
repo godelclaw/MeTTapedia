@@ -111,6 +111,19 @@ create strain at order `Ω²`. The construction gives actual short-time
 unforced histories; its PDE argument remains analytic. It excludes no
 larger full-datum threshold and provides no arbitrary-data history bound.
 
+The [joint directional pressure defect](labs/README.md#joint-directional-pressure-defect-and-its-original-reference-bank)
+compares the actual gradient and canonical pressure Hessian with their
+original heat references, using the same current vorticity direction in
+both differences. Its nonnegative stock vanishes on planar histories and
+exact heat-decaying flows. The complete evolution retains a pressure
+square and has an explicit original-data payment for its reference terms.
+On the actual periodic cyclic family, the remaining local signed density
+is initially negative near the vortex center at every finite amplitude,
+while the stock itself initially grows. This is a local analytic result
+with exact symbolic checks, not a bound on the whole spatial integral or
+later returns. The complete signed history payment remains open; no new
+Lean declarations or positive critical power gain are claimed.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial
