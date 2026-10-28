@@ -1,11 +1,11 @@
 # Classical Four Colour sources and compression baseline
 
 The current [skeleton-degree assembly](../../../lean/fourcolor-classical/MettapediaFourColor/SkeletonComplete.lean)
-is unconditional and uses **572 original configuration certificates**.
-Fifty-six configurations now share retained base repairs through one
-boundary-triangle law. The five aligned classes contain 124 members and
-retain 68 original certificates. Their respective sizes are 33, 25, 24,
-22 and 20; their retained bases number 19, 10, 11, 15 and 13. The existing wheel and
+is unconditional and uses **563 original configuration certificates**.
+Sixty-five configurations now share retained base repairs through one
+boundary-triangle law. The six aligned classes contain 139 members and
+retain 74 original certificates. Their respective sizes are 33, 25, 24,
+22, 20 and 15; their retained bases number 19, 10, 11, 15, 13 and 6. The existing wheel and
 four diamond replacements remain. The
 [audit and measurements](skeleton-degree-assembly-measurements.json) record
 the exact difference from the preserved 628-certificate wheel assembly.
@@ -7757,12 +7757,12 @@ python3 tools/fourcolor/classical/measure_strip_fan_leverage.py \
 ## Prescribed-degree sharing inside an embedded skeleton
 
 The complete endpoint `FourColor.SkeletonComplete.colorable_of_planeDrawing`
-retains **633 coverage entries / 572 original certificates / 32 rules**.
+retains **633 coverage entries / 563 original certificates / 32 rules**.
 Its dependency audit compares all four complete endpoints with the preceding
-wheel assembly: exactly fifty-six original repair dependencies disappear,
-and no new original certificate enters. The five aligned skeleton classes
-retain 68 original certificates for 124 members, with one shared law supplying
-the other fifty-six. The earlier wheel assembly is retained.
+wheel assembly: exactly sixty-five original repair dependencies disappear,
+and no new original certificate enters. The six aligned skeleton classes
+retain 74 original certificates for 139 members, with one shared law supplying
+the other sixty-five. The earlier wheel assembly is retained.
 
 The shared law is contraction repair under boundary-triangle descent.
 Deleting a boundary edge and inserting a vertex adjacent to its two ends and
@@ -7919,7 +7919,34 @@ are checked. Its selected contract is exactly the published R246 contract,
 so the residual interval uses the shared proof directly. No alternate
 occurrence branch or new repair scheme is required.
 
-The retained sets of 19, 10, 11, 15 and 13 certificates are not proved minimal.
+The R017 seven-vertex core supplies a sixth prescribed-degree family. Its
+15 published degree vectors are recorded in the native assembly receipt.
+Lean checks actual neighbour counts and exclusion from the ordered boundary
+for all fourteen new decoded graphs, including the rejected inheritance.
+Nine native repairs share four feeding generators:
+
+| Derived member | Retained original generator |
+|---|---|
+| R017, R053, R056 | R074 |
+| R061, R118, R124 | R140 |
+| R113, R119 | R141 |
+| R120 | R138 |
+
+R113 consumes the R119 contract already transported from R141, rather than
+R119's original reducer. Its complete field, selected edge and shared
+exterior pass through both triangles. The endpoint audit forbids the old
+R119 certificate as well as each other replaced repair.
+
+R055 and R060 retain their original certificates, giving six original bases
+for the fifteen members. The attempted R140 inheritance for R055 forces
+vertices 6 and 7 equal through vertex 14, although their boundary edge must
+remain proper. Lean proves that this exact contracted-assignment type is
+empty, transports the contradiction to the native ring trace, and rejects
+the native decoder. This does not refute R055's own reducer or other
+operations. These are C-repairs for the classical occurrence consumer;
+the unbounded strip D-reducibility theorem is not asserted.
+
+The retained sets of 19, 10, 11, 15, 13 and 6 certificates are not proved minimal.
 Unrestricted coordinate monotonicity, a single base per skeleton, and the
 uniform capped-strip law remain unproved. The shared repair primitive is
 boundary-triangle descent; reflection supplies its ordered-interface
@@ -7955,5 +7982,6 @@ python3 tools/fourcolor/classical/replay_family.py \
     KempeBoundaryReflection KempeBoundaryReflectionAudit \
     ReflectionSkeletonInputs ReflectionSkeletonRepair ReflectionSkeletonRepairAudit \
     SkeletonAlignedInputs SkeletonAlignedRepair SkeletonAlignedRepairAudit \
+    R017DegreeInputs R017DegreeRepair R017DegreeRepairAudit \
     SkeletonCatalogueResidual SkeletonCatalogueSound SkeletonComplete SkeletonCompleteAudit
 ```
