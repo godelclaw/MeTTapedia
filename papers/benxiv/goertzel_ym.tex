@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{28 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/44fb8d2ebcf86855a4b4cfc3dd8bda86f7d57a35/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/44fb8d2ebcf86855a4b4cfc3dd8bda86f7d57a35/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/44fb8d2ebcf86855a4b4cfc3dd8bda86f7d57a35/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/048dbce8efe75cff34cc15a0e1295d41b4159c1f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/048dbce8efe75cff34cc15a0e1295d41b4159c1f/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/048dbce8efe75cff34cc15a0e1295d41b4159c1f/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -101,10 +101,11 @@ do not give depth-uniform preservation. Curvature-dual estimates
 avoid an ambient-gap requirement, but do not supply actual-law convexity:
 a checked quiet Wilson/Haar family has a negative Hessian in product
 logarithmic coordinates even at thermal plaquette radii. On the primitive
-conditional chart, volume-uniform centers, fluctuations and Wilson-source
-entropy are proved, retaining exact minimum shifts. The fixed positive-reference
-tilt preserves its Hessian reserve; reference-source entropy and current
-generated-law preservation remain open. Repeatable-scale control, original-mark spatial decay,
+conditional chart, volume-uniform centers, fluctuations and selected
+Wilson and positive-reference source entropies are proved, with exact
+moving-minimum offsets. The full generated-law source comparison and
+sourced large-field reconstruction remain open. Repeatable-scale control,
+original-mark spatial decay,
 weak-to-strong entrance, all-order closure and nontrivial continuum
 construction remain open. No continuum mass-gap theorem is claimed.
 \end{abstract}
@@ -3441,7 +3442,7 @@ $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/44fb8d2ebcf86855a4b4cfc3dd8bda86f7d57a35/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/048dbce8efe75cff34cc15a0e1295d41b4159c1f/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -3476,7 +3477,7 @@ classical history nor a uniform finite-temperature theorem. The source
 and adjacent result file give the complete calculation and its scope.
 
 The separate
-\href{https://github.com/godelclaw/MeTTapedia/blob/44fb8d2ebcf86855a4b4cfc3dd8bda86f7d57a35/tools/yang-mills/averaged_haar_importance.py}{Haar importance diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/048dbce8efe75cff34cc15a0e1295d41b4159c1f/tools/yang-mills/averaged_haar_importance.py}{Haar importance diagnostic}
 uses the complete coupled Gaussian proposal and evaluates the actual
 nonlinear history cost, all normalizers and the variable exponential-chart
 Haar Jacobian. Two independent seeds give the following fixed-volume
@@ -3494,7 +3495,7 @@ Side & Depth & $\alpha$ & Gaussian $D$ & Estimated $G$ & Pairs \\
 Errors are one paired delta-method standard error, with antithetic pairs
 as the independent samples. Gaussian energy and nonlinear gauge/center
 controls have residuals below $3\times10^{-11}$ in these runs. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/44fb8d2ebcf86855a4b4cfc3dd8bda86f7d57a35/tools/yang-mills/averaged_haar_importance_results.json}{recorded data}
+\href{https://github.com/godelclaw/MeTTapedia/blob/048dbce8efe75cff34cc15a0e1295d41b4159c1f/tools/yang-mills/averaged_haar_importance_results.json}{recorded data}
 retain source hashes, raw paired log weights and the lower-coupling checks.
 Observed effective sample sizes exceed $99.9\%$ at this coupling, but
 neither they nor these standard errors bound unsampled rare tails or
@@ -4566,7 +4567,7 @@ inverse-matrix estimate for the exact Haar tangent, rather than nonlinear
 conditional covariance decay or a curvature-relative entropy estimate.
 
 \paragraph{Local Gaussian entropy and summed spatial bounds.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/44fb8d2ebcf86855a4b4cfc3dd8bda86f7d57a35/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/048dbce8efe75cff34cc15a0e1295d41b4159c1f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
 also control the matrix logarithm of the complete charged tangent. Write $A_J=U_\alpha+\gamma_J$ and
 \[
  \mathcal L_N(M)=\log(A_J)I-
@@ -5262,7 +5263,7 @@ theorem, not a supplied numerical certificate. Neither a uniform sign nor
 nonlinear finite-temperature relative errors follow from these identities.
 
 \paragraph{A positive-mode shortcut fails.}
-A separate \href{https://github.com/godelclaw/MeTTapedia/blob/44fb8d2ebcf86855a4b4cfc3dd8bda86f7d57a35/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
+A separate \href{https://github.com/godelclaw/MeTTapedia/blob/048dbce8efe75cff34cc15a0e1295d41b4159c1f/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
 continues the finite diagonal factor $F$ in $X=\cos k_0$, summing the time
 aliases with the finite Chebyshev resolvent and retaining every spatial
 alias. At $\alpha=4$, $J=3$ and exact rational transverse angles
@@ -5618,7 +5619,7 @@ normalized source-moment estimate for $W_J$.
 \paragraph{The leading winding correction is kinetic.}
 The identity Hessian in \eqref{eq:positive-reference-hessian} does not
 identify every flat-background Hessian. A
-\href{https://github.com/godelclaw/MeTTapedia/blob/44fb8d2ebcf86855a4b4cfc3dd8bda86f7d57a35/tools/yang-mills/kinetic_reference_calibration.py}{finite-torus calibration}
+\href{https://github.com/godelclaw/MeTTapedia/blob/048dbce8efe75cff34cc15a0e1295d41b4159c1f/tools/yang-mills/kinetic_reference_calibration.py}{finite-torus calibration}
 makes the difference explicit. After one soft step at $\alpha=4$, a
 one-axis transverse Gaussian mode has curvature coefficient
 $c(k)=4/(5-\cos k)$. On side three its identity-grid values are
@@ -5652,7 +5653,7 @@ for these actual generated interactions remain open.
 
 \paragraph{Source normalization retains holonomy.}
 A local source need not have a holonomy-independent Gaussian normalization.
-The \href{https://github.com/godelclaw/MeTTapedia/blob/44fb8d2ebcf86855a4b4cfc3dd8bda86f7d57a35/tools/yang-mills/averaged_gaussian_source.py}{source interval calculation}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/048dbce8efe75cff34cc15a0e1295d41b4159c1f/tools/yang-mills/averaged_gaussian_source.py}{source interval calculation}
 uses the one-step conditional tangent at $\alpha=4$ on coarse side three.
 Its source is $1/144$ times the quadratic Wilson action on a specified
 local set of $21$ plaquettes. Write $H_\theta$ for the charged conditional
@@ -5666,7 +5667,7 @@ Arb/Acb certifies
  -\log\det(I-\Sigma_{\pi/2}/144)
  +\log\det(I-\Sigma_0/144)<\frac{12}{10^6}.
 \end{equation}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/44fb8d2ebcf86855a4b4cfc3dd8bda86f7d57a35/tools/yang-mills/averaged_gaussian_source_results.json}{recorded checks}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/048dbce8efe75cff34cc15a0e1295d41b4159c1f/tools/yang-mills/averaged_gaussian_source_results.json}{recorded checks}
 use exact rational phase inputs at $192$ and $256$ bits. Every conditional
 Gram matrix and the source tilt are positive; all $49$ free directions
 remain. The neutral color cancels, while the two charged real colors
@@ -6360,14 +6361,13 @@ $H_{\rm W}=C_{\rm W}\sigma_{\rm ref}$.
 The inserted observable here is the bare fine Wilson energy $F_T$.
 The frozen comparison \eqref{eq:conditional-source-offset-target} uses
 the selected positive reference energy $E_{i,T}$. Sharing a numerical
-rate does not identify these observables. Extending the estimate to that
-reference source, matching its minimum shift with the retained-source
-ledger, and treating the generated remainder and sourced large-field
-complement are still required. Equation~\eqref{eq:conditional-wilson-source-entropy}
-does not prove the full current-law comparison
+rate does not identify these observables. The following estimate treats
+that reference source under the primitive chart law. Matching its minimum
+shift with the retained-source ledger, and treating the generated remainder
+and sourced large-field complement, remain required for the full current-law comparison
 \eqref{eq:current-source-partition-target}.
 
-\paragraph{The positive-reference source preserves a quadratic reserve.}
+\paragraph{Positive-reference conditional responses.}
 \ymlean{WilsonConditionalReference} proves the reference responses directly
 in the actual rooted field. For every chart point with root norms at most
 one, the weighted pair sum in \eqref{eq:positive-reference-pair-response}
@@ -6400,8 +6400,73 @@ in the fixed chart of radius $r_*$,
 The normalized kernel and Haar Jacobian remain in $\mathcal H$.
 This is the positive-reference tilt of the primitive Wilson conditional
 potential, not an identification of a generated $\mathcal H_i$ with it.
-Localized sourced moments, the reference mean-minus-mode estimate and
-its normalized moving-minimum comparison remain to be established.
+Its spatial localization also retains a positive reserve at the same
+source rate. Put
+\[
+ \eta_E=\min\{\eta_{\rm cen},\eta_g/256\}>0,\qquad
+ W_E=49\mathsf V_4(2\eta_E),\qquad
+ C_{E,\rm cen}=144\sqrt{W_E}/g.
+\]
+Both growing and decaying exponential weights obey the mixed-Hessian
+lower bound $\beta g/4$. The reference force at the canonical lift is at
+most $(18\lambda+18\mathcal D_2)(p/\sqrt\beta)\|v\|_1$.
+
+\ymlean{WilsonConditionalReferenceSource} therefore proves an interior
+source-dependent minimum $b_t$ for every $0\leq t\leq\sigma_{\rm ref}$ at
+\[
+ \beta\geq B_E(p):=\max\!\left\{1,B_*(p),
+              \left(\frac{2C_{E,\rm cen}p}{r_*}\right)^2\right\},
+ \qquad \|(b_t)_i\|\leq C_{E,\rm cen}p/\sqrt\beta\leq r_*/2.
+\]
+All constants precede $p$, volume, reference index and retained field;
+the sufficient coupling threshold depends on $p$. The same minimum works
+for every tested root set and direction. With
+\begin{align*}
+ C_{E,\rm fl}&=72W_E/g,\qquad
+ C_{E,\partial}=6W_E/r_*,\qquad C_{E,\rm inv}=4\sqrt{W_E}/g,\\
+ C_{E,\rm rem}&=C_{E,\rm fl}
+     (4422M_3+2048e^3+162\sigma_{\rm ref}\mathcal D_5),\\
+ C_{E,\rm mean}&=(C_{E,\partial}+C_{E,\rm rem})C_{E,\rm inv},
+\end{align*}
+the actual sourced chart law satisfies selected second moments
+$C_{E,\rm fl}|S|/\beta$ and signed mean displacement
+$\|\mathbb E_t(B-b_t)\|_\infty\leq C_{E,\rm mean}/\beta$.
+The true local third response retains the Wilson, normalized-kernel,
+Haar and repeated-link contacts. Integrating a path-pair response pays
+one connector moment for its fluctuation support and one for translated
+incidence, giving the $\sigma_{\rm ref}\mathcal D_5$ term. No volume
+factor or surrounding-ball count enters this estimate.
+
+\paragraph{The normalized positive-reference source.}
+Define the explicit constants
+\begin{align*}
+ C_{E,\rm val}
+   &=\lambda(12C_{E,\rm mean}+4752C_{E,\rm fl})
+      +3\mathcal D_1C_{E,\rm mean}+9\mathcal D_3C_{E,\rm fl},\\
+ H_E&=\sigma_{\rm ref}C_{E,\rm val}>0.
+\end{align*}
+\ymlean{WilsonConditionalReferenceEntropy} proves, for the law sourced
+on $T$ and every tested anchor set $P$,
+\[
+ \beta\left|\mathbb E_t E_{J,P}(U(B))-E_{J,P}(U(b_t))\right|
+       \leq C_{E,\rm val}|P|.
+\]
+The source and test anchors may differ. Let $Z_t^E$ be the integral of
+$e^{-\mathcal H_t^{\rm ref}}$ on the same closed product chart and
+$m_t^E=\min\mathcal H_t^{\rm ref}$ on that chart. The exact partition
+and minimum derivatives then give
+\begin{equation}\label{eq:conditional-reference-source-entropy}
+ \left|\log Z_{\sigma_{\rm ref}}^E-\log Z_0^E
+                   -(m_0^E-m_{\sigma_{\rm ref}}^E)\right|
+       \leq H_E|T|.
+\end{equation}
+This is the selected positive reference itself, at the frozen rate,
+under the primitive conditional chart law. Its constants precede coupling,
+volume, reference depth, background and source anchors. The minimum shift
+is preserved exactly. Comparing it with the explicit retained-source
+interaction, paying the generated remainder and reconstructing the
+sourced complement and interfaces remain open. No arbitrary current
+$\mathcal H_i$ is identified with the primitive potential.
 
 These are actual primitive Wilson conditional estimates on the stated
 chart. They do not identify the next generated action with a Wilson
@@ -6480,14 +6545,13 @@ prior remain explicit. The attained minimum and absolute generated cost
 inherit the estimate.
 
 For the primitive regular conditional chart,
-\eqref{eq:conditional-wilson-source-entropy} pays the bare Wilson-source
-fluctuation entropy after its exact minimum shift. It does not yet pay
-the selected positive-reference source, the generated remainder or the
-sourced complement and its normalized interfaces. Those comparisons
-remain part of the full generated-law step.
-Equation~\eqref{eq:conditional-reference-source-reserve} protects the
-primitive conditional quadratic reserve at the frozen reference-source
-rate; it does not yet prove the missing normalized reference comparison.
+\eqref{eq:conditional-wilson-source-entropy} and
+\eqref{eq:conditional-reference-source-entropy} pay selected Wilson and
+positive-reference fluctuation entropies with their exact minimum shifts.
+They do not pay the actual generated remainder, the sourced complement
+and normalized interfaces, or identify the conditional minimum shift with
+the matched retained-source ledger. Those are part of the full current-law
+comparison; the primitive chart theorem does not replace it.
 
 The pressure estimate \eqref{eq:averaged-pressure-lower} now has an
 explicit threshold before volume and field, and gives coercivity at any
@@ -6718,7 +6782,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/44fb8d2ebcf86855a4b4cfc3dd8bda86f7d57a35/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{44fb8d2eb}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/048dbce8efe75cff34cc15a0e1295d41b4159c1f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{048dbce8e}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -6752,7 +6816,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/44fb8d2ebcf86855a4b4cfc3dd8bda86f7d57a35/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/048dbce8efe75cff34cc15a0e1295d41b4159c1f/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -6908,7 +6972,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/44fb8d2ebcf86855a4b4cfc3dd8bda86f7d57a35/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/048dbce8efe75cff34cc15a0e1295d41b4159c1f/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -7486,9 +7550,10 @@ and \path{calibrated_chart_source_entropy} for
 \ymanalysis{ParametricMinimum} supplies the minimum-envelope derivative
 without assuming a differentiable minimizer. The source is the bare fine
 Wilson plaquette sum under the primitive conditional chart law; the
-positive-reference source, generated remainder and sourced chart
-complement are not supplied. These results do not decondition the chart
-or establish preservation for generated interactions.
+positive-reference source is treated separately below. Generated
+remainders and the sourced chart complement are not supplied. These
+results do not decondition the chart or establish preservation for
+generated interactions.
 \ymlean{SU2WilsonJets} supplies the shared quaternion product and pairing
 envelopes. \ymlean{WilsonKineticLocality} proves
 \path{sum_translation_incidence_le}, \path{plane_pair_incidence_le} and
@@ -7496,8 +7561,16 @@ envelopes. \ymlean{WilsonKineticLocality} proves
 \path{weighted_pair_response}, \path{energyTerm_response},
 \path{reference_hessian_bound}, \path{frozen_rate_hessian_budget} and
 \path{referenceSourceHamiltonian_hessian_lower} for
-\eqref{eq:conditional-reference-source-reserve}. Its reference index is
-uniform; the input law remains the primitive conditional Wilson law.
+\eqref{eq:conditional-reference-source-reserve}.
+\ymlean{WilsonConditionalReferenceSource} proves
+\path{source_second_moment_le}, \path{source_local_inverse},
+\path{source_score_remainder_le} and \path{source_mean_norm_le} with
+constants before the reference index and volume.
+\ymlean{WilsonConditionalReferenceEntropy} proves
+\path{source_reference_mean_le} and
+\path{calibrated_chart_reference_source_entropy} for
+\eqref{eq:conditional-reference-source-entropy}. The input remains the
+primitive conditional Wilson law, and the exact minimum shift is retained.
 \ymlean{WilsonPhysicalConvexity} proves \path{profile_action_second},
 \path{profile_geodesic}, \path{profileDirection_gauge_orthogonal},
 \path{profileDirection_mean}, \path{centeredTent_logHamiltonian_second_neg}
@@ -7567,7 +7640,7 @@ reflection covariance of this ordered mean, even with endpoint frames;
 generated-measure reflection positivity remains a separate question and
 is not a gate for reconstruction of the original Wilson theory.
 The independent
-\href{https://github.com/godelclaw/MeTTapedia/blob/44fb8d2ebcf86855a4b4cfc3dd8bda86f7d57a35/lean/mettapedia/Mettapedia/Analysis/LatticeGaugeResponse.lean}{\path{LatticeGaugeResponse}}
+\href{https://github.com/godelclaw/MeTTapedia/blob/048dbce8efe75cff34cc15a0e1295d41b4159c1f/lean/mettapedia/Mettapedia/Analysis/LatticeGaugeResponse.lean}{\path{LatticeGaugeResponse}}
 proves \path{response_gradient}, \path{response_stencil},
 \path{weightedStencilRow_le} and
 \path{no_uniform_small_maxwell_relative_bound}.
@@ -7666,7 +7739,7 @@ trace-order and quotient certificates.
 
 The targeted leaves, Yang--Mills aggregate and
 \path{ProofStateRegression} build successfully. The exhaustive audit
-inspected $12\,879$ originating declarations in one hundred and forty-six modules,
+inspected $13\,099$ originating declarations in one hundred and forty-eight modules,
 including the actual normalized kernel and histories, classical costs,
 Fourier/Schur and diagonal propagator recursions, the harmonic reference,
 finite-range added noise, exact cyclic temporal residues, uniform conditional
@@ -7696,8 +7769,9 @@ with curved regular retained fields, their volume-uniform centers and
 normalized selected quadratic fluctuation sources with the chart boundary
 retained, actual root-coordinate third responses, localized inverse
 Hessians and physical Wilson-source entropy with the exact moving
-conditional minimum, ordered reference-path incidence and the fixed-rate
-positive-reference conditional Hessian reserve, actual regular fields with equal bare
+conditional minimum, ordered reference-path incidence, signed spatial
+localization and the fixed-rate positive-reference conditional entropy
+with its exact minimum shift, actual regular fields with equal bare
 fine curvatures and different coherent sources, and thermal-quiet Wilson/Haar
 nonconvexity in the product logarithmic chart,
 the positive curvature factor and nonlinear reference, its full identity
@@ -9132,7 +9206,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/44fb8d2ebcf86855a4b4cfc3dd8bda86f7d57a35/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/048dbce8efe75cff34cc15a0e1295d41b4159c1f/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.
