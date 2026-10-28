@@ -1,11 +1,10 @@
 # Classical Four Colour sources and compression baseline
 
 The current [skeleton-degree assembly](../../../lean/fourcolor-classical/MettapediaFourColor/SkeletonComplete.lean)
-is unconditional and uses **552 original configuration certificates**.
-Seventy-six configurations now share retained base repairs through one
-boundary-triangle law. The eight aligned classes contain 166 members and
-retain 90 original certificates. Their respective sizes are 33, 25, 24,
-22, 20, 15, 14 and 13; their retained bases number 19, 10, 11, 15, 13, 6, 8 and 8.
+is unconditional and uses **533 original configuration certificates**.
+Ninety-five configurations now share retained base repairs through one
+boundary-triangle law. The fifteen aligned classes contain 247 members and
+retain 152 original certificates; their individual counts are recorded below.
 The existing wheel and four diamond replacements remain. The
 [audit and measurements](skeleton-degree-assembly-measurements.json) record
 the exact difference from the preserved 628-certificate wheel assembly.
@@ -7757,12 +7756,12 @@ python3 tools/fourcolor/classical/measure_strip_fan_leverage.py \
 ## Prescribed-degree sharing inside an embedded skeleton
 
 The complete endpoint `FourColor.SkeletonComplete.colorable_of_planeDrawing`
-retains **633 coverage entries / 552 original certificates / 32 rules**.
+retains **633 coverage entries / 533 original certificates / 32 rules**.
 Its dependency audit compares all four complete endpoints with the preceding
-wheel assembly: exactly seventy-six original repair dependencies disappear,
-and no new original certificate enters. The eight aligned skeleton classes
-retain 90 original certificates for 166 members, with one shared law supplying
-the other seventy-six. The earlier wheel assembly is retained.
+wheel assembly: exactly ninety-five original repair dependencies disappear,
+and no new original certificate enters. The fifteen aligned skeleton classes
+retain 152 original certificates for 247 members, with one shared law supplying
+the other ninety-five. The earlier wheel assembly is retained.
 
 The shared law is contraction repair under boundary-triangle descent.
 Deleting a boundary edge and inserting a vertex adjacent to its two ends and
@@ -7975,8 +7974,36 @@ selected edge are preserved through each boundary-triangle operation.
 All eight native graphs have checked actual core degrees and interior
 status; the thirteen-member class retains eight original certificates.
 
-The retained sets of 19, 10, 11, 15, 13, 6, 8 and 8 certificates are not
-proved minimal.
+Seven further embedded-core families use the same law:
+
+| Core family | Catalogue members | Retained original bases | Derived repairs |
+|---|---:|---:|---:|
+| R106 | 13 | 12 | 1 |
+| R150 | 13 | 11 | 2 |
+| R104 | 12 | 8 | 4 |
+| R184 | 11 | 9 | 2 |
+| R209 | 11 | 9 | 2 |
+| R211 | 10 | 6 | 4 |
+| R078 | 11 | 7 | 4 |
+
+R599 uses the original R604 contract, which remains a counted base.
+The failed fixed R613 inheritance is not used for this step.
+
+R078 is the first of these families with a vertex interior to its core's
+outer cycle. The seven native interpretations prove that this vertex has
+exactly the same five core neighbours. Every triangle operation changes
+only its exterior attachments; no new repair primitive is needed. The
+helper's geometric extension is independently checked against all 33 earlier
+reconstructions and all 11 R078-class reference maps, while the native
+maps actually used by the proof are kernel-checked.
+
+The fifteen classes contain 247 coverage members and retain 152 original
+repair certificates. Another 381 original certificates remain outside
+these classes. The total is 533; all 633 coverage entries and 32 discharging
+rules remain. These counts measure original repair dependencies, not a
+minimum basis, a smaller unavoidable set or saved kernel time.
+
+None of the retained sets is proved minimal.
 Unrestricted coordinate monotonicity, a single base per skeleton, and the
 uniform capped-strip law remain unproved. The shared repair primitive is
 boundary-triangle descent; reflection supplies its ordered-interface
@@ -8015,5 +8042,12 @@ python3 tools/fourcolor/classical/replay_family.py \
     R017DegreeInputs R017DegreeRepair R017DegreeRepairAudit \
     R101DegreeInputs R101DegreeRepair R101DegreeRepairAudit \
     R049DegreeInputs R049DegreeRepair R049DegreeRepairAudit \
+    R106DegreeInputs R106DegreeRepair R106DegreeRepairAudit \
+    R150DegreeInputs R150DegreeRepair R150DegreeRepairAudit \
+    R104DegreeInputs R104DegreeRepair R104DegreeRepairAudit \
+    R184DegreeInputs R184DegreeRepair R184DegreeRepairAudit \
+    R209DegreeInputs R209DegreeRepair R209DegreeRepairAudit \
+    R211DegreeInputs R211DegreeRepair R211DegreeRepairAudit \
+    R078DegreeInputs R078DegreeRepair R078DegreeRepairAudit \
     SkeletonCatalogueResidual SkeletonCatalogueSound SkeletonComplete SkeletonCompleteAudit
 ```

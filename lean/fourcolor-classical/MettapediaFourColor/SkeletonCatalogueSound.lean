@@ -11,6 +11,13 @@ import MettapediaFourColor.ReflectionSkeletonRepair
 import MettapediaFourColor.R049DegreeRepair
 import MettapediaFourColor.R101DegreeRepair
 import MettapediaFourColor.R017DegreeRepair
+import MettapediaFourColor.R106DegreeRepair
+import MettapediaFourColor.R150DegreeRepair
+import MettapediaFourColor.R104DegreeRepair
+import MettapediaFourColor.R184DegreeRepair
+import MettapediaFourColor.R209DegreeRepair
+import MettapediaFourColor.R211DegreeRepair
+import MettapediaFourColor.R078DegreeRepair
 import MettapediaFourColor.ClassicalAssembly
 
 /-!
@@ -19,10 +26,10 @@ import MettapediaFourColor.ClassicalAssembly
 A fitted R019 quiz is excluded by the native matched-wheel reduction.
 R080 shares R095's repair by boundary-triangle descent. R405, R415 and
 R421 share R448's contraction through two independent boundary ears.
-Eight embedded skeleton classes share native contractions by the same operation.
+Fifteen embedded skeleton classes share native contractions by the same operation.
 The remaining fitted entries use the retained classical reconstruction.
 Thus the existing quiz tree and discharging presentations remain sound
-with 552 original repair certificates.
+with 533 original repair certificates.
 -/
 
 namespace FourColor.SkeletonCatalogueSound
@@ -182,6 +189,14 @@ theorem no_fitted_configuration (minimal : G.MinimalCounterExample) (x : D) :
       · subst i
         refine ⟨cfcontract SkeletonFifthInputs.selected154, ?_⟩
         exact SkeletonFifthRepair.reducible154
+      by_cases c155 : i = 154
+      · subst i
+        refine ⟨cfcontract R104DegreeInputs.selected155, ?_⟩
+        exact R104DegreeRepair.reducible155
+      by_cases c156 : i = 155
+      · subst i
+        refine ⟨cfcontract R104DegreeInputs.selected156, ?_⟩
+        exact R104DegreeRepair.reducible156
       by_cases c157 : i = 156
       · subst i
         refine ⟨cfcontract SkeletonFifthInputs.selected157, ?_⟩
@@ -206,6 +221,18 @@ theorem no_fitted_configuration (minimal : G.MinimalCounterExample) (x : D) :
       · subst i
         refine ⟨cfcontract SkeletonThirdInputs.selected192, ?_⟩
         exact SkeletonThirdRepair.reducible192
+      by_cases c210 : i = 209
+      · subst i
+        refine ⟨cfcontract R106DegreeInputs.selected210, ?_⟩
+        exact R106DegreeRepair.reducible210
+      by_cases c211 : i = 210
+      · subst i
+        refine ⟨cfcontract R211DegreeInputs.selected211, ?_⟩
+        exact R211DegreeRepair.reducible211
+      by_cases c243 : i = 242
+      · subst i
+        refine ⟨cfcontract R184DegreeInputs.selected243, ?_⟩
+        exact R184DegreeRepair.reducible243
       by_cases c244 : i = 243
       · subst i
         refine ⟨cfcontract SkeletonGeneratorInputs.selected244, ?_⟩
@@ -218,10 +245,22 @@ theorem no_fitted_configuration (minimal : G.MinimalCounterExample) (x : D) :
       · subst i
         refine ⟨cfcontract SkeletonFifthInputs.selected247, ?_⟩
         exact SkeletonFifthRepair.reducible247
+      by_cases c248 : i = 247
+      · subst i
+        refine ⟨cfcontract R104DegreeInputs.selected248, ?_⟩
+        exact R104DegreeRepair.reducible248
       by_cases c252 : i = 251
       · subst i
         refine ⟨cfcontract SkeletonFourthInputs.selected252, ?_⟩
         exact SkeletonFourthRepair.reducible252
+      by_cases c272 : i = 271
+      · subst i
+        refine ⟨cfcontract R211DegreeInputs.selected272, ?_⟩
+        exact R211DegreeRepair.reducible272
+      by_cases c273 : i = 272
+      · subst i
+        refine ⟨cfcontract R211DegreeInputs.selected273, ?_⟩
+        exact R211DegreeRepair.reducible273
       by_cases c329 : i = 328
       · subst i
         refine ⟨cfcontract SkeletonSecondInputs.selected329, ?_⟩
@@ -246,6 +285,10 @@ theorem no_fitted_configuration (minimal : G.MinimalCounterExample) (x : D) :
       · subst i
         refine ⟨cfcontract SkeletonSecondInputs.selected342, ?_⟩
         exact SkeletonSecondRepair.reducible342
+      by_cases c344 : i = 343
+      · subst i
+        refine ⟨cfcontract R078DegreeInputs.selected344, ?_⟩
+        exact R078DegreeRepair.reducible344
       by_cases c361 : i = 360
       · subst i
         refine ⟨cfcontract SkeletonGeneratorInputs.selected361, ?_⟩
@@ -254,6 +297,10 @@ theorem no_fitted_configuration (minimal : G.MinimalCounterExample) (x : D) :
       · subst i
         refine ⟨cfcontract R101DegreeInputs.selected362, ?_⟩
         exact R101DegreeRepair.reducible362
+      by_cases c363 : i = 362
+      · subst i
+        refine ⟨cfcontract R078DegreeInputs.selected363, ?_⟩
+        exact R078DegreeRepair.reducible363
       by_cases c366 : i = 365
       · subst i
         refine ⟨cfcontract SkeletonThirdInputs.selected366, ?_⟩
@@ -306,6 +353,18 @@ theorem no_fitted_configuration (minimal : G.MinimalCounterExample) (x : D) :
       · subst i
         refine ⟨cfcontract SkeletonRectangleInputs.selected421, ?_⟩
         exact SkeletonRectangleRepair.reducible421
+      by_cases c422 : i = 421
+      · subst i
+        refine ⟨cfcontract R184DegreeInputs.selected422, ?_⟩
+        exact R184DegreeRepair.reducible422
+      by_cases c424 : i = 423
+      · subst i
+        refine ⟨cfcontract R078DegreeInputs.selected424, ?_⟩
+        exact R078DegreeRepair.reducible424
+      by_cases c425 : i = 424
+      · subst i
+        refine ⟨cfcontract R078DegreeInputs.selected425, ?_⟩
+        exact R078DegreeRepair.reducible425
       by_cases c430 : i = 429
       · subst i
         refine ⟨cfcontract SkeletonGeneratorInputs.selected430, ?_⟩
@@ -322,6 +381,22 @@ theorem no_fitted_configuration (minimal : G.MinimalCounterExample) (x : D) :
       · subst i
         refine ⟨cfcontract SkeletonFourthInputs.selected434, ?_⟩
         exact SkeletonFourthRepair.reducible434
+      by_cases c435 : i = 434
+      · subst i
+        refine ⟨cfcontract R104DegreeInputs.selected435, ?_⟩
+        exact R104DegreeRepair.reducible435
+      by_cases c472 : i = 471
+      · subst i
+        refine ⟨cfcontract R209DegreeInputs.selected472, ?_⟩
+        exact R209DegreeRepair.reducible472
+      by_cases c480 : i = 479
+      · subst i
+        refine ⟨cfcontract R211DegreeInputs.selected480, ?_⟩
+        exact R211DegreeRepair.reducible480
+      by_cases c526 : i = 525
+      · subst i
+        refine ⟨cfcontract R209DegreeInputs.selected526, ?_⟩
+        exact R209DegreeRepair.reducible526
       by_cases c556 : i = 555
       · subst i
         refine ⟨cfcontract R101DegreeInputs.selected556, ?_⟩
@@ -342,22 +417,32 @@ theorem no_fitted_configuration (minimal : G.MinimalCounterExample) (x : D) :
       · subst i
         refine ⟨cfcontract SkeletonThirdInputs.selected582, ?_⟩
         exact SkeletonThirdRepair.reducible582
+      by_cases c589 : i = 588
+      · subst i
+        refine ⟨cfcontract R150DegreeInputs.selected589, ?_⟩
+        exact R150DegreeRepair.reducible589
       by_cases c598 : i = 597
       · subst i
         refine ⟨cfcontract SkeletonThirdInputs.selected598, ?_⟩
         exact SkeletonThirdRepair.reducible598
+      by_cases c599 : i = 598
+      · subst i
+        refine ⟨cfcontract R150DegreeInputs.selected599, ?_⟩
+        exact R150DegreeRepair.reducible599
       have hi : i < 633 := by simpa only [SkeletonCatalogueResidual.length] using bound
       have alternate : i ∉ SkeletonCatalogueResidual.alternateSlots := by
         simp [SkeletonCatalogueResidual.alternateSlots,
           c017, c018, c022, c049, c050, c051, c052, c053, c054,
           c056, c057, c058, c061, c081, c084, c086, c101, c103,
           c113, c118, c119, c120, c121, c122, c124, c125, c126,
-          c147, c148, c149, c151, c153, c154, c157, c158, c178,
-          c182, c191, c192, c244, c245, c247, c252, c329, c335,
-          c336, c337, c338, c342, c361, c362, c366, c370, c377,
-          c402, c403, c405, c413, c414, c415, c416, c418, c420,
-          c421, c430, c431, c432, c434, c556, c572, c577, c578,
-          c582, c598]
+          c147, c148, c149, c151, c153, c154, c155, c156, c157,
+          c158, c178, c182, c191, c192, c210, c211, c243, c244,
+          c245, c247, c248, c252, c272, c273, c329, c335, c336,
+          c337, c338, c342, c344, c361, c362, c363, c366, c370,
+          c377, c402, c403, c405, c413, c414, c415, c416, c418,
+          c420, c421, c422, c424, c425, c430, c431, c432, c434,
+          c435, c472, c480, c526, c556, c572, c577, c578, c582,
+          c589, c598, c599]
       refine ⟨cfcontract (theConfigs[i]'bound), ?_⟩
       change CfReducible (theConfigs[i]'bound)
       simpa only [List.getElem!_eq_getElem?_getD, List.getElem?_eq_getElem bound,
