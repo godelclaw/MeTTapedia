@@ -91296,7 +91296,9 @@ Z(t)<=2exp(A_H+kappa0 E0/(2nu))R0.                       (CGF6)
 
 This reaches the existing order-one continuation consumers, with their
 original data and fixed-period conversions. The full physical inequality
-`L_kappa<=0` remains **OPEN**; the energy identity alone does not prove it.
+`L_kappa<=0` is tested further below; the energy identity alone does not
+prove it. The long-horizon construction refutes it in its stated
+all-horizon form, while leaving the integrated allowance open.
 
 This particular reached counter does retain enough original credit:
 using CGF3 and the same actual postrelease limit,
@@ -91315,4 +91317,249 @@ in altered models does not eliminate their additional evolution residuals.
 
 ~~~sh
 python3 lean/navier-stokes/labs/cold_parent_forecast.py
+~~~
+
+## Long-horizon forecasts can overcharge a decaying descendant
+
+[`forecast_horizon_obstruction.py`](forecast_horizon_obstruction.py) checks
+the finite coefficients of the following analytic counterexample to the
+CGF6 pointwise price. It retains the original energy credit. The failure
+comes from the forecast's entire remaining-horizon weight, even though
+the reached physical energy and enstrophy decrease. It also refutes
+monotonicity of the proposed CGF6 weight W. Neither an integrated original
+allowance nor regularity is refuted. The PDE transfer below is analytic,
+not newly Lean-certified; no particular finite carrier is certified.
+
+### Two fast parents generate the overlap geometry
+
+Use viscosity one and normalized volume on the period-2pi torus. Set
+
+~~~text
+F=1+cos z, G=1-cos z,
+V1=(F cos y,F,0), V2=(G,G cos x,0),
+w1=N(V1)=(F^2 sin y,0,0),
+w2=N(V2)=(0,G^2 sin x,0), w1+w2=U2,
+w12=-[(V1.grad)V2+(V2.grad)V1].
+~~~
+
+The envelopes are solenoidal. Their self sources have zero pressure.
+The raw cross source w12 is horizontal, with nonzero horizontal divergence.
+The actual finite-carrier pressure nevertheless generates vertical motion;
+it is retained throughout the physical projection and error estimate.
+
+For `0<epsilon<=1` and a large integer N take
+`u_N0=epsilon N[cos(Nz)V1+2cos(2Nz)V2]`. Use the lifted derivatives,
+actual projector and exactly solenoidal approximation from (263)--(267),
+now with leading heat field
+`H0=epsilon[q cos(theta)V1+2q^4 cos(2theta)V2]`, where
+`q=exp(-fast_time)`. The complete leading layer is
+
+~~~text
+R_layer=(epsilon^2/4)[(1-q^2)w1+(1-q^8)w2
+       +(q^2-q^4)cos(2theta)w1+(q^8-q^16)cos(4theta)w2
+       +(q-q^5)cos(theta)w12+(q^5-q^9)cos(3theta)w12].    (LHF1)
+~~~
+
+Every channel starts at zero. Their forced heat equations have source
+coefficients `epsilon^2 q^2/2`, `2epsilon^2 q^8`,
+`epsilon^2 q^2/2`, `2epsilon^2 q^8`, `epsilon^2 q^5` and
+`epsilon^2 q^5`, respectively, with phase frequencies 0,0,2,4,1,3.
+The limiting layer's third component is zero by these identities.
+Thus its leading vertical-return term vanishes as a proved property of
+these parents. No physical finite-N vertical return is set to zero.
+
+The release must be uniform in epsilon because epsilon will vary with N.
+For each fixed Sobolev order m>=6, the old residual argument now gives
+constants independent of `0<epsilon<=1` and N:
+
+~~~text
+||U_app||H^(m+1)<=C[epsilon exp(-fast_time/2)+epsilon^2/N],
+||Res||H^m<=C epsilon^2 N^-2 p(fast_time)exp(-fast_time/2)
+                                      +C epsilon^2 N^-3,
+sup_(fast_time<=4log N)||U-U_app||H^m<=C epsilon^2/N^2.   (LHF2)
+~~~
+
+To see the epsilon factors, `H_N-H0=O(epsilon N^-1 fast_time
+exp(-fast_time/2))`, whereas the entire layer is O(epsilon^2).
+Its mean is exactly solenoidal and horizontal. Only its decaying
+oscillatory part contributes to `P_N R_layer-R_layer=O(epsilon^2/N)`.
+Every residual term is therefore at least quadratic in epsilon. Only
+slow derivatives of the mean can persist at order N^-3, including its
+self-advection; the higher nonlinear powers are bounded by epsilon^2.
+The integrated transport coefficient is uniformly bounded through
+`4log N`. Gronwall and the same quadratic-error bootstrap prove LHF2
+and existence through that fast time. This uses the actual lifted
+transport cancellation, without an inverse ellipticity bound.
+
+After physical pullback, with `alpha=epsilon^2/4`, the precise statement is
+
+~~~text
+t_N=4log N/N^2,
+||u_N(t_N)-alpha U2||infinity<=C(epsilon^2/N+epsilon/N).  (LHF3)
+~~~
+
+Only velocities converge here. Physical derivatives on the lifted
+diagonal would introduce powers of N and are not inferred from LHF3.
+
+### Original parameters and an actual reached interval
+
+Choose integers n tending to infinity, before evolution:
+
+~~~text
+N=n^4, epsilon=n^-3, alpha=1/(4n^6),
+H_n=16/alpha=64n^6, nu=1,
+u_n0=n[cos(n^4 z)V1+2cos(2n^4 z)V2],
+E_n0=(45/8)n^2, Z_n0=(153/8)n^10+(15/4)n^2,
+kappa_n=2^36 Z_n0.                                     (LHF4)
+~~~
+
+LHF3 divided by alpha has error O(n^-1). The normalized actual
+postrelease field `v_n(s)=u_n(t_N+s)/alpha` solves
+`partial_s v_n=Delta v_n-alpha Pi[(v_n.grad)v_n]`.
+Its initial velocities are uniformly bounded and approach U2. The mild
+heat-Leray estimate gives a common interval `[0,1]` for all sufficiently
+large n, since alpha tends to zero. Local stability and positive-time
+smoothing yield, for every fixed j,
+
+~~~text
+v_n(s)->W(s)=exp(s Delta)U2 in C^j
+uniformly on compact subintervals of 0<s<=1.             (LHF5)
+~~~
+
+This is a limit of the SAME actual unforced histories, not a substitution
+of auxiliary heat trajectories for NS. At original time `t_N+s`, the
+forecast clock is exactly `tau=H_n-t_N-s`, so `alpha tau->16`.
+Every original heat frequency has length at least `N-1`, and
+`A_j(t_N+s)<=C_j n^(4j+1)exp(-(N-1)^2(t_N+s))`.
+The polynomially growing original H_n does not prevent `a_h->0`.
+The entire original energy credit also remains in the price:
+
+~~~text
+kappa_n alpha^2=2^32[(153/8)n^-2+(15/4)n^-10]->0.         (LHF6)
+~~~
+
+For W write `Q=int|sigma|^2`, `G_sigma=int|grad sigma|^2`,
+`T=int sigma.M` and `Pal=int|grad omega|^2`. Its common half-translation
+gives `int omega.sigma=int grad omega.grad sigma=int sigma.Pomega=0`.
+Pressure terms in the normalized full price are O(alpha), not silently
+discarded at finite n. The complete limits are
+
+~~~text
+R/alpha^2 -> Z(W)+2*16^2 Q(W),
+D_R/alpha^2 -> Pal(W)+2*16^2 G_sigma(W),
+R_full/alpha^2 ->-8*16^2 T(W),
+L_kappa/alpha^2 ->-Pal(W)+2*16^2[Qheat(W)+G_sigma(W)],
+Rprime/alpha^2 ->-2Pal(W)+2*16^2 Qheat(W),                (LHF7)
+~~~
+
+where `Qheat=-2G_sigma-4T` is its full heat variation. At s=0 the
+last two limits are `13077/8` and `277/4`, respectively. At the same
+time `Zprime/alpha^2->-107/4` and `Eprime/alpha^2->-55/4`.
+These s=0 numbers only locate a strict margin; derivatives of u_n
+are passed to the limit at strictly positive s.
+
+The checker supplies an explicit positive interval. With `q=exp(-s)`,
+the heat amplitudes are
+`F_q=3q/2+2q^2 cos z+(q^5/2)(2cos^2 z-1)` and
+`G_q=F_q(cos z -> -cos z)`. Exact integration gives
+
+~~~text
+Q(q)=q^6(q^14+40q^8+36q^6-240q^4+64q^2+144)/64,
+G_sigma(q)=q^6(9q^14+76q^8+108q^6-504q^4+192q^2+216)/32,
+Qheat(q)=-q dQ/dq, Pal(q)=9q^2/4+8q^4+25q^10/8.
+~~~
+
+Expanding at `q=1` and bounding the absolute sum of all nonconstant
+coefficients on `|1-q|<=1/1000` gives a lower margin greater than 58
+for the normalized raw rate, and greater than 1619 for the normalized
+price. Thus fix `1/2000<=s<=1/1000` BEFORE taking n large. LHF5--LHF7
+give an actual reached interval with `L_kappa>0`, `Rprime>0`,
+`Zprime<0` and `Eprime<0`. The proposed weight also increases:
+
+~~~text
+Wprime/[exp(kappa_n E/2) beta alpha^2]
+          ->-2Pal(W)+2*16^2 Qheat(W)>58.                 (LHF8)
+~~~
+
+Both factors in the denominator are strictly positive for each finite n;
+no lower bound on beta across n is asserted. Actual smooth existence is
+needed only through this short reached interval, a prefix of H_n, not
+through the entire large H_n. Viscosity is fixed and H_n varies. A
+time-amplitude normalization can fix H while changing viscosity; the
+construction makes no claim with both fixed. Fixed-torus covering also
+changes original Z0 and cannot discard that credit.
+
+This refutes the specified pointwise price and monotonicity of W, not a
+uniform original-data cap for W or the weaker integrated B_gen target.
+Earlier expenditure and the original large reserve remain available.
+There is no infinite renewal, physical enstrophy growth, whole-space
+realization, imported forced-collapse embedding or singularity here.
+
+### A bounded prediction age with its renewal fee retained
+
+Instead of weighting a local forecast by the entire remaining horizon,
+fix one positive age theta from the ORIGINAL datum and viscosity.
+For example, when `Z0>0`, take `theta=nu^3/Z0^2`; the mean-zero zero-curl
+case is the zero fluid. This is not an adaptive future-dependent cutoff.
+Retain the same full physical sigma, pressure and mixed term, and set
+
+~~~text
+psi=omega+theta sigma, chi=theta sigma, Y=psi+chi,
+Rtheta=int(|psi|^2+|chi|^2)>=Z/2,
+Phi_theta=-2theta int Y.Pomega-4nu theta int Y.M.
+~~~
+
+The complete fixed-age material equations are
+`Lpsi=sigma-theta(Pomega+2nu M)` and
+`Lchi=-theta(Pomega+2nu M)`. Consequently
+
+~~~text
+Rtheta'+2nu Dtheta+Z/theta=Rtheta/theta+Phi_theta,         (LHF9)
+2int psi.chi=(Rtheta-Z).
+~~~
+
+The positive `Rtheta/theta` is the exact continuous renewal fee. The
+old `tau'=-1` damping cannot be reused for a fixed age. The already proved
+original-heat estimate applies with tau replaced by theta. Put
+
+~~~text
+a_h,theta=2theta||Hess p_h||op,infinity
+                        +4nu theta A3+32nu theta^2 A2^2,
+beta_theta=exp(-int_0^t(a_h,theta+1/theta)),
+B_H=H[1/theta+8theta A0(0)A2(0)+4nu theta A3(0)
+                                           +32nu theta^2 A2(0)^2].
+~~~
+
+All these parameters are finite from the full original smooth datum on
+the stated settings. The new sufficient PHYSICAL price is
+
+~~~text
+Phi_theta<=nu Dtheta+(a_h,theta+kappa0 Z)Rtheta
+                      at EVERY same-datum prefix/time.  (LHF10, OPEN)
+~~~
+
+If LHF10 is proved, the same original energy weight satisfies
+
+~~~text
+[exp(kappa0 E/(2nu)) beta_theta Rtheta]'
+ <=-exp(kappa0 E/(2nu)) beta_theta[nu Dtheta+Z/theta],
+Z(t)<=2exp(B_H+kappa0 E0/(2nu))Rtheta(0).                 (LHF11)
+~~~
+
+This cap feeds the existing whole-space and periodic order-one consumers,
+with their original all-prefix quantifiers and native period conversions.
+It uses no future regularity or norm. All resources remain continuous
+through a seam; no bank, original datum or expenditure is reset.
+LHF10 is the unpaid analytic implication, not a new certified consumer.
+
+For LHF4, `theta_n alpha_n->0`; its normalized new price tends to
+`-Pal(W(s))<0`. Thus this particular long-horizon artifact is absent.
+That test is not a proof of LHF10 for arbitrary evolving geometry,
+interacting parents or forward scale transfer. No directional, stochastic
+or renewal gain at the missing critical power has been established.
+Altered evolutions still carry their actual equation residuals; the
+energy identity alone does not supply the proposed NS-specific price.
+
+~~~sh
+python3 lean/navier-stokes/labs/forecast_horizon_obstruction.py
 ~~~

@@ -241,8 +241,19 @@ descendant. After the original heat field has cooled, pressure drives
 positive forecast expenditure and enstrophy growth. This refutes a
 pointwise nonpositive-expenditure rule with the heat credits retained.
 It does not refute an integrated original allowance. Retaining the older
-original-energy credit pays this particular late test; its full physical
-inequality for arbitrary histories remains open.
+original-energy credit pays this particular late test. A separate
+[long-horizon test](labs/README.md#long-horizon-forecasts-can-overcharge-a-decaying-descendant)
+refutes that pointwise price on reached weak descendants, with the full
+original credit retained. The physical enstrophy decreases there: the
+growth comes from overlap in the nonlinear forecast, magnified by its
+long prediction time. No integrated original allowance is refuted.
+
+A fixed original prediction age removes this particular artifact. Its
+complete physical equation includes a continuous renewal fee `R/theta`;
+that fee cannot be omitted when replacing the remaining-horizon clock.
+The resulting original-data continuation cap is conditional on a new
+full-history pressure and mixed-diffusion price. That physical estimate
+remains open on both domains; the algebra supplies no critical power gain.
 
 ## Caloric forecast, latent feedback and the open history estimate
 
