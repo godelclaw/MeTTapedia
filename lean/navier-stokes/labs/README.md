@@ -90286,3 +90286,213 @@ not establish that estimate.
 ~~~sh
 python3 lean/navier-stokes/labs/passive_pressure_weight.py
 ~~~
+
+
+## Generated pressure at an actual running maximum
+
+[`record_pressure_renewal.py`](record_pressure_renewal.py) checks an exact
+parent-phase construction for which newly generated pressure reinforces
+an actual new global vorticity maximum. The logarithm of the physical
+sampled multiplier first falls below zero, then becomes positive on the
+same actual positive-viscosity unforced history. Its original pressure is zero, so
+the preceding initial-pressure reference vanishes.
+
+This is an analytic periodic local-history adversary supported by exact
+algebra. The PDE interval, running-maximum argument, vanishing-
+viscosity transfer and stochastic identification are not new Lean proofs.
+It supplies no arbitrary-data bound or positive critical power gain.
+The pressure--direction coupling is classical; see
+[Galanti--Gibbon--Heritage](https://arxiv.org/abs/chao-dyn/9709003) and
+[Gibbon--Holm--Kerr--Roulstone](https://arxiv.org/abs/nlin/0512034).
+No novelty claim for that coupling is made here.
+
+### A maximal local derivative with an adverse nonlocal phase
+
+Set eta=1/100, `T3(s)=4s^3-3s`, and
+
+~~~text
+F(x)=(99/100)T3(cos^3 x)+(1/100)cos x,
+h(x)=sum_(k=1,3,5,7,9) (d_k/k)sin(kx),
+d1=-859/3200, d3=d5=891/1600, d7=891/6400, d9=99/6400,
+U=(sin y,(1/10)sin z,h(x)).
+~~~
+
+Here h'=F. The identities
+`1-T3(s)^2=(1-s^2)(4s^2-1)^2` and
+
+~~~text
+1-[(1-eta)a+eta c]^2
+ =(1-eta)(1-a^2)+eta(1-c^2)+eta(1-eta)(a-c)^2
+~~~
+
+prove `|F|<=1`, with equality only at x=0 or pi modulo 2pi.
+The small cos x term removes the other Chebyshev extrema. U is smooth,
+mean-zero, divergence-free and genuinely three dimensional:
+`det grad U(0)=1/10`. Its curl and original maximum are
+
+~~~text
+omega0=(-(1/10)cos z,-F(x),-cos y),
+delta0=max |omega0|^2=201/100.
+~~~
+
+The only maxima are the eight half-period points. At the origin the
+squared-curl Hessian is `diag(-1337/25,-2,-1/50)`, strictly negative.
+Nevertheless the signed pressure-resolvent observation is
+
+~~~text
+S=sum_k d_k/(k^2+2)
+ =int_0^infinity exp(-2s)[exp(s partial_x^2)F](0)ds
+ =-3241/211650<0.                                           (RP1)
+~~~
+
+This s is an elliptic Green-operator parameter, not physical future
+fluid time. A local maximum and this signed nonlocal observation need
+not agree.
+
+### The complete pressure is generated internally
+
+For the actual solution V^epsilon with datum U and viscosity epsilon,
+the initial gradient has only the three cyclic entries. Thus its
+canonical pressure p0 is exactly zero everywhere. The entire first
+pressure derivative is
+
+~~~text
+p1=-6(1/10)(-Delta)^(-1)[cos y cos z F(x)],
+P1(0)=Hess p1(0)=(3/5)diag(1-2S,S,S),
+w0=(-1/10,-1,-1),
+w0.P1(0)w0=-107517/8818750<0.                              (RP2)
+~~~
+
+The checker independently derives p1 from the full tensor pressure and
+the differentiated scalar Poisson equation. The same result holds at
+positive viscosity; no force or missing convolution output is supplied.
+The negative directional pressure curvature contributes positively to
+stretching in `LB=-B^2-Hess p`.
+
+### The reached observation remains the global record
+
+Use a common local interval for `0<=epsilon<=epsilon_bar`, obtained from
+the high-Sobolev energy estimate with its nonnegative viscous dissipation.
+The fixed finite-mode datum supplies uniform derivative bounds; choose
+Sobolev order at least 20. No solution to a distant horizon is assumed.
+
+Oddness is preserved by the actual equation and uniqueness. Consequently
+all eight half-period sites remain stagnation points and `grad omega=0`
+there. Their negative squared-curl Hessians persist on a smaller common
+interval. The initial maximum has a strict compactness gap outside their
+neighbourhoods, so all subsequent short-time global maxima remain among
+those sites.
+
+The four even-parity sites have equal values throughout the actual
+history. For an even-parity m, put `t_i=(-1)^m_i` and
+`Q=diag(1,t_y,t_y t_z)`. The whole-field identity
+`U(x+m pi)=Q U(Qx)` extends by NS covariance and uniqueness.
+The four odd-parity sites likewise form one orbit. The complete initial
+squared-vorticity rates are
+
+~~~text
+even parity:  3/5-(111/2)epsilon,
+odd parity:  -3/5-(111/2)epsilon.                           (RP3)
+~~~
+
+Choose epsilon_bar<1/185. Uniform local continuity preserves the positive
+even-parity rate and its advantage over the other orbit. The origin is
+therefore an actual running maximum over space and elapsed time on a
+common short interval, strictly above the original maximum. The current
+contraction `omega.Hess(p)omega` also remains negative there by RP2 and
+uniform Taylor continuity. These claims use actual symmetry and PDE
+continuity, rather than only the finite time jets. No separate component-
+maximum assertion is made.
+
+### The physical logarithmic pressure reward changes sign
+
+Keep the original passive H with `LH=0,H(0)=U`, I=H-V, and
+`n=omega/sqrt(|omega|^2+delta0)`. Since p0=0, the previous reference
+`I_ref=t heat grad p0` is zero and J=I. No higher pressure jet is
+subtracted. The exact original impulse jets are
+`I(0)=I_t(0)=0`, `I_tt(0)=grad p1`.
+
+The physical remainder and its actual backward sampler are
+
+~~~text
+r_J=-2n.(grad I)n-2epsilon|grad omega|^2/(|omega|^2+delta0),
+F^epsilon(t,x)=E_actual exp[2 int_0^t r_J(t-s,X_s)ds],
+dX_s=-V^epsilon(t-s,X_s)ds+sqrt(2epsilon)dW_s.
+~~~
+
+Local direction gradients vanish at the symmetry point. They do not
+vanish along all sampled paths. In particular, at each fixed positive
+epsilon the initial sampled logarithm is
+
+~~~text
+log F^epsilon(t,0)=-(1193396/1675)epsilon^2 t^2
+                                                +O_epsilon(t^3). (RP4)
+~~~
+
+Thus Brownian sampling initially depletes the reward. In the Euler
+limit the origin's trajectory is stationary. Using the complete impulse
+jet instead gives
+
+~~~text
+log F^0(t,0)=Gamma t^3+O(t^4),
+Gamma=71678/35451375>0.                                    (RP5)
+~~~
+
+To pass to positive viscosity, first fix a sufficiently small positive
+tau0 for which the actual running-maximum argument and RP5 both hold.
+Uniform local Euler/NS and passive-transport stability imply convergence
+of the actual r_J coefficients. Comparing
+`L_epsilon F^epsilon=2r_J^epsilon F^epsilon`, initially one, with its
+smooth Euler transport limit gives `F^epsilon -> F^0` on that interval.
+Hence for all sufficiently small positive epsilon,
+`log F^epsilon(tau0,0)>=(Gamma/4)tau0^3>0`.
+The fixed time is chosen before epsilon; the two limits are not interchanged.
+No Taylor extrapolation decides the finite-viscosity sign.
+
+Finally let A be sufficiently large but finite and set
+
+~~~text
+u_A(t,x)=A V^(1/A)(At,x), nu_physical=1,
+delta_A=(201/100)A^2, S_A=tau0/A<1.
+~~~
+
+The entire velocity, pressure, original passive field and sampled noise
+rescale consistently. The r_J time integral is unchanged. Therefore the
+actual unforced viscosity-one solution satisfies
+
+~~~text
+log F_J,A(S_A,0)>0,
+|omega_A(S_A,0)|=max_(0<=s<=S_A,x)|omega_A(s,x)|
+                                      >||omega0,A||infinity. (RP6)
+~~~
+
+For the same fixed datum, the logarithm initially is negative by RP4,
+then becomes positive by S_A. The original pressure reference remains
+zero; a minimal bank for that reference may be zero. Other original
+allowances and previously funded banks remain available.
+
+### What this test rules out
+
+Zero initial pressure, a new global record and zero local direction
+gradient do not force depleting pressure or a nonpositive remaining
+stochastic reward. The nonlocal signed parent phase in RP1 matters.
+This does not refute spatial direction-coherence criteria, a higher
+threshold fixed from the full initial datum, a finite original K_J,
+Ben's complete history mechanism, or regularity.
+
+Every datum has finite energy, decreasing along its actual unforced
+prefix. Energy and higher norms grow across the large-amplitude family.
+There is one reached sign-changing episode, with no restarted parent,
+not infinitely many renewals or a singularity. No whole-space analogue,
+optimized numerical A0 or tau0 is claimed. A=100 certifies only the
+positive initial record tangent, not the positive sampled multiplier.
+All generated modes are retained; the original Fourier family is not
+assumed invariant.
+
+The remaining task is a finite original-data payment for subsequent
+nonlocal pressure history. Another original Taylor subtraction or a
+local favorable-sign assumption does not provide that payment.
+
+~~~sh
+python3 lean/navier-stokes/labs/record_pressure_renewal.py
+~~~

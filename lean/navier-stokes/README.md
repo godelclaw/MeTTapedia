@@ -190,6 +190,17 @@ estimate. A fixed original-pressure comparison pays its prepared first
 activation on every prefix with an explicit original allowance; the
 remaining signed stochastic pressure history is still open.
 
+An [actual record-maximum adversary](labs/README.md#generated-pressure-at-an-actual-running-maximum)
+now reaches reinforcing pressure after an exactly zero original pressure.
+The observation is a running global vorticity maximum, rather than a
+selected smaller peak. The logarithm of its physical stochastic pressure
+multiplier starts negative from diffusion and later becomes positive on
+the same unforced viscosity-one history. A signed nonlocal parent phase explains the
+reversal. This defeats automatic local depletion at a new record; it
+leaves a larger full-datum threshold and finite original history payment
+available. The PDE and stochastic transfer are analytic, not new Lean
+certification or an infinite-renewal construction.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial
