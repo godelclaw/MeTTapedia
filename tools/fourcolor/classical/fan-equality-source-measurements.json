@@ -1,0 +1,101 @@
+{
+  "status": "KERNEL_CHECKED_SOURCE_GEOMETRY_OBSTRUCTION",
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "native_code_generation": false,
+  "compiler_options": [
+    "-Dpp.unicode.fun=true",
+    "-DautoImplicit=false",
+    "-DrelaxedAutoImplicit=false",
+    "-Dweak.linter.mathlibStandardSet=true",
+    "-DmaxSynthPendingDepth=3"
+  ],
+  "checked_modules": [
+    {
+      "module": "MettapediaFourColor.GraphSphericalEdgeBound",
+      "source_sha256": "2dc0b101e54f6b362714ecff393d6cf8b0ac5a3cb87cc0498f9e31ed096d5130",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.197,
+      "olean_bytes": 280568,
+      "olean_sha256": "8fcdf460930a7f427a94e582f825737c3f7a2e0b1f0a6d6afc3d20b30e778f67"
+    },
+    {
+      "module": "MettapediaFourColor.FanEqualitySourceGeometry",
+      "source_sha256": "389a0c59b71c724869d8228652ef4d5c41e5f1dc7a0225d3ff6d33c17fc1b359",
+      "exit_code": 0,
+      "frontend_wall_seconds": 162.473,
+      "olean_bytes": 1021600,
+      "olean_sha256": "056b69a8ed912186b7da9d5a9f929b6a115e463fcd252773f05e80aff74675b7"
+    },
+    {
+      "module": "MettapediaFourColor.FanEqualitySourceGeometryAudit",
+      "source_sha256": "1065fcd0d2a741b69d2333b8ffcfe3c6d09249dc2b794d87600323431bc9e8b7",
+      "exit_code": 0,
+      "frontend_wall_seconds": 7.12,
+      "olean_bytes": 3384,
+      "olean_sha256": "3909dc84e9284c5262177497e5745b11d0d7d0a61872921c33efc6972d42bc5e"
+    }
+  ],
+  "dependency_audit": {
+    "roots": 29,
+    "declarations": 11641,
+    "original_configuration_repair_certificates": 0,
+    "complete_theorem_used": false,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "program_replay": {
+    "status": "EXACT_QUOTIENT_SOURCE_OBSTRUCTION",
+    "counts": {
+      "target": {
+        "vertices": 27,
+        "edges": 75,
+        "darts": 150
+      },
+      "auxiliary": {
+        "vertices": 27,
+        "edges": 75,
+        "darts": 150
+      },
+      "native": {
+        "vertices": 26,
+        "edges": 72,
+        "darts": 144
+      },
+      "released": {
+        "vertices": 25,
+        "edges": 69,
+        "darts": 138
+      },
+      "direct": {
+        "vertices": 25,
+        "edges": 70,
+        "darts": 140
+      },
+      "control": {
+        "vertices": 24,
+        "edges": 67,
+        "darts": 134
+      }
+    },
+    "same_complete_field": true,
+    "contracted_source_not_target_proper": true,
+    "released_rotation_spherical": true,
+    "k33_paths_checked": 9,
+    "fan_reducibility_refuted": false,
+    "additional_certificates_removed": 0,
+    "source_sha256": "389a0c59b71c724869d8228652ef4d5c41e5f1dc7a0225d3ff6d33c17fc1b359",
+    "fixture_sha256": "4bcc7438a9d721377ad5ed14df47fc25fd6f4841cd3f098cc4c56c3857bff2d4"
+  },
+  "auditor_sha256": "0ebffbf6e1e5e2598da0f5f9d2852f4f89a95c68737169f270af268da2a8b2d4",
+  "scope": "The additional equality quotient cannot retain the new hub-ear edge as an ordinary planar source. This does not refute fan reducibility, prove a trapped exterior or establish a sufficient richer interface.",
+  "complete_assembly_unchanged": {
+    "coverage_entries": 633,
+    "original_certificates": 533,
+    "rules": 32,
+    "additional_certificates_removed": 0
+  },
+  "replay_command": "python3 tools/fourcolor/classical/audit_fan_equality_source.py"
+}

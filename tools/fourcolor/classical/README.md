@@ -7753,6 +7753,67 @@ python3 tools/fourcolor/classical/measure_strip_fan_leverage.py \
   --output LEVERAGE_OUTPUT --hypothetical-replay
 ```
 
+## A fan equality constraint is not automatically a planar edge
+
+The [equal-branch fixture](fan-equality-source-fixture.json) tests one
+specific proposed source construction for growing a fan. It contains an
+actual spherical triangulation of minimum degree five, with an F(8,1)
+fan. A complete field identifies precisely its prescribed marked edge.
+The native contraction is planar and carries the factored proper field.
+The original target is still improper at that marked edge, so this is not
+an example that has already finished the repair.
+
+The field also identifies the old boundary endpoints. Identifying these
+in the target while keeping the new hub-ear edge gives 25 vertices and
+70 edges. A spherical simple graph on 25 vertices has at most 69 edges.
+Thus this additional quotient cannot serve as an ordinary planar source,
+even though its factored complete field is proper.
+
+Releasing the new edge and restoring the old edge before taking the
+quotient gives a spherical graph on the same 25 vertex classes, with
+69 edges and the same field. The new inequality would have to be kept
+as interface information; an ordinary colouring of the released graph
+does not impose it. No sufficiency of this richer interface is asserted.
+
+| Graph | Vertices | Edges | Result |
+|---|---:|---:|---|
+| Target and flipped auxiliary | 27 | 75 | Spherical |
+| Native marked-edge quotient | 26 | 72 | Spherical, properly coloured |
+| Additional equality, new edge retained | 25 | 70 | Nonplanar, properly coloured |
+| Additional equality, new edge released | 25 | 69 | Spherical, same colouring |
+| Ordinary-fan control quotient | 24 | 67 | Nonplanar; bound is 66 |
+
+`GraphSphericalEdgeBound` derives the edge budget from Euler and a shared
+injection of three distinct darts into each face orbit. The consumer in
+`FanEqualitySourceGeometry` rules out every cyclic spherical rotation of
+the offending quotients. The source field, exact quotient maps, spherical
+rotations and strict actual dart comparisons are checked separately.
+`FanEqualitySourceGeometryAudit` forbids the complete theorem and every
+original configuration repair certificate.
+The [checked receipt](fan-equality-source-measurements.json) records the
+source and object hashes, fresh frontend costs and the dependency audit.
+The finite consumer takes about 163 seconds; later uses apply its theorem
+without repeating the construction search.
+
+The independent program replay verifies the complete stars, prescribed
+fan degrees, shared field, exact quotient adjacency and a subdivision of
+K3,3. These are small physical geometry and field data, not a table of
+colouring answers. This result refutes the specified planar-source step;
+it does not refute fan reducibility or supply a trapped exterior. The
+complete-proof ledger is unchanged by this control.
+
+```sh
+python3 tools/fourcolor/classical/audit_fan_equality_source.py
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --reference-artifacts "$FOURCOLOR_REFERENCE_ARTIFACTS" \
+  --package lean/fourcolor-classical \
+  --output lean/fourcolor-classical/.lake/fan-equality-source \
+  --library-output lean/fourcolor-classical/.lake/build/lib/lean \
+  --modules GraphSphericalEdgeBound FanEqualitySourceGeometry \
+    FanEqualitySourceGeometryAudit
+```
+
 ## Prescribed-degree sharing inside an embedded skeleton
 
 The complete endpoint `FourColor.SkeletonComplete.colorable_of_planeDrawing`
