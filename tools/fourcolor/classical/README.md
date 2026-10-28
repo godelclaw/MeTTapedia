@@ -1,12 +1,12 @@
 # Classical Four Colour sources and compression baseline
 
 The current [skeleton-degree assembly](../../../lean/fourcolor-classical/MettapediaFourColor/SkeletonComplete.lean)
-is unconditional and uses **563 original configuration certificates**.
-Sixty-five configurations now share retained base repairs through one
-boundary-triangle law. The six aligned classes contain 139 members and
-retain 74 original certificates. Their respective sizes are 33, 25, 24,
-22, 20 and 15; their retained bases number 19, 10, 11, 15, 13 and 6. The existing wheel and
-four diamond replacements remain. The
+is unconditional and uses **557 original configuration certificates**.
+Seventy-one configurations now share retained base repairs through one
+boundary-triangle law. The seven aligned classes contain 153 members and
+retain 82 original certificates. Their respective sizes are 33, 25, 24,
+22, 20, 15 and 14; their retained bases number 19, 10, 11, 15, 13, 6 and 8.
+The existing wheel and four diamond replacements remain. The
 [audit and measurements](skeleton-degree-assembly-measurements.json) record
 the exact difference from the preserved 628-certificate wheel assembly.
 Coverage remains 633 configurations and 32 rules. Shared reconstruction
@@ -7757,12 +7757,12 @@ python3 tools/fourcolor/classical/measure_strip_fan_leverage.py \
 ## Prescribed-degree sharing inside an embedded skeleton
 
 The complete endpoint `FourColor.SkeletonComplete.colorable_of_planeDrawing`
-retains **633 coverage entries / 563 original certificates / 32 rules**.
+retains **633 coverage entries / 557 original certificates / 32 rules**.
 Its dependency audit compares all four complete endpoints with the preceding
-wheel assembly: exactly sixty-five original repair dependencies disappear,
-and no new original certificate enters. The six aligned skeleton classes
-retain 74 original certificates for 139 members, with one shared law supplying
-the other sixty-five. The earlier wheel assembly is retained.
+wheel assembly: exactly seventy-one original repair dependencies disappear,
+and no new original certificate enters. The seven aligned skeleton classes
+retain 82 original certificates for 153 members, with one shared law supplying
+the other seventy-one. The earlier wheel assembly is retained.
 
 The shared law is contraction repair under boundary-triangle descent.
 Deleting a boundary edge and inserting a vertex adjacent to its two ends and
@@ -7946,7 +7946,30 @@ the native decoder. This does not refute R055's own reducer or other
 operations. These are C-repairs for the classical occurrence consumer;
 the unbounded strip D-reducibility theorem is not asserted.
 
-The retained sets of 19, 10, 11, 15, 13 and 6 certificates are not proved minimal.
+The R101 eight-vertex core supplies a seventh prescribed-degree family.
+Six native repairs share three retained original generators:
+
+| Derived member | Retained original generator |
+|---|---|
+| R101, R362, R377 | R394 |
+| R413, R556 | R558 |
+| R420 | R447 |
+
+R362 consumes the R377 contract transported from R394, preserving one
+complete field and exterior through both triangles. R413 uses the same
+reflection law as the earlier families. The audit forbids all six lower
+original repairs, including R377's independent certificate. Actual degree
+counts and interior status are checked for ten decoded native maps.
+
+The fourteen-member class retains eight original certificates: R180,
+R185, R360, R394, R444, R447, R454 and R558. The attempted R394 inheritance
+for R360 forces vertices 0 and 1 equal through vertex 17, although the
+edge between them must remain proper. Lean proves the exact selected
+assignment type empty and its native decoder rejected. This excludes
+that fixed inherited contract, not R360 itself or alternative reducers.
+
+The retained sets of 19, 10, 11, 15, 13, 6 and 8 certificates are not
+proved minimal.
 Unrestricted coordinate monotonicity, a single base per skeleton, and the
 uniform capped-strip law remain unproved. The shared repair primitive is
 boundary-triangle descent; reflection supplies its ordered-interface
@@ -7983,5 +8006,6 @@ python3 tools/fourcolor/classical/replay_family.py \
     ReflectionSkeletonInputs ReflectionSkeletonRepair ReflectionSkeletonRepairAudit \
     SkeletonAlignedInputs SkeletonAlignedRepair SkeletonAlignedRepairAudit \
     R017DegreeInputs R017DegreeRepair R017DegreeRepairAudit \
+    R101DegreeInputs R101DegreeRepair R101DegreeRepairAudit \
     SkeletonCatalogueResidual SkeletonCatalogueSound SkeletonComplete SkeletonCompleteAudit
 ```
