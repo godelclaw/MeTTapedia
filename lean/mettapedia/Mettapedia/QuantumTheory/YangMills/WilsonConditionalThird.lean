@@ -1,3 +1,4 @@
+import Mettapedia.Analysis.HilbertNormJets
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalFluctuations
 import Mettapedia.QuantumTheory.YangMills.WilsonCumulantVariance
 
@@ -7,8 +8,8 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCumulantVariance
 Independent rooted coordinates keep each fine link constant or a single
 ordered exponential times its fixed unitary background. Local jet bounds
 retain this order and the actual radial kernel normalization. The finite
-quaternion-norm jet budget is selected on one fixed annulus, before any
-lattice, coupling or retained background.
+quaternion-norm jet budget is the numerical constant `3072` on one fixed
+annulus, before any lattice, coupling or retained background.
 -/
 
 set_option autoImplicit false
@@ -35,47 +36,14 @@ open WilsonConditionalCenter (logFactor logFactor_depends hamiltonian_eq_factors
 local instance quaternionRealStarModule : StarModule ℝ ℍ where
   star_smul r q := by simpa only [star_trivial] using Quaternion.star_smul r q
 
-private lemma exists_normJetBudget : ∃ C : ℝ, 1 ≤ C ∧
-    ∀ (k : ℕ), k ≤ 3 → ∀ q : ℍ, (1/2:ℝ) ≤ ‖q‖ → ‖q‖ ≤ 1 →
-      ‖iteratedFDeriv ℝ k (fun a : ℍ => ‖a‖) q‖ ≤ C := by
-  let K := Metric.closedBall (0 : ℍ) 1 \ Metric.ball 0 (1/2)
-  let S : Set ℍ := {q | q ≠ 0}
-  have hS : IsOpen S := isClosed_singleton.isOpen_compl
-  have hK : IsCompact K := (isCompact_closedBall (0 : ℍ) 1).diff Metric.isOpen_ball
-  have hKS : K ⊆ S := by
-    intro q hq hzero
-    subst q
-    norm_num [K] at hq
-  have hN : ContDiffOn ℝ ω (fun a : ℍ => ‖a‖) S := by
-    intro q hq
-    exact (contDiffAt_norm ℝ hq).contDiffWithinAt
-  have hc (k : Fin 4) : ContinuousOn (iteratedFDeriv ℝ k.val (fun a : ℍ => ‖a‖)) K := by
-    have hh := hN.continuousOn_iteratedFDerivWithin (m := k.val) (by simp) hS.uniqueDiffOn
-    have hs : ContinuousOn (iteratedFDeriv ℝ k.val (fun a : ℍ => ‖a‖)) S := by
-      apply hh.congr
-      intro q hq
-      exact (iteratedFDerivWithin_of_isOpen k.val hS hq).symm
-    exact hs.mono hKS
-  choose C hC using (fun k : Fin 4 => hK.exists_bound_of_continuousOn (hc k))
-  refine ⟨max 1 (∑ k : Fin 4,|C k|),le_max_left _ _,?_⟩
-  intro k hk q hhalf hone
-  have hq : q ∈ K := by
-    constructor
-    · simpa only [Metric.mem_closedBall,dist_zero_right] using hone
-    · simpa only [Metric.mem_ball,dist_zero_right,not_lt] using hhalf
-  have hi : (⟨k,by omega⟩ : Fin 4) ∈ (univ : Finset (Fin 4)) := mem_univ _
-  exact (hC ⟨k,by omega⟩ q hq).trans ((le_abs_self _).trans
-    ((single_le_sum (fun i (_ : i ∈ (univ : Finset (Fin 4))) => abs_nonneg (C i)) hi).trans
-      (le_max_right _ _)))
+def normJetBudget : ℝ := 3072
 
-def normJetBudget : ℝ := Classical.choose exists_normJetBudget
-
-lemma normJetBudget_one_le : 1 ≤ normJetBudget := (Classical.choose_spec exists_normJetBudget).1
+lemma normJetBudget_one_le : 1 ≤ normJetBudget := by norm_num [normJetBudget]
 
 lemma normJetBudget_bound (k : ℕ) (hk : k ≤ 3) (q : ℍ)
     (hhalf : (1/2:ℝ) ≤ ‖q‖) (hone : ‖q‖ ≤ 1) :
     ‖iteratedFDeriv ℝ k (fun a : ℍ => ‖a‖) q‖ ≤ normJetBudget :=
-  (Classical.choose_spec exists_normJetBudget).2 k hk q hhalf hone
+  Mettapedia.Analysis.HilbertNormJets.norm_jet_annulus_bound q hhalf hone k hk
 
 private def JetBoundAt {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : E → ℍ) (x : E) (L : ℝ) : Prop :=
@@ -364,16 +332,31 @@ theorem kernel_jet_bound {s : ℝ} (hs : 0 ≤ s) (v : SU2) (q : ℍ)
   have hR := radialJetBudget_pos
   nlinarith only [hM,hR,hs,mul_nonneg hs (mul_nonneg hR.le (pow_nonneg (by linarith only [hM]) 3))]
 
-private lemma scalar_potential_third {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+private lemma scalar_potential_jet {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : E → ℍ) (hf : ContDiff ℝ ω f) (x : E) {C : ℝ}
-    (hC : ‖iteratedFDeriv ℝ 3 f x‖ ≤ C) :
-    ‖iteratedFDeriv ℝ 3 (fun y => 1-realCLM (f y)) x‖ ≤ C := by
-  change ‖iteratedFDeriv ℝ 3 ((fun _ : E => (1:ℝ))-(realCLM ∘ f)) x‖ ≤ C
+    {k : ℕ} (hk : k ≠ 0) (hC : ‖iteratedFDeriv ℝ k f x‖ ≤ C) :
+    ‖iteratedFDeriv ℝ k (fun y => 1-realCLM (f y)) x‖ ≤ C := by
+  change ‖iteratedFDeriv ℝ k ((fun _ : E => (1:ℝ))-(realCLM ∘ f)) x‖ ≤ C
   rw [iteratedFDeriv_sub_apply contDiffAt_const ((realCLM.contDiff.comp hf).of_le (by simp)).contDiffAt,
-    iteratedFDeriv_const_of_ne (by decide : (3:ℕ) ≠ 0),Pi.zero_apply,zero_sub,norm_neg]
-  have h := realCLM.norm_iteratedFDeriv_comp_left (x := x) hf.contDiffAt (by simp : (3:ℕ∞ω) ≤ ω)
+    iteratedFDeriv_const_of_ne hk,Pi.zero_apply,zero_sub,norm_neg]
+  have h := realCLM.norm_iteratedFDeriv_comp_left (x := x) hf.contDiffAt (by simp : (k:ℕ∞ω) ≤ ω)
   exact h.trans ((mul_le_mul_of_nonneg_right norm_realCLM_le (norm_nonneg _)).trans
     ((one_mul _).le.trans hC))
+
+/-- Actual Wilson plaquette jets in the independent rooted chart. The
+observable is the existing physical fine plaquette mark. -/
+theorem finePlaquetteMark_jet_bound (n : ℕ) (V : Field n) (B : Tangent n)
+    (hB : ∀ i,‖B i‖ ≤ 1) (p : Plaquette 4 (doubleIndex n)) (k : ℕ) (hk : k ≠ 0) :
+    ‖iteratedFDeriv ℝ k (fun X : Tangent n => finePlaquetteMark n 0 V p X) B‖ ≤ 12^k := by
+  let q (X : Tangent n) := quaternion (holonomy (fun i => rootedChart n V X (linkAt p i)))
+  have hq := jet_root_plaquette n V B hB p
+  have he : (fun X : Tangent n => finePlaquetteMark n 0 V p X) =
+      (fun X : Tangent n => 1-realCLM (q X)) := by
+    funext X
+    change SU2WilsonBlockIntegration.potential (holonomy (fun i => rootedChart n V X (linkAt p i))) = _
+    rw [SU2WilsonBlockIntegration.Thermal.potential_eq,scalar_eq_quaternion_re,realCLM_apply]
+  rw [he]
+  exact scalar_potential_jet q hq.1 B hk (hq.2 k)
 
 lemma analytic_logFactor (n : ℕ) (β α : ℝ) (V : Field n) (f : FactorIndex n 0) :
     ContDiff ℝ ω (logFactor n β α V f) := by
@@ -422,7 +405,7 @@ theorem factor_third_bound (n : ℕ) {α β : ℝ} (hα0 : 0 ≤ α) (hα8 : α 
         β • iteratedFDeriv ℝ 3 (fun A : Tangent n => 1-realCLM (q A)) B := by
       simpa only [smul_eq_mul] using iteratedFDeriv_const_smul_apply' (a := β) hc
     rw [hs,norm_smul,Real.norm_eq_abs,abs_of_nonneg hβ0]
-    have hh := scalar_potential_third q hq.1 B (hq.2 3)
+    have hh := scalar_potential_jet q hq.1 B (k := 3) (by decide) (hq.2 3)
     apply (mul_le_mul_of_nonneg_left hh hβ0).trans
     unfold factorThirdBudget
     have hk := kernelJetBudget_pos
@@ -536,6 +519,70 @@ theorem factor_third_local (n : ℕ) {α β : ℝ} (hα0 : 0 ≤ α) (hα8 : α 
       exact mul_le_mul hp hpc (norm_nonneg _) (Finset.sum_nonneg (fun _ _ => sq_nonneg _))
     _ = _ := by ring
 
+/-- The second response of the actual Wilson mark uses squared
+fluctuations on its declared support. -/
+theorem finePlaquetteMark_hessian_local (n : ℕ) (V : Field n) (B A : Tangent n)
+    (hB : ∀ i,‖B i‖ ≤ 1) (p : Plaquette 4 (doubleIndex n)) :
+    |iteratedFDeriv ℝ 2 (fun X : Tangent n => finePlaquetteMark n 0 V p X) B ![A,A]| ≤
+      144*(∑ i ∈ factorSupport n 0 (.inl p),‖A i‖^2) := by
+  let S : Finset (RootIndex n) := factorSupport n 0 (.inl p)
+  let P := projectSupport n S
+  let F : Tangent n → ℝ := finePlaquetteMark n 0 V p
+  have hdep : _root_.DependsOn F {i : RootIndex n | i ∈ S} := by
+    have hh := logFactor_depends n 1 0 V (.inl p)
+    rw [WilsonConditionalCenter.logFactor_finePlaquetteMark] at hh
+    exact hh
+  have he : F = F ∘ P := by
+    funext X
+    apply hdep
+    intro i hi
+    change i ∈ S at hi
+    change X i=projectSupport n S X i
+    simp only [projectSupport_apply,hi,ite_true]
+  have hd : iteratedFDeriv ℝ 2 F B =
+      (iteratedFDeriv ℝ 2 F (P B)).compContinuousLinearMap (fun _ => P) := by
+    calc
+      _ = iteratedFDeriv ℝ 2 (F ∘ P) B := congrArg (fun g => iteratedFDeriv ℝ 2 g B) he
+      _ = _ := P.iteratedFDeriv_comp_right (contDiff_finePlaquetteMark n 0 V p) B (by simp)
+  have hPB (i : RootIndex n) : ‖P B i‖ ≤ 1 := by
+    dsimp only [P]
+    rw [projectSupport_apply]
+    split_ifs
+    · exact hB i
+    · norm_num
+  have hjet := finePlaquetteMark_jet_bound n V (P B) hPB p 2 (by decide)
+  norm_num only [pow_succ,pow_zero,mul_one] at hjet
+  change |iteratedFDeriv ℝ 2 F B ![A,A]| ≤ _
+  rw [hd,ContinuousMultilinearMap.compContinuousLinearMap_apply]
+  have hh := (iteratedFDeriv ℝ 2 F (P B)).le_opNorm (fun i : Fin 2 => P (![A,A] i))
+  simp only [Real.norm_eq_abs,Fin.prod_univ_two,Matrix.cons_val_zero,Matrix.cons_val_one] at hh
+  have hp : ‖P A‖*‖P A‖ ≤ ∑ i ∈ S,‖A i‖^2 := by
+    calc
+      _ = ‖P A‖^2 := (sq _).symm
+      _ ≤ _ := projectSupport_square n S A
+  exact hh.trans ((mul_le_mul_of_nonneg_right hjet (by positivity)).trans
+    (mul_le_mul_of_nonneg_left hp (by norm_num : (0:ℝ) ≤ 144)))
+
+/-- A local second-order remainder for the genuine Wilson plaquette
+observable. No quadratic field observable is substituted for it. -/
+theorem finePlaquetteMark_remainder_local (n : ℕ) (V : Field n) (b X : Tangent n)
+    (hb : ∀ i,‖b i‖ ≤ 1) (hX : ∀ i,‖X i‖ ≤ 1) (p : Plaquette 4 (doubleIndex n)) :
+    |finePlaquetteMark n 0 V p X-finePlaquetteMark n 0 V p b-
+      fderiv ℝ (fun X : Tangent n => finePlaquetteMark n 0 V p X) b (X-b)| ≤
+        144*(∑ i ∈ factorSupport n 0 (.inl p),‖X i-b i‖^2) := by
+  let F : Tangent n → ℝ := finePlaquetteMark n 0 V p
+  let K := 144*(∑ i ∈ factorSupport n 0 (.inl p),‖X i-b i‖^2)
+  have hK : 0 ≤ K := by dsimp only [K]; positivity
+  have hseg (t : ℝ) (ht : t ∈ Icc (0:ℝ) 1) (i : RootIndex n) :
+      ‖(b+t • (X-b)) i‖ ≤ 1 :=
+    Mettapedia.ProbabilityTheory.LogConcave.norm_affine_segment_le (hb i) (hX i) ht
+  have hh := Mettapedia.ProbabilityTheory.LocalConvexity.quadratic_taylor_remainder_le F b (X-b) hK
+    (fun _ _ => ((contDiff_finePlaquetteMark n 0 V p).of_le (by simp)).contDiffAt)
+    (fun t ht => by
+      simpa only [F,K,Pi.sub_apply] using
+        finePlaquetteMark_hessian_local n V _ (X-b) (hseg t ht) p)
+  simpa only [F,K,add_sub_cancel] using hh
+
 private lemma haar_root_third (n : ℕ) (i : RootIndex n) (B A C : Tangent n)
     (hB : ‖B i‖ ≤ 1) :
     |iteratedFDeriv ℝ 3 (fun X : Tangent n => haarPotential (X i)) B ![A,A,C]| ≤
@@ -642,7 +689,7 @@ theorem score_remainder_local (n : ℕ) {α β : ℝ} (hα0 : 0 ≤ α) (hα8 : 
     (fun t ht => hamiltonian_third_local n hα0 hα8 hβ V _ (X-b) C (hseg t ht))
   simpa only [add_sub_cancel,Pi.sub_apply] using hh
 
-private lemma factor_support_sum_le (n : ℕ) (a : RootIndex n → ℝ) (ha : ∀ i,0 ≤ a i) :
+lemma factor_support_sum_le (n : ℕ) (a : RootIndex n → ℝ) (ha : ∀ i,0 ≤ a i) :
     (∑ f : FactorIndex n 0,∑ i ∈ factorSupport n 0 f,a i) ≤ 67*∑ i,a i := by
   let S : FactorIndex n 0 → Finset (RootIndex n) := factorSupport n 0
   change (∑ f,∑ i ∈ S f,a i) ≤ _
@@ -726,6 +773,79 @@ private lemma mean_local_form_le (n : ℕ) (μ : Measure (Tangent n))
       exact add_le_add (mul_le_mul_of_nonneg_left hs (by positivity)) le_rfl
     _ = _ := by ring
 
+/-- A local score Taylor estimate and selected second moments give its
+normalized absolute mean remainder under the very same Hamiltonian. -/
+theorem chart_score_remainder_integral_le (n : ℕ) (H : Tangent n → ℝ)
+    (hH : ∀ X,‖X‖ < (1/66:ℝ) → ContDiffAt ℝ 3 H X)
+    (b C : Tangent n) (hb : ‖b‖ ≤ WilsonConditionalKinetic.calibratedRadius)
+    (hstat : fderiv ℝ H b=0) {m a h : ℝ} (hm : 0 ≤ m) (ha : 0 ≤ a) (hh : 0 ≤ h)
+    (hM : ∀ T : Finset (RootIndex n),
+      (∫ X in Metric.closedBall 0 calibratedRadius,(∑ i ∈ T,‖X i-b i‖^2)*Real.exp (-H X)) /
+        (∫ X in Metric.closedBall 0 calibratedRadius,Real.exp (-H X)) ≤ m*(T.card : ℝ))
+    (hTaylor : ∀ X,‖X‖ ≤ calibratedRadius →
+      |fderiv ℝ H X C-fderiv ℝ (fderiv ℝ H) b (X-b) C| ≤
+        a*(∑ f : FactorIndex n 0,(∑ i ∈ factorSupport n 0 f,‖X i-b i‖^2)*
+          (∑ i ∈ factorSupport n 0 f,‖C i‖))+
+        h*(∑ i : RootIndex n,‖X i-b i‖^2*‖C i‖)) :
+    (∫ X in Metric.closedBall 0 calibratedRadius,
+      |fderiv ℝ H X C-fderiv ℝ (fderiv ℝ H) b (X-b) C| * Real.exp (-H X)) /
+        (∫ X in Metric.closedBall 0 calibratedRadius,Real.exp (-H X)) ≤
+          m*(33*67*a+h)*(∑ i : RootIndex n,‖C i‖) := by
+  let K := Metric.closedBall (0 : Tangent n) calibratedRadius
+  let μ := (volume.restrict K).tilted (fun X => -H X)
+  let D (T : Finset (RootIndex n)) (X : Tangent n) := ∑ i ∈ T,‖X i-b i‖^2
+  have hK : IsCompact K := isCompact_closedBall _ _
+  have hmem : ∀ᵐ X ∂μ,X ∈ K :=
+    (tilted_absolutelyContinuous _ _).ae_le (ae_restrict_mem measurableSet_closedBall)
+  have hnorm (X : Tangent n) (hX : X ∈ K) : ‖X‖ ≤ calibratedRadius := by
+    simpa only [K,Metric.mem_closedBall,dist_zero_right] using hX
+  obtain ⟨J,hJ,hJe⟩ := Mettapedia.ProbabilityTheory.LogConcave.exists_contDiff_extension_ball H
+    (r := (calibratedRadius+1/66)/2) (R := 1/66)
+    (by linarith only [calibratedRadius_pos])
+    (by linarith only [WilsonConditionalFluctuations.calibratedRadius_lt_smoothRadius]) hH
+  have he (X : Tangent n) (hX : ‖X‖ ≤ calibratedRadius) : J =ᶠ[𝓝 X] H :=
+    hJe X (hX.trans_lt (by linarith only [WilsonConditionalFluctuations.calibratedRadius_lt_smoothRadius]))
+  let R (X : Tangent n) := fderiv ℝ J X C-fderiv ℝ J b C-fderiv ℝ (fderiv ℝ J) b (X-b) C
+  have hR : Continuous (fun X => |R X|) := by
+    have hd := (hJ.fderiv_right (by norm_num : (2:ℕ∞ω)+1 ≤ 3)).continuous
+    have hs : Continuous (fun X => fderiv ℝ J X C) := hd.clm_apply continuous_const
+    unfold R
+    fun_prop
+  have hReq (X : Tangent n) (hX : X ∈ K) :
+      R X=fderiv ℝ H X C-fderiv ℝ (fderiv ℝ H) b (X-b) C := by
+    dsimp only [R]
+    rw [(he X (hnorm X hX)).fderiv_eq,(he b hb).fderiv_eq,(he b hb).fderiv.fderiv_eq,hstat]
+    simp only [_root_.zero_apply,sub_zero]
+  have hiD (T : Finset (RootIndex n)) : Integrable (D T) μ :=
+    (Mettapedia.ProbabilityTheory.LogConcave.memLp_tilted_compact volume (fun X => -H X)
+      (D T) (by unfold D;fun_prop) hK 1).integrable le_rfl
+  have hmD (T : Finset (RootIndex n)) : (∫ X,D T X ∂μ) ≤ m*(T.card : ℝ) := by
+    rw [Mettapedia.ProbabilityTheory.LogConcave.integral_tilted_neg]
+    exact hM T
+  let L (X : Tangent n) := a*(∑ f : FactorIndex n 0,
+    D (factorSupport n 0 f) X*(∑ i ∈ factorSupport n 0 f,‖C i‖))+
+      h*(∑ i : RootIndex n,‖X i-b i‖^2*‖C i‖)
+  have hL : Continuous L := by unfold L D;fun_prop
+  have hiR : Integrable (fun X => |R X|) μ :=
+    (Mettapedia.ProbabilityTheory.LogConcave.memLp_tilted_compact volume (fun X => -H X)
+      _ hR hK 1).integrable le_rfl
+  have hiL : Integrable L μ :=
+    (Mettapedia.ProbabilityTheory.LogConcave.memLp_tilted_compact volume (fun X => -H X)
+      L hL hK 1).integrable le_rfl
+  have hRL : (∫ X,|R X| ∂μ) ≤ ∫ X,L X ∂μ := by
+    apply integral_mono_ae hiR hiL
+    filter_upwards [hmem] with X hX
+    rw [hReq X hX]
+    exact hTaylor X (hnorm X hX)
+  have hfinal := hRL.trans (mean_local_form_le n μ b C hm ha hh hiD hmD)
+  have heq : (∫ X,|R X| ∂μ) = ∫ X,
+      |fderiv ℝ H X C-fderiv ℝ (fderiv ℝ H) b (X-b) C| ∂μ := by
+    apply integral_congr_ae
+    filter_upwards [hmem] with X hX
+    rw [hReq X hX]
+  rw [heq,Mettapedia.ProbabilityTheory.LogConcave.integral_tilted_neg] at hfinal
+  exact hfinal
+
 /-- At the actual stationary minimum of the normalized regular conditional
 law, the nonlinear score remainder has an absolute first moment bounded
 by a counting-sum norm of the test direction. Constants precede the
@@ -758,70 +878,23 @@ theorem exists_centered_score_remainders (p : ℝ) (hp : 0 ≤ p) {β α : ℝ}
   refine ⟨b,hb,hb2,hstat,hmin,hM,?_⟩
   intro C
   let H := hamiltonian n β α V
-  let K := Metric.closedBall (0 : Tangent n) calibratedRadius
-  let μ := (volume.restrict K).tilted (fun X => -H X)
-  let D (T : Finset (RootIndex n)) (X : Tangent n) := ∑ i ∈ T,‖X i-b i‖^2
-  have hK : IsCompact K := isCompact_closedBall _ _
-  have hmem : ∀ᵐ X ∂μ,X ∈ K :=
-    (tilted_absolutelyContinuous _ _).ae_le (ae_restrict_mem measurableSet_closedBall)
-  have hBi (X : Tangent n) (hX : X ∈ K) (i : RootIndex n) : ‖X i‖ ≤ calibratedRadius :=
-    (norm_le_pi_norm X i).trans (by simpa only [K,Metric.mem_closedBall,dist_zero_right] using hX)
-  have hbsmall (i : RootIndex n) : ‖b i‖ ≤ (1/66:ℝ) :=
-    (hb2 i).trans ((div_le_self calibratedRadius_pos.le (by norm_num : (1:ℝ) ≤ 2)).trans
-      (min_le_left _ _))
   have hβ1 : 1 ≤ β := (le_max_left _ _).trans hβ
   have hβ0 : 0 < β := lt_of_lt_of_le (by norm_num : (0:ℝ)<1) hβ1
+  have hbn : ‖b‖ ≤ calibratedRadius := (pi_norm_le_iff_of_nonneg calibratedRadius_pos.le).mpr
+    (fun i => (hb2 i).trans (div_le_self calibratedRadius_pos.le (by norm_num : (1:ℝ) ≤ 2)))
+  have hbsmall (i : RootIndex n) : ‖b i‖ ≤ (1/66:ℝ) :=
+    ((norm_le_pi_norm b i).trans hbn).trans (min_le_left _ _)
   have hH (X : Tangent n) (hX : ‖X‖ < (1/66:ℝ)) : ContDiffAt ℝ 3 H X :=
     contDiffAt_hamiltonian_three n β α V X (fun i =>
       ((norm_le_pi_norm X i).trans hX.le).trans_lt (by linarith [Real.two_le_pi]))
-  obtain ⟨J,hJ,hJe⟩ := Mettapedia.ProbabilityTheory.LogConcave.exists_contDiff_extension_ball H
-    (r := (calibratedRadius+1/66)/2) (R := 1/66)
-    (by linarith only [calibratedRadius_pos])
-    (by linarith only [WilsonConditionalFluctuations.calibratedRadius_lt_smoothRadius]) hH
-  have he (X : Tangent n) (hX : ‖X‖ ≤ calibratedRadius) : J =ᶠ[𝓝 X] H :=
-    hJe X (hX.trans_lt (by linarith only [WilsonConditionalFluctuations.calibratedRadius_lt_smoothRadius]))
-  have hbn : ‖b‖ ≤ calibratedRadius := (pi_norm_le_iff_of_nonneg calibratedRadius_pos.le).mpr
-    (fun i => (hb2 i).trans (div_le_self calibratedRadius_pos.le (by norm_num : (1:ℝ) ≤ 2)))
-  let R (X : Tangent n) := fderiv ℝ J X C-fderiv ℝ J b C-fderiv ℝ (fderiv ℝ J) b (X-b) C
-  have hR : Continuous (fun X => |R X|) := by
-    have hd := (hJ.fderiv_right (by norm_num : (2:ℕ∞ω)+1 ≤ 3)).continuous
-    have hs : Continuous (fun X => fderiv ℝ J X C) := hd.clm_apply continuous_const
-    unfold R
-    fun_prop
-  have hReq (X : Tangent n) (hX : X ∈ K) :
-      R X = fderiv ℝ H X C-fderiv ℝ (fderiv ℝ H) b (X-b) C := by
-    have hXn : ‖X‖ ≤ calibratedRadius := by simpa only [K,Metric.mem_closedBall,dist_zero_right] using hX
-    dsimp only [R]
-    rw [(he X hXn).fderiv_eq,(he b hbn).fderiv_eq,(he b hbn).fderiv.fderiv_eq,hstat]
-    simp only [_root_.zero_apply,sub_zero]
-  have hiD (T : Finset (RootIndex n)) : Integrable (D T) μ := by
-    apply (Mettapedia.ProbabilityTheory.LogConcave.memLp_tilted_compact volume (fun X => -H X)
-      (D T) (by unfold D; fun_prop) hK 1).integrable le_rfl
-  have hmD (T : Finset (RootIndex n)) : (∫ X,D T X ∂μ) ≤
-      (WilsonConditionalFluctuations.fluctuationEntropy/β)*(T.card : ℝ) := by
-    rw [Mettapedia.ProbabilityTheory.LogConcave.integral_tilted_neg]
-    exact (hM T).trans_eq (by ring)
-  let L (X : Tangent n) := β*factorThirdBudget*(∑ f : FactorIndex n 0,
-    D (factorSupport n 0 f) X*(∑ i ∈ factorSupport n 0 f,‖C i‖))+
-    (2048*Real.exp 3)*(∑ i : RootIndex n,‖X i-b i‖^2*‖C i‖)
-  have hL : Continuous L := by unfold L D; fun_prop
-  have hiR : Integrable (fun X => |R X|) μ :=
-    (Mettapedia.ProbabilityTheory.LogConcave.memLp_tilted_compact volume (fun X => -H X)
-      _ hR hK 1).integrable le_rfl
-  have hiL : Integrable L μ :=
-    (Mettapedia.ProbabilityTheory.LogConcave.memLp_tilted_compact volume (fun X => -H X)
-      L hL hK 1).integrable le_rfl
-  have hRL : (∫ X,|R X| ∂μ) ≤ ∫ X,L X ∂μ := by
-    apply integral_mono_ae hiR hiL
-    filter_upwards [hmem] with X hX
-    rw [hReq X hX]
-    have hr := score_remainder_local n (by linarith only [hα4]) hα8 hβ1 V b X C hbsmall
-      (fun i => (hBi X hX i).trans (min_le_left _ _))
-    simpa only [H,L,D,hstat,_root_.zero_apply,sub_zero,
-      SU2WilsonAveragedRootedHistory.NoiseIndex,SU2WilsonAveragedRootedHistory.noiseIndexFintype] using hr
-  have hmean := mean_local_form_le n μ b C
+  have hh := chart_score_remainder_integral_le n H hH b C hbn hstat
     (div_nonneg WilsonConditionalFluctuations.fluctuationEntropy_pos.le hβ0.le)
-    (mul_nonneg hβ0.le factorThirdBudget_pos.le) (by positivity : 0 ≤ 2048*Real.exp 3) hiD hmD
+    (mul_nonneg hβ0.le factorThirdBudget_pos.le) (by positivity : 0 ≤ 2048*Real.exp 3)
+    (fun T => (hM T).trans_eq (by ring))
+    (fun X hX => by
+      have hr := score_remainder_local n (by linarith only [hα4]) hα8 hβ1 V b X C hbsmall
+        (fun i => ((norm_le_pi_norm X i).trans hX).trans (min_le_left _ _))
+      simpa only [H,hstat,_root_.zero_apply,sub_zero] using hr)
   have hcoef : (WilsonConditionalFluctuations.fluctuationEntropy/β)*
       (33*67*(β*factorThirdBudget)+2048*Real.exp 3) ≤ scoreRemainderBudget := by
     unfold scoreRemainderBudget
@@ -838,15 +911,52 @@ theorem exists_centered_score_remainders (p : ℝ) (hp : 0 ≤ p) {β α : ℝ}
         (mul_nonneg WilsonConditionalFluctuations.fluctuationEntropy_pos.le
           (by positivity : 0 ≤ 2048*Real.exp 3)) hh
     exact add_le_add le_rfl hprod
-  have hfinal := hRL.trans (hmean.trans (mul_le_mul_of_nonneg_right hcoef
-    (Finset.sum_nonneg (fun _ _ => norm_nonneg _))))
-  have heq : (∫ X,|R X| ∂μ) = ∫ X,
-      |fderiv ℝ H X C-fderiv ℝ (fderiv ℝ H) b (X-b) C| ∂μ := by
-    apply integral_congr_ae
-    filter_upwards [hmem] with X hX
-    rw [hReq X hX]
-  rw [heq,Mettapedia.ProbabilityTheory.LogConcave.integral_tilted_neg] at hfinal
-  exact hfinal
+  exact hh.trans (mul_le_mul_of_nonneg_right hcoef (Finset.sum_nonneg (fun _ _ => norm_nonneg _)))
+
+/-- The linearized mean response is paid by the true score and its
+absolute Taylor remainder, under one unchanged chart normalization. -/
+theorem chart_linear_response_le (n : ℕ) (H : Tangent n → ℝ)
+    (hH : ∀ X,‖X‖ < (1/66:ℝ) → ContDiffAt ℝ 1 H X) (b C : Tangent n)
+    (hZ : 0 < ∫ X in Metric.closedBall 0 calibratedRadius,Real.exp (-H X)) {a r : ℝ}
+    (hscore : |∫ X in Metric.closedBall 0 calibratedRadius,fderiv ℝ H X C*Real.exp (-H X)| /
+      (∫ X in Metric.closedBall 0 calibratedRadius,Real.exp (-H X)) ≤ a)
+    (hrem : (∫ X in Metric.closedBall 0 calibratedRadius,
+      |fderiv ℝ H X C-fderiv ℝ (fderiv ℝ H) b (X-b) C| * Real.exp (-H X)) /
+        (∫ X in Metric.closedBall 0 calibratedRadius,Real.exp (-H X)) ≤ r) :
+    |∫ X in Metric.closedBall 0 calibratedRadius,
+      fderiv ℝ (fderiv ℝ H) b (X-b) C*Real.exp (-H X)| /
+        (∫ X in Metric.closedBall 0 calibratedRadius,Real.exp (-H X)) ≤ a+r := by
+  let K := Metric.closedBall (0 : Tangent n) calibratedRadius
+  let Z := ∫ X in K,Real.exp (-H X)
+  let L (X : Tangent n) := fderiv ℝ (fderiv ℝ H) b (X-b) C
+  let R (X : Tangent n) := fderiv ℝ H X C-L X
+  have hc (X : Tangent n) (hX : X ∈ K) : ContDiffAt ℝ 1 H X := hH X
+    ((by simpa only [K,Metric.mem_closedBall,dist_zero_right] using hX : ‖X‖ ≤ calibratedRadius).trans_lt
+      WilsonConditionalFluctuations.calibratedRadius_lt_smoothRadius)
+  have hHc : ContinuousOn H K := fun X hX => (hc X hX).continuousAt.continuousWithinAt
+  have hDc : ContinuousOn (fderiv ℝ H) K := fun X hX =>
+    ((hc X hX).continuousAt_fderiv (by norm_num)).continuousWithinAt
+  have hL : Continuous L := by unfold L;fun_prop
+  have hiL : IntegrableOn (fun X => L X*Real.exp (-H X)) K :=
+    (hL.continuousOn.mul hHc.neg.rexp).integrableOn_compact (isCompact_closedBall _ _)
+  have hiS : IntegrableOn (fun X => fderiv ℝ H X C*Real.exp (-H X)) K :=
+    ((hDc.clm_apply continuousOn_const).mul hHc.neg.rexp).integrableOn_compact (isCompact_closedBall _ _)
+  have he : (∫ X in K,R X*Real.exp (-H X)) =
+      (∫ X in K,fderiv ℝ H X C*Real.exp (-H X))-(∫ X in K,L X*Real.exp (-H X)) := by
+    simp only [R,sub_mul]
+    exact integral_sub hiS hiL
+  have hn : |∫ X in K,R X*Real.exp (-H X)| ≤ ∫ X in K,|R X| * Real.exp (-H X) := by
+    have hh := norm_integral_le_integral_norm (μ := volume.restrict K) (fun X => R X*Real.exp (-H X))
+    simpa only [Real.norm_eq_abs,abs_mul,abs_of_pos (Real.exp_pos _)] using hh
+  calc
+    _ = |(∫ X in K,fderiv ℝ H X C*Real.exp (-H X))-
+        (∫ X in K,R X*Real.exp (-H X))|/Z := by congr 2;linarith only [he]
+    _ ≤ (|∫ X in K,fderiv ℝ H X C*Real.exp (-H X)|+
+        ∫ X in K,|R X| * Real.exp (-H X))/Z :=
+      div_le_div_of_nonneg_right ((abs_sub _ _).trans (add_le_add le_rfl hn)) hZ.le
+    _ = |∫ X in K,fderiv ℝ H X C*Real.exp (-H X)|/Z+
+        (∫ X in K,|R X| * Real.exp (-H X))/Z := add_div _ _ _
+    _ ≤ a+r := add_le_add hscore hrem
 
 def meanScoreBiasBudget : ℝ :=
   WilsonConditionalFluctuations.boundaryScoreBudget+scoreRemainderBudget
@@ -888,46 +998,18 @@ theorem exists_centered_linear_response_bias (p : ℝ) (hp : 0 ≤ p) {β α : �
   obtain ⟨b,hb,hb2,hstat,hmin,hM,hR⟩ := exists_centered_score_remainders p hp hβ hα4 hα8 n V hV
   refine ⟨b,hb,hb2,hstat,hmin,hM,hR,?_⟩
   intro C
-  let H := hamiltonian n β α V
-  let K := Metric.closedBall (0 : Tangent n) calibratedRadius
-  let Z := ∫ X in K,Real.exp (-H X)
-  let L (X : Tangent n) := fderiv ℝ (fderiv ℝ H) b (X-b) C
-  let R (X : Tangent n) := fderiv ℝ H X C-L X
-  have hZ : 0 < Z := WilsonConditionalFluctuations.chart_partition_pos n β α V
-  have hH : ContinuousOn H K := by
-    intro X hX
-    exact (WilsonConditionalCenter.contDiffAt_hamiltonian n β α V X calibratedRadius_pos.le
-      (min_le_left _ _) (fun i => (norm_le_pi_norm X i).trans
-        (by simpa only [K,Metric.mem_closedBall,dist_zero_right] using hX))).continuousAt.continuousWithinAt
-  have hL : Continuous L := by unfold L; fun_prop
-  have hiL : IntegrableOn (fun X => L X*Real.exp (-H X)) K :=
-    (hL.continuousOn.mul hH.neg.rexp).integrableOn_compact (isCompact_closedBall _ _)
-  have hiS : IntegrableOn (fun X => fderiv ℝ H X C*Real.exp (-H X)) K :=
-    WilsonConditionalFluctuations.chart_score_integrable n β α V C
-  have he : (∫ X in K,R X*Real.exp (-H X)) =
-      (∫ X in K,fderiv ℝ H X C*Real.exp (-H X))-(∫ X in K,L X*Real.exp (-H X)) := by
-    simp only [R,sub_mul]
-    exact integral_sub hiS hiL
-  have hn : |∫ X in K,R X*Real.exp (-H X)| ≤ ∫ X in K,|R X| * Real.exp (-H X) := by
-    have hh := norm_integral_le_integral_norm (μ := volume.restrict K) (fun X => R X*Real.exp (-H X))
-    simpa only [Real.norm_eq_abs,abs_mul,abs_of_pos (Real.exp_pos _)] using hh
+  have hH (X : Tangent n) (hX : ‖X‖ < (1/66:ℝ)) :
+      ContDiffAt ℝ 1 (hamiltonian n β α V) X :=
+    (WilsonConditionalCenter.contDiffAt_hamiltonian n β α V X (by norm_num : (0:ℝ) ≤ 1/66)
+      le_rfl (fun i => (norm_le_pi_norm X i).trans hX.le)).of_le (by norm_num)
   have hbn : ‖b‖ ≤ calibratedRadius/2 := (pi_norm_le_iff_of_nonneg
     (div_nonneg calibratedRadius_pos.le (by norm_num : (0:ℝ) ≤ 2))).mpr hb2
   have hlarge : thermalThreshold 4 p ≤ β :=
     (le_max_left _ _).trans ((le_max_right _ _).trans hβ)
   have hS := WilsonConditionalFluctuations.normalized_score_le n hα4 hα8 hp
     ((le_max_left _ _).trans hβ) hlarge V hV b hbn hstat C
-  calc
-    _ = |(∫ X in K,fderiv ℝ H X C*Real.exp (-H X))-
-        (∫ X in K,R X*Real.exp (-H X))|/Z := by congr 2; linarith only [he]
-    _ ≤ (|∫ X in K,fderiv ℝ H X C*Real.exp (-H X)|+
-        ∫ X in K,|R X| * Real.exp (-H X))/Z := by
-      apply div_le_div_of_nonneg_right _ hZ.le
-      exact (abs_sub _ _).trans (add_le_add le_rfl hn)
-    _ = |∫ X in K,fderiv ℝ H X C*Real.exp (-H X)|/Z+
-        (∫ X in K,|R X| * Real.exp (-H X))/Z := add_div _ _ _
-    _ ≤ WilsonConditionalFluctuations.boundaryScoreBudget*(∑ i : RootIndex n,‖C i‖)+
-        scoreRemainderBudget*(∑ i : RootIndex n,‖C i‖) := add_le_add hS (hR C)
-    _ = _ := by unfold meanScoreBiasBudget; ring
+  have hh := chart_linear_response_le n (hamiltonian n β α V) hH b C
+    (WilsonConditionalFluctuations.chart_partition_pos n β α V) hS (hR C)
+  exact hh.trans_eq (by unfold meanScoreBiasBudget;ring)
 
 end Mettapedia.QuantumTheory.YangMills.WilsonConditionalThird

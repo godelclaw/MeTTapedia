@@ -1,5 +1,4 @@
 import Mettapedia.ProbabilityTheory.CompactGibbsLocalization
-import Mettapedia.ProbabilityTheory.ExponentialTiltEntropy
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalCenter
 
 /-!
@@ -69,6 +68,22 @@ lemma chart_partition_pos (n : ℕ) (β α : ℝ) (V : Field n) :
   have := chart_probability n β α V
   exact LogConcave.integral_exp_pos_of_tilted_probability _ (fun A => -hamiltonian n β α V A)
 
+lemma chart_displacement_integrable (n : ℕ) (β α : ℝ) (V : Field n) (b : Tangent n) :
+    Integrable (fun X : Tangent n => X-b)
+      ((volume.restrict (Metric.closedBall (0 : Tangent n) calibratedRadius)).tilted
+        (fun X => -hamiltonian n β α V X)) := by
+  let μ := (volume.restrict (Metric.closedBall (0 : Tangent n) calibratedRadius)).tilted
+    (fun X => -hamiltonian n β α V X)
+  have : IsProbabilityMeasure μ := chart_probability n β α V
+  have hc : Continuous (fun X : Tangent n => X-b) := continuous_id.sub continuous_const
+  apply (integrable_const (calibratedRadius+‖b‖) : Integrable
+    (fun _ : Tangent n => calibratedRadius+‖b‖) μ).mono' hc.aestronglyMeasurable
+  apply (tilted_absolutelyContinuous _ _).ae_le
+  filter_upwards [ae_restrict_mem measurableSet_closedBall] with X hX
+  have hx : ‖X‖ ≤ calibratedRadius := by
+    simpa only [Metric.mem_closedBall,dist_zero_right] using hX
+  exact (norm_sub_le X b).trans (add_le_add hx le_rfl)
+
 lemma chart_score_integrable (n : ℕ) (β α : ℝ) (V : Field n) (C : Tangent n) :
     IntegrableOn (fun A => fderiv ℝ (hamiltonian n β α V) A C*
       Real.exp (-hamiltonian n β α V A)) (Metric.closedBall 0 calibratedRadius) := by
@@ -108,6 +123,36 @@ lemma centered_radial_nonneg (n : ℕ) {α β p : ℝ}
 
 /-- The expected directional score is bounded independently of volume and
 coupling. Its boundary contribution is controlled by two inward centers. -/
+theorem normalized_score_le (n : ℕ) {α β p : ℝ}
+    (hα4 : 4 ≤ α) (hα8 : α ≤ 8) (hp : 0 ≤ p) (hβ : 1 ≤ β)
+    (hlarge : thermalThreshold 4 p ≤ β) (V : Field n)
+    (hV : ∀ q : Plaquette 4 n,
+      ‖quaternion (holonomy (fun i => V (linkAt q i)))-1‖ ≤ p/Real.sqrt β)
+    (b : Tangent n) (hb : ‖b‖ ≤ calibratedRadius/2)
+    (hstation : fderiv ℝ (hamiltonian n β α V) b = 0) (C : Tangent n) :
+    |∫ A in Metric.closedBall 0 calibratedRadius,
+      fderiv ℝ (hamiltonian n β α V) A C*Real.exp (-hamiltonian n β α V A)| /
+      (∫ A in Metric.closedBall 0 calibratedRadius,Real.exp (-hamiltonian n β α V A)) ≤
+        boundaryScoreBudget*(∑ i : RootIndex n,‖C i‖) := by
+  have hH (A : Tangent n) (hA : ‖A‖ < (1/66:ℝ)) :
+      ContDiffAt ℝ 1 (hamiltonian n β α V) A :=
+    (contDiffAt_hamiltonian n β α V A (by norm_num : (0:ℝ) ≤ 1/66) le_rfl
+      (fun i => (norm_le_pi_norm A i).trans hA.le)).of_le (by norm_num)
+  have hs (o i : RootIndex n) : 0 ≤ weight n o i := (Real.exp_pos _).le
+  have hs1 (o i : RootIndex n) : weight n o i ≤ 1 :=
+    Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg
+      (neg_nonpos.mpr centerRate_pos.le) dist_nonneg)
+  have hh := block_normalized_score_le calibratedRadius_pos calibratedRadius_lt_smoothRadius
+    (hamiltonian n β α V) hH b hb (weight n) hs hs1
+    (fun o => by simp only [weight,dist_self,mul_zero,Real.exp_zero]) (centerWeight_mass_le n)
+    (fun o A hA => centered_radial_nonneg n hα4 hα8 hp hβ hlarge V hV b A
+      (hb.trans (by linarith only [calibratedRadius_pos])) hA hstation o)
+    (chart_partition_pos n β α V) C
+  norm_num only [Fintype.card_fin] at hh
+  simpa only [boundaryScoreBudget] using hh
+
+/-- The single-root specialization uses the same actual chart center and
+normalization, with no zero-flux assumption at the finite boundary. -/
 theorem normalized_score_le_at_center (n : ℕ) {α β p : ℝ}
     (hα4 : 4 ≤ α) (hα8 : α ≤ 8) (hp : 0 ≤ p) (hβ : 1 ≤ β)
     (hlarge : thermalThreshold 4 p ≤ β) (V : Field n)
@@ -120,110 +165,13 @@ theorem normalized_score_le_at_center (n : ℕ) {α β p : ℝ}
         fderiv ℝ (hamiltonian n β α V) A (Pi.single o u)*Real.exp (-hamiltonian n β α V A)| /
       (∫ A in Metric.closedBall 0 calibratedRadius,Real.exp (-hamiltonian n β α V A)) ≤
         boundaryScoreBudget := by
-  have hrhalf : 0 < calibratedRadius/2 := div_pos calibratedRadius_pos (by norm_num)
-  let v : Tangent n := (calibratedRadius/2) • Pi.single o u
-  let w (i : RootIndex n) := (weight n o i)^2
-  have hw (i : RootIndex n) : 0 ≤ w i := sq_nonneg _
-  have hw1 (i : RootIndex n) : w i ≤ 1 := by
-    have hs : 0 < weight n o i := Real.exp_pos _
-    have hs1 : weight n o i ≤ 1 := Real.exp_le_one_iff.mpr
-      (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr centerRate_pos.le) dist_nonneg)
-    dsimp only [w]
-    nlinarith only [hs,hs1]
-  have hv : ‖v‖ ≤ calibratedRadius/2 := by
-    dsimp only [v]
-    rw [norm_smul,Real.norm_eq_abs,abs_of_pos hrhalf,Pi.norm_single]
-    nlinarith only [hu,calibratedRadius_pos]
-  have hplus : ‖b+v‖ ≤ calibratedRadius :=
-    (norm_add_le _ _).trans (by linarith only [hb,hv])
-  have hminus : ‖b-v‖ ≤ calibratedRadius :=
-    (norm_sub_le _ _).trans (by linarith only [hb,hv])
-  have hH (A : Tangent n) (hA : ‖A‖ < (1/66 : ℝ)) :
-      ContDiffAt ℝ 1 (hamiltonian n β α V) A :=
-    (contDiffAt_hamiltonian n β α V A (by norm_num : (0:ℝ) ≤ 1/66) le_rfl
-      (fun i => (norm_le_pi_norm A i).trans hA.le)).of_le (by norm_num)
-  have h := block_integral_score_le calibratedRadius_pos calibratedRadius_lt_smoothRadius
-    (hamiltonian n β α V) hH b v hplus hminus w hw hw1
-    (fun A hA => centered_radial_nonneg n hα4 hα8 hp hβ hlarge V hV b A
-      (hb.trans (by linarith only [calibratedRadius_pos])) hA hstation o)
-  have he : LocalConvexity.scale w v = v := by
-    funext i
-    by_cases hi : i=o
-    · subst i
-      simp [v,w,LocalConvexity.scale,weight]
-    · simp [v,w,LocalConvexity.scale,hi]
-  have hx (A : Tangent n) :
-      fderiv ℝ (hamiltonian n β α V) A (LocalConvexity.scale w v)*Real.exp (-hamiltonian n β α V A) =
-      (calibratedRadius/2) * (fderiv ℝ (hamiltonian n β α V) A (Pi.single o u)*
-        Real.exp (-hamiltonian n β α V A)) := by
-    rw [he]
-    dsimp only [v]
-    rw [map_smul,smul_eq_mul]
-    ring
-  simp only [hx,integral_const_mul,abs_mul,abs_of_pos hrhalf,
-    Fintype.card_fin] at h
-  have hz := chart_partition_pos n β α V
-  have ht : ∑ i,w i ≤ centerWeightMass := centerWeight_mass_le n o
-  have hh := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ht (by norm_num : (0:ℝ)≤3)) hz.le
-  have hbnd := h.trans hh
-  unfold boundaryScoreBudget
-  apply (div_le_iff₀ hz).mpr
-  rw [div_mul_eq_mul_div]
-  apply (le_div_iff₀ calibratedRadius_pos).mpr
-  nlinarith only [hbnd]
-
-/-- The expected score is bounded in the counting-sum norm of an arbitrary
-root direction. The finite chart boundary is retained through inward
-compression rather than set to zero. -/
-theorem normalized_score_le (n : ℕ) {α β p : ℝ}
-    (hα4 : 4 ≤ α) (hα8 : α ≤ 8) (hp : 0 ≤ p) (hβ : 1 ≤ β)
-    (hlarge : thermalThreshold 4 p ≤ β) (V : Field n)
-    (hV : ∀ q : Plaquette 4 n,
-      ‖quaternion (holonomy (fun i => V (linkAt q i)))-1‖ ≤ p/Real.sqrt β)
-    (b : Tangent n) (hb : ‖b‖ ≤ calibratedRadius/2)
-    (hstation : fderiv ℝ (hamiltonian n β α V) b = 0) (C : Tangent n) :
-    |∫ A in Metric.closedBall 0 calibratedRadius,
-      fderiv ℝ (hamiltonian n β α V) A C*Real.exp (-hamiltonian n β α V A)| /
-      (∫ A in Metric.closedBall 0 calibratedRadius,Real.exp (-hamiltonian n β α V A)) ≤
-        boundaryScoreBudget*(∑ i : RootIndex n,‖C i‖) := by
-  let H := hamiltonian n β α V
-  let K := Metric.closedBall (0 : Tangent n) calibratedRadius
-  let Z := ∫ A in K,Real.exp (-H A)
-  have hZ : 0 < Z := chart_partition_pos n β α V
-  have hs (i : RootIndex n) :
-      |∫ A in K,fderiv ℝ H A (Pi.single i (C i))*Real.exp (-H A)|/Z ≤
-        boundaryScoreBudget*‖C i‖ := by
-    by_cases hz : C i=0
-    · simp only [hz,Pi.single_zero,map_zero,zero_mul,integral_zero,abs_zero,zero_div,norm_zero,mul_zero,le_refl]
-    · let u := ‖C i‖⁻¹ • C i
-      have hu : ‖u‖ ≤ 1 := (norm_smul_inv_norm (𝕜 := ℝ) hz).le
-      have he : Pi.single i (C i) = ‖C i‖ • (Pi.single i u : Tangent n) := by
-        rw [←Pi.single_smul]
-        congr 1
-        dsimp only [u]
-        rw [smul_smul,mul_inv_cancel₀ (norm_ne_zero_iff.mpr hz),one_smul]
-      have hh := normalized_score_le_at_center n hα4 hα8 hp hβ hlarge V hV b hb hstation i u hu
-      have hx (A : Tangent n) : fderiv ℝ H A (Pi.single i (C i))*Real.exp (-H A) =
-          ‖C i‖*(fderiv ℝ H A (Pi.single i u)*Real.exp (-H A)) := by
-        rw [he,map_smul,smul_eq_mul,mul_assoc]
-      simp only [hx,integral_const_mul,abs_mul,abs_norm,mul_div_assoc]
-      exact (mul_le_mul_of_nonneg_left hh (norm_nonneg _)).trans_eq (mul_comm _ _)
-  have he (A : Tangent n) : fderiv ℝ H A C*Real.exp (-H A) =
-      ∑ i : RootIndex n,fderiv ℝ H A (Pi.single i (C i))*Real.exp (-H A) := by
-    conv_lhs => rw [←Finset.univ_sum_single C]
-    simp only [map_sum,Finset.sum_mul]
-  rw [show (∫ A in K,fderiv ℝ H A C*Real.exp (-H A)) =
-      ∑ i : RootIndex n,∫ A in K,fderiv ℝ H A (Pi.single i (C i))*Real.exp (-H A) from
-    (integral_congr_ae (Filter.Eventually.of_forall he)).trans
-      (integral_finsetSum _ (fun i _ => chart_score_integrable n β α V (Pi.single i (C i))))]
-  calc
-    _ ≤ (∑ i : RootIndex n,
-        |∫ A in K,fderiv ℝ H A (Pi.single i (C i))*Real.exp (-H A)|)/Z :=
-      div_le_div_of_nonneg_right (abs_sum_le_sum_abs _ _) hZ.le
-    _ = ∑ i : RootIndex n,
-        |∫ A in K,fderiv ℝ H A (Pi.single i (C i))*Real.exp (-H A)|/Z := Finset.sum_div _ _ _
-    _ ≤ ∑ i : RootIndex n,boundaryScoreBudget*‖C i‖ := Finset.sum_le_sum (fun i _ => hs i)
-    _ = _ := (Finset.mul_sum _ _ _).symm
+  have hh := normalized_score_le n hα4 hα8 hp hβ hlarge V hV b hb hstation (Pi.single o u)
+  have he : (∑ i : RootIndex n,‖(Pi.single o u : Tangent n) i‖)=‖u‖ := by
+    have hp (i : RootIndex n) : ‖(Pi.single o u : Tangent n) i‖ = if i=o then ‖u‖ else 0 := by
+      by_cases hi : i=o <;> simp [hi]
+    simp only [hp,Finset.sum_ite_eq',Finset.mem_univ,ite_true]
+  rw [he] at hh
+  exact hh.trans (mul_le_of_le_one_right boundaryScoreBudget_pos.le hu)
 
 /-- At the explicit center threshold, the actual regular-chart conditional
 law has local centered quadratic sources. The positive rate and entropy
@@ -298,56 +246,33 @@ theorem exists_centered_second_moments (p : ℝ) (hp : 0 ≤ p) {β α : ℝ}
           (∑ i ∈ T,‖A i-b i‖^2)*Real.exp (-hamiltonian n β α V A)) /
         (∫ A in Metric.closedBall 0 calibratedRadius,Real.exp (-hamiltonian n β α V A)) ≤
           fluctuationEntropy * (T.card : ℝ) / β := by
-  obtain ⟨b,hb,hb2,hstat,hmin,hS⟩ := exists_centered_quadratic_sources p hp hβ hα4 hα8 n V hV
+  obtain ⟨b,hb,hb2,hstat,hmin⟩ := exists_interior_center p hp hβ hα4 hα8 n V hV
   refine ⟨b,hb,hb2,hstat,hmin,?_⟩
   intro T
-  let H := hamiltonian n β α V
-  let K := Metric.closedBall (0 : Tangent n) calibratedRadius
-  let F (A : Tangent n) := ∑ i ∈ T,‖A i-b i‖^2
-  let s := fluctuationRate*β
-  let μ := (volume.restrict K).tilted (fun A => -H A)
-  have hK : IsCompact K := isCompact_closedBall _ _
-  have : IsProbabilityMeasure μ := chart_probability n β α V
-  have hZ : 0 < ∫ A in K,Real.exp (-H A) := chart_partition_pos n β α V
-  have hF : Continuous F := by unfold F; fun_prop
-  have hi : Integrable F μ :=
-    (LogConcave.memLp_tilted_compact volume (fun A => -H A) F hF hK 1).integrable le_rfl
-  have hExp : Continuous (fun A => Real.exp (s*F A)) := (continuous_const.mul hF).rexp
-  have he : Integrable (fun A => Real.exp (s*F A)) μ :=
-    (LogConcave.memLp_tilted_compact volume (fun A => -H A) _ hExp hK 1).integrable le_rfl
-  have hN : (∫ A,Real.exp (s*F A) ∂μ) =
-      (∫ A in K,Real.exp (-H A+s*F A))/(∫ A in K,Real.exp (-H A)) := by
-    dsimp only [μ]
-    rw [LogConcave.integral_tilted_neg]
-    congr 1
-    apply setIntegral_congr_fun hK.measurableSet
-    intro A _
-    dsimp only
-    rw [← Real.exp_add]
-    congr 1
-    ring
-  have hNp : 0 < ∫ A in K,Real.exp (-H A+s*F A) := by
-    have hh := mul_pos (integral_exp_pos he) hZ
-    simpa only [hN,div_mul_cancel₀ _ hZ.ne'] using hh
-  have hm := ExponentialTiltEntropy.mean_le_log_integral_exp μ (fun A => s*F A) (hi.const_mul s) he
-  rw [integral_const_mul,hN,Real.log_div hNp.ne' hZ.ne'] at hm
-  have hs := hS T fluctuationRate fluctuationRate_pos.le le_rfl
-  change Real.log (∫ A in K,Real.exp (-H A+s*F A)) - Real.log (∫ A in K,Real.exp (-H A)) ≤
-    fluctuationEntropy*fluctuationRate*(T.card : ℝ) at hs
-  have hh : fluctuationRate*(β*(∫ A,F A ∂μ)) ≤
-      fluctuationRate*(fluctuationEntropy*(T.card : ℝ)) := by
-    calc
-      _ = s*(∫ A,F A ∂μ) := by dsimp only [s]; ring
-      _ ≤ _ := hm.trans hs
-      _ = _ := by ring
-  have hh' := (mul_le_mul_iff_right₀ fluctuationRate_pos).mp hh
-  have hβ0 : 0 < β := lt_of_lt_of_le (by norm_num : (0:ℝ)<1) ((le_max_left _ _).trans hβ)
-  have hfmean : (∫ A,F A ∂μ) ≤ fluctuationEntropy*(T.card : ℝ)/β := by
-    apply (le_div_iff₀ hβ0).mpr
-    nlinarith only [hh']
-  rw [show (∫ A,F A ∂μ) =
-    (∫ A in K,F A*Real.exp (-H A))/(∫ A in K,Real.exp (-H A)) from
-      LogConcave.integral_tilted_neg (volume.restrict K) H F] at hfmean
-  exact hfmean
+  have hβ1 : 1 ≤ β := (le_max_left _ _).trans hβ
+  have hβ0 : 0 < β := lt_of_lt_of_le (by norm_num : (0:ℝ)<1) hβ1
+  have hlarge : thermalThreshold 4 p ≤ β :=
+    (le_max_left _ _).trans ((le_max_right _ _).trans hβ)
+  have hbn : ‖b‖ ≤ calibratedRadius := (pi_norm_le_iff_of_nonneg calibratedRadius_pos.le).mpr
+    (fun i => (hb2 i).trans (div_le_self calibratedRadius_pos.le (by norm_num : (1:ℝ) ≤ 2)))
+  have hH (A : Tangent n) (hA : ‖A‖ < (1/66:ℝ)) :
+      ContDiffAt ℝ 2 (hamiltonian n β α V) A :=
+    contDiffAt_hamiltonian n β α V A (by norm_num : (0:ℝ) ≤ 1/66) le_rfl
+      (fun i => (norm_le_pi_norm A i).trans hA.le)
+  have hs (o i : RootIndex n) : 0 ≤ weight n o i := (Real.exp_pos _).le
+  have hs1 (o i : RootIndex n) : weight n o i ≤ 1 :=
+    Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg
+      (neg_nonpos.mpr centerRate_pos.le) dist_nonneg)
+  have hh := block_second_moment_le calibratedRadius_pos calibratedRadius_lt_smoothRadius
+    (hamiltonian n β α V) hH b hbn hstat (weight n) hs hs1
+    (fun o => by simp only [weight,dist_self,mul_zero,Real.exp_zero])
+    (div_pos (mul_pos hβ0 centerGap_pos) (by norm_num)) (centerWeight_mass_le n)
+    (fun o A hA v => hamiltonian_weighted_hessian n hα4 hα8 hp hβ1 hlarge V A v
+      (fun i => (norm_le_pi_norm A i).trans hA) hV o) T
+  norm_num only [Fintype.card_fin] at hh
+  convert! hh using 1
+  unfold fluctuationEntropy
+  field_simp [hβ0.ne',centerGap_pos.ne']
+  ring
 
 end Mettapedia.QuantumTheory.YangMills.WilsonConditionalFluctuations

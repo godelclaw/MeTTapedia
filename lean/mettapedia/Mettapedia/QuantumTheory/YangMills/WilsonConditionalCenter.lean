@@ -440,6 +440,13 @@ lemma factor_separates (n : ℕ) (i k : RootIndex n)
 def logFactor (n : ℕ) (β α : ℝ) (V : Field n) (f : FactorIndex n 0)
     (B : Tangent n) : ℝ := factorValue n 0 β α V f (fun i => expChart (B i))
 
+lemma logFactor_finePlaquetteMark (n : ℕ) (α : ℝ) (V : Field n)
+    (p : Plaquette 4 (doubleIndex n)) :
+    logFactor n 1 α V (.inl p) = finePlaquetteMark n 0 V p := by
+  funext B
+  change (1:ℝ)*groupFinePlaquetteMark n 0 V p (fun i => expChart (B i)) = _
+  rw [one_mul,groupFinePlaquetteMark_expChart]
+
 lemma logFactor_depends (n : ℕ) (β α : ℝ) (V : Field n) (f : FactorIndex n 0) :
     _root_.DependsOn (logFactor n β α V f) {i : RootIndex n | i ∈ factorSupport n 0 f} := by
   intro B C h
@@ -694,6 +701,39 @@ lemma weight_oscillation (n : ℕ) (o i k : RootIndex n)
   convert! h using 1
   ring
 
+theorem hamiltonian_mixed_hessian (n : ℕ) {α β p : ℝ}
+    (hα4 : 4 ≤ α) (hα8 : α ≤ 8) (hp : 0 ≤ p) (hβ : 1 ≤ β)
+    (hlarge : thermalThreshold 4 p ≤ β) (V : Field n) (B A : Tangent n)
+    (hB : ∀ i,‖B i‖ ≤ calibratedRadius)
+    (hV : ∀ q : Plaquette 4 n,
+      ‖quaternion (holonomy
+        (fun i => V (linkAt q i)))-1‖ ≤ p/Real.sqrt β)
+    (s : RootIndex n → ℝ) (hs : ∀ i,0 ≤ s i)
+    (hosc : ∀ i k,dist (SU2WilsonAveragedResolvent.origin n 0 i)
+      (SU2WilsonAveragedResolvent.origin n 0 k) ≤ 4 → |s i-s k| ≤ (8*centerRate)*s k) :
+    (β*centerGap/2)*mass (scale s A) ≤
+      fderiv ℝ (fderiv ℝ (hamiltonian n β α V)) B A (scale (fun i => (s i)^2) A) := by
+  have hβ0 : 0 ≤ β := by linarith only [hβ]
+  have ho (i k : RootIndex n) (ha : hessianMajorant n β i k ≠ 0) :
+      |s i-s k| ≤ (8*centerRate)*s k := by
+    apply hosc
+    by_contra hn
+    exact ha (ite_eq_right hn)
+  have hh := weighted_coercivity (fderiv ℝ (fderiv ℝ (hamiltonian n β α V)) B)
+    (hessianMajorant n β) s A (hessianMajorant_nonneg n hβ0) hs
+    (mul_nonneg (by norm_num) centerRate_pos.le)
+    (hessianMajorant_row n hβ0) (hessianMajorant_column n hβ0)
+    (fun i k => hamiltonian_hessian_entry n (by linarith only [hα4]) hα8 hβ calibratedRadius_pos.le
+      (min_le_left _ _) V B hB i k (A i) (A k)) ho
+    (hamiltonian_hessian_lower n hα4 hα8 hp (by linarith only [hβ]) hlarge V B (scale s A) hB hV)
+  have hc := (contDiffAt_hamiltonian n β α V B calibratedRadius_pos.le
+    (min_le_left _ _) hB).isSymmSndFDerivAt (by norm_num)
+  rw [hc.eq] at hh
+  have hb := mul_le_mul_of_nonneg_left centerRate_budget hβ0
+  have hg : β*centerGap/2 ≤ β*centerGap-(8*centerRate)*(β*rowBudget) := by nlinarith only [hb]
+  exact (mul_le_mul_of_nonneg_right hg (Finset.sum_nonneg (fun _ _ => sq_nonneg _))).trans hh
+
+
 theorem hamiltonian_weighted_hessian (n : ℕ) {α β p : ℝ}
     (hα4 : 4 ≤ α) (hα8 : α ≤ 8) (hp : 0 ≤ p) (hβ : 1 ≤ β)
     (hlarge : thermalThreshold 4 p ≤ β) (V : Field n) (B A : Tangent n)
@@ -704,28 +744,8 @@ theorem hamiltonian_weighted_hessian (n : ℕ) {α β p : ℝ}
     (β * centerGap / 2) * mass (scale (weight n o) A) ≤
       fderiv ℝ (fderiv ℝ (hamiltonian n β α V)) B A
         (scale (fun i => (weight n o i) ^ 2) A) := by
-  have hβ0 : 0 ≤ β := by linarith
-  have hs (i : RootIndex n) : 0 ≤ weight n o i := (Real.exp_pos _).le
-  have hosc (i k : RootIndex n) (ha : hessianMajorant n β i k ≠ 0) :
-      |weight n o i - weight n o k| ≤ (8 * centerRate) * weight n o k := by
-    apply weight_oscillation n o i k
-    by_contra hn
-    exact ha (ite_eq_right hn)
-  have h := weighted_coercivity (fderiv ℝ (fderiv ℝ (hamiltonian n β α V)) B)
-    (hessianMajorant n β) (weight n o) A
-    (hessianMajorant_nonneg n hβ0) hs (mul_nonneg (by norm_num) centerRate_pos.le)
-    (hessianMajorant_row n hβ0) (hessianMajorant_column n hβ0)
-    (fun i k => hamiltonian_hessian_entry n (by linarith) hα8 hβ calibratedRadius_pos.le
-      (min_le_left _ _) V B hB i k (A i) (A k)) hosc
-    (hamiltonian_hessian_lower n hα4 hα8 hp (by linarith) hlarge V B (scale (weight n o) A) hB hV)
-  have hc := (contDiffAt_hamiltonian n β α V B calibratedRadius_pos.le
-    (min_le_left _ _) hB).isSymmSndFDerivAt (by norm_num)
-  rw [hc.eq] at h
-  have hbudget := mul_le_mul_of_nonneg_left centerRate_budget hβ0
-  have hm : 0 ≤ mass (scale (weight n o) A) := sum_nonneg (fun _ _ => sq_nonneg _)
-  have hh : β * centerGap / 2 ≤ β * centerGap - (8 * centerRate) * (β * rowBudget) := by
-    nlinarith only [hbudget]
-  exact (mul_le_mul_of_nonneg_right hh hm).trans h
+  exact hamiltonian_mixed_hessian n hα4 hα8 hp hβ hlarge V B A hB hV (weight n o)
+    (fun i => (Real.exp_pos _).le) (fun i k hd => weight_oscillation n o i k hd)
 
 /-- Every minimum of the actual conditional Hamiltonian on the fixed
 product chart lies within `centerConstant * p / sqrt beta` at each link.

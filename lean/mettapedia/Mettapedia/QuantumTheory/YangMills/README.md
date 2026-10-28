@@ -2059,8 +2059,9 @@ proves an exact inward-compression inequality; its Jacobian charges the
 trace of localized coordinate weights and retains the boundary as an
 inequality. Weighted coercivity then gives normalized local second
 moments and the selected-set source bound. This concerns fluctuations
-about the conditional minimum. Physical curvature sources, their minimum
-shift, generated actions and the sourced chart complement remain unpaid.
+about the conditional minimum. The physical Wilson sources and their
+moving minima are treated below. Generated actions and the sourced chart
+complement remain separate obligations.
 
 [WilsonConditionalThird.lean](WilsonConditionalThird.lean) proves true
 local third derivatives of this primitive conditional Hamiltonian,
@@ -2068,8 +2069,9 @@ including its normalized kernel and Haar Jacobian. Fine links have jet
 envelopes `3^k`, the actual ordered path mean has `6^k`, and a plaquette
 product has `12^k`. A fixed finite quaternion-annulus jet budget gives a
 factor constant `M3=factorThirdBudget`, before coupling, volume and retained
-fields. Its annulus budget is selected by compactness, not numerically
-evaluated. Each factor meets at most 33 roots and each root meets at most
+fields. The dimension-independent Hilbert norm estimate in
+[HilbertNormJets.lean](../../Analysis/HilbertNormJets.lean) gives the
+numerical annulus budget `N=3072`. Each factor meets at most 33 roots and each root meets at most
 67 factors. The resulting third response uses local squared fluctuations,
 including coincident indices, instead of a maximum over the entire field.
 
@@ -2086,12 +2088,67 @@ E abs(D H(X)[v]-D^2 H(b)[X-b,v])
 The last two bounds therefore control `abs E D^2 H(b)[X-b,v]` by their
 sum. Inward compression pays the actual boundary score; it is not assumed
 to vanish. The nonlinear remainder uses the proved local second moments,
-so its factor `beta` cancels their `1/beta`. This is a response estimate
-under the actual regular conditional chart law. An inverse-Hessian bound,
-the source-tilted centers and the exact moving-minimum comparison are
-still needed for the physical-source partition ratio. It does not supply
-the full generated law, sourced bad-region normalizers or the
-full-complement contact-minus-variance reserve.
+so its factor `beta` cancels their `1/beta`. These are genuine root
+Frechet derivatives, with all local contact terms.
+
+[WilsonConditionalResponse.lean](WilsonConditionalResponse.lean) uses
+growing exponential weights to solve the actual conditional Hessian.
+A beta-scaled unit-root force has an inverse column with counting-sum
+norm at most `Cinv=2*sqrt(W)/g`. Writing
+`Cmean=(Cboundary+Crem)*Cinv` and `Cfluc=36*W/g`, one actual center satisfies
+
+```
+norm(E (X-b))_sup <= Cmean/beta
+beta*abs(E F_P-F_P(b)) <= (12*Cmean+4752*Cfluc)*card(P).
+```
+
+Here `F_P` is the sum of the actual fine Wilson plaquette energies.
+The same center works for every selected root set and every plaquette
+set `P`. The measure and all integrability hypotheses remain explicit.
+
+[WilsonConditionalSources.lean](WilsonConditionalSources.lean) studies
+`H_t=H-t*beta*F_T` for arbitrary selected physical plaquettes `T`. Put
+`A=9648+8*eta*rowBudget` and `tau=min(1/2,g/(4*A))>0`.
+For `0<=t<=tau`, its weighted Hessian retains `beta*g/4` coercivity.
+At `Bsource(p)=max(centerThreshold p,centerThreshold (4*p))`, every such
+source has an interior minimizing field in the same fixed chart, with
+root displacement at most `4*centerConstant*p/sqrt(beta)`. These centers
+are Lipschitz in `t`; differentiability of the minimizing field is not
+assumed. Selected second moments cost `2*Cfluc`, the absolute score
+remainder costs `4*Crem`, the boundary score is unchanged, and inverse
+columns cost `2*Cinv`.
+
+[WilsonConditionalSourceEntropy.lean](WilsonConditionalSourceEntropy.lean)
+therefore defines
+`CmeanSource=(Cboundary+4*Crem)*(2*Cinv)` and
+`Cphysical=12*CmeanSource+9504*Cfluc`. Under the actual sourced chart law,
+for every test plaquette set `P`,
+
+```
+beta*abs(E_t F_P-F_P(b_t)) <= Cphysical*card(P)
+abs(log(Z_sigma)-log(Z_0)-(m_0-m_sigma))
+  <= Cphysical*sigma*card(T),  0<=sigma<=tau.
+```
+
+Each `Z_t` integrates `exp(-H_t)` on the same fixed product chart and
+`m_t` is its actual Hamiltonian minimum on that chart. The exact minimum
+shift is retained. [ParametricMinimum.lean](../../Analysis/ParametricMinimum.lean)
+proves the minimum derivative from continuity of the observable along
+minimizers. The existing fixed `WilsonKineticResponse.sourceRate` lies
+inside this proved interval; `calibrated_chart_source_entropy` gives a
+positive finite entropy constant before `p`, coupling, volume, retained
+field and selected plaquettes.
+
+The inserted observable here is the bare fine Wilson sum `F_T`. The
+structural contract uses a selected positive reference energy `E_(i,T)`;
+its derivative/locality estimates and normalized comparison remain to be
+proved. Compatibility of the numerical rates does not identify these
+observables. This is a primitive conditional Wilson-source comparison;
+it does not identify a generated action with a Wilson action or
+reconstruct the sourced large-field complement. Generated remainders, retained reference
+interactions, activity interfaces and the full-complement
+contact-minus-variance reserve remain to be estimated. The ordered-Lie
+derivative dictionary and all-order RG preservation remain distinct.
 
 [WilsonPhysicalConvexity.lean](WilsonPhysicalConvexity.lean) checks the
 convexity premise against actual four-dimensional Wilson fields. Put

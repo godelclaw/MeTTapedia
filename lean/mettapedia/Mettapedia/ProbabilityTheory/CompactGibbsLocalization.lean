@@ -1,4 +1,5 @@
 import Mettapedia.ProbabilityTheory.LocalConvexity
+import Mettapedia.ProbabilityTheory.ExponentialTiltEntropy
 import Mettapedia.ProbabilityTheory.LogConcave
 import Mathlib.MeasureTheory.Function.Jacobian
 import Mathlib.LinearAlgebra.Determinant
@@ -417,6 +418,35 @@ theorem integral_selectedSquare_le (K : Set (ι → ℝ)) (hK : IsCompact K)
       sum_le_sum (fun i _ => hpoint i)
     _ = _ := by simp only [sum_const, nsmul_eq_mul]; ring
 
+section CompactSources
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [MeasureSpace E] [BorelSpace E] [SecondCountableTopology E]
+  [IsLocallyFiniteMeasure (volume : Measure E)]
+lemma hasDerivAt_compact_source (K : Set E) (hK : IsCompact K)
+    (H F : E → ℝ) (hH : ContDiff ℝ 1 H) (hF : ContDiff ℝ 1 F) (t : ℝ) :
+    HasDerivAt (fun u : ℝ => ∫ x in K,Real.exp (-H x+u*F x))
+      (∫ x in K,F x*Real.exp (-H x+t*F x)) t := by
+  let f (p : ℝ × E) := Real.exp (-H p.2+p.1*F p.2)
+  have hf : ContDiff ℝ 1 f :=
+    ((hH.comp contDiff_snd).neg.add (contDiff_fst.mul (hF.comp contDiff_snd))).exp
+  have hpoint (x : E) : fderiv ℝ f (t,x) (1,0)=F x*Real.exp (-H x+t*F x) := by
+    have hd : HasDerivAt (fun u : ℝ => f (u,x)) (F x*Real.exp (-H x+t*F x)) t := by
+      simpa only [f,id_eq,one_mul,mul_comm,mul_one] using
+        ((((hasDerivAt_id t).mul_const (F x)).const_add (-H x)).exp)
+    have hp : HasDerivAt (fun u : ℝ => (u,x)) (1,0) t :=
+      (hasDerivAt_id t).prodMk (hasDerivAt_const t x)
+    have hh : HasDerivAt (fun u : ℝ => f (u,x)) (fderiv ℝ f (t,x) (1,0)) t :=
+      HasFDerivAt.comp_hasDerivAt (l := f) (f := fun u : ℝ => (u,x)) t
+        (hf.differentiable (by norm_num) (t,x)).hasFDerivAt hp
+    exact hh.unique hd
+  have hc : HasDerivAt (fun u : ℝ => ∫ x in K,f (u,x))
+      (fderiv ℝ (fun u : ℝ => ∫ x in K,f (u,x)) t 1) t :=
+    ((Mettapedia.ProbabilityTheory.LogConcave.contDiff_one_integral_compact f hf hK).differentiable
+      (by norm_num) t).hasFDerivAt.hasDerivAt
+  rw [Mettapedia.ProbabilityTheory.LogConcave.fderiv_integral_compact_apply f hf t 1 hK] at hc
+  simpa only [f,hpoint] using hc
+end CompactSources
+
 def sourcePartition (K : Set (ι → ℝ)) (H : (ι → ℝ) → ℝ)
     (b : ι → ℝ) (T : Finset ι) (t : ℝ) : ℝ :=
   ∫ x in K, Real.exp (-H x + t * selectedSquare b T x)
@@ -425,28 +455,9 @@ lemma hasDerivAt_sourcePartition (K : Set (ι → ℝ)) (hK : IsCompact K)
     (H : (ι → ℝ) → ℝ) (hH : ContDiff ℝ 1 H) (b : ι → ℝ) (T : Finset ι) (t : ℝ) :
     HasDerivAt (sourcePartition K H b T)
       (∫ x in K, selectedSquare b T x * Real.exp (-H x + t * selectedSquare b T x)) t := by
-  change HasDerivAt (fun r : ℝ => ∫ x in K, Real.exp (-H x+r*selectedSquare b T x)) _ t
-  let f (p : ℝ × (ι → ℝ)) := Real.exp (-H p.2 + p.1 * selectedSquare b T p.2)
   have hS : ContDiff ℝ 1 (selectedSquare b T) := (contDiff_selectedSquare b T).of_le (by simp)
-  have hf : ContDiff ℝ 1 f :=
-    ((hH.comp contDiff_snd).neg.add (contDiff_fst.mul (hS.comp contDiff_snd))).exp
-  have hpoint (x : ι → ℝ) : fderiv ℝ f (t,x) (1,0) =
-      selectedSquare b T x * Real.exp (-H x+t*selectedSquare b T x) := by
-    have hd : HasDerivAt (fun r : ℝ => f (r,x))
-        (selectedSquare b T x * Real.exp (-H x+t*selectedSquare b T x)) t := by
-      simpa only [f, id_eq, one_mul, mul_comm] using
-        ((((hasDerivAt_id t).mul_const (selectedSquare b T x)).const_add (-H x)).exp)
-    have hp : HasDerivAt (fun r : ℝ => (r,x)) (1,0) t :=
-      (hasDerivAt_id t).prodMk (hasDerivAt_const t x)
-    have hh : HasDerivAt (fun r : ℝ => f (r,x)) (fderiv ℝ f (t,x) (1,0)) t :=
-      HasFDerivAt.comp_hasDerivAt (l := f) (f := fun r : ℝ => (r,x)) t
-        (hf.differentiable (by norm_num) (t,x)).hasFDerivAt hp
-    exact hh.unique hd
-  have hc : HasDerivAt (fun r : ℝ => ∫ x in K, f (r,x))
-      (fderiv ℝ (fun r : ℝ => ∫ x in K, f (r,x)) t 1) t :=
-    ((LogConcave.contDiff_one_integral_compact f hf hK).differentiable (by norm_num) t).hasFDerivAt.hasDerivAt
-  rw [LogConcave.fderiv_integral_compact_apply f hf t 1 hK] at hc
-  simpa only [sourcePartition, f, hpoint] using hc
+  unfold sourcePartition
+  exact hasDerivAt_compact_source K hK H (selectedSquare b T) hH hS t
 
 /-- A rank-sized exponential moment for centered quadratic insertions. Both
 partition functions use the same potential and the same compact domain. The
@@ -739,6 +750,161 @@ theorem block_log_source_le {r R : ℝ} (hr : 0 < r) (hrR : r < R)
   simp only [zero_mul,add_zero,Finset.product_eq_sprod,Finset.card_product,Finset.card_univ,Nat.cast_mul] at h
   convert! h using 1
   ring
+
+/-- Selected centered second moments follow from the same weighted
+coercivity as the local quadratic source bound. The dimension in the
+constant is the block dimension, not the number of blocks. -/
+theorem block_second_moment_le {r R : ℝ} (hr : 0 < r) (hrR : r < R)
+    (H : (ι → EuclideanSpace ℝ δ) → ℝ)
+    (hH : ∀ A, ‖A‖ < R → ContDiffAt ℝ 2 H A)
+    (b : ι → EuclideanSpace ℝ δ) (hb : ‖b‖ ≤ r) (hstation : fderiv ℝ H b = 0)
+    (s : ι → ι → ℝ) (hs : ∀ o i,0 ≤ s o i) (hs1 : ∀ o i,s o i ≤ 1)
+    (hself : ∀ o,s o o=1) {κ W : ℝ} (hκ : 0 < κ)
+    (htrace : ∀ o,∑ i,(s o i)^2 ≤ W)
+    (hgap : ∀ o A,‖A‖ ≤ r → ∀ v,
+      κ*LocalConvexity.mass (LocalConvexity.scale (s o) v) ≤
+        fderiv ℝ (fderiv ℝ H) A v (LocalConvexity.scale (fun i => (s o i)^2) v))
+    (T : Finset ι) :
+    (∫ A in Metric.closedBall 0 r,(∑ i ∈ T,‖A i-b i‖^2)*Real.exp (-H A)) /
+      (∫ A in Metric.closedBall 0 r,Real.exp (-H A)) ≤
+        (2*(Fintype.card δ : ℝ)^2*W/κ)*(T.card : ℝ) := by
+  let K := Metric.closedBall (0 : ι → EuclideanSpace ℝ δ) r
+  let F (A : ι → EuclideanSpace ℝ δ) := ∑ i ∈ T,‖A i-b i‖^2
+  let u := κ/4
+  let μ := (volume.restrict K).tilted (fun A => -H A)
+  have hK : IsCompact K := isCompact_closedBall _ _
+  have hprob : IsProbabilityMeasure μ := by
+    dsimp only [μ,K]
+    rw [LogConcave.volume_restrict_closedBall_eq_ball _ hr.ne']
+    apply LogConcave.ball_tilted_probability _ hr
+    intro A hA
+    exact (hH A ((by simpa only [Metric.mem_closedBall,dist_zero_right] using hA : ‖A‖ ≤ r).trans_lt hrR)).continuousAt.continuousWithinAt
+  have : IsProbabilityMeasure μ := hprob
+  have hZ : 0 < ∫ A in K,Real.exp (-H A) :=
+    LogConcave.integral_exp_pos_of_tilted_probability _ (fun A => -H A)
+  have hF : Continuous F := by unfold F;fun_prop
+  have hi : Integrable F μ :=
+    (LogConcave.memLp_tilted_compact volume (fun A => -H A) F hF hK 1).integrable le_rfl
+  have he : Integrable (fun A => Real.exp (u*F A)) μ :=
+    (LogConcave.memLp_tilted_compact volume (fun A => -H A) _
+      (continuous_const.mul hF).rexp hK 1).integrable le_rfl
+  have hN : (∫ A,Real.exp (u*F A) ∂μ)=
+      (∫ A in K,Real.exp (-H A+u*F A))/(∫ A in K,Real.exp (-H A)) := by
+    rw [LogConcave.integral_tilted_neg]
+    congr 1
+    apply setIntegral_congr_fun hK.measurableSet
+    intro A _
+    dsimp only
+    rw [←Real.exp_add]
+    congr 1
+    ring
+  have hNp : 0 < ∫ A in K,Real.exp (-H A+u*F A) := by
+    have hh := mul_pos (integral_exp_pos he) hZ
+    simpa only [hN,div_mul_cancel₀ _ hZ.ne'] using hh
+  have hm := ExponentialTiltEntropy.mean_le_log_integral_exp μ (fun A => u*F A) (hi.const_mul u) he
+  rw [integral_const_mul,hN,Real.log_div hNp.ne' hZ.ne'] at hm
+  have hh := block_log_source_le hr hrR H hH b hb hstation s hs hs1 hself hκ htrace hgap T
+    (div_nonneg hκ.le (by norm_num : (0:ℝ) ≤ 4)) (le_refl (κ/4))
+  have hmean : (∫ A,F A ∂μ) ≤ (2*(Fintype.card δ : ℝ)^2*W/κ)*(T.card : ℝ) := by
+    apply (mul_le_mul_iff_right₀ (div_pos hκ (by norm_num : (0:ℝ)<4))).mp
+    exact (hm.trans hh).trans_eq (by ring)
+  rw [LogConcave.integral_tilted_neg] at hmean
+  exact hmean
+/-- The true normalized score has a counting-sum dual bound on a finite
+product of balls. Inward compression retains the boundary contribution;
+no vanishing-boundary-flux hypothesis is used. -/
+theorem block_normalized_score_le {r R : ℝ} (hr : 0 < r) (hrR : r < R)
+    (H : (ι → EuclideanSpace ℝ δ) → ℝ)
+    (hH : ∀ A,‖A‖ < R → ContDiffAt ℝ 1 H A)
+    (b : ι → EuclideanSpace ℝ δ) (hb : ‖b‖ ≤ r/2)
+    (s : ι → ι → ℝ) (hs : ∀ o i,0 ≤ s o i) (hs1 : ∀ o i,s o i ≤ 1)
+    (hself : ∀ o,s o o=1) {W : ℝ}
+    (htrace : ∀ o,∑ i,(s o i)^2 ≤ W)
+    (hforce : ∀ o A,‖A‖ ≤ r →
+      0 ≤ fderiv ℝ H A (LocalConvexity.scale (fun i => (s o i)^2) (A-b)))
+    (hZ : 0 < ∫ A in Metric.closedBall 0 r,Real.exp (-H A))
+    (C : ι → EuclideanSpace ℝ δ) :
+    |∫ A in Metric.closedBall 0 r,fderiv ℝ H A C*Real.exp (-H A)| /
+      (∫ A in Metric.closedBall 0 r,Real.exp (-H A)) ≤
+        (2*(Fintype.card δ : ℝ)*W/r)*(∑ i,‖C i‖) := by
+  let K := Metric.closedBall (0 : ι → EuclideanSpace ℝ δ) r
+  let Z := ∫ A in K,Real.exp (-H A)
+  let B := 2*(Fintype.card δ : ℝ)*W/r
+  have hunit (o : ι) (u : EuclideanSpace ℝ δ) (hu : ‖u‖ ≤ 1) :
+      |∫ A in K,fderiv ℝ H A (Pi.single o u)*Real.exp (-H A)|/Z ≤ B := by
+    let v : ι → EuclideanSpace ℝ δ := (r/2) • Pi.single o u
+    let w (i : ι) := (s o i)^2
+    have hrhalf : 0 < r/2 := div_pos hr (by norm_num)
+    have hw (i : ι) : 0 ≤ w i := sq_nonneg _
+    have hw1 (i : ι) : w i ≤ 1 := by dsimp only [w];nlinarith only [hs o i,hs1 o i]
+    have hv : ‖v‖ ≤ r/2 := by
+      dsimp only [v]
+      rw [norm_smul,Real.norm_eq_abs,abs_of_pos hrhalf,Pi.norm_single]
+      nlinarith only [hu,hr]
+    have hplus : ‖b+v‖ ≤ r := (norm_add_le _ _).trans (by linarith only [hb,hv])
+    have hminus : ‖b-v‖ ≤ r := (norm_sub_le _ _).trans (by linarith only [hb,hv])
+    have hh := block_integral_score_le hr hrR H hH b v hplus hminus w hw hw1 (hforce o)
+    have he : LocalConvexity.scale w v=v := by
+      funext i
+      by_cases hi : i=o
+      · subst i;simp [v,w,LocalConvexity.scale,hself]
+      · simp [v,w,LocalConvexity.scale,hi]
+    have hx (A : ι → EuclideanSpace ℝ δ) :
+        fderiv ℝ H A (LocalConvexity.scale w v)*Real.exp (-H A) =
+          (r/2)*(fderiv ℝ H A (Pi.single o u)*Real.exp (-H A)) := by
+      rw [he]
+      dsimp only [v]
+      rw [map_smul,smul_eq_mul]
+      ring
+    simp only [hx,integral_const_mul,abs_mul,abs_of_pos hrhalf] at hh
+    have ht := mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left (htrace o) (Nat.cast_nonneg (Fintype.card δ))) hZ.le
+    have hbnd := hh.trans ht
+    apply (div_le_iff₀ hZ).mpr
+    change _ ≤ (2*(Fintype.card δ : ℝ)*W/r)*Z
+    rw [div_mul_eq_mul_div]
+    apply (le_div_iff₀ hr).mpr
+    nlinarith only [hbnd]
+  have hreg (A : ι → EuclideanSpace ℝ δ) (hA : A ∈ K) :
+      ContDiffAt ℝ 1 H A := hH A
+    ((by simpa only [K,Metric.mem_closedBall,dist_zero_right] using hA : ‖A‖ ≤ r).trans_lt hrR)
+  have hd : ContinuousOn (fderiv ℝ H) K := fun A hA =>
+    ((hreg A hA).continuousAt_fderiv (by norm_num)).continuousWithinAt
+  have hc : ContinuousOn H K := fun A hA => (hreg A hA).continuousAt.continuousWithinAt
+  have hi (v : ι → EuclideanSpace ℝ δ) :
+      IntegrableOn (fun A => fderiv ℝ H A v*Real.exp (-H A)) K :=
+    ((hd.clm_apply continuousOn_const).mul hc.neg.rexp).integrableOn_compact (isCompact_closedBall _ _)
+  have hsingle (i : ι) : |∫ A in K,fderiv ℝ H A (Pi.single i (C i))*Real.exp (-H A)|/Z ≤ B*‖C i‖ := by
+    by_cases hz : C i=0
+    · simp only [hz,Pi.single_zero,map_zero,zero_mul,integral_zero,abs_zero,zero_div,norm_zero,mul_zero,le_refl]
+    · let u := ‖C i‖⁻¹ • C i
+      have hu : ‖u‖ ≤ 1 := (norm_smul_inv_norm (𝕜 := ℝ) hz).le
+      have he : Pi.single i (C i)=‖C i‖ • (Pi.single i u : ι → EuclideanSpace ℝ δ) := by
+        rw [←Pi.single_smul]
+        congr 1
+        dsimp only [u]
+        rw [smul_smul,mul_inv_cancel₀ (norm_ne_zero_iff.mpr hz),one_smul]
+      have hh := hunit i u hu
+      have hx (A : ι → EuclideanSpace ℝ δ) :
+          fderiv ℝ H A (Pi.single i (C i))*Real.exp (-H A) =
+            ‖C i‖*(fderiv ℝ H A (Pi.single i u)*Real.exp (-H A)) := by
+        rw [he,map_smul,smul_eq_mul,mul_assoc]
+      simp only [hx,integral_const_mul,abs_mul,abs_norm,mul_div_assoc]
+      exact (mul_le_mul_of_nonneg_left hh (norm_nonneg _)).trans_eq (mul_comm _ _)
+  have he (A : ι → EuclideanSpace ℝ δ) : fderiv ℝ H A C*Real.exp (-H A) =
+      ∑ i : ι,fderiv ℝ H A (Pi.single i (C i))*Real.exp (-H A) := by
+    conv_lhs => rw [←Finset.univ_sum_single C]
+    simp only [map_sum,Finset.sum_mul]
+  rw [show (∫ A in K,fderiv ℝ H A C*Real.exp (-H A)) =
+      ∑ i : ι,∫ A in K,fderiv ℝ H A (Pi.single i (C i))*Real.exp (-H A) from
+    (integral_congr_ae (Filter.Eventually.of_forall he)).trans (integral_finsetSum _ (fun i _ => hi _))]
+  calc
+    _ ≤ (∑ i : ι,|∫ A in K,fderiv ℝ H A (Pi.single i (C i))*Real.exp (-H A)|)/Z :=
+      div_le_div_of_nonneg_right (abs_sum_le_sum_abs _ _) hZ.le
+    _ = ∑ i : ι,|∫ A in K,fderiv ℝ H A (Pi.single i (C i))*Real.exp (-H A)|/Z := Finset.sum_div _ _ _
+    _ ≤ ∑ i : ι,B*‖C i‖ := Finset.sum_le_sum (fun i _ => hsingle i)
+    _ = _ := (Finset.mul_sum _ _ _).symm
+
 
 end Blocks
 

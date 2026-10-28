@@ -6,6 +6,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Logic.Function.DependsOn
+import Mathlib.LinearAlgebra.BilinearForm.Properties
 
 /-!
 # Localized coercivity for finite-dimensional convex potentials
@@ -58,8 +59,41 @@ omit [DecidableEq ι] [NormedSpace ℝ E] in
 @[simp] lemma mass_neg (A : ι → E) : mass (-A) = mass A := by
   simp only [mass, Pi.neg_apply, norm_neg]
 
+omit [DecidableEq ι] [NormedSpace ℝ E] in
+lemma mass_eq_zero_iff (A : ι → E) : mass A = 0 ↔ A = 0 := by
+  constructor
+  · intro h
+    have hh := (Finset.sum_eq_zero_iff_of_nonneg
+      (fun i (_ : i ∈ (univ : Finset ι)) => sq_nonneg ‖A i‖)).mp h
+    funext i
+    exact norm_eq_zero.mp (sq_eq_zero_iff.mp (hh i (Finset.mem_univ i)))
+  · rintro rfl
+    simp only [mass,Pi.zero_apply,norm_zero,zero_pow (by decide : (2:ℕ) ≠ 0),Finset.sum_const_zero]
+
+omit [DecidableEq ι] [NormedSpace ℝ E] in
+lemma mass_pos_iff (A : ι → E) : 0 < mass A ↔ A ≠ 0 := by
+  have hm : 0 ≤ mass A := Finset.sum_nonneg (fun i (_ : i ∈ (univ : Finset ι)) => sq_nonneg ‖A i‖)
+  constructor
+  · intro h hz
+    exact h.ne' ((mass_eq_zero_iff A).mpr hz)
+  · intro h
+    by_contra hn
+    exact h ((mass_eq_zero_iff A).mp (le_antisymm (le_of_not_gt hn) hm))
+
+omit [NormedSpace ℝ E] [DecidableEq ι] in
+lemma norm_sq_le_mass (A : ι → E) : ‖A‖^2 ≤ mass A := by
+  have hm : 0 ≤ mass A := Finset.sum_nonneg (fun _ _ => sq_nonneg _)
+  have hh : ‖A‖ ≤ Real.sqrt (mass A) := by
+    apply (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).mpr
+    intro i
+    apply (Real.le_sqrt (norm_nonneg _) hm).mpr
+    exact Finset.single_le_sum (fun j (_ : j ∈ (univ : Finset ι)) => sq_nonneg ‖A j‖) (Finset.mem_univ i)
+  exact (pow_le_pow_left₀ (norm_nonneg _) hh 2).trans_eq (Real.sq_sqrt hm)
+
+
 /-- A quadratic counting-mass bound controls every mixed block. The
 factor two is harmless and avoids assuming an inner product on blocks. -/
+
 lemma bilinear_single_bound (B : (ι → E) →L[ℝ] (ι → E) →L[ℝ] ℝ) {M : ℝ}
     (hM : 0 ≤ M) (hsym : ∀ A C, B A C = B C A)
     (hdiag : ∀ A, |B A A| ≤ M * mass A) (i k : ι) (u v : E) :
@@ -247,6 +281,25 @@ lemma hessian_single_eq_zero_of_dependsOn {f : (ι → E) → ℝ} {S : Set ι}
   simp_rw [fderiv_single_eq_zero_of_dependsOn hf hk v] at hc
   exact hc.unique (hasDerivAt_const 0 (0 : ℝ))
 
+theorem exp_distance_oscillation {X : Type*} [PseudoMetricSpace X] {a R : ℝ}
+    (hsmall : |a| * R ≤ 1) (o i k : X) (hd : dist i k ≤ R) :
+    |Real.exp (a*dist o i)-Real.exp (a*dist o k)| ≤
+      (2*|a| * R)*Real.exp (a*dist o k) := by
+  have hdist : |dist o i-dist o k| ≤ dist i k := by
+    simpa only [dist_comm] using abs_dist_sub_le i k o
+  have ht : |a*dist o i-a*dist o k| ≤ |a| * R := by
+    rw [←mul_sub,abs_mul]
+    exact mul_le_mul_of_nonneg_left (hdist.trans hd) (abs_nonneg _)
+  have hh := Real.abs_exp_sub_one_le (ht.trans hsmall)
+  have he : Real.exp (a*dist o i)-Real.exp (a*dist o k) =
+      Real.exp (a*dist o k)*(Real.exp (a*dist o i-a*dist o k)-1) := by
+    have hx : a*dist o k+(a*dist o i-a*dist o k)=a*dist o i := by ring
+    rw [mul_sub,mul_one,←Real.exp_add,hx]
+  rw [he,abs_mul,abs_of_pos (Real.exp_pos _)]
+  exact (mul_le_mul_of_nonneg_left hh (Real.exp_pos _).le).trans
+    (by nlinarith only [ht,Real.exp_pos (a*dist o k)])
+
+
 section Geometry
 variable [PseudoMetricSpace ι]
 omit [Fintype ι] [DecidableEq ι] in
@@ -272,21 +325,9 @@ lemma localWeight_oscillation {η R : ℝ} (hη : 0 ≤ η) (hsmall : η * R ≤
     (o i k : ι) (hik : dist i k ≤ R) :
     |localWeight η o i - localWeight η o k| ≤
       (2 * η * R) * localWeight η o k := by
-  have hd : |dist o i - dist o k| ≤ dist i k := by
-    simpa only [dist_comm] using abs_dist_sub_le i k o
-  have ht : |(-η * dist o i) - (-η * dist o k)| ≤ η * R := by
-    rw [show (-η * dist o i) - (-η * dist o k) = -η * (dist o i - dist o k) by ring,
-      abs_mul, abs_neg, abs_of_nonneg hη]
-    exact mul_le_mul_of_nonneg_left (hd.trans hik) hη
-  have he := Real.abs_exp_sub_one_le (ht.trans hsmall)
-  have hid : localWeight η o i - localWeight η o k =
-      localWeight η o k * (Real.exp ((-η * dist o i) - (-η * dist o k)) - 1) := by
-    simp only [localWeight, mul_sub, mul_one, ← Real.exp_add]
-    congr 1
-    ring
-  rw [hid, abs_mul, abs_of_pos (localWeight_pos η o k)]
-  exact (mul_le_mul_of_nonneg_left he (localWeight_pos η o k).le).trans
-    (by nlinarith only [ht, localWeight_pos η o k])
+  have h := exp_distance_oscillation (a := -η) (R := R)
+    (by simpa only [abs_neg,abs_of_nonneg hη] using hsmall) o i k hik
+  simpa only [localWeight,abs_neg,abs_of_nonneg hη] using h
 
 end Geometry
 
@@ -394,6 +435,27 @@ theorem weighted_stationary_of_isMinOn_closedBall
   have h := hlocal.hasFDerivWithinAt_nonneg hV.hasFDerivAt.hasFDerivWithinAt ht
   simpa only [map_neg, neg_nonneg] using h
 
+/-- A first-order remainder on the unit interval, with a bound for the
+second derivative. This form is shared by scalar and score responses. -/
+theorem first_order_remainder_le (f q d : ℝ → ℝ) {K : ℝ} (hK : 0 ≤ K)
+    (hf : ∀ t ∈ Icc (0:ℝ) 1,HasDerivAt f (q t) t)
+    (hq : ∀ t ∈ Icc (0:ℝ) 1,HasDerivAt q (d t) t)
+    (hbound : ∀ t ∈ Icc (0:ℝ) 1,|d t| ≤ K) :
+    |f 1-f 0-q 0| ≤ K := by
+  have hqbound (t : ℝ) (ht : t ∈ Icc (0:ℝ) 1) : ‖q t-q 0‖ ≤ K := by
+    have hh := norm_image_sub_le_of_norm_deriv_le_segment'
+      (fun u hu => (hq u hu).hasDerivWithinAt)
+      (fun u hu => by simpa only [Real.norm_eq_abs] using hbound u (Ico_subset_Icc_self hu)) t ht
+    exact hh.trans (by simpa only [sub_zero,mul_one] using mul_le_mul_of_nonneg_left ht.2 hK)
+  let r (t : ℝ) := f t-f 0-t*q 0
+  have hr' (t : ℝ) (ht : t ∈ Icc (0:ℝ) 1) : HasDerivAt r (q t-q 0) t := by
+    convert! ((hf t ht).sub_const (f 0)).sub ((hasDerivAt_id t).mul_const (q 0)) using 1
+    simp only [one_mul]
+  have hh := norm_image_sub_le_of_norm_deriv_le_segment_01'
+    (fun t ht => (hr' t ht).hasDerivWithinAt)
+    (fun t ht => hqbound t (Ico_subset_Icc_self ht))
+  simpa only [r,zero_mul,sub_self,sub_zero,one_mul,Real.norm_eq_abs] using hh
+
 /-- A true local third-response bound controls the first-order score
 remainder along a segment. The constant is independent of the ambient
 dimension; no derivative of a global fluctuation norm is taken. -/
@@ -422,19 +484,99 @@ theorem score_taylor_remainder_le {E : Type*} [NormedAddCommGroup E] [NormedSpac
     simp only [Matrix.cons_val_zero,htail] at he
     rw [he,fderiv_continuousMultilinear_apply_const hi]
     exact hh
-  have hqbound (t : ℝ) (ht : t ∈ Icc (0:ℝ) 1) : ‖q t-q 0‖ ≤ K := by
-    have hh := norm_image_sub_le_of_norm_deriv_le_segment'
-      (fun u hu => (hq u hu).hasDerivWithinAt)
-      (fun u hu => by simpa only [Real.norm_eq_abs] using hthird u (Ico_subset_Icc_self hu)) t ht
-    exact hh.trans (by simpa only [sub_zero,mul_one] using mul_le_mul_of_nonneg_left ht.2 hK)
-  let r (t : ℝ) := f t-f 0-t*q 0
-  have hr' (t : ℝ) (ht : t ∈ Icc (0:ℝ) 1) : HasDerivAt r (q t-q 0) t := by
-    convert! ((hd t ht).sub_const (f 0)).sub ((hasDerivAt_id t).mul_const (q 0)) using 1
-    simp only [one_mul]
-  have hh := norm_image_sub_le_of_norm_deriv_le_segment_01'
-    (fun t ht => (hr' t ht).hasDerivWithinAt)
-    (fun t ht => hqbound t (Ico_subset_Icc_self ht))
-  simpa only [r,f,q,zero_smul,one_smul,add_zero,zero_mul,sub_self,sub_zero,one_mul,
-    Real.norm_eq_abs,iteratedFDeriv_two_apply,Matrix.cons_val_zero,Matrix.cons_val_one] using hh
+  have hh := first_order_remainder_le f q
+    (fun t => iteratedFDeriv ℝ 3 H (b+t • A) ![A,A,C]) hK hd hq hthird
+  simpa only [f,q,zero_smul,one_smul,add_zero,iteratedFDeriv_two_apply,
+    Matrix.cons_val_zero,Matrix.cons_val_one] using hh
+
+
+/-- The scalar Taylor remainder keeps its local quadratic direction bound.
+It is independent of the dimension of the ambient normed space. -/
+theorem quadratic_taylor_remainder_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (F : E → ℝ) (b A : E) {K : ℝ} (hK : 0 ≤ K)
+    (hF : ∀ t ∈ Icc (0:ℝ) 1,ContDiffAt ℝ 2 F (b+t • A))
+    (hsecond : ∀ t ∈ Icc (0:ℝ) 1,
+      |iteratedFDeriv ℝ 2 F (b+t • A) ![A,A]| ≤ K) :
+    |F (b+A)-F b-fderiv ℝ F b A| ≤ K := by
+  let f (t : ℝ) := F (b+t • A)
+  let q (t : ℝ) := fderiv ℝ F (b+t • A) A
+  have hr (t : ℝ) : HasDerivAt (fun u : ℝ => b+u • A) A t := by
+    simpa only [id_eq,one_smul] using ((hasDerivAt_id t).smul_const A).const_add b
+  have hd (t : ℝ) (ht : t ∈ Icc (0:ℝ) 1) : HasDerivAt f (q t) t :=
+    ((hF t ht).differentiableAt (by norm_num)).hasFDerivAt.comp_hasDerivAt t (hr t)
+  have hq (t : ℝ) (ht : t ∈ Icc (0:ℝ) 1) :
+      HasDerivAt q (iteratedFDeriv ℝ 2 F (b+t • A) ![A,A]) t := by
+    have hh := (((hF t ht).fderiv_right (by norm_num : (1:ℕ∞ω)+1 ≤ 2)).differentiableAt
+      (by norm_num)).hasFDerivAt.comp_hasDerivAt t (hr t)
+    have hc := hh.clm_apply (hasDerivAt_const t A)
+    simpa only [q,iteratedFDeriv_two_apply,Function.comp_apply,ContinuousLinearMap.map_zero,
+      add_zero,Matrix.cons_val_zero,Matrix.cons_val_one] using hc
+  have hh := first_order_remainder_le f q
+    (fun t => iteratedFDeriv ℝ 2 F (b+t • A) ![A,A]) hK hd hq hsecond
+  simpa only [f,q,zero_smul,one_smul,add_zero] using hh
+
+theorem exists_bilinear_solve {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [FiniteDimensional ℝ F] (B : F →L[ℝ] F →L[ℝ] ℝ)
+    (hpos : ∀ v : F,v ≠ 0 → 0 < B v v) (f : F →L[ℝ] ℝ) :
+    ∃ v : F,∀ w : F,B v w=f w := by
+  let L : LinearMap.BilinForm ℝ F :=
+    { toFun := fun v => (B v).toLinearMap
+      map_add' := by intro v w; ext z; simp
+      map_smul' := by intro c v; ext z; simp }
+  have hL : L.Nondegenerate := by
+    constructor <;> intro v hv <;> by_contra hn
+    · exact (ne_of_gt (hpos v hn)) (hv v)
+    · exact (ne_of_gt (hpos v hn)) (hv v)
+  refine ⟨(L.toDual hL).symm f.toLinearMap,?_⟩
+  intro w
+  exact LinearMap.BilinForm.apply_toDual_symm_apply (B := L) (hB := hL) f.toLinearMap w
+
+theorem l1_le_of_weighted_coercivity {ι E : Type*} [Fintype ι]
+    [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (s : ι → ℝ) (hs : ∀ i,0 < s i) (v : ι → E) (o : ι) (hself : s o=1)
+    {γ c W : ℝ} (hγ : 0 < γ) (hc : 0 ≤ c) (hW : 0 ≤ W)
+    (htrace : ∑ i,(s i)⁻¹^2 ≤ W)
+    (hgap : γ*mass (scale s v) ≤ c*‖v o‖) :
+    (∑ i,‖v i‖) ≤ (c/γ)*Real.sqrt W := by
+  have hmass : 0 ≤ mass (scale s v) := Finset.sum_nonneg (fun _ _ => sq_nonneg _)
+  have hlocal : ‖v o‖^2 ≤ mass (scale s v) := by
+    have hh := Finset.single_le_sum (fun i (_ : i ∈ (univ : Finset ι)) => sq_nonneg ‖scale s v i‖)
+      (Finset.mem_univ o)
+    simpa only [mass,scale,hself,one_smul] using hh
+  have hnorm : ‖v o‖ ≤ Real.sqrt (mass (scale s v)) :=
+    (Real.le_sqrt (norm_nonneg _) hmass).mpr hlocal
+  have hmain : γ*Real.sqrt (mass (scale s v)) ≤ c := by
+    have hb := hgap.trans (mul_le_mul_of_nonneg_left hnorm hc)
+    have he := Real.sq_sqrt hmass
+    by_cases hz : Real.sqrt (mass (scale s v))=0
+    · simpa only [hz,mul_zero] using hc
+    · have hp : 0 < Real.sqrt (mass (scale s v)) :=
+        lt_of_le_of_ne (Real.sqrt_nonneg _) (Ne.symm hz)
+      have hh : Real.sqrt (mass (scale s v))*(γ*Real.sqrt (mass (scale s v))) ≤
+          Real.sqrt (mass (scale s v))*c := by
+        calc
+          _ = γ*(Real.sqrt (mass (scale s v)))^2 := by ring
+          _ = γ*mass (scale s v) := by rw [he]
+          _ ≤ c*Real.sqrt (mass (scale s v)) := hb
+          _ = _ := mul_comm _ _
+      exact (mul_le_mul_iff_right₀ hp).mp hh
+  have hsq : mass (scale s v) ≤ (c/γ)^2 := by
+    have hh : Real.sqrt (mass (scale s v)) ≤ c/γ :=
+      (le_div_iff₀ hγ).mpr (by simpa only [mul_comm] using hmain)
+    have hs := pow_le_pow_left₀ (Real.sqrt_nonneg _) hh 2
+    rwa [Real.sq_sqrt hmass] at hs
+  have hcs := Finset.sum_mul_sq_le_sq_mul_sq (univ : Finset ι)
+    (fun i => (s i)⁻¹) (fun i => s i*‖v i‖)
+  have he : (∑ i,(s i)⁻¹*(s i*‖v i‖)) = ∑ i,‖v i‖ := by
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [←mul_assoc,inv_mul_cancel₀ (hs i).ne',one_mul]
+  have hm : (∑ i,(s i*‖v i‖)^2) = mass (scale s v) := by
+    simp only [mass,scale,norm_smul,Real.norm_eq_abs,abs_of_pos (hs _)]
+  rw [he,hm] at hcs
+  have hh := hcs.trans (mul_le_mul htrace hsq hmass hW)
+  apply (sq_le_sq₀ (Finset.sum_nonneg (fun _ _ => norm_nonneg _))
+    (mul_nonneg (div_nonneg hc hγ.le) (Real.sqrt_nonneg _))).mp
+  simpa only [mul_pow,Real.sq_sqrt hW,mul_comm] using hh
 
 end Mettapedia.ProbabilityTheory.LocalConvexity
