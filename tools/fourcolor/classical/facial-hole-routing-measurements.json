@@ -1,0 +1,217 @@
+{
+  "status": "KERNEL_CHECKED_PHYSICAL_ROUTING_THROUGH_FACIAL_PEELINGS",
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "compiler_options": [
+    "-Dpp.unicode.fun=true",
+    "-DautoImplicit=false",
+    "-DrelaxedAutoImplicit=false",
+    "-Dweak.linter.mathlibStandardSet=true",
+    "-DmaxSynthPendingDepth=3"
+  ],
+  "native_code_generation": false,
+  "modules": [
+    {
+      "module": "MettapediaFourColor.FacialHoleRouting",
+      "source_sha256": "0e0eeec8c42de1d5dff604ae1d3036bf66b04ba18263514eb33e24b40ecf3dd9",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.774,
+      "olean_bytes": 1600080,
+      "olean_sha256": "480f87a032b81c420697bc15dbbbd0faafeeb7f2d2c066dbe0a54321aa2b1225"
+    },
+    {
+      "module": "MettapediaFourColor.FacialHoleRoutingExamples",
+      "source_sha256": "a0715111b027261920043aa6f6f56846bc7e0a100f26e8bc2da0226525b97a3c",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.042,
+      "olean_bytes": 489008,
+      "olean_sha256": "eda2bcda77f57506633965f7f4f741e81ebb62fb8444eab92f368f5b04021af7"
+    },
+    {
+      "module": "MettapediaFourColor.FacialHoleRoutingAudit",
+      "source_sha256": "c5207bb6db68005ad1af53999e97c9d7a9fc61ea4ee885062b7a78ab9ec6fc36",
+      "exit_code": 0,
+      "frontend_wall_seconds": 6.748,
+      "olean_bytes": 2608,
+      "olean_sha256": "1a066e323918b54bc5317c3fb681c13e416c1f1e5021a65ee5c5793573bc9245"
+    }
+  ],
+  "source_artifact_hashes_matched": 3,
+  "audit_roots": 16,
+  "audit_dependency_declarations": 20625,
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "original_configuration_certificate_dependencies": 0,
+  "completed_four_colour_dependencies": 0,
+  "independent_replay": {
+    "status": "EXACT_EMBEDDED_FACIAL_PEELING_REPLAY",
+    "consumers": [
+      {
+        "consumer": "straight",
+        "vertices": 15,
+        "darts": 78,
+        "core": [
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "terminal_edge": [
+          12,
+          13
+        ],
+        "peeling": [
+          {
+            "centre": 10,
+            "degree": 6,
+            "parents": [
+              13,
+              12
+            ],
+            "complete_ordered_star": [
+              13,
+              12,
+              11,
+              9,
+              2,
+              3
+            ]
+          },
+          {
+            "centre": 11,
+            "degree": 6,
+            "parents": [
+              10,
+              12
+            ],
+            "complete_ordered_star": [
+              10,
+              12,
+              7,
+              8,
+              0,
+              9
+            ]
+          },
+          {
+            "centre": 9,
+            "degree": 5,
+            "parents": [
+              10
+            ],
+            "complete_ordered_star": [
+              10,
+              11,
+              0,
+              1,
+              2
+            ]
+          }
+        ],
+        "maximum_exchanges": 3,
+        "maximum_component_switches": 4
+      },
+      {
+        "consumer": "bent",
+        "vertices": 17,
+        "darts": 90,
+        "core": [
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "terminal_edge": [
+          14,
+          15
+        ],
+        "peeling": [
+          {
+            "centre": 11,
+            "degree": 6,
+            "parents": [
+              15,
+              14
+            ],
+            "complete_ordered_star": [
+              15,
+              14,
+              13,
+              12,
+              10,
+              2
+            ]
+          },
+          {
+            "centre": 13,
+            "degree": 6,
+            "parents": [
+              11,
+              14
+            ],
+            "complete_ordered_star": [
+              11,
+              14,
+              6,
+              7,
+              8,
+              12
+            ]
+          },
+          {
+            "centre": 12,
+            "degree": 6,
+            "parents": [
+              11,
+              13
+            ],
+            "complete_ordered_star": [
+              11,
+              13,
+              8,
+              9,
+              0,
+              10
+            ]
+          },
+          {
+            "centre": 10,
+            "degree": 5,
+            "parents": [
+              11
+            ],
+            "complete_ordered_star": [
+              11,
+              12,
+              0,
+              1,
+              2
+            ]
+          }
+        ],
+        "maximum_exchanges": 4,
+        "maximum_component_switches": 5
+      }
+    ],
+    "source_sha256": {
+      "FacialHoleRouting": "0e0eeec8c42de1d5dff604ae1d3036bf66b04ba18263514eb33e24b40ecf3dd9",
+      "FacialHoleRoutingExamples": "a0715111b027261920043aa6f6f56846bc7e0a100f26e8bc2da0226525b97a3c",
+      "FacialHoleRoutingAudit": "c5207bb6db68005ad1af53999e97c9d7a9fc61ea4ee885062b7a78ab9ec6fc36"
+    },
+    "original_certificates_removed": 0,
+    "uniform_finishing_at_terminal_edge_claimed": false,
+    "scope": "One arbitrary-length routing induction with two independently supplied native peelings. The core remains intact; this is hole-index descent, not actual dart descent."
+  },
+  "coverage_entries": 633,
+  "retained_original_certificates": 533,
+  "discharging_rules": 32,
+  "additional_original_certificates_removed": 0,
+  "uniform_domain": "Every finite spherical graph with a supplied facial peeling: each added centre is fresh, has a complete degree-five star with one earlier target, or a complete degree-six star with two consecutive earlier targets. Geometry and targets are independent of colourings.",
+  "bound": "At most one actual exchange per added vertex; at most one whole-component switch per exchange, plus one final switch. All holes stay in the supplied region.",
+  "scope": "The route either yields a complete colouring or reaches the terminal set with a proper whole partial field. Two native strip spheres supply terminal edges and complete peelings. This is not a terminal-edge finishing law, a recognition theorem for all strips, a planar quotient or strict actual dart descent. No new family oracle or certificate removal."
+}

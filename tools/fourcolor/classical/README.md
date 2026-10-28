@@ -8249,3 +8249,64 @@ python3 tools/fourcolor/classical/replay_family.py \
   --library-output lean/fourcolor-classical/.lake/build/lib/lean \
   --modules JointComponentUpdateObstruction JointComponentUpdateHistory JointComponentUpdateAudit
 ```
+
+## Routing to a terminal edge through a facial peeling
+
+The [routing induction](../../../lean/fourcolor-classical/MettapediaFourColor/FacialHoleRouting.lean)
+uses the actual exterior throughout. Its geometric input is a facial
+peeling: start from a terminal set, then add fresh vertices. Each added
+vertex has either a complete degree-five star with one earlier neighbour,
+or a complete degree-six star with two consecutive earlier neighbours.
+These stars and their earlier neighbours are supplied before a colouring
+is read.
+
+For every proper colouring with one region vertex deleted, the theorem
+either finishes the whole graph or moves the hole into the terminal set.
+Each exchange follows at most one actual Kempe-component switch. It fills
+the old hole, erases the selected neighbour and keeps every other value
+from that same prepared field. Component switches may recolour exterior
+vertices; exterior values are never replaced by independently selected
+marginals.
+
+The induction is uniform in the number of peeling steps. With `k` added
+vertices, it uses at most `k` exchanges and `k+1` switches. Its witness
+retains every preparation history, complete partial field and compatible
+exchange. All holes remain inside the supplied region. The terminal
+outcome distinguishes a proper field with a hole in the terminal set from
+a complete colouring of the whole graph.
+
+Two [native consumers](../../../lean/fourcolor-classical/MettapediaFourColor/FacialHoleRoutingExamples.lean)
+independently supply their complete peelings:
+
+| Spherical strip | Admitted initial holes | Terminal edge | Exchanges | Switches |
+|---|---:|---|---:|---:|
+| Straight three-triangle strip | All 5 core vertices | 12--13 | at most 3 | at most 4 |
+| Bent four-triangle strip | All 6 core vertices | 14--15 | at most 4 | at most 5 |
+
+Every colouring of each deleted graph is admitted. The route selects one
+endpoint of its terminal edge; it does not promise both choices or combine
+separate endpoint witnesses. No colouring-answer table is used.
+
+The [audit](../../../lean/fourcolor-classical/MettapediaFourColor/FacialHoleRoutingAudit.lean)
+checks 16 roots and 20,625 declarations, with only standard axioms and no
+original repair certificates or completed theorem. The
+[receipt](facial-hole-routing-measurements.json) records fresh builds and
+an independent reconstruction of both spheres, all complete cyclic stars
+and the two geometric peelings.
+
+This supplies bounded routing through the core. It does not supply a
+finishing law at the terminal edge, a recognition theorem for every strip,
+a smaller planar map or strict actual dart descent. Those remain separate
+obligations. No family oracle or certificate removal is credited; the
+complete assembly remains **633 / 533 / 32**.
+
+```sh
+python3 tools/fourcolor/classical/audit_facial_hole_routing.py
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --reference-artifacts "$FOURCOLOR_REFERENCE_ARTIFACTS" \
+  --package lean/fourcolor-classical \
+  --output lean/fourcolor-classical/.lake/facial-hole-routing \
+  --library-output lean/fourcolor-classical/.lake/build/lib/lean \
+  --modules FacialHoleRouting FacialHoleRoutingExamples FacialHoleRoutingAudit
+```
