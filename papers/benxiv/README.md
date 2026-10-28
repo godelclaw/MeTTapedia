@@ -495,8 +495,14 @@ On this same chart, selected quadratic fluctuations about that minimum
 have a positive exponential moment with entropy proportional to the
 number of selected roots. The rate and entropy constant precede volume,
 retained fields and the thermal parameter. The proof retains the boundary
-through an exact inward-compression inequality. Physical curvature
-sources and their minimum shift remain separate.
+through an exact inward-compression inequality. Genuine local third
+derivatives, including the normalized kernel and Haar contribution, now
+control the nonlinear score remainder under that same law. Its factor
+`beta` cancels the `1/beta` local second moment, giving a volume- and
+coupling-independent mean-response bound. The finite chart boundary is
+paid explicitly. One fixed annulus jet constant is selected by compactness,
+without a numerical upper bound. Physical curvature sources and their
+moving minimum remain separate.
 Generated-current preservation, full-law variance and normalized
 small/large-field reconstruction remain open.
 
