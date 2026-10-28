@@ -2243,6 +2243,34 @@ The primitive input is not identified with a generated action. None of
 these chart estimates supplies the full-complement signed reserve or a
 repeatable nonlinear step.
 
+[WilsonReferenceInterfaces.lean](WilsonReferenceInterfaces.lean) controls
+selected-reference sources across a region on the complete SU(2) field
+space. Let `delta=factorDecayRate`, `D_1=pairResponseBudget 1`, and
+
+```
+eta_I = delta/128 > 0
+C_I = 128*lambda*exp(eta_I)+12*exp(delta/8)*D_1.
+```
+
+Before every torus, reference depth, source set `T`, changed-link set `S`
+and pair of arbitrary fields agreeing outside `S`, `energy_update_decay`
+proves `abs(E_(j,T)(U)-E_(j,T)(W))<=C_I*exp(-eta_I*R)*card(S)` when every
+source anchor is at distance at least `R` from every changed link. Actual
+ordered connector supports pay one extra path-length moment. Anchors
+outside the region are retained even when their connectors cross it.
+
+`generated_regional_log_source_decay` applies this bound to the full
+iterated Wilson density, with both regional Haar partition functions
+explicit. The subtracted exterior source is exactly `s*E_(j,T)(xi)`.
+The remaining logarithmic source cost is at most
+`abs(s)*C_I*exp(-eta_I*R)*card(S)`. The buffer
+`sourceBuffer(s)=log(1+abs(s)*C_I)/eta_I` makes that cost at most `card(S)`.
+There is no field-size, coupling-sign or exterior-regularity premise in
+this interface estimate. For a thermal insertion `s=t*beta_j`, its
+coupling dependence remains in the stated buffer. Nearby source terms,
+unsourced connected bad-region prices, differentiated activities and the
+full generated-law source comparison remain unproved.
+
 [WilsonPhysicalConvexity.lean](WilsonPhysicalConvexity.lean) checks the
 convexity premise against actual four-dimensional Wilson fields. Put
 `U0(x,t)=exp(I*(a+t*h(x2)))`, `U1(x,t)=exp(J*(a-t*h(x2)))` and
