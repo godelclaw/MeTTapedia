@@ -2,6 +2,7 @@ import MettapediaFourColor.R019WheelRecognition
 import MettapediaFourColor.SkeletonCatalogueResidual
 import MettapediaFourColor.SkeletonRectangleRepair
 import MettapediaFourColor.SkeletonGeneratorRepair
+import MettapediaFourColor.SkeletonSecondRepair
 import MettapediaFourColor.ClassicalAssembly
 
 /-!
@@ -10,10 +11,10 @@ import MettapediaFourColor.ClassicalAssembly
 A fitted R019 quiz is excluded by the native matched-wheel reduction.
 R080 shares R095's repair by boundary-triangle descent. R405, R415 and
 R421 share R448's contraction through two independent boundary ears.
-Nine more members share retained native contractions by the same operation.
+Two embedded skeleton classes share native contractions by the same operation.
 The remaining fitted entries use the retained classical reconstruction.
 Thus the existing quiz tree and discharging presentations remain sound
-with 615 original repair certificates.
+with 603 original repair certificates.
 -/
 
 namespace FourColor.SkeletonCatalogueSound
@@ -45,10 +46,38 @@ theorem no_fitted_configuration (minimal : G.MinimalCounterExample) (x : D) :
       · subst i
         refine ⟨cfcontract SkeletonGeneratorInputs.selected022, ?_⟩
         exact SkeletonGeneratorRepair.reducible022
+      by_cases c052 : i = 51
+      · subst i
+        refine ⟨cfcontract SkeletonSecondInputs.selected052, ?_⟩
+        exact SkeletonSecondRepair.reducible052
+      by_cases c054 : i = 53
+      · subst i
+        refine ⟨cfcontract SkeletonSecondInputs.selected054, ?_⟩
+        exact SkeletonSecondRepair.reducible054
+      by_cases c057 : i = 56
+      · subst i
+        refine ⟨cfcontract SkeletonSecondInputs.selected057, ?_⟩
+        exact SkeletonSecondRepair.reducible057
+      by_cases c058 : i = 57
+      · subst i
+        refine ⟨cfcontract SkeletonSecondInputs.selected058, ?_⟩
+        exact SkeletonSecondRepair.reducible058
       by_cases c081 : i = 80
       · subst i
         refine ⟨cfcontract SkeletonGeneratorInputs.selected081, ?_⟩
         exact SkeletonGeneratorRepair.reducible081
+      by_cases c121 : i = 120
+      · subst i
+        refine ⟨cfcontract SkeletonSecondInputs.selected121, ?_⟩
+        exact SkeletonSecondRepair.reducible121
+      by_cases c122 : i = 121
+      · subst i
+        refine ⟨cfcontract SkeletonSecondInputs.selected122, ?_⟩
+        exact SkeletonSecondRepair.reducible122
+      by_cases c126 : i = 125
+      · subst i
+        refine ⟨cfcontract SkeletonSecondInputs.selected126, ?_⟩
+        exact SkeletonSecondRepair.reducible126
       by_cases c147 : i = 146
       · subst i
         refine ⟨cfcontract SkeletonGeneratorInputs.selected147, ?_⟩
@@ -61,10 +90,30 @@ theorem no_fitted_configuration (minimal : G.MinimalCounterExample) (x : D) :
       · subst i
         refine ⟨cfcontract SkeletonGeneratorInputs.selected244, ?_⟩
         exact SkeletonGeneratorRepair.reducible244
+      by_cases c329 : i = 328
+      · subst i
+        refine ⟨cfcontract SkeletonSecondInputs.selected329, ?_⟩
+        exact SkeletonSecondRepair.reducible329
+      by_cases c336 : i = 335
+      · subst i
+        refine ⟨cfcontract SkeletonSecondInputs.selected336, ?_⟩
+        exact SkeletonSecondRepair.reducible336
+      by_cases c337 : i = 336
+      · subst i
+        refine ⟨cfcontract SkeletonSecondInputs.selected337, ?_⟩
+        exact SkeletonSecondRepair.reducible337
+      by_cases c342 : i = 341
+      · subst i
+        refine ⟨cfcontract SkeletonSecondInputs.selected342, ?_⟩
+        exact SkeletonSecondRepair.reducible342
       by_cases c361 : i = 360
       · subst i
         refine ⟨cfcontract SkeletonGeneratorInputs.selected361, ?_⟩
         exact SkeletonGeneratorRepair.reducible361
+      by_cases c402 : i = 401
+      · subst i
+        refine ⟨cfcontract SkeletonSecondInputs.selected402, ?_⟩
+        exact SkeletonSecondRepair.reducible402
       by_cases c405 : i = 404
       · subst i
         refine ⟨cfcontract SkeletonRectangleInputs.selected405, ?_⟩
@@ -91,8 +140,10 @@ theorem no_fitted_configuration (minimal : G.MinimalCounterExample) (x : D) :
         exact SkeletonGeneratorRepair.reducible430
       have hi : i < 633 := by simpa only [SkeletonCatalogueResidual.length] using bound
       have alternate : i ∉ SkeletonCatalogueResidual.alternateSlots := by
-        simp [SkeletonCatalogueResidual.alternateSlots, c022, c081, c147, c149, c244,
-          c361, c405, c414, c415, c416, c421, c430]
+        simp [SkeletonCatalogueResidual.alternateSlots,
+          c022, c052, c054, c057, c058, c081, c121, c122, c126,
+          c147, c149, c244, c329, c336, c337, c342, c361, c402,
+          c405, c414, c415, c416, c421, c430]
       refine ⟨cfcontract (theConfigs[i]'bound), ?_⟩
       change CfReducible (theConfigs[i]'bound)
       simpa only [List.getElem!_eq_getElem?_getD, List.getElem?_eq_getElem bound,
