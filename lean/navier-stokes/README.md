@@ -163,6 +163,20 @@ component payment, not a payment of complete renewal: nonlinear pressure
 feedback, active transport and mixed diffusion remain explicit and
 unpaid. No new Lean declarations or critical power gain are claimed.
 
+An [actual nonlinear-transport test](labs/README.md#nonlinear-transport-and-the-remaining-original-allowance)
+rules out paying that remainder from retained dissipation alone. With
+viscosity and horizon both one, genuinely three-dimensional data
+`(A sin y,A sin z,sin x)` have a positive limiting integrated bill on
+short actual prefixes while the retained dissipation tends to zero.
+The known bank release, a finite original allowance and a different
+regularizer remain available. The defect originates in relative-direction
+compression in a pressure-free limit. A comparison transported by the
+actual fluid has no pressure-generated component in that limit, using
+the existing covector machinery; its pressure and mixed-diffusion history
+remain unpaid. An analytic continuation reduction below needs only a
+critical time integral of
+projected gradient energy. No such arbitrary-data bound is asserted.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial

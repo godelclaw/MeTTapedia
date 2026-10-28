@@ -89775,3 +89775,243 @@ indefinitely renewed stretching or prove arbitrary-data regularity.
 ~~~sh
 python3 lean/navier-stokes/labs/prepared_pressure_payment.py
 ~~~
+
+## Nonlinear transport and the remaining original allowance
+
+[`active_transport_obstruction.py`](active_transport_obstruction.py)
+checks the finite algebra for an analytic actual-history obstruction to
+the separate free remainder price
+
+~~~text
+int_0^S beta_star rho_R <=theta int_0^S beta_star Diss,
+0<=theta<1.                                                (NT1)
+~~~
+
+This is PP7's same remainder, after the prepared response has been paid.
+The result retains its displayed original discount and default
+regularizer. It does not refute a finite original allowance, the release
+of already funded banks, another original discount or regularizer, or
+regularity.
+
+### Unit viscosity, fixed horizon and genuine three-dimensional data
+
+On normalized period `2pi T3`, take
+
+~~~text
+u0,A=(A sin y,A sin z,sin x), nu=H=1,
+M0,A=sqrt(2A^2+1), T0,A=1/(M0,A+1), delta_A=(M0,A+1)^2,
+beta_A(t)=exp[-(8M0,A+3)t], S_A=2A^(-3/2).                 (NT2)
+~~~
+
+Every datum is smooth, divergence free and mean zero. Its gradient at
+the origin has determinant `A^2`; all three directions and components
+are present. For sufficiently large finite A, an actual smooth unforced
+NS solution exists through S_A. Its continuation through H is not an
+assumption or a conclusion of this construction.
+
+Set `epsilon=1/A`. The same solution is obtained by the amplitude/time
+rescaling `u_A(t,x)=A v_epsilon(At,x)`, where v has viscosity epsilon
+and initial datum `(sin y,sin z,epsilon sin x)`. Its base horizon is A,
+and its observation time is `tau_A=2sqrt(epsilon)`. The original base
+parameters are
+
+~~~text
+T_epsilon=1/[sqrt(2+epsilon^2)+epsilon],
+delta_epsilon=[sqrt(2+epsilon^2)+epsilon]^2 ->2,
+lambda_epsilon=8sqrt(2+epsilon^2)+3epsilon.
+~~~
+
+The initial data have uniform high-Sobolev bounds, and the positive
+viscous term has a favorable energy sign for `0<=nu<=1`. The local
+Sobolev construction therefore gives a common interval and bounds,
+independent of the small parameters. Differentiating the full equation
+gives uniform finite-order time Taylor bounds in lower Sobolev norms.
+For large A, tau_A lies in that interval. No unknown lifespan or distant
+future norm is used.
+
+### The complete cubic remainder
+
+The limiting triangular Euler solution is explicit:
+
+~~~text
+v=(sin(y-t sin z),sin z,0), p=0.
+~~~
+
+For positive viscosity its second component is `exp(-nu t)sin z`, while
+the first solves the corresponding linear advection-diffusion equation.
+This triangular NS comparison is globally smooth and pressure free.
+It is not the asserted solution of NT2; local stability transfers its
+leading coefficients to the fully coupled three-dimensional family.
+
+Let `Y=cos y`, `Z=cos z`. At the triangular initial state,
+
+~~~text
+omega0=(-Z,0,-Y), g0=Y^2+Z^2,
+v1=(-cos y sin z,0,0), D1=grad v1,
+D1 omega0=(Y^2 Z,0,0), omega0.D1omega0=-Y^2 Z^2.
+~~~
+
+The first generated gradient is nilpotent. All initial nonlinear
+pressure responses in PP2 vanish in this limit, as do the complete
+canonical pressure jets. The entire nonlinear cubic coefficient of
+rho_R, not a selected pressure term, is
+
+~~~text
+c3(y,z)=2Y^6 Z^4(Y^2+Z^2)/(2+Y^2+Z^2)^3 >=0,
+C3=mean c3 >=205/32768>0.                                  (NT3)
+~~~
+
+Indeed its nonnegative numerator has exact mean `205/512` and the
+denominator is at most 64. This term is relative-direction compression
+in the observation; it is not physical energy supplied to the fluid.
+
+The exact PP1--PP2 source is cubic in the vanishing active variables
+when viscosity is zero. Every mixed viscous term is retained and begins
+at order `nu t^2`. Smooth dependence of the coefficients and the common
+local bounds thus give
+
+~~~text
+rho_R(t;nu,epsilon)
+                  =C3 t^3+O(epsilon t^3+nu t^2+t^4).        (NT4)
+~~~
+
+Here the changing original T and delta tend to their displayed limits.
+The estimate uses the full actual equation and canonical pressure.
+Pressure is nonzero in the coupled family: stability against the
+triangular solution gives `Q=O(epsilon)` on the common interval.
+Since D and Q initially vanish, the same bounds give
+
+~~~text
+||grad s||2+||grad W||2=O(t),
+0<=Diss<=C[nu t^2+epsilon^2].
+~~~
+
+The first gradient of s is nonconstant, so positive viscosity gives a
+strictly positive integrated dissipation. With `nu=epsilon` and
+`tau_A=2sqrt(epsilon)`, both rho_R and Diss scale by `A^3` back to NT2,
+and their time integrals scale by `A^2`. Consequently
+
+~~~text
+I_A=int_0^S_A beta_A rho_R ->4C3>=205/8192>0,
+0<D_A=int_0^S_A beta_A Diss=O(A^(-1/2))->0.                  (NT5)
+~~~
+
+Thus `I_A/D_A` tends to positive infinity. Every fraction below one
+fails NT1 for sufficiently large A, even if the fraction depends on
+the original datum. The uniform analytic errors establish existence of
+a sufficiently large finite threshold; no optimized numerical value of
+that threshold is asserted. The checker certifies the finite algebra,
+not the PDE stability, Taylor bounds or asymptotic transfer in Lean.
+
+At the actual centre there is also a reached high observation:
+
+~~~text
+|omega_A(S_A,0)|^2-delta_A
+                  =(4-2sqrt(2))A+O(sqrt(A))>0.              (NT6)
+~~~
+
+This follows from the exact initial curl tangent and the limiting
+centre identity `|omega(t,0)|^2=2+t^2`. It crosses the stated original
+regularizer, not every larger full-datum threshold. Initial energy is
+`A^2+1/2`, finite for every A and not uniform across the family. It
+decreases along every unforced prefix. The negative known-bank term in
+PP7 remains available; growth of V_star is not asserted. No unlimited
+renewal or singularity is constructed.
+
+### A continuation target that does not require NT1
+
+Write `b=B n`, `Z=||omega||2^2`, `Pal=||grad omega||2^2`. The full source
+obeys
+
+~~~text
+|omega.Bomega|<=|b||omega|^2+sqrt(delta)|b||omega|,
+||b||2^2<=Z,
+||omega||4^2<=C_GN Z^(1/4)Pal^(3/4).
+~~~
+
+The domain constant is fixed. On T3 curl has zero mean; on R3 the
+homogeneous inequality applies with the stated decay. Young's inequality
+then gives the analytic sufficient estimate
+
+~~~text
+Z'+nu Pal
+ <=[27 C_GN^4/(16nu^3)||b||2^4+2sqrt(delta)]Z.               (NT7)
+~~~
+
+For the heat-reference observation `J_s=||D n||2^2`, heat energy gives
+`||b||2^4<=8J_s^2+8Z0^2`. Hence one finite original L_s bounding
+`int_0^S J_s^2` before **every** same-datum prefix supplies the cap
+
+~~~text
+Z(t)<=Z0 exp{27 C_GN^4(8L_s+8HZ0^2)/(16nu^3)
+                                              +2sqrt(delta)H}. (NT8)
+~~~
+
+The existing certified order-one continuation consumers accept this
+gradient cap, including kinetic energy and the fixed Fourier weight
+conversion on T3. No separate dissipation-absorption price is needed
+for this implication. A finite original bound on sup F also suffices.
+Energy pays `int J_s<=2E0/nu`; it does not pay `int J_s^2`. Deriving
+the latter with actual directional geometry remains a critical dynamic
+input, not a consequence of NT7 or a new arbitrary-data theorem.
+
+### Repair test using the existing transported covector
+
+Let the auxiliary passive field satisfy
+
+~~~text
+L h_p=0, h_p(0)=u0, C=grad h_p, D_p=B-C,
+s_p=D_p n, c_p=C n, a=n.Bn.
+~~~
+
+It shares the actual fluid drift; it is not another fluid or an applied
+force and need not be divergence free. This reuses the literal gradient
+and pressure-impulse laws in
+[`CovectorParentHistory`](../MettapediaNS/CovectorParentHistory.lean).
+The underlying Eulerian--Lagrangian framework is classical:
+[Constantin](https://arxiv.org/abs/math/0005116) and
+[Constantin--Iyer](https://arxiv.org/abs/math/0511067).
+The exact projected equations retain the physical direction:
+
+~~~text
+LC=-CB, LD_p=-D_p B-Hess p,
+Ls_p=-Hess(p)n-a s_p+D_p v_n-2nu sum_j(partial_jD_p)(partial_jn),
+Lc_p=-a c_p+C v_n-2nu sum_j(partial_jC)(partial_jn),
+L(C omega)=-2nu sum_j(partial_jC)(partial_jomega).             (NT9)
+~~~
+
+Actual positive stretching contributes the same damping to both
+projected fields. Pressure and the mixed diffusion covariance remain.
+A modified fluid equation also retains the force-gradient and force-curl
+residuals; energy structure alone cannot remove them.
+
+For a pressure-free actual flow, uniqueness gives `h_p=u` and `s_p=0`
+identically. On NT2's coupled prefix, pressure stability gives the
+quantitative repair test
+
+~~~text
+int_0^S_A ||s_p||2^4=O(A^(-7/2))->0.
+~~~
+
+This removes transport-only charge from the pressure-generated
+component, but does not pay c_p. Its passive energy controls
+`int||C||2^2<=E0/(2nu)`; a future pointwise gradient bound on C does
+not follow. In particular the displayed mixed covariance cannot be
+discarded or bounded by the initial gradient without another estimate.
+
+If one original L_pair bounded
+`int(||s_p||2^4+||c_p||2^4)` on every prefix, NT7 would give
+`Z<=Z0 exp[27 C_GN^4 L_pair/(2nu^3)+2sqrt(delta)H]`.
+This is stronger than controlling their joint cost
+`int||s_p+c_p||2^4`: the signed cross term may matter. Neither bound
+has been obtained from arbitrary original data, and the two parents
+cannot be independently priced and declared composed. Compatible
+composition carries the same passive field and its gradient forward;
+restarting it from the current velocity would forget its original
+parent history. The transported comparison is a repair test with named
+pressure/covariance obligations, not a completed replacement proof or
+new Lean assembly.
+
+~~~sh
+python3 lean/navier-stokes/labs/active_transport_obstruction.py
+~~~
