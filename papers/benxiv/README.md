@@ -500,9 +500,18 @@ derivatives, including the normalized kernel and Haar contribution, now
 control the nonlinear score remainder under that same law. Its factor
 `beta` cancels the `1/beta` local second moment, giving a volume- and
 coupling-independent mean-response bound. The finite chart boundary is
-paid explicitly. One fixed annulus jet constant is selected by compactness,
-without a numerical upper bound. Physical curvature sources and their
-moving minimum remain separate.
+paid explicitly. The annulus jet budget is bounded numerically by 3072
+through order three. A localized inverse of the true Hessian then bounds
+the whole mean displacement by a constant times `1/beta`.
+For selected actual fine Wilson energies, the source-tilted law has
+volume-uniform mean-minus-mode control and an exact partition comparison:
+`abs(log Z_t-log Z_0-(m_0-m_t)) <= C*t*card T`.
+The minimum shift remains explicit. Rate and entropy constants precede
+volume and regular retained backgrounds; the coupling threshold may
+depend on the thermal parameter. The fixed reference-source rate fits
+inside the proved interval, but the inserted observable here is the bare
+Wilson energy. The chosen positive-reference source requires its own
+extension and matching minimum-shift ledger.
 Generated-current preservation, full-law variance and normalized
 small/large-field reconstruction remain open.
 
