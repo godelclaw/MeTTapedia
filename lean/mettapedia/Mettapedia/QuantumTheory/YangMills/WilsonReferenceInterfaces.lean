@@ -1,5 +1,6 @@
 import Mettapedia.QuantumTheory.YangMills.WilsonKineticLocality
 import Mettapedia.ProbabilityTheory.ConditionalMoments
+import Mettapedia.QuantumTheory.YangMills.WilsonPatchGeometry
 
 /-!
 # Spatial interface costs of the selected positive Wilson reference
@@ -391,5 +392,271 @@ theorem regional_log_source_le_card {n : ℕ} (j : ℕ) (T : Finset (Plaquette 4
   apply (regional_log_source_decay j T S ξ R s W hW hsep).trans
   simpa only [one_mul] using mul_le_mul_of_nonneg_right (source_coefficient_le_one hR)
     (Nat.cast_nonneg S.card)
+
+/-- All plaquette anchors in the metric buffer of a changed region. -/
+def sourceHalo {n : ℕ} (R : ℝ) (S : Finset (Link 4 n)) : Finset (Plaquette 4 n) :=
+  S.biUnion (fun e=>univ.filter (fun p : Plaquette 4 n=>dist e (p.1,(0:Fin 4))≤R))
+
+lemma outside_sourceHalo_separation {n : ℕ} (R : ℝ) (S : Finset (Link 4 n))
+    (T : Finset (Plaquette 4 n)) :
+    ∀e∈S,∀p∈T\sourceHalo R S,R≤dist e (p.1,(0:Fin 4)) := by
+  intro e he p hp
+  have hnot: p∉sourceHalo R S := (mem_sdiff.mp hp).2
+  exact le_of_lt (lt_of_not_ge (fun h=>hnot (mem_biUnion.mpr
+    ⟨e,he,mem_filter.mpr ⟨mem_univ _,h⟩⟩)))
+
+def anchorVolumeBudget : ℝ := 1572864*Real.exp 1
+
+lemma anchorVolumeBudget_nonneg : 0≤anchorVolumeBudget := by
+  unfold anchorVolumeBudget
+  positivity
+
+theorem sourceHalo_card_le {n : ℕ} {R : ℝ} (hR : 0≤R) (S : Finset (Link 4 n)) :
+    ((sourceHalo R S).card:ℝ)≤anchorVolumeBudget*(R+1)^4*(S.card:ℝ) := by
+  have hball (e : Link 4 n) :
+      ((univ.filter (fun p : Plaquette 4 n=>dist e (p.1,(0:Fin 4))≤R)).card:ℝ)≤
+        anchorVolumeBudget*(R+1)^4 := by
+    let A:=univ.filter (fun p : Plaquette 4 n=>dist e (p.1,(0:Fin 4))≤R)
+    let f : Plaquette 4 n→Link 4 n×Plane 4 := fun p=>((p.1,0),p.2)
+    have hi : Function.Injective f := by
+      intro p q h
+      exact Prod.ext (congrArg (fun a : Link 4 n×Plane 4=>a.1.1) h)
+        (congrArg (fun a : Link 4 n×Plane 4=>a.2) h)
+    have hsub : A.image f⊆(WilsonPatchGeometry.linkBall R e).product (univ : Finset (Plane 4)) := by
+      intro z hz
+      obtain ⟨p,hp,rfl⟩:=mem_image.mp hz
+      exact mem_product.mpr ⟨WilsonPatchGeometry.mem_linkBall.mpr (mem_filter.mp hp).2,mem_univ _⟩
+    have hc:=card_le_card hsub
+    rw [card_image_of_injective A hi] at hc
+    simp only [Finset.product_eq_sprod,Finset.card_product] at hc
+    have hplane : Fintype.card (Plane 4)=6 := by decide
+    simp only [card_univ,hplane] at hc
+    have hb:=WilsonPatchGeometry.card_linkBall_polynomial_le (by decide : 0<4) hR e
+    have hcr : (A.card:ℝ)≤((WilsonPatchGeometry.linkBall R e).card:ℝ)*6 := by exact_mod_cast hc
+    apply hcr.trans
+    have hh:=mul_le_mul_of_nonneg_right hb (by norm_num : (0:ℝ)≤6)
+    norm_num only [Nat.cast_ofNat] at hh
+    simpa only [anchorVolumeBudget] using hh.trans_eq (by ring)
+  have hc : ((sourceHalo R S).card:ℝ)≤
+      ∑e∈S,((univ.filter (fun p : Plaquette 4 n=>dist e (p.1,(0:Fin 4))≤R)).card:ℝ) := by
+    exact_mod_cast (card_biUnion_le : (S.biUnion
+      (fun e=>univ.filter (fun p : Plaquette 4 n=>dist e (p.1,(0:Fin 4))≤R))).card≤_)
+  apply hc.trans
+  have h:=sum_le_sum (s:=S) (fun e _=>hball e)
+  simpa only [sum_const,nsmul_eq_mul,mul_comm] using h
+
+def logarithmicBufferBudget : ℝ :=
+  1+(1+Real.log (1+interfaceBudget))/spatialRate
+
+lemma logarithmicBufferBudget_pos : 0<logarithmicBufferBudget := by
+  have hh : 0≤Real.log (1+interfaceBudget) := Real.log_nonneg (by linarith [interfaceBudget_nonneg])
+  unfold logarithmicBufferBudget
+  positivity [spatialRate_pos]
+
+theorem sourceBuffer_logarithmic {B s : ℝ} (hB : 1≤B) (hs : |s|≤B) :
+    sourceBuffer s+1≤logarithmicBufferBudget*(1+Real.log B) := by
+  have hB0 : 0<B := by linarith only [hB]
+  have hC : 0<1+interfaceBudget := by linarith [interfaceBudget_nonneg]
+  have hlogB : 0≤Real.log B := Real.log_nonneg hB
+  have hlogC : 0≤Real.log (1+interfaceBudget) := Real.log_nonneg (by linarith [interfaceBudget_nonneg])
+  have hp : 0<1+|s| *interfaceBudget := by nlinarith [mul_nonneg (abs_nonneg s) interfaceBudget_nonneg]
+  have hm : 1+|s| *interfaceBudget≤B*(1+interfaceBudget) := by
+    nlinarith [mul_le_mul_of_nonneg_right hs interfaceBudget_nonneg]
+  have hh:=Real.log_le_log hp hm
+  rw [Real.log_mul hB0.ne' hC.ne'] at hh
+  have hscale : spatialRate*(sourceBuffer s+1)=
+      Real.log (1+|s| *interfaceBudget)+spatialRate := by
+    unfold sourceBuffer
+    field_simp [spatialRate_pos.ne']
+  have hscaleK : spatialRate*logarithmicBufferBudget=
+      spatialRate+1+Real.log (1+interfaceBudget) := by
+    unfold logarithmicBufferBudget
+    field_simp [spatialRate_pos.ne']
+    ring
+  have ht : spatialRate*(sourceBuffer s+1)≤spatialRate*(logarithmicBufferBudget*(1+Real.log B)) := by
+    rw [hscale,←mul_assoc,hscaleK]
+    nlinarith [mul_nonneg spatialRate_pos.le hlogB,mul_nonneg hlogC hlogB]
+  nlinarith only [ht,spatialRate_pos]
+
+def haloEntropyBudget : ℝ := anchorVolumeBudget*logarithmicBufferBudget^4
+
+lemma haloEntropyBudget_nonneg : 0≤haloEntropyBudget := by
+  unfold haloEntropyBudget
+  exact mul_nonneg anchorVolumeBudget_nonneg (pow_nonneg logarithmicBufferBudget_pos.le 4)
+
+def haloWindowThreshold (H c : ℝ) : ℝ :=
+  max 128 (Real.sqrt (2*H*haloEntropyBudget/c))
+
+lemma haloWindowThreshold_budget {H c p0 : ℝ} (hH : 0≤H) (hc : 0<c)
+    (hp0 : haloWindowThreshold H c≤p0) : H*haloEntropyBudget≤(c/2)*p0^2 := by
+  have hp : 0≤p0 := by
+    have hh:=(le_max_left (128:ℝ) (Real.sqrt (2*H*haloEntropyBudget/c))).trans hp0
+    linarith only [hh]
+  have hs : Real.sqrt (2*H*haloEntropyBudget/c)≤p0 := (le_max_right _ _).trans hp0
+  have ha : 0≤2*H*haloEntropyBudget/c := by positivity [haloEntropyBudget_nonneg]
+  have hh:=(sq_le_sq₀ (Real.sqrt_nonneg _) hp).mpr hs
+  rw [Real.sq_sqrt ha] at hh
+  have hm:=(div_le_iff₀ hc).mp hh
+  nlinarith only [hm]
+
+/-- The logarithmic source buffer has precisely the fourth-power growth
+of the squared thermal window parameter, before volume and history depth. -/
+theorem thermal_sourceHalo_card_le {n : ℕ} {B s : ℝ} (hB : 1≤B) (hs : |s|≤B)
+    (S : Finset (Link 4 n)) :
+    ((sourceHalo (sourceBuffer s) S).card:ℝ)≤
+      haloEntropyBudget*(1+Real.log B)^4*(S.card:ℝ) := by
+  have h:=sourceHalo_card_le (sourceBuffer_nonneg s) S
+  apply h.trans
+  have hp:=pow_le_pow_left₀ (by linarith [sourceBuffer_nonneg s]) (sourceBuffer_logarithmic hB hs) 4
+  have hm:=mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left hp anchorVolumeBudget_nonneg) (Nat.cast_nonneg S.card)
+  simpa only [haloEntropyBudget,mul_pow,mul_assoc] using hm
+
+/-- A per-anchor entropy hypothesis can be paid by the frozen
+`p=p0*(1+log B)^2` window. The hypothesis itself is not supplied. -/
+theorem thermal_sourceHalo_entropy_le {n : ℕ} {B s H c p0 : ℝ}
+    (hB : 1≤B) (hs : |s|≤B) (hH : 0≤H)
+    (hbudget : H*haloEntropyBudget≤(c/2)*p0^2) (S : Finset (Link 4 n)) :
+    H*((sourceHalo (sourceBuffer s) S).card:ℝ)≤
+      (c/2)*(p0*(1+Real.log B)^2)^2*(S.card:ℝ) := by
+  apply (mul_le_mul_of_nonneg_left (thermal_sourceHalo_card_le hB hs S) hH).trans
+  have h:=mul_le_mul_of_nonneg_right hbudget
+    (mul_nonneg (pow_nonneg (show 0≤1+Real.log B by linarith [Real.log_nonneg hB]) 4) (Nat.cast_nonneg S.card))
+  convert h using 1 <;> first | rfl | ring
+
+/-- Split the actual regional source integral into nearby anchors and a
+spatially controlled remote part. The nearby tilt changes the law exactly. -/
+theorem regional_source_split {n : ℕ} (j : ℕ) (T : Finset (Plaquette 4 n))
+    (S : Finset (Link 4 n)) (ξ : Field n) (R s : ℝ)
+    (W : C(Field n,ℝ)) (hW : ∀U,0<W U) :
+    let Z := fun P : Finset (Plaquette 4 n)=>∫u : S → SU2,
+      W (Function.updateFinset ξ S u)*Real.exp (s*energy j P (Function.updateFinset ξ S u))
+    |Real.log (Z T)-Real.log (Z (T∩sourceHalo R S))-
+      s*energy j (T\sourceHalo R S) ξ|≤
+        |s| *interfaceBudget*Real.exp (-spatialRate*R)*(S.card:ℝ) := by
+  let N:=T∩sourceHalo R S
+  let F:=T\sourceHalo R S
+  have hsplit (U : Field n) : energy j T U=energy j N U+energy j F U :=
+    (sum_inter_add_sum_sdiff T (sourceHalo R S) (fun p=>energyTerm j U p)).symm
+  let A : C(Field n,ℝ) := ⟨fun U=>W U*Real.exp (s*energy j N U),by fun_prop⟩
+  have hA : ∀U,0<A U := fun U=>mul_pos (hW U) (Real.exp_pos _)
+  have h:=regional_log_source_decay j F S ξ R s A hA (outside_sourceHalo_separation R S T)
+  have he : (∫u : S → SU2,A (Function.updateFinset ξ S u)*
+      Real.exp (s*energy j F (Function.updateFinset ξ S u)))=
+      ∫u : S → SU2,W (Function.updateFinset ξ S u)*
+        Real.exp (s*energy j T (Function.updateFinset ξ S u)) := by
+    apply integral_congr_ae
+    exact Filter.Eventually.of_forall (fun u=>by
+      dsimp only [A,ContinuousMap.coe_mk]
+      rw [mul_assoc,←Real.exp_add,←mul_add,←hsplit])
+  rw [he] at h
+  exact h
+
+/-- A selected current-law source has an exact nearby reduction whose
+anchor entropy fits the squared thermal window. No nearby-source or
+minimum-shift estimate is assumed or concluded. -/
+theorem regional_source_local_reduction {n : ℕ} (j : ℕ) (T : Finset (Plaquette 4 n))
+    (S : Finset (Link 4 n)) (ξ : Field n) {B s : ℝ} (hB : 1≤B) (hs : |s|≤B)
+    (W : C(Field n,ℝ)) (hW : ∀U,0<W U) :
+    let N:=T∩sourceHalo (sourceBuffer s) S
+    let Z := fun P : Finset (Plaquette 4 n)=>∫u : S → SU2,
+      W (Function.updateFinset ξ S u)*Real.exp (s*energy j P (Function.updateFinset ξ S u))
+    N⊆T ∧ (N.card:ℝ)≤haloEntropyBudget*(1+Real.log B)^4*(S.card:ℝ) ∧
+      |Real.log (Z T)-Real.log (Z N)-
+        s*energy j (T\sourceHalo (sourceBuffer s) S) ξ|≤(S.card:ℝ) := by
+  dsimp only
+  refine ⟨inter_subset_left,?_,?_⟩
+  · exact (show (((T∩sourceHalo (sourceBuffer s) S).card:ℝ)≤
+        ((sourceHalo (sourceBuffer s) S).card:ℝ)) by exact_mod_cast card_le_card inter_subset_right).trans
+      (thermal_sourceHalo_card_le hB hs S)
+  · apply (regional_source_split j T S ξ (sourceBuffer s) s W hW).trans
+    simpa only [one_mul] using mul_le_mul_of_nonneg_right
+      (source_coefficient_le_one (R:=sourceBuffer s) le_rfl) (Nat.cast_nonneg S.card)
+
+lemma thermal_source_strength {B β t : ℝ} (hβ : 0≤β) (hβB : β≤B)
+    (ht0 : 0≤t) (ht : t≤WilsonKineticResponse.sourceRate) : |t*β|≤B := by
+  have ht1 : t≤1 := ht.trans (WilsonKineticResponse.sourceRate_le_seed.trans (by norm_num))
+  rw [abs_of_nonneg (mul_nonneg ht0 hβ)]
+  exact (mul_le_mul_of_nonneg_right ht1 hβ).trans (by simpa only [one_mul] using hβB)
+
+/-- Actual frozen-kernel Wilson histories satisfy the local source
+reduction throughout every supplied comparable-coupling window. -/
+theorem generated_thermal_source_local_reduction {n : ℕ} (J : ℕ)
+    (T : Finset (Plaquette 4 n)) (S : Finset (Link 4 n)) (ξ : Field n)
+    {B β t : ℝ} (hB : 1≤B) (hβ : 0≤β) (hβB : β≤B)
+    (ht0 : 0≤t) (ht : t≤WilsonKineticResponse.sourceRate) :
+    let s:=t*β
+    let W:=SU2WilsonAveragedChain.density n (4*B) (J+1)
+      (SU2WilsonAveragedBlock.wilsonDensity (scaleIndex n J) B)
+    let N:=T∩sourceHalo (sourceBuffer s) S
+    let Z := fun P : Finset (Plaquette 4 n)=>∫u : S → SU2,
+      W (Function.updateFinset ξ S u)*Real.exp (s*energy J P (Function.updateFinset ξ S u))
+    N⊆T ∧ (N.card:ℝ)≤haloEntropyBudget*(1+Real.log B)^4*(S.card:ℝ) ∧
+      |Real.log (Z T)-Real.log (Z N)-
+        s*energy J (T\sourceHalo (sourceBuffer s) S) ξ|≤(S.card:ℝ) := by
+  exact regional_source_local_reduction J T S ξ hB (thermal_source_strength hβ hβB ht0 ht) _
+    (SU2WilsonAveragedChain.density_pos n (4*B) (J+1) _
+      (SU2WilsonAveragedBlock.wilsonDensity_pos _ _))
+
+theorem thermal_sourceHalo_entropy_le_of_threshold {n : ℕ} {B s H c p0 : ℝ}
+    (hB : 1≤B) (hs : |s|≤B) (hH : 0≤H) (hc : 0<c)
+    (hp0 : haloWindowThreshold H c≤p0) (S : Finset (Link 4 n)) :
+    H*((sourceHalo (sourceBuffer s) S).card:ℝ)≤
+      (c/2)*(p0*(1+Real.log B)^2)^2*(S.card:ℝ) :=
+  thermal_sourceHalo_entropy_le hB hs hH (haloWindowThreshold_budget hH hc hp0) S
+
+/-- The full regional Haar minima exist. The remote source moves the
+minimum by its exterior value up to the same interface cost; subtracting
+that actual minimum shift costs at most twice the interface bound. -/
+theorem exists_regional_source_minimum_comparison {n : ℕ} (j : ℕ)
+    (T : Finset (Plaquette 4 n)) (S : Finset (Link 4 n)) (ξ : Field n) (R s : ℝ)
+    (W : C(Field n,ℝ)) (hW : ∀U,0<W U)
+    (hsep : ∀e∈S,∀p∈T,R≤dist e (p.1,(0:Fin 4))) :
+    let P:=Function.updateFinset ξ S
+    let g:=fun u : S → SU2=>-Real.log (W (P u))
+    let F:=fun u : S → SU2=>energy j T (P u)
+    let Z0:=∫u : S → SU2,W (P u)
+    let Zs:=∫u : S → SU2,W (P u)*Real.exp (s*F u)
+    let M:=|s| *interfaceBudget*Real.exp (-spatialRate*R)*(S.card:ℝ)
+    ∃u0 us : S → SU2,IsMinOn g Set.univ u0 ∧
+      IsMinOn (fun u=>g u-s*F u) Set.univ us ∧
+      |g u0-(g us-s*F us)-s*energy j T ξ|≤M ∧
+      |Real.log Zs-Real.log Z0-(g u0-(g us-s*F us))|≤2*M := by
+  let P:=Function.updateFinset ξ S
+  let g:=fun u : S → SU2=>-Real.log (W (P u))
+  let F:=fun u : S → SU2=>energy j T (P u)
+  let M:=|s| *interfaceBudget*Real.exp (-spatialRate*R)*(S.card:ℝ)
+  have hP : Continuous P := WilsonPinnedIntegral.continuous_updateFinset ξ S
+  have hg : Continuous g := ((W.continuous.log (fun U=>(hW U).ne')).comp hP).neg
+  have hF : Continuous F := (continuous_energy j T).comp hP
+  obtain ⟨u0,_,hu0⟩:=isCompact_univ.exists_isMinOn Set.univ_nonempty hg.continuousOn
+  obtain ⟨us,_,hus⟩:=isCompact_univ.exists_isMinOn Set.univ_nonempty
+    (show Continuous (fun u=>g u-s*F u) from hg.sub (continuous_const.mul hF)).continuousOn
+  have hd (u : S → SU2) : |s*(F u-energy j T ξ)|≤M := by
+    rw [abs_mul]
+    have hh:=energy_update_decay j T S (P u) ξ R
+      (fun e he=>by simp [P,Function.updateFinset,he]) hsep
+    exact (mul_le_mul_of_nonneg_left hh (abs_nonneg s)).trans_eq (by dsimp [M,F];ring)
+  have h0 : g u0≤g us := hu0 (Set.mem_univ us)
+  have ht : g us-s*F us≤g u0-s*F u0 := hus (Set.mem_univ u0)
+  have hmin : |g u0-(g us-s*F us)-s*energy j T ξ|≤M := by
+    have hb0:=(abs_le.mp (hd u0)).1
+    have hbs:=(abs_le.mp (hd us)).2
+    exact abs_le.mpr ⟨by nlinarith only [ht,hb0],by nlinarith only [h0,hbs]⟩
+  refine ⟨u0,us,hu0,hus,hmin,?_⟩
+  have hlog:=regional_log_source_decay j T S ξ R s W hW hsep
+  have ha:=abs_sub
+    (Real.log (∫u : S → SU2,W (P u)*Real.exp (s*F u))-
+      Real.log (∫u : S → SU2,W (P u))-s*energy j T ξ)
+    (g u0-(g us-s*F us)-s*energy j T ξ)
+  have heq : (Real.log (∫u : S → SU2,W (P u)*Real.exp (s*F u))-
+      Real.log (∫u : S → SU2,W (P u))-(g u0-(g us-s*F us)))=
+      (Real.log (∫u : S → SU2,W (P u)*Real.exp (s*F u))-
+      Real.log (∫u : S → SU2,W (P u))-s*energy j T ξ)-
+      (g u0-(g us-s*F us)-s*energy j T ξ) := by ring
+  change |Real.log (∫u : S → SU2,W (P u)*Real.exp (s*F u))-
+    Real.log (∫u : S → SU2,W (P u))-(g u0-(g us-s*F us))|≤2*M
+  rw [heq]
+  exact ha.trans (by dsimp only [P,F,M] at *;linarith only [hlog,hmin])
 
 end Mettapedia.QuantumTheory.YangMills.WilsonReferenceInterfaces

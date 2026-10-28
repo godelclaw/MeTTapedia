@@ -2271,6 +2271,32 @@ coupling dependence remains in the stated buffer. Nearby source terms,
 unsourced connected bad-region prices, differentiated activities and the
 full generated-law source comparison remain unproved.
 
+The same module gives an exact nearby-source reduction under the actual
+positive regional weight. `regional_source_split` moves the nearby tilt
+into that weight; no source terms are dropped. With
+`K_I=1+(1+log(1+C_I))/eta_I` and
+`C_halo=1572864*exp(1)*K_I^4`,
+`generated_thermal_source_local_reduction` uses the implementing kernel
+`4*betaStart`, the actual Wilson-generated density at every finite depth,
+and `0<=t<=sigma`, `0<=beta_j<=betaStart`, `betaStart>=1`. For
+`s=t*beta_j` the nearby anchor set has size at most
+`C_halo*(1+log(betaStart))^4*card(S)` and the centered remote logarithmic
+partition increment is at most `card(S)`.
+
+`thermal_sourceHalo_entropy_le_of_threshold` proves that an entropy `H`
+per nearby anchor fits half of a `c*p^2*card(S)` budget for
+`p=p0*(1+log(betaStart))^2` when
+`p0>=max(128,sqrt(2*H*C_halo/c))`, `H>=0`, `c>0`. This pays the geometric
+count; it does not prove the supplied nearby entropy. The separate
+`exists_regional_source_minimum_comparison` retains actual minima over
+the full regional group space. Both the logarithmic ratio and the minimum
+shift differ from the same exterior source by at most the interface cost;
+their difference is at most twice that cost. At the stated buffer this is
+`2*card(S)`. The two regional Haar partitions remain explicit. Converting
+changed-link cardinality to bad-seed cardinality, nearby source estimates,
+activity derivatives and the fixed reference-normalizer ledger remain
+separate obligations.
+
 [WilsonPhysicalConvexity.lean](WilsonPhysicalConvexity.lean) checks the
 convexity premise against actual four-dimensional Wilson fields. Put
 `U0(x,t)=exp(I*(a+t*h(x2)))`, `U1(x,t)=exp(J*(a-t*h(x2)))` and
