@@ -215,6 +215,17 @@ initially decreases, then refills beyond its original value. Pressure
 redistributes energy between these observations; its full later recharge
 still needs an original-data estimate.
 
+The [coercive vorticity forecast](labs/README.md#coercive-vorticity-forecast-and-eliminated-gradient-feedback)
+retains both `omega+(H-t)Bomega` and `(H-t)Bomega`. Their joint square
+controls enstrophy directly and supplies an additional nonnegative
+stretching cost. The original heat contributions have a finite payment
+on every prefix. For arbitrary smooth cyclic profiles, including mixed
+phases, the complete initial rate and first generated pressure contribution
+are depleting. An actual viscosity-one example shows why projecting away
+the gradient part of stretching must retain its internal feedback. These
+analytic results and exact checks leave the full generated-history
+allowance open; they are not new Lean certification or an all-time sign law.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial

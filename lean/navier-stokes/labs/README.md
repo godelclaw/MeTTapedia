@@ -90740,3 +90740,242 @@ complementary recharge remain unpaid. The scalar stochastic K_J history
 bound is another open sufficient target. These complete first-return laws
 support testing the joint geometry while keeping that remaining dynamic
 estimate explicit.
+
+## Coercive vorticity forecast and eliminated-gradient feedback
+
+[`coercive_vorticity_forecast.py`](coercive_vorticity_forecast.py) completes
+the [physical vorticity forecast](#physical-vorticity-forecast-and-a-paid-original-pressure-bank)
+with a second observation of the SAME current stretching. The exact
+equations retain pressure, changing geometry and both diffusion product
+terms. The original-heat payment, smooth-profile integral argument,
+continuation comparison and local PDE interval below are analytic.
+Finite identities and full NS time derivatives are checked exactly;
+there is no new Lean theorem or arbitrary-data history payment.
+
+### A joint observation that controls enstrophy
+
+Work on an actual smooth unforced NS prefix `S<=H`, with positive viscosity,
+one prescribed original `H>0` and the admitted smooth Sobolev data. Use the
+same domain, Fourier conventions, whole-domain integration and periodic
+mean frame as PF1--PF7. Define
+
+~~~text
+L=partial_t+u.grad-nu Delta, B=grad u, P=Hess p,
+omega=curl u, sigma=Bomega, tau=H-t,
+psi=omega+tau sigma, chi=tau sigma, Y=psi+chi.
+R=int(|psi|^2+|chi|^2), D_R=int(|grad psi|^2+|grad chi|^2),
+Z=int|omega|^2, Q=int|sigma|^2.
+~~~
+
+No inverse of `I+tau B` is needed. Two exact square identities give
+
+~~~text
+|psi|^2+|chi|^2-|omega|^2/2=2|tau sigma+omega/2|^2,
+|omega|^2+|Y|^2=2(|psi|^2+|chi|^2), hence R>=Z/2.           (CVF1)
+~~~
+
+The full vorticity and gradient equations imply
+
+~~~text
+L sigma=-Pomega-2nu M, M=sum_j(partial_jB)(partial_jomega),
+L psi=-tau(Pomega+2nu M),
+L chi=-sigma-tau(Pomega+2nu M),
+Rprime+2nu D_R+2tau Q=R_full,
+R_full=-2tau int Y.Pomega-4nu tau int Y.M.                (CVF2)
+~~~
+
+The second observation supplies the nonnegative cost `2tau Q`; the mixed
+term remains signed. Both observations use the actual fluid, rather than
+an auxiliary reconstructed velocity. For the pressure-free, inviscid
+model `omega_prime=sigma, sigma_prime=0`, the first observation is its
+terminal forecast and the second makes its square coercive. CVF2 records
+the entire defect when that model is replaced by actual NS evolution.
+
+The finite initial value satisfies
+
+~~~text
+R0<=[1+2H||B0||op,infinity+2H^2||B0||op,infinity^2]Z0.
+~~~
+
+A bound `R<=K` at every time of EVERY same-datum smooth prefix would give
+`Z<=2K`. The existing whole-space `orderEnergy 1` consumer accepts that
+enstrophy bound. On the normalized mean-zero period-2pi torus, every finite
+mode sum `velocityEnergy 1` is at most `4Z`, hence `8K`. The higher original
+Sobolev data, reality, solenoidality and fixed-period conversions remain
+required; this analytic comparison is not a newly certified adapter.
+
+The existing stochastic interpretation also remains joint. For the same
+material curl `z`, `E z=omega`, raw moment `C=E[z tensor z]`, centered
+covariance `M_c=C-omega tensor omega`, `W1=I+tau B` and `W2=tau B`,
+
+~~~text
+|psi|^2+|chi|^2=sum_i trace(W_i C W_i^T)
+                    -sum_i trace(W_i M_c W_i^T).
+~~~
+
+This preserves shared paths and hidden labels. It does not replace the
+physical mean by raw variance or give a future deformation-moment bound.
+
+### One original heat payment and the exact remaining bill
+
+Reuse the original `h=exp(nu t Delta)u0`, `B_h=grad h`, its canonical
+pressure `p_h` and Fourier-Wiener moments `A_j(t)` from PF4--PF6. Split
+`R_full=R_h+R_gen`, where
+
+~~~text
+R_h=-2tau int Y.Hess(p_h)omega
+    -4nu tau sum_j int Y.(partial_jB_h)(partial_jomega).
+~~~
+
+The generated pressure is exactly that of
+`h tensor(u-h)+(u-h)tensor h+(u-h)tensor(u-h)`; it is not independently
+prescribed. Integrating the original mixed term by parts gives
+`4nu tau int grad Y.(grad B_h)omega+4nu tau int Y.(Delta B_h)omega`.
+CVF1 and Young's square, with the original heat bounds, yield
+
+~~~text
+R_h<=nu D_R/2+a_h R,
+a_h=2tau||Hess p_h||op,infinity+4nu tau A3+32nu tau^2 A2^2,
+||Hess p_h||op,infinity<=4A0 A2,
+beta=exp(-int_0^t a_h)>=exp(-A_H)>0,
+A_H=H^2[4A0(0)A2(0)+2nu A3(0)]+(32/3)nu H^3 A2(0)^2.     (CVF3)
+~~~
+
+For example the mixed Young remainder is exactly
+`(nu/2)(sqrt(D_R)-8tau A2 sqrt(R))^2`. The exponent is finite from
+the full original datum, viscosity and horizon. This component payment
+holds on EVERY prefix at arbitrary finite amplitude and uses no unknown
+future strain norm.
+
+Retain the earned slack `slack_h=nu D_R/2+a_hR-R_h>=0`. The complete
+signed expenditure is
+
+~~~text
+S_full(t)=int_0^t beta[R_gen-nu D_R/2-tau Q-slack_h],
+beta(t)R(t)+nu int_0^t beta D_R+int_0^t beta tau Q
+                         =R0+S_full(t).                 (CVF4)
+~~~
+
+The **open estimate** is a single finite ORIGINAL `B_gen>=0` bounding
+`S_full(t)` at every time of every same-datum prefix. It cannot be defined
+as a supremum over uncontrolled future solutions. If it were proved,
+`R_total=beta R+B_gen-S_full` would be nonnegative with derivative
+`-nu beta D_R-tau beta Q`, and
+
+~~~text
+Z<=2exp(A_H)(R0+B_gen).
+~~~
+
+That would reach the existing continuation consumers. CVF4 alone does
+not construct `B_gen`. At each composition seam the actual fluid,
+original horizon, original heat reference, beta and expenditure already
+incurred must continue together; the allowance is not reissued.
+
+### A phase-independent first pressure return
+
+For ANY smooth periodic cyclic profiles `U=(f(y),g(z),h(x))`, both the
+original canonical pressure and `M0` vanish pointwise. The mixed product
+cancels in its contraction slots, without freezing the evolving geometry.
+Consequently the complete initial rate is
+
+~~~text
+Rprime(0)=-2nu D_R(0)-2H Q(0)<=0.                         (CVF5)
+~~~
+
+This holds at every finite amplitude and positive viscosity. Each fixed
+nonconstant profile has an actual local interval of strict decrease;
+there is no asserted common interval over all profiles or invariant
+cyclic family.
+
+Set `a=f'(y), b=g'(z), c=h'(x)`. The actual first generated pressure is
+`p1=-6(-Delta)^(-1)(abc)`, independently of viscosity. Each derivative
+has mean zero, so every pressure mode has nonzero frequency in all three
+coordinates. With `omega0=(-b,-c,-a)` and `sigma0=(-ac,-ab,-bc)`,
+
+~~~text
+int omega0.Hess(p1)omega0=0,
+int sigma0.Hess(p1)omega0=6int(abc)^2>=0,
+(R_pressure)prime(0)=-24H^2int(abc)^2<=0.                 (CVF6)
+~~~
+
+For the first identity, `trace[(grad omega0)^2]=0` and double integration
+by parts work for any smooth test pressure. For the second, each diagonal
+product `sigma_i omega_i` equals `abc`, and `Delta p1=6abc`. Each
+off-diagonal numerator is a sum of terms missing one coordinate; its
+pairing with the three-coordinate pressure vanishes. Smooth Fourier
+approximation, or slice averaging, proves this for arbitrary smooth
+profiles and phases, not only finite sine data. The exact mixed-phase
+fixture gives `int sigma0.Hess(p1)omega0=183/40` and pressure-source
+derivative `-1647/250` at `H=3/5`.
+
+This phase-independent law concerns the UNWEIGHTED global observation.
+It does not remove the oddness hypothesis from the earlier normalized
+directional law RP8, imply a pointwise sign, or price later generated
+returns after the support pattern changes.
+
+### Eliminating a gradient retains its feedback
+
+A tempting repair projects stretching onto solenoidal fields. Let
+`S=Pi sigma`, `G=(I-Pi)sigma`, so `sigma=S+G`, and let
+`Dcal=partial_t+Pi(u.grad)-nu Delta` act on solenoidal fields. The exact
+projected evolution is
+
+~~~text
+Dcal omega=S,
+Dcal S=Pi[-Pomega-2nu M-u.grad G]
+       =Pi[(grad omega)^T grad p+B^T G-2nu M].             (CVF7)
+~~~
+
+Here `G` is the actual gradient part of stretching, not an external
+force. Removing it from the state requires retaining `B^T G` in the
+equation. The pressure derivative and gradient feedback must remain
+joint: on the heat-Beltrami calibration `Pi sigma=0`, but the two forces
+cancel rather than vanishing separately.
+
+The projected forecast `R_s`, formed by replacing sigma with S, remains
+coercive but need not decrease. For the explicit smooth mean-zero datum
+
+~~~text
+u0=128(sin y,sin(2z),2sin x), nu=1, H=1/1024,
+R_s(0)=374016/5, R_s_prime(0)=2952192/5>0,
+R_prime(0)=-3517440,
+E_prime(0)=-147456, Z_prime(0)=-344064.                    (CVF8)
+~~~
+
+The initial pressure and mixed source vanish; the eliminated-gradient
+feedback has exact work `10223616/5`. These are full NS initial time
+derivatives with every generated mode retained. Local smooth existence
+and continuity give an actual positive-prefix increase of R_s for this
+fixed original datum and horizon. It is auxiliary-stock growth while
+physical energy and enstrophy initially decrease. This refutes free
+gradient elimination and projected-stock monotonicity, not correct
+boundary reconstruction, finite full-datum allowances or regularity.
+
+### Calibration and scope
+
+For the existing exact heat-Beltrami class `u=qU`, `curl U=U`,
+`q=a exp(-nu t)`, direct calculation gives
+
+~~~text
+R=3q^2+3tau^2q^4, D_R=3q^2+6tau^2q^4,
+Rprime=-2nu D_R-6tau q^4<=0.
+~~~
+
+This is an all-time, all-amplitude calibration in a known regular class;
+it supplies no general generated-parent payment. On the actual viscosity-one
+weak triangular history GP1--GP3, the full physical source is `O(N^(-3))`,
+`D_R=(a^2/2+d^2)N^(-2)+O(N^(-3))` and the extra damping is `O(N^(-4))`.
+Thus `N^2(Rprime+D_R)` tends to `-(a^2/2+d^2)<0` there. The earlier
+cancelled reference work is not charged as an independent physical bill.
+
+A force adds both `grad f` and `curl f` to the two observation equations;
+zero kinetic force work removes neither. Under full NS dilation with
+horizon `H/lambda^2`, psi, chi and Y scale as `lambda^2`. Their integrated
+stock and full accumulated cost scale as `lambda` on R3, or `lambda^4`
+under fixed-torus integer covering. The complete unpaid NS history remains.
+No positive critical power gain, strict reduction, invariant profile
+family or all-time monotonicity of the general stock is proved here.
+
+~~~sh
+python3 lean/navier-stokes/labs/coercive_vorticity_forecast.py
+~~~
