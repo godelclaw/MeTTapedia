@@ -500,7 +500,10 @@ source with `q=1/1199725078413312` and is bounded above by a fixed multiple
 of Wilson action. One positive source calibration fits the initial Wilson
 source theorem and retains `15/16` of the classical history barrier.
 These comparisons do not bound the local normalized source partition
-ratio under a generated law. A side-three interval calibration also shows
+ratio under a generated law. A further normalized comparison reduces it
+to selected local Wilson sources under the same current law with unchanged
+entropy. That current-law source premise remains unproved.
+A side-three interval calibration also shows
 that the finite reference misses a leading flat-holonomy coefficient.
 The full winding kinetic correction and order-one entropic interaction
 are therefore retained separately. The current-action target pairs a

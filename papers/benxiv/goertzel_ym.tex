@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{28 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a6526f8a80bf49a5cdd51d117aeceebd52e1bcea/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a6526f8a80bf49a5cdd51d117aeceebd52e1bcea/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a6526f8a80bf49a5cdd51d117aeceebd52e1bcea/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7f309e7f1f2ea03d76011dc6b145793492ea13b0/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7f309e7f1f2ea03d76011dc6b145793492ea13b0/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7f309e7f1f2ea03d76011dc6b145793492ea13b0/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -3438,7 +3438,7 @@ $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/a6526f8a80bf49a5cdd51d117aeceebd52e1bcea/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/7f309e7f1f2ea03d76011dc6b145793492ea13b0/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -3473,7 +3473,7 @@ classical history nor a uniform finite-temperature theorem. The source
 and adjacent result file give the complete calculation and its scope.
 
 The separate
-\href{https://github.com/godelclaw/MeTTapedia/blob/a6526f8a80bf49a5cdd51d117aeceebd52e1bcea/tools/yang-mills/averaged_haar_importance.py}{Haar importance diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/7f309e7f1f2ea03d76011dc6b145793492ea13b0/tools/yang-mills/averaged_haar_importance.py}{Haar importance diagnostic}
 uses the complete coupled Gaussian proposal and evaluates the actual
 nonlinear history cost, all normalizers and the variable exponential-chart
 Haar Jacobian. Two independent seeds give the following fixed-volume
@@ -3491,7 +3491,7 @@ Side & Depth & $\alpha$ & Gaussian $D$ & Estimated $G$ & Pairs \\
 Errors are one paired delta-method standard error, with antithetic pairs
 as the independent samples. Gaussian energy and nonlinear gauge/center
 controls have residuals below $3\times10^{-11}$ in these runs. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/a6526f8a80bf49a5cdd51d117aeceebd52e1bcea/tools/yang-mills/averaged_haar_importance_results.json}{recorded data}
+\href{https://github.com/godelclaw/MeTTapedia/blob/7f309e7f1f2ea03d76011dc6b145793492ea13b0/tools/yang-mills/averaged_haar_importance_results.json}{recorded data}
 retain source hashes, raw paired log weights and the lower-coupling checks.
 Observed effective sample sizes exceed $99.9\%$ at this coupling, but
 neither they nor these standard errors bound unsampled rare tails or
@@ -4563,7 +4563,7 @@ inverse-matrix estimate for the exact Haar tangent, rather than nonlinear
 conditional covariance decay or a curvature-relative entropy estimate.
 
 \paragraph{Local Gaussian entropy and summed spatial bounds.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/a6526f8a80bf49a5cdd51d117aeceebd52e1bcea/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/7f309e7f1f2ea03d76011dc6b145793492ea13b0/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
 also control the matrix logarithm of the complete charged tangent. Write $A_J=U_\alpha+\gamma_J$ and
 \[
  \mathcal L_N(M)=\log(A_J)I-
@@ -5259,7 +5259,7 @@ theorem, not a supplied numerical certificate. Neither a uniform sign nor
 nonlinear finite-temperature relative errors follow from these identities.
 
 \paragraph{A positive-mode shortcut fails.}
-A separate \href{https://github.com/godelclaw/MeTTapedia/blob/a6526f8a80bf49a5cdd51d117aeceebd52e1bcea/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
+A separate \href{https://github.com/godelclaw/MeTTapedia/blob/7f309e7f1f2ea03d76011dc6b145793492ea13b0/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
 continues the finite diagonal factor $F$ in $X=\cos k_0$, summing the time
 aliases with the finite Chebyshev resolvent and retaining every spatial
 alias. At $\alpha=4$, $J=3$ and exact rational transverse angles
@@ -5615,7 +5615,7 @@ normalized source-moment estimate for $W_J$.
 \paragraph{The leading winding correction is kinetic.}
 The identity Hessian in \eqref{eq:positive-reference-hessian} does not
 identify every flat-background Hessian. A
-\href{https://github.com/godelclaw/MeTTapedia/blob/a6526f8a80bf49a5cdd51d117aeceebd52e1bcea/tools/yang-mills/kinetic_reference_calibration.py}{finite-torus calibration}
+\href{https://github.com/godelclaw/MeTTapedia/blob/7f309e7f1f2ea03d76011dc6b145793492ea13b0/tools/yang-mills/kinetic_reference_calibration.py}{finite-torus calibration}
 makes the difference explicit. After one soft step at $\alpha=4$, a
 one-axis transverse Gaussian mode has curvature coefficient
 $c(k)=4/(5-\cos k)$. On side three its identity-grid values are
@@ -5649,7 +5649,7 @@ for these actual generated interactions remain open.
 
 \paragraph{Source normalization retains holonomy.}
 A local source need not have a holonomy-independent Gaussian normalization.
-The \href{https://github.com/godelclaw/MeTTapedia/blob/a6526f8a80bf49a5cdd51d117aeceebd52e1bcea/tools/yang-mills/averaged_gaussian_source.py}{source interval calculation}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/7f309e7f1f2ea03d76011dc6b145793492ea13b0/tools/yang-mills/averaged_gaussian_source.py}{source interval calculation}
 uses the one-step conditional tangent at $\alpha=4$ on coarse side three.
 Its source is $1/144$ times the quadratic Wilson action on a specified
 local set of $21$ plaquettes. Write $H_\theta$ for the charged conditional
@@ -5663,7 +5663,7 @@ Arb/Acb certifies
  -\log\det(I-\Sigma_{\pi/2}/144)
  +\log\det(I-\Sigma_0/144)<\frac{12}{10^6}.
 \end{equation}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/a6526f8a80bf49a5cdd51d117aeceebd52e1bcea/tools/yang-mills/averaged_gaussian_source_results.json}{recorded checks}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/7f309e7f1f2ea03d76011dc6b145793492ea13b0/tools/yang-mills/averaged_gaussian_source_results.json}{recorded checks}
 use exact rational phase inputs at $192$ and $256$ bits. Every conditional
 Gram matrix and the source tilt are positive; all $49$ free directions
 remain. The neutral color cancels, while the two charged real colors
@@ -5843,6 +5843,31 @@ sources at $\rho_{\rm ref}$ with entropy $1028H_*$ per selected plaquette;
 the witness count is charged once. All reference terms and regional
 normalizers occur in both partition functions. Their decaying tails are
 not omitted because their anchors lie outside $T$.
+
+Nonlocal reference rows admit a normalized reduction.
+\ymlean{WilsonKineticSources} constructs field-independent weights with
+\begin{equation}\label{eq:reference-fractional-source}
+ 0\leq w_{J,T}(q)\leq1,\qquad
+ \sum_qw_{J,T}(q)\leq|T|,\qquad
+ E_{J,T}(U)\leq C_{\rm ref}\sum_qw_{J,T}(q)\psi(U_q).
+\end{equation}
+These bounds hold at every volume, depth and group field.
+\ymprob{FiniteExponentialSources} proves that selected-set exponential
+sources extend to fractional weights with the same entropy per total
+weight. The proof normalizes each vertex source before its finite
+Bernoulli expansion; the original observables need not be independent.
+Consequently, for any current probability law and $\beta_i,H\geq0$,
+\[
+ \mathbb E_{\mu_i}e^{u\beta_i\sum_{q\in A}\psi(U_q)}
+      \leq e^{H|A|}\quad\text{for every }A,\qquad
+ u\geq\sigma_{\rm ref}C_{\rm ref},
+\]
+implies \eqref{eq:current-source-partition-target} with $H_*=H$.
+The fixed choice $u=\kappa/16$ is allowed. Lean retains both physical
+partition functions for every positive continuous current density $W_i$.
+This conversion spends no further entropy factor. Its selected local
+Wilson-source premise under the actual generated law remains unproved;
+the reduction is one sufficient implementation of the source target.
 
 This comparison is to follow from the current effective-form contract,
 whose preservation under the actual integration is a separate theorem.
@@ -6443,7 +6468,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/a6526f8a80bf49a5cdd51d117aeceebd52e1bcea/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{a6526f8a8}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/7f309e7f1f2ea03d76011dc6b145793492ea13b0/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{7f309e7f1}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -6477,7 +6502,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/a6526f8a80bf49a5cdd51d117aeceebd52e1bcea/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/7f309e7f1f2ea03d76011dc6b145793492ea13b0/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -6633,7 +6658,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/a6526f8a80bf49a5cdd51d117aeceebd52e1bcea/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/7f309e7f1f2ea03d76011dc6b145793492ea13b0/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -7087,6 +7112,13 @@ The same module proves \path{energy_upper}, \path{sourceRate_pos},
 \eqref{eq:positive-reference-upper}--\eqref{eq:positive-reference-classical-source}.
 The normalized source comparison
 \eqref{eq:current-source-partition-target} remains unproved.
+\ymprob{FiniteExponentialSources} proves \path{fractional_source},
+including its integrability conclusion. \ymlean{WilsonKineticSources}
+proves \path{energy_le_sourceLoad}, \path{sourceLoad_le},
+\path{sourceLoad_sum_le}, \path{reference_source_of_wilson_sources} and
+\path{partition_source_of_wilson_sources}, with
+\eqref{eq:reference-fractional-source}. The current-law local Wilson
+source hypothesis remains explicit in both source theorems.
 \ymlean{SU2WilsonAveragedSmallFieldHessian} proves
 \path{historyPenalty_hessian_variation},
 \path{fixedChartAction_hessian_variation},
@@ -7237,7 +7269,7 @@ reflection covariance of this ordered mean, even with endpoint frames;
 generated-measure reflection positivity remains a separate question and
 is not a gate for reconstruction of the original Wilson theory.
 The independent
-\href{https://github.com/godelclaw/MeTTapedia/blob/a6526f8a80bf49a5cdd51d117aeceebd52e1bcea/lean/mettapedia/Mettapedia/Analysis/LatticeGaugeResponse.lean}{\path{LatticeGaugeResponse}}
+\href{https://github.com/godelclaw/MeTTapedia/blob/7f309e7f1f2ea03d76011dc6b145793492ea13b0/lean/mettapedia/Mettapedia/Analysis/LatticeGaugeResponse.lean}{\path{LatticeGaugeResponse}}
 proves \path{response_gradient}, \path{response_stencil},
 \path{weightedStencilRow_le} and
 \path{no_uniform_small_maxwell_relative_bound}.
@@ -7336,7 +7368,7 @@ trace-order and quotient certificates.
 
 The targeted leaves, Yang--Mills aggregate and
 \path{ProofStateRegression} build successfully. The exhaustive audit
-inspected $12221$ originating declarations in one hundred and thirty-one modules,
+inspected $12256$ originating declarations in one hundred and thirty-three modules,
 including the actual normalized kernel and histories, classical costs,
 Fourier/Schur and diagonal propagator recursions, the harmonic reference,
 finite-range added noise, exact cyclic temporal residues, uniform conditional
@@ -7368,6 +7400,8 @@ nonconvexity in the product logarithmic chart,
 the positive curvature factor and nonlinear reference, its full identity
 Hessian dictionary, factorial anchored responses, global Wilson majorant
 and calibrated classical source reserve,
+normalized fractional sources and the selected local-to-reference
+comparison with its exact physical partition functions,
 the exact small-field reflection defect of the coordinate-ordered mean,
 the finite-Laurent linear gauge calibration,
 supported gauge averaging and its regulated ordered finite differences,
@@ -8795,7 +8829,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/a6526f8a80bf49a5cdd51d117aeceebd52e1bcea/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/7f309e7f1f2ea03d76011dc6b145793492ea13b0/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.
