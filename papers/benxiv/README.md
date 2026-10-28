@@ -528,6 +528,12 @@ These comparisons do not bound the local normalized source partition
 ratio under a generated law. A further normalized comparison reduces it
 to selected local Wilson sources under the same current law with unchanged
 entropy. That current-law source premise remains unproved.
+The reference also has an actual rooted-coordinate response dictionary.
+Exact translated path supports turn the anchored pair estimates into a
+volume-uniform selected-reference Hessian bound. At the existing fixed
+source rate, the primitive conditional tilted Hamiltonian retains three
+quarters of its counting-mass reserve. This does not yet supply localized
+sourced moments, reference-source entropy or generated-law preservation.
 A side-three interval calibration also shows
 that the finite reference misses a leading flat-holonomy coefficient.
 The full winding kinetic correction and order-one entropic interaction
