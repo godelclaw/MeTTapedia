@@ -491,6 +491,12 @@ Jacobian. A volume-uniform center theorem now locates every constrained
 minimum within `C*p/sqrt(beta)` at each root coordinate. An explicit
 sufficient threshold gives an interior stationary minimum within half
 the fixed chart radius; its Haar Jacobian remains in the potential.
+On this same chart, selected quadratic fluctuations about that minimum
+have a positive exponential moment with entropy proportional to the
+number of selected roots. The rate and entropy constant precede volume,
+retained fields and the thermal parameter. The proof retains the boundary
+through an exact inward-compression inequality. Physical curvature
+sources and their minimum shift remain separate.
 Generated-current preservation, full-law variance and normalized
 small/large-field reconstruction remain open.
 
