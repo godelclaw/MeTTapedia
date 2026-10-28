@@ -696,7 +696,7 @@ lemma scoreRemainderBudget_pos : 0 < scoreRemainderBudget := by
   unfold scoreRemainderBudget
   positivity
 
-private lemma mean_local_form_le (n : ℕ) (μ : Measure (Tangent n))
+lemma factor_quadratic_mean_le (n : ℕ) (μ : Measure (Tangent n))
     (b C : Tangent n) {m a h : ℝ} (hm : 0 ≤ m) (ha : 0 ≤ a) (hh : 0 ≤ h)
     (hi : ∀ T : Finset (RootIndex n),Integrable (fun X => ∑ i ∈ T,‖X i-b i‖^2) μ)
     (hmean : ∀ T : Finset (RootIndex n),
@@ -764,58 +764,21 @@ theorem chart_score_remainder_integral_le (n : ℕ) (H : Tangent n → ℝ)
           m*(33*67*a+h)*(∑ i : RootIndex n,‖C i‖) := by
   let K := Metric.closedBall (0 : Tangent n) calibratedRadius
   let μ := (volume.restrict K).tilted (fun X => -H X)
-  let D (T : Finset (RootIndex n)) (X : Tangent n) := ∑ i ∈ T,‖X i-b i‖^2
+  let D (T : Finset (RootIndex n)) (X : Tangent n) := ∑ i∈T,‖X i-b i‖^2
+  let L (X : Tangent n) := a*(∑ f : FactorIndex n 0,
+    D (factorSupport n 0 f) X*(∑ i∈factorSupport n 0 f,‖C i‖))+
+      h*(∑ i : RootIndex n,‖X i-b i‖^2*‖C i‖)
+  have hL : Continuous L := by unfold L D;fun_prop
   have hK : IsCompact K := isCompact_closedBall _ _
-  have hmem : ∀ᵐ X ∂μ,X ∈ K :=
-    (tilted_absolutelyContinuous _ _).ae_le (ae_restrict_mem measurableSet_closedBall)
-  have hnorm (X : Tangent n) (hX : X ∈ K) : ‖X‖ ≤ calibratedRadius := by
-    simpa only [K,Metric.mem_closedBall,dist_zero_right] using hX
-  obtain ⟨J,hJ,hJe⟩ := Mettapedia.ProbabilityTheory.LogConcave.exists_contDiff_extension_ball H
-    (r := (calibratedRadius+1/66)/2) (R := 1/66)
-    (by linarith only [calibratedRadius_pos])
-    (by linarith only [WilsonConditionalFluctuations.calibratedRadius_lt_smoothRadius]) hH
-  have he (X : Tangent n) (hX : ‖X‖ ≤ calibratedRadius) : J =ᶠ[𝓝 X] H :=
-    hJe X (hX.trans_lt (by linarith only [WilsonConditionalFluctuations.calibratedRadius_lt_smoothRadius]))
-  let R (X : Tangent n) := fderiv ℝ J X C-fderiv ℝ J b C-fderiv ℝ (fderiv ℝ J) b (X-b) C
-  have hR : Continuous (fun X => |R X|) := by
-    have hd := (hJ.fderiv_right (by norm_num : (2:ℕ∞ω)+1 ≤ 3)).continuous
-    have hs : Continuous (fun X => fderiv ℝ J X C) := hd.clm_apply continuous_const
-    unfold R
-    fun_prop
-  have hReq (X : Tangent n) (hX : X ∈ K) :
-      R X=fderiv ℝ H X C-fderiv ℝ (fderiv ℝ H) b (X-b) C := by
-    dsimp only [R]
-    rw [(he X (hnorm X hX)).fderiv_eq,(he b hb).fderiv_eq,(he b hb).fderiv.fderiv_eq,hstat]
-    simp only [_root_.zero_apply,sub_zero]
   have hiD (T : Finset (RootIndex n)) : Integrable (D T) μ :=
     (Mettapedia.ProbabilityTheory.LogConcave.memLp_tilted_compact volume (fun X => -H X)
       (D T) (by unfold D;fun_prop) hK 1).integrable le_rfl
-  have hmD (T : Finset (RootIndex n)) : (∫ X,D T X ∂μ) ≤ m*(T.card : ℝ) := by
+  have hmD (T : Finset (RootIndex n)) : (∫ X,D T X ∂μ)≤m*(T.card:ℝ) := by
     rw [Mettapedia.ProbabilityTheory.LogConcave.integral_tilted_neg]
     exact hM T
-  let L (X : Tangent n) := a*(∑ f : FactorIndex n 0,
-    D (factorSupport n 0 f) X*(∑ i ∈ factorSupport n 0 f,‖C i‖))+
-      h*(∑ i : RootIndex n,‖X i-b i‖^2*‖C i‖)
-  have hL : Continuous L := by unfold L D;fun_prop
-  have hiR : Integrable (fun X => |R X|) μ :=
-    (Mettapedia.ProbabilityTheory.LogConcave.memLp_tilted_compact volume (fun X => -H X)
-      _ hR hK 1).integrable le_rfl
-  have hiL : Integrable L μ :=
-    (Mettapedia.ProbabilityTheory.LogConcave.memLp_tilted_compact volume (fun X => -H X)
-      L hL hK 1).integrable le_rfl
-  have hRL : (∫ X,|R X| ∂μ) ≤ ∫ X,L X ∂μ := by
-    apply integral_mono_ae hiR hiL
-    filter_upwards [hmem] with X hX
-    rw [hReq X hX]
-    exact hTaylor X (hnorm X hX)
-  have hfinal := hRL.trans (mean_local_form_le n μ b C hm ha hh hiD hmD)
-  have heq : (∫ X,|R X| ∂μ) = ∫ X,
-      |fderiv ℝ H X C-fderiv ℝ (fderiv ℝ H) b (X-b) C| ∂μ := by
-    apply integral_congr_ae
-    filter_upwards [hmem] with X hX
-    rw [hReq X hX]
-  rw [heq,Mettapedia.ProbabilityTheory.LogConcave.integral_tilted_neg] at hfinal
-  exact hfinal
+  exact Mettapedia.ProbabilityTheory.CompactGibbsLocalization.normalized_score_remainder_le
+    calibratedRadius_pos WilsonConditionalFluctuations.calibratedRadius_lt_smoothRadius
+    H hH b C hb hstat L hL hTaylor (factor_quadratic_mean_le n μ b C hm ha hh hiD hmD)
 
 /-- At the actual stationary minimum of the normalized regular conditional
 law, the nonlinear score remainder has an absolute first moment bounded

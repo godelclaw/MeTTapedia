@@ -2140,10 +2140,10 @@ positive finite entropy constant before `p`, coupling, volume, retained
 field and selected plaquettes.
 
 The inserted observable here is the bare fine Wilson sum `F_T`. The
-structural contract uses a selected positive reference energy `E_(i,T)`;
-its normalized comparison remains to be proved. Compatibility of the
-numerical rates does not identify these
-observables. This is a primitive conditional Wilson-source comparison;
+structural contract uses a selected positive reference energy `E_(i,T)`.
+Its primitive chart comparison is proved below; the full generated-law
+comparison remains open. Compatibility of numerical rates alone does
+not identify these observables. This is a primitive conditional Wilson-source comparison;
 it does not identify a generated action with a Wilson action or
 reconstruct the sourced large-field complement. Generated remainders, retained reference
 interactions, activity interfaces and the full-complement
@@ -2177,9 +2177,71 @@ radius `r*`, `referenceSourceHamiltonian_hessian_lower` proves
 `D^2 H_ref,t(B)[A,A] >= (3*beta*g/4)*mass A`.
 Here `j` indexes the constructed reference; the input Hamiltonian is
 still the actual primitive Wilson conditional Hamiltonian. This is not
-preservation for an arbitrary current generated action. Localized sourced
-moments, mean-minus-mode response and reference-source entropy still need
-proof, together with the generated remainder and sourced complement.
+preservation for an arbitrary current generated action.
+
+The same file proves signed exponential-weight coercivity for the true
+reference-sourced Hessian, including both growing and decaying weights.
+Put `eta_E=min(centerRate,factorDecayRate/256)>0` and
+`W_E=49*exponentialVolumeBound 4 (2*eta_E)`. The fixed source rate retains
+`beta*g/4` weighted coercivity. Exact path geometry and supported operator
+bounds pay the long connectors without a surrounding-ball estimate.
+The reference force at the canonical lift is bounded by
+`(18*lambda+18*D_2)*theta*sum_i norm(C_i)`, where `D_k=pairResponseBudget k`
+and retained plaquette chords are at most `theta`.
+
+[WilsonConditionalReferenceSource.lean](WilsonConditionalReferenceSource.lean)
+constructs every actual sourced minimum in the fixed chart. Define
+`C_Ecenter=144*sqrt(W_E)/g` and
+`B_E(p)=max(1,max(thermalThreshold 4 p,(2*C_Ecenter*p/r*)^2))`.
+For `beta>=B_E(p)` the minimum has root displacement at most
+`C_Ecenter*p/sqrt(beta)` and lies within `r*/2`. About that same minimum,
+selected second moments cost `C_Emoment*card(S)/beta`, with
+`C_Emoment=72*W_E/g`. The boundary score costs `6*W_E/r*`, inverse columns
+cost `4*sqrt(W_E)/g`, and the absolute integrated score remainder costs
+
+```
+C_Erem = C_Emoment*(4422*M3+2048*exp(3)+162*sigma*D_5).
+```
+
+Here `M3=factorThirdBudget`; the actual kernel, Haar and repeated-link
+contacts remain. The last term pays the selected fluctuation support
+and translated path incidence. The signed mean displacement is bounded
+by `C_Emean/beta`, where
+`C_Emean=(6*W_E/r*+C_Erem)*4*sqrt(W_E)/g`.
+
+[WilsonConditionalReferenceEntropy.lean](WilsonConditionalReferenceEntropy.lean)
+then proves the actual positive-reference comparison. Set
+
+```
+C_Evalue = lambda*(12*C_Emean+4752*C_Emoment)
+  +3*D_1*C_Emean+9*D_3*C_Emoment
+H_E = sigma*C_Evalue > 0.
+```
+
+For the same actual source law, every test anchor set `P` satisfies
+`beta*abs(E_t E_(j,P)-E_(j,P)(b_t))<=C_Evalue*card(P)`.
+The source anchors and test anchors may differ.
+`calibrated_chart_reference_source_entropy` proves
+
+```
+abs(log(Z_sigma)-log(Z_0)-(m_0-m_sigma)) <= H_E*card(T).
+```
+
+These explicit constants precede `p`, coupling, volume, reference index,
+retained field and source anchors; the threshold `B_E(p)` precedes volume.
+The fixed source rate is unchanged. Each partition integrates the actual
+primitive Wilson conditional density with the selected positive-reference
+tilt on the same declared chart. Each minimum is taken over that chart;
+its exact source-dependent movement is retained. The normalization and
+mean arguments share the compact Gibbs and minimum-envelope lemmas.
+
+The full generated-law source comparison remains open. Its remaining
+inputs include the actual generated remainder, sourced chart complement,
+regional normalization, interfaces and winding terms, and matching the
+conditional minimum shift to the explicit retained-source ledger.
+The primitive input is not identified with a generated action. None of
+these chart estimates supplies the full-complement signed reserve or a
+repeatable nonlinear step.
 
 [WilsonPhysicalConvexity.lean](WilsonPhysicalConvexity.lean) checks the
 convexity premise against actual four-dimensional Wilson fields. Put

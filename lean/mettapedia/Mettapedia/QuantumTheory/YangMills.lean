@@ -94,3 +94,5 @@ import Mettapedia.QuantumTheory.YangMills.WilsonConditionalResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalSources
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalSourceEntropy
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalReference
+import Mettapedia.QuantumTheory.YangMills.WilsonConditionalReferenceSource
+import Mettapedia.QuantumTheory.YangMills.WilsonConditionalReferenceEntropy

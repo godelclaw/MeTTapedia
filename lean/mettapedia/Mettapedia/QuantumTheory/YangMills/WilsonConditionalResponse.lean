@@ -226,52 +226,29 @@ theorem selected_wilson_mean_le (n : ℕ) (V : Field n) (μ : Measure (Tangent n
         ∑ q ∈ T,finePlaquetteMark n 0 V q b| ≤ markMeanBudget cMean cMoment*(T.card : ℝ) := by
   let m : Tangent n := ∫ X,X-b ∂μ
   have hsingle (q : Plaquette 4 (doubleIndex n)) :
-      |(∫ X : Tangent n,finePlaquetteMark n 0 V q X ∂μ)-finePlaquetteMark n 0 V q b| ≤
+      |(∫ X : Tangent n,finePlaquetteMark n 0 V q X ∂μ)-finePlaquetteMark n 0 V q b|≤
         markMeanBudget cMean cMoment/β := by
-    let F : Tangent n → ℝ := finePlaquetteMark n 0 V q
-    let L : Tangent n →L[ℝ] ℝ := fderiv ℝ F b
-    let R (X : Tangent n) := F X-F b-L (X-b)
+    let F : Tangent n→ℝ := finePlaquetteMark n 0 V q
+    let L : Tangent n→L[ℝ] ℝ := fderiv ℝ F b
     let S : Finset (RootIndex n) := factorSupport n 0 (.inl q)
-    let D (X : Tangent n) := ∑ i ∈ S,‖X i-b i‖^2
-    have hiR : Integrable R μ := ((himark q).sub (integrable_const (F b))).sub (L.integrable_comp hiδ)
-    have hiRa : Integrable (fun X => |R X|) μ := by
-      simpa only [Real.norm_eq_abs] using hiR.norm
+    let D (X : Tangent n) := ∑ i∈S,‖X i-b i‖^2
     have hiD : Integrable D μ := hiSquares S
-    have hMD : (∫ X,D X ∂μ) ≤ (33*cMoment)/β := by
-      have hc : (S.card : ℝ) ≤ 33 := by exact_mod_cast card_factorSupport_le n 0 (.inl q)
+    have hMD : (∫ X,D X ∂μ)≤(33*cMoment)/β := by
+      have hc : (S.card:ℝ)≤33 := by exact_mod_cast card_factorSupport_le n 0 (.inl q)
       exact (hM S).trans ((div_le_div_of_nonneg_right
-        (mul_le_mul_of_nonneg_left hc hcMoment)
-          hβ0.le).trans_eq (by ring))
-    have hrem : (∫ X,|R X| ∂μ) ≤
-        (4752*cMoment)/β := by
-      have hh : (∫ X,|R X| ∂μ) ≤ ∫ X,144*D X ∂μ := by
-        apply integral_mono_ae hiRa (hiD.const_mul 144)
-        filter_upwards [hmem] with X hX
-        have he := WilsonConditionalThird.finePlaquetteMark_remainder_local n V b X
-          (fun i => (hb66 i).trans (by norm_num)) hX q
-        exact he
-      rw [integral_const_mul] at hh
-      exact hh.trans ((mul_le_mul_of_nonneg_left hMD (by norm_num : (0:ℝ) ≤ 144)).trans_eq (by ring))
-    have hlinear : |∫ X,L (X-b) ∂μ| ≤ 12*(cMean/β) := by
-      rw [L.integral_comp_comm hiδ]
-      have hL : ‖L‖ ≤ 12 := finePlaquetteMark_fderiv_bound n 0 V q b hb66
-      exact (L.le_opNorm m).trans (mul_le_mul hL hmean (norm_nonneg _) (by norm_num))
-    have he : ((∫ X,F X ∂μ)-F b)=(∫ X,L (X-b) ∂μ)+∫ X,R X ∂μ := by
-      have hh : (∫ X,R X ∂μ)=((∫ X,F X ∂μ)-F b)-(∫ X,L (X-b) ∂μ) := by
-        dsimp only [R]
-        rw [integral_sub (f := fun X => F X-F b) (g := fun X => L (X-b))
-          ((himark q).sub (integrable_const (F b))) (L.integrable_comp hiδ),
-          integral_sub (f := F) (g := fun _ => F b) (himark q) (integrable_const (F b)),integral_const]
-        simp only [probReal_univ,one_smul]
-      linarith only [hh]
-    have hn : |∫ X,R X ∂μ| ≤ ∫ X,|R X| ∂μ := by
-      simpa only [Real.norm_eq_abs] using norm_integral_le_integral_norm (μ := μ) R
-    calc
-      _ = |(∫ X,L (X-b) ∂μ)+∫ X,R X ∂μ| := congrArg abs he
-      _ ≤ |∫ X,L (X-b) ∂μ|+|∫ X,R X ∂μ| := abs_add_le _ _
-      _ ≤ 12*(cMean/β)+(4752*cMoment)/β :=
-        add_le_add hlinear (hn.trans hrem)
-      _ = _ := by unfold markMeanBudget;ring
+        (mul_le_mul_of_nonneg_left hc hcMoment) hβ0.le).trans_eq (by ring))
+    have hG : (∫ X,144*D X ∂μ)≤(4752*cMoment)/β := by
+      rw [integral_const_mul]
+      exact (mul_le_mul_of_nonneg_left hMD (by norm_num : (0:ℝ)≤144)).trans_eq (by ring)
+    have hT : ∀ᵐ X ∂μ,|F X-F b-L (X-b)|≤144*D X := by
+      filter_upwards [hmem] with X hX
+      exact WilsonConditionalThird.finePlaquetteMark_remainder_local n V b X
+        (fun i => (hb66 i).trans (by norm_num)) hX q
+    have hh := Mettapedia.ProbabilityTheory.CompactGibbsLocalization.abs_mean_sub_value_le
+      μ F (fun X => 144*D X) b L (himark q) hiδ (hiD.const_mul 144) hT hG
+    have hL : ‖L‖≤12 := finePlaquetteMark_fderiv_bound n 0 V q b hb66
+    have hl := mul_le_mul hL hmean (norm_nonneg _) (by norm_num : (0:ℝ)≤12)
+    exact hh.trans ((add_le_add hl le_rfl).trans_eq (by unfold markMeanBudget;ring))
   intro T
   rw [integral_finsetSum T (fun q _ => himark q),←Finset.sum_sub_distrib]
   calc

@@ -908,4 +908,148 @@ theorem block_normalized_score_le {r R : ℝ} (hr : 0 < r) (hrR : r < R)
 
 end Blocks
 
+/-- Selected second moments and weighted support incidence control a
+nonlinear local quadratic response. Supports may have unbounded size;
+their exact cardinalities are charged in the incidence premise. -/
+theorem integral_supported_quadratic_le {ι F E : Type*} [Fintype ι] [Fintype F] [DecidableEq ι]
+    [NormedAddCommGroup E] [MeasurableSpace (ι→E)]
+    (μ : Measure (ι→E)) (b C : ι→E) (S : F→Finset ι) (c : F→ℝ)
+    {m K : ℝ} (hm : 0≤m) (hc : ∀ f,0≤c f)
+    (hi : ∀ T : Finset ι,Integrable (fun X => ∑ i∈T,‖X i-b i‖^2) μ)
+    (hM : ∀ T : Finset ι,(∫ X,∑ i∈T,‖X i-b i‖^2 ∂μ)≤m*(T.card:ℝ))
+    (hrow : ∀ i,(∑ f : F,if i∈S f then c f*((S f).card:ℝ) else 0)≤K) :
+    (∫ X,∑ f : F,c f*(∑ i∈S f,‖X i-b i‖^2)*(∑ i∈S f,‖C i‖) ∂μ)≤
+      m*K*(∑ i,‖C i‖) := by
+  have hif (f : F) : Integrable
+      (fun X : ι→E => c f*(∑ i∈S f,‖X i-b i‖^2)*(∑ i∈S f,‖C i‖)) μ :=
+    ((hi (S f)).const_mul (c f)).mul_const _
+  rw [integral_finsetSum _ (fun f _ => hif f)]
+  simp only [integral_mul_const,integral_const_mul]
+  calc
+    _ ≤ ∑ f : F,c f*(m*((S f).card:ℝ))*(∑ i∈S f,‖C i‖) := by
+      apply Finset.sum_le_sum
+      intro f _
+      exact mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left (hM (S f)) (hc f))
+        (Finset.sum_nonneg (fun _ _ => norm_nonneg _))
+    _ = m*(∑ f : F,(c f*((S f).card:ℝ))*(∑ i∈S f,‖C i‖)) := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro f _
+      ring
+    _ ≤ m*(K*∑ i,‖C i‖) := mul_le_mul_of_nonneg_left
+      (LocalConvexity.weighted_support_sum_le S (fun f => c f*((S f).card:ℝ))
+        (fun i => ‖C i‖) (fun _ => norm_nonneg _) hrow) hm
+    _ = _ := by ring
+
+
+/-- An integrable local envelope pays the normalized absolute score
+remainder under the same compact-chart law. Smoothness is only required
+on a neighborhood of that chart. -/
+theorem normalized_score_remainder_le {ι δ : Type*} [Fintype ι] [Fintype δ]
+    {r R K : ℝ} (hr : 0<r) (hrR : r<R)
+    (H : (ι→EuclideanSpace ℝ δ)→ℝ)
+    (hH : ∀ X,‖X‖<R → ContDiffAt ℝ 3 H X)
+    (b C : ι→EuclideanSpace ℝ δ) (hb : ‖b‖≤r) (hstat : fderiv ℝ H b=0)
+    (L : (ι→EuclideanSpace ℝ δ)→ℝ) (hL : Continuous L)
+    (hTaylor : ∀ X,‖X‖≤r →
+      |fderiv ℝ H X C-fderiv ℝ (fderiv ℝ H) b (X-b) C|≤L X)
+    (hmean : (∫ X,L X ∂((volume.restrict (Metric.closedBall 0 r)).tilted (fun X => -H X)))≤K) :
+    (∫ X in Metric.closedBall 0 r,
+      |fderiv ℝ H X C-fderiv ℝ (fderiv ℝ H) b (X-b) C| *Real.exp (-H X)) /
+      (∫ X in Metric.closedBall 0 r,Real.exp (-H X))≤K := by
+  let B := Metric.closedBall (0 : ι→EuclideanSpace ℝ δ) r
+  let μ := (volume.restrict B).tilted (fun X => -H X)
+  have hB : IsCompact B := isCompact_closedBall _ _
+  have hmem : ∀ᵐ X ∂μ,X∈B :=
+    (tilted_absolutelyContinuous _ _).ae_le (ae_restrict_mem measurableSet_closedBall)
+  have hnorm (X : ι→EuclideanSpace ℝ δ) (hX : X∈B) : ‖X‖≤r := by
+    simpa only [B,Metric.mem_closedBall,dist_zero_right] using hX
+  obtain ⟨J,hJ,hJe⟩ := LogConcave.exists_contDiff_extension_ball H
+    (r := (r+R)/2) (R := R) (by linarith only [hr,hrR]) (by linarith only [hrR]) hH
+  have he (X : ι→EuclideanSpace ℝ δ) (hX : ‖X‖≤r) : J=ᶠ[𝓝 X] H :=
+    hJe X (hX.trans_lt (by linarith only [hrR]))
+  let Q (X : ι→EuclideanSpace ℝ δ) :=
+    fderiv ℝ J X C-fderiv ℝ J b C-fderiv ℝ (fderiv ℝ J) b (X-b) C
+  have hQ : Continuous (fun X => |Q X|) := by
+    have hd := (hJ.fderiv_right (by norm_num : (2:ℕ∞ω)+1≤3)).continuous
+    have hs : Continuous (fun X => fderiv ℝ J X C) := hd.clm_apply continuous_const
+    unfold Q
+    fun_prop
+  have hQeq (X : ι→EuclideanSpace ℝ δ) (hX : X∈B) :
+      Q X=fderiv ℝ H X C-fderiv ℝ (fderiv ℝ H) b (X-b) C := by
+    dsimp only [Q]
+    rw [(he X (hnorm X hX)).fderiv_eq,(he b hb).fderiv_eq,(he b hb).fderiv.fderiv_eq,hstat]
+    simp only [_root_.zero_apply,sub_zero]
+  have hiQ : Integrable (fun X => |Q X|) μ :=
+    (LogConcave.memLp_tilted_compact volume (fun X => -H X) _ hQ hB 1).integrable le_rfl
+  have hiL : Integrable L μ :=
+    (LogConcave.memLp_tilted_compact volume (fun X => -H X) L hL hB 1).integrable le_rfl
+  have hh : (∫ X,|Q X| ∂μ)≤K := by
+    apply (integral_mono_ae hiQ hiL ?_).trans hmean
+    filter_upwards [hmem] with X hX
+    rw [hQeq X hX]
+    exact hTaylor X (hnorm X hX)
+  have heq : (∫ X,|Q X| ∂μ)=
+      ∫ X,|fderiv ℝ H X C-fderiv ℝ (fderiv ℝ H) b (X-b) C| ∂μ := by
+    apply integral_congr_ae
+    filter_upwards [hmem] with X hX
+    rw [hQeq X hX]
+  rw [heq,LogConcave.integral_tilted_neg] at hh
+  exact hh
+
+
+/-- A first derivative controls the signed mean displacement, while an
+integrable nonlinear Taylor envelope pays the remaining observable bias. -/
+theorem abs_mean_sub_value_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [CompleteSpace E] [MeasurableSpace E] (μ : Measure E) [IsProbabilityMeasure μ]
+    (F G : E→ℝ) (b : E) (D : E→L[ℝ] ℝ) {K : ℝ}
+    (hiF : Integrable F μ) (hiδ : Integrable (fun X => X-b) μ) (hiG : Integrable G μ)
+    (hTaylor : ∀ᵐ X ∂μ,|F X-F b-D (X-b)|≤G X)
+    (hG : (∫ X,G X ∂μ)≤K) :
+    |(∫ X,F X ∂μ)-F b|≤‖D‖*‖∫ X,X-b ∂μ‖+K := by
+  let R (X : E) := F X-F b-D (X-b)
+  have hiR : Integrable R μ := (hiF.sub (integrable_const (F b))).sub (D.integrable_comp hiδ)
+  have hiRa : Integrable (fun X => |R X|) μ := by
+    simpa only [Real.norm_eq_abs] using hiR.norm
+  have hrem : (∫ X,|R X| ∂μ)≤K := (integral_mono_ae hiRa hiG hTaylor).trans hG
+  have he : ((∫ X,F X ∂μ)-F b)=(∫ X,D (X-b) ∂μ)+∫ X,R X ∂μ := by
+    have hh : (∫ X,R X ∂μ)=((∫ X,F X ∂μ)-F b)-(∫ X,D (X-b) ∂μ) := by
+      dsimp only [R]
+      rw [integral_sub (f := fun X => F X-F b) (g := fun X => D (X-b))
+        (hiF.sub (integrable_const (F b))) (D.integrable_comp hiδ),
+        integral_sub (f := F) (g := fun _ => F b) hiF (integrable_const (F b)),integral_const]
+      simp only [probReal_univ,one_smul]
+    linarith only [hh]
+  have hl : |∫ X,D (X-b) ∂μ|≤‖D‖*‖∫ X,X-b ∂μ‖ := by
+    rw [D.integral_comp_comm hiδ]
+    exact D.le_opNorm _
+  have hn : |∫ X,R X ∂μ|≤∫ X,|R X| ∂μ := by
+    simpa only [Real.norm_eq_abs] using norm_integral_le_integral_norm (μ := μ) R
+  rw [he]
+  exact (abs_add_le _ _).trans (add_le_add hl (hn.trans hrem))
+
+
+/-- Selected moment bounds integrate any nonnegative supported square
+sum, charging the exact support sizes. -/
+theorem integral_supported_square_le {ι F E : Type*} [Fintype F]
+    [NormedAddCommGroup E] [MeasurableSpace (ι→E)]
+    (μ : Measure (ι→E)) (b : ι→E) (S : F→Finset ι) (c : F→ℝ)
+    {m : ℝ} (hc : ∀ f,0≤c f)
+    (hi : ∀ T : Finset ι,Integrable (fun X => ∑ i∈T,‖X i-b i‖^2) μ)
+    (hM : ∀ T : Finset ι,(∫ X,∑ i∈T,‖X i-b i‖^2 ∂μ)≤m*(T.card:ℝ)) :
+    (∫ X,∑ f : F,c f*(∑ i∈S f,‖X i-b i‖^2) ∂μ)≤
+      m*(∑ f : F,c f*((S f).card:ℝ)) := by
+  rw [integral_finsetSum _ (fun f _ => (hi (S f)).const_mul (c f))]
+  simp only [integral_const_mul]
+  calc
+    _ ≤ ∑ f : F,c f*(m*((S f).card:ℝ)) :=
+      Finset.sum_le_sum (fun f _ => mul_le_mul_of_nonneg_left (hM (S f)) (hc f))
+    _ = _ := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro f _
+      ring
+
+
 end Mettapedia.ProbabilityTheory.CompactGibbsLocalization

@@ -334,27 +334,39 @@ theorem pairTerm_hessian_local (n j : ℕ) (V : Field n) (B A : Tangent n)
   exact hh.trans ((mul_le_mul hbound hp (by positivity)
     (mul_nonneg (by norm_num) (WilsonKineticResponse.pairJetMajorant_nonneg _ _ _ _ _))).trans_eq (by ring))
 
+/-- Any nonnegative supported pair row budget controls selected root masses. -/
+lemma selected_pair_support_sum_of_incidence (n : ℕ)
+    (T : Finset (Plaquette 4 (doubleIndex n)))
+    (c : Plaquette 4 (doubleIndex n) → Site 4 (doubleIndex n) → Site 4 (doubleIndex n) → ℝ)
+    (hc : ∀ p y z,0 ≤ c p y z) (a : RootIndex n → ℝ) (ha : ∀ i,0 ≤ a i) {C : ℝ}
+    (hrows : ∀ e : Link 4 (doubleIndex n),
+      (∑ p : Plaquette 4 (doubleIndex n),∑ y : Site 4 (doubleIndex n),∑ z : Site 4 (doubleIndex n),
+        if e∈pairEdges p y z then c p y z else 0) ≤ C) :
+    (∑ p∈T,∑ y : Site 4 (doubleIndex n),∑ z : Site 4 (doubleIndex n),
+      c p y z*(∑ i∈pairRootSupport n p y z,a i)) ≤ C*(∑ i : RootIndex n,a i) := by
+  let F := Plaquette 4 (doubleIndex n) × Site 4 (doubleIndex n) × Site 4 (doubleIndex n)
+  let S := fun f : F => pairRootSupport n f.1 f.2.1 f.2.2
+  let w := fun f : F => if f.1∈T then c f.1 f.2.1 f.2.2 else 0
+  have hrow (i : RootIndex n) : (∑ f : F,if i∈S f then w f else 0) ≤ C := by
+    have hp (f : F) : (if i∈S f then w f else 0) ≤
+        (if rootLink n i∈pairEdges f.1 f.2.1 f.2.2 then c f.1 f.2.1 f.2.2 else 0) := by
+      dsimp only [S,w]
+      simp only [mem_pairRootSupport]
+      split_ifs <;> first | exact le_rfl | exact hc _ _ _
+    apply (Finset.sum_le_sum (fun f _ => hp f)).trans
+    simpa only [F,Fintype.sum_prod_type] using hrows (rootLink n i)
+  have hh := weighted_support_sum_le S w a ha hrow
+  simpa [F,Fintype.sum_prod_type,S,w,ite_mul,Finset.sum_ite_irrel] using hh
+
 /-- Selected anchors obey the same local row budget as the full reference. -/
 lemma selected_pair_support_sum_le (n j : ℕ) (T : Finset (Plaquette 4 (doubleIndex n)))
     (a : RootIndex n → ℝ) (ha : ∀ i,0 ≤ a i) :
     (∑ p∈T,∑ y : Site 4 (doubleIndex n),∑ z : Site 4 (doubleIndex n),
       WilsonKineticResponse.pairJetMajorant j p y z 2*(∑ i∈pairRootSupport n p y z,a i)) ≤
-        (6*WilsonKineticResponse.pairResponseBudget 3)*(∑ i : RootIndex n,a i) := by
-  let F := Plaquette 4 (doubleIndex n) × Site 4 (doubleIndex n) × Site 4 (doubleIndex n)
-  let S := fun f : F => pairRootSupport n f.1 f.2.1 f.2.2
-  let c := fun f : F => if f.1∈T then WilsonKineticResponse.pairJetMajorant j f.1 f.2.1 f.2.2 2 else 0
-  have hrow (i : RootIndex n) :
-      (∑ f : F,if i∈S f then c f else 0) ≤ 6*WilsonKineticResponse.pairResponseBudget 3 := by
-    have hp (f : F) : (if i∈S f then c f else 0) ≤
-        (if rootLink n i∈pairEdges f.1 f.2.1 f.2.2 then
-          WilsonKineticResponse.pairJetMajorant j f.1 f.2.1 f.2.2 2 else 0) := by
-      dsimp only [S,c]
-      simp only [mem_pairRootSupport]
-      split_ifs <;> first | exact le_rfl | exact WilsonKineticResponse.pairJetMajorant_nonneg _ _ _ _ _
-    apply (Finset.sum_le_sum (fun f _ => hp f)).trans
-    simpa only [F,Fintype.sum_prod_type] using pair_incidence_le (doubleIndex n) j (rootLink n i) 2
-  have hh := weighted_support_sum_le S c a ha hrow
-  simpa [F,Fintype.sum_prod_type,S,c,ite_mul,Finset.sum_ite_irrel] using hh
+        (6*WilsonKineticResponse.pairResponseBudget 3)*(∑ i : RootIndex n,a i) :=
+  selected_pair_support_sum_of_incidence n T (fun p y z => WilsonKineticResponse.pairJetMajorant j p y z 2)
+    (fun _ _ _ => WilsonKineticResponse.pairJetMajorant_nonneg _ _ _ _ _) a ha
+    (fun e => pair_incidence_le (doubleIndex n) j e 2)
 
 def pairEnergy (n j : ℕ) (V : Field n) (T : Finset (Plaquette 4 (doubleIndex n)))
     (X : Tangent n) : ℝ :=
@@ -365,26 +377,28 @@ lemma contDiff_pairEnergy (n j : ℕ) (V : Field n) (T : Finset (Plaquette 4 (do
     ContDiff ℝ ω (pairEnergy n j V T) :=
   ContDiff.sum (fun p _ => ContDiff.sum (fun y _ => ContDiff.sum (fun z _ => contDiff_pairTerm n j V p y z)))
 
+lemma iteratedFDeriv_pairEnergy (n j : ℕ) (V : Field n)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (B : Tangent n) (k : ℕ) : iteratedFDeriv ℝ k (pairEnergy n j V T) B=
+    ∑ p∈T,∑ y : Site 4 (doubleIndex n),∑ z : Site 4 (doubleIndex n),
+      iteratedFDeriv ℝ k (fun X : Tangent n =>
+        WilsonKineticResponse.pairTerm j p y z (rootedChart n V X)) B := by
+  unfold pairEnergy
+  rw [iteratedFDeriv_fun_sum_apply (fun p (_ : p∈T) =>
+    ((ContDiff.sum (fun y _ => ContDiff.sum (fun z _ => contDiff_pairTerm n j V p y z))).of_le (by simp)).contDiffAt)]
+  apply Finset.sum_congr rfl
+  intro p _
+  rw [iteratedFDeriv_fun_sum_apply (fun y _ =>
+    ((ContDiff.sum (fun z _ => contDiff_pairTerm n j V p y z)).of_le (by simp)).contDiffAt)]
+  apply Finset.sum_congr rfl
+  intro y _
+  exact iteratedFDeriv_fun_sum_apply (fun z _ => ((contDiff_pairTerm n j V p y z).of_le (by simp)).contDiffAt)
+
 /-- A mass bound for every selected nonlocal pair interaction, uniform in volume and depth. -/
 theorem pairEnergy_hessian_bound (n j : ℕ) (V : Field n)
     (T : Finset (Plaquette 4 (doubleIndex n))) (B A : Tangent n) (hB : ∀ i,‖B i‖ ≤ 1) :
     |iteratedFDeriv ℝ 2 (pairEnergy n j V T) B ![A,A]| ≤
       (54*WilsonKineticResponse.pairResponseBudget 3)*mass A := by
-  have hd : iteratedFDeriv ℝ 2 (pairEnergy n j V T) B=
-      ∑ p∈T,∑ y : Site 4 (doubleIndex n),∑ z : Site 4 (doubleIndex n),
-        iteratedFDeriv ℝ 2 (fun X : Tangent n =>
-          WilsonKineticResponse.pairTerm j p y z (rootedChart n V X)) B := by
-    unfold pairEnergy
-    rw [iteratedFDeriv_fun_sum_apply (fun p (_ : p∈T) =>
-      ((ContDiff.sum (fun y _ => ContDiff.sum (fun z _ => contDiff_pairTerm n j V p y z))).of_le (by simp)).contDiffAt)]
-    apply Finset.sum_congr rfl
-    intro p _
-    rw [iteratedFDeriv_fun_sum_apply (fun y _ =>
-      ((ContDiff.sum (fun z _ => contDiff_pairTerm n j V p y z)).of_le (by simp)).contDiffAt)]
-    apply Finset.sum_congr rfl
-    intro y _
-    exact iteratedFDeriv_fun_sum_apply (fun z _ => ((contDiff_pairTerm n j V p y z).of_le (by simp)).contDiffAt)
-  rw [hd]
+  rw [iteratedFDeriv_pairEnergy]
   simp only [_root_.sum_apply]
   calc
     _ ≤ ∑ p∈T,∑ y : Site 4 (doubleIndex n),∑ z : Site 4 (doubleIndex n),
@@ -669,5 +683,845 @@ theorem referenceSourceHamiltonian_hessian_lower (n j : ℕ) {α β p t : ℝ}
   have hm : 0 ≤ mass A := Finset.sum_nonneg (fun _ _ => sq_nonneg _)
   have hc := mul_le_mul_of_nonneg_right htB (mul_nonneg hβ.le hm)
   nlinarith only [hbase,hloss,hc]
+
+open SU2WilsonAveragedResolvent SU2WilsonAveragedHaarFrames
+
+lemma pairRootSupport_distance_le (n : ℕ) (p : Plaquette 4 (doubleIndex n))
+    (y z : Site 4 (doubleIndex n)) (i : RootIndex n) (hi : i∈pairRootSupport n p y z) :
+    dist (origin n 0 i) (projectLink n 1 (p.1,(0:Fin 4))) ≤
+      2*(2*(connectorLength p.1 y:ℝ)+4+(2*(connectorLength p.1 z:ℝ)+4)) := by
+  change dist (projectLink n 1 (freeEdge n i)) (projectLink n 1 (p.1,(0:Fin 4))) ≤ _
+  rw [←rootLink_eq_freeEdge]
+  exact (projectLink_dist_le n 1 _ _).trans
+    (pairEdges_distance_le p y z (rootLink n i) ((mem_pairRootSupport n p y z i).mp hi))
+
+private lemma localWeight_bounds {I : Type*} [PseudoMetricSpace I] {η R : ℝ}
+    (o i k : I) (hik : dist i k ≤ R) :
+    Real.exp (-|η| *R)*localWeight η o k ≤ localWeight η o i ∧
+      localWeight η o i ≤ Real.exp (|η| *R)*localWeight η o k := by
+  have h1 := dist_triangle o k i
+  have h2 := dist_triangle o i k
+  rw [dist_comm k i] at h1
+  have hd : |dist o i-dist o k| ≤ dist i k := by
+    apply abs_le.mpr
+    constructor <;> linarith only [h1,h2]
+  have hmul := mul_le_mul_of_nonneg_left (hd.trans hik) (abs_nonneg η)
+  have he : |(-η*dist o i)-(-η*dist o k)| ≤ |η| *R := by
+    rw [show (-η*dist o i)-(-η*dist o k)=(-η)*(dist o i-dist o k) by ring,
+      abs_mul,abs_neg]
+    exact hmul
+  have h := abs_le.mp he
+  constructor
+  · unfold localWeight
+    rw [←Real.exp_add]
+    apply Real.exp_le_exp.mpr
+    linarith only [h.1]
+  · unfold localWeight
+    rw [←Real.exp_add]
+    apply Real.exp_le_exp.mpr
+    linarith only [h.2]
+
+private lemma project_norm_mono (n : ℕ) (S : Finset (RootIndex n)) (A B : Tangent n)
+    {c : ℝ} (hc : 0 ≤ c) (h : ∀ i∈S,‖A i‖ ≤ c*‖B i‖) :
+    ‖projectSupport n S A‖ ≤ c*‖projectSupport n S B‖ := by
+  apply (pi_norm_le_iff_of_nonneg (mul_nonneg hc (norm_nonneg _))).mpr
+  intro i
+  rw [projectSupport_apply]
+  by_cases hi : i∈S
+  · rw [ite_eq_left hi]
+    have hb := norm_le_pi_norm (projectSupport n S B) i
+    rw [projectSupport_apply,ite_eq_left hi] at hb
+    exact (h i hi).trans (mul_le_mul_of_nonneg_left hb hc)
+  · rw [ite_eq_right hi,norm_zero]
+    positivity
+
+private lemma project_scale_product (n : ℕ) (S : Finset (RootIndex n)) (A : Tangent n)
+    (s : RootIndex n → ℝ) {m M : ℝ} (hm : 0<m) (hM : 0 ≤ M)
+    (hs : ∀ i∈S,m ≤ s i ∧ s i ≤ M) :
+    ‖projectSupport n S A‖*‖projectSupport n S (scale (fun i => (s i)^2) A)‖ ≤
+      (M/m)*(∑ i∈S,‖scale s A i‖^2) := by
+  let P := projectSupport n S
+  have hA : ‖P A‖ ≤ (1/m)*‖P (scale s A)‖ := by
+    apply project_norm_mono n S A (scale s A) (div_nonneg zero_le_one hm.le)
+    intro i hi
+    have hs0 : 0 ≤ s i := hm.le.trans (hs i hi).1
+    have hsi : 1 ≤ (1/m)*s i := by
+      rw [one_div_mul_eq_div]
+      exact (le_div_iff₀ hm).mpr (by simpa only [one_mul] using (hs i hi).1)
+    have hh := mul_le_mul_of_nonneg_right hsi (norm_nonneg (A i))
+    simpa only [scale,norm_smul,Real.norm_eq_abs,abs_of_nonneg hs0,one_mul,mul_assoc] using hh
+  have hB : ‖P (scale (fun i => (s i)^2) A)‖ ≤ M*‖P (scale s A)‖ := by
+    apply project_norm_mono n S (scale (fun i => (s i)^2) A) (scale s A) hM
+    intro i hi
+    have hs0 : 0 ≤ s i := hm.le.trans (hs i hi).1
+    have hh := mul_le_mul_of_nonneg_right (hs i hi).2 (mul_nonneg hs0 (norm_nonneg (A i)))
+    simpa only [scale,norm_smul,Real.norm_eq_abs,abs_of_nonneg hs0,abs_of_nonneg (sq_nonneg (s i)),
+      pow_two,abs_mul,mul_assoc] using hh
+  have hh := mul_le_mul hA hB (norm_nonneg _) (mul_nonneg (div_nonneg zero_le_one hm.le) (norm_nonneg _))
+  have hsquare := projectSupport_square n S (scale s A)
+  calc
+    _ ≤ ((1/m)*‖P (scale s A)‖)*(M*‖P (scale s A)‖) := hh
+    _ = (M/m)*‖P (scale s A)‖^2 := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left hsquare (div_nonneg hM hm.le)
+
+def referenceWeight (η : ℝ) (n : ℕ) (o i : RootIndex n) : ℝ :=
+  localWeight η (origin n 0 o) (origin n 0 i)
+
+/-- A supported operator estimate retains only one support incidence cost,
+even after spatial localization. -/
+theorem pairTerm_weighted_hessian_local (n j : ℕ) (V : Field n) (B A : Tangent n)
+    (hB : ∀ i,‖B i‖ ≤ 1) (η : ℝ) (o : RootIndex n)
+    (p : Plaquette 4 (doubleIndex n)) (y z : Site 4 (doubleIndex n)) :
+    |iteratedFDeriv ℝ 2 (fun X : Tangent n =>
+      WilsonKineticResponse.pairTerm j p y z (rootedChart n V X)) B
+      ![A,scale (fun i => (referenceWeight η n o i)^2) A]| ≤
+      (9*lengthWeightedMajorant (4*|η|) j p y z 2)*
+        (∑ i∈pairRootSupport n p y z,‖scale (referenceWeight η n o) A i‖^2) := by
+  let S := pairRootSupport n p y z
+  let P := projectSupport n S
+  let F := fun X : Tangent n => WilsonKineticResponse.pairTerm j p y z (rootedChart n V X)
+  let w := referenceWeight η n o
+  let L : ℝ := 2*(connectorLength p.1 y:ℝ)+4+(2*(connectorLength p.1 z:ℝ)+4)
+  let b := localWeight η (origin n 0 o) (projectLink n 1 (p.1,(0:Fin 4)))
+  let m := Real.exp (-|η| *(2*L))*b
+  let M := Real.exp (|η| *(2*L))*b
+  have hb : 0<b := localWeight_pos _ _ _
+  have hm : 0<m := mul_pos (Real.exp_pos _) hb
+  have hM : 0<M := mul_pos (Real.exp_pos _) hb
+  have hs (i : RootIndex n) (hi : i∈S) : m ≤ w i ∧ w i ≤ M :=
+    localWeight_bounds _ _ _ (pairRootSupport_distance_le n p y z i hi)
+  have hratio : M/m=Real.exp (4*|η| *L) := by
+    have he : M/m=Real.exp (|η| *(2*L))/Real.exp (-|η| *(2*L)) := by
+      dsimp only [M,m]
+      field_simp [hb.ne',Real.exp_ne_zero]
+    rw [he,←Real.exp_sub]
+    congr 1
+    ring
+  have hprod := project_scale_product n S A w hm hM.le hs
+  rw [hratio] at hprod
+  have he : F=F ∘ P := by
+    funext X
+    apply pairTerm_root_depends n j V p y z
+    intro i hi
+    change i∈S at hi
+    change X i=projectSupport n S X i
+    simp only [projectSupport_apply,hi,ite_true]
+  have hd : iteratedFDeriv ℝ 2 F B=
+      (iteratedFDeriv ℝ 2 F (P B)).compContinuousLinearMap (fun _ => P) := by
+    calc
+      _ = iteratedFDeriv ℝ 2 (F ∘ P) B := congrArg (fun f => iteratedFDeriv ℝ 2 f B) he
+      _ = _ := P.iteratedFDeriv_comp_right (contDiff_pairTerm n j V p y z) B (by simp)
+  have hPB (i : RootIndex n) : ‖P B i‖ ≤ 1 := by
+    dsimp only [P]
+    rw [projectSupport_apply]
+    split_ifs
+    · exact hB i
+    · norm_num
+  have hbound := pairTerm_response n j V (P B) hPB p y z 2
+  norm_num only [show (3:ℝ)^2=9 by norm_num] at hbound
+  change |iteratedFDeriv ℝ 2 F B ![A,scale (fun i => (w i)^2) A]| ≤ _
+  rw [hd,ContinuousMultilinearMap.compContinuousLinearMap_apply]
+  have hh := (iteratedFDeriv ℝ 2 F (P B)).le_opNorm
+    (fun i : Fin 2 => P (![A,scale (fun i => (w i)^2) A] i))
+  simp only [Real.norm_eq_abs,Fin.prod_univ_two,Matrix.cons_val_zero,Matrix.cons_val_one] at hh
+  have h := hh.trans (mul_le_mul hbound hprod (by positivity)
+    (mul_nonneg (by norm_num) (WilsonKineticResponse.pairJetMajorant_nonneg _ _ _ _ _)))
+  apply h.trans_eq
+  unfold lengthWeightedMajorant
+  dsimp only [S,w,L]
+  ring
+
+/-- Nonlocal reference pairs remain summable after exponential spatial localization. -/
+lemma selected_pair_weighted_support_sum_le (n j : ℕ)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (a : RootIndex n → ℝ) (ha : ∀ i,0 ≤ a i)
+    {η : ℝ} (hη : |η| ≤ factorDecayRate/256) :
+    (∑ p∈T,∑ y : Site 4 (doubleIndex n),∑ z : Site 4 (doubleIndex n),
+      lengthWeightedMajorant (4*|η|) j p y z 2*(∑ i∈pairRootSupport n p y z,a i)) ≤
+        (6*Real.exp (factorDecayRate/8)*WilsonKineticResponse.pairResponseBudget 3)*
+          (∑ i : RootIndex n,a i) :=
+  selected_pair_support_sum_of_incidence n T (fun p y z => lengthWeightedMajorant (4*|η|) j p y z 2)
+    (fun _ _ _ => lengthWeightedMajorant_nonneg _ _ _ _ _ _) a ha
+    (fun e => lengthWeighted_incidence_le (doubleIndex n) j e 2 (by linarith only [hη]))
+
+theorem pairEnergy_weighted_hessian_bound (n j : ℕ) (V : Field n)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (B A : Tangent n) (hB : ∀ i,‖B i‖ ≤ 1)
+    {η : ℝ} (hη : |η| ≤ factorDecayRate/256) (o : RootIndex n) :
+    |iteratedFDeriv ℝ 2 (pairEnergy n j V T) B
+      ![A,scale (fun i => (referenceWeight η n o i)^2) A]| ≤
+      (54*Real.exp (factorDecayRate/8)*WilsonKineticResponse.pairResponseBudget 3)*
+        mass (scale (referenceWeight η n o) A) := by
+  let w := referenceWeight η n o
+  rw [iteratedFDeriv_pairEnergy]
+  simp only [_root_.sum_apply]
+  calc
+    _ ≤ ∑ p∈T,∑ y : Site 4 (doubleIndex n),∑ z : Site 4 (doubleIndex n),
+      |iteratedFDeriv ℝ 2 (fun X : Tangent n => WilsonKineticResponse.pairTerm j p y z (rootedChart n V X))
+        B ![A,scale (fun i => (w i)^2) A]| :=
+      (abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum (fun p _ =>
+        (abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum (fun y _ => abs_sum_le_sum_abs _ _))))
+    _ ≤ ∑ p∈T,∑ y : Site 4 (doubleIndex n),∑ z : Site 4 (doubleIndex n),
+      (9*lengthWeightedMajorant (4*|η|) j p y z 2)*
+        (∑ i∈pairRootSupport n p y z,‖scale w A i‖^2) :=
+      Finset.sum_le_sum (fun p _ => Finset.sum_le_sum (fun y _ =>
+        Finset.sum_le_sum (fun z _ => pairTerm_weighted_hessian_local n j V B A hB η o p y z)))
+    _ = 9*(∑ p∈T,∑ y : Site 4 (doubleIndex n),∑ z : Site 4 (doubleIndex n),
+      lengthWeightedMajorant (4*|η|) j p y z 2*(∑ i∈pairRootSupport n p y z,‖scale w A i‖^2)) := by
+      simp only [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro p _
+      apply Finset.sum_congr rfl
+      intro y _
+      apply Finset.sum_congr rfl
+      intro z _
+      ring
+    _ ≤ 9*((6*Real.exp (factorDecayRate/8)*WilsonKineticResponse.pairResponseBudget 3)*
+      (∑ i : RootIndex n,‖scale w A i‖^2)) :=
+      mul_le_mul_of_nonneg_left (selected_pair_weighted_support_sum_le n j T (fun i => ‖scale w A i‖^2)
+        (fun _ => sq_nonneg _) hη) (by norm_num)
+    _ = _ := by unfold mass;ring
+
+lemma referenceWeight_oscillation (n : ℕ) {η : ℝ} (hη : |η| ≤ centerRate)
+    (o i k : RootIndex n) (hik : dist (origin n 0 i) (origin n 0 k) ≤ 4) :
+    |referenceWeight η n o i-referenceWeight η n o k| ≤ (8*centerRate)*referenceWeight η n o k := by
+  have h := exp_distance_oscillation (a := -η) (R := 4)
+    (by simpa only [abs_neg] using (show |η| *(4:ℝ) ≤ 1 by linarith only [hη,centerRate_le]))
+    (origin n 0 o) (origin n 0 i) (origin n 0 k) hik
+  have hw : 0 ≤ referenceWeight η n o k := (localWeight_pos _ _ _).le
+  simp only [abs_neg] at h
+  apply h.trans
+  change (2*|η| *4)*referenceWeight η n o k ≤ _
+  exact mul_le_mul_of_nonneg_right (by linarith only [hη]) hw
+
+def referenceWeightedHessianBudget : ℝ :=
+  wilsonReserve*WilsonConditionalSources.sourceCurvatureBudget+
+    54*Real.exp (factorDecayRate/8)*WilsonKineticResponse.pairResponseBudget 3
+
+lemma referenceWeightedHessianBudget_pos : 0<referenceWeightedHessianBudget := by
+  have hp : 0 ≤ WilsonKineticResponse.pairResponseBudget 3 := by
+    unfold WilsonKineticResponse.pairResponseBudget
+    positivity [WilsonKineticResponse.responseOrder_pos 3]
+  unfold referenceWeightedHessianBudget
+  exact add_pos_of_pos_of_nonneg (mul_pos wilsonReserve_pos WilsonConditionalSources.sourceCurvatureBudget_pos)
+    (mul_nonneg (mul_nonneg (by norm_num) (Real.exp_pos _).le) hp)
+
+theorem reference_weighted_hessian_bound (n j : ℕ) (V : Field n)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (B A : Tangent n) (hB : ∀ i,‖B i‖ ≤ 1)
+    {η : ℝ} (hηc : |η| ≤ centerRate) (hηg : |η| ≤ factorDecayRate/256) (o : RootIndex n) :
+    |fderiv ℝ (fderiv ℝ (fun X : Tangent n => energy j T (rootedChart n V X))) B A
+      (scale (fun i => (referenceWeight η n o i)^2) A)| ≤
+      referenceWeightedHessianBudget*mass (scale (referenceWeight η n o) A) := by
+  let w := referenceWeight η n o
+  let C := scale (fun i => (w i)^2) A
+  have hw := WilsonConditionalSources.selectedEnergy_weighted_hessian_bound n V T B A hB w
+    (fun i => (localWeight_pos _ _ _).le) (referenceWeight_oscillation n hηc o)
+  have hp := pairEnergy_weighted_hessian_bound n j V T B A hB hηg o
+  have he (f : Tangent n → ℝ) :
+      iteratedFDeriv ℝ 2 f B ![A,C]=fderiv ℝ (fderiv ℝ f) B A C := by
+    simp only [iteratedFDeriv_two_apply,Matrix.cons_val_zero,Matrix.cons_val_one]
+  change |fderiv ℝ (fderiv ℝ (fun X : Tangent n => energy j T (rootedChart n V X))) B A C| ≤ _
+  rw [←he,energy_eq_wilson_add_pairs]
+  have hc := WilsonConditionalSources.contDiff_selectedEnergy n V T
+  have hpC := contDiff_pairEnergy n j V T
+  change |iteratedFDeriv ℝ 2 ((fun X : Tangent n => wilsonReserve •
+    WilsonConditionalSources.selectedEnergy n V T X)+pairEnergy n j V T) B ![A,C]| ≤ _
+  rw [iteratedFDeriv_add_apply ((hc.const_smul wilsonReserve).of_le (by simp)).contDiffAt
+    (hpC.of_le (by simp)).contDiffAt,iteratedFDeriv_const_smul_apply' (hc.of_le (by simp)).contDiffAt]
+  simp only [ContinuousMultilinearMap.add_apply,ContinuousMultilinearMap.smul_apply,smul_eq_mul]
+  calc
+    _ ≤ |wilsonReserve*iteratedFDeriv ℝ 2 (WilsonConditionalSources.selectedEnergy n V T) B ![A,C]|+
+      |iteratedFDeriv ℝ 2 (pairEnergy n j V T) B ![A,C]| := abs_add_le _ _
+    _ ≤ wilsonReserve*(WilsonConditionalSources.sourceCurvatureBudget*mass (scale w A))+
+      (54*Real.exp (factorDecayRate/8)*WilsonKineticResponse.pairResponseBudget 3)*mass (scale w A) := by
+      rw [abs_mul,abs_of_pos wilsonReserve_pos,he]
+      exact add_le_add (mul_le_mul_of_nonneg_left hw wilsonReserve_pos.le) hp
+    _ = _ := by unfold referenceWeightedHessianBudget;ring
+
+private lemma centerGap_le_one : centerGap ≤ 1 := by
+  have hden : 0<Real.pi^2*65544 := by positivity [Real.pi_pos]
+  have he : centerGap=1/(Real.pi^2*65544) := by
+    norm_num [centerGap,kineticRate]
+    ring
+  rw [he]
+  apply (div_le_one hden).mpr
+  have hp := Real.two_le_pi
+  nlinarith only [hp]
+
+lemma referenceWeightedHessianBudget_le : referenceWeightedHessianBudget ≤ 3*referenceHessianBudget := by
+  have hA : WilsonConditionalSources.sourceCurvatureBudget ≤ 9649 := by
+    unfold WilsonConditionalSources.sourceCurvatureBudget
+    nlinarith only [centerRate_budget,centerGap_le_one]
+  have he : Real.exp (factorDecayRate/8) ≤ 3 :=
+    (Real.exp_le_exp.mpr (by linarith only [decay_le_one])).trans Real.exp_one_lt_three.le
+  have hp : 0 ≤ WilsonKineticResponse.pairResponseBudget 3 := by
+    unfold WilsonKineticResponse.pairResponseBudget
+    positivity [WilsonKineticResponse.responseOrder_pos 3]
+  have h1 := mul_le_mul_of_nonneg_left hA wilsonReserve_pos.le
+  have h2 := mul_le_mul_of_nonneg_right he (mul_nonneg (by norm_num : (0:ℝ) ≤ 54) hp)
+  unfold referenceWeightedHessianBudget referenceHessianBudget
+  nlinarith only [h1,h2,wilsonReserve_pos]
+
+/-- The same frozen rate also pays the spatial localization cost. -/
+theorem frozen_rate_weighted_hessian_budget :
+    WilsonKineticResponse.sourceRate*referenceWeightedHessianBudget ≤ centerGap/4 := by
+  have h1 := mul_le_mul_of_nonneg_left referenceWeightedHessianBudget_le WilsonKineticResponse.sourceRate_pos.le
+  have h2 := rate_budget_small
+  have h3 := centerGap_lower
+  nlinarith only [h1,h2,h3]
+
+/-- Spatially localized coercivity under the actual fixed reference tilt.
+All interactions remain explicit; no generated-law premise is inferred. -/
+theorem referenceSourceHamiltonian_weighted_hessian (n j : ℕ) {α β p t η : ℝ}
+    (hα4 : 4 ≤ α) (hα8 : α ≤ 8) (hp : 0 ≤ p) (hβ : 1 ≤ β)
+    (hlarge : thermalThreshold 4 p ≤ β) (ht0 : 0 ≤ t)
+    (ht : t ≤ WilsonKineticResponse.sourceRate)
+    (hηc : |η| ≤ centerRate) (hηg : |η| ≤ factorDecayRate/256)
+    (V : Field n) (B A : Tangent n) (hB : ∀ i,‖B i‖ ≤ calibratedRadius)
+    (hV : ∀ q : Plaquette 4 n,
+      ‖quaternion (holonomy (fun i => V (linkAt q i)))-1‖ ≤ p/Real.sqrt β)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (o : RootIndex n) :
+    (β*centerGap/4)*mass (scale (referenceWeight η n o) A) ≤
+      fderiv ℝ (fderiv ℝ (referenceSourceHamiltonian n j β α V T t)) B A
+        (scale (fun i => (referenceWeight η n o i)^2) A) := by
+  rw [referenceSourceHamiltonian_hessian n j β α V T t B A _ hB]
+  let w := referenceWeight η n o
+  have hw : ∀ i,0 ≤ w i := fun i => (localWeight_pos _ _ _).le
+  have hosc := referenceWeight_oscillation n hηc o
+  have hbase := hamiltonian_mixed_hessian n hα4 hα8 hp hβ hlarge V B A hB hV w hw hosc
+  have hE := (abs_le.mp (reference_weighted_hessian_bound n j V T B A
+    (fun i => (hB i).trans ((min_le_left _ _).trans (by norm_num))) hηc hηg o)).2
+  have htB := (mul_le_mul_of_nonneg_right ht referenceWeightedHessianBudget_pos.le).trans frozen_rate_weighted_hessian_budget
+  have hβ0 : 0 ≤ β := by linarith only [hβ]
+  have hloss := mul_le_mul_of_nonneg_left hE (mul_nonneg ht0 hβ0)
+  have hm : 0 ≤ mass (scale w A) := Finset.sum_nonneg (fun _ _ => sq_nonneg _)
+  have hc := mul_le_mul_of_nonneg_right htB (mul_nonneg hβ0 hm)
+  nlinarith only [hbase,hloss,hc]
+
+
+open SU2WilsonAveragedKernel
+
+lemma basedChord_reference_bound (n : ℕ) (V : Field n) {θ : ℝ} (hθ : 0≤θ)
+    (hV : ∀ p : Plaquette 4 n,‖quaternion (holonomy (fun i => V (linkAt p i)))-1‖≤θ)
+    (x : Site 4 (doubleIndex n)) (p : Plaquette 4 (doubleIndex n)) :
+    ‖WilsonKineticCompletion.chord (basedPlaquette (rootedChart n V 0) x p)‖≤θ := by
+  rw [rootedChart_zero,basedPlaquette,WilsonKineticCompletion.conjugate_chord,(frame _ _).norm_map]
+  exact fine_reference_chord V hθ hV p
+
+lemma pairTerm_force_bound (n j : ℕ) (V : Field n) {θ : ℝ} (hθ : 0≤θ)
+    (hV : ∀ p : Plaquette 4 n,‖quaternion (holonomy (fun i => V (linkAt p i)))-1‖≤θ)
+    (p : Plaquette 4 (doubleIndex n)) (y z : Site 4 (doubleIndex n)) (C : Tangent n) :
+    |fderiv ℝ (fun X : Tangent n => WilsonKineticResponse.pairTerm j p y z (rootedChart n V X)) 0 C|≤
+      3*θ*WilsonKineticResponse.pairJetMajorant j p y z 1*‖C‖ := by
+  let f := fun X : Tangent n => WilsonKineticCompletion.chord (basedPlaquette (rootedChart n V X) p.1 (y,p.2))
+  let g := fun X : Tangent n => WilsonKineticCompletion.chord (basedPlaquette (rootedChart n V X) p.1 (z,p.2))
+  let a : ℝ := 2*(connectorLength p.1 y:ℝ)+4
+  let b : ℝ := 2*(connectorLength p.1 z:ℝ)+4
+  have ha : 0≤a := by dsimp [a];positivity
+  have hb : 0≤b := by dsimp [b];positivity
+  have hf := (contDiff_basedChord n V p.1 (y,p.2)).differentiable (by simp)
+  have hg := (contDiff_basedChord n V p.1 (z,p.2)).differentiable (by simp)
+  have hf0 : ‖f 0‖≤θ := basedChord_reference_bound n V hθ hV _ _
+  have hg0 : ‖g 0‖≤θ := basedChord_reference_bound n V hθ hV _ _
+  have hdf : ‖fderiv ℝ f 0 C‖≤(6*a)*‖C‖ := by
+    have hh := basedChord_response n V 0 (by simp) p.1 (y,p.2) 1
+    simp only [norm_iteratedFDeriv_one,pow_one] at hh
+    have hbnd : ‖fderiv ℝ f 0‖≤6*a := by
+      dsimp only [f,a]
+      nlinarith only [hh]
+    exact ((fderiv ℝ f 0).le_opNorm C).trans (mul_le_mul_of_nonneg_right hbnd (norm_nonneg _))
+  have hdg : ‖fderiv ℝ g 0 C‖≤(6*b)*‖C‖ := by
+    have hh := basedChord_response n V 0 (by simp) p.1 (z,p.2) 1
+    simp only [norm_iteratedFDeriv_one,pow_one] at hh
+    have hbnd : ‖fderiv ℝ g 0‖≤6*b := by
+      dsimp only [g,b]
+      nlinarith only [hh]
+    exact ((fderiv ℝ g 0).le_opNorm C).trans (mul_le_mul_of_nonneg_right hbnd (norm_nonneg _))
+  have hi : |fderiv ℝ (fun X : Tangent n => ⟪f X,g X⟫_ℝ) 0 C|≤6*θ*(a+b)*‖C‖ := by
+    rw [fderiv_inner_apply ℝ (hf.differentiableAt) (hg.differentiableAt)]
+    apply (abs_add_le _ _).trans
+    have h1 := (abs_real_inner_le_norm (f 0) (fderiv ℝ g 0 C)).trans
+      (mul_le_mul hf0 hdg (norm_nonneg _) hθ)
+    have h2 := (abs_real_inner_le_norm (fderiv ℝ f 0 C) (g 0)).trans
+      (mul_le_mul hdf hg0 (norm_nonneg _) (by positivity))
+    nlinarith only [h1,h2]
+  change |fderiv ℝ (fun X : Tangent n => ((1/2:ℝ)*WilsonKineticResponse.pairCoefficient j p y z)*⟪f X,g X⟫_ℝ) 0 C|≤_
+  rw [fderiv_const_mul ((hf.differentiableAt).inner ℝ (hg.differentiableAt)),ContinuousLinearMap.smul_apply,
+    smul_eq_mul,abs_mul,abs_mul,abs_of_pos (by norm_num : (0:ℝ)<1/2)]
+  have hh := mul_le_mul
+    (mul_le_mul_of_nonneg_left (WilsonKineticResponse.abs_pairCoefficient_le j p y z) (by norm_num : (0:ℝ)≤1/2))
+    hi (abs_nonneg _) (by positivity)
+  apply hh.trans
+  unfold WilsonKineticResponse.pairJetMajorant
+  rw [pow_one]
+  dsimp only [a,b] at *
+  nlinarith only [mul_nonneg (mul_nonneg (mul_nonneg hθ (norm_nonneg (factorKernel (doubleIndex n) j p.2.1.1 p.2.1.2 p.1 y)))
+    (norm_nonneg (factorKernel (doubleIndex n) j p.2.1.1 p.2.1.2 p.1 z)))
+    (mul_nonneg (add_nonneg ha hb) (norm_nonneg C))]
+
+lemma pairTerm_force_local (n j : ℕ) (V : Field n) {θ : ℝ} (hθ : 0≤θ)
+    (hV : ∀ p : Plaquette 4 n,‖quaternion (holonomy (fun i => V (linkAt p i)))-1‖≤θ)
+    (p : Plaquette 4 (doubleIndex n)) (y z : Site 4 (doubleIndex n)) (C : Tangent n) :
+    |fderiv ℝ (fun X : Tangent n => WilsonKineticResponse.pairTerm j p y z (rootedChart n V X)) 0 C|≤
+      3*θ*WilsonKineticResponse.pairJetMajorant j p y z 1*(∑ i∈pairRootSupport n p y z,‖C i‖) := by
+  let P := projectSupport n (pairRootSupport n p y z)
+  let F := fun X : Tangent n => WilsonKineticResponse.pairTerm j p y z (rootedChart n V X)
+  have he : F=F ∘ P := by
+    funext X
+    apply pairTerm_root_depends n j V p y z
+    intro i hi
+    change X i=projectSupport n (pairRootSupport n p y z) X i
+    simp only [projectSupport_apply,hi,ite_true]
+  have hd : fderiv ℝ F 0 C=fderiv ℝ F 0 (P C) := by
+    have hh := P.iteratedFDeriv_comp_right (contDiff_pairTerm n j V p y z) 0 (i := 1) (by simp)
+    rw [←he] at hh
+    have h := congrArg (fun L : (Tangent n) [×1]→L[ℝ] ℝ => L ![C]) hh
+    simpa only [ContinuousMultilinearMap.compContinuousLinearMap_apply,iteratedFDeriv_one_apply,
+      Matrix.cons_val_zero,P.map_zero] using h
+  change |fderiv ℝ F 0 C|≤_
+  rw [hd]
+  exact (pairTerm_force_bound n j V hθ hV p y z (P C)).trans
+    (mul_le_mul_of_nonneg_left (projectSupport_norm n (pairRootSupport n p y z) C)
+      (by positivity [WilsonKineticResponse.pairJetMajorant_nonneg j p y z 1]))
+
+lemma pairEnergy_force_bound (n j : ℕ) (V : Field n) {θ : ℝ} (hθ : 0≤θ)
+    (hV : ∀ p : Plaquette 4 n,‖quaternion (holonomy (fun i => V (linkAt p i)))-1‖≤θ)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (C : Tangent n) :
+    |fderiv ℝ (pairEnergy n j V T) 0 C|≤
+      (18*WilsonKineticResponse.pairResponseBudget 2)*θ*(∑ i,‖C i‖) := by
+  have hh := congrArg (fun L : (Tangent n) [×1]→L[ℝ] ℝ => L ![C])
+    (iteratedFDeriv_pairEnergy n j V T 0 1)
+  simp only [_root_.sum_apply,iteratedFDeriv_one_apply,Matrix.cons_val_zero] at hh
+  rw [hh]
+  calc
+    _ ≤ ∑ p∈T,∑ y : Site 4 (doubleIndex n),∑ z : Site 4 (doubleIndex n),
+      |fderiv ℝ (fun X : Tangent n => WilsonKineticResponse.pairTerm j p y z (rootedChart n V X)) 0 C| :=
+      (abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum (fun p _ =>
+        (abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum (fun y _ => abs_sum_le_sum_abs _ _))))
+    _ ≤ ∑ p∈T,∑ y : Site 4 (doubleIndex n),∑ z : Site 4 (doubleIndex n),
+      3*θ*WilsonKineticResponse.pairJetMajorant j p y z 1*(∑ i∈pairRootSupport n p y z,‖C i‖) :=
+      Finset.sum_le_sum (fun p _ => Finset.sum_le_sum (fun y _ =>
+        Finset.sum_le_sum (fun z _ => pairTerm_force_local n j V hθ hV p y z C)))
+    _ = (3*θ)*(∑ p∈T,∑ y : Site 4 (doubleIndex n),∑ z : Site 4 (doubleIndex n),
+      WilsonKineticResponse.pairJetMajorant j p y z 1*(∑ i∈pairRootSupport n p y z,‖C i‖)) := by
+      simp only [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro p _
+      apply Finset.sum_congr rfl
+      intro y _
+      apply Finset.sum_congr rfl
+      intro z _
+      ring
+    _ ≤ (3*θ)*((6*WilsonKineticResponse.pairResponseBudget 2)*(∑ i,‖C i‖)) :=
+      mul_le_mul_of_nonneg_left
+        (selected_pair_support_sum_of_incidence n T
+          (fun p y z => WilsonKineticResponse.pairJetMajorant j p y z 1)
+          (fun p y z => WilsonKineticResponse.pairJetMajorant_nonneg j p y z 1)
+          (fun i => ‖C i‖) (fun i => norm_nonneg _)
+          (fun e => pair_incidence_le (doubleIndex n) j e 1)) (mul_nonneg (by norm_num) hθ)
+    _ = _ := by ring
+
+
+open SU2WilsonAveragedKernel
+
+lemma pairRootSupport_card_le (n : ℕ) (p : Plaquette 4 (doubleIndex n))
+    (y z : Site 4 (doubleIndex n)) :
+    (pairRootSupport n p y z).card≤(pairEdges p y z).card := by
+  apply (Finset.card_biUnion_le).trans
+  calc
+    (∑ e∈pairEdges p y z,(rootSupport n e).card)≤∑ _e∈pairEdges p y z,1 :=
+      Finset.sum_le_sum (fun e _ => card_rootSupport_le n e)
+    _ = _ := by simp
+
+lemma pairTerm_third_local (n j : ℕ) (V : Field n) (B A C : Tangent n)
+    (hB : ∀ i,‖B i‖≤1) (p : Plaquette 4 (doubleIndex n)) (y z : Site 4 (doubleIndex n)) :
+    |iteratedFDeriv ℝ 3 (fun X : Tangent n =>
+      WilsonKineticResponse.pairTerm j p y z (rootedChart n V X)) B ![A,A,C]|≤
+        27*WilsonKineticResponse.pairJetMajorant j p y z 3*
+          (∑ i∈pairRootSupport n p y z,‖A i‖^2)*(∑ i∈pairRootSupport n p y z,‖C i‖) := by
+  let S := pairRootSupport n p y z
+  let P := projectSupport n S
+  let F := fun X : Tangent n => WilsonKineticResponse.pairTerm j p y z (rootedChart n V X)
+  have he : F=F ∘ P := by
+    funext X
+    apply pairTerm_root_depends n j V p y z
+    intro i hi
+    change i∈S at hi
+    change X i=projectSupport n S X i
+    simp only [projectSupport_apply,hi,ite_true]
+  have hd : iteratedFDeriv ℝ 3 F B=
+      (iteratedFDeriv ℝ 3 F (P B)).compContinuousLinearMap (fun _ => P) := by
+    calc
+      _ = iteratedFDeriv ℝ 3 (F ∘ P) B := congrArg (fun f => iteratedFDeriv ℝ 3 f B) he
+      _ = _ := P.iteratedFDeriv_comp_right (contDiff_pairTerm n j V p y z) B (by simp)
+  have hPB (i : RootIndex n) : ‖P B i‖≤1 := by
+    dsimp only [P]
+    rw [projectSupport_apply]
+    split_ifs
+    · exact hB i
+    · norm_num
+  have hbound := pairTerm_response n j V (P B) hPB p y z 3
+  norm_num only [show (3:ℝ)^3=27 by norm_num] at hbound
+  change |iteratedFDeriv ℝ 3 F B ![A,A,C]|≤_
+  rw [hd,ContinuousMultilinearMap.compContinuousLinearMap_apply]
+  have hh := (iteratedFDeriv ℝ 3 F (P B)).le_opNorm (fun i : Fin 3 => P (![A,A,C] i))
+  simp only [Real.norm_eq_abs,Fin.prod_univ_three,Matrix.cons_val_zero,Matrix.cons_val_one,
+    Matrix.cons_val_two] at hh
+  have hp : ‖P A‖*‖P A‖≤∑ i∈S,‖A i‖^2 := by
+    simpa only [←sq] using projectSupport_square n S A
+  have hc : ‖P C‖≤∑ i∈S,‖C i‖ := projectSupport_norm n S C
+  have hprod : ‖P A‖*‖P A‖*‖P C‖≤(∑ i∈S,‖A i‖^2)*(∑ i∈S,‖C i‖) := by
+    exact mul_le_mul hp hc (norm_nonneg _) (Finset.sum_nonneg (fun _ _ => sq_nonneg _))
+  exact hh.trans ((mul_le_mul hbound hprod (by positivity)
+    (mul_nonneg (by norm_num) (WilsonKineticResponse.pairJetMajorant_nonneg _ _ _ _ _))).trans_eq (by ring))
+
+lemma pairTerm_score_remainder_local (n j : ℕ) (V : Field n) (b X C : Tangent n)
+    (hb : ∀ i,‖b i‖≤1) (hX : ∀ i,‖X i‖≤1)
+    (p : Plaquette 4 (doubleIndex n)) (y z : Site 4 (doubleIndex n)) :
+    |fderiv ℝ (fun A : Tangent n => WilsonKineticResponse.pairTerm j p y z (rootedChart n V A)) X C-
+      fderiv ℝ (fun A : Tangent n => WilsonKineticResponse.pairTerm j p y z (rootedChart n V A)) b C-
+      fderiv ℝ (fderiv ℝ (fun A : Tangent n => WilsonKineticResponse.pairTerm j p y z (rootedChart n V A))) b (X-b) C|≤
+        27*WilsonKineticResponse.pairJetMajorant j p y z 3*
+          (∑ i∈pairRootSupport n p y z,‖X i-b i‖^2)*(∑ i∈pairRootSupport n p y z,‖C i‖) := by
+  have hseg (t : ℝ) (ht : t∈Icc (0:ℝ) 1) (i : RootIndex n) : ‖(b+t • (X-b)) i‖≤1 :=
+    Mettapedia.ProbabilityTheory.LogConcave.norm_affine_segment_le (hb i) (hX i) ht
+  have hh := score_taylor_remainder_le
+    (fun A : Tangent n => WilsonKineticResponse.pairTerm j p y z (rootedChart n V A)) b (X-b) C
+    (K := 27*WilsonKineticResponse.pairJetMajorant j p y z 3*
+      (∑ i∈pairRootSupport n p y z,‖X i-b i‖^2)*(∑ i∈pairRootSupport n p y z,‖C i‖))
+    (by positivity [WilsonKineticResponse.pairJetMajorant_nonneg j p y z 3])
+    (fun t ht => ((contDiff_pairTerm n j V p y z).of_le (by simp : (3:ℕ∞ω)≤ω)).contDiffAt)
+    (fun t ht => by simpa only [Pi.sub_apply] using pairTerm_third_local n j V _ (X-b) C (hseg t ht) p y z)
+  simpa only [add_sub_cancel] using hh
+
+
+private lemma pairResponseBudget_two_le_three :
+    WilsonKineticResponse.pairResponseBudget 2≤WilsonKineticResponse.pairResponseBudget 3 := by
+  have ha0 : 0<factorDecayRate/32 := div_pos factorDecayRate_pos (by norm_num)
+  have ha1 : factorDecayRate/32≤1 := by linarith only [decay_le_one]
+  have hh := mul_le_mul_of_nonneg_left ha1 (sq_nonneg (factorDecayRate/32))
+  have ho : WilsonKineticResponse.responseOrder 2≤WilsonKineticResponse.responseOrder 3 := by
+    unfold WilsonKineticResponse.responseOrder
+    norm_num only [Nat.factorial,Nat.cast_mul,Nat.cast_ofNat,Nat.cast_one,mul_one]
+    apply (div_le_div_iff₀ (pow_pos ha0 2) (pow_pos ha0 3)).mpr
+    nlinarith only [hh,sq_nonneg (factorDecayRate/32)]
+  unfold WilsonKineticResponse.pairResponseBudget
+  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ho (by positivity)) (sq_nonneg _)
+
+def referenceForceBudget : ℝ := 18*wilsonReserve+18*WilsonKineticResponse.pairResponseBudget 2
+
+lemma referenceForceBudget_le : referenceForceBudget≤referenceHessianBudget := by
+  have hp : 0≤WilsonKineticResponse.pairResponseBudget 3 := by
+    unfold WilsonKineticResponse.pairResponseBudget
+    positivity [WilsonKineticResponse.responseOrder_pos 3]
+  unfold referenceForceBudget referenceHessianBudget
+  nlinarith only [pairResponseBudget_two_le_three,hp,wilsonReserve_pos]
+
+/-- The selected positive-reference force is proportional to retained
+curvature, with no volume factor or exclusion of path intersections. -/
+theorem reference_force_bound (n j : ℕ) (V : Field n) {θ : ℝ} (hθ : 0≤θ)
+    (hV : ∀ p : Plaquette 4 n,‖quaternion (holonomy (fun i => V (linkAt p i)))-1‖≤θ)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (C : Tangent n) :
+    |fderiv ℝ (fun X : Tangent n => energy j T (rootedChart n V X)) 0 C|≤
+      referenceForceBudget*θ*(∑ i,‖C i‖) := by
+  rw [energy_eq_wilson_add_pairs]
+  have hw := (WilsonConditionalSources.contDiff_selectedEnergy n V T).differentiable (by simp)
+  have hp := (contDiff_pairEnergy n j V T).differentiable (by simp)
+  rw [fderiv_add ((hw.const_mul wilsonReserve).differentiableAt) hp.differentiableAt,
+    fderiv_const_mul hw.differentiableAt,_root_.add_apply,_root_.smul_apply,smul_eq_mul]
+  apply (abs_add_le _ _).trans
+  have h1 := mul_le_mul_of_nonneg_left
+    (WilsonConditionalSources.selectedEnergy_force_bound n V hθ hV T C) wilsonReserve_pos.le
+  rw [←abs_of_pos wilsonReserve_pos,←abs_mul,abs_of_pos wilsonReserve_pos] at h1
+  have h2 := pairEnergy_force_bound n j V hθ hV T C
+  unfold referenceForceBudget
+  nlinarith only [h1,h2]
+
+lemma contDiffAt_referenceSourceHamiltonian (n j : ℕ) (β α : ℝ) (V : Field n)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (t : ℝ) (B : Tangent n)
+    {r : ℝ} (hr : 0≤r) (hrsmall : r≤1/66) (hB : ∀ i,‖B i‖≤r) :
+    ContDiffAt ℝ 2 (referenceSourceHamiltonian n j β α V T t) B :=
+  (contDiffAt_hamiltonian n β α V B hr hrsmall hB).sub
+    (((contDiff_energy n j V T).of_le (by simp : (2:ℕ∞ω)≤ω)).contDiffAt.const_smul (t*β))
+
+lemma contDiffAt_referenceSourceHamiltonian_three (n j : ℕ) (β α : ℝ) (V : Field n)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (t : ℝ) (B : Tangent n)
+    (hB : ∀ i,‖B i‖<Real.pi) : ContDiffAt ℝ 3 (referenceSourceHamiltonian n j β α V T t) B :=
+  (WilsonConditionalThird.contDiffAt_hamiltonian_three n β α V B hB).sub
+    (((contDiff_energy n j V T).of_le (by simp : (3:ℕ∞ω)≤ω)).contDiffAt.const_smul (t*β))
+
+lemma referenceSourceHamiltonian_fderiv (n j : ℕ) (β α : ℝ) (V : Field n)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (t : ℝ) (B C : Tangent n)
+    (hB : ∀ i,‖B i‖≤calibratedRadius) :
+    fderiv ℝ (referenceSourceHamiltonian n j β α V T t) B C=
+      fderiv ℝ (hamiltonian n β α V) B C-
+      t*β*fderiv ℝ (fun X : Tangent n => energy j T (rootedChart n V X)) B C := by
+  have hH := (contDiffAt_hamiltonian n β α V B calibratedRadius_pos.le (min_le_left _ _) hB).differentiableAt (by norm_num)
+  have hE := (contDiff_energy n j V T).differentiable (by simp)
+  have hh := hH.hasFDerivAt.sub (hE.differentiableAt.hasFDerivAt.const_mul (t*β))
+  exact congrArg (fun L : Tangent n →L[ℝ] ℝ => L C) hh.fderiv
+
+/-- The frozen reference tilt retains a curvature-small force at the
+canonical lift; this is uniform in reference depth and source anchors. -/
+theorem referenceSourceHamiltonian_force_bound (n j : ℕ) {β α t θ : ℝ}
+    (hβ : 0≤β) (hα : 0≤α) (ht0 : 0≤t) (ht : t≤WilsonKineticResponse.sourceRate)
+    (hθ : 0≤θ) (V : Field n)
+    (hV : ∀ p : Plaquette 4 n,‖quaternion (holonomy (fun i => V (linkAt p i)))-1‖≤θ)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (C : Tangent n) :
+    |fderiv ℝ (referenceSourceHamiltonian n j β α V T t) 0 C|≤36*β*θ*(∑ i,‖C i‖) := by
+  rw [referenceSourceHamiltonian_fderiv n j β α V T t 0 C (by simp [calibratedRadius_pos.le])]
+  have htB : t*referenceForceBudget≤1 := by
+    have h := (mul_le_mul_of_nonneg_right ht referenceHessianBudget_pos.le).trans frozen_rate_hessian_budget
+    have he := mul_le_mul_of_nonneg_left referenceForceBudget_le ht0
+    have hg : centerGap≤1 := centerGap_le_one
+    nlinarith only [h,he,hg]
+  have hE := mul_le_mul_of_nonneg_left (reference_force_bound n j V hθ hV T C) (mul_nonneg ht0 hβ)
+  have hH := logHamiltonian_force_bound n hβ hα hθ V hV C
+  have hs : 0≤∑ i,‖C i‖ := Finset.sum_nonneg (fun _ _ => norm_nonneg _)
+  have hterm : |t*β*fderiv ℝ (fun X : Tangent n => energy j T (rootedChart n V X)) 0 C|≤
+      t*β*(referenceForceBudget*θ*(∑ i,‖C i‖)) := by
+    rw [abs_mul,abs_mul,abs_of_nonneg ht0,abs_of_nonneg hβ]
+    exact hE
+  have hl := mul_le_mul_of_nonneg_right htB (mul_nonneg hβ (mul_nonneg hθ hs))
+  exact ((abs_sub _ _).trans (add_le_add hH hterm)).trans (by
+    have hp : 0≤β*(θ*(∑ i,‖C i‖)) := mul_nonneg hβ (mul_nonneg hθ hs)
+    nlinarith only [hl,hp])
+
+
+/-- Local squared-fluctuation response form of the selected ordered
+reference pairs. The exact path supports are kept in the definition. -/
+def pairQuadraticForm (n j : ℕ) (T : Finset (Plaquette 4 (doubleIndex n)))
+    (k : ℕ) (A C : Tangent n) : ℝ :=
+  ∑ p∈T,∑ y : Site 4 (doubleIndex n),∑ z : Site 4 (doubleIndex n),
+    WilsonKineticResponse.pairJetMajorant j p y z k*
+      (∑ i∈pairRootSupport n p y z,‖A i‖^2)*(∑ i∈pairRootSupport n p y z,‖C i‖)
+
+lemma pairQuadraticForm_nonneg (n j : ℕ) (T : Finset (Plaquette 4 (doubleIndex n)))
+    (k : ℕ) (A C : Tangent n) : 0≤pairQuadraticForm n j T k A C := by
+  unfold pairQuadraticForm
+  exact Finset.sum_nonneg (fun p _ => Finset.sum_nonneg (fun y _ => Finset.sum_nonneg (fun z _ =>
+    mul_nonneg (mul_nonneg (WilsonKineticResponse.pairJetMajorant_nonneg j p y z k)
+      (Finset.sum_nonneg (fun _ _ => sq_nonneg _))) (Finset.sum_nonneg (fun _ _ => norm_nonneg _)))))
+
+lemma pairEnergy_third_local (n j : ℕ) (V : Field n)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (B A C : Tangent n) (hB : ∀ i,‖B i‖≤1) :
+    |iteratedFDeriv ℝ 3 (pairEnergy n j V T) B ![A,A,C]|≤27*pairQuadraticForm n j T 3 A C := by
+  rw [iteratedFDeriv_pairEnergy]
+  simp only [_root_.sum_apply]
+  calc
+    _ ≤ ∑ p∈T,∑ y : Site 4 (doubleIndex n),∑ z : Site 4 (doubleIndex n),
+      |iteratedFDeriv ℝ 3 (fun X : Tangent n => WilsonKineticResponse.pairTerm j p y z (rootedChart n V X)) B ![A,A,C]| :=
+      (abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum (fun p _ =>
+        (abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum (fun y _ => abs_sum_le_sum_abs _ _))))
+    _ ≤ ∑ p∈T,∑ y : Site 4 (doubleIndex n),∑ z : Site 4 (doubleIndex n),
+      27*WilsonKineticResponse.pairJetMajorant j p y z 3*
+        (∑ i∈pairRootSupport n p y z,‖A i‖^2)*(∑ i∈pairRootSupport n p y z,‖C i‖) :=
+      Finset.sum_le_sum (fun p _ => Finset.sum_le_sum (fun y _ =>
+        Finset.sum_le_sum (fun z _ => pairTerm_third_local n j V B A C hB p y z)))
+    _ = _ := by
+      unfold pairQuadraticForm
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro p _
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro y _
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro z _
+      ring
+
+lemma referenceSourceHamiltonian_eq_wilsonSource_sub_pairs (n j : ℕ) (β α : ℝ) (V : Field n)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (t : ℝ) :
+    referenceSourceHamiltonian n j β α V T t=
+      (WilsonConditionalSources.sourceHamiltonian n β α V T (t*wilsonReserve))-
+        (fun X : Tangent n => (t*β) • pairEnergy n j V T X) := by
+  funext X
+  unfold referenceSourceHamiltonian WilsonConditionalSources.sourceHamiltonian
+  have hh := congrFun (energy_eq_wilson_add_pairs n j V T) X
+  change energy j T (rootedChart n V X)=_ at hh
+  rw [hh]
+  change hamiltonian n β α V X-t*β*(wilsonReserve*WilsonConditionalSources.selectedEnergy n V T X+pairEnergy n j V T X)=
+    (hamiltonian n β α V X-(t*wilsonReserve)*β*WilsonConditionalSources.selectedEnergy n V T X)-t*β*pairEnergy n j V T X
+  ring
+
+/-- True ordered third responses under the frozen positive-reference
+source, including the local Wilson, kernel and Haar contacts and the
+explicit nonlocal path-pair remainder. -/
+theorem referenceSourceHamiltonian_third_local (n j : ℕ) {α β t : ℝ}
+    (hα0 : 0≤α) (hα8 : α≤8) (hβ : 1≤β) (ht0 : 0≤t) (ht : t≤WilsonKineticResponse.sourceRate)
+    (V : Field n) (T : Finset (Plaquette 4 (doubleIndex n))) (B A C : Tangent n)
+    (hB : ∀ i,‖B i‖≤(1/66:ℝ)) :
+    |iteratedFDeriv ℝ 3 (referenceSourceHamiltonian n j β α V T t) B ![A,A,C]|≤
+      (2*β*factorThirdBudget)*(∑ f : FactorIndex n 0,
+        (∑ i∈factorSupport n 0 f,‖A i‖^2)*(∑ i∈factorSupport n 0 f,‖C i‖))+
+      (2048*Real.exp 3)*(∑ i : RootIndex n,‖A i‖^2*‖C i‖)+
+      (27*t*β)*pairQuadraticForm n j T 3 A C := by
+  have ht1 : t≤1 := ht.trans (WilsonKineticResponse.sourceRate_le_seed.trans (by norm_num))
+  have hreserve : wilsonReserve≤1 := by norm_num [wilsonReserve]
+  have hbase := WilsonConditionalSources.sourceHamiltonian_third_local n hα0 hα8 hβ
+    (mul_nonneg ht0 wilsonReserve_pos.le)
+    ((mul_le_mul_of_nonneg_left hreserve ht0).trans (by simpa only [mul_one] using ht1))
+    V T B A C hB
+  have hp := pairEnergy_third_local n j V T B A C (fun i => (hB i).trans (by norm_num))
+  have hH := WilsonConditionalSources.contDiffAt_sourceHamiltonian_three n β α V T (t*wilsonReserve) B
+    (fun i => (hB i).trans_lt (by linarith [Real.two_le_pi]))
+  have hP := ((contDiff_pairEnergy n j V T).of_le (by simp : (3:ℕ∞ω)≤ω)).contDiffAt (x := B)
+  rw [referenceSourceHamiltonian_eq_wilsonSource_sub_pairs,
+    iteratedFDeriv_sub_apply hH (hP.const_smul (t*β)),iteratedFDeriv_const_smul_apply' hP]
+  simp only [_root_.sub_apply,_root_.smul_apply,smul_eq_mul]
+  have hβ0 : 0≤β := by linarith only [hβ]
+  have hmul := mul_le_mul_of_nonneg_left hp (mul_nonneg ht0 hβ0)
+  have hterm : |t*β*iteratedFDeriv ℝ 3 (pairEnergy n j V T) B ![A,A,C]|≤
+      (27*t*β)*pairQuadraticForm n j T 3 A C := by
+    rw [abs_mul,abs_mul,abs_of_nonneg ht0,abs_of_nonneg hβ0]
+    exact hmul.trans_eq (by ring)
+  exact (abs_sub _ _).trans (add_le_add hbase hterm)
+
+lemma reference_source_score_remainder_local (n j : ℕ) {α β t : ℝ}
+    (hα0 : 0≤α) (hα8 : α≤8) (hβ : 1≤β) (ht0 : 0≤t) (ht : t≤WilsonKineticResponse.sourceRate)
+    (V : Field n) (T : Finset (Plaquette 4 (doubleIndex n))) (b X C : Tangent n)
+    (hb : ∀ i,‖b i‖≤(1/66:ℝ)) (hX : ∀ i,‖X i‖≤(1/66:ℝ)) :
+    |fderiv ℝ (referenceSourceHamiltonian n j β α V T t) X C-
+      fderiv ℝ (referenceSourceHamiltonian n j β α V T t) b C-
+      fderiv ℝ (fderiv ℝ (referenceSourceHamiltonian n j β α V T t)) b (X-b) C|≤
+      (2*β*factorThirdBudget)*(∑ f : FactorIndex n 0,
+        (∑ i∈factorSupport n 0 f,‖X i-b i‖^2)*(∑ i∈factorSupport n 0 f,‖C i‖))+
+      (2048*Real.exp 3)*(∑ i : RootIndex n,‖X i-b i‖^2*‖C i‖)+
+      (27*t*β)*pairQuadraticForm n j T 3 (X-b) C := by
+  have hseg (u : ℝ) (hu : u∈Icc (0:ℝ) 1) (i : RootIndex n) : ‖(b+u • (X-b)) i‖≤(1/66:ℝ) :=
+    Mettapedia.ProbabilityTheory.LogConcave.norm_affine_segment_le (hb i) (hX i) hu
+  have hβ0 : 0≤β := by linarith only [hβ]
+  have hK : 0≤(2*β*factorThirdBudget)*(∑ f : FactorIndex n 0,
+      (∑ i∈factorSupport n 0 f,‖X i-b i‖^2)*(∑ i∈factorSupport n 0 f,‖C i‖))+
+      (2048*Real.exp 3)*(∑ i : RootIndex n,‖X i-b i‖^2*‖C i‖)+
+      (27*t*β)*pairQuadraticForm n j T 3 (X-b) C := by
+    positivity [factorThirdBudget_pos,pairQuadraticForm_nonneg n j T 3 (X-b) C]
+  have hh := score_taylor_remainder_le (referenceSourceHamiltonian n j β α V T t) b (X-b) C hK
+    (fun u hu => contDiffAt_referenceSourceHamiltonian_three n j β α V T t _
+      (fun i => (hseg u hu i).trans_lt (by linarith [Real.two_le_pi])))
+    (fun u hu => by simpa only [Pi.sub_apply] using
+      referenceSourceHamiltonian_third_local n j hα0 hα8 hβ ht0 ht V T _ (X-b) C (hseg u hu))
+  simpa only [add_sub_cancel] using hh
+
+def pairSquareForm (n j : ℕ) (T : Finset (Plaquette 4 (doubleIndex n))) (k : ℕ) (A : Tangent n) : ℝ :=
+  ∑ p∈T,∑ y : Site 4 (doubleIndex n),∑ z : Site 4 (doubleIndex n),
+    WilsonKineticResponse.pairJetMajorant j p y z k*(∑ i∈pairRootSupport n p y z,‖A i‖^2)
+
+lemma pairSquareForm_nonneg (n j : ℕ) (T : Finset (Plaquette 4 (doubleIndex n))) (k : ℕ) (A : Tangent n) :
+    0≤pairSquareForm n j T k A := by
+  unfold pairSquareForm
+  exact Finset.sum_nonneg (fun p _ => Finset.sum_nonneg (fun y _ => Finset.sum_nonneg (fun z _ =>
+    mul_nonneg (WilsonKineticResponse.pairJetMajorant_nonneg j p y z k) (Finset.sum_nonneg (fun _ _ => sq_nonneg _)))))
+
+lemma pairEnergy_hessian_local_sum (n j : ℕ) (V : Field n)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (B A : Tangent n) (hB : ∀ i,‖B i‖≤1) :
+    |iteratedFDeriv ℝ 2 (pairEnergy n j V T) B ![A,A]|≤9*pairSquareForm n j T 2 A := by
+  rw [iteratedFDeriv_pairEnergy]
+  simp only [_root_.sum_apply]
+  calc
+    _ ≤ ∑ p∈T,∑ y : Site 4 (doubleIndex n),∑ z : Site 4 (doubleIndex n),
+      |iteratedFDeriv ℝ 2 (fun X : Tangent n => WilsonKineticResponse.pairTerm j p y z (rootedChart n V X)) B ![A,A]| :=
+      (abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum (fun p _ =>
+        (abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum (fun y _ => abs_sum_le_sum_abs _ _))))
+    _ ≤ ∑ p∈T,∑ y : Site 4 (doubleIndex n),∑ z : Site 4 (doubleIndex n),
+      (9*WilsonKineticResponse.pairJetMajorant j p y z 2)*
+        (∑ i∈pairRootSupport n p y z,‖A i‖^2) :=
+      Finset.sum_le_sum (fun p _ => Finset.sum_le_sum (fun y _ =>
+        Finset.sum_le_sum (fun z _ => pairTerm_hessian_local n j V B A hB p y z)))
+    _ = 9*(∑ p∈T,∑ y : Site 4 (doubleIndex n),∑ z : Site 4 (doubleIndex n),
+      WilsonKineticResponse.pairJetMajorant j p y z 2*(∑ i∈pairRootSupport n p y z,‖A i‖^2)) := by
+      simp only [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro p _
+      apply Finset.sum_congr rfl
+      intro y _
+      apply Finset.sum_congr rfl
+      intro z _
+      ring
+    _ = _ := rfl
+
+lemma pairEnergy_value_remainder_local (n j : ℕ) (V : Field n)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (b X : Tangent n)
+    (hb : ∀ i,‖b i‖≤1) (hX : ∀ i,‖X i‖≤1) :
+    |pairEnergy n j V T X-pairEnergy n j V T b-fderiv ℝ (pairEnergy n j V T) b (X-b)|≤
+      9*pairSquareForm n j T 2 (X-b) := by
+  have hseg (u : ℝ) (hu : u∈Icc (0:ℝ) 1) (i : RootIndex n) : ‖(b+u • (X-b)) i‖≤1 :=
+    Mettapedia.ProbabilityTheory.LogConcave.norm_affine_segment_le (hb i) (hX i) hu
+  have hh := quadratic_taylor_remainder_le (pairEnergy n j V T) b (X-b)
+    (K := 9*pairSquareForm n j T 2 (X-b))
+    (mul_nonneg (by norm_num) (pairSquareForm_nonneg n j T 2 (X-b)))
+    (fun u hu => ((contDiff_pairEnergy n j V T).of_le (by simp : (2:ℕ∞ω)≤ω)).contDiffAt)
+    (fun u hu => pairEnergy_hessian_local_sum n j V T _ (X-b) (hseg u hu))
+  simpa only [add_sub_cancel] using hh
+
+lemma pair_majorant_sum_le {n : ℕ} (j : ℕ) (p : Plaquette 4 n) (k : ℕ) :
+    (∑ y : Site 4 n,∑ z : Site 4 n,WilsonKineticResponse.pairJetMajorant j p y z k)≤
+      WilsonKineticResponse.pairResponseBudget k := by
+  apply le_trans _ (WilsonKineticResponse.weighted_pair_majorant n j p k)
+  apply Finset.sum_le_sum
+  intro y _
+  apply Finset.sum_le_sum
+  intro z _
+  exact le_mul_of_one_le_left (WilsonKineticResponse.pairJetMajorant_nonneg j p y z k)
+    (Real.one_le_exp (mul_nonneg WilsonKineticResponse.responseRate_pos.le (add_nonneg dist_nonneg dist_nonneg)))
+
+lemma pairEnergy_fderiv_bound (n j : ℕ) (V : Field n)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (B : Tangent n) (hB : ∀ i,‖B i‖≤1) :
+    ‖fderiv ℝ (pairEnergy n j V T) B‖≤(3*WilsonKineticResponse.pairResponseBudget 1)*(T.card:ℝ) := by
+  rw [←norm_iteratedFDeriv_one,iteratedFDeriv_pairEnergy]
+  calc
+    _ ≤ ∑ p∈T,∑ y : Site 4 (doubleIndex n),∑ z : Site 4 (doubleIndex n),
+      ‖iteratedFDeriv ℝ 1 (fun X : Tangent n => WilsonKineticResponse.pairTerm j p y z (rootedChart n V X)) B‖ :=
+      (norm_sum_le _ _).trans (Finset.sum_le_sum (fun p _ =>
+        (norm_sum_le _ _).trans (Finset.sum_le_sum (fun y _ => norm_sum_le _ _))))
+    _ ≤ ∑ p∈T,∑ y : Site 4 (doubleIndex n),∑ z : Site 4 (doubleIndex n),
+      3*WilsonKineticResponse.pairJetMajorant j p y z 1 := by
+      apply Finset.sum_le_sum
+      intro p _
+      apply Finset.sum_le_sum
+      intro y _
+      apply Finset.sum_le_sum
+      intro z _
+      simpa only [pow_one] using pairTerm_response n j V B hB p y z 1
+    _ = 3*(∑ p∈T,∑ y : Site 4 (doubleIndex n),∑ z : Site 4 (doubleIndex n),
+      WilsonKineticResponse.pairJetMajorant j p y z 1) := by simp only [Finset.mul_sum]
+    _ ≤ 3*(∑ _p∈T,WilsonKineticResponse.pairResponseBudget 1) :=
+      mul_le_mul_of_nonneg_left (Finset.sum_le_sum (fun p _ => pair_majorant_sum_le j p 1)) (by norm_num)
+    _ = _ := by simp only [Finset.sum_const,nsmul_eq_mul];ring
+
+
+
+/-- The selected reference as a function of the actual root coordinates. -/
+abbrev referenceEnergy (n j : ℕ) (V : Field n) (T : Finset (Plaquette 4 (doubleIndex n))) : Tangent n→ℝ :=
+  fun X => energy j T (rootedChart n V X)
+
+def referenceFirstBudget : ℝ := 12*wilsonReserve+3*WilsonKineticResponse.pairResponseBudget 1
+lemma referenceFirstBudget_pos : 0<referenceFirstBudget := by
+  have hD : 0≤WilsonKineticResponse.pairResponseBudget 1 := by
+    unfold WilsonKineticResponse.pairResponseBudget
+    positivity [WilsonKineticResponse.responseOrder_pos 1]
+  unfold referenceFirstBudget
+  positivity [wilsonReserve_pos]
+
+lemma referenceEnergy_fderiv_bound (n j : ℕ) (V : Field n)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (B : Tangent n)
+    (hB : ∀ i,‖B i‖≤(1/66:ℝ)) :
+    ‖fderiv ℝ (referenceEnergy n j V T) B‖≤referenceFirstBudget*(T.card:ℝ) := by
+  change ‖fderiv ℝ (fun X : Tangent n => energy j T (rootedChart n V X)) B‖≤_
+  rw [energy_eq_wilson_add_pairs]
+  have hw := (WilsonConditionalSources.contDiff_selectedEnergy n V T).differentiable (by simp)
+  have hp := (contDiff_pairEnergy n j V T).differentiable (by simp)
+  rw [fderiv_add ((hw.const_mul wilsonReserve).differentiableAt) hp.differentiableAt,
+    fderiv_const_mul hw.differentiableAt]
+  calc
+    _ ≤ wilsonReserve*‖fderiv ℝ (WilsonConditionalSources.selectedEnergy n V T) B‖+
+        ‖fderiv ℝ (pairEnergy n j V T) B‖ := by
+      simpa only [norm_smul,Real.norm_of_nonneg wilsonReserve_pos.le] using norm_add_le
+        (wilsonReserve • fderiv ℝ (WilsonConditionalSources.selectedEnergy n V T) B)
+        (fderiv ℝ (pairEnergy n j V T) B)
+    _ ≤ wilsonReserve*(12*(T.card:ℝ))+(3*WilsonKineticResponse.pairResponseBudget 1)*(T.card:ℝ) :=
+      add_le_add (mul_le_mul_of_nonneg_left
+        (WilsonConditionalSources.selectedEnergy_fderiv_bound n V T B hB) wilsonReserve_pos.le)
+        (pairEnergy_fderiv_bound n j V T B (fun i => (hB i).trans (by norm_num)))
+    _ = _ := by unfold referenceFirstBudget;ring
 
 end Mettapedia.QuantumTheory.YangMills.WilsonConditionalReference
