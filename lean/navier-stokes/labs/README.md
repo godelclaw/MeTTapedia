@@ -91152,3 +91152,167 @@ renewal, a whole-space counterexample or a regularity theorem.
 ~~~sh
 python3 lean/navier-stokes/labs/forecast_diffusion_overlap.py
 ~~~
+
+## Generated forecast work after the original parents cool
+
+[`cold_parent_forecast.py`](cold_parent_forecast.py) tests the complete
+credited CVF4 price on an actual generated descendant, rather than
+charging the prepared DOV6 burst again. It reuses the analytic
+[oscillatory-parent release](#an-oscillatory-parent-releases-a-self-stretching-descendant),
+including its vertical feedback channel and positive-time smoothing.
+The finite coefficients below are exact. The initial layer, local PDE
+interval and reached-state transfer remain analytic, not new Lean proofs.
+
+### The precise pointwise claim
+
+Keep the original horizon, heat reference, beta and heat slack from
+CVF1--CVF4. The sufficient pointwise assertion being tested is
+
+~~~text
+R_full<=nu D_R+tau Q+a_h R,
+S_full_prime/beta=R_full-nu D_R-tau Q-a_h R<=0.             (CGF1)
+~~~
+
+All earned heat credits are retained in this expression. The earlier
+GP counter to a generated-only price does not refute CGF1: its adverse
+charge cancels against original-reference work. The counter below instead
+has strictly positive intrinsic work after the original heat has cooled.
+
+### Exact coefficients of the descendant
+
+Use the existing horizontal, solenoidal four-wave envelope
+
+~~~text
+k1=(1,0,1), k2=(1,-1,1), k3=(2,0,1), k4=(2,-1,1),
+(c1,c2,c3,c4)=(-2,2,-2,3),
+V=sum_j c_j(-(k_j)_2,(k_j)_1,0)cos(k_j.x),
+w=N(V)=-Pi[(V.grad)V].
+~~~
+
+It has `||V||2^2=73/2`. The full projected descendant has nonzero vertical
+velocity and retains all three spatial coordinates. For its SAME
+`omega=curl w`, `sigma=(grad w)omega` and canonical pressure, exact
+calculation gives
+
+~~~text
+Z(w)=443, Pal(w)=4767, int omega.sigma=14040/119,
+int|sigma|^2=118037236/7497,
+int|grad sigma|^2=2157582800/7497,
+int sigma.M=12804392/2499>0,
+int sigma.Pomega=-247060403871154928828/5137162512657525<0.
+~~~
+
+At `b_star=64w`, `nu=1`, `tau=1`, an independent replay through the full
+NS initial time derivative verifies
+
+~~~text
+Rprime(b_star)>10^14,
+L(b_star,1):=R_full-D_R-tau Q>10^14,
+Zprime(b_star)=2713903104/119>2*10^7,
+Eprime(b_star)=-3629056<0.                                (CGF2)
+~~~
+
+Pressure drives this growth; the mixed viscous term opposes it. The
+derivatives of both observations and the changing nonlinear parent remain
+in the replay. This is not a flow with independently prescribed strain.
+
+### A reached interval with the original horizon fixed
+
+Set `epsilon=16`, `nu=1` and prescribe `H=1` before evolution. For large
+finite integer N use the original data
+
+~~~text
+u_N(0)=16N cos(Nz)V,
+t_N=4log(N)/N^2,
+E_N0=4672N^2, Z_N0=4672N^4+24448N^2.                     (CGF3)
+~~~
+
+The established release argument gives `u_N(t_N)->b_star` uniformly in
+velocity. It does NOT give convergence of physical derivatives at t_N.
+Let v be the ordinary smooth local NS solution from b_star. Local mild
+stability gives a common positive interval, and smoothing gives
+
+~~~text
+u_N(t_N+s)->v(s) in every fixed C^j norm
+on each compact interval with s>0.                       (CGF4)
+~~~
+
+CGF2 and local continuity allow fixed `0<s1<s2` sufficiently small that
+the positive intrinsic bill, forecast growth and enstrophy growth persist
+for `v(s)` with the actual remaining clock `tau=1-s`. Choose these times
+before N. At original times `t_N+s`, the remaining clock is exactly
+`1-t_N-s`, which tends to `1-s`; no horizon is reset.
+
+Every original carrier frequency has length at least `N-1`. For each
+fixed j, its original heat moments satisfy
+`A_j(t_N+s)<=C_j N^(j+1) exp(-(N-1)^2(t_N+s))`. Consequently `a_h` and
+the original heat source tend to zero uniformly for `s1<=s<=s2`.
+CGF4 passes the ENTIRE physical pressure and mixed bill to the limit.
+For all sufficiently large finite N, throughout a nonempty interval of
+the SAME original smooth unforced history,
+
+~~~text
+Rprime>0, Zprime>0, Eprime<0,
+S_full_prime/beta>0, hence S_full_prime>0.                (CGF5)
+~~~
+
+This refutes CGF1 with its heat credits retained. The physical bill is
+not a cancelled reference charge. The initial layer and descendant are
+not spliced into different fluid histories. No particular small N or
+numerical value of the uniform interval is certified here.
+
+The original beta remains strictly positive for each finite N; it may
+be extremely small and has no claimed uniform lower bound across N.
+Positive expenditure rate does NOT imply `S_full>0` or exceedance of an
+original integrated allowance. Prior negative expenditure and the large
+original resources in CGF3 remain. Thus neither a finite B_gen nor even
+the integrated zero-allowance cap is refuted by this argument. The
+construction gives one finite regeneration episode, not indefinite renewal,
+a whole-space realization or the imported forced-collapse mechanism.
+
+### Carry the original energy credit after heat has faded
+
+Reuse the original-energy weight from OHP1 rather than resetting a
+resource at release. For the full CVF observation define
+
+~~~text
+kappa0=2^36 Z0/nu^3,
+W(t)=exp(kappa0 E(t)/(2nu)) beta(t) R(t)>=0,
+L_kappa=R_full-nu D_R-tau Q-(a_h+kappa0 Z)R.
+~~~
+
+The actual unforced energy identity gives the exact equation
+
+~~~text
+Wprime=exp(kappa0 E/(2nu))beta[L_kappa-nu D_R-tau Q].
+~~~
+
+If `L_kappa<=0` were proved on EVERY same-datum prefix and time, one
+finite original value would pay the complete history and yield
+
+~~~text
+Z(t)<=2exp(A_H+kappa0 E0/(2nu))R0.                       (CGF6)
+~~~
+
+This reaches the existing order-one continuation consumers, with their
+original data and fixed-period conversions. The full physical inequality
+`L_kappa<=0` remains **OPEN**; the energy identity alone does not prove it.
+
+This particular reached counter does retain enough original credit:
+using CGF3 and the same actual postrelease limit,
+
+~~~text
+N^(-4)L_kappa(t_N+s)
+       ->-2^36*4672 Z(v(s))R(v(s),1-s)<0.
+~~~
+
+The original Z0 is carried forward even when h has cooled. Passing this
+single test does not establish the candidate for repeated transfers to
+finer scales or arbitrary histories. No new critical power gain is proved.
+At each seam the full fluid, original constants, remaining energy, beta
+and expenditure already incurred continue together. Energy conservation
+in altered models does not eliminate their additional evolution residuals.
+
+~~~sh
+python3 lean/navier-stokes/labs/cold_parent_forecast.py
+~~~

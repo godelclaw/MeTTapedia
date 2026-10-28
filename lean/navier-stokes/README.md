@@ -235,6 +235,15 @@ gradient cost. A fixed viscosity-one, horizon-one datum also increases
 the raw forecast above its initial value. Its prepared burst is covered
 by the original-heat payment; the full generated-history bound remains open.
 
+The [released-parent test](labs/README.md#generated-forecast-work-after-the-original-parents-cool)
+then follows an actual high-frequency release to a three-dimensional
+descendant. After the original heat field has cooled, pressure drives
+positive forecast expenditure and enstrophy growth. This refutes a
+pointwise nonpositive-expenditure rule with the heat credits retained.
+It does not refute an integrated original allowance. Retaining the older
+original-energy credit pays this particular late test; its full physical
+inequality for arbitrary histories remains open.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial
