@@ -490,14 +490,24 @@ full width window `4<=s/beta<=8` and include the kernel normalizer and Haar
 Jacobian. Generated-current preservation, full-law variance and normalized
 small/large-field reconstruction remain open.
 
-The actual Gaussian precision symbol also has a positive, exponentially
+The actual Gaussian precision symbol has a positive, exponentially
 localized curvature factorization, uniform in volume and depth. Its square
 root defines a concrete gauge-invariant nonlinear reference using ordered
-shortest connectors. This reference globally bounds the coherent source
-with `q=1/1199725078413312`, and its full second derivative through identity
-is proved. The complete real-field Hessian dictionary, flat-Cartan wrapping
-terms and generated remainder estimates remain separate; the energy bound
-does not give a normalized source moment under a generated law.
+shortest connectors. Its complete real-field identity Hessian equals the
+repeated Gaussian precision, and its anchored spatial responses have
+factorial bounds at every background. It globally dominates the coherent
+source with `q=1/1199725078413312` and is bounded above by a fixed multiple
+of Wilson action. One positive source calibration fits the initial Wilson
+source theorem and retains `15/16` of the classical history barrier.
+These comparisons do not bound the local normalized source partition
+ratio under a generated law. A side-three interval calibration also shows
+that the finite reference misses a leading flat-holonomy coefficient.
+The full winding kinetic correction and order-one entropic interaction
+are therefore retained separately. The current-action target pairs a
+radius-weighted cycle Taylor norm with ordered regional responses,
+integrated bad-region activities and exact normalizers. A scalar Gaussian
+test rules out relying on the thermal response size alone for gain.
+Preservation and a primitive-step gain remain open.
 
 For the actual SU(2) ordered-product block map, the formalization proves:
 
