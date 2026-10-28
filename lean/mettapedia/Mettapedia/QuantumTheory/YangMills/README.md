@@ -2210,8 +2210,10 @@ responses, summed over both endpoints with weight
 The row and whole energy-term responses also have explicit factorial
 budgets. Constants precede volume, depth, background and derivative order.
 These are bounds for each fixed anchor and its endpoint interactions;
-conversion to a support-membership interaction norm and bounds for the
-actual generated remainder are additional obligations.
+derivatives use simultaneous link-exponential coordinates. Conversion to
+ordered Lie derivatives with repeated-link commutators, conversion to a
+support-membership interaction norm and bounds for the actual generated
+remainder are additional obligations.
 
 [SU2WilsonAveragedSmallFieldVariance.lean](SU2WilsonAveragedSmallFieldVariance.lean)
 proves dimension-independent nonlinear variance for the actual averaged-Haar
