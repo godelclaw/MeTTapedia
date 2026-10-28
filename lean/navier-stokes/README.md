@@ -177,6 +177,19 @@ remain unpaid. An analytic continuation reduction below needs only a
 critical time integral of
 projected gradient energy. No such arbitrary-data bound is asserted.
 
+A [bounded passive multiplier](labs/README.md#a-bounded-passive-multiplier-and-the-sign-of-generated-pressure)
+now removes an unknown passive-gradient constant from an all-prefix joint
+estimate. Its weight is bounded in ordinary coordinates by the original
+velocity amplitude. A fifth-power cost of the pressure-generated gradient
+remains unpaid, with no new critical power gain. An actual fully
+three-dimensional phase pair gives opposite self-return signs even though
+its initial gradient size is identical. The positive phase also amplifies
+the physical stochastic pressure reward after diffusion is included.
+Thus automatic depletion of that channel cannot replace a signed history
+estimate. A fixed original-pressure comparison pays its prepared first
+activation on every prefix with an explicit original allowance; the
+remaining signed stochastic pressure history is still open.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial

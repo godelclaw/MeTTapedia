@@ -90015,3 +90015,274 @@ new Lean assembly.
 ~~~sh
 python3 lean/navier-stokes/labs/active_transport_obstruction.py
 ~~~
+
+
+## A bounded passive multiplier and the sign of generated pressure
+
+[`passive_pressure_weight.py`](passive_pressure_weight.py) checks a bounded
+multiplier for the existing original passive parent and a signed test of
+the remaining pressure channel. The PDE estimates, local actual-history
+transfer and Feynman--Kac argument are analytic, not new Lean proofs.
+No arbitrary-data continuation allowance or critical power gain is proved.
+
+### The original passive field supplies an ordinary bounded weight
+
+On an available smooth unforced prefix on R3 or the fixed period-2pi
+T3, retain
+
+~~~text
+L=partial_t+u.grad-nu Delta, LH=0, H(0)=u0,
+C=grad H, D=grad(u-H), B=grad u=C+D, P=Hess p,
+R=|C|_F^2+|D|_F^2,
+G=sum_j(|partial_j C|^2+|partial_j D|^2).
+~~~
+
+The impulse convention in the earlier sections is `I=H-u`, so
+`D=-grad I`. This H is an auxiliary passive vector, not a second fluid,
+and need not be divergence free. The literal right-order gradient laws
+`LC=-CB`, `LD=-DB-P` are already certified in
+[`CovectorParentHistory`](../MettapediaNS/CovectorParentHistory.lean).
+Construction on each smooth prefix and maximum comparison remain analytic.
+
+Choose M>0 originally with `||u0||infinity<=M`. The existing
+[`PassiveParentBellman`](../MettapediaNS/PassiveParentBellman.lean)
+potential already pays the passive gradient along actual stochastic paths.
+It does not require a future pointwise gradient bound. Use its bounded
+multiplier here:
+
+~~~text
+chi=|H|^2/M^2, w=exp(chi/4), 1<=w<=exp(1/4)<=4/3,
+Y=int w R^2, Y(0)<=4||grad u0||4^4/3.
+~~~
+
+This weight stays coercive in ordinary coordinates; no inverse-frame
+condition number is assumed. The full product rule gives
+
+~~~text
+L(wR^2)/w=-4R[C:(CB)+D:(DB)+D:P]
+ -4nu R G-2nu|grad R+(R/4)grad chi|^2
+ -nu|C|^2 R^2/(4M^2)
+ -nu(M^2|C|^2-|C^T H|^2)R^2/(4M^4).                     (PW1)
+~~~
+
+The last deficit is nonnegative: it equals
+`(M^2-|H|^2)|C|^2` plus the sum of squared minors between H and
+columns of C. Thus all mixed diffusion remains in explicit squares.
+Pressure production has not been assigned a favorable sign.
+
+### What the multiplier pays and what it leaves
+
+Let C_P be the fixed L^(5/2) scalar-to-Frobenius norm of
+`K=Hess(-Delta)^(-1)`, with zero torus mode removed. Classical
+Calderon--Zygmund boundedness gives a finite domain constant. The exact
+unforced pressure identity is `P=K tr(B^2)`, so
+
+~~~text
+||P||_(5/2)<=C_P||B||5^2<=2C_P||sqrt(R)||5^2.
+~~~
+
+Holder's inequality bounds the pressure part of PW1 by
+`(32/3)C_P int R^(5/2)` and its remaining matrix production by
+`8 int R^(5/2)`. Set `K0=8+(32/3)C_P`. The elementary radial bound
+`R^(5/2)<=2|C|R^2+4|D|^5`, followed by
+
+~~~text
+2K0|C|<=nu|C|^2/(8M^2)+8K0^2 M^2/nu,
+~~~
+
+gives on every actual prefix
+
+~~~text
+Y'+A(t)<=k0 Y+4K0 int|D|^5, k0=8K0^2 M^2/nu.              (PW2)
+~~~
+
+Here A is the integral of PW1's nonnegative terms, with the coefficient
+of `w|C|^2R^2` reduced to `nu/(8M^2)`. Whole-space boundary removal
+uses the stated smoothness and integrability. No pressure derivative is
+supplied as an independent bound. An added physical force retains the
+extra production `4wR D:grad f`; the passive multiplier cannot erase it.
+
+PW2 removes an unknown passive-gradient constant. Its fifth-power D
+cost is still unpaid. If one finite original B5 bounded that cost on
+**every** same-datum prefix up to a prescribed T, then
+
+~~~text
+Y(t)+int_0^t A<=Ystar=exp(k0 T)[Y(0)+4K0 B5].               (PW3)
+~~~
+
+The conditional reserve `exp(-k0t)[Y+4K0 ell]`, where
+`ell=B5-int_0^t int|D|^5>=0`, decreases while paying A. Compatible
+composition retains the same H, M and spent ell; they are never reset.
+No such original B5 has been obtained.
+
+For the actual enstrophy `Z=||omega||2^2`, interpolation and Young give
+
+~~~text
+Z'+nu||grad omega||2^2
+ <=C_en nu^(-3/5)||B||4^(8/5) Z,
+Z(t)<=Z0 exp[C_en nu^(-3/5)T(4Ystar)^(2/5)].                (PW4)
+~~~
+
+The domain constant follows from
+`||omega||_(8/3)^2<=C_I Z^(5/8)||grad omega||2^(3/4)`:
+`C_en=(5/8)(3/8)^(3/5)(2C_I)^(8/5)`.
+This supplies the existing order-one continuation consumers, with
+kinetic energy and the fixed native Fourier-weight conversion on T3.
+Energy pays only `int|D|^2<=2E0/nu`. The D5 reduction provides no missing
+half-derivative or critical-power gain and does not pass the arbitrary-data
+history obligation. All signed cancellations remain in PW1 before the
+norm estimate; a sharper argument may need them.
+
+### Actual pressure-generated self-return has both signs
+
+Take viscosity one and any finite amplitude a>0:
+
+~~~text
+u0,+/-=a(+/- f(y),g(x)+sin z,sin x),
+f(s)=g(s)=sin s+sin(2s).
+~~~
+
+These are smooth mean-zero divergence-free genuinely three-dimensional
+data: `det grad u0,+/-(0)=+/-3a^3`. Their original pointwise velocity
+and gradient squared magnitudes are identical. Both admit the original
+regularizer `delta=38a^2`. The entire initial pressure is `+/-a^2 p_*`,
+where
+
+~~~text
+p_*=cos x cos y+(4/5)[cos(2x)cos y+cos x cos(2y)]
+                                      +cos(2x)cos(2y).
+~~~
+
+The actual original passive/NS equations give
+`D(t)=-t Hess(p0)+O(t^2)`. Local smooth existence justifies this on
+actual unforced prefixes. All generated velocity and pressure modes
+are retained; no finite-dimensional evolution is substituted.
+
+Split the full scalar pressure using `B=C+D`. The pure-D part of
+PW1's signed polynomial is
+
+~~~text
+Sigma_D=-4|D|^2[D:D^2+D:K tr(D^2)].                        (PW5)
+~~~
+
+D generally is not solenoidal: this is a term in the pressure split,
+not a standalone NS equation for the impulse. Other C-containing terms
+remain in the complete joint production.
+
+For `D1=-Hess(p_*)`, exact full Fourier arithmetic gives
+`mean Sigma_D(D1)=755679628/690625>0`. Flipping f flips this complete
+field's sign. The initial weight is unchanged. With the admissible
+original choice `M^2=2100a^2`, its variation from one is small enough
+that both weighted fifth-order signs persist, by an exact rational
+Fourier majorant. Thus the pure generated component really has opposite
+nonzero t^5 returns on the two actual histories. This refutes automatic
+favorable self-return, not a finite original allowance, full joint
+cancellation, every alternative weight, or regularity. It does not
+assert growth of the total weighted stock.
+
+### The physical stochastic pressure reward retains the phase distinction
+
+Use the already established passive Bellman split with `I=H-u`:
+
+~~~text
+r_I=-2omega.(grad I)omega/(|omega|^2+delta)
+                          -2nu|grad omega|^2/(|omega|^2+delta),
+F(t,x)=E_actual exp[2 int_0^t r_I(t-s,X_s)ds],
+dX_s=-u(t-s,X_s)ds+sqrt(2nu)dW_s, X_0=x.
+~~~
+
+Thus `LF=2r_I F`, initially one. At the origin the initial velocity
+and vorticity gradient vanish. The pressure Hessian is
+`+/-a^2 diag(-9,-9,0)`; the initial curl divided by a is
+`(-1,-1,0)` or `(-1,-1,6)`. The full squared vorticity Hessian has
+value `164a^2`. Retaining the Brownian Laplacian contribution gives
+
+~~~text
+log F_+(t,0)=[(9a^2-164)/10]t^2+O(t^3),
+log F_-(t,0)=-[(9a^2+164)/19]t^2+O(t^3).                   (PW6)
+~~~
+
+At a=5 these coefficients are `61/10` and `-389/19`. The sampler is
+not frozen at the symmetry centre: its diffusion contributions are
+`-82/5` and `-164/19`. Local PDE/Feynman--Kac smoothness gives an
+actual positive-amplification interval for the plus phase.
+
+This tests the physical pressure-history consumer, rather than merely
+an observer's stock. Finite pressure activation was already established
+in earlier examples. This phase pair shows why a universal depleting
+sign is unavailable for the newly isolated component as well. It proves
+neither indefinitely repeated renewal nor failure of a finite original
+exponential allowance. The next bound must retain the actual direction,
+negative vorticity diffusion and inherited pressure on the same history;
+no complete payment follows from the bounded passive weight alone.
+
+### An original-pressure bank pays the first activation once
+
+Let p0 be the original canonical pressure and choose originally finite
+`M_p>=||Hess p0||op,infinity`. The original Fourier moment G1 used in
+PP4 supplies `M_p=G1^2`: the Hessian Green multiplier has operator norm
+one and the pressure-source convolution has l1 norm at most G1 squared.
+No future pressure norm enters this constant. Retain the comparison
+
+~~~text
+I_ref=t exp(nu t Delta)grad p0, J=I-I_ref,
+LJ=grad p(t)-exp(nu t Delta)grad p0
+                         -t u.grad exp(nu t Delta)grad p0. (PW7)
+~~~
+
+The last advection term is essential. I_ref is an observation, not a
+force applied to the fluid. The original heat age, p0 and inherited J
+remain unchanged across composition seams. The full actual jets give
+`J(0)=J_t(0)=0`, with all later pressure generation retained in PW7.
+
+Heat contraction gives `||grad I_ref||op,infinity<=t M_p`. For the same
+current normalized vorticity, the reference exponent therefore satisfies
+`-4n.(grad I_ref)n<=4M_p t`. The nonnegative original bank
+`psi(t)=2M_p(T^2-t^2)` pays this pathwise on every prefix up to T:
+`psi'-4n.(grad I_ref)n<=0`. This requires no extra sampling-control
+penalty and no future extension of the fluid.
+
+Keep all vorticity diffusion in
+`r_J=-2n.(grad J)n-2nu|grad omega|^2/(|omega|^2+delta)`. Exact splitting gives
+
+~~~text
+log E_actual exp[2 int_0^t r_I]
+ <=2M_p t^2+log E_actual exp[2 int_0^t r_J].                (PW8)
+~~~
+
+For the phase pair, `M_p=(86/5)a^2` suffices by the full Hessian row-sum
+bound. The reference pays exactly its initial pressure activation, leaving
+
+~~~text
+log E_actual exp[2 int_0^t r_J,+]=-(82/5)t^2+O(t^3),
+log E_actual exp[2 int_0^t r_J,-]=-(164/19)t^2+O(t^3).       (PW9)
+~~~
+
+These negative first coefficients do not prove later depletion. They
+show that the finite positive burst in PW6 is paid by an original
+resource while keeping the physical diffusion and all future parents.
+The full quintic-source sign test retains its separate scope.
+
+If one finite original K_J bounded the last exponential logarithm in
+PW8 at **every** same-datum prefix, time and point, the existing analytic
+passive Bellman split would give the BKM allowance
+
+~~~text
+T sqrt(2delta) exp[1/16+4M^2 T/nu+M_p T^2/2+K_J/4].
+~~~
+
+The absolute reference bound also gives the reverse comparison with
+`exp(-2M_p t^2)`. Thus finiteness of an original allowance for r_I and
+for r_J is equivalent: this is a paid startup normalization, not a
+resolution or strict reduction of the arbitrary-history problem.
+No such K_J has been established. After forcing, PW7 retains -f and
+the full vorticity reaction retains curl f. The original-pressure bank
+pays neither term. Its allowance `2M_pT^2` has invariant local NS scaling;
+it pays prepared structure, not a new critical power gain. The next
+estimate must control actual signed pressure innovation along complete
+histories. Repeated subtraction of original Taylor coefficients would
+not establish that estimate.
+
+~~~sh
+python3 lean/navier-stokes/labs/passive_pressure_weight.py
+~~~
