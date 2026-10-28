@@ -86,3 +86,4 @@ import Mettapedia.Analysis.CurvatureDuality
 import Mettapedia.QuantumTheory.YangMills.WilsonPhysicalConvexity
 import Mettapedia.QuantumTheory.YangMills.WilsonCurvatureFactorization
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalKinetic
+import Mettapedia.QuantumTheory.YangMills.WilsonConditionalCenter

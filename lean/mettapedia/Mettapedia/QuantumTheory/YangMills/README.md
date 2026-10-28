@@ -2013,6 +2013,33 @@ Wilson action at the current parameter. This does not prove preservation
 for generated interactions, full-law variance, source re-derivation or
 normalized reconstruction of bad regions.
 
+[WilsonConditionalCenter.lean](WilsonConditionalCenter.lean) locates the
+minimum of this actual primitive conditional Hamiltonian uniformly in
+volume. The normalized-kernel correction and Haar correction are
+stationary at the reference lift; the remaining force has bound
+`18*beta*theta*sum_i norm(A_i)` for retained chords at most `theta`.
+The complete chart Hessian has range four in the ancestor-cell metric
+and upper counting-mass rate `beta*M`, `M=2^30+64*exp(2)`.
+
+Put `g=gamma(4)/4`, `N=49*exp(4)*exponentialVolumeBound 4 1`,
+`K=2*M*N`, `eta=min(1/16,g/(16*K))` and
+`C=(36/g)*sqrt(49*exponentialVolumeBound 4 (2*eta))`.
+These positive finite constants precede all volumes and retained fields.
+For `4<=alpha<=8`, `p>=0`, `beta>=max(1,B*(p))` and retained chords
+at most `p/sqrt(beta)`, `chart_minimum_bound` proves
+`norm(B_i)<=C*p/sqrt(beta)` for every minimum on the fixed closed chart.
+At the sufficient threshold
+`beta>=max(1,B*(p),(2*C*p/r*)^2)`, `exists_interior_center` supplies an
+interior stationary minimum with every coordinate norm at most `r*/2`.
+The constants are conservative; the threshold is not a numerical prediction.
+The reusable [localized convexity calculus](../../ProbabilityTheory/LocalConvexity.lean)
+uses an admissible inward direction even at a constrained minimum and
+retains both Hessian row and column budgets. No interior-minimum premise
+or volume-dependent displacement is inserted. The result concerns the
+actual primitive Wilson chart potential including its Haar Jacobian.
+Its extension to generated actions and the full-law source and bad-region
+normalizers remain separate obligations.
+
 [WilsonPhysicalConvexity.lean](WilsonPhysicalConvexity.lean) checks the
 convexity premise against actual four-dimensional Wilson fields. Put
 `U0(x,t)=exp(I*(a+t*h(x2)))`, `U1(x,t)=exp(J*(a-t*h(x2)))` and
