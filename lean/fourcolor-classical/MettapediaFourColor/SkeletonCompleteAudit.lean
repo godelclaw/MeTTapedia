@@ -6,7 +6,7 @@ import Lean.Util.CollectAxioms
 # Exact certificate difference after contraction descent
 
 The earlier wheel endpoint supplies the baseline. The new endpoint must
-remove exactly fifty-five original repairs, retaining their original bases,
+remove exactly fifty-six original repairs, retaining their original bases,
 and consume the full graph and contract interpretation of the descent.
 -/
 
@@ -194,6 +194,12 @@ run_cmd do
     ``FourColor.KempeBoundaryReflection.matching_reflection,
     ``FourColor.KempeBoundaryReflection.closed_reflected,
     ``FourColor.KempeBoundaryReflection.transport_reverse,
+    ``FourColor.SkeletonAlignedRepair.reducible246,
+    ``FourColor.SkeletonAlignedRepair.source246,
+    ``FourColor.SkeletonAlignedRepair.relabel,
+    ``FourColor.SkeletonAlignedRepair.insertion,
+    ``FourColor.SkeletonAlignedInputs.valid246,
+    ``FourColor.SkeletonCatalogueResidual.configuration246,
     ``FourColor.ReferenceEvenWheelExclusion.exclude,
     ``FourColor.EvenWheelDartCarrier.strict_darts,
     ``FourColor.ClassicalAssembly.no_embedded_reduction,
@@ -260,6 +266,7 @@ run_cmd do
     `FourColor.Bulk.Cfg334, `FourColor.Bulk.Hyb334,
     `FourColor.Bulk.Cfg369, `FourColor.Bulk.Hyb369,
     `FourColor.Bulk.Cfg417, `FourColor.Bulk.Hyb417,
+    `FourColor.Bulk.Cfg245, `FourColor.Bulk.Hyb245,
     `FourColor.reducible_block_10,
     `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
@@ -272,8 +279,8 @@ run_cmd do
       unless seen.contains name do
         throwError m!"Missing required proof in {root}: {name}"
     let repairs := skeletonRepairs seen
-    unless repairs.length == 573 do
-      throwError m!"Expected 573 retained original certificates; found {repairs.length}"
+    unless repairs.length == 572 do
+      throwError m!"Expected 572 retained original certificates; found {repairs.length}"
     unless (repairs.filter skeletonOriginals.contains).length == 19 do
       throwError "Expected 19 retained original certificates among the 33 skeleton entries"
     unless (repairs.filter secondOriginals.contains).length == 10 do
@@ -282,8 +289,8 @@ run_cmd do
       throwError "Expected 11 retained certificates among the third-skeleton entries"
     unless (repairs.filter fourthOriginals.contains).length == 15 do
       throwError "Expected 15 retained certificates among the fourth-skeleton entries"
-    unless (repairs.filter fifthOriginals.contains).length == 14 do
-      throwError "Expected 14 retained certificates among the fifth-skeleton entries"
+    unless (repairs.filter fifthOriginals.contains).length == 13 do
+      throwError "Expected 13 retained certificates among the fifth-skeleton entries"
     let removed := baseline.filter (!repairs.contains ·)
     let added := repairs.filter (!baseline.contains ·)
     let expected := [
@@ -301,27 +308,27 @@ run_cmd do
       `FourColor.Bulk.Cfg157.reducible, `FourColor.Bulk.Cfg177.reducible,
       `FourColor.Bulk.Hyb181.reducible, `FourColor.Bulk.Cfg190.reducible,
       `FourColor.Bulk.Hyb191.reducible, `FourColor.Bulk.Cfg243.reducible,
-      `FourColor.Bulk.Cfg244.reducible, `FourColor.Bulk.Cfg246.reducible,
-      `FourColor.Bulk.Cfg251.reducible, `FourColor.Bulk.Cfg328.reducible,
-      `FourColor.Bulk.Cfg334.reducible, `FourColor.Bulk.Hyb335.reducible,
-      `FourColor.Bulk.Cfg336.reducible, `FourColor.Bulk.Cfg341.reducible,
-      `FourColor.Bulk.Cfg360.reducible, `FourColor.Bulk.Cfg365.reducible,
-      `FourColor.Bulk.Cfg369.reducible, `FourColor.Bulk.Cfg401.reducible,
-      `FourColor.Bulk.Cfg404.reducible, `FourColor.Bulk.Cfg413.reducible,
-      `FourColor.Bulk.Cfg414.reducible, `FourColor.Bulk.Cfg415.reducible,
-      `FourColor.Bulk.Cfg417.reducible, `FourColor.Bulk.Cfg420.reducible,
-      `FourColor.Bulk.Cfg429.reducible, `FourColor.Bulk.Cfg430.reducible,
-      `FourColor.Bulk.Cfg431.reducible, `FourColor.Bulk.Cfg433.reducible,
-      `FourColor.Bulk.Cfg571.reducible, `FourColor.Bulk.Cfg576.reducible,
-      `FourColor.Bulk.Cfg577.reducible, `FourColor.Bulk.Cfg581.reducible,
-      `FourColor.Bulk.Cfg597.reducible]
-    unless removed.length == 55 && expected.all removed.contains && added.isEmpty do
+      `FourColor.Bulk.Cfg244.reducible, `FourColor.Bulk.Cfg245.reducible,
+      `FourColor.Bulk.Cfg246.reducible, `FourColor.Bulk.Cfg251.reducible,
+      `FourColor.Bulk.Cfg328.reducible, `FourColor.Bulk.Cfg334.reducible,
+      `FourColor.Bulk.Hyb335.reducible, `FourColor.Bulk.Cfg336.reducible,
+      `FourColor.Bulk.Cfg341.reducible, `FourColor.Bulk.Cfg360.reducible,
+      `FourColor.Bulk.Cfg365.reducible, `FourColor.Bulk.Cfg369.reducible,
+      `FourColor.Bulk.Cfg401.reducible, `FourColor.Bulk.Cfg404.reducible,
+      `FourColor.Bulk.Cfg413.reducible, `FourColor.Bulk.Cfg414.reducible,
+      `FourColor.Bulk.Cfg415.reducible, `FourColor.Bulk.Cfg417.reducible,
+      `FourColor.Bulk.Cfg420.reducible, `FourColor.Bulk.Cfg429.reducible,
+      `FourColor.Bulk.Cfg430.reducible, `FourColor.Bulk.Cfg431.reducible,
+      `FourColor.Bulk.Cfg433.reducible, `FourColor.Bulk.Cfg571.reducible,
+      `FourColor.Bulk.Cfg576.reducible, `FourColor.Bulk.Cfg577.reducible,
+      `FourColor.Bulk.Cfg581.reducible, `FourColor.Bulk.Cfg597.reducible]
+    unless removed.length == 56 && expected.all removed.contains && added.isEmpty do
       throwError m!"Wrong certificate difference in {root}: removed {removed}; added {added}"
     for axiomName in (← liftCoreM <| collectAxioms root) do
       unless allowed.contains axiomName do
         throwError m!"Unexpected axiom in {root}: {axiomName}"
-    logInfo m!"Audited {root}: 573 original certificates; \
-      exactly fifty-five degree-sharing replacements; \
+    logInfo m!"Audited {root}: 572 original certificates; \
+      exactly fifty-six degree-sharing replacements; \
       {seen.toList.length} declarations. \
-      19 of 33, 10 of 25, 11 of 24, 15 of 22 and 14 of 20 skeleton bases; \
+      19 of 33, 10 of 25, 11 of 24, 15 of 22 and 13 of 20 skeleton bases; \
       all 633 entries and 32 rules retained; standard axioms."

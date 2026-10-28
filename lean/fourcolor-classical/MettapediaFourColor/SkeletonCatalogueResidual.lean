@@ -1,5 +1,6 @@
 import MettapediaFourColor.WheelCatalogueResidual
 import MettapediaFourColor.SkeletonDegreeRepair
+import MettapediaFourColor.SkeletonAlignedRepair
 
 /-!
 # Residual certificates with shared wheel and degree-descent repairs
@@ -58,6 +59,13 @@ theorem configuration80 : ReducibleInRange 79 80 theConfigs := by
   exact SkeletonDegreeRepair.reducible080
 
 
+
+
+/-- R246 retains its exact reference contract and shares R261's repair. -/
+theorem configuration246 : ReducibleInRange 245 246 theConfigs := by
+  apply reducible_range_one
+  change CfReducible cf246
+  exact SkeletonAlignedRepair.reducible246
 
 
 
@@ -427,7 +435,7 @@ theorem retained_192_243 : ReducibleInRange 192 243 theConfigs :=
 
 /-- Retained independent repairs in this interval. -/
 theorem retained_245_246 : ReducibleInRange 245 246 theConfigs :=
-  Bulk.Cfg245.reducible
+  configuration246
 
 /-- Retained independent repairs in this interval. -/
 theorem retained_247_251 : ReducibleInRange 247 251 theConfigs :=

@@ -19,7 +19,7 @@ R421 share R448's contraction through two independent boundary ears.
 Five embedded skeleton classes share native contractions by the same operation.
 The remaining fitted entries use the retained classical reconstruction.
 Thus the existing quiz tree and discharging presentations remain sound
-with 573 original repair certificates.
+with 572 original repair certificates.
 -/
 
 namespace FourColor.SkeletonCatalogueSound

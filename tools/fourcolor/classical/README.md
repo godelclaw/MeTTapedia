@@ -1,11 +1,11 @@
 # Classical Four Colour sources and compression baseline
 
 The current [skeleton-degree assembly](../../../lean/fourcolor-classical/MettapediaFourColor/SkeletonComplete.lean)
-is unconditional and uses **573 original configuration certificates**.
-Fifty-five configurations now share retained base repairs through one
+is unconditional and uses **572 original configuration certificates**.
+Fifty-six configurations now share retained base repairs through one
 boundary-triangle law. The five aligned classes contain 124 members and
-retain 69 original certificates. Their respective sizes are 33, 25, 24,
-22 and 20; their retained bases number 19, 10, 11, 15 and 14. The existing wheel and
+retain 68 original certificates. Their respective sizes are 33, 25, 24,
+22 and 20; their retained bases number 19, 10, 11, 15 and 13. The existing wheel and
 four diamond replacements remain. The
 [audit and measurements](skeleton-degree-assembly-measurements.json) record
 the exact difference from the preserved 628-certificate wheel assembly.
@@ -7757,12 +7757,12 @@ python3 tools/fourcolor/classical/measure_strip_fan_leverage.py \
 ## Prescribed-degree sharing inside an embedded skeleton
 
 The complete endpoint `FourColor.SkeletonComplete.colorable_of_planeDrawing`
-retains **633 coverage entries / 573 original certificates / 32 rules**.
+retains **633 coverage entries / 572 original certificates / 32 rules**.
 Its dependency audit compares all four complete endpoints with the preceding
-wheel assembly: exactly fifty-five original repair dependencies disappear,
+wheel assembly: exactly fifty-six original repair dependencies disappear,
 and no new original certificate enters. The five aligned skeleton classes
-retain 69 original certificates for 124 members, with one shared law supplying
-the other fifty-five. The earlier wheel assembly is retained.
+retain 68 original certificates for 124 members, with one shared law supplying
+the other fifty-six. The earlier wheel assembly is retained.
 
 The shared law is contraction repair under boundary-triangle descent.
 Deleting a boundary edge and inserting a vertex adjacent to its two ends and
@@ -7889,8 +7889,9 @@ contract decoder before the complete field bridge is used.
 | R084 | R086, R154 | R201 |
 | R084 | R084, R157 | R197 |
 | R084 | R158, R247 | R266 |
+| R084 | R246 | R261 |
 
-These thirteen applications of the existing operation include
+These fourteen applications of the existing operation include
 three- and four-edge joint contracts. They introduce no new repair scheme
 or table of colouring answers. The final occurrence proof supplies the same
 planar smaller maps and strict dart descent as before.
@@ -7910,7 +7911,15 @@ The first residual interval was rebuilt without R018; simply bypassing its
 occurrence would leave its old certificate hidden in the bundled lemma.
 All four complete endpoint audits confirm the exact dependency removal.
 
-The retained sets of 19, 10, 11, 15 and 14 certificates are not proved minimal.
+R246 is a further same-contract consumer. A different embedded-core alignment
+places it below R261 under one triangle operation; the lexicographically
+chosen degree vectors hid this comparison. The full 21-vertex permutation,
+native boundary triangle, ordered ring and complete three-edge assignment
+are checked. Its selected contract is exactly the published R246 contract,
+so the residual interval uses the shared proof directly. No alternate
+occurrence branch or new repair scheme is required.
+
+The retained sets of 19, 10, 11, 15 and 13 certificates are not proved minimal.
 Unrestricted coordinate monotonicity, a single base per skeleton, and the
 uniform capped-strip law remain unproved. The shared repair primitive is
 boundary-triangle descent; reflection supplies its ordered-interface
@@ -7945,5 +7954,6 @@ python3 tools/fourcolor/classical/replay_family.py \
     SkeletonFifthInputs SkeletonFifthRepair SkeletonFifthRepairAudit \
     KempeBoundaryReflection KempeBoundaryReflectionAudit \
     ReflectionSkeletonInputs ReflectionSkeletonRepair ReflectionSkeletonRepairAudit \
+    SkeletonAlignedInputs SkeletonAlignedRepair SkeletonAlignedRepairAudit \
     SkeletonCatalogueResidual SkeletonCatalogueSound SkeletonComplete SkeletonCompleteAudit
 ```
