@@ -615,6 +615,274 @@ theorem energyTerm_hessian_flat {n : ℕ} (j : ℕ) (U : ℝ → Field n)
   have h := ((hw.const_mul wilsonReserve).add (hr false)).add (hr true)
   simpa only [Pi.add_def, row_deriv_flat j U hU h0] using h
 
+/-! ## Full finite-torus quadratic identification -/
+
+/-- The complex convolution represented by the two real factor rows. -/
+def convolution {n : ℕ} (j : ℕ) (μ ν : Fin 4) (a : Site 4 n → ℂ)
+    (x : Site 4 n) : ℂ := ∑ y, factorKernel n j μ ν x y*a y
+
+lemma convolution_synthesis {n : ℕ} (j : ℕ) (μ ν : Fin 4)
+    (f : AddChar (Site 4 n) ℂ → ℂ) (x : Site 4 n) :
+    convolution j μ ν (fun y => ∑ ψ, ψ y*f ψ) x =
+      ∑ ψ, ψ x*(factorSymbol n j ψ μ ν*f ψ) := by
+  unfold convolution
+  simp only [Finset.mul_sum]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro ψ _
+  simp_rw [←mul_assoc]
+  rw [←Finset.sum_mul, factorKernel_character]
+
+/-- Parseval retains the counting measure on the finite torus. -/
+lemma convolution_parseval {n : ℕ} (j : ℕ) (μ ν : Fin 4)
+    (f : AddChar (Site 4 n) ℂ → ℂ) :
+    (∑ x : Site 4 n, ‖convolution j μ ν (fun y => ∑ ψ, ψ y*f ψ) x‖^2) =
+      (Fintype.card (Site 4 n):ℝ)*∑ ψ, ‖factorSymbol n j ψ μ ν‖^2*‖f ψ‖^2 := by
+  simp_rw [convolution_synthesis]
+  rw [sum_norm_synthesis]
+  simp_rw [norm_mul, mul_pow]
+
+lemma factorSymbol_norm_sq (n j : ℕ) (ψ : AddChar (Site 4 n) ℂ) (μ ν : Fin 4) :
+    wilsonReserve+‖factorSymbol n j ψ μ ν‖^2 =
+      WilsonKineticCurvature.coefficient n (fun _ _ => 1) j ψ μ ν := by
+  unfold factorSymbol
+  rw [←Complex.ofReal_sub]
+  have hc := (coefficient_bounds n (fun _ _ => 1) (by intros; simp) (by intros; simp)
+    j ψ μ ν).1
+  have hp : 0≤WilsonKineticCurvature.coefficient n (fun _ _ => 1) j ψ μ ν-wilsonReserve := by
+    dsimp [wilsonReserve]
+    linarith
+  rw [Complex.sqrt_of_nonneg (Complex.real_le_real.mpr hp), Complex.ofReal_re, Complex.norm_real,
+    Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _), Real.sq_sqrt hp]
+  ring
+
+/-- Full physical-link Fourier synthesis, including harmonic modes. -/
+def linkSynthesis {n : ℕ} (f : AddChar (Site 4 n) ℂ → Fin 4 → ℂ) : Link 4 n → ℂ :=
+  fun e => ∑ ψ, ψ e.1*f ψ e.2
+
+lemma linkSynthesis_eq_sum {n : ℕ} (f : AddChar (Site 4 n) ℂ → Fin 4 → ℂ) :
+    linkSynthesis f = ∑ ψ, linkMode ψ (f ψ) := by
+  ext e
+  simp [linkSynthesis, linkMode]
+
+lemma linkSynthesis_coefficients (n : ℕ) (A : Link 4 n → ℂ) :
+    linkSynthesis (linkCoefficients n A) = A := by
+  rw [linkSynthesis_eq_sum]
+  exact (linkMode_decomposition n A).symm
+
+lemma multiplier_linkSynthesis {n : ℕ}
+    (K : AddChar (Site 4 n) ℂ → Matrix (Fin 4) (Fin 4) ℂ)
+    (f : AddChar (Site 4 n) ℂ → Fin 4 → ℂ) :
+    multiplier n K *ᵥ linkSynthesis f = linkSynthesis (fun ψ => K ψ *ᵥ f ψ) := by
+  change Matrix.toLin' (multiplier n K) (linkSynthesis f) = _
+  rw [linkSynthesis_eq_sum, map_sum, linkSynthesis_eq_sum]
+  exact Finset.sum_congr rfl (fun ψ _ => multiplier_linkMode n K ψ (f ψ))
+
+lemma linkSynthesis_inner {n : ℕ}
+    (f g : AddChar (Site 4 n) ℂ → Fin 4 → ℂ) :
+    star (linkSynthesis f) ⬝ᵥ linkSynthesis g =
+      (Fintype.card (Site 4 n):ℂ)*∑ ψ, star (f ψ) ⬝ᵥ g ψ := by
+  change (∑ e : Link 4 n, star (linkSynthesis f e)*linkSynthesis g e) = _
+  rw [Fintype.sum_prod_type, Finset.sum_comm]
+  simp only [linkSynthesis, sum_star_synthesis]
+  rw [←Finset.mul_sum, Finset.sum_comm]
+  rfl
+
+lemma multiplier_quadratic {n : ℕ}
+    (K : AddChar (Site 4 n) ℂ → Matrix (Fin 4) (Fin 4) ℂ)
+    (f : AddChar (Site 4 n) ℂ → Fin 4 → ℂ) :
+    (star (linkSynthesis f) ⬝ᵥ (multiplier n K *ᵥ linkSynthesis f)).re =
+      (Fintype.card (Site 4 n):ℝ)*∑ ψ, (star (f ψ) ⬝ᵥ (K ψ *ᵥ f ψ)).re := by
+  rw [multiplier_linkSynthesis, linkSynthesis_inner]
+  simp only [Complex.mul_re, Complex.natCast_re, Complex.natCast_im,
+    Complex.re_sum, zero_mul, sub_zero]
+
+lemma curl_linkSynthesis {n : ℕ} (f : AddChar (Site 4 n) ℂ → Fin 4 → ℂ)
+    (x : Site 4 n) (p : Plane 4) :
+    WilsonMaxwellBlock.curl (linkSynthesis f) (x,p) =
+      ∑ ψ, ψ x*((SU2WilsonAveragedGaugeCoordinates.modeGradient (fun _ => 1) ψ p.1.1)*f ψ p.1.2-
+        (SU2WilsonAveragedGaugeCoordinates.modeGradient (fun _ => 1) ψ p.1.2)*f ψ p.1.1) := by
+  simp only [WilsonMaxwellBlock.curl, WilsonMaxwellBlock.curlAt, linkSynthesis,
+    SU2WilsonAveragedGaugeCoordinates.modeGradient, one_mul, AddChar.map_add_eq_mul,
+    ←Finset.sum_add_distrib, ←Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro ψ _
+  ring
+
+/-- One oriented curvature amplitude for each physical plaquette plane. -/
+def curvatureAmplitude {n : ℕ} (ψ : AddChar (Site 4 n) ℂ) (a : Fin 4 → ℂ)
+    (p : Plane 4) : ℂ :=
+  SU2WilsonAveragedGaugeCoordinates.modeGradient (fun _ => 1) ψ p.1.1*a p.1.2-
+    SU2WilsonAveragedGaugeCoordinates.modeGradient (fun _ => 1) ψ p.1.2*a p.1.1
+
+lemma curvatureSymbol_quadratic_planes (d a : Fin 4 → ℂ) (C : Fin 4 → Fin 4 → ℝ)
+    (hC : ∀ μ ν, C μ ν=C ν μ) :
+    (star a ⬝ᵥ (curvatureSymbol d (fun μ ν => (C μ ν:ℂ)) *ᵥ a)).re =
+      ∑ p : Plane 4, C p.1.1 p.1.2*‖d p.1.1*a p.1.2-d p.1.2*a p.1.1‖^2 := by
+  rw [curvatureSymbol_quadratic d a C hC, PathBlock.sum_plane_four]
+  let F := fun μ ν => C μ ν*‖d μ*a ν-d ν*a μ‖^2
+  have hs (μ ν : Fin 4) : F ν μ=F μ ν := by
+    dsimp [F]
+    rw [hC ν μ, show d ν*a μ-d μ*a ν= -(d μ*a ν-d ν*a μ) by ring, norm_neg]
+  have hd (μ : Fin 4) : F μ μ=0 := by simp [F]
+  change (1/2:ℝ)*∑ μ, ∑ ν, F μ ν = F 0 1+F 0 2+F 0 3+F 1 2+F 1 3+F 2 3
+  simp only [Fin.sum_univ_four, hd, hs 0 1, hs 0 2, hs 0 3, hs 1 2, hs 1 3, hs 2 3]
+  ring
+
+/-- The real two-row reference is first compared through its complex
+convolution. This expression also applies to arbitrary complex fields. -/
+def complexQuadratic {n : ℕ} (j : ℕ) (A : Link 4 n → ℂ) : ℝ :=
+  ∑ p : Plaquette 4 n, (wilsonReserve*‖WilsonMaxwellBlock.curl A p‖^2+
+    ‖convolution j p.2.1.1 p.2.1.2 (fun y => WilsonMaxwellBlock.curl A (y,p.2)) p.1‖^2)
+
+lemma complexQuadratic_synthesis {n : ℕ} (j : ℕ)
+    (f : AddChar (Site 4 n) ℂ → Fin 4 → ℂ) :
+    complexQuadratic j (linkSynthesis f) =
+      (Fintype.card (Site 4 n):ℝ)*∑ ψ, ∑ p : Plane 4,
+        WilsonKineticCurvature.coefficient n (fun _ _ => 1) j ψ p.1.1 p.1.2*
+          ‖curvatureAmplitude ψ (f ψ) p‖^2 := by
+  unfold complexQuadratic
+  rw [Fintype.sum_prod_type, Finset.sum_comm]
+  simp_rw [curl_linkSynthesis]
+  change (∑ p : Plane 4, ∑ x : Site 4 n,
+    (wilsonReserve*‖∑ ψ, ψ x*curvatureAmplitude ψ (f ψ) p‖^2+
+      ‖convolution j p.1.1 p.1.2 (fun y => ∑ ψ, ψ y*curvatureAmplitude ψ (f ψ) p) x‖^2)) = _
+  simp_rw [Finset.sum_add_distrib, ←Finset.mul_sum, sum_norm_synthesis, convolution_parseval]
+  conv_rhs => rw [Finset.sum_comm, Finset.mul_sum]
+  rw [Finset.mul_sum, ←Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro p _
+  rw [mul_left_comm, ←mul_add]
+  congr 1
+  simp only [Finset.mul_sum, ←Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro ψ _
+  rw [←add_mul, factorSymbol_norm_sq]
+
+/-- The full physical reference quadratic form is the actual repeated
+Gaussian Schur precision, with its gauge and harmonic kernel retained. -/
+theorem complexQuadratic_eq_generatedPrecision (n j : ℕ) (A : Link 4 n → ℂ) :
+    complexQuadratic j A =
+      (star A ⬝ᵥ (SU2WilsonAveragedStiffness.generatedPrecision n 4 (fun _ _ => 1) j
+        (SU2WilsonAveragedSchur.maxwellPrecision (scaleIndex n (j+1)) (fun _ => 1)) *ᵥ A)).re := by
+  rw [SU2WilsonAveragedGaussianPrecision.generatedPrecision_identity_eq_cleared]
+  conv_lhs => rw [←linkSynthesis_coefficients n A]
+  conv_rhs => rw [←linkSynthesis_coefficients n A]
+  rw [complexQuadratic_synthesis, multiplier_quadratic]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro ψ _
+  rw [clearedPrecision_eq_curvatureSymbol n (fun _ _ => 1) (by intros; simp) (by intros; simp),
+    curvatureSymbol_quadratic_planes _ _ _ (coefficient_symm n (fun _ _ => 1) j ψ)]
+  simp only [curvatureAmplitude, one_pow]
+
+/-- A real component of the two factor rows. -/
+def scalarRow {n : ℕ} (j : ℕ) (a : Plaquette 4 n → ℝ) (p : Plaquette 4 n) (b : Bool) : ℝ :=
+  ∑ y : Site 4 n, (if b then (factorKernel n j p.2.1.1 p.2.1.2 p.1 y).im
+    else (factorKernel n j p.2.1.1 p.2.1.2 p.1 y).re)*a (y,p.2)
+
+lemma scalarRows_norm_complex {n : ℕ} (j : ℕ) (a : Plaquette 4 n → ℝ)
+    (p : Plaquette 4 n) :
+    (scalarRow j a p false)^2+(scalarRow j a p true)^2 =
+      ‖convolution j p.2.1.1 p.2.1.2 (fun y => (a (y,p.2):ℂ)) p.1‖^2 := by
+  simp only [scalarRow, Bool.false_eq_true, ↓reduceIte, convolution,
+    Complex.sq_norm, Complex.normSq_apply, Complex.re_sum, Complex.im_sum,
+    Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
+    mul_zero, sub_zero, zero_add]
+  ring
+
+lemma curl_ofReal {n : ℕ} (A : Link 4 n → ℝ) (p : Plaquette 4 n) :
+    WilsonMaxwellBlock.curl (fun e => (A e:ℂ)) p = ((WilsonMaxwellBlock.curl A p:ℝ):ℂ) := by
+  simp [WilsonMaxwellBlock.curl, WilsonMaxwellBlock.curlAt]
+
+def scalarQuadratic {n : ℕ} (j : ℕ) (A : Link 4 n → ℝ) : ℝ :=
+  ∑ p : Plaquette 4 n, (wilsonReserve*(WilsonMaxwellBlock.curl A p)^2+
+    (scalarRow j (WilsonMaxwellBlock.curl A) p false)^2+
+    (scalarRow j (WilsonMaxwellBlock.curl A) p true)^2)
+
+lemma scalarQuadratic_eq_complex {n : ℕ} (j : ℕ) (A : Link 4 n → ℝ) :
+    scalarQuadratic j A = complexQuadratic j (fun e => (A e:ℂ)) := by
+  unfold scalarQuadratic complexQuadratic
+  apply Finset.sum_congr rfl
+  intro p _
+  simp_rw [curl_ofReal]
+  rw [add_assoc, scalarRows_norm_complex]
+  simp [Complex.norm_real, sq_abs]
+
+theorem scalarQuadratic_eq_generatedPrecision (n j : ℕ) (A : Link 4 n → ℝ) :
+    scalarQuadratic j A =
+      (star (fun e => (A e:ℂ)) ⬝ᵥ
+        (SU2WilsonAveragedStiffness.generatedPrecision n 4 (fun _ _ => 1) j
+          (SU2WilsonAveragedSchur.maxwellPrecision (scaleIndex n (j+1)) (fun _ => 1)) *ᵥ
+            (fun e => (A e:ℂ)))).re := by
+  rw [scalarQuadratic_eq_complex, complexQuadratic_eq_generatedPrecision]
+
+lemma linearRow_norm_components {n : ℕ} (j : ℕ) (a : Plaquette 4 n → Vector)
+    (p : Plaquette 4 n) (b : Bool) :
+    ‖linearRow j (fun q => imaginary (a q)) p b‖^2 =
+      ∑ k : Fin 3, (scalarRow j (fun q => a q k) p b)^2 := by
+  have he : linearRow j (fun q => imaginary (a q)) p b =
+      imaginary (∑ y : Site 4 n, (if b then (factorKernel n j p.2.1.1 p.2.1.2 p.1 y).im
+        else (factorKernel n j p.2.1.1 p.2.1.2 p.1 y).re) • a (y,p.2)) := by
+    simp only [linearRow, map_sum, map_smul]
+  rw [he, norm_imaginary, EuclideanSpace.real_norm_sq_eq]
+  simp only [scalarRow, WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply,
+    Pi.smul_apply, smul_eq_mul]
+
+lemma curl_component {n : ℕ} (A : Link 4 n → Vector) (p : Plaquette 4 n) (k : Fin 3) :
+    WilsonMaxwellBlock.curl A p k = WilsonMaxwellBlock.curl (fun e => A e k) p := rfl
+
+def tangentQuadratic {n : ℕ} (j : ℕ) (A : Link 4 n → Vector) : ℝ :=
+  ∑ p : Plaquette 4 n, (wilsonReserve*‖WilsonMaxwellBlock.curl A p‖^2+
+    ‖linearRow j (fun q => imaginary (WilsonMaxwellBlock.curl A q)) p false‖^2+
+    ‖linearRow j (fun q => imaginary (WilsonMaxwellBlock.curl A q)) p true‖^2)
+
+lemma tangentQuadratic_eq_components {n : ℕ} (j : ℕ) (A : Link 4 n → Vector) :
+    tangentQuadratic j A = ∑ k : Fin 3, scalarQuadratic j (fun e => A e k) := by
+  unfold tangentQuadratic scalarQuadratic
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro p _
+  simp_rw [EuclideanSpace.real_norm_sq_eq, linearRow_norm_components, curl_component]
+  simp only [Finset.mul_sum, Finset.sum_add_distrib]
+
+lemma contDiff_energyTerm_curve {n : ℕ} (j : ℕ) (U : ℝ → Field n)
+    (hU : ∀ e, ContDiff ℝ 2 (fun t => quaternion (U t e))) (p : Plaquette 4 n) :
+    ContDiff ℝ 2 (fun t => energyTerm j (U t) p) := by
+  exact (contDiff_const.mul
+    (SU2WilsonAveragedHessian.contDiff_potential _ (contDiff_holonomy_curve U hU p))).add
+      (contDiff_const.mul (((contDiff_row_curve j U hU p false).norm_sq ℝ).add
+        ((contDiff_row_curve j U hU p true).norm_sq ℝ)))
+
+/-- The ordered nonlinear plaquettes and their connectors have the full
+reference quadratic as their actual second derivative at identity. -/
+theorem energy_hessian_identity {n : ℕ} (j : ℕ) (A : Link 4 n → Vector) :
+    HasDerivAt (deriv (fun t : ℝ => energy j univ (fun e => expChart (t • A e))))
+      (tangentQuadratic j A) 0 := by
+  have hu (e : Link 4 n) : ContDiff ℝ 2 (fun t => quaternion (expChart (t • A e))) :=
+    SU2WilsonAveragedHessian.contDiff_expChart (A e)
+  have hd (p : Plaquette 4 n) := energyTerm_hessian_flat j
+    (fun t e => expChart (t • A e)) hu (by ext e; simp) p
+  simp only [SU2WilsonAveragedHessian.deriv_holonomy, norm_imaginary] at hd
+  simpa only [energy, tangentQuadratic] using
+    SU2WilsonAveragedHessian.hasDerivAt_deriv_sum _ _
+      (fun p => Filter.Eventually.of_forall (fun t =>
+        ((contDiff_energyTerm_curve j _ hu p).differentiable (by norm_num)).differentiableAt)) hd
+
+/-- All three Lie algebra components have exactly the actual repeated
+Gaussian precision. No low-momentum, harmonic, or gauge mode is removed. -/
+theorem energy_hessian_eq_generatedPrecision (n j : ℕ) (A : Link 4 n → Vector) :
+    HasDerivAt (deriv (fun t : ℝ => energy j univ (fun e => expChart (t • A e))))
+      (∑ k : Fin 3, (star (fun e => (A e k:ℂ)) ⬝ᵥ
+        (SU2WilsonAveragedStiffness.generatedPrecision n 4 (fun _ _ => 1) j
+          (SU2WilsonAveragedSchur.maxwellPrecision (scaleIndex n (j+1)) (fun _ => 1)) *ᵥ
+            (fun e => (A e k:ℂ)))).re) 0 := by
+  have h := energy_hessian_identity j A
+  rw [tangentQuadratic_eq_components] at h
+  simp_rw [scalarQuadratic_eq_generatedPrecision] at h
+  exact h
+
+#print axioms energy_hessian_eq_generatedPrecision
 #print axioms momentumFactor_norm_sq
 #print axioms factorKernel_coordinate_decay
 #print axioms energy_gauge

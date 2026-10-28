@@ -2190,10 +2190,28 @@ Wilson energy. Thus `q*coherentSource S U <= energy j N(S) U`, with
 `q=lambda/2151710784`, for every field and depth. The full second
 derivative on smooth curves through identity is calculated, including
 the cancellation of connector contacts. The scalar factor symbol agrees
-with the actual Gaussian precision; assembling the full real-field
-Hessian dictionary and its flat-Cartan wrapping terms remains explicit.
+with the actual Gaussian precision. `energy_hessian_eq_generatedPrecision`
+identifies the full real-field Hessian with the actual repeated Gaussian
+Schur precision in all three Lie algebra components, including the gauge
+and harmonic kernel. The Taylor coefficient is half this second derivative.
+The flat-Cartan wrapping dictionary remains separate.
 No generated-action remainder bound, normalized source partition ratio,
 bad-region recombination or nonlinear iteration is inferred.
+
+[WilsonKineticResponse.lean](WilsonKineticResponse.lean) gives spatial
+all-order responses of this same nonlinear reference at every SU(2)
+background. The exact pair-interaction expansion is termwise gauge
+invariant. It retains ordered relative loops and includes coincident
+plaquettes. With `eta_g=factorDecayRate`, its absolute order-`k` pair
+responses, summed over both endpoints with weight
+`exp((eta_g/4)*(dist(x,y)+dist(x,z)))`, are bounded by
+`12800000000*exp(eta_g/4)*k!/(eta_g/32)^k*
+(exponentialVolumeBound 4 (eta_g/2))^2`.
+The row and whole energy-term responses also have explicit factorial
+budgets. Constants precede volume, depth, background and derivative order.
+These are bounds for each fixed anchor and its endpoint interactions;
+conversion to a support-membership interaction norm and bounds for the
+actual generated remainder are additional obligations.
 
 [SU2WilsonAveragedSmallFieldVariance.lean](SU2WilsonAveragedSmallFieldVariance.lean)
 proves dimension-independent nonlinear variance for the actual averaged-Haar
