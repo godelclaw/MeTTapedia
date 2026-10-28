@@ -226,6 +226,15 @@ the gradient part of stretching must retain its internal feedback. These
 analytic results and exact checks leave the full generated-history
 allowance open; they are not new Lean certification or an all-time sign law.
 
+The [mixed-diffusion test](labs/README.md#diffusion-can-increase-the-physical-stretching-observation)
+reuses the existing curl--strain cancellation to remove one global term.
+The remaining viscous correlation can increase squared stretching even
+while energy and enstrophy decrease. A uniform family rules out absorbing
+that correlation into a universal multiple of the proposed stretching
+gradient cost. A fixed viscosity-one, horizon-one datum also increases
+the raw forecast above its initial value. Its prepared burst is covered
+by the original-heat payment; the full generated-history bound remains open.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial

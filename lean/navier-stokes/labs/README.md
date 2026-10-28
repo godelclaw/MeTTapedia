@@ -90979,3 +90979,176 @@ family or all-time monotonicity of the general stock is proved here.
 ~~~sh
 python3 lean/navier-stokes/labs/coercive_vorticity_forecast.py
 ~~~
+
+## Diffusion can increase the physical stretching observation
+
+[`forecast_diffusion_overlap.py`](forecast_diffusion_overlap.py) tests the
+remaining mixed term in CVF2 before assigning it a damping sign. It reuses
+[Miller's unweighted identity, Theorem 3.1](https://arxiv.org/html/2407.02691v2#S3),
+already certified for the actual periodic field by
+[`LocalWeightedCurlCancellation.integral_strain_negativeLaplacian_eq_zero`](../../mettapedia/Mettapedia/FluidDynamics/NavierStokes/StochasticLagrangian/LocalWeightedCurlCancellation.lean).
+No new import or formal proof of that identity is needed. The application,
+uniform profile argument and local actual-NS intervals below are analytic;
+finite coefficients and full initial NS derivatives are checked exactly.
+
+### One cancellation holds on every prefix
+
+Retain the SAME current `B=grad u`, `omega=curl u`, `sigma=Bomega`,
+`M=sum_j(partial_jB)(partial_jomega)` and `S=sym B`. The skew-gradient
+part contributes zero pointwise, so `M=sum_j(partial_jS)(partial_jomega)`.
+Whole-domain integration and the existing curl--strain identity give
+
+~~~text
+2int omega.M=-int (Delta S):(omega tensor omega)=0.
+~~~
+
+This applies at every time of a smooth actual prefix, on the torus and
+for the admitted smooth decaying whole-space fields. A local cutoff or
+unequal heat ages retain their defects. Consequently the complete CVF2
+source is exactly
+
+~~~text
+R_full=-2tau int omega.Pomega-4tau^2 int sigma.Pomega
+                             -8nu tau^2 T,
+T=int sigma.M, G_sigma=int|grad sigma|^2.                 (DOV1)
+~~~
+
+The cancellation removes the term linear in tau from mixed diffusion.
+It gives no favorable sign to T. Under the ordinary heat variation of
+the SAME field,
+
+~~~text
+d_heat int|sigma|^2=-2G_sigma-4T.                         (DOV2)
+~~~
+
+Thus `G_sigma+2T>=0` would make squared stretching decrease under heat.
+That proposed all-field inequality is false.
+
+### A uniform family of interacting parent shears
+
+On the normalized period-2pi torus, for every integer `m>=1`, use
+
+~~~text
+F_m(z)=(1+cos z)^m, G_m(z)=(1-cos z)^m,
+U_m=(F_m(z)sin y,G_m(z)sin x,0),
+omega=(-G_m' sin x,F_m' sin y,G_m cos x-F_m cos y),
+sigma=(F_m'G_m sin y cos x,-F_m G_m' sin x cos y,0).
+~~~
+
+These are smooth mean-zero divergence-free three-dimensional data. They
+depend on three independent spatial directions. The canonical pressure
+is nonzero and immediately generates a vertical velocity component;
+the two shears are not treated as an invariant finite-dimensional system.
+
+Let `I_n=mean sin(z)^(2n)=binomial(2n,n)/4^n`, `Q_m=int|sigma|^2` and
+`T_m,G_sigma,m` the corresponding full fields. Direct integration gives
+
+~~~text
+Q_m=m(4m+1)I_(2m-1)/8,
+N_m=16m^4-32m^3-5m^2+10m+3,
+d_heat Q_m / Q_m=4N_m/[(4m-3)(4m+1)],
+G_sigma,m / Q_m=2+4m(4m^2-m-1)/[(4m-3)(4m+1)].            (DOV3)
+~~~
+
+For `m=n+2`, the numerator is
+`N_m=16n^4+96n^3+187n^2+118n+3>0`. Every `m>=2` therefore has positive
+heat production of Q. The smallest informative case, m=2, has
+
+~~~text
+Q_2=45/64, G_sigma,2=97/32, T_2=-25/16,
+d_heat Q_2=3/16>0, G_sigma,2+2T_2=-3/32<0.               (DOV4)
+~~~
+
+Moreover `(-T_m)/G_sigma,m`, divided by m, tends to one. No universal
+finite constant C makes `T>=-C G_sigma` on all smooth solenoidal fields.
+Both terms are quartic, so multiplying U_m by `2^(-m)` leaves this ratio
+unchanged while giving `||u||infinity<=1` and kinetic energy at most `1/2`.
+Energy normalization also leaves the ratio unchanged. The full initial
+derivative norms vary across the family; a constant depending on the
+full original datum remains possible. This is a failure of the specified
+component absorption, not an arbitrary-data singularity construction.
+
+The integrals in DOV3 follow from the one-dimensional sine moments.
+For example, with `s=sin z,c=cos z`, the two stretching amplitudes are
+`-m s^(2m-1)(1-c)` and `m s^(2m-1)(1+c)`. Differentiating the entire
+heat variation gives
+
+~~~text
+d_heat Q_m=m^2 mean s^(4m-4)[2m^2-4m-1
+                     +(4m^2-8m+3)c^2+(2m^2+2)c^4].
+~~~
+
+The three means, divided by `I_(2m-2)`, are
+`1`, `1/(4m-2)` and `3/[4m(4m-2)]`, respectively. This proves DOV3
+for every m; finite fixtures check m=1 through 4 separately.
+
+### The increase occurs along actual unforced NS histories
+
+The common translation `(x,y,z)->(x+pi,y+pi,z)` negates U_m. Its canonical
+pressure and sigma are unchanged, whereas omega is negated. Therefore
+`int sigma.Pomega=0` and `int omega.sigma=0` initially. The complete actual
+NS equation, including pressure, transport and viscosity, consequently gives
+
+~~~text
+Qprime(0)=nu A^4 d_heat Q_m>0 for u0=A U_m, m>=2, A>0,
+Eprime(0)=-2nu Z0<0, Zprime(0)=-2nu Pal0<0.               (DOV5)
+~~~
+
+Pressure is not an independent control. Explicitly, writing
+`K_m=2(-partial_z^2+2)^(-1)(F_m G_m)`, it is
+`p0=cos x cos y K_m(z)`, and
+
+~~~text
+int omega.Pomega=(m^2/2)mean F_m G_m K_m,
+0<int omega.Pomega<=Q_m.
+~~~
+
+The full raw forecast itself can increase, with a horizon fixed before
+evolution. For
+
+~~~text
+u0=3((1+cos z)^3 sin y,(1-cos z)^3 sin x,0), nu=1, H=1,
+R0=440937/1024, Rprime(0)=12799809/9728>0,
+Qprime(0)=178605/128,
+Eprime(0)=-945/2, Zprime(0)=-4725/4,
+pressure source=-1932579/19456,
+mixed source=1240029/256.                                (DOV6)
+~~~
+
+Pressure is depleting here, while the mixed viscous correlation overcomes
+it and the retained diffusion and stretching costs. Full exact NS initial
+derivatives and local smooth continuity give a genuine positive-prefix
+increase of R and Q, while E and Z initially decrease. There is no
+Galerkin closure, frozen geometry, external force or delayed choice of H.
+These data lie outside the separable cyclic class of CVF5; its favorable
+initial law and the proposed cap for that narrower class are not refuted.
+
+### The prepared burst and the unpaid renewal remain distinct
+
+The broader parents overlap more under diffusion, even as their velocity
+energy falls. The claim refuted is automatic damping of this nonlinear
+observation or a general raw bound `R<=R0`. At the original time, however,
+the existing reference satisfies `h0=u0`, so `R_gen(0)=0`. CVF4 retains
+
+~~~text
+S_full_prime(0)=-nu D_R(0)/2-H Q0-slack_h(0)<=0.
+~~~
+
+The original-heat payment therefore already covers this prepared initial
+increase. It is not a counterexample to the complete credited reserve or
+to a finite original B_gen. The all-prefix price for later generated
+pressure and mixed correlations remains open. The unweighted cancellation
+must be applied to the full field before separately charging heat and
+generated legs, since those partial pairings need not vanish.
+
+Miller's cancellation is kinematic and also holds for divergence-free
+fields in altered models. An altered evolution adds its actual residual
+to the omega and sigma equations; it does not satisfy CVF2 merely because
+the kinematic identity holds. No Tao-averaged exclusion or positive critical
+power gain follows from that identity alone. NS dilation retains the full
+unpaid history. These are local periodic counterexamples, not an infinite
+renewal, a whole-space counterexample or a regularity theorem.
+
+~~~sh
+python3 lean/navier-stokes/labs/forecast_diffusion_overlap.py
+~~~
