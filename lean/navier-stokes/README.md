@@ -151,6 +151,18 @@ datum remains possible; higher initial derivatives grow across this
 family. Neither unbounded renewal nor a reached state of the preceding
 equal-frequency history is established.
 
+The [prepared-parent payment](labs/README.md#original-data-payment-for-the-prepared-pressure-response)
+now pays a specified part of the pressure and direction response on every
+actual prefix, at arbitrary amplitude. Its bank uses original Fourier
+moments and the remaining actual kinetic energy; its discount is fixed
+from the original data. The estimate includes transport of the linear
+pressure response by the original heat flow. In the preceding finite
+counterexample it pays the entire viscosity-independent first bill,
+leaving a strictly negative initial remainder. This is an analytic
+component payment, not a payment of complete renewal: nonlinear pressure
+feedback, active transport and mixed diffusion remain explicit and
+unpaid. No new Lean declarations or critical power gain are claimed.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial

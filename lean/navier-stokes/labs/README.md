@@ -89562,3 +89562,216 @@ three fitted parent amplitudes does not answer that question.
 python3 lean/navier-stokes/labs/joint_scale_pressure.py
 python3 lean/navier-stokes/labs/joint_scale_first_return.py
 ~~~
+
+## Original-data payment for the prepared pressure response
+
+[`prepared_pressure_payment.py`](prepared_pressure_payment.py) checks the
+source decomposition, bank algebra and the previous finite counterexample
+after the following payment. The norm estimates and actual NS argument
+are analytic. This pays a component of JD6 on **every** actual prefix,
+without a smallness or invariant-family hypothesis. The remaining
+nonlinear history estimate is open.
+
+### Exact response and its complement
+
+Retain the actual unforced solution, original heat h, current n, and all
+JD1--JD9 fields. Put `v=u-h`, so `D=grad v`, and define
+
+~~~text
+r_L=2tr(A D), r_D=tr(D^2), Q_L=K r_L, Q_D=K r_D,
+Q=Q_L+Q_D,
+F_L=-6tr(A^2 D)-2tr(A Q_L)-2tr(D H_h)-v.grad q_h,
+F_R=-6tr(A D^2)-2tr(D^3)-2tr(A Q_D)-2tr[D(Q_L+Q_D)]
+      -4nu sum_j tr[(partial_j A)(partial_j D)]
+      -2nu sum_j tr[(partial_j D)^2],
+F_delta=F_L+F_R.                                            (PP1)
+~~~
+
+This uses trace cyclicity, not commutativity of A and D. F_L is the
+linear source with no derivative on the active D. The mixed viscous
+source is linear in D but remains in F_R. Nonlinear terms containing A
+also remain there: their original-data coefficient does not by itself
+pay their active factors.
+
+Split the actual direction equation without changing its direction:
+
+~~~text
+a_A=n.A n, a_D=n.D n,
+ell_A=A n-a_A n, ell_D=D n-a_D n,
+N_A=ell_A tensor n+n tensor ell_A,
+N_D=ell_D tensor n+n tensor ell_D,
+N_nu=v_n tensor n+n tensor v_n
+                         -2nu sum_j partial_jn tensor partial_jn,
+Ln=ell_A+ell_D+v_n, LN=N_A+N_D+N_nu,
+f_A=-a_A s,
+f_R=-a_D s+D v_n-2nu sum_j(partial_j D)(partial_j n).
+~~~
+
+The prepared response and its exact complement in JD4 are
+
+~~~text
+Psi_A=[K F_L+[h.grad,K]r_L]N+Q_L N_A,
+Psi_R=[K F_R+[h.grad,K]r_D+[v.grad,K](r_L+r_D)]N
+       +Q_D N_A+Q(N_D+N_nu)
+                         -2nu sum_j(partial_j Q)(partial_j N),
+Q_rest=Psi_A+Psi_R,
+rho_A=<s,f_A>+<W,f_A tensor n+s tensor ell_A+T0 Psi_A>,
+rho_R=<s,f_R>+<W,f_R tensor n+s tensor(ell_D+v_n)
+                   -2nu sum_j partial_js tensor partial_jn+T0 Psi_R>,
+rho=rho_A+rho_R.                                            (PP2)
+~~~
+
+All fields refer to the same actual fluid. In particular the pressure
+commutator is split between heat and active transport, not discarded or
+replaced by independently prescribed forcing.
+
+### An original heat-parent bound at all frequencies
+
+For period `2pi`, let `G_j=sum_k |k|^j |u0_hat(k)|`, `j=1,2`.
+On R3 use the corresponding Fourier integral, with forward transform
+`(2pi)^(-3) integral u0(x)exp(-ik.x)dx` and the unweighted inverse integral.
+Products then use ordinary convolution. Vector coefficients use their
+Euclidean norm. These original moments are finite for smooth periodic
+data and the stated whole-space all-Sobolev class; Cauchy--Schwarz with
+Sobolev order greater than `7/2` suffices. No future norm enters them.
+
+The Hessian-pressure multiplier is
+`m(l)=-l tensor l/|l|^2`, with `m(0)=0`. Its Frobenius norm is one off
+zero, and for nonzero l and q,
+
+~~~text
+|m(l)-m(q)|F^2=2|l cross q|^2/(|l|^2 |q|^2).
+~~~
+
+Consequently `|l| |m(l)-m(l+k)|F<=4|k|` at every frequency. When
+`|k|<|l|/2`, use `|l+k|>|l|/2` in the displayed identity. Otherwise
+use `|l|<=2|k|` and the bound two on the multiplier difference. The
+zero modes satisfy the inequality directly. The Fourier expression for
+the commutator has coefficient
+`i h_hat(k).l [m(l)-m(l+k)]f_hat(l)`. Convolution and Plancherel give
+
+~~~text
+||[h.grad,K]f||2 <=4G1||f||2.                                (PP3)
+~~~
+
+This bounds transport by the **original heat flow**, not by unknown u.
+It has no frequency-cutoff constant. Heat contraction and Fourier
+triangle bounds also give
+
+~~~text
+||A||infinity<=M0<=G1, ||H_h||infinity<=G1^2,
+||grad q_h||infinity<=2G1G2, ||Q_L||2<=2G1||D||2,
+||N||op<=1, ||N_A||op<=4M0,
+||Psi_A||2 <= C_D||D||2+C_v||v||2,
+C_D=28G1^2, C_v=2G1G2.                                         (PP4)
+~~~
+
+The five contributions to 28 are `6+4+2+8+8`, from `A^2D`, `A Q_L`,
+`D H_h`, the heat-advection commutator and `Q_L N_A`. The linear response
+comes from the canonical pressure with its transport commutator intact;
+no inverse of n is used.
+
+### Finite payment on every actual prefix
+
+Since `|a_A|<=M0` and `|ell_A|<=2M0`, the direction part of rho_A costs
+at most `5M0 F`. Young's inequality for its pressure part therefore gives
+
+~~~text
+rho_A <=(5M0+1/H)F+c_A(t),
+c_A(t)=H T0^2[C_D^2||D||2^2+C_v^2||v||2^2].                    (PP5)
+~~~
+
+The actual and heat energy identities supply
+`||D||2^2<=2(Z_u+Z_h)`, `||v||2^2<=4E0`, and
+`E_u'=-2nu Z_u`, `E_h'=-2nu Z_h`. Thus the remaining bank
+
+~~~text
+J_A(t)=H T0^2 C_D^2[E_u(t)+E_h(t)]/nu
+                          +4H T0^2 C_v^2 E0(H-t)>=0,
+J_A'+c_A<=0,
+J_A(0)=B_A=2H T0^2 C_D^2 E0/nu+4H^2 T0^2 C_v^2 E0<infinity     (PP6)
+~~~
+
+pays this component on every same-datum prefix. All constants are fixed
+before the unknown evolution. The bank carries the actual remaining
+energy; it never resets, and it needs no extension of u through H.
+The term proportional to F is handled by a larger **original-data**
+integrating factor. With the same core stock and old JD7 banks, set
+
+~~~text
+lambda_star=8M0+3/H, beta_star=exp(-lambda_star t),
+V_star=beta_star[F+B_low+B_heat+J_A]>=0.
+~~~
+
+The previous reference payment and PP5--PP6 imply
+
+~~~text
+V_star'+beta_star Diss
+ <= beta_star rho_R
+                  -lambda_star beta_star(B_low+B_heat+J_A),
+V_star(0)<=B_known+B_A.                                     (PP7)
+~~~
+
+This explicitly enlarges the originally financed bank and changes the
+fixed discount. It does not assert the old JD8 with its old beta has
+been proved. At composition seams h, T0, delta, heat time, current
+direction and all unspent energy remain those of the original datum.
+
+### What the counterexample now tests
+
+For SP6's same finite positive-viscosity datum, the exact checker verifies
+that the entire viscosity-independent first coefficient equals rho_A's
+first coefficient as a spatial field. The mixed linear viscous pressure
+trace vanishes in this family; the other diffusion terms stay in rho_R.
+The exact finite-normalization enclosure gives
+
+~~~text
+rho_R(t)=rho_R,2 t^2+o(t^2),
+-5204/10^8 < rho_R,2 < -5203/10^8 <0.                        (PP8)
+~~~
+
+Local smooth NS and Taylor continuity give a strictly negative remainder
+on an actual short interval. The former free-price counterexample is
+therefore consistent with the new funded response. The added original
+allowance is about `3.91e11` with normalized torus volume; no sharp or
+small constant is asserted. Its finiteness follows before the future
+solution, rather than from selecting a favorable interval.
+
+The checker also uses a spatial fixture with nonzero reference pressure,
+retaining its two coupled phase responses and the full transport split.
+That fixture tests operator algebra; it is not asserted a reached NS
+state. The bank and multiplier identities are checked separately. The
+analytic inequalities and local PDE transfer are not new Lean theorems.
+
+### Remaining complete-history input
+
+The open estimate is one finite original `B_R` and `theta<1` such that
+
+~~~text
+int_0^S beta_star rho_R
+             <=theta int_0^S beta_star Diss+B_R
+~~~
+
+for **every** actual same-datum prefix. It would control F and its
+gradient dissipation by `B_known+B_A+B_R`. The existing JD9 analytic
+adapter then supplies an original gradient-energy bound. On T3 its
+Sobolev L2 term is energy-paid, and kinetic energy is added to that
+gradient cap, using the fixed Fourier frequency normalization and
+`(1+|k|)^2<=2(1+|k|^2)`, for the native order-one Fourier-energy consumer.
+On R3 homogeneous Sobolev gives the corresponding order-one cap. The
+named certified continuation consumers accept those caps; they do not
+supply the missing bound on rho_R.
+
+Nonlinear pressure feedback, active transport and mixed diffusion in
+PP1--PP2 remain unpaid. The estimate gives no positive critical-power
+gain. Its bank has exactly F's NS scaling: `G1` scales as lambda squared,
+`G2` as lambda cubed, and `B_A` as lambda to the fourth times the volume
+factor. In particular the `u=2v(2x,4t)` test does not remove the nonlinear
+problem. The full pressure evolution uses actual NS transport and its
+canonical pressure; those identities cannot simply be assumed for an
+averaged operator. Prepared-response payment alone does not exclude
+indefinitely renewed stretching or prove arbitrary-data regularity.
+
+~~~sh
+python3 lean/navier-stokes/labs/prepared_pressure_payment.py
+~~~
