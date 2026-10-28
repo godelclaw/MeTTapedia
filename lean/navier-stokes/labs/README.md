@@ -90603,3 +90603,140 @@ the initial profile law after a reset would not prove it.
 ~~~sh
 python3 lean/navier-stokes/labs/record_pressure_renewal.py
 ~~~
+
+## Complete first directional return and a replenished complementary stock
+
+The [record-pressure checker](record_pressure_renewal.py) also checks the
+**complete** first directional-energy curvature. This retains the changing
+direction and the derivative of the cubic damping, rather than pricing
+the pressure contribution alone. The general curvature calculation below
+is for Euler initial derivatives. Its actual positive-viscosity consequence
+uses a uniform local NS/Euler comparison and consistent amplitude scaling.
+Neither argument is new Lean certification or a complete-history payment.
+
+For the same original `delta>0`, set
+
+~~~text
+n=omega/sqrt(|omega|^2+delta), b=Bn, alpha=n.Bn,
+q=|b|^2, J=int q, Z=int|omega|^2=int|B|^2, Pcal=-int b.Pn.
+~~~
+
+The full Euler equations give `D_t alpha=q-2alpha^2-n.Pn` and
+`D_t q=-2alpha q-2b.Pn`. For any smooth odd cyclic initial profiles
+`U=(f(y),g(z),h(x))`, the full original pressure is zero. Combining both
+reactions with RP8 gives
+
+~~~text
+J_second(0)/2=-int q0^2+4int alpha0^2 q0-C_delta.              (RJ1)
+~~~
+
+Write `a=f'(y), b0=g'(z), c=h'(x)`,
+`L=a^2+b0^2+c^2`, `Q=a^2b0^2+a^2c^2+b0^2c^2`, `s=L+delta`.
+Then `q0=Q/s` and `alpha0=3ab0c/s`. If the **original** delta dominates
+the entire initial vorticity square, the exact identity
+
+~~~text
+s^2-12Q=(delta-L)(delta+3L)
+          +2[(a^2-b0^2)^2+(b0^2-c^2)^2+(c^2-a^2)^2]>=0
+~~~
+
+bounds the positive term in RJ1. Consequently
+
+~~~text
+J_second(0)<=-2int q0^2-C_delta<=0,
+Z_prime(0)=0, Z_second(0)=2int|B0omega0|^2.                   (RJ2)
+~~~
+
+The first inequality is strict when q0 is nonzero. It holds uniformly
+across arbitrary smooth odd profile shapes and harmonic content. For
+initial decrease of J, its first derivative must also be retained:
+`J_prime(0)=-2int alpha0 q0`. This vanishes if at least one derivative
+has a sign-reversing translation, as for a sine or an odd-harmonic
+mixture. General odd profiles alone do not imply that first-rate identity.
+The changing profile family is not assumed invariant.
+
+### An actual viscous spend and refill
+
+For `U=(sin y,sin z,sin x)` and original `delta=3`, normalized means and
+exact full jets give the conservative rational bounds
+
+| Quantity | Bound at the Euler initial time |
+|---|---|
+| J0 | `1/8<=J0<=1/4` |
+| C_delta | `C_delta>=1/8` |
+| Z_second(0) | `3/2` |
+| J_second(0) | `<=-5/32` |
+| (Z-J)_second(0) | `>=53/32` |
+
+Define the complementary gradient observation `K=Z-J`. It is nonnegative:
+for every row r of B,
+
+~~~text
+|r|^2-(r.omega)^2/(|omega|^2+delta)
+ =[delta|r|^2+|r cross omega|^2]/(|omega|^2+delta)>=0.          (RJ3)
+~~~
+
+For the actual NS solution with this datum and viscosity epsilon, the
+full initial heat contribution is retained:
+
+~~~text
+Z_prime(0)=-3epsilon,
+J_prime(0)=-2epsilon int q0(1+delta/s0)<0,
+K_prime(0)<=-2epsilon<0.                                    (RJ4)
+~~~
+
+This equal-frequency heat formula is not asserted for arbitrary profiles.
+Uniform local smooth Euler/NS estimates and the strict curvature bounds
+supply fixed `tau>0, epsilon0>0` such that on their common local interval
+`Z_second>=3/4` and `J_second<=-5/64`. For
+`0<epsilon<=min(epsilon0,tau/16)`, integration yields
+
+~~~text
+Z(tau)-Z0>=(3/16)tau^2,
+J(tau)-J0<=-(5/128)tau^2,
+K(tau)-K0>=(29/128)tau^2.                                   (RJ5)
+~~~
+
+In particular J decreases throughout the prefix. K initially decreases,
+then refills beyond its original value. The first pressure contribution
+still depletes J on a sufficiently small common interval; pressure is not
+being replaced by an independently specified forcing.
+
+For every sufficiently large finite A, the actual rescaling
+`u_A(t)=A V^(1/A)(At)`, `delta_A=3A^2`, has **physical viscosity one**.
+At `S_A=tau/A`, RJ5 holds with the three right sides multiplied by A^2.
+All data are smooth, solenoidal and mean-zero; all generated modes remain.
+Kinetic energy decreases on each actual prefix. The initial norms grow
+across A, and no optimized finite A0 or tau is supplied. This is one
+finite spend/refill of an observable, not a repeating fluid state,
+infinite renewal, whole-space construction or singularity.
+
+### What the complementary stock does and does not pay
+
+Incompressibility supplies the exact pressure flux
+`B:Hess p=div(B grad p)`. Therefore the whole-domain pressure work in
+J half-energy is Pcal, and in K half-energy it is -Pcal. A local cutoff
+retains `int grad(eta).B grad p`; no boundary flux is discarded.
+
+Let `G=int|grad b|^2`, `D=int|grad B|^2` and
+`g=int omega.Bomega`. Retain the complete preceding b-energy production
+`R_b=Pcal+V_b-int alpha q`, where V_b contains all three geometric and
+mixed diffusion terms. The complementary balance is exactly
+
+~~~text
+K_prime/2+nu D=g-R_b+nu G.
+~~~
+
+The difference D-G is not assigned a favorable sign. RJ5 shows why K
+cannot be treated as a bank that only decreases. It does not refute a
+finite original allowance accounting for this recharge. Adding J and K
+recovers enstrophy exactly; it does not simplify the uncontrolled NS
+problem. The fixed-torus doubling test preserves the full nonlinear and
+generated-pressure jets. No positive critical power gain is obtained.
+
+The consumer still needs an original bound on `sup J` or `int J^2`.
+Energy already pays `int J`; the full later pressure, direction and
+complementary recharge remain unpaid. The scalar stochastic K_J history
+bound is another open sufficient target. These complete first-return laws
+support testing the joint geometry while keeping that remaining dynamic
+estimate explicit.

@@ -207,6 +207,14 @@ stretching-vector energy over the entire torus. Pressure-induced turning
 compensates the adverse parallel curvature. Its extension through changing
 profiles and later pressure returns remains open.
 
+The [complete first-return calculation](labs/README.md#complete-first-directional-return-and-a-replenished-complementary-stock)
+also controls the first curvature of the entire directional energy.
+Actual viscosity-one histories can lower that energy while increasing
+enstrophy and its nonnegative complementary gradient stock. The complement
+initially decreases, then refills beyond its original value. Pressure
+redistributes energy between these observations; its full later recharge
+still needs an original-data estimate.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial

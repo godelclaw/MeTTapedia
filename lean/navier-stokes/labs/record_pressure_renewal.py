@@ -58,6 +58,101 @@ def joint_pressure_return():
         'new_Lean_proof':False,'all_history_payment':'OPEN'}
 
 
+def full_joint_curvature():
+    """Complete initial curvature, not just one term of its energy rate."""
+    alpha,q,pn,bpn=sp.symbols('alpha q pn bpn',real=True)
+    da=q-2*alpha**2-pn
+    dq=-2*alpha*q-2*bpn
+    zero(-(da*q+alpha*dq).subs({pn:0,bpn:0})+q*q-4*alpha**2*q,
+         'the full first reaction derivative retains changing direction and magnitude')
+    B=sp.Matrix(3,3,sp.symbols('B0:9',real=True))
+    w=sp.Matrix(sp.symbols('w0:3',real=True))
+    P=sp.Matrix(3,3,sp.symbols('P0:9',real=True));sigma=B*w
+    dg=sigma.dot(B*w)+w.dot((-B*B-P)*w)+w.dot(B*sigma)
+    zero(dg-sigma.dot(sigma)+w.dot(P*w),
+         'the actual Euler material derivative of stretching retains its pressure')
+    row=sp.Matrix(sp.symbols('r0:3',real=True))
+    delta=sp.symbols('delta',positive=True)
+    soft=w.dot(w)+delta;current=w.dot(B*w)/soft
+    direct_alpha=dg/soft-2*w.dot(B*w)*w.dot(sigma)/soft**2
+    zero(direct_alpha-sigma.dot(sigma)/soft+2*current**2+w.dot(P*w)/soft,
+         'the complete current-direction rate follows from the full gradient and curl equations')
+    zero((-B*B-P)*w+B*sigma+P*w,
+         'the unnormalized stretching vector retains only its actual pressure force in Euler')
+    zero(row.dot(row)-row.dot(w)**2/(w.dot(w)+delta)
+         -(delta*row.dot(row)+row.cross(w).dot(row.cross(w)))/(w.dot(w)+delta),
+         'the complementary gradient stock is nonnegative with the same regularizer')
+    a,b,c=sp.symbols('a b c',real=True)
+    L=a*a+b*b+c*c;pair=a*a*b*b+a*a*c*c+b*b*c*c;s=L+delta;d=a*b*c
+    density=pair/s;al=3*d/s;pressure_density=6*d*d/s
+    zero(s*s-12*pair-(delta-L)*(delta+3*L)
+         -2*((a*a-b*b)**2+(b*b-c*c)**2+(c*c-a*a)**2),
+         'the curvature gain is nonnegative whenever the original delta dominates L')
+    second_density=-2*density**2+8*al**2*density-2*pressure_density
+    bound=-2*density**2-pressure_density
+    zero(bound-second_density-6*d*d*(s*s-12*pair)/s**3,
+         'the complete spatial curvature is bounded after the exact joint pressure identity')
+    lam,nu=sp.symbols('lam nu',positive=True)
+    zero((-nu*lam*sp.diff(lam**4*pair/(lam*lam*L+delta),lam)).subs(lam,1)
+         +2*nu*density*(1+delta/s),'the initial equal-frequency heat cost is retained')
+    U=[harmonic(k) for k in [(0,1,0),(0,0,1),(1,0,0)]]
+    jets,pure_pressures=velocity_time_jets(U,Q(0),2)
+    W=[f.curl(v) for v in jets]
+    z0=sp.Rational(str(pm.mean(f.dot(W[0],W[0]))))
+    z1=2*sp.Rational(str(pm.mean(f.dot(W[0],W[1]))))
+    z2=2*sp.Rational(str(pm.mean(f.add(f.dot(W[1],W[1]),f.dot(W[0],W[2])))))
+    sig=f.matvec(f.jac(U),W[0]);mean_Q=sp.Rational(str(pm.mean(f.dot(sig,sig))))
+    sig_t=[f.add(a,b) for a,b in zip(f.matvec(f.jac(jets[1]),W[0]),f.matvec(f.jac(U),W[1]))]
+    sig_tt=[f.add(a,b,c) for a,b,c in zip(f.matvec(f.jac(jets[2]),W[0]),
+        [f.scale(2,a) for a in f.matvec(f.jac(jets[1]),W[1])],f.matvec(f.jac(U),W[2]))]
+    pressure_return=f.matvec(f.hess(pure_pressures[1]),W[0])
+    require(any(pressure_return),'the complete second material return is not pressure-free')
+    for i in range(3):
+        f.equal(f.add(sig_t[i],f.adv(U,sig[i])),{},
+                'the first material stretching tangent uses the full Eulerian derivative and transport')
+        f.equal(f.add(sig_tt[i],f.scale(2,f.adv(U,sig_t[i])),f.adv(jets[1],sig[i]),
+                      f.adv(U,f.adv(U,sig[i]))),f.scale(-1,pressure_return[i]),
+                'the entire second material stretching return keeps generated pressure and every transport term')
+    abc=f.mul(f.diff(U[0],1),f.mul(f.diff(U[1],2),f.diff(U[2],0)))
+    mean_d2=sp.Rational(str(pm.mean(f.mul(abc,abc))))
+    require((z0,z1,z2,mean_Q,mean_d2)==(sp.Rational(3,2),0,sp.Rational(3,2),sp.Rational(3,4),sp.Rational(1,8)),
+            'independent full Fourier jets fix the actual pure-parent enstrophy curvature')
+    Jlower=mean_Q/6;Jupper=mean_Q/3;Clower=mean_d2
+    Jsecond_upper=-2*Jlower**2-Clower
+    require(Jsecond_upper==-sp.Rational(5,32) and z2-Jsecond_upper==sp.Rational(53,32),
+            'strict rational complete directional depletion and complementary recharge')
+    require(4*Jupper<=1,'initial positive-viscosity complementary stock decreases')
+    fixture=[f.add(a,f.scale(Q(1,8),b)) for a,b in zip(U,jets[1])]
+    fixtureB=f.jac(fixture);fixtureP=f.hess(f.tensor_pressure(f.tensor(fixture,fixture)))
+    local_pressure_work=f.add(*(f.mul(fixtureB[i][j],fixtureP[i][j]) for i in range(3) for j in range(3)))
+    require(local_pressure_work and not pm.mean(local_pressure_work),
+            'pressure is a nonzero local flux with zero whole-torus full-gradient work; this is an algebraic fixture, not a reached state')
+    base,pressure=velocity_time_jets(U,Q(1),2)
+    doubled=[{tuple(2*j for j in k):2*c for k,c in row.items()} for row in U]
+    dilation,dilation_pressure=velocity_time_jets(doubled,Q(1),2)
+    for n in (1,2):
+        for a,b in zip(dilation[n],base[n]):
+            f.equal(a,{tuple(2*j for j in k):2**(1+2*n)*c for k,c in b.items()},
+                    'fixed-torus doubling keeps the entire unforced NS evolution, not a smaller problem')
+    f.equal(dilation_pressure[1],{tuple(2*j for j in k):16*c for k,c in pressure[1].items()},
+            'the internally generated pressure also survives the exact rescaling test')
+    return {'definitions':'J=integral|Bn|^2,Z=integral|omega|^2=integral|B|^2,K=Z-J>=0; delta fixed from original data',
+        'curvature_setting':'Euler initial derivatives; positive viscosity only through the separately stated uniform local transfer',
+        'general_odd_cyclic_family':'Z_prime0=0,Z_second0=2 integral|Bomega|^2; J_second0<=-2 integral q0^2-C_delta<=0 under delta>=sup|omega0|^2; strict if q0 is not identically zero',
+        'first_directional_rate':'J_prime0=-2 integral alpha0 q0; zero when one derivative has a sign-reversing translation',
+        'complete_curvature_identity':'J_second0/2=-integral q0^2+4 integral alpha0^2 q0-C_delta',
+        'SOS':'(delta+L)^2-12Q=(delta-L)(delta+3L)+2[(a^2-b^2)^2+(b^2-c^2)^2+(c^2-a^2)^2]',
+        'pure_data':'U=(sin y,sin z,sin x),delta=3',
+        'pure_bounds':{'J0_lower':str(Jlower),'J0_upper':str(Jupper),'C_delta_lower':str(Clower),
+            'Z_second0':str(z2),'J_second0_upper':str(Jsecond_upper),'K_second0_lower':str(z2-Jsecond_upper)},
+        'positive_viscosity_initial':'Z_prime0=-3 epsilon; J_prime0=-2 epsilon integral q0(1+delta/s0);K_prime0<=-2 epsilon',
+        'actual_positive_viscosity_consequence':'uniform local Euler/NS C2 continuity, then u_A=A V^(1/A)(At),nu=1,delta_A=3A^2: for all sufficiently large finite A, J decreases while Z,K exceed original values at one common scaled local time; K initially decreases',
+        'original_threshold_and_finite_bank':'not refuted; only no-recharge or monotone complementary-stock shortcuts fail',
+        'pressure_exchange':'pressure contributes P_b=-integral b.Pn to J half-energy and -P_b to K; integral B:P=0 by incompressibility',
+        'all_history_reserve':'J+K=Z is exactly enstrophy, not a strict reduction; its full nonlinear recharge remains unpaid',
+        'new_critical_power_gain':0,'new_Lean_proof':False,'scope':'analytic complete initial curvature and actual local viscous transfer; no infinite renewal or arbitrary-horizon payment'}
+
+
 def main():
     c,eta=sp.symbols('c eta',real=True);T3=lambda z:4*z**3-3*z
     zero(1-T3(c)**2-(1-c*c)*(4*c*c-1)**2,'Chebyshev range certificate')
@@ -183,7 +278,7 @@ def main():
     for v in U:
         f.equal({tuple(-a for a in k):c for k,c in v.items()},f.scale(-1,v),
                 'oddness fixes actual stagnation sites under PDE uniqueness')
-    print(json.dumps({'joint_first_return':joint,'data':'U=(sin y,(1/10)sin z,h(x)), h_prime=(99/100)T3(cos^3 x)+(1/100)cos x',
+    print(json.dumps({'full_joint_curvature':full_joint_curvature(),'joint_first_return':joint,'data':'U=(sin y,(1/10)sin z,h(x)), h_prime=(99/100)T3(cos^3 x)+(1/100)cos x',
        'derivative_coefficients':{str(k):str(v) for k,v in coeffs.items()},
        'heat_parent_resolvent':str(ss),'initial_pressure':0,'original_squared_L2':str(kinetic),
        'initial_gradient_determinant':'1/10','initial_global_vorticity_square':str(delta),
