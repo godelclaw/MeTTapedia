@@ -2249,6 +2249,16 @@ transition polynomial with zero endpoint derivatives through order four
 for the regional cutoff. No nonlinear Haar limit or formal cutoff
 regularity theorem is inferred.
 
+The program also checks a scalar Gaussian scaling model for the proposed
+irrelevant norm. A degree-64 polynomial has zero jets through order three
+and thermal `C4` norm below two, yet its canonically scaled Gaussian
+average, after exact vacuum and quadratic extraction, has value greater
+than fifteen. This is not a counterexample to the lattice block. It shows
+why zero jets and this response size alone do not justify contraction.
+The analytic target therefore pairs the response norm with a
+radius-weighted third/fourth cycle Taylor norm. Its actual integration
+gain and comparison to ordered link responses remain unproved.
+
 [SU2WilsonAveragedSmallFieldVariance.lean](SU2WilsonAveragedSmallFieldVariance.lean)
 proves dimension-independent nonlinear variance for the actual averaged-Haar
 posterior conditioned to its small product chart. Multivariate C2 regularity

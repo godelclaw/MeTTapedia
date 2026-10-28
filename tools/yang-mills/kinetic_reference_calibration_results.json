@@ -66,5 +66,23 @@
     ],
     "status": "Exact symbolic identities; no formal C4 gluing theorem asserted."
   },
-  "source_sha256": "95f08560ef294c3fa640779a7636e619ffc5dbee3e05f8232d1b8cb8c2b5b6fd"
+  "irrelevant_norm": {
+    "scope": "Scalar canonical Gaussian dilation; not a counterexample to the actual SU2 block.",
+    "polynomial": "256*(16/15)^30*x^4*(1-x^2)^30",
+    "degree": 64,
+    "zero_jets_through": 3,
+    "maximum_on_unit_interval": "1 at +/-1/4",
+    "thermal_radius": "p=2^128",
+    "input_norm": "sum_{k=0}^4 sup_{|z|<=p}|d^k f_p(z)|",
+    "input_norm_upper_lt": "2",
+    "noiseless_output_at_p": "16",
+    "gaussian_quadratic_extracted_output_at_p_gt": "15",
+    "growth_ratio_gt": "15/2",
+    "canonical_derivative_gains": {
+      "third": "1/4",
+      "fourth": "1/16"
+    },
+    "interpretation": "Vanishing low jets and an unweighted thermal C4 size do not alone justify contraction. Carry a radius-weighted third/fourth cycle Taylor seminorm, or prove stronger control on the actual generated family."
+  },
+  "source_sha256": "2fbd02b86012d36f5dc8e27dc6f9502cf76c3cfd9ab9e07bb7356acda781ca7c"
 }

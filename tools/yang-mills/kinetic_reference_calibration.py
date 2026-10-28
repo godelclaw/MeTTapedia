@@ -1,4 +1,4 @@
-"""Finite-torus kinetic-reference and regional-cutoff calibrations.
+"""Finite-torus kinetic-reference and regional-norm calibrations.
 
 This is exact symbolic algebra and Arb interval arithmetic, outside Lean.
 The Fourier/Cartan interpretation is analytic. No nonlinear Haar limit,
@@ -101,6 +101,61 @@ def cutoff_calibration():
     }
 
 
+def irrelevant_norm_calibration():
+    """Test whether an unweighted C4 size plus vanishing jets forces gain.
+
+    This scalar Gaussian dilation is not the actual lattice block.
+    It tests a proposed sufficient norm argument, not the SU(2) route.
+    """
+    x = sp.symbols("x")
+    coefficient = 256 * sp.Rational(16, 15) ** 30
+    polynomial = sp.Poly(coefficient * x**4 * (1 - x**2) ** 30, x)
+    expected_derivative = 4 * coefficient * x**3 * (1 - x**2) ** 29 * (1 - 16 * x**2)
+    assert sp.expand(polynomial.diff().as_expr() - expected_derivative) == 0
+    assert polynomial.eval(sp.Rational(1, 4)) == 1
+    assert all(polynomial.diff((x, k)).eval(0) == 0 for k in range(4))
+    # The derivative sign gives max f=1 on [-1,1], attained at +/-1/4.
+    # For f_p(z)=f(z/p), bound all four derivatives by coefficient L1.
+    p = sp.Integer(2) ** 128
+    derivative_budgets = [
+        sum(abs(c) for c in sp.Poly(sp.diff(polynomial.as_expr(), x, k), x).all_coeffs())
+        for k in range(1, 5)
+    ]
+    input_upper = 1 + sum(derivative_budgets[k - 1] / p**k for k in range(1, 5))
+    assert input_upper < 2
+
+    def gaussian_expectation(poly, mean):
+        shifted = sp.Poly(poly.as_expr().subs(x, x + mean), x)
+        return sum(c * sp.factorial2(k - 1) / p**k
+                   for (k,), c in shifted.terms() if k % 2 == 0)
+
+    # T f_p(z)=16 E[f_p(z/4+xi)], xi standard real Gaussian.
+    # Remove its exact constant and quadratic Taylor jets at zero.
+    output = 16 * (gaussian_expectation(polynomial, sp.Rational(1, 4))
+                   - gaussian_expectation(polynomial, 0))
+    output -= gaussian_expectation(polynomial.diff().diff(), 0) / 2
+    assert output > 15
+    return {
+        "scope": "Scalar canonical Gaussian dilation; not a counterexample to the actual SU2 block.",
+        "polynomial": "256*(16/15)^30*x^4*(1-x^2)^30",
+        "degree": polynomial.degree(),
+        "zero_jets_through": 3,
+        "maximum_on_unit_interval": "1 at +/-1/4",
+        "thermal_radius": "p=2^128",
+        "input_norm": "sum_{k=0}^4 sup_{|z|<=p}|d^k f_p(z)|",
+        "input_norm_upper_lt": "2",
+        "noiseless_output_at_p": "16",
+        "gaussian_quadratic_extracted_output_at_p_gt": "15",
+        "growth_ratio_gt": "15/2",
+        "canonical_derivative_gains": {"third": "1/4", "fourth": "1/16"},
+        "interpretation": (
+            "Vanishing low jets and an unweighted thermal C4 size do not alone "
+            "justify contraction. Carry a radius-weighted third/fourth cycle "
+            "Taylor seminorm, or prove stronger control on the actual generated family."
+        ),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path,
@@ -110,11 +165,13 @@ def main():
         "scope": "Exact symbolic and interval calculations, outside Lean; see module documentation.",
         "reference": reference_calibration(),
         "c4_cutoff": cutoff_calibration(),
+        "irrelevant_norm": irrelevant_norm_calibration(),
         "source_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
     }
     args.output.write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps({"intervals": result["reference"]["interval_checks"],
                       "cutoff_bounds": result["c4_cutoff"]["bounds_on_unit_interval"],
+                      "irrelevant_norm": result["irrelevant_norm"],
                       "status": "All exact symbolic and Arb checks passed; outside Lean."}, indent=2))
 
 
