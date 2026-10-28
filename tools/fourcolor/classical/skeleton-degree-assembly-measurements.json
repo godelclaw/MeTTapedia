@@ -168,37 +168,67 @@
       "olean_bytes": 3296
     },
     {
+      "module": "MettapediaFourColor.KempeBoundaryReflection",
+      "source_sha256": "a172b4d03c8730ede72d4958463ed51116dde4f6566ecba004444ce66d07ca12",
+      "olean_sha256": "8f2da58148680495de8bf608ac1a18dd2516142be4f540dca113cef961762f4a",
+      "olean_bytes": 1280216
+    },
+    {
+      "module": "MettapediaFourColor.KempeBoundaryReflectionAudit",
+      "source_sha256": "214eb6c27b6bb2a241a0a845329990563dc8aa610fa0080e62e95324840be766",
+      "olean_sha256": "1163db13ee53ead196fb02dfedefe303fd0c1e92e35bf565b17445be4f05c623",
+      "olean_bytes": 3304
+    },
+    {
+      "module": "MettapediaFourColor.ReflectionSkeletonInputs",
+      "source_sha256": "e5ad3cc8dbd8335729d615bae219f544cb138b07ca56d27866520007a8bd18d7",
+      "olean_sha256": "d90c349857a5075bd7bc34da75c499758e92cc145511f51e8f2d954820ad0a8e",
+      "olean_bytes": 1506008
+    },
+    {
+      "module": "MettapediaFourColor.ReflectionSkeletonRepair",
+      "source_sha256": "ba7b93f2e5d5e11547a5b02a5615029e7be48d64979f5a05914ef41d0d93bbd6",
+      "olean_sha256": "f7ef446d22224c4a32152ef8e736bd4bb3995f3034205cdcecd74f9ffe4d79f5",
+      "olean_bytes": 616256
+    },
+    {
+      "module": "MettapediaFourColor.ReflectionSkeletonRepairAudit",
+      "source_sha256": "08fb0c8bcce541c8cc2d7300ff71f07d065b64a0b4527c2d21b82e225d279dd8",
+      "olean_sha256": "3057a47befa1bd137fd765a83254133d20b168b7944993f218c1eb04fa3c87a4",
+      "olean_bytes": 3320
+    },
+    {
       "module": "MettapediaFourColor.SkeletonCatalogueResidual",
-      "source_sha256": "085ddfc2528ad3735b8544410145c0b7494a38422db4b2854f91ce12e311d50e",
-      "olean_sha256": "2d9d4a120c7953de0f33294533077594213608f6ad4be999851361a05aeb3b7e",
-      "olean_bytes": 6521216
+      "source_sha256": "a048d8e9c2877ae02037b8ebe8464af74f8840e9736817f543c50f6a5af2be90",
+      "olean_sha256": "57f8efbf209961351fe27991cf1051adcad5484ab666e9ca78ef1c637ed615c7",
+      "olean_bytes": 7943992
     },
     {
       "module": "MettapediaFourColor.SkeletonCatalogueSound",
-      "source_sha256": "d9f91183b5b6dba713f86ebdb74b298e2ead186fa6fefa1356b98522ddcf8860",
-      "olean_sha256": "cb1d4782cf64771a4e32771bba8765744188d461a39cbabecb2452037c0b2c54",
-      "olean_bytes": 600512
+      "source_sha256": "12116d227baa2ce0c4b690eb824b140681e7248baf1c78fec1da32c1037ba6b6",
+      "olean_sha256": "7862ed894b6969f6d96ae47c682770ceacd341701554fb61de33169c8c497c9b",
+      "olean_bytes": 736512
     },
     {
       "module": "MettapediaFourColor.SkeletonComplete",
-      "source_sha256": "81bc22787b98b898bb0c4f0b8c5ba95b60ff2bddee281ca92c17d5a1ab1231fb",
-      "olean_sha256": "6fd6cfbfaa45e9e54547040a130b02d17a16006a75175c50ec3166852d1ad688",
+      "source_sha256": "c6e2299a48f6ab8663fc3e894673716099101c631f02913a9c8639f8314f76d2",
+      "olean_sha256": "b95cb610650a02287168303c9e183151f078ece0fdee3dbde7b8b612508582ac",
       "olean_bytes": 35408
     },
     {
       "module": "MettapediaFourColor.SkeletonCompleteAudit",
-      "source_sha256": "1e638e0cc9166767aac30799570bc4d55dbb09e1062e944d583a116dc02a3157",
-      "olean_sha256": "b68cf0c5760a983c43ddae7c2ce39cc8727fed7db4ec67887c380777fcd5fc6c",
+      "source_sha256": "97be679b8d0fffe0d92c8e2f63c8ccef8f628101a6d7c73c0f790bc75bde2f08",
+      "olean_sha256": "0913a26090211d9bd9b2f7e52b9c049c8b033d3f728829c12fd48d5e0fbce8f8",
       "olean_bytes": 97072
     }
   ],
   "final_audit": {
     "module": "MettapediaFourColor.SkeletonCompleteAudit",
-    "source_sha256": "1e638e0cc9166767aac30799570bc4d55dbb09e1062e944d583a116dc02a3157",
+    "source_sha256": "97be679b8d0fffe0d92c8e2f63c8ccef8f628101a6d7c73c0f790bc75bde2f08",
     "exit_code": 0,
-    "frontend_wall_seconds": 51.079,
+    "frontend_wall_seconds": 48.637,
     "olean_bytes": 97072,
-    "olean_sha256": "b68cf0c5760a983c43ddae7c2ce39cc8727fed7db4ec67887c380777fcd5fc6c"
+    "olean_sha256": "0913a26090211d9bd9b2f7e52b9c049c8b033d3f728829c12fd48d5e0fbce8f8"
   },
   "native_core_audit_roots": 11,
   "native_core_audit_declarations": 15929,
@@ -212,21 +242,25 @@
     "FourColor.SkeletonComplete.supported_source_sweep"
   ],
   "baseline_original_certificates": 628,
-  "retained_original_certificates": 581,
+  "retained_original_certificates": 573,
   "removed_original_certificate_roots": [
+    "FourColor.Bulk.Cfg017.reducible",
     "FourColor.Bulk.Cfg021.reducible",
+    "FourColor.Bulk.Cfg050.reducible",
     "FourColor.Bulk.Hyb051.reducible",
     "FourColor.Bulk.Cfg053.reducible",
     "FourColor.Bulk.Cfg056.reducible",
     "FourColor.Bulk.Cfg057.reducible",
     "FourColor.Bulk.Hyb079.reducible",
     "FourColor.Bulk.Cfg080.reducible",
+    "FourColor.Bulk.Cfg083.reducible",
     "FourColor.Bulk.Cfg085.reducible",
     "FourColor.Bulk.Cfg102.reducible",
     "FourColor.Bulk.Cfg120.reducible",
     "FourColor.Bulk.Cfg121.reducible",
     "FourColor.Bulk.Cfg125.reducible",
     "FourColor.Bulk.Cfg146.reducible",
+    "FourColor.Bulk.Cfg147.reducible",
     "FourColor.Bulk.Cfg148.reducible",
     "FourColor.Bulk.Cfg150.reducible",
     "FourColor.Bulk.Cfg152.reducible",
@@ -235,22 +269,26 @@
     "FourColor.Bulk.Cfg157.reducible",
     "FourColor.Bulk.Cfg177.reducible",
     "FourColor.Bulk.Hyb181.reducible",
+    "FourColor.Bulk.Cfg190.reducible",
     "FourColor.Bulk.Hyb191.reducible",
     "FourColor.Bulk.Cfg243.reducible",
     "FourColor.Bulk.Cfg244.reducible",
     "FourColor.Bulk.Cfg246.reducible",
     "FourColor.Bulk.Cfg251.reducible",
     "FourColor.Bulk.Cfg328.reducible",
+    "FourColor.Bulk.Cfg334.reducible",
     "FourColor.Bulk.Hyb335.reducible",
     "FourColor.Bulk.Cfg336.reducible",
     "FourColor.Bulk.Cfg341.reducible",
     "FourColor.Bulk.Cfg360.reducible",
     "FourColor.Bulk.Cfg365.reducible",
+    "FourColor.Bulk.Cfg369.reducible",
     "FourColor.Bulk.Cfg401.reducible",
     "FourColor.Bulk.Cfg404.reducible",
     "FourColor.Bulk.Cfg413.reducible",
     "FourColor.Bulk.Cfg414.reducible",
     "FourColor.Bulk.Cfg415.reducible",
+    "FourColor.Bulk.Cfg417.reducible",
     "FourColor.Bulk.Cfg420.reducible",
     "FourColor.Bulk.Cfg429.reducible",
     "FourColor.Bulk.Cfg430.reducible",
@@ -264,10 +302,10 @@
   ],
   "new_original_certificate_roots": [],
   "complete_dependency_declarations": [
-    218680,
-    222149,
-    215955,
-    215119
+    219055,
+    222524,
+    216330,
+    215494
   ],
   "coverage_entries": 633,
   "published_rules": 32,
@@ -276,19 +314,23 @@
   "kernel_seconds_saved_credited": 0,
   "certificate_bytes_saved_credited": 0,
   "sole_match_certificate_slots_fully_discharged": [
+    18,
     22,
+    51,
     52,
     54,
     57,
     58,
     80,
     81,
+    84,
     86,
     103,
     121,
     122,
     126,
     147,
+    148,
     149,
     151,
     153,
@@ -297,22 +339,26 @@
     158,
     178,
     182,
+    191,
     192,
     244,
     245,
     247,
     252,
     329,
+    335,
     336,
     337,
     342,
     361,
     366,
+    370,
     402,
     405,
     414,
     415,
     416,
+    418,
     421,
     430,
     431,
@@ -391,14 +437,13 @@
       520
     ],
     "baseline_original_certificates": 33,
-    "retained_original_certificates": 20,
+    "retained_original_certificates": 19,
     "retained_original_slots": [
       79,
       95,
       96,
       102,
       146,
-      148,
       181,
       186,
       187,
@@ -427,9 +472,10 @@
       "415": 448,
       "416": 445,
       "421": 448,
-      "430": 456
+      "430": 456,
+      "148": 455
     },
-    "qualification": "All thirteen repairs use the same boundary-triangle contraction law. This is not a minimum basis or a single-base law for all 33 members. R148 remains independent; its tested descent needs reflection of the ordered ring."
+    "qualification": "The shared triangle operation and exact reflection transport supply fourteen repairs. The nineteen retained bases are not proved minimal."
   },
   "second_skeleton_core": {
     "audit_roots": 44,
@@ -490,16 +536,13 @@
       411
     ],
     "baseline_original_certificates": 25,
-    "retained_original_certificates": 13,
+    "retained_original_certificates": 10,
     "retained_original_slots": [
-      18,
-      51,
       73,
       75,
       139,
       144,
       145,
-      335,
       340,
       357,
       358,
@@ -518,11 +561,14 @@
       "336": 357,
       "337": 358,
       "342": 358,
-      "402": 410
+      "402": 410,
+      "18": 73,
+      "51": 73,
+      "335": 410
     },
     "qualification": "R340 retains its independent repair. The inherited R358 contracts for R329 and R340 identify adjacent boundary ends and have no complete source assignment. R329 uses a different, valid contract transported from R340."
   },
-  "new_leaf_scope": "Thirty local modules checked against pinned prepared reference artifacts; not another fresh replay of all original certificates.",
+  "new_leaf_scope": "Thirty-five local modules checked against pinned prepared reference artifacts; not another fresh replay of all original certificates.",
   "third_skeleton_core": {
     "audit_roots": 30,
     "audit_declarations": 19109,
@@ -564,13 +610,11 @@
       603
     ],
     "baseline_original_certificates": 24,
-    "retained_original_certificates": 13,
+    "retained_original_certificates": 11,
     "retained_original_slots": [
-      191,
       219,
       380,
       381,
-      418,
       446,
       459,
       461,
@@ -591,9 +635,11 @@
       "578": 587,
       "582": 587,
       "598": 603,
-      "151": 219
+      "151": 219,
+      "191": 219,
+      "418": 446
     },
-    "qualification": "Ten direct one-triangle descents and one joint two-triangle descent. The latter preserves the constructed intermediate interface and uses no R191 repair certificate. Not a minimum basis or a new coverage theorem.",
+    "qualification": "Ten direct one-triangle descents, one joint two-triangle descent and two reflected descents. The joint path preserves its constructed intermediate interface and uses no R191 repair certificate. Not a minimum basis or new coverage.",
     "joint_operation_paths": {
       "151": [
         151,
@@ -655,14 +701,13 @@
       522
     ],
     "baseline_original_certificates": 22,
-    "retained_original_certificates": 16,
+    "retained_original_certificates": 15,
     "retained_original_slots": [
       257,
       259,
       260,
       281,
       365,
-      370,
       382,
       428,
       429,
@@ -680,7 +725,8 @@
       "245": 260,
       "252": 281,
       "432": 467,
-      "434": 469
+      "434": 469,
+      "370": 468
     },
     "qualification": "The same boundary-triangle law with complete native maps, cyclic rings, full selected contracts and independently validated smaller quotients. Not a minimum basis or new coverage."
   },
@@ -719,9 +765,8 @@
       266
     ],
     "baseline_original_certificates": 20,
-    "retained_original_certificates": 15,
+    "retained_original_certificates": 14,
     "retained_original_slots": [
-      84,
       85,
       130,
       159,
@@ -742,9 +787,50 @@
       "154": 201,
       "157": 197,
       "158": 266,
-      "247": 266
+      "247": 266,
+      "84": 197
     },
     "qualification": "The same boundary-triangle law with complete native maps, cyclic rings, full selected contracts and independently validated smaller quotients. Not a minimum basis or new coverage."
   },
-  "native_geometry_table_count": 78
+  "native_geometry_table_count": 88,
+  "shared_repair_scheme_roots": [
+    "FourColor.BoundaryTriangleContractRepair.descent"
+  ],
+  "shared_interface_transport_roots": [
+    "FourColor.BoundaryTriangleContractRepair.transport",
+    "FourColor.KempeBoundaryReflection.transport_reverse"
+  ],
+  "reflection_core": {
+    "audit_roots": 5,
+    "audit_declarations": 4057,
+    "original_certificate_roots": [],
+    "uniform_in_word_length_and_matching_depth": true,
+    "matching_language": "Exact signed noncrossing chord forest, with all joint responses retained; not a finite-state observer."
+  },
+  "reflection_native_core": {
+    "audit_roots": 24,
+    "audit_declarations": 19882,
+    "original_certificate_roots": [
+      "FourColor.Bulk.Hyb072.reducible",
+      "FourColor.Bulk.Hyb196.reducible",
+      "FourColor.Bulk.Hyb218.reducible",
+      "FourColor.Bulk.Cfg409.reducible",
+      "FourColor.Bulk.Hyb445.reducible",
+      "FourColor.Bulk.Cfg454.reducible",
+      "FourColor.Bulk.Hyb467.reducible"
+    ],
+    "lower_to_base": {
+      "18": 73,
+      "51": 73,
+      "84": 197,
+      "148": 455,
+      "191": 219,
+      "335": 410,
+      "370": 468,
+      "418": 446
+    },
+    "first_residual_range_rebuilt_without_R018": true,
+    "quotient_validity_checked": true,
+    "new_colouring_tables": 0
+  }
 }

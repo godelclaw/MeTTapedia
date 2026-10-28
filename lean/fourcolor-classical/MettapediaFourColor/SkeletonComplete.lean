@@ -12,7 +12,7 @@ All 633 coverage entries, 32 rules and the existing wheel and diamond
 replacements remain. R080 now shares R095's contraction certificate through
 boundary-triangle descent. R405, R415 and R421 share R448's contract
 through two independently deletable ears. Five skeleton classes share native base
-contractions by the same law; 581 original certificates remain.
+contractions by the same law; 573 original certificates remain.
 An exact dependency comparison checks this count separately.
 
 The classical mathematics is due to Robertson, Sanders, Seymour and Thomas,

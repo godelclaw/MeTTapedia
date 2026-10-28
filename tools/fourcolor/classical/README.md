@@ -1,11 +1,11 @@
 # Classical Four Colour sources and compression baseline
 
 The current [skeleton-degree assembly](../../../lean/fourcolor-classical/MettapediaFourColor/SkeletonComplete.lean)
-is unconditional and uses **581 original configuration certificates**.
-Forty-seven configurations now share retained base repairs through one
+is unconditional and uses **573 original configuration certificates**.
+Fifty-five configurations now share retained base repairs through one
 boundary-triangle law. The five aligned classes contain 124 members and
-retain 77 original certificates. Their respective sizes are 33, 25, 24,
-22 and 20; their retained bases number 20, 13, 13, 16 and 15. The existing wheel and
+retain 69 original certificates. Their respective sizes are 33, 25, 24,
+22 and 20; their retained bases number 19, 10, 11, 15 and 14. The existing wheel and
 four diamond replacements remain. The
 [audit and measurements](skeleton-degree-assembly-measurements.json) record
 the exact difference from the preserved 628-certificate wheel assembly.
@@ -7757,12 +7757,12 @@ python3 tools/fourcolor/classical/measure_strip_fan_leverage.py \
 ## Prescribed-degree sharing inside an embedded skeleton
 
 The complete endpoint `FourColor.SkeletonComplete.colorable_of_planeDrawing`
-retains **633 coverage entries / 581 original certificates / 32 rules**.
+retains **633 coverage entries / 573 original certificates / 32 rules**.
 Its dependency audit compares all four complete endpoints with the preceding
-wheel assembly: exactly forty-seven original repair dependencies disappear,
+wheel assembly: exactly fifty-five original repair dependencies disappear,
 and no new original certificate enters. The five aligned skeleton classes
-retain 77 original certificates for 124 members, with one shared law supplying
-the other forty-seven. The earlier wheel assembly is retained.
+retain 69 original certificates for 124 members, with one shared law supplying
+the other fifty-five. The earlier wheel assembly is retained.
 
 The shared law is contraction repair under boundary-triangle descent.
 Deleting a boundary edge and inserting a vertex adjacent to its two ends and
@@ -7815,7 +7815,7 @@ The native consumers and retained bases are:
 | R244 | R254 |
 | R361 | R378 |
 | R405, R415, R421 | R448 |
-| R414 | R455 |
+| R148, R414 | R455 |
 | R416 | R445 |
 | R430 | R456 |
 
@@ -7832,7 +7832,7 @@ seventeen C). Native geometric recognition and joint assignments then give:
 
 | Derived member | Retained original base |
 |---|---|
-| R052 | R073 |
+| R018, R051, R052 | R073 |
 | R054, R058 | R075 |
 | R057, R337, R342 | R358 |
 | R121 | R144 |
@@ -7840,7 +7840,7 @@ seventeen C). Native geometric recognition and joint assignments then give:
 | R126 | R145 |
 | R329 | R340 |
 | R336 | R357 |
-| R402 | R410 |
+| R335, R402 | R410 |
 
 The contraction still needs a valid smaller quotient. The initially proposed
 inheritance from R358 to R329 and R340 selects both sides of a triangle:
@@ -7853,13 +7853,14 @@ its original repair, and R329 uses a different valid contract from R340.
 A third skeleton, anchored by R103, uses the same law. All 24 published
 RSST claims replay unchanged (eight D, sixteen C), and every proposed
 lower contract was screened before the full map bridges were built.
-Five retained parents with single-edge contractions serve eleven native members:
+Six retained parents with single-edge contractions serve thirteen native members:
 
 | Derived member | Retained original base |
 |---|---|
-| R103, R151, R182, R192 | R219 |
+| R103, R151, R182, R191, R192 | R219 |
 | R366, R577 | R585 |
 | R431, R598 | R603 |
+| R418 | R446 |
 | R572 | R580 |
 | R578, R582 | R587 |
 
@@ -7870,7 +7871,8 @@ Resetting it to the intermediate catalogue presentation would reverse its
 orientation. Keeping it gives a cyclic alignment with R219 and a repair of
 R151 using only R219's original certificate. The dedicated dependency audit
 excludes both the original R151 repair and the intermediate R191 repair.
-R191 still retains its own certificate for its separate occurrence obligations.
+R191 now has a separate reflected descent to R219; its original repair is
+also absent from the complete assembly.
 
 The same law serves the two remaining large skeletons. Their 22 and 20
 published RSST checks replay unchanged (respectively two D/twenty C and
@@ -7881,22 +7883,38 @@ contract decoder before the complete field bridge is used.
 |---|---|---|
 | R153 | R153, R245 | R260 |
 | R153 | R178, R252 | R281 |
+| R153 | R370 | R468 |
 | R153 | R432 | R467 |
 | R153 | R434 | R469 |
 | R084 | R086, R154 | R201 |
-| R084 | R157 | R197 |
+| R084 | R084, R157 | R197 |
 | R084 | R158, R247 | R266 |
 
-These are eleven further applications of the existing operation, including
+These thirteen applications of the existing operation include
 three- and four-edge joint contracts. They introduce no new repair scheme
 or table of colouring answers. The final occurrence proof supplies the same
 planar smaller maps and strict dart descent as before.
 
-R148 also retains its original certificate: the proposed descent reverses
-its ordered ring, and the required reflection transport is not supplied here.
-The retained sets of 20, 13, 13, 16 and 15 certificates are not proved minimal.
+Reflection is a proved transport, rather than an assumption that an exterior
+is symmetric. A signed chord forest parses any matching chromogram.
+Reversing its concatenations and nested chords gives exactly the reversed
+matching language, retaining every possible joint answer at arbitrary depth.
+Consequently reflection preserves a complete Kempe-closed exterior relation.
+Vertex-ring reversal also rotates the edge trace by one; that rotation is
+included in the graph and contracted-assignment transport.
+
+The reflection core uses no original repair certificate. It supplies eight
+native descents: R018/R051 from R073, R084 from R197, R148 from R455,
+R191 from R219, R335 from R410, R370 from R468, and R418 from R446.
+The first residual interval was rebuilt without R018; simply bypassing its
+occurrence would leave its old certificate hidden in the bundled lemma.
+All four complete endpoint audits confirm the exact dependency removal.
+
+The retained sets of 19, 10, 11, 15 and 14 certificates are not proved minimal.
 Unrestricted coordinate monotonicity, a single base per skeleton, and the
-uniform capped-strip law remain unproved.
+uniform capped-strip law remain unproved. The shared repair primitive is
+boundary-triangle descent; reflection supplies its ordered-interface
+transport. Finite native map and quotient-validity checks remain explicit.
 
 The [native assembly receipt](skeleton-degree-assembly-measurements.json)
 records the checked sources and artifacts. The new leaves and endpoint
@@ -7925,5 +7943,7 @@ python3 tools/fourcolor/classical/replay_family.py \
     JointTriangleInputs JointTriangleRepair JointTriangleRepairAudit \
     SkeletonFourthInputs SkeletonFourthRepair SkeletonFourthRepairAudit \
     SkeletonFifthInputs SkeletonFifthRepair SkeletonFifthRepairAudit \
+    KempeBoundaryReflection KempeBoundaryReflectionAudit \
+    ReflectionSkeletonInputs ReflectionSkeletonRepair ReflectionSkeletonRepairAudit \
     SkeletonCatalogueResidual SkeletonCatalogueSound SkeletonComplete SkeletonCompleteAudit
 ```
