@@ -2040,6 +2040,28 @@ actual primitive Wilson chart potential including its Haar Jacobian.
 Its extension to generated actions and the full-law source and bad-region
 normalizers remain separate obligations.
 
+[WilsonConditionalFluctuations.lean](WilsonConditionalFluctuations.lean)
+uses this actual center to bound positive quadratic fluctuation sources.
+Write `W=49*exponentialVolumeBound 4 (2*eta)`. On the fixed regular chart,
+at the same threshold and for every selected root set `T`,
+`0<=epsilon<=g/8` gives
+
+```
+log integral exp(-H + epsilon*beta*sum_(i in T) norm(A_i-b_i)^2)
+  - log integral exp(-H) <= (36*W/g)*epsilon*card(T).
+```
+
+Both integrals use the actual normalized-kernel/Haar Hamiltonian `H` and
+the same chart. The rate and entropy constant precede `p`, coupling,
+volume and retained fields. The reusable
+[compact Gibbs localization](../../ProbabilityTheory/CompactGibbsLocalization.lean)
+proves an exact inward-compression inequality; its Jacobian charges the
+trace of localized coordinate weights and retains the boundary as an
+inequality. Weighted coercivity then gives normalized local second
+moments and the selected-set source bound. This concerns fluctuations
+about the conditional minimum. Physical curvature sources, their minimum
+shift, generated actions and the sourced chart complement remain unpaid.
+
 [WilsonPhysicalConvexity.lean](WilsonPhysicalConvexity.lean) checks the
 convexity premise against actual four-dimensional Wilson fields. Put
 `U0(x,t)=exp(I*(a+t*h(x2)))`, `U1(x,t)=exp(J*(a-t*h(x2)))` and
