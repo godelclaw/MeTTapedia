@@ -137,6 +137,20 @@ new velocity and pressure modes must be priced at subsequent returns.
 These are analytic results with exact algebraic enclosures, not new Lean
 proofs or an arbitrary-data payment.
 
+The [unequal-scale pressure test](labs/README.md#unequal-scales-and-failure-of-a-free-pressure-price)
+shows that the fraction does not extend uniformly to different parent
+frequencies. The family `(sin y,k^(-1)sin(kz),(127/16)sin x)` has uniformly
+bounded energy and first derivatives, yet its leading pressure ratio
+exceeds one for every integer `k>=4`. For `k=4`, positive viscosity and
+the default original regularizer `delta=T0^(-2)`, exact rational bounds
+put the **complete** initial bill between `4.23` and `4.24` times the
+retained dissipation. Actual local NS and Taylor continuity transfer this
+to a short unforced interval. Thus every free fraction below one fails
+for some admissible data. A nonzero allowance from the full original
+datum remains possible; higher initial derivatives grow across this
+family. Neither unbounded renewal nor a reached state of the preceding
+equal-frequency history is established.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial

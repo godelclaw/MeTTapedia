@@ -89397,3 +89397,168 @@ are analytic; the scripts check finite algebra and rational enclosures.
 python3 lean/navier-stokes/labs/joint_cycle_pressure_price.py
 python3 lean/navier-stokes/labs/joint_cycle_first_return.py
 ~~~
+
+## Unequal scales and failure of a free pressure price
+
+[`joint_scale_pressure.py`](joint_scale_pressure.py) tests the frequency
+extension of CP2 before that identity can be used at later generated
+scales. [`joint_scale_first_return.py`](joint_scale_first_return.py)
+retains the complete finite-normalization coefficients of JD6 and JD5.
+The same stock, original heat reference, signed correlation and banks
+remain in use. The result refutes their free price, not JD8 with a
+nonzero original allowance.
+
+### Actual unequal-frequency pressure jets
+
+On the torus of period `2pi`, with normalized spatial mean, take
+
+~~~text
+U=(a sin y,b sin(kz),c sin x), a,b,c>0, integer k>=1,
+h(t)=(a exp(-nu t)sin y,b exp(-nu k^2 t)sin(kz),
+                                      c exp(-nu t)sin x).
+~~~
+
+Both the initial canonical pressure and the pressure of h are zero.
+The original nonlinear tangent source `k_h` of JD4 is nevertheless
+nonzero: `k_h(t)=exp(-nu(k^2+2)t)k_h(0)` and `K k_h(0)=Q1`.
+Confusing this source with the reference pressure would remove a real
+term from the history equation.
+
+Writing `sx=sin x`, `cy=cos y`, and similarly for the other phases, the
+complete pressure derivatives of the actual NS solution are
+
+~~~text
+p1=-6abc k cx cy cz/(k^2+2),
+p2=p2E-2nu(k^2+2)p1,
+p2E=-12abc^2 k^2(k^2+1) sx cx cy sz/[(k^2+2)(k^2+5)]
+     -12a^2bc k(k^2+1) sx sy cy cz/[(k^2+2)(k^2+5)]
+     -24ab^2c k cx sy sz cz/[(k^2+2)(4k^2+2)].                (SP1)
+~~~
+
+Here sz and cz mean `sin(kz)` and `cos(kz)`. The symbolic checker
+verifies both full Poisson equations using the actual velocity jets,
+including viscosity. With `Q1=Hess p1`, the first active pressure source
+is
+
+~~~text
+M1=Hess p2+U.grad Q1-nu Delta Q1+nu(k^2+2)Q1
+  =Hess p2E+U.grad Q1.                                      (SP2)
+~~~
+
+This particular viscosity cancellation uses the correct unequal heat
+rates. It does not remove direction diffusion, mixed spatial products
+or viscosity from the full first-return bill. The pressure transport
+commutator is retained and is nonzero in the finite example below.
+
+### A family with a fixed original first-derivative bound
+
+Use the definitions of p, q, j, `P_A`, `P_B` and G in CP2, with the
+actual unequal-frequency fields from SP1--SP2. Set
+
+~~~text
+U_k=(sin y,k^(-1)sin(kz),(127/16)sin x),
+M0=||grad U_k||F,infinity=129/16,
+<|U_k|^2>=[1+k^(-2)+(127/16)^2]/2 <= (129/16)^2/2.           (SP3)
+~~~
+
+Thus the velocity and its first derivatives are uniformly bounded.
+Higher derivatives are not: the second z derivative of the second
+component has amplitude k. For `H=1`, the original clock `T0=16/145`
+and the default `delta=T0^(-2)` are the same for all k.
+
+Exact phase integration gives `<P_B>=0`. With
+
+~~~text
+A(k)=1535569286k^8-924393409k^6+8633256164k^4
+                                      +4858136019k^2+15729600,
+C(k)=19203200k^4+1328249989k^2+1632109830,
+R(k)=<P_A>/G=2(k^2+2)A(k)/[3k^2(k^2+5)(2k^2+1)C(k)],
+R(4)=1376897400110/356768320293>1,
+lim_(k->infinity) R(k)=767784643/28804800.                    (SP4)
+~~~
+
+In fact `R(k)>1` for every integer `k>=4`. After putting
+`x=k^2-16`, the numerator of `R(k)-1`, with the positive denominator
+displayed in SP4, has coefficients in descending order
+
+~~~text
+2955919372, 232163834552, 7250987801083,
+112488687979701, 866050971957522, 2644174574885664.
+~~~
+
+Every coefficient is positive. This proves the entire frequency family,
+rather than testing a finite list. Its ratio tends to a finite limit;
+no unbounded ratio is claimed. The T0-squared cancellation survives, but
+the common-frequency fraction 20/33 does not extend across these scales.
+Changing only the positive scalar T0 cannot change the leading ratio.
+This is a leading pressure-coefficient statement; it does not yet price
+finite delta or the complete viscous source.
+
+### A complete finite example at positive viscosity
+
+For a finite actual example fix
+
+~~~text
+u0=(sin y,(1/4)sin(4z),(127/16)sin x),
+nu=1/65536, H=1, T0=16/145, delta=21025/256=T0^(-2).
+~~~
+
+Use all the CP5 coefficients, with M1 from SP2. The canonical pressure
+has eight first-derivative outputs and 32 second-derivative outputs.
+The squared L2 norm of its transport commutator is exactly
+`81166369925/3784704`. An independent reconstruction from
+`K F_delta,1+[U.grad,K]r1` agrees with the complete pressure jets. The
+finite rational calculation also agrees with SP4's leading ratio.
+
+The inverse powers of `m=sqrt(delta+g)`, `g=|curl u0|^2`, are enclosed
+without numerical quadrature. Put
+
+~~~text
+Gmax=(129/16)^2, c_delta=delta+Gmax/2,
+r=(g-Gmax/2)/c_delta, rmax=Gmax/(2delta+Gmax)=16641/58691<1.
+~~~
+
+The Fourier coefficient l1 norm of r equals rmax. For each numerator P
+at denominator power `(delta+g)^i`, `i=1,2,3,4`, its mean is enclosed by
+
+~~~text
+c_delta^(-i) sum_(j=0)^20 (-1)^j binom(i+j-1,j)<P r^j>,
+error <= ||P||Fourier-l1 c_delta^(-i)
+  [(1-rmax)^(-i)-sum_(j=0)^20 binom(i+j-1,j)rmax^j].          (SP5)
+~~~
+
+The entire infinite remainder is included. Products, Fourier means and
+errors are rational. The bounds on the **complete** coefficients satisfy
+
+~~~text
+rho(t)=rho2 t^2+o(t^2), Diss(t)=D2 t^2+o(t^2),
+423/100 < rho2/D2 < 424/100, D2>0.                           (SP6)
+~~~
+
+Smooth local NS and Taylor continuity therefore give a positive actual
+interval on which `rho(t)>4Diss(t)`. Every shorter prefix preserves this
+strict inequality after multiplication by the original positive beta
+and integration. Its length may depend on the full datum; it is not
+asserted to reach H. This transfer is an analytic PDE argument, not a
+closed Fourier-mode evolution or a new Lean theorem.
+
+SP6 refutes `B_active=0` in JD8 for **every** fraction below one, at the
+displayed original regularizer. It does not refute a finite nonzero
+full-datum allowance, another datum-dependent regularizer, an arbitrary
+larger vorticity threshold or regularity. The known-bank term in JD7
+remains available; an increase of V is not asserted. Each datum has
+finite prepared resources, and their higher derivatives vary with k.
+No uniform lower bound on the duration or integrated size of the bursts
+has been proved across that family.
+
+These are admissible independent initial data. They are not proved
+reached from the preceding equal-frequency datum. The remaining history
+question is whether renewed creation of such scale-separated pressure
+correlations can be paid by one finite original allowance, retaining
+all generated modes and the resources already spent. Iterating CP2 on
+three fitted parent amplitudes does not answer that question.
+
+~~~sh
+python3 lean/navier-stokes/labs/joint_scale_pressure.py
+python3 lean/navier-stokes/labs/joint_scale_first_return.py
+~~~

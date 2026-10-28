@@ -68,8 +68,8 @@ def original_fields():
     return U,B,w,D1,H1,M1,{'first_pressure_outputs':len(P1),'second_pressure_outputs':len(P2),
                           'nonlinear_outputs':[len(v) for v in N],'commutator_squared_norm':str(comm_norm)}
 
-def coefficient(nu,fields):
-    U,B,w,D1,Q1,M1,_=fields;T=Q(1,52);g=f.dot(w,w)
+def coefficient(nu,fields,T=Q(1,52)):
+    U,B,w,D1,Q1,M1,_=fields;g=f.dot(w,w)
     n=[{1:z} for z in w];nmat=outer(n,n);B,D1,Q1,M1=map(rm,(B,D1,Q1,M1))
     s=mv(D1,n);p=mm(Q1,nmat);R=outer(s,n);W=ma(R,ms(T,p))
     dn=[dv(n,j,g) for j in range(3)]
