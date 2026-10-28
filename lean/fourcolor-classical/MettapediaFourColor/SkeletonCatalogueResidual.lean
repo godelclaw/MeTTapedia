@@ -7,7 +7,7 @@ import MettapediaFourColor.SkeletonAlignedRepair
 
 R019 uses the existing uniform wheel exclusion. R080 inherits R095's
 contraction proof through an actual boundary-triangle descent.
-The seven skeleton classes use shared native alternate contracts in the
+The eight skeleton classes use shared native alternate contracts in the
 occurrence consumer. All other residual certificates and the four existing
 diamond replacements remain.
 The classical reference mathematics is due to Robertson, Sanders, Seymour
@@ -69,14 +69,16 @@ theorem configuration246 : ReducibleInRange 245 246 theConfigs := by
 
 
 
+
 /-- Native alternate contracts occupy these unchanged catalogue slots. -/
 def alternateSlots : List ℕ :=
-  [16, 17, 21, 50, 51, 52, 53, 55, 56, 57, 60, 80,
-   83, 85, 100, 102, 112, 117, 118, 119, 120, 121, 123, 125,
-   146, 147, 148, 150, 152, 153, 156, 157, 177, 181, 190, 191,
-   243, 244, 246, 251, 328, 334, 335, 336, 341, 360, 361, 365,
-   369, 376, 401, 404, 412, 413, 414, 415, 417, 419, 420, 429,
-   430, 431, 433, 555, 571, 576, 577, 581, 597]
+  [16, 17, 21, 48, 49, 50, 51, 52, 53, 55, 56, 57,
+   60, 80, 83, 85, 100, 102, 112, 117, 118, 119, 120, 121,
+   123, 124, 125, 146, 147, 148, 150, 152, 153, 156, 157, 177,
+   181, 190, 191, 243, 244, 246, 251, 328, 334, 335, 336, 337,
+   341, 360, 361, 365, 369, 376, 401, 402, 404, 412, 413, 414,
+   415, 417, 419, 420, 429, 430, 431, 433, 555, 571, 576, 577,
+   581, 597]
 
 /-- Retained independent repairs in this interval. -/
 theorem retained_19_21 : ReducibleInRange 19 21 theConfigs :=
@@ -85,7 +87,7 @@ theorem retained_19_21 : ReducibleInRange 19 21 theConfigs :=
     Bulk.Cfg020.reducible)
 
 /-- Retained independent repairs in this interval. -/
-theorem retained_22_50 : ReducibleInRange 22 50 theConfigs :=
+theorem retained_22_48 : ReducibleInRange 22 48 theConfigs :=
   (cat_reducible_range
     (cat_reducible_range
       (cat_reducible_range
@@ -95,52 +97,48 @@ theorem retained_22_50 : ReducibleInRange 22 50 theConfigs :=
             Bulk.Cfg023.reducible
             Bulk.Cfg024.reducible))
         (cat_reducible_range
+          Bulk.Cfg025.reducible
           (cat_reducible_range
-            Bulk.Cfg025.reducible
-            Bulk.Cfg026.reducible)
-          (cat_reducible_range
-            Bulk.Cfg027.reducible
-            Bulk.Cfg028.reducible)))
+            Bulk.Cfg026.reducible
+            Bulk.Cfg027.reducible)))
       (cat_reducible_range
         (cat_reducible_range
-          Bulk.Cfg029.reducible
+          Bulk.Cfg028.reducible
           (cat_reducible_range
-            Bulk.Cfg030.reducible
-            Bulk.Cfg031.reducible))
+            Bulk.Cfg029.reducible
+            Bulk.Cfg030.reducible))
         (cat_reducible_range
           (cat_reducible_range
-            Bulk.Cfg032.reducible
-            Bulk.Hyb033.reducible)
+            Bulk.Cfg031.reducible
+            Bulk.Cfg032.reducible)
           (cat_reducible_range
-            Bulk.Cfg034.reducible
-            Bulk.Cfg035.reducible))))
+            Bulk.Hyb033.reducible
+            Bulk.Cfg034.reducible))))
     (cat_reducible_range
       (cat_reducible_range
         (cat_reducible_range
-          Bulk.Cfg036.reducible
+          Bulk.Cfg035.reducible
           (cat_reducible_range
-            Bulk.Cfg037.reducible
-            Bulk.Cfg038.reducible))
+            Bulk.Cfg036.reducible
+            Bulk.Cfg037.reducible))
         (cat_reducible_range
+          Bulk.Cfg038.reducible
           (cat_reducible_range
             Bulk.Cfg039.reducible
-            Bulk.Cfg040.reducible)
-          (cat_reducible_range
-            Bulk.Cfg041.reducible
-            Bulk.Cfg042.reducible)))
+            Bulk.Cfg040.reducible)))
       (cat_reducible_range
         (cat_reducible_range
-          Bulk.Cfg043.reducible
+          Bulk.Cfg041.reducible
           (cat_reducible_range
-            Bulk.Cfg044.reducible
-            Bulk.Cfg045.reducible))
+            Bulk.Cfg042.reducible
+            Bulk.Cfg043.reducible))
         (cat_reducible_range
           (cat_reducible_range
-            Bulk.Cfg046.reducible
-            Bulk.Cfg047.reducible)
+            Bulk.Cfg044.reducible
+            Bulk.Cfg045.reducible)
           (cat_reducible_range
-            Bulk.Cfg048.reducible
-            Bulk.Cfg049.reducible)))))
+            Bulk.Cfg046.reducible
+            Bulk.Cfg047.reducible)))))
 
 /-- Retained independent repairs in this interval. -/
 theorem retained_54_55 : ReducibleInRange 54 55 theConfigs :=
@@ -269,10 +267,6 @@ theorem retained_113_117 : ReducibleInRange 113 117 theConfigs :=
 /-- Retained independent repairs in this interval. -/
 theorem retained_122_123 : ReducibleInRange 122 123 theConfigs :=
   Bulk.Cfg122.reducible
-
-/-- Retained independent repairs in this interval. -/
-theorem retained_124_125 : ReducibleInRange 124 125 theConfigs :=
-  Bulk.Cfg124.reducible
 
 /-- Retained independent repairs in this interval. -/
 theorem retained_126_146 : ReducibleInRange 126 146 theConfigs :=
@@ -525,11 +519,9 @@ theorem retained_329_334 : ReducibleInRange 329 334 theConfigs :=
         Bulk.Cfg333.reducible)))
 
 /-- Retained independent repairs in this interval. -/
-theorem retained_337_341 : ReducibleInRange 337 341 theConfigs :=
+theorem retained_338_341 : ReducibleInRange 338 341 theConfigs :=
   (cat_reducible_range
-    (cat_reducible_range
-      Bulk.Cfg337.reducible
-      Bulk.Hyb338.reducible)
+    Bulk.Hyb338.reducible
     (cat_reducible_range
       Bulk.Cfg339.reducible
       Bulk.Cfg340.reducible))
@@ -653,10 +645,8 @@ theorem retained_377_401 : ReducibleInRange 377 401 theConfigs :=
             Bulk.Cfg400.reducible)))))
 
 /-- Retained independent repairs in this interval. -/
-theorem retained_402_404 : ReducibleInRange 402 404 theConfigs :=
-  (cat_reducible_range
-    Bulk.Cfg402.reducible
-    Bulk.Cfg403.reducible)
+theorem retained_403_404 : ReducibleInRange 403 404 theConfigs :=
+  Bulk.Cfg403.reducible
 
 /-- Retained independent repairs in this interval. -/
 theorem retained_405_412 : ReducibleInRange 405 412 theConfigs :=
@@ -885,25 +875,26 @@ theorem retained_598_633 : ReducibleInRange 598 633 theConfigs :=
 /-- Native shared-repair slots are supplied by the occurrence consumer. -/
 theorem reducible (i : ℕ) (bound : i < 633) (wheel : i ≠ 18)
     (alternate : i ∉ alternateSlots) : CfReducible (getElem! theConfigs i) := by
-  have excluded : i ≠ 16 ∧ i ≠ 17 ∧ i ≠ 21 ∧ i ≠ 50 ∧ i ≠ 51 ∧ i ≠ 52 ∧
-      i ≠ 53 ∧ i ≠ 55 ∧ i ≠ 56 ∧ i ≠ 57 ∧ i ≠ 60 ∧ i ≠ 80 ∧
-      i ≠ 83 ∧ i ≠ 85 ∧ i ≠ 100 ∧ i ≠ 102 ∧ i ≠ 112 ∧ i ≠ 117 ∧
-      i ≠ 118 ∧ i ≠ 119 ∧ i ≠ 120 ∧ i ≠ 121 ∧ i ≠ 123 ∧ i ≠ 125 ∧
-      i ≠ 146 ∧ i ≠ 147 ∧ i ≠ 148 ∧ i ≠ 150 ∧ i ≠ 152 ∧ i ≠ 153 ∧
-      i ≠ 156 ∧ i ≠ 157 ∧ i ≠ 177 ∧ i ≠ 181 ∧ i ≠ 190 ∧ i ≠ 191 ∧
-      i ≠ 243 ∧ i ≠ 244 ∧ i ≠ 246 ∧ i ≠ 251 ∧ i ≠ 328 ∧ i ≠ 334 ∧
-      i ≠ 335 ∧ i ≠ 336 ∧ i ≠ 341 ∧ i ≠ 360 ∧ i ≠ 361 ∧ i ≠ 365 ∧
-      i ≠ 369 ∧ i ≠ 376 ∧ i ≠ 401 ∧ i ≠ 404 ∧ i ≠ 412 ∧ i ≠ 413 ∧
-      i ≠ 414 ∧ i ≠ 415 ∧ i ≠ 417 ∧ i ≠ 419 ∧ i ≠ 420 ∧ i ≠ 429 ∧
-      i ≠ 430 ∧ i ≠ 431 ∧ i ≠ 433 ∧ i ≠ 555 ∧ i ≠ 571 ∧ i ≠ 576 ∧
-      i ≠ 577 ∧ i ≠ 581 ∧ i ≠ 597 := by
+  have excluded : i ≠ 16 ∧ i ≠ 17 ∧ i ≠ 21 ∧ i ≠ 48 ∧ i ≠ 49 ∧ i ≠ 50 ∧
+      i ≠ 51 ∧ i ≠ 52 ∧ i ≠ 53 ∧ i ≠ 55 ∧ i ≠ 56 ∧ i ≠ 57 ∧
+      i ≠ 60 ∧ i ≠ 80 ∧ i ≠ 83 ∧ i ≠ 85 ∧ i ≠ 100 ∧ i ≠ 102 ∧
+      i ≠ 112 ∧ i ≠ 117 ∧ i ≠ 118 ∧ i ≠ 119 ∧ i ≠ 120 ∧ i ≠ 121 ∧
+      i ≠ 123 ∧ i ≠ 124 ∧ i ≠ 125 ∧ i ≠ 146 ∧ i ≠ 147 ∧ i ≠ 148 ∧
+      i ≠ 150 ∧ i ≠ 152 ∧ i ≠ 153 ∧ i ≠ 156 ∧ i ≠ 157 ∧ i ≠ 177 ∧
+      i ≠ 181 ∧ i ≠ 190 ∧ i ≠ 191 ∧ i ≠ 243 ∧ i ≠ 244 ∧ i ≠ 246 ∧
+      i ≠ 251 ∧ i ≠ 328 ∧ i ≠ 334 ∧ i ≠ 335 ∧ i ≠ 336 ∧ i ≠ 337 ∧
+      i ≠ 341 ∧ i ≠ 360 ∧ i ≠ 361 ∧ i ≠ 365 ∧ i ≠ 369 ∧ i ≠ 376 ∧
+      i ≠ 401 ∧ i ≠ 402 ∧ i ≠ 404 ∧ i ≠ 412 ∧ i ≠ 413 ∧ i ≠ 414 ∧
+      i ≠ 415 ∧ i ≠ 417 ∧ i ≠ 419 ∧ i ≠ 420 ∧ i ≠ 429 ∧ i ≠ 430 ∧
+      i ≠ 431 ∧ i ≠ 433 ∧ i ≠ 555 ∧ i ≠ 571 ∧ i ≠ 576 ∧ i ≠ 577 ∧
+      i ≠ 581 ∧ i ≠ 597 := by
     simpa [alternateSlots] using alternate
   by_cases h0 : i < 18
   · exact before i (by omega) (by omega)
   by_cases h1 : i < 21
   · exact retained_19_21 i (by omega) h1
-  by_cases h2 : i < 50
-  · exact retained_22_50 i (by omega) h2
+  by_cases h2 : i < 48
+  · exact retained_22_48 i (by omega) h2
   by_cases h3 : i < 55
   · exact retained_54_55 i (by omega) h3
   by_cases h4 : i < 60
@@ -924,66 +915,64 @@ theorem reducible (i : ℕ) (bound : i < 633) (wheel : i ≠ 18)
   · exact retained_113_117 i (by omega) h11
   by_cases h12 : i < 123
   · exact retained_122_123 i (by omega) h12
-  by_cases h13 : i < 125
-  · exact retained_124_125 i (by omega) h13
-  by_cases h14 : i < 146
-  · exact retained_126_146 i (by omega) h14
-  by_cases h15 : i < 150
-  · exact retained_149_150 i (by omega) h15
-  by_cases h16 : i < 152
-  · exact retained_151_152 i (by omega) h16
-  by_cases h17 : i < 156
-  · exact retained_154_156 i (by omega) h17
-  by_cases h18 : i < 177
-  · exact retained_158_177 i (by omega) h18
-  by_cases h19 : i < 181
-  · exact retained_178_181 i (by omega) h19
-  by_cases h20 : i < 190
-  · exact retained_182_190 i (by omega) h20
-  by_cases h21 : i < 243
-  · exact retained_192_243 i (by omega) h21
-  by_cases h22 : i < 246
-  · exact retained_245_246 i (by omega) h22
-  by_cases h23 : i < 251
-  · exact retained_247_251 i (by omega) h23
-  by_cases h24 : i < 328
-  · exact retained_252_328 i (by omega) h24
-  by_cases h25 : i < 334
-  · exact retained_329_334 i (by omega) h25
-  by_cases h26 : i < 341
-  · exact retained_337_341 i (by omega) h26
-  by_cases h27 : i < 360
-  · exact retained_342_360 i (by omega) h27
-  by_cases h28 : i < 365
-  · exact retained_362_365 i (by omega) h28
-  by_cases h29 : i < 369
-  · exact retained_366_369 i (by omega) h29
-  by_cases h30 : i < 376
-  · exact retained_370_376 i (by omega) h30
-  by_cases h31 : i < 401
-  · exact retained_377_401 i (by omega) h31
-  by_cases h32 : i < 404
-  · exact retained_402_404 i (by omega) h32
-  by_cases h33 : i < 412
-  · exact retained_405_412 i (by omega) h33
-  by_cases h34 : i < 417
-  · exact retained_416_417 i (by omega) h34
-  by_cases h35 : i < 419
-  · exact retained_418_419 i (by omega) h35
-  by_cases h36 : i < 429
-  · exact retained_421_429 i (by omega) h36
-  by_cases h37 : i < 433
-  · exact retained_432_433 i (by omega) h37
-  by_cases h38 : i < 555
-  · exact retained_434_555 i (by omega) h38
-  by_cases h39 : i < 571
-  · exact retained_556_571 i (by omega) h39
-  by_cases h40 : i < 576
-  · exact retained_572_576 i (by omega) h40
-  by_cases h41 : i < 581
-  · exact retained_578_581 i (by omega) h41
-  by_cases h42 : i < 597
-  · exact retained_582_597 i (by omega) h42
+  by_cases h13 : i < 146
+  · exact retained_126_146 i (by omega) h13
+  by_cases h14 : i < 150
+  · exact retained_149_150 i (by omega) h14
+  by_cases h15 : i < 152
+  · exact retained_151_152 i (by omega) h15
+  by_cases h16 : i < 156
+  · exact retained_154_156 i (by omega) h16
+  by_cases h17 : i < 177
+  · exact retained_158_177 i (by omega) h17
+  by_cases h18 : i < 181
+  · exact retained_178_181 i (by omega) h18
+  by_cases h19 : i < 190
+  · exact retained_182_190 i (by omega) h19
+  by_cases h20 : i < 243
+  · exact retained_192_243 i (by omega) h20
+  by_cases h21 : i < 246
+  · exact retained_245_246 i (by omega) h21
+  by_cases h22 : i < 251
+  · exact retained_247_251 i (by omega) h22
+  by_cases h23 : i < 328
+  · exact retained_252_328 i (by omega) h23
+  by_cases h24 : i < 334
+  · exact retained_329_334 i (by omega) h24
+  by_cases h25 : i < 341
+  · exact retained_338_341 i (by omega) h25
+  by_cases h26 : i < 360
+  · exact retained_342_360 i (by omega) h26
+  by_cases h27 : i < 365
+  · exact retained_362_365 i (by omega) h27
+  by_cases h28 : i < 369
+  · exact retained_366_369 i (by omega) h28
+  by_cases h29 : i < 376
+  · exact retained_370_376 i (by omega) h29
+  by_cases h30 : i < 401
+  · exact retained_377_401 i (by omega) h30
+  by_cases h31 : i < 404
+  · exact retained_403_404 i (by omega) h31
+  by_cases h32 : i < 412
+  · exact retained_405_412 i (by omega) h32
+  by_cases h33 : i < 417
+  · exact retained_416_417 i (by omega) h33
+  by_cases h34 : i < 419
+  · exact retained_418_419 i (by omega) h34
+  by_cases h35 : i < 429
+  · exact retained_421_429 i (by omega) h35
+  by_cases h36 : i < 433
+  · exact retained_432_433 i (by omega) h36
+  by_cases h37 : i < 555
+  · exact retained_434_555 i (by omega) h37
+  by_cases h38 : i < 571
+  · exact retained_556_571 i (by omega) h38
+  by_cases h39 : i < 576
+  · exact retained_572_576 i (by omega) h39
+  by_cases h40 : i < 581
+  · exact retained_578_581 i (by omega) h40
+  by_cases h41 : i < 597
+  · exact retained_582_597 i (by omega) h41
   exact retained_598_633 i (by omega) bound
 
 end FourColor.SkeletonCatalogueResidual

@@ -252,37 +252,55 @@
       "olean_bytes": 3456
     },
     {
+      "module": "MettapediaFourColor.R049DegreeInputs",
+      "source_sha256": "84afe20cee2553d56a37c9105d3dba1af981d363a89c52f5d9b374cb1b07be35",
+      "olean_sha256": "ebed23bae3176636c81146ca66a7cd92343443616de5cab7a59ec5fe31739c4d",
+      "olean_bytes": 1088864
+    },
+    {
+      "module": "MettapediaFourColor.R049DegreeRepair",
+      "source_sha256": "d7cdb222aeff648d08dec0118ffd6cc4f5d6269efc578c878d4ebdb4465a45be",
+      "olean_sha256": "f4f58471036350bfc2c5aa679f490dbb64e2410203aee9cd682acd672501c50d",
+      "olean_bytes": 488288
+    },
+    {
+      "module": "MettapediaFourColor.R049DegreeRepairAudit",
+      "source_sha256": "b226828af2e2a8df0320eda1760bc8e09cfc3d7b568771c3c1f2c1317cc0c974",
+      "olean_sha256": "e95ae63090057e81ba95cbf5ecfdaa6832b8caf6d223b41a7f31f5fa0b348ac7",
+      "olean_bytes": 3384
+    },
+    {
       "module": "MettapediaFourColor.SkeletonCatalogueResidual",
-      "source_sha256": "2a33b5ddc16be225c472486dc621991cff4516dcec2b82fe9c4b6d043e1588fd",
-      "olean_sha256": "33c84b5d8ac1819c5c06d4000c5db990f549be76e65d1e85fdf73f7e8c7069af",
-      "olean_bytes": 10874736
+      "source_sha256": "19b9fb98c8c7fbdd981eab9679d14a71a703c57e67f19ed2de6eb7c40122107a",
+      "olean_sha256": "1e33247424846acf408378d4f2f05c884f46bd7b875fdcab0a1741b9e1efd594",
+      "olean_bytes": 11261000
     },
     {
       "module": "MettapediaFourColor.SkeletonCatalogueSound",
-      "source_sha256": "ddce361ffb42b368ea5a03dff21adc1193b3024240ba2dc97ef90087fd30e0a4",
-      "olean_sha256": "33206e7a4f12453fc7b8024c3d9e5f4e0594a2fde3ca8218bd085f03e9555c99",
-      "olean_bytes": 1024632
+      "source_sha256": "43afc44938be8fcdf155560acd99592e838db8eeba4cd9af654181c9ac3a2fca",
+      "olean_sha256": "62bd73991f52d222d8e6807c95b939917c91bf52e3d59d7a320bdd42613f0096",
+      "olean_bytes": 1130352
     },
     {
       "module": "MettapediaFourColor.SkeletonComplete",
-      "source_sha256": "db1686ef9b46a66ca3feb570e9f471b886e8b2af8fe356ed48a5dd894de0694c",
-      "olean_sha256": "b4d247a0d32edfca0f9800355cb57c2a14607d19f02156a312f14431ba6ac2d4",
+      "source_sha256": "03344a9aa2bbdc2f3c3006fff1ccf1feaf4a35eadc1ec05b5e6b629f18da1a8e",
+      "olean_sha256": "0b3b2311084fad26e7dc8ac270a9120d16b5cd843acebe365232deda4360afa5",
       "olean_bytes": 35408
     },
     {
       "module": "MettapediaFourColor.SkeletonCompleteAudit",
-      "source_sha256": "2092fddf1e24ea171ace8eb0a56991d0ca737cd8f030171960e0eca9449be1f4",
-      "olean_sha256": "21f5cc9d4035df10c544a4a74a13a3988ae10868f3d434fa2a92ff2280733004",
+      "source_sha256": "d3a521555c13cecb7947b0cd922db49913206eda267efbfbcec652f956aa3d0a",
+      "olean_sha256": "ca8f542b5ba9dbaa807d9534055ee80f540f389e748f2a429ec9f46eafcf1a68",
       "olean_bytes": 97072
     }
   ],
   "final_audit": {
     "module": "MettapediaFourColor.SkeletonCompleteAudit",
-    "source_sha256": "2092fddf1e24ea171ace8eb0a56991d0ca737cd8f030171960e0eca9449be1f4",
+    "source_sha256": "d3a521555c13cecb7947b0cd922db49913206eda267efbfbcec652f956aa3d0a",
     "exit_code": 0,
-    "frontend_wall_seconds": 51.953,
+    "frontend_wall_seconds": 51.466,
     "olean_bytes": 97072,
-    "olean_sha256": "21f5cc9d4035df10c544a4a74a13a3988ae10868f3d434fa2a92ff2280733004"
+    "olean_sha256": "ca8f542b5ba9dbaa807d9534055ee80f540f389e748f2a429ec9f46eafcf1a68"
   },
   "native_core_audit_roots": 11,
   "native_core_audit_declarations": 15929,
@@ -296,11 +314,13 @@
     "FourColor.SkeletonComplete.supported_source_sweep"
   ],
   "baseline_original_certificates": 628,
-  "retained_original_certificates": 557,
+  "retained_original_certificates": 552,
   "removed_original_certificate_roots": [
     "FourColor.Bulk.Cfg016.reducible",
     "FourColor.Bulk.Cfg017.reducible",
     "FourColor.Bulk.Cfg021.reducible",
+    "FourColor.Bulk.Cfg048.reducible",
+    "FourColor.Bulk.Cfg049.reducible",
     "FourColor.Bulk.Cfg050.reducible",
     "FourColor.Bulk.Hyb051.reducible",
     "FourColor.Bulk.Cfg052.reducible",
@@ -322,6 +342,7 @@
     "FourColor.Bulk.Cfg120.reducible",
     "FourColor.Bulk.Cfg121.reducible",
     "FourColor.Bulk.Cfg123.reducible",
+    "FourColor.Bulk.Cfg124.reducible",
     "FourColor.Bulk.Cfg125.reducible",
     "FourColor.Bulk.Cfg146.reducible",
     "FourColor.Bulk.Cfg147.reducible",
@@ -344,6 +365,7 @@
     "FourColor.Bulk.Cfg334.reducible",
     "FourColor.Bulk.Hyb335.reducible",
     "FourColor.Bulk.Cfg336.reducible",
+    "FourColor.Bulk.Cfg337.reducible",
     "FourColor.Bulk.Cfg341.reducible",
     "FourColor.Bulk.Cfg360.reducible",
     "FourColor.Bulk.Hyb361.reducible",
@@ -351,6 +373,7 @@
     "FourColor.Bulk.Cfg369.reducible",
     "FourColor.Bulk.Hyb376.reducible",
     "FourColor.Bulk.Cfg401.reducible",
+    "FourColor.Bulk.Cfg402.reducible",
     "FourColor.Bulk.Cfg404.reducible",
     "FourColor.Bulk.Cfg412.reducible",
     "FourColor.Bulk.Cfg413.reducible",
@@ -372,10 +395,10 @@
   ],
   "new_original_certificate_roots": [],
   "complete_dependency_declarations": [
-    219284,
-    222753,
-    216559,
-    215723
+    219551,
+    223020,
+    216826,
+    215990
   ],
   "coverage_entries": 633,
   "published_rules": 32,
@@ -387,6 +410,8 @@
     17,
     18,
     22,
+    49,
+    50,
     51,
     52,
     53,
@@ -408,6 +433,7 @@
     121,
     122,
     124,
+    125,
     126,
     147,
     148,
@@ -430,6 +456,7 @@
     335,
     336,
     337,
+    338,
     342,
     361,
     362,
@@ -437,6 +464,7 @@
     370,
     377,
     402,
+    403,
     405,
     413,
     414,
@@ -654,7 +682,7 @@
     },
     "qualification": "R340 retains its independent repair. The inherited R358 contracts for R329 and R340 identify adjacent boundary ends and have no complete source assignment. R329 uses a different, valid contract transported from R340."
   },
-  "new_leaf_scope": "Forty-four local modules checked against pinned prepared reference artifacts; not another fresh replay of all original certificates.",
+  "new_leaf_scope": "Forty-seven local modules checked against pinned prepared reference artifacts; not another fresh replay of all original certificates.",
   "third_skeleton_core": {
     "audit_roots": 30,
     "audit_declarations": 19109,
@@ -878,7 +906,7 @@
     },
     "qualification": "Native triangle descents use full selected contracts and ordered rings. R246 uses a nontrivial core alignment, retaining its exact original three-edge contract. Not a minimum basis or new coverage."
   },
-  "native_geometry_table_count": 114,
+  "native_geometry_table_count": 122,
   "shared_repair_scheme_roots": [
     "FourColor.BoundaryTriangleContractRepair.descent"
   ],
@@ -1516,6 +1544,249 @@
     ],
     "new_native_geometry_tables": 10,
     "new_leaf_source_bytes": 82839,
+    "new_colouring_tables": 0,
+    "kernel_time_savings_claimed": false
+  },
+  "R049_skeleton_basis": {
+    "members": [
+      49,
+      50,
+      123,
+      125,
+      137,
+      142,
+      143,
+      338,
+      339,
+      359,
+      403,
+      404,
+      412
+    ],
+    "prescribed_degree_domain": [
+      {
+        "slot": 49,
+        "degrees": [
+          6,
+          5,
+          6,
+          7,
+          6,
+          5,
+          5
+        ]
+      },
+      {
+        "slot": 50,
+        "degrees": [
+          6,
+          5,
+          6,
+          6,
+          7,
+          5,
+          5
+        ]
+      },
+      {
+        "slot": 123,
+        "degrees": [
+          7,
+          5,
+          6,
+          7,
+          5,
+          5,
+          5
+        ]
+      },
+      {
+        "slot": 125,
+        "degrees": [
+          7,
+          5,
+          6,
+          5,
+          7,
+          5,
+          5
+        ]
+      },
+      {
+        "slot": 137,
+        "degrees": [
+          6,
+          5,
+          6,
+          7,
+          7,
+          5,
+          5
+        ]
+      },
+      {
+        "slot": 142,
+        "degrees": [
+          7,
+          5,
+          6,
+          7,
+          6,
+          5,
+          5
+        ]
+      },
+      {
+        "slot": 143,
+        "degrees": [
+          7,
+          5,
+          6,
+          6,
+          7,
+          5,
+          5
+        ]
+      },
+      {
+        "slot": 338,
+        "degrees": [
+          8,
+          5,
+          5,
+          6,
+          6,
+          5,
+          5
+        ]
+      },
+      {
+        "slot": 339,
+        "degrees": [
+          8,
+          5,
+          6,
+          6,
+          5,
+          5,
+          5
+        ]
+      },
+      {
+        "slot": 359,
+        "degrees": [
+          8,
+          5,
+          6,
+          6,
+          6,
+          5,
+          5
+        ]
+      },
+      {
+        "slot": 403,
+        "degrees": [
+          8,
+          5,
+          5,
+          5,
+          7,
+          5,
+          5
+        ]
+      },
+      {
+        "slot": 404,
+        "degrees": [
+          8,
+          5,
+          5,
+          7,
+          5,
+          5,
+          5
+        ]
+      },
+      {
+        "slot": 412,
+        "degrees": [
+          8,
+          5,
+          6,
+          5,
+          7,
+          5,
+          5
+        ]
+      }
+    ],
+    "interior_vertices": 7,
+    "baseline_original_certificates": 13,
+    "retained_original_certificates": 8,
+    "retained_original_slots": [
+      123,
+      137,
+      142,
+      143,
+      339,
+      359,
+      404,
+      412
+    ],
+    "shared_slot_to_base": {
+      "49": 137,
+      "50": 137,
+      "125": 412,
+      "338": 359,
+      "403": 412
+    },
+    "shared_slot_to_immediate_parent": {
+      "49": 137,
+      "50": 137,
+      "125": 412,
+      "338": 359,
+      "403": 412
+    },
+    "joint_operation_paths": {},
+    "qualification": "Native C-repairs, including a derived intermediate contract, over every admitted exterior. Finite map, degree, ring and contract recognition checks remain explicit. Not a minimum basis or a uniform D-reducibility law in arbitrary strip length."
+  },
+  "R049_skeleton_core": {
+    "audit_roots": 31,
+    "audit_declarations": 16793,
+    "original_feeding_certificate_roots": [
+      "FourColor.Bulk.Cfg136.reducible",
+      "FourColor.Bulk.Hyb358.reducible",
+      "FourColor.Bulk.Hyb411.reducible"
+    ],
+    "native_degree_counts_and_interior_ports_checked": 8,
+    "new_colouring_tables": 0,
+    "reflected_consumers": [
+      49,
+      125
+    ]
+  },
+  "R049_verification_cost": {
+    "measurement": "Fresh Lean frontend wall time, including kernel checking; not isolated kernel CPU or a before/after saving.",
+    "new_leaf_modules": [
+      {
+        "module": "MettapediaFourColor.R049DegreeInputs",
+        "frontend_wall_seconds": 123.474,
+        "olean_bytes": 1088864
+      },
+      {
+        "module": "MettapediaFourColor.R049DegreeRepair",
+        "frontend_wall_seconds": 87.2,
+        "olean_bytes": 488288
+      },
+      {
+        "module": "MettapediaFourColor.R049DegreeRepairAudit",
+        "frontend_wall_seconds": 9.494,
+        "olean_bytes": 3384
+      }
+    ],
+    "new_native_geometry_tables": 8,
+    "new_leaf_source_bytes": 65683,
     "new_colouring_tables": 0,
     "kernel_time_savings_claimed": false
   }

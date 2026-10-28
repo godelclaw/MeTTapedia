@@ -6,7 +6,7 @@ import Lean.Util.CollectAxioms
 # Exact certificate difference after contraction descent
 
 The earlier wheel endpoint supplies the baseline. The new endpoint must
-remove exactly seventy-one original repairs, retaining their original bases,
+remove exactly seventy-six original repairs, retaining their original bases,
 and consume the full graph and contract interpretation of the descent.
 -/
 
@@ -135,6 +135,16 @@ run_cmd do
     `FourColor.Bulk.Cfg555.reducible, `FourColor.Bulk.Cfg557.reducible]
   unless seventhOriginals.length == 14 && seventhOriginals.all baseline.contains do
     throwError "Expected all 14 R101-skeleton certificates in the baseline"
+  let eighthOriginals := [
+    `FourColor.Bulk.Cfg048.reducible, `FourColor.Bulk.Cfg049.reducible,
+    `FourColor.Bulk.Cfg122.reducible, `FourColor.Bulk.Cfg124.reducible,
+    `FourColor.Bulk.Cfg136.reducible, `FourColor.Bulk.Hyb141.reducible,
+    `FourColor.Bulk.Cfg142.reducible, `FourColor.Bulk.Cfg337.reducible,
+    `FourColor.Bulk.Hyb338.reducible, `FourColor.Bulk.Hyb358.reducible,
+    `FourColor.Bulk.Cfg402.reducible, `FourColor.Bulk.Cfg403.reducible,
+    `FourColor.Bulk.Hyb411.reducible]
+  unless eighthOriginals.length == 13 && eighthOriginals.all baseline.contains do
+    throwError "Expected all 13 R049-skeleton certificates in the baseline"
   let roots := [``FourColor.SkeletonComplete.fourColorTheorem,
     ``FourColor.SkeletonComplete.colorable_of_planeDrawing,
     ``FourColor.SkeletonComplete.supported_source_construction,
@@ -242,6 +252,11 @@ run_cmd do
     ``FourColor.R101DegreeRepair.repair377,
     ``FourColor.R101DegreeRepair.descend362_377,
     ``FourColor.R101DegreeRepair.descend377_394,
+    ``FourColor.R049DegreeRepair.reducible049,
+    ``FourColor.R049DegreeRepair.reducible050,
+    ``FourColor.R049DegreeRepair.reducible125,
+    ``FourColor.R049DegreeRepair.reducible338,
+    ``FourColor.R049DegreeRepair.reducible403,
     ``FourColor.ReferenceEvenWheelExclusion.exclude,
     ``FourColor.EvenWheelDartCarrier.strict_darts,
     ``FourColor.ClassicalAssembly.no_embedded_reduction,
@@ -324,6 +339,11 @@ run_cmd do
     `FourColor.Bulk.Cfg412, `FourColor.Bulk.Hyb412,
     `FourColor.Bulk.Cfg419, `FourColor.Bulk.Hyb419,
     `FourColor.Bulk.Cfg555, `FourColor.Bulk.Hyb555,
+    `FourColor.Bulk.Cfg048, `FourColor.Bulk.Hyb048,
+    `FourColor.Bulk.Cfg049, `FourColor.Bulk.Hyb049,
+    `FourColor.Bulk.Cfg124, `FourColor.Bulk.Hyb124,
+    `FourColor.Bulk.Cfg337, `FourColor.Bulk.Hyb337,
+    `FourColor.Bulk.Cfg402, `FourColor.Bulk.Hyb402,
     `FourColor.reducible_block_10,
     `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
@@ -336,8 +356,8 @@ run_cmd do
       unless seen.contains name do
         throwError m!"Missing required proof in {root}: {name}"
     let repairs := skeletonRepairs seen
-    unless repairs.length == 557 do
-      throwError m!"Expected 557 retained original certificates; found {repairs.length}"
+    unless repairs.length == 552 do
+      throwError m!"Expected 552 retained original certificates; found {repairs.length}"
     unless (repairs.filter skeletonOriginals.contains).length == 19 do
       throwError "Expected 19 retained original certificates among the 33 skeleton entries"
     unless (repairs.filter secondOriginals.contains).length == 10 do
@@ -352,11 +372,14 @@ run_cmd do
       throwError "Expected six retained certificates among the fifteen R017 entries"
     unless (repairs.filter seventhOriginals.contains).length == 8 do
       throwError "Expected eight retained certificates among the fourteen R101 entries"
+    unless (repairs.filter eighthOriginals.contains).length == 8 do
+      throwError "Expected eight retained certificates among the thirteen R049 entries"
     let removed := baseline.filter (!repairs.contains ·)
     let added := repairs.filter (!baseline.contains ·)
     let expected := [
       `FourColor.Bulk.Cfg016.reducible, `FourColor.Bulk.Cfg017.reducible,
-      `FourColor.Bulk.Cfg021.reducible, `FourColor.Bulk.Cfg050.reducible,
+      `FourColor.Bulk.Cfg021.reducible, `FourColor.Bulk.Cfg048.reducible,
+      `FourColor.Bulk.Cfg049.reducible, `FourColor.Bulk.Cfg050.reducible,
       `FourColor.Bulk.Hyb051.reducible, `FourColor.Bulk.Cfg052.reducible,
       `FourColor.Bulk.Cfg053.reducible, `FourColor.Bulk.Cfg055.reducible,
       `FourColor.Bulk.Cfg056.reducible, `FourColor.Bulk.Cfg057.reducible,
@@ -367,37 +390,39 @@ run_cmd do
       `FourColor.Bulk.Cfg117.reducible, `FourColor.Bulk.Cfg118.reducible,
       `FourColor.Bulk.Cfg119.reducible, `FourColor.Bulk.Cfg120.reducible,
       `FourColor.Bulk.Cfg121.reducible, `FourColor.Bulk.Cfg123.reducible,
-      `FourColor.Bulk.Cfg125.reducible, `FourColor.Bulk.Cfg146.reducible,
-      `FourColor.Bulk.Cfg147.reducible, `FourColor.Bulk.Cfg148.reducible,
-      `FourColor.Bulk.Cfg150.reducible, `FourColor.Bulk.Cfg152.reducible,
-      `FourColor.Bulk.Cfg153.reducible, `FourColor.Bulk.Cfg156.reducible,
-      `FourColor.Bulk.Cfg157.reducible, `FourColor.Bulk.Cfg177.reducible,
-      `FourColor.Bulk.Hyb181.reducible, `FourColor.Bulk.Cfg190.reducible,
-      `FourColor.Bulk.Hyb191.reducible, `FourColor.Bulk.Cfg243.reducible,
-      `FourColor.Bulk.Cfg244.reducible, `FourColor.Bulk.Cfg245.reducible,
-      `FourColor.Bulk.Cfg246.reducible, `FourColor.Bulk.Cfg251.reducible,
-      `FourColor.Bulk.Cfg328.reducible, `FourColor.Bulk.Cfg334.reducible,
-      `FourColor.Bulk.Hyb335.reducible, `FourColor.Bulk.Cfg336.reducible,
+      `FourColor.Bulk.Cfg124.reducible, `FourColor.Bulk.Cfg125.reducible,
+      `FourColor.Bulk.Cfg146.reducible, `FourColor.Bulk.Cfg147.reducible,
+      `FourColor.Bulk.Cfg148.reducible, `FourColor.Bulk.Cfg150.reducible,
+      `FourColor.Bulk.Cfg152.reducible, `FourColor.Bulk.Cfg153.reducible,
+      `FourColor.Bulk.Cfg156.reducible, `FourColor.Bulk.Cfg157.reducible,
+      `FourColor.Bulk.Cfg177.reducible, `FourColor.Bulk.Hyb181.reducible,
+      `FourColor.Bulk.Cfg190.reducible, `FourColor.Bulk.Hyb191.reducible,
+      `FourColor.Bulk.Cfg243.reducible, `FourColor.Bulk.Cfg244.reducible,
+      `FourColor.Bulk.Cfg245.reducible, `FourColor.Bulk.Cfg246.reducible,
+      `FourColor.Bulk.Cfg251.reducible, `FourColor.Bulk.Cfg328.reducible,
+      `FourColor.Bulk.Cfg334.reducible, `FourColor.Bulk.Hyb335.reducible,
+      `FourColor.Bulk.Cfg336.reducible, `FourColor.Bulk.Cfg337.reducible,
       `FourColor.Bulk.Cfg341.reducible, `FourColor.Bulk.Cfg360.reducible,
       `FourColor.Bulk.Hyb361.reducible, `FourColor.Bulk.Cfg365.reducible,
       `FourColor.Bulk.Cfg369.reducible, `FourColor.Bulk.Hyb376.reducible,
-      `FourColor.Bulk.Cfg401.reducible, `FourColor.Bulk.Cfg404.reducible,
-      `FourColor.Bulk.Cfg412.reducible, `FourColor.Bulk.Cfg413.reducible,
-      `FourColor.Bulk.Cfg414.reducible, `FourColor.Bulk.Cfg415.reducible,
-      `FourColor.Bulk.Cfg417.reducible, `FourColor.Bulk.Cfg419.reducible,
-      `FourColor.Bulk.Cfg420.reducible, `FourColor.Bulk.Cfg429.reducible,
-      `FourColor.Bulk.Cfg430.reducible, `FourColor.Bulk.Cfg431.reducible,
-      `FourColor.Bulk.Cfg433.reducible, `FourColor.Bulk.Cfg555.reducible,
-      `FourColor.Bulk.Cfg571.reducible, `FourColor.Bulk.Cfg576.reducible,
-      `FourColor.Bulk.Cfg577.reducible, `FourColor.Bulk.Cfg581.reducible,
-      `FourColor.Bulk.Cfg597.reducible]
-    unless removed.length == 71 && expected.all removed.contains && added.isEmpty do
+      `FourColor.Bulk.Cfg401.reducible, `FourColor.Bulk.Cfg402.reducible,
+      `FourColor.Bulk.Cfg404.reducible, `FourColor.Bulk.Cfg412.reducible,
+      `FourColor.Bulk.Cfg413.reducible, `FourColor.Bulk.Cfg414.reducible,
+      `FourColor.Bulk.Cfg415.reducible, `FourColor.Bulk.Cfg417.reducible,
+      `FourColor.Bulk.Cfg419.reducible, `FourColor.Bulk.Cfg420.reducible,
+      `FourColor.Bulk.Cfg429.reducible, `FourColor.Bulk.Cfg430.reducible,
+      `FourColor.Bulk.Cfg431.reducible, `FourColor.Bulk.Cfg433.reducible,
+      `FourColor.Bulk.Cfg555.reducible, `FourColor.Bulk.Cfg571.reducible,
+      `FourColor.Bulk.Cfg576.reducible, `FourColor.Bulk.Cfg577.reducible,
+      `FourColor.Bulk.Cfg581.reducible, `FourColor.Bulk.Cfg597.reducible]
+    unless removed.length == 76 && expected.all removed.contains && added.isEmpty do
       throwError m!"Wrong certificate difference in {root}: removed {removed}; added {added}"
     for axiomName in (← liftCoreM <| collectAxioms root) do
       unless allowed.contains axiomName do
         throwError m!"Unexpected axiom in {root}: {axiomName}"
-    logInfo m!"Audited {root}: 557 original certificates; \
-      exactly seventy-one degree-sharing replacements; \
+    logInfo m!"Audited {root}: 552 original certificates; \
+      exactly seventy-six degree-sharing replacements; \
       {seen.toList.length} declarations. \
-      19 of 33, 10 of 25, 11 of 24, 15 of 22 and 13 of 20 and 6 of 15 and 8 of 14 skeleton bases; \
+      19 of 33, 10 of 25, 11 of 24, 15 of 22 and 13 of 20, \
+      6 of 15, 8 of 14 and 8 of 13 skeleton bases; \
       all 633 entries and 32 rules retained; standard axioms."

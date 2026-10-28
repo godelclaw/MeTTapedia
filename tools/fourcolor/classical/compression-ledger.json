@@ -29,7 +29,7 @@
     "arity9_coverage_checker_obligations_replaced": 87,
     "configuration_certificate_dependencies_replaced_by_boundary_repair": 2,
     "configuration_certificate_dependencies_replaced_by_family_transfer": 2,
-    "configuration_certificate_dependencies_replaced_total": 76,
+    "configuration_certificate_dependencies_replaced_total": 81,
     "uniform_boundary_split_transfer_schemes": 1,
     "uniform_schemes_replacing_multiple_target_certificates": 1,
     "finite_joint_profile_certificate_schemes": 1,
@@ -66,9 +66,9 @@
     "arity11_presentation_olean_bytes_saved": 266160,
     "configuration_certificate_dependencies_replaced_by_native_wheel_law": 1,
     "uniform_native_matched_wheel_repair_schemes": 1,
-    "independent_original_configuration_certificates_retained": 557,
+    "independent_original_configuration_certificates_retained": 552,
     "assembly": "FourColor.SkeletonComplete",
-    "configuration_certificate_dependencies_replaced_by_degree_descent": 71,
+    "configuration_certificate_dependencies_replaced_by_degree_descent": 76,
     "uniform_contraction_descent_schemes": 1
   },
   "experiments": [
@@ -6761,7 +6761,7 @@
       "Quot.sound"
     ],
     "joint_diamond_repair_measurement": "diamond-joint-repair-measurements.json",
-    "reference_configuration_certificate_dependencies": 557,
+    "reference_configuration_certificate_dependencies": 552,
     "configuration_boundary_repair_dependencies": 2,
     "superseded_configuration_certificate_dependencies_absent": [
       "FourColor.Bulk.Cfg000",
@@ -6839,7 +6839,12 @@
       "FourColor.Bulk.Hyb376",
       "FourColor.Bulk.Cfg412",
       "FourColor.Bulk.Cfg419",
-      "FourColor.Bulk.Cfg555"
+      "FourColor.Bulk.Cfg555",
+      "FourColor.Bulk.Cfg048",
+      "FourColor.Bulk.Cfg049",
+      "FourColor.Bulk.Cfg124",
+      "FourColor.Bulk.Cfg337",
+      "FourColor.Bulk.Cfg402"
     ],
     "diamond_boundary_summary_measurement": "diamond-summary-measurements.json",
     "required_summary_dependencies": [
@@ -6895,7 +6900,7 @@
       "FourColor.EvenWheelCarrierPlanar.planar_and_faithful",
       "FourColor.EvenWheelDartCarrier.strict_darts"
     ],
-    "configuration_degree_descent_dependencies": 71,
+    "configuration_degree_descent_dependencies": 76,
     "required_degree_descent_dependencies": [
       "FourColor.SkeletonDegreeRepair.reducible080",
       "FourColor.BoundaryTriangleContractRepair.descent",
@@ -6972,7 +6977,12 @@
       "FourColor.R101DegreeRepair.reducible377",
       "FourColor.R101DegreeRepair.reducible413",
       "FourColor.R101DegreeRepair.reducible420",
-      "FourColor.R101DegreeRepair.reducible556"
+      "FourColor.R101DegreeRepair.reducible556",
+      "FourColor.R049DegreeRepair.reducible049",
+      "FourColor.R049DegreeRepair.reducible050",
+      "FourColor.R049DegreeRepair.reducible125",
+      "FourColor.R049DegreeRepair.reducible338",
+      "FourColor.R049DegreeRepair.reducible403"
     ]
   },
   "near_linear_charge_pruning": {
@@ -11689,11 +11699,11 @@
     "native_consumer": "FourColor.SkeletonDegreeRepair.reducible080",
     "retained_original_base": "FourColor.Bulk.Hyb094.reducible",
     "removed_original_certificate": "FourColor.Bulk.Hyb079.reducible",
-    "reference_configuration_certificate_dependencies": 557,
-    "additional_independent_certificates_removed": 71,
+    "reference_configuration_certificate_dependencies": 552,
+    "additional_independent_certificates_removed": 76,
     "coverage_configurations": 633,
     "published_discharging_rules": 32,
-    "geometric_data": "114 complete native reference maps across seven skeletons; full selected edges, native degree counts, boundary triangles, quotient validity and ordered rings verified.",
+    "geometric_data": "122 complete native reference maps across eight skeletons; full selected edges, native degree counts, boundary triangles, quotient validity and ordered rings verified.",
     "new_colouring_tables": 0,
     "universal_degree_monotonicity_claimed": false,
     "all_33_members_repaired_by_one_base_claimed": false,
@@ -11770,11 +11780,17 @@
       "FourColor.R101DegreeRepair.reducible377",
       "FourColor.R101DegreeRepair.reducible413",
       "FourColor.R101DegreeRepair.reducible420",
-      "FourColor.R101DegreeRepair.reducible556"
+      "FourColor.R101DegreeRepair.reducible556",
+      "FourColor.R049DegreeRepair.reducible049",
+      "FourColor.R049DegreeRepair.reducible050",
+      "FourColor.R049DegreeRepair.reducible125",
+      "FourColor.R049DegreeRepair.reducible338",
+      "FourColor.R049DegreeRepair.reducible403"
     ],
     "retained_original_bases": [
       "FourColor.Bulk.Cfg074.reducible",
       "FourColor.Bulk.Cfg095.reducible",
+      "FourColor.Bulk.Cfg136.reducible",
       "FourColor.Bulk.Cfg137.reducible",
       "FourColor.Bulk.Cfg139.reducible",
       "FourColor.Bulk.Cfg186.reducible",
@@ -11805,8 +11821,10 @@
       "FourColor.Bulk.Hyb218.reducible",
       "FourColor.Bulk.Hyb259.reducible",
       "FourColor.Bulk.Hyb280.reducible",
+      "FourColor.Bulk.Hyb358.reducible",
       "FourColor.Bulk.Hyb377.reducible",
       "FourColor.Bulk.Hyb393.reducible",
+      "FourColor.Bulk.Hyb411.reducible",
       "FourColor.Bulk.Hyb444.reducible",
       "FourColor.Bulk.Hyb445.reducible",
       "FourColor.Bulk.Hyb447.reducible",
@@ -11820,6 +11838,8 @@
       "FourColor.Bulk.Cfg016.reducible",
       "FourColor.Bulk.Cfg017.reducible",
       "FourColor.Bulk.Cfg021.reducible",
+      "FourColor.Bulk.Cfg048.reducible",
+      "FourColor.Bulk.Cfg049.reducible",
       "FourColor.Bulk.Cfg050.reducible",
       "FourColor.Bulk.Hyb051.reducible",
       "FourColor.Bulk.Cfg052.reducible",
@@ -11841,6 +11861,7 @@
       "FourColor.Bulk.Cfg120.reducible",
       "FourColor.Bulk.Cfg121.reducible",
       "FourColor.Bulk.Cfg123.reducible",
+      "FourColor.Bulk.Cfg124.reducible",
       "FourColor.Bulk.Cfg125.reducible",
       "FourColor.Bulk.Cfg146.reducible",
       "FourColor.Bulk.Cfg147.reducible",
@@ -11863,6 +11884,7 @@
       "FourColor.Bulk.Cfg334.reducible",
       "FourColor.Bulk.Hyb335.reducible",
       "FourColor.Bulk.Cfg336.reducible",
+      "FourColor.Bulk.Cfg337.reducible",
       "FourColor.Bulk.Cfg341.reducible",
       "FourColor.Bulk.Cfg360.reducible",
       "FourColor.Bulk.Hyb361.reducible",
@@ -11870,6 +11892,7 @@
       "FourColor.Bulk.Cfg369.reducible",
       "FourColor.Bulk.Hyb376.reducible",
       "FourColor.Bulk.Cfg401.reducible",
+      "FourColor.Bulk.Cfg402.reducible",
       "FourColor.Bulk.Cfg404.reducible",
       "FourColor.Bulk.Cfg412.reducible",
       "FourColor.Bulk.Cfg413.reducible",
@@ -11896,7 +11919,8 @@
       22,
       20,
       15,
-      14
+      14,
+      13
     ],
     "original_skeleton_bases_retained": [
       19,
@@ -11905,9 +11929,10 @@
       15,
       13,
       6,
+      8,
       8
     ],
-    "additional_native_geometry_tables": 108,
+    "additional_native_geometry_tables": 116,
     "R148_reflection_transport_proved": true,
     "quotient_validity_not_implied_by_repair": true,
     "proved_empty_inherited_sources": [
@@ -11987,6 +12012,21 @@
       "independent_original_R377_certificate_used": false,
       "rejected_fixed_inheritance_slot": 360,
       "original_R360_retained": true,
+      "new_colouring_tables": 0
+    },
+    "R049_family": {
+      "members": 13,
+      "retained_original_bases": 8,
+      "derived_native_repairs": 5,
+      "original_feeding_bases": [
+        137,
+        359,
+        412
+      ],
+      "reflected_consumers": [
+        49,
+        125
+      ],
       "new_colouring_tables": 0
     }
   }
