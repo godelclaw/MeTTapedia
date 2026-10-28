@@ -1,0 +1,164 @@
+{
+  "status": "KERNEL_CHECKED_PHYSICAL_OBSERVER_UPDATE_COUNTEREXAMPLE",
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "compiler_options": [
+    "-Dpp.unicode.fun=true",
+    "-DautoImplicit=false",
+    "-DrelaxedAutoImplicit=false",
+    "-Dweak.linter.mathlibStandardSet=true",
+    "-DmaxSynthPendingDepth=3"
+  ],
+  "native_code_generation": false,
+  "modules": [
+    {
+      "module": "MettapediaFourColor.JointComponentUpdateObstruction",
+      "source_sha256": "eea9158b9044e0d9cc741672b863459a68f254c8f317353b3b8253ee4c5b20f9",
+      "exit_code": 0,
+      "frontend_wall_seconds": 106.966,
+      "olean_bytes": 1056056,
+      "olean_sha256": "4178b243447853c1b1b283f1a5901cf6053944c059b4b99cdb1f1f85de8e63d9"
+    },
+    {
+      "module": "MettapediaFourColor.JointComponentUpdateHistory",
+      "source_sha256": "2f27b00c7d3c21ff84a42d628976066f7637767cb9fdbbea96e5106bff3d2ee8",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.643,
+      "olean_bytes": 242368,
+      "olean_sha256": "c56486d8f5d7204c5169ff4761bc62a8221402d897ba35af4f4804cce69c04f5"
+    },
+    {
+      "module": "MettapediaFourColor.JointComponentUpdateAudit",
+      "source_sha256": "f747b9832a7b070d093e0c1015f7795f68cf778df6929ba2574d2de1a7072fcc",
+      "exit_code": 0,
+      "frontend_wall_seconds": 6.062,
+      "olean_bytes": 2608,
+      "olean_sha256": "28d91c3d3e0b826fa0a59f56a7bf4751b23f26961bf1da00c79418616603b501"
+    }
+  ],
+  "source_artifact_hashes_matched": 3,
+  "audit_roots": 21,
+  "audit_dependency_declarations": 11664,
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "original_configuration_certificate_dependencies": 0,
+  "completed_four_colour_dependencies": 0,
+  "independent_replay": {
+    "status": "EXACT_PHYSICAL_COMPONENT_UPDATE_REPLAY",
+    "spheres": {
+      "A": {
+        "vertices": 15,
+        "darts": 78,
+        "triangular_faces": 26,
+        "euler": 2,
+        "minimum_degree": 4
+      },
+      "B": {
+        "vertices": 16,
+        "darts": 84,
+        "triangular_faces": 28,
+        "euler": 2,
+        "minimum_degree": 4
+      }
+    },
+    "strip_core_order": [
+      9,
+      11,
+      10,
+      12,
+      13
+    ],
+    "strip_core_degrees": [
+      5,
+      6,
+      6,
+      6,
+      5
+    ],
+    "hole": 9,
+    "equal_initial_boundary_core_and_all_six_pair_relations": true,
+    "component_walk_certificates_checked": {
+      "A": 108,
+      "B": 108
+    },
+    "first_switch": {
+      "pair": [
+        0,
+        2
+      ],
+      "root": 0,
+      "components": {
+        "A": [
+          0,
+          4,
+          6,
+          11,
+          12,
+          13
+        ],
+        "B": [
+          0,
+          4,
+          6,
+          11,
+          12,
+          13
+        ]
+      }
+    },
+    "changed_connection": {
+      "pair": [
+        0,
+        3
+      ],
+      "ports": [
+        2,
+        6
+      ],
+      "A": true,
+      "B": false
+    },
+    "second_switch": {
+      "pair": [
+        1,
+        2
+      ],
+      "root": 1,
+      "components": {
+        "A": [
+          0,
+          1,
+          8
+        ],
+        "B": [
+          0,
+          1,
+          3,
+          4,
+          5,
+          8,
+          12,
+          15
+        ]
+      }
+    },
+    "final_port_three": {
+      "A": 1,
+      "B": 2
+    },
+    "source_sha256": {
+      "JointComponentUpdateObstruction": "eea9158b9044e0d9cc741672b863459a68f254c8f317353b3b8253ee4c5b20f9",
+      "JointComponentUpdateHistory": "2f27b00c7d3c21ff84a42d628976066f7637767cb9fdbbea96e5106bff3d2ee8",
+      "JointComponentUpdateAudit": "f747b9832a7b070d093e0c1015f7795f68cf778df6929ba2574d2de1a7072fcc"
+    },
+    "scope": "Exact current-observation update fails; no strip repair or minimal-counterexample refutation.",
+    "original_certificates_removed": 0
+  },
+  "coverage_entries": 633,
+  "retained_original_certificates": 533,
+  "discharging_rules": 32,
+  "additional_original_certificates_removed": 0,
+  "scope": "Two actual spherical triangulations retain the full prescribed three-triangle strip. Their initial boundary words, retained partial core fields and all six current exterior pair relations agree. The same first actual component switch changes those relations differently; the same two-switch program gives different boundary colours. This refutes exact update factorization through that observation, not strip reducibility, richer observations or all finite-state strategies. Both exteriors have minimum degree four, so they do not give minimal-counterexample obstructions."
+}

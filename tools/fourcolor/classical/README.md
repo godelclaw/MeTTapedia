@@ -8199,3 +8199,53 @@ python3 tools/fourcolor/classical/replay_family.py \
   --library-output lean/fourcolor-classical/.lake/build/lib/lean \
   --modules FacialHoleMobility FacialHoleExchange FacialHoleExamples FacialHoleMobilityAudit
 ```
+
+## Current component partitions lose information needed by later switches
+
+The [physical counterexample](../../../lean/fourcolor-classical/MettapediaFourColor/JointComponentUpdateObstruction.lean)
+uses two spherical triangulations on 15 and 16 vertices. They retain the
+same complete stars of a capped three-triangle strip, with core degrees
+5, 6, 6, 6, 5. Delete the first cap vertex. The two proper partial fields
+agree on every old vertex; their ordered boundary words, complete retained
+core fields and all six exterior colour-pair connectivity relations agree.
+
+In both graphs, switch the same actual zero/two component at boundary
+port zero. The old-vertex fields still agree, but exterior zero/three
+connectivity between ports two and six now differs. One hidden exterior
+vertex, introduced by subdividing an edge in its two facial triangles,
+accounts for the difference. Current pair relations do not retain how the
+different pairs meet inside the exterior.
+
+The [two-step consumer](../../../lean/fourcolor-classical/MettapediaFourColor/JointComponentUpdateHistory.lean)
+then switches the actual one/two component at port one. This identical
+request produces colour one at port three in the first graph and colour
+two in the second. Thus neither the exact next connectivity observation
+nor the boundary answer to this fixed two-switch program factors through
+the initial summary. The actual graphs, proper fields and whole-component
+histories are retained throughout.
+
+This refutes that observation update, not strip repair or a strategy using
+richer exterior information. Both exteriors have vertices of degree four;
+they are not minimal-counterexample obstructions. No general lower bound
+on all finite-state strategies is asserted. The earlier facial movement
+law retains the actual exterior and remains applicable.
+
+The [audit](../../../lean/fourcolor-classical/MettapediaFourColor/JointComponentUpdateAudit.lean)
+checks 21 roots and 11,664 declarations, permits only standard axioms and
+excludes original repair certificates and the completed theorem. The
+[receipt](joint-component-update-measurements.json) records three fresh
+source/object matches and an independent graph-search replay of all 216
+component-walk certificates. The complete assembly remains **633 / 533 / 32**;
+this result removes no further certificate and supplies no uniform strip
+termination theorem.
+
+```sh
+python3 tools/fourcolor/classical/audit_joint_component_update.py
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --reference-artifacts "$FOURCOLOR_REFERENCE_ARTIFACTS" \
+  --package lean/fourcolor-classical \
+  --output lean/fourcolor-classical/.lake/joint-component-update \
+  --library-output lean/fourcolor-classical/.lake/build/lib/lean \
+  --modules JointComponentUpdateObstruction JointComponentUpdateHistory JointComponentUpdateAudit
+```
