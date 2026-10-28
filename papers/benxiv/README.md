@@ -1,6 +1,6 @@
 # Ben Goertzel proof-attempt formalization index
 
-Yang–Mills entry updated: 2026-10-27. Four Colour entry updated: 2026-10-26.
+Yang–Mills entry updated: 2026-10-28. Four Colour entry updated: 2026-10-26.
 Navier–Stokes entry updated: 2026-10-14. The P-versus-NP entry retains its earlier status.
 
 The [Four Colour overview](goertzel_4cp.pdf) now includes supplied branching
@@ -469,9 +469,9 @@ The averaged-kernel response interface includes actual coherent-pattern
 exponential sources under the unrestricted original Wilson law and the
 once-generated prior. Their exact one-step transport has explicit rate and
 entropy losses and does not certify a linear-depth horizon. The intended
-induction re-derives sources from each current effective action; its local
-energy comparison, modified partition ratio and activity reconstruction
-remain unproved. Jensen's inequality improves the initial thermal-centering
+induction re-derives sources from each current effective action; the
+current-action identification, modified partition ratio and activity
+reconstruction remain unproved. Jensen's inequality improves the initial thermal-centering
 constant. A gap-free curvature-dual estimate supplies the algebraic
 positive-tilt reserve. Applying it to the physical law still requires the
 actual convex conditional chart and kinetic-relative bounds. An explicit
@@ -489,6 +489,15 @@ retained background, including curved fields. The constants cover the
 full width window `4<=s/beta<=8` and include the kernel normalizer and Haar
 Jacobian. Generated-current preservation, full-law variance and normalized
 small/large-field reconstruction remain open.
+
+The actual Gaussian precision symbol also has a positive, exponentially
+localized curvature factorization, uniform in volume and depth. Its square
+root defines a concrete gauge-invariant nonlinear reference using ordered
+shortest connectors. This reference globally bounds the coherent source
+with `q=1/1199725078413312`, and its full second derivative through identity
+is proved. The complete real-field Hessian dictionary, flat-Cartan wrapping
+terms and generated remainder estimates remain separate; the energy bound
+does not give a normalized source moment under a generated law.
 
 For the actual SU(2) ordered-product block map, the formalization proves:
 
