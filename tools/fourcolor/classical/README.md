@@ -1,9 +1,10 @@
 # Classical Four Colour sources and compression baseline
 
 The current [skeleton-degree assembly](../../../lean/fourcolor-classical/MettapediaFourColor/SkeletonComplete.lean)
-is unconditional and uses **627 original configuration certificates**.
-R080 now shares R095's contraction proof through boundary-triangle descent.
-The existing wheel and four diamond replacements remain. The
+is unconditional and uses **624 original configuration certificates**.
+R080 shares R095's contraction proof. R405, R415 and R421 share R448's
+contract through two independent boundary ears. The existing wheel and
+four diamond replacements remain. The
 [audit and measurements](skeleton-degree-assembly-measurements.json) record
 the exact difference from the preserved 628-certificate wheel assembly.
 Coverage remains 633 configurations and 32 rules. Shared reconstruction
@@ -7754,11 +7755,11 @@ python3 tools/fourcolor/classical/measure_strip_fan_leverage.py \
 ## Prescribed-degree sharing inside an embedded skeleton
 
 The complete endpoint `FourColor.SkeletonComplete.colorable_of_planeDrawing`
-retains **633 coverage entries / 627 original certificates / 32 rules**.
+retains **633 coverage entries / 624 original certificates / 32 rules**.
 Its dependency audit compares all four complete endpoints with the preceding
-wheel assembly: only `FourColor.Bulk.Hyb079.reducible` (configuration R080)
-disappears, and no new original certificate enters. The original R095
-certificate remains. Both complete assemblies are retained.
+wheel assembly: original R080, R405, R415 and R421 repair dependencies
+disappear, and no new original certificate enters. The original R095 and
+R448 bases remain. The earlier wheel assembly is retained.
 
 The shared law is contraction repair under boundary-triangle descent.
 Deleting a boundary edge and inserting a vertex adjacent to its two ends and
@@ -7792,9 +7793,14 @@ Plain degree monotonicity is insufficient. No tested downward change loses
 D-reducibility, but two downward changes lose a specified contraction.
 The original, unmodified checker independently confirms both failures.
 At those changes, two exterior attachments merge into one; the operation
-is not a boundary-triangle subdivision. The four-member R448 rectangle is a
-further candidate, but some members need alternative contractions, so its
-additional certificate savings are not credited here. No law for all 33
+is not a boundary-triangle subdivision. The R448 rectangle is also proved:
+its degrees are
+`(8,5,5,5+e,5,7,5+f,5)`, independently for `e,f ∈ {0,1}`. The two actual
+boundary triangles may be deleted in either order, retaining the same
+interior contract `0--4` and one complete assignment. Three members use
+alternative contractions, whose validity and reconstruction are checked
+natively. Their original configuration-recognition programs remain unchanged.
+No law for all 33
 degree assignments or all capped strips is claimed.
 
 The [native assembly receipt](skeleton-degree-assembly-measurements.json)
@@ -7817,5 +7823,6 @@ python3 tools/fourcolor/classical/replay_family.py \
   --library-output lean/fourcolor-classical/.lake/build/lib/lean \
   --modules BoundaryTriangleContractRepair ConfigurationContractRepair \
     SkeletonDegreeInputs SkeletonDegreeRepair SkeletonDegreeRepairAudit \
+    SkeletonRectangleInputs SkeletonRectangleRepair SkeletonRectangleRepairAudit \
     SkeletonCatalogueResidual SkeletonCatalogueSound SkeletonComplete SkeletonCompleteAudit
 ```

@@ -42,37 +42,55 @@
       "olean_bytes": 2600
     },
     {
+      "module": "MettapediaFourColor.SkeletonRectangleInputs",
+      "source_sha256": "24a0c60a97054e1d67c9ab4156dc6f41942a71913b7b6422b50fa833d8f3ca55",
+      "olean_sha256": "9a96cb8bb590da6de80e8e115ddf630d2d048e06b0edc20fce3a72a0659db677",
+      "olean_bytes": 690096
+    },
+    {
+      "module": "MettapediaFourColor.SkeletonRectangleRepair",
+      "source_sha256": "e31355955b9a0fe2813fe8a9f31f713b5eef5526f4722bbde2c86a7e7235fb50",
+      "olean_sha256": "99506907b9e58dca5b4f0146c3745b746f1f7f46da2968bcbc1e039e37ca3f2e",
+      "olean_bytes": 340928
+    },
+    {
+      "module": "MettapediaFourColor.SkeletonRectangleRepairAudit",
+      "source_sha256": "b44d319fe40f87091b102ae15479ce871144c31d1b29512243c91e179b3f32db",
+      "olean_sha256": "abed7e0a4138bc10e75b2d6dfe3d480b331d4842ec805b44c4c9bf1e80bbc751",
+      "olean_bytes": 3392
+    },
+    {
       "module": "MettapediaFourColor.SkeletonCatalogueResidual",
-      "source_sha256": "130bc7c1639fa907ecb4fe6d896a9687ab8f03dc609c521a5419eac6d35db661",
-      "olean_sha256": "a3a85f3088f7391d9191924ecc4b7f6e9b486d14515e43d6db2e13c44d7f5724",
-      "olean_bytes": 87240
+      "source_sha256": "142de7dba87b77a9b8cbaa8b3f8c4be2865613d1236e092d1baece50750c3b27",
+      "olean_sha256": "45c5a8d093d2fa614e3f876907eb12c4d2d3b70b14940314c8fa01fa6649a458",
+      "olean_bytes": 224936
     },
     {
       "module": "MettapediaFourColor.SkeletonCatalogueSound",
-      "source_sha256": "1d902d2457605c817467bdffda3111b52bfefe9368d160842cf8d2e9b529dd2c",
-      "olean_sha256": "7cd7dfd293a7694d037a0c8e34ff30fe47f23f8df2441a833b9279f8b210c954",
-      "olean_bytes": 50608
+      "source_sha256": "8feab43a4e785a558a659cb590b0143adaf447a2e66b2146d5b0013b8a7b55c2",
+      "olean_sha256": "4cf72ea24e1fd6ab08422bbcb063e55dfc92f3e2d0345efb12bf9da6261048f1",
+      "olean_bytes": 73840
     },
     {
       "module": "MettapediaFourColor.SkeletonComplete",
-      "source_sha256": "8d273c8ea650693e7cbcd5a100968db517de1e5d79f8c8ea25b45c0e05a7ad62",
-      "olean_sha256": "38ff3ec759129efefcd5ae04c2eb4a0668c6ec885e76121cee90da75bf8b1375",
-      "olean_bytes": 35272
+      "source_sha256": "fd9058e6dfe47ff3dfb0ae877734711715a3c211b3e5c45bb65d892cf5f8d870",
+      "olean_sha256": "4c0ef0c859ce095d480d2d920cc7bf00fe5ae4dbe097df67afca19b319bd0030",
+      "olean_bytes": 35344
     },
     {
       "module": "MettapediaFourColor.SkeletonCompleteAudit",
-      "source_sha256": "1528c425abcd2f1f1032adc4b79745f3f09983b1058d0277223c6f76b61c6d87",
-      "olean_sha256": "325fbbc098417532b23c28c83032560a67bde4d34a1b0a59d0bc3d264d2cea7a",
-      "olean_bytes": 97072
+      "source_sha256": "b147475e4df0c19983a963b8bcf6c39c59c8ea1bf92fa7f1be6ffafbb2f10038",
+      "olean_sha256": "6f26d7e4569783f6f4a121ea1d28aa20677d18f0b1584b257f5b9d16061b70df",
+      "olean_bytes": 97088
     }
   ],
   "final_audit": {
     "module": "MettapediaFourColor.SkeletonCompleteAudit",
-    "source_sha256": "1528c425abcd2f1f1032adc4b79745f3f09983b1058d0277223c6f76b61c6d87",
+    "source_sha256": "b147475e4df0c19983a963b8bcf6c39c59c8ea1bf92fa7f1be6ffafbb2f10038",
     "exit_code": 0,
-    "frontend_wall_seconds": 38.325,
-    "olean_bytes": 97072,
-    "olean_sha256": "325fbbc098417532b23c28c83032560a67bde4d34a1b0a59d0bc3d264d2cea7a"
+    "frontend_wall_seconds": 39.851,
+    "olean_bytes": 97088,
+    "olean_sha256": "6f26d7e4569783f6f4a121ea1d28aa20677d18f0b1584b257f5b9d16061b70df"
   },
   "native_core_audit_roots": 11,
   "native_core_audit_declarations": 15929,
@@ -86,16 +104,19 @@
     "FourColor.SkeletonComplete.supported_source_sweep"
   ],
   "baseline_original_certificates": 628,
-  "retained_original_certificates": 627,
+  "retained_original_certificates": 624,
   "removed_original_certificate_roots": [
-    "FourColor.Bulk.Hyb079.reducible"
+    "FourColor.Bulk.Hyb079.reducible",
+    "FourColor.Bulk.Cfg404.reducible",
+    "FourColor.Bulk.Cfg414.reducible",
+    "FourColor.Bulk.Cfg420.reducible"
   ],
   "new_original_certificate_roots": [],
   "complete_dependency_declarations": [
-    217397,
-    220866,
-    214672,
-    213836
+    217527,
+    220996,
+    214802,
+    213966
   ],
   "coverage_entries": 633,
   "published_rules": 32,
@@ -104,6 +125,22 @@
   "kernel_seconds_saved_credited": 0,
   "certificate_bytes_saved_credited": 0,
   "sole_match_certificate_slots_fully_discharged": [
-    80
-  ]
+    80,
+    405,
+    415,
+    421
+  ],
+  "rectangle_core": {
+    "audit_roots": 13,
+    "audit_declarations": 16121,
+    "original_certificate_roots": [
+      "FourColor.Bulk.Hyb447.reducible"
+    ],
+    "alternate_contract_consumers": [
+      405,
+      415,
+      421
+    ],
+    "both_deletion_orders_checked": true
+  }
 }

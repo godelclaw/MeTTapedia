@@ -10,7 +10,8 @@ import FourColor.Present8
 
 All 633 coverage entries, 32 rules and the existing wheel and diamond
 replacements remain. R080 now shares R095's contraction certificate through
-one boundary-triangle descent; 627 original repair certificates are retained.
+boundary-triangle descent. R405, R415 and R421 share R448's contract
+through two independently deletable ears; 624 original certificates remain.
 An exact dependency comparison checks this count separately.
 
 The classical mathematics is due to Robertson, Sanders, Seymour and Thomas,

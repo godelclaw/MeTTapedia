@@ -6,7 +6,8 @@ import Lean.Util.CollectAxioms
 # Exact certificate difference after contraction descent
 
 The earlier wheel endpoint supplies the baseline. The new endpoint must
-remove only the original configuration80 repair, retain configuration95,
+remove the original repairs for R080, R405, R415 and R421, retain the
+bases R095 and R448,
 and consume the full graph and contract interpretation of the descent.
 -/
 
@@ -48,6 +49,16 @@ run_cmd do
     ``FourColor.BoundaryTriangleContractRepair.descent,
     ``FourColor.BoundaryTriangleContractRepair.source_lift,
     ``FourColor.Bulk.Hyb094.reducible,
+    ``FourColor.SkeletonRectangleRepair.reducible405,
+    ``FourColor.SkeletonRectangleRepair.reducible415,
+    ``FourColor.SkeletonRectangleRepair.reducible421,
+    ``FourColor.SkeletonRectangleRepair.insertion405_415,
+    ``FourColor.SkeletonRectangleRepair.insertion415_448,
+    ``FourColor.SkeletonRectangleRepair.insertion421_448,
+    ``FourColor.SkeletonRectangleRepair.source405,
+    ``FourColor.SkeletonRectangleRepair.source415,
+    ``FourColor.SkeletonRectangleRepair.source421,
+    ``FourColor.Bulk.Hyb447.reducible,
     ``FourColor.ReferenceEvenWheelExclusion.exclude,
     ``FourColor.EvenWheelDartCarrier.strict_darts,
     ``FourColor.ClassicalAssembly.no_embedded_reduction,
@@ -60,6 +71,10 @@ run_cmd do
     `FourColor.reducible_all, `FourColor.reducible_block_1,
     `FourColor.Bulk.Cfg079, `FourColor.Bulk.Hyb079,
     `FourColor.Bulk.Cfg018, `FourColor.Bulk.Hyb018,
+    `FourColor.Bulk.Cfg404, `FourColor.Bulk.Hyb404,
+    `FourColor.Bulk.Cfg414, `FourColor.Bulk.Hyb414,
+    `FourColor.Bulk.Cfg420, `FourColor.Bulk.Hyb420,
+    `FourColor.reducible_block_10,
     `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData]
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   for root in roots do
@@ -71,15 +86,17 @@ run_cmd do
       unless seen.contains name do
         throwError m!"Missing required proof in {root}: {name}"
     let repairs := skeletonRepairs seen
-    unless repairs.length == 627 do
-      throwError m!"Expected 627 retained original certificates; found {repairs.length}"
+    unless repairs.length == 624 do
+      throwError m!"Expected 624 retained original certificates; found {repairs.length}"
     let removed := baseline.filter (!repairs.contains ·)
     let added := repairs.filter (!baseline.contains ·)
-    unless removed == [`FourColor.Bulk.Hyb079.reducible] && added.isEmpty do
+    let expected := [`FourColor.Bulk.Hyb079.reducible, `FourColor.Bulk.Cfg404.reducible,
+      `FourColor.Bulk.Cfg414.reducible, `FourColor.Bulk.Cfg420.reducible]
+    unless removed.length == 4 && expected.all removed.contains && added.isEmpty do
       throwError m!"Wrong certificate difference in {root}: removed {removed}; added {added}"
     for axiomName in (← liftCoreM <| collectAxioms root) do
       unless allowed.contains axiomName do
         throwError m!"Unexpected axiom in {root}: {axiomName}"
-    logInfo m!"Audited {root}: 627 original certificates; only R080 removed; \
+    logInfo m!"Audited {root}: 624 original certificates; only R080/R405/R415/R421 removed; \
       {seen.toList.length} declarations. \
       All 633 entries and 32 rules retained; standard axioms."
