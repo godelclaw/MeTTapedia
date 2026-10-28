@@ -1,0 +1,70 @@
+{
+  "scope": "Exact symbolic and interval calculations, outside Lean; see module documentation.",
+  "reference": {
+    "lattice_side": 3,
+    "eliminations": 1,
+    "alpha": 4,
+    "plane": [
+      0,
+      1
+    ],
+    "coarse_flat_link_angle": "pi/6 in direction0; other links1",
+    "charged_phase": "pi/3",
+    "probe": "constant direction1 charged color; zero momentum",
+    "one_axis_coefficient": "-1/(2*s**2 - 2*s - 1)",
+    "one_axis_momentum_form": "4/(5-cos(k))",
+    "identity_grid_coefficients": [
+      "1",
+      "8/11",
+      "8/11"
+    ],
+    "factor_interpolation": "sqrt(811006)/3168 + sqrt(1115134)/1584",
+    "exact_shifted_coefficient": "8/9",
+    "interval_checks": [
+      {
+        "bits": 192,
+        "reference_coefficient": "[0.90427601086976968189818640413650597629475554895784405475 +/- 3.62e-57]",
+        "matched_coefficient": "[0.888888888888888888888888888888888888888888888888888888889 +/- 4.13e-58]",
+        "difference": "[0.01538712198088079300929751524761708740586666006895516586 +/- 5.03e-57]",
+        "certified_difference_gt": "1/100"
+      },
+      {
+        "bits": 256,
+        "reference_coefficient": "[0.9042760108697696818981864041365059762947555489578440547530262118338852688001 +/- 7.52e-77]",
+        "matched_coefficient": "[0.8888888888888888888888888888888888888888888888888888888888888888888888888889 +/- 2.17e-77]",
+        "difference": "[0.0153871219808807930092975152476170874058666600689551658641373229449963799112 +/- 7.08e-77]",
+        "certified_difference_gt": "1/100"
+      }
+    ],
+    "interpretation": "The finite identity-sampled factor with shortest transports has a leading quadratic winding mismatch. Retain its kinetic correction; do not give its whole Hessian a beta-small remainder budget. The torus/Cartan dictionary used here is analytic, not a new Lean theorem."
+  },
+  "c4_cutoff": {
+    "transition_polynomial": "-70*x**9 + 315*x**8 - 540*x**7 + 420*x**6 - 126*x**5 + 1",
+    "derivative": "-630*x**4*(x - 1)**4",
+    "endpoint_jets_through4_zero": true,
+    "bounds_on_unit_interval": [
+      {
+        "order": 0,
+        "coefficient_l1_bound": 1472
+      },
+      {
+        "order": 1,
+        "coefficient_l1_bound": 10080
+      },
+      {
+        "order": 2,
+        "coefficient_l1_bound": 60480
+      },
+      {
+        "order": 3,
+        "coefficient_l1_bound": 312480
+      },
+      {
+        "order": 4,
+        "coefficient_l1_bound": 1360800
+      }
+    ],
+    "status": "Exact symbolic identities; no formal C4 gluing theorem asserted."
+  },
+  "source_sha256": "95f08560ef294c3fa640779a7636e619ffc5dbee3e05f8232d1b8cb8c2b5b6fd"
+}

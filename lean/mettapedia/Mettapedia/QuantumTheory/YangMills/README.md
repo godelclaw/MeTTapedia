@@ -2233,6 +2233,22 @@ pointwise comparisons do not bound a local normalized partition ratio
 under a generated law; that estimate must be derived from the actual
 current action at each level.
 
+The [finite-torus calibration](../../../../../tools/yang-mills/kinetic_reference_calibration.py)
+and its [results](../../../../../tools/yang-mills/kinetic_reference_calibration_results.json)
+separate the identity Hessian from the full flat-background kinetic data.
+At side three and one elimination, the one-axis coefficient is
+`c(k)=4/(5-cos(k))`. A charged phase `pi/3` gives the matched coefficient
+`8/9`; the finite identity-sampled factor with shortest transports gives
+`lambda+((2*sqrt(1-lambda)+sqrt(8/11-lambda))/3)^2`.
+Their difference exceeds `1/100`, certified at 192 and 256 bits.
+The Fourier/Cartan interpretation is analytic and these scalar checks
+are outside Lean. A leading winding kinetic correction must therefore
+remain explicit; its whole Hessian cannot be assigned a beta-small
+remainder budget. The same program checks a concrete degree-nine
+transition polynomial with zero endpoint derivatives through order four
+for the regional cutoff. No nonlinear Haar limit or formal cutoff
+regularity theorem is inferred.
+
 [SU2WilsonAveragedSmallFieldVariance.lean](SU2WilsonAveragedSmallFieldVariance.lean)
 proves dimension-independent nonlinear variance for the actual averaged-Haar
 posterior conditioned to its small product chart. Multivariate C2 regularity
