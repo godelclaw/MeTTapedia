@@ -200,6 +200,56 @@ theorem integral_radial_score_le (K : Set (ι → ℝ)) (hK : IsCompact K)
 
 def weightedSquare (b w x : ι → ℝ) : ℝ := ∑ i, w i * (x i - b i) ^ 2
 
+lemma radialDirection_add_center (b v w x : ι → ℝ) :
+    radialDirection (b+v) w x = radialDirection b w x-diagonal w v := by
+  ext i
+  simp only [radialDirection,Pi.add_apply,Pi.sub_apply,diagonal_apply]
+  ring
+
+lemma radialDirection_sub_center (b v w x : ι → ℝ) :
+    radialDirection (b-v) w x = radialDirection b w x+diagonal w v := by
+  ext i
+  simp only [radialDirection,Pi.add_apply,Pi.sub_apply,diagonal_apply]
+  ring
+
+/-- Two admissible shifted compression centers bound an expected directional
+score, retaining the radial boundary debit with its exact sign. -/
+theorem integral_score_two_centers_le (K : Set (ι → ℝ)) (hK : IsCompact K)
+    (H : (ι → ℝ) → ℝ) (hH : ContDiff ℝ 1 H) (b v w : ι → ℝ)
+    (hw : ∀ i, 0 ≤ w i) (hw1 : ∀ i, w i ≤ 1)
+    (hplus : ∀ t : ℝ, 0 ≤ t → t < 1/2 → compress (b+v) w t '' K ⊆ K)
+    (hminus : ∀ t : ℝ, 0 ≤ t → t < 1/2 → compress (b-v) w t '' K ⊆ K) :
+    |∫ x in K, fderiv ℝ H x (diagonal w v)*Real.exp (-H x)| ≤
+      (∑ i,w i)*(∫ x in K,Real.exp (-H x)) -
+        (∫ x in K,fderiv ℝ H x (radialDirection b w x)*Real.exp (-H x)) := by
+  have hpc := integral_radial_score_le K hK H hH (b+v) w hw hw1 hplus
+  have hmc := integral_radial_score_le K hK H hH (b-v) w hw hw1 hminus
+  have hd : Continuous (fderiv ℝ H) := hH.continuous_fderiv (by norm_num)
+  have hr : Continuous (fun x : ι → ℝ => radialDirection b w x) := by
+    unfold radialDirection
+    fun_prop
+  have hi : IntegrableOn (fun x => fderiv ℝ H x (radialDirection b w x)*Real.exp (-H x)) K :=
+    ((hd.clm_apply hr).mul hH.continuous.neg.rexp).continuousOn.integrableOn_compact hK
+  have hj : IntegrableOn (fun x => fderiv ℝ H x (diagonal w v)*Real.exp (-H x)) K :=
+    ((hd.clm_apply continuous_const).mul hH.continuous.neg.rexp).continuousOn.integrableOn_compact hK
+  simp only [radialDirection_add_center,map_sub,sub_mul,integral_sub hi hj] at hpc
+  simp only [radialDirection_sub_center,map_add,add_mul,integral_add hi hj] at hmc
+  exact abs_le.mpr ⟨by linarith only [hpc],by linarith only [hmc]⟩
+
+theorem integral_score_two_centers_le_trace (K : Set (ι → ℝ)) (hK : IsCompact K)
+    (H : (ι → ℝ) → ℝ) (hH : ContDiff ℝ 1 H) (b v w : ι → ℝ)
+    (hw : ∀ i, 0 ≤ w i) (hw1 : ∀ i, w i ≤ 1)
+    (hplus : ∀ t : ℝ, 0 ≤ t → t < 1/2 → compress (b+v) w t '' K ⊆ K)
+    (hminus : ∀ t : ℝ, 0 ≤ t → t < 1/2 → compress (b-v) w t '' K ⊆ K)
+    (hforce : ∀ x ∈ K, 0 ≤ fderiv ℝ H x (radialDirection b w x)) :
+    |∫ x in K, fderiv ℝ H x (diagonal w v)*Real.exp (-H x)| ≤
+      (∑ i,w i)*(∫ x in K,Real.exp (-H x)) := by
+  apply (integral_score_two_centers_le K hK H hH b v w hw hw1 hplus hminus).trans
+  apply sub_le_self
+  apply integral_nonneg_of_ae
+  filter_upwards [ae_restrict_mem hK.measurableSet] with x hx
+  exact mul_nonneg (hforce x hx) (Real.exp_pos _).le
+
 lemma continuous_weightedSquare (b w : ι → ℝ) : Continuous (weightedSquare b w) := by
   unfold weightedSquare
   fun_prop
@@ -509,6 +559,90 @@ lemma squareWeight_mass_blockCoordinates (b x : ι × δ → ℝ) (s : ι → �
   apply sum_congr rfl
   intro i _
   simp only [norm_smul,Real.norm_eq_abs,mul_pow,sq_abs,Pi.sub_apply]
+
+lemma diagonal_blockCoordinates (x : ι × δ → ℝ) (w : ι → ℝ) :
+    LogConcave.blockCoordinates (diagonal (fun p => w p.1) x) =
+      LocalConvexity.scale w (LogConcave.blockCoordinates x) := by
+  ext i j
+  rfl
+
+/-- The exact score bound on Euclidean product balls. Both shifted centers
+are admissible; nonnegative radial response retains the boundary term with
+the useful sign. Smoothness is required only near the integration domain. -/
+theorem block_integral_score_le {r R : ℝ} (hr : 0 < r) (hrR : r < R)
+    (H : (ι → EuclideanSpace ℝ δ) → ℝ)
+    (hH : ∀ A, ‖A‖ < R → ContDiffAt ℝ 1 H A)
+    (b v : ι → EuclideanSpace ℝ δ) (hbplus : ‖b+v‖ ≤ r) (hbminus : ‖b-v‖ ≤ r)
+    (w : ι → ℝ) (hw : ∀ i, 0 ≤ w i) (hw1 : ∀ i, w i ≤ 1)
+    (hforce : ∀ A, ‖A‖ ≤ r → 0 ≤ fderiv ℝ H A (LocalConvexity.scale w (A-b))) :
+    |∫ A in Metric.closedBall 0 r,
+        fderiv ℝ H A (LocalConvexity.scale w v)*Real.exp (-H A)| ≤
+      ((Fintype.card δ : ℝ)*(∑ i,w i)) * (∫ A in Metric.closedBall 0 r,Real.exp (-H A)) := by
+  obtain ⟨J,hJ,hJeq⟩ := LogConcave.exists_contDiff_extension_ball H
+    (r := (r+R)/2) (R := R) (by linarith) (by linarith) hH
+  have heq (A : ι → EuclideanSpace ℝ δ) (hA : ‖A‖ ≤ r) : J =ᶠ[𝓝 A] H :=
+    hJeq A (hA.trans_lt (by linarith))
+  let e := LogConcave.blockCoordinates (ι := ι) (κ := δ)
+  let b₀ := e.symm b
+  let v₀ := e.symm v
+  let K := LogConcave.productBalls (ι := ι) (κ := δ) r
+  let f (x : ι × δ → ℝ) := J (e.toContinuousLinearMap x)
+  have hf : ContDiff ℝ 1 f := hJ.comp e.contDiff
+  have hnorm (x : ι × δ → ℝ) (hx : x ∈ K) : ‖e x‖ ≤ r := by
+    have hh : x ∈ e ⁻¹' Metric.closedBall 0 r := by
+      rwa [LogConcave.blockCoordinates_preimage_closedBall hr.le]
+    simpa only [Set.mem_preimage,Metric.mem_closedBall,dist_zero_right] using hh
+  have hb₀ : b₀+v₀ ∈ K := by
+    dsimp only [K]
+    rw [← LogConcave.blockCoordinates_preimage_closedBall hr.le]
+    change e (b₀+v₀) ∈ Metric.closedBall 0 r
+    simpa only [map_add,b₀,v₀,e.apply_symm_apply,Metric.mem_closedBall,dist_zero_right] using hbplus
+  have hv₀ : b₀-v₀ ∈ K := by
+    dsimp only [K]
+    rw [← LogConcave.blockCoordinates_preimage_closedBall hr.le]
+    change e (b₀-v₀) ∈ Metric.closedBall 0 r
+    simpa only [map_sub,b₀,v₀,e.apply_symm_apply,Metric.mem_closedBall,dist_zero_right] using hbminus
+  have hrad (x : ι × δ → ℝ) (hx : x ∈ K) :
+      0 ≤ fderiv ℝ f x (radialDirection b₀ (fun p => w p.1) x) := by
+    dsimp only [f]
+    rw [LogConcave.fderiv_comp_linear_apply J hJ e.toContinuousLinearMap]
+    change 0 ≤ fderiv ℝ J (e x)
+      (LogConcave.blockCoordinates (radialDirection b₀ (fun p => w p.1) x))
+    rw [(heq _ (hnorm x hx)).fderiv_eq,radialDirection_blockCoordinates]
+    exact hforce (e x) (hnorm x hx)
+  have h := integral_score_two_centers_le_trace K (LogConcave.productBalls_isCompact hr.le) f hf
+    b₀ v₀ (fun p => w p.1) (fun p => hw p.1) (fun p => hw1 p.1)
+    (fun t ht ht2 => compress_productBalls hr.le (b₀+v₀) hb₀ w hw hw1 ht ht2)
+    (fun t ht ht2 => compress_productBalls hr.le (b₀-v₀) hv₀ w hw hw1 ht ht2) hrad
+  have hscore : (∫ x in K,fderiv ℝ f x (diagonal (fun p => w p.1) v₀)*Real.exp (-f x)) =
+      ∫ A in Metric.closedBall 0 r,fderiv ℝ H A (LocalConvexity.scale w v)*Real.exp (-H A) := by
+    calc
+      _ = ∫ x in LogConcave.productBalls r,
+          fderiv ℝ H (e x) (LocalConvexity.scale w v)*Real.exp (-H (e x)) := by
+        apply setIntegral_congr_fun (LogConcave.productBalls_isCompact hr.le).measurableSet
+        intro x hx
+        dsimp only [f]
+        rw [LogConcave.fderiv_comp_linear_apply J hJ e.toContinuousLinearMap]
+        change fderiv ℝ J (e x) (LogConcave.blockCoordinates (diagonal (fun p => w p.1) v₀)) *
+          Real.exp (-J (e x)) = _
+        rw [diagonal_blockCoordinates,(heq _ (hnorm x hx)).fderiv_eq,
+          (heq _ (hnorm x hx)).self_of_nhds]
+        rfl
+      _ = _ := LogConcave.integral_blockCoordinates
+        (fun A : ι → EuclideanSpace ℝ δ =>
+          fderiv ℝ H A (LocalConvexity.scale w v)*Real.exp (-H A)) hr.le
+  have hZ : (∫ x in K,Real.exp (-f x)) = ∫ A in Metric.closedBall 0 r,Real.exp (-H A) := by
+    calc
+      _ = ∫ x in LogConcave.productBalls r,Real.exp (-H (e x)) := by
+        apply setIntegral_congr_fun (LogConcave.productBalls_isCompact hr.le).measurableSet
+        intro x hx
+        dsimp only [f]
+        change Real.exp (-J (e x)) = Real.exp (-H (e x))
+        rw [(heq _ (hnorm x hx)).self_of_nhds]
+      _ = _ := LogConcave.integral_blockCoordinates
+        (fun A : ι → EuclideanSpace ℝ δ => Real.exp (-H A)) hr.le
+  rw [hscore,hZ] at h
+  simpa only [Fintype.sum_prod_type,sum_const,nsmul_eq_mul,card_univ,← mul_sum] using h
 
 /-- Product-ball version with Euclidean blocks. Smoothness is needed only near
 the actual integration domain. The stationary center can differ from zero. -/

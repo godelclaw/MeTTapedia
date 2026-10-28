@@ -2062,6 +2062,37 @@ moments and the selected-set source bound. This concerns fluctuations
 about the conditional minimum. Physical curvature sources, their minimum
 shift, generated actions and the sourced chart complement remain unpaid.
 
+[WilsonConditionalThird.lean](WilsonConditionalThird.lean) proves true
+local third derivatives of this primitive conditional Hamiltonian,
+including its normalized kernel and Haar Jacobian. Fine links have jet
+envelopes `3^k`, the actual ordered path mean has `6^k`, and a plaquette
+product has `12^k`. A fixed finite quaternion-annulus jet budget gives a
+factor constant `M3=factorThirdBudget`, before coupling, volume and retained
+fields. Its annulus budget is selected by compactness, not numerically
+evaluated. Each factor meets at most 33 roots and each root meets at most
+67 factors. The resulting third response uses local squared fluctuations,
+including coincident indices, instead of a maximum over the entire field.
+
+At the same `centerThreshold p`, one actual stationary minimum `b` works
+for every test direction `v`. The normalized conditional law satisfies
+
+```
+E sum_(i in T) norm(X_i-b_i)^2 <= (36*W/g)*card(T)/beta
+abs E D H(X)[v] <= (6*W/r*)*sum_i norm(v_i)
+E abs(D H(X)[v]-D^2 H(b)[X-b,v])
+  <= (36*W/g)*(33*67*M3+2048*exp(3))*sum_i norm(v_i).
+```
+
+The last two bounds therefore control `abs E D^2 H(b)[X-b,v]` by their
+sum. Inward compression pays the actual boundary score; it is not assumed
+to vanish. The nonlinear remainder uses the proved local second moments,
+so its factor `beta` cancels their `1/beta`. This is a response estimate
+under the actual regular conditional chart law. An inverse-Hessian bound,
+the source-tilted centers and the exact moving-minimum comparison are
+still needed for the physical-source partition ratio. It does not supply
+the full generated law, sourced bad-region normalizers or the
+full-complement contact-minus-variance reserve.
+
 [WilsonPhysicalConvexity.lean](WilsonPhysicalConvexity.lean) checks the
 convexity premise against actual four-dimensional Wilson fields. Put
 `U0(x,t)=exp(I*(a+t*h(x2)))`, `U1(x,t)=exp(J*(a-t*h(x2)))` and

@@ -19,7 +19,7 @@ set_option autoImplicit false
 set_option maxHeartbeats 400000
 noncomputable section
 open Finset Set Filter
-open scoped Classical Topology InnerProductSpace
+open scoped Classical Topology InnerProductSpace ContDiff
 
 namespace Mettapedia.ProbabilityTheory.LocalConvexity
 
@@ -292,7 +292,37 @@ end Geometry
 
 omit [DecidableEq ι] in
 /-- Integrate the actual mixed Hessian along the segment from the
-reference to `A`. The Hessian may depend on the point of the segment. -/
+reference `b` to `b + A`. The Hessian may depend on the point of the segment. -/
+theorem weighted_gradient_lower_from (V : (ι → E) → ℝ) (s : ι → ℝ) (b A : ι → E)
+    {γ : ℝ}
+    (hV : ∀ t ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 2 V (b+t • A))
+    (hgap : ∀ t ∈ Icc (0 : ℝ) 1,
+      γ * mass (scale s A) ≤
+        fderiv ℝ (fderiv ℝ V) (b+t • A) A (scale (fun i => (s i) ^ 2) A)) :
+    γ * mass (scale s A) ≤
+      fderiv ℝ V (b+A) (scale (fun i => (s i) ^ 2) A) -
+        fderiv ℝ V b (scale (fun i => (s i) ^ 2) A) := by
+  let C := scale (fun i => (s i) ^ 2) A
+  let f (t : ℝ) := fderiv ℝ V (b+t • A) C
+  have hd (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
+      HasDerivAt f (fderiv ℝ (fderiv ℝ V) (b+t • A) A C) t := by
+    have hc' : ContDiffAt ℝ 1 (fderiv ℝ V) (b+t • A) :=
+      (hV t ht).fderiv_right (by norm_num)
+    have hc := hc'.differentiableAt (by norm_num)
+    have h := hc.hasFDerivAt.comp_hasDerivAt t (((hasDerivAt_id t).smul_const A).const_add b)
+    simpa only [f, Function.comp_apply, id_eq, one_smul, ContinuousLinearMap.map_zero,
+      add_zero] using
+      h.clm_apply (hasDerivAt_const t C)
+  have hh := (convex_Icc (0 : ℝ) 1).mul_sub_le_image_sub_of_le_deriv
+    (fun t ht => (hd t ht).continuousAt.continuousWithinAt)
+    (fun t ht => (hd t (interior_subset ht)).differentiableAt.differentiableWithinAt)
+    (fun t ht => by rw [(hd t (interior_subset ht)).deriv]; exact hgap t (interior_subset ht))
+    0 (by simp) 1 (by simp) (by norm_num)
+  simpa only [f, C, one_smul, zero_smul, add_zero, sub_zero, mul_one] using hh
+
+
+omit [DecidableEq ι] in
+/-- The zero-reference specialization of the centered gradient estimate. -/
 theorem weighted_gradient_lower (V : (ι → E) → ℝ) (s : ι → ℝ) (A : ι → E)
     {γ : ℝ}
     (hV : ∀ t ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 2 V (t • A))
@@ -302,23 +332,9 @@ theorem weighted_gradient_lower (V : (ι → E) → ℝ) (s : ι → ℝ) (A : �
     γ * mass (scale s A) ≤
       fderiv ℝ V A (scale (fun i => (s i) ^ 2) A) -
         fderiv ℝ V 0 (scale (fun i => (s i) ^ 2) A) := by
-  let C := scale (fun i => (s i) ^ 2) A
-  let f (t : ℝ) := fderiv ℝ V (t • A) C
-  have hd (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
-      HasDerivAt f (fderiv ℝ (fderiv ℝ V) (t • A) A C) t := by
-    have hc' : ContDiffAt ℝ 1 (fderiv ℝ V) (t • A) :=
-      (hV t ht).fderiv_right (by norm_num)
-    have hc := hc'.differentiableAt (by norm_num)
-    have h := hc.hasFDerivAt.comp_hasDerivAt t ((hasDerivAt_id t).smul_const A)
-    simpa only [f, Function.comp_apply, id_eq, one_smul, ContinuousLinearMap.map_zero,
-      add_zero] using
-      h.clm_apply (hasDerivAt_const t C)
-  have hh := (convex_Icc (0 : ℝ) 1).mul_sub_le_image_sub_of_le_deriv
-    (fun t ht => (hd t ht).continuousAt.continuousWithinAt)
-    (fun t ht => (hd t (interior_subset ht)).differentiableAt.differentiableWithinAt)
-    (fun t ht => by rw [(hd t (interior_subset ht)).deriv]; exact hgap t (interior_subset ht))
-    0 (by simp) 1 (by simp) (by norm_num)
-  simpa only [f, C, one_smul, zero_smul, sub_zero, mul_one] using hh
+  simpa only [zero_add] using weighted_gradient_lower_from V s 0 A
+    (fun t ht => by simpa only [zero_add] using hV t ht)
+    (fun t ht => by simpa only [zero_add] using hgap t ht)
 
 omit [DecidableEq ι] in
 /-- A local force bound and weighted first-order minimality locate each
@@ -377,5 +393,48 @@ theorem weighted_stationary_of_isMinOn_closedBall
   have hlocal : IsLocalMinOn V (Metric.closedBall 0 r) A := hmin.localize
   have h := hlocal.hasFDerivWithinAt_nonneg hV.hasFDerivAt.hasFDerivWithinAt ht
   simpa only [map_neg, neg_nonneg] using h
+
+/-- A true local third-response bound controls the first-order score
+remainder along a segment. The constant is independent of the ambient
+dimension; no derivative of a global fluctuation norm is taken. -/
+theorem score_taylor_remainder_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (H : E → ℝ) (b A C : E) {K : ℝ} (hK : 0 ≤ K)
+    (hH : ∀ t ∈ Icc (0:ℝ) 1,ContDiffAt ℝ 3 H (b+t • A))
+    (hthird : ∀ t ∈ Icc (0:ℝ) 1,
+      |iteratedFDeriv ℝ 3 H (b+t • A) ![A,A,C]| ≤ K) :
+    |fderiv ℝ H (b+A) C-fderiv ℝ H b C-fderiv ℝ (fderiv ℝ H) b A C| ≤ K := by
+  let f (t : ℝ) := fderiv ℝ H (b+t • A) C
+  let q (t : ℝ) := iteratedFDeriv ℝ 2 H (b+t • A) ![A,C]
+  have hr (t : ℝ) : HasDerivAt (fun u : ℝ => b+u • A) A t := by
+    simpa only [id_eq,one_smul] using ((hasDerivAt_id t).smul_const A).const_add b
+  have hd (t : ℝ) (ht : t ∈ Icc (0:ℝ) 1) : HasDerivAt f (q t) t := by
+    have hh := (((hH t ht).fderiv_right (by norm_num : (2:ℕ∞ω)+1 ≤ 3)).differentiableAt
+      (by norm_num)).hasFDerivAt.comp_hasDerivAt t (hr t)
+    have hc := hh.clm_apply (hasDerivAt_const t C)
+    simpa only [f,q,iteratedFDeriv_two_apply,Function.comp_apply,ContinuousLinearMap.map_zero,
+      add_zero,Matrix.cons_val_zero,Matrix.cons_val_one] using hc
+  have hq (t : ℝ) (ht : t ∈ Icc (0:ℝ) 1) :
+      HasDerivAt q (iteratedFDeriv ℝ 3 H (b+t • A) ![A,A,C]) t := by
+    have hi := (hH t ht).differentiableAt_iteratedFDeriv (m := 2) (by norm_num)
+    have hh := (hi.hasFDerivAt.continuousMultilinear_apply_const ![A,C]).comp_hasDerivAt t (hr t)
+    have he := hi.iteratedFDeriv_succ_apply_left' (m := ![A,A,C])
+    have htail : Fin.tail ![A,A,C] = ![A,C] := by ext i; fin_cases i <;> rfl
+    simp only [Matrix.cons_val_zero,htail] at he
+    rw [he,fderiv_continuousMultilinear_apply_const hi]
+    exact hh
+  have hqbound (t : ℝ) (ht : t ∈ Icc (0:ℝ) 1) : ‖q t-q 0‖ ≤ K := by
+    have hh := norm_image_sub_le_of_norm_deriv_le_segment'
+      (fun u hu => (hq u hu).hasDerivWithinAt)
+      (fun u hu => by simpa only [Real.norm_eq_abs] using hthird u (Ico_subset_Icc_self hu)) t ht
+    exact hh.trans (by simpa only [sub_zero,mul_one] using mul_le_mul_of_nonneg_left ht.2 hK)
+  let r (t : ℝ) := f t-f 0-t*q 0
+  have hr' (t : ℝ) (ht : t ∈ Icc (0:ℝ) 1) : HasDerivAt r (q t-q 0) t := by
+    convert! ((hd t ht).sub_const (f 0)).sub ((hasDerivAt_id t).mul_const (q 0)) using 1
+    simp only [one_mul]
+  have hh := norm_image_sub_le_of_norm_deriv_le_segment_01'
+    (fun t ht => (hr' t ht).hasDerivWithinAt)
+    (fun t ht => hqbound t (Ico_subset_Icc_self ht))
+  simpa only [r,f,q,zero_smul,one_smul,add_zero,zero_mul,sub_self,sub_zero,one_mul,
+    Real.norm_eq_abs,iteratedFDeriv_two_apply,Matrix.cons_val_zero,Matrix.cons_val_one] using hh
 
 end Mettapedia.ProbabilityTheory.LocalConvexity
