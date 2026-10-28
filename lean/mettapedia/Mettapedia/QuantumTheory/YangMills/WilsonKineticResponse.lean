@@ -1,4 +1,5 @@
 import Mettapedia.QuantumTheory.YangMills.WilsonKineticReference
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedLocalHistory
 
 /-!
 # Spatial responses of the positive Wilson kinetic reference
@@ -567,6 +568,221 @@ theorem energyTerm_response (n j : ℕ) (U : Field n) (p : Plaquette 4 n) (k : �
       add_le_add (mul_le_mul_of_nonneg_left (potential_response U p k) wilsonReserve_pos.le) hPb
     _ = energyTermResponseBudget k := by unfold energyTermResponseBudget; ring
 
+/-! ## Global energy comparison and classical positive tilts -/
+
+def kernelBudget : ℝ := 80000*exponentialVolumeBound 4 (factorDecayRate/2)
+
+lemma kernelBudget_nonneg : 0≤kernelBudget := by
+  unfold kernelBudget exponentialVolumeBound
+  positivity
+
+lemma factorKernel_row_le (n j : ℕ) (μ ν : Fin 4) (x : Site 4 n) :
+    (∑ y : Site 4 n, ‖factorKernel n j μ ν x y‖)≤kernelBudget := by
+  apply le_trans _ (factorKernel_weighted_row_le n j μ ν x)
+  apply Finset.sum_le_sum
+  intro y _
+  exact le_mul_of_one_le_left (norm_nonneg _)
+    (Real.one_le_exp (mul_nonneg (by have h:=factorDecayRate_pos; positivity) dist_nonneg))
+
+lemma factorKernel_column_le (n j : ℕ) (μ ν : Fin 4) (y : Site 4 n) :
+    (∑ x : Site 4 n, ‖factorKernel n j μ ν x y‖)≤kernelBudget := by
+  have hp (x : Site 4 n) : ‖factorKernel n j μ ν x y‖≤
+      80000*Real.exp (-(factorDecayRate/2)*dist (y,(0:Fin 4)) (x,(0:Fin 4))) := by
+    apply (factorKernel_exp_decay n j μ ν x y).trans
+    apply mul_le_mul_of_nonneg_left _ (by norm_num : (0:ℝ)≤80000)
+    apply Real.exp_le_exp.mpr
+    rw [dist_comm]
+    nlinarith [mul_nonneg factorDecayRate_pos.le
+      (dist_nonneg (x:=(y,(0:Fin 4))) (y:=(x,(0:Fin 4))))]
+  calc
+    _ ≤ ∑ x : Site 4 n, 80000*Real.exp (-(factorDecayRate/2)*dist (y,(0:Fin 4)) (x,(0:Fin 4))) :=
+      Finset.sum_le_sum (fun x _ => hp x)
+    _ ≤ kernelBudget := by
+      rw [←Finset.mul_sum]
+      exact mul_le_mul_of_nonneg_left (sum_exp_sites_le n y) (by norm_num)
+
+lemma abs_pairTerm_le_action {n : ℕ} (j : ℕ) (p : Plaquette 4 n) (y z : Site 4 n) (U : Field n) :
+    |pairTerm j p y z U|≤(1/2:ℝ)*‖factorKernel n j p.2.1.1 p.2.1.2 p.1 y‖*
+      ‖factorKernel n j p.2.1.1 p.2.1.2 p.1 z‖*
+      (potential (holonomy (fun i => U (linkAt (y,p.2) i)))+
+        potential (holonomy (fun i => U (linkAt (z,p.2) i)))) := by
+  unfold pairTerm
+  rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0:ℝ)<1/2)]
+  have hinner := WilsonKineticCompletion.abs_inner_chord_le
+    (basedPlaquette U p.1 (y,p.2)) (basedPlaquette U p.1 (z,p.2))
+  have hconj (w : Site 4 n) : potential (basedPlaquette U p.1 (w,p.2))=
+      potential (holonomy (fun i => U (linkAt (w,p.2) i))) := by
+    exact (specialUnitaryWilsonPotential (Fin 2)).conjugation_invariant
+      (WilsonKineticReference.connector U p.1 w) (holonomy (fun i => U (linkAt (w,p.2) i)))
+  rw [hconj y, hconj z] at hinner
+  have h := mul_le_mul
+    (mul_le_mul_of_nonneg_left (abs_pairCoefficient_le j p y z) (by norm_num : (0:ℝ)≤1/2))
+    hinner (abs_nonneg _) (by positivity)
+  simpa only [mul_assoc] using h
+
+theorem energyTerm_upper {n : ℕ} (j : ℕ) (p : Plaquette 4 n) (U : Field n) :
+    energyTerm j U p≤wilsonReserve*potential (holonomy (fun i => U (linkAt p i)))+
+      kernelBudget*∑ y : Site 4 n, ‖factorKernel n j p.2.1.1 p.2.1.2 p.1 y‖*
+        potential (holonomy (fun i => U (linkAt (y,p.2) i))) := by
+  let g := fun y : Site 4 n => ‖factorKernel n j p.2.1.1 p.2.1.2 p.1 y‖
+  let v := fun y : Site 4 n => potential (holonomy (fun i => U (linkAt (y,p.2) i)))
+  have hs : (∑ y : Site 4 n, ∑ z : Site 4 n, (1/2:ℝ)*g y*g z*(v y+v z))=
+      (∑ y, g y)*(∑ y, g y*v y) := by
+    calc
+      _=(1/2:ℝ)*((∑ y,g y*v y)*(∑ z,g z)+(∑ y,g y)*(∑ z,g z*v z)) := by
+        simp only [mul_add, Finset.mul_sum, Finset.sum_mul, ←Finset.sum_add_distrib]
+        apply Finset.sum_congr rfl
+        intro y _
+        apply Finset.sum_congr rfl
+        intro z _
+        ring
+      _=_ := by ring
+  rw [energyTerm_eq_pairs]
+  apply add_le_add le_rfl
+  calc
+    _≤∑ y : Site 4 n, ∑ z : Site 4 n, (1/2:ℝ)*g y*g z*(v y+v z) :=
+      Finset.sum_le_sum (fun y _ => Finset.sum_le_sum (fun z _ =>
+        (le_abs_self _).trans (abs_pairTerm_le_action j p y z U)))
+    _=(∑ y,g y)*(∑ y,g y*v y) := hs
+    _≤kernelBudget*(∑ y,g y*v y) := mul_le_mul_of_nonneg_right
+      (factorKernel_row_le _ _ _ _ _) (Finset.sum_nonneg (fun y _ => mul_nonneg (norm_nonneg _) (potential_bounds _).1))
+
+def energyUpper : ℝ := wilsonReserve+kernelBudget^2
+lemma energyUpper_pos : 0<energyUpper := by
+  unfold energyUpper
+  exact add_pos_of_pos_of_nonneg wilsonReserve_pos (sq_nonneg _)
+
+/-- A global comparison for all group fields, including large curvature.
+No small-field, Gaussian, or normalized-law premise is used. -/
+theorem energy_upper (n j : ℕ) (U : Field n) :
+    energy j univ U≤energyUpper*SU2WilsonAssembly.ScaleTwo.totalAction n U := by
+  have hp (p : Plane 4) :
+      (∑ x : Site 4 n, ∑ y : Site 4 n, ‖factorKernel n j p.1.1 p.1.2 x y‖*
+        potential (holonomy (fun i => U (linkAt (y,p) i)))) ≤
+      kernelBudget*∑ y : Site 4 n, potential (holonomy (fun i => U (linkAt (y,p) i))) := by
+    rw [Finset.sum_comm, Finset.mul_sum]
+    apply Finset.sum_le_sum
+    intro y _
+    rw [←Finset.sum_mul]
+    exact mul_le_mul_of_nonneg_right (factorKernel_column_le n j p.1.1 p.1.2 y) (potential_bounds _).1
+  have hsum : (∑ p : Plaquette 4 n, ∑ y : Site 4 n, ‖factorKernel n j p.2.1.1 p.2.1.2 p.1 y‖*
+      potential (holonomy (fun i => U (linkAt (y,p.2) i)))) ≤
+      kernelBudget*SU2WilsonAssembly.ScaleTwo.totalAction n U := by
+    rw [Fintype.sum_prod_type, Finset.sum_comm, SU2WilsonAssembly.ScaleTwo.totalAction_apply,
+      Fintype.sum_prod_type]
+    conv_rhs => rw [Finset.sum_comm, Finset.mul_sum]
+    exact Finset.sum_le_sum (fun p _ => hp p)
+  calc
+    _≤∑ p : Plaquette 4 n, (wilsonReserve*potential (holonomy (fun i => U (linkAt p i)))+
+        kernelBudget*∑ y : Site 4 n, ‖factorKernel n j p.2.1.1 p.2.1.2 p.1 y‖*
+          potential (holonomy (fun i => U (linkAt (y,p.2) i)))) :=
+      Finset.sum_le_sum (fun p _ => energyTerm_upper j p U)
+    _≤wilsonReserve*SU2WilsonAssembly.ScaleTwo.totalAction n U+
+        kernelBudget*(kernelBudget*SU2WilsonAssembly.ScaleTwo.totalAction n U) := by
+      rw [Finset.sum_add_distrib, ←Finset.mul_sum, ←Finset.mul_sum,
+        ←SU2WilsonAssembly.ScaleTwo.totalAction_apply]
+      exact add_le_add le_rfl (mul_le_mul_of_nonneg_left hsum kernelBudget_nonneg)
+    _=_ := by unfold energyUpper; ring
+
+open SU2WilsonAveragedStability SU2WilsonAveragedLaplace SU2WilsonAveragedLimit
+
+/-- One fixed calibration, inside the original Wilson source range and
+small enough to protect the global nonlinear classical reserve. -/
+def sourceRate : ℝ := min (1/16384) (localHistoryCoercivity 4/(16*energyUpper))
+
+lemma sourceRate_pos : 0<sourceRate := by
+  unfold sourceRate
+  exact lt_min (by norm_num) (div_pos (localHistoryCoercivity_pos (by norm_num))
+    (mul_pos (by norm_num) energyUpper_pos))
+
+lemma sourceRate_le_seed : sourceRate≤1/16384 := min_le_left _ _
+
+lemma sourceRate_le_wilsonSource : sourceRate≤SU2WilsonAssembly.ScaleTwo.TreeGauge.jointSourceScale := by
+  apply sourceRate_le_seed.trans
+  norm_num [SU2WilsonAssembly.ScaleTwo.TreeGauge.jointSourceScale,
+    SU2WilsonAssembly.ScaleTwo.TreeGauge.thermalSourceScale]
+
+def coherentRate : ℝ := sourceRate*sourceReserve/2
+lemma coherentRate_pos : 0<coherentRate := div_pos (mul_pos sourceRate_pos sourceReserve_pos) (by norm_num)
+
+/-- Initial selected-energy sources hold at exactly the calibrated rate
+under the original full Wilson law, with its physical normalization. -/
+theorem initial_source (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (T : Finset (Plaquette 4 (doubleIndex n))) :
+    (∫ U, Real.exp (sourceRate*β*(∑ p∈T, SU2WilsonAssembly.ScaleTwo.plaquetteAction p U))
+      ∂SU2WilsonAssembly.ScaleTwo.fineLaw n β) ≤
+        Real.exp ((T.card:ℝ)*SU2WilsonAssembly.Periodic.partitionCost) := by
+  have hi : (∫ U, Real.exp (sourceRate*β*(∑ p∈T, SU2WilsonAssembly.ScaleTwo.plaquetteAction p U))
+      ∂SU2WilsonAssembly.ScaleTwo.fineLaw n β) ≤
+      ∫ U, Real.exp (SU2WilsonAssembly.ScaleTwo.TreeGauge.jointSourceScale*β*
+        (∑ p∈T, SU2WilsonAssembly.ScaleTwo.plaquetteAction p U))
+        ∂SU2WilsonAssembly.ScaleTwo.fineLaw n β := by
+    apply MeasureTheory.integral_mono
+      (CompactTransferGap.IntegralKernel.integrable_continuous_fun _ (by fun_prop))
+      (CompactTransferGap.IntegralKernel.integrable_continuous_fun _ (by fun_prop))
+    intro U
+    apply Real.exp_le_exp.mpr
+    have hS : 0≤∑ p∈T, SU2WilsonAssembly.ScaleTwo.plaquetteAction p U := by
+      apply Finset.sum_nonneg
+      intro p _
+      simpa only [SU2WilsonAssembly.ScaleTwo.plaquetteAction_apply] using (potential_bounds _).1
+    simpa only [mul_assoc] using mul_le_mul_of_nonneg_right sourceRate_le_wilsonSource (mul_nonneg hβ.le hS)
+  exact hi.trans (SU2WilsonAssembly.ScaleTwo.FullSource.plaquette_set_source_le n hβ T)
+
+lemma sourceRate_mul_upper : sourceRate*energyUpper≤localHistoryCoercivity 4/16 := by
+  have h : sourceRate≤localHistoryCoercivity 4/(16*energyUpper) := min_le_right _ _
+  have he : localHistoryCoercivity 4/(16*energyUpper)=
+      (localHistoryCoercivity 4/16)/energyUpper := by ring
+  rw [he] at h
+  exact (le_div_iff₀ energyUpper_pos).mp h
+
+/-- The actual complete nonlinear history still pays a positive Wilson
+barrier after the chosen positive reference source is inserted. This is
+an unnormalized energy comparison, not a partition-ratio theorem. -/
+theorem history_source_reserve (n j : ℕ) (p : Field n × History n j) :
+    (15/16:ℝ)*localHistoryCoercivity 4*SU2WilsonAssembly.ScaleTwo.totalAction n p.1≤
+      historyAction n j 4 p-sourceRate*energy j univ p.1 := by
+  have hH := historyAction_extensive_lower (by norm_num : (0:ℝ)<4) n j p
+  have hE := mul_le_mul_of_nonneg_left (energy_upper n j p.1) sourceRate_pos.le
+  have hS : 0≤SU2WilsonAssembly.ScaleTwo.totalAction n p.1 := by
+    rw [SU2WilsonAssembly.ScaleTwo.totalAction_apply]
+    exact Finset.sum_nonneg (fun _ _ => (potential_bounds _).1)
+  have hc := mul_le_mul_of_nonneg_right sourceRate_mul_upper hS
+  nlinarith
+
+theorem minimum_source_reserve (n j : ℕ) (V : Field n) :
+    (15/16:ℝ)*localHistoryCoercivity 4*SU2WilsonAssembly.ScaleTwo.totalAction n V≤
+      minimumAction n j 4 V-sourceRate*energy j univ V :=
+  history_source_reserve n j (V,minimizer n j 4 V)
+
+/-- The finite-temperature cost is relative to the aligned-kernel
+baseline. Its physical probability law still has its own partition
+normalizer, which this pointwise inequality does not estimate. -/
+theorem absoluteCost_source_reserve (n j : ℕ) {β : ℝ} (hβ : 0<β) (V : Field n) :
+    (15/16:ℝ)*localHistoryCoercivity 4*SU2WilsonAssembly.ScaleTwo.totalAction n V≤
+      absoluteCost n j β 4 V/β-sourceRate*energy j univ V := by
+  have h := absoluteCost_ge n j hβ (by norm_num : (0:ℝ)≤4) V
+  exact (minimum_source_reserve n j V).trans (sub_le_sub_right h _)
+
+lemma selected_energy_le (n j : ℕ) (T : Finset (Plaquette 4 n)) (U : Field n) :
+    energy j T U≤energy j univ U := by
+  exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ T)
+    (fun p _ _ => energyTerm_nonneg j U p)
+
+/-- The same source rate works for every selected plaquette set; the
+extensive classical barrier is still not a local normalized entropy bound. -/
+theorem selected_absoluteCost_source_reserve (n j : ℕ) {β : ℝ} (hβ : 0<β)
+    (T : Finset (Plaquette 4 n)) (V : Field n) :
+    (15/16:ℝ)*localHistoryCoercivity 4*SU2WilsonAssembly.ScaleTwo.totalAction n V≤
+      absoluteCost n j β 4 V/β-sourceRate*energy j T V := by
+  have h := mul_le_mul_of_nonneg_left (selected_energy_le n j T V) sourceRate_pos.le
+  exact (absoluteCost_source_reserve n j hβ V).trans (sub_le_sub_left h _)
+
+#print axioms energy_upper
+#print axioms history_source_reserve
+#print axioms absoluteCost_source_reserve
+#print axioms selected_absoluteCost_source_reserve
+#print axioms initial_source
 #print axioms basedChord_response
 #print axioms weighted_basedChord_response
 #print axioms row_response

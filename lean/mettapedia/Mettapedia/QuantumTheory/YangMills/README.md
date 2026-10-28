@@ -2215,6 +2215,24 @@ ordered Lie derivatives with repeated-link commutators, conversion to a
 support-membership interaction norm and bounds for the actual generated
 remainder are additional obligations.
 
+The same module proves the global comparison
+`energy j univ U <= C_E * totalAction n U`, where
+`C_E = lambda + (80000*exponentialVolumeBound 4 (eta_g/2))^2`.
+It holds at every SU(2) field, volume and depth. With the existing positive
+classical history constant `kappa = localHistoryCoercivity 4`, fix
+`sigma = min(1/16384, kappa/(16*C_E)) > 0` and
+`rho = sigma*sourceReserve/2 > 0` before volume and depth.
+`initial_source` gives the selected-energy exponential-moment bound under
+the full original Wilson law at this same `sigma`, for every positive
+coupling. `history_source_reserve`, `minimum_source_reserve` and
+`selected_absoluteCost_source_reserve` retain the classical barrier
+`(15/16)*kappa*totalAction` after inserting `sigma*energy j T`.
+The last cost is relative to the aligned-kernel baseline. Its physical
+probability law still divides by its own partition function. These
+pointwise comparisons do not bound a local normalized partition ratio
+under a generated law; that estimate must be derived from the actual
+current action at each level.
+
 [SU2WilsonAveragedSmallFieldVariance.lean](SU2WilsonAveragedSmallFieldVariance.lean)
 proves dimension-independent nonlinear variance for the actual averaged-Haar
 posterior conditioned to its small product chart. Multivariate C2 regularity
