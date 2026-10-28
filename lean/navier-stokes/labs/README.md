@@ -90493,6 +90493,113 @@ The remaining task is a finite original-data payment for subsequent
 nonlocal pressure history. Another original Taylor subtraction or a
 local favorable-sign assumption does not provide that payment.
 
+### A uniform joint first-return law survives the scalar counter
+
+The larger directional observable has an exact compensation. Reuse the
+[complete physical directional-strain equation](#directional-strain-pressure-cancellation-and-a-paid-lower-term),
+with `b=Bn`, `a_current=n.Bn`, `m=sqrt(|omega|^2+delta)`:
+
+Here `B=grad u`, `P=Hess p`, `n=omega/m`, the original `delta>0` is fixed,
+`L=partial_t+u.grad-nu Delta` and
+`K=|grad n|^2+delta|grad m|^2/m^4`.
+
+~~~text
+Lb=-a_current b-Pn+nu K b+2nu B[(gradlog m.grad)n]
+                         -2nu sum_j(partial_jB)(partial_jn).
+~~~
+
+The full pressure contributes `-b.Pn` to the half-energy rate.
+Geometric diffusion, every mixed derivative and `-nu|grad b|^2` remain;
+none is assigned a favorable sign from this pressure calculation.
+
+Take **any smooth odd periodic profiles**
+`U=(f(y),g(z),h(x))`. Write `a=f'(0)`, `b0=g'(0)`, `c=h'(0)`.
+The actual initial pressure is zero and
+`p1=-6Green[f'(y)g'(z)h'(x)]`, independently of viscosity.
+Parity makes P1 diagonal at the origin, and the Poisson equation fixes
+`tr P1=6ab0c`. With
+
+~~~text
+B0=[[0,a,0],[0,0,b0],[c,0,0]],
+w0=(-b0,-c,-a), sigma0=B0w0=(-ac,-ab0,-b0c),
+~~~
+
+each product `sigma0_i w0_i` equals `ab0c`. Hence
+
+~~~text
+sigma0.P1w0=6(ab0c)^2>=0,
+(B0n0).P1n0=6(ab0c)^2/(a^2+b0^2+c^2+delta)>=0.             (RP7)
+~~~
+
+This is a uniform law for an unbounded profile family, including arbitrary
+signed harmonic content. It does not require a favorable scalar pressure
+curvature. For fixed profiles with nonzero product ab0c, the first actual
+pressure contribution to b energy is strictly depleting on a short
+interval. A uniform interval over all smooth profiles is not claimed.
+
+The compensation in the counter is explicit. For `xi=w0/|w0|`, let
+`alpha=xi.B0xi`, `alpha_p=xi.P1xi`, `chi=xi cross B0xi` and
+`chi_p=xi cross P1xi`. Their shared-direction identity and values are
+
+~~~text
+alpha alpha_p+chi.chi_p=(B0w0).P1w0/|w0|^2,
+alpha alpha_p=-143356/158349475,
+chi.chi_p=4870206/158349475,
+unit-direction total=2/67, regularized total=1/67.
+~~~
+
+Thus the pressure-induced turning term compensates the adverse parallel
+curvature in this larger observable. Its pressure half-energy rate
+starts `-t/67+O(t^2)` at base amplitude one. The scalar sampled reward
+and this joint pressure-energy contribution have different signs because
+they retain different observations.
+
+RP7 is not monotonicity of the whole b energy or a complete-history
+payment. The actual flow immediately generates noncyclic gradient
+entries and can generate off-diagonal pressure. Even for a cyclic B0,
+an arbitrary symmetric P has the exact additional terms
+
+~~~text
+sigma0.Pw0=ab0c trP+a(b0^2+c^2)P12
+                  +c(a^2+b0^2)P13+b0(a^2+c^2)P23.
+~~~
+
+The corresponding whole-torus first pressure work has a uniform sign,
+not only the centre matrix. With the same original delta, set
+`Pcal(t)=-int b(t).P(t)n(t)`. Then
+
+~~~text
+Pcal(0)=0, Pcal_prime(0)=-C_delta,
+C_delta=6int(f'g'h')^2/(|omega0|^2+delta)>=0.                (RP8)
+~~~
+
+Indeed the three diagonal products sum pointwise to `6(f'g'h')^2`.
+Every off-diagonal pressure entry is odd in its two differentiated
+coordinates, whereas its numerator and the shared denominator are even.
+Those whole-torus integrals vanish. Changes in b and n contribute nothing
+to the first derivative because P0=0. If the profiles are nonconstant,
+C_delta is strictly positive. For an original delta dominating the
+initial vorticity square,
+
+~~~text
+C_delta>=3||f'||2^2||g'||2^2||h'||2^2/delta.
+~~~
+
+The one-dimensional means and torus volume are normalized. In the actual
+adversarial spectrum, exact arithmetic gives
+`C_delta>=14579699/10977280000>0`. The checker tests the entire spatial
+diagonal identity and all nonzero off-diagonal parity pairs with the
+same normalization. It does not substitute independently observed
+parents or discard a local boundary flux.
+
+This is the complete first spatial pressure contribution to the existing
+b-energy consumer. It is not monotonicity of the total production or an
+all-time payment. The later off-diagonal terms need not have that parity,
+and the actual first velocity tangent already leaves the separable
+profile family. The successful joint cancellation should be extended
+with those actual defects and the full diffusion retained. Reapplying
+the initial profile law after a reset would not prove it.
+
 ~~~sh
 python3 lean/navier-stokes/labs/record_pressure_renewal.py
 ~~~

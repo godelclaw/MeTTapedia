@@ -201,6 +201,12 @@ leaves a larger full-datum threshold and finite original history payment
 available. The PDE and stochastic transfer are analytic, not new Lean
 certification or an infinite-renewal construction.
 
+A positive joint law survives this scalar counter: for every smooth odd
+cyclic-shear profile, the first generated pressure depletes the full
+stretching-vector energy over the entire torus. Pressure-induced turning
+compensates the adverse parallel curvature. Its extension through changing
+profiles and later pressure returns remains open.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial
