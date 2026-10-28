@@ -1,3 +1,4 @@
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonJets
 import Mettapedia.QuantumTheory.YangMills.WilsonKineticReference
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedLocalHistory
 
@@ -38,41 +39,10 @@ def rotate {n : ℕ} (U : Field n) (A : Tangent n) : Field n :=
   ext e
   simp [rotate]
 
-private def JetBound {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (f : E → ℍ) (L : ℝ) : Prop :=
-  ContDiff ℝ ω f ∧ ∀ k : ℕ, ‖iteratedFDeriv ℝ k f 0‖≤L^k
+open SU2WilsonJets
 
-private lemma jet_mul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {f g : E → ℍ} {L M : ℝ} (hL : 0≤L) (hM : 0≤M)
-    (hf : JetBound f L) (hg : JetBound g M) : JetBound (fun A => f A*g A) (L+M) := by
-  refine ⟨hf.1.mul hg.1, fun k => ?_⟩
-  simpa only [mul_one, one_mul] using norm_iteratedFDeriv_mul_envelope hf.1 hg.1 hL hM
-    zero_le_one zero_le_one 0 (by simpa only [mul_one] using hf.2)
-      (by simpa only [mul_one] using hg.2) k
-
-private lemma norm_star_response {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {f : E → ℍ} (hf : ContDiff ℝ ω f) (k : ℕ) :
-    ‖iteratedFDeriv ℝ k (fun A => star (f A)) 0‖≤‖iteratedFDeriv ℝ k f 0‖ := by
-  let T : ℍ →L[ℝ] ℍ := (starL' ℝ).toContinuousLinearMap
-  have hT : ‖T‖≤1 := by
-    apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
-    intro q
-    simp [T]
-  have h := T.norm_iteratedFDeriv_comp_left (x:=0) hf.contDiffAt (by simp : (k:ℕ∞ω)≤ω)
-  exact h.trans ((mul_le_mul_of_nonneg_right hT (norm_nonneg _)).trans_eq (one_mul _))
-
-private lemma jet_star {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {f : E → ℍ} {L : ℝ} (hf : JetBound f L) : JetBound (fun A => star (f A)) L := by
-  refine ⟨(starL' ℝ : ℍ ≃L[ℝ] ℍ).contDiff.comp hf.1, fun k => ?_⟩
-  exact (norm_star_response hf.1 k).trans (hf.2 k)
-
-private lemma jet_one {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] :
-    JetBound (fun _ : E => (1:ℍ)) 0 := by
-  refine ⟨contDiff_const, ?_⟩
-  intro k
-  cases k with
-  | zero => simp
-  | succ k => simp [iteratedFDeriv_const_of_ne (Nat.succ_ne_zero k)]
+private abbrev JetBound {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (f : E → ℍ) (L : ℝ) : Prop := JetBoundAt f 0 L
 
 def tangentEvaluation {n : ℕ} (e : Link 4 n) : Tangent n →L[ℝ] ℍ :=
   imaginaryL.comp (ContinuousLinearMap.proj e)
@@ -379,19 +349,14 @@ theorem pairTerm_response {n : ℕ} (j : ℕ) (U : Field n) (p : Plaquette 4 n)
   let g := fun A : Tangent n => WilsonKineticCompletion.chord (basedPlaquette (rotate U A) p.1 (z,p.2))
   have hf := contDiff_basedChord_rotation U p.1 (y,p.2)
   have hg := contDiff_basedChord_rotation U p.1 (z,p.2)
-  have hgs : ContDiff ℝ ω (fun A => star (g A)) := (starL' ℝ : ℍ ≃L[ℝ] ℍ).contDiff.comp hg
-  have hmul := norm_iteratedFDeriv_mul_envelope
-    (a:=2*(connectorLength p.1 y:ℝ)+4) (b:=2*(connectorLength p.1 z:ℝ)+4) hf hgs (by positivity) (by positivity)
-    (by norm_num : (0:ℝ)≤2) (by norm_num : (0:ℝ)≤2) (0:Tangent n)
-    (by intro i; simpa only [mul_comm] using basedChord_response U p.1 (y,p.2) i)
-    (by intro i; exact (norm_star_response hg i).trans (by
-      simpa only [mul_comm] using basedChord_response U p.1 (z,p.2) i)) k
-  have hre := realCLM.norm_iteratedFDeriv_comp_left (x:=0) (hf.mul hgs).contDiffAt (by simp : (k:ℕ∞ω)≤ω)
   have hinner : ‖iteratedFDeriv ℝ k (fun A => ⟪f A,g A⟫_ℝ) 0‖≤
       4*(2*(connectorLength p.1 y:ℝ)+4+(2*(connectorLength p.1 z:ℝ)+4))^k := by
-    change ‖iteratedFDeriv ℝ k (realCLM ∘ (fun A => f A*star (g A))) 0‖≤_
-    exact hre.trans ((mul_le_mul_of_nonneg_right norm_realCLM_le (norm_nonneg _)).trans
-      (by simpa only [one_mul, show (2:ℝ)*2=4 by norm_num, mul_comm] using hmul))
+    have hh := norm_inner_jet_le hf hg
+      (a := 2*(connectorLength p.1 y:ℝ)+4) (b := 2*(connectorLength p.1 z:ℝ)+4)
+      (C := 2) (D := 2) (by positivity) (by positivity) (by norm_num) (by norm_num) 0
+      (fun i => by simpa only [mul_comm] using basedChord_response U p.1 (y,p.2) i)
+      (fun i => by simpa only [mul_comm] using basedChord_response U p.1 (z,p.2) i) k
+    simpa only [show (2:ℝ)*2=4 by norm_num,mul_comm] using hh
   have he : (fun A => pairTerm j p y z (rotate U A))=
       (fun A => ((1/2:ℝ)*pairCoefficient j p y z) • ⟪f A,g A⟫_ℝ) := rfl
   rw [he, iteratedFDeriv_const_smul_apply' ((hf.inner ℝ hg).of_le (by simp)).contDiffAt,
@@ -435,27 +400,36 @@ private lemma sum_exp_sites_le (n : ℕ) (x : Site 4 n) :
 /-- A weighted absolute sum of the individual interaction responses.
 The two endpoint distances are charged before the actual SU(2) background;
 nearby and coincident plaquettes are included without exclusions. -/
-theorem weighted_pair_response (n j : ℕ) (U : Field n) (p : Plaquette 4 n) (k : ℕ) :
+def pairJetMajorant {n : ℕ} (j : ℕ) (p : Plaquette 4 n) (y z : Site 4 n) (k : ℕ) : ℝ :=
+  2*‖factorKernel n j p.2.1.1 p.2.1.2 p.1 y‖*‖factorKernel n j p.2.1.1 p.2.1.2 p.1 z‖*
+    (2*(connectorLength p.1 y:ℝ)+4+(2*(connectorLength p.1 z:ℝ)+4))^k
+
+lemma pairJetMajorant_nonneg {n : ℕ} (j : ℕ) (p : Plaquette 4 n) (y z : Site 4 n) (k : ℕ) :
+    0 ≤ pairJetMajorant j p y z k := by unfold pairJetMajorant;positivity
+
+/-- A pure summable majorant for connector responses, reusable in different coordinates. -/
+theorem weighted_pair_majorant (n j : ℕ) (p : Plaquette 4 n) (k : ℕ) :
     (∑ y : Site 4 n, ∑ z : Site 4 n,
       Real.exp (responseRate*(dist (p.1,(0:Fin 4)) (y,(0:Fin 4))+
         dist (p.1,(0:Fin 4)) (z,(0:Fin 4))))*
-        ‖iteratedFDeriv ℝ k (fun A => pairTerm j p y z (rotate U A)) 0‖)≤pairResponseBudget k := by
+        pairJetMajorant j p y z k)≤pairResponseBudget k := by
   let d := fun y : Site 4 n => dist (p.1,(0:Fin 4)) (y,(0:Fin 4))
   let B := 12800000000*Real.exp (factorDecayRate/4)*responseOrder k
   have hB : 0≤B := by dsimp [B]; have h:=responseOrder_pos k; positivity
   have hp (y z : Site 4 n) :
       Real.exp (responseRate*(d y+d z))*
-        ‖iteratedFDeriv ℝ k (fun A => pairTerm j p y z (rotate U A)) 0‖ ≤
+        pairJetMajorant j p y z k ≤
       B*(Real.exp (-(factorDecayRate/2)*d y)*Real.exp (-(factorDecayRate/2)*d z)) := by
     have hG := mul_le_mul (factorKernel_exp_decay n j p.2.1.1 p.2.1.2 p.1 y)
       (factorKernel_exp_decay n j p.2.1.1 p.2.1.2 p.1 z) (norm_nonneg _) (by positivity)
     have hP := mul_le_mul
       (mul_le_mul_of_nonneg_left hG (by norm_num : (0:ℝ)≤2))
       (pair_power_le p.1 y z k) (by positivity) (by positivity)
-    have hR := pairTerm_response j U p y z k
-    rw [mul_assoc 2 ‖factorKernel n j p.2.1.1 p.2.1.2 p.1 y‖
+    have hR := hP
+    rw [←mul_assoc 2 ‖factorKernel n j p.2.1.1 p.2.1.2 p.1 y‖
       ‖factorKernel n j p.2.1.1 p.2.1.2 p.1 z‖] at hR
-    have h := mul_le_mul_of_nonneg_left (hR.trans hP) (Real.exp_nonneg (responseRate*(d y+d z)))
+    change pairJetMajorant j p y z k ≤ _ at hR
+    have h := mul_le_mul_of_nonneg_left hR (Real.exp_nonneg (responseRate*(d y+d z)))
     apply h.trans_eq
     dsimp [B, responseRate, d]
     calc
@@ -483,6 +457,19 @@ theorem weighted_pair_response (n j : ℕ) (U : Field n) (p : Plaquette 4 n) (k 
       simp only [←Finset.mul_sum, ←Finset.sum_mul, pow_two]
     _ ≤ B*(exponentialVolumeBound 4 (factorDecayRate/2))^2 := mul_le_mul_of_nonneg_left hsq hB
     _ = pairResponseBudget k := rfl
+
+/-- Spatial reference responses in actual left rotation coordinates. -/
+theorem weighted_pair_response (n j : ℕ) (U : Field n) (p : Plaquette 4 n) (k : ℕ) :
+    (∑ y : Site 4 n, ∑ z : Site 4 n,
+      Real.exp (responseRate*(dist (p.1,(0:Fin 4)) (y,(0:Fin 4))+
+        dist (p.1,(0:Fin 4)) (z,(0:Fin 4))))*
+        ‖iteratedFDeriv ℝ k (fun A => pairTerm j p y z (rotate U A)) 0‖)≤pairResponseBudget k := by
+  apply le_trans _ (weighted_pair_majorant n j p k)
+  apply Finset.sum_le_sum
+  intro y _
+  apply Finset.sum_le_sum
+  intro z _
+  exact mul_le_mul_of_nonneg_left (pairTerm_response j U p y z k) (Real.exp_nonneg _)
 
 private lemma potential_rotation_eq {n : ℕ} (U : Field n) (p : Plaquette 4 n) :
     (fun A => potential (holonomy (fun i => rotate U A (linkAt p i))))=

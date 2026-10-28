@@ -579,4 +579,28 @@ theorem l1_le_of_weighted_coercivity {ι E : Type*} [Fintype ι]
     (mul_nonneg (div_nonneg hc hγ.le) (Real.sqrt_nonneg _))).mp
   simpa only [mul_pow,Real.sq_sqrt hW,mul_comm] using hh
 
+/-- A weighted support incidence budget controls the sum against every
+nonnegative coordinate mass. No bound on the number of factors is used. -/
+lemma weighted_support_sum_le {I F : Type*} [Fintype I] [Fintype F] [DecidableEq I]
+    (S : F → Finset I) (c : F → ℝ) (a : I → ℝ) {C : ℝ}
+    (ha : ∀ i,0 ≤ a i) (hrow : ∀ i,(∑ f : F,if i∈S f then c f else 0) ≤ C) :
+    (∑ f : F,c f*(∑ i ∈ S f,a i)) ≤ C*(∑ i : I,a i) := by
+  classical
+  calc
+    _ = ∑ f : F,∑ i : I,if i∈S f then c f*a i else 0 := by
+      apply Finset.sum_congr rfl
+      intro f _
+      simp only [Finset.mul_sum]
+      simp
+    _ = ∑ i : I,∑ f : F,if i∈S f then c f*a i else 0 := Finset.sum_comm
+    _ = ∑ i : I,(∑ f : F,if i∈S f then c f else 0)*a i := by
+      apply Finset.sum_congr rfl
+      intro i _
+      rw [Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro f _
+      split_ifs <;> simp
+    _ ≤ ∑ i : I,C*a i := Finset.sum_le_sum (fun i _ => mul_le_mul_of_nonneg_right (hrow i) (ha i))
+    _ = _ := (Finset.mul_sum _ _ _).symm
+
 end Mettapedia.ProbabilityTheory.LocalConvexity

@@ -77,6 +77,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonKineticCurvature
 import Mettapedia.QuantumTheory.YangMills.WilsonKineticReference
 import Mettapedia.QuantumTheory.YangMills.WilsonKineticResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonKineticSources
+import Mettapedia.QuantumTheory.YangMills.WilsonKineticLocality
 import Mettapedia.QuantumTheory.YangMills.WilsonCumulantVariance
 import Mettapedia.QuantumTheory.YangMills.WilsonHaarColor
 import Mettapedia.QuantumTheory.YangMills.WilsonAveragedSmallLarge
@@ -92,3 +93,4 @@ import Mettapedia.QuantumTheory.YangMills.WilsonConditionalThird
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalSources
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalSourceEntropy
+import Mettapedia.QuantumTheory.YangMills.WilsonConditionalReference

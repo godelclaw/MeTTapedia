@@ -2141,14 +2141,45 @@ field and selected plaquettes.
 
 The inserted observable here is the bare fine Wilson sum `F_T`. The
 structural contract uses a selected positive reference energy `E_(i,T)`;
-its derivative/locality estimates and normalized comparison remain to be
-proved. Compatibility of the numerical rates does not identify these
+its normalized comparison remains to be proved. Compatibility of the
+numerical rates does not identify these
 observables. This is a primitive conditional Wilson-source comparison;
 it does not identify a generated action with a Wilson action or
 reconstruct the sourced large-field complement. Generated remainders, retained reference
 interactions, activity interfaces and the full-complement
 contact-minus-variance reserve remain to be estimated. The ordered-Lie
 derivative dictionary and all-order RG preservation remain distinct.
+
+[WilsonConditionalReference.lean](WilsonConditionalReference.lean) gives
+the positive reference its own response dictionary in the actual rooted
+coordinates. Its spatially weighted pair budget is
+`3^k*pairResponseBudget k`, uniformly before volume, reference depth,
+retained field and every chart point with root norms at most one.
+[SU2WilsonJets.lean](SU2WilsonJets.lean) supplies the shared ordered
+quaternion jet calculus for this dictionary and the rotation calculus.
+[WilsonKineticLocality.lean](WilsonKineticLocality.lean) proves exact
+connector supports and translation incidence: a fixed link meets at most
+`card S` translates of a finite path support `S`. This spends one extra
+connector moment rather than the size of a surrounding ball.
+
+Put `B_ref=9648*lambda+54*pairResponseBudget 3`. For every selected
+reference set `T`, the true rooted Hessian satisfies
+`abs(D^2 E_(j,T)(B)[A,A]) <= B_ref*mass A` whenever every root norm of
+`B` is at most one. The constant precedes volume, reference depth,
+selected set and retained field. The exact existing calibration satisfies
+`sigma*B_ref <= g/4`; no smaller source rate is substituted.
+For the primitive Hamiltonian `H`, set
+`H_ref,t(B)=H(B)-t*beta*energy j T (rootedChart n V B)`.
+At `4<=alpha<=8`, `p>=0`, `beta>0`,
+`beta>=thermalThreshold 4 p`, retained plaquette chords at most
+`p/sqrt(beta)`, every `0<=t<=sigma` and every root point in the fixed
+radius `r*`, `referenceSourceHamiltonian_hessian_lower` proves
+`D^2 H_ref,t(B)[A,A] >= (3*beta*g/4)*mass A`.
+Here `j` indexes the constructed reference; the input Hamiltonian is
+still the actual primitive Wilson conditional Hamiltonian. This is not
+preservation for an arbitrary current generated action. Localized sourced
+moments, mean-minus-mode response and reference-source entropy still need
+proof, together with the generated remainder and sourced complement.
 
 [WilsonPhysicalConvexity.lean](WilsonPhysicalConvexity.lean) checks the
 convexity premise against actual four-dimensional Wilson fields. Put

@@ -1,3 +1,4 @@
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonJets
 import Mettapedia.Analysis.HilbertNormJets
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalFluctuations
 import Mettapedia.QuantumTheory.YangMills.WilsonCumulantVariance
@@ -45,37 +46,7 @@ lemma normJetBudget_bound (k : ℕ) (hk : k ≤ 3) (q : ℍ)
     ‖iteratedFDeriv ℝ k (fun a : ℍ => ‖a‖) q‖ ≤ normJetBudget :=
   Mettapedia.Analysis.HilbertNormJets.norm_jet_annulus_bound q hhalf hone k hk
 
-private def JetBoundAt {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (f : E → ℍ) (x : E) (L : ℝ) : Prop :=
-  ContDiff ℝ ω f ∧ ∀ k : ℕ, ‖iteratedFDeriv ℝ k f x‖ ≤ L^k
-
-private lemma jet_mul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {f g : E → ℍ} {x : E} {L M : ℝ} (hL : 0 ≤ L) (hM : 0 ≤ M)
-    (hf : JetBoundAt f x L) (hg : JetBoundAt g x M) :
-    JetBoundAt (fun A => f A*g A) x (L+M) := by
-  refine ⟨hf.1.mul hg.1,fun k => ?_⟩
-  simpa only [mul_one,one_mul] using norm_iteratedFDeriv_mul_envelope hf.1 hg.1 hL hM
-    zero_le_one zero_le_one x (by simpa only [mul_one] using hf.2)
-      (by simpa only [mul_one] using hg.2) k
-
-private lemma jet_const {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (x : E) (U : SU2) : JetBoundAt (fun _ : E => quaternion U) x 0 := by
-  refine ⟨contDiff_const,fun k => ?_⟩
-  cases k with
-  | zero => simp [norm_iteratedFDeriv_zero]
-  | succ k => simp [iteratedFDeriv_const_of_ne (Nat.succ_ne_zero k)]
-
-private lemma jet_star {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {f : E → ℍ} {x : E} {L : ℝ} (hf : JetBoundAt f x L) :
-    JetBoundAt (fun A => star (f A)) x L := by
-  refine ⟨(starL' ℝ : ℍ ≃L[ℝ] ℍ).contDiff.comp hf.1,fun k => ?_⟩
-  let T : ℍ →L[ℝ] ℍ := (starL' ℝ).toContinuousLinearMap
-  have hT : ‖T‖ ≤ 1 := by
-    apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
-    intro q
-    simp [T]
-  have hh := T.norm_iteratedFDeriv_comp_left (x := x) hf.1.contDiffAt (by simp : (k:ℕ∞ω) ≤ ω)
-  exact hh.trans ((mul_le_mul_of_nonneg_right hT (norm_nonneg _)).trans ((one_mul _).le.trans (hf.2 k)))
+open SU2WilsonJets
 
 private lemma jet_root_exp (n : ℕ) (B : Tangent n) (hB : ∀ i,‖B i‖ ≤ 1) (i : RootIndex n) :
     JetBoundAt (fun A : Tangent n => quaternion (expChart (A i))) B 3 := by
@@ -432,18 +403,18 @@ lemma rooted_mean_half (n : ℕ) (V : Field n) (B : Tangent n)
   have h := wellCentered_fixedChart n 0 V B (by norm_num : (0:ℝ) ≤ 1/66) le_rfl hB
   exact h l
 
-private def projectSupport (n : ℕ) (S : Finset (RootIndex n)) : Tangent n →L[ℝ] Tangent n :=
+def projectSupport (n : ℕ) (S : Finset (RootIndex n)) : Tangent n →L[ℝ] Tangent n :=
   (Mettapedia.ProbabilityTheory.LogConcave.insertCoordinates S).comp
     (ContinuousLinearMap.pi (fun i : S => ContinuousLinearMap.proj i.val))
 
-private lemma projectSupport_apply (n : ℕ) (S : Finset (RootIndex n)) (A : Tangent n) (i : RootIndex n) :
+lemma projectSupport_apply (n : ℕ) (S : Finset (RootIndex n)) (A : Tangent n) (i : RootIndex n) :
     projectSupport n S A i = if i ∈ S then A i else 0 := by
   simp only [projectSupport,ContinuousLinearMap.comp_apply,
     Mettapedia.ProbabilityTheory.LogConcave.insertCoordinates_apply,ContinuousLinearMap.pi_apply,
     ContinuousLinearMap.proj_apply]
   split_ifs <;> rfl
 
-private lemma projectSupport_square (n : ℕ) (S : Finset (RootIndex n)) (A : Tangent n) :
+lemma projectSupport_square (n : ℕ) (S : Finset (RootIndex n)) (A : Tangent n) :
     ‖projectSupport n S A‖^2 ≤ ∑ i ∈ S,‖A i‖^2 := by
   have hsum : 0 ≤ ∑ i ∈ S,‖A i‖^2 := Finset.sum_nonneg (fun _ _ => sq_nonneg _)
   have hn : ‖projectSupport n S A‖ ≤ Real.sqrt (∑ i ∈ S,‖A i‖^2) := by
@@ -457,7 +428,7 @@ private lemma projectSupport_square (n : ℕ) (S : Finset (RootIndex n)) (A : Ta
   have hh := pow_le_pow_left₀ (norm_nonneg _) hn 2
   rwa [Real.sq_sqrt hsum] at hh
 
-private lemma projectSupport_norm (n : ℕ) (S : Finset (RootIndex n)) (A : Tangent n) :
+lemma projectSupport_norm (n : ℕ) (S : Finset (RootIndex n)) (A : Tangent n) :
     ‖projectSupport n S A‖ ≤ ∑ i ∈ S,‖A i‖ := by
   apply (pi_norm_le_iff_of_nonneg (Finset.sum_nonneg (fun _ _ => norm_nonneg _))).mpr
   intro i
