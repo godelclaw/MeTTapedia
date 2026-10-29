@@ -490,7 +490,17 @@ For the primitive Wilson conditional law, a new Lean theorem instead
 proves a positive Hessian on an explicit rooted chart at every regular
 retained background, including curved fields. The constants cover the
 full width window `4<=s/beta<=8` and include the kernel normalizer and Haar
-Jacobian. A volume-uniform center theorem now locates every constrained
+Jacobian. A kernel-checked covariant cell certificate also proves a
+positive Wilson reserve with the full curl and every curvature contact.
+For the constructed nonlocal positive reference, the exact normalized
+kernel and Haar cost have a regular-chart gap with one radius and
+threshold chosen before volume and reference index. Every selected
+reference tilt in `0<=t<=1/64` retains a positive gap by reducing its
+reference coefficient and keeping the complementary positive energy;
+the kernel parameter remains unchanged. These local reference estimates
+do not identify the complete generated kinetic/winding form, pay the fixed
+spatial weight or establish its current-law source-partition ratio.
+A volume-uniform primitive center theorem locates every constrained
 minimum within `C*p/sqrt(beta)` at each root coordinate. An explicit
 sufficient threshold gives an interior stationary minimum within half
 the fixed chart radius; its Haar Jacobian remains in the potential.
