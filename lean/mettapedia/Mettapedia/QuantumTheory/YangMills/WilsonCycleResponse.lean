@@ -24,16 +24,26 @@ ordered exponential words have derivative envelope
 Undifferentiated unitary factors cost one. Reversed links use the existing
 isometric adjoint frame and reverse the list order exactly.
 
-For a cycle radius `rho = ell * theta`, a cubic Taylor budget `T` bounds
-`theta * norm(first response)` by `exp(norm x) * T`; `ell` bounds the word
-length. This is the first-response part of the cycle-to-link dictionary.
-Constructing a support's fundamental cycles and their filling bounds,
-proving the actual generated quadratic extraction, higher coordinate
-contacts, and chart/sector normalizers remain application obligations.
+The SU(2) exponential is globally 1-Lipschitz in quaternion chord distance.
+Consequently the first derivative of a word costs only its length, at every
+base point. For `rho = ell * theta`, a cubic Taylor budget `T` bounds
+`theta * norm(first response)` by `T`, without a number-of-cycles factor.
+
+Signed tree coordinates reuse the existing finite forest. The actual gauge
+action gives exact reconstruction, endpoint-root covariance and diagonal
+adjoint invariance of the cycle function. A root path has height at most the
+number of physical edges. Its based word has length at most `2*card I+1`,
+below `16*(1+card I)^2`. Filling products of conjugated faces give actual
+logarithms with a chord bound, including the point excluded by `logChart`.
+
+The forest is supplied explicitly. For a spanning forest its complementary
+coordinates are based fundamental cycles. Constructing the lattice filling,
+proving actual generated quadratic extraction, higher coordinate contacts,
+and chart/sector normalizers remain application obligations.
 No nonlinear generated-density preservation is inferred from these bounds.
 -/
 open Finset
-open scoped Quaternion InnerProductSpace ContDiff
+open scoped Classical Quaternion InnerProductSpace ContDiff
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 set_option synthInstance.maxSize 512
@@ -693,6 +703,76 @@ lemma expChart_neg (a : Vector) : expChart (-a)=(expChart a)⁻¹ := by
     _=(expChart a)⁻¹*(expChart a*expChart (-a)):=by group
     _=_:=by rw [hmul,mul_one]
 
+lemma quaternion_inner_coordinates (p q : ℍ) :
+    inner ℝ p q=p.re*q.re+inner ℝ (vectorL p) (vectorL q) := by
+  simp [Quaternion.inner_def,Quaternion.re_mul,vectorL,PiLp.inner_apply,Fin.sum_univ_three]
+  ring
+
+lemma inner_quaternion_expChart (a b : Vector) :
+    inner ℝ (quaternion (expChart a)) (quaternion (expChart b))=
+      Real.cos ‖a‖*Real.cos ‖b‖+(Real.sinc ‖a‖*Real.sinc ‖b‖)*inner ℝ a b := by
+  rw [quaternion_inner_coordinates]
+  rw [←scalar_eq_quaternion_re,←scalar_eq_quaternion_re,scalar_expChart,scalar_expChart]
+  change _+inner ℝ (vector (expChart a)) (vector (expChart b))=_
+  rw [vector_expChart,vector_expChart,real_inner_smul_left,real_inner_smul_right]
+  ring
+
+lemma expChart_chord_global (a b : Vector) :
+    ‖quaternion (expChart a)-quaternion (expChart b)‖≤‖a-b‖ := by
+  let r:=‖a‖
+  let s:=‖b‖
+  let k:=Real.sinc r*Real.sinc s
+  have hk : k≤1:=by
+    have hh : |k|≤1:=by
+      rw [show k=Real.sinc r*Real.sinc s from rfl,abs_mul]
+      exact (mul_le_mul (Real.abs_sinc_le_one r) (Real.abs_sinc_le_one s) (abs_nonneg _) (by norm_num)).trans_eq (by ring)
+    exact (le_abs_self _).trans hh
+  have hi : inner ℝ a b≤r*s:=real_inner_le_norm a b
+  have hprod:=mul_nonneg (sub_nonneg.mpr hk) (sub_nonneg.mpr hi)
+  have hsin (x : ℝ) : Real.sinc x*x=Real.sin x:=by
+    by_cases hx : x=0
+    · simp [hx]
+    · rw [Real.sinc_of_ne_zero hx,div_mul_cancel₀ _ hx]
+  have hsinprod : k*r*s=Real.sin r*Real.sin s:=by
+    dsimp only [k]
+    calc
+      _=(Real.sinc r*r)*(Real.sinc s*s):=by ring
+      _=_:=by rw [hsin,hsin]
+  have hcos : 2*(1-Real.cos (r-s))≤(r-s)^2:=by
+    have hh:=Real.cos_two_mul ((r-s)/2)
+    have he : 2*((r-s)/2)=r-s:=by ring
+    rw [he] at hh
+    nlinarith only [Real.sin_sq_le_sq (x:=(r-s)/2),Real.sin_sq_add_cos_sq ((r-s)/2),hh]
+  rw [Real.cos_sub] at hcos
+  have hq : ‖quaternion (expChart a)-quaternion (expChart b)‖^2=
+      2-2*(Real.cos r*Real.cos s+k*inner ℝ a b):=by
+    rw [norm_sub_sq_real,norm_quaternion,norm_quaternion,inner_quaternion_expChart]
+    dsimp [r,s,k]
+    ring
+  have ha : ‖a-b‖^2=r^2-2*inner ℝ a b+s^2:=norm_sub_sq_real a b
+  have hsquare : ‖quaternion (expChart a)-quaternion (expChart b)‖^2≤‖a-b‖^2:=by
+    have he : ‖a-b‖^2-‖quaternion (expChart a)-quaternion (expChart b)‖^2=
+        ((r-s)^2-2*(1-(Real.cos r*Real.cos s+Real.sin r*Real.sin s)))+
+          2*((1-k)*(r*s-inner ℝ a b)):=by
+      rw [hq,ha]
+      linear_combination 2*hsinprod
+    apply sub_nonneg.mp
+    rw [he]
+    exact add_nonneg (sub_nonneg.mpr hcos) (mul_nonneg (by norm_num) hprod)
+  nlinarith only [hsquare,norm_nonneg (quaternion (expChart a)-quaternion (expChart b)),norm_nonneg (a-b)]
+
+lemma quaternion_product_pair (U W V Z : SU2) :
+    ‖quaternion (U*W)-quaternion (V*Z)‖≤
+      ‖quaternion U-quaternion V‖+‖quaternion W-quaternion Z‖ := by
+  simp only [quaternion_mul]
+  calc
+    _=‖(quaternion U-quaternion V)*quaternion W+
+      quaternion V*(quaternion W-quaternion Z)‖:=by congr 1;noncomm_ring
+    _≤‖(quaternion U-quaternion V)*quaternion W‖+
+      ‖quaternion V*(quaternion W-quaternion Z)‖:=norm_add_le _ _
+    _=_:=by simp only [norm_mul,norm_quaternion,one_mul,mul_one]
+
+
 section GeneralWords
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
@@ -740,29 +820,58 @@ theorem norm_iteratedFDeriv_groupWord (s : List ((E→L[ℝ] Vector)×SU2))
   rw [he]
   simpa only [pureWord,List.length_map] using hh
 
+theorem groupWord_chord_le (s : List ((E→L[ℝ] Vector)×SU2))
+    (hs : ∀a∈s,‖a.1‖≤1) (x y : E) :
+    ‖quaternion (groupWord s x)-quaternion (groupWord s y)‖≤(s.length:ℝ)*‖x-y‖ := by
+  induction s with
+  | nil =>simp [groupWord]
+  | cons a s ih =>
+    have ha:=hs a (List.mem_cons_self ..)
+    have hsa : ∀b∈s,‖b.1‖≤1:=fun b hb=>hs b (List.mem_cons_of_mem _ hb)
+    have he : ‖quaternion (expChart (a.1 x)*a.2)-quaternion (expChart (a.1 y)*a.2)‖≤‖x-y‖ := by
+      simp only [quaternion_mul,←sub_mul,norm_mul,norm_quaternion,mul_one]
+      exact (expChart_chord_global _ _).trans
+        (by rw [←map_sub];exact (a.1.le_opNorm (x-y)).trans (mul_le_of_le_one_left (norm_nonneg _) ha))
+    change ‖quaternion ((expChart (a.1 x)*a.2)*groupWord s x)-
+      quaternion ((expChart (a.1 y)*a.2)*groupWord s y)‖≤_
+    exact (quaternion_product_pair _ _ _ _).trans
+      ((add_le_add he (ih hsa)).trans_eq (by simp only [List.length_cons,Nat.cast_add,Nat.cast_one];ring))
+
+theorem norm_fderiv_groupWord_le (s : List ((E→L[ℝ] Vector)×SU2))
+    (hs : ∀a∈s,‖a.1‖≤1) (x : E) :
+    ‖fderiv ℝ (fun y=>quaternion (groupWord s y)) x‖≤(s.length:ℝ) := by
+  let C : NNReal:=⟨s.length,Nat.cast_nonneg _⟩
+  have h : LipschitzWith C (fun y=>quaternion (groupWord s y)) := by
+    apply LipschitzWith.of_dist_le_mul
+    intro y z
+    rw [dist_eq_norm,dist_eq_norm]
+    exact groupWord_chord_le s hs y z
+  exact norm_fderiv_le_of_lipschitz ℝ h
+
+
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- First-response dictionary for an actual family of ordered SU(2) words.
-The number of cycles does not enter the constant. -/
-theorem norm_fderiv_wordMap_le (f : (ι→SU2)→ℝ) (s : ι→List ((E→L[ℝ] Vector)×SU2)) (x : E)
+The number of cycles and the logarithmic base radius do not enter the constant. -/
+theorem norm_fderiv_wordMap_le (f : (ι→SU2)→ℝ)
+    (s : ι→List ((E→L[ℝ] Vector)×SU2)) (x : E)
     {ell K : ℝ} (hell : 0<ell) (hK : 0≤K) (hlen : ∀i,((s i).length:ℝ)≤ell)
     (hs : ∀i,∀a∈s i,‖a.1‖≤1)
     (hf : DifferentiableAt ℝ (pullback f (fun i=>groupWord (s i) x)) 0)
     (hscore : ∀B : ι→Vector,(∀i,‖B i‖≤1)→
       (∑i,|score f (fun i=>groupWord (s i) x) (Pi.single i (B i))|)≤K) :
-    ‖fderiv ℝ (fun y=>f (fun i=>groupWord (s i) y)) x‖≤ell*Real.exp ‖x‖*K := by
+    ‖fderiv ℝ (fun y=>f (fun i=>groupWord (s i) y)) x‖≤ell*K := by
   apply norm_fderiv_groupMap_le f (fun y i=>groupWord (s i) y) x
     (fun i=>fderiv ℝ (fun y=>quaternion (groupWord (s i) y)) x)
     (fun i=>((contDiff_quaternion_groupWord (s i)).differentiable (by simp) x).hasFDerivAt)
-    hf (mul_nonneg hell.le (Real.exp_nonneg _)) hK _ hscore
+    hf hell.le hK _ hscore
   intro i
-  have hh:=norm_iteratedFDeriv_groupWord (s i) (hs i) x 1
-  simp only [norm_iteratedFDeriv_one,pow_one] at hh
-  exact hh.trans (mul_le_mul_of_nonneg_right (hlen i) (Real.exp_nonneg _))
+  exact (norm_fderiv_groupWord_le (s i) (hs i) x).trans (hlen i)
+
 
 /-- The word length cancels the declared cycle-radius factor.
 For rho=ell*theta, a cubic Taylor budget T controls theta times the actual
-first response by exp(norm x)*T, independently of the number of cycles. -/
+first response by T, independently of the number of cycles. -/
 theorem wordMap_first_taylor_le (f : (ι→SU2)→ℝ)
     (s : ι→List ((E→L[ℝ] Vector)×SU2)) (x : E) (A : ι→Vector)
     {ell theta ρ K T : ℝ} (hell : 0<ell) (htheta : 0<theta) (hrho : ρ=ell*theta)
@@ -780,7 +889,7 @@ theorem wordMap_first_taylor_le (f : (ι→SU2)→ℝ)
     (hM : ∀t∈Set.Icc (0:ℝ) 1,∀i j k (a b c : Vector),‖a‖≤1→‖b‖≤1→‖c‖≤1→
       |third f (flow A t 1) (Pi.single j a) (Pi.single k b) (Pi.single i c)|≤M t i k j)
     (hsum : ∀t∈Set.Icc (0:ℝ) 1,(∑i,∑k,∑j,M t i k j)≤K) :
-    theta*‖fderiv ℝ (fun y=>f (fun i=>groupWord (s i) y)) x‖≤Real.exp ‖x‖*T := by
+    theta*‖fderiv ℝ (fun y=>f (fun i=>groupWord (s i) y)) x‖≤T := by
   have hρ : 0<ρ:=by rw [hrho];exact mul_pos hell htheta
   have hscore : ∀B : ι→Vector,(∀i,‖B i‖≤1)→
       (∑i,|score f (fun i=>groupWord (s i) x) (Pi.single i (B i))|)≤ρ^2*K := by
@@ -793,9 +902,9 @@ theorem wordMap_first_taylor_le (f : (ι→SU2)→ℝ)
     rw [hbase];exact hf 1 ⟨zero_le_one,le_rfl⟩
   have hh:=norm_fderiv_wordMap_le f s x hell (mul_nonneg (sq_nonneg ρ) hK) hlen hs hfx hscore
   calc
-    _≤theta*(ell*Real.exp ‖x‖*(ρ^2*K)):=mul_le_mul_of_nonneg_left hh htheta.le
-    _=Real.exp ‖x‖*(ρ^3*K) :=by rw [hrho];ring
-    _≤Real.exp ‖x‖*T:=mul_le_mul_of_nonneg_left hT (Real.exp_nonneg _)
+    _≤theta*(ell*(ρ^2*K)):=mul_le_mul_of_nonneg_left hh htheta.le
+    _=ρ^3*K :=by rw [hrho];ring
+    _≤T:=hT
 
 /-- Reversing a link conjugates its negative tangent by the fixed inverse
 link. This uses the existing isometric adjoint frame. -/
@@ -834,5 +943,472 @@ lemma groupWord_inverse (s : List ((E→L[ℝ] Vector)×SU2)) (x : E) :
     change (groupWord s x)⁻¹*(expChart (a.1 x)*a.2)⁻¹=
       ((expChart (a.1 x)*a.2)*groupWord s x)⁻¹
     group
+
+theorem wordMap_lipschitz_on (f : (ι→SU2)→ℝ)
+    (s : ι→List ((E→L[ℝ] Vector)×SU2)) (D : Set E) (hD : Convex ℝ D)
+    {ell K : ℝ} (hell : 0<ell) (hK : 0≤K) (hlen : ∀i,((s i).length:ℝ)≤ell)
+    (hs : ∀i,∀a∈s i,‖a.1‖≤1)
+    (hf : ∀x∈D,DifferentiableAt ℝ (pullback f (fun i=>groupWord (s i) x)) 0)
+    (hscore : ∀x∈D,∀B : ι→Vector,(∀i,‖B i‖≤1)→
+      (∑i,|score f (fun i=>groupWord (s i) x) (Pi.single i (B i))|)≤K)
+    (x : E) (hx : x∈D) (y : E) (hy : y∈D) :
+    |f (fun i=>groupWord (s i) x)-f (fun i=>groupWord (s i) y)|≤ell*K*‖x-y‖ := by
+  have hdiff (z : E) (hz : z∈D) :
+      DifferentiableAt ℝ (fun z=>f (fun i=>groupWord (s i) z)) z := by
+    exact (hasFDerivAt_groupMap f (fun z i=>groupWord (s i) z) z
+      (fun i=>fderiv ℝ (fun z=>quaternion (groupWord (s i) z)) z)
+      (fun i=>((contDiff_quaternion_groupWord (s i)).differentiable (by simp) z).hasFDerivAt)
+      (hf z hz)).differentiableAt
+  have hh:=Convex.norm_image_sub_le_of_norm_fderiv_le hdiff
+    (fun z hz=>norm_fderiv_wordMap_le f s z hell hK hlen hs (hf z hz) (hscore z hz)) hD hy hx
+  exact hh
+
 end GeneralWords
+
+open WilsonBlockGauge
+theorem exists_log_le_chord (U : SU2) :
+    ∃a : Vector,expChart a=U ∧ ‖a‖≤2*‖quaternion U-1‖ := by
+  by_cases hU : -1<SU2WilsonBlockIntegration.Thermal.scalar U
+  · exact ⟨logChart U,expChart_logChart U hU,norm_logChart_le_chord U⟩
+  · let a : Vector:=WithLp.toLp 2 ![Real.pi,0,0]
+    have ha : ‖a‖=Real.pi := by
+      apply (sq_eq_sq₀ (norm_nonneg _) Real.pi_pos.le).mp
+      simp [a,EuclideanSpace.real_norm_sq_eq,Fin.sum_univ_three]
+    have he : U=expChart a := by
+      have hh : U∈{W : SU2 | ¬ -1<SU2WilsonBlockIntegration.Thermal.scalar W}:=hU
+      rw [scalar_compl_chart_singleton] at hh
+      exact hh
+    refine ⟨a,he.symm,?_⟩
+    have hs : SU2WilsonBlockIntegration.Thermal.scalar U= -1 :=
+      le_antisymm (le_of_not_gt hU) (SU2WilsonBlockIntegration.Thermal.scalar_bounds U).1
+    have hn:=norm_quaternion_sub_one_sq U
+    rw [SU2WilsonBlockIntegration.Thermal.potential_eq,hs] at hn
+    rw [ha]
+    nlinarith only [hn,norm_nonneg (quaternion U-1),Real.pi_le_four]
+
+lemma quaternion_chord_mul_le (U W : SU2) :
+    ‖quaternion (U*W)-1‖≤‖quaternion U-1‖+‖quaternion W-1‖ := by
+  rw [quaternion_mul]
+  calc
+    _=‖(quaternion U-1)*quaternion W+(quaternion W-1)‖:=by congr 1;noncomm_ring
+    _≤‖(quaternion U-1)*quaternion W‖+‖quaternion W-1‖:=norm_add_le _ _
+    _=_:=by rw [norm_mul,norm_quaternion,mul_one]
+
+lemma quaternion_chord_inv (U : SU2) :
+    ‖quaternion U⁻¹-1‖=‖quaternion U-1‖ := by
+  have he : quaternion U⁻¹-1=(1-quaternion U)*quaternion U⁻¹ := by
+    rw [sub_mul,one_mul,←quaternion_mul,mul_inv_cancel,quaternion_one]
+  rw [he,norm_mul,norm_quaternion,mul_one,norm_sub_rev]
+
+lemma quaternion_chord_conjugate (g U : SU2) :
+    ‖quaternion (g*U*g⁻¹)-1‖=‖quaternion U-1‖ := by
+  have he : quaternion (g*U*g⁻¹)-1=quaternion g*(quaternion U-1)*quaternion g⁻¹ := by
+    rw [quaternion_mul,quaternion_mul,mul_sub,sub_mul,mul_one,
+      ←quaternion_mul g g⁻¹,mul_inv_cancel,quaternion_one]
+  rw [he,norm_mul,norm_mul,norm_quaternion,norm_quaternion,one_mul,mul_one]
+
+theorem quaternion_chord_prod_le (s : List SU2) :
+    ‖quaternion s.prod-1‖≤(s.map (fun U=>‖quaternion U-1‖)).sum := by
+  induction s with
+  | nil =>simp [quaternion_one]
+  | cons U s ih =>
+    rw [List.prod_cons,List.map_cons,List.sum_cons]
+    exact (quaternion_chord_mul_le U s.prod).trans (add_le_add le_rfl ih)
+
+/-- An explicit ordered product of conjugated faces supplies a logarithm
+bound even at the excluded logarithmic-chart point. No smooth global
+inverse exponential is used. -/
+theorem log_of_filling (s : List (SU2×SU2)) {U : SU2} {θ : ℝ}
+    (hfill : U=(s.map (fun gq=>gq.1*gq.2*gq.1⁻¹)).prod)
+    (hgood : ∀gq∈s,‖quaternion gq.2-1‖≤θ) :
+    ∃a : Vector,expChart a=U ∧ ‖a‖≤2*(s.length:ℝ)*θ := by
+  obtain ⟨a,ha,hb⟩:=exists_log_le_chord U
+  refine ⟨a,ha,hb.trans ?_⟩
+  have hbound : ‖quaternion U-1‖≤(s.length:ℝ)*θ := by
+    rw [hfill]
+    apply (quaternion_chord_prod_le _).trans
+    rw [List.map_map]
+    have hh : (s.map (fun gq=>‖quaternion (gq.1*gq.2*gq.1⁻¹)-1‖)).sum≤
+        (s.map (fun _=>θ)).sum := by
+      exact List.sum_le_sum (fun gq hgq=>by rw [quaternion_chord_conjugate];exact hgood gq hgq)
+    exact hh.trans_eq (by simp only [List.map_const',List.sum_replicate,nsmul_eq_mul])
+  nlinarith only [hbound]
+
+namespace ForestCoordinates
+variable {V I : Type*} (D : Forest V (I × Bool))
+
+def signedField {G : Type*} [Group G] (U : I → G) (e : I × Bool) : G :=
+  if e.2 then (U e.1)⁻¹ else U e.1
+
+def treeEdge (i : I) : Prop := D.IsTree (i,false) ∨ D.IsTree (i,true)
+
+/-- Independent non-tree coordinates; these are based cycles when the
+forest spans each component of the support graph. -/
+abbrev Cycle := {i : I // ¬treeEdge D i}
+
+def sectionField {G : Type*} [Group G] (v : Cycle D → G) (i : I) : G :=
+  if h : treeEdge D i then 1 else v ⟨i,h⟩
+
+def fixedField {G : Type*} [Group G] (U : I → G) (i : I) : G :=
+  D.gauge (signedField U) (D.source (i,false)) * U i *
+    (D.gauge (signedField U) (D.target (i,false)))⁻¹
+
+def cycles {G : Type*} [Group G] (U : I → G) : Cycle D → G :=
+  fun i => fixedField D U i
+
+lemma treeVertex_edge_injective
+    (hs : ∀i,D.source (i,true)=D.target (i,false))
+    (ht : ∀i,D.target (i,true)=D.source (i,false)) :
+    Function.Injective (fun x : {x : V // 0<D.height x}=>(D.edge x.val).1) := by
+  intro x y he
+  by_cases hb : (D.edge x.val).2=(D.edge y.val).2
+  · exact D.treeEdge_injective (Prod.ext he hb)
+  · have hx:=D.parent_height x.val x.property
+    have hy:=D.parent_height y.val y.property
+    have hxs:=D.source_edge x.val x.property
+    have hxt:=D.target_edge x.val x.property
+    have hys:=D.source_edge y.val y.property
+    have hyt:=D.target_edge y.val y.property
+    have hp : D.parent x.val=y.val ∧ D.parent y.val=x.val := by
+      generalize hxe : D.edge x.val=ex at hxs hxt he hb
+      generalize hye : D.edge y.val=ey at hys hyt he hb
+      rcases ex with ⟨i,b⟩
+      rcases ey with ⟨j,c⟩
+      dsimp only at he hb
+      have hij : i=j := by simpa only [hxe,hye] using he
+      subst j
+      cases b <;> cases c <;> try contradiction
+      · exact ⟨hxs.symm.trans ((ht i).symm.trans hyt),hys.symm.trans ((hs i).trans hxt)⟩
+      · exact ⟨hxs.symm.trans ((hs i).trans hyt),hys.symm.trans ((ht i).symm.trans hxt)⟩
+    rw [hp.1] at hx
+    rw [hp.2] at hy
+    omega
+
+lemma exists_vertex_height (x : V) (k : ℕ) (hk : k≤D.height x) :
+    ∃y : V,D.height y=k := by
+  suffices ∀h,∀x : V,D.height x=h→∀k≤h,∃y : V,D.height y=k from this _ x rfl k hk
+  intro h
+  induction h using Nat.strong_induction_on with
+  | h h ih =>
+    intro x hx k hk
+    by_cases he : k=h
+    · exact ⟨x,hx.trans he.symm⟩
+    · have hh : 0<D.height x := by omega
+      have hp:=D.parent_height x hh
+      exact ih (D.height (D.parent x)) (by omega) (D.parent x) rfl k (by omega)
+
+theorem height_le_card [Fintype I]
+    (hs : ∀i,D.source (i,true)=D.target (i,false))
+    (ht : ∀i,D.target (i,true)=D.source (i,false)) (x : V) :
+    D.height x≤Fintype.card I := by
+  have hex (i : Fin (D.height x)) : ∃y : V,D.height y=i.val+1 :=
+    exists_vertex_height D x (i.val+1) (by omega)
+  choose y hy using hex
+  let f : Fin (D.height x)→{v : V // 0<D.height v}:=fun i=>⟨y i,by rw [hy];omega⟩
+  have hf : Function.Injective f := by
+    intro i j hij
+    have hh:=congrArg (fun v : {v : V // 0<D.height v}=>D.height v.val) hij
+    dsimp only [f] at hh
+    rw [hy,hy] at hh
+    exact Fin.ext (by omega)
+  simpa only [Fintype.card_fin] using Fintype.card_le_of_injective
+    (fun i : Fin (D.height x)=>(D.edge (f i).val).1)
+    ((treeVertex_edge_injective D hs ht).comp hf)
+
+lemma fixedField_tree {G : Type*} [Group G]
+    (hs : ∀i,D.source (i,true)=D.target (i,false))
+    (ht : ∀i,D.target (i,true)=D.source (i,false))
+    (U : I → G) (i : I) (hi : treeEdge D i) : fixedField D U i=1 := by
+  rcases hi with hi|hi
+  · have h:=D.gaugeFix_tree (signedField U) (i,false) hi
+    simpa only [Forest.gaugeFix,signedField,Bool.false_eq_true,ite_false,fixedField] using h
+  · have h:=D.gaugeFix_tree (signedField U) (i,true) hi
+    simp only [Forest.gaugeFix,signedField,ite_true,hs,ht] at h
+    change _=1
+    have hh:=congrArg Inv.inv h
+    simpa only [fixedField,mul_inv_rev,inv_inv,inv_one,mul_assoc] using hh
+
+lemma section_cycles {G : Type*} [Group G]
+    (hs : ∀i,D.source (i,true)=D.target (i,false))
+    (ht : ∀i,D.target (i,true)=D.source (i,false)) (U : I → G) :
+    sectionField D (cycles D U)=fixedField D U := by
+  funext i
+  by_cases hi : treeEdge D i
+  · simp only [sectionField,dite_eq_left hi,fixedField_tree D hs ht U i hi]
+  · simp only [sectionField,dite_eq_right hi,cycles]
+
+def gaugeAct {G : Type*} [Group G] (g : V → G) (U : I → G) (i : I) : G :=
+  g (D.source (i,false))*U i*(g (D.target (i,false)))⁻¹
+
+def ancestor : ℕ→V→V
+  | 0,x=>x
+  | k+1,x=>ancestor k (D.parent x)
+
+def root (x : V) : V:=ancestor D (D.height x) x
+
+lemma root_step (x : V) (hx : 0<D.height x) : root D x=root D (D.parent x) := by
+  unfold root
+  rw [D.parent_height x hx]
+  rfl
+
+lemma root_of_height_zero (x : V) (hx : D.height x=0) : root D x=x := by
+  simp only [root,hx,ancestor]
+
+lemma signedField_gaugeAct {G : Type*} [Group G]
+    (hs : ∀i,D.source (i,true)=D.target (i,false))
+    (ht : ∀i,D.target (i,true)=D.source (i,false))
+    (g : V→G) (U : I→G) (e : I×Bool) :
+    signedField (gaugeAct D g U) e=g (D.source e)*signedField U e*(g (D.target e))⁻¹ := by
+  rcases e with ⟨i,b⟩
+  cases b
+  · rfl
+  · simp only [signedField,ite_true,gaugeAct,hs,ht]
+    group
+
+theorem gauge_transform {G : Type*} [Group G]
+    (hs : ∀i,D.source (i,true)=D.target (i,false))
+    (ht : ∀i,D.target (i,true)=D.source (i,false))
+    (g : V→G) (U : I→G) (x : V) :
+    D.gauge (signedField (gaugeAct D g U)) x=
+      g (root D x)*D.gauge (signedField U) x*(g x)⁻¹ := by
+  suffices ∀h,∀x : V,D.height x=h→
+      D.gauge (signedField (gaugeAct D g U)) x=
+        g (root D x)*D.gauge (signedField U) x*(g x)⁻¹ from this _ x rfl
+  intro h
+  induction h using Nat.strong_induction_on with
+  | h h ih =>
+    intro x hx
+    by_cases hz : D.height x=0
+    · rw [D.gauge_root _ x hz,D.gauge_root _ x hz,root_of_height_zero D x hz]
+      group
+    · have hp : 0<D.height x:=Nat.pos_of_ne_zero hz
+      have hheight:=D.parent_height x hp
+      rw [D.gauge_step _ x hp,D.gauge_step _ x hp,
+        ih (D.height (D.parent x)) (by omega) (D.parent x) rfl,
+        signedField_gaugeAct D hs ht,D.source_edge x hp,D.target_edge x hp,root_step D x hp]
+      group
+
+/-- The exact endpoint-root covariance also covers forests with several
+components. A spanning-forest edge whose endpoints have the same root
+has the expected based-cycle conjugation law. -/
+theorem fixedField_gaugeAct {G : Type*} [Group G]
+    (hs : ∀i,D.source (i,true)=D.target (i,false))
+    (ht : ∀i,D.target (i,true)=D.source (i,false))
+    (g : V→G) (U : I→G) (i : I) :
+    fixedField D (gaugeAct D g U) i=
+      g (root D (D.source (i,false)))*fixedField D U i*
+        (g (root D (D.target (i,false))))⁻¹ := by
+  simp only [fixedField,gauge_transform D hs ht,gaugeAct]
+  group
+
+theorem fixedField_gaugeAct_same_root {G : Type*} [Group G]
+    (hs : ∀i,D.source (i,true)=D.target (i,false))
+    (ht : ∀i,D.target (i,true)=D.source (i,false))
+    (g : V→G) (U : I→G) (i : I)
+    (hroot : root D (D.source (i,false))=root D (D.target (i,false))) :
+    fixedField D (gaugeAct D g U) i=
+      g (root D (D.source (i,false)))*fixedField D U i*
+        (g (root D (D.source (i,false))))⁻¹ := by
+  rw [fixedField_gaugeAct D hs ht,hroot]
+
+def cycleFunction (r : (I → SU2) → ℝ) : (Cycle D → SU2) → ℝ :=
+  fun v => r (sectionField D v)
+
+theorem reconstruct
+    (hs : ∀i,D.source (i,true)=D.target (i,false))
+    (ht : ∀i,D.target (i,true)=D.source (i,false))
+    (r : (I → SU2) → ℝ) (hinv : ∀g U,r (gaugeAct D g U)=r U) (U : I → SU2) :
+    cycleFunction D r (cycles D U)=r U := by
+  rw [cycleFunction,section_cycles D hs ht]
+  exact hinv (D.gauge (signedField U)) U
+
+lemma section_conjugate {G : Type*} [Group G] (g : G) (v : Cycle D → G) :
+    sectionField D (fun i=>g*v i*g⁻¹)=fun i=>g*sectionField D v i*g⁻¹ := by
+  funext i
+  by_cases hi : treeEdge D i <;> simp [sectionField,hi]
+
+theorem cycleFunction_adjinv (r : (I → SU2) → ℝ)
+    (hinv : ∀g U,r (gaugeAct D g U)=r U) (g : SU2) (v : Cycle D → SU2) :
+    cycleFunction D r (fun i=>g*v i*g⁻¹)=cycleFunction D r v := by
+  unfold cycleFunction
+  rw [section_conjugate]
+  exact hinv (fun _=>g) _
+
+section Words
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+def signedLetter (a : I → (E→L[ℝ] Vector) × SU2) (e : I × Bool) :
+    (E→L[ℝ] Vector) × SU2 := if e.2 then inverseLetter (a e.1) else a e.1
+
+lemma eval_signedLetter (a : I → (E→L[ℝ] Vector) × SU2) (e : I × Bool) (x : E) :
+    expChart ((signedLetter a e).1 x)*(signedLetter a e).2=
+      signedField (fun i=>expChart ((a i).1 x)*(a i).2) e := by
+  rcases e with ⟨i,b⟩
+  cases b <;> simp only [signedLetter,signedField,ite_true,ite_false,Bool.false_eq_true]
+  exact eval_inverseLetter (a i) x
+
+lemma norm_signedLetter_le (a : I → (E→L[ℝ] Vector) × SU2)
+    (ha : ∀i,‖(a i).1‖≤1) (e : I × Bool) : ‖(signedLetter a e).1‖≤1 := by
+  rcases e with ⟨i,b⟩
+  cases b
+  · exact ha i
+  · exact norm_inverseLetter_le _ (ha i)
+
+def walkLetters (a : I → (E→L[ℝ] Vector) × SU2) : ℕ → V →
+    List ((E→L[ℝ] Vector) × SU2)
+  | 0,_=>[]
+  | k+1,x=>walkLetters a k (D.parent x)++[signedLetter a (D.edge x)]
+
+lemma length_walkLetters (a : I → (E→L[ℝ] Vector) × SU2) (k : ℕ) (x : V) :
+    (walkLetters D a k x).length=k := by
+  induction k generalizing x with
+  | zero =>rfl
+  | succ k ih =>simp only [walkLetters,List.length_append,List.length_singleton,ih]
+
+lemma eval_walkLetters (a : I → (E→L[ℝ] Vector) × SU2) (k : ℕ) (v : V) (x : E) :
+    groupWord (walkLetters D a k v) x=
+      D.walk (signedField (fun i=>expChart ((a i).1 x)*(a i).2)) k v := by
+  induction k generalizing v with
+  | zero =>simp only [walkLetters,groupWord,List.map_nil,List.prod_nil,Forest.walk]
+  | succ k ih =>
+    rw [walkLetters,groupWord_append,ih]
+    simp only [groupWord,List.map_cons,List.map_nil,List.prod_cons,List.prod_nil,mul_one,
+      eval_signedLetter,Forest.walk]
+
+lemma norm_walkLetters_le (a : I → (E→L[ℝ] Vector) × SU2)
+    (ha : ∀i,‖(a i).1‖≤1) (k : ℕ) (v : V) :
+    ∀b∈walkLetters D a k v,‖b.1‖≤1 := by
+  induction k generalizing v with
+  | zero =>simp only [walkLetters,List.not_mem_nil,IsEmpty.forall_iff,forall_const]
+  | succ k ih =>
+    intro b hb
+    rw [walkLetters,List.mem_append,List.mem_singleton] at hb
+    rcases hb with hb|rfl
+    · exact ih _ b hb
+    · exact norm_signedLetter_le a ha _
+
+def cycleLetters (a : I → (E→L[ℝ] Vector) × SU2) (i : I) :
+    List ((E→L[ℝ] Vector) × SU2) :=
+  walkLetters D a (D.height (D.source (i,false))) (D.source (i,false))++[a i]++
+    (walkLetters D a (D.height (D.target (i,false))) (D.target (i,false))).reverse.map inverseLetter
+
+lemma length_cycleLetters (a : I → (E→L[ℝ] Vector) × SU2) (i : I) :
+    (cycleLetters D a i).length=D.height (D.source (i,false))+1+D.height (D.target (i,false)) := by
+  simp only [cycleLetters,List.length_append,List.length_singleton,List.length_map,
+    List.length_reverse,length_walkLetters]
+
+theorem length_cycleLetters_le [Fintype I]
+    (hs : ∀i,D.source (i,true)=D.target (i,false))
+    (ht : ∀i,D.target (i,true)=D.source (i,false))
+    (a : I → (E→L[ℝ] Vector) × SU2) (i : I) :
+    (cycleLetters D a i).length≤2*Fintype.card I+1 := by
+  rw [length_cycleLetters]
+  have h1:=height_le_card D hs ht (D.source (i,false))
+  have h2:=height_le_card D hs ht (D.target (i,false))
+  omega
+
+/-- The declared polynomial cycle radius exceeds every actual signed
+forest word length; no ambient number of vertices is charged. -/
+theorem length_cycleLetters_frozen [Fintype I]
+    (hs : ∀i,D.source (i,true)=D.target (i,false))
+    (ht : ∀i,D.target (i,true)=D.source (i,false))
+    (a : I → (E→L[ℝ] Vector) × SU2) (i : I) :
+    ((cycleLetters D a i).length:ℝ)≤16*(1+(Fintype.card I:ℝ))^2 := by
+  have h : ((cycleLetters D a i).length:ℝ)≤2*(Fintype.card I:ℝ)+1 := by
+    exact_mod_cast length_cycleLetters_le D hs ht a i
+  have hc : 0≤(Fintype.card I:ℝ):=Nat.cast_nonneg _
+  nlinarith only [h,hc,sq_nonneg (Fintype.card I:ℝ)]
+
+theorem eval_cycleLetters (a : I → (E→L[ℝ] Vector) × SU2) (i : I) (x : E) :
+    groupWord (cycleLetters D a i) x=
+      fixedField D (fun i=>expChart ((a i).1 x)*(a i).2) i := by
+  unfold cycleLetters
+  rw [groupWord_append,groupWord_append,groupWord_inverse,eval_walkLetters,eval_walkLetters]
+  simp only [groupWord,List.map_cons,List.map_nil,List.prod_cons,List.prod_nil,mul_one,fixedField,Forest.gauge]
+
+lemma norm_cycleLetters_le (a : I → (E→L[ℝ] Vector) × SU2)
+    (ha : ∀i,‖(a i).1‖≤1) (i : I) :
+    ∀b∈cycleLetters D a i,‖b.1‖≤1 := by
+  intro b hb
+  simp only [cycleLetters,List.mem_append,List.mem_singleton,List.mem_map,List.mem_reverse] at hb
+  rcases hb with (hb|rfl)|⟨c,hc,rfl⟩
+  · exact norm_walkLetters_le D a ha _ _ b hb
+  · exact ha i
+  · exact norm_inverseLetter_le _ (norm_walkLetters_le D a ha _ _ c hc)
+end Words
+
+section Responses
+variable [Fintype I]
+
+lemma sum_abs_score_le_norm (r : (I→SU2)→ℝ) (U : I→SU2) (B : I→Vector)
+    (hB : ∀i,‖B i‖≤1) :
+    (∑i,|score r U (Pi.single i (B i))|)≤‖fderiv ℝ (pullback r U) 0‖ := by
+  let A : I→Vector:=fun i=>if 0≤score r U (Pi.single i (B i)) then B i else -B i
+  have hA : ‖A‖≤1 := by
+    apply (pi_norm_le_iff_of_nonneg zero_le_one).mpr
+    intro i
+    dsimp only [A]
+    split_ifs <;> simpa only [norm_neg] using hB i
+  have he (i : I) : score r U (Pi.single i (A i))=|score r U (Pi.single i (B i))| := by
+    dsimp only [A]
+    split_ifs with hi
+    · exact (abs_of_nonneg hi).symm
+    · have hn : (Pi.single i (-B i) : I→Vector)=(-1 : ℝ) • (Pi.single i (B i)) := by
+        ext j
+        by_cases hj : j=i <;> simp [hj]
+      rw [hn,score_smul_direction,neg_one_mul,abs_of_neg (lt_of_not_ge hi)]
+  calc
+    _=score r U A:=by rw [score_sum_directions];simp only [he]
+    _≤|score r U A|:=le_abs_self _
+    _≤‖fderiv ℝ (pullback r U) 0‖*‖A‖:=
+      (fderiv ℝ (pullback r U) 0).le_opNorm A
+    _≤‖fderiv ℝ (pullback r U) 0‖:=mul_le_of_le_one_right (norm_nonneg _) hA
+
+theorem first_response_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (hs : ∀i,D.source (i,true)=D.target (i,false))
+    (ht : ∀i,D.target (i,true)=D.source (i,false))
+    (r : (I→SU2)→ℝ) (hinv : ∀g U,r (gaugeAct D g U)=r U) (U : I→SU2)
+    (L : I→E→L[ℝ] Vector) (hL : ∀i,‖L i‖≤1) (x : E)
+    (A : Cycle D→Vector) {ell theta ρ K T : ℝ}
+    (hell : 0<ell) (htheta : 0<theta) (hrho : ρ=ell*theta)
+    (hK : 0≤K) (hT : ρ^3*K≤T) (hA : ∀i,‖A i‖≤ρ)
+    (hlen : ∀i : Cycle D,((D.height (D.source (i.val,false))+1+
+      D.height (D.target (i.val,false)) : ℕ) : ℝ)≤ell)
+    (hbase : cycles D (fun i=>expChart (L i x)*U i)=flow A 1 1)
+    (hzero : ∀P Q,second (cycleFunction D r) 1 P Q=0)
+    (hf : ∀t∈Set.Icc (0:ℝ) 1,DifferentiableAt ℝ
+      (pullback (cycleFunction D r) (flow A t 1)) 0)
+    (hd : ∀t∈Set.Icc (0:ℝ) 1,∀P,DifferentiableAt ℝ
+      (pullback (fun V=>score (cycleFunction D r) V P) (flow A t 1)) 0)
+    (hdd : ∀t∈Set.Icc (0:ℝ) 1,∀P Q,DifferentiableAt ℝ
+      (pullback (fun V=>second (cycleFunction D r) V P Q) (flow A t 1)) 0)
+    (M : ℝ→Cycle D→Cycle D→Cycle D→ℝ)
+    (hM : ∀t∈Set.Icc (0:ℝ) 1,∀i j k (a b c : Vector),‖a‖≤1→‖b‖≤1→‖c‖≤1→
+      |third (cycleFunction D r) (flow A t 1)
+        (Pi.single j a) (Pi.single k b) (Pi.single i c)|≤M t i k j)
+    (hsum : ∀t∈Set.Icc (0:ℝ) 1,(∑i,∑k,∑j,M t i k j)≤K) :
+    theta*‖fderiv ℝ (fun y=>r (fun i=>expChart (L i y)*U i)) x‖≤T := by
+  let a : I→(E→L[ℝ] Vector)×SU2:=fun i=>(L i,U i)
+  have he : (fun y=>r (fun i=>expChart (L i y)*U i))=
+      (fun y=>cycleFunction D r (fun i : Cycle D=>groupWord (cycleLetters D a i.val) y)) := by
+    funext y
+    have h:=reconstruct D hs ht r hinv (fun i=>expChart (L i y)*U i)
+    rw [←h]
+    congr 1
+    funext i
+    exact (eval_cycleLetters D a i.val y).symm
+  rw [he]
+  have hh:=wordMap_first_taylor_le (cycleFunction D r)
+    (fun i : Cycle D=>cycleLetters D a i.val) x A hell htheta hrho hK hT hA
+    (fun i=>by simpa only [length_cycleLetters] using hlen i)
+    (fun i=>norm_cycleLetters_le D a hL i.val) (by
+      funext i
+      rw [eval_cycleLetters]
+      exact congrFun hbase i)
+    (cycleFunction_adjinv D r hinv) hzero hf hd hdd M hM hsum
+  exact hh
+
+end Responses
+end ForestCoordinates
+
 end Mettapedia.QuantumTheory.YangMills.WilsonCycleResponse

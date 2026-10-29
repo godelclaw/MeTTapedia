@@ -54,7 +54,7 @@ being a slogan and becomes a checked theorem.
 | Gaussian elimination | `GaussianSchurComplement.lean` | positivity and exact product-Lebesgue factorization under Hermitian Schur elimination, including every conditional normalization |
 | Gaussian stationary lifts | `GaussianQuadraticElimination.lean` | exact stationary Schur costs, coercivity and inverse-form bounds; external gauge zero modes are retained |
 | Finite-row Gaussian sources | `GaussianQuadraticSources.lean` | exact real and complex quadratic source integrals, entropy by source-row count, attained moving minima and their equality to differences of coarse Schur forms; no ambient counting-metric gap |
-| Spatial Gaussian sources | `GaussianQuadraticSourceLocality.lean` | weighted rectangular products, exact Woodbury source-space factorization and spatial coefficient budgets for the produced Schur interaction, including diagonal terms |
+| Spatial Gaussian sources | `GaussianQuadraticSourceLocality.lean` | weighted rectangular products, exact Woodbury source-space factorization, spatial coefficient budgets for the produced Schur interaction, and L1 source-center bounds from response columns and the inverse source matrix |
 | Nonlinear Gaussian source comparison | `GaussianNonlinearSources.lean` | exact finite-rank innovation coupling and source-row logarithmic correction for bounded nonlinear weights; explicit minimum, determinant and retained mean |
 | Differential Gibbs influences | `GibbsInfluence.lean` | exact normalized single-site score covariance, mixed-Hessian influence bounds, finite update iteration and covariance decrements on products of three-dimensional balls |
 | Spatial Gibbs comparison | `GibbsSpatialComparison.lean` | volume-independent covariance bounds from exponentially weighted Hessian smallness and normalized local-source comparison under an extensive nonlinear perturbation |
@@ -136,6 +136,10 @@ The companion [WeightedLipschitzExtension](../Analysis/WeightedLipschitzExtensio
 constructs bounded continuous completions preserving the coordinatewise
 Lipschitz bounds and all zero-weight coordinates. Chart restriction and any
 additional sectors still require their exact relative normalizers.
+For a finite local family on a convex domain, its derivative and value
+bounds produce supported completions with the same per-coordinate row
+budget. The total value bound is used for integrability, while the source
+comparison uses the local row budget.
 
 The `Hypercube/` and `HigherOrderProbability/` subtrees report their own status in
 their own READMEs; both are `sorry`-free as of this writing.

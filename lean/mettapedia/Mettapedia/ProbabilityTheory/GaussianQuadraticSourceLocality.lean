@@ -354,4 +354,62 @@ lemma decayFraction_ge_quarter {t A : ℝ} (ht : 0<t) (ht1 : t<1)
 
 end SourceBounds
 
+section Center
+variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+
+omit [DecidableEq ι] [DecidableEq κ] in
+theorem sum_norm_mulVec_le (A : Matrix ι κ ℂ) (v : κ→ℂ) {B : ℝ}
+    (hA : ∀r,∑i,‖A i r‖≤B) :
+    (∑i,‖(A*ᵥv) i‖)≤B*∑r,‖v r‖ := by
+  calc
+    _≤∑i,∑r,‖A i r‖*‖v r‖:=sum_le_sum (fun i _=>by
+      simpa only [Matrix.mulVec,dotProduct,norm_mul] using norm_sum_le univ (fun r=>A i r*v r))
+    _=∑r,(∑i,‖A i r‖)*‖v r‖:=by rw [sum_comm];simp only [sum_mul]
+    _≤∑r,B*‖v r‖:=sum_le_sum (fun r _=>mul_le_mul_of_nonneg_right (hA r) (norm_nonneg _))
+    _=B*∑r,‖v r‖:=(mul_sum ..).symm
+
+theorem source_woodbury_columns (H : Matrix ι ι ℂ) (C : Matrix κ ι ℂ)
+    (hH : H.PosDef) (hC : ∀v,(∑r,‖(C*ᵥv) r‖^2)≤quadratic H v)
+    {t : ℝ} (ht : 0≤t) (ht1 : t<1) :
+    (tiltedPrecision H C t)⁻¹*C.conjTranspose=
+      H⁻¹*C.conjTranspose*(sourcePrecision H C t)⁻¹ := by
+  have hh:=congrArg Matrix.conjTranspose (source_woodbury_rows H C hH hC ht ht1)
+  have hT:=(tiltedPrecision_posDef H C hH hC ht ht1).isHermitian.inv.eq
+  have hS:=(sourcePrecision_posDef H C hH hC ht ht1).isHermitian.inv.eq
+  simpa only [Matrix.conjTranspose_mul,Matrix.conjTranspose_conjTranspose,
+    hT,hS,hH.isHermitian.inv.eq,Matrix.mul_assoc] using hh
+
+theorem shiftedCenter_l1_le (H : Matrix ι ι ℂ) (C : Matrix κ ι ℂ)
+    (hH : H.PosDef) (hC : ∀v,(∑r,‖(C*ᵥv) r‖^2)≤quadratic H v)
+    {t B L : ℝ} (ht : 0≤t) (ht1 : t<1) (hB : 0≤B)
+    (hA : ∀r,∑i,‖(H⁻¹*C.conjTranspose) i r‖≤B)
+    (hS : ∀r,∑s,‖(sourcePrecision H C t)⁻¹ r s‖≤L) (m : ι→ℂ) :
+    (∑i,‖shiftedCenter H C t m i‖)≤t*(B*L)*∑r,‖(C*ᵥm) r‖ := by
+  have hSi:=(sourcePrecision_posDef H C hH hC ht ht1).isHermitian.inv
+  have hSc (s : κ) : (∑r,‖(sourcePrecision H C t)⁻¹ r s‖)≤L := by
+    have he (r : κ) : ‖(sourcePrecision H C t)⁻¹ r s‖=‖(sourcePrecision H C t)⁻¹ s r‖ := by
+      have hh:=congrFun (congrFun hSi.eq s) r
+      have hh':=congrArg norm hh
+      simpa only [Matrix.conjTranspose_apply,norm_star] using hh'
+    simpa only [he] using hS s
+  have hA':=sum_norm_mulVec_le (H⁻¹*C.conjTranspose) ((sourcePrecision H C t)⁻¹*ᵥ(C*ᵥm)) hA
+  have hS':=sum_norm_mulVec_le ((sourcePrecision H C t)⁻¹) (C*ᵥm) hSc
+  have he : shiftedCenter H C t m=(t:ℂ) •
+      ((H⁻¹*C.conjTranspose)*ᵥ((sourcePrecision H C t)⁻¹*ᵥ(C*ᵥm))) := by
+    simp only [shiftedCenter,sourceVector]
+    congr 1
+    calc
+      _=((tiltedPrecision H C t)⁻¹*C.conjTranspose)*ᵥ(C*ᵥm):=
+        Matrix.mulVec_mulVec (C*ᵥm) _ _
+      _=(H⁻¹*C.conjTranspose*(sourcePrecision H C t)⁻¹)*ᵥ(C*ᵥm):=by
+        rw [source_woodbury_columns H C hH hC ht ht1]
+      _=_:=(Matrix.mulVec_mulVec (C*ᵥm) _ _).symm
+  rw [he]
+  simp only [Pi.smul_apply,norm_smul,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg ht,←mul_sum]
+  exact (mul_le_mul_of_nonneg_left hA' ht).trans (by
+    have hh:=mul_le_mul_of_nonneg_left hS' (mul_nonneg ht hB)
+    simpa only [mul_assoc] using hh)
+
+end Center
+
 end Mettapedia.ProbabilityTheory.GaussianQuadraticSourceLocality

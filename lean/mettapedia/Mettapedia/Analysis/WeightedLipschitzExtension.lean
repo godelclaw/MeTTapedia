@@ -18,6 +18,11 @@ theorem on the induced pseudometric, followed by interval projection.
 
 The final coordinatewise bound keeps its original weights. The sum of all
 weights is used only to establish continuity in the usual product topology.
+On a convex domain, local derivative bounds yield supported bounded
+completions. Completing a finite interaction family preserves each support
+and the per-coordinate sum of its Lipschitz weights. The extensive value
+bound stays separate from this local row budget.
+
 Consequently a bound that grows with the number of coordinates need not be
 charged to a later local comparison. Coordinates with zero weight remain
 irrelevant to the extended function.
@@ -134,6 +139,133 @@ theorem exists_continuous_bounded_extension (D : Set (ι→E)) (f : (ι→E)→�
     rw [Real.dist_eq,Real.toNNReal_of_nonneg (sum_nonneg (fun i _=>hL i)),dist_eq_norm]
     exact (hg x y).trans (weightedDistance_le_norm L hL x y)
   exact hh.continuous
+
+section Differentiable
+variable [DecidableEq ι] [NormedSpace ℝ E]
+
+omit [DecidableEq ι] in
+theorem lipschitz_on_convex_of_fderiv (D : Set (ι→E)) (hD : Convex ℝ D)
+    (f : (ι→E)→ℝ) (L : ι→ℝ)
+    (hf : ∀x∈D,DifferentiableAt ℝ f x)
+    (hgrad : ∀x∈D,∀v,|fderiv ℝ f x v|≤weightedDistance L v 0)
+    (x : ι→E) (hx : x∈D) (y : ι→E) (hy : y∈D) :
+    |f y-f x|≤weightedDistance L y x := by
+  let v:=y-x
+  let g : ℝ→ℝ:=fun t=>f (x+t • v)
+  let g' : ℝ→ℝ:=fun t=>fderiv ℝ f (x+t • v) v
+  have hmem (t : ℝ) (ht : t∈Icc (0:ℝ) 1) : x+t • v∈D := by
+    have hh:=hD hx hy (sub_nonneg.mpr ht.2) ht.1 (by ring : (1-t)+t=1)
+    convert hh using 1; dsimp only [v]; module
+  have hd (t : ℝ) (ht : t∈Icc (0:ℝ) 1) : HasDerivAt g (g' t) t := by
+    have hr : HasDerivAt (fun t : ℝ=>x+t • v) v t := by
+      simpa only [id_eq,one_smul] using ((hasDerivAt_id t).smul_const v).const_add x
+    exact (hf _ (hmem t ht)).hasFDerivAt.comp_hasDerivAt t hr
+  have hh:=norm_image_sub_le_of_norm_deriv_le_segment_01'
+    (fun t ht=>(hd t ht).hasDerivWithinAt)
+    (fun t ht=>show ‖g' t‖≤weightedDistance L v 0 from
+      hgrad _ (hmem t (Ico_subset_Icc_self ht)) v)
+  simpa only [g,v,one_smul,zero_smul,add_zero,add_sub_cancel,
+    Real.norm_eq_abs,weightedDistance,Pi.zero_apply,sub_zero,Pi.sub_apply] using hh
+
+lemma fderiv_single_zero_of_local (f : (ι→E)→ℝ) (S : Finset ι)
+    (hloc : ∀x y,(∀i∈S,x i=y i)→f x=f y)
+    (x : ι→E) (hf : DifferentiableAt ℝ f x) (i : ι) (hi : i∉S) (v : E) :
+    fderiv ℝ f x (Pi.single i v)=0 := by
+  have he : (fun t : ℝ=>f (x+t • (Pi.single i v : ι→E)))=(fun _ : ℝ=>f x) := by
+    funext t
+    apply hloc
+    intro j hj
+    have hji : j≠i:=by intro h;subst j;exact hi hj
+    simp [hji]
+  have hr : HasDerivAt (fun t : ℝ=>x+t • (Pi.single i v : ι→E)) (Pi.single i v) 0 := by
+    simpa only [id_eq,one_smul] using ((hasDerivAt_id (0:ℝ)).smul_const (Pi.single i v)).const_add x
+  have hf' : HasFDerivAt f (fderiv ℝ f x) (x+(0:ℝ) • (Pi.single i v : ι→E)):=by
+    simpa only [zero_smul,add_zero] using hf.hasFDerivAt
+  have hh:=hf'.comp_hasDerivAt 0 hr
+  change HasDerivAt (fun t : ℝ=>f (x+t • (Pi.single i v : ι→E))) _ 0 at hh
+  rw [he] at hh
+  exact hh.unique (hasDerivAt_const (0:ℝ) (f x))
+
+theorem local_fderiv_bound (f : (ι→E)→ℝ) (S : Finset ι)
+    (hloc : ∀x y,(∀i∈S,x i=y i)→f x=f y)
+    (x : ι→E) (hf : DifferentiableAt ℝ f x) {K : ℝ}
+    (hK : 0≤K) (hgrad : ‖fderiv ℝ f x‖≤K) (v : ι→E) :
+    |fderiv ℝ f x v|≤weightedDistance (fun i=>if i∈S then K else 0) v 0 := by
+  have he : (∑i,Pi.single i (v i) : ι→E)=v:=univ_sum_single _
+  calc
+    _=|∑i,fderiv ℝ f x (Pi.single i (v i))|:=by rw [←map_sum,he]
+    _≤∑i,|fderiv ℝ f x (Pi.single i (v i))|:=abs_sum_le_sum_abs _ _
+    _≤weightedDistance (fun i=>if i∈S then K else 0) v 0 := by
+      unfold weightedDistance
+      apply sum_le_sum
+      intro i _
+      by_cases hi : i∈S
+      · simp only [hi,ite_true,Pi.zero_apply,sub_zero]
+        have hs : ‖(Pi.single i (v i) : ι→E)‖≤‖v i‖ := by
+          apply (pi_norm_le_iff_of_nonneg (norm_nonneg _)).mpr
+          intro j
+          by_cases hji : j=i <;> simp [hji]
+        exact ((fderiv ℝ f x).le_opNorm _).trans
+          (mul_le_mul hgrad hs (norm_nonneg _) hK)
+      · simp only [hi,ite_false,zero_mul,fderiv_single_zero_of_local f S hloc x hf i hi,abs_zero,le_refl]
+
+theorem exists_local_completion (D : Set (ι→E)) (hD : Convex ℝ D)
+    (f : (ι→E)→ℝ) (S : Finset ι)
+    (hloc : ∀x y,(∀i∈S,x i=y i)→f x=f y)
+    {K M : ℝ} (hK : 0≤K) (hM : 0≤M)
+    (hf : ∀x∈D,DifferentiableAt ℝ f x)
+    (hgrad : ∀x∈D,‖fderiv ℝ f x‖≤K) (hbound : ∀x∈D,|f x|≤M) :
+    ∃F : C(ι→E,ℝ),EqOn f F D ∧ (∀x,|F x|≤M) ∧
+      (∀x y,|F x-F y|≤weightedDistance (fun i=>if i∈S then K else 0) x y) ∧
+      (∀x y,(∀i∈S,x i=y i)→F x=F y) := by
+  let L : ι→ℝ:=fun i=>if i∈S then K else 0
+  have hL : ∀i,0≤L i:=fun i=>by dsimp only [L];split_ifs <;> positivity
+  have hlip : ∀x∈D,∀y∈D,|f x-f y|≤weightedDistance L x y := by
+    intro x hx y hy
+    exact lipschitz_on_convex_of_fderiv D hD f L hf
+      (fun z hz v=>local_fderiv_bound f S hloc z (hf z hz) hK (hgrad z hz) v) y hy x hx
+  obtain ⟨F,hC,hF,hB,hLip⟩:=exists_continuous_bounded_extension D f L hL hM hbound hlip
+  refine ⟨⟨F,hC⟩,hF,hB,hLip,?_⟩
+  intro x y hxy
+  apply eq_of_agree_on_weight_support L F hLip
+  intro i hi
+  have him : i∈S := by by_contra hn;simp [L,hn] at hi
+  exact hxy i him
+
+/-- Completing each actual local interaction preserves its support and
+the per-coordinate row budget. The extensive value bound is separate. -/
+theorem exists_family_completion {P : Type*} [Fintype P]
+    (D : Set (ι→E)) (hD : Convex ℝ D) (f : P→(ι→E)→ℝ) (S : P→Finset ι)
+    (hloc : ∀p x y,(∀i∈S p,x i=y i)→f p x=f p y)
+    (K M : P→ℝ) (hK : ∀p,0≤K p) (hM : ∀p,0≤M p)
+    (hf : ∀p,∀x∈D,DifferentiableAt ℝ (f p) x)
+    (hgrad : ∀p,∀x∈D,‖fderiv ℝ (f p) x‖≤K p) (hbound : ∀p,∀x∈D,|f p x|≤M p)
+    (L : ι→ℝ) (hrow : ∀i,(∑p,if i∈S p then K p else 0)≤L i) :
+    ∃F : P→C(ι→E,ℝ),
+      (∀p,EqOn (f p) (F p) D) ∧
+      (∀p x,|F p x|≤M p) ∧
+      (∀p x y,(∀i∈S p,x i=y i)→F p x=F p y) ∧
+      (∀x,|∑p,F p x|≤∑p,M p) ∧
+      ∀x y,|(∑p,F p x)-(∑p,F p y)|≤weightedDistance L x y := by
+  have hex (p : P) := exists_local_completion D hD (f p) (S p) (hloc p)
+    (hK p) (hM p) (hf p) (hgrad p) (hbound p)
+  choose F hF hB hLip hLoc using hex
+  refine ⟨F,hF,hB,hLoc,?_,?_⟩
+  · intro x
+    exact (abs_sum_le_sum_abs _ _).trans (sum_le_sum (fun p _=>hB p x))
+  · intro x y
+    calc
+      _=|∑p,(F p x-F p y)|:=by rw [sum_sub_distrib]
+      _≤∑p,|F p x-F p y|:=abs_sum_le_sum_abs _ _
+      _≤∑p,weightedDistance (fun i=>if i∈S p then K p else 0) x y:=
+        sum_le_sum (fun p _=>hLip p x y)
+      _=∑i,(∑p,if i∈S p then K p else 0)*‖x i-y i‖:=by
+        unfold weightedDistance
+        rw [sum_comm]
+        simp only [sum_mul]
+      _≤weightedDistance L x y:=sum_le_sum (fun i _=>mul_le_mul_of_nonneg_right (hrow i) (norm_nonneg _))
+
+end Differentiable
 
 section Scalar
 variable [DecidableEq ι] {κ : Type*} [Fintype κ] [DecidableEq κ]

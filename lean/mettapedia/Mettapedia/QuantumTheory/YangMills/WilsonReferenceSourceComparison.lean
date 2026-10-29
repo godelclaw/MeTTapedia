@@ -25,6 +25,13 @@ it vanishes when the response budget vanishes. Every retained mean remains
 in the explicit source minimum and displacement term. The global bound on
 the remainder is used only to justify the integrals.
 
+A fixed source-space inverse bounds the displaced center by the L1 size
+of its selected source offsets. With theta=p/sqrt(beta), p>=128, remainder
+Lipschitz scale R/theta and offsets at most M*theta, an explicit entropy
+constant depends on R and M before p, beta, volume, depth and source data.
+One local bounded completion can be chosen before all selected source sets,
+source parameters and means. Its actual infimum shift is retained.
+
 These are Gaussian completions with nonlinear weights, using the indicated
 identity-background precision. The estimates do not identify this weight
 with a generated Wilson Haar density. Its response dictionary, full matched
@@ -94,12 +101,14 @@ private lemma colors_mulVec (A : Matrix ι κ ℂ) (v : κ×Fin 3→ℂ) (i : ι
     (colors A*ᵥv) (i,a)=(A*ᵥ(fun j=>v (j,a))) i := by
   simp [Matrix.mulVec,dotProduct,Fintype.sum_prod_type,colors_apply,ite_mul]
 
+omit [DecidableEq ι] in
 private lemma colors_quadratic (H : Matrix ι ι ℂ) (v : ι×Fin 3→ℂ) :
     quadratic (colors H) v=∑a : Fin 3,quadratic H (fun i=>v (i,a)) := by
   unfold quadratic dotProduct
   simp only [Fintype.sum_prod_type,Pi.star_apply,colors_mulVec,Complex.re_sum]
   rw [sum_comm]
 
+omit [DecidableEq ι] [DecidableEq κ] in
 private lemma colors_domination (H : Matrix ι ι ℂ) (C : Matrix κ ι ℂ)
     (hC : ∀v,(∑i,‖(C*ᵥv) i‖^2)≤quadratic H v) (v : ι×Fin 3→ℂ) :
     (∑i,‖(colors C*ᵥv) i‖^2)≤quadratic (colors H) v := by
@@ -348,5 +357,206 @@ theorem completion_source_entropy_at_minimum (n j : ℕ) (T : Finset (Plaquette 
     ring
   simp only [sourceEnergy_scaled _ hβ.le,shiftedCenter_scaled n j T hβ hT,mul_assoc,hcard] at h
   simpa only [sourceEnergy3,entropyRatio,sourceCenter,←mul_sum,mul_assoc] using h
+
+
+private lemma colors_sourcePrecision {ι κ : Type*} [Fintype ι] [DecidableEq ι]
+    [Fintype κ] [DecidableEq κ] (H : Matrix ι ι ℂ) (C : Matrix κ ι ℂ)
+    (hH : H.PosDef) (t : ℝ) :
+    sourcePrecision (colors H) (colors C) t=colors (sourcePrecision H C t) := by
+  simp only [sourcePrecision,sourceCovariance,colors_inv H hH,colors_star,colors_mul]
+  ext ⟨i,a⟩ ⟨j,b⟩
+  by_cases hab : a=b
+  · subst b
+    simp [colors_apply,Matrix.one_apply]
+  · simp [colors_apply,hab]
+
+private lemma colors_row_sum {ι κ : Type*} [Fintype ι] [DecidableEq ι]
+    [Fintype κ] [DecidableEq κ] (A : Matrix ι κ ℂ) (i : ι) (a : Fin 3) :
+    (∑j,‖colors A (i,a) j‖)=∑j,‖A i j‖ := by
+  simp [Fintype.sum_prod_type,colors_apply,apply_ite]
+
+def centerResponseBudget : ℝ:=responseBudget*sourcePrecisionInverseBudget
+
+lemma centerResponseBudget_nonneg : 0≤centerResponseBudget :=
+  mul_nonneg responseBudget_nonneg
+    ((by norm_num : (0:ℝ)≤1).trans sourcePrecisionInverseBudget_ge_one)
+
+/-- The exact displaced Gaussian center has a source-sized L1 budget.
+The fixed inverse-source bound is used in source space, where its gap
+survives even when an absolute Neumann test fails. -/
+theorem sourceCenter_l1_le (n j : ℕ) (T : Finset (Plaquette 4 (doubleIndex n)))
+    {t : ℝ} (ht : 0≤t) (htσ : t≤WilsonKineticResponse.sourceRate) (m : Noise n→ℝ) :
+    (∑i,|sourceCenter n j T t m i|)≤
+      t*centerResponseBudget*∑r,‖(sourceRows j T*ᵥrealEmbed m) r‖ := by
+  have ht1 : t<1:=htσ.trans_lt (WilsonKineticResponse.sourceRate_le_seed.trans_lt (by norm_num))
+  have hA (r : Source n T) :
+      (∑i,‖((precision n j)⁻¹*(sourceRows j T).conjTranspose) i r‖)≤responseBudget := by
+    rw [colored_response]
+    exact (colors_column_sum _ r.1 r.2).trans_le (response_column n j T r.1)
+  have hS (r : Source n T) :
+      (∑s,‖(sourcePrecision (precision n j) (sourceRows j T) t)⁻¹ r s‖)≤
+        sourcePrecisionInverseBudget := by
+    have hH : (generatedConditional n j 4 (fun _ _=>1)).PosDef:=
+      generatedConditional_posDef (by norm_num : (0:ℝ)<4) n j (fun _ _=>1) (by intros;simp)
+    have hR:=(sourcePrecision_posDef _ _ hH (rootSource_domination n j T) ht ht1)
+    rw [precision,sourceRows,colors_sourcePrecision _ _ hH,colors_inv _ hR,colors_row_sum]
+    apply le_trans _ (sourcePrecision_inverse_frozen_row n j T ht htσ r.1)
+    apply sum_le_sum
+    intro s _
+    exact le_mul_of_one_le_left (norm_nonneg _)
+      (Real.one_le_exp (mul_nonneg frozenSpatialRate_pos.le dist_nonneg))
+  have hh:=shiftedCenter_l1_le (precision n j) (sourceRows j T)
+    (precision_posDef n j) (sourceRows_domination n j T) ht ht1 responseBudget_nonneg hA hS (realEmbed m)
+  apply le_trans _ hh
+  apply sum_le_sum
+  intro i _
+  exact Complex.abs_re_le_norm _
+
+theorem sourceCenter_l1_regular (n j : ℕ) (T : Finset (Plaquette 4 (doubleIndex n)))
+    {t θ M : ℝ} (ht : 0≤t) (htσ : t≤WilsonKineticResponse.sourceRate) (m : Noise n→ℝ)
+    (hm : ∀r,‖(sourceRows j T*ᵥrealEmbed m) r‖≤M*θ) :
+    (∑i,|sourceCenter n j T t m i|)≤9*t*centerResponseBudget*M*θ*(T.card:ℝ) := by
+  have hcard : (Fintype.card (Source n T):ℝ)=9*(T.card:ℝ) := by
+    simp only [Source,Fintype.card_prod,Fintype.card_fin,Fintype.card_coe,Nat.cast_mul,Nat.cast_ofNat]
+    ring
+  have hh:=mul_le_mul_of_nonneg_left (sum_le_sum (fun r (_ : r∈univ)=>hm r))
+    (mul_nonneg ht centerResponseBudget_nonneg)
+  simp only [sum_const,card_univ,nsmul_eq_mul,hcard] at hh
+  exact (sourceCenter_l1_le n j T ht htσ m).trans (hh.trans_eq (by ring))
+
+private lemma noisePrice_le_quadratic {δ x : ℝ} (hδ : (1:ℝ)/2≤δ) (hx : 0≤x) :
+    noisePrice δ x≤3*x+x^2 := by
+  have hd : 0<δ:=by linarith only [hδ]
+  have hs : (1:ℝ)/2≤Real.sqrt δ := by
+    have hh:=Real.sq_sqrt hd.le
+    nlinarith only [hh,Real.sqrt_nonneg δ,hδ]
+  unfold noisePrice
+  rw [abs_of_nonneg hx]
+  have h1 : 3*x/(2*Real.sqrt δ)≤3*x := by
+    apply (div_le_iff₀ (mul_pos (by norm_num) (Real.sqrt_pos.mpr hd))).mpr
+    nlinarith only [mul_le_mul_of_nonneg_left hs (by positivity : 0≤6*x)]
+  have h2 : x^2/(2*δ)≤x^2 := by
+    apply (div_le_iff₀ (mul_pos (by norm_num) hd)).mpr
+    nlinarith only [mul_le_mul_of_nonneg_left hδ (sq_nonneg x)]
+  exact add_le_add h1 h2
+
+/-- A source entropy constant fixed before the thermal window parameter.
+The source-center displacement cancels the inverse chart radius. -/
+def regularEntropyBudget (R M : ℝ) : ℝ:=9*(1+
+  3*(R*responseBudget/128)+(R*responseBudget/128)^2+
+  2*WilsonKineticResponse.sourceRate*centerResponseBudget*M*R)
+
+lemma regularEntropyBudget_nonneg {R M : ℝ} (hR : 0≤R) (hM : 0≤M) :
+    0≤regularEntropyBudget R M := by
+  unfold regularEntropyBudget
+  positivity [responseBudget_nonneg,centerResponseBudget_nonneg,WilsonKineticResponse.sourceRate_pos]
+
+/-- A fixed entropy price for a bounded completion with the cycle-Taylor
+Lipschitz scale R/theta and a regular source offset M*theta.
+The potential, Gaussian precision, inserted source and actual infimum
+shift remain explicit. This is not an identification with a Haar fiber. -/
+theorem regular_completion_entropy (n j : ℕ)
+    (T : Finset (Plaquette 4 (doubleIndex n))) {β p t R M : ℝ}
+    (hβ : 0<β) (hp : 128≤p) (ht : 0≤t) (htσ : t≤WilsonKineticResponse.sourceRate)
+    (hR : 0≤R) (hM : 0≤M) (m : Noise n→ℝ)
+    (hm : ∀r,‖(sourceRows j T*ᵥrealEmbed m) r‖≤M*(p/Real.sqrt β))
+    (V : (Noise n→ℝ)→ℝ) (hV : Measurable V) {K : ℝ} (hVb : ∀x,|V x|≤K)
+    (hlip : ∀x y,|V x-V y|≤((R/p)*Real.sqrt β)*(∑i,|x i-y i|)) :
+    Real.log (∫z,Real.exp (t*β*sourceEnergy3 n j T m z)
+      ∂(realLaw (β • precision n j)).tilted (fun z=>-V z))-
+      realMinimumShift (β • precision n j) (Real.sqrt β • sourceRows j T) t m V≤
+      regularEntropyBudget R M*(T.card:ℝ) := by
+  have hp0 : 0<p:=by linarith only [hp]
+  have hsβ : 0<Real.sqrt β:=Real.sqrt_pos.mpr hβ
+  have htH : t≤(1:ℝ)/2 := htσ.trans (WilsonKineticResponse.sourceRate_le_seed.trans (by norm_num))
+  have ht1 : t<1:=lt_of_le_of_lt htH (by norm_num)
+  have hε : 0≤R/p:=div_nonneg hR hp0.le
+  have hh:=completion_source_entropy_at_minimum n j T hβ ht ht1 hε m V hV hVb hlip
+  have hc:=sourceCenter_l1_regular n j T ht htσ m hm
+  have hdisp : 2*((R/p)*Real.sqrt β)*(∑i,|sourceCenter n j T t m i|)≤
+      18*WilsonKineticResponse.sourceRate*centerResponseBudget*M*R*(T.card:ℝ) := by
+    calc
+      _≤2*((R/p)*Real.sqrt β)*(9*t*centerResponseBudget*M*(p/Real.sqrt β)*(T.card:ℝ)):=
+        mul_le_mul_of_nonneg_left hc (by positivity)
+      _=18*t*centerResponseBudget*M*R*(T.card:ℝ):=by
+        field_simp [hp0.ne',hsβ.ne'];ring
+      _≤_:=by
+        have hmon:=mul_le_mul_of_nonneg_right htσ
+          (by positivity [centerResponseBudget_nonneg] : 0≤18*centerResponseBudget*M*R*(T.card:ℝ))
+        nlinarith only [hmon]
+  have hsmall : Real.sqrt t*((R/p)*responseBudget)≤R*responseBudget/128 := by
+    have hs : Real.sqrt t≤1:=Real.sqrt_le_one.mpr (htH.trans (by norm_num))
+    have hpInv : R/p≤R/128:=div_le_div_of_nonneg_left hR (by norm_num) hp
+    exact (mul_le_of_le_one_left (mul_nonneg hε responseBudget_nonneg) hs).trans
+      (by simpa only [div_mul_eq_mul_div] using mul_le_mul_of_nonneg_right hpInv responseBudget_nonneg)
+  have hnoise : noisePrice (1-t) (Real.sqrt t*((R/p)*responseBudget))≤
+      3*(R*responseBudget/128)+(R*responseBudget/128)^2 := by
+    have h0 : 0≤Real.sqrt t*((R/p)*responseBudget):=by positivity [responseBudget_nonneg]
+    have hn:=noisePrice_le_quadratic (δ:=1-t) (by linarith only [htH]) h0
+    have hsum : 0≤R*responseBudget/128+Real.sqrt t*((R/p)*responseBudget):=by
+      positivity [responseBudget_nonneg]
+    have hprod:=mul_nonneg (sub_nonneg.mpr hsmall) hsum
+    exact hn.trans (by nlinarith only [hsmall,h0,hprod])
+  have hdet : Real.log (entropyRatio n j T β t)≤9*(T.card:ℝ) := by
+    have hl : -Real.log (1-t)/2≤1 := by
+      have hg:=Real.log_le_log (by norm_num : (0:ℝ)<1/2) (by linarith only [htH] : (1:ℝ)/2≤1-t)
+      rw [Real.log_div (by norm_num) (by norm_num),Real.log_one,zero_sub] at hg
+      have h2:=Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ)<2)
+      linarith only [hg,h2]
+    exact (entropyRatio_bounds n j T hβ ht ht1).2.trans (by
+      nlinarith only [mul_le_mul_of_nonneg_right hl (by positivity : 0≤9*(T.card:ℝ))])
+  apply hh.trans
+  have hn:=mul_le_mul_of_nonneg_left hnoise (by positivity : 0≤9*(T.card:ℝ))
+  unfold regularEntropyBudget
+  nlinarith only [hdisp,hdet,hn]
+
+/-- One local bounded completion is selected before the source set,
+source parameter and displaced mean. Its local row budget, rather than
+the number of interactions, sets the entropy constant. -/
+theorem exists_regular_family_entropy {P : Type*} [Fintype P]
+    (n j : ℕ) {β p R M : ℝ} (hβ : 0<β) (hp : 128≤p) (hR : 0≤R) (hM : 0≤M)
+    (D : Set (Noise n→ℝ)) (hD : Convex ℝ D)
+    (f : P→(Noise n→ℝ)→ℝ) (S : P→Finset (Noise n))
+    (hloc : ∀q x y,(∀i∈S q,x i=y i)→f q x=f q y)
+    (B : P→ℝ) (hB : ∀q,0≤B q)
+    (hf : ∀q,∀x∈D,DifferentiableAt ℝ (f q) x)
+    (hgrad : ∀q,∀x∈D,(p/Real.sqrt β)*‖fderiv ℝ (f q) x‖≤B q)
+    (hbound : ∀q,∀x∈D,|f q x|≤B q)
+    (hrow : ∀i,(∑q,if i∈S q then B q else 0)≤R) :
+    ∃F : P→C(Noise n→ℝ,ℝ),
+      (∀q,Set.EqOn (f q) (F q) D) ∧ (∀q x,|F q x|≤B q) ∧
+      (∀q x y,(∀i∈S q,x i=y i)→F q x=F q y) ∧
+      ∀(T : Finset (Plaquette 4 (doubleIndex n))) (t : ℝ),
+        0≤t→t≤WilsonKineticResponse.sourceRate→∀m : Noise n→ℝ,
+        (∀r,‖(sourceRows j T*ᵥrealEmbed m) r‖≤M*(p/Real.sqrt β))→
+        Real.log (∫z,Real.exp (t*β*sourceEnergy3 n j T m z)
+          ∂(realLaw (β • precision n j)).tilted (fun z=>-(∑q,F q z)))-
+          realMinimumShift (β • precision n j) (Real.sqrt β • sourceRows j T) t m (fun z=>∑q,F q z)≤
+          regularEntropyBudget R M*(T.card:ℝ) := by
+  have hp0 : 0<p:=by linarith only [hp]
+  have hsβ : 0<Real.sqrt β:=Real.sqrt_pos.mpr hβ
+  let θ:=p/Real.sqrt β
+  have hθ : 0<θ:=div_pos hp0 hsβ
+  have hgrad' (q : P) (x : Noise n→ℝ) (hx : x∈D) :
+      ‖fderiv ℝ (f q) x‖≤B q/θ :=
+    (le_div_iff₀ hθ).mpr (by simpa only [mul_comm] using hgrad q x hx)
+  have hrow' (i : Noise n) : (∑q,if i∈S q then B q/θ else 0)≤R/θ := by
+    have he (q : P) : (if i∈S q then B q/θ else 0)=(if i∈S q then B q else 0)/θ := by
+      split_ifs <;> simp
+    simp only [he,←sum_div]
+    exact div_le_div_of_nonneg_right (hrow i) hθ.le
+  obtain ⟨F,hF,hFB,hFL,hBound,hLip⟩:=
+    Mettapedia.Analysis.WeightedLipschitzExtension.exists_family_completion D hD f S hloc
+      (fun q=>B q/θ) B (fun q=>div_nonneg (hB q) hθ.le) hB hf hgrad' hbound
+      (fun _=>R/θ) hrow'
+  refine ⟨F,hF,hFB,hFL,?_⟩
+  intro T t ht htσ m hm
+  have hlip : ∀x y,|(∑q,F q x)-(∑q,F q y)|≤((R/p)*Real.sqrt β)*(∑i,|x i-y i|) := by
+    intro x y
+    have he : R/θ=(R/p)*Real.sqrt β := by dsimp only [θ];field_simp
+    simpa only [Mettapedia.Analysis.WeightedLipschitzExtension.weightedDistance,
+      Real.norm_eq_abs,he,mul_sum] using hLip x y
+  exact regular_completion_entropy n j T hβ hp ht htσ hR hM m hm
+    (fun z=>∑q,F q z) (by fun_prop) hBound hlip
 
 end Mettapedia.QuantumTheory.YangMills.WilsonReferenceSourceComparison

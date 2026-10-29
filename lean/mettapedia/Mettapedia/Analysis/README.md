@@ -6,6 +6,10 @@ Reusable analysis, independent of any particular fluid construction.
 of finite products. It preserves bounds by the weighted sum of coordinate
 distances, allows zero weights, keeps the original uniform value bound and
 produces a continuous extension. Zero-weight coordinates remain irrelevant.
+On convex domains, local derivative bounds give supported bounded
+completions. Completing an interaction family preserves every support and
+the per-coordinate sum of its Lipschitz weights; the extensive value bound
+stays separate from this row budget.
 Its scalar calculus turns derivative budgets into bounds on increments in
 matrix directions. The Gaussian source comparison uses these estimates
 without charging the total number of coordinates to a local source.

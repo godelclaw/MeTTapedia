@@ -4,6 +4,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonFiniteKernelExtraction
 import Mettapedia.Analysis.WeightedLipschitzExtension
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceSourceComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonGaugeAverage
+import Mettapedia.QuantumTheory.YangMills.WilsonCycleResponse
 /-!
 # Bounded completions of the actual averaged-kernel residual
 
@@ -432,63 +433,9 @@ lemma total_remainder_pairwise {s ε : ℝ} (hs : 0≤s) (hε : 0≤ε) (hε1 : 
       mul_le_mul_of_nonneg_left (sum_pathBudget_le a (fun _=>norm_nonneg _)) hL
     _= _ :=by unfold linkLipschitzBudget;ring
 
-lemma quaternion_inner_coordinates (p q : ℍ) :
-    inner ℝ p q=p.re*q.re+inner ℝ (vectorL p) (vectorL q) := by
-  simp [Quaternion.inner_def,Quaternion.re_mul,vectorL,PiLp.inner_apply,Fin.sum_univ_three]
-  ring
-
-lemma inner_quaternion_expChart (a b : Vector) :
-    inner ℝ (quaternion (expChart a)) (quaternion (expChart b))=
-      Real.cos ‖a‖*Real.cos ‖b‖+(Real.sinc ‖a‖*Real.sinc ‖b‖)*inner ℝ a b := by
-  rw [quaternion_inner_coordinates]
-  rw [←scalar_eq_quaternion_re,←scalar_eq_quaternion_re,scalar_expChart,scalar_expChart]
-  change _+inner ℝ (vector (expChart a)) (vector (expChart b))=_
-  rw [vector_expChart,vector_expChart,real_inner_smul_left,real_inner_smul_right]
-  ring
-
-lemma expChart_chord_global (a b : Vector) :
-    ‖quaternion (expChart a)-quaternion (expChart b)‖≤‖a-b‖ := by
-  let r:=‖a‖
-  let s:=‖b‖
-  let k:=Real.sinc r*Real.sinc s
-  have hk : k≤1:=by
-    have hh : |k|≤1:=by
-      rw [show k=Real.sinc r*Real.sinc s from rfl,abs_mul]
-      exact (mul_le_mul (Real.abs_sinc_le_one r) (Real.abs_sinc_le_one s) (abs_nonneg _) (by norm_num)).trans_eq (by ring)
-    exact (le_abs_self _).trans hh
-  have hi : inner ℝ a b≤r*s:=real_inner_le_norm a b
-  have hprod:=mul_nonneg (sub_nonneg.mpr hk) (sub_nonneg.mpr hi)
-  have hsin (x : ℝ) : Real.sinc x*x=Real.sin x:=by
-    by_cases hx : x=0
-    · simp [hx]
-    · rw [Real.sinc_of_ne_zero hx,div_mul_cancel₀ _ hx]
-  have hsinprod : k*r*s=Real.sin r*Real.sin s:=by
-    dsimp only [k]
-    calc
-      _=(Real.sinc r*r)*(Real.sinc s*s):=by ring
-      _=_:=by rw [hsin,hsin]
-  have hcos : 2*(1-Real.cos (r-s))≤(r-s)^2:=by
-    have hh:=Real.cos_two_mul ((r-s)/2)
-    have he : 2*((r-s)/2)=r-s:=by ring
-    rw [he] at hh
-    nlinarith only [Real.sin_sq_le_sq (x:=(r-s)/2),Real.sin_sq_add_cos_sq ((r-s)/2),hh]
-  rw [Real.cos_sub] at hcos
-  have hq : ‖quaternion (expChart a)-quaternion (expChart b)‖^2=
-      2-2*(Real.cos r*Real.cos s+k*inner ℝ a b):=by
-    rw [norm_sub_sq_real,norm_quaternion,norm_quaternion,inner_quaternion_expChart]
-    dsimp [r,s,k]
-    ring
-  have ha : ‖a-b‖^2=r^2-2*inner ℝ a b+s^2:=norm_sub_sq_real a b
-  have hsquare : ‖quaternion (expChart a)-quaternion (expChart b)‖^2≤‖a-b‖^2:=by
-    have he : ‖a-b‖^2-‖quaternion (expChart a)-quaternion (expChart b)‖^2=
-        ((r-s)^2-2*(1-(Real.cos r*Real.cos s+Real.sin r*Real.sin s)))+
-          2*((1-k)*(r*s-inner ℝ a b)):=by
-      rw [hq,ha]
-      linear_combination 2*hsinprod
-    apply sub_nonneg.mp
-    rw [he]
-    exact add_nonneg (sub_nonneg.mpr hcos) (mul_nonneg (by norm_num) hprod)
-  nlinarith only [hsquare,norm_nonneg (quaternion (expChart a)-quaternion (expChart b)),norm_nonneg (a-b)]
+alias quaternion_inner_coordinates := WilsonCycleResponse.quaternion_inner_coordinates
+alias inner_quaternion_expChart := WilsonCycleResponse.inner_quaternion_expChart
+alias expChart_chord_global := WilsonCycleResponse.expChart_chord_global
 
 /-- The radius envelope follows from the stronger global chord contraction. -/
 lemma expChart_chord_le {r : ℝ} {a b : Vector} (ha : ‖a‖≤r) (_hb : ‖b‖≤r) :

@@ -2386,6 +2386,25 @@ actual infimum shift of its nonlinear completed potential, retaining twice
 the Gaussian-center displacement and the same determinant and noise price.
 `WilsonHaarCompletion.local_kernel_haar_entropy_at_minimum` instantiates this
 with the constructed local kernel factors plus the exact regular Haar cost.
+For `0 <= t <= sourceRate`, `sourceCenter_l1_regular` bounds the displacement
+by `9*t*Bcenter*M*theta*card(T)` when each selected Gaussian source offset
+is at most `M*theta`. Here `Bcenter = C*sourcePrecisionInverseBudget` is
+fixed before volume, depth and selected plaquettes. With
+`theta=p/sqrt(beta)`, `p>=128`, and remainder Lipschitz scale `R/theta`,
+`regular_completion_entropy` gives the explicit price `H(R,M)*card(T)`:
+
+```
+H(R,M) = 9*(1 + 3*R*C/128 + (R*C/128)^2
+             + 2*sourceRate*Bcenter*M*R).
+```
+
+This constant precedes `p`, inverse coupling, volume and Gaussian depth.
+`exists_regular_family_entropy` chooses one supported bounded completion
+of a local family on a convex noise domain before all source sets, source
+parameters and means. Its actual nonlinear minimum shift is retained.
+The local family, derivative budget and regular source-offset bound are
+explicit inputs; their production from a generated Wilson state is not
+assumed to follow from this estimate.
 This is an auxiliary Gaussian completion estimate. Applying it to the
 generated Haar law still requires the actual remainder response dictionary, the full
 matched kinetic form on noncentral flat backgrounds, and the relative chart
@@ -2865,15 +2884,24 @@ and fixed SU(2) factors satisfy the all-order chart bound
 `norm(D^k word(x)) <= (length*exp(norm x))^k`. Undifferentiated unitary
 factors cost one. Reversed links use the existing adjoint isometry and
 reverse the list order exactly, preserving the letter norm budget.
+The first derivative has the sharper global bound `norm(D word(x)) <= length`.
 
 For a word-length bound `ell`, cycle radius `rho=ell*theta` and cubic
 Taylor budget `T >= rho^3*K3`, `wordMap_first_taylor_le` proves
-`theta*norm(first response) <= exp(norm x)*T`, with no number-of-cycles
-factor. This controls the first response of the actual word composition;
-it does not construct a support's fundamental cycles or filling estimate,
-prove the generated quadratic extraction, pay higher coordinate contacts,
-or identify a bounded completion with the restricted Haar law. Those
-geometric and normalization obligations remain explicit.
+`theta*norm(first response) <= T`, with no number-of-cycles or base-radius
+factor. `ForestCoordinates` reuses the existing finite forest with either
+orientation on each physical edge. It proves exact gauge reconstruction,
+endpoint-root covariance, diagonal adjoint invariance of the cycle
+function, and the corresponding first-response bound for actual link
+rotations with norm-one frames. A root path has height at most `card I`;
+the based word has length at most `2*card I+1`, below `16*(1+card I)^2`.
+The forest is an explicit input; its non-tree coordinates are based cycles
+when it spans each support component. An explicit product filling supplies
+logarithms of norm at most twice its total face-chord budget, including
+the point excluded by the ordinary logarithmic chart. Constructing the
+lattice fillings, proving generated quadratic extraction, paying higher
+coordinate contacts and identifying the completion with the restricted
+Haar law remain separate obligations.
 
 [WilsonKineticCurvature.lean](WilsonKineticCurvature.lean) gives a positive
 curvature representation of the pole-cleared Gaussian precision symbol
