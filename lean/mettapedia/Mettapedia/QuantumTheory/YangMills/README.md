@@ -2266,6 +2266,38 @@ is exact computation outside Lean; finite-torus covariance and spatial
 rows are numerical diagnostics. They neither estimate the nonlinear
 Haar source nor complete the all-mode retained-source comparison.
 
+[WilsonActivityBoundary.lean](WilsonActivityBoundary.lean) tests regional
+normalization in the actual original Wilson law on the side-eight torus.
+All links except `(0,0)` are fixed in a period-four Cartan profile. Its
+background plaquette chords are at most `7*theta/8`, including the seam.
+Writing `psi(v)=1-Re(v)` and `k(r)=4+2*Re(r)`, the exact six-plaquette
+incident action is `2*psi(r)+k(r)*psi(v)`; the complete exterior action
+is retained in `conditionalWeight_eq_incident`. The normalized one-link
+conditional is exactly the Haar kernel with precision `beta*k(r)`.
+
+For `beta>0` and `64<=p<=sqrt(beta)`, at `theta=p/sqrt(beta)` one such
+background gives `badActivity>=1/4` and, for every `t>=0`,
+`log(sourceRatio)>=t*p^2/4-log(2)`. The source is the bare selected
+physical plaquette. The existential counter-calibrations apply at
+`p=p0*(1+log(beta))^2`, `p0>=128`, above every coupling floor. Regular
+exterior alone therefore supplies neither exponential smallness of this
+normalized elementary bad insertion nor a uniform unshifted conditional
+source entropy.
+
+The same example has a positive fixed-reference estimate. Let
+`R(beta,r)=regionalPartition(beta,r)/regionalPartition(beta,1)` for
+the actual incident Wilson actions. For `beta>=6` and `Re(r)>=0`,
+`R<=exp(-beta*psi(r))`. For `0<=t<=1/4`,
+`reference_source_bad_thermal` bounds `R` times the normalized
+source-weighted bad insertion by `exp(2-49*beta*theta^2/256)`.
+The reference ratio is an explicit interaction. This is a value bound
+for one original-law region; its four differentiated contacts, general
+connected regions, generated-law estimates and iteration remain open.
+It does not contradict the shifted-minimum source target or refute the
+frozen attack. The [diagnostic](../../../../../tools/yang-mills/wilson_regional_boundary_diagnostic.py)
+and [results](../../../../../tools/yang-mills/wilson_regional_boundary_results.json)
+give separate floating-point quadrature and non-Abelian action checks.
+
 [WilsonReferenceInterfaces.lean](WilsonReferenceInterfaces.lean) controls
 selected-reference sources across a region on the complete SU(2) field
 space. Let `delta=factorDecayRate`, `D_1=pairResponseBudget 1`, and

@@ -171,6 +171,26 @@ lemma cutoff_bounds (x : ℝ) : 0≤cutoff x ∧ cutoff x≤1 := by
   rw [transition_reflect] at h
   exact ⟨transition_nonneg hx,by linarith only [h]⟩
 
+lemma deriv_cutoff_nonpos (x : ℝ) : deriv cutoff x≤0 := by
+  have he : deriv cutoff x=jet 1 x := by
+    simpa only [iteratedDeriv_one] using congrFun (iteratedDeriv_cutoff 1 (by omega)) x
+  rw [he]
+  change (if x≤0 then (0:ℝ) else if x≤1 then (jetPolynomial 1).eval x else 0)≤0
+  split_ifs
+  · rfl
+  · have hp : (jetPolynomial 1).eval x= -630*x^4*(1-x)^4 := by
+      norm_num [jetPolynomial,transition,Function.iterate_succ_apply',Polynomial.derivative_pow]
+      ring
+    rw [hp]
+    nlinarith only [mul_nonneg (pow_nonneg (show 0≤x^2 by positivity) 2)
+      (pow_nonneg (show 0≤(1-x)^2 by positivity) 2)]
+  · rfl
+lemma antitone_cutoff : Antitone cutoff :=
+  antitone_of_deriv_nonpos (contDiff_cutoff.differentiable (by norm_num)) deriv_cutoff_nonpos
+lemma cutoff_half : cutoff (1/2:ℝ)=1/2 := by
+  rw [cutoff_of_mem_Icc (by constructor <;> norm_num)]
+  norm_num [transition]
+
 lemma jetPolynomial_degree_le (k : ℕ) : (jetPolynomial k).natDegree≤9 := by
   induction k with
   | zero=>
@@ -303,6 +323,16 @@ lemma radial_eq (θ : ℝ) (x : E) (hθ : 0<θ) :
   congr 1
   rw [norm_smul,Real.norm_eq_abs,abs_of_pos (inv_pos.mpr hθ)]
   field_simp
+
+/-- The midpoint transition value gives a quantitative lower bound for
+the complementary cutoff away from its inner plateau. -/
+lemma radial_le_half {θ : ℝ} (hθ : 0<θ) (x : E) (hx : 5*θ^2≤8*‖x‖^2) :
+    radial θ x≤1/2 := by
+  rw [radial_eq θ x hθ]
+  have harg : (1/2:ℝ)≤(4*‖x‖^2-θ^2)/(3*θ^2) := by
+    apply (le_div_iff₀ (by positivity : (0:ℝ)<3*θ^2)).mpr
+    nlinarith only [hx]
+  simpa only [cutoff_half] using antitone_cutoff harg
 
 lemma radial_norm_congr (θ : ℝ) {x y : E} (h : ‖x‖=‖y‖) : radial θ x=radial θ y := by
   simp only [radial,radialUnit,argument,norm_smul,h]

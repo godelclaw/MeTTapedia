@@ -147,6 +147,15 @@ lemma cellGood_bounds {n : ℕ} (θ : ℝ) (x : Site 4 n) (U : Field n) :
   · exact prod_le_one (fun a _=>(plaquetteGood_bounds θ (x,a) U).1)
       (fun a _=>(plaquetteGood_bounds θ (x,a) U).2)
 
+/-- Every complementary cell cutoff dominates the complementary cutoff of
+any one of its six plaquettes. -/
+lemma cellGood_le_plaquetteGood {n : ℕ} (θ : ℝ) (x : Site 4 n) (a : Plane 4) (U : Field n) :
+    cellGood θ x U≤plaquetteGood θ (x,a) U := by
+  rw [cellGood,←mul_prod_erase univ (fun a : Plane 4=>plaquetteGood θ (x,a) U) (mem_univ a)]
+  exact mul_le_of_le_one_right (plaquetteGood_bounds θ (x,a) U).1
+    (prod_le_one (fun b _=>(plaquetteGood_bounds θ (x,b) U).1)
+      (fun b _=>(plaquetteGood_bounds θ (x,b) U).2))
+
 @[fun_prop] lemma continuous_cellGood {n : ℕ} (θ : ℝ) (x : Site 4 n) :
     Continuous (cellGood θ x) := by unfold cellGood;fun_prop
 
