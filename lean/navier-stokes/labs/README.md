@@ -94013,3 +94013,233 @@ arguments here are analytic, not newly Lean-certified.
 ~~~sh
 python3 lean/navier-stokes/labs/fine_return_feedback.py
 ~~~
+
+## Two heat moments pay the coarse signed return
+
+[`heat_moment_return.py`](heat_moment_return.py) checks the scalar constants,
+complete triangular source and signed fine-return coefficient used below.
+The heat inequalities, functional calculus and actual PDE intervals are
+analytic, not newly Lean-certified. The arbitrary-data fine payment remains
+open. No additional continuation consumer is required.
+
+### A stronger original bound for the critical action
+
+Retain the previous fixed original `b>0`, directional cost `D_b`,
+`Q_b=D_b^(2/3)` and heat action `V=integral_0^infinity Q_b(curl H_s u)ds`,
+where `H_s=exp(nu s Delta)`. Write `P_s=||grad curl H_s u||_2^2`,
+`Z=||curl u||_2^2`, `E=||u||_2^2`. On the torus subtract the constant
+mean velocity; all quantities and nonlinear action are invariant under the
+corresponding Galilean change. On R3 use the finite-energy field itself.
+
+Plancherel and Tonelli give the two exact, nonnegative heat moments
+
+```text
+integral_0^infinity P_s ds = Z/(2nu),
+integral_0^infinity s P_s ds = E/(4nu^2).                (HM1)
+```
+
+At a nonzero squared frequency `k2` these are the integrals of
+`k2^2 exp(-2nu k2 s)` and `s k2^2 exp(-2nu k2 s)`. The zero mode has
+been removed, not included in the second identity. These are auxiliary
+heat identities at a supplied field, not future physical NS bounds.
+
+For every `a>0`, Holder with exponents `3/2,3`, together with `D_b<=P_s`,
+gives
+
+```text
+V^3 <= [integral (a+s)P_s ds]^2 integral (a+s)^(-2)ds
+    = [a Z/(2nu)+E/(4nu^2)]^2/a.
+```
+
+Choosing `a=E/(2nu Z)` yields the improved original-data estimate
+
+```text
+                  V^3 <= E Z/(2nu^3).                  (HM2)
+```
+
+The zero cases give zero action separately. This strengthens the earlier
+bound involving original palinstrophy and requires only original finite
+energy and enstrophy. It holds on both domains, at every supplied smooth
+field, with the stated mean convention. It does not bound current
+physical enstrophy by its original value.
+
+### The full coarse signed bill has an energy-only price
+
+Fix one original positive heat cutoff `sigma`, and put
+
+```text
+V_sigma(u)=integral_sigma^infinity Q_b(curl H_s u) ds,
+R_sigma(u)=DV_sigma(u)[N(u)],
+N(u)=-P_sol div(u tensor u).
+```
+
+The source contains the true canonical pressure and all generated motion.
+The heat-resolvent identity and existing action calculus give, on every
+actual smooth unforced prefix,
+
+```text
+V_sigma' + Q_b(curl H_sigma u) = R_sigma.               (HM3)
+```
+
+Using the weight `s` in Holder only on `[sigma,infinity)` gives
+
+```text
+V_sigma(u)^3 <= E(u)^2/(16nu^4 sigma).                  (HM4)
+```
+
+Moreover `x exp(-x)<=1` implies
+`P_sigma <= Z(u)/(2nu sigma)`. The actual unforced kinetic identity
+`integral_0^S Z(t)dt<=E0/(2nu)` and Holder in physical time imply, for
+every `0<S<=H` in the available smooth evolution,
+
+```text
+integral_0^S Q_b(curl H_sigma u(t))dt
+ <= E0^(2/3) H^(1/3)/(2^(4/3)nu^(4/3)sigma^(2/3)).
+```
+
+Integrate HM3, keep its signed return, use `E(u(S))<=E0`, and drop only
+`-V_sigma(u0)<=0`. This proves the complete original coarse price
+
+```text
+integral_0^S R_sigma(u(t))dt <= B_coarse_signed,
+B_coarse_signed = E0^(2/3)/(2^(4/3)nu^(4/3))
+                       [sigma^(-1/3)+H^(1/3)sigma^(-2/3)]. (HM5)
+```
+
+This is a bound for the signed bill, not its absolute value. The earlier
+absolute coarse-return payment remains available when needed. HM5 is
+smaller in its cutoff powers and contains no threshold or heat-kernel
+constant. It covers arbitrary mutually interacting parents on both
+domains, uniformly over all prefixes from the same datum, with constants
+chosen before the physical future. Pressure, phases and internal
+covariance are retained through the complete source in HM3; no separate
+sign for those terms is assumed.
+
+The exact continuation chain can now use HM2 and HM5:
+
+```text
+original V0 + original fine-return allowance + HM5
+          -> integral_0^S Q_b -> enstrophy cap -> existing continuation.
+```
+
+The fine-return allowance is still missing. HM5 diverges as `sigma`
+decreases to zero. Applying the same endpoint argument to the fine action
+introduces current uncontrolled `Z(S)` through HM2 and the unknown integral
+of `Q_b(omega)` through its boundary at heat age zero. That would be
+circular. These heat-moment and energy steps would also be available to an
+energy-controlled averaged equation with its own return; they are not the
+missing NS-specific directional gain.
+
+### Why a paid angular entropy cannot be exchanged at a universal rate
+
+Reuse the classical [Qian vorticity--energy account](https://www.numdam.org/item/10.1016/j.crma.2008.11.007.pdf)
+and its regularized balance already derived above. For
+`r=sqrt(|omega|^2+b^2)` it pays the nonnegative cost
+
+```text
+A_b(u)=integral sum_j [|partial_j omega|^2/r
+                            -(omega.partial_j omega)^2/r^3]
+```
+
+from one original finite account. One proposed conversion was
+
+```text
+integral_0^S R_fine(u(t))dt
+ <= (C/nu) E0^(1/3)b^(2/3) integral_0^S A_b(u(t))dt,    (HM6)
+```
+
+with a universal `C`, an arbitrary fixed original `b>0`, and no extra
+allowance. The powers have the correct NS scaling. Nevertheless HM6
+fails, already on globally regular triangular unforced flows.
+
+Let
+
+```text
+a_epsilon=(sin y,0,cos y+epsilon[sin x-sin(x+y)/4]),
+u0=A a_epsilon,       sigma=log(2)/nu.
+```
+
+The canonical pressure is zero for this triangular system. Its nonlinear
+source advects the vertical component and is exactly linear in `epsilon`;
+its parent shear decays under actual positive-viscosity evolution. It is
+a three-component field independent of the third coordinate. No mutual
+parent feedback or singular evolution is claimed.
+
+Use unit heat age `rho=nu s` and `z=exp(-rho)` on `[1/2,1]`. At
+`epsilon=0` the heated vorticity has constant squared magnitude `z^2`,
+and angular numerator `z^4`. The complete first spatial variation vanishes.
+At `b/A=0`, the coefficient of `epsilon^2` in the nonlinear variation of
+`D` is
+
+```text
+                  z^2(11z^2-4)/32.
+```
+
+Every denominator derivative is included. The coefficient in the signed
+fine return, integrated over its entire heat window, is therefore
+
+```text
+c = (2/3)integral_(1/2)^1 z^(-5/3) z^2(11z^2-4)/32 dz
+  = 1/160 +29*2^(2/3)/2560 >1/64.                     (HM7)
+```
+
+The following bounds make this a finite example rather than only a
+formal limiting sign. Take `epsilon=2^(-40)`, `beta=b/A<=epsilon^2`.
+For complex `|epsilon|<=r0=1/64` and real `0<=beta<=1/128`, the
+perturbation curl is at most `3z/2`, its gradients at most `3z`, and
+the coefficient of the heated nonlinear source and its gradients is
+at most `4z,12z`. With analytically bilinear dot products,
+
+```text
+|(|omega_s|^2+beta^2)/z^2-1|
+ <=3r0+9r0^2/4+4/128^2 <1/16,
+|D/z^2-1| <=3541/15603 <1/4.
+```
+
+Here the modulus on the first line means the complex extension of the
+squared-magnitude polynomial. These estimates select one analytic
+cube-root branch. In the exact differential `h/q-2kc/q^2`, the numerator
+bounds are `|h|<=512r0 z^4`, `|k|<=8r0 z^2`, `|c|<=32z^4`.
+They give `|delta D|<1200r0 z^2`, and hence a complex fine-return bound
+`25` on the epsilon disk. Cauchy's estimate bounds all omitted epsilon
+terms by `25(epsilon/r0)^3/(1-epsilon/r0)<epsilon^2/4096`.
+Differentiating both denominators in `beta^2` gives
+`|D_(beta^2)|<37` and `|(delta D)_(beta^2)|<1900r0`.
+The resulting return derivative is below `10^6`, so the beta correction
+is below `10^6 epsilon^4<epsilon^2/4096`. Thus HM7 gives the finite bound
+
+```text
+R_fine(A a_epsilon) > epsilon^2 A^(7/3)/(128nu).         (HM8)
+```
+
+In this formula `b` remains fixed during the physical evolution. The
+initial norms are
+`E/A^2=1+17epsilon^2/32`, `Z/A^2=1+9epsilon^2/16`,
+`P/A^2=1+5epsilon^2/8`. The curl is bounded below by `A/2`, so
+`A_b<=4A`, and `E0^(1/3)<2A^(2/3)`. The ratio of HM8 to the proposed
+HM6 price is at least
+
+```text
+             epsilon^2 (A/b)^(2/3)/1024.
+```
+
+It tends to infinity at fixed original `b,nu`. The strict inequality
+persists on a positive actual NS interval, violating also the integrated
+HM6 with original `E0`. The actual fine stock and enstrophy both increase
+if `A>=max(b/epsilon^2,512nu/epsilon^2)`: its diffusive stock loss is at
+most `2A^(4/3)`, whereas its nonlinear source satisfies HM8; its enstrophy
+stretching is exactly `g=A^3epsilon^2/16`, with `Zprime=2g-2nu P`.
+Kinetic energy still decreases.
+
+This test allows the auxiliary threshold far below the prepared original
+vorticity. It does not refute a price requiring `b>=||omega0||_infinity`,
+a larger allowance using additional original resources, or the full-datum
+budget. The missing factor `(A/b)^(2/3)` applies to HM6's restricted
+choice of price, not to every conceivable correction. An initial resource
+can pay a finite prepared event. The unresolved task remains a signed
+price for every later fine renewal at an appropriate original threshold,
+including changing scales and mutually amplifying parents.
+
+~~~sh
+python3 lean/navier-stokes/labs/heat_moment_return.py
+~~~

@@ -366,6 +366,16 @@ parents still activate the fine return. The result rejects an invariant
 depletion shortcut; it does not pay repeated renewal. The interval
 argument is analytic, with exact finite-threshold feedback bounds.
 
+The [two heat-moment estimate](labs/README.md#two-heat-moments-pay-the-coarse-signed-return)
+strengthens the original action bound to `V0^3<=E0 Z0/(2nu^3)` and pays
+the complete coarse signed return from original energy on both domains.
+It retains cancellations and improves the cutoff dependence of the earlier
+absolute price. The fine limit still diverges. An exact triangular
+counterexample rejects one universal conversion of paid angular entropy
+into fine return; a threshold above the initial vorticity maximum and a
+full-datum allowance remain possible. These new estimates are analytic,
+with exact algebraic checks, rather than new Lean certification.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial
