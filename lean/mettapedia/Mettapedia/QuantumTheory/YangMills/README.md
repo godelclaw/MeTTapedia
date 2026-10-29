@@ -2749,6 +2749,31 @@ matrices, bound the actual conditional score variance, or establish a
 running-coupling step. These remain analytic obligations for the actual
 generated measure.
 
+[WilsonCycleResponse.lean](WilsonCycleResponse.lean) proves the ordered
+cycle-response part of the regular dictionary. Diagonal SU(2) adjoint
+invariance forces the first cycle jet to vanish. After the second jet is
+removed, a pointwise summed third-response budget `K3` gives value, summed
+first and summed second bounds `rho^3*K3`, `rho^2*K3`, `rho*K3`.
+Coincident words are included; the sum remains before the configuration
+supremum.
+
+The exact first differential through an SU(2)-valued map uses its
+quaternion tangent in the moving left frame. The logarithm is differentiated
+only at the identity. Actual ordered words of norm-one linear Lie letters
+and fixed SU(2) factors satisfy the all-order chart bound
+`norm(D^k word(x)) <= (length*exp(norm x))^k`. Undifferentiated unitary
+factors cost one. Reversed links use the existing adjoint isometry and
+reverse the list order exactly, preserving the letter norm budget.
+
+For a word-length bound `ell`, cycle radius `rho=ell*theta` and cubic
+Taylor budget `T >= rho^3*K3`, `wordMap_first_taylor_le` proves
+`theta*norm(first response) <= exp(norm x)*T`, with no number-of-cycles
+factor. This controls the first response of the actual word composition;
+it does not construct a support's fundamental cycles or filling estimate,
+prove the generated quadratic extraction, pay higher coordinate contacts,
+or identify a bounded completion with the restricted Haar law. Those
+geometric and normalization obligations remain explicit.
+
 [WilsonKineticCurvature.lean](WilsonKineticCurvature.lean) gives a positive
 curvature representation of the pole-cleared Gaussian precision symbol
 after every positive finite number of averaged eliminations. Its coefficients are
