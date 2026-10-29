@@ -8399,3 +8399,30 @@ python3 tools/fourcolor/classical/replay_family.py \
   --modules FacialStripRouting FacialStripRerooting \
     FacialStripRoutingExamples FacialStripRoutingAudit
 ```
+
+The [literal fan quotient receipt](winn-literal-fan-quotient-measurements.json)
+checks a smaller-map construction for the degree-seven paired fan. The
+hub, four petals and three alternating hats form one contracted cluster;
+every other vertex retains its own label. Every proper quotient colouring
+supplies the complete source of the physical repair. Independent hats
+ensure that all exterior edges remain proper. With a connected complement,
+the retained-dart carrier is planar, has exactly those node labels and has
+strictly fewer actual darts. Every complete carrier colouring reconstructs
+the target after at most six actual exterior component exchanges.
+
+Three existing native spheres supply the connected complement and original
+rotation directly. Their actual dart counts decrease from 66 to 44, 66 to
+44 and 144 to 122; the smaller carriers have 6, 6 and 19 nodes. Explicit
+proper smaller-map fields establish nonempty consumers and recover the
+same complete initial exteriors. The dependency audit excludes original
+configuration certificates, the completed theorem and auxiliary cones.
+
+The uniform geometric occurrence bridge and connected-complement supply
+remain open. This result removes no additional independent certificate:
+the complete assembly still uses 633 coverage entries, 533 original
+certificates and 32 rules. Larger hubs and one-six fan variants are separate
+obligations.
+
+```sh
+python3 tools/fourcolor/classical/audit_winn_literal_fan_quotient.py
+```
