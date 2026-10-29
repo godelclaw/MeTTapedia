@@ -8419,11 +8419,9 @@ configuration certificates, the completed theorem and auxiliary cones.
 
 The geometric result below supplies the connected complement uniformly.
 The native whole-graph interpretation below supplies its port and adjacency
-bridge; ordered-rotation transport remains open. These results remove no
-additional independent certificate:
-the complete assembly still uses 633 coverage entries, 533 original
-certificates and 32 rules. Larger hubs and one-six fan variants are separate
-obligations.
+bridge. Those stages alone removed no additional certificate. The final
+rotation transport and complete fan assembly are recorded below; larger
+hubs and one-six fan variants remain separate obligations.
 
 ```sh
 python3 tools/fourcolor/classical/audit_winn_literal_fan_quotient.py
@@ -8447,11 +8445,9 @@ argument; their audit excludes the earlier precomputed exterior tours as
 well as original configuration certificates and the completed theorem.
 
 The native whole-graph interpretation below supplies the exact adjacency
-and boundary ports. Ordered-rotation transport and oracle integration
-remain necessary before a certificate removal is credited. Larger hubs
-and one-six variants remain separate. The complete
-assembly remains at 633 coverage entries, 533 original certificates and
-32 rules.
+and boundary ports. Rotation transport and oracle integration were still
+necessary at this stage; the final result below discharges them for R024.
+Larger hubs and one-six variants remain separate.
 
 ```sh
 python3 tools/fourcolor/classical/audit_winn_geometric_fan_repair.py
@@ -8474,12 +8470,79 @@ existing 26-vertex sphere before checking complete model adjacency. The
 two 13-vertex controls lie outside this native domain because their first
 rim vertex has degree four.
 
-The original ordered rotation and actual reference minimality must still
-be transported through this whole-graph isomorphism before the geometric
-exclusion can consume it. No R024 replacement is credited yet; the complete
-assembly remains at 633 coverage entries, 533 original certificates and
-32 rules. The other hub degrees and one-six variants remain open.
+This whole-graph interpretation supplies the next theorem's original
+ordered rotation and reference-minimality adapter. On its own it earned no
+R024 replacement; the complete result follows. The other hub degrees and
+one-six variants remain open.
 
 ```sh
 python3 tools/fourcolor/classical/audit_winn_native_fan_model.py
 ```
+
+## Native degree-seven fan: one further complete-proof replacement
+
+The [native reference exclusion](../../../lean/fourcolor-classical/MettapediaFourColor/ReferenceFanSevenExclusion.lean)
+rules out a degree-seven hub with four consecutive degree-five neighbours
+in a reference minimal counterexample. The other three rim degrees have
+no upper bound. The actual complete stars supply the eight ordered ports
+and all core attachments; the native short-cycle laws supply independence
+of the three selected hats.
+
+[Exact dart transport](../../../lean/fourcolor-classical/MettapediaFourColor/GraphRotationTransport.lean)
+conjugates the original vertex permutation through the whole-graph
+isomorphism. Reversal, face steps, cyclic order, triangular faces and sphere
+balance are preserved. Contracting the hub, four petals and three hats gives
+one planar retained-dart carrier with strictly fewer original darts. Original
+reference minimality supplies its complete colouring. Every such colouring
+admits the physical fan strategy: at most six actual exterior component
+exchanges, followed by one whole reconstructed native field. No favourable
+initial boundary choice is assumed.
+
+The [R024 quiz bridge](../../../lean/fourcolor-classical/MettapediaFourColor/R024FanRecognition.lean)
+reads exactly that occurrence from the pinned catalogue. The new
+[complete assembly](../../../lean/fourcolor-classical/MettapediaFourColor/FanComplete.lean)
+retains **633 coverage entries / 532 original repair certificates / 32 rules**.
+The [endpoint audit](../../../lean/fourcolor-classical/MettapediaFourColor/FanCompleteAudit.lean)
+finds exactly one removed original root, `FourColor.Bulk.Cfg023.reducible`,
+relative to the preserved 533-certificate skeleton assembly. All four
+complete endpoints use the native construction and shared physical witness;
+the reduction's own audit excludes original repair certificates and the
+completed theorem. The total decrease from 628 is 96.
+
+The [guarded program replay](native-fan7-oracle-measurements.json) matches
+23,021 residual visits and closes all 1,677 sole-match R024 inputs. Every
+matched core degree is fixed, so no degree-monotonicity assumption is used.
+The unchanged presentations for hubs seven through eleven verify with
+R024's certificate disabled and the proved fan oracle enabled. Disabling
+that oracle fails the control. This program evidence is separate from the
+Lean dependency audit that earns certificate-removal credit.
+
+The [assembly receipt](native-fan7-assembly-measurements.json) checks nine
+fresh leaf replays, four complete endpoint differences and the preserved
+skeleton/native-model artifact hashes. An independent control reads the
+existing 26-vertex native sphere: the exact rotation has 144 darts and its
+actual smaller carrier has 122; its complete smaller-map field repairs to
+one proper whole original colouring. No new colouring table or whole-proof
+speedup is claimed. Higher fan degrees, one-six variants and uniform ambient
+strip finishing remain open. Classical coverage still supplies all 633
+entries and 32 rules.
+
+```sh
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --reference-artifacts "$FOURCOLOR_REFERENCE_ARTIFACTS" \
+  --package lean/fourcolor-classical \
+  --output lean/fourcolor-classical/.lake/native-fan7 \
+  --library-output lean/fourcolor-classical/.lake/build/lib/lean \
+  --modules GraphRotationTransport ReferenceFanSevenExclusion \
+    R024FanQuiz R024FanRecognition ReferenceFanSevenAudit \
+    FanCatalogueResidual FanCatalogueSound FanComplete FanCompleteAudit
+python3 tools/fourcolor/classical/audit_native_fan7_assembly.py \
+  --kernel-report lean/fourcolor-classical/.lake/native-fan7/family-results.json
+```
+
+The independent replay also accepts `--rsst`, `--traces`, `--output` and
+`--receipt` through `measure_native_fan7_oracle.py`. Supply the separately
+pinned original sources and the constructor replay's baseline traces;
+neither the restricted original program nor its detailed generated traces
+is redistributed here.

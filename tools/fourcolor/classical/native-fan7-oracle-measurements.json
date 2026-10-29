@@ -1,0 +1,119 @@
+{
+  "evidence": "GUARDED_NATIVE_FAN7_PROGRAM_REPLAY",
+  "theorem": "FourColor.ReferenceFanSevenExclusion.exclude",
+  "source_pins": {
+    "discharge.c": "b2e16d710b66b54ef193615f3901636c8361a820b01e2ef7e37d4331318aba19",
+    "rules": "4a511a1df9392a7af6253bfcf4dab9bf96ea9a080465abd0b12b57788a6c3dee",
+    "unavoidable.conf": "1c92fc280a9b384f736b94077fc59aac75e3d830d441ffd2d18683ee4b524e84",
+    "present7": "6eb6da6355a5ba05611641b05f6a2929476ced3b4721d79d085119db29c6a257",
+    "present8": "376c6c4d3b1c7530da6fd5630aca50731e554d471695e2a21e68a0d3399ee944",
+    "present9": "8fe088094ac6cc993357458451d8c64f4ca4a658b8ed9f9bb26ca20127eb0034",
+    "present10": "e8397f655d0b3fcf9b18fd34d28b4badc9cd0fd0e94e42f410cd2498640a84f7",
+    "present11": "f3cbfcdee6e83d3087d496cb80883fe2e752a55bfc68eecaeb2bc892477f4e83"
+  },
+  "script_sha256": "a48c452d9e2057e795d025e1e717de127d3e648d8a7501c559e3edfbc4c7da37",
+  "oracle_header_sha256": "39dd46f5a77e770a502f2beac584324ef7327a0324a60ebf08422b458f319ba9",
+  "exact_catalogue_map_bridge": 24,
+  "all_core_degrees_fixed": true,
+  "totals": {
+    "baseline_visits": 190147,
+    "residual_visits": 126187,
+    "native_fan_upper_matches": 23021,
+    "native_fan_fixed_matches": 23021
+  },
+  "by_degree": [
+    {
+      "hub": 7,
+      "baseline_visits": 49602,
+      "residual_visits": 43974,
+      "native_fan_upper_matches": 6406,
+      "native_fan_fixed_matches": 6406
+    },
+    {
+      "hub": 8,
+      "baseline_visits": 77304,
+      "residual_visits": 54992,
+      "native_fan_upper_matches": 10213,
+      "native_fan_fixed_matches": 10213
+    },
+    {
+      "hub": 9,
+      "baseline_visits": 51143,
+      "residual_visits": 23945,
+      "native_fan_upper_matches": 5592,
+      "native_fan_fixed_matches": 5592
+    },
+    {
+      "hub": 10,
+      "baseline_visits": 10786,
+      "residual_visits": 2891,
+      "native_fan_upper_matches": 749,
+      "native_fan_fixed_matches": 749
+    },
+    {
+      "hub": 11,
+      "baseline_visits": 1312,
+      "residual_visits": 385,
+      "native_fan_upper_matches": 61,
+      "native_fan_fixed_matches": 61
+    }
+  ],
+  "sole_match_certificates_fully_discharged": [
+    24
+  ],
+  "R024_sole_inputs": 1677,
+  "R024_sole_inputs_closed": 1677,
+  "lower_degree_scope": "Hubs five and six are covered by the complete Lean assembly, not this program replay.",
+  "replays": [
+    {
+      "hub": 7,
+      "exit_code": 0,
+      "verified_marker": true,
+      "stack_visits": 49524,
+      "native_fan_uses": 6516,
+      "trace_sha256": "ec4ee460210427f46b16deadf959e81bc735b805ed3c215ba34084f5a20b7b72",
+      "wall_seconds": 3.915
+    },
+    {
+      "hub": 8,
+      "exit_code": 0,
+      "verified_marker": true,
+      "stack_visits": 76692,
+      "native_fan_uses": 10537,
+      "trace_sha256": "18cd9daf24452a08e2d571521d2983a330996632f852292da37f5d16338370a1",
+      "wall_seconds": 4.637
+    },
+    {
+      "hub": 9,
+      "exit_code": 0,
+      "verified_marker": true,
+      "stack_visits": 50476,
+      "native_fan_uses": 5966,
+      "trace_sha256": "aedef7f479e130419fd1d36d7c8339d447dd2c42e34e93844d57d15ad3c31e4f",
+      "wall_seconds": 2.545
+    },
+    {
+      "hub": 10,
+      "exit_code": 0,
+      "verified_marker": true,
+      "stack_visits": 10618,
+      "native_fan_uses": 822,
+      "trace_sha256": "f0e04b2fc9ab9b05f9264591d3610040afc47838ced7fa1df55c8e4d1e88fe6c",
+      "wall_seconds": 0.405
+    },
+    {
+      "hub": 11,
+      "exit_code": 0,
+      "verified_marker": true,
+      "stack_visits": 1309,
+      "native_fan_uses": 61,
+      "trace_sha256": "a11633d770d17690fcc09089eabc6aa20a76dd2a01c1d7744fe1eb1e5b52c64a",
+      "wall_seconds": 0.063
+    }
+  ],
+  "oracles_disabled_control": {
+    "exit_code": 6,
+    "verified_marker": false
+  },
+  "scope": "Pinned 1997 presentations unchanged; only the proved degree-seven four-five fan is admitted. The complete-assembly dependency audit supplies certificate-removal credit separately."
+}

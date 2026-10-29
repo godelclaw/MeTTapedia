@@ -1,0 +1,256 @@
+{
+  "status": "NATIVE_DEGREE_SEVEN_FAN_COMPLETE_ASSEMBLY_AUDITED",
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "completed": true,
+  "native_code_generation": false,
+  "modules": [
+    {
+      "module": "MettapediaFourColor.GraphRotationTransport",
+      "source_sha256": "3783921b20fcb42b1e788cdd1a28d894918ef6c76d16e7afb9831c25a8383e25",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.045,
+      "olean_bytes": 251528,
+      "olean_sha256": "0b1aba0c0ca156c3bbb2e48571cbe3661177cdf8d5939b00271813f2a2fa9a44"
+    },
+    {
+      "module": "MettapediaFourColor.ReferenceFanSevenExclusion",
+      "source_sha256": "f57475725e64db51fe78ff1574a76af3c3b08bb63569ec87c53be2910cd26cc1",
+      "exit_code": 0,
+      "frontend_wall_seconds": 9.643,
+      "olean_bytes": 745144,
+      "olean_sha256": "19ea6cb4acb4c8aa260c8eac86abf70ea0f331179e1886f8e0644e3860d9888a"
+    },
+    {
+      "module": "MettapediaFourColor.R024FanQuiz",
+      "source_sha256": "737b31900b9ab57bcd0299fb0fe213275095a91ef4dfd0dcdc1bdfe051fdd77c",
+      "exit_code": 0,
+      "frontend_wall_seconds": 2.284,
+      "olean_bytes": 205040,
+      "olean_sha256": "be82c9069a7c8feef987b75b2b012f421ea46458b1dc05b03493e08eb09b0dd9"
+    },
+    {
+      "module": "MettapediaFourColor.R024FanRecognition",
+      "source_sha256": "c9e0183401d0d046ff079b4bfad4f36ed821a3aa8fe5f1b9b08d7279e8be2f6d",
+      "exit_code": 0,
+      "frontend_wall_seconds": 7.219,
+      "olean_bytes": 62392,
+      "olean_sha256": "553e136091100dcc0aac7eae14ba0f2ffaccb7651073ce0b5856f36bd9123b81"
+    },
+    {
+      "module": "MettapediaFourColor.ReferenceFanSevenAudit",
+      "source_sha256": "e45eaeb383c242a58d5d3b7e2a3a7f35ebfa34c4e02f7781c337585774132361",
+      "exit_code": 0,
+      "frontend_wall_seconds": 20.421,
+      "olean_bytes": 2600,
+      "olean_sha256": "53c12c26f5eaf6fcd51813bf30008cd54fddb6592d94e980b05c18fda3553cd0"
+    },
+    {
+      "module": "MettapediaFourColor.FanCatalogueResidual",
+      "source_sha256": "e31f7dfc79d996dae18045c761e12d997454a303c5aa4c24c7c2c03751c0dea5",
+      "exit_code": 0,
+      "frontend_wall_seconds": 6.194,
+      "olean_bytes": 1307784,
+      "olean_sha256": "6c9ce67b8f8e50211fd219d2617d2965183e56138d4ddfeb8cb5291aaae3724d"
+    },
+    {
+      "module": "MettapediaFourColor.FanCatalogueSound",
+      "source_sha256": "b983c34346fd97b45ef9e4c76eabe09d127372e4dead71aec5df43ec92e133dc",
+      "exit_code": 0,
+      "frontend_wall_seconds": 21.393,
+      "olean_bytes": 1600048,
+      "olean_sha256": "a23ab48d0f61de8dfb936b66bbf9d66601d30d5db6382c89515d9fda7027e245"
+    },
+    {
+      "module": "MettapediaFourColor.FanComplete",
+      "source_sha256": "4519e559f09c675e4b82da80c8e142c7fd0793748998db5fe21a206856108e1e",
+      "exit_code": 0,
+      "frontend_wall_seconds": 8.493,
+      "olean_bytes": 35312,
+      "olean_sha256": "8faaef1ae1a1d12b1d14bcf29f3c46a22937e566d9fbcd1f52769ab8943f6f56"
+    },
+    {
+      "module": "MettapediaFourColor.FanCompleteAudit",
+      "source_sha256": "2e01022a9d847a61e5e337f60512404e87de57cf5e2341cd82a971402d9941ab",
+      "exit_code": 0,
+      "frontend_wall_seconds": 60.337,
+      "olean_bytes": 97096,
+      "olean_sha256": "294f33be56d54b3a44b94d08cc3ae0d714f612d1884537748df49ee0135cdeff"
+    }
+  ],
+  "complete_endpoint_audits": [
+    {
+      "baseline_original_certificates": 533,
+      "baseline_root": "FourColor.SkeletonComplete.fourColorTheorem",
+      "new_original_roots": [],
+      "removed_original_roots": [
+        "FourColor.Bulk.Cfg023.reducible"
+      ],
+      "retained_original_certificates": 532,
+      "root": "FourColor.FanComplete.fourColorTheorem",
+      "used_declarations": 221663
+    },
+    {
+      "baseline_original_certificates": 533,
+      "baseline_root": "FourColor.SkeletonComplete.colorable_of_planeDrawing",
+      "new_original_roots": [],
+      "removed_original_roots": [
+        "FourColor.Bulk.Cfg023.reducible"
+      ],
+      "retained_original_certificates": 532,
+      "root": "FourColor.FanComplete.colorable_of_planeDrawing",
+      "used_declarations": 225127
+    },
+    {
+      "baseline_original_certificates": 533,
+      "baseline_root": "FourColor.SkeletonComplete.supported_source_construction",
+      "new_original_roots": [],
+      "removed_original_roots": [
+        "FourColor.Bulk.Cfg023.reducible"
+      ],
+      "retained_original_certificates": 532,
+      "root": "FourColor.FanComplete.supported_source_construction",
+      "used_declarations": 218912
+    },
+    {
+      "baseline_original_certificates": 533,
+      "baseline_root": "FourColor.SkeletonComplete.supported_source_sweep",
+      "new_original_roots": [],
+      "removed_original_roots": [
+        "FourColor.Bulk.Cfg023.reducible"
+      ],
+      "retained_original_certificates": 532,
+      "root": "FourColor.FanComplete.supported_source_sweep",
+      "used_declarations": 218118
+    }
+  ],
+  "native_model_preserved_artifacts": 4,
+  "skeleton_preserved_artifacts": 68,
+  "fixed_native_model": {
+    "vertices": 26,
+    "hub": 8,
+    "complete_rim": [
+      0,
+      1,
+      2,
+      9,
+      10,
+      11,
+      12
+    ],
+    "minimum_degree": 5,
+    "ordered_ports": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "core_vertices": [
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "complete_prescribed_stars": [
+      [
+        10,
+        8,
+        2,
+        3,
+        4
+      ],
+      [
+        11,
+        8,
+        9,
+        4,
+        5
+      ],
+      [
+        12,
+        8,
+        10,
+        5,
+        6
+      ],
+      [
+        0,
+        8,
+        11,
+        6,
+        7
+      ]
+    ],
+    "distinct_ports": true,
+    "selected_hats_independent": true,
+    "all_triangles_facial": true,
+    "all_four_cycles_chorded": true,
+    "entire_ambient_adjacency_exact": true,
+    "exterior_vertices_retained": 21
+  },
+  "fixed_rotation": {
+    "vertices": 26,
+    "actual_darts": 144,
+    "triangular_faces": 48,
+    "vertex_cycles": 26,
+    "euler": 2,
+    "exact_dart_equivalence": true,
+    "reversal_preserved": true,
+    "original_ordered_rotation_preserved": true,
+    "original_face_steps_preserved": true
+  },
+  "fixed_quotient_and_complete_field": {
+    "native": {
+      "vertices": 26,
+      "darts": 144,
+      "triangular_faces": 48,
+      "euler": 2,
+      "minimum_degree": 5
+    },
+    "contracted_vertices": [
+      3,
+      5,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "retained_darts": 122,
+    "quotient_vertices": 19,
+    "carrier_faces": 44,
+    "carrier_euler": 2,
+    "retained_complement_connected": true,
+    "exact_node_labels": true,
+    "actual_smaller_field_proper": true,
+    "source_readback_exact": true,
+    "actual_exchanges": 2,
+    "branch": "(1, 3)",
+    "same_complete_exterior": true,
+    "complete_native_field_proper": true
+  },
+  "baseline_original_certificates": 533,
+  "retained_original_certificates": 532,
+  "additional_original_certificate_removals": 1,
+  "removed_original_roots": [
+    "FourColor.Bulk.Cfg023.reducible"
+  ],
+  "new_original_roots": [],
+  "original_certificates_removed_since_628": 96,
+  "coverage_entries": 633,
+  "published_rules": 32,
+  "new_colouring_tables": false,
+  "physical_component_exchanges_bound": 6,
+  "theorem_scope": "A reference minimal counterexample cannot have a degree-seven hub with four consecutive degree-five neighbours. The other three rim degrees have no upper bound. Actual geometry supplies one planar smaller map with strict original-dart descent, and every complete smaller-map colouring reconstructs a whole native colouring through shared actual exterior components.",
+  "oracle_receipt_sha256": "cf3005c597a8af5f6df8681e63ebcdcbd2cda04bf726b5010a0f6091dc92e755",
+  "oracle_scope": "Program replay of unchanged pinned presentations for hubs 7--11; 23,021 residual visits match the fixed-degree fan and all 1,677 sole-match R024 inputs close. Certificate-removal credit comes from the Lean assembly.",
+  "kernel_seconds_saved_credited": 0,
+  "certificate_bytes_saved_credited": 0,
+  "replay_scope": "Fresh nine-leaf kernel replay against pinned prepared reference artifacts, with preserved skeleton and native-model artifact hashes. The original 633 certificates are not rebuilt from source here.",
+  "remaining": "The other hub degrees, one-six fan variants, full ambient strip finishing and compact universal coverage remain open."
+}

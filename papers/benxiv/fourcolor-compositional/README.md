@@ -1,13 +1,21 @@
 # Compositional Four Colour: proof plan and current results
 
-Updated 29 October 2026. The [complete assembly](../../../lean/fourcolor-classical/MettapediaFourColor/SkeletonComplete.lean)
-retains **633 coverage entries / 533 original repair certificates / 32 rules**.
+Updated 29 October 2026. The [complete assembly](../../../lean/fourcolor-classical/MettapediaFourColor/FanComplete.lean)
+retains **633 coverage entries / 532 original repair certificates / 32 rules**.
 The same [boundary-triangle contraction-repair law](../../../lean/fourcolor-classical/MettapediaFourColor/BoundaryTriangleContractRepair.lean)
 now supplies 95 actual replacements across fifteen large skeleton classes.
 Complete endpoint audits establish the decrease from 628 to 533; native
 geometry, classification checks and retained bases remain counted in the
 [assembly receipt](../../../tools/fourcolor/classical/skeleton-degree-assembly-measurements.json).
+A separate [native fan reduction](../../../lean/fourcolor-classical/MettapediaFourColor/ReferenceFanSevenExclusion.lean)
+replaces R024, giving one further audited removal. An actual degree-seven
+hub with four consecutive degree-five neighbours supplies a planar smaller
+map with strict original-dart descent. Every complete smaller-map colouring
+reconstructs a whole original colouring through at most six physical exterior
+component exchanges. The [fan receipt](../../../tools/fourcolor/classical/native-fan7-assembly-measurements.json)
+records all four complete endpoint audits and the independent checker replay.
 This changes the repair dependencies, while retaining classical coverage.
+Other hub degrees and one-six fan variants remain open.
 
 The [uniform facial construction](../../../lean/fourcolor-classical/MettapediaFourColor/FacialStripRouting.lean)
 supplies complete cyclic stars and routing of every admitted one-hole field
@@ -33,7 +41,7 @@ the earlier detailed route reports.
 ## Construction reports through 26 October 2026
 
 The following reports preserve their original counts and scopes. They are
-not the current 533-certificate accounting.
+not the current 532-certificate accounting.
 
 Updated 26 October 2026. Original complete assembly: `b99eaf006`.
 

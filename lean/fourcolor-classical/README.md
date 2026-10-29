@@ -1,13 +1,26 @@
 # Classical Four Colour and compositional reconstruction
 
-The current [skeleton assembly](MettapediaFourColor/SkeletonComplete.lean)
-retains **633 coverage entries / 533 original repair certificates / 32 rules**.
+The current [fan assembly](MettapediaFourColor/FanComplete.lean)
+retains **633 coverage entries / 532 original repair certificates / 32 rules**.
 One [boundary-triangle contraction-repair law](MettapediaFourColor/BoundaryTriangleContractRepair.lean)
 replaces 95 further original dependencies from the earlier 628-certificate
 assembly. Exact native bridges preserve degrees, ordered boundaries and
 selected contraction edges; four complete endpoint audits count the actual
 remaining originals. The [receipt](../../tools/fourcolor/classical/skeleton-degree-assembly-measurements.json)
-records those dependencies and the retained geometry work. Coverage is unchanged.
+records those dependencies and the retained geometry work.
+
+The [native degree-seven fan](MettapediaFourColor/ReferenceFanSevenExclusion.lean)
+removes one further original certificate, R024. Four consecutive degree-five
+neighbours supply the actual fan; the other three rim degrees have no upper
+bound. Contracting one connected cluster gives a planar smaller map with
+strict original-dart descent. Every complete smaller-map colouring repairs
+through at most six actual exterior component exchanges, retaining one whole
+field. The [complete audit](MettapediaFourColor/FanCompleteAudit.lean) checks
+all four endpoints against the preserved 533-certificate skeleton assembly.
+The [receipt](../../tools/fourcolor/classical/native-fan7-assembly-measurements.json)
+also records the independent checker replay: all 1,677 sole-match R024
+inputs close. Higher-degree and one-six fan variants remain open.
+Coverage is unchanged.
 
 The [facial strip constructor](MettapediaFourColor/FacialStripRouting.lean)
 now supplies complete stars and two-ended hole routing at arbitrary length.
