@@ -6470,6 +6470,41 @@ interaction, paying the generated remainder and reconstructing the
 sourced complement and interfaces remain open. No arbitrary current
 $\mathcal H_i$ is identified with the primitive potential.
 
+\paragraph{A Gaussian calibration of the retained minimum.}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/1856345d9db32f6b6f9d2df44a89218d6844bd5b/tools/yang-mills/conditional_source_minimum_diagnostic.py}{full-cell source diagnostic}
+separates the two terms in this comparison. In the actual four-dimensional
+Maxwell tangent with $\alpha=4$, a source on one fine $(0,1)$ plaquette has
+one rank per color. Write $c=\beta\operatorname{Var}(C_TA)\leq1$ and let
+$m=\mathbb E(C_TA)$ in the only nonzero mean color. Gaussian completion
+of the square gives, for $F_T=\tfrac12\sum_{a=1}^3(C_TA^a)^2$ and
+$0<\rho<1$,
+\[
+ \log\mathbb E e^{\rho\beta F_T}
+ =-\frac32\log(1-\rho c)
+       +\frac{\rho\beta m^2}{2(1-\rho c)}.
+\]
+The determinant term is at most $-\tfrac32\log(1-\rho)$, independently
+of volume. The second term is exactly the moving minimum shift.
+An exact rational solve in the 49 rooted coordinates, at coarse momentum
+$(0,\pi,0,0)$, gives $m=a/3$ for the retained profile
+$A_0(x)=a(-1)^{x_1}$ and the selected fine plaquette at origin
+$(0,1,0,0)$. Per coarse cell, the fine, kernel and generated mode energies
+are $4a^2/9$, $8a^2/9$ and $4a^2/3$; the selected fine-plaquette energy
+$a^2/18$ is $1/24$ of the generated mode energy. With
+$a=p/(4\sqrt\beta)$, the corresponding actual Cartan retained links have
+coarse plaquette chord $2|\sin a|\leq p/(2\sqrt\beta)$, inside the closed
+half-radius good plateau. Nevertheless the Gaussian minimum shift is
+at least $\rho p^2/288$. Thus it belongs in the retained-source ledger,
+not in a $p$-independent entropy constant. For this mode its upper bound
+is $\rho\beta G_{\rm mode}/[24(1-\rho)]$, leaving a positive matching
+margin against $\rho\beta G_{\rm mode}$ at the diagnostic rate $\rho=1/64$.
+The rational solve is exact computation outside Lean. Finite-torus tests
+on sides three through six give numerical covariance and spatial rows;
+they do not prove an all-mode comparison or a nonlinear Haar-law source
+bound. The diagnostic rate is separate from the frozen source rate.
+Equation~\eqref{eq:conditional-reference-source-entropy} already retains
+its minimum shift, so this calibration does not contradict that target.
+
 These are actual primitive Wilson conditional estimates on the stated
 chart. They do not identify the next generated action with a Wilson
 action, establish a full-law variance bound, or normalize local
