@@ -21,6 +21,9 @@ rows; its global bound is used for integrability and cancels from the final
 estimate. No diagonal dominance or positive Hessian of the perturbed density
 is required. Real-coordinate source expectations retain their attained
 Gaussian minimum shift, their determinant ratio and the nonlinear correction.
+A variational translation comparison also yields source entropy relative
+to the perturbed potential's own infimum shift. The retained displacement
+is paid twice, with no volume-dependent value price.
 
 These statements concern the indicated Gaussian reference with a nonlinear
 weight on the whole finite-dimensional space. Restriction to a physical
@@ -742,5 +745,96 @@ theorem log_nonlinear_real_source_of_gradient (H : Matrix ι ι ℂ) (C : Matrix
   intro x y
   have h:=coordinate_lipschitz R hR L hgrad y (x-y)
   simpa only [add_sub_cancel,weightedDistance,Pi.sub_apply,Real.norm_eq_abs] using h
+
+/-- Difference of the actual perturbed quadratic infima. Additive vacuum
+constants cancel. This is not a replacement by the Gaussian minimum. -/
+def realMinimumShift (H : Matrix ι ι ℂ) (C : Matrix κ ι ℂ) (t : ℝ) (m : ι→ℝ)
+    (R : (ι→ℝ)→ℝ) : ℝ:=
+  sInf (Set.range (fun x : ι→ℝ=>quadratic H (realEmbed x)/2+R x))-
+    sInf (Set.range (fun x : ι→ℝ=>quadratic H (realEmbed x)/2-
+      t*sourceEnergy C (realEmbed m) (realEmbed x)+R x))
+
+omit [DecidableEq κ] in
+/-- Translate every trial point by the exact Gaussian source center.
+The sourced quadratic decreases, while the nonlinear cost is charged only
+for this displacement. No convexity of the nonlinear cost is required. -/
+lemma realMinimumShift_ge_gaussian_of_translate (H : Matrix ι ι ℂ) (C : Matrix κ ι ℂ)
+    (hHreal : ∀i j,(H i j).im=0) (hCreal : ∀i j,(C i j).im=0)
+    {t : ℝ} (ht : 0≤t) (m : ι→ℝ) (hT : (tiltedPrecision H C t).PosDef)
+    (R : (ι→ℝ)→ℝ) {K b : ℝ} (hRb : ∀x,|R x|≤K)
+    (hmove : ∀x,R (x+fun i=>(shiftedCenter H C t (realEmbed m) i).re)≤R x+b) :
+    minimumShift H C t (realEmbed m)-b≤realMinimumShift H C t m R := by
+  let f (x : ι→ℝ):=quadratic H (realEmbed x)/2+R x
+  let g (x : ι→ℝ):=quadratic H (realEmbed x)/2-t*sourceEnergy C (realEmbed m) (realEmbed x)+R x
+  let d : ι→ℝ:=fun i=>(shiftedCenter H C t (realEmbed m) i).re
+  have hd : realEmbed d=shiftedCenter H C t (realEmbed m):=by
+    ext i
+    apply Complex.ext
+    · rfl
+    · exact (shiftedCenter_real H C t hHreal hCreal m i).symm
+  have hbg : BddBelow (Set.range g):=by
+    refine ⟨-minimumShift H C t (realEmbed m)-K,?_⟩
+    rintro y ⟨x,rfl⟩
+    have hq:=source_potential_lower H C t (realEmbed m) (realEmbed x) hT
+    have hr : -K≤R x:=(abs_le.mp (hRb x)).1
+    dsimp only [g]
+    linarith only [hq,hr]
+  have hpoint (x : ι→ℝ) : g (x+d)≤f x-minimumShift H C t (realEmbed m)+b:=by
+    have he : realEmbed (x+d)-shiftedCenter H C t (realEmbed m)=realEmbed x:=by
+      rw [←hd]
+      ext i
+      simp only [realEmbed,Pi.add_apply,Pi.sub_apply,Complex.ofReal_add,add_sub_cancel_right]
+    have hc:=complete_source H C t (realEmbed m) (realEmbed (x+d)) hT
+    rw [he] at hc
+    have hq : quadratic (tiltedPrecision H C t) (realEmbed x)≤quadratic H (realEmbed x):=by
+      rw [tiltedPrecision_quadratic]
+      exact sub_le_self _ (mul_nonneg ht (sum_nonneg (fun i _=>sq_nonneg _)))
+    have hr:=hmove x
+    change R (x+d)≤R x+b at hr
+    dsimp only [f,g]
+    linarith only [hc,hq,hr]
+  have hlower : sInf (Set.range g)+minimumShift H C t (realEmbed m)-b≤sInf (Set.range f):=by
+    apply le_csInf (Set.range_nonempty f)
+    rintro y ⟨x,rfl⟩
+    have hh:=csInf_le hbg (Set.mem_range_self (x+d))
+    have hp:=hpoint x
+    linarith only [hh,hp]
+  change minimumShift H C t (realEmbed m)-b≤sInf (Set.range f)-sInf (Set.range g)
+  linarith only [hlower]
+
+omit [DecidableEq κ] in
+lemma realMinimumShift_ge_gaussian_of_lipschitz (H : Matrix ι ι ℂ) (C : Matrix κ ι ℂ)
+    (hHreal : ∀i j,(H i j).im=0) (hCreal : ∀i j,(C i j).im=0)
+    {t : ℝ} (ht : 0≤t) (m : ι→ℝ) (hT : (tiltedPrecision H C t).PosDef)
+    (R : (ι→ℝ)→ℝ) {K : ℝ} (hRb : ∀x,|R x|≤K)
+    (L : ι→ℝ) (hlip : ∀x y,|R x-R y|≤weightedDistance L x y) :
+    minimumShift H C t (realEmbed m)-(∑i,L i*|(shiftedCenter H C t (realEmbed m) i).re|)≤
+      realMinimumShift H C t m R := by
+  apply realMinimumShift_ge_gaussian_of_translate H C hHreal hCreal ht m hT R hRb
+  intro x
+  have hh:=(le_abs_self _).trans (hlip (x+fun i=>(shiftedCenter H C t (realEmbed m) i).re) x)
+  simp only [weightedDistance,Pi.add_apply,add_sub_cancel_left,Real.norm_eq_abs] at hh
+  linarith only [hh]
+
+/-- Local source entropy relative to the perturbed potential's own infimum
+shift. The general-mean displacement is paid twice; no extensive value
+bound enters the price. -/
+theorem log_nonlinear_real_source_at_minimum (H : Matrix ι ι ℂ) (C : Matrix κ ι ℂ)
+    (hH : H.PosDef) (hHreal : ∀i j,(H i j).im=0) (hCreal : ∀i j,(C i j).im=0)
+    (hC : ∀v,(∑i,‖(C*ᵥv) i‖^2)≤quadratic H v)
+    {t : ℝ} (ht : 0≤t) (ht1 : t<1) (m : ι→ℝ)
+    (R : (ι→ℝ)→ℝ) (hR : Measurable R) {K a : ℝ} (hRb : ∀x,|R x|≤K)
+    (L : ι→ℝ) (hL : ∀i,0≤L i) (hlip : ∀x y,|R x-R y|≤weightedDistance L x y)
+    (hcol : ∀j,∑i,L i*|((H⁻¹*C.conjTranspose) i j).re|≤a) :
+    Real.log (∫z,Real.exp (t*sourceEnergy C (realEmbed m) (realEmbed z))
+      ∂(realLaw H).tilted (fun z=>-R z))-realMinimumShift H C t m R≤
+      Real.log (realPartition (tiltedPrecision H C t)/realPartition H)+
+      2*(∑i,L i*|(shiftedCenter H C t (realEmbed m) i).re|)+
+      (Fintype.card κ:ℝ)*noisePrice (1-t) (Real.sqrt t*a) := by
+  have hg:=log_nonlinear_real_source_of_lipschitz H C hH hHreal hCreal hC ht ht1 m R hR hRb L hL hlip hcol
+  have hm:=realMinimumShift_ge_gaussian_of_lipschitz H C hHreal hCreal ht m
+    (tiltedPrecision_posDef H C hH hC ht ht1) R hRb L hlip
+  have hh:=(abs_le.mp hg).2
+  linarith only [hh,hm]
 
 end Mettapedia.ProbabilityTheory.GaussianNonlinearSources

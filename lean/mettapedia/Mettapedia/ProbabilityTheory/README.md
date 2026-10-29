@@ -124,6 +124,14 @@ For real-coordinate nonlinear weights, `nonlinear_real_source_expectation`
 retains the attained Gaussian minimum shift, the exact determinant ratio and
 the nonlinear mass ratio. A weighted first-derivative bound is sufficient;
 no diagonal dominance or convexity of the perturbed density is assumed.
+`realMinimumShift` retains the actual infimum difference for the perturbed
+quadratic potential. Translating trial fields by the Gaussian source center
+bounds this shift from below by the Gaussian shift minus the weighted
+Lipschitz displacement. `log_nonlinear_real_source_at_minimum` therefore
+bounds entropy relative to the perturbed potential's own minimum, with twice
+the displacement cost and the same finite-row noise price. It uses no
+convexity of the remainder or extensive value penalty.
+
 The companion [WeightedLipschitzExtension](../Analysis/WeightedLipschitzExtension.lean)
 constructs bounded continuous completions preserving the coordinatewise
 Lipschitz bounds and all zero-weight coordinates. Chart restriction and any

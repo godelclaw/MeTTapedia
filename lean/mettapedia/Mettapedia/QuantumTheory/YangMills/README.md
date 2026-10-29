@@ -2381,8 +2381,13 @@ At zero mean, `zero_mean_completion_source_le` adds only the Gaussian
 entropy `-(9/2)*card(T)*log(1-t)`. The error vanishes with `epsilon`;
 there is no ambient-volume or prior-depth factor. The bounded nonlinear
 weight defines a probability measure with every normalization explicit.
-This is a Gaussian completion estimate. Applying it to the generated Haar
-law still requires the actual remainder response dictionary, the full
+`completion_source_entropy_at_minimum` compares the same source with the
+actual infimum shift of its nonlinear completed potential, retaining twice
+the Gaussian-center displacement and the same determinant and noise price.
+`WilsonHaarCompletion.local_kernel_haar_entropy_at_minimum` instantiates this
+with the constructed local kernel factors plus the exact regular Haar cost.
+This is an auxiliary Gaussian completion estimate. Applying it to the
+generated Haar law still requires the actual remainder response dictionary, the full
 matched kinetic form on noncentral flat backgrounds, and the relative chart
 and sourced bad-sector normalizers.
 

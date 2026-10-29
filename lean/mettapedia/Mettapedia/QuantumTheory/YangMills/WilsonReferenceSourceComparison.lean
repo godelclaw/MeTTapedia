@@ -316,4 +316,37 @@ theorem zero_mean_completion_source_le (n j : ℕ) (T : Finset (Plaquette 4 (dou
   have hg:=(entropyRatio_bounds n j T hβ ht ht1).2
   nlinarith only [hu,hg]
 
+
+/-- The same normalized source is compared to the actual infimum shift of
+its bounded nonlinear completion. The source center remains explicit. -/
+theorem completion_source_entropy_at_minimum (n j : ℕ) (T : Finset (Plaquette 4 (doubleIndex n)))
+    {β t ε : ℝ} (hβ : 0<β) (ht : 0≤t) (ht1 : t<1) (hε : 0≤ε)
+    (m : Noise n→ℝ) (R : (Noise n→ℝ)→ℝ) (hR : Measurable R)
+    {K : ℝ} (hRb : ∀x,|R x|≤K)
+    (hlip : ∀x y,|R x-R y|≤(ε*Real.sqrt β)*(∑i,|x i-y i|)) :
+    Real.log (∫z,Real.exp (t*β*sourceEnergy3 n j T m z)
+      ∂(realLaw (β • precision n j)).tilted (fun z=>-R z))-
+      realMinimumShift (β • precision n j) (Real.sqrt β • sourceRows j T) t m R≤
+      Real.log (entropyRatio n j T β t)+
+      2*(ε*Real.sqrt β)*(∑i,|sourceCenter n j T t m i|)+
+      (9*(T.card:ℝ))*noisePrice (1-t) (Real.sqrt t*(ε*responseBudget)) := by
+  have hP:=precision_posDef n j
+  have hC:=sourceRows_domination n j T
+  have hT:=tiltedPrecision_posDef _ _ hP hC ht ht1
+  have h:=log_nonlinear_real_source_at_minimum (β • precision n j)
+    (Real.sqrt β • sourceRows j T) (hP.smul hβ)
+    (real_entries_real_smul _ (precision_real n j) β)
+    (real_entries_real_smul _ (sourceRows_real n j T) (Real.sqrt β))
+    (scaled_domination _ _ hC hβ.le) ht ht1 m R hR hRb
+    (fun _=>ε*Real.sqrt β) (by intro i;positivity) (by
+      intro x y
+      simpa only [Mettapedia.Analysis.WeightedLipschitzExtension.weightedDistance,
+        Real.norm_eq_abs,mul_sum] using hlip x y)
+    (scaled_response_column n j T hβ hε)
+  have hcard : (Fintype.card (Source n T):ℝ)=9*(T.card:ℝ) := by
+    simp only [Source,Fintype.card_prod,Fintype.card_fin,Fintype.card_coe,Nat.cast_mul,Nat.cast_ofNat]
+    ring
+  simp only [sourceEnergy_scaled _ hβ.le,shiftedCenter_scaled n j T hβ hT,mul_assoc,hcard] at h
+  simpa only [sourceEnergy3,entropyRatio,sourceCenter,←mul_sum,mul_assoc] using h
+
 end Mettapedia.QuantumTheory.YangMills.WilsonReferenceSourceComparison

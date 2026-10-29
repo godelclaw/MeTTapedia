@@ -511,4 +511,33 @@ lemma exists_local_kernel_haar_comparison {s ε : ℝ} (hs : 0≤s) (hε : 0≤�
   intro n j β r hβ hr0 hr V w O T t ht ht1
   exact local_kernel_haar_sources hs hβ hr0 hr F hb hl n j V w O T t ht ht1
 
+
+/-- The concrete kernel-plus-Haar completion retains its own nonlinear
+infimum shift. This is still the explicitly declared auxiliary law. -/
+lemma local_kernel_haar_entropy_at_minimum {s ε β r : ℝ} (hs : 0≤s) (hβ : 0<β) (hr0 : 0≤r) (hr : r≤1)
+    (F : ∀n : ℕ,Link 4 n→C(Field (doubleIndex n),ℝ))
+    (hFb : ∀n l U,|F n l U|≤(s/2+424)*(2048*ε)^2)
+    (hFl : ∀n l U V,|F n l U-F n l V|≤pathLipschitzBudget s ε*
+      (∑b : SU2WilsonAveragedCurvature.PathIndex,‖quaternion (SU2WilsonAveragedPaths.path U l b)-
+        quaternion (SU2WilsonAveragedPaths.path V l b)‖))
+    (n j : ℕ) (V : Field n) (w : RootConfig n) (O : RootIndex n→Vector ≃ₗᵢ[ℝ] Vector)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (t : ℝ) (ht : 0≤t) (ht1 : t<1) (m : Noise n→ℝ) :
+    Real.log (∫z,Real.exp (t*β*sourceEnergy3 n j T m z)
+      ∂(realLaw (β • precision n j)).tilted (fun z=>-localKernelHaarCompletion F n V w O r z))-
+      realMinimumShift (β • precision n j) (Real.sqrt β • sourceRows j T) t m
+        (localKernelHaarCompletion F n V w O r)≤
+      Real.log (entropyRatio n j T β t)+
+      2*(130*pathLipschitzBudget s ε+64*Real.exp 2*r)*(∑i,|sourceCenter n j T t m i|)+
+      (9*(T.card:ℝ))*noisePrice (1-t) (Real.sqrt t*(localCombinedEpsilon s ε r β*responseBudget)) := by
+  obtain ⟨hc,hb,hl⟩:=localKernelHaarCompletion_data hs hr0 hr F hFb hFl n V w O
+  have hL : 0≤130*pathLipschitzBudget s ε+64*Real.exp 2*r:=
+    add_nonneg (mul_nonneg (by norm_num) (pathLipschitzBudget_nonneg hs ε)) (by positivity)
+  have hE : 0≤localCombinedEpsilon s ε r β:=div_nonneg hL (Real.sqrt_nonneg _)
+  have heq : localCombinedEpsilon s ε r β*Real.sqrt β=130*pathLipschitzBudget s ε+64*Real.exp 2*r:=
+    div_mul_cancel₀ _ (ne_of_gt (Real.sqrt_pos.mpr hβ))
+  have hh:=completion_source_entropy_at_minimum n j T hβ ht ht1 hE m
+    (localKernelHaarCompletion F n V w O r) hc.measurable hb
+    (fun x y=>by rw [heq];exact hl x y)
+  simpa only [heq] using hh
+
 end Mettapedia.QuantumTheory.YangMills.WilsonHaarCompletion
