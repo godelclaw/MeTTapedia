@@ -2776,6 +2776,39 @@ the existing Haar bounds. Full ordered higher link responses, generated
 priors, chart and regional normalizers, and source-weighted bad regions
 remain application obligations.
 
+[WilsonKernelCompletion.lean](WilsonKernelCompletion.lean) proves the
+pairwise bound for `s>=0` on the nonconvex regular path set, with coefficient
+`4*(s+424)*rho^3`. A fine plaquette bound `0<=epsilon<=1/4096` gives
+`rho=128*sqrt(epsilon)`. The ordered-path L1 occurrence budget is at most
+2056 per fine link, uniformly in volume. The actual rooted Haar section
+preserves the sum of chord differences exactly. Thus, on a root chart of
+radius `r`, the total kernel residual has coordinate Lipschitz coefficient
+`L=2056*4*(s+424)*(128*sqrt(epsilon))^3*exp(r)`.
+
+A bounded continuous completion agrees with that residual on the actual
+fine-regular root chart. Independent root centers, retained fields and
+isometric rotation frames are explicit. On the normalized Gaussian law
+with density proportional to `exp(-R)` relative to the existing real
+Gaussian of precision `beta*H_j`, one completion can be chosen before
+Gaussian depth `j`, retained source mean, selected plaquettes `T` and
+`0<=t<1`. The nonzero-mean comparison keeps the Gaussian minimum, determinant
+and displacement explicit. At zero source offset the entropy
+is at most `9*card(T)*(-log(1-t)/2 + noisePrice(1-t,sqrt(t)*epsilonK*B))`,
+where `epsilonK=L/sqrt(beta)` and `B` is the unchanged response-column
+budget. The global value bound may grow with volume; it cancels from this
+price. The reference precision is the stated identity-background one.
+
+For `s=4*beta_start`, `beta>=1`, `0<=beta_start<=2*beta` and
+`epsilon=p^2/beta`, the response parameter is at most
+`7450694516736*exp(r)*abs(p)^3/beta`. With
+`p=p0*(1+log(beta_start))^2` and `p0>=0`, a finite threshold precedes volume, frames and depth and makes this
+component arbitrarily small throughout
+`beta>=beta_start/2`. This completion is auxiliary outside its agreement
+set; smoothness, locality and gauge invariance there are not asserted.
+The actual generated prior, nonlinear constraint Taylor remainder,
+Haar-chart factor, matched flat kinetic terms and sourced regional/bad
+normalizers are still needed for the full current-law source theorem.
+
 [WilsonCycleResponse.lean](WilsonCycleResponse.lean) proves the ordered
 cycle-response part of the regular dictionary. Diagonal SU(2) adjoint
 invariance forces the first cycle jet to vanish. After the second jet is
