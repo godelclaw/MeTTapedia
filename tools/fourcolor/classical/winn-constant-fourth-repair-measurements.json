@@ -2,8 +2,8 @@
   "status": "UNBOUNDED_ONE_SWITCH_CONSTANT_FOURTH_REPAIR",
   "source_sha256": {
     "FanHatTransitionRepair": "8c077616b001b088c18aaff020a71dd737ea792fe1e770f9c550dc32d3fa42e0",
-    "FanConstantFourthRepair": "3a6c3e30d7dd9bca677b44c79470b8c2b1ca70a3af94ce95f4c73980dc8c9d0e",
-    "FanConstantFourthNative": "dc3d616cb51dddd1fa1984ddaad549e56a74dc623b3310afeaba2c15698fa852",
+    "FanConstantFourthRepair": "50c6db8c6930622d2434d58844f80090fcc41ffa1ae42e10353276d934585d3a",
+    "FanConstantFourthNative": "9b797e738fcb63bbeb88b96a1cc04e1107fce8ffbabcd173862099de60ac33ea",
     "FanConstantFourthAudit": "a02cc010569da3f148ddf7bd60413d1c7432ff8932a806c4dbe41fe255902d25"
   },
   "native_input_sha256": "a365bc150eef81885b7fa3abae643c0417877f8ed168071b8935b541aa91af74",
@@ -170,35 +170,35 @@
     "original_certificates": 533,
     "rules": 32
   },
-  "remaining": "Other source coverage at higher widths, palette/reflection assembly, even-degree and one-six variants, generic native planar quotient, strict dart descent and full fan oracle.",
+  "remaining": "Other source coverage at higher widths, even-degree and one-six variants, generic native planar quotient, strict dart descent and full fan oracle.",
   "kernel": [
     {
       "module": "MettapediaFourColor.FanHatTransitionRepair",
       "source_sha256": "8c077616b001b088c18aaff020a71dd737ea792fe1e770f9c550dc32d3fa42e0",
       "olean_sha256": "e5a9fae8556fb323488ca2aad332a5a416ed5792a4c5fcbaf20d655f9f52f054",
       "olean_bytes": 222184,
-      "frontend_wall_seconds": 3.472
+      "frontend_wall_seconds": 3.493
     },
     {
       "module": "MettapediaFourColor.FanConstantFourthRepair",
-      "source_sha256": "3a6c3e30d7dd9bca677b44c79470b8c2b1ca70a3af94ce95f4c73980dc8c9d0e",
-      "olean_sha256": "4c56340a63d612c22539182b83a261af4f711bb989560cf579f56020435caad5",
-      "olean_bytes": 185696,
-      "frontend_wall_seconds": 4.387
+      "source_sha256": "50c6db8c6930622d2434d58844f80090fcc41ffa1ae42e10353276d934585d3a",
+      "olean_sha256": "44fb8bbd0046ddc2a38ca222d43c593d523116a5b0b3124c3538a07442baa3fa",
+      "olean_bytes": 180008,
+      "frontend_wall_seconds": 4.265
     },
     {
       "module": "MettapediaFourColor.FanConstantFourthNative",
-      "source_sha256": "dc3d616cb51dddd1fa1984ddaad549e56a74dc623b3310afeaba2c15698fa852",
-      "olean_sha256": "5cf590b1f1485a3f808a4d3f18a8131654639a53d0d0e397463d5c416b2d015f",
-      "olean_bytes": 565856,
-      "frontend_wall_seconds": 4.652
+      "source_sha256": "9b797e738fcb63bbeb88b96a1cc04e1107fce8ffbabcd173862099de60ac33ea",
+      "olean_sha256": "a7fc6eb509bbac684a58cd6ca1c1127d80362f28e821b21962462ad9e1be2332",
+      "olean_bytes": 564848,
+      "frontend_wall_seconds": 4.564
     },
     {
       "module": "MettapediaFourColor.FanConstantFourthAudit",
       "source_sha256": "a02cc010569da3f148ddf7bd60413d1c7432ff8932a806c4dbe41fe255902d25",
       "olean_sha256": "8219b2354febba7ef84b5ad88c5f294ae00c95d8c4f2033d85c6da796023afe1",
       "olean_bytes": 2600,
-      "frontend_wall_seconds": 8.173
+      "frontend_wall_seconds": 7.936
     }
   ]
 }

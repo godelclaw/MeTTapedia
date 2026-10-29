@@ -68,27 +68,36 @@ def iso (port : Fin 8 → W) :
 
 def source : Fin 8 → Color := ![c2,c1,c2,c0,c3,c0,c1,c0]
 
+/-- The missing orientation of the mixed source uses at most three
+actual switches on the original whole exterior graph. -/
+theorem repair_of_separation (port : Fin 8 → W)
+    (separate : KempeBoundaryOrder.Separation (H := H) (α := Color) port)
+    (edges : ∀ i : Fin 8, H.Adj (port i) (port (i+1)))
+    (C : H.Coloring Color) (initial : ∀ i, C (port i) = source i) :
+    ∃ D : H.Coloring Color, ∃ h : History C D,
+      h.length ≤ 3 ∧ FanMixedPairRepair.Complete port D := by
+  have same (i : Fin 8) : C ((port ∘ reflect) i) = frame 0 i := by
+    rw [Function.comp_apply,initial]
+    exact (by decide +kernel : ∀ i : Fin 8, source (reflect i) = frame 0 i) i
+  obtain ⟨D,h,len,F,outside⟩ := FanMixedPairRepair.repair_of_separation (port ∘ reflect)
+    (reflected separate) (reflected_edges edges) C same
+  let e := iso (H := H) port
+  refine ⟨D,h,len,.mk (fun v => F (e.symm v))
+    (fun edge => F.valid (e.symm.map_rel_iff.mpr edge)),?_⟩
+  intro v
+  exact outside v
+
 variable {V : Type} [Fintype V] [DecidableEq V]
   {G : SimpleGraph V} [DecidableRel G.Adj] {data : Data G}
 
-/-- The missing orientation of the mixed source uses at most three
-actual switches on the original whole exterior graph. -/
+/-- The original collar supplies reflected separation on the same field. -/
 theorem repair (s : FacialComponentBoundary.Collar H data 8)
     (cyclic : data.IsVertexwiseCyclic) (connected : G.Connected)
     (planar : (SimpleGraphBridge.rotationHypermap data).Planar)
     (edges : ∀ i : Fin 8, H.Adj (s.port i) (s.port (i+1)))
     (C : H.Coloring Color) (initial : ∀ i, C (s.port i) = source i) :
     ∃ D : H.Coloring Color, ∃ h : History C D,
-      h.length ≤ 3 ∧ FanMixedPairRepair.Complete s.port D := by
-  have same (i : Fin 8) : C ((s.port ∘ reflect) i) = frame 0 i := by
-    rw [Function.comp_apply,initial]
-    exact (by decide +kernel : ∀ i : Fin 8, source (reflect i) = frame 0 i) i
-  obtain ⟨D,h,len,F,outside⟩ := repair_of_separation (s.port ∘ reflect)
-    (reflected (of_collar s cyclic connected planar)) (reflected_edges edges) C same
-  let e := iso (H := H) s.port
-  refine ⟨D,h,len,.mk (fun v => F (e.symm v))
-    (fun edge => F.valid (e.symm.map_rel_iff.mpr edge)),?_⟩
-  intro v
-  exact outside v
+      h.length ≤ 3 ∧ FanMixedPairRepair.Complete s.port D :=
+  repair_of_separation s.port (of_collar s cyclic connected planar) edges C initial
 
 end FourColor.FanReflectedMixedRepair

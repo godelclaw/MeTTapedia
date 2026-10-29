@@ -1,0 +1,165 @@
+{
+  "status": "ORIGINAL_SPHERE_SUPPLIES_COMPLETE_FAN_SOURCE_REPAIR",
+  "source_sha256": {
+    "FanSevenNativeSeparation": "caa55d629ecf88bbf4cb0cc6151a7c880051fe812f74c7d99f107be96f0a26b9",
+    "FanSevenNativeRepair": "edfaad9ded974ddda8d0a24ccf0bb0234a355a4dde027e02c2433417481ca515",
+    "FanSevenOriginalConsumers": "21924f586c401d32ad4fe6490b0523741efa979b502ade765cc6dc83e39a09d7",
+    "FanSevenHatIndependence": "dd05af6ba5816750abfb0af90a76f1547f154f61489a2f34a50079144a348527",
+    "FanSevenNativeAudit": "c6e0580dd9092558ba4140a49e476f3b040e4ad7b878b328c39adb953f2b1b1e"
+  },
+  "native_input_sha256": {
+    "FanMixedPairNative": "9dc9eb76b49b22ea9f0bfaa1320e8bbac68f91a2843f60bf1da529df6767286a",
+    "FanAllMiddleNative": "59963a8d21dbab3478a8ecc26a8db96035aac86729a119730a02dd2666e91b85"
+  },
+  "theorem_scope": "Every finite paired-fan source field, using its original spherical rotation, injective ports, ordered seven-neighbour hub star and boundary-cycle edges. At most six actual exchanges and whole-field reconstruction. No auxiliary cone is required.",
+  "fixed_controls": [
+    {
+      "native": {
+        "vertices": 13,
+        "darts": 66,
+        "triangular_faces": 22,
+        "euler": 2,
+        "minimum_degree": 3
+      },
+      "original_hub_star": [
+        0,
+        1,
+        2,
+        9,
+        10,
+        11,
+        12
+      ],
+      "short_arms_checked": 35,
+      "ordered_quadruples_checked": 70,
+      "branch": "(1, 3)",
+      "actual_exchanges": 3,
+      "same_complete_exterior": true,
+      "complete_native_field_proper": true
+    },
+    {
+      "native": {
+        "vertices": 13,
+        "darts": 66,
+        "triangular_faces": 22,
+        "euler": 2,
+        "minimum_degree": 3
+      },
+      "original_hub_star": [
+        0,
+        1,
+        2,
+        9,
+        10,
+        11,
+        12
+      ],
+      "short_arms_checked": 35,
+      "ordered_quadruples_checked": 70,
+      "branch": "(1, 3)",
+      "actual_exchanges": 2,
+      "same_complete_exterior": true,
+      "complete_native_field_proper": true
+    },
+    {
+      "native": {
+        "vertices": 26,
+        "darts": 144,
+        "triangular_faces": 48,
+        "euler": 2,
+        "minimum_degree": 5
+      },
+      "original_hub_star": [
+        0,
+        1,
+        2,
+        9,
+        10,
+        11,
+        12
+      ],
+      "short_arms_checked": 35,
+      "ordered_quadruples_checked": 70,
+      "branch": "(1, 3)",
+      "actual_exchanges": 2,
+      "same_complete_exterior": true,
+      "complete_native_field_proper": true
+    },
+    {
+      "native": {
+        "vertices": 26,
+        "darts": 144,
+        "triangular_faces": 48,
+        "euler": 2,
+        "minimum_degree": 5
+      },
+      "original_hub_star": [
+        0,
+        1,
+        2,
+        9,
+        10,
+        11,
+        12
+      ],
+      "short_arms_checked": 35,
+      "ordered_quadruples_checked": 70,
+      "branch": "(1, 1)",
+      "actual_exchanges": 5,
+      "same_complete_exterior": true,
+      "complete_native_field_proper": true
+    }
+  ],
+  "selected_hat_edges": [
+    2,
+    4,
+    6
+  ],
+  "native_minimal_hat_guard": "Birkhoff induced-five-cycle filling excludes edges between hats with disjoint rim endpoint pairs; the other three rim degrees need only be at least five.",
+  "auxiliary_cone_read": false,
+  "new_colouring_tables": false,
+  "new_original_certificate_removals": 0,
+  "complete_assembly": {
+    "coverage_entries": 633,
+    "original_certificates": 533,
+    "rules": 32
+  },
+  "remaining": "Actual planar smaller quotient, quotient-colouring source admission, strict native dart descent, occurrence recognition and certificate consumer; other degrees and one-six variants.",
+  "kernel": [
+    {
+      "module": "MettapediaFourColor.FanSevenNativeSeparation",
+      "source_sha256": "caa55d629ecf88bbf4cb0cc6151a7c880051fe812f74c7d99f107be96f0a26b9",
+      "olean_sha256": "f13fdae51e0e65c2012e66f7f2045d942e6f085acf58772107d38387ded47bae",
+      "olean_bytes": 2025880,
+      "frontend_wall_seconds": 28.898
+    },
+    {
+      "module": "MettapediaFourColor.FanSevenNativeRepair",
+      "source_sha256": "edfaad9ded974ddda8d0a24ccf0bb0234a355a4dde027e02c2433417481ca515",
+      "olean_sha256": "b8167bff3136a877eeef8c97491a2bafc5f6ec1bf0e31b3907957cc2e381d20e",
+      "olean_bytes": 44648,
+      "frontend_wall_seconds": 3.66
+    },
+    {
+      "module": "MettapediaFourColor.FanSevenOriginalConsumers",
+      "source_sha256": "21924f586c401d32ad4fe6490b0523741efa979b502ade765cc6dc83e39a09d7",
+      "olean_sha256": "7357b20c4fd45e722c996f5c2558a92390a0e8b49bfdadf69276e91532cb13cb",
+      "olean_bytes": 208072,
+      "frontend_wall_seconds": 5.05
+    },
+    {
+      "module": "MettapediaFourColor.FanSevenHatIndependence",
+      "source_sha256": "dd05af6ba5816750abfb0af90a76f1547f154f61489a2f34a50079144a348527",
+      "olean_sha256": "40fde400891327e20a6efdbc09fe2ea3ea6d4bd311b2ccd2985ac862f505b08a",
+      "olean_bytes": 4247120,
+      "frontend_wall_seconds": 7.794
+    },
+    {
+      "module": "MettapediaFourColor.FanSevenNativeAudit",
+      "source_sha256": "c6e0580dd9092558ba4140a49e476f3b040e4ad7b878b328c39adb953f2b1b1e",
+      "olean_sha256": "f196f9810bb55fd497d9aeae5bae37facf6eec04f5f95a0b611f9f410b7bd0b5",
+      "olean_bytes": 2728,
+      "frontend_wall_seconds": 11.293
+    }
+  ]
+}

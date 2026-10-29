@@ -181,7 +181,8 @@ def collar :
       faceStep (read (FanReconstructionNative.Eleven.port i),13) =
           (13,read (FanReconstructionNative.Eleven.port j))) i j next
 
-theorem source : ∀ i, FanReconstructionNative.Eleven.initial (FanReconstructionNative.Eleven.port i) =
+theorem source : ∀ i,
+    FanReconstructionNative.Eleven.initial (FanReconstructionNative.Eleven.port i) =
     FanMajorityBranch.boundary (m := 4) i := by decide +kernel
 
 theorem consumer :

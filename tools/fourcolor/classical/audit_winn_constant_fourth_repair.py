@@ -117,8 +117,8 @@ def main():
         native_cone_fixtures=2, consumers=controls, colouring_search_used=False,
         new_original_certificate_removals=0,
         complete_assembly=dict(coverage_entries=633, original_certificates=533, rules=32),
-        remaining='Other source coverage at higher widths, palette/reflection assembly, '
-                  'even-degree and one-six variants, generic native planar quotient, '
+        remaining='Other source coverage at higher widths, even-degree and one-six '
+                  'variants, generic native planar quotient, '
                   'strict dart descent and full fan oracle.')
     if args.kernel_report:
         report = json.loads(args.kernel_report.read_text())

@@ -2519,13 +2519,13 @@ uses one and five exchanges respectively, and a separate thirteen-vertex
 internal-stage control checks the complementary two-exchange branch.
 
 [FanAllMiddleAudit](MettapediaFourColor/FanAllMiddleAudit.lean) audits
-twelve roots and 20,774 declarations. It requires the actual geometric
+twelve roots and 20,777 declarations. It requires the actual geometric
 separation, complementary-component transport and joint reconstruction
 in the dependency chain. It excludes original configuration certificates,
 the complete theorem and a call to the earlier mixed-source repair.
 Only the standard axioms occur. The
 [replay receipt](../../tools/fourcolor/classical/winn-all-middle-repair-measurements.json)
-records fresh compilation of all four modules in 32.357 seconds, source
+records fresh compilation of all four modules in 31.114 seconds, source
 and object hashes, and the physical whole-field controls. Run
 `python3 tools/fourcolor/classical/audit_winn_all_middle_repair.py`.
 
@@ -2564,11 +2564,11 @@ examples have minimum degree four and are not minimal-counterexample
 occurrences.
 
 [FanConstantFourthAudit](MettapediaFourColor/FanConstantFourthAudit.lean)
-checks fifteen roots and 20,582 declarations, with only standard axioms.
+checks fifteen roots and 20,585 declarations, with only standard axioms.
 It excludes original configuration certificates, the complete theorem
 and the earlier existence-based fan repairs. The
 [receipt](../../tools/fourcolor/classical/winn-constant-fourth-repair-measurements.json)
-records fresh compilation of all four modules in 20.684 seconds and
+records fresh compilation of all four modules in 20.258 seconds and
 their source and object hashes. Run
 `python3 tools/fourcolor/classical/audit_winn_constant_fourth_repair.py`.
 
@@ -2611,11 +2611,11 @@ The twenty-six-vertex example has minimum degree five. The other examples
 are geometric consumers, not minimal-counterexample occurrences.
 
 [FanSevenSourceAudit](MettapediaFourColor/FanSevenSourceAudit.lean) audits
-eighteen roots and 20,977 declarations, excluding original configuration
+eighteen roots and 20,979 declarations, excluding original configuration
 certificates, the complete theorem and the earlier existence-based repair.
 Only standard axioms occur. The
 [receipt](../../tools/fourcolor/classical/winn-seven-source-repair-measurements.json)
-records fresh compilation of the seven source-assembly modules in 36.306
+records fresh compilation of the seven source-assembly modules in 36.706
 seconds, source and object hashes, and independent whole-field controls
 including colour renaming and reflection. Run
 `python3 tools/fourcolor/classical/audit_winn_seven_source_repair.py`.
@@ -2627,3 +2627,49 @@ smaller quotient, geometric source admission, strict dart descent and
 integration into the classical assembly remain open. Higher-degree and
 one-six sources are not covered by this theorem. No additional certificate
 removal is credited: the complete assembly remains **633 / 533 / 32**.
+
+## The original fan sphere supplies separation (29 October)
+
+[FanSevenNativeSeparation](MettapediaFourColor/FanSevenNativeSeparation.lean)
+derives eight-port separation from the original seven-neighbour hub star.
+Any four ordered boundary ports leave one of the five inner ports unused.
+Omitting it matches the selected ports monotonically to distinct hub
+neighbours. Each added arm is an identity or one core edge. The two actual
+exterior component paths therefore extend to disjoint paths with
+alternating endpoints at the original hub, contradicting spherical
+separation. The argument retains their full supports.
+
+[FanSevenNativeRepair](MettapediaFourColor/FanSevenNativeRepair.lean)
+feeds this supplied relation into complete source repair. The source
+strategies also expose separation-based entry points; their earlier
+collar-based statements remain available. No separately constructed
+eight-port cone is needed by the native entry point.
+
+[FanSevenOriginalConsumers](MettapediaFourColor/FanSevenOriginalConsumers.lean)
+applies the law on the original thirteen- and twenty-six-vertex fan
+spheres. Their rows are transported by the exact graph isomorphisms, and
+the original hub turns, triangularity and spherical balance are checked.
+The consumers quantify over the complete source relation and retain the
+whole final exterior.
+
+[FanSevenHatIndependence](MettapediaFourColor/FanSevenHatIndependence.lean)
+proves a guard for the proposed quotient in the native reference-minimal
+setting. Hats at wheel edges two, four and six have disjoint rim endpoint
+pairs. An extra hat edge would give an induced five-cycle whose native
+Birkhoff filling forces a common rim neighbour, contradicting those
+disjoint pairs. The other three rim degrees need only be at least five;
+they are not assumed to be six. This guard still needs the occurrence
+identification connecting these wheel hats to the quotient's ports.
+
+[FanSevenNativeAudit](MettapediaFourColor/FanSevenNativeAudit.lean) checks
+eighteen roots and 27,792 declarations. It excludes auxiliary cone data
+and the earlier collar-entry repairs, original configuration certificates
+and the complete theorem. Only standard axioms occur. The
+[receipt](../../tools/fourcolor/classical/winn-native-fan-geometry-measurements.json)
+records fresh checks of the five geometry modules totalling 56.695 seconds,
+their source and object hashes, and independent native arm and whole-field
+replays. Run `python3 tools/fourcolor/classical/audit_winn_native_fan_geometry.py`.
+
+The planar smaller quotient, connected retained exterior, strict actual
+dart descent and occurrence-to-model transport remain open. These results
+remove no additional certificate: the complete assembly is **633 / 533 / 32**.
