@@ -1,0 +1,328 @@
+{
+  "alpha": 4,
+  "rho": 0.015625,
+  "colors": 3,
+  "source": "one fine (0,1) plaquette, one half of the squared Maxwell curl per color",
+  "exact_mode": {
+    "momentum": [
+      "0",
+      "pi",
+      "0",
+      "0"
+    ],
+    "fine_plaquette": [
+      0,
+      1
+    ],
+    "fine_origin": [
+      0,
+      1,
+      0,
+      0
+    ],
+    "exact_source_row": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "1",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    "exact_conditional_source_response": [
+      "1/3",
+      "0",
+      "0",
+      "0"
+    ],
+    "exact_source_column": [
+      "-23/210",
+      "0",
+      "0",
+      "0",
+      "-23/210",
+      "0",
+      "0",
+      "-2/15",
+      "0",
+      "0",
+      "0",
+      "0",
+      "-437/1680",
+      "-23/210",
+      "-293/1680",
+      "0",
+      "0",
+      "-23/210",
+      "-293/1680",
+      "0",
+      "-2/15",
+      "-269/1680",
+      "0",
+      "0",
+      "23/120",
+      "47/280",
+      "0",
+      "0",
+      "0",
+      "47/280",
+      "0",
+      "0",
+      "19/120",
+      "0",
+      "0",
+      "0",
+      "23/120",
+      "437/1680",
+      "47/280",
+      "293/1680",
+      "0",
+      "0",
+      "47/280",
+      "293/1680",
+      "0",
+      "19/120",
+      "269/1680",
+      "0",
+      "0"
+    ],
+    "exact_linear_system_residual": "0",
+    "energy_normalization": "mode energies are per coarse cell; selected fine-plaquette energy is for one plaquette",
+    "fine_Wilson_mode_energy": "4/9",
+    "kernel_mode_energy": "8/9",
+    "generated_mode_energy": "4/3",
+    "single_plaquette_mode_energy": "1/18",
+    "single_plaquette_to_generated_energy_ratio": "1/24",
+    "conditional_mode_mean_for_unit_coarse_profile": "1/3",
+    "normalized_minimum_shift_lower_coefficient": "1/288",
+    "matrix_description": "H=C* C+4 Q* Q in 49 rooted coordinates; Hx=C_T*, response=4Qx"
+  },
+  "exact_vs_existing_symbol_residual": 2.220446049250313e-16,
+  "minimum_shift_over_rho_beta_generated_energy_upper": "8/189",
+  "retained_family": "V0(x)=exp(I a (-1)^x1), other links1, a=p/(4 sqrt beta), even side. Every coarse plaquette chord<=theta/2, theta=p/sqrt beta.",
+  "rate_scope": "rho is an independent Gaussian diagnostic tilt, not the frozen nonlinear source calibration.",
+  "rows": [
+    {
+      "side": 3,
+      "eliminated_coordinates": 3969,
+      "one_color_source_variance_times_beta": 0.49427632320089604,
+      "three_color_log_source_after_minimum_shift": 0.011629567320875082,
+      "rank_bound": 0.02362253545220875,
+      "spatial_row_l2": 0.12407883566564928,
+      "imaginary_residual": 4.391410971620805e-17,
+      "shells": [
+        {
+          "radius": 0,
+          "maximum_row_norm": 0.05280111682616155
+        },
+        {
+          "radius": 1,
+          "maximum_row_norm": 0.06253898818363726
+        }
+      ],
+      "tangent_checks": {
+        "ward": 1.5264703172457068e-14,
+        "hermitian": 1.0385634774534963e-16,
+        "min_cholesky_pivot": 0.9157765716273873
+      }
+    },
+    {
+      "side": 4,
+      "eliminated_coordinates": 12544,
+      "one_color_source_variance_times_beta": 0.4943288420694052,
+      "three_color_log_source_after_minimum_shift": 0.011630807812767423,
+      "rank_bound": 0.02362253545220875,
+      "spatial_row_l2": 0.12521242676364447,
+      "imaginary_residual": 1.900113042540596e-17,
+      "shells": [
+        {
+          "radius": 0,
+          "maximum_row_norm": 0.05263817212006269
+        },
+        {
+          "radius": 1,
+          "maximum_row_norm": 0.06347938503151845
+        },
+        {
+          "radius": 2,
+          "maximum_row_norm": 0.0041268940662177594
+        }
+      ],
+      "tangent_checks": {
+        "ward": 1.6519581392998242e-14,
+        "hermitian": 0.0,
+        "min_cholesky_pivot": 0.8514218072442901
+      },
+      "exact_mode_numeric_residual": 5.551115123125783e-17,
+      "direct_minimum_shift_residual": 6.977318028900115e-14,
+      "regular_retained_profiles": [
+        {
+          "beta": 1000000000000.0,
+          "p": 104926.12737801553,
+          "theta": 0.10492612737801553,
+          "maximum_actual_Cartan_coarse_chord": 0.05245704731589012,
+          "log_source_minimum_shift": 601952.5941217126,
+          "log_source_without_subtraction": 601952.6057525204
+        },
+        {
+          "beta": 1e+16,
+          "p": 183291.9858250598,
+          "theta": 0.0018329198582505979,
+          "maximum_actual_Cartan_coarse_chord": 0.000916459897053066,
+          "log_source_minimum_shift": 1836884.9461658183,
+          "log_source_without_subtraction": 1836884.957796626
+        },
+        {
+          "beta": 1e+20,
+          "p": 283374.4189326235,
+          "theta": 2.8337441893262352e-05,
+          "maximum_actual_Cartan_coarse_chord": 1.4168720946512659e-05,
+          "log_source_minimum_shift": 4390523.309945784,
+          "log_source_without_subtraction": 4390523.321576592
+        }
+      ]
+    },
+    {
+      "side": 5,
+      "eliminated_coordinates": 30625,
+      "one_color_source_variance_times_beta": 0.4943330559891545,
+      "three_color_log_source_after_minimum_shift": 0.011630907345292919,
+      "rank_bound": 0.02362253545220875,
+      "spatial_row_l2": 0.1253570577791346,
+      "imaginary_residual": 1.647849316269786e-17,
+      "shells": [
+        {
+          "radius": 0,
+          "maximum_row_norm": 0.05262573631314402
+        },
+        {
+          "radius": 1,
+          "maximum_row_norm": 0.06355052973356662
+        },
+        {
+          "radius": 2,
+          "maximum_row_norm": 0.004397807651510974
+        }
+      ],
+      "tangent_checks": {
+        "ward": 1.3126949530801693e-14,
+        "hermitian": 1.2945112437284075e-16,
+        "min_cholesky_pivot": 0.8739555286187545
+      }
+    },
+    {
+      "side": 6,
+      "eliminated_coordinates": 63504,
+      "one_color_source_variance_times_beta": 0.4943334131354125,
+      "three_color_log_source_after_minimum_shift": 0.011630915781065888,
+      "rank_bound": 0.02362253545220875,
+      "spatial_row_l2": 0.12537443395050182,
+      "imaginary_residual": 1.211985530719417e-17,
+      "shells": [
+        {
+          "radius": 0,
+          "maximum_row_norm": 0.05262478093519278
+        },
+        {
+          "radius": 1,
+          "maximum_row_norm": 0.06355634015096093
+        },
+        {
+          "radius": 2,
+          "maximum_row_norm": 0.004458178197714971
+        },
+        {
+          "radius": 3,
+          "maximum_row_norm": 0.00031592165411681766
+        }
+      ],
+      "tangent_checks": {
+        "ward": 1.6556939513455155e-14,
+        "hermitian": 1.4077063874919058e-16,
+        "min_cholesky_pivot": 0.8514218072442901
+      },
+      "exact_mode_numeric_residual": 5.551115123125783e-17,
+      "direct_minimum_shift_residual": 8.626335323141943e-14,
+      "regular_retained_profiles": [
+        {
+          "beta": 1000000000000.0,
+          "p": 104926.12737801553,
+          "theta": 0.10492612737801553,
+          "maximum_actual_Cartan_coarse_chord": 0.05245704731589012,
+          "log_source_minimum_shift": 601952.6374495791,
+          "log_source_without_subtraction": 601952.6490804949
+        },
+        {
+          "beta": 1e+16,
+          "p": 183291.9858250598,
+          "theta": 0.0018329198582505979,
+          "maximum_actual_Cartan_coarse_chord": 0.000916459897053066,
+          "log_source_minimum_shift": 1836885.0783827174,
+          "log_source_without_subtraction": 1836885.0900136332
+        },
+        {
+          "beta": 1e+20,
+          "p": 283374.4189326235,
+          "theta": 2.8337441893262352e-05,
+          "maximum_actual_Cartan_coarse_chord": 1.4168720946512659e-05,
+          "log_source_minimum_shift": 4390523.625970682,
+          "log_source_without_subtraction": 4390523.637601598
+        }
+      ]
+    }
+  ],
+  "formula": "log E exp(rho beta F_T) = -(3/2)log(1-rho c) + rho beta |C_T m|\u00b2/(2(1-rho c))",
+  "interpretation": "The determinant entropy is bounded by -(3/2)log(1-rho), but the retained minimum shift is a nonzero quadratic source. The Cartan retained family lies within the closed half-radius good plateau and its shift grows like p\u00b2. Retain and match the induced source rather than discard it.",
+  "scope": "Actual full-cell four-dimensional Gaussian tangent only. Finite-volume covariance values are floating point. Rational mode response is exact computation outside Lean. No nonlinear Haar estimate, generated-law source comparison or all-mode retained-source bound is proved.",
+  "source_hashes": {
+    "conditional_source_minimum_diagnostic.py": "429bc2520d5c9c927771aa7a851ecb18e27346aca1332ba7a17a43919baf5535",
+    "averaged_haar_importance.py": "1b20bbc63f36978e60d48d016fa130274471d0620894da3650a719b385775a2a",
+    "averaged_nonlinear_diagnostic.py": "7a505567104a405282648f5b86e3c409b5340cdc052a08292a44bc9e69a66c4d"
+  },
+  "versions": {
+    "numpy": "1.21.5",
+    "sympy": "1.9"
+  }
+}

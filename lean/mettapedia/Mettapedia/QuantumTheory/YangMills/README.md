@@ -2243,6 +2243,29 @@ The primitive input is not identified with a generated action. None of
 these chart estimates supplies the full-complement signed reserve or a
 repeatable nonlinear step.
 
+The [Gaussian source-offset calibration](../../../../../tools/yang-mills/conditional_source_minimum_diagnostic.py)
+and [results](../../../../../tools/yang-mills/conditional_source_minimum_results.json)
+test this matching step in the actual four-dimensional full-cell tangent.
+At momentum `(0,pi,0,0)`, an exact rational 49-coordinate solve gives
+fine-plaquette response `a/3` to the retained direction-zero profile
+`a*(-1)^x1`. Per coarse cell, the fine, kernel and generated mode energies are
+respectively
+`4*a^2/9`, `8*a^2/9` and `4*a^2/3`; the selected fine-plaquette energy is
+`a^2/18`, a fraction `1/24` of the generated mode energy.
+
+For the three-color Gaussian law and a source `0<rho<1`, put
+`c=beta*Var(C_T A)`, `m=E(C_T A)` in the nonzero color. The exact Gaussian
+identity is `log E exp(rho*beta*F_T)=-3*log(1-rho*c)/2
++rho*beta*m^2/(2*(1-rho*c))`. The determinant term has a rank bound, but
+the second term is the actual retained minimum shift. With
+`a=p/(4*sqrt(beta))`, the actual Cartan retained field lies in the closed
+half-radius good plateau and this shift is at least `rho*p^2/288`.
+For this mode it is at most `rho*beta*G_coarse/(24*(1-rho))`, so matching
+the retained source has a positive margin. The rational mode calculation
+is exact computation outside Lean; finite-torus covariance and spatial
+rows are numerical diagnostics. They neither estimate the nonlinear
+Haar source nor complete the all-mode retained-source comparison.
+
 [WilsonReferenceInterfaces.lean](WilsonReferenceInterfaces.lean) controls
 selected-reference sources across a region on the complete SU(2) field
 space. Let `delta=factorDecayRate`, `D_1=pairResponseBudget 1`, and
