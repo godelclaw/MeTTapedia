@@ -1,0 +1,282 @@
+{
+  "status": "SHARED_UNBOUNDED_INNER_HAT_BRANCH_WITH_PHYSICAL_CONSUMERS",
+  "modules": [
+    {
+      "module": "MettapediaFourColor.FanInnerHatRepair",
+      "source_sha256": "c9781169955b1f6f58ec58ce05857888f76d6b9fcf190e71ebc3a1552de2f3a2",
+      "exit_code": 0,
+      "frontend_wall_seconds": 6.134,
+      "olean_bytes": 699032,
+      "olean_sha256": "56b986834b2f1417e777c847b20f4c3f4a68d4da8eb019c1aaff235f99c5ebb8"
+    },
+    {
+      "module": "MettapediaFourColor.FanInnerHatNative",
+      "source_sha256": "430a1d251d2b03eaad481800b58fe3d9621104ecebf11b292d97d67941147433",
+      "exit_code": 0,
+      "frontend_wall_seconds": 7.611,
+      "olean_bytes": 1745440,
+      "olean_sha256": "273001cf362fa55b48e6033280ed612c502b826480b32c3f23a01bd13b605675"
+    },
+    {
+      "module": "MettapediaFourColor.FanInnerHatAudit",
+      "source_sha256": "5260cdb6166f51f2714ea347ca3c94c7266d5ddf3d50d4578d0c7a6502ac773f",
+      "exit_code": 0,
+      "frontend_wall_seconds": 11.28,
+      "olean_bytes": 3376,
+      "olean_sha256": "da6d97891f2edffdf9bc568b13066e6642744a649339bfbea4987e07ed12e289"
+    }
+  ],
+  "native_code_generation": false,
+  "audit": {
+    "generic_roots": 6,
+    "native_roots": 12,
+    "declarations": 20631,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "theorem_scope": "Any number r of extra tail pairs; one whole current exterior with prefix two,one,two,zero,two,three,one, binary two/three tail hats ending three, free tail ports one, ordered complementary separation, and an actual zero/one component containing every nonfirst free port. A common phase changes exactly the colour-two inner hats to three. The full paired fan is reconstructed with the same final exterior. When r is positive and the first inner hat is two, direct extension is impossible.",
+  "interface_ports": "2*r+8; unbounded and retained jointly",
+  "fixed_native_consumers": [
+    {
+      "label": "Nine",
+      "extra_tail_pairs": 1,
+      "hub_degree": 9,
+      "native": {
+        "vertices": 19,
+        "darts": 102,
+        "triangular_faces": 34,
+        "euler": 2,
+        "minimum_degree": 3
+      },
+      "collar": {
+        "vertices": 13,
+        "darts": 66,
+        "triangular_faces": 22,
+        "euler": 2,
+        "minimum_degree": 3
+      },
+      "three_remaining_rim_degrees": [
+        5,
+        5,
+        7
+      ],
+      "prescribed_petal_degrees": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "complete_incoming_exterior": [
+        2,
+        1,
+        2,
+        0,
+        2,
+        3,
+        1,
+        2,
+        1,
+        3,
+        0,
+        3
+      ],
+      "common_zero_one_component": [
+        1,
+        6,
+        8,
+        10
+      ],
+      "physical_history": [
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "root": 7,
+          "component": [
+            7
+          ]
+        }
+      ],
+      "elementary_switches": 1,
+      "complete_final_exterior": [
+        2,
+        1,
+        2,
+        0,
+        2,
+        3,
+        1,
+        3,
+        1,
+        3,
+        0,
+        3
+      ],
+      "complete_native_field": [
+        2,
+        1,
+        2,
+        0,
+        2,
+        3,
+        1,
+        3,
+        1,
+        3,
+        3,
+        1,
+        0,
+        2,
+        0,
+        2,
+        0,
+        0,
+        3
+      ],
+      "same_complete_final_exterior": true,
+      "all_native_edges_proper": true,
+      "domain": "Ordinary spherical occurrence; no minimal-counterexample host is claimed."
+    },
+    {
+      "label": "Eleven",
+      "extra_tail_pairs": 2,
+      "hub_degree": 11,
+      "native": {
+        "vertices": 23,
+        "darts": 126,
+        "triangular_faces": 42,
+        "euler": 2,
+        "minimum_degree": 3
+      },
+      "collar": {
+        "vertices": 15,
+        "darts": 78,
+        "triangular_faces": 26,
+        "euler": 2,
+        "minimum_degree": 3
+      },
+      "three_remaining_rim_degrees": [
+        5,
+        5,
+        7
+      ],
+      "prescribed_petal_degrees": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "complete_incoming_exterior": [
+        2,
+        1,
+        2,
+        0,
+        2,
+        3,
+        1,
+        2,
+        1,
+        2,
+        1,
+        3,
+        0,
+        3
+      ],
+      "common_zero_one_component": [
+        1,
+        6,
+        8,
+        10,
+        12
+      ],
+      "physical_history": [
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "root": 7,
+          "component": [
+            7
+          ]
+        },
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "root": 9,
+          "component": [
+            9
+          ]
+        }
+      ],
+      "elementary_switches": 2,
+      "complete_final_exterior": [
+        2,
+        1,
+        2,
+        0,
+        2,
+        3,
+        1,
+        3,
+        1,
+        3,
+        1,
+        3,
+        0,
+        3
+      ],
+      "complete_native_field": [
+        2,
+        1,
+        2,
+        0,
+        2,
+        3,
+        1,
+        3,
+        1,
+        3,
+        1,
+        3,
+        3,
+        1,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        0,
+        3
+      ],
+      "same_complete_final_exterior": true,
+      "all_native_edges_proper": true,
+      "domain": "Ordinary spherical occurrence; no minimal-counterexample host is claimed."
+    }
+  ],
+  "original_complete_assembly_preserved": {
+    "coverage_entries": 633,
+    "original_certificates": 532,
+    "rules": 32,
+    "matched_artifact_pairs": 85
+  },
+  "new_original_certificate_removals": 0,
+  "new_colouring_tables": false,
+  "source_census": false,
+  "kernel_seconds_saved_credited": 0,
+  "remaining": "The common component is an observed source branch. Full higher-hub source selection, even hub degrees, one-six variants, native higher-hub smaller-map admission and strict dart descent, and compact universal coverage remain open. No oracle or removal is credited."
+}

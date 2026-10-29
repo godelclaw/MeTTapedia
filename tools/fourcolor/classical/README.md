@@ -1,7 +1,15 @@
 # Classical Four Colour sources and compression baseline
 
-The current [skeleton-degree assembly](../../../lean/fourcolor-classical/MettapediaFourColor/SkeletonComplete.lean)
-is unconditional and uses **533 original configuration certificates**.
+The current [fan assembly](../../../lean/fourcolor-classical/MettapediaFourColor/FanComplete.lean)
+is unconditional and uses **532 original configuration certificates**.
+The native degree-seven fan law removes R024 from the preceding skeleton
+assembly, with all 1,677 sole-match inputs closed and all four complete
+endpoints audited. The [receipt](native-fan7-assembly-measurements.json)
+records the exact dependency difference. Coverage remains 633 entries and
+32 rules; higher-degree source selection remains open.
+
+The preceding [skeleton-degree assembly](../../../lean/fourcolor-classical/MettapediaFourColor/SkeletonComplete.lean)
+uses 533 original configuration certificates.
 Ninety-five configurations now share retained base repairs through one
 boundary-triangle law. The fifteen aligned classes contain 247 members and
 retain 152 original certificates; their individual counts are recorded below.
@@ -10,6 +18,8 @@ The existing wheel and four diamond replacements remain. The
 the exact difference from the preserved 628-certificate wheel assembly.
 Coverage remains 633 configurations and 32 rules. Shared reconstruction
 laws are proved; universal coverage by a compact family library remains open.
+
+Earlier construction reports retain their original ledger snapshots below.
 
 The [branching closure receipt](branching-closure-measurements.json) records
 the extension from annuli to independently defined ternary cap trees.
@@ -8616,4 +8626,58 @@ python3 tools/fourcolor/classical/replay_family.py \
     FanTailResetNative FanTailResetAudit
 python3 tools/fourcolor/classical/audit_fan_tail_reset.py \
   --kernel-report lean/fourcolor-classical/.lake/fan-tail-reset/family-results.json
+```
+
+## A common component isolates every inner fan hat
+
+The [inner-hat repair](../../../lean/fourcolor-classical/MettapediaFourColor/FanInnerHatRepair.lean)
+handles another source branch for every number `r` of extra pairs. It uses
+`r + 2` petal pairs and retains all `2*r + 8` ordered boundary ports.
+The fixed prefix is `2,1,2,0,2,3,1`; subsequent free ports are one, and
+the tail hats are two or three, ending in three. The additional premise
+is one actual current zero/one component containing every nonfirst free
+port. This is observed component information, not independently chosen
+boundary possibilities or a universal source-supply assertion.
+
+Each inner hat lies between consecutive free ports in that component.
+Complementary planar separation forces its current two/three component
+to meet the boundary only at that hat. A common phase selects exactly
+the components through colour-two inner hats. It preserves the prefix
+and all free ports, leaves colour-three hats fixed, and makes every tail
+hat three. One joint reconstruction, with hub three, colours every petal
+and retains the entire final exterior. For positive `r`, when the first
+inner hat is two, the initial field cannot extend directly: two adjacent
+petals are forced to the same remaining colour.
+
+The two [native consumers](../../../lean/fourcolor-classical/MettapediaFourColor/FanInnerHatNative.lean)
+are 19- and 23-vertex spherical triangulations with hub degrees nine and
+eleven, six and eight prescribed degree-five petals, and other rim
+degrees 5, 5 and 7. Their actual exterior gate supplies the common
+component. The [independent replay](audit_fan_inner_hat.py) checks one and
+two elementary switches respectively, followed by complete native
+colourings and exact exterior readback. These are ordinary spherical
+occurrences; their global minimum degree is three. No internally
+six-connected minimal-counterexample host is claimed.
+
+The [audit](../../../lean/fourcolor-classical/MettapediaFourColor/FanInnerHatAudit.lean)
+checks six generic and twelve native roots, requiring actual component
+choices, physical histories and whole reconstruction. It excludes original
+configuration certificates, completed Four Colour endpoints, native
+fixture dependencies from the generic law, and the older source strategies.
+The [receipt](fan-inner-hat-measurements.json) records the fresh leaf replay
+and preserved earlier proof artifacts. There is no new colouring table,
+oracle, catalogue removal or credited kernel saving. The current complete
+assembly remains **633 coverage entries / 532 original certificates / 32 rules**.
+Universal higher-fan source selection, even-degree and one-six variants,
+native higher-hub smaller maps and strict descent remain open.
+
+```sh
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --package lean/fourcolor-classical \
+  --output lean/fourcolor-classical/.lake/fan-inner-hat \
+  --library-output lean/fourcolor-classical/.lake/build/lib/lean \
+  --modules FanInnerHatRepair FanInnerHatNative FanInnerHatAudit
+python3 tools/fourcolor/classical/audit_fan_inner_hat.py \
+  --kernel-report lean/fourcolor-classical/.lake/fan-inner-hat/family-results.json
 ```

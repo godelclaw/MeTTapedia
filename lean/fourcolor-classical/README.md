@@ -35,6 +35,19 @@ also replays the failed degree-seven shortcut. This branch supplies no new
 configuration oracle: reaching a finishing branch from every higher-fan
 source, its native smaller map and strict dart descent remain open.
 
+A complementary [inner-hat phase](MettapediaFourColor/FanInnerHatRepair.lean)
+handles a second arbitrary-width branch. One actual exterior component
+through the nonfirst free ports isolates each inner hat at the boundary.
+A shared phase changes precisely the colour-two inner hats to three,
+then reconstructs every petal with the same complete final exterior.
+The incoming field cannot extend directly when its first inner hat is two.
+Two spherical [consumers](MettapediaFourColor/FanInnerHatNative.lean)
+have hub degrees nine and eleven and remaining rim degrees 5, 5 and 7;
+their physical phases use one and two elementary switches respectively.
+The [audit and replay](../../tools/fourcolor/classical/fan-inner-hat-measurements.json)
+exclude original certificates and the completed theorem. Supplying this
+component from every source remains open; the ledger stays **633 / 532 / 32**.
+
 The [facial strip constructor](MettapediaFourColor/FacialStripRouting.lean)
 now supplies complete stars and two-ended hole routing at arbitrary length.
 Each route uses at most one exchange per attachment and at most one more
