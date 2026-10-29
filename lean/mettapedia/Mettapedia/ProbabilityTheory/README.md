@@ -54,6 +54,7 @@ being a slogan and becomes a checked theorem.
 | Gaussian elimination | `GaussianSchurComplement.lean` | positivity and exact product-Lebesgue factorization under Hermitian Schur elimination, including every conditional normalization |
 | Gaussian stationary lifts | `GaussianQuadraticElimination.lean` | exact stationary Schur costs, coercivity and inverse-form bounds; external gauge zero modes are retained |
 | Finite-row Gaussian sources | `GaussianQuadraticSources.lean` | exact real and complex quadratic source integrals, entropy by source-row count, attained moving minima and their equality to differences of coarse Schur forms; no ambient counting-metric gap |
+| Spatial Gaussian sources | `GaussianQuadraticSourceLocality.lean` | weighted rectangular products, exact Woodbury source-space factorization and spatial coefficient budgets for the produced Schur interaction, including diagonal terms |
 | Spatial inverse bounds | `FiniteRangeResolvent.lean` | finite propagation and geometric or exponential inverse decay from actual quadratic bounds, in the Euclidean operator norm; no volume factor |
 | Local Gaussian entropy | `FiniteRangeLogDet.lean` | explicit operator-norm logarithm remainders, finite propagation, log-determinant trace approximations and exponential matrix-logarithm decay; Euclidean operator norm |
 | Event conditioning | `ConditionalMoments.lean` | exact expectation and covariance decompositions, with original event probabilities and conditional-mean terms, including null events |

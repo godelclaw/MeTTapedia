@@ -2296,11 +2296,39 @@ and retained fields. No per-depth source amplification is used. The generic
 real/complex integral and finite-row determinant arguments live in
 [GaussianQuadraticSources.lean](../../ProbabilityTheory/GaussianQuadraticSources.lean).
 
+[WilsonGaussianSourceLocality.lean](WilsonGaussianSourceLocality.lean)
+localizes the produced source in the same fixed spatial norm. Set
+`eta=min(factorDecayRate,conditionalInverseRate)/1024` and
+`D_T=G_0-G_t`, the difference of the actual unsourced and sourced coarse
+precision matrices. Its quadratic form divided by two is the retained
+minimum shift for one real or complex tangent field. The theorem
+`retainedSourceMatrix_frozen_spatial_total` proves
+
+```
+sum(e,f) exp(eta*dist(e,f))*norm(D_T(e,f))
+  <= frozenSourceBudget*t*card(T)
+```
+
+for every volume, prior Gaussian depth, selected set and
+`0<=t<=WilsonKineticResponse.sourceRate`. Both rates and the finite budget
+are fixed before these quantifiers. Every pair is counted, including
+diagonal and overlapping links. The exact identity
+`D_T=16*t*U^*(I-t*C*H^(-1)*C^*)^(-1)*U`,
+with `U=C*H^(-1)*Q^*`, uses the actual conditional precision `H`, selected
+rows `C` and averaging matrix `Q`. The inverse on the selected row space
+has lower precision `1-t`; this avoids repeated per-depth source losses.
+The budget is
+`48*sourceRowBudget(eta)^2*inverseRowBudget^2*blockColumnBudget(eta)^2`
+times `sourcePrecisionInverseBudget`, with each factor defined in the
+module. The factor `48=16*3` counts the three scalar rows per plaquette.
+[WilsonKineticCalibration.lean](WilsonKineticCalibration.lean) shares the
+exact rational bounds on the existing radii and inverse budget with
+[WilsonConditionalReference.lean](WilsonConditionalReference.lean).
+
 These statements concern the full identity-background quadratic reference.
-The retained bound by the whole coarse energy does not itself localize the
-produced source. The actual nonlinear generated remainder, noncentral flat
-background matching, regional reference normalizers and sourced bad-region
-interfaces still have to be paid under the actual generated Haar law.
+The actual nonlinear generated remainder, noncentral flat-background
+matching, regional reference normalizers and sourced bad-region interfaces
+still have to be paid under the actual generated Haar law.
 
 [WilsonActivityBoundary.lean](WilsonActivityBoundary.lean) tests regional
 normalization in the actual original Wilson law on the side-eight torus.
