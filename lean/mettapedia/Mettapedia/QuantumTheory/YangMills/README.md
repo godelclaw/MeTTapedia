@@ -2777,59 +2777,61 @@ priors, chart and regional normalizers, and source-weighted bad regions
 remain application obligations.
 
 [WilsonKernelCompletion.lean](WilsonKernelCompletion.lean) proves the
-pairwise bound for `s>=0` on the nonconvex regular path set, with coefficient
-`4*(s+424)*rho^3`. A fine plaquette bound `0<=epsilon<=1/4096` gives
-`rho=128*sqrt(epsilon)`. The ordered-path L1 occurrence budget is at most
-2056 per fine link, uniformly in volume. The actual rooted Haar section
-preserves the sum of chord differences exactly. Thus, on a root chart of
-radius `r`, the total kernel residual has coordinate Lipschitz coefficient
-`L=2056*4*(s+424)*(128*sqrt(epsilon))^3*exp(r)`.
+pairwise cubic response bound for the actual kernel residual on its
+nonconvex regular path set. Fine plaquette potentials at most
+`0<=epsilon<=1/4096` give path dispersion `rho=128*sqrt(epsilon)`.
+The SU(2) exponential is globally 1-Lipschitz in quaternion chord distance.
+The existing ordered-path L1 overlap bound is 130, before volume.
 
-A bounded continuous completion agrees with that residual on the actual
-fine-regular root chart. Independent root centers, retained fields and
-isometric rotation frames are explicit. On the normalized Gaussian law
-with density proportional to `exp(-R)` relative to the existing real
-Gaussian of precision `beta*H_j`, one completion can be chosen before
-Gaussian depth `j`, retained source mean, selected plaquettes `T` and
-`0<=t<1`. The nonzero-mean comparison keeps the Gaussian minimum, determinant
-and displacement explicit. At zero source offset the entropy
-is at most `9*card(T)*(-log(1-t)/2 + noisePrice(1-t,sqrt(t)*epsilonK*B))`,
-where `epsilonK=L/sqrt(beta)` and `B` is the unchanged response-column
-budget. The global value bound may grow with volume; it cancels from this
-price. The reference precision is the stated identity-background one.
+A single family of continuous gauge-invariant factors is constructed before
+volume, retained fields and source data. Each factor depends on its actual
+ordered-path support, of cardinality at most 160, and is bounded globally
+by `(s/2+424)*(2048*epsilon)^2`. It agrees exactly with the kernel residual
+on fine-regular fields, and on a neighborhood at every strictly regular
+field. For `s>848` and every positive admissible regular radius, any such
+agreeing family has a strictly negative component on the actual side-six
+witness; the factor construction is nonzero.
+
+Their sum in the exact rooted Haar section has coordinate Lipschitz
+coefficient `L=130*4*(s+424)*(128*sqrt(epsilon))^3`, uniformly in all root
+centers, retained fields and independent isometric Lie frames. The
+normalized auxiliary law with density proportional to `exp(-R)` relative
+to the complete identity-background Gaussian of precision `beta*H_j` has
+a source-row comparison with `epsilonK=L/sqrt(beta)`, before Gaussian
+depth, selected plaquettes, source means and tilts. General means retain
+the Gaussian minimum, determinant and displacement. At zero offset the
+price is `9*card(T)*(-log(1-t)/2 + noisePrice(1-t,sqrt(t)*epsilonK*B))`,
+with the unchanged response-column budget `B`. The volume-dependent value
+bound is used for integrability and cancels from this price.
 
 For `s=4*beta_start`, `beta>=1`, `0<=beta_start<=2*beta` and
-`epsilon=p^2/beta`, the response parameter is at most
-`7450694516736*exp(r)*abs(p)^3/beta`. With
-`p=p0*(1+log(beta_start))^2` and `p0>=0`, a finite threshold precedes volume, frames and depth and makes this
-component arbitrarily small throughout
-`beta>=beta_start/2`. This completion is auxiliary outside its agreement
-set; smoothness, locality and gauge invariance there are not asserted.
-The actual generated prior, nonlinear constraint Taylor remainder,
-Haar-chart reconstruction, matched flat kinetic terms and sourced
-regional/bad normalizers are still needed for the full current-law source theorem.
+`epsilon=p^2/beta`, the local response parameter is at most
+`471104225280*abs(p)^3/beta`. A finite uniform starting threshold is proved
+for `p=p0*(1+log(beta_start))^2` and all `beta>=beta_start/2`. The generic
+bounded-completion APIs remain available. Locality and gauge invariance
+hold for the constructed physical factors everywhere; global smoothness
+of their auxiliary extensions is not asserted.
 
 [WilsonHaarCompletion.lean](WilsonHaarCompletion.lean) retains the exact
-coordinate Haar factor. With `C=64*exp(2)`, the vacuum-subtracted negative
+coordinate Haar factor. With `C=64*exp(2)`, its vacuum-subtracted negative
 logarithm has zero first jet at the origin, size at most `C*r^2` and
 Lipschitz coefficient `C*r` on `0<=r<=1`. A radial clipping gives a bounded
 nonnegative continuous one-link completion, preserving locality and all
 isometric rotation frames. On the chart, the actual product Jacobian is
-exactly its value at zero times the exponential of minus the sum of the
-completed costs.
+exactly its value at zero times the exponential of minus the completed
+cost; the vacuum factor is explicit.
 
-The kernel and Haar completions have a common normalized Gaussian source
-comparison with response parameter
-`(L_kernel + C*r)/sqrt(beta)`. The completion is selected before the
-Gaussian depth and source; nonzero source means retain their minimum,
-determinant and displacement costs. At `r=abs(p)/sqrt(beta)<=1`, the
-parameter is at most
-`(7450694516736*exp(1)*abs(p)^3 + C*abs(p))/beta` in the stated thermal
-coupling window. A common finite starting threshold is proved for
-`p=p0*(1+log(beta_start))^2` and all `beta>=beta_start/2`, before volume,
-backgrounds, frames and Gaussian depth. The nonlinear constraint Taylor
-remainder, generated prior, matched flat kinetic data and sourced regional
-normalizers remain outside this auxiliary Gaussian law.
+`exists_local_kernel_haar_comparison` constructs one local gauge-invariant
+kernel factor family before all volumes, Gaussian depths, retained fields,
+root centers, frames, source means and tilts. Its sum with the Haar cost
+has the full normalized Gaussian source comparison, with parameter
+`(L + C*r)/sqrt(beta)`. At `r=abs(p)/sqrt(beta)<=1` the parameter is at most
+`(471104225280*abs(p)^3 + C*abs(p))/beta`. A common starting threshold is
+proved for the whole comparable-coupling window, before the volume and
+depth. These are comparisons under the explicitly declared auxiliary law.
+The generated prior, nonlinear block-constraint and inserted-source Taylor
+remainders, complete matched flat kinetic data, actual nonlinear minimum
+and sourced regional/bad normalizers remain application obligations.
 
 [WilsonCycleResponse.lean](WilsonCycleResponse.lean) proves the ordered
 cycle-response part of the regular dictionary. Diagonal SU(2) adjoint

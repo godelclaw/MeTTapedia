@@ -18,7 +18,13 @@ of the negative completed cost on that ball.
 Adding this factor to the bounded completion of the actual kernel residual
 retains a finite-row source comparison under the explicitly normalized
 auxiliary Gaussian law. General source means keep their Gaussian minimum,
-determinant and displacement. The comparison constants precede volume,
+determinant and displacement. The local-factor construction in `WilsonKernelCompletion` also supplies
+a concrete kernel-plus-Haar completion: its physical kernel factors are
+gauge invariant and retain their ordered-path supports. The local response
+parameter is at most `(471104225280 * abs p ^ 3 + 64 * exp 2 * abs p) / beta`
+in the thermal window. Its outside-chart values remain auxiliary.
+
+The comparison constants precede volume,
 retained fields, root centers, frames and Gaussian depth; the completion
 is chosen before the source.
 
@@ -352,5 +358,151 @@ lemma exists_thermal_combined_window {p₀ δ : ℝ} (hp₀ : 0≤p₀) (hδ : 0
   refine ⟨hh.1,hr,?_⟩
   rw [combinedEpsilon_eq]
   exact (add_le_add hkernel hj).trans_eq (by ring)
+
+open Finset Set MeasureTheory
+open scoped Classical Topology
+open SU2WilsonCoordinates SU2WilsonAveragedRooted StrongCouplingCrossing WilsonDyadicGeometry
+open SU2WilsonAveragedBlock SU2WilsonBlockPilot
+open WilsonKernelCompletion WilsonReferenceSourceComparison
+open Mettapedia.ProbabilityTheory.GaussianQuadraticMoments
+open Mettapedia.ProbabilityTheory.GaussianNonlinearSources
+
+def localCombinedEpsilon (s ε r β : ℝ) : ℝ:=
+  (130*pathLipschitzBudget s ε+64*Real.exp 2*r)/Real.sqrt β
+
+def localKernelHaarCompletion (F : ∀n : ℕ,Link 4 n→C(Field (doubleIndex n),ℝ))
+    (n : ℕ) (V : Field n) (w : RootConfig n) (O : RootIndex n→Vector ≃ₗᵢ[ℝ] Vector)
+    (r : ℝ) (x : Noise n→ℝ) : ℝ:=realLocalCompletion F n V w O x+rootedHaarCompletion n O r x
+
+private lemma localKernelHaarCompletion_data {s ε r : ℝ} (hs : 0≤s) (hr0 : 0≤r) (hr : r≤1)
+    (F : ∀n : ℕ,Link 4 n→C(Field (doubleIndex n),ℝ))
+    (hFb : ∀n l U,|F n l U|≤(s/2+424)*(2048*ε)^2)
+    (hFl : ∀n l U V,|F n l U-F n l V|≤pathLipschitzBudget s ε*
+      (∑b : SU2WilsonAveragedCurvature.PathIndex,‖quaternion (SU2WilsonAveragedPaths.path U l b)-
+        quaternion (SU2WilsonAveragedPaths.path V l b)‖))
+    (n : ℕ) (V : Field n) (w : RootConfig n) (O : RootIndex n→Vector ≃ₗᵢ[ℝ] Vector) :
+    Continuous (localKernelHaarCompletion F n V w O r) ∧
+      (∀x,|localKernelHaarCompletion F n V w O r x|≤
+        (Fintype.card (Link 4 n):ℝ)*((s/2+424)*(2048*ε)^2)+
+        (Fintype.card (RootIndex n):ℝ)*(64*Real.exp 2*r^2)) ∧
+      ∀x y,|localKernelHaarCompletion F n V w O r x-localKernelHaarCompletion F n V w O r y|≤
+        (130*pathLipschitzBudget s ε+64*Real.exp 2*r)*(∑i : Noise n,|x i-y i|) := by
+  refine ⟨(continuous_realLocalCompletion F n V w O).add (continuous_rootedHaarCompletion hr0 hr n O),?_,?_⟩
+  · intro x
+    exact (abs_add_le _ _).trans (add_le_add (realLocalCompletion_bound F hFb n V w O x)
+      (rootedHaarCompletion_bound hr0 hr n O x))
+  · intro x y
+    have he : localKernelHaarCompletion F n V w O r x-localKernelHaarCompletion F n V w O r y=
+        (realLocalCompletion F n V w O x-realLocalCompletion F n V w O y)+
+          (rootedHaarCompletion n O r x-rootedHaarCompletion n O r y):=by unfold localKernelHaarCompletion;ring
+    rw [he]
+    exact (abs_add_le _ _).trans ((add_le_add
+      (totalLocalCompletion_rooted_pairwise (pathLipschitzBudget_nonneg hs ε) F hFl n V w O x y)
+      (rootedHaarCompletion_pairwise hr0 hr n O x y)).trans_eq (by ring))
+
+lemma local_kernel_haar_sources {s ε β r : ℝ} (hs : 0≤s) (hβ : 0<β) (hr0 : 0≤r) (hr : r≤1)
+    (F : ∀n : ℕ,Link 4 n→C(Field (doubleIndex n),ℝ))
+    (hFb : ∀n l U,|F n l U|≤(s/2+424)*(2048*ε)^2)
+    (hFl : ∀n l U V,|F n l U-F n l V|≤pathLipschitzBudget s ε*
+      (∑b : SU2WilsonAveragedCurvature.PathIndex,‖quaternion (SU2WilsonAveragedPaths.path U l b)-
+        quaternion (SU2WilsonAveragedPaths.path V l b)‖))
+    (n j : ℕ) (V : Field n) (w : RootConfig n) (O : RootIndex n→Vector ≃ₗᵢ[ℝ] Vector)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (t : ℝ) (ht : 0≤t) (ht1 : t<1) :
+    (∀m : Noise n→ℝ,
+      |Real.log (∫z,Real.exp (t*β*sourceEnergy3 n j T m z)
+        ∂(realLaw (β • precision n j)).tilted (fun z=>-localKernelHaarCompletion F n V w O r z))-
+        β*sourceMinimumShift n j T t m-Real.log (entropyRatio n j T β t)|≤
+        (130*pathLipschitzBudget s ε+64*Real.exp 2*r)*(∑i,|sourceCenter n j T t m i|)+
+        (9*(T.card:ℝ))*noisePrice (1-t) (Real.sqrt t*(localCombinedEpsilon s ε r β*responseBudget))) ∧
+      Real.log (∫z,Real.exp (t*β*sourceEnergy3 n j T 0 z)
+        ∂(realLaw (β • precision n j)).tilted (fun z=>-localKernelHaarCompletion F n V w O r z))≤
+        (9*(T.card:ℝ))*(-Real.log (1-t)/2+
+          noisePrice (1-t) (Real.sqrt t*(localCombinedEpsilon s ε r β*responseBudget))) := by
+  obtain ⟨hc,hb,hl⟩:=localKernelHaarCompletion_data hs hr0 hr F hFb hFl n V w O
+  have hL : 0≤130*pathLipschitzBudget s ε+64*Real.exp 2*r:=by
+    exact add_nonneg (mul_nonneg (by norm_num) (pathLipschitzBudget_nonneg hs ε)) (by positivity)
+  have hE : 0≤localCombinedEpsilon s ε r β:=div_nonneg hL (Real.sqrt_nonneg _)
+  have heq : localCombinedEpsilon s ε r β*Real.sqrt β=130*pathLipschitzBudget s ε+64*Real.exp 2*r:=
+    div_mul_cancel₀ _ (ne_of_gt (Real.sqrt_pos.mpr hβ))
+  constructor
+  · intro m
+    have hh:=completion_source_comparison n j T hβ ht ht1 hE m
+      (localKernelHaarCompletion F n V w O r) hc.measurable hb
+      (fun x y=>by rw [heq];exact hl x y)
+    simpa only [heq] using hh
+  · apply zero_mean_completion_source_le n j T hβ ht ht1 hE
+      (localKernelHaarCompletion F n V w O r) hc.measurable hb
+    intro x y
+    rw [heq]
+    exact hl x y
+
+lemma localCombinedEpsilon_thermal {β₀ β p : ℝ} (hβ₀ : 0≤β₀) (hβ : 1≤β) (hwindow : β₀≤2*β) :
+    localCombinedEpsilon (4*β₀) (p^2/β) (|p|/Real.sqrt β) β≤
+      ((471104225280:ℝ)*|p|^3+(64*Real.exp 2)*|p|)/β := by
+  have hβpos : 0<β:=by linarith only [hβ]
+  have he : localCombinedEpsilon (4*β₀) (p^2/β) (|p|/Real.sqrt β) β=
+      localEpsilon (4*β₀) (p^2/β) β+64*Real.exp 2*(|p|/Real.sqrt β)/Real.sqrt β:=by
+    unfold localCombinedEpsilon localEpsilon;ring
+  have hh : 64*Real.exp 2*(|p|/Real.sqrt β)/Real.sqrt β=(64*Real.exp 2)*|p|/β:=by
+    calc
+      _=(64*Real.exp 2)*|p|/(Real.sqrt β*Real.sqrt β):=by ring
+      _= _ :=by rw [←pow_two,Real.sq_sqrt hβpos.le]
+  rw [he,hh]
+  exact (add_le_add (localEpsilon_thermal (p:=p) hβ₀ hβ hwindow) le_rfl).trans_eq (by ring)
+
+lemma localCombinedEpsilon_le_combined {s r : ℝ} (hs : 0≤s) (hr0 : 0≤r) (ε β : ℝ) :
+    localCombinedEpsilon s ε r β≤combinedEpsilon s ε r β := by
+  unfold localCombinedEpsilon combinedEpsilon linkLipschitzBudget
+  apply div_le_div_of_nonneg_right _ (Real.sqrt_nonneg _)
+  apply add_le_add _ le_rfl
+  calc
+    _≤2056*pathLipschitzBudget s ε:=mul_le_mul_of_nonneg_right (by norm_num : (130:ℝ)≤2056) (pathLipschitzBudget_nonneg hs ε)
+    _≤(2056*pathLipschitzBudget s ε)*Real.exp r:=
+      (le_mul_of_one_le_right (mul_nonneg (by norm_num) (pathLipschitzBudget_nonneg hs ε)) (Real.one_le_exp hr0))
+
+lemma exists_thermal_local_combined_window {p₀ δ : ℝ} (hp₀ : 0≤p₀) (hδ : 0<δ) :
+    ∃B : ℝ,2≤B ∧ ∀β₀, B≤β₀→∀β,β₀/2≤β→
+      (p₀*(1+Real.log β₀)^2)^2/β≤1/4096 ∧
+      |p₀*(1+Real.log β₀)^2|/Real.sqrt β≤1 ∧
+      localCombinedEpsilon (4*β₀) ((p₀*(1+Real.log β₀)^2)^2/β)
+        (|p₀*(1+Real.log β₀)^2|/Real.sqrt β) β≤δ := by
+  obtain ⟨B,hB,hwindow⟩:=exists_thermal_combined_window hp₀ hδ
+  refine ⟨B,hB,?_⟩
+  intro β₀ hβ₀ β hβ
+  have hh:=hwindow β₀ hβ₀ β hβ
+  have hs : 0≤4*β₀:=by have h2:=hB.trans hβ₀;linarith only [h2]
+  have hr : 0≤|p₀*(1+Real.log β₀)^2|/Real.sqrt β:=div_nonneg (abs_nonneg _) (Real.sqrt_nonneg _)
+  exact ⟨hh.1,hh.2.1,(localCombinedEpsilon_le_combined hs hr _ _).trans hh.2.2⟩
+
+open StrongCouplingCrossing WilsonDyadicGeometry SU2WilsonCoordinates SU2WilsonAveragedBlock SU2WilsonBlockPilot SU2WilsonBlockIntegration
+open SU2WilsonAveragedPaths WilsonFiniteKernelExtraction WilsonKernelCompletion WilsonReferenceSourceComparison
+open SU2WilsonAveragedRooted
+open Mettapedia.ProbabilityTheory.GaussianQuadraticMoments Mettapedia.ProbabilityTheory.GaussianNonlinearSources
+
+lemma exists_local_kernel_haar_comparison {s ε : ℝ} (hs : 0≤s) (hε : 0≤ε) (hε1 : ε≤1/4096) :
+    ∃F : ∀n : ℕ,Link 4 n→C(Field (doubleIndex n),ℝ),
+      (∀n l (G : Site 4 (doubleIndex n)→SU2) U,F n l (gaugeAct G U)=F n l U) ∧
+      (∀n l,WilsonLocalResponse.DependsOn (pathSupport n l) (F n l)) ∧
+      (∀n l U,|F n l U|≤(s/2+424)*(2048*ε)^2) ∧
+      (∀n (U : Field (doubleIndex n)),
+        (∀p : Plaquette 4 (doubleIndex n),potential (holonomy (fun i=>U (linkAt p i)))≤ε)→
+        ∀l : Link 4 n,F n l U=remainder s (mean U l)) ∧
+      ∀ (n j : ℕ) (β r : ℝ), 0 < β → 0 ≤ r → r ≤ 1 → ∀ (V : Field n) (w : RootConfig n)
+        (O : RootIndex n→Vector ≃ₗᵢ[ℝ] Vector) (T : Finset (Plaquette 4 (doubleIndex n))) (t : ℝ),
+        0 ≤ t → t < 1 →
+        (∀m : Noise n→ℝ,
+          |Real.log (∫z,Real.exp (t*β*sourceEnergy3 n j T m z)
+            ∂(realLaw (β • precision n j)).tilted (fun z=>-localKernelHaarCompletion F n V w O r z))-
+            β*sourceMinimumShift n j T t m-Real.log (entropyRatio n j T β t)|≤
+            (130*pathLipschitzBudget s ε+64*Real.exp 2*r)*(∑i,|sourceCenter n j T t m i|)+
+            (9*(T.card:ℝ))*noisePrice (1-t) (Real.sqrt t*(localCombinedEpsilon s ε r β*responseBudget))) ∧
+          Real.log (∫z,Real.exp (t*β*sourceEnergy3 n j T 0 z)
+            ∂(realLaw (β • precision n j)).tilted (fun z=>-localKernelHaarCompletion F n V w O r z))≤
+            (9*(T.card:ℝ))*(-Real.log (1-t)/2+
+              noisePrice (1-t) (Real.sqrt t*(localCombinedEpsilon s ε r β*responseBudget))) := by
+  obtain ⟨F,hgi,hb,he,hl,hsupp⟩:=exists_local_kernel_factors hs hε hε1
+  refine ⟨F,hgi,hsupp,hb,he,?_⟩
+  intro n j β r hβ hr0 hr V w O T t ht ht1
+  exact local_kernel_haar_sources hs hβ hr0 hr F hb hl n j V w O T t ht ht1
 
 end Mettapedia.QuantumTheory.YangMills.WilsonHaarCompletion

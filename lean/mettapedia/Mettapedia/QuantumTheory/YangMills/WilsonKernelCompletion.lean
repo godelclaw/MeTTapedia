@@ -1,35 +1,40 @@
 import Mettapedia.QuantumTheory.YangMills.WilsonFiniteKernelExtraction
 import Mettapedia.Analysis.WeightedLipschitzExtension
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceSourceComparison
+import Mettapedia.QuantumTheory.YangMills.WilsonGaugeAverage
 /-!
 # Bounded completions of the actual averaged-kernel residual
 
 Exact unitary dispersion identities give a pairwise Lipschitz bound for
 `WilsonFiniteKernelExtraction.remainder` on its nonconvex regular set.
-The complete ordered-path occurrence budget is at most 2056 per fine link,
-uniformly in volume. The actual rooted Haar section preserves the sum of
-quaternion chord differences exactly. These facts give a bounded continuous
-completion of the total kernel residual in the actual independent root
-coordinates, with every retained field, root center and independent rotation
-frame allowed. The completion agrees with the original residual on the
-stated regular root chart; it is auxiliary outside that chart.
+The actual rooted Haar section preserves the sum of quaternion chord
+differences exactly. The SU(2) exponential is globally 1-Lipschitz in
+quaternion chord distance, and the existing L1 path-overlap bound is 130.
 
-For the explicitly normalized real Gaussian completion with the existing
-identity-background conditional precision, the zero-offset selected-source
-price has no volume or Gaussian-depth factor. General retained source means
-keep the Gaussian minimum, determinant and displacement explicit. One
-completion is chosen before depth, source mean, source set and tilt. Its response parameter is at most
-`7450694516736 * exp r * |p|^3 / beta` in the indicated thermal window.
-For `p = p0 * (1 + log beta_start)^2`, its uniform smallness threshold can
-be chosen before volume, backgrounds, frames and Gaussian depth.
+One family of continuous gauge-invariant factors is chosen before volume,
+retained fields, root centers, independent isometric Lie frames and source
+data. Every factor retains its actual ordered-path support, of cardinality
+at most 160, even outside its fine-regular agreement set. Its rooted sum
+has response parameter at most `471104225280 * abs p ^ 3 / beta` in the
+thermal window. The family has a strictly negative component on the
+side-six regular witness when `s > 848` and the regular radius is positive.
 
-The global value bound may grow with volume and is used only to justify
-integrability. It does not enter the source price. The extension need not
-be smooth, local or gauge invariant outside its agreement set. This is
-one kernel contribution on a Gaussian reference. The full generated prior,
-nonlinear constraint Taylor remainder, Haar-chart density, matched flat
-kinetic data and sourced regional/bad-sector reconstruction remain explicit
-application obligations; no current-law Haar source bound is inferred.
+For the explicitly normalized auxiliary law obtained by tilting the
+complete identity-background Gaussian, the zero-offset source price has
+no volume or Gaussian-depth factor. General source means retain their
+Gaussian minimum, determinant and displacement. A common smallness
+threshold for `p = p0 * (1 + log beta_start)^2` precedes volume,
+backgrounds, frames and Gaussian depth. Global value bounds are used for
+integrability and cancel from the source price.
+
+The generic bounded-completion APIs are also retained; their extensions
+need not preserve locality or gauge invariance outside the agreement set.
+Global smoothness is not asserted for either completion. The generated
+prior, nonlinear block-constraint and inserted-source Taylor remainders,
+complete matched flat kinetic data and sourced regional/bad normalizers
+remain application obligations. `WilsonHaarCompletion` separately includes
+the exact regular chart Haar factor. No full current-law Haar source bound
+is inferred here.
 -/
 
 noncomputable section
@@ -241,21 +246,12 @@ open SU2WilsonAveragedNormalizerHessian (pathBudget sum_pathBudget_sq_le)
 
 lemma mul_chord_le (u u' v v' : SU2) :
     ‖quaternion (u*v)-quaternion (u'*v')‖≤
-      ‖quaternion u-quaternion u'‖+‖quaternion v-quaternion v'‖ := by
-  have he : quaternion (u*v)-quaternion (u'*v')=
-      (quaternion u-quaternion u')*quaternion v+quaternion u'*(quaternion v-quaternion v'):=by
-    simp only [quaternion_mul]
-    noncomm_ring
-  rw [he]
-  apply (norm_add_le _ _).trans
-  rw [norm_mul,norm_mul,norm_quaternion,norm_quaternion,mul_one,one_mul]
+      ‖quaternion u-quaternion u'‖+‖quaternion v-quaternion v'‖ :=
+  SU2WilsonAveragedFiniteEnergy.norm_quaternion_mul_difference_le u v u' v'
 
 lemma inv_chord (u v : SU2) :
-    ‖quaternion u⁻¹-quaternion v⁻¹‖=‖quaternion u-quaternion v‖ := by
-  have he (u : SU2) : quaternion u⁻¹=star (quaternion u):=by
-    rw [quaternion_inv,Quaternion.inv_def,normSq_quaternion]
-    simp
-  rw [he,he,←star_sub,norm_star]
+    ‖quaternion u⁻¹-quaternion v⁻¹‖=‖quaternion u-quaternion v‖ :=
+  SU2WilsonAveragedFiniteEnergy.norm_quaternion_inv_difference u v
 
 lemma walk_chord_le {n : ℕ} (U V : Field n) (a : Link 4 n → ℝ)
     (hd : ∀e,‖quaternion (U e)-quaternion (V e)‖≤a e) (x : Site 4 n) (ds : List (Fin 4)) :
@@ -372,25 +368,11 @@ lemma sum_pathBudget_basis_le {n : ℕ} (e : Link 4 (doubleIndex n)) :
   rw [hm,mul_one] at hh
   exact (sum_le_sum (fun l _=>sum_le_sum (fun b _=>pathBudget_basis_le_sq l b e))).trans hh
 
-/-- The integer path-incidence coefficients convert the existing quadratic budget to an L1 budget. -/
+/-- The existing sharper L1 estimate implies the compatibility envelope. -/
 lemma sum_pathBudget_le {n : ℕ} (a : Link 4 (doubleIndex n) → ℝ) (ha : ∀e,0≤a e) :
     (∑l : Link 4 n,∑b : PathIndex,pathBudget a l b)≤2056*∑e,a e := by
-  classical
-  calc
-    _=∑l : Link 4 n,∑b : PathIndex,∑e,pathBudget (Pi.single e 1) l b*a e:=by
-      apply sum_congr rfl
-      intro l _
-      apply sum_congr rfl
-      intro b _
-      exact pathBudget_basis l b a
-    _=∑l : Link 4 n,∑e,∑b : PathIndex,pathBudget (Pi.single e 1) l b*a e:=by
-      apply sum_congr rfl
-      intro l _
-      rw [sum_comm]
-    _=∑e,∑l : Link 4 n,∑b : PathIndex,pathBudget (Pi.single e 1) l b*a e:=sum_comm
-    _=∑e,(∑l : Link 4 n,∑b : PathIndex,pathBudget (Pi.single e 1) l b)*a e:=by simp only [sum_mul]
-    _≤∑e,2056*a e:=sum_le_sum (fun e _=>mul_le_mul_of_nonneg_right (sum_pathBudget_basis_le e) (ha e))
-    _= _ :=(mul_sum ..).symm
+  exact (SU2WilsonAveragedFiniteEnergy.sum_pathBudget_le a ha).trans
+    (mul_le_mul_of_nonneg_right (by norm_num : (130:ℝ)≤2056) (sum_nonneg (fun e _=>ha e)))
 
 
 def pathLipschitzBudget (s ε : ℝ) : ℝ:=4*(s+424)*(128*Real.sqrt ε)^3
@@ -437,19 +419,71 @@ lemma total_remainder_pairwise {s ε : ℝ} (hs : 0≤s) (hε : 0≤ε) (hε1 : 
       mul_le_mul_of_nonneg_left (sum_pathBudget_le a (fun _=>norm_nonneg _)) hL
     _= _ :=by unfold linkLipschitzBudget;ring
 
-lemma expChart_chord_le {r : ℝ} {a b : Vector} (ha : ‖a‖≤r) (hb : ‖b‖≤r) :
+lemma quaternion_inner_coordinates (p q : ℍ) :
+    inner ℝ p q=p.re*q.re+inner ℝ (vectorL p) (vectorL q) := by
+  simp [Quaternion.inner_def,Quaternion.re_mul,vectorL,PiLp.inner_apply,Fin.sum_univ_three]
+  ring
+
+lemma inner_quaternion_expChart (a b : Vector) :
+    inner ℝ (quaternion (expChart a)) (quaternion (expChart b))=
+      Real.cos ‖a‖*Real.cos ‖b‖+(Real.sinc ‖a‖*Real.sinc ‖b‖)*inner ℝ a b := by
+  rw [quaternion_inner_coordinates]
+  rw [←scalar_eq_quaternion_re,←scalar_eq_quaternion_re,scalar_expChart,scalar_expChart]
+  change _+inner ℝ (vector (expChart a)) (vector (expChart b))=_
+  rw [vector_expChart,vector_expChart,real_inner_smul_left,real_inner_smul_right]
+  ring
+
+lemma expChart_chord_global (a b : Vector) :
+    ‖quaternion (expChart a)-quaternion (expChart b)‖≤‖a-b‖ := by
+  let r:=‖a‖
+  let s:=‖b‖
+  let k:=Real.sinc r*Real.sinc s
+  have hk : k≤1:=by
+    have hh : |k|≤1:=by
+      rw [show k=Real.sinc r*Real.sinc s from rfl,abs_mul]
+      exact (mul_le_mul (Real.abs_sinc_le_one r) (Real.abs_sinc_le_one s) (abs_nonneg _) (by norm_num)).trans_eq (by ring)
+    exact (le_abs_self _).trans hh
+  have hi : inner ℝ a b≤r*s:=real_inner_le_norm a b
+  have hprod:=mul_nonneg (sub_nonneg.mpr hk) (sub_nonneg.mpr hi)
+  have hsin (x : ℝ) : Real.sinc x*x=Real.sin x:=by
+    by_cases hx : x=0
+    · simp [hx]
+    · rw [Real.sinc_of_ne_zero hx,div_mul_cancel₀ _ hx]
+  have hsinprod : k*r*s=Real.sin r*Real.sin s:=by
+    dsimp only [k]
+    calc
+      _=(Real.sinc r*r)*(Real.sinc s*s):=by ring
+      _=_:=by rw [hsin,hsin]
+  have hcos : 2*(1-Real.cos (r-s))≤(r-s)^2:=by
+    have hh:=Real.cos_two_mul ((r-s)/2)
+    have he : 2*((r-s)/2)=r-s:=by ring
+    rw [he] at hh
+    nlinarith only [Real.sin_sq_le_sq (x:=(r-s)/2),Real.sin_sq_add_cos_sq ((r-s)/2),hh]
+  rw [Real.cos_sub] at hcos
+  have hq : ‖quaternion (expChart a)-quaternion (expChart b)‖^2=
+      2-2*(Real.cos r*Real.cos s+k*inner ℝ a b):=by
+    rw [norm_sub_sq_real,norm_quaternion,norm_quaternion,inner_quaternion_expChart]
+    dsimp [r,s,k]
+    ring
+  have ha : ‖a-b‖^2=r^2-2*inner ℝ a b+s^2:=norm_sub_sq_real a b
+  have hsquare : ‖quaternion (expChart a)-quaternion (expChart b)‖^2≤‖a-b‖^2:=by
+    have he : ‖a-b‖^2-‖quaternion (expChart a)-quaternion (expChart b)‖^2=
+        ((r-s)^2-2*(1-(Real.cos r*Real.cos s+Real.sin r*Real.sin s)))+
+          2*((1-k)*(r*s-inner ℝ a b)):=by
+      rw [hq,ha]
+      linear_combination 2*hsinprod
+    apply sub_nonneg.mp
+    rw [he]
+    exact add_nonneg (sub_nonneg.mpr hcos) (mul_nonneg (by norm_num) hprod)
+  nlinarith only [hsquare,norm_nonneg (quaternion (expChart a)-quaternion (expChart b)),norm_nonneg (a-b)]
+
+/-- The radius envelope follows from the stronger global chord contraction. -/
+lemma expChart_chord_le {r : ℝ} {a b : Vector} (ha : ‖a‖≤r) (_hb : ‖b‖≤r) :
     ‖quaternion (expChart a)-quaternion (expChart b)‖≤Real.exp r*‖a-b‖ := by
-  let f : Vector→ℍ:=fun a=>NormedSpace.exp (imaginary a)
-  have hf : ContDiff ℝ ω f:=contDiff_quaternion_exp.comp imaginaryL.contDiff
-  have hd (x : Vector) (hx : x∈Metric.closedBall 0 r) : ‖fderiv ℝ f x‖≤Real.exp r:=by
-    have hh:=norm_iteratedFDeriv_exp_comp_le imaginaryL norm_imaginaryL_le x 1
-    simp only [norm_iteratedFDeriv_one,imaginaryL_apply,norm_imaginary] at hh
-    exact hh.trans (Real.exp_le_exp.mpr (by simpa only [Metric.mem_closedBall,dist_zero_right] using hx))
-  have hh:=Convex.norm_image_sub_le_of_norm_fderiv_le (fun x _=>hf.differentiable (by simp) x) hd
-    (convex_closedBall (0:Vector) r)
-    (show b∈Metric.closedBall 0 r by simpa only [Metric.mem_closedBall,dist_zero_right] using hb)
-    (show a∈Metric.closedBall 0 r by simpa only [Metric.mem_closedBall,dist_zero_right] using ha)
-  simpa only [quaternion_expChart] using hh
+  have hr : 0≤r:=(norm_nonneg a).trans ha
+  exact (expChart_chord_global a b).trans
+    (by simpa only [one_mul] using mul_le_mul_of_nonneg_right (Real.one_le_exp hr) (norm_nonneg (a-b)))
+
 
 
 lemma total_remainder_bound {s ε : ℝ} (hs : 0≤s) (hε : 0≤ε) (hε1 : ε≤1/4096) {n : ℕ}
@@ -739,5 +773,427 @@ lemma exists_thermal_completion_window {p₀ δ : ℝ} (hp₀ : 0≤p₀) (hδ :
       _=(2*p₀^2)*((1+Real.log β₀)^4/β₀):=by ring
       _≤_:=hh.1.le
   · exact (completionEpsilon_window_bound hp₀ hb0 hβ r).trans hh.2.le
+
+local instance : Measure.IsMulRightInvariant su2Haar:=su2VolumeIsMulRightInvariant
+
+def pathSupport (n : ℕ) (l : Link 4 n) : Finset (Link 4 (doubleIndex n)):=
+  univ.filter (fun e=>∃b : SU2WilsonAveragedCurvature.PathIndex,
+    SU2WilsonAveragedNormalizerHessian.pathBudget (Pi.single e 1) l b≠0)
+
+lemma pathSupport_depends (n : ℕ) (l : Link 4 n) (U V : Field (doubleIndex n))
+    (hUV : ∀e∈pathSupport n l,U e=V e) (b : SU2WilsonAveragedCurvature.PathIndex) :
+    quaternion (path U l b)=quaternion (path V l b) := by
+  let a : Link 4 (doubleIndex n)→ℝ:=fun e=>‖quaternion (U e)-quaternion (V e)‖
+  have hz : SU2WilsonAveragedNormalizerHessian.pathBudget a l b=0:=by
+    rw [pathBudget_basis]
+    apply sum_eq_zero
+    intro e _
+    by_cases he : e∈pathSupport n l
+    · simp [a,hUV e he]
+    · have h0 : SU2WilsonAveragedNormalizerHessian.pathBudget (Pi.single e 1) l b=0:=by
+        by_contra hn
+        exact he (mem_filter.mpr ⟨mem_univ e,⟨b,hn⟩⟩)
+      rw [h0,zero_mul]
+  have hh:=path_chord_le U V a (fun _=>le_rfl) l b
+  rw [hz] at hh
+  exact sub_eq_zero.mp (norm_eq_zero.mp (le_antisymm hh (norm_nonneg _)))
+
+def clipPath (K : ℝ) (g : (SU2WilsonAveragedCurvature.PathIndex→ℍ)→ℝ)
+    (P : SU2WilsonAveragedCurvature.PathIndex→ℍ) : ℝ:=max (-K) (min K (g P))
+
+lemma clipPath_bound {K : ℝ} (hK : 0≤K) (g : (SU2WilsonAveragedCurvature.PathIndex→ℍ)→ℝ)
+    (P : SU2WilsonAveragedCurvature.PathIndex→ℍ) : |clipPath K g P|≤K := by
+  exact abs_le.mpr ⟨le_max_left _ _,max_le (by linarith) (min_le_left _ _)⟩
+
+lemma clipPath_agrees {K : ℝ} (g : (SU2WilsonAveragedCurvature.PathIndex→ℍ)→ℝ)
+    (P : SU2WilsonAveragedCurvature.PathIndex→ℍ) (hP : |g P|≤K) : clipPath K g P=g P := by
+  have hh:=abs_le.mp hP
+  dsimp [clipPath]
+  rw [min_eq_right hh.2,max_eq_right hh.1]
+
+lemma clipPath_difference (K : ℝ) (g : (SU2WilsonAveragedCurvature.PathIndex→ℍ)→ℝ)
+    (P Q : SU2WilsonAveragedCurvature.PathIndex→ℍ) :
+    |clipPath K g P-clipPath K g Q|≤|g P-g Q| := by
+  have hh:=((LipschitzWith.id.const_min K).const_max (-K)).dist_le_mul (g P) (g Q)
+  simpa only [clipPath,Real.dist_eq,NNReal.coe_one,one_mul,id_eq] using hh
+
+@[fun_prop] lemma continuous_clipPath (K : ℝ) (g : (SU2WilsonAveragedCurvature.PathIndex→ℍ)→ℝ)
+    (hg : Continuous g) : Continuous (clipPath K g) := by unfold clipPath;fun_prop
+
+def pathFactor (K : ℝ) (g : (SU2WilsonAveragedCurvature.PathIndex→ℍ)→ℝ) (hg : Continuous g)
+    (n : ℕ) (l : Link 4 n) : C(Field (doubleIndex n),ℝ):=
+  ⟨fun U=>clipPath K g (fun b=>quaternion (path U l b)),(continuous_clipPath K g hg).comp (by fun_prop)⟩
+
+lemma pathFactor_local (K : ℝ) (g : (SU2WilsonAveragedCurvature.PathIndex→ℍ)→ℝ) (hg : Continuous g)
+    (n : ℕ) (l : Link 4 n) : WilsonLocalResponse.DependsOn (pathSupport n l) (pathFactor K g hg n l) := by
+  intro U V hUV
+  change clipPath K g (fun b=>quaternion (path U l b))=clipPath K g (fun b=>quaternion (path V l b))
+  exact congrArg (clipPath K g) (funext (fun b=>pathSupport_depends n l U V hUV b))
+
+lemma path_gauge_chord (n : ℕ) (l : Link 4 n) (b : SU2WilsonAveragedCurvature.PathIndex)
+    (G : Site 4 (doubleIndex n)→SU2) (U V : Field (doubleIndex n)) :
+    ‖quaternion (path (gaugeAct G U) l b)-quaternion (path (gaugeAct G V) l b)‖=
+      ‖quaternion (path U l b)-quaternion (path V l b)‖ := by
+  rw [path_gauge,path_gauge,mul_right_chord]
+  rw [quaternion_mul,quaternion_mul,←mul_sub,norm_mul,norm_quaternion,one_mul]
+
+
+
+lemma pathFactor_average_bound {K : ℝ} (hK : 0≤K)
+    (g : (SU2WilsonAveragedCurvature.PathIndex→ℍ)→ℝ) (hg : Continuous g)
+    (n : ℕ) (l : Link 4 n) (U : Field (doubleIndex n)) :
+    |WilsonGaugeAverage.average su2Haar (pathFactor K g hg n l) U|≤K := by
+  change |∫G : Site 4 (doubleIndex n)→SU2,(pathFactor K g hg n l) (gaugeAct G U) ∂Measure.pi (fun _=>su2Haar)|≤K
+  have hh:=norm_integral_le_of_norm_le_const (μ:=Measure.pi (fun _ : Site 4 (doubleIndex n)=>su2Haar))
+    (f:=fun G=>(pathFactor K g hg n l) (gaugeAct G U)) (C:=K)
+    (ae_of_all _ (fun G=>by simpa only [Real.norm_eq_abs,pathFactor,ContinuousMap.coe_mk] using clipPath_bound hK g (fun b=>quaternion (path (gaugeAct G U) l b))))
+  simpa using hh
+
+lemma pathFactor_average_pairwise {K L : ℝ}
+    (g : (SU2WilsonAveragedCurvature.PathIndex→ℍ)→ℝ) (hg : Continuous g)
+    (hL : ∀P Q,|g P-g Q|≤L*(∑b,‖P b-Q b‖))
+    (n : ℕ) (l : Link 4 n) (U V : Field (doubleIndex n)) :
+    |WilsonGaugeAverage.average su2Haar (pathFactor K g hg n l) U-
+      WilsonGaugeAverage.average su2Haar (pathFactor K g hg n l) V|≤
+      L*(∑b,‖quaternion (path U l b)-quaternion (path V l b)‖) := by
+  let F:=pathFactor K g hg n l
+  have hiU:=WilsonGaugeAverage.integrable_action su2Haar F U
+  have hiV:=WilsonGaugeAverage.integrable_action su2Haar F V
+  have hb (G : Site 4 (doubleIndex n)→SU2) :
+      |F (gaugeAct G U)-F (gaugeAct G V)|≤
+        L*(∑b,‖quaternion (path U l b)-quaternion (path V l b)‖):=by
+    have hh:=(clipPath_difference K g (fun b=>quaternion (path (gaugeAct G U) l b))
+      (fun b=>quaternion (path (gaugeAct G V) l b))).trans (hL _ _)
+    simp only [path_gauge_chord] at hh
+    exact hh
+  change |(∫G,F (gaugeAct G U) ∂Measure.pi (fun _=>su2Haar))-(∫G,F (gaugeAct G V) ∂Measure.pi (fun _=>su2Haar))|≤_
+  rw [←integral_sub hiU hiV]
+  have hh:=norm_integral_le_of_norm_le_const (μ:=Measure.pi (fun _ : Site 4 (doubleIndex n)=>su2Haar))
+    (f:=fun G=>F (gaugeAct G U)-F (gaugeAct G V))
+    (C:=L*(∑b,‖quaternion (path U l b)-quaternion (path V l b)‖))
+    (ae_of_all _ (fun G=>by simpa only [Real.norm_eq_abs] using hb G))
+  simpa using hh
+
+lemma exists_local_kernel_factors {s ε : ℝ} (hs : 0≤s) (hε : 0≤ε) (hε1 : ε≤1/4096) :
+    ∃F : ∀n : ℕ,Link 4 n→C(Field (doubleIndex n),ℝ),
+      (∀n l (G : Site 4 (doubleIndex n)→SU2) U,F n l (gaugeAct G U)=F n l U) ∧
+      (∀n l U,|F n l U|≤(s/2+424)*(2048*ε)^2) ∧
+      (∀n (U : Field (doubleIndex n)),
+        (∀p : Plaquette 4 (doubleIndex n),potential (holonomy (fun i=>U (linkAt p i)))≤ε)→
+        ∀l : Link 4 n,F n l U=remainder s (mean U l)) ∧
+      (∀n l U V,|F n l U-F n l V|≤pathLipschitzBudget s ε*
+        (∑b,‖quaternion (path U l b)-quaternion (path V l b)‖)) ∧
+      ∀n l,WilsonLocalResponse.DependsOn (pathSupport n l) (F n l) := by
+  obtain ⟨g,hg,he,hb,hl⟩:=exists_regular_kernel_completion hs hε hε1
+  let K:=(s/2+424)*(2048*ε)^2
+  have hK : 0≤K:=by dsimp [K];positivity
+  let F : ∀n : ℕ,Link 4 n→C(Field (doubleIndex n),ℝ):=
+    fun n l=>WilsonGaugeAverage.average su2Haar (pathFactor K g hg n l)
+  refine ⟨F,?_,?_,?_,?_,?_⟩
+  · exact fun n l G U=>WilsonGaugeAverage.average_invariant su2Haar _ G U
+  · exact fun n l U=>pathFactor_average_bound hK g hg n l U
+  · intro n U hU l
+    have hG (G : Site 4 (doubleIndex n)→SU2) :
+        ∀p : Plaquette 4 (doubleIndex n),potential (holonomy (fun i=>gaugeAct G U (linkAt p i)))≤ε:=by
+      intro p
+      have hh:=SU2WilsonAssembly.ScaleTwo.plaquetteAction_gauge p G U
+      simp only [SU2WilsonAssembly.ScaleTwo.plaquetteAction_apply] at hh
+      rw [hh]
+      exact hU p
+    have heG (G : Site 4 (doubleIndex n)→SU2) :
+        pathFactor K g hg n l (gaugeAct G U)=remainder s (mean U l):=by
+      change clipPath K g (fun b=>quaternion (path (gaugeAct G U) l b))=_
+      rw [clipPath_agrees g _ (by rw [he n _ (hG G) l];exact remainder_fine_regular hs hε hε1 _ (hG G) l),
+        he n _ (hG G) l,remainder_gauge]
+    change (∫G : Site 4 (doubleIndex n)→SU2,pathFactor K g hg n l (gaugeAct G U) ∂Measure.pi (fun _=>su2Haar))=_
+    simp [heG]
+  · exact fun n l U V=>pathFactor_average_pairwise g hg hl n l U V
+  · exact fun n l=>WilsonGaugeAverage.average_local su2Haar _ _ (pathFactor_local K g hg n l)
+
+
+
+def totalLocalCompletion (F : ∀n : ℕ,Link 4 n→C(Field (doubleIndex n),ℝ)) (n : ℕ)
+    (U : Field (doubleIndex n)) : ℝ:=∑l : Link 4 n,F n l U
+
+lemma totalLocalCompletion_pairwise {L : ℝ} (hL0 : 0≤L)
+    (F : ∀n : ℕ,Link 4 n→C(Field (doubleIndex n),ℝ))
+    (hF : ∀n l U V,|F n l U-F n l V|≤L*
+      (∑b : SU2WilsonAveragedCurvature.PathIndex,‖quaternion (path U l b)-quaternion (path V l b)‖))
+    (n : ℕ) (U V : Field (doubleIndex n)) :
+    |totalLocalCompletion F n U-totalLocalCompletion F n V|≤
+      (130*L)*(∑e : Link 4 (doubleIndex n),‖quaternion (U e)-quaternion (V e)‖) := by
+  let a : Link 4 (doubleIndex n)→ℝ:=fun e=>‖quaternion (U e)-quaternion (V e)‖
+  unfold totalLocalCompletion
+  rw [←sum_sub_distrib]
+  calc
+    _≤∑l : Link 4 n,|F n l U-F n l V|:=abs_sum_le_sum_abs _ _
+    _≤∑l : Link 4 n,L*(∑b : SU2WilsonAveragedCurvature.PathIndex,‖quaternion (path U l b)-quaternion (path V l b)‖):=sum_le_sum (fun l _=>hF n l U V)
+    _=L*(∑l : Link 4 n,∑b : SU2WilsonAveragedCurvature.PathIndex,
+      ‖quaternion (path U l b)-quaternion (path V l b)‖):=(mul_sum ..).symm
+    _≤L*(∑l : Link 4 n,∑b : SU2WilsonAveragedCurvature.PathIndex,
+      SU2WilsonAveragedNormalizerHessian.pathBudget a l b):=
+        mul_le_mul_of_nonneg_left (sum_le_sum (fun l _=>sum_le_sum (fun b _=>
+          path_chord_le U V a (fun _=>le_rfl) l b))) hL0
+    _≤L*(130*∑e,a e):=mul_le_mul_of_nonneg_left
+      (SU2WilsonAveragedFiniteEnergy.sum_pathBudget_le a (fun _=>norm_nonneg _)) hL0
+    _= _ :=by ring
+
+open SU2WilsonAveragedRooted (RootIndex RootConfig)
+open WilsonReferenceSourceComparison (Noise)
+
+@[fun_prop] lemma continuous_relativeRootedChart (n : ℕ) (V : Field n) (w : RootConfig n) :
+    Continuous (relativeRootedChart n V w) := by
+  unfold relativeRootedChart
+  apply (SU2WilsonAveragedRooted.continuous_rootedSection n V).comp
+  fun_prop
+
+lemma totalLocalCompletion_rooted_pairwise {L : ℝ} (hL0 : 0≤L)
+    (F : ∀n : ℕ,Link 4 n→C(Field (doubleIndex n),ℝ))
+    (hF : ∀n l U V,|F n l U-F n l V|≤L*
+      (∑b : SU2WilsonAveragedCurvature.PathIndex,‖quaternion (path U l b)-quaternion (path V l b)‖))
+    (n : ℕ) (V : Field n) (w : RootConfig n) (O : RootIndex n→Vector ≃ₗᵢ[ℝ] Vector)
+    (x y : Noise n→ℝ) :
+    |totalLocalCompletion F n (relativeRootedChart n V w (framedRealTangent n O x))-
+      totalLocalCompletion F n (relativeRootedChart n V w (framedRealTangent n O y))|≤
+      (130*L)*(∑i : Noise n,|x i-y i|) := by
+  have hh:=totalLocalCompletion_pairwise hL0 F hF n
+    (relativeRootedChart n V w (framedRealTangent n O x))
+    (relativeRootedChart n V w (framedRealTangent n O y))
+  change _≤(130*L)*(∑e : Link 4 (doubleIndex n),
+    ‖quaternion (SU2WilsonAveragedRooted.rootedSection n V (fun i=>expChart (framedRealTangent n O x i)*w i) e)-
+      quaternion (SU2WilsonAveragedRooted.rootedSection n V (fun i=>expChart (framedRealTangent n O y i)*w i) e)‖) at hh
+  rw [rootedSection_chord_sum] at hh
+  simp only [mul_right_chord] at hh
+  apply hh.trans
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  exact (sum_le_sum (fun i _=>expChart_chord_global _ _)).trans (framedRealTangent_l1 n O x y)
+
+
+
+def realLocalCompletion (F : ∀n : ℕ,Link 4 n→C(Field (doubleIndex n),ℝ))
+    (n : ℕ) (V : Field n) (w : RootConfig n) (O : RootIndex n→Vector ≃ₗᵢ[ℝ] Vector)
+    (x : Noise n→ℝ) : ℝ:=totalLocalCompletion F n (relativeRootedChart n V w (framedRealTangent n O x))
+
+@[fun_prop] lemma continuous_realLocalCompletion
+    (F : ∀n : ℕ,Link 4 n→C(Field (doubleIndex n),ℝ))
+    (n : ℕ) (V : Field n) (w : RootConfig n) (O : RootIndex n→Vector ≃ₗᵢ[ℝ] Vector) :
+    Continuous (realLocalCompletion F n V w O) := by
+  unfold realLocalCompletion totalLocalCompletion
+  apply continuous_finsetSum
+  intro l _
+  exact (F n l).continuous.comp ((continuous_relativeRootedChart n V w).comp (continuous_framedRealTangent n O))
+
+lemma realLocalCompletion_bound {K : ℝ}
+    (F : ∀n : ℕ,Link 4 n→C(Field (doubleIndex n),ℝ))
+    (hF : ∀n l U,|F n l U|≤K) (n : ℕ) (V : Field n) (w : RootConfig n)
+    (O : RootIndex n→Vector ≃ₗᵢ[ℝ] Vector) (x : Noise n→ℝ) :
+    |realLocalCompletion F n V w O x|≤(Fintype.card (Link 4 n):ℝ)*K := by
+  unfold realLocalCompletion totalLocalCompletion
+  apply (abs_sum_le_sum_abs _ _).trans
+  apply (sum_le_sum (fun l _=>hF n l _)).trans
+  simp only [sum_const,card_univ,nsmul_eq_mul]
+  exact le_rfl
+
+lemma realLocalCompletion_agrees {s ε : ℝ}
+    (F : ∀n : ℕ,Link 4 n→C(Field (doubleIndex n),ℝ))
+    (hF : ∀n (U : Field (doubleIndex n)),
+      (∀p : Plaquette 4 (doubleIndex n),potential (holonomy (fun i=>U (linkAt p i)))≤ε)→
+      ∀l : Link 4 n,F n l U=remainder s (mean U l))
+    (n : ℕ) (V : Field n) (w : RootConfig n) (O : RootIndex n→Vector ≃ₗᵢ[ℝ] Vector)
+    (x : Noise n→ℝ)
+    (hx : ∀p : Plaquette 4 (doubleIndex n),potential (holonomy (fun i=>
+      relativeRootedChart n V w (framedRealTangent n O x) (linkAt p i)))≤ε) :
+    realLocalCompletion F n V w O x=
+      totalRemainder s n (relativeRootedChart n V w (framedRealTangent n O x)) := by
+  unfold realLocalCompletion totalLocalCompletion totalRemainder
+  exact sum_congr rfl (fun l _=>hF n _ hx l)
+
+open Mettapedia.ProbabilityTheory.GaussianQuadraticMoments
+open Mettapedia.ProbabilityTheory.GaussianQuadraticSources
+open Mettapedia.ProbabilityTheory.GaussianNonlinearSources
+
+def localEpsilon (s ε β : ℝ) : ℝ:=130*pathLipschitzBudget s ε/Real.sqrt β
+
+lemma local_source_comparison {s ε β : ℝ} (hs : 0≤s) (hβ : 0<β)
+    (F : ∀n : ℕ,Link 4 n→C(Field (doubleIndex n),ℝ))
+    (hFb : ∀n l U,|F n l U|≤(s/2+424)*(2048*ε)^2)
+    (hFl : ∀n l U V,|F n l U-F n l V|≤pathLipschitzBudget s ε*
+      (∑b : SU2WilsonAveragedCurvature.PathIndex,‖quaternion (path U l b)-quaternion (path V l b)‖))
+    (n j : ℕ) (V : Field n) (w : RootConfig n) (O : RootIndex n→Vector ≃ₗᵢ[ℝ] Vector)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (t : ℝ) (m : Noise n→ℝ) (ht : 0≤t) (ht1 : t<1) :
+    |Real.log (∫z,Real.exp (t*β*WilsonReferenceSourceComparison.sourceEnergy3 n j T m z)
+      ∂(realLaw (β • WilsonReferenceSourceComparison.precision n j)).tilted
+        (fun z=>-realLocalCompletion F n V w O z))-
+      β*WilsonReferenceSourceComparison.sourceMinimumShift n j T t m-
+      Real.log (WilsonReferenceSourceComparison.entropyRatio n j T β t)|≤
+      (130*pathLipschitzBudget s ε)*(∑i,|WilsonReferenceSourceComparison.sourceCenter n j T t m i|)+
+      (9*(T.card:ℝ))*noisePrice (1-t)
+        (Real.sqrt t*(localEpsilon s ε β*WilsonReferenceSourceComparison.responseBudget)) := by
+  have hL : 0≤130*pathLipschitzBudget s ε:=mul_nonneg (by norm_num) (pathLipschitzBudget_nonneg hs ε)
+  have hE : 0≤localEpsilon s ε β:=div_nonneg hL (Real.sqrt_nonneg _)
+  have heq : localEpsilon s ε β*Real.sqrt β=130*pathLipschitzBudget s ε:=
+    div_mul_cancel₀ _ (ne_of_gt (Real.sqrt_pos.mpr hβ))
+  have hh:=WilsonReferenceSourceComparison.completion_source_comparison n j T hβ ht ht1 hE m
+    (realLocalCompletion F n V w O) (continuous_realLocalCompletion F n V w O).measurable
+    (realLocalCompletion_bound F hFb n V w O)
+    (fun x y=>by rw [heq];exact totalLocalCompletion_rooted_pairwise (pathLipschitzBudget_nonneg hs ε) F hFl n V w O x y)
+  simpa only [heq] using hh
+
+lemma local_zero_source_le {s ε β : ℝ} (hs : 0≤s) (hβ : 0<β)
+    (F : ∀n : ℕ,Link 4 n→C(Field (doubleIndex n),ℝ))
+    (hFb : ∀n l U,|F n l U|≤(s/2+424)*(2048*ε)^2)
+    (hFl : ∀n l U V,|F n l U-F n l V|≤pathLipschitzBudget s ε*
+      (∑b : SU2WilsonAveragedCurvature.PathIndex,‖quaternion (path U l b)-quaternion (path V l b)‖))
+    (n j : ℕ) (V : Field n) (w : RootConfig n) (O : RootIndex n→Vector ≃ₗᵢ[ℝ] Vector)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (t : ℝ) (ht : 0≤t) (ht1 : t<1) :
+    Real.log (∫z,Real.exp (t*β*WilsonReferenceSourceComparison.sourceEnergy3 n j T 0 z)
+      ∂(realLaw (β • WilsonReferenceSourceComparison.precision n j)).tilted
+        (fun z=>-realLocalCompletion F n V w O z))≤
+      (9*(T.card:ℝ))*(-Real.log (1-t)/2+
+        noisePrice (1-t) (Real.sqrt t*(localEpsilon s ε β*WilsonReferenceSourceComparison.responseBudget))) := by
+  have hL : 0≤130*pathLipschitzBudget s ε:=mul_nonneg (by norm_num) (pathLipschitzBudget_nonneg hs ε)
+  have hE : 0≤localEpsilon s ε β:=div_nonneg hL (Real.sqrt_nonneg _)
+  have heq : localEpsilon s ε β*Real.sqrt β=130*pathLipschitzBudget s ε:=
+    div_mul_cancel₀ _ (ne_of_gt (Real.sqrt_pos.mpr hβ))
+  apply WilsonReferenceSourceComparison.zero_mean_completion_source_le n j T hβ ht ht1 hE
+    (realLocalCompletion F n V w O) (continuous_realLocalCompletion F n V w O).measurable
+    (realLocalCompletion_bound F hFb n V w O)
+  intro x y
+  rw [heq]
+  exact totalLocalCompletion_rooted_pairwise (pathLipschitzBudget_nonneg hs ε) F hFl n V w O x y
+
+lemma localEpsilon_thermal {β₀ β p : ℝ} (_hβ₀ : 0≤β₀) (hβ : 1≤β) (hwindow : β₀≤2*β) :
+    localEpsilon (4*β₀) (p^2/β) β≤(471104225280:ℝ)*|p|^3/β := by
+  have hβpos : 0<β:=by linarith only [hβ]
+  let u:=Real.sqrt β
+  have hu : 0<u:=Real.sqrt_pos.mpr hβpos
+  have hsq : u^2=β:=Real.sq_sqrt hβpos.le
+  have hc : 4*β₀+424≤432*β:=by linarith only [hwindow,hβ]
+  unfold localEpsilon pathLipschitzBudget
+  rw [Real.sqrt_div (sq_nonneg p) β,Real.sqrt_sq_eq_abs]
+  change 130*(4*(4*β₀+424)*(128*(|p|/u))^3)/u≤_
+  calc
+    _≤130*(4*(432*β)*(128*(|p|/u))^3)/u:=by gcongr
+    _= _ :=by rw [←hsq];field_simp;ring
+
+lemma localEpsilon_le_completion {s : ℝ} (hs : 0≤s) (ε β : ℝ) :
+    localEpsilon s ε β≤completionEpsilon s ε 0 β := by
+  unfold localEpsilon completionEpsilon linkLipschitzBudget
+  rw [Real.exp_zero,mul_one]
+  apply div_le_div_of_nonneg_right _ (Real.sqrt_nonneg _)
+  exact mul_le_mul_of_nonneg_right (by norm_num : (130:ℝ)≤2056) (pathLipschitzBudget_nonneg hs ε)
+
+lemma exists_thermal_local_window {p₀ δ : ℝ} (hp₀ : 0≤p₀) (hδ : 0<δ) :
+    ∃B : ℝ,2≤B ∧ ∀β₀, B≤β₀→∀β,β₀/2≤β→
+      (p₀*(1+Real.log β₀)^2)^2/β≤1/4096 ∧
+      localEpsilon (4*β₀) ((p₀*(1+Real.log β₀)^2)^2/β) β≤δ := by
+  obtain ⟨B,hB,hwindow⟩:=exists_thermal_completion_window hp₀ hδ 0
+  refine ⟨B,hB,?_⟩
+  intro β₀ hβ₀ β hβ
+  have hh:=hwindow β₀ hβ₀ β hβ
+  refine ⟨hh.1,?_⟩
+  have hb0 : 0≤4*β₀:=by have h2:=hB.trans hβ₀;linarith only [h2]
+  exact (localEpsilon_le_completion hb0 _ _).trans hh.2
+
+
+
+private lemma walkSum_nonneg {n : ℕ} (a : Link 4 n→ℝ) (ha : ∀e,0≤a e)
+    (x : Site 4 n) (ds : List (Fin 4)) : 0≤walkSum a x ds := by
+  induction ds generalizing x with
+  | nil=>rfl
+  | cons μ ds ih=>exact add_nonneg (ha _) (ih _)
+
+private lemma pathBudget_nonneg {n : ℕ} (a : Link 4 (doubleIndex n)→ℝ) (ha : ∀e,0≤a e)
+    (l : Link 4 n) (b : SU2WilsonAveragedCurvature.PathIndex) : 0≤pathBudget a l b := by
+  unfold pathBudget
+  exact add_nonneg (add_nonneg (add_nonneg (walkSum_nonneg a ha _ _) (ha _)) (ha _)) (walkSum_nonneg a ha _ _)
+
+private lemma basis_nonneg {n : ℕ} (l : Link 4 n) (b : SU2WilsonAveragedCurvature.PathIndex)
+    (e : Link 4 (doubleIndex n)) : 0≤pathBudget (Pi.single e (1:ℝ)) l b := by
+  apply pathBudget_nonneg
+  intro f
+  simp only [Pi.single_apply]
+  split_ifs <;> norm_num
+
+private lemma basis_one_le {n : ℕ} (l : Link 4 n) (b : SU2WilsonAveragedCurvature.PathIndex)
+    (e : Link 4 (doubleIndex n)) (hne : pathBudget (Pi.single e (1:ℝ)) l b≠0) :
+    (1:ℝ)≤pathBudget (Pi.single e 1) l b := by
+  obtain ⟨z,hz⟩:=pathBudget_basis_integer l b e
+  have h0 : 0≤(z:ℝ):=by rw [←hz];exact basis_nonneg l b e
+  have hn : (z:ℝ)≠0:=by rw [←hz];exact hne
+  have h0Z : 0≤z:=by exact_mod_cast h0
+  have hnZ : z≠0:=by exact_mod_cast hn
+  rw [hz]
+  exact_mod_cast (show 1≤z by omega)
+
+private lemma walkSum_one {n : ℕ} (x : Site 4 n) (ds : List (Fin 4)) :
+    walkSum (fun _ : Link 4 n=>(1:ℝ)) x ds=(ds.length:ℝ) := by
+  induction ds generalizing x with
+  | nil=>simp [walkSum]
+  | cons μ ds ih=>simp only [walkSum,ih,List.length_cons,Nat.cast_add,Nat.cast_one];ring
+
+private lemma pathBudget_one_le {n : ℕ} (l : Link 4 n) (b : SU2WilsonAveragedCurvature.PathIndex) :
+    pathBudget (fun _ : Link 4 (doubleIndex n)=>(1:ℝ)) l b≤10 := by
+  unfold pathBudget
+  rw [walkSum_one,walkSum_one]
+  have hh : ((directions b).length:ℝ)≤4:=by exact_mod_cast SU2WilsonAveragedStability.directions_length b
+  linarith only [hh]
+
+lemma pathSupport_card_le (n : ℕ) (l : Link 4 n) : (pathSupport n l).card≤160 := by
+  have hnonneg (e : Link 4 (doubleIndex n)) :
+      0≤∑b : SU2WilsonAveragedCurvature.PathIndex,pathBudget (Pi.single e (1:ℝ)) l b:=
+    sum_nonneg (fun b _=>basis_nonneg l b e)
+  have hb (b : SU2WilsonAveragedCurvature.PathIndex) :
+      (∑e : Link 4 (doubleIndex n),pathBudget (Pi.single e (1:ℝ)) l b)=
+        pathBudget (fun _ : Link 4 (doubleIndex n)=>(1:ℝ)) l b := by
+    simpa only [mul_one] using (pathBudget_basis l b (fun _=>1)).symm
+  have hcard : ((pathSupport n l).card:ℝ)≤160 := by
+    calc
+      _=∑_e∈pathSupport n l,(1:ℝ):=by simp
+      _≤∑e∈pathSupport n l,∑b : SU2WilsonAveragedCurvature.PathIndex,pathBudget (Pi.single e (1:ℝ)) l b:=by
+        apply sum_le_sum
+        intro e he
+        obtain ⟨b,hb⟩:=(mem_filter.mp he).2
+        exact (basis_one_le l b e hb).trans (single_le_sum (fun b _=>basis_nonneg l b e) (mem_univ b))
+      _≤∑e : Link 4 (doubleIndex n),∑b : SU2WilsonAveragedCurvature.PathIndex,pathBudget (Pi.single e (1:ℝ)) l b:=
+        sum_le_sum_of_subset_of_nonneg (filter_subset _ _) (fun e _ _=>hnonneg e)
+      _=∑b : SU2WilsonAveragedCurvature.PathIndex,∑e : Link 4 (doubleIndex n),pathBudget (Pi.single e (1:ℝ)) l b:=sum_comm
+      _=∑b : SU2WilsonAveragedCurvature.PathIndex,pathBudget (fun _ : Link 4 (doubleIndex n)=>(1:ℝ)) l b:=sum_congr rfl (fun b _=>hb b)
+      _≤∑_b : SU2WilsonAveragedCurvature.PathIndex,(10:ℝ):=sum_le_sum (fun b _=>pathBudget_one_le l b)
+      _=160:=by norm_num [SU2WilsonAveragedCurvature.PathIndex,MaxwellAveragedBlock.Cell]
+  exact_mod_cast hcard
+
+open StrongCouplingCrossing WilsonDyadicGeometry SU2WilsonCoordinates SU2WilsonAveragedBlock SU2WilsonBlockPilot SU2WilsonBlockIntegration
+open SU2WilsonAveragedPaths WilsonFiniteKernelExtraction
+
+lemma local_factors_nonzero {s ε : ℝ} (hs : 848<s) (hε : 0<ε) (hε1 : ε≤1/4096)
+    (F : ∀n : ℕ,Link 4 n→C(Field (doubleIndex n),ℝ))
+    (hF : ∀n (U : Field (doubleIndex n)),
+      (∀p : Plaquette 4 (doubleIndex n),potential (holonomy (fun i=>U (linkAt p i)))≤ε)→
+      ∀l : Link 4 n,F n l U=remainder s (mean U l)) :
+    ∃U : Field (doubleIndex 0),
+      (∀p : Plaquette 4 (doubleIndex 0),potential (holonomy (fun i=>U (linkAt p i)))≤ε) ∧
+      F 0 ((0:Site 4 0),(3:Fin 4)) U<0 := by
+  obtain ⟨U,hU,_hmean,hneg⟩:=nonzero_regular_remainder hs hε hε1
+  refine ⟨U,hU,?_⟩
+  rw [hF 0 U hU]
+  exact hneg
+
+lemma local_factor_eventuallyEq {s ε : ℝ}
+    (F : ∀n : ℕ,Link 4 n→C(Field (doubleIndex n),ℝ))
+    (hF : ∀n (U : Field (doubleIndex n)),
+      (∀p : Plaquette 4 (doubleIndex n),potential (holonomy (fun i=>U (linkAt p i)))≤ε)→
+      ∀l : Link 4 n,F n l U=remainder s (mean U l))
+    (n : ℕ) (U : Field (doubleIndex n))
+    (hU : ∀p : Plaquette 4 (doubleIndex n),potential (holonomy (fun i=>U (linkAt p i)))<ε)
+    (l : Link 4 n) : (F n l : Field (doubleIndex n)→ℝ)=ᶠ[𝓝 U]
+      (fun V=>remainder s (mean V l)) := by
+  have hp (p : Plaquette 4 (doubleIndex n)) : ∀ᶠV : Field (doubleIndex n) in 𝓝 U,
+      potential (holonomy (fun i=>V (linkAt p i)))≤ε:=by
+    have hh : ∀ᶠV : Field (doubleIndex n) in 𝓝 U,SU2WilsonAssembly.ScaleTwo.plaquetteAction p V<ε:=isOpen_lt (SU2WilsonAssembly.ScaleTwo.plaquetteAction p).continuous continuous_const |>.mem_nhds
+      (show SU2WilsonAssembly.ScaleTwo.plaquetteAction p U<ε by simpa only [SU2WilsonAssembly.ScaleTwo.plaquetteAction_apply] using hU p)
+    exact hh.mono (fun V hV=>by simpa only [SU2WilsonAssembly.ScaleTwo.plaquetteAction_apply] using hV.le)
+  filter_upwards [eventually_all.2 hp] with V hV
+  exact hF n V hV l
 
 end Mettapedia.QuantumTheory.YangMills.WilsonKernelCompletion
