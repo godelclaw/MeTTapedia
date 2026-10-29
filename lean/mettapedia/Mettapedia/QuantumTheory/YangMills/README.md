@@ -2094,13 +2094,33 @@ beta >= 256*exp(2)/gamma.
 
 All constants precede volume, retained fields and directions. These
 statements concern the explicitly stated reserve action at its rooted
-reference. Extension to a chart, comparison with the complete generated
-kinetic and winding tensor, the fixed spatial weight and the current-law
-source and regional normalizers remain separate obligations. They do not
+reference. The fixed-chart extension and positive-reference source bounds
+are given below. Comparison with the complete generated kinetic and
+winding tensor, the fixed spatial weight and the current-law source and
+regional normalizers remain separate obligations. These results do not
 prove preservation of the generated-law contract.
 
+[WilsonConditionalReferenceCoercivity.lean](WilsonConditionalReferenceCoercivity.lean) retains the nonnegative Gram
+of the actual nonlocal reference rows and bounds their curvature contacts
+by `54 * pairResponseBudget 3 * (theta + 12*r) * coordinateMass A`.
+For the constructed positive-reference energy, the actual normalized
+kernel and exact Haar chart cost, it chooses positive `positiveRadius`,
+`positiveAngle` and `positiveBetaFloor` before volume, reference index,
+retained fields, chart points and directions. The chart Hessian is at
+least `beta * uniformConditionalRate 4 / 4` times coordinate mass for
+`beta >= positiveBetaFloor`, `4 <= alpha <= 9`, retained chords at most
+`theta <= positiveAngle` and every chart coordinate at most `positiveRadius`.
+Every selected reference insertion with `0 <= t <= 1/64` retains rate
+`beta * uniformConditionalRate 4 / 8` when
+`beta >= 2 * positiveBetaFloor` and `4 <= alpha <= 8`. The exact source
+identity reduces the reference coefficient to `beta*(1-t)`, preserves
+`alpha*beta` and keeps the complementary reference energy. It includes
+the same frozen source rate. The full generated kinetic/winding
+comparison, fixed spatial weight, local sourced normalizers, shifted
+minima and normalized bad-region reconstruction remain separate.
+
 [WilsonConditionalCenter.lean](WilsonConditionalCenter.lean) locates the
-minimum of this actual primitive conditional Hamiltonian uniformly in
+minimum of the primitive Wilson conditional Hamiltonian uniformly in
 volume. The normalized-kernel correction and Haar correction are
 stationary at the reference lift; the remaining force has bound
 `18*beta*theta*sum_i norm(A_i)` for retained chords at most `theta`.
