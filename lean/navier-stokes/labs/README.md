@@ -92181,3 +92181,172 @@ on both domains and the signed physical-history bound remain open.
 ~~~sh
 python3 lean/navier-stokes/labs/sparse_shell_multiplicity.py
 ~~~
+
+## Actual growing records can have zero local angular cost
+
+[`symmetric_record_geometry.py`](symmetric_record_geometry.py) sharpens
+the earlier distinction between stretching and turning. It gives actual
+unforced periodic NS histories on which the global vorticity maximum
+and total enstrophy both increase. At every maximizing material point,
+the physical direction stays fixed and its local angular diffusion is
+exactly zero throughout a common positive interval. The argument uses
+the complete NS equation and uniqueness, not a closed Fourier system.
+The symmetry and interval arguments are analytic; finite identities
+and a global maximum certificate are checked exactly, not newly in Lean.
+
+### A complete field and a global maximum certificate
+
+On the normalized period-2pi torus set
+
+~~~text
+U=(sin y,sin z,sin x),
+N(U)=-(sin z cos y,sin x cos z,sin y cos x),
+u0=A[U+epsilon N(U)], 0<epsilon<1, A>0.
+~~~
+
+N(U) is the complete projected Euler nonlinearity of U; its original
+pressure is zero. Here U+epsilon N(U) is ONE initial datum, not a
+claimed reached state from U. All subsequent parents and pressure
+come from its actual NS evolution.
+
+Write c=(cos x,cos y,cos z), s=(sin x,sin y,sin z), and
+
+~~~text
+c_star=(c3,c1,c2),
+q_star=(c1 c2+s1 s3,c2 c3+s2 s1,c3 c1+s3 s2),
+d_star=(c1 s3-s1 c2,c2 s1-s2 c3,c3 s2-s3 c1).
+omega0/A=-c_star-epsilon q_star.
+~~~
+
+The following exact nonnegative certificate controls the ENTIRE torus:
+
+~~~text
+3(1+epsilon)^2-|omega0/A|^2
+ =(1+epsilon)|s|^2+epsilon(1+epsilon)|d_star|^2
+                                  +epsilon|c_star-q_star|^2. (SRG1)
+~~~
+
+Thus M0=||omega0||infinity=sqrt(3)A(1+epsilon). Its maximizers are
+exactly the four points p with coordinates0 or pi and
+cos(p1)cos(p2)cos(p3)=1. At zero the Hessian of |omega0/A|^2 has
+eigenvalues -2(1+epsilon) on (1,1,1) and
+-2(1+epsilon)(1+3epsilon) on the transverse plane. Every maximum is
+strict and nondegenerate.
+
+### The zero angular cost persists along the actual fluid
+
+The initial velocity is odd under full inversion and equivariant under
+the proper cyclic coordinate rotation C. NS and the canonical pressure
+preserve these symmetries by local uniqueness. In particular
+
+~~~text
+u(t,0)=0, grad omega(t,0)=0,
+omega(t,0) parallel to e=(1,1,1)/sqrt(3),
+S(t,0)e=alpha(t)e,   Hess p(t,0)e parallel to e.          (SRG2)
+~~~
+
+These statements hold on every available smooth prefix; restrict to a
+neighborhood of time0 where the central vorticity is nonzero. With its
+actual physical direction xi, Pi=I-xi tensor xi and q=Pi Sxi,
+
+~~~text
+q(t,0)=0, grad xi(t,0)=0, Delta xi(t,0)=0,
+Pi Hess p(t,0)xi=0,    partial_t xi(t,0)=0.              (SRG3)
+~~~
+
+For the Laplacian, cyclic symmetry makes Delta xi axial, whereas
+xi.Dot Delta xi=-|grad xi|^2=0 makes it orthogonal to that axis.
+Both the magnitude-gradient correction and direction-loss term vanish
+in the local direction equation. Viscous diffusion of the MAGNITUDE
+is retained and need not vanish.
+
+The four peaks remain equivalent by the proper isometries
+x -> D x+p, D=diag(cos p3,cos p1,cos p2). Parity keeps each p critical.
+The strict initial Hessians and the gap away from the four peak
+neighborhoods persist for a short common time. Consequently these same
+four points remain ALL global maxima. This proves a global assertion;
+no smaller selected peak substitutes for the vorticity maximum.
+
+### Genuine growth, including full pressure and positive viscosity
+
+The complete initial spatial integrals and central material rate are
+
+~~~text
+Z0=(3/2)A^2(1+epsilon^2),
+Pal0=(3/2)A^2(1+2epsilon^2),  g0=(3/4)epsilon A^3,
+Zprime0=2g0-2nu Pal0,
+partial_t log|omega(t,0)| at0
+             =A(1-epsilon)-nu(1+2epsilon)/(1+epsilon).   (SRG4)
+~~~
+
+Take epsilon=1/4 and A=16nu. Then
+
+~~~text
+Z0=408nu^2, Pal0=432nu^2, g0=768nu^3,
+Zprime0=672nu^3>0, M0=20sqrt(3)nu,
+partial_t log M at0=54nu/5>0.                          (SRG5)
+~~~
+
+More generally, epsilon=1/4 and EVERY A>9nu pass both strict growth
+tests: Zprime0=(3/8)A^2(A-9nu)>0. The interval may depend on the datum.
+
+Continuity supplies ONE positive interval on which total enstrophy
+increases, the four global maxima remain fixed material points, and
+M(t) increases strictly above M0. Its endpoint is therefore also a
+running global record. SRG3 holds on this entire interval. No numerical
+length for the interval is certified.
+
+The full initial canonical pressure has32 modes; the complete NS
+velocity derivative has54. None is discarded. At zero its axial
+pressure Hessian is (352/3)nu^2, even though its tangential component
+is zero. This example's scalar pressure initially DEPLETES strain;
+no favorable pressure sign is dropped to obtain SRG5.
+
+There is also a positive depletion statement: at epsilon=1/4,
+alpha_prime(0)=-49A^2/48-nu A/2<0. At A=16nu it is
+-(808/3)nu^2. Shrink the SAME interval so alpha decreases while M and Z
+increase. Thus growing vorticity need not mean that its stretching
+mechanism is itself strengthening. The exact central scalar law is
+
+~~~text
+alpha_prime=-alpha^2-(Hess p)_ee+nu(Delta S)_ee.          (SRG6)
+~~~
+
+The scalar pressure and strain diffusion can change without turning
+the direction. Their subsequent signs and their complete history remain
+uncontrolled; SRG6 is not an all-time payment.
+
+### The exact failed payment and the remaining history question
+
+Let the threshold be the original maximum B=M0. For every small t>0,
+
+~~~text
+log(M(t)/B)>0,
+int_0^t (|q|+nu|grad xi|^2)(s,0) ds=0.                 (SRG7)
+~~~
+
+Hence no finite coefficient, even one depending on the full original
+datum, can bound this logarithmic record gain by that peak-local
+angular clock alone. Tangential pressure also supplies zero there.
+An additive initial reserve, a larger datum-fixed threshold, spatial
+direction costs away from the peak and stochastic paths leaving it
+remain available. SRG7 does not identify physical and noisy directions
+or refute the Constantin--Fefferman spatial coherence criterion.
+
+This is ONE finite prepared burst. It proves neither indefinitely
+renewed amplification nor a failure of the full original-data budget.
+Indeed, with the retained kappa0=2^36 Z0/nu^3, its initial physical
+S_phys integrand divided by its positive weight is
+
+~~~text
+nu^3[1104-2^36*408^3]<0.                               (SRG8)
+~~~
+
+The original enstrophy credit pays it. The result excludes a peak-local
+turning explanation of that payment. A full-history proof still needs
+the surrounding scalar strain/pressure, spatial geometry or another
+identified physical mechanism; no new positive critical gain is proved.
+
+~~~sh
+python3 lean/navier-stokes/labs/symmetric_record_geometry.py
+~~~

@@ -280,6 +280,17 @@ Retaining the missing price cancels the proposed norm discount. The local
 PDE transfer is analytic; no new continuation theorem or physical renewal
 payment follows from this audit.
 
+The [symmetric record test](labs/README.md#actual-growing-records-can-have-zero-local-angular-cost)
+gives actual unforced periodic histories with both increasing total
+enstrophy and a growing global vorticity record. At every maximizing
+material point, turning, the direction-gradient loss and tangential
+pressure vanish throughout a positive interval. The stretching rate
+falls on the same interval, retaining actual scalar self-depletion.
+Thus a peak-local
+angular clock alone cannot pay the record gain above the initial maximum.
+The retained original enstrophy credit pays this finite burst; a larger
+full-datum threshold and nonlocal history control remain open.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial
