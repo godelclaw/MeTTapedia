@@ -396,6 +396,18 @@ sign compared with omitting it. These are finite analytic NS episodes,
 with exact source checks; no indefinite renewal or full history price is
 proved. Payment solely from local geometric change is insufficient.
 
+The [global reserve balance](labs/README.md#a-global-reserve-and-the-fine-source-that-remains-unpaid)
+combines the heat-direction action with the paid vorticity entropy and
+kinetic energy. Its nonnegative initial reserve is finite from original
+data. The remaining candidate inequality must pay the complete signed
+fine return at a threshold fixed from those data; that inequality is
+open. An exact periodic example shows why the covariance cannot be
+dropped: smoothing an actual NS history and evolving the smoothed datum
+give opposite initial changes of the same geometric cost, with positive
+viscosity and a threshold above all original vorticity. This is an
+analytic operator comparison with exact spatial enclosures, not a new
+Lean theorem or a payment of the complete fine history.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial

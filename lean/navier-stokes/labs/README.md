@@ -94660,3 +94660,179 @@ symmetry, maximum and PDE interval arguments; none is new Lean proof.
 ~~~sh
 python3 lean/navier-stokes/labs/symmetric_pressure_core.py
 ~~~
+
+
+## A global reserve and the fine source that remains unpaid
+
+The preceding core examples require a global account. This candidate
+combines the [heat-direction action](#a-critical-heat-direction-action-and-its-unpaid-nonlinear-return)
+with the existing [vorticity entropy price](#two-heat-moments-pay-the-coarse-signed-return).
+It introduces no new continuation consumer. Its remaining inequality is
+stated explicitly; neither initial finiteness nor a correct balance pays
+that inequality.
+
+Fix `nu>0`, a prescribed horizon H, and an original `b>=||omega0||_infinity`,
+with `b>0`. Let E denote kinetic energy, Z enstrophy and E0,Z0 their
+original values. Remove the conserved velocity mean on the torus. On R3
+use the stated finite-energy, smooth solenoidal class. Put
+
+```text
+r=sqrt(|omega|^2+b^2), Phi_b=integral(r-b),
+A_b=integral sum_j[|partial_j omega|^2/r
+                              -(omega.partial_j omega)^2/r^3],
+F_b=integral omega.Somega/r.
+```
+
+The subtraction makes Phi finite on R3: `0<=Phi_b<=Z/(2b)`.
+The exact vorticity and kinetic balances give
+
+```text
+Phi_b'+nu A_b=F_b,        E'=-2nu Z,
+|F_b|<=Z/sqrt2,
+integral_0^S A_b<=Z0/(2nu b)+E0/(2sqrt2 nu^2).          (JF1)
+```
+
+The source estimate uses `||S||_2^2=Z/2` and
+`||omega tensor omega/r||_2<=sqrtZ`. This is the already paid Qian
+account. It retains both magnitude and direction diffusion; A_b is not
+only a direction cost.
+
+Keep the full action `V_b=integral_0^infinity Q_b(curl H_s u)ds` and its
+complete physical return R. Fix `sigma=log(2)/nu` once from the prescribed
+parameters, and split `R=R_fine+R_coarse` at sigma. All returns use
+`H_s curl N(u)`, including the internally generated covariance. For a
+candidate fixed domain constant C, set
+
+```text
+c=C E0^(1/3)b^(2/3)/nu^2,
+J(u)=V_b(u)+c Phi_b(u)+c E(u)/(2sqrt2 nu)>=0.
+```
+
+Its initial value has the finite original bound
+
+```text
+J0<=(E0 Z0/(2nu^3))^(1/3)+c Z0/(2b)+c E0/(2sqrt2 nu).
+```
+
+Combining the actual equations, without estimating the signed fine source,
+gives
+
+```text
+J'+Q_b=R_fine+R_coarse-c nu A_b+c(F_b-Z/sqrt2).         (JF2)
+```
+
+The last bracket is nonpositive. Thus the one candidate estimate
+
+```text
+integral_0^S R_fine <= (C/nu)E0^(1/3)b^(2/3)
+                                      integral_0^S A_b (JF3)
+```
+
+for EVERY same-datum prefix `0<S<=H` would imply
+`J(u(S))+integral_0^S Q_b<=J0+B_coarse_signed`. The already established
+coarse signed price and continuation criterion would then give the
+original enstrophy cap and the existing whole-space and periodic
+continuation endpoints.
+
+**JF3 is open.** No finite C establishing it is claimed. The earlier
+counterexample with b far below the prepared vorticity does not settle
+this original-threshold version. A finite allowance from further original
+resources remains a possible repair. Replacing b by the current maximum,
+assuming the future stays below b, or restarting the account would change
+the assertion. The coefficients remain fixed when histories compose.
+
+The required gain is substantial. A hypothetical localized NS-scale event
+of radius `lambda^(-1)` and vorticity `lambda^2` can have order-one critical
+action over duration `lambda^(-2)`, while its entropy cost is only of order
+`lambda^(-1)`. A fixed original coefficient needs extra depletion or a
+larger global cost, by a factor of order `lambda=Omega^(1/2)`. This is a
+scaling audit, not a constructed NS singularity. Energy and logarithmic
+gains alone do not supply it.
+
+For a forced or modified equation, JF2 acquires the caloric force return,
+`c integral omega.curl F/r`, and `c integral u.F/(sqrt2 nu)`.
+The last energy-work term does not control the other two. Actual parents
+are part of the genuine N; they cannot be replaced by an independent
+control while claiming the same balance.
+
+### Smoothing and NS evolution can give opposite cost changes
+
+[`joint_fine_source.py`](joint_fine_source.py) provides an exact test of
+one tempting simplification: replacing the full filtered source by the
+NS source of the filtered state. The earlier covariance test already
+proved positive work. Here the covariance reverses the COMPLETE source
+sign at a heat age inside the fine window, with a threshold above the
+entire original vorticity.
+
+Use the preceding full cyclic parent family `u0=A(U+V)`, with its complete
+quadratic parent interaction. Set `b=7A` and
+`s*=log(4/3)/nu<sigma`. This is a valid original threshold: the parent
+curl has components `-2g'` for `g=sin^5`, and
+`|g'|<=16/(5sqrt5)`, so `||curl(U+V)||_infinity<4sqrt3<7`.
+The scalar bound follows from
+
+```text
+256/3125-x^4(1-x)
+ =(x-4/5)^2(x^3+3x^2/5+8x/25+16/125),  x>=0.
+```
+
+At unit amplitude, let
+
+```text
+H_*=exp(nu s* Delta),
+w=curl H_* (U+V),
+eta_full=H_* curl N(U+V),
+eta_res=curl N(H_* (U+V)),
+chi=eta_full-eta_res=-curl div tau_s*.
+```
+
+The stress is the SAME Gaussian covariance of the full original datum.
+Exact spatial moments give these outward bounds for `D D_7(w)[eta]`:
+
+| Direction eta | Lower bound | Upper bound |
+| --- | ---: | ---: |
+| Complete filtered source | 0.00255300 | 0.00255321 |
+| Resolved NS source | -0.00585941 | -0.00585921 |
+| Actual covariance chi | 0.00841233 | 0.00841251 |
+| Delta w | -0.29639609 | -0.29639514 |
+
+These are rational decimal endpoints, not floating-point decisions.
+The denominator `49+|w|^2` is retained exactly. The uniform bound
+`|w|^2<13/2` allows expansion about `209/4`, with ratio `13/209<1/16`.
+Both reciprocal series are retained through degree four, with their full
+uniform tails. Exact Parseval and Cauchy bound the remaining spatial
+integrals. Also `D_7(w)>1/25`, so Q has the same directional sign.
+All initial velocity, pressure and nonlinear modes remain; none is
+truncated. The future Fourier support is not assumed to close.
+
+For actual smooth unforced U_A starting at `A(U+V)`, the initial derivative
+of `D_(7A)(curl H_* U_A(t))` is
+
+```text
+A^3 d_full+nu A^2 d_diffusion.
+```
+
+The bounds make it positive for `A>117nu`. By contrast, the actual
+unforced solution starting at `H_* [A(U+V)]` has initial cost derivative
+`A^3 d_res+nu A^2 d_diffusion<0`. Local smooth existence and continuity
+preserve the opposite signs on a common positive short interval. No
+numerical interval length or arbitrary horizon is asserted.
+
+Both underlying evolutions are unforced NS histories. The first filtered
+field is an observation of its full history, with the internal covariance
+force retained; it is not itself asserted to solve unforced NS. Smoothing
+after evolution and evolving the smoothed datum are different operations.
+This is a failure of commutation, not a claim that the heat map is
+noninjective. The effective covariance in the observed equation is
+internally generated by the full fluid.
+
+This test rejects dropping covariance from JF3 or assigning it a free
+favorable sign. A sign at one heat age does not determine the complete
+signed fine integral, J', or repeated renewal. It does not refute a finite
+original-data allowance or establish an unforced singularity. The NS
+interval arguments and JF1--JF2 are analytic; the checker certifies the
+Fourier algebra and rational integral enclosures, not new Lean theorems.
+
+~~~sh
+python3 lean/navier-stokes/labs/joint_fine_source.py
+~~~
