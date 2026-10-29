@@ -386,6 +386,16 @@ geometry. This refutes automatic invariance, while preserving the open
 task of paying complete signed histories. The new identities and interval
 arguments are analytic, with exact source and compatibility checks.
 
+The [symmetry-preserved observation](labs/README.md#pressure-amplification-at-a-symmetry-preserved-observation)
+shows that internal pressure can amplify even while the core's direction,
+strain shape and first spatial derivatives remain exactly preserved.
+One actual periodic example raises its current global cubic maximum;
+another has increasing stretching and reinforcing pressure feedback.
+The complete quadratic parent interaction reverses the latter feedback's
+sign compared with omitting it. These are finite analytic NS episodes,
+with exact source checks; no indefinite renewal or full history price is
+proved. Payment solely from local geometric change is insufficient.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial

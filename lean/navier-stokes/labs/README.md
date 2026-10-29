@@ -94450,3 +94450,213 @@ signed defects along every compatible history is still open.
 ~~~sh
 python3 lean/navier-stokes/labs/compatible_cubic_geometry.py
 ~~~
+
+## Pressure amplification at a symmetry-preserved observation
+
+[`symmetric_pressure_core.py`](symmetric_pressure_core.py) tests the full
+pressure history of the preceding cubic observer. The observation can
+remain geometrically ideal while its pressure input reinforces. At small
+parent amplitude it is also the current global cubic maximum on a short
+actual NS interval. At larger amplitude the stretching rate itself grows.
+The two amplitude regimes are kept distinct.
+
+The earlier [critical-window pressure construction](#critical-window-noise-can-preserve-a-coherent-pressure-input)
+already supplied a fixed-direction whole-space example. Here the new
+calculations identify the complete quadratic parent feedback and the
+current-maximum obstruction for the cubic candidate. No new general claim
+of pressure controllability is needed. The PDE symmetry and interval
+arguments are analytic, not newly Lean-certified.
+
+### Exact geometry along every available smooth prefix
+
+On the normalized `2pi` torus, let
+
+```text
+U=(sin y,sin z,sin x), W=(1,-1,0)sin^5(x+y),
+V=W+P_*W+(P^2)_*W,     P(x,y,z)=(y,z,x),
+u0=A(U+epsilon V),     A>0.
+```
+
+Here `P_*v(x)=P v(P^(-1)x)`. Explicitly the three parent terms have
+polarizations `(1,-1,0),(-1,0,1),(0,1,-1)` and arguments `x+y,x+z,y+z`.
+The velocity is solenoidal, odd, and cyclic equivariant. Orthogonal
+coordinate changes commute with the actual unforced NS equation, its
+canonical pressure and viscosity. Smooth local uniqueness therefore
+preserves these symmetries on every available solution prefix. Checking
+the first Fourier tangent alone would not prove this persistence.
+
+At the origin `u=0`, `B=grad u` commutes with P, and `tr B=0`. Its complete
+matrix form is
+
+```text
+B=[[0,b,c],[c,0,b],[b,c,0]].
+```
+
+Thus its vorticity lies on the fixed diagonal axis, and its strain is
+uniaxial on that same axis. Oddness also makes every first spatial
+derivative of B zero there. Where the core vorticity is nonzero, the
+preceding quantities consequently satisfy, throughout the prefix,
+
+```text
+R=e=grad R=grad omega=grad S=grad xi=0, Q_I=0.            (SPC1)
+```
+
+The observation is a fixed POINT, not an invariant open neighborhood.
+Fields away from it can change shape and feed it. The full pressure Hessian
+commutes with P as well; its deviatoric part is longitudinal, without
+turning the vorticity. Its trace is not assumed to remain zero.
+
+With `f=|omega|`, `alpha=xi.Sxi`, `h=xi.dev(Hess p)xi` and
+`I=f alpha^2+f^3/9`, the exact core equations are
+
+```text
+f' = alpha f + nu Delta f,
+alpha' = -alpha^2/2-f^2/6-h+nu Delta alpha,
+I' = -2f alpha h+nu Delta I.                            (SPC2)
+```
+
+The direction is constant as long as its sign does not cross zero.
+The pressure and Laplacians in SPC2 are observations of the SAME full
+fluid history. They are not independently selectable controls, and the
+core equations do not close the infinite-dimensional NS problem.
+
+### The entire parent-parent pressure matters
+
+Write `p_C` for the full shared U--V pressure and `p_V` for V's self
+pressure. Since `p_U=0`, the canonical pressure is exactly
+`A^2(epsilon p_C+epsilon^2 p_V)`. At the initial origin, exact Fourier
+calculation gives
+
+```text
+h(0)=-A^2 C, C=L epsilon+M epsilon^2,
+L=106176/162565, M=320000/375193,
+1/2<L<1, 0<M<1, L+M>3/2.                              (SPC3)
+```
+
+Both terms are longitudinal. The calculation retains 24 velocity
+wavevectors with 42 component coefficients, all 198 nonlinear wavevectors
+with 438 component coefficients, and 144 pressure wavevectors. Counts of
+component coefficients and distinct wavevectors are different.
+
+The flat parent leaves the origin's velocity jets through order three
+unchanged. Initially `f=sqrt3 A`, `alpha=A`, and
+`Delta f=-f`, `Delta alpha=-alpha`, `Delta I=-3I`. Thus
+
+```text
+f'(0)=sqrt3 A(A-nu),
+alpha'(0)=A^2(C-1)-nu A,
+I'(0)=2sqrt3 A^3(CA-2nu).                              (SPC4)
+```
+
+For `epsilon=1`, all three are positive when `A>2nu`. Omitting the
+quadratic parent-parent term would instead give
+`alpha'(0)=A^2(L-1)-nu A<0`. The omitted interactions would reverse the
+conclusion about the actual strain feedback.
+
+### A current global maximum can amplify without a local shape cost
+
+Now choose `epsilon=1/4096`. The original global maxima remain exactly
+`M0=sqrt3 A` and `sup I0=4sqrt3 A^3/3`. For completeness, with
+`D=sin^2 x+sin^2 y+sin^2 z`, the three parent terms obey
+
+```text
+sum |curl W_j|<=60D, |curl V|^2<=1800D,
+|I(U+epsilon V)-I(U)|<=1320epsilon D,
+|curl(U+epsilon V)|^2
+               <=3-[1-120epsilon-1800epsilon^2]D.       (SPC5)
+```
+
+These use the preceding observer's exact derivative bounds `14,8`,
+`|S_V|<=sum |curl W_j|`, and `f,|S|<=2` along interpolation. AM--GM gives
+the base gap `I(U)<=4sqrt3/3-(4sqrt3/9)D`. The strict inequalities
+`1320epsilon<4/9` and `120epsilon+1800epsilon^2<1` give the claimed
+maxima, attained precisely at the eight sine-lattice corners.
+
+The corner maxima have negative definite Hessians. Odd periodic velocity
+keeps every corner stationary; smooth local bounds preserve strict
+concavity in their small neighborhoods, and the initial gap excludes the
+complement. It remains to compare the corner values. Dividing their
+initial cubic rates by `2sqrt3 A^4`, and suppressing the same viscous term
+`-2nu/A`, their exact rates are
+
+```text
+origin:                  L epsilon+M epsilon^2,
+antipodal corner:        L epsilon-M epsilon^2,
+other six corners:      -L epsilon/3.                 (SPC6)
+```
+
+The origin has the strictly largest rate. Local NS continuity and bounded
+time derivatives therefore give an original short interval on which it
+is the unique current global maximum of I. The gap to the antipodal rate
+is small but strictly positive; no numerical interval length is claimed.
+These bounds are obtained from original local smooth estimates, not an
+assumed future continuation. If `A>4nu/epsilon`, this current maximum
+increases and exceeds its original value. Its vorticity also exceeds M0.
+One may keep the original threshold `b=M0` throughout.
+
+SPC1 holds at that current maximum for the entire interval. Any proposed
+payment of its positive pressure production solely from local turning,
+R, grad R or Q_I, with no allowance or nonlocal information, has a zero
+bill on the proposed paying side. The actual pressure production is
+strictly positive. A nonlocal or full-datum allowance remains possible.
+
+### The pressure input reinforces along the actual evolution
+
+Differentiate the full canonical pressure with
+`u_t=N(u)+nu Delta u`. For each part T the derivative is exactly the
+pressure of `u tensor T+T tensor u`; all projected nonlinear modes remain.
+Differentiating the deviatoric part gives
+
+```text
+h'(0)=A^3 J_N+nu A^2 J_D.                              (SPC7)
+```
+
+The trace of the nonlinear pressure-Hessian derivative is `6-3C` at unit
+amplitude. It must be subtracted. For the small-parent case the raw axial
+nonlinear derivative is positive while J_N is negative; freezing the
+initial zero trace would give the wrong feedback sign.
+
+At `epsilon=1`, exact rational checks give
+
+```text
+-3/5<J_N<-1/2, 13<J_D<14,
+C^2-J_N>11/4, 2C+J_D<17.
+```
+
+Put `P=-2f alpha h`, the complete pressure source in the core cubic law.
+Retaining the viscous changes of both f and alpha yields
+
+```text
+P'(0)=2sqrt3 A^5(C^2-J_N)
+                         -2sqrt3 nu A^4(2C+J_D).       (SPC8)
+```
+
+For `A>32nu`, the actual core has `f',alpha',I',P'>0` and `h'<0` on a
+positive short interval: the pressure becomes more amplifying while the
+geometry in SPC1 stays preserved. No current-global-maximum claim is
+made for this large-parent case.
+
+For `epsilon=1/4096`, exact checks instead give `J_N<-epsilon`,
+`0<J_D<epsilon`, `C^2-J_N>epsilon`, `2C+J_D<3epsilon`.
+Thus the current-maximum example also has reinforcing pressure and
+increasing pressure production. Its alpha initially decreases, so the
+two amplitude regimes cannot be conflated.
+
+Changing epsilon from +1 to -1 reverses this feedback: J_N and J_D become
+positive and P' negative. The two entire initial data are negative common
+half-translates. All quadratic Sobolev norms and both original maxima
+agree between those phases, for every amplitude. The actual future NS
+solutions are not related by velocity sign reversal.
+
+These are finite, actual unforced episodes with decreasing total kinetic
+energy. They do not construct indefinite pressure renewal, an unforced
+singularity, an invariant open core, or the imported forced blowup.
+The result rejects payment solely by local geometric change. It leaves
+the full signed, original-data history price open and motivates measuring
+the surrounding fluid and the full spatially integrated critical action.
+The exact source and scalar checks are separate from the analytic
+symmetry, maximum and PDE interval arguments; none is new Lean proof.
+
+~~~sh
+python3 lean/navier-stokes/labs/symmetric_pressure_core.py
+~~~
