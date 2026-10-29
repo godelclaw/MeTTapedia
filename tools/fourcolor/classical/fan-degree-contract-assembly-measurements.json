@@ -1,0 +1,259 @@
+{
+  "status": "BOUNDED_FAN_DEGREE_COMPLETE_ASSEMBLY_AUDITED",
+  "completed": true,
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "native_code_generation": false,
+  "modules": [
+    {
+      "module": "MettapediaFourColor.FanDegreeContractInputs",
+      "source_sha256": "183e4d34bbec3d100d62001201dd163b9b9864571c1a627e368137b15ed512c7",
+      "exit_code": 0,
+      "frontend_wall_seconds": 91.86,
+      "olean_bytes": 1218952,
+      "olean_sha256": "7f8be193706aa0ba3c34313d4307c5525863b21b629096d38389d32fac50ec00"
+    },
+    {
+      "module": "MettapediaFourColor.FanDegreeContractRepair",
+      "source_sha256": "a23ad76fcac64442f90705df14ae18803c8ce548d3dbecb20df18405c49e83cb",
+      "exit_code": 0,
+      "frontend_wall_seconds": 55.577,
+      "olean_bytes": 603352,
+      "olean_sha256": "640d75494993924280a4ef0a0c11c64697e21d89c6f562e239c9a2c0fe4ba626"
+    },
+    {
+      "module": "MettapediaFourColor.FanDegreeContractAudit",
+      "source_sha256": "a1634f029ca830a35fb2df160852a68973afe90c7d2643cff4952d151e373acd",
+      "exit_code": 0,
+      "frontend_wall_seconds": 6.765,
+      "olean_bytes": 57592,
+      "olean_sha256": "ba87fd5516fbf3f11818b091ef7784057c19cb1e0e0ef8bb91e5bcdc5cf8a0c8"
+    },
+    {
+      "module": "MettapediaFourColor.FanDegreeCatalogueResidual",
+      "source_sha256": "eb1a463cba9e07bb58108f38d919616f92cf6fb9d7f9422fb0f8e02e7f80e4cd",
+      "exit_code": 0,
+      "frontend_wall_seconds": 10.992,
+      "olean_bytes": 518664,
+      "olean_sha256": "ec0025f66145836c1d986df184350d8c1bea3d0ca234798b31bc0df9ec807705"
+    },
+    {
+      "module": "MettapediaFourColor.FanDegreeCatalogueSound",
+      "source_sha256": "a7b1376499af90c466408bae11d7e78fed5d0f3517394c7ec12d1ad17bc986fd",
+      "exit_code": 0,
+      "frontend_wall_seconds": 21.982,
+      "olean_bytes": 1674952,
+      "olean_sha256": "627e259e7b5d69a134266f9ae34535fe1a9c41a3c5a29d52fa01e6e1c9abd0de"
+    },
+    {
+      "module": "MettapediaFourColor.FanDegreeComplete",
+      "source_sha256": "214a11238d835e315eddaba008bd8b2bbfc3cef6c69d0a54d79e8427c38f78c4",
+      "exit_code": 0,
+      "frontend_wall_seconds": 7.934,
+      "olean_bytes": 35344,
+      "olean_sha256": "be0b7948ce177e3707d808149eed4b12549890fe8b671f92ab844293054d8e60"
+    },
+    {
+      "module": "MettapediaFourColor.FanDegreeCompleteAudit",
+      "source_sha256": "48559cacdaf9c91346cbde225c7a5177bd7c2bf556015f8363e6485acea0e444",
+      "exit_code": 0,
+      "frontend_wall_seconds": 57.861,
+      "olean_bytes": 97096,
+      "olean_sha256": "a7798e2f2f7c1a3c069ba411494a05e2ce58da1c262d55f2fe00f200a9739d6d"
+    }
+  ],
+  "audit_script_sha256": "3c10743c3a877d9f416d2f3355eb63b8f90d3f4da4f066d70c94b461c546ac14",
+  "ledger_sha256": "a0dafa923aa9f1a428f4a43159b4659866c152248a003706e058e24d54ec9dbb",
+  "audit": {
+    "structural_roots": 4,
+    "repair_roots": 4,
+    "declarations": 15716,
+    "retained_original_base_slots": [
+      26,
+      327,
+      570,
+      623
+    ],
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "independent_native_geometry": [
+    {
+      "hub_degree": 7,
+      "lower_slot": 24,
+      "retained_upper_slot": 26,
+      "lower_vertices": 13,
+      "upper_vertices": 14,
+      "actual_boundary_triangle": [
+        5,
+        6,
+        11
+      ],
+      "deleted_boundary_edge": [
+        5,
+        6
+      ],
+      "selected_old_edge": [
+        8,
+        10
+      ],
+      "exact_full_graph_isomorphism": true,
+      "reflected_ordered_boundary": true,
+      "same_selected_old_edge": true
+    },
+    {
+      "hub_degree": 8,
+      "lower_slot": 324,
+      "retained_upper_slot": 327,
+      "lower_vertices": 15,
+      "upper_vertices": 16,
+      "actual_boundary_triangle": [
+        6,
+        7,
+        13
+      ],
+      "deleted_boundary_edge": [
+        6,
+        7
+      ],
+      "selected_old_edge": [
+        9,
+        12
+      ],
+      "exact_full_graph_isomorphism": true,
+      "reflected_ordered_boundary": true,
+      "same_selected_old_edge": true
+    },
+    {
+      "hub_degree": 9,
+      "lower_slot": 567,
+      "retained_upper_slot": 570,
+      "lower_vertices": 17,
+      "upper_vertices": 18,
+      "actual_boundary_triangle": [
+        7,
+        8,
+        15
+      ],
+      "deleted_boundary_edge": [
+        7,
+        8
+      ],
+      "selected_old_edge": [
+        10,
+        14
+      ],
+      "exact_full_graph_isomorphism": true,
+      "reflected_ordered_boundary": true,
+      "same_selected_old_edge": true
+    },
+    {
+      "hub_degree": 10,
+      "lower_slot": 622,
+      "retained_upper_slot": 623,
+      "lower_vertices": 19,
+      "upper_vertices": 20,
+      "actual_boundary_triangle": [
+        8,
+        9,
+        17
+      ],
+      "deleted_boundary_edge": [
+        8,
+        9
+      ],
+      "selected_old_edge": [
+        11,
+        16
+      ],
+      "exact_full_graph_isomorphism": true,
+      "reflected_ordered_boundary": true,
+      "same_selected_old_edge": true
+    }
+  ],
+  "complete_endpoint_audits": [
+    {
+      "baseline_original_certificates": 532,
+      "baseline_root": "FourColor.FanComplete.fourColorTheorem",
+      "new_original_roots": [],
+      "removed_original_roots": [
+        "FourColor.Bulk.Cfg323.reducible",
+        "FourColor.Bulk.Cfg566.reducible",
+        "FourColor.Bulk.Cfg621.reducible"
+      ],
+      "retained_original_certificates": 529,
+      "root": "FourColor.FanDegreeComplete.fourColorTheorem",
+      "used_declarations": 221762
+    },
+    {
+      "baseline_original_certificates": 532,
+      "baseline_root": "FourColor.FanComplete.colorable_of_planeDrawing",
+      "new_original_roots": [],
+      "removed_original_roots": [
+        "FourColor.Bulk.Cfg323.reducible",
+        "FourColor.Bulk.Cfg566.reducible",
+        "FourColor.Bulk.Cfg621.reducible"
+      ],
+      "retained_original_certificates": 529,
+      "root": "FourColor.FanDegreeComplete.colorable_of_planeDrawing",
+      "used_declarations": 225226
+    },
+    {
+      "baseline_original_certificates": 532,
+      "baseline_root": "FourColor.FanComplete.supported_source_construction",
+      "new_original_roots": [],
+      "removed_original_roots": [
+        "FourColor.Bulk.Cfg323.reducible",
+        "FourColor.Bulk.Cfg566.reducible",
+        "FourColor.Bulk.Cfg621.reducible"
+      ],
+      "retained_original_certificates": 529,
+      "root": "FourColor.FanDegreeComplete.supported_source_construction",
+      "used_declarations": 219011
+    },
+    {
+      "baseline_original_certificates": 532,
+      "baseline_root": "FourColor.FanComplete.supported_source_sweep",
+      "new_original_roots": [],
+      "removed_original_roots": [
+        "FourColor.Bulk.Cfg323.reducible",
+        "FourColor.Bulk.Cfg566.reducible",
+        "FourColor.Bulk.Cfg621.reducible"
+      ],
+      "retained_original_certificates": 529,
+      "root": "FourColor.FanDegreeComplete.supported_source_sweep",
+      "used_declarations": 218217
+    }
+  ],
+  "preserved_artifacts": {
+    "native-fan7-assembly-measurements.json": 9,
+    "skeleton-degree-assembly-measurements.json": 68,
+    "winn-native-fan-model-measurements.json": 4,
+    "fan-tail-reset-measurements.json": 4,
+    "fan-inner-hat-measurements.json": 3
+  },
+  "preserved_artifact_pairs": 88,
+  "baseline_original_certificates": 532,
+  "retained_original_certificates": 529,
+  "additional_original_certificate_removals": 3,
+  "removed_original_roots": [
+    "FourColor.Bulk.Cfg323.reducible",
+    "FourColor.Bulk.Cfg566.reducible",
+    "FourColor.Bulk.Cfg621.reducible"
+  ],
+  "new_original_roots": [],
+  "original_certificates_removed_since_628": 99,
+  "coverage_entries": 633,
+  "published_rules": 32,
+  "new_colouring_tables": false,
+  "new_repair_schemes": 0,
+  "shared_repair": "BoundaryTriangleContractRepair.descent",
+  "oracle_receipt_sha256": "c1ea745dba256acb3e9dc41421b58e2444ceaa3ca0c26487f0af75b2726752d2",
+  "theorem_scope": "Four exact native fan pairs use the existing boundary-triangle contraction-repair law, preserving the selected interior edge, one whole assignment and ordered joint boundary. Their one-six reference bases remain explicit. R024 already has an independent native proof; the new complete endpoint removes R324, R567 and R622 and preserves that proof.",
+  "replay_scope": "Fresh seven-leaf replay against pinned prepared reference artifacts; the original 633 certificates are not rebuilt from source here. Every earlier skeleton, native fan, model, tail and inner-hat artifact is hash-preserved.",
+  "kernel_seconds_saved_credited": 0,
+  "certificate_bytes_saved_credited": 0,
+  "remaining": "No independent certificate-free higher-fan source strategy, arbitrary degree monotonicity, degree-eleven one-six repair or compact universal coverage is established. The original coverage entries and rules remain."
+}

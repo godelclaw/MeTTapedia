@@ -29,7 +29,7 @@
     "arity9_coverage_checker_obligations_replaced": 87,
     "configuration_certificate_dependencies_replaced_by_boundary_repair": 2,
     "configuration_certificate_dependencies_replaced_by_family_transfer": 2,
-    "configuration_certificate_dependencies_replaced_total": 100,
+    "configuration_certificate_dependencies_replaced_total": 104,
     "uniform_boundary_split_transfer_schemes": 1,
     "uniform_schemes_replacing_multiple_target_certificates": 1,
     "finite_joint_profile_certificate_schemes": 1,
@@ -66,10 +66,12 @@
     "arity11_presentation_olean_bytes_saved": 266160,
     "configuration_certificate_dependencies_replaced_by_native_wheel_law": 1,
     "uniform_native_matched_wheel_repair_schemes": 1,
-    "independent_original_configuration_certificates_retained": 533,
-    "assembly": "FourColor.SkeletonComplete",
-    "configuration_certificate_dependencies_replaced_by_degree_descent": 95,
-    "uniform_contraction_descent_schemes": 1
+    "independent_original_configuration_certificates_retained": 529,
+    "assembly": "FourColor.FanDegreeComplete",
+    "configuration_certificate_dependencies_replaced_by_degree_descent": 98,
+    "uniform_contraction_descent_schemes": 1,
+    "configuration_certificate_dependencies_replaced_by_native_fan_law": 1,
+    "uniform_native_degree_seven_fan_repair_schemes": 1
   },
   "experiments": [
     {
@@ -6739,12 +6741,12 @@
   ],
   "complete_assembly": {
     "consumers": {
-      "assembly": "FourColor.SkeletonComplete.fourColorTheorem",
-      "graph": "FourColor.SkeletonComplete.colorable_of_planeDrawing",
-      "source_construction": "FourColor.SkeletonComplete.supported_source_construction",
-      "source_sweep": "FourColor.SkeletonComplete.supported_source_sweep"
+      "assembly": "FourColor.FanDegreeComplete.fourColorTheorem",
+      "graph": "FourColor.FanDegreeComplete.colorable_of_planeDrawing",
+      "source_construction": "FourColor.FanDegreeComplete.supported_source_construction",
+      "source_sweep": "FourColor.FanDegreeComplete.supported_source_sweep"
     },
-    "measurement": "skeleton-degree-assembly-measurements.json",
+    "measurement": "fan-degree-contract-assembly-measurements.json",
     "configurations_consumed": 633,
     "arity_proofs_consumed": 7,
     "named_shared_hubcaps_consumed": 107,
@@ -6761,7 +6763,7 @@
       "Quot.sound"
     ],
     "joint_diamond_repair_measurement": "diamond-joint-repair-measurements.json",
-    "reference_configuration_certificate_dependencies": 533,
+    "reference_configuration_certificate_dependencies": 529,
     "configuration_boundary_repair_dependencies": 2,
     "superseded_configuration_certificate_dependencies_absent": [
       "FourColor.Bulk.Cfg000",
@@ -6863,7 +6865,11 @@
       "FourColor.Bulk.Cfg479",
       "FourColor.Bulk.Cfg525",
       "FourColor.Bulk.Cfg588",
-      "FourColor.Bulk.Cfg598"
+      "FourColor.Bulk.Cfg598",
+      "FourColor.Bulk.Cfg023",
+      "FourColor.Bulk.Cfg323",
+      "FourColor.Bulk.Cfg566",
+      "FourColor.Bulk.Cfg621"
     ],
     "diamond_boundary_summary_measurement": "diamond-summary-measurements.json",
     "required_summary_dependencies": [
@@ -6919,7 +6925,7 @@
       "FourColor.EvenWheelCarrierPlanar.planar_and_faithful",
       "FourColor.EvenWheelDartCarrier.strict_darts"
     ],
-    "configuration_degree_descent_dependencies": 95,
+    "configuration_degree_descent_dependencies": 98,
     "required_degree_descent_dependencies": [
       "FourColor.SkeletonDegreeRepair.reducible080",
       "FourColor.BoundaryTriangleContractRepair.descent",
@@ -7020,8 +7026,21 @@
       "FourColor.R211DegreeRepair.reducible480",
       "FourColor.R209DegreeRepair.reducible526",
       "FourColor.R150DegreeRepair.reducible589",
-      "FourColor.R150DegreeRepair.reducible599"
-    ]
+      "FourColor.R150DegreeRepair.reducible599",
+      "FourColor.FanDegreeContractRepair.reducible324",
+      "FourColor.FanDegreeContractRepair.reducible567",
+      "FourColor.FanDegreeContractRepair.reducible622"
+    ],
+    "configuration_native_degree_seven_fan_repair_dependencies": 1,
+    "required_native_degree_seven_fan_dependencies": [
+      "FourColor.R024FanRecognition.not_fit",
+      "FourColor.ReferenceFanSevenExclusion.exclude",
+      "FourColor.FanSevenSourceRepair.repair_of_separation",
+      "FourColor.GraphRotationTransport.pull",
+      "FourColor.FanSevenQuotient.strict_darts"
+    ],
+    "native_degree_seven_fan_measurement": "native-fan7-assembly-measurements.json",
+    "fan_degree_contract_measurement": "fan-degree-contract-assembly-measurements.json"
   },
   "near_linear_charge_pruning": {
     "status": "Complete source rules and actual charge semantics, with a uniform necessary condition for flat centres and exact pair balance.",
@@ -12213,5 +12232,73 @@
       "outside_classes_original_certificates_retained": 381,
       "qualification": "This is the demonstrated operation on the 15 supplied large classes, not an exhaustive lower bound over all operations, different contract choices, uncatalogued generators, or the remaining smaller skeletons. Coverage still uses all 633 classical entries and 32 rules."
     }
+  },
+  "native_degree_seven_fan": {
+    "status": "KERNEL_CHECKED_NATIVE_REDUCTION_AND_COMPLETE_ASSEMBLY",
+    "receipt": "native-fan7-assembly-measurements.json",
+    "law": "FourColor.ReferenceFanSevenExclusion.exclude",
+    "domain": "Hub degree seven, four consecutive degree-five neighbours; remaining rim degrees at least five with no upper bound.",
+    "selected_actual_exterior_switches_at_most": 6,
+    "planar_smaller_map_and_strict_original_dart_descent": true,
+    "all_complete_smaller_colourings_reconstruct": true,
+    "removed_original_slot": 24,
+    "sole_match_inputs_closed": 1677,
+    "original_certificate_bases": 0,
+    "new_colouring_tables": 0
+  },
+  "bounded_fan_degree_descent": {
+    "status": "KERNEL_CHECKED_NATIVE_REPAIRS_AND_FOUR_COMPLETE_ENDPOINTS",
+    "receipt": "fan-degree-contract-assembly-measurements.json",
+    "law": "FourColor.BoundaryTriangleContractRepair.descent",
+    "pairs": [
+      {
+        "hub_degree": 7,
+        "lower_slot": 24,
+        "retained_upper_slot": 26
+      },
+      {
+        "hub_degree": 8,
+        "lower_slot": 324,
+        "retained_upper_slot": 327
+      },
+      {
+        "hub_degree": 9,
+        "lower_slot": 567,
+        "retained_upper_slot": 570
+      },
+      {
+        "hub_degree": 10,
+        "lower_slot": 622,
+        "retained_upper_slot": 623
+      }
+    ],
+    "newly_removed_original_slots": [
+      324,
+      567,
+      622
+    ],
+    "sole_match_inputs_closed": {
+      "324": 2,
+      "567": 2,
+      "622": 2
+    },
+    "retained_reference_bases": [
+      26,
+      327,
+      570,
+      623
+    ],
+    "exact_native_contractions_and_reflected_ordered_boundaries": true,
+    "same_complete_assignment_and_joint_exterior": true,
+    "R024_already_counted_in_native_degree_seven_fan": true,
+    "additional_independent_original_certificates_removed": 3,
+    "current_original_certificates": 529,
+    "current_coverage_entries": 633,
+    "current_rules": 32,
+    "new_repair_schemes": 0,
+    "new_colouring_tables": 0,
+    "kernel_seconds_saved_credited": 0,
+    "certificate_bytes_saved_credited": 0,
+    "remaining": "Independent higher-fan source selection, degree-eleven one-six repair and compact universal coverage remain open."
   }
 }

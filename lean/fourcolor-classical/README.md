@@ -1,7 +1,7 @@
 # Classical Four Colour and compositional reconstruction
 
-The current [fan assembly](MettapediaFourColor/FanComplete.lean)
-retains **633 coverage entries / 532 original repair certificates / 32 rules**.
+The current [fan-degree assembly](MettapediaFourColor/FanDegreeComplete.lean)
+retains **633 coverage entries / 529 original repair certificates / 32 rules**.
 One [boundary-triangle contraction-repair law](MettapediaFourColor/BoundaryTriangleContractRepair.lean)
 replaces 95 further original dependencies from the earlier 628-certificate
 assembly. Exact native bridges preserve degrees, ordered boundaries and
@@ -19,8 +19,20 @@ field. The [complete audit](MettapediaFourColor/FanCompleteAudit.lean) checks
 all four endpoints against the preserved 533-certificate skeleton assembly.
 The [receipt](../../tools/fourcolor/classical/native-fan7-assembly-measurements.json)
 also records the independent checker replay: all 1,677 sole-match R024
-inputs close. Higher-degree and one-six fan variants remain open.
-Coverage is unchanged.
+inputs close. This 532-certificate assembly is preserved.
+
+The same [boundary-triangle operation](MettapediaFourColor/FanDegreeContractRepair.lean)
+now transports four retained one-six fan repairs to the corresponding
+pure-five fans at hub degrees seven through ten. Exact native maps,
+reflected ordered boundaries and valid selected contractions preserve
+one whole assignment. R024 already has its independent native proof;
+the other three uses remove R324, R567 and R622, giving **529** retained
+originals. The four upper bases R026, R327, R570 and R623 remain explicit.
+The [complete audit](MettapediaFourColor/FanDegreeCompleteAudit.lean) and
+[independent replay](../../tools/fourcolor/classical/fan-degree-contract-assembly-measurements.json)
+record the exact three-root difference and all sole-match inputs closed.
+This does not establish arbitrary degree monotonicity or an independent
+higher-fan source strategy. Coverage is unchanged.
 
 A [shared tail repair](MettapediaFourColor/FanTailResetRepair.lean) now handles
 one longer-fan branch at arbitrary width. A current component supplies a
@@ -46,7 +58,8 @@ have hub degrees nine and eleven and remaining rim degrees 5, 5 and 7;
 their physical phases use one and two elementary switches respectively.
 The [audit and replay](../../tools/fourcolor/classical/fan-inner-hat-measurements.json)
 exclude original certificates and the completed theorem. Supplying this
-component from every source remains open; the ledger stays **633 / 532 / 32**.
+component from every source remains open; this branch earns no additional
+certificate-removal credit.
 
 The [facial strip constructor](MettapediaFourColor/FacialStripRouting.lean)
 now supplies complete stars and two-ended hole routing at arbitrary length.

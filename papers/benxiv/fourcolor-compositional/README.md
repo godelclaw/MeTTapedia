@@ -1,7 +1,7 @@
 # Compositional Four Colour: proof plan and current results
 
-Updated 29 October 2026. The [complete assembly](../../../lean/fourcolor-classical/MettapediaFourColor/FanComplete.lean)
-retains **633 coverage entries / 532 original repair certificates / 32 rules**.
+Updated 29 October 2026. The [complete assembly](../../../lean/fourcolor-classical/MettapediaFourColor/FanDegreeComplete.lean)
+retains **633 coverage entries / 529 original repair certificates / 32 rules**.
 The same [boundary-triangle contraction-repair law](../../../lean/fourcolor-classical/MettapediaFourColor/BoundaryTriangleContractRepair.lean)
 now supplies 95 actual replacements across fifteen large skeleton classes.
 Complete endpoint audits establish the decrease from 628 to 533; native
@@ -14,8 +14,15 @@ map with strict original-dart descent. Every complete smaller-map colouring
 reconstructs a whole original colouring through at most six physical exterior
 component exchanges. The [fan receipt](../../../tools/fourcolor/classical/native-fan7-assembly-measurements.json)
 records all four complete endpoint audits and the independent checker replay.
-This changes the repair dependencies, while retaining classical coverage.
-Other hub degrees and one-six fan variants remain open.
+The same boundary-triangle law also transports retained one-six repairs
+to pure-five fans at hub degrees seven through ten. R024 is not counted
+twice; the other three pairs replace R324, R567 and R622, leaving 529
+original certificates. The [new receipt](../../../tools/fourcolor/classical/fan-degree-contract-assembly-measurements.json)
+checks the exact native contractions, shared whole assignments, all
+sole-match inputs and four complete endpoint dependency differences.
+The four upper base certificates remain explicit. An independent
+higher-fan source strategy and degree-eleven one-six repair remain open.
+Classical coverage is retained.
 
 The [uniform facial construction](../../../lean/fourcolor-classical/MettapediaFourColor/FacialStripRouting.lean)
 supplies complete cyclic stars and routing of every admitted one-hole field
@@ -41,7 +48,7 @@ the earlier detailed route reports.
 ## Construction reports through 26 October 2026
 
 The following reports preserve their original counts and scopes. They are
-not the current 532-certificate accounting.
+not the current 529-certificate accounting.
 
 Updated 26 October 2026. Original complete assembly: `b99eaf006`.
 

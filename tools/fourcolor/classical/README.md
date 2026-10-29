@@ -1,12 +1,35 @@
 # Classical Four Colour sources and compression baseline
 
-The current [fan assembly](../../../lean/fourcolor-classical/MettapediaFourColor/FanComplete.lean)
-is unconditional and uses **532 original configuration certificates**.
-The native degree-seven fan law removes R024 from the preceding skeleton
-assembly, with all 1,677 sole-match inputs closed and all four complete
-endpoints audited. The [receipt](native-fan7-assembly-measurements.json)
-records the exact dependency difference. Coverage remains 633 entries and
-32 rules; higher-degree source selection remains open.
+The current [fan-degree assembly](../../../lean/fourcolor-classical/MettapediaFourColor/FanDegreeComplete.lean)
+is unconditional and uses **529 original configuration certificates**.
+The native degree-seven fan law removed R024 from the skeleton assembly.
+The shared boundary-triangle law now also replaces R324, R567 and R622
+using retained one-six bases R327, R570 and R623. Its four native consumer
+pairs include R024/R026 as a calibration; R024 is counted only once.
+The [receipt](fan-degree-contract-assembly-measurements.json) checks four
+complete endpoints, exact native contractions and the unchanged earlier
+artifacts. All 1,677 sole-match R024 inputs close, as do both sole-match
+inputs for each new replacement, in the guarded five-presentation replay.
+The preceding [532-certificate proof](../../../lean/fourcolor-classical/MettapediaFourColor/FanComplete.lean)
+is preserved. Coverage remains 633 entries and 32 rules; independent
+higher-degree source selection and compact universal coverage remain open.
+
+The seven local modules can be replayed against the pinned prepared reference
+artifacts. This checks the new geometry, repairs, residual classification and
+four complete endpoints; it does not rebuild the original catalogue:
+
+```sh
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --package lean/fourcolor-classical \
+  --reference-artifacts "$FOURCOLOR_REFERENCE_ARTIFACTS" \
+  --library-output lean/fourcolor-classical/.lake/build/lib/lean \
+  --output build/fan-degree-replay \
+  --modules FanDegreeContractInputs FanDegreeContractRepair FanDegreeContractAudit \
+    FanDegreeCatalogueResidual FanDegreeCatalogueSound FanDegreeComplete FanDegreeCompleteAudit
+python3 tools/fourcolor/classical/audit_fan_degree_contract_assembly.py \
+  --kernel-report build/fan-degree-replay/family-results.json
+```
 
 The preceding [skeleton-degree assembly](../../../lean/fourcolor-classical/MettapediaFourColor/SkeletonComplete.lean)
 uses 533 original configuration certificates.

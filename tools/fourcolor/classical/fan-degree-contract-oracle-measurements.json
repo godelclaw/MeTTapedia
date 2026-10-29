@@ -1,0 +1,188 @@
+{
+  "evidence": "GUARDED_BOUNDED_FAN_CONTRACT_PROGRAM_REPLAY",
+  "source_pins": {
+    "discharge.c": "b2e16d710b66b54ef193615f3901636c8361a820b01e2ef7e37d4331318aba19",
+    "rules": "4a511a1df9392a7af6253bfcf4dab9bf96ea9a080465abd0b12b57788a6c3dee",
+    "unavoidable.conf": "1c92fc280a9b384f736b94077fc59aac75e3d830d441ffd2d18683ee4b524e84",
+    "present7": "6eb6da6355a5ba05611641b05f6a2929476ced3b4721d79d085119db29c6a257",
+    "present8": "376c6c4d3b1c7530da6fd5630aca50731e554d471695e2a21e68a0d3399ee944",
+    "present9": "8fe088094ac6cc993357458451d8c64f4ca4a658b8ed9f9bb26ca20127eb0034",
+    "present10": "e8397f655d0b3fcf9b18fd34d28b4badc9cd0fd0e94e42f410cd2498640a84f7",
+    "present11": "f3cbfcdee6e83d3087d496cb80883fe2e752a55bfc68eecaeb2bc892477f4e83"
+  },
+  "script_sha256": "ae365d357620011a42a43198db6c5098a965332fb5a7a533edd9e211e15aa140",
+  "oracle_header_sha256": "075a96fa6512e43b5d5cafa48e18147e587449cd0bccfe43a8fc7243c7a10e86",
+  "exact_catalogue_map_bridges": [
+    24,
+    324,
+    567,
+    622
+  ],
+  "all_core_degrees_fixed": true,
+  "totals": {
+    "baseline_visits": 190147,
+    "residual_visits": 126187,
+    "fan_fixed_visits": 24617
+  },
+  "by_degree": [
+    {
+      "hub": 7,
+      "baseline_visits": 49602,
+      "residual_visits": 43974,
+      "fan_fixed_visits": 6840,
+      "fixed_matches_by_slot": {
+        "24": 6406,
+        "324": 462
+      }
+    },
+    {
+      "hub": 8,
+      "baseline_visits": 77304,
+      "residual_visits": 54992,
+      "fan_fixed_visits": 11054,
+      "fixed_matches_by_slot": {
+        "324": 1101,
+        "24": 10213
+      }
+    },
+    {
+      "hub": 9,
+      "baseline_visits": 51143,
+      "residual_visits": 23945,
+      "fan_fixed_visits": 5873,
+      "fixed_matches_by_slot": {
+        "567": 2,
+        "24": 5592,
+        "324": 320
+      }
+    },
+    {
+      "hub": 10,
+      "baseline_visits": 10786,
+      "residual_visits": 2891,
+      "fan_fixed_visits": 787,
+      "fixed_matches_by_slot": {
+        "24": 749,
+        "324": 34,
+        "622": 4
+      }
+    },
+    {
+      "hub": 11,
+      "baseline_visits": 1312,
+      "residual_visits": 385,
+      "fan_fixed_visits": 63,
+      "fixed_matches_by_slot": {
+        "324": 2,
+        "24": 61
+      }
+    }
+  ],
+  "sole_match_certificates_fully_discharged": [
+    24,
+    324,
+    567,
+    622
+  ],
+  "sole_inputs": {
+    "24": 1677,
+    "324": 2,
+    "567": 2,
+    "622": 2
+  },
+  "sole_inputs_closed": {
+    "24": 1677,
+    "324": 2,
+    "567": 2,
+    "622": 2
+  },
+  "newly_discharged_slots_relative_to_native_fan7": [
+    324,
+    567,
+    622
+  ],
+  "retained_reference_bases_for_degree_step": [
+    26,
+    327,
+    570,
+    623
+  ],
+  "lower_degree_scope": "Hubs five and six are covered by the complete Lean assembly.",
+  "replays": [
+    {
+      "hub": 7,
+      "exit_code": 0,
+      "verified_marker": true,
+      "stack_visits": 49505,
+      "fan_uses_by_slot": {
+        "24": 6509,
+        "324": 422,
+        "567": 0,
+        "622": 0
+      },
+      "trace_sha256": "f4de5638e5fa74c7a0a83a69e5d47886c173db52b203aadfb71f414d1f8a3bb8",
+      "wall_seconds": 4.1
+    },
+    {
+      "hub": 8,
+      "exit_code": 0,
+      "verified_marker": true,
+      "stack_visits": 76620,
+      "fan_uses_by_slot": {
+        "24": 10533,
+        "324": 831,
+        "567": 0,
+        "622": 0
+      },
+      "trace_sha256": "b3a3df3b657db63f852b7f288ce9ce9b4ff304078db94cbf8af386c8827b7729",
+      "wall_seconds": 4.542
+    },
+    {
+      "hub": 9,
+      "exit_code": 0,
+      "verified_marker": true,
+      "stack_visits": 50467,
+      "fan_uses_by_slot": {
+        "24": 5966,
+        "324": 293,
+        "567": 2,
+        "622": 0
+      },
+      "trace_sha256": "68e22bf792cafdda57dc145db28c3dd01bee7c76aae63ddbfd0a8cad46ce2156",
+      "wall_seconds": 2.301
+    },
+    {
+      "hub": 10,
+      "exit_code": 0,
+      "verified_marker": true,
+      "stack_visits": 10618,
+      "fan_uses_by_slot": {
+        "24": 822,
+        "324": 34,
+        "567": 0,
+        "622": 4
+      },
+      "trace_sha256": "b758617a5807bf4dbc31ca9cf04f53a45e44bdb264abc071e6feea6b368ef53e",
+      "wall_seconds": 0.411
+    },
+    {
+      "hub": 11,
+      "exit_code": 0,
+      "verified_marker": true,
+      "stack_visits": 1309,
+      "fan_uses_by_slot": {
+        "24": 61,
+        "324": 2,
+        "567": 0,
+        "622": 0
+      },
+      "trace_sha256": "e26788c373b1fd2c2faa99793ed42c1923da65722de0790879ec9ad27586854b",
+      "wall_seconds": 0.063
+    }
+  ],
+  "oracles_disabled_control": {
+    "exit_code": 6,
+    "verified_marker": false
+  },
+  "scope": "Pinned 1997 rules and presentations unchanged; four admitted fixed-degree fan graphs. The complete Lean assembly audit supplies deletion credit, not this program."
+}
