@@ -92753,3 +92753,235 @@ new model formalization or continuation adapter follows from the audit.
 ~~~sh
 python3 lean/navier-stokes/labs/miller_reference_payment.py
 ~~~
+
+## Complete strain-shape source payment from the original data
+
+The [exact checker](strain_shape_history.py) accompanies an analytic
+all-prefix payment for a specified geometric observable. It retains the
+actual pressure, changing strain and the diffusion defect of a nonconvex
+shape measure. This is a spatially integrated component payment on both
+domains, with no amplitude or invariant-sector restriction. It does not
+bound critical maxima, close the physical signed enstrophy allowance, or
+prove arbitrary-data regularity. The functional estimates and actual local
+solution interval below are analytic, not newly Lean-certified.
+
+### The actual strain equation and classical pressure estimate
+
+Let `u` be any smooth finite-energy unforced solution prefix, on R3 with
+the admissible Sobolev regularity, or on the fixed periodic torus. Write
+
+```text
+B=grad u,  S=(B+B^T)/2,  W=(B-B^T)/2,  omega=curl u,
+L=partial_t+u.grad-nu Delta,  Q=-S^2-W^2-Hess p,
+E=int |u|^2,  Z=int |omega|^2=int |B|^2.
+
+LS=Q,     E'=-2nu Z,     int |S|^2=Z/2.                 (SH1)
+```
+
+The pressure is the actual canonical pressure, with its zero Fourier
+mode removed in the periodic case. The classical div--curl cancellation
+in `-Delta p=tr(B^2)=sum_i (partial_i u).grad u_i` gives
+
+```text
+||Hess p||_1 <= C_P Z,
+int |Q| <= (1+C_P)Z = c Z.                              (SH2)
+```
+
+Indeed, `partial_i u` is divergence-free and `grad u_i` is curl-free.
+CLMS puts their product in real Hardy space; Riesz transforms preserve
+that space and it embeds in L1. See Choi--Vasseur,
+[*Estimates on fractional higher derivatives of weak solutions for the
+Navier--Stokes equations*](https://www.numdam.org/item/AIHPC_2014__31_5_899_0.pdf),
+section 2.4 and the pressure estimate (94) in the proof of Lemma 5.1.
+The local Hardy/atom argument on the fixed torus is the same one used
+above in [the compensated-stress estimate](#pressure-as-a-compensated-stress).
+`C_P` is fixed by the domain, independent of the solution, its amplitude,
+time and Fourier support. No numerical value is asserted. To get SH2,
+use `|S^2|<=|S|^2` and `|W^2|<=|omega|^2/2`. The pressure estimate is
+classical; the observable and explicit account below are its application.
+
+### A nonnegative account for normalized tensor variation
+
+Choose any `b>0` from the original datum, viscosity and prescribed horizon,
+and hold it fixed throughout the physical evolution. Set
+
+```text
+r=sqrt(|S|^2+b^2),       F_b(S)=r-b,
+A_b=sum_j [|partial_j S|^2/r-(S:partial_j S)^2/r^3] >=0.
+
+L F_b=(S/r):Q-nu A_b,
+J_b(t)=int F_b(S(t))+c E(t)/(2nu),
+J_b'+nu int A_b <=0,
+0<=J_b(0)<=Z0/(4b)+c E0/(2nu).                          (SH3)
+```
+
+This is an account along every actual compatible continuation, not a
+newly chosen allowance after each event. In particular `F_b<=|S|^2/(2b)`
+makes it finite on R3 without assuming `S0` is in L1. Where `sigma=|S|>0`
+and `T=S/sigma`, its precise paid diffusion cost is
+
+```text
+A_b=(sigma^2/r)|grad T|^2+(b^2/r^3)|grad sigma|^2.         (SH4)
+```
+
+The tensor variation includes changes of eigenvalue shape and orientation.
+SH3 remains smooth at `S=0`; SH4 is only an interpretation away from zero.
+
+### A named nonconvex shape observable and its complete cost
+
+For a tracefree symmetric three-by-three strain tensor define
+
+```text
+D(S)=|S|^6-6[tr(S^3)]^2
+    =2 product_(i<j)(lambda_i-lambda_j)^2 >=0,
+G_b(S)=D(S)/(|S|^2+b^2)^(5/2),       0<=G_b<=2F_b.
+```
+
+Its zero set consists of tensors with a repeated eigenvalue. This is a
+pointwise strain property; it does not imply that the velocity is
+axisymmetric about a fixed axis or satisfies the robust-CIV hypotheses.
+The following uniform matrix estimates retain the entire diffusion term:
+
+```text
+|DG_b|<=77,
+|D^2G_b[H,H]|<=910 D^2F_b[H,H]   for every symmetric H.  (SH5)
+```
+
+For clarity, the second assertion can be restricted to tracefree `H`,
+which is all SH1 needs. Here is a direct proof with nonsharp constants.
+The degree-six numerator satisfies `|D|<=7|S|^6`,
+`|DD[H]|<=42|S|^5|H|` and `|D^2D[H,H]|<=210|S|^4|H|^2`.
+For the last bound, differentiating `|S|^6` costs at most `30|S|^4|H|^2`;
+the two terms from `-6[tr(S^3)]^2` cost at most `108` and `72` times
+that expression. Extend to `V=(S,b)` by
+`Phi(V)=D(S)/|V|^5`, a smooth degree-one homogeneous function off zero.
+The product rule bounds its gradient by `42+5*7=77` and its Hessian by
+`[210+10*42+5*7+35*7]/|V|=910/|V|`.
+Homogeneity gives `D^2Phi[V,H]=0`. Project `(H,0)` onto `V`'s orthogonal
+complement before applying that bound. Its squared length divided by
+`|V|` is exactly `|H|^2/r-(S:H)^2/r^3`, proving SH5. Merely bounding
+the Hessian by a multiple of `|H|^2/b` would lose this paid cancellation.
+
+The complete physical chain rule now gives
+
+```text
+L G_b=DG_b:Q-nu sum_j D^2G_b[partial_j S,partial_j S],
+int |L G_b| <=77c Z+910nu int A_b,
+
+K_b(t)=77c E(t)/(2nu)+910J_b(t) >=0,
+K_b'+int |L G_b| <=0,
+int_0^s int |L G_b| <= K_b(0)
+                 <=455 Z0/(2b)+987c E0/(2nu).             (SH6)
+```
+
+Thus one finite original-data account pays the absolute source and, in
+particular, the total variation of `int G_b` on every smooth prefix. There
+is no favorable-sign assumption on the geometric source, pressure or its
+diffusion correction, and no reset when a parent is generated. On R3,
+use spatial cutoffs in SH3 and SH6: `F_b,G_b` are integrable, the transport
+boundary error tends to zero by bounded velocity on each compact smooth
+prefix, and the Laplacian boundary error is bounded by `C R^(-2) int F_b`.
+Fatou retains the nonnegative diffusion cost. These temporary prefix
+bounds justify the integration; none occurs in the final allowance.
+
+### Diffusion really can increase this geometry on an actual NS history
+
+This is not only an issue with a possible absolute estimate. A nonnegative
+convex observer that vanishes on every amplitude and rotation of uniaxial
+strain must vanish everywhere on the tracefree symmetric space. To see
+this, diagonalize with eigenvalues `lambda_i` and choose `a>max lambda_i`.
+Then the tensor is the convex combination of
+`a(I-3e_i tensor e_i)` with weights `(a-lambda_i)/(3a)`. A nontrivial
+observer with this zero set therefore cannot have convexity supply a
+global favorable diffusion sign.
+
+There is also a physical example, not just this matrix observation. On
+the period-`2pi` torus put `k=17`, `d=4/17` and
+
+```text
+u_low=(-sin x cos y, cos x sin y, 0),
+u_high=(-sin(kx)cos(kz)/k, 0, cos(kx)sin(kz)/k),
+u0=A(u_low+d u_high),      b=256 A,      A>0.
+```
+
+Initially `S/A=diag(-a-c,a,c)`, with `a=cos x cos y` and
+`c=d cos(kx)cos(kz)`. The checker retains all 24 pressure modes and all
+16 modes of the complete Euler tangent. Translation by `pi` in `x`
+sends `u0,S0` to their negatives but leaves the entire Euler tangent
+invariant. Since `G_b` is even in `S`, the full integrated Euler
+contribution is exactly zero, including its nonpolynomial denominator.
+It is not pointwise zero and has not been discarded.
+
+Use normalized spatial averages. For general low/high coefficients
+`a0,d0` and integer `k>=3`, direct averaging gives
+
+```text
+mean D = (25/32)(a0^6+d0^6)
+                     -(27/128)(a0^4 d0^2+a0^2 d0^4).
+```
+
+At `a0=1,d0=4/17`, the viscosity-one heat derivative is
+`3511929/668168>5`. Passing to `G_256` is rigorous: differentiate
+`D/(b^2+|S|^2)^(5/2)` and use
+`|(1+x)^(-5/2)-1|<=5x/2` for `x>=0`. The coefficient L1 bounds give
+
+```text
+|256^5 mean (G_256)'_heat -3511929/668168|
+             <=241918425514485/430271284379648 <1.
+```
+
+Consequently the actual unforced NS evolution satisfies, initially,
+
+```text
+(mean G_(256A))' > 4nu A/256^5 >0,
+E' = -(610/289)nu A^2 <0,       Z'=-68nu A^2 <0.         (SH7)
+```
+
+Local smooth NS existence and continuity give a positive physical
+interval with these strict signs for every finite `A>0,nu>0`. No
+numerical interval length is certified. The diagonal tensor and the
+translation cancellation are initial properties, not a claimed invariant
+flow family; all subsequently generated motion remains in the actual PDE.
+SH6 pays this increased shape defect.
+
+### What remains unpaid for continuation
+
+SH6 controls a spatial integral. A uniform random endpoint on the torus
+would average the source against spatial volume; it would not give a
+supremum over endpoints in a stochastic continuation criterion. There is
+no uniform probability measure on R3. No such supremum interchange is
+made here.
+
+The exact scaling exposes the missing strength. Under whole-space NS
+scaling `u_lambda(t,x)=lambda u(lambda^2 t,lambda x)` and
+`b_lambda=lambda^2 b`, both `K_b` and the source cost in SH6 scale as
+`lambda^(-1)`. The BKM integral is invariant. More explicitly, start with
+any nonzero compact smooth solenoidal datum and its actual local history.
+At the **same fixed** `b>0`, the scaled original account satisfies
+`K_b(0)<=910 lambda^(-1)||S0||_1+987c lambda^(-1)E0/(2nu)` and tends to
+zero, while the BKM exposure on the scaled prefix stays positive and
+unchanged. This refutes a universal linear BKM price from this account;
+it does not refute an allowance using the other full-datum norms.
+
+The exponent at which this argument loses its payment is also explicit.
+For the critical-degree entropy `F_(b,3/2)=r^(3/2)-b^(3/2)`, the exact
+production is `(3/2)int r^(-1/2) S:Q`. Its observer grows as `|S|^(1/2)`
+at large strain, instead of staying bounded as in SH3. SH2 alone does
+not pay the weighted pressure, the cubic strain term or their joint
+signed history. A Hardy--BMO pairing would require control of the
+corresponding unbounded observer; no such original-data bound is
+supplied here. This identifies a power-level obstruction, not a gain
+obtained by changing the entropy.
+
+An applied solenoidal force would add `sym grad f` to SH1 and
+`2int u.f` to the energy equation. Both bills must then be retained.
+No exclusion of the imported forced singularity follows from this bulk
+account alone. Likewise, no new positive critical power gain, local
+regularity criterion, robust-CIV hypothesis supply or finite complete
+physical signed enstrophy allowance has been obtained. The remaining
+task is a physical estimate controlling concentration along renewing
+histories, without replacing a spatial average by its maximum.
+
+~~~sh
+python3 lean/navier-stokes/labs/strain_shape_history.py
+~~~

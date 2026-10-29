@@ -312,6 +312,18 @@ time norm beyond the kinetic-energy allowance. Changing to this regular
 reference supplies no new critical gain; its regularity is not transferred
 to the full fluid.
 
+The [strain-shape source payment](labs/README.md#complete-strain-shape-source-payment-from-the-original-data)
+gives a positive all-prefix component result on both domains. Classical
+pressure cancellation and a convex strain entropy pay the complete
+absolute source of a smooth tensor-shape observable, including its
+nonconvex diffusion term, from one finite original-data account. An
+actual unforced periodic family increases this shape defect while both
+energy and enstrophy fall. The account pays the change; it does not
+control concentrated critical maxima. Its scaling explicitly excludes
+a universal linear BKM price from this bulk account alone. These are
+analytic estimates with exact source checks, not new Lean certification
+or an arbitrary-data continuation bound.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial
