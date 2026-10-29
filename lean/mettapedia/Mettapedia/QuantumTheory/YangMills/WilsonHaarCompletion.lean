@@ -487,6 +487,10 @@ lemma exists_local_kernel_haar_comparison {s ε : ℝ} (hs : 0≤s) (hε : 0≤�
       (∀n (U : Field (doubleIndex n)),
         (∀p : Plaquette 4 (doubleIndex n),potential (holonomy (fun i=>U (linkAt p i)))≤ε)→
         ∀l : Link 4 n,F n l U=remainder s (mean U l)) ∧
+      (∀n (a η : ℝ),0≤a→0≤η→
+        WilsonConditionalProjection.PairedHaar.spatialInteractionNorm a η
+          (WilsonConditionalProjection.PairedHaar.regroupInteraction (pathSupport n) (F n))≤
+          130*((s/2+424)*(2048*ε)^2)*Real.exp (160*a+1920*η)) ∧
       ∀ (n j : ℕ) (β r : ℝ), 0 < β → 0 ≤ r → r ≤ 1 → ∀ (V : Field n) (w : RootConfig n)
         (O : RootIndex n→Vector ≃ₗᵢ[ℝ] Vector) (T : Finset (Plaquette 4 (doubleIndex n))) (t : ℝ),
         0 ≤ t → t < 1 →
@@ -501,7 +505,9 @@ lemma exists_local_kernel_haar_comparison {s ε : ℝ} (hs : 0≤s) (hε : 0≤�
             (9*(T.card:ℝ))*(-Real.log (1-t)/2+
               noisePrice (1-t) (Real.sqrt t*(localCombinedEpsilon s ε r β*responseBudget))) := by
   obtain ⟨F,hgi,hb,he,hl,hsupp⟩:=exists_local_kernel_factors hs hε hε1
-  refine ⟨F,hgi,hsupp,hb,he,?_⟩
+  refine ⟨F,hgi,hsupp,hb,he,?_,?_⟩
+  · intro n a η ha hη
+    exact local_kernel_spatial_norm hs ha hη F hb n
   intro n j β r hβ hr0 hr V w O T t ht ht1
   exact local_kernel_haar_sources hs hβ hr0 hr F hb hl n j V w O T t ht ht1
 

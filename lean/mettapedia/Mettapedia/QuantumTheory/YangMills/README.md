@@ -2790,7 +2790,18 @@ by `(s/2+424)*(2048*epsilon)^2`. It agrees exactly with the kernel residual
 on fine-regular fields, and on a neighborhood at every strictly regular
 field. For `s>848` and every positive admissible regular radius, any such
 agreeing family has a strictly negative component on the actual side-six
-witness; the factor construction is nonzero.
+witness; the total regular residual is also strictly negative on such a
+witness. Supports have metric radius at most 6, Steiner tree length at most
+1920 and incidence at most 130. For `a,eta>=0`, regrouping equal supports
+gives spatial value norm at most
+`130*(s/2+424)*(2048*epsilon)^2*exp(160*a+1920*eta)`, before volume.
+In the thermal window this is at most
+`233371074560*exp(160*a+1920*eta)*abs(p)^4/beta`.
+A common finite starting threshold makes it arbitrarily small for the
+whole comparable-coupling window. This is the completed fine-space kernel
+component: its agreement with the actual residual is on regular fields.
+No third/fourth response-norm or generated coarse interaction estimate is
+inferred.
 
 Their sum in the exact rooted Haar section has coordinate Lipschitz
 coefficient `L=130*4*(s+424)*(128*sqrt(epsilon))^3`, uniformly in all root
@@ -2824,7 +2835,8 @@ cost; the vacuum factor is explicit.
 `exists_local_kernel_haar_comparison` constructs one local gauge-invariant
 kernel factor family before all volumes, Gaussian depths, retained fields,
 root centers, frames, source means and tilts. Its sum with the Haar cost
-has the full normalized Gaussian source comparison, with parameter
+has the full normalized Gaussian source comparison and the same factor
+family has the spatial value bound above. The source parameter is
 `(L + C*r)/sqrt(beta)`. At `r=abs(p)/sqrt(beta)<=1` the parameter is at most
 `(471104225280*abs(p)^3 + C*abs(p))/beta`. A common starting threshold is
 proved for the whole comparable-coupling window, before the volume and

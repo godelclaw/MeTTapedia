@@ -1,3 +1,5 @@
+import Mettapedia.QuantumTheory.YangMills.WilsonConditionalProjection
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedSpatialWeights
 import Mettapedia.QuantumTheory.YangMills.WilsonFiniteKernelExtraction
 import Mettapedia.Analysis.WeightedLipschitzExtension
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceSourceComparison
@@ -26,6 +28,17 @@ Gaussian minimum, determinant and displacement. A common smallness
 threshold for `p = p0 * (1 + log beta_start)^2` precedes volume,
 backgrounds, frames and Gaussian depth. Global value bounds are used for
 integrability and cancel from the source price.
+
+The ordered supports of the local factors have radius at most six,
+Steiner tree length at most 1920 and incidence at most 130. Regrouping equal
+supports gives a spatially weighted value interaction norm at most
+`130 * (s/2+424) * (2048*epsilon)^2 * exp(160*a+1920*eta)`.
+Its thermal upper bound is `233371074560 * exp(160*a+1920*eta) * abs p^4/beta`,
+with one smallness threshold before volume. The total residual is strictly
+negative on an actual witness when `s>848` and the admissible regular
+radius is positive. This value norm for the completed fine-space kernel
+component is not a third/fourth response
+bound or a generated coarse interaction estimate.
 
 The generic bounded-completion APIs are also retained; their extensions
 need not preserve locality or gauge invariance outside the agreement set.
@@ -1195,5 +1208,196 @@ lemma local_factor_eventuallyEq {s ε : ℝ}
     exact hh.mono (fun V hV=>by simpa only [SU2WilsonAssembly.ScaleTwo.plaquetteAction_apply] using hV.le)
   filter_upwards [eventually_all.2 hp] with V hV
   exact hF n V hV l
+
+
+private lemma walkSum_basis_eq_zero_of_far {n : ℕ} (e : Link 4 n) (x : Site 4 n)
+    (ds : List (Fin 4)) (hfar : (ds.length:ℝ)<dist e ((x,0):Link 4 n)) :
+    walkSum (Pi.single e (1:ℝ)) x ds=0 := by
+  induction ds generalizing x with
+  | nil=>rfl
+  | cons μ ds ih=>
+    have he : (x,μ)≠e:=by
+      intro hh
+      have hz : dist e ((x,0):Link 4 n)=0:=by rw [←hh,dist_link_eq];exact dist_self _
+      rw [hz] at hfar
+      have hn : (0:ℝ)≤((μ::ds).length:ℝ):=Nat.cast_nonneg _
+      linarith only [hn,hfar]
+    have ht:=dist_triangle e ((x+step μ,0):Link 4 n) ((x,0):Link 4 n)
+    have hs:=SU2WilsonAveragedStability.step_base_dist_le x μ 0 0
+    have hf : (ds.length:ℝ)<dist e ((x+step μ,0):Link 4 n):=by
+      simp only [List.length_cons,Nat.cast_add,Nat.cast_one] at hfar
+      linarith only [hfar,ht,hs]
+    simp only [walkSum,Pi.single_apply,he,ite_false,zero_add]
+    exact ih _ hf
+
+lemma pathSupport_anchor_dist_le (n : ℕ) (l : Link 4 n) (e : Link 4 (doubleIndex n))
+    (he : e∈pathSupport n l) : dist e ((doubleSite l.1,0):Link 4 (doubleIndex n))≤6 := by
+  obtain ⟨b,hb⟩:=(mem_filter.mp he).2
+  by_contra hn
+  have hfar : 6<dist e ((doubleSite l.1,0):Link 4 (doubleIndex n)):=lt_of_not_ge hn
+  have hlen : ((directions b).length:ℝ)≤4:=by exact_mod_cast SU2WilsonAveragedStability.directions_length b
+  have hfirst:=walkSum_basis_eq_zero_of_far e (doubleSite l.1) (directions b) (by linarith only [hlen,hfar])
+  have hstep : dist ((doubleSite (l.1+step l.2),0):Link 4 (doubleIndex n)) (doubleSite l.1,0)≤2:=by
+    have hh:=dist_blockEdge_zero (((l.1+step l.2),0):Link 4 n) ((l.1,0):Link 4 n)
+    simp only [blockEdge_zero] at hh
+    rw [hh]
+    exact (mul_le_mul_of_nonneg_left (SU2WilsonAveragedStability.step_base_dist_le l.1 l.2 0 0) (by norm_num)).trans_eq (by ring)
+  have ht:=dist_triangle e (((doubleSite (l.1+step l.2)),0):Link 4 (doubleIndex n)) ((doubleSite l.1,0):Link 4 (doubleIndex n))
+  have hlast:=walkSum_basis_eq_zero_of_far e (doubleSite (l.1+step l.2)) (directions b) (by linarith only [hlen,hfar,hstep,ht])
+  have hc:=SU2WilsonAveragedStability.cellPoint_base_dist_le l.1 b l.2 0
+  have hc2:=SU2WilsonAveragedStability.step_base_dist_le (MaxwellAveragedBlock.cellPoint l.1 b) l.2 l.2 l.2
+  have hc3:=dist_triangle ((MaxwellAveragedBlock.cellPoint l.1 b+step l.2,l.2):Link 4 (doubleIndex n))
+    (MaxwellAveragedBlock.cellPoint l.1 b,l.2) (doubleSite l.1,0)
+  have he0 : (MaxwellAveragedBlock.cellPoint l.1 b,l.2)≠e:=by intro h;rw [h] at hc;linarith only [hc,hfar]
+  have he1 : (MaxwellAveragedBlock.cellPoint l.1 b+step l.2,l.2)≠e:=by intro h;rw [h] at hc3 hc2;linarith only [hc3,hc,hc2,hfar]
+  apply hb
+  simp only [pathBudget,hfirst,hlast,Pi.single_apply,he0,he1,ite_false,add_zero]
+
+lemma pathSupport_treeLength_le (n : ℕ) (l : Link 4 n) :
+    Mettapedia.Combinatorics.PolymerGas.treeLength (pathSupport n l)≤1920 := by
+  have hd : Mettapedia.Combinatorics.PolymerGas.polymerDiam (pathSupport n l)≤12:=by
+    apply Metric.diam_le_of_forall_dist_le (by norm_num : (0:ℝ)≤12)
+    intro e he f hf
+    have hh:=dist_triangle e ((doubleSite l.1,0):Link 4 (doubleIndex n)) f
+    rw [dist_comm ((doubleSite l.1,0):Link 4 (doubleIndex n)) f] at hh
+    linarith only [hh,pathSupport_anchor_dist_le n l e he,pathSupport_anchor_dist_le n l f hf]
+  have hc : ((pathSupport n l).card:ℝ)≤160:=by exact_mod_cast pathSupport_card_le n l
+  exact (Mettapedia.Combinatorics.PolymerGas.treeLength_le_card_mul_diam _).trans
+    ((mul_le_mul hc hd (Mettapedia.Combinatorics.PolymerGas.polymerDiam_nonneg _) (by norm_num)).trans_eq (by norm_num))
+
+lemma pathSupport_incidence_le (n : ℕ) (e : Link 4 (doubleIndex n)) :
+    (univ.filter (fun l : Link 4 n=>e∈pathSupport n l)).card≤130 := by
+  let P:=univ.filter (fun l : Link 4 n=>e∈pathSupport n l)
+  have hb (l : Link 4 n) : 0≤∑b : PathIndex,pathBudget (Pi.single e (1:ℝ)) l b:=
+    sum_nonneg (fun b _=>basis_nonneg l b e)
+  have hh:=SU2WilsonAveragedFiniteEnergy.sum_pathBudget_le (Pi.single e (1:ℝ)) (by intro f;simp only [Pi.single_apply];split_ifs <;> norm_num)
+  have hsingle : (∑f : Link 4 (doubleIndex n),Pi.single e (1:ℝ) f)=1:=by simp
+  rw [hsingle,mul_one] at hh
+  have hc : (P.card:ℝ)≤130:=by
+    calc
+      _=∑_l∈P,(1:ℝ):=by simp
+      _≤∑l∈P,∑b : PathIndex,pathBudget (Pi.single e (1:ℝ)) l b:=by
+        apply sum_le_sum
+        intro l hl
+        obtain ⟨b,hb'⟩:=(mem_filter.mp ((mem_filter.mp hl).2)).2
+        exact (basis_one_le l b e hb').trans (single_le_sum (fun b _=>basis_nonneg l b e) (mem_univ b))
+      _≤∑l : Link 4 n,∑b : PathIndex,pathBudget (Pi.single e (1:ℝ)) l b:=
+        sum_le_sum_of_subset_of_nonneg (filter_subset _ _) (fun l _ _=>hb l)
+      _≤130:=hh
+  exact_mod_cast hc
+
+lemma local_kernel_spatial_norm {s ε a η : ℝ} (hs : 0≤s) (ha : 0≤a) (hη : 0≤η)
+    (F : ∀n : ℕ,Link 4 n→C(Field (doubleIndex n),ℝ))
+    (hFb : ∀n l U,|F n l U|≤(s/2+424)*(2048*ε)^2) (n : ℕ) :
+    WilsonConditionalProjection.PairedHaar.spatialInteractionNorm a η
+      (WilsonConditionalProjection.PairedHaar.regroupInteraction (pathSupport n) (F n))≤
+      130*((s/2+424)*(2048*ε)^2)*Real.exp (160*a+1920*η) := by
+  apply (WilsonConditionalProjection.PairedHaar.spatialInteractionNorm_regroup_le (pathSupport n) (F n)
+    ha hη (by positivity : 0≤(s/2+424)*(2048*ε)^2) (pathSupport_card_le n)
+    (pathSupport_treeLength_le n) (pathSupport_incidence_le n) ?_).trans_eq
+    (by congr 2; ring)
+  intro l
+  exact (ContinuousMap.norm_le (F n l) (by positivity)).mpr (fun U=>by simpa only [Real.norm_eq_abs] using hFb n l U)
+
+lemma local_kernel_spatial_norm_thermal {β₀ β p a η : ℝ} (hβ₀ : 0≤β₀) (hβ : 1≤β)
+    (hwindow : β₀≤2*β) (ha : 0≤a) (hη : 0≤η)
+    (F : ∀n : ℕ,Link 4 n→C(Field (doubleIndex n),ℝ))
+    (hFb : ∀n l U,|F n l U|≤((4*β₀)/2+424)*(2048*(p^2/β))^2) (n : ℕ) :
+    WilsonConditionalProjection.PairedHaar.spatialInteractionNorm a η
+      (WilsonConditionalProjection.PairedHaar.regroupInteraction (pathSupport n) (F n))≤
+      ((233371074560:ℝ)*|p|^4/β)*Real.exp (160*a+1920*η) := by
+  have hβpos : 0<β:=by linarith only [hβ]
+  have hs : 0≤4*β₀:=by linarith only [hβ₀]
+  apply (local_kernel_spatial_norm hs ha hη F hFb n).trans
+  apply mul_le_mul_of_nonneg_right _ (Real.exp_pos _).le
+  have hc : (4*β₀)/2+424≤428*β:=by linarith only [hwindow,hβ]
+  calc
+    _≤130*(428*β*(2048*(p^2/β))^2):=by gcongr
+    _= _ :=by
+      have hp : |p|^4=p^4:=by
+        calc
+          _=(|p|^2)^2:=by ring
+          _=(p^2)^2:=by rw [sq_abs]
+          _=p^4:=by ring
+      rw [hp];field_simp;ring
+
+lemma local_interaction_sum_agrees {s ε : ℝ}
+    (F : ∀n : ℕ,Link 4 n→C(Field (doubleIndex n),ℝ))
+    (hF : ∀n (U : Field (doubleIndex n)),
+      (∀p : Plaquette 4 (doubleIndex n),potential (holonomy (fun i=>U (linkAt p i)))≤ε)→
+      ∀l : Link 4 n,F n l U=remainder s (mean U l))
+    (n : ℕ) (U : Field (doubleIndex n))
+    (hU : ∀p : Plaquette 4 (doubleIndex n),potential (holonomy (fun i=>U (linkAt p i)))≤ε) :
+    (∑S : Finset (Link 4 (doubleIndex n)),
+      WilsonConditionalProjection.PairedHaar.regroupInteraction (pathSupport n) (F n) S U)=totalRemainder s n U := by
+  have hh:=congrArg (fun f : C(Field (doubleIndex n),ℝ)=>f U)
+    (WilsonConditionalProjection.PairedHaar.sum_regroupInteraction (pathSupport n) (F n))
+  simp only [ContinuousMap.sum_apply] at hh
+  rw [hh]
+  exact sum_congr rfl (fun l _=>hF n U hU l)
+
+lemma exists_local_kernel_spatial_interaction {s ε : ℝ} (hs : 0≤s) (hε : 0≤ε) (hε1 : ε≤1/4096) :
+    ∃F : ∀n : ℕ,Link 4 n→C(Field (doubleIndex n),ℝ),
+      (∀n l (G : Site 4 (doubleIndex n)→SU2) U,F n l (gaugeAct G U)=F n l U) ∧
+      (∀n l,WilsonLocalResponse.DependsOn (pathSupport n l) (F n l)) ∧
+      (∀n (U : Field (doubleIndex n)),
+        (∀p : Plaquette 4 (doubleIndex n),potential (holonomy (fun i=>U (linkAt p i)))≤ε)→
+        (∑S : Finset (Link 4 (doubleIndex n)),
+          WilsonConditionalProjection.PairedHaar.regroupInteraction (pathSupport n) (F n) S U)=totalRemainder s n U) ∧
+      ∀n (a η : ℝ),0≤a→0≤η→
+        WilsonConditionalProjection.PairedHaar.spatialInteractionNorm a η
+          (WilsonConditionalProjection.PairedHaar.regroupInteraction (pathSupport n) (F n))≤
+          130*((s/2+424)*(2048*ε)^2)*Real.exp (160*a+1920*η) := by
+  obtain ⟨F,hgi,hb,he,_hl,hsp⟩:=exists_local_kernel_factors hs hε hε1
+  refine ⟨F,hgi,hsp,?_,?_⟩
+  · intro n U hU
+    exact local_interaction_sum_agrees F he n U hU
+  · intro n a η ha hη
+    exact local_kernel_spatial_norm hs ha hη F hb n
+
+lemma exists_thermal_spatial_window {p₀ a η δ : ℝ} (hp₀ : 0≤p₀) (hδ : 0<δ) :
+    ∃B : ℝ,2≤B ∧ ∀β₀, B≤β₀→∀β,β₀/2≤β→
+      (p₀*(1+Real.log β₀)^2)^2/β≤1/4096 ∧
+      ((233371074560:ℝ)*|p₀*(1+Real.log β₀)^2|^4/β)*Real.exp (160*a+1920*η)≤δ := by
+  obtain ⟨B₁,hB₁,heps⟩:=exists_thermal_local_window hp₀ hδ
+  have ht : Tendsto (fun x : ℝ=>(2*233371074560*p₀^4*Real.exp (160*a+1920*η))*
+      ((1+Real.log x)^8/x)) atTop (𝓝 0):=by
+    simpa only [mul_zero] using tendsto_const_nhds.mul (one_add_log_pow_div_tendsto 8)
+  obtain ⟨B₂,hB₂⟩:=eventually_atTop.1 ((tendsto_order.1 ht).2 _ hδ)
+  refine ⟨max B₁ B₂,hB₁.trans (le_max_left _ _),?_⟩
+  intro β₀ hβ₀ β hβ
+  have hb₁ : B₁≤β₀:=(le_max_left _ _).trans hβ₀
+  have hb₂ : B₂≤β₀:=(le_max_right _ _).trans hβ₀
+  have hbpos : 0<β₀/2:=by have hh:=hB₁.trans hb₁;linarith only [hh]
+  refine ⟨(heps β₀ hb₁ β hβ).1,?_⟩
+  calc
+    _≤((233371074560:ℝ)*|p₀*(1+Real.log β₀)^2|^4/(β₀/2))*Real.exp (160*a+1920*η):=
+      mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_left (by positivity) hbpos hβ) (Real.exp_pos _).le
+    _=(2*233371074560*p₀^4*Real.exp (160*a+1920*η))*((1+Real.log β₀)^8/β₀):=by
+      rw [abs_of_nonneg (mul_nonneg hp₀ (sq_nonneg _))];ring
+    _≤δ:=(hB₂ β₀ hb₂).le
+
+set_option maxRecDepth 2048 in
+lemma local_total_negative {s ε : ℝ} (hs : 848<s) (hε : 0<ε) (hε1 : ε≤1/4096)
+    (F : ∀n : ℕ,Link 4 n→C(Field (doubleIndex n),ℝ))
+    (hF : ∀n (U : Field (doubleIndex n)),
+      (∀p : Plaquette 4 (doubleIndex n),potential (holonomy (fun i=>U (linkAt p i)))≤ε)→
+      ∀l : Link 4 n,F n l U=remainder s (mean U l)) :
+    ∃U : Field (doubleIndex 0),
+      (∀p : Plaquette 4 (doubleIndex 0),potential (holonomy (fun i=>U (linkAt p i)))≤ε) ∧
+      totalLocalCompletion F 0 U<0 := by
+  obtain ⟨U,hU,hneg⟩:=local_factors_nonzero hs hε hε1 F hF
+  have hn (l : Link 4 0) : F 0 l U≤0:=by
+    rw [hF 0 U hU l,remainder_eq]
+    exact (radial_bounds (by linarith only [hs]) (norm_mean_ge_half U hε.le hε1 hU l)
+      (norm_mean_le U l)).2.trans (mul_nonpos_of_nonpos_of_nonneg (by linarith only [hs]) (sq_nonneg _))
+  refine ⟨U,hU,?_⟩
+  let l₀ : Link 4 0:=((0:Site 4 0),(3:Fin 4))
+  have hh : -F 0 l₀ U≤∑l : Link 4 0,-F 0 l U:=
+    single_le_sum (fun l _=>neg_nonneg.mpr (hn l)) (mem_univ l₀)
+  rw [sum_neg_distrib] at hh
+  change F 0 l₀ U<0 at hneg
+  change (∑l : Link 4 0,F 0 l U)<0
+  linarith only [hh,hneg]
 
 end Mettapedia.QuantumTheory.YangMills.WilsonKernelCompletion
