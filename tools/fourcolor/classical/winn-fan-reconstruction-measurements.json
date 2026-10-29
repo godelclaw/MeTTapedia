@@ -1,0 +1,363 @@
+{
+  "status": "EXACT_JOINT_PAIRED_FAN_RECONSTRUCTION_REPLAY",
+  "source_sha256": {
+    "FanDominoRepair": "6cbb0b3ba6c5530aaa2b581baa3e038161253f188325afe4c3e58fa0591a0cf9",
+    "PairedFanReconstruction": "03adde76f9c1f4a59e1ff00339a9ee676692f9826650dfa2d0b52ac3d7cdc2b8",
+    "FanSingleHatRepair": "7d4994e6eb7b6b1e62109ff28fef748ad6ced62c49d9f3db572c8bac9355a55c",
+    "FanMajorityBranch": "bf40b97b512fe58bc297c575f6c6815ea9a9d4655759062d425f3cda1c91261a",
+    "FanReconstructionNative": "a365bc150eef81885b7fa3abae643c0417877f8ed168071b8935b541aa91af74",
+    "FanReconstructionAudit": "561e02dae88f259ae13e11b8f9378cf4dd3b4b2078daad6c5caa23847d4b9f02"
+  },
+  "consumers": [
+    {
+      "name": "Nine",
+      "sphere": {
+        "vertices": 17,
+        "darts": 90,
+        "triangular_faces": 30,
+        "euler": 2,
+        "minimum_degree": 4
+      },
+      "hub_degree": 9,
+      "petal_pairs": 3,
+      "exterior_vertices": 10,
+      "initial_direct_extension": false,
+      "switch_pair": [
+        3,
+        2
+      ],
+      "actual_component": [
+        4
+      ],
+      "final_whole_field_proper": true,
+      "same_complete_exterior": true,
+      "mechanism": "one free port"
+    },
+    {
+      "name": "Eleven",
+      "sphere": {
+        "vertices": 22,
+        "darts": 120,
+        "triangular_faces": 40,
+        "euler": 2,
+        "minimum_degree": 4
+      },
+      "hub_degree": 11,
+      "petal_pairs": 4,
+      "exterior_vertices": 13,
+      "initial_direct_extension": false,
+      "switch_pair": [
+        0,
+        1
+      ],
+      "actual_component": [
+        7
+      ],
+      "final_whole_field_proper": true,
+      "same_complete_exterior": true,
+      "mechanism": "one hat"
+    }
+  ],
+  "formula_controls": [
+    {
+      "hub_degree": 7,
+      "complete_source_fields": 18
+    },
+    {
+      "hub_degree": 9,
+      "complete_source_fields": 54
+    },
+    {
+      "hub_degree": 11,
+      "complete_source_fields": 162
+    }
+  ],
+  "mixed_preparation_obstruction": {
+    "hub_degree": 9,
+    "free_colours": [
+      1,
+      1,
+      3
+    ],
+    "word": [
+      3,
+      3,
+      2,
+      1,
+      1,
+      1,
+      1,
+      3,
+      3,
+      2
+    ],
+    "matchings": [
+      {
+        "pair": [
+          1,
+          2
+        ],
+        "matching": [
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            6,
+            9
+          ]
+        ]
+      },
+      {
+        "pair": [
+          1,
+          3
+        ],
+        "matching": [
+          [
+            0,
+            1
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            5,
+            8
+          ],
+          [
+            6,
+            7
+          ]
+        ]
+      },
+      {
+        "pair": [
+          2,
+          3
+        ],
+        "matching": [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            8,
+            9
+          ]
+        ]
+      }
+    ],
+    "all_batch_responses_checked": 32,
+    "failed_implication": "Some colour pair has a batch reaching direct extension or the proved branch for every noncrossing matching of that pair.",
+    "scope": "Separate hostile pair matchings; no common physical trapped exterior, full fan-repair refutation or longer-strategy claim."
+  },
+  "physical_mixed_preparation": {
+    "status": "PROGRAM_CHECKED_PHYSICAL_ONE_PHASE_OBSTRUCTION",
+    "sphere": {
+      "vertices": 17,
+      "darts": 90,
+      "triangular_faces": 30,
+      "euler": 2,
+      "minimum_degree": 3
+    },
+    "cap_triangles": [
+      [
+        0,
+        8,
+        1
+      ],
+      [
+        0,
+        9,
+        8
+      ],
+      [
+        8,
+        2,
+        1
+      ],
+      [
+        8,
+        6,
+        2
+      ],
+      [
+        8,
+        7,
+        6
+      ],
+      [
+        6,
+        5,
+        2
+      ],
+      [
+        5,
+        4,
+        2
+      ],
+      [
+        4,
+        3,
+        2
+      ]
+    ],
+    "initial_exterior": [
+      2,
+      1,
+      2,
+      0,
+      1,
+      0,
+      1,
+      0,
+      3,
+      0
+    ],
+    "controls": [
+      {
+        "xor_difference": 1,
+        "components": [
+          [
+            0,
+            2,
+            8
+          ],
+          [
+            1
+          ],
+          [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          [
+            9
+          ]
+        ],
+        "all_batches_checked": 16
+      },
+      {
+        "xor_difference": 2,
+        "components": [
+          [
+            0,
+            9
+          ],
+          [
+            1,
+            6,
+            8
+          ],
+          [
+            2,
+            3,
+            5
+          ],
+          [
+            4
+          ],
+          [
+            7
+          ]
+        ],
+        "all_batches_checked": 32
+      },
+      {
+        "xor_difference": 3,
+        "components": [
+          [
+            0,
+            1,
+            2,
+            4,
+            6
+          ],
+          [
+            3
+          ],
+          [
+            5
+          ],
+          [
+            7,
+            8,
+            9
+          ]
+        ],
+        "all_batches_checked": 16
+      }
+    ],
+    "failed_operation": "For one fixed nonzero colour difference, translate any union of actual components of the edges having that difference.",
+    "scope": "Every such one-phase update misses both direct extension and the proved majority branch. This includes a batch for any single vertex colour pair. No full Kempe-class obstruction, impossibility of longer strategies or fan-irreducibility claim follows. Its minimum degree is three, so this is not a minimal-counterexample obstruction. The fixture is program checked; the two positive native consumers are Lean checked."
+  },
+  "shared_laws": {
+    "path": "arbitrary positive number of petal pairs",
+    "majority_branch": "any positive number of pairs; all free ports in the fourth colour",
+    "width_bound": null,
+    "colouring_answer_tables": false
+  },
+  "new_original_certificate_removals": 0,
+  "complete_assembly": {
+    "coverage_entries": 633,
+    "original_certificates": 533,
+    "rules": 32
+  },
+  "scope": "Lean proves the uniform path criterion, complete exterior transport, single-hat reconstruction and one majority-supplied repair branch. Mixed free-port colours, the middle-colour branch, even-degree fans, ambient quotient admissibility and a full fan oracle remain open.",
+  "kernel": [
+    {
+      "module": "MettapediaFourColor.FanDominoRepair",
+      "source_sha256": "6cbb0b3ba6c5530aaa2b581baa3e038161253f188325afe4c3e58fa0591a0cf9",
+      "olean_sha256": "c538ac765bd1b57243ba4f38a370209a1c2e81465cd4aa100b65088dee8b1056",
+      "olean_bytes": 240624,
+      "frontend_wall_seconds": 3.578
+    },
+    {
+      "module": "MettapediaFourColor.PairedFanReconstruction",
+      "source_sha256": "03adde76f9c1f4a59e1ff00339a9ee676692f9826650dfa2d0b52ac3d7cdc2b8",
+      "olean_sha256": "cdc2c504e826b3daef33fd1958ff4628df0489be49139ae2d47531a483fd48d1",
+      "olean_bytes": 584936,
+      "frontend_wall_seconds": 3.86
+    },
+    {
+      "module": "MettapediaFourColor.FanSingleHatRepair",
+      "source_sha256": "7d4994e6eb7b6b1e62109ff28fef748ad6ced62c49d9f3db572c8bac9355a55c",
+      "olean_sha256": "f6ac00c04fe16bf342b7d93861172f0db4cb0fd6e2c594d44f5321bea4a5fb21",
+      "olean_bytes": 243392,
+      "frontend_wall_seconds": 3.645
+    },
+    {
+      "module": "MettapediaFourColor.FanMajorityBranch",
+      "source_sha256": "bf40b97b512fe58bc297c575f6c6815ea9a9d4655759062d425f3cda1c91261a",
+      "olean_sha256": "e65fc6832db22d8d044bf0988ab9fbda9b1d106c4adc18315f4425b7f88a4821",
+      "olean_bytes": 1296848,
+      "frontend_wall_seconds": 4.94
+    },
+    {
+      "module": "MettapediaFourColor.FanReconstructionNative",
+      "source_sha256": "a365bc150eef81885b7fa3abae643c0417877f8ed168071b8935b541aa91af74",
+      "olean_sha256": "6cb50967053359826719d758a6854c6e0a5f6eb0b203b32f7b3fb1e45c159f5d",
+      "olean_bytes": 1516640,
+      "frontend_wall_seconds": 7.38
+    },
+    {
+      "module": "MettapediaFourColor.FanReconstructionAudit",
+      "source_sha256": "561e02dae88f259ae13e11b8f9378cf4dd3b4b2078daad6c5caa23847d4b9f02",
+      "olean_sha256": "a83cfa1b3739ea54728ecb3e2e028984b5888a8a773ffb86baec720389e64227",
+      "olean_bytes": 2600,
+      "frontend_wall_seconds": 9.771
+    }
+  ]
+}

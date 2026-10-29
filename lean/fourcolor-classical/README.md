@@ -2333,3 +2333,61 @@ control. Replay the program check from the repository root with
 This is a transport law, not uniform family finishing or a termination
 theorem. No additional repair dependency is removed; the complete ledger
 remains **633 / 533 / 32**.
+
+## Joint reconstruction for a paired fan (29 October)
+
+[FanDominoRepair](MettapediaFourColor/FanDominoRepair.lean) and
+[PairedFanReconstruction](MettapediaFourColor/PairedFanReconstruction.lean)
+generalize the direct-colouring step of
+[Winn's degree-seven reducer](https://doi.org/10.1002/sapm1937161159), Fig. 1.
+There are `2m` consecutive petals, paired free ports and alternating hats.
+The hub also meets three retained exterior vertices. All hats initially
+have colour `U`; the end colours and every free-port colour differ from `U`.
+The entire exterior field extends exactly when the two end colours differ
+or their common colour occurs at a free port. Necessity allows every new
+hub colour. Sufficiency constructs all petals jointly by an induction on
+the path, without a table of colouring answers.
+
+[FanSingleHatRepair](MettapediaFourColor/FanSingleHatRepair.lean) supplies a
+second explicit reconstruction: when the free ports all have the fourth
+colour, changing one hat breaks the forced alternation. The proof works
+for any positive number of pairs, including either end hat.
+
+For any positive number of pairs,
+[FanMajorityBranch](MettapediaFourColor/FanMajorityBranch.lean) proves one
+uniform repair branch. Including the two end-hat updates gives a block of
+`2m+2` of the `2m+4` active ports, a strict majority. The existing
+noncrossing-matching theorem therefore supplies an adjacent
+whole component. Its update changes a free port or a hat, and the two joint
+reconstructions apply. Exact trace alignment transports the complete witness
+to an arbitrary exterior. A triangulated exterior disk supplies the closure
+premise through `PlanarGraphBoundaryClosure.rotation_closed`.
+This argument concerns direct reconstruction and one repair branch; it does
+not reproduce the intermediate live sets of the D-closure computation.
+
+[FanReconstructionNative](MettapediaFourColor/FanReconstructionNative.lean)
+has degree-nine and degree-eleven consumers on spherical triangulations
+with 17 and 22 vertices. Their exterior disk geometry supplies the majority
+theorem's hypotheses. Separate explicit component switches change a free
+port and a hat. Both original exterior fields fail direct extension, and
+the changed complete fields reconstruct. The examples have minimum degree
+four and are not minimal-counterexample exclusions. The planar-disk existence
+consumer uses the complete graph-colouring relation; a claim about a specified
+Kempe class requires its own closed reachable observation. The two explicit
+consumer histories are proved.
+
+[FanReconstructionAudit](MettapediaFourColor/FanReconstructionAudit.lean)
+checks the load-bearing declarations against standard axioms and excludes
+the completed theorem and original configuration certificates.
+The [replay receipt](../../tools/fourcolor/classical/winn-fan-reconstruction-measurements.json)
+also records an independent program check and three independently hostile
+pair matchings for a proposed single-batch preparation of one mixed source.
+There is also a separate program-checked spherical fixture where all 64
+single-phase component updates miss direct extension and the proved branch.
+Neither result is a trapped-class or fan-irreducibility claim. Replay it with
+`python3 tools/fourcolor/classical/audit_winn_fan_reconstruction.py`.
+
+Mixed free-port colours, the middle-colour branch, even-degree and one-six
+variants, ambient quotient admissibility and a full fan oracle remain open.
+No additional certificate dependency is removed. The complete assembly
+remains **633 / 533 / 32**.
