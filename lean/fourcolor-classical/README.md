@@ -1,5 +1,27 @@
 # Classical Four Colour and compositional reconstruction
 
+The current [skeleton assembly](MettapediaFourColor/SkeletonComplete.lean)
+retains **633 coverage entries / 533 original repair certificates / 32 rules**.
+One [boundary-triangle contraction-repair law](MettapediaFourColor/BoundaryTriangleContractRepair.lean)
+replaces 95 further original dependencies from the earlier 628-certificate
+assembly. Exact native bridges preserve degrees, ordered boundaries and
+selected contraction edges; four complete endpoint audits count the actual
+remaining originals. The [receipt](../../tools/fourcolor/classical/skeleton-degree-assembly-measurements.json)
+records those dependencies and the retained geometry work. Coverage is unchanged.
+
+The [facial strip constructor](MettapediaFourColor/FacialStripRouting.lean)
+now supplies complete stars and two-ended hole routing at arbitrary length.
+Each route uses at most one exchange per attachment and at most one more
+actual component switch. [Two native consumers](MettapediaFourColor/FacialStripRoutingExamples.lean)
+retain the same whole fields and actual geometry. Routing does not prove a
+terminating finishing strategy or a new strict native reduction. The full
+ambient strip repair and universal coverage by a few laws remain open.
+
+## Earlier construction reports, through 26 October 2026
+
+The following records retain their original counts. The current assembly
+and pending strip-finishing step are stated above.
+
 The [matched-wheel assembly](MettapediaFourColor/WheelComplete.lean) is an
 unconditional complete proof with **628 original repair certificates**,
 one fewer than the earlier 629-certificate assembly. It replaces R019's

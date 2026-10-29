@@ -1,20 +1,20 @@
 \section{The audited classical endpoint and its compositional presentation}
 \label{sec:complete-compositional-plan}
 
-\textbf{Status: 6 October 2026.}
+\textbf{Status: 29 October 2026.}
 The original complete assembly was checked in commit \texttt{b99eaf006};
-the current endpoint consumes the later shared repair and degree-seven
+the current endpoint consumes the later shared repairs and discharging
 replacements described below.
 Its central theorem for graphs is
-\path{FourColor.CompositionalComplete.colorable_of_planeDrawing}:
+\path{FourColor.SkeletonComplete.colorable_of_planeDrawing}:
 every finite simple graph supplied with a noncrossing path drawing in the
 real plane admits a proper four-colouring. Empty and disconnected graphs
 and isolated vertices are included. The drawing contains geometric data,
 not a colouring assumption.
 
 The same assembly proves
-\path{FourColor.CompositionalComplete.supported_source_construction}
-and \path{FourColor.CompositionalComplete.supported_source_sweep}.
+\path{FourColor.SkeletonComplete.supported_source_construction}
+and \path{FourColor.SkeletonComplete.supported_source_sweep}.
 Every bridgeless spherical cubic source map has an exact construction trace
 with compatible colouring witnesses, and every complete valid source vertex
 sweep admits such choices. The construction preserves the source's actual
@@ -58,22 +58,24 @@ choice. No executable Kempe-move sequence is claimed, and no theorem requires
 every partial colouring to survive every next operation.
 
 \paragraph{What the complete proof consumes.}
-All 633 coverage configurations remain. Shared diamond repair and
-boundary-split transfer replace four original certificate dependencies,
-leaving 629 and retaining a shared finite core certificate. Semantic
-rotation, reflection and paired-charge transport replace 231 independent
-discharging checks at arities nine through eleven: 11,363 become 11,132,
-with 218 finite input identities or classifications counted separately.
-The degree-seven regional replacement reduces 112 member checks to seven
-and sixteen fits to one, giving 105 further member-check replacements and
-336 in total. All 32 discharging-rule labels remain. No smaller unavoidable
-catalogue, credited whole-proof runtime saving or artifact-size saving is
-claimed.
-\path{MettapediaFourColor.CompleteAudit} follows the graph, construction and
-sweep endpoints, checks their geometric and shared-proof dependencies, and
-rejects the original unconditional theorem and 236 superseded checker
-declarations. The audited axiom set is
+All 633 coverage configurations and 32 rule labels remain. The earlier
+matched-wheel and diamond assembly retained 628 original repair
+certificates. Boundary-triangle contraction-repair descent now replaces
+95 further dependencies across fifteen large skeleton classes, leaving
+533. Four complete roots are audited for exactly that original-root
+set. Native graph and contraction geometry checks remain; this is not a
+reduction in coverage configurations or a minimal-generator theorem.
+The earlier shared charge laws still replace 619 independent discharging
+computations. No whole-proof runtime or artifact-size saving is claimed.
+
+The current declaration is in
+\path{MettapediaFourColor.SkeletonComplete}; its four endpoint audits
+exclude the superseded original repair roots and the original complete
+Four Colour theorem. The audit permits only
 \(\{\texttt{propext},\texttt{Classical.choice},\texttt{Quot.sound}\}\).
+The
+\href{../../tools/fourcolor/classical/skeleton-degree-assembly-measurements.json}{assembly receipt}
+records the exact dependencies and source/object hashes.
 
 \paragraph{Where the original programme continues.}
 The tube, cap, prism, facial-sweep, Kempe-recomposition and support theorems

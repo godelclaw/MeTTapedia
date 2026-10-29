@@ -1,5 +1,40 @@
 # Compositional Four Colour: proof plan and current results
 
+Updated 29 October 2026. The [complete assembly](../../../lean/fourcolor-classical/MettapediaFourColor/SkeletonComplete.lean)
+retains **633 coverage entries / 533 original repair certificates / 32 rules**.
+The same [boundary-triangle contraction-repair law](../../../lean/fourcolor-classical/MettapediaFourColor/BoundaryTriangleContractRepair.lean)
+now supplies 95 actual replacements across fifteen large skeleton classes.
+Complete endpoint audits establish the decrease from 628 to 533; native
+geometry, classification checks and retained bases remain counted in the
+[assembly receipt](../../../tools/fourcolor/classical/skeleton-degree-assembly-measurements.json).
+This changes the repair dependencies, while retaining classical coverage.
+
+The [uniform facial construction](../../../lean/fourcolor-classical/MettapediaFourColor/FacialStripRouting.lean)
+supplies complete cyclic stars and routing of every admitted one-hole field
+to either end, at arbitrary construction length. It retains actual component
+histories and compatible whole fields. [Native consumers](../../../lean/fourcolor-classical/MettapediaFourColor/FacialStripRoutingExamples.lean)
+use a straight fifteen-vertex sphere and bent seventeen-vertex sphere.
+The [routing receipt](../../../tools/fourcolor/classical/facial-strip-routing-measurements.json)
+records the independent geometry and fresh module checks.
+
+```text
+actual facial strip construction        proved, at every length
+  -> two-ended hole routing              proved
+  -> end interactions always finish      open
+  -> new native strict reduction         open for this strip law
+  -> universal family coverage           open
+```
+
+Earlier wheel, cap, collar and branching reductions remain checked on their
+stated classes. Their scope does not supply arbitrary-exterior strip repair.
+The [living overview](../goertzel_4cp.pdf) separates the current results from
+the earlier detailed route reports.
+
+## Construction reports through 26 October 2026
+
+The following reports preserve their original counts and scopes. They are
+not the current 533-certificate accounting.
+
 Updated 26 October 2026. Original complete assembly: `b99eaf006`.
 
 The current [complete assembly](../../../lean/fourcolor-classical/MettapediaFourColor/WheelComplete.lean)

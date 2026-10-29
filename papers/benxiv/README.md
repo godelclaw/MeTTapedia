@@ -1,21 +1,19 @@
 # Ben Goertzel proof-attempt formalization index
 
-Yang–Mills entry updated: 2026-10-28. Four Colour entry updated: 2026-10-26.
+Yang–Mills entry updated: 2026-10-28. Four Colour entry updated: 2026-10-29.
 Navier–Stokes entry updated: 2026-10-14. The P-versus-NP entry retains its earlier status.
 
-The [Four Colour overview](goertzel_4cp.pdf) now includes supplied branching
-closure: independently defined ternary cap trees have compatible complete
-fields, native planar contractions and strict original-dart descent at
-arbitrarily many junctions. The first actual loop law retains shared
-bichromatic-component phases. A separate physical sewing test identifies
-the handle introduced by joining whole boundary circles. Earlier simultaneous
-wheel reduction and its Euler/packing supply theorem remain separate results.
-The complete fallback retains 633 coverage entries, 628 original
-certificates and 32 rules. The small residual and concentrated-curvature
-coverage remain open. Earlier corridor, cap, diamond and scoped exchange
-results are retained with the dated route audits. The [source](goertzel_4cp.tex)
-and [proof-plan guide](fourcolor-compositional/README.md) link this account
-to the exact formal statements and compression ledger.
+The [Four Colour overview](goertzel_4cp.pdf) now opens with the audited
+**633 coverage entries / 533 original repair certificates / 32 rules**
+assembly. One boundary-triangle contraction-repair law replaces 95 further
+original dependencies from the earlier 628-certificate assembly. A separate
+uniform facial construction supplies actual two-ended strip routing, with
+complete fields, component histories and two native consumers. A terminating
+strip-finishing strategy and universal coverage by a few laws remain open.
+Earlier wheel, cap, collar and branching constructions are retained in dated
+technical records. The [source](goertzel_4cp.tex) and
+[proof-plan guide](fourcolor-compositional/README.md) link the account to the
+formal statements and measured dependency audits.
 
 This is the living index for MeTTapedia's formal review of Ben Goertzel's proof
 attempts concerning the Four-Color Theorem, P versus NP, three-dimensional
@@ -32,7 +30,7 @@ structure fields or passed as named premises.
 
 | Route | Original proof idea | Current formal verdict | Companion |
 |---|---|---|---|
-| Four Colour, compositional programme | Open pieces, shared colouring witnesses, uniform reductions and geometric recognition | Complete classical reconstruction checked for finite noncrossing plane drawings and exact source GSLT constructions; 633 coverage configurations, 628 original certificates and 32 rules remain. Shared laws replace five certificates and 619 discharging computations. An independently defined ternary-tree class now has compatible complete fields at arbitrarily many junctions, native planar root contractions and strict original-dart descent. Actual mixed histories reach short uniform bases. The first loop law keeps phases shared on actual bichromatic components. Simultaneous matched-wheel reduction and Euler/packing supply remain available. The small residual, concentrated curvature and universal coverage by few laws remain open. | [current overview](goertzel_4cp.pdf), [source](goertzel_4cp.tex), [proof plan](fourcolor-compositional/README.md) |
+| Four Colour, compositional programme | Open pieces, joint colouring witnesses, uniform reductions and geometric recognition | Complete classical reconstruction checked; 633 coverage entries, 533 original repair certificates and 32 rules remain. A shared boundary-triangle law replaces 95 further originals from the earlier 628-certificate assembly. Actual facial strip constructors now supply two-ended hole routing at arbitrary length. Uniform finishing and a new strict strip reduction remain open, as does universal coverage by a few laws. Earlier matched-wheel, cap, collar and branching results retain their stated scopes. | [current overview](goertzel_4cp.pdf), [source](goertzel_4cp.tex), [proof plan](fourcolor-compositional/README.md) |
 | P versus NP, v13 | An upper–lower clash in polytime-capped conditional description length on a gauge-buffered locked SAT ensemble; CD evidence normalization, an Atomic Evidence Budget, boundary mixing, and fixed-clock incompressibility oppose the self-reduction upper bound under `P = NP` | The adaptive gauge-product law and substantial mechanical scaffolding are checked. The exact faithful M4 target is nevertheless machine-checked uninhabited: D.8 message rigidity, D.31 public-syntax neutrality, D.48 opposite-phase coupling, Definition 7.4 support-wide pair neutrality, and full public observability are jointly inconsistent on a nonempty target. The route requires revision; no separation is proved. | [source](goertzel_pnp.tex), [PDF](goertzel_pnp.pdf) |
 | Navier–Stokes, SG–Cole–Hopf and stochastic-geometric repair | Stochastic viscosity, geometric depletion and one original reserve controlling complete actual histories | The original H1 adjoint bound fails in the audited shear model. Local actual evolution and conditional continuation are Lean-certified on both domains. Analytic original-resource prices retain parent, covariance, receiver and output histories. A causal component frame, finite heat-memory reserve and carried observation weight pay specified local returns while retaining their complete work. Finite spatial covariance now controls the full fourth moment and its diffusion uniformly; original resources pay all its transport on pressure-free histories at every finite amplitude. Equal entire heat-covariance observations can conceal opposite physical work, and a smaller-scale invariant sector retains the original pressure problem. Uniform-speed data show actual pressure renewal even after gradient minimization; an original planar-vorticity bound pays complete pressure histories in the invariant two-dimensional, three-component class. These physical payments and comparisons are analytic with exact checks. A fully three-dimensional symmetry class also permits positive local transfer with fixed triadic phases; internal stress raises the averaged planar vorticity maximum. A sum-free datum creates quartic pressure renewal before kinetic transfers appear; the fixed original cubic receiver has a complete finite payment. An application of Chemin–Gallagher pays the complete pressure history, including receiver renewal, for an oscillatory three-dimensional family with unbounded initial critical norm under an explicit nonlinear-defect smallness condition. The same family generates a circulating vertical mean at third order, with positive quartic return; its initial slow-source cancellation is not invariant. Existing mean enstrophy compensation retains that parent, leaving fluctuation self-stretching unpaid. Removing the small-defect condition, whole-family closure and arbitrary-data regularity remain open. | [current overview](goertzel_ns.pdf), [source](goertzel_ns.tex) |
 | Yang–Mills, Wilson/RG route | Exact integration; weak-to-strong entrance; spatial polymer clustering; observable transport and OS reconstruction | Exact SU(2) blocking, strong-coupling spatial contraction and two discarded weak-coupling covariance steps are checked for the ordered-product map. Full-cell averaging has depth-uniform Gaussian stiffness, an actual normalized SU(2) kernel, exact transport and full classical history stability. The positive nonlinear curvature reference has exactly the repeated Gaussian Hessian at identity and factorial spatial response bounds for its anchored pair interactions. The Wilson action and leading kernel-normalizer interaction also have exact gauge-invariant cycle completions. Local regulated response bounds are proved; a smooth counterexample shows that these alone do not control the generated law. Local backward bad-field witnesses and calibrated kernel-pattern tails hold for every positive current prior. Original-Wilson coherent-pattern sources and exact one-step transport are proved with explicit losses; their preservation uniformly in depth remains open. Curvature-dual bounds need no counting gap, but thermal-quiet Wilson/Haar fields have negative Hessians in product logarithmic coordinates. The nonlinear reserve on regular retained fields, preservation of frozen bad-region activities, repeatable running step, original-mark spatial bounds, weak-to-strong entrance and continuum construction remain open. | [current overview](goertzel_ym.pdf), [source](goertzel_ym.tex) |
