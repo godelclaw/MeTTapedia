@@ -2429,11 +2429,52 @@ proof. One permits arbitrarily many correlated tail hats after the changed
 hat. The other prefixes a reset pair to any paired suffix once the first
 free port has the end colour; the suffix free colours are unrestricted.
 The restored-hat branch consumes the exact direct criterion. These replace
-the finite terminal colouring templates. Supplying the corresponding tail
-invariants during exchanges at larger widths is still a separate obligation.
+the finite terminal colouring templates. The corresponding tail invariants
+and exchange selection at arbitrary widths are proved below.
 
 This closes one mixed source branch at degree seven. Reflected-source
-transport, the all-middle-colour branch, higher degrees, one-six variants,
-ambient quotient admissibility and strict native reduction remain separate
-obligations. There is no complete fan oracle or additional certificate
+transport, the all-middle-colour branch, other higher-degree sources, one-six
+variants, ambient quotient admissibility and strict native reduction remain
+separate obligations. There is no complete fan oracle or additional certificate
 credit. The complete assembly remains **633 / 533 / 32**.
+
+## Arbitrary-width end-mixed repair (29 October)
+
+[FanEndMixedRepair](MettapediaFourColor/FanEndMixedRepair.lean) extends the
+adaptive selection argument to every number of petal pairs `m ≥ 2`.
+The exact source has equal end colours two, middle neighbour colour one,
+all hats colour zero, first free port colour one, and every later free
+port colour three. An actual spherical collar supplies a history of at
+most three current-component exchanges and a complete reconstructed field
+retaining the entire final exterior.
+
+The width does not enter the exchange bound. Complementary-path separation
+isolates the first hat and then the second free port from **all** other
+boundary ports. In the separated-hat branch, distant hats may change
+together; their actual correlated colours are accepted by the uniform
+terminal constructor. The separated-free-port branch reconstructs an
+arbitrary suffix. No fixed-width boundary table or favourable component
+connection is assumed.
+
+[FanEndMixedNative](MettapediaFourColor/FanEndMixedNative.lean) consumes this
+same theorem on two native spheres: the prior twenty-six-vertex,
+minimum-degree-five degree-seven example, and a seventeen-vertex
+degree-nine example with six petals. The latter has minimum degree three;
+it is a native geometric consumer, not a minimal-counterexample occurrence.
+Both native graphs and their ordered collars have checked spherical
+rotations and exact graph isomorphisms. The independent replay exercises
+two and three exchanges respectively.
+
+[FanEndMixedAudit](MettapediaFourColor/FanEndMixedAudit.lean) checks nine
+roots and 20,729 declarations, excludes original configuration
+certificates and the complete theorem, and permits only the standard
+axioms. The [replay receipt](../../tools/fourcolor/classical/winn-end-mixed-repair-measurements.json)
+records fresh compilation of all three modules in 20.021 seconds, source
+and object hashes, and the independent whole-field replay. Run
+`python3 tools/fourcolor/classical/audit_winn_end_mixed_repair.py`.
+
+This is one source branch at unbounded width. Other binary free-port
+words, even-degree and one-six variants, generic native quotient
+admissibility, strict dart descent and the full fan oracle remain open.
+It removes no further original certificate. The complete assembly remains
+**633 coverage entries / 533 original certificates / 32 rules**.
