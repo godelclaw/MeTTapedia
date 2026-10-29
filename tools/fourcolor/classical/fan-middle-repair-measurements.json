@@ -1,0 +1,157 @@
+{
+  "status": "LEAN_UNIFORM_MIDDLE_REPAIR_WITH_NATIVE_FAN_CONSUMERS",
+  "modules": [
+    {
+      "module": "MettapediaFourColor.MiddleFrontierWitness",
+      "source_sha256": "645e8a9372a694d70524091c3566590448540cc06d7eccea9ebcc06b060ccac3",
+      "exit_code": 0,
+      "frontend_wall_seconds": 8.42,
+      "olean_bytes": 881352,
+      "olean_sha256": "adab7a88cd45e065693abcb93ca657c20f087daeec8d0f531d215cfc1fc3f570"
+    },
+    {
+      "module": "MettapediaFourColor.FanMiddleConstruction",
+      "source_sha256": "8428d68e95f7d83e17a1443e7cb0262f0bb441abcc861b9e08d95935a7541a6a",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.844,
+      "olean_bytes": 444704,
+      "olean_sha256": "3c7b9b3cc268b6197433ef82f88e481fbc83374e260685176489072e7ab7541a"
+    },
+    {
+      "module": "MettapediaFourColor.FanMiddleCycle",
+      "source_sha256": "3dd831852e56be6ade45022228b7a6d4cb989b9a7d1a97b3eb1a0589d5d309cb",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.902,
+      "olean_bytes": 215240,
+      "olean_sha256": "f01ff0a15138637869255137d3059c6ea0411062a22280fe987384bdc2438345"
+    },
+    {
+      "module": "MettapediaFourColor.FanMiddleInitial",
+      "source_sha256": "ea21f8e773c5df2c28fa90a4d5ee3e561de32aeaaaff9ad257aab20b60286b5b",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.716,
+      "olean_bytes": 127928,
+      "olean_sha256": "6e48b26cb8fdfb39616cacad18e3391215bab9205715d8611b74ad5f57baba04"
+    },
+    {
+      "module": "MettapediaFourColor.FanMiddleRepair",
+      "source_sha256": "461b69e2f9436c20cf283acfd111ae5cbb55c1cc74a4264fc4025a1d6caf449e",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.47,
+      "olean_bytes": 189872,
+      "olean_sha256": "2574294ad7fe3c0849269884c4f44c5651158b6530bd526e669622759da0f1b9"
+    },
+    {
+      "module": "MettapediaFourColor.FanMiddleGlue",
+      "source_sha256": "97cee1657ef38ce66eb4db21067437d3a07382166105caa706c709b0e47e04e9",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.735,
+      "olean_bytes": 245232,
+      "olean_sha256": "9a1d0d7a9e8c350d1d1577eb098724b24ad14937bb70de06159da3716a6389bd"
+    },
+    {
+      "module": "MettapediaFourColor.FanMiddleNative",
+      "source_sha256": "6531ddd9fd764b23dfd6bcae30000fc2add16dc7e7de8f97b87dd2898b354846",
+      "exit_code": 0,
+      "frontend_wall_seconds": 14.97,
+      "olean_bytes": 1777816,
+      "olean_sha256": "3e9ff603373a1766a828e3aec435fd6dbc529fd286923f289b426244f2d93e4e"
+    },
+    {
+      "module": "MettapediaFourColor.FanMiddleNativeConsumers",
+      "source_sha256": "c7b52eff849d41f19483ac34f52cd90dd39c97f59892323bf4ed4007007298d4",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.801,
+      "olean_bytes": 113512,
+      "olean_sha256": "183b49b62efa8aa908248c0fcfad151d3d501f2dbaa53b827cb7e337d436f30f"
+    },
+    {
+      "module": "MettapediaFourColor.FanMiddleRepairAudit",
+      "source_sha256": "35f41841799cb6a7089c3312297184b33b0196b4d698d277533493a465171634",
+      "exit_code": 0,
+      "frontend_wall_seconds": 8.563,
+      "olean_bytes": 3376,
+      "olean_sha256": "c4e6755ea1b07ea787597c1441eda82d3be123f20ee355276a2f4ad9db55209c"
+    }
+  ],
+  "audit_script_sha256": "2bec4402672675215ad83f98e0b72517824e402303646f92348545a0162532a2",
+  "generator_sha256": "8484492d9ec20385b8e8e83783fe0c512809cdc39ea6ebe950f5e627dae57a28",
+  "audit": {
+    "roots": 41,
+    "declarations": 8640,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "original_configuration_certificates": 0,
+    "completed_endpoints": 0
+  },
+  "uniform_domain": "Every auxiliary middle length m >= 3, built from its cycle and a leaf by m-1 four-neighbour insertions and one three-neighbour cap.",
+  "retained_information": "One original joint boundary predicate through all insertions, one complete graph colouring, and one affine alignment of the entire middle to the fixed cap triangle.",
+  "native_geometry": [
+    {
+      "hub_degree": 7,
+      "middle_ring": 3,
+      "auxiliary_vertices": 7,
+      "target_vertices": 14,
+      "exact_auxiliary_adjacency": true,
+      "ordered_boundary": true,
+      "four_neighbour_insertions": 2
+    },
+    {
+      "hub_degree": 8,
+      "middle_ring": 4,
+      "auxiliary_vertices": 9,
+      "target_vertices": 16,
+      "exact_auxiliary_adjacency": true,
+      "ordered_boundary": true,
+      "four_neighbour_insertions": 3
+    },
+    {
+      "hub_degree": 9,
+      "middle_ring": 5,
+      "auxiliary_vertices": 11,
+      "target_vertices": 18,
+      "exact_auxiliary_adjacency": true,
+      "ordered_boundary": true,
+      "four_neighbour_insertions": 4
+    },
+    {
+      "hub_degree": 10,
+      "middle_ring": 6,
+      "auxiliary_vertices": 13,
+      "target_vertices": 20,
+      "exact_auxiliary_adjacency": true,
+      "ordered_boundary": true,
+      "four_neighbour_insertions": 5
+    },
+    {
+      "hub_degree": 11,
+      "middle_ring": 7,
+      "auxiliary_vertices": 15,
+      "target_vertices": 22,
+      "exact_auxiliary_adjacency": true,
+      "ordered_boundary": true,
+      "four_neighbour_insertions": 6
+    }
+  ],
+  "spherical_consumers": {
+    "hub_degrees": [
+      7,
+      8
+    ],
+    "scope": "Exact local fan disks in two supplied spherical triangulations. They are not induced subgraphs: exterior boundary chords remain constraints of the joint outside relation."
+  },
+  "preserved_assembly": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 529,
+    "discharging_rules": 32,
+    "matched_earlier_artifact_pairs": 106
+  },
+  "new_oracles": 0,
+  "additional_original_certificates_removed": 0,
+  "new_colouring_tables": 0,
+  "kernel_seconds_saved_credited": 0,
+  "remaining": "The original fan bad class is not proved to conserve the middle sum. This auxiliary repair does not prove that upper-containment claim, full ambient fan reducibility, or an additional strict native reduction."
+}

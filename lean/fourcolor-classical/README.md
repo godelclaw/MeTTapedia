@@ -64,6 +64,26 @@ The uniform terminal-kernel containment, especially forcing a persistent
 fan obstruction to conserve a zero middle gap, remains unproved. No new
 oracle or certificate removal is credited; the complete count remains 529.
 
+The [uniform middle repair](MettapediaFourColor/FanMiddleRepair.lean)
+now replaces the separate finite middle games with one theorem for every
+middle length at least three. Start from its boundary cycle and one leaf;
+repeat a four-neighbour insertion and finish with a three-neighbour cap.
+Every insertion retains one original joint boundary predicate and one
+complete colouring witness. One affine palette change aligns the entire
+middle with the same proper cap triangle.
+
+The [exact fan covers](MettapediaFourColor/FanMiddleNative.lean) reconstruct
+all five one-six fan disks, hub degrees seven through eleven. Two
+[spherical consumers](MettapediaFourColor/FanMiddleNativeConsumers.lean)
+interpret their local disks and source caps in the supplied native graphs.
+Exterior chords between boundary vertices remain exterior constraints;
+the local disks are not asserted to be induced subgraphs. The
+[41-root audit and replay](../../tools/fourcolor/classical/fan-middle-repair-measurements.json)
+exclude original certificates and completed endpoints. No colouring table
+is added. This proves middle repair and joint cap reconstruction, not the
+missing conservation premise for every original fan obstruction. No new
+oracle, strict native reduction or certificate removal is credited.
+
 A separate [physical fold theorem](MettapediaFourColor/FanPairedFoldObstruction.lean)
 refutes a proposed one-step induction. A proper 14-vertex spherical map
 expands to a 16-vertex fan occurrence, but neither choice of the prescribed

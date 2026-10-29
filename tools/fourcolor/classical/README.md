@@ -1,5 +1,41 @@
 # Classical Four Colour sources and compression baseline
 
+The [uniform middle proof](../../../lean/fourcolor-classical/MettapediaFourColor/FanMiddleRepair.lean)
+handles every auxiliary middle length `m >= 3`. Its graph starts as an
+`m`-cycle plus one leaf, receives `m-1` four-neighbour insertions, then one
+three-neighbour cap. The original joint boundary predicate survives every
+step. One affine change aligns the final proper triangle with the retained
+cap, carrying the entire middle colouring and observation together.
+
+The [native inputs](../../../lean/fourcolor-classical/MettapediaFourColor/FanMiddleNative.lean)
+check complete edge covers, prescribed degrees and ordered boundaries for
+all five one-six fans, hub degrees seven through eleven. Two further
+consumers are local fan disks in supplied spherical triangulations; exterior
+boundary chords remain constraints of the outside relation. The
+[receipt](fan-middle-repair-measurements.json) records the 41-root dependency
+audit, exact geometry regeneration and preserved complete-assembly artifacts.
+The proof uses neither original configuration certificates nor a completed
+Four Colour endpoint. The generator produces only geometric inputs.
+
+This proves the auxiliary repair uniformly. It does not prove that every
+persistent fan obstruction conserves the middle sum. Consequently no new
+oracle, strict native reduction, certificate removal or kernel saving is
+credited, and the complete assembly remains **633 / 529 / 32**.
+
+```sh
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --package lean/fourcolor-classical \
+  --reference-artifacts "$FOURCOLOR_REFERENCE_ARTIFACTS" \
+  --library-output lean/fourcolor-classical/.lake/build/lib/lean \
+  --output build/fan-middle-kernel \
+  --modules MiddleFrontierWitness FanMiddleConstruction FanMiddleCycle \
+    FanMiddleInitial FanMiddleRepair FanMiddleGlue FanMiddleNative \
+    FanMiddleNativeConsumers FanMiddleRepairAudit
+python3 tools/fourcolor/classical/audit_fan_middle_repair.py \
+  --kernel-report build/fan-middle-kernel/family-results.json
+```
+
 The [fan-cap replay](fan-cap-projection-measurements.json) checks two
 structural laws and their native consumers. Conservation of a boundary
 block's colour sum separates every chord of the same matching at its
