@@ -336,6 +336,17 @@ This rejects automatic smoothing of that observer and distinguishes
 its geometric bill from dangerous renewal. It supplies no arbitrary-data
 critical estimate; all new physical arguments remain analytic.
 
+The [critical heat-direction action](labs/README.md#a-critical-heat-direction-action-and-its-unpaid-nonlinear-return)
+is a more direct candidate. It has a finite original-data value and a
+zero-safe, critically scaled directional cost whose time integral
+controls enstrophy. Its exact physical balance retains an explicit
+signed nonlinear recharge. The coupled cyclic
+datum consumes this reserve while enstrophy grows; a triangular datum
+can increase both quantities, with its entire history independently
+paid by the decaying parent. This rules out automatic monotonicity.
+The general original-data recharge bound remains open, and no new
+Lean continuation theorem or arbitrary-data regularity is claimed.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial

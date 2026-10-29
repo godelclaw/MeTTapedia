@@ -93214,3 +93214,281 @@ history, and must account for every derivative of an endogenous weight.
 ~~~sh
 python3 lean/navier-stokes/labs/critical_pressure_commutator.py
 ~~~
+
+## A critical heat-direction action and its unpaid nonlinear return
+
+[`critical_direction_action.py`](critical_direction_action.py) checks an
+explicit candidate whose expenditure controls actual enstrophy, rather
+than only a bulk shape integral. Its initial value is finite from the
+full original datum and its whole-space scaling is critical. The signed
+nonlinear recharge remains unpaid for arbitrary flows. The criterion,
+functional calculus and physical histories below are analytic, not new
+Lean certification or an arbitrary-data regularity proof.
+
+### A zero-safe directional cost with a continuation consumer
+
+For a fixed original `b>0` set
+
+```text
+D_b(omega)=sum_j int |omega cross partial_j omega|^2/(|omega|^2+b^2),
+Q_b=D_b^(2/3),       P=int |grad omega|^2,       Z=int |omega|^2.
+```
+
+This is smooth before taking the final power, including at vorticity
+zeros. Where `f=|omega|>0`, its integrand is
+`[f^2/(f^2+b^2)] f^2|grad xi|^2`. Thus `D_b<=P`, and above `f=b` it
+controls at least half the enstrophy-weighted angular diffusion.
+The unregularized directional-Fisher criterion is described in
+[Kogan's manuscript](https://raw.githubusercontent.com/davidkny22/navier-stokes-conditional/master/paper/navier-stokes-regularity-criterion.tex).
+The following cutoff calculation gives the regularized version directly.
+
+Let `g=int omega.(grad u)omega`. For any smooth radial weight `q(f)`
+vanishing near zero, `div omega=0` and integration by parts give
+
+```text
+int q(f) xi.(grad u)xi
+ =int u.[(f q'(f)-q(f))xi div xi-q(f)(xi.grad)xi].        (DA1)
+```
+
+No derivative of `f` is discarded: `xi.grad f=-f div xi` is used.
+Choose `q=f^2 chi(f/b)`, with `chi=0` below one, `chi=1` above two,
+`0<=chi<=1`, and `|chi'|<=2`. Its first coefficient is
+`f^2[chi+(f/b)chi']`. The low-vorticity remainder is at most `2bZ`;
+the retained cutoff derivative and curvature are bounded by
+`10 int_(f>=b) f^2 |u||grad xi|`. Cauchy--Schwarz, Sobolev and
+Gagliardo--Nirenberg therefore give a domain-fixed `C0` with
+
+```text
+|g|<=2bZ+C0 D_b^(1/2) Z^(3/4) P^(1/4)
+    <=nu P/2+[2b+C1 nu^(-1/3)Q_b]Z,
+Z'+nu P<=[4b+2C1 nu^(-1/3)Q_b]Z.                       (DA2)
+```
+
+One may take `C1=3 C0^(4/3)/(4*2^(1/3))`. On the fixed torus use
+`u-mean(u)` in DA1; the constant vector has zero integrated contribution.
+The mean-zero Sobolev inequalities then have fixed constants. On R3,
+the admissible smooth Sobolev hypotheses justify spatial cutoffs and the
+homogeneous inequalities. The cutoff vanishes near vorticity zeros.
+
+Consequently a bound on `int_0^s Q_b` uniform over every same-datum
+prefix gives a uniform original enstrophy cap through DA2, accepted by
+the existing order-one continuation consumers on both domains. No such
+arbitrary-data directional bound is assumed or proved here.
+
+### The candidate is finite before the physical evolution
+
+Let `H_s=exp(nu s Delta)` and define
+
+```text
+V_(b,nu)(u)=integral_0^infinity Q_b(curl H_s u) ds >=0.
+```
+
+The heat evolution here is an auxiliary, explicitly known calculation
+from the supplied field. It is not an independently chosen fluid force.
+With `E0=||u0||_2^2` and `P0=||grad curl u0||_2^2`,
+
+```text
+V_(b,nu)(u0)<=4 E0^(1/2)P0^(1/6)/nu.                   (DA3)
+```
+
+Indeed `D_b<=P` and
+`||grad curl H_s u0||_2<=min(sqrt(P0),sqrt(E0)/(nu s))`.
+Split the integral at `sqrt(E0/P0)/nu`; the two terms contribute one
+and three times `E0^(1/2)P0^(1/6)/nu`. If `P0=0`, the curl and action
+vanish. This needs no original vorticity L1 bound or physical future
+supremum. The exact heat-semigroup identity is
+
+```text
+V_(b,nu)(H_h u)+integral_0^h Q_b(curl H_s u)ds=V_(b,nu)(u).
+```
+
+For whole-space NS scaling, `u_lambda(x)=lambda u(lambda x)` and
+`b_lambda=lambda^2 b`, the action is invariant. On the SAME fixed torus,
+covering retains global multiplicity instead:
+`V_(4b,nu)(2u(2x))=4V_(b,nu)(u)`. Neither filtering nor this definition
+removes the full uncontrolled NS equation.
+
+### The complete physical return is an explicit remaining obligation
+
+Write `N(u)=-P_sol div(u tensor u)`, using the full canonical pressure.
+For `omega_s=curl H_s u`, `eta_s=curl H_s N(u)` put
+
+```text
+r_s=sqrt(|omega_s|^2+b^2),
+A_j=omega_s cross partial_j omega_s/r_s,
+dA_j=(eta_s cross partial_j omega_s
+                   +omega_s cross partial_j eta_s)/r_s
+         -(omega_s.eta_s)A_j/r_s^2,
+
+R_b(u)=(4/3)integral_0^infinity D_b(omega_s)^(-1/3)
+                         sum_j int A_j.dA_j ds.
+
+d/dt V_(b,nu)(u(t))+Q_b(omega(t))=R_b(u(t)).             (DA4)
+```
+
+The integrand in `R_b` is defined as zero when `D_b=0`.
+The cost is C1: it is the `4/3` power of the L2 norm of the smooth map
+`A`. Its derivative, and hence the return integrand, extends continuously
+at zero. On smooth Sobolev neighborhoods,
+`||dA||_2<=||grad eta||_2+(2/b)||eta||_infinity||grad omega||_2`.
+The heat tails in its derivative are integrable: the first product
+decays as `s^(-4/3)`, and the second faster. Smooth initial jets handle
+small `s`. This justifies differentiation of the action and continuity
+of the physical return. Temporary current Sobolev bounds justify the
+calculus; they are not a uniform original-data price for `R_b`.
+
+All physical transport and stretching occur in `curl N(u)`. No pressure,
+phase, generated parent or transport defect has been omitted. The heat
+clock `s` and the physical clock `t` are distinct. In particular,
+`eta_s=H_s curl N(u)` is not replaced by `curl N(H_s u)`.
+When adjacent actual segments are composed, their intermediate values
+of `V` cancel in DA4. The current physical field and original `b` remain;
+the reserve is not reset as a new source of payment.
+
+If an original finite allowance `B(u0,nu,H)` paid the SIGNED integral
+of `R_b` on every actual prefix, DA3--DA4 would give
+`int_0^s Q_b<=V_(b,nu)(u0)+B`. DA2 would then give the original cap
+
+```text
+Z(s)<=Z0 exp[4bH+2C1 nu^(-1/3)(V_(b,nu)(u0)+B)].        (DA5)
+```
+
+This is an end-to-end analytic contract. The allowance in DA5 has not
+been constructed. Smoothness of each individual prefix does not provide
+the required uniform original-data bound.
+
+### Heat can reveal angular information absent from an instantaneous scalar
+
+There is an actual unforced calibration with `D_b(omega0)=0` and
+`D_b(omega(t))>0` at every `t>0`. Choose a nonzero smooth periodic bump
+`psi` supported in an arc of half-width less than `pi/4`. Set
+
+```text
+u0=(psi(z-pi),-psi(z),0),
+omega0=(psi'(z),psi'(z-pi),0).
+```
+
+The two vorticity components have disjoint supports. Their cross product
+with every spatial derivative is initially zero. The actual full NS
+solution is exactly `u(t)=H_t u0`: the advective term vanishes, pressure
+is constant and vorticity stretching is zero.
+
+At positive time the two scalar heat profiles are analytic. If their
+Wronskian vanished identically, analytic continuation would make them
+proportional. Heat injectivity would make the disjoint original profiles
+proportional, a contradiction. Hence the angular cost is strictly
+positive. Nevertheless DA4 pays its ENTIRE history from `V_(b,nu)(u0)`,
+which is positive and bounded by DA3. The scalar `D_b(omega0)=0` loses
+the relative information retained by the heat action. This is a periodic
+shear construction, not a finite-energy R3 shear or a singularity.
+
+For ordinary planar histories with `u3=0` and `partial_3 u=0`, vorticity
+is parallel to a fixed axis, the action vanishes and the preceding
+critical-pressure benchmark creates no false action bill.
+
+### A complete coupled cyclic source depletes the action during growth
+
+On the normalized period-`2pi` torus reuse `U=(sin y,sin z,sin x)` and
+the actual datum `a_+=U+N(U)/4`. This is one initial datum, not a claim
+that it is a reached state from `U`. All 54 nonlinear velocity modes
+and 32 pressure modes of `N(a_+)` remain. Let `z=exp(-nu s)` and
+write `C_j=omega_s cross partial_j omega_s`. Exact averaging gives
+
+```text
+Qheat=sum_j mean |C_j|^2
+     =3z^4(15z^4+144z^2+2048)/4096,
+dQheat[N(a_+)]=-3z^4(69z^6+8z^4-558z^2+512)/2048.       (DA6)
+```
+
+The second polynomial is the variation along the ENTIRE actual NS
+nonlinearity, with the same heat age for its source. Its bracket is at
+least 31 throughout `0<=z<=1`, since subtracting 31 gives
+`(1-z^2)(481-77z^2-69z^4)>=0`.
+
+The regularized calculation also has a certified sign. For heat bounds
+`|omega_s|<=Mz`, `|grad omega_s|<=M1 z`, `|eta_s|<=Lz`,
+`|grad eta_s|<=L1 z`,
+
+```text
+|dD_b[eta_s]-b^(-2)dQheat[eta_s]|<=C_D z^6/b^4,
+C_D=2[M^3 M1(L M1+M L1)+M L(M M1)^2].
+```
+
+For DA6 the exact Wiener bounds are `(M,M1,L,L1)=(9/2,6,63/8,69/4)`,
+`C_D=3011499/16`. Take original `b0=4096`. The error is less than half
+the polynomial's strict lower bound at every heat age, yielding
+
+```text
+R_(b0)(a_+)<=-93/[32768nu b0^(4/3)] <0.                (DA7)
+```
+
+For `u0=A a_+` and original `b=A b0`, the return scales by `A^(7/3)`
+and the cost by `A^(4/3)`. For every `A>9nu`, the existing
+[global-record calculation](#actual-growing-records-can-have-zero-local-angular-cost)
+has increasing enstrophy and vorticity maximum. Intersect its actual
+interval with continuity of DA7: on the same nonzero interval the
+critical directional cost is paid by decreasing `V`. No numerical
+interval length or arbitrary-horizon sign is asserted.
+
+The opposite datum `a_-=U-N(U)/4` has identical quadratic resources and
+the same initial action, but the opposite return. This follows from
+initial minus-translation and evenness of the action, not a sign symmetry
+of the subsequent NS evolution.
+
+### Growing enstrophy does not always consume the action
+
+A second exact test prevents iterating DA7 as a universal sign law. Take
+
+```text
+a=(sin y,0,sin x-sin(x+y)/4).
+Qheat=z^4(9z^2+32)/64,
+dQheat[N(a)]=z^4(7z^6-32z^4+234z^2-64)/512.             (DA8)
+```
+
+The numerator changes sign with heat age, so its signed integral must
+remain. Expanding `(1+9z^2/32)^(-1/3)` with its first-derivative error
+gives a rational lower bound `2666077/119275520>1/64` for the leading
+scaled return. With `(M,M1,L,L1)=(5/2,3,5/2,21/4)` the finite-`b0`
+error is below `1/128`. Consequently
+
+```text
+R_(b0)(a)>1/[128nu b0^(4/3)].
+u0=A a, b=A b0, A>128nu
+       => V'(0)>0 and Z'(0)>0.                         (DA9)
+```
+
+This is a complete positive-viscosity test. The action's physical loss
+`Q_b` is retained. Actual local NS and continuity give a nonzero interval
+with both signs, without a prescribed numerical duration.
+
+This family also has an independently paid ENTIRE physical history:
+`u=(A exp(-nu t)sin y,0,w)` with
+`w_t+A exp(-nu t)sin y w_x=nu Delta w`. Its pressure is constant and
+`|g|<=(A exp(-nu t)/2)Z`. Hence
+
+```text
+Z(t)<=Z0 exp(A/nu),
+integral_0^s P<=Z0 exp(A/nu)/(2nu),
+integral_0^s Q_b<=H^(1/3)[Z0 exp(A/nu)/(2nu)]^(2/3), s<=H. (DA10)
+```
+
+These reuse the established triangular mixing estimates and hold at
+every finite amplitude. The parent is autonomous, so DA10 does not pay
+mutually amplifying parents. DA9 rejects both universal monotonicity of
+the candidate and a universal opposite-sign trade with enstrophy.
+It refutes no finite original allowance for the signed return.
+
+Both sign fixtures start with `|omega0|<b`: their original regularizer
+was chosen large enough for the uniform quartic error bound. They test
+the full reserve at finite amplitude, including viscosity. They do not
+test repeated renewed maxima above `b`, and supply no quantitative gain
+in that high-vorticity regime.
+
+The candidate therefore has a finite original value, a critical physical
+cost, an exact full-return identity and concrete positive calibrations.
+It remains a candidate: the arbitrary-data recharge in DA4, and thus
+the unconditional R3 and T3 continuation bound, is still open.
+
+~~~sh
+python3 lean/navier-stokes/labs/critical_direction_action.py
+~~~
