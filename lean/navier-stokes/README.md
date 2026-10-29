@@ -324,6 +324,18 @@ a universal linear BKM price from this bulk account alone. These are
 analytic estimates with exact source checks, not new Lean certification
 or an arbitrary-data continuation bound.
 
+The [critical-pressure observer audit](labs/README.md#critical-pressure-observers-do-not-automatically-gain-a-frequency-power)
+then tests whether strain compatibility supplies the missing power.
+An unbounded frequency family retains a nonzero response after the
+critical weight is applied: that weight carries the same rapid geometry.
+Two actual planar NS data with identical quadratic Sobolev resources
+have opposite initial rates of critical strain entropy at sufficiently
+large finite amplitude, including viscosity. Vorticity stretching is
+zero and its full history has an original maximum-principle payment.
+This rejects automatic smoothing of that observer and distinguishes
+its geometric bill from dangerous renewal. It supplies no arbitrary-data
+critical estimate; all new physical arguments remain analytic.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial
