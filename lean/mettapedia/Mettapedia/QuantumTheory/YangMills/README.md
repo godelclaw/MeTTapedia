@@ -2334,7 +2334,8 @@ The probability modules
 [GibbsInfluence.lean](../../ProbabilityTheory/GibbsInfluence.lean) and
 [GibbsSpatialComparison.lean](../../ProbabilityTheory/GibbsSpatialComparison.lean)
 provide a nonlinear local-source comparison tool. For the actual normalized
-density `exp(-H)` on a product of three-dimensional balls, strong convexity
+density `exp(-H)` on a finite nonempty product of three-dimensional balls,
+strong convexity
 `c>0` and the weighted mixed-Hessian condition
 `sum_i exp(eta*dist(i,j))*M(i,j)/c <= kappa < 1` imply
 

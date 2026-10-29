@@ -89,7 +89,8 @@ survives finite-dimensional integration and the product-ball barrier limit.
 These two probability modules have an exhaustive declaration audit allowing
 only `propext`, `Classical.choice` and `Quot.sound`.
 
-`GibbsSpatialComparison.covariance_spatial_le` assumes a C³ Hamiltonian
+`GibbsSpatialComparison.covariance_spatial_le` assumes a finite nonempty
+index set and a C³ Hamiltonian
 with Euclidean Hessian at least `c>0` on the doubled chart. A nonnegative
 mixed-block Hessian majorant `M` must satisfy
 `sum_i exp(eta*dist(i,j))*M(i,j)/c <= kappa < 1` for every `j`.
@@ -102,7 +103,7 @@ For `H+s*R-t*F`, `0<=s,t<=1`, the same hypotheses at every interpolation
 point give `sourceCost_perturbation_le`. If each block derivative of `R`
 is at most `epsilon`, the change in `log E exp(F)` is at most
 `epsilon*V_eta*sum_i L(i)/(c*(1-kappa))`, where `V_eta` bounds the spatial
-exponential volume. All four partition functions are normalized in the
+exponential volume. All four partition functions remain explicit in the
 same volume. Establishing the weighted smallness and the integration domain
 for a particular generated Gibbs law remains an application obligation.
 
