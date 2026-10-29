@@ -2013,6 +2013,92 @@ Wilson action at the current parameter. This does not prove preservation
 for generated interactions, full-law variance, source re-derivation or
 normalized reconstruction of bad regions.
 
+[WilsonConditionalCoercivity.lean](WilsonConditionalCoercivity.lean) proves
+a finite-cell estimate for the positive Wilson reserve and the full path
+average. Remove the fifteen increasing-coordinate tree edges from the
+sixty-four edges of a four-dimensional cell. For every real inner product
+space, four arbitrary linear isometries `U` and forty-nine free edge values,
+
+```
+mass/10 <= sum(norm(cellCurl U v)^2) + 64*sum(norm(cellAverage U v)^2).
+```
+
+The transports may be noncommuting. With `lambda=1/557568` and any
+`alpha>=4`, `conditional_rate_cell_bound` gives
+
+```
+uniformConditionalRate(4)*mass <= lambda*curl_squared + alpha*average_squared.
+```
+
+`conditional_rate_tilted_cell_bound` preserves the same rate after the
+Wilson reserve is multiplied by `1-t`, for every `t<=1/64` and `alpha>=4`.
+Nonnegative reserve reductions use `0<=t<=1/64`. This is an operator estimate;
+source normalization and its minimum shift remain separate.
+`rootedChart_derivative_mass` identifies the exact sum of squared physical
+link derivatives at the actual rooted reference with the independent
+coordinate mass, for every retained field. Its normalization loses no
+constant factor.
+
+For every retained field whose plaquette chords are at most `theta>=0`,
+`actual_wilson_hessian_lower` retains the full covariant curl term in the
+actual rooted-reference Wilson Hessian:
+
+```
+sum(norm(covariantCurl V A)^2) - 312*theta*coordinateMass(A)
+  <= second_derivative(totalAction(rootedChart(V,t*A)), t=0).
+```
+
+The constant precedes volume and retained fields. The proof differentiates
+the ordered plaquette product, bounds its difference from the covariant
+curl, and sums every curvature contact using exact link incidence. It does
+not discard the positive curl square or assume a nonflat Wilson Hessian
+is positive.
+
+The constants precede all vector spaces and transports. The
+[compact data](WilsonConditionalCellData.lean) uses flat hexadecimal strings
+with individually kernel-verified numerical caches. The
+[cell certificate](WilsonConditionalCellCertificate.lean) checks the exact
+96-curl/4-average coefficient Gram and an integer diagonally dominant
+residual. Numerical solver status is not an assumption.
+`tools/yang-mills/conditional_reserve_certificate.py` independently
+reconstructs the coefficient and integer certificates.
+The actual global identification is in
+[WilsonConditionalReserve.lean](WilsonConditionalReserve.lean). It packs
+the physical free links into the cell fields with exact counting norms,
+identifies both the fine covariant curl and the ordered sixteen-path
+mean derivative, and retains the complete finite-parameter normalized
+kernel. The path-variance correction in its rooted-reference Hessian
+is nonnegative for every retained field and every nonnegative kernel
+parameter.
+
+Write `gamma=uniformConditionalRate(4)=1/(589896*pi^2)`,
+`lambda=1/557568`, and let `Hres` be precisely `reserveHamiltonian`:
+`beta*lambda*totalAction + sum(relativeKernelCost(alpha*beta,mean,V))`.
+For `beta>=0`, `alpha>=4` and every retained field with plaquette chords
+at most `theta>=0`, the theorem proves
+
+```
+D2(Hres o rootedChart)(0)[A,A]
+  >= beta*(gamma - 312*lambda*theta)*coordinateMass(A).
+```
+
+`reserveLogHamiltonian` adds the exact independent-root Haar chart cost.
+Its lower bound subtracts `64*exp(2)*coordinateMass(A)`. In particular,
+`reserveLogHamiltonian_hessian_gap` gives rate `beta*gamma/2` at zero
+whenever
+
+```
+theta <= gamma/(1248*lambda),
+beta >= 256*exp(2)/gamma.
+```
+
+All constants precede volume, retained fields and directions. These
+statements concern the explicitly stated reserve action at its rooted
+reference. Extension to a chart, comparison with the complete generated
+kinetic and winding tensor, the fixed spatial weight and the current-law
+source and regional normalizers remain separate obligations. They do not
+prove preservation of the generated-law contract.
+
 [WilsonConditionalCenter.lean](WilsonConditionalCenter.lean) locates the
 minimum of this actual primitive conditional Hamiltonian uniformly in
 volume. The normalized-kernel correction and Haar correction are
