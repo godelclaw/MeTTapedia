@@ -1,0 +1,112 @@
+{
+  "status": "KERNEL_CHECKED_UNIVERSAL_PARTIAL_WHEEL_SOURCE_OBSTRUCTION",
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "compiler_options": [
+    "-Dpp.unicode.fun=true",
+    "-DautoImplicit=false",
+    "-DrelaxedAutoImplicit=false",
+    "-Dweak.linter.mathlibStandardSet=true",
+    "-DmaxSynthPendingDepth=3"
+  ],
+  "native_code_generation": false,
+  "completed": true,
+  "modules": [
+    {
+      "module": "MettapediaFourColor.PartialWheelSourceObstruction",
+      "source_sha256": "c0196f8c3976b57b6b241c3c4cb9c6af522bc4464353887fbbed296c8cbcb784",
+      "exit_code": 0,
+      "frontend_wall_seconds": 11.593,
+      "olean_bytes": 946968,
+      "olean_sha256": "6fd9b502935775acc422d0d59d38e6762ae5b56214d98609d456158be924e8d9"
+    },
+    {
+      "module": "MettapediaFourColor.PartialWheelSourceAudit",
+      "source_sha256": "192c304d0632c18eb779737e5d6371ddc27ea140373be913282d24296d7d9e18",
+      "exit_code": 0,
+      "frontend_wall_seconds": 6.23,
+      "olean_bytes": 2608,
+      "olean_sha256": "e4fbd7d823ceb944840ac3ece9b5324bc82615e4a5bebb31bb7c8f51afc6e899"
+    }
+  ],
+  "audit_roots": 26,
+  "audit_declarations": 11432,
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "original_repair_dependencies": 0,
+  "completed_four_colour_dependencies": 0,
+  "independent_replay": {
+    "status": "EXACT_PARTIAL_WHEEL_QUOTIENT_REPLAY",
+    "target_sphere": {
+      "vertices": 16,
+      "darts": 84,
+      "triangular_faces": 28,
+      "euler": 2,
+      "minimum_degree": 3
+    },
+    "smaller_sphere": {
+      "vertices": 8,
+      "darts": 36,
+      "triangular_faces": 12,
+      "euler": 2,
+      "minimum_degree": 3
+    },
+    "core": [
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "hats": [
+      0,
+      2,
+      4,
+      6
+    ],
+    "prescribed_degrees": [
+      7,
+      5,
+      5,
+      5,
+      5
+    ],
+    "remaining_rim_degrees": [
+      5,
+      8,
+      6
+    ],
+    "exact_quotient": true,
+    "all_fibres_connected": true,
+    "hats_independent": true,
+    "planar_source_added_edges": [
+      [
+        2,
+        5
+      ],
+      [
+        4,
+        5
+      ]
+    ],
+    "source_and_target_colour_witnesses": true,
+    "four_colour_gadget_assignments_checked": 24,
+    "retained_witness_has_no_core_extension": true,
+    "universal_no_reconstruction": "Symbolic Lean proof; no full-colouring census used.",
+    "source_sha256": {
+      "PartialWheelSourceObstruction": "c0196f8c3976b57b6b241c3c4cb9c6af522bc4464353887fbbed296c8cbcb784",
+      "PartialWheelSourceAudit": "192c304d0632c18eb779737e5d6371ddc27ea140373be913282d24296d7d9e18"
+    },
+    "scope": "This exact connected quotient cannot preserve its imposed hat equality during fan reconstruction. Neither fan repair with exterior recolouring nor a different quotient is refuted. The exterior has minimum degree three and is not a minimal-counterexample obstruction."
+  },
+  "replay_program_sha256": "d8dd823744f548851d2955c2494c219d346c327b436b402adf90501a576ddf93",
+  "ledger": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 533,
+    "published_rules": 32,
+    "new_certificate_removals": 0
+  },
+  "scope": "All colourings of this exact connected quotient, or its displayed planar supergraph, fail exterior-preserving reconstruction of the fan. Not a refutation of fan repair with exterior recolouring, another source operation, or a minimal-counterexample-only mechanism."
+}

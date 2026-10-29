@@ -2278,3 +2278,28 @@ certificates or completed Four Colour theorem. The
 [independent replay and kernel receipt](../../tools/fourcolor/classical/hole-component-surgery-measurements.json)
 record five actual component switches and two hole exchanges.
 The complete ledger remains **633 / 533 / 32**; uniform strip finishing is open.
+
+## A partial-wheel quotient can exclude every reconstructible colouring (29 October)
+
+[PartialWheelSourceObstruction](MettapediaFourColor/PartialWheelSourceObstruction.lean)
+gives an actual sixteen-vertex spherical triangulation containing a
+degree-seven hub with four consecutive degree-five petals. The other
+three hub neighbours have degrees five, eight and six. Collapse the fan
+core together with four independent exterior hats into one connected
+cluster. Its exact eight-vertex quotient is a subgraph of an explicitly
+embedded smaller spherical triangulation, with 36 rather than 84 darts.
+
+Every colouring of the quotient forces two retained ports equal. The
+target fan requires them different if the collapsed hats stay equal.
+Thus **no choice of source colouring** reconstructs the target while
+retaining that exterior. Both graphs have explicit proper colourings;
+neither the Four Colour theorem nor original repair certificates are used.
+
+This rejects that quotient operation with its imposed exterior equality.
+It does not reject fan repair allowing exterior changes which split the
+hats, or a different smaller source. The exterior has minimum degree
+three, so this is not a minimal-counterexample obstruction. The
+[kernel and independent replay receipt](../../tools/fourcolor/classical/partial-wheel-source-measurements.json)
+checks the rotations, exact quotient, connected fibres, native degrees
+and universal source-colouring contradiction. The audit has 26 roots
+and 11,432 declarations. The complete ledger remains **633 / 533 / 32**.
