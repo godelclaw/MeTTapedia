@@ -2264,7 +2264,43 @@ For this mode it is at most `rho*beta*G_coarse/(24*(1-rho))`, so matching
 the retained source has a positive margin. The rational mode calculation
 is exact computation outside Lean; finite-torus covariance and spatial
 rows are numerical diagnostics. They neither estimate the nonlinear
-Haar source nor complete the all-mode retained-source comparison.
+Haar source. The all-mode quadratic comparison is proved separately below.
+
+[WilsonGaussianSources.lean](WilsonGaussianSources.lean) treats every volume
+and every prior Gaussian elimination depth at the fixed relative kernel
+strength `4`, with arbitrary retained real and complex tangent fields.
+`selected_energy_hessian` identifies three real scalar rows per selected
+plaquette and color with the actual identity Hessian of `energy j T`,
+including the ordered connectors. The quadratic Taylor coefficient is one
+half of this Hessian. Selected rows are dominated by the complete generated
+fine precision; the coarse precision may retain gauge and harmonic zeros.
+
+Let `F_T` be this selected quadratic energy on the actual conditional mean
+plus its Gaussian innovation, `Delta_T(t,V)` its exact minimum shift, and
+`G(V)` the generated coarse three-color Schur energy, with its factor one
+half. For every `beta>0`, `0<=t<1`, torus, depth, selected set and retained
+field, `color_source_entropy` and `colorMinimumShift_same_rate` give
+
+```
+0 <= log(E exp(t*beta*F_T)) - beta*Delta_T(t,V)
+  <= -(9/2)*card(T)*log(1-t)
+0 <= Delta_T(t,V) <= t*G(V).
+```
+
+`colorMinimumShift_eq_schur` identifies `Delta_T` exactly with the difference
+between the unsourced and sourced coarse Schur energies. The source is
+inserted in the fine kinetic form and the soft penalty remains unchanged.
+For `t<=1/2`, `color_source_le_coarse` consequently bounds the logarithmic
+moment by `t*beta*G(V)+9*t*card(T)`. Constants precede volume, prior depth
+and retained fields. No per-depth source amplification is used. The generic
+real/complex integral and finite-row determinant arguments live in
+[GaussianQuadraticSources.lean](../../ProbabilityTheory/GaussianQuadraticSources.lean).
+
+These statements concern the full identity-background quadratic reference.
+The retained bound by the whole coarse energy does not itself localize the
+produced source. The actual nonlinear generated remainder, noncentral flat
+background matching, regional reference normalizers and sourced bad-region
+interfaces still have to be paid under the actual generated Haar law.
 
 [WilsonActivityBoundary.lean](WilsonActivityBoundary.lean) tests regional
 normalization in the actual original Wilson law on the side-eight torus.
