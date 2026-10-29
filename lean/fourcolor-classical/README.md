@@ -2533,3 +2533,45 @@ at larger widths, even-degree and one-six variants, generic native planar
 quotients, strict dart descent and the complete fan oracle remain open.
 There is no additional certificate credit. The complete assembly remains
 **633 coverage entries / 533 original certificates / 32 rules**.
+
+## One physical exchange for the constant-fourth source (29 October)
+
+[FanConstantFourthRepair](MettapediaFourColor/FanConstantFourthRepair.lean)
+proves an actual one-exchange repair for every positive number of petal
+pairs. Its source has equal end colours two, middle neighbour colour one,
+all hats colour zero and all free ports colour three. The conclusion
+retains the entire final exterior and supplies a complete fan colouring.
+It strengthens the earlier existence result to a physical history from
+each specified source field.
+
+The original spherical collar supplies both alternatives. If the
+zero/one component of the first hat contains every hat, its path between
+the first two hats separates the first free port from both ends in the
+complementary colour pair. Otherwise, switching that hat component creates
+a nonconstant binary hat sequence.
+[FanHatTransitionRepair](MettapediaFourColor/FanHatTransitionRepair.lean)
+uses one adjacent change to reset the whole paired path, at arbitrary
+width. Both constructors read the correlated hats and free ports from
+one complete field; no independent boundary choices are assumed.
+
+[FanConstantFourthNative](MettapediaFourColor/FanConstantFourthNative.lean)
+supplies degree-nine and degree-eleven consumers on seventeen- and
+twenty-two-vertex native spheres. Their checked cone rotations supply
+ordered collars. The independent replay exercises the two alternatives
+and reconstructs by explicit formulas, without colouring search. These
+examples have minimum degree four and are not minimal-counterexample
+occurrences.
+
+[FanConstantFourthAudit](MettapediaFourColor/FanConstantFourthAudit.lean)
+checks fifteen roots and 20,582 declarations, with only standard axioms.
+It excludes original configuration certificates, the complete theorem
+and the earlier existence-based fan repairs. The
+[receipt](../../tools/fourcolor/classical/winn-constant-fourth-repair-measurements.json)
+records fresh compilation of all four modules in 20.684 seconds and
+their source and object hashes. Run
+`python3 tools/fourcolor/classical/audit_winn_constant_fourth_repair.py`.
+
+This is one arbitrary-width source branch. Complete source coverage,
+native planar quotient admissibility, strict dart descent and the full
+fan oracle remain separate obligations. No additional original
+certificate is removed; the complete assembly remains **633 / 533 / 32**.

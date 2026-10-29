@@ -1,0 +1,204 @@
+{
+  "status": "UNBOUNDED_ONE_SWITCH_CONSTANT_FOURTH_REPAIR",
+  "source_sha256": {
+    "FanHatTransitionRepair": "8c077616b001b088c18aaff020a71dd737ea792fe1e770f9c550dc32d3fa42e0",
+    "FanConstantFourthRepair": "3a6c3e30d7dd9bca677b44c79470b8c2b1ca70a3af94ce95f4c73980dc8c9d0e",
+    "FanConstantFourthNative": "dc3d616cb51dddd1fa1984ddaad549e56a74dc623b3310afeaba2c15698fa852",
+    "FanConstantFourthAudit": "a02cc010569da3f148ddf7bd60413d1c7432ff8932a806c4dbe41fe255902d25"
+  },
+  "native_input_sha256": "a365bc150eef81885b7fa3abae643c0417877f8ed168071b8935b541aa91af74",
+  "theorem_scope": "Every positive number of petal pairs; ends colour two, middle neighbour one, hats zero and all free ports three. An actual spherical collar supplies exactly one physical switch and complete reconstruction retaining the entire final exterior.",
+  "native_cone_fixtures": 2,
+  "consumers": [
+    {
+      "pairs": 3,
+      "native": {
+        "vertices": 17,
+        "darts": 90,
+        "triangular_faces": 30,
+        "euler": 2,
+        "minimum_degree": 4
+      },
+      "cone": {
+        "vertices": 11,
+        "darts": 54,
+        "triangular_faces": 18,
+        "euler": 2,
+        "minimum_degree": 3
+      },
+      "source_complete_field": {
+        "0": 2,
+        "1": 1,
+        "2": 2,
+        "3": 0,
+        "4": 3,
+        "5": 0,
+        "6": 3,
+        "7": 0,
+        "8": 3,
+        "9": 0
+      },
+      "all_hats_in_first_component": true,
+      "first_component": [
+        1,
+        3,
+        5,
+        7,
+        9
+      ],
+      "chosen_pair": [
+        2,
+        3
+      ],
+      "chosen_root": 4,
+      "switched_component": [
+        4
+      ],
+      "physical_steps": 1,
+      "final_complete_exterior": {
+        "0": 2,
+        "1": 1,
+        "2": 2,
+        "3": 0,
+        "4": 2,
+        "5": 0,
+        "6": 3,
+        "7": 0,
+        "8": 3,
+        "9": 0
+      },
+      "adjacent_hat_change": null,
+      "core": {
+        "10": 0,
+        "11": 3,
+        "12": 1,
+        "13": 2,
+        "14": 1,
+        "15": 2,
+        "16": 1
+      },
+      "complete_native_field_proper": true,
+      "same_complete_exterior": true
+    },
+    {
+      "pairs": 4,
+      "native": {
+        "vertices": 22,
+        "darts": 120,
+        "triangular_faces": 40,
+        "euler": 2,
+        "minimum_degree": 4
+      },
+      "cone": {
+        "vertices": 14,
+        "darts": 72,
+        "triangular_faces": 24,
+        "euler": 2,
+        "minimum_degree": 3
+      },
+      "source_complete_field": {
+        "0": 2,
+        "1": 1,
+        "2": 2,
+        "3": 0,
+        "4": 3,
+        "5": 0,
+        "6": 3,
+        "7": 0,
+        "8": 3,
+        "9": 0,
+        "10": 3,
+        "11": 0,
+        "21": 2
+      },
+      "all_hats_in_first_component": false,
+      "first_component": [
+        1,
+        3,
+        5,
+        9,
+        11
+      ],
+      "chosen_pair": [
+        0,
+        1
+      ],
+      "chosen_root": 3,
+      "switched_component": [
+        1,
+        3,
+        5,
+        9,
+        11
+      ],
+      "physical_steps": 1,
+      "final_complete_exterior": {
+        "0": 2,
+        "1": 0,
+        "2": 2,
+        "3": 1,
+        "4": 3,
+        "5": 1,
+        "6": 3,
+        "7": 0,
+        "8": 3,
+        "9": 1,
+        "10": 3,
+        "11": 1,
+        "21": 2
+      },
+      "adjacent_hat_change": 1,
+      "core": {
+        "12": 3,
+        "13": 0,
+        "14": 2,
+        "15": 0,
+        "16": 1,
+        "17": 2,
+        "18": 0,
+        "19": 2,
+        "20": 0
+      },
+      "complete_native_field_proper": true,
+      "same_complete_exterior": true
+    }
+  ],
+  "colouring_search_used": false,
+  "new_original_certificate_removals": 0,
+  "complete_assembly": {
+    "coverage_entries": 633,
+    "original_certificates": 533,
+    "rules": 32
+  },
+  "remaining": "Other source coverage at higher widths, palette/reflection assembly, even-degree and one-six variants, generic native planar quotient, strict dart descent and full fan oracle.",
+  "kernel": [
+    {
+      "module": "MettapediaFourColor.FanHatTransitionRepair",
+      "source_sha256": "8c077616b001b088c18aaff020a71dd737ea792fe1e770f9c550dc32d3fa42e0",
+      "olean_sha256": "e5a9fae8556fb323488ca2aad332a5a416ed5792a4c5fcbaf20d655f9f52f054",
+      "olean_bytes": 222184,
+      "frontend_wall_seconds": 3.472
+    },
+    {
+      "module": "MettapediaFourColor.FanConstantFourthRepair",
+      "source_sha256": "3a6c3e30d7dd9bca677b44c79470b8c2b1ca70a3af94ce95f4c73980dc8c9d0e",
+      "olean_sha256": "4c56340a63d612c22539182b83a261af4f711bb989560cf579f56020435caad5",
+      "olean_bytes": 185696,
+      "frontend_wall_seconds": 4.387
+    },
+    {
+      "module": "MettapediaFourColor.FanConstantFourthNative",
+      "source_sha256": "dc3d616cb51dddd1fa1984ddaad549e56a74dc623b3310afeaba2c15698fa852",
+      "olean_sha256": "5cf590b1f1485a3f808a4d3f18a8131654639a53d0d0e397463d5c416b2d015f",
+      "olean_bytes": 565856,
+      "frontend_wall_seconds": 4.652
+    },
+    {
+      "module": "MettapediaFourColor.FanConstantFourthAudit",
+      "source_sha256": "a02cc010569da3f148ddf7bd60413d1c7432ff8932a806c4dbe41fe255902d25",
+      "olean_sha256": "8219b2354febba7ef84b5ad88c5f294ae00c95d8c4f2033d85c6da796023afe1",
+      "olean_bytes": 2600,
+      "frontend_wall_seconds": 8.173
+    }
+  ]
+}
