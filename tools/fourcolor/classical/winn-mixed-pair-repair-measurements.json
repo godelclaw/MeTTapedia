@@ -1,7 +1,7 @@
 {
   "status": "ACTUAL_ADAPTIVE_MIXED_FAN_REPAIR_REPLAY",
   "source_sha256": {
-    "FanEndMixedReconstruction": "ece8be41fd1111ff0b5d813bdeb7307104ab0344ea1252bd3f333d6c46a35e36",
+    "FanEndMixedReconstruction": "15d44a638f2de0d2e11aa26e3404d04d51eaf07a723d1db3301ebdb5c133bc29",
     "FanMixedPairRepair": "c5e2281b83b8679f0b6f5125e80d302e8e7dce54179d035abf4f2f86f2c04def",
     "FanMixedPairNative": "9dc9eb76b49b22ea9f0bfaa1320e8bbac68f91a2843f60bf1da529df6767286a",
     "FanMixedPairAudit": "eb4bd7c620658323fb9ac2b537db698135ad06047c1a44bd93a10fe11722b553"
@@ -333,31 +333,31 @@
   "kernel": [
     {
       "module": "MettapediaFourColor.FanEndMixedReconstruction",
-      "source_sha256": "ece8be41fd1111ff0b5d813bdeb7307104ab0344ea1252bd3f333d6c46a35e36",
-      "olean_sha256": "96887dbb1afb9ce8438f5eb7802fb300d786ab46f3ebfb52a8ace4f5f4c7ec9b",
-      "olean_bytes": 412792,
-      "frontend_wall_seconds": 3.637
+      "source_sha256": "15d44a638f2de0d2e11aa26e3404d04d51eaf07a723d1db3301ebdb5c133bc29",
+      "olean_sha256": "eaaec1b1093d3b69cc31601a79ab79f18c9f00886c678bcd6225b86f0d27ffc4",
+      "olean_bytes": 412784,
+      "frontend_wall_seconds": 3.778
     },
     {
       "module": "MettapediaFourColor.FanMixedPairRepair",
       "source_sha256": "c5e2281b83b8679f0b6f5125e80d302e8e7dce54179d035abf4f2f86f2c04def",
       "olean_sha256": "5690e194f4e371b2eb713e76887981956b47a3e9110d5d7bee91453053dc5f74",
       "olean_bytes": 1021568,
-      "frontend_wall_seconds": 5.855
+      "frontend_wall_seconds": 6.046
     },
     {
       "module": "MettapediaFourColor.FanMixedPairNative",
       "source_sha256": "9dc9eb76b49b22ea9f0bfaa1320e8bbac68f91a2843f60bf1da529df6767286a",
       "olean_sha256": "f2992ceadc30fe039147276813542f5c5a7836f6075fefc67df7443550fc9c46",
       "olean_bytes": 2013888,
-      "frontend_wall_seconds": 8.561
+      "frontend_wall_seconds": 9.094
     },
     {
       "module": "MettapediaFourColor.FanMixedPairAudit",
       "source_sha256": "eb4bd7c620658323fb9ac2b537db698135ad06047c1a44bd93a10fe11722b553",
       "olean_sha256": "01a663ec7dd2a90866f02e5ac7350446d63738ccf1eb8747e7028d900868ae55",
       "olean_bytes": 3768,
-      "frontend_wall_seconds": 6.688
+      "frontend_wall_seconds": 6.545
     }
   ]
 }
