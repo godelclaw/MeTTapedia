@@ -8417,12 +8417,40 @@ proper smaller-map fields establish nonempty consumers and recover the
 same complete initial exteriors. The dependency audit excludes original
 configuration certificates, the completed theorem and auxiliary cones.
 
-The uniform geometric occurrence bridge and connected-complement supply
-remain open. This result removes no additional independent certificate:
+The geometric result below supplies the connected complement uniformly.
+The exact native occurrence bridge remains open. These results remove no
+additional independent certificate:
 the complete assembly still uses 633 coverage entries, 533 original
 certificates and 32 rules. Larger hubs and one-six fan variants are separate
 obligations.
 
 ```sh
 python3 tools/fourcolor/classical/audit_winn_literal_fan_quotient.py
+```
+
+The [geometric fan receipt](winn-geometric-fan-repair-measurements.json)
+supplies the remaining exterior by actual star paths. Each end hat loses
+one neighbour; the middle hat loses two facially consecutive neighbours.
+The unremoved interval of each complete cyclic star connects all of its
+surviving neighbours. These paths join the five retained boundary ports,
+and ambient connectedness connects every remaining vertex to them.
+
+This theorem uses the actual middle facial triangle, independent hats,
+injective ports, boundary-cycle edges and a connected triangular sphere.
+The native minimal-counterexample library proves that every triangle is
+facial. Once the exact paired-fan graph and ordered rotation are supplied,
+`FanSevenGeometricRepair.exclude_of_reference_minimal` consumes the actual
+smaller-map colouring and strict dart descent to exclude the occurrence.
+The three native consumers obtain connectedness from the uniform star
+argument; their audit excludes the earlier precomputed exterior tours as
+well as original configuration certificates and the completed theorem.
+
+Exact occurrence recognition and transport in the intended native domain
+remain necessary before a checker oracle or certificate removal is
+credited. Larger hubs and one-six variants remain separate. The complete
+assembly remains at 633 coverage entries, 533 original certificates and
+32 rules.
+
+```sh
+python3 tools/fourcolor/classical/audit_winn_geometric_fan_repair.py
 ```

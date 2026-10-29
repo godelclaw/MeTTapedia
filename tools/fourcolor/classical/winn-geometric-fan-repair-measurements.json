@@ -1,0 +1,264 @@
+{
+  "status": "GEOMETRY_SUPPLIES_FAN_COMPLEMENT_AND_REFERENCE_DESCENT",
+  "source_sha256": {
+    "RotationStarBypass": "654d34137cb16008400ef092f9e850c324025ca80df3980882da38bbcd0cc931",
+    "FanSevenExteriorConnected": "25986f9e44bd8e14c1dbdf4e93255c9e696659a3743fcb092386f9f915c60e3e",
+    "FanSevenGeometricRepair": "e65ae0ffa1b90a97c4c619301fe083a42670e067961b9c07483397aedab9ede8",
+    "FanSevenGeometricConsumers": "a6d9ac34ffe0fa7261a7825e16948a5d9847e89f413d367ae675f4a6b384c705",
+    "FanSevenGeometricAudit": "ce30ff4a0eed1a60d6b990041eca0ad4752f5af78032528cb281055cc32772d9"
+  },
+  "native_input_sha256": "9dc9eb76b49b22ea9f0bfaa1320e8bbac68f91a2843f60bf1da529df6767286a",
+  "theorem_scope": "Finite paired-fan exteriors with injective ports, independent selected hats, boundary-cycle edges, the actual middle facial triangle and a connected spherical triangular rotation. The exposed star arcs supply the entire connected complement. Ordered hub turns then give physical shared-witness reconstruction from every proper smaller-carrier colouring, with strict actual dart descent. A reference dart-minimal counterexample is excluded once this exact graph and rotation model is supplied.",
+  "fixed_controls": [
+    {
+      "native": {
+        "vertices": 13,
+        "darts": 66,
+        "triangular_faces": 22,
+        "euler": 2,
+        "minimum_degree": 3
+      },
+      "contracted_vertices": [
+        3,
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "retained_darts": 44,
+      "quotient_vertices": 6,
+      "carrier_faces": 18,
+      "carrier_euler": 2,
+      "retained_complement_connected": true,
+      "exact_node_labels": true,
+      "actual_smaller_field_proper": true,
+      "source_readback_exact": true,
+      "actual_exchanges": 3,
+      "branch": "(1, 3)",
+      "same_complete_exterior": true,
+      "complete_native_field_proper": true,
+      "exposed_star_arcs": [
+        {
+          "hat": 3,
+          "removed_neighbours": [
+            9
+          ],
+          "surviving_neighbour_path": [
+            2,
+            4
+          ]
+        },
+        {
+          "hat": 5,
+          "removed_neighbours": [
+            10,
+            11
+          ],
+          "surviving_neighbour_path": [
+            4,
+            2,
+            1,
+            6
+          ]
+        },
+        {
+          "hat": 7,
+          "removed_neighbours": [
+            12
+          ],
+          "surviving_neighbour_path": [
+            6,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "native": {
+        "vertices": 13,
+        "darts": 66,
+        "triangular_faces": 22,
+        "euler": 2,
+        "minimum_degree": 3
+      },
+      "contracted_vertices": [
+        3,
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "retained_darts": 44,
+      "quotient_vertices": 6,
+      "carrier_faces": 18,
+      "carrier_euler": 2,
+      "retained_complement_connected": true,
+      "exact_node_labels": true,
+      "actual_smaller_field_proper": true,
+      "source_readback_exact": true,
+      "actual_exchanges": 2,
+      "branch": "(1, 3)",
+      "same_complete_exterior": true,
+      "complete_native_field_proper": true,
+      "exposed_star_arcs": [
+        {
+          "hat": 3,
+          "removed_neighbours": [
+            9
+          ],
+          "surviving_neighbour_path": [
+            2,
+            4
+          ]
+        },
+        {
+          "hat": 5,
+          "removed_neighbours": [
+            10,
+            11
+          ],
+          "surviving_neighbour_path": [
+            4,
+            2,
+            6
+          ]
+        },
+        {
+          "hat": 7,
+          "removed_neighbours": [
+            12
+          ],
+          "surviving_neighbour_path": [
+            6,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "native": {
+        "vertices": 26,
+        "darts": 144,
+        "triangular_faces": 48,
+        "euler": 2,
+        "minimum_degree": 5
+      },
+      "contracted_vertices": [
+        3,
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "retained_darts": 122,
+      "quotient_vertices": 19,
+      "carrier_faces": 44,
+      "carrier_euler": 2,
+      "retained_complement_connected": true,
+      "exact_node_labels": true,
+      "actual_smaller_field_proper": true,
+      "source_readback_exact": true,
+      "actual_exchanges": 2,
+      "branch": "(1, 3)",
+      "same_complete_exterior": true,
+      "complete_native_field_proper": true,
+      "exposed_star_arcs": [
+        {
+          "hat": 3,
+          "removed_neighbours": [
+            9
+          ],
+          "surviving_neighbour_path": [
+            2,
+            15,
+            16,
+            4
+          ]
+        },
+        {
+          "hat": 5,
+          "removed_neighbours": [
+            10,
+            11
+          ],
+          "surviving_neighbour_path": [
+            4,
+            17,
+            18,
+            6
+          ]
+        },
+        {
+          "hat": 7,
+          "removed_neighbours": [
+            12
+          ],
+          "surviving_neighbour_path": [
+            6,
+            19,
+            20,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "new_original_certificate_removals": 0,
+  "new_colouring_tables": false,
+  "auxiliary_cone_read": false,
+  "precomputed_exterior_tours_read": false,
+  "complete_assembly": {
+    "coverage_entries": 633,
+    "original_certificates": 533,
+    "rules": 32
+  },
+  "remaining": "Supply the exact graph and ordered-rotation model from every admitted native fan occurrence, then integrate and audit the oracle. Higher hubs and one-six variants are separate obligations.",
+  "kernel": [
+    {
+      "module": "MettapediaFourColor.RotationStarBypass",
+      "source_sha256": "654d34137cb16008400ef092f9e850c324025ca80df3980882da38bbcd0cc931",
+      "olean_sha256": "9af9f9e714327f2ee8d721fea9968dc5244cd4a13b9a6dc1522fd068c585bec7",
+      "olean_bytes": 293552,
+      "frontend_wall_seconds": 3.559
+    },
+    {
+      "module": "MettapediaFourColor.FanSevenExteriorConnected",
+      "source_sha256": "25986f9e44bd8e14c1dbdf4e93255c9e696659a3743fcb092386f9f915c60e3e",
+      "olean_sha256": "0672b59b4d5227b872e1399d669f8195716381bbd87b9246eb510e3a7419a87f",
+      "olean_bytes": 862136,
+      "frontend_wall_seconds": 15.002
+    },
+    {
+      "module": "MettapediaFourColor.FanSevenGeometricRepair",
+      "source_sha256": "e65ae0ffa1b90a97c4c619301fe083a42670e067961b9c07483397aedab9ede8",
+      "olean_sha256": "d0a1496177b106ce3ac37c9e1aad1209e8d07520bf32fbd1b769919018aac602",
+      "olean_bytes": 116016,
+      "frontend_wall_seconds": 4.118
+    },
+    {
+      "module": "MettapediaFourColor.FanSevenGeometricConsumers",
+      "source_sha256": "a6d9ac34ffe0fa7261a7825e16948a5d9847e89f413d367ae675f4a6b384c705",
+      "olean_sha256": "34fb101ac68822ae7a15b879582e52dfb19a7db434641901cd3228817b7c11a4",
+      "olean_bytes": 136936,
+      "frontend_wall_seconds": 4.029
+    },
+    {
+      "module": "MettapediaFourColor.FanSevenGeometricAudit",
+      "source_sha256": "ce30ff4a0eed1a60d6b990041eca0ad4752f5af78032528cb281055cc32772d9",
+      "olean_sha256": "68832ce27c2e8709be93e8b92449d9bd2cf80652238411850203f34c20447492",
+      "olean_bytes": 2728,
+      "frontend_wall_seconds": 14.517
+    }
+  ]
+}
