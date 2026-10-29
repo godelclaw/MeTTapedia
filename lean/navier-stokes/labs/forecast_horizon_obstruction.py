@@ -3,8 +3,9 @@
 The reached-state argument and amplitude-uniform initial-layer estimate
 are analytic in README.md. These finite identities do not certify that
 PDE transfer, a particular carrier size, or an integrated history failure.
-The bounded-age replacement includes its continuous renewal fee; its
-all-data physical price remains open.
+The bounded-age replacement includes its continuous renewal fee. Its
+pointwise price is refuted by the later concentrated-history construction;
+an integrated original-data allowance remains open.
 """
 
 import json
@@ -208,7 +209,7 @@ def bounded_age():
     return {'full_identity': "Rtheta'+2nu Dtheta+Z/theta=Rtheta/theta+Phi_theta",
             'weight_rate': 'beta_theta_prime=-(a_h,theta+1/theta) beta_theta',
             'candidate_price': 'Phi_theta<=nu Dtheta+(a_h,theta+kappa0 Z)Rtheta on EVERY prefix/time',
-            'candidate_status': 'OPEN; no positive critical power gain proved',
+            'candidate_status': 'pointwise price refuted by concentrated_forecast_renewal.py analytic argument; integrated allowance OPEN',
             'conditional_cap': 'Z<=2exp(B_H+kappa0 E0/(2nu))Rtheta0',
             'generic_full_NS_fixture': True, 'new_Lean_proof': False}
 

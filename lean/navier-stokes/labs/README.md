@@ -91535,8 +91535,12 @@ the stated settings. The new sufficient PHYSICAL price is
 
 ~~~text
 Phi_theta<=nu Dtheta+(a_h,theta+kappa0 Z)Rtheta
-                      at EVERY same-datum prefix/time.  (LHF10, OPEN)
+                      at EVERY same-datum prefix/time.  (LHF10)
 ~~~
+
+LHF10 is refuted by the concentrated whole-space histories below. The
+following implication remains valid, but its proposed hypothesis does
+not hold for all data and prefixes.
 
 If LHF10 is proved, the same original energy weight satisfies
 
@@ -91550,7 +91554,7 @@ This cap feeds the existing whole-space and periodic order-one consumers,
 with their original all-prefix quantifiers and native period conversions.
 It uses no future regularity or norm. All resources remain continuous
 through a seam; no bank, original datum or expenditure is reset.
-LHF10 is the unpaid analytic implication, not a new certified consumer.
+LHF10 was the unpaid analytic implication, not a new certified consumer.
 
 For LHF4, `theta_n alpha_n->0`; its normalized new price tends to
 `-Pal(W(s))<0`. Thus this particular long-horizon artifact is absent.
@@ -91562,4 +91566,259 @@ energy identity alone does not supply the proposed NS-specific price.
 
 ~~~sh
 python3 lean/navier-stokes/labs/forecast_horizon_obstruction.py
+~~~
+
+## Concentrated descendants defeat a fixed prediction age
+
+[`concentrated_forecast_renewal.py`](concentrated_forecast_renewal.py)
+checks the source coefficients and scalings in an analytic whole-space
+counterexample to LHF10. After rescaling, viscosity, prescribed horizon,
+original enstrophy and prediction age are all one; the original energy
+credit is exactly `kappa0=2^36`. Kinetic energy and enstrophy decrease
+on the reached interval. Thus the failure is not restricted to a very
+long prescribed horizon. An integrated original allowance remains open.
+The compact localization, PDE transfer and reached interval are analytic,
+not newly Lean-certified or certified by finite Fourier fixtures.
+
+### Compact solenoidal parents with a positive-overlap child
+
+First use a large-period trigonometric field, with normalized volume,
+`delta=1/L`, `F=1+cos z` and `G=1-cos z`:
+
+~~~text
+V1=(F cos y,F cos(delta x),0),
+V2=(G cos(delta y),G cos x,0),
+psi1=F[sin y-sin(delta x)/delta],
+psi2=G[sin(delta y)/delta-sin x],
+Vi=(partial_y psi_i,-partial_x psi_i,0),
+W_delta=N(V1)+N(V2), N(V)=-Pi[(V.grad)V].                (CFR1)
+~~~
+
+The stream functions are bounded for fixed delta, unlike the earlier
+parents with a constant horizontal component. The canonical pressure
+generates nonzero vertical components in both projected self outputs.
+Define the complete heat production and gradient cross pairing by
+
+~~~text
+q(W)=2int sigma.[(grad Delta W)omega+(grad W)curl Delta W],
+C(W)=int grad omega.grad sigma,
+Pal(W)=int|grad omega|^2, G_sigma(W)=int|grad sigma|^2.
+~~~
+
+The first choice L=16 fails: its q lies between -0.037 and -0.036.
+Keeping that pressure correction and taking L=32 gives exactly
+
+~~~text
+q(W_delta)=282649019139307699389655179
+                        /10893554389210745056683622400 >1/40,
+Pal(W_delta)=114887234595/17179869184<7,
+C(W_delta)=int omega.sigma=0.                            (CFR2)
+~~~
+
+The cancellation follows from the common slow half-period translation.
+Every vertical response and output mode remains in the exact calculation.
+
+Fix L=32. Choose a smooth cutoff `0<=chi<=1`, equal to one on `[-1,1]^3`
+and supported in `(-2,2)^3`. For large R define the EXACT compact parents
+
+~~~text
+chi_R(x)=chi(x/R),
+Vi,R=(partial_y(chi_R psi_i),-partial_x(chi_R psi_i),0),
+W_R=N(V1,R)+N(V2,R).                                   (CFR3)
+~~~
+
+These parents are divergence-free. W_R is the full whole-space projected
+child, with its noncompact pressure tails retained. To justify its limit,
+each raw periodic source has finitely many nonzero Fourier frequencies.
+For a fixed such frequency k,
+`|Pi(xi)-Pi(k)|<=C min(1,|xi-k|/|k|)`. Plancherel and Fourier L1 applied
+to the slowly varying cutoff therefore give, at every fixed derivative
+order j,
+
+~~~text
+W_R=chi_R^2 W_delta+e_R,
+||e_R||H^j<=C_j R^(1/2), ||e_R||W^(j,infinity)<=C_j/R.
+~~~
+
+The stream-function cutoff errors have the same bounds. Their possible
+zero source frequencies are retained. No compact-support assumption on
+W_R or spatially local pressure law is used. Quartic derivative products
+then have integral error O(R^2): place one error factor in L2, one other
+factor in L2, and the other factors in Linfinity. Averaging the finite
+nonzero frequencies of the principal products yields
+
+~~~text
+R^-3 q(W_R) -> q(W_delta) int chi^8,
+R^-3 Pal(W_R) -> Pal(W_delta) int chi^4,
+R^-3 C(W_R) ->0.                                       (CFR4)
+~~~
+
+Set `ell=64`. Since `int chi^8>=8` and `int chi^4<=64`, CFR2--CFR4 give
+
+~~~text
+liminf R^-3[-2Pal(W_R)-4ell C(W_R)+2ell^2 q(W_R)]
+    >=2*64^2*(1/40)*8-2*7*64=3712/5>0.                 (CFR5)
+~~~
+
+Choose ONE sufficiently large finite R, then fix both compact parents
+and their complete child W for the rest of the construction.
+
+### A whole-space release retaining tails and every vertical return
+
+Use the actual lifted equation (263) on `R3_x times T_theta`, with the
+continuous-frequency projector `P_N(xi,l)=Pi(xi+Nl e3)`, viscosity one and
+original data `epsilon N[cos(Nz)V1+2cos(2Nz)V2]` for these compact parents.
+The mean layer is
+`epsilon^2[(1-q_f^2)N(V1)+(1-q_f^8)N(V2)]/4`, with
+`q_f=exp(-fast_time)`. The nonzero-phase self and cross channels use their
+horizontal RAW sources. Its generated vertical mean acts back on BOTH
+original carriers. All four return coefficients are retained:
+
+~~~text
+c_ij=epsilon^3(a_i m_i/4) q_f^(m_i^2)
+                 [fast_time-(1-q_f^(2m_j^2))/(2m_j^2)],
+(a1,m1)=(1,1), (a2,m2)=(2,2),
+return field=c_ij sin(m_i theta) [N(Vj)_3 Vi].           (CFR6)
+~~~
+
+Each satisfies its full forced heat ODE and starts at zero. Omitting
+these returns would leave an uncancelled leading physical residual.
+
+Compact parents have Schwartz Fourier transforms, not an exact frequency
+gap. Split their transforms at `|xi|=N/4`. The low part gives the old
+`C epsilon N^-1 fast_time exp(-fast_time/2)` heat-approximation error;
+the high part is `C_M epsilon N^-M` for any fixed M. The same actual
+transport estimate and residual bootstrap consequently give, uniformly
+for `0<epsilon<=1`,
+
+~~~text
+||Res||H^m <=C epsilon^2 N^-2 p(fast_time)exp(-fast_time/2)
+                       +C epsilon^2 N^-3+C_M epsilon^2 N^-M,
+sup_(fast_time<=12log N)||U-U_app||H^m<=C epsilon^2/N^2.
+~~~
+
+All persistent slow mean diffusion and self-advection remain. No inverse
+ellipticity constant is used. Taking M>=8 and pulling back at
+`t_N=12log N/N^2` gives BOTH L2 and Linfinity bounds
+
+~~~text
+||u_N(t_N)-alpha W|| <=C[epsilon^2/N+epsilon N^-5
+                                      +C_M epsilon N^(1-M)],
+alpha=epsilon^2/4.                                     (CFR7)
+~~~
+
+The L2 trace is uniform in N: bound each phase evaluation by its
+one-dimensional H1 norm before integrating over x. Physical derivatives
+at release are not inferred from this estimate.
+
+Put `d=||V1||2^2/2+8||V2||2^2>0` and choose
+`epsilon=N^-4/(16d)`. The original norms have the asymptotics
+
+~~~text
+Z_N0=epsilon^2[d N^4+e N^2+rapid remainder],
+e=(||grad V1||2^2+4||grad V2||2^2)/2,
+E_N0=epsilon^2[a N^2+rapid remainder],
+a=(||V1||2^2+4||V2||2^2)/2,
+theta_N=1/Z_N0^2, kappa_N=2^36 Z_N0,
+theta_N alpha->64, kappa_N alpha^2->0.                 (CFR8)
+~~~
+
+The remainders are controlled by rapid Fourier decay of the smooth
+compact envelope products. They are retained in the EXACT original
+norms defining theta_N and kappa_N.
+
+CFR7 divided by alpha tends to zero. The normalized actual postrelease
+NS field `u_N(t_N+s)/alpha` therefore converges to `W(s)=exp(s Delta)W`
+in L2 and Linfinity on a common interval, and in every required Sobolev
+and uniform derivative norm on compact positive-time subintervals.
+This follows from the actual mild equation with nonlinear coefficient
+alpha tending to zero. The L2 control is essential for whole-space
+integrals and pressure; Linfinity convergence alone would not suffice.
+
+At fixed positive s, each original heat moment has a bound
+`C epsilon N^(j+1)exp(-c_s N^2)+C_(j,M,s)epsilon N^(1-M)`.
+Taking enough Schwartz decay powers makes the COMPLETE `a_h,theta_N`
+tend to zero despite `theta_N=O(N^8)`. There is no fictitious band gap.
+
+Write `L_theta=Phi_theta-Dtheta-(a_h,theta+kappa_N Z)Rtheta`.
+The full normalized limits, with pressure terms retained before passing
+to zero, are
+
+~~~text
+L_theta/alpha^2 ->-Pal(W(s))-2ell C(W(s))
+                               +2ell^2[q(W(s))+G_sigma(W(s))],
+weighted_Rtheta_prime/[exp(kappa_N E/2) beta_theta alpha^2]
+                ->-2Pal(W(s))-4ell C(W(s))+2ell^2 q(W(s)). (CFR9)
+~~~
+
+The second limit is positive at s=0 by CFR5, and the first exceeds half
+the second there. Choose a fixed strictly positive interval by continuity,
+THEN take N large. These limits give an actual reached interval with
+positive L_theta and increasing weighted forecast, while physical
+`Zprime/alpha^2->-2Pal(W(s))<0` and `Eprime/alpha^2->-2Z(W(s))<0`.
+The renewal fee from LHF9 remains in the weight; no bank is reset.
+
+### Fixed viscosity, horizon, original enstrophy and age
+
+Use the EXACT original norm to set `lambda_N=1/Z_N0`, and apply the
+genuine whole-space NS dilation
+`u_tilde(t,x)=lambda_N u_N(lambda_N^2 t,lambda_N x)`.
+It preserves viscosity one and the unforced equation. Direct scaling gives
+
+~~~text
+E0->lambda_N^-1 E0, Z0->lambda_N Z0=1,
+theta->theta/lambda_N^2=1, kappa0->lambda_N kappa0=2^36,
+Rtheta->lambda_N Rtheta,
+Dtheta,Phi_theta,L_theta->lambda_N^3 times,
+a_h,theta->lambda_N^2 a_h,theta.                       (CFR10)
+~~~
+
+Prescribe horizon ONE before the rescaled evolution. The short reached
+interval has times `(t_N+s)/lambda_N^2<1`. Only that smooth prefix is
+needed. Its original kinetic energy tends to zero at order N^-10, but
+its higher derivative norms vary. Every original credit is transformed
+with the SAME actual solution. This refutes LHF10 and monotonicity of
+its proposed weighted reserve with all four parameters fixed to one.
+An age cap `min(1/nu,nu^3/Z0^2)` also equals one on these data and does
+not fix this counterexample.
+
+No particular compact cutoff size R or final carrier N is numerically
+certified. The result is an analytic existence construction, supported
+by exact source and scaling checks. Positive local reserve growth does
+not exceed any original integrated allowance: earlier expenditure and
+the full initial reserve remain available. There is no infinite renewal,
+physical enstrophy growth, forced-collapse embedding or singularity.
+
+### Charge physical enstrophy production
+
+The fixed-age forecast can grow through diffusion alone. The next history
+target instead uses actual `Z=int|omega|^2`, `g=int omega.(grad u)omega`
+and `Pal=int|grad omega|^2`. For any nonnegative ORIGINAL kappa0,
+
+~~~text
+[exp(kappa0 E/(2nu))Z]'
+ =exp(kappa0 E/(2nu))[2g-2nu Pal-kappa0 Z^2],
+S_phys(t)=int_0^t exp(kappa0 E/(2nu))[2g-nu Pal-kappa0 Z^2].
+~~~
+
+One finite original `B_phys>=S_phys(t)`, valid before EVERY same-datum
+prefix/time, would give
+`Z(t)<=exp(kappa0 E0/(2nu))Z0+B_phys` and feed the existing order-one
+consumers. Such a B_phys has NOT been constructed. This is the precise
+remaining physical estimate, not a new payment theorem or a reason to
+formalize another conditional ledger. The actual direction-dependent
+stretching, stochastic transport and full parent history must supply its
+gain. On the concentrated counter, the normalized S_phys rate tends to
+`-Pal(W(s))<0`. It has decreasing physical enstrophy and does not refute
+this estimate or the older integrated B_gen target.
+
+If an actual equation residual f is present, the weighted Z derivative
+has the additional term
+`exp(kappa0 E/(2nu))[2int omega.curl f+(kappa0 Z/nu)int u.f]`.
+Thus this identity retains the exact unforced equation; it is not an
+energy-only payment applicable to an altered nonlinearity. Bounding its
+unforced signed history still requires the missing geometric input.
+
+~~~sh
+python3 lean/navier-stokes/labs/concentrated_forecast_renewal.py
 ~~~

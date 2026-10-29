@@ -251,9 +251,16 @@ long prediction time. No integrated original allowance is refuted.
 A fixed original prediction age removes this particular artifact. Its
 complete physical equation includes a continuous renewal fee `R/theta`;
 that fee cannot be omitted when replacing the remaining-horizon clock.
-The resulting original-data continuation cap is conditional on a new
-full-history pressure and mixed-diffusion price. That physical estimate
-remains open on both domains; the algebra supplies no critical power gain.
+The resulting original-data continuation cap was conditional on a
+pointwise pressure and mixed-diffusion price. The
+[concentration test](labs/README.md#concentrated-descendants-defeat-a-fixed-prediction-age)
+refutes that price on actual whole-space prefixes, even with viscosity,
+horizon, original enstrophy and age all fixed to one. The kinetic energy
+and enstrophy decrease; the nonlinear forecast grows through diffusion.
+The integrated allowance remains open. The next target charges actual
+signed enstrophy production, with the original resources retained, rather
+than requiring monotonicity of these forecasts. Its dynamic payment and
+the arbitrary-data continuation bound remain open.
 
 ## Caloric forecast, latent feedback and the open history estimate
 

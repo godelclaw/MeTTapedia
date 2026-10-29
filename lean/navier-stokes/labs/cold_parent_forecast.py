@@ -4,7 +4,9 @@ Finite source coefficients and full NS initial derivatives are exact.
 The initial layer, positive-time smoothing and reached interval reuse
 the analytic release argument; they are not newly Lean-certified here.
 Positive local expenditure does not refute an integrated original allowance.
-The proposed original-energy credit is conditional and remains unpaid.
+This cold-descendant test retains the original energy credit. Its general
+pointwise price is refuted by the later horizon construction; an integrated
+original-data allowance remains open.
 """
 import json
 from fractions import Fraction as Q
@@ -108,7 +110,7 @@ def energy_credit():
         'if_price_proved': 'Wprime<=-exp(kappa0 E/(2nu)) beta(nu D_R+tau Q)',
         'conditional_enstrophy_cap': 'Z<=2exp(A_H+kappa0 E0/(2nu))R0',
         'released_price_limit': 'N^-4 price -> -2^36*4672 Z(v)R(v)<0 for nu1,epsilon16',
-        'scope': 'conditional scalar accounting and exact coefficient limit; full physical price OPEN, no critical gain proved'}
+        'scope': 'conditional accounting and exact limit; general pointwise price refuted by forecast_horizon_obstruction.py; integrated allowance OPEN'}
 
 
 def main():
