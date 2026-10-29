@@ -92082,3 +92082,102 @@ nonperturbative renewal. No new positive critical power gain is proved.
 ~~~sh
 python3 lean/navier-stokes/labs/critical_parent_noise.py
 ~~~
+
+## Sparse shell discounts must retain cutoff multiplicity
+
+[`sparse_shell_multiplicity.py`](sparse_shell_multiplicity.py) checks an
+obstruction to a proposed arbitrary-data absorption step. The source is
+[Ri, arXiv:2601.15685v1](https://arxiv.org/html/2601.15685v1), specifically
+the counting estimate (3.12) and its use in (3.14). This audit concerns
+those literal inequalities. It does not disprove regularity or construct
+a singularity. The counting is exact; the whole-space field realization
+and its local PDE transfer below are analytic, not new Lean proofs.
+
+### The general counting obstruction
+
+Let a(j)>0, and define
+
+~~~text
+b(J)=2^(-J-1) sum_(i=1)^J 2^i a(i),
+j0(k)=ceil(log2 k)+1,
+A(n)=sum_(k=1)^n b(j0(2k)).
+~~~
+
+For J>=3 put n=2^(J-2). Every integer n/2<k<=n has
+j0(2k)=J. There are n/2 such integers, whereas they have only ONE
+distinct shell label. Since b(J)>=a(J)/2,
+
+~~~text
+A(n)/n >= b(J)/2 >= a(J)/4.                         (SSM1)
+~~~
+
+Consequently an eventual uniform bound A(n)<=C n forces
+a(J)<=4C for every sufficiently large J. Sparse locations of unbounded
+a(J) do not repair this implication. Counting distinct exceptional
+shells loses their exponentially large cutoff multiplicities.
+
+For the source's weights, at J_m=2^(2^m) one has a(J_m)=2^m.
+Thus, with n_m=2^(J_m-2),
+
+~~~text
+A(n_m)/n_m >=2^(m-2) -> infinity.                    (SSM2)
+~~~
+
+This contradicts (3.12) for arbitrarily large n, independently of any
+finite n0. The checker also gives a smaller explicit example: at n=16384
+a rational lower bound for A(n)/n already exceeds 3. Its logarithm
+enclosures use integer powers, without floating-point logarithms.
+
+### Smooth incompressible data realize the failed norm estimate
+
+Fix n=n_m and choose a nonzero real smooth radial bump psi supported
+strictly in n+1/4<|xi|<n+3/4. Define
+
+~~~text
+u_hat(xi)=i psi(|xi|) (-xi2,xi1,0).
+~~~
+
+This has the Fourier reality symmetry and xi.u_hat=0. Its inverse
+Fourier transform is a real divergence-free Schwartz velocity. Multiply
+by one constant so G=||grad u||2^2=1. For every integer n<k<=2n,
+the whole field survives the cutoff |xi|>=k/2 and j0(k)=J_m. Hence
+
+~~~text
+sum_(k>=1) b(j0(k)) ||grad u^(k/2)||2^2
+                         >= n b(J_m) G >=n 2^(m-1) G.  (SSM3)
+~~~
+
+The final proposed upper bound in (3.14), with s=0 in dimension three
+and n>=n0, equals (c(n0,0)+6n)G on these data. SSM3 exceeds it for
+sufficiently large m, for ANY fixed finite c(n0,0) and n0. Thus the
+failure is realized by admissible smooth fluid data, not merely by an
+unrealizable sequence of nonnegative coefficients.
+
+For every fixed positive viscosity these data start an actual local
+unforced solution. Both quadratic expressions are continuous in H2:
+the left Fourier weight is at most a constant times
+1+|xi|^3 log log(e^e+|xi|), bounded by a constant times 1+|xi|^4.
+The strict violation therefore persists on a short actual history.
+This supplies no uncontrolled growth or claim about that history's
+eventual regularity.
+
+### Restoring the price removes the artificial smallness
+
+For a velocity supported in one dyadic shell J, its discounted critical
+norm is X=a(J)^(-1) 2^(J/2)||u||2. The retained shell price satisfies
+
+~~~text
+b(J) X >= (1/2) 2^(J/2)||u||2.                       (SSM4)
+~~~
+
+Moving that shell into a large discount cannot make the product small
+by the discount alone. SSM1 also shows why relocating the sparse spikes
+cannot restore the required uniform summation bound. This does not rule
+out different estimates using physical signs, compatibility or history.
+It rejects this scale-relabeling shortcut; it supplies no finite
+original-data payment for renewed stretching. The arbitrary-data goal
+on both domains and the signed physical-history bound remain open.
+
+~~~sh
+python3 lean/navier-stokes/labs/sparse_shell_multiplicity.py
+~~~

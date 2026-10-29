@@ -272,6 +272,14 @@ the fixed endpoint are retained. This prepared pulse remains paid by
 the original enstrophy credit and does not refute a full-data or renewed-only
 allowance. A gain for repeated renewal needs additional history information.
 
+The [sparse-shell absorption audit](labs/README.md#sparse-shell-discounts-must-retain-cutoff-multiplicity)
+tests an external proposed arbitrary-data bound before importing it.
+Its scale sum loses cutoff multiplicities; an exact unbounded lower bound
+and smooth solenoidal data contradict the stated uniform estimate.
+Retaining the missing price cancels the proposed norm discount. The local
+PDE transfer is analytic; no new continuation theorem or physical renewal
+payment follows from this audit.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial
