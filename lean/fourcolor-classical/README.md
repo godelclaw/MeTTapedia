@@ -2391,3 +2391,40 @@ Mixed free-port colours, the middle-colour branch, even-degree and one-six
 variants, ambient quotient admissibility and a full fan oracle remain open.
 No additional certificate dependency is removed. The complete assembly
 remains **633 / 533 / 32**.
+
+## Adaptive repair of a mixed fan source (29 October)
+
+[FanMixedPairRepair](MettapediaFourColor/FanMixedPairRepair.lean) proves
+case A(3) of [Winn's 1937 reduction](https://doi.org/10.1002/sapm1937161159)
+through actual current components. For the ordered degree-seven source
+`(2,1,2,0,1,0,3,0)`, an arbitrary exterior with a supplied spherical collar
+reaches compatible reconstruction in at most three exchanges. Each later
+component belongs to the updated entire colouring. Complementary-path
+separation supplies the choices; no successful connection or independent
+marginal field is assumed.
+
+The argument either changes a separated free port immediately, or changes
+one hat, then tests a new pair of components. A second separation permits
+changing the other free port and restoring the first hat. Explicit terminal
+fields reconstruct all five core vertices jointly. The result retains both
+the actual history and equality with the entire final exterior.
+
+[FanMixedPairNative](MettapediaFourColor/FanMixedPairNative.lean) supplies
+three actual consumers. Two thirteen-vertex spheres exercise the two- and
+three-exchange branches in the program replay. A twenty-six-vertex sphere
+has minimum degree five. Their cone rotations supply ordered spherical
+collars, and their exact graph isomorphisms transport reconstructed fields
+to the original native graphs.
+
+[FanMixedPairAudit](MettapediaFourColor/FanMixedPairAudit.lean) excludes
+original configuration certificates, the complete theorem and nonstandard
+axioms. The [independent replay receipt](../../tools/fourcolor/classical/winn-mixed-pair-repair-measurements.json)
+checks the displayed rotations, complete fields, actual components and
+whole-field reconstruction. Run
+`python3 tools/fourcolor/classical/audit_winn_mixed_pair_repair.py`.
+
+This closes one mixed source branch at degree seven. Reflected-source
+transport, the all-middle-colour branch, higher degrees, one-six variants,
+ambient quotient admissibility and strict native reduction remain separate
+obligations. There is no complete fan oracle or additional certificate
+credit. The complete assembly remains **633 / 533 / 32**.
