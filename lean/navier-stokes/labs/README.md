@@ -91822,3 +91822,263 @@ unforced signed history still requires the missing geometric input.
 ~~~sh
 python3 lean/navier-stokes/labs/concentrated_forecast_renewal.py
 ~~~
+
+## Critical-window noise can preserve a coherent pressure input
+
+[`critical_parent_noise.py`](critical_parent_noise.py) checks an actual
+pressure-and-stretching test for a proposed stochastic gain. The physical
+core has increasing vorticity, and the full fluid has increasing global
+enstrophy. The complete pressure is supplied by the same unforced NS
+evolution. At unit initial kinetic energy and fixed positive viscosity,
+noise does not supply a uniform positive-power reduction of its leading
+signed pressure input over every critical interval. The construction is
+a PREPARED pulse; it does not refute a full-original-datum allowance or a
+claim restricted to later renewal above a full-data threshold.
+
+The compact localization, uniform local inviscid comparison and stochastic
+argument are analytic, not newly Lean-certified. The checker certifies
+finite source, pressure, direction and scaling identities. The alignment
+variables build on [Galanti--Gibbon--Heritage](https://arxiv.org/abs/chao-dyn/9709003),
+and the trajectories use the actual additive-noise dynamics of
+[Constantin--Iyer](https://web.math.princeton.edu/~const/detsnsnew.pdf).
+No novelty claim is made for those identities or small-noise comparison.
+
+### A compact physical core and its actual exterior parents
+
+Start with the full periodic field
+
+~~~text
+U=(sin y,sin z,sin x), C=U+N(U)/4,
+N(U)=-Pi[(U.grad)U], int curl C.(grad C)curl C=3/16>0.
+~~~
+
+It has a bounded even periodic vector potential
+`A=(-Delta)^(-1)curl C`, with `curl A=C`. For a nonnegative radial cutoff
+chi equal to one near zero, define `C_R=curl(chi(x/R)A)` on R3. It is
+smooth, compact, solenoidal and odd. The correction to `chi_R C` has
+uniform derivative size O(R^-1). Consequently
+
+~~~text
+R^-3 int curl C_R.(grad C_R)curl C_R
+                         ->(3/16)int chi^3>0.            (CPN1)
+~~~
+
+Fix one large finite R with positive stretching. Rotate the diagonal
+vorticity axis to e3. The core retains threefold rotational symmetry
+about this axis. Its exact local jets at zero are
+
+~~~text
+omega0=-(5sqrt(3)/4)e3, S0=diag(-3/8,-3/8,3/4),
+Delta omega0=-(6/5)omega0, (Delta S0)_33=-1/2.            (CPN2)
+~~~
+
+The viscous corrections in CPN2 are nonzero and must not be dropped.
+Let p_core be the canonical whole-space pressure of this fixed compact
+core. Its value `(Hess p_core)_33(0)` is a finite original-profile number.
+
+Reuse the radial swirl `W(y)=phi(|y|)(-y3,0,y1)`, supported in B1, and
+`M=int phi^2 y1^2>0`. It is solenoidal and has identically zero scalar
+stretching initially. Its EXACT exterior pressure is
+`p_W=-M partial_22[1/(4pi|x|)]`. Place rotated copies at
+
+~~~text
+centers=+/-d R_z(2pi j/3)e1, j=0,1,2,
+rotation axes=R_z(2pi j/3)e2,
+~~~
+
+where d is large enough that all six parent supports and the core are
+disjoint. Pairing opposite centers preserves oddness; the three pairs
+preserve the core's threefold symmetry. Each parent of amplitude K
+contributes `-3K^2 M/(4pi d^5)` to P33 at zero. The six contributions
+therefore sum to `-9K^2 M/(2pi d^5)`. Choose from the ORIGINAL profiles
+
+~~~text
+K^2=(|(Hess p_core)_33(0)|+41/16)*2pi d^5/(9M).
+~~~
+
+The initial total pressure has `P33(0)<=-41/16`. There is no cross stress
+between the disjoint initial supports. Each parent has zero own scalar
+stretching, so the total initial integrated stretching remains positive.
+Normalize the complete datum to unit energy by multiplying by
+
+~~~text
+c=(E_core+12K^2M)^(-1/2)>0,
+V=c(core+K sum six parents), ||V||2^2=1.                 (CPN3)
+~~~
+
+This is one fixed smooth compact solenoidal odd datum. All subsequent
+pressure, transport, parent feedback and viscous terms come from its
+actual coupled evolution; the initial separation is not asserted invariant.
+
+### One original-profile interval for actual viscous flows
+
+Let v_mu be the actual unforced whole-space NS solution from V, with
+`0<=mu<=1`; mu=0 denotes Euler only for the comparison. The standard
+Sobolev energy estimate at a fixed sufficiently high order, for example
+m>=12, gives a common interval and uniform bounds chosen from V.
+Shrinking this interval using those bounds, and restricting mu to a
+fixed small positive range, gives a fixed `0<h<=1` with
+
+~~~text
+g(v_mu(t))>=g(V)/2>0, Pal(v_mu(t))<=P_*,
+Zprime(v_mu(t))=2g-2mu Pal>0,
+alpha_mu(t,0)>=a_*>0, -P_mu,33(t,0)>=f_*>0.             (CPN4)
+~~~
+
+For the local core rates this follows initially from CPN2--CPN3:
+
+~~~text
+alpha_mu(0,0)=3c/4,
+partial_t|omega_mu|(0,0)/|omega_mu|(0,0)=3c/4-6mu/5,
+partial_t alpha_mu(0,0)>=2c^2-mu c/2.
+~~~
+
+Taking, for example, mu<=c/4 keeps strict positive margins, and then
+uniform continuity supplies an interval. For the global enstrophy rate,
+also take mu small enough compared with `g(V)/P_*`. All these constants
+are fixed from V, before any concentrated future evolution.
+
+Oddness and threefold symmetry persist by uniqueness. Thus
+`v_mu(t,0)=0`, `B_mu(t,0)e3=alpha_mu(t,0)e3`, and the physical vorticity
+direction at zero is -e3 throughout this interval. This is a deterministic
+stagnation trajectory with genuine positive stretching. No external force
+holds it in place. The actual local inviscid estimate is
+
+~~~text
+||v_mu-v_0||H^(m-2)<=C_V mu, 0<=t<=h.                   (CPN5)
+~~~
+
+It follows by the difference energy estimate with source `mu Delta v_0`.
+Canonical pressure Hessians and their needed spatial derivatives converge
+uniformly by the same Sobolev bounds. No arbitrary-horizon inviscid limit
+or uncontrolled future norm is used.
+
+### Keep the direction, matrix order and endpoint
+
+For the actual forward noise from label zero, let
+
+~~~text
+dX_s=v_mu(s,X_s)ds+sqrt(2mu)dB_s, X0=0,
+J_s'=B_mu(s,X_s)J_s, J0=I,
+eta_s=J_s e3/|J_s e3|.
+~~~
+
+The deterministic limiting trajectory is zero, and its transported
+direction is e3. For a FIXED terminal endpoint zero at time h, use instead
+
+~~~text
+dY_s=-v_mu(h-s,Y_s)ds+sqrt(2mu)dB_s, Y0=0,
+M_s'=M_s B_mu(h-s,Y_s), M0=I,
+zeta_s=M_s^T e3/|M_s^T e3|.                              (CPN6)
+~~~
+
+The inverse-label matrix multiplication is on the RIGHT. In particular
+`(M_s^T e3)'=B_mu(h-s,Y_s)^T(M_s^T e3)`. These directions are not silently
+identified with physical vorticity away from the central trajectory.
+All coefficients and matrices share the same actual noisy path.
+
+With one original-profile bound L for the drift gradient, Doob and
+pathwise Gronwall give, for either X or Y,
+
+~~~text
+E sup_(s<=h)|Y_s|^2<=24mu h exp(2Lh).
+~~~
+
+Matrix variation of constants, CPN5, and the uniform inverse bounds
+`|J_s e3|,|M_s^T e3|>=exp(-Lh)` then give
+
+~~~text
+E sup_(s<=h)|eta_s-e3|+E sup_(s<=h)|zeta_s-e3|
+                                                <=C_h sqrt(mu).
+~~~
+
+No independence or expectation/supremum exchange supplies a gain.
+For the SAME fixed endpoint in CPN6 define the signed full-pressure input
+
+~~~text
+Q_mu=E int_0^h -zeta_s^T P_mu(h-s,Y_s)zeta_s ds,
+Q_0=int_0^h -P_0,33(h-s,0)ds>=h f_*>0.
+~~~
+
+The uniform pressure bounds, Lipschitz constants and the preceding
+estimates imply
+
+~~~text
+|Q_mu-Q_0|<=C_h sqrt(mu), Q_mu>=h f_*/2 for mu small.    (CPN7)
+~~~
+
+An analogous result holds for the forward transported direction. The
+physical vorticity direction sampled in a fixed core neighborhood, with
+a smooth cutoff supported where omega remains nonzero, has the same
+limit. At positive mu these are distinct observations with distinct
+equations. CPN7 is a pressure-history comparison, not an identification
+of their complete stretching budgets.
+
+The forward first directional deformation moment also tends to
+`exp(int_0^h alpha_0(s,0)ds)>1`. Thus the true noise need not give a
+per-interval contraction even on this finite smooth physical pulse.
+
+### Fixed energy and viscosity at the critical scale
+
+For a large concentration Lambda and fixed physical nu>0 define
+
+~~~text
+mu=nu/sqrt(Lambda),
+u_Lambda(t,x)=Lambda^(3/2)v_mu(Lambda^(5/2)t,Lambda x),
+Omega_Lambda=||curl V||infinity Lambda^(5/2),
+T_Lambda=h Lambda^(-5/2).                               (CPN8)
+~~~
+
+This is an actual unforced NS prefix at viscosity nu. Every original
+datum has kinetic energy ONE. Fix prescribed physical horizon ONE;
+T_Lambda<1 for large Lambda. Global enstrophy increases on this pulse,
+while kinetic energy decreases. The exterior parent distance is
+`R_Lambda=d/Lambda`, the energy-based `Omega^(-2/5)` scale up to fixed
+constants. Over the critical interval T_Lambda,
+
+~~~text
+sqrt(nu T_Lambda)/R_Lambda
+          =(sqrt(nu h)/d)Lambda^(-1/4) proportional to Omega^(-1/10).
+~~~
+
+Brownian motion moves only a SMALL fraction of the parent scale. The
+physical pressure Hessian scales as Lambda^5, and the actual endpoint
+diffusion and ordered matrix scale to CPN6 exactly. Hence
+
+~~~text
+Q_Lambda=Lambda^(5/2) Q_mu >=c Lambda^(5/2),
+Q_Lambda-Lambda^(5/2)Q_0=O(sqrt(nu)Lambda^(9/4)).          (CPN9)
+~~~
+
+The leading signed input is order Omega; its Brownian CORRECTION is
+order Omega^(9/10). The latter is not a suppression of the former.
+In particular, for this fixed h, no constant depending only on unit
+initial energy, nu and h can give `|Q_Lambda|<=C Omega^(1-gamma)` for
+any gamma>0 across all these actual data. There is no freely prescribed
+pressure, altered drift, frozen parent or independently chosen direction.
+
+### What still has to be paid
+
+The original higher norms and initial vorticity maximum grow with Lambda.
+This is a PREPARED coherent pulse; it does not test a claim restricted to
+later running maxima above a full-original-datum threshold, or prove
+indefinitely renewed coherence. It is not the published sparse escape-time
+criterion. A finite allowance depending on the complete original datum
+can pay it. Indeed the retained physical S_phys price has
+
+~~~text
+kappa_Lambda=2^36 Lambda^2 Z(V)/nu^3,
+[S_phys_prime/exp(kappa_Lambda E/(2nu))]/Lambda^6
+               ->-2^36 Z(V) Z(v_0(s))^2/nu^3<0.          (CPN10)
+~~~
+
+The original enstrophy credit dominates this prepared global growth.
+Neither that original budget nor arbitrary-data regularity is refuted.
+The next gain must use actual parent/receiver history or expenditure
+already made, beyond automatic stochastic decorrelation on one critical
+interval. This construction alone supplies no finite B_phys for repeated
+nonperturbative renewal. No new positive critical power gain is proved.
+
+~~~sh
+python3 lean/navier-stokes/labs/critical_parent_noise.py
+~~~

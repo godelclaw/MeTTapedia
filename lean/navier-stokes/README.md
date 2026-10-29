@@ -262,6 +262,16 @@ signed enstrophy production, with the original resources retained, rather
 than requiring monotonicity of these forecasts. Its dynamic payment and
 the arbitrary-data continuation bound remain open.
 
+The [critical pressure-noise test](labs/README.md#critical-window-noise-can-preserve-a-coherent-pressure-input)
+uses actual unforced whole-space histories with increasing enstrophy and
+unit original kinetic energy. On a critical interval, stochastic sampling
+preserves a signed pressure input of order the initial vorticity maximum.
+The Brownian correction has the smaller nine-tenths power; it does not
+suppress the leading input. Full pressure, transported directions and
+the fixed endpoint are retained. This prepared pulse remains paid by
+the original enstrophy credit and does not refute a full-data or renewed-only
+allowance. A gain for repeated renewal needs additional history information.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial
