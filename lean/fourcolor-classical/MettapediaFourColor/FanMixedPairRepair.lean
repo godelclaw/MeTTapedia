@@ -1,5 +1,5 @@
 import MettapediaFourColor.FanEndMixedReconstruction
-import MettapediaFourColor.FacialComponentBoundary
+import MettapediaFourColor.KempeBoundaryOrder
 
 /-!
 # Adaptive repair of Winn's mixed degree-seven source
@@ -174,6 +174,120 @@ private theorem finish_h (edges : ∀ i : Fin 8, H.Adj (port i) (port (i+1)))
   exact ⟨D,.cons (.switch C c0 c1 K) (.refl D),rfl,F,fun _ => rfl⟩
 
 
+/-- The mixed strategy consumes joint complementary separation, not a
+new collar whose closing turn would have to be supplied. -/
+theorem repair_of_separation (separate : KempeBoundaryOrder.Separation (H := H) (α := Color) port)
+    (edges : ∀ i : Fin 8, H.Adj (port i) (port (i+1)))
+    (C : H.Coloring Color) (initial : ∀ i, C (port i) = frame 0 i) :
+    ∃ D : H.Coloring Color, ∃ h : History C D, h.length ≤ 3 ∧ Complete port D := by
+  classical
+  let K := (C.bicoloredSubgraph c2 c1).connectedComponentMk
+    ⟨port 4,Or.inr (initial 4)⟩
+  have root : port 4 ∈ C.kempeComponentSet c2 c1 K := C.mem_kempeComponentSet_self _
+  by_cases at2 : port 2 ∈ C.kempeComponentSet c2 c1 K
+  · let L := (C.bicoloredSubgraph c0 c3).connectedComponentMk
+      ⟨port 3,Or.inl (initial 3)⟩
+    have r3 : port 3 ∈ C.kempeComponentSet c0 c3 L := C.mem_kempeComponentSet_self _
+    have after (j : Fin 8) (hj : 4 < j) : port j ∉ C.kempeComponentSet c0 c3 L :=
+      separate C c2 c1 c0 c3
+        (by decide +kernel) K L 2 3 4 j (by decide) (by decide) hj at2 root r3
+    have members : ∀ i, port i ∈ C.kempeComponentSet c0 c3 L ↔ i = 3 := by
+      intro i
+      fin_cases i
+      · simpa using inactive port C c0 c3 L _ initial 0 (by decide) (by decide)
+      · simpa using inactive port C c0 c3 L _ initial 1 (by decide) (by decide)
+      · simpa using inactive port C c0 c3 L _ initial 2 (by decide) (by decide)
+      · simpa using r3
+      · simpa using inactive port C c0 c3 L _ initial 4 (by decide) (by decide)
+      · simpa using after 5 (by decide)
+      · simpa using after 6 (by decide)
+      · simpa using after 7 (by decide)
+    let D := C.swapOnKempeComponent c0 c3 L
+    have first : ∀ i, D (port i) = frame 1 i := by
+      intro i
+      change (if port i ∈ C.kempeComponentSet c0 c3 L then
+        Equiv.swap c0 c3 (C (port i)) else C (port i)) = _
+      rw [if_congr (members i) rfl rfl,initial]
+      fin_cases i <;> decide
+    let M := (D.bicoloredSubgraph c0 c1).connectedComponentMk
+      ⟨port 7,Or.inl (first 7)⟩
+    have r7 : port 7 ∈ D.kempeComponentSet c0 c1 M := D.mem_kempeComponentSet_self _
+    by_cases at5 : port 5 ∈ D.kempeComponentSet c0 c1 M
+    · let N := (D.bicoloredSubgraph c2 c3).connectedComponentMk
+        ⟨port 6,Or.inr (first 6)⟩
+      have r6 : port 6 ∈ D.kempeComponentSet c2 c3 N := D.mem_kempeComponentSet_self _
+      have before (j : Fin 8) (hj : j < 5) : port j ∉ D.kempeComponentSet c2 c3 N := by
+        intro bad
+        exact separate D c2 c3 c0 c1
+          (by decide +kernel) N M j 5 6 7 hj (by decide) (by decide) bad r6 at5 r7
+      have membersN : ∀ i, port i ∈ D.kempeComponentSet c2 c3 N ↔ i = 6 := by
+        intro i
+        fin_cases i
+        · simpa using before 0 (by decide)
+        · simpa using inactive port D c2 c3 N _ first 1 (by decide) (by decide)
+        · simpa using before 2 (by decide)
+        · simpa using before 3 (by decide)
+        · simpa using inactive port D c2 c3 N _ first 4 (by decide) (by decide)
+        · simpa using inactive port D c2 c3 N _ first 5 (by decide) (by decide)
+        · simpa using r6
+        · simpa using inactive port D c2 c3 N _ first 7 (by decide) (by decide)
+      let E := D.swapOnKempeComponent c2 c3 N
+      have second : ∀ i, E (port i) = frame 2 i := by
+        intro i
+        change (if port i ∈ D.kempeComponentSet c2 c3 N then
+          Equiv.swap c2 c3 (D (port i)) else D (port i)) = _
+        rw [if_congr (membersN i) rfl rfl,first]
+        fin_cases i <;> decide
+      let A := (E.bicoloredSubgraph c2 c1).connectedComponentMk
+        ⟨port 4,Or.inr (second 4)⟩
+      have r4 : port 4 ∈ E.kempeComponentSet c2 c1 A := E.mem_kempeComponentSet_self _
+      by_cases e2 : port 2 ∈ E.kempeComponentSet c2 c1 A
+      · let B := (E.bicoloredSubgraph c0 c3).connectedComponentMk
+          ⟨port 3,Or.inr (second 3)⟩
+        have r3' : port 3 ∈ E.kempeComponentSet c0 c3 B := E.mem_kempeComponentSet_self _
+        have after' (j : Fin 8) (hj : 4 < j) : port j ∉ E.kempeComponentSet c0 c3 B :=
+          separate E c2 c1 c0 c3
+            (by decide +kernel) A B 2 3 4 j (by decide) (by decide) hj e2 r4 r3'
+        have membersB : ∀ i, port i ∈ E.kempeComponentSet c0 c3 B ↔ i = 3 := by
+          intro i
+          fin_cases i
+          · simpa using inactive port E c0 c3 B _ second 0 (by decide) (by decide)
+          · simpa using inactive port E c0 c3 B _ second 1 (by decide) (by decide)
+          · simpa using inactive port E c0 c3 B _ second 2 (by decide) (by decide)
+          · simpa using r3'
+          · simpa using inactive port E c0 c3 B _ second 4 (by decide) (by decide)
+          · simpa using after' 5 (by decide)
+          · simpa using inactive port E c0 c3 B _ second 6 (by decide) (by decide)
+          · simpa using after' 7 (by decide)
+        let F := E.swapOnKempeComponent c0 c3 B
+        have final : ∀ i, F (port i) = endD i := by
+          intro i
+          change (if port i ∈ E.kempeComponentSet c0 c3 B then
+            Equiv.swap c0 c3 (E (port i)) else E (port i)) = _
+          rw [if_congr (membersB i) rfl rfl,second]
+          fin_cases i <;> decide
+        have filled : Complete port F := by
+          apply (PairedFanReconstruction.reconstruct_iff H
+            (port 0) (port 1) (port 2) (port ∘ hats) (port ∘ frees)
+            (by decide) F c0
+            (by rw [final]; decide) (by rw [final]; decide) (by rw [final]; decide)
+            (by intro i; fin_cases i <;> rw [Function.comp_apply,final] <;> decide)
+            (by intro i; fin_cases i <;> rw [Function.comp_apply,final] <;> decide)).mpr
+          exact Or.inr ⟨1,by rw [Function.comp_apply,final,final]; decide⟩
+        exact ⟨F,.cons (.switch C c0 c3 L)
+          (.cons (.switch D c2 c3 N) (.cons (.switch E c0 c3 B) (.refl F))),
+          by rfl,filled⟩
+      · obtain ⟨F,h,len,done⟩ := finish_e port edges true E second A r4 e2
+        refine ⟨F,.cons (.switch C c0 c3 L) (.cons (.switch D c2 c3 N) h),?_,done⟩
+        change (h.length + 1) + 1 ≤ 3
+        omega
+    · obtain ⟨E,h,len,done⟩ := finish_h port edges D first M r7 at5
+      refine ⟨E,.cons (.switch C c0 c3 L) h,?_,done⟩
+      change h.length + 1 ≤ 3
+      omega
+  · obtain ⟨D,h,len,done⟩ := finish_e port edges false C initial K root at2
+    exact ⟨D,h,by omega,done⟩
+
 variable {V : Type} [Fintype V] [DecidableEq V]
   {G : SimpleGraph V} [DecidableRel G.Adj] {data : Data G}
 
@@ -184,114 +298,9 @@ theorem repair (s : FacialComponentBoundary.Collar H data 8)
     (planar : (SimpleGraphBridge.rotationHypermap data).Planar)
     (edges : ∀ i : Fin 8, H.Adj (s.port i) (s.port (i+1)))
     (C : H.Coloring Color) (initial : ∀ i, C (s.port i) = frame 0 i) :
-    ∃ D : H.Coloring Color, ∃ h : History C D, h.length ≤ 3 ∧ Complete s.port D := by
-  classical
-  let K := (C.bicoloredSubgraph c2 c1).connectedComponentMk
-    ⟨s.port 4,Or.inr (initial 4)⟩
-  have root : s.port 4 ∈ C.kempeComponentSet c2 c1 K := C.mem_kempeComponentSet_self _
-  by_cases at2 : s.port 2 ∈ C.kempeComponentSet c2 c1 K
-  · let L := (C.bicoloredSubgraph c0 c3).connectedComponentMk
-      ⟨s.port 3,Or.inl (initial 3)⟩
-    have r3 : s.port 3 ∈ C.kempeComponentSet c0 c3 L := C.mem_kempeComponentSet_self _
-    have after (j : Fin 8) (hj : 4 < j) : s.port j ∉ C.kempeComponentSet c0 c3 L :=
-      s.complementary cyclic connected planar C c2 c1 c0 c3
-        (by decide +kernel) K L 2 3 4 j (by decide) (by decide) hj at2 root r3
-    have members : ∀ i, s.port i ∈ C.kempeComponentSet c0 c3 L ↔ i = 3 := by
-      intro i
-      fin_cases i
-      · simpa using inactive s.port C c0 c3 L _ initial 0 (by decide) (by decide)
-      · simpa using inactive s.port C c0 c3 L _ initial 1 (by decide) (by decide)
-      · simpa using inactive s.port C c0 c3 L _ initial 2 (by decide) (by decide)
-      · simpa using r3
-      · simpa using inactive s.port C c0 c3 L _ initial 4 (by decide) (by decide)
-      · simpa using after 5 (by decide)
-      · simpa using after 6 (by decide)
-      · simpa using after 7 (by decide)
-    let D := C.swapOnKempeComponent c0 c3 L
-    have first : ∀ i, D (s.port i) = frame 1 i := by
-      intro i
-      change (if s.port i ∈ C.kempeComponentSet c0 c3 L then
-        Equiv.swap c0 c3 (C (s.port i)) else C (s.port i)) = _
-      rw [if_congr (members i) rfl rfl,initial]
-      fin_cases i <;> decide
-    let M := (D.bicoloredSubgraph c0 c1).connectedComponentMk
-      ⟨s.port 7,Or.inl (first 7)⟩
-    have r7 : s.port 7 ∈ D.kempeComponentSet c0 c1 M := D.mem_kempeComponentSet_self _
-    by_cases at5 : s.port 5 ∈ D.kempeComponentSet c0 c1 M
-    · let N := (D.bicoloredSubgraph c2 c3).connectedComponentMk
-        ⟨s.port 6,Or.inr (first 6)⟩
-      have r6 : s.port 6 ∈ D.kempeComponentSet c2 c3 N := D.mem_kempeComponentSet_self _
-      have before (j : Fin 8) (hj : j < 5) : s.port j ∉ D.kempeComponentSet c2 c3 N := by
-        intro bad
-        exact s.complementary cyclic connected planar D c2 c3 c0 c1
-          (by decide +kernel) N M j 5 6 7 hj (by decide) (by decide) bad r6 at5 r7
-      have membersN : ∀ i, s.port i ∈ D.kempeComponentSet c2 c3 N ↔ i = 6 := by
-        intro i
-        fin_cases i
-        · simpa using before 0 (by decide)
-        · simpa using inactive s.port D c2 c3 N _ first 1 (by decide) (by decide)
-        · simpa using before 2 (by decide)
-        · simpa using before 3 (by decide)
-        · simpa using inactive s.port D c2 c3 N _ first 4 (by decide) (by decide)
-        · simpa using inactive s.port D c2 c3 N _ first 5 (by decide) (by decide)
-        · simpa using r6
-        · simpa using inactive s.port D c2 c3 N _ first 7 (by decide) (by decide)
-      let E := D.swapOnKempeComponent c2 c3 N
-      have second : ∀ i, E (s.port i) = frame 2 i := by
-        intro i
-        change (if s.port i ∈ D.kempeComponentSet c2 c3 N then
-          Equiv.swap c2 c3 (D (s.port i)) else D (s.port i)) = _
-        rw [if_congr (membersN i) rfl rfl,first]
-        fin_cases i <;> decide
-      let A := (E.bicoloredSubgraph c2 c1).connectedComponentMk
-        ⟨s.port 4,Or.inr (second 4)⟩
-      have r4 : s.port 4 ∈ E.kempeComponentSet c2 c1 A := E.mem_kempeComponentSet_self _
-      by_cases e2 : s.port 2 ∈ E.kempeComponentSet c2 c1 A
-      · let B := (E.bicoloredSubgraph c0 c3).connectedComponentMk
-          ⟨s.port 3,Or.inr (second 3)⟩
-        have r3' : s.port 3 ∈ E.kempeComponentSet c0 c3 B := E.mem_kempeComponentSet_self _
-        have after' (j : Fin 8) (hj : 4 < j) : s.port j ∉ E.kempeComponentSet c0 c3 B :=
-          s.complementary cyclic connected planar E c2 c1 c0 c3
-            (by decide +kernel) A B 2 3 4 j (by decide) (by decide) hj e2 r4 r3'
-        have membersB : ∀ i, s.port i ∈ E.kempeComponentSet c0 c3 B ↔ i = 3 := by
-          intro i
-          fin_cases i
-          · simpa using inactive s.port E c0 c3 B _ second 0 (by decide) (by decide)
-          · simpa using inactive s.port E c0 c3 B _ second 1 (by decide) (by decide)
-          · simpa using inactive s.port E c0 c3 B _ second 2 (by decide) (by decide)
-          · simpa using r3'
-          · simpa using inactive s.port E c0 c3 B _ second 4 (by decide) (by decide)
-          · simpa using after' 5 (by decide)
-          · simpa using inactive s.port E c0 c3 B _ second 6 (by decide) (by decide)
-          · simpa using after' 7 (by decide)
-        let F := E.swapOnKempeComponent c0 c3 B
-        have final : ∀ i, F (s.port i) = endD i := by
-          intro i
-          change (if s.port i ∈ E.kempeComponentSet c0 c3 B then
-            Equiv.swap c0 c3 (E (s.port i)) else E (s.port i)) = _
-          rw [if_congr (membersB i) rfl rfl,second]
-          fin_cases i <;> decide
-        have filled : Complete s.port F := by
-          apply (PairedFanReconstruction.reconstruct_iff H
-            (s.port 0) (s.port 1) (s.port 2) (s.port ∘ hats) (s.port ∘ frees)
-            (by decide) F c0
-            (by rw [final]; decide) (by rw [final]; decide) (by rw [final]; decide)
-            (by intro i; fin_cases i <;> rw [Function.comp_apply,final] <;> decide)
-            (by intro i; fin_cases i <;> rw [Function.comp_apply,final] <;> decide)).mpr
-          exact Or.inr ⟨1,by rw [Function.comp_apply,final,final]; decide⟩
-        exact ⟨F,.cons (.switch C c0 c3 L)
-          (.cons (.switch D c2 c3 N) (.cons (.switch E c0 c3 B) (.refl F))),
-          by rfl,filled⟩
-      · obtain ⟨F,h,len,done⟩ := finish_e s.port edges true E second A r4 e2
-        refine ⟨F,.cons (.switch C c0 c3 L) (.cons (.switch D c2 c3 N) h),?_,done⟩
-        change (h.length + 1) + 1 ≤ 3
-        omega
-    · obtain ⟨E,h,len,done⟩ := finish_h s.port edges D first M r7 at5
-      refine ⟨E,.cons (.switch C c0 c3 L) h,?_,done⟩
-      change h.length + 1 ≤ 3
-      omega
-  · obtain ⟨D,h,len,done⟩ := finish_e s.port edges false C initial K root at2
-    exact ⟨D,h,by omega,done⟩
+    ∃ D : H.Coloring Color, ∃ h : History C D, h.length ≤ 3 ∧ Complete s.port D :=
+  repair_of_separation s.port
+    (KempeBoundaryOrder.of_collar s cyclic connected planar) edges C initial
 
 end
 end FourColor.FanMixedPairRepair

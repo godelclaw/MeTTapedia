@@ -2432,11 +2432,12 @@ The restored-hat branch consumes the exact direct criterion. These replace
 the finite terminal colouring templates. The corresponding tail invariants
 and exchange selection at arbitrary widths are proved below.
 
-This closes one mixed source branch at degree seven. Reflected-source
-transport, the all-middle-colour branch, other higher-degree sources, one-six
-variants, ambient quotient admissibility and strict native reduction remain
-separate obligations. There is no complete fan oracle or additional certificate
-credit. The complete assembly remains **633 / 533 / 32**.
+This result closes one mixed source branch at degree seven. The later
+source-assembly theorem below supplies its reflection and the remaining
+degree-seven sources. Higher-degree and one-six sources, ambient quotient
+admissibility and strict native reduction remain separate obligations.
+There is no complete fan oracle or additional certificate credit. The
+complete assembly remains **633 / 533 / 32**.
 
 ## Arbitrary-width end-mixed repair (29 October)
 
@@ -2575,3 +2576,54 @@ This is one arbitrary-width source branch. Complete source coverage,
 native planar quotient admissibility, strict dart descent and the full
 fan oracle remain separate obligations. No additional original
 certificate is removed; the complete assembly remains **633 / 533 / 32**.
+
+## Complete degree-seven source coverage (29 October)
+
+[FanSevenSourceRepair.repair](MettapediaFourColor/FanSevenSourceRepair.lean)
+closes every source field for the degree-seven four-petal fan. The exterior
+is arbitrary subject to an actual ordered spherical collar and the
+retained boundary-cycle edges. All hats have one colour; the two ends,
+middle neighbour and two free ports differ from it. In at most six actual
+component switches, the theorem reconstructs a complete fan colouring
+retaining the entire final exterior.
+
+Different end colours, or a free port carrying the common end colour,
+permit direct reconstruction. Otherwise three swaps normalize the hat,
+middle and end colours. The two free ports then have four symbolic source
+possibilities: middle/middle, middle/fourth, fourth/middle and fourth/fourth.
+The earlier all-middle, mixed and constant-fourth arguments handle three;
+[FanReflectedMixedRepair](MettapediaFourColor/FanReflectedMixedRepair.lean)
+handles the remaining orientation by an exact graph isomorphism fixing
+every exterior vertex.
+
+[KempeBoundaryOrder](MettapediaFourColor/KempeBoundaryOrder.lean) proves
+reflected separation directly for the same whole components. The original
+collar's type does not promise its closing turn, so a reflected collar is
+not assumed. [KempePaletteTransport](MettapediaFourColor/KempePaletteTransport.lean)
+uses the existing colouring equivalence to transport full component
+supports and physical histories, preserving their exact lengths.
+
+[FanSevenSourceNative](MettapediaFourColor/FanSevenSourceNative.lean)
+consumes the entire source relation on the existing thirteen-, fourteen-
+and twenty-six-vertex spheres. These consumers quantify over the whole
+starting field; they are not restricted to a selected successful colouring.
+The twenty-six-vertex example has minimum degree five. The other examples
+are geometric consumers, not minimal-counterexample occurrences.
+
+[FanSevenSourceAudit](MettapediaFourColor/FanSevenSourceAudit.lean) audits
+eighteen roots and 20,977 declarations, excluding original configuration
+certificates, the complete theorem and the earlier existence-based repair.
+Only standard axioms occur. The
+[receipt](../../tools/fourcolor/classical/winn-seven-source-repair-measurements.json)
+records fresh compilation of the seven source-assembly modules in 36.306
+seconds, source and object hashes, and independent whole-field controls
+including colour renaming and reflection. Run
+`python3 tools/fourcolor/classical/audit_winn_seven_source_repair.py`.
+The existing mixed-source native consumers and audit were also freshly
+replayed after factoring their separation interface.
+
+Complete source repair is now proved at degree seven. An ambient planar
+smaller quotient, geometric source admission, strict dart descent and
+integration into the classical assembly remain open. Higher-degree and
+one-six sources are not covered by this theorem. No additional certificate
+removal is credited: the complete assembly remains **633 / 533 / 32**.

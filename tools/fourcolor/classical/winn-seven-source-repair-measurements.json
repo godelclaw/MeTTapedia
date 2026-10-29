@@ -1,0 +1,407 @@
+{
+  "status": "COMPLETE_DEGREE_SEVEN_SOURCE_REPAIR",
+  "source_sha256": {
+    "KempeBoundaryOrder": "075b1b4d632cbd3aacfcd0ef3c3c8367bccc929b818294e7d1901f203c7e2490",
+    "KempePaletteTransport": "7ca2dccecc9055066e92a77985b3389697d6bbeb48f739403f2d80505360232e",
+    "FanMixedPairRepair": "3123e67711f117df8a93332114a525f648b3cc5e8ffb42175994a66b6e882e5d",
+    "FanReflectedMixedRepair": "279948754a550f0f9085fe47d5e97a4de5bb68fe0732474f942095df6838f1d4",
+    "FanSevenSourceRepair": "b67de507642b948be810f8998ab141fe8d1e9d9532323e14c1db13b27105c23e",
+    "FanSevenSourceNative": "2f3bb30c005fd86159931721a12f92b7d8b2c42d6413fe28d406e7cf0d549c44",
+    "FanSevenSourceAudit": "7d6fdce7a902b20b7f9f7a18d1b7c7558a634be90f4e397b8c988d0d1b3329f4"
+  },
+  "native_input_sha256": {
+    "FanMixedPairNative": "9dc9eb76b49b22ea9f0bfaa1320e8bbac68f91a2843f60bf1da529df6767286a",
+    "FanAllMiddleNative": "59963a8d21dbab3478a8ecc26a8db96035aac86729a119730a02dd2666e91b85"
+  },
+  "theorem_scope": "Every whole degree-seven source field with monochromatic hats, other ports different from the hat colour, spherical collar and boundary-cycle edges; at most six actual switches and reconstruction retaining the entire final exterior.",
+  "fixed_controls": [
+    {
+      "label": "mixed-0",
+      "native": {
+        "vertices": 13,
+        "darts": 66,
+        "triangular_faces": 22,
+        "euler": 2,
+        "minimum_degree": 3
+      },
+      "branch": "(1, 3)",
+      "physical_history": [
+        {
+          "pair": [
+            0,
+            3
+          ],
+          "root": 3,
+          "actual_component": [
+            3
+          ]
+        },
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "root": 6,
+          "actual_component": [
+            6
+          ]
+        },
+        {
+          "pair": [
+            0,
+            3
+          ],
+          "root": 3,
+          "actual_component": [
+            3
+          ]
+        }
+      ],
+      "physical_steps": 3,
+      "same_complete_exterior": true,
+      "complete_native_field_proper": true
+    },
+    {
+      "label": "mixed-1",
+      "native": {
+        "vertices": 13,
+        "darts": 66,
+        "triangular_faces": 22,
+        "euler": 2,
+        "minimum_degree": 3
+      },
+      "branch": "(1, 3)",
+      "physical_history": [
+        {
+          "pair": [
+            0,
+            3
+          ],
+          "root": 3,
+          "actual_component": [
+            3
+          ]
+        },
+        {
+          "pair": [
+            0,
+            1
+          ],
+          "root": 7,
+          "actual_component": [
+            1,
+            7
+          ]
+        }
+      ],
+      "physical_steps": 2,
+      "same_complete_exterior": true,
+      "complete_native_field_proper": true
+    },
+    {
+      "label": "mixed-2",
+      "native": {
+        "vertices": 26,
+        "darts": 144,
+        "triangular_faces": 48,
+        "euler": 2,
+        "minimum_degree": 5
+      },
+      "branch": "(1, 3)",
+      "physical_history": [
+        {
+          "pair": [
+            0,
+            3
+          ],
+          "root": 3,
+          "actual_component": [
+            3,
+            8,
+            9,
+            11,
+            17,
+            18,
+            19,
+            20
+          ]
+        },
+        {
+          "pair": [
+            0,
+            1
+          ],
+          "root": 7,
+          "actual_component": [
+            7,
+            15,
+            20
+          ]
+        }
+      ],
+      "physical_steps": 2,
+      "same_complete_exterior": true,
+      "complete_native_field_proper": true
+    },
+    {
+      "label": "same-whole-field-renamed",
+      "native": {
+        "vertices": 26,
+        "darts": 144,
+        "triangular_faces": 48,
+        "euler": 2,
+        "minimum_degree": 5
+      },
+      "branch": "(1, 3)",
+      "physical_history": [
+        {
+          "pair": [
+            2,
+            1
+          ],
+          "root": 3,
+          "actual_component": [
+            3,
+            8,
+            9,
+            11,
+            17,
+            18,
+            19,
+            20
+          ]
+        },
+        {
+          "pair": [
+            2,
+            0
+          ],
+          "root": 7,
+          "actual_component": [
+            7,
+            15,
+            20
+          ]
+        }
+      ],
+      "physical_steps": 2,
+      "same_complete_exterior": true,
+      "complete_native_field_proper": true
+    },
+    {
+      "label": "pole-all-middle",
+      "native": {
+        "vertices": 14,
+        "darts": 72,
+        "triangular_faces": 24,
+        "euler": 2,
+        "minimum_degree": 4
+      },
+      "branch": "(1, 1)",
+      "physical_history": [
+        {
+          "pair": [
+            1,
+            2
+          ],
+          "root": 4,
+          "actual_component": [
+            4
+          ]
+        }
+      ],
+      "physical_steps": 1,
+      "same_complete_exterior": true,
+      "complete_native_field_proper": true
+    },
+    {
+      "label": "minimum-five-all-middle",
+      "native": {
+        "vertices": 26,
+        "darts": 144,
+        "triangular_faces": 48,
+        "euler": 2,
+        "minimum_degree": 5
+      },
+      "branch": "(1, 1)",
+      "physical_history": [
+        {
+          "pair": [
+            0,
+            3
+          ],
+          "root": 5,
+          "actual_component": [
+            5,
+            8,
+            9,
+            13,
+            19,
+            20
+          ]
+        },
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "root": 0,
+          "actual_component": [
+            0,
+            8,
+            14,
+            16,
+            19
+          ]
+        },
+        {
+          "pair": [
+            1,
+            2
+          ],
+          "root": 4,
+          "actual_component": [
+            4,
+            12,
+            18,
+            19
+          ]
+        },
+        {
+          "pair": [
+            0,
+            2
+          ],
+          "root": 7,
+          "actual_component": [
+            7
+          ]
+        },
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "root": 7,
+          "actual_component": [
+            0,
+            7,
+            8,
+            14,
+            16,
+            18
+          ]
+        }
+      ],
+      "physical_steps": 5,
+      "same_complete_exterior": true,
+      "complete_native_field_proper": true
+    },
+    {
+      "label": "same-geometry-reflected",
+      "native": {
+        "vertices": 13,
+        "darts": 66,
+        "triangular_faces": 22,
+        "euler": 2,
+        "minimum_degree": 3
+      },
+      "branch": "(3, 1)",
+      "physical_history": [
+        {
+          "pair": [
+            0,
+            3
+          ],
+          "root": 7,
+          "actual_component": [
+            7
+          ]
+        },
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "root": 4,
+          "actual_component": [
+            4
+          ]
+        },
+        {
+          "pair": [
+            0,
+            3
+          ],
+          "root": 7,
+          "actual_component": [
+            7
+          ]
+        }
+      ],
+      "physical_steps": 3,
+      "same_complete_exterior": true,
+      "complete_native_field_proper": true
+    }
+  ],
+  "new_source_census": false,
+  "core_reconstruction_search": "Only for the fixed program controls; not a Lean proof dependency.",
+  "new_original_certificate_removals": 0,
+  "complete_assembly": {
+    "coverage_entries": 633,
+    "original_certificates": 533,
+    "rules": 32
+  },
+  "remaining": "Generic native planar source quotient, strict dart descent and actual certificate consumer; higher-degree and one-six source coverage.",
+  "kernel": [
+    {
+      "module": "MettapediaFourColor.KempeBoundaryOrder",
+      "source_sha256": "075b1b4d632cbd3aacfcd0ef3c3c8367bccc929b818294e7d1901f203c7e2490",
+      "olean_sha256": "099234040ebe25590f13a313fc90cf2e91eef4f12b9f1a62d9419a4ab452c8d5",
+      "olean_bytes": 101648,
+      "frontend_wall_seconds": 4.124
+    },
+    {
+      "module": "MettapediaFourColor.KempePaletteTransport",
+      "source_sha256": "7ca2dccecc9055066e92a77985b3389697d6bbeb48f739403f2d80505360232e",
+      "olean_sha256": "f7377f1c96946329b85e1bf58a9da7d46b98a74c66a5d1497f45bc6b6ce78b3e",
+      "olean_bytes": 187088,
+      "frontend_wall_seconds": 3.45
+    },
+    {
+      "module": "MettapediaFourColor.FanMixedPairRepair",
+      "source_sha256": "3123e67711f117df8a93332114a525f648b3cc5e8ffb42175994a66b6e882e5d",
+      "olean_sha256": "22e7f931204a927ba32f1ecba8d3cd0814c5a92b5e2074659cc34e1b2da87810",
+      "olean_bytes": 982784,
+      "frontend_wall_seconds": 5.588
+    },
+    {
+      "module": "MettapediaFourColor.FanReflectedMixedRepair",
+      "source_sha256": "279948754a550f0f9085fe47d5e97a4de5bb68fe0732474f942095df6838f1d4",
+      "olean_sha256": "1558dba389cdc0372f6f4564cf10945284fccb3acd3ce6a7b6839f849e697ba0",
+      "olean_bytes": 293080,
+      "frontend_wall_seconds": 4.219
+    },
+    {
+      "module": "MettapediaFourColor.FanSevenSourceRepair",
+      "source_sha256": "b67de507642b948be810f8998ab141fe8d1e9d9532323e14c1db13b27105c23e",
+      "olean_sha256": "476cf8eefa390c8a7e5e385d07d2913b54f299981357412d79880a977d97ea1a",
+      "olean_bytes": 393072,
+      "frontend_wall_seconds": 4.091
+    },
+    {
+      "module": "MettapediaFourColor.FanSevenSourceNative",
+      "source_sha256": "2f3bb30c005fd86159931721a12f92b7d8b2c42d6413fe28d406e7cf0d549c44",
+      "olean_sha256": "1211aa17e93149175e12593780ddb423fc9a951c65612d07e9394a971be59329",
+      "olean_bytes": 206752,
+      "frontend_wall_seconds": 3.86
+    },
+    {
+      "module": "MettapediaFourColor.FanSevenSourceAudit",
+      "source_sha256": "7d6fdce7a902b20b7f9f7a18d1b7c7558a634be90f4e397b8c988d0d1b3329f4",
+      "olean_sha256": "76e1f37a3777414d3ce0180bf7885fb138bd63e4782ea86ba3d17b8bb9aa794c",
+      "olean_bytes": 2600,
+      "frontend_wall_seconds": 10.974
+    }
+  ]
+}

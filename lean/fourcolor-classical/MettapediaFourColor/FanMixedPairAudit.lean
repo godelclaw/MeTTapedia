@@ -13,7 +13,6 @@ run_cmd do
     (``FanEndMixedReconstruction.reconstruct,
       [``FanEndMixedReconstruction.path, ``PairedFanReconstruction.fill_general]),
     (``FanEndMixedReconstruction.exterior, []),
-
     (``FanMixedPairRepair.repair,
       [``FacialComponentBoundary.Collar.complementary,
         ``PairedFanReconstruction.reconstruct_iff,

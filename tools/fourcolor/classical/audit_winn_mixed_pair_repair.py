@@ -147,8 +147,9 @@ def main():
                            'to have either colour zero or one.',
                            'Once the first free port has the end colour, a reset prefix joins '
                            'an arbitrary paired suffix with unrestricted free-port colours.'],
-        remaining='All-middle source, reflected-source transport, higher degrees, one-six variants, '
-                  'generic quotient admissibility, strict native descent and full family oracle.',
+        remaining='Higher-degree and one-six source coverage, generic quotient admissibility, '
+                  'strict native descent and full family oracle. Complete degree-seven '
+                  'source coverage is proved separately in FanSevenSourceRepair.',
         new_original_certificate_removals=0,
         complete_assembly=dict(coverage_entries=633, original_certificates=533, rules=32))
     if args.kernel_report:
