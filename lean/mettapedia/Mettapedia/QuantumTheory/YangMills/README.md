@@ -2297,6 +2297,66 @@ changed-link cardinality to bad-seed cardinality, nearby source estimates,
 activity derivatives and the fixed reference-normalizer ledger remain
 separate obligations.
 
+[WilsonRootNoiseBirth.lean](WilsonRootNoiseBirth.lean) gives local
+reconstruction and unconditioned birth estimates for the actual current
+rooted noise. Write
+
+```
+u_e(V,U) = gaugeFix(U)_e * referenceLift(V)_e^(-1)
+a_e(V,U) = potential(u_e(V,U)).
+```
+
+`noise_rootLink` identifies `u_e(V,rootedSection(V,u))` with the independent
+coordinate `u_i` at the existing `rootLink(i)`. The retained integration
+still uses the normalized full sixteen-path kernel; the ordered two-link
+reference is only a comparison field. `noiseEnergy_set_le` proves
+
+```
+sum_(e in S) a_e <= 25231360*sum_(p in T(S)) potential(U_p)
+                   +64*sum_(l in parent(S)) softGap(V,U,l),
+card(T(S))<=264*card(S).
+```
+
+This deterministic statement covers the full group space, including zero
+path means. `weighted_noise_source_le` retains every nonnegative continuous
+fine-field insertion and the actual fine/joint normalizers. If the CURRENT
+fine prior has selected Wilson sources with rate `rho>0` and entropy
+`H>=0` per selected plaquette, `current_noise_source_le` gives a noise
+source with `r=min(rho/25231360,1/32)` and entropy `264*H+256*r`, whenever
+`beta>0` and `s>=4*beta`. The premise concerns that same current prior; the
+source rate is not propagated repeatedly through the kernels.
+
+The original Wilson instance discharges this premise:
+`wilson_root_source_le` has `r0=1/206695301120` and
+`H0=264*Periodic.partitionCost+256*r0`. For every selected root set `S`,
+`wilson_thermal_bad_root_pattern_le` proves
+
+```
+P(forall i in S, p^2<=beta*potential(u_i))
+  <=exp((H0-r0*p^2)*card(S)).
+```
+
+For `p>=birthThreshold=sqrt(528*206695301120*partitionCost+512)`,
+`wilson_thermal_birth_le` sharpens this to
+`exp(-p^2*card(S)/413390602240)`. All constants precede volume, coupling
+and selected sets. `wilson_bad_chart_pattern_le` also
+controls the actual complement of each exponential-coordinate ball of
+radius `0<r<=1`, with exponent
+`(H0-beta*r^2/1653562408960)*card(S)`. The excluded logarithm point is
+covered pointwise, without an almost-everywhere substitution.
+
+For a CURRENT positive-reference source at rate `sigma>0`,
+`current_reference_marked_noise_source_le` uses
+`r=min((sigma*lambda/2)/25231360,1/32)` and retains a second reference tilt
+`t*beta*E_(j,Q)`, `t<=sigma/2`. Its entropy is
+`(264*H+256*r)*card(S)+H*card(Q)`. The corresponding full source-weighted
+bad-pattern numerator is bounded in
+`current_reference_marked_bad_pattern_le`. These are joint-law estimates,
+with the retained field integrated. Rare selected patterns do not construct
+connected activities or their reference partition ratios. The generated-law
+source premise, fixed-retained regional normalization, differentiated
+activities and the full-complement signed reserve remain open.
+
 [WilsonPhysicalConvexity.lean](WilsonPhysicalConvexity.lean) checks the
 convexity premise against actual four-dimensional Wilson fields. Put
 `U0(x,t)=exp(I*(a+t*h(x2)))`, `U1(x,t)=exp(J*(a-t*h(x2)))` and
