@@ -1,0 +1,337 @@
+{
+  "status": "ALL_MIDDLE_PHYSICAL_FAN_REPAIR_WITH_NATIVE_CONSUMERS",
+  "source_sha256": {
+    "KempeComplementaryTransport": "634643fd4576b68827b39d351fae06082c07c628cadd0eec8ee285e50a57df90",
+    "FanAllMiddleRepair": "75612a85da15b2753ddc8519ba2529ff4f119f5eff888eb10da7862b8b663a89",
+    "FanAllMiddleNative": "59963a8d21dbab3478a8ecc26a8db96035aac86729a119730a02dd2666e91b85",
+    "FanAllMiddleAudit": "5a60532e1fb5ae86bd352c96a3138771a3da2d75d3ad96775a76a5272439b3f7"
+  },
+  "source": [
+    2,
+    1,
+    2,
+    0,
+    1,
+    0,
+    1,
+    0
+  ],
+  "theorem_scope": "Degree-seven four-petal fan; every whole source field supplied by an actual spherical collar reaches full reconstruction in at most six current-component switches. The entire final exterior is retained.",
+  "consumers": [
+    {
+      "native": {
+        "vertices": 14,
+        "darts": 72,
+        "triangular_faces": 24,
+        "euler": 2,
+        "minimum_degree": 4
+      },
+      "cone": {
+        "vertices": 10,
+        "darts": 48,
+        "triangular_faces": 16,
+        "euler": 2,
+        "minimum_degree": 4
+      },
+      "physical_history": [
+        {
+          "label": "e separated from g",
+          "pair": [
+            1,
+            2
+          ],
+          "root": 4,
+          "component": [
+            4
+          ],
+          "before": [
+            2,
+            1,
+            2,
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "after": [
+            2,
+            1,
+            2,
+            0,
+            2,
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "history_length": 1,
+      "same_complete_exterior": true,
+      "complete_native_field_proper": true,
+      "initial_direct_extension": false
+    },
+    {
+      "native": {
+        "vertices": 26,
+        "darts": 144,
+        "triangular_faces": 48,
+        "euler": 2,
+        "minimum_degree": 5
+      },
+      "cone": {
+        "vertices": 22,
+        "darts": 120,
+        "triangular_faces": 40,
+        "euler": 2,
+        "minimum_degree": 5
+      },
+      "physical_history": [
+        {
+          "label": "f isolated by e-g",
+          "pair": [
+            0,
+            3
+          ],
+          "root": 5,
+          "component": [
+            5,
+            8,
+            9,
+            13,
+            19,
+            20
+          ],
+          "before": [
+            2,
+            1,
+            2,
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "after": [
+            2,
+            1,
+            2,
+            0,
+            1,
+            3,
+            1,
+            0
+          ]
+        },
+        {
+          "label": "a avoids c and f",
+          "pair": [
+            2,
+            3
+          ],
+          "root": 0,
+          "component": [
+            0,
+            8,
+            14,
+            16,
+            19
+          ],
+          "before": [
+            2,
+            1,
+            2,
+            0,
+            1,
+            3,
+            1,
+            0
+          ],
+          "after": [
+            3,
+            1,
+            2,
+            0,
+            1,
+            3,
+            1,
+            0
+          ]
+        },
+        {
+          "label": "e isolated by d-f",
+          "pair": [
+            1,
+            2
+          ],
+          "root": 4,
+          "component": [
+            4,
+            12,
+            18,
+            19
+          ],
+          "before": [
+            3,
+            1,
+            2,
+            0,
+            1,
+            3,
+            1,
+            0
+          ],
+          "after": [
+            3,
+            1,
+            2,
+            0,
+            2,
+            3,
+            1,
+            0
+          ]
+        },
+        {
+          "label": "h avoids c A",
+          "pair": [
+            0,
+            2
+          ],
+          "root": 7,
+          "component": [
+            7
+          ],
+          "before": [
+            3,
+            1,
+            2,
+            0,
+            2,
+            3,
+            1,
+            0
+          ],
+          "after": [
+            3,
+            1,
+            2,
+            0,
+            2,
+            3,
+            1,
+            2
+          ]
+        },
+        {
+          "label": "a-h avoid c and f",
+          "pair": [
+            2,
+            3
+          ],
+          "root": 7,
+          "component": [
+            0,
+            7,
+            8,
+            14,
+            16,
+            18
+          ],
+          "before": [
+            3,
+            1,
+            2,
+            0,
+            2,
+            3,
+            1,
+            2
+          ],
+          "after": [
+            2,
+            1,
+            2,
+            0,
+            2,
+            3,
+            1,
+            3
+          ]
+        }
+      ],
+      "history_length": 5,
+      "same_complete_exterior": true,
+      "complete_native_field_proper": true,
+      "initial_direct_extension": false
+    }
+  ],
+  "complementary_branch": {
+    "native": {
+      "vertices": 13,
+      "darts": 66,
+      "triangular_faces": 22,
+      "euler": 2,
+      "minimum_degree": 3
+    },
+    "stage_source": [
+      3,
+      1,
+      2,
+      0,
+      1,
+      3,
+      0,
+      2
+    ],
+    "first_component": [
+      1,
+      2
+    ],
+    "same_complementary_component": [
+      5,
+      6
+    ],
+    "physical_steps": 2,
+    "complete_reconstruction": true,
+    "scope": "Internal branch control, not initial source."
+  },
+  "finite_terminal_constructions": 12,
+  "new_original_certificate_removals": 0,
+  "complete_assembly": {
+    "coverage_entries": 633,
+    "original_certificates": 533,
+    "rules": 32
+  },
+  "remaining": "Other source coverage at higher widths, even-degree and one-six variants, generic native planar quotient and strict dart descent, and full fan oracle.",
+  "kernel": [
+    {
+      "module": "MettapediaFourColor.KempeComplementaryTransport",
+      "source_sha256": "634643fd4576b68827b39d351fae06082c07c628cadd0eec8ee285e50a57df90",
+      "olean_sha256": "1d4c1a5e147a10e626a1ac09e186e72f2705b58b59cc11fe2cdacc601495e328",
+      "olean_bytes": 102904,
+      "frontend_wall_seconds": 3.825
+    },
+    {
+      "module": "MettapediaFourColor.FanAllMiddleRepair",
+      "source_sha256": "75612a85da15b2753ddc8519ba2529ff4f119f5eff888eb10da7862b8b663a89",
+      "olean_sha256": "4fed450138c0c494bb6e02eca155b8e94fe8593ab9eb9b341fb79c164a16c63e",
+      "olean_bytes": 2687840,
+      "frontend_wall_seconds": 16.127
+    },
+    {
+      "module": "MettapediaFourColor.FanAllMiddleNative",
+      "source_sha256": "59963a8d21dbab3478a8ecc26a8db96035aac86729a119730a02dd2666e91b85",
+      "olean_sha256": "35a39abee587c4b0870abd46e14f0424abb83b86d0bee72da38cb052403bb212",
+      "olean_bytes": 799272,
+      "frontend_wall_seconds": 5.081
+    },
+    {
+      "module": "MettapediaFourColor.FanAllMiddleAudit",
+      "source_sha256": "5a60532e1fb5ae86bd352c96a3138771a3da2d75d3ad96775a76a5272439b3f7",
+      "olean_sha256": "f5f5c3b35633b1cc13f7d7c3bdef645df1bf927546ee456a57419ff7fe192bfd",
+      "olean_bytes": 2600,
+      "frontend_wall_seconds": 7.324
+    }
+  ]
+}

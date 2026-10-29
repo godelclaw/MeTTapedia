@@ -2478,3 +2478,58 @@ words, even-degree and one-six variants, generic native quotient
 admissibility, strict dart descent and the full fan oracle remain open.
 It removes no further original certificate. The complete assembly remains
 **633 coverage entries / 533 original certificates / 32 rules**.
+
+
+## All-middle degree-seven repair (29 October)
+
+[FanAllMiddleRepair](MettapediaFourColor/FanAllMiddleRepair.lean) proves
+Winn's case A(5): the source `(2,1,2,0,1,0,1,0)` reaches compatible
+four-petal fan reconstruction in at most six actual component switches.
+The exterior is arbitrary subject to an actual ordered spherical collar
+and the retained boundary-cycle edges. Each subsequent component belongs
+to the current whole colouring. There is no successful-choice premise.
+
+The proof first tests the connection between the two free ports. The
+connected case changes the middle hat, then considers the two possible
+connections from that hat. Each connection isolates a complementary
+component by planarity. The separated case restores the middle hat and
+uses the exact paired-path criterion. The nested alternatives are an
+explicit forward reading of [Winn's reduction](https://doi.org/10.1002/sapm1937161159),
+using his explanation of the bracket notation in *A Case of Coloration in
+the Four Color Problem*, American Journal of Mathematics 59 (1937),
+515–528. Twelve direct terminal constructions remain as finite base work;
+this is a source law at degree seven, not an unbounded all-middle law.
+
+[KempeComplementaryTransport](MettapediaFourColor/KempeComplementaryTransport.lean)
+proves the joint transport used in one two-exchange branch. Swapping a
+colour pair leaves the entire induced graph on a disjoint pair unchanged,
+even when edges join the two supports. The identity on vertices transports
+the actual connected component and preserves its full support. The repair
+uses this theorem for the second exchange rather than assuming that an old
+component remains available.
+
+[FanAllMiddleNative](MettapediaFourColor/FanAllMiddleNative.lean) supplies
+two native consumers: a fourteen-vertex pole cap of minimum degree four,
+and the twenty-six-vertex sphere of minimum degree five. Their ordered
+collars, spherical rotations and exact graph isomorphisms transport the
+same complete final exterior to the native target. The smaller consumer
+is not an admitted minimal-counterexample occurrence. Independent replay
+uses one and five exchanges respectively, and a separate thirteen-vertex
+internal-stage control checks the complementary two-exchange branch.
+
+[FanAllMiddleAudit](MettapediaFourColor/FanAllMiddleAudit.lean) audits
+twelve roots and 20,774 declarations. It requires the actual geometric
+separation, complementary-component transport and joint reconstruction
+in the dependency chain. It excludes original configuration certificates,
+the complete theorem and a call to the earlier mixed-source repair.
+Only the standard axioms occur. The
+[replay receipt](../../tools/fourcolor/classical/winn-all-middle-repair-measurements.json)
+records fresh compilation of all four modules in 32.357 seconds, source
+and object hashes, and the physical whole-field controls. Run
+`python3 tools/fourcolor/classical/audit_winn_all_middle_repair.py`.
+
+The all-middle source is now closed at degree seven. Other source words
+at larger widths, even-degree and one-six variants, generic native planar
+quotients, strict dart descent and the complete fan oracle remain open.
+There is no additional certificate credit. The complete assembly remains
+**633 coverage entries / 533 original certificates / 32 rules**.
