@@ -357,6 +357,15 @@ production of the directional cost at one heat age while its enstrophy
 grows with positive viscosity; covariance positivity gives no free sign.
 The estimates are analytic, with exact source and scalar checks.
 
+The [first-feedback test](labs/README.md#an-actual-coupled-history-can-drain-and-then-recharge-the-fine-reserve)
+constructs an actual coupled periodic history whose complete and fine
+stocks first drain and then recharge. Its vorticity passes its original
+maximum while turning, and its enstrophy exceeds its original value.
+Canonical pressure removes a raw feedback branch, but the remaining
+parents still activate the fine return. The result rejects an invariant
+depletion shortcut; it does not pay repeated renewal. The interval
+argument is analytic, with exact finite-threshold feedback bounds.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial

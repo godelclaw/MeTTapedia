@@ -93757,3 +93757,259 @@ consumer or Lean declaration is introduced.
 ~~~sh
 python3 lean/navier-stokes/labs/direction_heat_return.py
 ~~~
+
+## An actual coupled history can drain and then recharge the fine reserve
+
+[`fine_return_feedback.py`](fine_return_feedback.py) tests whether the
+favorable first return of a symmetric cyclic flow extends to unequal
+parents. It does not. The complete finite-threshold return derivative
+is positive for an explicit genuinely three-dimensional datum. At large
+Reynolds number, one actual unforced viscous history first drains and
+then recharges both the complete and fine heat-direction stocks. Its
+vorticity passes its original maximum, its direction turns, and its
+enstrophy eventually exceeds its original value. This is a finite event;
+it supplies neither an infinite renewal construction nor an arbitrary-
+history payment.
+
+### The initial shell and its complete generated parents
+
+Use the normalized period-`2pi` torus and set
+
+```text
+a_gamma=(sin y, gamma sin z, sin x),
+v=N(a_gamma),                a2=DN(a_gamma)[v].
+```
+
+Every initial mode has squared frequency 1. The first generated velocity
+has squared frequency 2. The raw second return has squared frequencies
+1, 3 and 5. The canonical pressure removes the entire third branch,
+leaving 1 and 5. For the selected `gamma=1/4`, initial pressure is zero,
+but its nonlinear derivative is
+
+```text
+p1=-(1/2)cos x cos y cos z.
+```
+
+The checker retains all six initial velocity modes, twelve first-parent
+modes, eighteen second-return velocity modes and eight pressure-derivative
+modes. It verifies `a2=-P_sol div(a_gamma tensor v+v tensor a_gamma)`
+both by differentiation of the complete projected nonlinearity and by
+reconstructing the actual pressure. No subsequent Fourier closure is
+assumed.
+
+The common half-translation sends `a_gamma` to `-a_gamma`, while leaving
+`v` fixed. The weighted first variation of `D_b`, and hence of `Q_b`,
+therefore has zero spatial mean at every auxiliary heat age, for every
+`b>0`. Consequently both the complete and fine nonlinear returns start
+at zero. This initial translation property is immediately broken by
+the generated parent; it is not an invariant sector of NS.
+
+### A uniform family law diagnoses the first feedback
+
+Let `z=exp(-rho)`, with `rho` the unit-viscosity heat age. The quartic
+numerator and its complete second feedback have the exact family laws
+
+```text
+q4(z)=(1+2gamma^2)z^4/2,
+L_gamma(z)=z^4[-4(gamma^4+4gamma^2+1)
+              +3(5gamma^4-gamma^2+5)z^2
+              -2(gamma^4+gamma^2+1)z^4]/8.              (FF1)
+```
+
+Here `L_gamma` includes both the Hessian contribution in direction `v`
+and the generated acceleration `a2`. The source is formed before heat
+smoothing, so `H_rho a2` is retained with its actual output frequencies.
+The numerator has degree at most six in `gamma`; seven exact rational
+cases certify the polynomial identity for every real `gamma`.
+
+For the normalized large-`b` limit, its signed heat integral has coefficient
+
+```text
+J_gamma=9(11gamma^4-54gamma^2+11)/560.                   (FF2)
+```
+
+The additional prefactor is positive. Thus the symmetric value `gamma=1`
+has a negative leading return derivative, whereas `gamma=1/4` has a
+positive one. FF2 is an asymptotic diagnostic, not a finite-threshold
+sign theorem for every family member. The following calculation supplies
+the finite-threshold result needed for the actual history.
+
+### The original threshold equals the initial vorticity maximum
+
+Fix `a=a_(1/4)` and `b0=sqrt(33)/4=||curl a||_infinity`. Define
+
+```text
+W(u)=integral_0^infinity Q_(b0)(curl exp(rho Delta)u) d rho,
+W_f(u)=integral_0^rho_* Q_(b0)(curl exp(rho Delta)u) d rho,
+rho_*=3log(8/7),
+R(u)=DW(u)[N(u)],       R_f(u)=DW_f(u)[N(u)].
+```
+
+These are the preceding complete and fine stocks with viscosity removed
+only from the auxiliary heat clock. The physical stock is `W/nu`; the
+physical fine cutoff is the fixed original `rho_*/nu`.
+
+At the initial field `a`, set
+
+```text
+C=DR(a)[N(a)],             C_f=DR_f(a)[N(a)].
+```
+
+The full finite-denominator calculation gives outward rational bounds
+
+```text
+1/32 < C < 1/16,
+1/24 < C_f < 1/14.                                      (FF3)
+```
+
+These enclose signed integrals over all heat ages and over the entire
+fine window respectively, not the sign at a single heat age. The same
+calculation gives `Q_(b0)(curl a)<9/20`.
+
+For clarity, the complete second variation being integrated is as follows.
+Write `w=H_rho curl a`, `e=H_rho curl v`, `h=H_rho curl a2` and
+
+```text
+C_j=w cross partial_j w,
+C1_j=e cross partial_j w+w cross partial_j e,
+C2_j=e cross partial_j e,
+CA_j=h cross partial_j w+w cross partial_j h,
+d=b0^2+|w|^2,     c=sum_j |C_j|^2,
+k=w.e,           ell=|e|^2+w.h.
+```
+
+The second-feedback variation of `D_b` is
+
+```text
+D2=integral [ n1/d+n2/d^2+n3/d^3 ],
+n1=2sum_j |C1_j|^2+4sum_j C_j.C2_j+2sum_j C_j.CA_j,
+n2=-8k sum_j C_j.C1_j-2ell c,
+n3=8k^2 c.                                             (FF4)
+```
+
+The first variation is zero by parity, so the cost variation is precisely
+`(2/3)D_b^(-1/3)D2`. This computes the return derivative. Viscosity has
+not been dropped from a physical solution: `Delta a=-a`, and the return
+vanishes on every radial multiple of this initial shell. Its initial
+variation in the viscous direction is therefore zero.
+
+FF3 is checked without floating-point integration. At this shell,
+`|curl a|^2<=b0^2`; centering its square gives a reciprocal-series ratio
+at most `1/3`. The script retains all three denominators through degree
+16 and bounds every remainder by its full positive binomial tail.
+Exact Fourier moments give a rational numerator of degree 20. With
+`z=t^3`, Bernstein bounds on 256 rational intervals enclose the signed
+integrand and its cube-root factor. The fine interval is exactly
+`7/8<=t<=1`. Every root and final rounding is outward rational rounding.
+No floating-point integration enters FF3.
+
+### An actual viscous drain--recharge transition
+
+For `u0=Aa`, fix the ORIGINAL threshold `b=A b0`. Normalize the actual
+solution as `u(t)=A v(tau)`, `tau=A t`, `epsilon=nu/A`. It satisfies
+
+```text
+partial_tau v=N(v)+epsilon Delta v,      v(0)=a,
+dW/dtau=-epsilon Q+R,
+dW_f/dtau=epsilon(Q_(rho_*)-Q)+R_f.                     (FF5)
+```
+
+Initially `R=R_f=0`. Both stocks strictly decrease: heat only rescales
+this initial shell, making `Q_(rho_*)<Q`. This statement is about the
+initial shell, not monotonicity of heat-direction cost for general fields.
+
+There is a fixed finite `Re_*`, depending on the displayed datum and
+its local smooth bounds, such that for every `nu>0` and every
+`A/nu>=Re_*`, the actual smooth NS solution exists through
+
+```text
+T=32nu/A^2.
+```
+
+At that time both stocks have positive derivatives. In normalized time,
+FF3 and the cost bound give
+
+```text
+W'(32epsilon)=epsilon[32C-Q(a)]+O(epsilon^2),
+W_f'(32epsilon)
+ =epsilon[32C_f-(Q(a)-Q_(rho_*)(a))]+O(epsilon^2).
+```
+
+Their leading margins are greater than `11/20` and `53/60`. After enlarging
+the fixed `Re_*` if necessary, the physical stock derivatives therefore
+satisfy
+
+```text
+V'(T)>11A^(4/3)/40,
+V_f'(T)>53A^(4/3)/120.                                  (FF6)
+```
+
+Both stocks also exceed their ORIGINAL values at `T`. Their second-order
+value margins are greater than `8/5` and `104/15`, giving, after the
+same enlargement of `Re_*`,
+
+```text
+V(T)-V(0)>4nu/(5A^(2/3)),
+V_f(T)-V_f(0)>52nu/(15A^(2/3)).
+```
+
+The threshold `Re_*` is finite by the analytic local argument below;
+no numerical value for it or a numerical trajectory is certified.
+
+The same history has genuine growth, rather than only a changing meter.
+Its initial `E0=Z0=P0=33/32` in the normalized datum, and the complete
+nonlinear enstrophy feedback is `Dg(a)[N(a)]=9/32`. The expansions at
+this same physical time give
+
+```text
+Z(T)-Z(0)=222nu^2+O(nu^3/A)>0,
+Z'(T)=nu A^2[255/16+O(nu/A)]>0,
+E(0)-E(T)=66nu^2+O(nu^3/A)>0.                            (FF7)
+```
+
+At the origin, squared vorticity exceeds its original GLOBAL maximum
+squared by `48nu A+O(nu^2)`. The direction is not rigid: its exact initial
+turning rate satisfies `|partial_t xi(0,0)|^2=50A^2/121`. All strict signs
+hold after one fixed enlargement of `Re_*`.
+
+Here is why these expansions describe actual PDE histories. For sufficiently
+large Sobolev order, the local NS energy estimate has a common time window
+and a uniform smooth bound for `0<epsilon<=1`, because its viscous term
+has favorable sign. The equation then bounds three time derivatives in
+lower Sobolev spaces uniformly. At `a`,
+`D_(b0)(curl exp(rho Delta)a)>=(3/22)exp(-4rho)`.
+This normalized positive lower bound persists on a smooth mean-free
+neighborhood. Derivatives of `W` through order three have
+integrable `exp(-8rho/3)` tails there; regularization handles vorticity
+zeros. Thus the functionals and enstrophy have uniform local Taylor
+remainders. Substituting `tau=32epsilon` proves the displayed signs for
+all sufficiently small positive `epsilon`. This constructs the actual
+interval from the datum; it assumes no control of an unknown long-time
+solution.
+
+The transition is stable under small changes of the initial datum and
+its datum-fixed maximum threshold. In particular, changing `a` slightly
+in direction `-N(a)` makes both initial returns strictly negative by
+FF3. Local continuous dependence preserves the later strict growth.
+Thus the failure is not confined to the zero-return boundary case.
+
+The integer-covering NS symmetry gives an unbounded frequency family
+`u_k(x,t)=k u(kx,k^2t)`. The corresponding event time and fine heat cutoff
+shrink by `k^2`; its original threshold and stocks grow by `k^2`, retaining
+the covering multiplicity and the growing original norms. This is not a
+fixed-energy counterexample or an independent repetition of the event.
+
+The conclusion is limited but decisive for the proposed shortcut:
+initially zero return and an initially draining stock do not define an
+invariant depletion regime. Generated parents can turn the geometry and
+activate the signed fine return along one actual unforced history. This
+refutes no finite allowance depending on the full initial datum, nor a
+larger datum-fixed threshold. The complete stock stays nonnegative and
+finite on this interval. The original all-prefix price for repeated fine
+renewal, and hence arbitrary-data regularity, remains open. The existing
+coarse-return payment is preserved. All functional and PDE interval
+arguments here are analytic, not newly Lean-certified.
+
+~~~sh
+python3 lean/navier-stokes/labs/fine_return_feedback.py
+~~~
