@@ -28,14 +28,31 @@ No colouring table is saved. These finite checks do not prove uniform
 terminal-kernel containment or universal fan finishing. No oracle or
 certificate removal is credited: the complete assembly remains 633/529/32.
 
-The small [paired-fold fixture](fan-paired-fold-obstruction.json) tests an
-induction shortcut against an actual shared planar exterior. Its proper
-14-vertex source has 72 darts; the 16-vertex target has 84. Neither choice
-of the prescribed adjacent component extends to the target. A different
-actual component does repair it. The replay checks both rotations, the exact
-vertex/edge operation, complete source and target fields, and both component
-claims. This is a program-checked counterexample to that immediate fold,
-not a Lean proof, a trapped class or a refutation of ambient fan repair.
+The small [paired-fold fixture](fan-paired-fold-obstruction.json) now has an
+independent [Lean proof](../../../lean/fourcolor-classical/MettapediaFourColor/FanPairedFoldObstruction.lean).
+Its proper 14-vertex spherical source has 72 darts; the 16-vertex target has
+84. Neither choice of the prescribed adjacent component extends to the
+target. A forced-colour chain proves both nonextensions without enumerating
+core assignments. A different actual component repairs it in one switch.
+The [37-root audit](fan-paired-fold-measurements.json) checks both rotations,
+the exact vertex/edge operation, whole fields, both saturated components and
+the alternative physical history, excluding originals and complete endpoints.
+Its replay also matches the public fixture to the native Lean definitions
+and preserves the earlier source/object pairs. Both hosts have minimum degree
+three. This refutes that immediate fold, not ambient fan repair or a trapped
+class in a minimal counterexample.
+
+```sh
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --package lean/fourcolor-classical \
+  --reference-artifacts "$FOURCOLOR_REFERENCE_ARTIFACTS" \
+  --library-output lean/fourcolor-classical/.lake/build/lib/lean \
+  --output build/fan-paired-fold-kernel \
+  --modules FanPairedFoldObstruction FanPairedFoldObstructionAudit
+python3 tools/fourcolor/classical/audit_fan_paired_fold.py \
+  --kernel-report build/fan-paired-fold-kernel/family-results.json
+```
 
 ```sh
 python3 tools/fourcolor/classical/replay_family.py \

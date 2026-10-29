@@ -64,12 +64,20 @@ The uniform terminal-kernel containment, especially forcing a persistent
 fan obstruction to conserve a zero middle gap, remains unproved. No new
 oracle or certificate removal is credited; the complete count remains 529.
 
-A separate [physical fold control](../../tools/fourcolor/classical/fan-paired-fold-obstruction.json)
+A separate [physical fold theorem](MettapediaFourColor/FanPairedFoldObstruction.lean)
 refutes a proposed one-step induction. A proper 14-vertex spherical map
 expands to a 16-vertex fan occurrence, but neither choice of the prescribed
-adjacent-pair exterior component admits extension. Another actual component
-repairs the same target. This program-checked example rules out that local
-fold, not ambient fan repair or the terminal-kernel conjecture.
+adjacent-pair exterior component admits extension. Six retained boundary
+colours force the hub and successive petals, leaving no colour for the
+remaining petal; the contradiction is independent of the inserted ear colour.
+Another actual component repairs the same target in one switch. Lean checks
+both spherical rotations, the exact vertex/edge operation, strict dart
+descent, whole fields, both saturated components and the alternative history.
+The [37-root audit and replay](../../tools/fourcolor/classical/fan-paired-fold-measurements.json)
+use no original certificates or completed endpoints. The hosts have minimum
+degree three; no minimal-counterexample host or trapped class is claimed.
+This rules out the prescribed fold, not ambient fan repair or the
+terminal-kernel conjecture. No new oracle or certificate removal is credited.
 
 A [physical contraction-transport law](MettapediaFourColor/FacialContractTransport.lean)
 now works along every simple path of actual degree-five vertices, at any

@@ -1,0 +1,84 @@
+{
+  "status": "LEAN_PAIRED_FOLD_OBSTRUCTION_AND_ALTERNATIVE_PHYSICAL_REPAIR",
+  "modules": [
+    {
+      "module": "MettapediaFourColor.FanPairedFoldObstruction",
+      "source_sha256": "6dbe7263f73c6c69e5d20878f8d71520637ba95387c20673ab3062ec91af96df",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.782,
+      "olean_bytes": 876672,
+      "olean_sha256": "9f3e8c4305b41747fe730b2c8a9e164ba23f866c27c021fb5e45e247a967ce04"
+    },
+    {
+      "module": "MettapediaFourColor.FanPairedFoldObstructionAudit",
+      "source_sha256": "8ea5f9df7bb1c1ffa35fb7dcc75875d15d7e61e5b857188698279fa4646edba0",
+      "exit_code": 0,
+      "frontend_wall_seconds": 6.654,
+      "olean_bytes": 3400,
+      "olean_sha256": "9f2870524ecbeef0265f698f918604a377f391a415aea561eeecc812f6e346d3"
+    }
+  ],
+  "audit_script_sha256": "92b36a71a7e8309e6fe06ed35266fc57d1be6b7fc86dfd9f462794e9cb9accd0",
+  "audit": {
+    "roots": 37,
+    "declarations": 11489,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "original_configuration_certificates": 0,
+    "completed_endpoints": 0
+  },
+  "physical_control": {
+    "status": "LEAN_PHYSICAL_COUNTEREXAMPLE_TO_PRESCRIBED_PAIR_FOLD",
+    "fixture_sha256": "9701a911b683a41500b6b3817c461b4b54bc58341866591a0f329ca822841e99",
+    "smaller_vertices": 14,
+    "target_vertices": 16,
+    "source_darts": 72,
+    "target_darts": 84,
+    "proper_smaller_whole_field": true,
+    "deleted_target_vertices": [
+      3,
+      11
+    ],
+    "inserted_source_edge": [
+      2,
+      12
+    ],
+    "prescribed_actual_exterior_component": [
+      3
+    ],
+    "both_immediate_choices_fail": true,
+    "alternative_actual_history": [
+      {
+        "pair": [
+          2,
+          3
+        ],
+        "component": [
+          1,
+          2,
+          4
+        ]
+      }
+    ],
+    "final_whole_target_proper": true,
+    "scope": "A proper smaller spherical map and its complete colouring do not lift after either choice of the prescribed adjacent-pair component, with every other exterior colour fixed. A different actual exterior component repairs this same target. This refutes only the prescribed local fold, not ambient fan repair, adaptive selection, or the cap-kernel conjecture. Both maps are ordinary spherical triangulations of minimum degree 3, not internally-six-connected minimal-counterexample hosts.",
+    "lean_proved": true
+  },
+  "nonextension_proof": "Six retained boundary colours force the hub and four successive petals, leaving no colour for the remaining petal. The contradiction does not inspect the inserted ear colour.",
+  "alternative_repair": "One actual saturated two/three component, vertices 1, 2 and 4, repairs the same larger map and closes its middle gap.",
+  "host_scope": "Ordinary simple spherical triangulations of minimum degree three. No internally-six-connected minimal-counterexample host is claimed.",
+  "preserved_assembly": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 529,
+    "discharging_rules": 32,
+    "matched_earlier_artifact_pairs": 104
+  },
+  "new_oracles": 0,
+  "additional_original_certificates_removed": 0,
+  "new_colouring_tables": 0,
+  "kernel_seconds_saved_credited": 0,
+  "remaining": "The prescribed two-choice lifting implication is refuted. Uniform upper containment of a persistent bad fan class in the zero-middle relation, and independent universal fan finishing, remain open."
+}
