@@ -1038,8 +1038,10 @@ one half of the finest plaquette first-derivative form plus alpha times
 all parent-child mismatch forms, with one half applying to the full sum.
 Independent-level coordinates give exactly the same tangent partition by
 two proved limits of the unchanged normalized Haar density. Their canonical
-references need not be constant Cartan fields. Compatible frames now identify
-them with explicit constant Cartan roots through every scale. Fixed
+references need not be constant Cartan fields. For the separately supplied
+compatible constant Cartan families, the proved frames identify their
+rooted references exactly; this does not classify arbitrary flat retained
+fields. Fixed
 conjugations preserve the actual product Haar measure, the entire
 finite-parameter cost and all normalizers. Their adjoint rotations preserve
 the tangent Lebesgue product. The actual charged quadratic restriction is
@@ -1083,7 +1085,17 @@ Wilson Hessians are identified with the stated quadratic normalization.
 Curved generated-law, weighted, source-normalizer and bad-region estimates
 remain open.
 
-At compatible constant Cartan backgrounds, the actual Schur-generated
+Complete all-flat real Gaussian elimination gives a Schur cost at least
+`1/18` of the coarse covariant curvature for `alpha >= 4`. The next conditional
+root-coordinate gap is `4 * gamma(4)`, or `2 * gamma(4)` under any selected
+leading plaquette-curvature tilt with `0 <= t <= 1/64`. These constants
+precede volume, depth and every flat retained field. The actual rooted
+joint Hessian and pointwise normalized-kernel tangent are identified,
+and the complete background-dependent Gaussian partition remains explicit.
+This does not supply uniform marginal Laplace errors, finite-temperature
+generated curvature or nonlinear source moments.
+
+At compatible constant Cartan backgrounds, the explicit matrix Schur-generated
 coarse quadratic form retains coefficient `alpha/(alpha+32)`. Its next
 conditional precision has the explicit rate
 `gamma(alpha)=alpha/((alpha+32)*(65536+32/alpha)*pi^2)>0`, before volume,
