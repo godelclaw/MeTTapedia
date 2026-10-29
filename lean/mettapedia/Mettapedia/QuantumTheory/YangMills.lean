@@ -75,6 +75,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonLocalGaugeCurvature
 import Mettapedia.QuantumTheory.YangMills.WilsonKineticCompletion
 import Mettapedia.QuantumTheory.YangMills.WilsonFiniteKernelExtraction
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelCompletion
+import Mettapedia.QuantumTheory.YangMills.WilsonHaarCompletion
 import Mettapedia.QuantumTheory.YangMills.WilsonCycleResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonKineticCurvature
 import Mettapedia.QuantumTheory.YangMills.WilsonKineticReference

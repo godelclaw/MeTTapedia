@@ -2806,8 +2806,30 @@ component arbitrarily small throughout
 `beta>=beta_start/2`. This completion is auxiliary outside its agreement
 set; smoothness, locality and gauge invariance there are not asserted.
 The actual generated prior, nonlinear constraint Taylor remainder,
-Haar-chart factor, matched flat kinetic terms and sourced regional/bad
-normalizers are still needed for the full current-law source theorem.
+Haar-chart reconstruction, matched flat kinetic terms and sourced
+regional/bad normalizers are still needed for the full current-law source theorem.
+
+[WilsonHaarCompletion.lean](WilsonHaarCompletion.lean) retains the exact
+coordinate Haar factor. With `C=64*exp(2)`, the vacuum-subtracted negative
+logarithm has zero first jet at the origin, size at most `C*r^2` and
+Lipschitz coefficient `C*r` on `0<=r<=1`. A radial clipping gives a bounded
+nonnegative continuous one-link completion, preserving locality and all
+isometric rotation frames. On the chart, the actual product Jacobian is
+exactly its value at zero times the exponential of minus the sum of the
+completed costs.
+
+The kernel and Haar completions have a common normalized Gaussian source
+comparison with response parameter
+`(L_kernel + C*r)/sqrt(beta)`. The completion is selected before the
+Gaussian depth and source; nonzero source means retain their minimum,
+determinant and displacement costs. At `r=abs(p)/sqrt(beta)<=1`, the
+parameter is at most
+`(7450694516736*exp(1)*abs(p)^3 + C*abs(p))/beta` in the stated thermal
+coupling window. A common finite starting threshold is proved for
+`p=p0*(1+log(beta_start))^2` and all `beta>=beta_start/2`, before volume,
+backgrounds, frames and Gaussian depth. The nonlinear constraint Taylor
+remainder, generated prior, matched flat kinetic data and sourced regional
+normalizers remain outside this auxiliary Gaussian law.
 
 [WilsonCycleResponse.lean](WilsonCycleResponse.lean) proves the ordered
 cycle-response part of the regular dictionary. Diagonal SU(2) adjoint
