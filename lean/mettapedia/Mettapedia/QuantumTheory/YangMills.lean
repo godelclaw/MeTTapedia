@@ -80,6 +80,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonKineticSources
 import Mettapedia.QuantumTheory.YangMills.WilsonKineticLocality
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceInterfaces
 import Mettapedia.QuantumTheory.YangMills.WilsonRootNoiseBirth
+import Mettapedia.QuantumTheory.YangMills.WilsonFieldPartition
 import Mettapedia.QuantumTheory.YangMills.WilsonCumulantVariance
 import Mettapedia.QuantumTheory.YangMills.WilsonHaarColor
 import Mettapedia.QuantumTheory.YangMills.WilsonAveragedSmallLarge

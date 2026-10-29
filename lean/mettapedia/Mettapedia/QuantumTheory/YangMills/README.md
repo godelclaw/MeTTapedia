@@ -2357,6 +2357,76 @@ connected activities or their reference partition ratios. The generated-law
 source premise, fixed-retained regional normalization, differentiated
 activities and the full-complement signed reserve remain open.
 
+[WilsonFieldPartition.lean](WilsonFieldPartition.lean) implements the fixed
+cell partition with the actual SU(2) plaquette holonomies. The reusable
+[PolynomialCutoff.lean](../../Analysis/PolynomialCutoff.lean) proves that
+
+```
+P(t)=1-126t^5+420t^6-540t^7+315t^8-70t^9
+```
+
+extended by one on the left and zero on the right is `C^4`, with values
+between zero and one and scalar contacts of orders zero through four at
+most `2000000`. The joins are included. Its radial form is exactly
+`P((4*norm(x)^2-theta^2)/(3*theta^2))` for `theta>0`, with the constant
+extensions. It equals one for `norm(x)<=theta/2` and zero for
+`norm(x)>=theta`.
+
+For `0<theta<=1`, the actual plaquette cutoff has simultaneous
+left-exponential-chart contact bound `1152000000*(32/theta)^k`, `k<=4`.
+`orderedWord_cutoff_jet_bound` also treats explicitly ordered quaternion
+words with arbitrary continuous linear tangent maps of norm at most one;
+its bound is `1152000000*(4*wordLength/theta)^k`. Word order and repeated
+links are retained. The six-plaquette good cell cutoff and its complement
+have bound `(221184000000/theta)^k`. Thus at `theta=p/sqrt(beta)`,
+`beta>0`, `0<p<=sqrt(beta)`, their thermally normalized contacts are at most
+`(221184000000/p)^k`. Constants precede volume and background. A cell's
+support has at most twenty-four links; the cutoffs are gauge invariant.
+
+`sum_sector` sums the exact product of bad factors on `B` and good factors
+on its complement over every cell subset. `generated_sector_reconstruction`
+identifies its integral against the actual finite-depth generated density
+and transported mark with the original normalized expectation. No sector
+or generated normalizer is replaced.
+
+`badMask_jet_witness` proves that a nonzero contact of the selected bad
+mask, including order zero, still has a plaquette chord strictly above
+`theta/2` in EVERY selected cell. All four contacts vanish on the closed
+inner plateau, including its join. The witness payment uses the six
+candidate plaquettes rather than choosing a witness during integration.
+
+For any CURRENT positive density `W` satisfying
+`E_W exp(sigma*beta*E_(j,T))<=exp(H*card(T))` for every selected `T`, with
+`beta>0`, `theta>0`, `sigma>0`, `H>=0`, `t<=sigma/2`, the exact sector
+numerator obeys
+
+```
+E_W [sector(theta,B)*exp(t*beta*E_(j,Q))]
+  <=exp((6*H-sigma*lambda*beta*theta^2/16)*card(B)+H*card(Q)),
+```
+
+where `lambda=1/557568` is the proved positive-reference curvature
+coefficient. For `theta=p/sqrt(beta)`, `p>0`, and
+`192*H<=sigma*lambda*p^2`, `sector_thermal_source_numerator_le` gives
+`exp(-sigma*lambda*p^2*card(B)/32+H*card(Q))`.
+`exists_thermalContact_source_majorant` additionally constructs a
+nonnegative continuous integrable majorant for the thermally normalized
+order-`k` bad-mask contact times the same source. Its integral is at most
+
+```
+(221184000000*card(B)/p)^k
+  *exp(-sigma*lambda*p^2*card(B)/32+H*card(Q)),  k<=4.
+```
+
+The last theorem also requires `p<=sqrt(beta)`. It supplies a majorant,
+without a measurability or integrability assumption on the contact itself.
+These results pay cutoff contacts from a current-law source premise. They
+do not prove that premise for generated interactions, differentiate the
+full action or regional reference denominator, or construct connected
+activities. The complete ordered Lie-response/activity dictionary, the
+full-complement signed reserve and generated-state preservation remain
+open.
+
 [WilsonPhysicalConvexity.lean](WilsonPhysicalConvexity.lean) checks the
 convexity premise against actual four-dimensional Wilson fields. Put
 `U0(x,t)=exp(I*(a+t*h(x2)))`, `U1(x,t)=exp(J*(a-t*h(x2)))` and
