@@ -34,6 +34,43 @@ record the exact three-root difference and all sole-match inputs closed.
 This does not establish arbitrary degree monotonicity or an independent
 higher-fan source strategy. Coverage is unchanged.
 
+The new [conserved-block law](MettapediaFourColor/KempeConservedBlock.lean)
+and [fixed-cap fibre](MettapediaFourColor/KempeConservedFiber.lean) retain
+the joint information required by a possible higher-fan repair. If every
+response conserves a boundary block's colour sum, no matching chord crosses
+that block. Its internal palette choices and every restricted matching
+response then lift with the complementary cap colours exactly fixed.
+Conservation concerns the whole relation; a checked four-port counterexample
+shows that a zero sum at one current word is insufficient.
+
+The [source-cap interpretation](MettapediaFourColor/FanCapProjection.lean)
+also proves that a complete fan contraction assignment, when its middle
+gap vanishes, supplies a proper colouring of the same nine-vertex disk
+with three adjacent degree-five interior vertices. The ordered observation
+is exactly the first two and last four boundary edge colours. Two
+[native spherical consumers](MettapediaFourColor/FanCapProjectionNative.lean)
+have explicit complete sources whose fan boundaries cannot extend unchanged.
+Their proper projected caps therefore do not assert a full repair.
+
+The [replay and audit](../../tools/fourcolor/classical/fan-cap-projection-measurements.json)
+separate these Lean laws from a finite terminal-language identity. At all
+five one-six fans, hub degrees seven through eleven, the RSST terminal
+bad set is exactly the zero-middle inflation of the same fourteen-orbit
+six-edge core. An independent graph search checks every initial trace;
+an independent chromogram calculation checks the core. The fixed-cap
+middle games clear all fourteen directly colourable cap profiles in at
+most three rounds, on rings three through seven. These are program checks.
+The uniform terminal-kernel containment, especially forcing a persistent
+fan obstruction to conserve a zero middle gap, remains unproved. No new
+oracle or certificate removal is credited; the complete count remains 529.
+
+A separate [physical fold control](../../tools/fourcolor/classical/fan-paired-fold-obstruction.json)
+refutes a proposed one-step induction. A proper 14-vertex spherical map
+expands to a 16-vertex fan occurrence, but neither choice of the prescribed
+adjacent-pair exterior component admits extension. Another actual component
+repairs the same target. This program-checked example rules out that local
+fold, not ambient fan repair or the terminal-kernel conjecture.
+
 A [physical contraction-transport law](MettapediaFourColor/FacialContractTransport.lean)
 now works along every simple path of actual degree-five vertices, at any
 length. Cyclic stars supply a route for every complete one-hole field.

@@ -1,0 +1,406 @@
+{
+  "status": "PHYSICAL_SHARED_EXTERIOR_REFUTES_IMMEDIATE_PAIRED_FOLD",
+  "target": {
+    "stars": [
+      [
+        1,
+        10,
+        15,
+        9,
+        8,
+        7,
+        6,
+        5,
+        4,
+        2
+      ],
+      [
+        0,
+        2,
+        10
+      ],
+      [
+        0,
+        4,
+        3,
+        11,
+        10,
+        1
+      ],
+      [
+        2,
+        4,
+        11
+      ],
+      [
+        0,
+        5,
+        12,
+        11,
+        3,
+        2
+      ],
+      [
+        0,
+        6,
+        13,
+        12,
+        4
+      ],
+      [
+        0,
+        7,
+        14,
+        13,
+        5
+      ],
+      [
+        0,
+        8,
+        14,
+        6
+      ],
+      [
+        0,
+        9,
+        15,
+        14,
+        7
+      ],
+      [
+        0,
+        15,
+        8
+      ],
+      [
+        0,
+        1,
+        2,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      [
+        2,
+        3,
+        4,
+        12,
+        10
+      ],
+      [
+        4,
+        5,
+        13,
+        10,
+        11
+      ],
+      [
+        5,
+        6,
+        14,
+        10,
+        12
+      ],
+      [
+        6,
+        7,
+        8,
+        15,
+        10,
+        13
+      ],
+      [
+        0,
+        10,
+        14,
+        8,
+        9
+      ]
+    ],
+    "geometry": {
+      "vertices": 16,
+      "darts": 84,
+      "triangular_faces": 28,
+      "euler": 2,
+      "minimum_degree": 3
+    }
+  },
+  "smaller": {
+    "stars": [
+      [
+        1,
+        9,
+        13,
+        8,
+        7,
+        6,
+        5,
+        4,
+        3,
+        2
+      ],
+      [
+        0,
+        2,
+        9
+      ],
+      [
+        0,
+        3,
+        10,
+        9,
+        1
+      ],
+      [
+        0,
+        4,
+        10,
+        2
+      ],
+      [
+        0,
+        5,
+        11,
+        10,
+        3
+      ],
+      [
+        0,
+        6,
+        12,
+        11,
+        4
+      ],
+      [
+        0,
+        7,
+        12,
+        5
+      ],
+      [
+        0,
+        8,
+        13,
+        12,
+        6
+      ],
+      [
+        0,
+        13,
+        7
+      ],
+      [
+        0,
+        1,
+        2,
+        10,
+        11,
+        12,
+        13
+      ],
+      [
+        2,
+        3,
+        4,
+        11,
+        9
+      ],
+      [
+        4,
+        5,
+        12,
+        9,
+        10
+      ],
+      [
+        5,
+        6,
+        7,
+        13,
+        9,
+        11
+      ],
+      [
+        0,
+        9,
+        12,
+        7,
+        8
+      ]
+    ],
+    "geometry": {
+      "vertices": 14,
+      "darts": 72,
+      "triangular_faces": 24,
+      "euler": 2,
+      "minimum_degree": 3
+    },
+    "whole_colouring": [
+      0,
+      2,
+      3,
+      2,
+      1,
+      2,
+      1,
+      2,
+      1,
+      1,
+      0,
+      3,
+      0,
+      3
+    ],
+    "vertex_embedding_into_target": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      15
+    ]
+  },
+  "outside": {
+    "vertices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "adjacency": {
+      "0": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "1": [
+        0,
+        2
+      ],
+      "2": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "3": [
+        2,
+        4
+      ],
+      "4": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "5": [
+        0,
+        4,
+        6
+      ],
+      "6": [
+        0,
+        5,
+        7
+      ],
+      "7": [
+        0,
+        6,
+        8
+      ],
+      "8": [
+        0,
+        7,
+        9
+      ],
+      "9": [
+        0,
+        8
+      ]
+    },
+    "first": [
+      0,
+      2,
+      3,
+      1,
+      2,
+      1,
+      2,
+      1,
+      2,
+      1
+    ],
+    "second": [
+      0,
+      2,
+      3,
+      0,
+      2,
+      1,
+      2,
+      1,
+      2,
+      1
+    ],
+    "actual_component": [
+      3
+    ],
+    "palette": [
+      0,
+      1
+    ]
+  },
+  "final_whole_target": [
+    0,
+    3,
+    2,
+    1,
+    3,
+    1,
+    2,
+    1,
+    2,
+    1,
+    1,
+    0,
+    2,
+    3,
+    0,
+    3
+  ],
+  "scope": "A proper smaller spherical map and its complete colouring do not lift after either choice of the prescribed adjacent-pair component, with every other exterior colour fixed. A different actual exterior component repairs this same target. This refutes only the prescribed local fold, not ambient fan repair, adaptive selection, or the cap-kernel conjecture. Both maps are ordinary spherical triangulations of minimum degree 3, not internally-six-connected minimal-counterexample hosts.",
+  "alternative_history": [
+    {
+      "pair": [
+        2,
+        3
+      ],
+      "component": [
+        1,
+        2,
+        4
+      ]
+    }
+  ]
+}

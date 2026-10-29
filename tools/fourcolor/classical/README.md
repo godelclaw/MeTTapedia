@@ -1,5 +1,58 @@
 # Classical Four Colour sources and compression baseline
 
+The [fan-cap replay](fan-cap-projection-measurements.json) checks two
+structural laws and their native consumers. Conservation of a boundary
+block's colour sum separates every chord of the same matching at its
+boundary. Its middle fibre is then Kempe-closed with the complete cap
+and palette phase fixed; every matching response lifts. A complete native
+fan contraction assignment projects to a proper colouring of the nine-vertex
+cap when its middle gap vanishes. Its three interior vertices form a triangle
+and have degree five. The six-edge observation is exactly the
+first two and last four edge colours of the ordered full boundary.
+
+The Lean audit has fifteen structural roots, six consumers and twenty
+controls. Two explicit zero-gap sources on spherical triangulations of
+16 and 18 vertices fail fixed-boundary extension in all 1,024 and 4,096
+core assignments. A four-port control also refutes inferring conservation
+from a zero sum at one word. The matching controls are admitted chromograms;
+they are not asserted to be the physical matchings of those two exteriors.
+
+A separate [program probe](probe_fan_terminal_factorization.py) finds the
+same terminal obstruction core in all five one-six fans. The bad counts
+are 81, 284, 810, 2,471 and 7,371. They factor exactly as a zero middle sum
+and a fourteen-orbit six-edge bad core. Every initial support is checked
+by independent graph search, and the six-ring core by independent Python
+chromograms. Fixed-cap middle games on rings three through seven clear
+all fourteen directly colourable cap profiles in at most three rounds.
+No colouring table is saved. These finite checks do not prove uniform
+terminal-kernel containment or universal fan finishing. No oracle or
+certificate removal is credited: the complete assembly remains 633/529/32.
+
+The small [paired-fold fixture](fan-paired-fold-obstruction.json) tests an
+induction shortcut against an actual shared planar exterior. Its proper
+14-vertex source has 72 darts; the 16-vertex target has 84. Neither choice
+of the prescribed adjacent component extends to the target. A different
+actual component does repair it. The replay checks both rotations, the exact
+vertex/edge operation, complete source and target fields, and both component
+claims. This is a program-checked counterexample to that immediate fold,
+not a Lean proof, a trapped class or a refutation of ambient fan repair.
+
+```sh
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --package lean/fourcolor-classical \
+  --reference-artifacts "$FOURCOLOR_REFERENCE_ARTIFACTS" \
+  --library-output lean/fourcolor-classical/.lake/build/lib/lean \
+  --output build/fan-cap-kernel \
+  --modules KempeConservedBlock KempeConservedFiber FanCapProjection \
+    FanCapProjectionNative FanConservedCapConsumers FanCapProjectionAudit
+python3 tools/fourcolor/classical/probe_fan_terminal_factorization.py \
+  --source "$FOURCOLOR_RSST_REDUCE_SOURCE" --output build/fan-cap-factorization
+python3 tools/fourcolor/classical/audit_fan_cap_projection.py \
+  --kernel-report build/fan-cap-kernel/family-results.json \
+  --terminal-report build/fan-cap-factorization/results.json
+```
+
 The [contraction-transport replay](facial-contract-transport-measurements.json)
 checks a new source-level law and its native consumers. A simple path of
 actual degree-five vertices supplies a facial peeling at any length. Every

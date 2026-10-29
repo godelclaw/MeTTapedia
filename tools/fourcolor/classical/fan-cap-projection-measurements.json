@@ -1,0 +1,417 @@
+{
+  "status": "LEAN_CONSERVED_BLOCK_AND_NATIVE_CAP_INTERPRETATION",
+  "modules": [
+    {
+      "module": "MettapediaFourColor.KempeConservedBlock",
+      "source_sha256": "b0024214f4016613f68b8dde4d5e5426ec4112780f797c57a1b44dfe075c47ea",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.964,
+      "olean_bytes": 411120,
+      "olean_sha256": "d874d6862b5b0626e0ca74024c2f179f279b0548140b09007976beffdff79f05"
+    },
+    {
+      "module": "MettapediaFourColor.KempeConservedFiber",
+      "source_sha256": "4ecab3ec23d02c561aa9878265e8361aa1aedfb772ce34500986967ad4d54f3a",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.039,
+      "olean_bytes": 259336,
+      "olean_sha256": "c320bff1e6f5f0fe75a63dc6b6b56e5a26426a65b040395bd266bb76ffe2bfbe"
+    },
+    {
+      "module": "MettapediaFourColor.FanCapProjection",
+      "source_sha256": "a68857b625dc8ff7467aa972d092a451422dd2ec7fc526cb829e821f864b6e2e",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.63,
+      "olean_bytes": 355696,
+      "olean_sha256": "0fe4784ddbc832b10292fb6697db2cfd1e6a0c27cca5bc87c25a1b67706ae968"
+    },
+    {
+      "module": "MettapediaFourColor.FanCapProjectionNative",
+      "source_sha256": "5506b7f118105485eb6d0c8ba1bcb6db92945ee3dfd7099ee282712aa5b07055",
+      "exit_code": 0,
+      "frontend_wall_seconds": 47.317,
+      "olean_bytes": 311544,
+      "olean_sha256": "574d0f6a1b31a09a3f7928f30b690236dffd5fceaeab8749f9d9331a056f5d2a"
+    },
+    {
+      "module": "MettapediaFourColor.FanConservedCapConsumers",
+      "source_sha256": "000157cdf708e2c381c33b04355563706786b7bf5ecea05a46cf0ae159fd1da9",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.407,
+      "olean_bytes": 643160,
+      "olean_sha256": "316cf7ea40cfd8d624379774d6b295a2c6b483864a95e80d9cca580c409cd1bf"
+    },
+    {
+      "module": "MettapediaFourColor.FanCapProjectionAudit",
+      "source_sha256": "a0b2005a91952be926747aa42ff415da8582531557db0627ef75f3cfb8ea6816",
+      "exit_code": 0,
+      "frontend_wall_seconds": 7.802,
+      "olean_bytes": 57728,
+      "olean_sha256": "562643eae1f2efc645df8e8cf08f8af2ce67ac8b862eaa988286bec283a76129"
+    }
+  ],
+  "audit_script_sha256": "10d32971f1e5772d88a59fad3160f8fb05cdcff060230c5b8bf4134d4e474b28",
+  "audit": {
+    "structural_roots": 15,
+    "consumers": 6,
+    "controls": 20,
+    "declarations": 12116,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "original_configuration_certificates": 0,
+    "completed_endpoints": 0
+  },
+  "native_controls": [
+    {
+      "hub_degree": 7,
+      "native": {
+        "vertices": 16,
+        "darts": 84,
+        "triangular_faces": 28,
+        "euler": 2,
+        "minimum_degree": 3
+      },
+      "source_assignment": [
+        0,
+        2,
+        0,
+        1,
+        2,
+        0,
+        1,
+        0,
+        1,
+        1,
+        3,
+        1,
+        2,
+        3,
+        3,
+        3
+      ],
+      "marked_edge": [
+        9,
+        11
+      ],
+      "ordered_full_boundary": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "ordered_cap_vertices": [
+        0,
+        1,
+        2,
+        6,
+        7,
+        8
+      ],
+      "near": 2,
+      "far": 5,
+      "middle_vertices": [
+        3,
+        4
+      ],
+      "projected_complete_cap_colouring": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        1,
+        1,
+        2,
+        3
+      ],
+      "fixed_boundary_core_assignments_rejected": 1024,
+      "matching_control": {
+        "chromogram": "[0s[1ssss",
+        "matching_answers": 4,
+        "original_trace": [
+          2,
+          2,
+          1,
+          3,
+          2,
+          1,
+          1,
+          1,
+          1
+        ],
+        "changed_trace": [
+          2,
+          2,
+          1,
+          2,
+          3,
+          1,
+          1,
+          1,
+          1
+        ],
+        "all_response_middle_sums_zero": true,
+        "full_cap_retained": true,
+        "physical_exterior_matching_claimed": false
+      },
+      "scope": "Ordinary spherical native occurrences, not minimal-counterexample hosts or trapped physical Kempe classes."
+    },
+    {
+      "hub_degree": 8,
+      "native": {
+        "vertices": 18,
+        "darts": 96,
+        "triangular_faces": 32,
+        "euler": 2,
+        "minimum_degree": 4
+      },
+      "source_assignment": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        2,
+        0,
+        1,
+        0,
+        2,
+        1,
+        2,
+        3,
+        1,
+        2,
+        3,
+        3,
+        3
+      ],
+      "marked_edge": [
+        10,
+        13
+      ],
+      "ordered_full_boundary": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "ordered_cap_vertices": [
+        0,
+        1,
+        2,
+        7,
+        8,
+        9
+      ],
+      "near": 2,
+      "far": 6,
+      "middle_vertices": [
+        3,
+        4,
+        5
+      ],
+      "projected_complete_cap_colouring": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        2,
+        1,
+        2,
+        3
+      ],
+      "fixed_boundary_core_assignments_rejected": 4096,
+      "matching_control": {
+        "chromogram": "[0ss[0ss[0",
+        "matching_answers": 8,
+        "original_trace": [
+          2,
+          2,
+          1,
+          1,
+          2,
+          2,
+          1,
+          1,
+          2,
+          2
+        ],
+        "changed_trace": [
+          2,
+          2,
+          1,
+          1,
+          3,
+          3,
+          1,
+          1,
+          2,
+          2
+        ],
+        "all_response_middle_sums_zero": true,
+        "full_cap_retained": true,
+        "physical_exterior_matching_claimed": false
+      },
+      "scope": "Ordinary spherical native occurrences, not minimal-counterexample hosts or trapped physical Kempe classes."
+    }
+  ],
+  "paired_fold_program_control": {
+    "status": "PROGRAM_PHYSICAL_COUNTEREXAMPLE_TO_PRESCRIBED_PAIR_FOLD",
+    "fixture_sha256": "9701a911b683a41500b6b3817c461b4b54bc58341866591a0f329ca822841e99",
+    "smaller_vertices": 14,
+    "target_vertices": 16,
+    "source_darts": 72,
+    "target_darts": 84,
+    "proper_smaller_whole_field": true,
+    "deleted_target_vertices": [
+      3,
+      11
+    ],
+    "inserted_source_edge": [
+      2,
+      12
+    ],
+    "prescribed_actual_exterior_component": [
+      3
+    ],
+    "both_immediate_choices_fail": true,
+    "alternative_actual_history": [
+      {
+        "pair": [
+          2,
+          3
+        ],
+        "component": [
+          1,
+          2,
+          4
+        ]
+      }
+    ],
+    "final_whole_target_proper": true,
+    "scope": "A proper smaller spherical map and its complete colouring do not lift after either choice of the prescribed adjacent-pair component, with every other exterior colour fixed. A different actual exterior component repairs this same target. This refutes only the prescribed local fold, not ambient fan repair, adaptive selection, or the cap-kernel conjecture. Both maps are ordinary spherical triangulations of minimum degree 3, not internally-six-connected minimal-counterexample hosts.",
+    "lean_proved": false
+  },
+  "terminal_factorization_program": {
+    "status": "PROGRAM_TERMINAL_CAP_FACTORIZATION_ONLY",
+    "source_sha256": "f49caf1bffe3721f2c45c9fadcf13f45f058a4c744d858ed35d6c2bf6872ec77",
+    "script_sha256": "2fdbc63c8a10ebea1376434e67ff97fcb58a916f05de33cd52a1142bc8084261",
+    "checker_changes": "Initial/final live-code print statements; closure routines unchanged. Extent-claim exit and unrelated final contract check omitted.",
+    "core": {
+      "vertices": 9,
+      "ring": 6,
+      "interior_degrees": [
+        5,
+        5,
+        5
+      ],
+      "direct_extending_orbits": 14,
+      "terminal_bad_orbits": 14,
+      "independent_python_grammars": 96,
+      "python_round_sizes": [
+        99,
+        81
+      ]
+    },
+    "factorization": "The terminal fan bad set equals: zero sum on the middle block, and first two plus last four edge colours in the triangle555 terminal bad set.",
+    "configurations": [
+      {
+        "hub": 7,
+        "ring": 9,
+        "direct_extending_orbits": 203,
+        "terminal_bad_orbits": 81,
+        "factorization_mismatches": 0,
+        "independent_initial_graph_support": true,
+        "middle_ring": 3,
+        "middle_words": 6,
+        "supplied_cap_profiles": 14,
+        "all_middle_games_clear": true,
+        "maximum_middle_rounds": 1
+      },
+      {
+        "hub": 8,
+        "ring": 10,
+        "direct_extending_orbits": 514,
+        "terminal_bad_orbits": 284,
+        "factorization_mismatches": 0,
+        "independent_initial_graph_support": true,
+        "middle_ring": 4,
+        "middle_words": 21,
+        "supplied_cap_profiles": 14,
+        "all_middle_games_clear": true,
+        "maximum_middle_rounds": 1
+      },
+      {
+        "hub": 9,
+        "ring": 11,
+        "direct_extending_orbits": 1259,
+        "terminal_bad_orbits": 810,
+        "factorization_mismatches": 0,
+        "independent_initial_graph_support": true,
+        "middle_ring": 5,
+        "middle_words": 60,
+        "supplied_cap_profiles": 14,
+        "all_middle_games_clear": true,
+        "maximum_middle_rounds": 3
+      },
+      {
+        "hub": 10,
+        "ring": 12,
+        "direct_extending_orbits": 3147,
+        "terminal_bad_orbits": 2471,
+        "factorization_mismatches": 0,
+        "independent_initial_graph_support": true,
+        "middle_ring": 6,
+        "middle_words": 183,
+        "supplied_cap_profiles": 14,
+        "all_middle_games_clear": true,
+        "maximum_middle_rounds": 2
+      },
+      {
+        "hub": 11,
+        "ring": 13,
+        "direct_extending_orbits": 7786,
+        "terminal_bad_orbits": 7371,
+        "factorization_mismatches": 0,
+        "independent_initial_graph_support": true,
+        "middle_ring": 7,
+        "middle_words": 546,
+        "supplied_cap_profiles": 14,
+        "all_middle_games_clear": true,
+        "maximum_middle_rounds": 3
+      }
+    ],
+    "no_colouring_tables_saved": true,
+    "new_oracles": 0,
+    "additional_original_certificates_removed": 0,
+    "proof_scope": "Finite program identities at hub degrees7 through11. The Lean cap projection and conserved-block laws are separate structural results. Uniform terminal-kernel containment and universal fan finishing are unproved.",
+    "seconds": 4.753
+  },
+  "theorem_scope": "Any conserved colour-sum block excludes crossing chords of the same chromogram and supports a joint internal permutation. Its middle fibre is Kempe-closed with the same complete cap and palette phase retained; every matching response lifts. Any native source interpreted by the exact cap seed projects to one proper triangle555 colouring when its middle gap vanishes. Ordered cap observations and complete witnesses are retained.",
+  "original_complete_assembly_preserved": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 529,
+    "discharging_rules": 32,
+    "matched_earlier_artifact_pairs": 98
+  },
+  "new_oracles": 0,
+  "additional_original_certificates_removed": 0,
+  "no_colouring_tables": true,
+  "kernel_seconds_saved_credited": 0,
+  "remaining": "Uniform fan terminal-kernel containment, in particular forcing a persistent obstruction to conserve the zero middle gap; universal higher-fan finishing and its native strict reduction. Finite program identities do not supply this theorem. The complete assembly retains its current bases."
+}
