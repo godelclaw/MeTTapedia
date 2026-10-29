@@ -541,6 +541,13 @@ integrated bad-region activities and exact normalizers. A scalar Gaussian
 test rules out relying on the thermal response size alone for gain.
 Preservation and a primitive-step gain remain open.
 
+An exact side-eight original-Wilson regional test separates an order-one
+conditional bad insertion from its exponentially paid reference ratio.
+For `beta>=6`, `0<=t<=1/4` and boundary chord `7*theta/8`, that ratio
+times the source-weighted insertion is at most
+`exp(2-49*beta*theta^2/256)`. This value-level estimate does not supply
+differentiated connected activities or a generated-law step.
+
 For the actual SU(2) ordered-product block map, the formalization proves:
 
 - Exact Haar measure transport, generated densities and observables, and
