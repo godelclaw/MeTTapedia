@@ -1,0 +1,100 @@
+{
+  "status": "KERNEL_CHECKED_PHYSICAL_TWO_CORRECTION_OBSTRUCTION",
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "compiler_options": [
+    "-Dpp.unicode.fun=true",
+    "-DautoImplicit=false",
+    "-DrelaxedAutoImplicit=false",
+    "-Dweak.linter.mathlibStandardSet=true",
+    "-DmaxSynthPendingDepth=3"
+  ],
+  "modules": [
+    {
+      "module": "MettapediaFourColor.HoleComponentSurgeryExample",
+      "source_sha256": "ad4626e72bde6307c4a7637497c8afb969e21c15b962da5b11ea3ccc5ece88c8",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.486,
+      "olean_bytes": 410408,
+      "olean_sha256": "e063ac2d24318a9186dc8090f33ad37cc91c4650b0d2cf3313f6c42eb23f5780"
+    },
+    {
+      "module": "MettapediaFourColor.HoleComponentSurgeryAudit",
+      "source_sha256": "1d84789d19000d249e22afb2e1fbaa264972434a21cb360a5f507749a1217801",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.538,
+      "olean_bytes": 2608,
+      "olean_sha256": "f9fb4e7f797d97ec5289513cfa9ad4e589c7925fbb2f4b58af30ac8a1accca6d"
+    }
+  ],
+  "audit_roots": 10,
+  "audit_declarations": 11503,
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "original_repair_dependencies": 0,
+  "completed_four_colour_dependencies": 0,
+  "independent_replay": {
+    "status": "EXACT_PHYSICAL_TWO_CORRECTION_REPLAY",
+    "sphere": {
+      "vertices": 15,
+      "darts": 78,
+      "triangular_faces": 26,
+      "euler": 2,
+      "minimum_degree": 4
+    },
+    "old_hole": 13,
+    "new_hole": 10,
+    "pair": [
+      0,
+      1
+    ],
+    "actual_component_switches_checked": 5,
+    "actual_hole_exchanges_checked": 2,
+    "old_rooted_batch": [
+      [
+        0,
+        2,
+        6,
+        7,
+        10,
+        11
+      ],
+      [
+        4
+      ]
+    ],
+    "correction_components": [
+      [
+        0,
+        6,
+        7,
+        11
+      ],
+      [
+        2
+      ]
+    ],
+    "target_component": [
+      4,
+      13
+    ],
+    "one_same_pair_correction_impossible": true,
+    "original_certificates_removed": 0,
+    "uniform_finishing_claimed": false,
+    "source_sha256": {
+      "HoleComponentSurgeryExample": "ad4626e72bde6307c4a7637497c8afb969e21c15b962da5b11ea3ccc5ece88c8",
+      "HoleComponentSurgeryAudit": "1d84789d19000d249e22afb2e1fbaa264972434a21cb360a5f507749a1217801"
+    },
+    "scope": "One exact surgery rule on an existing physical strip sphere. Does not exclude other colour pairs, factorizations or strip finishing; its low-degree exterior is not a minimal-counterexample obstruction."
+  },
+  "replay_program_sha256": "312fd597bbef6d726ddf52bc55bf6f354457ee4c555919693b0852853a1f599c",
+  "ledger": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 533,
+    "published_rules": 32,
+    "new_certificate_removals": 0
+  },
+  "scope": "The exact old-star surgery identity on one previously supplied fifteen-vertex spherical strip. Its correction union has two actual components and is not one component of the same pair. Not a lower bound over different factorizations or colour pairs; not a physical trapped class, strip irreducibility, uniform finishing theorem or minimal-counterexample obstruction."
+}

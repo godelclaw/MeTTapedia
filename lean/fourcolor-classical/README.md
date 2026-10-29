@@ -2255,3 +2255,26 @@ The [receipt](../../tools/fourcolor/near-linear/alternating-cap-measurements.jso
 records 141.160 frontend seconds with prebuilt dependencies and 24,398 source
 bytes. No matching, strategy or colouring-witness table is added. Coverage
 and original-certificate counts remain 633 and 629.
+
+
+## A hole move can split the correction into two components (29 October)
+
+`HoleComponentSurgeryExample.lean` uses the existing fifteen-vertex straight
+strip sphere and one complete partial colouring. Move the hole from the
+pentagonal cap to its degree-six neighbour, then switch the zero/one
+component through the old hole. The same final field is obtained by two
+old-star component switches, the same hole exchange, and two correction
+switches at the new star. The correction components are
+`{0,6,7,11}` and `{2}` in native vertex numbers. Lean proves that one
+zero/one component switch cannot replace these last two switches.
+
+This rejects a one-correction bound for that exact surgery rule. It does
+not exclude other factorizations, colour pairs or successful strip repair.
+The exterior has degree-four vertices and is not a minimal-counterexample
+obstruction. The graph, degree profile, both compatible physical paths and
+actual components are checked together. The audit has ten roots and
+11,503 declarations, uses standard axioms and no original repair
+certificates or completed Four Colour theorem. The
+[independent replay and kernel receipt](../../tools/fourcolor/classical/hole-component-surgery-measurements.json)
+record five actual component switches and two hole exchanges.
+The complete ledger remains **633 / 533 / 32**; uniform strip finishing is open.
