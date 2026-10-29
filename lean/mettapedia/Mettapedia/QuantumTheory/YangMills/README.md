@@ -2362,6 +2362,30 @@ noncentral flat backgrounds, regional normalizers and sourced bad-region
 activities still need comparison under the actual conditional Haar law.
 Strong convexity of the full forward Wilson prior is not assumed.
 
+[WilsonReferenceSourceComparison.lean](WilsonReferenceSourceComparison.lean)
+provides a second comparison for bounded nonlinear weights on the complete
+three-color identity Gaussian reference at relative kernel strength four.
+Its response-column budget
+`C = sourceRowBudget(frozenSpatialRate) * inverseRowBudget` is fixed before
+volume, prior Gaussian depth and selected plaquettes. The source has exactly
+`9*card T` real rows. For coordinatewise Lipschitz budget `epsilon*sqrt beta`,
+the correction after the exact Gaussian minimum and determinant is at most
+
+```
+epsilon*sqrt(beta)*sum_i |sourceCenter(i)|
++ 9*card(T)*noisePrice(1-t, sqrt(t)*epsilon*C),
+noisePrice(delta,a) = 3*|a|/(2*sqrt(delta)) + a^2/(2*delta).
+```
+
+At zero mean, `zero_mean_completion_source_le` adds only the Gaussian
+entropy `-(9/2)*card(T)*log(1-t)`. The error vanishes with `epsilon`;
+there is no ambient-volume or prior-depth factor. The bounded nonlinear
+weight defines a probability measure with every normalization explicit.
+This is a Gaussian completion estimate. Applying it to the generated Haar
+law still requires the actual remainder response dictionary, the full
+matched kinetic form on noncentral flat backgrounds, and the relative chart
+and sourced bad-sector normalizers.
+
 [WilsonActivityBoundary.lean](WilsonActivityBoundary.lean) tests regional
 normalization in the actual original Wilson law on the side-eight torus.
 All links except `(0,0)` are fixed in a period-four Cartan profile. Its

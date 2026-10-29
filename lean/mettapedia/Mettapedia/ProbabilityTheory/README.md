@@ -55,6 +55,7 @@ being a slogan and becomes a checked theorem.
 | Gaussian stationary lifts | `GaussianQuadraticElimination.lean` | exact stationary Schur costs, coercivity and inverse-form bounds; external gauge zero modes are retained |
 | Finite-row Gaussian sources | `GaussianQuadraticSources.lean` | exact real and complex quadratic source integrals, entropy by source-row count, attained moving minima and their equality to differences of coarse Schur forms; no ambient counting-metric gap |
 | Spatial Gaussian sources | `GaussianQuadraticSourceLocality.lean` | weighted rectangular products, exact Woodbury source-space factorization and spatial coefficient budgets for the produced Schur interaction, including diagonal terms |
+| Nonlinear Gaussian source comparison | `GaussianNonlinearSources.lean` | exact finite-rank innovation coupling and source-row logarithmic correction for bounded nonlinear weights; explicit minimum, determinant and retained mean |
 | Differential Gibbs influences | `GibbsInfluence.lean` | exact normalized single-site score covariance, mixed-Hessian influence bounds, finite update iteration and covariance decrements on products of three-dimensional balls |
 | Spatial Gibbs comparison | `GibbsSpatialComparison.lean` | volume-independent covariance bounds from exponentially weighted Hessian smallness and normalized local-source comparison under an extensive nonlinear perturbation |
 | Spatial inverse bounds | `FiniteRangeResolvent.lean` | finite propagation and geometric or exponential inverse decay from actual quadratic bounds, in the Euclidean operator norm; no volume factor |
@@ -106,6 +107,27 @@ is at most `epsilon`, the change in `log E exp(F)` is at most
 exponential volume. All four partition functions remain explicit in the
 same volume. Establishing the weighted smallness and the integration domain
 for a particular generated Gibbs law remains an application obligation.
+
+
+`GaussianNonlinearSources` uses a different sufficient comparison. A positive
+Gaussian precision `H` dominates the selected source Gram `C* C`; `0<=t<1`.
+The source tilt is coupled to the original Gaussian by independent noise in
+`H^-1 C*` directions. For bounded measurable remainders whose change under
+that displacement is at most `b+a*sum |Re noise_i|`, the difference of their
+logarithmic Gaussian masses is at most
+`b + rows*(3*|a|/(2*sqrt(1-t)) + a^2/(2*(1-t)))`.
+The global bounds on the remainders may depend on the ambient dimension;
+they are used for integrability and disappear from this estimate.
+The correction vanishes at `a=b=0`.
+
+For real-coordinate nonlinear weights, `nonlinear_real_source_expectation`
+retains the attained Gaussian minimum shift, the exact determinant ratio and
+the nonlinear mass ratio. A weighted first-derivative bound is sufficient;
+no diagonal dominance or convexity of the perturbed density is assumed.
+The companion [WeightedLipschitzExtension](../Analysis/WeightedLipschitzExtension.lean)
+constructs bounded continuous completions preserving the coordinatewise
+Lipschitz bounds and all zero-weight coordinates. Chart restriction and any
+additional sectors still require their exact relative normalizers.
 
 The `Hypercube/` and `HigherOrderProbability/` subtrees report their own status in
 their own READMEs; both are `sorry`-free as of this writing.

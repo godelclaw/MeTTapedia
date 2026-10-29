@@ -35,8 +35,8 @@ def load_tangent():
     return module
 
 
-def exact_mode():
-    """Build the rooted symbol combinatorially over Q, without rounding."""
+def exact_cell_operators(phase):
+    """The actual tree-fixed curl and full path average at rational seam phases."""
     bits = list(itertools.product((0, 1), repeat=4))
     index = {e: i for i, e in enumerate(bits)}
     tree = []
@@ -46,7 +46,6 @@ def exact_mode():
         origin[mu] -= 1
         tree.append(4 * index[tuple(origin)] + mu)
     free = [i for i in range(64) if i not in tree]
-    phase = [1, -1, 1, 1]
     shifts = []
     for mu in range(4):
         shift = sp.zeros(16)
@@ -79,6 +78,12 @@ def exact_mode():
             q[mu, 4 * j + mu] = sum(
                 (sp.eye(16) + shifts[mu])[i, j] for i in range(16)) / sp.Integer(16)
         q[mu, :] -= (phase[mu] - 1) * connector
+    return bits, index, free, curl, q
+
+
+def exact_mode():
+    """Compute the retained source and its moving minimum over the rationals."""
+    bits, index, free, curl, q = exact_cell_operators([1, -1, 1, 1])
     origin = index[(0, 1, 0, 0)]
     source = curl[origin, free]
     fine = (curl.T * curl).extract(free, free)
@@ -114,6 +119,45 @@ def exact_mode():
         matrix_description="H=C* C+4 Q* Q in 49 rooted coordinates; Hx=C_T*, response=4Qx",
     )
 
+
+
+def raw_influence_zero_mode():
+    """An exact failure of raw-coordinate absolute Hessian dominance.
+
+    This is the zero coarse-momentum symbol of the actual 49-coordinate
+    averaged block, not an anchored-block matrix. It tests a sufficient
+    comparison criterion; it is not a counterexample to Gaussian stability
+    or to nonlinear Yang--Mills integration.
+    """
+    bits, index, free, curl, q = exact_cell_operators([1, 1, 1, 1])
+    curl = curl[:, free]
+    q = q[:, free]
+    h = curl.T * curl + 4 * q.T * q
+    h16 = 16 * h
+    assert all(value.q == 1 for value in h16)
+    column = free.index(4 * index[(0, 0, 1, 1)] + 3)
+    diagonal = h[column, column]
+    off = sum(abs(h[i, column]) for i in range(49) if i != column)
+    direction3 = sp.Matrix([int(edge % 4 == 3) for edge in free])
+    mass = (direction3.T * direction3)[0]
+    energy = (direction3.T * h * direction3)[0]
+    assert diagonal == sp.Rational(97, 16)
+    assert off == sp.Rational(273, 16)
+    assert mass == 8 and energy == 4
+    assert off > diagonal
+    matrix_hash = hashlib.sha256(
+        np.array(h16, dtype="<i8").tobytes()).hexdigest()
+    return dict(
+        momentum=["0"] * 4, alpha=4, free_coordinates=49,
+        column_free_edge=[0, 0, 1, 1, 3],
+        diagonal=str(diagonal), absolute_off_diagonal_sum=str(off),
+        direction3_mass=str(mass), direction3_energy=str(energy),
+        direction3_Rayleigh_upper=str(energy / mass),
+        trace_16H=str(sp.trace(h16)),
+        absolute_off_diagonal_sum_16H=str(sum(abs(value) for value in h16) - sp.trace(h16)),
+        matrix_16H_sha256=matrix_hash,
+        interpretation="Strict raw-coordinate absolute column dominance fails in this exact cell symbol. A positive conditional gap alone does not discharge this sufficient influence criterion.",
+        scope="Exact rational computation outside Lean. The normalized finite-beta Haar law and the generated nonlinear remainder are not replaced by this tangent.")
 
 def source_symbol(module, p):
     origin = (0, 1, 0, 0)
@@ -220,6 +264,7 @@ def run(sides, rho):
     return dict(alpha=4, rho=rho, colors=3,
         source="one fine (0,1) plaquette, one half of the squared Maxwell curl per color",
         exact_mode=certificate, exact_vs_existing_symbol_residual=agreement,
+        raw_influence_zero_mode=raw_influence_zero_mode(),
         minimum_shift_over_rho_beta_generated_energy_upper=str(
             sp.Rational(1,24)/(1-sp.Rational(str(rho)))),
         retained_family="V0(x)=exp(I a (-1)^x1), other links1, a=p/(4 sqrt beta), even side. Every coarse plaquette chord<=theta/2, theta=p/sqrt beta.",
