@@ -1,6 +1,6 @@
 # Ben Goertzel proof-attempt formalization index
 
-Yang–Mills entry updated: 2026-10-28. Four Colour entry updated: 2026-10-29.
+Yang–Mills entry updated: 2026-10-29. Four Colour entry updated: 2026-10-29.
 Navier–Stokes entry updated: 2026-10-14. The P-versus-NP entry retains its earlier status.
 
 The [Four Colour overview](goertzel_4cp.pdf) now opens with the audited
@@ -33,7 +33,7 @@ structure fields or passed as named premises.
 | Four Colour, compositional programme | Open pieces, joint colouring witnesses, uniform reductions and geometric recognition | Complete classical reconstruction checked; 633 coverage entries, 533 original repair certificates and 32 rules remain. A shared boundary-triangle law replaces 95 further originals from the earlier 628-certificate assembly. Actual facial strip constructors now supply two-ended hole routing at arbitrary length. Uniform finishing and a new strict strip reduction remain open, as does universal coverage by a few laws. Earlier matched-wheel, cap, collar and branching results retain their stated scopes. | [current overview](goertzel_4cp.pdf), [source](goertzel_4cp.tex), [proof plan](fourcolor-compositional/README.md) |
 | P versus NP, v13 | An upper–lower clash in polytime-capped conditional description length on a gauge-buffered locked SAT ensemble; CD evidence normalization, an Atomic Evidence Budget, boundary mixing, and fixed-clock incompressibility oppose the self-reduction upper bound under `P = NP` | The adaptive gauge-product law and substantial mechanical scaffolding are checked. The exact faithful M4 target is nevertheless machine-checked uninhabited: D.8 message rigidity, D.31 public-syntax neutrality, D.48 opposite-phase coupling, Definition 7.4 support-wide pair neutrality, and full public observability are jointly inconsistent on a nonempty target. The route requires revision; no separation is proved. | [source](goertzel_pnp.tex), [PDF](goertzel_pnp.pdf) |
 | Navier–Stokes, SG–Cole–Hopf and stochastic-geometric repair | Stochastic viscosity, geometric depletion and one original reserve controlling complete actual histories | The original H1 adjoint bound fails in the audited shear model. Local actual evolution and conditional continuation are Lean-certified on both domains. Analytic original-resource prices retain parent, covariance, receiver and output histories. A causal component frame, finite heat-memory reserve and carried observation weight pay specified local returns while retaining their complete work. Finite spatial covariance now controls the full fourth moment and its diffusion uniformly; original resources pay all its transport on pressure-free histories at every finite amplitude. Equal entire heat-covariance observations can conceal opposite physical work, and a smaller-scale invariant sector retains the original pressure problem. Uniform-speed data show actual pressure renewal even after gradient minimization; an original planar-vorticity bound pays complete pressure histories in the invariant two-dimensional, three-component class. These physical payments and comparisons are analytic with exact checks. A fully three-dimensional symmetry class also permits positive local transfer with fixed triadic phases; internal stress raises the averaged planar vorticity maximum. A sum-free datum creates quartic pressure renewal before kinetic transfers appear; the fixed original cubic receiver has a complete finite payment. An application of Chemin–Gallagher pays the complete pressure history, including receiver renewal, for an oscillatory three-dimensional family with unbounded initial critical norm under an explicit nonlinear-defect smallness condition. The same family generates a circulating vertical mean at third order, with positive quartic return; its initial slow-source cancellation is not invariant. Existing mean enstrophy compensation retains that parent, leaving fluctuation self-stretching unpaid. Removing the small-defect condition, whole-family closure and arbitrary-data regularity remain open. | [current overview](goertzel_ns.pdf), [source](goertzel_ns.tex) |
-| Yang–Mills, Wilson/RG route | Exact integration; weak-to-strong entrance; spatial polymer clustering; observable transport and OS reconstruction | Exact SU(2) blocking, strong-coupling spatial contraction and two discarded weak-coupling covariance steps are checked for the ordered-product map. Full-cell averaging has depth-uniform Gaussian stiffness, an actual normalized SU(2) kernel, exact transport and full classical history stability. The positive nonlinear curvature reference has exactly the repeated Gaussian Hessian at identity and factorial spatial response bounds for its anchored pair interactions. The Wilson action and leading kernel-normalizer interaction also have exact gauge-invariant cycle completions. Local regulated response bounds are proved; a smooth counterexample shows that these alone do not control the generated law. Local backward bad-field witnesses and calibrated kernel-pattern tails hold for every positive current prior. Original-Wilson coherent-pattern sources and exact one-step transport are proved with explicit losses; their preservation uniformly in depth remains open. Curvature-dual bounds need no counting gap, but thermal-quiet Wilson/Haar fields have negative Hessians in product logarithmic coordinates. The nonlinear reserve on regular retained fields, preservation of frozen bad-region activities, repeatable running step, original-mark spatial bounds, weak-to-strong entrance and continuum construction remain open. | [current overview](goertzel_ym.pdf), [source](goertzel_ym.tex) |
+| Yang–Mills, Wilson/RG route | Exact integration; weak-to-strong entrance; spatial polymer clustering; observable transport and OS reconstruction | Exact SU(2) blocking, strong-coupling spatial contraction and two discarded weak-coupling covariance steps are checked for the ordered-product map. Full-cell averaging has depth-uniform Gaussian stiffness, an actual normalized SU(2) kernel, exact transport and full classical history stability. The positive nonlinear curvature reference has exactly the repeated Gaussian Hessian at identity and factorial spatial response bounds for its anchored pair interactions. Its complete quadratic conditional has source-row entropy bounds and an exact retained Schur minimum at unchanged source rate, uniformly in volume and Gaussian depth. The Wilson action and leading kernel-normalizer interaction also have exact gauge-invariant cycle completions. Local regulated response bounds are proved; a smooth counterexample shows that these alone do not control the generated law. Local backward bad-field witnesses and calibrated kernel-pattern tails hold for every positive current prior. Original-Wilson coherent-pattern sources and exact one-step transport are proved with explicit losses; their preservation uniformly in depth remains open. Curvature-dual bounds need no counting gap, but thermal-quiet Wilson/Haar fields have negative Hessians in product logarithmic coordinates. The nonlinear reserve on regular retained fields, preservation of frozen bad-region activities, repeatable running step, original-mark spatial bounds, weak-to-strong entrance and continuum construction remain open. | [current overview](goertzel_ym.pdf), [source](goertzel_ym.tex) |
 
 ## Four-Color route
 
@@ -508,8 +508,10 @@ The minimum shift remains explicit. Rate and entropy constants precede
 volume and regular retained backgrounds; the coupling threshold may
 depend on the thermal parameter. The fixed reference-source rate fits
 inside the proved interval, but the inserted observable here is the bare
-Wilson energy. The chosen positive-reference source requires its own
-extension and matching minimum-shift ledger.
+Wilson energy. A separate positive-reference tilt theorem retains the
+same fixed source rate, gives localized sourced moments and proves the
+corresponding primitive-chart entropy with its exact minimum shift.
+Matching that shift and the generated remainder remains required.
 Generated-current preservation, full-law variance and normalized
 small/large-field reconstruction remain open.
 
@@ -530,8 +532,17 @@ The reference also has an actual rooted-coordinate response dictionary.
 Exact translated path supports turn the anchored pair estimates into a
 volume-uniform selected-reference Hessian bound. At the existing fixed
 source rate, the primitive conditional tilted Hamiltonian retains three
-quarters of its counting-mass reserve. This does not yet supply localized
-sourced moments, reference-source entropy or generated-law preservation.
+quarters of its counting-mass reserve. The sourced mean and minimum-envelope
+estimates also give the positive-reference entropy on this chart. They do
+not prove generated-law preservation or pay the full sourced complement.
+The complete Gaussian reference has a separate all-mode theorem: the
+three-color entropy is at most `-(9/2)*card(T)*log(1-t)` after its exact
+retained minimum shift, for all `beta>0`, `0<=t<1`, volumes, prior Gaussian
+depths and retained tangent fields at relative kernel strength four.
+That shift is the difference of the sourced and unsourced coarse Schur
+energies and is at most `t` times the unsourced energy. This global energy
+bound does not localize the retained source or identify a nonlinear
+generated Haar law with its quadratic reference.
 A side-three interval calibration also shows
 that the finite reference misses a leading flat-holonomy coefficient.
 The full winding kinetic correction and order-one entropic interaction
