@@ -1,0 +1,110 @@
+{
+  "status": "PHYSICAL_STRIP_CORE_COLOUR_OBSTRUCTION_REPLAY",
+  "sphere": {
+    "vertices": 14,
+    "darts": 72,
+    "triangular_faces": 24,
+    "euler": 2,
+    "minimum_degree": 4
+  },
+  "core": [
+    9,
+    10,
+    11,
+    12,
+    13
+  ],
+  "prescribed_degrees": [
+    5,
+    6,
+    6,
+    6,
+    5
+  ],
+  "normalized_complete_colourings": 14,
+  "complete_core_colour_count": 4,
+  "initial_partial_core_colour_count": 2,
+  "actual_switches": [
+    {
+      "pair": [
+        0,
+        2
+      ],
+      "component": [
+        0,
+        2,
+        4,
+        9
+      ],
+      "tour": [
+        0,
+        9,
+        2,
+        4,
+        2,
+        9,
+        0
+      ]
+    },
+    {
+      "pair": [
+        0,
+        1
+      ],
+      "component": [
+        1,
+        9
+      ],
+      "tour": [
+        1,
+        9,
+        1
+      ]
+    }
+  ],
+  "literal_fill_colour": 0,
+  "source_sha256": {
+    "StripCoreColourObstruction": "ac48f32d45cdaa4a6affdbe825cd5ea057d16c4f861e9de7d73deafb9a8c1f5a",
+    "StripCoreColourObstructionAudit": "81d65a930ecf458948464db13a7682308e8091100966849d74e6ca867e4352f2"
+  },
+  "original_certificates_removed": 0,
+  "scope": "The three-colour-core finishing domain fails in this actual sphere. Two actual component switches still repair the field. This is not a strip reducibility or minimal-counterexample obstruction; a final completed macro may decrease the proposed potential.",
+  "kernel": {
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "compiler_options": [
+      "-Dpp.unicode.fun=true",
+      "-DautoImplicit=false",
+      "-DrelaxedAutoImplicit=false",
+      "-Dweak.linter.mathlibStandardSet=true",
+      "-DmaxSynthPendingDepth=3"
+    ],
+    "native_code_generation": false,
+    "completed": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.StripCoreColourObstruction",
+        "source_sha256": "ac48f32d45cdaa4a6affdbe825cd5ea057d16c4f861e9de7d73deafb9a8c1f5a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 9.751,
+        "olean_bytes": 728616,
+        "olean_sha256": "f75b76c3926d9d8e38abe6e7e51877caedf33595127efdd0cd36881f072218fc"
+      },
+      {
+        "module": "MettapediaFourColor.StripCoreColourObstructionAudit",
+        "source_sha256": "81d65a930ecf458948464db13a7682308e8091100966849d74e6ca867e4352f2",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.971,
+        "olean_bytes": 2608,
+        "olean_sha256": "b590a78bf5c6bf89416d287f79001d5d468494109ab10c73895406f35453b53c"
+      }
+    ]
+  },
+  "audit": {
+    "roots": 20,
+    "declarations": 11568,
+    "original_repair_dependencies": 0,
+    "completed_theorem_dependencies": 0,
+    "standard_axioms_only": true
+  },
+  "new_colouring_tables": 0
+}

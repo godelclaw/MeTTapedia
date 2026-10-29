@@ -8310,3 +8310,47 @@ python3 tools/fourcolor/classical/replay_family.py \
   --library-output lean/fourcolor-classical/.lake/build/lib/lean \
   --modules FacialHoleRouting FacialHoleRoutingExamples FacialHoleRoutingAudit
 ```
+
+## A strip core that requires four colours
+
+The [physical colour obstruction](../../../lean/fourcolor-classical/MettapediaFourColor/StripCoreColourObstruction.lean)
+is a fourteen-vertex simple spherical triangulation containing the exact
+complete cyclic stars of the three-triangle capped strip. The five core
+vertices have degrees `5,6,6,6,5` in path order.
+
+Every complete four-colouring uses all four colours on that core. The
+proof is a short symbolic argument: omitting one core colour would force
+both pairs of opposite rail vertices to have equal colours. The exterior
+adjacencies then force two adjacent vertices to have the same colour.
+No list of colouring answers is used in this proof.
+
+A proper field with the middle core vertex deleted initially uses only
+two colours on the remaining core. Such a partial field cannot literally
+finish. Nevertheless, the same field repairs after two actual Kempe
+component switches, followed by a literal fill. Their complete component
+walks and the compatible intermediate fields are checked together.
+
+Thus a three-colour-core finishing domain is too restrictive, even if the
+exterior may be recoloured freely. This does not refute strip repair or a
+potential that is allowed to decrease during its final completed macro.
+The exterior includes degree-four vertices; this is not a reference
+minimal-counterexample obstruction.
+
+The [audit](../../../lean/fourcolor-classical/MettapediaFourColor/StripCoreColourObstructionAudit.lean)
+checks 20 roots and 11,568 declarations, permits only standard axioms and
+excludes original repair certificates and the complete theorem. The
+[receipt](strip-core-colours-measurements.json) records fresh kernel builds
+and an independent replay of the geometry, complete colourings and both
+component switches. No original certificate is removed; the complete
+assembly remains **633 / 533 / 32**. Uniform strip finishing remains open.
+
+```sh
+python3 tools/fourcolor/classical/audit_strip_core_colours.py
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --reference-artifacts "$FOURCOLOR_REFERENCE_ARTIFACTS" \
+  --package lean/fourcolor-classical \
+  --output lean/fourcolor-classical/.lake/strip-core-colours \
+  --library-output lean/fourcolor-classical/.lake/build/lib/lean \
+  --modules StripCoreColourObstruction StripCoreColourObstructionAudit
+```
