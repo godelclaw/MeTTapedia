@@ -22,6 +22,19 @@ also records the independent checker replay: all 1,677 sole-match R024
 inputs close. Higher-degree and one-six fan variants remain open.
 Coverage is unchanged.
 
+A [shared tail repair](MettapediaFourColor/FanTailResetRepair.lean) now handles
+one longer-fan branch at arbitrary width. A current component supplies a
+planar barrier, so selected tail components can be switched without changing
+the fixed prefix. One joint reconstruction colours every remaining petal.
+When the tail boundary path is completely alternating, exactly one actual
+switch suffices, independently of its length. Two supplied spherical
+[consumers](MettapediaFourColor/FanTailResetNative.lean), with hub degrees
+nine and eleven, retain complete fields through checked five-switch histories.
+The [receipt](../../tools/fourcolor/classical/fan-tail-reset-measurements.json)
+also replays the failed degree-seven shortcut. This branch supplies no new
+configuration oracle: reaching a finishing branch from every higher-fan
+source, its native smaller map and strict dart descent remain open.
+
 The [facial strip constructor](MettapediaFourColor/FacialStripRouting.lean)
 now supplies complete stars and two-ended hole routing at arbitrary length.
 Each route uses at most one exchange per attachment and at most one more

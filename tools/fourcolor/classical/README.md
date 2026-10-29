@@ -8546,3 +8546,74 @@ The independent replay also accepts `--rsst`, `--traces`, `--output` and
 pinned original sources and the constructor replay's baseline traces;
 neither the restricted original program nor its detailed generated traces
 is redistributed here.
+
+## Shared fan-tail repair and the failed shorter-interface lift
+
+The [repair theorem](../../../lean/fourcolor-classical/MettapediaFourColor/FanTailResetRepair.lean)
+handles a supplied branch with any positive number `r` of extra petal pairs.
+The ordered interface has `2*r+8` ports. It retains the entire exterior and
+the joint observations at every port; its width is not bounded independently
+of `r`.
+
+The fixed prefix has colours `(3,1,2,0,1,3,2)`. The suffix hats use zero or
+two, starting at zero and ending at two, and its free ports use one. A
+current two/three component joining port five to the last hat supplies the
+barrier. Planar separation keeps every selected zero/one tail component
+away from the prefix. One shared choice on each original component changes
+the tail free ports to zero and the zero-coloured hats to one. The
+[reconstruction](../../../lean/fourcolor-classical/MettapediaFourColor/FanTailResetReconstruction.lean)
+uses the resulting one/two hat transition, prefixes two fixed pairs, and
+returns a single complete fan colouring with that same whole exterior.
+
+The component union has a genuine finite history. If every nonlast suffix
+hat is initially zero, the alternating boundary path supplies one actual
+component containing all selected roots; `repair_one` proves that exactly
+one elementary switch suffices at every length. `not_direct` proves that
+the incoming field itself cannot extend: the fixed hub and three exterior
+neighbours exclude all four colours at the final right petal.
+
+The [native consumers](../../../lean/fourcolor-classical/MettapediaFourColor/FanTailResetNative.lean)
+have 19 and 23 vertices, hub degrees nine and eleven, respectively, and six
+or eight prescribed degree-five petals. Their three remaining hub
+neighbours have degree at least five. Actual sphere rotations, full ambient
+graph isomorphisms and ordered collars supply their geometry. Four certified
+current-component exchanges reach the incoming domain; the shared tail
+law gives the fifth exchange and reconstructs a proper whole native field.
+These are ordinary spherical examples, not hosts satisfying every
+minimal-counterexample short-cycle condition.
+
+The independent [replay](audit_fan_tail_reset.py) also checks the exact failed
+lift of the shorter proof. Its old `g--h` boundary edge becomes a longer
+path containing an inactive colour. The actual zero/two component through
+the last hat avoids `g`, so the old component readback does not transfer.
+The whole-tail correction repairs this failure. This is a counterexample
+to that interface shortcut, not to fan reducibility or to longer strategies.
+
+The [audit](../../../lean/fourcolor-classical/MettapediaFourColor/FanTailResetAudit.lean)
+checks six generic and twelve native roots, covering 20,792 declarations
+with standard axioms. Generic roots exclude native fixtures, original
+repair certificates and the completed theorem. The
+[receipt](fan-tail-reset-measurements.json) records four fresh leaf replays,
+the two physical histories and 81 preserved source/object pairs from the
+complete assembly. Finite native rotations, graph recognition and witness
+fields remain explicit; no colouring lookup table is introduced.
+
+This is one observed repair branch, not the full higher-fan source theorem.
+The component barrier must still be reached or replaced by another finishing
+branch for every admitted initial field. Even hub degrees, one-six
+variants, native higher-hub smaller-map admission and strict dart descent
+also remain open. No new oracle, independent certificate removal or
+whole-proof speedup is credited. The complete assembly remains
+**633 coverage entries / 532 original repair certificates / 32 rules**.
+
+```sh
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --package lean/fourcolor-classical \
+  --output lean/fourcolor-classical/.lake/fan-tail-reset \
+  --library-output lean/fourcolor-classical/.lake/build/lib/lean \
+  --modules FanTailResetReconstruction FanTailResetRepair \
+    FanTailResetNative FanTailResetAudit
+python3 tools/fourcolor/classical/audit_fan_tail_reset.py \
+  --kernel-report lean/fourcolor-classical/.lake/fan-tail-reset/family-results.json
+```

@@ -1,0 +1,415 @@
+{
+  "status": "SHARED_UNBOUNDED_FAN_TAIL_BRANCH_WITH_PHYSICAL_CONSUMERS",
+  "modules": [
+    {
+      "module": "MettapediaFourColor.FanTailResetReconstruction",
+      "source_sha256": "5688dfdad90d055fa963ee1c7eeb41cc5cfb3914599159ba480c510e094cdc25",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.795,
+      "olean_bytes": 307416,
+      "olean_sha256": "eb1d7acbc4789c6cbd7eab56bbc019dc194cdeb837b46f465df1f18a55875211"
+    },
+    {
+      "module": "MettapediaFourColor.FanTailResetRepair",
+      "source_sha256": "0f02b451e1adfdc387b2efd86377c783c054a54afbd75712646550fec7702f53",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.555,
+      "olean_bytes": 499000,
+      "olean_sha256": "b302044c41afeb2ad431ae80dc01b1ceb245964bf744564816ab30b25a99f560"
+    },
+    {
+      "module": "MettapediaFourColor.FanTailResetNative",
+      "source_sha256": "7bec6d942ef2c8d15a7cb08cd3a2dac6821759cdc130361f19d35e15a5da69f2",
+      "exit_code": 0,
+      "frontend_wall_seconds": 8.083,
+      "olean_bytes": 1923952,
+      "olean_sha256": "ed96861767b62b87928d4f27bab526949f2aa7ceeaf1802e8a4dd1d3e91e262a"
+    },
+    {
+      "module": "MettapediaFourColor.FanTailResetAudit",
+      "source_sha256": "8996f27fb6432432d8c59cc88583c865c206ef1c16204e08c08afae5864b3665",
+      "exit_code": 0,
+      "frontend_wall_seconds": 7.192,
+      "olean_bytes": 3464,
+      "olean_sha256": "bed7972b0108df5121f989a4e86292ba9d0684ce7c787fcf33fd78c6dab193c1"
+    }
+  ],
+  "native_code_generation": false,
+  "audit": {
+    "generic_roots": 6,
+    "native_roots": 12,
+    "declarations": 20792,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "theorem_scope": "Any positive number r of extra tail pairs; one common whole current exterior, the stated fixed prefix, zero/two tail hats beginning zero and ending two, free tail ports one, ordered boundary and an actual two/three component joining port five to the last hat. A shared zero/one phase gives complete reconstruction. If all nonlast tail hats are zero, the boundary path supplies one actual component and exactly one switch.",
+  "interface_ports": "2*r+8; unbounded and retained jointly",
+  "fixed_native_consumers": [
+    {
+      "label": "Nine",
+      "extra_tail_pairs": 1,
+      "hub_degree": 9,
+      "native": {
+        "vertices": 19,
+        "darts": 102,
+        "triangular_faces": 34,
+        "euler": 2,
+        "minimum_degree": 3
+      },
+      "collar": {
+        "vertices": 13,
+        "darts": 66,
+        "triangular_faces": 22,
+        "euler": 2,
+        "minimum_degree": 3
+      },
+      "three_remaining_rim_degrees": [
+        9,
+        5,
+        6
+      ],
+      "prescribed_petal_degrees": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "complete_initial_exterior": [
+        2,
+        1,
+        2,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        3,
+        0
+      ],
+      "complete_incoming_exterior": [
+        3,
+        1,
+        2,
+        0,
+        1,
+        3,
+        2,
+        0,
+        1,
+        2,
+        0,
+        2
+      ],
+      "naive_edge_connection_failed": true,
+      "incoming_direct_extension_impossible": true,
+      "actual_barrier_component": [
+        0,
+        5,
+        6,
+        9,
+        11
+      ],
+      "physical_history": [
+        {
+          "pair": [
+            0,
+            3
+          ],
+          "root": 5,
+          "component": [
+            5,
+            10,
+            11
+          ]
+        },
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "root": 0,
+          "component": [
+            0,
+            11
+          ]
+        },
+        {
+          "pair": [
+            1,
+            2
+          ],
+          "root": 6,
+          "component": [
+            6
+          ]
+        },
+        {
+          "pair": [
+            0,
+            2
+          ],
+          "root": 9,
+          "component": [
+            9
+          ]
+        },
+        {
+          "pair": [
+            0,
+            1
+          ],
+          "root": 8,
+          "component": [
+            7,
+            8
+          ]
+        }
+      ],
+      "elementary_switches": 5,
+      "whole_tail_component": [
+        7,
+        8
+      ],
+      "complete_final_exterior": [
+        3,
+        1,
+        2,
+        0,
+        1,
+        3,
+        2,
+        1,
+        0,
+        2,
+        0,
+        2
+      ],
+      "complete_native_field": [
+        3,
+        1,
+        2,
+        0,
+        1,
+        3,
+        2,
+        1,
+        0,
+        2,
+        0,
+        3,
+        2,
+        1,
+        3,
+        2,
+        1,
+        0,
+        2
+      ],
+      "same_complete_final_exterior": true,
+      "all_native_edges_proper": true,
+      "domain": "Ordinary spherical occurrence; no internally-six-connected minimal-counterexample host is claimed."
+    },
+    {
+      "label": "Eleven",
+      "extra_tail_pairs": 2,
+      "hub_degree": 11,
+      "native": {
+        "vertices": 23,
+        "darts": 126,
+        "triangular_faces": 42,
+        "euler": 2,
+        "minimum_degree": 3
+      },
+      "collar": {
+        "vertices": 15,
+        "darts": 78,
+        "triangular_faces": 26,
+        "euler": 2,
+        "minimum_degree": 3
+      },
+      "three_remaining_rim_degrees": [
+        11,
+        5,
+        6
+      ],
+      "prescribed_petal_degrees": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "complete_initial_exterior": [
+        2,
+        1,
+        2,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        3,
+        0
+      ],
+      "complete_incoming_exterior": [
+        3,
+        1,
+        2,
+        0,
+        1,
+        3,
+        2,
+        0,
+        1,
+        0,
+        1,
+        2,
+        0,
+        2
+      ],
+      "naive_edge_connection_failed": true,
+      "incoming_direct_extension_impossible": true,
+      "actual_barrier_component": [
+        0,
+        5,
+        6,
+        11,
+        13
+      ],
+      "physical_history": [
+        {
+          "pair": [
+            0,
+            3
+          ],
+          "root": 5,
+          "component": [
+            5,
+            12,
+            13
+          ]
+        },
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "root": 0,
+          "component": [
+            0,
+            13
+          ]
+        },
+        {
+          "pair": [
+            1,
+            2
+          ],
+          "root": 6,
+          "component": [
+            6
+          ]
+        },
+        {
+          "pair": [
+            0,
+            2
+          ],
+          "root": 11,
+          "component": [
+            11
+          ]
+        },
+        {
+          "pair": [
+            0,
+            1
+          ],
+          "root": 8,
+          "component": [
+            7,
+            8,
+            9,
+            10
+          ]
+        }
+      ],
+      "elementary_switches": 5,
+      "whole_tail_component": [
+        7,
+        8,
+        9,
+        10
+      ],
+      "complete_final_exterior": [
+        3,
+        1,
+        2,
+        0,
+        1,
+        3,
+        2,
+        1,
+        0,
+        1,
+        0,
+        2,
+        0,
+        2
+      ],
+      "complete_native_field": [
+        3,
+        1,
+        2,
+        0,
+        1,
+        3,
+        2,
+        1,
+        0,
+        1,
+        0,
+        2,
+        0,
+        3,
+        2,
+        1,
+        3,
+        2,
+        3,
+        2,
+        1,
+        0,
+        2
+      ],
+      "same_complete_final_exterior": true,
+      "all_native_edges_proper": true,
+      "domain": "Ordinary spherical occurrence; no internally-six-connected minimal-counterexample host is claimed."
+    }
+  ],
+  "original_complete_assembly_preserved": {
+    "coverage_entries": 633,
+    "original_certificates": 532,
+    "rules": 32,
+    "matched_artifact_pairs": 81
+  },
+  "new_original_certificate_removals": 0,
+  "new_colouring_tables": false,
+  "source_census": false,
+  "kernel_seconds_saved_credited": 0,
+  "remaining": "The component barrier is one explicitly observed branch. The universal source-selection/finishing argument for higher fan hubs, even hub degrees, one-six variants, native higher-hub smaller-map admission and strict dart descent, and compact universal coverage remain open. No new configuration oracle or removal is credited."
+}
