@@ -34,6 +34,20 @@ record the exact three-root difference and all sole-match inputs closed.
 This does not establish arbitrary degree monotonicity or an independent
 higher-fan source strategy. Coverage is unchanged.
 
+A [physical contraction-transport law](MettapediaFourColor/FacialContractTransport.lean)
+now works along every simple path of actual degree-five vertices, at any
+length. Cyclic stars supply a route for every complete one-hole field.
+It either finishes or produces a complete assignment contracting the
+selected incident edge at the endpoint. The same entire exterior follows
+an actual Kempe history; a restricted component may become several exterior
+components. The [16- and 18-vertex fan consumers](MettapediaFourColor/FacialContractTransportNative.lean)
+have hub degrees seven and eight and different exterior caps. Their explicit
+sources cannot reconstruct with that exterior fixed. The
+[audit and replay](../../tools/fourcolor/classical/facial-contract-transport-measurements.json)
+exclude original certificates and completed endpoints. Finishing the final
+contraction and constructing a smaller planar map remain separate. This
+source-transport result earns no new oracle or removal; the count stays 529.
+
 A [shared tail repair](MettapediaFourColor/FanTailResetRepair.lean) now handles
 one longer-fan branch at arbitrary width. A current component supplies a
 planar barrier, so selected tail components can be switched without changing

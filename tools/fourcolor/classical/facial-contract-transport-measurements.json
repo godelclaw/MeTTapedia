@@ -1,0 +1,192 @@
+{
+  "status": "GEOMETRIC_CONTRACT_CHOICE_TRANSPORT_WITH_SHARED_EXTERIOR_HISTORY",
+  "modules": [
+    {
+      "module": "MettapediaFourColor.FacialContractTransport",
+      "source_sha256": "57a5e3512101801b5468a35bd1dca706f7f03598e3ea79ebaed17a5767280391",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.608,
+      "olean_bytes": 524480,
+      "olean_sha256": "b74a358bafbcb06f6c401c106d2eaafd70683778f7603dfe8b18317149a7cc7a"
+    },
+    {
+      "module": "MettapediaFourColor.FacialContractTransportNative",
+      "source_sha256": "0575824c3649d70970e25b2000fd679ec460f72f57bc6bf0abe33171957260a8",
+      "exit_code": 0,
+      "frontend_wall_seconds": 6.354,
+      "olean_bytes": 919008,
+      "olean_sha256": "e5841668c2e3485db767a2c8c8b32cbc575c28971c94cee9428039efdae21f42"
+    },
+    {
+      "module": "MettapediaFourColor.FacialContractTransportAudit",
+      "source_sha256": "23512d4a932f049f1fa0be4b499862e9e8229988684d3091d076df99e5dee9d2",
+      "exit_code": 0,
+      "frontend_wall_seconds": 9.307,
+      "olean_bytes": 57744,
+      "olean_sha256": "a655f28c60e1f0bf21313855053570c9d2982779c54b9e76326ddfd900791afc"
+    }
+  ],
+  "native_code_generation": false,
+  "audit_script_sha256": "174232985a3a84b3cd0aae96098a289f3c5548b72d73284823de8215c929e2ae",
+  "audit": {
+    "structural_roots": 6,
+    "universal_native_consumers": 2,
+    "controls": 6,
+    "declarations": 20629,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "original_configuration_dependencies": 0
+  },
+  "theorem_scope": "Every actual one-hole field on a supplied spherical facial peeling reaches either a proper whole colouring or a single-edge contraction at its degree-five endpoint. Every simple path of actual degree-five vertices supplies such a peeling at arbitrary length. The complete exterior is joined by physical Kempe histories; restriction can use several exterior components. No favourable-colouring premise or endpoint repair is assumed.",
+  "native_controls": [
+    {
+      "label": "Degree7",
+      "native": {
+        "vertices": 16,
+        "darts": 84,
+        "triangular_faces": 28,
+        "euler": 2,
+        "minimum_degree": 3
+      },
+      "hub": 9,
+      "hub_degree": 7,
+      "initial_contract_edge": [
+        9,
+        11
+      ],
+      "final_contract_edge": [
+        9,
+        10
+      ],
+      "geometrically_supplied_five_path": [
+        11,
+        10
+      ],
+      "path_vertex_degrees": [
+        5,
+        5
+      ],
+      "whole_single_edge_assignment": [
+        1,
+        2,
+        3,
+        0,
+        3,
+        2,
+        0,
+        3,
+        0,
+        0,
+        1,
+        0,
+        1,
+        2,
+        1,
+        3
+      ],
+      "retained_exterior": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        12,
+        13,
+        14,
+        15
+      ],
+      "fixed_exterior_assignments_checked": 16,
+      "fixed_exterior_reconstruction_impossible": true,
+      "scope": "Ordinary spherical triangulation. No internally-six-connected minimal-counterexample host or trapped Kempe class is claimed."
+    },
+    {
+      "label": "Degree8",
+      "native": {
+        "vertices": 18,
+        "darts": 96,
+        "triangular_faces": 32,
+        "euler": 2,
+        "minimum_degree": 4
+      },
+      "hub": 10,
+      "hub_degree": 8,
+      "initial_contract_edge": [
+        10,
+        13
+      ],
+      "final_contract_edge": [
+        10,
+        11
+      ],
+      "geometrically_supplied_five_path": [
+        13,
+        12,
+        11
+      ],
+      "path_vertex_degrees": [
+        5,
+        5,
+        5
+      ],
+      "whole_single_edge_assignment": [
+        1,
+        2,
+        1,
+        2,
+        0,
+        3,
+        2,
+        0,
+        3,
+        0,
+        0,
+        3,
+        1,
+        0,
+        1,
+        2,
+        1,
+        3
+      ],
+      "retained_exterior": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        14,
+        15,
+        16,
+        17
+      ],
+      "fixed_exterior_assignments_checked": 64,
+      "fixed_exterior_reconstruction_impossible": true,
+      "scope": "Ordinary spherical triangulation. No internally-six-connected minimal-counterexample host or trapped Kempe class is claimed."
+    }
+  ],
+  "original_complete_assembly_preserved": {
+    "coverage_entries": 633,
+    "original_certificates": 529,
+    "rules": 32,
+    "matched_distinct_artifact_pairs": 95
+  },
+  "new_original_certificate_removals": 0,
+  "new_oracles": 0,
+  "new_colouring_tables": false,
+  "kernel_seconds_saved_credited": 0,
+  "remaining": "An independently supplied finishing law at the resulting higher-fan contraction, native smaller-map admission and strict actual descent, and compact universal coverage. The current complete assembly retains its bases."
+}

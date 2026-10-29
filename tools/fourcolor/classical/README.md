@@ -1,5 +1,37 @@
 # Classical Four Colour sources and compression baseline
 
+The [contraction-transport replay](facial-contract-transport-measurements.json)
+checks a new source-level law and its native consumers. A simple path of
+actual degree-five vertices supplies a facial peeling at any length. Every
+one-hole field either finishes or becomes a complete single-edge contract
+assignment at its selected endpoint. Actual exterior histories retain all
+vertices and allow a component to split into several exterior components.
+The two spherical fan controls have 16 and 18 vertices, hub degrees seven
+and eight, and different caps. Their fixed-exterior reconstruction fails
+in all 16 and 64 path assignments respectively, checked both in Lean and
+independently in Python. These are ordinary spherical occurrences, with
+minimum degrees three and four; no minimal-counterexample host is asserted.
+
+The [Lean audit](../../../lean/fourcolor-classical/MettapediaFourColor/FacialContractTransportAudit.lean)
+covers six structural roots, two universal native consumers and six
+geometry/source/obstruction controls, with standard axioms and no original
+configuration certificates. The replay preserves 95 earlier source/object
+pairs. The endpoint contract still needs its own finishing law and native
+smaller-map admission with strict descent. No oracle, certificate removal
+or kernel saving is credited by this transport result.
+
+```sh
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --package lean/fourcolor-classical \
+  --output lean/fourcolor-classical/.lake/facial-contract-transport \
+  --library-output lean/fourcolor-classical/.lake/build/lib/lean \
+  --modules FacialContractTransport FacialContractTransportNative \
+    FacialContractTransportAudit
+python3 tools/fourcolor/classical/audit_facial_contract_transport.py \
+  --kernel-report lean/fourcolor-classical/.lake/facial-contract-transport/family-results.json
+```
+
 The current [fan-degree assembly](../../../lean/fourcolor-classical/MettapediaFourColor/FanDegreeComplete.lean)
 is unconditional and uses **529 original configuration certificates**.
 The native degree-seven fan law removed R024 from the skeleton assembly.
