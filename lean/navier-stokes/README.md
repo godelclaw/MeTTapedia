@@ -291,6 +291,17 @@ angular clock alone cannot pay the record gain above the initial maximum.
 The retained original enstrophy credit pays this finite burst; a larger
 full-datum threshold and nonlocal history control remain open.
 
+The [pressure-reactivation construction](labs/README.md#pressure-can-reactivate-stretching-at-the-same-global-record)
+follows one actual unforced whole-space history beyond an initial decline:
+its scalar stretching rate turns upward and exceeds its original value,
+while the same global vorticity maximum grows and keeps its direction.
+An opposite hidden circulation has the same entire initial pressure,
+local velocity and quadratic resource totals, but the opposite scalar
+curvature. Thus initial depletion need not persist without local turning.
+The analytic construction retains internally generated pressure; it
+supplies one finite event, not an arbitrary-history payment or an
+unbounded renewal sequence.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial

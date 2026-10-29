@@ -92350,3 +92350,244 @@ identified physical mechanism; no new positive critical gain is proved.
 ~~~sh
 python3 lean/navier-stokes/labs/symmetric_record_geometry.py
 ~~~
+
+## Pressure can reactivate stretching at the same global record
+
+[`record_pressure_reactivation.py`](record_pressure_reactivation.py)
+checks finite identities for an analytic whole-space construction. For
+every prescribed viscosity `nu>0`, there are smooth compactly supported
+solenoidal initial data and one positive unforced NS interval such that:
+
+- The origin remains the unique global vorticity maximum, and its value
+  strictly increases throughout the interval.
+- Its physical direction stays fixed. Local turning, direction-gradient
+  loss, direction Laplacian and tangential pressure vanish there.
+- Its scalar stretching rate `alpha=e3.S(t,0)e3` first falls, then rises,
+  and exceeds its original value on the **same forward history**.
+
+Changing the sign of a hidden circulation produces matching initial
+local velocity, entire canonical pressure, energy and enstrophy, but
+opposite later scalar curvature. The construction reuses the exact
+compact-swirl quadrupole from
+[the pressure boundary calculation](#swirl-pressure-histories-rotation-dissipation-and-geometry-defects).
+The common PDE interval and the ordered finite-parameter argument below
+are analytic, not newly Lean-certified. There is no numerical PDE run or
+certified numerical range for the final small parameters.
+
+**A strict compact peak.** Use coordinates `(x,y,z)`, `e=e3`, and
+
+~~~text
+phi(s)=exp[-s/(1-s)] for 0<=s<1, zero for s>=1,
+W(x)=phi(|x|^2)(-y,x,0),
+M=int phi(|x|^2)^2 x1^2>0,   L=int phi(|x|^2)x1^2>0.
+~~~
+
+Writing `rho^2=x^2+y^2`, direct curl differentiation gives
+
+~~~text
+omega=(-2xz phi',-2yz phi',2phi+2rho^2 phi'),
+|omega|^2/4=(1-rho^2/s)phi^2+(rho^2/s)(phi+s phi')^2,
+s=|x|^2.                                                   (PRR1)
+~~~
+
+For `q=s/(1-s)`, the second profile is `exp(-q)(1-q-q^2)`.
+Its derivative is `exp(-q)(q-2)(q+1)` and its negative minimum is
+`-5exp(-2)>-1`. Thus the unique global maximum is `omega(0)=2e`.
+The Hessian of its squared magnitude is `diag(-32,-32,-16)` there,
+and `Delta omega(0)=-20e`.
+
+Put `G=1/(4pi|x|)`. The canonical pressure convention is
+`p=partial_ij G*(u_i u_j)`, so `-Delta p=tr((grad u)^2)`.
+The swirl has exact exterior pressure `p_W=-M partial_zz G`.
+Indeed its source is `-div(F(x)(x,y,0))`, `F(x)=phi(|x|^2)^2`; outside the support,
+the radial degree-one moment gives
+`G*(y_i phi^2)=-M partial_i G`. At the origin its axial pressure
+curvature is `2/5`. In the distributional Newtonian Hessian, the local
+delta term contributes `2/3`, and the remaining angular integral gives
+`-4/15`: use
+`int_S2(3n3^2-1)(1-n3^2)=-16pi/15` and
+`int_0^1 r phi(r^2)phi'(r^2)dr=-1/4`.
+
+**Neutral pressure with capped parent vorticity.** Fix `theta=1/4`.
+On each of finitely many equatorial rings, put six radius-`r_j` copies
+`beta r_j W((x-c)/r_j)` at
+
+~~~text
+c=+/- D_j Rz(2pi k/3)e1, k=0,1,2,
+D_j=4^(j-1)D1,   r_j=theta D_j,   j=1,...,N.
+~~~
+
+All axes are `e3`. Their supports are disjoint within and between rings.
+Each curl maximum is `2|beta|`, independently of its radius. One ring's
+axial pressure curvature at the origin is
+`-27 beta^2 theta^5 M/(2pi)`, exactly. Choose finite `N` so
+`C=N*27theta^5 M/(2pi)>2`, then `beta0^2=(2/5)/C<1/5`.
+For the sum `S_beta` of the central `W` and these parents,
+`P_Sbeta0,zz(0)=0`, and the central curl maximum is still the unique
+global one. Taking `D1` large separates them from the other fixed
+supports below.
+
+For reflection `R=diag(1,-1,1)`, this background has
+`S_beta(Rx)=-R S_beta(x)`. It is also odd and equivariant under the
+proper threefold rotation about `e3`, and has zero vertical velocity.
+The distant pressure Hessian at zero is
+`H=diag(-h/2,-h/2,h)`, with `h=-2/5` at `beta0`.
+As `D1` increases with `N` fixed, that Hessian tends to this same constant
+matrix uniformly with derivatives on each fixed compact region. This
+follows from the exact exterior kernels: every additional spatial
+derivative gains a factor `1/D_j`. The limiting calculation selects
+one finite distant-parent configuration; it is not an infinite-energy
+fluid substituted for the actual solution.
+
+**A phase that changes the next pressure response.** Fix `d=2`,
+`c=(d,0,d)`. Add six radius-`r` radial swirls centered at
+`+/- Rz(2pi k/3)c`, with axes `-Rz(2pi k/3)e2`, using the **same axis
+at opposite centers**. Each copy is
+`phi(|x-c|^2/r^2)[n cross (x-c)]=r W_n((x-c)/r)`.
+Let `T_r` be their sum. Choose `r` small so all
+supports are disjoint from each other and the background. Its curl is
+bounded by `2`. It is odd and properly threefold-equivariant, but has
+the opposite reflection parity: `T_r(Rx)=R T_r(x)`.
+
+Write `N(u)=-(u.grad)u-grad p_u` for the Euler part of the physical RHS.
+At this initial instant disjoint supports give the exact identities
+
+~~~text
+p_(S+aT)=p_S+a^2 p_T,
+N(S+aT)=N(S)+a^2 N(T).
+~~~
+
+Differentiating the **full canonical pressure**, not a chosen control,
+gives a cubic polynomial in `a`. Reflection kills its terms of degree
+zero and two at the axial observation. With
+`K_ij=partial_zzij G`, the surviving linear term is
+
+~~~text
+P_zz,t(S_beta+aT_r)(0)=a L_beta,r+a^3 C_r,
+L_beta,r=-2 sum_patches int K_ij(y) T_i(y) partial_j p_S(y)dy.
+                                                               (PRR2)
+~~~
+
+Here `N(S)=-grad p_S` on the hidden supports; the pressure acceleration
+of those parents is retained. The integral is nonsingular because its
+supports avoid the origin. The cubic coefficient is finite after fixing
+the supports. No disjointness is assumed at positive times. The two
+reflection parities are initial cancellation devices. At positive times
+only oddness and proper threefold equivariance are used as NS symmetries.
+
+For a small patch with axis `n`, its exact first moment is
+`int T_i(c+z)z_k dz=r^5 L[n cross]_ik`. Taylor expansion of PRR2 gives
+`-2r^5 L sum_ijk K_ij(c) H_S,jk(c)[n cross]_ik+O(r^7)`.
+The differentiated-kernel contribution cancels by antisymmetry; the
+quadratic Taylor term vanishes by oddness. The central pressure has
+`H_core(c)=-M K(c)`, whose contraction vanishes because `K^2` is symmetric.
+For the constant distant Hessian and `n=-e2`, the remaining contraction
+is `-3h K13(c)/2`. The mixed derivative has the sign
+
+~~~text
+K13(d,0,d)=15sqrt(2)/(128pi d^5)>0,
+L_beta0,r/r^5=A(D1)+O_D1(r^2),
+A(D1)->18h L K13(c)=-27sqrt(2)L/(32pi d^5)<0.          (PRR3)
+~~~
+
+Choose finite `N` first, then a sufficiently large **finite** `D1` to
+make `A(D1)<0`, then a sufficiently small **finite** `r`. This controls
+the error in the stated order without interchanging PDE limits.
+The hidden parents' exact initial pressure is
+`P_T,zz=27sqrt(2)M r^5/(32pi d^5)>0`.
+Retune `beta(a)^2=[2/5+a^2P_T,zz]/C` to keep total `P_zz(0)=0`.
+For sufficiently small fixed `a>0`, PRR2 is negative; changing `a` to
+`-a` reverses its sign. At the origin `alpha=alpha'=0` for the Euler
+jet, so `alpha''=-P_zz,t` has opposite signs `+c0` and `-c0`, `c0>0`.
+These are initial derivatives of the full PDE, not a finite-mode model.
+
+**One reached forward reactivation with positive viscosity.** Let
+`D=diag(-1/2,-1/2,1)` and choose a smooth radial `chi` equal to one near
+zero, supported inside `B_(1/2)`. The compact solenoidal strain
+
+~~~text
+J=curl[-chi(x)(x cross Dx)/3]
+~~~
+
+equals `Dx` near zero. Adding a small `eta J`, `eta>0`, leaves the core
+curl unchanged there and preserves the strict global maximum by the
+cutoff-annulus gap. Let `X_core(eta)=P_(W+eta J),zz(0)`, a quadratic
+functional of this initial velocity. Retune the distant parents by
+
+~~~text
+beta(eta,a,delta)^2=[X_core(eta)+eta^2+a^2P_T,zz-delta]/C.
+~~~
+
+Their vorticity cap persists by continuity. Both circulation phases
+now have `alpha(0)=eta`, `P_zz(0)=delta-eta^2` and
+`Delta S_zz(0)=0`. The exact central scalar law is
+
+~~~text
+alpha'=-alpha^2-P_zz+mu Delta S_zz,   alpha'(0)=-delta. (PRR4)
+~~~
+
+Choose `eta>0` small, then a fixed positive viscosity `mu<eta/20` small
+enough that the opposite second-derivative signs persist. The initial
+logarithmic peak rate is `eta-10mu>0`. Smooth high-Sobolev
+[local NS theory](https://terrytao.wordpress.com/2018/09/16/254a-notes-1-local-well-posedness-of-the-navier-stokes-equations/)
+gives one common positive interval for a small compact parameter range
+of `delta`. Continuous data/time jets allow the bounds
+`3c0/4<=alpha_plus''<=5c0/4` and
+`-5c0/4<=alpha_minus''<=-3c0/4` there, after shrinking the earlier
+choices and interval. Select `delta>0` so `t2=4delta/c0` lies inside it.
+On the plus history,
+
+~~~text
+t1=delta/(2c0): alpha'(t1)<=-3delta/8<0,
+t2=4delta/c0:   alpha'(t2)>=2delta>0,
+alpha(t2)-alpha(0)>=-delta t2+(3c0/8)t2^2
+                    =2delta^2/c0>0.                 (PRR5)
+~~~
+
+The opposite phase keeps `alpha'<0` on that same interval. Both global
+vorticity maxima keep increasing. Oddness fixes the material point at
+zero and makes `grad omega(0)=0`; proper threefold symmetry keeps its
+curl and strain direction axial. Strict concavity of `|omega|^2` near
+zero, the initial outside gap and uniform spatial `C2` continuity keep
+zero the unique global maximum, including against points at infinity.
+The same symmetries imply `q=0`, `grad xi=0`, `Delta xi=0` and zero
+tangential pressure throughout the interval. The direction Laplacian
+is axial by symmetry and perpendicular by
+`xi.Dot Delta xi=-|grad xi|^2`, hence zero.
+
+For any prescribed viscosity `nu>0`, amplitude/time scaling
+`u(t,x)=(nu/mu)v((nu/mu)t,x)` gives the corresponding actual solution.
+All parameters and finitely many parents belong to one original datum.
+
+The retained original enstrophy credit can pay this entire finite event.
+In choosing `mu`, also require
+`2g0-mu Pal0-2^36 Z0^3/mu^3<0`, which is possible as `mu` tends to zero
+with the initial field fixed. Shrink the same common interval so this
+strict negative sign of `2g-mu Pal-kappa0 Z^2` persists, with the original
+`kappa0=2^36 Z0/mu^3`. Then select `delta` as in PRR5. Thus `S_phys` actually
+decreases through this reactivation. Under amplitude/time scaling its
+weight is unchanged and `S_phys` scales by the positive factor `(nu/mu)^2`.
+
+**Scope of the failed implication.** The two phases have identical
+pointwise initial `u tensor u`, hence identical **entire** initial
+pressure. They agree on an open neighborhood of the peak, on all local
+spatial derivatives and on the local first physical time derivative.
+Every integer-order quadratic Sobolev norm is identical because the
+supports are disjoint. Yet their reached scalar behavior differs.
+Thus initial scalar self-depletion need not persist without local
+turning, and those initial observations do not determine the sign of
+the next pressure response.
+
+This supplies one finite reactivation, not indefinite renewal or a
+singularity. The distant parents can have very large finite energy;
+growth of **total** enstrophy is not claimed here. An additive full-data
+allowance can pay both phases. The full original `B_phys` remains open,
+not refuted. A successful cumulative payment must retain the surrounding
+pressure/strain history or another identified nonlocal mechanism; the
+peak's angular clock alone does not see this event.
+Spatial direction variation and stochastic paths away from the maximum
+remain available to such an estimate.
+
+~~~sh
+python3 lean/navier-stokes/labs/record_pressure_reactivation.py
+~~~
