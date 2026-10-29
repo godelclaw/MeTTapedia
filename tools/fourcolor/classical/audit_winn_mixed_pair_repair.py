@@ -133,7 +133,8 @@ def main():
     args = parser.parse_args()
     repo = Path(__file__).resolve().parents[3]
     directory = repo / 'lean/fourcolor-classical/MettapediaFourColor'
-    modules = ['FanMixedPairRepair', 'FanMixedPairNative', 'FanMixedPairAudit']
+    modules = ['FanEndMixedReconstruction', 'FanMixedPairRepair',
+               'FanMixedPairNative', 'FanMixedPairAudit']
     source = (directory/'FanMixedPairNative.lean').read_text()
     result = dict(status='ACTUAL_ADAPTIVE_MIXED_FAN_REPAIR_REPLAY',
         source_sha256={m: sha256((directory/(m+'.lean')).read_bytes()).hexdigest() for m in modules},
@@ -141,6 +142,11 @@ def main():
         theorem_scope='One mixed degree-seven source, in every exterior supplied by an actual '
                       'spherical collar; at most three actual component switches and full '
                       'compatible reconstruction. No favourable separation is assumed.',
+        uniform_terminals=['After the separated-hat exchange, a joint formula works for every '
+                           'number of pairs at least two, allowing the correlated tail hats '
+                           'to have either colour zero or one.',
+                           'Once the first free port has the end colour, a reset prefix joins '
+                           'an arbitrary paired suffix with unrestricted free-port colours.'],
         remaining='All-middle source, reflected-source transport, higher degrees, one-six variants, '
                   'generic quotient admissibility, strict native descent and full family oracle.',
         new_original_certificate_removals=0,

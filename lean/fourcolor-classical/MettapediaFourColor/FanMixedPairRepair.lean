@@ -1,4 +1,4 @@
-import MettapediaFourColor.PairedFanReconstruction
+import MettapediaFourColor.FanEndMixedReconstruction
 import MettapediaFourColor.FacialComponentBoundary
 
 /-!
@@ -23,45 +23,15 @@ noncomputable section
 
 abbrev hats : Fin 3 → Fin 8 := ![3,5,7]
 abbrev frees : Fin 2 → Fin 8 := ![4,6]
-abbrev model := target (cycleGraph 8) (0 : Fin 8) 1 2 hats frees
 
 /-- The initial field and its two intermediate stages. -/
 def frame (s : Fin 3) : Fin 8 → Color :=
   ![c2,c1,c2,if s = 0 then c0 else c3,c1,c0,if s = 2 then c2 else c3,c0]
 
-def fill (b : Fin 8 → Color) (core : Fin 5 → Color) :
-    Vertex (Fin 8) 2 → Color
-  | .inl v => b v
-  | .inr none => core 0
-  | .inr (some (i,false)) => core ⟨1+2*i.val,by have := i.isLt; omega⟩
-  | .inr (some (i,true)) => core ⟨2+2*i.val,by have := i.isLt; omega⟩
-
-def Valid (b : Fin 8 → Color) (core : Fin 5 → Color) : Prop :=
-  ∀ u v, model.Adj u v → fill b core u ≠ fill b core v
-instance (b core) : Decidable (Valid b core) := by unfold Valid; infer_instance
-
-def endE (late hit : Bool) (i : Fin 8) : Color :=
-  if i = 4 ∨ (hit = true ∧ i = 6) then Equiv.swap c2 c1 (frame (if late then 2 else 0) i)
-  else frame (if late then 2 else 0) i
-
-def coreE (late hit : Bool) : Fin 5 → Color :=
-  if late then ![c0,c1,c3,if hit then c2 else c1,c3]
-  else ![c0,c1,c3,c2,c1]
-
-theorem valid_e : ∀ late hit, (hit = true → late = true) →
-    Valid (endE late hit) (coreE late hit) := by decide +kernel
-
 def endH (hit : Bool) (i : Fin 8) : Color :=
   if i = 7 ∨ (hit = true ∧ i = 1) then Equiv.swap c0 c1 (frame 1 i) else frame 1 i
 
-def coreH (hit : Bool) : Fin 5 → Color :=
-  if hit then ![c1,c0,c3,c2,c0] else ![c3,c0,c2,c1,c0]
-
-theorem valid_h : ∀ hit, Valid (endH hit) (coreH hit) := by decide +kernel
-
 def endD (i : Fin 8) : Color := if i = 3 then c0 else frame 2 i
-
-theorem valid_d : Valid endD ![c0,c3,c2,c1,c3] := by decide +kernel
 
 variable {W : Type*} {H : SimpleGraph W} (port : Fin 8 → W)
 
@@ -69,14 +39,6 @@ abbrev graph := target H (port 0) (port 1) (port 2) (port ∘ hats) (port ∘ fr
 
 def Complete (C : H.Coloring Color) : Prop :=
   ∃ D : (graph (H := H) port).Coloring Color, ∀ w, D (.inl w) = C w
-
-private theorem complete_of_valid (C : H.Coloring Color) (b : Fin 8 → Color)
-    (core : Fin 5 → Color) (same : ∀ i, C (port i) = b i) (valid : Valid b core) :
-    Complete port C := by
-  let D : model.Coloring Color := .mk (fill b core) (fun edge => valid _ _ edge)
-  refine ⟨PairedFanReconstruction.transport (cycleGraph 8) 0 1 2 hats frees
-    H port D C same,?_⟩
-  exact fun _ => rfl
 
 private theorem inactive (C : H.Coloring Color) (a b : Color)
     (K : (C.bicoloredSubgraph a b).ConnectedComponent) (f : Fin 8 → Color)
@@ -102,35 +64,43 @@ private theorem finish_e (edges : ∀ i : Fin 8, H.Adj (port i) (port (i+1)))
   have a0 : port 0 ∉ C.kempeComponentSet c2 c1 K := by
     intro mem
     exact a1 (C.mem_kempeComponentSet_of_adj mem (edges 0) (Or.inr (same 1)))
-  let hit := decide (port 6 ∈ C.kempeComponentSet c2 c1 K)
-  have at6 : port 6 ∈ C.kempeComponentSet c2 c1 K ↔ hit = true := by simp [hit]
-  have ok : hit = true → late = true := by
-    intro hh
-    by_contra no
-    have lf : late = false := by cases late <;> simp_all
-    exact inactive port C c2 c1 K _ same 6 (by simp [lf,frame]) (by simp [lf,frame]) (at6.mpr hh)
-  have members : ∀ i, port i ∈ C.kempeComponentSet c2 c1 K ↔
-      i = 4 ∨ (hit = true ∧ i = 6) := by
-    intro i
-    fin_cases i
-    · simpa using a0
-    · simpa using a1
-    · simpa using avoid
-    · simpa using inactive port C c2 c1 K _ same 3
-        (by cases late <;> decide) (by cases late <;> decide)
-    · simpa using root
-    · simpa using inactive port C c2 c1 K _ same 5
-        (by cases late <;> decide) (by cases late <;> decide)
-    · simpa using at6
-    · simpa using inactive port C c2 c1 K _ same 7
-        (by cases late <;> decide) (by cases late <;> decide)
   let D := C.swapOnKempeComponent c2 c1 K
-  have values (i) : D (port i) = endE late hit i := by
+  have unchanged (i : Fin 8) (absent : port i ∉ C.kempeComponentSet c2 c1 K) :
+      D (port i) = C (port i) := by
     change (if port i ∈ C.kempeComponentSet c2 c1 K then
       Equiv.swap c2 c1 (C (port i)) else C (port i)) = _
-    simp only [members,same,endE]
-  exact ⟨D,.cons (.switch C c2 c1 K) (.refl D),rfl,
-    complete_of_valid port D _ _ values (valid_e late hit ok)⟩
+    simp only [ite_eq_right absent]
+  let F := FanEndMixedReconstruction.reconstruct_end (k := 1)
+    H (port 0) (port 1) (port 2) (port ∘ hats) (port ∘ frees) D
+    (by rw [unchanged 0 a0,same]; cases late <;> decide)
+    (by rw [unchanged 1 a1,same]; cases late <;> decide)
+    (by rw [unchanged 2 avoid,same]; cases late <;> decide)
+    (by
+      intro i hi
+      have eq : i = 0 := Fin.ext hi
+      subst i
+      change D (port 3) = c0 ∨ D (port 3) = c3
+      rw [unchanged 3 (inactive port C c2 c1 K _ same 3
+        (by cases late <;> decide) (by cases late <;> decide)),same]
+      cases late <;> decide)
+    (by
+      intro i hi
+      fin_cases i
+      · simp at hi
+      · change D (port 5) = c0
+        rw [unchanged 5 (inactive port C c2 c1 K _ same 5
+          (by cases late <;> decide) (by cases late <;> decide)),same]
+        cases late <;> decide
+      · change D (port 7) = c0
+        rw [unchanged 7 (inactive port C c2 c1 K _ same 7
+          (by cases late <;> decide) (by cases late <;> decide)),same]
+        cases late <;> decide)
+    (by
+      change (if port 4 ∈ C.kempeComponentSet c2 c1 K then
+        Equiv.swap c2 c1 (C (port 4)) else C (port 4)) = c2
+      rw [ite_eq_left root,same]
+      cases late <;> decide)
+  exact ⟨D,.cons (.switch C c2 c1 K) (.refl D),rfl,F,fun _ => rfl⟩
 
 /-- The right hat is chosen in the updated field. Its component can also
 contain the middle port; that correlated change is retained. -/
@@ -163,8 +133,46 @@ private theorem finish_h (edges : ∀ i : Fin 8, H.Adj (port i) (port (i+1)))
     change (if port i ∈ C.kempeComponentSet c0 c1 K then
       Equiv.swap c0 c1 (C (port i)) else C (port i)) = _
     simp only [members,same,endH]
-  exact ⟨D,.cons (.switch C c0 c1 K) (.refl D),rfl,
-    complete_of_valid port D _ _ values (valid_h hit)⟩
+  let F := FanEndMixedReconstruction.reconstruct (m := 2) (by decide)
+    H (port 0) (port 1) (port 2) (port ∘ hats) (port ∘ frees) D
+    (by rw [values]; cases hit <;> decide)
+    (by rw [values]; cases hit <;> decide)
+    (by rw [values]; cases hit <;> decide)
+    (by
+      intro i hi
+      have eq : i = 0 := Fin.ext hi
+      subst i
+      change D (port 3) = c3
+      rw [values]
+      cases hit <;> decide)
+    (by
+      intro i hi
+      have eq : i = 1 := Fin.ext hi
+      subst i
+      change D (port 5) = c0
+      rw [values]
+      cases hit <;> decide)
+    (by
+      intro i hi
+      have eq : i = 2 := Fin.ext hi
+      subst i
+      change D (port 7) = c1
+      rw [values]
+      cases hit <;> decide)
+    (by
+      intro i hi
+      have eq : i = 2 := Fin.ext (by change i.val = 2; have := i.isLt; omega)
+      subst i
+      change D (port 7) = c0 ∨ D (port 7) = c1
+      rw [values]
+      cases hit <;> decide)
+    (by
+      intro i
+      fin_cases i
+      all_goals change D (port _) = _
+      all_goals rw [values]; cases hit <;> decide)
+  exact ⟨D,.cons (.switch C c0 c1 K) (.refl D),rfl,F,fun _ => rfl⟩
+
 
 variable {V : Type} [Fintype V] [DecidableEq V]
   {G : SimpleGraph V} [DecidableRel G.Adj] {data : Data G}
@@ -263,9 +271,17 @@ theorem repair (s : FacialComponentBoundary.Collar H data 8)
             Equiv.swap c0 c3 (E (s.port i)) else E (s.port i)) = _
           rw [if_congr (membersB i) rfl rfl,second]
           fin_cases i <;> decide
+        have filled : Complete s.port F := by
+          apply (PairedFanReconstruction.reconstruct_iff H
+            (s.port 0) (s.port 1) (s.port 2) (s.port ∘ hats) (s.port ∘ frees)
+            (by decide) F c0
+            (by rw [final]; decide) (by rw [final]; decide) (by rw [final]; decide)
+            (by intro i; fin_cases i <;> rw [Function.comp_apply,final] <;> decide)
+            (by intro i; fin_cases i <;> rw [Function.comp_apply,final] <;> decide)).mpr
+          exact Or.inr ⟨1,by rw [Function.comp_apply,final,final]; decide⟩
         exact ⟨F,.cons (.switch C c0 c3 L)
           (.cons (.switch D c2 c3 N) (.cons (.switch E c0 c3 B) (.refl F))),
-          by rfl,complete_of_valid s.port F _ _ final valid_d⟩
+          by rfl,filled⟩
       · obtain ⟨F,h,len,done⟩ := finish_e s.port edges true E second A r4 e2
         refine ⟨F,.cons (.switch C c0 c3 L) (.cons (.switch D c2 c3 N) h),?_,done⟩
         change (h.length + 1) + 1 ≤ 3

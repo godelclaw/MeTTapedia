@@ -2405,9 +2405,9 @@ marginal field is assumed.
 
 The argument either changes a separated free port immediately, or changes
 one hat, then tests a new pair of components. A second separation permits
-changing the other free port and restoring the first hat. Explicit terminal
-fields reconstruct all five core vertices jointly. The result retains both
-the actual history and equality with the entire final exterior.
+changing the other free port and restoring the first hat. Uniform terminal
+path constructors reconstruct all five core vertices jointly. The result retains
+both the actual history and equality with the entire final exterior.
 
 [FanMixedPairNative](MettapediaFourColor/FanMixedPairNative.lean) supplies
 three actual consumers. Two thirteen-vertex spheres exercise the two- and
@@ -2422,6 +2422,15 @@ axioms. The [independent replay receipt](../../tools/fourcolor/classical/winn-mi
 checks the displayed rotations, complete fields, actual components and
 whole-field reconstruction. Run
 `python3 tools/fourcolor/classical/audit_winn_mixed_pair_repair.py`.
+
+[FanEndMixedReconstruction](MettapediaFourColor/FanEndMixedReconstruction.lean)
+contains the two shared terminal constructors, both consumed by the adaptive
+proof. One permits arbitrarily many correlated tail hats after the changed
+hat. The other prefixes a reset pair to any paired suffix once the first
+free port has the end colour; the suffix free colours are unrestricted.
+The restored-hat branch consumes the exact direct criterion. These replace
+the finite terminal colouring templates. Supplying the corresponding tail
+invariants during exchanges at larger widths is still a separate obligation.
 
 This closes one mixed source branch at degree seven. Reflected-source
 transport, the all-middle-colour branch, higher degrees, one-six variants,

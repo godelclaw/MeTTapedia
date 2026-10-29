@@ -1,9 +1,10 @@
 {
   "status": "ACTUAL_ADAPTIVE_MIXED_FAN_REPAIR_REPLAY",
   "source_sha256": {
-    "FanMixedPairRepair": "f80b146f32fb39503aa7f152a2a786059f4891202eecf163e3377d03cff4fbfd",
+    "FanEndMixedReconstruction": "ece8be41fd1111ff0b5d813bdeb7307104ab0344ea1252bd3f333d6c46a35e36",
+    "FanMixedPairRepair": "c5e2281b83b8679f0b6f5125e80d302e8e7dce54179d035abf4f2f86f2c04def",
     "FanMixedPairNative": "9dc9eb76b49b22ea9f0bfaa1320e8bbac68f91a2843f60bf1da529df6767286a",
-    "FanMixedPairAudit": "bc87aab56c166ffbfb0028b67da7154292904beb3733401c6f515d3dac0552f2"
+    "FanMixedPairAudit": "eb4bd7c620658323fb9ac2b537db698135ad06047c1a44bd93a10fe11722b553"
   },
   "consumers": [
     {
@@ -318,6 +319,10 @@
     }
   ],
   "theorem_scope": "One mixed degree-seven source, in every exterior supplied by an actual spherical collar; at most three actual component switches and full compatible reconstruction. No favourable separation is assumed.",
+  "uniform_terminals": [
+    "After the separated-hat exchange, a joint formula works for every number of pairs at least two, allowing the correlated tail hats to have either colour zero or one.",
+    "Once the first free port has the end colour, a reset prefix joins an arbitrary paired suffix with unrestricted free-port colours."
+  ],
   "remaining": "All-middle source, reflected-source transport, higher degrees, one-six variants, generic quotient admissibility, strict native descent and full family oracle.",
   "new_original_certificate_removals": 0,
   "complete_assembly": {
@@ -327,25 +332,32 @@
   },
   "kernel": [
     {
+      "module": "MettapediaFourColor.FanEndMixedReconstruction",
+      "source_sha256": "ece8be41fd1111ff0b5d813bdeb7307104ab0344ea1252bd3f333d6c46a35e36",
+      "olean_sha256": "96887dbb1afb9ce8438f5eb7802fb300d786ab46f3ebfb52a8ace4f5f4c7ec9b",
+      "olean_bytes": 412792,
+      "frontend_wall_seconds": 3.637
+    },
+    {
       "module": "MettapediaFourColor.FanMixedPairRepair",
-      "source_sha256": "f80b146f32fb39503aa7f152a2a786059f4891202eecf163e3377d03cff4fbfd",
-      "olean_sha256": "3ab87595cd87f28307641bcfe99198bf3f936bf0266edc8bf5e3f41fe8ddbf6a",
-      "olean_bytes": 1025040,
-      "frontend_wall_seconds": 6.519
+      "source_sha256": "c5e2281b83b8679f0b6f5125e80d302e8e7dce54179d035abf4f2f86f2c04def",
+      "olean_sha256": "5690e194f4e371b2eb713e76887981956b47a3e9110d5d7bee91453053dc5f74",
+      "olean_bytes": 1021568,
+      "frontend_wall_seconds": 5.855
     },
     {
       "module": "MettapediaFourColor.FanMixedPairNative",
       "source_sha256": "9dc9eb76b49b22ea9f0bfaa1320e8bbac68f91a2843f60bf1da529df6767286a",
       "olean_sha256": "f2992ceadc30fe039147276813542f5c5a7836f6075fefc67df7443550fc9c46",
       "olean_bytes": 2013888,
-      "frontend_wall_seconds": 8.646
+      "frontend_wall_seconds": 8.561
     },
     {
       "module": "MettapediaFourColor.FanMixedPairAudit",
-      "source_sha256": "bc87aab56c166ffbfb0028b67da7154292904beb3733401c6f515d3dac0552f2",
-      "olean_sha256": "529827c0858243f2001cc1e532c2c0dfc96e83380b90ce6c5a6f05da72071109",
-      "olean_bytes": 2600,
-      "frontend_wall_seconds": 6.361
+      "source_sha256": "eb4bd7c620658323fb9ac2b537db698135ad06047c1a44bd93a10fe11722b553",
+      "olean_sha256": "01a663ec7dd2a90866f02e5ac7350446d63738ccf1eb8747e7028d900868ae55",
+      "olean_bytes": 3768,
+      "frontend_wall_seconds": 6.688
     }
   ]
 }

@@ -6,13 +6,20 @@ open Lean Elab Command FourColor
 run_cmd do
   let env ← getEnv
   let contracts : List (Name × List Name) := [
-    (``FanMixedPairRepair.valid_e, []),
-    (``FanMixedPairRepair.valid_h, []),
-    (``FanMixedPairRepair.valid_d, []),
+    (``FanEndMixedReconstruction.prepend_path, []),
+    (``FanEndMixedReconstruction.reconstruct_end,
+      [``FanEndMixedReconstruction.prepend_path, ``FanDominoRepair.reconstruct]),
+    (``FanEndMixedReconstruction.path, []),
+    (``FanEndMixedReconstruction.reconstruct,
+      [``FanEndMixedReconstruction.path, ``PairedFanReconstruction.fill_general]),
+    (``FanEndMixedReconstruction.exterior, []),
+
     (``FanMixedPairRepair.repair,
       [``FacialComponentBoundary.Collar.complementary,
-        ``PairedFanReconstruction.transport,
-        ``SimpleGraph.Coloring.swapOnKempeComponent]),
+        ``PairedFanReconstruction.reconstruct_iff,
+        ``SimpleGraph.Coloring.swapOnKempeComponent,
+        ``FanEndMixedReconstruction.reconstruct,
+        ``FanEndMixedReconstruction.reconstruct_end]),
     (``FanMixedPairNative.native_planar, []),
     (``FanMixedPairNative.cone_planar, []),
     (``FanMixedPairNative.core_degrees, []),
