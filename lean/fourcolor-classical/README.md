@@ -2303,3 +2303,32 @@ three, so this is not a minimal-counterexample obstruction. The
 checks the rotations, exact quotient, connected fibres, native degrees
 and universal source-colouring contradiction. The audit has 26 roots
 and 11,432 declarations. The complete ledger remains **633 / 533 / 32**.
+
+## A facial five-star permits at most one correction (29 October)
+
+[HoleBatchTransport](MettapediaFourColor/HoleBatchTransport.lean) proves a
+uniform identity for arbitrary batches of actual Kempe components across
+a valid unique-colour hole exchange. The source batch is constructed from
+the target batch, and preserves the same exchange. A correction batch then
+gives exactly the target's complete partial field, including its exterior.
+Every batch has a history of ordinary component switches on a finite graph.
+
+If the new hole has a complete facial degree-five star, the correction is
+empty or one actual component. The proof uses its cyclic geometry: the
+possible attachment vertices away from the old hole are adjacent, so
+proper colouring allows at most one attachment of the required colour.
+The earlier degree-six example shows why that hypothesis matters.
+
+[FiveStarBatchExamples](MettapediaFourColor/FiveStarBatchExamples.lean)
+applies the law to the existing strip cap and fan petal, for every admitted
+old field and target batch. A saved strip field requires a nonempty
+correction. The audit checks 23 roots and 5,831 declarations, with standard
+axioms and no original certificates or completed Four Colour theorem.
+The [kernel and independent replay receipt](../../tools/fourcolor/classical/five-star-batch-measurements.json)
+records all 26 batches in two physical fields and the degree-six negative
+control. Replay the program check from the repository root with
+`python3 tools/fourcolor/classical/audit_five_star_batch_transport.py`.
+
+This is a transport law, not uniform family finishing or a termination
+theorem. No additional repair dependency is removed; the complete ledger
+remains **633 / 533 / 32**.

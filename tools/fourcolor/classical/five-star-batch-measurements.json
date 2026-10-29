@@ -1,0 +1,382 @@
+{
+  "status": "EXACT_FACIAL_FIVE_BATCH_TRANSPORT_REPLAY",
+  "controls": [
+    {
+      "name": "straight-cap",
+      "sphere": {
+        "vertices": 15,
+        "darts": 78,
+        "triangular_faces": 26,
+        "euler": 2,
+        "minimum_degree": 4
+      },
+      "old_hole": 10,
+      "new_hole": 13,
+      "new_degree": 5,
+      "batches_checked": 14,
+      "nonempty_single_corrections": 6,
+      "first_nonempty_witness": {
+        "pair": [
+          0,
+          1
+        ],
+        "source": [
+          0,
+          3,
+          1,
+          3,
+          1,
+          3,
+          1,
+          0,
+          3,
+          2,
+          4,
+          1,
+          2,
+          0,
+          2
+        ],
+        "target_batch": [
+          4
+        ],
+        "source_component": [
+          4,
+          13
+        ],
+        "source_batch": [],
+        "post_batch": [
+          0,
+          3,
+          1,
+          3,
+          1,
+          3,
+          1,
+          0,
+          3,
+          2,
+          4,
+          1,
+          2,
+          0,
+          2
+        ],
+        "post_exchange": [
+          0,
+          3,
+          1,
+          3,
+          1,
+          3,
+          1,
+          0,
+          3,
+          2,
+          0,
+          1,
+          2,
+          4,
+          2
+        ],
+        "correction": [
+          4
+        ],
+        "final": [
+          0,
+          3,
+          1,
+          3,
+          0,
+          3,
+          1,
+          0,
+          3,
+          2,
+          0,
+          1,
+          2,
+          4,
+          2
+        ]
+      }
+    },
+    {
+      "name": "fan-petal",
+      "sphere": {
+        "vertices": 16,
+        "darts": 84,
+        "triangular_faces": 28,
+        "euler": 2,
+        "minimum_degree": 3
+      },
+      "old_hole": 10,
+      "new_hole": 9,
+      "new_degree": 5,
+      "batches_checked": 12,
+      "nonempty_single_corrections": 4,
+      "first_nonempty_witness": {
+        "pair": [
+          0,
+          3
+        ],
+        "source": [
+          2,
+          0,
+          2,
+          3,
+          2,
+          1,
+          3,
+          1,
+          1,
+          0,
+          4,
+          2,
+          0,
+          3,
+          2,
+          3
+        ],
+        "target_batch": [
+          10
+        ],
+        "source_component": [
+          3,
+          9
+        ],
+        "source_batch": [
+          3,
+          9
+        ],
+        "post_batch": [
+          2,
+          0,
+          2,
+          0,
+          2,
+          1,
+          3,
+          1,
+          1,
+          3,
+          4,
+          2,
+          0,
+          3,
+          2,
+          3
+        ],
+        "post_exchange": [
+          2,
+          0,
+          2,
+          0,
+          2,
+          1,
+          3,
+          1,
+          1,
+          4,
+          3,
+          2,
+          0,
+          3,
+          2,
+          3
+        ],
+        "correction": [
+          3
+        ],
+        "final": [
+          2,
+          0,
+          2,
+          3,
+          2,
+          1,
+          3,
+          1,
+          1,
+          4,
+          3,
+          2,
+          0,
+          3,
+          2,
+          3
+        ]
+      }
+    }
+  ],
+  "degree_six_negative_control": {
+    "correction_components": 2,
+    "witness": {
+      "pair": [
+        0,
+        1
+      ],
+      "source": [
+        0,
+        3,
+        1,
+        3,
+        1,
+        3,
+        1,
+        0,
+        3,
+        2,
+        0,
+        1,
+        2,
+        4,
+        2
+      ],
+      "target_batch": [
+        4,
+        13
+      ],
+      "source_component": [
+        0,
+        2,
+        6,
+        7,
+        10,
+        11
+      ],
+      "source_batch": [
+        0,
+        2,
+        4,
+        6,
+        7,
+        10,
+        11
+      ],
+      "post_batch": [
+        1,
+        3,
+        0,
+        3,
+        0,
+        3,
+        0,
+        1,
+        3,
+        2,
+        1,
+        0,
+        2,
+        4,
+        2
+      ],
+      "post_exchange": [
+        1,
+        3,
+        0,
+        3,
+        0,
+        3,
+        0,
+        1,
+        3,
+        2,
+        4,
+        0,
+        2,
+        1,
+        2
+      ],
+      "correction": [
+        0,
+        2,
+        6,
+        7,
+        11
+      ],
+      "final": [
+        0,
+        3,
+        1,
+        3,
+        0,
+        3,
+        1,
+        0,
+        3,
+        2,
+        4,
+        1,
+        2,
+        1,
+        2
+      ]
+    }
+  },
+  "all_source_batches_saturated": true,
+  "all_hole_moves_valid": true,
+  "all_final_whole_fields_equal": true,
+  "source_sha256": {
+    "HoleBatchTransport": "cf6cf220db92f1c0156195a7439cdc0617b216e18d0ba0c849f91d8af37b317a",
+    "FiveStarBatchExamples": "2e0f8466e0f5ad5b6a2b81d535b4a76fd333d9c38bb280498cf24022113664b6",
+    "FiveStarBatchAudit": "85c81976394d3ab11946fcbfef9d5032d30df2c2b97799586fb28b767e431b5d"
+  },
+  "scope": "The uniform identity and five-star bound are Lean proofs. These finite replays test physical batches in the same exteriors. Uniform family finishing and additional certificate removal remain open.",
+  "kernel": {
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "compiler_options": [
+      "-Dpp.unicode.fun=true",
+      "-DautoImplicit=false",
+      "-DrelaxedAutoImplicit=false",
+      "-Dweak.linter.mathlibStandardSet=true",
+      "-DmaxSynthPendingDepth=3"
+    ],
+    "native_code_generation": false,
+    "completed": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.HoleBatchTransport",
+        "source_sha256": "cf6cf220db92f1c0156195a7439cdc0617b216e18d0ba0c849f91d8af37b317a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.968,
+        "olean_bytes": 1014872,
+        "olean_sha256": "4d951ce297bec384800d6cd6c1ae479f8634c0a2d88591b78d45f6c0d52d670b"
+      },
+      {
+        "module": "MettapediaFourColor.FiveStarBatchExamples",
+        "source_sha256": "2e0f8466e0f5ad5b6a2b81d535b4a76fd333d9c38bb280498cf24022113664b6",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.26,
+        "olean_bytes": 341824,
+        "olean_sha256": "faff720cb39679082b3447392ff7f184eed2ab7ee3476442410ad14b6e5e898e"
+      },
+      {
+        "module": "MettapediaFourColor.FiveStarBatchAudit",
+        "source_sha256": "85c81976394d3ab11946fcbfef9d5032d30df2c2b97799586fb28b767e431b5d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.529,
+        "olean_bytes": 2600,
+        "olean_sha256": "0af679797ab369fb39a27aa9e52267d9dd029f57890f906297168e289bf4064f"
+      }
+    ]
+  },
+  "audit": {
+    "roots": 23,
+    "declarations": 5831,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "original_configuration_certificates": 0,
+    "completed_four_colour_theorem": false
+  },
+  "complete_assembly_ledger": {
+    "coverage_entries": 633,
+    "original_certificates_retained": 533,
+    "discharging_rules": 32,
+    "new_removals_credited": 0
+  },
+  "replay_script_sha256": "c257023c5ecb02d7fb04d31dd53343c9244f02c8a4071c52d74cd662c3f954a8"
+}
