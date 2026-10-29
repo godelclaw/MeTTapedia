@@ -302,6 +302,16 @@ The analytic construction retains internally generated pressure; it
 supplies one finite event, not an arbitrary-history payment or an
 unbounded renewal sequence.
 
+The [nonlinear-reference audit](labs/README.md#a-regular-nonlinear-reference-leaves-a-growing-self-stretching-remainder)
+tests [Miller's globally regular strain--vorticity model](https://arxiv.org/html/2407.02691v2)
+as an original-data reference. The mixed terms have finite original
+payments, as in the existing reference calculation. However, the actual
+NS difference from this model generates positive self-stretching that
+diffusion alone need not pay. The absolute estimate still needs a critical
+time norm beyond the kinetic-energy allowance. Changing to this regular
+reference supplies no new critical gain; its regularity is not transferred
+to the full fluid.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial

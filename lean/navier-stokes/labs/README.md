@@ -92591,3 +92591,165 @@ remain available to such an estimate.
 ~~~sh
 python3 lean/navier-stokes/labs/record_pressure_reactivation.py
 ~~~
+
+## A regular nonlinear reference leaves a growing self-stretching remainder
+
+[`miller_reference_payment.py`](miller_reference_payment.py) audits a
+nonlinear alternative to an original heat reference. It reuses
+[Miller's strain--vorticity model and orthogonality](https://arxiv.org/html/2407.02691v2),
+Theorems 1.2--1.3. The model is globally regular and has the same
+instantaneous enstrophy-growth law as NS. Its regularity does not imply
+regularity of an actual NS solution sharing its initial data. The
+comparison below identifies an original payment and the exact remaining
+term; an actual-history test refutes the free price of that term.
+The PDE and functional estimates are analytic, not new Lean certificates.
+
+**The full physical split.** On R3 or the mean-zero normalized period-2pi
+torus, put
+
+~~~text
+A=-Delta, N(a)=-P div(a tensor a),
+M(a)=A^(-1)N(curl a), R(a)=N(a)-M(a),
+g(a)=int curl(a).grad(a)curl(a).
+~~~
+
+Use the zero-mean inverse on the torus. Integration by parts and the
+curl/Lamb identity give, for every admitted smooth solenoidal field,
+
+~~~text
+<Aa,N(a)>=g(a)=<Aa,M(a)>,
+<A^2a,M(a)>=<curl curl a,N(curl a)>=0,
+<Aa,R(a)>=0.                                             (MR1)
+~~~
+
+In the middle identity, `N(curl a)=P[(curl a) cross (curl curl a)]`.
+Thus the entire physical remainder has zero instantaneous enstrophy
+work. It can still change the geometry controlling later production.
+No pressure projection or newly generated mode is deleted.
+
+Let the auxiliary reference solve `v_t=-nu Av+M(v)`, `v(0)=u0`.
+Its strain solves Miller's model, since
+`P_st T=symgrad[-2A^(-1)P div T]`. Its physical NS residual would be
+`-R(v)`; it is not identified with another unforced fluid solution.
+With `eta=curl v`, `Zv=||eta||2^2`, `Pv=||grad eta||2^2`, MR1 gives
+
+~~~text
+Zv'+2nu Pv=2g(v),   Pv'+2nu||Delta eta||2^2=0.             (MR2)
+~~~
+
+**All reference constants can be chosen from original data.** Fix `H>0`
+and `nu>0`. Let `E0,Z0,P0` be the original kinetic energy, enstrophy
+and palinstrophy. Fixed domain Sobolev and Agmon constants give
+
+~~~text
+Zstar=[Z0^(1/4)+(Cg/2)P0^(3/4)H]^4 >= Zv(t),
+int_0^H ||eta||infty <= CA P0^(1/2)H^(3/4)/(2nu)^(1/4)=Istar,
+||eta(t)||H4 <= ||curl u0||H4 exp(C4 Istar)=Kstar.           (MR3)
+~~~
+
+The first bound uses `|g(v)|<=Cg Zv^(3/4)Pv^(3/4)` and `Pv<=P0`.
+The second uses the two-norm Agmon inequality
+`||eta||infty<=CA||grad eta||2^(1/2)||Delta eta||2^(1/2)` and MR2.
+It does not assume the false endpoint embedding `H^(3/2)->Linfty`.
+For the third, the model curl equation has the order-zero multiplier
+`-curl A^(-1)div` applied to `eta tensor eta`; the tame H4 product
+estimate and Gronwall apply. Embedding and the curl reconstruction
+therefore give finite original bounds `K1,K3,KO` for
+`||grad v||op,infty`, `||grad Av||op,infty`, `||eta||infty`, respectively.
+
+These estimates also give the periodic model continuation argument.
+On R3 its velocity remains L2: the divergence factor and HLS give
+`||M(v)||2<=C||eta||_(12/5)^2<=C Zv^(3/4)Pv^(1/4)`, whose time integral
+is bounded by MR3. Thus no arbitrary L2 inverse-Laplacian assumption at
+frequency zero or unknown future NS supremum defines these constants.
+Zero palinstrophy is the zero datum in the stated fixed-mean classes.
+
+**The complete comparison bill.** Let `u` be any actual smooth unforced
+NS prefix with this datum and `S<=H`. Use the same reference on every
+prefix. Set `w=u-v`, `zeta=curl w`, `Y=||zeta||2^2`,
+`Pw=||grad zeta||2^2` and `omega=curl u`. Then `w(0)=0` and
+
+~~~text
+(1/2)Y'+nu Pw=g(w)+C(v,w)+I(v,u),
+C=int partial_j w_i(eta_i zeta_j+zeta_i eta_j),
+I=<Aw,R(u)>=-<Av,R(u)>
+ =-int partial_j Av_i u_i u_j+int partial_j v_i omega_i omega_j.
+                                                               (MR4)
+~~~
+
+The full remainder transfers to the reference through its exact MR1
+orthogonality. Actual unforced energy gives the original payments
+
+~~~text
+int_0^S Y <= E0/nu+2H Zstar,
+int_0^S |I| <= E0 H K3+E0 K1/(2nu),
+int_0^S |C| <= 2KO(E0/nu+2H Zstar).
+Bref=E0 H K3+E0 K1/(2nu)+2KO(E0/nu+2H Zstar),
+(1/2)Y(S)+nu int_0^S Pw <= Bref+int_0^S g(w).             (MR5)
+~~~
+
+This is an instance of the existing
+[mixed-reference payment](#every-mixed-reference-contribution-has-a-full-original-price).
+It has no amplitude or reference-sector smallness assumption. It supplies
+no new critical gain. One original `Bself` with
+`int g(w)<=theta nu int Pw+Bself`, `theta<1`, would give
+`Z_u<=4(Bref+Bself)+2Zstar` and feed the unchanged two-domain order-one
+consumers. Such an arbitrary-history `Bself` has not been proved.
+
+**The generated self-term has no free diffusion price.** Reuse
+`U=(sin y,sin z,sin x)` and `a=U+N(U)/4` on the torus.
+For the actual NS and model solutions from the same datum,
+`w(0)=0`, `w_t(0)=R(a)`, independently of viscosity. Complete exact
+sources give
+
+~~~text
+N(a):54 modes, M(a):66 modes, R(a):66 modes,
+g(R(a))=249871/1536000>0,  Pal(R(a))=9493/1280>0.          (MR6)
+~~~
+
+The NS pressure is canonical. No finite-mode closure is imposed on
+either later evolution. The actual NS/Euler local theory and the
+order-zero model curl equation give a common smooth interval for small
+viscosities `mu>=0`, with uniform initial jets. Thus
+
+~~~text
+w_mu(t)=tR(a)+O(t^2),
+g(w_mu(t))=t^3 g(R(a))+O(t^4),
+Pal(w_mu(t))=t^2 Pal(R(a))+O(t^3).
+~~~
+
+Choose a sufficiently small fixed `h>0`. Uniform remainder bounds give
+`int_0^h g(w_mu)>=g(R(a))h^4/8` and
+`mu int_0^h Pal(w_mu)<=2mu Pal(R(a))h^3/3`. Whenever
+
+~~~text
+0<mu<min(mu0,(249871/60755200)h),
+int_0^h g(w_mu) > mu int_0^h Pal(w_mu).                  (MR7)
+~~~
+
+Here `mu0>0` bounds the preceding uniform local family. For any prescribed
+physical viscosity `nu>0`, scale both solutions by
+`u_phys(t)=Aamp u_mu(Aamp t)`, `v_phys(t)=Aamp v_mu(Aamp t)`,
+`Aamp=nu/mu`. Both integrated quantities acquire the same positive
+square factor. This refutes the zero-allowance self-price, even with
+the actual generated difference and full viscosity. The actual full
+fluid also has increasing enstrophy initially when `Aamp>9nu`.
+The interval argument is analytic; no numerical range for `h` is certified.
+
+Here `w` is a derived difference, not an asserted NS solution by itself.
+MR7 does not refute a finite original `Bself` or `B_phys`; the mixed bank
+can be very large and may cover this finite prepared episode.
+
+**Decision on the comparison.** The classical absolute estimate is
+`g(w)<=nu Pw/2+[27Cg^4/(32nu^3)]Y^3`. The energy payment in MR5 controls
+`int Y`; Gronwall of this cubic comparison needs `int Y^2`, which is
+critical under whole-space NS scaling. Choosing the regular nonlinear
+reference has not supplied that additional power. Fixed-torus doubling retains the complete actual
+NS equation. The model's global regularity and zero enstrophy work of
+`R` therefore do not close the physical history estimate. This reference
+change is not adopted as an arbitrary-data closure mechanism, and no
+new model formalization or continuation adapter follows from the audit.
+
+~~~sh
+python3 lean/navier-stokes/labs/miller_reference_payment.py
+~~~
