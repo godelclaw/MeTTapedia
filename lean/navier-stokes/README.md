@@ -347,6 +347,16 @@ paid by the decaying parent. This rules out automatic monotonicity.
 The general original-data recharge bound remains open, and no new
 Lean continuation theorem or arbitrary-data regularity is claimed.
 
+The [joint heat-return calculation](labs/README.md#the-critical-heat-return-retains-joint-geometric-and-covariance-work)
+pays the complete nonlinear return at heat ages above any fixed positive
+cutoff from the original energy, on arbitrary smooth unforced flows in
+both domains. The fine return remains unpaid. A raw angular amplification
+term cancels, but resolved strain gradients and the exact Gaussian
+covariance remain. An actual coupled datum has positive covariance
+production of the directional cost at one heat age while its enstrophy
+grows with positive viscosity; covariance positivity gives no free sign.
+The estimates are analytic, with exact source and scalar checks.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial
