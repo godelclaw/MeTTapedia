@@ -2737,7 +2737,7 @@ globally nonnegative completion; the global action majorant has coefficient
 `completion_wilson` reproduces the full Wilson starting action exactly,
 for every torus and every real coupling. The nonzero one-cycle calibration
 has second derivative `beta*norm(A)^2`. `completion_actual_normalizer`
-also identifies the retained sixteen-path normalizer interaction with
+also identifies the leading sixteen-path normalizer interaction with
 `C(i,j)=(3/512)*(16*delta(i,j)-1)`, at every fine field. This centering
 matrix permits common-endpoint open paths and both endpoint gauge frames;
 its completion is the positive loop sum already retained by
@@ -2748,6 +2748,33 @@ generated log density, prove positivity of its individual coefficient
 matrices, bound the actual conditional score variance, or establish a
 running-coupling step. These remain analytic obligations for the actual
 generated measure.
+
+[WilsonFiniteKernelExtraction.lean](WilsonFiniteKernelExtraction.lean)
+retains the exact finite-parameter coefficient
+`lambda_s = s*(1-radialMean s 1)`. For `s>=0` it lies in `[0,8]` and differs from its
+asymptotic value `3/2` by at most `64/s` for positive `s`. Its actual loop
+coefficient is `lambda_s/512`, and its centering completion uses
+`lambda_s/256`. The unchanged normalized Haar kernel factors exactly into
+its vacuum, Gaussian constraint, retained completion and smooth remainder.
+
+For `1/2 <= r <= 1`, the remainder satisfies
+`abs(R_s(r)) <= (s/2+424)*(1-r)^2`. It has zero value, first and second
+responses along actual C² fine-link curves at unit-center fields. Exact
+unitary tangent cancellation bounds radial speed by path dispersion.
+Consequently the complete one-step remainder has second variation at most
+`4210688*(s+424)*epsilon*sum_e norm(A_e)^2` on link geodesics whenever all
+fine plaquette potentials are at most `0 <= epsilon <= 1/4096`. The constants
+precede volume, fields and frames; every path acceleration contact remains.
+
+With `s=4*beta_start`, `beta>=1` and `0<=beta_start<=2*beta`, the per-kernel
+thermal value bound is `1795162112*p^4/beta`. The beta-normalized one-step
+second-response coefficient is at most `1819017216*p^2/beta`, on the stated
+regular set. For `s>848`, actual nonzero fields exist inside every positive
+regular radius. The negative quartic constraint term is retained; its sign alone
+is not an instability test. Third and fourth radial derivatives inherit
+the existing Haar bounds. Full ordered higher link responses, generated
+priors, chart and regional normalizers, and source-weighted bad regions
+remain application obligations.
 
 [WilsonCycleResponse.lean](WilsonCycleResponse.lean) proves the ordered
 cycle-response part of the regular dictionary. Diagonal SU(2) adjoint
