@@ -1,0 +1,250 @@
+{
+  "status": "EXACT_NATIVE_FACIAL_STRIP_CONSTRUCTION_REPLAY",
+  "consumers": [
+    {
+      "consumer": "straight",
+      "vertices": 15,
+      "darts": 78,
+      "starting_edge": [
+        13,
+        12
+      ],
+      "exact_core": [
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "construction": [
+        {
+          "vertex": 10,
+          "corner": [
+            13,
+            12
+          ],
+          "degree": 6,
+          "turn_left": false,
+          "old_frontier": [
+            13,
+            12
+          ],
+          "new_core_neighbours": [
+            12,
+            13
+          ]
+        },
+        {
+          "vertex": 11,
+          "corner": [
+            10,
+            12
+          ],
+          "degree": 6,
+          "turn_left": true,
+          "old_frontier": [
+            10,
+            12
+          ],
+          "new_core_neighbours": [
+            10,
+            12
+          ]
+        },
+        {
+          "vertex": 9,
+          "corner": [
+            10,
+            11
+          ],
+          "degree": 5,
+          "turn_left": false,
+          "old_frontier": [
+            10,
+            11
+          ],
+          "new_core_neighbours": [
+            10,
+            11
+          ]
+        }
+      ],
+      "final_frontier": [
+        9,
+        11
+      ],
+      "maximum_hole_exchanges": 3,
+      "maximum_actual_component_switches": 4
+    },
+    {
+      "consumer": "bent",
+      "vertices": 17,
+      "darts": 90,
+      "starting_edge": [
+        15,
+        14
+      ],
+      "exact_core": [
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "construction": [
+        {
+          "vertex": 11,
+          "corner": [
+            15,
+            14
+          ],
+          "degree": 6,
+          "turn_left": false,
+          "old_frontier": [
+            15,
+            14
+          ],
+          "new_core_neighbours": [
+            14,
+            15
+          ]
+        },
+        {
+          "vertex": 13,
+          "corner": [
+            11,
+            14
+          ],
+          "degree": 6,
+          "turn_left": true,
+          "old_frontier": [
+            11,
+            14
+          ],
+          "new_core_neighbours": [
+            11,
+            14
+          ]
+        },
+        {
+          "vertex": 12,
+          "corner": [
+            11,
+            13
+          ],
+          "degree": 6,
+          "turn_left": true,
+          "old_frontier": [
+            11,
+            13
+          ],
+          "new_core_neighbours": [
+            11,
+            13
+          ]
+        },
+        {
+          "vertex": 10,
+          "corner": [
+            11,
+            12
+          ],
+          "degree": 5,
+          "turn_left": false,
+          "old_frontier": [
+            11,
+            12
+          ],
+          "new_core_neighbours": [
+            11,
+            12
+          ]
+        }
+      ],
+      "final_frontier": [
+        10,
+        12
+      ],
+      "maximum_hole_exchanges": 4,
+      "maximum_actual_component_switches": 5
+    }
+  ],
+  "source_sha256": {
+    "FacialStripRouting": "391bf9bb80612e0a567c7ae986ebcbd3b27e393a15f588368533858dfa8997e9",
+    "FacialStripRerooting": "0546bc732b1d296bbf694f9321d14b2ae3b5daf8525c8c17b218e425afeea478",
+    "FacialStripRoutingExamples": "0b8866d47e7687b25ae9e7f8f7973bb87aeb89f3cab5ef5130d492cf92810385",
+    "FacialStripRoutingAudit": "5acc0335c45fce55abbe174613b4b9868e23a43e2870c4bfd0b94e5dcdc55e54"
+  },
+  "original_certificates_removed": 0,
+  "uniform_finishing_claimed": false,
+  "scope": "An arbitrary-length actual facial triangle constructor supplies complete-star geometry and whole-field routing to its initial edge. Two native constructions are replayed. Finishing, global occurrence supply and strict dart reduction are separate obligations.",
+  "kernel": {
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "compiler_options": [
+      "-Dpp.unicode.fun=true",
+      "-DautoImplicit=false",
+      "-DrelaxedAutoImplicit=false",
+      "-Dweak.linter.mathlibStandardSet=true",
+      "-DmaxSynthPendingDepth=3"
+    ],
+    "native_code_generation": false,
+    "completed": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.FacialStripRouting",
+        "source_sha256": "391bf9bb80612e0a567c7ae986ebcbd3b27e393a15f588368533858dfa8997e9",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.118,
+        "olean_bytes": 557672,
+        "olean_sha256": "f1b5ddce49b1b2a4803cb24e6c03558bcacd4bb3704f50a9f62612c7c337a0b2"
+      },
+      {
+        "module": "MettapediaFourColor.FacialStripRerooting",
+        "source_sha256": "0546bc732b1d296bbf694f9321d14b2ae3b5daf8525c8c17b218e425afeea478",
+        "exit_code": 0,
+        "frontend_wall_seconds": 10.985,
+        "olean_bytes": 305896,
+        "olean_sha256": "fc3f6506244b2f3ee7f2380123dba371ff1b1a00d41ce84b91e7da39a4ff2bd2"
+      },
+      {
+        "module": "MettapediaFourColor.FacialStripRoutingExamples",
+        "source_sha256": "0b8866d47e7687b25ae9e7f8f7973bb87aeb89f3cab5ef5130d492cf92810385",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.003,
+        "olean_bytes": 254192,
+        "olean_sha256": "0fd2a7b40275fff1ea4f2ec75e64b4439344e5e446bc6e79e6b8638cad947968"
+      },
+      {
+        "module": "MettapediaFourColor.FacialStripRoutingAudit",
+        "source_sha256": "5acc0335c45fce55abbe174613b4b9868e23a43e2870c4bfd0b94e5dcdc55e54",
+        "exit_code": 0,
+        "frontend_wall_seconds": 11.805,
+        "olean_bytes": 2608,
+        "olean_sha256": "d32a9dda61b10380af62f4f310446cdce16e936f24e65f845a1b414eb2fb3936"
+      }
+    ]
+  },
+  "audit": {
+    "roots": 25,
+    "standard_axioms_only": true,
+    "original_repair_dependencies": 0,
+    "completed_theorem_dependencies": 0,
+    "hand_supplied_star_consumers": 0,
+    "declarations": 20571
+  },
+  "construction_law": {
+    "triangle_steps": "arbitrary natural number",
+    "turns": "either frontier edge after each fresh actual facial triangle",
+    "required_degrees": "each added vertex has degree five or six; both starting endpoints also have degree five or six for opposite-end routing",
+    "complete_cyclic_stars": "recovered uniformly from a dart, actual degree and vertexwise cyclicity",
+    "core_adjacency": "every added vertex has precisely its two frontier neighbours in the previous core",
+    "hole_exchanges_bound": "t",
+    "component_switches_bound": "t+1",
+    "same_whole_fields": true,
+    "both_routing_directions": true,
+    "finishing_proved": false,
+    "strict_actual_dart_descent_proved": false
+  },
+  "new_colouring_tables": 0
+}

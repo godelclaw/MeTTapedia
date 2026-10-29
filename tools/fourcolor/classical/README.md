@@ -8354,3 +8354,48 @@ python3 tools/fourcolor/classical/replay_family.py \
   --library-output lean/fourcolor-classical/.lake/build/lib/lean \
   --modules StripCoreColourObstruction StripCoreColourObstructionAudit
 ```
+
+## Facial construction supplies routing to either strip end
+
+The [strip constructor](../../../lean/fourcolor-classical/MettapediaFourColor/FacialStripRouting.lean)
+starts from an actual edge and attaches fresh facial triangles. Each new
+vertex has degree five or six and precisely the two frontier neighbours
+in the previous core. Either new edge may become the next frontier.
+Rotation and actual degree recover its complete cyclic star uniformly.
+
+For any construction length `t`, every proper one-hole field on its core
+either finishes or reaches the starting edge. When both starting vertices
+also have degree five or six, the
+[rerooting induction](../../../lean/fourcolor-classical/MettapediaFourColor/FacialStripRerooting.lean)
+also supplies routing to the final frontier. Each direction uses at most
+`t` hole exchanges and `t+1` actual component switches. Every retained value
+comes from the same prepared whole field. The theorem admits fields after
+further preparations; repeated rerouting has no proved total finishing bound.
+
+The [native consumers](../../../lean/fourcolor-classical/MettapediaFourColor/FacialStripRoutingExamples.lean)
+use the existing straight and bent spheres, with terminal edges
+`13--12` / `9--11` and `15--14` / `10--12`, respectively. Their faces,
+freshness, exact core adjacencies and actual degrees supply the construction.
+
+The [audit](../../../lean/fourcolor-classical/MettapediaFourColor/FacialStripRoutingAudit.lean)
+checks 25 roots and 20,571 declarations, with only standard axioms and no
+original repair certificates, completed theorem or earlier hand-supplied
+routing stars. The [receipt](facial-strip-routing-measurements.json) records
+four fresh kernel builds and an independent geometric replay.
+
+This closes geometric routing supply for the stated actual constructions.
+Finishing, global occurrence supply and strict actual dart reduction remain
+separate obligations. No new family oracle or certificate removal is claimed;
+the complete assembly remains **633 / 533 / 32**.
+
+```sh
+python3 tools/fourcolor/classical/audit_facial_strip_routing.py
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --reference-artifacts "$FOURCOLOR_REFERENCE_ARTIFACTS" \
+  --package lean/fourcolor-classical \
+  --output lean/fourcolor-classical/.lake/facial-strip-routing \
+  --library-output lean/fourcolor-classical/.lake/build/lib/lean \
+  --modules FacialStripRouting FacialStripRerooting \
+    FacialStripRoutingExamples FacialStripRoutingAudit
+```
