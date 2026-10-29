@@ -3863,6 +3863,26 @@ extends the soft-history estimate to compatible unitary background phases.
 Squared link mass contracts by `1/4`, so the final curvature of the sum of
 propagated errors is at most `32` times the total mismatch squared mass. The coefficient
 `alpha/(alpha+32)` precedes volume, depth and flat holonomy.
+[WilsonFlatKineticComparison.lean](WilsonFlatKineticComparison.lean)
+proves the geometric quadratic comparison at arbitrary compatible flat
+SU(2) backgrounds, including inhomogeneous and noncentral fields. The
+actual deterministic polar center contracts curvature energy with
+coefficient one. Its derivative is the canonical transported average plus
+an explicit coarse gauge gradient. The canonical average contracts counting
+squared mass by `1/4` and maps fine gauge gradients to coarse ones.
+Gauge compensation retains every actual mismatch; its propagated
+curvature cost is at most `32` times their total squared mass. Thus
+`alpha/(alpha+32)` times the coarse curvature is bounded by the finest
+curvature plus `alpha` times every mismatch, before volume, depth and flat
+background. The coefficient is `1/9` at `alpha=4`. The existing rooted
+reference family instantiates these hypotheses over every flat retained
+field. The soft-penalty and one-step classical Wilson Hessians are
+identified exactly; the quadratic Taylor coefficient is half the Hessian.
+These statements do not identify the complete generated kinetic/winding
+tensor, prove a curved or spatially weighted reserve, or pay nonlinear
+source normalizers and bad regions. The matrix dictionary below retains
+its stated Cartan hypotheses.
+
 [SU2WilsonAveragedStiffness.lean](SU2WilsonAveragedStiffness.lean)
 constructs stationary histories in the actual free coordinates and applies
 that estimate to the exact generated Schur forms. The generated link form
