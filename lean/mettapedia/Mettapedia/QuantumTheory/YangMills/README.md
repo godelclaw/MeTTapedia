@@ -3878,10 +3878,29 @@ background. The coefficient is `1/9` at `alpha=4`. The existing rooted
 reference family instantiates these hypotheses over every flat retained
 field. The soft-penalty and one-step classical Wilson Hessians are
 identified exactly; the quadratic Taylor coefficient is half the Hessian.
-These statements do not identify the complete generated kinetic/winding
-tensor, prove a curved or spatially weighted reserve, or pay nonlinear
-source normalizers and bad regions. The matrix dictionary below retains
-its stated Cartan hypotheses.
+The geometric history comparison is instantiated with exact rooted Gaussian
+elimination below. Curved or spatially weighted reserves and nonlinear
+source normalizers and bad regions remain separate.
+
+[WilsonFlatKineticElimination.lean](WilsonFlatKineticElimination.lean)
+constructs the complete real row map of the actual rooted joint Hessian,
+with all three physical colors and every intermediate mismatch. The true
+normalized-kernel cost has half its squared norm as its pointwise thermal
+tangent at every flat retained field. Exact Gaussian elimination uses
+[HilbertQuadraticElimination.lean](../../Analysis/HilbertQuadraticElimination.lean)
+and retains the full background-dependent Haar tangent partition. The
+resulting Schur cost is at least `alpha/(2*(alpha+32))` times the coarse
+covariant curvature, before volume, depth and flat background. For
+`alpha >= 4`, the coefficient is `1/18`. The next physical soft-block
+tangent gives a root-coordinate gap of `4 * uniformConditionalRate 4`;
+any selected leading plaquette-curvature tilt with `0 <= t <= 1/64`
+retains `2 * uniformConditionalRate 4`. No Cartan classification or
+identity-background determinant substitution is used. These are leading
+Gaussian bounds and a pointwise joint-cost limit. Uniform marginal
+Laplace errors, finite-beta generated curvature, fixed spatial weights,
+nonlinear source moments and normalized bad-region estimates remain open.
+The fractions are stiffness lower bounds, not an RG contraction gain.
+The explicit matrix dictionary below retains its stated Cartan hypotheses.
 
 [SU2WilsonAveragedStiffness.lean](SU2WilsonAveragedStiffness.lean)
 constructs stationary histories in the actual free coordinates and applies
