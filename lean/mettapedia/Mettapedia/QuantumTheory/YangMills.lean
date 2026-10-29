@@ -88,6 +88,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCumulantVariance
 import Mettapedia.QuantumTheory.YangMills.WilsonHaarColor
 import Mettapedia.QuantumTheory.YangMills.WilsonAveragedSmallLarge
 import Mettapedia.ProbabilityTheory.RegulatedPotentialStability
+import Mettapedia.ProbabilityTheory.GibbsSpatialComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonCoherentConcentration
 import Mettapedia.Analysis.CurvatureDuality
 import Mettapedia.QuantumTheory.YangMills.WilsonPhysicalConvexity

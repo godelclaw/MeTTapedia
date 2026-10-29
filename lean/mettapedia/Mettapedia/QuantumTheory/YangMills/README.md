@@ -2330,6 +2330,37 @@ The actual nonlinear generated remainder, noncentral flat-background
 matching, regional reference normalizers and sourced bad-region interfaces
 still have to be paid under the actual generated Haar law.
 
+The probability modules
+[GibbsInfluence.lean](../../ProbabilityTheory/GibbsInfluence.lean) and
+[GibbsSpatialComparison.lean](../../ProbabilityTheory/GibbsSpatialComparison.lean)
+provide a nonlinear local-source comparison tool. For the actual normalized
+density `exp(-H)` on a product of three-dimensional balls, strong convexity
+`c>0` and the weighted mixed-Hessian condition
+`sum_i exp(eta*dist(i,j))*M(i,j)/c <= kappa < 1` imply
+
+```
+abs(Cov(F,G)) <= sum(i,j) exp(-eta*dist(i,j))*L_F(i)*L_G(j)/(c*(1-kappa)).
+```
+
+The marks have C² regularity and block derivative budgets `L_F,L_G`;
+the Hamiltonian is C³ and the bounds hold on the doubled chart. Every
+pair is included. Random single-site conditioning retains the score
+covariance, and its number-of-sites factor cancels when the exact covariance
+decrements are summed. No finite interaction range is assumed.
+For `H+s*R-t*F`, the same hypotheses throughout `0<=s,t<=1` give
+`sourceCost_perturbation_le`: if every block derivative of the extensive
+remainder `R` is at most `epsilon`, the difference between the normalized
+logarithmic source costs is at most
+`epsilon*V_eta*sum_i L_F(i)/(c*(1-kappa))`.
+Here `V_eta` is a volume-independent exponential counting bound.
+
+This does not yet instantiate the frozen generated Wilson contract.
+The full sourced Gaussian form and its moving minimum must stay in the
+reference. Its coordinate transformation, the regular integration domain,
+noncentral flat backgrounds, regional normalizers and sourced bad-region
+activities still need comparison under the actual conditional Haar law.
+Strong convexity of the full forward Wilson prior is not assumed.
+
 [WilsonActivityBoundary.lean](WilsonActivityBoundary.lean) tests regional
 normalization in the actual original Wilson law on the side-eight torus.
 All links except `(0,0)` are fixed in a period-four Cartan profile. Its

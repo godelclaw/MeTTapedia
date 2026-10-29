@@ -55,6 +55,8 @@ being a slogan and becomes a checked theorem.
 | Gaussian stationary lifts | `GaussianQuadraticElimination.lean` | exact stationary Schur costs, coercivity and inverse-form bounds; external gauge zero modes are retained |
 | Finite-row Gaussian sources | `GaussianQuadraticSources.lean` | exact real and complex quadratic source integrals, entropy by source-row count, attained moving minima and their equality to differences of coarse Schur forms; no ambient counting-metric gap |
 | Spatial Gaussian sources | `GaussianQuadraticSourceLocality.lean` | weighted rectangular products, exact Woodbury source-space factorization and spatial coefficient budgets for the produced Schur interaction, including diagonal terms |
+| Differential Gibbs influences | `GibbsInfluence.lean` | exact normalized single-site score covariance, mixed-Hessian influence bounds, finite update iteration and covariance decrements on products of three-dimensional balls |
+| Spatial Gibbs comparison | `GibbsSpatialComparison.lean` | volume-independent covariance bounds from exponentially weighted Hessian smallness and normalized local-source comparison under an extensive nonlinear perturbation |
 | Spatial inverse bounds | `FiniteRangeResolvent.lean` | finite propagation and geometric or exponential inverse decay from actual quadratic bounds, in the Euclidean operator norm; no volume factor |
 | Local Gaussian entropy | `FiniteRangeLogDet.lean` | explicit operator-norm logarithm remainders, finite propagation, log-determinant trace approximations and exponential matrix-logarithm decay; Euclidean operator norm |
 | Event conditioning | `ConditionalMoments.lean` | exact expectation and covariance decompositions, with original event probabilities and conditional-mean terms, including null events |
@@ -86,6 +88,23 @@ majorant; a chart sup norm specifies the domain. The same curvature constant
 survives finite-dimensional integration and the product-ball barrier limit.
 These two probability modules have an exhaustive declaration audit allowing
 only `propext`, `Classical.choice` and `Quot.sound`.
+
+`GibbsSpatialComparison.covariance_spatial_le` assumes a C³ Hamiltonian
+with Euclidean Hessian at least `c>0` on the doubled chart. A nonnegative
+mixed-block Hessian majorant `M` must satisfy
+`sum_i exp(eta*dist(i,j))*M(i,j)/c <= kappa < 1` for every `j`.
+For C² marks with derivative budgets `L` and `K`, the covariance is bounded
+by `sum(i,j) exp(-eta*dist(i,j))*L(i)*K(j)/(c*(1-kappa))`.
+The constants carry no number-of-sites factor. Diagonal and nearby pairs
+are included; no finite-range assumption is imposed.
+
+For `H+s*R-t*F`, `0<=s,t<=1`, the same hypotheses at every interpolation
+point give `sourceCost_perturbation_le`. If each block derivative of `R`
+is at most `epsilon`, the change in `log E exp(F)` is at most
+`epsilon*V_eta*sum_i L(i)/(c*(1-kappa))`, where `V_eta` bounds the spatial
+exponential volume. All four partition functions are normalized in the
+same volume. Establishing the weighted smallness and the integration domain
+for a particular generated Gibbs law remains an application obligation.
 
 The `Hypercube/` and `HigherOrderProbability/` subtrees report their own status in
 their own READMEs; both are `sorry`-free as of this writing.
