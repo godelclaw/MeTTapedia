@@ -2,7 +2,8 @@
 """Replay whole-field batch transport on the existing strip and fan spheres.
 
 Lean supplies the graph-uniform identity and the facial five-star bound.
-This independent replay checks every batch of one pair in two saved fields,
+This independent replay checks every batch for pairs containing the moved
+colour in two saved fields,
 and retains the degree-six two-correction example as a negative control.
 """
 
@@ -136,6 +137,7 @@ def main():
     assert sum(c['nonempty_single_corrections'] for c in controls) == 10
     names = ['HoleBatchTransport', 'FiveStarBatchExamples', 'FiveStarBatchAudit']
     result = dict(status='EXACT_FACIAL_FIVE_BATCH_TRANSPORT_REPLAY', controls=controls,
+                  pair_scope='Pairs containing the colour moved into the old hole.',
                   degree_six_negative_control=dict(correction_components=count, witness=witness),
                   all_source_batches_saturated=True, all_hole_moves_valid=True,
                   all_final_whole_fields_equal=True,

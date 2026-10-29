@@ -378,5 +378,6 @@
     "discharging_rules": 32,
     "new_removals_credited": 0
   },
-  "replay_script_sha256": "c257023c5ecb02d7fb04d31dd53343c9244f02c8a4071c52d74cd662c3f954a8"
+  "replay_script_sha256": "67ea5304f6bcfe031492250a80a17f2e110bfdfe8a07be2c6db11f802dbf0d47",
+  "pair_scope": "Pairs containing the colour moved into the old hole."
 }

@@ -2307,8 +2307,9 @@ and 11,432 declarations. The complete ledger remains **633 / 533 / 32**.
 ## A facial five-star permits at most one correction (29 October)
 
 [HoleBatchTransport](MettapediaFourColor/HoleBatchTransport.lean) proves a
-uniform identity for arbitrary batches of actual Kempe components across
-a valid unique-colour hole exchange. The source batch is constructed from
+uniform identity for arbitrary batches of actual Kempe components of a
+pair containing the moved colour, across a valid unique-colour hole
+exchange. The source batch is constructed from
 the target batch, and preserves the same exchange. A correction batch then
 gives exactly the target's complete partial field, including its exterior.
 Every batch has a history of ordinary component switches on a finite graph.
