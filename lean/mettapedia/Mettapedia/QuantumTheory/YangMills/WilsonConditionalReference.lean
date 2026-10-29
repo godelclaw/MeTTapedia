@@ -1,3 +1,4 @@
+import Mettapedia.ProbabilityTheory.ExponentialTiltEntropy
 import Mettapedia.QuantumTheory.YangMills.WilsonKineticCalibration
 import Mettapedia.QuantumTheory.YangMills.WilsonKineticLocality
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalSources
@@ -12,7 +13,9 @@ rooted field. Their jet cost is polynomial in their length and is paid
 by the same summable factor-kernel majorants as the rotation calculus.
 Constants precede volume, reference depth, retained background and chart
 point. This response dictionary alone is not a normalized source theorem
-or preservation of a generated interaction.
+or preservation of a generated interaction. The actual inserted source
+also has a volume-uniform affine-row Taylor estimate on a regular chart,
+with its background value and contact error retained.
 -/
 
 set_option autoImplicit false
@@ -1428,5 +1431,438 @@ lemma referenceEnergy_fderiv_bound (n j : ℕ) (V : Field n)
         (WilsonConditionalSources.selectedEnergy_fderiv_bound n V T B hB) wilsonReserve_pos.le)
         (pairEnergy_fderiv_bound n j V T B (fun i => (hB i).trans (by norm_num)))
     _ = _ := by unfold referenceFirstBudget;ring
+
+
+/-! ## Actual nonlinear inserted sources and their affine rows
+
+There are three quaternion-valued rows per selected plaquette, hence twelve
+real components at a general retained background. At an identity tangent
+the scalar components vanish; no such reduction is made here. The error
+constant is fixed before all volume, reference-index and background data.
+This is a regular-chart pointwise comparison, not a sourced Haar partition
+comparison or preservation theorem for a current generated interaction.
+-/
+
+theorem contDiff_row_rooted (n j : ℕ) (V : Field n)
+    (p : Plaquette 4 (doubleIndex n)) (b : Bool) :
+    ContDiff ℝ ω (fun A : Tangent n => row j (rootedChart n V A) p b) := by
+  unfold row
+  apply ContDiff.sum
+  intro y _
+  exact ContDiff.const_smul _ (contDiff_basedChord n V p.1 (y,p.2))
+
+theorem row_response_rooted (n j : ℕ) (V : Field n) (B : Tangent n)
+    (hB : ∀ i, ‖B i‖ ≤ 1) (p : Plaquette 4 (doubleIndex n)) (b : Bool) (k : ℕ) :
+    ‖iteratedFDeriv ℝ k (fun A : Tangent n => row j (rootedChart n V A) p b) B‖ ≤
+      3^k*WilsonKineticResponse.responseBudget k := by
+  unfold row
+  have hs (y : Site 4 (doubleIndex n)) : ContDiff ℝ ω (fun A : Tangent n =>
+      (if b then (factorKernel (doubleIndex n) j p.2.1.1 p.2.1.2 p.1 y).im
+        else (factorKernel (doubleIndex n) j p.2.1.1 p.2.1.2 p.1 y).re) •
+          WilsonKineticCompletion.chord (basedPlaquette (rootedChart n V A) p.1 (y,p.2))) :=
+    ContDiff.const_smul _ (contDiff_basedChord n V p.1 (y,p.2))
+  rw [iteratedFDeriv_fun_sum_apply (fun y _ => ((hs y).of_le (by simp)).contDiffAt)]
+  calc
+    _ ≤ ∑ y : Site 4 (doubleIndex n), ‖iteratedFDeriv ℝ k (fun A : Tangent n =>
+        (if b then (factorKernel (doubleIndex n) j p.2.1.1 p.2.1.2 p.1 y).im
+          else (factorKernel (doubleIndex n) j p.2.1.1 p.2.1.2 p.1 y).re) •
+            WilsonKineticCompletion.chord (basedPlaquette (rootedChart n V A) p.1 (y,p.2))) B‖ :=
+      norm_sum_le _ _
+    _ ≤ ∑ y : Site 4 (doubleIndex n),
+        Real.exp (WilsonKineticResponse.responseRate*dist (p.1,(0:Fin 4)) (y,(0:Fin 4)))*
+        ‖factorKernel (doubleIndex n) j p.2.1.1 p.2.1.2 p.1 y‖*
+        ‖iteratedFDeriv ℝ k (fun A : Tangent n => WilsonKineticCompletion.chord
+          (basedPlaquette (rootedChart n V A) p.1 (y,p.2))) B‖ := by
+      apply Finset.sum_le_sum
+      intro y _
+      rw [iteratedFDeriv_const_smul_apply'
+        ((contDiff_basedChord n V p.1 (y,p.2)).of_le (by simp)).contDiffAt,
+        norm_smul,Real.norm_eq_abs]
+      apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+      have hc : |if b then (factorKernel (doubleIndex n) j p.2.1.1 p.2.1.2 p.1 y).im
+          else (factorKernel (doubleIndex n) j p.2.1.1 p.2.1.2 p.1 y).re| ≤
+          ‖factorKernel (doubleIndex n) j p.2.1.1 p.2.1.2 p.1 y‖ := by
+        cases b
+        · exact Complex.abs_re_le_norm _
+        · exact Complex.abs_im_le_norm _
+      have he : 1 ≤ Real.exp (WilsonKineticResponse.responseRate*
+          dist (p.1,(0:Fin 4)) (y,(0:Fin 4))) :=
+        Real.one_le_exp (mul_nonneg WilsonKineticResponse.responseRate_pos.le dist_nonneg)
+      exact hc.trans (le_mul_of_one_le_left (norm_nonneg _) he)
+    _ ≤ _ := weighted_basedChord_response n j V B hB p k
+
+theorem row_reference_bound (n j : ℕ) (V : Field n) {θ : ℝ} (hθ : 0 ≤ θ)
+    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i)))-1‖ ≤ θ)
+    (p : Plaquette 4 (doubleIndex n)) (b : Bool) :
+    ‖row j (rootedChart n V 0) p b‖ ≤ WilsonKineticResponse.responseBudget 0/2*θ := by
+  have hc (y : Site 4 (doubleIndex n)) :
+      |if b then (factorKernel (doubleIndex n) j p.2.1.1 p.2.1.2 p.1 y).im
+        else (factorKernel (doubleIndex n) j p.2.1.1 p.2.1.2 p.1 y).re| ≤
+        ‖factorKernel (doubleIndex n) j p.2.1.1 p.2.1.2 p.1 y‖ := by
+    cases b
+    · exact Complex.abs_re_le_norm _
+    · exact Complex.abs_im_le_norm _
+  have hsum : (∑ y : Site 4 (doubleIndex n),
+      ‖factorKernel (doubleIndex n) j p.2.1.1 p.2.1.2 p.1 y‖) ≤
+      WilsonKineticResponse.responseBudget 0/2 := by
+    apply le_trans _ (WilsonKineticResponse.factorKernel_connector_budget
+      (doubleIndex n) j p.2.1.1 p.2.1.2 p.1 0)
+    apply Finset.sum_le_sum
+    intro y _
+    simp only [pow_zero,mul_one]
+    exact le_mul_of_one_le_left (norm_nonneg _)
+      (Real.one_le_exp (mul_nonneg WilsonKineticResponse.responseRate_pos.le dist_nonneg))
+  calc
+    _ ≤ ∑ y : Site 4 (doubleIndex n),
+      ‖(if b then (factorKernel (doubleIndex n) j p.2.1.1 p.2.1.2 p.1 y).im
+        else (factorKernel (doubleIndex n) j p.2.1.1 p.2.1.2 p.1 y).re) •
+        WilsonKineticCompletion.chord (basedPlaquette (rootedChart n V 0) p.1 (y,p.2))‖ := norm_sum_le _ _
+    _ ≤ ∑ y : Site 4 (doubleIndex n),
+      ‖factorKernel (doubleIndex n) j p.2.1.1 p.2.1.2 p.1 y‖*θ := by
+      apply Finset.sum_le_sum
+      intro y _
+      rw [norm_smul,Real.norm_eq_abs]
+      exact mul_le_mul (hc y) (basedChord_reference_bound n V hθ hV _ _)
+        (norm_nonneg _) (norm_nonneg _)
+    _ ≤ _ := by rw [←Finset.sum_mul]; exact mul_le_mul_of_nonneg_right hsum hθ
+
+/-- Three actual quaternion rows per plaquette: the square-root-weighted
+Wilson chord and the real and imaginary factor rows. Scalar components
+are not discarded at nonflat backgrounds. -/
+def sourceRow (n j : ℕ) (V : Field n) (p : Plaquette 4 (doubleIndex n))
+    (c : Option Bool) (A : Tangent n) : ℍ :=
+  match c with
+  | none => Real.sqrt wilsonReserve • WilsonKineticCompletion.chord
+      (basedPlaquette (rootedChart n V A) p.1 p)
+  | some b => row j (rootedChart n V A) p b
+
+/-- The genuine value and differential of the nonlinear source row at the
+retained rooted reference. The background offset remains explicit. -/
+def affineSourceRow (n j : ℕ) (V : Field n) (p : Plaquette 4 (doubleIndex n))
+    (c : Option Bool) (A : Tangent n) : ℍ :=
+  sourceRow n j V p c 0 + fderiv ℝ (sourceRow n j V p c) 0 A
+
+/-- The quadratic affine-row model for a selected positive-reference source.
+Its rows and linearization depend on the actual retained background. -/
+def affineSourceEnergy (n j : ℕ) (V : Field n)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (A : Tangent n) : ℝ :=
+  (1/2:ℝ)*∑ p∈T, ∑ c : Option Bool, ‖affineSourceRow n j V p c A‖^2
+
+/-- A fixed bound before volume, reference index, retained background and
+row. The rooted chart contributes at most three per ordered derivative. -/
+def sourceRowJetBudget : ℝ := 288+|WilsonKineticResponse.responseBudget 0|+
+  3*|WilsonKineticResponse.responseBudget 1|+9*|WilsonKineticResponse.responseBudget 2|
+
+lemma sourceRowJetBudget_pos : 0 < sourceRowJetBudget := by unfold sourceRowJetBudget; positivity
+
+lemma sqrt_wilsonReserve_le_one : Real.sqrt wilsonReserve ≤ 1 := by
+  apply Real.sqrt_le_one.mpr
+  norm_num [wilsonReserve]
+
+theorem contDiff_sourceRow (n j : ℕ) (V : Field n)
+    (p : Plaquette 4 (doubleIndex n)) (c : Option Bool) :
+    ContDiff ℝ ω (sourceRow n j V p c) := by
+  cases c with
+  | none => exact (contDiff_basedChord n V p.1 p).const_smul _
+  | some b => exact contDiff_row_rooted n j V p b
+
+/-- Exact nonlinear source decomposition, with the Wilson normalization
+one half times the squared quaternion chord. -/
+theorem referenceEnergy_eq_sourceRows (n j : ℕ) (V : Field n)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (A : Tangent n) :
+    referenceEnergy n j V T A = (1/2:ℝ)*∑ p∈T, ∑ c : Option Bool, ‖sourceRow n j V p c A‖^2 := by
+  unfold referenceEnergy energy
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro p _
+  have hc : ‖WilsonKineticCompletion.chord (basedPlaquette (rootedChart n V A) p.1 p)‖^2 =
+      2*potential (holonomy (fun i => rootedChart n V A (linkAt p i))) := by
+    rw [basedPlaquette,WilsonKineticCompletion.conjugate_chord,(frame _ _).norm_map]
+    exact norm_quaternion_sub_one_sq _
+  rw [Fintype.sum_option,Fintype.sum_bool]
+  simp only [sourceRow,norm_smul,Real.norm_eq_abs,abs_of_nonneg (Real.sqrt_nonneg _),mul_pow,
+    Real.sq_sqrt wilsonReserve_pos.le,hc,energyTerm]
+  ring
+
+theorem sourceRow_reference_bound (n j : ℕ) (V : Field n) {θ : ℝ} (hθ : 0 ≤ θ)
+    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i)))-1‖ ≤ θ)
+    (p : Plaquette 4 (doubleIndex n)) (c : Option Bool) :
+    ‖sourceRow n j V p c 0‖ ≤ sourceRowJetBudget*θ := by
+  cases c with
+  | none =>
+    change ‖Real.sqrt wilsonReserve • _‖ ≤ _
+    rw [norm_smul,Real.norm_eq_abs,abs_of_nonneg (Real.sqrt_nonneg _)]
+    have hb : (1:ℝ) ≤ sourceRowJetBudget := by
+      have h0 := abs_nonneg (WilsonKineticResponse.responseBudget 0)
+      have h1 := abs_nonneg (WilsonKineticResponse.responseBudget 1)
+      have h2 := abs_nonneg (WilsonKineticResponse.responseBudget 2)
+      unfold sourceRowJetBudget; linarith
+    exact (mul_le_mul sqrt_wilsonReserve_le_one (basedChord_reference_bound n V hθ hV _ _)
+      (norm_nonneg _) zero_le_one).trans (by nlinarith only [hb,hθ])
+  | some b =>
+    have hb : WilsonKineticResponse.responseBudget 0/2 ≤ sourceRowJetBudget := by
+      have hh := le_abs_self (WilsonKineticResponse.responseBudget 0)
+      have h0 := abs_nonneg (WilsonKineticResponse.responseBudget 0)
+      have h1 := abs_nonneg (WilsonKineticResponse.responseBudget 1)
+      have h2 := abs_nonneg (WilsonKineticResponse.responseBudget 2)
+      unfold sourceRowJetBudget
+      linarith
+    exact (row_reference_bound n j V hθ hV p b).trans (mul_le_mul_of_nonneg_right hb hθ)
+
+theorem sourceRow_response (n j : ℕ) (V : Field n) (B : Tangent n)
+    (hB : ∀ i, ‖B i‖ ≤ 1) (p : Plaquette 4 (doubleIndex n)) (c : Option Bool)
+    (k : ℕ) (hk : k ≤ 2) :
+    ‖iteratedFDeriv ℝ k (sourceRow n j V p c) B‖ ≤ sourceRowJetBudget := by
+  cases c with
+  | none =>
+    unfold sourceRow
+    rw [iteratedFDeriv_const_smul_apply'
+      ((contDiff_basedChord n V p.1 p).of_le (by simp)).contDiffAt,
+      norm_smul,Real.norm_eq_abs,abs_of_nonneg (Real.sqrt_nonneg _)]
+    have hh := basedChord_response n V B hB p.1 p k
+    have hconn : connectorLength p.1 p.1=0 := by simp [connectorLength]
+    rw [hconn,Nat.cast_zero,mul_zero,zero_add] at hh
+    have hb : 3^k*(2*(4:ℝ)^k) ≤ (288:ℝ) := by interval_cases k <;> norm_num
+    have hconst : (288:ℝ) ≤ sourceRowJetBudget := by
+      have h0 := abs_nonneg (WilsonKineticResponse.responseBudget 0)
+      have h1 := abs_nonneg (WilsonKineticResponse.responseBudget 1)
+      have h2 := abs_nonneg (WilsonKineticResponse.responseBudget 2)
+      unfold sourceRowJetBudget; linarith
+    exact (mul_le_mul sqrt_wilsonReserve_le_one hh (norm_nonneg _) zero_le_one).trans
+      (by simpa only [one_mul] using hb.trans hconst)
+  | some b =>
+    have hh := row_response_rooted n j V B hB p b k
+    have hconst : 3^k*WilsonKineticResponse.responseBudget k ≤ sourceRowJetBudget := by
+      have h0 := le_abs_self (WilsonKineticResponse.responseBudget 0)
+      have h1 := le_abs_self (WilsonKineticResponse.responseBudget 1)
+      have h2 := le_abs_self (WilsonKineticResponse.responseBudget 2)
+      have ha0 := abs_nonneg (WilsonKineticResponse.responseBudget 0)
+      have ha1 := abs_nonneg (WilsonKineticResponse.responseBudget 1)
+      have ha2 := abs_nonneg (WilsonKineticResponse.responseBudget 2)
+      unfold sourceRowJetBudget
+      interval_cases k <;> norm_num only [pow_zero,pow_one,one_mul,pow_succ] <;> linarith
+    exact hh.trans hconst
+
+/-- Every actual source row has a cubic norm-square error, including its
+nonzero background value and all second-derivative contacts. -/
+theorem sourceRow_affine_error_le (n j : ℕ) (V : Field n) {θ r : ℝ}
+    (hθ : 0 ≤ θ) (hr : 0 ≤ r) (hr1 : r ≤ 1)
+    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i)))-1‖ ≤ θ)
+    (p : Plaquette 4 (doubleIndex n)) (c : Option Bool) (A : Tangent n) (hA : ‖A‖ ≤ r) :
+    |‖sourceRow n j V p c A‖^2-‖affineSourceRow n j V p c A‖^2| ≤
+      3*sourceRowJetBudget^2*(θ*r^2+r^3) := by
+  apply square_affine_taylor_remainder_le (sourceRow n j V p c) A
+    sourceRowJetBudget_pos.le hθ hr hr1 hA
+    (fun _ _ => ((contDiff_sourceRow n j V p c).of_le (by simp)).contDiffAt)
+    (sourceRow_reference_bound n j V hθ hV p c)
+  · have hh := sourceRow_response n j V 0 (by simp) p c 1 (by norm_num)
+    simpa only [norm_iteratedFDeriv_one] using hh
+  · intro t ht
+    apply sourceRow_response n j V (t • A) _ p c 2 le_rfl
+    intro i
+    rw [Pi.smul_apply,norm_smul,Real.norm_eq_abs,abs_of_nonneg ht.1]
+    have hi : ‖A i‖ ≤ r := (norm_le_pi_norm A i).trans hA
+    exact (mul_le_mul ht.2 hi (norm_nonneg _) zero_le_one).trans (by simpa only [one_mul] using hr1)
+
+def sourceTaylorBudget : ℝ := 9*sourceRowJetBudget^2
+
+lemma sourceTaylorBudget_pos : 0 < sourceTaylorBudget := by
+  unfold sourceTaylorBudget
+  positivity [sourceRowJetBudget_pos]
+
+/-- A selected-set error with no ambient-volume factor. This compares the
+actual nonlinear inserted source with its own affine rows; it does not
+identify their matrix with an identity-background Gaussian precision. -/
+theorem referenceEnergy_affine_error_le (n j : ℕ) (V : Field n) {θ r : ℝ}
+    (hθ : 0 ≤ θ) (hr : 0 ≤ r) (hr1 : r ≤ 1)
+    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i)))-1‖ ≤ θ)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (A : Tangent n) (hA : ‖A‖ ≤ r) :
+    |referenceEnergy n j V T A-affineSourceEnergy n j V T A| ≤
+      (sourceTaylorBudget/2)*(θ*r^2+r^3)*(T.card:ℝ) := by
+  rw [referenceEnergy_eq_sourceRows,affineSourceEnergy,←mul_sub,abs_mul,
+    abs_of_pos (by norm_num : (0:ℝ)<1/2),←Finset.sum_sub_distrib]
+  have hh : |∑ p∈T, ∑ c : Option Bool,
+      (‖sourceRow n j V p c A‖^2-‖affineSourceRow n j V p c A‖^2)| ≤
+      (T.card:ℝ)*3*(3*sourceRowJetBudget^2*(θ*r^2+r^3)) := by
+    calc
+      _ ≤ ∑ p∈T, ∑ c : Option Bool,
+          |‖sourceRow n j V p c A‖^2-‖affineSourceRow n j V p c A‖^2| := by
+        exact (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum (fun p _ => Finset.abs_sum_le_sum_abs _ _))
+      _ ≤ ∑ _p∈T, ∑ _c : Option Bool, 3*sourceRowJetBudget^2*(θ*r^2+r^3) :=
+        Finset.sum_le_sum (fun p _ => Finset.sum_le_sum
+          (fun c _ => sourceRow_affine_error_le n j V hθ hr hr1 hV p c A hA))
+      _ = _ := by simp only [Finset.sum_const,Finset.card_univ,Fintype.card_option,
+        Fintype.card_bool,Nat.reduceAdd,nsmul_eq_mul]; ring
+  have he : (∑ p∈T, ((∑ c : Option Bool, ‖sourceRow n j V p c A‖^2)-
+      ∑ c : Option Bool, ‖affineSourceRow n j V p c A‖^2)) =
+      ∑ p∈T, ∑ c : Option Bool,
+        (‖sourceRow n j V p c A‖^2-‖affineSourceRow n j V p c A‖^2) := by
+    apply Finset.sum_congr rfl
+    intro p _
+    exact (Finset.sum_sub_distrib _ _).symm
+  rw [he]
+  exact (mul_le_mul_of_nonneg_left hh (by norm_num)).trans_eq (by unfold sourceTaylorBudget; ring)
+
+theorem affineSourceEnergy_nonneg (n j : ℕ) (V : Field n)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (A : Tangent n) :
+    0 ≤ affineSourceEnergy n j V T A := by
+  unfold affineSourceEnergy
+  positivity
+
+theorem affineSourceEnergy_zero (n j : ℕ) (V : Field n)
+    (T : Finset (Plaquette 4 (doubleIndex n))) :
+    affineSourceEnergy n j V T 0 = referenceEnergy n j V T 0 := by
+  rw [referenceEnergy_eq_sourceRows]
+  simp only [affineSourceEnergy,affineSourceRow,map_zero,add_zero]
+
+/-- On the thermal regular chart, the exponent error is at most a fixed
+constant times `p^3 / sqrt beta` per selected plaquette. Both the retained
+plaquettes and fluctuation coordinates obey the displayed chart bounds. -/
+theorem referenceEnergy_affine_error_thermal (n j : ℕ) (V : Field n)
+    {β p : ℝ} (hβ : 0 < β) (hp : 0 ≤ p) (hpβ : p^2 ≤ β)
+    (hV : ∀ q : Plaquette 4 n,
+      ‖quaternion (holonomy (fun i => V (linkAt q i)))-1‖ ≤ p/Real.sqrt β)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (A : Tangent n)
+    (hA : ‖A‖ ≤ p/Real.sqrt β) :
+    β*|referenceEnergy n j V T A-affineSourceEnergy n j V T A| ≤
+      sourceTaylorBudget*p^3/Real.sqrt β*(T.card:ℝ) := by
+  have hs : 0 < Real.sqrt β := Real.sqrt_pos.mpr hβ
+  have hθ : 0 ≤ p/Real.sqrt β := div_nonneg hp hs.le
+  have hθ1 : p/Real.sqrt β ≤ 1 := by
+    apply (div_le_iff₀ hs).mpr
+    have hh := Real.sq_sqrt hβ.le
+    have hn := Real.sqrt_nonneg β
+    nlinarith only [hh,hn,hp,hpβ]
+  have hh := mul_le_mul_of_nonneg_left
+    (referenceEnergy_affine_error_le n j V hθ hθ hθ1 hV T A hA) hβ.le
+  have he : β*((sourceTaylorBudget/2)*
+      ((p/Real.sqrt β)*(p/Real.sqrt β)^2+(p/Real.sqrt β)^3)*(T.card:ℝ)) =
+      sourceTaylorBudget*p^3/Real.sqrt β*(T.card:ℝ) := by
+    have hb : β*(p/Real.sqrt β)^3 = p^3/Real.sqrt β := by
+      calc
+        _ = (Real.sqrt β)^2*(p/Real.sqrt β)^3 := by rw [Real.sq_sqrt hβ.le]
+        _ = _ := by field_simp
+    calc
+      _ = sourceTaylorBudget*(β*(p/Real.sqrt β)^3)*(T.card:ℝ) := by ring
+      _ = _ := by rw [hb]; ring
+  exact hh.trans_eq he
+
+/-- Norm-one linear changes of fluctuation frame preserve the same source
+error constant. The background-dependent affine rows are changed together. -/
+theorem referenceEnergy_affine_error_rotated (n j : ℕ) (V : Field n) {θ r : ℝ}
+    (hθ : 0 ≤ θ) (hr : 0 ≤ r) (hr1 : r ≤ 1)
+    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i)))-1‖ ≤ θ)
+    (T : Finset (Plaquette 4 (doubleIndex n)))
+    (L : Tangent n →L[ℝ] Tangent n) (hL : ‖L‖ ≤ 1)
+    (A : Tangent n) (hA : ‖A‖ ≤ r) :
+    |referenceEnergy n j V T (L A)-affineSourceEnergy n j V T (L A)| ≤
+      (sourceTaylorBudget/2)*(θ*r^2+r^3)*(T.card:ℝ) :=
+  referenceEnergy_affine_error_le n j V hθ hr hr1 hV T (L A)
+    (((L.le_opNorm A).trans (mul_le_mul hL hA (norm_nonneg A) zero_le_one)).trans_eq (one_mul r))
+
+
+open MeasureTheory
+
+/-- The actual nonlinear source insertion has its thermal error at every
+nonnegative source strength. -/
+theorem referenceSource_affine_pointwise_error (n j : ℕ) (V : Field n)
+    {β p t : ℝ} (hβ : 0 < β) (hp : 0 ≤ p) (hpβ : p^2 ≤ β) (ht : 0 ≤ t)
+    (hV : ∀ q : Plaquette 4 n,
+      ‖quaternion (holonomy (fun i => V (linkAt q i)))-1‖ ≤ p/Real.sqrt β)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (A : Tangent n)
+    (hA : ‖A‖ ≤ p/Real.sqrt β) :
+    |t*β*referenceEnergy n j V T A-t*β*affineSourceEnergy n j V T A| ≤
+      t*(sourceTaylorBudget*p^3/Real.sqrt β*(T.card:ℝ)) := by
+  rw [←mul_sub,abs_mul,abs_of_nonneg (mul_nonneg ht hβ.le)]
+  have hh := mul_le_mul_of_nonneg_left
+    (referenceEnergy_affine_error_thermal n j V hβ hp hpβ hV T A hA) ht
+  simpa only [mul_assoc] using hh
+
+/-- The two sourced minima on the same regular chart differ by the source
+replacement error, for any specified base Hamiltonian. Both minimizing
+points and their chart membership are explicit; no global minimum outside
+this chart is compared. -/
+theorem referenceSource_affine_minimum_error (n j : ℕ) (V : Field n)
+    {β p t : ℝ} (hβ : 0 < β) (hp : 0 ≤ p) (hpβ : p^2 ≤ β) (ht : 0 ≤ t)
+    (hV : ∀ q : Plaquette 4 n,
+      ‖quaternion (holonomy (fun i => V (linkAt q i)))-1‖ ≤ p/Real.sqrt β)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (H : Tangent n → ℝ)
+    (b c : Tangent n) (hb : ‖b‖ ≤ p/Real.sqrt β) (hc : ‖c‖ ≤ p/Real.sqrt β)
+    (hminb : IsMinOn (fun A => H A-t*β*referenceEnergy n j V T A)
+      (Metric.closedBall 0 (p/Real.sqrt β)) b)
+    (hminc : IsMinOn (fun A => H A-t*β*affineSourceEnergy n j V T A)
+      (Metric.closedBall 0 (p/Real.sqrt β)) c) :
+    |(H b-t*β*referenceEnergy n j V T b)-(H c-t*β*affineSourceEnergy n j V T c)| ≤
+      t*(sourceTaylorBudget*p^3/Real.sqrt β*(T.card:ℝ)) := by
+  have hbmem : b ∈ Metric.closedBall 0 (p/Real.sqrt β) := by
+    simpa only [Metric.mem_closedBall,dist_zero_right] using hb
+  have hcmem : c ∈ Metric.closedBall 0 (p/Real.sqrt β) := by
+    simpa only [Metric.mem_closedBall,dist_zero_right] using hc
+  have h1 := hminb hcmem
+  have h2 := hminc hbmem
+  change H b-t*β*referenceEnergy n j V T b ≤ H c-t*β*referenceEnergy n j V T c at h1
+  change H c-t*β*affineSourceEnergy n j V T c ≤ H b-t*β*affineSourceEnergy n j V T b at h2
+  have h3 := abs_le.mp (referenceSource_affine_pointwise_error n j V hβ hp hpβ ht hV T b hb)
+  have h4 := abs_le.mp (referenceSource_affine_pointwise_error n j V hβ hp hpβ ht hV T c hc)
+  exact abs_le.mpr ⟨by linarith only [h2,h3.2],by linarith only [h1,h4.1]⟩
+
+/-- The logarithmic source replacement error under any specified nonzero
+law supported almost everywhere on the thermal chart. The two exponential
+integrability hypotheses remain explicit. -/
+theorem referenceSource_affine_log_moment_error (n j : ℕ) (V : Field n)
+    {β p t : ℝ} (hβ : 0 < β) (hp : 0 ≤ p) (hpβ : p^2 ≤ β) (ht : 0 ≤ t)
+    (hV : ∀ q : Plaquette 4 n,
+      ‖quaternion (holonomy (fun i => V (linkAt q i)))-1‖ ≤ p/Real.sqrt β)
+    (T : Finset (Plaquette 4 (doubleIndex n)))
+    (μ : Measure (Tangent n)) [NeZero μ]
+    (hμ : ∀ᵐ A ∂μ, ‖A‖ ≤ p/Real.sqrt β)
+    (he : Integrable (fun A => Real.exp (t*β*referenceEnergy n j V T A)) μ)
+    (ha : Integrable (fun A => Real.exp (t*β*affineSourceEnergy n j V T A)) μ) :
+    |Real.log (∫ A,Real.exp (t*β*referenceEnergy n j V T A) ∂μ)-
+      Real.log (∫ A,Real.exp (t*β*affineSourceEnergy n j V T A) ∂μ)| ≤
+      t*(sourceTaylorBudget*p^3/Real.sqrt β*(T.card:ℝ)) := by
+  apply Mettapedia.ProbabilityTheory.ExponentialTiltEntropy.abs_log_integral_exp_sub_le μ _ _ he ha
+  filter_upwards [hμ] with A hA
+  exact referenceSource_affine_pointwise_error n j V hβ hp hpβ ht hV T A hA
+
+/-- Source replacement with the actual restricted minimum retained costs
+twice the pointwise exponent error. The common base minimum and measure
+normalization cancel. This does not replace the current law by a Gaussian
+law or reconstruct the sourced complement of the chart. -/
+theorem referenceSource_affine_entropy_error (n j : ℕ) (V : Field n)
+    {β p t : ℝ} (hβ : 0 < β) (hp : 0 ≤ p) (hpβ : p^2 ≤ β) (ht : 0 ≤ t)
+    (hV : ∀ q : Plaquette 4 n,
+      ‖quaternion (holonomy (fun i => V (linkAt q i)))-1‖ ≤ p/Real.sqrt β)
+    (T : Finset (Plaquette 4 (doubleIndex n)))
+    (μ : Measure (Tangent n)) [NeZero μ]
+    (hμ : ∀ᵐ A ∂μ, ‖A‖ ≤ p/Real.sqrt β)
+    (he : Integrable (fun A => Real.exp (t*β*referenceEnergy n j V T A)) μ)
+    (ha : Integrable (fun A => Real.exp (t*β*affineSourceEnergy n j V T A)) μ)
+    (H : Tangent n → ℝ) (b c : Tangent n)
+    (hb : ‖b‖ ≤ p/Real.sqrt β) (hc : ‖c‖ ≤ p/Real.sqrt β)
+    (hminb : IsMinOn (fun A => H A-t*β*referenceEnergy n j V T A)
+      (Metric.closedBall 0 (p/Real.sqrt β)) b)
+    (hminc : IsMinOn (fun A => H A-t*β*affineSourceEnergy n j V T A)
+      (Metric.closedBall 0 (p/Real.sqrt β)) c) :
+    |(Real.log (∫ A,Real.exp (t*β*referenceEnergy n j V T A) ∂μ)+
+        (H b-t*β*referenceEnergy n j V T b))-
+      (Real.log (∫ A,Real.exp (t*β*affineSourceEnergy n j V T A) ∂μ)+
+        (H c-t*β*affineSourceEnergy n j V T c))| ≤
+      2*t*(sourceTaylorBudget*p^3/Real.sqrt β*(T.card:ℝ)) := by
+  have hl := referenceSource_affine_log_moment_error n j V hβ hp hpβ ht hV T μ hμ he ha
+  have hm := referenceSource_affine_minimum_error n j V hβ hp hpβ ht hV T H b c hb hc hminb hminc
+  have habs := abs_add_le
+    (Real.log (∫ A,Real.exp (t*β*referenceEnergy n j V T A) ∂μ)-
+      Real.log (∫ A,Real.exp (t*β*affineSourceEnergy n j V T A) ∂μ))
+    ((H b-t*β*referenceEnergy n j V T b)-(H c-t*β*affineSourceEnergy n j V T c))
+  have heq :
+      (Real.log (∫ A,Real.exp (t*β*referenceEnergy n j V T A) ∂μ)+(H b-t*β*referenceEnergy n j V T b))-
+        (Real.log (∫ A,Real.exp (t*β*affineSourceEnergy n j V T A) ∂μ)+(H c-t*β*affineSourceEnergy n j V T c)) =
+      (Real.log (∫ A,Real.exp (t*β*referenceEnergy n j V T A) ∂μ)-
+        Real.log (∫ A,Real.exp (t*β*affineSourceEnergy n j V T A) ∂μ))+
+        ((H b-t*β*referenceEnergy n j V T b)-(H c-t*β*affineSourceEnergy n j V T c)) := by ring
+  rw [heq]
+  exact habs.trans ((add_le_add hl hm).trans_eq (by ring))
+
 
 end Mettapedia.QuantumTheory.YangMills.WilsonConditionalReference

@@ -62,4 +62,39 @@ theorem mean_le_log_integral_exp (hf : Integrable f μ)
   rw [log_integral_exp_eq_mean_add_klDiv μ f hf he]
   exact le_add_of_nonneg_right ENNReal.toReal_nonneg
 
+/-- An almost-everywhere additive source bound gives the same additive
+bound on logarithmic exponential moments under the specified nonzero law.
+Only the two exponential integrability hypotheses are required. -/
+theorem log_integral_exp_le_of_ae_le_add {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [NeZero μ] (f g : Ω → ℝ) {K : ℝ}
+    (hf : Integrable (fun x => Real.exp (f x)) μ)
+    (hg : Integrable (fun x => Real.exp (g x)) μ)
+    (hfg : ∀ᵐ x ∂μ, f x ≤ g x+K) :
+    Real.log (∫ x,Real.exp (f x) ∂μ)-Real.log (∫ x,Real.exp (g x) ∂μ) ≤ K := by
+  have he : ∀ᵐ x ∂μ, Real.exp (f x) ≤ Real.exp K*Real.exp (g x) := by
+    filter_upwards [hfg] with x hx
+    simpa only [Real.exp_add,mul_comm] using Real.exp_le_exp.mpr hx
+  have hi := integral_mono_ae hf (hg.const_mul (Real.exp K)) he
+  rw [integral_const_mul] at hi
+  have hh := Real.log_le_log (integral_exp_pos hf) hi
+  rw [Real.log_mul (Real.exp_pos _).ne' (integral_exp_pos hg).ne',Real.log_exp] at hh
+  linarith only [hh]
+
+/-- Two sources uniformly close almost everywhere have logarithmic
+moments within the same error. No normalization or independence is used. -/
+theorem abs_log_integral_exp_sub_le {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [NeZero μ] (f g : Ω → ℝ) {K : ℝ}
+    (hf : Integrable (fun x => Real.exp (f x)) μ)
+    (hg : Integrable (fun x => Real.exp (g x)) μ)
+    (hfg : ∀ᵐ x ∂μ, |f x-g x| ≤ K) :
+    |Real.log (∫ x,Real.exp (f x) ∂μ)-Real.log (∫ x,Real.exp (g x) ∂μ)| ≤ K := by
+  have h1 := log_integral_exp_le_of_ae_le_add μ f g hf hg (by
+    filter_upwards [hfg] with x hx
+    linarith only [(abs_le.mp hx).2])
+  have h2 := log_integral_exp_le_of_ae_le_add μ g f hg hf (by
+    filter_upwards [hfg] with x hx
+    linarith only [(abs_le.mp hx).1])
+  exact abs_le.mpr ⟨by linarith only [h2],h1⟩
+
+
 end Mettapedia.ProbabilityTheory.ExponentialTiltEntropy

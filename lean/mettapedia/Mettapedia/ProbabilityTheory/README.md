@@ -141,6 +141,16 @@ bounds produce supported completions with the same per-coordinate row
 budget. The total value bound is used for integrability, while the source
 comparison uses the local row budget.
 
+[LocalConvexity.lean](LocalConvexity.lean) also supplies vector-valued
+Taylor remainders on a segment. A small background row and bounds on its
+first two derivatives compare the squared norm with the square of its
+actual affine row, with error `3*B^2*(theta*r^2+r^3)` on `0<=r<=1`.
+The scalar remainder lemmas specialize this shared vector-valued proof.
+`ExponentialTiltEntropy.abs_log_integral_exp_sub_le` bounds the change in a
+logarithmic exponential moment by an almost-everywhere source error under
+the same nonzero measure, with the exponential integrability hypotheses
+explicit. A probability normalization is not required for this comparison.
+
 The `Hypercube/` and `HigherOrderProbability/` subtrees report their own status in
 their own READMEs; both are `sorry`-free as of this writing.
 

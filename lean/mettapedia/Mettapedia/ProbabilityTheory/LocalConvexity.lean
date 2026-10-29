@@ -435,26 +435,36 @@ theorem weighted_stationary_of_isMinOn_closedBall
   have h := hlocal.hasFDerivWithinAt_nonneg hV.hasFDerivAt.hasFDerivWithinAt ht
   simpa only [map_neg, neg_nonneg] using h
 
-/-- A first-order remainder on the unit interval, with a bound for the
-second derivative. This form is shared by scalar and score responses. -/
+/-- A vector-valued first-order remainder on the unit interval. The bound
+is dimension independent and requires derivatives only along the segment. -/
+theorem first_order_remainder_norm_le {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
+    (f q d : ℝ → G) {K : ℝ} (hK : 0 ≤ K)
+    (hf : ∀ t ∈ Icc (0:ℝ) 1, HasDerivAt f (q t) t)
+    (hq : ∀ t ∈ Icc (0:ℝ) 1, HasDerivAt q (d t) t)
+    (hbound : ∀ t ∈ Icc (0:ℝ) 1, ‖d t‖ ≤ K) :
+    ‖f 1 - f 0 - q 0‖ ≤ K := by
+  have hqbound (t : ℝ) (ht : t ∈ Icc (0:ℝ) 1) : ‖q t-q 0‖ ≤ K := by
+    have hh := norm_image_sub_le_of_norm_deriv_le_segment'
+      (fun u hu => (hq u hu).hasDerivWithinAt)
+      (fun u hu => hbound u (Ico_subset_Icc_self hu)) t ht
+    exact hh.trans (by simpa only [sub_zero,mul_one] using mul_le_mul_of_nonneg_left ht.2 hK)
+  let r (t : ℝ) := f t - f 0 - t • q 0
+  have hr' (t : ℝ) (ht : t ∈ Icc (0:ℝ) 1) : HasDerivAt r (q t-q 0) t := by
+    convert! ((hf t ht).sub_const (f 0)).sub ((hasDerivAt_id t).smul_const (q 0)) using 1
+    simp only [one_smul]
+  have hh := norm_image_sub_le_of_norm_deriv_le_segment_01'
+    (fun t ht => (hr' t ht).hasDerivWithinAt)
+    (fun t ht => hqbound t (Ico_subset_Icc_self ht))
+  simpa only [r,zero_smul,sub_self,sub_zero,one_smul] using hh
+
+/-- Scalar specialization of the vector-valued segment remainder. -/
 theorem first_order_remainder_le (f q d : ℝ → ℝ) {K : ℝ} (hK : 0 ≤ K)
     (hf : ∀ t ∈ Icc (0:ℝ) 1,HasDerivAt f (q t) t)
     (hq : ∀ t ∈ Icc (0:ℝ) 1,HasDerivAt q (d t) t)
     (hbound : ∀ t ∈ Icc (0:ℝ) 1,|d t| ≤ K) :
     |f 1-f 0-q 0| ≤ K := by
-  have hqbound (t : ℝ) (ht : t ∈ Icc (0:ℝ) 1) : ‖q t-q 0‖ ≤ K := by
-    have hh := norm_image_sub_le_of_norm_deriv_le_segment'
-      (fun u hu => (hq u hu).hasDerivWithinAt)
-      (fun u hu => by simpa only [Real.norm_eq_abs] using hbound u (Ico_subset_Icc_self hu)) t ht
-    exact hh.trans (by simpa only [sub_zero,mul_one] using mul_le_mul_of_nonneg_left ht.2 hK)
-  let r (t : ℝ) := f t-f 0-t*q 0
-  have hr' (t : ℝ) (ht : t ∈ Icc (0:ℝ) 1) : HasDerivAt r (q t-q 0) t := by
-    convert! ((hf t ht).sub_const (f 0)).sub ((hasDerivAt_id t).mul_const (q 0)) using 1
-    simp only [one_mul]
-  have hh := norm_image_sub_le_of_norm_deriv_le_segment_01'
-    (fun t ht => (hr' t ht).hasDerivWithinAt)
-    (fun t ht => hqbound t (Ico_subset_Icc_self ht))
-  simpa only [r,zero_mul,sub_self,sub_zero,one_mul,Real.norm_eq_abs] using hh
+  simpa only [Real.norm_eq_abs] using first_order_remainder_norm_le f q d hK hf hq
+    (fun t ht => by simpa only [Real.norm_eq_abs] using hbound t ht)
 
 /-- A true local third-response bound controls the first-order score
 remainder along a segment. The constant is independent of the ambient
@@ -490,14 +500,16 @@ theorem score_taylor_remainder_le {E : Type*} [NormedAddCommGroup E] [NormedSpac
     Matrix.cons_val_zero,Matrix.cons_val_one] using hh
 
 
-/-- The scalar Taylor remainder keeps its local quadratic direction bound.
-It is independent of the dimension of the ambient normed space. -/
-theorem quadratic_taylor_remainder_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (F : E → ℝ) (b A : E) {K : ℝ} (hK : 0 ≤ K)
-    (hF : ∀ t ∈ Icc (0:ℝ) 1,ContDiffAt ℝ 2 F (b+t • A))
+/-- A normed-space-valued affine Taylor remainder with a bound on the actual
+second derivative in the segment direction. No ambient dimension enters. -/
+theorem quadratic_taylor_remainder_norm_le
+    {E G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup G] [NormedSpace ℝ G]
+    (F : E → G) (b A : E) {K : ℝ} (hK : 0 ≤ K)
+    (hF : ∀ t ∈ Icc (0:ℝ) 1, ContDiffAt ℝ 2 F (b+t • A))
     (hsecond : ∀ t ∈ Icc (0:ℝ) 1,
-      |iteratedFDeriv ℝ 2 F (b+t • A) ![A,A]| ≤ K) :
-    |F (b+A)-F b-fderiv ℝ F b A| ≤ K := by
+      ‖iteratedFDeriv ℝ 2 F (b+t • A) ![A,A]‖ ≤ K) :
+    ‖F (b+A)-F b-fderiv ℝ F b A‖ ≤ K := by
   let f (t : ℝ) := F (b+t • A)
   let q (t : ℝ) := fderiv ℝ F (b+t • A) A
   have hr (t : ℝ) : HasDerivAt (fun u : ℝ => b+u • A) A t := by
@@ -511,9 +523,91 @@ theorem quadratic_taylor_remainder_le {E : Type*} [NormedAddCommGroup E] [Normed
     have hc := hh.clm_apply (hasDerivAt_const t A)
     simpa only [q,iteratedFDeriv_two_apply,Function.comp_apply,ContinuousLinearMap.map_zero,
       add_zero,Matrix.cons_val_zero,Matrix.cons_val_one] using hc
-  have hh := first_order_remainder_le f q
+  have hh := first_order_remainder_norm_le f q
     (fun t => iteratedFDeriv ℝ 2 F (b+t • A) ![A,A]) hK hd hq hsecond
   simpa only [f,q,zero_smul,one_smul,add_zero] using hh
+
+/-- Scalar specialization retaining the local quadratic direction bound. -/
+theorem quadratic_taylor_remainder_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (F : E → ℝ) (b A : E) {K : ℝ} (hK : 0 ≤ K)
+    (hF : ∀ t ∈ Icc (0:ℝ) 1,ContDiffAt ℝ 2 F (b+t • A))
+    (hsecond : ∀ t ∈ Icc (0:ℝ) 1,
+      |iteratedFDeriv ℝ 2 F (b+t • A) ![A,A]| ≤ K) :
+    |F (b+A)-F b-fderiv ℝ F b A| ≤ K := by
+  simpa only [Real.norm_eq_abs] using quadratic_taylor_remainder_norm_le F b A hK hF
+    (fun t ht => by simpa only [Real.norm_eq_abs] using hsecond t ht)
+
+/-- A norm-square difference controlled by the displacement from the affine value. -/
+theorem norm_square_difference_le {G : Type*} [SeminormedAddCommGroup G] (u v : G) :
+    |‖u‖^2 - ‖v‖^2| ≤ 2*‖v‖*‖u-v‖ + ‖u-v‖^2 := by
+  have hv := norm_nonneg v
+  have he := norm_nonneg (u-v)
+  have habs : |‖u‖-‖v‖| ≤ ‖u-v‖ := abs_norm_sub_norm_le u v
+  have hu : ‖u‖ ≤ ‖v‖+‖u-v‖ := by
+    have hh := norm_add_le (u-v) v
+    simpa only [sub_add_cancel] using hh.trans_eq (add_comm _ _)
+  calc
+    _ = |‖u‖-‖v‖| * (‖u‖+‖v‖) := by
+      rw [←abs_of_nonneg (add_nonneg (norm_nonneg u) hv),←abs_mul]
+      congr 1
+      ring
+    _ ≤ ‖u-v‖*((‖v‖+‖u-v‖)+‖v‖) :=
+      mul_le_mul habs (by linarith only [hu]) (add_nonneg (norm_nonneg u) hv) he
+    _ = _ := by ring
+
+/-- A quadratic row remainder gives a cubic energy remainder on a unit chart. -/
+theorem norm_square_affine_error_le {G : Type*} [SeminormedAddCommGroup G]
+    (u v : G) {B θ r : ℝ} (hB : 0 ≤ B) (hθ : 0 ≤ θ)
+    (hr : 0 ≤ r) (hr1 : r ≤ 1)
+    (hv : ‖v‖ ≤ B*(θ+r)) (he : ‖u-v‖ ≤ B*r^2) :
+    |‖u‖^2-‖v‖^2| ≤ 3*B^2*(θ*r^2+r^3) := by
+  have hr4 : r^4 ≤ r^3 := by
+    have hh := mul_le_mul_of_nonneg_left hr1 (pow_nonneg hr 3)
+    nlinarith only [hh]
+  have hb0 : 0 ≤ B*(θ+r) := mul_nonneg hB (add_nonneg hθ hr)
+  have he0 : 0 ≤ B*r^2 := mul_nonneg hB (sq_nonneg r)
+  calc
+    _ ≤ 2*‖v‖*‖u-v‖+‖u-v‖^2 := norm_square_difference_le u v
+    _ ≤ 2*(B*(θ+r))*(B*r^2)+(B*r^2)^2 := by
+      exact add_le_add
+        (mul_le_mul (mul_le_mul_of_nonneg_left hv (by norm_num)) he
+          (norm_nonneg _) (by positivity))
+        ((sq_le_sq₀ (norm_nonneg _) he0).mpr he)
+    _ ≤ 3*B^2*(θ*r^2+r^3) := by
+      have hh := mul_le_mul_of_nonneg_left hr4 (sq_nonneg B)
+      have hθr := mul_nonneg (mul_nonneg (sq_nonneg B) hθ) (sq_nonneg r)
+      nlinarith only [hh,hθr]
+
+/-- Small background rows and bounded first two jets give a quantitative
+comparison with the square of the actual affine row. -/
+theorem square_affine_taylor_remainder_le
+    {E G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup G] [NormedSpace ℝ G]
+    (F : E → G) (A : E) {B θ r : ℝ} (hB : 0 ≤ B) (hθ : 0 ≤ θ)
+    (hr : 0 ≤ r) (hr1 : r ≤ 1) (hA : ‖A‖ ≤ r)
+    (hF : ∀ t ∈ Icc (0:ℝ) 1, ContDiffAt ℝ 2 F (t • A))
+    (hzero : ‖F 0‖ ≤ B*θ) (hfirst : ‖fderiv ℝ F 0‖ ≤ B)
+    (hsecond : ∀ t ∈ Icc (0:ℝ) 1, ‖iteratedFDeriv ℝ 2 F (t • A)‖ ≤ B) :
+    |‖F A‖^2-‖F 0+fderiv ℝ F 0 A‖^2| ≤ 3*B^2*(θ*r^2+r^3) := by
+  have hv : ‖F 0+fderiv ℝ F 0 A‖ ≤ B*(θ+r) := by
+    calc
+      _ ≤ ‖F 0‖+‖fderiv ℝ F 0 A‖ := norm_add_le _ _
+      _ ≤ B*θ+B*r := add_le_add hzero
+        (((fderiv ℝ F 0).le_opNorm A).trans
+          (mul_le_mul hfirst hA (norm_nonneg A) hB))
+      _ = _ := by ring
+  have hd (t : ℝ) (ht : t ∈ Icc (0:ℝ) 1) :
+      ‖iteratedFDeriv ℝ 2 F (0+t • A) ![A,A]‖ ≤ B*r^2 := by
+    have hh := (iteratedFDeriv ℝ 2 F (t • A)).le_opNorm ![A,A]
+    simp only [Fin.prod_univ_two,Matrix.cons_val_zero,Matrix.cons_val_one] at hh
+    simp only [zero_add]
+    exact hh.trans (by simpa only [pow_two] using (mul_le_mul (hsecond t ht)
+      ((sq_le_sq₀ (norm_nonneg A) hr).mpr hA) (sq_nonneg ‖A‖) hB))
+  have he := quadratic_taylor_remainder_norm_le F 0 A
+    (mul_nonneg hB (sq_nonneg r))
+    (fun t ht => by simpa only [zero_add] using hF t ht) hd
+  apply norm_square_affine_error_le (F A) (F 0+fderiv ℝ F 0 A) hB hθ hr hr1 hv
+  simpa only [zero_add,sub_sub] using he
 
 theorem exists_bilinear_solve {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     [FiniteDimensional ℝ F] (B : F →L[ℝ] F →L[ℝ] ℝ)

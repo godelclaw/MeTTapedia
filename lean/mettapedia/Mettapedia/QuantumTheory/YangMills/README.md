@@ -2155,6 +2155,29 @@ the positive reference its own response dictionary in the actual rooted
 coordinates. Its spatially weighted pair budget is
 `3^k*pairResponseBudget k`, uniformly before volume, reference depth,
 retained field and every chart point with root norms at most one.
+For the actual inserted source, `referenceEnergy_eq_sourceRows` is an
+exact sum of three quaternion norm squares per plaquette, including the
+square-root-weighted Wilson chord. Its affine model retains the actual
+background row values and differentials. Put
+`B=288+abs(responseBudget 0)+3*abs(responseBudget 1)+9*abs(responseBudget 2)`.
+Here `responseBudget` is from `WilsonKineticResponse`. For retained
+plaquette chords at most `theta>=0` and fluctuation sup norm at most `r`,
+where `0<=r<=1`, the error is at most
+`(9*B^2/2)*(theta*r^2+r^3)*card(T)`, uniformly in volume, reference index
+and retained background. With `theta=r=p/sqrt(beta)`, `p>=0`, `beta>0`
+and `p^2<=beta`, `referenceEnergy_affine_error_thermal` bounds the exponent
+error by `9*B^2*p^3/sqrt(beta)*card(T)`. Norm-one linear frame changes keep
+the same bound when the actual affine rows are transformed together.
+These are twelve real rows at a general background; no identification with
+the nine-row identity tangent, or sourced regional normalizer, is assumed.
+For a specified nonzero law supported on the thermal chart, the logarithmic
+source moment changes by at most `t*9*B^2*p^3/sqrt(beta)*card(T)`, provided
+both exponential sources are integrable. For any specified base Hamiltonian
+whose physical and affine sourced minima are attained in that same chart,
+the actual restricted minima differ by the same amount. Their combined
+log-moment-plus-minimum comparison costs twice this amount. The theorem
+does not compare global minima or the law outside the regular chart.
+
 [SU2WilsonJets.lean](SU2WilsonJets.lean) supplies the shared ordered
 quaternion jet calculus for this dictionary and the rotation calculus.
 [WilsonKineticLocality.lean](WilsonKineticLocality.lean) proves exact
