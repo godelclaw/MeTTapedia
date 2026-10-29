@@ -1071,9 +1071,21 @@ Cartan backgrounds, for each fixed finite volume and depth. A sign
 uniform over the required parameters and a relative finite-temperature
 error uniform in volume remain open.
 
-The phased soft-history estimate now also controls the actual Schur-generated
-coarse quadratic form with coefficient `alpha/(alpha+32)`. Its next conditional
-precision has the explicit rate
+The geometric quadratic comparison holds at arbitrary compatible flat
+SU(2) backgrounds, including inhomogeneous and noncentral fields. The actual
+polar-center derivative is its canonical transported average plus an explicit
+gauge gradient. Canonical squared mass contracts by `1/4`; every actual
+soft mismatch remains, with total propagated curvature price `32`.
+The resulting coefficient `alpha/(alpha+32)` precedes volume, depth and
+background. The existing rooted reference family instantiates the
+hypotheses over every flat retained field. Actual soft-penalty and classical
+Wilson Hessians are identified with the stated quadratic normalization.
+Curved generated-law, weighted, source-normalizer and bad-region estimates
+remain open.
+
+At compatible constant Cartan backgrounds, the actual Schur-generated
+coarse quadratic form retains coefficient `alpha/(alpha+32)`. Its next
+conditional precision has the explicit rate
 `gamma(alpha)=alpha/((alpha+32)*(65536+32/alpha)*pi^2)>0`, before volume,
 number of finer eliminations and compatible constant Cartan roots. The
 inverse quadratic has the reciprocal bound. This conditional rate is
