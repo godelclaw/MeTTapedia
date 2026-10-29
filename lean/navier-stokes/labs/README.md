@@ -94243,3 +94243,210 @@ including changing scales and mutually amplifying parents.
 ~~~sh
 python3 lean/navier-stokes/labs/heat_moment_return.py
 ~~~
+
+## Compatible geometry and a cubic vorticity observer
+
+[`compatible_cubic_geometry.py`](compatible_cubic_geometry.py) checks a
+cubic candidate against the full NS reaction, the differential constraints
+on an actual velocity gradient, and a pressure-driven original-maximum
+example. A favorable viscous law survives on the stated geometry. Its
+invariance and the price for departures remain unproved. The calculations
+and PDE intervals below are analytic, not new Lean certification.
+
+The algebraic cancellation is related to the classical restricted-Euler
+invariants; see [Cantwell (1992)](https://doi.org/10.1063/1.858295).
+The actual equation here retains the full pressure Hessian. The vorticity
+and vorticity-gradient equations are also the ones used in
+[the local vortex-line analysis, equations 2.3--2.4](https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/local-vortex-line-topology-and-geometry-in-turbulence/3FA6C5B7F18868E221E4B303055472B7).
+No restricted-Euler closure is applied to the fluid.
+
+### A full physical defect identity
+
+For an actual smooth unforced solution, put `B=grad u`, `S=sym B`,
+`omega=curl u`, `f=|omega|`. Where `f>0`, define
+
+```text
+xi=omega/f, alpha=xi.Sxi, P_xi=(3xi tensor xi-Id)/2,
+R=S-alpha P_xi, e=Rxi, H=Hess p, H0=H-(tr H)Id/3,
+I=f alpha^2+f^3/9 >= f^3/9,
+L=partial_t+u.grad-nu Delta.
+```
+
+The strain-shape defect satisfies `tr R=xi.Rxi=0`. At zero vorticity,
+set `I=0`. This is a continuous nonnegative observer: its first term is
+at most `f|S|^2`. Its initial supremum is finite from the full smooth
+datum, bounded by `M0||S0||_infinity^2+M0^3/9`. The differential identities
+below are asserted on `f>0`, not as an unproved distributional law at zeros.
+A positive maximum of `I` necessarily has nonzero vorticity.
+
+The actual equations `L omega=S omega`, `L S=-S^2-W^2-H`, with
+`W v=omega cross v/2` and `tr H=f^2/2-|S|^2`, give exactly
+
+```text
+L I = 2f alpha [|e|^2+|R|^2/3-xi.H0xi] -nu Q_I,       (CNG1)
+Q_I=sum_j D^2 I[(partial_j omega,partial_j S),
+                             (partial_j omega,partial_j S)].
+```
+
+The Hessian is the joint Hessian of the displayed function of `omega,S`;
+`Q_I` is a quadratic form and can have either sign. Thus every viscous
+correlation is retained. To see the reaction cancellation, the actual
+material reaction of alpha is
+`-alpha^2/2-f^2/6+|e|^2+|R|^2/3-xi.H0xi`.
+Together with the magnitude reaction `alpha f` it cancels the derivative
+of `f alpha^2+f^3/9` except for the bracket in CNG1.
+
+A uniform original-data bound on the supremum of `I` would bound the BKM
+integral by `H(9 sup I)^(1/3)` and use the existing continuation consumers.
+For an additional solenoidal equation residual `r`, the physical law
+also contains `D_omega I.curl r+D_S I:sym grad r`. Thus an energy identity
+for an averaged equation does not remove its residual. The kinematic
+compatibility calculation itself applies to any solenoidal velocity;
+the actual unforced reaction in CNG1 is a separate equation-specific fact.
+
+The required pressure/shape history bound is not proved. In particular,
+the initial value of `I` is not automatically an account paying its future
+production. The already established heat-action and coarse-return bounds
+remain separate, valid components of the other continuation chain.
+
+### Actual gradient compatibility supplies a favorable viscosity law
+
+Suppose at a point `R=0` and every first spatial derivative of `R` is zero.
+These are instantaneous spatial conditions; no invariance in time is
+assumed. Rotate coordinates so that `xi=e3`. Set
+`c=xi.curl(xi)/2` and `kappa=(xi.grad)xi`.
+The fact that `B` is a genuine gradient, with commuting second derivatives
+of velocity, forces the entire first jet to have the following form:
+
+```text
+d=-3alpha c/f, kappa=(p,q,0),
+grad xi=[[d,-c,p],[c,d,q],[0,0,0]],
+grad f=((fp+3alpha q)/2,(fq-3alpha p)/2,6alpha c),
+grad alpha=((3alpha p-fq)/2,(3alpha q+fp)/2,
+                                      (9alpha^2-f^2)c/f). (CNG2)
+```
+
+The nine compatibility equations have determinant
+`-f(9alpha^2+f^2)/64`, which is nonzero for every `f>0`. Substituting CNG2
+into the full joint Hessian gives
+
+```text
+Q_I=f(f^2+13alpha^2)|kappa|^2
+        +8c^2/(3f)[f^4-6alpha^2 f^2+189alpha^4] >=0.   (CNG3)
+```
+
+Indeed the last quartic is
+`189(alpha^2-f^2/63)^2+20f^4/21`. No small-amplitude, small-Reynolds-number
+or favorable pressure hypothesis is needed for this viscous sign.
+This is a geometric gain for compatible velocity fields, not arbitrary
+independent strain and direction matrices. At such a point the only
+remaining reaction in CNG1 is `-2f alpha xi.H0xi`.
+
+Both the strain and its spatial compatibility matter. For example the
+literal divergence-free quadratic velocity
+
+```text
+u=(-alpha x/2-f y/2, f x/2-alpha y/2, alpha z+h(x^2+y^2))
+```
+
+has `R=0` at the origin, but its first derivatives of `R` need not vanish.
+Its exact `Q_I` there is `8h^2(f/3-5alpha^2/f)`, negative already for
+`alpha=f=h=1`. To realize either compatible polynomial jet in admissible
+whole-space data, write its degree-one and degree-two divergence-free
+pieces as `u_m`, use vector potentials `u_m cross x/(m+2)`, and take the
+curl after multiplying their sum by a smooth compact cutoff equal to one
+near the origin. Smooth local unforced NS then realizes the same initial
+jet. A negative `Q_I` is a positive viscous source relative to `L`; it is
+not by itself a positive full material derivative, which also retains
+`nu Delta I` and the pressure reaction.
+
+### Canonical pressure can leave the geometry and raise an original maximum
+
+A stronger test retains actual NS and an exact original maximum. On the
+normalized period-`2pi` torus put
+
+```text
+U=(sin y,sin z,sin x),
+W=(1,-1,0)sin^5(x+y), epsilon=1/4096,
+u0_plus/minus=A(U +/- epsilon W), A>0.
+```
+
+Both fields are smooth and solenoidal. They agree at the origin through
+third velocity derivatives. There `f=sqrt3 A`, `alpha=A`, `R=grad R=0`,
+and `grad omega=grad S=0`. In particular `Q_I=0`. The flat mode is a real
+part of the same initial fluid, not an applied force. Its own nonlinear
+pressure and U's pressure are zero; their shared interaction gives the
+full canonical pressure. Exact Fourier calculation yields
+
+```text
+H_plus/minus(0)= +/- A^2epsilon/162565
+                 [[13344,-53088,0],[-53088,-13344,0],[0,0,0]],
+xi.H0_plus/minus xi = -/+ lambda epsilon A^2,
+lambda=35392/162565 >1/5.                              (CNG4)
+```
+
+All 48 nonlinear velocity modes and 12 pressure modes remain. The same
+pressure also gives a nonzero tangential derivative of `e`, so the ideal
+geometry is not invariant. The complete heat contribution at the origin
+is `nu Delta I=-4sqrt3 nu A^3`. Consequently the actual initial rates are
+
+```text
+partial_t I_plus/minus(0,0)
+ = +/-2sqrt3 lambda epsilon A^4-4sqrt3 nu A^3.          (CNG5)
+```
+
+These are derivatives of actual positive-viscosity unforced solutions.
+The local velocity is zero, so the material and ordinary time derivatives
+agree there. The plus rate is positive for `A>10nu/epsilon`.
+
+The following bounds verify that this is an ORIGINAL GLOBAL maximum test.
+Set `D=sin^2 x+sin^2 y+sin^2 z`. The base field satisfies
+`I(U)<=4|curl U|^3/9<=4sqrt3/3-(4sqrt3/9)D`, by AM--GM.
+Writing `g=5sin^4(x+y)cos(x+y)`, the perturbation has
+`|curl W|=2|g|<=20D`, `|curl W|^2<=200D`, and
+`|sym grad W|<=|curl W|`. For interpolation between U and either perturbed
+field, `f,|S|<=2`. The exact gradients
+
+```text
+D_omega I=xi(alpha^2+f^2/3)+4alpha e,
+D_S I=2f alpha xi tensor xi
+```
+
+have norms at most `14,8` there, including their Lipschitz interpretation
+through zero vorticity. Thus
+
+```text
+|I(U +/- epsilon W)-I(U)|<=440epsilon D,
+|curl(U +/- epsilon W)|^2<=3-[1-40epsilon-200epsilon^2]D.
+```
+
+Since `440epsilon<4/9`, both original global maxima are exactly
+
+```text
+M0=sqrt3 A,             sup I0=4sqrt3 A^3/3.           (CNG6)
+```
+
+They are attained at the origin and the other sine-lattice corners.
+Smooth local NS and CNG5 imply that the plus history exceeds its original
+GLOBAL cubic maximum on a positive interval. Its vorticity at the origin
+also grows beyond M0, with rate `sqrt3 A(A-nu)`. Kinetic energy decreases.
+One can set the original threshold to exactly `b=M0` throughout.
+
+The two whole data are related by negative common half-translation, so
+every quadratic Sobolev norm, M0 and the initial cubic maximum agree.
+Their actual later NS evolutions are not identified by that sign relation.
+No claim that the minus history's global maximum decreases is needed.
+The PDE interval and maximum estimates are analytic; exact source and
+scalar checks do not newly certify them in Lean.
+
+The conclusion is specific. Compatible geometry really can make viscosity
+favorable, but it does not prevent pressure supplied by the rest of the
+unforced fluid from rebuilding the dangerous geometry. The new maximum
+example does not refute a finite full-datum allowance or the remaining
+fine-return price. It requires that any proposed cubic reserve retain
+pressure, the changing shape and its spatial derivatives. Paying those
+signed defects along every compatible history is still open.
+
+~~~sh
+python3 lean/navier-stokes/labs/compatible_cubic_geometry.py
+~~~

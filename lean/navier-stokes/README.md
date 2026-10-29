@@ -376,6 +376,16 @@ into fine return; a threshold above the initial vorticity maximum and a
 full-datum allowance remain possible. These new estimates are analytic,
 with exact algebraic checks, rather than new Lean certification.
 
+The [compatible-geometry calculation](labs/README.md#compatible-geometry-and-a-cubic-vorticity-observer)
+gives a favorable viscous law for a cubic vorticity--strain observer under
+explicit constraints on the true velocity gradient and its first spatial
+derivatives. The full physical law retains pressure and shape defects.
+An actual coupled periodic example exceeds both its original vorticity
+maximum and original cubic maximum as internal pressure leaves that
+geometry. This refutes automatic invariance, while preserving the open
+task of paying complete signed histories. The new identities and interval
+arguments are analytic, with exact source and compatibility checks.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial
