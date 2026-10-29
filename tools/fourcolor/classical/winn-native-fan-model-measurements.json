@@ -1,0 +1,117 @@
+{
+  "status": "EXACT_NATIVE_FAN_PORTS_AND_WHOLE_AMBIENT_GRAPH",
+  "source_sha256": {
+    "FanSevenNativePorts": "3339a2d737c2840d10c00f13e5dd605eb7d959557e23fbd2b86a22c3c36c7a23",
+    "FanSevenAmbientModel": "31d71979c317312e6c717d278dd2d98c6a0d3355343d8d969e2faab2b46bd49e",
+    "FanSevenMinimalModel": "350d8b5ebc4cac8f53f5dea62bed2776e05cc98f4bf34ff648da7d778fe9a2c5",
+    "FanSevenAmbientAudit": "032a81fe5acae607a80abda9120bff7eab06155792c766f0c755b52c500bda88"
+  },
+  "native_input_sha256": "9dc9eb76b49b22ea9f0bfaa1320e8bbac68f91a2843f60bf1da529df6767286a",
+  "theorem_scope": "Every native degree-seven hub with four consecutive degree-five rim vertices and all other rim degrees at least five, using the native minimal-counterexample short-cycle geometry. Eight distinct ordered ports, all boundary edges, independent selected hats, complete petal adjacency and an isomorphism to the entire actual graph, retaining every exterior vertex and edge.",
+  "fixed_control": {
+    "vertices": 26,
+    "hub": 8,
+    "complete_rim": [
+      0,
+      1,
+      2,
+      9,
+      10,
+      11,
+      12
+    ],
+    "minimum_degree": 5,
+    "ordered_ports": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "core_vertices": [
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "complete_prescribed_stars": [
+      [
+        10,
+        8,
+        2,
+        3,
+        4
+      ],
+      [
+        11,
+        8,
+        9,
+        4,
+        5
+      ],
+      [
+        12,
+        8,
+        10,
+        5,
+        6
+      ],
+      [
+        0,
+        8,
+        11,
+        6,
+        7
+      ]
+    ],
+    "distinct_ports": true,
+    "selected_hats_independent": true,
+    "all_triangles_facial": true,
+    "all_four_cycles_chorded": true,
+    "entire_ambient_adjacency_exact": true,
+    "exterior_vertices_retained": 21
+  },
+  "excluded_smaller_controls": "The two thirteen-vertex controls have a rim vertex of degree four and are outside this native domain.",
+  "new_colouring_tables": false,
+  "new_original_certificate_removals": 0,
+  "complete_assembly": {
+    "coverage_entries": 633,
+    "original_certificates": 533,
+    "rules": 32
+  },
+  "remaining": "Transport the original ordered rotation and actual minimality through this whole graph isomorphism, then integrate the exclusion and audit the R024 replacement. Higher-degree source coverage remains separate.",
+  "kernel": [
+    {
+      "module": "MettapediaFourColor.FanSevenNativePorts",
+      "source_sha256": "3339a2d737c2840d10c00f13e5dd605eb7d959557e23fbd2b86a22c3c36c7a23",
+      "olean_sha256": "de48834f5c7cfbeeae760b6f2eccaf98ad0e8a75c52017feb00a8a21feaf0590",
+      "olean_bytes": 1059928,
+      "frontend_wall_seconds": 20.723
+    },
+    {
+      "module": "MettapediaFourColor.FanSevenAmbientModel",
+      "source_sha256": "31d71979c317312e6c717d278dd2d98c6a0d3355343d8d969e2faab2b46bd49e",
+      "olean_sha256": "c343d88491c30bc3e6e7bbcf74bade7c97cd5720194ad6a369081043e7b0da45",
+      "olean_bytes": 742336,
+      "frontend_wall_seconds": 6.798
+    },
+    {
+      "module": "MettapediaFourColor.FanSevenMinimalModel",
+      "source_sha256": "350d8b5ebc4cac8f53f5dea62bed2776e05cc98f4bf34ff648da7d778fe9a2c5",
+      "olean_sha256": "37b5e2c81fa3b133e930f67b8ea70db8c2c07207695588f0c6563487d46404ad",
+      "olean_bytes": 229648,
+      "frontend_wall_seconds": 4.373
+    },
+    {
+      "module": "MettapediaFourColor.FanSevenAmbientAudit",
+      "source_sha256": "032a81fe5acae607a80abda9120bff7eab06155792c766f0c755b52c500bda88",
+      "olean_sha256": "bff8c135b1f2b1e1977ae42917c6730caf0ad902e93e2886e9ad602cc31b612f",
+      "olean_bytes": 2600,
+      "frontend_wall_seconds": 15.017
+    }
+  ]
+}

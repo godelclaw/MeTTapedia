@@ -8418,7 +8418,8 @@ same complete initial exteriors. The dependency audit excludes original
 configuration certificates, the completed theorem and auxiliary cones.
 
 The geometric result below supplies the connected complement uniformly.
-The exact native occurrence bridge remains open. These results remove no
+The native whole-graph interpretation below supplies its port and adjacency
+bridge; ordered-rotation transport remains open. These results remove no
 additional independent certificate:
 the complete assembly still uses 633 coverage entries, 533 original
 certificates and 32 rules. Larger hubs and one-six fan variants are separate
@@ -8445,12 +8446,40 @@ The three native consumers obtain connectedness from the uniform star
 argument; their audit excludes the earlier precomputed exterior tours as
 well as original configuration certificates and the completed theorem.
 
-Exact occurrence recognition and transport in the intended native domain
-remain necessary before a checker oracle or certificate removal is
-credited. Larger hubs and one-six variants remain separate. The complete
+The native whole-graph interpretation below supplies the exact adjacency
+and boundary ports. Ordered-rotation transport and oracle integration
+remain necessary before a certificate removal is credited. Larger hubs
+and one-six variants remain separate. The complete
 assembly remains at 633 coverage entries, 533 original certificates and
 32 rules.
 
 ```sh
 python3 tools/fourcolor/classical/audit_winn_geometric_fan_repair.py
+```
+
+The [native whole-fan model receipt](winn-native-fan-model-measurements.json)
+reads the entire graph from a native degree-seven hub with four consecutive
+degree-five neighbours. The other three rim degrees have no upper bound.
+The first three rim vertices and hats two through six give eight distinct
+ordered ports. The complete degree-five stars supply every boundary edge
+and every core attachment. The native minimum-degree and short-cycle laws
+also supply independence of the selected hats.
+
+`FanSevenMinimalModel.iso` is an isomorphism to the whole actual ambient
+graph: every exterior vertex and edge is retained, and adjacency is proved
+in both directions. Its proof depends on the native geometric suppliers,
+not finite native fixtures, configuration certificates or the completed
+theorem. The independent program reads the ports and full stars of the
+existing 26-vertex sphere before checking complete model adjacency. The
+two 13-vertex controls lie outside this native domain because their first
+rim vertex has degree four.
+
+The original ordered rotation and actual reference minimality must still
+be transported through this whole-graph isomorphism before the geometric
+exclusion can consume it. No R024 replacement is credited yet; the complete
+assembly remains at 633 coverage entries, 533 original certificates and
+32 rules. The other hub degrees and one-six variants remain open.
+
+```sh
+python3 tools/fourcolor/classical/audit_winn_native_fan_model.py
 ```
