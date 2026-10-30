@@ -3965,6 +3965,28 @@ norm, or normalize connected bad-region interfaces. A positive nonlinear
 signed reserve remains open. Generated flat-holonomy interactions are
 retained in the remainder and cannot be discarded by a curvature-only bound.
 
+[WilsonCurrentWard.lean](WilsonCurrentWard.lean) proves global colour
+Ward identities for arbitrary selected root marginals at the identity
+retained field. The first action jet and every mixed Hessian entry between
+distinct colour axes vanish, for all real `beta`, `alpha`, volumes and
+finite depths. Every complementary group variable and all finer histories
+keep their full Haar law. Complementary left translations preserve the
+selected partition; their score has exact mean zero. The selected action
+Hessian is `E[contact] - E[score^2]` under one unchanged normalized
+complementary law. The actual selected Haar-coordinate factor adds exactly
+`(2/3)*sum_i norm(A_i)^2`. Its potential is identified with the normalized
+selected density, up to the constant generated partition. These exact
+cancellations leave the diagonal signed reserve and its spatial estimates
+open; they give no running-coupling law.
+
+The reproducible [Haar response diagnostic](../../../../../tools/yang-mills/averaged_haar_reserve.py)
+and its [raw samples and estimates](../../../../../tools/yang-mills/averaged_haar_reserve_results.json)
+keep three SU(2) colours, analytic ordered two-jets, exact kernel
+normalizers and full-chart Haar weights. Independent seeds, two depths,
+a volume check and a U(1) control with its own Haar measure and normalizer
+are recorded. The two-level SU(2) signed correction is statistically unresolved. Finite sampling and observed
+importance-weight ESS supply no uniform reserve or rare-field bound.
+
 [WilsonCurrentKernelResponse.lean](WilsonCurrentKernelResponse.lean)
 pays the flat current normalizer contact by physical curvature:
 `0 <= N_s'' <= 16384*curvatureJet` for every `s >= 0`. For
