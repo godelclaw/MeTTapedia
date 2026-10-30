@@ -3584,7 +3584,37 @@ free-energy conclusion. The packets are `currentYangMillsWilsonCovariantIdentity
 
 [WilsonCovariantTransport.lean](WilsonCovariantTransport.lean) controls
 ordered transport words, their plaquette commutators and full quaternion
-face chords. [SU2WilsonAveragedForce.lean](SU2WilsonAveragedForce.lean)
+face chords.
+
+[WilsonCovariantCommutator.lean](WilsonCovariantCommutator.lean) proves a
+polynomial bound for actual signed transport words on fields with
+plaquette chord norms at most `theta`. Their commutator has counting-L2
+norm at most `2*theta*length(a)*length(b)` times the input norm. An
+exponential spatial weight adds exactly
+`exp(eta*(length(a)+length(b)))`. Negative steps and winding transporters
+remain explicit. The coordinate words give exactly the existing
+reference connectors, and applying their Fourier filter to the actual
+plaquette chords gives exactly `WilsonKineticReference.row`.
+
+Set `Ccom=(responseBudget 1)^2/2`. For
+`0<=eta<=responseRate/4`, both the actual real/imaginary filters and the
+filter/counting-adjoint pair have commutator norm at most `theta*Ccom`
+in weighted counting-L2. The counting adjoint reverses order and link
+orientations; it is not a coordinate-ordered return path or a weighted
+adjoint. The existing `frozenSpatialRate` lies in this interval. Constants
+precede volume, both reference indices, background and spatial centre.
+On the actual rooted chart, retained curvature at most `theta`,
+`0<=r<=1` and coordinate norms at most `r` give the Gram-commutator bound
+with `theta+12*r`.
+For `p>=0`, `epsilon>0` and
+`beta>=max(1,(Ccom*p/epsilon)^2)`, the two-filter commutator on the thermal
+chart `theta=p/sqrt(beta)` is at most `epsilon`, without a factor growing
+with either reference index.
+These are regular-field operator estimates. Full generated-Hessian and
+leading winding comparison, the actual current inverse and unrestricted
+bad-region output localization remain open.
+
+[SU2WilsonAveragedForce.lean](SU2WilsonAveragedForce.lean)
 identifies the existing source with words of length at most six and proves,
 for every actual field and volume, including zero means,
 
