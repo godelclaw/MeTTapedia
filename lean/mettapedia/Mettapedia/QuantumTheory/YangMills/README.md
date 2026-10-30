@@ -3018,7 +3018,30 @@ The first derivative has the sharper global bound `norm(D word(x)) <= length`.
 For a word-length bound `ell`, cycle radius `rho=ell*theta` and cubic
 Taylor budget `T >= rho^3*K3`, `wordMap_first_taylor_le` proves
 `theta*norm(first response) <= T`, with no number-of-cycles or base-radius
-factor. `ForestCoordinates` reuses the existing finite forest with either
+factor.
+
+[WilsonCycleSecondResponse.lean](WilsonCycleSecondResponse.lean) proves the
+genuine curved second derivative: the ordered second cycle response plus
+the first score applied to the left-frame acceleration. For an actual
+ordered word map at coordinate base `x`, the same cubic Taylor budget gives
+`theta^2*abs(second response) <= (1+rho*exp(2*norm x))*T*norm v^2`.
+The acceleration contact is retained. Supplied forests give physical-link
+counting-mass bounds. `rootedChart_word_form` identifies the existing
+nonlinear Haar chart exactly with these word maps, at every retained field;
+its root-coordinate projections have operator norm at most one.
+
+For `a>0` and a fixed chart radius `r`, the price
+`C=1+16*exp(2*r)*(2+4/a^2)` absorbs the polynomial cycle length across the
+fixed margin from weights `exp(2*a*card S+2*eta*treeLength S)` to
+`exp(a*card S+eta*treeLength S)`. The existing spatial seminorm is reused.
+`cycle_contact_thermal_allowance` prices a genuine local response family by
+`beta*gamma/8` times its tangent mass if its declared Taylor budget obeys
+`8*C*R <= gamma*p^2` and `theta^2*beta=p^2`. Actual generated budgets,
+local dependency supports and filling bounds are hypotheses to discharge;
+this second-order dictionary does not establish their preservation,
+source ratios, score-variance payment or bad-sector reconstruction.
+
+`ForestCoordinates` reuses the existing finite forest with either
 orientation on each physical edge. It proves exact gauge reconstruction,
 endpoint-root covariance, diagonal adjoint invariance of the cycle
 function, and the corresponding first-response bound for actual link
@@ -3028,8 +3051,8 @@ The forest is an explicit input; its non-tree coordinates are based cycles
 when it spans each support component. An explicit product filling supplies
 logarithms of norm at most twice its total face-chord budget, including
 the point excluded by the ordinary logarithmic chart. Constructing the
-lattice fillings, proving generated quadratic extraction, paying higher
-coordinate contacts and identifying the completion with the restricted
+lattice fillings, proving generated quadratic extraction, paying third and
+fourth coordinate contacts and identifying the completion with the restricted
 Haar law remain separate obligations.
 
 [WilsonKineticCurvature.lean](WilsonKineticCurvature.lean) gives a positive
