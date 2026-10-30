@@ -22,6 +22,9 @@ hold at the existing frozen spatial rate, with constants before volume,
 reference index, background, spatial center and quaternion input field.
 The principal blocks retain the sharper precision-kernel spatial rate.
 Explicit coupling and side thresholds make the total error small.
+The scalar-kernel implementation is shared by the Wilson factor and its
+positive complement. Its true Grams are nonnegative; a quadratic upper
+bound gives the counting-L2 operator bound with the same constant.
 
 The principal operator is the covariantization of the sampled identity-phase
 Gaussian coefficient. It is not identified here with the full charged
@@ -96,7 +99,6 @@ lemma displacement_axisWord {n : ℕ} (μ : Fin 4) (z : ℤ) :
       List.sum_replicate,offset,Bool.false_eq_true,ite_false]
     simp [Int.negSucc_eq,neg_smul,add_smul,Nat.cast_smul_eq_nsmul]
 
-
 /-- An unreduced ordered coordinate word in integer displacements. -/
 def coordinateWords : List (Fin 4) → (Fin 4 → ℤ) → List Letter
   | [],_ => []
@@ -123,7 +125,6 @@ lemma displacement_coordinateWords {n : ℕ} (ds : List (Fin 4)) (v : Fin 4 → 
   induction ds with
   | nil => rfl
   | cons μ ds ih => rw [coordinateWords,displacement_append,displacement_axisWord,ih];rfl
-
 
 /-- Merging two coordinate words only costs crossings between their axes.
  The merged displacement is still an integer vector, not its torus residue. -/
@@ -164,7 +165,6 @@ theorem coordinateWords_product {n : ℕ} (U : Link 4 n → SU2)
         apply mul_le_mul_of_nonneg_right _ (by positivity)
         exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_left (Nat.cast_nonneg _)) (by positivity)
       _ = _ := by simp only [coordinateWords,List.length_append,length_axisWord,Nat.cast_add]
-
 
 lemma shift_inverse {n : ℕ} (U : Link 4 n → SU2) (a : Letter)
     (f : WilsonCovariantEnergy.Field n) : shift U (a.1,!a.2) (shift U a f)=f := by
@@ -254,7 +254,6 @@ theorem coordinateWord_gram {n : ℕ} (U : Link 4 n → SU2)
   apply mul_le_mul_of_nonneg_right _ hn
   apply mul_le_mul_of_nonneg_left _ (by positivity)
   exact_mod_cast integerLength_sub u v
-
 
 /-- A bound for two words with the same endpoint is pointwise. This retains
  the exact endpoint before inserting any spatial weight. -/
@@ -377,7 +376,6 @@ lemma siteKernel_sub (n : ℕ) (a b : AddChar (Site 4 n) ℂ → ℂ) (x y : Sit
     siteKernel n (a-b) x y=siteKernel n a x y-siteKernel n b x y := by
   simp only [siteKernel,Pi.sub_apply,mul_sub,sum_sub_distrib]
 
-
 lemma char_neg_star {n : ℕ} (ψ : AddChar (Site 4 n) ℂ) (x : Site 4 n) : ψ (-x)=star (ψ x) := by
   rw [AddChar.map_neg_eq_inv]
   simp [Complex.inv_def,Complex.normSq_eq_norm_sq,AddChar.norm_apply]
@@ -462,7 +460,6 @@ theorem precisionKernel_decay (n j : ℕ) (μ ν : Fin 4) (x y : Site 4 n) :
   WilsonKineticCurvature.multiplier_coefficient_entry_exp_decay n j (fun _ _ => 1)
     (by intros;simp) (by intros;simp) (x,μ) (y,ν)
 
-
 /-- The signed representatives chosen by the actual periodic connector. -/
 def liftSite {n : ℕ} (z : Site 4 n) : Fin 4 → ℤ := fun μ => (z μ).valMinAbs
 
@@ -479,156 +476,6 @@ lemma displacement_liftSite {n : ℕ} (z : Site 4 n) :
   rw [displacement_coordinateWord]
   funext μ
   exact ZMod.coe_valMinAbs _
-
-/-- Polynomial connector moments retain the same pre-existing coefficient
- budget at every admissible spatial weight. -/
-def lengthMoment (n j : ℕ) (μ ν : Fin 4) (η : ℝ) (k : ℕ) : ℝ :=
-  ∑ z : Site 4 n,‖factorKernel n j μ ν 0 z‖*(connectorLength 0 z:ℝ)^k*
-    Real.exp (η*(connectorLength 0 z:ℝ))
-
-lemma lengthMoment_nonneg (n j : ℕ) (μ ν : Fin 4) (η : ℝ) (k : ℕ) :
-    0≤lengthMoment n j μ ν η k := by
-  apply sum_nonneg
-  intro z _
-  positivity
-
-lemma lengthMoment_le (η : ℝ) (hη : 0≤η) (hη' : η≤responseRate/4)
-    (n j : ℕ) (μ ν : Fin 4) (k : ℕ) : lengthMoment n j μ ν η k≤responseBudget k/2 := by
-  have hp (z : Site 4 n) :
-      ‖factorKernel n j μ ν 0 z‖*(connectorLength 0 z:ℝ)^k*Real.exp (η*(connectorLength 0 z:ℝ)) ≤
-      Real.exp (responseRate*dist ((0:Site 4 n),(0:Fin 4)) (z,(0:Fin 4)))*
-        ‖factorKernel n j μ ν 0 z‖*(2*(connectorLength 0 z:ℝ)+4)^k := by
-    have he : η*(connectorLength 0 z:ℝ)≤responseRate*dist ((0:Site 4 n),(0:Fin 4)) (z,(0:Fin 4)) := by
-      have hl := mul_le_mul_of_nonneg_left (connectorLength_le (0:Site 4 n) z) hη
-      have hr := mul_le_mul_of_nonneg_right hη' (dist_nonneg : 0≤dist ((0:Site 4 n),(0:Fin 4)) (z,(0:Fin 4)))
-      nlinarith only [hl,hr]
-    have hL : (connectorLength (0:Site 4 n) z:ℝ)≤2*(connectorLength 0 z:ℝ)+4 := by
-      have h := Nat.cast_nonneg (α:=ℝ) (connectorLength (0:Site 4 n) z);linarith only [h]
-    calc
-      _ ≤ (‖factorKernel n j μ ν 0 z‖*(2*(connectorLength 0 z:ℝ)+4)^k)*
-          Real.exp (responseRate*dist ((0:Site 4 n),(0:Fin 4)) (z,(0:Fin 4))) :=
-        mul_le_mul (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hL k) (norm_nonneg _))
-          (Real.exp_le_exp.mpr he) (Real.exp_nonneg _) (by positivity)
-      _ = _ := by ring
-  exact (sum_le_sum (fun z _ => hp z)).trans (factorKernel_connector_budget n j μ ν 0 k)
-
-/-- Real Gram coefficient from both complex-factor components. -/
-def gramPair (n j : ℕ) (μ ν : Fin 4) (z w : Site 4 n) : ℝ :=
-  (star (factorKernel n j μ ν 0 z)*factorKernel n j μ ν 0 w).re
-
-lemma gramPair_components (n j : ℕ) (μ ν : Fin 4) (z w : Site 4 n) :
-    gramPair n j μ ν z w=
-      referenceCoefficient n j μ ν false z*referenceCoefficient n j μ ν false w+
-      referenceCoefficient n j μ ν true z*referenceCoefficient n j μ ν true w := by
-  simp only [gramPair,referenceCoefficient,Bool.false_eq_true,ite_false,ite_true,
-    Complex.mul_re,Complex.star_def,Complex.conj_re,Complex.conj_im]
-  ring
-
-lemma gramPair_norm_le (n j : ℕ) (μ ν : Fin 4) (z w : Site 4 n) :
-    |gramPair n j μ ν z w|≤‖factorKernel n j μ ν 0 z‖*‖factorKernel n j μ ν 0 w‖ := by
-  exact (Complex.abs_re_le_norm _).trans_eq (by rw [norm_mul,norm_star])
-
-/-- The two actual quaternion rows contribute this counting Gram operator. -/
-def referenceGram {n : ℕ} (j : ℕ) (U : Link 4 n → SU2) (μ ν : Fin 4)
-    (f : WilsonCovariantEnergy.Field n) : WilsonCovariantEnergy.Field n :=
-  referenceAdjointFilter j U μ ν false (referenceFilter j U μ ν false f)+
-  referenceAdjointFilter j U μ ν true (referenceFilter j U μ ν true f)
-
-lemma referenceGram_pairs {n : ℕ} (j : ℕ) (U : Link 4 n → SU2) (μ ν : Fin 4)
-    (f : WilsonCovariantEnergy.Field n) :
-    referenceGram j U μ ν f=∑ z : Site 4 n,∑ w : Site 4 n,
-      gramPair n j μ ν z w • word U (reverseWord (connectorWord 0 z)) (word U (connectorWord 0 w) f) := by
-  have hb (b : Bool) : referenceAdjointFilter j U μ ν b (referenceFilter j U μ ν b f)=
-      ∑ z : Site 4 n,∑ w : Site 4 n,
-        (referenceCoefficient n j μ ν b z*referenceCoefficient n j μ ν b w) •
-          word U (reverseWord (connectorWord 0 z)) (word U (connectorWord 0 w) f) := by
-    simp only [referenceAdjointFilter,referenceFilter,WilsonCovariantCommutator.filter,word_sum,word_smul,smul_sum,smul_smul]
-  rw [referenceGram,hb,hb,←sum_add_distrib]
-  apply sum_congr rfl
-  intro z _
-  rw [←sum_add_distrib]
-  apply sum_congr rfl
-  intro w _
-  rw [←add_smul,gramPair_components]
-
-
-private lemma sum_pair_moment {ι : Type*} [Fintype ι] (a l : ι → ℝ) :
-    (∑ z : ι,∑ w : ι,a z*a w*l z*(l z+l w))=
-      (∑ z : ι,a z*(l z)^2)*(∑ w : ι,a w)+(∑ z : ι,a z*l z)*(∑ w : ι,a w*l w) := by
-  rw [sum_mul_sum,sum_mul_sum,←sum_add_distrib]
-  apply sum_congr rfl
-  intro z _
-  rw [←sum_add_distrib]
-  apply sum_congr rfl
-  intro w _
-  ring
-
-private lemma pair_lengthMoment (n j : ℕ) (μ ν : Fin 4) (η : ℝ) :
-    (∑ z : Site 4 n,∑ w : Site 4 n,
-      (‖factorKernel n j μ ν 0 z‖*Real.exp (η*(connectorLength 0 z:ℝ)))*
-      (‖factorKernel n j μ ν 0 w‖*Real.exp (η*(connectorLength 0 w:ℝ)))*
-      (connectorLength 0 z:ℝ)*((connectorLength 0 z:ℝ)+(connectorLength 0 w:ℝ)))=
-      lengthMoment n j μ ν η 2*lengthMoment n j μ ν η 0+(lengthMoment n j μ ν η 1)^2 := by
-  rw [sum_pair_moment]
-  have he (k : ℕ) : (∑ z : Site 4 n,
-      (‖factorKernel n j μ ν 0 z‖*Real.exp (η*(connectorLength 0 z:ℝ)))*(connectorLength 0 z:ℝ)^k)=
-      lengthMoment n j μ ν η k := by
-    apply sum_congr rfl
-    intro z _
-    ring
-  have h0 := he 0
-  have h1 := he 1
-  simp only [pow_zero,mul_one,pow_one] at h0 h1
-  rw [he 2,h0,h1]
-  ring
-
-/-- The actual pathwise curvature remainder, before replacing an integer
- displacement by its periodic representative. -/
-def curvatureDefect {n : ℕ} (j : ℕ) (U : Link 4 n → SU2) (μ ν : Fin 4)
-    (f : WilsonCovariantEnergy.Field n) : WilsonCovariantEnergy.Field n :=
-  ∑ z : Site 4 n,∑ w : Site 4 n,gramPair n j μ ν z w •
-    (word U (reverseWord (connectorWord 0 z)) (word U (connectorWord 0 w) f)-
-      word U (coordinateWord (liftSite w-liftSite z)) f)
-
-/-- Spatially weighted curvature error of the actual two-row Gram operator.
- The bound uses polynomial connector moments and is uniform in volume. -/
-theorem curvatureDefect_moments {n : ℕ} (j : ℕ) (U : Link 4 n → SU2) (μ ν : Fin 4)
-    (θ : ℝ) (hθ : 0≤θ) (hreg : Regular U θ) (η : ℝ) (hη : 0≤η)
-    (o : Site 4 n) (f : WilsonCovariantEnergy.Field n) :
-    weightedNorm η o (curvatureDefect j U μ ν f)≤
-      2*θ*(lengthMoment n j μ ν η 2*lengthMoment n j μ ν η 0+(lengthMoment n j μ ν η 1)^2)*weightedNorm η o f := by
-  have hf := weightedNorm_nonneg η o f
-  have ht : weightedNorm η o (curvatureDefect j U μ ν f)≤
-      ∑ z : Site 4 n,∑ w : Site 4 n,|gramPair n j μ ν z w| *weightedNorm η o
-        (word U (reverseWord (connectorWord 0 z)) (word U (connectorWord 0 w) f)-
-          word U (coordinateWord (liftSite w-liftSite z)) f) := by
-    apply (weightedNorm_sum_le η o univ _).trans
-    apply sum_le_sum
-    intro z _
-    exact (weightedNorm_sum_le η o univ _).trans_eq (by simp only [weightedNorm_smul])
-  apply ht.trans
-  calc
-    _ ≤ ∑ z : Site 4 n,∑ w : Site 4 n,
-        (‖factorKernel n j μ ν 0 z‖*‖factorKernel n j μ ν 0 w‖)*
-        ((2*θ*(connectorLength 0 z:ℝ)*((connectorLength 0 z:ℝ)+(connectorLength 0 w:ℝ)))*
-          Real.exp (η*((connectorLength 0 z:ℝ)+(connectorLength 0 w:ℝ))))*weightedNorm η o f := by
-      apply sum_le_sum;intro z _
-      apply sum_le_sum;intro w _
-      have hc := coordinateWord_gram_weighted U θ hθ hreg (liftSite z) (liftSite w) η hη o f
-      simp only [coordinateWord_liftSite,integerLength_liftSite] at hc
-      exact (mul_le_mul (gramPair_norm_le n j μ ν z w) hc (weightedNorm_nonneg η o _)
-        (mul_nonneg (norm_nonneg _) (norm_nonneg _))).trans_eq (by ring)
-    _ = 2*θ*(∑ z : Site 4 n,∑ w : Site 4 n,
-        (‖factorKernel n j μ ν 0 z‖*Real.exp (η*(connectorLength 0 z:ℝ)))*
-        (‖factorKernel n j μ ν 0 w‖*Real.exp (η*(connectorLength 0 w:ℝ)))*
-        (connectorLength 0 z:ℝ)*((connectorLength 0 z:ℝ)+(connectorLength 0 w:ℝ)))*weightedNorm η o f := by
-      simp only [mul_sum,sum_mul]
-      apply sum_congr rfl;intro z _
-      apply sum_congr rfl;intro w _
-      rw [mul_add η (connectorLength 0 z:ℝ) (connectorLength 0 w:ℝ),Real.exp_add]
-      ring
-    _ = _ := by rw [pair_lengthMoment]
-
 
 /-- Wrapping is the difference between integer subtraction and the actual
  periodic representative. It is independent of whether the field is flat. -/
@@ -708,81 +555,6 @@ lemma windingPair_weighted {n : ℕ} (U : Link 4 n → SU2) (z w : Site 4 n)
   rw [integerLength_liftSite,integerLength_liftSite] at hh
   exact_mod_cast hh
 
-
-/-- Curvature reordering is paid by second and first connector moments. -/
-def curvatureBudget : ℝ := (responseBudget 2*responseBudget 0+(responseBudget 1)^2)/2
-
-/-- Volume- and reference-index-independent spatial bound for the actual
- curvature remainder of the two factor rows. -/
-theorem curvatureDefect_weighted {n : ℕ} (η : ℝ) (hη : 0≤η) (hη' : η≤responseRate/4)
-    (o : Site 4 n) (j : ℕ) (U : Link 4 n → SU2) (μ ν : Fin 4)
-    (θ : ℝ) (hθ : 0≤θ) (hreg : Regular U θ) (f : WilsonCovariantEnergy.Field n) :
-    weightedNorm η o (curvatureDefect j U μ ν f)≤θ*curvatureBudget*weightedNorm η o f := by
-  apply (curvatureDefect_moments j U μ ν θ hθ hreg η hη o f).trans
-  apply mul_le_mul_of_nonneg_right _ (weightedNorm_nonneg η o f)
-  have hprod : lengthMoment n j μ ν η 2*lengthMoment n j μ ν η 0≤(responseBudget 2/2)*(responseBudget 0/2) :=
-    mul_le_mul (lengthMoment_le η hη hη' n j μ ν 2) (lengthMoment_le η hη hη' n j μ ν 0)
-      (lengthMoment_nonneg n j μ ν η 0)
-      ((lengthMoment_nonneg n j μ ν η 2).trans (lengthMoment_le η hη hη' n j μ ν 2))
-  have hsquare : (lengthMoment n j μ ν η 1)^2≤(responseBudget 1/2)^2 :=
-    (sq_le_sq₀ (lengthMoment_nonneg n j μ ν η 1)
-      ((lengthMoment_nonneg n j μ ν η 1).trans (lengthMoment_le η hη hη' n j μ ν 1))).mpr
-        (lengthMoment_le η hη hη' n j μ ν 1)
-  have hh := mul_le_mul_of_nonneg_left (add_le_add hprod hsquare) (mul_nonneg (show (0:ℝ)≤2 by norm_num) hθ)
-  exact hh.trans_eq (by unfold curvatureBudget;ring)
-
-/-- The actual periodic winding operator. Its paths and coefficients remain
- explicit even at a flat nontrivial holonomy. -/
-def windingDefect {n : ℕ} (j : ℕ) (U : Link 4 n → SU2) (μ ν : Fin 4)
-    (f : WilsonCovariantEnergy.Field n) : WilsonCovariantEnergy.Field n :=
-  ∑ z : Site 4 n,∑ w : Site 4 n,gramPair n j μ ν z w • windingPair U z w f
-
-/-- The reduced coefficient convolution; it still acts through the actual
- ordered covariant connectors of U. -/
-def wrappedGram {n : ℕ} (j : ℕ) (U : Link 4 n → SU2) (μ ν : Fin 4)
-    (f : WilsonCovariantEnergy.Field n) : WilsonCovariantEnergy.Field n :=
-  ∑ z : Site 4 n,∑ w : Site 4 n,gramPair n j μ ν z w • word U (connectorWord 0 (w-z)) f
-
-lemma wrappedGram_autocorrelation {n : ℕ} (j : ℕ) (U : Link 4 n → SU2) (μ ν : Fin 4)
-    (f : WilsonCovariantEnergy.Field n) :
-    wrappedGram j U μ ν f=∑ r : Site 4 n,factorAutocorrelation n j μ ν r • word U (connectorWord 0 r) f := by
-  calc
-    _ = ∑ z : Site 4 n,∑ r : Site 4 n,gramPair n j μ ν z (z+r) • word U (connectorWord 0 r) f := by
-      apply sum_congr rfl
-      intro z _
-      have h := Equiv.sum_comp (Equiv.addLeft z) (fun w : Site 4 n =>
-        gramPair n j μ ν z w • word U (connectorWord 0 (w-z)) f)
-      simpa only [Equiv.coe_addLeft,add_sub_cancel_left] using h.symm
-    _ = _ := by
-      rw [sum_comm]
-      simp only [factorAutocorrelation,gramPair,sum_smul]
-
-/-- Covariantization of the sampled identity-phase Gaussian coefficient.
- It is not the full charged multiplier at arbitrary flat holonomy. -/
-def principalFilter {n : ℕ} (j : ℕ) (U : Link 4 n → SU2) (μ ν : Fin 4)
-    (f : WilsonCovariantEnergy.Field n) : WilsonCovariantEnergy.Field n :=
-  ∑ r : Site 4 n,(precisionKernel n j μ ν 0 r).re • word U (connectorWord 0 r) f
-
-lemma reserve_wrapped_principal {n : ℕ} (j : ℕ) (U : Link 4 n → SU2) (μ ν : Fin 4)
-    (f : WilsonCovariantEnergy.Field n) :
-    wilsonReserve • f+wrappedGram j U μ ν f=principalFilter j U μ ν f := by
-  rw [principalFilter,wrappedGram_autocorrelation]
-  simp_rw [←factorAutocorrelation_precision,add_smul,sum_add_distrib,ite_smul,zero_smul]
-  rw [sum_ite_eq',ite_eq_left (mem_univ (0:Site 4 n))]
-  have hz : connectorWord (0:Site 4 n) 0=[] := by simp [connectorWord,axisWord]
-  simp only [hz,word]
-
-/-- Exact nonlinear Gram/principal dictionary with its two distinct defects.
- No regularity premise is needed for the identity. -/
-theorem referenceGram_decomposition {n : ℕ} (j : ℕ) (U : Link 4 n → SU2) (μ ν : Fin 4)
-    (f : WilsonCovariantEnergy.Field n) :
-    wilsonReserve • f+referenceGram j U μ ν f=
-      principalFilter j U μ ν f+windingDefect j U μ ν f+curvatureDefect j U μ ν f := by
-  rw [←reserve_wrapped_principal,referenceGram_pairs]
-  simp only [wrappedGram,windingDefect,windingPair,curvatureDefect,smul_sub,sum_sub_distrib]
-  abel
-
-
 lemma weightedNorm_zero_field {n : ℕ} (η : ℝ) (o : Site 4 n) :
     weightedNorm η o (0:WilsonCovariantEnergy.Field n)=0 := by
   have he : (fun x => spatialWeight η o x • (0:WilsonCovariantEnergy.Field n) x)=0 := by
@@ -791,22 +563,288 @@ lemma weightedNorm_zero_field {n : ℕ} (η : ℝ) (o : Site 4 n) :
   rw [he]
   exact norm_zero
 
-/-- A single winding term only costs a factor two times its path travel.
- Fourier decay pays its winding event uniformly over all SU(2) fields. -/
-lemma windingPair_tail {n : ℕ} (j : ℕ) (U : Link 4 n → SU2) (μ ν : Fin 4)
+/-- Curvature reordering is paid by second and first connector moments. -/
+def curvatureBudget : ℝ := (responseBudget 2*responseBudget 0+(responseBudget 1)^2)/2
+
+/-- The normalized curvature remainder uses three times the preceding
+ commutator constant, with no dependence on volume or reference index. -/
+lemma curvatureBudget_eq : curvatureBudget=3*WilsonCovariantCommutator.commutatorBudget := by
+  unfold curvatureBudget WilsonCovariantCommutator.commutatorBudget responseBudget responseOrder
+  norm_num only [Nat.factorial_zero,Nat.factorial_one,Nat.factorial_two,Nat.cast_one,Nat.cast_ofNat,pow_zero,pow_one]
+  have hn : factorDecayRate≠0 := factorDecayRate_pos.ne'
+  field_simp
+  ring
+
+lemma curvatureBudget_pos : 0<curvatureBudget := by
+  rw [curvatureBudget_eq]
+  exact mul_pos (by norm_num) commutatorBudget_pos
+
+/-- Uniform winding budget fixed before volume, reference index or field. -/
+def windingBudget : ℝ := 2*80000^2*(exponentialVolumeBound 4 (factorDecayRate/2))^2
+
+lemma windingBudget_pos : 0<windingBudget := by
+  have h : Real.exp (-(factorDecayRate/2/(4:ℝ)))<1 :=
+    Real.exp_lt_one_iff.mpr (by have h:=factorDecayRate_pos;linarith)
+  have hd : 0<1-Real.exp (-(factorDecayRate/2/(4:ℝ))) := sub_pos.mpr h
+  unfold windingBudget exponentialVolumeBound
+  positivity
+
+/-! ## Scalar kernel Grams and their localized path errors -/
+
+def realCoefficient {n : ℕ} (k : Site 4 n → ℂ) (b : Bool) (z : Site 4 n) : ℝ :=
+  if b then (k z).im else (k z).re
+
+def kernelFilter {n : ℕ} (k : Site 4 n → ℂ) (U : Link 4 n → SU2)
+    (b : Bool) (f : WilsonCovariantEnergy.Field n) : WilsonCovariantEnergy.Field n :=
+  WilsonCovariantCommutator.filter U univ (realCoefficient k b) (connectorWord 0) f
+
+def kernelAdjoint {n : ℕ} (k : Site 4 n → ℂ) (U : Link 4 n → SU2)
+    (b : Bool) (f : WilsonCovariantEnergy.Field n) : WilsonCovariantEnergy.Field n :=
+  WilsonCovariantCommutator.filter U univ (realCoefficient k b) (fun z=>reverseWord (connectorWord 0 z)) f
+
+def kernelGram {n : ℕ} (k : Site 4 n → ℂ) (U : Link 4 n → SU2)
+    (f : WilsonCovariantEnergy.Field n) : WilsonCovariantEnergy.Field n :=
+  kernelAdjoint k U false (kernelFilter k U false f)+kernelAdjoint k U true (kernelFilter k U true f)
+
+lemma kernelGram_pairing {n : ℕ} (k : Site 4 n → ℂ) (U : Link 4 n → SU2)
+    (f g : WilsonCovariantEnergy.Field n) :
+    pairing f (kernelGram k U g)=
+      pairing (kernelFilter k U false f) (kernelFilter k U false g)+
+        pairing (kernelFilter k U true f) (kernelFilter k U true g) := by
+  rw [kernelGram,pairing_add_right]
+  exact congrArg₂ (fun a b : ℝ=>a+b)
+    (pairing_filter U univ (realCoefficient k false) (connectorWord 0) f (kernelFilter k U false g)).symm
+    (pairing_filter U univ (realCoefficient k true) (connectorWord 0) f (kernelFilter k U true g)).symm
+
+lemma kernelGram_nonneg {n : ℕ} (k : Site 4 n → ℂ) (U : Link 4 n → SU2)
+    (f : WilsonCovariantEnergy.Field n) : 0≤pairing f (kernelGram k U f) := by
+  rw [kernelGram_pairing,pairing_self,pairing_self]
+  exact add_nonneg (sum_nonneg (fun _ _=>sq_nonneg _)) (sum_nonneg (fun _ _=>sq_nonneg _))
+
+def kernelPair {n : ℕ} (k : Site 4 n → ℂ) (z w : Site 4 n) : ℝ := (star (k z)*k w).re
+
+lemma kernelPair_components {n : ℕ} (k : Site 4 n → ℂ) (z w : Site 4 n) :
+    kernelPair k z w=realCoefficient k false z*realCoefficient k false w+
+      realCoefficient k true z*realCoefficient k true w := by
+  simp only [kernelPair,realCoefficient,Bool.false_eq_true,ite_false,ite_true,
+    Complex.mul_re,Complex.star_def,Complex.conj_re,Complex.conj_im]
+  ring
+
+lemma kernelPair_norm_le {n : ℕ} (k : Site 4 n → ℂ) (z w : Site 4 n) :
+    |kernelPair k z w|≤‖k z‖*‖k w‖ :=
+  (Complex.abs_re_le_norm _).trans_eq (by rw [norm_mul,norm_star])
+
+lemma kernelGram_pairs {n : ℕ} (k : Site 4 n → ℂ) (U : Link 4 n → SU2)
+    (f : WilsonCovariantEnergy.Field n) :
+    kernelGram k U f=∑ z : Site 4 n,∑ w : Site 4 n,
+      kernelPair k z w • word U (reverseWord (connectorWord 0 z)) (word U (connectorWord 0 w) f) := by
+  have hb (b : Bool) : kernelAdjoint k U b (kernelFilter k U b f)=
+      ∑ z : Site 4 n,∑ w : Site 4 n,
+        (realCoefficient k b z*realCoefficient k b w) •
+          word U (reverseWord (connectorWord 0 z)) (word U (connectorWord 0 w) f) := by
+    simp only [kernelAdjoint,kernelFilter,WilsonCovariantCommutator.filter,word_sum,word_smul,smul_sum,smul_smul]
+  rw [kernelGram,hb,hb,←sum_add_distrib]
+  apply sum_congr rfl
+  intro z _
+  rw [←sum_add_distrib]
+  apply sum_congr rfl
+  intro w _
+  rw [←add_smul,kernelPair_components]
+
+def kernelMoment {n : ℕ} (g : Site 4 n → ℂ) (η : ℝ) (k : ℕ) : ℝ :=
+  ∑ z : Site 4 n,‖g z‖*(connectorLength 0 z:ℝ)^k*Real.exp (η*(connectorLength 0 z:ℝ))
+
+lemma kernelMoment_nonneg {n : ℕ} (g : Site 4 n → ℂ) (η : ℝ) (k : ℕ) : 0≤kernelMoment g η k := by
+  apply sum_nonneg;intro z _;positivity
+
+private lemma sum_pair_moment {ι : Type*} [Fintype ι] (a l : ι → ℝ) :
+    (∑ z : ι,∑ w : ι,a z*a w*l z*(l z+l w))=
+      (∑ z : ι,a z*(l z)^2)*(∑ w : ι,a w)+(∑ z : ι,a z*l z)*(∑ w : ι,a w*l w) := by
+  rw [sum_mul_sum,sum_mul_sum,←sum_add_distrib]
+  apply sum_congr rfl
+  intro z _
+  rw [←sum_add_distrib]
+  apply sum_congr rfl
+  intro w _
+  ring
+
+private lemma pair_kernelMoment {n : ℕ} (g : Site 4 n → ℂ) (η : ℝ) :
+    (∑ z : Site 4 n,∑ w : Site 4 n,
+      (‖g z‖*Real.exp (η*(connectorLength 0 z:ℝ)))*
+      (‖g w‖*Real.exp (η*(connectorLength 0 w:ℝ)))*
+      (connectorLength 0 z:ℝ)*((connectorLength 0 z:ℝ)+(connectorLength 0 w:ℝ)))=
+      kernelMoment g η 2*kernelMoment g η 0+(kernelMoment g η 1)^2 := by
+  rw [sum_pair_moment]
+  have he (k : ℕ) : (∑ z : Site 4 n,
+      (‖g z‖*Real.exp (η*(connectorLength 0 z:ℝ)))*(connectorLength 0 z:ℝ)^k)=
+      kernelMoment g η k := by
+    apply sum_congr rfl
+    intro z _
+    ring
+  have h0 := he 0
+  have h1 := he 1
+  simp only [pow_zero,mul_one,pow_one] at h0 h1
+  rw [he 2,h0,h1]
+  ring
+
+/-- The actual pathwise curvature remainder, before replacing an integer
+ displacement by its periodic representative. -/
+def kernelCurvature {n : ℕ} (g : Site 4 n → ℂ) (U : Link 4 n → SU2)
+    (f : WilsonCovariantEnergy.Field n) : WilsonCovariantEnergy.Field n :=
+  ∑ z : Site 4 n,∑ w : Site 4 n,kernelPair g z w •
+    (word U (reverseWord (connectorWord 0 z)) (word U (connectorWord 0 w) f)-
+      word U (coordinateWord (liftSite w-liftSite z)) f)
+
+/-- Spatially weighted curvature error of the actual two-row Gram operator.
+ The bound uses polynomial connector moments and is uniform in volume. -/
+theorem kernelCurvature_moments {n : ℕ} (g : Site 4 n → ℂ) (U : Link 4 n → SU2)
+    (θ : ℝ) (hθ : 0≤θ) (hreg : Regular U θ) (η : ℝ) (hη : 0≤η)
+    (o : Site 4 n) (f : WilsonCovariantEnergy.Field n) :
+    weightedNorm η o (kernelCurvature g U f)≤
+      2*θ*(kernelMoment g η 2*kernelMoment g η 0+(kernelMoment g η 1)^2)*weightedNorm η o f := by
+  have hf := weightedNorm_nonneg η o f
+  have ht : weightedNorm η o (kernelCurvature g U f)≤
+      ∑ z : Site 4 n,∑ w : Site 4 n,|kernelPair g z w| *weightedNorm η o
+        (word U (reverseWord (connectorWord 0 z)) (word U (connectorWord 0 w) f)-
+          word U (coordinateWord (liftSite w-liftSite z)) f) := by
+    apply (weightedNorm_sum_le η o univ _).trans
+    apply sum_le_sum
+    intro z _
+    exact (weightedNorm_sum_le η o univ _).trans_eq (by simp only [weightedNorm_smul])
+  apply ht.trans
+  calc
+    _ ≤ ∑ z : Site 4 n,∑ w : Site 4 n,
+        (‖g z‖*‖g w‖)*
+        ((2*θ*(connectorLength 0 z:ℝ)*((connectorLength 0 z:ℝ)+(connectorLength 0 w:ℝ)))*
+          Real.exp (η*((connectorLength 0 z:ℝ)+(connectorLength 0 w:ℝ))))*weightedNorm η o f := by
+      apply sum_le_sum;intro z _
+      apply sum_le_sum;intro w _
+      have hc := coordinateWord_gram_weighted U θ hθ hreg (liftSite z) (liftSite w) η hη o f
+      simp only [coordinateWord_liftSite,integerLength_liftSite] at hc
+      exact (mul_le_mul (kernelPair_norm_le g z w) hc (weightedNorm_nonneg η o _)
+        (mul_nonneg (norm_nonneg _) (norm_nonneg _))).trans_eq (by ring)
+    _ = 2*θ*(∑ z : Site 4 n,∑ w : Site 4 n,
+        (‖g z‖*Real.exp (η*(connectorLength 0 z:ℝ)))*
+        (‖g w‖*Real.exp (η*(connectorLength 0 w:ℝ)))*
+        (connectorLength 0 z:ℝ)*((connectorLength 0 z:ℝ)+(connectorLength 0 w:ℝ)))*weightedNorm η o f := by
+      simp only [mul_sum,sum_mul]
+      apply sum_congr rfl;intro z _
+      apply sum_congr rfl;intro w _
+      rw [mul_add η (connectorLength 0 z:ℝ) (connectorLength 0 w:ℝ),Real.exp_add]
+      ring
+    _ = _ := by rw [pair_kernelMoment]
+
+def kernelWinding {n : ℕ} (g : Site 4 n → ℂ) (U : Link 4 n → SU2)
+    (f : WilsonCovariantEnergy.Field n) : WilsonCovariantEnergy.Field n :=
+  ∑ z : Site 4 n,∑ w : Site 4 n,kernelPair g z w • windingPair U z w f
+
+def kernelWrapped {n : ℕ} (g : Site 4 n → ℂ) (U : Link 4 n → SU2)
+    (f : WilsonCovariantEnergy.Field n) : WilsonCovariantEnergy.Field n :=
+  ∑ z : Site 4 n,∑ w : Site 4 n,kernelPair g z w • word U (connectorWord 0 (w-z)) f
+
+lemma kernelGram_decomposition {n : ℕ} (g : Site 4 n → ℂ) (U : Link 4 n → SU2)
+    (f : WilsonCovariantEnergy.Field n) :
+    kernelGram g U f=kernelWrapped g U f+kernelWinding g U f+kernelCurvature g U f := by
+  rw [kernelGram_pairs]
+  simp only [kernelWrapped,kernelWinding,windingPair,kernelCurvature,smul_sub,sum_sub_distrib]
+  abel
+
+lemma kernel_connector_budget {n : ℕ} (g : Site 4 n → ℂ)
+    (hdecay : ∀ y,‖g y‖≤80000*Real.exp (-factorDecayRate*dist ((0:Site 4 n),(0:Fin 4)) (y,(0:Fin 4)))) (k : ℕ) :
+    (∑ y : Site 4 n, Real.exp (responseRate*dist ((0:Site 4 n),(0:Fin 4)) (y,(0:Fin 4)))*
+      ‖g y‖*(2*(connectorLength (0:Site 4 n) y:ℝ)+4)^k) ≤ responseBudget k/2 := by
+  have hp (y : Site 4 n) :
+      Real.exp (responseRate*dist ((0:Site 4 n),(0:Fin 4)) (y,(0:Fin 4)))*
+        ‖g y‖*(2*(connectorLength (0:Site 4 n) y:ℝ)+4)^k ≤
+      (80000*Real.exp (factorDecayRate/8)*responseOrder k)*
+        Real.exp (-(factorDecayRate/2)*dist ((0:Site 4 n),(0:Fin 4)) (y,(0:Fin 4))) := by
+    calc
+      _ ≤ Real.exp ((factorDecayRate/4)*dist ((0:Site 4 n),(0:Fin 4)) (y,(0:Fin 4)))*
+          (80000*Real.exp (-factorDecayRate*dist ((0:Site 4 n),(0:Fin 4)) (y,(0:Fin 4))))*
+          (responseOrder k*Real.exp (factorDecayRate/8)*
+            Real.exp ((factorDecayRate/4)*dist ((0:Site 4 n),(0:Fin 4)) (y,(0:Fin 4)))) := by
+        exact mul_le_mul
+          (mul_le_mul_of_nonneg_left (hdecay y) (Real.exp_nonneg _))
+          (connector_power_le (0:Site 4 n) y k) (by positivity) (by positivity)
+      _ = (80000*Real.exp (factorDecayRate/8)*responseOrder k)*
+          (Real.exp ((factorDecayRate/4)*dist ((0:Site 4 n),(0:Fin 4)) (y,(0:Fin 4)))*
+            Real.exp (-factorDecayRate*dist ((0:Site 4 n),(0:Fin 4)) (y,(0:Fin 4)))*
+              Real.exp ((factorDecayRate/4)*dist ((0:Site 4 n),(0:Fin 4)) (y,(0:Fin 4)))) := by ring
+      _ = _ := by
+        rw [←Real.exp_add, ←Real.exp_add]
+        congr 2
+        ring
+  have hs : (∑ y : Site 4 n, Real.exp (-(factorDecayRate/2)*dist ((0:Site 4 n),(0:Fin 4)) (y,(0:Fin 4)))) ≤
+      exponentialVolumeBound 4 (factorDecayRate/2) := by
+    have h : (∑ y : Site 4 n, Real.exp (-(factorDecayRate/2)*dist ((0:Site 4 n),(0:Fin 4)) (y,(0:Fin 4)))) ≤
+        ∑ e : Link 4 n, Real.exp (-(factorDecayRate/2)*dist ((0:Site 4 n),(0:Fin 4)) e) := by
+      rw [Fintype.sum_prod_type]
+      exact Finset.sum_le_sum (fun y _ => single_le_sum (fun _ _ => Real.exp_nonneg _) (mem_univ (0:Fin 4)))
+    exact h.trans (sum_exp_dist_le (by decide) (by have h:=factorDecayRate_pos; positivity) ((0:Site 4 n),(0:Fin 4)))
+  calc
+    _ ≤ ∑ y : Site 4 n, (80000*Real.exp (factorDecayRate/8)*responseOrder k)*
+        Real.exp (-(factorDecayRate/2)*dist ((0:Site 4 n),(0:Fin 4)) (y,(0:Fin 4))) :=
+      Finset.sum_le_sum (fun y _ => hp y)
+    _ ≤ (80000*Real.exp (factorDecayRate/8)*responseOrder k)*
+        exponentialVolumeBound 4 (factorDecayRate/2) := by
+      rw [←Finset.mul_sum]
+      exact mul_le_mul_of_nonneg_left hs (by have h:=responseOrder_pos k; positivity)
+    _ = responseBudget k/2 := by unfold responseBudget; ring
+
+lemma kernelMoment_le {n : ℕ} (g : Site 4 n → ℂ)
+    (hdecay : ∀ y,‖g y‖≤80000*Real.exp (-factorDecayRate*dist ((0:Site 4 n),(0:Fin 4)) (y,(0:Fin 4)))) (η : ℝ) (hη : 0≤η) (hη' : η≤responseRate/4)
+    (k : ℕ) : kernelMoment g η k≤responseBudget k/2 := by
+  have hp (z : Site 4 n) :
+      ‖g z‖*(connectorLength 0 z:ℝ)^k*Real.exp (η*(connectorLength 0 z:ℝ)) ≤
+      Real.exp (responseRate*dist ((0:Site 4 n),(0:Fin 4)) (z,(0:Fin 4)))*
+        ‖g z‖*(2*(connectorLength 0 z:ℝ)+4)^k := by
+    have he : η*(connectorLength 0 z:ℝ)≤responseRate*dist ((0:Site 4 n),(0:Fin 4)) (z,(0:Fin 4)) := by
+      have hl := mul_le_mul_of_nonneg_left (connectorLength_le (0:Site 4 n) z) hη
+      have hr := mul_le_mul_of_nonneg_right hη' (dist_nonneg : 0≤dist ((0:Site 4 n),(0:Fin 4)) (z,(0:Fin 4)))
+      nlinarith only [hl,hr]
+    have hL : (connectorLength (0:Site 4 n) z:ℝ)≤2*(connectorLength 0 z:ℝ)+4 := by
+      have h := Nat.cast_nonneg (α:=ℝ) (connectorLength (0:Site 4 n) z);linarith only [h]
+    calc
+      _ ≤ (‖g z‖*(2*(connectorLength 0 z:ℝ)+4)^k)*
+          Real.exp (responseRate*dist ((0:Site 4 n),(0:Fin 4)) (z,(0:Fin 4))) :=
+        mul_le_mul (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hL k) (norm_nonneg _))
+          (Real.exp_le_exp.mpr he) (Real.exp_nonneg _) (by positivity)
+      _ = _ := by ring
+  exact (sum_le_sum (fun z _ => hp z)).trans (kernel_connector_budget g hdecay k)
+
+theorem kernelCurvature_weighted {n : ℕ} (g : Site 4 n → ℂ)
+    (hdecay : ∀ y,‖g y‖≤80000*Real.exp (-factorDecayRate*dist ((0:Site 4 n),(0:Fin 4)) (y,(0:Fin 4)))) (η : ℝ) (hη : 0≤η) (hη' : η≤responseRate/4)
+    (o : Site 4 n) (U : Link 4 n → SU2)
+    (θ : ℝ) (hθ : 0≤θ) (hreg : Regular U θ) (f : WilsonCovariantEnergy.Field n) :
+    weightedNorm η o (kernelCurvature g U f)≤θ*curvatureBudget*weightedNorm η o f := by
+  apply (kernelCurvature_moments g U θ hθ hreg η hη o f).trans
+  apply mul_le_mul_of_nonneg_right _ (weightedNorm_nonneg η o f)
+  have hprod : kernelMoment g η 2*kernelMoment g η 0≤(responseBudget 2/2)*(responseBudget 0/2) :=
+    mul_le_mul (kernelMoment_le g hdecay η hη hη' 2) (kernelMoment_le g hdecay η hη hη' 0)
+      (kernelMoment_nonneg g η 0)
+      ((kernelMoment_nonneg g η 2).trans (kernelMoment_le g hdecay η hη hη' 2))
+  have hsquare : (kernelMoment g η 1)^2≤(responseBudget 1/2)^2 :=
+    (sq_le_sq₀ (kernelMoment_nonneg g η 1)
+      ((kernelMoment_nonneg g η 1).trans (kernelMoment_le g hdecay η hη hη' 1))).mpr
+        (kernelMoment_le g hdecay η hη hη' 1)
+  have hh := mul_le_mul_of_nonneg_left (add_le_add hprod hsquare) (mul_nonneg (show (0:ℝ)≤2 by norm_num) hθ)
+  exact hh.trans_eq (by unfold curvatureBudget;ring)
+
+lemma kernelWindingPair_tail {n : ℕ} (g : Site 4 n → ℂ)
+    (hdecay : ∀ y,‖g y‖≤80000*Real.exp (-factorDecayRate*dist ((0:Site 4 n),(0:Fin 4)) (y,(0:Fin 4)))) (U : Link 4 n → SU2)
     (η : ℝ) (hη : 0≤η) (hη' : η≤responseRate/4) (o : Site 4 n) (z w : Site 4 n)
     (f : WilsonCovariantEnergy.Field n) :
-    weightedNorm η o (gramPair n j μ ν z w • windingPair U z w f)≤
+    weightedNorm η o (kernelPair g z w • windingPair U z w f)≤
       (2*80000^2*Real.exp (-factorDecayRate*(n+3:ℝ)/8))*
         Real.exp (-(factorDecayRate/2)*dist ((0:Site 4 n),(0:Fin 4)) (z,(0:Fin 4)))*
         Real.exp (-(factorDecayRate/2)*dist ((0:Site 4 n),(0:Fin 4)) (w,(0:Fin 4)))*weightedNorm η o f := by
   by_cases h : Wraps z w
   · rw [weightedNorm_smul]
-    have hc := gramPair_norm_le n j μ ν z w
-    have hz := factorKernel_exp_decay n j μ ν 0 z
-    have hw := factorKernel_exp_decay n j μ ν 0 w
+    have hc := kernelPair_norm_le g z w
+    have hz := hdecay z
+    have hw := hdecay w
     have hp := windingPair_weighted U z w η hη o f
-    have hcoef : |gramPair n j μ ν z w|≤
+    have hcoef : |kernelPair g z w|≤
         (80000*Real.exp (-factorDecayRate*dist ((0:Site 4 n),(0:Fin 4)) (z,(0:Fin 4))))*
         (80000*Real.exp (-factorDecayRate*dist ((0:Site 4 n),(0:Fin 4)) (w,(0:Fin 4)))) :=
       hc.trans (mul_le_mul hz hw (norm_nonneg _) (by positivity))
@@ -855,19 +893,15 @@ lemma windingPair_tail {n : ℕ} (j : ℕ) (U : Link 4 n → SU2) (μ ν : Fin 4
   · rw [windingPair_zero U z w h,smul_zero,weightedNorm_zero_field]
     positivity [weightedNorm_nonneg η o f]
 
-/-- Uniform winding budget fixed before volume, reference index or field. -/
-def windingBudget : ℝ := 2*80000^2*(exponentialVolumeBound 4 (factorDecayRate/2))^2
-
-/-- All-field winding control: even flat nontrivial holonomies are retained,
- and their periodic defect is exponentially small in the torus side. -/
-theorem windingDefect_weighted {n : ℕ} (η : ℝ) (hη : 0≤η) (hη' : η≤responseRate/4)
-    (o : Site 4 n) (j : ℕ) (U : Link 4 n → SU2) (μ ν : Fin 4)
+theorem kernelWinding_weighted {n : ℕ} (g : Site 4 n → ℂ)
+    (hdecay : ∀ y,‖g y‖≤80000*Real.exp (-factorDecayRate*dist ((0:Site 4 n),(0:Fin 4)) (y,(0:Fin 4)))) (η : ℝ) (hη : 0≤η) (hη' : η≤responseRate/4)
+    (o : Site 4 n) (U : Link 4 n → SU2)
     (f : WilsonCovariantEnergy.Field n) :
-    weightedNorm η o (windingDefect j U μ ν f)≤
+    weightedNorm η o (kernelWinding g U f)≤
       windingBudget*Real.exp (-factorDecayRate*(n+3:ℝ)/8)*weightedNorm η o f := by
   have hf := weightedNorm_nonneg η o f
   have hs := WilsonGaussianSourceLocality.site_exp_count n (half_pos factorDecayRate_pos) (0:Site 4 n)
-  have ht : weightedNorm η o (windingDefect j U μ ν f)≤
+  have ht : weightedNorm η o (kernelWinding g U f)≤
       ∑ z : Site 4 n,∑ w : Site 4 n,
         (2*80000^2*Real.exp (-factorDecayRate*(n+3:ℝ)/8))*
           Real.exp (-(factorDecayRate/2)*dist ((0:Site 4 n),(0:Fin 4)) (z,(0:Fin 4)))*
@@ -875,7 +909,7 @@ theorem windingDefect_weighted {n : ℕ} (η : ℝ) (hη : 0≤η) (hη' : η≤
     apply (weightedNorm_sum_le η o univ _).trans
     apply sum_le_sum;intro z _
     apply (weightedNorm_sum_le η o univ _).trans
-    exact sum_le_sum (fun w _ => windingPair_tail j U μ ν η hη hη' o z w f)
+    exact sum_le_sum (fun w _ => kernelWindingPair_tail g hdecay U η hη hη' o z w f)
   apply ht.trans
   calc
     _=(2*80000^2*Real.exp (-factorDecayRate*(n+3:ℝ)/8))*
@@ -893,15 +927,252 @@ theorem windingDefect_weighted {n : ℕ} (η : ℝ) (hη : 0≤η) (hη' : η≤
         ((sum_nonneg (fun _ _ => Real.exp_nonneg _)).trans hs)).mpr hs
     _=_ := by unfold windingBudget;ring
 
+def kernelAutocorrelation {n : ℕ} (g : Site 4 n → ℂ) (r : Site 4 n) : ℝ :=
+  ∑ z : Site 4 n,(star (g z)*g (z+r)).re
 
-/-- The normalized curvature remainder uses three times the preceding
- commutator constant, with no dependence on volume or reference index. -/
-lemma curvatureBudget_eq : curvatureBudget=3*WilsonCovariantCommutator.commutatorBudget := by
-  unfold curvatureBudget WilsonCovariantCommutator.commutatorBudget responseBudget responseOrder
-  norm_num only [Nat.factorial_zero,Nat.factorial_one,Nat.factorial_two,Nat.cast_one,Nat.cast_ofNat,pow_zero,pow_one]
-  have hn : factorDecayRate≠0 := factorDecayRate_pos.ne'
-  field_simp
+lemma kernelWrapped_autocorrelation {n : ℕ} (g : Site 4 n → ℂ) (U : Link 4 n → SU2)
+    (f : WilsonCovariantEnergy.Field n) :
+    kernelWrapped g U f=∑ r : Site 4 n,kernelAutocorrelation g r • word U (connectorWord 0 r) f := by
+  calc
+    _=∑ z : Site 4 n,∑ r : Site 4 n,kernelPair g z (z+r) • word U (connectorWord 0 r) f := by
+      apply sum_congr rfl
+      intro z _
+      have h := Equiv.sum_comp (Equiv.addLeft z) (fun w : Site 4 n=>
+        kernelPair g z w • word U (connectorWord 0 (w-z)) f)
+      simpa only [Equiv.coe_addLeft,add_sub_cancel_left] using h.symm
+    _=_ := by
+      rw [sum_comm]
+      simp only [kernelAutocorrelation,kernelPair,sum_smul]
+
+lemma siteKernel_difference (n : ℕ) (a : AddChar (Site 4 n) ℂ → ℂ) (x y : Site 4 n) :
+    siteKernel n a x y=siteKernel n a 0 (y-x) := by
+  simp only [siteKernel,AddChar.map_zero_eq_one,one_mul,char_sub_star,star_mul,star_star]
+
+lemma kernelAutocorrelation_siteKernel (n : ℕ) (a : AddChar (Site 4 n) ℂ → ℂ) (r : Site 4 n) :
+    kernelAutocorrelation (fun z=>siteKernel n a 0 z) r=
+      (siteKernel n (fun ψ=>((‖a ψ‖^2:ℝ):ℂ)) 0 r).re := by
+  have hn (z : Site 4 n) :
+      star (siteKernel n a (-z) 0)*siteKernel n a (-z) r=
+        star (siteKernel n a 0 z)*siteKernel n a 0 (z+r) := by
+    rw [siteKernel_difference n a (-z) 0,siteKernel_difference n a (-z) r]
+    simp only [sub_neg_eq_add,add_zero,add_comm]
+  have hsum := Equiv.sum_comp (Equiv.neg (Site 4 n)) (fun z : Site 4 n=>
+    star (siteKernel n a z 0)*siteKernel n a z r)
+  change (∑ z : Site 4 n,star (siteKernel n a (-z) 0)*siteKernel n a (-z) r)=_ at hsum
+  simp_rw [hn] at hsum
+  have hg : (∑ z : Site 4 n,star (siteKernel n a 0 z)*siteKernel n a 0 (z+r))=
+      siteKernel n (fun ψ=>((‖a ψ‖^2:ℝ):ℂ)) 0 r := by
+    rw [hsum]
+    exact siteKernel_star_product n a 0 r
+  simpa only [kernelAutocorrelation,Complex.re_sum] using congrArg Complex.re hg
+
+lemma pairing_countingNorm_le {n : ℕ} (f g : WilsonCovariantEnergy.Field n) :
+    |pairing f g|≤countingNorm f*countingNorm g := by
+  have h := abs_real_inner_le_norm (WithLp.toLp 2 f : PiLp 2 (fun _ : Site 4 n=>ℍ)) (WithLp.toLp 2 g)
+  simpa only [countingNorm,pairing,PiLp.inner_apply] using h
+
+lemma kernelGram_symmetric {n : ℕ} (k : Site 4 n → ℂ) (U : Link 4 n → SU2)
+    (f g : WilsonCovariantEnergy.Field n) : pairing f (kernelGram k U g)=pairing (kernelGram k U f) g := by
+  rw [pairing_comm (kernelGram k U f) g,kernelGram_pairing,kernelGram_pairing]
+  exact congrArg₂ (fun a b : ℝ=>a+b) (pairing_comm _ _) (pairing_comm _ _)
+
+lemma kernelGram_cauchy {n : ℕ} (k : Site 4 n → ℂ) (U : Link 4 n → SU2)
+    (f g : WilsonCovariantEnergy.Field n) :
+    (pairing f (kernelGram k U g))^2≤
+      pairing f (kernelGram k U f)*pairing g (kernelGram k U g) := by
+  have h0 := pairing_countingNorm_le (kernelFilter k U false f) (kernelFilter k U false g)
+  have h1 := pairing_countingNorm_le (kernelFilter k U true f) (kernelFilter k U true g)
+  have hsum : |pairing f (kernelGram k U g)|≤
+      countingNorm (kernelFilter k U false f)*countingNorm (kernelFilter k U false g)+
+        countingNorm (kernelFilter k U true f)*countingNorm (kernelFilter k U true g) := by
+    rw [kernelGram_pairing]
+    exact (abs_add_le _ _).trans (add_le_add h0 h1)
+  have hsq := (sq_le_sq₀ (abs_nonneg _) (add_nonneg
+    (mul_nonneg (countingNorm_nonneg _) (countingNorm_nonneg _))
+    (mul_nonneg (countingNorm_nonneg _) (countingNorm_nonneg _)))).mpr hsum
+  rw [sq_abs] at hsq
+  rw [kernelGram_pairing k U f f,kernelGram_pairing k U g g,
+    pairing_self,pairing_self,pairing_self,pairing_self]
+  rw [←countingNorm_sq,←countingNorm_sq,←countingNorm_sq,←countingNorm_sq]
+  nlinarith only [hsq,sq_nonneg
+    (countingNorm (kernelFilter k U false f)*countingNorm (kernelFilter k U true g)-
+      countingNorm (kernelFilter k U true f)*countingNorm (kernelFilter k U false g))]
+
+/-- A quadratic bound of a true two-row Gram gives its counting-L2 norm
+ bound with the same constant, without a simultaneous spectral basis. -/
+theorem kernelGram_norm_le_of_quadratic {n : ℕ} (k : Site 4 n → ℂ) (U : Link 4 n → SU2)
+    (M : ℝ) (hM : 0≤M)
+    (hupper : ∀ f : WilsonCovariantEnergy.Field n,pairing f (kernelGram k U f)≤M*energy f)
+    (f : WilsonCovariantEnergy.Field n) : countingNorm (kernelGram k U f)≤M*countingNorm f := by
+  let g := kernelGram k U f
+  have hg0 : 0≤energy g := sum_nonneg (fun _ _=>sq_nonneg _)
+  have hquad : (energy g)^2≤(M^2*energy f)*energy g := by
+    have h := kernelGram_cauchy k U f g
+    have he : pairing f (kernelGram k U g)=energy g := by
+      rw [kernelGram_symmetric]
+      exact pairing_self g
+    rw [he] at h
+    have hp := mul_le_mul (hupper f) (hupper g) (kernelGram_nonneg k U g)
+      (mul_nonneg hM (show 0≤energy f from sum_nonneg (fun _ _=>sq_nonneg _)))
+    exact h.trans (hp.trans_eq (by ring))
+  have henergy : energy g≤M^2*energy f := by
+    by_cases hz : energy g=0
+    · rw [hz]
+      exact mul_nonneg (sq_nonneg M) (sum_nonneg (fun _ _=>sq_nonneg _))
+    · have hp : 0<energy g := lt_of_le_of_ne hg0 (Ne.symm hz)
+      exact (mul_le_mul_iff_left₀ hp).mp (by simpa only [pow_two,mul_comm (energy g)] using hquad)
+  apply (sq_le_sq₀ (countingNorm_nonneg _) (mul_nonneg hM (countingNorm_nonneg _))).mp
+  rw [countingNorm_sq,mul_pow,countingNorm_sq]
+  exact henergy
+
+/-! ## The actual Wilson Fourier factor -/
+
+/-- Polynomial connector moments retain the same pre-existing coefficient
+ budget at every admissible spatial weight. -/
+def lengthMoment (n j : ℕ) (μ ν : Fin 4) (η : ℝ) (k : ℕ) : ℝ :=
+  kernelMoment (fun z=>factorKernel n j μ ν 0 z) η k
+
+lemma lengthMoment_nonneg (n j : ℕ) (μ ν : Fin 4) (η : ℝ) (k : ℕ) :
+    0≤lengthMoment n j μ ν η k := by
+  apply sum_nonneg
+  intro z _
+  positivity
+
+lemma lengthMoment_le (η : ℝ) (hη : 0≤η) (hη' : η≤responseRate/4)
+    (n j : ℕ) (μ ν : Fin 4) (k : ℕ) : lengthMoment n j μ ν η k≤responseBudget k/2 := by
+  exact kernelMoment_le (fun z=>factorKernel n j μ ν 0 z)
+    (fun y=>factorKernel_exp_decay n j μ ν 0 y) η hη hη' k
+
+/-- Real Gram coefficient from both complex-factor components. -/
+def gramPair (n j : ℕ) (μ ν : Fin 4) (z w : Site 4 n) : ℝ :=
+  kernelPair (fun r=>factorKernel n j μ ν 0 r) z w
+
+lemma gramPair_components (n j : ℕ) (μ ν : Fin 4) (z w : Site 4 n) :
+    gramPair n j μ ν z w=
+      referenceCoefficient n j μ ν false z*referenceCoefficient n j μ ν false w+
+      referenceCoefficient n j μ ν true z*referenceCoefficient n j μ ν true w := by
+  simp only [gramPair,kernelPair,referenceCoefficient,Bool.false_eq_true,ite_false,ite_true,
+    Complex.mul_re,Complex.star_def,Complex.conj_re,Complex.conj_im]
   ring
+
+lemma gramPair_norm_le (n j : ℕ) (μ ν : Fin 4) (z w : Site 4 n) :
+    |gramPair n j μ ν z w|≤‖factorKernel n j μ ν 0 z‖*‖factorKernel n j μ ν 0 w‖ := by
+  exact kernelPair_norm_le (fun r=>factorKernel n j μ ν 0 r) z w
+
+/-- The two actual quaternion rows contribute this counting Gram operator. -/
+def referenceGram {n : ℕ} (j : ℕ) (U : Link 4 n → SU2) (μ ν : Fin 4)
+    (f : WilsonCovariantEnergy.Field n) : WilsonCovariantEnergy.Field n :=
+  kernelGram (fun z=>factorKernel n j μ ν 0 z) U f
+
+lemma kernelGram_reference {n : ℕ} (j : ℕ) (U : Link 4 n → SU2) (μ ν : Fin 4)
+    (f : WilsonCovariantEnergy.Field n) :
+    kernelGram (fun z=>factorKernel n j μ ν 0 z) U f=referenceGram j U μ ν f := rfl
+
+lemma referenceGram_pairs {n : ℕ} (j : ℕ) (U : Link 4 n → SU2) (μ ν : Fin 4)
+    (f : WilsonCovariantEnergy.Field n) :
+    referenceGram j U μ ν f=∑ z : Site 4 n,∑ w : Site 4 n,
+      gramPair n j μ ν z w • word U (reverseWord (connectorWord 0 z)) (word U (connectorWord 0 w) f) := by
+  simpa only [referenceGram,gramPair,kernelPair] using
+    kernelGram_pairs (fun z=>factorKernel n j μ ν 0 z) U f
+
+private lemma pair_lengthMoment (n j : ℕ) (μ ν : Fin 4) (η : ℝ) :
+    (∑ z : Site 4 n,∑ w : Site 4 n,
+      (‖factorKernel n j μ ν 0 z‖*Real.exp (η*(connectorLength 0 z:ℝ)))*
+      (‖factorKernel n j μ ν 0 w‖*Real.exp (η*(connectorLength 0 w:ℝ)))*
+      (connectorLength 0 z:ℝ)*((connectorLength 0 z:ℝ)+(connectorLength 0 w:ℝ)))=
+      lengthMoment n j μ ν η 2*lengthMoment n j μ ν η 0+(lengthMoment n j μ ν η 1)^2 := by
+  exact pair_kernelMoment (fun z=>factorKernel n j μ ν 0 z) η
+
+/-- The actual pathwise curvature remainder, before replacing an integer
+ displacement by its periodic representative. -/
+def curvatureDefect {n : ℕ} (j : ℕ) (U : Link 4 n → SU2) (μ ν : Fin 4)
+    (f : WilsonCovariantEnergy.Field n) : WilsonCovariantEnergy.Field n :=
+  kernelCurvature (fun z=>factorKernel n j μ ν 0 z) U f
+
+/-- Spatially weighted curvature error of the actual two-row Gram operator.
+ The bound uses polynomial connector moments and is uniform in volume. -/
+theorem curvatureDefect_moments {n : ℕ} (j : ℕ) (U : Link 4 n → SU2) (μ ν : Fin 4)
+    (θ : ℝ) (hθ : 0≤θ) (hreg : Regular U θ) (η : ℝ) (hη : 0≤η)
+    (o : Site 4 n) (f : WilsonCovariantEnergy.Field n) :
+    weightedNorm η o (curvatureDefect j U μ ν f)≤
+      2*θ*(lengthMoment n j μ ν η 2*lengthMoment n j μ ν η 0+(lengthMoment n j μ ν η 1)^2)*weightedNorm η o f := by
+  exact kernelCurvature_moments (fun z=>factorKernel n j μ ν 0 z) U θ hθ hreg η hη o f
+
+/-- Volume- and reference-index-independent spatial bound for the actual
+ curvature remainder of the two factor rows. -/
+theorem curvatureDefect_weighted {n : ℕ} (η : ℝ) (hη : 0≤η) (hη' : η≤responseRate/4)
+    (o : Site 4 n) (j : ℕ) (U : Link 4 n → SU2) (μ ν : Fin 4)
+    (θ : ℝ) (hθ : 0≤θ) (hreg : Regular U θ) (f : WilsonCovariantEnergy.Field n) :
+    weightedNorm η o (curvatureDefect j U μ ν f)≤θ*curvatureBudget*weightedNorm η o f := by
+  exact kernelCurvature_weighted (fun z=>factorKernel n j μ ν 0 z)
+    (fun y=>factorKernel_exp_decay n j μ ν 0 y) η hη hη' o U θ hθ hreg f
+
+/-- The actual periodic winding operator. Its paths and coefficients remain
+ explicit even at a flat nontrivial holonomy. -/
+def windingDefect {n : ℕ} (j : ℕ) (U : Link 4 n → SU2) (μ ν : Fin 4)
+    (f : WilsonCovariantEnergy.Field n) : WilsonCovariantEnergy.Field n :=
+  kernelWinding (fun z=>factorKernel n j μ ν 0 z) U f
+
+/-- The reduced coefficient convolution; it still acts through the actual
+ ordered covariant connectors of U. -/
+def wrappedGram {n : ℕ} (j : ℕ) (U : Link 4 n → SU2) (μ ν : Fin 4)
+    (f : WilsonCovariantEnergy.Field n) : WilsonCovariantEnergy.Field n :=
+  kernelWrapped (fun z=>factorKernel n j μ ν 0 z) U f
+
+lemma wrappedGram_autocorrelation {n : ℕ} (j : ℕ) (U : Link 4 n → SU2) (μ ν : Fin 4)
+    (f : WilsonCovariantEnergy.Field n) :
+    wrappedGram j U μ ν f=∑ r : Site 4 n,factorAutocorrelation n j μ ν r • word U (connectorWord 0 r) f := by
+  simpa only [wrappedGram,factorAutocorrelation,kernelAutocorrelation] using
+    kernelWrapped_autocorrelation (fun z=>factorKernel n j μ ν 0 z) U f
+
+/-- Covariantization of the sampled identity-phase Gaussian coefficient.
+ It is not the full charged multiplier at arbitrary flat holonomy. -/
+def principalFilter {n : ℕ} (j : ℕ) (U : Link 4 n → SU2) (μ ν : Fin 4)
+    (f : WilsonCovariantEnergy.Field n) : WilsonCovariantEnergy.Field n :=
+  ∑ r : Site 4 n,(precisionKernel n j μ ν 0 r).re • word U (connectorWord 0 r) f
+
+lemma reserve_wrapped_principal {n : ℕ} (j : ℕ) (U : Link 4 n → SU2) (μ ν : Fin 4)
+    (f : WilsonCovariantEnergy.Field n) :
+    wilsonReserve • f+wrappedGram j U μ ν f=principalFilter j U μ ν f := by
+  rw [principalFilter,wrappedGram_autocorrelation]
+  simp_rw [←factorAutocorrelation_precision,add_smul,sum_add_distrib,ite_smul,zero_smul]
+  rw [sum_ite_eq',ite_eq_left (mem_univ (0:Site 4 n))]
+  have hz : connectorWord (0:Site 4 n) 0=[] := by simp [connectorWord,axisWord]
+  simp only [hz,word]
+
+/-- Exact nonlinear Gram/principal dictionary with its two distinct defects.
+ No regularity premise is needed for the identity. -/
+theorem referenceGram_decomposition {n : ℕ} (j : ℕ) (U : Link 4 n → SU2) (μ ν : Fin 4)
+    (f : WilsonCovariantEnergy.Field n) :
+    wilsonReserve • f+referenceGram j U μ ν f=
+      principalFilter j U μ ν f+windingDefect j U μ ν f+curvatureDefect j U μ ν f := by
+  rw [←reserve_wrapped_principal]
+  have h := kernelGram_decomposition (fun z=>factorKernel n j μ ν 0 z) U f
+  change referenceGram j U μ ν f=wrappedGram j U μ ν f+windingDefect j U μ ν f+curvatureDefect j U μ ν f at h
+  rw [h]
+  abel
+
+/-- A single winding term only costs a factor two times its path travel.
+ Fourier decay pays its winding event uniformly over all SU(2) fields. -/
+lemma windingPair_tail {n : ℕ} (j : ℕ) (U : Link 4 n → SU2) (μ ν : Fin 4)
+    (η : ℝ) (hη : 0≤η) (hη' : η≤responseRate/4) (o : Site 4 n) (z w : Site 4 n)
+    (f : WilsonCovariantEnergy.Field n) :
+    weightedNorm η o (gramPair n j μ ν z w • windingPair U z w f)≤
+      (2*80000^2*Real.exp (-factorDecayRate*(n+3:ℝ)/8))*
+        Real.exp (-(factorDecayRate/2)*dist ((0:Site 4 n),(0:Fin 4)) (z,(0:Fin 4)))*
+        Real.exp (-(factorDecayRate/2)*dist ((0:Site 4 n),(0:Fin 4)) (w,(0:Fin 4)))*weightedNorm η o f := by
+  exact kernelWindingPair_tail (fun r=>factorKernel n j μ ν 0 r)
+    (fun y=>factorKernel_exp_decay n j μ ν 0 y) U η hη hη' o z w f
+
+/-- All-field winding control: even flat nontrivial holonomies are retained,
+ and their periodic defect is exponentially small in the torus side. -/
+theorem windingDefect_weighted {n : ℕ} (η : ℝ) (hη : 0≤η) (hη' : η≤responseRate/4)
+    (o : Site 4 n) (j : ℕ) (U : Link 4 n → SU2) (μ ν : Fin 4)
+    (f : WilsonCovariantEnergy.Field n) :
+    weightedNorm η o (windingDefect j U μ ν f)≤
+      windingBudget*Real.exp (-factorDecayRate*(n+3:ℝ)/8)*weightedNorm η o f := by
+  exact kernelWinding_weighted (fun z=>factorKernel n j μ ν 0 z)
+    (fun y=>factorKernel_exp_decay n j μ ν 0 y) η hη hη' o U f
 
 /-- The actual nonlinear reference Gram is the sharper coefficient
  principal operator plus curvature and periodic winding errors. -/
@@ -987,7 +1258,6 @@ theorem principalFilter_entries {n : ℕ} (j : ℕ) (U : Link 4 n → SU2) (μ �
   simp_rw [hp]
   exact Equiv.sum_comp (Equiv.addLeft x) (fun y : Site 4 n => principalEntry j U μ ν x y (f y))
 
-
 /-- The covariant principal blocks retain the sharper precision-kernel
  decay. Their actual connector is an isometry for every SU(2) field. -/
 theorem principalEntry_decay {n : ℕ} (j : ℕ) (U : Link 4 n → SU2) (μ ν : Fin 4)
@@ -1023,18 +1293,6 @@ theorem principalEntry_weighted_row {n : ℕ} (j : ℕ) (U : Link 4 n → SU2) (
     _≤_ := mul_le_mul_of_nonneg_left
       (WilsonGaussianSourceLocality.site_exp_count n
         (half_pos SU2WilsonAveragedGaussianAnalytic.precisionDecayRate_pos) x) (by norm_num)
-
-
-lemma curvatureBudget_pos : 0<curvatureBudget := by
-  rw [curvatureBudget_eq]
-  exact mul_pos (by norm_num) commutatorBudget_pos
-
-lemma windingBudget_pos : 0<windingBudget := by
-  have h : Real.exp (-(factorDecayRate/2/(4:ℝ)))<1 :=
-    Real.exp_lt_one_iff.mpr (by have h:=factorDecayRate_pos;linarith)
-  have hd : 0<1-Real.exp (-(factorDecayRate/2/(4:ℝ))) := sub_pos.mpr h
-  unfold windingBudget exponentialVolumeBound
-  positivity
 
 /-- A side threshold for the periodic defect, independent of reference
  index, background, spatial center and input field. -/
@@ -1086,5 +1344,6 @@ theorem referenceGram_principal_thermal {n : ℕ} (p ε β : ℝ)
   have hw := winding_small hε hside
   apply (referenceGram_principal_frozen o j U μ ν (p/Real.sqrt β) (div_nonneg hp hs.le) hreg f).trans
   exact mul_le_mul_of_nonneg_right (by linarith only [hc,hw]) (weightedNorm_nonneg _ _ f)
+
 
 end Mettapedia.QuantumTheory.YangMills.WilsonCovariantFourierProduct

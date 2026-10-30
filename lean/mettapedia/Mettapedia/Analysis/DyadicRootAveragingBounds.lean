@@ -74,4 +74,3 @@ theorem filter_sq_lower_two_fifths (J : ℕ) (z : ℕ → ℂ)
     _≤_ := by gcongr;exact ha4.trans ht
 
 end Mettapedia.Analysis.DyadicRootAveraging
-
