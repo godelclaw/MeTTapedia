@@ -428,6 +428,17 @@ generated pressure are retained. The result is an analytic finite episode
 with exact rational enclosures; it refutes no finite full-datum allowance
 and does not supply the missing arbitrary-history estimate.
 
+The [stochastic shear payment](labs/README.md#uniform-complete-fine-payment-for-a-stochastic-shear)
+pays that same signed fine-history price on the actual periodic family
+`u0=A(sin y,0,sin x)`, for every finite amplitude, positive viscosity and
+solution prefix. The original threshold is `b=||curl u0||_infinity`, and
+one domain constant works even as the relative vorticity amplification
+becomes arbitrarily large across the family. The stochastic formula and
+the retained spatial oscillation fund an entropy account without resetting
+credit. Its later-tail bound relies on the autonomous shear; reciprocal
+parent feedback is outside the proof. The result is analytic with exact
+scalar checks, not new Lean certification or arbitrary-data regularity.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial

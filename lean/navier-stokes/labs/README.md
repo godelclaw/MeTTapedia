@@ -95304,3 +95304,223 @@ enclosures, not new Lean theorems or arbitrary-data regularity.
 ~~~sh
 python3 lean/navier-stokes/labs/born_covariance_return.py
 ~~~
+
+
+## Uniform complete fine payment for a stochastic shear
+
+[`mixing_fine_payment.py`](mixing_fine_payment.py) checks exact scalar and
+Gram identities for the following analytic calculation. The stochastic
+representation, PDE identification and functional estimates are not new
+Lean proofs. This uses the standard triangular shear/passive-scalar system
+already treated in [the physical history calculation](#physical-curl-and-a-paid-triangular-parent-history).
+No novelty claim is made.
+
+On the normalized period-`2pi` torus, for every `epsilon>0`, consider
+
+```text
+v(tau)=(a(tau)sin y,0,theta(tau,x,y)), a=exp(-epsilon tau),
+theta_tau+a sin y theta_x=epsilon Delta theta, theta0=sin x.
+```
+
+This is an actual global smooth **unforced NS solution** at viscosity
+epsilon. Its pressure has zero spatial gradient: the nonlinear term is
+vertical and independent of z. The original energy and enstrophy are one;
+fix the original threshold `b0=sqrt2=||curl v0||_infinity`. No parent or
+threshold is reset later. Smooth uniqueness identifies every same-datum
+smooth NS prefix with this solution.
+
+Use the previous `D_b,Q_b,A_b` and set, with `L=log2`,
+
+```text
+H_rho=exp(rho Delta),
+W_f(v)=integral_0^L Q_b0(curl H_rho v)d rho,
+I(S)=integral_0^S A_b0(v(tau))d tau,
+Pi_f(S)=W_f(v(S))-W_f(v0)
+          +epsilon integral_0^S[Q_b0(curl v)-Q_b0(curl H_L v)]d tau.
+```
+
+The exact NS balance gives `Pi_f=integral_0^S DW_f(v)[N(v)]d tau`.
+It is the complete signed fine return, including covariance. Let `C_*`
+be a fixed torus constant in CS1 at unit auxiliary heat clock. Then
+
+```text
+C_tri=5,000,000(1+C_*),
+Pi_f(S)<=C_tri E0^(1/3)b0^(2/3)I(S),  EVERY epsilon>0,S>0. (MX1)
+```
+
+The constant is deliberately nonsharp and independent of amplitude,
+viscosity and stopping time. Its generic CS1 factor is a fixed domain
+constant, not a fitted constant from a future trajectory.
+
+### The stochastic formula controls the actual component
+
+The x modes stay exactly `+/-1`: `theta=Im(exp(ix)f(tau,y))`. With standard
+Brownian motion B, the backward-time formula is
+
+```text
+f=exp(-epsilon tau) E exp(-i I_y),
+I_y=integral_0^tau exp(-epsilon(tau-s))
+                         sin(y+sqrt(2epsilon)B_s)ds.
+```
+
+Independent x Brownian motion supplies the first exponential. The time
+coefficient is `tau-s`. Bounded derivatives justify differentiating under
+the expectation. With `J_y=partial_y I_y`, `|J_y|<=tau`, hence
+
+```text
+|theta_x|<=exp(-epsilon tau),
+|theta_y|<=tau exp(-epsilon tau),
+Omega(tau)^2<=exp(-2epsilon tau)(tau^2+2), E(v(tau))<=1,
+sup_tau Omega^2<=epsilon^(-2)+2,
+integral_0^infinity Omega^2<=1/(4epsilon^3)+1/epsilon.     (MX2)
+```
+
+These are bounds from the original autonomous shear. They already give
+regularity for this known class. Their role here is to test whether the
+specific JF3 price remains uniform through large amplification.
+
+For `epsilon<=1/64` put `T=(8epsilon)^(-1/3)>=2`. For `tau<=T`, let
+`I0=sin y integral_0^tau exp(-epsilon(tau-s))ds`. Gaussian variance and
+the Lipschitz bound for sine give
+
+```text
+E(I_y-I0)^2<=epsilon tau^3, E J_y=tau exp(-epsilon tau)cos y.
+```
+
+Evaluate `theta_y` at `x=I0`, use `J_y<=tau` and `1-cos q<=q^2/2`:
+
+```text
+-theta_y(tau,I0,y)
+ >=tau exp(-2epsilon tau)cos y
+                        -(epsilon tau^4/2)exp(-epsilon tau).
+```
+
+On `cos y>=1/2`, a set of normalized measure `1/3`, this implies
+`|f_y|>=5tau/16`. Indeed `exp(-2epsilon tau)>=3/4` and
+`epsilon tau^3<=1/8`. At `x=y=0` the stronger bound at time T gives
+
+```text
+Omega(T)/Omega(0)>=11T/(16sqrt2).
+```
+
+Thus relative amplification is unbounded across these varying data.
+Every solution remains regular; a single fixed datum is not claimed to
+amplify without bound.
+
+### The spatial oscillation funds the account
+
+Write `g=|f_y|` and shift x so that `omega_x=g sin x`. The other components
+have magnitude at most one. The radial-regularization term of A_b alone
+therefore gives
+
+```text
+mean_x A_density
+ >=mean_x 2g^2 cos^2 x/(4+g^2 sin^2 x)^(3/2)
+ >=(1/24)min(g^2,g).                                  (MX3)
+```
+
+For the last inequality take the two arcs within
+`delta=1/(2max(1,g))` of the zeros 0 and pi. Their total length is
+`4delta`. On them `cos^2>=3/4`, `g^2 sin^2<=1/4`, and
+`(17/4)^(3/2)<9`. The density is at least `g^2/6`; normalized integration
+and `pi<4` yield MX3. The case g=0 is immediate. All x and their actual
+shared phases are retained; no independent parent averages are taken.
+
+Integrating also over `cos y>=1/2` proves
+
+```text
+A_b(v(tau))>=25tau/18432,              1<=tau<=T,
+I(S)>=a_* S^2, a_*=25/49152,           2<=S<=T,
+I(S)>=I(T)>=a_*/(4epsilon^(2/3)),      S>=T.            (MX4)
+```
+
+The last line carries forward the same nonnegative account; no credit
+is replenished at T. No vorticity direction is normalized at a zero.
+
+### Retain the signed balance through the entire tail
+
+The heat-moment inequality HM2 at the supplied current field gives
+
+```text
+W_f(v)^3<=E(v)Z(v)/2,
+W_f(v(S))<=S^(2/3) for S>=2,
+W_f(v(S))<=epsilon^(-2/3) for epsilon<=1/64.             (MX5)
+```
+
+The auxiliary clock is unit rho, not physical epsilon. The bounds follow
+from MX2, not an assumed continuation norm.
+
+There is a general useful entropy inequality. At a spatial point write
+`m=|omega|`, `r=sqrt(b^2+m^2)`, `G=sum|partial_j omega|^2` and
+`c=sum|omega cross partial_j omega|^2`. Since `c<=m^2 G`,
+
+```text
+c/r^2<=(m^2/r)(b^2 G+c)/r^3<=m A_density,
+D_b<=Omega A_b,
+integral_0^S Q_b
+ <=[integral_0^S Omega^2]^(1/3)I(S)^(2/3).             (MX6)
+```
+
+The first inequality is exactly `b^2(m^2 G-c)>=0` after multiplying by
+the positive denominator; the last is Holder. For general NS the time
+integral of Omega squared is **unpaid**, and is stronger than the needed
+continuation criterion. MX6 alone supplies no arbitrary-data estimate.
+Here the stochastic MX2 bounds it from original parameters.
+
+Drop only the favorable `-W_f(v0)` and `-epsilon integral Q_b(curl H_L v)`
+from the actual signed balance. Then
+
+```text
+Pi_f(S)<=W_f(v(S))+epsilon integral_0^S Q_b.
+```
+
+All prefix cases are covered as follows:
+
+* For `0<S<=2`, MX2 gives `r_peak=Omega/b0<=sqrt3`. CS1/CS7 therefore
+  give `Pi_f<=14 C_* b0^(2/3)I`, since `8sqrt3<14`.
+* For `epsilon<=1/64` and `2<=S<=T`,
+  `integral_0^S Omega^2<=S^3/3+2S<=S^3`. Using MX4--MX6 gives
+  `Pi_f/I<=a_*^(-1)S^(-4/3)+(a_*^(-1/3)/8)S^(-8/3)<1000`.
+  At S=T this upper bound decays like `T^(-4/3)`, while the nonsharp
+  CS7 loss grows like `T^4`.
+* For `epsilon<=1/64` and `S>=T`, MX2 gives
+  `epsilon[integral_0^S Omega^2]^(1/3)<=1`. Thus
+  `Pi_f/I<=4/a_*+(4/a_*)^(1/3)epsilon^(2/9)<8000`.
+  This includes all later returns and the entire tail.
+* For `epsilon>=1/64`, MX2 gives `r_peak^2<=2049` for all time. Hence
+  `r_peak(1+r_peak^2)^(3/2)<46^4<5,000,000`; CS1/CS7 pay every prefix.
+
+The exact arithmetic uses `a_*^(-1/3)<13`, `(4/a_*)^(1/3)<20`,
+`24576/25+13/8<1000` and `196608/25+20<8000`.
+Since `E0=1` and `b0^(2/3)>1`, these cases prove MX1.
+
+### Original physical resources and the remaining general problem
+
+For **any finite A>0 and nu>0**, put `epsilon=nu/A` and
+`U(t)=A v(A t)`. Its initial datum is `A(sin y,0,sin x)`, its original
+energy and enstrophy are `A^2`, and its fixed threshold is `b=A sqrt2`.
+The original heat cutoff remains `log2/nu`. Both sides of physical JF3
+have the same factor `A^(4/3)/nu`. Consequently the entire family obeys
+
+```text
+integral_0^S R_fine(U)
+ <=(C_tri/nu)E0^(1/3)b^(2/3) integral_0^S A_b(U),
+integral_0^S A_b(U)<=Z0/(2nu b)+E0/(2sqrt2 nu^2),
+```
+
+for every physical prefix, using the existing JF1 entropy payment in the
+second line. This is a finite allowance from the ORIGINAL data. It pays
+the candidate through large peaks and changing geometry without assuming
+a future cap or a favorable instantaneous covariance sign.
+
+The proof covers this invariant family, not all triangular profiles or
+reciprocally amplifying parents. It is not a finite-energy R3 construction.
+Generic 3D feedback does not preserve the single x harmonic or the
+autonomous-parent stochastic bounds. Assuming the latter for arbitrary
+flows would reinsert the missing regularity estimate. JF3 for arbitrary
+data on both domains remains open; no additional continuation consumer
+or general regularity theorem is obtained here.
+
+~~~sh
+python3 lean/navier-stokes/labs/mixing_fine_payment.py
+~~~
