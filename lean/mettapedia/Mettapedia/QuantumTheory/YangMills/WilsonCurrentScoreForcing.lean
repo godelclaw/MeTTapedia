@@ -171,17 +171,23 @@ lemma norm_olderL_le (n j : ℕ) : ‖olderL n j‖≤1 :=by
   rw [one_mul]
   exact (pi_norm_le_iff_of_nonneg (norm_nonneg B)).mpr (fun i=>norm_le_pi_norm B (.inl i))
 
-lemma norm_jet_comp_zero_le {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+lemma norm_jet_comp_linear_le {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
-    (f : F→G) (hf : ContDiff ℝ ω f) (L : E→L[ℝ] F) (hL : ‖L‖≤1) (k : ℕ) :
-    ‖iteratedFDeriv ℝ k (f ∘ L) 0‖≤‖iteratedFDeriv ℝ k f 0‖ :=by
-  rw [L.iteratedFDeriv_comp_right hf 0 (by simp),map_zero]
+    (f : F→G) (hf : ContDiff ℝ ω f) (L : E→L[ℝ] F) (hL : ‖L‖≤1) (X : E) (k : ℕ) :
+    ‖iteratedFDeriv ℝ k (f ∘ L) X‖≤‖iteratedFDeriv ℝ k f (L X)‖ :=by
+  rw [L.iteratedFDeriv_comp_right hf X (by simp)]
   have hh:=ContinuousMultilinearMap.norm_compContinuousLinearMap_le
-    (iteratedFDeriv ℝ k f 0) (fun _=>L)
+    (iteratedFDeriv ℝ k f (L X)) (fun _=>L)
   apply hh.trans
   apply (mul_le_mul_of_nonneg_left
     (Finset.prod_le_one (fun _ _=>norm_nonneg L) (fun _ _=>hL)) (norm_nonneg _)).trans_eq
   exact mul_one _
+
+lemma norm_jet_comp_zero_le {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
+    (f : F→G) (hf : ContDiff ℝ ω f) (L : E→L[ℝ] F) (hL : ‖L‖≤1) (k : ℕ) :
+    ‖iteratedFDeriv ℝ k (f ∘ L) 0‖≤‖iteratedFDeriv ℝ k f 0‖ :=by
+  simpa only [map_zero] using norm_jet_comp_linear_le f hf L hL (0:E) k
 
 open SU2WilsonJets
 
@@ -191,17 +197,23 @@ lemma jet_comp_zero {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     JetBoundAt (f ∘ L) 0 M :=
   ⟨hf.1.comp L.contDiff,fun k=>(norm_jet_comp_zero_le f hf.1 L hL k).trans (hf.2 k)⟩
 
+lemma inner_jet_at {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (v q : E→ℍ) (X : E) {L M : ℝ} (hL : 0≤L) (hM : 0≤M)
+    (hv : JetBoundAt v X L) (hq : JetBoundAt q X M) (k : ℕ) :
+    ‖iteratedFDeriv ℝ k (fun Y=>⟪v Y,q Y⟫_ℝ) X‖≤(L+M)^k :=by
+  have hj:=jet_mul hL hM hv (jet_star hq)
+  have he : (fun Y=>⟪v Y,q Y⟫_ℝ)=realCLM∘(fun Y=>v Y*star (q Y)):=by
+    funext Y;rw [Quaternion.inner_def];rfl
+  rw [he]
+  have hh:=realCLM.norm_iteratedFDeriv_comp_left (x:=X) hj.1.contDiffAt (by simp : (k:ℕ∞ω)≤ω)
+  exact hh.trans ((mul_le_mul_of_nonneg_right norm_realCLM_le (norm_nonneg _)).trans
+    ((one_mul _).le.trans (hj.2 k)))
+
 lemma inner_jet_bound {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (v q : E→ℍ) {L M : ℝ} (hL : 0≤L) (hM : 0≤M)
     (hv : JetBoundAt v 0 L) (hq : JetBoundAt q 0 M) (k : ℕ) :
-    ‖iteratedFDeriv ℝ k (fun X=>⟪v X,q X⟫_ℝ) 0‖≤(L+M)^k :=by
-  have hj:=jet_mul hL hM hv (jet_star hq)
-  have he : (fun X=>⟪v X,q X⟫_ℝ)=realCLM∘(fun X=>v X*star (q X)):=by
-    funext X;rw [Quaternion.inner_def];rfl
-  rw [he]
-  have hh:=realCLM.norm_iteratedFDeriv_comp_left (x:=(0:E)) hj.1.contDiffAt (by simp : (k:ℕ∞ω)≤ω)
-  exact hh.trans ((mul_le_mul_of_nonneg_right norm_realCLM_le (norm_nonneg _)).trans
-    ((one_mul _).le.trans (hj.2 k)))
+    ‖iteratedFDeriv ℝ k (fun X=>⟪v X,q X⟫_ℝ) 0‖≤(L+M)^k :=
+  inner_jet_at v q 0 hL hM hv hq k
 
 lemma relativeKernelCost_change_retained (s : ℝ) (q : ℍ) (v w : SU2) :
     relativeKernelCost s q v=relativeKernelCost s q w-
@@ -742,25 +754,33 @@ lemma selected_zero_cost_ray (n j : ℕ) (β α : ℝ) (S : Finset (NoiseIndex n
     expChart ((if h : i∈S then 0 else B ⟨i,h⟩)+t • (if h : i∈S then A ⟨i,h⟩ else (0 : Vector)))
   split_ifs <;> simp only [zero_add,smul_zero,expChart_zero,one_mul,add_zero]
 
-/-- Disjoint selected and complementary supports identify the physical score without a BCH approximation. -/
-lemma selected_score_eq_coordinate (n j : ℕ) (β α : ℝ) (S : Finset (NoiseIndex n j))
-    (hS : IsCurrent S) (A : S→Vector) (B : Complement n j S→Vector) :
+/-- Exact physical selected-source identification at zero complementary shift. -/
+lemma selected_score_eq_raw (n j : ℕ) (β α : ℝ) (S : Finset (NoiseIndex n j))
+    (A : S→Vector) (B : Complement n j S→Vector) :
     compensatedScore n j β α S A 0 B=
-      coordinateScore n j β α 1 (coarsestL n j (joinSelectedLinear S (A,0))) (complementL S B) :=by
+      fderiv ℝ (fixedChartCost n j β α 1) (complementL S B) (joinSelectedLinear S (A,0)) :=by
   have h1:=deriv_ray ((contDiff_compensatedCost_all n j β α S A 0).differentiable (by simp))
     ((0:ℝ),B) ((1:ℝ),(0 : Complement n j S→Vector)) 0
   have h2:=deriv_ray ((contDiff_fixedChartCost n j β α 1).differentiable (by simp))
     (complementL S B) (joinSelectedLinear S (A,0)) 0
   have he : (fun t : ℝ=>compensatedCost n j β α S A 0 (t,B))=
-      fun t=>fixedChartCost n j β α 1 (complementL S B+t • joinSelectedLinear S (A,0)) :=
+      fun t=>fixedChartCost n j β α 1 (complementL S B+t • joinSelectedLinear S (A,0)):=
     funext (selected_zero_cost_ray n j β α S A B)
   have hh1 : deriv (fun t : ℝ=>compensatedCost n j β α S A 0 (t,B)) 0=
       compensatedScore n j β α S A 0 B:=by simpa [compensatedScore] using h1
   simp only [zero_smul,add_zero] at h2
   rw [he,h2] at hh1
+  exact hh1.symm
+
+
+/-- Disjoint selected and complementary supports identify the physical score without a BCH approximation. -/
+lemma selected_score_eq_coordinate (n j : ℕ) (β α : ℝ) (S : Finset (NoiseIndex n j))
+    (hS : IsCurrent S) (A : S→Vector) (B : Complement n j S→Vector) :
+    compensatedScore n j β α S A 0 B=
+      coordinateScore n j β α 1 (coarsestL n j (joinSelectedLinear S (A,0))) (complementL S B) :=by
+  rw [selected_score_eq_raw]
   unfold coordinateScore
   rw [current_frame_reconstruct n j S hS A]
-  exact hh1.symm
 
 
 open WilsonCurrentScoreNormalForm WilsonCurrentWard

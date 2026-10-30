@@ -4020,6 +4020,26 @@ nonlinear generated-law gap. The existing `fixedChartCost` is reused.
 All finite-order jets exist, including at zero path means; this supplies
 no quantitative all-order response bounds.
 
+The same Haar-compensation module also proves a general positive-form
+normal form in `QuadraticTrace`. With `K=D2H(0)+(4/3)*mass` positive and
+`Q=D2f(0)`, let `C0=-(1/2)*K.inverse*Q`, `d_i=localTrace_i(K.inverse)`,
+`t_i=localTrace_i(C0)/(1+d_i/3)` and
+`C=C0-(1/3)*K.inverse*Diag(t)`. The denominator is at least one,
+`localTrace_i(C)=t_i`, and the complete quadratic jet of `f+U_C` vanishes.
+The actual Haar mean of `U_C` is zero; its constant `-sum_i t_i` and
+linear response `DH(0)(C B)` stay explicit. No colour-Ward or stationary
+action hypothesis is used. A source collar in the input columns of `Q`
+is preserved by this same `C`; output locality does not follow.
+
+For the actual primitive law, the existing thermal threshold gives
+`K >= (beta*kineticRate(alpha)/4+2/3)*mass` for every volume and
+thermally regular retained field, including curved ones. The scalar rate
+and threshold precede volume and fields. This supplies the primitive
+instance of the general quadratic cancellation. Generated-level
+positivity, uniform kinetic/spatial coefficient bounds and nonlinear
+remainder moments remain unproved. The trace contact `2/3` is separate
+from the selected-coordinate Haar contact with the same numerical value.
+
 [WilsonCurrentScoreNormalForm.lean](WilsonCurrentScoreNormalForm.lean)
 instantiates the correction for every selected root set, with all
 complementary variables and finer histories integrated under their actual
@@ -4103,6 +4123,39 @@ which retains both derivative contacts and the full corrected second moment.
 These origin bounds do not estimate those full-law terms, a spatial inverse
 norm, nonzero history shifts or curved-background corrections. The actual
 kinetic-relative source constant and positive signed reserve remain open.
+
+[WilsonCurrentScoreRemainder.lean](WilsonCurrentScoreRemainder.lean) proves a
+source-local cubic Taylor remainder for the actual selected score at the
+identity reference, with zero complementary shift. The selected set can
+be any set of independent history roots. Each normalized factor depends
+on at most two adjacent root layers. Its fourth derivative is bounded by
+`2*beta*F4` at every finite depth, with the explicit positive constant
+`F4=factorFourthBudget`, for `0<=alpha<=8` and `beta>=1`.
+
+Write `R(B)=f(B)-f(0)-Df(0)B-(1/2)*D2f(0)[B,B]`. For frames bounded by
+`a>=0`, `selected_score_cubic_remainder` gives
+`abs(R(B)) <= (67/3)*beta*F4*a*sum_(i in collar(S)) norm(B_i)^3`.
+Only roots in the interaction collar must have norm at most `1/66`;
+all other roots are unrestricted. The collar has at most `2212*card(S)`
+roots. At radius `p/sqrt(beta)` with `(66*p)^2<=beta`, this becomes
+`(148204/3)*F4*a*p^3/sqrt(beta)*card(S)`. The thermal-window version
+keeps the common raw history coupling `beta` separate from a chart scale
+`b>0`: if `beta<=2*b` and `(66*p)^2<=b`, its coefficient is `296408/3`
+and its denominator is `sqrt(b)`. These constants precede volume,
+finite depth, selected roots and frames.
+
+The true constant, linear and full mixed quadratic score jets are retained.
+For any actual Haar correction, `selected_corrected_remainder_bound`
+keeps the additional term `abs(U_C(B)+(1/2)*D2f(0)[B,B])` explicit.
+Its full-law moments and spatial coefficient estimates are not proved.
+Squaring the pointwise cardinality bound does not give a variance bound
+proportional to the source size.
+The raw local bound does not condition or replace the generated measure,
+and does not convert physical small-plaquette sectors to small root-log
+coordinates. That chart conversion, curved-background corrections,
+normalized bad-region estimates, the actual kinetic-relative source
+constant and the positive signed reserve remain obligations. The thermal
+power is not an RG contraction or a running-coupling law.
 
 The reproducible [Haar response diagnostic](../../../../../tools/yang-mills/averaged_haar_reserve.py)
 and its [raw samples and estimates](../../../../../tools/yang-mills/averaged_haar_reserve_results.json)

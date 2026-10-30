@@ -5,6 +5,7 @@ Authors: Oruzi
 -/
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentWard
 import Mettapedia.ProbabilityTheory.LocalConvexity
+import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-!
 # Haar score compensation for actual Wilson histories
@@ -30,6 +31,12 @@ quadratic noise jet, for arbitrary source frames and nonnegative beta,alpha.
 The correction has zero value and first jet, so the original linear noise
 response remains explicit. The index j denotes j+1 exact eliminations with
 common parameters, before any volume restriction.
+
+The general positive-form construction in `QuadraticTrace` retains the
+local diagonal traces. It cancels the complete quadratic source jet without
+colour orthogonality or a zero action gradient, provided the full
+regularized form is positive. Its constant and first response are explicit;
+no uniform curved generated-law coefficient bound is inferred.
 
 All-order smoothness here supplies genuine jets, not quantitative all-order
 response bounds. No spatial or depth-uniform norm of the correction, curved
@@ -323,50 +330,79 @@ lemma contDiff_scoreCorrection_all (H c : (ι→Vector)→ℝ)
   exact ((((contDiff_amplitude i).mul hc).mul hDH).sub
     ((contDiff_const.mul hc).mul hDA)).sub ((contDiff_amplitude i).mul hDc)
 
+/-- Full Haar correction jets, including the diagonal divergence trace and action gradient. -/
+lemma linear_scoreCorrection_full_jets (H : (ι→Vector)→ℝ) (hH : ContDiff ℝ ω H)
+    (L : (ι→Vector)→L[ℝ] ℝ) (i : ι) (u : Vector) (B : ι→Vector) :
+    scoreCorrection H L i u 0= -L (Pi.single i u) ∧
+      fderiv ℝ (scoreCorrection H L i u) 0 B=L B*fderiv ℝ H 0 (Pi.single i u) ∧
+      fderiv ℝ (fderiv ℝ (scoreCorrection H L i u)) 0 B B=
+        2*L B*(fderiv ℝ (fderiv ℝ H) 0 B (Pi.single i u)+(4/3:ℝ)*⟪B i,u⟫_ℝ)+
+          (2/3:ℝ)*L (Pi.single i u)*‖B i‖^2 :=by
+  let a : (ι→Vector)→ℝ:=amplitude i
+  let e : ι→Vector:=Pi.single i u
+  have ha : ContDiff ℝ ω a:=contDiff_amplitude i
+  have ha0 : a 0=1:=amplitude_zero i
+  have hDa0 : fderiv ℝ a 0=0:=amplitude_first_zero i
+  let D : (ι→Vector)→ℝ:=fun x=>fderiv ℝ H x e
+  let A : (ι→Vector)→ℝ:=fun x=>fderiv ℝ a x e
+  have ha2 : ContDiff ℝ 2 a:=ha.of_le (by simp)
+  have hD : ContDiff ℝ 2 D:=((hH.fderiv_right (by simp : (ω:ℕ∞ω)+1≤ω)).clm_apply contDiff_const).of_le (by simp)
+  have hA : ContDiff ℝ 2 A:=((ha.fderiv_right (by simp : (ω:ℕ∞ω)+1≤ω)).clm_apply contDiff_const).of_le (by simp)
+  have he : scoreCorrection H L i u=fun x=>((a x*L x)*D x+(-2)*(L x*A x))+(-L e)*a x:=by
+    funext x
+    dsimp [scoreCorrection,D,A,a,e]
+    rw [ContinuousLinearMap.fderiv]
+    ring
+  have hA0 : A 0=0:=by simp only [A,hDa0,_root_.zero_apply]
+  have hAD : fderiv ℝ A 0 B=fderiv ℝ (fderiv ℝ a) 0 B e:=
+    fderiv_directional a ha2 0 B e
+  have hDD : fderiv ℝ D 0 B=fderiv ℝ (fderiv ℝ H) 0 B e:=
+    fderiv_directional H (hH.of_le (by simp)) 0 B e
+  have hlin : fderiv ℝ (fderiv ℝ (fun x : ι→Vector=>L x)) 0 B B=0:=by
+    have he : fderiv ℝ (fun x : ι→Vector=>L x)=(fun _ : ι→Vector=>L):=funext (fun x=>L.fderiv)
+    rw [he]
+    simp only [fderiv_const_apply,_root_.zero_apply]
+  rw [he]
+  refine ⟨by simp only [map_zero,ha0,mul_zero,zero_mul,zero_add,mul_one,e],?_,?_⟩
+  · rw [fderiv_add_apply _ _
+      ((((ha2.mul L.contDiff).mul hD).add (contDiff_const.mul (L.contDiff.mul hA))).of_le (by norm_num))
+      ((contDiff_const.mul ha2).of_le (by norm_num)),
+      fderiv_add_apply _ _ (((ha2.mul L.contDiff).mul hD).of_le (by norm_num))
+        ((contDiff_const.mul (L.contDiff.mul hA)).of_le (by norm_num)),
+      fderiv_mul_apply _ _ ((ha2.mul L.contDiff).of_le (by norm_num)) (hD.of_le (by norm_num)),
+      fderiv_mul_apply _ _ contDiff_const ((L.contDiff.mul hA).of_le (by norm_num)),
+      fderiv_mul_apply _ _ L.contDiff (hA.of_le (by norm_num)),
+      fderiv_mul_apply _ _ contDiff_const (ha2.of_le (by norm_num)),
+      fderiv_mul_apply _ _ (ha2.of_le (by norm_num)) L.contDiff]
+    simp only [map_zero,ha0,hDa0,hA0,ContinuousLinearMap.fderiv,fderiv_const_apply,
+      _root_.zero_apply,mul_zero,zero_mul,zero_add,add_zero,one_mul]
+    exact mul_comm _ _
+  · rw [hessian_add _ _
+      (((ha2.mul L.contDiff).mul hD).add (contDiff_const.mul (L.contDiff.mul hA)))
+      (contDiff_const.mul ha2),
+      hessian_add _ _ ((ha2.mul L.contDiff).mul hD) (contDiff_const.mul (L.contDiff.mul hA)),
+      hessian_const_mul _ _ (L.contDiff.mul hA),hessian_const_mul _ _ ha2,
+      hessian_mul _ _ (ha2.mul L.contDiff) hD,hessian_mul _ _ L.contDiff hA,
+      hessian_mul _ _ ha2 L.contDiff,
+      fderiv_mul_apply _ _ (ha2.of_le (by norm_num)) L.contDiff]
+    simp only [map_zero,ha0,hDa0,hA0,ContinuousLinearMap.fderiv,
+      _root_.zero_apply,mul_zero,zero_mul,zero_add,add_zero,one_mul,hAD,hDD,hlin,a,e,amplitude_hessian,Pi.single_eq_same,real_inner_self_eq_norm_sq]
+    ring
+
+
 lemma linear_scoreCorrection_jets (H : (ι→Vector)→ℝ) (hH : ContDiff ℝ ω H)
     (hzero : fderiv ℝ H 0=0) (L : (ι→Vector)→L[ℝ] ℝ) (i : ι) (u : Vector)
     (hL : L (Pi.single i u)=0) (B : ι→Vector) :
     scoreCorrection H L i u 0=0 ∧ fderiv ℝ (scoreCorrection H L i u) 0=0 ∧
       fderiv ℝ (fderiv ℝ (scoreCorrection H L i u)) 0 B B=
         2*L B*(fderiv ℝ (fderiv ℝ H) 0 B (Pi.single i u)+(4/3:ℝ)*⟪B i,u⟫_ℝ) :=by
-  let a:=amplitude (ι:=ι) i
-  let e : ι→Vector:=Pi.single i u
-  let D: (ι→Vector)→ℝ:=fun x=>fderiv ℝ H x e
-  let A: (ι→Vector)→ℝ:=fun x=>fderiv ℝ a x e
-  have ha : ContDiff ℝ 2 a :=(contDiff_amplitude i).of_le (by simp)
-  have hD : ContDiff ℝ 2 D :=((hH.fderiv_right (by simp : (ω:ℕ∞ω)+1≤ω)).clm_apply contDiff_const).of_le (by simp)
-  have hA : ContDiff ℝ 2 A :=(((contDiff_amplitude i).fderiv_right (by simp : (ω:ℕ∞ω)+1≤ω)).clm_apply contDiff_const).of_le (by simp)
-  have he : scoreCorrection H L i u=fun x=>(a x*L x)*D x+(-2)*(L x*A x) :=by
-    funext x
-    dsimp only [scoreCorrection,a,D,A,e]
-    rw [ContinuousLinearMap.fderiv,hL,mul_zero,sub_zero]
-    ring
-  have ha0 : a 0=1:=amplitude_zero i
-  have hDa0 : fderiv ℝ a 0=0:=amplitude_first_zero i
-  have hD0 : D 0=0:=by simp only [D,hzero,_root_.zero_apply]
-  have hA0 : A 0=0:=by simp only [A,hDa0,_root_.zero_apply]
-  have hAD : fderiv ℝ A 0 B= -(2/3:ℝ)*⟪B i,u⟫_ℝ :=by
-    rw [show fderiv ℝ A 0 B=fderiv ℝ (fderiv ℝ a) 0 B e from fderiv_directional a ha 0 B e]
-    simpa only [a,e,Pi.single_eq_same] using amplitude_hessian i B e
-  have hDD : fderiv ℝ D 0 B=fderiv ℝ (fderiv ℝ H) 0 B e:=
-    fderiv_directional H (hH.of_le (by simp)) 0 B e
-  rw [he]
-  refine ⟨by simp only [map_zero,hD0,hA0,mul_zero,zero_add],?_,?_⟩
-  · ext C
-    rw [fderiv_add_apply _ _ ((ha.mul L.contDiff).mul hD |>.of_le (by norm_num))
-      (contDiff_const.mul (L.contDiff.mul hA) |>.of_le (by norm_num)),
-      fderiv_mul_apply _ _ ((ha.mul L.contDiff).of_le (by norm_num)) (hD.of_le (by norm_num)),
-      fderiv_mul_apply _ _ contDiff_const ((L.contDiff.mul hA).of_le (by norm_num)),
-      fderiv_mul_apply _ _ L.contDiff (hA.of_le (by norm_num))]
-    simp only [map_zero,hD0,hA0,mul_zero,zero_mul,add_zero]
-    rfl
-  · rw [hessian_add _ _ ((ha.mul L.contDiff).mul hD) (contDiff_const.mul (L.contDiff.mul hA)),
-      hessian_const_mul _ _ (L.contDiff.mul hA),
-      hessian_mul _ _ (ha.mul L.contDiff) hD,hessian_mul _ _ L.contDiff hA,
-      fderiv_mul_apply _ _ (ha.of_le (by norm_num)) L.contDiff]
-    simp only [map_zero,hD0,hA0,ha0,hDa0,ContinuousLinearMap.fderiv,
-      _root_.zero_apply,mul_zero,zero_mul,zero_add,add_zero,one_mul,hAD,hDD]
-    ring
+  have hh:=linear_scoreCorrection_full_jets H hH L i u B
+  refine ⟨?_,?_,?_⟩
+  · simpa only [hL,neg_zero] using hh.1
+  · ext D
+    simpa only [hzero,_root_.zero_apply,mul_zero] using
+      (linear_scoreCorrection_full_jets H hH L i u D).2.1
+  · simpa only [hL,mul_zero,zero_mul,add_zero] using hh.2.2
 
 end AmplitudeJets
 
@@ -787,6 +823,356 @@ lemma hessian_zero_of_diagonal {E : Type*} [NormedAddCommGroup E] [NormedSpace �
   simp only [map_add,_root_.add_apply,hdiag,hs,add_zero,zero_add] at hh
   change fderiv ℝ (fderiv ℝ f) 0 B C=0
   linarith
+
+/-! ## General positive-form compensation with local traces
+
+The coefficient is an ordered inverse-form solve. The extra diagonal
+trace term has coefficient `2/3`; it comes from differentiating the
+coefficient divergence, rather than from the selected Haar contact.
+No same-colour vanishing or stationary-action hypothesis is used.
+Uniform kinetic/spatial coefficient bounds and positivity for an actual
+generated curved law remain separate analytic obligations.
+-/
+namespace QuadraticTrace
+open scoped Matrix
+
+abbrev Coord (ι : Type*) := ι×Fin 3
+
+def localTrace (C : Matrix (Coord ι) (Coord ι) ℝ) (i : ι) : ℝ:=
+  ∑k : Fin 3,C (i,k) (i,k)
+def localDiagonal (t : ι→ℝ) : Matrix (Coord ι) (Coord ι) ℝ:=
+  Matrix.diagonal (fun p=>t p.1)
+def initial (K Q : Matrix (Coord ι) (Coord ι) ℝ) : Matrix (Coord ι) (Coord ι) ℝ:=
+  -(1/2:ℝ) • (K⁻¹*Q)
+/-- The local trace is divided by a positive factor at least one. -/
+def traceValue (K Q : Matrix (Coord ι) (Coord ι) ℝ) (δ : ℝ) (i : ι) : ℝ:=
+  localTrace (initial K Q) i/(1+δ*localTrace K⁻¹ i)
+/-- Preserve the order `K inverse * Q` and the full local-trace counterterm. -/
+def corrected (K Q : Matrix (Coord ι) (Coord ι) ℝ) (δ : ℝ) : Matrix (Coord ι) (Coord ι) ℝ:=
+  initial K Q-δ • (K⁻¹*localDiagonal (traceValue K Q δ))
+
+omit [Fintype ι] [DecidableEq ι] in
+lemma localTrace_sub (A B : Matrix (Coord ι) (Coord ι) ℝ) (i : ι) :
+    localTrace (A-B) i=localTrace A i-localTrace B i:=by
+  simp [localTrace,sum_sub_distrib]
+omit [Fintype ι] [DecidableEq ι] in
+lemma localTrace_smul (A : Matrix (Coord ι) (Coord ι) ℝ) (t : ℝ) (i : ι) :
+    localTrace (t • A) i=t*localTrace A i:=by
+  simp [localTrace,mul_sum]
+lemma localTrace_mul_diagonal (A : Matrix (Coord ι) (Coord ι) ℝ) (t : ι→ℝ) (i : ι) :
+    localTrace (A*localDiagonal t) i=localTrace A i*t i:=by
+  simp [localTrace,localDiagonal,Matrix.mul_diagonal,sum_mul]
+
+lemma one_le_denominator (K : Matrix (Coord ι) (Coord ι) ℝ) (hK : K.PosDef)
+    {δ : ℝ} (hδ : 0≤δ) (i : ι) : 1≤1+δ*localTrace K⁻¹ i :=by
+  have hd : 0≤localTrace K⁻¹ i:=sum_nonneg (fun k _=>hK.inv.diag_pos.le)
+  linarith only [mul_nonneg hδ hd]
+
+lemma denominator_pos (K : Matrix (Coord ι) (Coord ι) ℝ) (hK : K.PosDef)
+    {δ : ℝ} (hδ : 0≤δ) (i : ι) : 0<1+δ*localTrace K⁻¹ i :=
+  lt_of_lt_of_le zero_lt_one (one_le_denominator K hK hδ i)
+
+/-- The constructed matrix has exactly the trace used in its counterterm. -/
+lemma corrected_trace (K Q : Matrix (Coord ι) (Coord ι) ℝ) (hK : K.PosDef)
+    {δ : ℝ} (hδ : 0≤δ) (i : ι) :
+    localTrace (corrected K Q δ) i=traceValue K Q δ i :=by
+  rw [corrected,localTrace_sub,localTrace_smul,localTrace_mul_diagonal]
+  unfold traceValue
+  field_simp [(denominator_pos K hK hδ i).ne']
+  ring
+
+lemma corrected_left (K Q : Matrix (Coord ι) (Coord ι) ℝ) (hK : K.PosDef) (δ : ℝ) :
+    K*corrected K Q δ= -(1/2:ℝ) • Q-δ • localDiagonal (traceValue K Q δ) :=by
+  have hi : K*K⁻¹=1:=Matrix.mul_nonsing_inv K ((Matrix.isUnit_iff_isUnit_det _).mp hK.isUnit)
+  rw [corrected,mul_sub,Matrix.mul_smul,←mul_assoc,hi,one_mul]
+  rw [initial,Matrix.mul_smul,←mul_assoc,hi,one_mul]
+
+theorem corrected_equation (K Q : Matrix (Coord ι) (Coord ι) ℝ)
+    (hK : K.PosDef) (hQ : Q.IsHermitian) {δ : ℝ} (hδ : 0≤δ) :
+    K*corrected K Q δ+(corrected K Q δ)ᴴ*K+
+      (2*δ) • localDiagonal (fun i=>localTrace (corrected K Q δ) i)= -Q :=by
+  have hl:=corrected_left K Q hK δ
+  have hr:=congrArg Matrix.conjTranspose hl
+  have hdiag : (localDiagonal (traceValue K Q δ))ᴴ=localDiagonal (traceValue K Q δ):=by
+    simp [localDiagonal]
+  simp only [Matrix.conjTranspose_mul,Matrix.conjTranspose_sub,Matrix.conjTranspose_smul,
+    hK.isHermitian.eq,hQ.eq,hdiag,star_trivial] at hr
+  rw [hl,hr]
+  simp_rw [corrected_trace K Q hK hδ]
+  ext a b
+  simp only [Matrix.add_apply,Matrix.sub_apply,Matrix.smul_apply,Matrix.neg_apply,smul_eq_mul]
+  ring
+
+lemma initial_zero_column (K Q : Matrix (Coord ι) (Coord ι) ℝ)
+    (T : Finset ι) (hQ : ∀a b,b.1∉T→Q a b=0) (a b : Coord ι) (hb : b.1∉T) :
+    initial K Q a b=0 :=by
+  simp only [initial,Matrix.smul_apply,smul_eq_mul,Matrix.mul_apply]
+  have hz : (∑k : Coord ι,K⁻¹ a k*Q k b)=0:=sum_eq_zero (fun k _=>by rw [hQ k b hb,mul_zero])
+  rw [hz,mul_zero]
+
+lemma traceValue_zero_off (K Q : Matrix (Coord ι) (Coord ι) ℝ) (δ : ℝ)
+    (T : Finset ι) (hQ : ∀a b,b.1∉T→Q a b=0) (i : ι) (hi : i∉T) :
+    traceValue K Q δ i=0 :=by
+  unfold traceValue localTrace
+  have hz : (∑k : Fin 3,initial K Q (i,k) (i,k))=0:=
+    sum_eq_zero (fun k _=>initial_zero_column K Q T hQ _ _ hi)
+  rw [hz,zero_div]
+
+/-- A source collar in the input columns is preserved by the same solve. -/
+theorem corrected_zero_column (K Q : Matrix (Coord ι) (Coord ι) ℝ) (δ : ℝ)
+    (T : Finset ι) (hQ : ∀a b,b.1∉T→Q a b=0) (a b : Coord ι) (hb : b.1∉T) :
+    corrected K Q δ a b=0 :=by
+  simp only [corrected,Matrix.sub_apply,Matrix.smul_apply,smul_eq_mul,
+    initial_zero_column K Q T hQ a b hb,localDiagonal,Matrix.mul_diagonal]
+  rw [traceValue_zero_off K Q δ T hQ b.1 hb]
+  simp
+
+
+def coordinates : (ι→Vector) ≃ₗ[ℝ] (Coord ι→ℝ):=
+  {toFun:=fun B p=>B p.1 p.2
+   invFun:=fun x i=>WithLp.toLp 2 (fun k=>x (i,k))
+   left_inv:=by intro B;ext i k;rfl
+   right_inv:=by intro x;rfl
+   map_add':=by intro B C;rfl
+   map_smul':=by intro t B;rfl}
+
+def rootBasis : Module.Basis (Coord ι) ℝ (ι→Vector):=Module.Basis.ofEquivFun coordinates
+
+omit [DecidableEq ι] in
+lemma coordinates_mass (B : ι→Vector) :
+    (∑p : Coord ι,(coordinates B p)^2)=mass B :=by
+  change (∑p : Coord ι,(B p.1 p.2)^2)=∑i,‖B i‖^2
+  rw [Fintype.sum_prod_type]
+  simp_rw [EuclideanSpace.real_norm_sq_eq]
+
+
+lemma rootBasis_eq (p : Coord ι) : rootBasis p=Pi.single p.1 (EuclideanSpace.basisFun (Fin 3) ℝ p.2) :=by
+  apply coordinates.injective
+  funext q
+  have hrepr : coordinates (rootBasis p) q=if q=p then (1:ℝ) else 0:=by
+    change (rootBasis.repr (rootBasis p)) q=_
+    simp [Finsupp.single_apply,eq_comm]
+  rw [hrepr]
+  change (if q=p then (1:ℝ) else 0)=((Pi.single p.1 (EuclideanSpace.basisFun (Fin 3) ℝ p.2) : ι→Vector) q.1) q.2
+  simp only [Pi.single_apply,EuclideanSpace.basisFun_apply]
+  by_cases h1 : q.1=p.1 <;> by_cases h2 : q.2=p.2
+  · have hp : q=p:=Prod.ext h1 h2
+    simp [hp]
+  · have hp : q≠p:=fun h=>h2 (congrArg Prod.snd h)
+    simp [h1,h2,hp]
+  · have hp : q≠p:=fun h=>h1 (congrArg Prod.fst h)
+    simp [h1,hp]
+  · have hp : q≠p:=fun h=>h1 (congrArg Prod.fst h)
+    simp [h1,hp]
+
+def bilinearForm (K : (ι→Vector)→L[ℝ] (ι→Vector)→L[ℝ] ℝ) :
+    LinearMap.BilinForm ℝ (ι→Vector):=
+  {toFun:=fun B=>(K B).toLinearMap
+   map_add':=by intro B C;ext D;simp
+   map_smul':=by intro t B;ext D;simp}
+
+def formMatrix (K : (ι→Vector)→L[ℝ] (ι→Vector)→L[ℝ] ℝ) :
+    Matrix (Coord ι) (Coord ι) ℝ:=(bilinearForm K).toMatrix rootBasis
+
+lemma formMatrix_pair (K : (ι→Vector)→L[ℝ] (ι→Vector)→L[ℝ] ℝ) (B C : ι→Vector) :
+    K B C=coordinates B ⬝ᵥ (formMatrix K)*ᵥ coordinates C :=by
+  have hh:=(bilinearForm K).apply_eq_dotProduct_toMatrix_mulVec rootBasis B C
+  exact hh
+
+lemma formMatrix_pos (K : (ι→Vector)→L[ℝ] (ι→Vector)→L[ℝ] ℝ)
+    (hK : ∀B C,K B C=K C B) (hpos : ∀B : ι→Vector,B≠0→0<K B B) :
+    (formMatrix K).PosDef :=by
+  have hs : (bilinearForm K).IsSymm:=⟨hK⟩
+  apply ((bilinearForm K).posDef_toQuadraticMap_iff_matrix rootBasis hs).mp
+  exact hpos
+
+def matrixField (C : Matrix (Coord ι) (Coord ι) ℝ) : (ι→Vector)→L[ℝ] (ι→Vector):=
+  LinearMap.toContinuousLinearMap (coordinates.symm.toLinearMap.comp
+    ((Matrix.toLin' C).comp coordinates.toLinearMap))
+
+lemma coordinates_matrixField (C : Matrix (Coord ι) (Coord ι) ℝ) (B : ι→Vector) :
+    coordinates (matrixField C B)=C*ᵥ coordinates B :=by
+  change coordinates (coordinates.symm (C*ᵥ coordinates B))=_
+  exact coordinates.apply_symm_apply _
+
+lemma formMatrix_matrixField (K : (ι→Vector)→L[ℝ] (ι→Vector)→L[ℝ] ℝ)
+    (C : Matrix (Coord ι) (Coord ι) ℝ) (B : ι→Vector) :
+    K B (matrixField C B)=coordinates B ⬝ᵥ (formMatrix K*C)*ᵥ coordinates B :=by
+  rw [formMatrix_pair,coordinates_matrixField,Matrix.mulVec_mulVec]
+
+lemma localDiagonal_quadratic (t : ι→ℝ) (B : ι→Vector) :
+    coordinates B ⬝ᵥ (localDiagonal t)*ᵥ coordinates B=
+      ∑i : ι,t i*‖B i‖^2 :=by
+  change (∑p : Coord ι,B p.1 p.2*((Matrix.diagonal (fun q : Coord ι=>t q.1))*ᵥ coordinates B) p)=_
+  simp only [Matrix.mulVec_diagonal,Fintype.sum_prod_type]
+  change (∑i : ι,∑k : Fin 3,B i k*(t i*B i k))=_
+  apply sum_congr rfl
+  intro i _
+  rw [EuclideanSpace.real_norm_sq_eq]
+  rw [Finset.mul_sum]
+  apply sum_congr rfl
+  intro k _
+  ring
+
+theorem corrected_field_balance (K Q : (ι→Vector)→L[ℝ] (ι→Vector)→L[ℝ] ℝ)
+    (hK : ∀B C,K B C=K C B) (hpos : ∀B : ι→Vector,B≠0→0<K B B)
+    (B : ι→Vector) :
+    2*K B (matrixField (corrected (formMatrix K) (formMatrix Q) (1/3)) B)+
+      (2/3:ℝ)*(∑i : ι,localTrace (corrected (formMatrix K) (formMatrix Q) (1/3)) i*‖B i‖^2)=
+        -Q B B :=by
+  have hp:=formMatrix_pos K hK hpos
+  have hl:=corrected_left (formMatrix K) (formMatrix Q) hp (1/3)
+  rw [formMatrix_matrixField,hl]
+  simp only [Matrix.sub_mulVec,Matrix.smul_mulVec,dotProduct_sub,
+    dotProduct_smul,smul_eq_mul]
+  rw [←formMatrix_pair,localDiagonal_quadratic]
+  simp_rw [corrected_trace (formMatrix K) (formMatrix Q) hp (by norm_num : (0:ℝ)≤1/3)]
+  ring
+
+
+def fieldCoefficient (C : Matrix (Coord ι) (Coord ι) ℝ) (p : Coord ι) : (ι→Vector)→L[ℝ] ℝ:=
+  (ContinuousLinearMap.proj p).comp
+    ((LinearMap.toContinuousLinearMap coordinates.toLinearMap).comp (matrixField C))
+
+lemma fieldCoefficient_apply (C : Matrix (Coord ι) (Coord ι) ℝ) (p : Coord ι) (B : ι→Vector) :
+    fieldCoefficient C p B=matrixField C B p.1 p.2:=rfl
+
+lemma fieldCoefficient_basis (C : Matrix (Coord ι) (Coord ι) ℝ) (p q : Coord ι) :
+    fieldCoefficient C p (rootBasis q)=C p q :=by
+  change coordinates (matrixField C (rootBasis q)) p=_
+  rw [coordinates_matrixField]
+  have he : coordinates (rootBasis q)=Pi.single q 1:=by
+    funext a
+    change rootBasis.repr (rootBasis q) a=_
+    simp [Finsupp.single_apply,Pi.single_apply,eq_comm]
+  rw [he,Matrix.mulVec_single_one]
+  rfl
+
+lemma sum_fieldCoefficient (C : Matrix (Coord ι) (Coord ι) ℝ) (B : ι→Vector) :
+    (∑p : Coord ι,fieldCoefficient C p B • rootBasis p)=matrixField C B :=
+  rootBasis.sum_repr (matrixField C B)
+
+lemma massPairL_root (B : ι→Vector) (p : Coord ι) :
+    massPairL B (rootBasis p)=⟪B p.1,EuclideanSpace.basisFun (Fin 3) ℝ p.2⟫_ℝ :=by
+  rw [massPairL_apply,rootBasis_eq,sum_eq_single p.1]
+  · simp
+  · intro i _ hi;simp [Pi.single_eq_of_ne hi]
+  · simp
+
+def matrixCorrection (H : (ι→Vector)→ℝ) (C : Matrix (Coord ι) (Coord ι) ℝ) (B : ι→Vector) : ℝ:=
+  ∑p : Coord ι,scoreCorrection H (fieldCoefficient C p) p.1
+    (EuclideanSpace.basisFun (Fin 3) ℝ p.2) B
+
+
+def matrixFamily (C : Matrix (Coord ι) (Coord ι) ℝ) (k : Fin 3) :
+    (ι→Vector)→L[ℝ] (ι→ℝ):=
+  ContinuousLinearMap.pi (fun i=>fieldCoefficient C (i,k))
+
+lemma matrixCorrection_eq_quadraticCorrection (H : (ι→Vector)→ℝ)
+    (C : Matrix (Coord ι) (Coord ι) ℝ) :
+    matrixCorrection H C=quadraticCorrection H (matrixFamily C) :=by
+  funext B
+  unfold matrixCorrection quadraticCorrection
+  rw [Fintype.sum_prod_type,sum_comm]
+  rfl
+
+lemma matrixCorrection_mean_zero (H : (ι→Vector)→ℝ) (hH : ContDiff ℝ ω H)
+    (C : Matrix (Coord ι) (Coord ι) ℝ) :
+    (∫B,matrixCorrection H C B ∂law H)=0 :=by
+  rw [matrixCorrection_eq_quadraticCorrection]
+  exact quadraticCorrection_mean_zero H hH (matrixFamily C)
+
+lemma contDiff_linear_scoreCorrection (H : (ι→Vector)→ℝ) (hH : ContDiff ℝ ω H)
+    (L : (ι→Vector)→L[ℝ] ℝ) (i : ι) (u : Vector) :
+    ContDiff ℝ ω (scoreCorrection H L i u):=
+  contDiff_scoreCorrection_all H L hH L.contDiff i u
+
+lemma contDiff_matrixCorrection (H : (ι→Vector)→ℝ) (hH : ContDiff ℝ ω H)
+    (C : Matrix (Coord ι) (Coord ι) ℝ) : ContDiff ℝ ω (matrixCorrection H C):=
+  ContDiff.sum (fun p _=>contDiff_linear_scoreCorrection H hH (fieldCoefficient C p) _ _)
+
+
+theorem matrixCorrection_jets (H : (ι→Vector)→ℝ) (hH : ContDiff ℝ ω H)
+    (C : Matrix (Coord ι) (Coord ι) ℝ) (B : ι→Vector) :
+    matrixCorrection H C 0= -(∑i : ι,localTrace C i) ∧
+      fderiv ℝ (matrixCorrection H C) 0 B=fderiv ℝ H 0 (matrixField C B) ∧
+      fderiv ℝ (fderiv ℝ (matrixCorrection H C)) 0 B B=
+        2*regularizedForm H B (matrixField C B)+
+          (2/3:ℝ)*(∑i : ι,localTrace C i*‖B i‖^2) :=by
+  have hj (p : Coord ι):=linear_scoreCorrection_full_jets H hH (fieldCoefficient C p) p.1
+    (EuclideanSpace.basisFun (Fin 3) ℝ p.2) B
+  have hd (p : Coord ι) : ContDiff ℝ 2 (scoreCorrection H (fieldCoefficient C p) p.1
+      (EuclideanSpace.basisFun (Fin 3) ℝ p.2)):=
+    (contDiff_linear_scoreCorrection H hH _ _ _).of_le (by simp)
+  refine ⟨?_,?_,?_⟩
+  · unfold matrixCorrection
+    simp only [(hj _).1,←rootBasis_eq,fieldCoefficient_basis,sum_neg_distrib,
+      localTrace,Fintype.sum_prod_type]
+  · unfold matrixCorrection
+    rw [fderiv_fun_sum (fun p _=>(hd p).differentiable (by norm_num) 0)]
+    simp only [_root_.sum_apply,(hj _).2.1]
+    rw [←sum_fieldCoefficient C B,map_sum]
+    simp only [map_smul,smul_eq_mul,rootBasis_eq]
+  · unfold matrixCorrection
+    rw [hessian_sum _ hd]
+    simp_rw [(hj _).2.2,←rootBasis_eq,fieldCoefficient_basis]
+    have hk (p : Coord ι) :
+        fderiv ℝ (fderiv ℝ H) 0 B (rootBasis p)+
+          (4/3:ℝ)*⟪B p.1,EuclideanSpace.basisFun (Fin 3) ℝ p.2⟫_ℝ=
+        regularizedForm H B (rootBasis p) :=by
+      simp only [regularizedForm,_root_.add_apply,_root_.smul_apply,smul_eq_mul,massPairL_root]
+    simp_rw [hk]
+    rw [sum_add_distrib]
+    have hfirst : (∑p : Coord ι,2*fieldCoefficient C p B*regularizedForm H B (rootBasis p))=
+        2*regularizedForm H B (matrixField C B) :=by
+      rw [←sum_fieldCoefficient C B,map_sum]
+      simp only [map_smul,smul_eq_mul]
+      rw [mul_sum]
+      apply sum_congr rfl
+      intro p _
+      ring
+    rw [hfirst]
+    congr 1
+    simp only [Fintype.sum_prod_type,localTrace]
+    rw [mul_sum]
+    apply sum_congr rfl
+    intro i _
+    rw [sum_mul,mul_sum]
+    apply sum_congr rfl
+    intro k _
+    ring
+
+
+/-- Explicit coefficients for the actual Haar quadratic correction. -/
+def normalFormMatrix (H f : (ι→Vector)→ℝ) : Matrix (Coord ι) (Coord ι) ℝ:=
+  corrected (formMatrix (regularizedForm H)) (formMatrix (fderiv ℝ (fderiv ℝ f) 0)) (1/3)
+
+/-- Complete quadratic cancellation with both lower jets and the Haar mean retained.
+The positive-form hypothesis and every quantitative coefficient bound remain explicit. -/
+theorem full_normalForm (H f : (ι→Vector)→ℝ) (hH : ContDiff ℝ ω H)
+    (hf : ContDiff ℝ 2 f)
+    (hpos : ∀B : ι→Vector,B≠0→0<regularizedForm H B B) :
+    matrixCorrection H (normalFormMatrix H f) 0=
+        -(∑i : ι,localTrace (normalFormMatrix H f) i) ∧
+      (∀B : ι→Vector,fderiv ℝ (matrixCorrection H (normalFormMatrix H f)) 0 B=
+        fderiv ℝ H 0 (matrixField (normalFormMatrix H f) B)) ∧
+      fderiv ℝ (fderiv ℝ (f+matrixCorrection H (normalFormMatrix H f))) 0=0 ∧
+      (∫B,matrixCorrection H (normalFormMatrix H f) B ∂law H)=0 :=by
+  let C:=normalFormMatrix H f
+  have hj (B : ι→Vector):=matrixCorrection_jets H hH C B
+  refine ⟨(hj 0).1,fun B=>(hj B).2.1,?_,matrixCorrection_mean_zero H hH C⟩
+  apply hessian_zero_of_diagonal _ (hf.add ((contDiff_matrixCorrection H hH C).of_le (by simp)))
+  intro B
+  rw [hessian_add _ _ hf ((contDiff_matrixCorrection H hH C).of_le (by simp)),(hj B).2.2]
+  have hh:=corrected_field_balance (regularizedForm H) (fderiv ℝ (fderiv ℝ f) 0)
+    (regularizedForm_symm H (hH.of_le (by simp))) hpos B
+  change 2*regularizedForm H B (matrixField C B)+
+      (2/3:ℝ)*(∑i : ι,localTrace C i*‖B i‖^2)=
+        -fderiv ℝ (fderiv ℝ f) 0 B B at hh
+  linarith only [hh]
+
+
+end QuadraticTrace
 
 end LinearCorrection
 
@@ -1215,6 +1601,73 @@ lemma actual_quadratic_corrected_hessian (n j : ℕ) (β α : ℝ) (V : Field n)
   dsimp only [Pi.add_apply,H,f] at he1 he2
   rw [he1,he2,integral_const_mul]
   ring
+
+namespace QuadraticTrace
+open WilsonConditionalKinetic WilsonCurrentWard
+open Mettapedia.ProbabilityTheory.LocalConvexity
+
+/-- The actual primitive curved Wilson law supplies a positive coefficient form.
+The original thermal threshold precedes volume and retained fields. This is
+an origin coefficient theorem, not a generated-law variance estimate. -/
+theorem primitive_regularized_lower {α p β : ℝ} (hα : 0<α) (hp : 0≤p) (hβ : 0<β)
+    (hlarge : thermalThreshold α p≤β) (n : ℕ) (V : Field n)
+    (hV : ∀q : Plaquette 4 n,
+      ‖quaternion (holonomy (fun i=>V (linkAt q i)))-1‖≤p/Real.sqrt β)
+    (A : Tangent n) :
+    (β*kineticRate α/4+2/3)*mass A≤regularizedForm (fixedChartCost n 0 β α V) A A :=by
+  let H : Tangent n→ℝ:=fun B=>fixedChartCost n 0 β α V B
+  have hH : ContDiff ℝ ω H:=contDiff_fixedChartCost n 0 β α V
+  have hf : ContDiffAt ℝ 2 (fun t : ℝ=>H (t • A)) 0:=
+    ((hH.comp (by fun_prop : ContDiff ℝ ω (fun t : ℝ=>t • A))).of_le (by norm_num)).contDiffAt
+  have hg : ContDiffAt ℝ 2 (fun t : ℝ=>∑i,haarPotential (t • A i)) 0:=
+    ContDiffAt.sum (fun i _=>contDiffAt_haarPotential_line (A i))
+  have hsplit : deriv (deriv (fun t : ℝ=>fixedLogHamiltonian n 0 β α V (t • A))) 0=
+      deriv (deriv (fun t : ℝ=>H (t • A))) 0+(2/3:ℝ)*mass A :=by
+    change deriv (deriv (fun t : ℝ=>H (t • A)+∑i,haarPotential (t • A i))) 0=_
+    have he:=iteratedDeriv_add (n:=2) hf hg
+    simp only [iteratedDeriv_succ',iteratedDeriv_zero] at he
+    change deriv (deriv ((fun t : ℝ=>H (t • A))+(fun t : ℝ=>∑i,haarPotential (t • A i)))) 0=_
+    rw [he,WilsonCurrentWard.selectedHaar_ray_second]
+    rfl
+  have hh:=thermal_logHamiltonian_gap hα hp hβ hlarge n V 0 A
+    (fun i=>by simpa only [Pi.zero_apply,norm_zero] using (regularRadius_pos hα).le) hV
+  simp only [zero_add] at hh
+  rw [hsplit] at hh
+  have hd:=deriv2_ray (hH.of_le (by norm_num)) (0 : Tangent n) A (0 : ℝ)
+  simp only [zero_smul,add_zero,zero_add] at hd
+  change deriv (deriv (fun t : ℝ=>H (t • A))) 0=fderiv ℝ (fderiv ℝ H) 0 A A at hd
+  rw [hd] at hh
+  change (β*kineticRate α/4)*mass A≤_ at hh
+  simp only [regularizedForm,_root_.add_apply,_root_.smul_apply,smul_eq_mul,
+    massPairL_apply,real_inner_self_eq_norm_sq]
+  change (β*kineticRate α/4+2/3)*mass A≤fderiv ℝ (fderiv ℝ H) 0 A A+(4/3:ℝ)*mass A
+  linarith only [hh]
+
+theorem primitive_regularized_pos {α p β : ℝ} (hα : 0<α) (hp : 0≤p) (hβ : 0<β)
+    (hlarge : thermalThreshold α p≤β) (n : ℕ) (V : Field n)
+    (hV : ∀q : Plaquette 4 n,
+      ‖quaternion (holonomy (fun i=>V (linkAt q i)))-1‖≤p/Real.sqrt β)
+    (A : Tangent n) (hA : A≠0) : 0<regularizedForm (fixedChartCost n 0 β α V) A A :=by
+  have hh:=primitive_regularized_lower hα hp hβ hlarge n V hV A
+  have hm : 0<mass A:=(mass_pos_iff A).mpr hA
+  have hr : 0<β*kineticRate α/4+2/3:=by positivity [kineticRate_pos hα]
+  exact (mul_pos hr hm).trans_le hh
+
+theorem primitive_full_normalForm {α p β : ℝ} (hα : 0<α) (hp : 0≤p) (hβ : 0<β)
+    (hlarge : thermalThreshold α p≤β) (n : ℕ) (V : Field n)
+    (hV : ∀q : Plaquette 4 n,
+      ‖quaternion (holonomy (fun i=>V (linkAt q i)))-1‖≤p/Real.sqrt β)
+    (f : Tangent n→ℝ) (hf : ContDiff ℝ 2 f) :
+    let H : Tangent n→ℝ:=fun B=>fixedChartCost n 0 β α V B
+    fderiv ℝ (fderiv ℝ (f+matrixCorrection (ι:=RootIndex n) H
+      (normalFormMatrix (ι:=RootIndex n) H f))) 0=0 :=by
+  let H : Tangent n→ℝ:=fun B=>fixedChartCost n 0 β α V B
+  have hH : ContDiff ℝ ω H:=contDiff_fixedChartCost n 0 β α V
+  have hpos : ∀A : Tangent n,A≠0→0<regularizedForm H A A:=
+    primitive_regularized_pos hα hp hβ hlarge n V hV
+  exact (full_normalForm (ι:=RootIndex n) H f hH hf hpos).2.2.1
+
+end QuadraticTrace
 
 end ActualSmooth
 
