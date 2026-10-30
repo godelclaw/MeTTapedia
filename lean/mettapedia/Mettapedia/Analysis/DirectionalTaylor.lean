@@ -11,8 +11,10 @@ import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 # Directional Taylor remainders
 
 Affine-line derivative identities keep the original normed-space direction.
-A bound on the genuine third directional derivative controls the quadratic
-Taylor remainder with the exact factor `1/6`, independently of dimension.
+Bounds on the genuine second and third directional derivatives control
+linear and quadratic Taylor remainders with factors `1/2` and `1/6`.
+Jets of fixed directional derivatives and Hessian tests retain their
+ordered directions. Every statement is independent of dimension.
 -/
 
 set_option autoImplicit false
@@ -82,6 +84,77 @@ lemma cubic_taylor_remainder_le {E : Type*} [NormedAddCommGroup E] [NormedSpace 
     ring
   rw [heq]
   exact hh
+
+
+/-- Jets of a fixed directional derivative append the original test direction. -/
+lemma directional_jet_succ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (H : E→ℝ) (hH : ContDiff ℝ ω H) (X D : E) (k : ℕ) (m : Fin k→E) :
+    iteratedFDeriv ℝ k (fun Y=>fderiv ℝ H Y D) X m=
+      iteratedFDeriv ℝ (k+1) H X (Fin.snoc m D) :=by
+  rw [iteratedFDeriv_clm_apply_const_apply (hH.fderiv_right (by simp)) (by simp : (k:ℕ∞ω)≤ω)]
+  have hh:=iteratedFDeriv_succ_apply_right (𝕜:=ℝ) (f:=H) (x:=X) (Fin.snoc m D)
+  simpa only [Fin.init_snoc,Fin.snoc_last] using hh.symm
+
+lemma quadratic_taylor_remainder_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (F : E→ℝ) (hF : ContDiff ℝ ω F) (B : E) {K : ℝ}
+    (hsecond : ∀t∈Set.Icc (0:ℝ) 1,
+      |iteratedFDeriv ℝ 2 F (t • B) (fun _ : Fin 2=>B)|≤K) :
+    |F B-F 0-fderiv ℝ F 0 B|≤K/2 :=by
+  let f : ℝ→ℝ:=fun t=>F (t • B)
+  have hf : ContDiff ℝ ω f:=hF.comp (contDiff_id.smul contDiff_const)
+  have hw (k : ℕ) : iteratedDerivWithin k f (Set.Icc (0:ℝ) 1) 0=iteratedDeriv k f 0:=by
+    rw [iteratedDerivWithin_eq_iteratedFDerivWithin,iteratedDeriv_eq_iteratedFDeriv,
+      iteratedFDerivWithin_eq_iteratedFDeriv (uniqueDiffOn_Icc (by norm_num))
+        (hf.of_le (by simp)).contDiffAt (by norm_num : (0:ℝ)∈Set.Icc 0 1)]
+  obtain ⟨t,ht,he⟩:=taylor_mean_remainder_lagrange_iteratedDeriv (f:=f) (n:=1)
+    (x₀:=0) (x:=1) (by norm_num) ((hf.of_le (by simp)).contDiffOn)
+  have ht' : t∈Set.Icc (0:ℝ) 1:=Set.Ioo_subset_Icc_self (by simpa only [Set.uIoo_of_lt zero_lt_one] using ht)
+  have hd:=iteratedDeriv_line_eq F hF 0 B t 2
+  simp only [zero_add] at hd
+  have hbound : |iteratedDeriv 2 f t|≤K:=by
+    change |iteratedDeriv 2 (fun u : ℝ=>F (u • B)) t|≤K
+    rw [hd]
+    exact hsecond t ht'
+  have h1:=iteratedDeriv_line_eq F hF 0 B 0 1
+  simp only [zero_smul,add_zero,zero_add,iteratedFDeriv_one_apply] at h1
+  have hpoly : taylorWithinEval f 1 (Set.uIcc (0:ℝ) 1) 0 1=F 0+fderiv ℝ F 0 B:=by
+    rw [Set.uIcc_of_le zero_le_one]
+    norm_num only [taylorWithinEval_succ,taylor_within_zero_eval,Nat.factorial_succ,
+      Nat.factorial_zero,Nat.cast_mul,Nat.cast_ofNat,Nat.cast_one,sub_zero,
+      one_pow,one_mul,mul_one,inv_one,one_smul,smul_eq_mul]
+    rw [hw 1]
+    have hh : iteratedDeriv 1 f 0=fderiv ℝ F 0 B:=by simpa only [zero_add] using h1
+    rw [hh]
+    simp [f]
+  rw [hpoly] at he
+  norm_num at he
+  have hh : |f 1-(F 0+fderiv ℝ F 0 B)|≤K/2:=by
+    rw [he,abs_div]
+    norm_num only [abs_of_pos (by norm_num : (0:ℝ)<2)]
+    exact div_le_div_of_nonneg_right hbound (by norm_num)
+  convert! hh using 1
+  simp only [f,one_smul]
+  congr 1
+  ring
+
+def hessianProbe {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (H : E→ℝ) (Y Z : E) : E→ℝ:=fun X=>fderiv ℝ (fderiv ℝ H) X Y Z
+
+lemma hessianProbe_smooth {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (H : E→ℝ) (hH : ContDiff ℝ ω H) (Y Z : E) : ContDiff ℝ ω (hessianProbe H Y Z):=
+  (((hH.fderiv_right (m:=ω) (by simp)).fderiv_right (m:=ω) (by simp)).clm_apply contDiff_const).clm_apply contDiff_const
+
+lemma hessianProbe_jet {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (H : E→ℝ) (hH : ContDiff ℝ ω H) (Y Z X : E) (k : ℕ) (m : Fin k→E) :
+    iteratedFDeriv ℝ k (hessianProbe H Y Z) X m=
+      iteratedFDeriv ℝ (k+2) H X (Fin.snoc (Fin.snoc m Y) Z) :=by
+  have he : hessianProbe H Y Z=fun X=>fderiv ℝ (fun W=>fderiv ℝ H W Z) X Y:=by
+    funext X
+    rw [fderiv_clm_apply ((hH.fderiv_right (m:=ω) (by simp)).differentiable (by simp) X)
+      (differentiableAt_const _)]
+    simp [hessianProbe]
+  rw [he,directional_jet_succ _ ((hH.fderiv_right (by simp)).clm_apply contDiff_const),
+    directional_jet_succ H hH]
 
 
 end Mettapedia.Analysis.DirectionalTaylor

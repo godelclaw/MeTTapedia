@@ -524,10 +524,8 @@ lemma cost_fourth_source_collar (n j : ℕ) {α β a : ℝ}
 lemma score_jet_cost_succ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (H : E→ℝ) (hH : ContDiff ℝ ω H) (X D : E) (k : ℕ) (m : Fin k→E) :
     iteratedFDeriv ℝ k (fun Y=>fderiv ℝ H Y D) X m=
-      iteratedFDeriv ℝ (k+1) H X (Fin.snoc m D) :=by
-  rw [iteratedFDeriv_clm_apply_const_apply (hH.fderiv_right (by simp)) (by simp : (k:ℕ∞ω)≤ω)]
-  have hh:=iteratedFDeriv_succ_apply_right (𝕜:=ℝ) (f:=H) (x:=X) (Fin.snoc m D)
-  simpa only [Fin.init_snoc,Fin.snoc_last] using hh.symm
+      iteratedFDeriv ℝ (k+1) H X (Fin.snoc m D) :=
+  Mettapedia.Analysis.DirectionalTaylor.directional_jet_succ H hH X D k m
 
 open WilsonCurrentScoreNormalForm WilsonCurrentWard
 open Mettapedia.ProbabilityTheory.LocalConvexity Mettapedia.ProbabilityTheory.LogConcave

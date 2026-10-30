@@ -4220,8 +4220,8 @@ Jacobian or regular-chart conditioning is used.
 
 For the same actual current coefficients, choose `4<=alpha<=8,beta>=1`
 before volume, finite depth, selected coarsest roots and arbitrary source
-frames. Keep the identity retained reference and zero complementary
-shift. Define the signed remainder
+frames. Keep the identity retained reference, selected coordinates zero
+and zero complementary shift. Define the signed remainder
 `R_c=D2H(B)(V_c,V_c)-K(Y_c,Y_c)` and the explicit constant
 `T=(67+(201/4)*144*exp(4*pi))*F3^2*N`. The full nonlinear correction obeys
 `E U^2 <= 3*sum_c E R_c + 9*beta*T*E W(A,B)`.
@@ -4233,11 +4233,40 @@ The second derivative-contact mean is exactly `E U^2`. The first has
 `(E D_C f)^2 <= Var(f)*E U^2` and, for `epsilon>0`,
 `2*abs(E D_C f) <= epsilon*Var(f)+E U^2/epsilon`.
 These are bounds on signed means, not mean absolute contacts or
-restricted bad-region estimates. The actual-law profile and signed
-Hessian remainder still need source-mass bounds. Their Gaussian
-reference estimates do not pay that comparison, the kinetic-relative
-source constant, curved/winding backgrounds, normalized bad interfaces
-or the positive signed reserve.
+restricted bad-region estimates. The following local factor comparison
+reduces the profile and signed Hessian remainder further; Gaussian
+reference moments do not pay its remaining bad-field contributions.
+
+[WilsonCurrentHessianRemainder.lean](WilsonCurrentHessianRemainder.lean)
+uses the exact colour symmetry at the identity retained reference:
+`D3H(0)(B,axis_c y,axis_c z)=0`. With every normalized factor and its
+fourth jet retained, the regular-factor error is quadratic in the root
+radius. For `0<=r<=1/66`,
+`R_c <= (201*beta*F4*r^2-4/3)*mass(Y_c)+badCorrectionEnergy_c`.
+The last term is a SIGNED sum of the same factor errors over factors
+whose own support fails regularity. The input profile separately obeys
+`W <= 67*r^2*mass(A)+badProfile`. Its nonnegative bad part vanishes
+when only the selected source collar is regular. No global chart event
+replaces the original normalized law.
+
+Write `T(u)=currentMomentBudget+(40401/4)*u*F4*F3^2*N`. For
+`4<=alpha<=8,beta>=1,p>=0,b>0,b>=(66*p)^2,beta<=2*b`, choose these
+parameters before volume, arbitrary finite depth, selected coarsest
+roots and arbitrary frames. The SAME Haar-mean-preserving correction
+coefficients, chosen before `b,p`, satisfy
+`E U^2 <= 1206*p^2*T(2*p^2)*mass(A)
+ +9*beta*T(2*p^2)*E badProfile+3*sum_c E badCorrectionEnergy_c`.
+Every expectation is under the unchanged actual complementary Haar law;
+integrability of both local bad terms is proved. The regular contribution
+has no factor depending on volume or depth. Common raw history parameters
+remain explicit; the thermal window is a hypothesis about `b`.
+
+The bad-term expectations are still unpaid. Root-coordinate bad factors
+are not automatically frozen physical bad-field activities. Gauge and
+moving-centre chart conversion, curved/winding backgrounds, fixed spatial
+output estimates, the actual kinetic-relative source constant, sourced
+minima and normalized interfaces remain obligations. The local comparison
+does not establish a positive signed reserve or an RG step.
 
 The reproducible [Haar response diagnostic](../../../../../tools/yang-mills/averaged_haar_reserve.py)
 and its [raw samples and estimates](../../../../../tools/yang-mills/averaged_haar_reserve_results.json)

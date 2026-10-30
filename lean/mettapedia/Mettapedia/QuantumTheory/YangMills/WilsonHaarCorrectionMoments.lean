@@ -512,6 +512,49 @@ lemma weightedAxis_contDiff (C : Fin 3→(ι→Vector)→L[ℝ] (ι→ℝ)) (k :
     ContDiff ℝ ω (weightedAxis C k):=
   ContDiff.sum (fun i _=>((contDiff_amplitude i).mul (coefficient C k i).contDiff).smul contDiff_const)
 
+omit [Fintype ι] [DecidableEq ι] in
+/-- The normalized amplitude lies in [0,1]. -/
+lemma amplitude_bounds (i : ι) (B : ι→Vector) : 0≤amplitude i B ∧ amplitude i B≤1 :=by
+  have he : amplitude i B=(Real.sinc ‖B i‖)^2:=by unfold amplitude haarJacobian;field_simp
+  rw [he]
+  have hb:=Real.abs_sinc_le_one ‖B i‖
+  exact ⟨sq_nonneg _,by nlinarith only [hb,sq_abs (Real.sinc ‖B i‖),abs_nonneg (Real.sinc ‖B i‖)]⟩
+
+omit [Fintype ι] [DecidableEq ι] in
+lemma amplitude_sub_one (i : ι) (B : ι→Vector) : |amplitude i B-1|≤‖B i‖^2/3 :=by
+  have he : amplitude i B=(Real.sinc ‖B i‖)^2:=by unfold amplitude haarJacobian;field_simp
+  have hlo : 1-‖B i‖^2/6≤Real.sinc ‖B i‖:=by
+    by_cases hz : ‖B i‖=0
+    · simp [hz]
+    · have hp : 0<‖B i‖:=lt_of_le_of_ne (norm_nonneg _) (Ne.symm hz)
+      rw [Real.sinc_of_ne_zero hz]
+      apply (le_div_iff₀ hp).mpr
+      have hb:=Real.sin_ge_sub_cube (norm_nonneg (B i))
+      nlinarith only [hb]
+  have hhi:=(amplitude_bounds i B).2
+  rw [abs_of_nonpos (by linarith only [hhi]),he]
+  nlinarith only [hlo,sq_nonneg (Real.sinc ‖B i‖-1)]
+
+def amplitudeField (B Y : ι→Vector) : ι→Vector:=fun i=>amplitude i B • Y i
+
+omit [Fintype ι] [DecidableEq ι] in
+lemma amplitudeField_axis (B : ι→Vector) (c : Fin 3) (y : ι→ℝ) :
+    amplitudeField B (axisField c y)=axisField c (fun i=>amplitude i B*y i):=by
+  ext i k
+  simp [amplitudeField,axisField,smul_smul]
+
+omit [DecidableEq ι] in
+lemma continuous_amplitudeField : Continuous (fun p : (ι→Vector)×(ι→Vector)=>amplitudeField p.1 p.2):=by
+  apply continuous_pi
+  intro i
+  exact ((contDiff_amplitude i).continuous.comp continuous_fst).smul ((continuous_apply i).comp continuous_snd)
+
+lemma weightedAxis_eq_amplitudeField (C : Fin 3→(ι→Vector)→L[ℝ] (ι→ℝ)) (c : Fin 3) (B : ι→Vector) :
+    weightedAxis C c B=amplitudeField B (axisField c (C c B)) :=by
+  funext i
+  simp [weightedAxis,direction,coefficient,amplitudeField,axisField,Pi.single_apply,mul_smul]
+
+
 lemma energy_integrable (H : (ι→Vector)→ℝ) (hH : ContDiff ℝ ω H)
     (C : Fin 3→(ι→Vector)→L[ℝ] (ι→ℝ)) (k : Fin 3) :
     Integrable (fun B=>fderiv ℝ (fderiv ℝ H) B (weightedAxis C k B) (weightedAxis C k B)) (law H) ∧
