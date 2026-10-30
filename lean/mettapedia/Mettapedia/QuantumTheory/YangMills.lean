@@ -118,6 +118,8 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCurrentScoreEnergy
 import Mettapedia.QuantumTheory.YangMills.WilsonHaarCorrectionMoments
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentHessianRemainder
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentSourceGeometry
+import Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalJets
+import Mettapedia.QuantumTheory.YangMills.WilsonBadCorrectionEnvelope
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalCenter
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalFluctuations
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalThird

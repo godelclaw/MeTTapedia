@@ -4312,6 +4312,42 @@ The mixed insertion keeps its necessary kernel cost. Neither the input
 source reduction nor its spatial load bound proves the signed marginal
 reserve, nonlinear preservation or an RG gain.
 
+[WilsonKernelGlobalJets.lean](WilsonKernelGlobalJets.lean) proves the
+actual normalized-kernel derivative bounds on the complete quaternion
+centre domain, including zero. The logarithmic Hessian is exactly the
+same-law covariance times `s^2`; its norm is at most `2*s^2`.
+At zero centre the real-direction Hessian is exactly `s^2/4`, so a global
+linear-in-`s` second-jet bound is impossible. This leaves regular-domain
+estimates and paid bad sectors intact.
+
+With `R=exp(pi)+1` and `G=4096*R^2`, every actual history factor on the
+principal root domain has second-jet norm at most `2*beta^2*G`, for
+`0<=alpha<=8`, `beta>=1`, before volume, retained field and finite depth.
+Ordered paths, all normalizers and the changing retained-link term remain.
+
+[WilsonBadCorrectionEnvelope.lean](WilsonBadCorrectionEnvelope.lean) puts
+`D=2*G+2*F4+2*pi*F3` and proves
+`E abs(badCorrectionEnergy_c) <= beta^2*D*E badCorrectionMass_c`.
+The nonnegative mass sums the SAME solved correction outputs over the
+actual bad factors. It is distinct from the local input profile.
+All expectations use the full current complementary Haar law.
+
+`current_joint_global_moment` and `exists_current_global_correction`
+give the unconditional estimate `E U_C^2 <= beta^3*C_global*mass(A)`,
+with `C_global=603*pi^2*((13467/4)*D*F3^2*N+currentMomentBudget)`.
+Choose `4<=alpha<=8`, `beta>=1` before volume, finite depth, selected
+coarsest roots and arbitrary frames. The retained field is identity and
+the complementary shift and selected coordinates are zero. The same
+witness keeps lower jets, full mixed quadratic cancellation and Haar mean.
+`current_joint_thermal_output` instead retains the source-ratio hypothesis
+and the explicit term `3*beta^2*D*sum_c E badCorrectionMass_c`.
+
+These are volume- and depth-uniform global bounds with polynomial coupling
+cost. Their `beta^3` growth does not pay the required `beta`-sized reserve.
+Uniform current-law ratios and rare, spatially controlled correction
+outputs, curved/winding laws, actual kinetic-relative constants and
+normalized bad-region interfaces remain open.
+
 The reproducible [Haar response diagnostic](../../../../../tools/yang-mills/averaged_haar_reserve.py)
 and its [raw samples and estimates](../../../../../tools/yang-mills/averaged_haar_reserve_results.json)
 keep three SU(2) colours, analytic ordered two-jets, exact kernel
