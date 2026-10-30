@@ -439,6 +439,16 @@ credit. Its later-tail bound relies on the autonomous shear; reciprocal
 parent feedback is outside the proof. The result is analytic with exact
 scalar checks, not new Lean certification or arbitrary-data regularity.
 
+The [opposed-layer test](labs/README.md#opposite-intense-layers-and-coherent-vortex-axes)
+uses that actual viscous history to distinguish signed direction from
+axis alignment. Clipped signed-direction logarithmic mean oscillation can
+grow without a Reynolds-independent cap from the normalized initial geometry,
+while the intense vorticity axes become increasingly aligned. A spatial
+Lipschitz bound for their cross product holds on a specified strong set at
+one time. This neither establishes a time-uniform continuation hypothesis
+nor controls the complete fine return. The calculation retains true curl,
+original thresholds and generated modes; its PDE analysis remains analytic.
+
 The [joint triad history test](labs/README.md#shared-triad-phase-and-an-infinite-absolute-history-sum)
 shows why a stronger positive-history bound is unavailable. For one smooth
 periodic datum, the sum of magnitudes of all frequency-resolved Duhamel

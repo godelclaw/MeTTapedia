@@ -96040,3 +96040,145 @@ arbitrary-data physical gain or Lean theorem is claimed here.
 ~~~sh
 python3 lean/navier-stokes/labs/heat_boundary_bellman.py
 ~~~
+
+
+## Opposite intense layers and coherent vortex axes
+
+[`opposed_vorticity_layers.py`](opposed_vorticity_layers.py) checks exact
+coefficients, the full unforced NS residual, original norms and the
+projector identity below. The stochastic estimates and PDE argument are
+analytic, not new Lean certification. This is an observer test on the
+already paid triangular family, not another regularity theorem for it.
+The arbitrary-data LJF/JF3 history estimates remain open.
+
+### Actual viscous mixing and opposite directions
+
+On the normalized period-2pi torus take the actual unforced solution
+
+```text
+v(tau)=(exp(-epsilon tau)sin y,0,theta), theta0=sin x,
+theta_tau+exp(-epsilon tau)sin y theta_x=epsilon Delta theta,
+omega=(theta_y,-theta_x,-exp(-epsilon tau)cos y).
+```
+
+Pressure is spatially constant. The scalar equation retains all generated
+receiver modes; the parent is autonomous, so reciprocal amplification is
+outside this example. Initially E0=Z0=1 and the exact maximum is b0=sqrt2.
+
+Write `theta=Im(exp(ix)f)`. The backward Brownian representation gives
+
+```text
+f=exp(-epsilon tau) E exp(-i I),
+I=int_0^tau exp[-epsilon(tau-s)]sin(y+sqrt(2epsilon)B_s)ds,
+J=partial_y I,
+f_y=-i exp(-epsilon tau) E[J exp(-i I)].
+```
+
+The Lipschitz bounds on sine/cosine and `E|B_s|<=sqrt(s)` imply
+
+```text
+E|I-tau sin y|, E|J-tau cos y|
+ <=epsilon tau^2/2+sqrt(epsilon)tau^(3/2),
+|f_y+i tau cos y exp(-i tau sin y)|
+ <=2epsilon tau^3+2sqrt(epsilon)tau^(5/2), tau>=1.
+```
+
+For T>=64 choose `epsilon=1/(2^18 T^3)`. At the actual time T, uniformly
+over the domain,
+
+```text
+|omega_x+T cos y cos(x-T sin y)|<=T/128,
+|omega_y|<=1, |omega_z|<=1.
+```
+
+In the cube centered at `(pi/2,0,0)` of half-side `r=1/T`, the slabs
+`1/(2T)<=y<=1/T` and `-1/T<=y<=-1/(2T)` each occupy one quarter of
+the full three-dimensional volume. On the positive slab the phase
+`psi=T sin y-(x-pi/2)` lies in `[3/8,9/8]`, with `sin psi>=1/3` and
+`cos y>=7/8`. The negative slab has the opposite phase. Consequently
+
+```text
+omega_x<=-T/4 on the positive slab,
+omega_x>= T/4 on the negative slab.
+```
+
+Both are above the SAME ORIGINAL threshold b0. For the clipped direction
+`zeta=omega/max(b0,|omega|)`, its x component is respectively at most
+`-3/4` and at least `3/4`. Thus its mean oscillation on that cube is
+at least `3/8`, using the actual mean, not an assigned direction.
+
+Define the local cube seminorm
+`[zeta]_LMO=sup_(x,0<r<1/2) |log r| mean_C |zeta-zeta_C|`. Then
+
+```text
+(3/8)log T <= [zeta(T)]_LMO <=2log[8(1+T)^2].
+```
+
+The upper bound uses the complete derivative estimate
+`||grad omega||_infinity<=exp(-epsilon tau)(tau^2+3tau+2)` and the
+nonexpansive radial projection. Initially zeta is the fixed smooth field
+`(0,-cos x,-cos y)/sqrt2`. On a fixed patch around these slabs the raw
+unit direction is also well-defined, since `|omega|>1/2`; it has the
+same local lower bound. This is not an artifact of direction at zeros.
+
+For each FIXED epsilon the derivative estimate instead gives the finite
+all-time bound `2log[16(1+epsilon^(-1))^2]` for clipped LMO. Also
+`T^2/96<=Z(T)<=T^2+2`, so the across-family LMO growth has order
+`log(1+Z/Z0)`. This does not price R_fine or prove LJF.
+
+### The stretching-relevant axes become more coherent
+
+Let `xi=omega/|omega|`, `P=xi tensor xi` and `P1=e1 tensor e1`. At ANY
+point of the strong set `|omega(T)|>=T/4`, the rank-one projector identity
+gives
+
+```text
+||P-P1||op=sqrt(omega_y^2+omega_z^2)/|omega|<=4sqrt2/T,
+|xi(x) cross xi(y)|=||P(x)-P(y)||op<=8sqrt2/T.
+```
+
+A distance-weighted bound also holds on this SAME strong set. Write
+`omega=(a,q)`, with transverse q in R2. The actual derivatives give
+`|q|<=sqrt2`, `||grad a||<=2T^2`, `||grad q||<=2T` and
+`||grad omega||<=2T^2`. For periodic distance `d<=1/(16T)`, the joining
+short geodesic stays above `T/8`; differentiation of normalization gives
+`||partial P||op<=2(16+128sqrt2)<512`. For larger distances the preceding
+uniform angle bound suffices. Hence
+
+```text
+|xi(x) cross xi(y)|<=512 d(x,y)
+```
+
+for any two strong points at this time, independently of T. The near-point
+derivative argument is necessary; small global angle alone would not
+establish a Lipschitz bound. This one-time condition on a current-fraction
+strong set is not a time-uniform condition above the original threshold.
+
+The Biot--Savart stretching kernel vanishes for both parallel and
+antiparallel directions. The [logarithmic-depletion analysis](https://arxiv.org/abs/2607.08866v4)
+retains uniform direction-oscillation and critical-profile hypotheses;
+the [direction-history analysis](https://arxiv.org/abs/2609.05720v3)
+also retains inflow, core-history and strain-alignment conditions. Those
+conditional results do not derive the arbitrary-data geometry here.
+This example is not a counterexample to them. Existing D_b already uses
+the sign-insensitive cross-product geometry.
+
+At any fixed physical viscosity nu, set `A=2^18 nu T^3` and `U(t)=A v(A t)`.
+The original datum is `A(sin y,0,sin x)`, its original threshold is
+`A sqrt2`, and the observation time is `1/(2^18 nu T^2)`, inside any
+prescribed positive horizon for large T. Full initial norms grow with A.
+A larger threshold from the full datum can remove these slabs from the
+clipped observation. No full-datum allowance or fixed-datum bound is
+refuted.
+
+The failed assertion is a Reynolds/amplitude-independent later clipped-LMO
+bound from normalized initial geometry alone. The positive observation is
+increasing axis alignment during the same actual amplification. Signs and
+phases must still remain in the full physical state: a line projector
+preserves this geometric observation, not NS reconstruction or evolution.
+The complete coupled-parent fine-history estimate and its critical power
+gain remain open.
+
+~~~sh
+python3 lean/navier-stokes/labs/opposed_vorticity_layers.py
+~~~
