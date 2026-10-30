@@ -1,6 +1,6 @@
 # Ben Goertzel proof-attempt formalization index
 
-Yang–Mills entry updated: 2026-10-29. Four Colour entry updated: 2026-10-29.
+Yang–Mills entry updated: 2026-10-30. Four Colour entry updated: 2026-10-29.
 Navier–Stokes entry updated: 2026-10-14. The P-versus-NP entry retains its earlier status.
 
 The [Four Colour overview](goertzel_4cp.pdf) now opens with the audited
@@ -1100,8 +1100,20 @@ selected anchor plaquette and retains ordered connector conjugations.
 Its tilt leaves a gap `(7/4)*gamma(4)`, before volume, finer depth,
 reference index, positive beta and flat background. The actual rooted
 nonlinear source has quadratic Taylor coefficient `F_T/2`.
-These bounds do not supply uniform marginal Laplace errors,
+An exact Haar translation also compensates the complete minimizing
+Gaussian lift. Under the full actual Haar-coordinate posterior,
+`Gsecond = 2*beta*Schur(A) + E[Rcontact] - Var(Rscore)`.
+All kernel normalizers remain. At flat zero noise the score vanishes and
+the contact correction is nonnegative. For every noise coordinate of norm
+at most `r`, where `0 <= r <= 1/66`, the contact has an explicit bound with coefficients
+`2^24*(1+alpha)*beta*r` and `2^22`; its full history-shift and boundary
+mass budgets remain. The current Gaussian minimizing shift has the separate
+volume- and finer-depth-independent bound `4*gamma*mass(m) <= delta*mass(A)`.
+These statements do not supply uniform marginal Laplace errors, positive
 finite-temperature generated curvature or nonlinear source moments.
+The full-law nonlinear score/contact errors, spatial comparison of the
+mass budgets and normalized connected bad regions remain open. Generated
+flat-holonomy interactions are retained in the remainder.
 
 At compatible constant Cartan backgrounds, the explicit matrix Schur-generated
 coarse quadratic form retains coefficient `alpha/(alpha+32)`. Its next
