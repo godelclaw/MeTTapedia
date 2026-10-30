@@ -116,6 +116,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCurrentScoreForcing
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentScoreRemainder
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentScoreEnergy
 import Mettapedia.QuantumTheory.YangMills.WilsonHaarCorrectionMoments
+import Mettapedia.QuantumTheory.YangMills.WilsonHaarTraceMoments
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentHessianRemainder
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentSourceGeometry
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalJets

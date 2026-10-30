@@ -4348,6 +4348,36 @@ Uniform current-law ratios and rare, spatially controlled correction
 outputs, curved/winding laws, actual kinetic-relative constants and
 normalized bad-region interfaces remain open.
 
+[WilsonHaarTraceMoments.lean](WilsonHaarTraceMoments.lean) removes colour
+independence from the full-Haar correction-moment identity. With
+`c_i=(C_k B)_i` and `m_ij=partial_(j,k)c_i`, it retains both
+`2*sum_i a_i*(partial_i a_i)*c_i*m_ii` and the signed trace
+`sum_ij a_i*a_j*m_ij*m_ji`. The latter has absolute bound
+`sum_ij m_ij^2`. The full principal-domain moment is at most its signed
+Hessian energy plus `208*exp(4*pi)*E sum_i c_i^2+2*sum_ij m_ij^2`.
+No integration dimension multiplies these coefficient norms.
+The origin value is `-sum_i m_ii`; the existing formula is recovered
+when the whole same-colour input block vanishes.
+
+`actual_history_fiber_second_moment` applies to the exact complete Wilson
+history cost for arbitrary retained fields and selected coordinate values,
+all real `beta,alpha`, and every finite volume and depth. Coefficients are
+supplied, rather than solved for in that theorem. Curved/winding coefficient
+estimates, their Hilbert--Schmidt budgets, rare output payments and the
+signed reserve remain open.
+
+The [conditional-collar diagnostic](../../../../../tools/yang-mills/conditional_collar_diagnostic.py)
+and [recorded results](../../../../../tools/yang-mills/conditional_collar_diagnostic_results.json)
+condition the complete Gaussian tangent on the structural input collar.
+For the checked side/depth pairs `(3,1)`, `(4,1)`, `(3,2)`, `(3,3)`,
+the maximum scalar conditional-mean gain ranges from about 2.26 to 2.38.
+A distinct periodic zero-mode cell calculation gives the exact rational
+gain `6117/3116>1`. Thus an input/output argument must account for mean
+amplification rather than use an unproved maximum principle. The finite
+floating solves and exact rational computation supply neither a uniform
+gain bound nor a nonlinear tail theorem; they are separate from the Lean
+correction-moment identities.
+
 The reproducible [Haar response diagnostic](../../../../../tools/yang-mills/averaged_haar_reserve.py)
 and its [raw samples and estimates](../../../../../tools/yang-mills/averaged_haar_reserve_results.json)
 keep three SU(2) colours, analytic ordered two-jets, exact kernel
