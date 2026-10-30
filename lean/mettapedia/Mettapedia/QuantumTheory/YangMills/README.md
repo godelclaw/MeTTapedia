@@ -3715,9 +3715,12 @@ positive beta inherit the bound. The exact packet is
 
 [SU2WilsonAveragedEntropy.lean](SU2WilsonAveragedEntropy.lean) pays the
 actual kernel-normalizer correction by curvature for every path mean,
-including zero. Put `A(s)=1024*(16+2*kernelCorrection s)` and
-`R_0=1`, `R_(j+1)=1+(1+1/kappa(alpha))*R_j`. For `alpha>0`, `epsilon>0`
-and fixed depth, its explicit `normalizerThreshold alpha epsilon j`
+including zero. Put `A(s)=1024*(16+2*kernelCorrection s)`. Its recursive
+curvature budget is sharpened by the exact suffix argument in
+[WilsonHistoryNormalizerBudget.lean](WilsonHistoryNormalizerBudget.lean):
+`sum_intermediate S <= J*H_alpha/min(1,kappa(alpha))`, with `J=j+1`.
+For `alpha>0`, `epsilon>0` and fixed depth, the existing explicit
+`normalizerThreshold alpha epsilon j`
 precedes every volume, retained field and actual history. Above it,
 
 ```
@@ -3725,9 +3728,10 @@ beta*H_alpha <= actualHistoryCost <= beta*(1+epsilon)*H_alpha
 ```
 
 `relativeDensity_classical_sandwich` integrates this comparison against
-the actual product Haar measure. The depth-dependent `R_j` is explicit;
-no bound independent of depth is claimed for it. These estimates retain
-all normalizers and do not cancel the identity-reference vacuum entropy.
+the actual product Haar measure. The new direct coefficient is
+`A(alpha*beta)*J/min(1,kappa(alpha))`; its dependence on coupling and depth
+remains explicit. These estimates retain all normalizers and do not cancel
+the identity-reference vacuum entropy.
 `classicalAction_zero_rigidity` fixes the whole rooted fine field at zero
 cost, and `historyCost_zero_iff` identifies the exact finite-parameter
 zero locus with the classical one when `alpha,beta>0`. A Haar Laplace
@@ -4031,6 +4035,27 @@ The identities use every actual normalization and hold for all real
 `beta,alpha` when a correction is supplied. Positive signed reserve,
 curved and winding-background comparison, full-law remainder bounds and
 inductive source preservation remain open.
+
+[WilsonHistoryNormalizerBudget.lean](WilsonHistoryNormalizerBudget.lean)
+removes the coarsest field exactly and charges every intermediate curvature
+to its finer suffix. For `alpha>0`, the resulting nonlinear budget is linear
+in `J=j+1`, with rate `min(1,localHistoryCoercivity(alpha))`, before volume,
+fields and histories. The actual cost comparison uses the existing global
+normalizer coefficient even at zero path means; centered histories have
+coefficient `16384` instead. This replaces the older exponential curvature
+majorant without changing the Haar law or transporting source envelopes.
+
+For `alpha>=4`, every flat retained background and arbitrary tangent frames,
+`normalizer_second_kinetic` bounds the complete actual normalizer contact by
+`147456*J` times the Gaussian row form. The actual joint Hessian at zero lies
+between `beta*P` and `(beta+147456*J)*P` for `beta>=0`.
+`stationary_normalizer_kinetic` gives `294912*J*generatedQuadratic` after the
+complete Gaussian minimizing lift. `current_regularized_linear_window`
+compares the actual identity-background correction form with
+`beta*P+(4/3)*countingMass`, within a factor two when `147456*J<=beta`.
+This is an origin Hessian comparison. Spatial coefficient norms, full-law
+score variance and contacts, curved generated actions, source normalizers,
+bad interfaces and a repeatable linear-depth RG theorem remain open.
 
 The reproducible [Haar response diagnostic](../../../../../tools/yang-mills/averaged_haar_reserve.py)
 and its [raw samples and estimates](../../../../../tools/yang-mills/averaged_haar_reserve_results.json)
