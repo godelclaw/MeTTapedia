@@ -3902,6 +3902,24 @@ nonlinear source moments and normalized bad-region estimates remain open.
 The fractions are stiffness lower bounds, not an RG contraction gain.
 The explicit matrix dictionary below retains its stated Cartan hypotheses.
 
+[WilsonFlatGaussianSources.lean](WilsonFlatGaussianSources.lean)
+re-derives normalized regional source bounds from the complete current
+Gaussian form at every flat background. Its density retains the finer
+Schur cost and the next actual polar-block derivative. For the tangent
+`F_T` of the selected frozen nonlocal reference energy and penalty
+parameters `alpha, delta >= 4`, every
+`0 <= t <= WilsonKineticResponse.sourceRate` gives
+`log E exp(t*beta*F_T/2) <= 6*card T` and leaves a conditional gap
+`(7/4)*uniformConditionalRate 4`. Constants precede volume, finer depth,
+reference index, positive beta and flat background. Ordered connector
+conjugations and all three colors remain; there are exactly nine real
+source rows per selected anchor plaquette. The actual nonlinear source
+has `F_T/2` as its quadratic Taylor coefficient in the rooted Haar chart.
+[GaussianRealRows.lean](../../ProbabilityTheory/GaussianRealRows.lean)
+provides the reusable real-row Gram and normalized Gaussian moment bridge.
+These estimates do not pay nonlinear generated-law sources, curved
+spatial comparison, sourced minimum shifts or bad-region interfaces.
+
 [SU2WilsonAveragedStiffness.lean](SU2WilsonAveragedStiffness.lean)
 constructs stationary histories in the actual free coordinates and applies
 that estimate to the exact generated Schur forms. The generated link form
