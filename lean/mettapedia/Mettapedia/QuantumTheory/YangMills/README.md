@@ -3670,8 +3670,35 @@ curvature and winding estimates are implemented once in
 `WilsonCovariantFourierProduct`; the existing actual-factor results are
 specialization corollaries. All previous public theorem types are retained.
 The current weighted inverse, actual generated kinetic/winding/remainder
-comparison, Haar and kernel-normalizer contacts, source normalization
-and bad-output payment remain open.
+comparison, current-Hamiltonian Haar and kernel-normalizer contacts,
+source normalization and bad-output payment remain open.
+
+[WilsonConditionalOperatorBounds.lean](WilsonConditionalOperatorBounds.lean)
+uses the positive counting Gram to bound actual differentiated reference
+rows without discarding connector derivatives. With `M=1024+2*delta`
+and `B3=pairResponseBudget 3`,
+
+```
+||D referenceCurvature[A]||^2 <= 2*M*physicalDerivativeMass +432*B3*theta^2*mass(A)
+|D2 pairEnergy -sum ||D row[A]||^2| <= 54*B3*theta*mass(A)
+```
+
+The second estimate is exposed by `pairEnergy_second_gram_error` in
+`WilsonConditionalReferenceCoercivity`; its existing contact calculus is
+reused. The primitive normalized-kernel/Haar Hamiltonian has absolute
+Hessian upper constant `2^23+64*exp(2)` for `beta>=1`, `0<=alpha<=8`
+and coordinate radius at most `1/66`, for every retained field.
+For `thetaStar=min(1,1/(1+486*B3))`,
+`B(p)=max(1,(2*Ccurv*p)^2,(p/thetaStar)^2)`, `beta>=B(p)` and the explicit winding-side
+floor, actual fine chords at most `p/sqrt(beta)` give source derivative
+constant `65536` and constructed-reference Hessian upper constant
+`2^23+2^16+64*exp(2)`. All constants precede volume, reference depth,
+retained field, chart point, direction and selected anchors. The exact
+primitive/reference identity subtracts the complementary Wilson reserve.
+These are counting upper estimates, including the actual one-step kernel
+normalizer and Haar contacts. The complete current generated kinetic,
+winding and remainder comparison, current gap, fixed-rate inverse,
+nonzero source mean and full normalized bad-region payment remain open.
 
 [SU2WilsonAveragedForce.lean](SU2WilsonAveragedForce.lean)
 identifies the existing source with words of length at most six and proves,
