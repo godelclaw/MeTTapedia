@@ -252,6 +252,64 @@ private theorem pairEnergy_second_split (n j : Nat) (V : Link 4 n → SU2)
     iteratedFDeriv_pairEnergy]
   simp only [_root_.sum_apply,ht,Finset.sum_add_distrib]
 
+/-- The Hessian of the exact nonlocal pair energy is the Gram of the
+actual differentiated rows, up to curvature-small second-action contacts. -/
+theorem pairEnergy_second_gram_error (n j : Nat) (V : Link 4 n → SU2)
+    (B A : Tangent n) (hB : ∀ i,‖B i‖≤1) {θ : ℝ} (hθ : 0≤θ)
+    (hF : ∀ q : Plaquette 4 (doubleIndex n),
+      ‖quaternion (holonomy (fun i => rootedChart n V B (linkAt q i)))-1‖≤θ)
+    (T : Finset (Plaquette 4 (doubleIndex n))) :
+    |deriv (deriv (fun t : ℝ => pairEnergy n j V T (B+t • A))) 0-
+      ∑ p∈T,∑ b : Bool,
+        ‖fderiv ℝ (fun X : Tangent n => row j (rootedChart n V X) p b) B A‖^2|≤
+      (54*θ*WilsonKineticResponse.pairResponseBudget 3)*SU2HaarLaplace.coordinateMass A := by
+  have hcurve (p : Plaquette 4 (doubleIndex n)) (y : Site 4 (doubleIndex n)) :
+      deriv (chordCurve n V p y B A) 0=fderiv ℝ (basedChord n V p y) B A := by
+    have hc0 : ContDiff ℝ ω (basedChord n V p y) := contDiff_basedChord n V p.1 (y,p.2)
+    have hc : DifferentiableAt ℝ (basedChord n V p y) B :=
+      (hc0.differentiable (by simp)).differentiableAt
+    have ht : HasDerivAt (fun t : ℝ => B+t • A) A 0 := by
+      convert! ((hasDerivAt_id (0:ℝ)).smul_const A).const_add B using 1; simp
+    have hf : HasFDerivAt (basedChord n V p y) (fderiv ℝ (basedChord n V p y) B)
+        (B+(0:ℝ) • A) := by simpa only [zero_smul,add_zero] using hc.hasFDerivAt
+    exact (hf.comp_hasDerivAt 0 ht).deriv
+  have hgram (p : Plaquette 4 (doubleIndex n)) :
+      (∑ y : Site 4 (doubleIndex n),∑ z : Site 4 (doubleIndex n),
+        WilsonKineticResponse.pairCoefficient j p y z*
+          ⟪deriv (chordCurve n V p y B A) 0,deriv (chordCurve n V p z B A) 0⟫_ℝ)=
+        ∑ b : Bool,‖fderiv ℝ (fun X : Tangent n => row j (rootedChart n V X) p b) B A‖^2 := by
+    let L (y : Site 4 (doubleIndex n)) (b : Bool) : ℝ :=
+      if b then (factorKernel (doubleIndex n) j p.2.1.1 p.2.1.2 p.1 y).im
+      else (factorKernel (doubleIndex n) j p.2.1.1 p.2.1.2 p.1 y).re
+    have hd (b : Bool) : fderiv ℝ (fun X : Tangent n => row j (rootedChart n V X) p b) B A=
+        ∑ y : Site 4 (doubleIndex n), L y b • deriv (chordCurve n V p y B A) 0 := by
+      have hh : HasFDerivAt (fun X : Tangent n => row j (rootedChart n V X) p b)
+          (∑ y : Site 4 (doubleIndex n),L y b • fderiv ℝ (basedChord n V p y) B) B := by
+        apply HasFDerivAt.fun_sum
+        intro y _
+        exact (((contDiff_basedChord n V p.1 (y,p.2)).differentiable (by simp)).differentiableAt.hasFDerivAt).const_smul (L y b)
+      have he := congrArg (fun D : Tangent n →L[ℝ] ℍ => D A) hh.fderiv
+      simpa only [_root_.sum_apply,smul_apply,hcurve] using he
+    have hg := Mettapedia.Analysis.IsometricGramCertificate.form_gram L
+      (fun y => deriv (chordCurve n V p y B A) 0)
+    simp only [Mettapedia.Analysis.IsometricGramCertificate.form,Fintype.sum_bool,L,
+      Bool.false_eq_true,ite_false,ite_true] at hg
+    simp only [hd,Fintype.sum_bool,L,Bool.false_eq_true,ite_false,ite_true]
+    convert hg using 1
+    apply Finset.sum_congr rfl
+    intro y _
+    apply Finset.sum_congr rfl
+    intro z _
+    unfold WilsonKineticResponse.pairCoefficient
+    ring
+  rw [pairEnergy_second_split]
+  simp_rw [hgram]
+  rw [add_sub_cancel_left]
+  apply (Finset.abs_sum_le_sum_abs _ _).trans
+  apply (Finset.sum_le_sum (fun p (_ : p∈T) => ?_)).trans (sum_pairContact_bound n j V B A hB hθ hF T)
+  apply (Finset.abs_sum_le_sum_abs _ _).trans
+  exact Finset.sum_le_sum (fun y _ => Finset.abs_sum_le_sum_abs _ _)
+
 /-- The exact squared reference rows lose only curvature-small contacts. -/
 theorem pairEnergy_second_lower (n j : Nat) (V : Link 4 n → SU2) (B A : Tangent n) (hB : ∀ i,‖B i‖≤1)
     {θ : ℝ} (hθ : 0≤θ)

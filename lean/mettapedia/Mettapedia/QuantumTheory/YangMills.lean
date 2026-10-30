@@ -139,3 +139,4 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCovariantCommutator
 import Mettapedia.QuantumTheory.YangMills.WilsonKineticBounds
 import Mettapedia.QuantumTheory.YangMills.WilsonCovariantFourierProduct
 import Mettapedia.QuantumTheory.YangMills.WilsonCovariantPrincipalBound
+import Mettapedia.QuantumTheory.YangMills.WilsonConditionalOperatorBounds
