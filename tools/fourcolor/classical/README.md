@@ -1,5 +1,16 @@
 # Classical Four Colour sources and compression baseline
 
+The [intrinsic reduction theorem](../../../lean/fourcolor-classical/MettapediaFourColor/IntrinsicParityColouring.lean)
+now closes a geometric class independently of this classical assembly:
+maximal pieces without a small clique separator are tetrahedral or Eulerian.
+A degree-only test suffices; native sphere geometry supplies the piece
+embeddings, reductions and strict descent. Whole-colouring reconstruction
+and two unbounded mixed consumers are checked. A paired parity-defect fold
+also covers indecomposable odd bipyramids. Universal supply for the remaining
+odd pieces is open. The [receipt](intrinsic-reduction-measurements.json)
+records the independent 31-root audit and fresh leaf checks; it credits no
+additional removal from the **633 / 473 / 32** classical ledger.
+
 The [current complete assembly](../../../lean/fourcolor-classical/MettapediaFourColor/TriangleChainComplete.lean)
 retains **633 coverage entries / 473 original repair certificates / 32 rules**.
 Its [dependency audit](triangle-chain-measurements.json) removes 56 originals

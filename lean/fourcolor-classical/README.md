@@ -1,6 +1,49 @@
 # Classical Four Colour and compositional reconstruction
 
-The current [fan-degree assembly](MettapediaFourColor/FanDegreeComplete.lean)
+The current complete theorem is [TriangleChainComplete](MettapediaFourColor/TriangleChainComplete.lean),
+with **633 coverage entries / 473 original repair certificates / 32 rules**.
+
+The separate [intrinsic theorem](MettapediaFourColor/IntrinsicParityColouring.lean)
+now proves four-colourability from a degree-only geometric class condition:
+every maximal induced piece without a clique separator of size at most three
+is small (at most four vertices) or has all degrees even. The ambient
+spherical embedding supplies the pieces' embeddings; no decomposition tree,
+per-piece rotation or colouring is an input.
+
+Eulerian pieces reduce by native degree-two removal and degree-four folding.
+Actual triangle cuts split non-base assemblies, and one whole palette
+permutation glues their complete colourings. All operations have strict
+actual dart descent. This reconstructs the classical Golovina–Yaglom
+Eulerian theorem as a reusable foundation, with attribution to the
+[Tsai–West account](https://dwest.web.illinois.edu/pubs/eultri.pdf).
+
+[Actual consumers](MettapediaFourColor/IntrinsicAssemblyConsumers.lean)
+include branching assemblies with `6*k+14` vertices and nested assemblies
+with `6+n` vertices. Both use nontrivial even bipyramids and tetrahedral
+insertions. The general [selected-face constructor](MettapediaFourColor/SelectedFaceInsertions.lean)
+derives spherical geometry and recognition at every application.
+
+A [parity-pair fold](MettapediaFourColor/ParityPairReduction.lean) extends the
+operation to a four-valent hub with a legal opposite pair carrying all
+possible odd-degree defects. Their degrees must sum to an even number.
+Its output is Eulerian; every complete smaller four-colouring reconstructs.
+[Odd bipyramids](MettapediaFourColor/OddBipyramidReduction.lean) supply every
+guard at all odd rim lengths at least five and lie outside the first class.
+Universal supply for the remaining odd pieces is open.
+
+The [audit](MettapediaFourColor/IntrinsicReductionAudit.lean) covers 31 roots
+and 11,697 declarations. It excludes the complete Four Colour theorem,
+original repair certificates, discharging and minimal-counterexample
+assumptions, and permits only the standard kernel axioms. The
+[receipt](../../tools/fourcolor/classical/intrinsic-reduction-measurements.json)
+separates fresh leaf replays, retained imports and costs. No colouring tables,
+further certificate removals or whole-proof speedup are claimed.
+
+## Earlier classical repair stages
+
+The following sections retain their dated assembly counts and scopes.
+
+The earlier [fan-degree assembly](MettapediaFourColor/FanDegreeComplete.lean)
 retains **633 coverage entries / 529 original repair certificates / 32 rules**.
 One [boundary-triangle contraction-repair law](MettapediaFourColor/BoundaryTriangleContractRepair.lean)
 replaces 95 further original dependencies from the earlier 628-certificate

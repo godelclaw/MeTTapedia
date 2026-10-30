@@ -76,6 +76,23 @@ theorem atom_map_iff {s : Finset V} :
     subst left right
     exact atomic ⟨l,r,(split_map_iff f).mp split⟩
 
+theorem maximal_map_iff {ambient s : Finset V} :
+    IsMaximalAtom H (ambient.map f.toEmbedding) (s.map f.toEmbedding) ↔
+      IsMaximalAtom G ambient s := by
+  constructor
+  · intro maximum
+    refine ⟨Finset.map_subset_map.mp maximum.1,(atom_map_iff f).mp maximum.2.1,?_⟩
+    intro t st ta atomic
+    have eq := maximum.2.2 (t.map f.toEmbedding) (Finset.map_subset_map.mpr st)
+      (Finset.map_subset_map.mpr ta) ((atom_map_iff f).mpr atomic)
+    exact Finset.map_injective f.toEmbedding eq
+  · intro maximum
+    refine ⟨Finset.map_subset_map.mpr maximum.1,(atom_map_iff f).mpr maximum.2.1,?_⟩
+    intro t st ta atomic
+    obtain ⟨u,inside,rfl⟩ := Finset.subset_map_iff.mp ta
+    have eq := maximum.2.2 u (Finset.map_subset_map.mp st) inside ((atom_map_iff f).mp atomic)
+    exact congrArg (Finset.map f.toEmbedding) eq
+
 theorem recognized_map (baseG : Finset V → Prop) (baseH : Finset W → Prop)
     (transport : ∀ s, baseG s → baseH (s.map f.toEmbedding))
     {ambient : Finset V} (recognized : Recognized G baseG ambient) :

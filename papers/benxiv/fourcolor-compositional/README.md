@@ -1,5 +1,40 @@
 # Compositional Four Colour: proof plan and current results
 
+The main constructive result is now the
+[intrinsic parity theorem](../../../lean/fourcolor-classical/MettapediaFourColor/IntrinsicParityColouring.lean).
+In a finite connected simple spherical triangulation, every maximal induced
+piece without a clique separator of size at most three must be small or
+have even degrees. The ambient embedding supplies the actual spherical
+pieces. The theorem needs no supplied decomposition, per-piece rotation,
+colouring or successful reduction history.
+
+```text
+actual sphere + degree test on intrinsic pieces
+  -> geometric triangle cuts, smaller native shores
+  -> degree-two/four reductions of Eulerian pieces
+  -> strict dart descent and complete colouring reconstruction
+  -> four-colouring of the original graph
+```
+
+[Branching and nested consumers](../../../lean/fourcolor-classical/MettapediaFourColor/IntrinsicAssemblyConsumers.lean)
+have `6*k+14` and `6+n` vertices, respectively. Their geometric guards and
+recognition are derived uniformly. A
+[paired-defect fold](../../../lean/fourcolor-classical/MettapediaFourColor/ParityPairReduction.lean)
+then reaches Eulerian geometry from an additional odd-degree domain.
+[Odd bipyramids](../../../lean/fourcolor-classical/MettapediaFourColor/OddBipyramidReduction.lean)
+are indecomposable consumers outside the first intrinsic class.
+
+The [living PDF](../goertzel_4cp.pdf) now opens with this operation-based
+architecture. The [receipt](../../../tools/fourcolor/classical/intrinsic-reduction-measurements.json)
+audits 31 principal roots and 11,697 declarations independently of the
+completed theorem, classical repair certificates, discharging and
+minimal-counterexample assumptions. No new tables or certificate removals
+are credited. The remaining universal gap is geometric supply for odd
+indecomposable pieces outside the paired-defect domain; minimum degree five
+already prevents these degree-two/four moves.
+
+## Classical repair record
+
 Updated 30 October 2026. The [complete assembly](../../../lean/fourcolor-classical/MettapediaFourColor/TriangleChainComplete.lean)
 retains **633 coverage entries / 473 original repair certificates / 32 rules**.
 The [boundary-triangle contraction-repair law](../../../lean/fourcolor-classical/MettapediaFourColor/BoundaryTriangleContractRepair.lean)

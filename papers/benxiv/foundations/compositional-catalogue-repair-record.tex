@@ -1,0 +1,324 @@
+% Catalogue repair record, 30 October 2026.
+\section{The mechanism and the current result}
+\label{sec:catalogue-repair-record}
+
+The intended explanation starts with operations on embedded graphs. Each
+piece retains an ordered boundary and complete colouring witnesses. A
+replacement must produce a smaller planar map, and a colouring of that
+map must reconstruct a compatible colouring of the original. Geometry
+must supply a usable piece in every relevant map:
+\[
+\begin{gathered}
+\text{recognize a piece}\longrightarrow\text{smaller planar map}
+\longrightarrow\text{one complete smaller colouring}\\
+\longrightarrow\text{compatible reconstruction and strict descent}.
+\end{gathered}
+\]
+The complete theorem is
+\path{FourColor.TriangleChainComplete.colorable_of_planeDrawing}:
+every finite simple graph with a supplied noncrossing path drawing in the
+real plane admits a proper four-colouring. Empty and disconnected graphs
+are included. Its source-construction and source-sweep endpoints retain
+the vertices, edges and cyclic order of every bridgeless spherical cubic
+source, including parallel edges. Earlier complete assemblies remain
+available.
+
+The classical foundations are Robertson--Sanders--Seymour--Thomas's
+unavoidability and reducibility, through Gonthier--Werner's formalization
+and Emery's pinned Lean port. The shared repairs change what the assembly
+consumes. They do not establish universal corridor supply or the
+manuscript's finite-base assertions. The unconditional account is
+\[
+\boxed{633\text{ coverage entries}\quad/\quad
+       473\text{ original repair certificates}\quad/\quad32\text{ rules}.}
+\]
+The decrease from 628 to 473 is an audited dependency change, rather than
+a count of similar shapes. No whole-proof speedup is inferred.
+
+\section{Boundary-triangle repair descent}
+
+An interior skeleton is not a complete configuration. Prescribed degrees,
+exterior attachments, cyclic order, boundary correspondence and selected
+contraction edges all matter. Numerical degree comparison alone does not
+transport a repair.
+
+The successful operation is exact. Obtain a disk $G^+$ from $G$ by
+subdividing the boundary edge $ab$ in its incident triangle $abc$.
+The new boundary vertex is joined to $a,b,c$, and $ab$ is removed.
+Retain the old selected contraction edges; $ab$ and all new edges must be
+uncontracted. A contraction assignment is one complete field equal on
+precisely the marked edges and unequal on the other graph edges. Repair
+replaces that assignment by a proper colouring, allowing valid whole-component
+two-colour exchanges in the same exterior; its boundary choices stay joint.
+
+\begin{proposition}[Boundary-triangle contraction-repair descent]
+If $G^+$ repairs every admitted assignment for the lifted contraction,
+then $G$ repairs every assignment for the old contraction. Both statements
+quantify over the same arbitrary Kempe-closed exterior relation.
+\end{proposition}
+
+Extend the old complete assignment by a fourth colour at the new vertex.
+The two new boundary-edge colours are nonzero, distinct and sum to the
+old edge colour. The chromogram collapse law transports the larger repair
+back to the shorter ordered interface. All retained values and selected
+edges belong to the same witness. The theorem is
+\path{FourColor.BoundaryTriangleContractRepair.descent}; it is uniform
+in the old graph, its size and the remaining boundary.
+
+The first installed consumers spanned fifteen supplied large skeleton
+classes containing 247 catalogue members. Exact native bridges supplied
+95 repairs through this law, leaving 152 original certificates within
+these classes. At that stage another 381 originals remained outside them.
+The earlier audit of four complete endpoints counts $152+381=533$ originals and
+excludes all 95 superseded roots. Valid contraction geometry and finite
+representation checks remain explicit obligations; classification work
+has not disappeared.
+
+This is structural compression of repair reasoning with actual classical
+consumers. It is not a minimal-generator theorem, arbitrary degree
+monotonicity, or an exhaustive treatment of the smaller skeleton classes.
+Coverage still uses all 633 entries and 32 rules.
+
+\section{Compatible chains replace 56 further certificates}
+
+The boundary-triangle operation extends beyond the fifteen large classes.
+A first batch replaces R011, R027, R327, R570 and R623. The already-derived
+pure-five repairs R324, R567 and R622 use those new chains with the same
+selected contractions throughout. Their former intermediate certificates
+are not re-imported. This gives 524 retained originals.
+
+Seven further batches install 51 repairs, sharing 38 retained base
+certificates. Examples are
+\[
+R160\longrightarrow R131\longrightarrow R115,
+\qquad
+R562\longrightarrow R559\longrightarrow R419.
+\]
+An arrow means that the larger repair supplies the smaller repair through
+one checked boundary-triangle operation. Every chain keeps a complete
+contracted colouring, the chosen old edges and the ordered exterior
+interface together. These are repeated applications of the same theorem,
+not independent searches for target colourings.
+
+The complete assembly now retains 473 original certificates. Four endpoint
+audits show precisely 51 additional removals from the 524-certificate
+pilot and no added originals: 56 removals from the 529-certificate stage.
+The finite cost remains visible: the seven batches contain 89 native-map
+classifications, with complete permutations, ring order and selected-edge
+checks. No new colouring table or repair scheme is introduced. Imported reference
+modules can still bundle unused declarations; the audited saving concerns
+the theorem dependencies, not every source file or compiled import.
+
+The 57-candidate domain has one retained original, R360. Along the proposed
+chain $R394\to R377\to R360$, the parent R377 admits an actual complete
+contracted field. The inherited R360 contract marks edges $6$--$16$ and
+$7$--$16$, forcing vertices 6 and 7 to have the same colour. Its new edge
+$6$--$7$ is uncontracted, so no complete child assignment exists. Lean
+checks the actual maps, ordered boundary and contradiction; the native
+contraction guard rejects the proposed child. Other contracts or operations
+on R360 are not ruled out.
+
+This is an exact boundary on the composition argument: preserving the
+selected edge list does not by itself preserve admissibility after another
+edge is introduced. The positive chains include the missing admissibility
+checks. The original certificate remains the fallback for R360.
+
+\section{Native geometry supplies a complete fan reduction}
+
+The degree-seven fan has four consecutive degree-five neighbours of its
+hub. The other three neighbours have degree at least five, with no upper
+bound. In the actual minimal-counterexample embedding, the complete
+degree-five stars give eight distinct ordered ports. The short-cycle laws
+supply independence of the three selected outer hats.
+
+Contract the hub, four degree-five neighbours and these hats as one
+connected cluster. Actual cyclic-star paths connect the retained exterior.
+The original ordered rotation is transported through an isomorphism of
+the whole graph, preserving every exterior vertex and edge. The resulting
+retained-dart carrier is planar and has strictly fewer original darts;
+full reference minimality therefore supplies its complete colouring.
+
+The source colouring makes the three hats equal and retains all other
+boundary choices jointly. A proved physical strategy uses at most six
+actual bichromatic-component exchanges in that same exterior. It produces
+one complete native colouring. Thus a reference minimal counterexample
+cannot contain this fan. The theorem is
+\path{FourColor.ReferenceFanSevenExclusion.exclude}.
+
+The pinned R024 quiz supplies exactly this occurrence. Replacing its
+original certificate gives a complete assembly with 532 retained original
+certificates, one fewer than the skeleton assembly and 96 fewer than the
+earlier 628-certificate assembly. Four endpoint audits find exactly this
+one removed dependency and no added original certificate. The independent
+checker replay closes all 1,677 residual inputs where R024 is the sole
+match, and verifies hubs seven through eleven with that certificate
+disabled. No new colouring table is used.
+
+The boundary-triangle law also applies to four exact native fan pairs:
+R024/R026, R324/R327, R567/R570 and R622/R623. The pure-five fan has hub
+degree $d=7,8,9,10$ and $d-3$ prescribed degree-five neighbours. Its
+one-six extension raises the penultimate prescribed neighbour to six.
+The selected old interior edge is unchanged. Complete graph isomorphisms,
+reflected ordered boundaries and valid native contractions are checked;
+each larger repair descends with one whole assignment.
+
+The four one-six reference repairs supplied the initial base certificates.
+R024 already has the independent native proof above and is not counted
+twice. Integrating the other three pairs removes exactly R324, R567 and
+R622, initially giving 529 retained original certificates, or 99 fewer than the
+628-certificate assembly. Both sole-match inputs for each of these
+three configurations close in the guarded checker replay. Four complete
+endpoint audits establish the exact three-root dependency difference
+from the preserved 532-certificate proof.
+
+This supplies ambient contraction repairs for the four displayed pairs,
+not arbitrary degree monotonicity. An independent certificate-free
+higher-fan source strategy and the degree-eleven one-six member remain
+open; the full proposed fan family is not proved by this step.
+
+\section{Actual geometry supplies strip routing}
+
+The pending strip family has degree-five core ends and degree-six
+remaining core vertices. Its intended law is ambient D-repair: every
+admitted exterior colour class should reach a boundary trace extending
+to the whole strip, without a selected contraction. Finite checks support
+the stated small members; they do not prove the arbitrary-length law.
+
+A one-hole field colours every vertex except one and is proper on every
+edge between retained vertices. The geometric and operational part is
+uniform. Start from an actual
+edge $ab$ of a connected simple spherical triangulation. Attach a fresh
+vertex across the current frontier, making an actual facial triangle;
+either new edge may become the next frontier. The fresh vertex has actual
+degree five or six and exactly those two earlier core neighbours.
+Rotation and degree recover its complete cyclic star. This description
+contains no colouring premise or supplied answer table.
+
+\begin{proposition}[Supplied two-ended routing]
+After $t$ attachments, every proper field with one core vertex deleted
+either finishes the entire graph or reaches a hole on the starting edge.
+The route uses at most $t$ hole exchanges and $t+1$ actual Kempe switches.
+If both starting vertices also have degree five or six, the same core
+supplies routing to the final frontier with the same bounds.
+\end{proposition}
+
+A five-star can finish or transfer the hole to one prescribed neighbour
+after at most one actual component switch. A six-star can do so for either
+of two consecutive neighbours. Induction on the supplied facial peeling
+decreases the hole's construction index. Each transfer moves one uniquely
+occurring neighbour colour into the hole and retains every other value
+in the same prepared field. The history records each actual component
+in its current colouring.
+
+The principal declarations are
+\path{FourColor.FacialStripRouting.Chain.peeling},
+\path{FourColor.FacialStripRouting.Chain.route},
+\path{FourColor.FacialStripRouting.Chain.frontier_peeling} and
+\path{FourColor.FacialStripRouting.Chain.route_frontier}.
+Two native consumers use the straight fifteen-vertex sphere and bent
+seventeen-vertex sphere. Their actual faces, core adjacencies and degrees
+supply the construction, without hand-supplied star tables.
+The audit covers 25 roots and 20,571 declarations, excludes the completed
+theorem and all original repair certificates, and permits only standard axioms.
+
+\section{The finishing and coverage gaps}
+
+Routing is not termination. A hole can return to an end after another
+preparation. The decreasing index applies to each route separately,
+not to the complete repair process. The missing implication is
+\[
+\begin{gathered}
+\text{actual strip geometry + compatible end preparations}\\
+\stackrel{\text{open}}{\Longrightarrow}
+\text{a finite history ending in a complete colouring}.
+\end{gathered}
+\]
+It must retain the whole exterior and its changing actual components.
+Independent marginal possibilities do not supply compatible choices.
+A list summary or connection partition is usable only with its required
+preservation theorem.
+
+Two checked obstructions delimit strategies. Two
+\href{../../tools/fourcolor/classical/joint-component-update-measurements.json}{physical exteriors}
+can have the same current pair-connection observations but different
+observations after the same component switch. A deterministic update
+from that summary alone is unavailable. In a separate
+\href{../../tools/fourcolor/classical/strip-core-colours-measurements.json}{fourteen-vertex sphere}
+containing the exact three-triangle strip, every complete
+colouring uses all four core colours. Requiring a three-colour core as
+the finishing domain misses this valid context. Two actual switches
+nevertheless repair the retained one-hole field. These results reject
+particular summaries and strategies, not strip repair.
+
+The symbolic matching-language lower bound concerns faithful responses
+to nested matchings. It does not prove that every sound winning invariant
+needs unbounded state, or that the exact D-live languages are nonregular.
+Finite strategy tests are discovery evidence; abstract remainders are
+not automatically physical trapped exteriors.
+
+After uniform finishing, the strip family would still need its complete
+native reduction and dependency audit before new oracle or certificate
+credit. A few-law explanation of the whole intended class additionally
+needs geometric coverage and strict descent. Classical discharging can
+supply coverage once its family oracles are sound; it does not prove an
+uninstalled repair law.
+
+Earlier constructors retain their stated scopes. Matched wheels have
+simultaneous planar quotients and reconstruction from one complete
+smaller colouring. Euler counting gives the reference-minimal-counterexample
+bound $N\leq72+7(Q+h)\leq72+14Q$, where $Q$ is total excess degree above
+six and $h$ counts vertices of degree at least seven. This recovers 72
+when $Q=0$, but leaves concentrated curvature and the finite residual.
+The supplied cap, collar and ternary-tree classes have native descent
+and reconstruction theorems. None supplies a decomposition of every
+spherical triangulation into that class.
+
+\section{Evidence and accounting}
+\label{sec:catalogue-repair-evidence}
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.54\linewidth}p{0.38\linewidth}@{}}
+\toprule
+Quantity & Checked account, 30 October 2026 \\
+\midrule
+Classical coverage entries & 633, unchanged \\
+Original repair certificate dependencies & 473; 155 fewer than the earlier 628 \\
+Classical rule labels & 32, unchanged \\
+Supplied large skeleton classes & 15 classes, 247 members \\
+Originals in those classes, before the fan replacement & 152; 95 repairs derived by the shared law \\
+Originals outside those classes, before the fan replacement & 381 \\
+Additional native fan replacement & R024; at most six actual component exchanges \\
+Further compatible chain repairs & 56 removals from 529; one candidate retained \\
+Independent discharging computations replaced & Earlier 619 shared checks retained \\
+Native strip routing & Arbitrary construction length; two native consumers \\
+Further certificate credit from routing & None \\
+Uniform ambient strip finishing & Open \\
+Universal coverage by a few family laws & Open \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The
+\href{../../tools/fourcolor/classical/skeleton-degree-assembly-measurements.json}{assembly receipt}
+records the earlier 95-root difference, native geometry and source/object
+hashes at \texttt{640f23c2d9}. The
+\href{../../tools/fourcolor/classical/native-fan7-assembly-measurements.json}{native fan receipt}
+records the additional R024 replacement, actual shared-field reconstruction,
+guarded checker replay and four complete endpoint audits. The
+\href{../../tools/fourcolor/classical/facial-strip-routing-measurements.json}{routing receipt}
+records fresh module replays and independent geometry at
+\texttt{3f252883bb}. The assembly used prepared reference artifacts;
+changed modules and audits were freshly compiled. It was not a
+from-scratch replay of every retained original certificate, and the
+frontend costs are not whole-proof speedup measurements.
+
+The
+\href{../../tools/fourcolor/classical/triangle-chain-measurements.json}{compatible-chain receipt}
+records the additional 51-root difference after the five-root pilot,
+the exact native operation checks, retained bases and R360 obstruction.
+Every pilot source and compiled object is preserved. The endpoint audits
+permit only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+The separate 62-certificate P2 consumer assumes an unproved law.
+No P2 assumption is used above. This document update changes no Lean statement.
