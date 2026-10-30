@@ -95723,3 +95723,184 @@ reciprocal production and the original fine-history budget remain open.
 ~~~sh
 python3 lean/navier-stokes/labs/joint_triad_history.py
 ~~~
+
+
+## Zero heat-direction stock and the limits of approximate rigidity
+
+[`heat_stock_nullset.py`](heat_stock_nullset.py) checks the exact curl,
+canonical pressure, complete initial NS source, original norms and heat
+constants below. Spatial analyticity, heat injectivity, NS invariance and
+finite-horizon stability remain analytic arguments, not new Lean proofs.
+The result classifies the current geometric action; it does not settle
+the signed fine-history estimate or arbitrary-data regularity.
+
+For fixed b,nu,sigma>0 define, on R3 or the normalized period-2pi torus,
+
+```text
+D_b(w)=sum_j integral |w cross partial_j w|^2/(b^2+|w|^2),
+Q_b=D_b^(2/3),
+W_f(u)=integral_0^sigma Q_b(curl exp(nu s Delta)u)ds,
+V(u)=integral_0^infinity Q_b(curl exp(nu s Delta)u)ds.
+```
+
+Use the stated smooth finite-energy solenoidal class and remove the
+conserved velocity mean on the torus. This is the nonnegative geometric
+heat stock, not the earlier positive part of a quintic forecast or the
+total reserve J.
+
+### Exact zero stock is an invariant geometric condition
+
+If W_f=0, at some positive heat age the cross gradients vanish everywhere.
+On a nonzero ball the normalized curl has zero derivative. Positive-age
+heat analyticity then propagates its one fixed direction through the
+whole connected domain. Heat injectivity recovers that same direction
+for the original curl. Sign changes and zero surfaces cannot separate
+independent directions after this positive heat age.
+
+On R3, collinear curl has the form f n with n.grad f=0. Its L2 Fourier
+transform would be supported on the measure-zero plane k.n=0, so it is
+zero. Finite-energy divergence-free and curl-free velocity is also zero.
+Consequently W_f=0 precisely at u=0 in the whole-space class.
+
+On the mean-free torus, W_f=0 precisely when curl u=f n for one fixed
+unit vector n. Biot--Savart on the actual Fourier lattice gives
+
+```text
+n.u=0, n.grad u=0.
+```
+
+Conversely these planar conditions make every heated cross gradient
+zero. No arbitrary rotation of the physical torus is used. Rank-one
+Fourier support permits polarization axes that are not integer normals.
+
+Actual unforced NS preserves these conditions. Translation invariance
+preserves n.grad u=0, the actual pressure has n.grad p=0, and the scalar
+n.u transport-diffusion equation preserves zero. The remaining scalar
+curl obeys
+
+```text
+f_t+u.grad f=nu Delta f,
+||curl u(t)||_infinity<=||curl u0||_infinity.
+```
+
+The maximum principle and existing BKM continuation give global smooth
+evolution in this zero-stock class. Its W_f,V,Q_b and R_fine stay zero
+for all time. Thus exact zero geometric stock cannot reactivate under
+NS. The total reserve J need not vanish on these planar data.
+
+### A small stock does not force collinear curl in instantaneous L2
+
+For each integer N>=2 choose
+
+```text
+c_N^2=N^2/(N^2-1),
+a_N^2=2(N^2-2)/(N^2-1)-delta_N^2,
+0<=delta_N<=1/(4N^3),
+u_N=(a_N sin y+(c_N/N)sin(Nz),
+                    (c_N/N)cos(Nz), delta_N cos x),
+curl u_N=(c_N sin(Nz),c_N cos(Nz)+delta_N sin x,-a_N cos y).
+```
+
+The velocity is real, smooth, mean-free and divergence-free. Direct
+normalized integration gives EXACT original quantities
+
+```text
+E0=1, Z0=2, Pal0=N^2+2, b=sqrt3>=||curl u_N||_infinity.
+```
+
+The curl is nonzero everywhere, with magnitude at least 31/32. Its
+covariance is diagonal with entries
+
+```text
+c_N^2/2, (c_N^2+delta_N^2)/2, a_N^2/2.
+```
+
+Each entry is at most one and the trace is two. Hence for EVERY fixed
+unit n and EVERY scalar spatial f,
+
+```text
+||curl u_N-f n||_2^2>=1.                              (HN1)
+```
+
+This even allows scalar f without the constraints of a planar fluid.
+The claim concerns instantaneous vorticity L2; it does not rule out
+closeness in velocity L2 or a weaker critical norm.
+
+### The full heat stock prices the short lifetime of fine structure
+
+Write rho=nu s. The heated curl has the same form with coefficients
+A=a_N exp(-rho), C=c_N exp(-N^2rho), d=delta_N exp(-rho).
+Split it into w_B=(C sin(Nz),C cos(Nz),-A cos y) and w_d=d sin x e2.
+The latter has zero self cross-gradient. The base has the exact numerator
+
+```text
+sum_j |w_B cross partial_j w_B|^2
+       =C^2 A^2 sin^2y+N^2 C^2(C^2+A^2 cos^2y).
+```
+
+Retain the two cross terms between w_B and w_d. Squaring the three
+terms costs a factor three, canceled by the denominator bound b^2=3.
+The complete estimate is
+
+```text
+D_b(exp(rho Delta)curl u_N)
+ <=7N^2 exp(-2N^2rho)+6delta_N^2 exp(-4rho).
+```
+
+Subadditivity of power 2/3 and integration over ALL heat ages give
+
+```text
+W_f(u_N)<=V(u_N)
+ <=nu^(-1)[(3/4)7^(2/3)N^(-2/3)
+                        +(3/8)6^(2/3)delta_N^(4/3)]
+ <=(5/nu)N^(-2/3) ->0.                              (HN2)
+```
+
+Meanwhile one component of curl u_N cross partial_z curl u_N gives
+D_b(curl u_N)>=N^2/7. Instantaneous angular action grows while the heat
+stock falls. The high-frequency component has lifetime 1/(nu N^2).
+These are complete supplied-field heat estimates, not prices for the
+nonlinear return or assumed bounds on future solutions.
+
+### The examples have actual unforced fluid histories
+
+At delta=0 the exact flow has the form
+
+```text
+u(t)=(U(t,y,z),(c_N/N)exp(-nu N^2t)cos(Nz),0),
+U_t+(c_N/N)exp(-nu N^2t)cos(Nz) U_y=nu(U_yy+U_zz).
+```
+
+Its pressure is constant and its smooth transport-diffusion receiver
+exists globally. The nonlinear source is nonzero; generated receiver
+modes are retained. This known regular class serves as a physical test
+of the proposed coercivity, rather than a new regularity regime.
+
+For delta>0 the initial Fourier support spans three coordinate directions.
+The genuine initial canonical pressure is
+
+```text
+p_N=-2c_N delta_N sin x cos(Nz)/(1+N^2),
+-Delta p_N=tr((grad u_N)^2).
+```
+
+The checker retains all products in the full projected NS source.
+Local existence gives an actual 3D prefix. For any prescribed finite H,
+delta_N can additionally be chosen below the positive stability radius
+around the already global delta=0 reference. The change in a_N is only
+O(delta_N^2). This supplies genuinely 3D smooth prefixes through H with
+the same HN1--HN2 properties. No numerical radius or global theorem for
+all such 3D perturbations is asserted.
+
+Exact zero stock is therefore invariant, but a uniform estimate forcing
+instantaneous collinear-curl L2 distance to zero as W_f tends to zero,
+based only on E0,Z0,b,nu, is false even at E0=1,Z0=2,b=sqrt3. Higher
+original derivatives grow, so a full-datum allowance remains possible.
+The example does not refute other coherence norms, the continuation
+criterion, JF3 or Ben's geometric mechanism. It shows why a quantitative
+renewal estimate must retain the scale and lifetime of directional
+structure. No arbitrary-data critical power gain is proved here.
+
+~~~sh
+python3 lean/navier-stokes/labs/heat_stock_nullset.py
+~~~

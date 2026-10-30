@@ -453,6 +453,19 @@ estimate and a reserve for actual compatible fluid histories remain open.
 The PDE and infinite-history arguments are analytic with exact scalar and
 Fourier checks; no new Lean theorem is claimed.
 
+The [geometric heat-stock rigidity test](labs/README.md#zero-heat-direction-stock-and-the-limits-of-approximate-rigidity)
+identifies its exact zero set. On the mean-free torus it consists of flows
+with globally collinear vorticity; on R3 finite energy leaves only the zero
+field. Actual unforced NS preserves this zero set. Small stock has a more
+limited meaning: explicit data with identical energy, enstrophy and original
+threshold have stock tending to zero while their vorticity stays a fixed
+L2 distance from every globally collinear field. Their fine structure has
+a short diffusive lifetime. Thus exact rigidity does not supply a uniform
+instantaneous L2 coherence estimate. The analysis retains true curl and
+the pressure of genuinely 3D perturbations; it does not pay the general
+signed fine-history return. These arguments remain analytic, with exact
+algebraic checks and no new Lean declarations.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial
