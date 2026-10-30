@@ -586,4 +586,67 @@ lemma density_eq {δ : ℝ} (hδ : 0≤δ) (n j : ℕ) (α β : ℝ) (V : Field 
   ring
 
 
+/-! ## A minimizing shift of the current Gaussian conditional -/
+
+abbrev BoundaryTangent (n : ℕ) := Link 4 n→Vector
+
+def boundaryRows (n : ℕ) : BoundaryTangent n→ₗ[ℝ] MeanRows n :=
+  (WithLp.linearEquiv 2 ℝ (Link 4 n→ℍ)).symm.toLinearMap.comp
+    (LinearMap.pi (fun l=>imaginary.comp (LinearMap.proj l)))
+
+/-- The retained derivative enters only the next soft mismatch, with its ordered sign. -/
+def parentRows (n j : ℕ) (δ : ℝ) : BoundaryTangent n→ₗ[ℝ] CurrentRows n j :=
+  (WithLp.linearEquiv 2 ℝ (Rows (WilsonDyadicGeometry.doubleIndex n) j × MeanRows n)).symm.toLinearMap.comp
+    ((0 : BoundaryTangent n→ₗ[ℝ] Rows (WilsonDyadicGeometry.doubleIndex n) j).prod
+      (-(Real.sqrt δ • boundaryRows n)))
+
+lemma parentRows_norm {δ : ℝ} (hδ : 0≤δ) (n j : ℕ) (A : BoundaryTangent n) :
+    ‖parentRows n j δ A‖^2=δ*SU2HaarLaplace.coordinateMass A := by
+  rw [WithLp.prod_norm_sq_eq_of_L2]
+  change ‖(0 : Rows (WilsonDyadicGeometry.doubleIndex n) j)‖^2+
+    ‖-(Real.sqrt δ • boundaryRows n A)‖^2=_
+  simp only [norm_zero,zero_pow (by norm_num : (2:ℕ)≠0),zero_add,norm_neg,norm_smul,mul_pow,
+    Real.norm_of_nonneg (Real.sqrt_nonneg _),Real.sq_sqrt hδ]
+  congr 1
+  change ‖WithLp.toLp 2 (fun l=>imaginary (A l))‖^2=_
+  rw [PiLp.norm_sq_eq_of_L2]
+  simp only [norm_imaginary,SU2HaarLaplace.coordinateMass]
+
+/-- Complete generated prior plus the next retained/fine quadratic mismatch. -/
+lemma jointRows_norm {δ : ℝ} (hδ : 0≤δ) (n j : ℕ) (α : ℝ) (V : Field n)
+    (A : BoundaryTangent n) (a : Tangent n) :
+    ‖currentRows n j α δ V a+parentRows n j δ A‖^2=
+      2*generatedQuadratic (WilsonDyadicGeometry.doubleIndex n) j α (referenceLift V) (rootVectorL n a)+
+        δ*countingMass (rootBlockL n V a-fun l=>imaginary (A l)) := by
+  rw [WithLp.prod_norm_sq_eq_of_L2]
+  change ‖priorRows n j α V a+0‖^2+
+    ‖Real.sqrt δ • meanRows n V a+ -(Real.sqrt δ • boundaryRows n A)‖^2=_
+  rw [add_zero,←sub_eq_add_neg,←smul_sub,norm_smul,mul_pow,
+    Real.norm_of_nonneg (Real.sqrt_nonneg _),Real.sq_sqrt hδ]
+  have hp : ‖priorRows n j α V a‖^2=
+      2*generatedQuadratic (WilsonDyadicGeometry.doubleIndex n) j α (referenceLift V) (rootVectorL n a) := by
+    unfold generatedQuadratic
+    change _=2*(‖priorRows n j α V a‖^2/2)
+    ring
+  rw [hp]
+  congr 2
+  change ‖WithLp.toLp 2 (rootBlockL n V a-fun l=>imaginary (A l))‖^2=_
+  exact PiLp.norm_sq_eq_of_L2 _ _
+
+/-- A current-step minimizing shift has a mass bound independent of finer depth and volume. This does not bound the total shift of all history variables. -/
+lemma exists_currentShift {α δ : ℝ} (hα : 4≤α) (hδ : 4≤δ) (n j : ℕ)
+    (V : Field n) (hV : SU2WilsonAssembly.ScaleTwo.totalAction n V=0) (A : BoundaryTangent n) :
+    ∃m : Tangent n,
+      currentRows n j α δ V m= -(currentRows n j α δ V).range.starProjection (parentRows n j δ A) ∧
+      4*SU2WilsonAveragedStiffness.uniformConditionalRate 4*SU2HaarLaplace.coordinateMass m≤
+        δ*SU2HaarLaplace.coordinateMass A := by
+  obtain ⟨m,hm⟩ := Mettapedia.Analysis.HilbertQuadraticElimination.exists_shift
+    (currentRows n j α δ V) (parentRows n j δ A)
+  refine ⟨m,hm,?_⟩
+  have h := Mettapedia.Analysis.HilbertQuadraticElimination.shift_mass_le (currentRows n j α δ V) (parentRows n j δ A)
+    m hm SU2HaarLaplace.coordinateMass (4*SU2WilsonAveragedStiffness.uniformConditionalRate 4)
+    (currentRows_gap hα hδ n j V hV)
+  rwa [parentRows_norm (by linarith : 0≤δ)] at h
+
+
 end Mettapedia.QuantumTheory.YangMills.WilsonFlatGaussianSources

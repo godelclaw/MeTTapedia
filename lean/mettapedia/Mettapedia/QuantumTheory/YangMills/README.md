@@ -3919,6 +3919,28 @@ has `F_T/2` as its quadratic Taylor coefficient in the rooted Haar chart.
 provides the reusable real-row Gram and normalized Gaussian moment bridge.
 These estimates do not pay nonlinear generated-law sources, curved
 spatial comparison, sourced minimum shifts or bad-region interfaces.
+The current Gaussian conditional also has a minimizing retained-field
+shift with `4*gamma*mass(m) <= delta*mass(A)`, uniformly in volume and
+finer depth, where `gamma = uniformConditionalRate 4`. This bounds the
+current shift, not the combined shift of every eliminated history level.
+
+[WilsonHaarSchurResponse.lean](WilsonHaarSchurResponse.lean) preserves the
+actual generated partition under left translation of the independent
+SU(2) noises. Its complete Gaussian minimizing shift removes the leading
+retained score for every fluctuation. The exact generated curvature is
+`2*beta*generatedQuadratic(A) + E[Rcontact] - Var(Rscore)` under the full
+normalized Haar-coordinate posterior, including every field-dependent
+kernel normalizer. The Gaussian law is not substituted for this posterior.
+At a flat background and zero noise, `Rscore = 0` and
+`0 <= Rcontact <= 2^22*mass(m)`. For `0 <= r <= 1/66` and every noise
+coordinate of norm at most `r`, its absolute contact is bounded by
+`2^24*(1+alpha)*beta*r*(mass(m)+mass(A)) + 2^22*mass(m)`.
+The coefficients precede volume and finite depth; the full history-shift
+mass remains explicit. These pointwise bounds do not pay full-law contact
+or score moments, compare counting mass with the fixed spatial kinetic
+norm, or normalize connected bad-region interfaces. A positive nonlinear
+signed reserve remains open. Generated flat-holonomy interactions are
+retained in the remainder and cannot be discarded by a curvature-only bound.
 
 [SU2WilsonAveragedStiffness.lean](SU2WilsonAveragedStiffness.lean)
 constructs stationary histories in the actual free coordinates and applies

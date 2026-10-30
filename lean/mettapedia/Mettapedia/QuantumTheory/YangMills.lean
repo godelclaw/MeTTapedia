@@ -104,6 +104,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonConditionalReferenceCoercivity
 import Mettapedia.QuantumTheory.YangMills.WilsonFlatKineticComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonFlatKineticElimination
 import Mettapedia.QuantumTheory.YangMills.WilsonFlatGaussianSources
+import Mettapedia.QuantumTheory.YangMills.WilsonHaarSchurResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalCenter
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalFluctuations
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalThird

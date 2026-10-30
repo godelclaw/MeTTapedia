@@ -47,6 +47,32 @@ lemma cost_split (L : E →ₗ[ℝ] F) (b : F) (m : E)
   rw [he,norm_add_sq_real,residual_orthogonal]
   simp only [mul_zero,add_zero,eliminated]
 
+/-- A minimizing lift cancels the retained row component for every fluctuation. -/
+lemma compensated_rows (L : E →ₗ[ℝ] F) (b : F) (m : E)
+    (hm : L m = -L.range.starProjection b) (a : E) (t : ℝ) :
+    L (a+t • m)+t • b = L a+t • residual L b := by
+  simp only [map_add,map_smul,hm,residual,smul_sub,smul_neg]
+  abel
+
+/-- The compensated quadratic cost has no mixed retained/fluctuation term. -/
+lemma compensated_cost (L : E →ₗ[ℝ] F) (b : F) (m : E)
+    (hm : L m = -L.range.starProjection b) (a : E) (t : ℝ) :
+    ‖L (a+t • m)+t • b‖^2 = ‖L a‖^2+t^2*eliminated L b := by
+  have hz : ⟪L a,residual L b⟫_ℝ = 0 := by
+    rw [real_inner_comm]
+    exact residual_orthogonal L b a
+  rw [compensated_rows L b m hm,norm_add_sq_real,norm_smul,Real.norm_eq_abs,mul_pow,sq_abs,
+    real_inner_smul_right,hz]
+  simp only [mul_zero,add_zero,eliminated]
+
+/-- A coercive noise row bounds the mass of any minimizing shift by the zero-shift trial cost. -/
+lemma shift_mass_le (L : E →ₗ[ℝ] F) (b : F) (m : E)
+    (hm : L m = -L.range.starProjection b) (mass : E → ℝ) (γ : ℝ)
+    (hL : ∀ a, γ*mass a ≤ ‖L a‖^2) : γ*mass m ≤ ‖b‖^2 := by
+  have hs := cost_split L b m hm (0 : E)
+  simp only [map_zero,zero_add,zero_sub,map_neg,norm_neg] at hs
+  exact (hL m).trans (by rw [hs]; exact le_add_of_nonneg_left (sq_nonneg _))
+
 /-- Elimination cannot increase the value of any trial cost. -/
 lemma eliminated_le (L : E →ₗ[ℝ] F) (b : F) (a : E) :
     eliminated L b ≤ ‖L a+b‖^2 := by
