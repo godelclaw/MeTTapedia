@@ -1,4 +1,5 @@
 import MettapediaFourColor.EulerianTwoStarReduction
+import MettapediaFourColor.EulerianFourStarReconstruction
 import Lean.Util.CollectAxioms
 
 open Lean Elab Command
@@ -15,7 +16,15 @@ run_cmd do
     ``FourColor.EulerianTwoStar.sphere_reduced,
     ``FourColor.EulerianTwoStar.even_reduced,
     ``FourColor.EulerianTwoStar.reconstruct,
-    ``FourColor.EulerianTwoStar.degree_two_reduction]
+    ``FourColor.EulerianTwoStar.degree_two_reduction,
+    ``FourColor.EulerianFourStar.chart_injective,
+    ``FourColor.EulerianFourStar.rotation_firstReturn,
+    ``FourColor.EulerianFourStar.cyclic_reduced,
+    ``FourColor.EulerianFourStar.sphere_reduced,
+    ``FourColor.EulerianFourStar.even_reduced,
+    ``FourColor.EulerianFourStar.other_pair_equal,
+    ``FourColor.EulerianFourStar.reconstruct,
+    ``FourColor.EulerianFourStar.degree_four_reduction]
   let forbidden := [`sorryAx, `Lean.ofReduceBool, `FourColor.Bulk,
     `FourColor.fourColorTheorem, `FourColor.ClassicalAssembly,
     `FourColor.CompositionalComplete, `FourColor.TriangleChainComplete,
@@ -53,9 +62,24 @@ run_cmd do
           ``FourColor.EulerianSphere.curvature] do
         unless seen.contains required do
           throwError m!"Missing native reduction argument in {root}: {required}"
+    if root == ``FourColor.EulerianFourStar.degree_four_reduction then
+      for required in [``FourColor.EulerianFourStar.sphere_reduced,
+          ``FourColor.EulerianFourStar.connected_reduced,
+          ``FourColor.EulerianFourStar.cyclic_reduced,
+          ``FourColor.EulerianFourStar.rotation_firstReturn,
+          ``FourColor.EulerianFourStar.folded_vertex_count,
+          ``FourColor.EulerianFourStar.dart_count,
+          ``FourColor.EulerianFourStar.even_reduced,
+          ``FourColor.EulerianFourStar.reconstruct,
+          ``FourColor.EulerianFourStar.other_pair_equal,
+          ``FourColor.EulerianFourStar.edge_preserved_away,
+          ``FourColor.EulerianStarColouring.even_path,
+          ``FourColor.EulerianSphere.curvature] do
+        unless seen.contains required do
+          throwError m!"Missing native fold argument in {root}: {required}"
     for axiomName in (← liftCoreM <| collectAxioms root) do
       unless allowed.contains axiomName do
         throwError m!"Unexpected axiom in {root}: {axiomName}"
     logInfo m!"Audited {root}"
-  logInfo m!"Eulerian supply and native degree-two reduction: \
+  logInfo m!"Eulerian supply and native degree-two/four reductions: \
     {roots.length} roots; {all.toList.length} declarations."
