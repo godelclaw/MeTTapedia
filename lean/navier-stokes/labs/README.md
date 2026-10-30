@@ -95058,8 +95058,10 @@ complete absolute return <=(C_D/nu)E^(1/3)b^(2/3)
                        r(1+r^2)^(3/2)A_b, r=Omega/b.  (CS7)
 ```
 
-The factor grows like `r^4`. It is a nonsharp **upper-bound loss**, not
-a proved necessary price or a counterexample to JF3. The current r is not
+The factor grows like `r^4`. The later
+[saturated-metric refinement](#a-saturated-price-for-the-complete-geometric-source)
+reduces this high-r upper loss to `r^(11/3)`. Neither is a proved necessary
+price or a counterexample to JF3. The current r is not
 bounded from original data here. Replacing b by the current maximum would
 also change the original reserve and its evolution; that work cannot be
 omitted. The signed fine-history price, its positive critical gain and
@@ -96378,4 +96380,192 @@ work; no new conditional projector consumer is needed.
 
 ~~~sh
 python3 lean/navier-stokes/labs/critical_direction_defect.py
+~~~
+
+
+## A saturated price for the complete geometric source
+
+[`saturated_geometric_source.py`](saturated_geometric_source.py) checks
+the bounded-metric differential, every scalar heat branch, entropy
+conversion and scaling below. The operator proof is analytic. This
+refines the [complete supplied-field estimate](#complete-heat-source-price-at-a-supplied-field);
+its inputs remain CURRENT norms. The arbitrary-data history payment
+LJF/JF3 is open, and no new Lean theorem is asserted.
+
+Use the same smooth solenoidal class on finite-energy R3 or the fixed
+normalized period-2pi torus, with its conserved velocity mean removed
+once. Let `E=||u||2^2`, `Omega=||curl u||infinity`,
+`Pal=||grad curl u||2^2`, and nu,b>0. Retain the complete source
+`eta_s=H_s curl N(u)` and the same D_b,Q_b.
+
+For one fixed domain constant C_D, the refinement is
+
+```text
+int_0^infinity |DQ_b(curl H_s u)[eta_s]|ds
+ <=C_D E^(1/3)Omega Pal/(nu b^(4/3))
+                            min{1,(b/Omega)^(1/3)}.   (SC6)
+```
+
+In particular, for Omega>=b the right side is
+`C_D E^(1/3)Omega^(2/3)Pal/(nu b)`. It holds at every amplitude and
+includes all auxiliary heat ages and all parents. The zero field is
+separate. No future norm, preserved geometry or independently prescribed
+force is assumed.
+
+### Keep saturation in the angular metric
+
+Set `F(w)=w/sqrt(|w|^2+b^2)` and `T_b(w)d=F(w) cross d`.
+Its operator norm is at most `min{1,|w|/b}`. With
+`r_w^2=|w|^2+b^2`,
+
+```text
+DF(w)eta=(I-ww^T/r_w^2)eta/r_w,
+|eta|^2-|(I-ww^T/r_w^2)eta|^2
+       =(w.eta)^2(|w|^2+2b^2)/r_w^4>=0.
+```
+
+Thus `||DT_b(w)[eta]||op<=|eta|/r_w`. At one heat age put
+`M=||w||infinity`, `P=||grad w||2^2`, `a_M=min{1,M/b}`.
+Since `D_b<=a_M^2 P`, the exact cost differential gives
+
+```text
+|DQ_b(w)[eta]|<=(4/3)[a_M^(4/3)P^(1/6)||grad eta||2
+                  +b^-1 a_M^(1/3)P^(2/3)||eta||infinity]. (SC1)
+```
+
+At D_b=0 use the zero derivative of the C1 cost. No unit direction at
+a vorticity zero is introduced.
+
+For the resolved source keep the existing DR3--DR4 material cancellation.
+Its deformation terms cost `C||B||infinity D_b`; its strain-gradient
+term costs at most `C sqrt(D_b) M a_M sqrt(P)`. Consequently
+
+```text
+|DQ_b(w)[curl N(u_s)]|
+ <=C(||B||infinity+M)a_M^(4/3)P^(2/3).                (SC2)
+```
+
+The raw longitudinal cancellation is reused. The improvement here is
+retaining saturation, including in the strain-gradient weight.
+
+### Sum the entire internally generated covariance
+
+Retain `eta_s=curl N(u_s)+chi_s`, with
+`chi_s=-curl div tau_s` and the exact Gaussian product covariance.
+Its integral representation is the one used above; compare
+[Johnson, equations 44--46](https://arxiv.org/html/2102.06844v1#S2.SS7).
+The existing CS5--CS6 heat/Hodge estimates, including the early logarithm,
+are retained. Tensor positivity supplies no sign for this work.
+
+Write `rho=nu s`, `R0=(E/Omega^2)^(1/5)`,
+`P_ref=Omega^2 R0`, `p=Pal/P_ref`, `R=Omega/b` and
+`y=sqrt(rho)/R0`. These change only heat age, not the physical torus.
+Use the existing majorants
+
+```text
+m=min{1,sqrt(p)y^-1/2,y^-5/2},
+W=min{sqrt(p)y^-1/2,y^-5/2}, z=min{p,y^-4},
+g=min{p^(7/8)y^-1,y^-9/2}, a=min{1,Rm},
+h=min{p/y,y^-5,[1+log(1/y)]^2} for y<=1;
+h=min{p/y,y^-5} for y>1.
+```
+
+Up to fixed domain constants the complete price is at most
+
+```text
+F0[I_res+I_grad+R I_val], F0=Omega^(7/3)R0^(8/3)/nu,
+I_res=int W z^(2/3)a^(4/3)y dy,
+I_grad=int z^(1/6)g a^(4/3)y dy,
+I_val=int z^(2/3)h a^(1/3)y dy.                       (SC3)
+```
+
+For R>=1, dropping a<=1 in the first two terms gives the exact
+unweighted integrals `(56/57)p^(19/24)` and
+`(25/19)p^(19/24)`. For p>=1 these are at most 2p. For p<=1 use
+also a<=Rm: the earlier small-p calculation bounds each by
+`4R^(4/3)p^(13/8)`. Splitting at `p*=R^(-8/5)` therefore gives
+
+```text
+I_res,I_grad<=4R^(1/3)p, every p>0.
+```
+
+No positive lower bound on physical p is assumed.
+
+For I_val drop a<=1. If p<=1, splitting at `y0=p^(-1/4)` gives
+the algebraic upper integral `(20/17)p^(17/12)<=3p`. For p>=1,
+put `L=1+log(p)/4` and split at y0 and one. The early, middle and
+late bounds are
+
+```text
+(5/4)p^(1/6)L^2, (3/2)p^(1/6)L^2, 3/17.
+```
+
+The early logarithm is integrated over its full interval. Since
+`L<=p^(1/4)`, their sum is at most `(199/68)p<3p`. Hence the full
+scalar sum is at most `[8R^(1/3)+3R]p<=11Rp`.
+Multiplying by F0 gives SC6 for Omega>=b; old CS1 handles Omega<=b,
+after one fixed enlargement of C_D.
+
+Independently, the unweighted first two integrals give the
+cutoff-independent current-field bound
+
+```text
+R_res+R_cov,gradient<=C_D E^(3/8)Pal^(19/24)/nu.        (SC4a)
+```
+
+Here the covariance-gradient contribution means the term where its
+spatial derivative occurs in SC1. Palinstrophy is not paid by original
+energy: its enstrophy balance still has stretching production. SC4a
+does not by itself supply a finite history allowance.
+
+### Remaining loss and the limit of this scalar relaxation
+
+The existing entropy coercivity gives, with `r=Omega/b`,
+
+```text
+R_abs<=(C_D/nu)E^(1/3)b^(2/3)
+          (1+r^2)^(3/2)min{r,r^(2/3)} A_b.            (SC7)
+```
+
+The large-r upper loss is now `r^(11/3)`, reduced from `r^4`.
+This removes one third of a ratio power by algebraic saturation. It is
+not the critical half-derivative gain or the logarithmic LJF price.
+Current r and the corresponding weighted entropy history remain
+uncontrolled from original data.
+
+Integrating SC7 along EVERY actual unforced prefix, with the same
+original b and E0, bounds the signed fine return by
+
+```text
+(C_D/nu)E0^(1/3)b^(2/3)
+ int_0^t (1+r(s)^2)^(3/2)min{r(s),r(s)^(2/3)} A_b(s)ds.
+```
+
+The prefactor is original; the current-history weight is unpaid. There
+is no reset of b or substitution of an unknown future maximum.
+
+The separated scalar envelope has a precise limitation. At p=1,R>=1
+and y in [1/2,1], m=z=a=1 and every entry in h's minimum is at least
+one. Thus `R I_val>=3R/8`. This lower bound concerns the SCALAR
+MAJORANT, not an actual NS source, covariance or history. It proves no
+physical necessary price or optimality of SC6. It shows that integrating
+these same separated minima more sharply cannot remove their linear R
+dependence. Further gains require joint spatial/phase structure or
+signed cancellation, rather than another scalar-envelope optimization.
+
+Whole-space amplitude and length degrees remain 7/3 and -1/3. NS
+scaling therefore gives the same degree two as the exact return. On
+the fixed torus `u2(x)=2u(2x), b2=4b`, the bound multiplies by64
+and the exact return by16; the complete duplicated problem remains.
+No new scaling gain or averaged-model exclusion follows from this
+component.
+
+The original threshold, heat cutoff, full field and covariance remain
+unchanged. The main physical task is still the SIGNED JOINT fine-history
+estimate, permitting changing geometry, zeros and reciprocal parents.
+No new original-data bank, regularity sector or conditional consumer
+is claimed.
+
+~~~sh
+python3 lean/navier-stokes/labs/saturated_geometric_source.py
 ~~~

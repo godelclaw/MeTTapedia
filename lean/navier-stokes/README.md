@@ -411,12 +411,14 @@ Lean theorem or a payment of the complete fine history.
 The [complete heat-source estimate](labs/README.md#complete-heat-source-price-at-a-supplied-field)
 now bounds the full absolute return over every heat age, including zero,
 by `C_D E^(1/3) Omega Pal/(nu b^(4/3))`. It retains material transport and
-the actual covariance on both domains. This pays the return while current
-vorticity stays below the original threshold. Above it, the conversion to
-the paid entropy retains an uncontrolled current-vorticity factor. That
-factor is a loss of the estimate, not a proved necessary price. The result
-is analytic with exact scalar checks; it does not close the original-data
-history bound or provide a new regularity regime.
+the actual covariance on both domains. The
+[saturated-metric refinement](labs/README.md#a-saturated-price-for-the-complete-geometric-source)
+improves the bound, when `Omega>=b`, to
+`C_D E^(1/3)Omega^(2/3)Pal/(nu b)`. Its paid-entropy conversion grows like
+`r^(11/3)`, with `r=Omega/b`, instead of the earlier `r^4` upper loss.
+The remaining factor is uncontrolled along arbitrary histories and is
+not a proved necessary price. These current-field estimates are analytic
+with exact scalar checks; they do not close the original-data history bound.
 
 The [generated-covariance test](labs/README.md#actual-parent-creation-can-reinforce-the-complete-fine-return)
 rules out a free signed cancellation at the first parent return. A single
