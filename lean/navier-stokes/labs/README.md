@@ -97732,3 +97732,314 @@ checks cover local identities, finite source splits, scalars and powers.
 ~~~sh
 python3 lean/navier-stokes/labs/low_output_geometric_price.py
 ~~~
+
+
+## Small geometric stock and linear parent renewal
+
+The [exact checker](small_stock_parent_renewal.py) refines the earlier
+triangular first-return fixture by adding genuine 3D feedback and fixing
+the original resources across the family. It tests a proposed extra
+small-stock factor in the complete signed high-output source. The PDE
+interval and asymptotic comparisons remain analytic, not newly Lean-certified.
+
+### The exact free estimate
+
+Keep the accepted geometric Q_b and V_b=intallheat Q_b(curl H_su), and
+the fixed output cutoff chi=1 on[0,4],0 on[5,infinity). The candidate is
+
+```text
+R_hi(u)<=C (nu^(-1/3)V_b(u))^alpha Q_b(curl u), alpha>0,
+```
+
+or more generally theta(nu^(-1/3)V_b)Q_b with theta(v)->0 at0.
+This is a free pointwise source estimate. It is stronger than a signed
+original-data prefix allowance and is not asserted equivalent to it.
+C or theta may depend on fixed original E0,Z0,b,nu,H and uniform Sobolev
+bounds of the family; their modulus must be uniform over that class.
+An arbitrary full-datum coefficient singular at the limiting shear is
+not refuted. No finite physical-time original allowance is refuted.
+
+### Fixed original resources and genuine three-dimensional feedback
+
+Use the normalized period2pi torus. Set delta=2^(-40), b0=64, nu=2^(-10),
+H=1, theta=sin x-(1/4)sin(x+y). For small0<epsilon<=delta, put
+
+```text
+a1=sqrt(1-25epsilon^2/24-epsilon^4),
+a2=sqrt(delta^2-epsilon^2/48),
+u_epsilon=(a1sin y+a2sin2y+epsilon^2cos z,0,epsilon theta). (SR1)
+```
+
+Both square roots are positive. These data are smooth, real, meanzero and
+divergence-free, with genuine x,y,z dependence for epsilon>0. All fixed
+Sobolev norms converge to those of u_*=(sin y+delta sin2y)e1. The latter
+is an exact collinear-curl heat shear with V_b=0.
+
+Orthogonality gives exactly
+
+```text
+E0=(a1^2+a2^2+epsilon^4)/2+17epsilon^2/32=(1+delta^2)/2,
+Z0=(a1^2+4a2^2+epsilon^4)/2+9epsilon^2/16=(1+4delta^2)/2. (SR2)
+```
+
+The original curl supremum is at most
+
+```text
+a1+2a2+(3/2)epsilon+epsilon^2<=2<b0.
+```
+
+Thus b0 is FIXED and valid; it is not sent to0 or infinity in this test.
+
+The complete initial canonical pressure and nonlinear NS source are
+
+```text
+p=-epsilon^3cos x sin z+(epsilon^3/6)cos(x+y)sin z,
+N_1=-(epsilon^3/12)sin(x+y)sin z,
+N_2=(epsilon^3/6)sin(x+y)sin z,
+N_3=-epsilon(a1sin y+a2sin2y)theta_x
+                  +(epsilon^3/12)cos(x+y)cos z.       (SR3)
+```
+
+They solve the exact pressure Poisson equation and N=-u.grad u-grad p,
+with div N=0. Reciprocal parent response is nonzero at orderepsilon^3;
+it is not discarded. Actual local NS includes all subsequently generated
+modes; the displayed finite source is not a closed dynamical system.
+
+### The first normal dynamics and complete signed heat return
+
+At epsilon0 the actual fluid is the decaying shear. Its first normal
+velocity is a vertical passive scalar transported by that shear. At
+initial time its complete NS tangent is -(sin y+delta sin2y)theta_x e3.
+Write rho=nu s,z=exp(-rho). This is auxiliary heat age, independent
+of how long the physical NS prefix exists. Let C_j denote the coefficient
+of epsilon in
+
+```text
+(curl H_su_epsilon)cross partial_j(curl H_su_epsilon),
+```
+
+and let D_j denote the coefficient of epsilon in its variation along
+
+```text
+H_s curl N(u_epsilon). This source is heated AFTER the actual product.
+```
+
+Its low/resolved substitute N(H_su) is not used.
+
+For delta0 exactly,
+
+```text
+P0(z)=sum int|C_j|^2=z^4(3z^2+16)/32,
+dP0(z)=2sum int C_j.D_j=-z^4(z^4-6z^2+2)/16.          (SR4)
+```
+
+The denominator's source variation has no orderepsilon^2 contribution:
+parent curl is along e3 and the first source curl is perpendicular to e3.
+Hence the leading return, after extracting epsilon^(4/3)b0^(-4/3), is
+the actual derivative of the weighted quadratic form in C_j. It is not
+an independently chosen tensor or a separated absolute bound.
+
+In the b-infinity comparison for this coefficient, the all-heat integral
+is
+
+```text
+(2^(1/3)/24)int_0^1 z^(5/3)(-z^4+6z^2-2)
+                                     (1+3z^2/16)^(-1/3)dz.
+```
+
+The first unweighted integral is27/70. Since the root weight differs
+from1 by at most z^2/16, its absolute error is at most657/7280.
+Using2^(1/3)>=1 leaves the explicit lower bound
+
+```text
+r0=717/58240>1/100.                                (SR5)
+```
+
+This b-infinity expression is only a COMPARISON used to control the
+FIXED finite b0=64, not the final threshold or a limit in the counter.
+The tail z<=2^(-9) has negative numerator. Thus the extended fine
+window0<=rho<=9log2 has an unweighted coefficient at least the same r0.
+
+### Fixed finite-threshold error bounds
+
+Exact Fourier coefficient bounds, with all heat powers>=2, give
+
+```text
+||C0||1,F=3, ||partial_delta C||1,F=9,
+||D0||1,F=31/8,
+||D_(delta-linear)||1,F+||D_(delta-quadratic)||1,F=31. (SR6)
+```
+
+Here ||.||1,F is the sum of absolute Fourier coefficients, bounding L2.
+In addition P0(z)<=z^4 and P0(z)>=z^4/2. Therefore, for the chosen delta,
+
+```text
+||C_delta||2<=2z^2, ||D_delta||2<=4z^2,
+```
+
+and the C norms along the delta interpolation are at least z^2/4.
+The derivative of g(C)=||C||^(-2/3)C has norm<=||C||^(-2/3).
+Applying it to (4/3)<g(C),D> and integrating exp(-8rho/3) gives the
+absolute delta-error bound
+
+```text
+e_delta=8277/17592186044416.                        (SR7)
+```
+
+This uses only fixed known Fourier fields, not an unknown future norm.
+
+At finite b0, replace each C,D by sqrt(a)C,sqrt(a)D with
+
+```text
+a=b0^2/[b0^2+|curl H_su_*|^2].
+```
+
+This is legitimate because the leading source is transverse. If
+
+```text
+r=||curl H_su_*||infinity^2/b0^2<=2/b0^2, then
+P/(1+r)<=P_a<=P,
+|dP_a-dP|<=2r/(1+r)int|C||D|.
+```
+
+Concavity (1+r)^(1/3)<=1+r/3 yields an error in the Q differential at
+most(16r/9)P^(1/6)||D||2. Integrating with the bounds2z^2 and4z^2 gives
+
+```text
+e_b<=32/(3b0^2)=1/384.                             (SR8)
+```
+
+Consequently
+
+```text
+r0-e_delta-e_b>1/128.                              (SR9)
+```
+
+This is an exact rational positive margin for the complete signed source
+coefficient, both all-heat and rho<=9log2. It is not a quadrature decision.
+
+### Actual high-output histories on one common interval
+
+Apply the actual fixed-torus NS covering with N=3:
+
+```text
+U_epsilon(t,x)=3u_epsilon(9t,3x),
+original b=9b0=576, E0*=9E0, Z0*=81Z0.              (SR10)
+```
+
+Nu stays2^(-10), the prescribed horizon can remain1, and all these
+original resource numbers are FIXED across epsilon. For every actual
+prefix the source modes are multiples of3, and curl source has zero mean.
+Thus the accepted chi(-Delta) low component is exactly0 and R_hi=R_fine.
+No signed-work ordering is inferred from a multiplier norm.
+
+On the same normalized torus the exact scaling laws are
+
+```text
+D_(9b0)(9w(3x))=3^6 D_b0(w), Q=3^4 Q_base,
+V=3^2 V_base,
+R_fine=3^4 times the base return over0<=rho<=9log2. (SR11)
+```
+
+Whole-space scaling is different and is not asserted here.
+By SR9 the limiting normalized source coefficient is >1/(128nu)=8;
+the corresponding current Q coefficient is <3. The full return has the
+same positive lower margin.
+
+Smooth local NS well-posedness in fixed high Sobolev order supplies ONE
+common interval for this compact data family. The local solution map
+is C1 in epsilon, as follows by differentiating the bilinear mild equation
+on that same interval. Its first derivative is the stated linearized
+passive normal equation; higher orders retain the3D pressure/feedback.
+At positive heat ages the angular map A(w)=w cross grad w/sqrt(b^2+w^2)
+factors as epsilon times a map continuous at epsilon0. The C1 norm-power
+formula then gives a uniform epsilon^(4/3) factor in Q and both returns.
+Mean-zero heat tails dominate by exp(-8rho/3), uniformly on a smaller
+common physical interval, and justify integrating those limits.
+
+Strict SR9 and continuity therefore give epsilon_*>0,T>0, both chosen
+before0<epsilon<=epsilon_*, such that on every actual t in[0,T]
+
+```text
+V_b(U_epsilon(t))<=C epsilon^(4/3),
+0<Q_b(curl U_epsilon(t))<=C epsilon^(4/3),
+R_hi(U_epsilon(t))> (3/2)Q_b(curl U_epsilon(t)),
+R_full(U_epsilon(t))> (3/2)Q_b(curl U_epsilon(t)).    (SR12)
+```
+
+T may be very short; no arbitrary-horizon bound is inferred. The full
+stock grows since Vprime+Q=R_full; the fine stock grows since
+W_fprime+Q=R_fine+Q_b(curl H_sigma U). All later generated modes are
+present in the actual PDE. This is genuine3D local dynamics, not a
+Galerkin cycle or a freely chosen force.
+
+### Scope of the counterexample
+
+Since V->0 but R_hi/Q>3/2 on one common actual interval, every uniform
+vanishing-relative-source modulus theta(V)->0 fails on this family.
+In particular no positive-power extra V factor supplies a free small-
+stock gain with fixed original E0*,Z0*,b,nu,H and uniform Sobolev bounds.
+The original parameters are not escaping to infinity. Pure small-V global
+regularity by a different argument is not disproved. A full-datum coefficient
+that is allowed to become singular at the limiting shear is not bounded
+by this test and is not refuted, though it gives no uniform modulus here.
+A criterion imposing a different threshold normalization is also a
+different assertion.
+
+These are prepared, subthreshold, regular histories. On a smaller uniform
+interval total enstrophy decreases and |curl U| stays below b; both follow
+from the exact decaying reference and smooth parameter dependence. No
+above-threshold record, concentration or indefinitely renewed critical
+cascade is constructed. Their total renewal work on this interval tends
+to0 with epsilon. A finite original-data allowance remains possible.
+Ben's mechanism and arbitrary-data regularity are not refuted.
+
+The actual lesson is quantitative: the normal response of the geometric
+zero set is linear in the perturbation, so the relative geometric renewal
+need not vanish with its size. A parent with zero angular stock still
+has a real strain history. Its prepared linear response must be retained
+and paid, or the continuation cost must avoid charging harmless geometric
+reformation. Neither repair is a new arbitrary-data payment here.
+The existing shear payments, original source allowances, coarse Bellman
+reserve and fixed-output absorption remain valid. No source price for
+arbitrary renewed amplification follows from the counterexample.
+
+### Uniform local evolution and the heat limits
+
+For completeness, a common actual interval does not require assuming the
+future is regular. Choose an integer m>=10 and a finite bound M on the
+explicit compact family in Hm. On C([0,T],Hm), the projected bilinear mild
+operator has norm<=C_m sqrt(T/nu) times the product norms, by the Hm
+algebra inequality and one-derivative heat estimate. For sufficiently
+small original T (for example T<=nu/(64C_m^2M^2)), the fixed-point map
+is a contraction on the radius2M ball. Differentiating this SAME contraction
+in epsilon gives a bounded linear inverse I-D(B) and C1 dependence on the
+explicit smooth initial curve. Higher Sobolev regularity propagates on
+the common interval by the usual differentiated energy estimate, since
+m controls the Lipschitz norm. No uniform arbitrary-horizon bound is used.
+
+At epsilon0, differentiating gives
+
+```text
+v_t=nu Delta v-P_sol[(u_*.grad)v+(v.grad)u_*].
+```
+
+The vertical x,y-dependent first variation remains vertical: its second
+advection term is0 and its first is already solenoidal. Thus it is exactly
+the passive scalar equation driven by the decaying original shear.
+The true epsilon>0 fluid does not remain in that linearized class.
+
+On a smaller common interval, (u_epsilon-u_*)/epsilon and N(u_epsilon)/epsilon
+are uniformly bounded in sufficiently high Sobolev norms and converge
+continuously. Parent and source have zero mean; the spatial heat then
+bounds A(w_epsilon)/epsilon and DA(w_epsilon)[eta_epsilon]/epsilon by
+C exp(-2rho). The angular map of the reference is0. The continuous map
+G(A)=||A||^(-2/3)A, defined0 at0, makes the rescaled cost differential
+continuous even at a vanishing normal angular field. Products are
+dominated by C exp(-8rho/3), which is integrable over ALL heat ages.
+This proves the uniform full and fine return limits used in SR12 without
+assuming a second derivative of the norm power at0.
+
+~~~sh
+python3 lean/navier-stokes/labs/small_stock_parent_renewal.py
+~~~

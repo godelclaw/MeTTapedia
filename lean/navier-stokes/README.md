@@ -442,6 +442,18 @@ parents. The high-output signed return remains unpaid and retains the full
 NS source on invariant high-frequency subspaces. These estimates are analytic,
 with exact source and scalar checks; they supply no general critical gain.
 
+The [small-stock renewal test](labs/README.md#small-geometric-stock-and-linear-parent-renewal)
+rejects a free vanishing relative source price. A compact family of actual
+3D periodic flows has the same original energy, enstrophy, viscosity and
+valid threshold, with geometric stock tending to zero. Its complete signed
+high-output return exceeds the geometric expenditure on a common local
+interval. The stock grows while total enstrophy decreases, entirely below
+the original threshold. This does not refute small-stock regularity by
+another argument or any finite full-datum history allowance; it identifies
+prepared linear parent response that this stock still charges. The source,
+finite-threshold estimates and local PDE transfer are analytic, with exact
+checks and no new Lean declarations.
+
 The [generated-covariance test](labs/README.md#actual-parent-creation-can-reinforce-the-complete-fine-return)
 rules out a free signed cancellation at the first parent return. A single
 initial heat shell has zero covariance force at every heat age, but actual
