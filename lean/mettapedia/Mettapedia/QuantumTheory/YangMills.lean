@@ -131,3 +131,4 @@ import Mettapedia.QuantumTheory.YangMills.WilsonConditionalSourceVariance
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalReference
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalReferenceSource
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalReferenceEntropy
+import Mettapedia.QuantumTheory.YangMills.WilsonCurvatureSource
