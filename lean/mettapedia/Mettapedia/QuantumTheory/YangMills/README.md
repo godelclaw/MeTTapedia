@@ -3944,7 +3944,8 @@ retained in the remainder and cannot be discarded by a curvature-only bound.
 
 [WilsonCurrentKernelResponse.lean](WilsonCurrentKernelResponse.lean)
 pays the flat current normalizer contact by physical curvature:
-`0 <= N_s'' <= 16384*curvatureJet`. For a minimizing current lift of
+`0 <= N_s'' <= 16384*curvatureJet` for every `s >= 0`. For
+`alpha >= 4`, `delta >= 0` and a minimizing current lift of
 the complete finer Gaussian prior and next soft mismatch,
 `N_s'' <= 294912*currentGeneratedQuadratic(A)`, before volume,
 finer depth and nonnegative kernel width. Thus `N_s''/beta` is at most
@@ -3953,7 +3954,8 @@ The existing current Gaussian module provides the exact attained cost
 and curvature comparison; no inverse counting-gap price is used here.
 
 The actual extracted nonlinear kernel contact is split separately at each
-coarse link. A path-mean defect at most `2048*epsilon` contributes at most
+coarse link. For `s >= 0` and `0 <= epsilon <= 1/4096`, a path-mean
+defect at most `2048*epsilon` contributes at most
 `4210688*(s+424)*epsilon` times fine tangent mass after summing all links.
 A larger defect has a curvature witness among at most 256 nearby fine
 plaquettes. The good and bad pieces are integrable under the full current

@@ -6,14 +6,16 @@ import Mettapedia.QuantumTheory.YangMills.WilsonFiniteKernelExtraction
 
 At every flat fine field the actual finite-parameter normalizer has a
 nonnegative second contact bounded by `16384` times physical curvature.
-For a minimizing lift of the complete current Gaussian form this is at
-most `294912` times the current Schur cost, independently of volume, finer
+For `alpha >= 4`, `delta >= 0` and a minimizing lift of the complete
+current Gaussian form this is at most `294912` times the current Schur
+cost, independently of volume, finer
 depth and nonnegative kernel width. Its beta-normalized size is at most
 epsilon once beta is at least `294912 / epsilon`.
 
 The extracted nonlinear kernel remainder is treated locally at each coarse
-link. Contributions with path-mean defect at most `2048 * epsilon` have
-sum at most `4210688 * (s+424) * epsilon` times physical fine tangent mass.
+link. For `s >= 0` and `0 <= epsilon <= 1/4096`, contributions with
+path-mean defect at most `2048 * epsilon` have sum at most
+`4210688 * (s+424) * epsilon` times physical fine tangent mass.
 Every other contribution remains in an explicit nonnegative local ledger.
 A bad contribution has a curvature witness among at most 256 nearby fine
 plaquettes. No event requiring the entire lattice to be regular is used.
