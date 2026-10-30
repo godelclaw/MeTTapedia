@@ -170,7 +170,50 @@ python3 tools/fourcolor/classical/audit_facial_contract_transport.py \
   --kernel-report lean/fourcolor-classical/.lake/facial-contract-transport/family-results.json
 ```
 
-The current [fan-degree assembly](../../../lean/fourcolor-classical/MettapediaFourColor/FanDegreeComplete.lean)
+The current [boundary-triangle assembly](../../../lean/fourcolor-classical/MettapediaFourColor/BoundaryTriangleExtensionComplete.lean)
+retains **524 original configuration certificates**, down from 529. The same
+proved operation supplies R011 from R015 and R027 from R035. It also composes
+along three complete chains:
+
+```text
+R334 -> R327 -> R324
+R576 -> R570 -> R567
+R626 -> R623 -> R622
+```
+
+Each arrow deletes an actual boundary triangle and transports a complete
+contracted colouring assignment. The last two chains change the selected
+contract throughout, so their lower repairs no longer require the old
+R570 or R623 certificates. Exact native maps, ordered boundaries and all
+selected edges are checked. The
+[dependency audit](boundary-triangle-extension-measurements.json) verifies
+that R011, R027, R327, R570 and R623 disappear from all four complete
+endpoints, with no original certificate added. The existing R024 native
+fan exclusion and the other shared repairs remain.
+
+This is additional use and composition of one existing mathematical law.
+No colouring table, new repair scheme, coverage entry or discharging rule
+is introduced or removed. Coverage remains **633 entries / 32 rules**;
+compact universal coverage and independent higher-fan selection remain open.
+No kernel-time or certificate-byte saving is credited.
+
+```sh
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --package lean/fourcolor-classical \
+  --reference-artifacts "$FOURCOLOR_REFERENCE_ARTIFACTS" \
+  --library-output lean/fourcolor-classical/.lake/build/lib/lean \
+  --output build/boundary-triangle-extensions \
+  --modules BoundaryTriangleExtensionInputs BoundaryTriangleExtensionRepair \
+    BoundaryTriangleExtensionAudit BoundaryTriangleExtensionResidual \
+    BoundaryTriangleExtensionSound BoundaryTriangleExtensionComplete \
+    BoundaryTriangleExtensionCompleteAudit
+python3 tools/fourcolor/classical/audit_boundary_triangle_extensions.py \
+  --kernel-reports build/boundary-triangle-extensions/family-results.json \
+  --configurations "$FOURCOLOR_RSST/unavoidable.conf"
+```
+
+The preceding [fan-degree assembly](../../../lean/fourcolor-classical/MettapediaFourColor/FanDegreeComplete.lean)
 is unconditional and uses **529 original configuration certificates**.
 The native degree-seven fan law removed R024 from the skeleton assembly.
 The shared boundary-triangle law now also replaces R324, R567 and R622

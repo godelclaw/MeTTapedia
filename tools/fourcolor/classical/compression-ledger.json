@@ -29,7 +29,7 @@
     "arity9_coverage_checker_obligations_replaced": 87,
     "configuration_certificate_dependencies_replaced_by_boundary_repair": 2,
     "configuration_certificate_dependencies_replaced_by_family_transfer": 2,
-    "configuration_certificate_dependencies_replaced_total": 104,
+    "configuration_certificate_dependencies_replaced_total": 109,
     "uniform_boundary_split_transfer_schemes": 1,
     "uniform_schemes_replacing_multiple_target_certificates": 1,
     "finite_joint_profile_certificate_schemes": 1,
@@ -66,9 +66,9 @@
     "arity11_presentation_olean_bytes_saved": 266160,
     "configuration_certificate_dependencies_replaced_by_native_wheel_law": 1,
     "uniform_native_matched_wheel_repair_schemes": 1,
-    "independent_original_configuration_certificates_retained": 529,
-    "assembly": "FourColor.FanDegreeComplete",
-    "configuration_certificate_dependencies_replaced_by_degree_descent": 98,
+    "independent_original_configuration_certificates_retained": 524,
+    "assembly": "FourColor.BoundaryTriangleExtensionComplete",
+    "configuration_certificate_dependencies_replaced_by_degree_descent": 103,
     "uniform_contraction_descent_schemes": 1,
     "configuration_certificate_dependencies_replaced_by_native_fan_law": 1,
     "uniform_native_degree_seven_fan_repair_schemes": 1
@@ -6741,12 +6741,12 @@
   ],
   "complete_assembly": {
     "consumers": {
-      "assembly": "FourColor.FanDegreeComplete.fourColorTheorem",
-      "graph": "FourColor.FanDegreeComplete.colorable_of_planeDrawing",
-      "source_construction": "FourColor.FanDegreeComplete.supported_source_construction",
-      "source_sweep": "FourColor.FanDegreeComplete.supported_source_sweep"
+      "assembly": "FourColor.BoundaryTriangleExtensionComplete.fourColorTheorem",
+      "graph": "FourColor.BoundaryTriangleExtensionComplete.colorable_of_planeDrawing",
+      "source_construction": "FourColor.BoundaryTriangleExtensionComplete.supported_source_construction",
+      "source_sweep": "FourColor.BoundaryTriangleExtensionComplete.supported_source_sweep"
     },
-    "measurement": "fan-degree-contract-assembly-measurements.json",
+    "measurement": "boundary-triangle-extension-measurements.json",
     "configurations_consumed": 633,
     "arity_proofs_consumed": 7,
     "named_shared_hubcaps_consumed": 107,
@@ -6763,7 +6763,7 @@
       "Quot.sound"
     ],
     "joint_diamond_repair_measurement": "diamond-joint-repair-measurements.json",
-    "reference_configuration_certificate_dependencies": 529,
+    "reference_configuration_certificate_dependencies": 524,
     "configuration_boundary_repair_dependencies": 2,
     "superseded_configuration_certificate_dependencies_absent": [
       "FourColor.Bulk.Cfg000",
@@ -6869,7 +6869,12 @@
       "FourColor.Bulk.Cfg023",
       "FourColor.Bulk.Cfg323",
       "FourColor.Bulk.Cfg566",
-      "FourColor.Bulk.Cfg621"
+      "FourColor.Bulk.Cfg621",
+      "FourColor.Bulk.Cfg010",
+      "FourColor.Bulk.Cfg026",
+      "FourColor.Bulk.Cfg326",
+      "FourColor.Bulk.Cfg569",
+      "FourColor.Bulk.Cfg622"
     ],
     "diamond_boundary_summary_measurement": "diamond-summary-measurements.json",
     "required_summary_dependencies": [
@@ -6925,7 +6930,7 @@
       "FourColor.EvenWheelCarrierPlanar.planar_and_faithful",
       "FourColor.EvenWheelDartCarrier.strict_darts"
     ],
-    "configuration_degree_descent_dependencies": 98,
+    "configuration_degree_descent_dependencies": 103,
     "required_degree_descent_dependencies": [
       "FourColor.SkeletonDegreeRepair.reducible080",
       "FourColor.BoundaryTriangleContractRepair.descent",
@@ -7027,9 +7032,14 @@
       "FourColor.R209DegreeRepair.reducible526",
       "FourColor.R150DegreeRepair.reducible589",
       "FourColor.R150DegreeRepair.reducible599",
-      "FourColor.FanDegreeContractRepair.reducible324",
-      "FourColor.FanDegreeContractRepair.reducible567",
-      "FourColor.FanDegreeContractRepair.reducible622"
+      "FourColor.BoundaryTriangleExtensionRepair.reducible324",
+      "FourColor.BoundaryTriangleExtensionRepair.reducible567",
+      "FourColor.BoundaryTriangleExtensionRepair.reducible622",
+      "FourColor.BoundaryTriangleExtensionRepair.reducible011",
+      "FourColor.BoundaryTriangleExtensionRepair.reducible027",
+      "FourColor.BoundaryTriangleExtensionRepair.reducible327",
+      "FourColor.BoundaryTriangleExtensionRepair.reducible570",
+      "FourColor.BoundaryTriangleExtensionRepair.reducible623"
     ],
     "configuration_native_degree_seven_fan_repair_dependencies": 1,
     "required_native_degree_seven_fan_dependencies": [
@@ -7040,7 +7050,8 @@
       "FourColor.FanSevenQuotient.strict_darts"
     ],
     "native_degree_seven_fan_measurement": "native-fan7-assembly-measurements.json",
-    "fan_degree_contract_measurement": "fan-degree-contract-assembly-measurements.json"
+    "fan_degree_contract_measurement": "fan-degree-contract-assembly-measurements.json",
+    "boundary_triangle_extension_measurement": "boundary-triangle-extension-measurements.json"
   },
   "near_linear_charge_pruning": {
     "status": "Complete source rules and actual charge semantics, with a uniform necessary condition for flat centres and exact pair balance.",
@@ -12300,5 +12311,34 @@
     "kernel_seconds_saved_credited": 0,
     "certificate_bytes_saved_credited": 0,
     "remaining": "Independent higher-fan source selection, degree-eleven one-six repair and compact universal coverage remain open."
+  },
+  "boundary_triangle_extensions": {
+    "newly_removed_original_slots": [
+      11,
+      27,
+      327,
+      570,
+      623
+    ],
+    "dependent_repairs_rebased": [
+      324,
+      567,
+      622
+    ],
+    "retained_base_slots": [
+      15,
+      35,
+      334,
+      576,
+      626
+    ],
+    "structural_steps": 8,
+    "new_repair_schemes": 0,
+    "shared_repair": "BoundaryTriangleContractRepair.descent",
+    "selected_contracts_preserved_across_chains": true,
+    "coverage_entries_removed": 0,
+    "new_colouring_tables": false,
+    "measurement": "boundary-triangle-extension-measurements.json",
+    "scope": "Exact native maps, ordered boundaries and complete contracted assignments. Five additional original repair roots disappear in each of four complete endpoints. No new geometric coverage claim."
   }
 }
