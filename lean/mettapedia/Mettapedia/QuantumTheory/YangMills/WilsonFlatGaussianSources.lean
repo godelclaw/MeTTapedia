@@ -12,6 +12,11 @@ and normalization are explicit in the three real coordinates of every
 free Lie variable. The prior index `j` represents `j+1` finer primitive
 eliminations with their common parameter `α`; `δ` is the next penalty.
 
+The complete current joint form controls fine curvature with coefficient `9`.
+A minimizing current shift realizes twice its Schur cost and has a mass
+bound independent of volume and finer depth. These comparisons retain
+the full generated Gaussian prior.
+
 The selected positive-reference energy has exactly nine real tangent
 rows per anchor plaquette. Connector conjugations remain at arbitrary
 flat backgrounds. At the unchanged source calibration, its normalized
@@ -633,6 +638,63 @@ lemma jointRows_norm {δ : ℝ} (hδ : 0≤δ) (n j : ℕ) (α : ℝ) (V : Field
   change ‖WithLp.toLp 2 (rootBlockL n V a-fun l=>imaginary (A l))‖^2=_
   exact PiLp.norm_sq_eq_of_L2 _ _
 
+lemma rootVectorL_mass (n : ℕ) (m : Tangent n) :
+    (∑e : Link 4 (doubleIndex n),‖rootVectorL n m e‖^2)=
+      SU2HaarLaplace.coordinateMass m := by
+  have hi := imaginary_rootJet n m
+  have he : countingMass (rootJet n m)=∑e : Link 4 (doubleIndex n),‖vectorL (rootJet n m e)‖^2 := by
+    conv_lhs => rw [←hi]
+    simp only [countingMass,norm_imaginary]
+  exact he.symm.trans (rootJet_mass n m)
+
+/-- The current Schur cost retains the complete finer Gaussian prior and the next soft mismatch. -/
+def currentGeneratedQuadratic (n j : ℕ) (α δ : ℝ) (V : Field n)
+    (A : BoundaryTangent n) : ℝ :=
+  Mettapedia.Analysis.HilbertQuadraticElimination.eliminated (currentRows n j α δ V)
+    (parentRows n j δ A)/2
+
+lemma currentGeneratedQuadratic_nonneg (n j : ℕ) (α δ : ℝ) (V : Field n)
+    (A : BoundaryTangent n) : 0≤currentGeneratedQuadratic n j α δ V A :=
+  div_nonneg (sq_nonneg _) (by norm_num)
+
+lemma currentStationary_cost (n j : ℕ) (α δ : ℝ) (V : Field n)
+    (A : BoundaryTangent n) (m : Tangent n)
+    (hm : currentRows n j α δ V m= -(currentRows n j α δ V).range.starProjection (parentRows n j δ A)) :
+    ‖currentRows n j α δ V m+parentRows n j δ A‖^2=2*currentGeneratedQuadratic n j α δ V A := by
+  have h := Mettapedia.Analysis.HilbertQuadraticElimination.cost_split
+    (currentRows n j α δ V) (parentRows n j δ A) m hm m
+  simp only [sub_self,map_zero,norm_zero,zero_pow (by norm_num : (2:ℕ)≠0),add_zero] at h
+  rw [h,currentGeneratedQuadratic]
+  ring
+
+/-- Curvature, rather than counting mass, is controlled by the complete current joint form. The coefficient is independent of volume and finer depth. -/
+lemma currentPrior_curvature_le {α δ : ℝ} (hα : 4≤α) (hδ : 0≤δ) (n j : ℕ)
+    (V : Field n) (hV : SU2WilsonAssembly.ScaleTwo.totalAction n V=0)
+    (A : BoundaryTangent n) (m : Tangent n) :
+    fieldEnergy (referenceLift V) (rootJet n m)≤9*‖currentRows n j α δ V m+parentRows n j δ A‖^2 := by
+  have hf : SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) (referenceLift V)=0 := by
+    rw [SU2WilsonAssembly.ScaleTwo.totalAction_referenceLift,hV,mul_zero]
+  have hg := generatedQuadratic_lower_four hα (doubleIndex n) j (referenceLift V) hf
+    (fun e=>vectorL (rootJet n m e))
+  rw [imaginary_rootJet] at hg
+  have hj := jointRows_norm hδ n j α V A m
+  have hn := mul_nonneg hδ (countingMass_nonneg (rootBlockL n V m-fun l=>imaginary (A l)))
+  change (1/18:ℝ)*fieldEnergy (referenceLift V) (rootJet n m)≤
+    generatedQuadratic (doubleIndex n) j α (referenceLift V) (rootVectorL n m) at hg
+  nlinarith only [hg,hj,hn]
+
+/-- Every current minimizing shift has the same depth-independent mass bound. -/
+lemma currentShift_mass_le {α δ : ℝ} (hα : 4≤α) (hδ : 4≤δ) (n j : ℕ)
+    (V : Field n) (hV : SU2WilsonAssembly.ScaleTwo.totalAction n V=0) (A : BoundaryTangent n)
+    (m : Tangent n)
+    (hm : currentRows n j α δ V m= -(currentRows n j α δ V).range.starProjection (parentRows n j δ A)) :
+    4*SU2WilsonAveragedStiffness.uniformConditionalRate 4*SU2HaarLaplace.coordinateMass m≤
+      δ*SU2HaarLaplace.coordinateMass A := by
+  have h := Mettapedia.Analysis.HilbertQuadraticElimination.shift_mass_le (currentRows n j α δ V) (parentRows n j δ A)
+    m hm SU2HaarLaplace.coordinateMass (4*SU2WilsonAveragedStiffness.uniformConditionalRate 4)
+    (currentRows_gap hα hδ n j V hV)
+  rwa [parentRows_norm (by linarith : 0≤δ)] at h
+
 /-- A current-step minimizing shift has a mass bound independent of finer depth and volume. This does not bound the total shift of all history variables. -/
 lemma exists_currentShift {α δ : ℝ} (hα : 4≤α) (hδ : 4≤δ) (n j : ℕ)
     (V : Field n) (hV : SU2WilsonAssembly.ScaleTwo.totalAction n V=0) (A : BoundaryTangent n) :
@@ -643,10 +705,7 @@ lemma exists_currentShift {α δ : ℝ} (hα : 4≤α) (hδ : 4≤δ) (n j : ℕ
   obtain ⟨m,hm⟩ := Mettapedia.Analysis.HilbertQuadraticElimination.exists_shift
     (currentRows n j α δ V) (parentRows n j δ A)
   refine ⟨m,hm,?_⟩
-  have h := Mettapedia.Analysis.HilbertQuadraticElimination.shift_mass_le (currentRows n j α δ V) (parentRows n j δ A)
-    m hm SU2HaarLaplace.coordinateMass (4*SU2WilsonAveragedStiffness.uniformConditionalRate 4)
-    (currentRows_gap hα hδ n j V hV)
-  rwa [parentRows_norm (by linarith : 0≤δ)] at h
+  exact currentShift_mass_le hα hδ n j V hV A m hm
 
 
 end Mettapedia.QuantumTheory.YangMills.WilsonFlatGaussianSources

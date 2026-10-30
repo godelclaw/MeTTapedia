@@ -3942,6 +3942,34 @@ norm, or normalize connected bad-region interfaces. A positive nonlinear
 signed reserve remains open. Generated flat-holonomy interactions are
 retained in the remainder and cannot be discarded by a curvature-only bound.
 
+[WilsonCurrentKernelResponse.lean](WilsonCurrentKernelResponse.lean)
+pays the flat current normalizer contact by physical curvature:
+`0 <= N_s'' <= 16384*curvatureJet`. For a minimizing current lift of
+the complete finer Gaussian prior and next soft mismatch,
+`N_s'' <= 294912*currentGeneratedQuadratic(A)`, before volume,
+finer depth and nonnegative kernel width. Thus `N_s''/beta` is at most
+`epsilon*currentGeneratedQuadratic(A)` once `beta >= 294912/epsilon`.
+The existing current Gaussian module provides the exact attained cost
+and curvature comparison; no inverse counting-gap price is used here.
+
+The actual extracted nonlinear kernel contact is split separately at each
+coarse link. A path-mean defect at most `2048*epsilon` contributes at most
+`4210688*(s+424)*epsilon` times fine tangent mass after summing all links.
+A larger defect has a curvature witness among at most 256 nearby fine
+plaquettes. The good and bad pieces are integrable under the full current
+conditional law. In the frozen-width window, for `alpha >= 4`,
+`4 <= delta <= 8`, flat retained background and a current minimizing shift,
+the beta-normalized good expectation is at most
+`(3638034432/gamma)*(p^2/beta)*mass(A)`. The same bound, plus the explicit
+bad expectation, controls the full extracted-kernel contact for the actual
+Wilson-generated finer prior, with every normalizer unchanged.
+
+The last estimate uses boundary counting mass. It does not turn into a
+kinetic-relative nonlinear reserve, control the generated-prior contact or
+score variance, pay bad-region probabilities and interfaces, or establish
+the fixed spatial norm. The flat normalizer theorem is one kinetic-relative
+component; the current-law source and signed-reserve obligations remain.
+
 [SU2WilsonAveragedStiffness.lean](SU2WilsonAveragedStiffness.lean)
 constructs stationary histories in the actual free coordinates and applies
 that estimate to the exact generated Schur forms. The generated link form
