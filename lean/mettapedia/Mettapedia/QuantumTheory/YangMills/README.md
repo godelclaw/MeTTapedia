@@ -4057,6 +4057,28 @@ This is an origin Hessian comparison. Spatial coefficient norms, full-law
 score variance and contacts, curved generated actions, source normalizers,
 bad interfaces and a repeatable linear-depth RG theorem remain open.
 
+[WilsonBoundaryScoreForcing.lean](WilsonBoundaryScoreForcing.lean) identifies
+the actual retained-boundary score with zero compensating history shift as
+a function of its adjacent rooted path means. All older kernels and
+normalizers remain in the law. For source frames bounded by `a`,
+`actual_score_second_weighted` bounds the quadratic-forcing row sum by
+`2304*exp(4*eta)*abs(alpha*beta)*a` for every `eta>=0`, volume, finite depth,
+retained field and independent unit frames, including diagonal contacts.
+The derivative is at the fixed-chart origin. Each mean uses at most 32
+roots and each root enters at most two means.
+
+The complete flat-history row form controls its coarsest roots with
+`Gamma=1/(147474*pi^2)` for `alpha>=4`, before volume, depth and flat
+holonomies. `actual_bounded_score_normalForm` chooses, at the identity
+retained field and `beta>0`, coefficients whose per-colour kinetic energy
+is at most `(36*alpha*a/Gamma)^2` times the input energy. These same
+coefficients cancel the full bilinear quadratic score jet and have zero
+correction value and first jet. For `alpha<=8`, the coefficient is at most
+`(288*a/Gamma)^2`. The original linear score stays explicit. The spatial
+forcing estimate is not a spatial norm of the solved correction. Nonzero
+history shifts, selected-current sources, curved or winding correction
+forms, full-law remainder moments and the signed reserve remain open.
+
 The reproducible [Haar response diagnostic](../../../../../tools/yang-mills/averaged_haar_reserve.py)
 and its [raw samples and estimates](../../../../../tools/yang-mills/averaged_haar_reserve_results.json)
 keep three SU(2) colours, analytic ordered two-jets, exact kernel

@@ -111,6 +111,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCurrentWard
 import Mettapedia.QuantumTheory.YangMills.WilsonHaarCompensation
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentScoreNormalForm
 import Mettapedia.QuantumTheory.YangMills.WilsonHistoryNormalizerBudget
+import Mettapedia.QuantumTheory.YangMills.WilsonBoundaryScoreForcing
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalCenter
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalFluctuations
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalThird

@@ -497,18 +497,15 @@ lemma exists_colour_correction (K Q : (ι→Vector)→L[ℝ] (ι→Vector)→L[�
     change L (A (axisField k b))=0
     rw [hz,map_zero]
 
-omit [DecidableEq ι] in
-lemma exists_quadratic_correction (K Q : (ι→Vector)→L[ℝ] (ι→Vector)→L[ℝ] ℝ)
-    (hpos : ∀v : ι→Vector,v≠0→0<K v v)
+omit [Fintype ι] [DecidableEq ι] in
+/-- Per-colour force equations imply the full quadratic cancellation. -/
+lemma quadratic_correction_balance
+    (K Q : (ι→Vector)→L[ℝ] (ι→Vector)→L[ℝ] ℝ)
     (hKsym : ∀B C,K B C=K C B)
     (hKoff : ∀i k : Fin 3,i≠k→∀b c : ι→ℝ,K (axisField i b) (axisField k c)=0)
-    (hQ : ∀k (b c : ι→ℝ),Q (axisField k b) (axisField k c)=0) :
-    ∃C : Fin 3→(ι→Vector)→L[ℝ] (ι→ℝ),
-      (∀k b,C k (axisField k b)=0) ∧
-      (∀B,2*(∑k : Fin 3,K B (axisField k (C k B)))= -Q B B) :=by
-  choose C hC hzero using fun k=>exists_colour_correction K Q hpos hQ k
-  refine ⟨C,hzero,?_⟩
-  intro B
+    (C : Fin 3→(ι→Vector)→L[ℝ] (ι→ℝ))
+    (hC : ∀k B c,K (axisField k (C k B)) (axisField k c)= -(1/2:ℝ)*Q B (axisField k c))
+    (B : ι→Vector) : 2*(∑k : Fin 3,K B (axisField k (C k B)))= -Q B B :=by
   have hforce (k : Fin 3) : K B (axisField k (C k B))= -(1/2:ℝ)*Q B (axisField k (fun l=>B l k)) :=by
     rw [hKsym]
     have he : K (axisField k (C k B)) B=
@@ -529,6 +526,18 @@ lemma exists_quadratic_correction (K Q : (ι→Vector)→L[ℝ] (ι→Vector)→
   simp_rw [hforce]
   rw [←Finset.mul_sum,hsum]
   ring
+
+omit [DecidableEq ι] in
+lemma exists_quadratic_correction (K Q : (ι→Vector)→L[ℝ] (ι→Vector)→L[ℝ] ℝ)
+    (hpos : ∀v : ι→Vector,v≠0→0<K v v)
+    (hKsym : ∀B C,K B C=K C B)
+    (hKoff : ∀i k : Fin 3,i≠k→∀b c : ι→ℝ,K (axisField i b) (axisField k c)=0)
+    (hQ : ∀k (b c : ι→ℝ),Q (axisField k b) (axisField k c)=0) :
+    ∃C : Fin 3→(ι→Vector)→L[ℝ] (ι→ℝ),
+      (∀k b,C k (axisField k b)=0) ∧
+      (∀B,2*(∑k : Fin 3,K B (axisField k (C k B)))= -Q B B) :=by
+  choose C hC hzero using fun k=>exists_colour_correction K Q hpos hQ k
+  exact ⟨C,hzero,quadratic_correction_balance K Q hKsym hKoff C hC⟩
 
 def coefficient (C : Fin 3→(ι→Vector)→L[ℝ] (ι→ℝ)) (k : Fin 3) (i : ι) :
     (ι→Vector)→L[ℝ] ℝ :=(ContinuousLinearMap.proj i).comp (C k)
