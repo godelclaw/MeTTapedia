@@ -1,0 +1,1541 @@
+{
+  "status": "COMPATIBLE_TRIANGLE_CHAINS_COMPLETE_ASSEMBLY_AUDITED",
+  "completed": true,
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "native_code_generation": false,
+  "modules": [
+    {
+      "module": "MettapediaFourColor.TriangleChainAInputs",
+      "source_sha256": "f998de618fa63898d19fd067b93f60cbabf200f728444d857e36a8a9ad785896",
+      "exit_code": 0,
+      "frontend_wall_seconds": 277.065,
+      "olean_bytes": 2104216,
+      "olean_sha256": "276fd1ce55d011fd706b32d1a230959b88f7c045abcf7a02505a571d0f24e494"
+    },
+    {
+      "module": "MettapediaFourColor.TriangleChainARepair",
+      "source_sha256": "a0125b84be6d31cac3a8c58921b618ae9aeb37485159aa7c945c467605da3b5e",
+      "exit_code": 0,
+      "frontend_wall_seconds": 144.381,
+      "olean_bytes": 847088,
+      "olean_sha256": "053560c1273b48aefb5e3397882c6381a655632538ec44553918ae90978206fb"
+    },
+    {
+      "module": "MettapediaFourColor.TriangleChainAAudit",
+      "source_sha256": "09aba90cafc6ead6e429273bcc8af0919132d09b599958240372e61c119916f5",
+      "exit_code": 0,
+      "frontend_wall_seconds": 11.638,
+      "olean_bytes": 57544,
+      "olean_sha256": "e4581c37495afd678bdffbbeed4fd16c7fe408efb8600b063f4629aee108446a"
+    },
+    {
+      "module": "MettapediaFourColor.TriangleChainBInputs",
+      "source_sha256": "2692b3488438e09e0681da5b0c25d3b9cded60068b080df9f87f469110f34c66",
+      "exit_code": 0,
+      "frontend_wall_seconds": 271.225,
+      "olean_bytes": 2134744,
+      "olean_sha256": "faeea0c7137d2a991046af9f5ca1b581219b360045d8579ee3db0242254b4a03"
+    },
+    {
+      "module": "MettapediaFourColor.TriangleChainBRepair",
+      "source_sha256": "35ba3fae5f5b14c67b170c225e26f2beb3b7a7cbe92f016adae42255dfc0f49f",
+      "exit_code": 0,
+      "frontend_wall_seconds": 152.231,
+      "olean_bytes": 806872,
+      "olean_sha256": "e2925b5280b1dcdb853fdb95e1c1293dd76f1630581bdb5f192ec227695f386f"
+    },
+    {
+      "module": "MettapediaFourColor.TriangleChainBAudit",
+      "source_sha256": "0abdc780c6c45364c3d56ee9ffb3c38ec9d4d8946d648c0a5ca64d08ce940b34",
+      "exit_code": 0,
+      "frontend_wall_seconds": 10.992,
+      "olean_bytes": 57544,
+      "olean_sha256": "6d14d3399ea907913a7236c184c19b0a6694244514c83c4c441503992822e55e"
+    },
+    {
+      "module": "MettapediaFourColor.TriangleChainCInputs",
+      "source_sha256": "b91b6502486682e5a8e3111b9225e20cfe352eae458d9cc8f73ca3517e820cad",
+      "exit_code": 0,
+      "frontend_wall_seconds": 252.803,
+      "olean_bytes": 1951320,
+      "olean_sha256": "7b66a536b789cf65f864c5b4be57fd1ff345e2b3abece44e3c67a4825ce5f57a"
+    },
+    {
+      "module": "MettapediaFourColor.TriangleChainCRepair",
+      "source_sha256": "c0712c13ae312f3ce657d576286fb34275b54146212889936098746b0564897e",
+      "exit_code": 0,
+      "frontend_wall_seconds": 142.732,
+      "olean_bytes": 812568,
+      "olean_sha256": "0a0ba83e37b0f26a55fd1def4582a6bec694334e5c052bc88e9297a2e5741f3f"
+    },
+    {
+      "module": "MettapediaFourColor.TriangleChainCAudit",
+      "source_sha256": "08bd5c1e308473eda02cfac2b54b5d53061c889ce4b2590c19f259634569d330",
+      "exit_code": 0,
+      "frontend_wall_seconds": 10.2,
+      "olean_bytes": 57544,
+      "olean_sha256": "a07a9fc4b271185e15839758a6c4ed7e853e82eae1fed48e3d3f7a5384e4e226"
+    },
+    {
+      "module": "MettapediaFourColor.TriangleChainDInputs",
+      "source_sha256": "5770503c67aeaf44e904cbf8050082175833e31bdf4e59cef93b8c91aa8fa87f",
+      "exit_code": 0,
+      "frontend_wall_seconds": 216.93,
+      "olean_bytes": 1795864,
+      "olean_sha256": "d5a35eb2d2ec4f1d293b65c078a55017386d6f879f5fe296065e366ed197ed23"
+    },
+    {
+      "module": "MettapediaFourColor.TriangleChainDRepair",
+      "source_sha256": "1f958feb029ec0e71fa0c7a6c41667cae0121a14fc041e87be7052c4c77426c7",
+      "exit_code": 0,
+      "frontend_wall_seconds": 114.825,
+      "olean_bytes": 746904,
+      "olean_sha256": "1ef76ffeff8a4072c292a4e692e87a9ecbb1658c11758088b6d730ec8a6cb150"
+    },
+    {
+      "module": "MettapediaFourColor.TriangleChainDAudit",
+      "source_sha256": "8e6304d26d39ca2e9d4e4b40da1e5f7f2f624fa7e99069494e9c8e3b87c6110a",
+      "exit_code": 0,
+      "frontend_wall_seconds": 10.335,
+      "olean_bytes": 57544,
+      "olean_sha256": "fc75de57b081af4dc102166e444d312436741432c1d0d3d37c707df32bf00e82"
+    },
+    {
+      "module": "MettapediaFourColor.TriangleChainEInputs",
+      "source_sha256": "2351da4c24333ade28b25e653f2bf38247dbc7a50a16a145c6ff75f70e3aae32",
+      "exit_code": 0,
+      "frontend_wall_seconds": 264.806,
+      "olean_bytes": 1845928,
+      "olean_sha256": "cc11438e6664ddab59fc11288a33156bdb44df04ade49ab75879c08b399bcfe3"
+    },
+    {
+      "module": "MettapediaFourColor.TriangleChainERepair",
+      "source_sha256": "6f9e13d7d647f62abbe31651e4a992c84f25593c38b365435025c24e98aacbdb",
+      "exit_code": 0,
+      "frontend_wall_seconds": 153.254,
+      "olean_bytes": 756520,
+      "olean_sha256": "7efb5987f4b13716fce60fa6c34aeaad3341656dea7384318868e125041e452a"
+    },
+    {
+      "module": "MettapediaFourColor.TriangleChainEAudit",
+      "source_sha256": "c2318ee17dffdf4f256d8bccad8f51cb4966023249ca5b4d28b05a23b8412903",
+      "exit_code": 0,
+      "frontend_wall_seconds": 10.237,
+      "olean_bytes": 57544,
+      "olean_sha256": "8e187ab4f9cde469003147db20b5e01a3751689c2f62865d7612a0fffdb587eb"
+    },
+    {
+      "module": "MettapediaFourColor.TriangleChainFInputs",
+      "source_sha256": "f84036793230e8103661a5abf11c7421b16d98ec8afaf679ce474f09e6f32b40",
+      "exit_code": 0,
+      "frontend_wall_seconds": 275.284,
+      "olean_bytes": 1869672,
+      "olean_sha256": "5d03837f6e181e3ce3c839d2e0965fb80b7033510ffcd63477507b752b50513d"
+    },
+    {
+      "module": "MettapediaFourColor.TriangleChainFRepair",
+      "source_sha256": "1d85edd0540505fd630644e181df1d05f665eda16639312dae323517c9f29a24",
+      "exit_code": 0,
+      "frontend_wall_seconds": 154.464,
+      "olean_bytes": 740064,
+      "olean_sha256": "a05fb6cdea75ee4169551cbb9f456848c20235202d49ad0035bc2555695363be"
+    },
+    {
+      "module": "MettapediaFourColor.TriangleChainFAudit",
+      "source_sha256": "a7fff47dccbdba265ee3f7f4fbfc2cbc97d02b05b611395c9b2e49336486b85d",
+      "exit_code": 0,
+      "frontend_wall_seconds": 10.27,
+      "olean_bytes": 57544,
+      "olean_sha256": "643afd7f521d9881b57ce84573da36df81f2c9433d4b10e6f6e3e7b47d268a8d"
+    },
+    {
+      "module": "MettapediaFourColor.TriangleChainGInputs",
+      "source_sha256": "050d12ba8241182c252c76dc1f66d2ae632c4c22df15cba71e627716c7621cb7",
+      "exit_code": 0,
+      "frontend_wall_seconds": 296.946,
+      "olean_bytes": 1952120,
+      "olean_sha256": "2b45a214e30dc9021a68ada3a280db312287a5e1455707f194de648be6c7aaca"
+    },
+    {
+      "module": "MettapediaFourColor.TriangleChainGRepair",
+      "source_sha256": "b0601a0e20a10264c374218a1b6e761a6721cf92c8a38d774964b71da99789d4",
+      "exit_code": 0,
+      "frontend_wall_seconds": 147.379,
+      "olean_bytes": 774608,
+      "olean_sha256": "4b0d028070cf06cc6fd880402684d1e4aa94de68082f9920196b61a7806a4bb9"
+    },
+    {
+      "module": "MettapediaFourColor.TriangleChainGAudit",
+      "source_sha256": "d6585dbe5c5f6144861ae139672c4b762a1e0d8a7e2a6f96c952a7f215af2bf2",
+      "exit_code": 0,
+      "frontend_wall_seconds": 10.45,
+      "olean_bytes": 57544,
+      "olean_sha256": "70304315467fc666b193b957090f3beaa4afe2cb724ac9bba9522a30b99f89d5"
+    },
+    {
+      "module": "MettapediaFourColor.TriangleChainResidual",
+      "source_sha256": "016c58bc9ff459ba3d86c337cd9b1b453f2a00a59ffd48c7703965879fdb470b",
+      "exit_code": 0,
+      "frontend_wall_seconds": 16.633,
+      "olean_bytes": 1035968,
+      "olean_sha256": "1300b04176cd761f76485e22c65ec06d6f3585b06003010f112b18e2257027ce"
+    },
+    {
+      "module": "MettapediaFourColor.TriangleChainSound",
+      "source_sha256": "f2b26d6347369b88bc66d989c42582bb519312e167faf8eae377c4fafd46a437",
+      "exit_code": 0,
+      "frontend_wall_seconds": 29.721,
+      "olean_bytes": 3432320,
+      "olean_sha256": "76b403b3707f8a1a84f93065da9ba9afb0cc76f4377ffeb41d64843996a23aca"
+    },
+    {
+      "module": "MettapediaFourColor.TriangleChainComplete",
+      "source_sha256": "eeeaa97257934917ee7e657fdc5f887bda313a2e38554b8c966d4c8b437f8539",
+      "exit_code": 0,
+      "frontend_wall_seconds": 8.386,
+      "olean_bytes": 35312,
+      "olean_sha256": "7b8b06f6ed97fa1d99bf58dc15c699de6404ab00bff7e7fb2c1d53dd3d69e081"
+    },
+    {
+      "module": "MettapediaFourColor.TriangleChainCompleteAudit",
+      "source_sha256": "f20de4954da4592587542d041775bd270e6b3f9f118c7df7442f5163bf9cae8d",
+      "exit_code": 0,
+      "frontend_wall_seconds": 67.948,
+      "olean_bytes": 97064,
+      "olean_sha256": "a2aeba1f9a319641e29ca29b4ecad568cafc0a82f46abae3a91dc63294d53abf"
+    },
+    {
+      "module": "MettapediaFourColor.TriangleChainResidualInputs",
+      "source_sha256": "5e23985d9c23befdd8fa57e79daf2a6fdebc15ed7a1f6cf3ae65a614435b7917",
+      "exit_code": 0,
+      "frontend_wall_seconds": 40.822,
+      "olean_bytes": 432664,
+      "olean_sha256": "11a8c313a588c3e4523e543474687785c34d58ced3abbe8e29382d0d49d88137"
+    },
+    {
+      "module": "MettapediaFourColor.TriangleChainContractObstruction",
+      "source_sha256": "c5bd2c6ff29c5d896242d673183945df559642da4ff14454083e5c81367be58e",
+      "exit_code": 0,
+      "frontend_wall_seconds": 28.645,
+      "olean_bytes": 283440,
+      "olean_sha256": "340c955ff78bc89f16dccfc1199b9dfbc5fb9b06dbf944e703fe3c1686f9a46f"
+    },
+    {
+      "module": "MettapediaFourColor.TriangleChainContractObstructionAudit",
+      "source_sha256": "b77c28e9eea0e8b7f77366bf4100ebefb47b89ce640885185485bbbc53cc24b5",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.057,
+      "olean_bytes": 3344,
+      "olean_sha256": "da7f38288d8665709e42b2ccc72f8860bf83da6e37aa8a22a2b7b24865030653"
+    }
+  ],
+  "audit_script_sha256": "32aff00d18a31364cd88895492c53d180c4b4d44bae500bd0cd65917ef70fc57",
+  "spec_sha256": "fc6bac3f1d68801abc1128718ab5b0eda683c53ba57a37140ebc22b38d69a4d5",
+  "generator_sha256": "a8b4b96dadbe33c45f79252babfa11659071962333a9a63ff7eab663b5d3c922",
+  "reference_configurations_sha256": "1c92fc280a9b384f736b94077fc59aac75e3d830d441ffd2d18683ee4b524e84",
+  "branch_audits": [
+    {
+      "prefix": "TriangleChainA",
+      "structural_roots": 8,
+      "repair_roots": 8,
+      "audited_declarations": 16119,
+      "retained_bases": [
+        40,
+        135,
+        218,
+        284,
+        438,
+        625
+      ]
+    },
+    {
+      "prefix": "TriangleChainB",
+      "structural_roots": 8,
+      "repair_roots": 8,
+      "audited_declarations": 17267,
+      "retained_bases": [
+        42,
+        136,
+        286,
+        345,
+        441,
+        630
+      ]
+    },
+    {
+      "prefix": "TriangleChainC",
+      "structural_roots": 7,
+      "repair_roots": 7,
+      "audited_declarations": 16813,
+      "retained_bases": [
+        116,
+        152,
+        321,
+        373,
+        534
+      ]
+    },
+    {
+      "prefix": "TriangleChainD",
+      "structural_roots": 7,
+      "repair_roots": 7,
+      "audited_declarations": 17374,
+      "retained_bases": [
+        47,
+        162,
+        356,
+        503,
+        575
+      ]
+    },
+    {
+      "prefix": "TriangleChainE",
+      "structural_roots": 7,
+      "repair_roots": 7,
+      "audited_declarations": 15993,
+      "retained_bases": [
+        63,
+        207,
+        374,
+        544,
+        592
+      ]
+    },
+    {
+      "prefix": "TriangleChainF",
+      "structural_roots": 7,
+      "repair_roots": 7,
+      "audited_declarations": 18607,
+      "retained_bases": [
+        160,
+        214,
+        397,
+        562,
+        597
+      ]
+    },
+    {
+      "prefix": "TriangleChainG",
+      "structural_roots": 7,
+      "repair_roots": 7,
+      "audited_declarations": 16832,
+      "retained_bases": [
+        23,
+        129,
+        251,
+        293,
+        436,
+        617
+      ]
+    }
+  ],
+  "independent_native_geometry": [
+    {
+      "lower": 97,
+      "upper": 218,
+      "batch": "TriangleChainA",
+      "lower_vertices": 20,
+      "upper_vertices": 21,
+      "boundary_triangle": [
+        0,
+        11,
+        18
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": true,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 98,
+      "upper": 218,
+      "batch": "TriangleChainA",
+      "lower_vertices": 20,
+      "upper_vertices": 21,
+      "boundary_triangle": [
+        7,
+        8,
+        17
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 179,
+      "upper": 218,
+      "batch": "TriangleChainA",
+      "lower_vertices": 20,
+      "upper_vertices": 21,
+      "boundary_triangle": [
+        1,
+        2,
+        14
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 29,
+      "upper": 40,
+      "batch": "TriangleChainA",
+      "lower_vertices": 17,
+      "upper_vertices": 18,
+      "boundary_triangle": [
+        6,
+        7,
+        14
+      ],
+      "selected_edge_count": 4,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": true,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 117,
+      "upper": 135,
+      "batch": "TriangleChainA",
+      "lower_vertices": 17,
+      "upper_vertices": 18,
+      "boundary_triangle": [
+        1,
+        0,
+        11
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 267,
+      "upper": 284,
+      "batch": "TriangleChainA",
+      "lower_vertices": 22,
+      "upper_vertices": 23,
+      "boundary_triangle": [
+        7,
+        8,
+        19
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 406,
+      "upper": 438,
+      "batch": "TriangleChainA",
+      "lower_vertices": 21,
+      "upper_vertices": 22,
+      "boundary_triangle": [
+        2,
+        3,
+        14
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 624,
+      "upper": 625,
+      "batch": "TriangleChainA",
+      "lower_vertices": 20,
+      "upper_vertices": 21,
+      "boundary_triangle": [
+        10,
+        9,
+        18
+      ],
+      "selected_edge_count": 3,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": true,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 332,
+      "upper": 345,
+      "batch": "TriangleChainB",
+      "lower_vertices": 19,
+      "upper_vertices": 20,
+      "boundary_triangle": [
+        8,
+        7,
+        16
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 326,
+      "upper": 332,
+      "batch": "TriangleChainB",
+      "lower_vertices": 18,
+      "upper_vertices": 19,
+      "boundary_triangle": [
+        2,
+        3,
+        12
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 331,
+      "upper": 345,
+      "batch": "TriangleChainB",
+      "lower_vertices": 19,
+      "upper_vertices": 20,
+      "boundary_triangle": [
+        2,
+        3,
+        13
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 30,
+      "upper": 42,
+      "batch": "TriangleChainB",
+      "lower_vertices": 18,
+      "upper_vertices": 19,
+      "boundary_triangle": [
+        6,
+        5,
+        16
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 48,
+      "upper": 136,
+      "batch": "TriangleChainB",
+      "lower_vertices": 17,
+      "upper_vertices": 18,
+      "boundary_triangle": [
+        9,
+        0,
+        15
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": true,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 268,
+      "upper": 286,
+      "batch": "TriangleChainB",
+      "lower_vertices": 22,
+      "upper_vertices": 23,
+      "boundary_triangle": [
+        6,
+        5,
+        16
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 409,
+      "upper": 441,
+      "batch": "TriangleChainB",
+      "lower_vertices": 22,
+      "upper_vertices": 23,
+      "boundary_triangle": [
+        3,
+        4,
+        19
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 629,
+      "upper": 630,
+      "batch": "TriangleChainB",
+      "lower_vertices": 22,
+      "upper_vertices": 23,
+      "boundary_triangle": [
+        11,
+        10,
+        19
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": true,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 353,
+      "upper": 373,
+      "batch": "TriangleChainC",
+      "lower_vertices": 21,
+      "upper_vertices": 22,
+      "boundary_triangle": [
+        8,
+        9,
+        17
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": true,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 333,
+      "upper": 353,
+      "batch": "TriangleChainC",
+      "lower_vertices": 20,
+      "upper_vertices": 21,
+      "boundary_triangle": [
+        2,
+        3,
+        13
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 351,
+      "upper": 373,
+      "batch": "TriangleChainC",
+      "lower_vertices": 21,
+      "upper_vertices": 22,
+      "boundary_triangle": [
+        3,
+        2,
+        14
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 37,
+      "upper": 116,
+      "batch": "TriangleChainC",
+      "lower_vertices": 16,
+      "upper_vertices": 17,
+      "boundary_triangle": [
+        4,
+        5,
+        12
+      ],
+      "selected_edge_count": 4,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 128,
+      "upper": 152,
+      "batch": "TriangleChainC",
+      "lower_vertices": 20,
+      "upper_vertices": 21,
+      "boundary_triangle": [
+        8,
+        7,
+        18
+      ],
+      "selected_edge_count": 4,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 276,
+      "upper": 321,
+      "batch": "TriangleChainC",
+      "lower_vertices": 22,
+      "upper_vertices": 23,
+      "boundary_triangle": [
+        8,
+        7,
+        16
+      ],
+      "selected_edge_count": 3,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": true,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 525,
+      "upper": 534,
+      "batch": "TriangleChainC",
+      "lower_vertices": 22,
+      "upper_vertices": 23,
+      "boundary_triangle": [
+        1,
+        2,
+        14
+      ],
+      "selected_edge_count": 3,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": true,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 33,
+      "upper": 47,
+      "batch": "TriangleChainD",
+      "lower_vertices": 16,
+      "upper_vertices": 17,
+      "boundary_triangle": [
+        3,
+        4,
+        12
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 36,
+      "upper": 47,
+      "batch": "TriangleChainD",
+      "lower_vertices": 16,
+      "upper_vertices": 17,
+      "boundary_triangle": [
+        5,
+        6,
+        13
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": true,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 385,
+      "upper": 503,
+      "batch": "TriangleChainD",
+      "lower_vertices": 22,
+      "upper_vertices": 23,
+      "boundary_triangle": [
+        12,
+        0,
+        19
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 476,
+      "upper": 503,
+      "batch": "TriangleChainD",
+      "lower_vertices": 22,
+      "upper_vertices": 23,
+      "boundary_triangle": [
+        8,
+        9,
+        20
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 132,
+      "upper": 162,
+      "batch": "TriangleChainD",
+      "lower_vertices": 21,
+      "upper_vertices": 22,
+      "boundary_triangle": [
+        9,
+        8,
+        16
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 341,
+      "upper": 356,
+      "batch": "TriangleChainD",
+      "lower_vertices": 18,
+      "upper_vertices": 19,
+      "boundary_triangle": [
+        5,
+        6,
+        14
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": true,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 571,
+      "upper": 575,
+      "batch": "TriangleChainD",
+      "lower_vertices": 18,
+      "upper_vertices": 19,
+      "boundary_triangle": [
+        9,
+        8,
+        16
+      ],
+      "selected_edge_count": 3,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": true,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 41,
+      "upper": 63,
+      "batch": "TriangleChainE",
+      "lower_vertices": 19,
+      "upper_vertices": 20,
+      "boundary_triangle": [
+        6,
+        5,
+        14
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": true,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 43,
+      "upper": 63,
+      "batch": "TriangleChainE",
+      "lower_vertices": 19,
+      "upper_vertices": 20,
+      "boundary_triangle": [
+        3,
+        4,
+        13
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 483,
+      "upper": 544,
+      "batch": "TriangleChainE",
+      "lower_vertices": 22,
+      "upper_vertices": 23,
+      "boundary_triangle": [
+        9,
+        8,
+        18
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 529,
+      "upper": 544,
+      "batch": "TriangleChainE",
+      "lower_vertices": 22,
+      "upper_vertices": 23,
+      "boundary_triangle": [
+        1,
+        2,
+        14
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 166,
+      "upper": 207,
+      "batch": "TriangleChainE",
+      "lower_vertices": 22,
+      "upper_vertices": 23,
+      "boundary_triangle": [
+        6,
+        7,
+        16
+      ],
+      "selected_edge_count": 4,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 352,
+      "upper": 374,
+      "batch": "TriangleChainE",
+      "lower_vertices": 21,
+      "upper_vertices": 22,
+      "boundary_triangle": [
+        2,
+        3,
+        14
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 583,
+      "upper": 592,
+      "batch": "TriangleChainE",
+      "lower_vertices": 20,
+      "upper_vertices": 21,
+      "boundary_triangle": [
+        4,
+        5,
+        13
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 131,
+      "upper": 160,
+      "batch": "TriangleChainF",
+      "lower_vertices": 21,
+      "upper_vertices": 22,
+      "boundary_triangle": [
+        9,
+        8,
+        16
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 115,
+      "upper": 131,
+      "batch": "TriangleChainF",
+      "lower_vertices": 20,
+      "upper_vertices": 21,
+      "boundary_triangle": [
+        3,
+        2,
+        17
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 559,
+      "upper": 562,
+      "batch": "TriangleChainF",
+      "lower_vertices": 21,
+      "upper_vertices": 22,
+      "boundary_triangle": [
+        4,
+        5,
+        15
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": true,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 419,
+      "upper": 559,
+      "batch": "TriangleChainF",
+      "lower_vertices": 20,
+      "upper_vertices": 21,
+      "boundary_triangle": [
+        10,
+        9,
+        16
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": true,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 174,
+      "upper": 214,
+      "batch": "TriangleChainF",
+      "lower_vertices": 22,
+      "upper_vertices": 23,
+      "boundary_triangle": [
+        8,
+        7,
+        20
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 383,
+      "upper": 397,
+      "batch": "TriangleChainF",
+      "lower_vertices": 21,
+      "upper_vertices": 22,
+      "boundary_triangle": [
+        11,
+        0,
+        19
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 594,
+      "upper": 597,
+      "batch": "TriangleChainF",
+      "lower_vertices": 22,
+      "upper_vertices": 23,
+      "boundary_triangle": [
+        6,
+        7,
+        16
+      ],
+      "selected_edge_count": 3,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 206,
+      "upper": 293,
+      "batch": "TriangleChainG",
+      "lower_vertices": 22,
+      "upper_vertices": 23,
+      "boundary_triangle": [
+        12,
+        0,
+        18
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": true,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 269,
+      "upper": 293,
+      "batch": "TriangleChainG",
+      "lower_vertices": 22,
+      "upper_vertices": 23,
+      "boundary_triangle": [
+        9,
+        8,
+        20
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 20,
+      "upper": 23,
+      "batch": "TriangleChainG",
+      "lower_vertices": 20,
+      "upper_vertices": 21,
+      "boundary_triangle": [
+        8,
+        9,
+        18
+      ],
+      "selected_edge_count": 4,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": true,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 114,
+      "upper": 129,
+      "batch": "TriangleChainG",
+      "lower_vertices": 19,
+      "upper_vertices": 20,
+      "boundary_triangle": [
+        10,
+        0,
+        16
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 242,
+      "upper": 251,
+      "batch": "TriangleChainG",
+      "lower_vertices": 19,
+      "upper_vertices": 20,
+      "boundary_triangle": [
+        0,
+        1,
+        13
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 407,
+      "upper": 436,
+      "batch": "TriangleChainG",
+      "lower_vertices": 21,
+      "upper_vertices": 22,
+      "boundary_triangle": [
+        7,
+        8,
+        19
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    },
+    {
+      "lower": 606,
+      "upper": 617,
+      "batch": "TriangleChainG",
+      "lower_vertices": 21,
+      "upper_vertices": 22,
+      "boundary_triangle": [
+        5,
+        4,
+        14
+      ],
+      "selected_edge_count": 1,
+      "full_graph_isomorphism": true,
+      "ordered_boundary_reflected": false,
+      "all_selected_edges_retained": true
+    }
+  ],
+  "complete_endpoint_audits": [
+    {
+      "baseline_original_certificates": 524,
+      "baseline_root": "FourColor.BoundaryTriangleExtensionComplete.fourColorTheorem",
+      "new_original_roots": [],
+      "removed_original_roots": [
+        "FourColor.Bulk.Cfg019.reducible",
+        "FourColor.Bulk.Cfg028.reducible",
+        "FourColor.Bulk.Cfg029.reducible",
+        "FourColor.Bulk.Cfg032.reducible",
+        "FourColor.Bulk.Cfg035.reducible",
+        "FourColor.Bulk.Cfg036.reducible",
+        "FourColor.Bulk.Cfg040.reducible",
+        "FourColor.Bulk.Cfg042.reducible",
+        "FourColor.Bulk.Cfg047.reducible",
+        "FourColor.Bulk.Cfg096.reducible",
+        "FourColor.Bulk.Cfg097.reducible",
+        "FourColor.Bulk.Cfg113.reducible",
+        "FourColor.Bulk.Cfg114.reducible",
+        "FourColor.Bulk.Cfg116.reducible",
+        "FourColor.Bulk.Cfg127.reducible",
+        "FourColor.Bulk.Cfg130.reducible",
+        "FourColor.Bulk.Cfg131.reducible",
+        "FourColor.Bulk.Cfg165.reducible",
+        "FourColor.Bulk.Cfg173.reducible",
+        "FourColor.Bulk.Cfg178.reducible",
+        "FourColor.Bulk.Cfg205.reducible",
+        "FourColor.Bulk.Cfg241.reducible",
+        "FourColor.Bulk.Cfg266.reducible",
+        "FourColor.Bulk.Cfg267.reducible",
+        "FourColor.Bulk.Cfg268.reducible",
+        "FourColor.Bulk.Cfg275.reducible",
+        "FourColor.Bulk.Cfg325.reducible",
+        "FourColor.Bulk.Cfg330.reducible",
+        "FourColor.Bulk.Cfg331.reducible",
+        "FourColor.Bulk.Cfg332.reducible",
+        "FourColor.Bulk.Cfg340.reducible",
+        "FourColor.Bulk.Cfg350.reducible",
+        "FourColor.Bulk.Cfg351.reducible",
+        "FourColor.Bulk.Cfg352.reducible",
+        "FourColor.Bulk.Cfg382.reducible",
+        "FourColor.Bulk.Cfg384.reducible",
+        "FourColor.Bulk.Cfg405.reducible",
+        "FourColor.Bulk.Cfg406.reducible",
+        "FourColor.Bulk.Cfg408.reducible",
+        "FourColor.Bulk.Cfg418.reducible",
+        "FourColor.Bulk.Cfg475.reducible",
+        "FourColor.Bulk.Cfg482.reducible",
+        "FourColor.Bulk.Cfg524.reducible",
+        "FourColor.Bulk.Cfg528.reducible",
+        "FourColor.Bulk.Cfg570.reducible",
+        "FourColor.Bulk.Cfg582.reducible",
+        "FourColor.Bulk.Cfg593.reducible",
+        "FourColor.Bulk.Cfg605.reducible",
+        "FourColor.Bulk.Cfg623.reducible",
+        "FourColor.Bulk.Cfg628.reducible",
+        "FourColor.Bulk.Hyb558.reducible"
+      ],
+      "retained_original_certificates": 473,
+      "root": "FourColor.TriangleChainComplete.fourColorTheorem",
+      "used_declarations": 224739
+    },
+    {
+      "baseline_original_certificates": 524,
+      "baseline_root": "FourColor.BoundaryTriangleExtensionComplete.colorable_of_planeDrawing",
+      "new_original_roots": [],
+      "removed_original_roots": [
+        "FourColor.Bulk.Cfg019.reducible",
+        "FourColor.Bulk.Cfg028.reducible",
+        "FourColor.Bulk.Cfg029.reducible",
+        "FourColor.Bulk.Cfg032.reducible",
+        "FourColor.Bulk.Cfg035.reducible",
+        "FourColor.Bulk.Cfg036.reducible",
+        "FourColor.Bulk.Cfg040.reducible",
+        "FourColor.Bulk.Cfg042.reducible",
+        "FourColor.Bulk.Cfg047.reducible",
+        "FourColor.Bulk.Cfg096.reducible",
+        "FourColor.Bulk.Cfg097.reducible",
+        "FourColor.Bulk.Cfg113.reducible",
+        "FourColor.Bulk.Cfg114.reducible",
+        "FourColor.Bulk.Cfg116.reducible",
+        "FourColor.Bulk.Cfg127.reducible",
+        "FourColor.Bulk.Cfg130.reducible",
+        "FourColor.Bulk.Cfg131.reducible",
+        "FourColor.Bulk.Cfg165.reducible",
+        "FourColor.Bulk.Cfg173.reducible",
+        "FourColor.Bulk.Cfg178.reducible",
+        "FourColor.Bulk.Cfg205.reducible",
+        "FourColor.Bulk.Cfg241.reducible",
+        "FourColor.Bulk.Cfg266.reducible",
+        "FourColor.Bulk.Cfg267.reducible",
+        "FourColor.Bulk.Cfg268.reducible",
+        "FourColor.Bulk.Cfg275.reducible",
+        "FourColor.Bulk.Cfg325.reducible",
+        "FourColor.Bulk.Cfg330.reducible",
+        "FourColor.Bulk.Cfg331.reducible",
+        "FourColor.Bulk.Cfg332.reducible",
+        "FourColor.Bulk.Cfg340.reducible",
+        "FourColor.Bulk.Cfg350.reducible",
+        "FourColor.Bulk.Cfg351.reducible",
+        "FourColor.Bulk.Cfg352.reducible",
+        "FourColor.Bulk.Cfg382.reducible",
+        "FourColor.Bulk.Cfg384.reducible",
+        "FourColor.Bulk.Cfg405.reducible",
+        "FourColor.Bulk.Cfg406.reducible",
+        "FourColor.Bulk.Cfg408.reducible",
+        "FourColor.Bulk.Cfg418.reducible",
+        "FourColor.Bulk.Cfg475.reducible",
+        "FourColor.Bulk.Cfg482.reducible",
+        "FourColor.Bulk.Cfg524.reducible",
+        "FourColor.Bulk.Cfg528.reducible",
+        "FourColor.Bulk.Cfg570.reducible",
+        "FourColor.Bulk.Cfg582.reducible",
+        "FourColor.Bulk.Cfg593.reducible",
+        "FourColor.Bulk.Cfg605.reducible",
+        "FourColor.Bulk.Cfg623.reducible",
+        "FourColor.Bulk.Cfg628.reducible",
+        "FourColor.Bulk.Hyb558.reducible"
+      ],
+      "retained_original_certificates": 473,
+      "root": "FourColor.TriangleChainComplete.colorable_of_planeDrawing",
+      "used_declarations": 228203
+    },
+    {
+      "baseline_original_certificates": 524,
+      "baseline_root": "FourColor.BoundaryTriangleExtensionComplete.supported_source_construction",
+      "new_original_roots": [],
+      "removed_original_roots": [
+        "FourColor.Bulk.Cfg019.reducible",
+        "FourColor.Bulk.Cfg028.reducible",
+        "FourColor.Bulk.Cfg029.reducible",
+        "FourColor.Bulk.Cfg032.reducible",
+        "FourColor.Bulk.Cfg035.reducible",
+        "FourColor.Bulk.Cfg036.reducible",
+        "FourColor.Bulk.Cfg040.reducible",
+        "FourColor.Bulk.Cfg042.reducible",
+        "FourColor.Bulk.Cfg047.reducible",
+        "FourColor.Bulk.Cfg096.reducible",
+        "FourColor.Bulk.Cfg097.reducible",
+        "FourColor.Bulk.Cfg113.reducible",
+        "FourColor.Bulk.Cfg114.reducible",
+        "FourColor.Bulk.Cfg116.reducible",
+        "FourColor.Bulk.Cfg127.reducible",
+        "FourColor.Bulk.Cfg130.reducible",
+        "FourColor.Bulk.Cfg131.reducible",
+        "FourColor.Bulk.Cfg165.reducible",
+        "FourColor.Bulk.Cfg173.reducible",
+        "FourColor.Bulk.Cfg178.reducible",
+        "FourColor.Bulk.Cfg205.reducible",
+        "FourColor.Bulk.Cfg241.reducible",
+        "FourColor.Bulk.Cfg266.reducible",
+        "FourColor.Bulk.Cfg267.reducible",
+        "FourColor.Bulk.Cfg268.reducible",
+        "FourColor.Bulk.Cfg275.reducible",
+        "FourColor.Bulk.Cfg325.reducible",
+        "FourColor.Bulk.Cfg330.reducible",
+        "FourColor.Bulk.Cfg331.reducible",
+        "FourColor.Bulk.Cfg332.reducible",
+        "FourColor.Bulk.Cfg340.reducible",
+        "FourColor.Bulk.Cfg350.reducible",
+        "FourColor.Bulk.Cfg351.reducible",
+        "FourColor.Bulk.Cfg352.reducible",
+        "FourColor.Bulk.Cfg382.reducible",
+        "FourColor.Bulk.Cfg384.reducible",
+        "FourColor.Bulk.Cfg405.reducible",
+        "FourColor.Bulk.Cfg406.reducible",
+        "FourColor.Bulk.Cfg408.reducible",
+        "FourColor.Bulk.Cfg418.reducible",
+        "FourColor.Bulk.Cfg475.reducible",
+        "FourColor.Bulk.Cfg482.reducible",
+        "FourColor.Bulk.Cfg524.reducible",
+        "FourColor.Bulk.Cfg528.reducible",
+        "FourColor.Bulk.Cfg570.reducible",
+        "FourColor.Bulk.Cfg582.reducible",
+        "FourColor.Bulk.Cfg593.reducible",
+        "FourColor.Bulk.Cfg605.reducible",
+        "FourColor.Bulk.Cfg623.reducible",
+        "FourColor.Bulk.Cfg628.reducible",
+        "FourColor.Bulk.Hyb558.reducible"
+      ],
+      "retained_original_certificates": 473,
+      "root": "FourColor.TriangleChainComplete.supported_source_construction",
+      "used_declarations": 221988
+    },
+    {
+      "baseline_original_certificates": 524,
+      "baseline_root": "FourColor.BoundaryTriangleExtensionComplete.supported_source_sweep",
+      "new_original_roots": [],
+      "removed_original_roots": [
+        "FourColor.Bulk.Cfg019.reducible",
+        "FourColor.Bulk.Cfg028.reducible",
+        "FourColor.Bulk.Cfg029.reducible",
+        "FourColor.Bulk.Cfg032.reducible",
+        "FourColor.Bulk.Cfg035.reducible",
+        "FourColor.Bulk.Cfg036.reducible",
+        "FourColor.Bulk.Cfg040.reducible",
+        "FourColor.Bulk.Cfg042.reducible",
+        "FourColor.Bulk.Cfg047.reducible",
+        "FourColor.Bulk.Cfg096.reducible",
+        "FourColor.Bulk.Cfg097.reducible",
+        "FourColor.Bulk.Cfg113.reducible",
+        "FourColor.Bulk.Cfg114.reducible",
+        "FourColor.Bulk.Cfg116.reducible",
+        "FourColor.Bulk.Cfg127.reducible",
+        "FourColor.Bulk.Cfg130.reducible",
+        "FourColor.Bulk.Cfg131.reducible",
+        "FourColor.Bulk.Cfg165.reducible",
+        "FourColor.Bulk.Cfg173.reducible",
+        "FourColor.Bulk.Cfg178.reducible",
+        "FourColor.Bulk.Cfg205.reducible",
+        "FourColor.Bulk.Cfg241.reducible",
+        "FourColor.Bulk.Cfg266.reducible",
+        "FourColor.Bulk.Cfg267.reducible",
+        "FourColor.Bulk.Cfg268.reducible",
+        "FourColor.Bulk.Cfg275.reducible",
+        "FourColor.Bulk.Cfg325.reducible",
+        "FourColor.Bulk.Cfg330.reducible",
+        "FourColor.Bulk.Cfg331.reducible",
+        "FourColor.Bulk.Cfg332.reducible",
+        "FourColor.Bulk.Cfg340.reducible",
+        "FourColor.Bulk.Cfg350.reducible",
+        "FourColor.Bulk.Cfg351.reducible",
+        "FourColor.Bulk.Cfg352.reducible",
+        "FourColor.Bulk.Cfg382.reducible",
+        "FourColor.Bulk.Cfg384.reducible",
+        "FourColor.Bulk.Cfg405.reducible",
+        "FourColor.Bulk.Cfg406.reducible",
+        "FourColor.Bulk.Cfg408.reducible",
+        "FourColor.Bulk.Cfg418.reducible",
+        "FourColor.Bulk.Cfg475.reducible",
+        "FourColor.Bulk.Cfg482.reducible",
+        "FourColor.Bulk.Cfg524.reducible",
+        "FourColor.Bulk.Cfg528.reducible",
+        "FourColor.Bulk.Cfg570.reducible",
+        "FourColor.Bulk.Cfg582.reducible",
+        "FourColor.Bulk.Cfg593.reducible",
+        "FourColor.Bulk.Cfg605.reducible",
+        "FourColor.Bulk.Cfg623.reducible",
+        "FourColor.Bulk.Cfg628.reducible",
+        "FourColor.Bulk.Hyb558.reducible"
+      ],
+      "retained_original_certificates": 473,
+      "root": "FourColor.TriangleChainComplete.supported_source_sweep",
+      "used_declarations": 221194
+    }
+  ],
+  "preserved_pilot_artifact_pairs": 7,
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "baseline_original_certificates": 524,
+  "retained_original_certificates": 473,
+  "additional_original_certificate_removals": 51,
+  "goal_baseline_original_certificates": 529,
+  "removals_from_goal_baseline": 56,
+  "original_certificates_removed_since_628": 155,
+  "removed_original_roots": [
+    "FourColor.Bulk.Cfg019.reducible",
+    "FourColor.Bulk.Cfg028.reducible",
+    "FourColor.Bulk.Cfg029.reducible",
+    "FourColor.Bulk.Cfg032.reducible",
+    "FourColor.Bulk.Cfg035.reducible",
+    "FourColor.Bulk.Cfg036.reducible",
+    "FourColor.Bulk.Cfg040.reducible",
+    "FourColor.Bulk.Cfg042.reducible",
+    "FourColor.Bulk.Cfg047.reducible",
+    "FourColor.Bulk.Cfg096.reducible",
+    "FourColor.Bulk.Cfg097.reducible",
+    "FourColor.Bulk.Cfg113.reducible",
+    "FourColor.Bulk.Cfg114.reducible",
+    "FourColor.Bulk.Cfg116.reducible",
+    "FourColor.Bulk.Cfg127.reducible",
+    "FourColor.Bulk.Cfg130.reducible",
+    "FourColor.Bulk.Cfg131.reducible",
+    "FourColor.Bulk.Cfg165.reducible",
+    "FourColor.Bulk.Cfg173.reducible",
+    "FourColor.Bulk.Cfg178.reducible",
+    "FourColor.Bulk.Cfg205.reducible",
+    "FourColor.Bulk.Cfg241.reducible",
+    "FourColor.Bulk.Cfg266.reducible",
+    "FourColor.Bulk.Cfg267.reducible",
+    "FourColor.Bulk.Cfg268.reducible",
+    "FourColor.Bulk.Cfg275.reducible",
+    "FourColor.Bulk.Cfg325.reducible",
+    "FourColor.Bulk.Cfg330.reducible",
+    "FourColor.Bulk.Cfg331.reducible",
+    "FourColor.Bulk.Cfg332.reducible",
+    "FourColor.Bulk.Cfg340.reducible",
+    "FourColor.Bulk.Cfg350.reducible",
+    "FourColor.Bulk.Cfg351.reducible",
+    "FourColor.Bulk.Cfg352.reducible",
+    "FourColor.Bulk.Cfg382.reducible",
+    "FourColor.Bulk.Cfg384.reducible",
+    "FourColor.Bulk.Cfg405.reducible",
+    "FourColor.Bulk.Cfg406.reducible",
+    "FourColor.Bulk.Cfg408.reducible",
+    "FourColor.Bulk.Cfg418.reducible",
+    "FourColor.Bulk.Cfg475.reducible",
+    "FourColor.Bulk.Cfg482.reducible",
+    "FourColor.Bulk.Cfg524.reducible",
+    "FourColor.Bulk.Cfg528.reducible",
+    "FourColor.Bulk.Cfg570.reducible",
+    "FourColor.Bulk.Cfg582.reducible",
+    "FourColor.Bulk.Cfg593.reducible",
+    "FourColor.Bulk.Cfg605.reducible",
+    "FourColor.Bulk.Cfg623.reducible",
+    "FourColor.Bulk.Cfg628.reducible",
+    "FourColor.Bulk.Hyb558.reducible"
+  ],
+  "new_original_roots": [],
+  "coverage_entries": 633,
+  "published_rules": 32,
+  "new_colouring_tables": false,
+  "new_repair_schemes": 0,
+  "shared_repair": "BoundaryTriangleContractRepair.descent",
+  "kernel_seconds_saved_credited": 0,
+  "certificate_bytes_saved_credited": 0,
+  "classified_candidate_domain": {
+    "total": 57,
+    "integrated": [
+      11,
+      20,
+      27,
+      29,
+      30,
+      33,
+      36,
+      37,
+      41,
+      43,
+      48,
+      97,
+      98,
+      114,
+      115,
+      117,
+      128,
+      131,
+      132,
+      166,
+      174,
+      179,
+      206,
+      242,
+      267,
+      268,
+      269,
+      276,
+      326,
+      327,
+      331,
+      332,
+      333,
+      341,
+      351,
+      352,
+      353,
+      383,
+      385,
+      406,
+      407,
+      409,
+      419,
+      476,
+      483,
+      525,
+      529,
+      559,
+      570,
+      571,
+      583,
+      594,
+      606,
+      623,
+      624,
+      629
+    ],
+    "original_retained": [
+      360
+    ],
+    "uncategorized": [],
+    "obstruction": "R394 to R377 has a whole contracted field. The inherited R360 contract identifies both ends of the unselected edge 6--7. No native contracted source exists for this proposed second step.",
+    "obstruction_roots": 13,
+    "obstruction_declarations": 12749,
+    "scope": "The chosen chain fails. Other contracts or repair operations are not refuted."
+  },
+  "theorem_scope": "51 native repairs compose through exact maps, valid contracts and one complete assignment. Four complete endpoints lose exactly these 51 original roots. R360 remains a classical repair; no source or coverage assumption is added.",
+  "replay_scope": "Fresh leaf replays against pinned prepared reference artifacts. The complete dependency audit preserves every pilot source and object hash. Reference modules can still bundle unused original declarations; this is a theorem-dependency audit, not removal of every source or compiled import.",
+  "remaining": "Independent higher-fan finishing, ambient strip repair and compact universal coverage remain open. No coverage entry or discharging rule is removed."
+}

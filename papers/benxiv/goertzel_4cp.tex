@@ -105,7 +105,7 @@
 \title{Compositional Colouring and the Four Colour Theorem:\\
 \large Verified Reconstructions, Interface Limits and Geometric Coverage}
 \author{The MeTTapedia formalization effort}
-\date{29 October 2026}
+\date{30 October 2026}
 
 \begin{document}
 \maketitle
@@ -116,18 +116,21 @@ Goertzel and Fable's programme seeks a compact Four Colour proof from
 uniform graph operations, compatible colouring witnesses and geometric
 supply. The complete classical Lean theorem is preserved, with attribution
 to Robertson--Sanders--Seymour--Thomas, Gonthier--Werner and Chris Emery.
-Its current assembly retains 633 coverage entries, 529 original repair
+Its current assembly retains 633 coverage entries, 473 original repair
 certificate dependencies and 32 discharging rules. One shared
-boundary-triangle contraction-repair law now replaces 95 further original
-dependencies relative to the earlier 628-certificate assembly. Geometry,
-ordered interfaces and selected contraction edges are checked separately.
-A native degree-seven fan reduction removes one further certificate. Four
-consecutive degree-five neighbours supply one planar smaller map; every
-complete smaller-map colouring reconstructs the whole original colouring
-through at most six actual exterior component exchanges. Three further
-pure-five fans inherit retained one-six repairs through the same
-boundary-triangle law, preserving their selected contractions and whole
-colouring assignments.
+boundary-triangle contraction-repair law accounts for 154 removed original
+dependencies relative to the earlier 628-certificate assembly. A native
+degree-seven fan reduction removes one further certificate. Every installed
+repair retains complete colouring witnesses, exact native geometry,
+ordered interfaces and valid selected contractions.
+
+The latest extension classifies 57 candidate slots: 56 repairs are integrated
+through compatible chains, and R360 retains its original certificate.
+The failed R360 chain has a checked parent colouring but an inherited
+contract identifying the ends of an uncontracted edge. This precise
+obstruction does not exclude other repairs. The complete endpoint audits
+verify actual dependency removal; no new colouring table or whole-proof
+speedup is claimed.
 
 A second uniform theorem supplies actual hole routing from facial
 triangle-strip constructors of arbitrary length. Every admitted one-hole

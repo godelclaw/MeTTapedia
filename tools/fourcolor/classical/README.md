@@ -1,5 +1,49 @@
 # Classical Four Colour sources and compression baseline
 
+The [current complete assembly](../../../lean/fourcolor-classical/MettapediaFourColor/TriangleChainComplete.lean)
+retains **633 coverage entries / 473 original repair certificates / 32 rules**.
+Its [dependency audit](triangle-chain-measurements.json) removes 56 originals
+from the preceding 529-certificate assembly: five in the first extension
+batch and 51 in seven further batches. All four complete endpoints have
+exactly the same removal set and add no original certificate.
+
+The operation is one uniform boundary-triangle contraction-repair law.
+It retains every selected old edge and transports a complete colouring
+through one common exterior. Examples include R115 from R131 from R160,
+and R419 from R559 from R562. The 51 new repairs share 38 retained bases;
+89 complete native maps, ordered boundaries and contraction geometries
+remain finite checks. No new colouring tables or repair schemes are used.
+
+The saved domain of 57 candidates is fully classified: 56 are installed;
+R360 retains its original certificate. For the proposed R394 → R377 → R360
+chain, [Lean proves](../../../lean/fourcolor-classical/MettapediaFourColor/TriangleChainContractObstruction.lean)
+that R377 has a complete contracted field, while the inherited R360
+contract forces equality across an uncontracted edge. The obstruction
+concerns that contract, not every possible repair of R360.
+
+This is a reduction in independent repair dependencies. The 633-entry
+coverage argument and 32 rules remain; independent higher-fan finishing,
+ambient strip repair and universal coverage by a few laws remain open.
+Reference modules can still bundle unused original declarations. This is
+a theorem-dependency reduction; no whole-proof time or byte saving is credited.
+
+The geometry-only [batch specification](triangle-chain-spec.json) can be
+regenerated with `generate_boundary_triangle_extensions.py`. It uses the
+pinned RSST source supplied by the caller. Recheck the leaf modules in
+batch order (Inputs, Repair, Audit), then TriangleChainResidual,
+TriangleChainSound, TriangleChainComplete and TriangleChainCompleteAudit.
+The obstruction modules are checked separately. The audit command is:
+
+```sh
+python3 tools/fourcolor/classical/audit_triangle_chains.py \
+  --configurations "$FOURCOLOR_RSST_CONFIGURATIONS" \
+  --kernel-reports build/chain-*/family-results.json \
+  --output build/triangle-chain-measurements.json
+```
+
+The following sections retain the independently scoped results and earlier
+assembly stages that lead to this endpoint.
+
 The [uniform middle proof](../../../lean/fourcolor-classical/MettapediaFourColor/FanMiddleRepair.lean)
 handles every auxiliary middle length `m >= 3`. Its graph starts as an
 `m`-cycle plus one leaf, receives `m-1` four-neighbour insertions, then one
@@ -20,7 +64,7 @@ Four Colour endpoint. The generator produces only geometric inputs.
 This proves the auxiliary repair uniformly. It does not prove that every
 persistent fan obstruction conserves the middle sum. Consequently no new
 oracle, strict native reduction, certificate removal or kernel saving is
-credited, and the complete assembly remains **633 / 529 / 32**.
+credited by that middle-repair result; its assembly baseline was **633 / 529 / 32**.
 
 ```sh
 python3 tools/fourcolor/classical/replay_family.py \
@@ -94,7 +138,7 @@ chromograms. Fixed-cap middle games on rings three through seven clear
 all fourteen directly colourable cap profiles in at most three rounds.
 No colouring table is saved. These finite checks do not prove uniform
 terminal-kernel containment or universal fan finishing. No oracle or
-certificate removal is credited: the complete assembly remains 633/529/32.
+certificate removal is credited by that probe; its assembly baseline was 633/529/32.
 
 The small [paired-fold fixture](fan-paired-fold-obstruction.json) now has an
 independent [Lean proof](../../../lean/fourcolor-classical/MettapediaFourColor/FanPairedFoldObstruction.lean).
@@ -170,7 +214,7 @@ python3 tools/fourcolor/classical/audit_facial_contract_transport.py \
   --kernel-report lean/fourcolor-classical/.lake/facial-contract-transport/family-results.json
 ```
 
-The current [boundary-triangle assembly](../../../lean/fourcolor-classical/MettapediaFourColor/BoundaryTriangleExtensionComplete.lean)
+The preceding [boundary-triangle pilot assembly](../../../lean/fourcolor-classical/MettapediaFourColor/BoundaryTriangleExtensionComplete.lean)
 retains **524 original configuration certificates**, down from 529. The same
 proved operation supplies R011 from R015 and R027 from R035. It also composes
 along three complete chains:

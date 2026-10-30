@@ -14,7 +14,7 @@ must supply a usable piece in every relevant map:
 \end{gathered}
 \]
 The complete theorem is
-\path{FourColor.FanDegreeComplete.colorable_of_planeDrawing}:
+\path{FourColor.TriangleChainComplete.colorable_of_planeDrawing}:
 every finite simple graph with a supplied noncrossing path drawing in the
 real plane admits a proper four-colouring. Empty and disconnected graphs
 are included. Its source-construction and source-sweep endpoints retain
@@ -29,9 +29,9 @@ consumes. They do not establish universal corridor supply or the
 manuscript's finite-base assertions. The unconditional account is
 \[
 \boxed{633\text{ coverage entries}\quad/\quad
-       529\text{ original repair certificates}\quad/\quad32\text{ rules}.}
+       473\text{ original repair certificates}\quad/\quad32\text{ rules}.}
 \]
-The decrease from 628 to 529 is an audited dependency change, rather than
+The decrease from 628 to 473 is an audited dependency change, rather than
 a count of similar shapes. No whole-proof speedup is inferred.
 
 \section{Boundary-triangle repair descent}
@@ -64,11 +64,11 @@ edges belong to the same witness. The theorem is
 \path{FourColor.BoundaryTriangleContractRepair.descent}; it is uniform
 in the old graph, its size and the remaining boundary.
 
-The installed consumers span fifteen supplied large skeleton classes
-containing 247 catalogue members. Exact native bridges show that 95
-members inherit repair through this law, leaving 152 original certificates
-within these classes. Another 381 originals remain outside them. The
-earlier audit of four complete endpoints counts $152+381=533$ originals and
+The first installed consumers spanned fifteen supplied large skeleton
+classes containing 247 catalogue members. Exact native bridges supplied
+95 repairs through this law, leaving 152 original certificates within
+these classes. At that stage another 381 originals remained outside them.
+The earlier audit of four complete endpoints counts $152+381=533$ originals and
 excludes all 95 superseded roots. Valid contraction geometry and finite
 representation checks remain explicit obligations; classification work
 has not disappeared.
@@ -77,6 +77,50 @@ This is structural compression of repair reasoning with actual classical
 consumers. It is not a minimal-generator theorem, arbitrary degree
 monotonicity, or an exhaustive treatment of the smaller skeleton classes.
 Coverage still uses all 633 entries and 32 rules.
+
+\section{Compatible chains replace 56 further certificates}
+
+The boundary-triangle operation extends beyond the fifteen large classes.
+A first batch replaces R011, R027, R327, R570 and R623. The already-derived
+pure-five repairs R324, R567 and R622 use those new chains with the same
+selected contractions throughout. Their former intermediate certificates
+are not re-imported. This gives 524 retained originals.
+
+Seven further batches install 51 repairs, sharing 38 retained base
+certificates. Examples are
+\[
+R160\longrightarrow R131\longrightarrow R115,
+\qquad
+R562\longrightarrow R559\longrightarrow R419.
+\]
+An arrow means that the larger repair supplies the smaller repair through
+one checked boundary-triangle operation. Every chain keeps a complete
+contracted colouring, the chosen old edges and the ordered exterior
+interface together. These are repeated applications of the same theorem,
+not independent searches for target colourings.
+
+The complete assembly now retains 473 original certificates. Four endpoint
+audits show precisely 51 additional removals from the 524-certificate
+pilot and no added originals: 56 removals from the 529-certificate stage.
+The finite cost remains visible: the seven batches contain 89 native-map
+classifications, with complete permutations, ring order and selected-edge
+checks. No new colouring table or repair scheme is introduced. Imported reference
+modules can still bundle unused declarations; the audited saving concerns
+the theorem dependencies, not every source file or compiled import.
+
+The 57-candidate domain has one retained original, R360. Along the proposed
+chain $R394\to R377\to R360$, the parent R377 admits an actual complete
+contracted field. The inherited R360 contract marks edges $6$--$16$ and
+$7$--$16$, forcing vertices 6 and 7 to have the same colour. Its new edge
+$6$--$7$ is uncontracted, so no complete child assignment exists. Lean
+checks the actual maps, ordered boundary and contradiction; the native
+contraction guard rejects the proposed child. Other contracts or operations
+on R360 are not ruled out.
+
+This is an exact boundary on the composition argument: preserving the
+selected edge list does not by itself preserve admissibility after another
+edge is introduced. The positive chains include the missing admissibility
+checks. The original certificate remains the fallback for R360.
 
 \section{Native geometry supplies a complete fan reduction}
 
@@ -117,10 +161,10 @@ The selected old interior edge is unchanged. Complete graph isomorphisms,
 reflected ordered boundaries and valid native contractions are checked;
 each larger repair descends with one whole assignment.
 
-The four one-six reference repairs remain explicit base certificates.
+The four one-six reference repairs supplied the initial base certificates.
 R024 already has the independent native proof above and is not counted
 twice. Integrating the other three pairs removes exactly R324, R567 and
-R622, giving 529 retained original certificates, or 99 fewer than the
+R622, initially giving 529 retained original certificates, or 99 fewer than the
 628-certificate assembly. Both sole-match inputs for each of these
 three configurations close in the guarded checker replay. Four complete
 endpoint audits establish the exact three-root dependency difference
@@ -235,15 +279,16 @@ spherical triangulation into that class.
 \small
 \begin{tabular}{@{}p{0.54\linewidth}p{0.38\linewidth}@{}}
 \toprule
-Quantity & Checked account, 29 October 2026 \\
+Quantity & Checked account, 30 October 2026 \\
 \midrule
 Classical coverage entries & 633, unchanged \\
-Original repair certificate dependencies & 532; 96 fewer than the earlier 628 \\
+Original repair certificate dependencies & 473; 155 fewer than the earlier 628 \\
 Classical rule labels & 32, unchanged \\
 Supplied large skeleton classes & 15 classes, 247 members \\
 Originals in those classes, before the fan replacement & 152; 95 repairs derived by the shared law \\
 Originals outside those classes, before the fan replacement & 381 \\
 Additional native fan replacement & R024; at most six actual component exchanges \\
+Further compatible chain repairs & 56 removals from 529; one candidate retained \\
 Independent discharging computations replaced & Earlier 619 shared checks retained \\
 Native strip routing & Arbitrary construction length; two native consumers \\
 Further certificate credit from routing & None \\
@@ -266,6 +311,13 @@ records fresh module replays and independent geometry at
 changed modules and audits were freshly compiled. It was not a
 from-scratch replay of every retained original certificate, and the
 frontend costs are not whole-proof speedup measurements.
+
+The
+\href{../../tools/fourcolor/classical/triangle-chain-measurements.json}{compatible-chain receipt}
+records the additional 51-root difference after the five-root pilot,
+the exact native operation checks, retained bases and R360 obstruction.
+Every pilot source and compiled object is preserved. The endpoint audits
+permit only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
 
 The separate 62-certificate P2 consumer assumes an unproved law.
 No P2 assumption is used above. This document update changes no Lean statement.

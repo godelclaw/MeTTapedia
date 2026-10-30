@@ -1,28 +1,28 @@
 # Compositional Four Colour: proof plan and current results
 
-Updated 29 October 2026. The [complete assembly](../../../lean/fourcolor-classical/MettapediaFourColor/FanDegreeComplete.lean)
-retains **633 coverage entries / 529 original repair certificates / 32 rules**.
-The same [boundary-triangle contraction-repair law](../../../lean/fourcolor-classical/MettapediaFourColor/BoundaryTriangleContractRepair.lean)
-now supplies 95 actual replacements across fifteen large skeleton classes.
-Complete endpoint audits establish the decrease from 628 to 533; native
-geometry, classification checks and retained bases remain counted in the
-[assembly receipt](../../../tools/fourcolor/classical/skeleton-degree-assembly-measurements.json).
-A separate [native fan reduction](../../../lean/fourcolor-classical/MettapediaFourColor/ReferenceFanSevenExclusion.lean)
-replaces R024, giving one further audited removal. An actual degree-seven
-hub with four consecutive degree-five neighbours supplies a planar smaller
-map with strict original-dart descent. Every complete smaller-map colouring
-reconstructs a whole original colouring through at most six physical exterior
-component exchanges. The [fan receipt](../../../tools/fourcolor/classical/native-fan7-assembly-measurements.json)
-records all four complete endpoint audits and the independent checker replay.
-The same boundary-triangle law also transports retained one-six repairs
-to pure-five fans at hub degrees seven through ten. R024 is not counted
-twice; the other three pairs replace R324, R567 and R622, leaving 529
-original certificates. The [new receipt](../../../tools/fourcolor/classical/fan-degree-contract-assembly-measurements.json)
-checks the exact native contractions, shared whole assignments, all
-sole-match inputs and four complete endpoint dependency differences.
-The four upper base certificates remain explicit. An independent
-higher-fan source strategy and degree-eleven one-six repair remain open.
-Classical coverage is retained.
+Updated 30 October 2026. The [complete assembly](../../../lean/fourcolor-classical/MettapediaFourColor/TriangleChainComplete.lean)
+retains **633 coverage entries / 473 original repair certificates / 32 rules**.
+The [boundary-triangle contraction-repair law](../../../lean/fourcolor-classical/MettapediaFourColor/BoundaryTriangleContractRepair.lean)
+accounts for 154 removals from the earlier 628-certificate assembly; the
+[native degree-seven fan](../../../lean/fourcolor-classical/MettapediaFourColor/ReferenceFanSevenExclusion.lean)
+removes one more independently. The reduction supplies a smaller planar
+map, strict original-dart descent and a whole-colouring reconstruction.
+
+The latest [chain audit](../../../tools/fourcolor/classical/triangle-chain-measurements.json)
+removes 56 originals from the 529-certificate stage. Five are in the
+preserved pilot; 51 further repairs share 38 retained original bases.
+Examples include R115 ← R131 ← R160 and R419 ← R559 ← R562.
+Each chain preserves one complete field and the same selected edges.
+The 89 native-map classifications in the new batch remain finite checks;
+no new colouring tables or repair schemes are introduced. All four complete
+endpoints lose exactly the intended dependencies and add no originals.
+
+The 57-candidate domain has one retained slot, R360. Its proposed inherited
+contract identifies both ends of an uncontracted edge, despite an actual
+complete parent field. The [native obstruction](../../../lean/fourcolor-classical/MettapediaFourColor/TriangleChainContractObstruction.lean)
+is a precise failure of that chain, not a barrier to every repair of R360.
+Independent higher-fan finishing and compact universal coverage remain
+open. The original 633-entry coverage and 32 rules are preserved.
 
 The [uniform facial construction](../../../lean/fourcolor-classical/MettapediaFourColor/FacialStripRouting.lean)
 supplies complete cyclic stars and routing of every admitted one-hole field
@@ -48,7 +48,7 @@ the earlier detailed route reports.
 ## Construction reports through 26 October 2026
 
 The following reports preserve their original counts and scopes. They are
-not the current 529-certificate accounting.
+not the current 473-certificate accounting.
 
 Updated 26 October 2026. Original complete assembly: `b99eaf006`.
 

@@ -1,24 +1,22 @@
 # Ben Goertzel proof-attempt formalization index
 
-Yang–Mills entry updated: 2026-10-30. Four Colour entry updated: 2026-10-29.
+Yang–Mills entry updated: 2026-10-30. Four Colour entry updated: 2026-10-30.
 Navier–Stokes entry updated: 2026-10-14. The P-versus-NP entry retains its earlier status.
 
-The [Four Colour overview](goertzel_4cp.pdf) now opens with the audited
-**633 coverage entries / 529 original repair certificates / 32 rules**
-assembly. One boundary-triangle contraction-repair law replaces 95 further
-original dependencies from the earlier 628-certificate assembly. A native
-degree-seven fan repair removes R024 as one further dependency, using one
-planar smaller map and at most six actual exterior component exchanges.
-Three further pure-five fans inherit retained one-six repairs through the
-same boundary-triangle law, with valid native contractions and one whole
-colouring assignment; all four complete endpoints are audited.
-A separate uniform facial construction supplies actual two-ended strip routing, with
-complete fields, component histories and two native consumers. A terminating
-strip-finishing strategy and universal coverage by a few laws remain open.
-Earlier wheel, cap, collar and branching constructions are retained in dated
-technical records. The [source](goertzel_4cp.tex) and
-[proof-plan guide](fourcolor-compositional/README.md) link the account to the
-formal statements and measured dependency audits.
+The [Four Colour overview](goertzel_4cp.pdf) opens with the audited
+**633 coverage entries / 473 original repair certificates / 32 rules**
+assembly. The boundary-triangle contraction-repair law accounts for
+154 removals from the earlier 628-certificate proof; the native degree-seven
+fan removes one more. The latest compatible chains remove 56 originals
+from the 529-certificate stage, retaining complete colouring witnesses,
+exact native maps and valid contractions. One remaining candidate, R360,
+has a precise inherited-contract obstruction and keeps its original repair.
+The [receipt](../../tools/fourcolor/classical/triangle-chain-measurements.json)
+checks all four complete endpoints. Coverage still uses the classical
+633-entry argument. Independent higher-fan finishing, ambient strip repair
+and universal coverage by a few laws remain open. The
+[source](goertzel_4cp.tex) and [proof-plan guide](fourcolor-compositional/README.md)
+connect the account to the formal statements and dependency audits.
 
 This is the living index for MeTTapedia's formal review of Ben Goertzel's proof
 attempts concerning the Four-Color Theorem, P versus NP, three-dimensional
@@ -35,7 +33,7 @@ structure fields or passed as named premises.
 
 | Route | Original proof idea | Current formal verdict | Companion |
 |---|---|---|---|
-| Four Colour, compositional programme | Open pieces, joint colouring witnesses, uniform reductions and geometric recognition | Complete classical reconstruction checked; 633 coverage entries, 529 original repair certificates and 32 rules remain. A shared boundary-triangle law replaces 95 originals across large skeleton classes and three further pure-five fan repairs using retained one-six bases; native degree-seven fan repair removes R024 independently. Exact native contractions and whole colouring assignments are retained. The degree-seven fan uses a planar smaller map, strict original-dart descent and at most six actual exterior component exchanges. Actual facial strip constructors supply two-ended hole routing at arbitrary length; independent higher-fan source selection, uniform strip finishing and universal coverage by a few laws remain open. | [current overview](goertzel_4cp.pdf), [source](goertzel_4cp.tex), [proof plan](fourcolor-compositional/README.md) |
+| Four Colour, compositional programme | Open pieces, joint colouring witnesses, uniform reductions and geometric recognition | Complete classical reconstruction checked: 633 coverage entries, 473 original repair certificates and 32 rules. A shared boundary-triangle law accounts for 154 removals from the earlier 628; native degree-seven fan repair removes one more. The latest 57-candidate domain yields 56 integrated repairs and one exact inherited-contract obstruction. Native geometry, whole witnesses and strict descent are preserved. Universal coverage by a few laws, independent higher-fan finishing and ambient strip repair remain open. | [current overview](goertzel_4cp.pdf), [source](goertzel_4cp.tex), [proof plan](fourcolor-compositional/README.md) |
 | P versus NP, v13 | An upper–lower clash in polytime-capped conditional description length on a gauge-buffered locked SAT ensemble; CD evidence normalization, an Atomic Evidence Budget, boundary mixing, and fixed-clock incompressibility oppose the self-reduction upper bound under `P = NP` | The adaptive gauge-product law and substantial mechanical scaffolding are checked. The exact faithful M4 target is nevertheless machine-checked uninhabited: D.8 message rigidity, D.31 public-syntax neutrality, D.48 opposite-phase coupling, Definition 7.4 support-wide pair neutrality, and full public observability are jointly inconsistent on a nonempty target. The route requires revision; no separation is proved. | [source](goertzel_pnp.tex), [PDF](goertzel_pnp.pdf) |
 | Navier–Stokes, SG–Cole–Hopf and stochastic-geometric repair | Stochastic viscosity, geometric depletion and one original reserve controlling complete actual histories | The original H1 adjoint bound fails in the audited shear model. Local actual evolution and conditional continuation are Lean-certified on both domains. Analytic original-resource prices retain parent, covariance, receiver and output histories. A causal component frame, finite heat-memory reserve and carried observation weight pay specified local returns while retaining their complete work. Finite spatial covariance now controls the full fourth moment and its diffusion uniformly; original resources pay all its transport on pressure-free histories at every finite amplitude. Equal entire heat-covariance observations can conceal opposite physical work, and a smaller-scale invariant sector retains the original pressure problem. Uniform-speed data show actual pressure renewal even after gradient minimization; an original planar-vorticity bound pays complete pressure histories in the invariant two-dimensional, three-component class. These physical payments and comparisons are analytic with exact checks. A fully three-dimensional symmetry class also permits positive local transfer with fixed triadic phases; internal stress raises the averaged planar vorticity maximum. A sum-free datum creates quartic pressure renewal before kinetic transfers appear; the fixed original cubic receiver has a complete finite payment. An application of Chemin–Gallagher pays the complete pressure history, including receiver renewal, for an oscillatory three-dimensional family with unbounded initial critical norm under an explicit nonlinear-defect smallness condition. The same family generates a circulating vertical mean at third order, with positive quartic return; its initial slow-source cancellation is not invariant. Existing mean enstrophy compensation retains that parent, leaving fluctuation self-stretching unpaid. Removing the small-defect condition, whole-family closure and arbitrary-data regularity remain open. | [current overview](goertzel_ns.pdf), [source](goertzel_ns.tex) |
 | Yang–Mills, Wilson/RG route | Exact integration; weak-to-strong entrance; spatial polymer clustering; observable transport and OS reconstruction | Exact normalized SU(2) blocking, strong-coupling clustering and all-flat Gaussian stiffness/source bounds. Actual Haar response identities retain every variance and derivative contact; quadratic compensation has a general positive-form trace construction. At identity, the correction coefficients have source-mass kinetic trace and normalized quadratic-reference bounds at every finite depth. A full-Haar moment identity and colour cancellation give a volume- and depth-uniform regular contribution, retaining an actual bad-profile expectation and signed local bad-factor energies. Their expectations remain unpaid; the same correction controls the two derivative-contact means. Generated curved kinetic/winding comparison, normalized current-law sources, bad-region payment and the full signed reserve remain open, followed by repeatable RG gain, original-observable spatial decay, entrance and continuum construction. Finite signed-response diagnostics remain statistically unresolved. | [current overview](goertzel_ym.pdf), [source](goertzel_ym.tex) |
