@@ -95524,3 +95524,202 @@ or general regularity theorem is obtained here.
 ~~~sh
 python3 lean/navier-stokes/labs/mixing_fine_payment.py
 ~~~
+
+
+## Shared triad phase and an infinite absolute history sum
+
+[`joint_triad_history.py`](joint_triad_history.py) checks exact Fourier,
+pressure, shared-phase and scalar-series identities for this analytic
+counterexample. It rejects an ungrouped positive history bound, rather
+than the signed JF3 reserve or NS regularity. The actual PDE and infinite
+tree arguments are not newly Lean-certified. No novelty claim is made.
+
+The distinction between integrability of a stochastic representation and
+regularity of the associated PDE solution is also developed in
+[Dascaliuc--Pham--Thomann](https://arxiv.org/abs/1910.05500v7) and
+[Dascaliuc--Pham--Thomann--Waymire](https://arxiv.org/abs/2509.10806v4).
+The calculation below uses ordinary positive viscosity and its own
+periodic NS coefficients; it does not import a fractional or
+two-dimensional stochastic-cascade theorem as a three-dimensional result.
+
+### A regular actual NS solution with interacting modes
+
+Fix `nu>0` on the normalized period-`2pi` torus. For `M>=100nu`, prescribe
+the scalar vorticity data
+
+```text
+p=(1,0), q=(1,1), k=p+q=(2,1),
+omega0=2M[cos x+cos(x+y)+cos(2x+y)],
+u0_hat(l)=i(l_y,-l_x,0)M/|l|^2, l in +/-{p,q,k}.
+```
+
+Other coefficients, including the mean, vanish. This is real, smooth,
+divergence-free three-dimensional periodic data, initially independent of
+z with zero vertical velocity. Its original norms are
+
+```text
+E0=17M^2/5, Z0=6M^2, ||curl u0||_infinity=6M.
+```
+
+Uniqueness preserves the planar subspace. The scalar vorticity solves
+`omega_t+u_h.grad omega=nu Delta omega`, so its maximum principle gives
+`||omega(t)||_infinity<=6M`. Local existence and BKM then give global
+smooth continuation. This is the ACTUAL unforced NS solution. Its curl
+and every spatial curl derivative are parallel to `e3`, hence
+`D_b=Q_b=W_f=R_fine=0` for every positive b on the whole history, including
+vorticity zeros. No Fourier truncation is evolved as the physical flow.
+
+For nonzero planar frequencies a,b the exact symmetric NS vertex is
+
+```text
+sigma(a,b)=-1/2(a cross b)(1/|a|^2-1/|b|^2),
+omega_hat_l'+nu|l|^2 omega_hat_l
+           =sum_(a+b=l) sigma(a,b)omega_hat_a omega_hat_b. (JT1)
+```
+
+The checker verifies this formula for a general planar pair and against
+the entire Leray-projected velocity source at the datum. Its canonical
+pressure has twelve nonzero modes. The vorticity source has twelve
+nonzero modes, six outside the initial support; they are all retained.
+
+### One shared phase controls all three transfers
+
+Write `a=omega_hat_p`, `b=omega_hat_q`, `c=omega_hat_k`. Both parent orders
+give this complete triad's contributions:
+
+```text
+N_p=-(3/10)c conjugate(b),
+N_q= (4/5)c conjugate(a),
+N_k=-(1/2)ab.
+```
+
+Its contributions to the derivatives of `|a|^2,|b|^2,|c|^2` are
+
+```text
+2T(-3/10,4/5,-1/2), T=Re[conjugate(a)conjugate(b)c],
+-3/10+4/5-1/2=0,
+(-3/10)/1+(4/5)/2+(-1/2)/5=0.                        (JT2)
+```
+
+The SAME T gives the enstrophy and kinetic cancellations. Each output
+separately permits positive work under an appropriate phase, but those
+three positive choices have no common witness. For fixed amplitudes the
+instantaneous joint work is a line segment parametrized by one T;
+independent magnitude bounds replace it by a box. This observation does
+not eliminate the phases from their subsequent evolution.
+
+The initial datum has `T=M^3`: p and k lose work while q gains it. These
+are contributions to the full NS equation, not a closed physical triad.
+
+### The precise absolute history observable
+
+Define nonnegative iterations from the original datum:
+
+```text
+W_l^0(t)=exp(-nu|l|^2t)|omega0_hat_l|,
+W_l^(n+1)(t)=exp(-nu|l|^2t)|omega0_hat_l|
+ +int_0^t exp(-nu|l|^2(t-s))
+            sum_(a+b=l)|sigma(a,b)|W_a^n(s)W_b^n(s)ds. (JT3)
+```
+
+The zero mode stays zero. Every finite height has finite support and
+finite integrals. JT3 sums the magnitudes of fully frequency-labelled
+Duhamel trees of height at most n. For any fixed labelled tree, all
+vertex signs and initial phases are constant in time and the heat factors
+are positive. Thus taking the magnitude of its completed time integral
+gives exactly its positive integral. Sibling exchange has ALREADY been
+used in sigma; this is not a failure to symmetrize the vertex.
+
+Initial reality implies `W_-l^n=W_l^n`. Discarding only nonnegative terms
+outside the selected triad gives a lower comparison with positive
+coefficients `3/10,4/5,1/2` and losses `nu,2nu,5nu`. It is a comparison
+for JT3, not an NS trajectory or an invariant truncation.
+
+Put `d=5nu`, `c0=3/10` and `Z_l^n=exp(dt)W_l^n`. For l=p,q,k all
+three scaled quantities dominate
+
+```text
+Y0=M,
+Y_(n+1)=M+c0 int_0^t exp(-ds)Y_n(s)^2 ds,
+q(t)=c0 M int_0^t exp(-ds)ds,
+Y_n(t)>=M sum_(j=0)^n q(t)^j.                         (JT4)
+```
+
+The last inequality follows by induction: the square of
+`sum_(j=0)^n q^j` has coefficient j+1 in degrees j<=n, and integration
+in q divides by j+1. Higher coefficients are nonnegative. All finite
+trees needed for this lower bound are included in JT3.
+
+At the original prescribed horizon `H=4/M`, use `exp(-ds)>=1-ds`:
+
+```text
+q(H)>=c0 M[H-dH^2/2]=6/5-12nu/M>=27/25>1.             (JT5)
+```
+
+Therefore `W_p^n(H),W_q^n(H),W_k^n(H)` tend to infinity. The absolute
+history sum has no finite bound even from the FULL original datum for
+this one smooth input. The actual Fourier coefficients remain bounded
+by `6M`, and the actual directional bill remains zero.
+
+For any prescribed positive horizon `H0`, choosing
+`M>=max(100nu,4/H0)` places this divergence inside that horizon. All
+initial norms remain finite and are chosen before the evolution.
+
+### Infinite moment does not require an infinite genealogy
+
+The scalar lower comparison has a binary Yule representation of rate d,
+with leaf value M and vertex factor c0/d. Its finite leaf count satisfies
+
+```text
+P[N(t)=j]=exp(-dt)(1-exp(-dt))^(j-1), j>=1.
+```
+
+This is a probability distribution on finite integers at every finite
+time. Its weighted expectation is
+
+```text
+M exp(-dt) sum_(j=0)^infinity [(c0 M/d)(1-exp(-dt))]^j.
+```
+
+The ratio is q(t), so the moment diverges by H. This is loss of
+integrability of the lower comparison. It proves no stochastic-clock
+explosion, fluid singularity or internally realized external force.
+
+### A genuinely three-dimensional regular prefix
+
+Add `delta cos z e1` to the velocity datum. The field is divergence-free
+and its Fourier support spans all three coordinates for delta nonzero.
+The original six planar coefficients are unchanged. The subset of
+frequency-labelled velocity trees using only those original leaves is
+therefore unchanged. On each such planar subtree, its root vector has
+the fixed transverse polarization, with norm equal to the scalar curl
+coefficient divided by the root frequency magnitude. The same absolute
+sub-sum still diverges at H.
+
+For the known global planar reference and the fixed H, finite-horizon
+Sobolev stability gives a sufficiently small `delta_*>0` such that
+`0<|delta|<delta_*` yields an ACTUAL smooth unforced 3D solution through
+H and slightly beyond. The reference's smooth finite-horizon bounds are
+already provided by its planar regularity. No numerical delta_* or
+global regularity of the perturbed datum is asserted. The divergence
+belongs to the absolute history observable, not that physical solution.
+
+### What must be retained in a history bound
+
+The rejected claim is a finite original-data price for the unpruned,
+original-time, termwise absolute Fourier-tree sum. This does not reject
+signed groups, conditional resummations, every branching method, the
+signed JF3 estimate, or reserves on ACTUAL compatible solution segments.
+It also does not prove divergence of every possible C-only history
+representation. A nonnegative reserve can retain signed interactions.
+
+The triad gives a concrete joint boundary constraint: marginal gain
+choices cannot all be composed with one phase. A reconstruction must
+retain that shared choice. Energy cancellation alone remains insufficient
+for arbitrary 3D regularity; critical activity can reach smaller scales
+while energy falls. The general payment of the complete observed
+reciprocal production and the original fine-history budget remain open.
+
+~~~sh
+python3 lean/navier-stokes/labs/joint_triad_history.py
+~~~

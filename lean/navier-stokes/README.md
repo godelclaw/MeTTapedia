@@ -439,6 +439,20 @@ credit. Its later-tail bound relies on the autonomous shear; reciprocal
 parent feedback is outside the proof. The result is analytic with exact
 scalar checks, not new Lean certification or arbitrary-data regularity.
 
+The [joint triad history test](labs/README.md#shared-triad-phase-and-an-infinite-absolute-history-sum)
+shows why a stronger positive-history bound is unavailable. For one smooth
+periodic datum, the sum of magnitudes of all frequency-resolved Duhamel
+trees diverges at a finite time, even after local Leray projection and
+sibling symmetrization. The actual unforced planar solution stays regular
+and has zero directional cost. A small genuinely three-dimensional
+perturbation preserves the absolute-tree obstruction while remaining
+regular through that time. The triad's three transfers share one phase;
+independent magnitude bounds allow incompatible simultaneous gains.
+This rejects the specified ungrouped majorant, while the signed JF3
+estimate and a reserve for actual compatible fluid histories remain open.
+The PDE and infinite-history arguments are analytic with exact scalar and
+Fourier checks; no new Lean theorem is claimed.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial
