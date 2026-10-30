@@ -418,6 +418,16 @@ factor is a loss of the estimate, not a proved necessary price. The result
 is analytic with exact scalar checks; it does not close the original-data
 history bound or provide a new regularity regime.
 
+The [generated-covariance test](labs/README.md#actual-parent-creation-can-reinforce-the-complete-fine-return)
+rules out a free signed cancellation at the first parent return. A single
+initial heat shell has zero covariance force at every heat age, but actual
+NS evolution generates a positive covariance contribution over the entire
+fine window. The same history passes its original vorticity maximum and
+recharges its geometric stock while kinetic energy decreases. Initial and
+generated pressure are retained. The result is an analytic finite episode
+with exact rational enclosures; it refutes no finite full-datum allowance
+and does not supply the missing arbitrary-history estimate.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial

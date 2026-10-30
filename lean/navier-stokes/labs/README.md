@@ -95077,3 +95077,230 @@ NS continuation. No new Lean theorem or novelty claim is made.
 ~~~sh
 python3 lean/navier-stokes/labs/complete_heat_source_price.py
 ~~~
+
+
+## Actual parent creation can reinforce the complete fine return
+
+[`born_covariance_return.py`](born_covariance_return.py) tests a possible
+signed improvement of CS1: that covariance born from actual parent
+creation must offset the renewed geometric cost. It does not. The
+following datum starts on one heat shell, with zero covariance force at
+every heat age. Its actual first feedback makes both the resolved and
+covariance parts of the complete fine return positive. The same unforced
+viscous history crosses its original vorticity maximum and later recharges
+both geometric stocks. This is a finite local episode, not an unforced
+singularity or a counterexample to the full-datum JF3 price.
+
+### One original shell and the actual pressure it generates
+
+On the normalized period-`2pi` torus set
+
+```text
+a=(sin y-sin z, sin z/8-3sin x, -2sin x+sin y/8),
+v=N(a), a2=DN(a)[v], N(u)=-P_sol div(u tensor u).
+```
+
+Every original mode has squared frequency one, every first-parent mode
+has squared frequency two, and the complete next return has squared
+frequencies one, three and five. All outputs remain. The canonical
+initial pressure and its derivative in the nonlinear direction are
+
+```text
+p0=-3cos x cos y+2cos x cos z+cos y cos z/64,
+p1=-cos x cos y cos z/4-cos x sin y sin z/12
+          +95sin x cos y sin z/48+125sin x sin y cos z/96. (BC1)
+```
+
+The script checks `a2=-(a.grad)v-(v.grad)a-grad p1` against the full
+projected tangent. This example has nonzero initial pressure; the
+pressure-free cyclic formula does not apply. No future Fourier closure
+or independent surrounding force is assumed.
+
+The original vorticity is
+
+```text
+omega_a=((cos y-cos z)/8, 2cos x-cos z, -3cos x-cos y).
+```
+
+Its global maximum is exactly `b0=sqrt(401)/4`. More generally, replacing
+both `1/8` coefficients by real d gives the exact squared maximum
+`25+4d^2`. With `X=cos x,Y=cos y,Z=cos z`, squared curl is a convex
+quadratic form on the cube. The eight vertex gaps below its proposed
+maximum are `0`, `8+4d^2`, `12+4d^2`, and `20`, each twice.
+The checker also verifies the full polynomial certificate: add
+`13(1-X^2)+(1+d^2)(2-Y^2-Z^2)` to the vertex gaps weighted by
+`prod_j(1+sign_j X_j)/8`. This equals the gap everywhere on the cube.
+The maximum is attained at `p=(pi,pi,0)`.
+
+At that point,
+
+```text
+omega_a(p)=(-1/4,-3,4), curl v(p)=(-1,-1/4,-1/8),
+omega_a(p).curl v(p)=1/2.
+```
+
+Thus the actual unforced solution starting at `u0=Aa` has
+
+```text
+partial_t |omega(p,t)|^2 at t=0
+             =A^2(A-401nu/8).                        (BC2)
+```
+
+For `A>401nu/8`, continuity gives vorticity strictly above the ORIGINAL
+global maximum `A b0` on a positive short interval. The threshold is
+fixed once from the datum. Direction is not frozen: its initial squared
+turning rate is `27413A^2/643204`.
+
+### Initial heat commutation does not persist under evolution
+
+Use unit heat age `rho`, `H_rho=exp(rho Delta)`, `z=exp(-rho)`, and the
+fixed threshold b0. At the original datum,
+
+```text
+H_rho N(a)=N(H_rho a)=z^2 v,
+chi_rho(a)=H_rho curl N(a)-curl N(H_rho a)=0.          (BC3)
+```
+
+The nonzero Gaussian covariance tensor itself need not vanish; BC3 says
+its force has zero curl here. Along the actual nonlinear tangent v,
+
+```text
+Dchi_rho(a)[v]=H_rho curl a2-z^3 curl a2.             (BC4)
+```
+
+The first term retains the actual output frequencies. The other is the
+derivative of `N(H_rho a)` with the same heated parent `H_rho v`.
+The squared-frequency-three branch cancels in BC4, but remains in the
+complete and resolved returns. It has not been removed from the fluid.
+
+On each range, either all positive heat ages or `0<=rho<=log2`, let
+r_full be the integral of `DQ_(b0)(curl H_rho u)[H_rho curl N(u)]`.
+Define r_res using `curl N(H_rho u)` and let `r_cov=r_full-r_res`.
+All three first returns vanish at a. The common half-translation makes
+the initial field odd, its source even, and every weighted first
+variation odd. Define their first-feedback coefficients by
+
+```text
+K_* = Dr_*(a)[v].
+```
+
+The coefficients retain their indicated integration range. Exact outward
+enclosures are:
+
+| Contribution | All heat ages | Fine window `0<=rho<=log2` |
+| --- | --- | --- |
+| Full | `3/4 < K < 5/4` | `3/4 < K < 6/5` |
+| Resolved | `7/10 < K < 6/5` | `7/10 < K < 11/10` |
+| Covariance | `1/25 < K < 7/100` | `1/25 < K < 3/40` |
+
+In particular the covariance reinforces, rather than cancels, the
+positive resolved feedback over the **entire** fine window.
+For the physical solution U_A and heat operator `exp(nu s Delta)`,
+with original `b=A b0` and original fine cutoff `log2/nu`,
+
+```text
+R_cov(0)=0,
+partial_t R_cov(0)=A^(10/3)K_cov/nu>0.                (BC5)
+```
+
+The full and resolved derivatives have the same scaling and are positive
+too. Viscosity has not been set to zero: `Delta a=-a`, and every return
+vanishes on the whole ray through a for each fixed regularizer. Its
+derivative in that initial viscous direction is therefore zero. Local
+smooth existence and functional continuity transfer BC2 and BC5 to the
+same actual unforced prefix.
+
+### Exact integration retains the finite denominator
+
+Write `w=H_rho curl a`, `e=H_rho curl v`, `h=H_rho curl a2`,
+`d=b0^2+|w|^2`, and `C_j=w cross partial_j w`.
+For the full coefficient use FF4, including every denominator derivative.
+The initial integrated first variation is zero, so its Q coefficient is
+`(2/3)D_b^(-1/3)` times the full second variation of D_b.
+
+For covariance set `q=H_rho curl a2-z^3 curl a2`. Because chi initially
+vanishes, no Hessian term is left in its coefficient. The D variation is
+
+```text
+integral [2sum_j C_j.(q cross partial_j w+w cross partial_j q)/d
+                  -2(w.q)sum_j |C_j|^2/d^2].          (BC6)
+```
+
+The resolved coefficient is the exact difference of full and covariance.
+This subtraction uses the same w, threshold and parents, with no separate
+optimization of phases. A separate bilinear variation calculation gives
+the same complete numerators.
+
+Centering `|curl a|^2` about `b0^2/2` bounds the reciprocal-series ratio
+by `1/3` for every heat age. All three denominator powers are retained
+through degree 16, with their complete positive binomial tails. Exact
+spatial Fourier moments give rational polynomials. The substitution
+`z=t^3` gives an integrable weight `2t^7`; Bernstein bounds on 256
+rational intervals enclose the signed polynomials and cube-root factor.
+The fine endpoint `t=2^(-1/3)` is enclosed by rational cube-root bounds,
+and its partial interval is included with outward weights. No spatial
+sample, floating-point sign or rounded endpoint proves the table.
+
+### The complete physical stock drains and then recharges
+
+For clarity, positive R is a nonlinear source, not the entire stock
+derivative. The initial stocks actually decrease because their first
+returns vanish while physical diffusion is nonzero.
+
+Let W and W_f denote the complete and fine unit-clock stocks. Normalize
+the actual solution by `U_A(t)=A u(tau)`, `tau=A t`, `epsilon=nu/A`.
+Then `u_tau=N(u)+epsilon Delta u` and
+
+```text
+W'=-epsilon Q+r_full,all,
+W_f'=epsilon(Q_(log2)-Q)+r_full,fine.
+```
+
+At a, `Q<4`: `D_b<=Pal`, `Pal=481/64`, and `(481/64)^2<64`.
+The coefficient bounds give derivative margin
+`16K-4>8` and value margin `128K-16*4>32`. Consequently there is a
+finite fixed `Re_*` such that for every `A/nu>=Re_*`, at the actual time
+`T=16nu/A^2`,
+
+```text
+V'(T)>4A^(4/3),             V_f'(T)>4A^(4/3),
+V(T)-V(0)>16nu A^(-2/3),    V_f(T)-V_f(0)>16nu A^(-2/3),
+R_cov,fine(T)>(8/25)A^(4/3).                          (BC7)
+```
+
+The same history has genuine growth. The complete source energy is
+`||N(a)||_2^2=847/256`; initial E,Z,Pal all equal `481/64`. Actual
+energy and enstrophy identities give, as `nu/A` tends to zero,
+
+```text
+Z(T)-Z(0)=(1213/2)nu^2+O(nu^3/A),
+Z'(T)=nu A^2[2907/32+O(nu/A)],
+E(0)-E(T)=(481/2)nu^2+O(nu^3/A),
+|omega(p,T)|^2-(A b0)^2=16nu A+O(nu^2).              (BC8)
+```
+
+Uniform local Sobolev bounds for `0<epsilon<=1`, followed by the equation
+in lower Sobolev spaces, give the required uniform Taylor remainders.
+Near a the angular cost has a positive lower bound proportional to
+`exp(-4rho)`, and the functional derivatives have integrable heat tails.
+These justify the stock expansions on the common actual local interval.
+Enlarging the fixed Re_* preserves all strict margins. No numerical
+value for Re_* or certified numerical lifespan is asserted.
+
+This is a first post-threshold episode, not arbitrarily large relative
+amplification or indefinite renewal. Physical viscosity still dissipates
+kinetic energy. The Gaussian filter is auxiliary; it is not the full
+advected stochastic Lagrangian representation. Positive covariance work
+here is internal nonlinear feedback, not injected random forcing.
+
+The result rejects a free favorable sign even for covariance newly
+revealed from an initially commuting heat shell. It leaves CS1, the
+original-data reserve and every finite full-datum allowance available.
+JF3 still needs an accumulated signed history price, with generated
+parents and changing geometry retained. The local PDE and functional
+arguments are analytic; the checker certifies the algebra and rational
+enclosures, not new Lean theorems or arbitrary-data regularity.
+
+~~~sh
+python3 lean/navier-stokes/labs/born_covariance_return.py
+~~~
