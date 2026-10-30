@@ -30,7 +30,7 @@ first jet. All normalized history kernels are retained. The auxiliary
 `4/3` form belongs to the existing divergence equation, not to the action.
 
 The source here has zero compensating history shift. Bounds for nonzero
-history shifts, selected-current sources, a spatial norm of the solved
+history shifts, a spatial norm of the solved
 correction, curved or winding-background correction forms, and the actual
 integrated signed reserve remain separate obligations. No running-coupling
 or repeated nonlinear integration theorem follows from this origin bound.
@@ -514,7 +514,8 @@ theorem actual_score_second_weighted {a η : ℝ} (ha : 0≤a) (hη : 0≤η)
       simp_rw [hz,abs_zero,mul_zero,Finset.sum_const_zero]
       positivity
 
-private lemma force_energy_bound {β p r k f D : ℝ} (hβ : 0<β) (hp : 0≤p) (hr : 0≤r)
+/-- A colour force balance gives the energy bound for the same chosen coefficients. -/
+lemma force_energy_bound {β p r k f D : ℝ} (hβ : 0<β) (hp : 0≤p) (hr : 0≤r)
     (hk : β*r≤k) (hf : k= -(1/2:ℝ)*f) (hb : f^2≤4*β^2*D^2*p*r) :
     r≤D^2*p :=by
   have hk0:=mul_nonneg hβ.le hr

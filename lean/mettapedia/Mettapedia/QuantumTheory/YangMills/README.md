@@ -4076,8 +4076,33 @@ coefficients cancel the full bilinear quadratic score jet and have zero
 correction value and first jet. For `alpha<=8`, the coefficient is at most
 `(288*a/Gamma)^2`. The original linear score stays explicit. The spatial
 forcing estimate is not a spatial norm of the solved correction. Nonzero
-history shifts, selected-current sources, curved or winding correction
+history shifts, spatial correction norms, curved or winding correction
 forms, full-law remainder moments and the signed reserve remain open.
+
+[WilsonCurrentScoreForcing.lean](WilsonCurrentScoreForcing.lean) proves the
+corresponding kinetic bound for actual selected-current scores with zero
+complementary shift. The coarsest coordinate score depends on only the first
+two root layers, exactly at every configuration and background. The full
+normalized history law stays unchanged. For every flat background,
+`prefix_kinetic_gap` bounds their mass by `N*P`, where
+`N=(2*Gamma+8/9)/Gamma^2` and `P` is the complete kinetic row form.
+
+For `4<=alpha<=8`, `beta>=1` and frames bounded by `a>=0`, chosen before
+volume and finite depth, `selected_score_second_kinetic_sq` gives
+`abs(D2 score(0)[B,C])^2 <= (134*beta*factorThirdBudget*a*N)^2*P_S(B)*P_S(C)`.
+Here the reference is the identity, the selected set is any set of coarsest
+roots, `P_S(B)=P(complementL S B)`, and `factorThirdBudget` is the existing
+explicit normalized-kernel third-jet constant. The genuine variable-retained
+kernel is included. Each history root enters at most 67 factors.
+`bounded_current_score_normalForm` chooses coefficients with
+`P_S(axis_c(C_c B)) <= (67*factorThirdBudget*a*N)^2*P_S(B)`, cancels the full
+bilinear quadratic score jet, has zero correction value and first jet, and
+preserves zero corrected-score mean under the actual complementary Haar law.
+The same coefficients can be inserted in `current_corrected_signed_hessian`,
+which retains both derivative contacts and the full corrected second moment.
+These origin bounds do not estimate those full-law terms, a spatial inverse
+norm, nonzero history shifts or curved-background corrections. The actual
+kinetic-relative source constant and positive signed reserve remain open.
 
 The reproducible [Haar response diagnostic](../../../../../tools/yang-mills/averaged_haar_reserve.py)
 and its [raw samples and estimates](../../../../../tools/yang-mills/averaged_haar_reserve_results.json)
