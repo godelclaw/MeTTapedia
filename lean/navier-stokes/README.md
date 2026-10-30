@@ -431,6 +431,17 @@ so this test does not refute an original-threshold history allowance.
 The analytic estimate retains full pressure and every source mode; it
 neither pays the current H4 norm nor establishes a signed history bound.
 
+The [fixed-output estimate](labs/README.md#fixed-output-return-and-an-original-coefficient-horizon-reserve)
+controls the entire low-band source component on both R3 and T3 by
+`C_D[E0^(7/6)+b^(-1/3)E0^(4/3)(1+log(1+(log2)Z/E0))]/nu`.
+Its constants use original energy and threshold; current enstrophy enters
+only logarithmically. A weighted score identity avoids an extra whole-space
+L1-vorticity assumption. An original-coefficient horizon discount absorbs
+this component into the existing geometric reserve, including all regenerated
+parents. The high-output signed return remains unpaid and retains the full
+NS source on invariant high-frequency subspaces. These estimates are analytic,
+with exact source and scalar checks; they supply no general critical gain.
+
 The [generated-covariance test](labs/README.md#actual-parent-creation-can-reinforce-the-complete-fine-return)
 rules out a free signed cancellation at the first parent return. A single
 initial heat shell has zero covariance force at every heat age, but actual

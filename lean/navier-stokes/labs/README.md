@@ -97409,3 +97409,326 @@ Lean-certified. No new declaration or axiom is introduced.
 ~~~sh
 python3 lean/navier-stokes/labs/score_geometric_source.py
 ~~~
+
+
+## Fixed-output return and an original-coefficient horizon reserve
+
+The [exact checker](low_output_geometric_price.py) accompanies an analytic
+component estimate for the complete geometric heat return. It applies to
+actual unforced NS histories at every amplitude, with arbitrary generated
+parents. The remaining short-wavelength signed history is open; the
+weighted-score, kernel and evolution estimates are not newly Lean-certified.
+
+### Actual source, fixed filter and original constants
+
+Work on R3 with the admissible smooth finite-energy Sobolev prefixes, or
+on the normalized meanzero period2pi torus. Fix an original datum u0 and nu,H,b>0 with
+b>=||curl u0||infinity, E0=||u0||2^2>0 and Z0=||curl u0||2^2>0. The zero
+case is stationary. Every constant below precedes every same-datum prefix
+and every time in it, t<=H. No future Sobolev maximum or lifespan enters.
+Let ell0=log2, sigma=ell0/nu, H_s=exp(nu s Delta), N(u)=-P_sol div(u tensor u).
+At any current field u on a prefix, retain E<=E0 and Z=||curl u||2^2, and put
+
+```text
+w_s=curl H_su, eta_s=H_s curl N(u),
+eta_lo,s=chi(-Delta)eta_s, eta_hi,s=(I-chi(-Delta))eta_s.
+```
+
+Here chi is fixed smooth,0<=chi<=1, chi(t)=1 for t<=4 and0 for t>=5.
+On the fixed torus this is exactly the |k|<=2 source-output cutoff.
+On R3 the thin transition is retained. It never depends on the future.
+
+The observer w_s is unfiltered. Only the output of the full physical
+source is split. All parent wavevectors, phases, pressure projection and
+newly generated modes remain. N(H_sigma u) is never substituted for N(u).
+Linearity of the Frechet derivative gives exactly
+
+```text
+R_fine=R_lo+R_hi,
+R_lo/hi=int_0^sigma DQ_b(w_s)[eta_lo/hi,s]ds.        (LO1)
+```
+
+At D=0 the C1 derivative is zero and this additivity still holds.
+
+### A weighted score on either domain
+
+For any smooth w and eta, let r=sqrt(b^2+|w|^2),
+
+```text
+D=int sum|w cross partial_j w|^2/r^2, Q=D^(2/3),
+W=||w||2, P=||grad w||2^2, T=||Delta w||2, G=||grad eta||2.
+```
+
+Choose a smooth nonnegative envelope phi>=|eta|, with phi,Delta phi inL2,
+phi inL4 and phi grad phi inL2. These hypotheses will be produced from
+actual current kinetic energy; no original vorticity L1 assumption.
+
+The componentwise arctan identity, now with the weight phi^2, gives
+
+```text
+int phi^2|grad w|^2/r^2
+<=(pi sqrt3)/(2b)[T||phi||4^2+2sqrt(P)||phi grad phi||2]. (LO2)
+```
+
+Indeed for component i the integrated right side before Cauchy is
+
+```text
+-(1/b)int[phi^2 Delta w_i+2phi grad phi.grad w_i]atan(w_i/b).
+```
+
+Use the bound pi/2 and sum the three components. The vector denominator
+is larger than each component denominator. No zero layer is excluded.
+
+Write a_b=Delta r-(w/r).Delta w>=0. Since r-b<=|w|,
+
+```text
+int a_b phi
+ =int(r-b)Delta phi-int phi(w/r).Delta w
+ <=W||Delta phi||2+T||phi||2.                        (LO3)
+```
+
+On R3, use spatial cutoffs and L2 pairing to justify the integrations;
+all boundary terms tend to0. Positivity gives the finite weighted a_b
+integral. Neither a_b nor Delta w must be globally L1.
+
+The exact D=P-int|grad r|^2-b^2int|grad w|^2/r^2 gives
+
+```text
+|DD[eta]|<=4sqrt(P)G+6T||phi||2+4W||Delta phi||2.     (LO4)
+```
+
+In detail the radial variation is bounded by
+2int(|Delta w|+a_b)|eta|; the threshold variation contributes
+2sqrt(P)G+2int a_b|eta|. Add the full P variation and use LO3.
+
+The gradient-only contribution to DD is <=2sqrt(D)G. The value part V
+therefore has the two bounds
+
+```text
+|V|<=min{2sqrt(D)S,K},
+S=sqrt(2pi/b)*A^(1/2),
+A=sqrt3[T||phi||4^2+2sqrt(P)||phi grad phi||2],
+K=6sqrt(P)G+6T||phi||2+4W||Delta phi||2.            (LO5)
+```
+
+The first uses LO2; the second subtracts the gradient term from LO4
+and uses D<=P. Interpolating them as in SS6 gives
+
+```text
+|DQ(w)[eta]|<=(4/3)P^(1/6)G+(4/3)(pi/b)^(1/3)(A K)^(1/3). (LO6)
+```
+
+At D=0 use the zero derivative of the norm power4/3, not division byD.
+
+### An envelope for the complete internally generated source
+
+Curl eliminates the Leray gradient exactly:
+
+```text
+curl N(u)=-curl div(u tensor u).
+```
+
+This does not remove pressure from the evolution of u or its parents.
+For rho=nu s in[0,ell0], eta_lo is a convolution of u tensor u with
+the full tensor kernel of -curl div exp(rho Delta)chi(-Delta). Its Fourier
+symbol is smooth and compactly supported, uniformly for this fixed heat
+interval. Every spatial derivative of the kernel is uniformly Schwartz.
+For K(x)=(1+|x|^2)^(-4), the sum of the tensor kernel magnitudes is
+therefore dominated by C_chi K. The finite C_chi is a bound on this
+explicit fixed kernel over rho in[0,log2], independent of the fluid.
+This supplies the positive smooth envelope
+
+```text
+phi=C_chi K*|u|^2 >=|eta_lo,s|.                     (LO7)
+```
+
+K and its derivatives have every Lp norm used below. Periodization gives
+the same positive bound on normalized T3. Chi is chosen once, not fitted
+to the evolving spectrum. One explicit smooth choice uses
+chi(t)=theta(5-t)/[theta(5-t)+theta(t-4)], with
+theta(q)=exp(-1/q) for q>0 and0 otherwise.
+Young's convolution inequality and heat-kernel derivative norms give,
+with one finite domain constant independent of u and its future,
+
+```text
+G_s,||phi||2,||Delta phi||2<=C_D E0,
+||phi||4^2,||phi grad phi||2<=C_D E0^2.              (LO8)
+```
+
+All norms in LO2--LO3 are therefore legitimate on R3 as well as T3.
+The envelope depends on the current field, but its norm bounds use only
+E0. It is an auxiliary bound, not a new evolving reserve: no derivative
+of phi along physical time is being discarded.
+
+LO6 consequently implies
+
+```text
+|DQ_b(w_s)[eta_lo,s]|
+<=C_D E0[P_s^(1/6)+b^(-1/3)(T_s+sqrt(P_s)+W_s)^(2/3)]. (LO9)
+```
+
+Every source mode is retained; this bounds all high-parent interactions
+that output into this fixed smooth observation.
+
+### A logarithmic enstrophy price
+
+Standard L2 heat multipliers yield for rho>0
+
+```text
+W_s<=sqrt(E0)rho^(-1/2), sqrt(P_s)<=sqrt(E0)rho^(-1),
+T_s<=min{sqrt(Z)rho^(-1),sqrt(E0)rho^(-3/2)}.        (LO10)
+```
+
+Constants can be chosen universal with the usual Fourier convention.
+The estimates are valid at every supplied smooth field, not a future cap.
+For x=ell0 Z/E0, direct integration gives
+
+```text
+int_0^ell0 min{Z^(1/3)rho^(-2/3),E0^(1/3)rho^(-1)}drho
+=E0^(1/3)*[3x^(1/3) if x<=1; 3+logx if x>=1]
+<=E0^(1/3)[3+log(1+x)].                            (LO11)
+```
+
+If Z=0 the integral is0. The other terms have exponents -1/3,-2/3 and
+-1/3 and integrate without current derivatives. Thus, for one domain
+constant C_D fixed before the fluid and its future,
+
+```text
+R_lo,abs:=int_0^sigma |DQ(w_s)[eta_lo,s]|ds
+<=C_D/nu[E0^(7/6)+b^(-1/3)E0^(4/3)
+                        (1+log(1+ell0 Z/E0))].     (LO12)
+```
+
+The finite constants absorb powers of the fixed ell0 and numerical heat
+bounds. Enlarge C_D once and set
+
+```text
+a0=C_D/nu[E0^(7/6)+b^(-1/3)E0^(4/3)],
+a1=C_D/nu b^(-1/3)E0^(4/3).
+```
+
+Then LO12 is <=a0+a1log(1+ell0 Z/E0). The bound uses no palinstrophy or
+H4 cap, no L1-vorticity assumption, and no smallness or phase restriction.
+This is a supplied-field logarithmic bound whose constants are original.
+It is not a uniform original cap on its physical-time integral by itself.
+
+The same estimate also holds for the Gaussian source filter H_sigma.
+There one can use phi=(324/ell0)G_(4ell0)*|u|^2. The factor324 covers
+all18 curl-div terms, a second-derivative Gaussian bound6/t and the
+comparison G_(2t)<=3G_(4ell0) for ell0<=t<=2ell0. On T3 this version
+also has Y_s<=324E0 exp(-rho), G_s<=128E0 exp(-rho), since
+sum|k|^2 2^(-|k|^2)<=324 and
+sum|k|^6 4^(-|k|^2)<=889000/81<128^2. The compact-output filter above
+removes the entire fixed low band rather than merely attenuating it.
+
+### Absorption along every actual prefix
+
+The existing actual reserve satisfies
+
+```text
+S=W_f+B_sigma(E,H-t)>=0, S'+Q<=R_fine,
+q(t)=int_0^t Q>=0, S(0)<=Kstart.
+```
+
+With beta=4b and gamma=2C1nu^(-1/3), DA2 gives
+
+```text
+ell(t)=log(1+Z/Z0)<=log2+beta H+gamma q(t).
+```
+
+The elementary inequality1+a z<=(1+a)(1+z) gives
+
+```text
+log(1+ell0 Z/E0)<=log(1+ell0 Z0/E0)+ell.
+```
+
+All constants
+
+```text
+c0=a0+a1[log(1+ell0 Z0/E0)+log2+beta H],
+lambda=a1 gamma
+```
+
+are finite original data/viscosity/horizon numbers. Since R_lo<=R_lo,abs,
+
+```text
+X=S+q>=0 satisfies
+X'<=R_hi+c0+lambda q<=R_hi+c0+lambda X.             (LO13)
+```
+
+Hence the nonnegative whole-horizon account
+
+```text
+Xhat(t)=exp(-lambda t)X(t)
+         +c0[exp(-lambda t)-exp(-lambda H)]/lambda
+```
+
+satisfies
+
+```text
+Xhat'<=exp(-lambda t)R_hi.                         (LO14)
+```
+
+Use the continuous c0(H-t) limit if lambda=0. The same original H,b,
+energy cap and already-spent q are carried through every segment. No
+new original allowance is granted after parent regeneration or gluing.
+This absorbs the entire displayed low-output component along arbitrary
+actual histories. The signed high-output integral remains unpaid.
+
+For example, an original B bounding every discounted high prefix would
+give q<=exp(lambda H)[Kstart+c0(1-exp(-lambda H))/lambda+B].
+Alternatively the old LJF form need only be proved for R_hi:
+
+```text
+int_0^t R_hi<=B+kappa int_0^t A_b[1+ell].            (LO15)
+```
+
+Using the accepted M=int A_b upper bound and L0=1+log2+beta H gives
+
+```text
+q<=Qcap=[Kstart+B+c0H+kappa L0M]
+                          exp(lambda H+kappa gamma M),
+Z<=Z0exp(beta H+gamma Qcap).                       (LO16)
+```
+
+This cap is conditional on the still-open high-output price. Gronwall uses
+prefix bounds directly; one does not subtract upper bounds to infer a
+pointwise physical inequality. The bank B is used only once. LO15 is
+sufficient; necessity or equivalence to the full-source LJF is not claimed.
+Signed low/high cancellation remains available to a stronger joint estimate.
+
+### The high-frequency obstruction remains
+
+The split absorbs the entire fixed low-band source component, including
+outputs created repeatedly by arbitrary changing hidden parents. It
+does not pay all shrinking output scales by relabeling them.
+
+On the invariant fixedT3 subspace u_N(t,x)=N v(N^2t,Nx), N>=3, every
+nonzero source mode is a multiple of N and hence has |k|^2>=9. Thus
+
+```text
+eta_lo=0, eta_hi=eta exactly on that actual NS subspace.
+```
+
+In particular, N=4 is obtained by applying u=2v(2x,4t) twice.
+The residual keeps the entire uncontrolled source, not an easier closed
+model. No ordering of signed source work follows from multiplier sizes.
+For the Gaussian variant only, the low source norm is at most2^(-N^2)
+times the full source norm in any fixed Sobolev space.
+
+Taking the compact cutoff radius to infinity is not justified: the
+second-derivative source kernel scales as K^5 times its unit-scale
+profile, and the envelope constants diverge. No uniform limit or sum
+over all cutoffs follows from LO12. A shrinking-scale physical gain is
+still required; this fixed-output estimate does not supply it.
+
+The missing input remains an original-data high-output signed renewal
+bound, or an equivalent physical estimate. The component bound above
+does not establish that arbitrary-data estimate.
+No forced flow or singular solution is constructed. The weighted score,
+heat-kernel, evolution and Gronwall arguments remain analytic; exact
+checks cover local identities, finite source splits, scalars and powers.
+
+~~~sh
+python3 lean/navier-stokes/labs/low_output_geometric_price.py
+~~~
