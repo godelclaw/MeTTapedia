@@ -469,6 +469,18 @@ while its finite first burst is covered by the original allowance. The
 new estimates and PDE limits are analytic with exact checks, not new Lean
 declarations or a proof of arbitrary-data regularity.
 
+The [material-return test](labs/README.md#opposing-material-returns-after-large-amplification)
+now reaches arbitrarily large finite amplification ratios in actual
+periodic unforced3D histories with valid original thresholds. Over one
+heat subinterval, the nonlinear material-birth contribution is negative
+while the complete joint return is positive. A Gaussian thin-layer
+calculation gives strict sign margins, transferred to positive viscosity
+and reciprocal3D perturbations by finite-time stability. The argument
+is analytic with exact coefficient and pressure checks, not Lean-certified.
+The perturbation may be very small and the original resources grow across
+the family. No whole-fine or arbitrary-history payment follows; favorable
+birth work alone cannot replace control of the remaining angular response.
+
 The [generated-covariance test](labs/README.md#actual-parent-creation-can-reinforce-the-complete-fine-return)
 rules out a free signed cancellation at the first parent return. A single
 initial heat shell has zero covariance force at every heat age, but actual

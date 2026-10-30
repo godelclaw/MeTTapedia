@@ -98461,3 +98461,359 @@ actual first-birth analysis keep precisely that unpaid implication visible.
 ~~~sh
 python3 lean/navier-stokes/labs/active_direction_birth.py
 ~~~
+
+
+## Opposing material returns after large amplification
+
+The [exact checker](large_record_material_return.py) accompanies the
+following analytic sign test of the active angular reserve. It is a
+finite-history result for actual periodic unforced positive-viscosity NS,
+including a genuinely3D perturbation with reciprocal parent feedback.
+It is not an arbitrary-data payment. Gaussian remainders, thin-layer
+limits and finite-time PDE stability below are analytic, not newly
+Lean-certified. Numerical quadrature is not used to establish the signs.
+
+For every prescribed finite amplification ratio R>2, viscosity nu>0 and
+horizon H>0, there are smooth periodic divergence-free initial data,
+their exact original threshold b=||curl u0||infinity, a positive physical
+time t_*<H and a finite auxiliary heat interval inside the fixed fine
+window, such that at the actual attained state
+
+```text
+||curl u(t_*)||infinity>R b,
+material threshold-birth return over that interval <0,
+complete joint nonlinear return over the SAME interval >0.   (MR1)
+```
+
+The remaining angular contribution is therefore positive and larger
+than the favorable birth contribution. These signs concern that heat
+subinterval. They do not determine the entire fine return, its physical
+time integral, or an unbounded sequence of renewals.
+
+### Material birth must exclude a transport artifact
+
+Keep AB1--AB4 and the original b. At one auxiliary heat age put
+v=H_su, w=curl v, B=grad v, eta=H_s curl N(u),
+chi=eta-curl N(v), and m=Bw+chi=eta+(v.grad)w. The last expression is
+the nonlinear material source; viscosity is accounted for separately
+by the heat-age balance. With d_j=partial_j w,
+
+```text
+(partial_t+v.grad)d_j=partial_j m
+                          -sum_k(partial_j v_k)d_k
+```
+
+for the nonlinear variation. Thus the full angular variation, after
+integrating spatial transport to0, retains both this gradient commutator
+and the three terms in AB3. Define h=sum_j|xi cross d_j|^2 and
+
+```text
+Bmat_s=(4/3)Dact(w)^(-1/3)
+                  int zeta(f/b)zeta'(f/b)(xi.m)h/b,
+R_s=DQact(w)[eta], Amat_s=R_s-Bmat_s.               (MR2)
+```
+
+Use0 at Dact=0, as justified by the norm-power bound. Bmat is the
+threshold-birth part and Amat contains all remaining angular work.
+One cannot assign the raw selector derivative from -(v.grad)w an
+independent birth bill while forgetting the gradient commutator.
+Nor does this material split commute with an arbitrary output filter.
+Below the entire source is placed above the fixed cutoff by a covering;
+no unproved filtered material identity is used.
+
+### A reference history with an exact Gaussian forecast
+
+Use the normalized period2pi torus and the reference
+
+```text
+v^0(T,x,y,z)=(sin y,0,sin(x-T sin y)), b0=sqrt2.     (MR3)
+```
+
+This is an exact unforced EULER history, not a positive-viscosity solution.
+Its pressure is0 and its actual nonlinear tangent is partial_T v^0.
+Its energy is1, its vorticity maximum is sqrt(T^2+2), and its initial
+maximum is b0. The viscous and3D transfers are proved below; the reference
+is not silently identified with those physical solutions.
+
+Suppress the unused third spatial coordinate in this calculation; z below
+denotes rescaled heat age. Temporarily write H_rho=exp(rho Delta), separating
+rho from the physical heat time s=rho/nu. The vertical complex amplitude of H_rho v^0 is
+
+```text
+g(T,rho,y)=exp(-rho) E exp[-iT sin(y+sqrt(2rho)G)],
+G a standard real Gaussian.                         (MR4)
+```
+
+The horizontal parent is exp(-rho)sin y. Let z=rho T^2, c=cos y,
+s_y=sin y and R_z=exp(-z c^2). On every fixed0<=z<=Z, Gaussian Taylor
+moments give, in any fixed spatial derivative order,
+
+```text
+exp(iT sin y+rho)g
+ =R_z[1+(i/T)sin y(z-2z^2 cos(y)^2)+O_Z(T^(-2))].   (MR5)
+```
+
+The remainders and the parameter derivatives used below are controlled
+by finite Gaussian moments. One can take further terms before spatial
+differentiation; an uncontrolled little-o remainder is never differentiated.
+
+In particular let g_N be the same heat amplitude for
+-i sin y exp(-iT sin y), the exact scalar nonlinear source. The scalar
+material source is g_N+i exp(-rho)sin y*g. The PARENT heat factor must be
+retained. With psi=sin y(z-2z^2 c^2), its conjugated expansion is
+
+```text
+exp(iT sin y+rho)[g_N+i exp(-rho)sin y*g]
+ =-2z c^2 R_z/T
+  +i R_z sin y(-8z^2 c^2+4z^3 c^4)/T^2+O_Z(T^(-3)). (MR6)
+```
+
+Here g_N and g both contain exp(-rho); moving this common factor to the
+left changes no displayed term. These coefficients can instead be
+computed directly from D=T[sin(y+sqrt(2z)G/T)-sin y] and
+-i E[D exp(-iD)]/T, with the parent heat correction included.
+
+### The controlled thin-layer limit
+
+Take the physical derivatives before any change of phase in the spatial
+integral. For fixed y, shifting x by arg g is an exact translation of
+the full periodic integral, not a change in the fluid or its gradients.
+Near each of the two phase layers theta=pi/2 or3pi/2, put
+q=T(theta-pi/2), ell=q+2z sin y and r=R_z ell. The leading vorticity,
+largest spatial derivative and nonlinear material source are
+
+```text
+w=(c r,0,-c)+lower-order terms,
+partial_y w_1=-R_z T^2 c^2+lower-order terms,
+m_1=(R_z c/T)[(1-2z c^2)ell
+                         +(2z-6z^2 c^2)sin y]+O_Z(T^(-2)). (MR7)
+```
+
+The heated-parent correction in MR6 changes the second term of m_1.
+It is odd in r after contraction with w and vanishes only after the
+joint spatial integral. Discarding it before deriving the source would
+be an incorrect reconstruction.
+
+Define for0<=c<=1
+
+```text
+I(c)=int_R zeta(c sqrt(1+r^2)/sqrt2)^2/(1+r^2)dr,
+j(c)=(c^4/2)int_R zeta(c sqrt(1+r^2)/sqrt2)^2
+                                      (r^2-1)/(1+r^2)^2 dr,
+D(z)=(1/(2pi^2))int_0^(2pi) cos(y)^4 I(|cos y|)exp(-z cos(y)^2)dy,
+K(z)=(1/(2pi^2))int_0^(2pi) j(|cos y|)exp(-z cos(y)^2)dy. (MR8)
+```
+
+The factor1/(2pi^2) includes BOTH phase layers and normalized spatial
+volume. The leading angular density times dx is
+T^3 R_z c^4/(1+r^2)dr. Both functions D,K are positive; D'<0.
+
+For completeness the analytic limit needed here is stronger than a
+pointwise heat observation. Write
+
+```text
+L(T,z)=T^(-3)Dact(curl H_(z/T^2)v^0(T)).
+```
+
+On every fixed z interval, the Gaussian formula and the exact spatial
+change theta=pi/2+atan(r/T) give
+
+```text
+L(T,z)->D(z), partial_z L(T,z)->D'(z),
+T partial_T L(T,z) at fixed z ->0.                   (MR9)
+```
+
+Here is a domination argument. For |cos y|>=delta>0 the leading r
+integrands, their z derivatives and their logarithmic-T derivatives
+have integrable tails bounded by C_(Z,delta)/(1+r^2). The cutoffs are
+flat where f reaches b0, and all denominators there satisfy f>=b0.
+Gaussian moment remainders control the coefficients and their derivatives.
+
+Near cos y=0 the same bounds after the phase integral are at most
+C_Z(|cos y|^3+T^(-1)), for each of L, its z derivative, and its
+logarithmic-T derivative in absolute value. To see this, the transverse
+vorticity components are bounded by1, while the dominant component has
+size T|cos y|. The squared largest derivative is at most
+C_Z(T^4 cos(y)^4+T^2). On the active set, integrating its reciprocal
+vorticity denominator in phase costs at most C_Z/(1+T|cos y|).
+The transverse derivative term costs at most C_Z T^2 cos(y)^2.
+The same estimates apply after differentiation; zeta' is supported
+where b0<=f<=2b0. Dividing by T^3 gives the stated bound.
+
+Consequently the omitted |cos y|<delta contribution is at most
+C_Z(delta^4+T^(-1)), including those derivatives. First pass T to infinity
+away from the two null latitudes, then delta to0. This proves MR9 and
+uniform boundedness on compact z intervals. The positive continuous D
+also gives a uniform lower bound for L there, so the norm-power source
+can be integrated without a singular division by a vanishing stock.
+
+### The joint and birth signs separate
+
+At fixed rho, N(v^0)=partial_T v^0. Apply the EXACT derivative to
+T^3 L(T,rho T^2), using all three controlled limits in MR9. The complete
+source over0<=rho<=Z/T^2 therefore satisfies
+
+```text
+T int_0^(Z/T^2) DQact(curl H_rho v^0)[H_rho curl N(v^0)]drho
+ ->int_0^Z[2D^(2/3)+(4/3)z D^(-1/3)D']dz
+ =2Z D(Z)^(2/3)>0.                                 (MR10)
+```
+
+This uses controlled parameter derivatives of the exact rescaled
+functional, not a derivative of an uncontrolled asymptotic formula.
+
+For the birth term compute the material source directly from MR6--MR7.
+The odd term integrates to0, while the even part of the spatial density
+is
+
+```text
+T^2 R_z c^5(1-2z c^2)r^2/(1+r^2)^(3/2).
+```
+
+The radial identity
+
+```text
+(c/sqrt2)int_R zeta zeta' r^2/(1+r^2)^(3/2)dr
+ =(1/2)int_R zeta^2(r^2-1)/(1+r^2)^2 dr
+```
+
+follows by differentiating zeta^2 r/(1+r^2); its boundary values are0.
+It identifies the coefficient with K+2zK'. The same finite-window
+bounds used for MR9 justify the source limit:
+
+```text
+T int_0^(Z/T^2) Bmat_rho drho
+ ->(4/3)int_0^Z D^(-1/3)(K+2zK')dz.                (MR11)
+```
+
+This expression is negative for sufficiently large FIXED Z. Indeed,
+the active support has |r|>=1, and restricting to |r|>=3/c gives
+
+```text
+c^5/3<=c^4 I(c)<=2c^5, 2c^5/15<=j(c)<=c^5.
+```
+
+Thus D,K are comparable to (1+z)^(-3), and |D'| to an upper multiple
+of (1+z)^(-4). All following integrals converge. Integration by parts gives
+
+```text
+int_0^Z D^(-1/3)(K+2zK')
+ =2Z D(Z)^(-1/3)K(Z)-int_0^Z D^(-1/3)K
+                      +(2/3)int_0^Z z D^(-4/3)D'K. (MR12)
+```
+
+The boundary tends to0, the second term is strictly negative and the
+last term is negative. This proves a finite negative-birth window.
+
+There is also an explicit, nonsharp choice Z=4096. Put
+M(z)=int_0^(2pi)|cos y|^5 exp(-z cos(y)^2)dy. The elementary bounds
+M(z)<=16/z^3 for z>=64 and M(z)>=2/(9z^3) for z>=1 follow by splitting
+at |cos y|=1/sqrt2 and restricting to |cos y|<=1/sqrt z, respectively.
+For the exponential tail, the sixth Taylor term suffices. Also
+M(0)=32/15, e<3 and3<pi<4. These give D<=1 and K>=2/675 on[0,1],
+and 2Z D(Z)^(-1/3)K(Z)<=4/Z. Therefore
+
+```text
+(4/3)int_0^4096 D^(-1/3)(K+2zK') <=-1373/518400,
+2*4096*D(4096)^(2/3)>1/131072.                      (MR13)
+```
+
+These strict rational margins determine the signs without quadrature.
+Choose this fixed Z FIRST; MR10--MR11 then prove the signs for all
+sufficiently large finite T. No limit through the entire fine interval
+is interchanged with the thin-layer limit.
+The remaining angular return over that SAME window is strictly positive.
+The constant Z is deliberately conservative; no sharp onset time is claimed.
+
+### Lift to actual unforced positive-viscosity3D histories
+
+The genuine triangular viscous flow with unit initial amplitude has
+
+```text
+v^epsilon=(exp(-epsilon T)sin y,0,theta^epsilon),
+theta_T+exp(-epsilon T)sin y*theta_x=epsilon Delta theta,
+theta(0)=sin x.
+```
+
+On each fixed finite T interval, differentiated linear energy estimates
+give ||v^epsilon-v^0||C^m<=epsilon C_m(T), with a finite C_m(T) computed
+from the explicit shear and phase. This follows by subtracting the two
+scalar equations: the source terms are epsilon Delta theta^0 and
+(1-exp(-epsilon T))sin y*theta_x^0. Gronwall uses only the known reference
+derivatives, not a future bound for an arbitrary NS solution.
+
+Fix T after MR13. For any physical nu>0 choose A large and
+epsilon=nu/A. Then u_A(t)=A v^epsilon(A t) solves actual unforced NS
+at viscosity nu, with original b_A=A sqrt2 and selected time t_*=T/A.
+Choose A also large enough that t_*<H. At that state its vorticity
+exceeds R b_A when T was chosen sufficiently large compared with R.
+The source integrals scale by A^(7/3)/nu from the reference rho
+integrals, so the strict source signs persist by continuity. All used
+constants precede the constructed actual evolution.
+
+Finally perturb the initial datum to
+
+```text
+u0=(A sin y+delta cos(2z),0,A sin x), delta>0,
+b_delta=sqrt(A^2+(A+2delta)^2).                     (MR14)
+```
+
+This is genuinely3D, meanzero and divergence-free. Its full initial
+pressure and nonlinear source are exactly
+
+```text
+p0=-(4/5)A delta cos x sin(2z),
+N1=(6/5)A delta sin x sin(2z), N2=0,
+N3=-A^2 sin y cos x+(3/5)A delta cos x cos(2z).       (MR15)
+```
+
+Here z is again the third spatial coordinate.
+
+Reciprocal feeding into the parent is nonzero; it is not dropped from
+the later solution. Finite-time Sobolev stability around the known
+triangular reference gives a positive original delta small enough that
+the actual perturbed solution exists through t_*, stays close there,
+and preserves the strict amplification and sign margins. The reference
+norms on that interval are explicitly finite. The equation for the
+difference gives its smallness threshold by the usual quadratic
+bootstrap and Gronwall. This does not assume an arbitrary-data extension.
+The complete pressure and all generated modes of the perturbed flow remain.
+Changing b_A to its attained original maximum b_delta is continuous.
+
+If a high-output example is needed, use the exact covering
+U(t,x)=3u(9t,3x), b_U=9b_delta. Its curl source remains in3Z^3 with
+zero mean, so the fixed low-output filter is identically0. The window
+has physical heat length4096/(9nu T^2), inside the ORIGINAL fine window
+for large T. Covering scales both source integrals by3^4 and preserves
+their signs and the amplification ratio. The mean and domain hypotheses
+are the same as in AB1; the fixed unit-torus coordinate conversion does
+not identify different Fourier derivative conventions.
+
+### Consequence for the open reserve
+
+MR1 is an ACTUAL reached large-record example with a valid original
+threshold. It differs from a kinematic example with b below its supplied
+vorticity maximum. It refutes inferring a favorable joint source from
+favorable material-birth work on a heat interval. True angular response
+and the internally generated covariance must remain in the history.
+
+It does not refute any finite full-datum allowance. These are finite
+bursts, and the original amplitudes/resources grow across the family.
+Other larger original thresholds are not ruled out.
+The3D perturbation can be extremely small; it is not the missing
+nonperturbative interacting-parent payment. The known uniform shear
+payment is retained, rather than reproved as an arbitrary-data result.
+No sign for the COMPLETE fine interval is inferred from a subwindow;
+opposite signs at other heat ages may cancel. The pointwise-in-time
+birth sign also says nothing by itself about the whole physical history.
+
+The remaining original-data large-record high-output history estimate
+in AB14 is unchanged and open. This test supplies a more precise
+consumer obligation: pay the joint angular return while retaining the
+favorable birth contribution, rather than treating threshold crossing
+as the only renewal cost. Existing component payments and certified
+continuation consumers are unchanged.
+
+~~~sh
+python3 lean/navier-stokes/labs/large_record_material_return.py
+~~~
