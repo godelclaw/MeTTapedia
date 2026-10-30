@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{30 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/54c811c5e128c3047b63f16d79ad86830899b0f7/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/54c811c5e128c3047b63f16d79ad86830899b0f7/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/54c811c5e128c3047b63f16d79ad86830899b0f7/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/08e34bb147f46a66c9d1d57df11e1b979260f15b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/08e34bb147f46a66c9d1d57df11e1b979260f15b/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/08e34bb147f46a66c9d1d57df11e1b979260f15b/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -76,9 +76,11 @@ quadratic noise jet at identity, with its linear response and derivative
 contacts explicit. Exact history suffixes give additive depth budgets for
 the nonlinear normalizer cost and its all-flat origin Hessian. The
 unshifted retained score has volume- and depth-uniform spatial forcing.
-At identity, retained and selected-current scores have kinetic bounds for
-the same coefficients that cancel their quadratic noise jets; the raw
-selected score has a source-local cubic remainder at every finite depth.
+At identity, the quadratic correction has kinetic estimates, and the
+selected-current coefficients have volume- and depth-uniform trace bounds
+by source-frame mass. Their moments are controlled under an explicitly
+normalized kinetic Gaussian reference; the raw selected score has a
+source-local cubic remainder at every finite depth.
 
 The primitive Wilson conditional chart has volume-uniform centers,
 moments and source self-variance estimates; its source entropies retain
@@ -3649,7 +3651,7 @@ $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/54c811c5e128c3047b63f16d79ad86830899b0f7/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/08e34bb147f46a66c9d1d57df11e1b979260f15b/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -3684,7 +3686,7 @@ classical history nor a uniform finite-temperature theorem. The source
 and adjacent result file give the complete calculation and its scope.
 
 The separate
-\href{https://github.com/godelclaw/MeTTapedia/blob/54c811c5e128c3047b63f16d79ad86830899b0f7/tools/yang-mills/averaged_haar_importance.py}{Haar importance diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/08e34bb147f46a66c9d1d57df11e1b979260f15b/tools/yang-mills/averaged_haar_importance.py}{Haar importance diagnostic}
 uses the complete coupled Gaussian proposal and evaluates the actual
 nonlinear history cost, all normalizers and the variable exponential-chart
 Haar Jacobian. Two independent seeds give the following fixed-volume
@@ -3702,7 +3704,7 @@ Side & Depth & $\alpha$ & Gaussian $D$ & Estimated $G$ & Pairs \\
 Errors are one paired delta-method standard error, with antithetic pairs
 as the independent samples. Gaussian energy and nonlinear gauge/center
 controls have residuals below $3\times10^{-11}$ in these runs. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/54c811c5e128c3047b63f16d79ad86830899b0f7/tools/yang-mills/averaged_haar_importance_results.json}{recorded data}
+\href{https://github.com/godelclaw/MeTTapedia/blob/08e34bb147f46a66c9d1d57df11e1b979260f15b/tools/yang-mills/averaged_haar_importance_results.json}{recorded data}
 retain source hashes, raw paired log weights and the lower-coupling checks.
 Observed effective sample sizes exceed $99.9\%$ at this coupling, but
 neither they nor these standard errors bound unsampled rare tails or
@@ -5319,6 +5321,91 @@ an actual kinetic-relative source constant, a signed reserve nor an RG
 contraction. The bounds use root-chart Fr\'echet derivatives; the ordered
 cycle-Lie response dictionary remains a separate estimate.
 
+\paragraph{Source-mass trace and normalized reference moments.}
+The coefficient estimate can retain the individual source frames, rather
+than charging their maximum to every selected root. Choose
+$4\leq\alpha\leq8$ and $\beta\geq1$ before spatial volume, finite depth,
+a set $S$ of embedded coarsest roots and arbitrary frames $A_i\in\mathbb R^3$.
+The retained reference is the identity and the complementary shift is zero.
+Write $m_S^2=\sum_{i\in S}\|A_i\|^2$,
+$L_S B=\operatorname{noiseRows}(\iota_{S^c}B)$ and
+$\mathcal P_{J,S}(B)=\|L_S B\|^2$. Let $\Pi_{\leq2}$ keep the first
+two independent root layers and set every finer root to zero. The finer
+histories remain in the complete kinetic form and the actual Haar law.
+For a factor $f$, let $M_f$ mask its root support. With
+$D=\iota_S A$, define the nonnegative local profile
+\[
+ W_{J,S,A}(B)=\sum_f\|M_fD\|_\infty^2
+                 \|M_f\Pi_{\leq2}(\iota_{S^c}B)\|_\infty^2.
+\]
+The supremum norm here is over roots, with the Euclidean norm on each
+three-colour vector. For the same coefficients that solve the actual
+Haar correction equation, \ymlean{WilsonCurrentScoreEnergy} proves
+\begin{equation}\label{eq:current-coefficient-weighted-profile}
+ \mathcal P_{J,S}(e_cC_cB)
+       \leq67F_3^2N\,W_{J,S,A}(B).
+\end{equation}
+If $\|(\iota_{S^c}B)_i\|\leq r$ only on the source collar, $r\geq0$,
+then
+\begin{equation}\label{eq:current-coefficient-source-mass}
+ \mathcal P_{J,S}(e_cC_cB)
+       \leq4489F_3^2N\,r^2m_S^2.
+\end{equation}
+In particular, at $r=p/\sqrt b$ with $b>0$ and $p\geq0$, multiplication
+by $b$ leaves the bound $4489F_3^2N p^2m_S^2$.
+This coefficient estimate does not require a global chart restriction;
+roots outside the collar are unrestricted.
+
+For every finite family $B_a$ satisfying
+$\langle L_SB_a,L_SB_{a'}\rangle=\delta_{aa'}$, the sharper trace estimate is
+\begin{equation}\label{eq:current-coefficient-kinetic-trace}
+ \sum_a\mathcal P_{J,S}(e_cC_cB_a)
+       \leq444411F_3^2N^2m_S^2.
+\end{equation}
+A full orthonormal frame of the row range is constructed, so this is a
+kinetic Hilbert--Schmidt bound, expressed without a matrix square root.
+Summing over the three colours replaces $444411$ by $1333233$.
+The proof applies finite-frame Bessel to the coordinates of the first
+two root layers. Each root lies in at most $67$ factors, each factor has
+at most $33$ roots and hence $99$ real coordinates. No factor from the
+total number of finer histories enters.
+
+The quadratic reference is explicitly normalized:
+\begin{equation}\label{eq:current-coefficient-kinetic-reference}
+ d\nu^{\rm kin}_{b,S}(B)=Z_{b,S}^{-1}
+       \exp\!\left(-\frac b2\mathcal P_{J,S}(B)\right)dB,
+ \qquad b>0.
+\end{equation}
+Here $dB$ is product Lebesgue measure in the existing real root-colour
+coordinates. The exponent is the genuine leading Wilson tangent action:
+$\mathcal P_{J,S}/2=\operatorname{fixedTangentAction}(\iota_{S^c}B)$.
+Every finest curl and every intermediate mismatch is retained. A
+positive finite-depth mass rate proves Gaussian normalization; that
+rate does not enter the moment constant or impose a depth-dependent
+lower bound on $b$. For the same actual correction coefficients,
+\begin{equation}\label{eq:current-coefficient-gaussian-moment}
+ b\,\mathbb E_{\nu^{\rm kin}_{b,S}}
+       \sum_{c=1}^3\mathcal P_{J,S}(e_cC_cB)
+       \leq2666466F_3^2N^2m_S^2.
+\end{equation}
+Integrability is proved. One coefficient choice, made after the actual
+source frames, works for every $b>0$. Its Haar correction has zero mean,
+constant and first jet. The corrected score has zero mean and vanishing
+full quadratic jet, with its original linear response retained.
+The raw history coupling $\beta$ and reference inverse coupling $b$
+are separate; no running-coupling law is asserted.
+
+Unlike the earlier maximum-frame bound, these estimates retain the
+actual squared source mass and do not square a source-cardinality
+factor. The normalized quadratic reference in
+\eqref{eq:current-coefficient-kinetic-reference} is distinct from the
+nonlinear generated Haar law. Moments of the full nonlinear correction,
+both derivative contacts, fixed-spatial output tails, curved and winding
+comparisons, sourced regional normalization and bad-region interfaces
+remain required. The actual kinetic-relative source constant, positive
+signed reserve and repeatable running step are not supplied by this
+reference estimate.
+
 Mean-preserving operator corrections and Schwinger--Dyson control variates
 provide related variance-reduction principles~\cite{assaraf-caffarel,bhattacharya-control-variates}.
 The first requires a Hermitian operator annihilating the square root of the
@@ -5331,9 +5418,9 @@ multiscale estimate. The bounds above are proved independently.
 
 \paragraph{Finite signed-response diagnostic.}
 A reproducible
-\href{https://github.com/godelclaw/MeTTapedia/blob/54c811c5e128c3047b63f16d79ad86830899b0f7/tools/yang-mills/averaged_haar_reserve.py}{numerical diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/08e34bb147f46a66c9d1d57df11e1b979260f15b/tools/yang-mills/averaged_haar_reserve.py}{numerical diagnostic}
 and its
-\href{https://github.com/godelclaw/MeTTapedia/blob/54c811c5e128c3047b63f16d79ad86830899b0f7/tools/yang-mills/averaged_haar_reserve_results.json}{raw samples and checks}
+\href{https://github.com/godelclaw/MeTTapedia/blob/08e34bb147f46a66c9d1d57df11e1b979260f15b/tools/yang-mills/averaged_haar_reserve_results.json}{raw samples and checks}
 use full-chart Haar importance weights, all three SU(2) colours and
 analytic ordered quaternion two-jets. The retained field and selected
 coordinates are the identity. Two neighboring current roots have unit
@@ -5521,7 +5608,7 @@ inverse-matrix estimate for the exact Haar tangent, rather than nonlinear
 conditional covariance decay or a curvature-relative entropy estimate.
 
 \paragraph{Local Gaussian entropy and summed spatial bounds.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/54c811c5e128c3047b63f16d79ad86830899b0f7/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/08e34bb147f46a66c9d1d57df11e1b979260f15b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
 also control the matrix logarithm of the complete charged tangent. Write $A_J=U_\alpha+\gamma_J$ and
 \[
  \mathcal L_N(M)=\log(A_J)I-
@@ -6217,7 +6304,7 @@ theorem, not a supplied numerical certificate. Neither a uniform sign nor
 nonlinear finite-temperature relative errors follow from these identities.
 
 \paragraph{A positive-mode shortcut fails.}
-A separate \href{https://github.com/godelclaw/MeTTapedia/blob/54c811c5e128c3047b63f16d79ad86830899b0f7/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
+A separate \href{https://github.com/godelclaw/MeTTapedia/blob/08e34bb147f46a66c9d1d57df11e1b979260f15b/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
 continues the finite diagonal factor $F$ in $X=\cos k_0$, summing the time
 aliases with the finite Chebyshev resolvent and retaining every spatial
 alias. At $\alpha=4$, $J=3$ and exact rational transverse angles
@@ -6573,7 +6660,7 @@ normalized source-moment estimate for $W_J$.
 \paragraph{The leading winding correction is kinetic.}
 The identity Hessian in \eqref{eq:positive-reference-hessian} does not
 identify every flat-background Hessian. A
-\href{https://github.com/godelclaw/MeTTapedia/blob/54c811c5e128c3047b63f16d79ad86830899b0f7/tools/yang-mills/kinetic_reference_calibration.py}{finite-torus calibration}
+\href{https://github.com/godelclaw/MeTTapedia/blob/08e34bb147f46a66c9d1d57df11e1b979260f15b/tools/yang-mills/kinetic_reference_calibration.py}{finite-torus calibration}
 makes the difference explicit. After one soft step at $\alpha=4$, a
 one-axis transverse Gaussian mode has curvature coefficient
 $c(k)=4/(5-\cos k)$. On side three its identity-grid values are
@@ -6607,7 +6694,7 @@ for these actual generated interactions remain open.
 
 \paragraph{Source normalization retains holonomy.}
 A local source need not have a holonomy-independent Gaussian normalization.
-The \href{https://github.com/godelclaw/MeTTapedia/blob/54c811c5e128c3047b63f16d79ad86830899b0f7/tools/yang-mills/averaged_gaussian_source.py}{source interval calculation}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/08e34bb147f46a66c9d1d57df11e1b979260f15b/tools/yang-mills/averaged_gaussian_source.py}{source interval calculation}
 uses the one-step conditional tangent at $\alpha=4$ on coarse side three.
 Its source is $1/144$ times the quadratic Wilson action on a specified
 local set of $21$ plaquettes. Write $H_\theta$ for the charged conditional
@@ -6621,7 +6708,7 @@ Arb/Acb certifies
  -\log\det(I-\Sigma_{\pi/2}/144)
  +\log\det(I-\Sigma_0/144)<\frac{12}{10^6}.
 \end{equation}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/54c811c5e128c3047b63f16d79ad86830899b0f7/tools/yang-mills/averaged_gaussian_source_results.json}{recorded checks}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/08e34bb147f46a66c9d1d57df11e1b979260f15b/tools/yang-mills/averaged_gaussian_source_results.json}{recorded checks}
 use exact rational phase inputs at $192$ and $256$ bits. Every conditional
 Gram matrix and the source tilt are positive; all $49$ free directions
 remain. The neutral color cancels, while the two charged real colors
@@ -8136,7 +8223,7 @@ These are value bounds for one original-law region, without an averaged
 kernel. They neither contradict the shifted-minimum target nor establish
 four differentiated activity bounds, general connected regions or
 generated-law preservation. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/54c811c5e128c3047b63f16d79ad86830899b0f7/tools/yang-mills/wilson_regional_boundary_diagnostic.py}{regional diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/08e34bb147f46a66c9d1d57df11e1b979260f15b/tools/yang-mills/wilson_regional_boundary_diagnostic.py}{regional diagnostic}
 checks non-Abelian action identities and separate floating-point Haar
 quadratures; its numerical errors are not certified bounds.
 
@@ -8695,7 +8782,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/54c811c5e128c3047b63f16d79ad86830899b0f7/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{54c811c5e}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/08e34bb147f46a66c9d1d57df11e1b979260f15b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{08e34bb14}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -8747,7 +8834,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/54c811c5e128c3047b63f16d79ad86830899b0f7/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/08e34bb147f46a66c9d1d57df11e1b979260f15b/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -8903,7 +8990,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/54c811c5e128c3047b63f16d79ad86830899b0f7/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/08e34bb147f46a66c9d1d57df11e1b979260f15b/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -9121,6 +9208,25 @@ log coordinates. The Haar correction remainder stays explicit.
 bounds without changing the earlier constant $3072$;
 \ymanalysis{DirectionalTaylor} supplies the directional cubic Taylor remainder
 with its exact factor $1/6$.
+
+\ymlean{WilsonCurrentScoreEnergy} proves
+\path{current_correction_energy_profile},
+\path{current_correction_energy_radius},
+\path{current_correction_energy_trace},
+\path{current_correction_joint_trace} and
+\path{exists_full_kinetic_frame} for
+\eqref{eq:current-coefficient-weighted-profile}--\eqref{eq:current-coefficient-kinetic-trace}.
+Its nested namespace \path{Gaussian} proves
+\path{kineticLaw_eq_normalized_density}, \path{kineticDensity_eq},
+\path{current_correction_joint_second_moment} and
+\path{exists_current_normalForm_gaussian} for
+\eqref{eq:current-coefficient-kinetic-reference}--\eqref{eq:current-coefficient-gaussian-moment}.
+The coefficient solve, actual Haar cancellation and every Gaussian
+moment use the same witness. The source mass is not replaced by a
+maximum-frame/cardinality estimate. Shared finite-frame and normalized
+moment lemmas are in \ymanalysis{QuadraticRowFrames} and
+\ymprob{GaussianRowMoments}. The nonlinear generated-law comparison
+remains open.
 
 \ymlean{WilsonFlatGaussianSources} also proves
 \path{currentPrior_curvature_le}, \path{currentStationary_cost} and
@@ -9843,7 +9949,7 @@ reflection covariance of this ordered mean, even with endpoint frames;
 generated-measure reflection positivity remains a separate question and
 is not a gate for reconstruction of the original Wilson theory.
 The independent
-\href{https://github.com/godelclaw/MeTTapedia/blob/54c811c5e128c3047b63f16d79ad86830899b0f7/lean/mettapedia/Mettapedia/Analysis/LatticeGaugeResponse.lean}{\path{LatticeGaugeResponse}}
+\href{https://github.com/godelclaw/MeTTapedia/blob/08e34bb147f46a66c9d1d57df11e1b979260f15b/lean/mettapedia/Mettapedia/Analysis/LatticeGaugeResponse.lean}{\path{LatticeGaugeResponse}}
 proves \path{response_gradient}, \path{response_stencil},
 \path{weightedStencilRow_le} and
 \path{no_uniform_small_maxwell_relative_bound}.
@@ -9942,7 +10048,7 @@ trace-order and quotient certificates.
 
 The targeted leaves, Yang--Mills aggregate and
 \path{ProofStateRegression} build successfully. The exhaustive audit
-inspected $18\,948$ originating declarations in one hundred and ninety-one modules,
+inspected $19\,031$ originating declarations in one hundred and ninety-four modules,
 including the actual normalized kernel and histories, covariant gauge-compensated
 quadratic histories, complete real Gaussian elimination, normalized
 frozen-source moments and exact Haar Schur compensation at arbitrary flat
@@ -11467,7 +11573,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/54c811c5e128c3047b63f16d79ad86830899b0f7/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/08e34bb147f46a66c9d1d57df11e1b979260f15b/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.
