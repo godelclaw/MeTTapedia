@@ -4157,6 +4157,45 @@ normalized bad-region estimates, the actual kinetic-relative source
 constant and the positive signed reserve remain obligations. The thermal
 power is not an RG contraction or a running-coupling law.
 
+[WilsonCurrentScoreEnergy.lean](WilsonCurrentScoreEnergy.lean) replaces a
+maximum-frame/cardinality estimate by the actual source mass for the same
+identity-background Haar correction coefficients. Choose `4<=alpha<=8`
+and `beta>=1` before volume, finite depth, a selected set `S` of embedded
+coarsest roots and arbitrary frames `A`. Let `P_S` be the complete
+complementary kinetic row energy, `F3=factorThirdBudget`, and
+`N=twoLayerBudget`. The explicit local profile `W(A,B)` retains both
+source and noise masks. The same coefficient solve satisfies
+`P_S(axis_c C_c B) <= 67*F3^2*N*W(A,B)`.
+
+If only the source collar has root radius `r>=0`, this is at most
+`4489*F3^2*N*r^2*mass(A)`; distant roots are unrestricted. For every
+finite family `B_a` orthonormal in the kinetic row norm,
+`sum_a P_S(axis_c C_c B_a) <= 444411*F3^2*N^2*mass(A)` per colour,
+or three times that jointly. A full frame of the actual row range is
+constructed, so this is a kinetic Hilbert-Schmidt bound. It uses no
+uniform counting-mass gap for the entire history. The shared
+[QuadraticRowFrames](../../Analysis/QuadraticRowFrames.lean) proves the
+finite-frame dual Bessel bound and the full row-range lift construction.
+
+The nested `Gaussian` namespace defines the complete classical kinetic
+reference with density proportional to `exp(-b*P_S(B)/2)` and its full
+product-Lebesgue partition. For the SAME coefficients, for every `b>0`,
+`b*E sum_c P_S(axis_c C_c B) <= 2666466*F3^2*N^2*mass(A)`.
+The coefficient choice precedes `b`. Its actual Haar correction still
+has zero constant and first jet, cancels the complete quadratic score
+jet, and preserves the original full-Haar mean. The shared
+[GaussianRowMoments](../../ProbabilityTheory/GaussianRowMoments.lean)
+justifies the normalized second-moment estimate from exponential
+integrability and the dual row bound.
+
+The Gaussian reference is distinct from the actual nonlinear generated
+Haar law. These coefficient bounds do not control moments of the full
+nonlinear correction or both derivative contacts, its output spatial
+tails, curved/winding generated laws, sourced regional normalization,
+local bad-region interfaces, the actual kinetic-relative source constant
+or a positive signed reserve. The original common history parameters
+and all field-dependent normalizers remain unchanged.
+
 The reproducible [Haar response diagnostic](../../../../../tools/yang-mills/averaged_haar_reserve.py)
 and its [raw samples and estimates](../../../../../tools/yang-mills/averaged_haar_reserve_results.json)
 keep three SU(2) colours, analytic ordered two-jets, exact kernel
