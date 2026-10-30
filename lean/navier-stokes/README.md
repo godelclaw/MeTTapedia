@@ -488,6 +488,17 @@ the pressure of genuinely 3D perturbations; it does not pay the general
 signed fine-history return. These arguments remain analytic, with exact
 algebraic checks and no new Lean declarations.
 
+The [critical-velocity test](labs/README.md#small-heat-stock-and-a-large-critical-velocity-norm)
+further separates small stock from instantaneous norm control. Actual
+unforced heat shears have fixed energy, stock tending to zero and unbounded
+global H1/2 velocity norm, while their complete BKM and stochastic-deformation
+histories remain uniformly bounded. They stay a fixed absolute H1/2 distance
+from the exact collinear zero set but approach a planar reference in L3.
+A localized variant also prevents uniform global L3 closeness, while its
+noncollinear part has a small bounded vector potential. The original
+threshold and higher norms grow across both families; these tests do not
+refute datum-dependent moduli or the signed-history target.
+
 The [energy-clock Bellman calculation](labs/README.md#an-energy-clock-reserve-and-a-logarithmic-fine-price)
 turns the coarse heat-boundary payment into a nonnegative reserve on actual
 remaining energy and time. Its only unpaid defect is the complete signed

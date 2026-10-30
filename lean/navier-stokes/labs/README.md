@@ -96872,3 +96872,254 @@ Jensen arguments remain analytic; the checker verifies their complete
 Ito corrections, diffusion blocks, noncommuting inverse order and shear
 algebra. Additive deformation still depends on the unknown actual fluid
 history. No original-data upper bound or arbitrary-data regularity follows.
+
+
+## Small heat stock and a large critical velocity norm
+
+[`heat_stock_critical_shear.py`](heat_stock_critical_shear.py) tests an
+instantaneous coercivity shortcut for the geometric heat reserve. The
+example consists of actual global unforced periodic NS solutions with
+positive viscosity. Its complete history is payable even though small
+stock does not imply closeness in global H1/2 velocity norm to the exact
+collinear zero set. These statements are analytic with exact checks,
+not new Lean certification or an arbitrary-data history estimate.
+
+### An exact fixed-energy family
+
+Use normalized volume on the same period-2pi torus. For integer m>=3,
+
+```text
+N=m^4, a=1/m, c=sqrt(2/(1+a^2)),
+u_m(t)=c[exp(-nu t)sin z+a exp(-nu N^2 t)sin(Ny)]e1,
+omega_m(t)=(0,B cos z,-A cos(Ny)),
+B=c exp(-nu t), A=c a N exp(-nu N^2 t).               (SV1)
+```
+
+The velocity is solenoidal, mean-zero and independent of x. Its full
+nonlinear advection, canonical pressure and vorticity stretching vanish.
+The actual equation is exactly the heat equation for every t>=0; no
+interaction has been removed by a Fourier truncation. Initially,
+
+```text
+E0=1,
+Z0=(1+a^2 N^2)/(1+a^2),
+||Lambda^(1/2)u0||_2^2=(1+a^2N)/(1+a^2)=m^2,
+b_m=||omega0||infinity=c sqrt(1+m^6).                 (SV3)
+```
+
+b_m is an original threshold fixed once for each datum. It and the
+original enstrophy and higher norms grow across the family. Energy
+strictly decreases on each actual history.
+
+### The entire heat stock, with zero layers retained
+
+For w=(0,B cos z,-A cos(Ny)), the exact numerator of D_b is
+
+```text
+A^2 B^2 [N^2 cos^2 z sin^2(Ny)+cos^2(Ny)sin^2 z].
+```
+
+Its denominator is `b^2+B^2 cos^2z+A^2 cos^2(Ny)`. No direction is
+selected at zeros. The exact reciprocal mean
+
+```text
+mean_Y 1/(b^2+A^2 cos^2Y)=1/[b sqrt(b^2+A^2)]
+```
+
+gives
+
+```text
+D_b<=B^2 A^2 N^2/[2b sqrt(b^2+A^2)]+A^2 B^2/(4b^2)
+   <=B^2 A N^2/(2b)+A^2 B^2/(4b^2).                  (SV4)
+```
+
+This integrates the angular transition layers rather than suppressing
+them. At heat age rho=nu s, substitute `B=c exp(-rho)` and
+`A=c a N exp(-N^2rho)`. Subadditivity of the two-thirds power and exact
+exponential integration over ALL heat ages give
+
+```text
+nu V_b(u0)
+ <=3c^2(a/b)^(2/3)N^2/[2^(5/3)(N^2+2)]
+   +3c^(8/3)(a/b)^(4/3)N^(4/3)/[2^(10/3)(N^2+1)].   (SV5)
+```
+
+Consequently `V_1<=3/(nu m^(2/3))`. This fixed b=1 is a supplied-field
+choice, below the growing original vorticity maximum. For the valid
+ORIGINAL threshold, the stronger bound is
+
+```text
+V_bm(u0)<=2/(nu m^(8/3)) ->0.                        (SV7)
+```
+
+The fine stock is at most this complete stock. No large-age tail is
+omitted and the physical torus is unchanged.
+
+### Absolute critical distance can remain positive
+
+Let P consist of all mean-zero velocities with globally collinear true
+curl, `curl v=f n`, for any fixed unit n. This is the exact zero-stock
+set. Such curl coefficients obey `k.n=0`.
+
+If `n_z!=0`, the reference's slow coefficient at k=e3 must vanish. If
+`n_z=0`, its curl is orthogonal to the actual fast e3 curl at k=N e2.
+Parseval and `|u_hat(k)|=|omega_hat(k)|/|k|` therefore imply
+
+```text
+dist_Hdot1/2(u_m(t),P)^2
+                  >=min{B(t)^2/2,A(t)^2/(2N)}.
+```
+
+On the actual positive interval `0<=t<=t_m=1/(nu m^8)`, the fast term
+is larger than the slow one and the latter exceeds 1/2. Also the
+critical squared norm is at least `m^2/9`, so it diverges on these
+stated shrinking intervals. No common positive observation time or
+singularity of the family is asserted.
+
+Thus fixed-energy small stock alone gives neither bounded global
+H1/2 norm nor a uniform absolute H1/2 modulus of closeness to its zero
+set. At fixed b the example has growing current enstrophy. In the
+original-threshold formulation b_m varies. A modulus using fixed
+E,Z,b bounds, a datum-dependent smallness threshold or relative distance
+divided by the growing norm is not refuted.
+
+### The physical and stochastic histories are uniformly paid
+
+For every m, the actual maximum satisfies `Omega(t)<=A(t)+B(t)`. Thus
+
+```text
+int_0^infinity Omega(t)dt
+ <=(c/nu)(1+a/N)<2/nu.                               (SV10)
+```
+
+Every gradient has form `e1 tensor (0,partial_y u1,partial_z u1)`.
+Products of ANY two such matrices, at arbitrary times and positions,
+vanish. The genuine additive stochastic deformation has only its first
+time-ordered integral. Uniformly over samples and labels,
+
+```text
+||J(t,A_t(x))||op<=1+int_0^t Omega(r)dr<1+2/nu.       (SV11)
+```
+
+The inverse label belongs to the same realization. This supplies the
+precise existing expected-deformation consumer without exchanging
+expectation and spatial supremum. The direct BKM cap is sharper here.
+For either fixed b or the original b_m, the exact heat budget is
+
+```text
+V_b(u_m(t))+int_0^t Q_b(omega_m(r))dr=V_b(u_m(0)).    (SV12)
+```
+
+The full and fine nonlinear returns are zero. The example contains
+prepared fine structure and no renewed amplification above the original
+threshold. It refutes no finite full-datum allowance or signed LJF price.
+
+A useful alternative remains visible. The actual slow planar reference
+`v_m=c exp(-nu t)sin z e1` satisfies
+
+```text
+||u_m(t)-v_m(t)||_L3<=c/m<=sqrt2/m ->0.               (SV13)
+```
+
+For this two-mode calibration, critical L3 and weaker/localized observations
+are not excluded. The geometric spacetime cost correctly permits this
+harmless high-frequency preparation; its arbitrary-data signed recharge
+estimate remains open. No new norm adapter or regularity consumer is
+needed for this counterexample.
+
+~~~sh
+python3 lean/navier-stokes/labs/heat_stock_critical_shear.py
+~~~
+
+### A localized variant also separates global L3 from the heat stock
+
+Fix a nonzero odd smooth profile phi supported in (-1,1), and put
+`I_j=int |phi|^j`. Periodize, for 0<ell<=1,
+
+```text
+F_ell(y)=sqrt(pi/(ell I2))phi(y/ell),
+u_ell(t)=[exp(-nu t)sin z+H^1_(nu t)F_ell(y)]e1.       (LS1)
+```
+
+Here H^1 is the one-dimensional periodic heat semigroup. This is again
+actual global unforced NS with zero canonical pressure and nonlinearity,
+and E0=1 exactly. Its original threshold
+`b_ell=sqrt(1+||F_ell'||infinity^2)` grows across the family. The fast
+part has L1 norm `C_phi sqrt(ell)` and L3 norm `C3 ell^(-1/6)`.
+
+There is a zero-safe estimate for every such heat profile. With
+`W=-partial_y H^1_rho F_ell`, periodic integration gives
+
+```text
+int W_y^2/(b^2+W^2)
+ =-b^(-1)int W_yy arctan(W/b)
+ <=pi ||W_yy||_1/(2b).                              (LS2)
+```
+
+Thus, for b>=1, the full geometric cost is bounded by a fixed constant
+times `exp(-2rho)||partial_y^3 H_rho F_ell||_1` plus
+`exp(-2rho)min{1,||partial_y H_rho F_ell||_2^2}`. For 0<rho<=1, heat
+contraction and the periodized Gaussian derivative bounds give
+
+```text
+||partial^3 H_rho F_ell||_1
+ <=C_phi min{ell^(-5/2),sqrt(ell)rho^(-3/2)},
+||partial H_rho F_ell||_2^2<=C_phi ell rho^(-3/2).
+```
+
+For rho>=1, mean-zero heat decay controls the late tails. Taking
+two-thirds powers, the first heat integral splits at rho=ell^2 and
+the second at rho=ell^(2/3). Their early-range bounds are, respectively,
+
+```text
+C_phi ell^(1/3)[1+2log(1/ell)],
+C_phi ell^(2/3)[1+(2/3)log(1/ell)].
+```
+
+The late tails are of the same or smaller order. Consequently,
+
+```text
+V_b(u_ell(0))<=C_phi ell^(1/3)[1+log(1/ell)]/nu ->0  (LS5)
+```
+
+for EVERY b>=1, including the original b_ell. All constants refer to
+the fixed profile and torus; no unknown future norm enters.
+
+The global L3 norm diverges. For distance to P, if `n_z!=0` the reference
+loses the slow velocity coefficient, giving L3 error at least
+`exp(-nu t)/2`. If `n_z=0`, average its first velocity component in x,z.
+At each nonzero y frequency, either `n_y!=0` excludes its curl, or
+`n_y=0` makes n parallel to e1 and that velocity component is zero.
+Conditional expectation is an L3 contraction, so
+
+```text
+dist_L3(u_ell(t),P)
+ >=min{exp(-nu t)/2,||H^1_(nu t)F_ell||_3}.          (LS6)
+```
+
+The heat estimate `||H_rho F_ell-F_ell||_3<=rho||F_ell''||_3` makes
+this distance at least 1/4 on an explicit original interval
+`0<=t<=c_phi ell^2/nu`, for sufficiently small ell. One may take
+`c_phi=min{1/4,||phi||_3/(2||phi''||_3)}`. Thus global critical L3
+closeness is also unavailable as a uniform small-stock shortcut.
+Fixed-resource or datum-dependent moduli remain outside this refutation.
+
+The actual history is still uniformly paid. The complete heat derivative
+estimate gives
+
+```text
+int_0^infinity ||omega_ell(t)||infinity dt
+ <=[1+C_phi sqrt(ell)(1+log(1/ell))]/nu<=C_phi'/nu.
+```
+
+The same nilpotent gradients give the genuine samplewise deformation
+cap `1+C_phi'/nu`, and SV12 holds with zero nonlinear return. There is
+no renewed amplification or counterexample to regularity.
+
+A weaker observation really is small: the periodic vector potential
+`A_ell=(0,0,int_(-pi)^y F_ell(r)dr)` satisfies
+`curl A_ell=F_ell e1` and `||A_ell||infinity<=C_phi sqrt(ell)`.
+Heat preserves this bound. No new coercivity or BMO theorem is claimed;
+appropriately localized negative-derivative observations and the existing
+signed-history target remain available. The counterexample concerns
+global norm shortcuts, rather than the physical spacetime payment.
