@@ -96569,3 +96569,200 @@ is claimed.
 ~~~sh
 python3 lean/navier-stokes/labs/saturated_geometric_source.py
 ~~~
+
+
+## Exact incompressible noise and the material covariance minimum
+
+[`exact_noise_covariance.py`](exact_noise_covariance.py) checks the
+complete Lie-square expansion, realizable solenoidal jets, an exact
+45-by-30 constraint matrix, the quadratic-variation identity and an
+actual NS shear test. The operator classification and whole-prefix
+stochastic comparison are analytic, not new Lean certification. They
+extend the existing phase-family comparison without constructing an
+original-data deformation allowance. Arbitrary-data regularity remains
+open on both domains.
+
+The representation framework reuses
+[Fang--Luo, Section 3](https://arxiv.org/html/1508.06387v3#S3).
+The distinction between scalar diffusion and vector/two-form diffusion
+is essential. The following calculation gives the flat converse under
+individual incompressibility; no novelty claim for the general
+stochastic representation theory is intended.
+
+### Exactness on vorticity imposes more than particle diffusion
+
+On R3 or the flat torus let sigma_l be a finite smooth deterministic
+family, possibly time-dependent, with `div sigma_l=0`. Write
+
+```text
+Lie_sigma v=(sigma.grad)v-(v.grad)sigma.
+```
+
+Allow an auxiliary Lie-drift correction beta and require
+
+```text
+sum_l Lie_sigma_l^2 v+Lie_beta v=Delta v              (NM1)
+```
+
+for EVERY local smooth solenoidal test v. This is an operator identity,
+not agreement only on one current solution. The tests can be realized
+as actual admissible curl data: a homogeneous degree-d solenoidal
+polynomial v has potential `-x cross v/(d+2)`; cut off that potential
+and take curl. Hodge projection gives a solenoidal velocity with the
+same curl. The torus construction uses a supported periodic potential.
+
+A transverse quadratic test `v=a(k.x)^2/2`, `a.k=0`, has zero value
+and gradient at the test point. NM1 therefore forces
+
+```text
+sum_l sigma_l tensor sigma_l=I.                     (NM2)
+```
+
+Put `C^k_im=sum_l sigma_l^k partial_m sigma_l^i`. Differentiating NM2
+and using the noise divergences gives
+
+```text
+sum_l (sigma_l.grad)sigma_l=0,
+C^k_im+C^i_km=0,     sum_i C^k_ii=0.
+```
+
+Next use zero value/Hessian and an arbitrary tracefree first jet G.
+The surviving coefficient is
+
+```text
+sum_(m,k)[-2C^k_im+beta^k delta_im]G_mk=0.
+```
+
+The annihilator of tracefree matrices is their scalar trace, so the
+bracket is `a_i delta_mk`. Its skew constraint implies a=beta and
+
+```text
+C^k_im=(beta^k delta_im-beta_i delta_km)/2.
+```
+
+Taking `sum_i C^k_ii=0` now gives beta=0 in dimension three, hence C=0.
+The checker verifies rank30 in all27 connection entries and3 drift
+entries. The displayed component argument supplies its mathematical
+meaning.
+
+Differentiating C=0 on the spatial domain also removes the zeroth-order
+Lie-square terms. Thus NM2 and C=0 suffice for the full vector identity.
+An auxiliary Lie drift cannot uniformly repair an incorrect frame.
+
+C=0 is a SUM cancellation, not constancy of every noise field. Valid
+nonconstant phase-pair frames remain admissible.
+
+### Quadratic variation and the same actual fluid history
+
+For any vector field v, the principal identity and C=0 give exactly
+
+```text
+sum_l Lie_sigma_l v tensor Lie_sigma_l v
+ =grad v grad v^T
+       +sum_l[(grad sigma_l)v]tensor[(grad sigma_l)v]. (NM6)
+```
+
+All mixed terms cancel. The second matrix is positive semidefinite.
+
+Fix an actual smooth unforced NS prefix u with its full pressure and
+nonlinear history. Use one shared initial material-vorticity law m0,
+with mean curl u0, curl-compatible realizations and finite second moment,
+independent of future Brownian increments. The deterministic smooth
+frame and moment hypotheses justify the stochastic transport equation
+
+```text
+dm+Lie_u m dt+sqrt(2nu)sum_l Lie_sigma_l m circle dW_l=0.
+```
+
+Its Ito drift is `-Lie_u m+nu Delta m`, so its mean is the actual
+vorticity omega. Let `C_sigma=E(m tensor m)`. The full Ito product rule
+and NM6 give
+
+```text
+L_u C_sigma=(grad u)C_sigma+C_sigma(grad u)^T
+                                     +2nu Q_sigma(C_sigma),
+Q_sigma(C)=sum_l (grad sigma_l)C(grad sigma_l)^T>=0,
+L_u=partial_t+u.grad-nu Delta.                       (NM7)
+```
+
+The ordinary gradient quadratic variation cancels the product
+Laplacian's negative gradient term. The frame-gradient addition remains.
+
+For additive noise the same equation has Q=0. With the SAME actual u
+and SAME initial law, the existing positive matrix propagator gives
+
+```text
+C_sigma(t)-C_add(t)
+ =2nu int_0^t T_u(t,s)[Q_sigma(C_sigma(s))]ds>=0.       (NM8)
+```
+
+The compact torus or bounded/decaying moment hypotheses justify this
+comparison on R3. Smooth-prefix bounds establish this local comparison;
+they are not uniform original-data estimates. The centered covariances
+have the same ordering because their physical means agree.
+
+The result permits deterministic frame schedules and choices based on
+past deterministic fluid/moment histories. At every seam retain the
+actual intermediate moment and the same original law.
+
+Additive noise therefore minimizes the same fixed PSD-monotone
+second-moment cost over this representation-control class, including
+the existing material/partial-covariance stocks. This is a genuine minimum on a
+supplied fluid history. Its value still depends on that history through
+C_add; it is not an original-data Bellman upper bound.
+
+Equality throughout an open spacetime region with positive-definite
+C_sigma forces every `grad sigma_l=0` there. Rank-one initial moments can
+have temporary null directions, so a single equality snapshot does not
+force constancy.
+
+### An actual decaying shear detects a wrong lift
+
+The periodic frame
+
+```text
+sigma1=(cos z,sin z,0),
+sigma2=(-sin z,cos z,0), sigma3=e3
+```
+
+is divergence-free and has identity principal tensor. Its SCALAR
+particle generator is exactly Delta. Nevertheless, for
+`v=(0,0,sin x)`,
+
+```text
+sum_l Lie_sigma_l^2 v-Delta v=(0,-2cos x,0).          (NM9)
+```
+
+This v is the actual curl of the globally regular unforced shear
+`u(t)=exp(-nu t)(0,-cos x,0)`, with canonical pressure zero.
+The proposed lift creates an extra mean-curl rate
+`(0,-2nu cos x,0)` at the initial time. Pressure cannot remove a curl
+residual. The physical shear is unforced; the defect belongs to the
+incorrect reconstruction.
+
+That global shear is periodic. A local R3 version takes
+`u0=curl[chi(0,0,sin x)]`, with chi supported and equal to one near
+the test point. Its exact velocity/curl jets and actual local NS
+equation give the same mismatch. Exterior pressure is retained.
+
+### What this excludes and what remains open
+
+The comparison covers finite smooth deterministic operator-exact
+incompressible frames. It asserts no ordering of first absolute deformation
+moments, signed mean estimates or velocity L4 moments. It does not
+cover density-weighted/compressible bridges, changed probability laws,
+a lift identified only on one solution, or random Stratonovich feedback
+with unaccounted Ito corrections. Countable frames require separate
+convergence and stochastic integrability obligations.
+
+Such alternatives need their own NS identification and cost theorem.
+Within the stated class, noise-frame variance optimization supplies no
+reduction below additive material covariance. The missing physical
+input is still control of actual directional history and the complete
+joint signed fine return from original resources. The existing coarse
+Bellman payment and saturated current-field source estimate are retained;
+no new regularity consumer or critical half-derivative gain is claimed.
+
+~~~sh
+python3 lean/navier-stokes/labs/exact_noise_covariance.py
+~~~

@@ -1691,6 +1691,17 @@ An exact coherent history pays both physical and geometric diffusion from
 one original stock; it does not settle interacting-parent renewal. These
 periodic stochastic and PDE conclusions remain analytic with exact checks.
 
+The [exact-frame comparison](labs/README.md#exact-incompressible-noise-and-the-material-covariance-minimum)
+extends this ordering to finite smooth deterministic incompressible frames
+whose full vorticity Lie-square operator is exactly the ordinary Laplacian.
+It derives the necessary frame identities, even allowing an auxiliary
+Lie-drift correction, and makes additive noise the minimum for these
+second-moment costs on the same actual fluid history. A rotating frame
+can preserve scalar Brownian diffusion while producing the wrong curl
+evolution on a decaying NS shear. The comparison is analytic; it gives
+no original-data deformation cap and does not cover weighted bridges or
+order first absolute moments.
+
 The [old-covariance price test](labs/README.md#old-covariance-memory-and-the-original-heat-strain-payment)
 now distinguishes a valid stock from an adequate price. An actual globally
 regular unforced family retains large material covariance after its fast
