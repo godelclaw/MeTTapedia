@@ -466,6 +466,16 @@ the pressure of genuinely 3D perturbations; it does not pay the general
 signed fine-history return. These arguments remain analytic, with exact
 algebraic checks and no new Lean declarations.
 
+The [energy-clock Bellman calculation](labs/README.md#an-energy-clock-reserve-and-a-logarithmic-fine-price)
+turns the coarse heat-boundary payment into a nonnegative reserve on actual
+remaining energy and time. Its only unpaid defect is the complete signed
+fine return. A fine price growing logarithmically with enstrophy would
+still yield an original-data cap through Gronwall; a uniform entropy price
+is stronger than necessary. The logarithmic physical inequality remains
+open, and the concentrated-event deficit is still a power up to a logarithm.
+This is an analytic budget improvement with exact scalar checks, not an
+arbitrary-data estimate or a new Lean continuation theorem.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial

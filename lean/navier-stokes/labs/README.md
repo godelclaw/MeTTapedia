@@ -95904,3 +95904,139 @@ structure. No arbitrary-data critical power gain is proved here.
 ~~~sh
 python3 lean/navier-stokes/labs/heat_stock_nullset.py
 ~~~
+
+
+## An energy-clock reserve and a logarithmic fine price
+
+[`heat_boundary_bellman.py`](heat_boundary_bellman.py) checks the scalar
+HJB identity, reserve cancellation, conditional cap and scaling below.
+The energy/heat arguments are analytic. The proposed logarithmic fine
+price is OPEN for arbitrary actual NS histories; it is not the earlier
+cubic-stretching RS candidate or the Hardy logarithmic observer payment.
+
+Fix original nu,b,H>0, b>=||curl u0||_infinity and sigma=log2/nu. Use
+the same full geometric cost Q_b, fine heat action W_f and complete signed
+return R_fine. On every
+actual smooth unforced prefix in the finite-energy R3 class or the
+normalized mean-free torus, the energy identity and heat estimate give
+
+```text
+E'=-2nu Z,
+Q_b(curl H_sigma u)<=[Z/(2nu sigma)]^(2/3).
+```
+
+### A Bellman value for the heat boundary, with spent energy retained
+
+For remaining energy E and remaining time T, set
+
+```text
+B_sigma(E,T)=E^(2/3)T^(1/3)/(2^(4/3)nu^(4/3)sigma^(2/3)).
+```
+
+This is the maximum of `int_0^T [z/(2nu sigma)]^(2/3)` over RELAXED
+energy allocations `z>=0`, `E'=-2nu z`, `E>=0`. Holder gives the upper
+bound and constant `z=E/(2nu T)` attains it in that control class. Such
+controls are not forces and need not be realizable by NS. Actual unforced
+energy histories belong to the larger class, giving a valid upper bound.
+
+For E,T>0 the exact HJB relation is
+
+```text
+partial_T B=sup_(z>=0)[(z/(2nu sigma))^(2/3)-2nu z partial_E B].
+```
+
+Along the actual fluid use T=H-t and `x^3=2nu T Z/E`. Then
+
+```text
+-dB/dt-[Z/(2nu sigma)]^(2/3)
+       =(partial_T B)(x-1)^2(2x+1)>=0.
+```
+
+Using E+eta and then eta decreasing to zero handles zero energy. The
+clock stays nonnegative and tends to zero at the prescribed horizon.
+After each segment it uses the actual remaining E and T; the original
+energy is not credited again.
+
+Since `W_f'+Q=R_fine+Q_b(curl H_sigma u)`, the actual reserve
+
+```text
+S(t)=W_f(u(t))+B_sigma(E(t),H-t)>=0
+```
+
+satisfies `S'+Q<=R_fine`. Its original upper bound is
+
+```text
+Kstart=(E0 Z0/(2nu^3))^(1/3)+B_sigma(E0,H).
+```
+
+This removes the coarse endpoint allowance needed by the full-V budget.
+It does not pay the fine return, summarize every fluid history by energy,
+or establish optimality of NS for the relaxed control problem.
+
+### A logarithmic fine price is sufficient
+
+For Z0>0 write `q(t)=int_0^t Q_b`, `a=A_b`, and use the existing bounds
+
+```text
+int_0^t a<=M=Z0/(2nu b)+E0/(2sqrt2 nu^2),
+Z'+nu Pal<=(beta+gamma Q_b)Z,
+beta=4b, gamma=2C1 nu^(-1/3).
+```
+
+It is ENOUGH to construct finite ORIGINAL B,kappa>=0, before every
+same-datum prefix and its future, such that
+
+```text
+int_0^t R_fine
+ <=B+kappa int_0^t a(s)[1+log(1+Z(s)/Z0)]ds.          (LJF)
+```
+
+Finiteness of B and kappa must be proved from original data, without
+assuming future regularity or an uncontrolled future supremum.
+The same B is used once over the whole history. The source remains
+`H_s curl N(u)`, including its actual pressure and generated parents.
+No pointwise sign or independently prescribed parent force is assumed.
+LJF is weaker than the constant entropy price JF3 and remains UNPROVED.
+
+The enstrophy inequality gives
+`log(1+Z/Z0)<=log2+beta H+gamma q`. Therefore Gronwall yields
+
+```text
+L0=1+log2+beta H,
+Qcap=[Kstart+B+kappa L0 M]exp(kappa gamma M),
+q(t)<=Qcap,
+Z(t)<=Z0 exp(beta H+gamma Qcap).                     (LG2)
+```
+
+Every quantity in the cap is fixed from the full original datum, viscosity
+and horizon. It works at every time of every same-datum prefix and feeds
+the existing whole-space and periodic order-one consumers after their
+physical norm identifications. Z0=0 is the already stationary zero/constant
+case. No new continuation consumer is needed.
+
+Under the stronger POINTWISE version of LJF with B=0, the remaining
+entropy account `j_b=Phi_b/nu+E/(2sqrt2 nu^2)` satisfies `j_b'<=-a`.
+The nonnegative reserve
+
+```text
+exp(kappa gamma j_b)[S+q+L0/gamma]
+```
+
+then decreases. It carries already spent q, actual remaining energy and
+entropy, and the same original horizon. Prefix-only LJF does not by
+itself imply this local monotonicity; it gives LG2 instead.
+
+The logarithm does not solve concentration. A hypothetical NS-scale
+episode of radius lambda^(-1) has order-one critical invoice but entropy
+cost of order lambda^(-1). Its log-enstrophy weight is only O(log lambda).
+The missing physical gain is still lambda/(1+log lambda). This scaling
+test is not an actual NS cascade or a counterexample to LJF.
+
+The Bellman clock settles the coarse boundary using actual energy.
+The fine signed production estimate, including persistent renewal and
+joint parents, remains the mathematical crux on both domains. No new
+arbitrary-data physical gain or Lean theorem is claimed here.
+
+~~~sh
+python3 lean/navier-stokes/labs/heat_boundary_bellman.py
+~~~
