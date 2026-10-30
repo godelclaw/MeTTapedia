@@ -115,6 +115,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonBoundaryScoreForcing
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentScoreForcing
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentScoreRemainder
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentScoreEnergy
+import Mettapedia.QuantumTheory.YangMills.WilsonHaarCorrectionMoments
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalCenter
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalFluctuations
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalThird

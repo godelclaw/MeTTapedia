@@ -26,7 +26,10 @@ If only the source collar has root radius r, the same quantity is at most
 `4489*F3^2*N*r^2*mass(A)`; distant roots remain unrestricted. For every
 finite kinetic-orthonormal family B_a, its sum is at most
 `444411*F3^2*N^2*mass(A)` per colour, or three times that jointly.
-A full frame of the row range is constructed. Thus the trace bound is a
+The complete regularized output form also obeys
+`K(axis_c C_c B,axis_c C_c B) <= 67*beta*F3^2*N*W(A,B)`.
+Its auxiliary mass gives a counting-mass bound for the output without
+a gap for the entire history. A full frame of the row range is constructed. Thus the trace bound is a
 kinetic Hilbert-Schmidt estimate, stated without a matrix square root.
 All constants precede volume, finite depth, selected roots and frames.
 
@@ -35,6 +38,11 @@ kinetic reference with its actual product-Lebesgue partition. For every
 reference inverse coupling b>0, independently of the raw history beta,
 
 `b * E sum_c P(axis_c C_c B) <= 2666466*F3^2*N^2*mass(A)`.
+
+The complete regularized reference energy and output counting mass have
+normalized moments proportional to beta/b. In particular, beta<=2*b gives
+a joint mass bound `3999699*F3^2*N^2*mass(A)`; this is a window hypothesis,
+not a running-coupling theorem.
 
 These are coefficients that cancel the complete quadratic score jet and
 preserve the actual full-Haar mean. The same coefficient choice works
@@ -591,6 +599,67 @@ theorem exists_full_kinetic_frame (n j : ℕ) (α : ℝ) (S : Finset (NoiseIndex
         Submodule.span ℝ (Set.range (fun r=>L (B r)))=L.range :=
   Mettapedia.Analysis.QuadraticRowFrames.exists_orthonormal_lifts _
 
+lemma current_correction_regularized_profile {α β : ℝ} (hα : 4≤α) (hα8 : α≤8) (hβ : 1≤β)
+    (n j : ℕ) (S : Finset (NoiseIndex n j)) (hS : IsCurrent S) (A : S→Vector)
+    (C : Fin 3→(Complement n j S→Vector)→L[ℝ] (Complement n j S→ℝ))
+    (hC : ∀k B c,regularizedForm (fiberRawCost n j β α S)
+      (axisField k (C k B)) (axisField k c)=
+        -(1/2:ℝ)*fderiv ℝ (fderiv ℝ (compensatedScore n j β α S A 0)) 0 B (axisField k c))
+    (k : Fin 3) (B : Complement n j S→Vector) :
+    regularizedForm (fiberRawCost n j β α S) (axisField k (C k B)) (axisField k (C k B))≤
+      (67*β*factorThirdBudget^2*twoLayerBudget)*selectedProfile n j S A B :=by
+  let H:=fiberRawCost n j β α S
+  let Q:=fderiv ℝ (fderiv ℝ (compensatedScore n j β α S A 0)) 0
+  let U:=axisField k (C k B)
+  let z:=regularizedForm H U U
+  let P:=‖noiseRows n j α 1 (complementL S U)‖^2
+  let T:=(67*β*factorThirdBudget^2*twoLayerBudget)*selectedProfile n j S A B
+  have hk:=(current_regularized_kinetic hα (by linarith : 0≤β) n j S U).1
+  change β*P+(4/3:ℝ)*mass U≤z at hk
+  have hm : 0≤mass U:=sum_nonneg (fun _ _=>sq_nonneg _)
+  have hp0 : 0≤β*P:=by dsimp [P];positivity
+  have hz0 : 0≤z:=by linarith only [hk,hm,hp0]
+  have hf:=hC k B (C k B)
+  change z= -(1/2:ℝ)*Q B U at hf
+  have hq : Q B U= -2*z:=by linarith only [hf]
+  have hb:=selected_score_weighted_sq hα hα8 hβ n j S hS A B U
+  change (Q B U)^2≤(2*β*factorThirdBudget)^2*(67*twoLayerBudget)*selectedProfile n j S A B*P at hb
+  rw [hq] at hb
+  have hp : β*P≤z:=by linarith only [hk,hm]
+  have hmul:=mul_le_mul_of_nonneg_left hp
+    (by positivity [factorThirdBudget_pos,twoLayerBudget_pos,selectedProfile_nonneg n j S A B] :
+      0≤4*β*factorThirdBudget^2*(67*twoLayerBudget)*selectedProfile n j S A B)
+  have hsq : z*z≤T*z:=by dsimp [T];nlinarith only [hb,hmul]
+  change z≤T
+  by_cases hz : z=0
+  · rw [hz]
+    dsimp [T]
+    positivity [factorThirdBudget_pos,twoLayerBudget_pos,selectedProfile_nonneg n j S A B]
+  · exact le_of_mul_le_mul_right hsq (lt_of_le_of_ne hz0 (Ne.symm hz))
+
+lemma current_correction_mass_profile {α β : ℝ} (hα : 4≤α) (hα8 : α≤8) (hβ : 1≤β)
+    (n j : ℕ) (S : Finset (NoiseIndex n j)) (hS : IsCurrent S) (A : S→Vector)
+    (C : Fin 3→(Complement n j S→Vector)→L[ℝ] (Complement n j S→ℝ))
+    (hC : ∀k B c,regularizedForm (fiberRawCost n j β α S)
+      (axisField k (C k B)) (axisField k c)=
+        -(1/2:ℝ)*fderiv ℝ (fderiv ℝ (compensatedScore n j β α S A 0)) 0 B (axisField k c))
+    (k : Fin 3) (B : Complement n j S→Vector) :
+    mass (axisField k (C k B))≤
+      (201/4:ℝ)*β*factorThirdBudget^2*twoLayerBudget*selectedProfile n j S A B :=by
+  have hk:=(current_regularized_kinetic hα (by linarith : 0≤β) n j S (axisField k (C k B))).1
+  have hb:=current_correction_regularized_profile hα hα8 hβ n j S hS A C hC k B
+  have hp : 0≤β*‖noiseRows n j α 1 (complementL S (axisField k (C k B)))‖^2:=by positivity
+  nlinarith only [hk,hb,hp]
+
+
+lemma continuous_selectedProfile (n j : ℕ) (S : Finset (NoiseIndex n j)) (A : S→Vector) :
+    Continuous (selectedProfile n j S A):=by
+  unfold selectedProfile pairProfile
+  apply continuous_finsetSum
+  intro f _
+  exact continuous_const.mul (((mask (factorSupport n j f)).continuous.comp
+    ((activeProjection n j).continuous.comp (complementL S).continuous)).norm.pow 2)
+
 namespace Gaussian
 open Mettapedia.ProbabilityTheory
 abbrev Coord (n j : ℕ) (S : Finset (NoiseIndex n j)):=QuadraticTrace.Coord (Complement n j S)
@@ -761,13 +830,18 @@ lemma selectedProfile_second_moment {α b : ℝ} (hα : 4≤α) (hb : 0<b) (n j 
   rw [selectedDirection_mass] at hs
   exact hb'.trans (by nlinarith only [hs])
 
+def correctionField (n j : ℕ) (S : Finset (NoiseIndex n j))
+    (C : Fin 3→(Complement n j S→Vector)→L[ℝ] (Complement n j S→ℝ)) (k : Fin 3) :
+    (Coord n j S→ℝ)→L[ℝ] (Complement n j S→Vector):=
+  (axisFieldL k).comp ((C k).comp
+    (LinearMap.toContinuousLinearMap (QuadraticTrace.coordinates (ι:=Complement n j S)).symm.toLinearMap))
+
 /-- The actual coefficient row mark under the complete kinetic reference. -/
 def correctionRows (n j : ℕ) (α : ℝ) (S : Finset (NoiseIndex n j))
     (C : Fin 3→(Complement n j S→Vector)→L[ℝ] (Complement n j S→ℝ)) (k : Fin 3) :
     (Coord n j S→ℝ)→ₗ[ℝ] Rows n j:=
   (noiseRows n j α 1).comp ((complementL S).toLinearMap.comp
-    ((axisFieldL k).toLinearMap.comp ((C k).toLinearMap.comp
-      (QuadraticTrace.coordinates (ι:=Complement n j S)).symm.toLinearMap)))
+    (correctionField n j S C k).toLinearMap)
 
 /-- A genuine normalized Gaussian estimate for the SAME actual Haar correction solve. -/
 theorem current_correction_second_moment {α β b : ℝ}
@@ -857,6 +931,121 @@ theorem exists_current_normalForm_gaussian {α β : ℝ}
           (2666466*factorThirdBudget^2*twoLayerBudget^2)*mass A) :=by
   obtain ⟨C,_hzero,hC,_hprofile,h0,h1,h2,hmean⟩:=exists_profile_bounded_current_normalForm hα hα8 hβ n j S hS A
   exact ⟨C,h0,h1,h2,hmean,fun b hb=>current_correction_joint_second_moment hα hα8 hβ hb n j S hS A C hC⟩
+
+
+
+/-- The complete regularized energy of the SAME correction, not only its kinetic rows. -/
+theorem current_correction_regularized_second_moment {α β b : ℝ}
+    (hα : 4≤α) (hα8 : α≤8) (hβ : 1≤β) (hb : 0<b)
+    (n j : ℕ) (S : Finset (NoiseIndex n j)) (hS : IsCurrent S) (A : S→Vector)
+    (C : Fin 3→(Complement n j S→Vector)→L[ℝ] (Complement n j S→ℝ))
+    (hC : ∀k B c,regularizedForm (fiberRawCost n j β α S)
+      (axisField k (C k B)) (axisField k c)=
+        -(1/2:ℝ)*fderiv ℝ (fderiv ℝ (compensatedScore n j β α S A 0)) 0 B (axisField k c))
+    (k : Fin 3) :
+    Integrable (fun x=>regularizedForm (fiberRawCost n j β α S)
+      (correctionField n j S C k x) (correctionField n j S C k x)) (kineticLaw n j α b S) ∧
+      b*(∫x,regularizedForm (fiberRawCost n j β α S)
+        (correctionField n j S C k x) (correctionField n j S C k x) ∂kineticLaw n j α b S)≤
+        (888822*β*factorThirdBudget^2*twoLayerBudget^2)*mass A :=by
+  let K:=regularizedForm (fiberRawCost n j β α S)
+  let U:=correctionField n j S C k
+  let R:=67*β*factorThirdBudget^2*twoLayerBudget
+  have hR : 0≤R:=by dsimp [R];positivity [factorThirdBudget_pos,twoLayerBudget_pos]
+  have hp (x : Coord n j S→ℝ) : K (U x) (U x)≤
+      R*selectedProfile n j S A ((QuadraticTrace.coordinates (ι:=Complement n j S)).symm x):=
+    current_correction_regularized_profile hα hα8 hβ n j S hS A C hC k _
+  have hz (x : Coord n j S→ℝ) : 0≤K (U x) (U x):=by
+    have hh:=(current_regularized_kinetic hα (by linarith : 0≤β) n j S (U x)).1
+    have hm : 0≤mass (U x):=sum_nonneg (fun _ _=>sq_nonneg _)
+    have ht : 0≤β*‖noiseRows n j α 1 (complementL S (U x))‖^2:=by positivity
+    change _≤K (U x) (U x) at hh
+    linarith only [hh,hm,ht]
+  have hpi:=(selectedProfile_integrable hα hb n j S A).const_mul R
+  have hi : Integrable (fun x=>K (U x) (U x)) (kineticLaw n j α b S):=by
+    apply hpi.mono'
+    · exact ((K.continuous.comp U.continuous).clm_apply U.continuous).aestronglyMeasurable
+    · exact Filter.Eventually.of_forall (fun x=>by rw [Real.norm_eq_abs,abs_of_nonneg (hz x)];exact hp x)
+  have hh:=integral_mono hi hpi hp
+  rw [integral_const_mul] at hh
+  have hmul:=mul_le_mul_of_nonneg_left hh hb.le
+  have hprofile:=mul_le_mul_of_nonneg_left (selectedProfile_second_moment hα hb n j S A) hR
+  refine ⟨hi,hmul.trans ?_⟩
+  dsimp [R] at hprofile
+  nlinarith only [hprofile]
+
+/-- The auxiliary mass in K pays the counting mass of the output; no history gap is used. -/
+theorem current_correction_mass_second_moment {α β b : ℝ}
+    (hα : 4≤α) (hα8 : α≤8) (hβ : 1≤β) (hb : 0<b)
+    (n j : ℕ) (S : Finset (NoiseIndex n j)) (hS : IsCurrent S) (A : S→Vector)
+    (C : Fin 3→(Complement n j S→Vector)→L[ℝ] (Complement n j S→ℝ))
+    (hC : ∀k B c,regularizedForm (fiberRawCost n j β α S)
+      (axisField k (C k B)) (axisField k c)=
+        -(1/2:ℝ)*fderiv ℝ (fderiv ℝ (compensatedScore n j β α S A 0)) 0 B (axisField k c))
+    (k : Fin 3) :
+    Integrable (fun x=>mass (correctionField n j S C k x)) (kineticLaw n j α b S) ∧
+      b*(∫x,mass (correctionField n j S C k x) ∂kineticLaw n j α b S)≤
+        (1333233/2:ℝ)*β*factorThirdBudget^2*twoLayerBudget^2*mass A :=by
+  let K:=regularizedForm (fiberRawCost n j β α S)
+  let U:=correctionField n j S C k
+  have hpoint (x : Coord n j S→ℝ) : mass (U x)≤(3/4:ℝ)*K (U x) (U x):=by
+    have hh:=(current_regularized_kinetic hα (by linarith : 0≤β) n j S (U x)).1
+    have ht : 0≤β*‖noiseRows n j α 1 (complementL S (U x))‖^2:=by positivity
+    change _≤K (U x) (U x) at hh
+    linarith only [hh,ht]
+  have hK:=current_correction_regularized_second_moment hα hα8 hβ hb n j S hS A C hC k
+  have hi : Integrable (fun x=>mass (U x)) (kineticLaw n j α b S):=by
+    apply (hK.1.const_mul (3/4:ℝ)).mono'
+    · have hc : Continuous (fun x=>mass (U x)):=by
+        unfold mass
+        exact continuous_finsetSum _ (fun i _=>((continuous_apply i).comp U.continuous).norm.pow 2)
+      exact hc.aestronglyMeasurable
+    · exact Filter.Eventually.of_forall (fun x=>by
+        rw [Real.norm_eq_abs,abs_of_nonneg (sum_nonneg (fun _ _=>sq_nonneg _))]
+        exact hpoint x)
+  have hh:=integral_mono hi (hK.1.const_mul (3/4:ℝ)) hpoint
+  rw [integral_const_mul] at hh
+  have hmul:=mul_le_mul_of_nonneg_left hh hb.le
+  refine ⟨hi,?_⟩
+  nlinarith only [hmul,hK.2]
+
+
+/-- Summing the output mass retains three colours and the exact beta/b dependence. -/
+theorem current_correction_joint_mass_second_moment {α β b : ℝ}
+    (hα : 4≤α) (hα8 : α≤8) (hβ : 1≤β) (hb : 0<b)
+    (n j : ℕ) (S : Finset (NoiseIndex n j)) (hS : IsCurrent S) (A : S→Vector)
+    (C : Fin 3→(Complement n j S→Vector)→L[ℝ] (Complement n j S→ℝ))
+    (hC : ∀k B c,regularizedForm (fiberRawCost n j β α S)
+      (axisField k (C k B)) (axisField k c)=
+        -(1/2:ℝ)*fderiv ℝ (fderiv ℝ (compensatedScore n j β α S A 0)) 0 B (axisField k c)) :
+    Integrable (fun x=>∑k : Fin 3,mass (correctionField n j S C k x)) (kineticLaw n j α b S) ∧
+      b*(∫x,(∑k : Fin 3,mass (correctionField n j S C k x)) ∂kineticLaw n j α b S)≤
+        (3999699/2:ℝ)*β*factorThirdBudget^2*twoLayerBudget^2*mass A :=by
+  have hi (k : Fin 3):=(current_correction_mass_second_moment hα hα8 hβ hb n j S hS A C hC k).1
+  refine ⟨integrable_finsetSum univ (fun k _=>hi k),?_⟩
+  rw [integral_finsetSum univ (fun k _=>hi k),mul_sum]
+  have hs:=sum_le_sum (s:=(univ : Finset (Fin 3))) (fun k _=>
+    (current_correction_mass_second_moment hα hα8 hβ hb n j S hS A C hC k).2)
+  norm_num only [sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul,Nat.cast_ofNat] at hs
+  exact hs.trans_eq (by ring)
+
+theorem current_correction_mass_thermal_window {α β b : ℝ}
+    (hα : 4≤α) (hα8 : α≤8) (hβ : 1≤β) (hb : 0<b) (hwindow : β≤2*b)
+    (n j : ℕ) (S : Finset (NoiseIndex n j)) (hS : IsCurrent S) (A : S→Vector)
+    (C : Fin 3→(Complement n j S→Vector)→L[ℝ] (Complement n j S→ℝ))
+    (hC : ∀k B c,regularizedForm (fiberRawCost n j β α S)
+      (axisField k (C k B)) (axisField k c)=
+        -(1/2:ℝ)*fderiv ℝ (fderiv ℝ (compensatedScore n j β α S A 0)) 0 B (axisField k c)) :
+    (∫x,(∑k : Fin 3,mass (correctionField n j S C k x)) ∂kineticLaw n j α b S)≤
+      3999699*factorThirdBudget^2*twoLayerBudget^2*mass A :=by
+  have hh:=(current_correction_joint_mass_second_moment hα hα8 hβ hb n j S hS A C hC).2
+  have hm : 0≤mass A:=sum_nonneg (fun _ _=>sq_nonneg _)
+  have ht:=mul_le_mul_of_nonneg_right hwindow
+    (by positivity [factorThirdBudget_pos,twoLayerBudget_pos] :
+      0≤(3999699/2:ℝ)*factorThirdBudget^2*twoLayerBudget^2*mass A)
+  apply le_of_mul_le_mul_left (a:=b) _ hb
+  nlinarith only [hh,ht]
+
 
 end Gaussian
 end Mettapedia.QuantumTheory.YangMills.WilsonCurrentScoreEnergy

@@ -4177,6 +4177,16 @@ uniform counting-mass gap for the entire history. The shared
 [QuadraticRowFrames](../../Analysis/QuadraticRowFrames.lean) proves the
 finite-frame dual Bessel bound and the full row-range lift construction.
 
+The complete origin form `K=D2H(0)+4/3*mass` also satisfies
+`K(axis_c C_c B,axis_c C_c B) <= 67*beta*F3^2*N*W(A,B)`.
+Its auxiliary mass pays the output counting mass without using a
+counting gap for the whole history. Under the normalized reference,
+`b*E sum_c mass(axis_c C_c B) <= (3999699/2)*beta*F3^2*N^2*mass(A)`.
+If `beta<=2*b`, the expectation is at most
+`3999699*F3^2*N^2*mass(A)`. This window is an explicit hypothesis;
+no running-coupling law follows from it. The coordinate-to-field map
+is shared by the output mass, regularized energy and kinetic row marks.
+
 The nested `Gaussian` namespace defines the complete classical kinetic
 reference with density proportional to `exp(-b*P_S(B)/2)` and its full
 product-Lebesgue partition. For the SAME coefficients, for every `b>0`,
@@ -4189,12 +4199,45 @@ justifies the normalized second-moment estimate from exponential
 integrability and the dual row bound.
 
 The Gaussian reference is distinct from the actual nonlinear generated
-Haar law. These coefficient bounds do not control moments of the full
-nonlinear correction or both derivative contacts, its output spatial
+Haar law. These coefficient bounds alone do not give source-mass estimates for
+the full nonlinear correction or both derivative contacts, its output spatial
 tails, curved/winding generated laws, sourced regional normalization,
 local bad-region interfaces, the actual kinetic-relative source constant
 or a positive signed reserve. The original common history parameters
 and all field-dependent normalizers remain unchanged.
+
+[WilsonHaarCorrectionMoments.lean](WilsonHaarCorrectionMoments.lean)
+uses two integrations by parts under the actual full-Haar law. For a
+linear coefficient `C_c` independent of colour-`c` inputs, let
+`Y_c=axis_c C_c B`, `V_c(i)=a_i(B)*Y_c(i)` and
+`a_i=sinc(norm(B_i))^2`. Then
+`E U_c^2 = E [D2H(B)(V_c,V_c) + sum_i g_ic(B)*(C_c B)_i^2]`,
+where `g_ic=2*(D_ic a_i)^2-a_i*D_ic^2 a_i`.
+The geometry equals `2/3` at the origin and has absolute bound
+`144*exp(4*r)` at local root radius `r`. This complementary geometry
+and the selected-coordinate Haar contact remain separate. No division by the Haar
+Jacobian or regular-chart conditioning is used.
+
+For the same actual current coefficients, choose `4<=alpha<=8,beta>=1`
+before volume, finite depth, selected coarsest roots and arbitrary source
+frames. Keep the identity retained reference and zero complementary
+shift. Define the signed remainder
+`R_c=D2H(B)(V_c,V_c)-K(Y_c,Y_c)` and the explicit constant
+`T=(67+(201/4)*144*exp(4*pi))*F3^2*N`. The full nonlinear correction obeys
+`E U^2 <= 3*sum_c E R_c + 9*beta*T*E W(A,B)`.
+Every expectation here uses the actual normalized complementary current
+Haar law. The same coefficient choice keeps its original mean and
+cancels the full quadratic score jet.
+
+The second derivative-contact mean is exactly `E U^2`. The first has
+`(E D_C f)^2 <= Var(f)*E U^2` and, for `epsilon>0`,
+`2*abs(E D_C f) <= epsilon*Var(f)+E U^2/epsilon`.
+These are bounds on signed means, not mean absolute contacts or
+restricted bad-region estimates. The actual-law profile and signed
+Hessian remainder still need source-mass bounds. Their Gaussian
+reference estimates do not pay that comparison, the kinetic-relative
+source constant, curved/winding backgrounds, normalized bad interfaces
+or the positive signed reserve.
 
 The reproducible [Haar response diagnostic](../../../../../tools/yang-mills/averaged_haar_reserve.py)
 and its [raw samples and estimates](../../../../../tools/yang-mills/averaged_haar_reserve_results.json)
