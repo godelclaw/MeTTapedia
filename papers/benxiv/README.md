@@ -1092,8 +1092,16 @@ leading plaquette-curvature tilt with `0 <= t <= 1/64`. These constants
 precede volume, depth and every flat retained field. The actual rooted
 joint Hessian and pointwise normalized-kernel tangent are identified,
 and the complete background-dependent Gaussian partition remains explicit.
-This does not supply uniform marginal Laplace errors, finite-temperature
-generated curvature or nonlinear source moments.
+The same frozen nonlocal reference source also has a normalized Gaussian
+moment bound `E exp(t*beta*F_T/2) <= exp(6*card T)` at every
+`0 <= t <= WilsonKineticResponse.sourceRate`, with penalty parameters
+`alpha, delta >= 4`. The source includes nine real tangent rows per
+selected anchor plaquette and retains ordered connector conjugations.
+Its tilt leaves a gap `(7/4)*gamma(4)`, before volume, finer depth,
+reference index, positive beta and flat background. The actual rooted
+nonlinear source has quadratic Taylor coefficient `F_T/2`.
+These bounds do not supply uniform marginal Laplace errors,
+finite-temperature generated curvature or nonlinear source moments.
 
 At compatible constant Cartan backgrounds, the explicit matrix Schur-generated
 coarse quadratic form retains coefficient `alpha/(alpha+32)`. Its next
