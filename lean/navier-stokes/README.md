@@ -408,6 +408,16 @@ viscosity and a threshold above all original vorticity. This is an
 analytic operator comparison with exact spatial enclosures, not a new
 Lean theorem or a payment of the complete fine history.
 
+The [complete heat-source estimate](labs/README.md#complete-heat-source-price-at-a-supplied-field)
+now bounds the full absolute return over every heat age, including zero,
+by `C_D E^(1/3) Omega Pal/(nu b^(4/3))`. It retains material transport and
+the actual covariance on both domains. This pays the return while current
+vorticity stays below the original threshold. Above it, the conversion to
+the paid entropy retains an uncontrolled current-vorticity factor. That
+factor is a loss of the estimate, not a proved necessary price. The result
+is analytic with exact scalar checks; it does not close the original-data
+history bound or provide a new regularity regime.
+
 ## Caloric forecast, latent feedback and the open history estimate
 
 The current forecast retains the full current velocity as both initial

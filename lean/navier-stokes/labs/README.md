@@ -94836,3 +94836,244 @@ Fourier algebra and rational integral enclosures, not new Lean theorems.
 ~~~sh
 python3 lean/navier-stokes/labs/joint_fine_source.py
 ~~~
+
+
+## Complete heat-source price at a supplied field
+
+[`complete_heat_source_price.py`](complete_heat_source_price.py) checks
+the scalar heat integrals in the following analytic estimate. Its input
+norms are **current field norms**. The estimate does not supply the
+original-data price JF3 for arbitrary future histories.
+
+Let D be R3 with ordinary volume, or the fixed period-`2pi` torus with
+normalized volume. On the torus remove the conserved velocity mean by a
+Galilean transformation. Let u be smooth and divergence-free, with finite
+Sobolev norms of every order, and put
+
+```text
+E=||u||_2^2, Omega=||curl u||_infinity, Pal=||grad curl u||_2^2,
+H_s=exp(nu s Delta), N(u)=-P_sol div(u tensor u),
+w_s=curl H_s u,
+D_b(w)=sum_j integral |w cross partial_j w|^2/(|w|^2+b^2),
+Q_b(w)=D_b(w)^(2/3).
+```
+
+For all `nu,b>0` there is a fixed domain constant C_D such that
+
+```text
+integral_0^infinity |DQ_b(w_s)[H_s curl N(u)]|ds
+          <= C_D E^(1/3) Omega Pal/(nu b^(4/3)).        (CS1)
+```
+
+There is no small-amplitude or geometric-sector assumption. The integral
+contains the complete source at every auxiliary heat age, including its
+fine endpoint. The zero field is immediate; the normalizations below are
+used only when E,Omega,Pal are positive. All pressure and incompressibility
+constraints remain in the actual N. No independently prescribed force is
+used. Smoothness justifies the variations; a weakest-regularity extension
+is not claimed.
+
+### Retain material transport before estimating derivatives
+
+Write `rho=nu s`, `u_rho=exp(rho Delta)u`, `w=curl u_rho`,
+`M=||w||_infinity`, and `P_rho=||grad w||_2^2`.
+The map `T_b(w)d=(w cross d)/sqrt(|w|^2+b^2)` has
+`||T_b(w)||<=M/b` and `||DT_b(w)[eta]||<=2|eta|/b`. Therefore
+
+```text
+|DQ_b(w)[eta]| <= C b^(-4/3) [
+    M^(4/3) P_rho^(1/6)||grad eta||_2
+   +M^(1/3) P_rho^(2/3)||eta||_infinity].             (CS2)
+```
+
+At `D_b=0` the derivative is zero: `Q_b` is the `4/3` power of an L2
+norm of a smooth map. No singular vorticity direction is introduced.
+
+For the resolved source `eta_res=curl N(u_rho)`, use the exact material
+identity DR3, including the denominator derivative. Spatial transport
+integrates to zero. On R3 this follows by cutoff, bounded velocity and
+integrable cost density. With `B=grad u_rho`, the result is
+
+```text
+|DQ_b(w)[eta_res]| <= C b^(-4/3)
+        (||B||_infinity+M) M^(4/3) P_rho^(2/3).        (CS3)
+```
+
+The strain-gradient term uses `||grad B||_2=sqrt(P_rho)` and contributes
+`C b^(-4/3)M^(7/3)P_rho^(2/3)`. Since `M<=C||B||_infinity`, CS3 has
+the stated form without a velocity-times-third-derivative transport bill.
+
+### Bound the complete covariance, including its low-frequency logarithm
+
+The full source is `eta_res+chi_rho`, with
+
+```text
+chi_rho=-curl div tau_rho,
+tau_rho=2 integral_0^rho H_(rho-a)
+                    [sum_j partial_j u_a tensor partial_j u_a]da. (CS4)
+```
+
+This is the Gaussian product identity DR1; see
+[Johnson, equations 44--46](https://arxiv.org/html/2102.06844v1#S2.SS7).
+Its tensor is internally generated from the same supplied u. Positivity
+of tau is not used to assign a sign to the geometric work.
+
+For `r=sqrt(rho)`, heat and integer-order Sobolev estimates give
+
+```text
+M <= min(Omega,C sqrt(Pal) r^(-1/2),C sqrtE r^(-5/2)),
+||B||_infinity <= C min(sqrt(Pal) r^(-1/2),sqrtE r^(-5/2)),
+P_rho <= min(Pal,C E r^(-4)),
+||chi_rho||_infinity <= C min(Pal r^(-1),E r^(-5)),
+||grad chi_rho||_2 <= C min(E^(1/8)Pal^(7/8)r^(-1),
+                                             E r^(-9/2)).       (CS5)
+```
+
+Here are the endpoint details. Split CS4 at `a=rho/2`. On the early
+half, Holder and Sobolev give
+
+```text
+||grad u_a tensor grad u_a||_2
+ <= ||grad u_a||_4^2 <= C Z^(1/4)Pal^(3/4)
+ <= C E^(1/8)Pal^(7/8),             Z=||curl u||_2^2.
+```
+
+The last step uses `Z^2<=E Pal`. Three heat derivatives on L2 cost
+`C(rho-a)^(-3/2)`, so the early gradient price is
+`C E^(1/8)Pal^(7/8)rho^(-1/2)`. On the late half put the derivatives
+on the product. The two Leibniz types are bounded by
+
+```text
+||grad u_a||_infinity||grad^4 u_a||_2
+ +||grad^2 u_a||_infinity||grad^3 u_a||_2
+ <= C Pal a^(-5/4).
+```
+
+Their integral is `C Pal rho^(-1/4)`. It is bounded by the proposed
+first gradient price when `rho<=(E/Pal)^(1/2)`. For larger rho the
+independent energy price `E rho^(-9/4)` is smaller than that first
+price. This domain split justifies the minimum in CS5.
+
+For the covariance supremum on the early half, use
+`||grad u_a||_6<=C sqrt(Pal)`, the product in L3, and the two-derivative
+heat bound `L3->Linfinity` of size `C(rho-a)^(-3/2)`. On the late half
+two product derivatives cost `C Pal a^(-3/2)` in Linfinity. Both yield
+`C Pal rho^(-1/2)`. The independent energy bounds follow from
+`-curl div H_rho(u tensor u)`, with tensor L1 norm at most E, and the
+resolved heat products. No L1 boundedness of the Leray projector is used.
+
+For large Pal, the covariance supremum also needs its logarithmic bound.
+Put `R0=(E/Omega^2)^(1/5)`. For `r<=R0`,
+
+```text
+||chi_rho||_infinity <= C Omega^2[1+log(R0/r)]^2.       (CS6)
+```
+
+To see this, the heat-regularized Hodge kernel K_a taking curl u to
+`grad u_a` satisfies
+`|K_a(y)|<=C(sqrt(a)+|y|)^(-3)` and
+`|grad K_a(y)|<=C(sqrt(a)+|y|)^(-4)` on R3. These follow by differentiating
+the integral of Gaussian kernels over ages from a to infinity. A smooth
+cutoff at R0 gives a near L1 norm `C[1+log(R0/sqrt(a))]`, paid by Omega.
+In the far part integrate `omega=curl u` by parts. The differentiated
+kernel and cutoff have L2 norm `C R0^(-5/2)`, paid by sqrtE. Thus
+
+```text
+||grad u_a||_infinity <= C Omega[1+log(R0/sqrt(a))], a<=R0^2,
+||grad^m u_a||_infinity <= C_m Omega a^((1-m)/2), m>=2.
+```
+
+Use two heat derivatives on the early half of CS4, retaining and
+integrating the full logarithmic square from `a=0`. On the late half put
+two derivatives on the product. They cost
+`C Omega^2 a^(-1)[1+log(R0/sqrt(a))]`. This proves CS6.
+On the normalized torus, `E<=Z<=Omega^2`, hence `R0<=1`; the local
+Hodge kernel has the same singularity plus a smooth remainder. The far
+bound includes that remainder. Nonzero modes decay exponentially at large
+heat ages, giving the polynomial energy bounds in CS5. The physical
+torus is not continuously rescaled.
+
+### Sum every heat scale
+
+Set `P_ref=Omega^2 R0`, `p=Pal/P_ref` and change only the heat variable
+to `y=r/R0`. Define the scalar majorants
+
+```text
+m=min(1,sqrtp y^(-1/2),y^(-5/2)), z=min(p,y^(-4)),
+W=min(sqrtp y^(-1/2),y^(-5/2)),
+a=min(p^(7/8)y^(-1),y^(-9/2)),
+h=min(p/y,y^(-5),[1+log(1/y)]^2) for y<=1;
+h=min(p/y,y^(-5)) for y>1.
+```
+
+CS2--CS3 reduce, up to fixed domain constants, to
+
+```text
+I_res=integral_0^infinity W m^(4/3)z^(2/3)y dy,
+I_cg =integral_0^infinity m^(4/3)z^(1/6)a y dy,
+I_cv =integral_0^infinity m^(1/3)z^(2/3)h y dy.
+```
+
+For `0<p<=1`, split at p and `p^(-1/4)`. The first two integrals equal,
+and the third is bounded above by, respectively,
+
+```text
+88p^(13/8)/65-8p^(8/3)/15,
+41p^(13/8)/13-2p^(49/24),
+88p^(13/8)/65-p^(8/3)/5.
+```
+
+All are at most `4p`. For `p>=1`, split at `p^(-1/4)` and one. Then
+`I_res=56p^(19/24)/57-40/247` and
+`I_cg=25p^(19/24)/19-40/247`, again at most `4p`.
+For the remaining integral, with `L=1+log(p)/4`, the early, middle and
+late prices are at most `5p^(1/6)L^2/4`, `3p^(1/6)L^2/2`, and `2/13`.
+Since `L<=p^(1/4)`, their sum is at most `(151/52)p<4p`.
+Each large-y tail is `integral_1^infinity y^(-15/2)dy=2/13`.
+
+The common dimensional factor is
+`b^(-4/3)E^(1/3)Omega P_ref/nu`. Fixed kernel constants can be pulled
+through all minima by one fixed enlargement. Thus these scalar bounds
+prove CS1, without a small-heat cutoff or a fractional product theorem.
+
+### The original-data history estimate is still missing
+
+JF1 has the exact coercivity
+`A_b>=b^2 Pal/(Omega^2+b^2)^(3/2)`. If the current `Omega<=b`, CS1 gives
+
+```text
+complete absolute return <=(2sqrt2 C_D/nu)E^(1/3)b^(2/3)A_b.
+```
+
+On any actual unforced prefix that stays below the fixed original b,
+`E<=E0` and JF1 therefore pay the whole return from original resources.
+This premise already implies BKM; it is not a new regularity regime.
+The estimate's role is to expose the complete source price while retaining
+all interacting parents, material transport and covariance.
+
+Above that threshold, the same argument gives only
+
+```text
+complete absolute return <=(C_D/nu)E^(1/3)b^(2/3)
+                       r(1+r^2)^(3/2)A_b, r=Omega/b.  (CS7)
+```
+
+The factor grows like `r^4`. It is a nonsharp **upper-bound loss**, not
+a proved necessary price or a counterexample to JF3. The current r is not
+bounded from original data here. Replacing b by the current maximum would
+also change the original reserve and its evolution; that work cannot be
+omitted. The signed fine-history price, its positive critical gain and
+arbitrary-data regularity on both domains remain open.
+
+The fixed-torus test `u2(x)=2u(2x)`, `b2=4b`, multiplies the exact
+complete return by 16 and the right side of CS1 by 64. The duplicated
+field and its full nonlinear dynamics remain; this is no reduction to a
+simpler equation or a gain that would resolve the averaged-model barrier.
+
+The new proofs are analytic. The exact script checks the scalar sums,
+homogeneity and entropy conversion, not the operator estimates or actual
+NS continuation. No new Lean theorem or novelty claim is made.
+
+~~~sh
+python3 lean/navier-stokes/labs/complete_heat_source_price.py
+~~~
