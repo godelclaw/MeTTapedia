@@ -1,5 +1,7 @@
 import MettapediaFourColor.EulerianTwoStarReduction
 import MettapediaFourColor.EulerianFourStarReconstruction
+import MettapediaFourColor.EulerianColouring
+import MettapediaFourColor.EulerianSimpleColouring
 import Lean.Util.CollectAxioms
 
 open Lean Elab Command
@@ -24,7 +26,17 @@ run_cmd do
     ``FourColor.EulerianFourStar.even_reduced,
     ``FourColor.EulerianFourStar.other_pair_equal,
     ``FourColor.EulerianFourStar.reconstruct,
-    ``FourColor.EulerianFourStar.degree_four_reduction]
+    ``FourColor.EulerianFourStar.degree_four_reduction,
+    ``FourColor.EulerianSpherePlanarity.presentation,
+    ``FourColor.EulerianSpherePlanarity.embedded,
+    ``FourColor.EulerianFourStarCore.embedding_rotation,
+    ``FourColor.EulerianFourStarSupply.no_blocked_core,
+    ``FourColor.EulerianFourStarSupply.legal_pair,
+    ``FourColor.EulerianFourStarSupply.supplied_fold,
+    ``FourColor.EulerianColouring.three_colourable,
+    ``FourColor.EulerianColouring.four_colourable,
+    ``FourColor.EulerianSimpleColouring.three_colourable,
+    ``FourColor.EulerianSimpleColouring.four_colourable]
   let forbidden := [`sorryAx, `Lean.ofReduceBool, `FourColor.Bulk,
     `FourColor.fourColorTheorem, `FourColor.ClassicalAssembly,
     `FourColor.CompositionalComplete, `FourColor.TriangleChainComplete,
@@ -77,9 +89,28 @@ run_cmd do
           ``FourColor.EulerianSphere.curvature] do
         unless seen.contains required do
           throwError m!"Missing native fold argument in {root}: {required}"
+    if root == ``FourColor.EulerianColouring.three_colourable then
+      for required in [``FourColor.EulerianSphere.ordered_supply,
+          ``FourColor.EulerianFourStarSupply.legal_pair,
+          ``FourColor.EulerianFourStarSupply.no_blocked_core,
+          ``FourColor.EulerianFourStarCore.embedding_rotation,
+          ``FourColor.EulerianSpherePlanarity.presentation,
+          ``FourColor.EmbeddedPermutationCore.returnCode_edges,
+          ``FourColor.FourSpokeObstruction.separated_faces,
+          ``FourColor.EulerianTwoStar.sphere_reduced,
+          ``FourColor.EulerianTwoStar.even_reduced,
+          ``FourColor.EulerianTwoStar.strict_darts,
+          ``FourColor.EulerianTwoStar.reconstruct,
+          ``FourColor.EulerianFourStar.sphere_reduced,
+          ``FourColor.EulerianFourStar.even_reduced,
+          ``FourColor.EulerianFourStar.reduced_dart_count,
+          ``FourColor.EulerianFourStar.reconstruct,
+          ``FourColor.EulerianFourStar.other_pair_equal] do
+        unless seen.contains required do
+          throwError m!"Missing intrinsic supply or reconstruction in {root}: {required}"
     for axiomName in (← liftCoreM <| collectAxioms root) do
       unless allowed.contains axiomName do
         throwError m!"Unexpected axiom in {root}: {axiomName}"
     logInfo m!"Audited {root}"
-  logInfo m!"Eulerian supply and native degree-two/four reductions: \
+  logInfo m!"Intrinsic Eulerian three-colouring and native reductions: \
     {roots.length} roots; {all.toList.length} declarations."
