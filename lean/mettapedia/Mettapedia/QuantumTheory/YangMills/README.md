@@ -3614,6 +3614,40 @@ These are regular-field operator estimates. Full generated-Hessian and
 leading winding comparison, the actual current inverse and unrestricted
 bad-region output localization remain open.
 
+[WilsonCovariantFourierProduct.lean](WilsonCovariantFourierProduct.lean)
+identifies the two real factor Gram operators exactly:
+
+```
+lambda*I + K_Re^* K_Re + K_Im^* K_Im = P + W + C
+||C||_(eta,o) <= theta * 3*Ccom
+||W||_(eta,o) <= Cwind * exp(-factorDecayRate*(n+3)/8)
+Cwind = 2*80000^2*exponentialVolumeBound(4,factorDecayRate/2)^2
+```
+
+Here `P` covariantizes the sampled identity-phase Gaussian coefficient
+using the actual ordered connectors. The curvature estimate assumes
+plaquette chord norms at most `theta`; the winding estimate holds for
+all SU(2) fields. Both hold for `0<=eta<=responseRate/4`, including the
+frozen rate, with constants before volume, reference index, background,
+spatial centre and quaternion input. The principal entries retain the
+sharper precision decay rate and its uniform weighted row bound.
+The module proves explicit coupling and side thresholds for an error
+at most `epsilon` on the thermal chart. On any exactly flat field the
+curvature defect is zero and the winding defect remains explicit.
+This does not identify `P` with the full charged multiplier or current
+generated Hessian; the actual kinetic/winding comparison remains open.
+
+[WilsonKineticBounds.lean](WilsonKineticBounds.lean) proves the actual
+Gaussian curvature coefficient is at most `78125/128 < 611`, uniformly
+in volume, positive finite depth and compatible unit Cartan phases.
+It retains the coupled diagonal/gauge denominators. The reusable
+[dyadic root bound](../../Analysis/DyadicRootAveragingBounds.lean)
+proves the squared principal filter is at least `2/5` at every finite
+depth, using four rational root bounds and the telescoping tail.
+The improved coefficient also bounds the complete pole-cleared Gaussian
+curvature form, including zero covariant gradient. It does not prove
+the current nonlinear law's conditional gap or source normalization.
+
 [SU2WilsonAveragedForce.lean](SU2WilsonAveragedForce.lean)
 identifies the existing source with words of length at most six and proves,
 for every actual field and volume, including zero means,
