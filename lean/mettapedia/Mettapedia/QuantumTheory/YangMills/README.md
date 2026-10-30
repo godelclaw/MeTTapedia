@@ -3648,6 +3648,31 @@ The improved coefficient also bounds the complete pole-cleared Gaussian
 curvature form, including zero covariant gradient. It does not prove
 the current nonlinear law's conditional gap or source normalization.
 
+[WilsonCovariantPrincipalBound.lean](WilsonCovariantPrincipalBound.lean)
+uses the positive complement `sqrt(1024-c)` of the actual Gaussian
+curvature coefficient. Its holomorphic germs have the same factor radius
+and `40000` bound, hence the same `80000*exp(-factorDecayRate*d)` kernel
+envelope. For `delta=theta*Ccurv+Cwind*exp(-factorDecayRate*(n+3)/8)`,
+
+```
+||lambda*I + Gram + complementGram - 1024*I||_(eta,o) <= 2*delta
+||Gram||_counting_L2 <= 1024+2*delta
+||P||_counting_L2 <= 1024+lambda+3*delta
+```
+
+The defect bound holds for `0<=eta<=responseRate/4`, including the frozen
+rate. The small operator upper bounds use counting L2 and the true
+nonnegative Grams; they do not assert positivity in a spatially weighted
+inner product. The same explicit coupling and side thresholds replace
+`delta` by any positive `epsilon`, uniformly in volume, reference index,
+background and quaternion input. The scalar-kernel Gram, moment,
+curvature and winding estimates are implemented once in
+`WilsonCovariantFourierProduct`; the existing actual-factor results are
+specialization corollaries. All previous public theorem types are retained.
+The current weighted inverse, actual generated kinetic/winding/remainder
+comparison, Haar and kernel-normalizer contacts, source normalization
+and bad-output payment remain open.
+
 [SU2WilsonAveragedForce.lean](SU2WilsonAveragedForce.lean)
 identifies the existing source with words of length at most six and proves,
 for every actual field and volume, including zero means,
