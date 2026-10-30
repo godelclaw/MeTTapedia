@@ -2298,8 +2298,41 @@ The Wilson plaquette version has `2*card(T)/q`. A current mean bound
 `sigma*exp(2*sigma/q)*(6/q+C0/2)`. All source and compact probability
 normalizers are exact. This re-derives the estimate from the supplied
 current potential; it does not iterate a transported source bound.
-The matched tilted form, mean cost and full generated Haar sector
-reconstruction remain application obligations.
+[WilsonCurvatureTransport.lean](WilsonCurvatureTransport.lean) proves the
+ordered-connector derivative comparison for these actual reference rows:
+
+```
+norm(D curvature_T[A])^2
+  <= (lambda+4*K^2)*sum_p norm(D holonomy_p[A])^2
+     +432*pairResponseBudget(3)*theta^2*mass(A).
+```
+
+Here `K=kernelBudget`; fine plaquette chords are at most `theta` and root
+coordinates at most one. The connector contacts carry the actual
+curvature, vanish at flat fields and retain the noncommutative product
+order. Constants precede volume, reference depth, retained field and
+selected anchors. Retained curvature `theta` and root radius `r` imply
+fine curvature `theta+12*r`. The physical derivative sum is at most
+`24*mass(A)`, giving the global source budget
+`Csrc=24*(lambda+4*K^2)+1728*pairResponseBudget(3)`.
+For positive kinetic coefficients `a,b` and curvature threshold `Theta`,
+`min(a/(lambda+4*K^2), b/(1+432*pairResponseBudget(3)*Theta^2))`
+is an explicit kinetic-relative constant.
+
+[WilsonConditionalCurvatureSource.lean](WilsonConditionalCurvatureSource.lean)
+reduces the reference source-tilt premise to an unsourced conditional gap.
+The same calibrated `sigma_E` satisfies
+`sigma_E*referenceHessianBudget<=gamma/64`, with
+`gamma=uniformConditionalRate(4)`. Choose `q=gamma/(8*Csrc)>0`
+before `beta,r,R,n,j,V,T,H`. If `beta>0`, `0<r`, `2*r<=1`, `2*r<R`,
+`H` is locally C2 on radius `R`, and its Hessian is at least
+`beta*gamma*mass(A)/4` on radius `2*r`, every required source tilt has
+matched coefficient `beta*q`. The displayed fresh moment follows at
+`sigma=sigma_E` under the same normalized compact law, with its actual
+nonzero mean cost and exact sourced/unsourced partition ratio.
+The current generated unsourced gap, retained mean/minimum comparison
+and full Haar sector reconstruction remain application obligations.
+Neither theorem identifies `H` with a preserved generated action.
 
 The primitive `WilsonConditionalSourceVariance` theorem concerns the bare
 fine Wilson sum `F_T`. The structural contract uses a selected positive
