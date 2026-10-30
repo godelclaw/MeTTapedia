@@ -4005,6 +4005,33 @@ selected density, up to the constant generated partition. These exact
 cancellations leave the diagonal signed reserve and its spatial estimates
 open; they give no running-coupling law.
 
+[WilsonHaarCompensation.lean](WilsonHaarCompensation.lean) constructs a
+smooth field-dependent score correction on the full SU(2) Haar chart. It
+has exact mean zero and an integration-by-parts covariance identity under
+the unchanged normalized Wilson law. Its inverse equation uses the actual
+raw action Hessian plus `(4/3)*countingMass`; both the Haar volume and the
+field divergence contribute. At the identity background, nonnegative
+`beta,alpha` make this finite equation positive without assuming a
+nonlinear generated-law gap. The existing `fixedChartCost` is reused.
+All finite-order jets exist, including at zero path means; this supplies
+no quantitative all-order response bounds.
+
+[WilsonCurrentScoreNormalForm.lean](WilsonCurrentScoreNormalForm.lean)
+instantiates the correction for every selected root set, with all
+complementary variables and finer histories integrated under their actual
+full Haar law. For every finite volume and depth and arbitrary source
+frames, `current_score_quadratic_normalForm` cancels the complete quadratic
+noise jet when `beta,alpha >= 0`. The correction has zero value and first
+jet, so the original linear score stays explicit. It is chosen separately
+for each finite system; a uniform spatial norm is not asserted.
+`current_corrected_signed_hessian` retains the corrected score square and
+both added contact terms. `current_corrected_coordinate_hessian` also
+retains the distinct selected Haar contact `(2/3)*sum_i norm(A_i)^2`.
+The identities use every actual normalization and hold for all real
+`beta,alpha` when a correction is supplied. Positive signed reserve,
+curved and winding-background comparison, full-law remainder bounds and
+inductive source preservation remain open.
+
 The reproducible [Haar response diagnostic](../../../../../tools/yang-mills/averaged_haar_reserve.py)
 and its [raw samples and estimates](../../../../../tools/yang-mills/averaged_haar_reserve_results.json)
 keep three SU(2) colours, analytic ordered two-jets, exact kernel
