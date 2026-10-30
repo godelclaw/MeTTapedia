@@ -96747,10 +96747,11 @@ equation give the same mismatch. Exterior pressure is retained.
 
 ### What this excludes and what remains open
 
-The comparison covers finite smooth deterministic operator-exact
-incompressible frames. It asserts no ordering of first absolute deformation
-moments, signed mean estimates or velocity L4 moments. It does not
-cover density-weighted/compressible bridges, changed probability laws,
+The covariance comparison alone gives no ordering of first absolute
+deformation moments. The separate one-particle argument below supplies
+that additional result. Neither argument orders signed mean estimates
+or velocity L4 moments. They do not cover density-weighted/compressible
+bridges, changed probability laws,
 a lift identified only on one solution, or random Stratonovich feedback
 with unaccounted Ito corrections. Countable frames require separate
 convergence and stochastic integrability obligations.
@@ -96766,3 +96767,108 @@ no new regularity consumer or critical half-derivative gain is claimed.
 ~~~sh
 python3 lean/navier-stokes/labs/exact_noise_covariance.py
 ~~~
+
+### Convex deformation costs and the actual inverse label
+
+An additional argument extends the control minimum to the first-moment
+deformation used by the existing
+[whole-space](../MettapediaNS/StochasticCauchyContinuation.lean) and
+[periodic](../MettapediaNS/PeriodicStochasticCauchyContinuation.lean)
+Cauchy continuation consumers. This does not follow just from second-
+moment order. The argument compares joint one-particle diffusion laws,
+then conditions on the entire particle path.
+
+Write `B=grad u`, `B_l=grad sigma_l`. Differentiating the exact summed
+connection identity also gives
+
+```text
+sum_l (sigma_l.grad)B_l=0,    sum_l B_l^2=0.          (CJ1)
+```
+
+For one fixed original label, the position X and its genuine forward
+deformation J have Ito drifts `u(X)` and `B(X)J`. The full tangent Ito
+correction is `nu sum_l[(sigma_l.grad)B_l+B_l^2]J=0`. Their quadratic
+variations are
+
+```text
+d<X,X>=2nu I dt,
+d<X^k,J_im>=2nu sum_l sigma_l^k (B_l J)_im dt=0,
+d<J,J>=2nu sum_l vec(B_l J) tensor vec(B_l J) dt.      (CJ2)
+```
+
+Hence the joint pair has the same law as
+
+```text
+dY=u(Y)dt+sqrt(2nu)dW^0,
+dM=B(Y)Mdt+sqrt(2nu)sum_l B_l(Y)M dZ_l,              (CJ3)
+```
+
+with W^0 and Z independent. Equality of every drift/diffusion block and
+uniqueness in law for the smooth, matrix-linear system justify this
+replacement. M need not be a pathwise derivative of the newly constructed
+Y flow; its joint law is that of the genuine tangent of the original flow.
+Smooth-prefix coefficient bounds give finite moments here, without an
+original-data bound on their unknown future size.
+
+Conditional on the entire Y path, the Z stochastic integrals have zero
+mean. Therefore `E[M_s|Y]=J_add(s;Y)`, where
+`dJ_add=B(s,Y_s)J_add ds`. Conditional Jensen orders every integrable
+convex function of the endpoint matrix.
+
+The Cauchy consumer observes the forward deformation at the inverse label,
+`J(t,A_t(x))`, for fixed Eulerian x. A fixed-original-label comparison
+alone would not suffice. Reverse the full smooth Stratonovich flow from
+x, write `q=t-s`, let K be its derivative and R its inverse. Then
+
+```text
+dY=-u(q,Y)ds+sqrt(2nu)sum_l sigma_l(q,Y) circle dW_l,
+dR=R B(q,Y)ds-sqrt(2nu)sum_l R B_l(q,Y) circle dW_l.
+```
+
+At s=t, R is exactly `J(t,A_t(x))`. Multiplication is on the RIGHT.
+Its full Ito correction is
+`nu sum_l R[B_l^2-(sigma_l.grad)B_l]=0`, and its position/matrix cross
+variation is again zero. The same joint-generator argument replaces the
+base noise by W^0 and the matrix noise by independent Z. Conditional
+expectation now solves `dR_add=R_add B(t-s,Y)ds`, in this order, and is
+the additive deformation at its own inverse label. Thus, for every
+fixed t,x and integrable convex matrix function Phi,
+
+```text
+E Phi(J_add(t,A_add,t(x)))
+       <= E Phi(J_sigma(t,A_sigma,t(x))).           (CJ7)
+```
+
+This includes operator norm, Frobenius norm and `|J e|^p`, p>=1.
+It also includes `|J omega0(A)|`: the original vorticity and label remain
+joint because `omega0(Y_t)` is fixed after conditioning on the base path.
+Taking the spatial supremum AFTER expectation and then integrating in
+time preserves the order. There is no exchange of expectation and
+supremum. The one-particle law does not order `E sup_x |J|`, spatially
+joint or nonconvex signed observables.
+
+A strict example uses the valid frame
+`e1 cos y, e1 sin y, e2, e3` and the actual globally regular unforced
+periodic shear `u(t)=A exp(-nu t) sin y e1`, with pressure zero. Let
+E12 have its only nonzero entry 1 in row1,column2. Conditional on the
+reverse base path,
+
+```text
+R_add=I+q E12,
+q=int_0^t A exp(-nu(t-s))cos(Y_s^2)ds,
+R_sigma=I+(q+sqrt(2nu)G_t)E12,
+```
+
+where G_t is a standard scalar Brownian endpoint independent of Y.
+Consequently `E[|R_sigma e2|^2|Y]=1+q^2+2nu t`, and strict convexity
+of `sqrt(1+z^2)` gives `E[|R_sigma e2||Y]>|R_add e2|` for t>0.
+This is extra representation deformation on an actual nonzero regular
+fluid, without forcing the fluid.
+
+The minimum therefore applies to the precise expected-deformation
+consumer, under the same finite smooth deterministic exact-frame and
+stochastic-flow/moment hypotheses. The diffusion-law and conditional
+Jensen arguments remain analytic; the checker verifies their complete
+Ito corrections, diffusion blocks, noncommuting inverse order and shear
+algebra. Additive deformation still depends on the unknown actual fluid
+history. No original-data upper bound or arbitrary-data regularity follows.

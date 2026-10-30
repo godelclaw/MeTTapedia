@@ -131,7 +131,7 @@ def moment_algebra():
          'the remaining matrix source is positive for every positive covariance')
     return {'quadratic_variation': 'grad v grad v^T+sum (grad sigma_l v)tensor(grad sigma_l v)',
             'source_PSD': True, 'comparison_direction': 'C_frame>=C_additive, same actual fluid and initial law',
-            'first_absolute_moment_ordering_claimed': False}
+            'first_moment_ordering_from_covariance_alone': False}
 
 
 def actual_shear_and_valid_frame():
@@ -179,12 +179,80 @@ def actual_shear_and_valid_frame():
             'new_NS_singularity_or_force': False}
 
 
+def one_particle_tangent_law():
+    """Check the extra algebra used by the analytic conditional Jensen proof."""
+    sigma = s.Matrix([s.Function('a'+str(i))(*x) for i in range(3)])
+    B = sigma.jacobian(x)
+    J = s.Matrix(3, 3, s.symbols('j0:9', real=True))
+    flat_J = list(J)
+    D = s.Matrix(3, 3, lambda i, m:
+                 sum(sigma[k]*s.diff(B[i, m], x[k]) for k in range(3)))
+    for inverse in [False, True]:
+        tangent_noise = -J*B if inverse else B*J
+        flat_noise = s.Matrix(list(tangent_noise))
+        correction = (flat_noise.jacobian(x)*sigma
+                      +flat_noise.jacobian(flat_J)*flat_noise)
+        expected = J*(B*B-D) if inverse else (D+B*B)*J
+        matrix_zero(correction-s.Matrix(list(expected)),
+                    'all spatial and matrix parts of the tangent Ito correction')
+
+    good = [s.Matrix([s.cos(x[1]), 0, 0]), s.Matrix([s.sin(x[1]), 0, 0]),
+            s.Matrix([0, 1, 0]), s.Matrix([0, 0, 1])]
+    for inverse in [False, True]:
+        tangent_columns = [s.Matrix(list(-J*a.jacobian(x) if inverse
+                                        else a.jacobian(x)*J)) for a in good]
+        cross = sum((a*v.T for a, v in zip(good, tangent_columns)), s.zeros(3, 9))
+        matrix_zero(cross, 'the actual position and tangent have zero cross diffusion')
+        joint = sum((a.col_join(v)*a.col_join(v).T
+                     for a, v in zip(good, tangent_columns)), s.zeros(12))
+        vertical = sum((v*v.T for v in tangent_columns), s.zeros(9))
+        matrix_zero(joint-s.diag(s.eye(3), vertical),
+                    'the full one-particle generator admits independent horizontal and vertical noise')
+
+    E12, E21 = s.zeros(3), s.zeros(3)
+    E12[0, 1], E21[1, 0] = 1, 1
+    dt = s.symbols('dt', positive=True)
+    steps = [s.eye(3)+dt*E12, s.eye(3)+dt*E21]
+    forward = s.eye(3)
+    for step in steps:
+        forward = step*forward
+    backward_derivative = reverse_right = reverse_wrong_left = s.eye(3)
+    for step in reversed(steps):
+        backward_derivative = step.inv()*backward_derivative
+        reverse_right = reverse_right*step
+        reverse_wrong_left = step*reverse_wrong_left
+    matrix_zero(forward-backward_derivative.inv(),
+                'the inverse of the actual reversed map derivative is the forward tangent')
+    matrix_zero(backward_derivative.inv()-reverse_right,
+                'reverse inverse tangents multiply on the right in the correct order')
+    require(forward != reverse_wrong_left,
+            'noncommuting parents expose an incorrect reverse tangent ordering')
+
+    q, z = s.symbols('q z', real=True)
+    e2 = s.eye(3)[:, 1]
+    R = s.eye(3)+(q+z)*E12
+    zero((R*e2).dot(R*e2)-(1+q*q+2*q*z+z*z),
+         'the actual shear retains both the parent and the vertical fluctuation')
+    f = s.sqrt(1+z*z)
+    zero(s.diff(f, z, 2)-(1+z*z)**s.Rational(-3, 2),
+         'strict first-moment increase follows from convexity, not variance order alone')
+    return {'Ito_forward_correction': 'sum ((sigma.grad)B_l+B_l^2)J=0',
+            'Ito_reverse_correction': 'sum R(B_l^2-(sigma.grad)B_l)=0',
+            'position_tangent_cross_diffusion': 'zero in both directions',
+            'conditioning': 'analytic equality of one-particle laws and conditional Jensen',
+            'Eulerian_observer': 'forward tangent at the SAME inverse label',
+            'first_moment_minimum': 'sup_x E norm(J_add(A_add(x))) <= sup_x E norm(J_frame(A_frame(x)))',
+            'spatial_supremum_inside_expectation_ordered': False,
+            'original_data_upper_bound': False}
+
+
 def main():
     print(json.dumps({'realizable_jets': realizable_jets(),
                       'full_operator_expansion': operator_expansion(),
                       'exact_rigidity': first_order_rigidity(),
                       'moment_identity': moment_algebra(),
                       'actual_physical_test': actual_shear_and_valid_frame(),
+                      'convex_deformation': one_particle_tangent_law(),
                       'scope': 'finite smooth deterministic operator-exact incompressible frames on flat domains',
                       'whole_prefix_comparison': 'analytic with existence, moment and positive-propagator hypotheses',
                       'arbitrary_data_LJF_JF3_R3_T3_regularity': 'OPEN',

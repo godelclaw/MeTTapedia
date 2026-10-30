@@ -1698,9 +1698,11 @@ It derives the necessary frame identities, even allowing an auxiliary
 Lie-drift correction, and makes additive noise the minimum for these
 second-moment costs on the same actual fluid history. A rotating frame
 can preserve scalar Brownian diffusion while producing the wrong curl
-evolution on a decaying NS shear. The comparison is analytic; it gives
-no original-data deformation cap and does not cover weighted bridges or
-order first absolute moments.
+evolution on a decaying NS shear. An additional one-particle diffusion
+argument extends the minimum to convex deformation costs, including the
+expected operator norm at the inverse label used by the Cauchy continuation
+consumer. The comparison is analytic; it gives no original-data deformation
+cap and does not cover weighted bridges or spatial suprema inside expectation.
 
 The [old-covariance price test](labs/README.md#old-covariance-memory-and-the-original-heat-strain-payment)
 now distinguishes a valid stock from an adequate price. An actual globally
