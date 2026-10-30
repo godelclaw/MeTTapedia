@@ -2334,6 +2334,28 @@ The current generated unsourced gap, retained mean/minimum comparison
 and full Haar sector reconstruction remain application obligations.
 Neither theorem identifies `H` with a preserved generated action.
 
+[WilsonKernelOutputResponse.lean](WilsonKernelOutputResponse.lean) controls
+actual output rotations of the normalized SU(2) kernel, including zero
+centres. Its Fisher information is at most `s*norm(q)` for `s>=0`;
+the even score moment of order `2*k` is at most
+`(2*k-1)!!*(s*norm(q))^k`. For `s>=1` and `norm(q)<=1`, ordered output
+density derivatives of orders one through four have Haar L1 bounds
+`sqrt(s)`, `2*s`, `7*s*sqrt(s)` and `17*s^2`. Every ordered unitary contact
+is retained. For continuous unit-ball centres and continuous signed
+amplitudes on a compact second-countable Borel input space, fourth
+differentiation commutes with integration against any finite input
+measure. An input bad-region restriction keeps its actual mass.
+
+The existing normalized kernels and every finite actual averaged-block
+chain carry signed-density L1 with constant one. The actual ordered-path
+mean gives exactly the one-link marginal of the full product kernel.
+At the last step, `s=4*beta_start`, `beta_start>=1` and
+`beta>=beta_start/2` give fourth-response L1 at most
+`1088*beta^2` times the original signed L1 mass, before volume and prefix
+depth. This is an output-marginal estimate; it does not supply the
+regular-boundary C4 supremum, spatial activity norm, current source
+partition bound or signed curvature reserve.
+
 The primitive `WilsonConditionalSourceVariance` theorem concerns the bare
 fine Wilson sum `F_T`. The structural contract uses a selected positive
 reference energy `E_(i,T)`.
