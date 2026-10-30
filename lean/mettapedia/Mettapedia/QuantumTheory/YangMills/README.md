@@ -4261,12 +4261,56 @@ integrability of both local bad terms is proved. The regular contribution
 has no factor depending on volume or depth. Common raw history parameters
 remain explicit; the thermal window is a hypothesis about `b`.
 
-The bad-term expectations are still unpaid. Root-coordinate bad factors
-are not automatically frozen physical bad-field activities. Gauge and
-moving-centre chart conversion, curved/winding backgrounds, fixed spatial
-output estimates, the actual kinetic-relative source constant, sourced
-minima and normalized interfaces remain obligations. The local comparison
-does not establish a positive signed reserve or an RG step.
+The local comparison leaves two actual bad-term expectations. The following
+source dictionary treats the input term; the signed correction-output term
+remains. Moving-centre chart conversion, curved/winding backgrounds, fixed
+spatial output estimates, the actual kinetic-relative source constant,
+sourced minima and normalized interfaces remain obligations.
+
+[WilsonCurrentSourceGeometry.lean](WilsonCurrentSourceGeometry.lean)
+connects the input profile to actual physical insertions. A coarsest score's
+touching factors use only the first two independent root layers, while every
+finer history stays in the normalized probability law. The positive insertion
+`activeEnergy` keeps nearby plaquette potentials and the actual soft-kernel
+mismatch, including the parent contribution for a second-layer root. Its
+one-step curvature stencil has at most 264 plaquettes. On the principal
+root domain, `norm(activeProjection B i)^2 <= 8*activeEnergy V B i`.
+
+For arbitrary frames, `profileLoad_spatial` bounds the exponential spatial
+mass of the input loads by `2211*exp(4*eta)` times the corresponding source
+mass, for every `eta>=0` before volume and finite depth. The loads vanish
+at distance greater than four from the selected roots. This does not bound
+the spatial output of the solved correction.
+
+Write `F_f` for the sum of these physical insertions on the actual factor
+support and `w_f` for its squared masked source frame. A bad touching factor
+forces `F_f > r^2/8`. Under the SAME actual complementary Haar law,
+`E badProfile <= (16/t)*exp(-t*r^2/16)*sum_f w_f*E exp(t*F_f)`.
+`factorSourceRatio_eq_partition` identifies each moment with its actual
+source-modified partition ratio, retaining all kernel normalizers.
+
+If these ratios at `t=rho*beta` are bounded by `exp(h)` for the touching
+factors, `mean_badProfile_of_sources` gives
+`beta*E badProfile <= (1072/rho)*exp(h-rho*beta*r^2/16)*mass(A)`.
+With `b<=beta`, radius `p/sqrt(b)` gives exponent `h-rho*p^2/16`.
+`current_joint_thermal_source` then bounds the actual correction moment by
+`[1206*p^2*T(2*p^2)+(9648/rho)*T(2*p^2)*exp(h-rho*p^2/16)]*mass(A)
+ +3*sum_c E badCorrectionEnergy_c`, on the preceding thermal window.
+The ratio bound is an explicit hypothesis, still unpaid uniformly in
+volume and depth. It must follow from the current generated form, with
+sourced minima and interfaces retained, rather than from repeated source
+transport. This auxiliary mixed insertion does not replace the calibrated
+physical source of the fixed integration contract.
+The identity retained field, selected coordinates zero and zero
+complementary shift remain the scope of this moment theorem.
+
+`flat_fine_nonzero_root` exhibits a zero-curvature fine field with root
+noise energy one, principal logarithm `pi/2` and soft gap one relative to
+the identity retained field. `no_curvature_only_root_domination` therefore
+rules out paying the rooted displacement by bare Wilson curvature alone.
+The mixed insertion keeps its necessary kernel cost. Neither the input
+source reduction nor its spatial load bound proves the signed marginal
+reserve, nonlinear preservation or an RG gain.
 
 The reproducible [Haar response diagnostic](../../../../../tools/yang-mills/averaged_haar_reserve.py)
 and its [raw samples and estimates](../../../../../tools/yang-mills/averaged_haar_reserve_results.json)
