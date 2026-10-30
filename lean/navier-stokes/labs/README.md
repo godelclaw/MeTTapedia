@@ -97123,3 +97123,289 @@ Heat preserves this bound. No new coercivity or BMO theorem is claimed;
 appropriately localized negative-derivative observations and the existing
 signed-history target remain available. The counterexample concerns
 global norm shortcuts, rather than the physical spacetime payment.
+
+
+## Sharp threshold power for the complete absolute source
+
+The [exact checker](score_geometric_source.py) accompanies a zero-safe
+variation estimate for the geometric heat cost. On the fixed normalized
+period-2pi torus, for smooth vector fields w, eta and b>0, set
+
+```text
+r=sqrt(b^2+|w|^2),
+D_b(w)=int sum_j |w cross partial_j w|^2/r^2, Q_b=D_b^(2/3),
+P=int|grad w|^2, L=sum_i||Delta w_i||_1,
+G=||grad eta||_2, Y=||eta||infinity.
+```
+
+These are supplied-field quantities. The estimate below does not bound
+their future values from original data. The exact NS source is imposed
+in the application, rather than treating eta as an independent force.
+
+### A score estimate and a regular variation through zero stock
+
+Periodic integration, separately in each vector component, gives
+
+```text
+int |grad w_i|^2/(b^2+w_i^2)
+ =-b^(-1)int Delta w_i arctan(w_i/b)
+ <=pi ||Delta w_i||_1/(2b),
+T_score=int|grad w|^2/r^2<=pi L/(2b).                (SS1)
+```
+
+No unit direction or hypothesis on the vorticity zero set is used. The
+convex radial identity retains the complete diffusion:
+
+```text
+Delta r=(w/r).Delta w+a_b,
+a_b=sum_j[|partial_j w|^2/r-(w.partial_j w)^2/r^3]>=0,
+int a_b<=L, ||Delta r||_1<=2L.                      (SS2)
+```
+
+There is also the exact decomposition
+
+```text
+D_b=P-int|grad r|^2-T_b,
+T_b=b^2 int|grad w|^2/r^2.                         (SS3)
+```
+
+The variation of P costs at most `2sqrt(P)G`. Integration by parts in
+the radial variation costs at most `2Y||Delta r||_1<=4LY`. The two
+terms of the threshold variation are
+
+```text
+2b^2 int grad w:grad eta/r^2
+ -2b^2 int(w.eta)|grad w|^2/r^4.
+```
+
+Their absolute bounds are `2sqrt(P)G` and `2LY`, since
+`a_b>=b^2|grad w|^2/r^3`. Therefore
+
+```text
+|DD_b(w)[eta]|<=4sqrt(P)G+6LY.                     (SS4)
+```
+
+This bound is independent of b for D itself. To pass to Q without
+introducing a spurious division at zero, write
+`A_j=(w/r)cross partial_j w`. Its exact variation is
+
+```text
+DA_j[eta]=(w/r)cross partial_j eta
+ +(eta/r)cross partial_j w-(w.eta)A_j/r^2.
+```
+
+The gradient-only contribution to DD is at most `2sqrt(D)G`. Denote
+its remaining value contribution by V. The score estimate and SS4 give
+
+```text
+|V|<=min{2sqrt(D)S,K},
+S=sqrt(2pi/b)L^(1/2)Y, K=6[sqrt(P)G+LY].            (SS5)
+```
+
+For D>0, use
+`min{2S D^(1/6),K D^(-1/3)}<=(2S)^(2/3)K^(1/3)` and
+cube-root subadditivity. The resulting all-field estimate is
+
+```text
+|DQ_b(w)[eta]|
+ <=(4/3)P^(1/6)G
+   +(4/3)(6pi)^(1/3)b^(-1/3)
+     [L^(1/3)P^(1/6)Y^(2/3)G^(1/3)+L^(2/3)Y].      (SS6)
+```
+
+At D=0 the cost is the C1 norm power `||A||_2^(4/3)` and its derivative
+is zero. Thus SS6 holds there too. If L=0, periodic harmonic w is
+constant and the conclusion is immediate. On R3, the same integration
+requires explicit decay and integrability, for example Schwartz w, eta;
+finite L is an additional hypothesis for general whole-space fields.
+
+### The complete supplied-field NS source
+
+For any smooth mean-zero periodic solenoidal u, viscosity nu>0 and b>0,
+use the actual canonical-pressure source
+
+```text
+N(u)=-P_sol div(u tensor u), H_s=exp(nu s Delta),
+w_s=curl H_su, eta_s=H_s curl N(u),
+R_abs=int_0^infinity |DQ_b(w_s)[eta_s]|ds.
+```
+
+In particular `eta_s` is not replaced by `curl N(H_su)`. Every generated
+mode and the exact heat covariance are retained. With the current
+inhomogeneous periodic Sobolev norm `U=||u||H4`, the product estimate and
+fixed Leray multiplier give `||curl N(u)||H2<=C_D U^2`. Mean-zero heat
+decay, H2 embedding and finite normalized volume yield
+
+```text
+P_s^(1/2),L_s<=C_D U exp(-nu s),
+G_s,Y_s<=C_D U^2 exp(-nu s).
+```
+
+The terms in SS6 integrate with respective decay rates `4nu/3` and
+`5nu/3`. Consequently
+
+```text
+R_abs<=C_D[U^(7/3)+b^(-1/3)U^(8/3)]/nu.            (SS7)
+```
+
+The same bound covers the fixed fine interval `[0,log2/nu]`. This
+periodic H4 corollary uses no smallness or restricted geometric sector.
+It trades a stronger current norm for a smaller threshold power than
+the earlier energy--maximum--palinstrophy estimate; it does not uniformly
+dominate that lower-derivative bound. The unknown future H4 norm is still
+unpaid. No original-data regularity estimate or critical power gain is
+obtained from SS7 alone.
+
+### Actual hidden parents make the threshold power necessary
+
+The following counterexample concerns the all-field absolute estimate.
+Its threshold is below the initial vorticity maximum, so it does not
+refute a history estimate using a valid original upper threshold.
+For integer n>=6 and 0<a,b<=1 take actual periodic initial data
+
+```text
+u_(n,a,b)=(sin y,a sin(nx),-a cos(nx-y)+b cos y).     (SS8)
+```
+
+They are real, smooth, mean-zero and divergence-free. The entire
+canonical pressure and nonlinear NS tangent are
+
+```text
+p=2a n cos y cos(nx)/(n^2+1),
+N_x=a(n^2-1)sin(nx)cos y/(n^2+1),
+N_y=-a n(n^2-1)cos(nx)sin y/(n^2+1),
+N_z=-a n sin y sin(nx-y)+a^2 sin(nx)sin(nx-y)
+                                      +ab sin(nx)sin y.
+```
+
+Substitution verifies `N=-u.grad u-grad p`, `div N=0` and the actual
+pressure Poisson equation. The source's slow vertical mode is
+`+(a^2/2)cos y`, generated by the two high-frequency parents. Its
+heated curl is
+
+```text
+eta_bar=-(a^2/2)exp(-rho)sin y e1, rho=nu s.         (SS9)
+```
+
+All other curl-source modes have x frequency n or 2n. The full initial
+resources include
+
+```text
+E=(1+2a^2+b^2)/2<=2,
+Pal=[1+a^2 n^4+a^2(n^2+1)^2+b^2]/2<=2n^4.
+```
+
+Actual unforced local NS realizes this tangent. The fields have planar
+spatial dependence with coupled horizontal parents and a vertical
+component; they are not a construction of general 3D renewal. At each
+heat age, retain the complete errors
+
+```text
+w_s=w_bar+e_w, eta_s=eta_bar+e_eta,
+w_bar=(-b B sin y,0,-B cos y), B=exp(-rho),
+||e_w||C1<=C a n^2 exp(-n^2rho),
+||e_eta||C1<=C a n^3 exp(-n^2rho).                 (SS10)
+```
+
+The constants are absolute for n>=6 and a,b<=1. For the reference helix
+`w=(-C sin y,0,-B cos y)`, full spatial integration gives exactly
+
+```text
+D_b(w)=B^2 C^2/[sqrt(b^2+C^2)sqrt(b^2+B^2)].        (SS11)
+```
+
+At C=bB, the generated slow source changes C at rate `a^2 B/2`. Thus
+
+```text
+DQ_b(w_bar)[eta_bar]
+ =a^2 D_b(w_bar)^(2/3)/(3b)[2-B^2/(1+B^2)]
+ >=a^2 D_b(w_bar)^(2/3)/(3b).                     (SS12)
+```
+
+When b<=B<=1 the stock lies between `b B^3/2` and `b B^3`. The sign
+retains the shared phase of the small seed and its actual parent source.
+
+This positive variation transfers to the complete fields. On any
+bounded C1 set with D>=d>0 and b<=1, differentiation of A gives
+
+```text
+||DQ_b||<=C d^(-1/3)b^(-1),
+||D^2Q_b||<=C b^(-2)[d^(-1/3)+d^(-4/3)].           (SS13)
+```
+
+Here the norms are Frechet operator norms on C1 fields. Bounds
+`||DA||<=C/b` and `||D^2A||<=C/b^2` prove SS13; the bound on DD keeps
+D>=d/2 along a sufficiently small interpolation. Consequently the
+following comparisons include all high and pressure-generated modes.
+
+For fixed n>=6, a=1 and `rho_b=(4/n^2)log(1/b)`, use
+`rho in[rho_b,rho_b+1/4]`. The stock is comparable to
+`b^(1+12/n^2)`. Observer and source errors relative to SS12 are at most
+
+```text
+C_n[b^(1-20/n^2)+b^(3-12/n^2)] ->0.                (SS14)
+```
+
+For sufficiently small b this yields
+
+```text
+R_abs>=c_n b^(-1/3+8/n^2)/nu.                     (SS15)
+```
+
+Every fixed Sobolev norm is bounded uniformly in b for each fixed n.
+One can do better than changing the norm ball. Set
+
+```text
+a_n=exp(-n), b_n=exp(-n^2/100).
+```
+
+These data converge to `(sin y,0,0)` in every fixed Sobolev and Ck norm,
+so form a compact smooth-data family in one bounded H4 ball. On the
+fixed fine interval `rho in[1/25,1/25+1/4]`, contained in `[0,log2]`,
+B is bounded away from zero, D is comparable to b, and SS10 is at most
+`C a n^2 b^4` and `C a n^3 b^4`. After dividing by the positive leading
+variation `c a^2 b^(-1/3)`, SS13 bounds the relative error by
+
+```text
+C[n^2 a b+n^3 b^3/a] ->0.                        (SS16)
+```
+
+The small parent amplitude a^2 is included in this comparison. Hence
+
+```text
+R_abs,fine>=c exp(n^2/300-2n)/nu                  (SS17)
+```
+
+for all sufficiently large n. For every q<1/3, the ratio to b_n^(-q)
+still diverges. Thus the threshold power 1/3 in an H4-norm-ball absolute
+price is optimal, even on the fixed fine window and a compact smooth-data
+family. A logarithmic or b-independent bound cannot replace it. This
+also prevents extending the earlier b-independent resolved/gradient
+price to the entire supplied-field source.
+
+### What this result does and does not pay
+
+The lower bound is for the complete **absolute heat return**. Opposite
+signs at other heat ages can still cancel in the signed fine return;
+a physical burst may also have a very small time-integrated cost.
+Moreover `b_n` is below the original maximum, which stays near one.
+The example does not show that such a state is reached with a smaller
+fixed threshold inherited from its original datum.
+
+It refutes the all-field b-independent absolute-source proposal, not a
+signed original-data allowance, a history-specific absolute bound with
+the correct threshold, Ben's geometric mechanism or global regularity.
+There is no external force or unforced singularity here. The remaining
+physical question is payment of the complete signed joint heat and
+physical-time history, retaining pressure, shared phases and generated
+parents. Current H4 control does not supply that payment.
+
+The checker verifies the local metric/score identities, exact full NS
+pressure and source, Fourier separation, spatial helical integral and
+scalar exponents. The norm bounds, Sobolev estimates, Frechet comparison
+and actual local PDE realization remain analytic rather than newly
+Lean-certified. No new declaration or axiom is introduced.
+
+~~~sh
+python3 lean/navier-stokes/labs/score_geometric_source.py
+~~~

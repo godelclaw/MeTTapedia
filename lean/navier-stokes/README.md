@@ -420,6 +420,17 @@ The remaining factor is uncontrolled along arbitrary histories and is
 not a proved necessary price. These current-field estimates are analytic
 with exact scalar checks; they do not close the original-data history bound.
 
+The [score-based source estimate](labs/README.md#sharp-threshold-power-for-the-complete-absolute-source)
+gives a complementary periodic bound
+`C_D[U^(7/3)+b^(-1/3)U^(8/3)]/nu`, with the current `U=||u||H4`.
+The threshold power `1/3` is sharp for this all-field absolute estimate:
+actual high-frequency parents generate a slow source that survives their
+heat decay. A compact smooth-data family attains that power even inside
+the fine window. Its thresholds lie below its original vorticity maxima,
+so this test does not refute an original-threshold history allowance.
+The analytic estimate retains full pressure and every source mode; it
+neither pays the current H4 norm nor establishes a signed history bound.
+
 The [generated-covariance test](labs/README.md#actual-parent-creation-can-reinforce-the-complete-fine-return)
 rules out a free signed cancellation at the first parent return. A single
 initial heat shell has zero covariance force at every heat age, but actual
