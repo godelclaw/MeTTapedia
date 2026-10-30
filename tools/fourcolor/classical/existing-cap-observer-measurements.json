@@ -1,0 +1,91 @@
+{
+  "status": "LEAN_ACTUAL_PLANAR_OBSERVATION_REFINEMENT_COUNTEREXAMPLE",
+  "modules": [
+    {
+      "module": "MettapediaFourColor.ExistingCapObserverObstruction",
+      "source_sha256": "9e39b19b09990316478313bc4c318bf500639a94e8932b9b0541c502eba04f18",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.775,
+      "olean_bytes": 866336,
+      "olean_sha256": "fe1fa0bad39e5310d66a336fa920486ffb6111a6ecf491a2334765bbfebccbfd"
+    },
+    {
+      "module": "MettapediaFourColor.ExistingCapObserverAudit",
+      "source_sha256": "551cdd0ebc087fc8c71dd00d1096e2612ed6273a3d058e4c03b4bf9c8b5c5167",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.267,
+      "olean_bytes": 3184,
+      "olean_sha256": "383ae33477a3d1237b875013548dfc32344d37a5aebbd1171efded294962f98b"
+    }
+  ],
+  "audit_script_sha256": "456bca56eddb1d05af2f5c50ca344e9aca46815bb07cfcceb0a15a4f3fc0aa4f",
+  "probe_sha256": "f26c093f46cca9b25919f8f7deb225e8b489d29403d43d49565b06042a58b557",
+  "probe_result_sha256": "1cc4ff5d75a5a6dc17792b6cb5f11f616a6a16be1c4b90ac8ce3076cbb657c45",
+  "audit": {
+    "roots": 16,
+    "declarations": 11558,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "original_configuration_certificates": 0,
+    "completed_endpoints": 0
+  },
+  "kernel_result": {
+    "vertices": 4,
+    "darts": 12,
+    "connected": true,
+    "spherical": true,
+    "triangle_face_order": [
+      0,
+      1,
+      3
+    ],
+    "nonfacial_cycle_order": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "whole_colouring": [
+      0,
+      2,
+      1,
+      3
+    ],
+    "initial_refined_trace": [
+      2,
+      3,
+      2,
+      3
+    ],
+    "forced_response_alternatives": [
+      [
+        2,
+        2,
+        3,
+        3
+      ],
+      [
+        2,
+        3,
+        3,
+        2
+      ]
+    ],
+    "result": "The face observation is Kempe-closed. Its nonfacial four-port refinement is not, despite retaining the same entire graph and colourings."
+  },
+  "program_scope": "The five fan construction/minor checks and two local flip obstructions are independent program evidence. The local closed obstructions are not asserted to be physical exterior classes.",
+  "preserved_assembly": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 529,
+    "discharging_rules": 32,
+    "matched_earlier_artifact_pairs": 115
+  },
+  "new_oracles": 0,
+  "additional_original_certificates_removed": 0,
+  "new_colouring_tables": 0,
+  "kernel_seconds_saved_credited": 0,
+  "remaining": "Universal ambient fan repair is open. A final-flip proof needs the actual joint source context and valid boundary geometry; closure of a shorter observation alone does not supply it."
+}

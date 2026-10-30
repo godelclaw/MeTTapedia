@@ -84,6 +84,25 @@ is added. This proves middle repair and joint cap reconstruction, not the
 missing conservation premise for every original fan obstruction. No new
 oracle, strict native reduction or certificate removal is credited.
 
+A small [existing-cap counterexample](MettapediaFourColor/ExistingCapObserverObstruction.lean)
+checks why the final triangle argument cannot simply expose another old
+vertex. On the same connected spherical tetrahedron, a triangular face
+observation is Kempe-closed, but the four-port nonfacial cycle observation
+is not. Every matching for one proper trace admits a response identifying
+two vertices of the complete graph. The graph and all complete colouring
+witnesses are retained; the missing premise is valid boundary geometry.
+The [16-root audit](../../tools/fourcolor/classical/existing-cap-observer-measurements.json)
+excludes originals and completed endpoints.
+
+The separate [final-flip probe](../../tools/fourcolor/classical/fan-final-flip-probe.json)
+checks the actual five native disk constructions. Each smaller source is a
+minor with three interior vertices; repeated four-neighbour insertions
+recover the preflip graph. The remaining diagonal flip uses the existing
+six-petal. Closure-only repairs using the last three or four petals fail
+in the abstract matching game, with 24 and 48 source-supported bad orbits.
+Those local closed predicates are not asserted to be physical exterior
+classes. A full joint fan repair remains open; the ledger stays 633/529/32.
+
 A separate [physical fold theorem](MettapediaFourColor/FanPairedFoldObstruction.lean)
 refutes a proposed one-step induction. A proper 14-vertex spherical map
 expands to a 16-vertex fan occurrence, but neither choice of the prescribed

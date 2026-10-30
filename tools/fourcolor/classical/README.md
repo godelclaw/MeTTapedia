@@ -36,6 +36,38 @@ python3 tools/fourcolor/classical/audit_fan_middle_repair.py \
   --kernel-report build/fan-middle-kernel/family-results.json
 ```
 
+The [existing-cap audit](existing-cap-observer-measurements.json) proves an
+actual planar counterexample to refining a Kempe-closed observation without
+new boundary geometry. On a tetrahedron, the three vertices of one face give
+a closed relation; the four vertices of a nonfacial cycle do not. The same
+graph and all complete colourings are used. The two explicit matching
+responses force equal colours at adjacent vertices of the complete graph.
+This does not refute a cofacial refinement or ambient fan repair.
+
+The [final-flip replay](probe_fan_final_flip.py) constructs the five one-six fans
+from a smaller three-interior-vertex source by four-neighbour insertions
+and one final diagonal flip. It checks exact minors, rotations and counts.
+For middle length `m`, the source and target have `m+9` and `2*m+8` vertices;
+their actual disk-dart counts differ by `8*(m-1)`. These are program geometry
+checks. The proposed local flip helper fails in three- and four-petal
+contexts: 24 and 48 source-supported boundary orbits survive the target
+co-closure. The disks do not satisfy the RSST reader configuration conditions;
+the replay uses the independent generic balanced-chromogram calculation.
+No physical trapped exterior or full fan refutation is asserted.
+
+```sh
+python3 tools/fourcolor/classical/probe_fan_final_flip.py
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --package lean/fourcolor-classical \
+  --reference-artifacts "$FOURCOLOR_REFERENCE_ARTIFACTS" \
+  --library-output lean/fourcolor-classical/.lake/build/lib/lean \
+  --output build/existing-cap-kernel \
+  --modules ExistingCapObserverObstruction ExistingCapObserverAudit
+python3 tools/fourcolor/classical/audit_existing_cap_observer.py \
+  --kernel-report build/existing-cap-kernel/family-results.json
+```
+
 The [fan-cap replay](fan-cap-projection-measurements.json) checks two
 structural laws and their native consumers. Conservation of a boundary
 block's colour sum separates every chord of the same matching at its
