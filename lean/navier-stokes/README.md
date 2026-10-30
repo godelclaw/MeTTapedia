@@ -449,6 +449,16 @@ one time. This neither establishes a time-uniform continuation hypothesis
 nor controls the complete fine return. The calculation retains true curl,
 original thresholds and generated modes; its PDE analysis remains analytic.
 
+The [critical direction-defect construction](labs/README.md#zero-flux-critical-direction-defects-in-actual-unforced-flow)
+gives smooth finite-energy data whose vorticity directions cover the whole
+sphere on every retained critical annulus. Zero flux and incompressibility
+are compatible with this geometry. It persists on an actual unforced NS
+interval fixed by original norms, with reciprocal meridional/swirl work,
+axis rotation and local amplification. The structure is prepared in the
+datum; its higher norms grow as the inner cutoff shrinks. A payment for
+its subsequent renewal remains open. The construction and PDE transfer
+are analytic, with exact checks and no new Lean declarations.
+
 The [joint triad history test](labs/README.md#shared-triad-phase-and-an-infinite-absolute-history-sum)
 shows why a stronger positive-history bound is unavailable. For one smooth
 periodic datum, the sum of magnitudes of all frequency-resolved Duhamel

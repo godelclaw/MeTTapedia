@@ -96182,3 +96182,200 @@ gain remain open.
 ~~~sh
 python3 lean/navier-stokes/labs/opposed_vorticity_layers.py
 ~~~
+
+
+## Zero-flux critical direction defects in actual unforced flow
+
+[`critical_direction_defect.py`](critical_direction_defect.py) checks the
+complete initial curl identities, cutoff reconstruction, reciprocal
+parent sources, exact growth threshold and scalar persistence margins.
+Topology, cutoff estimates and local NS persistence are analytic. This
+is a prepared-geometry test with actual unforced evolution; the arbitrary
+renewal price LJF/JF3 remains open. No new Lean theorem is asserted.
+
+### A compatible direction map covering all axes
+
+For x!=0 put r=|x|, n=x/r, e=e3 and f=n3^2-1/3. Define
+
+```text
+uP=(e/r+x3*x/r^3)/2,
+uT=x3(e cross x)/(3r^3),
+u*=uP+uT,
+omega*=r^-2[f n+e cross n].
+```
+
+Direct differentiation gives `div u*=0` and `curl u*=omega*`.
+The flux of omega* through every sphere is zero, since the mean of f
+is zero. Nevertheless, with q=n3^2,
+
+```text
+|r^2 omega*|^2=(q-1/3)^2+1-q
+              =5/12+(q-5/6)^2 in [5/12,10/9].
+```
+
+Its direction has no zero on a profile sphere and has degree one. An
+explicit nonzero homotopy is
+`F_s=[(1-s)f+s]n+e cross n`. Away from the poles its orthogonal tangent
+component is nonzero; at the poles its radial coefficient is
+`(2+s)/3>0`. Normalize it, then normalize `n+(1-s)e cross n`, whose norm
+is at least one. This reaches the identity map on S2.
+
+Degree one implies surjectivity. Every direction and every unoriented
+axis occurs on each such sphere. The zero flux therefore does not
+supply a global direction or axis cone, even after identifying signs.
+
+### Smooth finite-energy data retain the cutoff fluid
+
+A bounded vector potential is
+
+```text
+A=-x cross u*=(e cross n)/2+(n3^2*n-n3*e)/3,
+curl A=u*, |A|<=2/3.
+```
+
+Fix a smooth step rho, zero below zero and one above one. For
+`0<ell<1/8` set
+`chi_ell(r)=rho((r-ell)/ell)rho(2-r)` and take
+
+```text
+u_ell=curl(chi_ell A)=chi_ell u*+grad chi_ell cross A.
+```
+
+This is smooth, divergence-free and supported in B2. The full cutoff
+correction is retained. On `2ell<r<1` its true curl is exactly omega*.
+There is no singular vorticity source at the origin.
+
+Its energy is uniformly bounded as ell decreases: the inner transition
+has velocity `O(ell^-1)` in volume `O(ell^3)`, the annular velocity is
+`O(r^-1)`, and the outer transition has fixed size. Exact angular
+averages give the annular contributions, with ordinary R3 volume,
+
+```text
+E_annulus=(278pi/135)(1-2ell),
+Z_annulus=(136pi/45)[1/(2ell)-1].
+```
+
+Thus full enstrophy, the original maximum and higher norms grow with the
+inner cutoff. In particular
+`||u_ell||H6<=C_cutoff(1+ell^(-11/2))`. The initial vorticity has a
+uniform critical envelope `C_cutoff/r^2` and weak-L^(3/2) bound. Their
+future uniform propagation is not inferred.
+
+For amplitude M>0 use `u0=M u_ell`. Periodizing the supported vector
+potential gives smooth mean-zero data on the fixed period-2pi torus
+with the same local profile. Only the whole-space construction is
+globally axisymmetric; periodic images change the exterior geometry.
+The fixed torus volume normalization changes its norm constants.
+
+### Actual reciprocal work, axis rotation and amplification
+
+For coefficients a,c let `u=a uP+c uT`, `B=grad u` and `w=curl u`.
+The actual initial unforced curl source is
+
+```text
+eta=curl N(u)=B w-(u.grad)w,
+N(u)=-(u.grad)u-grad p,   -Delta p=tr[(grad u)^2].
+```
+
+For the smooth cutoff datum its canonical pressure includes the entire
+cutoff and exterior. It is generally nonconstant. Only its gradient's
+curl is eliminated in this calculation; no separate parent force is
+prescribed.
+
+At the unit equatorial point the exact profile identities are
+
+```text
+w=(-c/3,a,0),       B w=(0,0,ac/6),
+eta=(0,0,ac/3),     Delta w=(2c,0,0),
+tr(B^2)=-a^2/2.
+```
+
+For a=c=M, at any `(R,0,0)` in the profile annulus, the full
+positive-viscosity MATERIAL direction rate is
+
+```text
+(partial_t+u.grad)xi_z=M/(2sqrt10 R^2)>0.
+```
+
+Its Eulerian rate is twice that value. Viscosity has zero z torque
+there. The material rate identifies intrinsic axis change rather than
+observation of a passively advected static pattern.
+
+The swirl also feeds meridional motion: at direction `(3/5,0,4/5)`
+and unit radius, the pure c^2 contribution to eta_theta is
+`-184c^2/1875`. Conversely the meridional velocity transports swirl
+angular momentum
+`Gamma=c z R^2/[3(R^2+z^2)^(3/2)]` at rate
+
+```text
+(a uP.grad)Gamma=a c R^2(R^2-2z^2)/[6(R^2+z^2)^3].
+```
+
+These are reciprocal effects of the same original field. The components
+are not independently restarted fluid solutions.
+
+There is local amplitude growth too. At `x=R(3/5,0,4/5)`, a=c=M,
+
+```text
+(1/2)(partial_t+u.grad)|w|^2
+ =M^2/R^6[(278/28125)M-(1058/1875)nu]>0
+       when M>(7935/139)nu.
+```
+
+The initial strict torque and growth persist on nonzero actual solution
+intervals by local NS continuity. This is a per-point observation,
+without a claim to exceed the full original maximum.
+
+### A positive interval fixed from the original datum
+
+Let `Y0=||u0||H6>0`. A fixed domain constant C_D controls the classical
+estimates on actual smooth unforced prefixes:
+
+```text
+Y'<=C_D Y^2,
+||partial_t omega||infinity<=C_D(nu Y+Y^2).
+```
+
+Local existence and H6 continuation give `Y<=2Y0` through
+`1/(4C_D Y0)`. Choose the ORIGINAL positive time
+
+```text
+T*=min{1/(4C_D Y0), M/[16C_D(nu Y0+Y0^2)]}.
+```
+
+Then `||omega(t)-omega0||infinity<=M/4` on that interval. On the closed
+annulus `4ell<=r<=1/2` the initial strict margins imply
+
+```text
+M/(2r^2)<=|omega(t,x)|<=2M/r^2.
+```
+
+The time homotopy is nonvanishing on every retained sphere, so degree
+one, and hence every direction and axis, persists at positive physical
+time on both domains. Vorticity zeros inside these spheres are compatible
+with smooth NS; a defect of normalized direction is not a fluid
+singularity.
+
+T* uses original finite norms. It supplies neither a full critical
+turnover lifetime nor a renewed sequence of collapsing cores. The exact
+algebraic profile is initial; its comparable size and degree persist
+during the stated interval. Its compact support is not assumed to
+persist.
+
+The [direction-history analysis](https://arxiv.org/abs/2609.05720v3)
+retains hemisphere, inflow and temporal hypotheses. This family does
+not contradict that conditional theorem. It excludes deriving a single
+global cone or absence of direction defects from curl compatibility,
+zero flux and viscosity alone. Initially `u_radial=M n3/r`, so the
+lower-pole inflow coefficient is M and cannot be assumed small relative
+to viscosity at arbitrary amplitude.
+
+Full original-data resources can pay this prepared geometry. No
+arbitrary-data LJF/JF3 bound or counterexample to it follows here.
+Existing gauge-free D_b allows such defects. Its missing physical
+payment must retain their evolution and the complete coupled parent
+work; no new conditional projector consumer is needed.
+
+~~~sh
+python3 lean/navier-stokes/labs/critical_direction_defect.py
+~~~
