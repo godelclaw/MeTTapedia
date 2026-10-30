@@ -2271,8 +2271,39 @@ for the primitive regular conditional law; it does not assume counting
 coercivity for the forward Wilson law or establish a generated-law or
 unconditioned variance estimate.
 
-The inserted observable here is the bare fine Wilson sum `F_T`. The
-structural contract uses a selected positive reference energy `E_(i,T)`.
+[CurvatureBrascampLieb.lean](../../ProbabilityTheory/CurvatureBrascampLieb.lean)
+proves compact directional variance bounds with a semidefinite Hessian.
+A positive counting-mass regularization is removed before the final
+estimate. A matched curvature lower bound gives `Var(F)<=(C_g/k)*E(F)`;
+no counting-gap denominator remains. Local Euclidean block versions keep
+the radius-`r` probability chart and require the directional bounds out to
+radius `2*r`.
+
+[WilsonCurvatureSource.lean](WilsonCurvatureSource.lean) applies this to
+the exact nonlinear Wilson and positive-reference curvature vectors.
+Both sources equal one half of their squared norm, and their Hessians
+retain the curvature-acceleration contact. For the actual nonlinear
+positive reference there are twelve real components per selected
+plaquette. If every tilt `H-t*F`, `0<=t<=sigma*beta`, has matched curvature
+coefficient `beta*q`, the fresh normalized chart moment is
+
+```
+E exp(sigma*beta*F_T)
+  <= exp(sigma*exp(2*sigma/q)
+       *(6*card(T)/q + beta*norm(E curvature_T)^2/2)).
+```
+
+The Wilson plaquette version has `2*card(T)/q`. A current mean bound
+`beta*norm(E curvature_T)^2<=C0*card(T)` gives the fixed entropy
+`sigma*exp(2*sigma/q)*(6/q+C0/2)`. All source and compact probability
+normalizers are exact. This re-derives the estimate from the supplied
+current potential; it does not iterate a transported source bound.
+The matched tilted form, mean cost and full generated Haar sector
+reconstruction remain application obligations.
+
+The primitive `WilsonConditionalSourceVariance` theorem concerns the bare
+fine Wilson sum `F_T`. The structural contract uses a selected positive
+reference energy `E_(i,T)`.
 Its primitive chart comparison is proved below; the full generated-law
 comparison remains open. Compatibility of numerical rates alone does
 not identify these observables. This is a primitive conditional Wilson-source comparison;
