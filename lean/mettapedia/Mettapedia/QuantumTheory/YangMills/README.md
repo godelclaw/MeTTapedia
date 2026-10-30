@@ -2245,6 +2245,32 @@ inside this proved interval; `calibrated_chart_source_entropy` gives a
 positive finite entropy constant before `p`, coupling, volume, retained
 field and selected plaquettes.
 
+[WilsonConditionalSourceVariance.lean](WilsonConditionalSourceVariance.lean)
+proves the global nonlinear estimate
+
+```
+(D F_P(B)[A])^2 <= 48*F_P(B)*mass(A).
+```
+
+It holds for every retained field and chart point, with no support-size
+or volume factor. The four-link holonomy and six-plaquette link incidence
+supply the constant. For `beta >= 4*thermalThreshold 4 p`, the actual
+normalized law with Hamiltonian `H_t` on the unchanged chart satisfies
+
+```
+Var_t(F_P) <= (96/(beta*g))*E_t(F_P),  0<=t<=tau.
+```
+
+Here `g=centerGap`; `alpha` remains in `[4,8]`, and the retained plaquette
+chords are at most `p/sqrt(beta)`. The tested set `P` may differ from the
+source set `T`. The stronger temperature threshold certifies the enclosing
+coordinate box needed by the existing product-ball variance theorem.
+The field-dependent kernel normalizer, Haar Jacobian and probability
+normalization are retained. This proves a source self-variance estimate
+for the primitive regular conditional law; it does not assume counting
+coercivity for the forward Wilson law or establish a generated-law or
+unconditioned variance estimate.
+
 The inserted observable here is the bare fine Wilson sum `F_T`. The
 structural contract uses a selected positive reference energy `E_(i,T)`.
 Its primitive chart comparison is proved below; the full generated-law
