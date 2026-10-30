@@ -454,6 +454,21 @@ prepared linear parent response that this stock still charges. The source,
 finite-threshold estimates and local PDE transfer are analytic, with exact
 checks and no new Lean declarations.
 
+The [active angular action](labs/README.md#above-original-threshold-angular-action-and-actual-birth-work)
+now charges geometry only above the fixed original vorticity threshold,
+while retaining an enstrophy continuation estimate on both domains. Its
+initial heat stock is zero. One original entropy allowance pays every
+visit to the range below twice that threshold, including repeated visits
+with coupled parents; fixed-output logarithmic absorption also survives.
+The large-record high-output signed history remains unpaid. An actual
+coupled periodic flow shows why the threshold-birth derivative cannot be
+discarded: the active stock grows immediately above its original maximum,
+with signed return divided by expenditure tending to a positive constant.
+This refutes a vanishing relative source gain even for one fixed datum,
+while its finite first burst is covered by the original allowance. The
+new estimates and PDE limits are analytic with exact checks, not new Lean
+declarations or a proof of arbitrary-data regularity.
+
 The [generated-covariance test](labs/README.md#actual-parent-creation-can-reinforce-the-complete-fine-return)
 rules out a free signed cancellation at the first parent return. A single
 initial heat shell has zero covariance force at every heat age, but actual

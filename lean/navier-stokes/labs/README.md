@@ -98043,3 +98043,421 @@ assuming a second derivative of the norm power at0.
 ~~~sh
 python3 lean/navier-stokes/labs/small_stock_parent_renewal.py
 ~~~
+
+
+## Above-original-threshold angular action and actual birth work
+
+The [exact checker](active_direction_birth.py) accompanies an analytic
+repair of the geometric observation. Geometry is charged only where
+vorticity exceeds one fixed original threshold. The continuation estimate,
+full source, partial history payment and actual NS activation below are
+analytic; they are not new Lean-certified PDE results. The unconditional
+arbitrary-data result on both domains remains open.
+
+Localizing direction control to high vorticity follows the principle of
+[Constantin--Fefferman](https://iumj.org/article/3627/). No priority claim
+for that principle or for a new global regularity theorem is made here.
+
+### A differentiable active cost with the same continuation endpoint
+
+Use the same admissible smooth finite-energy Sobolev prefixes on R3 or
+the normalized meanzero period2pi torus. Fix nu,H,b>0 before the evolution,
+with b>=||curl u0||infinity. The zero original field is stationary and
+is treated separately; the logarithmic estimates below use E0,Z0>0.
+Write f=|w| and xi=w/f only where f>b.
+Define the fixed C2 profile
+
+```text
+zeta(s)=0 for s<=1, 1 for s>=2,
+zeta(1+q)=10q^3-15q^4+6q^5 for 0<q<1.
+```
+
+It has 0<=zeta<=1 and 0<=zeta'<=15/8. Define, including at all zeros,
+
+```text
+Aact_j(w)=zeta(f/b) xi cross partial_j w for f>b; 0 otherwise,
+Dact(w)=sum_j int|Aact_j|^2, Qact(w)=Dact(w)^(2/3),
+Vact(u)=int_0^infinity Qact(curl H_su)ds,
+H_s=exp(nu s Delta).                                  (AB1)
+```
+
+Thus Dact=int zeta(f/b)^2 f^2|grad xi|^2<=Pal. The angular map is C1
+and vanishes in an open neighborhood of every vorticity zero. Its L2
+norm to the power4/3 has zero derivative when that norm is0.
+No direction at a vorticity zero is supplied as extra data.
+
+In DA1 choose q(f)=f^2 zeta(f/(2b)). This q vanishes below2b and
+equals f^2 above4b. The coefficient |f q'-q| is at most5f^2;
+5sqrt3+1<10 bounds both integrated direction terms. On their support
+Aact=f grad xi in norm. The low remainder is bounded by
+||S||2 ||f^2 1_(f<=4b)||2<=4bZ, using the GLOBAL strain identity
+||S||2=sqrt(Z/2). A pointwise strain bound by vorticity is not used.
+The same Sobolev and Young argument as DA2 gives a fixed Cact with
+
+```text
+|g|<=4bZ+Cact Dact^(1/2)Z^(3/4)Pal^(1/4),
+Z'+nu Pal<=[8b+gamma_act Qact]Z,
+gamma_act=2[3 Cact^(4/3)/(4*2^(1/3))]nu^(-1/3).       (AB2)
+```
+
+Use u-mean(u) in the periodic integration by parts; the constant mean's
+integral is0. On R3 the same spatial cutoff justification as DA1 applies.
+An original cap on int Qact therefore gives an original enstrophy cap
+accepted by the existing order-one consumers on BOTH domains. It does
+not require a new continuation interface.
+
+Heat contraction gives Vact(u0)=0 for EVERY b>=||curl u0||infinity.
+The preceding subthreshold small-stock counterexample consequently has
+Qact=Vact=0 on its common local interval. This removes its harmless
+prepared angular cost. It does not provide free control of subsequent
+activation: a new record can create active stock, as shown below.
+
+### Retain the complete threshold-birth derivative
+
+For f>b and any smooth variation eta, the exact derivative is
+
+```text
+DAact_j[eta]=zeta(f/b) xi cross partial_j eta
+ +(zeta(f/b)/f)[(I-xi tensor xi)eta] cross partial_j w
+ +(zeta'(f/b)/b)(xi.eta) xi cross partial_j w.         (AB3)
+```
+
+All terms are0 for f<=b, including at f=b by the flat profile endpoints.
+The last term is the birth of the observation at the threshold. It is
+present even though b is fixed; discarding it changes the source.
+
+For the actual full NS equation keep
+
+```text
+N(u)=-P_sol div(u tensor u), eta_s=H_s curl N(u),
+Ract=int_0^infinity DQact(curl H_su)[eta_s]ds,
+Vact'+Qact=Ract.                                    (AB4)
+```
+
+The source is heated AFTER its complete nonlinear product. It is not
+N(H_su), an autonomous parent, or a prescribed external force. Curl
+eliminates the pressure gradient from this expression, not the canonical
+pressure from u's evolution or the dynamics of its generated parents.
+At finite supplied Sobolev norms all active heat ages form a bounded
+set: high heat ages have ||curl H_su||infinity<b. This and the C1 norm
+power justify the chain rule and heat-age integration on either domain.
+
+Fix sigma=(log2)/nu and let Wact,f=int_0^sigma Qact(curl H_su)ds.
+The already established horizon value B_sigma(E,H-t), unchanged because
+Qact<=Pal^(2/3), gives
+
+```text
+Sact=Wact,f+B_sigma(E,H-t)>=0,
+Sact'+Qact<=Ract,f, Sact(0)=B_sigma(E0,H),
+Ract,f=int_0^sigma DQact(w_s)[eta_s]ds.              (AB5)
+```
+
+This is a balance with an unpaid source, not yet a full payment.
+
+### One original allowance pays every modest-amplification visit
+
+The supplied-field source estimate extends without a threshold singularity.
+Put Tact(w)d=zeta(f/b)xi cross d. At a heat age let M=||w||infinity,
+P=||grad w||2^2 and a_M=min(1,M/b). Then
+
+```text
+||Tact||<=a_M, ||DTact(w)[eta]||<=6|eta|/b,
+|DQact(w)[eta]|<=C[a_M^(4/3)P^(1/6)||grad eta||2
+                   +b^(-1)a_M^(1/3)P^(2/3)||eta||infinity]. (AB6)
+```
+
+The derivative is exactly0 if M<=b. For resolved NS transport,
+(partial_t+u_s.grad)w=Bw. Differentiate the spatial gradient before
+integrating: its evolution contains (partial_j B)w+B partial_j w
+-sum_k B_kj partial_k w. The spatial transport of the cost integrates
+to0. In the value derivative, zeta' f/b<=15/4 gives
+|DTact(w)[Bw]d|<=5||B|| |d|. This retains threshold birth, rather than
+dividing by zeta near its zero. With ||grad B||2=sqrt(P), the resolved
+price is bounded by C(||B||infinity+M)P^(2/3) when M>b and is0 otherwise.
+
+Consequently the complete covariance estimates and all scalar heat
+branches of SC1--SC6 apply with a larger fixed profile constant. They
+retain every output of -curl div tau_s, not just resolved transport.
+For Omega=||curl u||infinity>b the result is
+
+```text
+Ract,abs:=int_0^infinity |DQact(w_s)[eta_s]|ds
+ <=C_D E^(1/3)Omega^(2/3)Pal/(nu b).                 (AB7)
+```
+
+For Omega<=b this entire price is0. The proof does not require a
+preserved geometry, small amplitude, or a bound on a future norm.
+
+Retain the original paid entropy density and its bank,
+
+```text
+r_b=sqrt(b^2+|w|^2),
+A_b=int[sum_j |partial_j w|^2/r_b-sum_j(w.partial_j w)^2/r_b^3],
+int_0^S A_b<=M_b=Z0/(2nu b)+E0/(2sqrt2 nu^2).        (AB8)
+```
+
+Since Pal<=b(1+(Omega/b)^2)^(3/2)A_b, AB7 implies
+
+```text
+int_(0<t<S, Omega(t)<=2b) Ract,abs(t)dt<=B_mid,
+B_mid=5sqrt5*2^(2/3) C_D E0^(1/3)b^(2/3)M_b/nu.     (AB9)
+```
+
+This is ONE finite original allowance for ALL visits to that range,
+however many times parents regenerate or energy changes hands. It is
+not an assumption that the range is invariant. It covers fully coupled
+parents at arbitrary finite original amplitude. Their later excursions
+above2b remain in the equation and are not paid by AB9.
+
+Define the nonnegative remaining account
+
+```text
+J_mid(t)=B_mid-int_0^t 1_(Omega<=2b) Ract,abs,
+Jact=Sact+J_mid>=0.
+```
+
+Then every actual prefix satisfies
+
+```text
+Jact'+Qact<=1_(Omega>2b) Ract,f,
+Jact(0)=B_sigma(E0,H)+B_mid.                         (AB10)
+```
+
+Resources already spent are retained across every segment. The only
+source left on the right is a large-record return. This is a partial
+payment, not the arbitrary-data continuation theorem: no original bound
+for that remaining history is proved.
+
+### The fixed-output logarithmic absorption survives the repair
+
+The weighted score in LO2--LO3 also applies to the active cost. For a
+smooth nonnegative phi>=|eta| write W=||w||2,T=||Delta w||2,
+G=||grad eta||2 and P=||grad w||2^2. The density is
+a_b=Delta r_b-(w/r_b).Delta w. With a(f)=zeta(f/b)^2,
+
+```text
+DDact[eta]=int a' (xi.eta)(|grad w|^2-|grad f|^2)
+             +2int a grad w:grad eta-2int a grad f.grad(xi.eta).
+```
+
+Integrate the last term by parts. On f>=b, the angular part in Delta f
+is at most sqrt2 a_b. On b<f<2b, |grad w|^2/b<=5sqrt5 a_b and
+|a'|<=4/b. Hence all extra coefficients total at most
+60sqrt5+2sqrt2<137, and LO3 gives the safe bound
+
+```text
+|DDact[eta]|<=2sqrt(P)G+150[T||phi||2+W||Delta phi||2]. (AB11)
+```
+
+The gradient-only term is<=2sqrt(Dact)G. The value part has both bounds
+
+```text
+|value part|<=min(2sqrt(Dact)Sval, Kact),
+Sval=3sqrt(2pi/b)*Ascore^(1/2),
+Ascore=sqrt3[T||phi||4^2+2sqrt(P)||phi grad phi||2],
+Kact=4sqrt(P)G+150[T||phi||2+W||Delta phi||2].
+```
+
+The value derivative in AB3 is bounded by
+6|eta||grad w|/r_b; apply the weighted arctangent score LO2. Interpolation
+of the two bounds gives
+
+```text
+|DQact[eta]|<=(4/3)P^(1/6)G
+                  +(4/3)(9pi/b)^(1/3)(Ascore Kact)^(1/3). (AB12)
+```
+
+At Dact=0 its derivative is0. No division by a vanishing angular stock
+or by zeta is used.
+
+Apply the SAME fixed source-output filter chi(-Delta), equal1 below4
+and0 above5, with the unfiltered observer w_s. Its positive convolution
+envelope and heat norms are those of LO7--LO11. AB12 changes only fixed
+profile constants. On both domains it therefore gives
+
+```text
+Ract,lo,abs<=C_D/nu[E0^(7/6)+b^(-1/3)E0^(4/3)
+                              (1+log(1+(log2)Z/E0))]. (AB13)
+```
+
+No R3 L1-vorticity assumption is introduced. Replace beta=4b by8b and
+gamma by gamma_act in LO13--LO14, and use Jact from AB10. With
+q=int Qact and X=Jact+q, the same original-coefficient discount gives
+
+```text
+Xhat'<=exp(-lambda t)1_(Omega>2b) Ract,hi.           (AB14)
+```
+
+The additive horizon allowance absorbs the low output even if its source
+parents lie at arbitrary frequencies. The remaining high-output history
+is still full NS on invariant covering subspaces. Neither this filter nor
+the amplitude split supplies a critical power gain or simplifies all NS
+by a rescaling. In particular, if an original B_hi>=0 bounded the
+integral of the right side on EVERY same-datum prefix S<=H, then
+
+```text
+int_0^S Qact<=exp(lambda H)[B_sigma(E0,H)+B_mid+B_hi
+                                    +c0(1-exp(-lambda H))/lambda].
+```
+
+Use the continuous c0H limit if lambda=0. This yields
+Z(S)<=Z0 exp[8bH+gamma_act int_0^S Qact] and the existing continuation
+endpoint. The necessary original B_hi is NOT supplied by AB14.
+
+### Actual first birth above the original maximum
+
+On the normalized torus take the actual initial datum
+
+```text
+u0=A(sin y,sin z,sin x), A>nu>0,
+b=||curl u0||infinity=sqrt3 A,
+w0=-A(cos z,cos x,cos y), N0=-(u0.grad)u0.           (AB15)
+```
+
+Its initial canonical pressure is0, since tr[(grad u0)^2]=0. Its
+generated pressure is not0: differentiating the actual Poisson equation
+gives p_t(0)=-2A^3 cos x cos y cos z. All three parents interact and all
+subsequently generated modes are retained in the actual local solution;
+it is not a closed three-mode ODE.
+
+The eight initial global maxima have coordinates0 orpi. Put
+epsilon_j=cos x_j cos y_j cos z_j. At each one the exact jets are
+
+```text
+w0.eta0/|w0|^2=A epsilon_j, eta0=curl N0,
+partial_t |w|(0,x_j)/b=A epsilon_j-nu,
+Hess |w0|(x_j)=-A I/sqrt3,
+sum|xi cross partial_j w0|^2=(2/3)A^2|x-x_j|^2+O(|x-x_j|^4).
+```
+
+Also grad eta0(x_j)=0. The four maxima with epsilon_j=1 activate;
+the other four recede. Original energy and enstrophy are both3A^2/2;
+their initial derivatives are both-3nu A^2, since integrated stretching
+is initially0. Both decrease on a short actual interval even while
+the maximum grows. With rho=nu s and d=(A-nu)t-rho, the active
+local expansion is
+
+```text
+|curl H_su(t,x)|/b-1=d-|x-x_j|^2/6+lower-order terms. (AB16)
+```
+
+For d>0 its leading positive region has radius sqrt(6d). The cubic
+onset zeta(1+delta)=10delta^3+O(delta^4) gives, summing the FOUR peaks
+and including normalized spatial volume,
+
+```text
+Dact(curl H_su(t)) ~ K_D [(A-nu)t-rho]_+^(17/2),
+K_D=327680sqrt6 A^2/(17017pi^2), K_Q=K_D^(2/3), p=17/3. (AB17)
+```
+
+The precise meaning is the rescaled limit t^(-17/2)Dact at rho=tq
+for fixed q>=0; it equals K_D[A-nu-q]_+^(17/2). The radial integral is
+int_0^1 r^4(1-r^2)^6dr=1024/255255. In particular,
+
+```text
+Qact(curl u(t))~K_Q[(A-nu)t]^p,
+Vact(u(t))~3K_Q[(A-nu)t]^(20/3)/(20nu).              (AB18)
+```
+
+Compute the leading source DIRECTLY from AB3. The threshold derivative
+contributes 6A times the same radial integral with power5 instead of6;
+their ratio is17/2. The other two terms are lower order. Consequently
+
+```text
+DQact(w_s)[eta_s]~A p K_Q[(A-nu)t-rho]_+^(p-1),
+Ract(t)~(A/nu)K_Q[(A-nu)t]^p,
+Ract(t)/Qact(curl u(t))->A/nu>1.                    (AB19)
+```
+
+As in AB17, the first line is a rescaled heat-age statement, not a
+uniform relative error at the vanishing endpoint. No derivative of an
+uncontrolled little-o remainder in AB18 is taken.
+
+### Why these limits are about complete actual histories
+
+Smooth local NS for the explicit smooth datum provides a positive interval
+and the C2 spatial time expansion w(t)=w0+t[curl N0-nu w0]+O(t^2), with
+sufficiently many higher derivatives for the stated remainders. This is
+local existence, not an assumed continuation to the prescribed horizon.
+In a Fourier Wiener norm, w(t)-w0=O(t) and has zero mean. Therefore
+
+```text
+||exp(rho Delta)w(t)||infinity<=exp(-rho)[b+C t].
+```
+
+Every active heat age has rho<=C' t. No omitted late heat tail can
+change AB18--AB19. Away from the eight original maxima there is a
+strict magnitude gap. Near them the negative Hessian confines activity
+to |x-x_j|<=C sqrt(t); the four negative-rate maxima cannot activate.
+
+Now set rho=tq, x=x_j+sqrt(t)y. Taylor's formula gives AB16 uniformly
+on bounded q,y, the angular density divided by t tends to
+(2/3)A^2|y|^2, and (xi.eta_s)/b tends to A at the positive peaks.
+The leading DDact integral is exactly the cutoff-birth term, of size
+t^(15/2); the other value and spatial-gradient terms are lower order.
+For domination, on the active sets zeta=O(t^3), zeta'=O(t^2),
+grad w_s=O(sqrt(t)) and active volume is O(t^(3/2)). Uniformly for
+0<=rho<=C't these give
+
+```text
+Dact<=C t^(17/2), ||DAact[eta_s]||2<=C t^(13/4),
+|DQact(w_s)[eta_s]|<=C t^(14/3).
+```
+
+The last estimate uses |DQ|<=(4/3)D^(1/6)||DA||2 and remains valid
+at D=0. Rescaled source and cost thus have fixed integrable dominators
+on the entire active heat interval. Dominated convergence proves the
+complete stock and return limits, including the moving edge. It does
+not discard a source when the norm power becomes small.
+
+If a high-output test is required, apply the exact periodic covering
+U(t,x)=3u(9t,3x), with original b_U=9sqrt3 A. Its source stays in
+3Z^3 and curl source has zero mean, so chi(-Delta)eta=0 on EVERY
+actual prefix. The covering factors are Dact:3^6, Qact:3^4,
+Vact:3^2, Ract:3^4. At sufficiently small physical times all active
+heat ages lie inside the fixed fine window, so Ract,hi=Ract,f=Ract.
+All higher generated modes and the generated pressure remain present.
+
+### Precisely what fails, and what is paid
+
+Set A=1, nu=1/2 and use this one fixed covered datum, b_U=9sqrt3,
+E0=27/2,Z0=243/2, with any prescribed positive H. Along its actual short-time evolution,
+Vact tends to0, Qact>0 and Ract,hi/Qact tends to2. Thus EVERY bound
+
+```text
+Ract,hi<=C Vact^alpha Qact, alpha>0,
+```
+
+with a finite coefficient C from this full datum fails near t=0.
+The same is true for a vanishing relative modulus theta(Vact)Qact.
+Unlike the preceding family test, no singular coefficient as the datum
+changes can rescue this assertion: the datum here is fixed. The active
+cost is genuinely above the original vorticity maximum.
+
+This does not refute a different larger original threshold, a finite
+full-datum PREFIX allowance, or Ben's mechanism. The total source work
+in this first burst is O(t^(20/3)) and tends to0. A prepared original
+parent supplies rate A, viscosity subtracts nu, and the geometric birth
+term records the difference. Indeed this whole short-time burst lies
+in Omega<=2b and is covered by the SAME original bank AB9. No renewed
+bank is assigned each time the observer turns on. This example does
+not decide a relative-source assertion restricted to Omega>2b; its
+counterexample concerns the complete active return without that restriction.
+
+Flattening the observer alone cannot make this relative cost disappear.
+For an onset proportional to delta^m with finite integer m>=2, the
+same calculation gives p=(4m+5)/3 and Ract/Qact->A/nu; it only changes
+the absolute order of birth. A flat C-infinity onset is not covered by
+this finite-order statement. No conclusion about repeated large records,
+an unbounded cascade, or a singular actual NS solution follows.
+
+The remaining named estimate is a finite original-data price for the
+large-record, high-output signed history in AB14, or another estimate
+that controls the same continuation cost. Existing full-source targets
+and earlier source lemmas remain distinct; their truth is not inferred
+from this repair. The amplitude split, weighted output absorption and
+actual first-birth analysis keep precisely that unpaid implication visible.
+
+~~~sh
+python3 lean/navier-stokes/labs/active_direction_birth.py
+~~~
