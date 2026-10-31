@@ -99666,3 +99666,183 @@ and the existing same-datum escape-price obstruction remain in force.
 ```sh
 python3 lean/navier-stokes/labs/fine_parent_branching.py
 ```
+
+
+## Paying a growing input band from the original energy
+
+The [exact checker](growing_input_action.py) accompanies an analytic
+all-prefix component payment on both R3 and meanzero normalized period2pi
+T3. The paid input range is unbounded as heat age tends to zero. It does
+not require a small amplitude or an invariant geometry. The remaining
+two-fine-input history is open; no new Lean certification is asserted.
+
+### GP1. Change the source boundary, keep the full observer
+
+Keep actual smooth unforced NS prefixes, E=||u||2², Z=||curlu||2²,
+E'=-2nu Z, w=curlu, Hrho=exp(rhoDelta), ell=log2 and the existing active
+Q_b. Choose ORIGINAL b,nu,H>0 and k0>=2. At every heat age define
+
+```
+K(rho)=k0(ell/rho)^(1/26),
+p^[rho]=Pi_(|k|<=K(rho))u, r^[rho]=u-p^[rho].       (GP1)
+```
+
+Pi is the complete orthogonal input ball. The observer remains FULL
+Hrho w. The actual source, with N(u)=-Psol div(u tensor u), splits as
+
+```
+Hrho curl[N(u)-N(r)]=L_(Hrho p)(Hrho w)+Gamma_rho,
+Gamma_rho=Hrho L_p w-L_(Hrho p)(Hrho w)+Hrho L_r curlp,
+L_v z=(z.grad)v-(v.grad)z.                         (GP2)
+```
+
+Both mixed orientations, their complete heat commutator, pressure and
+every output remain in the full equation. r is not an autonomous fluid.
+The cutoff is used only after the source of the full observer has been
+identified. Neither the physical derivative nor its heat flux differentiates
+p, r or K. At hard input crossings the complete parent and remainder
+source jumps compensate exactly. Changing an observer would require
+additional terms; that operation is not used here.
+
+### GP2. The high-input gap removes a parent derivative
+
+Let a_j=||P_j u||2 for disjoint shells R_j<=|k|<2R_j,R_j=2^j,j in Z.
+The periodic shells below the first nonzero mode are empty. Orthogonality,
+Bernstein and solenoidality give, with a fixed domain constant,
+
+```
+sum a_j²=E, sum R_j²a_j²<=Z,
+||grad r||2<=sqrtZ, K||r||2<=sqrtZ,
+M_rho=C_B sum_(R_j<=K) R_j^(5/2)a_j >=||gradp||infinity,
+||grad²p||infinity<=C K M_rho.                    (GP3)
+```
+
+The partial top shell satisfies the same bound. The full Gamma envelope
+uses g_rho=|w|+|grad r|+K|r|, whose L2 norm is at most3sqrtZ:
+
+```
+phi=C M_rho H_(c rho)g_rho>=|Gamma_rho|.           (GP4)
+```
+
+The previous divergence-free Gaussian integration by parts controls the
+transport commutator. Spectral Poincare pays the K in the mixed term.
+For the strain derivative use
+||grad²Hrho p||infinity<=C rho^(-1/2)||gradp||infinity.
+Thus no bound on Ksqrt(rho) or current high Sobolev norm is needed.
+The positive envelope has all AB12 spatial norms, and gives
+
+```
+|DQ_b(Hrho w)[Hrho curl(N(u)-N(r))]|
+ <=C_D M_rho[Z^(2/3)rho^(-2/3)
+               +b^(-1/3)Z^(5/6)rho^(-11/12)].     (GP5)
+```
+
+For the resolved induction use TP9 with the heated parent derivative;
+for Gamma use AB12. At zero angular stock its C1 derivative is zero.
+All constants are independent of the number of input bands. Gaussian
+periodization gives the same bounds on T3; no R3 L1-vorticity condition
+or pointwise strain/curl substitution is made.
+
+### GP3. Sum actual band masses before integrating the heat singularity
+
+The crude M_rho<=C sqrtE K^(5/2) bound gives
+
+```
+int_0^ell M_rho rho^(-2/3)drho
+ <=C(156/37)ell^(1/3)k0^(5/2)sqrtE.               (GP6)
+```
+
+For the value term the same crude substitution has exponent79/78>1
+and diverges. Instead each shell enters the parent only when
+rho<=ell(k0/R_j)^26. Tonelli therefore gives
+
+```
+int_0^ell M_rho rho^(-11/12)drho
+ <=12C ell^(1/12)k0^(13/6)sum_j R_j^(1/3)a_j,
+sum_j R_j^(1/3)a_j<=4 E^(1/3)Z^(1/6).             (GP7)
+```
+
+The last inequality follows by Cauchy on the bands below and above
+sqrt(Z/E); both geometric-series constants are less than2. It applies
+to infinitely many bands, including whole-space low frequencies. No
+unknown future norm enters. For low shells, extending the nonnegative
+scalar heat majorant beyond ell is only an upper bound on that scalar
+integral; no fluid horizon is extended.
+
+Choose one fixed C_D large enough for the kernel and profile constants,
+cg=C_D(156/37)ell^(1/3)k0^(5/2),
+cv=48C_D ell^(1/12)k0^(13/6). The COMPLETE absolute parent bill is
+
+```
+R_parent,abs=(1/nu)int_0^ell
+ |DQ_b(Hrho w)[Hrho curl(N(u)-N(r^[rho]))]|drho
+ <=(cg/nu)sqrtE Z^(2/3)
+       +cv E^(1/3)Z/(nu b^(1/3)).                (GP8)
+```
+
+The extra one-third derivative in GP7 makes the physical Z power
+exactly1. For a general power K~rho^-a, this majorant asks for the
+Z power5/6+(5/2-1/(12a))/2. It is1 at a=1/26 and13/12 at a=1/24.
+The faster cutoff is not proved impossible physically; this sufficient
+energy estimate stops paying it. No arbitrary-data critical gain is
+inferred from this component estimate.
+
+### GP4. The bank is finite from the original fluid
+
+With T=H-t, the nonnegative remaining value is
+
+```
+B_K(E,T)=(cg/nu)(2/(7nu))^(2/3)E^(7/6)T^(1/3)
+                  +3cv E^(4/3)/(8nu²b^(1/3)).     (GP9)
+```
+
+For L=2E^(7/4)/(7nu), actual energy gives L'=-E^(3/4)Z. Weighted
+AMGM implies -[T^(1/3)L^(2/3)]'>=sqrtE Z^(2/3). The other bill is
+paid exactly by -(3E^(4/3)/(8nu))'=E^(1/3)Z. Hence
+
+```
+-d B_K(E(t),H-t)/dt>=R_parent,abs.                 (GP10)
+```
+
+Zero and endpoint cases follow by continuity or integral Holder.
+B_K(E0,H) is one finite original allowance for EVERY same-datum prefix.
+Composition carries actual remaining E,T and the same original b,k0;
+it spends the bank once across all visits and generated parents.
+The dyadic masses are used only in an instantaneous inequality. The
+reserve depends on E,T, whose actual derivatives are retained.
+
+### GP5. The exact continuation obligation remains
+
+Replace the previous B_ref+B_Gamma by B_K. The moderate-amplification
+bank is unchanged. The fixed low-OUTPUT estimate also applies: at each
+rho the source tensor r^[rho] tensor r^[rho] has L1 norm at mostE0.
+Its positive kernel bounds use only spatial derivatives and are uniform
+in rho, so no derivative of that changing tensor is omitted.
+
+With the original output chi, the complete account is
+
+```
+J_K=Wfine+B_sigma+B_K+J_mid+B_lo>=0,
+J_K'+Q<=1_(Omega>2b)R_deep,
+R_deep=(1/nu)int_0^ell DQ_b(Hrho w)
+ [(I-chi(-Delta))Hrho curlN(r^[rho])]drho.          (GP11)
+```
+
+One ORIGINAL finite bound for every signed prefix of the last right
+side would give intQ<=J_K(0)+B_deep and the existing both-domain
+enstrophy/continuation chain. No such B_deep is proved. Both remaining
+inputs exceed K(rho), but may still be widely separated. At heat
+resolution rho^(-1/2), the paid input boundary grows only as that
+resolution to power1/13.
+
+For the actual periodic covering u_m(x,t)=m u(mx,m²t), p^[rho]=0 for
+rho>ell(k0/m)^26 when m>k0. In rescaled heat coordinates the omitted
+small interval has length ell k0^26/m^24, tending to0. The remaining
+source retains full nonlinear NS on the main rescaled heat window.
+This prevents interpreting the new decomposition as a free reduction
+of the complete problem. Shared-parent interference, later re-entry
+and the signed large-record history remain in GP11.
+
+```sh
+python3 lean/navier-stokes/labs/growing_input_action.py
+```

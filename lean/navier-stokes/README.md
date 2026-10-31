@@ -500,14 +500,24 @@ All source outputs and the common full-vorticity observer are retained.
 The input-boundary constant grows as `K^(7/2)`; it gives no uniform
 all-scale limit.
 
+The [growing-input payment](labs/README.md#paying-a-growing-input-band-from-the-original-energy)
+now extends the paid source to an unbounded frequency range. At heat age
+`rho`, use the complete current input ball of radius
+`k0((log2)/rho)^(1/26)`. Summing actual dyadic masses gives a price
+`cg sqrt(E) Z^(2/3)/nu + cv E^(1/3)Z/(nu b^(1/3))`, paid by one
+nonnegative remaining-energy bank. It covers every coupled-parent history
+in that range on both domains, with changing geometry and all shared
+phases retained. The cutoff changes only the source decomposition; the
+full-vorticity observer is unchanged. These are analytic estimates with
+exact source, exponent and bank checks, not new Lean certification.
+
 The low-output logarithmic price also has a direct original-energy
 payment, `a0 H+a1 H log(1+(log2)/(2nu H))`. Together with the existing
 moderate-amplification bank, this leaves an **undiscounted signed return
-from two fine parents into a fine output at large amplification**. That
-history bound is still open and retains the complete equation on an
-invariant high-frequency class. The new payments and local PDE limits
-are analytic with exact algebraic checks, not new Lean theorems or a
-proof of arbitrary-data regularity.
+from two inputs above that heat-dependent cutoff into a fine output at
+large amplification**. That history bound is still open. A covering test
+retains the full nonlinear equation over the main rescaled heat window;
+no arbitrary-data critical gain or proof of regularity follows.
 
 The [second-return calculation](labs/README.md#second-return-branching-and-cancellation-by-shared-parents)
 gives a sharp, phase-uniform branching law for three orthogonal Fourier
