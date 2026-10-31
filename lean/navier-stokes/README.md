@@ -528,6 +528,20 @@ retains full nonlinear NS over the main rescaled window. No arbitrary-data
 critical gain or proof of regularity follows. The new component payments
 are analytic with exact checks, not new Lean certification.
 
+The [curved-record calibration](labs/README.md#actual-record-doublings-and-a-curved-direction-reserve)
+uses a smooth Euler growth theorem from a preprint and full viscous stability
+to obtain any prescribed finite number of genuine vorticity record
+doublings in actual unforced R3 histories. Initial energy, physical
+viscosity and horizon can be fixed while the kinetic energy spent tends
+to zero across the concentrated data. Their sufficient angular cost on
+large-amplification visits can nevertheless diverge. A classical
+relative-vorticity resource pays that cost in the no-swirl class; its
+initial value grows across the family. Swirl reintroduces an explicit
+internal source and additional angular components. This analytic
+calibration rules out a uniform energy toll per record, not the full-datum
+signed-history target or regularity. It asserts no infinite sequence for
+one datum, and adds no Lean certificate.
+
 The [second-return calculation](labs/README.md#second-return-branching-and-cancellation-by-shared-parents)
 gives a sharp, phase-uniform branching law for three orthogonal Fourier
 parents, at every frequency and amplitude. Their first nonlinear source

@@ -99984,3 +99984,154 @@ renewal count or arbitrary-data regularity follows.
 ```sh
 python3 lean/navier-stokes/labs/growing_output_action.py
 ```
+
+## Actual record doublings and a curved-direction reserve
+
+The [exact checker](curved_record_history.py) accompanies an analytic
+actual-history construction and its geometric payment. It uses the smooth
+Euler growth result of
+[Egamberganov--Yao, Theorem 1.4](https://arxiv.org/html/2512.13456v1#S1.Thmtheorem1.4),
+followed by a full NS stability argument. The cited preprint theorem, PDE
+transfer and infinite-dimensional estimates are not newly Lean-certified;
+the checker verifies the finite differential and scaling identities.
+No NS trajectory is numerically simulated here.
+
+### CR1. Genuine records with fixed physical energy, viscosity and horizon
+
+Choose nonzero smooth compactly supported scalar vorticity away from the
+axis and reflect it oddly, as permitted by the cited theorem. Let U be its
+physical Biot--Savart velocity, translating the scalar sign below.
+Retain finite kinetic energy, scalar
+vorticity and relative vorticity in L1 and Linfinity, odd axial symmetry,
+the authors' one-sided sign and finite vertical moment. Their scalar
+partial_r u_z-partial_z u_r has the opposite sign to the standard physical
+curl component relative to e_theta=(-sin(theta),cos(theta),0). Translate
+that convention when reconstructing the vector curl.
+
+The theorem gives unbounded smooth vorticity maxima. For each finite
+integer N choose a finite Euler time T_N with
+Omega_E(T_N)>2^(N+1)b, where b=||curl U||infinity>0. No patch/support
+growth statement is substituted for smooth vorticity-norm growth.
+
+For the actual NS solution v_mu from the SAME datum U, let e=v_mu-v_E.
+Its exact difference equation is
+
+```
+e_t+v_E.grad e+e.grad v_E+e.grad e+grad(p_mu-p_E)
+    =mu Delta e+mu Delta v_E, div e=0, e(0)=0.
+```
+
+Finite Euler Sobolev norms on [0,T_N] give, for m>=5 and Y=||e||Hm,
+Y'<=C_m K Y+C_m Y²+mu K. A bootstrap Y<=1 yields
+Y<=mu K T_N exp[C_m(K+1)T_N]. Choosing mu small makes the C1 error
+less than b/2 and continues the actual NS prefix through T_N. The
+comparison retains all pressure and generated modes; it does not assume
+arbitrary-data NS continuation or a uniform-in-N inviscid limit.
+
+Given fixed physical nu,H>0, set E_U=||U||2² and
+
+```
+A_lambda=lambda^(3/2)/sqrt(E_U),
+mu_lambda=nu sqrt(E_U)lambda^(-1/2),
+u_lambda(t,x)=A_lambda v_mu_lambda(A_lambda lambda t,lambda x),
+t_lambda=sqrt(E_U)T_N lambda^(-5/2).
+```
+
+This is exact NS with viscosity nu and initial energy EXACTLY one.
+Its fixed original threshold is b_lambda=A_lambda lambda b. For large
+lambda, t_lambda<H and the maximum exceeds2^N b_lambda. Continuity
+gives N ordered first crossings of the record levels2^j b_lambda.
+These are records of the same actual history, not pattern labels.
+
+The whole-fluid energy law gives
+
+```
+1-||u_lambda(t_lambda)||2²
+ =(2mu_lambda/E_U)int_0^T_N ||curl v_mu_lambda||2² dt ->0.
+```
+
+Thus any prescribed finite number of doublings can occur with arbitrarily
+little kinetic energy spent, at fixed initial energy, viscosity and
+horizon. The data and higher initial resources vary. This excludes a
+positive uniform energy toll per record; it proves neither infinitely
+many records for one datum nor a singularity.
+
+### CR2. Large-record angular expenditure and its actual original resource
+
+For N>=2 choose a closed Euler interval I with Omega_E>3b and
+Q_b>c>0. Such an interval exists because a smooth no-swirl curl exceeding
+4b has an open intense ring away from the axis. Small viscosity preserves
+Omega_mu>2b and Q_b>c/2 on I. The full original-threshold angular cost
+scales exactly as
+
+```
+D_b_lambda(curl u_lambda)=A_lambda² lambda D_b(curl v_mu),
+Q_b_lambda(curl u_lambda)=A_lambda^(4/3)lambda^(2/3)Q_b(curl v_mu),
+int_(I physical) Q_b_lambda
+ =lambda^(1/6)E_U^(-1/6)int_I Q_b(curl v_mu).
+```
+
+Consequently the sufficient angular cost on visits Omega>2b can tend to
+infinity even while actual kinetic energy spent tends to zero. The
+threshold is the valid original maximum for EACH datum. It is not
+uniform across the family. This rejects a uniform energy-only angular
+allowance, while leaving full-datum allowances available.
+
+The same example has a precise geometric payment. Write the actual
+physical vorticity as omega=omega_theta e_theta and q=omega_theta/r.
+Off the axis and all zeros,
+
+```
+sum_j |xi cross partial_j omega|²=q²,
+D_b(omega)<=M=||q||2², Q_b(omega)<=M^(2/3).
+```
+
+The quotient obeys D_t q=nu(q_rr+3q_r/r+q_zz). With physical volume
+2pi r dr dz, integration by parts retains a favorable axis term:
+
+```
+M'+2nu||grad q||2²+4pi nu int_axis q(0,z)² dz=0,
+J_circle(t)=(H-t)M(t)^(2/3)>=0,
+-J_circle'>=Q_b, int_0^t Q_b<=H M(0)^(2/3).
+```
+
+Zero and endpoint cases follow by continuity or the integral form.
+This one original reserve carries through every segment without reset
+and controls the established angular/enstrophy continuation criterion.
+It applies at arbitrary amplitude in this classical invariant class.
+As rings expand, vorticity q r grows and direction curvature1/r falls;
+their product is the transported quotient. Under the concentration above,
+M_lambda(0)=lambda^4 M_U/E_U grows despite unit kinetic energy.
+This is a use of the known no-swirl geometry, not a new arbitrary-data
+regularity theorem or a replacement of the general history target.
+
+### CR3. The missing extension is an actual internal source
+
+Axisymmetric swirl changes the physical quotient equation to
+
+```
+D_t q=nu(q_rr+3q_r/r+q_zz)+partial_z[(u_theta/r)²],
+M'+2nu||grad q||2²+4pi nu int_axis q²
+    =-2int q_z(u_theta/r)².
+```
+
+The new work comes from the fluid, not an external force. The full
+vorticity also has meridional components, so its angular cost is no
+longer bounded by M alone. Both defects must be retained.
+
+For example, the smooth finite-energy initial velocity
+u0=(-y,x,0)exp(-|x|²) has q0=0. Its complete curl source gives
+q_t(0)=-4z exp(-2|x|²) at every fixed positive viscosity, hence
+M(t)=(pi^(3/2)/4)t²+O(t³)>0 on an actual local NS interval. This
+classical source calculation rejects extending the zero-swirl account
+while omitting its newly generated parents.
+
+These results do NOT give a positive lower bound on the current signed
+Rhigh. The moderate-amplification account can store original capital
+before later angular expenditure. Many records and large Q alone do
+not refute that history payment, Ben's geometric mechanism or regularity.
+The general R3 AND T3 history estimate remains open.
+
+```sh
+python3 lean/navier-stokes/labs/curved_record_history.py
+```
