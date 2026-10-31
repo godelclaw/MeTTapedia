@@ -493,6 +493,17 @@ from the full initial datum remains possible and is already known for the
 triangular class. The endpoint enclosure and PDE transfer are not new Lean
 proofs; arbitrary interacting-parent payment remains open.
 
+The [label-entropy test](labs/README.md#clebsch-entropy-and-the-cost-of-joint-reconstruction)
+examines an explicit alternative reserve. Six exact Clebsch pairs can
+represent the same fluid while their scalar entropy tends to zero, even
+with positive unit-mass labels. The previous actual positive-renewal
+history therefore defeats a representation-independent scalar-entropy
+price. Half a derivative per label prevents this collapse in a weak
+reconstruction norm. Its joint stochastic evolution still has an unpaid
+transport commutator and charges harmless heat-shear distortion. These
+analytic results have exact Fourier checks, no new Lean declarations and
+no arbitrary-data continuation estimate.
+
 The [threshold-sensitivity payment](labs/README.md#uniform-threshold-sensitivity-and-original-reference-induction)
 bounds `-b partial_b Vact` by `480(E Z)^(1/3)/nu`, uniformly in the
 fixed positive threshold on both domains. Its nonnegative Bellman value

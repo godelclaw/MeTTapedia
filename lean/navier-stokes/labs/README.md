@@ -100527,3 +100527,203 @@ python3 lean/navier-stokes/labs/complete_large_record_return.py --first-crossing
 python3 lean/navier-stokes/labs/complete_large_record_return.py --replay certificate.json
 python3 lean/navier-stokes/labs/complete_large_record_return.py --replay crossing.json
 ```
+
+## Clebsch entropy and the cost of joint reconstruction
+
+[`clebsch_entropy_reserve.py`](clebsch_entropy_reserve.py) checks exact
+entropy, Fourier-reconstruction and actual-drift identities for an
+original-data reserve candidate. The stochastic and Sobolev deductions
+are analytic, not new Lean proofs. The calculation reuses the quadratic
+potential-entropy idea in [Sato, equations74--75](https://arxiv.org/html/2010.16048v1#S5)
+under explicit global drift assumptions. Its arbitrary-data coordinate
+construction is not assumed here.
+
+### A finite scalar reserve and its exact physical gate
+
+On normalized period2piT3, suppose each p_i,q_i solves scalar diffusion
+with a smooth periodic divergence-free drift, allowing different drifts
+for different labels. Remove conserved means and write
+P_i=||p_i||2,Q_i=||q_i||2. Then
+
+```text
+C_pair=sum_i P_i Q_i>=0,
+C_pair(t)+2nu int_0^t sum_i||gradp_i||2||gradq_i||2<=C_pair(0). (CE1)
+```
+
+The proof uses the exact square
+(Q/P)x^2+(P/Q)y^2-2xy=(sqrt(Q/P)x-sqrt(P/Q)y)^2.
+Zero pairs stay zero. If u=P_sol sum p_i gradq_i is a genuine physical
+lift, CE1 pays int||curlu||1. This is not a continuation norm. The same
+calculation applies to decaying whole-space labels with justified boundary
+terms. Globally smooth antisymmetric flux A cross grada does no scalar
+entropy work, but such flux coefficients are additional hypotheses.
+
+For a deterministic closed lift let L=partial_t+u.grad-nuDelta. Its
+complete projected equation is
+
+```text
+P_sol Lu=P_sol sum_i[(Lp_i)gradq_i-(Lq_i)gradp_i
+                                      -2nu Hess(q_i)gradp_i]. (CE2)
+```
+
+Indeed L(p gradq)+(grad u)^T(p gradq) retains the last product term;
+only exact gradients disappear under projection. With
+[p,q]=Hess(q)gradp-Hess(p)gradq, the viscous term is -nu[p,q] modulo a
+gradient. The right side of CE2 must vanish for unforced NS. Scalar
+entropy decay alone does not impose this joint condition.
+
+### Arbitrarily small entropy for the same actual fluid
+
+For any smooth periodic divergence-free velocity u and integer n>=1,
+use at most SIX pairs, two per component:
+
+```text
+p_j,+=u_j cos(nx_j), q_j,+=sin(nx_j)/n,
+p_j,-=-u_j sin(nx_j),q_j,-=cos(nx_j)/n,
+sum p_i gradq_i=u.                                          (CE3)
+```
+
+This is an exact pointwise identity. Every winding n gives the same
+velocity, vorticity, canonical pressure and complete NS nonlinearity.
+The product L2 cost is O(1/n). Centering the labels changes only a
+projected gradient.
+
+Positivity and prescribed mass do not fix the problem. Reciprocally
+balance each pair by p->p/sqrt n,q->sqrt n q, center and add1 to both.
+For large n all labels are positive unit-mass densities with fluctuations
+O(n^(-1/2)). Projection still gives the identical u. For mean-zero h
+with |h|<=1/2,
+
+```text
+int(1+h)log(1+h)<=int h^2,
+[(1+h)log(1+h)-h]''=1/(1+h)<=2.                            (CE4)
+```
+
+Thus even the SUM of their normalized Shannon deficits tends to zero.
+The infimum of either scalar resource over exact representations is0.
+
+Choose once the actual positive-renewal datum and prefix from the
+[complete-return test](#complete-large-record-return-after-integrating-all-heat-ages).
+Hold the entire physical u0,nu,H and original b fixed, varying only n.
+Its angular expenditure is strictly positive: at the Euler reference
+T=4,x=pi/4,y=0, |omega|^2=19/2>4b^2=8 and
+|omega cross partial_xomega|^2=17/2>0. The same viscous stability gives
+an open positive-Q patch in the actual unforced history.
+
+Consequently no standalone payment of this expenditure by the minimized
+scalar resource times a finite coefficient from the FULL SAME physical
+datum can hold. A specified gauge with derivative bounds, or an added
+allowance using initial geometry, remains possible. No singularity is
+constructed and no arbitrary original-data reserve is refuted.
+Restricting the gauge to a class with proved global reconstruction could
+also exclude these choices; its admissibility and cost need an initial-data proof.
+
+On R3 the same collapse holds for compact-vorticity initial data. Outside
+a ball the velocity is a gradient; subtract a cutoff extension of that
+gradient to obtain compact m with P_sol m=u. Take one compact chi=1 near
+suppm and replace the q labels in CE3 by chi*sin(nx_j)/n or
+chi*cos(nx_j)/n, and the p coefficients by m_j. Their sum is exactly m
+and their product cost still tends0. Relative entropy about a constant
+background has the same property. The earlier actual unit-energy
+[record family](#actual-record-doublings-and-a-curved-direction-reserve)
+has unbounded angular expenditure at fixed nu,H. Adding only a uniform
+energy allowance to this zero intrinsic entropy therefore also fails.
+An allowance depending on full initial geometry remains open.
+
+### Preserve the actual common-noise product
+
+Under the smooth stochastic-flow and expectation hypotheses of
+[Constantin--Iyer, Theorem2.2](https://arxiv.org/html/math/0511067v4),
+let A_t be the actual inverse noisy flow and set
+p_i^B=p_i0(A_t),q_i^B=q_i0(A_t). Then
+
+```text
+u(t)=P_sol E sum_i p_i^B gradq_i^B.                        (CE5)
+```
+
+The entire CE3 identity survives each common pullback BEFORE expectation.
+Volume preservation keeps each path's scalar norms and entropies constant.
+The mean scalars diffuse, but the product of their means is different.
+
+An exact diagnostic starts from p0=3+sinx+siny,q0=p0^2. Then
+P_sol(p0gradq0)=0 and the actual unforced fluid is identically zero.
+For r=exp(-nu t), multiplying the separate heat means instead gives
+
+```text
+curl[(Hp0)grad(Hq0)]
+ =2r^3(1-r^2)cosx cosy(sinx-siny)e_z.                      (CE6)
+```
+
+Its initial derivative is nonzero. The shared translated pair still has
+q^B=(p^B)^2 and zero joint curl. Its covariance cancels the false curl.
+This is a reconstruction failure on the actual zero fluid; the spurious
+field is not an NS solution. Its force has nonzero curl and cannot be
+absorbed into pressure.
+
+### Half-order observation repair and its unpaid evolution
+
+Write ||p||Hs^2=sum_k(1+|k|^2)^s|phat_k|^2 and
+C_s=sum_i||p_i||Hs||q_i||Hs, with constants removed. CE3 gives
+C_s=O(n^(2s-1)), so every0<=s<1/2 still collapses. At s=1/2 there is
+an exact weak observation bound: for every smooth solenoidal test phi,
+
+```text
+|<u,phi>|<=M(phi) C_half,
+M(phi)=2sum_l(1+|l|^2)^(1/4)|phihat_l|.                    (CE7)
+```
+
+The Fourier weight transfer follows from the nonnegative identity
+2(1+|a|^2)(1+|l|^2)-(1+|a-l|^2)
+=1+|a+l|^2+2|a|^2|l|^2. Cauchy on each shifted Fourier sum proves CE7.
+Taking phi=u gives C_half>=||u||2^2/M(u)>0 for fixed nonzero smooth u.
+Half a derivative is therefore the sharp threshold for nondegeneracy
+of THIS representation cost. CE7 does not control BKM or angular action;
+it supplies no physical NS regularity gain by itself.
+
+Let As=(I-Delta)^(s/2), G_s(a;u)=<As a,[As,u.grad]a>.
+The mean scalar has
+
+```text
+(1/2)(||As abar||2^2)'+nu||grad As abar||2^2=-G_s(abar;u).
+```
+
+For the JOINT same-noise label the heat contribution and quadratic
+variation cancel: common Brownian translation is unitary in global Hs.
+Thus pathwise (1/2)(||As a^B||2^2)'=-G_s(a^B;u). In particular the
+repaired joint candidate R_s=E sum P_i,s Q_i,s has the complete defect
+
+```text
+R_s'=-E sum_i[(Q_i,s/P_i,s)G_s(p_i^B;u)
+                           +(P_i,s/Q_i,s)G_s(q_i^B;u)].    (CE8)
+```
+
+There is no direct negative Dirichlet term in CE8. The same actual drift,
+shared phases and inherited parents determine every term; no control or
+force is chosen independently.
+
+Even this repaired cost charges harmless distortion. The exact unforced
+flow u=A exp(-nu t)siny e_x has Q_active=0 for original b=A. Use its
+compatible two initial pairs(A siny cosx,sinx),(-A siny sinx,cosx).
+For s=1/2 their joint norm first rates vanish, while
+
+```text
+(E||As p||2^2)''(0)=A^4[2sqrt2+sqrt6-3sqrt3]/8>0,
+(E||As q||2^2)''(0)=A^2[sqrt3-sqrt2]/2>0.                 (CE9)
+```
+
+The two-pair expected product consequently grows initially. The checker
+retains u_t, diffusion, shared noise and every generated sideband.
+Here the viscosity terms cancel because the initial labels and their
+derivatives each lie in one Laplace shell, not because nu was set to0.
+A separate actual passive tracer has increasing mean Hhalf norm even
+at A=32nu while its scalar variance decreases.
+
+The intrinsic scalar reserve fails; its half-order repair has unpaid
+commutator/covariance work and no continuation coercivity. A finite
+allowance from the full initial fluid is still possible. The general
+signed Rhigh estimate remains open on both domains. No new abstraction
+or scalar entropy identity is being counted as an arbitrary-data payment.
+
+```sh
+python3 lean/navier-stokes/labs/clebsch_entropy_reserve.py
+```
