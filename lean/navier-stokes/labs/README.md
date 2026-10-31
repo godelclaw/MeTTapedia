@@ -98817,3 +98817,366 @@ continuation consumers are unchanged.
 ~~~sh
 python3 lean/navier-stokes/labs/large_record_material_return.py
 ~~~
+
+
+## Uniform threshold sensitivity and original-reference induction
+
+The [exact checker](threshold_sensitivity_payment.py) supports an analytic
+component estimate on both domains. The heat, Sobolev and physical-history
+arguments below are not newly Lean-certified. The remaining source from
+generated motion is unpaid; unconditional arbitrary-data regularity is open.
+
+### TP1. Objects, domains and quantifiers
+
+Use R3 with the admissible smooth finite-energy solenoidal Sobolev fields,
+or the normalized meanzero period2pi torus. All spatial derivatives below
+are physical derivatives with the same flat Laplacian. E=||u||2^2 and
+Z=||curlu||2^2 have no factor1/2. The standard heat multiplier bounds
+below apply on both domains with the displayed numerical constants.
+For an actual unforced prefix E'=-2nu Z. This is not imposed on an
+arbitrary stochastic control or on an externally forced solution.
+
+Fix nu,H,b>0 originally. The active cost is the existing AB1 with its
+C2 quintic zeta, not a new regularity criterion:
+
+```
+w_rho=exp(rho Delta)curlu, f=|w_rho|,
+A_j=zeta(f/b) xi cross partial_jw, xi=w/f only for f>b,
+D_b=int sum_j|A_j|^2, Q_b=D_b^(2/3),
+V_b(u)=(1/nu)int_0^infinity Q_b(w_rho)drho.
+```
+
+All expressions extend by0 on f<=b. The norm power4/3 is C1, with
+derivative0 at zero angular norm. Every displayed D^(-1/3) formula is
+used only where D>0. The original b is never chosen again at a later
+state. For b>=||curlu0||infinity, V_b(u0)=0 by heat contraction.
+
+The nonnegative threshold susceptibility is
+
+```
+S_Q(b,w)=-b partial_bQ_b(w)
+ =(4/3)D^(-1/3)int zeta zeta' (f/b) h,
+h=sum_j|xi cross partial_jw|^2,
+S_V(b,u)=(1/nu)int_0^infinity S_Q(b,w_rho)drho.       (TP1)
+```
+
+This is the threshold part of radial amplitude variation, not the full
+material-birth contribution for an arbitrary nonlinear source.
+
+### TP2. A concave heat envelope removes the threshold loss
+
+Fix rho>0. Define a=exp((rho/2)Delta)|exp((rho/2)Delta)curlu| and
+phi=F_b(a)=4b a/(2b+a). Positivity and the semigroup identity give a>=f.
+Only on the birth band b<f<2b do we need phi>=f, and there it holds:
+F_b(f)-f=f(2b-f)/(2b+f)>=0. Globally,
+
+```
+0<=phi<=4b, phi<=2a,
+F_b'=8b^2/(2b+a)^2<=2,
+F_b''=-16b^2/(2b+a)^3<=0.                           (TP2)
+```
+
+Let r_b=sqrt(b^2+|w|^2) and k_b=Delta r_b-(w/r_b).Delta w>=0.
+The exact radial identity and concavity give
+
+```
+L_phi:=int phi k_b
+ =int(r_b-b)Delta phi-int phi(w/r_b).Delta w
+ <=2||w||2||Delta a||2+||phi||2||Delta w||2.          (TP3)
+```
+
+In fact Delta phi=F_b' Delta a+F_b''|grad a|^2. The second term,
+multiplied by r_b-b>=0, is NONPOSITIVE. Discard it with its sign;
+bounding ||Delta phi||2 instead would introduce an unnecessary1/b.
+
+All integrations are valid on R3 without assuming curlu in L1.
+For fixed rho,b, w,a and their derivatives are smooth and in the needed
+Sobolev spaces; grad a is in L4, so phi,Delta phi are in L2.
+r_b-b<=|w| is in L2, with two weak derivatives in L2. Spatial cutoffs
+therefore justify the L2 integration by parts. Also k_b<=|gradw|^2/b
+is in L1 and phi is bounded, making the weighted entropy finite.
+On the torus there is no boundary. These membership assertions need
+not have uniform constants in b; TP3 and the following bounds do.
+
+Put Wstar=min(sqrt(Z),sqrt(E/rho)), M=Wstar^2/rho. Fourier multipliers
+and L2 contraction imply
+
+```
+||w||2,||a||2<=Wstar,
+||gradw||2,||grad a||2<=Wstar/sqrt(rho),
+||Delta w||2,||Delta a||2<=Wstar/rho,
+L_phi<=4M, M=min(Z/rho,E/rho^2).                    (TP4)
+```
+
+For a use the half-heat split BEFORE taking the absolute value. In
+particular ||w_(rho/2)||2<=min(sqrtZ,sqrt(E/rho)); the constants follow
+from sup lambda^j exp(-c rho lambda), with 2<e. Applying the remaining
+half heat gives the stated derivative bounds for a. No inequality
+Delta|w|<=|Delta w| or derivative of an unsmoothed modulus is used.
+
+The existing componentwise weighted arctangent score says
+
+```
+I_phi:=int phi^2 |gradw|^2/r_b^2 <=pi Ascore/(2b),
+Ascore=sqrt3[||Delta w||2 ||phi||4^2
+                       +2||gradw||2||phi gradphi||2].
+```
+
+It follows by integrating gradw_i arctan(w_i/b)/b with weightphi^2
+and using r_b^2>=b^2+w_i^2, then Cauchy over the three components.
+TP2--TP4 give ||phi||4^2<=8b Wstar and
+||phi gradphi||2<=8b Wstar/sqrt(rho), hence Ascore<=48bM.
+
+### TP3. Two-branch birth interpolation and the full heat integral
+
+Let DB=2int zeta zeta'(f/b)h, the positive birth term in DD_b[w].
+On the birth band, |gradw|^2/b<=5sqrt5 k_b. Since zeta'<=15/8,
+
+```
+DB<=50 L_phi.
+```
+
+The L2 variation at birth is (zeta'/b) f xi cross partial_jw.
+On its support f<=phi and r_b/b<=sqrt5; therefore its L2 norm is at
+most2sqrt5 sqrt(I_phi). Cauchy gives the second bound
+
+```
+DB<=2sqrt(D) S, S^2=10pi Ascore/b.
+S_Q=(2/3)D^(-1/3)DB
+ <=(4/3)(250pi Ascore L_phi/b)^(1/3)
+ <=80 M^(2/3).                                    (TP5)
+```
+
+For the interpolation use min(D^(1/6)S,25D^(-1/3)L_phi)
+<=(25 S^2 L_phi)^(1/3). It remains valid at D=0 via the C1 derivative.
+The numerical inequality uses Ascore<=48bM, L_phi<=4M, pi<4 and
+250*48*4*4<60^3. Thus the constant is uniform in EVERY b>0.
+
+Splitting at rho=E/Z gives exactly
+
+```
+int_0^infinity min(Z/rho,E/rho^2)^(2/3)drho=6(EZ)^(1/3),
+0<=S_V(b,u)<=480(EZ)^(1/3)/nu.                     (TP6)
+```
+
+Zero E or Z is separate and gives zero curl/cost. The same integral
+with Q<=||gradw||2^(4/3) proves V_b(u)<=6(EZ)^(1/3)/nu. To identify
+S_V=-b partial_bV, take b in a compact subinterval of(0,infinity).
+The C1 derivative bound TP5 divided by the positive lower b endpoint
+is integrable in rho, so differentiation under the integral is valid.
+No claim at b=0, no moving threshold and no infinite-heat limit exchange
+without domination is required.
+
+### TP4. An actual physical Bellman payment
+
+Set Y=E^2. The actual unforced energy law gives -Y'=4nu E Z, so
+Holder yields, on EVERY same-datum prefix and every S<=H,
+
+```
+int_0^S S_V(b,U(t))dt
+ <=480 E0^(2/3)H^(2/3)/(2^(2/3)nu^(4/3)).           (TP7)
+```
+
+The state value B_sens(E,T)=480 E^(2/3)T^(2/3)/(2^(2/3)nu^(4/3))
+is nonnegative and -d/dt B_sens(E(t),H-t)>=S_V. For E,T,Z>0 put
+q=2nu TZ/E. Cubing the positive comparison reduces it to
+
+```
+(1+q)^3-27q/4=(q-1/2)^2(q+4)>=0.
+```
+
+At zero energy or the horizon use the integral Holder argument and
+continuity. Across segments carry actual remaining E and T. For example
+the cost on[t0,t1] is bounded by480/(4^(1/3)nu^(4/3)) times
+(E(t0)^2-E(t1)^2)^(1/3)(t1-t0)^(2/3), which is at most the decrease
+of B_sens, by Holder superadditivity of Y^(1/3)T^(2/3).
+There is one original bank, not a new allowance after each activation.
+The relaxed scalar HJB saturation path is not asserted to be an NS flow.
+
+### TP5. Pay induction by the original heat reference
+
+This is a named physical consumer for TP6, beyond a scalar heat flux.
+Let p(t)=exp(nu t Delta)u0, v_rho=exp(rho Delta)p(t), B=gradv_rho,
+and define the original constants
+
+```
+M1=||grad u0||op,infinity,
+M2=||grad^2 u0||F,infinity.
+```
+
+They are finite from the full admissible initial datum, bounded for
+example by its fixed H4 norm. Heat contraction gives ||B||op<=M1,
+||grad B||F<=M2 at every physical time and heat age. The original p
+is a known heat reference, not claimed to solve nonlinear NS alone.
+
+At the current actual w_rho split its complete nonlinear curl source:
+
+```
+eta_rho=exp(rho Delta)curl[-P_sol div(u tensor u)],
+eta_ref=(w_rho.grad)v_rho-(v_rho.grad)w_rho,
+delta_rho=eta_rho-eta_ref.                           (TP8)
+```
+
+This is exact. Put r=u-p. In resolved form
+delta=(w_rho.grad)r_rho-(r_rho.grad)w_rho+chi_rho,
+where chi_rho=eta_rho-curl N(exp(rho Delta)u) is the FULL covariance
+source. It includes the original parents' covariance as well as newly
+generated motion. No pressure, phases, joint choices or generated modes
+are dropped, and r is never reset to0 at a later segment.
+In particular, generated r acting on the original curl remains here.
+This is NOT a payment for all quadratic terms containing p, and the
+remaining source is not merely N(r).
+
+Here is the complete derivative estimate, with no angular-sector
+assumption. The formal transport derivative along divv_rho=0 satisfies
+Dw=Bw and Dpartial_jw=(partial_jB)w+Bpartial_jw
+-sum_k B_kj partial_kw. Set C_j=xi cross partial_jw and alpha=xi.Bxi.
+The cross-product matrix identity, with trB=0, gives exactly
+
+```
+DC_j=-B^T C_j-alpha C_j-sum_k B_kj C_k
+                         +f xi cross[(partial_jB)xi].
+```
+
+The spatial transport integrates to0 in the D derivative. The first
+three terms have combined tensor operator norm at most3M1; the final
+term has L2 norm at mostM2||w||2. The threshold derivative is bounded
+by M1 DB because |alpha|<=M1 and DB>=0. Consequently
+
+```
+|DQ_b(w)[eta_ref]|
+ <=M1[4Q_b(w)+S_Q(b,w)]+(4/3)M2 P_rho^(1/6)||w||2,
+P_rho=||gradw||2^2.                                 (TP9)
+```
+
+At D=0 use its zero C1 derivative. The cross-product identity retains
+direction changes instead of asserting that the reference only scales
+the magnitude. For R3, cutoff errors in transport vanish using bounded
+v_rho and integrable angular energy. This is a pointwise tangent
+calculation at an actual state, not an independently forced fluid.
+
+Take ell=log2, sigma=ell/nu, with the existing original fine window.
+The all-heat V and S bounds imply
+
+```
+R_ref,f,abs=(1/nu)int_0^ell |DQ[eta_ref]|drho
+ <=504 M1(EZ)^(1/3)/nu+8 ell^(1/6)M2 E^(2/3)/nu.   (TP10)
+```
+
+For the last term P_rho^(1/6)||w||2<=E^(2/3)rho^(-5/6),
+whose integral is6ell^(1/6). There is no current high Sobolev norm.
+
+The physical remaining value
+
+```
+B_ref(E,T)=504 M1 E^(2/3)T^(2/3)/(2^(2/3)nu^(4/3))
+                  +8 ell^(1/6)M2 E^(2/3)T/nu
+```
+
+pays TP10 along EVERY original prefix. The first term uses TP4 with
+480 replaced by504; the second uses E'<=0. Thus with
+W_f=(1/nu)int_0^ell Q_b(w_rho)drho and the existing B_sigma,
+
+```
+J_ref=W_f+B_sigma(E,H-t)+B_ref(E,H-t)>=0,
+J_ref'+Q_b(curlu)<=R_renew,f,
+R_renew,f=(1/nu)int_0^ell DQ_b(w_rho)[delta_rho]drho,
+J_ref(0)=B_sigma(E0,H)+B_ref(E0,H).                 (TP11)
+```
+
+This pays the original reference's entire fine linear induction on
+arbitrary current geometry, at arbitrary original amplitude. It does
+not pay generated motion acting on original curl, interaction among
+generated parents, or their covariance.
+There is no new invariant small-defect assumption.
+
+#### An actual first-activation test
+
+For the earlier AB15 datum A(sin y,sin z,sin x), A>nu and the SAME
+original b=sqrt3 A, the original velocity and curl have heat eigenvalue1.
+The complete initial curl source has eigenvalue2. Hence at t=0,
+eta_ref=eta for EVERY heat age, exactly, and delta_rho=0. Smooth local
+NS and the known heat reference give delta_rho=O(t) in fixed Ck norms,
+uniformly over the bounded fine heat interval. This is not an assertion
+that the later covariance vanishes or that a mode set stays closed.
+
+Use the actual AB16--AB19 localization: active rho<=Ct, spatial distance
+from an activating maximum<=C sqrt(t), D<=C t^(17/2), zeta=O(t^3),
+zeta'=O(t^2), |gradw|=O(sqrt(t)), and active volume O(t^(3/2)).
+Since delta and grad delta are O(t), the full AB3 derivative satisfies
+||DA[delta]||2<=C t^(17/4), including the threshold derivative. Thus
+
+```
+|DQ[delta]|<=C t^(17/3),
+|R_renew,f(t)|<=C t^(20/3),
+R_renew,f/Q_b(curlu)=O(t),
+whereas R_fine/Q_b(curlu)->A/nu>1.                  (TP12)
+```
+
+The existing moving-edge domination and positive leading Q justify the
+ratio; no derivative of an uncontrolled little-o remainder is taken.
+This is the same actual smooth positive-viscosity3D history with full
+generated pressure. The known first-burst obstruction is correctly
+assigned to the prepared parent and is paid, rather than discarded.
+This local test does not price repeated large-record generated returns.
+
+#### Why the generated source cannot be replaced by N(r)
+
+The actual unforced triangular class gives a direct countercheck. At a
+supplied time write u=(a sin y,0,theta(x,y)), p=(a sin y,0,h sin x),
+where a,h are the original heat amplitudes and theta evolves by its
+actual advective heat equation. Then r=(0,0,theta-h sin x) has N(r)=0,
+but its resolved action on the FULL current curl is exactly
+
+```
+(w.grad)r-(r.grad)w= -h cos x partial_y theta e3.
+```
+
+It is generally nonzero and cancels the opposite vertical component of
+eta_ref. Replacing the renewed source by N(r) would lose this exact
+cancellation and change the fluid equation. At positive heat age the
+same resolved identity holds with heated amplitudes and receiver; the
+FULL covariance must still be added. No independently forced receiver
+or new global arbitrary-parent payment is being asserted.
+
+
+### TP6. Heat-flux cross-check, not a new physical control
+
+Joint homogeneity gives DQ_b(w)[w]=(4/3)Q_b(w)+S_Q.
+For G_rho=(3/2)w_rho+2rho Delta w_rho and any bounded a(t) independent
+of rho, DQ[aG]=partial_rho(2a rho Q)+(3a/2)S_Q. Thus this reference
+has only an endpoint flux and the now-paid susceptibility. This also
+checks the fixed-b correction that an unqualified scaling shortcut
+would omit. G is an analytical subtraction, not the heat evolution
+of a single physical control. It is not needed for TP11.
+
+### TP7. Remaining obligation and adversaries
+
+The unpaid full-datum condition is a finite original cap, for EVERY
+prefix/time, on int R_renew,f, or a sufficient logarithmic entropy
+price for it. Such a cap plus TP11 controls int Q and the established
+both-domain order-one consumers. NO cap of this kind is proved here.
+
+The scalar susceptibility and reference estimates use energy and heat
+geometry only. They do not supply an NS-specific critical half-derivative
+gain; any successful new estimate for delta must name that gain. The
+remaining generated-parent history price is not proved by this decomposition.
+
+The earlier first-birth and reached large-amplification examples stay
+valid. TP6 does not discard their angular return or assert material birth
+is nonnegative. The sharp b^(-1/3) complete-source example concerns eta
+unrelated to w on the transition band and is not contradicted by TP6.
+Concentration and periodic covering respect TP6--TP7 scaling. Bounded
+noise/control reparametrization creates no missing gain. On high-frequency
+covering subspaces the generated residual still contains full actual NS;
+it is not a reduced autonomous model. No gain specific to NS, absent
+from energy-dissipative averaged models, has been obtained here.
+
+The original-reference induction payment covers all current geometries,
+but its remaining source contains every mutually regenerated parent.
+This is a concrete partial bank, not another conditional theorem offered
+as completion of the global goal.
+
+```sh
+python3 lean/navier-stokes/labs/threshold_sensitivity_payment.py
+```

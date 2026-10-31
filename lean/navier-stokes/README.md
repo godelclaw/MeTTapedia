@@ -481,6 +481,20 @@ The perturbation may be very small and the original resources grow across
 the family. No whole-fine or arbitrary-history payment follows; favorable
 birth work alone cannot replace control of the remaining angular response.
 
+The [threshold-sensitivity payment](labs/README.md#uniform-threshold-sensitivity-and-original-reference-induction)
+now bounds `-b partial_b Vact` by `480(E Z)^(1/3)/nu`, uniformly in the
+fixed positive threshold, on both domains. A nonnegative Bellman value
+based on the actual squared-energy loss pays this component on every
+original prefix. It also pays the original heat reference acting on
+arbitrary current vorticity, retaining direction changes and threshold
+birth. Generated motion acting on original curl, mutually generated
+motion and the full heat covariance remain in the exact unpaid source.
+The earlier cyclic first activation is correctly charged to the prepared
+reference; its remaining return divided by geometric cost tends to zero
+at that first activation. These estimates and the local PDE limit are
+analytic with exact algebraic checks, not new Lean proofs or a general
+critical gain. The arbitrary-history continuation bound remains open.
+
 The [generated-covariance test](labs/README.md#actual-parent-creation-can-reinforce-the-complete-fine-return)
 rules out a free signed cancellation at the first parent return. A single
 initial heat shell has zero covariance force at every heat age, but actual
