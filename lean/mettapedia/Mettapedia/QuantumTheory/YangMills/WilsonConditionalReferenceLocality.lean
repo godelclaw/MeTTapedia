@@ -10,8 +10,8 @@ assuming the principal kernel is self-adjoint at curved backgrounds.
 The leading Hessian also retains the actual normalized-kernel and Haar correction.
 It is Hermitian, has an explicit weighted row budget, and satisfies a counting
 upper bound on regular fields. The inverse-rate calibration is a parameter
-comparison. A lower gap for this leading matrix and the weighted comparison with
-the complete reference Hessian remain additional obligations.
+comparison. The complete Hessian comparison and its fixed-rate inverse are
+proved in WilsonConditionalReferencePerturbation and WilsonConditionalReferenceInverse.
 -/
 
 set_option autoImplicit false
@@ -227,7 +227,7 @@ lemma principalPlaquette_weighted_column (n j : ℕ) (U : Link 4 (doubleIndex n)
       simp
     _≤_ := principalEntry_weighted_column j U q.2.1.1 q.2.1.2 q.1
 
-private lemma weighted_convolution {ι κ τ X : Type*} [Fintype ι] [Fintype κ] [Fintype τ]
+lemma weighted_convolution {ι κ τ X : Type*} [Fintype ι] [Fintype κ] [Fintype τ]
     [PseudoMetricSpace X] (x : ι → X) (y : κ → X) (z : τ → X)
     (A : ι → κ → ℝ) (B : κ → τ → ℝ) (hA0 : ∀ i k,0≤A i k) (hB0 : ∀ k l,0≤B k l)
     {η R S : ℝ} (hη : 0≤η) (hS : 0≤S)
@@ -375,7 +375,7 @@ lemma leadingBlock_weighted_row (n j : ℕ) (V : SU2WilsonAveragedBlock.Field n)
   rw [he] at h
   linarith only [h,hr,hc]
 
-private lemma finite_sandwich_form {ι κ E F : Type*} [Fintype ι] [Fintype κ]
+lemma finite_sandwich_form {ι κ E F : Type*} [Fintype ι] [Fintype κ]
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
     [NormedAddCommGroup F] [InnerProductSpace ℝ F] [CompleteSpace F]
     (D : κ → ι → E →L[ℝ] F) (P : κ → κ → F →L[ℝ] F) (A : ι → E) :

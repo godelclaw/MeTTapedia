@@ -36,11 +36,12 @@ open SU2WilsonAveragedSmallFieldHessian WilsonKineticReference
 open WilsonConditionalReference WilsonKineticLocality WilsonConditionalThird
 open SU2WilsonAveragedRegional
 
-private def basedChord (n : Nat) (V : Link 4 n → SU2)
+/-- The actual based plaquette chord in the rooted chart. -/
+def basedChord (n : Nat) (V : Link 4 n → SU2)
     (p : Plaquette 4 (doubleIndex n)) (y : Site 4 (doubleIndex n)) (X : Tangent n) : ℍ :=
   WilsonKineticCompletion.chord (basedPlaquette (rootedChart n V X) p.1 (y,p.2))
 
-private theorem basedChord_root_depends (n : Nat) (V : Link 4 n → SU2)
+theorem basedChord_root_depends (n : Nat) (V : Link 4 n → SU2)
     (p : Plaquette 4 (doubleIndex n)) (y z : Site 4 (doubleIndex n))
     (X Y : Tangent n) (h : ∀ i∈pairRootSupport n p y z,X i=Y i) :
     basedChord n V p y X=basedChord n V p y Y := by
@@ -51,13 +52,14 @@ private theorem basedChord_root_depends (n : Nat) (V : Link 4 n → SU2)
   intro i hi
   exact congrArg expChart (h i (mem_biUnion.mpr ⟨e,mem_union_left _ he,hi⟩))
 
-private theorem basedChord_hessian_local (n : Nat) (V : Link 4 n → SU2) (B A : Tangent n)
+lemma basedChord_hessian_mixed (n : ℕ) (V : SU2WilsonAveragedBlock.Field n) (B A C : Tangent n)
     (hB : ∀ i,‖B i‖≤1) (p : Plaquette 4 (doubleIndex n)) (y z : Site 4 (doubleIndex n)) :
-    ‖iteratedFDeriv ℝ 2 (basedChord n V p y) B ![A,A]‖≤
-      (18*(2*(connectorLength p.1 y:ℝ)+4)^2)*(∑ i∈pairRootSupport n p y z,‖A i‖^2) := by
-  let S := pairRootSupport n p y z
-  let P := projectSupport n S
-  let F := basedChord n V p y
+    ‖fderiv ℝ (fderiv ℝ (basedChord n V p y)) B A C‖≤
+      (18*(2*(connectorLength p.1 y:ℝ)+4)^2)*
+        ‖projectSupport n (pairRootSupport n p y z) A‖*‖projectSupport n (pairRootSupport n p y z) C‖ := by
+  let S : Finset (RootIndex n) := pairRootSupport n p y z
+  let P : Tangent n →L[ℝ] Tangent n := projectSupport n S
+  let F : Tangent n → ℍ := basedChord n V p y
   have he : F=F ∘ P := by
     funext X
     apply basedChord_root_depends n V p y z
@@ -69,7 +71,7 @@ private theorem basedChord_hessian_local (n : Nat) (V : Link 4 n → SU2) (B A :
   have hd : iteratedFDeriv ℝ 2 F B=
       (iteratedFDeriv ℝ 2 F (P B)).compContinuousLinearMap (fun _ => P) := by
     calc
-      _=iteratedFDeriv ℝ 2 (F ∘ P) B := congrArg (fun f => iteratedFDeriv ℝ 2 f B) he
+      _=iteratedFDeriv ℝ 2 (F ∘ P) B := congrArg (fun f=>iteratedFDeriv ℝ 2 f B) he
       _=_ := P.iteratedFDeriv_comp_right hc B (by simp)
   have hPB (i : RootIndex n) : ‖P B i‖≤1 := by
     dsimp only [P]
@@ -78,24 +80,33 @@ private theorem basedChord_hessian_local (n : Nat) (V : Link 4 n → SU2) (B A :
     · exact hB i
     · norm_num
   have hbound : ‖iteratedFDeriv ℝ 2 F (P B)‖≤18*(2*(connectorLength p.1 y:ℝ)+4)^2 := by
-    have h := basedChord_response n V (P B) hPB p.1 (y,p.2) 2
+    have h := WilsonConditionalReference.basedChord_response n V (P B) hPB p.1 (y,p.2) 2
     norm_num only [show (3:ℝ)^2=9 by norm_num] at h
     exact h.trans_eq (by ring)
-  change ‖iteratedFDeriv ℝ 2 F B ![A,A]‖≤_
+  change ‖fderiv ℝ (fderiv ℝ F) B A C‖≤_
+  rw [show fderiv ℝ (fderiv ℝ F) B A C=iteratedFDeriv ℝ 2 F B ![A,C] by
+    simp only [iteratedFDeriv_two_apply,Matrix.cons_val_zero,Matrix.cons_val_one]]
   rw [hd,ContinuousMultilinearMap.compContinuousLinearMap_apply]
   have hh := @ContinuousMultilinearMap.le_opNorm ℝ (Fin 2)
-    (fun _ : Fin 2 => Tangent n) ℍ inferInstance
-    (fun _ => (inferInstance : NormedAddCommGroup (Tangent n)).toSeminormedAddCommGroup)
-    (fun _ => inferInstance)
-    Quaternion.instNormedAddCommGroupReal.toSeminormedAddCommGroup
-    inferInstance inferInstance
-    (iteratedFDeriv ℝ 2 F (P B)) (fun i : Fin 2 => P (![A,A] i))
+    (fun _ : Fin 2=>Tangent n) ℍ inferInstance
+    (fun _=>(inferInstance : NormedAddCommGroup (Tangent n)).toSeminormedAddCommGroup)
+    (fun _=>inferInstance) Quaternion.instNormedAddCommGroupReal.toSeminormedAddCommGroup
+    inferInstance inferInstance (iteratedFDeriv ℝ 2 F (P B)) (fun i : Fin 2=>P (![A,C] i))
   simp only [Fin.prod_univ_two,Matrix.cons_val_zero,Matrix.cons_val_one] at hh
-  have hp : ‖P A‖*‖P A‖≤∑ i∈S,‖A i‖^2 := by
-    simpa only [←sq] using projectSupport_square n S A
-  exact hh.trans (mul_le_mul hbound hp (by positivity) (by positivity))
+  exact hh.trans ((mul_le_mul_of_nonneg_right hbound (mul_nonneg (norm_nonneg _) (norm_nonneg _))).trans_eq (by ring))
 
-private theorem pairRootSupport_swap (n : Nat) (p : Plaquette 4 (doubleIndex n))
+private theorem basedChord_hessian_local (n : Nat) (V : Link 4 n → SU2) (B A : Tangent n)
+    (hB : ∀ i,‖B i‖≤1) (p : Plaquette 4 (doubleIndex n)) (y z : Site 4 (doubleIndex n)) :
+    ‖iteratedFDeriv ℝ 2 (basedChord n V p y) B ![A,A]‖≤
+      (18*(2*(connectorLength p.1 y:ℝ)+4)^2)*(∑ i∈pairRootSupport n p y z,‖A i‖^2) := by
+  simp only [iteratedFDeriv_two_apply,Matrix.cons_val_zero,Matrix.cons_val_one]
+  calc
+    _≤(18*(2*(connectorLength p.1 y:ℝ)+4)^2)*
+      (‖projectSupport n (pairRootSupport n p y z) A‖*‖projectSupport n (pairRootSupport n p y z) A‖) := by
+        simpa only [mul_assoc] using basedChord_hessian_mixed n V B A A hB p y z
+    _≤_ := mul_le_mul_of_nonneg_left (by simpa only [←sq] using projectSupport_square n (pairRootSupport n p y z) A) (by positivity)
+
+theorem pairRootSupport_swap (n : Nat) (p : Plaquette 4 (doubleIndex n))
     (y z : Site 4 (doubleIndex n)) : pairRootSupport n p y z=pairRootSupport n p z y := by
   unfold pairRootSupport pairEdges
   rw [Finset.union_comm]
