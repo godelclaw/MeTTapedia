@@ -99214,3 +99214,290 @@ as completion of the global goal.
 ```sh
 python3 lean/navier-stokes/labs/threshold_sensitivity_payment.py
 ```
+
+
+## Complete mixed-parent payment for angular action
+
+The [exact checker](mixed_parent_action.py) verifies complete source
+splits, pressure modes and scalar prices. The heat-kernel, functional
+and physical-history estimates below are analytic, not newly Lean-certified.
+They pay every interaction containing a parent with the stated derivative
+bounds. The arbitrary-data high-high history estimate remains open.
+
+### MP1. Same full observer; an exact physical source decomposition
+
+Use the admissible smooth unforced solenoidal prefixes on R3 or the
+normalized meanzero period2pi T3. Retain fixed ORIGINAL b,nu,H>0, E0=||u0||2² and
+Q_b(w)=Dact_b(w)^(2/3), w=curlu, with the existing C2 active profile.
+Write Hrho=exp(rhoDelta), ell=log2 and actual E'=-2nu Z,
+Z=||w||2². Assume original bounds, holding at every physical time,
+
+```
+div p=0, r=u-p,
+||grad p||op,infinity<=M1, ||grad²p||F,infinity<=M2,
+||p||2²<=Ep, ||grad p||2²<=Z+Zp,
+C0=E0+Ep+Zp, W=Z+C0, M=M1+M2.                       (MP1)
+```
+
+p need not solve a closed NS or heat equation. Its time derivative
+will NOT be discarded from an evolving observer: the observer is the
+FULL current curl throughout, and no derivative of p occurs in its
+source split. All bounds M1,M2,Ep,Zp must be finite from original data,
+not a future norm. Treat M=0 and zero W cases separately.
+The parent is smooth and bounded on each slice. Boundedness follows
+already from Ep and M1: a Lipschitz-ball argument gives
+||p||infinity<=C Ep^(1/5)M1^(3/5) on R3, with the zero-gradient case
+separate; on T3 use C(sqrt(Ep)+M1). Thus the R3 transport boundary
+terms vanish without an extra unknown velocity bound. C_D below
+denotes fixed domain/profile/kernel constants, enlarged once as needed,
+independent of the fields, b,nu,H,rho and the selected solution prefix.
+
+Let L_v z=(z.grad)v-(v.grad)z and N(v)=-Psol div(v tensor v).
+With wp=curlp, wr=curlr and w=wp+wr, exactly
+
+```
+curlN(u)-curlN(r)=L_p w+L_r wp,
+eta_parent,rho=Hrho curl[N(u)-N(r)]
+ =L_(p_rho)w_rho+Gamma_rho,
+Gamma_rho=Hrho L_p w-L_(p_rho)w_rho+Hrho L_r wp,
+eta_rho=eta_parent,rho+Hrho curlN(r).               (MP2)
+```
+
+Every original/mixed pressure contribution and Fourier output is retained
+before curl removes its gradient. This is a source decomposition of
+actual NS, not an unforced equation for r. It preserves the same full
+observer, so every mixed term omitted by an N(r)-only substitution is
+now explicitly in the component TO BE PAID, not declared zero.
+
+### MP2. Transport commutation has order zero in w
+
+Use the positive Gaussian on R3 and its periodization on T3. For rho>0,
+div p=0 gives the exact spatial integration by parts
+
+```
+[Hrho,p.grad]w(x)
+ =-int grad_yG_rho(x-y).(p(y)-p(x))w(y)dy.         (MP3)
+```
+
+The Lipschitz difference cancels its apparent extra derivative:
+|gradG(z)||z|<=C G_(2rho)(z), hence
+
+```
+|[Hrho,p.grad]w|<=C M1 H_(2rho)|w|,
+||grad[Hrho,p.grad]w||2<=C M1 rho^(-1/2)||w||2.     (MP4)
+```
+
+For the gradient bound differentiate the integrated kernel. Its second
+derivative times |z| and its first derivative times gradp are bounded
+byC M1 rho^(-1/2)G_(2rho). No derivative of w or bound on a force is
+introduced. Periodic lifts give the same estimate after summing positive
+kernels. The difference between p(x) and p_rho(x) satisfies
+||p-p_rho||infinity<=C sqrt(rho)M1. Its product with gradw_rho has
+the same value and gradient estimates, by heat derivative bounds and
+||grad(p-p_rho)||infinity<=2M1.
+
+The strain commutator is Hrho[(gradp)w]-(gradp_rho)w_rho.
+Its value is bounded by2M1 Hrho|w|. Its gradient norm is bounded by
+C(M1 rho^(-1/2)+M2)||w||2. This retains its variable-coefficient part.
+
+Finally Hrho L_r wp=Hrho[(wp.grad)r-(r.grad)wp]. Its value is bounded
+byC[M1 Hrho|grad r|+M2 Hrho|r|], and its gradient by the corresponding
+L2 product bound times C rho^(-1/2), differentiating the heat kernel.
+
+### MP3. A positive envelope with all norms actually supplied
+
+Put g=|u|+|grad u|+|p|+|gradp|. MP1 gives ||g||2<=C sqrtW.
+For0<rho<=ell<1 choose the SAME positive envelope
+
+```
+phi_rho=C_D M H_(2rho)g >=|Gamma_rho|.             (MP5)
+```
+
+The comparison G_rho<=2^(3/2)G_(2rho), all derivative Gaussian bounds,
+and |curlu|<=sqrt2|gradu| supply this pointwise bound. The coefficient
+C_D is fixed from the finite tensor components and Gaussian derivative
+moments, before any flow or future interval. On T3 use positive kernel
+periodization. No pointwise replacement of grad u by curlu is made.
+Only their L2 norms are identified by solenoidality/integration by parts.
+
+Heat L2 estimates and L2-to-L4/Linfinity smoothing give
+
+```
+||phi||2<=C_D M sqrtW,
+||Delta phi||2<=C_D M sqrtW/rho,
+||phi||4²<=C_D M² W rho^(-3/4),
+||phi gradphi||2<=C_D M² W rho^(-5/4),
+||grad Gamma_rho||2<=C_D M sqrtW rho^(-1/2).        (MP6)
+```
+
+For the product use ||phi||infinity||gradphi||2; torus smoothing includes
+the constant mode, harmless on0<rho<=ell<1. Positive heat makes phi
+smooth with phi,Delta phi inL2 even when g is only L2. There is no R3
+curlL1 assumption or derivative of an unsmoothed vector norm.
+
+### MP4. The active weighted score gives an integrable power gain
+
+Use AB11--12 with the FULL supplied observer w_rho and eta=Gamma_rho.
+Let P=||gradw_rho||2², T=||Delta w_rho||2, G=||gradGamma||2.
+Direct heat estimates give ||w_rho||2<=sqrtW, sqrtP<=sqrtW/sqrt(rho),
+T<=sqrtW/rho. Therefore
+
+```
+Ascore<=C_D M² W^(3/2)rho^(-7/4),
+Kact<=C_D M W/rho,
+|DQ_b(w_rho)[Gamma_rho]|
+ <=C_D M[W^(2/3)rho^(-2/3)
+           +b^(-1/3)W^(5/6)rho^(-11/12)].          (MP7)
+```
+
+At D0 the C1 norm-power derivative is0. No division by vanishing
+angular stock or zeta is used. The TWO exact heat integrals are
+3ell^(1/3) and12ell^(1/12). Absorb these fixed factors into C_D:
+
+```
+R_Gamma,f,abs<=(C_D M/nu)[W^(2/3)+b^(-1/3)W^(5/6)]. (MP8)
+```
+
+The sub-energy exponent5/6 applies to this controlled-parent LINEAR
+source. It is not claimed for full quadratic N(r), nor as the universal
+critical half-derivative required for arbitrary-data regularity.
+
+### MP5. One physical remaining-energy bank, all visits and parents
+
+Set L=E/(2nu)+C0 T, T=H-t, so along ACTUAL unforced energy
+ L'=-(Z+C0)=-W.
+For0<q<1, the remaining value Fq(L,T)=T^(1-q)L^q satisfies
+
+```
+-dFq/dt>=W^q,
+(1-q)+q x>=x^q, x=TW/L>=0.                       (MP9)
+```
+
+Holder gives the endpoint/integral version at zero L,T. It consumes
+actual remaining L,T across every segment, not new initial capital.
+Hence the nonnegative bank
+
+```
+B_Gamma(E,T)=(C_D M/nu)[T^(1/3)(E/(2nu)+C0T)^(2/3)
+              +b^(-1/3)T^(1/6)(E/(2nu)+C0T)^(5/6)]
+```
+
+pays the COMPLETE absolute Gamma component on EVERY original prefix.
+M,C0,b,nu,H precede all such prefixes.
+
+The previous reference-induction TP9--11 use only spatial M1,M2 and
+full E,Z, not p_t. Thus their B_ref applies unchanged to this p. The
+complete source reserve is
+
+```
+J_parent=Wfine+B_sigma(E,T)+B_ref(E,T)+B_Gamma(E,T)>=0,
+J_parent'+Q_b(curlu)<=R_rr,f,
+R_rr,f=(1/nu)int_0^ell DQ_b(w_rho)[Hrho curlN(r)]drho. (MP10)
+```
+
+For original b>=maxcurlu0 the initial Wfine is0 and all initial capital
+is an explicit finite original number. r is NOT reset or made an
+autonomous fluid. All of its physical forcing from the other components
+stays in the actual u, and its source remains tested against FULL w.
+
+### MP6. Concrete consumers and the exact all-scale obstruction
+
+For p=exp(nu tDelta)u0, M1,M2,Ep,Zp follow from original smooth Sobolev
+data. This pays ALL original-parent and mixed terms on both domains,
+not only p acting on current curl. In the actual periodic triangular
+class r is vertical and z independent, so N(r)=0 exactly. MP10 therefore
+gives complete finite-horizon payment at every finite original amplitude.
+This recovers an existing regular class through one operator estimate;
+it is not a new general3D regularity theorem or a proof that cyclic
+parents keep their initial sign.
+
+For a fixed input projector p=Pi_(|k|<=K)u with K>=1, its L2/H1
+norms are bounded by those of u. Take Ep=E0,Zp=0,C0=2E0. Fourier
+Cauchy--Schwarz gives M1+M2<=C_D sqrt(E0)K^(7/2). Thus MP10 pays EVERY
+interaction with a low input, even regenerated parents producing high
+outputs. The remaining source is the exact high-high N(r), not a
+truncated evolution. The unchanged observer means no p_t/switching
+term is hidden; bounded changing input labels are permitted using the
+same ORIGINAL Kmax and its constants. Unbounded refinement is not.
+
+The price grows with K. No uniform sum or K-to-infinity argument follows.
+On actual integer covering subspaces with all modes above K, p=0 and
+r=u, so the entire uncontrolled NS source remains. The required signed
+high-high history price and NS-specific critical gain are still OPEN.
+This is a quantified component payment; its high-high history remains open.
+
+### MP7. Keep the actual large-record high-high-high obligation
+
+For the orthogonal input projection, ||r||2²<=E0 on every prefix. The
+existing fixed source-output estimate AB13 therefore applies to
+Hrho curlN(r) against the SAME full observer, with its unchanged original
+constants. Its proof uses the source tensor's L1 bound and the observer's
+E,Z separately; it never requires that they come from the same velocity.
+Write R_rr,f=R_rr,lo+R_rr,hi with the original smooth output filter chi.
+
+The existing one original moderate-amplification bank J_mid>=0 pays the
+entire full source at ALL times Omega<=2b. Subtracting the absolute
+parent price at all times as well gives the valid (possibly conservative)
+balance
+
+```
+J=Wfine+B_sigma+B_ref+B_Gamma+J_mid>=0,
+J'+Q<=1_(Omega>2b)R_rr,f.                           (MP11)
+```
+
+Indeed on large times the parent source is dominated by its absolute
+payment; on moderate times the entire full source is already dominated
+by its original moderate bill, with the extra parent expenditure only
+favorable. No upper prefix allowance is subtracted to infer a pointwise
+identity: J_mid is the previously constructed remaining account.
+
+The fixed output bound AB13 has the original coefficients
+ a0=C_D/nu[E0^(7/6)+b^(-1/3)E0^(4/3)],
+ a1=C_D/nu b^(-1/3)E0^(4/3), c=ell/E0,
+and reads R_rr,lo,abs<=a0+a1log(1+cZ). Its time integral is already
+paid by actual ENERGY, without an enstrophy-growth discount. Indeed
+Jensen and intZ<=E0/(2nu) give on every S<=H
+
+```
+int_0^S R_rr,lo,abs
+ <=a0H+a1H log(1+ell/(2nuH)).                       (MP12)
+```
+
+A compatible remaining value is
+
+```
+B_lo(E,T)=a0T+a1T log(1+ell E/(2nu E0 T))>=0.       (MP13)
+```
+
+For L=E/(2nu), x=cL/T and y=cZ, its exact negative rate is
+ a0+a1[log(1+x)+(y-x)/(1+x)]>=a0+a1log(1+y),
+by concavity of log. The endpoint T0 uses Tlog(1+constant/T)->0;
+E0=0 is the already stationary zero-fluid case. Across every segment
+use the actual remaining E,T. No unknown future supremum, reissued
+credit or derivative of a changing input classification is needed.
+
+Thus the simpler, single nonnegative actual account
+
+```
+Jstar=J+B_lo(E,H-t)>=0,
+Jstar'+Q<=1_(Omega>2b)R_rr,hi.                     (MP14)
+```
+
+All unknown modes, phases and forcing of r remain in the actual full
+fluid. Every interaction involving a bounded low INPUT, all low OUTPUT
+returns, and every moderate-amplification visit are paid. The remaining
+source is the exact signed LARGE-RECORD HIGH-HIGH-HIGH return.
+No finite original bound for its prefixes is proved here. An original
+B_hi bounding every such prefix would give simply
+ intQ<=Jstar(0)+B_hi,
+ Z<=Z0 exp[8bH+gamma_act(Jstar(0)+B_hi)],
+with no artificial low-output exponential discount. The earlier
+original-coefficient discount remains valid, but is not needed here.
+The two remaining inputs may still be widely separated above K; no
+comparable-frequency reduction is assumed. The fixed-filter covering
+obstruction retains full actual NS in the remaining source. A scale/history
+gain is required.
+
+```sh
+python3 lean/navier-stokes/labs/mixed_parent_action.py
+```

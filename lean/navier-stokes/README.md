@@ -482,19 +482,32 @@ the family. No whole-fine or arbitrary-history payment follows; favorable
 birth work alone cannot replace control of the remaining angular response.
 
 The [threshold-sensitivity payment](labs/README.md#uniform-threshold-sensitivity-and-original-reference-induction)
-now bounds `-b partial_b Vact` by `480(E Z)^(1/3)/nu`, uniformly in the
-fixed positive threshold, on both domains. A nonnegative Bellman value
-based on the actual squared-energy loss pays this component on every
-original prefix. It also pays the original heat reference acting on
-arbitrary current vorticity, retaining direction changes and threshold
-birth. Generated motion acting on original curl, mutually generated
-motion and the full heat covariance remain in the exact unpaid source.
-The earlier fully coupled cyclic first activation is correctly charged
-to the prepared reference. Its first generated return is strictly
-depleting on an actual short time interval at every finite amplitude
-above the activation threshold. These estimates and the local PDE limit are
-analytic with exact algebraic checks, not new Lean proofs or a general
-critical gain. The arbitrary-history continuation bound remains open.
+bounds `-b partial_b Vact` by `480(E Z)^(1/3)/nu`, uniformly in the
+fixed positive threshold on both domains. Its nonnegative Bellman value
+uses actual squared-energy loss. On the fully coupled cyclic flow, the
+first return after subtracting the original reference induction is strictly
+depleting over a short actual interval at every finite amplitude above
+the activation threshold. All generated pressure and modes are retained;
+the sign is not asserted invariant.
+
+The [complete mixed-parent estimate](labs/README.md#complete-mixed-parent-payment-for-angular-action)
+now pays both orientations of interaction with a parent whose first two
+spatial derivatives have original bounds, including their complete heat
+commutator. Its remaining source price has powers `Z^(2/3)` and `Z^(5/6)`,
+so one original energy/horizon bank pays every visit. A fixed input band
+supplies those derivative bounds even for repeatedly generated parents.
+All source outputs and the common full-vorticity observer are retained.
+The input-boundary constant grows as `K^(7/2)`; it gives no uniform
+all-scale limit.
+
+The low-output logarithmic price also has a direct original-energy
+payment, `a0 H+a1 H log(1+(log2)/(2nu H))`. Together with the existing
+moderate-amplification bank, this leaves an **undiscounted signed return
+from two fine parents into a fine output at large amplification**. That
+history bound is still open and retains the complete equation on an
+invariant high-frequency class. The new payments and local PDE limits
+are analytic with exact algebraic checks, not new Lean theorems or a
+proof of arbitrary-data regularity.
 
 The [generated-covariance test](labs/README.md#actual-parent-creation-can-reinforce-the-complete-fine-return)
 rules out a free signed cancellation at the first parent return. A single
