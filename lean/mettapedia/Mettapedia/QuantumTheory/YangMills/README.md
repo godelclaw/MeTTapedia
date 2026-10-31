@@ -3700,6 +3700,31 @@ normalizer and Haar contacts. The complete current generated kinetic,
 winding and remainder comparison, current gap, fixed-rate inverse,
 nonzero source mean and full normalized bad-region payment remain open.
 
+[WilsonConditionalReferenceLocality.lean](WilsonConditionalReferenceLocality.lean)
+assembles the actual physical-chord derivative and the ordered principal
+kernel in root coordinates. The derivative has weighted rows `4*exp(eta)`
+and columns `6*exp(eta)`. The principal root form is adjoint-symmetrized,
+which preserves its real quadratic form without assuming curved transports
+commute. In arbitrary local orthogonal colour frames, the leading Hessian
+
+```
+A0 = Sym(Dphysical* P Dphysical) + beta^(-1)*D2(chartCorrection)
+```
+
+is Hermitian and has weighted rows at `precisionRowRate` bounded by the
+explicit constant `C0=leadingHessianRowBudget<=10^120`. Here `Dphysical*`
+denotes the counting adjoint; `chartCorrection` retains the actual kernel
+normalizer and Haar cost. These bounds hold for `beta>=1`, `0<=alpha<=8`,
+all volumes, reference indices, retained fields and local frames, on root
+radius `r<=1/66`. If actual fine chords are at most `theta>=0` and
+`defectBudget(theta)<=1`, its absolute counting quadratic form is bounded
+by `Mref=2^23+2^16+64*exp(2)`. The literal inverse-rate parameters
+`(gamma/8,Mref+1,precisionRowRate,C0)` retain twice the frozen spatial
+rate. This is parameter calibration: the lower gap and the weighted
+contact/curvature/winding comparison with the complete reference Hessian
+remain open. The actual current generated-law comparison, fresh sourced
+normalizers and full bad-region reserve are further obligations.
+
 [SU2WilsonAveragedForce.lean](SU2WilsonAveragedForce.lean)
 identifies the existing source with words of length at most six and proves,
 for every actual field and volume, including zero means,
