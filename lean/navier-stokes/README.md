@@ -511,13 +511,22 @@ phases retained. The cutoff changes only the source decomposition; the
 full-vorticity observer is unchanged. These are analytic estimates with
 exact source, exponent and bank checks, not new Lean certification.
 
-The low-output logarithmic price also has a direct original-energy
-payment, `a0 H+a1 H log(1+(log2)/(2nu H))`. Together with the existing
-moderate-amplification bank, this leaves an **undiscounted signed return
-from two inputs above that heat-dependent cutoff into a fine output at
-large amplification**. That history bound is still open. A covering test
-retains the full nonlinear equation over the main rescaled heat window;
-no arbitrary-data critical gain or proof of regularity follows.
+The [growing-output payment](labs/README.md#paying-growing-output-returns-of-the-high-input-source)
+extends the earlier fixed-output logarithmic allowance. The remaining
+high inputs are projections of the same current fluid. Retaining their
+nested spectral tail pays all returns into the smooth output band with
+scale `((log2)/rho)^(5/52)`, using one additional remaining-energy bank.
+Replacing those related tails by independent energy caps would give a
+divergent heat integral.
+
+Together with the original moderate-amplification bank, this leaves an
+**undiscounted signed return with both inputs above the growing input
+boundary and output above the growing output boundary, at large
+amplification**. That history bound is still open. The stated energy
+estimates do not reach the natural heat-frequency scale; a covering test
+retains full nonlinear NS over the main rescaled window. No arbitrary-data
+critical gain or proof of regularity follows. The new component payments
+are analytic with exact checks, not new Lean certification.
 
 The [second-return calculation](labs/README.md#second-return-branching-and-cancellation-by-shared-parents)
 gives a sharp, phase-uniform branching law for three orthogonal Fourier

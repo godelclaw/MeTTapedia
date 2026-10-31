@@ -50,102 +50,288 @@
 Three-Dimensional Navier--Stokes:\\
 Formal Results, Analytic Mechanisms and the Open Budget}
 \author{The MeTTapedia formalization effort}
-\date{October 19, 2026}
+\date{October 31, 2026}
 
 \begin{document}
 \maketitle
 \sloppy
 
 \begin{abstract}
-Ben Goertzel's programme connects stochastic viscosity, geometric depletion
-and Bellman control of complete histories. Arbitrary-data global regularity
-on the torus and whole space remains open. The central question is whether
-surrounding unforced fluid can indefinitely recreate dangerous stretching,
-and what finite original resource each renewal consumes. Thin structures
-may rotate, interact, lose coherence and amplify; the reserve must pay the
-entire compatible history.
+Ben Goertzel's programme connects stochastic viscosity, evolving vorticity
+geometry and control of complete histories. Arbitrary-data global
+regularity on the torus and whole space remains open. The central question
+is whether surrounding unforced fluid can indefinitely recreate dangerous
+stretching, and what finite original resource pays for its renewal.
 
-A conditional geometric exclusion extends the Constantin--Ignatova--Vicol
-argument to a small Type-I-weighted angular defect in the unforced problem.
-The full anisotropic angular-mean bounds remain hypotheses. The proof
-retains the actual internal Reynolds force, removes it weakly under the
-anisotropic zoom, and controls the original fluid's localized enstrophy.
-Its viscosity-one, fixed-axis statement on the unit cylinder is now
-Lean-certified, including the passage back to the original suitable fluid.
-This conditional exclusion is distinct from arbitrary-data regularity.
+Local evolution, uniqueness, pressure reconstruction and domain-specific
+continuation implications are checked in Lean. A conditional robust
+Constantin--Ignatova--Vicol exclusion is also certified for its normalized
+unforced statement, retaining the full anisotropic angular-mean bounds
+and the exact weighted angular defect. Those hypotheses are not derived
+from arbitrary initial data.
 
-Local evolution, uniqueness, pressure reconstruction and conditional
-continuation are checked in Lean in the stated domain-specific classes.
-Pathwise stochastic and covector constructions retain explicit identification
-hypotheses. Actual compatible segments preserve pressure, hidden parents,
-shared phases and resources already spent. An original-data bound valid
-before every same-datum smooth prefix supplies the missing continuation
-premise; a ledger alone does not provide that bound.
+The present analytic estimates pay two unbounded components of an
+above-original-threshold angular reserve. At auxiliary heat age $\rho$,
+all nonlinear interactions with an input below a boundary proportional to
+$\rho^{-1/26}$ have a finite original-energy payment. Retaining the nested
+high-input tails then pays their returns into a smooth output band with
+scale $\rho^{-5/52}$. These estimates hold on every available smooth
+unforced prefix in both domains, at arbitrary amplitude, with changing
+geometry, complete pressure and shared phases retained. One nonnegative
+remaining-energy value carries expenditure across all segments. The
+functional, kernel and physical-history arguments are analytic, supported
+by exact source and scalar checks; they are not new Lean certificates.
 
-Analytic original-energy prices pay evolving parent sources and specified
-histories. Identified reserves pay invariant families; coupled histories
-allow positive renewal and changing geometry. The original heat-parent
-split retains all generated motion. Departure diffusion and original
-kinetic resources pay boundary transfer and generated planar interactions
-at every finite amplitude. A direct full-equation consumer makes signed
-departure-pressure payment sufficient for periodic continuation. A caloric
-correction pays its heat endpoint; one later coupled interval is enclosed.
-Multiscale null forecasts activate in actual unforced flows. Generated
-coupled parents reverse an intrinsic depletion, with a local viscous
-payment. One allowance pays renewal above fixed positive heat boundaries.
-Further original banks pay complete heat-parent variation and generated
-interactions with a low-frequency input or output, including empty stock.
-High-frequency renewal remains open; the frequency-cutoff price grows.
-
-Joint conditional stresses now pay every planar and coarse output return
-in an averaged physical reserve. Their growth integrates against original
-kinetic dissipation, with no assumption on a future higher norm. The
-reserve retains full departure control and positive diffusion; complete
-signed three-dimensional fine pressure history remains unpaid.
-Partial component observations retain angular diffusion. A causal
-bounded-speed frame has zero integrated observer work and a nonpositive
-rotational pressure derivative on the same full actual unforced fluid.
-Physical receiver and pressure-source regeneration remains unpaid;
-complete component separation fails a uniform diffusion comparison.
-An analytic whole-space construction has unit initial energy and null
-pressure forecasts at every heat time, yet actual unforced parents
-activate positive pressure work in every global component frame.
-Concentration refutes an energy-only unweighted allowance; the full
-original fourth moment has the same growth and may pay the burst.
-Retaining joint even/odd geometry supplies a local payment of that first
-birth with positive fourth-moment coercivity and diffusion. Stored
-parents of opposite phase reverse the corrected work; complete signed
-parent history remains unpaid.
-A common positive rotation law preserves all quartic observations jointly.
-Volume-weighted packets retain the same choices for geometry and nonlinear
-work. An actual finite unforced history defeats an energy-only payment
-even for combined frame and memory observations, including frame work.
-The full original-data history allowance remains the required estimate.
-
-A full-field trace-free pressure estimate gives a nonnegative thermal
-reserve in both domains. Actual original coupled histories recharge it while
-their joint intrinsic geometry initially depletes. No fixed thermal/geometric
-blend both retains that leading depletion and pays universal viscous release
-without an allowance. Positive Bernoulli head retains that first depletion
-and improves the cellular payment, but nonlocal pressure still permits actual
-viscous release. A stochastic original-vorticity reserve pays its complete
-planar history. Three-dimensional deformation and mutually renewing parents
-remain the decisive physical estimate. Compatible observer changes retain
-their full bill without granting new credit.
-
-The original SG--Cole--Hopf adjoint hypothesis fails in the audited Fourier
-shear model. The faithful repair retains stochastic-Lagrangian deformation,
-pressure, covariance and hidden state. Physical payments, stochastic
-identification and local history transfers are analytic, supported by exact
-or enclosed computations, and remain distinct from Lean-certified
-implications. Full original-transient payment, general geometry, scale
-summation and domain transfer are open. Earlier derivations and audits
-remain in the body and appendices.
+The remaining obligation is a finite original-data allowance for the signed
+large-amplification history with both inputs and output above those growing
+boundaries. The stated energy estimates do not reach the natural heat
+frequency, and an exact covering test retains full nonlinear Navier--Stokes
+on the main rescaled heat window. No arbitrary-data regularity theorem
+follows. Earlier stochastic identification results, conditional geometric
+routes, physical comparisons and the audit of the original SG--Cole--Hopf
+adjoint hypothesis remain in the body and appendices.
 \end{abstract}
 
 \setcounter{tocdepth}{1}
 \clearpage
 \tableofcontents
+\clearpage
+
+\section*{Unbounded source boundaries and the remaining history}
+\addcontentsline{toc}{section}{Unbounded source boundaries and the remaining history}
+\hypertarget{unbounded-source-prices}{}
+
+The estimates in this section concern every admissible smooth unforced
+solution prefix, without a small-amplitude or invariant-geometry hypothesis.
+They pay specified components of the nonlinear source. The full
+arbitrary-data history bound at the end of the section remains open.
+The new component estimates are analytic; the existing domain-specific
+continuation consumers are Lean-certified.
+
+\paragraph{The actual observer and its sufficient cost.}
+Use $\mathbb R^3$ or the mean-zero normalized $2\pi$-periodic torus, and set
+\[
+ \omega=\operatorname{curl}u,\qquad
+ E=\|u\|_2^2,\qquad Z=\|\omega\|_2^2,\qquad
+ H_\rho=e^{\rho\Delta},\qquad \ell=\log2.
+\]
+The whole fluid obeys $E'=-2\nu Z$. Fix $\nu,H,b>0$ and $k_0\ge2$
+before all same-datum prefixes, with $b\ge\|\omega_0\|_\infty$.
+For a supplied curl field $w$, write $f=|w|$, $\xi=w/|w|$ where nonzero,
+and extend the following density by zero for $f\le b$:
+\[
+ \mathcal D_b(w)=\int\zeta(f/b)^2
+       \sum_j|\xi\times\partial_jw|^2,\qquad
+ \mathcal Q_b(w)=\mathcal D_b(w)^{2/3}.
+\]
+Here $\zeta(s)=0$ for $s\le1$, $\zeta(s)=1$ for $s\ge2$, and
+$\zeta(1+q)=10q^3-15q^4+6q^5$ for $0\le q\le1$.
+The associated fine heat stock is
+\[
+ \mathcal W_f(u)=\frac1\nu\int_0^\ell
+                       \mathcal Q_b(H_\rho\omega)\,d\rho .
+\]
+It starts at zero for the stated original threshold. The analytic
+active-angular continuation estimate is
+\[
+ Z'+\nu\|\nabla\omega\|_2^2
+       \le [8b+\gamma_{\nu,D}\mathcal Q_b(\omega)]Z.
+\]
+Here $\gamma_{\nu,D}=c_D\nu^{-1/3}$, with $c_D$ fixed by the domain
+and active profile.
+Thus a uniform original bound on the time integral of $\mathcal Q_b$
+would give an order-one bound accepted by the existing continuation
+theorems. The periodic normalization and Fourier-energy conversions are
+fixed, rather than assumptions on the future solution.
+
+\paragraph{Coupled source boundaries.}
+Define the complete orthogonal input ball and the smooth output multiplier by
+\[
+ K_\rho=k_0(\ell/\rho)^{1/26},\qquad
+ v^{[\rho]}=\Pi_{\le K_\rho}u,\qquad r^{[\rho]}=u-v^{[\rho]},
+ \qquad L_\rho=(\ell/\rho)^{5/52},\qquad
+ \chi_\rho=\chi(-\Delta/L_\rho^2).
+\]
+The fixed smooth profile $\chi$ equals one at squared radius at most four
+and zero at least five. Every cut is computed from the same current $u$.
+The observer is always the full $H_\rho\omega$. With
+$N(u)=-\mathbb P\operatorname{div}(u\otimes u)$, put
+\[
+ \eta_{\mathrm P,\rho}
+       =H_\rho\operatorname{curl}\{N(u)-N(r^{[\rho]})\},\qquad
+ \eta_{\mathrm L,\rho}
+       =\chi_\rho H_\rho\operatorname{curl}N(r^{[\rho]}).
+\]
+These retain both directions of interaction with $v^{[\rho]}$, their
+complete heat commutator and all nonlinear outputs. The residual is not
+an independently unforced fluid. Pressure remains in the actual velocity
+equation; its gradient cancels only after taking curl in this source.
+
+\paragraph{Analytic component prices.}
+For one fixed domain/profile constant $C_D$, define
+\[
+ \begin{aligned}
+ c_g&=C_D\frac{156}{37}\ell^{1/3}k_0^{5/2},
+ &c_v&=48C_D\ell^{1/12}k_0^{13/6},\\
+ d_g&=C_D\frac{312}{125}\ell^{5/6},
+ &d_v&=C_D\frac{39}{2}\ell^{1/3}k_0^{-4/3}.
+ \end{aligned}
+\]
+They are independent of the solution, its future, $b,\nu,H$ and the number
+of occupied Fourier bands. The complete absolute bills satisfy
+\[
+ \begin{aligned}
+ \frac1\nu\int_0^\ell
+  |D\mathcal Q_b(H_\rho\omega)[\eta_{\mathrm P,\rho}]|\,d\rho
+   &\le\frac{c_g}{\nu}E^{1/2}Z^{2/3}
+                +\frac{c_v}{\nu b^{1/3}}E^{1/3}Z,\\
+ \frac1\nu\int_0^\ell
+  |D\mathcal Q_b(H_\rho\omega)[\eta_{\mathrm L,\rho}]|\,d\rho
+   &\le\frac{d_g}{\nu}EZ^{1/6}
+                +\frac{d_v}{\nu b^{1/3}}E^{1/3}Z .
+ \end{aligned}
+\]
+The fixed constants absorb only the stated Bernstein, Gaussian and
+active-profile bounds. These are both-domain field estimates followed
+by a physical unforced-energy payment.
+
+For the input price, orthogonality gives
+$K_\rho\|r^{[\rho]}\|_2\le\sqrt Z$. Dyadic Bernstein and the complete
+divergence-free heat commutator give a parent coefficient
+$M_\rho=C\sum_{R_j\le K_\rho}R_j^{5/2}\|P_ju\|_2$.
+Heating the parent bounds its next derivative by $C\rho^{-1/2}M_\rho$.
+The weighted angular variation has the two powers
+$M_\rho Z^{2/3}\rho^{-2/3}$ and
+$b^{-1/3}M_\rho Z^{5/6}\rho^{-11/12}$.
+The second integral must keep actual band masses: the crude simultaneous
+Bernstein bound would have the divergent exponent $79/78$.
+Instead integrate each band when it enters the input ball and use
+\[
+ \sum_jR_j^{1/3}\|P_ju\|_2\le4E^{1/3}Z^{1/6}.
+\]
+Splitting the dyadic Cauchy sums at $\sqrt{Z/E}$ proves this inequality
+on both domains, with no current higher Sobolev norm.
+
+For the output price, the scaled two-derivative tensor kernel has uniform
+Schwartz bounds because $\rho L_\rho^2\le\ell$.
+Its value heat exponent $41/39$ again forbids replacing every high-input
+tail by an unrelated energy cap. The common Fourier measure
+$d\mu_u=|\widehat u(\xi)|^2\,d\xi$ (a sum on the torus) gives the exact identity
+\[
+ \begin{aligned}
+ &\int_0^\ell \rho^{-2/3}L_\rho^4
+                           \|r^{[\rho]}\|_2^2\,d\rho\\
+ &\quad=\frac{39}{2}\ell^{1/3}
+       \int_{|\xi|>k_0}
+           [ (|\xi|/k_0)^{4/3}-1]\,d\mu_u(\xi)\\
+ &\quad\le\frac{39}{2}\ell^{1/3}k_0^{-4/3}E^{1/3}Z^{2/3}.
+ \end{aligned}
+\]
+Tonelli and Fourier H\"older justify the steps. A mode belongs to the
+remaining tail only for $\rho>\ell(k_0/|\xi|)^{26}$. This shared-tail
+relation is retained; no physical derivative or autonomous energy law
+for the high part is used.
+
+\paragraph{One original reserve pays both bills.}
+For $T=H-t$ set
+\[
+ \begin{aligned}
+ \mathcal B(E,T)={}&
+  \frac{c_g}{\nu}\left(\frac2{7\nu}\right)^{2/3}
+                           E^{7/6}T^{1/3}\\
+ &+\frac{d_g}{\nu}\left(\frac1{14\nu}\right)^{1/6}
+                           E^{7/6}T^{5/6}
+  +\frac{3(c_v+d_v)}{8\nu^2b^{1/3}}E^{4/3}\ge0 .
+ \end{aligned}
+\]
+The whole-fluid energy law gives
+\[
+ \left(\frac{2E^{7/4}}{7\nu}\right)'=-E^{3/4}Z,\qquad
+ \left(\frac{E^7}{14\nu}\right)'=-E^6Z,\qquad
+ -\left(\frac{3E^{4/3}}{8\nu}\right)'=E^{1/3}Z .
+\]
+Weighted AMGM, or its integral H\"older form, therefore makes
+$-\mathcal B'$ dominate the sum of the two absolute bills.
+The value $\mathcal B(E_0,H)$ is finite before all same-datum prefixes.
+At every join the same remaining $E,T$ and original parameters are carried
+forward; neither bill receives a new deposit. Zero and endpoint cases
+follow by continuity.
+
+\paragraph{The exact unpaid history.}
+The fine heat balance has the endpoint
+$\mathcal Q_b(H_\ell\omega)\le C_D\ell^{-4/3}E_0^{2/3}$.
+Thus $\mathcal B_{\mathrm c}=C_D\ell^{-4/3}E_0^{2/3}(H-t)$
+is a nonnegative coarse account. The original modest-amplification
+account $\mathcal J_{\mathrm m}\ge0$ pays the full source at every visit
+with $\Omega=\|\omega\|_\infty\le2b$.
+It uses the regularized vorticity entropy
+$\int(\sqrt{b^2+|\omega|^2}-b)$ and its diffusion density
+\[
+ A_b=\int\sum_j\left[
+ \frac{|\partial_j\omega|^2}{\sqrt{b^2+|\omega|^2}}
+ -\frac{(\omega\cdot\partial_j\omega)^2}
+               {(b^2+|\omega|^2)^{3/2}}\right],
+ \qquad
+ \int_0^t A_b\le
+ \frac{Z_0}{2\nu b}+\frac{E_0}{2\sqrt2\,\nu^2}.
+\]
+The full active-source heat estimate bounds its absolute bill on
+$\Omega\le2b$ by a fixed multiple of
+$E_0^{1/3}b^{2/3}A_b/\nu$.
+This gives a single finite initial capital for $\mathcal J_{\mathrm m}$;
+its spent amount is carried through all later visits.
+
+Consequently the nonnegative account
+\[
+ \mathcal J=\mathcal W_f+\mathcal B_{\mathrm c}
+                  +\mathcal B(E,H-t)+\mathcal J_{\mathrm m}
+\]
+has the analytic balance
+\[
+ \mathcal J'+\mathcal Q_b(\omega)
+       \le {\bf1}_{\{\Omega>2b\}}\mathcal R_{>},\qquad
+ \mathcal R_{>}=\frac1\nu\int_0^\ell
+ D\mathcal Q_b(H_\rho\omega)
+ [(I-\chi_\rho)H_\rho\operatorname{curl}N(r^{[\rho]})]\,d\rho .
+\]
+Here both inputs are above $K_\rho$ and output is above $2L_\rho$,
+with the smooth transition retained. The inputs can still be widely
+separated. The missing theorem is one finite original-data $B_{>}$ with
+\[
+ \int_0^t{\bf1}_{\{\Omega>2b\}}\mathcal R_{>}\,ds
+       \le B_{>}(u_0,\nu,H)
+\]
+uniformly before every same-datum prefix and $t\le H$.
+Only then would
+\[
+ \int_0^t\mathcal Q_b\le\mathcal J(0)+B_{>},\qquad
+ Z(t)\le Z_0\exp\{8bH+\gamma_{\nu,D}[\mathcal J(0)+B_{>}]\}
+\]
+close the existing continuation chain on both domains. This $B_{>}$
+has not been proved.
+
+\paragraph{Critical limitation and evidence.}
+Under these energy-kernel estimates, input growth $\rho^{-a}$ and
+output growth $\rho^{-c}$ require $c\le1/12+a/3$.
+The stated input estimate reaches $a=1/26$ and hence $c=5/52$,
+below the natural heat-frequency exponent $1/2$.
+On the actual periodic covering $u_m(x,t)=m u(mx,m^2t)$, both filters
+disappear outside rescaled exceptional intervals of lengths
+$\ell k_0^{26}m^{-24}$ and
+$\ell5^{26/5}m^{-42/5}$, tending to zero.
+Full critical NS therefore remains on the main rescaled heat window.
+These component estimates do not provide the required new signed
+geometric or history gain.
+
+The derivations, exact complete-source checks, scalar identities and
+their limitations are recorded in
+\path{lean/navier-stokes/labs/README.md},
+\path{lean/navier-stokes/labs/growing_input_action.py} and
+\path{lean/navier-stokes/labs/growing_output_action.py}.
+The actual kernels, functional estimates and history arguments in this
+section are analytic. No new Lean declaration or arbitrary-data
+regularity claim is made.
+
 \clearpage
 
 \section{The mechanism and the present mathematical target}

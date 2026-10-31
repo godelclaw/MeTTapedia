@@ -99846,3 +99846,141 @@ and the signed large-record history remain in GP11.
 ```sh
 python3 lean/navier-stokes/labs/growing_input_action.py
 ```
+
+
+## Paying growing output returns of the high-input source
+
+The [exact checker](growing_output_action.py) accompanies an analytic
+both-domain payment for an unbounded output component of the preceding
+remaining source. It retains the full NS equation, all shared phases and
+the same full-vorticity observer. No new Lean proof or arbitrary-data
+regularity theorem is asserted.
+
+### GO1. A source boundary with a common high-input tail
+
+Keep the actual smooth unforced R3 or meanzero normalized period2pi T3
+prefixes, original b,nu,H>0,k0>=2,ell=log2 and the growing input cutoff
+
+```
+K(rho)=k0(ell/rho)^(1/26), r^[rho]=(I-PiK)u,
+e_r(rho)=||r^[rho]||2², E=||u||2², Z=||curlu||2².
+```
+
+Every tail comes from the SAME current u. Set
+
+```
+L(rho)=(ell/rho)^(5/52),
+chi_rho=chi(-Delta/L(rho)²),
+eta_out,rho=chi_rho Hrho curlN(r^[rho]).              (GO1)
+```
+
+The fixed smooth profile chi is1 at squared radius<=4 and0 at>=5.
+Both source boundaries change with heat age; the observer remains
+full Hrhow. Differentiate its known physical balance and heat flux
+first, then split the identified source. No K,L,chi or band-energy
+derivative is omitted. r is not an independently unforced fluid.
+
+### GO2. Scaled kernels and the actual tail
+
+The complete low-output source is the two-derivative tensor operator
+-curl div Hrho chi_rho applied to r tensor r. Since
+rho L²=ell(rho/ell)^(21/26)<=ell, its scaled symbol has uniform
+Schwartz bounds. With W_L(x)=L³(1+L²|x|²)^(-4), a positive envelope is
+
+```
+phi=C_D L² W_L*|r^[rho]|² >=|eta_out,rho|,
+||gradeta_out||2<=C_D e_r L^(9/2),
+||phi||2<=C_D e_r L^(7/2),
+||Delta phi||2<=C_D e_r L^(11/2),
+||phi||4²<=C_D e_r² L^(17/2),
+||phi gradphi||2<=C_D e_r² L^(19/2).                 (GO2)
+```
+
+Positive periodization gives the T3 bounds; L>=1. No R3 L1-vorticity
+assumption is used. AB12 with the unchanged full observer, and
+Lsqrt(rho)<=sqrtell, gives
+
+```
+|DQ_b(Hrho w)[eta_out,rho]|
+ <=C_D e_r(rho)[Z^(1/6)rho^(-1/6)L^(9/2)
+                    +b^(-1/3)Z^(1/3)rho^(-2/3)L^4]. (GO3)
+```
+
+The gradient heat integral is(312/125)ell^(5/6), using e_r<=E.
+For the value term the heat exponent is41/39>1, so that crude energy
+replacement would diverge. Retain the common Fourier energy measure
+dmu_u=|uhat|² and use Tonelli:
+
+```
+int_0^ell rho^(-2/3)L^4 e_r(rho)drho
+ =(39/2)ell^(1/3)int_(|xi|>k0)
+       [(|xi|/k0)^(4/3)-1]dmu_u(xi)
+ <=(39/2)ell^(1/3)k0^(-4/3)E^(1/3)Z^(2/3).          (GO4)
+```
+
+A frequency enters this remaining tail only for
+rho>ell(k0/|xi|)^26. Fourier Holder gives the last bound on either
+domain. This relation would be lost by treating the tails as unrelated
+fields with separate energy caps. No physical derivative of e_r or
+current higher Sobolev bound is assumed.
+
+### GO3. One finite original-energy payment
+
+For fixed dg=C_D(312/125)ell^(5/6) and
+dv=C_D(39/2)ell^(1/3)k0^(-4/3), the full absolute bill is
+
+```
+R_out,abs=(1/nu)int_0^ell|DQ_b(Hrho w)[eta_out,rho]|drho
+ <=dg E Z^(1/6)/nu+dv E^(1/3)Z/(nu b^(1/3)).          (GO5)
+```
+
+Actual whole-fluid energy E'=-2nu Z pays it with the nonnegative value
+
+```
+B_out(E,T)=(dg/nu)(1/(14nu))^(1/6)E^(7/6)T^(5/6)
+                        +3dv E^(4/3)/(8nu²b^(1/3)),
+T=H-t, -B_out'>=R_out,abs.                           (GO6)
+```
+
+Indeed [E^7/(14nu)]'=-E^6Z and weighted AMGM pays the first term;
+-(3E^(4/3)/(8nu))'=E^(1/3)Z pays the second. Endpoint and zero cases
+follow by continuity or integral Holder. B_out(E0,H) is finite before
+every same-datum prefix. Composition carries actual remaining E,T and
+the original parameters. No band is given its own unforced energy law
+or a fresh deposit at a later segment.
+
+### GO4. The precise remaining history and the limit of these estimates
+
+Replace the earlier fixed-output B_lo by B_out, retaining B_K and the
+original coarse and moderate banks. The exact combined account is
+
+```
+J=Wfine+B_sigma+B_K+B_out+J_mid>=0,
+J'+Q<=1_(Omega>2b)R_high,
+R_high=(1/nu)int_0^ell DQ_b(Hrho w)
+ [(I-chi_rho)Hrho curlN(r^[rho])]drho.                (GO7)
+```
+
+One ORIGINAL finite bound B_high for every signed prefix of the last
+right side would give intQ<=J(0)+B_high and the existing BOTH-domain
+enstrophy/continuation chain. No such B_high is proved. The remainder
+has both inputs above K(rho) and output above2L(rho), with its smooth
+transition retained. The inputs can still be widely separated.
+
+These energy-kernel estimates have a quantitative limit. For input
+growth rho^-a and output growth rho^-c, c>1/12, the tail moment is
+s=(4c-1/3)/a and the physical Z power is1/3+s/2. Payment by these
+bounds requires c<=1/12+a/3. With the preceding a1/26 this is c5/52,
+below the heat-frequency exponent1/2. This limits these majorants;
+it does not prove stronger geometric or dynamical estimates impossible.
+
+The actual NS covering u_m(x,t)=m u(mx,m²t) retains full nonlinearity
+outside the two rescaled exceptional heat intervals of lengths
+ell k0^26/m^24 and ell5^(26/5)/m^(42/5), both tending0. Thus the main
+critical dynamics remains in GO7. More tuning of these same cutoff
+bounds cannot supply its missing signed physical gain. No bound on
+renewal count or arbitrary-data regularity follows.
+
+```sh
+python3 lean/navier-stokes/labs/growing_output_action.py
+```
