@@ -4992,8 +4992,9 @@ counting mass by `1/4`, even at curved retained fields. Consequently the current
 row-model precision has upper rate `alpha+delta/4`. At every flat retained field,
 `4 <= alpha,delta <= 8` gives `4*gamma I <= H_G <= 10 I`, before volume and finer
 depth, and `norm((beta*H_G)^-1) <= 1/(4*beta*gamma)` for `beta > 0`. These are
-counting bounds; they do not extend the preceding Cartan spatial theorem to all
-flat backgrounds or identify a curved generated Haar Hessian with this row model.
+counting bounds; the separate exact color-law dictionary below supplies its
+stated all-flat Gaussian spatial consequence at penalty four. A curved
+generated Haar Hessian is not identified with this row model.
 
 [WilsonFlatGauge.lean](WilsonFlatGauge.lean) gives an exact based gauge normal
 form for flat fields of any group and dimension on these tori. The result
@@ -5005,10 +5006,24 @@ for each zero-action retained field there are a genuine gauge transformation
 and constant Cartan angles `abs(theta_mu) <= pi/(n+3)`. The same choices precede
 all depths and real couplings in the exact equalities of actual generated
 relative densities and free energies; finite-parameter normalizers remain.
-The selector is pointwise. These theorems assert no smooth selector and do not
-transfer Hessians or spatial inverse bounds from equality of values. The exact
-root-coordinate, frame and Gaussian Schur comparison, and the curved nonlinear
-source/reserve estimates, remain separate obligations.
+The selector is pointwise. Equality of generated values alone is not used to
+transfer derivatives. [SU2FlatGaugeTransport.lean](SU2FlatGaugeTransport.lean)
+proves the independent exact history, moving-retained joint-Hessian and full
+Schur transport under fixed local frames, retaining every kernel normalizer.
+[SU2FlatGaussianSchur.lean](SU2FlatGaussianSchur.lean) identifies the complete
+real Schur minimum and next current row form with neutral and charged
+conditional matrices. The full minimum retains every real color and every
+finer mismatch; conditional square completion allows finest Maxwell gauge
+zero modes. For every flat retained field, one local color equivalence precedes
+all depths and positive couplings in the normalized current Gaussian law and
+its transported quadratic-curvature covariance at penalties both equal to
+four. Each linkwise squared norm, hence any spatially weighted squared mass,
+is preserved. The covariance bound is `(3/2)*((32/gamma)*exp(-lambda*(d-4)))^2`
+with the existing volume- and depth-independent positive constants. The current
+normalizer is finite and positive for `beta>0`, `alpha,delta>=4` and flat fields.
+No smooth selector, spatial theorem throughout the full penalty interval
+`[4,8]`, curved nonlinear Haar comparison, fresh source partition bound or
+signed bad-region reserve is asserted.
 
 [GaussianQuadraticMoments.lean](../../ProbabilityTheory/GaussianQuadraticMoments.lean)
 normalizes the actual positive Hermitian density against product complex

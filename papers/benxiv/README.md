@@ -1093,9 +1093,16 @@ rooted references exactly. The separate `SU2FlatGauge` theorem now gives a
 constant Cartan gauge representative for every flat retained SU(2) field,
 with angles at most `pi/(n+3)` and all winding holonomies retained. One gauge
 and set of angles precede every depth and coupling in the exact generated
-density/free-energy value identities. Root-coordinate isometries and the
-full Gaussian spatial comparison require their own identities; a smooth
-selector or a nonlinear estimate is not asserted. Fixed
+density/free-energy value identities. Independent `SU2FlatGaugeTransport`
+identities identify the actual histories, moving-retained joint Hessian and
+complete real Schur minimum. `SU2FlatGaussianSchur` identifies the full neutral
+and charged current matrices and transports the actual normalized current
+Gaussian law. For each flat field, one local color map works before all depths
+and positive couplings and preserves each linkwise squared norm. Its specified
+quadratic-curvature covariance has the existing volume- and depth-uniform
+spatial bound at penalties both equal to four, including nearby and coincident
+plaquettes. This does not give the spatial theorem throughout `[4,8]`, a smooth
+background selector or a curved nonlinear Haar estimate. Fixed
 conjugations preserve the actual product Haar measure, the entire
 finite-parameter cost and all normalizers. Their adjoint rotations preserve
 the tangent Lebesgue product. The actual charged quadratic restriction is
