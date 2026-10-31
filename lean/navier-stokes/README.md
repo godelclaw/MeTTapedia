@@ -504,6 +504,17 @@ transport commutator and charges harmless heat-shear distortion. These
 analytic results have exact Fourier checks, no new Lean declarations and
 no arbitrary-data continuation estimate.
 
+The [material-information calculation](labs/README.md#material-information-and-the-signed-cost-of-a-moving-metric)
+reuses the inverse-frame law with one original isotropic variance. Its
+nonnegative information reserve pays a complete metric-dependent derivative
+on every smooth prefix. The physical angular derivative also contains a
+moving-metric connection. At an observed patch of amplified histories,
+the two squared components have sixth-order leading terms in the reference
+parameter, while their signed sum is only quadratic. Separate absolute prices
+lose this cancellation. A scalar bound on the whole moment tensor would
+already imply BKM; neither that bound nor a general signed connection
+payment is established. The new calculations remain analytic with exact checks.
+
 The [threshold-sensitivity payment](labs/README.md#uniform-threshold-sensitivity-and-original-reference-induction)
 bounds `-b partial_b Vact` by `480(E Z)^(1/3)/nu`, uniformly in the
 fixed positive threshold on both domains. Its nonnegative Bellman value

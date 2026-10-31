@@ -100727,3 +100727,156 @@ or scalar entropy identity is being counted as an arbitrary-data payment.
 ```sh
 python3 lean/navier-stokes/labs/clebsch_entropy_reserve.py
 ```
+
+
+## Material information and the signed cost of a moving metric
+
+[`material_information.py`](material_information.py) reuses the existing
+inverse-frame matrix-perspective law for the actual
+[material-vorticity tensor](#material-vorticity-covariance-and-the-cost-of-changing-its-noise-frame).
+It fixes the original seed and derives the complete conversion to ordinary
+angular geometry. Exact algebra, a complete viscous calibration and an
+amplified-history comparison support the calculation. The stochastic,
+whole-space and finite-prefix stability arguments are analytic; no new
+Lean declaration or arbitrary-data continuation bound is claimed.
+The joint stochastic-flow interpretation retains the hypotheses of
+[Constantin--Iyer](https://arxiv.org/abs/math/0511067).
+
+### One original information account
+
+On either domain let u be an available admissible smooth unforced prefix,
+omega=curlu, B=gradu and L=partial_t+u.grad-nuDelta. Fix original
+b>=||omega0||infinity, b>0, delta=b^2, and evolve the SAME joint tensor:
+
+```text
+Lomega=Bomega, LC=BC+CB^T,
+C(0)=omega0 omega0^T+delta I,
+r=C^-1omega, q=omega.r, R=delta intq,
+eta_j=partial_jomega-(partial_jC)r=C partial_jr,
+d=delta int sum_j eta_j^T C^-1eta_j.                      (MI1)
+```
+
+The six existing periodic curl seeds realize the initial isotropic
+variance without changing the physical mean. For R3 the bounded
+nondecaying auxiliary matrix seed is allowed; it is not declared a
+finite-energy fluid perturbation, and its trace is not integrated.
+Positive matrix comparison gives C>=2omega omega^T, since the equation
+for their difference has positive source4nu sum_jpartial_jomega
+partial_jomega^T. Hence0<=q<=1/2 and Z0/2<=R(0)<=Z0.
+
+The full matrix Hessian is
+D^2(w^TC^-1w)[(a,H),(a,H)]=2(a-HC^-1w)^TC^-1(a-HC^-1w).
+Its reaction cancels exactly, including noncommuting matrix increments:
+
+```text
+Lq=-2nu sum_j eta_j^T C^-1eta_j,
+R(t)+2nu int_0^t d(s)ds=R(0).                            (MI2)
+```
+
+On R3 a positive lower eigenvalue on each available smooth prefix makes
+q integrable; spatial cutoffs remove transport/diffusion boundary terms.
+Those temporary smooth bounds justify the calculus and do not enter R(0).
+Thus MI2 pays the specified metric derivative from original data, with
+no restart at a seam. It is not yet the physical continuation cost.
+
+With a genuine force, g=curlf enters the mean equation and the tensor
+source gomega^T+omegag^T. The full information production is
+2delta(1-q)r.g; zero kinetic force work does not remove it. An averaged
+model likewise retains its actual curl residual.
+
+### The connection cannot be discarded
+
+Use the existing original-threshold active profile zeta and physical
+Dact=int sum_j zeta^2|xi cross partial_jomega|^2, Qact=Dact^(2/3).
+On its support xi=omega/|omega|, and EXACTLY
+
+```text
+zeta xi cross partial_jomega
+ =zeta xi cross eta_j+zeta xi cross(partial_jC)r.          (MI3)
+```
+
+Call the squared integral of the second term Dconnection. With
+c(t)=||C(t)||op,infinity/delta,
+
+```text
+Dact<=2c(t)d(t)+2Dconnection,
+Qact<=2^(2/3)[c(t)^(2/3)d(t)^(2/3)+Dconnection^(2/3)].    (MI4)
+```
+
+Original bounds A>=int_0^H c^2 and Bconn>=int_0^H Dconnection^(2/3)
+would give the established BOTH-domain enstrophy criterion through
+int_0^S Qact<=2^(2/3)[A^(1/3)(R0/(2nu))^(2/3)+Bconn].
+Neither bound is proved. Moreover c>=2Omega^2/b^2, so a bound on A
+already gives BKM by Holder. A scalar full-tensor cap is therefore not
+a new critical gain. The signed directional combination needs its own
+physical estimate, rather than a future supremum inserted as a constant.
+
+A kinematic incoming-state test takes the genuine periodic curl
+omega=F(cos kz,sin kz,0), F>=2b, and C=2omega omega^T+deltaI.
+It obeys C>=2omega omega^T, detC>=delta^3 and q<1/2, yet
+Dact/d=(1+2F^2/delta)^2. The connection carries the missing turning.
+This refutes an algebraic conversion using only those matrix constraints.
+It is NOT a reached original-seeded NS covariance. Starting the exact
+heat flow from that velocity requires original b>=F, making Qact zero.
+Resetting C at a large record would not supply a legitimate counterexample
+or payment. Actual reachability of adverse metric states remains open.
+
+### Complete positive-viscosity and amplified-history tests
+
+The exact unforced solution
+u=a exp(-nu k^2t)(sin kz,cos kz,0), with constant pressure and integer k>=1,
+retains its original b=ak and delta=b^2 throughout. The checker solves
+all nine entries of C, including cross terms and spatial diffusion. It gives
+
+```text
+R(0)=a^2k^2/2, int_0^infinity d=a^2k^2/(4nu), Qact=0,
+lim_(t->infinity)D_unthresholded/d=3/2+a^2/(4nu^2k^2).    (MI5)
+```
+
+The information payment is complete; the conversion loss can nevertheless
+be large on this regular flow. Its original amplitude pays that benign
+memory. This is not an above-original-threshold coercivity counterexample.
+
+For an amplified history retain the exact Euler reference
+U=(sin y,0,sin(x-Tsin y)), original b=sqrt2, delta=2. Its actual
+volume-preserving flow is X=(a1+Tsin a2,a2,a3+Tsin a1).
+With J=grad_aX, the joint tensor is C=omega omega^T+2JJ^T.
+At x=pi/4,y=0,T>=4 the active profile is1. Let A and B be the two
+squared angular terms of MI3 and Xcross their cross term. These are
+pointwise densities; no global integral estimate follows from this patch.
+For c=(T^2+1)/(49(T^2+3)), exact calculation gives
+
+```text
+A=4c(T^6+T^4+6T^2+4),
+B=c(4T^6-24T^4+45T^2+9),
+Xcross=-2c(T^2-2)(2T^4-T^2+3),
+A+B+2Xcross=Dphysical=(T^2+1)^2/(T^2+3).                 (MI6)
+```
+
+At T4, A=43248/133, B=26639/133, Xcross=-33932/133, and
+Dphysical=289/19. The leading sixth powers cancel; pricing A and B
+separately loses four powers since (A+B)/Dphysical~(8/49)T^4.
+The cross term is initially positive, Xcross(0)=4/49, so its favorable
+late sign is not asserted invariant.
+
+For every FINITE T, smooth inviscid stability of the actual triangular
+NS flow and its same seeded linear tensor equation transfers the strict
+ratios to positive viscosity. At prescribed physical nu choose a finite
+amplitude A=nu/epsilon, use u(t)=A v^epsilon(At), and keep original
+b=A sqrt2, delta=2A^2. Every angular square and cross term scales by
+A^2, so the cancellation survives on an open space/time patch within a
+prescribed horizon. Choosing T first makes the separate-price loss
+arbitrarily large on actual admissible unforced histories. A sufficiently
+small genuine3D perturbation is also allowed for each finite example;
+no uniform perturbation size is claimed.
+
+The initial resources grow across this family. It is already a regular,
+paid class, and this calculation refutes no full-datum history allowance.
+It shows a concrete signed cancellation that a general payment must
+retain. MI2 is a paid metric observation; a general physical angular or
+signed Rhigh payment remains OPEN. No new inverse-covariance formal
+framework or conditional theorem is being substituted for that estimate.
+
+```sh
+python3 lean/navier-stokes/labs/material_information.py
+```
