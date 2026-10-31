@@ -295,6 +295,34 @@ theorem integerRow_response {n : ℕ} (j : ℕ) (U : Field n) (p : Plaquette 4 n
   exact (norm_tsum_le_tsum_norm hs).trans
     ((Summable.tsum_le_tsum hb hs (summable_termMajorant j p.2.1.1 p.2.1.2 r)).trans (tsum_termMajorant_le j p.2.1.1 p.2.1.2 r))
 
+/-- Termwise first response, retaining convergence before evaluation on a
+specified physical tangent. -/
+theorem integerRow_fderiv_hasSum {n : ℕ} (j : ℕ) (U : Field n)
+    (p : Plaquette 4 n) (b : Bool) (A : Tangent n) :
+    HasSum (fun k =>
+      fderiv ℝ (fun X => realCoefficient j p.2.1.1 p.2.1.2 b k •
+        WilsonKineticCompletion.chord (integerBased (rotate U X) p k)) 0 A)
+      (fderiv ℝ (fun X => integerRow j (rotate U X) p b) 0 A) := by
+  have hD : HasFDerivAt (fun X => integerRow j (rotate U X) p b)
+      (∑' k, fderiv ℝ (fun X => realCoefficient j p.2.1.1 p.2.1.2 b k •
+        WilsonKineticCompletion.chord (integerBased (rotate U X) p k)) 0) 0 := by
+    unfold integerRow
+    apply Mettapedia.Analysis.LocalSmoothSeries.hasFDerivAt_tsum_on
+      (v := termMajorant j p.2.1.1 p.2.1.2) (contDiff_integerTerm j U p b)
+      Metric.isOpen_ball (convex_ball 0 rotationRadius).isPreconnected
+      (x₀ := 0) (Metric.mem_ball_self rotationRadius_pos)
+      (summable_termMajorant j p.2.1.1 p.2.1.2) _
+      (Metric.mem_ball_self rotationRadius_pos)
+    intro r k X hX
+    exact integerTerm_response_majorant j U p b r k X
+      ((by simpa only [Metric.mem_ball, dist_zero_right] using hX : ‖X‖ < rotationRadius).le)
+  have hb (k : Fin 4 → ℤ) := integerTerm_response_majorant j U p b 1 k 0
+    (by simpa only [norm_zero] using rotationRadius_pos.le)
+  simp only [norm_iteratedFDeriv_one] at hb
+  have hs := Summable.of_norm_bounded (summable_termMajorant j p.2.1.1 p.2.1.2 1) hb
+  rw [hD.fderiv]
+  exact hs.hasSum.mapL (ContinuousLinearMap.apply ℝ ℍ A)
+
 
 private lemma contDiff_shortTerm {n : ℕ} (j : ℕ) (U : Field n) (p : Plaquette 4 n) (b : Bool) (k : Fin 4 → ℤ) :
     ContDiff ℝ ∞ (fun A=>realCoefficient j p.2.1.1 p.2.1.2 b k •

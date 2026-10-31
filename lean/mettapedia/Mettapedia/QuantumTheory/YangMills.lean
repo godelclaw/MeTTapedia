@@ -82,6 +82,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonKineticCurvature
 import Mettapedia.QuantumTheory.YangMills.WilsonKineticReference
 import Mettapedia.QuantumTheory.YangMills.WilsonKineticWinding
 import Mettapedia.QuantumTheory.YangMills.WilsonKineticWindingResponse
+import Mettapedia.QuantumTheory.YangMills.WilsonKineticWindingFlat
 import Mettapedia.QuantumTheory.YangMills.WilsonGaussianSources
 import Mettapedia.QuantumTheory.YangMills.WilsonGaussianSourceLocality
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceSourceComparison
