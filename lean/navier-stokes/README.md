@@ -542,6 +542,19 @@ calibration rules out a uniform energy toll per record, not the full-datum
 signed-history target or regularity. It asserts no infinite sequence for
 one datum, and adds no Lean certificate.
 
+The [viscous-loop test](labs/README.md#viscous-loop-compatibility-and-stochastic-circulation)
+identifies a limitation of deterministic transport repairs. Smooth compact
+unforced NS data have a closed vortex line with nonzero viscous period,
+obstructing a single smooth flux-preserving velocity over its spanning
+disk. A matched pair has equal initial energy and canonical pressure and
+the same loop velocity and first derivatives, but opposite circulation
+changes. A second pair agrees on an entire initial neighborhood yet has
+opposite later circulation from viscous transport of hidden swirl.
+The stochastic Kelvin representation retains the required loop history;
+its identification alone supplies no arbitrary-data geometric payment.
+The constructions are analytic with exact core checks, not new Lean
+certificates or a refutation of the signed angular-history target.
+
 The [second-return calculation](labs/README.md#second-return-branching-and-cancellation-by-shared-parents)
 gives a sharp, phase-uniform branching law for three orthogonal Fourier
 parents, at every frequency and amplitude. Their first nonlinear source

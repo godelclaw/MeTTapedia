@@ -100135,3 +100135,175 @@ The general R3 AND T3 history estimate remains open.
 ```sh
 python3 lean/navier-stokes/labs/curved_record_history.py
 ```
+
+## Viscous loop compatibility and stochastic circulation
+
+The [exact checker](viscous_loop_history.py) accompanies two actual-flow
+tests of transport and boundary-history summaries. The compactification,
+PDE local histories, parabolic positivity and stochastic identification
+are analytic; the checker verifies their finite core, derivative, pressure
+parity and scaling identities. No new Lean theorem is asserted.
+
+### VL1. Exact flux transport has a loop compatibility condition
+
+For a smooth unforced NS prefix at nu>0, omega=curlu satisfies
+
+```
+omega_t=curl(u cross omega)-nu curlcurlomega.
+```
+
+Suppose another smooth deterministic velocity V reconstructed that same
+physical vorticity by omega_t=curl(V cross omega). Even allowing V to be
+compressible, the one-form
+alpha=(V-u)crossomega+nu curlomega must have curl zero. On a closed
+vortex line C bounding a disk inside the domain of V, Stokes requires
+
+```
+0=int_C alpha.dx=nu int_C curlomega.dx.                 (VL1)
+```
+
+This is the classical compatibility issue behind
+[Newcomb's distinction between flux and line preservation](https://doi.org/10.1016/0003-4916(58)90024-1).
+It concerns exact flux transport, not motion of directions alone. A
+velocity on a torus-shaped tube need not extend over the spanning disk;
+curl-free forms on a tube or T3 can carry periods. The example below is
+on a ball in R3 containing the disk.
+
+On small patches with omega nonzero, the characteristic equation
+omega.grad phi=nu omega.curlomega supplies a local flux velocity. This
+local solvability does not guarantee reconstruction over the disk.
+
+### VL2. Compact physical data with opposite viscous circulation
+
+Put R=x²+y²,T=(-y,x,0), and use the divergence-free polynomial core
+
+```
+M=(-xz,-yz,R+z²-1), S=-(R-1)² T/2, u_a=M+aS.
+```
+
+For each homogeneous solenoidal piece U_d of degree d, its potential
+is (U_d cross X)/(d+2). Sum to obtain A_M,A_S, and choose one smooth
+radial chi equal to1 on B2 and0 outside B3. The actual initial datum
+U_a=curl[chi(A_M+a A_S)] is smooth, compact and divergence-free.
+Local unforced NS supplies its history with the full canonical pressure.
+The polynomial core is not assumed to persist in time.
+
+On C(theta)=(cos theta,sin theta,0), exact differentiation gives
+
+```
+U_a=0, gradS=0, omega_a=-3T,
+curlomega_a=4aT+(0,0,-6), DeltaU_a=-4aT+(0,0,6),
+int_C curlomega_a.dx=8pi a.                            (VL2)
+```
+
+For a nonzero this violates VL1: no smooth V on a neighborhood of the
+spanning disk gives the proposed exact flux transport, already for the
+actual initial NS tangent. A local potential would gain8pi nu a after
+one turn. The result is not a claim about a singularity or a particular
+vortex-line reconnection event.
+
+The compact fields with signs+a and-a have equal pointwise kinetic
+energy, total energy and canonical pressure, and identical velocity and
+first velocity derivatives on C. The cutoff preserves the meridional and
+azimuthal sectors; these are perpendicular. Their mixed pressure source
+also vanishes: tr(B_M B_S)=0 for arbitrary axisymmetric sector profiles.
+Hence the complete pressure Poisson source is even in a, including the
+cutoff region. Pressure has not been discarded or independently chosen.
+
+For their actual material loops, the viscous Kelvin identity gives
+
+```
+Gamma_a(0)=0, Gamma_a'(0)=nu int_C DeltaU_a.dx=-8pi nu a.
+```
+
+The opposite signs therefore give opposite nonzero circulation on a
+common positive interval. Reflection across y=0 and NS uniqueness
+preserve equal energies and pressure, with opposite material-circle
+circulations. Scalar angular costs agree under the same reflection;
+opposite circulation does not imply opposite signed Rhigh.
+
+### VL3. An entire initial neighborhood can still omit the needed history
+
+Keep curl(chi A_M) and choose H(R,z)>=0 smooth, nonzero and supported
+where4<R<5 and |z|<1. The pair
+
+```
+U_flat,+/-=curl(chi A_M)+/- a(-y,x,0)H(R,z), a>0,
+```
+
+is compact, smooth and divergence-free. The fields agree on B2, including
+every initial spatial jet near C. Their energy and canonical pressure
+are again equal. For the actual evolving axisymmetric fluid, h=u_theta/r
+and G=r u_theta obey
+
+```
+D_t G=nu(G_rr-G_r/r+G_zz),
+D_t h=nu(h_rr+3h_r/r+h_zz)-2(u_r/r)h.
+```
+
+The R5 radial lift has div5(v5)=2u_r/r. Thus h is a conservative
+Fokker--Planck density, h_t+div5(v5 h)=nu Delta5h, for the actual
+meridional drift. It is not transported by a volume-preserving R5 flow.
+Strong parabolic positivity gives h>0 for r>0,t>0 in the positive member;
+reflection gives the negative member. Their material radius stays positive
+on a smooth prefix, so their material-circle circulations have opposite
+nonzero signs at every positive time in that prefix. At zero viscosity,
+the initially zero material G instead remains zero.
+
+One original resource still caps the transferred circulation: the scalar
+maximum principle gives ||G(t)||infinity<=||G0||infinity, hence
+|int_(C_t)u.dx|<=2pi||G0||infinity on every available prefix. The opposite
+initial memories pass through the same actual meridional kernel. This
+controls amplitude, not total variation or the critical angular cost.
+The preceding no-swirl record family has G identically zero while its
+angular expenditure grows across the concentrated data.
+
+All finite initial circulation time derivatives vanish, by the homogeneous
+local swirl equation and the initially vanishing neighborhood. The later
+positivity follows from the PDE, not its startup Taylor series. Hidden
+initial fluid and viscous communication cannot be recovered from a local
+snapshot even when all its derivatives and canonical pressure are retained.
+No external force is introduced in either construction.
+
+### VL4. Stochastic Kelvin is an identification, not a payment theorem
+
+The repair uses the actual jointly deformed random loop. Under the smooth
+stochastic-flow and expectation hypotheses of
+[Constantin--Iyer, Theorem2.2 and Proposition2.9](https://arxiv.org/html/math/0511067v4),
+the fixed-terminal-loop form is
+
+```
+int_C u(t).dx=E int_(A_(s,t)(C)) u(s).da, s<t.
+```
+
+The inverse map uses the actual drift and common Brownian noise. These
+paths sample the unforced fluid; they are not forces applied to it. The
+covector and all loop points remain joint observations. Composition uses
+the inherited pullback and conditional expectation. This preserves the
+linear signed circulation; it does not preserve nonlinear moments,
+unsigned costs or an original reserve after resetting hidden state.
+
+For VL2, translating the whole initial loop by a common Gaussian with
+covariance2nu t I gives the heat calibration
+-8pi a nu t-96pi a nu²t² for the polynomial core. The compact data have
+the same finite startup coefficients. The first coefficient matches NS;
+the finite-time heat evolution is not identified with nonlinear NS.
+
+[Eyink's relabelling/Noether derivation](https://arxiv.org/html/0810.0817v1#S3)
+explains the stochastic circulation symmetry. His variational argument
+is explicitly stationary action; conditions for minimization are left
+open. It cannot simply be promoted to a global optimizing bridge or a
+Bellman bound. A verified Bellman defect inequality along actual histories
+could still supply a payment without such a minimization claim.
+
+The preceding actual record family separately tests the kinetic action:
+its action up to t_lambda is at most t_lambda/2=O(lambda^(-5/2)), while
+its large-record angular expenditure is at least c lambda^(1/6).
+Bounded action and the exact circulation identity therefore supply no
+uniform energy-only angular allowance. Full initial geometry and the
+original threshold vary across that family, leaving full-datum payment
+possible. The arbitrary-data signed Rhigh estimate remains open.
+
+```sh
+python3 lean/navier-stokes/labs/viscous_loop_history.py
+```
