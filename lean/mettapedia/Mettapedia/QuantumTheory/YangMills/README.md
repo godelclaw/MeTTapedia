@@ -5040,8 +5040,16 @@ ambient Frechet derivative is at most
 The constants precede volume, depth, field and rotation frames. The proof
 also bounds the path-length-weighted derivative sum. The correction and its
 first derivative vanish at every flat field, including nontrivial global
-holonomies. The full neutral/charged flat Hessian identification and the
-supported-interaction / ordered-Lie dictionary remain separate obligations.
+holonomies. [WilsonKineticWindingFlat.lean](WilsonKineticWindingFlat.lean)
+proves the complete generated flat-Hessian identity at penalty four: for every
+side `n+3`, depth `j`, flat field `B` and full real link tangent `A`, the genuine
+second variation of the integer-path energy along `exp(t*A)*B` is exactly
+`2*generatedQuadratic n j 4 B A`. Equivalently, this is the Hessian of the
+unchanged short-path reference plus its signed winding correction. Real-even
+Fourier coefficients, counting Parseval, all resonances and the full
+neutral/charged real Schur decomposition retain all colors and zero modes.
+The gauge is fixed before differentiation. The supported-interaction and
+ordered-Lie dictionary, including repeated-link contacts, remains open.
 The frozen source is unchanged; beta times this correction is leading data.
 No current nonlinear Haar comparison or normalized source-partition ratio is
 claimed. Generic quadrature, absolute Fourier localization, integer-lattice
