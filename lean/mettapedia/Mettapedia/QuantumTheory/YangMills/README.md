@@ -4984,6 +4984,17 @@ including resonance, with the same constants. Identity-background corollaries
 cover the physical harmonic zero of the generated finer precision.
 Other resonant closed-form operator identifications remain open.
 
+[WilsonFlatKineticBounds.lean](WilsonFlatKineticBounds.lean) calibrates the full
+three-color real row map with the complete finer Schur prior. Its zero-noise
+trial gives `generatedQuadratic <= (alpha/2)*mass(A)`. The actual path-mean
+Jacobian at any rooted reference is the canonical average and contracts squared
+counting mass by `1/4`, even at curved retained fields. Consequently the current
+row-model precision has upper rate `alpha+delta/4`. At every flat retained field,
+`4 <= alpha,delta <= 8` gives `4*gamma I <= H_G <= 10 I`, before volume and finer
+depth, and `norm((beta*H_G)^-1) <= 1/(4*beta*gamma)` for `beta > 0`. These are
+counting bounds; they do not extend the preceding Cartan spatial theorem to all
+flat backgrounds or identify a curved generated Haar Hessian with this row model.
+
 [GaussianQuadraticMoments.lean](../../ProbabilityTheory/GaussianQuadraticMoments.lean)
 normalizes the actual positive Hermitian density against product complex
 Lebesgue measure. Completing the square proves the normalized source MGF
