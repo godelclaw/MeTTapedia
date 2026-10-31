@@ -5025,6 +5025,29 @@ No smooth selector, spatial theorem throughout the full penalty interval
 `[4,8]`, curved nonlinear Haar comparison, fresh source partition bound or
 signed bad-region reserve is asserted.
 
+[WilsonKineticWinding.lean](WilsonKineticWinding.lean) reconstructs the actual
+penalty-four continuous curvature factor from absolutely summable integer
+Fourier coefficients, with exact finite-grid aliasing. Its ordered integer
+connectors retain winding and define a continuous gauge-invariant positive
+nonlinear reference. The exact signed correction to the frozen short-connector
+reference includes both row cross terms and winding-square terms. Each
+nonzero integer-minus-short term has a nonzero coordinate winding witness.
+[WilsonKineticWindingResponse.lean](WilsonKineticWindingResponse.lean) proves
+all finite-order response bounds. With `eta=factorDecayRate>0`,
+`B=80000*((1+exp(-eta/8))/(1-exp(-eta/8)))^4` and `rho=eta/128`, its order-r
+ambient Frechet derivative is at most
+`32*B^2*exp(5*eta/32)*(r+1)!/rho^r * exp(-eta*(n+3)/32)` per plaquette.
+The constants precede volume, depth, field and rotation frames. The proof
+also bounds the path-length-weighted derivative sum. The correction and its
+first derivative vanish at every flat field, including nontrivial global
+holonomies. The full neutral/charged flat Hessian identification and the
+supported-interaction / ordered-Lie dictionary remain separate obligations.
+The frozen source is unchanged; beta times this correction is leading data.
+No current nonlinear Haar comparison or normalized source-partition ratio is
+claimed. Generic quadrature, absolute Fourier localization, integer-lattice
+tails and local smooth-series differentiation live in the Analysis modules;
+the free-Maxwell consumer retains its public quadrature names and statements.
+
 [GaussianQuadraticMoments.lean](../../ProbabilityTheory/GaussianQuadraticMoments.lean)
 normalizes the actual positive Hermitian density against product complex
 Lebesgue measure. Completing the square proves the normalized source MGF
