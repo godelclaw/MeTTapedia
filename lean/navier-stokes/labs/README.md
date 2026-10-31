@@ -99120,6 +99120,40 @@ generated pressure. The known first-burst obstruction is correctly
 assigned to the prepared parent and is paid, rather than discarded.
 This local test does not price repeated large-record generated returns.
 
+The first generated return in this test is in fact strictly depleting.
+Let N0=-(u0.grad)u0. The exact initial generated tangent is r_t(0)=N0.
+Initial shell compatibility gives chi(0,rho)=0 for allrho, while
+chi(t,0)=0 holds identically. Bounded mixed time/heat derivatives on
+the actual local solution therefore give chi(t,rho)=O(t rho), and
+
+```
+delta_rho(t)=t d0+O(t^2), uniformly for0<=rho<=Ct,
+d0=(w0.grad)N0-(N0.grad)w0
+ =A^3(cos^2y cosz,cosx cos^2z,cos^2x cosy).
+```
+
+Its contraction with w0 is
+`-A^4[cos^2y cos^2z+cos^2x cos^2z+cos^2x cos^2y]<=0` everywhere.
+At every activating maximum d0=-A^2w0. A magnitude sign alone would
+not determine an angular-cost derivative; insert this coefficient
+directly into AB3 instead. With p=17/3 and the same positive KQ,
+
+```
+t^(-p)DQ_b(w_(tq)(t))[delta_(tq)(t)]
+ ->-A^2 p KQ[A-nu-q]_+^(p-1),
+R_renew,f(t)/[t Q_b(curlu(t))]->-A^2/nu<0.          (TP13)
+```
+
+The preceding uniform source domination justifies the ENTIRE fine
+heat integral, including its moving edge. No uncontrolled stock
+remainder is differentiated. For each A>nu>0 the same actual unforced3D
+history thus has Q>0 and R_renew,f<0 on some0<t<t0. No small seed or
+triangular perturbation is used. The prepared reference activates the
+cost and the first generated correction weakens it. The time t0 need
+not be uniform in A, and the sign is not asserted to persist through
+later returns. Full generated pressure, covariance and Fourier modes
+remain in the calculation; the arbitrary-history payment is still open.
+
 #### Why the generated source cannot be replaced by N(r)
 
 The actual unforced triangular class gives a direct countercheck. At a

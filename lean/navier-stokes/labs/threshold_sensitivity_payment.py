@@ -195,10 +195,25 @@ def actual_initial_fixture():
     rho = s.symbols('rho', nonnegative=True)
     for val in curl(s.exp(-rho)*u.cross(s.exp(-rho)*w))-s.exp(-2*rho)*eta:
         zero(val, 'full source and original-parent induction agree at every initial heat age')
+    d0 = adv(w, N)-adv(N, w)
+    expected = s.Matrix([A**3*s.cos(y)**2*s.cos(z), A**3*s.cos(x)*s.cos(z)**2,
+                         A**3*s.cos(x)**2*s.cos(y)])
+    for val in d0-expected:
+        zero(s.trigsimp(val), 'the complete actual first generated induction coefficient')
+    zero(s.trigsimp(w.dot(d0)+A**4*(s.cos(y)**2*s.cos(z)**2
+                   +s.cos(x)**2*s.cos(z)**2+s.cos(x)**2*s.cos(y)**2)),
+         'first generated induction opposes initial vorticity everywhere')
+    for signs in [(1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1)]:
+        subs = {s.sin(q):0 for q in coords}
+        subs.update({s.cos(q):v for q, v in zip(coords, signs)})
+        for val in d0+A*A*w:
+            zero(val.subs(subs), 'the coefficient is exactly -A^2 at every activating peak')
     return {'datum': 'A(sin y,sin z,sin x), A>nu, b=sqrt3 A originally',
             'initial_covariance': 'exactly zero for every heat age; no source mode omitted',
             'known_actual_activation': 'the positive-viscosity AB15-AB19 short-time construction',
-            'analytic_refined_limit': 'Rrenew,f/Q=O(t) at first activation, while Rfine/Q->A/nu',
+            'first_generated_coefficient': 'A^3(cos^2 y cos z,cos x cos^2 z,cos^2 x cos y)',
+            'peak_coefficient': 'd0=-A^2 w0 at all four activating maxima',
+            'analytic_refined_limit': 'Rrenew,f/(t Q)->-A^2/nu<0 at first activation, while Rfine/Q->A/nu',
             'limit_scope': 'uses the earlier PDE Taylor and domination proof, not certified by this algebra',
             'later_coupled_returns': 'retained and UNPAID; no reset or invariant sector'}
 

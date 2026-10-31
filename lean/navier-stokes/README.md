@@ -489,9 +489,10 @@ original prefix. It also pays the original heat reference acting on
 arbitrary current vorticity, retaining direction changes and threshold
 birth. Generated motion acting on original curl, mutually generated
 motion and the full heat covariance remain in the exact unpaid source.
-The earlier cyclic first activation is correctly charged to the prepared
-reference; its remaining return divided by geometric cost tends to zero
-at that first activation. These estimates and the local PDE limit are
+The earlier fully coupled cyclic first activation is correctly charged
+to the prepared reference. Its first generated return is strictly
+depleting on an actual short time interval at every finite amplitude
+above the activation threshold. These estimates and the local PDE limit are
 analytic with exact algebraic checks, not new Lean proofs or a general
 critical gain. The arbitrary-history continuation bound remains open.
 
