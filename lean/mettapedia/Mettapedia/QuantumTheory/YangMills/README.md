@@ -3720,10 +3720,56 @@ radius `r<=1/66`. If actual fine chords are at most `theta>=0` and
 `defectBudget(theta)<=1`, its absolute counting quadratic form is bounded
 by `Mref=2^23+2^16+64*exp(2)`. The literal inverse-rate parameters
 `(gamma/8,Mref+1,precisionRowRate,C0)` retain twice the frozen spatial
-rate. This is parameter calibration: the lower gap and the weighted
-contact/curvature/winding comparison with the complete reference Hessian
-remain open. The actual current generated-law comparison, fresh sourced
-normalizers and full bad-region reserve are further obligations.
+rate. The complete-reference comparison and inverse use this calibration
+as follows.
+
+[WilsonConditionalReferenceContacts.lean](WilsonConditionalReferenceContacts.lean)
+retains the physical and pair second-action contacts and all three
+products from differentiating the two connectors. A single supported-pair
+matrix estimate pays their spatial row sums with one additional length
+moment. Each nonlocal contact family has row bound
+`162*exp(eta_g/8)*pairResponseBudget(4)*theta`.
+
+[WilsonConditionalReferencePerturbation.lean](WilsonConditionalReferencePerturbation.lean)
+proves the exact identity and frozen-rate error estimate
+
+```
+beta^(-1)*D2(Hpositive) = A0 + E
+weightedRows(E,eta_f) <= Kcurv*theta + Kwind*exp(-eta_g*Lfine/8)
+```
+
+Here `Kcurv=lambda*Kphys+2*Kpair+Kgram*Ccurv`,
+`Kwind=Kgram*Cwind` and `Kgram=72*exp(2*eta_f)*V4(eta_f)`.
+The actual winding defect is retained even at flat backgrounds.
+
+[WilsonConditionalReferenceInverse.lean](WilsonConditionalReferenceInverse.lean)
+chooses explicit positive regular-chart thresholds and proves
+`reference_hessian_inverse_weighted`: for `beta>=referenceCouplingFloor`
+and `4<=alpha<=8`, the actual reference Hessian inverse has weighted rows
+at the unchanged `frozenSpatialRate` at most
+`referenceUniformInverseBudget/beta`. Constants precede all volumes,
+reference indices, regular retained fields, chart points and arbitrary
+local orthogonal frames. Large sides use the proved error estimate;
+small sides use the complete-reference gap and torus diameter, so every
+volume is covered. The fixed chart is inhabited at every volume.
+`reference_hessian_inverse_thermal` uses the explicit floor
+`max(referenceCouplingFloor,(p/referenceAngle)^2,(p/referenceRadius)^2)`.
+The calibration is very conservative: at fixed `p=128` its numerical
+floor is about `6.05e1472`. The exact inequalities are Lean proved;
+400/800-digit evaluations are diagnostics.
+`reference_hessian_inverse_frozen_window` proves existence of one starting
+threshold before couplings, volume and reference index, with
+`p=p0*(1+log(beta_start))^2`, `beta_start/2<=beta<=beta_start` and
+`alpha=4*beta_start/beta`. The kernel strength stays `4*beta_start`.
+This reference-family corollary does not prove generated-state preservation.
+
+The reusable probability module
+[LocalizedResolventPerturbation.lean](../../ProbabilityTheory/LocalizedResolventPerturbation.lean)
+proves the finite same-rate absorption rule
+`rows(H0^-1)<=I0`, `rows(E)<=epsilon`, `I0*epsilon<=1/2`
+imply `rows((H0+E)^-1)<=2*I0`, with positivity premises explicit.
+The current generated-law kinetic/holonomy/remainder comparison, fresh
+source normalizers and full bad-region reserve remain open.
 
 [SU2WilsonAveragedForce.lean](SU2WilsonAveragedForce.lean)
 identifies the existing source with words of length at most six and proves,
