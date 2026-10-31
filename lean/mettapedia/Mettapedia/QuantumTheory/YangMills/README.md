@@ -4752,8 +4752,8 @@ normalized history cost, and the corresponding actual Haar maps preserve
 measure. The generated free energy is unchanged by moving the cuts, for
 all finite volumes and depths and all real `beta,alpha`. If all global
 holonomies are central, the free energy is exactly zero, also on the gauge
-orbit; individual links need not be central. This does not classify all
-flat connections.
+orbit; individual links need not be central. This particular seam result does not
+classify all flat connections; `SU2FlatGauge` supplies a separate SU(2) classification.
 
 [SU2WilsonAveragedSeamLocality.lean](SU2WilsonAveragedSeamLocality.lean)
 proves exact diagonal-unitary equivalence away from the cuts for every
@@ -4994,6 +4994,21 @@ row-model precision has upper rate `alpha+delta/4`. At every flat retained field
 depth, and `norm((beta*H_G)^-1) <= 1/(4*beta*gamma)` for `beta > 0`. These are
 counting bounds; they do not extend the preceding Cartan spatial theorem to all
 flat backgrounds or identify a curved generated Haar Hessian with this row model.
+
+[WilsonFlatGauge.lean](WilsonFlatGauge.lean) gives an exact based gauge normal
+form for flat fields of any group and dimension on these tori. The result
+retains commuting seam holonomies, each proved equal to the actual ordered
+product around its coordinate circle. It also proves the converse flatness.
+[SU2FlatGauge.lean](SU2FlatGauge.lean) puts every commuting SU(2) family in one
+common Cartan frame, including central and degenerate families. Consequently,
+for each zero-action retained field there are a genuine gauge transformation
+and constant Cartan angles `abs(theta_mu) <= pi/(n+3)`. The same choices precede
+all depths and real couplings in the exact equalities of actual generated
+relative densities and free energies; finite-parameter normalizers remain.
+The selector is pointwise. These theorems assert no smooth selector and do not
+transfer Hessians or spatial inverse bounds from equality of values. The exact
+root-coordinate, frame and Gaussian Schur comparison, and the curved nonlinear
+source/reserve estimates, remain separate obligations.
 
 [GaussianQuadraticMoments.lean](../../ProbabilityTheory/GaussianQuadraticMoments.lean)
 normalizes the actual positive Hermitian density against product complex
