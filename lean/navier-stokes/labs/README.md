@@ -100307,3 +100307,223 @@ possible. The arbitrary-data signed Rhigh estimate remains open.
 ```sh
 python3 lean/navier-stokes/labs/viscous_loop_history.py
 ```
+
+## Complete large-record return after integrating all heat ages
+
+[`complete_large_record_return.py`](complete_large_record_return.py)
+extends the earlier [heat-subinterval test](#opposing-material-returns-after-large-amplification)
+to the complete active heat integral. The endpoint calculation uses
+rigorous scalar balls, spatial/heat boxes and explicit floating-point
+error margins. The positive-viscosity and covering transfers are analytic
+PDE arguments. Neither part is a new Lean proof or an arbitrary-data
+history payment. The triangular reference is a classical regular family;
+no novelty is claimed for its solution formula.
+
+### The whole return can be positive above the original threshold
+
+On normalized period2pi T3 retain the exact Euler history
+
+```text
+U(T)=(sin y,0,sin(x-T sin y)), b=sqrt2=||curl U(0)||infinity,
+Omega(T)=sqrt(T^2+2),
+W(T)=int_0^infinity Q_b(H_rho curl U(T))d rho.             (CH1)
+```
+
+Here Q_b=D_b^(2/3) is the SAME active angular functional used above:
+D_b is the spatial mean of
+sum_j zeta(|w|/b)^2 |w cross partial_j w|^2/|w|^2, extended by0 below b.
+The selector is0 below1,1 above2, and
+zeta(1+q)=10q^3-15q^4+6q^5 for0<q<1. No threshold or parent is reset at
+T=3. Every time3<=T<=4 has Omega>2b.
+
+The enclosed endpoint bounds are
+
+```text
+0.011143919459258292 <= W(3) <= 0.01930665260494591 < 1/50,
+3/125 < 0.02479973995855367 <= W(4) <= 0.04586720674817754,
+W(4)-W(3) > 1/250.                                      (CH2)
+```
+
+Since U_T=N(U), the complete signed nonlinear return integrated over
+3<=T<=4 equals this positive stock difference. This is a whole-heat
+statement, rather than a conclusion drawn from one positive heat interval.
+
+A later positive interval alone does not prove positivity from the original
+start. The first reference large-amplification crossing is T=sqrt6. Its
+separate enclosure gives
+
+```text
+0.004903314375380452 <= W(sqrt6) <= 0.008529988013577244 < 1/50,
+int_0^4 1_(Omega>2b) W'(T)dT=W(4)-W(sqrt6)>1/250.       (CH2a)
+```
+
+The square root is evaluated as an Arb ball, not a rounded time parameter.
+This retains all earlier work on the original prefix.
+
+### Exact truncation and the numerical enclosure
+
+Put g0=exp(-iT sin y), g=exp[rho(partial_yy-1)]g0. Then
+H_rho U=(exp(-rho)sin y,0,Im(exp(ix)g)). Parseval gives
+sum|g0hat_n|^2=1. Cauchy--Schwarz and heat contraction imply
+
+```text
+|g_y|^2 <= 2exp(-2rho)sum_(n>=1)n^2 exp(-2rho n^2),
+|H_rho curl U|^2
+ <=2exp(-2rho)[1+sum_(n>=1)n^2 exp(-2rho n^2)].           (CH3)
+```
+
+At rho=1/3 the last bound is less than1.863<2. Sum through n=6 and
+bound the positive tail by its n=7 term divided by1-1/1000; the successive
+ratio is at most(7/6)^2 exp(-26/3)<1/1000. The bound decreases with rho.
+Thus every heat age rho>=1/3 is EXACTLY inactive for every T. In particular,
+the whole integral equals the fixed fine integral0<=rho<=log2. No fitted
+tail or asymptotic sign is used.
+
+For T=3,4,sqrt6 the Fourier coefficients are J_n(-T). The enclosure retains
+|n|<=32. The Bessel series gives
+|J_n(T)|<2*2^n/n! for n>=33. For derivative orders0<=j<=4 the two-sided
+omitted tail is at most
+
+```text
+5*33^4*2^33/33! < 2^(-50).                              (CH4)
+```
+
+The ratio of n^j 2^n/n! is below1/8 thereafter. This truncates observations
+of the exact Euler flow, not its evolution equation.
+
+Python-flint/Arb supplies128-bit balls for coefficients, trigonometric
+centers and heat exponentials. Each binary64 midpoint is checked to have
+error below2^(-50). The finite Fourier sums through order2, including
+their arithmetic, have error below2^(-24). Positive Fourier derivative
+envelopes B_j are evaluated at each heat cell's LEFT endpoint. Their
+global bounds are B0<4,B1<16,B2<64,B3<256,B4<1024.
+
+Use nx=1024,ny=2048,nr=512 uniform cells in x,y and rho in[0,1/3].
+Their half widths are dx=pi/nx,dy=pi/ny,dr=1/(6nr). For the physical
+components involving g,g_y,g_yy, the cell error bounds are
+
+```text
+eg  = B0 dx+B1 dy+(B2+B0)dr+2^(-24),
+eg1 = B1 dx+B2 dy+(B3+B1)dr+2^(-24),
+eg2 = B2 dx+B3 dy+(B4+B2)dr+2^(-24).                    (CH5)
+```
+
+The horizontal heat factor has error
+exp(-rho_left)(dy+dr)+2^(-24). These are mean-value estimates on the
+entire spatial/heat cell. Physical derivatives are formed before
+integration; no moving phase-coordinate derivative is substituted.
+Component errors give upper/lower norms and cross-product bounds.
+Monotonicity of zeta then bounds the angular density, including cells
+crossing the activation threshold. Division is clamped below the positive
+threshold, where the selector is0.
+
+The arithmetic assumptions are IEEE binary64 round-to-nearest and the
+scalar Arb enclosures. The field/cross/selector enlargement2^(-24)
+dominates propagated center arithmetic. The derivative caps give field
+errors below1 and derivative errors below4. The remaining density
+calculation has fewer than512 operations per entry and intermediates
+below2^24. After the enlarged geometric bounds, the remaining factors
+are nonnegative products, squares, sums and divisions by positive numbers.
+Final density is checked below2^18. Spatial sums explicitly
+use blocks of256 and at most2^14 block results. A final2^(-16) margin
+on the spatial mean dominates the residual pointwise and summation errors.
+The corresponding gamma_n bounds are checked with exact rational arithmetic.
+Arb performs the subsequent powers and heat sums. Exact zero is handled
+separately before taking a cube root.
+
+For EVERY rho in a heat cell, the spatial means enclose D_b. Apply the
+increasing power2/3 to those bounds and integrate over the exact cell
+length. The code records every resulting D interval. Its replay mode
+independently checks the heat sums and rational margins in CH2; that
+replay alone does not recompute the spatial enclosure.
+
+### Actual positive-viscosity histories and the current source boundaries
+
+Let v^epsilon be the actual triangular unforced NS solution with viscosity
+epsilon>0 and the SAME original datum U(0). Its horizontal component is
+exp(-epsilon T)sin y; its vertical component solves the exact advective
+heat equation. Finite-prefix inviscid convergence on[0,4] gives
+v^epsilon->U in high Sobolev norms. Thus for sufficiently small positive
+epsilon the endpoint stock increase exceeds1/500, and Omega>2b throughout
+3<=T<=4. The exact stock balance is
+
+```text
+int_3^4 int_0^ell DQ_b(H_rho curl v)
+                         [H_rho curl N(v)]d rho dT
+ =W(v(4))-W(v(3))
+    +epsilon int_3^4[Q_b(curl v)-Q_b(H_ell curl v)]dT.    (CH6)
+```
+
+Both component amplitudes remain at most1, so the same CH3 argument gives
+Q_b(H_ell curl v)=0. The full nonlinear return is therefore greater than
+1/500. Euler is not silently identified with positive-viscosity NS.
+
+For the original-prefix version let I_epsilon(T) denote the inner full
+heat integral in CH6. Smooth-prefix convergence gives I_epsilon->I_0
+uniformly on[0,4], together with uniform convergence of Omega. The
+large-visit indicators converge at every T except sqrt6. Uniform source
+bounds and dominated convergence give
+
+```text
+int_0^4 1_(Omega_epsilon>2b) I_epsilon(T)dT
+ ->W(4)-W(sqrt6)>1/250.                                (CH6a)
+```
+
+Thus this actual prefix return also exceeds1/500 for small positive
+epsilon. No monotonicity or unique crossing of the actual viscous maximum
+is assumed. Equivalently, isolate a small band around sqrt6 and bound
+its contribution by its length times the uniform source bound.
+
+Now fix physical nu>0 and put A=nu/epsilon,
+u(t,x)=mA v^epsilon(Am^2t,mx), b_physical=m^2A sqrt2, for an integer
+covering m. Keep the current ORIGINAL world boundaries
+K(rho)=k0(ell/rho)^(1/26), L(rho)=(ell/rho)^(5/52) and the same smooth
+output chi. In base heat sigma=m^2rho, both input filters disappear above
+ell k0^26 m^(-24); the output filter vanishes above
+ell 5^(26/5)m^(-42/5). All nonzero frequencies of a covering are at
+least m, and the curl source has no zero mode.
+
+Uniform Sobolev bounds on projections, the full nonlinearity and the C1
+active functional bound the error on those shrinking heat intervals.
+The full observer remains unchanged. Consequently the EXACT current
+Rhigh satisfies
+
+```text
+int_0^(4/(Am^2)) 1_(Omega>2b) Rhigh dt
+   /(m^2 A^(4/3)/nu)
+ ->int_0^4 1_(Omega_epsilon>2b) I_epsilon(T)dT >1/500.    (CH7)
+```
+
+Choose m large but finite. This gives a positive complete remaining
+return at any prescribed positive viscosity and within any positive
+horizon. No incomplete source or material split after filtering is used.
+
+It also refutes every FREE universal original-prefix fraction
+int_0^S 1_large Rhigh<=theta int_0^S Q_b. The left side gains A/nu relative
+to the bounded base expenditure: the reference has pointwise palinstrophy
+at most434 and Q_b<64 on[0,4]; finite-prefix viscous convergence preserves
+the fixed enlargement int_0^4 Q_b<=512. Choose A large, then m.
+The same crossing-band estimate retains a strict prefix margin under a
+sufficiently small genuinely3D perturbation, with its actual canonical
+pressure and actual original threshold.
+
+### What remains possible
+
+The original amplitude, threshold and higher norms grow across this test.
+A finite allowance from the full original datum is NOT refuted. Indeed,
+the complete triangular family already has the earlier MX1 payment.
+No infinite renewal sequence, singularity or arbitrary interacting-parent
+bound is constructed. Complete heat integration alone does not make the
+remaining angular return depleting; its signed original-data payment
+remains open on both domains.
+
+The scalar checks use NumPy, SymPy and Python-flint. The full enclosure
+and its separate heat replay can be reproduced with:
+
+```sh
+python3 lean/navier-stokes/labs/complete_large_record_return.py
+python3 lean/navier-stokes/labs/complete_large_record_return.py --enclose --output certificate.json
+python3 lean/navier-stokes/labs/complete_large_record_return.py --first-crossing --output crossing.json
+python3 lean/navier-stokes/labs/complete_large_record_return.py --replay certificate.json
+python3 lean/navier-stokes/labs/complete_large_record_return.py --replay crossing.json
+```

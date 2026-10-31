@@ -481,6 +481,18 @@ The perturbation may be very small and the original resources grow across
 the family. No whole-fine or arbitrary-history payment follows; favorable
 birth work alone cannot replace control of the remaining angular response.
 
+The [complete-return test](labs/README.md#complete-large-record-return-after-integrating-all-heat-ages)
+now retains the whole active heat integral. Validated endpoint bounds show
+its stock increases while the reference flow stays above twice its original
+vorticity maximum. Finite-prefix stability and a covering transfer this to
+a positive complete remaining return in actual periodic unforced viscous
+histories, with the growing source boundaries retained. Every free universal
+fraction of angular expenditure fails on original prefixes in this family.
+A finite allowance
+from the full initial datum remains possible and is already known for the
+triangular class. The endpoint enclosure and PDE transfer are not new Lean
+proofs; arbitrary interacting-parent payment remains open.
+
 The [threshold-sensitivity payment](labs/README.md#uniform-threshold-sensitivity-and-original-reference-induction)
 bounds `-b partial_b Vact` by `480(E Z)^(1/3)/nu`, uniformly in the
 fixed positive threshold on both domains. Its nonnegative Bellman value
