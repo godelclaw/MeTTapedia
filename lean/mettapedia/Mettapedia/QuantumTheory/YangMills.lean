@@ -109,6 +109,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonFlatKineticBounds
 import Mettapedia.QuantumTheory.YangMills.WilsonFlatGauge
 import Mettapedia.QuantumTheory.YangMills.SU2FlatGauge
 import Mettapedia.QuantumTheory.YangMills.SU2FlatGaugeTransport
+import Mettapedia.QuantumTheory.YangMills.SU2FlatGaussianSchur
 import Mettapedia.QuantumTheory.YangMills.WilsonHaarSchurResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentKernelResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentWard

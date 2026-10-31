@@ -28,8 +28,8 @@ Every indexwise squared norm, with any spatial weight, is preserved.
 
 These frames are chosen pointwise at a fixed retained background. No smooth
 or measurable background selector is required or asserted. The real-to-
-charged/neutral Schur dictionary needed to import the existing Cartan spatial
-bounds remains separate. These Gaussian identities do not estimate a curved
+charged/neutral Schur dictionary and normalized spatial Gaussian transport
+are supplied separately by `SU2FlatGaussianSchur`. These identities do not estimate a curved
 finite-temperature generated Hessian, fresh nonlinear source partitions or
 the signed full-Haar reserve.
 -/
@@ -348,13 +348,19 @@ private lemma extendFree_fibre_map {W X : Type*} [Zero W] [Zero X] (n : ℕ)
     split_ifs <;> simp only [hf,freeEdge,blockIndexEquiv_unused]
 
 /-- The physical root vector intertwines the same local rotation on every actual free link. -/
-lemma rootVectorL_rotate (n : ℕ) (g : Site 4 n → SU2) (a : Tangent n) :
-    rootVectorL n (rotateTangent n (ancestorFrame n g) 0 a)=
-      fieldRotation (doubleIndex n) (ancestorFrame n g 1) (rootVectorL n a) := by
+lemma rootVectorL_rotate_family (n : ℕ) (G : ∀k,Site 4 (scaleIndex n k) → SU2) (a : Tangent n) :
+    rootVectorL n (rotateTangent n G 0 a)=
+      fieldRotation (doubleIndex n) (G 1) (rootVectorL n a) := by
   rw [rootVectorL_eq_extendFree,rootVectorL_eq_extendFree]
   funext e
-  exact extendFree_fibre_map n (fun e v=>adjointEquiv ((ancestorFrame n g 1 e.1)⁻¹) v)
+  exact extendFree_fibre_map n (fun e v=>adjointEquiv ((G 1 e.1)⁻¹) v)
     (fun e=>map_zero _) a e
+
+/-- The ancestor lift is the coarse-gauge specialization of the full frame identity. -/
+lemma rootVectorL_rotate (n : ℕ) (g : Site 4 n → SU2) (a : Tangent n) :
+    rootVectorL n (rotateTangent n (ancestorFrame n g) 0 a)=
+      fieldRotation (doubleIndex n) (ancestorFrame n g 1) (rootVectorL n a) :=
+  rootVectorL_rotate_family n (ancestorFrame n g) a
 
 /-- The entire nonlinear rooted ray transports under the lifted coarse gauge. -/
 lemma rootedChart_gauge_ray (n : ℕ) (g : Site 4 n → SU2) (V : Field n)
@@ -427,7 +433,7 @@ theorem currentRows_norm_gauge {α δ : ℝ} (hα : 0≤α) (hδ : 0≤δ) (n j 
     (referenceLift V) hf (rootVectorL n a)
   have hg : gaugeAct (ancestorFrame n g 1) (referenceLift V)=referenceLift (gaugeAct g V) := by
     exact ancestorFrame_reference n g V 1
-  rw [hg,←rootVectorL_rotate] at hh
+  rw [hg,←rootVectorL_rotate_family n (ancestorFrame n g) a] at hh
   rw [hh]
 
 /-- A noise rotation preserves each individual tangent norm. -/
