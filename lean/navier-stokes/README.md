@@ -509,6 +509,17 @@ invariant high-frequency class. The new payments and local PDE limits
 are analytic with exact algebraic checks, not new Lean theorems or a
 proof of arbitrary-data regularity.
 
+The [second-return calculation](labs/README.md#second-return-branching-and-cancellation-by-shared-parents)
+gives a sharp, phase-uniform branching law for three orthogonal Fourier
+parents, at every frequency and amplitude. Their first nonlinear source
+forces additional outputs on the next return. Equal-strength cyclic
+parents attain the bound. Adding shared third harmonics cancels those
+specific outputs exactly in a fully coupled 3D datum, while other outputs
+remain. Thus independent branch counts cannot supply the missing payment.
+The full pressure and actual local viscous equation are retained; this
+is an analytic source law and counterexample, not an arbitrary-history
+bound or new Lean certification.
+
 The [generated-covariance test](labs/README.md#actual-parent-creation-can-reinforce-the-complete-fine-return)
 rules out a free signed cancellation at the first parent return. A single
 initial heat shell has zero covariance force at every heat age, but actual

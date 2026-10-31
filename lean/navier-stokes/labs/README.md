@@ -99501,3 +99501,168 @@ gain is required.
 ```sh
 python3 lean/navier-stokes/labs/mixed_parent_action.py
 ```
+
+
+## Second-return branching and cancellation by shared parents
+
+The [exact checker](fine_parent_branching.py) retains the full Leray
+source, arbitrary complex transverse polarizations and every output.
+The inequalities and local PDE transfer below are analytic, not newly
+Lean-certified. They test a possible branching mechanism for the unpaid
+high-high history; they do not establish that payment.
+
+### A sharp uniform source law
+
+On the normalized period2pi torus, let U be any real solenoidal field
+supported in the six frequencies +-n e1,+-n e2,+-n e3, n a positive
+integer. Its positive-frequency vectors a_i are arbitrary complex
+transverse vectors; all negative coefficients are their conjugates.
+Set
+
+```
+N(U)=-Psol div(U tensor U), V=N(U), C=DN(U)[V],
+C5=P_(|k|²=5n²)C, E=||U||2².
+Then E ||C5||2² >= ||V||2^4/2.                    (FB1)
+```
+
+This includes zero and degenerate parents. It is a bound on a
+source-acceleration norm, not on energy lost or signed stretching.
+The constant1/2 is attained by the genuinely3D, equal-strength datum
+U=A(cos(ny),cos(nz),cos(nx)), every A>0. For that datum,
+E=3A²/2, ||V||2²=3n²A^4/4, ||C5||2²=3n^4A^6/16.
+
+For a pair i<j with third coordinate h, write
+alpha=a_i[j], beta=a_i[h], gamma=a_j[i], delta=a_j[h] and
+
+```
+S=alpha delta+gamma beta,
+D=-alpha conjugate(delta)+conjugate(gamma)beta,
+Aij=|alpha|²+|gamma|², Bij=|beta|²+|delta|²,
+Xij=|S|²+|D|².
+```
+
+The complete source at n(ei+ej) is -i n S eh and at n(ei-ej) is
+-i n D eh. Actual pressure cancels their in-plane parts. The exact
+repeated-parent coefficients are
+
+```
+C_hat(n(2ei+ej))=-n² alpha S eh,
+C_hat(n(2ei-ej))=+n² alpha D eh,
+C_hat(n(2ej+ei))=-n² gamma S eh,
+C_hat(n(2ej-ei))=-n² gamma conjugate(D) eh.
+```
+
+Together with conjugates these are24 distinct generic outputs. Other
+C outputs in shells1 and3 are retained. The exact square identity
+
+```
+2Aij Bij-Xij
+ =|alpha conjugate(beta)-gamma conjugate(delta)|²
+  +|alpha conjugate(beta)+conjugate(gamma)delta|²>=0
+```
+
+and weighted Cauchy give (sumX)²<=2(sumB)(sumAX). Since
+E=2sumB, ||V||2²=2n²sumX and ||C5||2²=2n^4sumAX, this proves FB1.
+No choice of phases is discarded, and no division by a zero parent
+mass is needed. The checker uses12 independent real parameters.
+
+### The actual viscous evolution and its signs
+
+Let u(t) be the full smooth unforced positive-viscosity local solution
+from U. Exactly
+
+```
+u_t(0)=-nu n² U+V,
+u_tt(0)=nu² n^4 U+nu[Delta V-2n² V]+C.
+```
+
+Every viscous term lies in shell1 or2, so P5 u_tt(0)=C5. Smooth
+local evolution gives
+
+```
+P5 u(t)=t² C5/2+O(t³),
+lim_(t down0) t^-4 ||P5 u(t)||2²
+ =||C5||2²/4>=||N(U)||2^4/(8E), E>0.              (FB2)
+```
+
+This uses actual NS time derivatives and their smooth remainder, not
+an assertion that the evolving flow has only finitely many modes.
+The complete radial return is <U,C>=-||V||2². For enstrophy
+Z(t)=||curlu(t)||2² the same calculation gives
+
+```
+Z''(0)=4nu² n^4 Z(0)+2n²||V||2².                 (FB3)
+```
+
+Branching therefore initially increases enstrophy relative to the
+original heat forecast. It gives no favorable stretching sign.
+Kinetic energy still decreases, with
+E(t)-E exp(-2nu n²t)=-(2nu n²/3)||V||2²t³+O(t^4).
+
+### Extra prepared parents can cancel every selected branch
+
+The support hypothesis in FB1 is essential. Take the actual3D datum
+
+```
+H(s)=cos s-(1/2)cos3s,
+U=A(H(ny),H(nz),H(nx)), A>0.
+H²=5/8-(1/2)cos4s+(1/8)cos6s.
+```
+
+Its fundamental coefficients agree with the equal-parent datum;
+its additional third harmonics share the receiving outputs. The
+absence of the second harmonic in H² gives, with complete pressure,
+
+```
+E=15A²/8, ||N(U)||2²=195n²A^4/64>0,
+P5 DN(U)[N(U)]=0.                               (FB4)
+```
+
+This refutes extending FB1 to arbitrary broader supports with the
+same fixed output shell. All three couplings have matched amplitudes.
+Its complete first source has48
+outputs and its derivative108. Other branches remain: in particular
+||P_(|k|²=45n²)C||2²=243n^4A^6/1024>0.
+
+For every nu>0, its actual P5 u(0), P5 u_t(0) and P5 u_tt(0) all
+vanish too. No later-time closure, large-record reachability or absence
+of all nonlinear generation is claimed. Taking n>=3 puts both examples
+above the fixed K2 input and output boundaries. They still begin at
+their own original vorticity threshold; they do not refute payment of
+the large-record history by a finite full-datum allowance.
+
+### A branch is not a uniform viscous fee
+
+For a fixed smooth dimensionless cyclic datum, actual Euler/NS local
+estimates give a common small interval for viscosity epsilon between0
+and a fixed epsilon0. Under the exact rescaling
+
+```
+u_A,n(x,t)=A v_epsilon(nx,A n t), epsilon=nu n/A,
+S=tau0/(An),
+[E(0)-E(S)]/E(0)
+ =2epsilon int_0^tau0||curlv_epsilon||2²ds/||U||2² ->0
+```
+
+as A grows. Uniform smooth local remainders in FB2 retain a positive
+branch-energy fraction for fixed sufficiently small tau0. Thus the
+branch event has no positive fractional energy fee uniform in that
+Reynolds ratio. The full original resources vary with A. This is an
+analytic family of actual finite episodes, not a fixed-datum infinite
+cascade or a refutation of full-datum payment.
+
+The previous complete mixed-parent reserve still leaves exactly its
+signed LARGE-RECORD HIGH-HIGH-HIGH source. FB1 supplies no critical
+power gain in scale. FB4 shows why competing parent paths and their
+shared phases cannot be summarized by independent branch witnesses.
+A phase-safe all-scale history estimate, including re-entry and the
+actual angular cost, remains necessary.
+
+[Kishimoto--Yoneda](https://arxiv.org/abs/2110.08039), already used in
+the earlier escape-history test, concerns finite support throughout
+an interval. It supplies no uniform history price; that distinction
+and the existing same-datum escape-price obstruction remain in force.
+
+```sh
+python3 lean/navier-stokes/labs/fine_parent_branching.py
+```
