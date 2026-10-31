@@ -106,6 +106,8 @@ import Mettapedia.QuantumTheory.YangMills.WilsonFlatKineticComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonFlatKineticElimination
 import Mettapedia.QuantumTheory.YangMills.WilsonFlatGaussianSources
 import Mettapedia.QuantumTheory.YangMills.WilsonFlatKineticBounds
+import Mettapedia.QuantumTheory.YangMills.WilsonFlatGauge
+import Mettapedia.QuantumTheory.YangMills.SU2FlatGauge
 import Mettapedia.QuantumTheory.YangMills.WilsonHaarSchurResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentKernelResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentWard
