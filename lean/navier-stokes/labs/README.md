@@ -101231,3 +101231,156 @@ its dynamic escape do not establish arbitrary-data regularity.
 ```sh
 python3 lean/navier-stokes/labs/helical_gap_payment.py
 ```
+
+## The complete quintic return without a second-derivative norm
+
+[`quintic_output_bound.py`](quintic_output_bound.py) checks the complete
+twelve-term Fourier formula for Q5 from HCR1. Its bound needs only critical
+mass and enstrophy, across all frequencies and helicities. This sharpens
+the earlier CS2 estimate; it does not pay the arbitrary-data history.
+The function-space and PDE arguments below remain analytic, not newly
+Lean-certified. No new heat correction, independent review or novelty
+claim is made.
+
+### Keep the actual generated output in its heat denominator
+
+Use R3 or the normalized2pi torus in the mean-zero Galilean frame. Retain
+the SAME actual source N=-Pdiv(u tensor u), Lambda=sqrt(-Delta),
+M=||Lambda^.5u||2^2, Z=||Lambda u||2^2 and L=||Lambda^1.5u||2^2.
+The existing functionals are
+
+```text
+P=2<Lambda u,N(u)>, C3=int_0^infinity P(H_su)ds,
+Q4=DC3(u)[N(u)], C4=int_0^infinity Q4(H_su)ds,
+Q5=DC4(u)[N(u)].                                      (QO1)
+```
+
+For solenoidal Fourier inputs a(p),b(q), r=p+q, the full ordered source is
+
+```text
+N(p,a;q,b)=-i(q.a)P_r b=-i(r.a)P_r b,
+|N(p,a;q,b)|<=|r||a||b|.                              (QO2)
+```
+
+Its zero-output value is0. This retains the Leray pressure and uses the
+OUTPUT frequency, even when two large parent frequencies nearly cancel.
+
+An ordered cubic C3 term has denominator
+d3=|k0|^2+|k1|^2+|k2|^2 and numerator
+`2|k0| a0.N(k1,a1;k2,a2)`, with k0+k1+k2=0.
+Its coefficient norm is at most2 times the product of the input norms.
+Q4 inserts N into one of three slots. C4 then divides by the sum d4 of
+the FOUR CURRENT input squared frequencies. Its first source output r
+satisfies |r|^2<=2d4, giving at most `2sqrt(2)/sqrt(d4)` per term.
+
+Q5 differentiates those four slots. The new source output q is itself
+one of the current four heat legs, so |q|^2<=d4. Its output factor cancels
+the remaining denominator. All3*4 terms together have a uniform
+coefficient bound24sqrt(2). A zero intermediate frequency gives zero
+source, not a singular inverse.
+
+The current generated OUTPUT supplies the last heat age. Replacing
+H_sN(u) by N(H_su), and thereby using both original parent ages instead,
+changes Q5. The independent exact replay below detects this error.
+
+### A Fourier majorant with unchanged Sobolev norm
+
+A bounded symbol is not assumed to be Lp bounded. Instead set
+A(k)=|u_hat(k)| and v=FourierInverse(A). For real u this scalar v is real;
+it need not be pointwise positive. Its Sobolev norms equal those of u.
+The nonnegative five-input Fourier convolution gives
+
+```text
+|Q5(u)|<=24sqrt(2) sum_(k1+...+k5=0) product A(kj)
+       =24sqrt(2)int v^5<=24sqrt(2)||v||5^5.
+||v||5<=S_D||Lambda^(9/10)v||2,
+||Lambda^.9u||2<=||Lambda^.5u||2^(1/5)||Lambda u||2^(4/5).
+```
+
+Use consistent Parseval/Fourier normalization in each domain.
+The homogeneous R3 embedding is the standard fractional Sobolev estimate;
+see [Di Nezza--Palatucci--Valdinoci, Theorem 6.5](https://arxiv.org/pdf/1104.4345v3).
+On the torus, periodic Sobolev embedding and the mean-zero gap give its
+homogeneous version. With one fixed domain constant S_D,
+
+```text
+|Q5(u)|<=Cq sqrt(M)Z^2, Cq=24sqrt(2)S_D^5.              (QO3)
+```
+
+For R3, first truncate to symmetric compact Fourier annuli and pass by
+positive convolution monotonicity and Sobolev density. The mixed five-input
+bound follows from Holder, giving a continuous five-linear form on H^.9
+with homogeneous norms. It agrees with the existing heat-resolvent formula
+on the actual smooth fields. No spectral support, direction, sign,
+perturbative reference or unknown future norm is assumed in QO3.
+
+### The entire completion still leaves a critical time price
+
+Keep the original completed stock and its exact physical equation:
+
+```text
+J=M+C3/nu+C4/nu^2+Dstar M^2/nu^2>=3M/4,
+J'+nuL=(Q5+2Dstar MP)/nu^2-nuL-4Dstar ML/nu.            (QO4)
+```
+
+Use the existing fixed bound |P|<=cP Z sqrt(L) and Z^2<=ML.
+Young retains the completion's negative ML term. QO3 is absorbed by
+nuL/2 when M<=nu^2/(2Cq)^(2/3); for the other range use J>=3M/4.
+With
+
+```text
+Cstar=(4/3)2^(1/3)Cq^(4/3)+(2/3)Dstar cP^2,
+J'+(3/2)nuL+2Dstar ML/nu <= (Cstar/nu^3)Z^2J.          (QO5)
+```
+
+The M=0 case is the zero mean-free velocity. For any original fixed
+kappa>0, weight=exp(kappa E/(2nu)), E'=-2nuZ and R=weight J give
+
+```text
+R'+(3/2)nu weight L+2Dstar weight ML/nu
+       <=[(Cstar/nu^3)Z-kappa]Z R.                    (QO6)
+```
+
+Thus the extra D2/L dependence in CS3 is not required by this alternative
+bound. Its old sufficient payment remains valid. QO6 pays when
+Z<=nu^3 kappa/Cstar; this is not an invariant-sector assertion. No
+unverified numerical comparison with the earlier2^36 constant is used.
+
+An ORIGINAL finite bound G on integral Z^2, uniformly for every same-datum
+prefix, would give `J(t)+(3/2)nu integral L<=J0 exp(Cstar G/nu^3)` and
+reach the existing continuation consumers. G is unpaid: kinetic energy
+controls integral Z, not integral Z^2. Assuming the latter is a critical
+vorticity criterion, not a proof of the required original-data bound.
+
+### Full replay and the averaging limitation
+
+The real eight-mode rank-three datum is
+
+```text
+u=(cos y+cos(x+y)+sin z,
+   sin x-cos(x+y)+2sin z,
+   sin x+2cos y+3cos(x+y)).
+```
+
+Its complete source and actual positive-viscosity tangent retain24
+pressure modes. Direct summation over600 ordered five-leaf tuples and all
+twelve insertion positions matches the earlier graded derivative exactly:
+`Q5=-15713/7680-sqrt(3)/8-119sqrt(5)/2560+1703sqrt(2)/768`.
+The wrong parent-age replacement gives a different value. Separate exact
+symbol probes reach parent frequencies2^40, retain zero intermediate modes
+and verify the squared coefficient bound8 for each insertion term.
+These are spatial/tangent checks, not an accumulated-history payment.
+
+The proof uses output divergence, positive heat rates and Sobolev norms.
+On R3 these bounds survive the bounded rotations/dilations and zero-order
+multiplier averages of [Tao's Definition 1.3](https://arxiv.org/html/1402.0290v3),
+with larger constants controlled by its stated multiplier moments.
+Accordingly QO3 is not the missing NS-specific geometric gain and does
+not exclude averaged blowup. Under whole-space NS scaling, M is invariant,
+Z scales by lambda and Q5 by lambda^2; the new estimate remains critical.
+The distinct angular reserve and its exact unpaid complement are unchanged.
+Arbitrary-data regularity remains open.
+
+```sh
+python3 lean/navier-stokes/labs/quintic_output_bound.py
+```

@@ -537,6 +537,17 @@ the bin is assumed invariant. Mixed signs, separated frequencies and
 the remaining output branches retain their full physical source; their
 arbitrary-data history price remains open. No new Lean result is claimed.
 
+The [complete quintic estimate](labs/README.md#the-complete-quintic-return-without-a-second-derivative-norm)
+sharpens the separate critical heat-resolvent route across all frequencies.
+Its full fifth-order return is bounded by `C sqrt(M) Z^2`, with critical
+mass `M=||Lambda^(1/2)u||2^2` and enstrophy `Z=||curlu||2^2`.
+No additional second-derivative norm or frequency sector is needed for
+that bound. The complete coercive reserve still requires an original-data
+price for `integral Z^2`, or a smaller signed history estimate. The bound
+also survives the standard averaging filter, so it is not the missing
+geometric gain. It is analytic with exact checks; the angular reserve
+and its unpaid complement remain distinct and unchanged.
+
 The [threshold-sensitivity payment](labs/README.md#uniform-threshold-sensitivity-and-original-reference-induction)
 bounds `-b partial_b Vact` by `480(E Z)^(1/3)/nu`, uniformly in the
 fixed positive threshold on both domains. Its nonnegative Bellman value
