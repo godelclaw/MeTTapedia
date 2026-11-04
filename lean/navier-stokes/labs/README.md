@@ -102562,3 +102562,196 @@ That critical original-data payment on both domains remains open.
 ```sh
 python3 lean/navier-stokes/labs/real_cascade_feedback.py
 ```
+
+## A moving-profile reserve and its sampling-density response
+
+The [exact checker](rotating_head_reserve.py) tests a reserve suggested by
+the weighted head-pressure method of
+[Pineau--Vicol, revised August 6](https://arxiv.org/html/2607.09619v2).
+Their Section 7.3 retains the evolving profile. Their regularity results
+assume Type I bounds and additional geometric, pressure or temporal
+hypotheses. Those hypotheses are not derived for arbitrary data here.
+The calculation below is analytic, with exact finite checks; it is not
+a new Lean theorem or a full audit of that paper.
+
+Fix a prescribed horizon `H>0`, an actual unforced smooth prefix with
+`t<H`, and set
+
+```text
+r=sqrt(H-t), s=log(H/(H-t)), a=1/2,
+R_s=R O(s), R in SO(3), O skew,
+x=r R y, V=r R^T u(t,x), P=r²p(t,x).
+```
+
+The observer may rotate at changing speed about changing axes. These are
+observations of the same fluid, not a new unforced solution on a fixed
+torus. A periodic flow is lifted only to make weighted observations on
+the Euclidean cover; no finite whole-space energy of that lift is assumed.
+The exact equation is
+
+```text
+V_s-nu Delta V+(V+a y-Oy).grad V+(a I+O)V+grad P=F,
+div V=0.
+```
+
+Actual unforced NS has `F=0`. A physical force or averaged residual must
+retain its transformed `F`. Let
+
+```text
+b=V+a y, Q=P+|V|²/2+a y.V,
+L=partial_s-nu Delta+(b-Oy).grad,
+D_sP=P_s-(Oy).grad P,
+C_sV=V_s+O V-(Oy).grad V.
+```
+
+Direct calculation, valid for arbitrary smooth `O(s)`, gives
+
+```text
+LQ = D_sP-nu|curl V|²+b.F-nu div F,
+(-nu Delta+b.grad)Q+nu|curl V|²
+   =-b.C_sV+b.F-nu div F.
+```
+
+Observer rotation cancels covariantly. Freezing the profile does not
+erase genuine rotating-pressure history: if `P_s=0`, the term
+`-(Oy).grad P` may remain. Pure coordinate rotation creates no extra
+physical bill. No rotation-rate derivative has been discarded.
+
+The direct nonnegative candidate `Q_+²` retains
+
+```text
+L(Q_+²)=2Q_+[D_sP-nu|curl V|²]-2nu|grad Q_+|²
+```
+
+in the unforced case. Its source need not be nonpositive. The exact,
+mean-zero, globally smooth periodic solution
+
+```text
+u=e^-t(-64sin y,64sin x+128cos x,0),
+p=-64e^-2t cos y(64cos x-128sin x), nu=1,
+```
+
+has, at `H=1/64,s=0,y=0`,
+
+```text
+Q=64, D_sP=66, nu|curl V|²=4, |grad Q|²=1088,
+L(Q_+²)=5760>0.
+```
+
+Adding `(cos z,0,sin x)` to its initial datum gives a full three-dimensional
+actual local NS history. Its complete canonical pressure derivative gives
+`L(Q_+²)=1464391677/262144>0` at the same observation. Strict rational
+margins persist on a positive interval and open patch. No finite Fourier
+closure, existence of the perturbed flow through `H`, or finite-energy
+whole-space transfer is asserted. These tests reject a universal local
+subsolution claim, not a finite original allowance or regularity.
+
+There is a repair that retains the sampling response. Given a compatible
+differentiable normalized stationary density with sufficient decay, let
+
+```text
+nu Delta rho+div[(V+a y)rho]=0, rho>0, int rho=1,
+j=rho(V+a y)+nu grad rho, div j=0.
+```
+
+This density belongs to the **frozen auxiliary sampler** with drift
+`-(V+a y)` and diffusivity `nu`. It is not a passive density evolving
+under the physical NS clock. Its existence on supplied smooth profiles
+does not provide uniform future response or comparison constants.
+The differentiability, decay and integration hypotheses remain explicit.
+
+Stationary testing by `log rho` and `|y|²` gives
+
+```text
+int rho|grad log rho|²=3a/nu,
+int rho y.(V+a y)=3nu.
+```
+
+Consequently the current-energy candidate is genuinely nonnegative:
+
+```text
+J=(1/2)int |j|²/rho
+ =(1/2)int rho|V+a y|²-3a nu/2 >=0,
+0<=J<=(1/2)int rho|V|²,
+J(0)<=H||u0||infinity²/2.
+```
+
+For the upper bound, write `M2=int rho|y|²`; Cauchy and the Fisher identity
+give `M2>=3nu/a`. The second-moment identity then yields
+`J=(1/2)int rho|V|²+3a nu/2-a²M2/2`. This fixes a finite initial amount
+from the full original datum and prescribed horizon, without future norms.
+
+The density also has a nonsharp universal upper bound. Stationary `Lp`
+testing and the fixed whole-space Sobolev constant `C_S` give
+
+```text
+int|grad rho^(p/2)|²=(3ap/(4nu))int rho^p,
+||rho||infinity<=3^(3/4)[3a C_S/(4nu)]^(3/2).
+```
+
+Moser iteration uses `p=3^k`; the exponent sums are `3/2` and `3/4`.
+These are generic incompressible-sampler facts, not a new critical NS
+gain. An upper density bound does not supply a lower observation bound.
+
+The complete actual-history balance is
+
+```text
+J'+nu Z_rho=W_rho+int j.F,
+Z_rho=int rho|curl V|²,
+W_rho=(1/2)int [rho_s-(Oy).grad rho]|V+a y|².
+```
+
+It follows by testing the elliptic head identity with the same stationary
+density and differentiating `J`. All actual pressure is retained through
+its exact equation and the density response. Pure observer rotation
+cancels when `rho` and `V` are transformed together. Actual forcing keeps
+its full current work. Stationarity does **not** imply `rho_s=0`.
+
+One original finite signed-prefix cap `B_rho` on `int W_rho` would make
+`B_rho-int W_rho` a nonnegative remaining bank and pay `nu int Z_rho`.
+Composition must retain the same current, density and previous expenditure.
+Such a cap is open. Moreover, this weighted enstrophy must still be compared
+with a genuine continuation criterion; general histories have no supplied
+uniform lower density bound or coverage. The positive-head test does not
+prove that this repaired current reserve increases or decreases.
+
+There is an exact zero-stock safeguard. Since `curl(j/rho)=curl V`,
+`J=0` and positive `rho` imply zero physical vorticity everywhere. Under
+the stated bounded decay or periodicity conditions, the velocity is zero
+or constant; forward NS uniqueness preserves that class. Exact zero cannot
+hide a vortical parent. This supplies no quantitative estimate near zero.
+
+With the stated differentiation hypotheses, constant stationary Fisher
+also gives `W_rho=(1/2)int [D_s rho]|j/rho|²`. This retains the full signed
+response; no bound on its future integral is inferred.
+
+The repair therefore supplies an explicit candidate and full defect law,
+not an arbitrary-data payment. Density response and physical observability
+are separate unpaid obligations. Neither is equated with the existing
+angular remainder or forward deformation budget.
+
+The response has a concrete equation. Write
+`L0=-nu Delta+(V+a y).grad`, and take its Lebesgue adjoint `L0*`.
+Differentiating the stationary density with the same rotation connection
+gives
+
+```text
+L0*[rho_s-(Oy).grad rho]=div(rho C_sV).
+```
+
+If the centered Poisson corrector exists with the required decay,
+`L0 h=|V+a y|²/2-int rho|V+a y|²/2`, then
+`W_rho=-int rho C_sV.grad h`. Here `C_sV` is the full actual NS
+generator, including pressure and all parents. No original gradient or
+mixing bound for this corrector is supplied.
+
+There is also an identified sampling control: `c=j/rho` changes the
+frozen drift `-(V+a y)` to the reversible drift `nu grad log rho`, with
+the same invariant density. Its quadratic cost rate is
+`int rho|c|²/(4nu)=J/(2nu)`. This modifies the auxiliary sampler, not
+the fluid. It neither identifies NS with an action-minimizing bridge nor
+pays the actual density-response history.
+
+```sh
+python3 lean/navier-stokes/labs/rotating_head_reserve.py
+```

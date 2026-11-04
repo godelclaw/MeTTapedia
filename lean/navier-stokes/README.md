@@ -1588,6 +1588,16 @@ still grows. The known complex singularity is therefore not a ready-made
 real counterexample, and energy-safe return alone is not a critical
 payment. These are analytic conclusions with exact source checks.
 
+The [moving sampling-density reserve](labs/README.md#a-moving-profile-reserve-and-its-sampling-density-response)
+retains arbitrary observer rotation and actual pressure evolution.
+Its current energy is nonnegative and has an explicit original-data
+initial cap. The full balance dissipates weighted vorticity and retains
+a signed density-response term. Paying that response and ensuring the
+weight observes a continuation quantity are separate open obligations.
+Exact unforced viscous tests also reject free monotonicity of the simpler
+positive-head square, with its complete diffusion retained. The sampler
+calculus and PDE transfer are analytic; no new global bound is claimed.
+
 ### The paid angular bank is not a uniform critical allowance
 
 The [fixed-energy test](labs/compact_euler_bank_obstruction.py) uses a
