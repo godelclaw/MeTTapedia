@@ -129,6 +129,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonHaarTraceMoments
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentHessianRemainder
 import Mettapedia.QuantumTheory.YangMills.WilsonCurvedCorrectionMoments
 import Mettapedia.QuantumTheory.YangMills.WilsonCurvedHistoryHessian
+import Mettapedia.QuantumTheory.YangMills.WilsonCoherentHistory
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentSourceGeometry
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalJets
 import Mettapedia.QuantumTheory.YangMills.WilsonBadCorrectionEnvelope
