@@ -1577,6 +1577,17 @@ signed nonlinear correction, whose original-data bound remains open.
 These analytic identities and exact checks do not establish the delayed
 comparison hypotheses or an arbitrary-data continuation budget.
 
+The [real-cascade feedback test](labs/README.md#complex-cascades-and-the-real-return-of-their-parents)
+imports Li--Sinai's unforced complex blowup with its physical limitation.
+Its divergent positive L2 norm excludes unchanged insertion as a fixed
+orthogonally observed component of finite-energy real unforced fluid.
+Restoring conjugates introduces genuine parent feedback and additional
+motion. The existing three-dimensional fixture shows that this return
+cancels kinetic-energy production exactly while its critical H1/2 norm
+still grows. The known complex singularity is therefore not a ready-made
+real counterexample, and energy-safe return alone is not a critical
+payment. These are analytic conclusions with exact source checks.
+
 ### The paid angular bank is not a uniform critical allowance
 
 The [fixed-energy test](labs/compact_euler_bank_obstruction.py) uses a

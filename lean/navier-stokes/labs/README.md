@@ -102422,3 +102422,143 @@ the main arbitrary-data renewal estimate on both domains.
 ```sh
 python3 lean/navier-stokes/labs/time_graph_flux.py
 ```
+
+## Complex cascades and the real return of their parents
+
+The [exact checker](real_cascade_feedback.py) tests how conjugate parents
+change a proposed one-sided cascade. It reuses the full three-dimensional
+datum and critical-growth formula from
+[the coherent-family audit](coherent_family_audit.py); those are not new
+examples. The additional source, pressure and energy identities below
+are exact finite checks. Local PDE persistence and the embedding argument
+are analytic, self-reviewed and not newly Lean-certified.
+
+[Li--Sinai](https://ems.press/content/serial-article-files/31623)
+construct finite-time singularities of **unforced complex-valued** 3D NS.
+Their final published construction has one-sided compact Fourier initial
+support and divergent positive L2 energy. Sections 1, 7 and 10 specify
+these features. The physical-space velocity is not real. No blowup rate
+or full independent audit of their construction is imported here.
+
+Let `N(v,w)=-P[(v.grad)w]`, `N(v)=N(v,v)`, with the actual Leray projection
+and pressure. For a complex solution `Z=v+i w`, its real fields obey
+
+```text
+v_t = nu Delta v + N(v)-N(w),
+w_t = nu Delta w + N(v,w)+N(w,v).
+```
+
+For `Ev=||v||2²`, `Ew=||w||2²`, and
+`T=int w_i w_j partial_j v_i`, integration by parts gives
+
+```text
+Ev' = -2nu||grad v||2² - 2T,
+Ew' = -2nu||grad w||2² - 2T.
+```
+
+Both components can receive the same nonlinear work. The complex
+bilinear cancellation controls the indefinite difference `Ev-Ew`, not
+the positive Hermitian energy `Ev+Ew`. The imaginary field is therefore
+not automatically a physical hidden component paying the opposite bill.
+
+If `Z` has Fourier support in a strict half-space, set `U*=Z+bar Z`.
+Conjugation reflects frequencies as well as conjugating coefficients.
+The unchanged realification satisfies
+
+```text
+U*_t = nu Delta U* + N(U*) + F,
+F = -[N(Z,bar Z)+N(bar Z,Z)].
+```
+
+The full canonical pressure includes all mixed terms. Thus taking the
+realification does not generally give an unforced real solution.
+
+There is also a direct energy obstruction. For any real unforced prefix
+`U` and any spectral set `C` disjoint from `-C`, orthogonality and reality
+give
+
+```text
+2||P_C U(t)||2² <= ||U(t)||2² <= ||U0||2².
+```
+
+Additional hidden modes cannot evade this bound. Hence an unchanged
+one-sided component with divergent L2 norm cannot be inserted through
+that fixed observation into a finite-energy real unforced flow. The
+Li--Sinai terminal profile has infinite L2 norm; local finiteness of its
+one-sided Fourier series and Fatou also give unbounded preterminal norms.
+A fixed NS rescaling does not remove that divergence.
+
+This is an elementary obstruction for that construction. It does not
+exclude a changing profile, a time-dependent rescaling or a nonlinear
+observer, each of which requires its own evolution defect. In particular,
+it does **not** exclude the imported finite-energy forced construction or
+a different real singularity with bounded kinetic energy.
+
+The return can be measured on the previously studied actual datum
+
+```text
+U0=M(sin(ny),cos(nz),cos(nx)-cos(n(x+y))),
+M>0, nu>0, n integer>=1,
+z0=P_+U0,  P_+: k1+k2+k3>0,
+M0=N(U0)-N(z0)-N(bar z0).
+```
+
+On the normalized period-2pi torus, the complete source gives
+
+```text
+||U0||2²=2M², ||z0||2²=M²,
+2Re<z0,N(z0)>       =  nM³/4,
+2Re<z0,P_+M0>       = -nM³/4,
+2<U0,N(U0)>         =  0,
+2<U0,-M0>           =  nM³/2.
+```
+
+The missing conjugate return cancels the isolated component's nonlinear
+energy production exactly. The unchanged complex realification would
+instead require positive direct forcing work. Including viscosity,
+
+```text
+d||Z||2²/dt at0 = nM³/4-(5/2)nu n²M²,
+d||U||2²/dt at0 = -5nu n²M².
+```
+
+The first is positive for `M>10nu n`; actual real kinetic energy decreases.
+Both are actual local smooth PDE histories, not evolutions of truncated
+Fourier systems. The real solution generates every full NS output.
+
+There is an additional parent to retain. Write the actual real flow
+`U=z+bar z+c`, where `c=P_0 U` and `P_0` selects `k1+k2+k3=0`. Exactly,
+
+```text
+z_t=nu Delta z+N(z)
+    +P_+[N(z,bar z)+N(bar z,z)+N(z,c)+N(c,z)],
+c_t=nu Delta c+P_0[N(z,bar z)+N(bar z,z)+N(c)].
+```
+
+Initially `c=0`, but `||P_0 M0||2²=3n²M^4/8>0`: six nonconstant
+neutral-carrier modes are generated. This is a directional average on
+the torus, not necessarily a constant spatial mean. The mixed source has
+ten modes and its pressure two. Their common phases and later returns
+cannot be reset between segments. On the whole space the frequency
+boundary plane has measure zero; no L2 atom on that plane is inferred.
+
+Energy-safe return does not force critical monotonicity. The existing
+full-NS critical norm rate remains
+
+```text
+d||Lambda^(1/2)U||2²/dt at0
+ = n²M³(sqrt(2)-1)/2 - nu n³M²(3+2sqrt(2)) >0
+   whenever M>=32nu n.
+```
+
+Continuity yields a genuine positive interval with that sign, despite
+the exact energy cancellation. The fixture begins at its own datum; no
+large-record event, infinite renewal or failure of a full-datum allowance
+is inferred. Nor is a sign of the angular remainder inferred from this
+different observation. A surviving history price must control repeated
+scale-weighted transfer, including reflected and generated parents.
+That critical original-data payment on both domains remains open.
+
+```sh
+python3 lean/navier-stokes/labs/real_cascade_feedback.py
+```
