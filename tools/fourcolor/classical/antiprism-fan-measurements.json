@@ -1,0 +1,193 @@
+{
+  "status": "Lean-checked joint reduction and supplied unbounded minimum-five family",
+  "date": "2026-11-04",
+  "scope": {
+    "joint_law": "Any finite independent collection of actual degree-five/six sites satisfying the exact shared parity equation constructs one connected loopless Eulerian triangular sphere. It retains precisely the undeleted vertices and their original edges, and loses six actual darts per selected centre.",
+    "supply": "Every even capped antiprism of rim length 2k+6 supplies k+3 sites by alternating top-ring index parity. The output has 18k+54 darts.",
+    "intrinsic_progress": "These graphs have minimum degree five and no clique separator of size at most three. They are outside the prior Eulerian-piece class. Maximal atoms may now be small, Eulerian spheres, or even capped antiprisms; the complete intrinsic assembly reconstructs four-colourings.",
+    "remaining": [
+      "Universal selection for indecomposable minimum-five spheres is open.",
+      "Odd capped-antiprism and long-cylinder supply are not part of this checked milestone.",
+      "Pentagonal-only universal supply fails on separated degree-five defects; admitting degree-six sites has a proved joint operation but no universal supply theorem."
+    ],
+    "configuration_removals": 0
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32
+  },
+  "audit": {
+    "module": "MettapediaFourColor.AntiprismFanAudit",
+    "roots": 25,
+    "dependency_declarations": 11742,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical repair certificates",
+      "discharging",
+      "minimal-counterexample assumptions"
+    ]
+  },
+  "validation": {
+    "fresh_leaf_modules": 16,
+    "source_bytes": 69304,
+    "frontend_wall_seconds": 69.892,
+    "fresh_replay": {
+      "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+      "compiler_options": [
+        "-Dpp.unicode.fun=true",
+        "-DautoImplicit=false",
+        "-DrelaxedAutoImplicit=false",
+        "-Dweak.linter.mathlibStandardSet=true",
+        "-DmaxSynthPendingDepth=3"
+      ],
+      "native_code_generation": false,
+      "completed": true,
+      "modules": [
+        {
+          "module": "MettapediaFourColor.FanHoleSeparation",
+          "source_sha256": "8722f631425f627bb7cb054557e4accd2ef7f4dbb36bab0d7afcc98a5f62824f",
+          "exit_code": 0,
+          "frontend_wall_seconds": 3.316,
+          "olean_bytes": 109528,
+          "olean_sha256": "85a6896cfcb40965a6795c4e1a38af2423fba0261e4c98ad93aedafbb5a75bf4"
+        },
+        {
+          "module": "MettapediaFourColor.FanHoleSite",
+          "source_sha256": "39a0ac840f72cc5c9fbebbf3e71b8949127d8e8099631e975d55bbba5b5d9e19",
+          "exit_code": 0,
+          "frontend_wall_seconds": 3.462,
+          "olean_bytes": 290720,
+          "olean_sha256": "08f6047ee28783614071945caefa5603c457774ff39adb9b87591efbfb251ba9"
+        },
+        {
+          "module": "MettapediaFourColor.FanHoleBatchStep",
+          "source_sha256": "f86a05596d04778c8cb66c504bfc7dc1a6806fc14ccba07c6a6bbc48073114f4",
+          "exit_code": 0,
+          "frontend_wall_seconds": 3.525,
+          "olean_bytes": 282992,
+          "olean_sha256": "25e5e3833b84e7b8a53babfd3b1a0d7245874883e1bcf6cfc49760b334e49a1e"
+        },
+        {
+          "module": "MettapediaFourColor.FanHoleBatchColouring",
+          "source_sha256": "e3660c8ea138442419dfb4528411d650b3242a7da59cc0ab8f739eecebd69ee1",
+          "exit_code": 0,
+          "frontend_wall_seconds": 3.511,
+          "olean_bytes": 215632,
+          "olean_sha256": "5a4cffed44bb161a7597d8b5517cd5fcfb9ea0affc2bd2f59007405dd6b86f58"
+        },
+        {
+          "module": "MettapediaFourColor.FanHoleBatchOutput",
+          "source_sha256": "4d96076434f4c9ef3f4956a1f2a709cd326ba9254b5b6e4ce694d81c1027b103",
+          "exit_code": 0,
+          "frontend_wall_seconds": 3.822,
+          "olean_bytes": 742488,
+          "olean_sha256": "e5d34d86c395711cf4fb55d506d84c7b848696e484f0f8a4c51ab8d94961372e"
+        },
+        {
+          "module": "MettapediaFourColor.AntiprismDarts",
+          "source_sha256": "23cdd4335bd812fde6d1af5d3233099147229a33c028b37efe9e785a68bcc4f7",
+          "exit_code": 0,
+          "frontend_wall_seconds": 6.096,
+          "olean_bytes": 2623704,
+          "olean_sha256": "556ddad09ebfd8d916405f154154588032ab6fde6e2c2d456f936ab3a1fed022"
+        },
+        {
+          "module": "MettapediaFourColor.AntiprismSphere",
+          "source_sha256": "c52918826da069c58756ea68c74b2b4b2c9f5fb3cd010f46e1de70b4fcc7a1cd",
+          "exit_code": 0,
+          "frontend_wall_seconds": 4.943,
+          "olean_bytes": 2010896,
+          "olean_sha256": "d39cffe09b3e210244da0ebe5156d426d58b5cce34ca980d3106caaafb69a5fb"
+        },
+        {
+          "module": "MettapediaFourColor.AntiprismDegrees",
+          "source_sha256": "cea97b62b8be9599d9f51ea3e93eb10ba882b9a6ec604b54a1ad69132a65b015",
+          "exit_code": 0,
+          "frontend_wall_seconds": 7.018,
+          "olean_bytes": 1812688,
+          "olean_sha256": "e8e0962d1f253dbdb5b5b14858c48b5b4e90e0e6bf72a33d4a4207d9320442d0"
+        },
+        {
+          "module": "MettapediaFourColor.AntiprismSites",
+          "source_sha256": "5fc3a63ae818b3d742e0ade72e7868e52cd3e4c4f724092d473e24e32a0dcd69",
+          "exit_code": 0,
+          "frontend_wall_seconds": 3.582,
+          "olean_bytes": 224896,
+          "olean_sha256": "08fc605e1f3ccfaba099e8f547347a380924e549c26c708b76561d91c607a981"
+        },
+        {
+          "module": "MettapediaFourColor.AntiprismAdjacency",
+          "source_sha256": "ead082cd1c643150f244fda079a4521607a5b5c6540bad5d791e093fa31914a7",
+          "exit_code": 0,
+          "frontend_wall_seconds": 3.506,
+          "olean_bytes": 658320,
+          "olean_sha256": "71f72fe397b67c7c18928ca3a1607600d0b366d677b90ceba8451636ade7e459"
+        },
+        {
+          "module": "MettapediaFourColor.AntiprismAlternatingSelection",
+          "source_sha256": "a4433a5f8c1b25a820c6fbe6666ef093e52fd1e6b052dbef7fa4fd38b13ab96c",
+          "exit_code": 0,
+          "frontend_wall_seconds": 3.406,
+          "olean_bytes": 223768,
+          "olean_sha256": "5cb77a48806ebebbc5512f1aa2b1ffa551d425b92a52d977912d4f285f938e68"
+        },
+        {
+          "module": "MettapediaFourColor.FiniteAntiprism",
+          "source_sha256": "cbd45302948269cc7c6ed3bef2e6cd1ef26640ae3b3c4f451b6b405be108b6c9",
+          "exit_code": 0,
+          "frontend_wall_seconds": 3.49,
+          "olean_bytes": 368264,
+          "olean_sha256": "69c1c91c58a9fedf700f8aa0b216e2a9a83145d31b84506185de5fa111118d54"
+        },
+        {
+          "module": "MettapediaFourColor.AntiprismIntrinsic",
+          "source_sha256": "297f8291cf925c1fc0c50c33ffef19b321f6a99dc8acffbfa82dff206232bf05",
+          "exit_code": 0,
+          "frontend_wall_seconds": 3.614,
+          "olean_bytes": 190248,
+          "olean_sha256": "b6223e83a3d3a5abe8183d3d89da7595ba8d2cc35766e9d2e463d843d1e16447"
+        },
+        {
+          "module": "MettapediaFourColor.AntiprismReductionSize",
+          "source_sha256": "779e6fa9fec75cacb4d390b5a8d092d884ebffb1ecf142d83c688e30f0e63497",
+          "exit_code": 0,
+          "frontend_wall_seconds": 3.589,
+          "olean_bytes": 219136,
+          "olean_sha256": "18120e8e924670376af7f7eac9ca8680f69e00d9122d30cf580cf1435e6f5723"
+        },
+        {
+          "module": "MettapediaFourColor.IntrinsicFanAssembly",
+          "source_sha256": "2bb2e363cedd177a1c66d6d54f579c24740d2b7121ea9193dab63e0f84a363ef",
+          "exit_code": 0,
+          "frontend_wall_seconds": 3.42,
+          "olean_bytes": 161976,
+          "olean_sha256": "9864cc62379a44ae60ec2370399a1febaaba678332571b31b96d6ae3749269d7"
+        },
+        {
+          "module": "MettapediaFourColor.AntiprismFanAudit",
+          "source_sha256": "cd54d0f90af132268971636feab05015d8de3fc7001c541b144c68461ef5c5fe",
+          "exit_code": 0,
+          "frontend_wall_seconds": 9.592,
+          "olean_bytes": 4296,
+          "olean_sha256": "28384c1c5b4d62e8f0136487cd4ee1e1af9f0ae8e018a8ea382783ef75b7a9e3"
+        }
+      ]
+    },
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "exit_code": 0,
+      "jobs": 11747,
+      "kind": "cached regression replay",
+      "completed_utc": "2026-11-04T15:49:07Z"
+    }
+  }
+}
