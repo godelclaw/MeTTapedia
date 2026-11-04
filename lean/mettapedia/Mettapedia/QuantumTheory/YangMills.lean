@@ -144,6 +144,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCurvatureSource
 import Mettapedia.QuantumTheory.YangMills.WilsonCurvatureTransport
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalCurvatureSource
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelOutputResponse
+import Mettapedia.QuantumTheory.YangMills.WilsonKernelBirthResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonCovariantCommutator
 import Mettapedia.QuantumTheory.YangMills.WilsonKineticBounds
 import Mettapedia.QuantumTheory.YangMills.WilsonCovariantFourierProduct
