@@ -4706,6 +4706,16 @@ a volume check and a U(1) control with its own Haar measure and normalizer
 are recorded. The two-level SU(2) signed correction is statistically unresolved. Finite sampling and observed
 importance-weight ESS supply no uniform reserve or rare-field bound.
 
+The [curved-background diagnostic](../../../../../tools/yang-mills/curved_current_reserve.py)
+retains noncommuting thermal profiles, selected rooted-coordinate contacts,
+all finer Haar variables and the full centered score variance. Its
+[checks and samples](../../../../../tools/yang-mills/curved_current_reserve_results.json)
+include independent seeds and a direct partition finite-difference check.
+The sampled high-coupling Hessians are positive; a zero-mean shortcut would
+produce a false negative. The depth-two lower-coupling sample has ESS near
+one and is inconclusive. Curvature-linear contacts, unsampled tails and the
+uniform actual generated-law comparison remain explicit obligations.
+
 [WilsonCurrentKernelResponse.lean](WilsonCurrentKernelResponse.lean)
 pays the flat current normalizer contact by physical curvature:
 `0 <= N_s'' <= 16384*curvatureJet` for every `s >= 0`. For

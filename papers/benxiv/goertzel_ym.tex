@@ -6088,6 +6088,56 @@ Observed importance-weight ESS and finite sampling give no rare-field,
 volume-uniform or depth-uniform bound. The full current-law source and
 positive signed-reserve obligations remain open.
 
+\paragraph{Curved retained fields.}
+A complementary
+\href{https://github.com/godelclaw/MeTTapedia/blob/af2c92f96a7669473e3d00da43e0cb42611e0ff2/tools/yang-mills/curved_current_reserve.py}{diagnostic}
+with
+\href{https://github.com/godelclaw/MeTTapedia/blob/af2c92f96a7669473e3d00da43e0cb42611e0ff2/tools/yang-mills/curved_current_reserve_results.json}{recorded samples}
+uses $L=3$ and two noncommuting retained profiles:
+$V_1(x)=\exp(\mathrm k\sin(2\pi x_0/3+0.37)/\sqrt\beta)$ and
+$V_2(x)=\exp(\mathrm j\cos(2\pi x_3/3+0.37)/\sqrt\beta)$;
+the other links are the identity. The proposal mean is the coupled Gaussian
+response, displaced by one selected minimizing lift in thermal units.
+Selected rooted coordinates follow
+$\exp(b+tA)\operatorname{referenceLift}(V)$ with their actual Haar contact.
+Every complementary Haar coordinate, finer history and kernel normalizer
+remains in the importance weight. The measured quantity is
+\[
+ \frac{\beta h_{\rm Schur}+\widehat{\mathbb E}r_2
+       -\widehat{\operatorname{Var}}(g_m')+h_{\rm Haar}(b)}
+      {\beta\|A\|_2^2}.
+\]
+The variance is centered; no zero-mean symmetry is imposed at curved or
+displaced data. A deterministic Gaussian score is subtracted only for
+numerical stability.
+\begin{center}\small
+\begin{tabular}{rrrrrr}
+\toprule
+$J$ & $\beta$ & Pairs & Reference & Hessian estimate $\pm\mathrm{SE}$ & ESS\\
+\midrule
+1 & $10^6$ & 256 & 2.410161 & $2.410222\pm0.000004$ & 255.8\\
+2 & $10^6$ & 128 & 1.296349 & $1.296469\pm0.000099$ & 111.5\\
+2 & $10^8$ & 64 & 1.296349 & $1.296354\pm0.000001$ & 64.0\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first two rows pool independent seeds. Replacing the centered variance
+by the raw score square instead gives approximately $-9.206$ and $-2.074$:
+that shortcut creates a false negative. At $J=2,\beta=10^4$, observed ESS
+is only $1.12$ out of $64$ pairs, so that estimate is inconclusive.
+An independent
+\href{https://github.com/godelclaw/MeTTapedia/blob/af2c92f96a7669473e3d00da43e0cb42611e0ff2/tools/yang-mills/curved_current_reserve_checks.py}{partition finite-difference check}
+agrees with the normalized score--covariance formula within
+$4.7\cdot10^{-8}$ on its test. Zero-background jets agree with the preceding
+implementation; coordinate and Haar derivatives also pass 65-digit checks.
+A separate zero-noise contact probe, with the retained profile reversed,
+is consistent with a sign-changing $O(p\sqrt\beta)$ contact. It is not an
+averaged Hessian and does not justify deleting the curvature-linear term.
+These finite tests neither pay unsampled tails nor establish a
+volume- or depth-uniform reserve. The actual generated-law comparison,
+source-dependent means and minima, local partition ratios and connected
+bad-region interfaces remain open.
+
 \paragraph{Current-step kernel contact and local bad dispersion.}
 \ymlean{WilsonCurrentKernelResponse} pays one part of this error without
 carrying the mass of every finer history shift. Define the actual
