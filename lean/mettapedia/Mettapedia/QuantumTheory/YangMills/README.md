@@ -5048,8 +5048,22 @@ second variation of the integer-path energy along `exp(t*A)*B` is exactly
 unchanged short-path reference plus its signed winding correction. Real-even
 Fourier coefficients, counting Parseval, all resonances and the full
 neutral/charged real Schur decomposition retain all colors and zero modes.
-The gauge is fixed before differentiation. The supported-interaction and
-ordered-Lie dictionary, including repeated-link contacts, remains open.
+The gauge is fixed before differentiation.
+[WilsonOrderedLie.lean](WilsonOrderedLie.lean) provides true ordered unit
+left-link derivatives of quaternion words. Its exact insertion rule keeps
+inverse factors, repeated links and every noncommutative contact.
+[WilsonKineticWindingLocality.lean](WilsonKineticWindingLocality.lean)
+reconstructs the signed winding correction from gauge-invariant interactions
+with actual path supports and linear Steiner network bounds. For every
+`r`, `0 <= epsilon <= eta/1024` and root link, the spatially weighted sum of
+sup norms over every supported rotation word is at most
+`96*B^2*(2*r+1)!/rho^(2*r+1)*exp(7*eta/32)*exp(-eta*(n+3)/32)`.
+The weight is `exp(2*epsilon*(card S + treeLength S))`. Constants precede
+volume, depth, fields and arbitrary unit frames, including word-dependent
+frames. Absolute convergence and actual derivative witnesses identify the
+sum with the true ordered responses of the correction. This establishes
+its reference response bounds; an all-order generated remainder estimate
+and the curved current-Haar comparison remain open.
 The frozen source is unchanged; beta times this correction is leading data.
 No current nonlinear Haar comparison or normalized source-partition ratio is
 claimed. Generic quadrature, absolute Fourier localization, integer-lattice
