@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{4 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2c925f9246e02c5d6d25d1188605d98b1b2b3b95/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2c925f9246e02c5d6d25d1188605d98b1b2b3b95/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2c925f9246e02c5d6d25d1188605d98b1b2b3b95/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/203b0c45409fa1af26aa51778c567ede211d072b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/203b0c45409fa1af26aa51778c567ede211d072b/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/203b0c45409fa1af26aa51778c567ede211d072b/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -3652,7 +3652,7 @@ $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/2c925f9246e02c5d6d25d1188605d98b1b2b3b95/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/203b0c45409fa1af26aa51778c567ede211d072b/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -3687,7 +3687,7 @@ classical history nor a uniform finite-temperature theorem. The source
 and adjacent result file give the complete calculation and its scope.
 
 The separate
-\href{https://github.com/godelclaw/MeTTapedia/blob/2c925f9246e02c5d6d25d1188605d98b1b2b3b95/tools/yang-mills/averaged_haar_importance.py}{Haar importance diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/203b0c45409fa1af26aa51778c567ede211d072b/tools/yang-mills/averaged_haar_importance.py}{Haar importance diagnostic}
 uses the complete coupled Gaussian proposal and evaluates the actual
 nonlinear history cost, all normalizers and the variable exponential-chart
 Haar Jacobian. Two independent seeds give the following fixed-volume
@@ -3705,7 +3705,7 @@ Side & Depth & $\alpha$ & Gaussian $D$ & Estimated $G$ & Pairs \\
 Errors are one paired delta-method standard error, with antithetic pairs
 as the independent samples. Gaussian energy and nonlinear gauge/center
 controls have residuals below $3\times10^{-11}$ in these runs. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/2c925f9246e02c5d6d25d1188605d98b1b2b3b95/tools/yang-mills/averaged_haar_importance_results.json}{recorded data}
+\href{https://github.com/godelclaw/MeTTapedia/blob/203b0c45409fa1af26aa51778c567ede211d072b/tools/yang-mills/averaged_haar_importance_results.json}{recorded data}
 retain source hashes, raw paired log weights and the lower-coupling checks.
 Observed effective sample sizes exceed $99.9\%$ at this coupling, but
 neither they nor these standard errors bound unsampled rare tails or
@@ -5934,7 +5934,7 @@ remain required. Positivity of this canonical whole-history Hessian
 cannot replace them.
 
 \paragraph{Conditional-centre calibration.}
-A separate \href{https://github.com/godelclaw/MeTTapedia/blob/2c925f9246e02c5d6d25d1188605d98b1b2b3b95/tools/yang-mills/conditional_collar_diagnostic.py}{Gaussian diagnostic}
+A separate \href{https://github.com/godelclaw/MeTTapedia/blob/203b0c45409fa1af26aa51778c567ede211d072b/tools/yang-mills/conditional_collar_diagnostic.py}{Gaussian diagnostic}
 conditions on the structural input collar of one selected current root.
 For coarse side/depth pairs $(3,1)$, $(4,1)$, $(3,2)$ and $(3,3)$,
 with $\alpha=4$, the largest scalar conditional-mean gains range from
@@ -6164,9 +6164,9 @@ multiscale estimate. The bounds above are proved independently.
 
 \paragraph{Finite signed-response diagnostic.}
 A reproducible
-\href{https://github.com/godelclaw/MeTTapedia/blob/2c925f9246e02c5d6d25d1188605d98b1b2b3b95/tools/yang-mills/averaged_haar_reserve.py}{numerical diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/203b0c45409fa1af26aa51778c567ede211d072b/tools/yang-mills/averaged_haar_reserve.py}{numerical diagnostic}
 and its
-\href{https://github.com/godelclaw/MeTTapedia/blob/2c925f9246e02c5d6d25d1188605d98b1b2b3b95/tools/yang-mills/averaged_haar_reserve_results.json}{raw samples and checks}
+\href{https://github.com/godelclaw/MeTTapedia/blob/203b0c45409fa1af26aa51778c567ede211d072b/tools/yang-mills/averaged_haar_reserve_results.json}{raw samples and checks}
 use full-chart Haar importance weights, all three SU(2) colours and
 analytic ordered quaternion two-jets. The retained field and selected
 coordinates are the identity. Two neighboring current roots have unit
@@ -6404,7 +6404,7 @@ inverse-matrix estimate for the exact Haar tangent, rather than nonlinear
 conditional covariance decay or a curvature-relative entropy estimate.
 
 \paragraph{Local Gaussian entropy and summed spatial bounds.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/2c925f9246e02c5d6d25d1188605d98b1b2b3b95/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/203b0c45409fa1af26aa51778c567ede211d072b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
 also control the matrix logarithm of the complete charged tangent. Write $A_J=U_\alpha+\gamma_J$ and
 \[
  \mathcal L_N(M)=\log(A_J)I-
@@ -7100,7 +7100,7 @@ theorem, not a supplied numerical certificate. Neither a uniform sign nor
 nonlinear finite-temperature relative errors follow from these identities.
 
 \paragraph{A positive-mode shortcut fails.}
-A separate \href{https://github.com/godelclaw/MeTTapedia/blob/2c925f9246e02c5d6d25d1188605d98b1b2b3b95/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
+A separate \href{https://github.com/godelclaw/MeTTapedia/blob/203b0c45409fa1af26aa51778c567ede211d072b/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
 continues the finite diagonal factor $F$ in $X=\cos k_0$, summing the time
 aliases with the finite Chebyshev resolvent and retaining every spatial
 alias. At $\alpha=4$, $J=3$ and exact rational transverse angles
@@ -7470,7 +7470,7 @@ normalized source-moment estimate for $W_J$.
 \paragraph{The leading winding correction is kinetic.}
 The identity Hessian in \eqref{eq:positive-reference-hessian} does not
 identify every flat-background Hessian. A
-\href{https://github.com/godelclaw/MeTTapedia/blob/2c925f9246e02c5d6d25d1188605d98b1b2b3b95/tools/yang-mills/kinetic_reference_calibration.py}{finite-torus calibration}
+\href{https://github.com/godelclaw/MeTTapedia/blob/203b0c45409fa1af26aa51778c567ede211d072b/tools/yang-mills/kinetic_reference_calibration.py}{finite-torus calibration}
 makes the difference explicit. After one soft step at $\alpha=4$, a
 one-axis transverse Gaussian mode has curvature coefficient
 $c(k)=4/(5-\cos k)$. On side three its identity-grid values are
@@ -7504,7 +7504,7 @@ for these actual generated interactions remain open.
 
 \paragraph{Source normalization retains holonomy.}
 A local source need not have a holonomy-independent Gaussian normalization.
-The \href{https://github.com/godelclaw/MeTTapedia/blob/2c925f9246e02c5d6d25d1188605d98b1b2b3b95/tools/yang-mills/averaged_gaussian_source.py}{source interval calculation}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/203b0c45409fa1af26aa51778c567ede211d072b/tools/yang-mills/averaged_gaussian_source.py}{source interval calculation}
 uses the one-step conditional tangent at $\alpha=4$ on coarse side three.
 Its source is $1/144$ times the quadratic Wilson action on a specified
 local set of $21$ plaquettes. Write $H_\theta$ for the charged conditional
@@ -7518,7 +7518,7 @@ Arb/Acb certifies
  -\log\det(I-\Sigma_{\pi/2}/144)
  +\log\det(I-\Sigma_0/144)<\frac{12}{10^6}.
 \end{equation}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/2c925f9246e02c5d6d25d1188605d98b1b2b3b95/tools/yang-mills/averaged_gaussian_source_results.json}{recorded checks}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/203b0c45409fa1af26aa51778c567ede211d072b/tools/yang-mills/averaged_gaussian_source_results.json}{recorded checks}
 use exact rational phase inputs at $192$ and $256$ bits. Every conditional
 Gram matrix and the source tilt are positive; all $49$ free directions
 remain. The neutral color cancels, while the two charged real colors
@@ -8535,12 +8535,66 @@ The exact posterior-variance deficit survives this reweighting: multiplying
 by $w(U)$ does not change the older-history posterior at fixed $U$.
 All expectations retain the same new conditional partition.
 
-This is a bound with an unpaid forcing term, not a uniform thermal bound
-on its entire right-hand side. Controlling that term on the required
-regular retained class, paying local bad regions, identifying the
-selected-root coordinate estimate and proving the positive signed
-contact-minus-variance reserve remain separate obligations. Fixed frames
-are not replaced by arbitrary field-dependent vector fields.
+Centering the complete score under this same joint conditional law gives
+an exact stronger identity and its variance consequence:
+\begin{align}
+ \operatorname{Var}(S)+\operatorname{Cov}(S,b)&=\mathbb E C,\notag\\
+ \operatorname{Var}_{\nu_{F,V}}(D\log F)
+ &\leq2s\sum_\ell c_\ell^2+
+       \operatorname{Var}_{\nu_{F,V}}(B_V).
+ \label{eq:conditional-variance-fresh}
+\end{align}
+The older-history posterior variance remains an exact nonnegative deficit
+between the complete-score variance and the generated-score variance.
+Thus a coherent mean of the next force does not consume the fluctuation
+budget. No bound on the remaining forcing variance is asserted.
+
+\paragraph{Independent roots and frozen exterior values.}
+\ymlean{WilsonRootedFisher} proves that the same variance reduction holds
+in the actual independent rooted Haar coordinates. Each free root $u_i$
+appears in one fine link as $u_iR_i(V)$; tree links equal the identity.
+For arbitrary unit-ball kernel centres $q$, the complete preceding
+product density restricted to this section factors exactly as
+\[
+ K_s(\operatorname{rootedSection}(V,u)\mid q)
+   =T_s(q)\prod_i\rho_s(q_{e(i)}R_i(V)^{-1},u_i).
+\]
+Here $T_s(q)>0$ is the product of all fixed tree-link factors, and right
+multiplication preserves the centre norms and their Haar normalizers.
+The factor $T_s$ is absorbed into the actual older-history weight. It is
+not discarded or replaced by a bound. For gauge-fixed densities and
+marks, the existing exact tree-gauge reduction identifies the normalized
+rooted expectation with the original conditional expectation.
+
+Now fix any exterior root values, leaving a set $I$ of roots integrated.
+Every frozen factor is again absorbed into that same hidden weight.
+Let $F_{V,\bar u}$ be the actual prior density restricted to the rooted
+section and those exterior values, and let $w_{V,\bar u}$ be the similarly
+restricted next kernel. For fixed unit imaginary root frames and arbitrary
+real coefficients on $I$, under the normalized density
+$F_{V,\bar u}w_{V,\bar u}$ relative to product Haar on $I$,
+\begin{equation}\label{eq:rooted-conditional-variance}
+ \operatorname{Var}(D_I\log F_{V,\bar u})
+ \leq 2s\sum_{i\in I}c_i^2+
+       \operatorname{Var}(D_I\log w_{V,\bar u}).
+\end{equation}
+The actual ordered-path derivative supplies the second score, including
+all $D\log Z_s$ terms. Root rotations agree with literal fine-link
+rotations with zero coefficients on the tree and frozen exterior.
+This holds for every nonempty preceding actual chain, every retained
+field and every fixed exterior assignment. The coefficient $2s$ is
+independent of volume, depth and those assignments; for the Wilson
+calibration above, the fresh term is at most $16\beta\sum_{i\in I}c_i^2$.
+
+The rotated variables in \eqref{eq:rooted-conditional-variance} are the
+variables being integrated. The selected-coordinate reserve instead
+differentiates coordinates held fixed while their complement is
+integrated. These are different estimates. The forcing variance,
+selected-coordinate response and logarithmic-chart contacts, local
+bad-region contributions, and the positive signed contact-minus-variance
+reserve remain unpaid. The factor-two envelope alone does not leave a
+positive leading reserve. Fixed frames may depend on the fixed exterior
+but not on the variables being integrated.
 
 \paragraph{Fourth responses on kernel mismatch regions.}
 Set $h(q,v)=\|q\|-\langle v,q\rangle$. The exact half-temperature identity
@@ -9666,7 +9720,7 @@ These are value bounds for one original-law region, without an averaged
 kernel. They neither contradict the shifted-minimum target nor establish
 four differentiated activity bounds, general connected regions or
 generated-law preservation. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/2c925f9246e02c5d6d25d1188605d98b1b2b3b95/tools/yang-mills/wilson_regional_boundary_diagnostic.py}{regional diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/203b0c45409fa1af26aa51778c567ede211d072b/tools/yang-mills/wilson_regional_boundary_diagnostic.py}{regional diagnostic}
 checks non-Abelian action identities and separate floating-point Haar
 quadratures; its numerical errors are not certified bounds.
 
@@ -10225,7 +10279,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/2c925f9246e02c5d6d25d1188605d98b1b2b3b95/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{2c925f924}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/203b0c45409fa1af26aa51778c567ede211d072b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{203b0c454}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -10277,7 +10331,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/2c925f9246e02c5d6d25d1188605d98b1b2b3b95/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/203b0c45409fa1af26aa51778c567ede211d072b/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -10433,7 +10487,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/2c925f9246e02c5d6d25d1188605d98b1b2b3b95/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/203b0c45409fa1af26aa51778c567ede211d072b/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -11482,6 +11536,18 @@ The local curvature-source and fixed-background reserve obligations remain.
 \path{wilson_fixed_retained_fisher_thermal} for
 \eqref{eq:conditional-fisher-fresh}. The next-kernel forcing is explicit
 under the same actual conditional law; it is not paid by this estimate.
+The same module proves \path{weighted_complete_covariance_identity},
+\path{weighted_variance_deficit}, \path{chain_conditional_variance_le}
+and \path{wilson_fixed_retained_variance_thermal} for
+\eqref{eq:conditional-variance-fresh}.
+\ymlean{WilsonRootedFisher} proves
+\path{generatedWeight_rootedSection}, \path{generatedWeight_patch},
+\path{rootedSection_rotation}, \path{chain_rooted_restricted_variance_le},
+\path{wilson_rooted_restricted_variance_thermal} and
+\path{conditional_expectation_rooted} for
+\eqref{eq:rooted-conditional-variance}. Rotations act on integrated roots;
+fixed-coordinate responses and the remaining forcing variance are not
+bounded by this theorem.
 \ymlean{WilsonCurvatureFactorization} proves
 \path{fields_same_curvature}, \path{fields_sources_differ},
 \path{fields_regular}, \path{fields_not_gauge_related} and
@@ -11636,7 +11702,7 @@ reflection covariance of this ordered mean, even with endpoint frames;
 generated-measure reflection positivity remains a separate question and
 is not a gate for reconstruction of the original Wilson theory.
 The independent
-\href{https://github.com/godelclaw/MeTTapedia/blob/2c925f9246e02c5d6d25d1188605d98b1b2b3b95/lean/mettapedia/Mettapedia/Analysis/LatticeGaugeResponse.lean}{\path{LatticeGaugeResponse}}
+\href{https://github.com/godelclaw/MeTTapedia/blob/203b0c45409fa1af26aa51778c567ede211d072b/lean/mettapedia/Mettapedia/Analysis/LatticeGaugeResponse.lean}{\path{LatticeGaugeResponse}}
 proves \path{response_gradient}, \path{response_stencil},
 \path{weightedStencilRow_le} and
 \path{no_uniform_small_maxwell_relative_bound}.
@@ -11735,7 +11801,7 @@ trace-order and quotient certificates.
 
 The targeted leaves, Yang--Mills aggregate and
 \path{ProofStateRegression} build successfully. The exhaustive audit
-inspected $22\,765$ originating declarations in two hundred and forty-three modules,
+inspected $22\,851$ originating declarations in two hundred and forty-four modules,
 including absolute periodic Fourier inversion and exact finite-grid aliasing,
 the ordered integer-path kinetic completion, its signed winding Gram correction,
 uniform responses of every finite order, all-flat vanishing first jet and
@@ -13288,7 +13354,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/2c925f9246e02c5d6d25d1188605d98b1b2b3b95/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/203b0c45409fa1af26aa51778c567ede211d072b/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.

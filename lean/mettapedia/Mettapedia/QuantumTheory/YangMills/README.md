@@ -2394,8 +2394,31 @@ be chosen arbitrarily; no small-field or nonzero-mean condition is used.
 `s=4*beta_start` and `beta>=beta_start/2`, before every volume, nonempty
 prior depth and retained field. `weighted_fisher_deficit` also retains the
 posterior variance after reweighting. The next-kernel forcing expectation
-remains unpaid: this is not a uniform thermal bound on the whole right-hand
-side, selected-root conditioning, spatial decay or a positive signed reserve.
+remains unpaid. The centered identity is now exact:
+`Var(S)+Cov(S,B)=E C` for the complete score. Its consequence is
+`Var(D log F)<=2*s*sum c^2+Var(B)`, retaining the exact nonnegative posterior
+variance deficit. Both variances use the same actual conditional law;
+coherent means are not charged to this fluctuation bound.
+
+[WilsonRootedFisher.lean](WilsonRootedFisher.lean) carries this estimate to
+the actual independent rooted Haar coordinates and arbitrary fixed exterior
+root values. A free root appears as `u_i*R_i(V)` in exactly one fine link.
+Right translation rotates its quaternion centre without changing its norm
+or Haar normalizer. Every fixed tree and exterior factor remains in the
+exact older-history weight. `conditional_expectation_rooted` identifies
+normalized expectations for gauge-fixed densities and marks.
+
+`chain_rooted_restricted_variance_le` proves
+`Var(D_I log F)<=2*s*sum_{i in I} c_i^2+Var(D_I log w)` under the actual
+restricted density `F*w`, for every nonempty prior chain, retained field,
+exterior assignment and set `I` of integrated roots. The next score uses
+the actual ordered paths and all normalizer derivatives.
+`wilson_rooted_restricted_variance_thermal` gives the fresh coefficient
+`16*beta` on the same calibration, before volume, depth and exterior data.
+These rotations act on the **integrated** roots. Derivatives of selected
+roots held fixed in the reserve calculation, the forcing variance, local
+bad/interface payments and positive signed reserve remain open. The
+factor-two bound alone cannot pay a positive leading reserve.
 
 [WilsonKernelBirthResponse.lean](WilsonKernelBirthResponse.lean) pays the
 fourth output response on a kernel mismatch region. With
