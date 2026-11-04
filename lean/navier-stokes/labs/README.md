@@ -101384,3 +101384,225 @@ Arbitrary-data regularity remains open.
 ```sh
 python3 lean/navier-stokes/labs/quintic_output_bound.py
 ```
+
+## Projective deformation: a paid inverse density and an unpaid forward moment
+
+`projective_deformation.py` checks the geometry and finite algebra in the
+following stochastic/PDE argument. The consumer is the existing stochastic
+Cauchy/BKM continuation criterion. The density construction, conditional
+Fisher payment and actual short-time transfer remain analytic, not newly
+Lean-certified. No arbitrary-data history bound or novelty is claimed.
+
+### Actual inverse-label deformation
+
+Fix a supplied smooth unforced NS prefix, with bounded derivatives as
+needed, on R3 or a flat periodic domain. Write `B=grad u`, `P=Hess p`.
+The [Constantin--Iyer representation](https://web.math.princeton.edu/~const/detsnsnew.pdf),
+Proposition 2.7, retains the common spatial Brownian motion and inverse label:
+
+```text
+dX_t(a)=u(t,X_t(a))dt+sqrt(2nu)dW_t,
+J_t=D_aX_t,  J'=B(t,X_t)J,  det J=1,  A_t=X_t^-1,
+omega(t,x)=E[J_t(A_t(x))omega0(A_t(x))].
+```
+
+These are joint random objects. A fixed-forward-label expectation is not
+substituted for the displayed Eulerian reconstruction. For a tangent vector
+`z=J e0`, put `r=|z|`, `e=z/r`. Its exact equations are
+
+```text
+r'=alpha r,  e'=V,
+alpha=e.B e=e.sym(B)e,  V=B e-alpha e,  div_S² V=-3alpha.
+```
+
+The map `e0 -> J e0/|J e0|` has spherical Jacobian `|J e0|^-3`.
+The joint position/orientation Jacobian is the same, since the position
+map is volume preserving and independent of the initial orientation.
+This is the classical inverse-dimension angular geometry appearing in
+[Frishman--Boffetta--De Lillo--Liberzon, equations 1--2](https://arxiv.org/html/1501.02570v2).
+Here the tangent map is linear and the orientation is explicitly integrated;
+no statistical isotropy, or linear law for finitely separated particles,
+is assumed.
+
+Start with density one in position and normalized spherical area, and
+weight its pushforward by `r^q`. The expected density is
+
+```text
+F_q(t,x,e)=E[|J_t(A_t(x))^-1 e|^(-(q+3))],  F_q(0)=1,
+Dkin F_q=(q+3)alpha F_q,
+Dkin=partial_t+u.grad_x+V.grad_e-nu Delta_x.
+```
+
+The extra three is the angular Jacobian, not extra physical stretching.
+There is no independent angular noise. On R3 the position measure is
+locally tested Lebesgue measure; its infinite total mass is never used as
+a probability or a finite reserve. Smooth-prefix coefficient bounds justify
+the flow, expectations and differentiation, but are not a uniform allowance
+chosen from original data before all prefixes.
+
+### What diffusion pays, and the opposite forward sign
+
+For `L_u=partial_t+u.grad_x-nu Delta_x`, integration over normalized S² gives
+
+```text
+L_u integral F_q^p
+ =[p(q+3)-3] integral alpha F_q^p
+  -nu p(p-1) integral F_q^(p-2)|grad_x F_q|².
+```
+
+Set `f=F_-1`, `g=F_1`. The volume-cancelling powers are respectively
+`3/2` and `3/4`. For the inverse density,
+
+```text
+m=integral f^(3/2),  I=integral f^(-1/2)|grad_x f|²,
+L_u m=-(3nu/4)I,  m(0,x)=1,  0<m<=1.
+```
+
+Jensen and the pathwise identity `integral |J^-1 e|^-3=1` give the last
+bound at each fixed Eulerian point. Backward passive sampling from `(t,x)`
+has drift `-u(t-s,Y_s)` and diffusivity `nu`. Duhamel gives the exact payment
+
+```text
+m(t,x)+(3nu/4)E_(t,x) integral_0^t I(t-s,Y_s)ds=1.
+```
+
+Thus its conditional Fisher occupation is at most `4/(3nu)` on both
+domains. At a seam, the inherited field is the passive propagation of
+`m(s)`, not a fresh unit reserve. This payment holds for every smooth
+incompressible drift, including forced drifts; it alone cannot distinguish
+NS from an energy-preserving averaged equation.
+
+The corresponding forward power has the opposite sign:
+
+```text
+k=integral g^(3/4),
+L_u k=+(3nu/16)integral g^(-5/4)|grad_x g|²,  k(0)=1,  k>=1.
+```
+
+It is a concave power, not a convex contracting entropy. In particular,
+`1-k` is not a nonnegative reserve. The strict actual-NS test below rules
+out nonincrease of this quantity, without ruling out a larger original-data
+allowance for forward deformation.
+
+### The exact continuation price and its retained variance
+
+Let `M1(t,x)=integral g(t,x,e)d sigma(e)`. Changing from final to initial
+orientation gives, for the same random matrix at the same inverse label,
+
+```text
+M1=E integral |J_t(A_t(x))e0|d sigma(e0),
+M1 <= E||J_t(A_t(x))||op <= 2M1.
+```
+
+The factor two follows from singular vectors and `integral |e1|=1/2`.
+There is no interchange of spatial supremum and expectation. Consequently
+one finite original-data `B_M(u0,nu,H)` bounding
+`integral_0^S sup_x M1(t,x)dt` for **every** same-datum prefix `S<=H`
+would give the BKM allowance `2||omega0||infinity B_M` on both domains.
+**This forward history bound is open.**
+It is a sufficient price and can overcount cancellation in physical
+vorticity; necessity is not asserted.
+
+The scalar allowance uses
+`hasNSEvolution_of_vorticityIntegral_bound_on_horizon` on R3 and
+`exists_tameSolutionOn_past_horizon_of_vorticitySup_bound` on T3,
+with their existing data and solution hypotheses. The separate expected-
+Cauchy-envelope theorem asks for one original integrable time function
+dominating all prefixes; a scalar integral cap is not claimed to construct
+that common envelope. If `M1<=g0(t)` is supplied uniformly, that consumer
+also applies with `2g0`. The analytic reconstruction above does not add
+a new formal Brownian-flow construction.
+
+The inverse payment is not algebraically coercive for this price. For
+`J=diag(L,L^-1,1)`, the deterministic densities satisfy `g=f²`,
+`integral f^(3/2)=1`, but `integral g=integral |Je0|>=L/2`.
+This is a kinematic determinant-one test, **not** a finite-energy NS
+history or a realization of a forced collapse.
+
+For the actual stochastic densities, the same-noise variance must also
+be retained:
+
+```text
+h=g-f²=Var(|J_t(A_t(x))^-1 e|^-2)>=0,
+Dkin h=4alpha h+2nu|grad_x f|²,  h(0)=0.
+```
+
+The paid inverse Fisher term has a different weight `f^(-1/2)`, and
+the variance is propagated by the tilted potential `4alpha`. Neither
+the concentration `integral f²` nor that amplification is paid by the
+inverse bank. At seams, the full density propagators, or equivalent joint
+`f,h` state, must carry the inherited information. Scalar `m` is insufficient.
+
+### Bellman sampling and the full NS pressure rate
+
+For `beta=log g`, the exact equation is
+`Dkin beta=4alpha+nu|grad_x beta|²`. Its smooth-prefix verification gives
+
+```text
+dY_s=[-u(t-s,Y_s)+c_s]ds+sqrt(2nu)dW_s,
+dE_s=-V(t-s,Y_s,E_s)ds,
+beta(t,x,e)=sup_c E integral_0^t
+ [4alpha(t-s,Y_s,E_s)-|c_s|²/(4nu)]ds.
+```
+
+The controls change spatial sampling only. The physical `u`, `B=grad u`
+and angular drift remain fixed; no control gradient is added to `B`, and
+no body force or angular control is introduced. The optimizing policy
+`c=2nu grad_x beta` depends on the actual supplied history. Verification
+does not bound its reward from the original datum.
+
+Actual unforced NS supplies the additional identity `L_u B=-B²-P`. It yields
+
+```text
+Dkin alpha=|V|²-alpha²-e.P e,
+A1=integral alpha g,
+L_u M1=A1,
+L_u A1=integral (|V|²-e.P e)g
+              -2nu integral grad_x alpha.grad_x g.
+```
+
+The `alpha²` terms cancel with the angular divergence. The remaining
+pressure-direction correlation, positive turning and mixed diffusion
+are not separately averaged or discarded. For a nonzero equation residual
+`R=u_t+(u.grad)u+grad p-nu Delta u`, the last rate gains
+`integral e.(grad R)e g`. Thus using this rate in an averaged or forced
+equation requires its actual residual; the energy identity cannot remove
+it. No uncontrolled force derivative is silently assumed bounded.
+
+### An actual coupled unforced test
+
+Take `u0=A(sin y,sin z,sin x)` on the physical period-`2pi` torus, with
+arbitrary finite `A>0`, `nu>0`, and normalized spatial averages. Its complete
+nonlinear source generates twelve velocity modes. Initial pressure is
+zero, but its actual first time derivative has eight modes. The pressure
+and generated motion are not frozen. Exact algebra gives
+
+```text
+d/dt ||u||2² at t=0 = -3nu A²,
+integral_T3xS² |grad_x alpha0|²=A²/10,
+integral_T3xS² f^(3/2)=1-(nu A²/10)t³+O(t⁴),
+integral_T3xS² g^(3/4)=1+(nu A²/10)t³+O(t⁴),
+integral_T3xS² h=(4nu A²/15)t³+O(t⁴).
+```
+
+Local smooth NS existence and the corresponding stochastic transport
+justify these strict small-time signs. The exact checker certifies their
+algebraic coefficients, not that analytic transfer or the stochastic PDE.
+More generally the complete moment law gives
+`partial_t M1(0)=0`, `partial_tt M1(0)=(8/15)|sym B0|F²`.
+
+For unit-period formal coordinates, set `y=x/L`, `v(t,y)=u(t,Ly)/L`,
+`nu_unit=nu/L²`, `p_unit=p(t,Ly)/L²`, with `L=2pi`. The gradient,
+vorticity and scalar-conjugated deformation are unchanged. The existing
+periodic normalization is fixed before applying its consumer; no new
+formal normalization theorem is asserted here.
+
+These tests refute a forward-power contraction and coercivity from the
+inverse angular power alone. They are not an activated-record bill,
+an infinite renewal construction, a singularity or a refutation of the
+stochastic-geometric mechanism. The main angular remainder and the
+distinct positive-deformation history price both remain open.
+
+```sh
+python3 lean/navier-stokes/labs/projective_deformation.py
+```

@@ -1512,6 +1512,23 @@ coherence. Unsigned strain absorption from energy still lacks the critical
 gain. The new stochastic and PDE arguments are analytic with exact finite
 checks; the certified continuation consumers are unchanged.
 
+The [projective deformation calculation](labs/README.md#projective-deformation-a-paid-inverse-density-and-an-unpaid-forward-moment)
+identifies the angular density of the same inverse-label stochastic
+deformation. An inverse moment has an exact conditional Fisher payment
+from one original unit field, on both R3 and T3. The forward moment that
+bounds expected deformation has the opposite diffusion sign. On actual
+unforced flows from `A(sin y,sin z,sin x)`, its volume-cancelling angular
+power strictly increases at third order while kinetic energy decreases.
+Thus the inverse payment alone is not a forward stretching reserve.
+
+The full forward density gives an identified Bellman problem whose
+controls change sampling, not the fluid. Its moment equation retains
+joint pressure, angular turning and mixed spatial diffusion. One original
+bound on its time-integrated spatial supremum would give the existing
+BKM continuation budget; that bound remains open. The stochastic and PDE
+arguments are analytic, with exact algebraic checks. No new Lean theorem,
+arbitrary-data payment or equivalence with the angular remainder is claimed.
+
 ### The paid angular bank is not a uniform critical allowance
 
 The [fixed-energy test](labs/compact_euler_bank_obstruction.py) uses a
