@@ -1640,6 +1640,17 @@ short-time tail has an original-data bound, but repeated renewal remains
 unpaid. These analytic results sharpen the signed accounting without
 turning auxiliary fluctuation control into a regularity proof.
 
+The [angular anti-twist calculation](labs/README.md#angular-anti-twist-retains-a-signed-parent-covariance-response)
+connects the published vortex mechanism to actual whole-space histories.
+Two Schwartz data have the same entire angular mean and scalar Sobolev
+norms, yet a shared parent phase reverses their first nonlinear return
+relative to heat. Canonical pressure and the twist integral agree exactly.
+The mean equation retains its internally generated Reynolds stress.
+Original energy pays this projected parent contribution at every visit
+to a fixed scale; its fifth inverse-power scale cost leaves arbitrarily
+fine renewal unpaid. These analytic results provide neither an
+axisymmetric closure nor an arbitrary-data regularity theorem.
+
 ### The paid angular bank is not a uniform critical allowance
 
 The [fixed-energy test](labs/compact_euler_bank_obstruction.py) uses a

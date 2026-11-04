@@ -103665,8 +103665,10 @@ Take a,r,b,nu>0 and the mean-zero 2pi-periodic divergence-free datum
 
 Its nonzero Fourier wavevectors span R3, so it has no invariant spatial
 translation direction. For both pairs (d1,d2)=(-a,-a) and (a,-a), the
-complete canonical pressure has24modes and the full nonlinear velocity
-source has28modes, all newly generated relative to the initial support.
+symbolic canonical pressure has24modes and the symbolic nonlinear
+velocity source has28modes, all newly generated relative to the initial
+support. Special positive parameters can cancel coefficients; these
+numbers describe symbolic supports, not fixed counts at every parameter.
 No Galerkin trajectory is substituted. The exact full source, viscosity
 and existing local smooth NS theorem give actual unforced prefixes for every
 finite parameter choice.
@@ -103796,3 +103798,242 @@ future-deformation weights. A shrinking auxiliary gap is not a bound on
 physical amplification. The conditional robust-CIV and continuation
 results remain separate; no new Lean declaration or critical gain is
 claimed.
+
+
+## Angular anti-twist retains a signed parent-covariance response
+
+[`angular_twist_response.py`](angular_twist_response.py) checks two
+matching calculations of a complete physical parent response: the
+canonical pressure Hessian and the angular Biot--Savart twist moment.
+It also checks the original-energy price for this source family at a
+fixed scale. Gaussian integration, local actual NS transfer and the
+all-prefix energy argument are analytic, not new Lean certificates.
+
+### The physical mechanism and the correct averaging operation
+
+[Buaria--Lawson--Wilczek](https://doi.org/10.1126/sciadv.ado1969),
+Eq5, express conditional stretching through an azimuthal twist field.
+Their conditional average uses statistical isotropy. Their turbulence
+database is forced; their isolated-vortex NS/Euler evolutions are
+numerical examples. These motivate a signed-history estimate, not an
+arbitrary-data regularity theorem.
+
+Here use the DETERMINISTIC angular vector-field projection about a fixed
+axis through the origin:
+ v=P_ang u, w=u-v.
+Rotations act as R u(R^T x), and P_ang is their Haar average on SO2.
+For smooth decaying fields it commutes with curl, derivatives in the
+axis direction, heat and the canonical Leray projection. In particular
+
+ S_zz(v)(0)=S_zz(u)(0).
+
+This observer preservation does not make v an autonomous NS flow.
+The exact actual mean equation is
+
+ v_t-nu Delta v+P_sol div(v tensor v)=F_w,
+ F_w=-P_sol div P_ang(w tensor w).                       (AT1)
+
+The cross terms vanish by P_ang w=0 and axisymmetry of v. This internal
+force is fixed by the same evolving physical parents. It is not an
+independently supplied force or a prescribed force history.
+Statistical conditional averages, this spatial angular projection,
+and the preceding auxiliary Brownian expectation are distinct operations.
+
+For any suitable real whole-space vorticity, let omega_bar_theta be
+its azimuthal component after this angular projection. Biot--Savart
+gives the INDIVIDUAL central axial strain
+
+ a=S_zz(u)(0)=(3/2)int_0^infinity int_R
+       r^2 z omega_bar_theta(r,z)/(r^2+z^2)^(5/2) dz dr. (AT2)
+
+For an odd-in-z twist this is3 times the integral over positive z,
+matching the kernel in the published Eq5. No statistical isotropy is
+needed for AT2. The angular average preserves this linear observation.
+
+### A whole-space family with the same entire initial angular mean
+
+Put phi=exp(-|x|^2/2) and
+
+ C=(-y,x,0)phi,
+ Tfield=curl[(x^2-y^2)phi e3],
+ Pfield=curl curl[2xyz phi e3],
+ u0=A C+T Tfield+P Pfield.                              (AT3)
+
+These are real Schwartz divergence-free fields. Every finite parameter
+choice with nu>0 has an actual local unforced whole-space NS solution.
+No finite-dimensional evolution is assumed. Both parent fields have
+zero angular vector-field mean, so P_ang u0=A C for ALL T,P.
+
+Their L2 Gram matrix is
+
+ pi^(3/2)diag(1,3,33/4).                                (AT4)
+
+All scalar rotation-invariant Fourier-weighted quadratic norms agree
+between T=3M,P=M and T=-3M,P=M, whenever the integrals are finite.
+Indeed rotation by pi/2 fixes C and negates each parent, making the
+core orthogonal to each parent under any such scalar inner product.
+The parent Fourier polarizations are proportional to
+
+ (k_y,-k_x,0), (-k_x k_z,-k_y k_z,k_x^2+k_y^2),
+
+whose dot product is zero for EVERY k. This retains complex phases;
+it is not an assumption that the two parents are statistically independent.
+In particular, both data have
+
+ E0=pi^(3/2)[A^2+(141/4)M^2].                            (AT5)
+
+The data are equivariant under the pi rotation about z and reflection
+across z=0. Actual NS uniqueness preserves both symmetries. Thus the
+origin stays a material stagnation point, its physical vorticity stays
+on e3, and its direction is positive e3 on a sufficiently short interval
+when A>0. There is no dropped frame-rotation term.
+
+At the original time, omega0(0)=2A e3, grad omega0(0)=0,
+a(0)=0 and omega_t(0,0)=-10nu A e3, for both parent phases.
+The in-plane strain DOES differ; no equality of the entire local jet,
+entire pressure or full physical state is claimed.
+
+### Full canonical pressure and the first generated return
+
+Let B=grad u0, F=tr(B^2), and use the actual canonical whole-space
+pressure Delta p=-F. Its decaying Newtonian realization is
+
+ p=int_0^infinity exp(s Delta)F ds.
+
+F is a polynomial times exp(-|x|^2). Differentiation under the integral
+is justified by its smooth Gaussian decay at zero heat age and by
+integrable heat bounds at infinite heat age. For a monomial
+x^(2i)y^(2j)z^(2k)exp(-|x|^2), n=i+j+k>=1, its contribution to p_zz(0)
+is
+
+ [(2i-1)!!(2j-1)!!(2k-1)!!/2^(n+1)]
+     [(2k+1)Beta(5/2,n)-Beta(3/2,n)].                    (AT6)
+
+Odd monomials contribute0; the constant monomial contributes-1/3.
+This follows directly from the Gaussian heat kernel, with variance
+2s/(1+4s), followed by the substitution q=(1+4s)^(-1).
+All half-integer Beta values here are exact rational numbers.
+Applying AT6 to the COMPLETE F gives
+
+ p_zz(0)= (2/5)A^2-(104/105)T^2-(6392/1155)P^2
+                                      +(16/3)TP.        (AT7)
+
+No exterior pressure, cross term or mode is omitted. At the origin
+(B^2)_zz=0 and Delta B_zz=0. Thus the exact actual strain equation gives
+
+ a'(0)=-p_zz(0).                                       (AT8)
+
+For T=3M,P=M and T=-3M,P=M respectively,
+
+ a'_+(0)=-(2/5)A^2-(256/165)M^2,
+ a'_-(0)=-(2/5)A^2+(5024/165)M^2.                       (AT9)
+
+For A=M=1 these are -322/165 and4958/165. Thus a closure on the initial
+angular mean plus separate parent energies cannot determine even the
+first physical stretching response. The shared TP term must be retained.
+
+The complete nonlinear vorticity source is
+ Q=(omega0.grad)u0-(u0.grad)omega0=-curl[(u0.grad)u0].
+The checker computes Q exactly, verifies Q(0)=0 and Delta Q_z(0)=0,
+and retains Delta^2 omega0_z(0)=70A. Pressure cancels under curl but
+remains in the evolving gradient B_t. Therefore
+
+ omega_tt,z(0,0)=70nu^2 A-2A p_zz(0).                    (AT10)
+
+The original WHOLE-FIELD heat forecast has central vorticity
+ 2A(1+2nu t)^(-5/2); the angular parents contribute0 there. Actual local
+smooth NS and the retained symmetry yield
+
+ |omega^u(t,0)|-2A(1+2nu t)^(-5/2)
+                   =-A p_zz(0)t^2+o(t^2).              (AT11)
+
+At A=M=1 the nonlinear return is strictly below heat in the first
+phase and strictly above heat in the second, on actual short positive
+intervals. Physical vorticity initially DECREASES in both from viscosity.
+No new global maximum, activated record beyond an original threshold,
+uniform interval, indefinite renewal or singularity is asserted.
+
+### Independent twist reconstruction of the same response
+
+Compute the FULL angular azimuthal component G_theta=P_ang Q_theta.
+It is -rz exp(-r^2-z^2) times an11-monomial polynomial in r^2,z^2.
+The isolated core contributes
+
+ G_theta,core=-2A^2 rz exp(-r^2-z^2),                    (AT12)
+
+which has the depleting anti-twist sign for z>0. No favorable sign is
+assigned separately to the parent terms.
+
+The independent strain-rate observation from AT2 is
+
+ (3/2)int r^2 z G_theta/(r^2+z^2)^(5/2) dr dz
+                                                   =-p_zz(0). (AT13)
+
+For G_theta=-rz r^(2i)z^(2j)exp(-r^2-z^2), this integral is
+ -3(i+j)!Beta(i+2,j+3/2)/4. Spherical coordinates separate the Gaussian
+radial integral and the angular sine/cosine moments. Substitution of
+ALL11 monomials proves AT13 independently of the pressure-kernel route.
+The viscous Laplacian term has no azimuthal mean initially because
+P_ang omega0 has zero azimuthal component and Delta commutes with the
+projection. The mixed core-parent terms have zero angular mean.
+
+Thus the pure core generates the favorable anti-twist, while actual
+non-axisymmetric parents can strengthen or reverse its weighted return.
+This tests actual individual angular histories, not the paper's
+statistical statement or its specific numerical vortex example.
+
+### An original all-prefix price at fixed scale
+
+Let V be the three-dimensional linear span in AT3. For ANY actual
+smooth finite-energy unforced NS prefix, project its CURRENT u
+orthogonally in L2 onto V. Its coefficients A(t),T(t),P(t) are
+observations of the actual flow, not an independently evolving model.
+All generated components outside V remain in u-P_Vu.
+Write q_V=-p_zz(P_Vu)(0). With Q_E=A^2+3T^2+(33/4)P^2, exact positive
+quadratic completions give
+
+ |q_V| <=(16/15)Q_E
+       =(16/(15pi^(3/2)))||P_Vu||2^2
+       <=(16/(15pi^(3/2)))E(t).                         (AT14)
+
+For (16/15)Q_E-q_V, the A^2 coefficient is22/15, the T-square coefficient
+is232/105 and the remaining P^2 coefficient is1588/33495. For
+(16/15)Q_E+q_V they are2/3,88/21 and14596/1155. The TP term is retained
+inside each completed square, not replaced by an assumed random phase.
+
+For a translated, rotated basis V((x-x0)/ell), energy has factor ell^3
+and a pressure Hessian factor ell^(-2). Consequently, uniformly in
+position and axis,
+
+ |q_V,ell| <=16 E(t)/(15pi^(3/2)ell^5).
+ B(t)=16 E(t)(H-t)/(15pi^(3/2)ell^5)>=0,
+ -B'(t)=16[E(t)+2nu(H-t)Z(t)]/(15pi^(3/2)ell^5)
+                                             >=|q_V,ell|. (AT15)
+
+Here E'=-2nu Z is the actual full unforced energy identity. For one
+ORIGINAL ell>0, B(0)=16E0 H/(15pi^(3/2)ell^5) pays ALL visits to this
+source family at every finite amplitude and phase, with no sector
+invariance or refreshed initial capital. Position/axis changes do not
+affect the instantaneous source bound; their observer-derivative terms
+would still have to be retained in a moving strain equation.
+
+This prices a specified contribution to the actual strain source. It
+does NOT pay the entire strain/vorticity evolution or automatically the
+different filtered DQ_b source. In the exact decomposition, the residual
+pressure p(u)-p(P_Vu), mixed/residual local strain terms and diffusion
+remain. The price ell^(-5) also prevents summing arbitrary shrinking
+scales using energy alone. No critical power gain or arbitrary-data
+continuation bound follows.
+
+The isolated-core anti-twist is favorable, but the first generated
+response changes sign with a shared parent phase that the entire angular
+mean and separate parent energies omit. Later evolution generates more
+parents; the finite family is not a closed flow model. The exact internal
+force in AT1 must evolve compatibly with the surrounding fluid. The
+conditional robust-CIV theorem retains all its hypotheses and is not
+refuted by these regular local examples. Arbitrary-data signed history
+payment on both domains remains open.
+
+```sh
+python3 lean/navier-stokes/labs/angular_twist_response.py
+```
