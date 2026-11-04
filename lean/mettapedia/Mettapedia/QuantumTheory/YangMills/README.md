@@ -5183,6 +5183,34 @@ including resonance, with the same constants. Identity-background corollaries
 cover the physical harmonic zero of the generated finer precision.
 Other resonant closed-form operator identifications remain open.
 
+[WilsonGaussianRegions.lean](WilsonGaussianRegions.lean) extends the charged
+conditional reference estimate to bounded nonlinear regional marks. For a
+left patch of size `m`, bounded by `M`, and a right mark with coordinate
+Lipschitz coefficients `sqrt(beta)*L_k`, it proves covariance at most
+`C_m*M*exp(-lambda*D)*sum L`, where
+`C_m=4*sqrt(10*(m+1))/gamma`. Constants precede positive beta, volume, depth
+and every compatible Cartan background. The support of `L` is separated
+from the left patch by `D`; nonpositive `D` is allowed. Patch-size and mark
+bounds must be uniform when the theorem is applied to a volume family.
+`conditionalGaussian_region_second` proves the actual second parameter
+derivative bound under the fixed reference, with terms
+`C_m*exp(-lambda*D)*(M_2*sum L_0+2*M_1*sum L_1+M_0*sum L_2)`.
+The first derivatives exist in the uniform norm along the family, the
+second derivatives at the evaluation point; the three right jets have
+separately assumed thermal Lipschitz bounds.
+
+The reusable proof in
+[GaussianLocalizedCovariance.lean](../../ProbabilityTheory/GaussianLocalizedCovariance.lean)
+uses exact Schur innovation coupling and the full inverse cross block.
+Its normalized pair identity retains both regional partition factors;
+positive lower bounds `a,b` divide the covariance estimate by `a*b`.
+Uniform-norm differentiation retains all three second-response terms.
+Coordinate relabeling reuses the existing exact normalized-law transport
+in `GaussianNonlinearSources`. These are charged Gaussian statements:
+constructing actual Haar activities and their normalizers, differentiating
+a changing measure, connected reconstruction and the full signed reserve
+remain open. Finite response bounds do not imply all-order localization.
+
 [WilsonFlatKineticBounds.lean](WilsonFlatKineticBounds.lean) calibrates the full
 three-color real row map with the complete finer Schur prior. Its zero-noise
 trial gives `generatedQuadratic <= (alpha/2)*mass(A)`. The actual path-mean
