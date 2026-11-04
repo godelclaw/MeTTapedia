@@ -2376,9 +2376,32 @@ continuity and product integrability. For finite Borel input measures,
 continuous signed amplitudes retain their actual L1 mass. A chord mismatch
 at least `theta>0`, with mean norm at least `1/2`, lies in the full-kernel
 part at `delta=theta^2/8`.
-All four derivatives act on one output link. Mixed output-link words,
-the low-mean branch, connected interfaces, regular-boundary suprema,
-fresh source partitions and the full signed reserve remain open.
+All four derivatives in this module act on one output link.
+
+[WilsonKernelPatternResponse.lean](WilsonKernelPatternResponse.lean)
+extends this payment to arbitrary mixed output words through total order
+four. `patternDensity` keeps the actual normalized product kernel on every
+link and inserts the complementary mismatch cutoff on a nonempty set `S`.
+For the same coupling window and `p^2>=512`, its generated signed mixture
+`M_S(V)=integral A(U)*patternDensity(U,V) dmu(U)` satisfies
+
+    integral abs(D_w M_S) dH
+      <= sqrt(beta)^length(w) * exp(-p^2*card(S)/16) * integral abs(A) dmu.
+
+The ordered word may repeat links or act outside `S`. Constants precede
+volume, any current finite Borel input law, selected set, locations and
+unit frames. `realResponse_product` keeps each coordinate's derivative
+order, and `mixture_pattern_response` proves differentiation through the
+actual input integral. Continuous signed amplitudes and finite bad
+restrictions retain their actual L1 mass. Joint integrability and actual
+lattice gauge covariance are proved; zero means are included.
+`actual_prior_pattern_thermal_small` specializes to the implementing
+ordered-path means and any current probability law.
+
+This is a per-word Haar L1 bound. Spatially summed derivative norms,
+fixed regular-boundary suprema, connected-activity reconstruction,
+low-mean payment, fresh sourced partitions and the full signed reserve
+remain open.
 
 The primitive `WilsonConditionalSourceVariance` theorem concerns the bare
 fine Wilson sum `F_T`. The structural contract uses a selected positive
