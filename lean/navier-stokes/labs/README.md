@@ -102110,3 +102110,172 @@ formalization is introduced without a complete physical history price.
 ```sh
 python3 lean/navier-stokes/labs/pressure_shape_receiver.py
 ```
+
+## Coherent critical flux and a strong endpoint bound
+
+`coherent_flux_endpoint.py` checks constants and the full compact curl
+geometry in the following analytic argument. The signed hemisphere-flux
+mechanism is reused from [Grujic, version 4, Proposition 3.3](https://arxiv.org/html/2609.05720v4).
+That revision removes the lower critical-profile bound and also derives
+annular localization. The direct endpoint estimate below needs no block
+argument or constants from that localization proof. No novelty or full
+independent paper audit is claimed. The complete conditional direction
+PDE is not imported as an arbitrary-data estimate.
+
+### From the same cone and angular comparison to a strong norm
+
+Let `w` be smooth and divergence free on `a<=|x|<=R`, `a>0`. A periodic
+ball below the injectivity radius is allowed. Displayed local integrals
+use Euclidean Lebesgue measure. Put `Phi=|x|^2|w|` and assume
+
+```text
+0<=Phi<=C0,
+w.n>=gamma |w|, |n|=1, gamma>0,
+sup_(|x|=r) Phi <= M average_(|x|=r,x.n=0) Phi, a<=r<=R.
+```
+
+The cone and equatorial comparison use the **same** axis. A spherical
+Harnack ratio at most `M` suffices; when `Phi>0`, the stronger bound
+`|grad log Phi|<=C_Phi/r` gives `M=exp(pi C_Phi)`. No radial derivative
+hypothesis or lower magnitude bound is needed for this spatial estimate.
+
+For signed hemisphere flux `Gamma(r)`, the divergence theorem gives
+
+```text
+integral_(x.n=0,a<|x|<R) w.n = Gamma(R)-Gamma(a),
+|Gamma(r)|<=2pi C0,
+gamma integral_a^R integral_equator Phi dtheta dr/r <=4pi C0.
+```
+
+Since `Phi^(3/2)<=sqrt(C0)Phi`, spherical integration and the angular
+comparison yield
+
+```text
+integral_annulus |w|^(3/2)
+ <=2M sqrt(C0) integral_a^R integral_equator Phi dtheta dr/r
+ <=8pi M C0^(3/2)/gamma.
+```
+
+If also `|w|<=C0 a^(-2)` on the inner ball, its contribution is at most
+`(4pi/3)C0^(3/2)`. Thus
+
+```text
+||w||_(L3/2(B_R)) <= C0[4pi/3+8pi M/gamma]^(2/3).
+```
+
+The bound is independent of the number of radial scales. It upgrades a
+weak-critical envelope to a **strong** critical norm; it is not a general
+positive power gain from the energy-level sparseness bound.
+
+### Its precise continuation meaning
+
+Apply the spatial estimate to the actual curl at every time, with uniform
+constants fixed before the future. The inner radius and common cone axis
+may change: no time derivative of those witnesses enters this slice-wise
+bound. Separate unrelated cone and comparison axes cannot be combined.
+
+The local div--curl/Sobolev estimate on nested balls gives
+
+```text
+||u||_(L3(B_R/2))
+ <=C[||curl u||_(L3/2(B_R))+R^(-1/2)||u||_(L2(B_R))].
+```
+
+Energy bounds the last term. With the actual weak gradient, energy and
+dissipation, pressure in spacetime L3/2, incompressibility and the unforced
+NS equation, the classical local Escauriaza--Seregin--Sverak theorem then
+gives regularity in the smaller cylinder. This uses strong spatial L3,
+not weak Lorentz L3. The local criterion applies in either domain; no
+global R3 vorticity L1 or L3/2 assumption is inserted.
+
+The [external local endpoint theorem source](https://github.com/scottnarmstrong/EscauriazaSereginSverak/blob/ae1a0e46086b9b16179dea76b41da10b01845151/ESS/Main/EssLocal.lean)
+was inspected as a reuse candidate. It is not integrated, built or axiom-
+audited in this lane. Its local div--curl development in Hm does not by
+itself certify the W1,3/2 adapter above. No dependency or toolchain changed.
+The geometric constants and their dynamic supply remain hypotheses;
+choosing them as uncontrolled future suprema would not give an original-
+data continuation allowance.
+
+### Weak angular channels in actual unit-energy NS histories
+
+Use cylindrical `rho=sqrt(x^2+y^2)`, `r=sqrt(rho^2+z^2)`, `t=z/r`.
+Choose smooth even `H(t)`, one for `|t|<=3/4`, zero for `|t|>=7/8`, and
+monotone between. The usual flat exponential transition has
+`H'(13/16)=-16`. Let `Chi_ell` be zero below `ell` and above one, one
+for `2ell<=r<=1/2`; let `Beta` be one below radius one and zero above two.
+For fixed `a=eps=1/100`, take the azimuthal velocity
+
+```text
+u_theta=a Chi_ell(r)H(z/r)/rho+(eps/2)Beta(r)rho.
+```
+
+It is smooth, compact and solenoidal: `H` vanishes near the axis and the
+inner cutoff removes the origin. All cutoff curl terms, including the
+endcap returns outside the observed annulus, are retained. On that annulus,
+
+```text
+omega=-a H'(z/r)rhat/r^2+eps e3,
+omega.e3>=(3/4)|omega|, |omega|>=eps,
+|omega|<=C0/r^2,
+Gamma(r)=2pi a+pi eps r^2.
+```
+
+Here `C0` is uniform in `ell`. The rescaled inner cutoff also gives an
+inner-ball `O(ell^(-2))` envelope with a uniform enlarged constant. A
+fixed disjoint solenoidal field completes the base to energy exactly one,
+without changing these annular observations. The base energy is at most
+`12pi/3125<1/2`; periodic volume normalization changes only fixed constants.
+All initial fields have zero periodic mean and finite full Sobolev norms.
+
+The intense conical part carries the same flux through every radius.
+Its equatorial plane sees only the weak background. Nevertheless,
+
+```text
+integral_(2ell<r<1/2) |omega|^(3/2)
+ >=8sqrt(2)pi a^(3/2)log(1/(4ell)),
+spherical angular ratio at r=4ell >=ell^(-2).
+```
+
+Changing the joint axis does not repair this gap. The strong directions
+at latitude `z/r=13/16` run over all azimuths. An axis tilted by at least
+`pi/6` has a worst dot product at most
+`(13sqrt(3)-sqrt(87))/32<1/2`. For small `ell`, any axis satisfying the
+cone margin `1/2` must therefore have its equator inside `|z/r|<1/2`,
+where the conical curl vanishes and only the weak background remains.
+
+These are actual smooth velocity data. Their centrifugal acceleration
+and canonical pressure generate additional motion; on the annulus,
+
+```text
+curl[-(u.grad)u]_theta=2a u_theta H'(z/r)/r^3,
+```
+
+which is nonzero. The full pressure remains in momentum and drops from
+this curl because it is a gradient. No invariant toroidal ansatz or
+independently prescribed force is used.
+
+For each datum, any prescribed positive viscosity and horizon, local
+smooth NS theory supplies a positive interval with curl sufficiently
+close to its initial value. On the same annulus the cone remains at
+least `1/2`, the critical upper envelope stays uniform, the strong critical
+norm retains a logarithmic lower bound, and angular comparison still
+fails uniformly. The interval may shrink with `ell`; compact support is
+not assumed to persist. This works on R3 and on the fixed torus by using
+compact initial fields inside its coordinate cube.
+An original high-Sobolev local-existence estimate fixes that interval;
+no unknown future norm is used in its selection.
+
+The examples are prepared finite geometry. Their higher initial norms
+and angular contrast grow; no finite full-datum reserve, infinite renewal
+or regularity claim is refuted. Positive-time analyticity does not supply
+the missing quantitative bound on weak angular channels.
+
+Retain the positive flux-to-endpoint implication with its exact joint
+geometry. The remaining research problem is a noncircular original-data
+control or replacement of that geometry along arbitrary histories. The
+main signed angular remainder and both-domain global theorem remain open;
+no new conditional formalization project is started here.
+
+```sh
+python3 lean/navier-stokes/labs/coherent_flux_endpoint.py
+```

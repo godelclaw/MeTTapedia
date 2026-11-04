@@ -1554,6 +1554,19 @@ These analytic tests retain the published exceptional cases and multi-time
 qualification. They add exact checks, without a new Lean theorem or a
 complete history payment.
 
+The [coherent-flux estimate](labs/README.md#coherent-critical-flux-and-a-strong-endpoint-bound)
+reuses the revised direction-history paper's signed flux mechanism.
+A critical upper envelope, a common directional cone and uniform angular
+comparability give a strong local L3/2 vorticity bound independent of the
+inner radius. The estimate permits a changing cone axis and reaches the
+classical local L3 velocity criterion through div--curl and Sobolev.
+The geometric hypotheses remain conditional. Smooth unit-energy actual
+NS histories retain the cone and critical upper envelope while their
+angular contrast and strong critical norm become arbitrarily large.
+Weak angular channels are therefore a separate dynamic obligation.
+The spatial bound and positive-time examples are analytic, with exact
+checks; no new Lean theorem or arbitrary-data payment is claimed.
+
 ### The paid angular bank is not a uniform critical allowance
 
 The [fixed-energy test](labs/compact_euler_bank_obstruction.py) uses a
