@@ -104220,3 +104220,170 @@ symbolic checks; no new Lean theorem or independent review is asserted.
 ```sh
 python3 lean/navier-stokes/labs/twist_phase_memory.py
 ```
+
+
+## Pressure brakes and profile intermittency in the full fluid
+
+[`stretching_intermittency.py`](stretching_intermittency.py) tests a reserve
+on the complete actual velocity, without a parent projection. It uses the
+classical stretching-vector equation, already certified for the local
+periodic construction in
+[`LocalMaterialStretching`](../../mettapedia/Mettapedia/FluidDynamics/NavierStokes/StochasticLagrangian/LocalMaterialStretching.lean).
+[Buaria--Pumir, Section 2, equation 4](https://arxiv.org/html/2308.03902v1)
+uses this equation to study the pressure Hessian. Their conditional
+statistics come from forced stationary turbulence; they do not establish
+an arbitrary-data unforced history bound. The tests below are analytic
+local unforced NS results with exact Fourier derivatives, not numerical
+trajectories or new Lean theorems.
+
+### A physical reserve with an existing continuation consumer
+
+Write B=grad u, S=sym B, omega=curl u, zeta=B omega=S omega,
+g=omega.zeta, P=Hess p, and C=sum_j(partial_j B)(partial_j omega).
+For L=partial_t+u.grad-nu Delta, the full equations give
+
+```text
+L zeta=-P omega-2nu C,
+Q=int |zeta|^2,
+Q'+2nu int |grad zeta|^2=-2int zeta.P omega-4nu int zeta.C. (SI1)
+```
+
+Pressure and the mixed viscous correlation keep their actual signs.
+Transport cancels after spatial integration. The pressure is the full
+canonical NS pressure, including every generated component.
+
+An ORIGINAL bound Q(t)<=K on every same-datum prefix up to H would give
+
+```text
+Z=||omega||2^2,
+Z'<=2sqrt(Z)sqrt(Q),
+sqrt(Z(t))<=sqrt(Z0)+int_0^t sqrt(Q(s))ds
+           <=sqrt(Z0)+H sqrt(K).                         (SI2)
+```
+
+A positive regularization of Z justifies the square-root step at zero.
+For solenoidal fields, Z equals gradient energy. Thus SI2 feeds the
+existing whole-space and periodic order-one continuation theorems. The
+bound K must be finite from the original datum, viscosity and horizon;
+a supremum over the unknown future flow does not establish it.
+
+One proposed nonnegative completion is Phi_c=Q+c int|omega|^4, c>=0.
+For c=1/12 the isotropic vorticity part of pressure cancels exactly.
+Put P0=P-(tr P)Id/3 and r=|omega|. Its COMPLETE production is
+
+```text
+Phi_(1/12)'=
+ int[-2zeta.P0 omega+(2/3)|S|^2 g
+     -4nu zeta.C-2nu|grad zeta|^2
+     -(nu/3)r^2|grad omega|^2
+     -(2nu/3)sum_j(omega.partial_j omega)^2].             (SI3)
+```
+
+The strain term, deviatoric pressure and mixed diffusion are not paid by
+this cancellation. It supplies no critical derivative gain by itself.
+For a forced equation, the zeta equation additionally contains
+(grad f)omega+B curl f. These terms cannot be dropped for an altered or
+averaged nonlinearity merely because its energy identity is unchanged.
+
+### Favorable pressure can coexist with an increasing completed reserve
+
+On the normalized 2pi torus start from
+u0=(f(y),g(z),h(x)), with arbitrary smooth periodic real profiles.
+The complete initial pressure is zero. The first actual generated
+pressure satisfies
+
+```text
+Delta p_t=6 f'(y)g'(z)h'(x),
+-2int zeta0.(Hess p_t)omega0
+                  =-12 <f'^2><g'^2><h'^2> <=0.          (SI4)
+```
+
+The identity uses the whole pressure. Its diagonal contractions combine
+into the Laplacian; each off-diagonal spatial mean vanishes because it
+omits a coordinate on the receiving side. It assumes neither a random
+phase nor an autonomous cyclic evolution after time zero.
+
+For identical profiles, let m2=<f'^2>, m4=<f'^4>. The inviscid parts of
+the COMPLETE second derivatives are
+
+```text
+Q''=-12m2^3,
+(int|omega|^4)''=84m2^3+24m2 m4,
+Phi_c''=(-12+84c)m2^3+24c m2 m4.                         (SI5)
+```
+
+For c=1/12 the sign is that of 2m4/m2^2-5. A single sine gives a negative
+return. With f(x)=sin x+sin(3x)/3, m2=1 and m4=11/4, the exact ACTUAL
+positive-viscosity derivatives instead are
+
+```text
+Phi(0)=67/16,       Phi'(0)=-331nu/4,
+Q''(0)=1584nu^2-12,
+(int|omega|^4)''(0)=6660nu^2+150,
+Phi''(0)=2139nu^2+1/2.                                  (SI6)
+```
+
+The whole original heat comparison has exactly the displayed nu^2
+curvatures. Actual NS generates all 64 pressure modes in p_t. Its pressure
+contribution is still -12, while the quartic moment contributes +150/12.
+Thus complete pressure depletion does not imply depletion of Phi.
+
+This is an actual crossing above the initial reserve, not just a formal
+positive curvature. Solve locally from this fixed profile with viscosity
+0<mu<=1. Uniform local high-Sobolev energy estimates and time derivatives
+give a common interval and uniform third derivative of Phi. Consequently
+
+```text
+Phi(v_mu(400mu))-Phi(v_mu(0))=6900mu^2+O(mu^3)>0.         (SI7)
+```
+
+Fix ANY prescribed nu>0,H>0. For sufficiently large finite lambda,
+mu=nu/lambda and u_lambda(t)=lambda v_mu(lambda t) solve actual unforced
+NS at viscosity nu. The initial decline is followed by a value above
+Phi(u_lambda(0)) at t=400nu/lambda^2<H. No closed Fourier trajectory is
+used. No explicit amplitude threshold or common unscaled lifespan is
+claimed; original energy and higher norms grow with lambda.
+
+The obstruction covers every FIXED c>0. For
+f_n=sum_(j=1)^n sin((2j-1)x)/(2j-1), exact convolution counts give
+
+```text
+m2=n/2,  m4=n(8n^2+1)/24,
+Phi_c''|_(inviscid)=n^2[c(8n^2+21n+1)-3n]/2.             (SI8)
+```
+
+Any integer n>3/(8c) makes this positive. Heat initially decreases the
+reserve, so the same uniform local argument gives an actual viscous
+crossing for each such fixed profile. This excludes an automatic
+initial-value cap for these completions. A full-datum-dependent weight
+or an additional history allowance is not excluded.
+
+### Using the vector energy alone still needs a signed pressure allowance
+
+Let U=(sin y,sin z,sin x), N(U)=-P_sol[(U.grad)U], and take the actual
+initial data v_+=U+N(U)/4 and v_-=U-N(U)/4. The two phases have equal
+energy 99/64, enstrophy 51/32, Q=3033/4096 and fourth moment 13293/4096.
+The full pressure work in SI1 is respectively -177/512 and +177/512.
+Their complete viscous vector productions are both -1509nu/512.
+Thus, for u0=lambda v_-,
+
+```text
+Q'(0)=lambda^4(177lambda-1509nu)/512>0
+                         whenever lambda>(503/59)nu.    (SI9)
+```
+
+These are admissible smooth real mean-zero data and actual local NS
+solutions. The data are not asserted to be reached from U. Pressure is
+prepared internally by the original datum, not applied externally.
+Equal scalar reserves do not determine the sign of pressure work.
+
+The remaining named obligation is an ORIGINAL signed prefix bound on
+int[-2int zeta.P omega-4nu int zeta.C]dt, or a weaker original bound on
+int sqrt(Q)dt sufficient for SI2. SI1 identifies that obligation; it does
+not prove it. These finite bursts refute automatic depletion, not a
+full-datum history allowance, infinite-renewal exclusion or regularity.
+The arbitrary-data R3/T3 continuation estimate remains open.
+
+```sh
+python3 lean/navier-stokes/labs/stretching_intermittency.py
+```

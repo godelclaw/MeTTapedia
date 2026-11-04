@@ -1663,6 +1663,16 @@ variation, residual pressure and changing-scale renewal remain unpaid.
 These conclusions are analytic with exact symbolic checks, not new Lean
 theorems.
 
+The [full-fluid pressure test](labs/README.md#pressure-brakes-and-profile-intermittency-in-the-full-fluid)
+removes the parent projection. Generated pressure brakes the complete
+stretching-vector energy at the first return of a cyclic family. Yet
+profile intermittency can make a nonnegative vorticity-moment completion
+rise above its original value on actual positive-viscosity histories.
+No fixed positive quartic weight makes that completion automatically
+depleting across the whole profile family. Prepared phases also reverse
+the full pressure work with equal initial energy and reserve. The signed
+later pressure and mixed-diffusion allowance remains open.
+
 ### The paid angular bank is not a uniform critical allowance
 
 The [fixed-energy test](labs/compact_euler_bank_obstruction.py) uses a
