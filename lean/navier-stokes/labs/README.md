@@ -101606,3 +101606,151 @@ distinct positive-deformation history price both remain open.
 ```sh
 python3 lean/navier-stokes/labs/projective_deformation.py
 ```
+
+## Coherent-family counts and a critical-growth replay
+
+`coherent_family_audit.py` is a compact companion to the established
+[phase-locking obstruction](#phase-locked-transfer-with-three-dimensional-parent-feedback).
+That earlier calculation already gives actual three-dimensional unforced
+transfer with fixed helical phases and growing enstrophy and fourth moment.
+The fixture below independently reproduces that obstruction and adds an
+exact growing critical H1/2 quantity. The local PDE transfer remains
+analytic; the checker supplies exact Fourier identities, not a new Lean
+theorem, arbitrary-history payment or novelty claim.
+
+The [residence-time framework of Inage](https://doi.org/10.3390/math14091410)
+motivates checking whether phase curvature supplies the missing gain.
+Its Lemma 1 asserts positive phase curvature on active, noncollinear,
+same-scale families. The existing obstruction prevents importing that
+assertion as a universal NS law. Two supporting claims also require care:
+Proposition 4 counts all same-scale Fourier pairs uniformly in scale;
+Appendix C, equation A93, bounds the number of low-drift components from
+bounded variation alone. The explicit tests below reject those unqualified
+claims. They do not constitute a complete audit of the paper or reject
+every conditional version with additional hypotheses.
+
+### A compact actual three-dimensional family
+
+On the normalized period-`2pi` torus, take integer `n>=1`, `M>0`, `nu>0`,
+
+```text
+u0=M(sin(ny),cos(nz),cos(nx)-cos(n(x+y))).
+```
+
+The field is real, mean zero and divergence free. Its four parent pairs
+span all three spatial directions, with comparable nonzero amplitudes.
+The third-coordinate part is not a small perturbation. Let
+`Q=diag(-1,-1,1)` and `a=(0,0,pi/n)`. The exact symmetry
+`u0(Qx+a)=Q u0(x)` is preserved by actual smooth NS, by equivariance and
+uniqueness. The original covering translations are preserved too.
+No finite Fourier truncation is evolved.
+
+For a planar mode `k=(kx,ky,0)`, symmetry and physical reality give
+`conjugate(uhat(k))=Q uhat(k)`. Thus its horizontal components are purely
+imaginary and its vertical component is real. Choose the fixed helical gauge
+
+```text
+t_k=(ky,-kx,0)/|k|,
+h_k^sigma=e3+i sigma t_k,  ik cross h_k^sigma=sigma |k|h_k^sigma,
+a_k^sigma=conjugate(h_k^sigma).uhat(k)/2.
+```
+
+Every such helical coefficient stays real. On each interval where it is
+nonzero, its phase has exactly zero speed and curvature. Time-independent
+changes of helical gauge do not change those derivatives.
+
+For `p=(0,n,0)`, `q=(n,0,0)`, `r=p+q`, initially
+
+```text
+a_p^sigma=-sigma M/4,  a_q^sigma=M/4,  a_r^sigma=-M/4.
+```
+
+The frequency magnitudes are `n,n,sqrt(2)n`; the triangle is noncollinear, with
+every angle sine at least `1/sqrt(2)`. Continuity supplies a positive
+interval on which all six magnitudes remain between `M/8` and `3M/8`.
+All nonzero mixed-helicity interaction coefficients retain both parent
+orders. Initially, each of their four channels has the exact interaction product
+
+```text
+conjugate(a_r^sr) C_(sr,sp,sq) a_p^sp a_q^sq=n M^3/64>0,
+sp=-sq.
+```
+
+The equal-radius same-sign channels have the exact zero coupling instead.
+The nonzero transfer has constant real phase in this gauge; writing it as
+a sine shifts that phase by a constant and does not create curvature.
+All external parents remain in the actual modal evolution.
+
+### Growing critical storage, with full pressure and viscosity
+
+The complete canonical initial pressure is
+`p0=-(2/3)M^2 sin(nz)sin(n(x+y))`. It has four modes. The full nonlinear
+source has twenty modes, including off-plane motion, and the complete
+second velocity jet has fifty-two. No arbitrary pressure or closed triad
+is substituted for the actual flow.
+
+Let `E=||u||2^2`, `Z=||curl u||2^2`, `D=||grad curl u||2^2` and
+`Ccrit=||Lambda^(1/2)u||2^2`. Exact full-field calculations give
+
+```text
+E0=2M^2,  Z0=(5/2)n^2 M^2,  D0=(7/2)n^4 M^2,
+E'(0)=-5nu n^2 M^2,
+Z'(0)=n^3 M^3/2-7nu n^4 M^2,
+Ccrit'(0)=n^2 M^3(sqrt(2)-1)/2-nu n^3 M^2(3+2sqrt(2)).
+```
+
+For `M>=32nu n`, both growth rates are strictly positive, since
+`14sqrt(2)>19`. Under `u(t,x)=M v(Mnt,nx)`, the dimensionless viscosity
+is `nu n/M<=1/32`. Uniform local smooth estimates for the fixed datum
+give a dimensionless interval `[0,tau0]` on which the growth signs and
+nonzero comparable coefficients persist. In physical time it has length
+`tau0/(Mn)`. All subsequent modes and pressure evolve under full NS.
+
+Thus critical storage can grow while the selected phases stay locked and
+kinetic energy decreases. For every positive phase-drift threshold, the
+whole interval is a low-drift interval. A residence bound proportional to
+that threshold, with a threshold-independent constant, cannot follow
+from universal phase-curvature coercivity here. Bounds using amplitude
+exhaustion or additional hypotheses remain separate possibilities.
+This proves no activated vorticity record, arbitrary-horizon persistence,
+infinite renewal, singularity or failure of a full-original-data allowance.
+The actual fixture is periodic; no finite-energy R3 history is asserted
+by viewing the same periodic field on R3.
+
+### Fourier multiplicity and threshold accounting
+
+A bounded number of helicity signs is not a bounded number of Fourier
+parent pairs. For `N` divisible by eight, fix output `k=(0,0,N)` and take
+
+```text
+p=(a,b,c), q=(-a,-b,N-c),
+N<=a,b<9N/8,  3N/8<=c<5N/8.
+```
+
+Both parents and the output lie in `[N,2N)`. Squared parent radii are
+between `137N^2/64` and `187N^2/64`, and the angle sine is at least
+`64sqrt(2)/187`. There are exactly `N^3/256` distinct pairs. Rescaling
+the annulus also rescales lattice spacing to `1/N`. This rejects the
+unqualified scale-independent count of all pairs. It does not reject a
+separately proved count after an energy-fraction activity threshold;
+such a threshold and the aggregate weaker interactions must be retained.
+
+Similarly, bounded variation alone does not bound crossings of a single
+threshold at a fixed cost per crossing. On `[0,1]`, the analytic scalar
+function `Omega_N=1+N^(-2)sin(2pi N t)` has variation `4/N`, but at least
+`N` components of `{|Omega_N|<=1}`. This is a scalar counterexample, not
+an NS phase history satisfying an additional strict-curvature condition.
+Completed upcrossings from `lambda` to `2lambda` do each spend at least
+`lambda` variation. Their valid count still needs an original-data bound
+on that variation; finiteness separately on each prefix is insufficient.
+
+The surviving proof obligation is to pay amplitude and geometric renewal
+on the phase-locked branch, retaining pressure and generated parents.
+The mixed-helicity interaction type above is outside the paid near-parallel
+and same-helicity narrow-gap families, but no nonzero above-original-
+threshold angular bill is inferred from this initial datum. The main
+signed remainder and arbitrary-data regularity remain open.
+
+```sh
+python3 lean/navier-stokes/labs/coherent_family_audit.py
+```

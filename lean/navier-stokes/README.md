@@ -3667,6 +3667,15 @@ remain possible. These local PDE conclusions are analytic, supported by
 independent exact physical calculations; indefinite activity and complete
 history payment remain open.
 
+The [coherent-family audit](labs/README.md#coherent-family-counts-and-a-critical-growth-replay)
+reuses that phase-locking obstruction. A compact independent family also
+increases its critical H1/2 quantity while its selected helical phases stay
+fixed. The audit retains the growing number of Fourier parent pairs and
+distinguishes threshold crossings from completed hysteretic excursions.
+Universal phase-curvature coercivity and a scale-independent count of all
+pairs are unavailable; bounded variation alone supplies no missing
+original-data history gain.
+
 The [kinetic-transfer test](labs/README.md#pressure-renewal-before-kinetic-transfer)
 shows that the complete fourth-moment pressure bill cannot be priced solely
 by kinetic transfers, even before taking cancellations between them. A
