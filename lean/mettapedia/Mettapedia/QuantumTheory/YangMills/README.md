@@ -2840,6 +2840,40 @@ This constructs an auxiliary potential. Normalized integral comparison,
 full-Haar bad-region payment and local remainder bounds for later
 generated priors are not supplied; neither is all-order analyticity.
 
+[WilsonLocalInsertions.lean](WilsonLocalInsertions.lean) uses the same
+local Taylor calculus for bounded modifications under the actual generated
+law. Put `r=p/sqrt(beta)` and `delta=B3*p^3/sqrt(beta)`. For
+`beta>=max(1,(132*p)^2)`, `p>=1`, `alpha` in `[0,8]` and `delta<=1`,
+`regularActivity_thermal_jets` bounds every root jet of `exp(R_f)-1`
+through order two, divided by `sqrt(beta)^k`, by
+`2*exp(delta)*delta*(1+A33)^2`. All cutoff contacts and original supports
+remain. The extra threshold `beta >= (B3*p^3)^2` ensures `delta<=1`.
+
+At later steps `nextPatch` selects only the next kernel and Haar factors
+meeting a root patch `T`, at most `68*card(T)` factors.
+`conditional_partition_comparison` bounds the logarithmic insertion
+normalizer by `68*delta*card(T)`.
+`generated_source_comparison` bounds the change in any finite logarithmic
+exponential-source moment by `136*delta*card(T)`, including the second
+normalization. These comparison bounds need only `p>0` and the chart
+threshold, not `delta<=1`. They hold for any finite depth with the
+literal generated prior unchanged. `wilson_source_comparison` retains
+the actual Wilson starting density, `s=4*beta_start` and
+`beta_start/2<=beta<=beta_start`.
+
+`kernel_taylor_removal` and `haar_taylor_removal` identify the quadratic
+replacement on the regular chart, including the kernel reference
+normalizer and Haar constant. `fullTerm_sub_regularTerm` keeps the
+remaining outside-chart term explicit. The full-Haar inserted law is
+normalized exactly by `conditionalLaw_tilted` and
+`conditional_inserted_probability`.
+[BoundedTiltComparison.lean](../../ProbabilityTheory/BoundedTiltComparison.lean)
+supplies the reusable probability-law comparison. This does not bound
+the unmodified source moment, generated-prior remainder, retained-field
+derivatives, connected bad regions or spatial correlations. Applying the
+comparison to all factors incurs volume cost; the full signed reserve
+remains open.
+
 [WilsonStarActivity.lean](WilsonStarActivity.lean) proves a fresh source and
 boundary-response estimate for any nonempty finite collection of original
 Wilson staples. For `E(v)=sum potential(q_i*v^{-1})` and the fixed flat-star
