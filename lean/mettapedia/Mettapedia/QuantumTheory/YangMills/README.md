@@ -2374,6 +2374,29 @@ This averaged output-score estimate does not prove a retained-background
 supremum, local curvature-source partition ratio, spatial decay or positive
 signed reserve.
 
+[WilsonKernelInputResponse.lean](WilsonKernelInputResponse.lean) differentiates
+actual ordered walks, both common-endpoint connectors and the full path mean
+at arbitrary fields. `inputScore_is_log_derivative` identifies the next
+kernel's input score, including its differentiated Haar normalizer. Zero
+path means are allowed; the normalizer subtracts the exact one-link mean.
+
+[WilsonConditionalFisher.lean](WilsonConditionalFisher.lean) extends fresh
+Fisher control to each fixed retained field `V`. If `F` is any nonempty
+actual generated prior and `B = D log K_s(V | U)`, then under the literal
+conditional law proportional to `F(U)*K_s(V | U)`,
+`E (D log F)^2 <= 2*s*sum c^2 + E B^2`. Both expectations retain the same
+conditional partition. The input prior before the chain may be any positive
+continuous density. Fixed unit imaginary frames and real coefficients may
+be chosen arbitrarily; no small-field or nonzero-mean condition is used.
+
+`wilson_fixed_retained_fisher_thermal` gives the fresh term
+`16*beta*sum c^2` for actual Wilson initial data when `beta_start>=0`,
+`s=4*beta_start` and `beta>=beta_start/2`, before every volume, nonempty
+prior depth and retained field. `weighted_fisher_deficit` also retains the
+posterior variance after reweighting. The next-kernel forcing expectation
+remains unpaid: this is not a uniform thermal bound on the whole right-hand
+side, selected-root conditioning, spatial decay or a positive signed reserve.
+
 [WilsonKernelBirthResponse.lean](WilsonKernelBirthResponse.lean) pays the
 fourth output response on a kernel mismatch region. With
 `h(q,v)=norm(q)-pairing(v,q)`, its exact half-temperature tilt and Haar
