@@ -2374,6 +2374,18 @@ This averaged output-score estimate does not prove a retained-background
 supremum, local curvature-source partition ratio, spatial decay or positive
 signed reserve.
 
+[WilsonGeneratedCurvature.lean](WilsonGeneratedCurvature.lean) proves the
+pointwise signed identity `D²(-log F) = E(contact | V) - Var(score | V)`
+for the actual last-kernel mixture. For `s>=0`, `chain_curvature_le` bounds
+this curvature above by `s*sum c²`, before volume, nonempty preceding depth,
+input density and output background. Exterior-root restriction has the same
+bound. Actual Wilson starts with `s=4*beta_start`, `beta_start>=0` and
+`beta>=beta_start/2` give `8*beta*sum c²`. These are group-rotation
+derivatives of the prior Haar density. The next kernel, coordinate Haar
+contacts and complementary-current integration remain part of the conditional
+reserve problem. This upper counting-mass bound supplies neither a lower
+reserve nor a kinetic-relative or spatial row estimate.
+
 [WilsonKernelInputResponse.lean](WilsonKernelInputResponse.lean) differentiates
 actual ordered walks, both common-endpoint connectors and the full path mean
 at arbitrary fields. `inputScore_is_log_derivative` identifies the next
