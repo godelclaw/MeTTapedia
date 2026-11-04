@@ -1542,6 +1542,18 @@ BKM continuation budget; that bound remains open. The stochastic and PDE
 arguments are analytic, with exact algebraic checks. No new Lean theorem,
 arbitrary-data payment or equivalence with the angular remainder is claimed.
 
+The [pressure-shape receiver test](labs/README.md#pressure-shape-symmetry-and-the-history-receiver)
+imports an instantaneous pressure symmetry with its stated limitations.
+A regularized pressure summary preserves the physical vorticity-direction
+contraction exactly and decreases the tensor norm. It supplies no critical
+power gain. The noisy deformation receiver needs an additional joint term,
+which actual coupled NS histories generate even from an initially isotropic
+receiver. An exact decaying NS cell also places a rank-reduction degeneracy
+at a vorticity maximum; nearby scalar gauge coefficients are unbounded.
+These analytic tests retain the published exceptional cases and multi-time
+qualification. They add exact checks, without a new Lean theorem or a
+complete history payment.
+
 ### The paid angular bank is not a uniform critical allowance
 
 The [fixed-energy test](labs/compact_euler_bank_obstruction.py) uses a

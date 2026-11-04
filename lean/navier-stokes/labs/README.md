@@ -101942,3 +101942,171 @@ remains open; no new reserve or continuation consumer is introduced.
 ```sh
 python3 lean/navier-stokes/labs/stochastic_action_index.py
 ```
+
+## Pressure shape symmetry and the history receiver
+
+`pressure_shape_receiver.py` tests a pressure simplification against two
+specific receivers. The continuum evolution and stochastic short-time
+arguments below are analytic; exact finite checks add no Lean theorem.
+The instantaneous symmetry and its history limitation are reused from
+[Carbone--Iovieno--Bragg, sections 2.2--2.4](https://arxiv.org/abs/1911.08652).
+The [published article](https://doi.org/10.1017/jfm.2020.470) retains
+exceptional sets for rank reduction. No full-paper audit or novelty claim
+is made. The earlier material-frame calculation also already requires
+retaining a changing frame's connection.
+
+### A pressure summary for the physical direction
+
+On a supplied actual smooth unforced NS prefix, let
+`L=partial_t+u.grad-nu Delta`, `B=grad u`, `S=sym B`, `W=skew B`,
+`P=Hess p` with canonical pressure, and `G=[S,W]=SW-WS`.
+The reference uses the opposite commutator sign, absorbed by its free
+scalar multiplier. Exactly,
+
+```text
+G is symmetric and trace free, W omega=0,
+tr(S^j G)=0 for j=0,1,2, tr(W^2 G)=0, omega.G omega=0.
+```
+
+The instantaneous strain-shape observations annihilate this component.
+For `xi=omega/|omega|`, where vorticity is nonzero, and any fixed `eps>0`,
+
+```text
+P_eps=P-(P:G)G/(|G|F^2+eps^2),
+xi.P_eps xi=xi.P xi,
+|P|F^2-|P_eps|F^2
+ =(P:G)^2(|G|F^2+2eps^2)/(|G|F^2+eps^2)^2 >=0.
+```
+
+This is a smooth, norm-decreasing receiver summary, including at `G=0`.
+It need not be a Hessian or rank two. It is not a change of the physical
+pressure or an assertion that all space-time equations are invariant.
+In particular its derivatives cannot replace pressure derivatives freely.
+
+Its named physical consumer is the stretching-direction equation. With
+`r=|omega|`, `alpha=xi.S xi`, `K=(I-xi xi^T)S xi`, the complete actual law is
+
+```text
+L alpha=|K|^2-alpha^2-xi.P xi+R_nu,
+R_nu=2nu alpha sum_j |partial_j xi|^2
+    +4nu sum_j partial_j log r (S xi).partial_j xi
+    -2nu sum_j (partial_j xi).S(partial_j xi)
+    -4nu sum_j (partial_j xi).(partial_j S)xi.
+```
+
+The pressure contraction is unchanged with `P_eps`; every other term
+remains. This removes one irrelevant instantaneous component, but gives
+no bound on the remaining pressure, direction derivatives or history,
+and no critical half-derivative or positive power gain.
+
+### The noisy deformation receiver retains a joint correction
+
+Keep the actual inverse-label density `g=F_1` from the projective-deformation
+calculation, with `g(0,x,e)=1` and normalized sphere measure. For
+`a=e.B e`, `V=B e-ae`, it solves `(L+V.grad_e)g=4ag`. Define
+
+```text
+T=integral ee^T g, U=integral a ee^T g,
+L T=B T+T B^T-U,
+C=T:G,
+T:P=T:P_eps+(P:G)C/(|G|F^2+eps^2).
+```
+
+The tensor law follows by sphere integration, including `div_e V=-3a`.
+Removing `gamma G` from pressure preserves this receiver pointwise only
+when `gamma C=0`. The physical direction identity does not imply that
+condition for a history-dependent orientation distribution. Keep the
+additional signed work when using this summary in the forward moment's
+pressure equation.
+
+Actual NS gives
+
+```text
+L S=-S^2-W^2-P, L W=-SW-WS,
+L G=-2[S^2,W]-[P,W]-2nu sum_j [partial_j S,partial_j W],
+L C=(B T+T B^T-U):G+T:L G
+                         -2nu sum_j partial_j T:partial_j G.
+```
+
+These equations retain transport, viscosity, full pressure and moving
+receivers. At startup, `T0=I/3`, `T_t(0)=8S0/15` and `C0=C_t(0)=0`.
+Differentiating the full equation and the identity `S:G=0` yields
+
+```text
+C(t,x)=(4/15)t^2(P0:G0-|G0|F^2)+O(t^3).
+```
+
+For a residual `R=u_t+(u.grad)u+grad p-nu Delta u`, replace `P0` here by
+`P0-sym grad R0`. An energy identity does not remove that residual term
+from a forced or averaged equation.
+
+On actual NS from the existing fully coupled fixture
+`u0=A(sin y,sin z,sin x)`, every finite `A,nu>0`, the initial pressure
+is zero, but its derivative has eight modes and the velocity source has
+twelve generated modes. The exact local evolution gives
+
+```text
+mean |G0|F^2=3A^4/16,
+mean C(t)=-A^4 t^2/20+O(t^3).
+```
+
+A direct second PDE jet at `(0,pi/3,pi/2)`, retaining Eulerian transport,
+viscosity and current `G`, independently gives `C_tt(0)=-13A^4/60`.
+The physical energy decreases, `E'(0)=-3nu A^2`. No frozen-pressure or
+closed-triad approximation replaces the actual local solution.
+
+The paid inverse Fisher currency has
+`mean I(t)=(2/5)A^2 t^2+O(t^3)`, so
+`|mean C|/(nu mean I)` tends to `A^2/(8nu)`. This ratio has units of a
+rate; multiplication by a prescribed horizon makes it dimensionless.
+There is no amplitude-independent price from this currency alone.
+An allowance depending on the full original datum remains possible.
+
+The particular regularized summary also has a nonzero correction on an
+actual history. For `u0=A(sin y,sin(2z),sin(3x))`, at the fixed origin,
+
+```text
+P0=0, |G0|F^2=49A^4/2, P_t(0):G0=63A^5,
+T:P-T:P_eps
+ =-[2058A^9/(5(49A^4/2+eps^2))]t^3+O(t^4).
+```
+
+This is a favorable local signed contribution, not a universal sign or
+a whole spatial integral estimate. It prevents treating the summary as
+receiver independent. Neither startup example refutes a finite full-datum
+allowance, shows repeated unbounded renewal, or supplies a finite-energy
+R3 history by periodic extension.
+
+### Rank reduction at a regular vorticity maximum
+
+The exact globally regular periodic unforced NS cell
+
+```text
+u=A exp(-nu t)(-sin y,sin x,0),
+p=-A^2 exp(-2nu t)cos x cos y
+```
+
+has, at `x=y=0`, maximal vorticity magnitude `2a`, `a=A exp(-nu t)`,
+`G=0` and `dev Hess p=diag(a^2/3,a^2/3,-2a^2/3)`. Its determinant is
+`-2a^6/27`, so no finite scalar `gamma` makes
+`dev Hess p+gamma G` rank two there. On `(x,y)=(rho,0)`, `0<rho<pi/2`,
+the only rank-reducing coefficients are
+`gamma=+-2cos(rho)/(3sin(rho)^2)`, diverging as `+-2/(3rho^2)`.
+No bounded scalar choice extends this reduction over the maximum.
+
+This is an explicit allowed degeneracy, not a contradiction of the
+published exceptional-set qualification. The product `gamma G` can remain
+bounded along a branch; scalar divergence alone does not prove every
+reduced tensor or patched observer unusable. The original pressure and
+fluid remain smooth, and `P_eps` stays well defined. This prepared maximum
+is decaying, not a renewed peak above every original-data threshold.
+
+The physical-direction summary survives as an exact algebraic reduction;
+the history receiver requires its joint correction. The main signed
+angular remainder and the sufficient forward deformation allowance both
+remain open. No new general framework, continuation consumer or substantial
+formalization is introduced without a complete physical history price.
+
+```sh
+python3 lean/navier-stokes/labs/pressure_shape_receiver.py
+```
