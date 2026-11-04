@@ -1,3 +1,4 @@
+import Mettapedia.QuantumTheory.YangMills.WilsonStarActivity
 import Mettapedia.QuantumTheory.YangMills.WilsonGaussianRegions
 import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedCurvature
 import Mettapedia.QuantumTheory.YangMills.WilsonRootedFisher
@@ -1131,3 +1132,20 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonGaussianRegions.regionConstant_pos
 #check Mettapedia.QuantumTheory.YangMills.WilsonGaussianRegions.conditionalGaussian_region_covariance
 #check Mettapedia.QuantumTheory.YangMills.WilsonGaussianRegions.conditionalGaussian_region_second
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarActivity.energy_eq_potential
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarActivity.energy_plaquettes
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarActivity.partition_le_flat
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarActivity.energy_exp_moment
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarActivity.energyFirst_sq
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarActivity.scalar_response_bounds
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarActivity.integral_second_tail
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarActivity.deriv_deriv_activity
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarActivity.boundary_second_tail
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarActivity.activity_tail
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarActivity.boundary_second_thermal
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarActivity.conditional_activity
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarActivity.sourceActivity_eq
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarActivity.sourceActivity_tail
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarActivity.sourceActivity_second
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarActivity.source_boundary_second_tail
