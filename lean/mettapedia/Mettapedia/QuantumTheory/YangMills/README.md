@@ -4711,8 +4711,8 @@ retains noncommuting thermal profiles, selected rooted-coordinate contacts,
 all finer Haar variables and the full centered score variance. Its
 [checks and samples](../../../../../tools/yang-mills/curved_current_reserve_results.json)
 include independent seeds and a direct partition finite-difference check.
-The sampled high-coupling Hessians are positive; a zero-mean shortcut would
-produce a false negative. The depth-two lower-coupling sample has ESS near
+The sampled large-beta Hessians are positive; a zero-mean shortcut would
+produce a false negative. The depth-two smaller-beta sample has ESS near
 one and is inconclusive. Curvature-linear contacts, unsampled tails and the
 uniform actual generated-law comparison remain explicit obligations.
 
