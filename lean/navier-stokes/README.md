@@ -1630,6 +1630,16 @@ General original-data payment remains open:free optimization of seam
 placement has the unknown physical vorticity as its value. These are
 analytic conclusions with exact algebraic checks.
 
+The [directional Cauchy-gap estimate](labs/README.md#directional-cauchy-gap-propagation-and-unavoidable-opposite-histories)
+separates transverse strain, direction turning and opposite stochastic
+contributions. Actual fully three-dimensional data with equal energy
+and enstrophy give opposite reaction signs: physical vorticity can grow
+while the gap reaction depletes, or decay while that reaction amplifies.
+Opposite contributions are unavoidable at periodic startup; their
+short-time tail has an original-data bound, but repeated renewal remains
+unpaid. These analytic results sharpen the signed accounting without
+turning auxiliary fluctuation control into a regularity proof.
+
 ### The paid angular bank is not a uniform critical allowance
 
 The [fixed-energy test](labs/compact_euler_bank_obstruction.py) uses a

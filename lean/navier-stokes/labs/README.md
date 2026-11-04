@@ -103564,3 +103564,235 @@ critical gain or arbitrary-data continuation theorem follows.
 ```sh
 python3 lean/navier-stokes/labs/cauchy_reaveraging.py
 ```
+
+
+## Directional Cauchy-gap propagation and unavoidable opposite histories
+
+[`cauchy_directional_price.py`](cauchy_directional_price.py) checks an
+exact joint-moment decomposition, the complete seam Hessian, necessary
+finite-probability terms and two fully three-dimensional unforced NS
+initial jets. The stochastic PDE argument, original startup estimate
+and actual short-time transfer below are analytic, not Lean-certified.
+
+### Same physical history and joint observation
+
+Use the actual unforced smooth NS prefix and the common-noise Cauchy
+vector z=J(A)omega0(A) from the preceding Cauchy reaveraging calculation, with E z=omega. At a point with
+r=|omega|>0, put c=E|z|, gap g=c-r, xi=omega/r, Pi=I-xixi^T,
+S=sym grad u, alpha=xi.Sxi. Every moment below uses this SAME vector law
+and the SAME current physical direction. There is no independent
+averaging of the inverse label, receiver matrix or phase.
+
+Let beta be the largest eigenvalue of Pi S Pi RESTRICTED to xi-perp,
+not the largest eigenvalue of its full 3x3 matrix (which has a zero).
+Put tau=Pi Sxi, q=r/c, T=E[zz^T/|z|], and set the integrand zero at z=0.
+The preceding analytic gap equation is
+
+  L_u g = R + nu D_Kato,
+  R=S:T-alpha r,
+  L_u=partial_t+u.grad-nu Delta.                         (DG1)
+
+Off vorticity zeros D_Kato=r|grad xi|^2. Globally use the complete
+regularized Kato measure, retaining its nodal part. No global R3 L1 bank
+is asserted without additional integrability.
+
+### Exact joint split and a directional bound
+
+Write p=xi.Txi, m=Pi Txi, L=Pi TPi. Then tr L=c-p, E Pi z=0, and
+
+ R=beta g+(alpha-beta)(p-r)+2 tau.m
+             -(beta Pi-Pi S Pi):L.                    (DG2)
+
+The last contraction is nonnegative: both restricted matrices are PSD.
+No assumption that xi is a strain eigenvector is made.
+
+Use the probability weighted by |z|/c and e=z/|z|. It has mean q xi.
+For v=e.xi, p/c=E_weight v^2 >= q^2 and E_weight Pi e=0. Therefore
+
+ |m|^2/c^2 <= (p/c-q^2)(1-p/c)
+             <=(1-q^2)^2/4,
+ 2|tau.m| <= (1+q)|tau| g.                            (DG3)
+
+The first inequality is Cauchy--Schwarz applied to
+E_weight[(v-q)Pi e]. It retains their shared correlation.
+Define Aminus=E(-xi.z)_+. The unit-vector inequality
+v^2-v <= 2(-v)_+ gives p-r<=2 Aminus, while covariance gives
+p-r>=-q g. Also 0<=2 Aminus<=g. Separating the two signs of alpha-beta
+in DG2 proves the nonperturbative pointwise bound
+
+ R <= [beta+q(beta-alpha)_+ +(1+q)|tau|]g
+                         +2(alpha-beta)_+ Aminus.     (DG4)
+
+If xi is a largest strain eigenvector, write eigenvalues in DESCENDING
+order lambda1>=lambda2>=lambda3. Then alpha=lambda1, beta=lambda2,
+tau=0, so
+
+ R <= lambda2 g+2(lambda1-lambda2)Aminus.               (DG5)
+
+With Aminus=0 the gap reaction is at most lambda2 g. Thus aligned axial
+stretching with transverse compression has a favorable reaction. This
+does NOT bound physical stretching alpha r. Neither alignment nor the
+absence of opposite histories is assumed invariant or dynamically
+available. The largest strain need not have vorticity as its eigenvector.
+
+Finite-probability fixtures show that the transverse coefficient and
+the factor2 multiplying Aminus can be attained, and that deleting
+turning can change a positive reaction to a claimed nonpositive one.
+These are algebra fixtures, not claimed NS realizations.
+
+### Actual fully three-dimensional flows with opposite signs
+
+At a physical seam initialized with z=omega0, set Q=grad omega0
+grad omega0^T. At a nonzero seed r, the full tensor Hessian is
+
+ sum_j Hess_z(zz^T/|z|)[partial_j omega0,partial_j omega0]
+       =[2 Pi Q Pi-tr(Pi Q)xixi^T]/r.
+
+The same drift acts on the Cauchy mean and the physical field. Thus
+
+ g_t(0)=nu tr(Pi Q)/r,
+ R_t(0)=nu[2 S0:Pi Q Pi-alpha0 tr(Pi Q)]/r.            (DG6)
+
+This includes the aligned subtraction. Time derivatives of S multiply
+the initial zero moment difference and hence vanish from this FIRST
+reaction derivative. This does not freeze pressure or later geometry.
+
+Take a,r,b,nu>0 and the mean-zero 2pi-periodic divergence-free datum
+
+ u0=(d1 sinx cosz-r siny/2,
+     d2 siny cosz+r sinx/2,
+     -(d1 cosx+d2 cosy)sinz-bcosy).                    (DG7)
+
+Its nonzero Fourier wavevectors span R3, so it has no invariant spatial
+translation direction. For both pairs (d1,d2)=(-a,-a) and (a,-a), the
+complete canonical pressure has24modes and the full nonlinear velocity
+source has28modes, all newly generated relative to the initial support.
+No Galerkin trajectory is substituted. The exact full source, viscosity
+and existing local smooth NS theorem give actual unforced prefixes for every
+finite parameter choice.
+
+At the origin omega0=r e3, grad omega0=b e1 tensor e2,
+S0=diag(d1,d2,-d1-d2), tau0=0. Both data have exactly
+
+ E0=a^2+r^2/4+b^2/2,
+ Z0=2a^2+r^2/4+b^2/2,                                (DG8)
+
+with normalized periodic measure and E0=||u0||2^2, Z0=||grad u0||2^2.
+In fact each Fourier-mode vector energy agrees, so every scalar quadratic
+Fourier-weighted norm agrees. The shared phases still differ.
+The common initial gap rate is nu b^2/r, but
+
+ axial:      |omega|_t(0)=r(2a-nu), R_t(0)=-4a nu b^2/r;
+ transverse: |omega|_t(0)=-nu r,    R_t(0)= 2a nu b^2/r. (DG9)
+
+For a>nu/2 the first physically amplifies while its gap REACTION is
+depleting; the second physically damps while that reaction amplifies.
+The gap itself initially GROWS in BOTH cases from its positive Kato
+source. A negative reaction is not a negative complete gap derivative.
+All comparisons persist on a sufficiently short actual interval.
+
+More precisely, let Q_K solve L_u Q_K=nu D_Kato, Q_K(0)=0, using the
+same actual u and the complete global Kato measure. At the nonzero
+origin localization gives
+
+ g(t)-Q_K(t) = R_t(0)t^2/2+o(t^2).                    (DG10)
+
+Thus free scalar propagation of the paid local Kato source fails for
+the transverse branch. To avoid any nodal shortcut, first use
+r_eps(z)=sqrt(|z|^2+eps^2) globally and its complete Hessian. Its
+transverse reaction derivative is 2a nu b^2/sqrt(r^2+eps^2)>0 for
+EVERY eps>0. The axial derivative is
+-2a nu b^2[1/sqrt(r^2+eps^2)+r^2/(r^2+eps^2)^(3/2)]<0.
+At a neighborhood of the origin the physical seed stays nonzero;
+localization and smooth-prefix bounds justify the unregularized local
+Taylor coefficient. Nodal sources outside that neighborhood are not
+discarded. No uniform interval or arbitrary-horizon family payment is
+claimed. Full original-data allowances remain possible.
+
+### Opposite stochastic contributions cannot be excluded at startup
+
+Fix any nonzero initial vorticity at x0 and xi0=omega0(x0)/|omega0(x0)|.
+Every periodic curl has zero spatial mean. Thus omega0.xi0, positive at
+x0, is strictly negative on some open set U elsewhere. On a supplied
+smooth prefix the stochastic forward matrix obeys ||J-I||<=exp(Lt)-1
+uniformly over noise, where L bounds ||grad u||op. Also xi(t,x0)->xi0.
+For all sufficiently small t, every inverse label in a smaller negative
+patch U therefore has xi(t,x0).J omega0(label)<0. Additive Brownian
+noise with bounded drift has positive probability to reach U; for
+example Girsanov equivalence with Brownian path law proves this without
+a quantitative lower kernel estimate. Consequently
+
+ Aminus(t,x0)>0 for ALL sufficiently small t>0.         (DG11)
+
+This applies to the actual periodic Cauchy law, not a manufactured
+probability distribution. Therefore the exact Aminus=0 branch in DG5
+cannot be the startup argument for nontrivial periodic curl. A
+QUANTITATIVE small-tail estimate remains possible.
+
+For example, suppose on a short interval ||u||infty<=U,
+||grad u||op<=L, and omega0(y).xi0>=r0/2 on B_d(x0),
+where r0=|omega0(x0)| and Omega0=||omega0||infty. If
+|xi(t,x0)-xi0|<=r0/(8Omega0), exp(Lt)-1<=r0/(8Omega0),
+and Ut<=d/2, then a negative projection requires the inverse label to
+leave B_d. Lifting the periodic SDE to R3 and applying the three scalar
+Gaussian tail bounds yields
+
+ 0<Aminus(t,x0)
+ <=Omega0 exp(Lt) min[1,6 exp(-d^2/(48nu t))].          (DG12)
+
+Indeed displacement is at most Ut+sqrt(2nu)|W_t|, and
+P(|W_t|>=h)<=6exp(-h^2/(6t)). The bound retains the receiver norm
+exp(Lt); it is not dropped by a scalar heat analogy.
+
+The FIRST such interval can be chosen entirely from original smooth
+data. For fixed domain constants, let Y0=||u0||H5. The standard H5
+inequality Y'<=C5 Y^2 gives Y<=2Y0 on T0=(2C5Y0)^(-1).
+Choose original U,L from H5 embedding and
+M>=||omega_t||infty from C5(nu(2Y0)+(2Y0)^2).
+Let d<=min(pi/4,r0/(2||grad omega0||infty)). Then it suffices to take
+
+ Tstar=min[T0,d/(2U),log(1+r0/(8Omega0))/L,
+                         r0^2/(16M Omega0)].          (DG13)
+
+Positive original r0 excludes the zero-field degeneracy. The original
+gradient norm cannot vanish for a nontrivial periodic curl. The
+elementary direction estimate |xi(t)-xi0|<=2Mt/r0 proves the stated
+angle condition. In particular the local original tail price satisfies
+
+ int_0^Tstar 2(alpha-beta)_+ Aminus dt
+ <=24 L Omega0 exp(LTstar) Tstar
+                       exp(-d^2/(48nu Tstar)).        (DG14)
+
+These are STARTUP estimates at x0, not a uniform spatial maximum or a
+payment after indefinitely many seams. Restarting DG13 uses the later
+physical datum and does not provide an original uniform allowance.
+Nor does DG14 pay future-deformation weights on old cancellation.
+An absolutely small tail need not be small relative to the gap: the
+exact decaying shear has collinear Cauchy vectors, so g=2 Aminus wherever
+the physical vorticity is nonzero, even when both are exponentially
+small at startup. Thus 2 Aminus/g can equal1 in a completely regular
+flow. Do not replace the quantitative tail problem by an assumed small
+relative cancellation fraction.
+
+### Interpretation and remaining obligation
+
+[Eyink--Gupta--Zaki](https://arxiv.org/abs/1912.06684v1), introduction and section4.2.1,
+numerically identify large opposite stochastic Cauchy contributions
+whose signed cancellation corresponds to viscous destruction in a
+channel-flow example. Their walls, source data and numerical saturation
+are not an unforced R3/T3 regularity theorem and are not imported here.
+The known stochastic Cauchy framework is reused, not claimed new.
+
+Opposite contributions are not a physical defect to suppress: they can
+be the cancellation that keeps actual vorticity small. Similarly, a
+contracting gap reaction can coexist with growing physical vorticity.
+Thus do not treat the sign of R, or small auxiliary variance, as the
+missing physical payment. DG4 sharpens its exact geometric accounting
+but supplies no arbitrary-data continuation bound or critical gain.
+
+Original-data control of the remaining signed history is open. The
+initial tail estimate does not pay repeated physical reorganization or
+future-deformation weights. A shrinking auxiliary gap is not a bound on
+physical amplification. The conditional robust-CIV and continuation
+results remain separate; no new Lean declaration or critical gain is
+claimed.
