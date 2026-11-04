@@ -4686,6 +4686,35 @@ supplied, rather than solved for in that theorem. Curved/winding coefficient
 estimates, their Hilbert--Schmidt budgets, rare output payments and the
 signed reserve remain open.
 
+[WilsonCurvedCorrectionMoments.lean](WilsonCurvedCorrectionMoments.lean)
+pays the regular local Hessian error at arbitrary retained fields and
+selected coordinate values. For `0<=alpha<=8`, `beta>=1`, `0<=r<=1/66`,
+and arbitrary linear correction coefficients, the actual full
+complementary Haar law satisfies
+
+    E U_C^2 <= 3 sum_c [E Q_V(Y_c,Y_c)
+      + (268*beta*F4*r + 208*exp(4*pi))*E mass(Y_c)
+      + E Bad_c + 2*HS_c^2].
+
+`Q_V` is the actual complete joint Hessian at zero noise and retained `V`;
+no reference-form positivity is assumed. `Bad_c` is the signed sum of
+the same errors over factors whose own support exceeds `r`. Integrability
+is proved, all finer histories and normalizers remain, and no global
+regular-field conditioning is imposed. The cubic contact is retained.
+At `r=p/sqrt(b)`, `b>0`, `p>=0`, `b>=(66*p)^2`, `beta<=2*b`, its
+regular coefficient is at most `536*F4*p*sqrt(beta)`.
+`correction_second_moment` and `correction_thermal_moment` include the
+coefficient derivative and trace contacts. `correction_mean_zero`
+preserves the actual mean without asserting that the original score has
+zero mean. These constants precede volume, finite depth and all data;
+the coefficient norms themselves still require estimates.
+
+Curved coefficient construction, spatial and trace norms, comparison of
+the zero-noise form to the complete kinetic/winding reference, actual
+coefficient and bad-factor expectations, fresh source ratios and connected
+interfaces remain open. Root-coordinate bad factors are not identified
+with physical bad plaquettes. The full signed reserve is still unproved.
+
 The [conditional-collar diagnostic](../../../../../tools/yang-mills/conditional_collar_diagnostic.py)
 and [recorded results](../../../../../tools/yang-mills/conditional_collar_diagnostic_results.json)
 condition the complete Gaussian tangent on the structural input collar.
