@@ -2806,6 +2806,37 @@ frozen attack. The [diagnostic](../../../../../tools/yang-mills/wilson_regional_
 and [results](../../../../../tools/yang-mills/wilson_regional_boundary_results.json)
 give separate floating-point quadrature and non-Abelian action checks.
 
+[WilsonStarActivity.lean](WilsonStarActivity.lean) proves a fresh source and
+boundary-response estimate for any nonempty finite collection of original
+Wilson staples. For `E(v)=sum potential(q_i*v^{-1})` and the fixed flat-star
+partition `Zflat=exp(-beta*m)*Z(beta*m,1)`,
+`energy_exp_moment` bounds `integral exp(t*beta*E)*exp(-beta*E)/Zflat`
+by `exp(16*t)` for `beta>=0` and `0<=t<=1/2`. Jensen and Haar invariance
+cover every staple configuration, including zero mean. The ordered
+plaquette `v*A*B^{-1}*C^{-1}` uses `q=C*B*A^{-1}`; no factors commute.
+
+The bad insertion is `1-cutoff(E/delta-1)`, a cutoff in total incident
+energy, distinct from the earlier product of six plaquette cutoffs.
+Its value is at most `exp(8-beta*delta/2)`. With `delta>0` and
+`beta*delta>=1`, `boundary_second_tail` bounds the true second derivative
+along independent fixed unit-frame staple rotations by
+`60000000*beta*sum c_i^2*exp(8-beta*delta/4)`.
+`integral_second_tail` bounds the absolute derivative before integration;
+all direct action and cutoff contacts remain. At `delta=p^2/beta`,
+`beta>0` and `p^2>=1`, division by beta removes the temperature factor.
+`source_boundary_second_tail` keeps `exp(rho*beta*E)` inside the integral
+and its exact flat-partition ratio, giving
+`60000000*(1-rho)*beta*sum c_i^2*exp(16*rho+8-(1-rho)*beta*delta/4)`
+for `0<=rho<=1/2` and `(1-rho)*beta*delta>=1`.
+
+`conditional_activity` retains the boundary partition factor when the
+insertion is written as a conditional expectation. No lower bound on that
+boundary-dependent partition is assumed or used. These are single-star Haar estimates,
+not generated-region estimates or arbitrary ordered fourth responses.
+The actual generated interaction, jet Lipschitz hypotheses for the
+Gaussian pair estimate, connected reconstruction and signed reserve
+remain open.
+
 [WilsonReferenceInterfaces.lean](WilsonReferenceInterfaces.lean) controls
 selected-reference sources across a region on the complete SU(2) field
 space. Let `delta=factorDecayRate`, `D_1=pairResponseBudget 1`, and
