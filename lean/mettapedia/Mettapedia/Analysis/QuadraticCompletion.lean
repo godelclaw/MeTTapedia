@@ -23,8 +23,10 @@ For finitely many Hilbert-space blocks with the supremum norm, the product
 of the existing radial cutoffs supplies `A = 192000000 * card`. The
 completion is globally `C^4` and agrees with the original function on the
 closed radius-`r/2` ball. These statements are independent of any ambient
-volume in which the local block is embedded. They do not compare the
-normalized integrals of the original and completed potentials.
+volume in which the local block is embedded. The zeroth through second cutoff-remainder jets and the first two
+exponential-activity jets retain their small remainder factors. These
+statements do not compare normalized integrals of the original and
+completed potentials.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -161,38 +163,55 @@ lemma completed_smooth (F χ : E → ℝ) {r : ℝ} (hr : 0 < r)
     (hF : ∀ x, ‖x‖ < 2*r → ContDiffAt ℝ ω F x) (hχ : ContDiff ℝ 4 χ)
     (hz : ∀ x, r < ‖x‖ → χ x = 0) : ContDiff ℝ 4 (completed F χ) :=
   ((taylor_smooth F).of_le (by simp)).add (cutRemainder_smooth F χ hr hF hχ hz)
-lemma cutRemainder_second (F χ : E → ℝ) {r K A : ℝ} (hr : 0 < r) (hK : 0 ≤ K)
+lemma cutRemainder_jets (F χ : E → ℝ) {r K A : ℝ} (hr : 0 < r) (hK : 0 ≤ K)
     (hA : 0 ≤ A) (hF : ∀ x, ‖x‖ < 2*r → ContDiffAt ℝ ω F x)
     (hthird : ∀ x, ‖x‖ ≤ r → ‖iteratedFDeriv ℝ 3 F x‖ ≤ K)
     (hχ : ContDiff ℝ 4 χ) (hz : ∀ x, r < ‖x‖ → χ x = 0)
-    (hjet : ∀ x k, k ≤ 2 → ‖iteratedFDeriv ℝ k χ x‖ ≤ (A/r)^k) (x : E) :
-    ‖iteratedFDeriv ℝ 2 (fun y => χ y * remainder F y) x‖ ≤ K*r*(1+A)^2 := by
+    (hjet : ∀ x k, k ≤ 2 → ‖iteratedFDeriv ℝ k χ x‖ ≤ (A/r)^k)
+    (x : E) (k : ℕ) (hk : k ≤ 2) :
+    ‖iteratedFDeriv ℝ k (fun y => χ y * remainder F y) x‖ ≤ K*r^(3-k)*(1+A)^k := by
   by_cases hx : ‖x‖ ≤ r
   · have hx2 : x ∈ Metric.ball (0:E) (2*r) := by
       simp only [Metric.mem_ball, dist_zero_right]; linarith
     have hs : ContDiffOn ℝ 4 (remainder F) (Metric.ball (0:E) (2*r)) := by
       intro y hy
       exact ((remainder_smoothAt F (hF y (by simpa using hy))).of_le (by simp)).contDiffWithinAt
+    have hk4 : (k:ℕ∞ω) ≤ 4 := by exact_mod_cast hk.trans (by decide : 2 ≤ 4)
     have hh := norm_iteratedFDerivWithin_mul_le hχ.contDiffOn hs
-      Metric.isOpen_ball.uniqueDiffOn hx2 (by norm_num : (2:ℕ∞ω) ≤ 4)
+      Metric.isOpen_ball.uniqueDiffOn hx2 hk4
     simp_rw [iteratedFDerivWithin_of_isOpen _ Metric.isOpen_ball hx2] at hh
-    have hrj (k : ℕ) (hk : k ≤ 2) := remainder_jets F hr.le hK
-      (fun y hy => hF y (by linarith)) hthird hx k hk
+    have hrj (i : ℕ) (hi : i ≤ 2) := remainder_jets F hr.le hK
+      (fun y hy => hF y (by linarith)) hthird hx i hi
     calc
-      _ ≤ ∑ i ∈ Finset.range (2+1), ((2:ℕ).choose i:ℝ) *
-          ‖iteratedFDeriv ℝ i χ x‖ * ‖iteratedFDeriv ℝ (2-i) (remainder F) x‖ := hh
-      _ ≤ ∑ i ∈ Finset.range (2+1), ((2:ℕ).choose i:ℝ) * (A/r)^i * (K*r^(3-(2-i))) := by
+      _ ≤ ∑ i ∈ Finset.range (k+1), ((k.choose i):ℝ) *
+          ‖iteratedFDeriv ℝ i χ x‖ * ‖iteratedFDeriv ℝ (k-i) (remainder F) x‖ := hh
+      _ ≤ ∑ i ∈ Finset.range (k+1), ((k.choose i):ℝ) * (A/r)^i * (K*r^(3-(k-i))) := by
         apply Finset.sum_le_sum
         intro i hi
-        have hi2 : i ≤ 2 := by have hh := Finset.mem_range.mp hi; omega
-        exact mul_le_mul (mul_le_mul_of_nonneg_left (hjet x i hi2) (by positivity))
-          (hrj (2-i) (by omega)) (norm_nonneg _) (by positivity)
-      _ = _ := by norm_num [Finset.sum_range_succ]; field_simp; ring
+        have hik : i ≤ k := by have hh := Finset.mem_range.mp hi; omega
+        exact mul_le_mul (mul_le_mul_of_nonneg_left (hjet x i (hik.trans hk)) (by positivity))
+          (hrj (k-i) (by omega)) (norm_nonneg _) (by positivity)
+      _ = _ := by
+        interval_cases k <;> norm_num [Finset.sum_range_succ]
+        all_goals field_simp
+        all_goals ring
   · have he : (fun y => χ y * remainder F y) =ᶠ[𝓝 x] (fun _ => 0) := by
       filter_upwards [(isOpen_lt continuous_const continuous_norm).mem_nhds (lt_of_not_ge hx)] with y hy
       rw [hz y hy, zero_mul]
-    rw [(he.iteratedFDeriv (𝕜 := ℝ) 2).eq_of_nhds, iteratedFDeriv_const_of_ne (by decide), Pi.zero_apply, norm_zero]
-    positivity
+    rw [(he.iteratedFDeriv (𝕜 := ℝ) k).eq_of_nhds]
+    by_cases hk0 : k = 0
+    · subst k
+      rw [norm_iteratedFDeriv_zero, norm_zero]
+      positivity
+    · rw [iteratedFDeriv_const_of_ne hk0, Pi.zero_apply, norm_zero]
+      positivity
+lemma cutRemainder_second (F χ : E → ℝ) {r K A : ℝ} (hr : 0 < r) (hK : 0 ≤ K)
+    (hA : 0 ≤ A) (hF : ∀ x, ‖x‖ < 2*r → ContDiffAt ℝ ω F x)
+    (hthird : ∀ x, ‖x‖ ≤ r → ‖iteratedFDeriv ℝ 3 F x‖ ≤ K)
+    (hχ : ContDiff ℝ 4 χ) (hz : ∀ x, r < ‖x‖ → χ x = 0)
+    (hjet : ∀ x k, k ≤ 2 → ‖iteratedFDeriv ℝ k χ x‖ ≤ (A/r)^k) (x : E) :
+    ‖iteratedFDeriv ℝ 2 (fun y => χ y * remainder F y) x‖ ≤ K*r*(1+A)^2 := by
+  simpa using cutRemainder_jets F χ hr hK hA hF hthird hχ hz hjet x 2 le_rfl
 lemma completed_hessian_error (F χ : E → ℝ) {r K A : ℝ} (hr : 0 < r) (hK : 0 ≤ K)
     (hA : 0 ≤ A) (hF : ∀ x, ‖x‖ < 2*r → ContDiffAt ℝ ω F x)
     (hthird : ∀ x, ‖x‖ ≤ r → ‖iteratedFDeriv ℝ 3 F x‖ ≤ K)
@@ -310,5 +329,38 @@ lemma hessian_sum {ι : Type*} [Fintype ι] (F : ι → E → ℝ) (hF : ∀ i, 
     (iteratedFDeriv_fun_sum_apply (x:=x) (fun i (_ : i ∈ Finset.univ) => (hF i).contDiffAt.of_le (by norm_num : (2:ℕ∞ω) ≤ 4)))
   simpa only [_root_.sum_apply, iteratedFDeriv_two_apply,
     Matrix.cons_val_zero, Matrix.cons_val_one] using hh
+
+lemma exponential_first (R : E → ℝ) (hR : ContDiff ℝ 4 R) (x : E) :
+    ‖iteratedFDeriv ℝ 1 (fun y => Real.exp (R y)) x‖ =
+      Real.exp (R x) * ‖iteratedFDeriv ℝ 1 R x‖ := by
+  rw [norm_iteratedFDeriv_one, fderiv_exp (hR.differentiable (by norm_num) x),
+    norm_smul, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), norm_iteratedFDeriv_one]
+
+lemma exponential_second (R : E → ℝ) (hR : ContDiff ℝ 4 R) (x : E) :
+    ‖iteratedFDeriv ℝ 2 (fun y => Real.exp (R y)) x‖ ≤
+      Real.exp (R x) * (‖iteratedFDeriv ℝ 1 R x‖^2 + ‖iteratedFDeriv ℝ 2 R x‖) := by
+  have he : fderiv ℝ (fun y => Real.exp (R y)) = fun y => Real.exp (R y) • fderiv ℝ R y :=
+    funext (fun y => fderiv_exp (hR.differentiable (by norm_num) y))
+  have hh := norm_iteratedFDeriv_smul_le
+    (Real.contDiff_exp.comp (hR.of_le (by norm_num : (3:ℕ∞ω) ≤ 4)))
+    (hR.fderiv_right (by norm_num : (3:ℕ∞ω)+1 ≤ 4)) x (by norm_num : (1:ℕ∞ω) ≤ 3)
+  rw [← norm_iteratedFDeriv_fderiv, he]
+  apply hh.trans_eq
+  norm_num only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.choose_zero_right,
+    Nat.choose_self, Nat.cast_one, one_mul, Nat.sub_zero, Nat.sub_self, zero_add,
+    norm_iteratedFDeriv_fderiv, Function.comp_def, norm_iteratedFDeriv_zero,
+    exponential_first R hR x, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+  change Real.exp (R x) * ‖iteratedFDeriv ℝ 2 R x‖ +
+    Real.exp (R x) * ‖iteratedFDeriv ℝ 1 R x‖ * ‖iteratedFDeriv ℝ 1 R x‖ = _
+  ring
+
+lemma exponentialActivity_jets (R : E → ℝ) (hR : ContDiff ℝ 4 R) (x : E) (k : ℕ) (hk : 0 < k) (hk4 : k ≤ 4) :
+    iteratedFDeriv ℝ k (fun y => Real.exp (R y)-1) x =
+      iteratedFDeriv ℝ k (fun y => Real.exp (R y)) x := by
+  have hs : ContDiffAt ℝ k (fun y => Real.exp (R y)) x :=
+    (Real.contDiff_exp.comp hR).contDiffAt.of_le (by exact_mod_cast hk4)
+  have hc : ContDiffAt ℝ k (fun _ : E => (1:ℝ)) x := contDiffAt_const
+  rw [fun_iteratedFDeriv_sub_apply hs hc,
+    iteratedFDeriv_const_of_ne hk.ne', Pi.zero_apply, sub_zero]
 
 end Mettapedia.Analysis.QuadraticCompletion

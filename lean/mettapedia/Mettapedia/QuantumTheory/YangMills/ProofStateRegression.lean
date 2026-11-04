@@ -5,6 +5,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedCurvature
 import Mettapedia.QuantumTheory.YangMills.WilsonRootedFisher
 import Mettapedia.QuantumTheory.YangMills.ConstructiveGateObstruction
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalFisher
+import Mettapedia.QuantumTheory.YangMills.WilsonLocalInsertions
 
 /-!
 # Yang-Mills Proof State Regression
@@ -1166,3 +1167,24 @@ end Mettapedia
 #check Mettapedia.Analysis.QuadraticCompletion.completed_hessian_error
 #check Mettapedia.Analysis.QuadraticCompletion.product_completed_smooth
 #check Mettapedia.Analysis.QuadraticCompletion.product_completed_hessian
+
+#check Mettapedia.Analysis.QuadraticCompletion.cutRemainder_jets
+#check Mettapedia.Analysis.QuadraticCompletion.exponential_first
+#check Mettapedia.Analysis.QuadraticCompletion.exponential_second
+#check Mettapedia.Analysis.QuadraticCompletion.exponentialActivity_jets
+#check Mettapedia.ProbabilityTheory.BoundedTiltComparison.integrable_exp_tilted
+#check Mettapedia.ProbabilityTheory.BoundedTiltComparison.abs_log_partition_le
+#check Mettapedia.ProbabilityTheory.BoundedTiltComparison.log_moment_tilted
+#check Mettapedia.ProbabilityTheory.BoundedTiltComparison.abs_log_moment_tilted_sub
+#check Mettapedia.QuantumTheory.YangMills.WilsonLocalInsertions.regularTerm_jets
+#check Mettapedia.QuantumTheory.YangMills.WilsonLocalInsertions.regularTerm_agrees
+#check Mettapedia.QuantumTheory.YangMills.WilsonLocalInsertions.fullTerm_sub_regularTerm
+#check Mettapedia.QuantumTheory.YangMills.WilsonLocalInsertions.kernel_taylor_removal
+#check Mettapedia.QuantumTheory.YangMills.WilsonLocalInsertions.haar_taylor_removal
+#check Mettapedia.QuantumTheory.YangMills.WilsonLocalInsertions.nextPatch_card
+#check Mettapedia.QuantumTheory.YangMills.WilsonLocalInsertions.regularActivity_thermal_jets
+#check Mettapedia.QuantumTheory.YangMills.WilsonLocalInsertions.conditionalLaw_tilted
+#check Mettapedia.QuantumTheory.YangMills.WilsonLocalInsertions.conditional_partition_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonLocalInsertions.conditional_inserted_probability
+#check Mettapedia.QuantumTheory.YangMills.WilsonLocalInsertions.generated_source_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonLocalInsertions.wilson_source_comparison
