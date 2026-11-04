@@ -102755,3 +102755,303 @@ pays the actual density-response history.
 ```sh
 python3 lean/navier-stokes/labs/rotating_head_reserve.py
 ```
+
+## Signed sampling response, material transport and parent curvature
+
+[`sampling_response_transport.py`](sampling_response_transport.py) checks
+the exact algebra below. The stationary-response and actual-history
+arguments are analytic and self-reviewed, rather than Lean-certified.
+This tests the preceding nonnegative current reserve on actual unforced
+flows. It supplies no arbitrary-data continuation estimate.
+
+### An exact invariant-measure response on a global NS history
+
+Use nu>0,k positive integer,A nonzero,C real,theta real, on the ordinary
+2pi-periodic torus. The exact smooth unforced solution is
+
+ u(t,x)=(A exp(-nu k²t) sin(k(x2-Ct)+theta), C, 0), p=0.
+
+The advection C partial2u1 is retained and cancels the pattern translation;
+viscosity gives the exponential. The full vortex-stretching vector is ZERO.
+Mean velocity is Ce2,so this first example is not mean-zero. It is not a
+finite-energy whole-space example. Later sections remove these limitations
+where claimed; no Galilean comparison is silently treated as the same
+weighted observation.
+
+For a prescribed H and t<H,put r²=H-t,s=log(H/(H-t)),a=1/2,
+B=r A exp(-nu k²t),kappa=kr,d=rC,q=nu kappa²/a,
+phi=theta-kCt-kappa d/a=theta-kC(2H-t).
+The frozen profile is V=(B sin(kappa y2+theta-kCt),d,0).
+The actual stationary sampler from the preceding reserve is triangular:
+
+ dY2=-(aY2+d)d tau+sqrt(2nu)dW2,
+ dY1=-(aY1+B sin(kappa Y2+theta-kCt))d tau+sqrt(2nu)dW1,
+ dY3=-aY3d tau+sqrt(2nu)dW3.
+
+Y2 has Gaussian mean-d/a and variance nu/a. Construct Y1 by the integral
+of this stationary sine process against exp(-a tau),plus an independent
+OU process; this gives the actual unique invariant law,not a proposed
+Gaussian ansatz for the joint density. Its smooth positive density and
+Gaussian tails follow from this bounded triangular forcing and elliptic
+noise. Every displayed stationary moment is finite.
+
+With z=exp(-a tau),the centered covariance of the sine is
+
+ C_q,phi(z)=exp(-q)[exp(qz)-1-cos(2phi)(exp(-qz)-1)]/2.
+
+This follows directly from the joint centered Gaussian pair: each variance
+is nu/a and their correlation is z. The independent OU part of Y1 has
+variance nu/a. The driven part has variance
+B²/a times integral_0^infinity exp(-a tau) C_q,phi(exp(-a tau)) d tau;
+its mean is -B exp(-q/2)sin(phi)/a. Thus the exact stationary current
+reserve J=(1/2)int rho|b|²-3a nu/2 is
+
+ J=B² F(q,phi),
+ F=(1/2)[C_q,phi(1)-int_0^1 C_q,phi(z)dz].              (SR1)
+
+Constants in the x1 velocity shift only the Y1 mean and do not change J.
+Write F=F0(q)+Fc(q)cos(2phi),where
+
+ F0=[q-1+exp(-q)]/(4q),
+ Fc=exp(-2q)[exp(q)-1-q]/(4q)>0.                       (SR2)
+
+The independent constant d has no direct current energy;its effect on J
+is retained in phi. For this actual fluid,
+
+ nu Z=nu int rho|curl V|²
+     =B² q[1+exp(-2q)cos(2phi)]/4,
+ q_s=-q,(B²)_s=-(1+q)B²,phi_s=kC(H-t).
+
+The exact identity
+-(1+q)F-qF_q+q[1+exp(-2q)cos(2phi)]/4=0 then gives
+
+ J_s+nu Z=W=-2 B² Fc(q)sin(2phi)phi_s.                 (SR3)
+
+No density response,pressure,viscosity or phase contribution is omitted.
+This explicitly computes the actual signed response W from the
+preceding reserve balance;
+it does not merely infer its sign from a local head-source test.
+
+At nu=k=A=1,H=1/2,C=64,theta=64-pi/4,t=0,
+
+ J=exp(-1)/8,
+ nu Z=1/8,
+ W=8(exp(1)-2)exp(-2),
+ J_s=8(exp(1)-2)exp(-2)-1/8>101/216>0.                 (SR4)
+
+The strict lower bound uses exp(1)>8/3 and exp(2)<9. The first follows
+from the first four exponential-series terms plus the positive tail;
+the second from exp(1)<3 by factorial comparison. Exact global NS,zero
+stretching,and yet increasing current reserve: unqualified W<=0 or
+J_s<=0 is false for this fixed observation. No regularity or finite
+original-data allowance is refuted. W/(nu Z) can be arbitrarily large
+as C grows with q=1,phi=-pi/4 held by the initial phase.
+
+### Signed payment and positive variation
+
+For fixed q>0,the OU sine covariance is nonnegative for z in[0,1];this
+also follows from the positive Hermite-square spectral expansion.
+Directly it is nonnegative at cos(2phi)=+/-1 and linear between them.
+Its variance is at most(1-exp(-2q))/2<=1/2. Therefore
+
+ 0<=J<=B²/4<=H A²/4.
+
+The full weighted cost satisfies
+
+ nu int_0^s Z d sigma
+ <=nu A² k² int_0^t (H-v)exp(-2nu k²v)dv<=H A²/2.
+
+Consequently every prefix of this ONE actual history obeys
+
+ -H A²/4<=int_0^s W d sigma<=3H A²/4,                (SR5)
+
+uniformly in C. The upper cap is original and finite. With the same
+remaining bank R=3HA²/4-int W,nonnegativity and the exact budget law hold
+on the entire prescribed horizon. This is an explicit restricted-family
+payment,not an arbitrary-data theorem or a new regularity class.
+
+In contrast,fix q0=2nu k²H=1 and consider t<=H/2. Then q in[1/2,1],
+B²>=HA²/4 and Fc>=1/144: use exp(q)-1-q>=q²/2 and exp(2)<9.
+Each complete phi-period of length pi contributes integral[-sin(2phi)]_+
+dphi=1. If C is chosen so that [0,H/2] contains at least N complete
+phase periods,then
+
+ int_0^(log2) [W]_+d sigma>=H A² N/288.               (SR6)
+
+Thus total positive variation can grow without bound with C,while the
+signed whole-history allowance stays uniform in C. No infinite cycle
+for fixed data or finite-time singularity is asserted. These are
+observer/transport cycles with NO vortex stretching. An unsigned
+response estimate throws away the cancellation needed even in this
+benign exact flow. C changes the original datum and its kinetic energy;
+SR6 does not refute an arbitrary full-datum allowance for positive work.
+
+### Observing from an actual material path
+
+Let X(t) be a smooth observer trajectory,C=Xdot,and define
+
+ V=r R^T[u(t,X+rRy)-C(t)], P=r²p(t,X+rRy).
+
+The preceding profile equation holds with the actual coordinate
+residual F=-r³R^T Cdot,which is spatially constant. This is an observation
+of the original unforced fluid,not a newly forced physical solution.
+Its acceleration could instead be absorbed in a linear pressure on the
+Euclidean cover. That pressure is not a canonical periodic pressure;
+no such identification is made. The physical u,p remain unchanged.
+
+For the decaying stationary current divj=0,test with cutoff coordinate
+y_i and pass to infinity to obtain integral j=0. Thus integral j.F=0,
+and the EXACT reserve balance remains J_s+nu Z=W with the same full
+covariant density response. Acceleration is accounted for,not silently
+set to zero. The relative observation need not have finite R3 energy;
+only the original physical u is claimed to satisfy the domain conditions.
+
+Choose an ACTUAL material path Xdot=u(t,X),starting at a prescribed x0.
+On each smooth prefix this path exists and the centered profile has
+V(s,0)=0. Initialization remains original:
+
+ J0<=H||u0-u0(x0)||infinity²/2<=2H||u0||infinity².      (SR7)
+
+No bound on future Xdot or Xddot enters that initialization. A global
+proof would still need one original response/observation bound uniform
+in the material paths used to cover the fluid. Material selection does
+not itself prove that bound or continuation past the supplied prefix.
+
+For SR1's exact shear,the material path has X2=Ct and X1dot=
+A exp(-nu k²t)sin(theta). The relative profile is
+V=(B[sin(kappa y2+theta)-sin(theta)],0,0).
+The constant subtraction in V1 does not change J;now phi=theta fixed.
+SR3 gives W=0 for the ENTIRE exact history. This is a concrete repair of
+the transport artifact,not an invariance assertion equating two different
+weighted observations.
+
+### Parent curvature remains after transport removal
+
+Take integer k>=1 on the SAME standard torus,nu=1,H=1/(2k²),and
+
+ u0=(sqrt(2)k sin(kx2+pi/4),sqrt(2)k cos x3,0).         (SR8)
+
+These data are mean-zero,real,smooth and divergence-free. The actual
+unforced solution remains u=(f(t,x2,x3),g(t,x3),0),where
+
+g=sqrt(2)k exp(-t)cos x3,
+f_t=Delta_(2,3)f-g partial2 f,p=0.
+
+The divergence of the entire advection(g partial2 f,0,0) is zero,so p=0
+is the actual canonical pressure,not an omitted term. This linear
+advection-diffusion receiver with smooth autonomous parent has a global
+smooth solution at every finite amplitude. The source generates x3
+variation in f and nonzero vortex stretching. It is triangular,NOT a
+mutually amplifying-parent family or an arbitrary-data result.
+
+Use the actual material trajectory starting at0. At s=0 let eps=
+1/(sqrt(2)k),a=1/2,kappa=1/sqrt(2). The full relative profile is
+
+ V_eps=(G(y2),D_eps(y3),0),
+ G=sin(kappa y2+pi/4)-1/sqrt(2),
+ D_eps=cos(eps y3)-1.                                (SR9)
+
+For the general bookkeeping G=B[sin(kappa y2+theta)-sin(theta)],
+D=d[cos(eps y3)-1],keep B,d,nu,a fixed. Let eta=eps².
+The ACTUAL material jets,including acceleration,are
+
+ G_s=-(a+nu kappa²)G-a y2 G_y-D G_y,
+ D_s=nu D_zz-a y3D_z-aD+nu d eps².
+
+The last term is the retained material acceleration,not a discarded
+parent force. Expanding all terms gives
+
+ D=-d eta y3²/2+O(eta² y3^4),
+ D_s=3a d eta y3²/2+O(eta²(1+|y3|^4)).               (SR10)
+
+The constant diffusion and acceleration contributions cancel exactly.
+No assumption that the newly generated x3 dependence of G remains zero
+is made:G_s contains-D G_y in full.
+
+Here is why the response expansion is legitimate. The frozen drift is
+triangular with diagonal derivative a and bounded off-diagonal entries
+B kappa cos(...),-d eps sin(eps y3). In the fixed weighted norm given by
+T=diag(1,L,L²),choose L>=4max(B kappa,d,1)/a for |eps|<=1. The symmetric
+part of T(Db)T^-1 is >=a/2. Synchronously coupled samplers contract at
+rate at least a/2. Uniform Gaussian moments follow also from the bounded
+perturbation of a y. Pullback from the infinite past gives the unique
+stationary law. Differentiating the pullback SDE in eps up to order4
+produces linear response equations with the SAME contracting fundamental
+matrix and polynomial-moment right sides. Their integrals converge
+uniformly. The actual-time pullback derivative is explicitly
+Z(0)=-int_(-infinity)^0 Phi(0,tau) V_s(Y_tau)d tau,where the SAME
+contracting variational matrix Phi is used. Its response work is
+W=E[b(Y0).Db(Y0)Z(0)]. Differentiating this pair of pullback equations
+in eps is justified by the same moment bounds. Smooth time jets use
+nearby triangular slices and the same moment domination;frequency
+differentiation produces polynomial factors,
+not an assumed uniform sup-norm derivative. Thus J and its actual time
+variation have a justified even C4 expansion in eps. This argument is
+local in profile/parameter space,not a uniform mixing theorem for arbitrary
+NS. Elliptic noise also gives smooth strictly positive densities.
+
+At eta=0,the stationary law factorizes as the shear's actual joint
+(Y1,Y2) law times the independent OU Y3 law of variance nu/a. Projecting
+the differentiated stationary equation to(Y1,Y2) replaces y3² by nu/a.
+The coordinate y3² moment itself is unchanged since V3=0. For the mixed
+variation with the base G_s,the same factorization holds before taking
+that variation. The entire first-order effect on J,its derivative and Z
+therefore equals a uniform transverse drift with
+
+ D_eff=-d nu eta/(2a), (D_eff)_s=-3a D_eff,
+ theta_s=-kappa D_eff.
+
+This is a response calculation,not declaration that the projected model
+is an autonomous unforced fluid. Parent vorticity squared starts at
+O(eta²) and cannot alter the order-eta coefficient. Constants in G_s
+are irrelevant by the exact x1-shift invariance of SR1.
+The frozen phase is phi=theta-kappa D_eff/a,so
+
+ phi_s=-kappa(D_eff)_s/a=3kappa D_eff+O(eta²).
+
+Applying the SAME exact response law yields
+
+ W_material=[3nu d kappa B²/a] Fc(q)sin(2theta)eps²
+                +O(eps^4), q=nu kappa²/a.            (SR11)
+
+For SR8,q=1,theta=pi/4,B=d=nu=1,a=1/2,this is
+
+ W_material=3sqrt(2)(exp(1)-2)/(4exp(2)) eps²
+                       +O(eps^4)>0                 (SR12)
+
+for every sufficiently large FINITE integer k. The other sign follows
+from theta=-pi/4. No explicit k threshold is certified. The full analytic
+response argument above,not the symbolic coefficient alone,provides the
+actual-history conclusion. Smooth evolution/response continuity gives a
+nonempty positive-time interval for each such fixed datum. These are
+actual mean-zero periodic NS flows,not just kinematic samples.
+At this order nu Z tends to 1/4 while W is small: no failure of J_s<=0 or
+fixed-fraction absorption is claimed for the material family. The result
+refutes W<=0 AFTER transport removal,not a finite original allowance.
+No whole-space finite-energy transfer,record peak or singularity claim.
+
+### Relation to response theory and remaining estimates
+
+[Hairer--Majda](https://arxiv.org/abs/0909.4313v3),Theorem2.3 gives
+invariant-measure response
+under its explicit weighted spectral gap,parameter differentiability and
+moment hypotheses;Remark2.5 relates it to the generator resolvent.
+This is relevant prior theory,not a free mixing bound for arbitrary
+fluid profiles. We use the explicit triangular synchronous contraction
+above to justify the local response example. No full theorem port or
+new formal stochastic library is undertaken. No novelty claim.
+
+The fixed sampler has no universal nonpositive response or monotonic J
+law. SR5 pays the entire shear even when SR6 makes its positive variation
+large. A material observer removes pure advection and its coordinate
+acceleration has exactly zero current work. SR11 retains a genuine
+curvature response and the generated receiver history. Exact-zero
+rigidity of the preceding reserve remains intact; quantitative near-zero
+coercivity and an original-data critical gain remain open.
+
+The remaining physical target is one original-data bound on the signed
+material density-response history, together with comparison and coverage
+to an established continuation criterion. The full pressure and mutually
+amplifying parents remain in its actual NS driver outside this triangular
+example. The previously unpaid signed nonlinear and forward-deformation
+prices are unchanged; none is proved equivalent to this sampler cost.

@@ -1598,6 +1598,17 @@ Exact unforced viscous tests also reject free monotonicity of the simpler
 positive-head square, with its complete diffusion retained. The sampler
 calculus and PDE transfer are analytic; no new global bound is claimed.
 
+The [signed sampling-response tests](labs/README.md#signed-sampling-response-material-transport-and-parent-curvature)
+compute that response on actual unforced histories. A globally regular
+advected shear has increasing current reserve despite zero vortex
+stretching; its complete signed response is paid uniformly in transport
+speed while positive variation can be arbitrarily large. A material
+observer removes this transport effect, with its full acceleration
+accounted for. Mean-zero periodic parent-curvature tests still give a
+positive material response. General response payment and observation of
+a continuation criterion remain open; these are analytic tests with exact
+symbolic checks.
+
 ### The paid angular bank is not a uniform critical allowance
 
 The [fixed-energy test](labs/compact_euler_bank_obstruction.py) uses a
