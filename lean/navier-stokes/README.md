@@ -1651,6 +1651,18 @@ to a fixed scale; its fifth inverse-power scale cost leaves arbitrarily
 fine renewal unpaid. These analytic results provide neither an
 axisymmetric closure nor an arbitrary-data regularity theorem.
 
+The [phase-memory return](labs/README.md#relative-parent-phase-and-the-full-generated-memory)
+retains both angular quadratures and every generated residual. An exact
+phase stock stays nonnegative in the projected model, but actual smooth
+unforced histories can cross its zero level at any prescribed positive
+viscosity. The complete projected pressure observation has a negative
+second return relative to heat in that same test: failure of the partial
+stock does not identify stronger physical stretching. Original energy
+pays the signed net memory contribution at a fixed scale; positive
+variation, residual pressure and changing-scale renewal remain unpaid.
+These conclusions are analytic with exact symbolic checks, not new Lean
+theorems.
+
 ### The paid angular bank is not a uniform critical allowance
 
 The [fixed-energy test](labs/compact_euler_bank_obstruction.py) uses a

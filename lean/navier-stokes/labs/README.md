@@ -104037,3 +104037,186 @@ payment on both domains remains open.
 ```sh
 python3 lean/navier-stokes/labs/angular_twist_response.py
 ```
+
+
+## Relative parent phase and the full generated memory
+
+[`twist_phase_memory.py`](twist_phase_memory.py) extends the preceding
+angular calculation to both toroidal and poloidal quadratures. It tests
+an exact projected phase invariant against actual unforced NS, retaining
+the full canonical pressure at the next return. The invariant's safe
+cone fails for actual fluid histories. An original-energy estimate still
+pays the signed net memory at one fixed scale. Neither statement closes
+the all-scale continuation estimate.
+
+### Exact coupled quadratures and their residual
+
+Let phi=exp(-|x|^2/2) and use the real Schwartz solenoidal fields
+
+ C=(-y,x,0)phi,
+ T_c=curl[(x^2-y^2)phi e3], T_s=curl[2xy phi e3],
+ P_c=curlcurl[(x^2-y^2)z phi e3], P_s=curlcurl[2xyz phi e3].
+
+Their L2 Gram matrix is pi^(3/2)diag(1,3,3,33/4,33/4).
+For any actual smooth finite-energy unforced whole-space prefix, write
+
+ U=Pi_V u=A C+t_c T_c+t_s T_s+p_c P_c+p_s P_s,
+ r=u-U, a=(t_c,t_s), b=(p_c,p_s), J(a1,a2)=(-a2,a1).
+
+Pi_V is a fixed spatial L2 projection. It is not an NS evolution and
+does not commute with diffusion. With gamma=32sqrt(6)/24057, the complete
+projected coefficient equations are
+
+ A'=-5nu A/2-99gamma a.b+rho_A,
+ a'=-9nu a/2+A(99gamma J a+33gamma b)+rho_a,
+ b'=-13nu b/2+128gamma A J b+rho_b,                      (PM1)
+
+where, for each basis field V_i,
+
+ rho_i=<V_i,nu Delta r+N(U+r)-N(U)>/||V_i||2^2,
+ N(u)=-P_sol[(u.grad)u].
+
+All pressure, mixed terms and newly generated profiles remain in these
+exact equations. Pressure orthogonality against solenoidal V_i does not
+remove pressure from the physical velocity derivative used below.
+A common angular rotation changes a and b by the same orthogonal map.
+It preserves D=det(a,b), rather than randomizing their relative phase.
+
+The nonlinear part of PM1 preserves both the projected energy
+ A^2+3|a|^2+(33/4)|b|^2 and
+
+ I=D+(29/198)A^2.
+ I'+11nu I=(29/33)nu A^2+R_I,
+ R_I=det(rho_a,b)+det(a,rho_b)+(29/99)A rho_A.            (PM2)
+
+If rho is suppressed, the cone I>=0 is forward invariant even with
+positive viscosity. Suppressing rho is not justified for actual NS.
+The full projected pressure observation from the preceding section is
+
+ q_V=-p_zz(U)(0)=-2A^2/5+(104/105)|a|^2
+                         +(6392/1155)|b|^2-(16/3)D.    (PM3)
+
+The checker derives PM3 from the complete independent-phase pressure
+source. The determinant alone does not determine its sign or evolution.
+
+### The actual next return uses the full Newtonian pressure
+
+Start from u0=A C+T T_c+P P_s, with no residual initially. Set
+ B=grad u0, F=tr(B^2), Delta p=-F and
+ K_i=(u0.grad)V_i-B^T V_i.
+Differentiating the projected NS equation and integrating by parts gives
+
+ c_i''(0)=<nu Delta u0-(u0.grad)u0-grad p,
+                         nu Delta V_i+K_i>/||V_i||2^2. (PM4)
+
+This is the actual fluid derivative, including generated motion outside
+V. In particular the pressure term is +<p,div K_i>. It cannot be replaced
+by the derivative of the five-dimensional projected ODE.
+
+For polynomial Gaussians F=F_0 exp(-|x|^2),
+G=G_0 exp(-|x|^2), the checker evaluates this whole-space Newtonian
+pairing in Fourier variables. Remove the common pi^(3/2)exp(-|k|^2/4)
+factor from each Fourier transform, multiply Fhat_0(k)Ghat_0(-k), and
+replace an even monomial kx^i ky^j kz^l by
+
+ (i-1)!!(j-1)!!(l-1)!!/[2sqrt(2)(i+j+l+1)].
+
+Odd monomials integrate to zero. This computes <p,G>/pi^(3/2) for
+Delta p=-F. Four independent integration-by-parts checks against
+G=-Delta[H exp(-|x|^2)] verify its sign and normalization.
+The two signs of the resulting memory return both occur. For
+A=1,T=-3,P=1,
+
+ [I(u)-I(exp(nu t Delta)u0)]''(0)
+ =-4194304/5845851+4132205342659sqrt(2)/207013847040>27.   (PM5)
+
+Here I(u) always denotes the coefficients of Pi_V u; the comparison is
+with projection of the original whole-field heat evolution. Heat is not
+the diagonal projected viscous ODE. Its coefficient second derivatives
+are nu^2(35A/4,99T/4,0,0,195P/4).
+
+### An empty projected stock can cross on actual viscous NS
+
+For the fixed profile u_star with
+ A=sqrt(198/29), T=-1, P=1,
+we have I(u_star)=0 and, for actual viscosity nu,
+
+ I'(0)=6nu,
+ I_heat''(0)=-102nu^2,
+ F_star=[I(u)-I_heat]''(0)
+       =-2097152/1712421+27924897481sqrt(2)/51311124480
+       <-2/5.                                         (PM6)
+
+Thus viscosity first points into the safe cone, but the full next return
+can reverse it. This implies an actual crossing, not just a negative
+formal Taylor coefficient. Fix any viscosity nu>0 and horizon H>0. Let
+v_mu be the local NS solution with the fixed datum u_star and viscosity
+0<mu<=1. Standard local high-Sobolev energy estimates, discarding only
+nonnegative viscous dissipation, give one common existence interval and
+uniform high-Sobolev norms. Taking sufficiently many derivatives also
+bounds the third time derivative of I uniformly in mu. Consequently
+
+ I(v_mu(32mu))=mu^2[192+512F_star]+O(mu^3)<0             (PM7)
+
+for sufficiently small positive mu. The omitted heat curvature term is
+of order mu^4, and 192+512F_star<-64/5.
+For a sufficiently large finite lambda, set
+
+ mu=nu/lambda, u_lambda(t)=lambda v_mu(lambda t).
+
+This solves actual unforced NS at the prescribed viscosity nu with
+smooth finite-energy datum lambda u_star. At
+ t_lambda=32nu/lambda^2<H,
+I(u_lambda(t_lambda))<0, although I(u_lambda(0))=0.
+No common unscaled lifespan, explicit amplitude threshold, infinite
+cascade or counterexample to a full-datum allowance is claimed. Initial
+energy and higher norms grow with lambda. I is a signed correlation;
+its negativity is not negative physical energy.
+
+Crucially, on this same profile the complete PM3 observation satisfies
+
+ [q_V(u)-q_V(exp(nu t Delta)u_star)]''(0)
+ =45691437056/2250652635
+       -1715604188489869sqrt(2)/58184009083200<-20.       (PM8)
+
+The full projected pressure return is negative relative to heat while
+the partial stock reactivates. This is not a claim about the sign of
+the complete physical stretching: p(u)-p(Pi_V u), local strain,
+transport, diffusion and changing observation geometry remain.
+
+### One original signed memory allowance at fixed scale
+
+Let E(t)=||u(t)||2^2 and C_0=29/198. Weighted Cauchy--Schwarz gives
+ |D|<=(3|a|^2+(33/4)|b|^2)/sqrt(99), and C_0>1/sqrt(99).
+For a basis dilated by one original length ell>0,
+
+ |I(t)|<=C_0 E(t)/(pi^(3/2)ell^3),
+ C_0 E(t)/(pi^(3/2)ell^3) +/- I(t)>=0.                 (PM9)
+
+Nonlinear coefficients in PM1 acquire ell^(-1), viscous coefficients
+ell^(-2), and PM2 retains its nonlinear cancellation. Integrating PM2,
+using the full unforced E(t)<=E0, gives on EVERY actual prefix S<=H
+
+ |int_0^S R_I(t)dt|
+ <=E0/(pi^(3/2)ell^3)[29/99+(493/198)nu H/ell^2].        (PM10)
+
+This pays the signed net residual memory with one original allowance;
+it permits arbitrary generated parents, phases and repeated visits.
+It does not pay int(R_I)_+, total variation, or the complete physical
+pressure history. In particular the inverse powers of ell do not supply
+the missing critical-scale gain. Relabeling or restarting the residual
+would change PM2 and invalidate PM10. Moving the projection introduces
+additional observer derivatives, which are not priced here.
+
+The projected invariant is useful for identifying the exact omitted
+physical term, and PM7 shows that term cannot be discarded. PM8 prevents
+mistaking failure of the stock for a physical amplification mechanism.
+The surviving task is a signed estimate for the full residual pressure
+and changing-scale history that controls an existing continuation
+criterion. The arbitrary-data bound on R3 and T3 remains open.
+These PDE transfers and estimates are analytic, supported by exact
+symbolic checks; no new Lean theorem or independent review is asserted.
+
+```sh
+python3 lean/navier-stokes/labs/twist_phase_memory.py
+```
