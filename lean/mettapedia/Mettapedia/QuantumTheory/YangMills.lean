@@ -150,6 +150,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonKernelOutputResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedFisher
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelInputResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalFisher
+import Mettapedia.QuantumTheory.YangMills.WilsonRootedFisher
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelBirthResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelPatternResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonCovariantCommutator

@@ -34,16 +34,16 @@ def LogDerivative (a : ι→Frame) (c : ι→ℝ) (w b : C(ι→SU2,ℝ)) : Prop
   ∀t v, HasDerivAt (fun u=>w (rotation a c u v))
     (w (rotation a c t v)*b (rotation a c t v)) t
 
-/-- The extra weight contributes its score with its sign retained. -/
-theorem weighted_kernel_ward (s : ℝ) (q : ι→ℍ) (a : ι→Frame) (c : ι→ℝ)
-    (w b : C(ι→SU2,ℝ)) (hb : LogDerivative a c w b) :
+/-- Haar integration by parts permits any constant centering of the complete score. -/
+theorem weighted_kernel_shifted_ward (s : ℝ) (q : ι→ℍ) (a : ι→Frame) (c : ι→ℝ)
+    (w b : C(ι→SU2,ℝ)) (hb : LogDerivative a c w b) (m : ℝ) :
     (∫v : ι→SU2,w v*productDensity s q v*
-      ((productScore s q a c v)^2+productScore s q a c v*b v-productContact s q c v))=0 :=by
+      ((productScore s q a c v+b v)*(productScore s q a c v-m)-productContact s q c v))=0 :=by
   let f (t : ℝ) (v : ι→SU2):=w (rotation a c t v)*productDensity s q (rotation a c t v)*
-    productScore s q a c (rotation a c t v)
+    (productScore s q a c (rotation a c t v)-m)
   let r (t : ℝ) (v : ι→SU2):=w (rotation a c t v)*productDensity s q (rotation a c t v)*
-    ((productScore s q a c (rotation a c t v))^2+
-      productScore s q a c (rotation a c t v)*b (rotation a c t v)-productContact s q c (rotation a c t v))
+    ((productScore s q a c (rotation a c t v)+b (rotation a c t v))*
+      (productScore s q a c (rotation a c t v)-m)-productContact s q c (rotation a c t v))
   have hc : Continuous (fun p : ℝ×(ι→SU2)=>(q,rotation a c p.1 p.2)):=
     continuous_const.prodMk (continuous_rotation a c)
   have hD:=(continuous_productDensity (ι:=ι) s).comp hc
@@ -51,23 +51,31 @@ theorem weighted_kernel_ward (s : ℝ) (q : ι→ℍ) (a : ι→Frame) (c : ι�
   have hC:=(continuous_productContact s c).comp hc
   have hw:=w.continuous.comp (continuous_rotation a c)
   have hB:=b.continuous.comp (continuous_rotation a c)
-  have hf:Continuous f.uncurry:=by convert! (hw.mul hD).mul hS using 1
-  have hr:Continuous r.uncurry:=by convert! (hw.mul hD).mul (((hS.pow 2).add (hS.mul hB)).sub hC) using 1
+  have hf:Continuous f.uncurry:=by convert! (hw.mul hD).mul (hS.sub continuous_const) using 1
+  have hr:Continuous r.uncurry:=by convert! (hw.mul hD).mul (((hS.add hB).mul (hS.sub continuous_const)).sub hC) using 1
   have hd (t : ℝ) (v : ι→SU2) : HasDerivAt (fun u=>f u v) (r t v) t :=by
     convert! ((hb t v).mul (hasDerivAt_productDensity s q a c v t)).mul
-      (hasDerivAt_productScore s q a c v t) using 1
+      ((hasDerivAt_productScore s q a c v t).sub_const m) using 1
     dsimp only [r,Pi.mul_apply];ring
   have h:=Mettapedia.Analysis.CompactMeanContinuousRate.hasDerivAt_integral_of_continuous
     (volume : Measure (ι→SU2)) f r hf hr hd 0
   have he (t : ℝ) : (∫v,f t v)=∫v,f 0 v :=by
     change (∫v : ι→SU2,w ((fun i=>flow (a i) (c i*t))*v)*
       productDensity s q ((fun i=>flow (a i) (c i*t))*v)*
-      productScore s q a c ((fun i=>flow (a i) (c i*t))*v))=∫v,f 0 v
+      (productScore s q a c ((fun i=>flow (a i) (c i*t))*v)-m))=∫v,f 0 v
     exact (integral_mul_left_eq_self
-      (fun v : ι→SU2=>w v*productDensity s q v*productScore s q a c v)
+      (fun v : ι→SU2=>w v*productDensity s q v*(productScore s q a c v-m))
       (fun i=>flow (a i) (c i*t))).trans (by simp only [f,rotation_zero])
   simp_rw [he] at h
   simpa only [r,rotation_zero] using h.unique (hasDerivAt_const 0 (∫v,f 0 v))
+
+/-- The extra weight contributes its score with its sign retained. -/
+theorem weighted_kernel_ward (s : ℝ) (q : ι→ℍ) (a : ι→Frame) (c : ι→ℝ)
+    (w b : C(ι→SU2,ℝ)) (hb : LogDerivative a c w b) :
+    (∫v : ι→SU2,w v*productDensity s q v*
+      ((productScore s q a c v)^2+productScore s q a c v*b v-productContact s q c v))=0 :=by
+  convert! weighted_kernel_shifted_ward s q a c w b hb 0 using 1
+  congr 1;ext v;ring
 
 /-- The next weight's forcing is explicit, with a volume-independent factor two. -/
 theorem weighted_kernel_fisher_le {s : ℝ} (hs : 0≤s) (q : ι→ℍ) (hq : ∀i,‖q i‖≤1)
@@ -229,10 +237,204 @@ theorem weighted_fisher_deficit (s : ℝ) (Q : C(X,ι→ℍ)) (W : C(X,ℝ)) (hW
   rw [he,expectation_add]
   rfl
 
+/-- The signed complete contact, before integrating the older history. -/
+def completeContact (s : ℝ) (Q : C(X,ι→ℍ)) (c : ι→ℝ) : C((ι→SU2)×X,ℝ) :=
+  ⟨fun p=>productContact s (Q p.2) c p.1,by
+    have hp : Continuous (fun p : (ι→SU2)×X=>(Q p.2,p.1)):=by fun_prop
+    convert! (continuous_productContact s c).comp hp using 1⟩
+
+omit [Nonempty X] in
+/-- The joint conditional law retains the exact centered Ward identity. -/
+theorem weighted_complete_shifted_ward (s : ℝ) (Q : C(X,ι→ℍ)) (W : C(X,ℝ))
+    (a : ι→Frame) (c : ι→ℝ) (w b : C(ι→SU2,ℝ)) (hb : LogDerivative a c w b) (m : ℝ) :
+    expectation (volume.prod μ) (jointDensity s Q W*lift w)
+      ((completeScore s Q a c+lift b)*(completeScore s Q a c-m • 1)-completeContact s Q c)=0 :=by
+  let D:=jointDensity s Q W*lift w
+  let R : C((ι→SU2)×X,ℝ):=
+    (completeScore s Q a c+lift b)*(completeScore s Q a c-m • 1)-completeContact s Q c
+  change expectation (volume.prod μ) D R=0
+  unfold expectation
+  suffices hz : (∫p,D p*R p ∂volume.prod μ)=0 by rw [hz,zero_div]
+  let H : C((ι→SU2)×X,ℝ):=lift w*R
+  have he : (fun p=>D p*R p)=(fun p=>jointDensity s Q W p*H p):=by
+    ext p;exact mul_assoc (jointDensity s Q W p) (w p.1) (R p)
+  rw [he,joint_integral]
+  have hz (x : X) : (∫v,productDensity s (Q x) v*H (v,x))=0:=by
+    convert! weighted_kernel_shifted_ward s (Q x) a c w b hb m using 1
+    congr 1;ext v
+    change productDensity s (Q x) v*(w v*((productScore s (Q x) a c v+b v)*
+      (productScore s (Q x) a c v-m*1)-productContact s (Q x) c v))=
+      w v*productDensity s (Q x) v*((productScore s (Q x) a c v+b v)*
+        (productScore s (Q x) a c v-m)-productContact s (Q x) c v)
+    ring
+  simp_rw [hz,mul_zero,integral_zero]
+
+omit [Nonempty X] in
+/-- Centering removes coherent means without discarding the covariance correction. -/
+theorem weighted_complete_covariance_identity (s : ℝ) (Q : C(X,ι→ℍ)) (W : C(X,ℝ))
+    (a : ι→Frame) (c : ι→ℝ) (w b : C(ι→SU2,ℝ)) (hb : LogDerivative a c w b) :
+    let D:=jointDensity s Q W*lift w
+    let S:=completeScore s Q a c
+    covariance (volume.prod μ) D S S+covariance (volume.prod μ) D S (lift b)=
+      expectation (volume.prod μ) D (completeContact s Q c) :=by
+  dsimp only
+  let D:=jointDensity s Q W*lift w
+  let S:=completeScore s Q a c
+  let P:=expectationLinear (volume.prod μ) D
+  have h:=weighted_complete_shifted_ward μ s Q W a c w b hb (P S)
+  change P ((S+lift b)*(S-(P S) • 1)-completeContact s Q c)=0 at h
+  simp only [mul_sub,add_mul,mul_smul_comm,mul_one,map_sub,map_add,map_smul,smul_eq_mul] at h
+  change P (S*S)-P S*P S+(P (S*lift b)-P S*P (lift b))=P (completeContact s Q c)
+  rw [mul_comm (lift b) S] at h
+  linarith only [h]
+
+omit [Nonempty X] in
+/-- The same normalized conditional law is used for both centered fluctuations. -/
+theorem weighted_complete_variance_le {s : ℝ} (hs : 0≤s) (Q : C(X,ι→ℍ)) (hQ : ∀x i,‖Q x i‖≤1)
+    (W : C(X,ℝ)) (hW : ∀x,0<W x) (a : ι→Frame) (c : ι→ℝ)
+    (w b : C(ι→SU2,ℝ)) (hw : ∀v,0<w v) (hb : LogDerivative a c w b) :
+    covariance (volume.prod μ) (jointDensity s Q W*lift w) (completeScore s Q a c) (completeScore s Q a c)≤
+      2*s*(∑i,c i^2)+covariance volume (generatedWeight μ s Q W*w) b b :=by
+  let D:=jointDensity s Q W*lift w
+  have hD : ∀p,0<D p:=fun p=>mul_pos (jointDensity_pos s Q W hW p) (hw p.1)
+  have h:=weighted_complete_covariance_identity μ s Q W a c w b hb
+  have hY:=abs_covariance_le_variances (volume.prod μ) D (completeScore s Q a c) (lift b) hD
+  have hC : expectation (volume.prod μ) D (completeContact s Q c)≤s*(∑i,c i^2):=by
+    rw [←mul_one (s*(∑i,c i^2)),←expectation_one (volume.prod μ) D hD]
+    change expectation (volume.prod μ) D (completeContact s Q c)≤s*(∑i,c i^2)*expectation (volume.prod μ) D 1
+    rw [←expectation_const_mul]
+    apply expectation_mono (volume.prod μ) _ _ _ hD
+    intro p
+    change s*(∑i,c i^2*pairing (p.1 i) (Q p.2 i))≤(s*(∑i,c i^2))*1
+    rw [mul_one]
+    apply mul_le_mul_of_nonneg_left _ hs
+    apply Finset.sum_le_sum
+    intro i _
+    exact mul_le_of_le_one_right (sq_nonneg _) ((abs_le.mp ((abs_pairing_le _ _).trans (hQ p.2 i))).2)
+  have he : covariance (volume.prod μ) D (lift b) (lift b)=covariance volume (generatedWeight μ s Q W*w) b b:=by
+    unfold covariance
+    rw [show lift b*lift b=lift (b*b) from rfl]
+    simp only [D,expectation_boundary_context volume μ _ (jointDensity_pos s Q W hW) w _ hw]
+    rfl
+  rw [he] at hY
+  have hl:=neg_abs_le (covariance (volume.prod μ) D (completeScore s Q a c) (lift b))
+  dsimp only at h
+  linarith only [h,hY,hC,hl]
+
+omit [Nonempty X] in
+/-- The posterior deficit is retained after subtracting the actual conditional means. -/
+theorem weighted_variance_deficit (s : ℝ) (Q : C(X,ι→ℍ)) (W : C(X,ℝ)) (hW : ∀x,0<W x)
+    (a : ι→Frame) (c : ι→ℝ) (w : C(ι→SU2,ℝ)) (hw : ∀v,0<w v) :
+    covariance (volume.prod μ) (jointDensity s Q W*lift w) (completeScore s Q a c) (completeScore s Q a c)=
+      covariance volume (generatedWeight μ s Q W*w) (generatedScore μ s Q W hW a c) (generatedScore μ s Q W hW a c)+
+      expectation volume (generatedWeight μ s Q W*w) (posteriorVariance μ s Q W hW a c) :=by
+  have h:=weighted_fisher_deficit μ s Q W hW a c w hw
+  have hm:=expectation_project volume μ (jointDensity s Q W*lift w)
+    (fun p=>mul_pos (jointDensity_pos s Q W hW p) (hw p.1)) (completeScore s Q a c)
+  rw [marginal_mul_lift,project_context μ s Q W hW w hw] at hm
+  change expectation volume (generatedWeight μ s Q W*w) (generatedScore μ s Q W hW a c)=_ at hm
+  simp only [covariance,←pow_two,←hm]
+  linarith only [h]
+
+omit [Nonempty X] in
+/-- Fresh generated-score variance control with the centered next forcing explicit. -/
+theorem weighted_generated_variance_le {s : ℝ} (hs : 0≤s) (Q : C(X,ι→ℍ)) (hQ : ∀x i,‖Q x i‖≤1)
+    (W : C(X,ℝ)) (hW : ∀x,0<W x) (a : ι→Frame) (c : ι→ℝ)
+    (w b : C(ι→SU2,ℝ)) (hw : ∀v,0<w v) (hb : LogDerivative a c w b) :
+    covariance volume (generatedWeight μ s Q W*w) (generatedScore μ s Q W hW a c) (generatedScore μ s Q W hW a c)≤
+      2*s*(∑i,c i^2)+covariance volume (generatedWeight μ s Q W*w) b b :=by
+  have h:=weighted_complete_variance_le μ hs Q hQ W hW a c w b hw hb
+  rw [weighted_variance_deficit μ s Q W hW a c w hw] at h
+  have hn:=expectation_nonneg volume (generatedWeight μ s Q W*w) (posteriorVariance μ s Q W hW a c)
+    (fun v=>mul_pos (marginal_pos μ _ (jointDensity_pos s Q W hW) v) (hw v))
+    (fun v=>by
+      change 0≤covariance μ ((jointDensity s Q W).curry v) ((completeScore s Q a c).curry v)
+        ((completeScore s Q a c).curry v)
+      exact covariance_self_nonneg μ _ _ (fun x=>jointDensity_pos s Q W hW (v,x)))
+  linarith only [h,hn]
+
 end Mixtures
 
 open StrongCouplingCrossing WilsonDyadicGeometry SU2WilsonAveragedBlock SU2WilsonAveragedPaths
 open WilsonKernelInputResponse
+
+/-- The variance of the actual log-score in the supplied positive context. -/
+def contextScoreVariance (F w : C(ι→SU2,ℝ)) (a : ι→Frame) (c : ι→ℝ) : ℝ :=
+  ProbabilityTheory.covariance (fun U=>deriv (fun t=>Real.log (F (rotation a c t U))) 0)
+    (fun U=>deriv (fun t=>Real.log (F (rotation a c t U))) 0) (normalizedLaw volume (F*w))
+
+/-- Generated-score centering is with respect to the actual reweighted law. -/
+theorem generated_context_variance_le {X : Type} [TopologicalSpace X] [CompactSpace X] [Nonempty X]
+    [MeasurableSpace X] [BorelSpace X] [SecondCountableTopology X]
+    (μ : Measure X) [IsProbabilityMeasure μ]
+    {s : ℝ} (hs : 0≤s) (Q : C(X,ι→ℍ)) (hQ : ∀x i,‖Q x i‖≤1)
+    (W : C(X,ℝ)) (hW : ∀x,0<W x) (a : ι→Frame) (c : ι→ℝ)
+    (w b : C(ι→SU2,ℝ)) (hw : ∀v,0<w v) (hb : LogDerivative a c w b) :
+    contextScoreVariance (generatedWeight μ s Q W) w a c≤
+      2*s*(∑i,c i^2)+covariance volume (generatedWeight μ s Q W*w) b b :=by
+  have he (U : ι→SU2) : deriv (fun t=>Real.log (generatedWeight μ s Q W (rotation a c t U))) 0=
+      generatedScore μ s Q W hW a c U:=
+    (generatedScore_is_log_derivative μ s Q W hW a c U).deriv
+  unfold contextScoreVariance
+  simp_rw [he]
+  rw [covariance_normalizedLaw volume _
+    (fun v=>mul_pos (marginal_pos μ _ (jointDensity_pos s Q W hW) v) (hw v))]
+  exact weighted_generated_variance_le μ hs Q hQ W hW a c w b hw hb
+
+/-- Arbitrary actual histories have a fresh centered remainder bound. -/
+theorem chain_context_variance_le {s : ℝ} (hs : 0≤s) (n : ℕ) : ∀j
+    (W : C(Field (scaleIndex n (j+1)),ℝ)) (_hW : ∀U,0<W U)
+    (a : Link 4 n→Frame) (c : Link 4 n→ℝ)
+    (w b : C(Field n,ℝ)) (_hw : ∀V,0<w V) (_hb : LogDerivative a c w b),
+    contextScoreVariance (SU2WilsonAveragedChain.density n s (j+1) W) w a c≤
+      2*s*(∑l,c l^2)+covariance volume (SU2WilsonAveragedChain.density n s (j+1) W*w) b b :=by
+  intro j
+  induction j with
+  | zero=>
+    intro W hW a c w b hw hb
+    exact generated_context_variance_le volume hs (actualCenters n) (fun U l=>norm_mean_le U l)
+      W hW a c w b hw hb
+  | succ j ih=>
+    intro W hW a c w b hw hb
+    exact ih (coarseDensity (scaleIndex n (j+1)) s W) (coarseDensity_pos _ _ W hW) a c w b hw hb
+
+/-- Both variances refer to the existing literal conditional law at fixed V. -/
+theorem chain_conditional_variance_le {s : ℝ} (hs : 0≤s) (n j : ℕ)
+    (W : C(Field (scaleIndex (doubleIndex n) (j+1)),ℝ)) (hW : ∀U,0<W U)
+    (V : Field n) (a : Link 4 (doubleIndex n)→Frame) (c : Link 4 (doubleIndex n)→ℝ) :
+    let F:=SU2WilsonAveragedChain.density (doubleIndex n) s (j+1) W
+    let S:=fun U=>deriv (fun t=>Real.log (F (rotation a c t U))) 0
+    ProbabilityTheory.covariance S S (conditionalLaw n s F V)≤
+      2*s*(∑l,c l^2)+ProbabilityTheory.covariance (inputScore n s V a c) (inputScore n s V a c)
+        (conditionalLaw n s F V) :=by
+  dsimp only
+  let F:=SU2WilsonAveragedChain.density (doubleIndex n) s (j+1) W
+  have h:=chain_context_variance_le hs (doubleIndex n) j W hW a c (rowWeight n s V) (inputScore n s V a c)
+    (rowWeight_pos n s V) (fun t U=>hasDerivAt_rowWeight n s V a c U t)
+  change contextScoreVariance F (rowWeight n s V) a c≤_ at h
+  have hF:=SU2WilsonAveragedChain.density_pos (doubleIndex n) s (j+1) W hW
+  rw [←covariance_normalizedLaw volume _
+    (fun U=>mul_pos (hF U) (rowWeight_pos n s V U)) (inputScore n s V a c) (inputScore n s V a c)] at h
+  exact h
+
+/-- Thermal calibration is fresh at every nonempty depth; only the centered
+next-kernel forcing remains on the right. -/
+theorem wilson_fixed_retained_variance_thermal {β₀ β : ℝ} (hβ₀ : 0≤β₀) (hβ : β₀/2≤β)
+    (n j : ℕ) (V : Field n) (a : Link 4 (doubleIndex n)→Frame) (c : Link 4 (doubleIndex n)→ℝ) :
+    let F:=SU2WilsonAveragedChain.density (doubleIndex n) (4*β₀) (j+1)
+      (SU2WilsonAveragedBlock.wilsonDensity (scaleIndex (doubleIndex n) j) β₀)
+    let S:=fun U=>deriv (fun t=>Real.log (F (rotation a c t U))) 0
+    ProbabilityTheory.covariance S S (conditionalLaw n (4*β₀) F V)≤
+      16*β*(∑l,c l^2)+ProbabilityTheory.covariance (inputScore n (4*β₀) V a c) (inputScore n (4*β₀) V a c)
+        (conditionalLaw n (4*β₀) F V) :=by
+  dsimp only
+  have h:=chain_conditional_variance_le (s:=4*β₀) (by positivity) n j
+    (SU2WilsonAveragedBlock.wilsonDensity (scaleIndex (doubleIndex n) j) β₀)
+    (SU2WilsonAveragedBlock.wilsonDensity_pos _ _) V a c
+  have hc : 2*(4*β₀)≤16*β:=by linarith only [hβ]
+  have hm : 2*(4*β₀)*(∑l,c l^2)≤16*β*(∑l,c l^2):=
+    mul_le_mul_of_nonneg_right hc (sum_nonneg (fun _ _=>sq_nonneg _))
+  linarith only [h,hm]
 
 /-- Fisher information of the prior log density under its actual positive context. -/
 def contextFisherInformation (F w : C(ι→SU2,ℝ)) (a : ι→Frame) (c : ι→ℝ) : ℝ :=

@@ -1,3 +1,4 @@
+import Mettapedia.QuantumTheory.YangMills.WilsonRootedFisher
 import Mettapedia.QuantumTheory.YangMills.ConstructiveGateObstruction
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalFisher
 
@@ -1082,3 +1083,21 @@ end ProofStateRegression
 end YangMills
 end QuantumTheory
 end Mettapedia
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonConditionalFisher.weighted_kernel_shifted_ward
+#check Mettapedia.QuantumTheory.YangMills.WilsonConditionalFisher.weighted_complete_covariance_identity
+#check Mettapedia.QuantumTheory.YangMills.WilsonConditionalFisher.weighted_complete_variance_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonConditionalFisher.weighted_variance_deficit
+#check Mettapedia.QuantumTheory.YangMills.WilsonConditionalFisher.weighted_generated_variance_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonConditionalFisher.chain_conditional_variance_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonConditionalFisher.wilson_fixed_retained_variance_thermal
+#check Mettapedia.QuantumTheory.YangMills.WilsonRootedFisher.productDensity_patch
+#check Mettapedia.QuantumTheory.YangMills.WilsonRootedFisher.generatedWeight_patch
+#check Mettapedia.QuantumTheory.YangMills.WilsonRootedFisher.productDensity_rootedSection
+#check Mettapedia.QuantumTheory.YangMills.WilsonRootedFisher.generatedWeight_rootedSection
+#check Mettapedia.QuantumTheory.YangMills.WilsonRootedFisher.rootedSection_rotation
+#check Mettapedia.QuantumTheory.YangMills.WilsonRootedFisher.rooted_logDerivative
+#check Mettapedia.QuantumTheory.YangMills.WilsonRootedFisher.chain_rooted_variance_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonRootedFisher.chain_rooted_restricted_variance_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonRootedFisher.wilson_rooted_restricted_variance_thermal
+#check Mettapedia.QuantumTheory.YangMills.WilsonRootedFisher.conditional_expectation_rooted
