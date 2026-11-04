@@ -1,0 +1,328 @@
+{
+  "date": "2026-11-04",
+  "status": "Lean-proved supplied parity transport and refined icosahedral joint reduction; broader mixed-hole supply remains open",
+  "classical_baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "foundation_commit": "9d3ce83348ad0c862e70f7b4d8df02b5bcc9a229",
+  "attribution": "Native geometry reuses the attributed Emery/Gonthier infrastructure and the existing triangular refinement construction. The Eulerian foundation reconstructs the Golovina\u2013Yaglom theorem described by Tsai\u2013West. Refined icosahedral colourability was already proved by a different native construction; this result supplies a new simultaneous reduction rather than first colourability.",
+  "mechanism": {
+    "cell": "two independent hexagonal holes per three edge segments; one shared junction and two edge ports",
+    "joint_parity": "all internal junctions and ports cancel as actual native vertices",
+    "native_output": "one spherical triangulation with exact retained vertices, retained original edges and full joint parity",
+    "descent": "six actual darts per removed centre",
+    "witness": "every complete output three-colouring reconstructs compatible retained values; all removed centres receive the fourth colour"
+  },
+  "uniform_geometry": {
+    "seam_readings": "coarse barycentric readings descend to actual fine facial orbits",
+    "edge_bound": "the weight on any chosen set of coarse vertices changes by at most one across a fine edge",
+    "matching": "pairwise disjoint coarse matching edges supply mutually independent corridor centres at frequency 3*m, m>=2",
+    "recognition_work": "the six icosahedral matching edges, their twelve endpoints, distinct adjacent coarse corners and original coarse orbit labels are kernel-checked finite geometry; refinement frequency and all corridor cells are universally quantified"
+  },
+  "supplied_family": {
+    "name": "icosahedral triangular refinements",
+    "parameter_domain": "frequency 3*m, m>=2",
+    "selected_hexagonal_holes": "12*m",
+    "actual_darts_removed": "72*m",
+    "original_odd_vertices": "all twelve original degree-five vertices are retained; each receives one terminal parity change",
+    "output_even": true,
+    "complete_shared_reconstruction": true,
+    "main_theorem": "FourColor.RefinedIcosahedralCorridors.complete_reconstruction",
+    "new_classical_dependencies_removed": 0
+  },
+  "program_checks": {
+    "script": "tools/fourcolor/classical/check_hexagonal_transport.py",
+    "receipt": "tools/fourcolor/classical/hexagonal-transport-probe.json",
+    "additional_consumers": "refined antiprisms with both rim parities and refined cylinders with varying widths and lengths; finite native program checks only",
+    "obstruction": "42-vertex frequency-two refinement: independent hexagonal centres occupy disjoint pairs among twenty original triangles, so at most ten; each flips at most one of twelve odd vertices. A twelve-site mixed pentagonal/hexagonal repair is replayed. This physical obstruction is program-checked, not a Lean instance.",
+    "replay_exit_code": 0
+  },
+  "audit": {
+    "module": "MettapediaFourColor.HexagonalTransportAudit",
+    "roots": [
+      "FourColor.HexagonalTransportCoordinates.rim_injective",
+      "FourColor.HexagonalTransportCoordinates.endpoints_at",
+      "FourColor.HexagonalTransportCoordinates.centre_injective",
+      "FourColor.HexagonalTransportCoordinates.centres_independent",
+      "FourColor.HexagonalTransportCoordinates.centre_bounds",
+      "FourColor.FanHoleBatch.parity_output_exists",
+      "FourColor.FanHoleBatch.ParityOutput.strict_darts",
+      "FourColor.FanHoleBatch.ParityOutput.eulerian",
+      "FourColor.FanHoleBatch.ParityOutput.reconstruct",
+      "FourColor.FanHoleBatch.ParityOutput.reconstruct_kept",
+      "FourColor.FanHoleBatch.ParityOutput.reconstruct_removed",
+      "FourColor.HexagonalParityTransport.balance",
+      "FourColor.HexagonalParityTransport.endpoint_parity",
+      "FourColor.HexagonalParityTransport.site_contribution",
+      "FourColor.HexagonalParityTransport.native_transport",
+      "FourColor.CubicDualGeometry.geometry",
+      "FourColor.CubicDualGeometry.degree_dart",
+      "FourColor.TriangularRefinementCoordinates.point_turn_flip",
+      "FourColor.TriangularRefinementCoordinates.local_boundary",
+      "FourColor.TriangularRefinementCoordinates.local_boundary_turn",
+      "FourColor.TriangularRefinementCoordinates.reading_phi",
+      "FourColor.TriangularRefinementCoordinates.equal_vertices_equal_readings",
+      "FourColor.RefinedIcosahedralLabels.labels",
+      "FourColor.RefinedIcosahedralLabels.corners_distinct",
+      "FourColor.RefinedIcosahedralLabels.geometry",
+      "FourColor.RefinedIcosahedralLabels.minimum_five",
+      "FourColor.RefinedIcosahedralLabels.down_degree",
+      "FourColor.TriangularRefinementCoordinates.boundary_neighbour_word",
+      "FourColor.TriangularRefinementCoordinates.boundary_neighbours_distinct",
+      "FourColor.TriangularRefinementCoordinates.potential_adjacent_bound",
+      "FourColor.TriangularRefinementCoordinates.corridor_centres_independent",
+      "FourColor.TriangularRefinementCoordinates.matched_centres_independent",
+      "FourColor.TriangularRefinementCoordinates.matched_centres_injective",
+      "FourColor.TriangularRefinementCoordinates.first_row_neighbours_distinct",
+      "FourColor.TriangularRefinementCoordinates.corridorSite",
+      "FourColor.TriangularRefinementCoordinates.corridor_endpoint_parity",
+      "FourColor.RefinedIcosahedralCorridors.matching",
+      "FourColor.RefinedIcosahedralCorridors.endpoints_cover",
+      "FourColor.RefinedIcosahedralCorridors.edge_corners_distinct",
+      "FourColor.RefinedIcosahedralCorridors.centres_injective",
+      "FourColor.RefinedIcosahedralCorridors.centres_independent",
+      "FourColor.RefinedIcosahedralCorridors.centres_degree_six",
+      "FourColor.RefinedIcosahedralCorridors.five_iff_endpoint",
+      "FourColor.RefinedIcosahedralCorridors.sites_independent",
+      "FourColor.RefinedIcosahedralCorridors.joint_parity",
+      "FourColor.RefinedIcosahedralCorridors.sites_cancel",
+      "FourColor.RefinedIcosahedralCorridors.eulerian_output",
+      "FourColor.RefinedIcosahedralCorridors.four_colourable",
+      "FourColor.RefinedIcosahedralCorridors.complete_reconstruction"
+    ],
+    "root_count": 49,
+    "dependency_count": 12004,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excluded": [
+      "completed Four Colour theorem",
+      "original repair certificates",
+      "discharging",
+      "minimal-counterexample premises",
+      "sorryAx",
+      "Lean.ofReduceBool"
+    ]
+  },
+  "validation": {
+    "fresh_module_count": 24,
+    "fresh_frontend_seconds": 119.769,
+    "scope": "fresh kernel frontend replay of these leaf modules against prepared imported artifacts; no whole-proof speedup claimed",
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.HexagonalTransportCoordinates",
+        "source_sha256": "64373fc0e1be1f0d0ef26b334fcc28a9034a410b01e99ce19da14b26fa524ac2",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.531,
+        "olean_bytes": 858312,
+        "olean_sha256": "f4aca9a3aff749c287a9534b8bafdfceb541f30ed1272a4211b79fe1f117dec6"
+      },
+      {
+        "module": "MettapediaFourColor.FanHoleBatchParity",
+        "source_sha256": "d224b8be409fa75b8db09cc8dd42601c3dab0bdb7fcf6b912b3ed651e0e8cb82",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.273,
+        "olean_bytes": 911416,
+        "olean_sha256": "d1452b102b8a167e4efa205be0d55342f2968225602de52f2bbb57a7e4282e4c"
+      },
+      {
+        "module": "MettapediaFourColor.FanHoleBatchWitness",
+        "source_sha256": "d02b096293e085c016f3e53bcf8e3e1bb4e370e0ebb752e7d7081d29e2a336aa",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.539,
+        "olean_bytes": 136328,
+        "olean_sha256": "7b3d2e0651d98f4a8bc1345918de3cda90cc2cdd9e4a7b090ad1137ef52d9b7c"
+      },
+      {
+        "module": "MettapediaFourColor.FanHoleSiteRotation",
+        "source_sha256": "5c942a07ebaac4fbf3e2729bbe4f6bf22c76d0101f35a5ffba39621edc3042e7",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.722,
+        "olean_bytes": 211376,
+        "olean_sha256": "2f1ae56d705012aaa3eac40f111ccdfd532644c6efff02c51febc2798cb9c5e4"
+      },
+      {
+        "module": "MettapediaFourColor.HexagonalParityTransport",
+        "source_sha256": "7269c095944d3f558cdd1feb3fd883f7d93e52244f94dbbcb210521624a2e0a6",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.124,
+        "olean_bytes": 395600,
+        "olean_sha256": "d0100b6228b78c7df2f57eb025a7b6a52ccaf4e0098412d6dd90d07409c2c949"
+      },
+      {
+        "module": "MettapediaFourColor.CubicDualGeometry",
+        "source_sha256": "682bc746ed0579b2af1ac8806d71fe90d87c3d8732eb70be27cd591d761c5a62",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.674,
+        "olean_bytes": 178712,
+        "olean_sha256": "bcb42286b926ea624c4417a02c76e41d05f23b7bd0efd3efd661cd767209a157"
+      },
+      {
+        "module": "MettapediaFourColor.TriangularRefinementCoordinates",
+        "source_sha256": "dd485425f954f9b3f86d2ed802b35e09f5f617633aca06e7ece4cd111b20c134",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.481,
+        "olean_bytes": 1139560,
+        "olean_sha256": "05d12647f372ceda5337c06bb64d1e10e1a7c0ff5da7f2bed42d4189cf5b334a"
+      },
+      {
+        "module": "MettapediaFourColor.TriangularRefinementLabels",
+        "source_sha256": "a610cb981c803267bcbec6938cb861d9ce17aa822d00a2264c9ea180b7296066",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.631,
+        "olean_bytes": 350928,
+        "olean_sha256": "3214b7adbb043dd33a55d3245818df7f77be0f91b3a13615ba35d64d0f7d911d"
+      },
+      {
+        "module": "MettapediaFourColor.RefinedIcosahedralLabels",
+        "source_sha256": "a5184a8ba53532b8d64c73ec9cf543c24586de8f22be1cd268751b18bb346a74",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.343,
+        "olean_bytes": 180280,
+        "olean_sha256": "35c8988fd98782f938deed0d68c3744ef900957c369ac6be4142baac32e5e114"
+      },
+      {
+        "module": "MettapediaFourColor.TriangularRefinementBoundaryReadings",
+        "source_sha256": "bca8784d9a6745978fdd687c185dea975ecf3540507a928e08efe90e406d2f4d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.258,
+        "olean_bytes": 1443824,
+        "olean_sha256": "42cee63c36703fd200c4e30d318e2f8386e1cc2bbff3d7c9f13a86735ddd553b"
+      },
+      {
+        "module": "MettapediaFourColor.TriangularRefinementBoundaryWord",
+        "source_sha256": "f63052e5d4f938614d6256538ccec2c1f6cbf35fae3aefdc4d9c93a55b6541b9",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.994,
+        "olean_bytes": 1012216,
+        "olean_sha256": "67dec5b2308298601bcaecc9d358e0617705dcebb083b4d43ba518219d24de6a"
+      },
+      {
+        "module": "MettapediaFourColor.TriangularRefinementBoundarySites",
+        "source_sha256": "64f660d103cbbf0a6c793e2f0e2883f0234845596411087b2d9b977e09798dfd",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.852,
+        "olean_bytes": 143840,
+        "olean_sha256": "c7cf3e1a35c41bcdeec6cb2aba4478803c3f656b00922d1d739f05d2c1b9b881"
+      },
+      {
+        "module": "MettapediaFourColor.TriangularRefinementSeparation",
+        "source_sha256": "36581d61f04f75a4f0323e1a6de7b244d2fd9246378702261860cad854bc2d4e",
+        "exit_code": 0,
+        "frontend_wall_seconds": 10.277,
+        "olean_bytes": 1646888,
+        "olean_sha256": "502f15bcfdb9f95c95bbe53f111d89b997736dca93713e89faa5a83b22e4b677"
+      },
+      {
+        "module": "MettapediaFourColor.TriangularRefinementCorridorDarts",
+        "source_sha256": "d784c46eb15bcb4d8671c58a5b0bccaf13ccc9ffbc5614bbec5325bd115f51fe",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.144,
+        "olean_bytes": 194984,
+        "olean_sha256": "9bbe8bfcc70ef57aea0c68777c349b347d7596c6570d355555bc2b5abecfecb4"
+      },
+      {
+        "module": "MettapediaFourColor.TriangularRefinementCorridorCentres",
+        "source_sha256": "9cbc3b633e1111aaece6fd1675d3e5071f1433dee0687c00c01ced708c073451",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.227,
+        "olean_bytes": 505520,
+        "olean_sha256": "88573cc96c993b34d63b4d596ee9bd6044206b8206744d982b0ceb4cef3bf986"
+      },
+      {
+        "module": "MettapediaFourColor.TriangularRefinementCorridorIndependence",
+        "source_sha256": "8f19842c8d453a4f9b3919a3e227ed6095487359458c3b3a9aa14fc28998ef59",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.931,
+        "olean_bytes": 539632,
+        "olean_sha256": "4536845f317e3615fd1e2eca7bc36e8c49681de3c72c72e75a5e2d8750eff085"
+      },
+      {
+        "module": "MettapediaFourColor.MatchedRefinementCorridors",
+        "source_sha256": "0b5d98bc6ee0ddcd0910daa8e2643a59c23eaa98b914103ab97e3773831ce79d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.742,
+        "olean_bytes": 132248,
+        "olean_sha256": "0be43754b5d469f5f7fb78d65438dca968941dea605d013664ab77e4219d6e94"
+      },
+      {
+        "module": "MettapediaFourColor.RefinedIcosahedralCorridors",
+        "source_sha256": "66c9a1e869ab0e580f82dc36bc584260cfde17523eef8425aa7c5cf2287a0ae9",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.105,
+        "olean_bytes": 133504,
+        "olean_sha256": "569590f27f3c4cf8bdc559f370e99d8f39ea5ab3da35b79d0b86e21b97c5657a"
+      },
+      {
+        "module": "MettapediaFourColor.TriangularRefinementInteriorSites",
+        "source_sha256": "26598bafae171bfa0f210f3a9f4845608dd6a3f2e782c8606eeccb2a7c5e358b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.306,
+        "olean_bytes": 1097696,
+        "olean_sha256": "6108f15a7a20d45a8977e854f48a68ae6522f6d3a48b0bbe58fb7d3b8c81d4f9"
+      },
+      {
+        "module": "MettapediaFourColor.TriangularRefinementCorridorSites",
+        "source_sha256": "53c80f16121a22ef0810b6b7c90c9cba74c14a99de3d737e930e3d10305e992b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.04,
+        "olean_bytes": 268608,
+        "olean_sha256": "02470d73d2744c320bb4723e0f2b75a18f20385e130fc1919618ca245d4817ce"
+      },
+      {
+        "module": "MettapediaFourColor.TriangularRefinementCorridorParity",
+        "source_sha256": "f3a33a8e4e5a73eab20b7e5060f08e2c70619d545612f47a7692a16bf6f42328",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.619,
+        "olean_bytes": 372240,
+        "olean_sha256": "3128973000649361ec2bd50b66109ac79cd1be09a772d1da5a19df58381a0159"
+      },
+      {
+        "module": "MettapediaFourColor.RefinedIcosahedralOddVertices",
+        "source_sha256": "861e85873ecfb5cd210c973397736a7bd002502b5ed506d944e9b7858a1575f8",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.809,
+        "olean_bytes": 174488,
+        "olean_sha256": "a072c89ada7e7e33e657cc4b6c6a781b2b056d2b8bd1ae2361d3ae16ded0d0d5"
+      },
+      {
+        "module": "MettapediaFourColor.RefinedIcosahedralFanReduction",
+        "source_sha256": "42f04763aa8fc1c56611cf694c2bde5716978fb455e6423877394da099a0a510",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.247,
+        "olean_bytes": 370576,
+        "olean_sha256": "f6e1a4538ddd31365ffe449f065351dc3d104af49ee0e91144df13bc1b77160b"
+      },
+      {
+        "module": "MettapediaFourColor.HexagonalTransportAudit",
+        "source_sha256": "ed13d73752bef21b0150195c9c36f48dc63b651662d7fb43c99e3fd9a23cb96f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 13.9,
+        "olean_bytes": 4696,
+        "olean_sha256": "78fb20fcb668f20facb8278d05262831a797bc38b58df6c652cfd0ad96357435"
+      }
+    ],
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "jobs": 11747,
+      "exit_code": 0,
+      "scope": "the preserved lane gate, using its existing cached artifacts"
+    }
+  },
+  "remaining": [
+    "geometric supply beyond coarse matchings",
+    "mixed-hole supply on arbitrary minimum-degree-five indecomposable pieces",
+    "turning and meeting corridors beyond the proved matching domain",
+    "universal coverage and termination for a compact operation library"
+  ]
+}

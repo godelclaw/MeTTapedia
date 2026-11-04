@@ -1,0 +1,283 @@
+{
+  "status": "program-checked",
+  "family_supply": [
+    {
+      "family": "refined-antiprism",
+      "rim": 5,
+      "frequency": 3,
+      "corridors": 6,
+      "vertices": 92,
+      "edges": 270,
+      "faces": 180,
+      "degree_counts": {
+        "5": 12,
+        "6": 80
+      },
+      "nonfacial_triangles": 0,
+      "selected_vertices": 12,
+      "selected_degrees": {
+        "6": 12
+      },
+      "output_vertices": 80,
+      "actual_darts_removed": 72,
+      "native_output_sphere": true,
+      "complete_colouring_reconstructed": true
+    },
+    {
+      "family": "refined-antiprism",
+      "rim": 5,
+      "frequency": 9,
+      "corridors": 6,
+      "vertices": 812,
+      "edges": 2430,
+      "faces": 1620,
+      "degree_counts": {
+        "5": 12,
+        "6": 800
+      },
+      "nonfacial_triangles": 0,
+      "selected_vertices": 36,
+      "selected_degrees": {
+        "6": 36
+      },
+      "output_vertices": 776,
+      "actual_darts_removed": 216,
+      "native_output_sphere": true,
+      "complete_colouring_reconstructed": true
+    },
+    {
+      "family": "refined-antiprism",
+      "rim": 6,
+      "frequency": 6,
+      "corridors": 6,
+      "vertices": 434,
+      "edges": 1296,
+      "faces": 864,
+      "degree_counts": {
+        "5": 12,
+        "6": 422
+      },
+      "nonfacial_triangles": 0,
+      "selected_vertices": 24,
+      "selected_degrees": {
+        "6": 24
+      },
+      "output_vertices": 410,
+      "actual_darts_removed": 144,
+      "native_output_sphere": true,
+      "complete_colouring_reconstructed": true
+    },
+    {
+      "family": "refined-antiprism",
+      "rim": 7,
+      "frequency": 3,
+      "corridors": 8,
+      "vertices": 128,
+      "edges": 378,
+      "faces": 252,
+      "degree_counts": {
+        "5": 14,
+        "6": 112,
+        "7": 2
+      },
+      "nonfacial_triangles": 0,
+      "selected_vertices": 16,
+      "selected_degrees": {
+        "6": 16
+      },
+      "output_vertices": 112,
+      "actual_darts_removed": 96,
+      "native_output_sphere": true,
+      "complete_colouring_reconstructed": true
+    },
+    {
+      "family": "refined-antiprism",
+      "rim": 7,
+      "frequency": 12,
+      "corridors": 8,
+      "vertices": 2018,
+      "edges": 6048,
+      "faces": 4032,
+      "degree_counts": {
+        "5": 14,
+        "6": 2002,
+        "7": 2
+      },
+      "nonfacial_triangles": 0,
+      "selected_vertices": 64,
+      "selected_degrees": {
+        "6": 64
+      },
+      "output_vertices": 1954,
+      "actual_darts_removed": 384,
+      "native_output_sphere": true,
+      "complete_colouring_reconstructed": true
+    },
+    {
+      "family": "refined-antiprism",
+      "rim": 10,
+      "frequency": 6,
+      "corridors": 10,
+      "vertices": 722,
+      "edges": 2160,
+      "faces": 1440,
+      "degree_counts": {
+        "5": 20,
+        "6": 700,
+        "10": 2
+      },
+      "nonfacial_triangles": 0,
+      "selected_vertices": 40,
+      "selected_degrees": {
+        "6": 40
+      },
+      "output_vertices": 682,
+      "actual_darts_removed": 240,
+      "native_output_sphere": true,
+      "complete_colouring_reconstructed": true
+    },
+    {
+      "family": "refined-cylinder",
+      "width": 6,
+      "height": 3,
+      "frequency": 3,
+      "corridors": 6,
+      "vertices": 164,
+      "edges": 486,
+      "faces": 324,
+      "degree_counts": {
+        "5": 12,
+        "6": 152
+      },
+      "nonfacial_triangles": 0,
+      "selected_vertices": 12,
+      "selected_degrees": {
+        "6": 12
+      },
+      "output_vertices": 152,
+      "actual_darts_removed": 72,
+      "native_output_sphere": true,
+      "complete_colouring_reconstructed": true
+    },
+    {
+      "family": "refined-cylinder",
+      "width": 6,
+      "height": 5,
+      "frequency": 6,
+      "corridors": 6,
+      "vertices": 1082,
+      "edges": 3240,
+      "faces": 2160,
+      "degree_counts": {
+        "5": 12,
+        "6": 1070
+      },
+      "nonfacial_triangles": 0,
+      "selected_vertices": 24,
+      "selected_degrees": {
+        "6": 24
+      },
+      "output_vertices": 1058,
+      "actual_darts_removed": 144,
+      "native_output_sphere": true,
+      "complete_colouring_reconstructed": true
+    },
+    {
+      "family": "refined-cylinder",
+      "width": 8,
+      "height": 4,
+      "frequency": 3,
+      "corridors": 8,
+      "vertices": 290,
+      "edges": 864,
+      "faces": 576,
+      "degree_counts": {
+        "5": 16,
+        "6": 272,
+        "8": 2
+      },
+      "nonfacial_triangles": 0,
+      "selected_vertices": 16,
+      "selected_degrees": {
+        "6": 16
+      },
+      "output_vertices": 274,
+      "actual_darts_removed": 96,
+      "native_output_sphere": true,
+      "complete_colouring_reconstructed": true
+    },
+    {
+      "family": "refined-cylinder",
+      "width": 8,
+      "height": 3,
+      "frequency": 9,
+      "corridors": 8,
+      "vertices": 1946,
+      "edges": 5832,
+      "faces": 3888,
+      "degree_counts": {
+        "5": 16,
+        "6": 1928,
+        "8": 2
+      },
+      "nonfacial_triangles": 0,
+      "selected_vertices": 48,
+      "selected_degrees": {
+        "6": 48
+      },
+      "output_vertices": 1898,
+      "actual_darts_removed": 288,
+      "native_output_sphere": true,
+      "complete_colouring_reconstructed": true
+    },
+    {
+      "family": "refined-cylinder",
+      "width": 10,
+      "height": 4,
+      "frequency": 6,
+      "corridors": 10,
+      "vertices": 1442,
+      "edges": 4320,
+      "faces": 2880,
+      "degree_counts": {
+        "5": 20,
+        "6": 1420,
+        "10": 2
+      },
+      "nonfacial_triangles": 0,
+      "selected_vertices": 40,
+      "selected_degrees": {
+        "6": 40
+      },
+      "output_vertices": 1402,
+      "actual_darts_removed": 240,
+      "native_output_sphere": true,
+      "complete_colouring_reconstructed": true
+    }
+  ],
+  "hexagonal_capacity_obstruction": {
+    "vertices": 42,
+    "edges": 120,
+    "faces": 80,
+    "degree_counts": {
+      "5": 12,
+      "6": 30
+    },
+    "nonfacial_triangles": 0,
+    "hexagonal_only_supply": false,
+    "required_hexagonal_holes": 12,
+    "independent_hexagonal_capacity": 10,
+    "mixed_repair": {
+      "selected_vertices": 12,
+      "selected_degrees": {
+        "5": 6,
+        "6": 6
+      },
+      "output_vertices": 30,
+      "actual_darts_removed": 72,
+      "native_output_sphere": true,
+      "complete_colouring_reconstructed": true
+    }
+  },
+  "universal_mixed_hole_supply": "open"
+}

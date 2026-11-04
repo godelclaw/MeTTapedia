@@ -24,7 +24,34 @@ admits antiprisms as geometrically recognized pieces alongside the earlier
 Eulerian and small bases. Its native cuts, recognition and reconstruction
 are proved without a supplied decomposition or successful colouring.
 
-Universal supply remains open. The [isolated-pentagon obstruction](MettapediaFourColor/IsolatedPentagonObstruction.lean)
+The [refined-corridor theorem](MettapediaFourColor/RefinedIcosahedralFanReduction.lean)
+now supplies a joint reduction across arbitrarily separated odd vertices.
+At every icosahedral refinement frequency `3*m`, with `m >= 2`, six coarse
+matching edges carry `12*m` independent hexagonal holes. Actual junctions
+cancel, and the twelve original degree-five vertices receive exactly one
+terminal parity change each. The output is an Eulerian sphere with exactly
+`72*m` fewer darts. One complete output colouring reconstructs all retained
+colours and gives every removed centre colour four.
+
+The [matching law](MettapediaFourColor/MatchedRefinementCorridors.lean) proves
+geometric independence uniformly for disjoint coarse edges, including across
+shared triangle boundaries. The [audit](MettapediaFourColor/HexagonalTransportAudit.lean)
+excludes the complete theorem, repair certificates, discharging and
+minimal-counterexample premises. This refinement family already had a
+different native colouring proof; the new result is its supplied simultaneous
+reduction, rather than a first colourability theorem.
+The [receipt](../../tools/fourcolor/classical/hexagonal-transport-measurements.json)
+records the 49-root dependency audit and fresh leaf replays separately from
+the preserved classical lane gate.
+
+The [independent replay](../../tools/fourcolor/classical/check_hexagonal_transport.py)
+also tests analogous formulas on refined antiprisms of both rim parities
+and refined cylinders of different widths and lengths. Those additional
+families remain program-checked. Its 42-vertex fixture rules out hexagonal
+holes alone for that geometry by an exact capacity argument, and supplies
+a mixed pentagonal/hexagonal repair. General mixed-hole supply remains open.
+
+The [isolated-pentagon obstruction](MettapediaFourColor/IsolatedPentagonObstruction.lean)
 proves that pentagonal holes alone cannot suffice on a precise separated-defect
 domain. An [independent replay](../../tools/fourcolor/classical/check_supplied_fan_geometry.py)
 constructs a 92-vertex instance and repairs that one instance using both hole
