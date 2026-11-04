@@ -103055,3 +103055,251 @@ to an established continuation criterion. The full pressure and mutually
 amplifying parents remain in its actual NS driver outside this triangular
 example. The previously unpaid signed nonlinear and forward-deformation
 prices are unchanged; none is proved equivalent to this sampler cost.
+
+## Canonical swirl pressure defeats free material-response absorption
+
+[`swirl_pressure_response.py`](swirl_pressure_response.py) checks the exact
+source,pressure decomposition,OU corrector and positive limit coefficient
+below. Density response,dominated pressure limits and the actual-time
+interval are analytic and self-reviewed,not Lean-certified. Exploratory
+Gaussian quadrature guided the calculation;the sign proof does not use
+its numerical values. The target tested is the preceding current reserve
+with its full actual material response.
+
+### Exact whole-space data and their generated parent
+
+Use Cartesian coordinates xi=(x,y,z),cylindrical r²=x²+y²,nu>0,and positive A,beta,gamma.
+The literal initial whole-space velocity is
+
+ U_A=A(-y,x,0) exp[-(beta r²+gamma z²)/2].              (MP1)
+
+It is smooth Schwartz,real,divergence-free and finite-energy for EVERY
+fixed finite choice,with
+
+ ||U_A||2²=A² pi^(3/2)/(beta² sqrt(gamma)).
+
+The initial field is axisymmetric pure swirl. SO2 covariance and
+z-reflection preserve u(t,0)=0 under the actual local smooth unforced
+NS evolution by uniqueness. The material trajectory starting at0 is
+therefore the fixed origin;its velocity and acceleration are zero.
+There is no transport artifact or applied force. Choose prescribed H=1,
+ell=sqrt(1-t),s=log(1/(1-t)),a=1/2,R=I. At s=0 the rescaled observed
+velocity equals MP1. No existence through H=1 is assumed.
+
+Put E_gamma=exp(-beta r²-gamma z²),q_gamma=(x,y,0)E_gamma. The complete
+initial self-advection is -A²q_gamma. Its ACTUAL canonical pressure is
+
+ p_A=A² Delta^(-1)div q_gamma,
+ N_A=A²P q_gamma=A²(q_gamma-grad Delta^(-1)div q_gamma). (MP2)
+
+This reuses the [earlier pure-swirl source](#smooth-pure-swirl-creates-the-missing-parent)
+and its canonical parent construction;
+no pressure is assigned independently. Curl q_gamma is nonzero for
+gamma>0,so the newly generated meridional acceleration is nonzero.
+The entire initial linear viscous/dilation part is azimuthal,while
+N_A is the actual meridional part of V_s. The actual solution is NOT
+assumed to remain pure swirl. Scalar omega.Somega is0 initially;thus
+this is not claimed to be a positive stretching burst or record event.
+In particular initial physical enstrophy decreases by its full viscous
+loss,even when the candidate current reserve below increases.
+
+### The actual Gaussian density response
+
+Since U_A.xi=0 and div U_A=0,the EXACT stationary sampling density at s=0 is
+
+ rho0=(a/(2pi nu))^(3/2)exp(-a|xi|²/(2nu)).             (MP3)
+
+It is independent of A,beta,gamma. Both upper AND lower Gaussian bounds
+on every fixed observation ball are explicit here;failure of response
+absorption is not caused by a missing observation weight at this slice.
+The stationary current is j=rho0 U_A,currentvelocityc=U_A,so
+J0=(1/2)int rho0|U_A|²>=0.
+
+The density response is not postulated. Actual NS preserves axisymmetry.
+For an axisymmetric density the swirl advection vanishes identically;
+the stationary equation is the same as that of the sampler with only
+actual meridional drift plus a xi. Initially that meridional drift is0.
+On a sufficiently short actual interval for each fixed A,beta,gamma,
+its global C1 norm is small,by smooth local NS and continuous dependence
+of the actual meridional field from0. The rescaling preserves this local
+statement;all velocity/time jets are bounded on that interval.
+The meridional sampler is then uniformly strongly contracting with
+rate at least a/2 under synchronous additive noise. Its pullback from
+the infinite past constructs a unique smooth positive normalized invariant
+density,with Gaussian moment bounds. Rotation covariance makes that
+density axisymmetric,so it is stationary for the FULL sampler as well.
+Parameter differentiation of the contracting pullback gives a compatible
+C1 actual-time family. This is a local analytic construction,not a
+uniform arbitrary-history mixing theorem or a Gaussian ansatz at later
+times. It does not require the swirl amplitude to be small.
+
+Let sigma=rho_s/rho0 at s=0. With L_OU=-nu Delta+a xi.grad,the actual
+linear response equation is
+
+ L_OU sigma=-(a/nu)xi.N_A,int rho0 sigma=0.             (MP4)
+
+Azimuthal linear heat/dilation contributes zero to div(rho0 V_s);
+only the actual generated meridional parent remains. The source is
+centered because div N_A=0 gives int rho0 xi.N_A=0. Gaussian Poincare and
+the OU Dirichlet form give the centered inverse;the same inverse is the
+convergent OU semigroup integral. No unknown future norm occurs in MP4.
+
+For F_gamma=r²E_gamma/2,define the centered corrector
+
+ L_OU h_gamma=F_gamma-int rho0 F_gamma.
+
+All functions are axisymmetric;the full azimuthal drift has zero action
+on h_gamma. The preceding fixed-Fisher current response identity gives
+
+ W_A=(1/2)int rho_s|U_A|²
+    =-A^4 int rho0(Pq_gamma).grad h_gamma.             (MP5)
+
+This also follows by pairing MP4 with A²h_gamma and integrating by parts
+using div N_A=0. The quadratic radial part of the full b²-corrector has
+zero contribution by the same divergence identity. NO pressure or
+parent term is discarded. Write W_gamma for MP5 at A=1;the A4 scaling
+is exact at each fixed gamma,not merely an asymptotic statement.
+
+### A pressure limit retaining the complete return
+
+There is an exact decomposition
+
+ q_gamma=grad[-E_gamma/(2beta)]-(gamma/beta)zE_gamma e_z.
+
+Let ptilde_gamma=Delta^(-1)[(1-2gamma z²)E_gamma]. Then
+
+ (Pq_gamma)/gamma=-(zE_gamma/beta)e_z+grad ptilde_gamma/beta. (MP6)
+
+For each gamma>0 the potential is the canonical decaying Newtonian one.
+It has the heat representation
+
+ ptilde_gamma=-int_0^infinity G_gamma(tau)d tau,
+ G_gamma=exp[-beta r²/db-gamma z²/dg]
+           (1-2gamma z²/dg)/(db dg^(3/2)),
+ db=1+4beta tau,dg=1+4gamma tau.
+
+This follows by applying heat to the full axial derivative source,
+(1-2gamma z²)E_gamma=-(1/(2gamma))partial_zz E_gamma.
+For the RADIAL derivative the integrand is
+
+ 2beta r exp[-beta r²/db-gamma z²/dg]
+              (1-2gamma z²/dg)/(db² dg^(3/2)).
+
+For 0<gamma<=1 its absolute value is at most
+2beta r(1+2z²)(1+4beta tau)^(-2),an integrable majorant.
+Its limit integrates explicitly,with v=(1+4beta tau)^(-1),to
+
+ partial_r ptilde_gamma -> (1-exp(-beta r²))/(2beta r).
+
+The axial derivative has absolute bound
+C_beta gamma(1+|log gamma|)|z|(1+z²),which tends0.
+Indeed differentiation gives gamma z[-6+4gamma z²/dg]/(db dg^(5/2))
+times the exponential;split the tau-integral at1/gamma.
+These bounds give polynomial spatial domination uniform in gamma.
+Do NOT pass the potential itself to a finite limit:it can have a
+logarithmically divergent additive level. Only its actual gradient is
+passed to the limit,with both returns retained. Thus
+
+ (Pq_gamma)/gamma -> n0,
+ n0,r=(1-exp(-beta r²))/(2beta² r),
+ n0,z=-z exp(-beta r²)/beta.                          (MP7)
+
+The complete n0 is divergence-free,including its axial component.
+It is not a finite-energy limiting physical datum. Every actual datum
+used later has fixed positive gamma and finite energy. No infinite
+column is treated as an admissible NS solution.
+
+### A positive material response coefficient
+
+Put alpha=a/(2nu),lambda=alpha+beta. At gamma=0,F0=r²exp(-beta r²)/2
+is independent of z. Its OU mean is alpha/(2lambda²). The radial
+Poisson equation gives
+
+ h0,r= -[1-(1+lambda r²)exp(-beta r²)]/(4nu lambda² r). (MP8)
+
+It is regular at r=0 and bounded globally. The OU semigroup identity
+nabla exp(-tau L)F=exp(-a tau)exp(-tau L)nabla F shows that
+||grad h_gamma||infinity is bounded uniformly for 0<gamma<=1:
+the gradients of F_gamma are uniformly bounded. The same formula gives
+pointwise grad h_gamma->(h0,r e_r,0). The bounds in Section3 and the
+Gaussian weight justify dominated convergence in MP5.
+
+Consequently
+
+ lim_(gamma down0) W_gamma/gamma
+ =-int rho0 n0.grad h0
+ =alpha/[8nu beta²lambda²]
+    [log(lambda²/(alpha(alpha+2beta)))-beta/(alpha+2beta)]. (MP9)
+
+To evaluate this integral,integrate the independent Gaussian z coordinate,
+then put v=r². The remaining numerator is exactly
+
+ exp(-alpha v)-2exp(-lambda v)+exp(-(alpha+2beta)v)
+       -lambda v exp(-lambda v)+lambda v exp(-(alpha+2beta)v).
+
+Its integral divided by v is the bracket in MP9. Pairing the first
+three exponentials gives the two convergent Frullani integrals;the
+last two are ordinary exponential integrals. The radial Jacobian
+supplies the factor1/2 already included in MP9. No local-pressure
+approximation is used.
+
+Fix nu=1,a=1/2,beta=1,so alpha=1/4. Then
+
+ L=lim W_gamma/gamma=[log(25/9)-4/9]/50
+                         >38/3825>0.                 (MP10)
+
+The strict lower bound is exact:for x>1,
+log x>2(x-1)/(x+1),because the difference is0 at1 and has derivative
+(x-1)²/[x(x+1)²]>0. At x=25/9 this gives the stated rational margin.
+The numerical screen suggested this sign but is NOT used to prove it.
+This is a different observer from the earlier radial first-return
+result. Its hypotheses and conclusion remain intact;the present
+pressure-response calculation does not refute that theorem.
+
+### Failure of material monotonicity and diffusion-only absorption
+
+For each sufficiently small fixed gamma>0,MP10 gives W_gamma>0.
+No explicit gamma threshold is certified. For that same datum the exact
+initial stock and full weighted vorticity are
+
+ J_A=A² alpha^(3/2)/(2lambda² sqrt(mu)),
+ Z_A=A² alpha^(3/2)/(lambda sqrt(mu))
+       [4-4beta/lambda+2beta²/lambda²+gamma²/(2lambda mu)],
+ mu=alpha+gamma.                                     (MP11)
+
+All axial and radial return vorticity contributes to Z_A. For the fixed
+parameters in MP10,Z_1 tends to 52/125,not zero. Choose a FINITE amplitude
+A²>nu Z_1/W_gamma. The exact actual material reserve balance then gives
+
+ J_s=A4 W_gamma-nu A²Z_1>0.                          (MP12)
+
+For any prescribed finite theta,choosing A sufficiently large also
+violates W_A<=theta nu Z_A. The density at this slice is exactly the
+same Gaussian at every A,so the failure cannot be ascribed to a hidden
+weight or a moving sensor. Standard local smooth NS and the actual
+response construction in Section2 give a nonempty positive-time interval
+with the strict inequalities for each such fixed datum. No uniform
+interval length or existence through H=1 is asserted. No later geometry
+is reset to pure swirl or to a fresh Gaussian density.
+
+This is an actual finite-energy REAL UNFORCED whole-space example. It
+is not a forced construction,a kinematic affine field,a model or a
+claimed singularity. No periodic transfer is claimed. Every original
+higher norm and nonlinear acceleration resource may grow with A or
+as gamma tends0. Therefore MP12 refutes FREE material monotonicity and
+diffusion-only absorption,NOT an allowance depending on the full original
+datum,and NOT Ben's entire mechanism or global regularity. A prepared
+burst can be paid from stronger original resources. Pricing its repeated
+renewal is still the open problem.
+
+The failed assertion is a universal diffusion-only payment for this
+material reserve. An original-data signed allowance or an integrable
+original-data remainder remains open. Adding a name for the evolving
+parent-acceleration norm would introduce another unpaid derivative.
+The distinct comparison from weighted vorticity to a continuation
+criterion also remains open. This result supplies no arbitrary-data
+critical gain or global regularity theorem.
+
+```sh
+python3 lean/navier-stokes/labs/swirl_pressure_response.py
+```

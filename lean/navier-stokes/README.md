@@ -1609,6 +1609,16 @@ positive material response. General response payment and observation of
 a continuation criterion remain open; these are analytic tests with exact
 symbolic checks.
 
+The [canonical swirl-pressure test](labs/README.md#canonical-swirl-pressure-defeats-free-material-response-absorption)
+shows why material centering does not provide a free diffusion payment.
+Smooth finite-energy unforced whole-space data have an exact Gaussian
+initial sampler while their full pressure generates positive response.
+That response scales as amplitude to the fourth power and the viscous
+cost as amplitude squared,so material monotonicity and universal
+absorption without an allowance fail. A full original-data history
+allowance remains open. The pressure-limit proof is analytic with exact
+algebraic checks;no numerical sign is treated as a PDE theorem.
+
 ### The paid angular bank is not a uniform critical allowance
 
 The [fixed-energy test](labs/compact_euler_bank_obstruction.py) uses a
