@@ -1,3 +1,4 @@
+import Mettapedia.QuantumTheory.YangMills.WilsonConvexCompletion
 import Mettapedia.QuantumTheory.YangMills.WilsonStarActivity
 import Mettapedia.QuantumTheory.YangMills.WilsonGaussianRegions
 import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedCurvature
@@ -1149,3 +1150,19 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonStarActivity.sourceActivity_tail
 #check Mettapedia.QuantumTheory.YangMills.WilsonStarActivity.sourceActivity_second
 #check Mettapedia.QuantumTheory.YangMills.WilsonStarActivity.source_boundary_second_tail
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonConvexCompletion.completedHamiltonian_smooth
+#check Mettapedia.QuantumTheory.YangMills.WilsonConvexCompletion.completedHamiltonian_agrees
+#check Mettapedia.QuantumTheory.YangMills.WilsonConvexCompletion.completed_hessian_error
+#check Mettapedia.QuantumTheory.YangMills.WilsonConvexCompletion.completed_hessian_gap
+#check Mettapedia.QuantumTheory.YangMills.WilsonConvexCompletion.thermal_agreement
+#check Mettapedia.QuantumTheory.YangMills.WilsonConvexCompletion.exists_common_center
+#check Mettapedia.QuantumTheory.YangMills.WilsonConvexCompletion.completedTerm_depends
+#check Mettapedia.QuantumTheory.YangMills.WilsonConvexCompletion.completed_hessian_upper
+#check Mettapedia.QuantumTheory.YangMills.WilsonConvexCompletion.completed_hessian_range
+#check Mettapedia.QuantumTheory.YangMills.WilsonConvexCompletion.stationary_center_unique
+#check Mettapedia.Analysis.QuadraticCompletion.remainder_jets
+#check Mettapedia.Analysis.QuadraticCompletion.cutRemainder_second
+#check Mettapedia.Analysis.QuadraticCompletion.completed_hessian_error
+#check Mettapedia.Analysis.QuadraticCompletion.product_completed_smooth
+#check Mettapedia.Analysis.QuadraticCompletion.product_completed_hessian

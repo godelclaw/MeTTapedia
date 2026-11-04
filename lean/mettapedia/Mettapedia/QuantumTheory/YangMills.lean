@@ -138,6 +138,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonBadCorrectionEnvelope
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalCenter
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalFluctuations
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalThird
+import Mettapedia.QuantumTheory.YangMills.WilsonConvexCompletion
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalSources
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalSourceEntropy
