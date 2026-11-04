@@ -1,4 +1,5 @@
 import Mettapedia.QuantumTheory.YangMills.ConstructiveGateObstruction
+import Mettapedia.QuantumTheory.YangMills.WilsonConditionalFisher
 
 /-!
 # Yang-Mills Proof State Regression
@@ -1067,6 +1068,15 @@ theorem small_field_node_checked_regression :
 #check SU2WilsonAveragedRegional.quietThreshold_lt
 #check yangMillsAveragedRegionalNode
 #check currentYangMillsAveragedRegional_packet
+
+#check WilsonKernelInputResponse.hasDerivAt_mean
+#check WilsonKernelInputResponse.centerScore_eq
+#check WilsonKernelInputResponse.inputScore_is_log_derivative
+#check WilsonConditionalFisher.weighted_kernel_ward
+#check WilsonConditionalFisher.weighted_generated_fisher_le
+#check WilsonConditionalFisher.weighted_fisher_deficit
+#check WilsonConditionalFisher.chain_conditional_fisher_le
+#check WilsonConditionalFisher.wilson_fixed_retained_fisher_thermal
 
 end ProofStateRegression
 end YangMills
