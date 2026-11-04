@@ -526,6 +526,17 @@ small flow is assumed. Wider angles, opposite directions and cross-band
 interactions remain. This is an analytic component estimate with exact
 checks, not an arbitrary-data continuation bound or new Lean theorem.
 
+The [signed curl-frequency payment](labs/README.md#paying-nearby-signed-curl-frequencies-at-nonparallel-angles)
+adds a source family at arbitrary input angles. Same-helicity parents in
+a fixed-width squared-frequency bin have a complete high-output return
+paid by one original energy/horizon bank. The cancellation uses both
+input orders and survives the complete value and birth terms. An exact
+three-dimensional viscous initial jet also generates the opposite
+helicity and feedback into its original parents. Neither the sign nor
+the bin is assumed invariant. Mixed signs, separated frequencies and
+the remaining output branches retain their full physical source; their
+arbitrary-data history price remains open. No new Lean result is claimed.
+
 The [threshold-sensitivity payment](labs/README.md#uniform-threshold-sensitivity-and-original-reference-induction)
 bounds `-b partial_b Vact` by `480(E Z)^(1/3)/nu`, uniformly in the
 fixed positive threshold on both domains. Its nonnegative Bellman value

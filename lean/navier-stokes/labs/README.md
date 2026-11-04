@@ -101059,3 +101059,175 @@ nor an arbitrary-data continuation estimate.
 ```sh
 python3 lean/navier-stokes/labs/parallel_source_payment.py
 ```
+
+## Paying nearby signed curl frequencies at nonparallel angles
+
+[`helical_gap_payment.py`](helical_gap_payment.py) checks a second exact
+nonlinear cancellation, its complete score and one original bank. It also
+checks opposite-helicity generation, feedback and the covering obstruction.
+The kernel estimates and all-prefix PDE argument are analytic, not newly
+Lean-certified. The mechanism reuses
+[Waleffe's helical interaction analysis](https://web.stanford.edu/group/ctr/ResBriefs/1991/05_WALEFFE.pdf)
+and the same-sign cancellation used by
+[Lei--Lin--Zhou](https://arxiv.org/html/1505.00142v1).
+Their special-data regularity theorem is not an arbitrary-data assumption.
+No novelty claim or full continuation theorem is made.
+
+### Retain both orders, helicities and the actual fluid
+
+On R3 or the normalized period2pi torus, use any smooth unforced prefix,
+E=||u||2^2, Z=||curlu||2^2 and E'=-2nu Z. Retain the same full observer
+w_rho=Hrho curlu, original b,nu,H and current source cutoffs from PS1.
+The basis-free orthogonal projectors on solenoidal nonzero modes are
+P_sigma=(P_sol+sigma curl/Lambda)/2. They preserve real fields and commute
+with radial projections. Both signs stay in the physical equation.
+
+For helical coefficients a(p),b(q), the two ordered rotated products give
+
+```text
+lambda_q a(p) cross b(q)+lambda_p b(q) cross a(p)
+       =(lambda_q-lambda_p) a(p) cross b(q),
+lambda_p=s_p|p|, lambda_q=s_q|q|.                        (HG1)
+```
+
+Equal radii cancel when the signs agree. Opposite signs at equal radii
+give a factor of size2|p|. No claim based only on radial closeness is valid.
+
+For each hard annulus N<=|k|<2N, N=2^j>=128, partition squared radii into
+disjoint width4 bins I_N,l=[N^2+4l,N^2+4l+4), intersected with the annulus.
+The fixed frequency unit is chosen in the domain coordinates. Put
+
+```text
+U=P_sigma P_I P_N r^[rho], c=sqrt(N^2+4l+2),
+V=(curl-sigma c)U, ||V||2<=N^(-1)||U||2,
+P_sol(U cross curlU)=N(U)=P_sol(U cross V).              (HG2)
+```
+
+The norm inequality follows from
+`|sqrt(a)-sqrt(b)|=|a-b|/(sqrt(a)+sqrt(b))`.
+The scalar centre cancels pointwise. No thin radial cutoff is differentiated.
+These are instantaneous source fields of the SAME actual u, not separate
+solutions or an assumption that original helicity labels remain helical.
+
+Let Theta_N be one fixed smooth radial output cutoff, zero below N/2
+and equal1 above N. Define
+
+```text
+N_H(v)=sum_N,l,sigma Theta_N N(P_sigma P_I P_N v).        (HG3)
+```
+
+Every term retains its full advective source and canonical pressure.
+`N(v)-N_H(v)` retains mixed bins, mixed signs, smaller outputs and every
+other interaction. Neither component is an independently prescribed force.
+
+### A complete price without assuming a thin-shell kernel
+
+Keep U,V inside the input fields and use only smooth isotropic upper
+cutoffs at scale N. The full multiplier of
+eta=M_rho Hrho curl Theta_N P_sol(U cross V) has kernel bounded by
+`C N exp(-c rhoN^2)K_N(y)K_N(z)`, where K_N is a fixed positive kernel
+at scale N. Its derivatives through order2 cost at most N,N^2.
+The output lower bound supplies the heat exponential; the existing output
+cutoff has uniform derivatives in these coordinates. On the torus use the
+positive periodization of K_N. No thin-shell Lp multiplier estimate or
+factor counting the bins is assumed.
+
+For e=||P_sigma P_I P_N u||2^2 and h=exp(-c rhoN^2), the actual high-input
+projection can only reduce the mass. Young gives the smooth envelope
+
+```text
+phi=C N h (K_N*|U|)(K_N*|V|),
+||phi||p<=C N^(3-3/p)e h.                              (HG4)
+```
+
+Apply the COMPLETE AB12 score to the full w_rho, including its value,
+threshold-birth and observer-derivative terms. Writing delta=N^(-2), the
+resulting heat-band price is
+
+```text
+(1/nu)int_0^ell |DQ_b(w_rho)[eta]|d rho
+ <=C e/nu [delta Z^(1/6)N^(17/6)
+                 +b^(-1/3)delta Z^(1/3)N^(10/3)].       (HG5)
+```
+
+The zero heat-age powers are -1/6 and -2/3, with exponential tails.
+At a general relative gap delta=N^(-sigma), this majorant would give
+Z powers19/12-sigma/2 and2-sigma/2. A fixed relative gap leaves a value
+term of order Z^2, unpaid by energy dissipation alone. The width4 bins
+give sigma=2; the moments are then5/6 and4/3. This is a sufficiency limit
+of this estimate, not a necessary physical threshold.
+
+The orthogonal bins and signs give sum_l,sigma e=E_N,
+sum E_N<=E and sum N^2E_N<=Z. Therefore on BOTH domains,
+
+```text
+R_H,abs=(1/nu)int_0^ell
+ |DQ_b(w_rho)[M_rho Hrho curl N_H(r^[rho])]|d rho
+ <=(Cg/nu)E^(7/12)Z^(7/12)
+                    +Cv E^(1/3)Z/(nu b^(1/3)).          (HG6)
+```
+
+All constants are fixed independently of the datum, number of bins and
+unknown future. With T=H-t, one nonnegative remaining bank pays it:
+
+```text
+B_H(E,T)=(Cg/nu)(1/(4nu))^(7/12)E^(7/6)T^(5/12)
+                         +3Cv E^(4/3)/(8nu^2 b^(1/3)),
+-B_H'>=R_H,abs.                                         (HG7)
+```
+
+Indeed L=E^2/(4nu) has L'=-E Z. Weighted AMGM pays the first term;
+`7y^12-12y^7+5=(y-1)^2P10(y)` has positive coefficients in P10.
+Differentiating E^(4/3) pays the second. Endpoints follow by continuity
+and integral Holder. B_H(E0,H) is finite originally and pays every visit
+at arbitrary amplitude. No band invariance, new capital or small flow.
+
+### Joint selection and actual generated parents
+
+Let N_A be the accepted parallel family and N_C its intersection with HG3,
+using the SAME angular pair mask, radial bins, helicity signs and Theta_N.
+The earlier parallel estimate applies to the bin/sign fields, whose cap
+masses still sum to at most E. An enlarged copy B_C of its original bank
+pays this intersection. Inclusion-exclusion retains the exact complement:
+
+```text
+N_rest=N-N_A-N_H+N_C,
+J_new=J_old+B_H+B_C>=0,
+J_new'+Q<=1_(Omega>2b)R_rest.                            (HG8)
+```
+
+Here J_old already contains the parallel payment. One ORIGINAL finite
+signed-prefix price for R_rest remains necessary. Existing continuation
+consumers, full observers and original thresholds are unchanged.
+
+The nonempty integer family has p=(N,0,0),q=(0,N,1),r=(1,0,N), with
+R=sqrt(N^2+1) and positive-helicity polarizations
+`(0,1,i)`, `(1,i/R,-iN/R)`, `(-iN/R,1,i/R)`.
+Half these coefficients, nontrivial shared unit phases and conjugates
+give a real rank-three field of energy3 and enstrophy3N^2+2.
+All parents occupy the same squared-radius bin. The p,q angle is pi/2;
+their nonzero source has factor R-N=1/(R+N). Every nonzero output lies
+in Theta_N's high flat region, with nonzero complete canonical pressure.
+At heat age N^(-2), sufficiently large members exceed both earlier growing
+source cutoffs. This adds actual nonparallel interactions at unbounded N.
+
+The full source generates a nonzero opposite-helicity child. Since
+diffusion commutes with P_sigma, every positive viscosity retains
+`P_- u_t(0)=P_- N(u0)!=0`. That generated component also feeds an original
+parent in the next nonlinear derivative. The initial geometry is not
+invariant under actual unforced dynamics.
+
+Under u_2(x)=2u(2x), the distinct squared radii separate into different
+width4 bins. The selected N_H becomes zero while the full source remains
+nonzero and exactly respects NS covering. Fixed nonparallel angles also
+stay outside the shrinking parallel masks. Thus the unpaid complement
+still contains uncontrolled NS dynamics. The fixtures are actual spatial
+sources and initial viscous jets, not claimed activated-record histories.
+
+Mixed signs, separated signed frequencies, cross-band inputs and the
+remaining lower-output branches are unpaid. The component payment and
+its dynamic escape do not establish arbitrary-data regularity.
+
+```sh
+python3 lean/navier-stokes/labs/helical_gap_payment.py
+```
