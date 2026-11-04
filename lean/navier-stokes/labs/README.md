@@ -103303,3 +103303,264 @@ critical gain or global regularity theorem.
 ```sh
 python3 lean/navier-stokes/labs/swirl_pressure_response.py
 ```
+
+## Compatible Cauchy reaveraging and its signed cancellation cost
+
+[`cauchy_reaveraging.py`](cauchy_reaveraging.py) checks the exact matrix,
+angular and actual-source identities below. Stochastic composition,
+martingale calculus and the physical-time conclusions remain analytic
+and self-reviewed,not newly Lean-certified. The actual velocity is kept
+throughout;averaging old auxiliary noise does not reset the fluid.
+
+### The actual vorticity seed and its continuation observation
+
+Fix an admissible actual smooth unforced prefix u,nu>0,on R3/T3,with
+its actual common additive-noise flow X_(s,t),inverse A_(s,t) and forward
+Jacobian J_(s,t). Bounded smooth-prefix coefficients justify moments and
+differentiation;these are not uniform ORIGINAL future allowances.
+Define
+
+ T_(s,t)w(x)=E[J_(s,t)(A_(s,t)(x))w(A_(s,t)(x))],
+ C_s(t,x)=E|J_(s,t)(A_(s,t)(x))omega(s,A_(s,t)(x))|.   (CS1)
+
+The actual unforced Cauchy formula gives T_(s,t)omega(s)=omega(t),hence
+|omega(t,x)|<=C_s(t,x). One ORIGINAL finite cap on integral_0^S sup_x
+C_(s(t))(t,x)dt for EVERY same-datum prefixS<=H feeds the existing scalar
+BKM consumers on both domains. A scalar cap does not construct a common
+pointwise time envelope. The stronger isotropic B_M remains sufficient.
+The seed and inverse label in CS1 remain joint. Existing periodic
+normalization is retained:for L=2pi use x/L,v=u/L,nu_unit=nu/L²,with
+unchanged vorticity and deformation. No new formal normalization or
+arbitrary-data cap is proved. No new conditional consumer is needed.
+
+### Conditional averaging at compatible seams
+
+At a deterministic seam0<s<t,set
+Z_s(y)=J_(0,s)(A_(0,s)(y))omega0(A_(0,s)(y)).
+Condition on future noise(s,t),so y=A_(s,t)(x) and R=J_(s,t)(y) are fixed.
+Old noise(0,s) is independent. The actual flow cocycle gives the original
+witness R Z_s(y),in THIS noncommuting order. Since E_old Z_s(y)=omega(s,y),
+
+ E_old[R Z_s(y)]=R omega(s,y),
+ E_old|R Z_s(y)|>=|R omega(s,y)|.                    (CS2)
+
+Future averaging preserves the mean and inequality. For0<=s1<=s2<=t,
+
+ |omega(t,x)|<=C_s2(t,x)<=C_s1(t,x).                 (CS3)
+
+This is conditional Jensen applied to the actual stochastic history.
+Carry the ENTIRE physical seam velocity/vorticity fields,including all
+parents,phases,geometry and the torus mean/harmonic data. No physical
+state or spent resource is reset. Only old AUXILIARY noise is averaged.
+The future drift is the same actual u;no body force or physical energy
+jump is introduced. Random stopping rules and finite-ensemble closures
+are not asserted by this deterministic-seam argument.
+
+The operation preserves the vector mean and compatible signed linear
+observations. It does NOT preserve the old auxiliary law,individual
+histories or raw nonlinear moments. In particular
+
+ E_old|R Z_s|²-|R omega(s)|²=tr[R Cov_old(Z_s) R^T]>=0. (CS4)
+
+Covariance must remain if that original auxiliary second moment is the
+claimed observation. It can be integrated out for the actual linear
+mean. The spatial label cannot be discarded:the exact two-label matrix
+fixture preserves the mean after conditional reaveraging but an unrelated
+global spatial average changes the reconstruction. Its noncommuting
+matrices are algebra fixtures,not physical NS trajectories.
+
+### The stochastic Cauchy martingale and its cancellation price
+
+Fix(t,x). For reverse age h use the actual reverse pair
+
+ dY_h=-u(t-h,Y_h)dh+sqrt(2nu)dW_h,Y0=x,
+ R_h'=R_h B(t-h,Y_h),R0=I,B=gradu.
+
+The canonical pressure cancels under curl but determines the actual u
+and B. No independent strain or parent history is substituted.
+Multiplication is on the RIGHT. R_h is the genuine forward deformation
+from t-h at its inverse label. Actual unforced NS gives
+
+ Z_h=R_h omega(t-h,Y_h),
+ dZ_h=sqrt(2nu)R_h gradomega(t-h,Y_h)dW_h.             (CS5)
+
+The R Bomega and -R Bomega drifts cancel exactly. Smooth-prefix bounds
+make this a true integrable martingale. It starts at omega(t,x),and
+C_s(t,x)=E|Z_(t-s)|. Thus CS3 is also convex submartingale order.
+This is reused stochastic Cauchy-invariant theory,not a novelty claim.
+
+For r_eps(z)=sqrt(|z|²+eps²),Hessr_eps=I/r_eps-zz^T/r_eps³>=0. Ito gives
+
+ E r_eps(Z_h)-r_eps(omega(t,x))
+ =nu E int_0^h sum_j[|R_a partial_jomega|²/r_eps(Z_a)
+           -(Z_a.R_a partial_jomega)²/r_eps(Z_a)^3]da. (CS6)
+
+Every field on the right is evaluated at(t-a,Y_a),with the SAME R_a.
+Differences between seams use the same integral over intervening reverse
+ages. Future receiver matrices cannot be averaged separately or replaced
+byI:they can amplify the gradient cost. This is the exact inherited
+cancellation credit,not a paid original reserve.
+At zeros take the limit of the ENTIRE Hessian integral;the left side
+converges by dominated convergence. Keeping only the pointwise angular
+formula away from zeros can lose a nodal measure.
+
+With an actual force or equation residual f,the drift of Z is
+-R_h curlf. Its accumulated source must be added to recover a martingale.
+Forced/averaged equations cannot use CS5 after deleting that residual.
+Conditional Jensen by itself supplies no NS-specific critical gain.
+
+### Local cancellation and its propagation defect
+
+For the original common-noise field z=J(A)omega0(A),put c=E|z|,r=|omega|,
+xi=omega/r where r>0,alpha=xi.Sxi,S=symB,and
+
+ T=E[zz^T/|z|],Kdir=T-omega omega^T/c>=0.
+
+Set the integrand0 atz0. Weighted covariance proves positivity and
+trKdir=c-r²/c=(c-r)(c+r)/c<=2(c-r). The full common-noise Ito correction
+cancels the spatial chain-rule term for the random norm,so L_u c=S:T.
+The physical mean norm has L_u r=alpha r-nu r|gradxi|² away from zeros.
+Consequently
+
+ L_u(c-r)=S:Kdir-alpha r(c-r)/c+nu r|gradxi|²,         (CS7)
+ L_u=partial_t+u.grad-nuDelta.
+
+At a seam initialized from physical omega,the gap and Kdir are0. At a
+nonzero point its first old-noise gap is
+
+ E|Z_s(x)|-|omega(s,x)|
+ =nu[|gradomega0|²-|grad|omega0||²]s/|omega0|+O(s²)
+ =nu|omega0||gradxi0|²s+O(s²).                       (CS8)
+
+This is a genuine local cancellation mechanism. It does NOT pay S:Kdir
+later. The bound by ||S||infinity times the gap is regularity-circular.
+Signed pressure/direction/history information is still required.
+
+There is a known ORIGINAL space-integrated local credit bank on the
+normalized torus. With the FULL physical regularized norm,
+
+ D_eps=sum_j[|partial_jomega|²/r_eps
+                 -(omega.partial_jomega)²/r_eps³]>=0,
+ L_u r_eps=omega.Somega/r_eps-nuD_eps,
+ nu int_0^S intD_eps<=int r_eps(omega0)+E0/(2nu).       (CS9)
+
+The last bound uses Cauchy--Schwarz,curl/div identities and actual kinetic
+energy. Pass eps0 to the nonnegative Kato dissipation measure;off zeros
+it is r|gradxi|²,but nodal pieces may remain. This REUSES the lane's
+vorticity-mass/source-energy mechanism. It does not pay CS6's future
+matrix weights or a spatial supremum and gives no critical power gain.
+For general R3 data no L1 bank is asserted without an L1 hypothesis.
+
+### Actual coupled three-dimensional calibrations
+
+Take actual mean-zero periodic u0=sigma A(sin y,sin z,sin x),sigma+/-1,
+all finiteA,nu>0. The full N=-Pdiv(u tensor u) generates12velocity modes;
+p0=0,but the actual pressure derivative has8modes. No truncated evolution
+or frozen pressure is assumed. At x*=(pi/4,0,0),CS8 gives
+
+ E|Z_s(x*)|-|omega(s,x*)|=(2sqrt10/25)nu A s+O(s²)>0.  (CS10)
+
+Smooth local NS,stochastic regularity and nonzero initial vorticity give
+an actual strict small-time margin. Continuity through a following
+positive segment gives a strict CS2 comparison after that segment too.
+These are genuine coupled3D unforced histories at every finite amplitude,
+not only a shear or a finite-probability model.
+
+A separate calibration compares the actual drift u with the original
+HEAT VELOCITY h=exp(nu tDelta)u0. The heat drift has its own inverse labels
+and the same original seed. It is auxiliary,NOT an unforced NS solution;
+curlh is NOT generally the mean of that transported vorticity seed.
+For the isotropic moment M1 and the unaveraged seeded norm c0,
+
+ (M1^u-M1^h)'''(0,x)=(8/5)S0:symgradN0,
+ (c0^u-c0^h)''(0,x)=xi0.[(gradN0)omega0-(N0.grad)omega0]. (CS11)
+
+The first identity follows by starting g1=4alpha in Dkin g=4alpha g.
+The entire third-derivative difference has angular part
+4K0 deltaalpha+8deltaK alpha. The alpha_tt mean is0 by divu_tt0;
+all spatial terms have zero angular means by divu0/divN0. Exact angular
+integration gives(8/5)S:symgradN. No pressure-time term is declared0.
+Its global mean is(4/5)intomega.Somega by periodic integration.
+The second identity follows from the reverse joint position/matrix
+generator acting on |Romega0(Y)|:its time-drift difference is -N0 on
+position and right multiplication bygradN0 onR. Near nonzeroomega the
+norm is smooth;rare exits from a fixed nonzero-seed neighborhood are
+super-polynomially small as tdown0 on each fixed smooth prefix. The
+matching initial covariance jets give the same second-order difference.
+
+At the cyclic symmetry center0,N0=0,gradomega0=0. Exact values are
+
+ (M1^u-M1^h)'''(0,0)=-(12/5)sigma A³,
+ (c0^u-c0^h)''(0,0)=-sqrt3 A³,
+ omega0.S0omega0=3sigma A³.                         (CS12)
+
+The actual seeded first norm rate there is sqrt3 A(sigma A-nu).
+For sigma-1,isotropic renewal is positive while the seeded return is
+depleting;physical vorticity initially depletes too. For sigma+1 actual
+stretching is positive while isotropic renewal is negative. Viscosity
+and all generated sources remain. Thus isotropic forecast excess is
+not automatically the physical renewal cost. The favorable seeded sign
+is NOT universal:the existing canonical exterior-parent tests give both
+actual vorticity-return signs. No full-datum allowance is refuted.
+The existing rank-three fixture A(sin y,cos z,cos x-cos(x+y)) gives
+intomega.Somega=A³/4 and mean(M1^u-M1^h)third_rate=A³/5 by a separate
+complete Fourier replay. This verifies the global identity at a nonzero
+value without claiming a new flow family or an accumulated payment.
+
+### A complete shear history with nodal cancellation
+
+For the global unforced shear u=A exp(-nu t)siny e1,p0,
+omega=-A exp(-nu t)cosy e3 and actual J e3=e3. Hence
+
+ C0(t,y)=A H_(nu t)|cosy|,
+ Cs(t,y)=A exp(-nu s)H_(nu(t-s))|cosy|.               (CS13)
+
+The spatial mean of C0 is2A/pi forever,while actual vorticity decays.
+On a fixed deterministic meshdelta>0,last seam s=delta floor(t/delta),
+
+ Cs(t,y)<=A exp(-nu delta floor(t/delta)),
+ int_0^infinity sup_y Cs(t,y)dt<=A delta/(1-exp(-nu delta)). (CS14)
+
+This ORIGINAL bound works over every horizon in this exact class and
+tends A/nu,the true infinite-horizon BKM cost,as delta0. Fixedmesh uses
+finitely many seams on each finite horizon. No arbitrary3D price follows.
+The inherited physical field is never reset to the original u0.
+
+Direction is constant off the zeros,but cancellation remains. For
+f=-A exp(-nu t)cosy,D_eps=eps²|f_y|²/(f²+eps²)^(3/2).
+Its limiting integrated nodal mass is2A exp(-nu t)/pi,the full physical
+L1 loss divided bynu. Omitting the nodal layer would lose this credit.
+
+### Prior resetting theory and the remaining estimate
+
+[Iyer--Mattingly](https://arxiv.org/abs/0803.1222v3),Theorem4.1,requires explicit gradient bounds
+for finite-ensemble convergence;the globally controlled case is2D.
+[Novikov--Shikh Khalil](https://arxiv.org/abs/1709.01536v1),Theorem2.2,is a periodic
+mean-zero2D finite-particle resetting energy-decay theorem for its
+criterion(2.13),with almost-sure bounded C1alpha initial norm;it also
+discusses reset times accumulating. Neither supplies arbitrary3D regularity or our
+needed seam bound. Their reset changes the approximate particle system;
+exact-expectation CS2 leaves the actual physical fluid unchanged.
+The martingale reuses Constantin--Iyer and [Eyink--Gupta--Zaki](https://arxiv.org/abs/1912.06677v1),
+Section2.2. Wall sources there are not imported into R3/T3.
+[Drivas--Eyink](https://arxiv.org/abs/1606.00729v3),Section2,has the scalar fluctuation-dissipation
+relation;CS6 retains the vector receiver matrices rather than dropping
+them by analogy. No full-paper port or novelty claim.
+
+For each supplied smooth prefix,CS3 and continuity as the remaining
+interval shrinks give
+
+ inf_(0<=s<t) Cs(t,x)=|omega(t,x)|.                  (CS15)
+
+Thus free seam optimization returns the UNKNOWN physical vorticity as
+its value. It is not an ORIGINAL bound. A valid Bellman argument must
+pay the inherited physical seam state and its complete signed stretching/
+covariance history from original resources. The local credit bank CS9
+cannot simply be spent on CS6's transported receiver or a point maximum.
+The original seeded Cauchy allowance,the stronger forward-deformation
+allowance and the complete signed angular remainder remain open. No
+critical gain or arbitrary-data continuation theorem follows.
+
+```sh
+python3 lean/navier-stokes/labs/cauchy_reaveraging.py
+```

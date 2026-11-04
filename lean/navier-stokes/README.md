@@ -1619,6 +1619,17 @@ absorption without an allowance fail. A full original-data history
 allowance remains open. The pressure-limit proof is analytic with exact
 algebraic checks;no numerical sign is treated as a PDE theorem.
 
+The [Cauchy reaveraging calculation](labs/README.md#compatible-cauchy-reaveraging-and-its-signed-cancellation-cost)
+preserves the full physical seam field while averaging old auxiliary
+noise. Compatible future propagation preserves actual vorticity and
+contracts the expected-norm bound. The exact martingale compensator
+retains future receiver matrices and nodal cancellation. Coupled 3D
+fixtures distinguish vorticity-seeded renewal from all-direction
+stretching;an exact shear has a complete original-data seam allowance.
+General original-data payment remains open:free optimization of seam
+placement has the unknown physical vorticity as its value. These are
+analytic conclusions with exact algebraic checks.
+
 ### The paid angular bank is not a uniform critical allowance
 
 The [fixed-energy test](labs/compact_euler_bank_obstruction.py) uses a
