@@ -2356,6 +2356,30 @@ depth. This is an output-marginal estimate; it does not supply the
 regular-boundary C4 supremum, spatial activity norm, current source
 partition bound or signed curvature reserve.
 
+[WilsonKernelBirthResponse.lean](WilsonKernelBirthResponse.lean) pays the
+fourth output response on a kernel mismatch region. With
+`h(q,v)=norm(q)-pairing(v,q)`, its exact half-temperature tilt and Haar
+moments give `integral exp(s*h/2)*abs(D4 rho_s)<=34*s^2*exp(8)` for
+`s>=1`, `norm(q)<=1`, including zero centres. The actual complementary
+C4 cutoff defines `badKernel=rho_s*(1-cutoff(h/delta-1))`. For `delta>0`,
+it is zero for `h<=delta` and equals the kernel for `h>=2*delta`. Its true
+ordered fourth response, with every cutoff contact, has L1 norm at most
+`1088000000*s^2*exp(8-s*delta/2)` when `s>=1`, `norm(q)<=1` and `s*delta>=1`.
+
+For `s=4*beta_start`, `beta_start>=1`,
+`beta_start/2<=beta<=beta_start`, `delta=p^2/(8*beta)` and `p^2>=512`,
+`actual_prior_badKernel_thermal_small` gives
+`integral dmu(U) integral dH(v) abs(D4 badKernel)<=beta^2*exp(-p^2/8)`.
+Constants precede volume, any actual current probability prior and all
+unit frames. The cutoff is endpoint-gauge covariant, with joint
+continuity and product integrability. For finite Borel input measures,
+continuous signed amplitudes retain their actual L1 mass. A chord mismatch
+at least `theta>0`, with mean norm at least `1/2`, lies in the full-kernel
+part at `delta=theta^2/8`.
+All four derivatives act on one output link. Mixed output-link words,
+the low-mean branch, connected interfaces, regular-boundary suprema,
+fresh source partitions and the full signed reserve remain open.
+
 The primitive `WilsonConditionalSourceVariance` theorem concerns the bare
 fine Wilson sum `F_T`. The structural contract uses a selected positive
 reference energy `E_(i,T)`.
