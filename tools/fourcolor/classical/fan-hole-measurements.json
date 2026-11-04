@@ -1,0 +1,191 @@
+{
+  "status": "checked native operation; joint geometric supply remains open",
+  "date": "2026-11-04",
+  "scope": {
+    "input": "Connected loopless spherical triangular rotation with a degree-five or degree-six hub and distinct actual neighbours. Parallel exterior edges are allowed.",
+    "operation": "Fill the removed hub star with a fan rooted at its first neighbour.",
+    "proved": [
+      "One actual connected spherical output with triangular faces and faithful vertex rotations.",
+      "Exactly one vertex and six darts removed.",
+      "Every old edge away from the hub is retained in the output graph.",
+      "Exact degree and parity contribution at each retained vertex.",
+      "Every complete smaller three-colouring reconstructs a complete larger four-colouring with all retained values unchanged.",
+      "Nonadjacent centres retain their degree, actual incident darts and ordered distinct neighbours."
+    ],
+    "not_claimed": [
+      "Universal geometric supply of a joint parity-cancelling selection.",
+      "Closure of all minimum-degree-five indecomposable pieces.",
+      "A new configuration-certificate removal."
+    ]
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32
+  },
+  "audit": {
+    "module": "MettapediaFourColor.FanHoleAudit",
+    "roots": 18,
+    "dependency_declarations": 10128,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical reducibility certificates",
+      "classical discharging",
+      "minimal-counterexample assumptions"
+    ]
+  },
+  "validation": {
+    "fresh_leaf_modules": 15,
+    "source_bytes": 75093,
+    "frontend_wall_seconds": 60.058,
+    "fresh_replay": {
+      "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+      "compiler_options": [
+        "-Dpp.unicode.fun=true",
+        "-DautoImplicit=false",
+        "-DrelaxedAutoImplicit=false",
+        "-Dweak.linter.mathlibStandardSet=true",
+        "-DmaxSynthPendingDepth=3"
+      ],
+      "native_code_generation": false,
+      "completed": true,
+      "modules": [
+        {
+          "module": "MettapediaFourColor.IndependentThreeColourExtension",
+          "source_sha256": "a0b958ceb84ba3deb027fc28e543d50b30a4d54ff8829ef45d5f56b4921acab6",
+          "exit_code": 0,
+          "frontend_wall_seconds": 2.073,
+          "olean_bytes": 79784,
+          "olean_sha256": "e63d207d94772987eba85741bc9a66bdf85f106b34b694ac6efaca02d2f0ca28"
+        },
+        {
+          "module": "MettapediaFourColor.FanHoleStencil",
+          "source_sha256": "118c7c2e7d085b27ae022cae1b13289ab16cd8bfe15a9926fc2959cc0d7d9618",
+          "exit_code": 0,
+          "frontend_wall_seconds": 3.576,
+          "olean_bytes": 150848,
+          "olean_sha256": "0205b9f2ceefe4904669c83a147c1c119eb3ffdba211c1ef6a962f76aa3d204c"
+        },
+        {
+          "module": "MettapediaFourColor.FanHoleStar",
+          "source_sha256": "849d9325976123494a9ac2cbce8e93348beef76495091b0216b83aaae475e0a2",
+          "exit_code": 0,
+          "frontend_wall_seconds": 4.836,
+          "olean_bytes": 750472,
+          "olean_sha256": "536fd84793e80800c9227f228011cf34c39ab50bc19d4c2f5cc525eb85c9295e"
+        },
+        {
+          "module": "MettapediaFourColor.FanHoleFaces",
+          "source_sha256": "4cc6e496c8b2d6cda2ea67aec399b91300867b4d0701db3abfe2f85f326f4e9e",
+          "exit_code": 0,
+          "frontend_wall_seconds": 4.106,
+          "olean_bytes": 558192,
+          "olean_sha256": "15ba2f970ddaa9a7fe7cd916279b446acac791b3bfd02456c5493c603ac0a8cd"
+        },
+        {
+          "module": "MettapediaFourColor.FanHoleLabels",
+          "source_sha256": "84d391295895f71c7d1298c2b9819ede2c9047fb29ea22d6c7a5c3fe0e78fdbd",
+          "exit_code": 0,
+          "frontend_wall_seconds": 3.748,
+          "olean_bytes": 267040,
+          "olean_sha256": "23622d7585be2c903a546b9d8a9e965391dfb3c1307eea1e8699e3abcb629953"
+        },
+        {
+          "module": "MettapediaFourColor.FanHoleNative",
+          "source_sha256": "280328a794f2be78419536469e44d1757a58cbb33c4f490f22ace1a4f039687a",
+          "exit_code": 0,
+          "frontend_wall_seconds": 3.815,
+          "olean_bytes": 260000,
+          "olean_sha256": "244b59de9dc011aefd2da84f12dcd4fe16d31c0942aa93a27b0a97d0f72fdb24"
+        },
+        {
+          "module": "MettapediaFourColor.FanHoleConnectivity",
+          "source_sha256": "2d48819b15cb3c9ad256e6f91677205b04942a05dc3e81190d533ffcc1d67654",
+          "exit_code": 0,
+          "frontend_wall_seconds": 3.919,
+          "olean_bytes": 310856,
+          "olean_sha256": "585feafb5a37c796359a6360c3c1718949720f25b73eab018ebba280deda465a"
+        },
+        {
+          "module": "MettapediaFourColor.FanHoleReturnPattern",
+          "source_sha256": "b85e4eae9fdf8cdfa7b6f1f9357e51297597b88e3e1ee660badb133aa1b68a95",
+          "exit_code": 0,
+          "frontend_wall_seconds": 3.623,
+          "olean_bytes": 140464,
+          "olean_sha256": "3d8533f2ce6288db3bbef2e72ac77beb64713f36025cde8fb94c90d12cf89c3f"
+        },
+        {
+          "module": "MettapediaFourColor.FanHoleFirstReturn",
+          "source_sha256": "0a5d3660a7bee8b0756329bca47074b2456c145b48be45479208ac5b5ea54af3",
+          "exit_code": 0,
+          "frontend_wall_seconds": 3.845,
+          "olean_bytes": 420824,
+          "olean_sha256": "7afadb3ff6955aa0f5846753dd99cec2c27cf259b2b11a4e252f9fb1d9312633"
+        },
+        {
+          "module": "MettapediaFourColor.FanHoleCycles",
+          "source_sha256": "77f4e9ad8903e0c2e15268211afea15a84d5204a9e73e7e8174a13f1e40bc2a3",
+          "exit_code": 0,
+          "frontend_wall_seconds": 3.636,
+          "olean_bytes": 159784,
+          "olean_sha256": "5d57fcdc377a651001e603cbc1bb5a04e56abc57262660fc5ad74b68f1bbefda"
+        },
+        {
+          "module": "MettapediaFourColor.FanHoleGeometry",
+          "source_sha256": "df3ae648b7226a1c921654b7d616a88ad4574dcd1fd3a414a03c828fab9439c6",
+          "exit_code": 0,
+          "frontend_wall_seconds": 3.878,
+          "olean_bytes": 230408,
+          "olean_sha256": "5d10786135538c098bb1ef2a6b638dfb0dc8014f83f7fe679fdd5ccf8a27d2ab"
+        },
+        {
+          "module": "MettapediaFourColor.FanHoleParity",
+          "source_sha256": "471ec8e8ef19b3eb2fa269525801ac53363f03f2371eb4d6b8498c26d657828e",
+          "exit_code": 0,
+          "frontend_wall_seconds": 4.262,
+          "olean_bytes": 790232,
+          "olean_sha256": "df3814037afb23c9a57b1c75759568dc818df2c82a07c74417df1c03782d6d58"
+        },
+        {
+          "module": "MettapediaFourColor.FanHoleReconstruction",
+          "source_sha256": "d9f8db0d656affb9774a4ca38b8ccedf1d20c3e964ad531a3dd897397d6f3d22",
+          "exit_code": 0,
+          "frontend_wall_seconds": 3.775,
+          "olean_bytes": 111528,
+          "olean_sha256": "610f0090e3ebf8181b44bf6da87d15f6af9dfcc988a0fb3d3eb1198a696610fc"
+        },
+        {
+          "module": "MettapediaFourColor.FanHoleUnaffected",
+          "source_sha256": "fa37738b12404ded6c056ac5265bd5ffecb40490189df18b4bc5c6d65497e805",
+          "exit_code": 0,
+          "frontend_wall_seconds": 3.805,
+          "olean_bytes": 294856,
+          "olean_sha256": "1cc26df7577f7a45fb4772e18e3e713651a3995efe107a99ba9f784fd6532b09"
+        },
+        {
+          "module": "MettapediaFourColor.FanHoleAudit",
+          "source_sha256": "09836c7676622598b3ef95a0a581a21c90d6a4f5e2ff7f2c4d66f470b9155890",
+          "exit_code": 0,
+          "frontend_wall_seconds": 7.161,
+          "olean_bytes": 4408,
+          "olean_sha256": "eed00648c869a35782cadcf832c6d6b3306a2ed4b6055704313e6bcd104b7e98"
+        }
+      ]
+    },
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "exit_code": 0,
+      "jobs": 11747,
+      "kind": "cached regression replay",
+      "completed_utc": "2026-11-04T15:10:20Z"
+    }
+  }
+}
