@@ -622,6 +622,19 @@ its identification alone supplies no arbitrary-data geometric payment.
 The constructions are analytic with exact core checks, not new Lean
 certificates or a refutation of the signed angular-history target.
 
+The [stochastic action index](labs/README.md#fixed-noise-action-descent-and-the-limits-of-minimizing-bridge-identification)
+gives an actual positive-viscosity test of the stronger optimizer claim.
+A label relabelling preserves the Brownian covariance, incompressibility,
+random endpoints and endpoint drifts, yet lowers the associated sampling
+action. A small three-dimensional perturbation preserves the strict gap.
+Each of five shorter windows can satisfy the published pressure-controlled
+minimum theorem while the whole history is not minimizing: the global
+competitor changes the intermediate seam configurations. The competitors
+are auxiliary sampling controls, not alternative NS solutions. This rejects
+automatic global minimizing-bridge identification; Bellman bounds on actual
+compatible NS histories remain possible. The argument is analytic with
+exact matrix checks, not a new Lean proof or arbitrary-data reserve.
+
 The [second-return calculation](labs/README.md#second-return-branching-and-cancellation-by-shared-parents)
 gives a sharp, phase-uniform branching law for three orthogonal Fourier
 parents, at every frequency and amplitude. Their first nonlinear source

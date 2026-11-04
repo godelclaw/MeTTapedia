@@ -101754,3 +101754,191 @@ signed remainder and arbitrary-data regularity remain open.
 ```sh
 python3 lean/navier-stokes/labs/coherent_family_audit.py
 ```
+
+## Fixed-noise action descent and the limits of minimizing-bridge identification
+
+`stochastic_action_index.py` checks exact matrix, pressure and scalar
+identities for the following analytic stochastic/PDE argument. The earlier
+[viscous-loop analysis](#viscous-loop-compatibility-and-stochastic-circulation)
+already distinguishes stationary action from minimization. Here the test
+constructs a strict action descent for an actual unforced NS backward
+diffusion, while preserving the noise covariance and endpoint data.
+The positive-viscosity transfer and path-law arguments are analytic, not
+newly Lean-certified; no novelty or arbitrary-data closure is claimed.
+
+[Arnaudon--Cruzeiro--Fang, section 3 and Theorem 3.2](https://journals.sns.it/index.php/annaliscienze/article/download/605/591/823)
+prove minimization under the pressure/time condition
+`Hess p<=R I`, `R T^2<=pi^2`. Those hypotheses are retained. The example
+below does not contradict that conditional theorem. It rejects the
+additional assertion that every actual NS diffusion is globally minimizing
+without that control, even if short windows are individually minimizing.
+
+### The actual clock and a covariance-preserving variation
+
+For a smooth actual unforced NS prefix `u` on `[0,T]`, with viscosity `mu>0`,
+put `v(t,x)=-u(T-t,x)`, `pi(t,x)=p_NS(T-t,x)`. Then
+
+```text
+v_t+(v.grad)v+mu Delta v=-grad pi,
+dg_t(a)=v(t,g_t(a))dt+sqrt(2mu)dW_t,
+J_t=D_a g_t,  det J=1,  J'=grad v(t,g)J.
+```
+
+The Brownian motion is spatially common. This is the backward physical
+clock; `v` is not asserted to solve forward positive-viscosity NS.
+With normalized uniform initial labels, define the sampling action
+`S(g)=(1/2)E integral_0^T integral |Dg|^2 da dt`.
+
+Let `h(t,a)` be a smooth deterministic divergence-free label field, with
+`h=h_t=0` at both endpoints. At each time let `ell_theta` be its flow in
+the variation parameter, and set `gtheta(t,a)=g_t(ell_theta(t,a))`. Exactly,
+
+```text
+dgtheta=[v(t,gtheta)+J(t,ell_theta)partial_t ell_theta]dt
+          +sqrt(2mu)dW_t.
+```
+
+The added drift is adapted and bounded on the supplied smooth prefix.
+The Brownian covariance remains unchanged. An Eulerian postcomposition,
+which generally changes that covariance, is not used. Every random spatial
+map remains volume preserving. Both random endpoint positions and both
+endpoint drifts agree pathwise; all uniform marginals and the full joint
+endpoint law are preserved.
+The common continuous lifts from the same initial labels also have identical
+endpoints; no different torus winding is used to lower the action.
+
+These competitors are auxiliary sampling histories. They need not solve
+NS and are not forces applied to the original fluid. Endpoint constraints
+and incompressibility alone do not establish physical NS compatibility.
+
+### The complete pressure index
+
+Set `eta=J h` and
+`zeta=Hess_a g[h,h]+J(h.grad_a h)`. Label derivatives of this additive-noise
+flow have finite time variation. Stochastic integration by parts therefore
+retains the actual mean acceleration and has no omitted covariation:
+
+```text
+S'(0)=E integral eta.grad pi(t,g)=0,
+Q_mu=S''(0)
+ =E integral [|d(Jh)/dt|^2-(Jh).Hess pi(t,g)(Jh)].
+```
+
+The second equality uses the second variation of
+`integral pi(t,gtheta(a))da`, which is constant by exact volume preservation.
+Pressure and random deformation stay joint. The usual Wirtinger inequality
+gives `Q_mu>=(pi^2/T^2-R)E integral |Jh|^2` when `Hess pi<=R I`.
+A non-NS residual remains in the mean acceleration; energy cancellation
+alone does not provide this variational identification.
+
+### An exact rotating core and a finite descent
+
+Choose a smooth nonincreasing cutoff `F(s)`, equal to one for `s<=1/4`
+and zero for `s>=1`. On the physical period-`2pi` torus set
+
+```text
+V=F(x^2+y^2)(-y,x,0),
+P(s)=(1/2)integral_0^s F(q)^2 dq.
+```
+
+The field and its pressure extend smoothly periodically; pressure is
+constant outside the disk. This is an exact mean-zero stationary Euler
+solution with its complete pressure:
+
+```text
+(V.grad)V=-grad P=-F^2(x,y,0),
+tr[(grad V)^2]=-2F^2-4s F F'=-Delta P,
+Hess P=F^2 diag(1,1,0)+4F F'(x,y,0)tensor(x,y,0)<=I.
+```
+
+Take a nonzero smooth radial label cutoff `0<=chi(|a|^2)<=1`, supported
+inside the three-dimensional ball of radius `1/4`. For `T=4pi`, use
+
+```text
+f(t)=sin^2(t/4),  c(t)=(cos(t/2),sin(t/2),0),
+h(t,a)=f(t)chi(|a|^2)c(t) cross a.
+```
+
+It is divergence free, tangent to label spheres, and fixes endpoint
+positions and drifts. The full relabelling remains in the solid rotating
+core. For `Cchi=integral a1^2 chi^2 da>0`, isotropic spatial integration gives
+
+```text
+Q_0/Cchi=integral_0^(4pi) [2f'^2-f^2/2]dt=-pi/2.
+```
+
+Freezing the label axis instead gives `+pi Cchi/4`. The moving-axis term
+is essential and is retained in the checker.
+
+There is also a strict finite-parameter calculation. The relabelled Euler
+flow on the core is
+`Rz(-t/2)Rx(gamma)Rz(-t/2)a`, with `gamma=theta f chi`.
+Its squared angular speed is `gamma'^2+(1+cos gamma)/2`. Consequently
+
+```text
+S(gtheta)-S(g0)
+ =integral C(dr) integral [(theta chi f')^2-sin^2(theta chi f/2)]dt
+ <=-349pi Cchi theta^2/1536<0,  0<|theta|<=1.
+```
+
+Here `C(dr)` is the radial isotropic second-moment measure before the
+cutoff weight. The bound uses `sin^2 x>=x^2-x^4/3`, `chi^4<=chi^2`,
+`integral f'^2=pi/8`, `integral f^2=3pi/2` and `integral f^4=35pi/32`.
+Thus `theta=1` already gives a finite descent, not only a formal index.
+
+### Actual positive viscosity and three-dimensional feedback
+
+For the same original datum `V`, finite-time inviscid stability about the
+explicit stationary Euler reference gives actual smooth unforced NS
+through `T=4pi` for all sufficiently small **positive** `mu`, with
+`||u^mu-V||C_t C_x^3<=C_T mu`. An ordinary Sobolev error bootstrap fixes
+the threshold from `V`, its higher norms and `T`; arbitrary-data global
+regularity is not assumed. The full canonical pressure Hessian converges
+too. Periodic NS is not replaced by a frozen radial heat evolution.
+
+Common-noise flow and Jacobian stability then preserve the strict finite
+action gap and negative index. Brownian excursions outside the core are
+retained and controlled by the full smooth-prefix estimates. A sufficiently
+small original three-dimensional seed `delta(cos z,0,sin x)` preserves
+these strict signs and the pressure bound `Hess pi<=3I/2`. Its mixed core
+source is nonzero, so it is not merely an unused label. Finite-horizon
+NS stability supplies this perturbation argument; no numerical viscosity
+or perturbation threshold is certified by the matrix checker.
+
+For any prescribed physical `nu,H>0`, choose finite `A` sufficiently large,
+`mu=nu/A` sufficiently small, and `4pi/A<=H`. The exact scaling
+`U(t,x)=A u^(mu,delta)(At,x)` restores viscosity `nu`, with action and index
+multiplied by `A`. This constructs actual positive-viscosity unforced
+examples, including the small three-dimensional seed. Original higher
+norms vary; no full-original-data continuation allowance is refuted.
+The construction is periodic, with no claimed finite-energy R3 analogue.
+
+### Local minima, shared seams and entropy
+
+For the constructed actual history, each of five equal windows satisfies
+the published sufficient condition:
+`(3/2)(4pi/5)^2=24pi^2/25<pi^2`. Each segment minimizes kinetic action
+in its stated same-Brownian class with fixed lifted random endpoints. Yet the whole
+history has the strict competitor above. The competitor changes the four
+intermediate seam configurations, so it is not a same-endpoint competitor
+on each original segment. Local certificates do not erase those shared
+choices under composition.
+
+Let `R` be Brownian path law of diffusivity `mu` from uniform labels.
+The deterministic-drift Markov base law has
+`D(P0||R)=S(g)/(2mu)`. For the bounded adapted competitor, Girsanov and
+data processing give `D(Ptheta||R)<=S(gtheta)/(2mu)`. Equality is not
+assumed for a non-Markov competitor. Strict action descent therefore gives
+strict entropy descent with the same endpoint joint law and uniform
+marginals. Arbitrary NS backward diffusions cannot automatically be
+identified with their corresponding incompressible entropy minimizers.
+
+This rejects global optimizer identification without its missing physical
+or pressure hypotheses. It does not reject Bellman supersolutions on
+actual compatible NS histories, prove a singularity, or realize an external
+force internally. The required original-data signed renewal payment
+remains open; no new reserve or continuation consumer is introduced.
+
+```sh
+python3 lean/navier-stokes/labs/stochastic_action_index.py
+```
