@@ -100880,3 +100880,182 @@ framework or conditional theorem is being substituted for that estimate.
 ```sh
 python3 lean/navier-stokes/labs/material_information.py
 ```
+
+
+## Paying nearly parallel input interactions at every visit
+
+[`parallel_source_payment.py`](parallel_source_payment.py) checks the
+exact NS null symbol, joint pair normalization, complete pressure/source
+reconstruction, heat powers, dyadic moments and original energy bank.
+The angular partition, positive-kernel estimates and all-prefix PDE
+payment below are analytic, not newly Lean-certified. The calculation
+reuses standard anisotropic Bernstein estimates; see
+[Chemin--Zhang, Lemma 4.1](https://www.numdam.org/item/10.24033/asens.2278.pdf).
+No novelty claim or arbitrary-data regularity theorem is made.
+
+### An exact family in the actual remaining source
+
+Work on R3 or the normalized period2pi torus, with an admissible smooth
+unforced prefix, original nu,H,b>0, E=||u||2^2, Z=||curlu||2^2 and
+E'=-2nu Z. Keep the full active observer w_rho=Hrho curlu, the actual
+high inputs r^[rho]=(I-Pi_K(rho))u, and the existing smooth high-output
+filter M_rho=I-chi(-Delta/L(rho)^2). Only the source is decomposed.
+
+For disjoint annuli N<=|k|<2N, N=2^j>=128, set theta_N=N^(-6/7).
+Then theta_N<=1/64 and Ntheta_N=N^(1/7)>=2. Choose a smooth angular
+pair mask psi_N equal1 for directions within a fixed small multiple of
+theta_N and0 outside a slightly larger such multiple. These are FOURIER
+input directions, not a pointwise vorticity-direction hypothesis.
+The mask selects same directions; nearly opposite directions are excluded.
+
+Define N_parallel(v) by the actual ordered Fourier advection sum with
+both inputs in the same annulus and this mask, followed by the complete
+Leray projection. Then exactly
+
+```text
+N(r)=N_parallel(r)+[N(r)-N_parallel(r)].                   (PS1)
+```
+
+Every complex phase and generated output is retained. These pieces are
+not separate fluid evolutions or independently prescribed forces.
+Their pressure components sum to the full canonical pressure.
+
+For uniform estimates choose a nonnegative cap square partition
+sum_l chi_N,l(e)^2=1 with bounded overlap and uniformly scaled derivatives.
+For nearby e,f let m_N(e,f)=sum_l chi_N,l(e)chi_N,l(f). Since
+m_N=1-(1/2)sum_l(chi_N,l(e)-chi_N,l(f))^2, it is at least1/2 on the
+chosen pair-mask support. The exact joint weights are
+
+```text
+beta_N,l(e,f)=psi_N(e,f)chi_N,l(e)chi_N,l(f)/m_N(e,f),
+sum_l beta_N,l(e,f)=psi_N(e,f).                          (PS2)
+```
+
+The reciprocal has a smooth bounded extension outside that support.
+Separate marginal normalizations would leave an incorrect factor m_N.
+Pair antipodal caps before applying the REAL value derivative; a cap
+itself is generally complex. This changes only fixed envelope constants.
+
+### Two geometric factors and a positive source envelope
+
+In coordinates along the common cap axis, actual incompressibility gives
+
+```text
+q.a(p)=[q_perp-(q_parallel/p_parallel)p_perp].a(p)_perp,
+|p_perp|,|q_perp|<=C Ntheta, p_parallel,q_parallel~N.      (PS3)
+```
+
+Thus advection has a factor Ntheta and its curl has order thetaN^2.
+After rescaling the two input boxes by (N,Ntheta,Ntheta), the normalized
+bilinear symbol and its required derivatives are uniformly bounded.
+The heat multiplier contributes exp(-c rhoN^2), because the output
+frequency is comparable to N. The high-output filter is also uniform:
+its transition has L~N; elsewhere it is constant on the output box.
+No derivatives of the actual input high-pass cutoff are taken.
+
+Fourier inversion bounds the full localized source kernel by
+C thetaN^2 exp(-c rhoN^2)K_N(y)K_N(z), where K_N is a fixed positive
+rapidly decaying rectangular kernel of volume V_N=N^3theta^2. Its
+periodization has the same uniform norm estimates on the torus since
+Ntheta>=2. This also handles cap axes not aligned with the lattice.
+
+For U=chi_N,l(D)P_N r^[rho], e=||U||2^2 and W=K_N*|U|, the envelope
+phi=C thetaN^2 exp(-c rhoN^2)W^2 bounds the full source eta. Young gives
+
+```text
+||phi||2 <= C theta^2 N^(7/2)e exp(-c rhoN^2),
+||phi||4^2 <= C theta^5 N^(17/2)e^2 exp(-2c rhoN^2),
+||phi gradphi||2 <= C theta^5 N^(19/2)e^2 exp(-2c rhoN^2),
+||Delta phi||2 <= C theta^2 N^(11/2)e exp(-c rhoN^2),
+||grad eta||2 <= C theta^2 N^(9/2)e exp(-c rhoN^2).        (PS4)
+```
+
+One angular factor is the exact NS null symbol. The other powers come
+from the small cap volume. Constants do not grow with the cap count.
+
+### The complete active score is payable from original energy
+
+Apply the existing AB12 to the SAME full observer, retaining threshold
+birth and the value part of its derivative. With z=rhoN^2, the gradient
+heat integral has power z^(-1/6) at zero. The value part has power
+z^(-2/3); both have exponential tails. The complete cap contribution is
+
+```text
+(1/nu)int_0^ell |DQ_b(w_rho)[eta_N,l^rho]|drho
+ <= C e_N,l/nu [theta^2 Z^(1/6)N^(17/6)
+               +b^(-1/3)theta^(7/3)Z^(1/3)N^(10/3)].    (PS5)
+```
+
+Here e_N,l is the corresponding cap energy of the SAME current u;
+its actual high-pass input can only reduce that mass. The square
+partition and disjoint annuli give sum_l e_N,l=E_N,
+sum_N E_N<=E and sum_N N^2E_N<=Z. At theta=N^(-6/7), the two moments
+are47/42 and4/3, both within this energy/enstrophy range. Consequently
+
+```text
+R_parallel,abs=(1/nu)int_0^ell
+ |DQ_b(w_rho)[M_rho Hrho curlN_parallel(r^[rho])]|drho
+ <= (Cg/nu)E^(37/84)Z^(61/84)
+                  +Cv E^(1/3)Z/(nu b^(1/3)).            (PS6)
+```
+
+Choose fixed Cg,Cv from the profile, partition and kernel constants,
+before the physical history. The nonnegative remaining bank is
+
+```text
+B_parallel(E,T)=(Cg/nu)(61/(196nu))^(61/84)E^(7/6)T^(23/84)
+                         +3Cv E^(4/3)/(8nu^2 b^(1/3)),
+T=H-t,  -B_parallel'>=R_parallel,abs.                    (PS7)
+```
+
+Indeed L=61E^(98/61)/(196nu) has L'=-E^(37/61)Z. Weighted AMGM pays
+the first term; the exact polynomial certificate is
+61y^84-84y^61+23=(y-1)^2P82(y), with positive coefficients in P82.
+The second term follows directly by differentiating E^(4/3).
+Zero-energy and horizon endpoints follow by continuity/integral Holder.
+
+B_parallel(E0,H) is one finite ORIGINAL allowance for every same-datum
+prefix. It pays these interactions whenever they occur, with arbitrarily
+regenerated parents; no cone invariance, amplitude smallness or reset is
+assumed. For this sufficient majorant the value term reaches linear Z at
+sigma=6/7. Omitting the NS null factor would require sigma>=3/2 instead.
+That comparison identifies a genuine power gain for this source family;
+it does not rule out wider paid families by a different argument.
+
+### Integrate the family and retain its exact complement
+
+Split the existing Rhigh=R_parallel+R_rest using PS1 and the SAME filters.
+Then adding B_parallel to the existing nonnegative bank gives
+
+```text
+Jnew'+Q<=1_(Omega>2b)R_rest.                             (PS8)
+```
+
+The arbitrary-data task is still one finite original signed-prefix
+price for R_rest. Wider same-band angles, opposite directions and
+cross-band interactions remain; none is declared small or absent.
+
+The paid family is nonempty at unbounded integer frequencies. Take
+N=M^7, p=(N,0,0),q=(N,1,0), polarizations e2,e3. Their angle/aperture
+ratio is at most1/M and their high output p+q is nonzero. An additional
+parent (0,N,1) with polarization e1 retains genuine3D coupling and
+nonzero canonical pressure. The checker includes nontrivial shared
+phases, a nonzero opposite-direction low return in the complement,
+and exact normalized pair choices. These are actual NS spatial-source
+fixtures, not a claimed activated-record history. At rho=N^(-2) the
+selected high output lies beyond both earlier growing source boundaries.
+
+The estimate uses the true nonlinear symbol, not energy cancellation
+alone. A finite energy-conserving quadratic triad can transfer along
+collinear labels where the actual NS source vanishes. That diagnostic
+is not an NS solution or the full
+[Tao averaged equation](https://arxiv.org/abs/1402.0290).
+For a fixed finite nonparallel Fourier fixture, a large periodic
+covering preserves its angles while the paid aperture shrinks to zero.
+The residual therefore retains the complete uncontrolled nonparallel
+dynamics. This component payment supplies neither geometric coverage
+nor an arbitrary-data continuation estimate.
+
+```sh
+python3 lean/navier-stokes/labs/parallel_source_payment.py
+```

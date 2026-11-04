@@ -515,6 +515,17 @@ lose this cancellation. A scalar bound on the whole moment tensor would
 already imply BKM; neither that bound nor a general signed connection
 payment is established. The new calculations remain analytic with exact checks.
 
+The [nearly parallel source payment](labs/README.md#paying-nearly-parallel-input-interactions-at-every-visit)
+removes a geometric family from the remaining source on both domains.
+For same-band input frequencies of size `N`, directions within a fixed
+small multiple of `N^(-6/7)` have a complete absolute return paid by one
+original-energy bank. Incompressibility supplies an angular null factor;
+anisotropic Fourier localization supplies the remaining power gain.
+The observer stays the full actual vorticity, so no invariant cone or
+small flow is assumed. Wider angles, opposite directions and cross-band
+interactions remain. This is an analytic component estimate with exact
+checks, not an arbitrary-data continuation bound or new Lean theorem.
+
 The [threshold-sensitivity payment](labs/README.md#uniform-threshold-sensitivity-and-original-reference-induction)
 bounds `-b partial_b Vact` by `480(E Z)^(1/3)/nu`, uniformly in the
 fixed positive threshold on both domains. Its nonnegative Bellman value
