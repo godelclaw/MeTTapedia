@@ -2356,6 +2356,24 @@ depth. This is an output-marginal estimate; it does not supply the
 regular-boundary C4 supremum, spatial activity norm, current source
 partition bound or signed curvature reserve.
 
+[WilsonGeneratedFisher.lean](WilsonGeneratedFisher.lean) gives fresh Fisher
+control for the full generated density. For any finite output-link set,
+fixed unit imaginary frames and real coefficients `c`, simultaneous output
+rotations have score `S`. The exact generated log-score is `E[S | V]` and
+`E S^2 = E (E[S | V])^2 + E Var(S | V) <= s*sum c^2` for `s>=0`.
+The joint and generated expectations retain their common actual partition;
+the posterior variance is nonnegative. The input may be any positive
+continuous density on a compact second-countable Borel probability space,
+with continuous unit-ball centres, including zero centres.
+
+For the actual ordered-path kernel and Wilson starting family,
+`wilson_chain_fisher_thermal` gives Fisher information at most
+`8*beta*sum c^2` at every nonempty finite depth when `beta_start>=0`,
+`s=4*beta_start` and `beta>=beta_start/2`. No factor compounds with depth.
+This averaged output-score estimate does not prove a retained-background
+supremum, local curvature-source partition ratio, spatial decay or positive
+signed reserve.
+
 [WilsonKernelBirthResponse.lean](WilsonKernelBirthResponse.lean) pays the
 fourth output response on a kernel mismatch region. With
 `h(q,v)=norm(q)-pairing(v,q)`, its exact half-temperature tilt and Haar
