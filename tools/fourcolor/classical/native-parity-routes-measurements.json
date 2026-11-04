@@ -1,0 +1,267 @@
+{
+  "date": "2026-11-04",
+  "status": "Lean-proved native path supply and intrinsic refinement geometry; general fan-batch realization remains open",
+  "classical_baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "attribution": {
+    "minimum_parity_selection": "Došlić–Vukičević, Computing the bipartite edge frustration of fullerene graphs, Discrete Applied Mathematics 155 (2007), Corollary 5; https://doi.org/10.1016/j.dam.2006.12.003",
+    "foundation": "Emery/Gonthier reference infrastructure and the attributed Eulerian-colouring development; no completed theorem or original reducibility certificate used"
+  },
+  "theorems": {
+    "supply": "Every finite simple spherical triangulation of degrees five/six supplies a forest of maximum degree two, with leaves exactly its degree-five vertices and no selected shortcut triangles.",
+    "paths": "Each actual component supplies a whole simple path containing every selected edge, with coordinated native oriented-face choices at all internal turns.",
+    "charts": "Selected edges occupy distinct actual triangular cells; their oriented face choices extend to roots of all native cells.",
+    "refinement": "Original cells, edge mates, connectivity, neighbour separation, exact corner degrees and Euler curvature supply actual refinement spheres at every positive frequency.",
+    "open": "The general native fan batch over the supplied paths, parity cancellation and complete reconstruction remain to be assembled. No universal unrefined five/six colouring result is claimed."
+  },
+  "audit": {
+    "module": "MettapediaFourColor.SphericalParityRoutesAudit",
+    "roots": [
+      "FourColor.MinimumParityEdges.minimum_exists",
+      "FourColor.MinimumParityEdges.no_selected_triangle_pair",
+      "FourColor.MinimumParityEdges.graph_acyclic",
+      "FourColor.MinimumParityEdges.degree_five_one",
+      "FourColor.MinimumParityEdges.degree_six_zero_or_two",
+      "FourColor.SphericalParitySelection.supplied_forest",
+      "FourColor.DegreeTwoPathComponents.component_path",
+      "FourColor.DegreeTwoPathComponents.spanning_path_edges",
+      "FourColor.NativeCorridorFlanks.edge_choice",
+      "FourColor.NativePathChoices.choose",
+      "FourColor.SphericalParityRoutes.supplied_routes",
+      "FourColor.TriangularRefinementCoordinates.turning_centres_independent",
+      "FourColor.TriangularRefinementCoordinates.common_last_centres_independent",
+      "FourColor.TriangularRefinementCoordinates.common_first_centres_independent",
+      "FourColor.RefinementCurvatureFiveSix.fiveDarts_card_preserved",
+      "FourColor.RefinementFiveSixGeometry.geometry",
+      "FourColor.NativeTriangularCharts.chart",
+      "FourColor.NativeTriangularCharts.coarse",
+      "FourColor.NativeTriangularCharts.coarse_face_card",
+      "FourColor.NativeTriangularCharts.coarse_five_darts_sixty",
+      "FourColor.NativeTriangularCharts.coarse_connected",
+      "FourColor.NativeTriangularCharts.coarse_neighbours_distinct",
+      "FourColor.NativeTriangularCharts.refined_geometry",
+      "FourColor.NativeTriangularCharts.refined_corner_degree",
+      "FourColor.SelectedFaceCharts.same_face_selected_eq",
+      "FourColor.SelectedFaceCharts.supplied_roots"
+    ],
+    "root_count": 26,
+    "declarations": 12780,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excludes": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "discharging",
+      "minimal-counterexample premises"
+    ]
+  },
+  "fresh_replays": {
+    "passed": true,
+    "module_count": 23,
+    "frontend_seconds": 129.644,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.CyclicFlankSupply",
+        "source_sha256": "e8365d09386c86cb20230d97960b88324983eee75349d06d2f12cc677d3b36df",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.415,
+        "olean_bytes": 1246736,
+        "olean_sha256": "d9f874c8cb3773ea09a1edabba716374cf65a6df92d32e7f15c48bfd56b01a9e"
+      },
+      {
+        "module": "MettapediaFourColor.TriangularRefinementEdgeSupport",
+        "source_sha256": "be88c283fcb5feec90eb6be17df318734baf8ac516490516afbc9fbf8ca3a719",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.676,
+        "olean_bytes": 148160,
+        "olean_sha256": "f22ece159bf32246eced53c0ea9b3aabe3c348ca5a3a9e65cb1da482846d253c"
+      },
+      {
+        "module": "MettapediaFourColor.TriangularRefinementTurningCorridors",
+        "source_sha256": "6a137e6899cdadcbdb8b68c456110efeb8610c5d8d9e4ff55197c4783f89244f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.81,
+        "olean_bytes": 249272,
+        "olean_sha256": "9b969b07d782fccd8ecb2236a0314e159e58198eacc00ef75502b2df47c05d72"
+      },
+      {
+        "module": "MettapediaFourColor.TriangularRefinementSharedEndCorridors",
+        "source_sha256": "ee822c2387cb84b39072c4bbe8fb6c396edd2e54b51820a30409a04dcf4c95dc",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.328,
+        "olean_bytes": 330456,
+        "olean_sha256": "10c9d7555ff8c2416bb068419339440a83180b3bc021e47f999b16f3e0dba6c4"
+      },
+      {
+        "module": "MettapediaFourColor.MinimumParityEdges",
+        "source_sha256": "bed3072d08fb97a43f2a974a30169035154eccd722746e6655f16ec607f32f7a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.117,
+        "olean_bytes": 455760,
+        "olean_sha256": "3358aa295e25dbf73b44e7269ab332464983a71ee242ac3480ebfca7bee4821a"
+      },
+      {
+        "module": "MettapediaFourColor.MinimumParityLinkSupply",
+        "source_sha256": "71ae2813542a6a04c83c013cc50808728e3dca1828694a34d752af04098a359c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.848,
+        "olean_bytes": 244328,
+        "olean_sha256": "582d04e164646e8160f55c2b4079eb91b4b9c47ab12ebe8122bbeb5e512d3a09"
+      },
+      {
+        "module": "MettapediaFourColor.MinimumParityForest",
+        "source_sha256": "ebcd8bf2104893fd0926f9aceb89b2a49f356c88ba53180926ec4a16d18dfaaf",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.627,
+        "olean_bytes": 102728,
+        "olean_sha256": "127aad3a041241b22fd64be71005dd5ec649f451e37a277db237ee5f2475a29a"
+      },
+      {
+        "module": "MettapediaFourColor.SphericalParitySelection",
+        "source_sha256": "8f00c1eabe121ac4f7bd1dcf7b9f8a3dff467bf72f8691be52f70810c406ed9a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.059,
+        "olean_bytes": 184896,
+        "olean_sha256": "298c7d842ca208c23a5e390998e2c591a3620c760a90480150068127953bf5be"
+      },
+      {
+        "module": "MettapediaFourColor.DegreeTwoPathComponents",
+        "source_sha256": "faade1dc0525ea6531ea22022989e32a8011dac0abfa03e5c7abb9df26990625",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.716,
+        "olean_bytes": 188520,
+        "olean_sha256": "7b14a6b5694a4ab85ede27489c5f16940c2ee07fbac48a73bf8ee383d50ebcfa"
+      },
+      {
+        "module": "MettapediaFourColor.PathChoiceComposition",
+        "source_sha256": "3adb63ae6a6e042889b1bd540098968ced9bfc3bd1ae6e656cdaa5f2066f0395",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.411,
+        "olean_bytes": 18992,
+        "olean_sha256": "983dfc6702128b483543fb621bcf5a5516ace5e092025b97a90655bfe42218b3"
+      },
+      {
+        "module": "MettapediaFourColor.NativeCorridorFlanks",
+        "source_sha256": "f7aa3537c4dc1996b54620ea09e6c4e2cb9bc718b80cd61fb43ea4c6a882015e",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.867,
+        "olean_bytes": 270280,
+        "olean_sha256": "5c46ccd7fa01e202fa0d371e4436dfb1b668e6f477130e9075d826ea4d5c50da"
+      },
+      {
+        "module": "MettapediaFourColor.NativePathChoices",
+        "source_sha256": "616183a978f4f6ba8d5f6b582064471dd7527abf4bb5f278a8b4e647d472f13c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.862,
+        "olean_bytes": 91536,
+        "olean_sha256": "0eb375716f653c51cd1eacea11bf08963653620215b98923a51331bb8bcae422"
+      },
+      {
+        "module": "MettapediaFourColor.SphericalParityRoutes",
+        "source_sha256": "f7a97b8e3c9b24ed20f3a0497b88f9eaf3c7949f0f6ceca58509a8e2205c454e",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.767,
+        "olean_bytes": 367800,
+        "olean_sha256": "faf4ce7b4e1e1bc49357ec71d87e836b0a2c8ae3af4e0dd0aab09e28f774e5ea"
+      },
+      {
+        "module": "MettapediaFourColor.RefinementCurvatureFiveSix",
+        "source_sha256": "3fd99cbe9b8e299383f9b2d68e12aa82b6abb68ee50816d29ca17fdcbc1e61de",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.04,
+        "olean_bytes": 451112,
+        "olean_sha256": "29d09e9699858cc82de4e8c9a68efdad2a430a9cd96da19b26a8afab569bf54c"
+      },
+      {
+        "module": "MettapediaFourColor.RefinementFiveSixGeometry",
+        "source_sha256": "be07549562a8bd7bd51d3c783df619f6ca21f1d58e0cc93eb8de0314084b038e",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.151,
+        "olean_bytes": 78304,
+        "olean_sha256": "e61b0feea3cca953113faeed007bfad619dcfd6e9ef1f5bfc11007ae9232f000"
+      },
+      {
+        "module": "MettapediaFourColor.NativeTriangularCharts",
+        "source_sha256": "06532a659f26e79afb492d805b4b9d671456ee3bcdc688c0673d083a917c0ff7",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.442,
+        "olean_bytes": 177072,
+        "olean_sha256": "7ca78e5892fbc2488181a619ee645b4ca02d37ed6fc8fc4b43a64c03880b9144"
+      },
+      {
+        "module": "MettapediaFourColor.NativeCoarseTriangulation",
+        "source_sha256": "23e0c6e3fec88d14baf1c64d2bee00ef34b77880b321c75f32dbe1ddf3171c25",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.552,
+        "olean_bytes": 223528,
+        "olean_sha256": "1a2af33c5a288ca58dea07d239fba1d5acff5e8396cfcaa3e6fb3b2fa2c2cfd1"
+      },
+      {
+        "module": "MettapediaFourColor.NativeCoarseCurvature",
+        "source_sha256": "49829082a3dc34b2ff83a8e82ce5dd71ef26b4bc232ab0ef39c1d7cd0c09271b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.549,
+        "olean_bytes": 230144,
+        "olean_sha256": "087aabbd00d9dceb835f29e99df136d5104c14148994524ce532f09e3e1aa365"
+      },
+      {
+        "module": "MettapediaFourColor.NativeCoarseConnectivity",
+        "source_sha256": "c0bebe560c427c07e1a153e55bf4b9751ec7bf8b0728bc81bb20fa62b9103f45",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.361,
+        "olean_bytes": 95472,
+        "olean_sha256": "18b8508e7389e4fc53c11c3c73e600707fe5d01566b2a2edf57aaa98e7b5ee1d"
+      },
+      {
+        "module": "MettapediaFourColor.NativeCoarseNeighbours",
+        "source_sha256": "f87b5c4f8006cc667c15f04308b27604d31c709f737a33f8220350957b52e09c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.808,
+        "olean_bytes": 154064,
+        "olean_sha256": "ee1b7667adf5ea7cc4d0679d8ba9c2d13cf859befd2a7b49ea1e4e771444baa9"
+      },
+      {
+        "module": "MettapediaFourColor.NativeRefinementSphere",
+        "source_sha256": "1216d0c27ae52445d899599195d35c385961e63920a9636052783d0bff32eb51",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.318,
+        "olean_bytes": 126072,
+        "olean_sha256": "1344179b72d119cda6a4f7ee53ce1c3b57d2618080a6ae56e53a4e655be63fff"
+      },
+      {
+        "module": "MettapediaFourColor.SphericalParityRoutesAudit",
+        "source_sha256": "0d0be2a2200e114dee90e07a1f7ac9ff8beeb666b487a2316c5681881b6b7739",
+        "exit_code": 0,
+        "frontend_wall_seconds": 12.095,
+        "olean_bytes": 2976,
+        "olean_sha256": "2ade596dde581cea01d775fcd0604ba1364d1df8977233364d32110b462b9c96"
+      },
+      {
+        "module": "MettapediaFourColor.SelectedFaceCharts",
+        "source_sha256": "564a83e59455c4801ea7ac81299202b0de967ed2fac087eeb50ee378f9cc3f46",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.825,
+        "olean_bytes": 172536,
+        "olean_sha256": "44f6ef91751e464bc5a228f1faaf864eddd8be5d41787ff877a9bbac724f6bd4"
+      }
+    ]
+  },
+  "program_checks": {
+    "script": "tools/fourcolor/classical/check_native_parity_routes.py",
+    "receipt": "tools/fourcolor/classical/native-parity-routes-probe.json",
+    "fixture_count": 3,
+    "scope": "Fixed physical instances only; actual spherical quotient, independent centres and full colouring reconstruction checked"
+  },
+  "regression": {
+    "command": "lanebuild lean/mettapedia 4 FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "jobs": 11747,
+    "passed": true
+  }
+}

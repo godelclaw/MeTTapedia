@@ -51,6 +51,31 @@ families remain program-checked. Its 42-vertex fixture rules out hexagonal
 holes alone for that geometry by an exact capacity argument, and supplies
 a mixed pentagonal/hexagonal repair. General mixed-hole supply remains open.
 
+The [native route theorem](MettapediaFourColor/SphericalParityRoutes.lean)
+now supplies disjoint paths for every simple spherical triangulation whose
+degrees are five or six. A minimum parity edge set has no cycles or branches;
+its endpoints are exactly the degree-five vertices. Along each path, choices
+of the actual incident oriented faces compose through every turn. The
+minimum T-join and disjoint-path argument reconstructs
+[Došlić–Vukičević, Corollary 5](https://doi.org/10.1016/j.dam.2006.12.003),
+with attribution; its use for native fan corridors is a separate step.
+
+[NativeRefinementSphere](MettapediaFourColor/NativeRefinementSphere.lean)
+constructs the refined sphere from the original geometry at every positive
+frequency. The cells are actual triangular faces, their edge mates are
+derived, and original corner degrees are preserved. No fine-map geometry,
+colouring or successful reduction is supplied as an input. The
+[route audit](MettapediaFourColor/SphericalParityRoutesAudit.lean) excludes
+the completed theorem, configuration certificates and discharging.
+
+The [three physical replays](../../tools/fourcolor/classical/check_native_parity_routes.py)
+include bent paths in a 32-vertex source with degree-five/six vertices. Its
+frequency-six refinement admits 40 independent hexagonal holes and a native
+spherical quotient with 240 fewer darts; complete colouring reconstruction
+passes. These quotient instances remain program checks. The uniform bridge
+from supplied routes to one independent fan batch on every such refined
+source is still open. No further classical certificate removal is credited.
+
 The [isolated-pentagon obstruction](MettapediaFourColor/IsolatedPentagonObstruction.lean)
 proves that pentagonal holes alone cannot suffice on a precise separated-defect
 domain. An [independent replay](../../tools/fourcolor/classical/check_supplied_fan_geometry.py)

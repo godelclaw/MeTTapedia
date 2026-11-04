@@ -1,0 +1,369 @@
+{
+  "status": "program-checked",
+  "fixtures": [
+    {
+      "name": "icosahedral-frequency-three-source",
+      "coarse_vertices": 92,
+      "coarse_faces": 180,
+      "paths": [
+        [
+          0,
+          2,
+          4,
+          6
+        ],
+        [
+          9,
+          33,
+          29,
+          28
+        ],
+        [
+          10,
+          20,
+          18,
+          16
+        ],
+        [
+          27,
+          45,
+          44,
+          37
+        ],
+        [
+          46,
+          60,
+          56,
+          55
+        ],
+        [
+          64,
+          78,
+          74,
+          73
+        ]
+      ],
+      "oriented_frames": [
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          4,
+          2,
+          3
+        ],
+        [
+          6,
+          4,
+          5
+        ],
+        [
+          33,
+          9,
+          7
+        ],
+        [
+          29,
+          33,
+          31
+        ],
+        [
+          28,
+          29,
+          30
+        ],
+        [
+          10,
+          20,
+          11
+        ],
+        [
+          20,
+          18,
+          19
+        ],
+        [
+          18,
+          16,
+          17
+        ],
+        [
+          27,
+          45,
+          26
+        ],
+        [
+          45,
+          44,
+          43
+        ],
+        [
+          44,
+          37,
+          39
+        ],
+        [
+          60,
+          46,
+          54
+        ],
+        [
+          56,
+          60,
+          58
+        ],
+        [
+          55,
+          56,
+          57
+        ],
+        [
+          78,
+          64,
+          72
+        ],
+        [
+          74,
+          78,
+          76
+        ],
+        [
+          73,
+          74,
+          75
+        ]
+      ],
+      "minimum_selected_edges": 18,
+      "turn_separations": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "fine_replay": {
+        "vertices": 3242,
+        "edges": 9720,
+        "faces": 6480,
+        "degree_counts": {
+          "6": 3230,
+          "5": 12
+        },
+        "nonfacial_triangles": 0,
+        "selected_vertices": 72,
+        "selected_degrees": {
+          "6": 72
+        },
+        "output_vertices": 3170,
+        "actual_darts_removed": 432,
+        "native_output_sphere": true,
+        "complete_colouring_reconstructed": true
+      }
+    },
+    {
+      "name": "six-column-cylinder-height-five",
+      "coarse_vertices": 32,
+      "coarse_faces": 60,
+      "paths": [
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          26,
+          27
+        ],
+        [
+          28,
+          29
+        ],
+        [
+          30,
+          31
+        ]
+      ],
+      "oriented_frames": [
+        [
+          2,
+          3,
+          0
+        ],
+        [
+          4,
+          5,
+          0
+        ],
+        [
+          6,
+          7,
+          0
+        ],
+        [
+          27,
+          26,
+          1
+        ],
+        [
+          29,
+          28,
+          1
+        ],
+        [
+          31,
+          30,
+          1
+        ]
+      ],
+      "minimum_selected_edges": 6,
+      "turn_separations": [],
+      "fine_replay": {
+        "vertices": 1082,
+        "edges": 3240,
+        "faces": 2160,
+        "degree_counts": {
+          "5": 12,
+          "6": 1070
+        },
+        "nonfacial_triangles": 0,
+        "selected_vertices": 24,
+        "selected_degrees": {
+          "6": 24
+        },
+        "output_vertices": 1058,
+        "actual_darts_removed": 144,
+        "native_output_sphere": true,
+        "complete_colouring_reconstructed": true
+      }
+    },
+    {
+      "name": "bent-one-flip-truncated-icosahedral-dual",
+      "coarse_vertices": 32,
+      "coarse_faces": 60,
+      "paths": [
+        [
+          1,
+          15,
+          7
+        ],
+        [
+          3,
+          12
+        ],
+        [
+          4,
+          20,
+          5
+        ],
+        [
+          6,
+          28
+        ],
+        [
+          8,
+          19,
+          9
+        ],
+        [
+          10,
+          27,
+          11
+        ]
+      ],
+      "oriented_frames": [
+        [
+          1,
+          15,
+          31
+        ],
+        [
+          7,
+          15,
+          14
+        ],
+        [
+          12,
+          3,
+          16
+        ],
+        [
+          4,
+          20,
+          16
+        ],
+        [
+          20,
+          5,
+          24
+        ],
+        [
+          6,
+          28,
+          24
+        ],
+        [
+          19,
+          8,
+          15
+        ],
+        [
+          9,
+          19,
+          23
+        ],
+        [
+          27,
+          10,
+          23
+        ],
+        [
+          11,
+          27,
+          31
+        ]
+      ],
+      "minimum_selected_edges": 10,
+      "turn_separations": [
+        2,
+        4,
+        2,
+        2
+      ],
+      "fine_replay": {
+        "vertices": 1082,
+        "edges": 3240,
+        "faces": 2160,
+        "degree_counts": {
+          "6": 1070,
+          "5": 12
+        },
+        "nonfacial_triangles": 0,
+        "selected_vertices": 40,
+        "selected_degrees": {
+          "6": 40
+        },
+        "output_vertices": 1042,
+        "actual_darts_removed": 240,
+        "native_output_sphere": true,
+        "complete_colouring_reconstructed": true
+      }
+    }
+  ],
+  "scope": "Three fixed physical replays; uniform fan realization on every refined source remains open."
+}
