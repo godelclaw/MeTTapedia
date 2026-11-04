@@ -28,9 +28,10 @@ Its condition \path{AtomParity} concerns degrees in maximal induced pieces.
 The checked equivalence \path{recognition_iff} connects that test to the
 geometric recognition predicate. The theorem imposes no width or size bound.
 
-A further reduction handles a paired odd-degree domain and supplies
-unbounded indecomposable consumers outside the first class. Universal
-supply remains open. The separate complete classical endpoint remains
+Joint pentagonal and hexagonal fan filling now also reaches minimum-degree-five
+pieces. Geometric selection is proved for every capped antiprism with rim
+length at least five and for six-column capped cylinders of arbitrary length.
+The antiprisms extend the intrinsic assembly class. Universal supply remains open. The separate complete classical endpoint remains
 \path{FourColor.TriangleChainComplete.colorable_of_planeDrawing}, with
 \[
 633\text{ coverage entries}\quad/\quad
@@ -143,15 +144,123 @@ that these inputs lie outside the first intrinsic assembly class.
 This does not assert that arbitrary odd vertices can be moved together,
 or that every odd-degree map supplies the fold.
 
+\section{Joint fan fillings reach minimum degree five}
+
+The next operation removes an independent set of degree-five or degree-six
+vertices. Each open star is filled by a fan rooted at one ordered boundary
+vertex. The interiors are disjoint, but their boundaries may share vertices
+or edges. Every parity effect is therefore added in the same ambient map.
+
+\begin{theorem}[Simultaneous fan filling]
+Let $M$ be a finite connected loopless spherical triangulation, with an
+independent family $S$ of degree-five or degree-six centres, each having
+a distinct cyclic boundary. Choose a boundary root at each centre. For a
+retained vertex $v$, let
+\[
+ p_s(v)=[v=b_{s,1}]+[v=b_{s,-1}]
+       +(\deg(s)\bmod 2)[v=b_{s,0}],
+\]
+where $b_{s,0}$ is the root and brackets denote indicators. If
+\[
+ \deg_M(v)+\sum_{s\in S}p_s(v)\equiv0\pmod2
+ \qquad\text{for every retained }v,
+\]
+the joint native filling is an Eulerian spherical triangulation with
+$|D(M)|-6|S|$ actual darts. Every complete three-colouring of this output
+reconstructs a four-colouring of $M$.
+\end{theorem}
+
+All retained edges survive. Restore every removed centre in the fourth
+colour; independence makes these simultaneous assignments compatible.
+A complete three-colouring of the Eulerian output is supplied by the
+already proved reduction theorem. The argument does not assume that an
+arbitrary four-colouring of the output would extend. Intermediate parallel
+edges retain their identities; no loop or genus change is hidden by
+passing to simple adjacency.
+
+The native output and reconstruction are
+\path{FourColor.FanHoleBatch.output_exists} and
+\path{FourColor.FanHoleBatch.four_colourable}. Their parity premise is a
+sufficient condition, not a universal supply theorem. The following two
+geometric laws supply that condition without a colouring premise.
+
+\subsection{All capped antiprisms}
+
+Take two $n$-cycles, join consecutive columns by alternating triangles,
+and cone each end to its own pole, where $n\geq5$. The $2n$ ring vertices
+have degree five and the poles have degree $n$. Lean proves spherical
+geometry, simplicity, and absence of a clique separator of size at most
+three. These are indecomposable minimum-five pieces outside the original
+Eulerian-piece class.
+
+For even $n$, alternate sites on one ring. For odd $n$, three specified
+end sites correct the parity mismatch and the remaining sites repeat a
+fixed two-column pattern. Their centres are independent; the joint parity
+identity includes both poles. The number of removed centres is $n/2$ in
+the even case and $(n+1)/2$ in the odd case. One argument covers every
+length, including the twelve-vertex icosahedron at $n=5$.
+
+The endpoint is \path{FourColor.FiniteAntiprism.all_four_colourable}.
+\path{FourColor.IntrinsicFanAssembly.four_colourable} enlarges the intrinsic
+assembly theorem: maximal pieces may also be recognized, up to graph
+isomorphism, as any of these antiprisms. Recognition is a graph condition;
+the proof supplies their reductions and complete colourings. Native triangle
+cuts preserve recognition and terminate as before.
+
+\subsection{Arbitrarily long six-column cylinders}
+
+A different consumer has $k+2$ cyclic rows of six vertices, triangulated
+bands between consecutive rows, and a pole at each end. There are
+$6k+14$ vertices. The twelve end-row vertices have degree five; all other
+vertices, including the poles, have degree six.
+
+Select columns $0,3$ at the first end and columns $1,4$ at the other,
+rooting each filling at its end pole. The four centres are independent,
+including when the two end rows are adjacent. The selected centres and
+their two ring neighbours cover each end ring exactly once, while each
+pole receives two cancelling parity changes. The interior receives none.
+Thus the supply calculation is independent of cylinder length.
+
+\path{FourColor.FiniteCylinder.four_colourable} proves the result on the
+actual native sphere. Its Eulerian output has $36k+48$ darts, exactly
+24 fewer than the input. This is a second uniform application of the same
+joint filling operation, rather than a length-indexed colouring table.
+
+\subsection{A precise limit and one revised operation}
+
+Pentagonal filling alone is not universally supplied. If every degree-five
+centre has even-degree neighbours and no other degree-five centre touches
+those neighbours, any selected pentagon changes parity at an uncancellable
+boundary vertex. Lean proves this obstruction as
+\path{FourColor.IsolatedPentagonObstruction.no_nonempty_pentagonal_cancellation}.
+It rules out the named operation on that domain, not colourability or all
+compositional reductions.
+
+An independent program constructs a 92-vertex frequency-three refinement
+of the icosahedron meeting those hypotheses: twelve separated degree-five
+vertices and eighty degree-six vertices. Its native sphere, adjacency and
+absence of nonfacial triangles are checked computationally. Allowing the
+already proved hexagonal filling repairs this particular example with
+eight pentagonal and eighteen hexagonal sites; the output has 66 vertices,
+156 fewer darts, and a checked complete colouring reconstruction. This
+finite witness is not a geometric supply theorem for arbitrary refinements.
+The replay is \path{tools/fourcolor/classical/check_supplied_fan_geometry.py}.
+
 \section{The remaining universal gap}
 
-Coverage is complete for the stated intrinsic class. There is no theorem
-that every indecomposable spherical triangulation is Eulerian, tetrahedral
-or in the paired-defect domain. In particular, a triangulation of minimum
-degree five supplies no degree-two or degree-four centre. Unpaired odd
-vertices need not lie opposite at a usable centre. The remaining task is
-an additional operation and geometric supply for these residual inputs,
-with class closure and strict descent.
+Coverage is complete for the enlarged intrinsic class, and the separate
+cylinder family has its own uniform supply theorem. Minimum degree five
+no longer prevents every available operation. The remaining assertion is
+that every residual indecomposable map supplies a compatible joint filling
+or another justified reduction. Neither the antiprism selection nor the
+cylinder end pattern establishes that assertion.
+
+The isolated-pentagon obstruction shows why a universal pentagon-only
+selection claim is false. Hexagonal holes can transport parity changes
+through even-degree regions, but a general theorem supplying independent
+sites and cancelling the joint boundary effects is still missing. Such a
+theorem must retain the actual spherical output and strict descent. A
+parity equation presented as an assumption would only restate this gap.
 
 Earlier strip, fan, wheel and cap results retain their exact hypotheses;
 they do not automatically supply the missing universal theorem. The new
@@ -179,6 +288,9 @@ Degree-only recognition and four-colouring & Proved; no supplied decomposition \
 Native cuts and whole-field reconstruction & Proved, with actual dart descent \\
 Branching and nested mixed consumers & Unbounded size; all guards supplied \\
 Paired parity-defect fold & Proved; odd bipyramids are consumers \\
+Joint pentagonal/hexagonal filling & Proved on native spheres, with shared parity accounting \\
+Minimum-five geometric supply & All capped antiprisms; arbitrary-length six-column cylinders \\
+Pentagon-only universal supply & Refuted on the isolated-defect domain \\
 Universal supply for remaining odd pieces & Open \\
 Complete classical ledger & 633 entries / 473 originals / 32 rules \\
 New colouring tables or certificate removals & None \\
@@ -186,7 +298,9 @@ Whole-proof speedup or algorithmic runtime & Not established \\
 \bottomrule
 \end{tabular}
 \end{center}
-The \href{../../tools/fourcolor/classical/intrinsic-reduction-measurements.json}{intrinsic reduction receipt}
+The \href{../../tools/fourcolor/classical/minimum-five-fan-measurements.json}{minimum-five extension receipt}
+audits 47 roots and 12,484 declarations; the earlier
+\href{../../tools/fourcolor/classical/intrinsic-reduction-measurements.json}{intrinsic reduction receipt}
 records exact roots, sources and fresh leaf-module replays. Its dependency
 audit excludes the completed Four Colour theorem, original configuration
 certificates, discharging presentations and minimal-counterexample

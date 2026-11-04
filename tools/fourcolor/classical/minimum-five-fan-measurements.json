@@ -1,0 +1,364 @@
+{
+  "date": "2026-11-04",
+  "status": "lean-proved supplied minimum-five extension; universal coverage open",
+  "classical_baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "foundation_commits": [
+    "69fe1db3448ba7d6e8f75034ee31625b27da9607",
+    "aa896f5c86134c8d716e0ff35881cae17cb0c4f1",
+    "2b8eea401572b650d7acafc2d79904d9447059b1"
+  ],
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "attribution": "Native map infrastructure reuses the attributed Emery/Gonthier port. The Eulerian foundation reconstructs the Golovina–Yaglom reduction described by Tsai–West. No new claim of Eulerian three-colourability or antiprism/cylinder colourability as mathematical discoveries is made.",
+  "operation": {
+    "input": "actual connected loopless triangular sphere; independent degree-five/six sites with distinct ordered boundaries",
+    "joint_guard": "original degree plus the sum of all fan parity contributions is even at every retained vertex",
+    "output": "actual Eulerian triangular sphere, retaining all old edges between surviving vertices",
+    "reconstruction": "one complete output three-colouring; all removed independent centres get the fourth colour",
+    "strict_descent": "output actual darts + 6 * number of centres = input actual darts",
+    "universal_guard_supply": false
+  },
+  "geometric_supply": [
+    {
+      "family": "capped antiprisms, all rim lengths n >= 5",
+      "source_vertices": "2*n+2",
+      "minimum_degree": 5,
+      "no_clique_separator_at_most_three": "Lean-proved",
+      "selected_centres": "n/2 if n even; (n+1)/2 if n odd",
+      "all_parameters_lean_proved": true,
+      "includes": "icosahedron n=5; both rim parities",
+      "intrinsic_assembly": "maximal atoms recognized up to graph isomorphism, alongside Eulerian and small bases; native separator supply and reconstruction proved"
+    },
+    {
+      "family": "six-column capped cylinders with k+2 rows, k >= 0",
+      "source_vertices": "6*k+14",
+      "minimum_degree": 5,
+      "selected_centres": 4,
+      "output_actual_darts": "36*k+48",
+      "actual_darts_removed": 24,
+      "all_parameters_lean_proved": true,
+      "indecomposability": "not claimed by the Lean roots in this receipt; selected finite examples have no nonfacial triangles in the independent replay"
+    }
+  ],
+  "obstruction": {
+    "lean": "IsolatedPentagonObstruction.no_nonempty_pentagonal_cancellation",
+    "domain": "every degree-five vertex has only even-degree neighbours, touched by no other degree-five centre",
+    "conclusion": "no nonempty independent pentagon-only family satisfies cancellation",
+    "physical_instance": "92-vertex frequency-three icosahedral refinement; program-checked geometry and hypotheses",
+    "revision": "degree-six holes are included in the general Lean operation; a fixed 26-site mixed repair of this instance is program-checked only",
+    "not_refuted": [
+      "universal mixed-hole supply",
+      "four-colourability",
+      "all compositional proof architectures"
+    ]
+  },
+  "audit": {
+    "module": "MettapediaFourColor.MinimumFiveFanAudit",
+    "root_count": 47,
+    "dependency_count": 12484,
+    "roots": [
+      "FourColor.FanHoleSite.Site.transport",
+      "FourColor.FanHoleSite.Site.transport_contribution",
+      "FourColor.FanHoleBatch.remaining_independent",
+      "FourColor.FanHoleBatch.remaining_cancel",
+      "FourColor.FanHoleBatch.output_exists",
+      "FourColor.FanHoleBatch.Output.strict_darts",
+      "FourColor.FanHoleBatch.four_colourable",
+      "FourColor.AntiprismDarts.geometry",
+      "FourColor.AntiprismDarts.simple",
+      "FourColor.AntiprismDarts.atomic",
+      "FourColor.AntiprismDarts.alternating_cancel",
+      "FourColor.FiniteAntiprism.minimum_five",
+      "FourColor.FiniteAntiprism.mark_alternates",
+      "FourColor.FiniteAntiprism.supplied_output",
+      "FourColor.FiniteAntiprism.supplied_strict_reduction",
+      "FourColor.FiniteAntiprism.four_colourable",
+      "FourColor.FiniteAntiprism.unbounded_minimum_five",
+      "FourColor.FiniteAntiprism.selected_count",
+      "FourColor.FiniteAntiprism.supplied_exact_reduction",
+      "FourColor.FiniteAntiprism.unbounded_simultaneous_supply",
+      "FourColor.IntrinsicFanAssembly.four_colourable",
+      "FourColor.IntrinsicFanAssembly.supplied_native_cut",
+      "FourColor.IntrinsicFanAssembly.includes_eulerian",
+      "FourColor.IntrinsicFanAssembly.antiprism_recognized",
+      "FourColor.IntrinsicFanAssembly.antiprism_not_eulerian_recognized",
+      "FourColor.OddAntiprism.footprint_injective",
+      "FourColor.OddAntiprism.joint_vertex_partition",
+      "FourColor.OddAntiprism.independent",
+      "FourColor.OddAntiprism.cancel",
+      "FourColor.OddAntiprism.supplied_exact_reduction",
+      "FourColor.FiniteAntiprism.all_four_colourable",
+      "FourColor.FiniteAntiprism.icosahedron_four_colourable",
+      "FourColor.FiniteAntiprism.not_eulerian_recognized",
+      "FourColor.IntrinsicFanAssembly.all_antiprism_recognized",
+      "FourColor.CylinderDarts.geometry",
+      "FourColor.CylinderDarts.simple",
+      "FourColor.CylinderDarts.row_degree",
+      "FourColor.CylinderDarts.topSite_contribution",
+      "FourColor.CylinderDarts.bottomSite_contribution",
+      "FourColor.FiniteCylinder.sphere",
+      "FourColor.FiniteCylinder.minimum_five",
+      "FourColor.FiniteCylinder.independent",
+      "FourColor.FiniteCylinder.cancel",
+      "FourColor.FiniteCylinder.four_colourable",
+      "FourColor.FiniteCylinder.exact_reduction",
+      "FourColor.FiniteCylinder.unbounded_supplied_reduction",
+      "FourColor.IsolatedPentagonObstruction.no_nonempty_pentagonal_cancellation"
+    ],
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration repair certificates",
+      "discharging",
+      "minimal-counterexample assumptions",
+      "sorryAx",
+      "Lean.ofReduceBool"
+    ]
+  },
+  "fresh_leaf_replay": {
+    "modules": [
+      {
+        "module": "MettapediaFourColor.OddAntiprismPartition",
+        "source_sha256": "2bea55e2252767fe3388268e92ce2f378594d4529d4ab8d98e34a97d7123e21c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 9.101,
+        "olean_bytes": 2820800,
+        "olean_sha256": "306756a63907f017854f463534d193a52ccca4e624e0b634b56414b4a34a9a0f"
+      },
+      {
+        "module": "MettapediaFourColor.OddAntiprismSites",
+        "source_sha256": "b165027dac2d1910528363d6bcc8115d04b61c2bc504aad76374bb8e9c7a4221",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.949,
+        "olean_bytes": 514432,
+        "olean_sha256": "79b09218b193bb7077a2b68f405f7fa86da32047a9bc36f6b85051c6b00ab851"
+      },
+      {
+        "module": "MettapediaFourColor.OddAntiprismSupply",
+        "source_sha256": "2142faab3faae643bc399d138f5202b8ec820681f954a16832117142dadf8d5e",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.237,
+        "olean_bytes": 617552,
+        "olean_sha256": "342fe7cbb4578b224a0b54a4f8af0d4f8914d9330430d6cbd3d7f841bf717d6d"
+      },
+      {
+        "module": "MettapediaFourColor.AntiprismColouring",
+        "source_sha256": "a937b321b65bbf08eae4ed58e6d971484d1e2a99ceb75b07f61d7e475411b7b9",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.554,
+        "olean_bytes": 119208,
+        "olean_sha256": "6f57e86bbd030f07098f6b08e5b41ed78fdf08655524cfe691b2177d3fef16f5"
+      },
+      {
+        "module": "MettapediaFourColor.IntrinsicFanAssembly",
+        "source_sha256": "33d3c4e1f3a6849be2fd022b77e6b5495cc50cedf08973f50a2313ba421a3465",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.545,
+        "olean_bytes": 99728,
+        "olean_sha256": "3981d0301cddcd528f988fe76b13b678d0c81ced7dcf94ab11ed515b97b87551"
+      },
+      {
+        "module": "MettapediaFourColor.IsolatedPentagonObstruction",
+        "source_sha256": "80add1aefe119a2f088d9d161324d96132b979f86363ee1b5271cde80ed1dda7",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.63,
+        "olean_bytes": 159920,
+        "olean_sha256": "c6bfcebb8ad1dfa4fb392f5db4037741b9ff7eb0e058dfb092c6bdbffea84650"
+      },
+      {
+        "module": "MettapediaFourColor.CylinderRowIndices",
+        "source_sha256": "edaf36c3545929feae6672e0ef84eeb319543bdd141b623b83da50029f669f2b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.232,
+        "olean_bytes": 144016,
+        "olean_sha256": "2da2c2b3302bb1c18cbd00b95903136e8799f7233f26f2323e2c48fc47b4b5ad"
+      },
+      {
+        "module": "MettapediaFourColor.CylinderFaceDarts",
+        "source_sha256": "94d216ff432f63bf013b6e103ef058d23bb4b0c1447141010be02754c14637d2",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.299,
+        "olean_bytes": 974800,
+        "olean_sha256": "d1f490b6b7b1b1c84e19f045e98e1b68f909e5ec25d863107649b09ba49fafb8"
+      },
+      {
+        "module": "MettapediaFourColor.CylinderVertexStars",
+        "source_sha256": "00e950b432b01208cfac4380d79af2334f1251573466b12268221e8453425aae",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.06,
+        "olean_bytes": 2661896,
+        "olean_sha256": "cb4e5c7555f5ff441bffaf5d6d8b2037918c105bf2d223059ba5e457a42eaeb3"
+      },
+      {
+        "module": "MettapediaFourColor.CylinderSphere",
+        "source_sha256": "5111a3c2450d30f6ae5f3fc4a96adc94d83b6fcd18611c911938222567f4b373",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.317,
+        "olean_bytes": 732920,
+        "olean_sha256": "14c5a8a85daa79bbe77f917258291e305a2b73def92e999ff21d4295617354c4"
+      },
+      {
+        "module": "MettapediaFourColor.CylinderDegrees",
+        "source_sha256": "9b48cd80784d02c8666f1587b621193cbda02f11ce50b2e1bd10dde7763c7986",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.805,
+        "olean_bytes": 718920,
+        "olean_sha256": "7070c1b3eae5ddafd75d43c69b22e74199c3f6264c9172386e99fa75d0f110b4"
+      },
+      {
+        "module": "MettapediaFourColor.CylinderSimplicity",
+        "source_sha256": "ac19fdfaa85193f0280f091afad1b6de6899671ab630eb7a214736c8e8d300a3",
+        "exit_code": 0,
+        "frontend_wall_seconds": 9.352,
+        "olean_bytes": 1914776,
+        "olean_sha256": "4641110610c2bb17151f0da3d0a26e5ba1eb050a96b0c115af6457cc98d7a8f0"
+      },
+      {
+        "module": "MettapediaFourColor.CylinderSites",
+        "source_sha256": "5318d173185a145725fc06e8d4374632724345e5396af76f0f3c720e2c30436a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.026,
+        "olean_bytes": 221072,
+        "olean_sha256": "0fbd778a0d316ae4444cb50156814fbc440b945b993ffbec3f1fad38328b0410"
+      },
+      {
+        "module": "MettapediaFourColor.FiniteCylinder",
+        "source_sha256": "f2462cebc7de2d98b51ec81cad346c35c533bd41487c834ee23c7e6c0c10666f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.644,
+        "olean_bytes": 2608528,
+        "olean_sha256": "3d7335c2ceb69d7f5fe0edcf4f0110cb42a7250e11483f54176cabe98e5c3d6e"
+      },
+      {
+        "module": "MettapediaFourColor.MinimumFiveFanAudit",
+        "source_sha256": "11436661bad39d826be8526f9dfb2a790843f6ea66512c764c91f95f90038a11",
+        "exit_code": 0,
+        "frontend_wall_seconds": 16.398,
+        "olean_bytes": 4544,
+        "olean_sha256": "04b9690cc0617d688ff2e2a237a0b43a74a140bb48e7e3137bb59ce2cac20a50"
+      }
+    ],
+    "module_count": 15,
+    "frontend_seconds": 89.149,
+    "native_code_generation": false,
+    "compiler_options": [
+      "-Dpp.unicode.fun=true",
+      "-DautoImplicit=false",
+      "-DrelaxedAutoImplicit=false",
+      "-Dweak.linter.mathlibStandardSet=true",
+      "-DmaxSynthPendingDepth=3"
+    ],
+    "scope": "Fresh replays of all listed sources against prepared reference, mathlib and previously checked geometry artifacts; not a fresh rebuild of all imported dependencies."
+  },
+  "lane_gate": {
+    "targets": [
+      "FourColorLane",
+      "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+    ],
+    "threads": 4,
+    "exit_code": 0,
+    "jobs": 11747,
+    "scope": "regression with cached imports; fresh proof checks are the separate leaf replay"
+  },
+  "sources": {
+    "lean/fourcolor-classical/MettapediaFourColor/OddAntiprismPartition.lean": {
+      "sha256": "2bea55e2252767fe3388268e92ce2f378594d4529d4ab8d98e34a97d7123e21c",
+      "bytes": 3397
+    },
+    "lean/fourcolor-classical/MettapediaFourColor/OddAntiprismSites.lean": {
+      "sha256": "b165027dac2d1910528363d6bcc8115d04b61c2bc504aad76374bb8e9c7a4221",
+      "bytes": 4225
+    },
+    "lean/fourcolor-classical/MettapediaFourColor/OddAntiprismSupply.lean": {
+      "sha256": "2142faab3faae643bc399d138f5202b8ec820681f954a16832117142dadf8d5e",
+      "bytes": 4207
+    },
+    "lean/fourcolor-classical/MettapediaFourColor/AntiprismColouring.lean": {
+      "sha256": "a937b321b65bbf08eae4ed58e6d971484d1e2a99ceb75b07f61d7e475411b7b9",
+      "bytes": 2233
+    },
+    "lean/fourcolor-classical/MettapediaFourColor/IntrinsicFanAssembly.lean": {
+      "sha256": "33d3c4e1f3a6849be2fd022b77e6b5495cc50cedf08973f50a2313ba421a3465",
+      "bytes": 4191
+    },
+    "lean/fourcolor-classical/MettapediaFourColor/IsolatedPentagonObstruction.lean": {
+      "sha256": "80add1aefe119a2f088d9d161324d96132b979f86363ee1b5271cde80ed1dda7",
+      "bytes": 3570
+    },
+    "lean/fourcolor-classical/MettapediaFourColor/CylinderRowIndices.lean": {
+      "sha256": "edaf36c3545929feae6672e0ef84eeb319543bdd141b623b83da50029f669f2b",
+      "bytes": 2243
+    },
+    "lean/fourcolor-classical/MettapediaFourColor/CylinderFaceDarts.lean": {
+      "sha256": "94d216ff432f63bf013b6e103ef058d23bb4b0c1447141010be02754c14637d2",
+      "bytes": 5551
+    },
+    "lean/fourcolor-classical/MettapediaFourColor/CylinderVertexStars.lean": {
+      "sha256": "00e950b432b01208cfac4380d79af2334f1251573466b12268221e8453425aae",
+      "bytes": 4776
+    },
+    "lean/fourcolor-classical/MettapediaFourColor/CylinderSphere.lean": {
+      "sha256": "5111a3c2450d30f6ae5f3fc4a96adc94d83b6fcd18611c911938222567f4b373",
+      "bytes": 5834
+    },
+    "lean/fourcolor-classical/MettapediaFourColor/CylinderDegrees.lean": {
+      "sha256": "9b48cd80784d02c8666f1587b621193cbda02f11ce50b2e1bd10dde7763c7986",
+      "bytes": 3689
+    },
+    "lean/fourcolor-classical/MettapediaFourColor/CylinderSimplicity.lean": {
+      "sha256": "ac19fdfaa85193f0280f091afad1b6de6899671ab630eb7a214736c8e8d300a3",
+      "bytes": 2272
+    },
+    "lean/fourcolor-classical/MettapediaFourColor/CylinderSites.lean": {
+      "sha256": "5318d173185a145725fc06e8d4374632724345e5396af76f0f3c720e2c30436a",
+      "bytes": 3082
+    },
+    "lean/fourcolor-classical/MettapediaFourColor/FiniteCylinder.lean": {
+      "sha256": "f2462cebc7de2d98b51ec81cad346c35c533bd41487c834ee23c7e6c0c10666f",
+      "bytes": 5884
+    },
+    "lean/fourcolor-classical/MettapediaFourColor/MinimumFiveFanAudit.lean": {
+      "sha256": "11436661bad39d826be8526f9dfb2a790843f6ea66512c764c91f95f90038a11",
+      "bytes": 4301
+    }
+  },
+  "independent_program_check": {
+    "script": "tools/fourcolor/classical/check_supplied_fan_geometry.py",
+    "script_sha256": "67ea4a7d6f6e2bf541797df865c6ecb8a66c518d6c567d1d767bde4e0d2cb128",
+    "receipt": "tools/fourcolor/classical/supplied-fan-geometry-probe.json",
+    "receipt_sha256": "9cc7fd45f150ba0f810389e33ceb8dd7c8568d0676953d0e3a65d042359b90c0",
+    "command": "python3 tools/fourcolor/classical/check_supplied_fan_geometry.py",
+    "exit_code": 0,
+    "scope": "fixed geometric witnesses, native permutations, exact joint parity, strict darts and complete colour reconstruction; no universal conclusion from finite tests"
+  },
+  "remaining": [
+    "Supply compatible mixed-hole selections on arbitrary residual indecomposable spheres, or prove another geometrically supplied operation.",
+    "Connect enough supplied operations to universal coverage without assuming favourable parity or colouring choices."
+  ],
+  "not_claimed": [
+    "universal Goertzel proof",
+    "new classical certificate removals",
+    "total proof-size compression",
+    "whole-proof speedup",
+    "executable asymptotic recognition or colouring complexity"
+  ],
+  "living_document": {
+    "source": "papers/benxiv/goertzel_4cp.tex",
+    "overview_source": "papers/benxiv/foundations/compositional-current-overview.tex",
+    "pdf": "papers/benxiv/goertzel_4cp.pdf",
+    "pdf_sha256": "1d08f13b701346ada2690471287d112a564194045c708d76388ea851a9888e1b",
+    "pages": 475,
+    "current_overview_pages": "3–7",
+    "joint_fan_extension_pages": "5–7",
+    "references": "no undefined references or citations",
+    "visual_inspection": "new theorem and supply/obstruction pages inspected"
+  }
+}

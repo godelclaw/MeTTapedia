@@ -1,20 +1,20 @@
 # Ben Goertzel proof-attempt formalization index
 
-Yang–Mills entry updated: 2026-10-31. Four Colour entry updated: 2026-10-30.
+Yang–Mills entry updated: 2026-10-31. Four Colour entry updated: 2026-11-04.
 Navier–Stokes entry updated: 2026-10-14. The P-versus-NP entry retains its earlier status.
 
-The [Four Colour overview](goertzel_4cp.pdf) opens with a catalogue-independent
-intrinsic theorem: spherical triangulations whose maximal pieces without
-small clique separators are Eulerian or tetrahedral admit four-colourings.
-A degree-only test suffices; the ambient embedding supplies the pieces'
-rotations and terminating native reductions. Branching and nested consumers
-have unbounded size. A further paired-defect fold covers odd bipyramids
-outside the first class. Universal supply for the remaining odd pieces is
-open. The separate complete classical theorem retains **633 coverage entries /
-473 original repair certificates / 32 rules**. The
-[receipt](../../tools/fourcolor/classical/intrinsic-reduction-measurements.json),
+The [Four Colour overview](goertzel_4cp.pdf) develops catalogue-independent
+operations with geometric supply. Joint pentagonal/hexagonal fan filling
+now covers all capped antiprisms and arbitrary-length six-column cylinders,
+including indecomposable minimum-degree-five inputs. Antiprisms enlarge the
+intrinsic Eulerian/triangle assembly class. Actual spherical outputs, strict
+dart descent and complete-colouring reconstruction are proved. Universal
+supply remains open; pentagon-only supply has an explicit obstruction.
+The separate classical theorem retains **633 coverage entries / 473 original
+repair certificates / 32 rules**. The
+[receipt](../../tools/fourcolor/classical/minimum-five-fan-measurements.json),
 [source](goertzel_4cp.tex) and [guide](fourcolor-compositional/README.md)
-connect the results to their exact hypotheses and audits.
+separate the uniform proofs from finite exploratory checks.
 
 This is the living index for MeTTapedia's formal review of Ben Goertzel's proof
 attempts concerning the Four-Color Theorem, P versus NP, three-dimensional
@@ -31,7 +31,7 @@ structure fields or passed as named premises.
 
 | Route | Original proof idea | Current formal verdict | Companion |
 |---|---|---|---|
-| Four Colour, compositional programme | Uniform operations, shared colouring witnesses and geometric supply | Intrinsic Eulerian/tetrahedral assemblies are proved four-colourable from a degree-only piece test, with native reductions, strict descent and unbounded branching/nested consumers. A paired parity-defect fold covers odd bipyramids outside that class. Universal supply for remaining odd pieces is open. The independent complete classical theorem retains 633 entries / 473 originals / 32 rules. | [overview](goertzel_4cp.pdf), [source](goertzel_4cp.tex), [guide](fourcolor-compositional/README.md) |
+| Four Colour, compositional programme | Uniform operations, shared colouring witnesses and geometric supply | Intrinsic Eulerian/triangle assemblies extend to all capped antiprisms, including minimum-degree-five indecomposable pieces. Joint native fan filling also covers arbitrary-length six-column cylinders, with compatible complete colourings and strict dart descent. Pentagon-only universal supply is refuted; general mixed-hole supply remains open. The independent classical theorem retains 633 entries / 473 originals / 32 rules. | [overview](goertzel_4cp.pdf), [source](goertzel_4cp.tex), [guide](fourcolor-compositional/README.md) |
 | P versus NP, v13 | An upper–lower clash in polytime-capped conditional description length on a gauge-buffered locked SAT ensemble; CD evidence normalization, an Atomic Evidence Budget, boundary mixing, and fixed-clock incompressibility oppose the self-reduction upper bound under `P = NP` | The adaptive gauge-product law and substantial mechanical scaffolding are checked. The exact faithful M4 target is nevertheless machine-checked uninhabited: D.8 message rigidity, D.31 public-syntax neutrality, D.48 opposite-phase coupling, Definition 7.4 support-wide pair neutrality, and full public observability are jointly inconsistent on a nonempty target. The route requires revision; no separation is proved. | [source](goertzel_pnp.tex), [PDF](goertzel_pnp.pdf) |
 | Navier–Stokes, SG–Cole–Hopf and stochastic-geometric repair | Stochastic viscosity, geometric depletion and one original reserve controlling complete actual histories | The original H1 adjoint bound fails in the audited shear model. Local actual evolution and conditional continuation are Lean-certified on both domains. Analytic original-resource prices retain parent, covariance, receiver and output histories. A causal component frame, finite heat-memory reserve and carried observation weight pay specified local returns while retaining their complete work. Finite spatial covariance now controls the full fourth moment and its diffusion uniformly; original resources pay all its transport on pressure-free histories at every finite amplitude. Equal entire heat-covariance observations can conceal opposite physical work, and a smaller-scale invariant sector retains the original pressure problem. Uniform-speed data show actual pressure renewal even after gradient minimization; an original planar-vorticity bound pays complete pressure histories in the invariant two-dimensional, three-component class. These physical payments and comparisons are analytic with exact checks. A fully three-dimensional symmetry class also permits positive local transfer with fixed triadic phases; internal stress raises the averaged planar vorticity maximum. A sum-free datum creates quartic pressure renewal before kinetic transfers appear; the fixed original cubic receiver has a complete finite payment. An application of Chemin–Gallagher pays the complete pressure history, including receiver renewal, for an oscillatory three-dimensional family with unbounded initial critical norm under an explicit nonlinear-defect smallness condition. The same family generates a circulating vertical mean at third order, with positive quartic return; its initial slow-source cancellation is not invariant. Existing mean enstrophy compensation retains that parent, leaving fluctuation self-stretching unpaid. Removing the small-defect condition, whole-family closure and arbitrary-data regularity remain open. | [current overview](goertzel_ns.pdf), [source](goertzel_ns.tex) |
 | Yang–Mills, Wilson/RG route | Exact integration; weak-to-strong entrance; spatial polymer clustering; observable transport and OS reconstruction | Exact normalized SU(2) blocking and strong-coupling clustering; depth-uniform all-flat Gaussian stiffness, with holonomy and zero modes retained. The constructed nonlinear kinetic reference has an exact winding correction, spatial bounds for all finite orders of ordered link derivatives, and a volume-uniform inverse on its stated thermal chart. Actual kernel mismatch subdensities now have an exponentially small, thermally normalized fourth output response under any current input law, including every cutoff contact on one output link. These results do not yet compare the reference with the actual generated action or pay connected bad regions. Fresh sourced partition ratios, the full signed curvature reserve, repeatable RG gain and original-observable spatial decay remain open; weak-to-strong entrance and continuum construction are further obligations. Numerical diagnostics remain separate from proofs. | [current overview](goertzel_ym.pdf), [source](goertzel_ym.tex) |

@@ -1,37 +1,55 @@
 # Compositional Four Colour: proof plan and current results
 
-The main constructive result is now the
-[intrinsic parity theorem](../../../lean/fourcolor-classical/MettapediaFourColor/IntrinsicParityColouring.lean).
-In a finite connected simple spherical triangulation, every maximal induced
-piece without a clique separator of size at most three must be small or
-have even degrees. The ambient embedding supplies the actual spherical
-pieces. The theorem needs no supplied decomposition, per-piece rotation,
-colouring or successful reduction history.
+The constructive programme now reaches minimum-degree-five pieces through
+[joint native fan filling](../../../lean/fourcolor-classical/MettapediaFourColor/FanHoleBatchOutput.lean).
+Select independent pentagonal or hexagonal stars, add their parity effects
+at every shared boundary vertex, and fill their holes. When those effects
+cancel the original odd degrees, the actual smaller map is Eulerian. Its
+complete three-colouring lifts by restoring every removed centre in colour
+four. Each centre removes six actual darts.
 
 ```text
-actual sphere + degree test on intrinsic pieces
-  -> geometric triangle cuts, smaller native shores
-  -> degree-two/four reductions of Eulerian pieces
-  -> strict dart descent and complete colouring reconstruction
-  -> four-colouring of the original graph
+intrinsic geometry supplies independent sites and roots
+  -> joint parity cancellation, including shared boundary vertices
+  -> an actual smaller Eulerian spherical map
+  -> complete three-colouring from the proved Eulerian reductions
+  -> compatible four-colouring of the original map
 ```
 
-[Branching and nested consumers](../../../lean/fourcolor-classical/MettapediaFourColor/IntrinsicAssemblyConsumers.lean)
-have `6*k+14` and `6+n` vertices, respectively. Their geometric guards and
-recognition are derived uniformly. A
-[paired-defect fold](../../../lean/fourcolor-classical/MettapediaFourColor/ParityPairReduction.lean)
-then reaches Eulerian geometry from an additional odd-degree domain.
-[Odd bipyramids](../../../lean/fourcolor-classical/MettapediaFourColor/OddBipyramidReduction.lean)
-are indecomposable consumers outside the first intrinsic class.
+The supply theorem is proved for [all capped antiprisms](../../../lean/fourcolor-classical/MettapediaFourColor/AntiprismColouring.lean)
+with rim length at least five, including odd rims and the icosahedron.
+They have minimum degree five and no small clique separator. The
+[intrinsic assembly theorem](../../../lean/fourcolor-classical/MettapediaFourColor/IntrinsicFanAssembly.lean)
+recognizes them alongside Eulerian and small pieces. Triangle cuts preserve
+recognition; no supplied decomposition, colouring or successful history is
+an input.
 
-The [living PDF](../goertzel_4cp.pdf) now opens with this operation-based
-architecture. The [receipt](../../../tools/fourcolor/classical/intrinsic-reduction-measurements.json)
-audits 31 principal roots and 11,697 declarations independently of the
-completed theorem, classical repair certificates, discharging and
-minimal-counterexample assumptions. No new tables or certificate removals
-are credited. The remaining universal gap is geometric supply for odd
-indecomposable pieces outside the paired-defect domain; minimum degree five
-already prevents these degree-two/four moves.
+A distinct [cylinder family](../../../lean/fourcolor-classical/MettapediaFourColor/FiniteCylinder.lean)
+has six columns and arbitrarily many rows. Four end patches always suffice:
+twelve degree-five end vertices are accounted for jointly, while the degree-six
+interior can be arbitrarily long. The native output has exactly 24 fewer darts.
+
+The earlier [Eulerian foundation](../../../lean/fourcolor-classical/MettapediaFourColor/IntrinsicParityColouring.lean),
+[branching and nested consumers](../../../lean/fourcolor-classical/MettapediaFourColor/IntrinsicAssemblyConsumers.lean),
+and [paired-defect fold](../../../lean/fourcolor-classical/MettapediaFourColor/ParityPairReduction.lean)
+remain proved. Eulerian three-colourability reconstructs the classical
+Golovina–Yaglom argument with attribution; the new results make the geometry,
+supply, native descent and composition explicit.
+
+**Remaining gap:** a universal supply theorem for residual indecomposable
+pieces. [Pentagon-only supply is refuted](../../../lean/fourcolor-classical/MettapediaFourColor/IsolatedPentagonObstruction.lean)
+on a separated-defect domain. The [independent program](../../../tools/fourcolor/classical/check_supplied_fan_geometry.py)
+constructs a 92-vertex example and checks a mixed pentagon/hexagon repair of
+that example. General mixed-hole supply remains unproved; its parity equation
+must not be smuggled in as a recognition assumption.
+
+The [living PDF](../goertzel_4cp.pdf) explains the operation and the gap.
+The [extension receipt](../../../tools/fourcolor/classical/minimum-five-fan-measurements.json)
+audits 47 roots and 12,484 declarations independently of the completed
+theorem, classical repair certificates, discharging and minimal-counterexample
+premises. It distinguishes the uniform Lean theorems from finite program
+checks. No new colouring tables, classical certificate removals or executable
+complexity bounds are credited.
 
 ## Classical repair record
 

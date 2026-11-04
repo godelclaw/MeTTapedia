@@ -1,4 +1,4 @@
-import MettapediaFourColor.FiniteAntiprism
+import MettapediaFourColor.AntiprismColouring
 import MettapediaFourColor.AntiprismIntrinsic
 import MettapediaFourColor.IntrinsicSphericalAssembly
 
@@ -6,7 +6,7 @@ import MettapediaFourColor.IntrinsicSphericalAssembly
 # Intrinsic spherical assemblies with minimum-five fan pieces
 
 Maximal pieces are recognized from adjacency: they are small, Eulerian
-spheres, or even capped antiprisms. The last family is reduced by the
+spheres, or capped antiprisms. The last family is reduced by the
 geometrically supplied joint fan operation, not a new base certificate.
 Separating triangles and whole-colouring reconstruction remain automatic.
 -/
@@ -23,7 +23,7 @@ set_option backward.isDefEq.respectTransparency false
 variable {V : Type*} [DecidableEq V] (G : SimpleGraph V)
 
 def AntiprismPiece (s : Finset V) : Prop :=
-  ∃ k, Nonempty ((G.induce (s : Set V)) ≃g FiniteAntiprism.graph (2*k+1))
+  ∃ n, Nonempty ((G.induce (s : Set V)) ≃g FiniteAntiprism.graph n)
 
 def Base (s : Finset V) : Prop := IntrinsicEulerianPieces.Base G s ∨ AntiprismPiece G s
 
@@ -33,7 +33,7 @@ theorem base_colourable {s : Finset V} (base : Base G s) :
     (G.induce (s : Set V)).Colorable 4 := by
   rcases base with old | ⟨k,⟨iso⟩⟩
   · exact IntrinsicEulerianPieces.base_colourable G old
-  · obtain ⟨C⟩ := FiniteAntiprism.four_colourable k
+  · obtain ⟨C⟩ := FiniteAntiprism.all_four_colourable k
     exact ⟨.mk (fun v => C (iso v)) (fun edge => C.valid (iso.map_adj_iff.mpr edge))⟩
 
 theorem includes_eulerian {s : Finset V}
@@ -74,33 +74,18 @@ theorem antiprism_recognized (k : ℕ) :
   apply recognized_atomic _ (Base _)
   · exact AntiprismDarts.atomic (FiniteAntiprism.cycle (2*k+1)) 0
       (FiniteAntiprism.no_fixed (2*k+1)) (by simp)
-  · exact Or.inr ⟨k,⟨(SphericalGraphIsomorphism.toUniv).symm⟩⟩
+  · exact Or.inr ⟨2*k+1,⟨(SphericalGraphIsomorphism.toUniv).symm⟩⟩
+
+theorem all_antiprism_recognized (n : ℕ) :
+    RecognizedPieces (FiniteAntiprism.graph n) Finset.univ := by
+  apply recognized_atomic _ (Base _) (FiniteAntiprism.atomic n)
+  exact Or.inr ⟨n,⟨(SphericalGraphIsomorphism.toUniv).symm⟩⟩
 
 /-- These new intrinsically recognized pieces are outside the old class:
 their indivisible top ring has degree five. -/
 theorem antiprism_not_eulerian_recognized (k : ℕ) :
-    ¬ IntrinsicEulerianPieces.RecognizedPieces (FiniteAntiprism.graph (2*k+1)) Finset.univ := by
-  intro recognized
-  let H := FiniteAntiprism.graph (2*k+1)
-  have atom : IsAtom H Finset.univ := AntiprismDarts.atomic
-    (FiniteAntiprism.cycle (2*k+1)) 0 (FiniteAntiprism.no_fixed (2*k+1)) (by simp)
-  have base := recognized Finset.univ
-    ⟨Finset.Subset.rfl,atom,fun t st ts _ => Finset.Subset.antisymm ts st⟩
-  rcases base with small | ⟨_,_,even⟩
-  · rw [Finset.card_univ,FiniteAntiprism.vertices] at small
-    omega
-  · let v : AntiprismDarts.Vertex (Fin ((2*k+1)+5)) := .inl (false,0)
-    have parity := even (SphericalGraphIsomorphism.toUniv (G := H) v)
-    rw [SimpleGraph.Iso.degree_eq] at parity
-    have five : H.degree v = 5 := by
-      change (GoertzelV24FaceDualConnectedness.rotationPrimalGraph
-        (FiniteAntiprism.system (2*k+1))).degree v = 5
-      rw [← SimpleSphericalBacking.degree (FiniteAntiprism.system (2*k+1))
-        (AntiprismDarts.simple (FiniteAntiprism.cycle (2*k+1)) 0
-          (FiniteAntiprism.no_fixed (2*k+1)) (FiniteAntiprism.no_two (2*k+1)))]
-      exact AntiprismDarts.degree_top _ _ _ _
-    rw [five] at parity
-    norm_num at parity
+    ¬ IntrinsicEulerianPieces.RecognizedPieces (FiniteAntiprism.graph (2*k+1)) Finset.univ :=
+  FiniteAntiprism.not_eulerian_recognized (2*k+1)
 
 end
 end FourColor.IntrinsicFanAssembly

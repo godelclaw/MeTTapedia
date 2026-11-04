@@ -3,6 +3,41 @@
 The current complete theorem is [TriangleChainComplete](MettapediaFourColor/TriangleChainComplete.lean),
 with **633 coverage entries / 473 original repair certificates / 32 rules**.
 
+The [joint fan-filling theorem](MettapediaFourColor/FanHoleBatchOutput.lean)
+now reaches **minimum-degree-five pieces**. Independent degree-five/six
+stars are filled simultaneously, preserving shared boundary vertices and
+actual edge identities. Joint parity cancellation gives an Eulerian sphere;
+its complete three-colouring reconstructs with one fourth colour for the
+removed centres. Every centre removes exactly six actual darts.
+
+Geometry supplies the choices for two unbounded families:
+
+- [Every capped antiprism](MettapediaFourColor/AntiprismColouring.lean), with
+  rim length at least five, including the icosahedron. These pieces have no
+  clique separator of size at most three. Both rim parities are covered.
+- [Six-column capped cylinders](MettapediaFourColor/FiniteCylinder.lean) of
+  arbitrary length. Four end fillings cancel the twelve degree-five end
+  vertices while leaving the degree-six interior unchanged.
+
+The [intrinsic assembly](MettapediaFourColor/IntrinsicFanAssembly.lean) now
+admits antiprisms as geometrically recognized pieces alongside the earlier
+Eulerian and small bases. Its native cuts, recognition and reconstruction
+are proved without a supplied decomposition or successful colouring.
+
+Universal supply remains open. The [isolated-pentagon obstruction](MettapediaFourColor/IsolatedPentagonObstruction.lean)
+proves that pentagonal holes alone cannot suffice on a precise separated-defect
+domain. An [independent replay](../../tools/fourcolor/classical/check_supplied_fan_geometry.py)
+constructs a 92-vertex instance and repairs that one instance using both hole
+sizes; it does not prove general mixed-hole supply. The
+[extension audit](MettapediaFourColor/MinimumFiveFanAudit.lean) checks 47 roots
+and 12,484 declarations, excluding the complete theorem, classical repair
+certificates, discharging and minimal-counterexample premises. The
+[receipt](../../tools/fourcolor/classical/minimum-five-fan-measurements.json)
+separates Lean proofs, finite experiments and retained imports. Classical
+counts remain **633 / 473 / 32**; no new removal or total speedup is claimed.
+
+## Eulerian foundation and triangle assembly
+
 The separate [intrinsic theorem](MettapediaFourColor/IntrinsicParityColouring.lean)
 now proves four-colourability from a degree-only geometric class condition:
 every maximal induced piece without a clique separator of size at most three
@@ -29,7 +64,7 @@ possible odd-degree defects. Their degrees must sum to an even number.
 Its output is Eulerian; every complete smaller four-colouring reconstructs.
 [Odd bipyramids](MettapediaFourColor/OddBipyramidReduction.lean) supply every
 guard at all odd rim lengths at least five and lie outside the first class.
-Universal supply for the remaining odd pieces is open.
+Universal supply beyond the domains above remains open.
 
 The [audit](MettapediaFourColor/IntrinsicReductionAudit.lean) covers 31 roots
 and 11,697 declarations. It excludes the complete Four Colour theorem,
