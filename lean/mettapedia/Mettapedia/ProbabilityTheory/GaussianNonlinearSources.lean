@@ -50,7 +50,8 @@ open Mettapedia.ProbabilityTheory.GaussianSchurComplement
 variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
 
 omit [DecidableEq ι] [DecidableEq κ] in
-private lemma quadratic_comp_equiv (H : Matrix ι ι ℂ) (e : κ ≃ ι) (z : ι→ℂ) :
+/-- Relabeling the full precision and field preserves the quadratic form. -/
+lemma quadratic_comp_equiv (H : Matrix ι ι ℂ) (e : κ ≃ ι) (z : ι→ℂ) :
     quadratic (H.submatrix e e) (z ∘ e)=quadratic H z := by
   unfold quadratic
   rw [Matrix.submatrix_mulVec_equiv]
@@ -89,7 +90,8 @@ private lemma partition_comp_equiv (H : Matrix ι ι ℂ) (e : κ ≃ ι) :
   exact Filter.Eventually.of_forall (density_comp_equiv H e)
 
 omit [DecidableEq ι] [DecidableEq κ] in
-private lemma law_comp_equiv (H : Matrix ι ι ℂ) (e : κ ≃ ι) :
+/-- Relabeling coordinates transports the normalized Gaussian law exactly. -/
+lemma law_comp_equiv (H : Matrix ι ι ℂ) (e : κ ≃ ι) :
     MeasurePreserving (fun z : ι→ℂ=>z ∘ e) (law H) (law (H.submatrix e e)) := by
   have hm:=measurePreserving_density (volume_comp_equiv e) (density H)
     (density (H.submatrix e e)) (by unfold density;fun_prop)

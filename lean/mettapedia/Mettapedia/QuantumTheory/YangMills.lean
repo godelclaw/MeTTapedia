@@ -64,6 +64,7 @@ import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedGaussianRemainder
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedGaussianPrecision
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedGaussianAnalytic
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedConditionalLocality
+import Mettapedia.QuantumTheory.YangMills.WilsonGaussianRegions
 import Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge
 import Mettapedia.Analysis.LatticeGaugeResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonGaugeAverage
