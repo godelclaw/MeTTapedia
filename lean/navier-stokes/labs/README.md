@@ -102279,3 +102279,146 @@ no new conditional formalization project is started here.
 ```sh
 python3 lean/navier-stokes/labs/coherent_flux_endpoint.py
 ```
+
+## Parabolic comparison and the signed time-graph flux
+
+The [exact checker](time_graph_flux.py) tests the time-transfer needed by
+the preceding coherent-flux estimate. That estimate uses simultaneous
+vorticity. A parabolic comparison may instead relate different times;
+[Li--Yau](https://doi.org/10.1007/BF02399203) supplies the classical
+comparison background. No Harnack theorem for arbitrary NS vorticity is
+claimed here. The graph identities and PDE interpretation below are
+analytic, with finite exact algebraic checks; they are not new Lean proofs.
+
+Let `u,p` be one actual smooth unforced incompressible solution, `nu>0`,
+`omega=curl u`, and `b=p+|u|²/2`. Every selected time lies in its existing
+prefix. Define the physical flux potential
+
+```text
+a = u cross omega - nu curl omega = u_t + grad_x b,
+omega_t = curl_x a.
+```
+
+For a smooth observation graph `t=tau(x)`, suffix `tau` means evaluation
+AFTER taking physical partial derivatives. The uncorrected observation
+has `div(omega_tau)=grad tau . (omega_t)_tau`, generally nonzero. The
+closed graph flux is instead
+
+```text
+W_tau = omega_tau + grad tau cross a_tau
+      = curl_x [u_tau - b_tau grad tau],       div W_tau = 0.
+```
+
+This is a pulled-back flux, not a new fluid solution. The velocity gauge
+`W_tau^u=omega_tau+grad tau cross (u_t)_tau=curl_x u_tau` differs by
+`-curl(b_tau grad tau)`. Their integrated flux agrees on boundary loops
+where `tau` is constant. Elsewhere retain the Bernoulli boundary term.
+For an incompressible drift with NS residual `R`, the vortical potential
+must also contain `R`; an averaged equation cannot discard its extra
+`grad tau cross R_tau`. The kinematic identity alone supplies no
+NS-specific regularity gain.
+
+Let `A` be the planar annulus `r0<|x|<R, x.n=0` and let `tau` be radial.
+The exact whole-annulus identity is
+
+```text
+int_A omega_tau.n + C_tau
+  = Gamma(tau(R),R) - Gamma(tau(r0),r0),
+C_tau = int_A (grad tau cross a_tau).n
+      = int_A (grad tau cross (u_t)_tau).n,
+Gamma(t,r) = int_circle(r) u(t).dl.
+```
+
+Pressure cancels on these complete loops, not pointwise in the fluid.
+If the two sampled endpoint hemispheres satisfy `|omega|<=C1/r²`, then
+`|Gamma|<=2pi C1`. A precise conditional repair of the endpoint estimate is:
+
+* On the desired slice `t_star`, `r²|omega(t_star,x)|<=C0` on the annulus.
+* On the sampled equator, `omega_tau.n>=gamma|omega_tau|`, with `gamma>0`.
+* At every radius, `sup_sphere r²|omega(t_star)|` is at most `M` times
+  the equatorial average of `r²|omega(tau(r))|`.
+* The two sampled hemisphere bounds above hold.
+
+Then, with `B_tau^-=[-C_tau]_+`,
+
+```text
+int_annulus |omega(t_star)|^(3/2)
+  <= (2M sqrt(C0)/gamma) [4pi C1 + B_tau^-].
+```
+
+Indeed `Phi_star^(3/2)<=sqrt(C0)Phi_star`; spherical integration and the
+comparison bound this integral by `2M sqrt(C0) int_A|omega_tau|`. The
+cone and the exact planar identity give the result. With no correction
+and `C1=C0`, this recovers the preceding `8pi M C0^(3/2)/gamma` bound.
+The inner-core bound, uniform-in-time constants and their original-data
+supply remain additional obligations. In particular, writing a positive
+component equation with coefficient bounded by `||grad u||/gamma` does
+not bound the Harnack constants before the future solution is known.
+
+The sign issue already occurs on the exact global periodic solution
+
+```text
+u=(0,(A/k) exp(-nu k²t) sin(kx),0),   p=0,   k integer >=1,
+omega=q e_z, q=A exp(-nu k²t) cos(kx),
+tau=t0+c|x|²/nu.
+```
+
+Advection vanishes and `omega.grad u=0` identically. On `z=0` the full
+normal graph flux is
+
+```text
+W_tau.e_z = q_tau + 2c x(q_x)_tau - (2c/nu)y(u_y q)_tau.
+```
+
+The last term averages to zero on every full circle. At `r=1/k, c=1`,
+the physical vorticity points strictly along `e_z` throughout the closed
+disk, yet the two circle averages are
+
+```text
+physical:  A exp(-nu k²t0-1) J0(1)                  >0,
+corrected: A exp(-nu k²t0-1) [J0(1)-2J1(1)]         <0.
+```
+
+Alternating rational series give `J0(1)>3/4` and
+`J0(1)-2J1(1)<-10165919/88473600<-1/10`. Continuity gives a genuine thin
+annulus with the same sign reversal. The viscous correction there exceeds
+the whole positive physical normal flux. Thus it cannot always be absorbed
+by a fraction below one without an original-data allowance. This is not
+a failure of the same-time theorem or a stated Harnack inequality. The
+fluid is explicitly regular and has no vortex stretching.
+
+The normalized initial energy is exactly one for `A=sqrt(2)k`. Choose
+`k` large enough to place the whole graph below any prescribed positive
+horizon; higher original norms vary with `k`. This is a periodic example,
+not a finite-energy whole-space flow.
+
+There is a concrete original-data repair for the prepared part. On either
+domain, if `||Delta u0||infinity` is finite, set
+`h=exp(nu t Delta)u0`, `r=u-h`. Heat contraction and integration of
+`|grad tau|=2c|x|/nu` across the entire annulus give
+
+```text
+|int_A (grad tau cross h_t(tau,x)).n|
+  <= (4pi c/3)(R³-r0³)||Delta u0||infinity,
+B_tau^- <= original heat allowance
+             + [-int_A (grad tau cross r_t(tau,x)).n]_+.
+```
+
+This price is uniform as the inner radius tends to zero. For the cooling
+shear `r=0`, it pays the complete correction. The remaining actual NS
+equation is `r_t=nu Delta r-P div(u tensor u)`. Its joint signed graph
+flux is unpaid; differentiating Duhamel and taking separate unsigned
+singular heat-kernel integrals would not prove a bound. Under NS scaling,
+`grad tau cross a_tau` has exactly the same degree as vorticity, so this
+transfer supplies no free critical power.
+
+Shared history is required for composition: for two time graphs,
+`W_tau-W_sigma=curl int_sigma(x)^tau(x) a(t,x)dt`. Consecutive segments
+cancel at the same physical trace. The signed whole-annulus correction
+must retain that cancellation and the single original heat allowance.
+The delayed comparison and the nonlinear payment remain open, alongside
+the main arbitrary-data renewal estimate on both domains.
+
+```sh
+python3 lean/navier-stokes/labs/time_graph_flux.py
+```

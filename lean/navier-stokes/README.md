@@ -1567,6 +1567,16 @@ Weak angular channels are therefore a separate dynamic obligation.
 The spatial bound and positive-time examples are analytic, with exact
 checks; no new Lean theorem or arbitrary-data payment is claimed.
 
+The [time-graph flux test](labs/README.md#parabolic-comparison-and-the-signed-time-graph-flux)
+checks a proposed use of delayed angular smoothing. Radius-dependent time
+sampling requires an extra transport-and-diffusion flux; its sign can reverse
+even on an exact unforced cooling shear with zero vortex stretching.
+Subtracting the original heat evolution pays the prepared contribution
+uniformly in the inner cutoff. A repaired endpoint estimate retains one
+signed nonlinear correction, whose original-data bound remains open.
+These analytic identities and exact checks do not establish the delayed
+comparison hypotheses or an arbitrary-data continuation budget.
+
 ### The paid angular bank is not a uniform critical allowance
 
 The [fixed-energy test](labs/compact_euler_bank_obstruction.py) uses a
