@@ -2806,6 +2806,40 @@ frozen attack. The [diagnostic](../../../../../tools/yang-mills/wilson_regional_
 and [results](../../../../../tools/yang-mills/wilson_regional_boundary_results.json)
 give separate floating-point quadrature and non-Abelian action checks.
 
+[WilsonConvexCompletion.lean](WilsonConvexCompletion.lean) constructs a
+global C4 auxiliary Hamiltonian for the primitive one-step Wilson
+conditional action, with the actual normalized averaged kernel and exact
+logarithmic Haar Jacobian. Each factor retains its quadratic Taylor
+polynomial; only its higher remainder is cut off. The reusable construction
+is in [QuadraticCompletion.lean](../../Analysis/QuadraticCompletion.lean).
+
+Writing `B3 = factorThirdBudget + 2048*exp(3)`, `A33 = 192000000*33` and
+`D = 68*B3*(1+A33)^2`, `completed_hessian_error` gives
+
+```
+abs(D2 Hhat(B)[A,A] - D2 H(0)[A,A]) <= beta*D*r*sum norm(A_i)^2.
+```
+
+This holds for `beta >= 1`, `0 <= alpha <= 8` and `0 < r <= 1/132`, uniformly over
+volume, retained fields and tangent fields. All cutoff contacts remain;
+support size is at most 33 and incidence at most 68, including Haar.
+
+Choose `g = centerGap = 1/(65544*pi^2)` and
+`rstar = min(1/132, g/(2*D))` before volume and boundary data.
+For `p >= 0`, `alpha` in `[4,8]`, `beta >= max(1,thermalThreshold(4,p))` and
+retained plaquette chords at most `p/sqrt(beta)`, `completed_hessian_gap` gives
+a global lower Hessian bound `beta*g/2` times counting mass.
+`completed_hessian_upper` gives the explicit upper bound, and
+`completed_hessian_range` retains range four in the ancestor-cell metric.
+At `beta >= completionThreshold(p)`, `thermal_agreement` and
+`exists_common_center` retain the original thermal chart and curved
+stationary center. `stationary_center_unique` proves uniqueness for
+the completion. The threshold also precedes volume and retained fields.
+
+This constructs an auxiliary potential. Normalized integral comparison,
+full-Haar bad-region payment and local remainder bounds for later
+generated priors are not supplied; neither is all-order analyticity.
+
 [WilsonStarActivity.lean](WilsonStarActivity.lean) proves a fresh source and
 boundary-response estimate for any nonempty finite collection of original
 Wilson staples. For `E(v)=sum potential(q_i*v^{-1})` and the fixed flat-star
