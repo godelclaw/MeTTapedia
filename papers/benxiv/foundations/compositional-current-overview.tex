@@ -31,7 +31,11 @@ geometric recognition predicate. The theorem imposes no width or size bound.
 Joint pentagonal and hexagonal fan filling now also reaches minimum-degree-five
 pieces. Geometric selection is proved for every capped antiprism with rim
 length at least five and for six-column capped cylinders of arbitrary length.
-The antiprisms extend the intrinsic assembly class. Universal supply remains open. The separate complete classical endpoint remains
+The antiprisms extend the intrinsic assembly class. A further supplied
+transport theorem covers frequency-$3m$ refinements of every simple
+spherical degree-five/six triangulation, for $m\geq2$, including bends and
+interacting corridor boundaries. Universal unrefined supply remains open.
+The separate complete classical endpoint remains
 \path{FourColor.TriangleChainComplete.colorable_of_planeDrawing}, with
 \[
 633\text{ coverage entries}\quad/\quad
@@ -246,21 +250,109 @@ eight pentagonal and eighteen hexagonal sites; the output has 66 vertices,
 finite witness is not a geometric supply theorem for arbitrary refinements.
 The replay is \path{tools/fourcolor/classical/check_supplied_fan_geometry.py}.
 
+\section{Geometry supplies parity transport through refined regions}
+
+A hexagonal filling changes parity at two boundary vertices. Two suitably
+placed hexagonal holes form a transport cell: one change at their common
+junction cancels, leaving a change at each end. Repeating this cell along
+a path cancels all interior contributions. The missing geometric question
+is whether the actual holes can be selected independently, including at
+bends and across triangle boundaries.
+
+\begin{theorem}[Supplied refined parity reduction]
+Let $G$ be a finite connected simple spherical triangulation whose vertex
+degrees are five or six, and let $m\geq2$. Geometry supplies a parity forest
+$H\subseteq G$ and oriented charts of the triangular faces. In the
+frequency-$3m$ triangular refinement, it supplies $2m|E(H)|$ independent
+hexagonal fan holes. Their simultaneous filling is an Eulerian spherical
+map with exactly $12m|E(H)|$ fewer actual darts. A single complete
+three-colouring of this output reconstructs a four-colouring of the fine
+map, preserving every retained value and giving all removed centres the
+fourth colour. The decrease is strict.
+\end{theorem}
+
+The endpoint is
+\path{FourColor.SuppliedNativeFanReduction.complete_reconstruction}.
+No path family, successful face choices, smaller colouring or parity
+solution is an input. The construction has four geometric steps:
+\begin{enumerate}
+\item Euler gives twelve degree-five vertices. Choose a smallest edge
+set with exactly these odd incidences. Cycle deletion and local triangle
+exchanges show that it is a forest of maximum degree two, with leaves
+exactly the twelve defects. Thus whole simple paths are supplied.
+\item Along each path choose actual incident faces coherently. One choice
+per edge is retained at both ends. Local link geometry supplies a safe
+next choice. Selected edges cannot share a triangular face, so their
+choices extend to simultaneous native face charts.
+\item In each refined edge corridor place two hexagonal holes per three
+lattice steps. Coordinate and native-neighbour arguments prove independence
+for disjoint corridors and for all four orientation combinations at a
+shared path junction. Arbitrary path length introduces no new cases.
+\item Sum the actual boundary contributions. Interior incidences are
+even; every degree-five corner is hit once. All remaining fine vertices
+have degree six and even total contribution. The existing simultaneous
+fan theorem supplies the native Eulerian output and the complete witness.
+\end{enumerate}
+
+The minimum parity selection and disjoint-path argument reconstruct known
+mathematics: Do\v{s}li\'c and Vuki\v{c}evi\'c,
+\href{https://doi.org/10.1016/j.dam.2006.12.003}{\emph{Computing the
+bipartite edge frustration of fullerene graphs}}, Corollary~5. The native
+chart, corridor, junction and reconstruction arguments connect that
+selection to the fan operation. Generic refinement geometry is derived
+from the original sphere; it is not a supplied correctness certificate.
+
+\subsection{Two unbounded consumers and a physical bend check}
+
+For icosahedral refinements, six matched coarse edges supply $12m$ holes
+and remove $72m$ darts. This is a supplied joint reduction of arbitrarily
+separated odd vertices. The family already had a different colouring
+proof, so no first-colourability claim is made. The complete witness is in
+\path{FourColor.RefinedIcosahedralCorridors.complete_reconstruction}.
+
+Six-column capped cylinders give a different consumer. Both their coarse
+length $k$ and the refinement parameter $m$ vary freely. Lean derives the
+five/six degree condition and consumes the general theorem; the fine map
+has at least the $6k+14$ original vertices. The complete reduction is in
+\path{FourColor.RefinedCylinderFanReduction.complete_reconstruction}.
+
+An independent native replay also uses a 32-vertex coarse sphere obtained
+by an edge flip in the dual truncated icosahedron. Its supplied paths have
+ten edges and genuine bends. At refinement frequency six, forty hexagonal
+holes give an actual spherical output with 240 fewer darts and a checked
+complete reconstruction. These particular counts are program-checked;
+the uniform theorem above is Lean-proved. No additional census is needed
+for its quantifier over all coarse five/six spheres.
+
+\paragraph{What refinement does and does not establish.}
+The theorem colours the fine map. Each original edge has become a path,
+so two original endpoints can receive the same colour. Restricting the
+fine colouring is therefore not a proof of colourability of the original
+map. The extra room supplied by refinement is used in the separation
+proof, and removing that hypothesis requires new geometry or another
+operation. The result establishes a complete supplied reduction on this
+unbounded domain, not universal Four Colour coverage.
+
 \section{The remaining universal gap}
 
-Coverage is complete for the enlarged intrinsic class, and the separate
-cylinder family has its own uniform supply theorem. Minimum degree five
+Coverage is complete for the enlarged intrinsic class, the separate
+cylinder family, and the supplied refinement construction. Minimum degree five
 no longer prevents every available operation. The remaining assertion is
 that every residual indecomposable map supplies a compatible joint filling
 or another justified reduction. Neither the antiprism selection nor the
-cylinder end pattern establishes that assertion.
+cylinder end pattern establishes that assertion, and refinement cannot
+be silently undone while preserving a colouring.
 
 The isolated-pentagon obstruction shows why a universal pentagon-only
-selection claim is false. Hexagonal holes can transport parity changes
-through even-degree regions, but a general theorem supplying independent
-sites and cancelling the joint boundary effects is still missing. Such a
-theorem must retain the actual spherical output and strict descent. A
-parity equation presented as an assumption would only restate this gap.
+selection claim is false. Hexagonal holes now transport parity through
+all the supplied refined paths. General supply on unrefined maps is still
+missing. A separate exact program-checked capacity obstruction shows that
+hexagonal holes alone fail on the 42-vertex frequency-two icosahedral
+refinement: at least twelve would be needed, while independence permits
+at most ten. Mixed pentagonal/hexagonal filling repairs that fixture.
+This failure concerns the named selection mechanism, not all compositional
+proofs. A broader law must retain native spherical output and strict
+descent; a parity equation assumed as a premise would restate the gap.
 
 Earlier strip, fan, wheel and cap results retain their exact hypotheses;
 they do not automatically supply the missing universal theorem. The new
@@ -290,6 +382,8 @@ Branching and nested mixed consumers & Unbounded size; all guards supplied \\
 Paired parity-defect fold & Proved; odd bipyramids are consumers \\
 Joint pentagonal/hexagonal filling & Proved on native spheres, with shared parity accounting \\
 Minimum-five geometric supply & All capped antiprisms; arbitrary-length six-column cylinders \\
+Geometrically supplied parity transport & Every five/six sphere at refinement frequency $3m$, $m\geq2$ \\
+Path bends and complete joint reconstruction & Proved; $12m|E(H)|$ actual darts removed \\
 Pentagon-only universal supply & Refuted on the isolated-defect domain \\
 Universal supply for remaining odd pieces & Open \\
 Complete classical ledger & 633 entries / 473 originals / 32 rules \\
@@ -298,7 +392,9 @@ Whole-proof speedup or algorithmic runtime & Not established \\
 \bottomrule
 \end{tabular}
 \end{center}
-The \href{../../tools/fourcolor/classical/minimum-five-fan-measurements.json}{minimum-five extension receipt}
+The \href{../../tools/fourcolor/classical/native-fan-reduction-measurements.json}{supplied transport receipt}
+records the full geometry-to-reconstruction audit and fresh source replays.
+The earlier \href{../../tools/fourcolor/classical/minimum-five-fan-measurements.json}{minimum-five extension receipt}
 audits 47 roots and 12,484 declarations; the earlier
 \href{../../tools/fourcolor/classical/intrinsic-reduction-measurements.json}{intrinsic reduction receipt}
 records exact roots, sources and fresh leaf-module replays. Its dependency

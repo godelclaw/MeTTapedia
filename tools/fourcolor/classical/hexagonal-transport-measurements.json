@@ -9,7 +9,7 @@
   },
   "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
   "foundation_commit": "9d3ce83348ad0c862e70f7b4d8df02b5bcc9a229",
-  "attribution": "Native geometry reuses the attributed Emery/Gonthier infrastructure and the existing triangular refinement construction. The Eulerian foundation reconstructs the Golovina\u2013Yaglom theorem described by Tsai\u2013West. Refined icosahedral colourability was already proved by a different native construction; this result supplies a new simultaneous reduction rather than first colourability.",
+  "attribution": "Native geometry reuses the attributed Emery/Gonthier infrastructure and the existing triangular refinement construction. The Eulerian foundation reconstructs the Golovina–Yaglom theorem described by Tsai–West. Refined icosahedral colourability was already proved by a different native construction; this result supplies a new simultaneous reduction rather than first colourability.",
   "mechanism": {
     "cell": "two independent hexagonal holes per three edge segments; one shared junction and two edge ports",
     "joint_parity": "all internal junctions and ports cancel as actual native vertices",
@@ -320,9 +320,8 @@
     }
   },
   "remaining": [
-    "geometric supply beyond coarse matchings",
-    "mixed-hole supply on arbitrary minimum-degree-five indecomposable pieces",
-    "turning and meeting corridors beyond the proved matching domain",
-    "universal coverage and termination for a compact operation library"
-  ]
+    "Universal mixed-hole supply on unrefined minimum-five pieces",
+    "Universal coverage and termination for a compact operation library"
+  ],
+  "completion": "Native paths, coherent bends and the full joint reduction are now proved for refinements of every simple spherical degree-five/six source; see native-fan-reduction-measurements.json."
 }

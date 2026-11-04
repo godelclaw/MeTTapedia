@@ -39,14 +39,15 @@ structure Route (H : SimpleGraph V) (sub : H ≤ G) (c : H.ConnectedComponent) w
   choices : ∀ initial : Bool, ∃ f : ℕ → Bool, f 0 = initial ∧
     NativePathChoices.Compatible rotation (path.map (inclusion G H sub c)) f
 
-theorem supplied_routes (sphere : SphericalSixStarSupply.Sphere G rotation)
+theorem supplied_routes_no_triangle (sphere : SphericalSixStarSupply.Sphere G rotation)
     (degrees : ∀ v, G.degree v = 5 ∨ G.degree v = 6) :
     ∃ (H : SimpleGraph V) (sub : H ≤ G), H.IsAcyclic ∧
       (∀ v, H.degree v ≤ 2) ∧ (∀ v, H.degree v = 1 ↔ G.degree v = 5) ∧
+      (∀ v a b, H.Adj v a → H.Adj v b → ¬ G.Adj a b) ∧
       ∀ c : H.ConnectedComponent, Nonempty (Route G rotation H sub c) := by
   obtain ⟨H, sub, acyclic, bound, leaves, noTriangle⟩ :=
     SphericalParitySelection.supplied_forest G rotation sphere degrees
-  refine ⟨H, sub, acyclic, bound, leaves, ?_⟩
+  refine ⟨H, sub, acyclic, bound, leaves, noTriangle, ?_⟩
   intro c
   obtain ⟨u, v, p, path, whole⟩ := component_path H
     (fun v => (H.degree_instance_independent v _ _).trans_le (bound v)) c
@@ -84,6 +85,16 @@ theorem supplied_routes (sphere : SphericalSixStarSupply.Sphere G rotation)
     simp only [SimpleGraph.Walk.getVert_map]
     exact noTriangle (p.getVert (i + 1)).val (p.getVert i).val (p.getVert (i + 2)).val
       (p.adj_getVert_succ (by omega)).symm (p.adj_getVert_succ hi)
+
+/-- The path supply projection, retaining the original interface. -/
+theorem supplied_routes (sphere : SphericalSixStarSupply.Sphere G rotation)
+    (degrees : ∀ v, G.degree v = 5 ∨ G.degree v = 6) :
+    ∃ (H : SimpleGraph V) (sub : H ≤ G), H.IsAcyclic ∧
+      (∀ v, H.degree v ≤ 2) ∧ (∀ v, H.degree v = 1 ↔ G.degree v = 5) ∧
+      ∀ c : H.ConnectedComponent, Nonempty (Route G rotation H sub c) := by
+  obtain ⟨H, sub, acyclic, bound, leaves, _, routes⟩ :=
+    supplied_routes_no_triangle G rotation sphere degrees
+  exact ⟨H, sub, acyclic, bound, leaves, routes⟩
 
 end
 end FourColor.SphericalParityRoutes

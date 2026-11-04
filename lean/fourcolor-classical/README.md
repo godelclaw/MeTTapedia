@@ -47,7 +47,8 @@ the preserved classical lane gate.
 The [independent replay](../../tools/fourcolor/classical/check_hexagonal_transport.py)
 also tests analogous formulas on refined antiprisms of both rim parities
 and refined cylinders of different widths and lengths. Those additional
-families remain program-checked. Its 42-vertex fixture rules out hexagonal
+formulas remain program-checked. The six-column cylinder refinements also
+have the uniform Lean consumer below. The 42-vertex fixture rules out hexagonal
 holes alone for that geometry by an exact capacity argument, and supplies
 a mixed pentagonal/hexagonal repair. General mixed-hole supply remains open.
 
@@ -72,9 +73,35 @@ The [three physical replays](../../tools/fourcolor/classical/check_native_parity
 include bent paths in a 32-vertex source with degree-five/six vertices. Its
 frequency-six refinement admits 40 independent hexagonal holes and a native
 spherical quotient with 240 fewer darts; complete colouring reconstruction
-passes. These quotient instances remain program checks. The uniform bridge
-from supplied routes to one independent fan batch on every such refined
-source is still open. No further classical certificate removal is credited.
+passes. These exact fixture counts remain program checks.
+
+The [complete supplied reduction](MettapediaFourColor/SuppliedNativeFanReduction.lean)
+now closes the uniform bridge. For **every** finite simple spherical
+triangulation with degrees five or six and every `m >= 2`, it supplies
+native face charts and independent hexagonal corridors in the frequency
+`3*m` refinement. Consecutive edges retain the same face choice at both
+ends. Actual turns, shared endpoints and shared cell boundaries are all
+covered. The whole batch cancels every odd degree and produces one smaller
+Eulerian sphere. If the selected parity forest has `e` edges, there are
+`2*m*e` holes and exactly `12*m*e` fewer darts. One complete three-colouring
+reconstructs with all retained values unchanged and all removed centres
+assigned the fourth colour.
+
+The theorem supplies the paths and compatible choices from the original
+geometry; none is a favourable-choice premise. The
+[cylinder consumer](MettapediaFourColor/RefinedCylinderFanReduction.lean)
+allows both arbitrary coarse length and arbitrary refinement parameter.
+Together with the explicit icosahedral consumer, it instantiates the same
+joint transport on two different geometric constructions. The
+[audit](MettapediaFourColor/SuppliedNativeFanAudit.lean) and
+[receipt](../../tools/fourcolor/classical/native-fan-reduction-measurements.json)
+cover the full supply-to-reconstruction chain.
+
+**Scope:** the conclusion colours the actual refinement. Original edges
+have become paths, so restricting its colours to original vertices does
+not colour the unrefined graph. Universal supply on unrefined five/six
+spheres, and then on general minimum-five pieces, remains open. No further
+classical certificate removal is credited; the baseline stays **633 / 473 / 32**.
 
 The [isolated-pentagon obstruction](MettapediaFourColor/IsolatedPentagonObstruction.lean)
 proves that pentagonal holes alone cannot suffice on a precise separated-defect

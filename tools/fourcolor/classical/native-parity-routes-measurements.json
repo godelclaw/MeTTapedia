@@ -1,6 +1,6 @@
 {
   "date": "2026-11-04",
-  "status": "Lean-proved native path supply and intrinsic refinement geometry; general fan-batch realization remains open",
+  "status": "Intermediate native path and refinement-geometry milestone; the complete fan realization is now proved in native-fan-reduction-measurements.json",
   "classical_baseline": {
     "coverage_entries": 633,
     "retained_original_certificates": 473,
@@ -16,7 +16,7 @@
     "paths": "Each actual component supplies a whole simple path containing every selected edge, with coordinated native oriented-face choices at all internal turns.",
     "charts": "Selected edges occupy distinct actual triangular cells; their oriented face choices extend to roots of all native cells.",
     "refinement": "Original cells, edge mates, connectivity, neighbour separation, exact corner degrees and Euler curvature supply actual refinement spheres at every positive frequency.",
-    "open": "The general native fan batch over the supplied paths, parity cancellation and complete reconstruction remain to be assembled. No universal unrefined five/six colouring result is claimed."
+    "completion": "SuppliedNativeFanReduction.complete_reconstruction now proves the independent native fan batch, joint parity cancellation and complete reconstruction on every supplied frequency-3*m refinement,m>=2. See native-fan-reduction-measurements.json. Universal unrefined supply remains open."
   },
   "audit": {
     "module": "MettapediaFourColor.SphericalParityRoutesAudit",

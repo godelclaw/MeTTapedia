@@ -29,6 +29,28 @@ has six columns and arbitrarily many rows. Four end patches always suffice:
 twelve degree-five end vertices are accounted for jointly, while the degree-six
 interior can be arbitrarily long. The native output has exactly 24 fewer darts.
 
+The [supplied transport theorem](../../../lean/fourcolor-classical/MettapediaFourColor/SuppliedNativeFanReduction.lean)
+now reaches refinements of **every** simple spherical triangulation with
+degrees five or six. At frequency `3*m`, `m >= 2`, geometry supplies whole
+parity paths and coordinated native face choices. Hexagonal holes along
+those paths remain independent through bends. Their interior contributions
+cancel, leaving exactly one parity change at each original odd vertex.
+One Eulerian quotient and one complete colouring reconstruct the entire
+refined map, with `12*m*e` fewer actual darts for `e` selected coarse edges.
+No favourable paths, roots, colouring or parity solution are inputs.
+
+[Icosahedral refinements](../../../lean/fourcolor-classical/MettapediaFourColor/RefinedIcosahedralFanReduction.lean)
+and [refined cylinders of arbitrary length](../../../lean/fourcolor-classical/MettapediaFourColor/RefinedCylinderFanReduction.lean)
+are distinct unbounded consumers. Minimum parity-path selection reconstructs
+[Došlić–Vukičević, Corollary 5](https://doi.org/10.1016/j.dam.2006.12.003);
+the native corridor and joint reconstruction proofs supply its application.
+The [receipt](../../../tools/fourcolor/classical/native-fan-reduction-measurements.json)
+separates Lean proofs from three fixed physical replays.
+
+The result colours the refinement. Original edges are subdivided, so its
+colours cannot simply be restricted to prove the unrefined graph colourable.
+Universal unrefined supply remains a mathematical obligation.
+
 The earlier [Eulerian foundation](../../../lean/fourcolor-classical/MettapediaFourColor/IntrinsicParityColouring.lean),
 [branching and nested consumers](../../../lean/fourcolor-classical/MettapediaFourColor/IntrinsicAssemblyConsumers.lean),
 and [paired-defect fold](../../../lean/fourcolor-classical/MettapediaFourColor/ParityPairReduction.lean)
