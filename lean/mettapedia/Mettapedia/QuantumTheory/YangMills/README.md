@@ -4715,6 +4715,28 @@ coefficient and bad-factor expectations, fresh source ratios and connected
 interfaces remain open. Root-coordinate bad factors are not identified
 with physical bad plaquettes. The full signed reserve is still unproved.
 
+[WilsonCurvedHistoryHessian.lean](WilsonCurvedHistoryHessian.lean)
+identifies the complete zero-noise form at arbitrary retained `V`:
+
+    Q_V(A,A) = beta*gram(A) + beta*contact(A) + normalizerContact(A).
+
+The cost is relative to product Haar. The positive Gram term retains the
+finest holonomy derivative and every parent-child mismatch. For
+`alpha,beta>=0`, the actual normalizer response is nonnegative and at most
+`2^22*mass(A)`. Retained plaquette chords bounded by `theta>=0` give
+`abs(contact(A))<=216*theta*mass(top A)`, charging only the finest root
+layer. `curvatureContact_local` keeps each individual chord;
+`hessian_lower` and `hessian_upper` give both resulting comparisons.
+At flat backgrounds, `gram_eq_rows` identifies the existing complete
+kinetic form, including nontrivial holonomies. For `beta>0`, `p>=0` and
+`theta=p/sqrt(beta)`,
+`abs(beta*contact(A))<=216*p*sqrt(beta)*mass(top A)`.
+
+These constants precede volume and depth. The full-history and finest-layer
+mass terms are not proved uniformly small relative to the Gram form.
+Actual curved coefficient moments, the generated kinetic/winding comparison
+and the signed current-marginal reserve remain open.
+
 The [conditional-collar diagnostic](../../../../../tools/yang-mills/conditional_collar_diagnostic.py)
 and [recorded results](../../../../../tools/yang-mills/conditional_collar_diagnostic_results.json)
 condition the complete Gaussian tangent on the structural input collar.
