@@ -4737,6 +4737,21 @@ mass terms are not proved uniformly small relative to the Gram form.
 Actual curved coefficient moments, the generated kinetic/winding comparison
 and the signed current-marginal reserve remain open.
 
+[WilsonCoherentHistory.lean](WilsonCoherentHistory.lean) rules out
+absorbing that signed contact into the full-history Gram form at the
+canonical lift. With the entire current field fixed, an explicit coherent
+finer history has exact straight-root-ray Hessian
+
+    beta * L^4 * (16*alpha - 8*4^J*sin(a)^2),  J >= 2.
+
+Every kernel normalization is retained and cancels exactly on this family.
+`exists_quiet_negative_joint_hessian` works for every volume, `beta>0`,
+retained chord threshold `theta>0` and real `alpha`, choosing a background
+and finite depth. `exists_contact_exceeds_gram` gives `abs(contact)>gram`
+for `alpha>=0`. These are Haar-relative joint-cost statements, with all
+current roots fixed; the coordinate Jacobian is separate. They do not
+refute the integrated current reserve or a centered adjacent-step estimate.
+
 The [conditional-collar diagnostic](../../../../../tools/yang-mills/conditional_collar_diagnostic.py)
 and [recorded results](../../../../../tools/yang-mills/conditional_collar_diagnostic_results.json)
 condition the complete Gaussian tangent on the structural input collar.
