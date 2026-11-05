@@ -46,6 +46,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCurrentMoments
 import Mettapedia.ProbabilityTheory.CompactGibbsMinima
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentMinimumSources
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentChartMargin
+import Mettapedia.QuantumTheory.YangMills.WilsonCurrentScore
 
 
 /-!
@@ -1643,3 +1644,11 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonCurrentChartMargin.exists_source_center
 #check Mettapedia.QuantumTheory.YangMills.WilsonCurrentChartMargin.source_coordinate_moment
 #check Mettapedia.QuantumTheory.YangMills.WilsonCurrentChartMargin.source_probability
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentScore.boundaryScoreBudget_pos
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentScore.inverseColumnBudget_pos
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentScore.normalized_score_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentScore.fixed_hessian_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentScore.fixed_growing_hessian
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentScore.source_local_inverse
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentScore.mean_bias_with_remainder
