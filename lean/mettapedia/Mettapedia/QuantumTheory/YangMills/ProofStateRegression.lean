@@ -34,6 +34,8 @@ import Mettapedia.QuantumTheory.YangMills.WilsonRegularHistory
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentSources
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentForces
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentMinima
+import Mettapedia.QuantumTheory.YangMills.WilsonPosteriorSpatial
+import Mettapedia.QuantumTheory.YangMills.WilsonOutputSpatial
 
 
 /-!
@@ -1547,3 +1549,13 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonCurrentMinima.minimum_value_remainder
 #check Mettapedia.QuantumTheory.YangMills.WilsonCurrentMinima.minimum_value_remainder_energy
 #check Mettapedia.QuantumTheory.YangMills.WilsonCurrentMinima.minimum_drop_calibrated
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonPosteriorSpatial.meanFunction_variance
+#check Mettapedia.QuantumTheory.YangMills.WilsonPosteriorSpatial.mean_covariance_decay
+#check Mettapedia.QuantumTheory.YangMills.WilsonPosteriorSpatial.scaled_covariance_weighted_sum
+#check Mettapedia.QuantumTheory.YangMills.WilsonPosteriorSpatial.outputScore_actual
+#check Mettapedia.QuantumTheory.YangMills.WilsonPosteriorSpatial.outputScore_covariance_weighted_sum
+#check Mettapedia.QuantumTheory.YangMills.WilsonOutputSpatial.parameter_second_single
+#check Mettapedia.QuantumTheory.YangMills.WilsonOutputSpatial.entry_identity
+#check Mettapedia.QuantumTheory.YangMills.WilsonOutputSpatial.entry_decay
+#check Mettapedia.QuantumTheory.YangMills.WilsonOutputSpatial.hessian_weighted_row
