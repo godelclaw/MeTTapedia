@@ -107044,3 +107044,104 @@ numerical PDE evolution is used.
 ```sh
 python3 -O lean/navier-stokes/labs/beltrami_pressure_fit_diffusion.py
 ```
+
+## An actual inverse cascade and the velocity concentration it does not certify
+
+[`inverse_cascade_currency.py`](inverse_cascade_currency.py) checks a comparison
+between the velocity observer in PPC5 and an unforced cascade in the literature.
+[Palasek, Theorem 1.1](https://arxiv.org/html/2509.18595v1#S1.Thmthm1)
+constructs smooth periodic data, uniformly bounded in `B^(-1)_(infinity,1)`,
+whose actual global unforced NS solution approximates an arbitrarily large
+decaying shear. Its iterated inverse cascade has internally generated
+parents; it is not an externally forced trajectory. Section 2.2 controls
+the full PDE remainder. No new formalization or independent certification
+of that construction is supplied here.
+
+### Compare the same physical norm
+
+Use normalized Haar measure on the torus. Let an actual unforced solution
+at some time have
+
+```text
+u(t,x)=Theta sin(eta.x) exp(-nu |eta|^2 t)+error,
+A=|Theta| exp(-nu |eta|^2 t)>0,
+||error||infinity <= delta A,       0<=delta<=1/16,
+Theta.eta=0, eta a nonzero integer vector.                (IC1)
+```
+
+The pure shear has squared `L2` norm `A^2/2` and fourth `L4` norm
+`3A^4/8`. Triangle inequalities, kinetic-energy decay and Holder give
+
+```text
+||u0||4 >= ||u0||2 >= ||u(t)||2 >= A(1/sqrt(2)-delta),
+||u(t)||4 <= A((3/8)^(1/4)+delta),
+||u(t)||4/||u0||4
+  <= ((3/8)^(1/4)+delta)/(1/sqrt(2)-delta) < 23/17.        (IC2)
+```
+
+For the last rational bound, use `(3/8)^(1/4)<4/5` and
+`1/sqrt(2)>7/10`. At zero error the fourth power of the ratio is
+at most `3/2`. An arbitrarily large final shear amplitude therefore
+requires correspondingly large original kinetic energy, even when
+the initial negative-order critical norm is uniformly bounded.
+
+Retain the ORIGINAL passive history `H`, its projected field `a=Pi H`,
+and generated remainder `Z=u-a`. Suppose the existing passive estimate
+is written `||a(t)||4 <= C_Pi ||u0||4`, with `C_Pi>=1`, and use the same
+original reference `Fstar >= (1+C_Pi)^4 ||u0||4^4`. For
+`r=||Z(t)||4^4/Fstar`, IC2 implies
+
+```text
+r^(1/4) <= (23/17+C_Pi)/(1+C_Pi) <= 20/17,
+r < 160000/83521 < 2.                                   (IC3)
+```
+
+Thus a near-shear output satisfying IC1 does not enter the `r>64`
+branch of PG or PA3. This conclusion concerns that output window;
+the earlier cascade stages are not covered by IC1 and are untested here.
+There is no identification of `H` with a heat evolution and no reset
+of the initial reference at the start of the output window.
+
+The error tolerance in Palasek's theorem is prescribed independently of
+the target amplitude. Choose it at most `exp(-2)|Theta|/16`. The relative
+error condition then holds throughout the theorem's target window.
+For arbitrary positive viscosity, `u_nu(x,t)=nu u_1(x,nu t)` gives the
+window `[1/(2nu|eta|^2),2/(nu|eta|^2)]`; the same ratios apply. This is
+a periodic statement. The paper's suggested whole-space extension is
+not used.
+
+### A necessary concentration event for the unpaid branch
+
+Conversely, on ANY actual history from nonzero data with the stated original passive bound,
+`r>64` forces
+
+```text
+||u(t)||4/||u0||4 > 2sqrt(2)(1+C_Pi)-C_Pi >= 4sqrt(2)-1,
+||u(t)||4^4/||u0||4^4 > 1217-528sqrt(2) > 470.            (IC4)
+```
+
+Define the effective velocity volume by
+`V_eff(t)=||u(t)||2^4/||u(t)||4^4`. Energy decay and IC4 give
+
+```text
+V_eff(t)/V_eff(0) < 1/470.                               (IC5)
+```
+
+This is a norm-based measure of concentration, not the literal volume
+of a vorticity superlevel set. Uniform amplitude rescaling leaves it
+unchanged. It is a necessary consequence of activation, not a proof
+that such activation is impossible or that it has a finite cumulative
+price. The signed pressure history in PPC5 remains open.
+
+The comparison uses energy decay and the original passive bound. It is
+an observer calibration, not the additional directional or renewal gain
+that a proof must obtain from the exact NS nonlinearity.
+
+The scalar constants are checked exactly, including under `python3 -O`.
+The energy, passive-transport and PDE-transfer arguments remain analytic;
+no new Lean declaration, sparse-set estimate or arbitrary-data payment
+is claimed.
+
+```sh
+python3 -O lean/navier-stokes/labs/inverse_cascade_currency.py
+```
