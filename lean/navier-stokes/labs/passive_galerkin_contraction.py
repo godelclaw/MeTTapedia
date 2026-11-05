@@ -1,4 +1,4 @@
-"""Exact passive fourth-moment defect caused by Fourier truncation.
+"""Exact passive fourth/eighth-moment defects caused by Fourier truncation.
 
 The positive-rate example is a coupled Galerkin ODE, not an actual
 Navier--Stokes/passive PDE history. The genuine passive equation has
@@ -49,6 +49,23 @@ def main():
          'both finite and full passive systems retain the L2 cancellation')
     need(p.inner(residual, residual) == Q(51)/4096,
          'the complete omitted passive residual has its exact nonzero norm')
+    speed = f.dot(V, V)
+    speed2 = f.mul(speed, speed)
+    speed3 = f.mul(speed2, speed)
+    w8 = [f.mul(speed3, v) for v in V]
+    need(p.inner(w8, adv) == f.ZERO, 'genuine passive eighth-moment transport cancels')
+    production8 = -8*p.inner(w8, retained)
+    diffusion8 = -8*p.inner(w8, p.lap(V))
+    need(production8 == Q(146795895)/33554432,
+         'the retained advection also creates the exact eighth-moment defect')
+    positive_diffusion8 = f.ZERO
+    for j in range(3):
+        dj = [f.diff(v, j) for v in V]
+        pairing = f.dot(V, dj)
+        positive_diffusion8 += 8*p.meanprod(speed3, f.dot(dj, dj))
+        positive_diffusion8 += 48*p.meanprod(speed2, f.mul(pairing, pairing))
+    need(diffusion8 == positive_diffusion8 == Q(6886124199)/67108864,
+         'the complete eighth-moment diffusion agrees with its positive form')
     for nu in (Q(1), Q(2)/7):
         A = 128*nu
         u = p.scale(A, V)
@@ -67,12 +84,18 @@ def main():
              'the finite passive fourth moment increases at positive viscosity')
         need(2*p.inner(u, H_rate) == -2*nu*A*A*ens,
              'the same finite passive history still dissipates L2 energy')
+        need(8*A**7*p.inner(w8, true_H_rate) == -nu*A**8*diffusion8,
+             'the actual passive eighth moment decreases')
+        need(8*A**7*p.inner(w8, H_rate) == nu*A**8*Q(30693624921)/67108864,
+             'the same cutoff violates the L8 resource used by PPC1')
     result = {
         'initial_velocity_and_passive': 'A V, V=U+N(U)/4, U=(sin y,sin z,sin x)',
         'truncation': '|k_j|<=1 in each coordinate',
         'positive_viscosity_amplitude': 'A=128 nu for every nu>0',
         'actual_passive_fourth_rate': '-nu A^4 (23847/2048)',
         'Galerkin_passive_fourth_rate': '+nu A^4 (29145/2048)',
+        'actual_passive_eighth_rate': '-nu A^8 (6886124199/67108864)',
+        'Galerkin_passive_eighth_rate': '+nu A^8 (30693624921/67108864)',
         'advective_projection_defect': 'A^5 (207/1024)',
         'L2_rate_both': '-2nu A^2 (51/32)',
         'initial_generated_derivative_both': 0,

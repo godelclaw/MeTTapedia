@@ -105853,6 +105853,21 @@ The coupled Galerkin ODE instead satisfies
 (||H_1||4^4)'(0)=+nu A^4 (29145/2048)>0.             (PGC3)
 ```
 
+The SAME datum, cutoff and amplitude also violate the L8 resource in
+PPC1. Writing `w8=|V|^6 V`, the complete exact coefficients are
+
+```text
+-8 integral w8.Q_1[(V.grad)V]=146795895/33554432,
+D8(V)=8 integral |V|^6|grad V|^2
+      +48 sum_j integral |V|^4(V.partial_j V)^2
+     =6886124199/67108864.
+```
+
+Thus the actual passive eighth moment has initial derivative
+`-nu A^8 (6886124199/67108864)<0`, while the finite ODE has derivative
+`+nu A^8 (30693624921/67108864)>0`. The checker independently verifies
+the displayed positive form of D8 as well as its Laplacian pairing.
+
 Both systems still have initial passive energy derivative
 `-2nu A^2 (51/32)`, and both generated fields `Z=u-Pi H` start with
 `Z(0)=Z_t(0)=0`. Agreement with these tests therefore does not identify
@@ -105867,9 +105882,9 @@ This example does not exclude convergent Galerkin approximations, a
 properly enclosed numerical history or any full-original-data allowance.
 
 Every convolution output is retained before the explicit cutoff. The
-checker verifies PGC2--PGC3, the omitted-residual work and both initial
-generated-velocity cancellations in exact rational arithmetic. Local PDE
-existence and the short-time interpretation are analytic, not newly
+checker verifies PGC2--PGC3, the L8 defect, the omitted-residual work and
+both initial generated-velocity cancellations in exact rational arithmetic.
+Local PDE existence and the short-time interpretation are analytic, not newly
 Lean-certified. No arbitrary-history estimate or new continuation theorem
 is asserted.
 
