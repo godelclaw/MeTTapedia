@@ -104387,3 +104387,147 @@ The arbitrary-data R3/T3 continuation estimate remains open.
 ```sh
 python3 lean/navier-stokes/labs/stretching_intermittency.py
 ```
+
+
+## Pressure cofactors and the cost of adapting a geometric receiver
+
+[`piola_pressure_receiver.py`](piola_pressure_receiver.py) checks a spatial
+pressure cancellation and the cost of making its coefficient depend on
+geometry. Its consumer is the complete stretching-vector source SI1.
+It does not introduce a new flow model or continuation theorem.
+
+For B=grad u, P=Hess p and C=cof B, the Piola identity is
+sum_j partial_j C_ij=0. On the torus, or for sufficiently decaying smooth
+whole-space fields, it gives the known generalized Betchov relations
+
+```text
+int P:B=0, int P:C=0,
+int P:B^2=-(1/2)int|P|^2=-(1/2)int[tr(B^2)]^2.          (PP1)
+```
+
+[Carbone--Wilczek, Section 5](https://arxiv.org/html/2112.12820v1) gives
+the pressure relations. Here their deterministic spatial versions follow
+from Piola and the actual pressure Poisson equation; no isotropic ensemble
+is assumed. The negative square in PP1 is not a time-integrated pressure
+allowance: the physical receiver in SI1 is cubic in the gradient.
+
+### The complete local geometry and its flux
+
+Keep the same actual fluid and fix delta>0 originally. Set
+
+```text
+S=sym B, W=skew B, omega=curl u, zeta=S omega=B omega,
+m=sqrt(|omega|^2+delta), n=omega/m, a=n.Sn,
+tau=Sn-a n, A=S^2-(|S|^2/2)Id, C0=A-SW-WS.
+C=C0+(omega tensor omega)/4.                             (PP2)
+```
+
+C is the FULL cofactor, including its antisymmetric part. Since |n|<1,
+tau need not be perpendicular to n. No unit-vector identity is silently
+applied to this regularization. For T=sym(zeta tensor omega),
+
+```text
+T-4a sym C=m^2 sym(tau tensor n)-4a A.                   (PP3)
+```
+
+At an algebraically aligned nonzero-vorticity point with
+S=diag(-alpha/2,-alpha/2,alpha), omega=f e3, the unregularized expression
+T-4alpha sym C is diag(2alpha^3,2alpha^3,-alpha^3). Its explicit f^2
+receiver cancels. This is a pointwise calculation, not an invariant NS
+class; actual turning, coefficient derivatives and spatial compatibility
+must still be retained.
+
+Define the signed geometric density and flux by
+
+```text
+G=-4a A:P-4(C0 grad a).grad p
+  +m^2[a div n-S:grad n+(m/2)n.curl n](n.grad p)
+  -2m(tau.grad m)(n.grad p)-m^2[(tau.grad)n].grad p,
+F=4a C^T grad p+(zeta-a omega)(omega.grad p).
+
+zeta.P omega=G+div F.                                   (PP4)
+```
+
+The direction identity used here is
+n.grad a=-a div n-div tau+S:grad n-(m/2)n.curl n.
+It follows from div S=-curl omega/2 and remains regular at omega=0.
+The checker evaluates PP4 without radicals using m^2=|omega|^2+delta;
+it also includes an actual nodal point of an exact heat-decaying cell.
+
+For a spatial weight eta,
+
+```text
+int eta zeta.P omega=int eta G-int grad eta.F.           (PP5)
+```
+
+Write M_v=sum_j(partial_j B)(partial_j omega) for the mixed viscous vector
+from SI1, and Q_eta=int eta|zeta|^2. The complete localized balance is
+
+```text
+Q_eta'+2nu int eta|grad zeta|^2
+ =-2int eta G+2int grad eta.F-4nu int eta zeta.M_v
+   +int(eta_t+u.grad eta+nu Delta eta)|zeta|^2.
+```
+
+Adjacent patches cancel pressure flux only when
+they share the same reconstructed field and flux. Different local
+coefficients cannot be glued by matching scalar stocks alone.
+
+PP4 redistributes the ordinary pressure integration-by-parts formula
+int zeta.P omega=-int[omega div zeta+(zeta.grad)omega].grad p.
+It provides no net critical gain merely by moving a derivative. The
+remaining strain, direction, magnitude-gradient and mixed-diffusion
+correlations still require an original signed history estimate.
+
+### Actual NS data make the omitted bill nonzero
+
+Use the preceding actual initial data v_+=U+N(U)/4 and v_-=U-N(U)/4,
+U=(sin y,sin z,sin x). They retain the full canonical pressure. Both have
+int|P|^2=579/2048 and int P:B^2=-579/4096. With g=omega.Somega,
+
+```text
+int g P:C=+/-199/32768,
+int(C grad g).grad p=-/+199/32768.                       (PP6)
+```
+
+The unweighted cofactor work is zero, but its geometry-dependent version
+is not. This also holds for the actual regularized coefficient a, at an
+explicit finite ORIGINAL delta=2^14. An exact Fourier coefficient bound
+shows
+
+```text
+|delta int a P:C-int g P:C|
+ <=18028575/8589934592 < (1/2)(199/32768).                (PP7)
+```
+
+Thus the signed bill cannot be removed as an exact adaptive cancellation.
+The discarded spin part matters as well. For v_-, replacing C by sym C
+in the g-weighted gradient flux gives 757/131072. The required additional
+divergence correction is 39/131072; their sum is the full 199/32768.
+The signs reverse for v_+.
+
+There is a direct local sign test with delta=1/16. At
+x=0, cos y=3/5, sin y=4/5, z=pi/2, for initial velocity -v_-,
+
+```text
+zeta.P omega=-31/3750,
+G=3775700371/39680640000>0,
+div F=-820745399/7936128000.                             (PP8)
+```
+
+Omitting div F predicts a depleting pressure contribution -2G, while the
+actual pressure contribution -2zeta.Pomega is positive. These are real
+smooth mean-zero data and actual local unforced NS histories at every
+prescribed positive viscosity. Strict signs persist on short intervals
+by local smooth existence and continuity. No global record, uniform
+interval, infinite renewal or singularity is asserted.
+
+The known spatial constraint and the adaptive interface costs are kept
+together. This rules out using the cancellation alone as the missing
+payment. The signed arbitrary-history estimate in SI1 remains open on
+both domains. All PDE transfers and spatial identities here are analytic
+with exact checks; no new Lean theorem or independent review is claimed.
+
+```sh
+python3 lean/navier-stokes/labs/piola_pressure_receiver.py
+```

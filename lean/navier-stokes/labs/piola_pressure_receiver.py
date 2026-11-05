@@ -1,0 +1,149 @@
+"""Spatial pressure compatibility and the cost of an adaptive receiver.
+
+The deterministic identities and actual local NS transfers are analytic.
+These exact checks establish no original-data continuation allowance.
+"""
+import json
+import sympy as s
+import mixed_parent_action as f
+from stretching_intermittency import field,meanprod,inner,dot
+
+
+def pair(A,B):
+    return s.expand(sum(A[i,j]*B[i,j] for i in range(3) for j in range(3)))
+
+
+def curlmat(B):
+    return s.Matrix([B[2,1]-B[1,2],B[0,2]-B[2,0],B[1,0]-B[0,1]])
+
+
+def algebra():
+    b=s.symbols('b0:8',real=True);B=s.Matrix([[b[0],b[1],b[2]],
+        [b[3],b[4],b[5]],[b[6],b[7],-b[0]-b[4]]])
+    S=(B+B.T)/2;W=(B-B.T)/2;omega=curlmat(B)
+    A=S*S-s.trace(S*S)*s.eye(3)/2
+    for q in B.cofactor_matrix()-(A-S*W-W*S+omega*omega.T/4):
+        f.zero(q,'the genuine gradient cofactor contains its full antisymmetric spin part')
+    alpha,r=s.symbols('alpha r',real=True)
+    aligned=s.Matrix([[-alpha/2,-r/2,0],[r/2,-alpha/2,0],[0,0,alpha]])
+    w=s.Matrix([0,0,r]);z=aligned*w;T=(z*w.T+w*z.T)/2
+    C=aligned.cofactor_matrix();Cs=(C+C.T)/2
+    for q in T-4*alpha*Cs-s.diag(2*alpha**3,2*alpha**3,-alpha**3):
+        f.zero(q,'an aligned point loses its explicit longitudinal vorticity-square receiver')
+
+
+def mm(A,B):
+    return [[f.add(*(f.times(A[i][k],B[k][j]) for k in range(3))) for j in range(3)] for i in range(3)]
+
+
+def mv(A,v):
+    return [f.add(*(f.times(A[i][j],v[j]) for j in range(3))) for i in range(3)]
+
+
+def mean_pair(A,B):
+    return s.expand(sum(meanprod(A[i][j],B[i][j]) for i in range(3) for j in range(3)))
+
+
+def cofactor(A):
+    C=[]
+    for i in range(3):
+        rows=[k for k in range(3) if k!=i];row=[]
+        for j in range(3):
+            cols=[k for k in range(3) if k!=j]
+            row.append(f.scale((-1)**(i+j),f.add(
+                f.times(A[rows[0]][cols[0]],A[rows[1]][cols[1]]),
+                f.scale(-1,f.times(A[rows[0]][cols[1]],A[rows[1]][cols[0]])))))
+        C.append(row)
+    return C
+
+
+def global_pressure(u,sign):
+    f.physical(u);_,p=f.source(u)
+    B=[[f.dx(u[i],j) for j in range(3)] for i in range(3)];B2=mm(B,B);C=cofactor(B)
+    P=[[f.dx(f.dx(p,i),j) for j in range(3)] for i in range(3)]
+    for i in range(3):
+        f.need(not f.add(*(f.dx(C[i][j],j) for j in range(3))),
+               'the full spatial cofactor has zero row divergence')
+    F=f.add(*(B2[i][i] for i in range(3)));p2=mean_pair(P,P)
+    f.zero(mean_pair(P,C),'the constant-coefficient global Piola pressure work is zero')
+    f.zero(mean_pair(P,B),'the full pressure Hessian annihilates the integrated gradient receiver')
+    f.zero(mean_pair(P,B2)+p2/2,'the generalized Betchov pressure identity has its exact negative square')
+    f.zero(p2-meanprod(F,F),'the canonical pressure Hessian and Laplacian have identical L2 norm')
+    w=f.curl(u);z=mv(B,w);g=dot(w,z);gradp=[f.dx(p,j) for j in range(3)]
+    gradg=[f.dx(g,j) for j in range(3)]
+    scalar=f.add(*(f.times(P[i][j],C[i][j]) for i in range(3) for j in range(3)))
+    weighted=meanprod(g,scalar);gradient_flux=inner(mv(C,gradg),gradp)
+    f.zero(weighted+gradient_flux,'adaptive receiver work retains its full pressure-gradient flux')
+    Cs=[[f.scale(s.Rational(1,2),f.add(C[i][j],C[j][i])) for j in range(3)] for i in range(3)]
+    divCs=[f.add(*(f.dx(Cs[i][j],j) for j in range(3))) for i in range(3)]
+    symflux=inner(mv(Cs,gradg),gradp);correction=meanprod(g,dot(divCs,gradp))
+    f.zero(weighted+symflux+correction,'symmetrizing the cofactor retains an additional derivative correction')
+    f.zero(correction+sign*s.Rational(39,131072),'the lost antisymmetric compatibility cost is nonzero on actual NS data')
+    f.zero(weighted-sign*s.Rational(199,32768),'the two actual prepared phases have opposite nonzero weighted pressure work')
+    f.zero(p2-s.Rational(579,2048),'the matching phases retain identical full pressure-Hessian energy')
+    ell1=lambda poly:s.simplify(sum(s.sqrt(s.expand(c*s.conjugate(c))) for c in poly.values()))
+    bound=ell1(dot(w,w))*ell1(g)*ell1(scalar);delta=2**14
+    f.zero(bound-s.Rational(18028575,524288),'the regularized continuum error has an exact original Fourier bound')
+    f.need(bound/delta<abs(weighted)/2,
+           'at a fixed finite regularizer the continuum adaptive work has a strict nonzero sign')
+    return {'phase':sign,'pressure_hessian_energy':str(p2),
+        'P_B_squared':str(mean_pair(P,B2)),'weighted_g_cofactor_work':str(weighted),
+        'gradient_flux':str(gradient_flux),'original_delta':delta,
+        'symmetrized_gradient_flux':str(symflux),'symmetrization_correction':str(correction),
+        'error_in_delta_times_regularized_work':str(bound/delta),
+        'regularized_work_sign':sign}
+
+
+def evaluate(poly,phase):
+    return s.expand(sum(a*s.prod(phase[j]**k[j] for j in range(3)) for k,a in poly.items()))
+
+
+def local_geometry(u,phase,delta):
+    f.physical(u);_,p=f.source(u)
+    B=s.Matrix(3,3,lambda i,j:evaluate(f.dx(u[i],j),phase));S=(B+B.T)/2;W=(B-B.T)/2
+    dB=[s.Matrix(3,3,lambda i,j:evaluate(f.dx(f.dx(u[i],j),ell),phase)) for ell in range(3)]
+    omega=curlmat(B);dw=s.Matrix.hstack(*(curlmat(q) for q in dB));zeta=B*omega
+    gradp=s.Matrix([evaluate(f.dx(p,j),phase) for j in range(3)])
+    P=s.Matrix(3,3,lambda i,j:evaluate(f.dx(f.dx(p,i),j),phase))
+    C=B.cofactor_matrix();A=S*S-s.trace(S*S)*s.eye(3)/2;C0=A-S*W-W*S
+    dC=[q.T*B.T+B.T*q.T-s.trace(B*q)*s.eye(3) for q in dB]
+    divC=s.Matrix([sum(dC[j][i,j] for j in range(3)) for i in range(3)])
+    for q in divC:f.zero(q,'the local jets satisfy spatial Piola compatibility')
+    d=s.expand(omega.dot(omega)+delta);h=s.Matrix([omega.dot(dw[:,j]) for j in range(3)])
+    g=s.expand(omega.dot(zeta));a=s.cancel(g/d)
+    dz=[q*omega+B*dw[:,j] for j,q in enumerate(dB)]
+    dg=s.Matrix([dw[:,j].dot(zeta)+omega.dot(dz[j]) for j in range(3)])
+    da=(dg/d-2*g*h/d**2).applyfunc(s.cancel);v=zeta-a*omega;K=dw-omega*h.T/d
+    dv=[dz[j]-da[j]*omega-a*dw[:,j] for j in range(3)];divv=sum(dv[j][j] for j in range(3))
+    terms=[-4*a*pair(A,P),-4*(C0*da).dot(gradp),
+        (a*s.trace(K)-pair(S,K)+omega.dot(curlmat(K))/2)*omega.dot(gradp),
+        -2*v.dot(h)*omega.dot(gradp)/d,-(K*v).dot(gradp)]
+    direct=zeta.dot(P*omega)
+    fluxdiv=4*((C*da).dot(gradp)+a*pair(C,P)+a*divC.dot(gradp))
+    fluxdiv+=divv*omega.dot(gradp)+(dw*v).dot(gradp)+v.dot(P*omega)
+    f.zero(direct-sum(terms)-fluxdiv,'regularized direction reduction preserves the complete local interface divergence')
+    return {'vorticity_squared':str(s.cancel(omega.dot(omega))),
+        'direct_pressure_contraction':str(s.cancel(direct)),
+        'geometry_without_flux':str(s.cancel(sum(terms))),
+        'flux_divergence':str(s.cancel(fluxdiv))}
+
+
+if __name__=='__main__':
+    algebra();U=field(1);N,_=f.source(U)
+    flows={sign:f.vadd(U,f.vscale(s.Rational(sign,4),N)) for sign in [-1,1]}
+    phase=(s.Integer(1),(3+4*s.I)/5,s.I)
+    local=local_geometry(f.vscale(-1,flows[-1]),phase,s.Rational(1,16))
+    f.need(s.Rational(local['direct_pressure_contraction'])<0<s.Rational(local['geometry_without_flux']),
+           'omitting interface divergence predicts the opposite pressure sign on actual data')
+    cell=f.vadd(f.harmonic((0,1,0),(1,0,0),True),f.harmonic((1,0,0),(0,1,0),True))
+    cell_source,_=f.source(cell)
+    f.need(not any(cell_source),'the nodal fixture is an actual exact heat-decaying cell at every positive viscosity')
+    node=local_geometry(cell,((3+4*s.I)/5,(3+4*s.I)/5,s.Integer(1)),s.Rational(1,16))
+    f.zero(s.Rational(node['vorticity_squared']),'the regularized identity includes an actual vorticity node')
+    print(json.dumps({'global_pressure':[global_pressure(flows[sign],sign) for sign in [-1,1]],
+        'local_sign_reversal_if_flux_omitted':local,'actual_vorticity_node':node,
+        'identity':'zeta.Hess(p)omega = geometric_work + div[4a cof(B)^T grad p + (zeta-a omega)(omega.grad p)]',
+        'regularization':'a=(omega.Somega)/(|omega|²+delta), delta>0 fixed originally',
+        'scope':'exact spatial constraints and analytic actual local unforced NS transfer at every positive viscosity',
+        'unpaid':'the signed geometric flux and mixed diffusion over arbitrary compatible histories; moving a derivative gives no net critical gain',
+        'global_status':'arbitrary-data original-history continuation bound on R3/T3 remains OPEN'},indent=2,sort_keys=True))

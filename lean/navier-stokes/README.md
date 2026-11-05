@@ -1673,6 +1673,14 @@ depleting across the whole profile family. Prepared phases also reverse
 the full pressure work with equal initial energy and reserve. The signed
 later pressure and mixed-diffusion allowance remains open.
 
+The [Piola pressure receiver](labs/README.md#pressure-cofactors-and-the-cost-of-adapting-a-geometric-receiver)
+reuses the generalized Betchov pressure constraint and derives a local
+geometric decomposition with its complete interface flux. Actual NS
+data reverse the apparent local pressure sign if that flux is omitted.
+Symmetrizing the cofactor before differentiation also loses a nonzero
+correction. The spatial cancellation retains a signed geometric bill;
+it supplies no original-data time allowance or net critical gain.
+
 ### The paid angular bank is not a uniform critical allowance
 
 The [fixed-energy test](labs/compact_euler_bank_obstruction.py) uses a
