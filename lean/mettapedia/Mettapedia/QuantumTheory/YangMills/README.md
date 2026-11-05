@@ -5679,6 +5679,30 @@ The Wilson reserve is unchanged. Constants precede volume, depth, background,
 spatial center and input tangent. This curl-relative error does not yet
 identify the principal form with the curved eliminated quadratic form or
 supply the nonlinear derivative contacts and current-law reserve.
+[WilsonKineticWindingProducts.lean](WilsonKineticWindingProducts.lean)
+extends the unreduced integer path product to matrix coefficients and the
+actual 49 rooted channels. Physical/channel norm comparison costs seven;
+entry first moments A,B give inverse error `33614*theta*A*B`, assuming the
+coefficient convolution identity. [WilsonConditionalCellFrame.lean](WilsonConditionalCellFrame.lean)
+removes the fine cell phases with exact seam and action identities.
+[WilsonConditionalSymbol.lean](WilsonConditionalSymbol.lean) retains all 16
+aliases, proves exact finite-torus sampling and unitary Cartan-cell matching,
+and gives a continuous periodic matrix H_j(p) with `Gamma*I<=H_j(p)<=5*I`.
+Here `Gamma=uniformConditionalRate 4>0`; at penalty four the inverse
+polynomial of scale six has tail `(1-Gamma/6)^N/Gamma`. Accuracy determines
+N before depth, momentum and volume. [WilsonConditionalPolynomial.lean](WilsonConditionalPolynomial.lean)
+also treats the complete real current precision for alpha,delta in [4,8],
+with lower rate `4*Gamma` and polynomial scale `10+4*Gamma`. These two
+normalizations remain explicit.
+[WilsonReferenceTangentLift.lean](WilsonReferenceTangentLift.lean) gives an
+exact right inverse of the actual block derivative at every retained field;
+its fine curl energy is four times coarse curl energy. Translation by this
+lift rewrites the current Schur minimum with zero soft mismatch and the
+complete generated prior. At flat retained fields and prior penalty four,
+that source has squared norm at most `4*(wilsonReserve+2*coefficientBudget^2)`
+times coarse curl energy, uniformly in volume and prior depth, and vanishes
+on zero-curl tangents. The inverse polynomial's weighted coefficient moments,
+curved Schur matching, nonlinear contacts and current-Haar reserve remain open.
 [WilsonOrderedLie.lean](WilsonOrderedLie.lean) provides true ordered unit
 left-link derivatives of quaternion words. Its exact insertion rule keeps
 inverse factors, repeated links and every noncommutative contact.
