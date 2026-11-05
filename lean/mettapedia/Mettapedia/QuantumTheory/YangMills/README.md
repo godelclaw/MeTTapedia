@@ -2985,6 +2985,41 @@ Later generated priors, full-Haar complements and connected interfaces are
 not estimated here. The spatial rate has not been compared with the frozen
 RG rate; no preservation of that weighted norm is inferred.
 
+[WilsonGibbsCumulants.lean](WilsonGibbsCumulants.lean) derives spatial
+third- and fourth-cumulant bounds from finite propagation and conditional
+heat-bath variance contraction. All singleton and pair cuts are included;
+coincident and overlapping supports are allowed. The mark budgets remain
+separate.
+
+[WilsonRegularResponse.lean](WilsonRegularResponse.lean) applies this to
+**all** regular primitive profiles at once. Put
+`C2=9996*exp(gamma/2)*exponentialVolumeBound(4,eta/2)` and
+`C3=73304*exp(gamma/2)*exponentialVolumeBound(4,eta/3)`. Then
+
+```
+abs(Cov_Hhat(F,G) - Cov_H0(F,G))
+  <= C2*delta*A*B*exp(-eta*dist(l,m)/2)
+abs(Cum3_Hhat(F,G,H) - Cum3_H0(F,G,H))
+  <= C3*delta*A*B*C*exp(-eta*(dist(l,m)+dist(l,k))/3).
+```
+
+These hold for fixed continuous marks in radius-four balls, with budgets
+`A,B>=0` for covariance and `A,B,C>0` for the third comparison.
+The two exact normalizers, linear terms and source-dependent means remain.
+The covariance difference has a weighted row bound at rate `eta/4`.
+At thermal cutoff, `delta=B3*p^3/sqrt(beta)`.
+`Profile.jet` consists of genuine root-coordinate derivatives of order
+`k<=2`, including cutoff contacts, with budget
+`beta*B3*rc^(3-k)*(1+cutoffBudget(33))^k` on unit directions.
+`covariance_jet_comparison` and `thirdCumulant_jet_comparison` instantiate
+the bounds with these actual derivative marks.
+
+The constants precede volume and admissible background data. These are
+completed primitive regular laws, not later generated priors or full-Haar
+laws. Root-coordinate jets are not identified with retained-field scores.
+Generated-prior control, connected bad interfaces, the signed reserve and
+preservation of the frozen RG rate remain separate obligations.
+
 [WilsonStarActivity.lean](WilsonStarActivity.lean) proves a fresh source and
 boundary-response estimate for any nonempty finite collection of original
 Wilson staples. For `E(v)=sum potential(q_i*v^{-1})` and the fixed flat-star
