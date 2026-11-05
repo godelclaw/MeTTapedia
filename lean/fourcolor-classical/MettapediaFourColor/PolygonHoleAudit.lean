@@ -1,6 +1,8 @@
 import MettapediaFourColor.CylinderPolygonReduction
 import MettapediaFourColor.FiveCylinderReduction
 import MettapediaFourColor.TriangleColourPropagation
+import MettapediaFourColor.IcosahedralPolygonSupply
+import MettapediaFourColor.CylinderAffinePolygonSupply
 import Lean.Util.CollectAxioms
 
 open Lean Elab Command
@@ -53,7 +55,24 @@ run_cmd do
     ``FourColor.TriangleColourPropagation.propagated_colour,
     ``FourColor.TriangleColourPropagation.not_three_colourable,
     ``FourColor.TriangleColourPropagation.outside_colourable,
-    ``FourColor.TriangleColourPropagation.excludes_cancellation]
+    ``FourColor.TriangleColourPropagation.excludes_cancellation,
+    ``FourColor.AffineRefinementColouring.local_turn_ne,
+    ``FourColor.NativeTriangularCharts.affineColouring,
+    ``FourColor.NativeTriangularCharts.refined_simple,
+    ``FourColor.ThreeColourEvenDegrees.even,
+    ``FourColor.ColouredHoleBoundary.pentagon_root,
+    ``FourColor.ColouredHoleBoundary.hexagon_ear,
+    ``FourColor.ColouredHoleBoundary.pentagon_choice,
+    ``FourColor.ColouredHoleBoundary.hexagon_choice,
+    ``FourColor.SaturatedFourthColouring.exists_saturated,
+    ``FourColor.ColouredHoleBatch.joint_choice,
+    ``FourColor.PolygonColourNormalForm.colourable_iff,
+    ``FourColor.PolygonColourNormalForm.nonempty_of_odd,
+    ``FourColor.AffinePolygonSupply.complete_reconstruction,
+    ``FourColor.IcosahedralPolygonSupply.reduction,
+    ``FourColor.IcosahedralPolygonSupply.unbounded,
+    ``FourColor.CylinderAffinePolygonSupply.reduction,
+    ``FourColor.CylinderAffinePolygonSupply.vertices_lower_bound]
   let forbidden := [`sorryAx, `Lean.ofReduceBool, `FourColor.Bulk, `FourColor.Present, `FourColor.Configurations,
     `FourColor.theConfig, `FourColor.theRedpart, `FourColor.Discharge,
     `FourColor.fourColorTheorem, `FourColor.ClassicalAssembly,

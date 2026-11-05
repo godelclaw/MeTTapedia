@@ -1,0 +1,47 @@
+{
+  "status": "Exact finite program checks, not Lean certificates",
+  "selection": "Affine F2 squared coordinates from the antiprism repair",
+  "cases": [
+    {
+      "frequency": 2,
+      "input_vertices": 42,
+      "selected": 10,
+      "selected_degrees": {
+        "6": 10
+      },
+      "output_vertices": 32,
+      "dart_drop": 60,
+      "native_sphere": true,
+      "retained_edges": true,
+      "complete_reconstruction": true
+    },
+    {
+      "frequency": 3,
+      "input_vertices": 92,
+      "selected": 23,
+      "selected_degrees": {
+        "5": 3,
+        "6": 20
+      },
+      "output_vertices": 69,
+      "dart_drop": 138,
+      "native_sphere": true,
+      "retained_edges": true,
+      "complete_reconstruction": true
+    },
+    {
+      "frequency": 5,
+      "input_vertices": 252,
+      "selected": 63,
+      "selected_degrees": {
+        "5": 3,
+        "6": 60
+      },
+      "output_vertices": 189,
+      "dart_drop": 378,
+      "native_sphere": true,
+      "retained_edges": true,
+      "complete_reconstruction": true
+    }
+  ]
+}
