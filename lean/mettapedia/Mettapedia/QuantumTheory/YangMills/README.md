@@ -5714,8 +5714,33 @@ Constants precede volume and elimination depth. The covariant path filters
 have inverse-product error at most
 `33614*(B_H/(a/16))*(B_I/(lambda/16))*theta` in the weighted root norm,
 for retained plaquette chords at most theta. The permitted rate includes
-the fixed kinetic comparison rate. Curved generated-row identification,
-nonlinear contacts and the full current-Haar reserve remain open.
+the fixed kinetic comparison rate.
+[WilsonConditionalParametrix.lean](WilsonConditionalParametrix.lean) constructs
+an actual inverse on `C_inv*theta<1`, with bound `343*B_I/(1-C_inv*theta)`;
+its bilinear approximation error retains both source norms.
+[WilsonReferenceIntegerPaths.lean](WilsonReferenceIntegerPaths.lean) identifies
+all reference-lift integer paths, including negative steps and windings.
+[WilsonConditionalPrincipal.lean](WilsonConditionalPrincipal.lean) identifies
+the full alias prior with restricted fine precision and the soft block term
+with exactly four times the actual averaging Gram.
+[WilsonKineticWindingConvolution.lean](WilsonKineticWindingConvolution.lean)
+provides rectangular filters and weighted convolution moments.
+[WilsonKineticCurlGram.lean](WilsonKineticCurlGram.lean) compares the positive
+full integer curl/factor Gram with the complete precision filter, with error
+`C_G*theta`, where `rho=factorDecayRate/16`,
+`W=wilsonReserve+(B+B/rho)^2`, and
+`C_G=(960*W+576*B^2/rho^2)*exp(2*rho)`.
+Its counting form equals `integerQuadratic` on imaginary tangents exactly.
+[WilsonConditionalReferenceGram.lean](WilsonConditionalReferenceGram.lean)
+restricts this result to the physical free roots. Coarse rate eta uses fine
+rate eta/2; the conditional error constant is `C_R=2*exp(2*rho)*C_G`.
+For `L=C_inv+343*B_I*C_R`, `theta<=1/(2*(1+L))` and
+`0<=eta<=min(2*rho,lambda/16)`, the actual positive conditional reference
+satisfies `rootNorm(f)<=686*B_I*rootNorm(H*f)`.
+Its counting bilinear form is symmetric and nonnegative at every background.
+Constants precede volume and Gaussian elimination depth. The curved coarse
+Schur reserve, nonlinear contacts, fresh normalized sources and full
+current-Haar reserve remain open.
 [WilsonOrderedLie.lean](WilsonOrderedLie.lean) provides true ordered unit
 left-link derivatives of quaternion words. Its exact insertion rule keeps
 inverse factors, repeated links and every noncommutative contact.
