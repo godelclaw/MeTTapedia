@@ -169,6 +169,141 @@ def opposite_sign_fixture(N):
             'equal_radius_same_helicity_source':'zero'}
 
 
+def inverse_cutoff_flux_test():
+    """A fixed-energy all-positive-helicity input has order-K flux.
+
+    All source modes and canonical pressure are retained. The transfer to
+    actual local unforced NS is analytic, not a closed triad evolution.
+    """
+    def pairing(v, w):
+        value = s.simplify(sum(s.conjugate(a)*w[j].get(k, 0)
+                              for j, row in enumerate(v) for k, a in row.items()))
+        f.zero(s.im(value), 'the full physical pairing is real')
+        return s.simplify(s.re(value))
+
+    records, rank_three = [], []
+    base_source = None
+    nu = s.symbols('nu', positive=True)
+    for N in (1, 2, 8):
+        p, q, r = (3*N, 0, 0), (0, 4*N, 0), (3*N, 4*N, 0)
+        cutoff = s.Rational(9, 2)*N
+        for phase in (1, -1):
+            u = tidy(f.vadd(eigenparent(p, (0, 1, s.I)),
+                           eigenparent(q, (1, 0, -s.I)),
+                           eigenparent(r, (-s.Rational(4, 5), s.Rational(3, 5), s.I),
+                                       phase*s.I)))
+            f.physical(u)
+            f.exact(all_helical(u, 1), u, 'every original coefficient has positive helicity')
+            f.need(not any(all_helical(u, -1)), 'no negative original helicity is hidden')
+            source, pressure = f.source(u)
+            source = tidy(source)
+            f.exact(source, project(cross(u, f.curl(u))),
+                    'the full pressure-projected advective and rotated sources agree')
+            f.need(bool(pressure), 'the physical canonical pressure is nonzero')
+            high = [{k: a for k, a in row.items() if sum(x*x for x in k) > cutoff**2}
+                    for row in u]
+            E, Etail, flux = norm(u)/2, norm(high)/2, pairing(high, source)
+            f.zero(E-s.Rational(3, 2), 'total energy is fixed throughout the frequency family')
+            f.zero(Etail-s.Rational(1, 2), 'tail energy uses the strict physical cutoff')
+            f.zero(flux-phase*s.Rational(3, 5)*N, 'the exact helical tail flux is linear in frequency')
+            lower_cutoff = s.Rational(7, 2)*N
+            above_lower = [{k: a for k, a in row.items() if sum(x*x for x in k) > lower_cutoff**2}
+                           for row in u]
+            lower_flux = pairing(above_lower, source)
+            f.zero(norm(above_lower)/2-1, 'the lower-cutoff tail energy is also fixed')
+            f.zero(lower_flux+phase*s.Rational(3, 5)*N,
+                   'the same full interaction transfers energy back across the lower cutoff')
+            high_source, _ = f.source(above_lower)
+            low_birth = [{k: a for k, a in row.items() if sum(x*x for x in k) <= lower_cutoff**2}
+                         for row in high_source]
+            f.need(set().union(*low_birth) == {p, tuple(-x for x in p)},
+                   'the complete high-input source creates precisely the missing low pair')
+            f.zero(norm(low_birth)-9*s.Rational(1, 20)*N*N,
+                   'the low-source amplitude has no inverse-cutoff decay')
+            transfers = []
+            for k in (p, q, r):
+                pair = [{ell: a for ell, a in row.items() if ell in (k, tuple(-x for x in k))}
+                        for row in u]
+                transfers.append(pairing(pair, source))
+            f.need(transfers == [phase*s.Rational(3, 5)*N,
+                                 -phase*s.Rational(6, 5)*N,
+                                 phase*s.Rational(3, 5)*N],
+                   'all three original channel transfers are retained')
+            f.zero(pairing(u, source), 'the full nonlinear energy derivative vanishes')
+            f.zero(pairing(f.curl(u), source), 'the full nonlinear signed-helicity derivative vanishes')
+            f.zero(pairing(u, f.curl(u))-12*N, 'the original signed helicity is positive and grows with frequency')
+            lap = [{k: -sum(x*x for x in k)*a for k, a in row.items()} for row in u]
+            tangent = tidy(f.vadd(source, f.vscale(nu, lap)))
+            f.zero(pairing(high, tangent)-(flux-25*nu*N*N),
+                   'the actual positive-viscosity tail rate includes all diffusion')
+            f.zero(pairing(u, tangent)+50*nu*N*N,
+                   'the actual full kinetic energy strictly decreases')
+            f.zero(cutoff*abs(flux)/s.sqrt(E*Etail)-9*s.sqrt(3)*N*N/5,
+                   'the normalized inverse-cutoff price grows quadratically')
+            if phase == 1:
+                if N == 1:
+                    base_source = source
+                else:
+                    covered = [{tuple(N*x for x in k): N*a for k, a in row.items()}
+                               for row in base_source]
+                    f.exact(source, covered, 'the entire source has the frequency-dilation law')
+            records.append({'N': N, 'phase_sign': phase, 'energy': str(E),
+                            'tail_energy': str(Etail), 'cutoff': str(cutoff),
+                            'flux': str(flux), 'source_modes': len(set().union(*source)),
+                            'pressure_modes': len(pressure),
+                            'lower_cutoff': str(lower_cutoff), 'lower_flux': str(lower_flux),
+                            'high_only_source_modes': len(set().union(*high_source)),
+                            'low_birth_squared_norm': str(9*s.Rational(1, 20)*N*N),
+                            'low_birth_energy_t_squared': str(9*s.Rational(1, 40)*N*N),
+                            'tail_rate': str(flux-25*nu*N*N)})
+            transverse = (0, 0, 6*N)
+            u3 = tidy(f.vadd(u, eigenparent(transverse, (1, s.I, 0))))
+            f.physical(u3)
+            f.need(s.Matrix([p, q, transverse]).det() != 0,
+                   'the extended datum has three independent frequency directions')
+            f.exact(all_helical(u3, 1), u3, 'the entire three-coordinate datum has positive helicity')
+            source3, pressure3 = f.source(u3)
+            f.exact(source3, project(cross(u3, f.curl(u3))),
+                    'all transverse-parent source and pressure outputs are retained')
+            f.need(any(a != 0 for a in modal(source3, (3*N, 0, 6*N))),
+                   'the transverse parent genuinely interacts with an original parent')
+            high3 = [{k: a for k, a in row.items() if sum(x*x for x in k) > cutoff**2}
+                     for row in u3]
+            f.zero(norm(u3)/2-2, 'the rank-three family has fixed energy two')
+            f.zero(norm(high3)/2-1, 'the rank-three high tail has fixed energy one')
+            f.zero(pairing(high3, source3)-flux,
+                   'the transverse parent leaves the observed initial flux unchanged')
+            f.zero(cutoff*abs(flux)/s.sqrt(2)-27*s.sqrt(2)*N*N/20,
+                   'the rank-three normalized inverse-cutoff price also diverges')
+            f.zero(pairing(u3, source3), 'all transverse outputs respect nonlinear energy cancellation')
+            f.zero(pairing(f.curl(u3), source3), 'all transverse outputs respect signed-helicity cancellation')
+            f.zero(pairing(u3, f.curl(u3))-18*N, 'the extended original signed helicity is positive')
+            above3 = [{k: a for k, a in row.items() if sum(x*x for x in k) > lower_cutoff**2}
+                      for row in u3]
+            birth3, _ = f.source(above3)
+            low3 = [{k: a for k, a in row.items() if sum(x*x for x in k) <= lower_cutoff**2}
+                    for row in birth3]
+            f.exact(low3, low_birth, 'fully three-dimensional high parents retain the same low-mode birth')
+            lap3 = [{k: -sum(x*x for x in k)*a for k, a in row.items()} for row in u3]
+            tangent3 = f.vadd(source3, f.vscale(nu, lap3))
+            f.zero(pairing(high3, tangent3)-(flux-61*nu*N*N),
+                   'the rank-three physical tail retains the complete positive-viscosity loss')
+            f.zero(pairing(u3, tangent3)+86*nu*N*N,
+                   'the rank-three actual kinetic energy strictly decreases')
+            rank_three.append({'N': N, 'phase_sign': phase, 'energy': '2', 'tail_energy': '1',
+                               'flux': str(flux), 'source_modes': len(set().union(*source3)),
+                               'pressure_modes': len(pressure3),
+                               'tail_rate': str(flux-61*nu*N*N)})
+    return {'fixtures': records,
+            'rank_three_extension': rank_three,
+            'ratio_K_flux_over_sqrt_E_Etail': '9 sqrt(3) N^2 / 5',
+            'rank_three_ratio': '27 sqrt(2) N^2 / 20',
+            'initial_helicity': 'positive at every nonzero original mode',
+            'failed_bound': 'absolute C independent of cutoff and datum in |Pi(K)|<=C sqrt(E Etail)/K',
+            'scope': 'actual smooth initial sources and local unforced histories at every nu>0',
+            'not_claimed': 'a closed triad, sustained forward transfer, or a regularity counterexample'}
+
+
 def score_and_bank():
     N,delta,e,Z,z,h,E,T,nu,b=s.symbols('N delta e Z z h E T nu b',positive=True)
     rho=s.symbols('rho',positive=True)
@@ -216,5 +351,6 @@ def score_and_bank():
 if __name__=='__main__':
     result={'symbol':general_pair(),'fixed_angle':[fixed_angle_family(N) for N in [128,256]],
             'opposite_sign':opposite_sign_fixture(128),'score_and_bank':score_and_bank(),
+            'inverse_cutoff_flux_test':inverse_cutoff_flux_test(),
             'global_status':'arbitrary-data continuation remains OPEN'}
     print(json.dumps(result,indent=2,sort_keys=True))

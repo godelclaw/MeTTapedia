@@ -101232,6 +101232,90 @@ its dynamic escape do not establish arbitrary-data regularity.
 python3 lean/navier-stokes/labs/helical_gap_payment.py
 ```
 
+### A same-helicity inverse-cutoff flux bound fails
+
+The same checker tests a stronger proposed cutoff law against a complete
+physical source. [Pavesi, v3, Theorem 6.1 and Lemma 6.2](https://zenodo.org/records/21194906)
+require an absolute constant in `|Pi(K)|<=C sqrt(E_tail E)/K` for all
+smooth solutions and cutoffs. Here use that source's HALF-energy convention:
+
+```text
+E=(1/2)sum_k|u_hat(k)|^2,
+E_tail=(1/2)sum_(|k|>K)|u_hat(k)|^2,
+Pi(K)=Re sum_(|k|>K)conj(u_hat(k)).N_hat(k),
+N(u)=-P_sol[(u.grad)u].
+```
+
+For any positive integer N take
+
+```text
+p=(3N,0,0), q=(0,4N,0), r=(3N,4N,0),
+u_hat(p)=(0,1,i)/2,
+u_hat(q)=(1,0,-i)/2,
+u_hat(r)=sigma*i*(-4/5,3/5,i)/2, sigma=+1 or -1.          (HF1)
+```
+
+Include conjugate coefficients at negative frequencies and no others.
+Every original coefficient has positive helicity. The full source and
+canonical pressure each have 12 modes. For a genuinely three-coordinate
+extension, add `u_hat(0,0,6N)=(1,i,0)/2` and its conjugate. It also has
+positive helicity and creates nonzero transverse interactions; all 24
+source and pressure modes remain. At `K=(9/2)N`, exact integration gives
+
+| Original field | E | E_tail | Pi(K) | K abs(Pi)/sqrt(E E_tail) |
+|---|---|---|---|---|
+| HF1 | 3/2 | 1/2 | sigma 3N/5 | 9sqrt(3)N^2/5 |
+| Three-coordinate extension | 2 | 1 | sigma 3N/5 | 27sqrt(2)N^2/20 |
+
+Thus no cutoff-independent C works, even with entirely positive original
+helicity and fixed energies. Correcting the amplitude power of energy
+on the proposed right side does not remove this frequency obstruction.
+The three original transfers are `sigma*(3N/5)*(1,-2,1)`: their sum and
+their signed-helicity weighted sum are zero. Joint phase reverses transfer
+while preserving the quadratic spectra. The source identity
+`N(u(Nx))=N*N(u)(Nx)` proves the whole integer family; the finite checks
+are not an extrapolation to larger N.
+
+At positive physical viscosity, the three-coordinate field has actual
+initial rates
+
+```text
+E'=-86nu N^2,
+E_tail'=sigma 3N/5-61nu N^2.                            (HF2)
+```
+
+Smooth local unforced NS and continuity retain a strict violation of
+any proposed universal flux constant on a positive interval after choosing
+N large enough. These are separate actual solution prefixes, not an
+invariant finite-mode trajectory. At `nu=1` the net tail energy decreases
+for both signs even though the nonlinear cutoff flux is nonzero.
+
+The same interaction also creates a missing low parent. Start instead
+with only the q,r pairs, optionally retaining the transverse pair, and
+set `K_low=(7/2)N`. All initial modes are above this cutoff. Their entire
+low nonlinear source is the pair at `+/-p`, with
+
+```text
+||P_low N(u0)||2^2=9N^2/20,
+E_low(t)=9N^2 t^2/40+O(t^3)>0.                          (HF3)
+```
+
+Diffusion cannot create an absent mode initially. HF3 therefore concerns
+an actual unforced history with all parent outputs retained. It also
+excludes an energy-only inverse-cutoff bound for leakage out of the
+high-mode subspace. The high-only initial state's nonlinear energy flux is zero;
+that does not erase its order-t low velocity birth. No infinite renewal
+or singularity follows from this finite internal transfer.
+
+The companion [conditional preprint, Lemma 3.1](https://zenodo.org/records/21131811)
+uses the same invalid pure-input estimate. Its separate all-time dominance
+hypothesis and conditional continuation claim are not certified by this
+audit. No full-datum or signed-history allowance is refuted: original
+helicity and higher norms grow with N. The existing narrow-gap HG payment
+is unchanged; these separated radii lie in its unpaid complement. The
+new exact checks and local PDE argument do not supply an arbitrary-data
+gain or a new Lean certificate.
+
 ## The complete quintic return without a second-derivative norm
 
 [`quintic_output_bound.py`](quintic_output_bound.py) checks the complete
