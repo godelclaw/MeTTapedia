@@ -198,3 +198,6 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCurrentMinima
 import Mettapedia.QuantumTheory.YangMills.WilsonPosteriorSpatial
 import Mettapedia.QuantumTheory.YangMills.WilsonOutputSpatial
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentSpatial
+import Mettapedia.QuantumTheory.YangMills.WilsonIntegerComplement
+import Mettapedia.QuantumTheory.YangMills.WilsonComplementaryReserve
+import Mettapedia.QuantumTheory.YangMills.WilsonCurrentReferenceSources

@@ -37,6 +37,9 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCurrentMinima
 import Mettapedia.QuantumTheory.YangMills.WilsonPosteriorSpatial
 import Mettapedia.QuantumTheory.YangMills.WilsonOutputSpatial
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentSpatial
+import Mettapedia.QuantumTheory.YangMills.WilsonIntegerComplement
+import Mettapedia.QuantumTheory.YangMills.WilsonComplementaryReserve
+import Mettapedia.QuantumTheory.YangMills.WilsonCurrentReferenceSources
 
 
 /-!
@@ -1571,3 +1574,17 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonCurrentSpatial.minimum_bound
 #check Mettapedia.QuantumTheory.YangMills.WilsonCurrentSpatial.minimum_source_bound
 #check Mettapedia.QuantumTheory.YangMills.WilsonCurrentSpatial.minimum_drop_bound
+
+/- Complementary reference cancellation and the fixed source under the current chart law. -/
+#check Mettapedia.QuantumTheory.YangMills.WilsonIntegerComplement.complementary_principal
+#check Mettapedia.QuantumTheory.YangMills.WilsonIntegerComplement.integerQuadratic_upper
+#check Mettapedia.QuantumTheory.YangMills.WilsonIntegerComplement.integerQuadratic_le_1025
+#check Mettapedia.QuantumTheory.YangMills.WilsonComplementaryReserve.row_curvature_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonComplementaryReserve.generated_conditional_gap
+#check Mettapedia.QuantumTheory.YangMills.WilsonComplementaryReserve.normalized_curved_chart_reserve
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentReferenceSources.frozen_hessian_bound
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentReferenceSources.conditionalRate_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentReferenceSources.frozen_source_hessian_allowance
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentReferenceSources.hamiltonian_curvature_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentReferenceSources.frozen_tilted_kinetic
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentReferenceSources.current_reference_exp_moment
