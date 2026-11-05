@@ -3525,6 +3525,27 @@ The actual generated interaction, jet Lipschitz hypotheses for the
 Gaussian pair estimate, connected reconstruction and signed reserve
 remain open.
 
+[WilsonStarSource.lean](WilsonStarSource.lean) treats selected sources under
+the actual normalized full-Haar Wilson star law. For `0<=a_i<=1`, set
+`F=sum a_i*potential(q_i*v^{-1})`, `Q_t=sum (1-t*a_i)*quaternion(q_i)`,
+`m_t=m-t*sum a_i-norm(Q_t)` and `Z_t=integral exp(-beta*(E-t*F))`.
+`exists_minimum` proves that `m_t` is the attained minimum, including
+`Q_t=0`. `log_partition_ratio` gives
+`log(Z_t/Z_0)-beta*(m_0-m_t)<=16*epsilon` if `beta>=0`,
+`0<=epsilon<=1/2` and `norm(Q_t)>=(1-epsilon)*norm(Q_0)`.
+
+A common filling with every incident plaquette potential at most `1/2`
+gives `log_partition_ratio_regular` with bound `32*t` for `0<=t<=1/4`.
+This compatible-filling premise is separate from regularity of wholly
+retained boundary plaquettes. `minimum_drop_le` retains the actual cost
+`m_0-m_t<=t*m_0`; `log_source_le_frustration` bounds the unshifted
+log source by `beta*t*(m-norm(Q_0))+32*t`. Constants precede temperature,
+staple count, weights and boundary fields. `freeEnergy_split` keeps the
+exact generated interaction `beta*m_t-log(radialPartition(beta*norm(Q_t)))`.
+The ordered-plaquette dictionary and actual normalized expectation are
+proved explicitly. This original single-star result does not supply the
+coupled generated-prior description or connected-region normalizers.
+
 [WilsonReferenceInterfaces.lean](WilsonReferenceInterfaces.lean) controls
 selected-reference sources across a region on the complete SU(2) field
 space. Let `delta=factorDecayRate`, `D_1=pairResponseBudget 1`, and
