@@ -11129,6 +11129,19 @@ argument; direct partition comparisons remain another possible route.
 Full-Haar interface payment and arbitrary-history preservation remain
 separate obligations.
 
+An analytic calibration in Appendix~\ref{app:restricted-prior-entropy}
+isolates the earlier-boundary issue. Integrating quadratic variables on
+fixed intervals produces a smooth current Hamiltonian with a uniform
+Hessian gap and exponentially summable Hessian rows. Nevertheless, a
+source on one current coordinate releases entropy proportional to the
+number of earlier variables, even after subtracting the exact marginal
+minimum shift. This holds for every fixed positive source rate up to
+$1/4$. It is a scalar calibration, not a Wilson counterexample or a Lean
+theorem. It shows that the current second-order bounds alone do not
+supply the missing partition comparison. The small local remainder and
+the earlier-sector normalization in the intended inductive form still
+require proof; neither is supplied by this calibration.
+
 \paragraph{Fresh physical sources in the regular generated conditional law.}
 The relation to the coupled Wilson history is explicit in
 \ymlean{WilsonRegularHistory}. On the first half-cutoff chart, its output
@@ -16734,5 +16747,167 @@ is retained. The polynomial depth loss does not yield a positive
 depth-independent large-field barrier, and this threshold cannot replace one
 chosen before volume. Theorem~\ref{thm:averaged-uniform-classical-barrier} removes the classical
 depth loss. The volume-uniform relative Haar-entropy obligation remains.
+
+\section{Entropy released by earlier restricted integrals}
+\label{app:restricted-prior-entropy}
+
+This analytic example tests a sufficient inference, not the SU(2)
+integration map. It separates a current Hessian gap and spatial Hessian
+locality from a source-local partition bound after the exact minimum
+shift. The argument below is not formalized in Lean.
+
+Fix $0<\sigma\leq1/4$. For each integer $N\geq1$, put
+\[
+ a_i=2^{-i-2}\quad(0\leq i<N),\qquad
+ p=2^{N+5}/\sigma,\qquad f=(1-\sigma)p,
+\]
+and define
+\[
+ I(c)=\int_{-1}^1 e^{-x^2+cx}\,dx,\qquad
+ J(c)=\int_{-1}^1 e^{-x^2/2+cx}\,dx,\qquad
+ \delta=\log\frac{J(0)}{I(0)}>0.
+\]
+The current variables $(u,y)$ range over $\mathbb R\times\mathbb R^N$.
+For $0\leq t\leq\sigma$, let
+\begin{equation}\label{eq:restricted-prior-hamiltonian}
+ H_t(u,y)=\frac{1-t}{2}u^2-fu
+       +\sum_{i=0}^{N-1}\left\{\frac{y_i^2}{2}
+             -\log I\bigl(a_i(p-u)+y_i\bigr)\right\}.
+\end{equation}
+Thus $e^{-H_t}$ is exactly the integral over $x\in[-1,1]^N$ of
+$e^{-V_t}$, where the joint potential is quadratic:
+\[
+ V_t(u,y,x)=\frac{1-t}{2}u^2-fu+
+ \sum_i\left\{\frac{y_i^2}{2}+x_i^2
+                  -\bigl(a_i(p-u)+y_i\bigr)x_i\right\}.
+\]
+The only source is $tu^2/2$. Write
+$Z_t=\int_{\mathbb R^{N+1}}e^{-H_t}$ and $m_t=\min H_t$.
+
+\begin{proposition}[Restricted-prior calibration; analytic]
+\label{prop:restricted-prior-entropy}
+For every $N$ and $0\leq t\leq\sigma$,
+\begin{equation}\label{eq:restricted-prior-hessian}
+ \frac5{24}\operatorname{Id}\leq D^2H_t\leq\operatorname{Id}.
+\end{equation}
+Index the current coordinates by $0=u$ and $i+1=y_i$, with distance
+$d(r,s)=|r-s|$. At $\eta=(\log2)/2$,
+\[
+ \sup_r\sum_s e^{\eta d(r,s)}
+                  |\partial_r\partial_s H_t|\leq2.
+\]
+Despite these constants being independent of $N,p$ and the current
+field, the entropy after the exact minimum shift satisfies
+\begin{equation}\label{eq:restricted-prior-entropy}
+ \log\frac{Z_\sigma}{Z_0}+m_\sigma-m_0
+ \geq N\delta+\log\frac{659}{675}
+                   -\frac12\log(1-\sigma).
+\end{equation}
+In particular there is no bound uniform in $N$ for this single-coordinate
+source, at any fixed $0<\sigma\leq1/4$.
+\end{proposition}
+
+\begin{proof}
+Let $\mu_c$ be the probability density proportional to $e^{-x^2+cx}$
+on $[-1,1]$, with mean $\bar x_c$ and variance $v(c)$.
+Integration by parts gives
+\[
+ [(x-\bar x_c)e^{-x^2+cx}]_{-1}^1
+       =I(c)(1-2v(c))\geq0,
+\]
+where the sign follows from $-1\leq\bar x_c\leq1$.
+Thus $0\leq v(c)\leq1/2$. Differentiating the compact integral yields
+\[
+ D^2H_t[(h,k),(h,k)]
+ =(1-t)h^2+\sum_i k_i^2
+       -\sum_i v\bigl(a_i(p-u)+y_i\bigr)(k_i-a_i h)^2.
+\]
+Since $\sum_i a_i^2\leq1/12$ and
+$\|k-ah\|^2\leq(1+\|a\|^2)(h^2+\|k\|^2)$,
+the lower bound is $3/4-13/24=5/24$; the upper bound is immediate.
+The only off-diagonal Hessian entries are
+$\partial_u\partial_{y_i}H_t=a_iv(a_i(p-u)+y_i)$.
+Their weighted sum in row $u$ is at most
+$(\sqrt2+1)/4<1$; every other row has only one such entry.
+Together with the diagonal bound this proves the spatial estimate.
+Strong convexity and coercivity give finite positive $Z_t$ and unique
+minima.
+
+At $t=\sigma$ the minimum is $(p,0)$, so
+$m_\sigma=-(1-\sigma)p^2/2-N\log I(0)$. Integrating each $y_i$
+by Gaussian completion and setting $u=p+v$ gives
+\[
+ Z_\sigma e^{m_\sigma}
+ =(2\pi)^{N/2}\int_{\mathbb R}e^{-(1-\sigma)v^2/2}
+                  \prod_i\frac{J(-a_iv)}{I(0)}\,dv
+ \geq\frac{(2\pi)^{(N+1)/2}}{\sqrt{1-\sigma}}e^{N\delta}.
+\]
+Here $J(c)\geq J(0)$ follows by symmetry and $\cosh(cx)\geq1$.
+
+For the initial upper bound put $A=\sum_i a_i$, $u_0=f-A$ and
+$r_i=a_i(p-u_0)-1$. At $u=u_0+h$, $y_i=1+k_i$ and $x_i=1-z_i$,
+the exact joint difference is
+\[
+ V_0(u,y,x)-V_0(u_0,\mathbf1,\mathbf1)
+ =\frac{h^2}{2}+\sum_i\frac{k_i^2}{2}
+       +\sum_i\{r_i z_i+z_i^2+z_i k_i-a_i z_i h\}.
+\]
+Set $A_i=\int_0^2e^{-r_i z-z^2}\,dz$ and
+$B_i=\int_0^2e^{-r_i z}\,dz$. Gaussian completion in $(h,k)$ yields
+\[
+ Z_0e^{H_0(u_0,\mathbf1)}
+ =(2\pi)^{(N+1)/2}
+ \frac{\displaystyle\int_{[0,2]^N}
+ e^{-\sum_i r_i z_i-\frac12\sum_i z_i^2+\frac12(\sum_i a_i z_i)^2}\,dz}
+ {\prod_i A_i}
+ \leq(2\pi)^{(N+1)/2}\prod_i\frac{B_i}{A_i}.
+\]
+The last inequality uses $\sum_i a_i^2\leq1/12$.
+For $k=N-1-i$ the chosen $p$ gives
+$r_i\geq16\,2^k-1\geq15\,2^k$. For $r\geq1$,
+\[
+ \int_0^2e^{-rz-z^2}\,dz
+ \geq\int_0^2e^{-rz}\,dz-\frac2{r^3}
+ \geq\left(1-\frac4{r^2}\right)\int_0^2e^{-rz}\,dz.
+\]
+This uses $e^{-z^2}\geq1-z^2$,
+$\int_0^\infty z^2e^{-rz}\,dz=2/r^3$, and
+$\int_0^2e^{-rz}\,dz\geq1/(2r)$.
+Consequently
+\[
+ \prod_i(1-4/r_i^2)\geq1-\sum_i4/r_i^2
+       \geq1-16/675=659/675.
+\]
+Since $m_0\leq H_0(u_0,\mathbf1)$, this proves
+$Z_0e^{m_0}\leq(675/659)(2\pi)^{(N+1)/2}$.
+Combining the two partition estimates gives
+\eqref{eq:restricted-prior-entropy}.
+\end{proof}
+
+Initially the hidden variables are pressed against their interval
+boundaries. Moving the current center releases their entropy, with all
+normalizers retained. The model has a volume-dependent background force
+and supplies no small-remainder or matched-curvature certificate for the
+Wilson inductive form. It isolates the need for earlier boundary or
+complementary-sector control, without refuting that form or the SU(2)
+target.
+
+The \href{https://github.com/godelclaw/MeTTapedia/blob/c97182c08482f6914b0c05ba042ecee8f7c5aef7/tools/yang-mills/restricted_prior_entropy.py}{reproducible calculation}
+checks the centered quadratic identity in dimensions $1,2,4$ and evaluates
+the actual marginal minima and partitions at $\sigma=1/4$.
+The \href{https://github.com/godelclaw/MeTTapedia/blob/c97182c08482f6914b0c05ba042ecee8f7c5aef7/tools/yang-mills/restricted_prior_entropy_results.json}{recorded runs}
+use 65 and 95 decimal digits with integration cutoffs 32 and 28. They give
+\[
+\begin{array}{c|rrrrr}
+N&1&2&4&8&12\\\hline
+\log(Z_\sigma/Z_0)+m_\sigma-m_0
+ &0.289777&0.428442&0.701314&1.245379&1.789386
+\end{array}
+\]
+and $\delta\simeq0.1360017592$. The two runs differ by less than
+$6.9\cdot10^{-56}$; the largest computed stationarity residual is below
+$4.9\cdot10^{-55}$. Quadrature error estimates, tail envelopes and
+precision agreement are numerical diagnostics, not certified interval
+bounds. The all-$N$ conclusion comes from the analytic inequalities above.
 
 \end{document}

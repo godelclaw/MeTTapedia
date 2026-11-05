@@ -3447,6 +3447,14 @@ integral and its boundary must remain in any such estimate. A uniform
 direct partition comparisons remain another possible route. Full-Haar
 interface payment and arbitrary-history preservation remain open.
 
+The paper's restricted-prior calibration gives a separate analytic warning:
+quadratic hidden interval integrations can retain a uniform current Hessian
+gap and exponential Hessian row bounds while a single-coordinate source
+releases entropy growing with the number of hidden variables, even after
+the exact minimum shift. This is not a Lean theorem or a Wilson
+counterexample. The intended small-remainder and earlier-sector
+normalization estimates remain additional obligations.
+
 [WilsonCurrentSpatial.lean](WilsonCurrentSpatial.lean) assembles the actual
 next conditional Hessian: exact root insertion of the generated prior,
 normalized averaged kernel and logarithmic Haar correction. Let
