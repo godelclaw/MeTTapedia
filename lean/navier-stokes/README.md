@@ -1730,6 +1730,16 @@ not refute payment by diffusion or a finite original-data allowance.
 The identities and local PDE transfer are analytic, with exact Fourier
 and all-discount rational sign checks, not new Lean proofs.
 
+The [bounded pressure correction](labs/README.md#bounded-pressure-correction-and-its-mixed-parent-payment)
+now controls that new mixed derivative using the original kinetic and
+passive L8 bounds. Heat square functions give diffusion powers 39/20 and
+3/2, both below two. A bounded modification is coercive and carries one
+original-data allowance through every prefix. Its complete remaining
+self-pressure source is explicit and unpaid; the usual estimates recover
+the same cubic quartic-stock bill. This analytic component supplies no
+critical gain or arbitrary-data continuation bound. An exact multi-shell
+example also activates a null heat forecast under actual unforced motion.
+
 ### The paid angular bank is not a uniform critical allowance
 
 The [fixed-energy test](labs/compact_euler_bank_obstruction.py) uses a

@@ -105383,3 +105383,217 @@ The arbitrary-data unforced R3/T3 continuation bound remains open.
 ```sh
 python3 lean/navier-stokes/labs/diffusive_stretching_onset.py
 ```
+
+## Bounded pressure correction and its mixed-parent payment
+
+[`bounded_pressure_correction.py`](bounded_pressure_correction.py) checks
+a bounded modification of PHR1, its complete stock identity and an exact
+null-forecast fixture. An analytic heat square-function estimate controls
+the correction's new mixed-parent term on every original smooth prefix,
+without amplitude smallness or future derivative bounds. The modified
+stock is coercive. Its remaining signed self-interaction is unpaid; no
+critical gain or arbitrary-data continuation bound is obtained.
+
+### Keep both the passive and kinetic original resources
+
+Retain PPR1 and PPC1--PPC4, including the original transported H:
+
+```text
+a=Pi H, b=(Id-Pi)H, Z=u-a, DH=0, H(0)=u0,
+R=Pi div T_parent,
+T_parent=b tensor Z + b tensor a - Z tensor a,
+F=||Z||4^4, X=|| |Z||grad Z| ||2, D4>=4X^2,
+F'+nu D4=G(Z)+W,
+|W|<=nu D4/2+lambda0 F+sigma0.                         (BPC1)
+```
+
+The unforced kinetic energy inequality and passive L2 contraction give
+`||Z||2<=M=2||u0||2`. Retain also the original passive cap
+`||a||8+||b||8<=L=(1+2C_Pi)||u0||8`. Both bounds hold on every
+available prefix of the same datum. Z need not remain small.
+
+For a fixed positive heat discount lambda, use C_lambda,Q_lambda and
+A_lambda from PHR1. There is a domain constant C_H, independent of
+lambda,nu,Z,T, such that
+
+```text
+|DC_lambda(Z)[Pi div T]| <= (C_H/nu)||Z||p^4 ||T||q,
+4/p+1/q=1,                                            (BPC2)
+```
+
+at `(p,q)=(40/7,10/3),(16/3,4),(6,3)`. All pressure and projection
+operators are retained in this estimate.
+
+Here is an analytic proof using classical heat maximal and square-function
+bounds, as in [Stein's Littlewood--Paley theory](https://doi.org/10.1515/9781400881871).
+Write `v_s=exp(nu s Delta)Z` and
+`V_s=Pi div exp(nu s Delta)T`. Differentiating G and integrating its
+second term by parts gives
+
+```text
+DG(v)[V]=-4 integral [|v|^2 V+2(v.V)v].grad p_v
+              +4 integral div(|v|^2v) Dp_v[V],
+Dp_v[V]=R_i R_j(v_i V_j+V_i v_j).                      (BPC3)
+```
+
+For solenoidal v, `|div(|v|^2v)|<=2|v|^2|grad v|`.
+Set `M_Z=sup_s |v_s|` and
+`g_Z=(integral_0^infinity |grad v_s|^2 ds)^(1/2)`.
+The standard bounds are `||M_Z||p<=C||Z||p` and
+`||g_Z||p<=C nu^(-1/2)||Z||p`. Hilbert-valued Leray/Riesz bounds give
+
+```text
+||V_s||_(Lq_x L2_s) <= C nu^(-1/2)||T||q,
+||grad p_(v_s)||_(L^(p/2)_x L2_s)
+                          <= C||M_Z g_Z||_(p/2),
+||Dp_(v_s)[V_s]||_(Lr_x L2_s)
+                          <= C||M_Z||p ||V_s||_(Lq_x L2_s),
+1/r=1/p+1/q<1.
+```
+
+The first term of BPC3 is bounded using M_Z squared and the two
+square functions for V and grad p. The second uses M_Z squared,
+g_Z and the mixed-norm Dp bound. Spatial Holder and Cauchy--Schwarz
+in heat age prove BPC2; `exp(-lambda s)<=1` makes the constant uniform
+in the positive discount. No derivative of the parent tensor is needed.
+For the heat gradient square function, Plancherel gives the L2 identity
+`integral ||grad exp(nu s Delta)f||2^2 ds<=||f||2^2/(2nu)`;
+its Hilbert-valued kernel satisfies the usual Calderon--Zygmund size
+and smoothness bounds. Periodization gives the torus versions, with
+domain-dependent constants; the spatial mean has zero gradient.
+
+Apply BPC2 separately to the linear and quadratic parent tensors:
+
+```text
+|A_lambda| <= (C_H/nu)
+                  [L ||Z||_(40/7)^5 + L^2 ||Z||_(16/3)^4]. (BPC4)
+```
+
+Let S>=1 satisfy the same scalar Sobolev estimate as PPC2. In particular
+`||Z||12^2<=S(2X+F^(1/2))`; the scalar mean of |Z|^2 is retained.
+Interpolation with the ORIGINAL L2 cap gives
+
+```text
+||Z||_(40/7)^5 <= M^(11/10)||Z||12^(39/10),
+||Z||_(16/3)^4 <= M ||Z||12^3.
+```
+
+Choose K1,K2 with the fixed domain factor C_D=8S^2 C_H:
+
+```text
+K1=C_D L M^(11/10)/nu, K2=C_D L^2 M/nu,
+|A_lambda| <= K1[X^(39/20)+F^(39/40)]
+                         +K2[X^(3/2)+F^(3/4)].        (BPC5)
+```
+
+Both diffusion exponents are strictly below two. Explicit Young constants
+therefore give the relative all-prefix estimate
+
+```text
+|A_lambda|<=nu D4/8+kappa F+sigma1,
+kappa=K1+K2,
+sigma1=kappa+(1/40)(39/40)^39(4/nu)^39 K1^40
+                         +(27/(4nu^3))K2^4.           (BPC6)
+```
+
+The constants can be large, but are finite from the original full datum
+and viscosity. This is a relative production bound, not an independent
+bound on the time integral of |A_lambda| while F remains unknown.
+Unlike the old ordinary parent estimate, its proof uses the original
+kinetic bound as well as the passive L8 cap.
+
+### A coercive stock and its complete remaining source
+
+For the prescribed horizon T choose once
+
+```text
+Lambda=lambda0+2kappa+1/T,
+q=2C_Lambda(Z)/F,
+Y=F+(F/2) q/sqrt(1+q^2),   F/2<=Y<=3F/2,
+m=1+q^3/[2(1+q^2)^(3/2)], n=(1+q^2)^(-3/2).          (BPC7)
+```
+
+Set Y=0 when Z=0. The polarized heat bounds give C_Lambda=O(||Z||4^5),
+so q tends to zero there; the physical derivative extends continuously.
+The exact weights satisfy `m=Y_F`, `n=Y_C`, `mF+nC=Y`,
+`1/2<=m<=3/2`, `0<n<=1` and `m-n>=0`.
+The parameters are fixed before the future evolution, since BPC6 is
+uniform in the heat discount. No circular choice of Lambda is involved.
+
+Use the same actual C_Lambda evolution from PHR2. With
+
+```text
+S0=3sigma0/2+sigma1,
+r(t)=(S0/Lambda)[exp(-Lambda t)-exp(-Lambda T)],
+J=exp(-Lambda t)Y+r(t)>=0,
+Psi=(m-n)G(Z)+n Q_Lambda(Z),
+```
+
+BPC1 and BPC6 yield on every original prefix
+
+```text
+J'+(nu/8)exp(-Lambda t)D4 <= exp(-Lambda t)Psi.         (BPC8)
+```
+
+The full mixed-parent derivative has been accounted for. No parent is
+reset at a seam. Original Z(0)=0 gives the finite initial stock
+`J(0)=S0[1-exp(-Lambda T)]/Lambda`. A finite ORIGINAL allowance for the
+complete signed Psi history, with a diffusion fraction below 1/8, would
+give a uniform F bound and feed the existing continuation route.
+That allowance is not proved. PPC5 remains the original open target;
+BPC8 is an alternative candidate identity, not an adopted closure.
+
+Saturation alone supplies no critical improvement. BPC2 with
+`T=-Z tensor Z` gives `|Q_Lambda|<=C_H||Z||6^6/nu`.
+The same interpolation and Young estimates recover a cubic F bill,
+`C_D[nu^(-7)F^3+nu^(-1)F^(3/2)]`, after paying diffusion. Thus the
+complete self-interaction still requires geometric or signed-history
+control beyond these functional estimates.
+
+### Heat-null forecasts can activate under actual unforced evolution
+
+If every component of a real periodic field is even under x->-x, its
+entire G heat forecast is zero: heat preserves this parity, p is even,
+and the integrand |u|^2u.grad p is odd. This includes multiple shells;
+heat separation alone does not remove the cancellation. The checker uses
+
+```text
+U=(cos y+cos(y+z)/4, cos z, cos x),
+F(U)=5699/2048, D4(U)=2931/256,
+G(exp(nu s Delta)U)=0 for EVERY heat age s,
+DG(U)[N(U)]=119/6912,
+Q_lambda(U)=(119lambda+1192nu)
+                    /[6912(lambda+8nu)(lambda+10nu)]>0. (BPC9)
+```
+
+The complete heat derivative has coefficients 5/288 at age 8 and
+-1/6912 at age 10; the negative term is not discarded. The rational
+numerator is positive for every nonnegative lambda and positive nu.
+For the actual local unforced NS flow starting at A U, for every fixed
+finite A>0, nu>0 and lambda>=0,
+
+```text
+G(u(t))=(119/6912)A^6 t+O(t^2)>0,
+C_lambda(u(t))=A^6 Q_lambda(U)t+O(t^2)>0
+```
+
+on a sufficiently small positive interval, which need not be uniform in
+those parameters. Zero discount here uses the mean-zero periodic heat
+gap. The heat part of each first
+derivative is zero by parity. This is a full-fluid initial-time example,
+not a claim that the nonzero field U is a reached zero-start PPC remainder.
+Its positive original stock remains available to pay the burst.
+An auxiliary operator fixture with H=U,u=2U has Z=U,R=N(U): ordinary
+parent work DF[R] is zero while DC_lambda[R] is positive. This explains
+why the new mixed estimate was necessary, without refuting BPC6.
+
+The checker certifies finite algebra, exponents and rational Fourier
+identities. Square-function bounds, interpolation, all-prefix integration,
+continuation and local NS transfer are analytic and self-reviewed, not
+Lean-certified or independently reviewed. No new axiom or declaration is
+introduced. There is no claim of a complete history payment, a renewed
+record above a full-datum threshold, or an infinite cascade.
+
+```sh
+python3 lean/navier-stokes/labs/bounded_pressure_correction.py
+```
