@@ -3164,6 +3164,23 @@ The error is still counting mass and the reference Schur form is at V0.
 Current kinetic/winding comparison, next-chart gauge assembly, fresh
 local source/minimum payments and full-Haar bad interfaces remain open.
 
+[WilsonLogChartContact.lean](WilsonLogChartContact.lean) identifies the full
+logarithmic-coordinate Hessian of that same regular output. For
+`W=exp(B)*V0`, let `v` be the left velocity of `exp(B+t*A)*V0` at zero.
+Then `sum norm(v_l)^2 <= sum norm(A_l)^2` and the coordinate Hessian is
+exactly the group Hessian in `v` plus its actual posterior acceleration score.
+For input radius/exterior at most `r<=1` and output logs at most `delta<=1`,
+`accelerationContact_bound` gives `32*beta*delta*(6*r+delta)*sum norm(A_l)^2`.
+The thermal specialization is `224*p^2*sum norm(A_l)^2`.
+
+With the preceding threshold and all inherited Chart hypotheses,
+`logOutput_hessian_lower_thermal` gives
+`Schur(V0,v)-(epsilon*beta+224*p^2)*sum norm(A_l)^2` as a lower bound.
+The reference uses `v`, not `A`. Only the acceleration contact gains the
+`p^2` bound; the Schur discrepancy is unchanged. This is the prior Hessian;
+next-kernel/Haar terms, current kinetic comparison, fresh normalized local
+sources and connected full-Haar interfaces still require proof.
+
 [WilsonRegularCurrent.lean](WilsonRegularCurrent.lean) identifies the next
 root law using that actual regular output as its prior. Its positive
 continuous weight is `prior(rootedSection)*density(next kernel)`, with
