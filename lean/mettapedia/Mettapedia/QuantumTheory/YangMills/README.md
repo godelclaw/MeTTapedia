@@ -5662,6 +5662,23 @@ unchanged short-path reference plus its signed winding correction. Real-even
 Fourier coefficients, counting Parseval, all resonances and the full
 neutral/charged real Schur decomposition retain all colors and zero modes.
 The gauge is fixed before differentiation.
+[WilsonKineticWindingOperators.lean](WilsonKineticWindingOperators.lean)
+identifies the actual integer-path curl filter and its exact counting adjoint.
+The adjoint reverses the original ordered word, retaining winding and link
+orientations. The Gram operator is the full integer-displacement principal
+operator plus a curvature error. If plaquette chords are at most `theta`,
+its exponentially weighted L2 norm is bounded by
+`2*theta*(M2*M0+M1^2)`, with `Mr=sum |a_k|*exp(zeta*|k|_1)*|k|_1^r`.
+For the actual Wilson coefficients, `rho=factorDecayRate/16>0` and
+`0<=zeta<=rho` give `Mr<=r!*coefficientBudget/rho^r` at every finite order.
+The operator error is therefore at most `6*theta*coefficientBudget^2/rho^2`.
+Summing the two components on all plaquette planes gives
+`abs(integerQuadratic-integerPrincipalQuadratic)
+ <=12*theta*coefficientBudget^2/rho^2*fieldEnergy`.
+The Wilson reserve is unchanged. Constants precede volume, depth, background,
+spatial center and input tangent. This curl-relative error does not yet
+identify the principal form with the curved eliminated quadratic form or
+supply the nonlinear derivative contacts and current-law reserve.
 [WilsonOrderedLie.lean](WilsonOrderedLie.lean) provides true ordered unit
 left-link derivatives of quaternion words. Its exact insertion rule keeps
 inverse factors, repeated links and every noncommutative contact.
