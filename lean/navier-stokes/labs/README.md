@@ -104744,6 +104744,11 @@ Every term in this tensor belongs to the SAME actual history. In particular,
 no future gradient of H, a or b is assumed. The identity for R uses div u=0,
 div a=0 and the gradient property of b; it includes all mixed pressure.
 
+These norm caps refer to the actual passive PDE. A Fourier-truncated
+passive field need not retain even L4 contraction; the
+[exact truncation test](#fourier-truncation-can-violate-passive-fourth-moment-contraction)
+below identifies a residual that L2 energy and initial-jet checks miss.
+
 Put z=||Z||4, X=|| |Z||grad Z| ||2 and w=|Z|^2 Z. Retain the projected
 receiver in integration by parts:
 
@@ -105785,4 +105790,89 @@ history payment and arbitrary-data regularity remain open.
 
 ```sh
 python3 lean/navier-stokes/labs/pressure_return_signs.py
+```
+
+## Fourier truncation can violate passive fourth-moment contraction
+
+[`passive_galerkin_contraction.py`](passive_galerkin_contraction.py)
+checks an exact counterexample to using a Galerkin passive field as though
+it retained the continuum contraction used by PPR2 and PPC1. It changes
+neither those actual-PDE estimates nor the open self-pressure payment PPC5.
+
+Let Q_N be a spatial Fourier cutoff, distinct from the Leray projection
+Pi. A coupled truncated system evolves its passive component by
+
+```text
+H_N,t=nu Delta H_N-Q_N[(u_N.grad)H_N].
+```
+
+Its defect relative to the actual passive equation is
+`R_H=(Id-Q_N)[(u_N.grad)H_N]`. Consequently
+
+```text
+(||H_N||4^4)' + nu D4(H_N)
+                      =4 integral |H_N|^2 H_N.R_H.   (PGC1)
+```
+
+The projected advection retains L2 cancellation, but the cubic receiver
+`|H_N|^2 H_N` need not lie in the retained Fourier space. Thus L2 energy
+decay does not establish the actual L4 contraction. Numerical dealiasing
+does not remove this truncation defect.
+
+### The same datum has opposite initial passive rates
+
+On the normalized period-2pi torus take
+
+```text
+U=(sin y,sin z,sin x), N(U)=-Pi[(U.grad)U],
+V=U+N(U)/4, u0=H0=A V,
+Q_1: retain exactly the cube |k_j|<=1.
+```
+
+V is real, mean zero and solenoidal, with its entire initial support
+inside this cube. Complete exact Fourier convolution gives
+
+```text
+-4 integral |V|^2 V.Q_1[(V.grad)V]=207/1024,
+D4(V)=23847/2048,
+||V||2^2=99/64, ||grad V||2^2=51/32,
+||(Id-Q_1)[(V.grad)V]||2^2=51/4096.                  (PGC2)
+```
+
+The uncut advective fourth-moment work is exactly zero. At ANY nu>0,
+choose A=128nu. The genuine smooth local NS solution and its actual
+passive field start from the same datum and satisfy
+
+```text
+(||H||4^4)'(0)=-nu A^4 (23847/2048)<0.
+```
+
+The coupled Galerkin ODE instead satisfies
+
+```text
+(||H_1||4^4)'(0)=+nu A^4 (29145/2048)>0.             (PGC3)
+```
+
+Both systems still have initial passive energy derivative
+`-2nu A^2 (51/32)`, and both generated fields `Z=u-Pi H` start with
+`Z(0)=Z_t(0)=0`. Agreement with these tests therefore does not identify
+the truncated history with the physical one. Continuity gives a short
+positive-rate interval in the finite ODE, not a physical failure of
+passive contraction. No body force is introduced into the actual NS flow.
+
+The consumer is the original passive resource in PPC1: a finite numerical
+history needs a bound for its FULL truncation residual and a justified
+continuum transfer before that resource may be used in a PDE payment.
+This example does not exclude convergent Galerkin approximations, a
+properly enclosed numerical history or any full-original-data allowance.
+
+Every convolution output is retained before the explicit cutoff. The
+checker verifies PGC2--PGC3, the omitted-residual work and both initial
+generated-velocity cancellations in exact rational arithmetic. Local PDE
+existence and the short-time interpretation are analytic, not newly
+Lean-certified. No arbitrary-history estimate or new continuation theorem
+is asserted.
+
+```sh
+python3 -O lean/navier-stokes/labs/passive_galerkin_contraction.py
 ```
