@@ -193,3 +193,5 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCurrentChart
 import Mettapedia.QuantumTheory.YangMills.WilsonCurvedReserve
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularHistory
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentSources
+import Mettapedia.QuantumTheory.YangMills.WilsonCurrentForces
+import Mettapedia.QuantumTheory.YangMills.WilsonCurrentMinima

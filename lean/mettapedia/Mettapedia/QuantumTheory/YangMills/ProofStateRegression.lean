@@ -32,6 +32,8 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCurrentChart
 import Mettapedia.QuantumTheory.YangMills.WilsonCurvedReserve
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularHistory
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentSources
+import Mettapedia.QuantumTheory.YangMills.WilsonCurrentForces
+import Mettapedia.QuantumTheory.YangMills.WilsonCurrentMinima
 
 
 /-!
@@ -1533,3 +1535,15 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonCurrentSources.source_integral_density
 #check Mettapedia.QuantumTheory.YangMills.WilsonCurrentSources.frozen_source_gradient_square
 #check Mettapedia.QuantumTheory.YangMills.WilsonCurrentSources.fiber_selectedEnergy_variance_le
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentForces.output_force_bound
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentForces.rootChartL_l1
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentForces.current_force_identity
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentForces.current_force_bound
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentForces.source_force_bound
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentMinima.exists_minimum
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentMinima.minimum_displacement
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentMinima.minimum_source_change
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentMinima.minimum_value_remainder
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentMinima.minimum_value_remainder_energy
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentMinima.minimum_drop_calibrated
