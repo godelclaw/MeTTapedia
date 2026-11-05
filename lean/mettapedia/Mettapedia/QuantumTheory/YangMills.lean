@@ -178,3 +178,8 @@ import Mettapedia.QuantumTheory.YangMills.WilsonRegularCurrent
 import Mettapedia.QuantumTheory.YangMills.WilsonCurvedKinetic
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularCurved
 import Mettapedia.QuantumTheory.YangMills.WilsonKineticWindingOperators
+import Mettapedia.QuantumTheory.YangMills.WilsonKineticWindingProducts
+import Mettapedia.QuantumTheory.YangMills.WilsonConditionalPolynomial
+import Mettapedia.QuantumTheory.YangMills.WilsonConditionalCellFrame
+import Mettapedia.QuantumTheory.YangMills.WilsonConditionalSymbol
+import Mettapedia.QuantumTheory.YangMills.WilsonReferenceTangentLift
