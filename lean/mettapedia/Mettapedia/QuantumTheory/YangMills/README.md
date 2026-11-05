@@ -2874,6 +2874,53 @@ derivatives, connected bad regions or spatial correlations. Applying the
 comparison to all factors incurs volume cost; the full signed reserve
 remains open.
 
+[WilsonRegularCovariance.lean](WilsonRegularCovariance.lean) proves spatial
+covariance decay for the completed primitive conditional reference.
+For the preceding regular retained-field conditions, any cutoff
+`0 < rc <= rstar`, any free region and arbitrary frozen exterior values,
+normalize `exp(-Hhat)` on any positive-radius product ball. Set
+
+```
+U = hessianUpper + D*rstar
+K = (3 + 4*U/g)^12
+gamma = 1/(4096*K)
+eta = gamma/64 > 0.
+```
+
+These constants precede volume, retained fields, region and exterior.
+The reusable [finite-support coloring theorem](../../Combinatorics/FiniteSupportColoring.lean)
+uses `4096 > 68*33` colors. `Chart.variance_heatBath` and `Chart.locality`
+combine full-Hessian variance tensorization with exact finite propagation;
+no diagonal dominance is assumed. `Chart.covariance_decay` gives
+
+```
+abs(Cov(F,G)) <= sqrt(A*B)*exp(gamma/2)*exp(-2*eta*dist(l,k))
+```
+
+for continuous marks supported in radius-four balls, with variances at most
+`A,B >= 0`. `Chart.covariance_weighted_sum` bounds the exponentially
+weighted covariance row by `49*A*exp(gamma/2)*exponentialVolumeBound(4,eta)`.
+Diagonal and nearby roots are included.
+
+With `rc=p/sqrt(beta)`, `p>0`, `beta>=(132*p)^2` and
+`delta=B3*p^3/sqrt(beta)<=1`, the actual primitive Taylor activities have
+variance at most `4*delta^2`. `Chart.activity_covariance_weighted_sum`
+bounds the weighted row of any family selecting a factor incident to each
+root by `196*delta^2*exp(gamma/2)*exponentialVolumeBound(4,eta)`.
+`Chart.sum_abs_covariance_activity_le` sums a local mark's covariances
+with **all** primitive factors, with bound
+`3332*sqrt(A*(2*delta)^2)*exp(gamma/2)*exponentialVolumeBound(4,2*eta)`.
+The count is volume independent; empty-support activities vanish.
+`thermalChart` provides the cutoff above `completionThreshold(p)`.
+
+`Chart.law_eq_primitive` proves equality with the normalized primitive
+Wilson/kernel/Haar chart law when the integration radius and exterior
+norms are at most `rc/2`. This is not a later generated-prior estimate:
+comparison to its complete kinetic/winding interaction, sourced local
+normalization, retained-field responses, connected bad regions and the
+full-Haar signed reserve remain open. Pair covariance does not establish
+higher connected cumulants. The constants are extremely conservative.
+
 [WilsonStarActivity.lean](WilsonStarActivity.lean) proves a fresh source and
 boundary-response estimate for any nonempty finite collection of original
 Wilson staples. For `E(v)=sum potential(q_i*v^{-1})` and the fixed flat-star
