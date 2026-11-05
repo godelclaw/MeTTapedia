@@ -106792,3 +106792,109 @@ certificates. No numerical PDE evolution or new Lean axiom is used.
 ```sh
 python3 -O lean/navier-stokes/labs/dissipation_range_price.py
 ```
+
+## A pressure-Hessian completion cancels one return but can still grow
+
+[`pressure_hessian_completion.py`](pressure_hessian_completion.py) tests
+another nonnegative reserve on the COMPLETE velocity of smooth real
+unforced NS on the normalized 2pi torus. Use the SI1 notation above:
+B=grad u, omega=curl u, zeta=B omega, Q=int|zeta|^2 and P=Hess p for the
+actual canonical pressure. Set
+
+```text
+q=tr(B^2)=-Delta p,
+E_P=int|P|_F^2=int q^2,
+Phi=Q+E_P/6.                                           (PHC1)
+```
+
+The equality in PHC1 is the full Fourier/elliptic identity, not a local
+pressure approximation. An original-data cap on Phi would cap Q and
+feed the order-one continuation argument SI2. No such cap is obtained.
+
+### The complete evolution and a genuine restricted cancellation
+
+For L=partial_t+u.grad-nu Delta, let
+K=sum_j tr[(partial_j B)^2]. K is not a squared norm. The actual gradient
+and pressure-source equations give
+
+```text
+L B=-B^2-P,
+L q=-2tr(B^3)-2tr(BP)-2nu K,
+E_P'=-4int q[tr(B^3)+tr(BP)]
+     -4nu int qK-2nu int|grad q|^2.                    (PHC2)
+```
+
+Combine PHC2 with SI1 to obtain the ENTIRE reserve production:
+
+```text
+Phi'=-2int zeta.P omega
+     -(2/3)int q[tr(B^3)+tr(BP)]
+     -4nu int zeta.C-2nu int|grad zeta|^2
+     -(2nu/3)int qK-(nu/3)int|grad q|^2.                (PHC3)
+```
+
+No pressure derivative, transport contribution or mixed diffusion is
+omitted. The terms containing qK and zeta.C have no general favorable
+sign merely because Phi is nonnegative.
+
+For arbitrary smooth periodic profiles u0=(f(y),g(z),h(x)), write
+A=<f'^2><g'^2><h'^2>. Initially q=p=0, but the actual generated pressure
+satisfies Delta p_t=6f'g'h'. Thus
+
+```text
+Q''|_(Euler)=-12A,       E_P''=72A,
+(Q+E_P/6)''|_(Euler)=0.                                (PHC4)
+```
+
+Here the Euler part means the nonlinear contribution to the actual
+initial NS derivative, with the heat contribution separated. The
+identity holds for whole profile families; it does not assume that
+later NS motion remains cyclic. The checker verifies the full derivatives
+for the one- and two-frequency profiles used in SI5--SI6. Their completed
+second derivatives are respectively 12nu^2 and 1584nu^2, entirely from
+the original heat evolution at this order.
+
+### The same completion fails on two existing phases
+
+Let U=(sin y,sin z,sin x), N(U)=-P_sol[(U.grad)U], and
+v_+=U+N(U)/4, v_-=U-N(U)/4, as in SI9. Both have
+
+```text
+Q=3033/4096, E_P=579/2048, Phi=1613/2048,
+||v||2^2=99/64,       (||u||2^2)'=-51nu/16.
+```
+
+Their full initial productions are
+
+| Initial datum | Q pressure work | E_P nonlinear production | Phi' |
+|---|---:|---:|---:|
+| v_- | 177/512 | -573/256 | (-7-827nu)/256 |
+| v_+ | -177/512 | 573/256 | (7-827nu)/256 |
+
+The COMPLETE viscous productions of Q and E_P are -1509nu/512 and
+-435nu/256 in both phases. In v_+, pressure brakes vector stretching
+while building the added pressure-Hessian stock faster. Consequently,
+for ANY prescribed nu>0, the admissible datum u0=lambda v_+ gives
+
+```text
+Phi'(0)=lambda^4(7lambda-827nu)/256>0
+                             if lambda>827nu/7.        (PHC5)
+```
+
+For example lambda=128nu suffices. Local smooth unforced NS existence
+and continuity imply Phi(t)>Phi(0) throughout some positive interval.
+This is an actual local PDE statement with full pressure, not an
+Euler-only jet or a truncated Fourier trajectory. Original norms grow
+with lambda, and kinetic energy still decreases.
+
+PHC5 rejects an automatic initial-value cap for this FIXED completion.
+It does not reject a full-original-data signed history allowance, the
+renewal mechanism, or regularity. Nor is this prepared full-velocity
+fixture a large-amplification history of the PPC5 generated remainder.
+PHC4 alone therefore does not justify iterating a geometric payment.
+The arbitrary-data history estimate remains open. These are analytic
+PDE arguments supported by exact symbolic checks, not new Lean proofs.
+
+```sh
+python3 -O lean/navier-stokes/labs/pressure_hessian_completion.py
+```
