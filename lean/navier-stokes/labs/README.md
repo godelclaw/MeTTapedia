@@ -106898,3 +106898,149 @@ PDE arguments supported by exact symbolic checks, not new Lean proofs.
 ```sh
 python3 -O lean/navier-stokes/labs/pressure_hessian_completion.py
 ```
+
+## Viscosity can break a perfect pressure-speed fit
+
+[`beltrami_pressure_fit_diffusion.py`](beltrami_pressure_fit_diffusion.py)
+tests whether diffusion preserves the pressure alignment used by the
+PA3 diagnostic. It supplies actual real analytic MEAN-ZERO periodic
+unforced NS data with a nondegenerate perfect initial fit and nonzero
+canonical pressure. The fitted variance subsequently becomes positive.
+The class has three velocity components depending on two coordinates;
+it does not supply an amplified three-coordinate history or settle PA3.
+
+The starting point is the classical variable-factor Beltrami identity
+`curl U=beta U`, `div U=0`; see
+[Enciso--Peralta-Salas, Introduction](https://arxiv.org/html/1402.6825v2).
+No claim of novelty for that framework is made. The construction and
+viscous pressure-fit test below are derived directly.
+
+### An explicit admissible family
+
+Fix 0<m<1 and let `f(x)=sqrt(m)sn(x,m)`, with m the elliptic MODULUS.
+The [DLMF differential identities](https://dlmf.nist.gov/22.13) give
+
+```text
+f'^2=m-(1+m^2)f^2+mf^4,
+f''=-(1+m^2)f+2mf^3.
+```
+
+Its [period and half-period shift](https://dlmf.nist.gov/22.4) are
+L=4K(m) and f(x+L/2)=-f(x). Equivalently f is the analytic periodic
+oscillator with f(0)=0 and f'(0)=sqrt(m). Write F=f(x), G=f(y),
+P=f'(x), Q=f'(y), d=1+F^2G^2 and ell=sqrt(2(1+m^2)). Set
+
+```text
+U=(4FQ,-4PG,4ell FG)/d,
+beta=ell(1-F^2G^2)/d,
+e=|U|^2=16m(F^2+G^2)/d.                               (BPD1)
+```
+
+The entire field satisfies div U=0 and curl U=beta U. Every component
+changes sign under x->x+L/2, so its mean is zero. Its Euler acceleration
+is a gradient; the full canonical pressure is p0=-e/2+mean(e)/2 and
+N(U)=-Pi[(U.grad)U]=0. No arbitrary factor beta is prescribed separately.
+
+These are genuine data on the FIXED 2pi torus: take kappa=L/(2pi) and
+`u0(x)=A kappa U(kappa x,kappa y)`, independent of z, for any finite
+A>0. This retains reality, zero mean and all smoothness requirements.
+Standard NS gives actual evolution from this datum, with no external
+force. The two-coordinate class is invariant: horizontal velocity solves
+2D NS and the vertical component is an advected diffusing scalar.
+The calculation does not assume subsequent evolution is a heat flow.
+
+### Full pressure evolution detects the lost alignment
+
+First use the unscaled L-period coordinates and A=1. Initially the
+actual NS tangent is U_t=nu Delta U, since N(U)=0. Let omega=curl U,
+H1=partial_t(p+|u|^2/2)|0 and L1=partial_t(u cross omega)|0.
+Differentiating the FULL Lamb-vector and pressure-Poisson identities gives
+
+```text
+L1=2nu sum_j (partial_j beta)(U cross partial_j U),
+Delta H1=-div[(U_t.grad)U+(U.grad)U_t]+Delta(U.U_t)
+        =div L1.                                        (BPD2)
+```
+
+The checker computes both pressure-source expressions independently.
+Pressure is not replaced by a local or initial Bernoulli formula at
+later times. Two exact spatial points give
+
+| Point | (F,G,P,Q) | e | Delta e | Delta H1 |
+|---|---|---:|---:|---:|
+| origin | (0,0,sqrt(m),sqrt(m)) | 0 | 64m^2 | 0 |
+| turning point | (0,sqrt(m),sqrt(m),0) | 16m^2 | 0 | 256nu m^4(1+m^2) |
+
+In particular H1 cannot be affine in e: its Laplacian is positive at
+a point where Delta e=0. This conclusion keeps the entire canonical
+pressure derivative, not just one sign-selected contribution.
+
+Define the actual fitted variance, using normalized spatial integrals,
+
+```text
+I(t)=min_(a,b) int e(t)[p(t)-a e(t)-b]^2,
+I0(t)=int e(t)p(t)^2.                                  (BPD3)
+```
+
+The initial Gram determinant `int(e)int(e^3)-int(e^2)^2` and I0(0) are
+strictly positive, because e is nonconstant on its positive set. Thus
+the minimizing coefficients vary smoothly near time zero. Initially
+q=p-ae-b=0. Its first derivative is
+
+```text
+q_t=H1-a'(0)e-b'(0),
+Delta q_t at the turning point=256nu m^4(1+m^2)>0.
+```
+
+Here e is positive at that point. Hence q_t is nonzero on an open set
+of positive weight, and actual local NS gives
+
+```text
+I(0)=I'(0)=0,   I''(0)=2int e q_t^2>0,
+I(t)=c_m nu^2 t^2+O(t^3), c_m>0.                       (BPD4)
+```
+
+The coefficient is an initial-data elliptic quantity; it is not defined
+by an uncontrolled future supremum. After the stated amplitude and
+period normalization it is multiplied by A^6 kappa^10. Strict positivity
+therefore persists at EVERY finite amplitude and positive viscosity.
+The initial quartic velocity moment nevertheless decreases by its full
+viscous dissipation, since G(U)=0 at this aligned Euler datum.
+
+The actual nonlinearity also starts changing. In the same unscaled
+coordinates with A=1, its vertical component has
+
+```text
+partial_t N(u)_3|0
+ =128ell m nu FGPQ(F^2-G^2)/d^3,                       (BPD5)
+```
+
+which is nonzero, for example at m=1/2, F=1/2, G=1/4 with P,Q positive.
+The exact value there is `10752sqrt(310)nu/274625`. Thus subsequent
+nonlinear feedback is retained; a frozen heat or Beltrami ansatz would
+miss it.
+
+There is also a favorable SIGNED cancellation in this same family.
+Exchanging x and y makes e, e_t and the full canonical p_t even, while
+U.grad e is odd. Therefore the actual quartic pressure work satisfies
+`G(0)=G'(0)=0`. The fitted variance is born at order t^2, while the
+signed pressure work has no linear term. This is an initial cancellation;
+the generated nonlinear feedback is not assumed to preserve it later.
+
+This rejects preservation or monotone improvement of a perfect pressure
+fit by viscosity, even with nonzero initial pressure and a fixed mean-zero
+frame. It does NOT refute PA3 in its activated r>64 generated-remainder
+regime, or a full-original-data allowance. It also shows why unsigned
+misalignment cannot simply be identified with dangerous growth: variance
+is born while the actual quartic moment initially falls. The remaining
+signed pressure history still needs a price. This bounded sign test is
+complete; no new conditional consumer follows from it.
+
+The rational differential checks are exact. Periodicity, the elliptic
+argument, coefficient differentiability and local NS transfer above are
+analytic, not new Lean certificates. No finite Fourier trajectory or
+numerical PDE evolution is used.
+
+```sh
+python3 -O lean/navier-stokes/labs/beltrami_pressure_fit_diffusion.py
+```
