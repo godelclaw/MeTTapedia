@@ -1740,6 +1740,14 @@ the same cubic quartic-stock bill. This analytic component supplies no
 critical gain or arbitrary-data continuation bound. An exact multi-shell
 example also activates a null heat forecast under actual unforced motion.
 
+The [actual pressure-reversal test](labs/README.md#an-actual-pressure-reversal-defeats-an-algebraic-choice-of-correction)
+now finds an actual time where the coefficient of the bounded correction
+loses influence while the unpaid self-source is positive. One original
+periodic datum defeats every fixed coefficient, uniformly over finite
+heat discounts. Time-dependent choices retain an additional derivative
+bill. This analytic local test rejects automatic sign closure; diffusion
+payment and a finite original-data history allowance remain possible.
+
 ### The paid angular bank is not a uniform critical allowance
 
 The [fixed-energy test](labs/compact_euler_bank_obstruction.py) uses a

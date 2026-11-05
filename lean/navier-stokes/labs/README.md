@@ -105597,3 +105597,192 @@ record above a full-datum threshold, or an infinite cascade.
 ```sh
 python3 lean/navier-stokes/labs/bounded_pressure_correction.py
 ```
+
+## An actual pressure reversal defeats an algebraic choice of correction
+
+[`pressure_return_signs.py`](pressure_return_signs.py) tests the remaining
+source in BPC8 on one actual unforced periodic history. Its generated
+self-pressure work first becomes positive and then negative, while its
+next heat return remains positive. At an intermediate time, changing
+the correction coefficient cannot make the positive self-source vanish.
+This rejects an automatic sign closure, including a fixed coefficient
+selected from the original datum. It does not reject diffusion payment
+or a finite original-data allowance for the complete history.
+
+### One actual history, with the same original parent throughout
+
+On the normalized period2pi torus put
+
+```text
+U=(cos y+cos(y+z)/4, cos z, cos x),
+v=(sin(y+z),0,0), u0_epsilon=U-epsilon v.
+```
+
+For every fixed nu>0 and prescribed H>0, take epsilon>0 sufficiently
+small. The actual local unforced NS solution and its ORIGINAL passive
+parent give `Z=u-Pi H`, with `H(0)=u0_epsilon`. No parent is restarted.
+At epsilon=0 set
+
+```text
+K=Pi[(grad U)^T grad p_U],
+K1=D_(u0)K(U)[v], Z3=partial_t^3 Z(0),
+alpha=DG(K)[K1]/32=252827004469/1674692107606425600>0,
+beta=-DG(K)[Z3]/96
+    =243953160285272379028657/731131098820916245286407372800>0. (PRS1)
+```
+
+The last pairing is independent of positive viscosity. The checker
+retains all NS/passive third-jet terms. They are polynomials of degree
+at most three in nu; exact differences at nu=0,1,2,3 show that Z3 is
+affine and its pairing with DG(K) is constant. Zero viscosity is used
+only to check that polynomial identity, not as a replacement PDE.
+
+Uniform local Sobolev estimates for this compact family of smooth
+original data justify the joint actual Taylor expansion
+
+```text
+G(Z_epsilon(t))
+    =t^10[alpha epsilon-beta t+O(epsilon^2+epsilon t+t^2)]. (PRS2)
+```
+
+Thus, for sufficiently small epsilon,
+
+```text
+t_minus=alpha epsilon/(2beta), G(Z(t_minus))>0,
+t_plus=2alpha epsilon/beta,    G(Z(t_plus))<0.           (PRS3)
+```
+
+Both times lie in the same actual original prefix and can be taken below
+H. This is a change of sign in quartic pressure work, not an asserted
+cycle of the complete fluid state or a sign claim about vorticity
+stretching. Pressure still does zero total kinetic work, and unforced
+kinetic energy decreases. The expansion includes viscosity and the
+generated parents.
+
+### Uniformity in every finite heat discount
+
+K is componentwise even, so its entire G heat forecast vanishes.
+Nevertheless Q_lambda(K)>0 for every lambda>=0. Its full rational
+numerator has degree28 and strictly positive coefficients. The checker
+also certifies a positive rational c such that
+
+```text
+(lambda+nu)Q_lambda(K)>=c>0.                           (PRS4)
+```
+
+The normalized heat resolvents C_lambda and Q_lambda are locally
+Lipschitz in a sufficiently strong Sobolev norm, uniformly after
+multiplication by lambda+nu. To see this, all arguments are mean zero.
+Their heat evolutions decay at the periodic spectral gap; the polarized
+G and DG expressions therefore decay at least as exp(-5nu s), uniformly
+on a bounded smooth neighborhood. Integrating the difference against
+exp(-lambda s) gives C/(lambda+5nu), including the derivatives through
+N(V) in Q_lambda. The required local Sobolev neighborhood is fixed from
+the original family, not an uncontrolled future bound.
+
+Apply this to `V=-2Z_epsilon(t)/t^2=K+O(epsilon+t)`. Since F(K)>0,
+F(V) stays bounded away from zero in this neighborhood. PRS4 and quartic/
+quintic/sextic homogeneity give, with constants independent of lambda,
+
+```text
+c t^12/(lambda+nu) <= Q_lambda(Z(t)) <= C t^12/(lambda+nu),
+q_lambda=2C_lambda(Z)/F(Z),
+|q_lambda|<=C t^2(epsilon+t)/(lambda+nu).               (PRS5)
+```
+
+In particular, Q stays positive through the actual pressure reversal.
+The same sufficiently small epsilon works for every finite lambda>=0;
+the observation time introduced next may depend on lambda. Thus a finite
+discount chosen from the original datum is included. Zero discount
+here is periodic and mean zero; no whole-space extension is asserted.
+
+### Where the correction coefficient loses influence
+
+Allow any constant coefficient theta in the bounded family
+
+```text
+Y_theta=F+(theta F/2)q/sqrt(1+q^2),
+(1-|theta|/2)F<=Y_theta<=(1+|theta|/2)F,  |theta|<2,
+m_theta=1+theta q^3/[2(1+q^2)^(3/2)],
+n_theta=theta/(1+q^2)^(3/2).
+```
+
+Its COMPLETE self-pressure source is affine in theta:
+
+```text
+Psi_theta=(m_theta-n_theta)G+n_theta Q_lambda=G+theta L,
+L=[(q^3/2-1)G+Q_lambda]/(1+q^2)^(3/2).                (PRS6)
+```
+
+At t_minus, PRS2--PRS5 imply Q_lambda/G<=C epsilon/nu and |q| is small,
+so L<0, uniformly in lambda, after reducing epsilon. At t_plus, G<0
+and Q_lambda>0 give L>0. Continuity yields an actual time t_star between
+them with L=0. At that SAME time
+
+```text
+(1-q^3/2)G=Q_lambda>0,
+Psi_theta(t_star)=G(t_star)>0 for EVERY theta.          (PRS7)
+```
+
+There is also an actual time t_dagger in this interval with
+Q_lambda=G>0: Q_lambda-G is negative at t_minus and positive at t_plus.
+At t_dagger the pressure-containing part of C_lambda's evolution is
+zero, while F's is positive. For ANY differentiable stock Phi(F,C), its
+corresponding source reduces to
+
+```text
+(Phi_F-Phi_C)G+Phi_C Q_lambda=Phi_F G>0 if Phi_F>0.
+```
+
+In particular it equals m_theta G>0 throughout the coercive family.
+This precise obstruction also covers nonlinear two-observation stocks
+with Phi_F>0 at the reached state. It is not an
+assertion about every possible reserve or its complete derivative.
+
+One original datum and its one actual history therefore defeat every
+fixed coefficient in the coercive family, including a coefficient
+chosen separately for that datum. No choice of the instantaneous
+coefficient changes the self-source at t_star. Reversing the correction
+sign or tuning the discount does not establish a nonpositive source.
+
+A genuinely evolving coefficient has the extra physical work
+
+```text
+theta'(t) F q/[2sqrt(1+q^2)].                         (PRS8)
+```
+
+It cannot be treated as a free algebraic choice. PRS7 does not exclude
+a controller that pays PRS8 and its entire history. Nor does positivity
+of Psi prove that the full reserve increases: diffusion, parent work
+and the original source allowance remain. In this startup construction
+D4 is of order t^8, and the positive source is of higher order, so the
+example does not refute its absorption by a fraction of diffusion.
+
+### A negative reached return also exists
+
+The separate original datum
+`(0,-cos(x+z),2cos x+2cos(x+y))` produces a zero-start remainder with
+20 leading modes and a full 74-mode self-source. Its Q_lambda(K)
+numerator has degree39 and strictly NEGATIVE coefficients. Therefore
+
+```text
+Q_lambda(Z(t))=t^12 Q_lambda(K)/64+O(t^13)<0
+```
+
+on each sufficiently small actual interval for every fixed finite
+lambda>=0. The initially absent velocity component is generated by
+the full pressure projection. This rules out a universal favorable sign
+for the return after reversing the correction. It is not a claim of
+another cycle, a new vorticity record or an internally realized blowup.
+
+The exact checker covers the full jets, independent phase differentiation,
+every heat age and all-discount numerator signs, the normalized lower
+bound and PRS6--PRS8. Uniform local PDE remainders, normalized resolvent
+continuity, intermediate times and physical transfers are analytic and
+self-reviewed, not Lean-certified or independently reviewed. The
+existing BPC mixed estimate and PPC5 remain unchanged. Complete signed
+history payment and arbitrary-data regularity remain open.
+
+```sh
+python3 lean/navier-stokes/labs/pressure_return_signs.py
+```
