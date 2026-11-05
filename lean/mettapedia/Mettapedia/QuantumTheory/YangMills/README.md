@@ -3051,6 +3051,37 @@ retained. This is a counting-mass error, not a kinetic-relative reserve.
 Later generated priors, full-Haar bad/interface payment and preservation
 of the frozen RG spatial rate remain open.
 
+[WilsonRegularSchur.lean](WilsonRegularSchur.lean) retains the cancellation
+in the complete quadratic output response. The positive regional input
+Hessian `A` has a unique response lift `m` satisfying `A(m,.)=L`, where
+`L` is the linear part of the actual combined output score. The reusable
+[QuadraticChartSchur.lean](../../ProbabilityTheory/QuadraticChartSchur.lean)
+proves `Var(Lx+b)<=A(m,m)` for the normalized product-ball quadratic law,
+with its affine potential terms, frozen exterior and normalizer retained.
+It also proves the attained minimum identity
+
+```
+Schur(c) = s*sum c(l)^2-A(m,m)
+         = min_x { s*sum c(l)^2-2*L(x)+A(x,x) }.
+```
+
+`output_curvature_ge_schur_thermal` bounds the genuine negative-log
+output curvature below by `Schur(c)-epsilon*beta*sum c(l)^2`, at the
+same explicit thermal threshold and under the same chart hypotheses.
+`hessian_primitive` and `jointRay_second` identify the complete actual
+primitive Hessian and joint variation; `jointRay_primitive` retains the
+normalized kernel cost and Haar Jacobian. At every flat retained field,
+including nontrivial flat holonomy, `schur_nonneg_of_flat` proves
+`Schur(c)>=0`. This permits gauge zero modes and does not provide a
+positive physical kinetic lower bound. The exact primitive integral
+agreement still requires radius and exterior at most `cutoff/2`.
+
+The curved adjacent current-reference comparison and full-Haar
+bad/interface reconstruction remain open. Counting-mass errors can be
+absorbed only after the complete conditional reference gap is paid;
+forward source preservation still needs kinetic-relative control,
+sourced means and modified partition normalization.
+
 [WilsonStarActivity.lean](WilsonStarActivity.lean) proves a fresh source and
 boundary-response estimate for any nonempty finite collection of original
 Wilson staples. For `E(v)=sum potential(q_i*v^{-1})` and the fixed flat-star
