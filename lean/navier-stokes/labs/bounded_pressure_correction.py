@@ -6,6 +6,8 @@ PDE estimate are analytic, not Lean-certified. No history price is proved.
 """
 import hashlib
 import json
+from fractions import Fraction
+from math import comb
 from pathlib import Path
 import sympy as s
 import passive_pressure_heat_return as h
@@ -224,6 +226,107 @@ def generated_filter_check(U):
     }
 
 
+def adaptive_clock_checks():
+    """Exact adaptive-rate identity and unit-energy concentration powers.
+
+    The Schwartz packet limit and transfer to actual local NS are analytic;
+    these checks do not supply a numerical localization threshold.
+    """
+    F, nu, D, lam, kap = s.symbols('F nu D lam kap', positive=True)
+    C, G, Qnext, M, lamdot = s.symbols('C G Qnext M lamdot', real=True)
+    Y = F+C/s.sqrt(1+4*C**2/F**2)
+    m, n = s.diff(Y, F), s.diff(Y, C)
+    complete = m*(G-nu*D)+n*(-G+lam*C+Qnext-lamdot*M)-lam*Y
+    expected = (m-n)*G-m*nu*D+n*Qnext-lam*m*F-n*lamdot*M
+    zero(complete-expected, 'the full adaptive discounted stock retains its scale cost')
+    zero(complete.subs({C: 0, G: 0, M: 0})-(Qnext-nu*D-lam*F),
+         'at a complete null forecast adaptation earns no hidden derivative credit')
+    zero(s.diff(kap*F**s.Rational(2, 3), F)*(G-nu*D)
+         -2*kap*(G-nu*D)/(3*F**s.Rational(1, 3)),
+         'the rate is an observer driven by the actual quartic evolution')
+    need(s.Rational(8, 3)/4 == s.Rational(2, 3)
+         and s.Rational(8, 3)*s.Rational(3, 4) == 2,
+         'the rate integral uses the original energy and gradient dissipation')
+
+    ell, f4, d4, qmin, lam0 = s.symbols('ell f4 d4 qmin lam0', positive=True)
+    moment, diffusion = f4/ell**3, d4/ell**5
+    rate = lam0+kap*moment**s.Rational(2, 3)
+    zero(rate*ell**2/nu-(lam0*ell**2+kap*f4**s.Rational(2, 3))/nu,
+         'the energy-paid rate leaves a finite normalized heat window')
+    margin = qmin/(nu*ell**6)-nu*diffusion-rate*moment
+    scaled_margin = qmin/nu-(nu*d4+kap*f4**s.Rational(5, 3))*ell-lam0*f4*ell**3
+    zero(ell**6*margin-scaled_margin,
+         'all full-space volume, viscosity and physical discount powers are retained')
+    total = nu*d4+kap*f4**s.Rational(5, 3)+lam0*f4
+    zero(scaled_margin-(qmin/nu-total*ell)-lam0*f4*ell*(1-ell**2),
+         'for ell<=1 the explicit small-scale choice leaves a positive margin')
+    need(s.limit(scaled_margin, ell, 0, dir='+') == qmin/nu,
+         'the complete discounted derivative is positive at a finite sufficiently small scale')
+    power = s.symbols('power', positive=True)
+    beta = 1-2/(3*power)
+    moment_power, loss_power, response_power = 3-3*beta, 5-3*beta, 6-6*beta
+    zero(moment_power-2/power, 'two-scale packet fourth-moment power')
+    zero(loss_power-2-2/power, 'two-scale packet physical diffusion power')
+    zero((1+power)*moment_power-loss_power, 'the adaptive discount has the same loss power')
+    zero(response_power-loss_power-2*(1-power)/power,
+         'every power between two thirds and one retains a positive response gap')
+    zero(s.Rational(1, 3)-beta-2*(1-power)/(3*power),
+         'the admissible slowly varying envelope range is explicit')
+    return {
+        'candidate_rate': 'lambda0+kappa*F^(2/3)',
+        'paid_rate_integral': 'lambda0*H+kappa*C_S^(8/3)*E0^(4/3)/(2nu)',
+        'full_stock_rate': '(m-n)G-m nu D4+n Q-lambda m F-n lambda_prime M',
+        'null_forecast_rate': 'Q-lambda F-nu D4',
+        'concentrated_state': 'v_ell(x)=ell^(-3/2)*W(x/ell), ||W||2^2=1',
+        'response_lower_bound': 'qmin/(nu ell^6)',
+        'diffusion_and_adaptive_discount': '(nu*d4+kappa*f4^(5/3))/ell^5+lambda0*f4/ell^3',
+        'fixed_coefficients': 'lambda0,kappa,nu fixed before the concentration family',
+        'analytic_input': 'even solenoidal Schwartz packet with uniformly positive normalized heat response',
+        'scope': 'actual prepared whole-space data; no high-r original generated-state claim',
+        'not_refuted': 'full-datum coefficients, extra original allowance, PPC5 or regularity',
+        'two_scale_extension': '2/3<p<1, R=N^(1-2/(3p)); response N^(4/p), losses N^(2+2/p)',
+        'necessary_power_in_this_class': 'at least 1; this is not a sufficient payment theorem',
+    }
+
+
+def finite_envelope_response(U):
+    """Check the response multiplier limit on two finite periodic envelopes.
+
+    This one-dimensional envelope is not the whole-space packet argument.
+    """
+    potential = [f.green(row) for row in f.curl(U)]
+    moment = sum((Fraction(comb(6, 2*j)*comb(2*j, j), 16**j)
+                  for j in range(4)), Fraction(0))
+    target = Fraction(149, 69120)*moment
+    records, errors = [], []
+    for length in (8, 64):
+        lifted = [{}, {}, {}]
+        for j, row in enumerate(potential):
+            for k, a in row.items():
+                for shift, weight in ((0, Fraction(1)), (-1, Fraction(1, 4)),
+                                      (1, Fraction(1, 4))):
+                    key = (Fraction(k[0])+Fraction(shift, length),
+                           Fraction(k[1]), Fraction(k[2]))
+                    lifted[j][key] = lifted[j].get(key, f.ZERO)+a*weight
+        v = f.curl(lifted)
+        p.physical(v)
+        profile = h.profile(v, p.source(v))
+        need(not any(a for (age, degree), a in profile.items() if degree == 0),
+             'the exact curl-envelope field retains its null forecast')
+        value = sum((a/Q(age) for (age, degree), a in profile.items() if degree == 1), f.ZERO)
+        need(not value.y and value.x > 0, 'the entire enveloped nonlinear response is positive')
+        error = abs(Fraction(str(value.x))/target-1)
+        records.append({'length': length, 'input_modes': len(set().union(*v)),
+                        'response_heat_ages': len(profile),
+                        'relative_error_approx': float(error)})
+        errors.append(error)
+    need(errors[1] < errors[0] and errors[1] < Fraction(1, 100),
+         'the larger finite envelope is within one percent of its predicted coefficient')
+    return {'envelope': '1+cos(x/L)/2, with the full curl correction',
+            'predicted_response': str(target), 'fixtures': records,
+            'scope': 'complete periodic envelope checks, not a numerical whole-space threshold'}
+
+
 def null_forecast_fixture():
     U = p.vsum(cosine((0, 1, 0), (1, 0, 0)),
                cosine((0, 0, 1), (0, 1, 0)),
@@ -277,6 +380,7 @@ def null_forecast_fixture():
             'Q_lambda': '(119*lambda+1192*nu)/(6912*(lambda+8*nu)*(lambda+10*nu))',
             'fixed_heat_filter_test': fixed_heat_filter_checks(coefficients),
             'generated_filter_test': generated_filter_check(U),
+            'finite_envelope_test': finite_envelope_response(U),
             'scope': 'analytic actual full-flow activation from this datum; auxiliary PPC H is an operator fixture',
             'not_proved': 'reached PPC null state, renewed record, infinite cascade, or failure of a full-datum allowance'}
 
@@ -286,6 +390,7 @@ def main():
               'dependencies_sha256': {Path(m.__file__).name: hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest()
                                       for m in (h, p, f, returns)},
               'scalar_checks': scalar_checks(), 'null_forecast': null_forecast_fixture(),
+              'adaptive_energy_clock': adaptive_clock_checks(),
               'analytic_input': 'heat maximal and gradient square functions; Hilbert-valued Leray/Riesz bounds',
               'physical_scope': 'all-prefix mixed correction payment and bounded coercivity on R3 and T3',
               'unpaid': 'the complete signed self-interaction history',

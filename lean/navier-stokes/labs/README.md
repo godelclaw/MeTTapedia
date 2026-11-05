@@ -105732,6 +105732,120 @@ original allowance, and therefore does not refute PPC5 or regularity.
 The local uniform remainder and PDE transfer are analytic; the checker
 certifies the full finite jets, positive response and scaling algebra.
 
+### An energy-paid adaptive heat rate still needs a geometric gain
+
+The same checker tests a concrete adaptive reserve on the actual full
+whole-space fluid. Write `F=||u||4^4`, choose fixed `lambda0,kappa>=0`, and set
+
+```text
+lambda(F)=lambda0+kappa F^(2/3),
+C=C_lambda(u), M=int_0^infinity s exp(-lambda s)G(H_s u)ds,
+Y=F+C/sqrt(1+4C^2/F^2), F/2<=Y<=3F/2,
+J(t)=exp(-int_0^t lambda(F(tau))dtau)Y(t).              (AEC1)
+```
+
+The rate itself has a genuine original-data payment. On every available
+unforced prefix `S<=H`, Sobolev interpolation and the energy identity give
+
+```text
+int_0^S F^(2/3)<=C_S^(8/3)E0^(4/3)/(2nu),
+int_0^S lambda<=lambda0 H+kappa C_S^(8/3)E0^(4/3)/(2nu).
+```
+
+If J were nonincreasing, its coercivity would give a uniform original-data
+L4 cap and the existing continuation consumer would apply. However, the
+complete derivative, with `m=partial_F Y`, `n=partial_C Y`, is
+
+```text
+C'=-G+lambda C+Q_lambda-lambda' M,
+exp(intlambda)J'=(m-n)G-m nuD4+n Q_lambda
+                              -lambda mF-n lambda' M. (AEC2)
+```
+
+The rate derivative is driven by the actual equation,
+`lambda'=2kappa(G-nuD4)/(3F^(1/3))`; it is not a force. At a complete
+null forecast, `G=C=M=0`, `m=n=1`, so exactly
+
+```text
+J'(0)=Q_lambda-nuD4-lambda F.                          (AEC3)
+```
+
+There are unit-energy Schwartz data making AEC3 positive. To obtain a
+literal whole-space seed, localize the even V from FHW2 by
+`W_R=curl[chi(x/R)curl(-Delta)^(-1)V]`, with a nonzero even Schwartz
+envelope of compact Fourier support. This retains solenoidality and even
+parity, hence its entire heat forecast vanishes. The packet argument of
+TB6, applied to the complete sixth-degree nonlinear response, gives
+
+```text
+R^(-3)Q_eta^unit(W_R) -> q(eta) int chi^6,
+                                      uniformly for 0<=eta<=2.
+```
+
+The pressure-gradient and nonlinear-source multipliers are continuous
+as zero at zero frequency. No intermediate zero output is inverted or
+discarded. Four heated original input legs stay away from zero, supplying
+an integrable heat-age bound; compact envelope spectra justify dominated
+convergence. This is an analytic localization argument, not a numerical
+choice of R. Normalize `W=W_R/||W_R||2`. Since `f=||W||4^4=O(R^(-3))`,
+choose one finite R so `kappa f^(2/3)/nu<=1` and
+`inf_(0<=eta<=2)Q_eta^unit(W)>=qmin>0`.
+
+Now concentrate `v_ell(x)=ell^(-3/2)W(x/ell)`, with `d=D4(W)>0`.
+These are real solenoidal Schwartz initial data with energy ONE. Exact
+whole-space scaling gives
+
+```text
+F(v_ell)=f/ell^3, D4(v_ell)=d/ell^5,
+eta=lambda(F(v_ell))*ell^2/nu
+   =(lambda0 ell^2+kappa f^(2/3))/nu,
+J'(0)>=qmin/(nu ell^6)
+        -(nu d+kappa f^(5/3))/ell^5-lambda0 f/ell^3>0  (AEC4)
+```
+
+for sufficiently small positive ell. The physical viscosity remains
+positive. Actual smooth local NS and continuity give an interval of
+increase. The same initial derivative obstruction holds for every C1
+rate bounded between zero and `lambda0+kappa F^(2/3)`, since its adaptive
+term is zero at this field.
+
+Thus coefficients fixed from energy, viscosity and horizon alone do not
+make AEC1 a universal reserve. Full original norms vary with ell;
+coefficients chosen separately from those norms, an additional original
+allowance, or a price restricted to proved reachable states are not
+refuted. These are prepared full-fluid data, not high-r generated Z.
+No failure of PPC5 or regularity follows. The exact derivative and scaling
+algebra are checked; the packet limit and local PDE transfer remain
+analytic, not newly Lean-certified. AEC4 isolates the missing suppression:
+the return has order `ell^(-6)`, while both paid losses have order `ell^(-5)`.
+
+Raising the rate slightly does not fix this stock. For any fixed
+`2/3<p<1`, choose the packet size `R=N^(1-2/(3p))` and the unit-energy
+datum `N^(3/2)W_R(Nx)/||W_R||2`. The same packet limit is uniform on
+every fixed finite eta interval; `q(eta)>0` there. For
+`lambda=lambda0+kappa F^p`, the normalized eta tends to a finite value,
+and the exact powers are
+
+```text
+F ~ N^(2/p), Q_lambda ~ positive_constant*N^(4/p),
+nuD4 and lambda F have order at most N^(2+2/p),
+4/p-(2+2/p)=2(1-p)/p>0.                               (AEC5)
+```
+
+Thus every fixed pure-power rate below exponent one fails in this class;
+the smaller exponents are already covered by AEC4 at large F. The energy
+inequality pays exponent `2/3`, leaving a gap of `1/3` in F. Exponent
+one is only a necessary scaling threshold here. Neither its payment nor
+the remaining signed derivative inequality has been proved. Full-datum
+coefficients and actual reachable-state restrictions remain distinct.
+
+As a finite check of the localization calculation, the checker retains
+all 24 input modes, all pressure outputs and all heat ages for the exact
+curl envelope `1+cos(x/L)/2`. At `L=64` its nonlinear response is within
+one percent of `q(0)mean(1+cos(x)/2)^6`. The comparison uses exact
+rational inequalities. This periodic test is not a numerical threshold
+for the whole-space localization argument.
+
 ## An actual pressure reversal defeats an algebraic choice of correction
 
 [`pressure_return_signs.py`](pressure_return_signs.py) tests the remaining
