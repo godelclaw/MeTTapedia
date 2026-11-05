@@ -3276,6 +3276,27 @@ Probability, positive normalization and the sourced prior-times-kernel
 identity are proved. The first primitive identity still requires the
 first radius and exterior at most half the cutoff.
 
+[WilsonPosteriorSpatial.lean](WilsonPosteriorSpatial.lean) proves spatial
+covariance for the exact displaced-output posterior, keeping the first
+region, exterior and normalized kernel fixed. All `Chart` hypotheses
+remain, with output chord `delta<=g/2304`, `2*r<=1` and exterior logarithms
+of norm at most one. Here `g=centerGap>0`. With
+`U=upperBudget+g/4`, `u=1/(4096*(3+8*U/g)^12)` and `eta=u/64`, unit mean
+marks have variance at most `144/(beta*g)`; their `alpha*beta`-scaled
+covariance is at most `(9216*beta/g)*exp(u/2)*exp(-2*eta*distance)`.
+Local doubled-chart tensorization applies directly to the posterior.
+
+[WilsonOutputSpatial.lean](WilsonOutputSpatial.lean) identifies the mixed
+Hessian of the actual negative log output ratio with the expected direct
+contact minus posterior score covariance. For output logarithms of norm
+at most one, the contact vanishes off the diagonal and costs at most
+`24*beta` on it. Every spatial row, with independent unit row and column
+directions, is bounded by
+`beta*(24+(9216/g)*exp(u/2)*exponentialVolumeBound 4 eta)`.
+Constants precede volume, region, exterior and frames. This is a regular
+prior locality estimate, including coincident and nearby links; it is
+not a contraction or a full-Haar source bound.
+
 [WilsonCurrentForces.lean](WilsonCurrentForces.lean) bounds the actual
 posterior force, retaining the first region and exterior. At the next
 reference lift, the normalized kernel and logarithmic Haar terms have
