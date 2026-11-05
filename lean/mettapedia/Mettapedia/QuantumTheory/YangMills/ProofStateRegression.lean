@@ -36,6 +36,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCurrentForces
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentMinima
 import Mettapedia.QuantumTheory.YangMills.WilsonPosteriorSpatial
 import Mettapedia.QuantumTheory.YangMills.WilsonOutputSpatial
+import Mettapedia.QuantumTheory.YangMills.WilsonCurrentSpatial
 
 
 /-!
@@ -1559,3 +1560,14 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonOutputSpatial.entry_identity
 #check Mettapedia.QuantumTheory.YangMills.WilsonOutputSpatial.entry_decay
 #check Mettapedia.QuantumTheory.YangMills.WilsonOutputSpatial.hessian_weighted_row
+
+#check Mettapedia.ProbabilityTheory.ExponentialHessianLocalization.exp_oscillation
+#check Mettapedia.ProbabilityTheory.ExponentialHessianLocalization.weighted_coercivity
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentSpatial.rootChartL_single
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentSpatial.hamiltonian_hessian_split
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentSpatial.hessian_decay
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentSpatial.hessian_weighted_row
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentSpatial.weighted_hessian
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentSpatial.minimum_bound
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentSpatial.minimum_source_bound
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentSpatial.minimum_drop_bound
