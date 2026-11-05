@@ -20,8 +20,8 @@ the finite-parameter kernel normalizer and the Haar logarithmic Jacobian.
 The last two contributions are nonnegative at the aligned reference.
 Combining the lift bound with the local curved holonomy comparison gives
 
-  beta * generatedQuadratic(n,0,4,V,B)
-    - beta * ((13824*theta + 3072*theta^2)/centerGap^2) * sum_l c_l^2
+  2*beta * generatedQuadratic(n,0,4,V,B)
+    - beta * (19968*theta/centerGap^2) * sum_l c_l^2
       <= schur,
 
 where theta=p/sqrt(beta) and B is the output rotation tangent. Index zero
@@ -30,13 +30,15 @@ covariant curl and the actual rooted block-derivative row squares; it is
 not here identified with the frozen nonlinear kinetic/winding reference.
 
 For p>=0 and positive errors epsilon, delta, define
-Kc(p)=(13824*p+3072*p^2)/centerGap^2. Above the explicit thresholds
+Kc(p)=19968*p/centerGap^2. Above the explicit thresholds
 (Kc(p)/epsilon)^2 and (K(p)*V4(eta/4)/delta)^2, the actual regular
-negative-log output response is at least beta times that row minimum
+negative-log output response is at least 2*beta times that row minimum
 minus (epsilon+delta)*beta times the output counting mass. The existing
 Chart hypotheses and its other thermal floors remain in force. The
 constants are independent of volume, region, exterior, retained field
 and rotation frames. No global proximity to a flat field is assumed.
+The full leading row coefficient is retained; no fixed fractional loss
+is introduced by the local Gram comparison.
 
 This is a fixed regular-chart output theorem. Exact primitive integral
 identification retains the existing radius/exterior bounds at half the
@@ -235,8 +237,27 @@ lemma jointRay_second_ge_half_rows (R : Chart) (a : Link 4 R.n→Frame)
   rw [jointRay_second_curved]
   nlinarith only [hr,hc,hn,hm]
 
+/-- The full covariant row coefficient survives; curvature is an additive debit. -/
+lemma jointRay_second_ge_covariant_rows (R : Chart) (a : Link 4 R.n→Frame)
+    (c : Link 4 R.n→ℝ) (X : Tangent R.n) :
+    R.β*‖rowL R.n 0 4 R.retained (outputTangent R a c,X)‖^2-
+      312*R.β*(R.p/Real.sqrt R.β)*SU2HaarLaplace.coordinateMass X≤
+        deriv (deriv (jointRay R a c X)) 0 := by
+  have hβ : 0≤R.β := by linarith [R.coupling]
+  have hθ : 0≤R.p/Real.sqrt R.β := div_nonneg R.thermal_nonneg (Real.sqrt_nonneg _)
+  have hr := mul_le_mul_of_nonneg_left
+    (WilsonCurvedKinetic.row_le_joint_gram R.n R.width_lower R.retained
+      (outputTangent R a c) X hθ R.curvature) hβ
+  have hc := mul_le_mul_of_nonneg_left
+    (abs_le.mp (WilsonCurvedHistoryHessian.rooted_contact_bound R.n R.retained X hθ R.curvature)).1 hβ
+  have hn := WilsonCurvedHistoryHessian.normalizerContact_nonneg R.n 0
+    (show 0≤R.α*R.β by positivity [R.width_lower]) R.retained X
+  have hm : 0≤SU2HaarLaplace.coordinateMass X := sum_nonneg (fun _ _=>sq_nonneg _)
+  rw [jointRay_second_curved]
+  nlinarith only [hr,hc,hn,hm]
+
 /-- Counting-mass loss due to a curved retained field. -/
-def curvatureDebit (θ : ℝ) : ℝ := (13824*θ+3072*θ^2)/centerGap^2
+def curvatureDebit (θ : ℝ) : ℝ := 19968*θ/centerGap^2
 
 lemma curvatureDebit_nonneg {θ : ℝ} (hθ : 0≤θ) : 0≤curvatureDebit θ := by
   unfold curvatureDebit
@@ -245,20 +266,20 @@ lemma curvatureDebit_nonneg {θ : ℝ} (hθ : 0≤θ) : 0≤curvatureDebit θ :=
 /-- The regional Schur response dominates the covariant row minimum.  This does
 not identify that minimum with the nonlinear kinetic and winding reference. -/
 theorem schur_ge_covariant_rows (R : Chart) (a : Link 4 R.n→Frame) (c : Link 4 R.n→ℝ) :
-    R.β*generatedQuadratic R.n 0 4 R.retained (outputTangent R a c)-
+    2*R.β*generatedQuadratic R.n 0 4 R.retained (outputTangent R a c)-
       R.β*curvatureDebit (R.p/Real.sqrt R.β)*(∑l,c l^2)≤schur R a c := by
   let X := insertCoordinates R.region (lift R a c)
   have hβ : 0≤R.β := by linarith [R.coupling]
   have hθ : 0≤R.p/Real.sqrt R.β := div_nonneg R.thermal_nonneg (Real.sqrt_nonneg _)
-  have hj := jointRay_second_ge_half_rows R a c X
+  have hj := jointRay_second_ge_covariant_rows R a c X
   have hg := mul_le_mul_of_nonneg_left
-    (generatedQuadratic_le_trial R.n 0 4 R.retained (outputTangent R a c) X) (show 0≤R.β/2 by positivity)
+    (generatedQuadratic_le_trial R.n 0 4 R.retained (outputTangent R a c) X) hβ
   have hm : SU2HaarLaplace.coordinateMass X≤64*(∑l,c l^2)/centerGap^2 := by
     simp only [X,SU2HaarLaplace.coordinateMass,sum_norm_sq_insertCoordinates]
     apply (le_div_iff₀ (sq_pos_of_pos centerGap_pos)).mpr
     nlinarith only [lift_mass_bound R a c]
   have hl := mul_le_mul_of_nonneg_left hm
-    (show 0≤R.β*(216*(R.p/Real.sqrt R.β)+48*(R.p/Real.sqrt R.β)^2) by positivity)
+    (show 0≤312*R.β*(R.p/Real.sqrt R.β) by positivity)
   have he : deriv (deriv (jointRay R a c X)) 0=schur R a c := by
     rw [jointRay_second,schur_cost_split]
     simp
@@ -267,26 +288,17 @@ theorem schur_ge_covariant_rows (R : Chart) (a : Link 4 R.n→Frame) (c : Link 4
   linear_combination hj + hg + hl
 
 /-- Volume-independent coefficient for the curved thermal error. -/
-def thermalCurvatureConstant (p : ℝ) : ℝ := (13824*p+3072*p^2)/centerGap^2
+def thermalCurvatureConstant (p : ℝ) : ℝ := curvatureDebit p
 
 lemma thermalCurvatureConstant_nonneg {p : ℝ} (hp : 0≤p) :
     0≤thermalCurvatureConstant p := by
-  unfold thermalCurvatureConstant
-  positivity
+  exact curvatureDebit_nonneg hp
 
 lemma curvatureDebit_thermal (R : Chart) :
     curvatureDebit (R.p/Real.sqrt R.β)≤thermalCurvatureConstant R.p/Real.sqrt R.β := by
-  have ht : 0<Real.sqrt R.β := Real.sqrt_pos.mpr (by linarith [R.coupling])
-  have ht1 : 1≤Real.sqrt R.β := by simpa using Real.sqrt_le_sqrt R.coupling
-  have he : (R.p/Real.sqrt R.β)^2≤R.p^2/Real.sqrt R.β := by
-    rw [div_pow]
-    apply div_le_div_of_nonneg_left (sq_nonneg _) ht
-    nlinarith only [ht1]
-  unfold curvatureDebit thermalCurvatureConstant
-  calc
-    _≤(13824*(R.p/Real.sqrt R.β)+3072*(R.p^2/Real.sqrt R.β))/centerGap^2 :=
-      div_le_div_of_nonneg_right (by linarith only [he]) (sq_nonneg _)
-    _=_ := by ring
+  simp only [thermalCurvatureConstant,curvatureDebit]
+  apply le_of_eq
+  ring
 
 lemma curvatureDebit_small (R : Chart) {ε : ℝ} (hε : 0<ε)
     (hβ : (thermalCurvatureConstant R.p/ε)^2≤R.β) :
@@ -307,7 +319,7 @@ theorem output_curvature_ge_covariant_rows (R : Chart)
     (hβresponse : (thermalResponseConstant R.p*exponentialVolumeBound 4
       (WilsonRegularCovariance.spatialRate/4)/δ)^2≤R.β)
     (a : Link 4 R.n→Frame) (c : Link 4 R.n→ℝ) :
-    R.β*generatedQuadratic R.n 0 4 R.retained (outputTangent R a c)-
+    2*R.β*generatedQuadratic R.n 0 4 R.retained (outputTangent R a c)-
       (ε+δ)*R.β*(∑l,c l^2)≤
       deriv (deriv (fun t=>-Real.log (outputRatio R (rotation a c t R.retained)))) 0 := by
   have hs := schur_ge_covariant_rows R a c
@@ -325,7 +337,7 @@ theorem output_curvature_ge_covariant_rows_tangent (R : Chart)
     (hβresponse : (thermalResponseConstant R.p*exponentialVolumeBound 4
       (WilsonRegularCovariance.spatialRate/4)/δ)^2≤R.β)
     (B : Link 4 R.n→Vector) :
-    R.β*generatedQuadratic R.n 0 4 R.retained B-
+    2*R.β*generatedQuadratic R.n 0 4 R.retained B-
       (ε+δ)*R.β*(∑l,‖B l‖^2)≤
       deriv (deriv (fun t : ℝ=>-Real.log (outputRatio R
         (coarseRay R.n R.retained B t)))) 0 := by

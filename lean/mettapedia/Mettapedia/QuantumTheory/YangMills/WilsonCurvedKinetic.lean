@@ -11,21 +11,24 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCurvedHistoryHessian
 For every twice differentiable SU(2) link curve, the true plaquette left
 jet differs from the covariant curl by an explicit holonomy commutator.
 At plaquette chord at most theta, its squared error is bounded by
-8*theta^2 times the sum of the four link-jet squared norms. Summing with
-exact four-dimensional link incidence gives
+8*theta^2 times the sum of the four link-jet squared norms. A direct
+comparison of the squared jets retains the full leading coefficient:
 
-  fieldEnergy <= 2*curvatureJet + 96*theta^2*countingMass.
+  abs(curvatureJet - fieldEnergy) <= 96*theta*countingMass.
+
+The constant uses exact four-dimensional link incidence. The earlier
+half-coefficient bound with a quadratic curvature debit remains available.
 
 For the actual rooted variation, this bounds its positive Wilson tangent
-squares below by half the covariant curl energy minus 48*theta^2 times
-root mass. No flatness or global closeness to a flat field is assumed.
+squares below by the covariant curl energy minus 96*theta times root
+mass. No flatness or global closeness to a flat field is assumed.
 
 At one integration the existing real row operator keeps the true rooted
 path-mean derivative at every background. Its curl row is the covariant
 curl, so the preceding comparison controls the difference from the true
-joint derivative squares. The coefficient-four row norm, divided by two,
-is bounded above by the actual positive joint form plus that explicit
-curvature error whenever the kernel coefficient is at least four.
+joint derivative squares. The full coefficient-four row norm is bounded
+above by the actual positive joint form plus the linear curvature debit
+whenever the kernel coefficient is at least four.
 
 These are local derivative and row-form estimates. They do not identify
 the curved row Schur minimum with the frozen nonlinear kinetic/winding
@@ -191,6 +194,133 @@ lemma half_row_le_joint_gram (n : ℕ) {α : ℝ} (hα : 4≤α) (V : Field n)
           α*countingMass ((fun l=>imaginary (B l))-rootBlockL n V X) := by
   rw [row_zero_norm_sq n (by norm_num : (0:ℝ)≤4)]
   have h := root_curvatureJet_lower n V X hθ hcurv
+  have hn := countingMass_nonneg ((fun l=>imaginary (B l))-rootBlockL n V X)
+  nlinarith only [h,hn,hα]
+
+lemma leftJet_holonomy_ordered {n : ℕ} (U : ℝ→Field n)
+    (hU : ∀e,ContDiffAt ℝ 2 (fun t=>quaternion (U t e)) 0) (p : Plaquette 4 n) :
+    leftJet (fun t=>holonomy (fun i=>U t (linkAt p i)))=
+      leftJet (fun t=>U t (linkAt p 0))+
+      adjointAction (U 0 (linkAt p 0)) (leftJet (fun t=>U t (linkAt p 1)))-
+      adjointAction (holonomy (fun i=>U 0 (linkAt p i)))
+        (leftJet (fun t=>U t (linkAt p 3))+
+          adjointAction (U 0 (linkAt p 3)) (leftJet (fun t=>U t (linkAt p 2)))) := by
+  have h := leftJet_holonomy_curved U hU p
+  rw [sub_eq_iff_eq_add] at h
+  rw [h]
+  unfold fieldCurl
+  abel
+
+lemma fieldCurl_norm_le {n : ℕ} (V : Field n) (A : Link 4 n→ℍ) (p : Plaquette 4 n) :
+    ‖fieldCurl V A p‖≤∑i : Fin 4,‖A (linkAt p i)‖ := by
+  unfold fieldCurl
+  have h1 := norm_add_le (A (linkAt p 0)) (adjointAction (V (linkAt p 0)) (A (linkAt p 1)))
+  have h2 := norm_sub_le (A (linkAt p 0)+adjointAction (V (linkAt p 0)) (A (linkAt p 1)))
+    (adjointAction (V (linkAt p 3)) (A (linkAt p 2)))
+  have h3 := norm_sub_le (A (linkAt p 0)+adjointAction (V (linkAt p 0)) (A (linkAt p 1))-
+    adjointAction (V (linkAt p 3)) (A (linkAt p 2))) (A (linkAt p 3))
+  simp only [norm_adjointAction] at h1 h2 h3
+  rw [Fin.sum_univ_four]
+  linarith only [h1,h2,h3]
+
+lemma leftJet_holonomy_norm_le {n : ℕ} (U : ℝ→Field n)
+    (hU : ∀e,ContDiffAt ℝ 2 (fun t=>quaternion (U t e)) 0) (p : Plaquette 4 n) :
+    ‖leftJet (fun t=>holonomy (fun i=>U t (linkAt p i)))‖≤
+      ∑i : Fin 4,‖leftJet (fun t=>U t (linkAt p i))‖ := by
+  rw [leftJet_holonomy_ordered U hU p]
+  calc
+    _≤‖leftJet (fun t=>U t (linkAt p 0))+adjointAction (U 0 (linkAt p 0))
+        (leftJet (fun t=>U t (linkAt p 1)))‖+
+      ‖adjointAction (holonomy (fun i=>U 0 (linkAt p i)))
+        (leftJet (fun t=>U t (linkAt p 3))+adjointAction (U 0 (linkAt p 3))
+          (leftJet (fun t=>U t (linkAt p 2))))‖ := norm_sub_le _ _
+    _≤_ := by
+      simp only [norm_adjointAction,Fin.sum_univ_four]
+      have h1 := norm_add_le (leftJet (fun t=>U t (linkAt p 0)))
+        (adjointAction (U 0 (linkAt p 0)) (leftJet (fun t=>U t (linkAt p 1))))
+      have h2 := norm_add_le (leftJet (fun t=>U t (linkAt p 3)))
+        (adjointAction (U 0 (linkAt p 3)) (leftJet (fun t=>U t (linkAt p 2))))
+      simp only [norm_adjointAction] at h1 h2
+      linarith
+
+lemma holonomy_curl_square_difference {n : ℕ} (U : ℝ→Field n)
+    (hU : ∀e,ContDiffAt ℝ 2 (fun t=>quaternion (U t e)) 0) {θ : ℝ} (hθ : 0≤θ)
+    (hcurv : ∀p : Plaquette 4 n,‖quaternion (holonomy (fun i=>U 0 (linkAt p i)))-1‖≤θ)
+    (p : Plaquette 4 n) :
+    |‖leftJet (fun t=>holonomy (fun i=>U t (linkAt p i)))‖^2-
+      ‖fieldCurl (U 0) (fun e=>leftJet (fun t=>U t e)) p‖^2|≤
+        16*θ*(∑i : Fin 4,‖leftJet (fun t=>U t (linkAt p i))‖^2) := by
+  let a (i : Fin 4) := ‖leftJet (fun t=>U t (linkAt p i))‖
+  have ha : 0≤∑i,a i := sum_nonneg (fun _ _=>norm_nonneg _)
+  have hs : a 3+a 2≤∑i,a i := by
+    rw [Fin.sum_univ_four]
+    dsimp [a]
+    nlinarith only [norm_nonneg (leftJet (fun t=>U t (linkAt p 0))),norm_nonneg (leftJet (fun t=>U t (linkAt p 1)))]
+  have hd := (holonomy_curl_error U hU p).trans
+    (mul_le_mul (mul_le_mul_of_nonneg_left (hcurv p) (by norm_num)) hs
+      (by positivity) (by positivity))
+  have hu := add_le_add (leftJet_holonomy_norm_le U hU p)
+    (fieldCurl_norm_le (U 0) (fun e=>leftJet (fun t=>U t e)) p)
+  have he (x y : ℍ) : |‖x‖^2-‖y‖^2|≤(‖x‖+‖y‖)*‖x-y‖ := by
+    rw [show ‖x‖^2-‖y‖^2=(‖x‖+‖y‖)*(‖x‖-‖y‖) by ring,abs_mul,
+      abs_of_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _))]
+    exact mul_le_mul_of_nonneg_left (abs_norm_sub_norm_le x y) (by positivity)
+  have he := he
+    (leftJet (fun t=>holonomy (fun i=>U t (linkAt p i))))
+    (fieldCurl (U 0) (fun e=>leftJet (fun t=>U t e)) p)
+  have hm := mul_le_mul hu hd (norm_nonneg _) (by positivity)
+  have hsq := sum_mul_sq_le_sq_mul_sq (univ : Finset (Fin 4)) (fun _ : Fin 4=>(1:ℝ)) a
+  simp only [one_mul,one_pow,sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul,mul_one] at hsq
+  norm_num only [Nat.cast_ofNat] at hsq
+  have hmul := mul_le_mul_of_nonneg_left hsq (show 0≤4*θ by positivity)
+  dsimp only [a] at hm hmul
+  nlinarith only [he,hm,hmul]
+
+/-- Direct comparison retains coefficient one and pays only local curvature. -/
+lemma curvatureJet_sub_fieldEnergy_bound {n : ℕ} (U : ℝ→Field n)
+    (hU : ∀e,ContDiffAt ℝ 2 (fun t=>quaternion (U t e)) 0) {θ : ℝ} (hθ : 0≤θ)
+    (hcurv : ∀p : Plaquette 4 n,‖quaternion (holonomy (fun i=>U 0 (linkAt p i)))-1‖≤θ) :
+    |curvatureJet U-fieldEnergy (U 0) (fun e=>leftJet (fun t=>U t e))|≤
+      96*θ*countingMass (fun e=>leftJet (fun t=>U t e)) := by
+  have hnorm (p : Plaquette 4 n) :
+      ‖deriv (fun t=>quaternion (holonomy (fun i=>U t (linkAt p i)))) 0‖=
+      ‖leftJet (fun t=>holonomy (fun i=>U t (linkAt p i)))‖ := by
+    simp only [leftJet,norm_mul,norm_star,norm_quaternion,mul_one]
+  unfold curvatureJet fieldEnergy
+  simp_rw [hnorm,←sum_sub_distrib]
+  calc
+    _≤∑p : Plaquette 4 n,|‖leftJet (fun t=>holonomy (fun i=>U t (linkAt p i)))‖^2-
+        ‖fieldCurl (U 0) (fun e=>leftJet (fun t=>U t e)) p‖^2| := abs_sum_le_sum_abs _ _
+    _≤∑p : Plaquette 4 n,16*θ*(∑i : Fin 4,‖leftJet (fun t=>U t (linkAt p i))‖^2) :=
+      sum_le_sum (fun p _=>holonomy_curl_square_difference U hU hθ hcurv p)
+    _=_ := by
+      rw [←mul_sum,SU2WilsonAveragedCurvature.sum_linkAt_total (fun e=>‖leftJet (fun t=>U t e)‖^2)]
+      unfold countingMass
+      ring
+
+lemma rooted_curvatureJet_sub_fieldEnergy_bound (n : ℕ) (V : Field n) (X : Tangent n)
+    {θ : ℝ} (hθ : 0≤θ)
+    (hcurv : ∀p : Plaquette 4 n,‖quaternion (holonomy (fun i=>V (linkAt p i)))-1‖≤θ) :
+    |curvatureJet (fun t : ℝ=>rootedChart n V (t • X))-
+      fieldEnergy (referenceLift V) (rootJet n X)|≤96*θ*SU2HaarLaplace.coordinateMass X := by
+  have hh (e : Link 4 (doubleIndex n)) :
+      leftJet (fun t : ℝ=>rootedChart n V (t • X) e)=rootJet n X e := by
+    simpa only [rootVariation_eq] using leftJet_leftVariation (referenceLift V)
+      (rootJet n X) (rootJet_re_zero n X) e
+  have h := curvatureJet_sub_fieldEnergy_bound (fun t : ℝ=>rootedChart n V (t • X))
+    (fun e=>(contDiff_finest_fixedRay n 0 V X e).contDiffAt) hθ
+    (fun p=>by simpa only [zero_smul,rootedChart_zero] using
+      WilsonConditionalKinetic.fine_reference_chord V hθ hcurv p)
+  simpa only [zero_smul,rootedChart_zero,hh,rootJet_mass] using h
+
+lemma row_le_joint_gram (n : ℕ) {α : ℝ} (hα : 4≤α) (V : Field n)
+    (B : Link 4 n→Vector) (X : Tangent n) {θ : ℝ} (hθ : 0≤θ)
+    (hcurv : ∀p : Plaquette 4 n,‖quaternion (holonomy (fun i=>V (linkAt p i)))-1‖≤θ) :
+    ‖rowL n 0 4 V (B,X)‖^2-96*θ*SU2HaarLaplace.coordinateMass X≤
+      curvatureJet (fun t : ℝ=>rootedChart n V (t • X))+
+        α*countingMass ((fun l=>imaginary (B l))-rootBlockL n V X) := by
+  rw [row_zero_norm_sq n (by norm_num : (0:ℝ)≤4)]
+  have h := (abs_le.mp (rooted_curvatureJet_sub_fieldEnergy_bound n V X hθ hcurv)).1
   have hn := countingMass_nonneg ((fun l=>imaginary (B l))-rootBlockL n V X)
   nlinarith only [h,hn,hα]
 
