@@ -24,6 +24,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonConditionalSymbol
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceTangentLift
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalInverse
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalReferenceGram
+import Mettapedia.QuantumTheory.YangMills.WilsonReferenceSchur
 
 
 /-!
@@ -1443,3 +1444,14 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonReferenceGram.conditionalGram_kernel_zero
 #check Mettapedia.QuantumTheory.YangMills.WilsonReferenceGram.conditionalGram_symmetric
 #check Mettapedia.QuantumTheory.YangMills.WilsonReferenceGram.conditionalGram_nonneg
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonReferenceGram.conditionalGram_quadratic_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonReferenceGram.conditionalGram_inverse_weighted
+#check Mettapedia.QuantumTheory.YangMills.WilsonReferenceGram.curvatureSource_norm_sq
+#check Mettapedia.QuantumTheory.YangMills.WilsonReferenceGram.curvatureSource_inverse_error
+#check Mettapedia.QuantumTheory.YangMills.WilsonReferenceGram.constrainedCost_translate
+#check Mettapedia.QuantumTheory.YangMills.WilsonReferenceGram.referenceSchur_minimum
+#check Mettapedia.QuantumTheory.YangMills.WilsonReferenceGram.referenceSchur_inverse_replacement
+#check Mettapedia.QuantumTheory.YangMills.WilsonReferenceGram.conditionalGram_inverse_im
+#check Mettapedia.QuantumTheory.YangMills.WilsonReferenceGram.constrainedCost_physical
+#check Mettapedia.QuantumTheory.YangMills.WilsonReferenceGram.constrainedCost_physical_minimum
