@@ -3072,15 +3072,36 @@ same explicit thermal threshold and under the same chart hypotheses.
 primitive Hessian and joint variation; `jointRay_primitive` retains the
 normalized kernel cost and Haar Jacobian. At every flat retained field,
 including nontrivial flat holonomy, `schur_nonneg_of_flat` proves
-`Schur(c)>=0`. This permits gauge zero modes and does not provide a
-positive physical kinetic lower bound. The exact primitive integral
-agreement still requires radius and exterior at most `cutoff/2`.
+`Schur(c)>=0`.
 
-The curved adjacent current-reference comparison and full-Haar
-bad/interface reconstruction remain open. Counting-mass errors can be
-absorbed only after the complete conditional reference gap is paid;
-forward source preservation still needs kinetic-relative control,
-sourced means and modified partition normalization.
+[WilsonRegularKinetic.lean](WilsonRegularKinetic.lean) strengthens this to
+
+```
+Schur(B) >= beta*integerQuadratic(0,V,B)
+         = 2*beta*generatedQuadratic(n,0,4,V,B)
+         >= (beta/9)*fieldEnergy(V,imaginary B).
+```
+
+Index zero is one integration. The joint primitive second derivative
+splits into beta times the complete classical row form, the radial
+kernel-normalizer correction and `(2/3)*sum norm(X_i)^2` from the Haar
+Jacobian. The latter two are nonnegative at every aligned flat reference.
+Minimization over a free region is bounded below by unrestricted
+classical elimination, without replacing the conditioned law by a full
+Gaussian. All colors, windings and flat holonomies remain explicit.
+Every tangent is represented by unit frames, including zero entries.
+`output_curvature_ge_kinetic_winding_tangent` gives the actual regular
+output second derivative at least `beta*integerQuadratic-epsilon*beta*sum
+norm(B_l)^2`; `output_curvature_ge_curvature_tangent` gives the physical
+curvature consequence with coefficient `1/9`. The same explicit thermal
+threshold applies. Exact primitive integral agreement still requires
+radius and exterior at most `cutoff/2`.
+
+The error remains counting mass and cannot be absorbed against massless
+forward curvature uniformly in volume. The adjacent curved conditional
+reference comparison and full-Haar bad/interface reconstruction remain
+open. Forward source preservation also needs sourced means and modified
+partition normalization; no repeated-scale reserve is concluded.
 
 [WilsonStarActivity.lean](WilsonStarActivity.lean) proves a fresh source and
 boundary-response estimate for any nonempty finite collection of original
