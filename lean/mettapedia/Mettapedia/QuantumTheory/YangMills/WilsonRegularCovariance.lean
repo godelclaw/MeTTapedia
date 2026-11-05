@@ -188,14 +188,21 @@ abbrev outside (a : Fin 4096) : MeasurableSpace (R.region → Vector) :=
 lemma outside_le (a : Fin 4096) : R.outside a ≤ (inferInstance : MeasurableSpace (R.region → Vector)) :=
   (show Measurable (fun (B : R.region → Vector) (i : {i : R.region // colour R.n i.val ≠ a}) => B i) by fun_prop).comap_le
 
-lemma variance_contract (F : (R.region → Vector) → ℝ) (hF : MemLp F 2 R.law) :
-    variance F R.law ≤ tensorization * ∑a,variance (F-R.law[F | R.outside a]) R.law := by
+/-- The fixed color tensorization bound applies to any smooth Hamiltonian
+with the same proved counting-mass bounds. -/
+lemma variance_contract_for (H : (R.region → Vector) → ℝ) (hH : ContDiff ℝ 4 H)
+    (hL : ∀B A,(R.β*centerGap/2)*(∑i,‖A i‖^2)≤fderiv ℝ (fderiv ℝ H) B A A)
+    (hU : ∀B A,fderiv ℝ (fderiv ℝ H) B A A≤R.β*upperBudget*(∑i,‖A i‖^2))
+    (F : (R.region → Vector) → ℝ)
+    (hF : MemLp F 2 ((volume.restrict (Metric.ball 0 R.r)).tilted (fun B=>-H B))) :
+    let μ := (volume.restrict (Metric.ball 0 R.r)).tilted (fun B=>-H B)
+    variance F μ≤tensorization*∑a,variance (F-μ[F | R.outside a]) μ := by
   have hb : 0<R.β := by linarith [R.coupling]
   have h := euclideanBlock_variance_colours_le R.radius_pos (by linarith [R.radius_pos] : 2*R.r<3*R.r)
-    R.hamiltonian (fun _ _ => R.smooth.contDiffAt.of_le (by norm_num))
+    H (fun _ _ => hH.contDiffAt.of_le (by norm_num))
     (c:=R.β*centerGap/2) (C:=R.β*upperBudget)
     (by positivity [centerGap_pos]) (by positivity [upperBudget_pos])
-    (fun B _ A => R.lower B A) (fun B _ A => R.upper B A)
+    (fun B _ A => hL B A) (fun B _ A => hU B A)
     12 (by norm_num) (fun i : R.region => colour R.n i.val) F hF
   have he : (3+2*(R.β*upperBudget)/(R.β*centerGap/2))^12=tensorization := by
     unfold tensorization
@@ -212,6 +219,10 @@ lemma variance_contract (F : (R.region → Vector) → ℝ) (hF : MemLp F 2 R.la
       (fun i => colour R.n i.val≠a) (fun _ => by simp)
   simp_rw [he'] at h
   exact h
+
+lemma variance_contract (F : (R.region → Vector) → ℝ) (hF : MemLp F 2 R.law) :
+    variance F R.law ≤ tensorization * ∑a,variance (F-R.law[F | R.outside a]) R.law :=
+  R.variance_contract_for R.hamiltonian R.smooth R.lower R.upper F hF
 
 lemma variance_heatBath (F : C(R.system.Field,ℝ)) :
     variance (R.system.heatBath F) R.system.law ≤ Real.exp (-updateRate)*variance F R.system.law := by

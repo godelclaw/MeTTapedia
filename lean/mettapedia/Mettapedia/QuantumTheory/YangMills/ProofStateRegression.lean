@@ -1,3 +1,4 @@
+import Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonConvexCompletion
 import Mettapedia.QuantumTheory.YangMills.WilsonStarActivity
 import Mettapedia.QuantumTheory.YangMills.WilsonGaussianRegions
@@ -1200,3 +1201,16 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegularCovariance.Chart.activity_covariance_weighted_sum
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegularCovariance.Chart.sum_abs_covariance_activity_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegularCovariance.Chart.law_eq_primitive
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCovariance.Chart.variance_contract_for
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison.fullHamiltonian_error
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison.fullHamiltonian_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison.fullHamiltonian_upper
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison.Profile.variance_heatBath
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison.Profile.covariance_total_patch
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison.sourceCost_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison.normalized_source_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison.normalized_patch_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison.thermal_source_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison.thermal_patch_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison.thermal_patch_comparison_small
