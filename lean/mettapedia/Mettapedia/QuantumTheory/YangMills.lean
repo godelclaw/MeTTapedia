@@ -96,6 +96,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonRootNoiseBirth
 import Mettapedia.QuantumTheory.YangMills.WilsonFieldPartition
 import Mettapedia.QuantumTheory.YangMills.WilsonActivityBoundary
 import Mettapedia.QuantumTheory.YangMills.WilsonStarActivity
+import Mettapedia.QuantumTheory.YangMills.WilsonStarSource
 import Mettapedia.QuantumTheory.YangMills.WilsonCumulantVariance
 import Mettapedia.QuantumTheory.YangMills.WilsonHaarColor
 import Mettapedia.QuantumTheory.YangMills.WilsonAveragedSmallLarge

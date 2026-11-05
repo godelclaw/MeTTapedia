@@ -2,6 +2,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonConvexCompletion
 import Mettapedia.QuantumTheory.YangMills.WilsonStarActivity
+import Mettapedia.QuantumTheory.YangMills.WilsonStarSource
 import Mettapedia.QuantumTheory.YangMills.WilsonGaussianRegions
 import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedCurvature
 import Mettapedia.QuantumTheory.YangMills.WilsonRootedFisher
@@ -1652,3 +1653,14 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonCurrentScore.fixed_growing_hessian
 #check Mettapedia.QuantumTheory.YangMills.WilsonCurrentScore.source_local_inverse
 #check Mettapedia.QuantumTheory.YangMills.WilsonCurrentScore.mean_bias_with_remainder
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarSource.exists_minimum
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarSource.centered_partition
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarSource.log_partition_ratio
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarSource.log_partition_ratio_of_coherence
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarSource.log_partition_ratio_regular
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarSource.selectedEnergy_plaquettes
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarSource.partition_source_ratio
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarSource.freeEnergy_split
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarSource.minimum_drop_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarSource.log_source_le_frustration
