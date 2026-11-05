@@ -12,6 +12,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonRegularCovariance
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularOutput
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularSchur
+import Mettapedia.QuantumTheory.YangMills.WilsonRegularKinetic
 
 /-!
 # Yang-Mills Proof State Regression
@@ -1296,3 +1297,23 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegularSchur.jointRay_localMin_of_flat
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegularSchur.schur_nonneg_of_flat
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegularSchur.output_curvature_flat_thermal
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularKinetic.imaginary_frameVector
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularKinetic.norm_frameVector
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularKinetic.exists_frameVector
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularKinetic.exists_scaled_frameVector
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularKinetic.flow_eq_expChart
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularKinetic.rotation_eq_coarseRay
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularKinetic.outputTangent_mass
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularKinetic.jointRay_decomposition
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularKinetic.jointRay_second_decomposition
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularKinetic.jointRay_second_ge_rows
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularKinetic.rowL_four_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularKinetic.generatedQuadratic_le_trial
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularKinetic.schur_ge_generated
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularKinetic.schur_ge_curvature
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularKinetic.schur_ge_kinetic_winding
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularKinetic.output_curvature_ge_kinetic_winding
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularKinetic.exists_outputTangent
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularKinetic.output_curvature_ge_kinetic_winding_tangent
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularKinetic.output_curvature_ge_curvature_tangent
