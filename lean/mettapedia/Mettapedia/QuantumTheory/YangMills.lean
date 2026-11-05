@@ -186,3 +186,4 @@ import Mettapedia.QuantumTheory.YangMills.WilsonReferenceTangentLift
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalInverse
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalReferenceGram
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceSchur
+import Mettapedia.QuantumTheory.YangMills.WilsonReferenceCurvature

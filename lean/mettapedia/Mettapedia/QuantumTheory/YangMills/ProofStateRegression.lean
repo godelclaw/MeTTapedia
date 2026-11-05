@@ -25,6 +25,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonReferenceTangentLift
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalInverse
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalReferenceGram
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceSchur
+import Mettapedia.QuantumTheory.YangMills.WilsonReferenceCurvature
 
 
 /-!
@@ -1455,3 +1456,15 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonReferenceGram.conditionalGram_inverse_im
 #check Mettapedia.QuantumTheory.YangMills.WilsonReferenceGram.constrainedCost_physical
 #check Mettapedia.QuantumTheory.YangMills.WilsonReferenceGram.constrainedCost_physical_minimum
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonAveragedCurl.cellAverage_eq_siteAverage
+#check Mettapedia.QuantumTheory.YangMills.WilsonAveragedCurl.averageBlock_eq_canonical
+#check Mettapedia.QuantumTheory.YangMills.WilsonAveragedCurl.averageBlock_curl_defect
+#check Mettapedia.QuantumTheory.YangMills.WilsonAveragedCurl.reconstruct_reference_curl
+#check Mettapedia.QuantumTheory.YangMills.WilsonAveragedCurl.averageBlock_curl_defect_norm
+#check Mettapedia.QuantumTheory.YangMills.WilsonAveragedCurl.coarse_curl_reconstruction
+#check Mettapedia.QuantumTheory.YangMills.WilsonAveragedCurl.curvatureWindow_pos
+#check Mettapedia.QuantumTheory.YangMills.WilsonAveragedCurl.kineticRatio_value
+#check Mettapedia.QuantumTheory.YangMills.WilsonAveragedCurl.referenceSchur_curvature_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonAveragedCurl.constrainedCost_curvature_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonAveragedCurl.physical_curvature_lower
