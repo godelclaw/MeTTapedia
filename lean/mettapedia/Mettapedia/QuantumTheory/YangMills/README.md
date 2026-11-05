@@ -3393,6 +3393,16 @@ The actual minimum source cost remains unpaid. This removes the force-square
 cost; it does not prove the sharper entropy bound after subtracting the
 exact source-dependent minimum shift once, or full-Haar reconstruction.
 
+`CompactGibbsMinima.BoundarySource` gives an exact hard-boundary calibration:
+`H=(x+p)^2+(x-(1-tau)*p)^2`, `F=(x+p)^2` on `[0,2p]`, `0<tau<=1`.
+Every `H-t*F`, `0<=t<=tau`, has curvature at least two and is minimized at zero;
+`0<=F<=H` and `(F')^2=4F`. Nevertheless, after the exact minimum shift
+`tau*p^2`, the normalized source ratio is at least `2*tau*p*exp(-2)`.
+`no_uniform_source_entropy` rules out a bound independent of `p`.
+The source removes the outward normal force at the boundary. This is a
+compact scalar calibration, not a Wilson counterexample: actual chart
+margins or boundary/sector normalization still require proof.
+
 [WilsonCurrentSpatial.lean](WilsonCurrentSpatial.lean) assembles the actual
 next conditional Hessian: exact root insertion of the generated prior,
 normalized averaged kernel and logarithmic Haar correction. Let
