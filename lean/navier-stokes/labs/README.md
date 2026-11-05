@@ -106406,3 +106406,260 @@ local-PDE estimates remain analytic. No Lean declaration or axiom changes.
 ```sh
 python3 -O lean/navier-stokes/labs/viscous_carrier_descendant.py
 ```
+
+## Preparing a prescribed periodic pattern from high-frequency data
+
+[`carrier_source_synthesis.py`](carrier_source_synthesis.py) extends the
+preceding oscillatory initial layer to a finite set of carriers with
+one common fast direction. A joint sine/cosine identity constructs any
+mean-zero solenoidal Fourier target as their integrated slow response.
+The resulting analytic local NS construction gives the following
+endpoint approximation. It is not an arbitrary-history payment theorem.
+
+**Analytic proposition.** On the period-2pi torus, fix nu>0, a smooth
+real divergence-free mean-zero target W, an integer r>=0, a cutoff
+Lambda>=0, an error epsilon>0 and an arrival-time ceiling eta>0. There
+are a real divergence-free mean-zero trigonometric initial field u0,
+supported entirely on |k|>Lambda, and an actual smooth unforced NS
+solution on [0,t] with 0<t<eta such that
+
+```text
+||u(t)-W||C^r < epsilon.                              (CSS1)
+```
+
+The proof below is analytic and self-reviewed; it is not Lean-certified
+by the finite checker. It makes no bound uniform in the initial energy
+or higher norms, no exact endpoint assertion, and no claim that one
+datum generates a prescribed succession of patterns. Constant target
+momentum is excluded by the conserved initial mean.
+
+### A joint phase identity spans every target polarization
+
+Write N(V)=-P_sol[(V.grad)V]. For a finite collection of nonzero target
+modes k, choose an integer n such that n.k!=0 and n cross k!=0 for every
+one. This is constructive: n=(1,a,a^2), with integer a, has at most
+three forbidden values per k. The dot product excludes at most two
+roots of a nonzero quadratic; parallelism excludes at most one value
+because n's first coordinate is one. For m target modes, a value among
+1,...,3m+1 works.
+
+Choose an integer p with D=n.(p cross k)!=0 and set q=k-p,
+a=n cross p and b=n cross q. Each wave below is divergence-free and
+perpendicular to n. The complete quadratic source satisfies
+
+```text
+V1=a cos(p.x)+b cos(q.x),
+V2=a sin(p.x)-b sin(q.x),
+N(V1)+N(V2)=S_p sin(k.x),
+S_p=P_k[D n cross (k-2p)].                            (CSS2)
+```
+
+The unwanted difference output cancels between the two phase choices;
+the sum output adds. Pressure remains in P_k. A shift of the p phase
+by pi/2 produces cos(k.x). Multiplying just the a wave in BOTH V1 and
+V2 by any real c multiplies their joint source by c, including negative
+c. Scaling the whole envelope would instead square c.
+
+Use p and -p. Their projected outputs obey the exact Gram identity
+
+```text
+|S_p|^2 |S_-p|^2-(S_p.S_-p)^2
+            =16 D^6 (n.k)^2/|k|^2 >0.                (CSS3)
+```
+
+Indeed the unprojected vectors have cross product 4D^3 n; projection
+onto k-perp retains its k component. Thus S_p,S_-p span the entire
+two-dimensional k-perp target plane. Two paired-phase constructions
+realize each real target polarization, and Fourier reality handles
+both sine and cosine parts. Consequently every solenoidal mean-zero
+trigonometric W has a finite set of smooth transverse envelopes V_j
+such that, with mu=nu|n|^2,
+
+```text
+div V_j=0, n.V_j=0,  sum_j N(V_j)=4mu W.              (CSS4)
+```
+
+All coefficients are determined by W and nu. No evolving fluid or
+future bound is used to choose them. The zero target can use u0=0.
+
+### Different fast carriers retain their complete interaction
+
+Assign distinct positive integers ell_j, and prepare ONE initial field
+
+```text
+u_N(0,x)=N sum_j ell_j cos(ell_j N n.x)V_j(x).         (CSS5)
+```
+
+It is exactly divergence-free. For sufficiently large finite N it has
+no initial frequency at or below Lambda, zero mean, and finite energy
+
+```text
+E0=(N^2/2) sum_j ell_j^2 ||V_j||2^2.                 (CSS6)
+```
+
+The energy generally grows with N. These are prepared resources, not a
+force acting later. Put tau=N^2t,theta=N n.x,delta=1/N and work on T4
+with D_N=delta grad_x+n partial_theta. The physical pullback of
+
+```text
+U_tau=nu D_N^2 U-P_N[(U.D_N)U]
+```
+
+is actual three-dimensional unforced NS, with velocity
+`u_N=N U(tau,x,theta)`. Here P_N is the exact Leray multiplier with
+physical wavevector k+Nl n. It is the identity at zero wavevector.
+The extra phase coordinate is not an extra physical fluid dimension.
+
+Let H_N be the exact original heat evolution of the lifted data and
+
+```text
+H0=sum_j ell_j exp(-mu ell_j^2 tau) cos(ell_j theta)V_j.
+```
+
+The limiting projection P_infinity is ordinary P_k on zero fast
+harmonic and projection onto n-perp on every nonzero fast harmonic.
+Construct R(0)=0 by the COMPLETE leading equation
+
+```text
+R_tau-mu R_thetatheta
+ =-P_infinity[(H0.grad_x)H0+(n.R)partial_theta H0].    (CSS7)
+```
+
+Its nonzero fast harmonics are transverse to n. Hence n.R=n.M, where
+M is the theta mean. Distinct ell_j remove cross-carrier products only
+from this mean, giving
+
+```text
+M(tau)=sum_j [1-exp(-2mu ell_j^2 tau)]N(V_j)/(4mu),
+M(infinity)=W.                                      (CSS8)
+```
+
+The remaining harmonics solve a forced linear heat equation after M
+is known. Their source includes every cross-carrier output and the
+longitudinal return `-(n.M)partial_theta H0`. They are finite sums of
+exponentials and resonant tau times exponentials, so in every fixed
+Sobolev norm
+
+```text
+||R-M|| <= C(1+tau)exp(-mu tau),
+||M-W|| <= C exp(-2mu tau).                          (CSS9)
+```
+
+The unwanted slow outputs in CSS2 need not cancel at intermediate
+tau: different carriers decay at different rates. CSS8 retains them
+until their complete integrated response cancels. Nor can the fast
+cross interactions be deleted merely because their mean is zero.
+
+### The residual gives a genuine local NS prefix
+
+Fix an integer m>=6. All Sobolev norms in this paragraph are on T4;
+constants depend on the fixed finite envelopes, n,nu,m, but not N.
+The same estimates as (266)--(268) now give
+
+```text
+||H_N-H0||H^(m+2) <= C delta tau exp(-mu tau/2),
+||P_N-P_infinity||_(H^(m+1) to H^m) <= C delta.
+```
+
+The second estimate uses the angle between k+Nl n and n when
+|k|<N|l||n|/2, and boundedness outside; on l=0 the projectors coincide.
+Set U_app=H_N+delta P_N R. This field is exactly D_N-solenoidal.
+For the raw leading source F0 in CSS7, all nonzero fast harmonics are
+transverse to n; on l=0 both projectors are the same. Therefore
+`P_N P_infinity F0=P_N F0`, so every order-delta residual cancels.
+
+More explicitly, put B=P_N R. The EXACT residual is
+
+```text
+Res=delta P_N[(H_N.grad_x)H_N-(H0.grad_x)H0
+                 +(n.B)partial_theta H_N-(n.R)partial_theta H0]
+    -2nu delta^2 P_N(n.grad_x)partial_theta R
+    -nu delta^3 P_N Delta_x R
+    +delta^2 P_N[(B.grad_x)H_N+(H_N.grad_x)B
+                              +(n.B)partial_theta B]
+    +delta^3 P_N[(B.grad_x)B].
+```
+
+It retains the differences H_N-H0 and P_N R-R, both slow mixed
+advections, both correction interactions and all viscosity terms.
+Each order-delta^2 term decays
+integrably, because it contains a carrier or a fast derivative. Only
+order delta^3 can persist through the slow mean's spatial evolution.
+For a fixed polynomial p this gives
+
+```text
+||U_app||H^(m+1) <= C[exp(-mu tau/2)+delta],
+||Res||H^m <= C delta^2 p(tau)exp(-mu tau/2)+C delta^3. (CSS10)
+```
+
+No inverse ellipticity constant is used. P_N is orthogonal and commutes
+with every derivative. The transport vector on T4 is `(delta U,n.U)`
+and has zero ordinary divergence. Local construction and the usual
+Sobolev commutator estimate give, for E=U-U_app,
+
+```text
+d||E||H^m/dtau
+ <= C[||U_app||H^(m+1)+||E||H^m]||E||H^m+||Res||H^m.
+```
+
+At tau_N=4log(N)/mu, the integrated approximation coefficient is
+bounded independently of N, and the integrated residual is O(N^-2).
+A bootstrap gives existence through tau_N with
+
+```text
+sup_(0<=tau<=tau_N)||E||H^m <= C/N^2,
+||u_N(t_N)-W||infinity <= C/N,
+t_N=4log(N)/(mu N^2).                               (CSS11)
+```
+
+Higher smoothness propagates by tame estimates. The diagonal embedding
+uses values, not physical derivatives: CSS11 alone does not give C^r
+convergence at t_N. Uniform L-infinity local existence and stability
+instead continue these actual solutions on a common small interval.
+For fixed sufficiently small s>0, parabolic smoothing gives
+`u_N(t_N+s)->S_s W` in each fixed C^r norm, where S_s W is the actual
+local NS solution from W. Choose s small so S_s W is within half the
+desired tolerance of W, then choose N large, with t_N+s<eta and the
+initial spectral cutoff satisfied. This proves CSS1 for trigonometric
+W. Fourier approximation proves it for smooth W, for each fixed r.
+Only local existence for the target is used; no global regularity is
+assumed in this argument.
+
+### Consequence for a renewal proof
+
+Absence of low initial modes does not restrict the later fluid to one
+safe geometric sector: any open C^r neighborhood of a finite target
+pattern can be reached by suitably prepared unforced data. A proof
+based on excluding such a neighborhood must use additional quantitative
+resource hypotheses. Exact membership in a thin closed set is not
+established, so exact null-forecast states have not been shown reachable.
+
+This does not transfer a prescribed forced evolution into the unforced
+equation, sustain a pattern indefinitely, produce a singularity, or
+refute a full original-data allowance. The constructed original norms
+grow, and the subsequent target evolution retains the complete local
+NS problem. In particular CSS1 is not the missing PPC5 estimate or
+a reached amplified-regime test for its transported-passive remainder.
+The remaining task is the cost of repeated renewal under fixed original
+resources, rather than reachability of one pattern across changing data.
+
+The mode-generation algebra is related to classical control methods;
+[Agrachev--Sarychev](https://people.sissa.it/~agrachev/agrachev_files/navier.pdf)
+allow an applied low-mode force, which is absent here. The
+[Bourgain--Pavlovic](https://arxiv.org/abs/0807.0882) high-to-low method
+also provides relevant background. Neither source is being imported
+as a theorem establishing CSS1, and no literature-priority claim is made.
+
+The checker proves the general symbolic Gram identities and reconstructs
+a sine/cosine target with two wavevectors at mu=1 and 2/7. Its complete
+eight-carrier layer retains 3,360 source terms, 5,056 return terms and
+11,278 profile terms. It verifies the full coefficient ODE, the target
+mean limit, zero initial correction, retained fast cross interactions,
+finite-N pressure composition and exact divergence/high-support/energy
+of the original fields. Sample frequencies check algebra, not the
+analytic threshold for CSS11. No closed Fourier evolution, numerical
+PDE enclosure, new Lean declaration or new axiom is used.
+
+```sh
+python3 -O lean/navier-stokes/labs/carrier_source_synthesis.py
+```
