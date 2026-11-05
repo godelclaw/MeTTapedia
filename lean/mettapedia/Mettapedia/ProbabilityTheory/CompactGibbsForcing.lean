@@ -33,11 +33,12 @@ open CompactGibbsLocalization LocalConvexity
 variable {ι δ : Type*} [Fintype ι] [Fintype δ]
 
 /-- Inward compression keeps the boundary contribution with its exact sign. -/
-theorem block_radial_score_le {r R : ℝ} (hr : 0<r) (hrR : r<R)
+theorem block_radial_score_at {r R : ℝ} (hr : 0<r) (hrR : r<R)
     (H : (ι→EuclideanSpace ℝ δ)→ℝ)
     (hH : ∀A,‖A‖<R→ContDiffAt ℝ 1 H A)
+    (b : ι→EuclideanSpace ℝ δ) (hb : ‖b‖≤r)
     (w : ι→ℝ) (hw : ∀i,0≤w i) (hw1 : ∀i,w i≤1) :
-    (∫A in Metric.closedBall 0 r,fderiv ℝ H A (scale w A)*Real.exp (-H A))≤
+    (∫A in Metric.closedBall 0 r,fderiv ℝ H A (scale w (A-b))*Real.exp (-H A))≤
       ((Fintype.card δ:ℝ)*∑i,w i)*(∫A in Metric.closedBall 0 r,Real.exp (-H A)) := by
   obtain ⟨J,hJ,hJeq⟩:=LogConcave.exists_contDiff_extension_ball H
     (r:=(r+R)/2) (R:=R) (by linarith) (by linarith) hH
@@ -51,27 +52,29 @@ theorem block_radial_score_le {r R : ℝ} (hr : 0<r) (hrR : r<R)
     have hh : x∈e ⁻¹' Metric.closedBall 0 r:=by
       rwa [LogConcave.blockCoordinates_preimage_closedBall hr.le]
     simpa only [Set.mem_preimage,Metric.mem_closedBall,dist_zero_right] using hh
-  have hzero : (0 : ι×δ→ℝ)∈K:=by
+  let b₀:=e.symm b
+  have hb₀ : b₀∈K:=by
     dsimp only [K]
     rw [←LogConcave.blockCoordinates_preimage_closedBall hr.le]
-    simp [hr.le]
+    change e b₀∈Metric.closedBall 0 r
+    simpa only [b₀,e.apply_symm_apply,Metric.mem_closedBall,dist_zero_right] using hb
   have h:=integral_radial_score_le K (LogConcave.productBalls_isCompact hr.le) f hf
-    0 (fun p=>w p.1) (fun p=>hw p.1) (fun p=>hw1 p.1)
-    (fun t ht ht2=>compress_productBalls hr.le 0 hzero w hw hw1 ht ht2)
-  have hscore : (∫x in K,fderiv ℝ f x (radialDirection 0 (fun p=>w p.1) x)*Real.exp (-f x))=
-      ∫A in Metric.closedBall 0 r,fderiv ℝ H A (scale w A)*Real.exp (-H A):=by
+    b₀ (fun p=>w p.1) (fun p=>hw p.1) (fun p=>hw1 p.1)
+    (fun t ht ht2=>compress_productBalls hr.le b₀ hb₀ w hw hw1 ht ht2)
+  have hscore : (∫x in K,fderiv ℝ f x (radialDirection b₀ (fun p=>w p.1) x)*Real.exp (-f x))=
+      ∫A in Metric.closedBall 0 r,fderiv ℝ H A (scale w (A-b))*Real.exp (-H A):=by
     calc
-      _=∫x in LogConcave.productBalls r,fderiv ℝ H (e x) (scale w (e x))*Real.exp (-H (e x)):=by
+      _=∫x in LogConcave.productBalls r,fderiv ℝ H (e x) (scale w (e x-b))*Real.exp (-H (e x)):=by
         apply setIntegral_congr_fun (LogConcave.productBalls_isCompact hr.le).measurableSet
         intro x hx
         dsimp only [f]
         rw [LogConcave.fderiv_comp_linear_apply J hJ e.toContinuousLinearMap]
-        change fderiv ℝ J (e x) (LogConcave.blockCoordinates (radialDirection 0 (fun p=>w p.1) x))*Real.exp (-J (e x))=_
+        change fderiv ℝ J (e x) (LogConcave.blockCoordinates (radialDirection b₀ (fun p=>w p.1) x))*Real.exp (-J (e x))=_
         rw [radialDirection_blockCoordinates,(heq _ (hnorm x hx)).fderiv_eq,
           (heq _ (hnorm x hx)).self_of_nhds]
-        simp only [map_zero,sub_zero]
+        simp only [b₀,e.apply_symm_apply]
         rfl
-      _=_:=LogConcave.integral_blockCoordinates (fun A : ι→EuclideanSpace ℝ δ=>fderiv ℝ H A (scale w A)*Real.exp (-H A)) hr.le
+      _=_:=LogConcave.integral_blockCoordinates (fun A : ι→EuclideanSpace ℝ δ=>fderiv ℝ H A (scale w (A-b))*Real.exp (-H A)) hr.le
   have hZ : (∫x in K,Real.exp (-f x))=∫A in Metric.closedBall 0 r,Real.exp (-H A):=by
     calc
       _=∫x in LogConcave.productBalls r,Real.exp (-H (e x)):=by
@@ -83,6 +86,16 @@ theorem block_radial_score_le {r R : ℝ} (hr : 0<r) (hrR : r<R)
       _=_:=LogConcave.integral_blockCoordinates (fun A : ι→EuclideanSpace ℝ δ=>Real.exp (-H A)) hr.le
   rw [hscore,hZ] at h
   simpa only [Fintype.sum_prod_type,sum_const,nsmul_eq_mul,card_univ,←mul_sum] using h
+
+/-- The zero-reference specialization of inward compression. -/
+theorem block_radial_score_le {r R : ℝ} (hr : 0<r) (hrR : r<R)
+    (H : (ι→EuclideanSpace ℝ δ)→ℝ)
+    (hH : ∀A,‖A‖<R→ContDiffAt ℝ 1 H A)
+    (w : ι→ℝ) (hw : ∀i,0≤w i) (hw1 : ∀i,w i≤1) :
+    (∫A in Metric.closedBall 0 r,fderiv ℝ H A (scale w A)*Real.exp (-H A))≤
+      ((Fintype.card δ:ℝ)*∑i,w i)*(∫A in Metric.closedBall 0 r,Real.exp (-H A)) := by
+  simpa only [sub_zero] using block_radial_score_at hr hrR H hH 0
+    (by simpa only [norm_zero] using hr.le) w hw hw1
 
 /-- A nonzero reference force pays a quadratic cost. No stationary center
 or vanishing boundary flux is assumed. -/

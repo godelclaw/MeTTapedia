@@ -113,10 +113,11 @@ lemma continuous_cost (n j : ℕ) (T : Finset (Plaquette 4 (doubleIndex n))) :
   unfold coordinateCost
   fun_prop
 
-lemma integral_cost (n j : ℕ) (T : Finset (Plaquette 4 (doubleIndex n)))
-    (μ : Measure (Tangent n)) (hi : ∀i,Integrable (fun A : Tangent n=>‖A i‖^2) μ) :
-    (∫A,coordinateCost n j T (fun i=>‖A i‖^2) ∂μ)=
-      coordinateCost n j T (fun i=>∫A,‖A i‖^2 ∂μ) := by
+lemma integral_cost_of_integrable (n j : ℕ) (T : Finset (Plaquette 4 (doubleIndex n)))
+    {X : Type*} [MeasurableSpace X] (μ : Measure X) (m : X→RootIndex n→ℝ)
+    (hi : ∀i,Integrable (fun A=>m A i) μ) :
+    (∫A,coordinateCost n j T (m A) ∂μ)=
+      coordinateCost n j T (fun i=>∫A,m A i ∂μ) := by
   unfold coordinateCost
   rw [integral_add]
   · simp_rw [integral_const_mul]
@@ -147,6 +148,12 @@ lemma integral_cost (n j : ℕ) (T : Finset (Plaquette 4 (doubleIndex n)))
   · exact (integrable_finsetSum _ (fun p _=>integrable_finsetSum _ (fun i _=>hi i))).const_mul _
   · exact (integrable_finsetSum _ (fun p _=>integrable_finsetSum _ (fun y _=>integrable_finsetSum _
       (fun z _=>(integrable_finsetSum _ (fun i _=>hi i)).const_mul _)))).const_mul _
+
+lemma integral_cost (n j : ℕ) (T : Finset (Plaquette 4 (doubleIndex n)))
+    (μ : Measure (Tangent n)) (hi : ∀i,Integrable (fun A : Tangent n=>‖A i‖^2) μ) :
+    (∫A,coordinateCost n j T (fun i=>‖A i‖^2) ∂μ)=
+      coordinateCost n j T (fun i=>∫A,‖A i‖^2 ∂μ) := by
+  exact integral_cost_of_integrable n j T μ (fun A i=>‖A i‖^2) hi
 
 /-- The actual normalized reference mean is paid by retained curvature
 and coordinate moments; it is not set to zero. -/

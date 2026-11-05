@@ -43,6 +43,8 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCurrentReferenceSources
 import Mettapedia.ProbabilityTheory.CompactGibbsForcing
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceMomentCost
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentMoments
+import Mettapedia.ProbabilityTheory.CompactGibbsMinima
+import Mettapedia.QuantumTheory.YangMills.WilsonCurrentMinimumSources
 
 
 /-!
@@ -1603,3 +1605,17 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonCurrentMoments.actual_force_bound
 #check Mettapedia.QuantumTheory.YangMills.WilsonCurrentMoments.reference_mean_bound
 #check Mettapedia.QuantumTheory.YangMills.WilsonCurrentMoments.reference_source_with_retained_cost
+
+#check Mettapedia.ProbabilityTheory.CompactGibbsForcing.block_radial_score_at
+#check Mettapedia.QuantumTheory.YangMills.WilsonReferenceMomentCost.integral_cost_of_integrable
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentMoments.reference_source_from_mean
+#check Mettapedia.ProbabilityTheory.CompactGibbsMinima.minimum_weighted_direction_nonneg
+#check Mettapedia.ProbabilityTheory.CompactGibbsMinima.radial_coercivity_at_min
+#check Mettapedia.ProbabilityTheory.CompactGibbsMinima.block_weighted_moment_at_min
+#check Mettapedia.ProbabilityTheory.CompactGibbsMinima.block_coordinate_moment_at_min
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentMinimumSources.value_remainder_at
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentMinimumSources.energy_le_at_add_local
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentMinimumSources.mean_energy_at_center_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentMinimumSources.coordinate_second_moment_at_min
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentMinimumSources.reference_source_at_minimum
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentMinimumSources.exists_current_center_sources

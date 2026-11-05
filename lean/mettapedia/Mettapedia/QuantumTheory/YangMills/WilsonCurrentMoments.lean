@@ -219,22 +219,22 @@ theorem reference_mean_bound {p r : ℝ} (hp : 0≤p) (hr : 0<r)
     (fun i=>coordinate_second_moment hp hr R hn hα4 hα8 V hbase hparam hreg hβ hcutoff hradius hb hrwindow hrsmall i)
 
 /-- A fresh exponential source bound at the unchanged structural rate.
-All retained curvature and current generated-prior force costs are displayed. -/
-theorem reference_source_bound {p r : ℝ} (hp : 0≤p) (hr : 0<r)
+The actual uncentered source mean remains explicit. -/
+theorem reference_source_from_mean {p r : ℝ} (hp : 0≤p) (hr : 0<r)
     (R : Chart) {n : ℕ} (hn : R.n=doubleIndex n) {α : ℝ} (hα4 : 4≤α) (hα8 : α≤8)
     (V : Field n) (hbase : hn ▸ R.retained=WilsonBlockGauge.referenceLift V)
     (hparam : R.p≤p) (hreg : WilsonCovariantCommutator.Regular V (p/Real.sqrt R.β))
     (hβ : WilsonComplementaryReserve.thermalThreshold p≤R.β)
     (hcutoff : R.cutoff≤p/Real.sqrt R.β) (hradius : 2*R.r≤p/Real.sqrt R.β)
     (hb : ∀i∉R.region,‖R.exterior i‖≤p/Real.sqrt R.β)
-    (hrwindow : 2*r≤p/Real.sqrt R.β) (hrsmall : r≤centerGap/2304)
+    (hrwindow : 2*r≤p/Real.sqrt R.β)
     (j : ℕ) (T : Finset (Plaquette 4 (doubleIndex n))) :
     (∫B,Real.exp (WilsonKineticResponse.sourceRate*R.β*WilsonConditionalReference.referenceEnergy n j V T B)
       ∂((volume.restrict (Metric.closedBall 0 r)).tilted (fun B=>-hamiltonian R hn (α*R.β) V B)))≤
       Real.exp (WilsonKineticResponse.sourceRate*R.β*
         Real.exp (2*WilsonKineticResponse.sourceRate/WilsonCurrentReferenceSources.sourceKineticRate)*
-          (2*WilsonConditionalReference.referenceEnergy n j V T 0+
-            2*WilsonReferenceMomentCost.coordinateCost n j T (momentProfile R hn α V))) := by
+          (∫B,WilsonConditionalReference.referenceEnergy n j V T B
+            ∂((volume.restrict (Metric.closedBall 0 r)).tilted (fun B=>-hamiltonian R hn (α*R.β) V B)))) := by
   let H:=hamiltonian R hn (α*R.β) V
   let F:=WilsonConditionalReference.referenceEnergy n j V T
   let q:=WilsonCurrentReferenceSources.sourceKineticRate
@@ -272,11 +272,30 @@ theorem reference_source_bound {p r : ℝ} (hp : 0≤p) (hr : 0<r)
     (show 0≤2/(R.β*q) by positivity) (mul_nonneg hσ.le hβ0.le) hvar
   have hrate : (2/(R.β*q))*(σ*R.β)=2*σ/q:=by field_simp
   rw [hrate] at hm
-  apply hm.trans (Real.exp_le_exp.mpr _)
-  have hmean:=reference_mean_bound hp hr R hn hα4 hα8 V hbase hparam hreg hβ hcutoff hradius hb
-    (show r≤p/Real.sqrt R.β by linarith) hrsmall j T
-  exact mul_le_mul_of_nonneg_left hmean (by positivity)
+  exact hm
 
+/-- The explicit reference-force specialization of the fresh source bound. -/
+theorem reference_source_bound {p r : ℝ} (hp : 0≤p) (hr : 0<r)
+    (R : Chart) {n : ℕ} (hn : R.n=doubleIndex n) {α : ℝ} (hα4 : 4≤α) (hα8 : α≤8)
+    (V : Field n) (hbase : hn ▸ R.retained=WilsonBlockGauge.referenceLift V)
+    (hparam : R.p≤p) (hreg : WilsonCovariantCommutator.Regular V (p/Real.sqrt R.β))
+    (hβ : WilsonComplementaryReserve.thermalThreshold p≤R.β)
+    (hcutoff : R.cutoff≤p/Real.sqrt R.β) (hradius : 2*R.r≤p/Real.sqrt R.β)
+    (hb : ∀i∉R.region,‖R.exterior i‖≤p/Real.sqrt R.β)
+    (hrwindow : 2*r≤p/Real.sqrt R.β) (hrsmall : r≤centerGap/2304)
+    (j : ℕ) (T : Finset (Plaquette 4 (doubleIndex n))) :
+    (∫B,Real.exp (WilsonKineticResponse.sourceRate*R.β*WilsonConditionalReference.referenceEnergy n j V T B)
+      ∂((volume.restrict (Metric.closedBall 0 r)).tilted (fun B=>-hamiltonian R hn (α*R.β) V B)))≤
+      Real.exp (WilsonKineticResponse.sourceRate*R.β*
+        Real.exp (2*WilsonKineticResponse.sourceRate/WilsonCurrentReferenceSources.sourceKineticRate)*
+          (2*WilsonConditionalReference.referenceEnergy n j V T 0+
+            2*WilsonReferenceMomentCost.coordinateCost n j T (momentProfile R hn α V))) := by
+  apply (reference_source_from_mean hp hr R hn hα4 hα8 V hbase hparam hreg hβ hcutoff hradius hb
+    hrwindow j T).trans (Real.exp_le_exp.mpr _)
+  exact mul_le_mul_of_nonneg_left
+    (reference_mean_bound hp hr R hn hα4 hα8 V hbase hparam hreg hβ hcutoff hradius hb
+      (show r≤p/Real.sqrt R.β by linarith) hrsmall j T)
+    (by positivity [WilsonKineticResponse.sourceRate_pos,R.coupling])
 
 /-- Squared actual reference force localized around one root. -/
 def forceSquare (R : Chart) {n : ℕ} (hn : R.n=doubleIndex n)
