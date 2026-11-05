@@ -213,6 +213,7 @@ import MettapediaNS.WholeSpacePressurePotential
 import MettapediaNS.WholeSpaceOfficialStatement
 import MettapediaNS.WholeSpaceOrderEnergy
 import MettapediaNS.WholeSpaceEnstrophyContinuation
+import MettapediaNS.WholeSpaceL4Continuation
 import MettapediaNS.WholeSpaceBetchov
 import MettapediaNS.OpenAISolutionPancake
 import MettapediaNS.ForcedSignedBudget
@@ -3612,3 +3613,16 @@ unforced Navier–Stokes solutions.
 #print axioms MettapediaNS.PeriodicStretchingEnergy.continuousOn_integral_norm_source
 #print axioms MettapediaNS.PeriodicStretchingEnergy.energy_add_spacetime_norm_source_le_initial
 #print axioms MettapediaNS.PeriodicStretchingEnergy.spacetime_norm_source_le_initial
+
+-- Whole-space continuation from a uniform velocity L4 cap.
+#print axioms Mettapedia.FluidDynamics.NavierStokes.WholeSpaceL4Continuation.advection_skew_pair
+#print axioms Mettapedia.FluidDynamics.NavierStokes.WholeSpaceL4Continuation.commutator_pairing_one
+#print axioms Mettapedia.FluidDynamics.NavierStokes.WholeSpaceL4Continuation.orderProduction_one_le
+#print axioms Mettapedia.FluidDynamics.NavierStokes.WholeSpaceL4Continuation.eight_mul_seventh_mul_le
+#print axioms Mettapedia.FluidDynamics.NavierStokes.WholeSpaceL4Continuation.absorb_eight
+#print axioms Mettapedia.FluidDynamics.NavierStokes.WholeSpaceL4Continuation.growthRate
+#print axioms Mettapedia.FluidDynamics.NavierStokes.WholeSpaceL4Continuation.growthRate_nonneg
+#print axioms Mettapedia.FluidDynamics.NavierStokes.WholeSpaceL4Continuation.orderProduction_one_absorbed
+#print axioms Mettapedia.FluidDynamics.NavierStokes.WholeSpaceViscousFlow.NSEvolution.orderEnergy_one_le_of_l4
+#print axioms Mettapedia.FluidDynamics.NavierStokes.WholeSpaceViscousFlow.hasNSEvolution_of_l4_bound
+#print axioms Mettapedia.FluidDynamics.NavierStokes.WholeSpaceOfficial.wholeSpaceStatementA_of_l4_bound

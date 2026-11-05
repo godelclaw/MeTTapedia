@@ -28,6 +28,35 @@ The [upstream correspondence audit](#paper-and-formal-statement-correspondence)
 records the October manuscript/formalization comparison and the retained
 formal hypotheses.
 
+## Whole-space continuation from a velocity L4 cap
+
+[`WholeSpaceL4Continuation`](MettapediaNS/WholeSpaceL4Continuation.lean)
+certifies the receiving implication needed by a uniform velocity `L4`
+estimate on `R3`. For the actual smooth solenoidal NS evolution, with
+its actual pressure and positive viscosity, integration by parts and
+the existing Sobolev interpolation bound give
+
+```text
+E1' + nu E2 <= C nu^(-7) ||u||4^8 E1,
+E1 = sum_i ||partial_i u||2^2,
+E2 = sum_ij ||partial_i partial_j u||2^2.
+```
+
+The fixed constant is explicit in terms of the imported Sobolev constant.
+A uniform velocity cap `||u(t)||4 <= M` therefore implies
+`E1(t) <= E1(0) exp(C nu^(-7) M^8 t)`. The proof retains the
+solenoidal transport cancellation and absorbs the remaining derivative
+production into viscosity; it assumes no additional differential inequality.
+
+`hasNSEvolution_of_l4_bound` chooses `M` for the original datum, viscosity
+and prescribed horizon **before all actual solution prefixes** from that
+datum. Such caps feed the existing gradient-energy continuation theorem.
+`wholeSpaceStatementA_of_l4_bound` gives the conditional official
+whole-space statement. Neither theorem constructs the velocity cap;
+the arbitrary-data signed pressure payment remains open. This module
+does not certify the corresponding periodic `L4` adapter or the more
+general time-integrated Serrin criterion.
+
 ## Sparse vorticity components and renewed amplification
 
 [`SparsenessAnalyticContraction`](MettapediaNS/SparsenessAnalyticContraction.lean)
