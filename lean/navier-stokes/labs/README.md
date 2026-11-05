@@ -104861,3 +104861,156 @@ No complete family payment or arbitrary-data regularity is asserted.
 ```sh
 python3 lean/navier-stokes/labs/passive_parent_coupling.py
 ```
+
+## Generated pressure can renew the next signed heat correction
+
+`passive_pressure_heat_return.py` tests a signed correction to PPC5 on the
+actual generated remainder, rather than an independently chosen field.
+An explicit four-wave initial datum produces positive self-pressure work
+and a positive next nonlinear heat return. Both signs persist for every
+fixed nonnegative discount rate. This rejects automatic depletion of the
+next return, not a finite original-data allowance or a diffusion price.
+
+### Complete discounted correction
+
+Keep the original passive field and the same actual fluid from PPR1:
+
+```text
+Z=u-Pi H, DH=0, H(0)=u0, Z(0)=Z_t(0)=0,
+Z_t=nu Delta Z+N(Z)+R, N(Z)=-Pi[(Z.grad)Z],
+F(Z)=||Z||4^4, F'+nu D4=G(Z)+W_parent,
+G(Z)=-4 integral |Z|^2 Z.grad p_Z.
+```
+
+For fixed nu>0 and lambda>0, define the CURRENT-field heat functional
+
+```text
+C_lambda(Z)=integral_0^infinity exp(-lambda s) G(exp(nu s Delta)Z)ds,
+Q_lambda(Z)=DC_lambda(Z)[N(Z)],
+A_lambda(Z,R)=DC_lambda(Z)[R].                          (PHR1)
+```
+
+The auxiliary heat orbit is not an unknown future fluid history. The
+functional is finite and differentiable for the smooth prefixes here.
+For example the pressure L2 estimate, the L4 heat-gradient estimate and
+the L4-to-L-infinity heat estimate bound its integrand on R3 by
+`C (nu s)^(-7/8)||Z||4^5`. On T3 an additional
+`C (nu s)^(-1/2)||Z||4^5` suffices. These singularities are integrable
+at zero; the fixed positive discount handles large s. The same estimates
+applied to the polarized quintic justify differentiation. At lambda=0,
+smooth mean-zero periodic fields also have convergent heat integrals,
+by the periodic heat gap. No zero-discount extension to arbitrary
+whole-space L4 data is asserted.
+
+The heat shift gives the complete physical identities
+
+```text
+DC_lambda(Z)[nu Delta Z]=-G(Z)+lambda C_lambda(Z),
+C_lambda'=-G+lambda C_lambda+Q_lambda+A_lambda.         (PHR2)
+```
+
+Using the SAME original lambda, sigma and bank r from PPC3--PPC4,
+
+```text
+Y(t)=exp(-lambda t)[F(Z(t))+C_lambda(Z(t))]+r(t),
+Y'+(nu/2)exp(-lambda t)D4
+               <=exp(-lambda t)[Q_lambda+A_lambda].   (PHR3)
+```
+
+PHR3 retains the entire new mixed-parent term. PPC3 pays
+`DF(Z)[R]`; it does not already pay `DC_lambda(Z)[R]`. Nor has Y been
+proved nonnegative or coercive. A quintic correction has both signs,
+so PPC4's nonnegativity argument cannot simply be reused. This is a
+candidate identity with two unpaid requirements, not a new payment.
+The classical heat normal-form tests above already illustrate this
+distinction for critical mass; PHR1 concerns quartic generated velocity.
+
+### A reached return with a strict sign at every discount
+
+On the normalized 2pi-periodic torus take the genuine three-dimensional,
+mean-zero, divergence-free initial datum
+
+```text
+u0=(sin y+sin(y+z)/4, sin z, sin x),
+K=Pi[(grad u0)^T grad p0].                             (PHR4)
+```
+
+K has 28 Fourier modes; its FULL self-NS source has 160. The original
+u/H equations, with the full pressure and viscosity, give
+`Z(t)=-t^2 K/2+O(t^3)` on an actual common local interval. No closure of
+these finite initial modes under later PDE evolution is assumed. The
+checker verifies both jets at viscosities 1 and 2/7; their general
+positive-viscosity identity follows directly from the same equations.
+
+The exact scalar coefficients include
+
+```text
+G(K)=-252827004469/209336513450803200<0,
+integral_0^infinity G(exp(s Delta)K)ds
+      =-79105532175221/957923885550875443200<0.         (PHR5)
+```
+
+To cover ALL discounts, retain each original heat age h. Writing
+`eta=lambda/nu`, the checker obtains
+
+```text
+C_lambda(K)=(1/nu) sum_h a_h/(eta+h)<0,
+Q_lambda(K)=(1/nu) sum_h b_h/(eta+h)>0,
+                                      eta>=0.        (PHR6)
+```
+
+Every h is strictly positive. Multiplication by the complete positive
+denominator gives a degree-nine numerator with strictly negative
+coefficients for the first sum, and a degree-28 numerator with strictly
+positive coefficients for the second. These are exact rational
+coefficient certificates, not sampling in eta. The checker also verifies
+the heat identity at EACH age and recovers G and its full nonlinear
+derivative independently from direct canonical pressure differentiation.
+The differentiated input is `exp(s Delta)N(K)`, with its own output
+frequency's heat age. It is not replaced by `N(exp(s Delta)K)`; those
+expressions retain different parent ages and need not agree.
+
+Homogeneity and actual smooth local evolution imply, for each fixed
+nu>0 and lambda>=0,
+
+```text
+G(Z(t))=-t^10 G(K)/32+O(t^11)>0,
+C_lambda(Z(t))=-t^10 C_lambda(K)/32+O(t^11)>0,
+Q_lambda(Z(t))=t^12 Q_lambda(K)/64+O(t^13)>0.           (PHR7)
+```
+
+All three signs hold simultaneously for sufficiently small positive
+time. The interval may depend on nu and lambda; no uniform interval over
+unbounded discounts is claimed. Initial datum -u0 instead reverses the
+leading G and C_lambda signs and retains the positive Q_lambda sign.
+Those are two actual solutions; their complete later evolutions are not
+asserted to be negatives of each other.
+
+### What this does and does not decide
+
+The assertion `Q_lambda<=0` fails even on a remainder generated from
+zero by an actual unforced fluid, and increasing a fixed discount does
+not restore that assertion. Omitting A_lambda is also invalid. With
+`c=-1/2`, its leading term on PHR4's history is
+`10 c^5 C_lambda(K)t^9`, inherited from the coupled parents.
+
+This is a finite local return, not repeated amplification of arbitrary
+duration or an unforced singularity. Indeed `D4(Z)` is of order t^8,
+whereas Q_lambda is of order t^12, so this startup example does NOT
+refute payment of Q_lambda by a fraction of diffusion. It supplies no
+counterexample to a full-datum allowance, to PPC5, or to Ben's general
+stochastic-geometric mechanism. No claim that PHR3's Y becomes negative
+with the datum-dependent PPC3 discount is made. A successful correction
+still needs coercivity and a quantitative original-data price for BOTH
+new returns. Standard heat cancellation alone supplies neither.
+
+The physical local intervals, functional heat estimates and differentiated
+PDE identities are analytic and self-reviewed. The finite Fourier jets,
+all heat ages, independent pressure derivatives and polynomial sign
+certificates are checked exactly. No new Lean declarations, axioms or
+independent PDE review are claimed. The unconditional real unforced
+R3/T3 continuation bound remains open; this explicit reached test is on T3.
+
+```sh
+python3 lean/navier-stokes/labs/passive_pressure_heat_return.py
+```

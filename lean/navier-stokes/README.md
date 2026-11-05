@@ -1700,6 +1700,16 @@ own signed pressure work as its unpaid source. This is an analytic component
 estimate on both domains; it supplies no critical power gain or unconditional
 continuation bound.
 
+The [generated pressure heat return](labs/README.md#generated-pressure-can-renew-the-next-signed-heat-correction)
+tests a signed correction on an actual remainder generated from zero.
+Its next nonlinear term is strictly positive on a four-wave example for
+every fixed nonnegative discount rate. The complete corrected equation
+also retains a new mixed-parent derivative that the preceding estimate
+does not pay. This excludes automatic depletion of that return; it does
+not refute payment by diffusion or a finite original-data allowance.
+The identities and local PDE transfer are analytic, with exact Fourier
+and all-discount rational sign checks, not new Lean proofs.
+
 ### The paid angular bank is not a uniform critical allowance
 
 The [fixed-energy test](labs/compact_euler_bank_obstruction.py) uses a
