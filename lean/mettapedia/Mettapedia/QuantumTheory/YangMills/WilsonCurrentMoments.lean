@@ -88,7 +88,8 @@ lemma weight_mass_le (n : ℕ) (o : RootIndex n) : (∑i,(weight n o i)^2)≤wei
 
 /-- The existing curved counting gap remains positive after spatial
 localization of the actual current conditional. -/
-theorem weighted_hessian {p : ℝ} (hp : 0≤p)
+theorem weighted_hessian_at_rate {η : ℝ} (hη0 : 0≤η) (hη : η≤localizationRate)
+    {p : ℝ} (hp : 0≤p)
     (R : Chart) {n : ℕ} (hn : R.n=doubleIndex n) {α : ℝ} (hα4 : 4≤α) (hα8 : α≤8)
     (V : Field n) (hbase : hn ▸ R.retained=WilsonBlockGauge.referenceLift V)
     (hparam : R.p≤p) (hreg : WilsonCovariantCommutator.Regular V (p/Real.sqrt R.β))
@@ -97,9 +98,13 @@ theorem weighted_hessian {p : ℝ} (hp : 0≤p)
     (hb : ∀i∉R.region,‖R.exterior i‖≤p/Real.sqrt R.β)
     (B A : Tangent n) {r : ℝ} (hr : 0≤r) (hrwindow : r≤p/Real.sqrt R.β)
     (hrsmall : r≤centerGap/2304) (hB : ∀i,‖B i‖≤r) (o : RootIndex n) :
-    (WilsonComplementaryReserve.conditionalRate/4*R.β)*mass (scale (weight n o) A)≤
+    (WilsonComplementaryReserve.conditionalRate/4*R.β)*mass (scale (WilsonConditionalReference.referenceWeight η n o) A)≤
       fderiv ℝ (fderiv ℝ (hamiltonian R hn (α*R.β) V)) B A
-        (scale (fun i=>(weight n o i)^2) A) := by
+        (scale (fun i=>WilsonConditionalReference.referenceWeight η n o i^2) A) := by
+  have hηle:=hη.trans localizationRate_le
+  have hηbudget : (η/WilsonPosteriorSpatial.spatialRate)*rowBudget≤WilsonComplementaryReserve.conditionalRate/4 :=
+    (mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right hη WilsonPosteriorSpatial.spatialRate_pos.le) rowBudget_pos.le).trans localizationRate_budget
+
   let : PseudoMetricSpace (RootIndex n):=PseudoMetricSpace.induced (rootOrigin n) inferInstance
   let D:=fderiv ℝ (fderiv ℝ (hamiltonian R hn (α*R.β) V)) B
   let a (i k : RootIndex n):=R.β*entryBudget*Real.exp (-(2*WilsonPosteriorSpatial.spatialRate)*dist (rootOrigin n i) (rootOrigin n k))
@@ -115,23 +120,39 @@ theorem weighted_hessian {p : ℝ} (hp : 0≤p)
   have hcol (k : RootIndex n) : (∑i,a i k*Real.exp (WilsonPosteriorSpatial.spatialRate*dist i k))≤R.β*rowBudget := by
     simpa only [a,dist_comm] using hrow k
   have hgap:=WilsonCurrentReferenceSources.hamiltonian_curvature_lower hp R hn hα4 hα8 V hbase
-    hparam hreg hβ hcutoff hradius hb B (scale (weight n o) A) hB'
+    hparam hreg hβ hcutoff hradius hb B (scale (WilsonConditionalReference.referenceWeight η n o) A) hB'
   have hh:=ExponentialHessianLocalization.weighted_coercivity D a o A
-    localizationRate_pos.le WilsonPosteriorSpatial.spatialRate_pos localizationRate_le
+    hη0 WilsonPosteriorSpatial.spatialRate_pos hηle
     (fun i k=>by dsimp only [a];positivity [entryBudget_pos]) hrow hcol
     (fun i k=>hessian_decay R hn (by linarith) hα8 V hbase B hr hr66 hrsmall hB hR hbb i k (A i) (A k)) hgap
   change (WilsonComplementaryReserve.conditionalRate/2*R.β-
-    (localizationRate/WilsonPosteriorSpatial.spatialRate)*(R.β*rowBudget))*mass (scale (weight n o) A)≤_
+    (η/WilsonPosteriorSpatial.spatialRate)*(R.β*rowBudget))*mass (scale (WilsonConditionalReference.referenceWeight η n o) A)≤_
     at hh
-  have hbudget:=mul_le_mul_of_nonneg_right localizationRate_budget hβ0
+  have hbudget:=mul_le_mul_of_nonneg_right hηbudget hβ0
   have hcoef : WilsonComplementaryReserve.conditionalRate/4*R.β≤
       WilsonComplementaryReserve.conditionalRate/2*R.β-
-        (localizationRate/WilsonPosteriorSpatial.spatialRate)*(R.β*rowBudget) := by nlinarith only [hbudget]
+        (η/WilsonPosteriorSpatial.spatialRate)*(R.β*rowBudget) := by nlinarith only [hbudget]
   have hnorm : ‖B‖<1 := ((pi_norm_le_iff_of_nonneg hr).mpr hB).trans_lt (hr66.trans_lt (by norm_num))
   have hsym:=(WilsonCurrentSources.hamiltonian_smooth_at R hn (α*R.β) V hbase B hnorm).isSymmSndFDerivAt (by norm_num)
   rw [hsym.eq] at hh
   exact (mul_le_mul_of_nonneg_right hcoef (Finset.sum_nonneg (fun _ _=>sq_nonneg _))).trans hh
 
+
+/-- The default spatial rate for the local moment bound. -/
+theorem weighted_hessian {p : ℝ} (hp : 0≤p)
+    (R : Chart) {n : ℕ} (hn : R.n=doubleIndex n) {α : ℝ} (hα4 : 4≤α) (hα8 : α≤8)
+    (V : Field n) (hbase : hn ▸ R.retained=WilsonBlockGauge.referenceLift V)
+    (hparam : R.p≤p) (hreg : WilsonCovariantCommutator.Regular V (p/Real.sqrt R.β))
+    (hβ : WilsonComplementaryReserve.thermalThreshold p≤R.β)
+    (hcutoff : R.cutoff≤p/Real.sqrt R.β) (hradius : 2*R.r≤p/Real.sqrt R.β)
+    (hb : ∀i∉R.region,‖R.exterior i‖≤p/Real.sqrt R.β)
+    (B A : Tangent n) {r : ℝ} (hr : 0≤r) (hrwindow : r≤p/Real.sqrt R.β)
+    (hrsmall : r≤centerGap/2304) (hB : ∀i,‖B i‖≤r) (o : RootIndex n) :
+    (WilsonComplementaryReserve.conditionalRate/4*R.β)*mass (scale (weight n o) A)≤
+      fderiv ℝ (fderiv ℝ (hamiltonian R hn (α*R.β) V)) B A
+        (scale (fun i=>(weight n o i)^2) A) := by
+  exact weighted_hessian_at_rate localizationRate_pos.le le_rfl hp R hn hα4 hα8 V hbase
+    hparam hreg hβ hcutoff hradius hb B A hr hrwindow hrsmall hB o
 
 /-- The remaining force is the actual generated-prior derivative. -/
 theorem coordinate_second_moment {p r : ℝ} (hp : 0≤p) (hr : 0<r)

@@ -206,3 +206,4 @@ import Mettapedia.QuantumTheory.YangMills.WilsonReferenceMomentCost
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentMoments
 import Mettapedia.ProbabilityTheory.CompactGibbsMinima
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentMinimumSources
+import Mettapedia.QuantumTheory.YangMills.WilsonCurrentChartMargin

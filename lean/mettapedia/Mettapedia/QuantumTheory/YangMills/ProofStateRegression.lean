@@ -45,6 +45,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonReferenceMomentCost
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentMoments
 import Mettapedia.ProbabilityTheory.CompactGibbsMinima
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentMinimumSources
+import Mettapedia.QuantumTheory.YangMills.WilsonCurrentChartMargin
 
 
 /-!
@@ -1628,3 +1629,17 @@ end Mettapedia
 #check Mettapedia.ProbabilityTheory.CompactGibbsMinima.BoundarySource.source_moment_eq_ratio
 #check Mettapedia.ProbabilityTheory.CompactGibbsMinima.BoundarySource.centered_ratio_lower
 #check Mettapedia.ProbabilityTheory.CompactGibbsMinima.BoundarySource.no_uniform_source_entropy
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentMoments.weighted_hessian_at_rate
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentChartMargin.curved_threshold_quadratic
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentChartMargin.complementary_threshold_quadratic
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentChartMargin.enclosingRadius_pos
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentChartMargin.auxiliary_threshold
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentChartMargin.minimum_localization
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentChartMargin.exists_stationary_center
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentChartMargin.exists_center_sources
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentChartMargin.currentSource_weighted_hessian
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentChartMargin.source_minimum_localization
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentChartMargin.exists_source_center
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentChartMargin.source_coordinate_moment
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentChartMargin.source_probability
