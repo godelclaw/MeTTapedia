@@ -40,6 +40,9 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCurrentSpatial
 import Mettapedia.QuantumTheory.YangMills.WilsonIntegerComplement
 import Mettapedia.QuantumTheory.YangMills.WilsonComplementaryReserve
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentReferenceSources
+import Mettapedia.ProbabilityTheory.CompactGibbsForcing
+import Mettapedia.QuantumTheory.YangMills.WilsonReferenceMomentCost
+import Mettapedia.QuantumTheory.YangMills.WilsonCurrentMoments
 
 
 /-!
@@ -1588,3 +1591,15 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonCurrentReferenceSources.hamiltonian_curvature_lower
 #check Mettapedia.QuantumTheory.YangMills.WilsonCurrentReferenceSources.frozen_tilted_kinetic
 #check Mettapedia.QuantumTheory.YangMills.WilsonCurrentReferenceSources.current_reference_exp_moment
+
+#check Mettapedia.ProbabilityTheory.CompactGibbsForcing.block_radial_score_le
+#check Mettapedia.ProbabilityTheory.CompactGibbsForcing.block_second_moment_with_force
+#check Mettapedia.ProbabilityTheory.CompactGibbsForcing.block_coordinate_second_moment
+#check Mettapedia.QuantumTheory.YangMills.WilsonReferenceMomentCost.energy_le_reference_add_local
+#check Mettapedia.QuantumTheory.YangMills.WilsonReferenceMomentCost.mean_energy_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonReferenceMomentCost.coordinateCost_const_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentMoments.weighted_hessian
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentMoments.coordinate_second_moment
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentMoments.actual_force_bound
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentMoments.reference_mean_bound
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentMoments.reference_source_with_retained_cost

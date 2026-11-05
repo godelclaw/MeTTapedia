@@ -201,3 +201,6 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCurrentSpatial
 import Mettapedia.QuantumTheory.YangMills.WilsonIntegerComplement
 import Mettapedia.QuantumTheory.YangMills.WilsonComplementaryReserve
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentReferenceSources
+import Mettapedia.ProbabilityTheory.CompactGibbsForcing
+import Mettapedia.QuantumTheory.YangMills.WilsonReferenceMomentCost
+import Mettapedia.QuantumTheory.YangMills.WilsonCurrentMoments
