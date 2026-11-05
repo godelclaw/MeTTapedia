@@ -106663,3 +106663,132 @@ PDE enclosure, new Lean declaration or new axiom is used.
 ```sh
 python3 -O lean/navier-stokes/labs/carrier_source_synthesis.py
 ```
+
+## Mean cutoff size does not pay the stronger continuation cost
+
+[`dissipation_range_price.py`](dissipation_range_price.py) tests a possible
+shortcut from a paid average frequency cutoff to continuation. Exact
+unforced periodic heat shears have the same initial kinetic energy,
+viscosity and horizon, with cutoff mean excess tending to zero but
+its stronger continuation-cost integral tending to infinity. Their
+vorticity stretching and generated self-pressure are identically zero.
+The test therefore separates bandwidth cost from renewed amplification.
+
+[Cheskidov--Shvydkoy](https://arxiv.org/html/1102.1944v2), Theorem 1.1,
+Lemma 4.1 and Section 5, distinguish an a priori L1-in-time dissipation
+wavenumber from an L^(5/2)-in-time sufficient regularity condition. Their
+intermittency input is a weighted Bernstein-saturation estimate, not
+the topological dimension suggested by a shape label. The theorem as
+read is stated on R3; the explicit test below uses a periodic analogue
+of its cutoff, with the torus constants fixed. It does not newly certify
+the complete periodic continuation theorem.
+
+The [2026 Cheskidov--Peng article](https://doi.org/10.1007/s00030-026-01232-0)
+uses a different determining wavenumber. Its Theorem 1.2 concerns
+asymptotic convergence of two weak solutions whose low modes agree;
+the averaged bounds are not an arbitrary-data finite-horizon regularity
+estimate. These two cutoff definitions are not identified here. Neither
+published theorem is contradicted by this test, and no new formal
+consumer is imported.
+
+### An explicit actual NS family
+
+Use normalized volume on the period-2pi torus. Fix nu>0 and c0>0.
+For dyadic K>=4 set m=K/4, A=16c0nu and
+
+```text
+u_K(t,x,y,z)=(f_K(t,y,z),0,0), p_K=0,
+f_K=(A/m) sum_(r=K)^(K+m-1) sum_(s=1)^m
+                exp[-nu(r^2+s^2)t]cos(ry+sz).             (DRP1)
+```
+
+These are smooth real mean-zero unforced solutions for all time:
+div u=0, (u.grad)u=0 and u_t=nu Delta u. The full canonical pressure
+vanishes. The physical curl is `(0,f_z,-f_y)`, so `(curl u.grad)u=0`
+pointwise. No omitted modes, forcing, nonlinear closure or existence
+assumption is used.
+
+Orthogonality and positive Fourier coefficients give
+
+```text
+||u_K(0)||2^2=A^2/2=128c0^2nu^2,
+||u_K(t)||infinity=f_K(t,0,0),
+(AK/4)exp[-(13/8)nu K^2t]
+ <=||u_K(t)||infinity<=(AK/4)exp[-nu K^2t].          (DRP2)
+```
+
+The energy is independent of K. Initial gradient energy is between
+K^2E0 and (13/8)K^2E0, so higher initial resources are not held fixed.
+The maximum decreases strictly; this is a prepared burst, not a new
+amplification record.
+
+### One smooth Littlewood--Paley block, including its cooling time
+
+Take a standard radial cutoff chi equal to one on radius<=3/4 and
+zero on radius>=1, with phi(xi)=chi(xi/2)-chi(xi). Every frequency
+in DRP1 satisfies K<=|k|<=sqrt(13/8)K<3K/2. Thus the block at scale
+K has multiplier exactly one and all other blocks vanish. This uses
+a smooth plateau, not a sharp truncation of the dynamics.
+
+Define Q(t) as the least integer q>=0 for which every p>q satisfies
+`2^(-p)||u_p(t)||infinity<c0nu`, and put Lambda=2^Q. The sole active
+block is K until its strictly decreasing maximum crosses c0nu K;
+afterward Lambda=1. Its unique exit time T_K satisfies
+
+```text
+8log(4)/(13nu K^2)<=T_K<=log(4)/(nu K^2).            (DRP3)
+```
+
+For a fixed H>0 and sufficiently large K, T_K<H and the COMPLETE
+integral, including the baseline after cooling, is
+
+```text
+integral_0^H Lambda^p dt=H+(K^p-1)T_K,
+integral_0^H (Lambda-1)dt=O(K^-1),
+integral_0^H (Lambda^(5/2)-1)dt=Theta(K^(1/2)).       (DRP4)
+```
+
+Consequently no finite bound depending only on E0,nu,H and a common
+upper bound for integral Lambda can control integral Lambda^(5/2)
+for all these actual unforced solutions. A different price using the
+full original datum remains possible. Each individual integral is
+finite and each solution is globally regular.
+
+For this entire family the prepared width has an explicit original-data
+price. With Z0=||grad u0||2^2 and E0=||u0||2^2>0, DRP2 gives
+
+```text
+integral_0^H Lambda^(5/2)dt
+ <=H+[log(4)/nu]K^(1/2)
+ <=H+[log(4)/nu](Z0/E0)^(1/4).                      (DRP5)
+```
+
+The K^(1/2) growth shows why the energy-only price misses that original
+scale. DRP5 uses this explicit heat-shear family; it is not an estimate
+for arbitrary mutually amplifying parents.
+
+### The current signed-pressure target charges none of this burst
+
+For the ORIGINAL passive equation `H_t+u.grad H=nu Delta H`, H0=u0,
+the explicit solution is H=u throughout this family. It is solenoidal,
+so the actual PPC5 remainder Z=u-Pi H is identically zero. Its D4 and
+G(Z) vanish; B=0 pays PPC5 on every prefix, despite DRP4's arbitrarily
+large cutoff cost. No passive history or resource is restarted.
+
+This rejects an unqualified average-cutoff upgrade and shows why raw
+bandwidth alone can overcharge prepared, nonstretching motion. It does
+not test or refute a cost for successive dangerous records above a
+full-original threshold, nor provide the missing cost. The current
+arbitrary-data signed-history estimate remains open. A future cutoff
+argument must supply its actual power gain and distinguish its own
+cutoff and hypotheses; a bounded average is insufficient.
+
+The checker verifies complete positive-viscosity NS and passive
+identities, full pressure, zero stretching, exact energy and peak,
+LP plateau geometry and exit/integral algebra at several dyadic scales.
+The general norm/time estimates above are analytic, not new Lean
+certificates. No numerical PDE evolution or new Lean axiom is used.
+
+```sh
+python3 -O lean/navier-stokes/labs/dissipation_range_price.py
+```
