@@ -14,6 +14,8 @@ import Mettapedia.QuantumTheory.YangMills.WilsonRegularOutput
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularSchur
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularKinetic
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularCurrent
+import Mettapedia.QuantumTheory.YangMills.WilsonCurvedKinetic
+import Mettapedia.QuantumTheory.YangMills.WilsonRegularCurved
 
 /-!
 # Yang-Mills Proof State Regression
@@ -1341,3 +1343,30 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurrent.integral_normalized_chartDensity
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurrent.normalized_log_second
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurrent.normalized_flat_reserve
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurvedKinetic.norm_adjoint_sub
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurvedKinetic.leftJet_holonomy_curved
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurvedKinetic.holonomy_curl_error
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurvedKinetic.norm_add_square
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurvedKinetic.holonomy_curl_error_sq
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurvedKinetic.fieldEnergy_le_curvatureJet
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurvedKinetic.root_curvatureJet_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurvedKinetic.row_zero_norm_sq
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurvedKinetic.half_row_le_joint_gram
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurved.meanPair_first_le_block
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurved.source_sq_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurved.lift_mass_bound
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurved.lift_contact_bound
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurved.softJoint_second
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurved.classicalJoint_second
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurved.jointRay_second_curved
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurved.jointRay_second_ge_half_rows
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurved.curvatureDebit
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurved.curvatureDebit_nonneg
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurved.schur_ge_covariant_rows
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurved.thermalCurvatureConstant
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurved.thermalCurvatureConstant_nonneg
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurved.curvatureDebit_thermal
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurved.curvatureDebit_small
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurved.output_curvature_ge_covariant_rows
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurved.output_curvature_ge_covariant_rows_tangent
