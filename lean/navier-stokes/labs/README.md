@@ -106243,3 +106243,166 @@ Lean-certified. The localized nonlinear NS transfer remains unproved.
 ```sh
 python3 -O lean/navier-stokes/labs/viscous_parent_ray.py
 ```
+
+## A damped carrier leaves a growing slow descendant
+
+[`viscous_carrier_descendant.py`](viscous_carrier_descendant.py) tests the
+source left out of a homogeneous ray comparison. It reuses the complete
+analytic oscillatory initial layer (262)--(268), including the generated
+vertical motion and its return into the carrier. The new exact fixture
+has a descendant whose fourth velocity moment and enstrophy both grow
+after viscosity is subtracted. A phase-reversed fixture has both signs
+negative, despite the same original kinetic Fourier spectrum.
+
+This is a finite smooth unforced periodic history. The local PDE transfer
+is analytic, not newly Lean-certified. No whole-space localization,
+infinite renewal sequence or arbitrary-data allowance is established.
+
+### The carrier, the complete source and the pressure return
+
+On the normalized period-2pi torus let
+
+```text
+k1=(1,0,1), k2=(1,-1,1), k3=(2,0,1), k4=(2,-1,1),
+V=sum_j c_j (-(k_j)_2,(k_j)_1,0) cos(k_j.x),
+(c1,c2,c3,c4)=(-1,2,1,-3),
+W=N(V)=-P_sol[(V.grad)V],
+u_N(0)=epsilon N cos(Nx3)V,  epsilon=24nu, nu>0.       (VCD1)
+```
+
+The envelope is exactly divergence-free and horizontal, but depends on
+all three physical coordinates. The carrier multiplication preserves
+divergence. Its energy is `29 epsilon^2 N^2/2`, finite for each N; no
+bound uniform in this family is asserted. For N sufficiently large, all
+slow difference outputs of the initial source are
+`epsilon^2 N^2 W/2`. The high sum outputs are also retained. The slow
+pressure generates nonzero W3 from the initially horizontal velocity.
+
+Recall the actual layer, with tau=N^2t, theta=Nx3, delta=1/N,
+q=exp(-nu tau), B=(V.grad)V and T=(W3 V1,W3 V2,0):
+
+```text
+H0=epsilon q cos(theta)V,
+R=m W+c2 cos(2theta)B+c1 sin(theta)T,
+m=epsilon^2(1-q^2)/(4nu),
+c2=-epsilon^2(q^2-q^4)/(4nu),
+c1=epsilon^3 q[tau-(1-q^2)/(2nu)]/(4nu),
+m'=epsilon^2 q^2/2,
+c2'+4nu c2=-epsilon^2 q^2/2,
+c1'+nu c1=epsilon q m.                              (VCD2)
+```
+
+Here c1,c2 denote layer coefficients, separately from the four input
+coefficients in VCD1. The last equation is the generated vertical
+parent's return into the fast phase. Omitting it leaves a nonzero
+evolution defect. The limiting pressure multiplier is the full Leray
+projection on the slow mean and horizontal projection on nonzero fast
+harmonics; it is not a componentwise removal of pressure.
+
+The existing layer argument gives, for fixed epsilon,nu,V and large N,
+an actual NS pullback of the lifted approximation
+
+```text
+U_app=H_N+delta P_N R,
+sup_(0<=tau<=4 log(N)/nu)||U-U_app||H^m(T4)<=C/N^2,
+u_N(t,x)=N U(N^2t,x,Nx3),
+||u_N(t_N)-aW||infinity<=C/N,
+t_N=4 log(N)/(nu N^2),  a=epsilon^2/(4nu)=144nu.       (VCD3)
+```
+
+H_N is the exact original heat field in lifted coordinates. All
+constants are fixed before N; they can depend strongly on epsilon and
+nu. T4 only separates the fast phase, with physical derivatives D_N;
+the resulting fluid is three-dimensional. VCD3 gives velocity convergence
+at t_N. It does not give physical derivative convergence there by
+differentiating the diagonal. After any fixed sufficiently small s>0,
+local stability and parabolic smoothing give convergence in each fixed
+C^j norm to the actual local NS solution v(s) with v(0)=aW. This uses
+only local existence at aW, not its global regularity.
+
+### A positive full viscous fourth-moment margin
+
+Write F(W)=integral |W|^4, G(W)=-4 integral |W|^2 W.grad p_W and D4(W)
+for the complete positive diffusion from the fourth-moment identity.
+The exact coefficients are
+
+```text
+||W||2^2=20875/306,
+F(W)=1064290779233/149880024,
+G(W)=5202231308832870872709673/5507402952107265484275 >940,
+D4(W)=243766511456/2676429 <92000,
+144G(W)-D4(W)
+ =27501387096785567717744368/611933661345251720475 >44000. (VCD4)
+```
+
+Therefore the full unforced NS tangent at aW, a=144nu, satisfies
+
+```text
+d||v||4^4/ds at s=0 =nu a^4[144G(W)-D4(W)]>0,
+d||curl v||2^2/ds at s=0
+ =2nu a^2[144(3510/119)-1968]>0,
+d||v||2^2/ds at s=0 =-2nu||grad(aW)||2^2<0.           (VCD5)
+```
+
+Strict continuity first gives a nonempty interval of these signs for v.
+Choose a compact subinterval at positive s. VCD3 and subsequent smoothing
+give the same signs for actual u_N(t_N+s), for sufficiently large finite
+N. On that interval the ORIGINAL heat field and every fixed derivative
+are exponentially small in N^2s. Thus decay of the prepared fast motion
+does not imply depletion of its slower descendant.
+
+Changing just the last input coefficient to +3 preserves every original
+modal kinetic energy and the carrier energy. The released descendant
+instead has G<0 and negative full viscous enstrophy and fourth-moment
+rates at the same a=144nu. No claim is made that all initial scalar norms
+coincide. Shared phases, pressure and generated geometry matter.
+
+### Why a relative wave error does not pay this return
+
+In the lifted variables the entire generated correction is O(1/N)
+relative to the O(1) original carrier scale. Multiplication by N on
+return to physical velocity leaves an O(1) descendant. After the carrier
+decays that correction is the main fluid. A small normalized error is
+therefore insufficient grounds for discarding it from a history estimate.
+VCD3 supplies an actual example of this distinction, rather than an
+independently prescribed effective force.
+
+More explicitly, the original heat field at t_N tends to zero in
+L-infinity, whereas u_N(t_N) tends uniformly to the nonzero aW. No
+N-independent constant C can bound
+`||u_N(t_N)||4 <= C ||exp(nu t_N Delta)u_N(0)||4` for this family. This
+rejects a uniform wave-only comparison, not a constant allowed to depend
+on the full changing datum.
+
+There is no contradiction with energy decay or a finite datum allowance.
+For the growing fixture the limiting descendant/original energy ratio is
+`83500/(493N^2)`. The original fourth moment is
+`(20595/32)epsilon^4 N^4`, whereas the descendant's is fixed as N grows.
+The displayed full-velocity moment therefore does not establish an
+amplified-regime event relative to the full-original threshold. The heat
+field here is the original heat semigroup, not the transported passive
+field in PPC5; its remainder is not identified with PPC5's Z. Nor can
+an allowance be reset when the descendant becomes a new parent. The
+remaining task is to price subsequent regeneration and changes of scale
+from the same original data.
+
+This is a test of the missing source term in VPR3, not a counterexample
+to its homogeneous ray inequality or to the conditional frequency-schedule
+comparison. It does not identify the complete localized nonlinear
+evolution of the published Euler hierarchy. The high-to-low mechanism
+reuses (262)--(268); the new contribution here is the explicit positive
+full fourth-moment margin and its interpretation for the ray-to-fluid
+comparison. High-frequency interactions producing slower responses are
+classical; see the earlier discussion of
+[Bourgain--Pavlovic](https://arxiv.org/abs/0807.0882). No novelty claim for
+that general mechanism or a new norm-inflation theorem is made.
+
+The checker retains every convolution output, canonical pressure,
+positive-viscosity tangent and all three layer coefficients. Independent
+standard-library rational vector convolutions reconstruct W and check
+its quartic work, diffusion, energy and fourth moment. The layer and
+local-PDE estimates remain analytic. No Lean declaration or axiom changes.
+
+```sh
+python3 -O lean/navier-stokes/labs/viscous_carrier_descendant.py
+```
