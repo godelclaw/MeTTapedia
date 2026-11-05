@@ -3,6 +3,8 @@ import MettapediaFourColor.FiveCylinderReduction
 import MettapediaFourColor.TriangleColourPropagation
 import MettapediaFourColor.IcosahedralPolygonSupply
 import MettapediaFourColor.CylinderAffinePolygonSupply
+import MettapediaFourColor.RegionPolygonSelection
+import MettapediaFourColor.DefectTreeSupply
 import Lean.Util.CollectAxioms
 
 open Lean Elab Command
@@ -72,7 +74,13 @@ run_cmd do
     ``FourColor.IcosahedralPolygonSupply.reduction,
     ``FourColor.IcosahedralPolygonSupply.unbounded,
     ``FourColor.CylinderAffinePolygonSupply.reduction,
-    ``FourColor.CylinderAffinePolygonSupply.vertices_lower_bound]
+    ``FourColor.CylinderAffinePolygonSupply.vertices_lower_bound,
+    ``FourColor.SaturatedFourthColouring.exists_saturated_preserving,
+    ``FourColor.RegionPolygonSelection.supplied,
+    ``FourColor.TerminalTreeSupply.supplied,
+    ``FourColor.TerminalTreeSupply.branching_bound,
+    ``FourColor.TerminalTreeSupply.Supplied.branches_le,
+    ``FourColor.DefectTreeSupply.supplied]
   let forbidden := [`sorryAx, `Lean.ofReduceBool, `FourColor.Bulk, `FourColor.Present, `FourColor.Configurations,
     `FourColor.theConfig, `FourColor.theRedpart, `FourColor.Discharge,
     `FourColor.fourColorTheorem, `FourColor.ClassicalAssembly,

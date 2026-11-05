@@ -71,6 +71,33 @@ theorem exists_saturated (C : G.Coloring (Fin 4)) :
         exact Finset.card_erase_add_one (by simp [fourth,hv])
       exact ih (fourth G D).card (by omega) D rfl
 
+/-- Normalization preserves every vertex that did not initially use the
+fourth colour. In particular a prescribed three-coloured exterior remains
+the same complete witness throughout the reduction. -/
+theorem exists_saturated_preserving (C : G.Coloring (Fin 4)) :
+    ∃ D : G.Coloring (Fin 4), Saturated G D ∧
+      ∀ v, C v ≠ 3 → D v = C v := by
+  generalize size : (fourth G C).card = n
+  induction n using Nat.strong_induction_on generalizing C with
+  | h n ih =>
+    by_cases done : Saturated G C
+    · exact ⟨C,done,fun _ _ => rfl⟩
+    · simp only [Saturated] at done
+      push_neg at done
+      obtain ⟨v,hv,c,missing⟩ := done
+      let D := recolour G C v c missing
+      have card : (fourth G D).card + 1 = (fourth G C).card := by
+        rw [fourth_recolour]
+        exact Finset.card_erase_add_one (by simp [fourth,hv])
+      obtain ⟨F,saturated,preserved⟩ := ih (fourth G D).card (by omega) D rfl
+      refine ⟨F,saturated,?_⟩
+      intro w original
+      have different : w ≠ v := fun same => original (same ▸ hv)
+      have unchanged : D w = C w := by
+        change (if w = v then c.castSucc else C w) = C w
+        exact if_neg different
+      exact (preserved w (unchanged ▸ original)).trans unchanged
+
 
 /-- A complete colouring avoiding the fourth colour uses only three. -/
 def lower (C : G.Coloring (Fin 4)) (absent : ∀ v, C v ≠ 3) : G.Coloring (Fin 3) := by

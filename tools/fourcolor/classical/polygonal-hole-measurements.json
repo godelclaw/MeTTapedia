@@ -9,8 +9,8 @@
   },
   "audit": {
     "module": "MettapediaFourColor.PolygonHoleAudit",
-    "roots": 64,
-    "reachable_declarations": 13715,
+    "roots": 70,
+    "reachable_declarations": 15165,
     "allowed_axioms": [
       "propext",
       "Classical.choice",
@@ -36,7 +36,9 @@
       "Every six-column capped cylinder, arbitrary length and every positive refinement frequency, with the input refinement left unchanged"
     ],
     "normal_form": "On simple degree-five/six spheres, unrestricted successful joint polygon selection is equivalent to four-colourability. The converse takes an existing colouring; it does not establish universal geometric supply.",
-    "affine_scope": "The concrete consumers derive their coarse colourings from prior geometric operations. The general affine theorem explicitly assumes a coarse colouring. It gives no restriction of fine colours to an arbitrary uncoloured coarse input."
+    "affine_scope": "The concrete consumers derive their coarse colourings from prior geometric operations. The general affine theorem explicitly assumes a coarse colouring. It gives no restriction of fine colours to an arbitrary uncoloured coarse input.",
+    "exterior_preservation": "Saturation and joint hole selection retain every prescribed exterior colour when the supplied four-colouring uses its fourth colour only inside the selected region.",
+    "defect_tree": "Every simple spherical degree-five/six triangulation supplies a tree of original graph edges containing all twelve degree-five vertices, with at most ten branching vertices. No strip-width, separation or colour-extension assertion follows from this bound alone."
   },
   "finite_checks": {
     "replay": "check_polygonal_hole_geometry.py",
@@ -62,7 +64,7 @@
     "Higher-degree geometric supply and the general planar endpoint"
   ],
   "validation": {
-    "fresh_modules": 43,
+    "fresh_modules": 46,
     "all_exit_codes_zero": true,
     "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
     "source_sha256": {
@@ -84,7 +86,7 @@
       "MettapediaFourColor.HexagonTriangleFilling": "67e98fc6f245dcf1d1323003e3eccd8fdd41b29511dc0f656c1920f343c46f9e",
       "MettapediaFourColor.HexagonTriangleBatch": "516b18b0c072721a0da5a067209de7c5ab2181ab2209058d603e2768171f3bbc",
       "MettapediaFourColor.CylinderPolygonReduction": "f38a0969bef17966025624fc6a727774cfab2e0e5b80a18ec04228a3a2cd6365",
-      "MettapediaFourColor.PolygonHoleAudit": "17f85b8d6f39a159930019be8e86811854279f80e2e94fb0c95cef7c1eeabc1a",
+      "MettapediaFourColor.PolygonHoleAudit": "0e19da6ed09a07f99c5fd742f14c9f716f95eed0df5b9c510f4dcfd3908570ff",
       "MettapediaFourColor.CylinderTransportSites": "d94b37d44b046542b732a436fad5555dcfbbee82c562568facba03a60bc9b804",
       "MettapediaFourColor.FiveCylinderGeometry": "ace32c43c7fd9c0753aab71d1b81fbb5dc36298942a081dc26ae7b2679c4d17d",
       "MettapediaFourColor.FiveCylinderTransport": "30b728451bcee5e04e4d5e3fb6973881466eae7cbd983f15b2118a3fe06747ca",
@@ -98,7 +100,7 @@
       "MettapediaFourColor.ColouredHoleBoundary": "fea1bbd32426c17b5d81251f4ceb202fac4bd93c65097e6fe64fc5f2b887a2d5",
       "MettapediaFourColor.ColouredPentagonFilling": "6b897923f1cebc1152c020562811e85f675de5963dd7b762c03f8007358f7eb7",
       "MettapediaFourColor.ColouredHexagonFilling": "1e3c1964bacdd56c207efe95961b85a90646907305e4d19b2e9817b44b594fd6",
-      "MettapediaFourColor.SaturatedFourthColouring": "67cb19cf903653eed990321d531fdf45551e148ab0373403aa10404d8ad0e527",
+      "MettapediaFourColor.SaturatedFourthColouring": "d163d6db3ca7e1ba7e1ffecf2dee3c5f37892b30c6f2f251b3dd37e658894c57",
       "MettapediaFourColor.ColouredHoleBatch": "b6fdbcf31e115d79d8926c54013c9241d6b410179950664ec55231c74e673f60",
       "MettapediaFourColor.PolygonColourNormalForm": "86d8fe93e671af52d27f331a6276a7cce8e523c5c43266ec46418b9cdbd366ba",
       "MettapediaFourColor.RefinementVertexCases": "b6f4fcc0524b8604adff7627ecd1503fae01c4d9633db71cfd8dd6546934ec9a",
@@ -108,7 +110,10 @@
       "MettapediaFourColor.AffinePolygonSupply": "75fdef3401f8012f74c43c6f8971e618c30e8e141619a0a1b1180b279c93ffad",
       "MettapediaFourColor.RefinementBoundaryGrowth": "b9a53e6adf4aecb7874e2d156eac451ca5173d283736e2bf252045aa2838fe19",
       "MettapediaFourColor.IcosahedralPolygonSupply": "077429aaee82f6cbb56ebb47497dd9a66419def604b5bb074fe7a809b07928f8",
-      "MettapediaFourColor.CylinderAffinePolygonSupply": "8b15f35678b2457598d9a3de79819ab5f507fa997e3c47568b8da594577c40c4"
+      "MettapediaFourColor.CylinderAffinePolygonSupply": "8b15f35678b2457598d9a3de79819ab5f507fa997e3c47568b8da594577c40c4",
+      "MettapediaFourColor.RegionPolygonSelection": "f467c49730d88282e4884e2f7e0c00582ef89e4316240d0585f4f25d9047e655",
+      "MettapediaFourColor.TerminalTreeSupply": "3ca130782e5fecb585ea423842115cf138e5c2a2bd9c38c999eb32d3ce12c428",
+      "MettapediaFourColor.DefectTreeSupply": "c2e2acf3f96c06ef69b50fe13b2b5a1ef6fb697ea5c59556c6b3c67a1202320f"
     },
     "existing_lane_regression": {
       "jobs": 11747,
