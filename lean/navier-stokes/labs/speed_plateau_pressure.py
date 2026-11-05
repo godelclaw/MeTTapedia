@@ -137,9 +137,103 @@ def complete_NS_checks():
                 fixture_scope='full initial PDE identities; these finite examples are not asserted to occupy the plateau sector')
 
 
+def shape_rates(v, R, nu):
+    """Full moment and log-shape rates; R is retained, never silently paid."""
+    q.physical(v)
+    q.physical(R)
+    e = f.dot(v, v)
+    e2, p = f.mul(e, e), q.pressure(v)
+    N, H = q.source(v, p), [f.lap(a) for a in v]
+    E, F, M6 = q.mean(e), q.pair(e, e), q.pair(e, e2)
+    D2 = -sum(q.pair(a, b) for a, b in zip(v, H))
+    derivatives = [[f.diff(a, j) for a in v] for j in range(3)]
+    D4 = 4*sum(q.pair(e, f.dot(d, d)) for d in derivatives)
+    D4 += 2*sum(q.pair(f.diff(e, j), f.diff(e, j)) for j in range(3))
+    D6 = 6*sum(q.pair(e2, f.dot(d, d)) for d in derivatives)
+    D6 += 6*sum(q.pair(e, f.mul(f.diff(e, j), f.diff(e, j))) for j in range(3))
+    G4 = 4*sum(q.pair(f.mul(p, a), f.diff(e, j)) for j, a in enumerate(v))
+    G6 = 12*sum(q.pair(f.mul(p, e), f.mul(a, f.diff(e, j)))
+                 for j, a in enumerate(v))
+    need(G4 == 4*sum(q.pair(f.mul(e, a), b) for a, b in zip(v, N)),
+         'the complete fourth-moment pressure source agrees with Euler production')
+    need(G6 == 6*sum(q.pair(f.mul(e2, a), b) for a, b in zip(v, N)),
+         'the complete sixth-moment pressure source agrees with Euler production')
+    need(D6 == -6*sum(q.pair(f.mul(e2, a), b) for a, b in zip(v, H)),
+         'the full sixth-moment diffusion includes its radial cross term')
+    W2 = 2*sum(q.pair(a, b) for a, b in zip(v, R))
+    W4 = 4*sum(q.pair(f.mul(e, a), b) for a, b in zip(v, R))
+    W6 = 6*sum(q.pair(f.mul(e2, a), b) for a, b in zip(v, R))
+    dt = q.vector_add(q.vector_add(N, q.vector_scale(nu, H)), R)
+    dE = 2*sum(q.pair(a, b) for a, b in zip(v, dt))
+    dF = 4*sum(q.pair(f.mul(e, a), b) for a, b in zip(v, dt))
+    dM6 = 6*sum(q.pair(f.mul(e2, a), b) for a, b in zip(v, dt))
+    need((dE, dF, dM6) == (-2*nu*D2+W2, G4-nu*D4+W4, G6-nu*D6+W6),
+         'every pressure, parent and viscous term survives the actual moment laws')
+    alpha = G6/M6-2*G4/F
+    beta = -2*D2/E-D6/M6+2*D4/F
+    parent = W2/E+W6/M6-2*W4/F
+    shape = dE/E+dM6/M6-2*dF/F
+    need(shape == alpha+nu*beta+parent,
+         'the logarithmic shape law retains the entire coupled parent source')
+    return dict(E=E, F=F, M6=M6, delta=E*M6/F**2-1, G4=G4, G6=G6,
+                D2=D2, D4=D4, D6=D6, alpha=alpha, beta=beta,
+                W2=W2, W4=W4, W6=W6,
+                parent=parent, Eprime=dE, Fprime=dF, shape_prime=shape,
+                positive_excess=G4-nu*D4/4)
+
+
+def shape_bank_test():
+    U = q.cyclic((1, 1, 1), (1, 1, 1))
+    N0 = q.source(U, q.pressure(U))
+    V = q.vector_add(U, q.vector_scale(Q(1, 4), N0))
+    nu = Q(1, 10_000_000)
+    records, common = [], None
+    for frequency, sign in [(24, -1), (64, 1)]:
+        fast = [{tuple(frequency*j for j in k): a for k, a in row.items()}
+                for row in V]
+        v = q.vector_scale(sign, q.vector_add(q.vector_scale(2, V),
+                                             q.vector_scale(-1, fast)))
+        row = shape_rates(v, [{}, {}, {}], nu)
+        moments = (row['E'], row['F'], row['M6'], row['delta'])
+        if common is None:
+            common = moments
+        need(moments == common, 'both actual data have exactly the same three speed moments')
+        need(row['Fprime'] > Q(1, 10) and row['positive_excess'] > Q(1, 10),
+             'both full unforced histories initially amplify despite complete positive viscosity')
+        need(row['Eprime'] < 0, 'kinetic energy still strictly decreases')
+        need(row['beta'] < 0, 'these actual data have a negative viscous log-shape rate')
+        if frequency == 24:
+            need(row['shape_prime'] < -Q(1, 1000), 'the first actual shape rate is negative')
+        else:
+            need(row['shape_prime'] > Q(1, 64), 'the second actual shape rate is positive')
+        # This additional source is an operator fixture, not a reached passive history.
+        coupled = shape_rates(v, q.vector_scale(Q(1, 7), N0), Q(2, 7))
+        need(coupled['parent'] != 0 and all(coupled[key] != 0 for key in ['W2', 'W4', 'W6']),
+             'all three new parent-moment terms are nonvacuous')
+        if frequency == 24:
+            scaled = shape_rates(q.vector_scale(3, v), [{}, {}, {}], 3*nu)
+            need(scaled['shape_prime'] == 3*row['shape_prime']
+                 and scaled['Fprime'] == 3**5*row['Fprime'],
+                 'amplitude-time-viscosity scaling preserves the actual strict signs')
+        records.append(dict(frequency=frequency, sign=sign,
+                            rates={key: str(value) for key, value in row.items()},
+                            operator_parent_rate=str(coupled['parent'])))
+    need(common[:3] == (Q(495, 64), Q(1306743, 16384), Q(32068095, 32768)),
+         'the shared moment values include all cross-parent terms')
+    need(common[3] == Q(36028581239, 189730807561) and common[3] > Q(1, 8),
+         'these prepared histories test the complement of the small-delta price')
+    other = shape_rates(q.vector_add(U, q.vector_scale(-2, N0)), [{}, {}, {}], nu)
+    need(other['beta'] == Q(1372, 30615),
+         'the viscous log-shape contribution can also have the opposite sign')
+    return dict(nu=str(nu), histories=records, opposite_viscous_shape_rate=str(other['beta']),
+                rejected='universal local payment by a fixed C1 function of log(1+delta), even with a positive original-data prefactor',
+                not_rejected='full-data or phase/scale/history-dependent reserves; the original generated-remainder history estimate',
+                scope='actual local full-velocity histories, not reached high-r generated-remainder histories')
+
+
 if __name__ == '__main__':
     print(json.dumps(dict(constants=scalar_identities(), scalar_profile=sharp_scalar_profile(),
-                          full_NS=complete_NS_checks(),
-                          result='analytic pointwise pressure payment in the stated geometric sector',
+                          full_NS=complete_NS_checks(), shape_bank=shape_bank_test(),
+                          result='analytic pointwise pressure price and obstruction to a scalar shape reserve',
                           new_Lean_certificate=False,
                           arbitrary_data_history_payment=False), indent=2, sort_keys=True))

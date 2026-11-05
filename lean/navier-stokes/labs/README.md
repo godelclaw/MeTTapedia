@@ -107697,3 +107697,124 @@ is added by this calculation.
 ```sh
 python3 -O lean/navier-stokes/labs/speed_plateau_pressure.py
 ```
+
+## The speed-shape diagnostic is not a universal scalar history reserve
+
+The pointwise SPP4 price does not make its geometric hypothesis invariant.
+The same checker now tests whether the normalized speed shape itself can
+pay the remaining pressure work. It retains the complete coupled moment
+laws and gives two actual unforced local histories with equal initial
+speed moments, positive amplification, and opposite shape derivatives.
+This rejects one scalar Bellman-state choice, not history-dependent
+reserves in general.
+
+### Complete moment evolution
+
+Let `v` solve the actual equation
+`v_t-nu Delta v=N(v)+R`, with `div v=0`. For the original generated
+remainder, `R` is its retained internal parent source. With the SPP1
+moments, put
+
+```text
+L=log(E M6/F^2)=log(1+delta),
+D2=int|grad v|^2,
+D6=6int e^2|grad v|^2+6int e|grad e|^2,
+G4=G=4int p_v v.grad e,
+G6=12int e p_v v.grad e,
+W2=2int v.R, W4=4int e v.R, W6=6int e^2 v.R.
+```
+
+On intervals with positive moments, the full equations imply
+
+```text
+E' +2nu D2=W2,
+F' +nu D4=G4+W4,
+M6'+nu D6=G6+W6,
+
+L'=G6/M6-2G4/F
+  -nu(2D2/E+D6/M6-2D4/F)
+  +W2/E+W6/M6-2W4/F.                                  (SHB1)
+```
+
+The sixth-moment pressure work is signed and not paid by the original
+quartic parent estimate. The diffusion combination can have either sign;
+the new parent combination is retained without assuming a sign. Thus
+SHB1 is a complete physical identity, not an a priori bound for `L`.
+For `Z(0)=0` it is not itself an initialization theorem for a logarithmic
+reserve.
+
+### Equal speed moments and opposite shape changes
+
+On the normalized torus set `U=(sin y,sin z,sin x)`, `V=U+N(U)/4`,
+and `V_K(x)=V(Kx)`.
+At viscosity `nu_*=1/10000000`, take the real mean-zero solenoidal data
+
+```text
+v_-(0)=V_24-2V,       v_+(0)=2V-V_64.                 (SHB2)
+```
+
+All cross-parent pressure and velocity outputs remain. Exact Fourier
+integration gives the SAME three initial moments for these two data:
+
+```text
+E=495/64, F=1306743/16384, M6=32068095/32768,
+delta=36028581239/189730807561 >1/8.                   (SHB3)
+```
+
+The full positive-viscosity initial derivatives satisfy
+
+| Datum | Kinetic energy | Quartic moment | Pressure excess | Log-shape derivative |
+|---|---|---|---|---|
+| v_- | E'<0 | F'>1/10 | G4-nu_*D4/4>1/10 | L'<-1/1000 |
+| v_+ | E'<0 | F'>1/10 | G4-nu_*D4/4>1/10 | L'>1/64 |
+
+The signs are exact rational inequalities from SHB1 and an independent
+direct differentiation of the moments using the full NS right-hand
+side. No Galerkin trajectory or independently prescribed force is used.
+Actual smooth local NS existence and continuity retain each strict sign
+on a positive interval. The moments agree initially; they are not
+asserted to agree at later times, or to belong to one common history.
+
+For every prescribed `nu>0`, let `a=nu/nu_*`. Amplitude-time scaling
+`u(t,x)=a v(a t,x)` transfers each actual history to viscosity `nu`.
+Its logarithmic shape derivative scales by `a`, and its quartic
+derivative and pressure excess scale by `a^5`. The counterexample
+therefore retains strictly positive viscosity, rather than silently
+passing to Euler. Original high norms change with this scaling.
+
+### The precise local reserve that fails
+
+Consider a fixed `C1` function `Psi`, the SAME for all data, and a
+proposed reserve `J=C Psi(L)`, with any finite positive prefactor `C`
+chosen from the original datum, viscosity and horizon. A local price
+
+```text
+J'+(G4-nu D4/4)/F <=0                                (SHB4)
+```
+
+cannot hold on every actual unforced history. Both data in SHB2 have
+the same `L_*`. If `Psi'(L_*)>=0`, choose `v_+`; otherwise choose
+`v_-`. In either case `J'(0)>=0`, while the remaining bill is strictly
+positive. Hence SHB4 fails, even if `Psi` is nonmonotone elsewhere.
+An original additive constant does not change this derivative argument.
+
+This rules out using this universal scalar function as the proposed
+local reserve. It does not rule out a separate original allowance for
+finite bursts, a datum-dependent function, time/scale/phase information,
+or additional spent-resource and parent memory. It also does not rule
+out every function of all three speed moments.
+
+The two examples have `delta>1/8`, outside SPP4's small-delta case.
+They are prepared FULL-velocity data, not attained high-r histories of
+the original generated remainder. Thus this test neither refutes the
+signed PPC5 estimate nor supplies a counterexample to regularity. It
+shows why extending the pointwise price needs more than a universal
+one-variable shape bank.
+
+The checker also verifies SHB1 with a nonzero solenoidal source. That
+extra source is an operator fixture, not asserted to be a reached passive
+history; no price for its new moment work is inferred. The local PDE
+transfer and general moment laws are analytic, not newly Lean-certified.
+The arbitrary-data original-history payment remains open. This scalar
+reserve test is complete; the surviving pointwise SPP4 estimate is
+unchanged.
