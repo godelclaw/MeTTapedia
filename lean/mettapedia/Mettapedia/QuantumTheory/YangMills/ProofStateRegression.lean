@@ -28,6 +28,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonReferenceSchur
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceCurvature
 import Mettapedia.QuantumTheory.YangMills.WilsonFixedChartSchur
 import Mettapedia.QuantumTheory.YangMills.WilsonLogChartContact
+import Mettapedia.QuantumTheory.YangMills.WilsonCurrentChart
 
 
 /-!
@@ -1495,3 +1496,14 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonLogChartContact.logOutput_chart_hessian
 #check Mettapedia.QuantumTheory.YangMills.WilsonLogChartContact.chartCurve_velocity_mass
 #check Mettapedia.QuantumTheory.YangMills.WilsonLogChartContact.logOutput_hessian_lower_thermal
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentChart.soft_chart_second_change
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentChart.kernelHaar_chart_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentChart.prior_chart
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentChart.normalized_chart_second
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentChart.chartThreshold_positive
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentChart.normalized_chart_lower_thermal
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentChart.chartCurve_velocity_change
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentChart.generatedQuadratic_chart_change
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentChart.normalized_covariant_chart_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentChart.normalized_flat_chart_reserve
