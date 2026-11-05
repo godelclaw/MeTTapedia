@@ -1,0 +1,111 @@
+{
+  "nine_hole_witness": {
+    "input_vertices": 42,
+    "output_vertices": 33,
+    "selected_hexagons": 9,
+    "dart_drop": 54,
+    "native_sphere": true,
+    "complete_reconstruction": true,
+    "parity_support_histogram": {
+      "2": 4,
+      "6": 3,
+      "4": 2
+    },
+    "Lean_certificate": false
+  },
+  "forest_only_obstruction": {
+    "input_vertices": 92,
+    "minimum_forest_edges": 18,
+    "components": [
+      {
+        "path": [
+          0,
+          2,
+          4,
+          6
+        ],
+        "legal_assignments": 204,
+        "private_survivors": 0
+      },
+      {
+        "path": [
+          9,
+          33,
+          29,
+          28
+        ],
+        "legal_assignments": 204,
+        "private_survivors": 0
+      },
+      {
+        "path": [
+          10,
+          20,
+          18,
+          16
+        ],
+        "legal_assignments": 204,
+        "private_survivors": 0
+      },
+      {
+        "path": [
+          27,
+          45,
+          44,
+          37
+        ],
+        "legal_assignments": 204,
+        "private_survivors": 0
+      },
+      {
+        "path": [
+          46,
+          60,
+          56,
+          55
+        ],
+        "legal_assignments": 204,
+        "private_survivors": 0
+      },
+      {
+        "path": [
+          64,
+          78,
+          74,
+          73
+        ],
+        "legal_assignments": 204,
+        "private_survivors": 0
+      }
+    ],
+    "scope": "This displayed minimum forest, centres only on its non-isolated vertices",
+    "other_forests_or_off_forest_centres": "undecided",
+    "Lean_certificate": false
+  },
+  "individual_path_obstruction": {
+    "input_vertices": 42,
+    "path": [
+      0,
+      2,
+      4
+    ],
+    "eligible_centres": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      7,
+      8,
+      10,
+      17,
+      39,
+      40
+    ],
+    "independent_selections": 73,
+    "maximum_selected": 4,
+    "endpoint_only_transport": false,
+    "Lean_certificate": false,
+    "scope": "All pentagonal/hexagonal fillings in this path closed neighbourhood; joint cross-path choices remain possible"
+  }
+}

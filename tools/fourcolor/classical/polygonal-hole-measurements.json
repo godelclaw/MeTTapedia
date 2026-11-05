@@ -1,0 +1,85 @@
+{
+  "scope": "Structural native polygonal filling, joint reconstruction and a two-pole cylinder consumer",
+  "status": "Lean constructive operation and cylinder supplier; universal original-map parity selection remains open",
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "new_removals_credited": 0
+  },
+  "audit": {
+    "module": "MettapediaFourColor.PolygonHoleAudit",
+    "roots": 30,
+    "reachable_declarations": 11200,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "forbidden_dependencies_found": 0,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "discharging presentations",
+      "minimal-counterexample premises"
+    ]
+  },
+  "constructive_coverage": {
+    "single_operation": "Every simple native vertex link of degree at least five supplies an ear program; its actual polygon filling preserves spherical geometry and all retained original edges",
+    "joint_operation": "Any finite independent family of such centres admits sequential native fillings, one shared reconstruction and exact six-times-centre-count dart decrease",
+    "parity_selection": "The joint cancellation equation is an explicit open supply obligation, not proved by the generic operation",
+    "unbounded_consumer": "Every six-column capped cylinder of arbitrary height: two central-triangle hexagon fillings, twelve fewer darts, complete reconstruction",
+    "coverage_credit": "The cylinder class was already covered by four fan fillings. The new two-hole operation does not earn a new universal coverage claim."
+  },
+  "finite_checks": {
+    "replay": "check_polygonal_hole_geometry.py",
+    "receipt": "polygonal-hole-replay.json",
+    "status": "Exact Python checks; not Lean certificates",
+    "positive": "Fixed 42-vertex input admits nine joint hexagon fillings, 33 retained vertices and 54 fewer darts",
+    "negative": [
+      "The displayed minimum forest on the 92-vertex sphere cannot supply fillings using only its vertices",
+      "The saved length-two path on the 42-vertex sphere cannot transport its two endpoints within its own closed neighbourhood, even allowing pentagonal and hexagonal fillings"
+    ],
+    "not_refuted": "Off-forest centres and genuinely joint cross-path selection"
+  },
+  "attribution": {
+    "Eulerian_colouring": "Existing constructive Eulerian-sphere development, with Golovina\u2013Yaglom attribution as described by Tsai and West",
+    "classical_fallback": "Robertson\u2013Sanders\u2013Seymour\u2013Thomas, Gonthier\u2013Werner and Chris Emery"
+  },
+  "remaining": [
+    "Universal independent centre/filling supply on original degree-five/six spheres",
+    "A broader intrinsic supplied class beyond previously covered cylinders",
+    "Higher-degree geometric supply and the general planar endpoint"
+  ],
+  "validation": {
+    "fresh_modules": 19,
+    "all_exit_codes_zero": true,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "source_sha256": {
+      "MettapediaFourColor.PermutationCycleTransfer": "9792ca435999109ae87a5241e4cb40a578f5964192e7e4d5def2a2ab5691fa8c",
+      "MettapediaFourColor.TriangularFlipChart": "500aa646950a2a2f0a9a8cd6ecb195568f00e5c6f4ace5125413ced8f9fad8f0",
+      "MettapediaFourColor.TriangularFlipRotation": "e508cba1cf42be627ecfabf1417abab7d14de064197b7c8ef64bbba895caf0dd",
+      "MettapediaFourColor.TriangularFlipNative": "6d1080ecf26e48722cfe829ce82fedee04c610d0f3c4afd7ead7d27b41a6655c",
+      "MettapediaFourColor.TriangularFlipGeometry": "c239f874191c14fafcc56a852d70dd4e842ff812dab60ef4931128ba672cd204",
+      "MettapediaFourColor.TriangularFlipEar": "4dbbc48caa913b3b7ad27f3d027fdcb54bd09c81a7990a7098e0bd0f7576bbc5",
+      "MettapediaFourColor.PolygonHolePeeling": "8102e2409ba08feb379836d02122524b6edb1d50a9d8e7895c4795395d8624ca",
+      "MettapediaFourColor.PolygonHoleFilling": "0881611bc2d8c7f51248c66359b9ed4de90d9a1c5a6305db0b57aa014921ea8a",
+      "MettapediaFourColor.TriangularFlipSeparation": "54602cff024de4e16d4c7feb9e43396b5cf206ba2925136a8e50f5c04926c2cf",
+      "MettapediaFourColor.PolygonHoleSeparation": "ba9d55e99abb392170411421163a24e48b98bba8776a3ad4524aa819ed5ed0e0",
+      "MettapediaFourColor.TriangularFlipRim": "8a99b79a98d6a8b26dd5f9996bd4105ea251d33484a344ed32ed8c1dc8384c8b",
+      "MettapediaFourColor.PolygonHoleBatchProgram": "3b9d39a7c95051d4ba8570a6e4912b25d3ef1e661e5acb665ca2acf62c46c007",
+      "MettapediaFourColor.PolygonHoleBatchBoundary": "afc975e4c91ce759ba86fc8fb976ad94c00c7bd67dcc8580da0a72ad6345826b",
+      "MettapediaFourColor.PolygonHoleBatchOutput": "57dae3ef3e9eea992d2372b8586cd9782ea56c665eb3208dbfd1f09add641f9d",
+      "MettapediaFourColor.PolygonHoleBatchWitness": "a022b9d90e98638fad90b1924cfb0c3dc12073c207a2a722991f76adace720f1",
+      "MettapediaFourColor.HexagonTriangleFilling": "67e98fc6f245dcf1d1323003e3eccd8fdd41b29511dc0f656c1920f343c46f9e",
+      "MettapediaFourColor.HexagonTriangleBatch": "516b18b0c072721a0da5a067209de7c5ab2181ab2209058d603e2768171f3bbc",
+      "MettapediaFourColor.CylinderPolygonReduction": "f38a0969bef17966025624fc6a727774cfab2e0e5b80a18ec04228a3a2cd6365",
+      "MettapediaFourColor.PolygonHoleAudit": "6cfda528596364cd6c5188f02373a707661a95f85ba9fea533800f9aeb4eaf40"
+    },
+    "existing_lane_regression": {
+      "jobs": 11747,
+      "exit_code": 0,
+      "scope": "Existing lane gate; the new leaf modules were independently replayed"
+    }
+  }
+}
