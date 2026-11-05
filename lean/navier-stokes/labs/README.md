@@ -106076,3 +106076,170 @@ PDE transfer remain analytic and self-reviewed, not Lean-certified.
 ```sh
 python3 -O lean/navier-stokes/labs/joint_norm_phase.py
 ```
+
+## Viscous damping with a rotating wave normal
+
+[`viscous_parent_ray.py`](viscous_parent_ray.py) checks a directional wave
+identity, a full affine NS benchmark and an analytic comparison with one
+Euler frequency schedule. The general comparison concerns a ray model;
+it is not a localized nonlinear NS theorem or an original-data payment.
+
+The wave equations reuse the pressure projection in
+[OpenAI's Euler construction](https://cdn.openai.com/pdf/315b36cd-ec98-4023-8342-93345194ece1/euler.pdf),
+equation(2.4). The exact affine-wave setting is classical:
+[Craik--Criminale](https://doi.org/10.1098/rspa.1986.0061).
+The retained viscosity below is physical in the affine benchmark. In a
+general non-affine field, identifying this model with a true packet
+requires estimates on the entire remainder, including transverse
+derivatives. Fixed-viscosity, increasing-frequency accuracy is not assumed.
+
+### The pressure term preserves the rotating transverse geometry
+
+Let M(t) be a real trace-free parent gradient, S=(M+M^T)/2, and
+omega_parent its curl vector. Use a phase normal m and velocity
+polarization v, initially perpendicular, with physical frequency kappa:
+
+```text
+m'=-M^T m,
+v'=-Mv+2m(m.Mv)/|m|^2-d v,
+d=nu kappa^2|m|^2, b=m cross v.
+```
+
+The pressure term is essential: `(m.v)'=-d(m.v)`.
+For transverse data the COMPLETE wave-curl equation is
+
+```text
+b'=Mb+(m.omega_parent)v-d b,
+(|b|^2)'/2=b.Sb-d|b|^2,
+(log|b|)'=bhat.Sbhat-nu kappa^2|m|^2.                (VPR1)
+```
+
+The logarithmic form is used only where b is nonzero; the squared-norm
+identity and its comparison also apply at zero amplitude.
+The parent-vorticity term rotates b without contributing to its magnitude.
+It cannot be dropped from the direction equation; a rigid-rotation fixture
+in the checker detects that error. Both the normal and polarization may
+rotate. VPR1 uses the signed stretching direction, not a presumption that
+the full strain magnitude is dissipative.
+
+If F'=MF,F(0)=Id,m(0) is unit, then m=F^(-T)m(0). Bounds
+`||F||op<=B` and `||S||op<=A` imply
+
+```text
+|m|>=1/B, gamma=nu kappa^2/B^2-A,
+|b(t)|<=exp[-gamma(t-s)]|b(s)|,       if gamma>=0.    (VPR2)
+```
+
+This permits general changing normals. Replacing accumulated damping by
+the initial squared frequency alone is not used.
+
+An additional transverse source f leaves the full comparison
+
+```text
+|b(t)|<=exp[-gamma(t-s)]|b(s)|
+             +integral_s^t exp[-gamma(t-r)]|m(r) cross f(r)|dr. (VPR3)
+```
+
+For a uniform source bound R and gamma>0 its contribution is at most
+`R[1-exp(-gamma(t-s))]/gamma`. Recreating a large final amplitude must
+supply that weighted input or change the parent bounds. Compatible seams
+carry the current m,b and physical frequency; normalizing m while silently
+resetting kappa changes the experiment. The transformation
+`m -> m/c, kappa -> c kappa` preserves both damping and physical wave curl
+`kappa b`. VPR3 does not price the source from the full initial fluid.
+
+### An exact pressure-retaining NS benchmark
+
+For positive shear s,nu,kappa and real eta,zeta put
+
+```text
+D=nu kappa^2(t+s^2 t^3/3), m=(1,-st,0),
+v=exp(-D)[eta(st,1,0)/(1+s^2t^2)+zeta(0,0,1)],
+u=(sy,0,0)+v sin[kappa(x-sty)],
+p=2s eta exp(-D) cos[kappa(x-sty)]/[kappa(1+s^2t^2)^2]. (VPR4)
+```
+
+Direct differentiation gives div u=0 and the FULL nonlinear unforced NS
+equation. Wave self-advection cancels because m.v=0, while interaction
+with the parent and physical pressure remain; the pressure is nonzero for
+eta nonzero. Here
+
+```text
+b=exp(-D)(-zeta st,-zeta,eta),
+(|b|^2)'/2=exp(-2D){zeta^2s^2t
+            -nu kappa^2(1+s^2t^2)[eta^2+zeta^2(1+s^2t^2)]}.
+```
+
+At s=kappa=eta=zeta=t=1 the bracket is47/50 for nu=1/100, but -5
+for nu=1. Positive viscosity alone does not forbid finite growth; the
+damping/parent comparison is a substantive hypothesis.
+
+This affine benchmark has infinite whole-space kinetic energy and is not
+periodic on the ordinary fixed torus. It is NOT an admissible datum for
+the global goal, nor an example of mutually renewing finite-energy parents.
+No localization of it into such a history is claimed.
+
+### Comparing one Euler schedule at fixed positive viscosity
+
+For the hierarchy in equations(5.3)--(5.4) of the cited Euler paper,
+write x=x_(j-1). At late stages its specified scales obey
+
+```text
+log k_j=x/j^2, log ell_j^-1=x/j^(7/2),
+log k_(j-1)=x/(j-1)^4, log h_(j-1)=x/(j-1)^7,
+x_j=j^2 x_(j-1).
+```
+
+Retain its parent gradient bound `A_j<=C_A h_(j-1)` and map bound
+`B_j<=C_B k_(j-1)^b`, where b is one fixed finite nonnegative exponent. The latter
+follows from its(3.16) and Sobolev embedding; a larger fixed exponent
+absorbs the derivative and norm constants. The physical frequency is
+`kappa_j=k_j/ell_j`, not k_j alone. Thus
+
+```text
+log[(nu kappa_j^2/B_j^2)/A_j]
+ >=log[nu/(C_B^2 C_A)]
+    +x[2/j^2+2/j^(7/2)-2b/(j-1)^4-1/(j-1)^7].      (VPR5)
+```
+
+For j>=4 and j^2>=64b the bracket exceeds1/j^2: use j-1>=j/2,
+`32b/j^4<=1/(2j^2)` and `128/j^7<=1/(8j^2)`.
+Moreover `(x_j/(j+1)^2)/(x_(j-1)/j^2)=j^4/(j+1)^2>=2` for j>=3.
+The right side therefore tends to infinity at EVERY fixed nu>0.
+VPR2 eventually damps the homogeneous ray gradient. Higher nonzero angular
+harmonics have the still larger damping factor n^2; the angular L2 norm of
+the principal gradient also decays. Retaining this frequency schedule and
+parent geometry cannot retain the Euler ray-gradient amplification merely
+by adding viscosity to the amplitude equation.
+
+### The full-fluid obligation remains
+
+This conclusion excludes that homogeneous ray transfer, not the Euler
+theorem, all possible wave schedules, or an actual nonlinear NS collapse.
+Localized envelopes, low-frequency leakage, generated means and other
+parents remain outside the homogeneous model. Their terms cannot be
+declared negligible at fixed viscosity without a quantitative estimate.
+
+For two actual NS flows at the same viscosity, w=u-U satisfies exactly
+
+```text
+w_t+U.grad w+w.grad U+grad(p_u-p_U)-nu Delta w=-w.grad w.
+```
+
+If the reference U solves Euler instead, the right side ALSO has
+`nu Delta U`. That defect is not removed by a ray calculation. The
+viscosity used to construct and then limit an Euler correction is likewise
+not a retained positive viscosity for the full physical fluid.
+Any f used in VPR3 must be identified with these actual interactions and
+all approximation defects; it is not an independently assigned force.
+No bound on that complete internally generated input from original data
+is proved. PPC5 and arbitrary-data regularity remain open.
+
+The checker verifies VPR1, the nonzero-pressure full residual in VPR4,
+source composition, frequency normalization and the stage arithmetic.
+General ODE comparison and the schedule argument are analytic, not
+Lean-certified. The localized nonlinear NS transfer remains unproved.
+
+```sh
+python3 -O lean/navier-stokes/labs/viscous_parent_ray.py
+```
