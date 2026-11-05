@@ -13,6 +13,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonRegularResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularOutput
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularSchur
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularKinetic
+import Mettapedia.QuantumTheory.YangMills.WilsonRegularCurrent
 
 /-!
 # Yang-Mills Proof State Regression
@@ -1317,3 +1318,26 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegularKinetic.exists_outputTangent
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegularKinetic.output_curvature_ge_kinetic_winding_tangent
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegularKinetic.output_curvature_ge_curvature_tangent
+
+-- Exact next root law and its flat reference reserve.
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurrent.prior_pos
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurrent.prior_ray
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurrent.kernelRay_decomposition
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurrent.softRay_second
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurrent.kernelRay_second
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurrent.kernelRay_second_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurrent.prior_second_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurrent.logOutput_regular
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurrent.priorRay_regular
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurrent.hamiltonian_second
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurrent.chartDensity_pos
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurrent.hamiltonian_log_density
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurrent.exp_neg_hamiltonian
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurrent.hamiltonian_second_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurrent.hamiltonian_flat_reserve
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurrent.rootWeight_pos
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurrent.normalizer_pos
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurrent.normalizer_chart
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurrent.integral_normalized_chartDensity
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurrent.normalized_log_second
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurrent.normalized_flat_reserve

@@ -174,3 +174,4 @@ import Mettapedia.QuantumTheory.YangMills.WilsonRegularResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularOutput
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularSchur
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularKinetic
+import Mettapedia.QuantumTheory.YangMills.WilsonRegularCurrent
