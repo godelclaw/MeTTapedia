@@ -5741,6 +5741,19 @@ Its counting bilinear form is symmetric and nonnegative at every background.
 Constants precede volume and Gaussian elimination depth. The curved coarse
 Schur reserve, nonlinear contacts, fresh normalized sources and full
 current-Haar reserve remain open.
+[WilsonReferenceInverse.lean](WilsonReferenceInverse.lean) constructs the
+actual positive conditional inverse with weighted bound `686*B_I`, and
+proves the quadratic coercivity bound with the same constant. Writing
+`C_W=wilsonReserve+B^2`, the exact translated source has squared norm at
+most `1536*C_W^2*fieldEnergy`. Its inverse replacement error is at most
+`L*(686*B_I)*1536*C_W^2*theta*fieldEnergy`.
+[WilsonReferenceSchur.lean](WilsonReferenceSchur.lean) identifies the
+attained minimum of the full fine integer quadratic plus four times the
+actual block mismatch with lifted energy minus the source paired with the
+conditional inverse. The minimizer lies in the three physical SU(2) tangent
+directions when the coarse field does. The cost is twice the quadratic
+Wilson action. These exact reference identities do not pay the complete
+curved coarse comparison or the nonlinear contact-minus-variance reserve.
 [WilsonOrderedLie.lean](WilsonOrderedLie.lean) provides true ordered unit
 left-link derivatives of quaternion words. Its exact insertion rule keeps
 inverse factors, repeated links and every noncommutative contact.
