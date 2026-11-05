@@ -3323,6 +3323,33 @@ arbitrary, `mass(b_u-b_t)<=1536/lambda^2*(u-t)^2*card(T)`.
 Minima exist and need not be interior. Constants precede volume, retained
 fields and source sets; the initial physical source value is not discarded.
 
+[WilsonIntegerComplement.lean](WilsonIntegerComplement.lean) retains the
+positive complementary Fourier factor on full integer paths. Its four
+principal filters sum to `(1024-wilsonReserve)I`, including all torus windings. If
+`rho=factorDecayRate/16` and `B=coefficientBudget`, the actual integer
+quadratic reference is bounded by
+`(1024+24*theta*B^2/rho^2)*fieldEnergy`. For
+`theta<=rho^2/(24*B^2)` the coefficient is 1025, uniformly in reference
+index and volume, with no minimum-side or trivial-holonomy assumption.
+
+[WilsonComplementaryReserve.lean](WilsonComplementaryReserve.lean) uses this
+comparison in the actual next conditional law: `q_plus=1/(4460594*1025)` and
+`lambda_plus=q_plus*kineticRate(4)/2`. Its window is the minimum of the preceding
+curved window and the complementary window. All inherited Chart,
+reference-lift, exterior, thermal and kernel-strength hypotheses remain;
+the Hessian reserve is `beta*lambda_plus/2` for the specified first regular prior.
+
+[WilsonCurrentReferenceSources.lean](WilsonCurrentReferenceSources.lean)
+proves `lambda_plus>=4e-16` and the unchanged frozen source debit
+`sigma_E*referenceHessianBudget<=2e-17<=lambda_plus/16`. With
+`qs=lambda_plus/(4*sourceCountingBudget)`, the actual normalized product-ball
+law satisfies
+`E exp(sigma_E*beta*E_T) <= exp(sigma_E*exp(2*sigma_E/qs)*(6*card(T)/qs+beta*norm(E C_T)^2/2))`.
+The radius obeys `0<r` and `2*r<=p/sqrt(beta)`, and the source reference
+index is arbitrary. This index does not count nonlinear iterations.
+The nonzero curvature mean, local full-Haar normalization and connected
+bad interfaces remain unpaid; no source bound is transported through kernels.
+
 [WilsonCurrentSpatial.lean](WilsonCurrentSpatial.lean) assembles the actual
 next conditional Hessian: exact root insertion of the generated prior,
 normalized averaged kernel and logarithmic Haar correction. Let
