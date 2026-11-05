@@ -3546,6 +3546,28 @@ The ordered-plaquette dictionary and actual normalized expectation are
 proved explicitly. This original single-star result does not supply the
 coupled generated-prior description or connected-region normalizers.
 
+[WilsonStarInteraction.lean](WilsonStarInteraction.lean) extracts the pair
+interaction of that same full-Haar integral. For `m>0`,
+`r=norm(sum q_i)/m`, `delta=1-r`, and
+`P=sum_ij potential(q_j*q_i^{-1})/(2m)=m*(1-r^2)/2`, its actual generated
+log weight is `G=-log(Z_q/Z_flat)`. The coefficient
+`beta_eff=beta*radialMean(beta*m,1)` satisfies `0<=beta_eff<=beta`,
+`beta_eff>=beta-8/m` for `beta>=0`, and, for `beta>0`,
+`abs(beta_eff-beta+3/(2m))<=64/(beta*m^2)`.
+
+`extracted_remainder` gives
+`abs(G-beta_eff*P)<=(beta*m/2+208)*delta^2` for `beta>=0`, `r>=1/2`.
+If a common filling has every incident potential at most `p^2/(2*beta)`,
+with `beta>0` and `p^2<=beta`, `extracted_remainder_thermal` bounds this by
+`m*p^4/(8*beta)+52*p^4/beta^2`. The exact flat normalization and
+common-endpoint gauge invariance are proved. One tilted staple
+`axis_0(pi/3)` among six has `P=5/12` and positive interaction for
+`beta>8/3`. This is a finite-star example, without a lattice-realization
+claim. The six-staple coefficient differs from `beta-1/4` by at most
+`16/(9*beta)`; it is not identified with the averaged-block running coupling.
+These are value bounds, not spatial derivative bounds. Coupled generated
+normalizers and comparison with the kinetic/winding reference remain open.
+
 [WilsonReferenceInterfaces.lean](WilsonReferenceInterfaces.lean) controls
 selected-reference sources across a region on the complete SU(2) field
 space. Let `delta=factorDecayRate`, `D_1=pairResponseBudget 1`, and
