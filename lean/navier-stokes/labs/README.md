@@ -107418,3 +107418,100 @@ not a new arbitrary-data gain or the signed pressure payment PPC5.
 ```sh
 python3 -O lean/navier-stokes/labs/euler_phase_diffusion.py
 ```
+
+## A whole instantaneous quartic speed-pressure class fails monotonicity
+
+[`quartic_pressure_class.py`](quartic_pressure_class.py) tests a
+finite-dimensional class rather than one fitted correction. On the
+normalized `2pi` torus, let `p=p_u` be the actual canonical mean-zero
+pressure and set
+
+```text
+F=<|u|^4>, M=<p|u|^2>, V=<p^2>,
+J_c=c_1 F+c_2 M+c_3 V.                                 (QPC1)
+```
+
+Fix any positive viscosity. No nonzero real coefficient vector `c`,
+fixed across initial data and amplitudes, makes QPC1 nonincreasing on
+EVERY smooth real mean-zero unforced NS history. This also applies
+when `c` depends on that fixed viscosity or on the domain. It does not
+cover coefficients chosen separately from each complete initial datum,
+nonlinear functions of these observations, or a history-dependent reserve.
+
+### Three full physical production vectors
+
+Write `N(u)=-Pi[(u.grad)u]`, retaining the entire Leray projection. Use
+the real mean-zero divergence-free cyclic fields
+
+```text
+U=(sin y,sin z,sin x),
+T=(sin y,2sin(2z),3sin x),
+u_1=U+N(U)/4, u_2=T+N(T)/4, u_3=U+N(U)/2.             (QPC2)
+```
+
+The seed pressures are zero; each modified datum has its own complete
+canonical pressure. Let `q_i` be the derivative of `(F,M,V)` in the
+FULL Euler direction `N(u_i)`, and `h_i` its derivative in direction
+`Delta u_i`. Exact integration gives
+
+| Datum | Euler: F | Euler: M | Euler: V | Heat: F | Heat: M | Heat: V |
+|---|---:|---:|---:|---:|---:|---:|
+| u_1 | -1/64 | 9/2560 | 47/192 | -23847/2048 | 0 | -577/3072 |
+| u_2 | -1213/256 | 617/8704 | 619105/82944 | -2746861/2048 | 0 | -8045/576 |
+| u_3 | -1/8 | 9/320 | 11/24 | -1959/128 | 0 | -145/192 |
+
+The determinant of the three Euler rows is
+
+```text
+det(q_1,q_2,q_3)=-519747/22282240 != 0.                (QPC3)
+```
+
+The calculation differentiates the full pressure Poisson equation:
+`Dp_u[v]=T(u tensor v+v tensor u)`, where
+`T=(-Delta)^(-1) div div`. Both pressure legs and all convolution outputs
+remain. A separate symbolic Fourier engine reproduces the three Euler
+rows. The checker also computes the full viscous rows, kinetic-energy
+cancellation, and the following amplitude and sign laws directly.
+
+### Transfer to actual positive-viscosity histories
+
+For every nonzero `c`, QPC3 gives an index `i` with `b=|c.q_i|>0`.
+Choose `sigma` in `{-1,1}` so that `sigma c.q_i=b`, and put
+`d=c.h_i`. Pressure is even under `u->-u`; Euler production is odd,
+whereas viscous production is even. For the actual NS solution from
+the finite smooth datum `u_0=lambda sigma u_i`,
+
+```text
+J_c'(0)=lambda^4(lambda b+nu d).
+lambda=nu(1+|d|/b) gives J_c'(0)>=nu lambda^4 b>0.      (QPC4)
+```
+
+Local smooth NS existence and continuity then give `J_c(t)>J_c(0)`
+throughout some positive interval. This is an actual PDE argument,
+not an invariant Fourier truncation. Its interval may depend on the
+datum and viscosity. Kinetic energy still strictly decreases.
+
+For example the positive completion
+`J=F+3M+3V=F/4+3<(p+|u|^2/2)^2>` is coercive, but on the first
+datum its full derivative after amplitude scaling is
+`lambda^4[1867lambda/2560-25001nu/2048]`, positive at `lambda=32nu`.
+Positivity of a stock is therefore distinct from its ability to pay
+the nonlinear pressure work.
+
+QPC4 rejects automatic monotone initial-value payment for the entire
+FIXED class QPC1. It does not refute any finite full-original-data
+allowance or the arbitrary-data regularity conjecture. These are
+prepared full-velocity data, not an attained large-amplification
+generated-remainder history in PPC5. With evolving coefficients, the
+additional term `c'(t).(F,M,V)` must be priced; this test supplies no
+such price. The general signed pressure history remains open.
+
+The finite algebra is exact; the local PDE transfer is analytic, not
+newly Lean-certified. No claim of a literature classification of all
+Euler invariants or of all quartic functionals is used. This bounded
+class test is complete; further fixed-coefficient tuning within QPC1
+cannot provide the universal monotone cap.
+
+```sh
+python3 -O lean/navier-stokes/labs/quartic_pressure_class.py
+```
