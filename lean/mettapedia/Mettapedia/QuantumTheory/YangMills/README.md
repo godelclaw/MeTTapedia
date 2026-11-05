@@ -3427,6 +3427,26 @@ Primitive first-integral agreement retains its half-cutoff hypotheses.
 The exact minimum-shift entropy, classical cost, full-Haar interfaces and
 arbitrary-history preservation remain open.
 
+[WilsonCurrentScore.lean](WilsonCurrentScore.lean) uses the same fixed chart,
+actual generated prior and frozen reference-source interval. For the
+explicit constants `Cscore=6*W/r0` and `Cinv=16*sqrt(W)/lambda`,
+`normalized_score_le` bounds `abs(E DH_t[C])` by `Cscore*sum_i norm(C_i)`,
+including the finite chart boundary. `source_local_inverse` solves
+`D2H_t(B)[v,z]=beta*inner(u,z_o)` for any chart point `B` and `norm(u)<=1`.
+It proves `norm(v_i)<=16/lambda*exp(-rho*distance(o,i))` and
+`sum_i norm(v_i)<=Cinv`, with constants before coupling, volume,
+background and source data. This is a deterministic Hessian inverse,
+not a Gibbs covariance operator.
+
+At a stationary center `b`, `mean_bias_with_remainder` proves
+`abs(E inner(u,X_o-b_o)) <= (Cscore*Cinv+E abs(Q))/beta`, where
+`Q=DH_t(X)[v]-DH_t(b)[v]-D2H_t(b)[X-b,v]` is the exact score Taylor
+remainder. Its expectation is not bounded here. The earlier restricted
+integral and its boundary must remain in any such estimate. A uniform
+`O(1/beta)` mean bias would suffice for one local entropy argument;
+direct partition comparisons remain another possible route. Full-Haar
+interface payment and arbitrary-history preservation remain open.
+
 [WilsonCurrentSpatial.lean](WilsonCurrentSpatial.lean) assembles the actual
 next conditional Hessian: exact root insertion of the generated prior,
 normalized averaged kernel and logarithmic Haar correction. Let
