@@ -646,6 +646,15 @@ The full pressure and actual local viscous equation are retained; this
 is an analytic source law and counterexample, not an arbitrary-history
 bound or new Lean certification.
 
+The [profile-parent calculation](labs/README.md#shared-profiles-force-transverse-acceleration-unequal-scales-defeat-a-universal-price)
+extends the source mechanism to every shared smooth cyclic profile, using
+a published double-well interpolation inequality. It retains complete
+pressure and an actual viscous second-jet observation rather than selecting
+one output shell. Different parent profiles and widely separated scales
+defeat any universal extension, despite comparable parent energies.
+This distinguishes transport of a fast pattern from a quantitative price
+for dangerous stretching. No arbitrary-history payment is obtained.
+
 The [generated-covariance test](labs/README.md#actual-parent-creation-can-reinforce-the-complete-fine-return)
 rules out a free signed cancellation at the first parent return. A single
 initial heat shell has zero covariance force at every heat age, but actual

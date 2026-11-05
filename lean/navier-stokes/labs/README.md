@@ -105014,3 +105014,184 @@ R3/T3 continuation bound remains open; this explicit reached test is on T3.
 ```sh
 python3 lean/navier-stokes/labs/passive_pressure_heat_return.py
 ```
+
+## Shared profiles force transverse acceleration; unequal scales defeat a universal price
+
+`profile_parent_bending.py` tests a physical ingredient that a renewal
+argument might use: strong nonlinear interaction should force departure
+from the directions already carrying it. There is a uniform analytic law
+for an unbounded shared-profile family. A fully coupled, different-scale
+family disproves the unrestricted version. Neither law turns acceleration
+into energy spent or pays the signed stretching history in PPC5.
+
+### Complete physical acceleration
+
+Let f,g,h be real smooth mean-zero periodic profiles and take the actual
+initial velocity
+
+```text
+U=(f(y),g(z),h(x)), V=N(U), C=DN(U)[V],
+N(U)=-Pi[(U.grad)U].
+```
+
+The original pressure is zero, but its derivative need not be. Write
+`m_f=<f^2>`, `d_f=<(f')^2>`, `k_f=<(f'')^2>` and
+`v_f=<(f^2-m_f)^2>`, with analogous quantities for g,h. Averages and
+L2 norms are normalized. The complete pressure-projected acceleration is
+
+```text
+C=L+A+Pi B,
+L=(m_g f''(y), m_h g''(z), m_f h''(x)),
+A=((g(z)^2-m_g)f''(y),
+   (h(x)^2-m_h)g''(z),
+   (f(y)^2-m_f)h''(x)),
+B=2(h(x)f'(y)g'(z),
+    f(y)g'(z)h'(x),
+    g(z)h'(x)f'(y)).                               (PB1)
+```
+
+Let P_ax keep every frequency on a coordinate axis. Then
+
+```text
+C_perp=(Id-P_ax)C=A+Pi B,
+<A,Pi B>=0,
+||C_perp||2^2=v_g k_f+v_h k_g+v_f k_h+||Pi B||2^2,
+E=||U||2^2=m_f+m_g+m_h,
+||V||2^2=m_g d_f+m_h d_g+m_f d_h.                 (PB2)
+```
+
+A is solenoidal and supported on coordinate planes away from the axes.
+B has all three frequency coordinates nonzero; the Leray projection
+retains that support. These observations prove the stated orthogonality
+and preserve the entire derivative pressure.
+
+There are also exact cancellations
+
+```text
+<C_perp,U>=<C_perp,V>=0,
+<C_perp,Delta V+DN(U)[Delta U]>=0.                 (PB3)
+```
+
+For example, the last planar pairing contains `<f'' f'>` or
+`<f'' f'''>`, both zero by periodic integration by parts. On an actual
+smooth positive-viscosity NS solution from U,
+
+```text
+u_t(0)=nu Delta U+V,
+u_tt(0)=nu^2 Delta^2 U+nu(Delta V+DN(U)[Delta U])+C.
+```
+
+Therefore, if C_perp is nonzero, its rank-one L2 projection satisfies
+
+```text
+P_Cperp u(t)=t^2 C_perp/2+O(t^3).                  (PB4)
+```
+
+This is an actual local PDE observation, with every viscous term retained.
+It is a new direction in velocity state space, not necessarily a new
+Fourier frequency: broad profiles can already share receiving modes.
+
+### A uniform law for every shared smooth profile
+
+Now set f=g=h=H, with H any nonzero real smooth mean-zero periodic
+profile. No harmonic cutoff, phase convention or amplitude smallness is
+imposed. A periodic double-well interpolation inequality of
+[Cicalese--Spadaro--Zeppieri, Sections 5--6](https://cvgmt.sns.it/media/doc/paper/47/Cic-Spa-Zep.pdf)
+applies with `W(v)=(v^2-1)^2/2` and the conservative coefficient
+`kappa=1/16`. Normalize `v=H/sqrt(m)`, where `m=<H^2>`, and optimize
+the interpolation length. This yields
+
+```text
+v_H k_H >= (1/512) m d_H^2.                       (PB5)
+```
+
+Explicitly, the length-dependent right side is
+`v_H/(2 m^2 ell^2)+ell^2 k_H/m`; its minimum is
+`sqrt(2 v_H k_H/m^3)`. Squaring the interpolation inequality gives PB5.
+This is reuse of the published analytic inequality, not a new sharp
+constant or a newly certified Lean import.
+
+PB2 and E=3m, `||V||2^2=3m d_H` give the uniform source law
+
+```text
+E ||C_perp||2^2 >= ||N(U)||2^4/512.                (PB6)
+```
+
+The actual projection in PB4 consequently has
+`lim_(t down0) t^-4 ||P_Cperp u(t)||2^2 >= ||N(U)||2^4/(2048 E)`.
+The constant is independent of the number of harmonics, their phases,
+frequency and amplitude. The local Taylor interval is not asserted
+uniform over unbounded profile derivatives. The earlier shared-third-
+harmonic example can cancel every chosen shell-5 output; it cannot
+cancel this complete transverse acceleration. No favorable sign of
+stretching or repeated-return payment follows.
+
+### A fully coupled counterexample to an unrestricted lower bound
+
+The same bound with ANY universal positive constant fails when the three
+profiles differ, even with comparable parent energies. Define, for odd M,
+
+```text
+g_M(z)=sum_(1<=k<=M,k odd) [1-k/(M+1)] sin(kz)/k,
+n=M^2,
+U_M=(cos(n y),g_M(z),cos x).                       (PB7)
+```
+
+These are smooth, real, genuinely 3D, mean-zero, solenoidal finite Fourier
+data. All three velocity energies stay comparable as M grows. They are
+not obtained by making one parent's amplitude tend to zero.
+
+Put m=<g_M^2>, d=<(g_M')^2>, k=<(g_M'')^2>, v=Var(g_M^2). From PB2
+and Leray L2 contraction,
+
+```text
+E=1+m, ||N(U_M)||2^2=m n^2/2+d/2+1/4,
+||C_perp||2^2
+ <=v n^4/2+k/8+1/16+n^2(d+m)+d.                 (PB8)
+```
+
+g_M is the Fejer average of `(pi/4)sign(sin z)`. Its uniform bound and
+L2 convergence imply L4 convergence, so `m->pi^2/16` and `v->0`.
+The explicit coefficients give `d=O(M)` and `k=O(M^3)`. With n=M^2,
+PB8 proves
+
+```text
+E ||C_perp||2^2 / ||N(U_M)||2^4 ->0.               (PB9)
+```
+
+Thus even counting the COMPLETE transverse acceleration does not supply
+an all-profile fractional price. The fast first component is mainly
+transported by a parent with nearly constant squared speed. This is
+why raw nonlinear-source strength cannot be substituted for dangerous
+material stretching. Full finite Fourier checks at M=3,7,15 agree with
+PB8; its exact upper bounds at M=31,63,127 are approximately
+0.12856, 0.06759, 0.03506. These displayed decimals are not the proof
+of the limiting statement.
+
+### Scope for the history problem
+
+PB6 supplies a uniform shared-profile source mechanism, while PB9 gives
+the precise obstruction to treating it as a universal branch price.
+Neither yields a viscous fee for a branch event. The earlier high-Reynolds
+actual-history test already excludes a uniform fractional energy fee.
+No fixed original datum with infinitely many renewals is constructed.
+Different U_M have different initial derivative resources.
+
+The off-axis projection and the rank-one observation are exactly defined,
+but they do not turn their source norms into a continuation criterion.
+The generated general fluid also need not retain the shared-profile form.
+Any use in PPC5 must preserve those changes and control actual signed
+stretching, after accounting for transport. No new history reserve or
+uniform arbitrary-data estimate is adopted from this calculation.
+
+The profile identities, interpolation consequence, Fejer limit and local
+PDE transfer are analytic and self-reviewed. The checker verifies complete
+pressure outputs, norm identities, viscous jets, interpolation scaling and
+the finite adversarial bounds exactly. It does not certify the published
+interpolation theorem in Lean. No new declarations, axioms or independent
+PDE review are claimed. Unconditional real unforced R3/T3 regularity
+remains open; these explicit local examples are periodic.
+
+```sh
+python3 lean/navier-stokes/labs/profile_parent_bending.py
+```
