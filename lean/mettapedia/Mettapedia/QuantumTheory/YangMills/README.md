@@ -3178,8 +3178,9 @@ With the preceding threshold and all inherited Chart hypotheses,
 `Schur(V0,v)-(epsilon*beta+224*p^2)*sum norm(A_l)^2` as a lower bound.
 The reference uses `v`, not `A`. Only the acceleration contact gains the
 `p^2` bound; the Schur discrepancy is unchanged. This is the prior Hessian;
-next-kernel/Haar terms, current kinetic comparison, fresh normalized local
-sources and connected full-Haar interfaces still require proof.
+the next-kernel/Haar terms are included below.
+Current nonlinear kinetic comparison, fresh normalized local sources and
+connected full-Haar interfaces remain open.
 
 [WilsonRegularCurrent.lean](WilsonRegularCurrent.lean) identifies the next
 root law using that actual regular output as its prior. Its positive
@@ -3203,13 +3204,38 @@ second derivative of -log(normalized chart density)(t*X) at t=0
   >= (2*gamma*beta+2/3)*coordinateMass X.
 ```
 
-This is at the aligned reference, not a bound throughout the next chart.
+[WilsonCurrentChart.lean](WilsonCurrentChart.lean) extends the reserve
+throughout the next regular logarithmic chart with the same prior. For
+`p>=0`, `epsilon>0`, let `C0=4194304+64*exp(2)` and
+
+```
+chartThreshold(p,epsilon) = max(fixedChartThreshold(p,epsilon/2),
+  (66*p)^2, (4*14155776*p/epsilon)^2, 4*(224*p^2+C0)/epsilon).
+```
+
+At beta above this floor and `4<=delta<=8`, if cutoff, twice the first
+radius, exterior and next logs are at most `p/sqrt(beta)`, the genuine
+normalized Hessian is at least
+`Schur(V0,velocity)+delta*beta*norm(Q_V A)^2-epsilon*beta*mass(A)`.
+All inherited Chart premises and primitive half-cutoff conditions remain.
+The kernel normalizer and Haar Jacobian are exact.
+
+`generatedQuadratic_chart_change` bounds the velocity correction by
+`32*r*mass(A)`. The curved theorem keeps the covariant row minimum and
+the debit `beta*(epsilon+32*p/sqrt(beta)+curvatureDebit(R.p/sqrt(beta)))`;
+the inherited curvature parameter `R.p` is independent of `p`.
+For flat retained fields and
+`beta>=max(chartThreshold(p,gamma),(32*p/gamma)^2)`,
+`normalized_flat_chart_reserve` gives `2*gamma*beta*mass(A)` at every
+stated next logarithm and in every tangent direction, uniformly in volume
+and flat holonomy.
+
 The first prior remains regular-conditioned and need not be gauge
 invariant. The root-Haar identity with fixed tree variables is not a
-full-torus gauge reduction. Curved comparison, covariant chart assembly,
-selected-current marginalization and connected bad/interface payments
-remain open. Fresh sourced means/minima and modified partition ratios
-are also required; no repeated-scale reserve is concluded.
+full-torus gauge reduction. Curved conditional coercivity, covariant chart
+assembly, selected-current marginalization, fresh sourced means/minima
+and connected bad/interface payments remain open. No repeated-scale
+reserve or additive coupling shift is concluded.
 
 [WilsonStarActivity.lean](WilsonStarActivity.lean) proves a fresh source and
 boundary-response estimate for any nonempty finite collection of original
