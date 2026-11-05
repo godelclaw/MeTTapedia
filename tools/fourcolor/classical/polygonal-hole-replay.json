@@ -107,5 +107,51 @@
     "endpoint_only_transport": false,
     "Lean_certificate": false,
     "scope": "All pentagonal/hexagonal fillings in this path closed neighbourhood; joint cross-path choices remain possible"
+  },
+  "five_column_tracks": [
+    {
+      "parameter": 0,
+      "height": 3,
+      "selected_vertices": 4,
+      "selected_degrees": {
+        "5": 2,
+        "6": 2
+      },
+      "output_vertices": 13,
+      "actual_darts_removed": 24,
+      "native_output_sphere": true,
+      "complete_colouring_reconstructed": true,
+      "uniform_theorem": "FourColor.FiveCylinder.exact_reduction"
+    },
+    {
+      "parameter": 4,
+      "height": 11,
+      "selected_vertices": 12,
+      "selected_degrees": {
+        "5": 2,
+        "6": 10
+      },
+      "output_vertices": 45,
+      "actual_darts_removed": 72,
+      "native_output_sphere": true,
+      "complete_colouring_reconstructed": true,
+      "uniform_theorem": "FourColor.FiveCylinder.exact_reduction"
+    }
+  ],
+  "exterior_phase_obstruction": {
+    "input_vertices": 252,
+    "minimum_forest_edges": 30,
+    "allowed_centres": 120,
+    "untouched_vertices": 132,
+    "equality_steps": 12,
+    "contradicted_edge": [
+      11,
+      12
+    ],
+    "all_fillings_in_region_excluded": true,
+    "Lean_principle": "FourColor.TriangleColourPropagation.excludes_cancellation",
+    "physical_embedding": "Exact Python native sphere and triangle replay",
+    "scope": "Closed one-neighbourhood of this displayed minimum forest",
+    "other_forests_or_unrestricted_centres": "not refuted"
   }
 }

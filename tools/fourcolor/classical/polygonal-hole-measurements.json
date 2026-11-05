@@ -1,5 +1,5 @@
 {
-  "scope": "Structural native polygonal filling, joint reconstruction and a two-pole cylinder consumer",
+  "scope": "Structural native polygonal filling, joint reconstruction, five/six-column cylinder supply and a preserved-exterior obstruction",
   "status": "Lean constructive operation and cylinder supplier; universal original-map parity selection remains open",
   "baseline": {
     "coverage_entries": 633,
@@ -9,8 +9,8 @@
   },
   "audit": {
     "module": "MettapediaFourColor.PolygonHoleAudit",
-    "roots": 30,
-    "reachable_declarations": 11200,
+    "roots": 47,
+    "reachable_declarations": 11763,
     "allowed_axioms": [
       "propext",
       "Classical.choice",
@@ -29,7 +29,8 @@
     "joint_operation": "Any finite independent family of such centres admits sequential native fillings, one shared reconstruction and exact six-times-centre-count dart decrease",
     "parity_selection": "The joint cancellation equation is an explicit open supply obligation, not proved by the generic operation",
     "unbounded_consumer": "Every six-column capped cylinder of arbitrary height: two central-triangle hexagon fillings, twelve fewer darts, complete reconstruction",
-    "coverage_credit": "The cylinder class was already covered by four fan fillings. The new two-hole operation does not earn a new universal coverage claim."
+    "coverage_credit": "The new five-column odd-row family has odd order 10*n+17 and is not isomorphic to any capped antiprism or six-column cylinder. The six-column two-hole improvement covers an existing class. No classical certificate removal is credited.",
+    "new_unbounded_consumer": "Every five-column capped cylinder with 2*n+3 rows, n >= 0: geometry selects 2*n+4 independent pentagonal/hexagonal fan holes; exact dart decrease 12*n+24; complete colouring reconstructs"
   },
   "finite_checks": {
     "replay": "check_polygonal_hole_geometry.py",
@@ -38,9 +39,11 @@
     "positive": "Fixed 42-vertex input admits nine joint hexagon fillings, 33 retained vertices and 54 fewer darts",
     "negative": [
       "The displayed minimum forest on the 92-vertex sphere cannot supply fillings using only its vertices",
-      "The saved length-two path on the 42-vertex sphere cannot transport its two endpoints within its own closed neighbourhood, even allowing pentagonal and hexagonal fillings"
+      "The saved length-two path on the 42-vertex sphere cannot transport its two endpoints within its own closed neighbourhood, even allowing pentagonal and hexagonal fillings",
+      "A 252-vertex sphere has a twelve-step shared-triangle equality obstruction entirely outside the closed one-neighbourhood of its displayed minimum forest. Every polygon filling supported there fails to produce an Eulerian output."
     ],
-    "not_refuted": "Off-forest centres and genuinely joint cross-path selection"
+    "not_refuted": "Different forests, wider jointly chosen regions, or unrestricted independent centres",
+    "physical_obstruction": "polygonal-exterior-obstruction.json; native sphere and exact triangle occurrences checked in Python; universal propagation/exclusion principle proved in Lean"
   },
   "attribution": {
     "Eulerian_colouring": "Existing constructive Eulerian-sphere development, with Golovina\u2013Yaglom attribution as described by Tsai and West",
@@ -48,11 +51,11 @@
   },
   "remaining": [
     "Universal independent centre/filling supply on original degree-five/six spheres",
-    "A broader intrinsic supplied class beyond previously covered cylinders",
+    "A geometric mechanism retaining exterior three-colour compatibility across distinct forest paths",
     "Higher-degree geometric supply and the general planar endpoint"
   ],
   "validation": {
-    "fresh_modules": 19,
+    "fresh_modules": 26,
     "all_exit_codes_zero": true,
     "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
     "source_sha256": {
@@ -74,7 +77,14 @@
       "MettapediaFourColor.HexagonTriangleFilling": "67e98fc6f245dcf1d1323003e3eccd8fdd41b29511dc0f656c1920f343c46f9e",
       "MettapediaFourColor.HexagonTriangleBatch": "516b18b0c072721a0da5a067209de7c5ab2181ab2209058d603e2768171f3bbc",
       "MettapediaFourColor.CylinderPolygonReduction": "f38a0969bef17966025624fc6a727774cfab2e0e5b80a18ec04228a3a2cd6365",
-      "MettapediaFourColor.PolygonHoleAudit": "6cfda528596364cd6c5188f02373a707661a95f85ba9fea533800f9aeb4eaf40"
+      "MettapediaFourColor.PolygonHoleAudit": "95d34e11a29cd29cef7d109523a2911d18f03b65c7f27b3b593a16cce8acc505",
+      "MettapediaFourColor.CylinderTransportSites": "d94b37d44b046542b732a436fad5555dcfbbee82c562568facba03a60bc9b804",
+      "MettapediaFourColor.FiveCylinderGeometry": "ace32c43c7fd9c0753aab71d1b81fbb5dc36298942a081dc26ae7b2679c4d17d",
+      "MettapediaFourColor.FiveCylinderTransport": "30b728451bcee5e04e4d5e3fb6973881466eae7cbd983f15b2118a3fe06747ca",
+      "MettapediaFourColor.FiveCylinderSeparation": "311525313c5bf978ca6e468bd9500051ce6dd8c50444126b7770399c9dd51fc3",
+      "MettapediaFourColor.FiveCylinderCancellation": "d43c76f04aed58c35bea1d7cd1f04904820f67955169ecb0837330365bc6bc3c",
+      "MettapediaFourColor.FiveCylinderReduction": "bdbfbbd8e0c68061867fd904e337bbc2d93b7cb85bf963219ca9b6c68daedc07",
+      "MettapediaFourColor.TriangleColourPropagation": "121c1ba7762d1538a7e499e0ff0c1be2549a42c006705d903db34a3fcacb8b1c"
     },
     "existing_lane_regression": {
       "jobs": 11747,

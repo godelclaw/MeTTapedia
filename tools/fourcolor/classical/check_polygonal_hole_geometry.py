@@ -14,7 +14,8 @@ from functools import lru_cache
 from itertools import combinations, product
 from pathlib import Path
 
-from check_supplied_fan_geometry import capped_antiprism, refine, native, old_edge, three_colour
+from check_supplied_fan_geometry import (capped_antiprism, capped_cylinder, refine, native,
+                                        old_edge, three_colour, verify_roots)
 from check_native_parity_routes import paths_and_frames
 
 
@@ -157,6 +158,56 @@ def individual_path_obstruction():
                 scope='All pentagonal/hexagonal fillings in this path closed neighbourhood; joint cross-path choices remain possible')
 
 
+def exterior_phase_obstruction():
+    """Twelve exact shared-triangle implications contradict an actual edge."""
+    data = json.loads(Path(__file__).with_name('polygonal-exterior-obstruction.json').read_text())
+    vertices, faces, _ = refine(*capped_antiprism(5), data['frequency'])
+    M = native(vertices, faces)
+    paths, _, optimum, _ = paths_and_frames(vertices, faces)
+    assert paths == data['forest_paths'] and optimum == data['minimum'] == 30
+    forest = {v for path in paths for v in path}
+    allowed = forest | {w for v in forest for w in M['graph'][v]}
+    outside = set(vertices) - allowed
+    triangle_set = {frozenset(t) for t in faces}
+    witness = data['witness']
+    chain = witness['equality_path']
+    assert [chain[0], chain[-1]] == witness['edge']
+    assert M['graph'].has_edge(*witness['edge'])
+    assert len(witness['shared_edges'])+1 == len(chain)
+    for (x, y), (a, b) in zip(zip(chain, chain[1:]), witness['shared_edges']):
+        assert {x, y, a, b} <= outside
+        assert len({x, y, a, b}) == 4
+        assert frozenset((x, a, b)) in triangle_set
+        assert frozenset((y, a, b)) in triangle_set
+    return dict(input_vertices=len(vertices), minimum_forest_edges=optimum,
+                allowed_centres=len(allowed), untouched_vertices=len(outside),
+                equality_steps=len(chain)-1, contradicted_edge=witness['edge'],
+                all_fillings_in_region_excluded=True,
+                Lean_principle='FourColor.TriangleColourPropagation.excludes_cancellation',
+                physical_embedding='Exact Python native sphere and triangle replay',
+                scope='Closed one-neighbourhood of this displayed minimum forest',
+                other_forests_or_unrestricted_centres='not refuted')
+
+
+def five_column_tracks(n):
+    """Replay the uniform two-track choice, at height 2*n+3."""
+    height = 2*n+3
+    M = native(*capped_cylinder(5, height))
+    vertex = lambda r, i: 2+5*r+i % 5
+    steps = n+1
+    roots = {0: vertex(0, 3), vertex(height-1, 3-steps): 1}
+    for j in range(steps):
+        row, phase = 2*j+1, -j
+        roots[vertex(row, phase-1)] = vertex(row, phase)
+        roots[vertex(row, phase+1)] = vertex(row, phase)
+    result = verify_roots(M, roots)
+    assert len(M['vertices']) == 10*n+17
+    assert result['selected_vertices'] == 2*n+4
+    assert result['actual_darts_removed'] == 12*n+24
+    return dict(parameter=n, height=height, **result,
+                uniform_theorem='FourColor.FiveCylinder.exact_reduction')
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--output', type=Path)
@@ -165,7 +216,9 @@ def main():
     assert len(triangulations(tuple(range(6)))) == 14
     receipt = dict(nine_hole_witness=nine_hole_witness(),
                    forest_only_obstruction=forest_only_obstruction(),
-                   individual_path_obstruction=individual_path_obstruction())
+                   individual_path_obstruction=individual_path_obstruction(),
+                   five_column_tracks=[five_column_tracks(n) for n in (0, 4)],
+                   exterior_phase_obstruction=exterior_phase_obstruction())
     text = json.dumps(receipt, indent=2) + '\n'
     if args.output:
         args.output.write_text(text)

@@ -1,4 +1,6 @@
 import MettapediaFourColor.CylinderPolygonReduction
+import MettapediaFourColor.FiveCylinderReduction
+import MettapediaFourColor.TriangleColourPropagation
 import Lean.Util.CollectAxioms
 
 open Lean Elab Command
@@ -34,7 +36,24 @@ run_cmd do
     ``FourColor.HexagonTriangleBatch.program_exists,
     ``FourColor.CylinderPolygonReduction.supplied_program,
     ``FourColor.CylinderPolygonReduction.exact_reduction,
-    ``FourColor.CylinderPolygonReduction.unbounded_supplied_reduction]
+    ``FourColor.CylinderPolygonReduction.unbounded_supplied_reduction,
+    ``FourColor.CylinderDarts.innerSite_forward,
+    ``FourColor.CylinderDarts.innerSite_backward,
+    ``FourColor.CylinderDarts.row_adjacent_cases,
+    ``FourColor.FiveCylinder.transport_contribution,
+    ``FourColor.FiveCylinder.transport_parity,
+    ``FourColor.FiveCylinder.independent,
+    ``FourColor.FiveCylinder.cancel,
+    ``FourColor.FiveCylinder.supplied_output,
+    ``FourColor.FiveCylinder.exact_reduction,
+    ``FourColor.FiveCylinder.unbounded_original_supply,
+    ``FourColor.FiveCylinder.not_antiprism,
+    ``FourColor.FiveCylinder.not_six_column,
+    ``FourColor.FiveCylinder.colourable_of_isomorphic,
+    ``FourColor.TriangleColourPropagation.propagated_colour,
+    ``FourColor.TriangleColourPropagation.not_three_colourable,
+    ``FourColor.TriangleColourPropagation.outside_colourable,
+    ``FourColor.TriangleColourPropagation.excludes_cancellation]
   let forbidden := [`sorryAx, `Lean.ofReduceBool, `FourColor.Bulk, `FourColor.Present, `FourColor.Configurations,
     `FourColor.theConfig, `FourColor.theRedpart, `FourColor.Discharge,
     `FourColor.fourColorTheorem, `FourColor.ClassicalAssembly,
