@@ -26,6 +26,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonConditionalInverse
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalReferenceGram
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceSchur
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceCurvature
+import Mettapedia.QuantumTheory.YangMills.WilsonFixedChartSchur
 
 
 /-!
@@ -1468,3 +1469,17 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonAveragedCurl.referenceSchur_curvature_lower
 #check Mettapedia.QuantumTheory.YangMills.WilsonAveragedCurl.constrainedCost_curvature_lower
 #check Mettapedia.QuantumTheory.YangMills.WilsonAveragedCurl.physical_curvature_lower
+
+#check Mettapedia.ProbabilityTheory.NonlinearChartSchur.dual_of_cost
+#check Mettapedia.ProbabilityTheory.NonlinearChartSchur.signed_lower
+#check Mettapedia.ProbabilityTheory.NonlinearChartSchur.perturbed_cost_lower
+#check Mettapedia.ProbabilityTheory.NonlinearChartSchur.signed_lower_of_reference
+#check Mettapedia.QuantumTheory.YangMills.WilsonFixedChartSchur.posteriorHamiltonian_gap
+#check Mettapedia.QuantumTheory.YangMills.WilsonFixedChartSchur.joint_cost_error
+#check Mettapedia.QuantumTheory.YangMills.WilsonFixedChartSchur.signed_lower_counting
+#check Mettapedia.QuantumTheory.YangMills.WilsonFixedChartSchur.posteriorLaw_eq_tilted
+#check Mettapedia.QuantumTheory.YangMills.WilsonFixedChartSchur.output_curvature_identity
+#check Mettapedia.QuantumTheory.YangMills.WilsonFixedChartSchur.output_curvature_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonFixedChartSchur.thermalTolerance_pos
+#check Mettapedia.QuantumTheory.YangMills.WilsonFixedChartSchur.fixedChartThreshold
+#check Mettapedia.QuantumTheory.YangMills.WilsonFixedChartSchur.output_curvature_lower_thermal
