@@ -105195,3 +105195,191 @@ remains open; these explicit local examples are periodic.
 ```sh
 python3 lean/navier-stokes/labs/profile_parent_bending.py
 ```
+
+## Diffusion activates genuine stretching beyond every initial time jet
+
+`diffusive_stretching_onset.py` checks the algebra and Gaussian margins
+of an analytic actual-flow construction. It concerns the physical
+material-stretch vector `zeta=(grad u)curl u` and the signed work
+`g=omega.zeta`. Every fixed finite amplitude and positive viscosity is
+allowed. No arbitrary-history allowance is obtained.
+
+### Separated shears and their initial jets
+
+On the normalized period-2pi torus set
+
+```text
+beta(s)=exp(-1/(1-s^2)) for |s|<1, and zero otherwise,
+a0(z)=beta(4z+5), b0(z)=a0(-z), periodically extended,
+u0=A(a0(z)sin y,b0(z)sin x,0), A>0.                (DS1)
+```
+
+The two profile supports are contained in `[-3/2,-1]` and `[1,3/2]`,
+with circle distance two. The datum is smooth, real, mean zero, depends
+on all three coordinates and has finite Sobolev norms of every order.
+Its vorticity is not identically zero. For `(F(y,z),G(x,z),0)`, exactly
+
+```text
+omega=(-G_z,F_z,G_x-F_y),
+zeta=(F_z G_x,-F_y G_z,0),
+g=-F_z G_z(G_x+F_y).                              (DS2)
+```
+
+Disjoint supports give `(u0.grad)u0=0`, canonical p0=0, zeta0=0 and
+g0=0. The datum is a stationary Euler solution. For the actual smooth
+unforced positive-viscosity NS solution, every nonnegative integer j has
+
+```text
+partial_t^j u(0)=nu^j Delta^j u0,
+partial_t^j p(0)=0,
+partial_t^j zeta(0)=partial_t^j g(0)=0.             (DS3)
+```
+
+Spatial derivatives preserve the two support slabs. Each differentiated
+cross convection term pairs disjoint slabs; each single shear has zero
+self-advection. Induction in NS and its pressure equation gives the
+first two identities. DS2 gives the last two. This is an all-order
+support argument, not an inference from finitely many checked jets.
+
+### Heat overlap with all nonlinear pressure retained
+
+Put tau=nu t and `a_tau=exp(tau partial_z^2)a0`, with b_tau analogous.
+The original heat comparison field is
+
+```text
+H(t)=A exp(-tau)(a_tau(z)sin y,b_tau(z)sin x,0).
+```
+
+Here H denotes the pure heat comparison; the transported PPC parent
+and its completed estimate remain unchanged.
+
+This sum is not substituted for the actual NS solution. Its cross
+convection is generally nonzero; the complete difference w=u-H retains
+all generated velocity components and pressure.
+
+Let d_a(z),d_b(z) be circle distances to the original slabs. Periodic
+heat-kernel bounds give `C_j tau^(-1/2)exp(-d_a(z)^2/(4tau))` for each
+fixed derivative of a_tau, and likewise for b_tau. Derivatives may be
+placed on the original smooth profiles, keeping their supports. Since
+`d_a+d_b>=2` and `d_a^2+d_b^2>=2`, the differentiated cross products
+are bounded by `C tau^(-1)exp(-1/(2tau))`. In particular
+
+```text
+||Pi[(H.grad)H]||H4 <= C exp(-7/(16tau)).           (DS4)
+```
+
+Leray projection is bounded on H4; no nonlocal pressure is omitted.
+Choose an original local time T0 on which the standard H5 estimate
+bounds the actual u by original norms. The exact difference equation is
+
+```text
+w_t-nu Delta w+Pi[(u.grad)w+(w.grad)H]
+                                    =-Pi[(H.grad)H].
+```
+
+The H4 energy estimate, Sobolev embedding and Gronwall then give
+
+```text
+||w(t)||C1 <= C exp(-7/(16nu t)), 0<t<T0.          (DS5)
+```
+
+The forcing integral is at most `C t exp(-7/(16nu t))`, up to a bounded
+original local Gronwall factor. Constants may depend on A, nu, the fixed
+profiles and the torus. An uncontrolled future norm is not used.
+
+### Positive actual local stretching
+
+At `x_star=(pi/4,pi/4,0)`, reflection gives b_tau=a_tau and
+`b_tau'=-a_tau'`. For sufficiently small tau, the principal heat image
+has `a_tau(0)>0` and `a_tau'(0)<0`, and exactly
+
+```text
+g_H(t,x_star)=A^3 exp(-3tau)a_tau(0)[a_tau'(0)]^2/sqrt(2)>0. (DS6)
+```
+
+The first bump has a positive minimum on `[-33/32,-65/64]`.
+Its contribution bounds a_tau and -a_tau' from below. Nonprincipal
+images have distance greater than 9/2 and cannot reverse the derivative
+sign. The product exponent is
+`3(33/32)^2/4=3267/4096<13/16`; hence
+
+```text
+g_H(t,x_star)>=c exp(-13/(16tau)), c>0.            (DS7)
+```
+
+Individual heat gradients at this point are at most
+`C exp(-7/(32tau))`. Since g is cubic in the velocity gradient, DS5
+keeps every mixed term and yields
+
+```text
+|g(u)-g(H)|(t,x_star)
+ <=C[|grad H|^2|grad w|+|grad H||grad w|^2+|grad w|^3]
+ <=C exp(-7/(8tau)).                              (DS8)
+```
+
+The strict margin `7/8-13/16=1/16` proves
+
+```text
+g(u(t),x_star)>0 for every sufficiently small t>0.  (DS9)
+```
+
+This is an actual unforced NS history for every fixed finite A>0 and
+nu>0, with no small-amplitude assumption. Its interval can be placed
+below any prescribed positive horizon, but is not asserted uniform in
+amplitude, viscosity or profile derivatives. The vector comparison also
+has a strict margin: its heat lower exponent is 9/16 and its error
+exponent is 21/32. DS9 is positive vorticity stretching, not merely
+direction turning. It does not assert net growth after diffusion or a
+new running maximum above the original datum's maximum.
+
+### Consequences for a history reserve
+
+For the SI1--SI2 observation `Q(t)=integral|zeta(t)|^2`, all initial
+time jets vanish, yet Q(t)>0 at every sufficiently small positive time.
+Thus no finite discount alone makes Q non-increasing. The complete
+SI1 identity gives, on each such actual prefix,
+
+```text
+integral_0^t [-2int zeta.(Hess p)omega-4nu int zeta.C_mix]ds
+               =Q(t)+2nu integral_0^t int|grad zeta|^2 ds>0,
+C_mix=sum_j(partial_j grad u)(partial_j omega).    (DS10)
+```
+
+No separate sign of the two terms, global enstrophy growth or singularity
+is inferred. With zero viscosity the prepared fluid stays stationary;
+positive viscosity transports its initially separated vorticity into
+interaction. There is no external force or new vorticity supplied from
+outside the original fluid. Global kinetic energy still decreases.
+
+The latent parents and their separation are resources of the full initial
+datum and can fund an allowance. This example refutes no such allowance,
+the completed passive-parent estimate, PPC5 or Ben's general mechanism.
+It constructs no fixed-datum infinite cascade. Vanishing initial time
+jets of the stretching observation do not certify future inactivity.
+An approximation that drops the overlap must retain an error bound
+such as DS4--DS8. The full initial field still determines its NS evolution.
+
+For comparison take `u0_parallel=A((a0+b0)sin y,0,0)`. Its pure heat
+evolution is an exact global unforced NS solution and keeps zeta=g=0.
+The parallel and crossed data have the SAME initial isotropic integer
+Sobolev norms of every order and the same initial maximum vorticity.
+The two slabs are disjoint, and rotating the second slab preserves each
+local isotropic differential norm. Both stretching observations have
+zero initial time jets of every order, yet only the crossed history
+activates stretching. Thus these observations and unsigned resources
+do not identify which history occurs. They may still supply an upper
+allowance covering both; no bound of that kind is refuted. Relative
+parent orientation is retained in the full initial fields.
+
+The support induction, heat bounds, original local H5 estimate and actual
+NS comparison are analytic and self-reviewed. The checker verifies DS2,
+the pressure source, every polynomial error term and the strict rational
+Gaussian margins. It does not compute a nonlinear PDE trajectory or
+certify these arguments in Lean. No declarations, axioms or independent
+review are added. The construction is periodic; no finite-energy R3
+localization preserving zero initial stretching is silently assumed.
+The arbitrary-data unforced R3/T3 continuation bound remains open.
+
+```sh
+python3 lean/navier-stokes/labs/diffusive_stretching_onset.py
+```

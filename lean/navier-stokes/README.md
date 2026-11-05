@@ -1682,6 +1682,17 @@ depleting across the whole profile family. Prepared phases also reverse
 the full pressure work with equal initial energy and reserve. The signed
 later pressure and mixed-diffusion allowance remains open.
 
+The [separated-shear onset](labs/README.md#diffusion-activates-genuine-stretching-beyond-every-initial-time-jet)
+has zero initial material stretching and zero stretching jets of every
+time order, but positive local stretching on an actual unforced NS
+interval. The analytic comparison retains all nonlinear pressure and
+holds at every fixed finite amplitude and positive viscosity. Diffusion
+brings the initially isolated parents into interaction. A full-datum
+allowance remains possible. A parallel comparison has matching initial
+integer Sobolev norms and stretching jets, yet stays free of stretching.
+Those observations therefore do not identify future inactivity.
+No arbitrary-history bound or new Lean certification is obtained.
+
 The [Piola pressure receiver](labs/README.md#pressure-cofactors-and-the-cost-of-adapting-a-geometric-receiver)
 reuses the generalized Betchov pressure constraint and derives a local
 geometric decomposition with its complete interface flux. Actual NS
