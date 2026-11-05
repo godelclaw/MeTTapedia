@@ -29,6 +29,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonReferenceCurvature
 import Mettapedia.QuantumTheory.YangMills.WilsonFixedChartSchur
 import Mettapedia.QuantumTheory.YangMills.WilsonLogChartContact
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentChart
+import Mettapedia.QuantumTheory.YangMills.WilsonCurvedReserve
 
 
 /-!
@@ -1507,3 +1508,12 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonCurrentChart.generatedQuadratic_chart_change
 #check Mettapedia.QuantumTheory.YangMills.WilsonCurrentChart.normalized_covariant_chart_lower
 #check Mettapedia.QuantumTheory.YangMills.WilsonCurrentChart.normalized_flat_chart_reserve
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurvedReserve.curvatureRatio_pos
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurvedReserve.row_curvature_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurvedReserve.generated_curvature_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurvedReserve.root_curved_gap
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurvedReserve.curvatureWindow_pos
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurvedReserve.generated_conditional_gap
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurvedReserve.thermalThreshold_pos
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurvedReserve.normalized_curved_chart_reserve
