@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import sympy as s
 import passive_pressure_heat_return as h
+import pressure_return_signs as returns
 
 p, f, Q = h.p, h.f, h.Q
 
@@ -176,6 +177,53 @@ def fixed_heat_filter_checks(coefficients):
     }
 
 
+def generated_filter_check(U):
+    """Reuse the reached second jet to test an allowance-free Q price.
+
+    The original passive field starts at the full datum. Uniform local
+    PDE/Taylor bounds and the resulting positive interval remain analytic.
+    """
+    K = returns.generated_coefficient(U)
+    N = p.source(K)
+    profile = h.profile(K, N)
+    need(not any(a for (age, degree), a in profile.items() if degree == 0),
+         'the entire generated second-jet forecast is zero')
+    coefficients = {age: a for (age, degree), a in profile.items() if degree == 1}
+    q0 = sum((a/Q(age) for age, a in coefficients.items()), f.ZERO)
+    want = Q(5103272946965380436092049339580636554269043) / Q(
+        1346385285375618687691980799583398799680418611200000)
+    need(not q0.y and q0 == want and q0.x > 0,
+         'the complete generated-jet return has a strictly positive integral')
+    direct_g, direct_q = h.direct(K, N)
+    need(direct_g == f.ZERO and direct_q == sum(coefficients.values(), f.ZERO),
+         'independent pressure differentiation checks the generated response')
+    for mu in (Q(1), Q(2)/7):
+        jets = returns.physical_jets(U, mu)
+        p.equal(jets[0], [{}, {}, {}], 'the original generated first jet is zero')
+        p.equal(jets[1], p.scale(-Q(1), K),
+                'the actual NS/passive second jet is minus K at positive viscosity')
+    dilate = lambda field, factor: [
+        {tuple(2*x for x in k): factor*a for k, a in row.items()}
+        for row in field]
+    p.equal(returns.generated_coefficient(dilate(U, Q(1))), dilate(K, Q(4)),
+            'the physical second-jet seed retains its spatial scaling')
+    need(p.quartic_diffusion(K).x > 0, 'the generated seed has genuine quartic diffusion')
+    A, c, d, delta, theta, nu = s.symbols('A c d delta theta nu', positive=True)
+    lower = A**5*c*delta**13/13-theta*nu*A**3*d*delta**9/9
+    zero(lower-A**3*c*delta**13/13*(A**2-13*theta*nu*d/(9*c*delta**4)),
+         'one finite amplitude beats the complete prefix diffusion integral')
+    return {
+        'K_modes': len(set().union(*K)), 'N_K_modes': len(set().union(*N)),
+        'integrated_unit_heat_response': str(q0.x),
+        'actual_remainder_start': 'Z(0)=Z_t(0)=0, Z(t)=-t^2 K/2+O(t^3)',
+        'observer_viscosity': 'fixed physical nu; base flow viscosity is mu=nu/A',
+        'uniform_local_bounds': 'Q_w^nu(Z_mu(t))>=c t^12, D4(Z_mu(t))<=d t^8',
+        'amplitude_condition': 'A^2>13 theta nu d/(9 c delta^4), A>=nu, delta/A<=H',
+        'failed_price': 'integral Q_w <= theta nu integral D4 with no allowance on all original prefixes',
+        'scope': 'analytic actual generated histories; no r>64 claim or failure of a full-datum allowance',
+    }
+
+
 def null_forecast_fixture():
     U = p.vsum(cosine((0, 1, 0), (1, 0, 0)),
                cosine((0, 0, 1), (0, 1, 0)),
@@ -228,6 +276,7 @@ def null_forecast_fixture():
             'F4': '5699/2048', 'D4': '2931/256', 'G': '0', 'DG_N': '119/6912',
             'Q_lambda': '(119*lambda+1192*nu)/(6912*(lambda+8*nu)*(lambda+10*nu))',
             'fixed_heat_filter_test': fixed_heat_filter_checks(coefficients),
+            'generated_filter_test': generated_filter_check(U),
             'scope': 'analytic actual full-flow activation from this datum; auxiliary PPC H is an operator fixture',
             'not_proved': 'reached PPC null state, renewed record, infinite cascade, or failure of a full-datum allowance'}
 
@@ -235,7 +284,7 @@ def null_forecast_fixture():
 def main():
     result = {'source_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
               'dependencies_sha256': {Path(m.__file__).name: hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest()
-                                      for m in (h, p, f)},
+                                      for m in (h, p, f, returns)},
               'scalar_checks': scalar_checks(), 'null_forecast': null_forecast_fixture(),
               'analytic_input': 'heat maximal and gradient square functions; Hilbert-valued Leray/Riesz bounds',
               'physical_scope': 'all-prefix mixed correction payment and bounded coercivity on R3 and T3',

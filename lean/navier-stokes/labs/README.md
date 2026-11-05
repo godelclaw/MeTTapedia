@@ -105000,9 +105000,10 @@ not restore that assertion. Omitting A_lambda is also invalid. With
 `10 c^5 C_lambda(K)t^9`, inherited from the coupled parents.
 
 This is a finite local return, not repeated amplification of arbitrary
-duration or an unforced singularity. Indeed `D4(Z)` is of order t^8,
-whereas Q_lambda is of order t^12, so this startup example does NOT
-refute payment of Q_lambda by a fraction of diffusion. It supplies no
+duration or an unforced singularity. For this fixed datum, `D4(Z)` is
+of order t^8 whereas Q_lambda is of order t^12, so the startup sign
+alone does NOT refute diffusion payment. The separate amplitude test
+FHW5 below retains those different orders. This example supplies no
 counterexample to a full-datum allowance, to PPC5, or to Ben's general
 stochastic-geometric mechanism. No claim that PHR3's Y becomes negative
 with the datum-dependent PPC3 discount is made. A successful correction
@@ -105680,6 +105681,56 @@ weights, PPC5 and regularity are not refuted. The completed test rules out
 an automatic extra frequency power from this fixed-weight repair. Adding
 more fixed heat ages does not supply that gain. The general kernel and
 local PDE arguments remain analytic, not newly Lean-certified.
+
+### A reached return also requires an allowance
+
+The checker additionally retains the ORIGINAL passive field and tests
+an allowance-free price on an actual generated remainder. For the same
+datum `U=V` above, let
+
+```text
+K=Pi[(grad U)^T grad p_U].
+```
+
+The complete second jet PPR4 gives `Z(t)=-t^2 K/2+O(t^3)`, with
+`Z(0)=Z_t(0)=0`. Exact calculation retains all 28 modes of K and all
+160 modes of N(K). Its complete heat forecast is zero, while, using unit
+heat, `integral DG(exp(rho Delta)K)[exp(rho Delta)N(K)]drho>0`.
+
+Fix `nu>0`, a bounded continuous real kernel with `w(0)=1`, a horizon
+`H>0` and `theta>0`. By FHW3 choose one integer spatial dilation `J`
+such that `Q_w^nu(K_J)>0`, where `K_J=J^2 K(Jx)`. The base datum is
+`U(Jx)`. Uniform local NS/passive Taylor estimates for base viscosities
+`0<=mu<=1` give original finite constants `delta,c,d>0` satisfying
+
+```text
+Q_w^nu(Z_mu(t))>=c t^12, D4(Z_mu(t))<=d t^8,
+                                      0<=t<=delta.
+```
+
+Here the observer viscosity stays FIXED at the physical `nu`; it is
+not silently changed to the base solution's `mu`. Choose a finite
+`A>=nu`, set `mu=nu/A`, and use the actual physical solution
+`u_A(t)=A u_mu(At)` and its original passive field
+`H_A(t)=A H_mu(At)`. Their initial datum is `A U(Jx)` and
+`Z_A(t)=A Z_mu(At)`. No joining time or passive clock is reset.
+On `S=delta/A<=H`, homogeneity yields
+
+```text
+integral_0^S [Q_w^nu(Z_A)-theta nu D4(Z_A)]dt
+ >= A^5 c delta^13/13-theta nu A^3 d delta^9/9>0
+if A^2>13theta nu d/(9c delta^4).                     (FHW5)
+```
+
+Thus a universal unweighted price of this isolated next return by a
+fraction of diffusion, with NO allowance, fails even on reached
+original generated histories. The complete parent return remains;
+no sign for the full corrected stock is inferred. These finite bursts
+have varying original resources, and no high-r assertion is made.
+FHW5 does not refute a datum-dependent weighted price or a finite
+original allowance, and therefore does not refute PPC5 or regularity.
+The local uniform remainder and PDE transfer are analytic; the checker
+certifies the full finite jets, positive response and scaling algebra.
 
 ## An actual pressure reversal defeats an algebraic choice of correction
 
