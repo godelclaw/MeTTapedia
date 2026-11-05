@@ -10,6 +10,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonConditionalFisher
 import Mettapedia.QuantumTheory.YangMills.WilsonLocalInsertions
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularCovariance
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularResponse
+import Mettapedia.QuantumTheory.YangMills.WilsonRegularOutput
 
 /-!
 # Yang-Mills Proof State Regression
@@ -1251,3 +1252,23 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison.thirdCumulant_jet_comparison
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison.covariance_comparison_weighted
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison.covariance_thermal_comparison
+
+-- Actual output curvature on the fixed primitive regular chart.
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularOutput.meanPair_linear_remainder
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularOutput.scoreMark_actual
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularOutput.scoreMark_bound
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularOutput.scoreMark_linear_error
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularOutput.contactMark_error
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularOutput.covariance_output_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularOutput.response_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularOutput.response_comparison_weighted
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularOutput.responseError_thermal
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularOutput.response_comparison_thermal
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularOutput.response_comparison_small
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularOutput.output_curvature_identity
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularOutput.output_curvature_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularOutput.output_curvature_small
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularOutput.compact_law_eq_primitive
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularOutput.outputRatio_primitive_integral
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularOutput.outputRatio_base
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularOutput.outputRatio_pos
