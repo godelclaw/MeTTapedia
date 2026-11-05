@@ -3380,6 +3380,19 @@ is unpaid: the radius-only force bound leaves `beta*r1^2`, hence `p^2`
 on a thermal chart. This cannot give the frozen constant preceding the
 starting coupling. No source bound is transported through kernels.
 
+[CompactGibbsMinima.lean](../../ProbabilityTheory/CompactGibbsMinima.lean)
+centers the product-ball moment at any actual constrained minimum, including
+a boundary minimum. Weighted inward first-order optimality removes the
+reference-force term without assuming a zero gradient.
+[WilsonCurrentMinimumSources.lean](WilsonCurrentMinimumSources.lean) proves
+`E norm(B_o-b_o)^2 <= 12*W/(beta*lambda)` under the same current-law hypotheses.
+Its `exists_current_center_sources` chooses one unsourced minimum before
+all reference indices and source sets, and proves
+`E exp(sigma_E*beta*E_T) <= exp(sigma_E*exp(2*sigma_E/qs)*(24*W*A/lambda*card(T)+2*beta*E_T(b)))`.
+The actual minimum source cost remains unpaid. This removes the force-square
+cost; it does not prove the sharper entropy bound after subtracting the
+exact source-dependent minimum shift once, or full-Haar reconstruction.
+
 [WilsonCurrentSpatial.lean](WilsonCurrentSpatial.lean) assembles the actual
 next conditional Hessian: exact root insertion of the generated prior,
 normalized averaged kernel and logarithmic Haar correction. Let
