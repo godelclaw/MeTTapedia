@@ -107269,3 +107269,152 @@ the zero advection/pressure source, normalization identities and rational
 bounds. The heat-history and general energy-balance arguments above are
 analytic, not newly Lean-certified. The arbitrary-data pressure payment
 remains open.
+
+## Physical viscosity under Euler packet graph restriction
+
+[`euler_phase_diffusion.py`](euler_phase_diffusion.py) audits an operator
+identification needed to transfer a particle/phase construction to viscous
+fluid histories. The [OpenAI Euler manuscript](https://cdn.openai.com/pdf/315b36cd-ec98-4023-8342-93345194ece1/euler.pdf),
+Theorem 1.1, proves gradient blowup and divergence of the vorticity
+integral. It supplies no velocity `L4` growth assertion. Its equation
+(3.51) adds auxiliary diffusion in independent label and angle variables
+to the error equation, then removes it. Here that auxiliary parameter
+is called `eta` to distinguish it from physical viscosity `nu`.
+The paper does not identify the auxiliary regularized field with NS.
+
+### The exact physical operator
+
+Let `X(t,a)` be the smooth material map of a smooth divergence-free parent
+velocity `u`, on an available interval. Fix `ell>0` and a phase normal `m0`.
+Write
+
+```text
+x=X(t,ell y),        F_X=D_a X(t,ell y),
+d_i=sum_j (F_X^(-1))_(ji) partial_(yj),
+m=F_X^(-T)m0,        D_i=d_i+k m_i partial_theta,
+L_phys=sum_i D_i^2,
+(R_X W)(t,X(t,ell y))=W(t,y,k m0.y).                      (PD1)
+```
+
+The graph is well defined locally on `R3`; the periodic tests below use
+`ell=1`, `m0=e1` and integer `k`. The ordinary chain rule gives
+
+```text
+partial_(xi) R_X W=ell^(-1) R_X(D_i W),
+Delta_x R_X W=ell^(-2) R_X(L_phys W),
+(partial_t+u.grad) R_X W=R_X(partial_t W).                 (PD2)
+```
+
+In particular, coefficient derivatives inside `D_i^2` remain. The leading
+angular diffusion coefficient is `nu k^2 |F_X^(-T)m0|^2/ell^2`.
+For physical Brownian motion, the label and phase noise are correlated:
+`dtheta=k m0.dy`. In a flat frame the three lifted noise columns are
+`(e_i,k (m0)_i)`. Their covariance has rank three in four coordinates;
+it is not the independent four-dimensional covariance.
+
+There is also a complete increment identity. Define
+`NS_nu(v,p)=v_t+(v.grad)v+grad p-nu Delta v`,
+`B=(grad u)(t,X(t,ell y))`, and set
+`U=u+ell R_X W`, `P=p+ell^2 R_X q`. Then
+
+```text
+NS_nu(U,P)=NS_nu(u,p)
+  +ell R_X[W_t+BW+(W.D)W+Dq-(nu/ell^2)L_phys W],
+div U=div u+R_X(sum_i D_i W_i).                           (PD3)
+```
+
+Thus an actual NS parent and a solenoidal lifted increment with zero
+bracket give the physical NS equation. If the parent is instead Euler,
+its residual is `-nu Delta u` and cannot be dropped. PD3 retains pressure,
+the nonlinear increment, the parent coupling and the physical length.
+It is an analytic chain-rule identity, not an existence or payment theorem.
+
+### A slow transverse profile already distinguishes the diffusions
+
+Take a flat frame and `W=cos(y1)sin(theta)e2`, with integer `k>=2`.
+It is divergence free under `D`, has zero angular mean, and its label
+variation is independent of `k`. Independent auxiliary diffusion obeys
+
+```text
+(Delta_y+partial_theta^2)W=-2W,
+R W=(sin((k+1)y1)+sin((k-1)y1))e2/2.                     (PD4)
+```
+
+Actual unforced NS from this physical shear is the exact two-mode heat
+solution: its decay rates are `nu(k+1)^2` and `nu(k-1)^2`. The auxiliary
+rates are both `2eta`. No scalar choice of `eta` matches both, since
+the required rate equations differ by `4nu k`.
+
+This matters for derivative amplification even when velocity is small.
+Divide the initial profile by `k`. The auxiliary reconstructed gradient
+at the origin is `exp(-2eta t)`, whereas the actual NS gradient is
+
+```text
+[(k+1)exp(-nu(k+1)^2 t)+(k-1)exp(-nu(k-1)^2 t)]/(2k).
+```
+
+For fixed `nu,t>0` the latter tends to zero as `k` increases. Increasing
+frequency to reduce an Euler approximation error therefore does not,
+by itself, make the physical viscous effect small. This does not exclude
+a different NS construction with controlled damping, generated means
+and nonlinear remainder.
+
+### Independent regularization does not preserve the restriction kernel
+
+The smooth odd transverse lift
+`K=cos(y1)sin(theta-k y1)e2` has zero angular mean and satisfies
+
+```text
+R K=0,
+R L_phys K=0,
+R(Delta_y+partial_theta^2)K=2k sin(y1)e2.                  (PD5)
+```
+
+The last field is solenoidal and has nonzero curl, so pressure projection
+cannot remove it. The same defect has a compact whole-space realization:
+for a smooth compact scalar `b`, take the lifted curl of
+`b(y)sin(theta-k y1)e3`. Its physical restriction vanishes, but its
+auxiliary diffusion restricts to `curl(-2k partial_1 b e3)`, nonzero
+for a suitable `b`. The kernel example is not claimed to obey the
+Euler construction's slow-coefficient bounds; PD4 separately uses a
+genuinely slow profile.
+
+The defect is visible over an exact interval. Auxiliary heat from `K`
+restricts to the physical shear
+
+```text
+u_eta(t,y1)=[exp(-eta((k-1)^2+1)t)
+             -exp(-eta((k+1)^2+1)t)]sin(y1)e2/2.           (PD6)
+```
+
+It starts at zero but has acceleration `2eta k sin(y1)e2` and becomes
+nonzero. Its energy initially increases, so it cannot be unforced NS
+from rest. This is a reconstruction defect, not a constructed unforced
+singularity or an objection to removing the auxiliary regularizer in
+the Euler proof. A comparison bound using auxiliary controls would
+require its own justification.
+
+### Non-affine coordinates retain a first derivative term
+
+An actual decaying NS shear `u=c exp(-nu t)sin(x2)e1`, `p=0`, has
+material map
+`X(t,y)=(y1+s(t)sin(y2),y2,y3)`,
+`s(t)=c(1-exp(-nu t))/nu`. At `ell=1`, put
+`D1=partial_1+k partial_theta`. The full physical operator is
+
+```text
+L_phys=(1+s^2 cos(y2)^2)D1^2
+       -2s cos(y2)partial_2 D1+s sin(y2)D1
+       +partial_2^2+partial_3^2.                          (PD7)
+```
+
+The checker verifies PD7 against the physical Laplacian, including its
+first derivative term. It also checks flat PD3 with nonzero nonlinear
+transport and pressure; that arbitrary fixture is not asserted to solve
+NS. The general PD1--PD3 argument remains analytic, not newly
+Lean-certified. This establishes the required operator to estimate,
+not a new arbitrary-data gain or the signed pressure payment PPC5.
+
+```sh
+python3 -O lean/navier-stokes/labs/euler_phase_diffusion.py
+```
