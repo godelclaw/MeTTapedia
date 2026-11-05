@@ -1691,6 +1691,15 @@ test rejects a free dissipative sign for that self-work; the complete
 signed original-data allowance remains open. The PDE transfer is analytic,
 supported by exact Fourier checks, not a new Lean certificate.
 
+The [passive-parent coupling estimate](labs/README.md#original-data-coefficients-absorb-the-passive-parent-coupling)
+bounds every mixed term of that split using the original L8 norm, without
+future derivative bounds or amplitude smallness. Half the quartic diffusion
+and an explicit datum-fixed exponential weight absorb the parent coupling.
+The resulting nonnegative augmented stock retains the generated component's
+own signed pressure work as its unpaid source. This is an analytic component
+estimate on both domains; it supplies no critical power gain or unconditional
+continuation bound.
+
 ### The paid angular bank is not a uniform critical allowance
 
 The [fixed-energy test](labs/compact_euler_bank_obstruction.py) uses a

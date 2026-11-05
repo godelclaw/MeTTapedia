@@ -104699,3 +104699,165 @@ the initial time. No novelty claim or arbitrary-history gain is made.
 ```sh
 python3 lean/navier-stokes/labs/passive_projection_return.py
 ```
+
+## Original-data coefficients absorb the passive-parent coupling
+
+[`passive_parent_coupling.py`](passive_parent_coupling.py) checks the
+complete tensor work and scalar absorption for PPR1--PPR3. An analytic
+estimate absorbs the mixed passive-parent term at every amplitude, on
+every available original NS prefix. Its coefficients use the original
+L8 norm and the prescribed horizon. The full generated self-pressure
+remains; this is not an arbitrary-data continuation estimate.
+
+### The original passive norm controls the entire mixed tensor
+
+Work on R3 or the normalized period-2pi T3 with the smooth classes of
+PPR1 and prescribed nu,T>0. Choose fixed valid domain constants C_Pi,S>=1
+such that Pi is bounded on L4 and L8, its commuting gradient is bounded
+on L^(4/3), all with constant C_Pi, and scalar Sobolev gives
+
+```text
+||f||6<=S(||grad f||2+||f||2).
+```
+
+The scalar lower-order term is retained on T3; |Z|^2 does not have zero
+mean. The same inhomogeneous bound is valid on R3. These are classical
+finite operator constants, not unknown solution norms. The whole-space
+Sobolev estimate is (A.11)--(A.12) of
+[the harmonic-analysis appendix](https://www.math.ucla.edu/~tao/preprints/chapter.pdf).
+The quartic L8 interpolation is also used in the preceding large-carrier
+pressure estimate. No nonlinear-defect smallness theorem is invoked here.
+
+The original passive field obeys ||H(t)||8<=||u0||8. It follows either
+from its convex L8 energy identity or its actual stochastic representation,
+Jensen and volume preservation. Therefore, with
+
+```text
+L=(1+2C_Pi)||u0||8,
+||a(t)||8+||b(t)||8<=L,
+T_parent=b tensor u-Z tensor a
+        =b tensor Z+b tensor a-Z tensor a,
+R=Pi div T_parent.                                  (PPC1)
+```
+
+Every term in this tensor belongs to the SAME actual history. In particular,
+no future gradient of H, a or b is assumed. The identity for R uses div u=0,
+div a=0 and the gradient property of b; it includes all mixed pressure.
+
+Put z=||Z||4, X=|| |Z||grad Z| ||2 and w=|Z|^2 Z. Retain the projected
+receiver in integration by parts:
+
+```text
+W_parent=4 integral w.R=-4 integral grad(Pi w):T_parent,
+||grad(Pi w)||_(4/3)<=3 C_Pi z X,
+||T_parent||4<=L||Z||8+L^2,
+|W_parent|<=12 C_Pi z X [L||Z||8+L^2].               (PPC2)
+```
+
+Dropping Pi from the receiver is not valid. One exact operator fixture
+in the checker has W_parent=-3/128 but unprojected flux zero. Its auxiliary
+H is an operator test, not a claimed reached passive state.
+
+### Explicit absorption with original coefficients
+
+Apply scalar Sobolev to |Z|^2, followed by interpolation between L4 and L12:
+
+```text
+||Z||12^2<=S(2X+z^2),
+||Z||8<=(2S)^(3/8)[z^(1/4)X^(3/8)+z].
+```
+
+Set C=12 C_Pi (2S)^(3/8). PPC2 gives the full parent estimate
+
+```text
+|W_parent|<=C[L z^(5/4)X^(11/8)+L z^2 X+L^2 z X].
+```
+
+For the first term use weighted Young with weights 11/16 and 5/16.
+Its X^2 cost is 11nu/32; the next two terms each cost nu/2. Their total
+43nu X^2/32 fits inside nu D4(Z)/2, since D4>=4X^2. The remaining
+source term is C^2 L^4 z^2/(2nu). The ordinary square inequality gives
+
+```text
+C^2 L^4 z^2/(2nu)<=z^4/(2T)+T C^4 L^8/(8nu^2).
+```
+
+Consequently, with constants fixed before any unknown prefix,
+
+```text
+lambda=(5/16)(2/nu)^(11/5)(C L)^(16/5)
+           +C^2 L^2/(2nu)+1/(2T)>0,
+sigma=T C^4 L^8/(8nu^2),
+|W_parent|<=nu D4(Z)/2+lambda F_Z+sigma.              (PPC3)
+```
+
+No amplitude, angular-coherence, perturbative or future derivative
+hypothesis enters PPC3. Its coefficients may be large for concentrated
+data; they are finite for every datum in the stated class. This is a
+relative production bound, not an independent cap on the integrated
+parent work while F_Z remains unknown.
+
+### A nonnegative stock retains only the generated self-pressure
+
+Use the same original horizon T throughout. For 0<=t<=T define
+
+```text
+r(t)=(sigma/lambda)[exp(-lambda t)-exp(-lambda T)]>=0,
+J(t)=exp(-lambda t)F_Z(t)+r(t)>=0,
+J(0)=(sigma/lambda)[1-exp(-lambda T)].
+
+J'(t)+(nu/2)exp(-lambda t)D4(Z(t))
+                         <=exp(-lambda t)G(Z(t)).   (PPC4)
+```
+
+This follows from the COMPLETE physical balance PPR3 and PPC3; no
+self-pressure term is assigned a favorable sign. The weight has a fixed
+positive lower bound exp(-lambda T), determined from original data.
+The bank r is funded once, and its expenditures telescope at compatible
+seams. H, lambda, T and absolute time are not restarted.
+
+One sufficient remaining theorem is a finite B=B(domain,u0,nu,T)>=0,
+chosen independently of the unknown prefix, such that every same-datum
+prefix of length t<=T obeys
+
+```text
+integral_0^t exp(-lambda s)G(Z(s))ds
+       <=B+(nu/4)integral_0^t exp(-lambda s)D4(Z(s))ds. (PPC5)
+```
+
+It would give
+
+```text
+F_Z(t)<=exp(lambda T)[J(0)+B],
+||u(t)||4<=C_Pi||u0||4+exp(lambda T/4)[J(0)+B]^(1/4).
+```
+
+The established analytic L4/enstrophy argument would then give the
+original-data continuation bound. PPC5 is OPEN. The preceding reached
+positive self-pressure example excludes an automatic favorable sign;
+it does not exclude a finite original allowance. No critical power of
+the running vorticity maximum is gained by PPC3. The surviving self-NS
+term still contains the nonlinear renewal problem.
+
+Repeating the original-start passive subtraction on Z gives a zero
+passive field, since Z(0)=0. Restarting it from Z at a later seam would
+instead introduce an unpriced new seed. PPC4 is therefore not an
+unrestricted recursive closure of the remaining self-interaction.
+
+With physical forcing, PPC4 has the additional work
+`4 exp(-lambda t) integral |Z|^2 Z.Pi f`, which is not paid here. An
+averaged modified nonlinearity similarly retains its additional defect.
+The parent estimate alone therefore supplies no forcing-independent
+regularity mechanism or exclusion of internally generated effective forces.
+
+The checker verifies the full joint tensor, nonlocal receiver flux,
+weighted-Young polynomial with a nonnegative remainder, diffusion shares,
+the horizon source square, the exact discounted balance and the carried
+bank's composition. The functional norm estimates, passive construction,
+all-prefix PDE integration and continuation implication remain analytic
+and self-reviewed, not newly Lean-certified or independently reviewed.
+No complete family payment or arbitrary-data regularity is asserted.
+
+```sh
+python3 lean/navier-stokes/labs/passive_parent_coupling.py
+```
