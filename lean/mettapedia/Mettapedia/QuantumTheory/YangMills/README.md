@@ -3400,8 +3400,32 @@ Every `H-t*F`, `0<=t<=tau`, has curvature at least two and is minimized at zero;
 `tau*p^2`, the normalized source ratio is at least `2*tau*p*exp(-2)`.
 `no_uniform_source_entropy` rules out a bound independent of `p`.
 The source removes the outward normal force at the boundary. This is a
-compact scalar calibration, not a Wilson counterexample: actual chart
-margins or boundary/sector normalization still require proof.
+compact scalar calibration, not a Wilson counterexample. The following
+fixed-margin theorem addresses this boundary issue for the specified
+regular conditional; normalized entropy and sector comparison remain open.
+
+[WilsonCurrentChartMargin.lean](WilsonCurrentChartMargin.lean) proves a
+fixed chart margin for the actual next regular conditional and its
+reference-source tilts. Let `C=max(1,T_old(1)+T_new(1))` and
+`r0=min(centerGap/4608,1/(4*sqrt(C)))>0`. Both old thermal thresholds
+satisfy `T(p)<=T(1)*(1+p^2)`. The auxiliary `p'=2*r0*sqrt(beta)` certifies
+this radius without changing the prior, kernel, first region or cutoff.
+For `rho=min(currentMomentRate,primitiveCenterRate,factorDecayRate/256)`,
+`W=49*exponentialVolumeBound 4 (2*rho)`, and the complementary `lambda`,
+set `Cs=16*(48+sourceRate*referenceForceBudget)*sqrt(W)/lambda`,
+`Cc=max(1,max(oldCenterConstant,Cs))`, `theta0=r0/(4*Cc)` and
+`B(p)=max(2*C,(p/theta0)^2)`. At `beta>=B(p)`, the original thermal
+hypotheses imply that every sourced minimum satisfies
+`norm(b)<=Cs*p/sqrt(beta)<=r0/4` and is stationary, uniformly in volume,
+reference index and selected source, for every `0<=t<=sourceRate`.
+`source_coordinate_moment` proves `E|B_o-b_o|^2<=48*W/(beta*lambda)`
+under the explicitly normalized tilted law. The unsourced center is
+chosen before all sources; sourced centers may depend on them.
+`WilsonCurrentMoments.weighted_hessian_at_rate` reuses the existing
+coercivity argument for any smaller spatial rate, preserving its old API.
+Primitive first-integral agreement retains its half-cutoff hypotheses.
+The exact minimum-shift entropy, classical cost, full-Haar interfaces and
+arbitrary-history preservation remain open.
 
 [WilsonCurrentSpatial.lean](WilsonCurrentSpatial.lean) assembles the actual
 next conditional Hessian: exact root insertion of the generated prior,
@@ -3426,8 +3450,9 @@ retain the boundary constraint. The physical source at that minimum is
 at most `(p/sqrt(beta)+4*C*r1)^2*card(T)/2`; the complete minimum drop
 is bounded by `403/804*t*beta*(p/sqrt(beta)+4*C*r1)^2*card(T)` on the
 fresh source interval. Constants precede volume and retained data.
-Interior containment still needs `C*r1<r`, and no radius enlargement by
-`C` is justified at subsequent scales. When that inequality fails, the
+The stronger fixed-chart threshold above supplies `C*r1<r` for this
+specified prior. No radius enlargement by `C` is justified at subsequent
+scales. When that inequality fails, the
 ambient radius bound may be stronger. On the thermal chart itself,
 `beta*F_T<=25*p^2*card(T)/2` already follows from the plaquette bound.
 This is the physical plaquette source, not the frozen source with its
