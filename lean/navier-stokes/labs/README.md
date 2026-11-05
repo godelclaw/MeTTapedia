@@ -107145,3 +107145,127 @@ is claimed.
 ```sh
 python3 -O lean/navier-stokes/labs/inverse_cascade_currency.py
 ```
+
+### Viscous filtering can itself increase normalized concentration without bound
+
+The necessary concentration event IC5 is not a sufficient renewal test.
+The same checker now tests the candidate reserve `Y=F/E^2`, where
+`E=||u||2^2` and `F=||u||4^4`, against exact unforced viscous histories.
+On the probability torus `Y>=1` for nonzero velocity. Its original value
+is finite, but it need not decrease under viscosity.
+
+For an integer `M>=3`, put `N=M^3`, and define
+
+```text
+g_M(y)=sum_(k=1)^M cos(ky),
+f(t,y)=exp(-nu N^2 t)sin(Ny)
+       +M^(-2)sum_(k=1)^M exp(-nu k^2 t)cos(ky),
+u(t,x,y,z)=(f(t,y),0,0),                 p=0.             (IC6)
+```
+
+This is an exact smooth mean-zero global unforced NS solution for every
+`nu>0`. Its divergence, entire advection and canonical pressure source
+vanish. The heat equation retains every initial mode. Vorticity stretching
+is zero. It is not a Galerkin trajectory or an inviscid approximation.
+
+All averages below are exact. Counting zero-sum Fourier tuples gives
+
+```text
+mean g_M^2=M/2,
+Q_M=mean g_M^4=(8M^3-6M^2+7M)/24,
+M^3/4<Q_M<=M^3/3,
+E(0)=(1+M^(-3))/2,
+F(0)=3/8+3/(2M^3)+Q_M/M^8,
+Y(0)<2.                                                  (IC7)
+```
+
+For example, write `g_M=(D_M-1)/2` for the Dirichlet kernel.
+With `n=2M+1`, its second, third and fourth averages are respectively
+`n`, `(3n^2+1)/4`, `(2n^3+n)/3`. Expanding gives `Q_M`.
+The high sine's odd mixed moments with the low cosines vanish by parity;
+its squared cross term is `mean sin(Ny)^2 g_M^2=M/4`.
+
+At `t_M=1/(nu M^4)`, the high sine is multiplied by `exp(-M^2)`.
+Every low-frequency coefficient is at least `exp(-1/M^2)` times its
+initial value. Their fourth moment is a sum of positive Fourier products.
+Consequently
+
+```text
+E(t_M)<M^(-3),
+F(t_M)>=M^(-8)exp(-4/M^2)Q_M,
+Y(t_M)>M/8,
+V_eff(t_M)/V_eff(0)<16/M.                                 (IC8)
+```
+
+The elementary bounds `exp(2M^2)>=2M^4>M^3` and
+`exp(-4/M^2)>=1-4/M^2>1/2` suffice. Thus `M>=7521`
+gives more than the 470-fold effective-volume decrease in IC5, without
+any pressure work. Multiplying IC6 by `E(0)^(-1/2)` normalizes its initial
+energy to one and leaves every ratio unchanged. These normalized initial
+velocities also satisfy `||u0||infinity<2` and `||u0||4^4<2`, uniformly
+in `M`. Their higher derivatives grow with `M`.
+
+In these flows the absolute `F(t)` decreases throughout. The original
+passive field is exactly `H=u`, hence `a=Pi H=u`, `Z=0`, `r=0`,
+and the PPC5 allowance is zero. Viscosity removes the stronger fast
+background and reveals a weak concentrated part prepared in the datum.
+It does not renew dangerous stretching. IC8 refutes monotone decrease
+of `Y` and any uniform `Y` cap over the class with initial energy one,
+velocity supremum below two and fourth moment below two. It does not
+refute a full-datum allowance,
+PA3 in its activated regime, or the original fixed-reference observer.
+
+### The exact normalization defect and its bounded repair
+
+For a general smooth unforced history, retain the complete balances
+
+```text
+E'=-2nu D2,                D2=||grad u||2^2,
+F'+nu D4=G,
+G=-4int |u|^2 u.grad p,
+D4=4int |u|^2|grad u|^2+2int |grad(|u|^2)|^2.
+```
+
+Where `E>0`, differentiation gives
+
+```text
+Y'+nu D4/E^2=G/E^2+(4nu D2/E)Y.                           (IC9)
+```
+
+The normalization creates a positive production term even when `G=0`.
+Its time integral as a coefficient is `2log(E(0)/E(t))`, which is not
+bounded uniformly over the preceding bounded class on a fixed horizon.
+
+Keep a fixed original energy `E0=E(0)>0` instead of letting the denominator
+vanish. The corrected observation and remaining coefficient budget are
+
+```text
+J=F/(E+E0)^2,        k_E=4nu D2/(E+E0),
+R_E=2log((E+E0)/E0),
+J'+nu D4/(E+E0)^2=G/(E+E0)^2+k_E J,
+R_E'=-k_E,             0<=R_E<=2log2,
+int_0^t k_E<=2log2.                                       (IC10)
+```
+
+Thus normalization contributes at most a factor of four in Gronwall,
+with one original budget carried through all joined intervals. This
+pays the coefficient, not an additive bound on `int k_E J` independent
+of `J`. It leaves the entire signed pressure work visible.
+Indeed `exp(R_E)J=F/E0^2`: the repaired formulation is equivalent to the
+absolute moment, and supplies no new NS-specific power gain. The same
+scalar repair applies on either domain where the stated energy identity
+holds. No new continuation consumer is needed.
+
+If the numerator is the generated moment `||Z||4^4`, the kinetic clock
+must still use the FULL fluid's `E`, and the source is the complete
+`G(Z)+W`. The generated field's kinetic energy is not an unforced energy
+ledger. Nor does pointwise comparability of two weights transport an
+upper bound on a signed pressure-history integral. The exact integrating
+factor, or a separate justification of the changed history weight, must
+be retained.
+
+The checker verifies the moment formula by separate complete convolutions,
+the zero advection/pressure source, normalization identities and rational
+bounds. The heat-history and general energy-balance arguments above are
+analytic, not newly Lean-certified. The arbitrary-data pressure payment
+remains open.
