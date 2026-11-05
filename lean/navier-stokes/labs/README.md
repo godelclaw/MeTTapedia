@@ -105603,6 +105603,84 @@ record above a full-datum threshold, or an infinite cascade.
 python3 lean/navier-stokes/labs/bounded_pressure_correction.py
 ```
 
+### Fixed heat weights retain the fine nonlinear return
+
+The same checker tests replacing one heat age by two. This is a test of
+a proposed pressure correction, not an arbitrary-data history payment.
+Let `H_s=exp(nu s Delta)` and, for one fixed bounded smooth weight, set
+
+```text
+C_w(v)=integral_0^infinity w(s)G(H_s v)ds,
+Q_w(v)=DC_w(v)[N(v)], A_w(v)=DC_w(v)[R].
+```
+
+For the actual equation `v_t=nu Delta v+N(v)+R`, integration by parts
+in heat age gives the COMPLETE identity
+
+```text
+C_w'=-w(0)G(v)-integral_0^infinity w'(s)G(H_s v)ds
+                         +Q_w+A_w.                   (FHW1)
+```
+
+The derivative and boundary integrals must converge; finite sums of
+decaying exponentials satisfy this on the smooth mean-zero torus fields
+used here. In particular the coefficient needed to cancel the instantaneous
+bill is `w(0)`. Neither the next self-response nor the internal parent
+work disappears when two ages are combined.
+
+Use the existing real solenoidal null-forecast datum
+`V=(cos y+cos(y+z)/4,cos z,cos x)`. Its complete forecast is zero, while
+its nonlinear heat response is
+
+```text
+phi(rho)=5exp(-8rho)/288-exp(-10rho)/6912>0,
+q(eta)=integral_0^infinity exp(-eta rho)phi(rho)drho,
+q(0)=149/69120, D4(V)=2931/256.                        (FHW2)
+```
+
+Fix a weight independently of `A,K`. For integer `K>0`, exact physical
+scaling of the FULL nonlinear source gives
+
+```text
+Q_w(A V(Kx))=A^6/nu integral_0^infinity
+                        w(rho/(nu K^2))phi(rho)drho,
+D4(A V(Kx))=A^4 K^2 D4(V).                            (FHW3)
+```
+
+Boundedness and continuity at zero imply that the normalized integral
+in FHW3 tends to `w(0)q(0)` as `K` increases. Thus any such fixed
+normalized weight retains a nonzero leading fine-scale response.
+This includes finite signed mixtures, not only positive weights.
+
+For the proposed flat weight `w=2exp(-s)-exp(-2s)`, both `w(0)=1`
+and `w'(0)=0`. Its response is `2q(eta)-q(2eta)=q(0)+O(eta^2)`,
+where `eta=1/(nu K^2)`. Flattening removes a correction to the old
+response, not that response itself. By contrast `exp(-s)-exp(-2s)`
+gives `373eta/1382400+O(eta^2)`, but its zero boundary value also removes
+the instantaneous `G` cancellation in FHW1.
+
+This failure has actual positive-viscosity examples. For the flat weight,
+`nu K^2>=1` implies its normalized response exceeds `q(0)/2`.
+Choose `A=128nu K`. At the initial null forecast, the bounded coercive
+stock `Y=F+C_w/sqrt(1+4C_w^2/F^2)` has
+
+```text
+Y'=-nu D4+Q_w>0,
+Q_w/(nu D4)>128^2 q(0)/(2D4(V))>1.                   (FHW4)
+```
+
+For any other fixed bounded continuous weight with `w(0)=1`, FHW3 gives
+the same strict inequality for sufficiently large integer `K`.
+
+These are prepared smooth full-fluid data, with actual local unforced NS
+histories; strict positivity persists briefly. The original norms vary
+with `A,K`. They are not attained high-r states of the original generated
+remainder. A finite full-datum burst allowance, datum-dependent or adaptive
+weights, PPC5 and regularity are not refuted. The completed test rules out
+an automatic extra frequency power from this fixed-weight repair. Adding
+more fixed heat ages does not supply that gain. The general kernel and
+local PDE arguments remain analytic, not newly Lean-certified.
+
 ## An actual pressure reversal defeats an algebraic choice of correction
 
 [`pressure_return_signs.py`](pressure_return_signs.py) tests the remaining

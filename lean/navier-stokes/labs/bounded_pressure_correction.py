@@ -103,6 +103,79 @@ def cosine(k, v):
     return [{k: Q(a)/2, tuple(-q for q in k): Q(a)/2} if a else {} for a in v]
 
 
+def fixed_heat_filter_checks(coefficients):
+    """Test a two-age repair without dropping its heat-boundary term.
+
+    General kernel scaling and transfer to local NS histories are analytic.
+    The exact response coefficients come from the complete Fourier fixture.
+    """
+    eta = s.symbols('eta', nonnegative=True)
+    response = sum(s.Rational(str(a.x))/(eta+age)
+                   for age, a in coefficients.items())
+    q0 = s.Rational(149, 69120)
+    zero(response.subs(eta, 0)-q0, 'the full zero-discount nonlinear response')
+    # phi(rho)=exp(-8rho)*(120-exp(-2rho))/6912 is positive.
+    need(coefficients == {8: Q(5)/288, 10: -Q(1)/6912},
+         'both signs and all heat exponents are retained')
+    numerator, denominator = s.fraction(s.factor(-s.diff(response, eta)))
+    need(all(a > 0 for a in s.Poly(numerator, eta).all_coeffs())
+         and all(a > 0 for a in s.Poly(denominator, eta).all_coeffs()),
+         'the complete response decreases with discount')
+
+    age = s.symbols('age', nonnegative=True)
+    flat_kernel = 2*s.exp(-age)-s.exp(-2*age)
+    difference_kernel = s.exp(-age)-s.exp(-2*age)
+    need(flat_kernel.subs(age, 0) == 1
+         and s.diff(flat_kernel, age).subs(age, 0) == 0,
+         'the proposed flat kernel retains G and removes its first age slope')
+    need(difference_kernel.subs(age, 0) == 0,
+         'a vanishing-age kernel loses the instantaneous G boundary')
+    flat_response = 2*response-response.subs(eta, 2*eta)
+    difference_response = response-response.subs(eta, 2*eta)
+    zero(flat_response.subs(eta, 0)-q0, 'flattening does not cancel the leading return')
+    zero(s.diff(flat_response, eta).subs(eta, 0),
+         'only the first correction to that nonzero return cancels')
+    need(s.limit(difference_response/eta, eta, 0, dir='+')
+         == s.Rational(373, 1382400),
+         'the disappearing return has one extra age factor, but no G boundary')
+
+    nu, K, lam = s.symbols('nu K lam', positive=True)
+    need(s.limit(response.subs(eta, lam/(nu*K**2)), K, s.oo) == q0,
+         'every fixed discount has the same fine-scale leading coefficient')
+    a, b, G, C1, C2, Q1, Q2, R1, R2, mu = s.symbols(
+        'a b G C1 C2 Q1 Q2 R1 R2 mu', real=True)
+    complete_rate = a*(-G+lam*C1+Q1+R1)+b*(-G+mu*C2+Q2+R2)
+    zero(complete_rate-(-(a+b)*G+a*lam*C1+b*mu*C2
+                        +a*Q1+b*Q2+a*R1+b*R2),
+         'both full self-responses and both internal-parent works remain')
+    need(s.diff(complete_rate, G) == -(a+b),
+         'the same weight sum controls G cancellation and the fine response')
+
+    # For 0<=eta<=1, flat_response>=response(2eta)>=response(2)>q0/2.
+    # The first comparison follows from decreasing response. The second
+    # uses positivity of the full heat profile, not separate term signs.
+    need(response.subs(eta, 2) > q0/2, 'a uniform positive response on the stated range')
+    D4 = s.Rational(2931, 256)
+    lower_ratio = s.cancel(128**2*q0/(2*D4))
+    need(lower_ratio > 1, 'the entire physical quartic diffusion can be exceeded')
+    return {
+        'flat_kernel': '2 exp(-s) - exp(-2s)',
+        'heat_boundary_value': '1', 'heat_boundary_slope': '0',
+        'full_response_at_fine_scales': str(q0),
+        'difference_kernel': 'exp(-s) - exp(-2s)',
+        'difference_kernel_boundary_value': '0',
+        'difference_response_first_coefficient': '373/1382400',
+        'physical_scaling': 'C_w(A V(Kx))=A^5/(nu K) int w(rho/(nu K^2)) g(rho)drho',
+        'nonlinear_response_scaling': 'Q_w(A V(Kx))=A^6/nu int w(rho/(nu K^2)) phi(rho)drho',
+        'diffusion_scaling': 'D4(A V(Kx))=A^4 K^2 D4(V)',
+        'positive_stock_derivative': 'A=128 nu K, integer K>=1, nu K^2>=1',
+        'response_over_diffusion_lower_bound': str(lower_ratio),
+        'scope': 'prepared actual full-u local histories; not reached high-r original Z',
+        'excluded_gain': 'no automatic fine-frequency power from fixed bounded continuous kernels with w(0)=1',
+        'not_excluded': 'datum-dependent/adaptive kernels, finite burst allowances, PPC5 or regularity',
+    }
+
+
 def null_forecast_fixture():
     U = p.vsum(cosine((0, 1, 0), (1, 0, 0)),
                cosine((0, 0, 1), (0, 1, 0)),
@@ -122,6 +195,22 @@ def null_forecast_fixture():
     coefficients = {age: v for (age, degree), v in profile.items() if degree == 1}
     need(coefficients == {8: Q(5)/288, 10: -Q(1)/6912},
          'every heat age, including the negative contribution, is retained')
+    for amplitude, frequency in ((3, 2), (2, 3)):
+        dilate = lambda field, factor: [
+            {tuple(frequency*x for x in k): factor*a for k, a in row.items()}
+            for row in field]
+        scaled = dilate(U, Q(amplitude))
+        scaled_N = p.source(scaled)
+        p.equal(scaled_N, dilate(N, Q(amplitude**2*frequency)),
+                'the complete physical nonlinearity has the stated scaling')
+        need(h.profile(scaled, scaled_N)
+             == {(frequency**2*age, degree):
+                 Q(amplitude**(5+degree)*frequency**(1+degree))*a
+                 for (age, degree), a in profile.items()},
+             'the full heat response retains every scaled output and age')
+        need(p.quartic_diffusion(scaled)
+             == Q(amplitude**4*frequency**2)*p.quartic_diffusion(U),
+             'the complete quartic diffusion has the physical scaling')
     eta = s.symbols('eta', nonnegative=True)
     combined = sum(s.Rational(str(v.x))/(eta+age) for age, v in coefficients.items())
     zero(combined-(119*eta+1192)/(6912*(eta+8)*(eta+10)),
@@ -138,6 +227,7 @@ def null_forecast_fixture():
             'modes': len(set().union(*U)), 'full_N_modes': len(set().union(*N)),
             'F4': '5699/2048', 'D4': '2931/256', 'G': '0', 'DG_N': '119/6912',
             'Q_lambda': '(119*lambda+1192*nu)/(6912*(lambda+8*nu)*(lambda+10*nu))',
+            'fixed_heat_filter_test': fixed_heat_filter_checks(coefficients),
             'scope': 'analytic actual full-flow activation from this datum; auxiliary PPC H is an operator fixture',
             'not_proved': 'reached PPC null state, renewed record, infinite cascade, or failure of a full-datum allowance'}
 
