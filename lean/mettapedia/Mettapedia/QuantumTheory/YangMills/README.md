@@ -3323,11 +3323,42 @@ arbitrary, `mass(b_u-b_t)<=1536/lambda^2*(u-t)^2*card(T)`.
 Minima exist and need not be interior. Constants precede volume, retained
 fields and source sets; the initial physical source value is not discarded.
 
+[WilsonCurrentSpatial.lean](WilsonCurrentSpatial.lean) assembles the actual
+next conditional Hessian: exact root insertion of the generated prior,
+normalized averaged kernel and logarithmic Haar correction. Let
+`P=24+(9216/g)*exp(u/2)`,
+`E=P+2*(sharpHessianUpper+9648)*exp(8*eta)` and
+`K=49*E*exponentialVolumeBound 4 eta`. Every Hessian block is at most
+`beta*E*exp(-2*eta*distance)*norm(a)*norm(b)`, and the weighted row is
+at most `beta*K`, with the existing root-origin distance. The row theorem
+retains all first-chart hypotheses and the reference lift, requires
+`0<=r<=min(1/66,g/2304)`, twice the first radius at most one, and exterior
+norms at most one.
+
+The reusable [ExponentialHessianLocalization.lean](../../ProbabilityTheory/ExponentialHessianLocalization.lean)
+controls exponential localization without a finite-range assumption.
+With `rho=min(eta/2,eta*lambda/(4*K))`, the curved reserve gives weighted
+coercivity `beta*lambda/4`. Under all its thermal assumptions and
+`r<=p/sqrt(beta)`, any constrained minimum satisfies `norm(b_i)<=C*r1`,
+where `C=(192/lambda)*sqrt(49*exponentialVolumeBound 4 (2*rho))` and the
+first radius and exterior are at most `r1<=1`. Inward feasible variations
+retain the boundary constraint. The physical source at that minimum is
+at most `(p/sqrt(beta)+4*C*r1)^2*card(T)/2`; the complete minimum drop
+is bounded by `403/804*t*beta*(p/sqrt(beta)+4*C*r1)^2*card(T)` on the
+fresh source interval. Constants precede volume and retained data.
+Interior containment still needs `C*r1<r`, and no radius enlargement by
+`C` is justified at subsequent scales. When that inequality fails, the
+ambient radius bound may be stronger. On the thermal chart itself,
+`beta*F_T<=25*p^2*card(T)/2` already follows from the plaquette bound.
+This is the physical plaquette source, not the frozen source with its
+matched nonlocal reference and winding terms. Its comparison dictionary
+and normalized full-Haar interfaces remain to be paid.
+
 These bounds do not cover a bad exterior or arbitrary generated priors.
-The quadratic `q` is not a local nonlinear source bound. Fresh uncentered
-source means, spatial location and retained-field control of the unsourced
-minimum, locally modified full-Haar partition ratios and connected
-bad/interface payments remain open. No repeated-scale
+The quadratic `q` is not a local nonlinear source bound. Full-Haar source
+means, normalized local chart changes and connected
+bad/interface payments remain open. The regular-chart minimum bound
+does not establish inductive chart containment. No repeated-scale
 reserve or additive coupling shift is concluded.
 
 [WilsonStarActivity.lean](WilsonStarActivity.lean) proves a fresh source and
