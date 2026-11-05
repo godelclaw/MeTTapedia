@@ -27,6 +27,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonConditionalReferenceGram
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceSchur
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceCurvature
 import Mettapedia.QuantumTheory.YangMills.WilsonFixedChartSchur
+import Mettapedia.QuantumTheory.YangMills.WilsonLogChartContact
 
 
 /-!
@@ -1483,3 +1484,14 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonFixedChartSchur.thermalTolerance_pos
 #check Mettapedia.QuantumTheory.YangMills.WilsonFixedChartSchur.fixedChartThreshold
 #check Mettapedia.QuantumTheory.YangMills.WilsonFixedChartSchur.output_curvature_lower_thermal
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonLogChartContact.logAcceleration_bound
+#check Mettapedia.QuantumTheory.YangMills.WilsonLogChartContact.accelerationContact_bound
+#check Mettapedia.QuantumTheory.YangMills.WilsonLogChartContact.accelerationContact_thermal
+#check Mettapedia.QuantumTheory.YangMills.WilsonLogChartContact.logAcceleration_eq_curve
+#check Mettapedia.QuantumTheory.YangMills.WilsonLogChartContact.outputRatio_posterior_partition
+#check Mettapedia.QuantumTheory.YangMills.WilsonLogChartContact.logOutput_smooth
+#check Mettapedia.QuantumTheory.YangMills.WilsonLogChartContact.output_score_integral
+#check Mettapedia.QuantumTheory.YangMills.WilsonLogChartContact.logOutput_chart_hessian
+#check Mettapedia.QuantumTheory.YangMills.WilsonLogChartContact.chartCurve_velocity_mass
+#check Mettapedia.QuantumTheory.YangMills.WilsonLogChartContact.logOutput_hessian_lower_thermal

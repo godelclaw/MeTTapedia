@@ -188,3 +188,4 @@ import Mettapedia.QuantumTheory.YangMills.WilsonConditionalReferenceGram
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceSchur
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceCurvature
 import Mettapedia.QuantumTheory.YangMills.WilsonFixedChartSchur
+import Mettapedia.QuantumTheory.YangMills.WilsonLogChartContact
