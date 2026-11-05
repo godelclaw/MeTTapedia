@@ -16,6 +16,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonRegularKinetic
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularCurrent
 import Mettapedia.QuantumTheory.YangMills.WilsonCurvedKinetic
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularCurved
+import Mettapedia.QuantumTheory.YangMills.WilsonKineticWindingOperators
 
 /-!
 # Yang-Mills Proof State Regression
@@ -1379,3 +1380,12 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonCurvedKinetic.rooted_curvatureJet_sub_fieldEnergy_bound
 #check Mettapedia.QuantumTheory.YangMills.WilsonCurvedKinetic.row_le_joint_gram
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegularCurved.jointRay_second_ge_covariant_rows
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonKineticWindingOperators.coordinateWord_apply
+#check Mettapedia.QuantumTheory.YangMills.WilsonKineticWindingOperators.integerFilter_curvature
+#check Mettapedia.QuantumTheory.YangMills.WilsonKineticWindingOperators.integerFilter_adjoint
+#check Mettapedia.QuantumTheory.YangMills.WilsonKineticWindingOperators.integerGram_decomposition
+#check Mettapedia.QuantumTheory.YangMills.WilsonKineticWindingOperators.integerGramError_weighted
+#check Mettapedia.QuantumTheory.YangMills.WilsonKineticWindingOperators.wilson_coefficientMoment_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonKineticWindingOperators.wilson_integerGramError_weighted
+#check Mettapedia.QuantumTheory.YangMills.WilsonKineticWindingOperators.integerQuadratic_principal_bound
