@@ -3131,6 +3131,39 @@ retained. The error is counting mass of order `p*sqrt(beta)`; it does not
 yield an additive constant running-coupling shift or an iteration theorem.
 Exact primitive integral agreement retains radius/exterior at most `cutoff/2`.
 
+[WilsonFixedChartSchur.lean](WilsonFixedChartSchur.lean) varies the output
+inside a neighborhood while keeping the input chart, domain, exterior and
+prior fixed. Its posterior Hamiltonian is exactly
+`H_W=H_base+s*sum <V0_l-W_l,M_l>`. The normalized kernel partition
+functions stay in the base potential. `posteriorLaw_eq_tilted` and
+`output_curvature_identity` identify the actual posterior and the genuine
+negative-log output derivative, including the direct contact and centered
+score variance.
+
+Each root enters at most two means. Put `g=centerGap` and
+`e=beta*(completionBudget*cutoff+576*r+672*delta)`.
+For twice the input radius and exterior norm at most `r<=1`, output chord
+at most `delta<=g/2304`, and `2*e<=beta*g/2`,
+`output_curvature_lower` gives
+
+```
+G_W'' >= Schur(V0,a,c) - e*(1+128/g^2)*sum c_l^2.
+```
+
+The reusable [NonlinearChartSchur.lean](../../ProbabilityTheory/NonlinearChartSchur.lean)
+uses variable-Hessian Brascamp–Lieb and the exact stationary cost split;
+it preserves the complete Schur coefficient. With `K=completionBudget+1248`,
+define `tau(epsilon)=min(1,g/2304,g/(4*K),epsilon/(K*(1+128/g^2)))` and
+`fixedChartThreshold(p,epsilon)=max(1,(p/tau(epsilon))^2)`.
+These constants precede volume, region, background and frames.
+If cutoff, twice the input radius, exterior norm and output chord are at
+most `p/sqrt(beta)`, `output_curvature_lower_thermal` reduces the debit
+to `epsilon*beta*sum c_l^2`. All existing Chart hypotheses remain in force;
+primitive agreement retains the half-cutoff conditions.
+The error is still counting mass and the reference Schur form is at V0.
+Current kinetic/winding comparison, next-chart gauge assembly, fresh
+local source/minimum payments and full-Haar bad interfaces remain open.
+
 [WilsonRegularCurrent.lean](WilsonRegularCurrent.lean) identifies the next
 root law using that actual regular output as its prior. Its positive
 continuous weight is `prior(rootedSection)*density(next kernel)`, with
