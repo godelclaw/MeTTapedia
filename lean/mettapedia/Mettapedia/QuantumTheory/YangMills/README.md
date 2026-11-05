@@ -3020,6 +3020,37 @@ laws. Root-coordinate jets are not identified with retained-field scores.
 Generated-prior control, connected bad interfaces, the signed reserve and
 preservation of the frozen RG rate remain separate obligations.
 
+[WilsonRegularOutput.lean](WilsonRegularOutput.lean) identifies the actual
+kernel output scores and diagonal contacts on a **fixed** primitive input
+chart. With `s=alpha*beta`, the score's genuine linearization has error
+`18*s*r^2`; the contact differs from `s` by at most `6*s*r`. The signed
+contact-minus-covariance response `H` and the complete quadratic reference
+response `H0` satisfy
+
+```
+abs(H(l,m)-H0(l,m)) <= E*exp(-eta*dist(l,m)/2)
+weightedResponseSeminorm(eta/4,H-H0) <= E*V4(eta/4)
+E = 6*s*r + 216*s^2*r^3*exp(gamma/2) + 36*C2*delta*s^2*r^2.
+```
+
+At `r=cutoff=p/sqrt(beta)` and `4<=alpha<=8`, `E/beta<=K(p)/sqrt(beta)`,
+where `K(p)=48*p+13824*exp(gamma/2)*p^3+2304*C2*B3*p^5`.
+The explicit threshold `(K(p)*V4(eta/4)/epsilon)^2` gives an
+`epsilon*beta` row error, in addition to the chart hypotheses.
+`output_curvature_identity` identifies `H` with the genuine negative-log
+second derivative of the positive kernel ratio, normalized to one at the
+base output. It is not asserted to have unit Haar integral over outputs.
+The error in every rotation quadratic form is bounded by the same row
+constant times `sum c(l)^2`.
+
+On the agreement chart (region radius and frozen exterior at most
+`cutoff/2`), `outputRatio_primitive_integral` retains the exact primitive
+Wilson action, kernel normalizers and Haar Jacobian. The reference is the
+complete quadratic law on those same product balls, with nonzero means
+retained. This is a counting-mass error, not a kinetic-relative reserve.
+Later generated priors, full-Haar bad/interface payment and preservation
+of the frozen RG spatial rate remain open.
+
 [WilsonStarActivity.lean](WilsonStarActivity.lean) proves a fresh source and
 boundary-response estimate for any nonempty finite collection of original
 Wilson staples. For `E(v)=sum potential(q_i*v^{-1})` and the fixed flat-star
