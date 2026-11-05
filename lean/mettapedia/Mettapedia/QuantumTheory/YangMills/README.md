@@ -3098,10 +3098,37 @@ threshold applies. Exact primitive integral agreement still requires
 radius and exterior at most `cutoff/2`.
 
 The error remains counting mass and cannot be absorbed against massless
-forward curvature uniformly in volume. The adjacent curved conditional
-reference comparison and full-Haar bad/interface reconstruction remain
-open. Forward source preservation also needs sourced means and modified
-partition normalization; no repeated-scale reserve is concluded.
+forward curvature uniformly in volume.
+
+[WilsonRegularCurrent.lean](WilsonRegularCurrent.lean) identifies the next
+root law using that actual regular output as its prior. Its positive
+continuous weight is `prior(rootedSection)*density(next kernel)`, with
+tree links fixed and the full root-Haar normalizer explicit.
+`normalizer_chart` and `integral_normalized_chartDensity` prove exact
+Haar-chart equality and normalized integral one. The actual kernel
+normalization and logarithmic Haar Jacobian are retained.
+
+At every aligned background, `kernelRay_second` equals
+`s*countingMass(rootBlockL X)+normalizerContact`, the latter nonnegative
+for `s>=0`. The Haar contribution is `(2/3)*coordinateMass X`.
+For flat retained fields, the preceding complete kinetic/winding lower
+bound and the next kernel with `s=delta*beta`, `delta>=4`, absorb the
+counting error. Put `gamma=1/(589896*pi^2)` and choose
+`beta>=(K(p)*V4(eta/4)/(2*gamma))^2`, with all inherited Chart assumptions.
+`normalized_flat_reserve` proves
+
+```
+second derivative of -log(normalized chart density)(t*X) at t=0
+  >= (2*gamma*beta+2/3)*coordinateMass X.
+```
+
+This is at the aligned reference, not a bound throughout the next chart.
+The first prior remains regular-conditioned and need not be gauge
+invariant. The root-Haar identity with fixed tree variables is not a
+full-torus gauge reduction. Curved comparison, covariant chart assembly,
+selected-current marginalization and connected bad/interface payments
+remain open. Fresh sourced means/minima and modified partition ratios
+are also required; no repeated-scale reserve is concluded.
 
 [WilsonStarActivity.lean](WilsonStarActivity.lean) proves a fresh source and
 boundary-response estimate for any nonempty finite collection of original
