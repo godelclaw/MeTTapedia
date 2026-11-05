@@ -22,6 +22,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonConditionalPolynomial
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalCellFrame
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalSymbol
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceTangentLift
+import Mettapedia.QuantumTheory.YangMills.WilsonConditionalInverse
 
 
 /-!
@@ -1413,3 +1414,13 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonReferenceTangentLift.currentGeneratedQuadratic_curvature
 #check Mettapedia.QuantumTheory.YangMills.WilsonReferenceTangentLift.currentCurvatureRows_norm_sq
 #check Mettapedia.QuantumTheory.YangMills.WilsonReferenceTangentLift.currentCurvatureRows_eq_zero
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonConditionalInverse.inverseCoefficient_exp_decay
+#check Mettapedia.QuantumTheory.YangMills.WilsonConditionalInverse.inverseCoefficient_real
+#check Mettapedia.QuantumTheory.YangMills.WilsonConditionalInverse.symbolCoefficient_exp_decay
+#check Mettapedia.QuantumTheory.YangMills.WilsonConditionalInverse.inverse_coefficientMoment_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonConditionalInverse.symbol_coefficientMoment_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonConditionalInverse.symbol_inverse_convolution
+#check Mettapedia.QuantumTheory.YangMills.WilsonConditionalInverse.inverse_symbol_convolution
+#check Mettapedia.QuantumTheory.YangMills.WilsonConditionalInverse.conditional_rootFilter_inverse_error
+#check Mettapedia.QuantumTheory.YangMills.WilsonConditionalInverse.frozen_rate_le_filterRate

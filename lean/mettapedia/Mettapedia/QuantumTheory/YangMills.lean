@@ -183,3 +183,4 @@ import Mettapedia.QuantumTheory.YangMills.WilsonConditionalPolynomial
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalCellFrame
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalSymbol
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceTangentLift
+import Mettapedia.QuantumTheory.YangMills.WilsonConditionalInverse
