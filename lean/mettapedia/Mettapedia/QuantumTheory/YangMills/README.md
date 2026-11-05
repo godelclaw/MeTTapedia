@@ -2921,6 +2921,39 @@ normalization, retained-field responses, connected bad regions and the
 full-Haar signed reserve remain open. Pair covariance does not establish
 higher connected cumulants. The constants are extremely conservative.
 
+[WilsonRegularComparison.lean](WilsonRegularComparison.lean) integrates
+that covariance control through a simultaneous variation of **all** local
+Taylor remainders. Write `H0=sum T2(f)`, `Hhat=H0+sum R_f`,
+`F_I=sum_(f in I) R_f`, and normalize each law on the same product ball
+with the same frozen exterior. Coefficients `abs(w_f)<=1` retain the lower
+Hessian bound `beta*g/2`, upper bound `beta*U`, exact supports and spatial
+covariance rate. These bounds hold throughout
+`H(s,t)=H0+s*sum R_f-t*F_I`, for `s,t` in `[0,1]`.
+
+With `Cstar=3332*exp(gamma/2)*exponentialVolumeBound(4,2*eta)` and
+`delta=beta*B3*rc^3`, `normalized_source_comparison` proves
+
+```
+abs(log E_Hhat(exp F_I) - log E_H0(exp F_I)) <= Cstar*delta^2*card(I).
+```
+
+The exact mixed log-partition Hessian pays the covariance of the selected
+patch with the whole remainder sum. Both source normalizers remain.
+`touching_card` bounds all factors meeting a root patch `T` by `68*card(T)`.
+At `rc=p/sqrt(beta)`, `thermal_patch_comparison` gives
+`68*Cstar*B3^2*p^6/beta*card(T)`.
+`thermal_patch_comparison_small` makes this at most `epsilon*card(T)`
+above the explicit threshold
+`max(completionThreshold(p),68*Cstar*B3^2*p^6/epsilon)`, for `epsilon>0`.
+The constants precede volume and background data; `delta<=1` is not required.
+The shared variance proof is `WilsonRegularCovariance.Chart.variance_contract_for`.
+
+The source is a selected Taylor modification, not an arbitrary curvature
+source. Its quadratic-reference cost and nonzero mean are retained.
+Later generated priors, full-Haar complements and connected interfaces are
+not estimated here. The spatial rate has not been compared with the frozen
+RG rate; no preservation of that weighted norm is inferred.
+
 [WilsonStarActivity.lean](WilsonStarActivity.lean) proves a fresh source and
 boundary-response estimate for any nonempty finite collection of original
 Wilson staples. For `E(v)=sum potential(q_i*v^{-1})` and the fixed flat-star
