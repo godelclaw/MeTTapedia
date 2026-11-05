@@ -1,3 +1,4 @@
+import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonConvexCompletion
 import Mettapedia.QuantumTheory.YangMills.WilsonStarActivity
@@ -1214,3 +1215,18 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison.thermal_source_comparison
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison.thermal_patch_comparison
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison.thermal_patch_comparison_small
+
+-- Bounded perturbations of the actual generated Wilson response.
+#check Mettapedia.QuantumTheory.YangMills.WilsonWeightComparison.ratio_le_of_weights
+#check Mettapedia.QuantumTheory.YangMills.WilsonWeightComparison.abs_variance_sub
+#check Mettapedia.QuantumTheory.YangMills.WilsonWeightComparison.expectation_difference_sq
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedComparison.curvatureError_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedComparison.curvatureError_mean_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedComparison.generatedScore_difference_sq
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedComparison.actual_tilted_curvature_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedComparison.generated_prior_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedComparison.wilson_current_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedComparison.actual_conditional_curvature_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedComparison.wilson_current_comparison_small
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedComparison.plaquetteSource_bound
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedComparison.plaquetteSource_values
