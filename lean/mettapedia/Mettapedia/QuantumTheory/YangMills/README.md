@@ -3254,12 +3254,33 @@ at most `p/sqrt(beta)`, `4<=delta<=8`, and the preceding thermal bounds
 on cutoff, twice the first radius, exterior and next logarithms.
 Constants precede volume and retained fields.
 
-The first prior remains regular-conditioned and need not be gauge
-invariant. The root-Haar identity with fixed tree variables is not a
-full-torus gauge reduction. Covariant chart assembly, selected-current
-marginalization, fresh sourced means/minima and connected bad/interface
-payments remain open. The quadratic `q` is not a local nonlinear source
-bound. No repeated-scale reserve or additive coupling shift is concluded.
+[WilsonRegularHistory.lean](WilsonRegularHistory.lean) identifies the
+first prior with a ratio of primitive Wilson chart partitions under the
+half-cutoff conditions. Its next root law is the normalized marginal of
+the coupled regular fiber, retaining both kernels and the Haar Jacobian.
+The full two-step marginal density separately has an exact nested
+root-Haar representation at arbitrary kernel widths. Gauge reduction
+uses the full invariant prior before splitting regular and bad regions;
+no invariance of each restricted component is assumed.
+
+[WilsonCurrentSources.lean](WilsonCurrentSources.lean) re-derives a fresh
+physical-source estimate from that regular generated conditional
+Hamiltonian. For a selected sum `F_T` of Wilson plaquette energies of the
+next input, the tilt `H_t=H-t*beta*F_T` has Hessian at least
+`lambda*beta/4` for `0<=t<=lambda/38592`. With all preceding curved-chart
+hypotheses and `0<2*r<=p/sqrt(beta)`, its normalized radius-r product law
+satisfies `Var_t(F_P)<=192/(beta*lambda)*E_t(F_P)`. The source set and
+tested set may differ. The same constant holds in any selected root
+region with exterior norm at most `2*r`, retaining boundary plaquettes.
+Probability, positive normalization and the sourced prior-times-kernel
+identity are proved. The first primitive identity still requires the
+first radius and exterior at most half the cutoff.
+
+These bounds do not cover a bad exterior or arbitrary generated priors.
+The quadratic `q` is not a local nonlinear source bound. Fresh uncentered
+source means, moving minima, locally modified full-Haar partition ratios
+and connected bad/interface payments remain open. No repeated-scale
+reserve or additive coupling shift is concluded.
 
 [WilsonStarActivity.lean](WilsonStarActivity.lean) proves a fresh source and
 boundary-response estimate for any nonempty finite collection of original
