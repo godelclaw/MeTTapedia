@@ -107270,6 +107270,47 @@ bounds. The heat-history and general energy-balance arguments above are
 analytic, not newly Lean-certified. The arbitrary-data pressure payment
 remains open.
 
+### Isotropic symmetry breaking compared with the original datum
+
+[Barker--Prange--Tan, Theorem A', Section 2.2](https://prange.perso.math.cnrs.fr/papers/breaking.pdf)
+construct actual smooth periodic unforced solutions with initially zero
+third velocity component and large terminal critical Besov norm in every
+constant spatial direction. Their small Besov difference is from a large
+reference field. It is not smallness of the full original datum.
+
+Write `H=sum_(j=1)^n 1/j`, `Gamma=H^(1/3)`, `R=n^3`. Their estimates give
+
+```text
+k_j=8^j T^(-1/2), T comparable to H^(-1),
+u(t)=exp(t Delta)u0+error(t),
+sup_(0<=t<=T)||error(t)||infinity <= C H^(1/3),
+||u(T)||infinity <= C H^(1/3).
+```
+
+Integer carriers use `T=L^(-2)`, `L=ceil(sqrt(H))`; the estimates retain
+fixed constants. Parseval and heat contraction on the normalized torus yield
+
+```text
+||u0||2^2=3/(2 Gamma^2) sum_(j=1)^R k_j^2/j,
+epsilon_n=C n^(3/2) H^(1/6) 8^(-n^3) ->0,
+||u(t)||4/||u0||4 <=1+epsilon_n,       0<=t<=T,
+||u(T)||4/||u0||4 <=epsilon_n.
+```
+
+With the ORIGINAL passive history and reference from IC3,
+
+```text
+r(t)^(1/4)<=1+epsilon_n/(1+C_Pi),
+epsilon_n<=1/4 implies r(t)<=6561/4096<2 on [0,T].
+```
+
+Thus this construction does not enter PPC5's `r>64` branch during its
+published interval. The checker verifies the pressure-created low-mode
+directions, original energy and scalar implications; the PDE estimates
+remain imported analytic premises. No later-history or arbitrary-data
+payment is inferred. Symmetry escape alone does not measure the unpaid
+amplification.
+
 ## Physical viscosity under Euler packet graph restriction
 
 [`euler_phase_diffusion.py`](euler_phase_diffusion.py) audits an operator

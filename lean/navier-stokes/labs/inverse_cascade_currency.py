@@ -1,21 +1,132 @@
 #!/usr/bin/env python3
 """Exact constants comparing inverse-cascade norm growth and velocity L4 growth.
 
-The PDE premises are energy decay and the original passive L4 bound. The
-near-shear history is supplied by Palasek, arXiv:2509.18595v1, Theorem 1.1.
-This checks the scalar implications, not that paper's PDE construction.
+The PDE premises include energy decay and the original passive L4 bound.
+Sources are Palasek, arXiv:2509.18595v1, Theorem 1.1, and Barker--Prange--Tan,
+On symmetry breaking for Navier--Stokes, Theorem A' and Section 2.2.
+This checks finite identities and scalar consequences of their estimates,
+not either paper's complete PDE construction.
 """
 
 import json
 from fractions import Fraction as Q
-from math import comb
+from math import comb, isqrt
 
 import sympy as s
+import pressure_history_source as fourier
 
 
 def need(condition, message):
     if not condition:
         raise AssertionError(message)
+
+
+def isotropic_creation():
+    """Compare the all-direction Besov example with full original L4 data.
+
+    The source supplies the actual solution and its uniform nonlinear-error
+    estimate. These checks do not certify that analytic PDE argument.
+    """
+    K = s.symbols("K", integer=True, positive=True)
+    blocks = [((1, -1, 0), (1, 0, 0), (1, 1, K), (0, -1, K + 1)),
+              ((1, 0, 0), (1, 1, 0), (0, 1, K), (-1, 1, K)),
+              ((1, 1, 0), (0, 1, 0), (1, -1, K), (1, 0, K))]
+    projected = [s.Matrix([-1, 1, 1]) / 3,
+                 s.Matrix([0, -1, 0]), s.Matrix([1, 0, 0])]
+    for spec, want in zip(blocks, projected):
+        v, vp, p, q = map(s.Matrix, spec)
+        eta = p - q
+        need(v.dot(p) == vp.dot(q) == 0 and v[2] == vp[2] == 0,
+             "all input waves are solenoidal with zero third velocity")
+        need(v.dot(v) + vp.dot(vp) == 3, "pair energy coefficient")
+        raw = v.dot(q) * vp - vp.dot(p) * v
+        need(raw[2] == 0, "the vertical output is created by pressure")
+        need(s.simplify(raw - eta * eta.dot(raw) / eta.dot(eta)) == want,
+             "the low interaction retains the Leray pressure projection")
+        # Independently compute the complete Fourier NS nonlinearity. The
+        # sin(eta.x) coefficient is -P_eta(raw)/2, hence +i P_eta(raw)/4
+        # at the positive Fourier frequency eta. No outputs are discarded.
+        for carrier in (8, 64):
+            velocity = [{}, {}, {}]
+            for amplitude, frequency in ((v, p), (vp, q)):
+                key = tuple(int(c.subs(K, carrier)) for c in frequency)
+                for j, a in enumerate(amplitude):
+                    if a:
+                        coefficient = fourier.QQ_I(int(a)) / 2
+                        velocity[j][key] = coefficient
+                        velocity[j][tuple(-c for c in key)] = coefficient
+            pressure = fourier.tensor_pressure(fourier.tensor(velocity, velocity))
+            tangent = [fourier.add(fourier.scale(-1, fourier.adv(velocity, row)),
+                                   fourier.scale(-1, fourier.diff(pressure, j)))
+                       for j, row in enumerate(velocity)]
+            need(not fourier.add(*(fourier.diff(row, j)
+                                    for j, row in enumerate(tangent))),
+                 "the complete projected nonlinearity is solenoidal")
+            key = tuple(int(c) for c in eta)
+            for row, a in zip(tangent, want):
+                need(row.get(key, fourier.ZERO)
+                     == fourier.II * fourier.QQ_I.convert(a) / 4,
+                     "full convolution agrees with the signed low-mode symbol")
+    directions = s.Matrix.hstack(*(p * (3 if j == 0 else 1)
+                                  for j, p in enumerate(projected)))
+    need(abs(directions.det()) == 1, "the three generated directions span space")
+
+    # H=harmonic(n), Gamma=H^(1/3), R=n^3. Check Parseval with all distinct
+    # carriers. Integer L=ceil(sqrt(H)) gives T=L^-2 comparable to H^-1.
+    energy_fixtures = []
+    for n in (2, 3, 4):
+        H = sum((Q(1, j) for j in range(1, n + 1)), Q(0))
+        L = isqrt(H.numerator // H.denominator)
+        L += L * L < H
+        need(H <= L * L <= 4 * H, "lattice-compatible comparable time")
+        modes, energy, lower = set(), Q(0), Q(0)
+        for j in range(1, n**3 + 1):
+            block = 0 if j <= n else (1 if j <= n * n else 2)
+            v, vp, p, q = map(s.Matrix, blocks[block])
+            carrier = 8**j * L
+            weight = Q(carrier**2, j)
+            for amplitude, frequency in ((v, p), (vp, q)):
+                key = tuple(int(c.subs(K, carrier)) for c in frequency)
+                for signed_key in (key, tuple(-c for c in key)):
+                    need(signed_key not in modes, "all Parseval modes are distinct")
+                    modes.add(signed_key)
+                energy += weight * int(amplitude.dot(amplitude)) / 2
+            lower += weight
+        need(energy == 3 * lower / 2, "Gamma^2 times the exact original energy")
+        need(energy >= Q(3, 2) * Q((8**(n**3) * L)**2, n**3),
+             "the last carrier already supplies the original energy lower bound")
+        energy_fixtures.append({"n": n, "mode_count": len(modes), "L": L})
+
+    # H<=n implies n^(3/2) H^(1/6) 8^(-n^3) <= n^2 8^(-n).
+    # The latter tends to zero: its consecutive ratio is at most 1/2.
+    n = s.symbols("n", integer=True, positive=True)
+    need(s.expand(4 * n**2 - (n + 1)**2 - (n - 1) * (3*n + 1)) == 0,
+         "a geometric majorant proves decay, rather than finite sampling")
+    epsilon = Q(1, 4)
+    C, ep = s.symbols("C ep", positive=True)
+    need(s.cancel((1 + ep + C) / (1 + C) - 1 - ep / (1 + C)) == 0,
+         "the original passive field is retained throughout the comparison")
+    need(s.cancel(ep / 2 - ep / (1 + C) - ep * (C - 1) / (2 * (1 + C))) == 0,
+         "the uniform r bound holds for every projection constant C>=1")
+    need(s.cancel(1 - (C + ep) / (1 + C) - (1 - ep) / (1 + C)) == 0,
+         "terminal r is at most one whenever the terminal velocity ratio is")
+    uniform_r = (1 + epsilon / 2)**4
+    need(uniform_r == Q(6561, 4096) and uniform_r < 2,
+         "the whole published interval stays below the r>64 regime")
+    return {
+        "source": "Barker--Prange--Tan, Theorem A-prime, Section 2.2",
+        "pressure_projected_low_vectors": [list(map(str, p)) for p in projected],
+        "actual_NS_low_sine_coefficient": "minus one half of each displayed vector",
+        "original_energy": "3/(2*Gamma^2) * sum_{j=1}^{n^3} k_j^2/j",
+        "energy_fixtures": energy_fixtures,
+        "nonlinear_error_Linfinity": "at most C*H^(1/3), for every 0<=t<=T",
+        "error_over_original_L4": "at most C*n^(3/2)*H^(1/6)*8^(-n^3) -> 0",
+        "uniform_generated_r_upper_for_small_error": str(uniform_r),
+        "terminal_velocity_over_original_L4": "tends to zero",
+        "terminal_generated_r": "at most 1 for sufficiently large n",
+        "scope": "published interval only; original passive datum and clock retained",
+        "status": "analytic source-estimate comparison, not a new payment or Lean proof",
+    }
 
 
 def filtering_concentration():
@@ -174,6 +285,7 @@ def main():
         "scope": "near-shear target window only; preceding cascade stages untested",
         "PDE_status": "analytic consequences of stated energy/passive premises",
         "viscous_filtering_concentration": filtering_concentration(),
+        "isotropic_symmetry_breaking": isotropic_creation(),
     }, sort_keys=True, indent=2))
 
 
