@@ -167,3 +167,4 @@ import Mettapedia.QuantumTheory.YangMills.WilsonConditionalReferenceContacts
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalReferencePerturbation
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalReferenceInverse
 import Mettapedia.QuantumTheory.YangMills.WilsonLocalInsertions
+import Mettapedia.QuantumTheory.YangMills.WilsonRegularCovariance

@@ -6,6 +6,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonRootedFisher
 import Mettapedia.QuantumTheory.YangMills.ConstructiveGateObstruction
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalFisher
 import Mettapedia.QuantumTheory.YangMills.WilsonLocalInsertions
+import Mettapedia.QuantumTheory.YangMills.WilsonRegularCovariance
 
 /-!
 # Yang-Mills Proof State Regression
@@ -1188,3 +1189,14 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonLocalInsertions.conditional_inserted_probability
 #check Mettapedia.QuantumTheory.YangMills.WilsonLocalInsertions.generated_source_comparison
 #check Mettapedia.QuantumTheory.YangMills.WilsonLocalInsertions.wilson_source_comparison
+
+#check Mettapedia.Combinatorics.FiniteSupportColoring.exists_colouring
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCovariance.completed_gap_of_radius
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCovariance.thermalChart
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCovariance.Chart.variance_heatBath
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCovariance.Chart.locality
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCovariance.Chart.covariance_decay
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCovariance.Chart.covariance_weighted_sum
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCovariance.Chart.activity_covariance_weighted_sum
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCovariance.Chart.sum_abs_covariance_activity_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularCovariance.Chart.law_eq_primitive
