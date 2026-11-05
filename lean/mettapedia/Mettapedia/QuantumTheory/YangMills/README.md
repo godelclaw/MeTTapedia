@@ -3100,6 +3100,36 @@ radius and exterior at most `cutoff/2`.
 The error remains counting mass and cannot be absorbed against massless
 forward curvature uniformly in volume.
 
+[WilsonCurvedKinetic.lean](WilsonCurvedKinetic.lean) identifies the exact
+holonomy commutator between the genuine plaquette derivative and the
+covariant curl. Plaquette chords at most `theta` give
+`fieldEnergy <= 2*curvatureJet + 96*theta^2*countingMass`.
+No global closeness to a flat field is assumed.
+
+[WilsonRegularCurved.lean](WilsonRegularCurved.lean) uses the actual rooted
+block contraction and complete quadratic conditional gap to prove
+`centerGap^2*sum norm(lift_i)^2 <= 64*sum c_l^2`. Retaining every contact,
+normalizer and Haar term in `jointRay_second_curved` then gives
+
+```
+Schur(B) >= beta*generatedQuadratic(n,0,4,V,B)
+  - beta*(13824*theta+3072*theta^2)/centerGap^2 * sum norm(B_l)^2.
+```
+
+For `theta=p/sqrt(beta)`, put
+`Kc(p)=(13824*p+3072*p^2)/centerGap^2`. Choose positive `epsilon,delta`
+before volume, region, exterior, admissible retained fields and frames.
+Above `(Kc(p)/epsilon)^2` and `(K(p)*V4(eta/4)/delta)^2`, with all
+inherited Chart hypotheses, `output_curvature_ge_covariant_rows_tangent`
+bounds the actual regular negative-log output Hessian below by
+`beta*generatedQuadratic-(epsilon+delta)*beta*sum norm(B_l)^2`.
+
+The quadratic is the covariant row minimum with the actual rooted block
+derivative. Its curved comparison with the frozen nonlinear
+kinetic/winding reference remains open. The error is counting mass, and
+this one-step coefficient loss is not an iteration theorem. Exact
+primitive integral agreement retains radius/exterior at most `cutoff/2`.
+
 [WilsonRegularCurrent.lean](WilsonRegularCurrent.lean) identifies the next
 root law using that actual regular output as its prior. Its positive
 continuous weight is `prior(rootedSection)*density(next kernel)`, with
