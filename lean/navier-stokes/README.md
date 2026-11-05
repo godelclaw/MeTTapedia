@@ -1381,6 +1381,66 @@ calibrations are analytic with exact supporting checks, not newly
 Lean-certified results. The arbitrary-data continuation estimate remains
 **open**.
 
+### Stochastic trajectory uniqueness leaves the deformation price open
+
+[Galeati, Theorem 4.9](https://arxiv.org/html/2406.12788v2) gives strong
+existence and path-by-path uniqueness from every point on R3 when the
+initial datum is in L2 and H^(1/2). Its Leray class is the approximation
+class in Definition 1.1, not every energy-class distributional solution.
+Remark 4.16 expressly leaves sharper gradient estimates open; its
+spatial logarithmic control does not bound the deformation moment used
+by our continuation theorem. No periodic extension is imported here.
+
+[Luo--Zhao, Theorem 1.2](https://arxiv.org/html/2610.41128v1) obtains
+stochastic-flow derivative moments under a small quadratic-form bound.
+For additive noise, the available Sobolev/Young estimate gives
+
+```text
+int |u|^2 phi^2
+ <=delta ||grad phi||2^2+C delta^(-1)||u||6^4||phi||2^2.
+```
+
+Energy pays the time integral of ||u||6^2 on R3, not ||u||6^4.
+The latter is already a Serrin regularity condition. This route therefore
+does not supply the required original-data form bound; a different
+NS-specific derivation would need its own proof.
+
+In fact, sufficiently small form control would give continuation directly.
+If `int |u|^2 phi^2 <=delta ||grad phi||2^2+g(t)||phi||2^2` holds for
+every H1 test at almost every time, `0<=delta<=nu^2/16`, and every
+same-datum prefix `0<S<=H` has a nonnegative integrable g with ONE
+finite original-data cap
+`int_0^S g<=G_H`, then, writing
+Z=||omega||2^2 and P=||grad omega||2^2, the exact NS curl equation gives
+
+```text
+|int omega.(grad u)omega|<=sqrt(P)sqrt(delta P+gZ)
+                         <=(nu/2)P+(g/nu)Z,
+Z'+nu P<=(2g/nu)Z,       Z(t)<=Z(0)exp(2G_H/nu).
+```
+
+This analytic implication reaches the existing order-one consumers on
+both domains. It identifies the unpaid physical input; it does not
+derive g or require importing another stochastic-flow library.
+
+Their Section 6 counterexample uses the prescribed drift
+`b(t,x)=t^(-1/2)B(x/sqrt(t))`, with nonzero smooth compact B. Our energy
+test in dimension three gives
+
+```text
+E_b(t)=sqrt(t)E_B,       D_b(t)=t^(-1/2)D_B,
+E_b'+2nu D_b=t^(-1/2)(E_B/2+2nu D_B)>0.
+```
+
+Its L6 fourth power is `t^(-1)||B||6^4`, so the available construction
+of g above has a divergent time integral even though its energy-class
+norms are finite.
+Thus this entire velocity cannot be unforced NS from its zero L2 trace;
+it requires positive power input. The work is integrable near zero.
+This does not exclude an internal component fed by surrounding fluid,
+nor supply an unforced collapse. No new deformation bound or Lean
+theorem is asserted by this literature audit.
+
 ### Fixed-endpoint moments can overcharge the actual direction
 
 The [endpoint-moment calculation](labs/endpoint_deformation_moment.py)
