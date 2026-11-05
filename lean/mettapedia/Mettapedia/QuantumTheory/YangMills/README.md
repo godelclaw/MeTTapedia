@@ -5738,9 +5738,9 @@ For `L=C_inv+343*B_I*C_R`, `theta<=1/(2*(1+L))` and
 `0<=eta<=min(2*rho,lambda/16)`, the actual positive conditional reference
 satisfies `rootNorm(f)<=686*B_I*rootNorm(H*f)`.
 Its counting bilinear form is symmetric and nonnegative at every background.
-Constants precede volume and Gaussian elimination depth. The curved coarse
-Schur reserve, nonlinear contacts, fresh normalized sources and full
-current-Haar reserve remain open.
+Constants precede volume and Gaussian elimination depth. Nonlinear
+contacts, fresh normalized sources and the full current-Haar reserve
+remain open.
 [WilsonReferenceInverse.lean](WilsonReferenceInverse.lean) constructs the
 actual positive conditional inverse with weighted bound `686*B_I`, and
 proves the quadratic coercivity bound with the same constant. Writing
@@ -5753,7 +5753,16 @@ actual block mismatch with lifted energy minus the source paired with the
 conditional inverse. The minimizer lies in the three physical SU(2) tangent
 directions when the coarse field does. The cost is twice the quadratic
 Wilson action. These exact reference identities do not pay the complete
-curved coarse comparison or the nonlinear contact-minus-variance reserve.
+nonlinear current comparison or the contact-minus-variance reserve.
+[WilsonReferenceCurvature.lean](WilsonReferenceCurvature.lean) proves the
+adjacent-cell curl reconstruction for the actual reference block. Its
+commutator error is at most `3*theta` in counting L2. On the fixed positive
+window `min(theta_star,1/(2*(1+82320*B_I*C_W)))`, the complete reference
+Schur minimum is at least `fieldEnergy/4460594`, before volume and Gaussian
+depth. The three-color Wilson-normalized quadratic cost is at least
+`fieldEnergy/8921188`. This fixed reference comparison is not an iterative
+coupling loss; the nonlinear signed reserve and normalized sources remain
+open.
 [WilsonOrderedLie.lean](WilsonOrderedLie.lean) provides true ordered unit
 left-link derivatives of quaternion words. Its exact insertion rule keeps
 inverse factors, repeated links and every noncommutative contact.
