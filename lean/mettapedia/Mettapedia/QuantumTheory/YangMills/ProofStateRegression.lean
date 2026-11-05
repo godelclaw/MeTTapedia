@@ -9,6 +9,7 @@ import Mettapedia.QuantumTheory.YangMills.ConstructiveGateObstruction
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalFisher
 import Mettapedia.QuantumTheory.YangMills.WilsonLocalInsertions
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularCovariance
+import Mettapedia.QuantumTheory.YangMills.WilsonRegularResponse
 
 /-!
 # Yang-Mills Proof State Regression
@@ -1230,3 +1231,23 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedComparison.wilson_current_comparison_small
 #check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedComparison.plaquetteSource_bound
 #check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedComparison.plaquetteSource_values
+
+-- Spatial response comparison under the complete primitive conditional profiles.
+#check Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField.Spatial.FiniteRangeGibbs.covariance_patch_cut
+#check Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField.Spatial.FiniteRangeGibbs.thirdCumulant_tree
+#check Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField.Spatial.FiniteRangeGibbs.fourthCumulant_star_budgets
+#check Mettapedia.QuantumTheory.YangMills.WilsonBlockElimination.hasDerivAt_interpolated_covariance
+#check Mettapedia.QuantumTheory.YangMills.WilsonBlockElimination.hasDerivAt_interpolated_thirdCumulant
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison.Profile.thirdCumulant_tree
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison.Profile.sum_abs_thirdCumulant_mark_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison.Profile.fourthCumulant_star
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison.Profile.sum_abs_fourthCumulant_mark_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison.constantProfile_law
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison.covariance_regular_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison.thirdCumulant_regular_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison.Profile.jet_bound
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison.Profile.jet_depends
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison.covariance_jet_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison.thirdCumulant_jet_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison.covariance_comparison_weighted
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison.covariance_thermal_comparison
