@@ -3347,8 +3347,38 @@ law satisfies
 `E exp(sigma_E*beta*E_T) <= exp(sigma_E*exp(2*sigma_E/qs)*(6*card(T)/qs+beta*norm(E C_T)^2/2))`.
 The radius obeys `0<r` and `2*r<=p/sqrt(beta)`, and the source reference
 index is arbitrary. This index does not count nonlinear iterations.
-The nonzero curvature mean, local full-Haar normalization and connected
-bad interfaces remain unpaid; no source bound is transported through kernels.
+The following local-moment estimate makes the mean cost explicit;
+full-Haar payment and connected bad interfaces remain open.
+
+[CompactGibbsForcing.lean](../../ProbabilityTheory/CompactGibbsForcing.lean)
+proves local second moments with a nonzero reference force on product balls.
+Inward compression retains the boundary sign; the reference need not be
+stationary and no interior minimum is assumed.
+[WilsonCurrentMoments.lean](WilsonCurrentMoments.lean) applies this to the
+actual next conditional law. Put `lambda=lambda_plus`,
+`rho=min(eta/2,eta*lambda/(4*K))`, `W=49*exponentialVolumeBound 4 (2*rho)`,
+`f_i=norm(D H(0) composed with single_i)` and
+`L_o=sum_i exp(-2*rho*dist(o,i))*f_i^2`. Then
+`E norm(B_o)^2 <= 24*W/(beta*lambda)+16*L_o/(beta^2*lambda^2)`.
+The exact prior, both normalized kernels and Haar contacts remain in `H`.
+
+[WilsonReferenceMomentCost.lean](WilsonReferenceMomentCost.lean) retains
+the ordered connector supports in a positive linear `coordinateCost`.
+It proves `E_T(B)<=2*E_T(0)+2*coordinateCost(norm(B_i)^2)` and
+`coordinateCost(const a)<=A*a*card(T)` for `a>=0`, with
+`A=144*wilsonReserve*33+9*pairResponseBudget 3`. The argument uses Taylor
+estimates at opposite coordinates and source positivity, without assuming
+inversion symmetry. Thus `reference_source_with_retained_cost` gives
+`E exp(sigma_E*beta*E_T) <= exp(sigma_E*exp(2*sigma_E/qs)*(Hth*card(T)+Rret_T))`,
+where `Hth=48*W*A/lambda` and
+`Rret_T=2*beta*E_T(0)+32/(beta*lambda^2)*coordinateCost(L)`.
+All earlier first-prior, reference-lift, regularity, exterior and thermal
+hypotheses remain, with `0<r`, `2*r<=p/sqrt(beta)` and
+`r<=centerGap/2304`. Constants precede volume, coupling and retained data.
+The source index is still not nonlinear history depth. The retained cost
+is unpaid: the radius-only force bound leaves `beta*r1^2`, hence `p^2`
+on a thermal chart. This cannot give the frozen constant preceding the
+starting coupling. No source bound is transported through kernels.
 
 [WilsonCurrentSpatial.lean](WilsonCurrentSpatial.lean) assembles the actual
 next conditional Hessian: exact root insertion of the generated prior,
