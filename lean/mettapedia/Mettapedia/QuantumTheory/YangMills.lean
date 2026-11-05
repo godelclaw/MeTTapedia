@@ -172,3 +172,4 @@ import Mettapedia.QuantumTheory.YangMills.WilsonRegularCovariance
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularOutput
+import Mettapedia.QuantumTheory.YangMills.WilsonRegularSchur

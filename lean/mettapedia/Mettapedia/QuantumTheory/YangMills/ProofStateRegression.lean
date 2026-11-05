@@ -11,6 +11,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonLocalInsertions
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularCovariance
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularOutput
+import Mettapedia.QuantumTheory.YangMills.WilsonRegularSchur
 
 /-!
 # Yang-Mills Proof State Regression
@@ -1272,3 +1273,26 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegularOutput.outputRatio_primitive_integral
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegularOutput.outputRatio_base
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegularOutput.outputRatio_pos
+
+-- Variational curvature and flat-field calibration on the fixed regular chart.
+#check Mettapedia.ProbabilityTheory.QuadraticChartSchur.exists_unique_stationary
+#check Mettapedia.ProbabilityTheory.QuadraticChartSchur.bilinear_cauchy
+#check Mettapedia.ProbabilityTheory.QuadraticChartSchur.cost_split
+#check Mettapedia.ProbabilityTheory.QuadraticChartSchur.affine_variance_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularSchur.hessian_primitive
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularSchur.exists_unique_lift
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularSchur.lift_stationary
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularSchur.score_affine
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularSchur.schur_cost_split
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularSchur.schur_le_cost
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularSchur.schur_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularSchur.score_variance_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularSchur.quadraticResponse_form
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularSchur.quadraticResponse_ge_schur
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularSchur.output_curvature_ge_schur
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularSchur.output_curvature_ge_schur_thermal
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularSchur.jointRay_primitive
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularSchur.jointRay_second
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularSchur.jointRay_localMin_of_flat
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularSchur.schur_nonneg_of_flat
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularSchur.output_curvature_flat_thermal
