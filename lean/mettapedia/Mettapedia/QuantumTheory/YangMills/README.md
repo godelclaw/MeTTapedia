@@ -3276,10 +3276,37 @@ Probability, positive normalization and the sourced prior-times-kernel
 identity are proved. The first primitive identity still requires the
 first radius and exterior at most half the cutoff.
 
+[WilsonCurrentForces.lean](WilsonCurrentForces.lean) bounds the actual
+posterior force, retaining the first region and exterior. At the next
+reference lift, the normalized kernel and logarithmic Haar terms have
+zero force. Root insertion preserves the counting l1 norm. With the
+first radius and exterior bounded by `r1<=1`, retained curvature at most
+`theta>=0`, and `s,t>=0`, the actual source potential obeys
+`|DH_t(0)[A]|<=beta*(48*r1+18*t*theta)*sum_i norm(A_i)`.
+
+[WilsonCurrentMinima.lean](WilsonCurrentMinima.lean) controls constrained
+minima on one unchanged compact product chart. All preceding
+curved-reserve hypotheses remain, with `0<=r<=p/sqrt(beta)` and
+`s=delta*beta`, `4<=delta<=8`. Write `m(t)=min(H-t*beta*F_T)` and let `b_t`
+be any minimizing field. For any real `t` and `0<=u<=lambda/38592`,
+
+```
+0 <= m(t)-m(u)-(u-t)*beta*F_T(b_t)
+  <= (96*beta/lambda)*(u-t)^2*F_T(b_t).
+```
+
+At `t=0`, the complete minimum drop lies between `u*beta*F_T(b_0)` and
+`403/402` times that value. This is one source insertion, not a factor
+iterated over scales. If instead `t` is in the same interval and `u` is
+arbitrary, `mass(b_u-b_t)<=1536/lambda^2*(u-t)^2*card(T)`.
+Minima exist and need not be interior. Constants precede volume, retained
+fields and source sets; the initial physical source value is not discarded.
+
 These bounds do not cover a bad exterior or arbitrary generated priors.
 The quadratic `q` is not a local nonlinear source bound. Fresh uncentered
-source means, moving minima, locally modified full-Haar partition ratios
-and connected bad/interface payments remain open. No repeated-scale
+source means, spatial location and retained-field control of the unsourced
+minimum, locally modified full-Haar partition ratios and connected
+bad/interface payments remain open. No repeated-scale
 reserve or additive coupling shift is concluded.
 
 [WilsonStarActivity.lean](WilsonStarActivity.lean) proves a fresh source and
