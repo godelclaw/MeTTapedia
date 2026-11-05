@@ -2412,6 +2412,37 @@ remains unpaid. The centered identity is now exact:
 variance deficit. Both variances use the same actual conditional law;
 coherent means are not charged to this fluctuation bound.
 
+[WilsonWeightComparison.lean](WilsonWeightComparison.lean) compares exact
+normalized positive weights, centered variances and changes of means.
+[WilsonGeneratedComparison.lean](WilsonGeneratedComparison.lean) applies it
+to the actual normalized SU(2) kernel. For an incoming perturbation
+`W'=W*exp(R)` with `abs(R)<=epsilon` everywhere and `s,epsilon>=0`, write
+`F=coarseDensity W`, `F'=coarseDensity W'`, and let `D` rotate output links
+in unit imaginary frames with coefficients `c`. Under the **original**
+normalized output law:
+
+```
+E_F abs(D²(-log F') - D²(-log F)) <= 2*s*(exp(2*epsilon)-1)*sum c²
+E_F (D log F' - D log F)² <= s*(exp(2*epsilon)-1)²*sum c².
+```
+
+The pointwise error keeps the original posterior score variance; the fresh
+Fisher estimate pays its full-Haar average. `generated_prior_comparison`
+allows any exact preceding finite chain. For Wilson data, `s=4*beta_start`,
+`beta_start>=0`, `beta>=beta_start/2` and `epsilon<=1/2`,
+`wilson_current_comparison_small` gives `64*beta*epsilon*sum c²`, before
+volume and depth. A single existing plaquette action scaled by `delta/2`
+has amplitude at most `delta` and attains both zero and `delta`.
+
+`actual_conditional_curvature_comparison` also uses the unchanged next
+conditional law at any fixed retained field. Its bound is
+`(exp(2*epsilon)-1)*(3*s*sum c²+Var(nextInputScore))`, with all kernel
+normalizers retained. This forcing variance is not paid by the theorem.
+The incoming perturbation must be independent of the output and bounded
+in global sup norm. An extensive remainder need not meet a small uniform
+bound; no spatial summability, kinetic-relative reserve or nonlinear
+iteration gain follows from this comparison alone.
+
 [WilsonRootedFisher.lean](WilsonRootedFisher.lean) carries this estimate to
 the actual independent rooted Haar coordinates and arbitrary fixed exterior
 root values. A free root appears as `u_i*R_i(V)` in exactly one fine link.
