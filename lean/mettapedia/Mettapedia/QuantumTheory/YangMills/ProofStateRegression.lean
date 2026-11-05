@@ -30,6 +30,8 @@ import Mettapedia.QuantumTheory.YangMills.WilsonFixedChartSchur
 import Mettapedia.QuantumTheory.YangMills.WilsonLogChartContact
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentChart
 import Mettapedia.QuantumTheory.YangMills.WilsonCurvedReserve
+import Mettapedia.QuantumTheory.YangMills.WilsonRegularHistory
+import Mettapedia.QuantumTheory.YangMills.WilsonCurrentSources
 
 
 /-!
@@ -1517,3 +1519,17 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonCurvedReserve.generated_conditional_gap
 #check Mettapedia.QuantumTheory.YangMills.WilsonCurvedReserve.thermalThreshold_pos
 #check Mettapedia.QuantumTheory.YangMills.WilsonCurvedReserve.normalized_curved_chart_reserve
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularHistory.primitive_density
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularHistory.outputRatio_rawPartition
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularHistory.rawPartition_pos
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularHistory.normalized_joint_marginal
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularHistory.full_two_step_rooted
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentSources.hamiltonian_curvature_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentSources.sourceRate_pos
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentSources.source_curvature_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentSources.selectedEnergy_variance_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentSources.sourceLaw_probability
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentSources.source_integral_density
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentSources.frozen_source_gradient_square
+#check Mettapedia.QuantumTheory.YangMills.WilsonCurrentSources.fiber_selectedEnergy_variance_le

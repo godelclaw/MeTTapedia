@@ -191,3 +191,5 @@ import Mettapedia.QuantumTheory.YangMills.WilsonFixedChartSchur
 import Mettapedia.QuantumTheory.YangMills.WilsonLogChartContact
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentChart
 import Mettapedia.QuantumTheory.YangMills.WilsonCurvedReserve
+import Mettapedia.QuantumTheory.YangMills.WilsonRegularHistory
+import Mettapedia.QuantumTheory.YangMills.WilsonCurrentSources
