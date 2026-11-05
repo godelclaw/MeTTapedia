@@ -3230,12 +3230,36 @@ For flat retained fields and
 stated next logarithm and in every tangent direction, uniformly in volume
 and flat holonomy.
 
+[WilsonCurvedReserve.lean](WilsonCurvedReserve.lean) extends this
+fixed-prior reserve to small curved retained backgrounds. Let
+`C=max(1,curvatureUpper)`, `q=1/(4460594*C)`, `k=kineticRate(4)`,
+`w=min(WilsonAveragedCurl.curvatureWindow,k/1056)` and `lambda=q*k/2`.
+Comparing each reference trial with the actual row cost and taking its
+minimum gives `q*fieldEnergy<=2*generatedQuadratic(n,0,4,V,A)`.
+For curvature at most `w`, that generated form plus the next block
+penalty has gap `lambda`. The root comparison includes all signed
+contacts, with total debit `528*theta*mass(A)`.
+
+With `D=19968/centerGap^2+32`, set
+
+```
+thermalThreshold(p) = max(chartThreshold(p,lambda/4),
+  (p/w)^2, (4*D*p/lambda)^2).
+```
+
+At beta above this floor, `normalized_curved_chart_reserve` gives
+`lambda*beta*mass(A)/2` throughout the stated next logarithmic chart.
+It requires all inherited Chart hypotheses, `R.p<=p`, retained curvature
+at most `p/sqrt(beta)`, `4<=delta<=8`, and the preceding thermal bounds
+on cutoff, twice the first radius, exterior and next logarithms.
+Constants precede volume and retained fields.
+
 The first prior remains regular-conditioned and need not be gauge
 invariant. The root-Haar identity with fixed tree variables is not a
-full-torus gauge reduction. Curved conditional coercivity, covariant chart
-assembly, selected-current marginalization, fresh sourced means/minima
-and connected bad/interface payments remain open. No repeated-scale
-reserve or additive coupling shift is concluded.
+full-torus gauge reduction. Covariant chart assembly, selected-current
+marginalization, fresh sourced means/minima and connected bad/interface
+payments remain open. The quadratic `q` is not a local nonlinear source
+bound. No repeated-scale reserve or additive coupling shift is concluded.
 
 [WilsonStarActivity.lean](WilsonStarActivity.lean) proves a fresh source and
 boundary-response estimate for any nonempty finite collection of original
