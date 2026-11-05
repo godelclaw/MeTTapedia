@@ -5701,8 +5701,21 @@ lift rewrites the current Schur minimum with zero soft mismatch and the
 complete generated prior. At flat retained fields and prior penalty four,
 that source has squared norm at most `4*(wilsonReserve+2*coefficientBudget^2)`
 times coarse curl energy, uniformly in volume and prior depth, and vanishes
-on zero-curl tangents. The inverse polynomial's weighted coefficient moments,
-curved Schur matching, nonlinear contacts and current-Haar reserve remain open.
+on zero-curl tangents.
+[WilsonConditionalInverse.lean](WilsonConditionalInverse.lean) identifies
+finite-grid coefficients with entries of the complete Gaussian conditional
+and its inverse. Their real integer Fourier coefficients have exponential
+decay, all weighted moments and exact two-sided matrix convolution identities.
+For `eta<=lambda/16`, inverse moments of order r are bounded by
+`r!*B_I/(lambda/16)^r`, with `B_I=(2/Gamma)*Z(lambda/8)` and
+`Z(t)=((1+exp(-t))/(1-exp(-t)))^4`; forward moments use
+`B_H=conditionalRowConstant*Z(a/8)` and `a/16`, where a is precisionRowRate.
+Constants precede volume and elimination depth. The covariant path filters
+have inverse-product error at most
+`33614*(B_H/(a/16))*(B_I/(lambda/16))*theta` in the weighted root norm,
+for retained plaquette chords at most theta. The permitted rate includes
+the fixed kinetic comparison rate. Curved generated-row identification,
+nonlinear contacts and the full current-Haar reserve remain open.
 [WilsonOrderedLie.lean](WilsonOrderedLie.lean) provides true ordered unit
 left-link derivatives of quaternion words. Its exact insertion rule keeps
 inverse factors, repeated links and every noncommutative contact.
