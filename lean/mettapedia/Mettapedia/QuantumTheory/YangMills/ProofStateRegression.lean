@@ -3,6 +3,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonConvexCompletion
 import Mettapedia.QuantumTheory.YangMills.WilsonStarActivity
 import Mettapedia.QuantumTheory.YangMills.WilsonStarSource
+import Mettapedia.QuantumTheory.YangMills.WilsonStarInteraction
 import Mettapedia.QuantumTheory.YangMills.WilsonGaussianRegions
 import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedCurvature
 import Mettapedia.QuantumTheory.YangMills.WilsonRootedFisher
@@ -1664,3 +1665,16 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonStarSource.freeEnergy_split
 #check Mettapedia.QuantumTheory.YangMills.WilsonStarSource.minimum_drop_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonStarSource.log_source_le_frustration
+
+/- Actual Haar-generated pair interaction and its thermal value remainder. -/
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarInteraction.interaction_eq
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarInteraction.density_eq
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarInteraction.interaction_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarInteraction.coupling_bounds
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarInteraction.coupling_leading_error
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarInteraction.coupling_six_leading_error
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarInteraction.extracted_remainder
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarInteraction.extracted_remainder_thermal
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarInteraction.pairAction_gauge
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarInteraction.interaction_gauge
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarInteraction.nonzero_example
