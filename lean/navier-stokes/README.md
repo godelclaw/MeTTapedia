@@ -1681,6 +1681,16 @@ Symmetrizing the cofactor before differentiation also loses a nonzero
 correction. The spatial cancellation retains a signed geometric bill;
 it supplies no original-data time allowance or net critical gain.
 
+The [passive projection return](labs/README.md#generated-solenoidal-pressure-histories-retain-self-interaction)
+removes every pressure-free history from the generated observation while
+retaining fourth-moment coercivity up to an original-data term. The
+remainder starts from zero, but its own canonical pressure can produce
+positive quartic work on actual unforced histories. Its exact equation
+retains a full NS self-interaction and the coupled parent source. The
+test rejects a free dissipative sign for that self-work; the complete
+signed original-data allowance remains open. The PDE transfer is analytic,
+supported by exact Fourier checks, not a new Lean certificate.
+
 ### The paid angular bank is not a uniform critical allowance
 
 The [fixed-energy test](labs/compact_euler_bank_obstruction.py) uses a

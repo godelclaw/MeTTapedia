@@ -104531,3 +104531,171 @@ with exact checks; no new Lean theorem or independent review is claimed.
 ```sh
 python3 lean/navier-stokes/labs/piola_pressure_receiver.py
 ```
+
+## Generated solenoidal pressure histories retain self-interaction
+
+[`passive_projection_return.py`](passive_projection_return.py) tests a
+pressure-history observation after its original passive part is removed.
+It retains the same bounded passive field as (374), together with the
+full physical velocity and Leray projection. The split removes the
+pressure-free shear's auxiliary noise cost. It does not remove the full
+nonlinearity of the generated fluid component.
+
+Let Pi be the Leray projection on R3 or T3. On an actual smooth unforced
+prefix with positive viscosity, keep the original componentwise passive
+field and define
+
+```text
+D=partial_t+u.grad-nu Delta, DH=0, H(0)=u0,
+a=Pi H, b=(Id-Pi)H, Z=u-a,
+R=-Pi[(a.grad)Z+(grad u)^T b].
+
+Z_t-nu Delta Z=-Pi[(Z.grad)Z]+R.                     (PPR1)
+```
+
+Here b is a gradient field; neither H nor b is assumed divergence free.
+The identity uses `(u.grad)b=grad(u.b)-(grad u)^T b`. Thus R retains
+the actual parent deformation and the projection's entire mixed pressure.
+The pressure in the pure Z term is its canonical p_Z, with
+`-Delta p_Z=div div(Z tensor Z)`; it is not the complete pressure of u.
+No term of the physical equation has been discarded.
+
+The classical passive contraction and Leray multiplier bound give
+
+```text
+||a(t)||4<=C_Pi ||u0||4,
+||u(t)||4<=C_Pi ||u0||4+||Z(t)||4.                    (PPR2)
+```
+
+The reverse comparison follows by exchanging u and Z. The constants in
+PPR2 are fixed by the domain and exponent, independently of the future
+fluid. If grad p=0 along a prefix, uniqueness for the passive equation
+gives H=u and Z=0 there. This applies to the full pressure-free history,
+not just to an initial point or to a single shear mode.
+
+### The complete reserve obligation
+
+Put
+
+```text
+F_Z=integral |Z|^4,
+D4(Z)=4 integral |Z|^2|grad Z|^2
+       +8 sum_j integral (Z.partial_j Z)^2,
+G(Z)=-4 integral |Z|^2 Z.grad p_Z.
+
+F_Z'+nu D4(Z)=G(Z)+4 integral |Z|^2 Z.R.              (PPR3)
+```
+
+Self-convection cancels from this spatial integral. Self-pressure and the
+parent term remain jointly signed. For prescribed H>0, a sufficient
+still-open payment is one finite B0=B0(domain,u0,nu,H)>=0 and
+0<=theta<1, chosen before the unknown prefix, satisfying
+
+```text
+integral_0^T [G(Z)+4 integral |Z|^2 Z.R]dt
+       <=B0+theta nu integral_0^T D4(Z)dt
+```
+
+on every same-datum prefix T<=H. Since Z(0)=0, this would give F_Z<=B0
+and PPR2's uniform physical L4 bound. The existing analytic nonendpoint
+enstrophy estimate would then supply an order-one continuation bound.
+No new Lean L4 or stochastic consumer is asserted here. The zero initial
+value of F_Z does not fund its later production; the allowance must come
+from the full original datum. Resetting H at a joining time changes this
+observation and erases its generated history.
+
+### A reached component has adverse self-pressure
+
+An exact actual-history calculation rules out an automatically
+nonpositive self-work G(Z) for this generated component. For arbitrary
+original smooth solenoidal data, let
+
+```text
+K=Pi[(grad u0)^T grad p0].
+Z(0)=Z_t(0)=0, Z_tt(0)=-K,
+Z(t)=-(t^2/2)K+O(t^3).                               (PPR4)
+```
+
+Every pressure time derivative and the viscous Laplacian of its gradient
+is removed by Pi in this second derivative; the transported gradient
+returns as K. This reuses the projected-impulse mechanism of WH9--WH12.
+The new observation is the reached component's own nonlinear pressure.
+
+On the period-2pi torus with normalized volume, take the genuine
+three-dimensional real mean-zero datum
+
+```text
+U=(sin y,sin z,sin x), N(U)=-Pi[(U.grad)U],
+u0=-(U+N(U)/4).
+```
+
+For this original datum K has 198 modes and its canonical pressure has
+1298 modes. Exact rational Fourier calculation gives
+
+```text
+||K||2^2=141040771/2422210560,
+G(K)=-492713783765317461675163028796489967
+      /2491121928791853187055786377661644800000 <0.
+
+G(Z(t))=c t^10+O(t^11), c=-G(K)/32>0,
+D4(Z(t))=d t^8+O(t^9), d=D4(K)/16>0.                (PPR5)
+```
+
+Local smooth NS and passive evolution transfer the strict sign to an
+actual positive interval at every prescribed nu>0. Z was generated from
+zero on that same history. It was not planted as a separate initial
+fluid. The initial datum does contain prepared phases and pressure, whose
+resources remain available to pay this finite return.
+
+This also rejects a universal free price for the isolated self-work.
+Uniform local high-Sobolev estimates for viscosity mu in [0,1] give a
+common delta>0 with G(Z(t))>=c t^10/2 and D4(Z(t))<=2d t^8 on [0,delta].
+Hence, for any fixed theta>0, choosing
+`mu<=min(1,9c delta^2/(88 theta d))` gives
+
+```text
+integral_0^delta [G(Z)-theta mu D4(Z)]dt
+                                    >=c delta^11/44>0.
+```
+
+For any prescribed physical nu,H>0, choose a finite amplitude A with
+mu=nu/A and delta/A<=H. The actual fields
+`u_A(t)=A u^mu(At)` and `H_A(t)=A H^mu(At)` obey the same decomposition
+with rescaled coefficients and the same original observation. The
+preceding positive integral scales by
+A^4 on the physical prefix [0,delta/A]. Viscosity is positive throughout;
+no inviscid trajectory is substituted for the tested NS evolution.
+
+The full parent contribution in PPR3 can cancel or augment this isolated
+self-work. No conclusion about the sign of the complete bill follows
+from PPR5 alone. The original fourth moment also scales by A^4 and remains
+an allowed resource. No finite full-datum allowance, arbitrary-data
+regularity, or mechanism excluding infinite renewal is refuted.
+
+### Exact structure and verification scope
+
+With a physical force f, PPR1 has the additional term Pi f and, generally,
+`Z_t(0)=Pi f(0)`. In the unforced case the return starts at second order.
+This distinction does not exclude later internally generated effective
+forcing. The physical advection used to derive PPR1 is essential; a
+modified averaged nonlinearity introduces its own additional defect.
+
+The standard periodic cover `u_m(x,t)=m u(mx,m^2 t)` transports H,a,b,Z
+with the same velocity scaling. The self-NS coefficient in PPR1 stays
+one. Passive subtraction therefore supplies no scale gain by itself;
+the quantitative history payment in PPR3 remains the missing theorem.
+
+The checker verifies complete physical u/H time jets at nu=1 and 2/7,
+the exact reached K, reality and solenoidality, every pressure mode,
+the quartic self-work by three equivalent spatial calculations, and all
+quartic diffusion terms. A separate full operator fixture checks PPR1
+and PPR3 with nonzero Z and b; its auxiliary H is not asserted reached.
+The generic identities, passive contraction, local intervals, uniform
+Taylor estimates, scaling argument and continuation implication are
+analytic and self-reviewed, not newly Lean-certified or independently
+reviewed. Finite Fourier jets do not assert a finite-mode evolution after
+the initial time. No novelty claim or arbitrary-history gain is made.
+
+```sh
+python3 lean/navier-stokes/labs/passive_projection_return.py
+```
