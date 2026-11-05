@@ -107515,3 +107515,185 @@ cannot provide the universal monotone cap.
 ```sh
 python3 -O lean/navier-stokes/labs/quartic_pressure_class.py
 ```
+
+## A viscous pressure price near concentrated speed plateaus
+
+[`speed_plateau_pressure.py`](speed_plateau_pressure.py) checks the
+constants and physical sources of a pointwise geometric estimate. A
+nearly singular weighted speed regression need not be handled by
+differentiating large fit coefficients: a sufficiently sharp speed
+plateau has a large viscous cost that pays its entire quartic pressure
+work. The estimate applies to arbitrary solenoidal fields at a given
+time, including the actual generated remainder. It does not assume a
+fixed direction, symmetry, pressure fit or invariant finite-mode family.
+
+The gain is quantitative but conditional: its dimensionless geometric
+smallness condition is not proved along every NS history. This does
+not close the arbitrary-data payment.
+
+### A transition-cost bound from classical BV geometry
+
+Work on `R3` with Lebesgue measure, or the normalized `2pi` torus. Let
+`e>=0`, with the following integrals finite and `E,F>0`:
+
+```text
+E=int e, F=int e^2, M6=int e^3, Y^2=int|grad e|^2,
+delta=E M6/F^2-1, A=F/E, m=E^2/F.                     (SPP1)
+```
+
+Assume `delta<=1/8`. On the torus also assume `m<=1/8`; no such mass
+restriction is needed on `R3`. Fix a domain constant `C_B` for the BV
+Sobolev inequality `||g||_(3/2)<=C_B||grad g||_1`. On the torus use
+this inequality for nonnegative functions supported on at most half
+the volume. This version follows from Sobolev--Poincare: the zero set
+bounds the mean by `2^(2/3)||g-mean(g)||_(3/2)`, so one may enlarge
+the usual mean-subtracted constant by a factor three.
+
+These are classical inputs. The coarea and median BV argument is
+recorded in [Carriero--Leaci--Tomarelli, Theorems 2.4 and 3.4](https://www.mate.polimi.it/wp-content/themes/mymate/send_new.php?file=qdd82&tipo=1).
+The calculation below uses that transition-cost method, rather than
+asserting a new BV theorem or importing its full formal theory.
+
+For `f=e/A`, the exact moment relations are
+
+```text
+int f=int f^2=m,
+int f(f-1)^2=delta m.                                  (SPP2)
+```
+
+On `{f<1/2}`, `f<=4f(f-1)^2`. Thus at least `m/2` of the first
+moment lies on `{f>=1/2}`. Cauchy--Schwarz with `int f^2=m` implies
+`|{f>=1/2}|>=m/4`. Define the nondecreasing Lipschitz transform
+
+```text
+H(s)=int_(1/4)^(min(max(s,1/4),1/2)) sqrt(q)(1-q)dq.
+```
+
+It vanishes below `1/4` and is at least `1/16` above `1/2`.
+Its support after composition has measure at most `4m`, hence at
+most half the periodic volume. The weak chain rule, Cauchy--Schwarz
+and the BV inequality give
+
+```text
+(m/4)^(2/3)/16 <= ||H(f)||_(3/2)
+              <= C_B sqrt(delta m) Y/A.
+```
+
+In particular `delta>0` under these hypotheses. Squaring and using
+`4^(4/3)<=8` yields
+
+```text
+Y^2 >= F^(5/3)/(2048 C_B^2 E^(4/3) delta).             (SPP3)
+```
+
+All terms are nonnegative; no pressure correlation or fitted-coefficient
+derivative was discarded. The inverse-delta gain expresses the cost of
+the transition from an almost constant positive speed to low speed.
+
+### Pay the actual pressure work
+
+Let `v` be real smooth and solenoidal, `e=|v|^2`, and `p_v` its
+canonical pressure. Choose a fixed domain Calderon--Zygmund constant
+`C_p` such that `||p_v||_3<=C_p||e||_3`. Keep the entire pressure map,
+with no angular or frequency truncation. Write
+
+```text
+G(v)=4int p_v v.grad e,
+D4=4int e|grad v|^2+2Y^2 >= 2Y^2.
+```
+
+Holder and Cauchy--Schwarz give
+`int e p_v^2<=C_p^2 M6` and `|G|<=4C_p sqrt(M6)Y`.
+Together with SPP3 this implies
+
+```text
+(|G|/D4)^2
+ <=8192 C_B^2 C_p^2 delta(1+delta)(EF)^(1/3).
+
+delta(1+delta)(EF)^(1/3)
+ <=nu^2/(131072 C_B^2 C_p^2)
+              ==> |G|<=nu D4/4.                       (SPP4)
+```
+
+The gain in the pressure-to-diffusion ratio is `sqrt(delta)`. SPP4 is
+invariant under whole-space NS scaling `v(x)->lambda v(lambda x)`.
+Increasing amplitude alone makes its smallness condition stricter,
+as required by the nonlinear production. It is not an amplitude-free
+monotonicity claim.
+
+This applies directly to the SAME actual `v=Z=u-Pi H` in PPC5.
+Its retained parent source does not enter the static pressure estimate;
+it remains in the complete equation `F'+nu D4=G+W`, with the separate
+original-data price for `W`. The argument does not treat `Z` as an
+independent unforced solution.
+
+On the normalized torus the support condition is automatic in PPC5's
+activated regime. The common-history energy bound gives `E_Z<=4E0`.
+Choose `C_Pi>=1`. With `Fstar>=(1+C_Pi)^4 F_u0>=16 F_u0>=16E0^2`, one has
+`m_Z<=Fstar/F_Z=1/r<1/64` when `r>64`.
+
+Consequently, positive excess `G>nu D4/4` at such a time, with
+`delta<=1/8`, requires
+
+```text
+delta > nu^2/[147456 C_B^2 C_p^2 (EF)^(1/3)].           (SPP5)
+```
+
+This excludes arbitrarily bad relative Gram degeneracy at fixed finite
+moments from that positive-excess set. For example the weighted affine
+regression slope obeys `|a|<=C_p sqrt((1+delta)/delta)` by its covariance
+formula. Its time derivative and the full PA4 pressure/parent defects
+are still unpaid. The lower bound in SPP5 deteriorates as the moments
+grow; it is not a uniform history bound or the pressure-fit decay PA3.
+
+### Adversarial checks and remaining scope
+
+The periodic mass condition cannot be removed: the actual unforced heat
+flow `v=exp(-nu t)(cos z,sin z,0)` has constant speed, `delta=0` and
+`Y=0`, while `m=1`. It has zero pressure work; it refutes an unqualified
+version of SPP3, rather than a regularity criterion.
+
+The inverse-delta power is calibrated independently. For a scalar compact
+radial profile equal to one on the unit ball, falling linearly to zero
+over width `h`, exact integration gives
+
+```text
+E_j=4pi[1/3+h/(j+1)+2h^2/((j+1)(j+2))
+                  +2h^3/((j+1)(j+2)(j+3))],
+Y^2=4pi(1/h+1+h/3), delta/h -> 1/4,
+[delta Y^2 E^(4/3)/F^(5/3)]^3 -> 3pi^2/4.             (SPP6)
+```
+
+Thus a stronger inverse power is not available for this scalar class.
+These are scalar `H1` profiles, not asserted NS velocity fields.
+
+The paid class also contains genuinely three-coordinate data with
+positive pressure work. Start with a smooth mean-zero shear whose
+speed is constant on two short signed plateaus and zero away from
+thin transition layers. Fix their lengths so that `m<1/8`, then make
+the layers thin enough for strict SPP4, at any prescribed finite
+amplitude and viscosity. These strict conditions persist under small
+smooth solenoidal perturbations. The work `G(v+epsilon w)` is a
+polynomial of degree at most five, with highest coefficient `G(w)`.
+For `w=-(U+N(U)/4)` from QPC2, the exact coefficient is `1/64`.
+Hence arbitrarily small perturbations have nonzero work. If necessary,
+reverse the entire velocity to make the work positive; all SPP4
+diagnostics and diffusion are unchanged. Actual local NS existence
+and continuity retain the strict price on a short interval.
+
+The checker verifies the full pressure and NS initial-tangent identities,
+the nonzero quintic coefficient, SPP6 and the torus edge case. The BV
+proof and local PDE transfer remain analytic, not newly Lean-certified.
+The prepared-data construction is not a reached high-r generated history.
+
+SPP4 pays this sector whenever it occurs; no invariance is assumed.
+The remaining positive excess outside it still needs one finite
+original-data allowance. No bound on its duration, accumulated cost,
+or repeated returns has been proved. In particular SPP4 is a concrete
+piece of the required geometric alternative, not its missing global
+coverage argument. No continuation consumer or stochastic framework
+is added by this calculation.
+
+```sh
+python3 -O lean/navier-stokes/labs/speed_plateau_pressure.py
+```
