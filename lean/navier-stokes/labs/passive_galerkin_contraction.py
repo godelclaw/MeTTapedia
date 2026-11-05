@@ -1,8 +1,8 @@
-"""Exact passive fourth/eighth-moment defects caused by Fourier truncation.
+"""Exact velocity/passive moment defects caused by Fourier truncation.
 
-The positive-rate example is a coupled Galerkin ODE, not an actual
-Navier--Stokes/passive PDE history. The genuine passive equation has
-the opposite initial fourth-moment rate for the same initial data.
+The positive-rate examples are coupled Galerkin ODEs, not actual PDE
+histories. For the same datum the genuine NS velocity and passive field
+have negative initial fourth-moment rates at the stated viscosity.
 """
 from pathlib import Path
 import hashlib
@@ -49,6 +49,17 @@ def main():
          'both finite and full passive systems retain the L2 cancellation')
     need(p.inner(residual, residual) == Q(51)/4096,
          'the complete omitted passive residual has its exact nonzero norm')
+    true_N = p.source(V)
+    retained_N = cutoff(true_N)
+    velocity_residual = p.vsum(retained_N, p.scale(Q(-1), true_N))
+    need(4*p.inner(w, true_N) == -Q(1)/64,
+         'the actual NS velocity has negative initial quartic pressure work')
+    need(4*p.inner(w, retained_N) == Q(183)/1024,
+         'the truncated NS velocity has positive quartic nonlinear work')
+    need(4*p.inner(w, velocity_residual) == Q(199)/1024,
+         'the full omitted velocity residual supplies the false production')
+    need(p.inner(velocity_residual, velocity_residual) == Q(25)/2048,
+         'the omitted velocity residual retains the Leray projection')
     speed = f.dot(V, V)
     speed2 = f.mul(speed, speed)
     speed3 = f.mul(speed2, speed)
@@ -84,6 +95,12 @@ def main():
              'the finite passive fourth moment increases at positive viscosity')
         need(2*p.inner(u, H_rate) == -2*nu*A*A*ens,
              'the same finite passive history still dissipates L2 energy')
+        need(4*p.inner(scalar, true_u_rate) == -nu*A**4*Q(27943)/2048,
+             'the actual NS fourth moment decreases for this same datum')
+        need(4*p.inner(scalar, u_rate) == nu*A**4*Q(23001)/2048,
+             'the truncated NS fourth moment instead increases')
+        need(2*p.inner(u, u_rate) == -2*nu*A*A*ens,
+             'the finite NS velocity still has the exact kinetic dissipation')
         need(8*A**7*p.inner(w8, true_H_rate) == -nu*A**8*diffusion8,
              'the actual passive eighth moment decreases')
         need(8*A**7*p.inner(w8, H_rate) == nu*A**8*Q(30693624921)/67108864,
@@ -94,13 +111,17 @@ def main():
         'positive_viscosity_amplitude': 'A=128 nu for every nu>0',
         'actual_passive_fourth_rate': '-nu A^4 (23847/2048)',
         'Galerkin_passive_fourth_rate': '+nu A^4 (29145/2048)',
+        'actual_NS_fourth_rate': '-nu A^4 (27943/2048)',
+        'Galerkin_NS_fourth_rate': '+nu A^4 (23001/2048)',
+        'velocity_residual_quartic_work': 'A^5 (199/1024)',
+        'velocity_residual_norm_squared_before_amplitude': '25/2048',
         'actual_passive_eighth_rate': '-nu A^8 (6886124199/67108864)',
         'Galerkin_passive_eighth_rate': '+nu A^8 (30693624921/67108864)',
         'advective_projection_defect': 'A^5 (207/1024)',
         'L2_rate_both': '-2nu A^2 (51/32)',
         'initial_generated_derivative_both': 0,
         'omitted_passive_residual_norm_squared_before_amplitude': '51/4096',
-        'conclusion': 'energy and shared initial-jet checks do not certify a passive PDE history',
+        'conclusion': 'energy and shared initial-jet checks do not certify NS/passive moment rates',
         'scope': 'exact Fourier algebra; local PDE/finite-ODE comparison is analytic, not Lean-certified',
         'not_refuted': ['actual passive contraction', 'PPC5', 'full-original-data allowances',
                         'Navier--Stokes regularity'],

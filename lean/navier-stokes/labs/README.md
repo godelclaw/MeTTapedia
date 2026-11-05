@@ -105875,6 +105875,38 @@ the truncated history with the physical one. Continuity gives a short
 positive-rate interval in the finite ODE, not a physical failure of
 passive contraction. No body force is introduced into the actual NS flow.
 
+### The full velocity can also acquire false quartic production
+
+The SAME datum, cutoff and `A=128nu` have opposite initial fourth-moment
+signs for the actual NS velocity and its Galerkin approximation. With
+`N(V)=-Pi[(V.grad)V]`, the complete exact coefficients are
+
+```text
+4 integral |V|^2 V.N(V)=-1/64,
+4 integral |V|^2 V.Q_1 N(V)=183/1024,
+R_u=(Q_1-Id)N(V), ||R_u||2^2=25/2048,
+4 integral |V|^2 V.R_u=199/1024.
+```
+
+Here R_u is the residual before amplitude scaling. The finite velocity
+obeys the actual equation with the additional residual `A^2 R_u` at
+initial time; it is not an unforced PDE solution. Therefore
+
+```text
+(||u||4^4)'(0)   =-nu A^4(27943/2048) <0,   actual NS,
+(||u_1||4^4)'(0) =+nu A^4(23001/2048) >0,   Galerkin NS.
+```
+
+Both still have the SAME exact kinetic derivative
+`-2nu A^2(51/32)`. Local smooth existence and continuity preserve the
+strict negative actual rate and positive finite rate on short intervals.
+This is not a claim that all actual NS fourth moments decrease; the
+following phase examples demonstrate genuine growth. It shows that
+maximizing a finite velocity fourth moment can reward omitted-mode work.
+A time-step convergence test or an energy identity does not rule that out.
+The full weighted velocity residual must be retained alongside the
+passive residual before an apparent amplification is used in PPC5 or PG.
+
 The consumer is the original passive resource in PPC1: a finite numerical
 history needs a bound for its FULL truncation residual and a justified
 continuum transfer before that resource may be used in a PDE payment.
@@ -105882,8 +105914,9 @@ This example does not exclude convergent Galerkin approximations, a
 properly enclosed numerical history or any full-original-data allowance.
 
 Every convolution output is retained before the explicit cutoff. The
-checker verifies PGC2--PGC3, the L8 defect, the omitted-residual work and
-both initial generated-velocity cancellations in exact rational arithmetic.
+checker verifies PGC2--PGC3, the L8 defect, both velocity quartic rates,
+the omitted-residual work and both initial generated-velocity cancellations
+in exact rational arithmetic.
 Local PDE existence and the short-time interpretation are analytic, not newly
 Lean-certified. No arbitrary-history estimate or new continuation theorem
 is asserted.
