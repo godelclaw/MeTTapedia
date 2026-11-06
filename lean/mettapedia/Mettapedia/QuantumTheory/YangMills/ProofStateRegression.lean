@@ -10,6 +10,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonRootedFisher
 import Mettapedia.QuantumTheory.YangMills.ConstructiveGateObstruction
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalFisher
 import Mettapedia.QuantumTheory.YangMills.WilsonLocalInsertions
+import Mettapedia.QuantumTheory.YangMills.WilsonInsertionSmoothing
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularCovariance
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularOutput
@@ -1678,3 +1679,11 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonStarInteraction.pairAction_gauge
 #check Mettapedia.QuantumTheory.YangMills.WilsonStarInteraction.interaction_gauge
 #check Mettapedia.QuantumTheory.YangMills.WilsonStarInteraction.nonzero_example
+
+/- Bounded insertion smoothing; no generated-Haar comparison is asserted. -/
+#check Mettapedia.ProbabilityTheory.GaussianBoundedSmoothing.smooth_cauchy_sqrt
+#check Mettapedia.ProbabilityTheory.GaussianBoundedSmoothing.smooth_real_translate
+#check Mettapedia.ProbabilityTheory.GaussianBoundedSmoothing.exists_small_L1_large_translate
+#check Mettapedia.QuantumTheory.YangMills.WilsonInsertionSmoothing.factorProduct_bound
+#check Mettapedia.QuantumTheory.YangMills.WilsonInsertionSmoothing.smoothed_product_derivative
+#check Mettapedia.QuantumTheory.YangMills.WilsonInsertionSmoothing.smoothed_product_real
