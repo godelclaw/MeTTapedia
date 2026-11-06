@@ -1,0 +1,72 @@
+{
+  "status": "kernel-checked ambient corridor geometry; universal colouring supply open",
+  "modules": [
+    {
+      "module": "MettapediaFourColor.MinimumCorridorGeometry",
+      "source_sha256": "181296a3f302c7357ca4f411b3c88f2cbccb85774f229feae4ce94c19b724b40",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.337,
+      "olean_bytes": 683104,
+      "olean_sha256": "5ed1b6c1de24da69d05b33bdce111f2dd2bac2063dc6c625b4639192ac50f0e4"
+    },
+    {
+      "module": "MettapediaFourColor.MinimumCorridorSeparation",
+      "source_sha256": "046cf918587022a1100894c78f4916edacbaa04b5dc7cfa87a416515da44af36",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.803,
+      "olean_bytes": 233064,
+      "olean_sha256": "1d094c6f810dec14ed84ed5ad68f35c74663ce7a868eac66c0bea59b7ff66a5d"
+    },
+    {
+      "module": "MettapediaFourColor.DefectCorridorGeometry",
+      "source_sha256": "f1548a7887216483a0de901831cb9a23facc6a55c1d01b0f9a1fbc388cf4f315",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.595,
+      "olean_bytes": 129160,
+      "olean_sha256": "34e0344d4935eb4d97f0554ea3c607414b5c167ff8b2f60a5309c201d4c83015"
+    },
+    {
+      "module": "MettapediaFourColor.DefectCorridorAudit",
+      "source_sha256": "1c71f66fec35712f59015441e20c61b98c0ae3d059e99b429fc3135bfaa8335b",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.875,
+      "olean_bytes": 2600,
+      "olean_sha256": "cf7306918b2d1497e2710b9add63daa35be58b6e19ce105e6ade38647c9745b1"
+    }
+  ],
+  "audit": {
+    "roots": 13,
+    "reachable_declarations": 10165,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "completed_four_colour_theorem": false,
+    "classical_configuration_certificates": false,
+    "discharging": false,
+    "noncolourability_assumptions": false
+  },
+  "lane_regression": {
+    "jobs": 11747,
+    "exit_code": 0,
+    "mode": "incremental lane gate; all four new leaf modules separately replayed fresh"
+  },
+  "proved": [
+    "Every terminal-free unbranched path in a minimum terminal region is a shortest path in the ambient graph.",
+    "An ambient bypass of a tree path bounds the length of its initial unbranched terminal-free segment; retained branches and suffixes are preserved.",
+    "If radius-r ambient neighbourhoods of two different unmarked corridors intersect, both encounter vertices are within tree distance 2*r of a terminal or branching vertex.",
+    "Every original degree-five/six spherical triangulation supplies this geometry together with an exceptional region core of at most 64 vertices."
+  ],
+  "scope_limits": [
+    "The result supplies metric separation, not a literal rectangular collar chart or a colouring of the crowded core.",
+    "The 64-vertex bound concerns the minimum region, not its ambient neighbourhood.",
+    "No new repair, universal colouring supply, or independent certificate removal is claimed."
+  ],
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "rules": 32,
+    "new_certificate_removals": 0
+  }
+}
