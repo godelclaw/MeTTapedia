@@ -111011,3 +111011,186 @@ declaration is provided by this test.
 ```sh
 python3 -O lean/navier-stokes/labs/pressure_gradient_alignment.py
 ```
+
+## A paid tracer-path information cost does not price deformation
+
+`tracer_translation_information.py` checks the constants, exact shear
+equations, matrix reconstruction and Gaussian profile below. The path-law
+argument reuses [Leonard's Girsanov formula](https://arxiv.org/abs/1101.3958),
+then differentiates the smooth drift parameter and applies Ito isometry.
+These are analytic arguments, not new Lean certificates. This test does
+not adopt path information as an arbitrary-data regularity mechanism.
+
+### TTI1: one original energy reserve pays translation information
+
+On normalized T3, let u be an actual smooth unforced NS prefix on [0,S],
+with nu>0 and E0=||u0||2^2. Let P_h be the law of
+
+```text
+dX_t=u(t,X_t-h)dt+sqrt(2nu)dB_t,
+X_0 uniform and independent of B.                     (TTI1)
+```
+
+The whole position path is observed. The fluid drift u(t,x-h) is the
+translated actual unforced solution, not a force applied to the fluid.
+The initial label probability stays the SAME for all h. Solenoidality
+preserves uniform marginals. Girsanov on each supplied smooth prefix gives
+
+```text
+D(P_0||P_h)=D(P_h||P_0)
+ =(4nu)^(-1)int_0^S ||u(t)-u(t,.-h)||2^2 dt
+ <= E0 |h|^2/(8nu^2).                                (TTI2)
+```
+
+Use a fixed Euclidean lift of h for this upper bound. Under P_0, the
+likelihood score at h=0 in coordinate i is the martingale
+
+```text
+score_i=-(2nu)^(-1/2)int_0^S partial_i u(t,X_t).dB_t,
+I_ij=E(score_i score_j)
+ =(2nu)^(-1)int_0^S <partial_i u,partial_j u> dt,
+trace I=(E0-||u(S)||2^2)/(4nu^2) <= E0/(4nu^2).        (TTI3)
+```
+
+Bounded smooth drift derivatives on each existing prefix justify
+differentiation and the exponential martingale; no common future
+derivative bound is assumed. The final constant uses only the actual
+kinetic energy equality. Thus J_score(S)=||u(S)||2^2/(4nu^2) is nonnegative
+and J_score(S)+trace I(S)=E0/(4nu^2). Martingale increments on successive
+segments are orthogonal: composition retains the spent information cost
+and does not restart its original allowance.
+
+Equivalently, relative to the Brownian path law R with the same uniform
+labels, the square-root likelihood has squared L2 translation derivative
+trace I/4. This is statistical sensitivity of a path law. It is not the
+same-noise spatial derivative of the fluid's stochastic flow, whose
+Jacobian evolves with grad u. Even though the one-time marginals here
+are all uniform and their translation information is zero, the full
+history information in TTI3 need not vanish.
+
+On R3 there is no uniform probability. Fix ONE bounded initial sampler
+m0, with M0=||m0||infty, for all parameters. Its actual density obeys
+m_u<=M0, so the same score calculation gives
+
+```text
+trace I=(2nu)^(-1)int m_u(t,x)|grad u(t,x)|^2 dx dt
+ <= M0 E0/(4nu^2).                                   (TTI4)
+```
+
+There is no initial-law score term because m0 is fixed. In this case P_h
+translates the drift only; it is not asserted to be the pushforward of
+the entire sampled law by a spatial translation. No unbounded-density
+sampler or supremum over unknown future solutions is used.
+
+### TTI2: actual periodic NS can concentrate the conditional score
+
+For 0<epsilon sufficiently small, set on the transverse plane
+
+```text
+phi(Y,Z)=Y exp(-(Y^2+Z^2)/2),
+f_epsilon(0,y,z)=c_epsilon epsilon^(-1)
+   sum_(m in Z2) phi(((y,z)+2pi m)/epsilon),
+u_epsilon(t,x,y,z)=(exp(nu t Delta_perp)f_epsilon(0,y,z),0,0).
+```
+
+Choose c_epsilon>0 so that the COMPLETE periodic field has initial energy
+exactly 1. Oddness gives zero mean. Its transverse advection is zero,
+canonical pressure is zero, and heat evolution is therefore a globally
+exact unforced NS solution. Its actual vorticity stretching is identically
+zero. Periodization commutes with heat; no Fourier truncation is a model.
+
+The normalizer tends to sqrt(8pi), since integral_R2 phi^2=pi/2 and the
+torus measure is normalized. Put sigma=nu t/epsilon^2, a=1+2sigma. The
+rescaled whole-space profile is
+
+```text
+H_sigma phi(Y,Z)=Y a^(-2)exp(-(Y^2+Z^2)/(2a)).         (TTI5)
+```
+
+The transverse coordinates of an actual tracer are Brownian exactly.
+Conditional on X_0=(x,0,0), their rescaled law is sqrt(2)B_sigma. Gaussian
+integration gives
+
+```text
+E |partial_Y H_sigma phi(sqrt(2)B_sigma)|^2
+ =(1+8sigma+24sigma^2)/[(1+2sigma)^3(1+6sigma)^3]
+ =j(sigma),
+int_0^1 j(sigma)dsigma >=16/3375>0.                   (TTI6)
+```
+
+Consequently the conditional translation information obeys
+
+```text
+epsilon^2 I_yy(X_0=(x,0,0); S=epsilon^2/nu)
+ -> (4pi/nu^2)int_0^1 j(sigma)dsigma >0.              (TTI7)
+```
+
+This limit uses the entire periodic heat field. On fixed sigma intervals,
+its other images and the Brownian probability of reaching them have
+Gaussian tails as epsilon tends to zero. The derivatives are uniformly
+bounded after rescaling, justifying dominated convergence. Thus an
+energy-only bound on the averaged information does not imply a uniform
+bound on conditional information at every initial label. Smooth dependence
+on the label makes this also an essential-supremum obstruction. At any fixed
+H>0, the smaller time in TTI7 lies below H for small epsilon, and
+conditional information is nondecreasing in the observation time.
+
+### TTI3: the actual deformation remains uniformly bounded
+
+For these SAME actual histories the forward stochastic flow has
+
+```text
+J_t=Id+e1 tensor (0,A_t,B_t),
+(A_t,B_t)=int_0^t grad_perp f_epsilon(s,X_perp(s))ds,
+J_t^(-1)=Id-e1 tensor (0,A_t,B_t).                     (TTI8)
+```
+
+All shear matrices commute and their products of two off-diagonal parts
+vanish. Both operator norms are at most
+1+int_0^infinity ||grad_perp f_epsilon(s)||infty ds.
+The exact periodic Fourier coefficient at k=(k_y,k_z) is
+
+```text
+f_hat_epsilon(0,k)=-i c_epsilon epsilon^2 k_y/(2pi)
+                     exp(-epsilon^2|k|^2/2).
+```
+
+Integrating each nonzero heat mode in time gives the rigorous upper bound
+
+```text
+int_0^infinity ||grad_perp f_epsilon(s)||infty ds
+ <=c_epsilon epsilon^2/(2pi nu)
+                  sum_(k!=0)exp(-epsilon^2|k|^2/2)
+ <=c_epsilon(1+sqrt(2pi))^2/(2pi nu).                 (TTI9)
+```
+
+The last step uses the product of the two one-dimensional Gaussian sum
+bounds, and epsilon<=1. Since c_epsilon stays bounded, both stochastic
+deformations have one uniform all-time bound 1+C/nu, independent of
+epsilon, noise and initial label. The same integral bounds the actual
+BKM cost of this shear family. A diverging pointwise score therefore
+need not represent dangerous fluid amplification. All fields are smooth;
+their higher original norms vary with epsilon. No arbitrary full-datum
+allowance is refuted, and no reached original-remainder claim is made.
+
+### TTI4: retain the currency distinction
+
+The information in (TTI3) is a genuine paid history quantity, but it prices
+statistical translation of position paths. This calculation supplies no
+bound for the directed Cauchy vector or actual signed pressure work. Adding each flow's
+own Jacobian to the observed law is not justified by positional Girsanov;
+the earlier joint-law singularity obstruction still applies. Using the
+same Jacobian observer under two laws instead retains the unpaid actual
+gradient response.
+
+The proof of the information bound uses solenoidality and the energy
+inequality, so an energy-preserving averaged nonlinearity has the same
+bound. It names ZERO additional power toward the critical pressure
+payment and fails the Tao filter as a standalone mechanism. No novelty
+or arbitrary-data regularity claim is made. Do not replace the open
+directional/signed-history estimate by this information budget, or make
+an unnecessary pointwise-score bound into another continuation target.
+
+```sh
+python3 -O lean/navier-stokes/labs/tracer_translation_information.py
+```
