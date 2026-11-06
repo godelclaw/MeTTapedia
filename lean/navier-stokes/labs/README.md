@@ -110287,6 +110287,8 @@ in the existing high-record pressure target. Its changing weight has a
 strictly positive coefficient on quartic diffusion. The remaining signed
 physical terms are not paid: this constructs a candidate observation,
 not an arbitrary-data reserve or continuation theorem.
+The following PPS concentration test rules out its proposed uniform
+PPC2-type receiver estimate; PFE's static implications remain valid.
 
 ### The raw ratio is discontinuous at admissible zero-pressure data
 
@@ -110513,4 +110515,266 @@ consumer, full-datum allowance, or arbitrary-data regularity follows.
 
 ```sh
 python3 -O lean/navier-stokes/labs/pressure_fit_evolution.py
+```
+
+## A concentrated pressure packet defeats the uniform receiver estimate
+
+[`pressure_packet_stability.py`](pressure_packet_stability.py) tests the
+proposed way of paying PFE9's new receiver. A shrinking packet contributes
+vanishing velocity `L4` mass while retaining finite sixth-order pressure
+moments. The global normalized observer consequently has a fixed change.
+Its receiver cannot satisfy the direct analogue of PPC2 with constants
+from the stated fixed parameters and common low-order norm caps.
+
+There is also an actual unforced NS consequence: the measurement can
+recover by a fixed amount in arbitrarily short time while the actual
+quartic velocity norm falls. This is a benign measurement effect, not
+repeated dangerous stretching. The construction uses prepared full
+velocities, not reached high-record states of the original `Z=u-Pi Hpass`.
+It does not refute a full-original-datum allowance or regularity.
+
+### A compact pressure profile, including its exterior and surface stress
+
+First use the distributionally solenoidal selector profile
+`w=(-y,x,0) 1_(|x|<1)` on R3. It is tangent to the sphere. With
+`r=|x|`, `mu=z/r` and `P2(mu)=(3mu^2-1)/2`, its complete decaying
+canonical pressure is
+
+```text
+p_inside=-1/3+r^2(2-mu^2)/5,
+p_outside=-(2/15)r^(-3)P2(mu).                       (PPS1)
+```
+
+Inside, `Delta p=2`; outside it is harmonic. Pressure is continuous at
+`r=1`, and its outward radial derivative has jump `mu^2-1`. Thus its
+distributional Laplacian retains the surface term in
+`-div div(w tensor w)`. The exterior quadrupole is not dropped.
+Exact radial/angular integration, omitting the azimuthal factor `2pi`,
+gives
+
+```text
+m=int_0^1 int_-1^1 r^2|w|^6 dmu dr=32/315,
+c=int_0^1 int_-1^1 r^2|w|^4p dmu dr=-32/4725,
+v=int_0^1 int_-1^1 r^2|w|^2p^2 dmu dr=16/4725,
+c^2/(mv)=2/15.                                      (PPS2)
+```
+
+The discontinuous selector is NOT used as a smooth NS datum. Convolve it
+with a smooth compact radial mollifier. This preserves solenoidality,
+zero mean and reality, and gives convergence in `L6`. The complete
+canonical pressures converge in `L3` by Calderon--Zygmund boundedness;
+hence all three displayed moments converge. Freeze a sufficiently close
+smooth profile once. A fixed dilation with length cubed `4pi^2` realizes
+the displayed limiting normalization in normalized period-2pi T3.
+Neither the profile nor its mollification is changed as the next packet
+scale tends to zero.
+
+### The complete periodic pressure has the stated moment limit
+
+Place the fixed smooth compact profile in one coordinate chart and set
+
+```text
+W_epsilon(x)=epsilon^(-1/2)w((x-xstar)/epsilon),
+v_epsilon=B+rho W_epsilon, rho fixed.                 (PPS3)
+```
+
+Periodize the compact field for small enough epsilon. Its mean is zero.
+The normalized norms obey
+
+```text
+||W_epsilon||p=C_p epsilon^(3/p-1/2),
+||grad W_epsilon||2=C,
+|| |v_epsilon||grad v_epsilon| ||2=O(epsilon^(-1/2)).
+```
+
+In particular `v_epsilon->B` in L4, while the sixth-order moments need
+not converge to those of B. The actual torus pressure splits exactly
+as `p_B+rho Dp_B[W_epsilon]+rho^2 p_(W_epsilon)`.
+Its cross-pressure has L3 norm `O(epsilon^(1/2))`, and
+`||p_(W_epsilon)||2=O(epsilon^(1/2))`. Near the packet,
+
+```text
+p_(W_epsilon)(xstar+epsilon y)
+                       =epsilon^(-1)p_w(y)+O(epsilon^2).
+```
+
+This follows from the Newton singularity plus the smooth remainder of
+the periodic Green function. The tensor mass is `O(epsilon^2)`.
+Holder estimates with these bounds retain every cross-pressure and
+exterior contribution; none is assumed zero. The resulting moments are
+
+```text
+E_epsilon->E_B, F_epsilon->F_B,
+M6_epsilon->M6_B+rho^6 m,
+P0_epsilon->P0_B, P1_epsilon->P1_B+rho^6 c,
+V_epsilon->V_B+rho^6 v.                              (PPS4)
+```
+
+For example, the cross-pressure contribution to V is controlled by
+`||W_epsilon||6^2 ||Dp_B[W_epsilon]||3^2=O(epsilon)`;
+the mixed term with the packet pressure is then small by Cauchy--Schwarz.
+The other terms follow by the same Holder exponents. Convergence and
+its rho derivative are uniform on fixed compact rho intervals: the
+moments are polynomials in rho with convergent coefficients, and the
+regularized denominators remain bounded away from zero.
+
+### Exact fixed data give a nonvanishing drop in the global measurement
+
+Reuse `B=U+N(U)/4`, `U=(sin y,sin z,sin x)`. Its complete moments are
+
+```text
+E_B=99/64, F_B=46119/16384, M6_B=1488345/262144,
+P0_B=0, P1_B=-1/4096, V_B=153229/6291456.
+```
+
+Fix the observer parameters before evolving any of the data:
+`Ecap=8E_B`, `kappa=2^(-20)`, `eta=1/2` and
+`xi(F_B)=2048/4225`. The latter is realized by PFE4 with
+`xi0=1/2` and `Fstar=(262144/12481)F_B`.
+Alternatively choose any larger original quartic reference and set
+`xi0=(2048/4225)(1+F_B/Fstar)^(2/3)`. This retains the same exact
+limiting fixture and allows a common reference satisfying PPC's
+initial-data requirement for all sufficiently small epsilon.
+At `rho=2`, substitute PPS4 into PFE4's SAME optimized matrix. Exact
+rational arithmetic gives
+
+```text
+sigma_B^2-sigma_packet_limit^2>1/20,
+Y_eta(B)-Y_eta(packet_limit)>F_B/40.                 (PPS5)
+```
+
+The limiting derivative of Y_eta with respect to rho at rho=2 is less
+than `-1/100`. These strict inequalities persist after freezing one
+sufficiently close smooth mollification of PPS1. They give admissible
+smooth fields, not a numerical Fourier trajectory. E, H1, L4, L6 and
+all displayed pressure moments have common finite bounds along the
+packet family; L8 and higher derivatives are not uniformly bounded.
+
+The failure is not limited to that background. At the constant-speed
+zero-pressure datum `(cos z,sin z,0)`, adding the same packet changes
+sigma from zero to a strictly positive limit. The ridge determinant
+stays positive. Thus PFE4 is continuous in the strong smooth topology
+as previously stated, but is NOT L4-continuous. This does not contradict
+its pointwise coercivity by F or PFE5's static pressure estimate.
+
+### The projected receiver cannot have the PPC2 norm bound
+
+Let `C_Y` be the COMPLETE covector in PFE9, including the changing ridge
+and the changing pressure denominator. There is no fixed K such that
+
+```text
+||grad(Pi C_Y(v))||_(4/3)
+       <=K[1+||v||4 || |v||grad v| ||2]              (PPS6)
+```
+
+for all smooth solenoidal fields in this family, with K depending only
+on the fixed observer parameters and common finite low-order caps above.
+This includes a constant that also depends on the common H1 and L6 caps.
+
+Indeed put `T_epsilon=-grad(-Delta)^(-1)W_epsilon` componentwise.
+It satisfies `div T_epsilon=W_epsilon`, and the mean-zero periodic
+Sobolev estimate gives
+
+```text
+||T_epsilon||4<=C||W_epsilon||_(12/7)
+                                      =O(epsilon^(5/4)).
+```
+
+Pairing this tensor with `grad(Pi C_Y)` at `v=B+2W_epsilon` gives
+the complete rho derivative of Y_eta, with the sign from integration
+by parts. By PPS5 this derivative is bounded away from zero. Hence
+the receiver norm is at least `c epsilon^(-5/4)`, whereas the right-hand
+side of PPS6 is `O(epsilon^(-1/2))`. The ratio diverges at least as
+`epsilon^(-3/4)`. This is a power obstruction, not merely a lost sign.
+
+`T_epsilon` here is a duality test, NOT asserted to be the original
+`T_parent`. Consequently PPS6 does not refute a direct price for the
+actual correlated parent source or an estimate using further initial
+resources. It rules out the proposed uniform receiver-norm shortcut.
+
+### An actual regular NS history can restore the meter while F decreases
+
+Take the actual unforced NS solutions from the smooth prepared data
+`u_epsilon(0)=B+2W_epsilon`, with any fixed positive viscosity.
+Their initial velocities converge to B in L4. There is a COMMON local
+interval on which they converge to the actual B solution in
+`C_t L4`, and in L6 at each fixed positive time.
+
+This is classical subcritical mild-solution theory, following
+[Kato's Lp construction](https://doi.org/10.1007/BF01174182).
+For completeness, the periodic proof uses the periodized Oseen kernel:
+its `L2 -> L4` divergence estimate has time exponent `7/8`. The
+bilinear map on `C_t L4` therefore gains `T^(1/8)`. Add the norm
+`sup_(0<t<=T) t^(1/8)||u(t)||6`; its mixed `L4*L6 -> L6` kernel
+again has exponent `7/8`, and the remaining endpoint weight is `s^(-1/8)`.
+Both endpoints are integrable. Contraction on a sufficiently short common
+interval proves stability and positive-time L6 convergence. For smooth
+data these are the actual classical unforced solutions, with full pressure.
+No compact Fourier evolution or supplied force is substituted.
+
+At each fixed positive time the L6 convergence implies convergence of
+all six moments in PFE1, and thus of Y_eta. At time zero PPS5 instead
+gives a fixed gap. The actual B solution has
+
+```text
+F_B'(0)=-1/64-(23847/2048)nu<0.
+```
+
+Choose a sufficiently small fixed time t, then epsilon small. Continuity
+of the B history, PPS5 and positive-time convergence give actual prefixes
+with
+
+```text
+F(u_epsilon(t))<F(u_epsilon(0)),
+Y_eta(u_epsilon(t))-Y_eta(u_epsilon(0))>F_B/100.        (PPS7)
+```
+
+The initial physical pressure work is also small relative to viscosity.
+For this family `M6=O(1)` and `X=|| |u||grad u| ||2` is comparable to
+`epsilon^(-1/2)`. The actual pressure projection gives
+`||grad p||2<=X`, so
+
+```text
+|G|<=4sqrt(M6)X, D4>=4X^2,
+|G|/(nu D4)=O(epsilon^(1/2))/nu ->0.                 (PPS8)
+```
+
+Thus the shrinking packet initially lies in a viscosity-paid sector even
+though its disappearance can restore the normalized measurement. The
+measurement recovery is not evidence of renewed dangerous pressure work.
+
+Such t can be chosen arbitrarily small, followed by a choice of epsilon.
+Thus a uniform differential comparison for the meter using only these
+common norm caps cannot price this rebound by elapsed time or energy-level
+expenditure. This does not refute a constant depending on the FULL datum:
+L8 and higher original resources vary across the family. It constructs
+one finite recovery per datum, not infinite renewal in one flow.
+It also does not exclude a finite initial bank. The packet's initial
+gradient energy stays nonzero and bounded; Sobolev controls its L6 mass
+by that prepared resource. A uniform instantaneous rate bound is stronger
+than paying one burst from such a bank. Controlling nonlinear regeneration
+of that resource is a separate, still open history estimate.
+
+The original generated field starts at zero. PPS7 does not show that it
+reaches these states, enters `F_Z/Fstar>64`, or violates the proposed
+high-record comparison for Qgeom on that actual history. That comparison
+remains open. The full Qgeom derivative, including both normalization
+weights and xi_F, is recorded by the checker; it is not assigned a price.
+
+Decision: do not infer PFE9's parent payment from a PPC2-type receiver
+bound. The normalized global fit reweights the whole fluid when a tiny
+L4 packet disappears. A successful use would need additional actual-history
+correlations, not just coercivity and the common norms. Return the main
+payment attack to the SIGNED pressure work of the original remainder,
+whose ordinary mixed-parent work is already paid; do not charge benign
+measurement recovery as dangerous stretching. PFE's conditional static
+estimates remain valid. The arbitrary-data signed allowance remains open.
+
+The ball pressure, surface jump, exact moment gap, covector scaling and
+full Qgeom chain rule are symbolic checks. Mollification, Green-function
+limits, Sobolev duality and actual mild-solution transfer are analytic
+arguments, not new Lean-certified theorems or an arbitrary-data payment.
+
+```sh
+python3 -O lean/navier-stokes/labs/pressure_packet_stability.py
 ```
