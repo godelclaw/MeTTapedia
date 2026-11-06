@@ -3596,6 +3596,27 @@ checks the proposed side-eight lattice dictionary numerically, not in Lean.
 The flat regional reference differs from the frozen nonlinear kinetic reference;
 generated-prior comparison and connected activities remain unproved.
 
+[WilsonKineticWindingEnergy.lean](WilsonKineticWindingEnergy.lean) proves
+`lambda*S_W <= integerEnergy(j,univ,U) <= (lambda+2*coefficientBudget^2)*S_W`
+for every reference depth, volume and arbitrary SU2 field. The exact identity
+with the short-connector energy plus the winding correction is retained.
+This global value estimate uses counting L2 and absolute Fourier summability.
+
+[WilsonRegionalNormalization.lean](WilsonRegionalNormalization.lean) retains
+the normalized averaged kernel with `4*beta<=s<=8*beta`, `beta>0`.
+Write `C=energyUpper+integerEnergyUpper+1`, `a=lambda/65544`, `b=512*C+2`
+and `h=8*log(4*b/a)`. For flat retained fields, reference exterior coordinates,
+and any finite integrated coordinate set `S`, `regional_bad_source` bounds
+`integral exp(t*beta*F)*B*W / integral W` by
+`exp(h*card(S)-beta*a*delta/4)`, when `t<=1/2`, `0<=F<=E`, `0<=B<=1`
+and `B` vanishes below coordinate potential `delta`. The energy comparison
+is `lambda*S_W<=E<=C*S_W`. The denominator is the unchanged coupled reference
+integral. Complete winding references satisfy this at every depth.
+Exact full-Haar conditional versions cover the original Wilson action and
+both reference energies, including all flat retained holonomies. Entropy
+counts all integrated coordinates; general regular exteriors, generated-prior
+comparison and differentiated connected activities remain open.
+
 [WilsonReferenceInterfaces.lean](WilsonReferenceInterfaces.lean) controls
 selected-reference sources across a region on the complete SU(2) field
 space. Let `delta=factorDecayRate`, `D_1=pairResponseBudget 1`, and
