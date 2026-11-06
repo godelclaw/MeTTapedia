@@ -109282,3 +109282,226 @@ transfer and general moment laws are analytic, not newly Lean-certified.
 The arbitrary-data original-history payment remains open. This scalar
 reserve test is complete; the surviving pointwise SPP4 estimate is
 unchanged.
+
+
+## Record-scale parent bounds and zero-work forcing with a retained history
+
+[`record_force_history.py`](record_force_history.py) checks finite identities
+for the analytic estimates below. The original passive parent is sublinear
+in the running velocity maximum, and its complete linear heat response is
+negligible at a hypothetical unbounded record. The nonlinear generated
+history remains uncontrolled. A separate actual forced example shows why
+vanishing force in a normalized limiting equation cannot erase that force's
+past contribution, even when its net work is zero at every time.
+
+### The original passive projection has a logarithmic record bound
+
+Use physical, unnormalized spatial norms on R3 or a fixed flat torus.
+On any supplied smooth incompressible prefix, with nu>0, retain
+
+```text
+H_t+u.grad H=nu Delta H, H(0)=u0,
+A=Pi H, b=H-A, Z=u-A,
+M(t)=sup_(0<=s<=t)||u(s)||infinity.
+```
+
+Put Hinf=||u0||infinity, G0=||grad u0||infinity and H2=||u0||2.
+Passivity gives ||H||infinity<=Hinf and ||H||2<=H2. Fix a scalar heat
+kernel gradient constant Ch>=1. The gradient Duhamel formula, without
+differentiating u, implies
+
+```text
+||grad H(t)||infinity <=2G0+32 Ch^2 Hinf M(t)/nu.          (RFH1)
+```
+
+For completeness, freeze M=M(t)>0 and set delta0=nu/(256 Ch^2 M^2).
+If t<=delta0, the integral inequality for the gradient has coefficient
+2Ch M sqrt(t/nu)<=1/8 on its supremum, giving the first term. If
+t>=delta0, use the SAME H on [t-delta0,t], bounded by its ORIGINAL Hinf.
+For F=sup_(0<s<=delta0) sqrt(s)||grad H(t-delta0+s)||infinity,
+the convolution integral is pi F. Its coefficient is pi/16<1/4.
+Thus F<=(4/3)Ch Hinf/sqrt(nu), giving a gradient bound at most
+(64/3)Ch^2 Hinf M/nu. No parent, datum or spent account is restarted.
+When M=0 the transport term is absent.
+
+Choose one positive physical length ell, below the injectivity scale
+on the torus. The cancelled Leray kernel, split at
+rho=ell/(1+ell G/Hinf) and ell, gives
+
+```text
+||Pi H||infinity
+ <=C[Hinf(1+log(1+ell G/Hinf))+ell^(-3/2)H2],
+G=||grad H||infinity.
+```
+
+The near part is bounded by C rho G, the middle part by
+C Hinf log(ell/rho), and the far part by its L2 kernel norm times H2.
+The periodic smooth remainder and mean have fixed domain bounds.
+Combining with RFH1 yields constants A0,A1 chosen from the full original
+datum, viscosity and fixed kernel constants BEFORE all prefixes:
+
+```text
+||A(t)||infinity+||b(t)||infinity
+ <=A0+A1 log(1+M(t)/vstar), vstar=nu/ell>0.               (RFH2)
+```
+
+If Hinf=0 then H=A=b=0, with no division by zero. RFH2 still contains
+the unknown running maximum. It is a sublinear parent estimate, not
+an arbitrary-data continuation allowance.
+
+At finite-time velocity records Mn->infinity, A/Mn and b/Mn tend to
+zero uniformly on every fixed rescaled backward window. Thus Z inherits
+the actual velocity peak. A supplied original cap B on ||Z||infinity
+would give M<=B+A0+A1 log(1+M/vstar), hence
+M<=2(B+A0)+A1^2/vstar by log(1+x)<=sqrt(x) and Young's inequality.
+For actual unforced flow, ||u||4^4<=M^2 E0, with E0=||u0||2^2, feeds the existing
+whole-space L4 consumer and periodic continuation implications.
+There is no such B here. The current L4 pressure payment is not proved
+by changing its unknown to a generated Linfinity cap.
+
+### Both the local source and its complete linear response are lower order
+
+For an actual unforced NS prefix, retain the original-parent stress and
+the generated equation, including their joint choices:
+
+```text
+R=Pi div T, T=b tensor u-u tensor A+A tensor A,
+N(Z)=-Pi[(Z.grad)Z],
+Z_t-nu Delta Z=N(Z)+R, Z(0)=0.                          (RFH3)
+```
+
+Let M8=||u0||8 and C8=||Pi||_(L8->L8). At a running velocity record
+Mn, use r=1/Mn and the actual NS dilation with velocity amplitude r,
+space r and time r^2. Viscosity stays unchanged; the torus expands.
+On each fixed backward window,
+
+```text
+||H_r||8<=r^(5/8)M8, ||u_r||infinity<=1,
+||b_r tensor u_r-u_r tensor A_r||8 <=(1+2C8)r^(5/8)M8,
+||A_r tensor A_r||4<=C8^2 r^(5/4)M8^2.                 (RFH4)
+```
+
+Pair R_r with -grad Pi phi, using dual exponents8/7 and4/3. The same
+argument with curl phi shows curl R_r tends to zero distributionally.
+This requires no derivative bound on R or H. All these norms use
+physical measure, including on expanding periodic domains.
+
+More is true for the full inherited linear response. Original constants
+C1,C2, independent of the supplied prefix, give
+
+```text
+Y_R(t)=int_0^t exp(nu(t-s)Delta)R(s)ds,
+||Y_R(t)||infinity
+ <=C1 M8 nu^(-11/16) int_0^t (t-s)^(-11/16)||u(s)||infinity ds
+   +8 C2 M8^2 nu^(-7/8)t^(1/8).                        (RFH5)
+```
+
+This is the ordinary heat-gradient Lq-to-Linfinity estimate applied to
+the two stress parts, at q=8 and q=4. Suppose tn increases to a finite
+Tstar, Mn is the running maximum, and Mn->infinity. Split the ORIGINAL
+integral at Tstar-2epsilon. The fixed old contribution divided by Mn
+tends to zero; the recent contribution is at most a fixed original
+constant times epsilon^(5/16). Let n tend to infinity, then epsilon
+tend to zero. Consequently ||Y_R(tn)||infinity/Mn->0.
+
+That qualitative limit is not a uniform original-data price: its old
+prefix bound depends on the particular existing history. Also, the
+response of N(Z) has not been bounded. RFH1--RFH5 hold for smooth
+incompressible forced drifts too; a body force adds Pi f separately
+to RFH3. They are not by themselves the missing NS-specific gain.
+
+### An actual forced flow preserves the unforced energy balance
+
+Reuse [Gavrilov's compact steady Euler flow](https://arxiv.org/abs/1810.08020).
+Choose a nonzero smooth compact pair (U,P), subtract the exterior pressure
+constant, and normalize ||U||infinity=1. Both fields can be periodized
+inside a sufficiently large fixed torus. Put
+
+```text
+E_U=int|U|^2, Z_U=int|grad U|^2, c=Z_U/E_U>0,
+delta=1-t, ell(t)=delta^(-4/9),
+d(t)=exp[-9nu c(1-delta^(1/9))], m(t)=d(t)ell(t)^(3/2),
+u(t,x)=m(t)U(ell(t)x), p(t,x)=m(t)^2 P(ell(t)x),
+f=u_t-nu Delta u, 0<=t<1.                              (RFH6)
+```
+
+The steady Euler identity cancels (u.grad)u+grad p exactly. This is
+therefore an actual preterminal forced NS solution, with solenoidal
+force, one fixed initial datum U and all modes retained. Direct change
+of variables gives
+
+```text
+E(t)=d(t)^2 E_U, Z(t)=d(t)^2 ell(t)^2 Z_U,
+E'=-2nu Z, int f.u=E'/2+nu Z=0,
+E(1-)=E_U exp(-18nu c)>0,
+int_0^1 Z(t)dt=E_U[1-exp(-18nu c)]/(2nu)<infinity.
+```
+
+The velocity and vorticity maxima nevertheless diverge. The force has
+zero NET mechanical work at each time; it controls geometry rather than
+injecting net kinetic energy. This is not a statement that its absolute
+pointwise work is integrable. In fact the leading power profile is
+(2/9)div(y|U|^2), which has zero integral and is not identically zero
+for a nonzero compact U. Its absolute integral carries delta^(-1),
+while all remaining power terms have the integrable factor ell^2.
+Thus int_0^1 int|f.u| is infinite.
+
+### A force-free limit can still conceal a macroscopic forcing history
+
+Choose y0 with |U(y0)|=1, late running records tn, xn=y0/ell(tn),
+and rn=1/m(tn). Then rn ell(tn)=O(delta_n^(2/9)) and
+rn^2/delta_n=O(delta_n^(1/3)). On each fixed backward space-time window,
+
+```text
+u_n(s,y)=rn u(tn+rn^2 s,xn+rn y) ->U(y0),
+p_n ->P(y0), f_n=rn^3 f ->0, curl_y f_n ->0.            (RFH7)
+```
+
+These convergences hold with every fixed number of space-time derivatives.
+For example the three coefficients of f_n at the terminal slice are
+
+```text
+d_n^(-2)[(2/3)delta_n^(1/3)-nu c delta_n^(4/9)],
+d_n^(-2)(4/9)delta_n^(1/3), -nu d_n^(-2)delta_n^(4/9).
+```
+
+Each spatial derivative supplies rn ell_n; each time derivative has
+the small normalized time factor rn^2/delta_n. The limit is a genuine
+nonzero constant ancient unforced flow. Original finite energy does not
+exclude it: the rescaled global energy rn^(-1)E(tn) diverges. The classical
+[record-limit argument, Proposition6.1](https://www-users.cse.umn.edu/~sverak/publications/liouville.pdf)
+already requires additional information to exclude constant limits.
+
+Yet the complete force history satisfies the EXACT identity
+
+```text
+Y_f(t)=int_0^t exp(nu(t-s)Delta)f(s)ds
+      =u(t)-exp(nu t Delta)U,
+rn Y_f(tn,xn+rn y)->U(y0).
+```
+
+It remains macroscopic while f_n vanishes on every fixed window. On this
+same history the original passive-parent response obeys RFH5 and is
+lower order. The externally imposed force history cannot be replaced
+by that parent response, or deleted by passing to the limiting equation.
+A realization by some larger autonomous unforced fluid is not constructed
+or excluded. Its nonlinear generated parents would still need a price.
+
+The force in RFH6 is singular at t=1 and spatially nonanalytic. It is not
+identified with the forcing class of the imported forced-blowup theorem,
+nor does it contradict robust-CIV's analytic-force and geometric hypotheses.
+This is not an unforced singularity. It rejects using normalized force
+vanishing and global energy bookkeeping as a substitute for retaining
+literal absence of forcing throughout the complete physical history.
+
+The checker uses normalized torus averages only for its rational fixtures.
+It verifies actual positive-viscosity NS/passive time jets, canonical
+pressure, both source legs and same-viscosity dilation, plus exact energy,
+force and heat-exponent algebra. Its non-affine cellular identity is a
+local operator fixture; compact existence uses Gavrilov's theorem.
+The continuum parent bounds, forced construction and history limits are
+analytic, not newly Lean-certified. No arbitrary-data PPC5 price is supplied.
+
+```sh
+python3 -O lean/navier-stokes/labs/record_force_history.py
+```
