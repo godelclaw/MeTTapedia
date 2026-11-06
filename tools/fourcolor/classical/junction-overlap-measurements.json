@@ -1,0 +1,137 @@
+{
+  "status": "scoped kernel-checked result",
+  "date": "2026-11-06",
+  "result": "Two existing junction fields that disagree on their overlap become compatible after one actual interior Kempe-component switch each. Their shared endpoint is a proper colouring of the entire induced union and preserves both complete boundary contracts.",
+  "geometry": {
+    "vertices": 159,
+    "edges": 416,
+    "shared_vertices": 35
+  },
+  "operation": {
+    "colours": [
+      1,
+      3
+    ],
+    "changed_vertices_per_patch": [
+      3,
+      4
+    ],
+    "new_colouring_tables": 0,
+    "actual_single_component_steps": true
+  },
+  "formal_roots": [
+    "FourColor.JunctionOverlapExchange.physical",
+    "FourColor.JunctionOverlapExchange.boundary_contract",
+    "FourColor.JunctionOverlapRepair.joint_exchange",
+    "FourColor.JunctionOverlapRepair.reconstruct"
+  ],
+  "validation": {
+    "fresh_modules": [
+      {
+        "module": "MettapediaFourColor.JunctionOverlapExchange",
+        "source_sha256": "a8c38f9d5d145d35b28c4518d320a2892eea007a296b5fe4ea7aaa9cc3ca77b2",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.5,
+        "olean_bytes": 177280,
+        "olean_sha256": "aeaeba210b77c6bff5f998a5dd95125163213f7e19ebde07945dbb19df5aa38c"
+      },
+      {
+        "module": "MettapediaFourColor.JunctionOverlapGeometry",
+        "source_sha256": "00fc83c3dc1dc33c36b10b2c89ebe8d3e19ff9ddd4d9627b000da0a1c349961f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 23.836,
+        "olean_bytes": 380064,
+        "olean_sha256": "0a80c7cb646443ce7f2dba62b263c5d8b2856e9145f1dab9407c36eb7b4745a5"
+      },
+      {
+        "module": "MettapediaFourColor.JunctionOverlapRepair",
+        "source_sha256": "9a9ab30e6206180945fb6d721a5576ab25a8354e67091f53fa5501d809c8a1a9",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.646,
+        "olean_bytes": 57248,
+        "olean_sha256": "7f599acf051ceaccc7de0fbc0d9b0d86b8368898e1aa1537a921a450bf491456"
+      },
+      {
+        "module": "MettapediaFourColor.JunctionOverlapAudit",
+        "source_sha256": "f17a16f544787422ccbb5abc54499fdc8a65cafd8435c7ca75546203906f69fa",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.029,
+        "olean_bytes": 2600,
+        "olean_sha256": "2a8db9926ad50d9242b4f198400433044591f6b6f44adf04b4788e29def9a923"
+      }
+    ],
+    "audit_roots": 16,
+    "reachable_declarations": 5681,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "discharging",
+      "noncolourability"
+    ],
+    "lane_gate_jobs": 11747,
+    "lane_gate_exit_code": 0,
+    "lane_gate_scope": "Incremental regression; all four new leaf modules replayed fresh separately.",
+    "independent_replay": {
+      "status": "passed",
+      "source_sha256": "645f54590cf1b8108a718d125349e38683d25949091e8460e51dcfc887f920c3",
+      "patch_vertices": 159,
+      "patch_edges": 416,
+      "shared_vertices": 35,
+      "initial_shared_mismatches": 5,
+      "exchanges": [
+        {
+          "context": 103,
+          "state": 6,
+          "row": 224,
+          "palette": [
+            2,
+            0,
+            1,
+            3
+          ],
+          "chain": [
+            53,
+            52,
+            62
+          ],
+          "fixed_vertices": 39
+        },
+        {
+          "context": 103,
+          "state": 5,
+          "row": 223,
+          "palette": [
+            1,
+            0,
+            2,
+            3
+          ],
+          "chain": [
+            58,
+            68,
+            80,
+            86
+          ],
+          "fixed_vertices": 39
+        }
+      ],
+      "scope": "Two supplied overlapping junction fields; universal occurrence and selection remain open."
+    }
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_certificate_removals": 0
+  },
+  "scope": [
+    "The patch fields and the two actual component steps are supplied, not assumed.",
+    "Ambient application requires faithful patch geometry and an actual compatible exterior; the theorem does not supply those hypotheses on arbitrary spheres.",
+    "Universal geometric selection, adaptive core progress, and the complete compositional proof remain open."
+  ]
+}
