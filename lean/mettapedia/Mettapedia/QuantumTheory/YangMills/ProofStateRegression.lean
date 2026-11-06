@@ -1,3 +1,4 @@
+import Mettapedia.QuantumTheory.YangMills.WilsonAveragedPairActivity
 import Mettapedia.QuantumTheory.YangMills.WilsonKineticLocalization
 import Mettapedia.QuantumTheory.YangMills.WilsonStarBoundary
 import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedComparison
@@ -1714,3 +1715,11 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonKineticLocalization.maskedEnergy_gauge
 #check Mettapedia.QuantumTheory.YangMills.WilsonKineticLocalization.maskedEnergy_one
 #check Mettapedia.QuantumTheory.YangMills.WilsonKineticLocalization.maskedEnergy_zero
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonAveragedPairActivity.weight_eq_kernel
+#check Mettapedia.QuantumTheory.YangMills.WilsonAveragedPairActivity.source_cost_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonAveragedPairActivity.partition_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonAveragedPairActivity.sourced_bad_integral
+#check Mettapedia.QuantumTheory.YangMills.WilsonAveragedPairActivity.sourced_partition
+#check Mettapedia.QuantumTheory.YangMills.WilsonAveragedPairActivity.thermal_bad_integral
+#check Mettapedia.QuantumTheory.YangMills.WilsonAveragedPairActivity.badCutoff_integral
