@@ -107428,6 +107428,81 @@ argument, coefficient differentiability and local NS transfer above are
 analytic, not new Lean certificates. No finite Fourier trajectory or
 numerical PDE evolution is used.
 
+### An arbitrary function of speed does not preserve the fit
+
+The same actual evolution tests a stronger repair than affine regression.
+For every smooth scalar g, incompressibility gives
+`int g(e)u.grad e=0`. Thus fitting pressure by any function of speed is
+legitimate in the quartic work. With
+
+```text
+I_all(t)=inf_(Borel g) int e(t)[p(t)-g(e(t))]^2,
+Y^2=int|grad e|^2,
+```
+
+approximation in the finite weighted speed distribution and Cauchy--Schwarz
+give `|G|<=4sqrt(I_all)Y`. This uses the complete canonical pressure.
+Allowing every Borel g is stronger than allowing more polynomial terms;
+no regularity or time evolution of the fitted function is imposed.
+
+Nevertheless the fit is lost in this family. Fix m=3/5 and first use the
+unscaled L-period coordinates. Let `H1=partial_t(p+e/2)|0`, retaining
+the entire pressure-Poisson derivative (BPD2). The critical point
+`(F,G,P,Q)=(0,sqrt(m),sqrt(m),0)` has
+
+```text
+e=144/25, grad e=0, Delta e=0,
+Delta H1=705024nu/15625>0.                             (BPD6)
+```
+
+There is also a REGULAR point of the same speed, with
+`F=G=1/sqrt(3)` and `P=Q=4sqrt(3)/15`. Both oscillator identities hold,
+and its gradient is `(2304/625,2304/625,0)`. These are points of the
+same actual periodic datum, not independently assigned jets.
+
+If `H1=h(e)` near this level for a C2 scalar h, then at the critical point
+`Delta H1=h'(e)Delta e+h''(e)|grad e|^2=0`, contradicting BPD6. A merely
+measurable factorization does not avoid the obstruction. If H1 were
+constant on the regular parts of every speed level, a regular local
+section of the SAME level would define a smooth h there. Continuity would
+enforce that factorization near the critical point. For an a.e.
+factorization, coarea and continuity on regular patches give the same
+smooth representative. Hence two regular points of one positive speed
+have different H1 values.
+
+This also yields an actual-time variance lower bound without differentiating
+an unknown fitting function. Choose two regular coordinate patches sharing
+a small speed interval, with separated H1 values and positive coarea
+weights. The implicit function theorem carries both patches to the SAME
+current speed e(t). On them `p(t)+e(t)/2=H0+tH1+O(t^2)`, where H0 is
+the original constant head. Their conditional means differ by at least
+`c nu t`. Minimizing over one arbitrary scalar value at each speed leaves
+a positive multiple of `nu^2 t^2` after integration over that interval.
+The fixed choice `g(s)=-s/2+H0` supplies the matching upper bound.
+
+After the original mean-zero period normalization
+`u0(x)=A kappa U(kappa x,kappa y)`, there are fixed positive profile
+constants c,C and a data-dependent local interval such that
+
+```text
+c nu^2 A^6 kappa^10 t^2 <= I_all(t)
+                       <= C nu^2 A^6 kappa^10 t^2.     (BPD7)
+```
+
+The lower bound permits arbitrary, separately chosen, nonsmooth Borel fits
+at each time. It is not a claim that the infinite-dimensional minimizer
+or I_all has been differentiated. The two-patch and local PDE argument is
+analytic; the checker certifies the exact differential witnesses in BPD6.
+
+Thus enriching a speed-only fit cannot make perfect alignment invariant
+under viscosity. This does not refute a quantitative signed-history
+allowance, the activated original-Z pressure target, or regularity. These
+are prepared two-coordinate data; their quartic moment initially falls,
+and the retained signed work still has `G(0)=G'(0)=0`. Misalignment can be
+created during benign evolution, so its mere presence is not a price for
+dangerous renewal. Additional evolving information or an actual cumulative
+estimate remains necessary.
+
 ```sh
 python3 -O lean/navier-stokes/labs/beltrami_pressure_fit_diffusion.py
 ```

@@ -135,6 +135,27 @@ def check():
     equal(lap_speed.subs(turn), 0, 'the informative turning point has zero speed Laplacian')
     equal(head_source.subs(turn), 256*nu*m**4*(1+m*m),
           'the same point has a strictly positive COMPLETE head-source tangent')
+    equal(grad(speed).subs(turn), s.zeros(3, 1),
+          'the critical speed point has no gradient to hide a nonlinear fit curvature')
+    first, second = s.symbols('fit_first fit_second', real=True)
+    fitted_source = first*lap_speed+second*dot(grad(speed), grad(speed))
+    equal(fitted_source.subs(turn), 0,
+          'every twice differentiable scalar speed fit has zero Laplacian at this point')
+    # The same speed also has a regular preimage; this rules out a merely
+    # nonsmooth scalar factorization by using its smooth local section.
+    parameter = {m: s.Rational(3, 5)}
+    regular = {**parameter, F: 1/s.sqrt(3), G: 1/s.sqrt(3),
+               P: 4*s.sqrt(3)/15, Q: 4*s.sqrt(3)/15}
+    equal((P**2-oscillator_square(F)).subs(regular), 0,
+          'the regular same-level point satisfies the first oscillator identity')
+    equal((Q**2-oscillator_square(G)).subs(regular), 0,
+          'the regular same-level point satisfies the second oscillator identity')
+    equal(speed.subs(regular), speed.subs(turn).subs(parameter),
+          'critical and regular preimages have exactly the same positive speed')
+    equal(grad(speed).subs(regular), s.Matrix([s.Rational(2304, 625)]*2+[0]),
+          'the same critical speed value admits a smooth regular local section')
+    equal(head_source.subs(turn).subs(parameter), 705024*nu/15625,
+          'the nonlinear scalar-graph obstruction uses the complete pressure tangent')
 
     vertical = 128*ell*m*nu*F*G*P*Q*(F*F-G*G)/den**3
     equal(-convection_t[2], vertical,
@@ -163,6 +184,13 @@ def check():
         'origin': {'lap_speed': '64m^2', 'lap_head_t': '0'},
         'turning_point': {'speed': '16m^2', 'lap_speed': '0',
                           'lap_head_t': '256nu m^4(1+m^2)>0'},
+        'nonlinear_fit_obstruction': {
+            'modulus': '3/5', 'common_speed': '144/25',
+            'critical_grad_speed': [0, 0, 0], 'critical_lap_speed': '0',
+            'critical_lap_head_t': '705024nu/15625',
+            'regular_grad_speed': ['2304/625', '2304/625', '0'],
+            'analytic_conclusion': 'arbitrary Borel speed-fit variance is bounded above and below by positive datum constants times nu^2 t^2 near zero',
+            'scope': 'two regular chart argument; not proved by the finite differential checks alone'},
         'generated_vertical_source_t': str(value),
         'signed_quartic_pressure_work': 'G(0)=G_prime(0)=0 by exchange symmetry; no all-time symmetry is assumed',
         'actual_NS_conclusion': 'I(0)=I_prime(0)=0, I_second(0)>0; initial raw I0 and regression Gram determinant are positive',
