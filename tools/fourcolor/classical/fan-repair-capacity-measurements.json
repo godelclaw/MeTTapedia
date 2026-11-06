@@ -1,0 +1,127 @@
+{
+  "status": "scoped kernel-checked obstruction and reconstruction",
+  "date": "2026-11-06",
+  "result": "Every independent hexagonal fan programme fails to cancel parity on one native forty-two-vertex five/six sphere. A mixed pentagonal/hexagonal programme on the same sphere reconstructs a complete colouring from one smaller Eulerian sphere.",
+  "geometry": {
+    "vertices": 42,
+    "pentagons": 12,
+    "hexagons": 30,
+    "central_triangle_cliques": 20,
+    "cliques_per_hexagon": 2
+  },
+  "obstruction": {
+    "minimum_hexagonal_fans_from_defect_demand": 12,
+    "maximum_independent_hexagonal_centres": 10,
+    "quantification": "All finite independent families and every actual fan root choice; no preselected path or exterior colouring"
+  },
+  "mixed_repair": {
+    "pentagonal_holes": 2,
+    "hexagonal_holes": 10,
+    "output_vertices": 30,
+    "actual_darts_removed": 72,
+    "shared_complete_colouring": true
+  },
+  "formal_roots": [
+    "FourColor.FanRepairCapacity.native_obstruction",
+    "FourColor.HexFanCapacityObstruction.no_hexagonal_cancellation",
+    "FourColor.HexFanCapacityMixedRepair.complete_reconstruction"
+  ],
+  "validation": {
+    "fresh_modules": [
+      {
+        "module": "MettapediaFourColor.FanRepairCapacity",
+        "source_sha256": "476dcb72272e2561c0141ec2b772a43171fa29198052b8f141ddb6efbcaa366d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.48,
+        "olean_bytes": 129672,
+        "olean_sha256": "4bab077a818e44b5ca67ccabd7b82fae55fbbf8d14218aedc7e1b7fd1059f84a"
+      },
+      {
+        "module": "MettapediaFourColor.HexFanCapacityGeometry",
+        "source_sha256": "6273322ef8b93ddcf1a89522e1cf8f2d4977aeacecd1152e9041a7fcbf890673",
+        "exit_code": 0,
+        "frontend_wall_seconds": 14.17,
+        "olean_bytes": 1506464,
+        "olean_sha256": "4a52b72b251e14af50c02cf4f5257ce18827e7b024864f2a005f6ac2acf16423"
+      },
+      {
+        "module": "MettapediaFourColor.HexFanCapacityObstruction",
+        "source_sha256": "b64312cd84ced758b1a4780810e51ec28f193414dd8fe0ad2228c097d161e296",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.704,
+        "olean_bytes": 108248,
+        "olean_sha256": "0cb4cb02d7fd807c2ca7fe42a8a04b2679ff03123d2701274c01df3a8ef4a672"
+      },
+      {
+        "module": "MettapediaFourColor.HexFanCapacityMixedRepair",
+        "source_sha256": "5523cdf3212ef975287b0554f4790e6363681744ef8e8c210b8ff2b89f90e498",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.198,
+        "olean_bytes": 309024,
+        "olean_sha256": "cfae5e791b52e6079069811ce11abaf01cc4f40e8e1200150a4477096caedd2a"
+      },
+      {
+        "module": "MettapediaFourColor.HexFanCapacityAudit",
+        "source_sha256": "c775938e2981aa8035842a4b5f4a54fd7b0ccc5b2935040f80a081a413a436c6",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.743,
+        "olean_bytes": 2608,
+        "olean_sha256": "ad8350b2042ce54da1517f6af68a9a44b80b9634a91df0e9f4b534c83bb3808f"
+      }
+    ],
+    "audit_roots": 16,
+    "reachable_declarations": 10692,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "discharging",
+      "noncolourability"
+    ],
+    "lane_gate_jobs": 11747,
+    "lane_gate_exit_code": 0,
+    "lane_gate_scope": "Incremental lane regression; all five new leaf modules replayed fresh separately.",
+    "independent_replay": {
+      "status": "passed",
+      "vertices": 42,
+      "pentagons": 12,
+      "hexagons": 30,
+      "clique_blocks": 20,
+      "blocks_per_hexagon": 2,
+      "required_hexagonal_fans": 12,
+      "maximum_independent_hexagonal_centres": 10,
+      "obstruction": "All independent hexagonal fan programmes, with arbitrary roots and size",
+      "mixed_repair": {
+        "selected_vertices": 12,
+        "selected_degrees": {
+          "6": 10,
+          "5": 2
+        },
+        "output_vertices": 30,
+        "actual_darts_removed": 72,
+        "native_output_sphere": true,
+        "complete_colouring_reconstructed": true
+      },
+      "source_sha256": {
+        "HexFanCapacityGeometry.lean": "6273322ef8b93ddcf1a89522e1cf8f2d4977aeacecd1152e9041a7fcbf890673",
+        "HexFanCapacityMixedRepair.lean": "5523cdf3212ef975287b0554f4790e6363681744ef8e8c210b8ff2b89f90e498"
+      },
+      "scope": "One physical sphere. Mixed and non-fan polygon supply is not refuted; universal supply remains open."
+    }
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_certificate_removals": 0
+  },
+  "scope": [
+    "The obstruction concerns hexagonal fans alone. It does not exclude pentagonal holes or non-fan polygon fillings.",
+    "The positive mixed programme is for this specific original sphere. It is not universal geometric supply.",
+    "No new colouring tables or classical certificates are used."
+  ]
+}
