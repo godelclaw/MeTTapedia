@@ -99,6 +99,17 @@ def pressure_bridge(T, P):
     bracket=strain.jacobian(xyz)*omega-omega.jacobian(xyz)*strain
     zero(bracket[2].subs({xx:1,yy:0,zz:0})-3*s.exp(-s.Rational(1,2)),
          'remote potential strain really generates vorticity variation')
+    tensor=s.diag(1,-1,0)
+    generated=tensor*U
+    generated_curl=s.Matrix([
+        s.diff(generated[2],yy)-s.diff(generated[1],zz),
+        s.diff(generated[0],zz)-s.diff(generated[2],xx),
+        s.diff(generated[1],xx)-s.diff(generated[0],yy)])
+    zero(generated_curl[2].subs({xx:1,yy:0,zz:0})-s.exp(-s.Rational(1,2)),
+         'the original generated remainder also has a nonzero second curl jet')
+    product_grad=s.Matrix([s.diff(U.dot(strain),v) for v in xyz])
+    for value in product_grad-U.jacobian(xyz).T*strain-tensor*U:
+        zero(value,'both original pressure-source legs have the exact gradient correction')
     lam=s.symbols('lam',positive=True)
     zero(lam**(-1)*lam**5*lam**2-lam**6,
          'the original-energy and distance bound has the actual NS second-vorticity-jet scaling')
@@ -109,6 +120,8 @@ def pressure_bridge(T, P):
         actual_first_core_parent='wprime(0)=-amplitude^2 grad p_nonaxis, curl zero',
         actual_second_core_vorticity=(
             'zeta_second(0)=-amplitude^2 [omega_core,grad p_nonaxis]'),
+        original_remainder_second_curl=(
+            '(I-P_ang)curl Z_second(0)=amplitude^2 curl[(Hess p_nonaxis)U_core]'),
         original_jet_bound='on the core: C Ehidden H^-5 (||omega_core||infinity+R||grad omega_core||infinity)',
         positive_viscosity_retained=True,
         actual_infinite_renewal_bound=False)

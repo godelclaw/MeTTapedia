@@ -110031,10 +110031,45 @@ both sides scale as the sixth power of the dilation factor; concentration
 does not give a free critical gain. Controlling repeated births as the
 separation and core geometry change is still required.
 
+### The new parent also enters the original generated remainder
+
+This change is not confined to the inherited passive projection. On the
+SAME actual solution retain the one original passive field and remainder
+
+```text
+Hpass_t+u.grad Hpass=nu Delta Hpass, Hpass(0)=u0,
+A=Pi Hpass, bpass=(I-Pi)Hpass, Z=u-A.
+```
+
+The exact original identities give Z(0)=Z_t(0)=0,
+bpass_t(0)=grad p(0), and
+Z_tt(0)=-Pi[(grad u0)^T grad p(0)]. Taking curl and the nonaxisymmetric
+part in the separated core therefore yields
+
+```text
+(I-P_ang)curl Z_tt(0)=b^2 curl[(D^2h)U_upper].             (NVC7)
+```
+
+Here grad(U.grad h)=(grad U)^T grad h+(D^2h)U, so the gradient correction
+has zero curl. The full pressure and the original passive field are
+retained; no parent is restarted. By NVC4 the H^5-normalized limit is
+2kappa b^2 curl(C U_upper), C=diag(1,-1,0), and it is nonzero for a
+nonzero compact solenoidal core. Indeed, if curl(C U)=0, its zero third
+component makes its two horizontal components independent of z. Compact
+support forces them to vanish. Then div U=0 and compact support force
+the remaining vertical component to vanish too, a contradiction.
+
+Thus an actual new parent appears in the SAME generated fluid used by
+the original-history payment. On the core its second curl coefficient is
+bounded by C Ehidden[H^(-5)||grad U||infinity+H^(-6)||U||infinity], again
+entirely from the original datum. This does not show that Z reaches the
+separate high-L4 branch or pay its subsequent signed pressure history.
+
 The exact checker verifies cylindrical and Cartesian derivative factors,
 the signed torque and radial boundary identity, energy/dissipation parity,
 the pressure tensor coefficient, finite-width nondegeneracy, Newtonian
-quadrupole normalization, a nonzero local commutator fixture and physical
+quadrupole normalization, the original-remainder gradient correction,
+nonzero local curl fixtures and physical
 snapshot scaling. Its polynomial radial calibration is an integration-by-
 parts fixture, not the smooth compact carrier in the analytic theorem.
 The full pressure remainder, local NS existence, kernel bound and PDE jet
