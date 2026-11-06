@@ -105011,6 +105011,208 @@ No complete family payment or arbitrary-data regularity is asserted.
 python3 lean/navier-stokes/labs/passive_parent_coupling.py
 ```
 
+## Pressure-speed geometry and the remaining half derivative
+
+[`pressure_speed_jacobian.py`](pressure_speed_jacobian.py) tests a
+sign-preserving geometric form of the same unpaid pressure work PPC5.
+It derives its complete evolution and identifies precisely what classical
+div--curl compensation supplies. The hoped-for free power gain does not
+follow: the dual norm remains stronger than the original energy control.
+No new original-data payment is claimed.
+
+### Remove pressure variations that do no work
+
+Let v be smooth and solenoidal, p its complete canonical pressure,
+e=|v|^2, and take mean-zero v on the normalized period-2pi torus, or the
+usual decaying whole-space class. Define
+
+```text
+A=curl(-Delta)^(-1)v,       curl A=v,
+C=grad p cross grad e=curl(p grad e),
+G(v)=4int p v.grad e=4int A.C.                       (PSJ1)
+```
+
+The same identity applies to the ACTUAL generated v=Z=u-Pi H in PPC5.
+Its periodic mean is zero: the means of u and the original passive H
+are each conserved and initially equal. On the torus the full Hodge
+identity is
+
+```text
+Pi(p grad e)-mean(p grad e)=curl(-Delta)^(-1)C.        (PSJ2)
+```
+
+The product mean need not vanish, even when v has zero mean. It pairs
+to zero with this v; it is not silently deleted from the Hodge identity.
+An exact fixture has product mean
+`(-1/2688,-17/6720,-17/13440)`. With a nonzero velocity mean, PSJ1 would
+instead need its additional harmonic pairing.
+
+For any smooth scalar h, replacing p by p-h(e) changes neither C nor G.
+This is a null direction of this OBSERVATION, not permission to change
+the physical pressure in the NS equation. C measures pressure variation
+tangent to speed levels, while PSJ1 retains its sign and spatial relation
+to the actual vector potential. A large pressure norm alone need not
+produce any work.
+
+### The geometry is stretched and has actual creation terms
+
+Write the exact generated equation as
+`v_t-nu Delta v=N(v)+R`, with `N(v)=-Pi[(v.grad)v]` and the SAME retained
+parent R from PPC1. Put L=partial_t+v.grad-nu Delta and
+`T=(-Delta)^(-1)div div`. The complete scalar sources are
+
+```text
+g=Le=-2v.grad p-2nu|grad v|^2+2v.R,
+h=Lp=v.grad p+Dp_v[N(v)]+Dp_v[R]
+                    -2nu T(sum_j partial_jv tensor partial_jv),
+Dp_v[b]=T(v tensor b+b tensor v).                   (PSJ3)
+```
+
+The material differentiation rule for a scalar gradient is
+`L grad f=grad(Lf)-(grad v)^T grad f`. Since div v=0, the exact
+cross-product law becomes
+
+```text
+LC=(grad v)C+grad h cross grad e+grad p cross grad g
+                 -2nu sum_j grad(partial_jp)
+                                   cross grad(partial_je). (PSJ4)
+```
+
+Thus this geometric observation is not a passively diffusing field.
+It has the same transport/stretching form as a vorticity vector, plus
+derived pressure, parent and mixed-Hessian sources. Its parent creation
+contains BOTH `grad(Dp_v[R]) cross grad e` and
+`grad p cross grad(2v.R)`. PPC3 pays the original quartic work of R;
+it does not automatically pay these differentiated terms.
+
+The final mixed term in PSJ4 has no asserted favorable sign. All displayed
+terms are nonzero in the full operator fixtures; direct differentiation
+using the complete NS tangent gives the same law. The nonzero-source
+fixture is an operator test, not an asserted reached original-passive state.
+
+Zero initial C is not invariant even without parents. The already used
+actual datum U=(sin y,sin z,sin x) has p(0)=0 but
+`p_t(0)=-2cos x cos y cos z` at every nu>0. Hence
+
+```text
+C(0)=0, C_t(0)=grad(p_t(0)) cross grad|U|^2,
+||C_t(0)||2^2=3/4.                                  (PSJ5)
+```
+
+Local smooth NS gives `C(t)=t C_t(0)+O(t^2)` in fixed Sobolev norms.
+This reuses the existing startup pressure-generation example, rather
+than discovering a new amplification mechanism. It is not a reached
+high-record state of Z and does not refute PA3 or a full-datum allowance.
+
+### Classical compensation pays a diffusion factor, not its dual norm
+
+Use the existing
+[Coifman--Lions--Meyer--Semmes div--curl theorem](https://www.numdam.org/item/SEDP_1989-1990____A16_0.pdf),
+Theorem 4 on printed page XIV-3. Each component of C is a div--curl
+pairing of grad p with a rotated two-coordinate gradient of e. With
+`X=|||v|grad v||2`, `Y=||grad e||2`, the full pressure projection gives
+
+```text
+||grad p||2<=||(v.grad)v||2<=X,   Y<=2X,
+||C||_(Hardy H1)<=C_H X Y<=C_H D4,
+|G|<=C_D ||A||BMO D4,       D4=4X^2+2Y^2.           (PSJ6)
+```
+
+Fixed constants absorb the three components and Hardy/BMO duality.
+On the fixed torus use the periodic version, with its mean-zero C and
+fixed domain constants. These are analytic harmonic-analysis inputs,
+not newly certified Lean results or a new proof of CLMS.
+
+PSJ6 retains the geometry of the pairing more directly than a pressure
+amplitude estimate. It still leaves a CRITICAL coefficient unpaid:
+`||A||BMO` is controlled by `||v||3` or `||v||dotH^(1/2)`, not by energy
+alone. Smallness of that coefficient pays a sector, without proving
+that every actual dangerous history stays in it.
+
+In contrast, original energy controls `||A||dotH^1=||v||2`. Pairing PSJ1
+using only that control needs `||C||dotH^(-1)`. Hardy H1 in PSJ6 and
+Sobolev dotH^(-1) are DIFFERENT spaces. Under whole-space NS scaling
+`v_lambda(x)=lambda v(lambda x)`,
+
+```text
+A_lambda(x)=A(lambda x), C_lambda(x)=lambda^6 C(lambda x),
+||C_lambda||_(Hardy H1)=lambda^3 ||C||_(Hardy H1),
+||C_lambda||dotH^(-1)=lambda^(7/2)||C||dotH^(-1),
+||A_lambda||dotH^1=lambda^(-1/2)||A||dotH^1,
+||A_lambda||BMO=||A||BMO.                             (PSJ7)
+```
+
+The missing half derivative therefore survives this exact cancellation.
+It cannot be supplied by a universal embedding of this Hardy source
+into the needed negative-Sobolev norm. This is not merely a dimensional
+guess: reuse the [compact whole-space joint-growth field W](#localized-growth-of-velocity-and-enstrophy-at-cubic-order),
+whose full pressure work is nonzero. Its C is nonzero, smooth, compactly
+supported and mean zero, with both norms finite and positive. PSJ7 makes
+their ratio arbitrarily large. The corresponding scaled initial data
+have actual local NS histories at the same positive viscosity. Data
+change in this test; no bound depending on the FULL original datum,
+and no reached high-record Z estimate, is refuted.
+
+### Quantify one possible repair before pursuing it
+
+There is an exact way to state the extra dynamic gain a frequency
+repair would need. Let S_K be a smooth low-frequency cutoff, K>=1,
+with fixed Bernstein constant C_B, and split A into S_K A and A_>K.
+Integration by parts in the low term and PSJ6 in the high term give
+
+```text
+|G_low|<=4 C_B E^(1/2)K^(3/2)F^(1/2)Y
+       <=nu D4/8+(16 C_B^2/nu)E K^3 F,
+|G_high|<=C_D ||A_>K||BMO D4,
+E=||v||2^2, F=||v||4^4.                              (PSJ8)
+```
+
+Here the canonical L2 pressure bound `||p||2<=||v||4^2` retains its whole
+Fourier multiplier. If actual histories obeyed
+
+```text
+K=K0 r^(2/9)(1+log r)^(1/3), r=F/Fstar>64,
+||A_>K||BMO<=nu/(8C_D),                              (PSJ9, OPEN)
+```
+
+on `G>nu D4/4`, with ONE finite K0>=1 from the original datum,
+viscosity and horizon,
+then `E_Z<=4E0` and PSJ8 would give the already required PG bound.
+Its original coefficient would be `64 C_B^2 E0 K0^3/nu`.
+No derivative of a moving cutoff is used in this static split, and no
+change of original parents or clock occurs.
+
+PSJ9 is a named missing estimate, not its solution. Ordinary energy,
+the CLMS theorem and the exact transport law above do not prove it.
+Choosing K0 from an uncontrolled future supremum would be circular.
+Indeed the elementary Fourier bound
+`||A_>K||BMO<=C K^(-1/2)||grad v||2` permits a sufficiently large
+`K_crit<=C[1+nu^(-2)||grad v||2^2]`. Original joint energy pays its
+time integral for v=Z. PSJ8 instead charges K_crit^3. The existing
+mean-cutoff audit already rules out treating those two costs as the same;
+this observation is not an additional original-data gain.
+The alternative remains a weaker DIRECT SIGNED history price in PSJ1;
+neither route has an arbitrary-data proof. No new conditional Lean
+consumer is added from this reformulation.
+
+For forced or modified averaged dynamics, their additional source remains
+in R and its terms in PSJ3--PSJ4. PPC3's price for the particular original
+passive-parent source does not automatically pay that larger R. The
+kinematic Jacobian identity alone therefore supplies no exclusion of
+forced or averaged blowup.
+
+The exact checker verifies the pressure-work/Hodge/gauge identities,
+both source legs, complete evolution at positive viscosity and with a
+nonzero retained-source test, the harmonic product mean, startup creation,
+and the scalar absorption/scaling powers. The functional estimates,
+concentration argument and actual PDE transfer remain analytic and
+self-reviewed. The arbitrary-data PPC5 allowance and both-domain global
+regularity remain open.
+
+```sh
+python3 -O lean/navier-stokes/labs/pressure_speed_jacobian.py
+```
+
 ## Generated pressure can renew the next signed heat correction
 
 `passive_pressure_heat_return.py` tests a signed correction to PPC5 on the
