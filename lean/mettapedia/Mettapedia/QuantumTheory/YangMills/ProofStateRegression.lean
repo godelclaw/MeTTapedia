@@ -1,3 +1,4 @@
+import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedRegionalJets
 import Mettapedia.QuantumTheory.YangMills.WilsonKineticWindingSources
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalNormalization
 import Mettapedia.QuantumTheory.YangMills.WilsonAveragedPairActivity
@@ -1751,3 +1752,11 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonKineticWindingSources.partition_source_of_wilson_sources
 #check Mettapedia.QuantumTheory.YangMills.WilsonKineticWindingSources.frozen_source_le_completed
 #check Mettapedia.QuantumTheory.YangMills.WilsonKineticWindingSources.completed_regional_frozen_source
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedRegionalJets.rho_word_bound
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedRegionalJets.mixture_response_bound
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedRegionalJets.chain_response_bound
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedRegionalJets.regional_prior_response
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedRegionalJets.regional_prior_response_four
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedRegionalJets.absorb_response_cost
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedRegionalJets.logarithmic_window_payment
