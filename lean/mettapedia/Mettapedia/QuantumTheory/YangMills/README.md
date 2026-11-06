@@ -3685,9 +3685,48 @@ normalized averaged kernel. `wilson_thermal_bad_source` uses the actual
 Wilson starting action. `completed_thermal_bad_source` includes the complete
 integer-path reference and selected winding source at every reference index.
 `completed_fixed_kernel_bad_source` keeps `s=4*betaStart` throughout the
-comparable-coupling window. The exterior cost is charged once. Localization
-and allocation to connected activities, nonflat retained fields and later
-generated-prior comparisons remain open; this is not the signed reserve.
+comparable-coupling window. The exterior cost is charged once. The local
+Wilson estimate below removes remote factors; allocation to connected
+activities and later generated-prior comparisons remain open.
+
+[WilsonRegionalLocalCost.lean](WilsonRegionalLocalCost.lean) selects actual
+Wilson/kernel factors touching integrated root coordinates `S`, their local
+noise-reconstruction witnesses, and all plaquettes anchored at bad cells `B`.
+The factor count is at most `332*card(S)+16*card(B)`; the rooted support count
+is at most `10957*card(S)+528*card(B)`. Pure boundary witnesses are retained. The kernel parameter is `s=alpha*beta`.
+For `beta>=0`, `alpha>=4`, the selected cost controls
+`beta*sum_{i in S} potential(u_i)` with constant `25231360`.
+
+`fixedCost_split` separates the complementary remote cost exactly.
+`local_expectation_eq_actual` identifies the resulting conditional law with
+the actual Wilson-plus-normalized-kernel law. `localWeight_collar` proves
+finite rooted support dependence. Local coercivity is proved from local
+witnesses before cancelling the remote factor.
+
+For `beta>0`, `4<=alpha<=8`, `t<=1/2`, `p>0`, and continuous
+`0<=F<=localAction(U_xi)`, `local_thermal_bad_source` proves
+
+```
+integral exp(t*beta*F)*physicalBadMask*localWeight_xi / localPartition_1
+  <= exp(2*beta*retainedAction + h_local*card(S) - p^2*card(B)/32),
+h_local = 8*log(4*514*25231360).
+```
+
+The constants precede volume and arbitrary retained fields, exteriors and
+sets. The cutoff is `p/sqrt(beta)`. `retainedAction` is the local Wilson
+action of `referenceLift V`; it vanishes at every flat retained field,
+including nontrivial flat holonomy. `actual_local_thermal_bad_source` uses
+the concrete maximal local Wilson source and identifies the left side as
+the exact local boundary/reference ratio times the actual conditional
+insertion. `fixed_kernel_calibration` retains `s=4*betaStart` throughout the
+comparable-coupling window.
+
+The nonflat retained debit is unpaid and may exceed the kinetic reserve.
+Entropy counts all integrated roots; overlapping boundary witness costs
+must be allocated compatibly. The complete integer-path reference and
+later generated priors still require local comparisons. These are not
+uniform small conditional bad probabilities at arbitrary boundaries, and
+no spatial activity summability or signed reserve is concluded.
 
 [WilsonNormalizedResponse.lean](WilsonNormalizedResponse.lean) differentiates
 actual normalized conditional densities in the next retained output field.
