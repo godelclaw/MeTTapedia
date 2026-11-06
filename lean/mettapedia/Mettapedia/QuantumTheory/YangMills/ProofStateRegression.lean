@@ -1,3 +1,4 @@
+import Mettapedia.QuantumTheory.YangMills.WilsonKineticLocalization
 import Mettapedia.QuantumTheory.YangMills.WilsonStarBoundary
 import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison
@@ -1704,3 +1705,12 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonStarBoundary.exists_regular_star_two_normalizations
 #check Mettapedia.QuantumTheory.YangMills.WilsonStarBoundary.flat_badPair_bound
 #check Mettapedia.QuantumTheory.YangMills.WilsonStarBoundary.badPair_partition_factor
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonKineticLocalization.energy_partition_identity
+#check Mettapedia.QuantumTheory.YangMills.WilsonKineticLocalization.energy_partition_bound
+#check Mettapedia.QuantumTheory.YangMills.WilsonKineticLocalization.region_energy_relative
+#check Mettapedia.QuantumTheory.YangMills.WilsonKineticLocalization.region_weighted_interface_response
+#check Mettapedia.QuantumTheory.YangMills.WilsonKineticLocalization.interfacePairTerm_depends
+#check Mettapedia.QuantumTheory.YangMills.WilsonKineticLocalization.maskedEnergy_gauge
+#check Mettapedia.QuantumTheory.YangMills.WilsonKineticLocalization.maskedEnergy_one
+#check Mettapedia.QuantumTheory.YangMills.WilsonKineticLocalization.maskedEnergy_zero
