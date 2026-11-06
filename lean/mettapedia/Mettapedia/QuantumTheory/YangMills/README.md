@@ -3668,6 +3668,30 @@ with cost at most `exp(card(S))` at the explicit logarithmic buffer.
 The actual-generated-prior comparison, local collar payment and signed
 reserve are still obligations; the reference is not a proved generated law.
 
+[WilsonNormalizedResponse.lean](WilsonNormalizedResponse.lean) differentiates
+actual normalized conditional densities in the next retained output field.
+For `s>0`, arbitrary positive continuous incoming density and continuous means
+of norm at most one, `conditionalDensity_response_bound` proves
+`abs(D_w pi)<=a_k*[4*(s+1)]^k*pi`. `conditionalDensity_response_L1` bounds
+`integral abs(D_w pi)` by `a_k*[4*(s+1)]^k`, for ordered words of length `k<=4`, with
+`(a_0,a_1,a_2,a_3,a_4)=(1,2,6,26,150)`. Every denominator derivative is retained.
+[OrderedQuotientJets.lean](../../Analysis/OrderedQuotientJets.lean) supplies the
+reusable ordered quotient identities and bounds, preserving word order.
+
+`conditionalDensity_mark_response` retains the actual mass of a nonnegative
+continuous input mark. `transported_mark_response_bound` bounds its true
+transported derivatives; `transported_mark_eq` identifies the integral with
+the exact ratio of mixtures. Marks here are independent of the output field.
+`chain_conditional_response_bound` covers any finite positive generated
+prefix. `reference_conditional_response_bound` covers the complete winding
+reference times the actual normalized kernel, with its regional Haar
+normalizer. Constants precede volume, depth and boundary data.
+At `s=4*betaStart`, `beta>=1`, `0<betaStart<=2*beta`, the fourth-response L1
+norm divided by `beta^2` is at most `251942400*beta^2 = 150*36^4*beta^2`.
+These are retained-field derivatives with the fine exterior fixed.
+Fine-exterior/cutoff derivatives, a same-law small bad-region mass, spatial
+activity summability and the full-Haar signed reserve remain open.
+
 [WilsonReferenceInterfaces.lean](WilsonReferenceInterfaces.lean) controls
 selected-reference sources across a region on the complete SU(2) field
 space. Let `delta=factorDecayRate`, `D_1=pairResponseBudget 1`, and
