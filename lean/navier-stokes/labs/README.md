@@ -111194,3 +111194,167 @@ an unnecessary pointwise-score bound into another continuation target.
 ```sh
 python3 -O lean/navier-stokes/labs/tracer_translation_information.py
 ```
+
+## Removing gradient stress loses fourth-moment control
+
+`projected_stress_reconstruction.py` tests a possible compression of the
+same quartic pressure problem. Projecting the quadratic stress onto
+divergence-free columns removes information that is essential for fourth-
+moment coercivity. Retaining the canonical pressure repairs that static
+loss, with exact tensor reconstruction. It does not reconstruct a directed
+velocity history or pay the signed pressure work.
+
+The Fourier identities and finite fixtures are checked exactly. The
+unbounded smooth family and local NS transfer below are analytic, not new
+Lean certificates. No arbitrary-data continuation estimate is supplied.
+
+### PSR1: pressure and projected stress reconstruct the symmetric tensor
+
+Use normalized integrals on the period-2pi torus. For a real smooth
+solenoidal velocity v, let S=v tensor v and let p be its complete
+canonical mean-zero pressure. Apply the ordinary Leray multiplier to
+tensor indices, retaining constant modes:
+
+```text
+P(k)=Id-k tensor k/|k|^2 for k!=0, P(0)=Id,
+Q=Id-P, L=PS, B=PSP,
+p_hat(k)=-k^T S_hat(k)k/|k|^2 for k!=0, p_hat(0)=0.
+```
+
+These are spatial Fourier projections, not pointwise projections onto a
+velocity direction. Symmetry of S gives the exact reconstruction
+
+```text
+S_hat=L_hat+L_hat^T-B_hat-p_hat Q,
+||S||2^2=2||L||2^2-||B||2^2+||p||2^2.                (PSR1)
+```
+
+At a nonzero frequency, split both tensor indices into the direction k
+and its orthogonal plane. The longitudinal/longitudinal block is -p Q;
+the two mixed blocks are transposes with equal norm. This proves both
+identities by orthogonality. At frequency zero, L=B=S and p=0, so the
+harmonic stress is retained too. The argument holds for any symmetric
+square-integrable tensor; positivity is not assumed after projection.
+
+Since ||S||2^2=F=||v||4^4, another consequence is
+
+```text
+F/2 <= J=||L||2^2+||p||2^2 <= F.                    (PSR2)
+```
+
+Indeed F-J is the squared norm of one mixed block. Thus this pressure-
+retaining observation is uniformly coercive for F. The identity supplies
+neither a favorable evolution of J nor an original-data bound for it.
+
+### PSR2: bounded projected stress can conceal unbounded concentration
+
+Here is a smooth solenoidal counterfamily to coercivity without p. Define
+
+```text
+a_m(x)=(1+cos x)^m / ||(1+cos x)^m||2,
+P_n(s)=int_0^s (1-q^2)^n dq / int_0^1 (1-q^2)^n dq,
+g_n(y)=P_n(sin y), G_n'=g_n, mean(G_n)=0.
+```
+
+P_n is an odd polynomial with rational coefficients, is nondecreasing on
+[-1,1], and has endpoints +/-1. Hence |g_n|<=1, mean(g_n)=0, and
+g_n tends to sign(sin y) away from the zeros of sin y. For example, for
+0<s<1 the denominator is at least 1/(2sqrt(2n)) by Bernoulli's inequality,
+whereas the tail integral from s to one is at most (1-s^2)^n.
+Dominated convergence gives ||g_n^2-1||2->0. The periodic primitive G_n
+has a bound independent of n, for instance ||G_n||infinity<=2pi.
+
+For positive integers m,n,N set
+
+```text
+v=(a_m(x)g_n(Ny), -a_m'(x)G_n(Ny)/N, 0).            (PSR3)
+```
+
+The two divergence terms cancel exactly. Every component has zero mean,
+and each field is a finite trigonometric polynomial. With a=a_m, g=g_n
+and G=G_n, its full stress differs from T=a^2 e1 tensor e1 by at most
+
+```text
+||S-T||2 <= ||a||4^2 ||g^2-1||2
+       +(2/N)||aa'||2 ||gG||2
+       +(1/N^2)||a'||4^2 ||G^2||2.                  (PSR4)
+```
+
+All norms in each product are one-dimensional. For each m, choose n
+large enough for the first term, then N large enough for the other two,
+so that the sum is at most 1/m. These are choices of initial data, not
+choices made from a future solution. Since ||a_m||2=1, projection kills
+every nonconstant Fourier mode of T and leaves its mean e1 tensor e1.
+Both PS and PSP therefore tend in L2 to that constant tensor. Also
+E=||v||2^2 tends to one.
+
+The longitudinal concentration diverges:
+
+```text
+C_m=||a_m||4^4=binom(8m,4m)/binom(4m,2m)^2 -> infinity.
+```
+
+One can see divergence without an asymptotic formula: the normalized
+density a_m^2 concentrates in every fixed neighborhood of x=0. Cauchy--
+Schwarz on successively smaller neighborhoods forces its L2 norm to
+diverge. PSR4 then gives ||S||2->infinity. Normalize each velocity by
+sqrt(E) to obtain the exact limits
+
+```text
+energy=1, F->infinity, ||PS||2^2->1, ||PSP||2^2->1,
+||p||2^2/F->1.                                      (PSR5)
+```
+
+For the last assertion the pressure of T is -(a_m^2-1), and the
+L2 norm of the complete pressure map on symmetric tensors is at most
+one. Thus its pressure error is at most 1/m. In particular no universal
+constant C gives F<=C[E^2+||PS||2^2+||PSP||2^2]. This remains a failure
+when constant stresses are retained, rather than an artifact of deleting
+the harmonic mode. The finite fixtures illustrate the construction; the
+analytic limit, not those few fixtures, proves unboundedness.
+
+Every normalized datum is admissible smooth periodic unforced NS initial
+data at any fixed positive viscosity. Local smooth existence and
+continuity preserve arbitrarily large finite ratios on short intervals.
+The higher initial norms vary. This does not refute a full-datum allowance,
+prove a singularity, or show that the original generated remainder Z
+reaches these states. The concentration is initially prepared; no positive
+quartic production is claimed for this laminate family. No pressure or
+Fourier output was discarded in the canonical pressure calculation.
+
+### PSR3: even full stress reconstruction forgets directed work
+
+Reuse the existing PGA10 example at N=1 and amplitude 60:
+
+```text
+U=60(sin y, sin x, sin x+sin(x+y)).
+```
+
+U and -U have exactly the same entire S, L, B and canonical p, pointwise
+as fields. Nevertheless G4=4int p v.grad|v|^2 changes sign. At nu=1 the
+literal full NS tangents give
+
+```text
+G4(U)=388800000, G4(-U)=-388800000, D4=382320000,
+F'(U)=6480000, F'(-U)=-771120000.                    (PSR6)
+```
+
+Local smooth NS turns these strict initial signs into actual short-time
+comparisons. Both kinetic energies decrease. This is a reused prepared
+full-velocity example, not a fresh growth mechanism or reached high-record
+Z. It shows that reconstructing the stress is different from reconstructing
+the velocity choice and its compatible history. A summary sufficient for
+F can still be insufficient for the sign of its pressure production.
+
+For PPC5's actual Z the static identities PSR1--PSR2 apply, but the new
+observation J has no paid evolution here. Differentiating its pressure
+still requires T(v tensor v_t+v_t tensor v), with the full viscosity,
+nonlinearity and original parent source retained. The existing price for
+W4 does not automatically pay those new terms. PSR5 rejects pressure-free
+coercivity; retaining p repairs the information loss, not the physical
+history estimate. ZERO new critical power or arbitrary-data payment is
+provided by this compression test.
+
+```sh
+python3 -O lean/navier-stokes/labs/projected_stress_reconstruction.py
+```
