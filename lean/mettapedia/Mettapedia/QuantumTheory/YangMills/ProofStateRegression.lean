@@ -58,6 +58,7 @@ import Mettapedia.ProbabilityTheory.CompactGibbsMinima
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentMinimumSources
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentChartMargin
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentScore
+import Mettapedia.QuantumTheory.YangMills.WilsonRegionalBoundaryPayment
 
 
 /-!
@@ -1784,3 +1785,15 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonNormalizedResponse.chain_conditional_response_bound
 #check Mettapedia.QuantumTheory.YangMills.WilsonNormalizedResponse.reference_conditional_response_bound
 #check Mettapedia.QuantumTheory.YangMills.WilsonNormalizedResponse.reference_conditional_four_L1
+
+-- Physical bad-cell payment with the boundary partition ratio retained.
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalBoundaryPayment.boundary_bad_source
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalBoundaryPayment.badMask_action
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalBoundaryPayment.badMask_mass
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalBoundaryPayment.physical_bad_source
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalBoundaryPayment.thermal_bad_source
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalBoundaryPayment.completed_thermal_bad_source
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalBoundaryPayment.wilson_thermal_bad_source
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalBoundaryPayment.ratio_mul_conditional
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalBoundaryPayment.reference_ratio_eq_kernel
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalBoundaryPayment.completed_fixed_kernel_bad_source
