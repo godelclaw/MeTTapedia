@@ -1,0 +1,72 @@
+{
+  "status": "kernel-checked geometric core supply; universal colouring supply open",
+  "modules": [
+    {
+      "module": "MettapediaFourColor.MinimumRegionCore",
+      "source_sha256": "2d8c19465ea65ddd8f09d965577ba87a6056fa589df724d6df2c97b25e59b22d",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.102,
+      "olean_bytes": 382584,
+      "olean_sha256": "d844fc86c033cb04020685813e44fc025fac5e2f85952bc7b8f11b359249346f"
+    },
+    {
+      "module": "MettapediaFourColor.MinimumRegionGeometry",
+      "source_sha256": "ae31e1e05de22dd11f5714079c5672030e6c9d8c6ab9799e386fa1b79f186011",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.652,
+      "olean_bytes": 134176,
+      "olean_sha256": "b8c2cc16d226e84fb8a48ee21a5c81436ec8f82c5f72ceecd784a3250e052890"
+    },
+    {
+      "module": "MettapediaFourColor.DefectCoreGeometry",
+      "source_sha256": "7064a3ec946f77dc6b99a369cfcf6cf154e857cf67b29cb21e6424151db9884e",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.823,
+      "olean_bytes": 132056,
+      "olean_sha256": "d5a118b8bf6166940655230a02c9c651a3d5a9875d667a14665e71d54a02ef43"
+    },
+    {
+      "module": "MettapediaFourColor.DefectCoreAudit",
+      "source_sha256": "b5ca3deee69c7d00579c7028eb61ceb5d96da9518bb34695193fccbf12a064dd",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.867,
+      "olean_bytes": 2600,
+      "olean_sha256": "3764f3876a326d3d6467fa2177fc0570a1f871fcb1b6f9f0e7c9a60f97b01616"
+    }
+  ],
+  "audit": {
+    "roots": 15,
+    "reachable_declarations": 10061,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "completed_four_colour_theorem": false,
+    "classical_configuration_certificates": false,
+    "discharging": false,
+    "noncolourability_assumptions": false
+  },
+  "lane_regression": {
+    "jobs": 11747,
+    "exit_code": 0,
+    "mode": "incremental cached replay; all four new leaf modules separately compiled fresh"
+  },
+  "proved": [
+    "A smallest connected region spanning t terminals admits a spanning tree whose extra induced edges have both endpoints in a core of at most 6*t-8 vertices, for t at least two.",
+    "Every region vertex outside the core has induced degree two; outside the core the induced graph is acyclic.",
+    "Every original degree-five/six spherical triangulation supplies such a minimum region with at most 64 core vertices, from Euler and its actual graph geometry alone."
+  ],
+  "scope_limits": [
+    "The bound counts vertices of the minimum region, not vertices of its ambient collar.",
+    "No uniform collar width, physical junction occurrence, or compatible colouring of the core is supplied.",
+    "Long path lengths remain unbounded."
+  ],
+  "open": "Geometric supply of compatible joint core, corridor and exterior colouring witnesses, allowing crowded neighbourhoods and physical identifications.",
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "rules": 32,
+    "new_certificate_removals": 0
+  }
+}
