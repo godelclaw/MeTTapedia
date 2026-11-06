@@ -110081,3 +110081,198 @@ return and renewed resource cost remain open.
 ```sh
 python3 -O lean/navier-stokes/labs/neutral_torque_carrier.py
 ```
+
+
+## One reached history defeats scalar mixtures of heat discounts
+
+The [pressure-return checker](pressure_return_signs.py) now checks a
+class extension of PRS1--PRS8. One original periodic datum and its actual
+unforced generated history defeat free algebraic sign closure for EVERY
+fixed positive mixture of heat discounts, including mixtures selected from
+the complete original datum. Mixing many relaxation times into one scalar
+does not resolve the adverse return. This is not a failure of diffusion
+payment or of a finite original-data allowance.
+
+### Complete physical evolution of a mixed memory
+
+Use normalized period2pi T3, nu>0, and the SAME original generated field
+Z=u-Pi Hpass, Hpass(0)=u0. Its periodic mean is zero. Retain
+
+```text
+F=||Z||4^4, F'+nu D4=G+W4,
+C_lambda(v)=int_0^infinity exp(-lambda s)G(exp(nu s Delta)v)ds,
+Q_lambda=DC_lambda[N(v)], A_lambda=DC_lambda[R], lambda>=0.
+```
+
+For a probability measure mu on finite nonnegative discounts, FIXED along
+the history, define
+
+```text
+C_mu=int C_lambda dmu, Q_mu=int Q_lambda dmu,
+A_mu=int A_lambda dmu, D_mu=int lambda C_lambda dmu,
+m_mu=int (lambda+nu)^(-1)dmu.
+```
+
+The measure may have unbounded support and infinite first moment. On every
+fixed bounded smooth mean-zero Sobolev neighborhood, the polarized quintic
+heat formulas and periodic spectral gap bound C_lambda and its needed
+derivatives by C/(lambda+nu). In particular |lambda C_lambda|<=C, so
+D_mu is finite without assuming int lambda dmu finite. Dominated
+differentiation and the exact heat shift give
+
+```text
+C_mu'=-G+D_mu+Q_mu+A_mu.                               (HM1)
+```
+
+The relaxation term D_mu and the mixed-parent term A_mu remain. PPC3's
+price for W4 does not automatically price A_mu. Zero discount here uses
+the periodic mean-zero gap; no corresponding zero-discount whole-space
+statement is inserted.
+
+The normalized moment satisfies 0<m_mu<=1/nu. Strict positivity follows
+because some finite interval [0,L] has positive mu mass. There is no
+uniform lower bound over measures whose mass moves to large discounts.
+
+### Fix the datum before choosing any mixture
+
+Reuse the actual PRS history, with all its full pressure and original
+passive-parent terms:
+
+```text
+U=(cos y+cos(y+z)/4,cos z,cos x),
+u0_epsilon=U-epsilon(sin(y+z),0,0), epsilon>0 small.
+```
+
+For each prescribed nu>0 and H>0, choose epsilon using the existing
+uniform local smooth interval and PRS constants, BEFORE mu. The exact
+NS/passive time jets give
+
+```text
+G(Z(t))=t^10[alpha epsilon-beta t+O(epsilon^2+epsilon t+t^2)],
+alpha>0, beta>0,
+t_minus=alpha epsilon/(2beta), t_plus=2alpha epsilon/beta<H.
+```
+
+PRS's complete all-discount numerator certificate and uniform normalized
+resolvent continuity give, on this same interval,
+
+```text
+c t^12/(lambda+nu)<=Q_lambda(Z(t))<=C t^12/(lambda+nu),
+Q_lambda(Z(t_minus))/G(Z(t_minus))<=C epsilon/nu<1
+                                              for EVERY lambda>=0.
+```
+
+These are the existing actual-history results, not a new truncated
+trajectory. Their uniformity covers arbitrarily large finite discounts.
+Integrating the simultaneous bounds gives
+
+```text
+c t^12 m_mu<=Q_mu(Z(t))<=C t^12 m_mu.                  (HM2)
+```
+
+At t_minus, Q_mu-G<0; at t_plus, G<0 and Q_mu>0. Continuity therefore
+provides a reached time t_mu between them such that
+
+```text
+Q_mu(Z(t_mu))=G(Z(t_mu))>0.                           (HM3)
+```
+
+The original datum and one actual prefix were fixed before ALL measures.
+The event time may depend on mu; a common time for all mixtures is not
+claimed. A kernel chosen using the full original datum is included.
+Finite nonzero positive measures reduce to the probability case by
+absorbing their mass into the stock's second argument.
+
+### Every increasing scalar stock meets the same obstruction
+
+Let Phi(F,C_mu) be any C1 stock with no explicit time dependence. Its
+COMPLETE physical derivative is
+
+```text
+Phi'=Phi_F(-nu D4+G+W4)+Phi_C(-G+D_mu+Q_mu+A_mu).
+```
+
+After the exact heat cancellation, the remaining self-source is
+
+```text
+S_mu=(Phi_F-Phi_C)G+Phi_C Q_mu.
+S_mu(t_mu)=Phi_F G>0 if Phi_F>0 at that state.           (HM4)
+```
+
+Phi_C may have either sign. For example the coercive saturated stocks
+
+```text
+q=2C_mu/F, Phi=F+(theta F/2)q/sqrt(1+q^2), |theta|<2,
+Phi_F=1+theta q^3/[2(1+q^2)^(3/2)]>0
+```
+
+are all covered, including theta and mu selected separately from the
+full initial datum. More generally the same event works for every Phi
+whose partial F derivative is positive there. This is not a classification
+of stocks without that monotonicity property, or of genuine multi-coordinate
+memories retaining several separate responses.
+
+HM4 rejects FREE nonpositive self-source for this whole scalar class.
+It does not show Phi'>0: diffusion, W4, D_mu and A_mu are still present.
+In this startup D4 is order t^8, G order t^10 and Q_mu order t^12, so
+a positive self-source can be paid by viscosity. No finite original-data
+budget or PPC5 is refuted, and no arbitrary-data continuation follows.
+No event above a full-original-data threshold is established; a price
+restricted to such reached states remains a different claim.
+
+### Large discounts and moving weights retain their bills
+
+For each fixed smooth field, the heat integrand is continuous at age zero.
+Laplace concentration at that endpoint gives
+
+```text
+lambda C_lambda(v)->G(v),
+lambda Q_lambda(v)->DG_v[N(v)] as lambda tends to infinity. (HM5)
+```
+
+Thus making the memory small does not make its relaxation contribution
+small: lambda C_lambda returns the original pressure work. In the complete
+identity the leading -G and lambda C_lambda cancel. This is a slice-wise
+limit, not a new uniform original-data estimate along unknown futures.
+
+For evolving atomic weights and discounts, mu(t)=sum w_j(t)delta_lambda_j(t),
+the derivative also contains
+
+```text
+sum w_j' C_lambda_j+sum w_j lambda_j' partial_lambda C_lambda_j.
+```
+
+Explicitly time-dependent Phi has its additional Phi_t term. These changes
+may be useful controls if their costs are proved; they are not free
+algebraic choices. Signed weights, multiple retained coordinates and
+other kernels remain outside HM4.
+
+An age weight s^(-a), 0<a<1, is also outside the finite-mass discount
+class. For smooth mean-zero periodic fields or rapidly decaying whole-space
+fields its stock C_a=int s^(-a)G(exp(nu s Delta)v)ds is finite, but its heat
+derivative is the RENORMALIZED quantity
+
+```text
+DC_a[nu Delta v]
+ =a int_0^infinity s^(-a-1)[G(exp(nu s Delta)v)-G(v)]ds.
+```
+
+It cannot be split into -G plus an independently finite D_mu as in HM1.
+Under whole-space NS scaling v_lambda=lambda v(lambda x), this stock
+scales as lambda^(1+2a), whereas F scales as lambda. A proposed fractional
+repair must therefore justify its new coercivity and scale costs; this
+singular weight is not an automatic gain for the same quartic stock.
+
+The checker preserves the original exact PRS fixtures, checks rational
+positive atomic mixtures against the complete signed heat-age coefficients,
+and verifies the full source split, saturated partial derivative and
+fractional scaling. Arbitrary measures, the uniform actual PDE interval
+and reached event times are analytic transfers, not certified by sampling
+atomic weights or by a new Lean theorem. The arbitrary-data signed-history
+payment remains open. Fixed positive scalar mixture tuning cannot supply
+free sign closure; a successful reserve still needs a quantitative price
+for its complete coupled history.
+
+```sh
+python3 -O lean/navier-stokes/labs/pressure_return_signs.py
+```

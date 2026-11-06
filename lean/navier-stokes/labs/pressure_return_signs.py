@@ -185,12 +185,75 @@ def affine_source_check():
             'not_refuted': 'diffusion payment, a paid adaptive controller, a finite original-data history allowance, or global regularity'}
 
 
+def positive_discount_mixtures(turning):
+    """Finite identities for the analytic probability-mixture transfer.
+
+    These fixtures reuse the COMPLETE all-discount source certificate.
+    General probability measures, uniform local PDE bounds and reached times are
+    handled analytically; a few atomic measures do not prove that transfer.
+    """
+    coefficients = {int(age): s.Rational(value)
+                    for age, value in turning['heat_coefficients'].items()}
+    lower = s.Rational(turning['normalized_Q_lower_bound'])
+    need(lower > 0, 'the same normalized return lower bound is strictly positive')
+    fixtures = [((0, 1),), ((0, s.Rational(1, 3)), (7, s.Rational(2, 3))),
+                ((s.Rational(1, 5), s.Rational(2, 7)),
+                 (19, s.Rational(3, 7)), (1000, s.Rational(2, 7)))]
+    records = []
+    for atoms in fixtures:
+        atoms = tuple((s.Rational(x), s.Rational(w)) for x, w in atoms)
+        need(sum(weight for discount, weight in atoms) == 1,
+             'the positive discount measure has its exact unit mass')
+        moment = sum(weight/(discount+1) for discount, weight in atoms)
+        returned = sum(weight*sum(value/(discount+age)
+                                  for age, value in coefficients.items())
+                       for discount, weight in atoms)
+        need(returned >= lower*moment > 0,
+             'the complete signed heat-age coefficients retain the mixture lower bound')
+        records.append({'atoms': [[str(x), str(w)] for x, w in atoms],
+                        'normalized_moment': str(moment),
+                        'full_return': str(returned)})
+    lam = s.symbols('lam', nonnegative=True)
+    nu = s.symbols('nu', positive=True)
+    need(s.simplify(1-lam/(lam+nu)) >= 0,
+         'the relaxation pairing needs no first moment of the discount measure')
+    phiF, phiC, G, Qmix, Dmix, Amix, W, diffusion = s.symbols(
+        'phiF phiC G Qmix Dmix Amix W diffusion', real=True)
+    complete = phiF*(G+W-diffusion)+phiC*(-G+Dmix+Qmix+Amix)
+    self_source = (phiF-phiC)*G+phiC*Qmix
+    need(s.expand(complete-self_source-phiF*(W-diffusion)-phiC*(Dmix+Amix)) == 0,
+         'all relaxation, mixed-parent and diffusion bills remain in the physical identity')
+    need(s.simplify(self_source.subs(Qmix, G)-phiF*G) == 0,
+         'the reached equality defeats every scalar stock with positive F derivative')
+    F, C, theta = s.symbols('F C theta', real=True)
+    q = 2*C/F
+    stock = F+theta*C/s.sqrt(1+q*q)
+    need(s.simplify(s.diff(stock, F)
+                   -(1+theta*q**3/(2*(1+q*q)**s.Rational(3, 2)))) == 0,
+         'the bounded correction has the same positive partial F derivative')
+    # In three dimensions, G(v_lambda)=lambda^3 G(v), while physical
+    # heat ages scale as lambda^-2. Singular age weights cost extra power.
+    alpha = s.symbols('alpha', positive=True)
+    need(s.simplify(3-2*(1-alpha)-(1+2*alpha)) == 0,
+         'a singular age kernel changes the stock homogeneity instead of supplying a free gain')
+    return {'normalized_lower_bound': str(lower), 'atomic_fixtures': records,
+            'class': 'any fixed probability measure on finite nonnegative discounts; unbounded support allowed',
+            'actual_event': 'one original datum, every such measure, a reached time with Q_mu=G>0',
+            'full_memory_law': 'C_mu_prime=-G+D_mu+Q_mu+A_mu',
+            'self_source_at_event': 'Phi_F G>0 when Phi_F>0',
+            'retained_bills': 'viscosity, mixed parents, relaxation, explicit time or adaptive-weight work',
+            'singular_age_stock_scaling': 'age^-alpha gives lambda^(1+2alpha), 0<alpha<1',
+            'not_refuted': 'diffusion payment or a finite full-original-data allowance'}
+
+
 def main():
+    turning = turning_fixture()
     result = {'source_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
               'dependencies_sha256': {Path(m.__file__).name: hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest()
                                       for m in (h, p, f)},
-              'turning': turning_fixture(), 'negative_return': negative_fixture(),
+              'turning': turning, 'negative_return': negative_fixture(),
               'fixed_coefficient_test': affine_source_check(),
+              'positive_discount_mixtures': positive_discount_mixtures(turning),
               'scope': 'exact Fourier jets; actual local PDE and uniform resolvent arguments are analytic/self-reviewed',
               'new_Lean_certificate': False, 'arbitrary_data_bound': False}
     print(json.dumps(result, indent=2, sort_keys=True), flush=True)
