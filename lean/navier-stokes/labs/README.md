@@ -110276,3 +110276,241 @@ for its complete coupled history.
 ```sh
 python3 -O lean/navier-stokes/labs/pressure_return_signs.py
 ```
+
+## A nonsingular pressure-speed observer with its complete evolution
+
+[`pressure_fit_evolution.py`](pressure_fit_evolution.py) checks the full
+evolution of a fitted pressure defect. A raw variance ratio has a genuine
+zero-pressure discontinuity. A regularized replacement removes both that
+chart defect and the singular regression matrix without losing the power
+in the existing high-record pressure target. Its changing weight has a
+strictly positive coefficient on quartic diffusion. The remaining signed
+physical terms are not paid: this constructs a candidate observation,
+not an arbitrary-data reserve or continuation theorem.
+
+### The raw ratio is discontinuous at admissible zero-pressure data
+
+Use normalized integrals on the period-2pi torus, e=|v|^2 and the complete
+canonical pressure p=p_v. Write
+
+```text
+E=int e, F=int e^2, M6=int e^3,
+P0=int ep, P1=int e^2 p, V=int ep^2,
+I=min_(a,b) int e(p-ae-b)^2.                           (PFE1)
+```
+
+At the actual smooth datum U=(sin y,sin z,sin x), p_U=0,
+E=3/2, F=21/8, and E M6-F^2=45/64>0. Along the actual unforced NS
+solution at any positive viscosity, p_t(0)=Dp_U[N(U)] and
+I(t)/t^2,V(t)/t^2 both tend to 3/8. Thus I/V tends to one.
+Instead approach U through the admissible initial data
+U+epsilon sin(2x+y)(-1,2,0). Their I/epsilon^2 tends to 51/80 and
+V/epsilon^2 tends to 13/16, so I/V tends to 51/65. No assignment at
+V=0 makes F(1+eta I/V) continuous on all smooth states for fixed
+nonzero eta. The same discontinuity also follows by comparing nearby
+data in the directions N(U) and the displayed oblique mode.
+
+These are actual full-velocity data and an actual NS time direction,
+not a reached high-record generated remainder. This rejects the raw
+global chart, not a pressure-history allowance or regularity. The local
+PDE transfer uses smooth dependence and the full pressure derivative;
+it is analytic rather than newly Lean-certified.
+
+### Retain the complete physical defect
+
+For either domain, retain the SAME actual generated field and original
+parent source from PPC1:
+
+```text
+v=Z, v_t=nu Delta v+N(v)+R, N(v)=-Pi((v.grad)v),
+Dp_v[h]=T(v tensor h+h tensor v), T=(-Delta)^(-1)div div.
+```
+
+On the nonsingular unregularized chart, with q=p-ae-b, stationarity
+removes a' and b' only from the complete optimized derivative:
+
+```text
+I'=int (q^2-2aeq)e_t+2int eq Dp_v[v_t].               (PFE2)
+```
+
+In particular it does not remove Dp_v[N(v)] or either parent-pressure
+leg. Set s=sum_j|partial_j v|^2 and
+Tg=T(sum_j partial_j v tensor partial_j v). For the material operator
+L=partial_t+v.grad-nu Delta, the exact sources are
+
+```text
+g=Le=-2v.grad p-2nu s+2v.R,
+h=Lp=v.grad p+Dp_v[N(v)]+Dp_v[R]-2nu Tg.
+I'=int(q^2-2aeq)g+2int eqh
+                  -2nu int e|grad q|^2-4nu int q grad e.grad q.
+```
+
+Its entire heat contribution is
+
+```text
+I'_heat=-2nu int e|grad q|^2-4nu int q grad e.grad q
+        -2nu int s q^2+2nu int eq(-2Tg+2as).          (PFE3)
+```
+
+The cross term and pressure commutator have no assigned favorable sign.
+This agrees with BPD's existing example in which viscosity breaks a
+perfect fit. An initial zero defect is not an invariant geometric class.
+
+### A regularized observer that retains the required power
+
+Choose positive Ecap,Fstar,kappa,xi0 ONCE from the original data and
+viscosity. For PPC1 one can use Ecap=4||u0||2^2; the zero datum is
+handled separately. Fstar is the existing original quartic reference.
+Define, for F>0,
+
+```text
+xi(F)=xi0(1+F/Fstar)^(-2/3),
+I_xi=min_(a,b)[int e(p-ae-b)^2+xi M6 a^2],
+D=V+kappa F^2/Ecap, sigma^2=I_xi/D,
+Y_eta=F(1+eta sigma^2), |eta|<=1/2.                  (PFE4)
+```
+
+The optimizer uses the matrix [[(1+xi)M6,F],[F,E]]. Its determinant
+is at least xi E M6>0 for every nonzero field. Both minimizing
+coefficients and D are therefore nonsingular at each such smooth state,
+including V=0 and a constant-speed state on the torus. Choosing a=b=0
+gives 0<=I_xi<=V, hence F/2<=Y_eta<=3F/2. Set Y_eta=0 at v=0;
+this extension is continuous whenever F tends to zero. This statement
+does not by itself justify integrating a derivative through all zeros.
+
+Here is the quantitative reason for the denominator F^2/Ecap and the
+decaying ridge, rather than a fixed ridge or an arbitrary small number.
+F^2/Ecap has the same whole-space NS scaling as V when the original
+energy cap is scaled with the datum.
+Let Y=||grad e||2 and choose fixed domain constants Cp,Cs such that
+
+```text
+sqrt(V)<=Cp sqrt(M6),
+sqrt(M6)<=Cs[F^(3/8)Y^(3/4)+F^(3/4)].
+```
+
+These are the same Calderon--Zygmund and scalar Sobolev inputs used in
+PPC and SPP. Subtracting ae+b does not change G=4int p v.grad e.
+Consequently Cauchy--Schwarz and three Young inequalities give
+
+```text
+|G|<=nu D4/4+C1 nu^(-7) sigma^8 F^3
+              +C2 nu^(-1) sigma^2 F^(3/2)
+              +24kappa sigma^2 F^2/(nu Ecap),         (PFE5)
+C1=(1/8)(21/4)^7(4CpCs)^8, C2=24Cp^2 Cs^2.
+```
+
+Each Young inequality uses nu Y^2/6; their sum is at most nu D4/4.
+For r=F/Fstar>64 and ell=1+log r, the STILL UNPROVED physical input
+sigma<=A0 r^(-1/6)ell^(1/8) would therefore imply
+
+```text
+|G|<=nu D4/4+C0 F r^(2/3)(1+log r),
+C0=C1 A0^8 Fstar^2/nu^7+C2 A0^2 sqrt(Fstar)/nu
+                           +24kappa A0^2 Fstar/(nu Ecap).
+```
+
+The three resulting F powers are 5/3, 7/6 and 5/3. Thus the safer
+normalization does not consume the power needed by the existing
+high-record target. No original-data A0 or bound on sigma is proved.
+
+The moving ridge also need not impose a stronger power-level hypothesis
+than the original fit on the unpaid sector. Let delta=E M6/F^2-1 and
+B=M6-F^2/E. For delta>0, centered regression gives
+
+```text
+0<=I_xi-I<=xi M6/(B+xi M6) V
+                   <=xi(1+delta)V/delta.             (PFE6)
+```
+
+Use E<=Ecap and SPP4, including its periodic mass hypothesis. Outside
+its already paid sector, at r>64 and G>nu D4/4,
+
+```text
+(1+delta)/delta <=9+Ksp(Ecap F)^(1/3)/nu^2,
+Ksp=(81/64)131072 C_B^2 Cp^2.
+```
+
+For delta>1/8 the first constant suffices; otherwise this follows
+directly from the failure of SPP4. Since xi<=xi0 r^(-2/3), its
+additional normalized bias is at most
+xi0[9+Ksp(Ecap Fstar)^(1/3)/nu^2] r^(-1/3).
+If the original unregularized sqrt(I/V) obeyed its proposed
+r^(-1/6)ell^(1/8) bound on this sector, sigma would obey the same power
+with enlarged original constants. This comparison supplies no such bound.
+
+### Changing the observation still has a physical bill
+
+At the regularized optimum int eq=0 and int e^2q=xi M6 a.
+For a direction z, let e_z=2v.z, M6_z=3int e^2 e_z and define the
+FIXED-xi variation
+
+```text
+K_xi[z]=int(q^2-2aeq)e_z+2int eq Dp_v[z]+xi a^2 M6_z,
+V_z=int e_z p^2+2int ep Dp_v[z],
+I_xi'=K_xi[v_t]+xi_F a^2 M6 F'.                     (PFE7)
+```
+
+Keeping the last term is essential. With d=kappa F^2/(Ecap D),
+the complete coefficient of F' in Y_eta' is
+
+```text
+A=1+eta sigma^2(1-2d)+eta(F/D)xi_F a^2 M6,
+1/6<=A<=11/6.
+```
+
+Indeed 0<=d,sigma^2<=1, xi a^2 M6<=I_xi, and
+0<=-F xi_F/xi<2/3. Thus adaptation does not reverse the main quartic
+diffusion coefficient. Its other terms remain:
+
+```text
+Y_eta'+nu A D4=B_N+B_H+B_R,
+B_N=A G+(eta F/D)[K_xi[N(v)]-sigma^2 V_N],
+B_H=(eta F/D)[K_xi[nu Delta v]-sigma^2 V_heat],
+B_R=A W4+(eta F/D)[K_xi[R]-sigma^2 V_R].             (PFE8)
+```
+
+PFE3, with the additional xi a^2 M6_heat term, is the complete heat
+variation in B_H. The parent part includes 2int eq Dp_v[R] and
+xi a^2 M6_R, with M6_R=6int e^2 v.R. PPC3's price for the particular
+work W4 does not automatically pay either new term or their combination
+with V_R. The nonlinear term retains 2int eq Dp_v[N(v)]. None is
+replaced by a prescribed force or an unsigned future norm bound.
+
+The precise new receiver can also be exposed without differentiating R.
+For a scalar f let T*[f] have entries partial_i partial_j(-Delta)^(-1)f.
+The fixed-xi covectors are
+
+```text
+C_I=2(q^2-2aeq)v+4T*[eq]v+6xi a^2 e^2 v,
+C_V=2p^2v+4T*[ep]v,
+C_Y=4Aev+(eta F/D)(C_I-sigma^2 C_V),
+B_R=int C_Y.R=-int grad(Pi C_Y):T_parent.            (PFE9)
+```
+
+This retains the shared pressure, fit and original tensor, with no force
+derivative assumption. A quantitative bound for this projected receiver
+would be an actual way to pay the new mixed work from the original passive
+and kinetic resources. PPC2 bounds the receiver for F; it does not bound
+C_Y. No such new bound is asserted here.
+
+Exact fixtures check the envelope in three ways: moment differentiation,
+the full differentiated optimizer and the material equation. They check
+the complete NS heat/nonlinear split at positive viscosity and a separate
+instantaneous original passive-split operator with both parent-pressure
+legs, plus PFE9's exact projected flux. The constant-speed heat flow
+exp(-nu t)(cos z,sin z,0) tests a singular unregularized regression with
+zero pressure: the regularized fit is unique and retains F'=-4nu F.
+The auxiliary H in the split fixture is NOT asserted reached from H(0)=u0.
+The actual zero-pressure example, variational and power estimates above are analytic
+transfers, not a new Lean certificate or a large-record generated history.
+
+PFE4 is a repaired candidate, not a paid reserve. The next physical
+obligation is an original-data estimate for the signed terms in PFE8,
+or a dynamic bound on sigma with the stated power. Positivity, a regular
+chart and a correct ledger do not supply that input. No new continuation
+consumer, full-datum allowance, or arbitrary-data regularity follows.
+
+```sh
+python3 -O lean/navier-stokes/labs/pressure_fit_evolution.py
+```
