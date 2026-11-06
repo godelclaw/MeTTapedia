@@ -105011,6 +105011,216 @@ No complete family payment or arbitrary-data regularity is asserted.
 python3 lean/navier-stokes/labs/passive_parent_coupling.py
 ```
 
+## Fourth-order pair histories retain pressure and moving geometry
+
+[`quartic_pair_history.py`](quartic_pair_history.py) tests a positive
+geometric observation that controls the actual velocity L4 norm. A fixed
+weight can initially deplete this observation even while L4 grows. Carrying
+the SAME weight with the actual fluid reverses its initial derivative in
+the example below. Thus its favorable fixed-window transport cannot be
+carried into a history estimate without the kernel's evolution.
+
+This uses the classical increment hierarchy of
+[Hill, equations (9) and (11)](https://arxiv.org/abs/physics/0102063v4).
+No statistical isotropy or local-homogeneity closure is assumed. The
+[second-order pair calculation](#critical-velocity-differences-and-the-cost-of-stochastic-coupling)
+is preserved; its pressure cancellation does not extend to fourth order.
+The PDE and stochastic-flow arguments below are analytic. The checker
+verifies finite identities; it supplies no Lean certificate or regularity proof.
+
+### The full pressure and kernel terms
+
+Use normalized volume on the period-2pi torus and one smooth mean-zero
+actual unforced NS prefix with nu>0. Write d=u(x)-u(y), delta p=p(x)-p(y),
+B=(u(x),u(y)), and D_+=grad_x+grad_y. For a smooth positive joint weight K,
+
+```text
+Q_K=int K |d|^4,
+D_K=int K [4|d|^2 sum_j|partial_j u(x)-partial_j u(y)|^2
+        +8sum_j(d.(partial_j u(x)-partial_j u(y)))^2],
+Q_K'+nu D_K=P_K+int |d|^4[partial_t K+B.grad K+nu D_+^2 K],    (QPH1)
+P_K=-4int K |d|^2 d.(grad p(x)-grad p(y)).
+```
+
+Every pressure is the full canonical pressure of u. Integration by parts
+in the common direction gives
+
+```text
+P_K=8int K delta p d^T[grad u(x)-grad u(y)]d
+       +4int delta p |d|^2 d.D_+K.                    (QPH2)
+```
+
+The first term depends on directional strain; the antisymmetric gradient
+part drops from its quadratic pairing. The second term is necessary for
+a general evolving joint weight. For a static K(x-y), D_+K=0 and
+D_+^2K=0. Its transport contribution remains
+int |d|^4 d.grad K. With that static separation kernel, pressure instead
+cancels in the SECOND-order observation. These are different identities.
+
+The checker evaluates the full separation-dependent quartic derivative,
+its transport as the divergence of the fifth increment, both pressure
+gradient legs, the general pressure-weight complement, and the nonnegative synchronous viscous form. Direct increment
+expansion and moment correlations agree. An independent Fourier engine
+also checks the full canonical quartic pressure production.
+
+### An actual flow and two compatible observations with opposite signs
+
+Reuse the cyclic datum from the fixed quartic-pressure tests. Let
+U=(sin y,sin z,sin x), N(v)=-Pi[(v.grad)v], and
+
+```text
+v=-U-N(U)/4,          u0=A v,          A=2048nu.
+```
+
+The FULL nonlinear source, pressure, viscosity and generated modes stay.
+The unscaled datum has
+
+```text
+E=99/64, F=46119/16384,
+M=int v tensor v=(33/64)I,       M'_Euler=0,
+G4(v)=1/64, D4(v)=23847/2048.                         (QPH3)
+```
+
+Its actual full-velocity quartic moment grows initially, while kinetic
+energy decreases. No new initial-growth example is claimed. The pair
+calculation tests what its spatial correlations can pay.
+
+Take the explicit kernel
+
+```text
+K_*(r)=1+(1-cos r1)(1+cos r2)(1+cos r3),
+1<=K_*<=9, mean K_*=2.
+```
+
+It is positive and genuinely controls L4: for any mean-zero u,
+Q_(K_*)>=Q_1=2F+2E^2+4tr(M^2)>=2F. The SAME lower bound holds for any
+joint weight bounded below by one. At the unscaled datum the complete
+pair work under K_* is
+
+| Euler pressure | Euler transport | Heat derivative |
+|---:|---:|---:|
+| 281/3072 | -963/512 | -98307/1024 |
+
+Consequently the fixed-kernel derivative on u0=A v is
+
+```text
+Q_static'(0)/(nu A^4)=-11552777/3072 <0.               (QPH4)
+```
+
+Its pressure work is positive. The favorable sign comes from transport
+through a fixed separation window, with viscosity also retained.
+
+Now construct the actual forward common-noise material flow
+
+```text
+dPhi_t(a)=u(t,Phi_t(a))dt+sqrt(2nu)dB_t.
+```
+
+On each available smooth prefix its maps preserve volume path by path.
+Transport the ORIGINAL joint density K_*/2 by these same maps in both
+labels. Let K(t,x,y) be twice its expected density. This is an actual auxiliary
+sampling history of the same fluid, not a new fluid force or a claim to
+be its stochastic Cauchy reconstruction. It retains both uniform
+marginals, starts at K_*, obeys 1<=K<=9, and satisfies
+
+```text
+partial_t K+B.grad K=nu D_+^2K.
+```
+
+Initially D_+K_*=0, so partial_t K(0)=-B.grad K_* cancels the negative transport
+in QPH4. The SAME initial stock now has
+
+```text
+Q_carried'(0)/(nu A^4)=280567/3072 >0.                 (QPH5)
+```
+
+Thus this is an actual positive-viscosity NS example of a decreasing
+Eulerian observation whose actual carried counterpart increases. Local
+smoothness keeps both strict signs on a common positive interval. At
+later times retain ALL terms in QPH1--QPH2: K need not depend only on
+x-y, and the noise and pressure-kernel terms need not vanish. The initial
+joint law K_*/2 is explicit and nonproduct; no product initial law has been
+silently replaced. Both observations continue to control the same L4 norm.
+
+### No universal fixed integrable separation kernel supplies monotonicity
+
+For every fixed nonnegative even K in L1(T3), with mean kappa>0, there
+exists a smooth mean-zero actual unforced datum at the prescribed nu>0
+whose Q_K initially increases. This includes every fixed smooth positive
+kernel, so adding a nonnegative multiple of D_K cannot give a universal
+decreasing-reserve law for that class.
+
+Here is the entire-family argument. Let
+S4(r)=int_x|v(x+r)-v(x)|^4 and let h_N,h_H be its initial Euler and heat
+derivatives. Their separation means are 1/32 and -57507/1024. Define
+h=2048h_N+h_H; its mean c=8029/1024 is positive. For the EXACT NS covering
+u_L(t,x)=L u(L^2t,Lx), L a positive integer, the initial pair derivative is
+nu A^4 L^6 int K(r)h(Lr). Only finitely many h coefficients are nonzero.
+Riemann--Lebesgue gives
+
+```text
+int K(r)h(Lr) -> kappa c >0.                          (QPH6)
+```
+
+Actual local NS existence and continuity turn that derivative into a
+positive interval. This uses the covering as an adversarial test; it is
+not a strict reduction of the NS problem. Data and original higher norms
+change with L. No full-datum allowance or reached high-record Z is refuted.
+A kernel chosen separately from each datum is outside the fixed-K claim.
+
+The resolution needed by such a choice is quantitative. The exact finite
+sum C_h=sum_(k!=0)|h_hat(k)| is 50528485/1024. If a W1,1 kernel gives a
+nonpositive derivative on this datum, Fourier integration by parts forces
+
+```text
+||grad K||1 >= (1147/7218355) kappa L.                 (QPH7)
+```
+
+For a kernel with Laplacian in L1, the analogous lower bound is the same
+constant times kappa L^2. These are necessary spatial-resolution costs,
+not an established original-fluid payment for controls.
+
+The scale-matched kernel K_*(Lr) does restore QPH4's favorable STATIC
+initial sign, with the same floor, mass and upper bound. Exact full NS
+checks at L=2 and 8 verify the opposite signs for fixed K_* and matched
+K_*(Lr). Thus successful compatible choices exist locally; QPH5 explains
+why following them needs the complete history. Infinite repeated renewal
+has not been constructed or excluded.
+
+### Instantaneous minimization is not a history estimate
+
+For any fixed eta>0 and smooth mean-zero u,
+
+```text
+inf_{K>=eta, mean K=eta+1} Q_K(u)=eta Q_1(u).          (QPH8)
+```
+
+The infimum is over smooth kernels with no uniform derivative or upper
+bound. Indeed S4>=0 and S4(0)=0; a positive Fejer approximate identity
+concentrates the extra mass near zero separation. Hence that unrestricted
+instantaneous envelope reduces to the ordinary quartic moment plus
+energy/covariance terms. Its derivative is positive on QPH3. This concerns
+instantaneous observer selection, not a Bellman value over admissible
+physical histories with priced controls.
+
+A finite check makes the distinction visible: the kernel one plus the
+order-1024 diagonal Fejer product has a smaller stock than K_* but a
+positive initial derivative. Choosing the favorable derivative and choosing
+the smallest stock are different operations. Its large kernel is paired
+exactly using the finite observation spectrum; it is not truncated.
+
+The surviving obligation is to control the complete signed pressure,
+transport and kernel-deformation history from the original fluid, while
+retaining a uniform continuation bound. QPH1 records that obligation;
+it does not pay it. A fluid residual f also contributes
+4int K |d|^2 d.(f(x)-f(y)); an averaged or forced equation cannot drop it.
+These results do not establish PPC5, PSJ9 or arbitrary-data regularity,
+or a finite original-data price for the evolving pair geometry.
+
+```sh
+python3 -O lean/navier-stokes/labs/quartic_pair_history.py
+```
+
 ## Resolved signed work and the full quartic pressure bill
 
 [`coarse_pressure_history.py`](coarse_pressure_history.py) distinguishes
