@@ -3617,6 +3617,23 @@ both reference energies, including all flat retained holonomies. Entropy
 counts all integrated coordinates; general regular exteriors, generated-prior
 comparison and differentiated connected activities remain open.
 
+[WilsonKineticWindingSources.lean](WilsonKineticWindingSources.lean) pays
+selected sources with every winding connector retained, at the unchanged
+`sourceRate`. Its integer coefficient budget is at most `kernelBudget/4`;
+the complete energy therefore obeys the existing `energyUpper` bound.
+The fractional plaquette load has total at most `energyUpper*card(T)`.
+For the original unconditioned Wilson law on side `2*(n+3)`, every `beta>0`
+and reference index `j`, `initial_source` gives
+`E exp(sourceRate*beta*integerEnergy(j,T)) <= exp(partitionCost*card(T))`.
+`initial_mean` gives `E integerEnergy(j,T) <= partitionCost*card(T)/(sourceRate*beta)`;
+`initial_short_source` covers the short reference. The index `j` belongs to
+the reference, not to the probability law. General current-law versions
+retain the selected Wilson-source premise under that same law.
+`completed_regional_frozen_source` also inserts the frozen short source
+under the completed reference and exact averaged kernel; it still assumes
+flat retained fields and charges all integrated coordinates. The generated-law
+source induction and signed reserve remain open.
+
 [WilsonReferenceInterfaces.lean](WilsonReferenceInterfaces.lean) controls
 selected-reference sources across a region on the complete SU(2) field
 space. Let `delta=factorDecayRate`, `D_1=pairResponseBudget 1`, and
