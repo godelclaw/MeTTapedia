@@ -596,6 +596,16 @@ source rate, the primitive conditional tilted Hamiltonian retains three
 quarters of its counting-mass reserve. The sourced mean and minimum-envelope
 estimates also give the positive-reference entropy on this chart. They do
 not prove generated-law preservation or pay the full sourced complement.
+
+The positive shortest-connector reference also has an exact regional energy
+allocation. Cosine/sine masks produce nonnegative gauge-invariant pieces;
+a volume- and depth-independent collar gives any prescribed relative
+energy error. The retained interface has all-order response bounds with a
+positive spatial rate and an explicit inverse-square collar factor.
+This controls reference energy and its ordered-path terms, not actual
+normalized regional Haar activities; winding costs and source partition
+ratios remain to be paid.
+
 The complete Gaussian reference has a separate all-mode theorem: the
 three-color entropy is at most `-(9/2)*card(T)*log(1-t)` after its exact
 retained minimum shift, for all `beta>0`, `0<=t<1`, volumes, prior Gaussian

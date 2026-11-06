@@ -4138,6 +4138,28 @@ pointwise comparisons do not bound a local normalized partition ratio
 under a generated law; that estimate must be derived from the actual
 current action at each level.
 
+[WilsonKineticLocalization.lean](WilsonKineticLocalization.lean) splits this
+positive shortest-connector reference by real masks with `sum chi_a^2=1`.
+Masked curvature energies are nonnegative and gauge invariant; their exact
+signed difference from the original energy is
+`-(1/2)*sum_(p,y,z) (sum_a (chi_a(y)-chi_a(z))^2)*pairTerm(p,y,z)`.
+For squared variation at most `a*dist(y,z)^2`, its absolute value is at most
+`a*C_loc*totalAction`, with `C_loc=4*kernelBudget^2/factorDecayRate^2`.
+These constants precede volume, depth and every group field.
+
+Cosine/sine masks of `min(pi/2,infDist((y,0),X)/R)` give an explicit region
+and complement allocation. For every `epsilon>0`,
+`R=1+sqrt(2*C_loc/(wilsonReserve*epsilon))` makes the total allocation error
+at most `epsilon*energy`. Every interface pair retains its original
+ordered path support and gauge invariance. Its order-`k` responses summed
+at a fixed anchor with endpoint-distance weight at rate `responseRate/2`
+are at most `8*pairResponseBudget(k)/(R^2*responseRate^2)`.
+Geometric masks are fixed during differentiation. All ordered-connector
+contacts are included, but field-dependent bad-cutoff derivatives are a
+separate matter. Long paths, winding interactions and the actual regional
+Haar normalizers remain explicit obligations. The total-energy estimate
+is not a selected-source entropy bound or the generated-activity norm.
+
 The [finite-torus calibration](../../../../../tools/yang-mills/kinetic_reference_calibration.py)
 and its [results](../../../../../tools/yang-mills/kinetic_reference_calibration_results.json)
 separate the identity Hessian from the full flat-background kinetic data.
