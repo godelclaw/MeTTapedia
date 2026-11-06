@@ -3668,6 +3668,27 @@ with cost at most `exp(card(S))` at the explicit logarithmic buffer.
 The actual-generated-prior comparison, local collar payment and signed
 reserve are still obligations; the reference is not a proved generated law.
 
+[WilsonRegionalBoundaryPayment.lean](WilsonRegionalBoundaryPayment.lean)
+prices the physical bad-cell mask with an arbitrary rooted exterior and a
+flat retained field, including nontrivial flat holonomy. Let
+`a=wilsonReserve/65544`, `b=512*referenceUpper+2`, `h=8*log(4*b/a)`.
+For `beta>0`, `4*beta<=s<=8*beta`, `t<=1/2`, `p>0`, and continuous
+`E,F` satisfying `0<=F<=E` and `wilsonReserve*S_W<=E<=referenceUpper*S_W`,
+`thermal_bad_source` bounds the source-weighted bad-mask integral divided by
+the identity-exterior reference partition by
+`exp(h*card(S)-a*p^2*card(B)/16384-beta*a*exteriorMass/4)`.
+Here `S` counts integrated root coordinates and `B` counts physical bad cells.
+
+`ratio_mul_conditional` retains the exact boundary partition ratio;
+`reference_ratio_eq_kernel` identifies both integrals with the actual
+normalized averaged kernel. `wilson_thermal_bad_source` uses the actual
+Wilson starting action. `completed_thermal_bad_source` includes the complete
+integer-path reference and selected winding source at every reference index.
+`completed_fixed_kernel_bad_source` keeps `s=4*betaStart` throughout the
+comparable-coupling window. The exterior cost is charged once. Localization
+and allocation to connected activities, nonflat retained fields and later
+generated-prior comparisons remain open; this is not the signed reserve.
+
 [WilsonNormalizedResponse.lean](WilsonNormalizedResponse.lean) differentiates
 actual normalized conditional densities in the next retained output field.
 For `s>0`, arbitrary positive continuous incoming density and continuous means
