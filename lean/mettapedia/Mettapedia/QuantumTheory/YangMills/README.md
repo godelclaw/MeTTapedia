@@ -3581,6 +3581,21 @@ claim. The six-staple coefficient differs from `beta-1/4` by at most
 These are value bounds, not spatial derivative bounds. Coupled generated
 normalizers and comparison with the kinetic/winding reference remain open.
 
+[WilsonAveragedPairActivity.lean](WilsonAveragedPairActivity.lean) retains the
+normalized averaged SU2 kernel in a coupled full-Haar two-variable insertion.
+For its explicit eleven-factor energy and sixteen-path mean, `sourced_bad_integral`
+bounds the source-weighted bad mass divided by the full flat regional partition
+by `exp(72-beta*delta/2-3*beta*potential(r)/4)`, for `beta>=0`, `t<=1/2`.
+The boundary parameter is unrestricted; no lower bound on the numerator's
+path-mean norm is imposed. `badCutoff_integral` uses the existing C4 cutoff;
+at `theta=p/sqrt(beta)` its first witness gives `72-p^2/16` plus the retained
+negative boundary cost. The product-Haar thermal factors cancel through
+finite-parameter partition inequalities. This is an integrated value bound.
+The [six-dimensional diagnostic](../../../../../tools/yang-mills/averaged_regional_source.py)
+checks the proposed side-eight lattice dictionary numerically, not in Lean.
+The flat regional reference differs from the frozen nonlinear kinetic reference;
+generated-prior comparison and connected activities remain unproved.
+
 [WilsonReferenceInterfaces.lean](WilsonReferenceInterfaces.lean) controls
 selected-reference sources across a region on the complete SU(2) field
 space. Let `delta=factorDecayRate`, `D_1=pairResponseBudget 1`, and
