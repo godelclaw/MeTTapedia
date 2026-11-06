@@ -110778,3 +110778,236 @@ arguments, not new Lean-certified theorems or an arbitrary-data payment.
 ```sh
 python3 -O lean/navier-stokes/labs/pressure_packet_stability.py
 ```
+
+## A quantitative pressure-gradient alignment gain
+
+`pressure_gradient_alignment.py` checks the affine and shared-cutoff algebra,
+the required powers, and actual unforced NS initial tangents. The estimates
+below are analytic consequences of CLMS and
+[Bernicot--Keraani, Theorem 1](https://arxiv.org/abs/1204.6008), whose BMO
+composition bound grows logarithmically with the distortion of a
+measure-preserving bi-Lipschitz map. This is a direct estimate for the
+existing PSJ pressure work, not another pressure-fit observer. No new Lean
+consumer or arbitrary-data alignment bound is claimed.
+
+### PGA1: a common axis gives a Hardy gain
+
+For real scalars p,e on R3 with square-integrable gradients, fix one unit
+vector n and write Pperp=Id-n tensor n. Suppose, for 0<delta<=1,
+
+```text
+||Pperp gradp||2 <= delta ||gradp||2,
+||Pperp grade||2 <= delta ||grade||2.                     (PGA1)
+```
+
+Then, with a dimensional constant,
+
+```text
+||gradp cross grade||Hardy_H1
+ <= C delta(1+|log delta|) ||gradp||2 ||grade||2.          (PGA2)
+```
+
+Proof: rotate n to the first axis and put M=diag(delta,1,1), x=My.
+For ptilde=p(My), etilde=e(My),
+
+```text
+||grad_y ptilde||2^2 <= 2delta ||grad_x p||2^2,
+||grad_y etilde||2^2 <= 2delta ||grad_x e||2^2,
+grad_y ptilde cross grad_y etilde
+ = diag(1,delta,delta)(grad_x p cross grad_x e)(My).      (PGA3)
+```
+
+Test the original cross-product against an arbitrary vector b in BMO.
+The determinant delta and inverse cofactor give the transformed test
+diag(delta,1,1)b(My), whose BMO norm is at most
+C(1+|log delta|)||b||BMO. Indeed M/delta^(1/3) preserves volume, its
+bi-Lipschitz distortion is at most 2delta^(-2/3), and the remaining scalar
+dilation preserves the BMO seminorm. Apply CLMS in y, then Hardy/BMO
+duality. This proves PGA2; it does not identify a small L1 cross-product
+with a small Hardy norm. Mere pointwise alignment around an arbitrary
+varying direction is not the hypothesis PGA1.
+
+The pairing version also holds for smooth periodic fields and any fixed
+axis, with BMO defined by periodic extension. To see this without assuming
+uniform estimates on increasingly distorted tori, lift p,e,b periodically
+to R3 and replace p,e by psi(x/R)p, psi(x/R)e, for a fixed smooth compact
+psi. Apply the Euclidean pairing inequality, divide by R^3 and let R tend
+to infinity. Cutoff-gradient L2 terms are O(R^(1/2)), while principal
+gradient norms are O(R^(3/2)); the extra pairing terms are O(R^2), since
+the periodic test is bounded. Principal averages tend to the same factor
+integral psi^2 times their torus averages. Thus all errors vanish. This
+argument is for each fixed delta before the large-R limit.
+
+### PGA2: local axes, with every boundary term retained
+
+Let a smooth shared partition satisfy sum_l chi_l^2=1 and
+sum_l |grad chi_l|^2<=K^2. On the torus use patches contained in coordinate
+balls; on R3 a locally finite partition with the indicated summable bounds
+suffices. Choose one axis n_l on each patch, and require PGA1 for the
+weighted physical gradients chi_l gradp, chi_l grade separately on each
+patch. The axes may differ. Set Ldelta=1+|log delta|.
+
+The exact identity is
+
+```text
+sum_l grad(chi_l p) cross grad(chi_l e)=gradp cross grade. (PGA4)
+```
+
+The mixed terms cancel because sum_l chi_l gradchi_l=0; the two cutoff
+gradients in any one term are parallel. Independent cutoff choices for p
+and e need not reconstruct the cross-product. Nevertheless, derivatives
+of the localized scalars need not satisfy the original cone condition.
+In the affine proof their norms obey, up to fixed dimensional constants,
+
+```text
+||grad_y (chi_l p)(My)||2
+ <= C[delta^(1/2)||chi_l gradp||2
+       +delta^(-1/2)||p gradchi_l||2],                  (PGA5)
+```
+
+and the analogous bound for e. Summing the resulting products by
+Cauchy--Schwarz gives, for any BMO vector b,
+
+```text
+|int b.(gradp cross grade)|
+ <= C||b||BMO Ldelta [delta ||gradp||2 ||grade||2
+     +K(||p||2 ||grade||2+||e||2 ||gradp||2)
+     +delta^(-1)K^2 ||p||2 ||e||2].                    (PGA6)
+```
+
+The last two terms are retained upper bounds; PGA4 is not used to erase
+their Hardy cost. Constants do not grow with the number of patches. For
+torus patches apply the Euclidean argument to each compactly supported
+localized scalar and the periodic extension of b. No pressure is truncated
+before this shared localization, and no pressure derivative is inferred
+from an independently prescribed force.
+
+### PGA3: exactly which power would pay the physical pressure
+
+Apply PGA6 to the ONE original passive remainder v=Z (mean zero on T3), its complete
+canonical mean-zero pressure p, e=|v|^2, and b=curl Green v. Reuse PSJ:
+
+```text
+G4=4int b.(gradp cross grade), F=||v||4^4,
+X=|| |v| gradv ||2, D4=4X^2+2||grade||2^2,
+||gradp||2<=X, ||grade||2<=2X,
+||p||2<=sqrt(F), ||e||2=sqrt(F),
+||b||BMO<=C||v||3<=C Ecap^(1/6) F^(1/6).               (PGA7)
+```
+
+Consequently PGA6 bounds |G4| by
+C Ecap^(1/6) F^(1/6) Ldelta times
+`[delta X^2+K sqrt(F)X+delta^(-1)K^2F]`.
+For an original Fstar>0 and r=F/Fstar>64, ell=1+log r, select
+
+```text
+delta=delta0 r^(-1/6)/ell,
+K<=K0 r^(1/6)/sqrt(ell).                               (PGA8)
+```
+
+All reference constants are fixed by the original datum, viscosity and
+horizon. Since Ldelta<=(3+log(1/delta0))ell, choose 0<delta0<=1 sufficiently
+small using only those constants. The first term then fits within a
+fixed share of nu D4. Young's inequality absorbs the middle term with
+remainder C Ecap^(1/3)nu^(-1)K^2 F^(4/3)Ldelta^2. The last term is
+C Ecap^(1/6)delta^(-1)K^2F^(7/6)Ldelta. Both remainders are bounded by
+one original constant times F r^(2/3)ell. Thus PGA8 would imply
+
+```text
+|G4| <= nu D4/4 + C0 F r^(2/3)(1+log r).               (PGA9)
+```
+
+This names a power gain r^(-1/6), rather than a logarithmic improvement
+alone. It is compatible with the existing complete mixed-parent payment
+`|W4|<=nuD4/2+lambda0 F+sigma0` and the original energy price for
+integral F^(2/3). Set z=1+log(max(r,64)): its differential upper
+bound is C1+C2 F^(2/3)z. Gronwall gives a finite original-data cap. This
+clipped variable carries that cap across all entries and exits, without
+resetting the passive field, initial datum or prior expenditure. This is
+an analytic sufficient implication, not a supplied geometry hypothesis
+or a newly certified continuation theorem.
+
+### PGA4: a genuine unforced test, including a positive burst
+
+For positive integer N and any finite amplitude a, take on normalized T3
+
+```text
+u0=a(sin y, sin(Nx), sin(Nx)+sin(Nx+y)),
+p0=2a^2 N cos(Nx)cos y/(N^2+1).                        (PGA10)
+```
+
+These are smooth, mean-zero, divergence-free 2D3C data. They have actual
+unforced NS local histories at every positive viscosity. Use their full
+nonlinear tangent; no finite-mode truncation is an evolution model.
+Exact integration with X=Nx,Y=y gives
+
+```text
+E=2a^2, F=23a^4/4,
+G4=a^5 N/(N^2+1), D4=a^4(37N^2+22)/2,
+||grad_perp p||2^2/||gradp||2^2=1/(N^2+1),
+||grad_perp e||2^2/||grade||2^2=4/(9N^2+4).             (PGA11)
+```
+
+Thus both gradients approach the same axis, but the pressure work is
+strictly positive for a>0. At nu=1,N=100,a=100^4, G4 exceeds nuD4, so
+the actual quartic velocity norm initially increases. Local continuity
+retains a positive burst on a nonzero interval. The original norms grow
+with a; this refutes neither a full-datum allowance nor PGA8. In particular
+F^(1/6)delta grows like N^(5/3) for that amplitude sequence, so the
+quantified smallness required to absorb pressure is absent. These are
+prepared full-velocity histories, not reached high-record original Z.
+
+The cone ratio also has a real diffusion defect. The unit heat tangent
+contributes exactly
+
+```text
+d/dt [||grad_perp e||2^2/||grade||2^2]_heat
+ =12N^2(3N^2-5)/(9N^2+4)^2.                           (PGA12)
+```
+
+It is positive for N>=2. The checker independently retains the nonlinear
+and heat contributions; for a=nu=1 and N=4,8 their SUM is positive too.
+This concerns the squared speed-gradient ratio, not a proved escape of
+every joint cone or a blowup. It rules out assuming that viscosity makes
+this instantaneous alignment ratio monotone. Reversing u0 preserves
+both initial cone ratios and reverses G4.
+
+### PGA5: the remaining physical obligation
+
+No original-data estimate supplies PGA8 along arbitrary histories. The
+exact PSJ equations retain pressure response, changing geometry and the
+source R. In particular, with L=partial_t+v.grad-nuDelta,
+
+```text
+L gradp=-(gradv)^T gradp+grad Qp,
+L grade=-(gradv)^T grade+grad Qe,
+Qp=v.gradp+Dp_v[N(v)+R]-2nu T(sum_j partial_j v tensor partial_j v),
+Qe=-2v.gradp-2nu|gradv|^2+2v.R,                        (PGA13)
+```
+
+where T is the complete canonical pressure operator. These are existing
+PSJ identities, not new control of their sources. Estimating the gradient
+cone dynamically must retain these terms and the derivatives of any
+moving axes or time-dependent partition. The pointwise PGA6 estimate
+does not differentiate the chosen patch decomposition.
+
+Spatial localization is a restriction, not a free consequence of smoothness.
+For example, constructing patches from a direction field with Lipschitz
+rate M normally requires K of order at least M/delta. PGA8 would then
+require M of order at most an original constant times ell^(-3/2). This
+construction does not cover arbitrary curved, rotating or concentrating
+geometry. Isotropic NS rescaling preserves angles; it does not produce
+the additional r^(-1/6) narrowing. Neither energy nor incompressibility
+alone supplies it.
+
+Decision: retain PGA2/PGA6 as a concrete geometric pressure estimate;
+do not promote the cone to an invariant sector or start another conditional
+formalization. To advance the main history payment, one must pay times
+where PGA8 fails through an original resource, or prove a less restrictive
+signed cancellation for the actual high-output pairing. That dynamic
+estimate remains open. No new reserve, arbitrary-data bound or Lean
+declaration is provided by this test.
+
+```sh
+python3 -O lean/navier-stokes/labs/pressure_gradient_alignment.py
+```
