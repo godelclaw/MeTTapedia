@@ -109805,3 +109805,244 @@ continuation allowance follows from this calculation.
 ```sh
 python3 -O lean/navier-stokes/labs/torque_parent_cost.py
 ```
+
+
+## Neutral vector carriers and pressure-generated remote parents
+
+[`neutral_torque_carrier.py`](neutral_torque_carrier.py) tests the vector
+version of the preceding frozen-phase proposal. Compact solenoidal carriers
+can be neutral for the full linearized Euler equation and carry nonzero
+local torque. They nevertheless fail to realize the prescribed collapsing
+mean: matching one torque observation leaves another observation wrong.
+The actual unforced NS equation also shows how such a separated carrier
+can subsequently change the core's geometry, through its own pressure.
+These are analytic whole-space R3 constructions with exact fixtures,
+not a renewal bound or a periodic result.
+
+### A compact vector mode carries a signed joint torque
+
+In cylindrical coordinates choose an integer n>=1, nonzero smooth compact
+f(r) supported away from the axis, and nonzero smooth compact a(z). Set
+
+```text
+T=curl[f(r)a(z)cos(n theta)e_z],
+P=curl curl[r f(r)a(z)cos(n theta)e_z], q_sigma=T+sigma P,
+sigma=+1 or -1.                                         (NVC1)
+```
+
+These define global smooth compact solenoidal Cartesian fields. Their
+physical angular vector-field averages vanish. Angular parity makes T,P
+orthogonal both in L2 and in the full Cartesian gradient inner product.
+Thus the two signs have identical kinetic energy and dissipation.
+
+Let psi=gamma(r)chi(z)X, X=(-x2,x1,0), with a smooth compact radial gamma
+equal to one on the carrier. This axisymmetric test is solenoidal. The
+complete joint torque is
+
+```text
+F_sigma=int q_sigma tensor q_sigma:grad psi
+       =sigma pi R_n int a(z)^2 chi'(z)dz,
+R_n=int r^2 f'(r)L_n(rf)dr,
+L_n g=g''+g'/r-n^2g/r^2,
+R_n=(3/2)int r^2 f'^2dr+(n^2-1)/2 int f^2dr>0.           (NVC2)
+```
+
+The boundary primitive in the radial integration by parts is
+r^3 f'^2/2+(1-n^2)rf^2/2; it vanishes at both ends. In particular, chi'>0
+on the carrier gives opposite nonzero fluxes at identical resources.
+For this compact carrier its vertical angular-momentum current is
+Jq(z)=sigma pi R_n a(z)^2, and its integrated angular acceleration is
+-Jq'(z). Radial boundary terms vanish for THIS compact example. No such
+vanishing is imposed on an arbitrary finite-energy exterior parent.
+
+### Linear neutrality does not imply a closed nonlinear component
+
+Place the carrier in the gap between the raw compact steady Euler cores
+of TPC2, separated from both supports. For the full pressure-projected
+linearized Euler operator,
+
+```text
+L_U q=-Pi[(U.grad)q+(q.grad)U]=0.                         (NVC3)
+```
+
+Both products vanish identically. The decaying linearized pressure is zero
+because its actual source is zero, not because pressure was omitted.
+For the analytic heat-tail profile W=exp(eps Delta)U, Gaussian separation
+instead gives ||L_W q||_(H^s)<=C_(s,q)eps^(-M_s)exp(-c/eps) for every fixed
+Sobolev order. Leray projection is bounded on the same Sobolev space, so
+this also retains the complete nonlocal linearized pressure.
+
+Choose gamma=1 near the raw cores as well, chi constant near each core,
+and chi'>0 on the gap carrier. For ANY solenoidal correction h,
+<psi,L_U h>=0: the symmetric U,h tensor kills the antisymmetric gradient
+of X, while U vanishes on the support of the cutoff derivative. But
+<psi,N(q)>=F_sigma is nonzero. Hence this neutral direction cannot extend
+to a stationary Euler expansion U+epsilon q+epsilon^2 h: its second-order
+weak equation already fails. An evolving mean can absorb that work; a
+stationary correction cannot. This is not a claim that the carrier mixes.
+
+For actual unforced viscous NS starting from U+bq, with ANY finite b and
+ANY nu>0, the full initial equation is
+
+```text
+u_t(0)=nu Delta U+bnu Delta q+b^2N(q).
+```
+
+The mixed nonlinear terms vanish by disjoint support. Its canonical
+pressure is p_U+b^2p_q. Against psi the exact initial moment rate is
+b^2F_sigma: Delta psi is zero near U, and the angular mean of q's viscous
+pairing is zero. Local NS existence supplies actual smooth unforced
+histories with these rates. Their future does not remain in the span of
+the displayed fields, and viscosity has not been set to zero.
+
+### One matching boundary observation leaves a second one wrong
+
+Take chi1 increasing across the gap carrier, and chi2 enclosing the same
+upper raw core while vanishing near the carrier and lower core. Both are
+constant near the raw supports, with compact radial envelopes. Then
+F_sigma,1 is nonzero but F_sigma,2=0.
+
+For the analytic shrinking target TPC2, let
+R_j=Jtarget,j'-Bmean,j be the required torque in TPC3 for each cutoff.
+The separated-tail calculation gives both R_j negative and comparable
+to delta^(1/9) sufficiently late. At ONE such time t0, start an actual
+unforced NS solution from
+
+```text
+u0=v_target(t0)+b q_sigma(ell(t0)x).
+```
+
+Its exact angular mean is v_target(t0). Choose the sign and
+b^2=ell^3 R_1/F_sigma,1>0. The first entire moving-test derivative then
+matches the target exactly, including its mean tail terms. Mixed parent
+terms still have zero mean even with analytic tails. The derivative of the
+second moment does not match: its parent torque is zero while R_2 is nonzero.
+Therefore this actual solution cannot have the prescribed mean on any
+positive time interval from that datum.
+
+The chosen b^2 is comparable to delta^(-11/9). Its parent energy is
+comparable to delta^(1/9), and its dissipation to delta^(-7/9), just the
+integrable TPC baseline. Thus one observed torque does not force an extra
+frequency cost, even on actual unforced initial NS tangents. The failure
+of this carrier is its force DISTRIBUTION. The data change across these
+snapshots; they are not one reached collapsing history and do not refute
+an allowance depending on the full original datum. Full mean reconstruction
+requires compatible joint observations, not a single scalar match.
+
+### The carrier's actual pressure creates a remote parent
+
+The failed initial lift does not mean that separated fluid can never
+affect core geometry. Take n=1 and define Aij=int qi qj. Direct angular
+integration gives Axz=Ayz=Axy=0 and
+
+```text
+DeltaA=Axx-Ayy=2pi[-Rt int a^2/4+Rp int (a')^2],
+Rt=int r(f'+f/r)^2dr>0,
+Rp=int r(f+rf'/2)^2dr>0.
+```
+
+Both signs in NVC1 have the same DeltaA. For a(z)=a0(z/L), one finite
+L with L^2>4Rp||a0'||2^2/(Rt||a0||2^2) makes DeltaA<0. All data remain
+smooth, compact and finite-energy.
+
+Retain the complete canonical pressure
+
+```text
+-Delta p_q=partial_i partial_j(qi qj),
+p_q(x)=int partial_ij[1/(4pi|x-y|)]qi(y)qj(y)dy
+       outside the carrier.
+```
+
+The nonaxisymmetric scalar part h=p_q-P_ang_scalar p_q is harmonic near
+a separated core. Since q has angular mode one, h has angular mode two.
+For a core translated to H e_z, in fixed local coordinates and every
+fixed C^k norm on compact sets,
+
+```text
+H^5 h(x,y,H+z) ->kappa(x^2-y^2),
+kappa=3DeltaA/(8pi)!=0, as H tends to infinity.            (NVC4)
+```
+
+This is an asymptotic for the FULL pressure. The zero-order stress moment
+contributes [3x^T A x-|x|^2 tr A]/(4pi|x|^5), whose angular mode two is
+3DeltaA(x^2-y^2)/(8pi|x|^5). The compact-source Taylor remainder has second
+transverse derivatives O(H^(-6)). Its angular mode two has zero value and
+first transverse derivatives on the axis, so transverse Taylor expansion
+gives the same O(H^(-6)) bound for its value and first derivative on fixed
+local sets. Higher derivatives decay at least this fast. Thus no discarded
+pressure term survives the H^5 normalization.
+
+Now use the actual unforced NS solution with datum U_H+bq, where U_H is
+the opposite Euler pair translated to sufficiently remote FINITE heights
+and b!=0 is finite. Let w=u-P_ang u and zeta=curl w. In a neighborhood of
+the upper core, the exact initial time jets are
+
+```text
+w(0)=0, w_t(0)=-b^2 grad h,
+zeta(0)=zeta_t(0)=0,
+zeta_tt(0)=-b^2[omega_U,grad h],
+[a,b]=(a.grad)b-(b.grad)a, omega_U=curl U_upper.          (NVC5)
+```
+
+These identities retain positive viscosity. Delta q vanishes in the
+separated neighborhood, h is harmonic there, and Delta zeta_t(0)=0 there.
+In the differentiated vorticity equation every other fluctuation term
+has a zero local factor. The surviving term transports and stretches the
+ORIGINAL core vorticity using the pressure-created potential velocity.
+Pressure has not injected an external curl force.
+
+This second derivative is genuinely nonzero for sufficiently large finite
+H. From NVC4, its H^5-normalized limit is
+-2kappa b^2[omega_U,Q], Q=(x,-y,0). A nonzero compact smooth vorticity
+cannot commute with Q. Commutation would carry it, by an invertible
+pushforward, along the whole orbit (exp(s)x,exp(-s)y,z). Every orbit off
+the axis escapes a compact set in one time direction. Compact support
+therefore forces the vorticity to vanish off the axis, and continuity
+forces it to vanish on the axis too. Since omega_U is nonzero, the
+commutator is nonzero. The full pressure remainder cannot cancel it for
+all sufficiently large H.
+
+Consequently actual short-time NS evolution has
+zeta(t)=t^2 zeta_tt(0)/2+o(t^2) nonzero at some core point, for every
+positive viscosity. A separated original carrier can therefore create
+nonaxisymmetric core vorticity through its internally generated pressure.
+This proves a first regeneration step, not repeated renewal, a sign of
+stretching, or an unforced singularity. The interval depends on the full
+datum and viscosity; no arbitrary-horizon estimate follows. No claim of
+novelty over the classical pressure and mean-flow literature is made.
+
+The initial coefficient also has an original-data bound. For a fixed enclosing
+core cylinder K_H of transverse radius R and a sufficiently distant carrier,
+the complete Newtonian kernel gives ||D^2 h||infinity<=C||q||2^2 H^(-5).
+Mode two makes grad h zero on the axis; integrating the Hessian from the
+axis gives ||grad h||infinity<=CR||q||2^2 H^(-5). Therefore
+
+```text
+||zeta_tt(0)||_(Linf(K_H))
+ <=C Ehidden H^(-5)(||omega_U||infinity+R||grad omega_U||infinity),
+Ehidden=b^2||q||2^2.                                    (NVC6)
+```
+
+All norms of the pressure derivatives in this estimate are on the same
+core cylinder, not the carrier. Every resource belongs to the original
+datum and its specified separation. This controls the first coefficient, not
+its Taylor remainder over an arbitrary horizon. Under actual NS dilation
+both sides scale as the sixth power of the dilation factor; concentration
+does not give a free critical gain. Controlling repeated births as the
+separation and core geometry change is still required.
+
+The exact checker verifies cylindrical and Cartesian derivative factors,
+the signed torque and radial boundary identity, energy/dissipation parity,
+the pressure tensor coefficient, finite-width nondegeneracy, Newtonian
+quadrupole normalization, a nonzero local commutator fixture and physical
+snapshot scaling. Its polynomial radial calibration is an integration-by-
+parts fixture, not the smooth compact carrier in the analytic theorem.
+The full pressure remainder, local NS existence, kernel bound and PDE jet
+transfer are analytic and self-reviewed, not independently reviewed or Lean-certified.
+No arbitrary-data signed payment or original-data continuation bound is
+supplied. The subsequent pressure-generated parent's stretching, torque
+return and renewed resource cost remain open.
+
+```sh
+python3 -O lean/navier-stokes/labs/neutral_torque_carrier.py
+```
