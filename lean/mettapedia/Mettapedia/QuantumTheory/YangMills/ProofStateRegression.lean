@@ -1,3 +1,4 @@
+import Mettapedia.QuantumTheory.YangMills.WilsonStarBoundary
 import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonConvexCompletion
@@ -1696,3 +1697,10 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonGaussianRegions.Boundary.response_bound
 #check Mettapedia.QuantumTheory.YangMills.WilsonGaussianRegions.Boundary.thermal_response_bound
 #check Mettapedia.QuantumTheory.YangMills.WilsonGaussianRegions.Boundary.thermal_halo_card
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarBoundary.chord_eq
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarBoundary.badPair_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarBoundary.conditional_badPair_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarBoundary.exists_regular_star_two_normalizations
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarBoundary.flat_badPair_bound
+#check Mettapedia.QuantumTheory.YangMills.WilsonStarBoundary.badPair_partition_factor
