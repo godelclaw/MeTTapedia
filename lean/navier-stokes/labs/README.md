@@ -101316,6 +101316,66 @@ is unchanged; these separated radii lie in its unpaid complement. The
 new exact checks and local PDE argument do not supply an arbitrary-data
 gain or a new Lean certificate.
 
+### The counterfamily has a complete payment when diffusion dominates
+
+The instantaneous obstruction must be kept separate from sustained
+amplification. Scale all original coefficients of the three-coordinate
+HF1 extension by A>0. Its initial vector Wiener norm is
+`a0(0)=4sqrt(2)A`. The full solution retains the rectangular frequency
+lattice `3N Z x 4N Z x 6N Z`, by translation symmetry and local uniqueness;
+the zero mean is conserved. All newly generated nonzero modes therefore
+have length at least `m=3N`. No output is projected out of the equation.
+
+For the same actual solution set `a_j=sum_(k!=0)|k|^j|u_hat(k)|`, using
+Euclidean vector norms. The complete Fourier convolution, norm-one Leray
+projection and diffusion give the existing Wiener estimate (QCL9), now
+with its actual lower frequency:
+
+```text
+a0' + nu a2 <= a0 a1,           a1 <= a2/m.
+a0(0) <= nu m/2  ==>  a0' + (nu/2)a2 <= 0.             (HF4)
+```
+
+The second implication is a continuity bootstrap from the ORIGINAL
+smallness margin. The norm is locally absolutely continuous; the
+differential inequalities hold almost everywhere, including the integrated
+comparison across zero Fourier coefficients. For every cutoff K, the
+full nonlinear flux satisfies `|Pi(K)|<=a0^2 a1`. Consequently two
+nonnegative remaining stocks pay the entire history:
+
+```text
+J_BKM=2a0/(nu m),          J_BKM' <= -a1,
+J_flux=2a0^3/(3nu m),      J_flux' <= -|Pi(K)|.
+```
+
+The stocks retain their current value at every seam; neither is restarted
+after a transfer or a new parent. For every prefix, independently of its
+length and the chosen cutoff,
+
+```text
+integral ||curl u||infinity <= 8sqrt(2)A/(3nu N),
+integral |Pi(K)| <= 256sqrt(2)A^3/(9nu N),
+provided 4sqrt(2)A <= (3/2)nu N.                       (HF5)
+```
+
+The first bound feeds periodic BKM continuation, so these data are
+globally regular in this known small-Wiener regime. In particular the
+unit-amplitude, viscosity-one N=8 counterexample is in the paid regime.
+It has order-N instantaneous nonlinear transfer yet only order-1/N
+integrated absolute transfer. This repairs a time-integrated statement
+for this family; it does not validate the source's instantaneous law.
+The inverse-N factor refers to the original lattice frequency, not to
+an arbitrary cutoff K at fixed datum.
+
+The argument reuses the complete-source Wiener estimate already used
+above, rather than supplying a new arbitrary-data mechanism. Its margin
+can fail when A/(nu N) is large, or when concentration creates much
+larger Fourier mass. HF4--HF5 do not pay those histories, the high-record
+original-Z pressure target, or general repeated renewal. The checker
+verifies the original norms, lattice fixtures and stock chain factors;
+lattice invariance, the all-prefix bootstrap and PDE continuation remain
+analytic, not newly Lean-certified.
+
 ## The complete quintic return without a second-derivative norm
 
 [`quintic_output_bound.py`](quintic_output_bound.py) checks the complete

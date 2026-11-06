@@ -304,6 +304,55 @@ def inverse_cutoff_flux_test():
             'not_claimed': 'a closed triad, sustained forward transfer, or a regularity counterexample'}
 
 
+def flux_history_calibration():
+    """Original Wiener stocks pay the small-cell-Reynolds counterfamily.
+
+    The complete Fourier/PDE bootstrap is analytic in README.md. These
+    identities check its original constants and stock derivatives; no
+    truncated triad evolution is used.
+    """
+    amplitude, nu, N = s.symbols('amplitude nu N', positive=True)
+    a, a2, m, kappa = s.symbols('a a2 m kappa', positive=True)
+    # If a' <= -kappa*a2, these nonnegative stocks pay a1 and |Pi|.
+    f.zero(s.diff(a/(kappa*m), a)*(-kappa*a2)+a2/m,
+           'the remaining BKM stock pays the complete gradient majorant')
+    f.zero(s.diff(a**3/(3*kappa*m), a)*(-kappa*a2)+a*a*a2/m,
+           'the remaining cubic stock pays every absolute cutoff flux')
+    norms = []
+    for phase in (1, -1):
+        u = tidy(f.vadd(eigenparent((3, 0, 0), (0, 1, s.I)),
+                       eigenparent((0, 4, 0), (1, 0, -s.I)),
+                       eigenparent((3, 4, 0), (-s.Rational(4, 5), s.Rational(3, 5), s.I),
+                                   phase*s.I),
+                       eigenparent((0, 0, 6), (1, s.I, 0))))
+        modes = set().union(*u)
+        A0 = s.simplify(sum(s.sqrt(sum(s.conjugate(c)*c for c in modal(u, k)))
+                            for k in modes))
+        f.zero(A0-4*s.sqrt(2), 'both shared phases have the same original vector Wiener norm')
+        source, pressure = f.source(u)
+        for k in modes | set().union(*source) | set(pressure):
+            f.need(k[0] % 3 == k[1] % 4 == k[2] % 6 == 0,
+                   'all actual initial outputs stay in the original rectangular sublattice')
+            f.need(not any(k) or sum(c*c for c in k) >= 9,
+                   'each nonzero output respects the original lower frequency')
+        norms.append(str(A0))
+    initial, gap = 4*s.sqrt(2)*amplitude, 3*N
+    bkm = 2*initial/(nu*gap)
+    flux = 2*initial**3/(3*nu*gap)
+    f.zero(bkm-8*s.sqrt(2)*amplitude/(3*nu*N), 'the full-horizon BKM allowance is original')
+    f.zero(flux-256*s.sqrt(2)*amplitude**3/(9*nu*N),
+           'the absolute flux allowance has one inverse-frequency factor')
+    ratio = s.simplify((initial/(nu*gap)).subs({amplitude: 1, nu: 1, N: 8}))
+    f.need(0 < ratio < s.Rational(1, 2), 'the N=8 exact adversary is in the paid diffusion regime')
+    return {'original_vector_Wiener_norms': norms,
+            'original_sufficient_condition': '4 sqrt(2) amplitude <= (3/2) nu N',
+            'full_horizon_BKM_allowance': str(bkm),
+            'all_cutoffs_absolute_flux_allowance': str(flux),
+            'N8_nu1_amplitude1_ratio': str(ratio),
+            'scope': 'actual complete histories in a known small-Wiener regime; analytic PDE argument',
+            'OPEN': 'arbitrary amplitudes relative to nu N, changing concentration and PPC5'}
+
+
 def score_and_bank():
     N,delta,e,Z,z,h,E,T,nu,b=s.symbols('N delta e Z z h E T nu b',positive=True)
     rho=s.symbols('rho',positive=True)
@@ -352,5 +401,6 @@ if __name__=='__main__':
     result={'symbol':general_pair(),'fixed_angle':[fixed_angle_family(N) for N in [128,256]],
             'opposite_sign':opposite_sign_fixture(128),'score_and_bank':score_and_bank(),
             'inverse_cutoff_flux_test':inverse_cutoff_flux_test(),
+            'flux_history_calibration':flux_history_calibration(),
             'global_status':'arbitrary-data continuation remains OPEN'}
     print(json.dumps(result,indent=2,sort_keys=True))
