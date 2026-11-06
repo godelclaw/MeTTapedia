@@ -3634,6 +3634,21 @@ under the completed reference and exact averaged kernel; it still assumes
 flat retained fields and charges all integrated coordinates. The generated-law
 source induction and signed reserve remain open.
 
+[WilsonGeneratedRegionalJets.lean](WilsonGeneratedRegionalJets.lean) bounds
+all ordered output responses through order four of the actual final Haar
+integration by `[4*(s+1)]^length(w)` times its positive generated density.
+The preceding positive history is arbitrary; its derivatives and depth do
+not enter. Mixed and repeated links include every contact term.
+`regional_prior_response` retains any nonnegative continuous regional weight
+and prescribed positive denominator. Only the prior factor is differentiated.
+At `s=4*betaStart`, `beta>=1`, `0<betaStart<=2*beta`, its fourth response divided
+by `beta^2` costs at most `36^4*beta^2` times the undifferentiated integral.
+`absorb_response_cost` and `logarithmic_window_payment` absorb this polynomial
+cost in half of an assumed exponential bad-region price, with a support-weight
+margin and one fixed choice of `p0`. The regional mass estimate, field-dependent
+reference-normalizer/cutoff derivatives, spatial activity norm and signed
+reserve remain open.
+
 [WilsonReferenceInterfaces.lean](WilsonReferenceInterfaces.lean) controls
 selected-reference sources across a region on the complete SU(2) field
 space. Let `delta=factorDecayRate`, `D_1=pairResponseBudget 1`, and
