@@ -3546,6 +3546,19 @@ The ordered-plaquette dictionary and actual normalized expectation are
 proved explicitly. This original single-star result does not supply the
 coupled generated-prior description or connected-region normalizers.
 
+[WilsonStarBoundary.lean](WilsonStarBoundary.lean) separates conditional
+and flat-reference normalization for the fixed plaquette cutoff. For each
+`0<theta<=1`, one six-staple family has all staple chords at most `theta`
+and works for every `beta>=0`: the conditional union cutoff expectation is
+at least `1/20`, whereas its flat-reference integral is at most
+`exp(8-2*beta*theta^2/9)`. `badPair_partition_factor` retains the exact
+boundary partition ratio relating them. The proof uses pointwise staple
+separation and the true minimum of the Wilson action. The independent
+side-eight lattice diagnostic and full-Haar quadrature are computational
+evidence, not a Lean lattice-realization theorem. This excludes dropping
+boundary frustration when paying bad insertions; connected regional
+estimates retaining that cost remain open.
+
 [WilsonStarInteraction.lean](WilsonStarInteraction.lean) extracts the pair
 interaction of that same full-Haar integral. For `m>0`,
 `r=norm(sum q_i)/m`, `delta=1-r`, and
@@ -5972,6 +5985,17 @@ in `GaussianNonlinearSources`. These are charged Gaussian statements:
 constructing actual Haar activities and their normalizers, differentiating
 a changing measure, connected reconstruction and the full signed reserve
 remain open. Finite response bounds do not imply all-order localization.
+
+The `Boundary` namespace in `WilsonGaussianRegions` extends this reference
+to every principal region. It uses
+[RegionalResolvent.lean](../../ProbabilityTheory/RegionalResolvent.lean)
+for inherited inverse rows, exact mean `-H_SS^{-1} H_SSc xi`, and the complete
+square/partition shift. `response_bound` gives `C*B*exp(-eta*R)` for exterior
+data bounded by `B`, with constants before region, volume, finite depth and
+every compatible Cartan background. `thermal_response_bound` reduces this
+to `delta/beta` with a logarithmic collar; `thermal_halo_card` reuses the
+existing fourth-power lattice count. Neither estimates an actual Haar
+conditional mean nor pays the generated regional normalization.
 
 [WilsonFlatKineticBounds.lean](WilsonFlatKineticBounds.lean) calibrates the full
 three-color real row map with the complete finer Schur prior. Its zero-noise
