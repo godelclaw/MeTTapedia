@@ -111553,3 +111553,196 @@ and the payment for mutually renewing parents, remain open.
 ```sh
 python3 -O lean/navier-stokes/labs/beltrami_endpoint_calibration.py
 ```
+
+## Positive windows with derivative-order-uniform sparse-scale constants
+
+[`positive_sparseness_window.py`](positive_sparseness_window.py) checks the
+scalar constants and finite Fourier identities in the following analytic
+estimate. Its consumer is the a priori side of the higher-derivative
+sparseness hierarchy of
+[Grujić and Xu, Lemma 3.6 and Theorem 3.7](https://arxiv.org/html/1911.00974v6#S3.Thmtheorem6).
+The proof uses a positive bandlimited window with its entire exterior
+tail retained. It supplies explicit size constants uniform in derivative
+order. It does not supply the critical-scale later-time sparseness assumed
+by that paper's Theorem 3.14 or prove arbitrary-data regularity.
+
+### A positive window and all of its mass
+
+Use nondimensional coordinates fixed once. Work first on R3 with
+ordinary Lebesgue measure and Fourier convention
+`hat f(xi)=integral exp(-i x.xi) f(x) dx`. Choose
+
+```text
+0<lambda<1, 1/(1+lambda)<delta<1,
+zeta=delta(1+lambda)-1 in (0,1),
+eta=zeta/24, epsilon=zeta/8,
+b=1024/zeta^2, B=2b,
+K_b(x)=product_(j=1)^3 (b/pi)[sin(b x_j)/(b x_j)]^2.       (USW1)
+```
+
+Interpret the factors continuously at zero. This kernel is nonnegative,
+has integral one, and has Fourier support in the cube `[-B,B]^3`.
+The one-dimensional tail bound is `2/(pi b a)` outside `[-a,a]`.
+A union bound over the coordinates therefore gives
+
+```text
+integral_(|x|>eta) K_b <= 6sqrt(3)/(pi b eta)
+                         <=3zeta/32 < epsilon.
+```
+
+Let `V3=4pi/3` and set
+
+```text
+phi=(1-epsilon)^(-1) [1_(B_(1+eta)) * K_b].
+phi>=0 everywhere, phi>=1 on B_1,
+integral phi=V3(1+eta)^3/(1-epsilon) <=V3(1+zeta/2),
+||phi||2<=3, supp hat(phi) subset [-B,B]^3.                (USW2)
+```
+
+The interior floor follows by retaining the kernel mass in `B_eta`.
+For the mass comparison, the exact positive margin after multiplying
+by `1-epsilon` is
+
+```text
+(1+zeta/2)(1-zeta/8)-(1+zeta/24)^3
+ =zeta[1/4-13zeta/192-zeta^2/13824]
+ >=(2519/13824)zeta >0.
+```
+
+Young's inequality bounds the squared L2 norm by
+`V3(1+eta)^3/(1-epsilon)^2`. Using `pi<=4` and `zeta<1`, this is at
+most `(16/3)(25/24)^3(8/7)^2<9`. In particular, no compact-support
+assumption is made about phi: the entire nonnegative exterior mass
+appears in USW2.
+
+For `phi_(r,x0)(x)=phi((x-x0)/r)` and every multiindex alpha of
+length k, Plancherel gives the order-uniform Bernstein bound
+
+```text
+||D^alpha phi_(r,x0)||2 <=3 B^k r^(3/2-k).                (USW3)
+```
+
+### Sparse signed components from the original energy
+
+Let v be an L2 vector field on R3, with bounded continuous order-k
+derivatives. Write
+
+```text
+M_k=max_(|alpha|=k,i) ||D^alpha v_i||infty >0,
+E0>=||v||2 >0.
+```
+
+For every alpha, i and sign, the set
+`{x : +/-D^alpha v_i(x)>lambda M_k}` occupies at most a fraction delta
+of every radius-r ball, whenever
+
+```text
+r >= [2 E0 B^k/(zeta M_k)]^(1/(k+3/2)).                 (USW4)
+```
+
+Here is the contradiction argument, including the part of the window
+outside that ball. Put `f=+/-D^alpha v_i` and assume the fraction exceeds
+delta in `B_r(x0)`. Since `f>=-M_k` globally and phi is nonnegative,
+
+```text
+integral f phi_(r,x0)
+ > M_k[(1+lambda)delta V3 r^3-integral phi_(r,x0)]
+ >=(zeta/2)V3 M_k r^3 >=2zeta M_k r^3.
+```
+
+On the other hand, distributional integration by parts and USW3 give
+absolute value at most `3 E0 B^k r^(3/2-k)`. Under USW4 the lower
+bound is at least `4 E0 B^k r^(3/2-k)`, a contradiction. Pairing with
+the noncompact window is justified by compact smooth approximants:
+they converge to phi in L1 and in H^k, so the bounded-f and L2-v
+pairings both converge. No boundary term is discarded.
+
+The size coefficient in USW4 satisfies, for every k>=0,
+
+```text
+[2 E0/zeta]^(1/(k+3/2)) B^(k/(k+3/2))
+ <= C_velocity=max(B,[2 E0/zeta]^(2/3)).                 (USW5)
+```
+
+Indeed the left side is a weighted geometric mean of the two entries
+in the maximum. No factor depending on the number of multiindices is
+needed: the same proof applies to every component separately, using
+the common maximum M_k. The norm convention is the maximum over those
+components, rather than an unrecorded sum over derivative tensors.
+
+There is a corresponding vorticity-component estimate. Assume
+`omega=curl v` has bounded continuous order-k derivatives, and put
+`0<N_k=max_(|alpha|=k,i)||D^alpha omega_i||infty<infinity`.
+Integration by parts now uses two components of v and one more derivative
+of phi. The dual vector has L2 norm at most
+`3sqrt(2) B^(k+1) r^(1/2-k)`. Thus the same signed super-level sets
+of `D^alpha omega_i`, cut at `lambda N_k`, are delta-sparse when
+
+```text
+r >= [3 E0 B^(k+1)/(zeta N_k)]^(1/(k+5/2)),
+C_vorticity=max(B,[3 E0/zeta]^(2/3))                    (USW6)
+```
+
+is a uniform upper bound for their size coefficient. The contradiction
+has lower coefficient 6 and upper coefficient `3sqrt(2)<6`.
+For an actual smooth unforced NS prefix, the energy inequality allows
+`E0=||u0||2`, chosen from the original datum. This supplies an a priori
+spatial estimate at every available time, without future norms or resets.
+
+### The periodic normalization and the remaining dynamical obligation
+
+On the period-2pi torus, periodize the scaled window and kernel. Require
+`(1+eta)r<pi`, so the enlarged ball embeds in a fundamental cell.
+Convolution with the periodized probability kernel preserves
+nonnegativity, the interior floor, and the exact total mass in USW2
+times r^3. Since the ball's periodic indicator is at most one, the
+window is at most `(1-epsilon)^(-1)`; its L2 bound is again `3r^(3/2)`.
+Its Fourier support is the discrete cube `|n_j|<=B/r`, giving USW3
+unchanged. Consequently USW4--USW6 hold locally on the torus with E0
+the L2 norm for **ordinary cell volume**. If the velocity energy uses
+normalized volume, take `E0=(2pi)^(3/2)||u0||_(2,normalized)`.
+No local-ball conclusion is asserted when the stated radius fails
+the injectivity restriction.
+
+One exact positivity check for the periodized one-dimensional kernel
+is useful. Its Fourier multipliers are `(1-|n|/T)_+`, where `T=B/r`.
+For `N<=T<=N+1`, N>=1, these are a convex combination of the Fejér
+multipliers of orders N and N+1, with weights
+`N(N+1-T)/T` and `(N+1)(T-N)/T`. Fejér positivity follows from a
+square modulus, not from sampling the kernel. The checker verifies
+the coefficient identities and finite autocorrelation fixtures.
+
+These constants resolve an order-dependence issue on the a priori
+side; they do not close the scaling gap. With `M_k>=1`, the velocity
+radii without their size coefficients have ratio
+
+```text
+M_k^(1/(k+1)-1/(k+3/2))
+ =M_k^(1/[(k+1)(2k+3)]).
+If r_critical=M_k^(-1/(k+1)), this is r_critical^(-1/(2k+3)).
+                                                               (USW7)
+```
+
+This tends to one as k increases at a fixed critical radius, but not
+uniformly over concentration. Choosing
+`r_critical=exp(-(2k+3)^2)` makes the ratio `exp(2k+3)` diverge.
+This diagonal tests uniformity of the numerical comparison; it does
+not construct compatible derivative norms along an NS history.
+The curl version has `2k+5` in place of `2k+3`; at k=0 it retains the
+vorticity exponents 2/5 versus 1/2. In addition, the continuation
+criterion requires its own small size constants, compatible tuning
+parameters and later-time/derivative-chain hypotheses. Volume sparseness
+and one-dimensional sparseness also have different parameters; converting
+the former gives a line fraction delta^(1/3), not delta.
+
+No feature of the exact NS pressure or Lagrangian stretching was used
+beyond the energy cap. An energy-bounded averaged evolution has the
+same static estimate. The missing input is still dynamical: a justified
+critical-scale sparse slice or an original-data price for the signed
+renewal/pressure history. Neither follows by taking k to infinity here.
+The analytic Fourier and PDE arguments are self-reviewed, not Lean-
+certified or certified by the scalar checker. No novelty claim is made.
+
+```sh
+python3 -O lean/navier-stokes/labs/positive_sparseness_window.py
+```
