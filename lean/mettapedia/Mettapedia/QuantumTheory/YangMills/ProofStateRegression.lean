@@ -60,6 +60,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCurrentChartMargin
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentScore
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalBoundaryPayment
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalLocalCost
+import Mettapedia.QuantumTheory.YangMills.WilsonReferenceTruncation
 
 
 /-!
@@ -1812,3 +1813,20 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegionalLocalCost.local_ratio_actual
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegionalLocalCost.actual_local_thermal_bad_source
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegionalLocalCost.fixed_kernel_calibration
+
+-- Positive finite-path reference and exact regional normalization.
+#check Mettapedia.QuantumTheory.YangMills.WilsonReferenceTruncation.truncatedEnergy_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonReferenceTruncation.energy_tail
+#check Mettapedia.QuantumTheory.YangMills.WilsonReferenceTruncation.regional_tail_increment
+#check Mettapedia.QuantumTheory.YangMills.WilsonReferenceTruncation.truncatedEnergyTerm_depends
+#check Mettapedia.QuantumTheory.YangMills.WilsonReferenceTruncation.truncatedEnergy_gauge
+#check Mettapedia.QuantumTheory.YangMills.WilsonReferenceTruncation.card_truncatedSupport
+#check Mettapedia.QuantumTheory.YangMills.WilsonReferenceTruncation.truncatedSupport_radius
+#check Mettapedia.QuantumTheory.YangMills.WilsonReferenceTruncation.conditional_ratio_truncated
+#check Mettapedia.QuantumTheory.YangMills.WilsonReferenceTruncation.truncated_ratio_conditional
+#check Mettapedia.QuantumTheory.YangMills.WilsonReferenceTruncation.cutoff_payment
+#check Mettapedia.QuantumTheory.YangMills.WilsonReferenceTruncation.cutoff_logarithmic
+#check Mettapedia.QuantumTheory.YangMills.WilsonReferenceTruncation.conditional_ratio_cutoff
+#check Mettapedia.QuantumTheory.YangMills.WilsonReferenceTruncation.truncatedConditionalWeight_eq
+#check Mettapedia.QuantumTheory.YangMills.WilsonReferenceTruncation.conditional_ratio_common_cutoff
+#check Mettapedia.QuantumTheory.YangMills.WilsonReferenceTruncation.conditional_expectation_common_cutoff
