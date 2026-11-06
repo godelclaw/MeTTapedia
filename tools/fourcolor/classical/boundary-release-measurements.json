@@ -1,0 +1,68 @@
+{
+  "status": "kernel-checked operation and conservation law; universal supply open",
+  "modules": [
+    {
+      "module": "MettapediaFourColor.BoundaryForcedRelease",
+      "source_sha256": "ddebe57a832daed74f475f1559a4df823d2c789198ce7ecb0f29c1245ce9e93f",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.644,
+      "olean_bytes": 296576,
+      "olean_sha256": "d07be9541ecaddf39659abbadee666d4b39554730705cc2ac91f47441064bda9"
+    },
+    {
+      "module": "MettapediaFourColor.BoundaryReleaseGeometry",
+      "source_sha256": "f903c4181b257f5e06d9910609656a4cb477d0f2ba99bb9161af3f4801e092b9",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.364,
+      "olean_bytes": 91936,
+      "olean_sha256": "98992b304b093ae913a4dd3faaf9aac785041b86ff98c3ee4461ad94b24c43b6"
+    },
+    {
+      "module": "MettapediaFourColor.NativeBoundaryFlux",
+      "source_sha256": "41a628b956ccf7779bb5f2ecc9e087faed3c35478cc39de8be556ba87f9462cf",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.151,
+      "olean_bytes": 234296,
+      "olean_sha256": "505db085d57f13625ca9969e3d1653733e8367d6653b2c19fc1790cf6c464b25"
+    },
+    {
+      "module": "MettapediaFourColor.BoundaryReleaseAudit",
+      "source_sha256": "3b1b47cc4e60c799eebccc955e852669a8082f604fecd433329dc84e4bcc8495",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.458,
+      "olean_bytes": 2720,
+      "olean_sha256": "3b69385a8a2749fb83d29573bc1ac9f62585a30c7041bd462b76a0136d4062cc"
+    }
+  ],
+  "audit": {
+    "roots": 11,
+    "reachable_declarations": 9999,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "completed_four_colour_theorem": false,
+    "classical_configuration_certificates": false,
+    "discharging": false,
+    "noncolourability_assumptions": false
+  },
+  "lane_regression": {
+    "jobs": 11747,
+    "exit_code": 0,
+    "mode": "incremental cached replay; new leaf modules separately compiled fresh"
+  },
+  "proved": [
+    "Exact forced release from a joint interior field and a proper exterior three-colouring; necessary and sufficient boundary compatibility conditions.",
+    "Native independent polygon filling with joint parity cancellation and six fewer darts per removed centre.",
+    "Minimum-connector bounds for actual two-edge and three-edge boundary interactions.",
+    "Integer displacement cancellation on any selected union of native triangular faces, retaining all boundary components and repeated vertices."
+  ],
+  "open": "Geometric existence of a compatible joint interior field, exterior phase and adaptive region on every original degree-five/six sphere.",
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "rules": 32,
+    "new_certificate_removals": 0
+  }
+}
