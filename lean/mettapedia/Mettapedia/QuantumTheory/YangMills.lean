@@ -104,6 +104,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedRegionalJets
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceBoundaryLocality
 import Mettapedia.QuantumTheory.YangMills.WilsonNormalizedResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalBoundaryPayment
+import Mettapedia.QuantumTheory.YangMills.WilsonRegionalLocalCost
 import Mettapedia.QuantumTheory.YangMills.WilsonStarSource
 import Mettapedia.QuantumTheory.YangMills.WilsonStarInteraction
 import Mettapedia.QuantumTheory.YangMills.WilsonStarBoundary

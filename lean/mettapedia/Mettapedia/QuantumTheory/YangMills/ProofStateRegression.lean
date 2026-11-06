@@ -59,6 +59,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCurrentMinimumSources
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentChartMargin
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentScore
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalBoundaryPayment
+import Mettapedia.QuantumTheory.YangMills.WilsonRegionalLocalCost
 
 
 /-!
@@ -1797,3 +1798,17 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegionalBoundaryPayment.ratio_mul_conditional
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegionalBoundaryPayment.reference_ratio_eq_kernel
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegionalBoundaryPayment.completed_fixed_kernel_bad_source
+
+-- Local Wilson cost, exact remote cancellation, and explicit retained debit.
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalLocalCost.card_localFactors
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalLocalCost.card_localSupport
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalLocalCost.localCost_coercive
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalLocalCost.fixedCost_split
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalLocalCost.local_expectation_eq_actual
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalLocalCost.localWeight_collar
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalLocalCost.localPartition_lower_debit
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalLocalCost.local_thermal_bad_source
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalLocalCost.flat_local_thermal_bad_source
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalLocalCost.local_ratio_actual
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalLocalCost.actual_local_thermal_bad_source
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalLocalCost.fixed_kernel_calibration
