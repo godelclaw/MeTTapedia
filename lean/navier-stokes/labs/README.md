@@ -109505,3 +109505,303 @@ analytic, not newly Lean-certified. No arbitrary-data PPC5 price is supplied.
 ```sh
 python3 -O lean/navier-stokes/labs/record_force_history.py
 ```
+
+
+## Internal realization: angular momentum and the cost of a shrinking pair
+
+[`torque_parent_cost.py`](torque_parent_cost.py) checks the finite identities
+in the following analytic whole-space argument. An unforced fluid cannot
+have the one-sign shrinking swirl below as its exact global angular mean:
+that would change its total angular momentum. An opposite-swirl pair removes
+this obstruction, but any realization must carry a quantitative local torque
+flux through nonaxisymmetric parents. The resulting necessary dissipation
+cost is integrable. It does not exclude an arbitrarily large finite original
+reserve, and no unforced realization of the pair is constructed.
+
+### Global angular momentum applies to the actual mean
+
+Let u be an actual smooth finite-energy unforced NS solution on R3, nu>0,
+on every compact subinterval of [0,1). Let v=P_ang u be its physical vector
+angular average about the fixed z axis, and w=u-v. The averaging rotates
+both the vector and its argument. Suppose the prescribed v is rapidly
+decaying, uniformly on each compact time interval. Set X(x)=(-x2,x1,0).
+Then
+
+```text
+L(v(t))=int_R3 X.v(t) is constant.                         (TPC1)
+```
+
+No angular moment or decay beyond finite energy is assumed for w. To prove
+TPC1, use psi_R=eta(|x|/R)X in the actual weak equation, with a radial compact
+cutoff eta equal to one near zero. Its divergence is zero. Actual pressure
+therefore cancels, the antisymmetric interior gradient of X contracts to
+zero against u tensor u, and the remaining nonlinear error is bounded by
+C int_(R<|x|<2R)|u|^2. Its time integral tends to zero by finite energy.
+The angular invariance of psi_R replaces u by v in its linear and viscous
+pairings. The latter vanish as R tends to infinity by v's rapid decay.
+This proves distributional constancy and hence TPC1. It is a statement
+about an exact GLOBAL mean, not a local core embedded in another mean.
+The unbounded rotation generator is not a periodic torus test.
+
+### Use analytic tails instead of a compact positive-viscosity mean
+
+Take a compact smooth stationary Euler template with positive swirl and
+nonzero angular moment L_U, as supplied by
+[Gavrilov](https://arxiv.org/abs/1810.08020) with a nonnegative pressure cutoff.
+For a pair, translate two copies to disjoint neighborhoods of the same axis
+at different heights, and subtract their velocities:
+
+```text
+U=Uplus-Uminus, P=Pplus+Pminus, L(U)=0.
+```
+
+Disjoint supports make this an exact stationary Euler pair. An exact compact
+mean at positive time would already fail
+[spatial analyticity](https://doi.org/10.1006/jfan.1997.3167) of unforced
+viscous flow. Instead define a spatially analytic target, retaining all
+overlap between its heat tails. For delta=1-t and fixed eps0>0, put
+
+```text
+ell=delta^(-4/9), eps(t)=eps0 delta^(2/9), W(t)=exp(eps(t)Delta)U,
+e(eps)=||exp(eps Delta)U||2^2,
+z(eps)=||grad exp(eps Delta)U||2^2, c(t)=z(eps(t))/e(eps(t)),
+Emean(t)=e(eps0) exp[-2nu int_0^t ell(s)^2 c(s) ds],
+D(t)=sqrt(Emean(t)/e(eps(t))), m(t)=D(t)ell(t)^(3/2),
+v(t,x)=m(t)W(t,ell(t)x).                                  (TPC2)
+```
+
+All coefficients are specified by the original template. In particular,
+the full e(eps) is not replaced by twice a single-copy energy. Heat
+injectivity gives e(eps0)>0, and c<=C0=z(0)/e(eps0). Consequently
+
+```text
+D'/D=-c(t)(nu ell^2-eps'), D(0)=1,
+0<Dmin=sqrt(e(eps0)/e(0)) exp(-9nu C0)<=D<=1,
+(||v||2^2)'=-2nu||grad v||2^2.
+```
+
+The solenoidal controller f=v_t-nu Delta v-N(v), with
+N(v)=-Pi[(v.grad)v], makes this an actual smooth preterminal forced NS
+solution with its canonical pressure and int v.f=0 at every time.
+Its force is singular at t=1; no terminal force regularity class from
+another forced-blowup theorem is asserted.
+
+The stationary Euler residual N(W) is retained. Smooth heat Taylor
+expansion and N(U)=0 give ||N(W)||infinity<=C eps, using fixed high
+Sobolev norms of U. Thus ||N(v)||infinity<=C delta^(-14/9). Its ENTIRE
+heat response divided by m(t) is O(delta^(1/9)), since its unnormalized
+time integral is O(delta^(-5/9)). Therefore
+
+```text
+Y_f=v-exp(nu t Delta)v(0)-int_0^t exp(nu(t-s)Delta)N(v(s))ds
+```
+
+still has a nonzero record-normalized limit. Indeed ||W||infinity tends
+to ||U||infinity=1. At late running velocity records use the actual length
+r=1/||v(t)||infinity and a scaled peak point. Then r is asymptotic to 1/m,
+the rescaled v tends locally to a nonzero constant, and the rescaled f
+and curl f tend to zero. The scale factors r ell=O(delta^(2/9)) and
+r^2/delta=O(delta^(1/3)) also give convergence of every fixed number of
+derivatives. Analytic tails therefore preserve RFH's retained-history
+example without deleting its nonlinear residual. This remains a forced
+example, not an unforced singularity.
+
+For the single positive-swirl template, heat preserves L_U exactly, so
+L(v)=D delta^(10/9)L_U strictly decreases. TPC1 excludes even this analytic
+target as the exact global mean of any unforced finite-energy u. For the
+opposite pair, L(v)=0, so this particular exclusion no longer applies.
+
+### The exact local torque law retains every exterior contribution
+
+Choose a compact smooth axisymmetric chi in the template coordinates,
+equal to one near the raw upper support and zero near the raw lower support.
+Require its derivative support B to have positive distance from both raw
+supports. Put psi(t,x)=chi(ell(t)x)X(x). This is solenoidal. Every actual
+unforced realization of TPC2 must satisfy
+
+```text
+J=int v.psi,
+J'=Bmean+int (X.w) w.grad[chi(ell x)],
+Bmean=int v.psi_t+nu int v.Delta psi+int v tensor v:grad psi. (TPC3)
+```
+
+The mixed v,w terms vanish under the actual angular average; the w,w
+covariance is retained jointly. Pressure cancels against this same test.
+The mean is NOT set to zero on B/ell: moving-cutoff work, diffusion and
+mean advection in Bmean all remain. Parents may extend throughout the
+exterior; no compact support is assumed for w.
+
+Gaussian heat-kernel localization from the separated raw supports gives,
+for fixed template constants a,C>0,
+
+```text
+Lchi(W)=L_U+O(eps^(-3)exp(-a/eps)),
+partial_eps Lchi(W)=O(eps^(-3)exp(-a/eps)),
+Lchi(W)=int chi(y) X(y).W(y)dy.
+```
+
+For the derivative, integration by parts moves Delta onto chi X, supported
+on B. The ordinary Gaussian kernel bounds the separated supports there.
+The first estimate also uses preservation of the full single-copy angular
+moment and Gaussian decay outside its neighborhood. On B, the derivatives
+of W through order two are bounded by a fixed polynomial in 1/eps times
+exp(-a/eps), after decreasing a. These estimates include the unbounded
+linear factor X in the tail moment.
+
+Since J=D delta^(10/9)Lchi(W), its principal derivative is
+
+```text
+-D L_U[(10/9)delta^(1/9)
+       +c(t)(nu ell^2-eps')delta^(10/9)].
+```
+
+Every error in J'-Bmean has a bound C delta^(-4)exp(-a0 delta^(-2/9));
+the power four is a coarse bound on all displayed terms. There is one
+late threshold delta_* fixed by U, chi, eps0 and nu, before any hypothetical
+realization, for which the error is at most
+(5/9)Dmin L_U delta^(1/9). For an explicit sufficient choice, set
+x=delta^(-2/9); the relative error is C x^(37/2)exp(-a0 x), and
+exp(a0 x)>=(a0 x)^20/20! gives an algebraic threshold. Hence, with
+eta=(5/9)Dmin L_U>0, every such realization has
+
+```text
+|int (X.w) w.grad[chi(ell x)]|>=eta delta^(1/9),
+int_(B/ell)|w|^2>=eta delta^(1/9)/Cchi,
+Cchi=sup_y |X(y)||grad chi(y)|.                           (TPC4)
+```
+
+The lever arm X scales inversely to the cutoff gradient, so Cchi has no
+hidden ell factor. The torque flux has a fixed sign out of the upper core.
+
+### The necessary baseline cost is finite
+
+Let V_B be the finite volume of B and S the fixed R3 Sobolev constant
+||w||6<=S||grad w||2. Holder and Sobolev localization give
+
+```text
+int_(B/ell)|w|^2<=V_B^(2/3)ell^(-2)S^2||grad w||2^2,
+||grad w||2^2>=k delta^(-7/9),
+k=eta/(Cchi S^2 V_B^(2/3))>0.                             (TPC5)
+```
+
+This is a necessary cost for actual parents, not a support restriction.
+Angular averaging is orthogonal in both L2 and gradient energy. Subtract
+TPC2's mean energy balance from the actual unforced energy balance:
+
+```text
+Ew=||w||2^2, Ew'=-2nu||grad w||2^2,
+Ew(0)=||u0-P_ang u0||2^2.
+```
+
+For t_*=1-delta_* and any t_*<S0<1, the single original bank must pay
+
+```text
+Ew(t_*)-Ew(S0)
+ >=9nu k[delta_*^(2/9)-(1-S0)^(2/9)].                    (TPC6)
+```
+
+This excludes original banks smaller than the necessary price. The price
+is FINITE even as S0 tends to one. It does not exclude every finite bank.
+A further delta^(-2/9) dissipation gain, equivalent to delta^(-1/9) in
+carrier frequency relative to the baseline, would reach the nonintegrable
+delta^(-1) endpoint. No such additional gain has been established.
+
+### The required asymmetry lies outside the robust-CIV branch
+
+The transition volume is V_B delta^(4/3), so TPC4 also forces
+
+```text
+||w||infinity on B/ell >=sqrt(eta/(Cchi V_B))delta^(-11/18),
+sqrt(delta)||w||infinity>=c delta^(-1/9).                 (TPC7)
+```
+
+In viscosity-one units, take delta_n tending to zero and
+r_n=2R_B delta_n^(4/9), with B contained in the ball of radius R_B.
+The selected points lie strictly inside B_(r_n) and the selected times
+inside (-r_n^2,0), since delta_n/r_n^2 tends to zero. Smoothness gives
+positive-measure neighborhoods of the large values. Thus the exact
+weighted robust-CIV angular defect E(r_n) cannot tend to zero: its velocity
+term alone diverges. This does not contradict the conditional robust-CIV
+theorem or verify its other anisotropic hypotheses. It identifies the
+persistent-asymmetry branch for this hypothetical realization, while TPC6
+pays only an integrable baseline.
+
+### A frozen bulk phase need not mix
+
+[Baldi, Theorem 1.1](https://arxiv.org/abs/2302.02982v1) supplies angle-action
+coordinates for the Gavrilov flow, with
+
+```text
+sigma'=Omega1(I)=omega(K(I))K'(I),
+beta'=Omega2(I)=h(I)Omega1(I), I'=0,
+h(I)=sqrt(I)R(I)>0, K'>0.
+```
+
+Here omega is the free smooth pressure cutoff. Physical rotation shifts
+beta; the coordinate map is independent of beta except for that rotation.
+On a smaller compact action annulus choose
+omega(K(I))=C/[h(I)K'(I)] and smoothly cut it off outside. Then Omega2=C,
+while Omega1=C/h still varies. For a smooth amplitude supported inside
+that annulus and a nonzero integer N, the single-valued scalar
+
+```text
+a(I)exp(iN(beta-Ct))
+```
+
+is transported by the frozen Euler drift with no growth of its spatial
+gradient. Thus not every nonaxisymmetric bulk phase must shear. This is a
+scalar transport statement, not an evolving solenoidal NS parent.
+
+For the actual shrinking analytic target, write y=ell x and
+S'(t)=m(t)ell(t). Even its local phase has the exact additional defect
+
+```text
+(partial_t+v.grad)[N beta(ell x)-NC S(t)]
+ =N(ell'/ell)y.grad beta+Nm ell(W-U).grad beta.            (TPC8)
+```
+
+The dilation coefficient relative to m ell is
+4delta^(1/9)/(9D), but its unsigned time integral diverges logarithmically.
+The analytic-profile correction is O(m ell eps) on the fixed annulus and
+is also retained. Neither expression supplies a signed trajectory bound
+without controlling the trajectory and possible cancellations. Vector
+amplitudes, pressure, viscosity and nonlinear regeneration remain essential.
+The frozen example refutes a universal frozen-phase mixing shortcut; it
+does not refute the proposed extra gain for actual coupled parents.
+
+The exact Gaussian fixtures independently test local transfer on actual
+unforced initial NS tangents. With phi=exp(-|x|^2/2), let
+
+```text
+v0=X phi,
+Tc=curl[(x1^2-x2^2)phi e3],
+Pc=curl curl[(x1^2-x2^2)x3 phi e3], wplus/minus=8(Tc+/-Pc).
+```
+
+These are Schwartz solenoidal data, P_ang w=0. After division of integrals
+by pi^(3/2), both parent energies are 720 and gradient energies 4296,
+but the torque flux against psi=X phi^2 is respectively -12sqrt(2) and
++12sqrt(2). The full actual NS weak rates are
+-40nu sqrt(6)/81 minus or plus 12sqrt(2), of opposite signs at nu=1 and
+nu=2/7. Canonical pressure cancels against the verified solenoidal test;
+all transport and viscosity terms remain. These are genuine local unforced
+histories from two different data, not parents realizing TPC2.
+
+TPC1--TPC8 are analytic arguments with exact finite fixtures, self-reviewed
+but not independently reviewed or newly Lean-certified. Actual internal
+realization requires BOTH coupled equations
+
+```text
+v_t-nu Delta v=N(v)-Pi P_ang[(w.grad)w],
+w_t-nu Delta w
+ =-Pi[(v.grad)w+(w.grad)v+(I-P_ang)((w.grad)w)].
+```
+
+A prescribed positive stress or scalar phase is insufficient. The remaining
+question is whether these exact dynamics force a nonintegrable extra cost,
+or permit repeated regeneration at finite original cost. No arbitrary-data
+continuation allowance follows from this calculation.
+
+```sh
+python3 -O lean/navier-stokes/labs/torque_parent_cost.py
+```
