@@ -3649,6 +3649,25 @@ margin and one fixed choice of `p0`. The regional mass estimate, field-dependent
 reference-normalizer/cutoff derivatives, spatial activity norm and signed
 reserve remain open.
 
+[WilsonReferenceBoundaryLocality.lean](WilsonReferenceBoundaryLocality.lean)
+compares regional energy increments of the complete integer-path reference,
+including winding terms, for exteriors agreeing within radius `R` of `S`.
+With `eta=factorDecayRate/1024` and
+`C=128*wilsonReserve*exp(2*eta)+6*exp(factorDecayRate/8)*pairResponseBudget 1+windingSupportBudget 0`,
+the rectangular increment is at most `4*C*exp(-eta*R)*card(S)`.
+Constants precede volume, reference depth and arbitrary group fields.
+
+For `R>=12`, the actual normalized kernel contributes zero to that increment.
+`conditionalWeight_eq` retains the complete reference times this kernel, for
+all retained fields and real kernel parameters. The normalized regional Haar
+ratio is at most `exp(4*beta*C*exp(-eta*R)*card(S))` for `beta>=0`.
+`conditional_collar_expectation` replaces the remote exterior by identity
+with cost at most `exp(card(S))` at the explicit logarithmic buffer.
+`card_conditionalBuffer` bounds its size by an explicit constant times
+`card(S)*(1+log(beta))^4` for `beta>=1`. The local exterior is unchanged.
+The actual-generated-prior comparison, local collar payment and signed
+reserve are still obligations; the reference is not a proved generated law.
+
 [WilsonReferenceInterfaces.lean](WilsonReferenceInterfaces.lean) controls
 selected-reference sources across a region on the complete SU(2) field
 space. Let `delta=factorDecayRate`, `D_1=pairResponseBudget 1`, and
