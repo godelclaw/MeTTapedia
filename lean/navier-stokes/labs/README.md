@@ -105011,6 +105011,165 @@ No complete family payment or arbitrary-data regularity is asserted.
 python3 lean/navier-stokes/labs/passive_parent_coupling.py
 ```
 
+## Resolved signed work and the full quartic pressure bill
+
+[`coarse_pressure_history.py`](coarse_pressure_history.py) distinguishes
+payment for resolved kinetic work from payment for the quartic pressure
+production needed by PPC5. It retains the full nonlinear stress and its
+pressure. The fixed-resolution payment is valid at every finite amplitude;
+it supplies no estimate uniform as the resolution tends to zero.
+
+[Yu, arXiv:2606.25322v1](https://arxiv.org/abs/2606.25322v1), Theorem 4.1
+and Lemma 4.15, derive a signed-work budget on a finite chain with one
+common spatial filter. Negative work, localization costs and unresolved
+motion remain explicit. Theorem 5.1 assumes a separate observability
+implication; Remark 4.2 retains the limiting obligations. We reuse that
+distinction rather than interpret the paper as a regularity theorem.
+
+### The exact stress and pressure needed at quartic order
+
+For an actual smooth unforced NS solution u, put
+
+```text
+U=H_sigma u, P=H_sigma p_u,
+tau=H_sigma(u tensor u)-U tensor U,
+p_U=T(U tensor U), pi_tau=T(tau), T=(-Delta)^(-1)div div.
+P=p_U+pi_tau, tau>=0.                                (CPH1)
+```
+
+Here H_sigma is the heat filter, with sigma its smoothing parameter,
+independent of the physical viscosity and time. This is a convenient
+positive filter for our calculation, not the compactly supported filter
+specified in Yu's theorem. On the torus all canonical pressures use
+mean zero. Every product output, including the stress mean, is retained.
+For a differentiable positive sigma(t), the complete equation is
+
+```text
+U_t+(U.grad)U+grad P=(nu+sigma')Delta U-div tau.         (CPH2)
+```
+
+Let e=|U|^2 and D4(U)=4int e|grad U|^2+2int|grad e|^2.
+Integration over space gives
+
+```text
+d/dt int e^2+(nu+sigma')D4(U)
+ =4int P U.grad e+4int tau:grad(e U)
+ =G4(U)+W_tau,
+G4(U)=4int p_U U.grad e,
+W_tau=4int pi_tau U.grad e+4int tau:grad(e U).          (CPH3)
+```
+
+Thus replacing the full filtered pressure P by p_U drops a genuine
+pressure contribution. Also,
+
+```text
+tau:grad(e U)=e tau:grad U+(tau U).grad e.             (CPH4)
+```
+
+The second term is not obtained by merely weighting the resolved kinetic
+flux -tau:grad U. In one exact rational fixture its contribution, including
+the factor 4, is -3123/524288, while the covariance-pressure contribution
+is -1/131072. Neither has an asserted sign on arbitrary flows. These are
+two parts of the same physical hidden source, not independent forces.
+
+The checker compares CPH2 with filtering the FULL NS tangent and checks
+the pointwise localized energy equation, both forms of CPH3, and CPH4.
+A second Fourier/Poisson engine verifies the complete observed tangent
+and filtered pressure. The finite calculations use sigma=log(2); the
+heat multiplier is then rational at every integer frequency.
+
+### What the original energy really pays
+
+For fixed sigma>0 on R3, define the combined resolved kinetic work
+
+```text
+g_sigma=-tau:grad U+div(P U).
+```
+
+With E0=||u0||2^2, heat-kernel bounds and the actual energy inequality give
+
+```text
+||tau||1<=E0, ||grad U||infinity<=C sigma^(-5/4) E0^(1/2),
+||U||2<=E0^(1/2), ||grad P||2<=C sigma^(-5/4) E0,
+int_0^S ||g_sigma||1 dt<=C S sigma^(-5/4) E0^(3/2).    (CPH5)
+```
+
+For the pressure estimate apply the gradient of the filtered canonical
+pressure operator to u tensor u in L1. Its convolution kernel has L2
+norm at most C sigma^(-5/4). No pressure tail is discarded and no
+future derivative norm is assumed. Positivity of tau follows from the
+positive heat kernel; its integrated trace is E-||U||2^2. Thus CPH5 is
+an original-data payment on every available smooth prefix, with a fixed
+resolution. It also pays bounded tests of either sign at that resolution.
+
+### An actual-history test prevents the stronger inference
+
+Reuse the compact, divergence-free positive-viscosity datum from
+[joint growth localization](#localized-growth-of-velocity-and-enstrophy-at-cubic-order).
+Fix that datum and a short actual NS interval [0,T] on which
+G4(u)-nu D4(u)>0. Such an interval follows from the already established
+strict initial inequality and smooth local existence. For lambda>=1 set
+
+```text
+u_lambda(t,x)=lambda u(lambda^2 t,lambda x).
+E_lambda(0)=lambda^(-1)E0,
+int_0^(T/lambda^2) [G4(u_lambda)-nu D4(u_lambda)]dt
+ =lambda int_0^T [G4(u)-nu D4(u)]dt.                  (CPH6)
+```
+
+These are actual whole-space unforced histories at the SAME positive
+viscosity. Their integrated positive quartic bill grows like lambda.
+At any fixed sigma, CPH5 bounds their entire absolute resolved work by
+C sigma^(-5/4) T E0^(3/2) lambda^(-7/2). Hence no universal comparison
+of this quartic bill with the original kinetic energy plus fixed-filter
+work can hold. This is a counterfamily to that comparison, not to Yu's
+theorem: the missing motion belongs to its unresolved alternative.
+
+Tracking the physical scale does not remove the distinction. For the
+static choice sigma_lambda=sigma/lambda^2, the integrated resolved kinetic
+work scales as lambda^(-1), whereas CPH6 scales as lambda. A bound for
+one quantity is not a price for the other without the additional weights
+and their physical evolution. Similarly, the geometric weights r_k/r_0
+in the published finite-chain theorem cannot simply be removed to count
+critical events; their sum can remain finite over infinitely many scales.
+This last summability observation is algebraic, not a constructed infinite
+NS cascade.
+
+The full original higher norms change under CPH6. Allowances depending on
+them remain possible. The reference is a prepared full-velocity burst;
+it is not a reached high-record state of Z=u-Pi H and does not refute
+PPC5 or arbitrary-data regularity.
+
+### Restoring hidden stock and changing the observation scale
+
+The nonnegative Jensen gap
+J_sigma=||u||4^4-||H_sigma u||4^4 restores the unresolved quartic amount.
+For a static filter its exact derivative retains
+G4(u)-G4(U)-W_tau and the difference of the two diffusion costs.
+The resolved moment alone is bounded by C sigma^(-3/2) E0^2, so a uniform
+bound for J_sigma would indeed control the full velocity L4 norm. Its
+nonnegativity is not a payment: on the reused periodic positive-growth
+seed at nu=1, J_sigma is positive and initially increases while the
+resolved quartic moment decreases. Actual local NS preserves those
+strict signs for a short interval.
+
+Changing sigma incurs the sigma' term in CPH2--CPH3. For the exact
+unforced shear u=A exp(-nu t)sin(y)e1 with p=0, choose
+sigma(t)=sigma0-2nu t>0. Then U=A exp(-sigma0+nu t)sin(y)e1:
+the observed energy increases although the actual fluid's energy falls.
+The negative effective coefficient nu+sigma'=-nu describes this changing
+observation, not a physical force or negative viscosity in the fluid.
+
+The analytic PDE arguments, kernel estimates and history transfer are not
+new Lean certificates. The algebraic checks supply no new power gain,
+original-data quartic reserve, or control of the unresolved signed history.
+The next necessary estimate remains PPC5 or a quantitative geometric
+input such as PSJ9; neither is established by the resolved-work payment.
+
+```sh
+python3 -O lean/navier-stokes/labs/coarse_pressure_history.py
+```
+
 ## Pressure-speed geometry and the remaining half derivative
 
 [`pressure_speed_jacobian.py`](pressure_speed_jacobian.py) tests a
