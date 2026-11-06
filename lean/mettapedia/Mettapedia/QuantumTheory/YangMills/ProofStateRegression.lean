@@ -1,3 +1,4 @@
+import Mettapedia.QuantumTheory.YangMills.WilsonRegionalNormalization
 import Mettapedia.QuantumTheory.YangMills.WilsonAveragedPairActivity
 import Mettapedia.QuantumTheory.YangMills.WilsonKineticLocalization
 import Mettapedia.QuantumTheory.YangMills.WilsonStarBoundary
@@ -1723,3 +1724,18 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonAveragedPairActivity.sourced_partition
 #check Mettapedia.QuantumTheory.YangMills.WilsonAveragedPairActivity.thermal_bad_integral
 #check Mettapedia.QuantumTheory.YangMills.WilsonAveragedPairActivity.badCutoff_integral
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonKineticWinding.integerEnergy_eq_completed
+#check Mettapedia.QuantumTheory.YangMills.WilsonKineticWinding.integerEnergy_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonKineticWinding.integerEnergy_upper
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalNormalization.logZ_norm_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalNormalization.cost_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalNormalization.cost_upper_flat
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalNormalization.regionPartition_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalNormalization.regional_bad_source
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalNormalization.completed_regional_bad_source
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalNormalization.fieldWeight_eq_kernel
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalNormalization.normalized_fieldWeight_eq_kernel
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalNormalization.wilson_field_source
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalNormalization.completed_field_source
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalNormalization.short_field_source
