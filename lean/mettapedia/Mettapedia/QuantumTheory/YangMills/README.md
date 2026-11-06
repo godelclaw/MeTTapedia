@@ -3668,6 +3668,32 @@ with cost at most `exp(card(S))` at the explicit logarithmic buffer.
 The actual-generated-prior comparison, local collar payment and signed
 reserve are still obligations; the reference is not a proved generated law.
 
+[WilsonReferenceTruncation.lean](WilsonReferenceTruncation.lean) truncates
+integer Fourier rows before squaring, preserving a continuous gauge-invariant
+positive energy and the Wilson reserve. The original ordered connectors
+retain every winding. For the coordinate cube of radius `N`, each positive
+term has support radius `4*N+4` and cardinality at most
+`4+(2*N+1)^4*(4*N+4)`.
+
+With `eta=factorDecayRate/16` and
+`C=48*integerResponseOrder(1)*coefficientBudget^2*exp(3*factorDecayRate/16)`,
+`regional_tail_increment` bounds the change of the exact full-minus-truncated
+energy between fields agreeing off `S` by `C*exp(-eta*N)*card(S)`.
+Constants precede volume, reference index and arbitrary group fields.
+The global tail can be extensive; only its regional increment is bounded.
+
+`conditional_ratio_truncated` and `truncated_ratio_conditional` compare the
+two exactly normalized Haar laws containing the same implementing averaged
+kernel, with cost `exp(beta*C*exp(-eta*N)*card(S))` for `beta>=0`.
+At `N=ceil(log(1+C*beta)/eta)`, the cost is at most `exp(card(S))`.
+`conditional_ratio_common_cutoff` and
+`conditional_expectation_common_cutoff` retain an arbitrary identical
+positive continuous factor in both laws and compare the same nonnegative
+continuous insertion. Thus a generated interaction need not be discarded;
+no bound or preservation theorem for that interaction is supplied.
+Local partition payment, overlapping-region allocation, retained debits,
+fine-boundary/cutoff responses and the signed reserve remain open.
+
 [WilsonRegionalBoundaryPayment.lean](WilsonRegionalBoundaryPayment.lean)
 prices the physical bad-cell mask with an arbitrary rooted exterior and a
 flat retained field, including nontrivial flat holonomy. Let
@@ -3723,8 +3749,9 @@ comparable-coupling window.
 
 The nonflat retained debit is unpaid and may exceed the kinetic reserve.
 Entropy counts all integrated roots; overlapping boundary witness costs
-must be allocated compatibly. The complete integer-path reference and
-later generated priors still require local comparisons. These are not
+must be allocated compatibly. The complete integer-path reference tail now
+has the normalized truncation comparison above; its local cost and later
+generated priors still require estimates. These are not
 uniform small conditional bad probabilities at arbitrary boundaries, and
 no spatial activity summability or signed reserve is concluded.
 
