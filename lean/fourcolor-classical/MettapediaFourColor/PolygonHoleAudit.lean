@@ -5,6 +5,10 @@ import MettapediaFourColor.IcosahedralPolygonSupply
 import MettapediaFourColor.CylinderAffinePolygonSupply
 import MettapediaFourColor.RegionPolygonSelection
 import MettapediaFourColor.DefectTreeSupply
+import MettapediaFourColor.JunctionArmEdges
+import MettapediaFourColor.TriangularStripPhaseObstruction
+import MettapediaFourColor.DefectRegionGeometry
+import MettapediaFourColor.ConnectedRegionObstruction
 import Lean.Util.CollectAxioms
 
 open Lean Elab Command
@@ -80,8 +84,37 @@ run_cmd do
     ``FourColor.TerminalTreeSupply.supplied,
     ``FourColor.TerminalTreeSupply.branching_bound,
     ``FourColor.TerminalTreeSupply.Supplied.branches_le,
-    ``FourColor.DefectTreeSupply.supplied]
-  let forbidden := [`sorryAx, `Lean.ofReduceBool, `FourColor.Bulk, `FourColor.Present, `FourColor.Configurations,
+    ``FourColor.DefectTreeSupply.supplied,
+    ``FourColor.TriangularColourFlux.triangle,
+    ``FourColor.TriangularStripFlux.of_ambient,
+    ``FourColor.TriangularStripFlux.rectangle,
+    ``FourColor.PeriodicTriangularStrip.colouring,
+    ``FourColor.TriangularStripPhaseObstruction.no_join,
+    ``FourColor.PackedColourChecker.proper_sound,
+    ``FourColor.PackedColourChecker.agrees_sound,
+    ``FourColor.JunctionStripPatterns.valid,
+    ``FourColor.JunctionStripPatterns.rails,
+    ``FourColor.JunctionFiveChecked.checked,
+    ``FourColor.JunctionFive.point_injective,
+    ``FourColor.JunctionFive.edge_sound,
+    ``FourColor.JunctionFive.edge_complete,
+    ``FourColor.JunctionFive.joint_repair,
+    ``FourColor.JunctionArms.phase_alignment,
+    ``FourColor.JunctionArms.pattern_rails,
+    ``FourColor.JunctionArmGraph.colouring,
+    ``FourColor.JunctionArmGraph.vertex_count,
+    ``FourColor.JunctionArmGraph.coordinate_injective,
+    ``FourColor.JunctionArmGraph.coordinate_iff,
+    ``FourColor.MinimalTerminalRegion.erase_disconnects,
+    ``FourColor.MinimalTerminalRegion.separates_terminals,
+    ``FourColor.MinimalTerminalRegion.walk_shortcut_budget,
+    ``FourColor.MinimalTerminalRegion.connector_distance_bound,
+    ``FourColor.MinimalTerminalRegion.collision_bound,
+    ``FourColor.DefectRegionGeometry.supplied,
+    ``FourColor.ConnectedRegionObstruction.no_extension,
+    ``FourColor.ConnectedRegionObstruction.excludes_cancellation]
+  let forbidden := [`sorryAx, `Lean.ofReduceBool, `FourColor.Bulk,
+    `FourColor.Present, `FourColor.Configurations,
     `FourColor.theConfig, `FourColor.theRedpart, `FourColor.Discharge,
     `FourColor.fourColorTheorem, `FourColor.ClassicalAssembly,
     `FourColor.CompositionalComplete, `FourColor.TriangleChainComplete,
@@ -110,4 +143,5 @@ run_cmd do
       unless allowed.contains axiomName do
         throwError m!"Unexpected axiom in {root}: {axiomName}"
     logInfo m!"Audited {root}"
-  logInfo m!"Structural polygon filling and joint reconstruction: {roots.length} roots; {all.toList.length} declarations."
+  logInfo m!"Structural polygon filling and joint reconstruction: \
+    {roots.length} roots; {all.toList.length} declarations."

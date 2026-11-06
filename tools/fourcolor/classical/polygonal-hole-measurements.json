@@ -1,6 +1,6 @@
 {
-  "scope": "Structural joint polygon filling, original cylinder supply, affine geodesic supply and a preserved-exterior obstruction",
-  "status": "Lean constructive operation and cylinder supplier; universal original-map parity selection remains open",
+  "scope": "Native joint polygonal programs, supplied original-map families, exact forest obstruction, connected-region geometry and a joint grid junction with arbitrary arm lengths",
+  "status": "Supplied family milestones proved; universal original degree-five/six supply and general planar coverage remain open",
   "baseline": {
     "coverage_entries": 633,
     "retained_original_certificates": 473,
@@ -9,8 +9,8 @@
   },
   "audit": {
     "module": "MettapediaFourColor.PolygonHoleAudit",
-    "roots": 70,
-    "reachable_declarations": 15165,
+    "roots": 98,
+    "reachable_declarations": 16421,
     "allowed_axioms": [
       "propext",
       "Classical.choice",
@@ -25,7 +25,7 @@
     ]
   },
   "constructive_coverage": {
-    "single_operation": "Every simple native vertex link of degree at least five supplies an ear program; its actual polygon filling preserves spherical geometry and all retained original edges",
+    "single_operation": "Every simple native vertex link of degree at least five supplies a legal ear-removal/fan-filling program; actual flips and terminal filling preserve spherical geometry and every retained original adjacency",
     "joint_operation": "Any finite independent family of such centres admits sequential native fillings, one shared reconstruction and exact six-times-centre-count dart decrease",
     "parity_selection": "The joint cancellation equation is an explicit open supply obligation, not proved by the generic operation",
     "unbounded_consumer": "Every six-column capped cylinder of arbitrary height: two central-triangle hexagon fillings, twelve fewer darts, complete reconstruction",
@@ -38,7 +38,12 @@
     "normal_form": "On simple degree-five/six spheres, unrestricted successful joint polygon selection is equivalent to four-colourability. The converse takes an existing colouring; it does not establish universal geometric supply.",
     "affine_scope": "The concrete consumers derive their coarse colourings from prior geometric operations. The general affine theorem explicitly assumes a coarse colouring. It gives no restriction of fine colours to an arbitrary uncoloured coarse input.",
     "exterior_preservation": "Saturation and joint hole selection retain every prescribed exterior colour when the supplied four-colouring uses its fourth colour only inside the selected region.",
-    "defect_tree": "Every simple spherical degree-five/six triangulation supplies a tree of original graph edges containing all twelve degree-five vertices, with at most ten branching vertices. No strip-width, separation or colour-extension assertion follows from this bound alone."
+    "defect_tree": "Every simple spherical degree-five/six triangulation supplies a tree of original graph edges containing all twelve degree-five vertices, with at most ten branching vertices. No strip-width, separation or colour-extension assertion follows from this bound alone.",
+    "representation_scope": "The formal theorem quantifies over explicit ear programs. A separate completeness theorem for an abstract polygon-triangulation representation is not claimed.",
+    "minimum_region": "A smallest connected induced region containing the twelve defects is supplied. Every retained degree-six vertex separates two defects. Any replaceable connector is bounded by actual ambient distance between its retained connected shores.",
+    "junction": "Every admitted incoming state and exterior palette context has one complete proper field on the actual 97-vertex induced triangular-grid patch; both outgoing states share that field.",
+    "arbitrary_arms": "Three independently arbitrary arm lengths give an actual induced triangular-grid graph with 97+7*sum(lengths) vertices and a complete shared colouring. Coordinates are injective and every physical grid edge is accounted for.",
+    "junction_scope": "This proves the constructed grid-patch family, not universal spherical occurrence, arbitrary tree assemblies, crowded-defect extension or a classification of all strip colourings."
   },
   "finite_checks": {
     "replay": "check_polygonal_hole_geometry.py",
@@ -52,73 +57,560 @@
     ],
     "not_refuted": "Different forests, wider jointly chosen regions, or unrestricted independent centres",
     "physical_obstruction": "polygonal-exterior-obstruction.json; native sphere and exact triangle occurrences checked in Python; universal propagation/exclusion principle proved in Lean",
-    "affine_replay": "check_affine_polygon_supply.py; affine-polygon-replay.json: exact original-edge reconstruction on the saved 42-, 92- and 252-vertex inputs; 10, 23 and 63 holes, respectively"
+    "affine_replay": "check_affine_polygon_supply.py; affine-polygon-replay.json: exact original-edge reconstruction on the saved 42-, 92- and 252-vertex inputs; 10, 23 and 63 holes, respectively",
+    "connected_support_obstruction": {
+      "replay": "check_connected_region_obstruction.py",
+      "witness": "connected-region-obstruction-witness.json",
+      "receipt": "connected-region-obstruction-replay.json",
+      "input_vertices": 252,
+      "allowed_vertices": 56,
+      "exterior_vertices": 196,
+      "allowed_connected": true,
+      "all_odd_vertices_inside": true,
+      "exterior_three_colourable": true,
+      "forced_adjacent_fourth_colour_vertices": [
+        4,
+        6
+      ],
+      "scope": "Connectedness alone does not guarantee extension. This chosen region is not asserted to have minimum cardinality; wider regions and other selections remain open.",
+      "lean_principle": "ConnectedRegionObstruction.no_extension and excludes_cancellation; the physical sphere and paths are independently program-checked"
+    }
   },
   "attribution": {
     "Eulerian_colouring": "Existing constructive Eulerian-sphere development, with Golovina\u2013Yaglom attribution as described by Tsai and West",
-    "classical_fallback": "Robertson\u2013Sanders\u2013Seymour\u2013Thomas, Gonthier\u2013Werner and Chris Emery"
+    "classical_fallback": "Robertson\u2013Sanders\u2013Seymour\u2013Thomas, Gonthier\u2013Werner and Chris Emery",
+    "integer_flux": "Dvorak, Moore, Seifrtova and Samal, arXiv:2312.13061, Theorem 7 local identity; the strip obstruction is checked from this finite identity and telescoping"
   },
   "remaining": [
-    "Universal independent centre/filling supply on original degree-five/six spheres",
-    "A geometric mechanism retaining exterior three-colour compatibility across distinct forest paths",
-    "Higher-degree geometric supply and the general planar endpoint"
+    "Universal geometric supply on original five/six spheres",
+    "Native formalization of the connected-exterior topology and three-colouring argument",
+    "Compatible filling through crowded defects, turns and corridor encounters, with proved occurrence",
+    "Higher-degree supply and the general planar endpoint"
   ],
   "validation": {
-    "fresh_modules": 46,
+    "fresh_modules": 64,
     "all_exit_codes_zero": true,
     "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
     "source_sha256": {
-      "MettapediaFourColor.PermutationCycleTransfer": "9792ca435999109ae87a5241e4cb40a578f5964192e7e4d5def2a2ab5691fa8c",
-      "MettapediaFourColor.TriangularFlipChart": "500aa646950a2a2f0a9a8cd6ecb195568f00e5c6f4ace5125413ced8f9fad8f0",
-      "MettapediaFourColor.TriangularFlipRotation": "e508cba1cf42be627ecfabf1417abab7d14de064197b7c8ef64bbba895caf0dd",
-      "MettapediaFourColor.TriangularFlipNative": "6d1080ecf26e48722cfe829ce82fedee04c610d0f3c4afd7ead7d27b41a6655c",
-      "MettapediaFourColor.TriangularFlipGeometry": "c239f874191c14fafcc56a852d70dd4e842ff812dab60ef4931128ba672cd204",
-      "MettapediaFourColor.TriangularFlipEar": "4dbbc48caa913b3b7ad27f3d027fdcb54bd09c81a7990a7098e0bd0f7576bbc5",
-      "MettapediaFourColor.PolygonHolePeeling": "8102e2409ba08feb379836d02122524b6edb1d50a9d8e7895c4795395d8624ca",
-      "MettapediaFourColor.PolygonHoleFilling": "0881611bc2d8c7f51248c66359b9ed4de90d9a1c5a6305db0b57aa014921ea8a",
-      "MettapediaFourColor.TriangularFlipSeparation": "54602cff024de4e16d4c7feb9e43396b5cf206ba2925136a8e50f5c04926c2cf",
-      "MettapediaFourColor.PolygonHoleSeparation": "ba9d55e99abb392170411421163a24e48b98bba8776a3ad4524aa819ed5ed0e0",
-      "MettapediaFourColor.TriangularFlipRim": "8a99b79a98d6a8b26dd5f9996bd4105ea251d33484a344ed32ed8c1dc8384c8b",
-      "MettapediaFourColor.PolygonHoleBatchProgram": "3b9d39a7c95051d4ba8570a6e4912b25d3ef1e661e5acb665ca2acf62c46c007",
-      "MettapediaFourColor.PolygonHoleBatchBoundary": "afc975e4c91ce759ba86fc8fb976ad94c00c7bd67dcc8580da0a72ad6345826b",
-      "MettapediaFourColor.PolygonHoleBatchOutput": "57dae3ef3e9eea992d2372b8586cd9782ea56c665eb3208dbfd1f09add641f9d",
-      "MettapediaFourColor.PolygonHoleBatchWitness": "a022b9d90e98638fad90b1924cfb0c3dc12073c207a2a722991f76adace720f1",
-      "MettapediaFourColor.HexagonTriangleFilling": "67e98fc6f245dcf1d1323003e3eccd8fdd41b29511dc0f656c1920f343c46f9e",
-      "MettapediaFourColor.HexagonTriangleBatch": "516b18b0c072721a0da5a067209de7c5ab2181ab2209058d603e2768171f3bbc",
-      "MettapediaFourColor.CylinderPolygonReduction": "f38a0969bef17966025624fc6a727774cfab2e0e5b80a18ec04228a3a2cd6365",
-      "MettapediaFourColor.PolygonHoleAudit": "0e19da6ed09a07f99c5fd742f14c9f716f95eed0df5b9c510f4dcfd3908570ff",
-      "MettapediaFourColor.CylinderTransportSites": "d94b37d44b046542b732a436fad5555dcfbbee82c562568facba03a60bc9b804",
-      "MettapediaFourColor.FiveCylinderGeometry": "ace32c43c7fd9c0753aab71d1b81fbb5dc36298942a081dc26ae7b2679c4d17d",
-      "MettapediaFourColor.FiveCylinderTransport": "30b728451bcee5e04e4d5e3fb6973881466eae7cbd983f15b2118a3fe06747ca",
-      "MettapediaFourColor.FiveCylinderSeparation": "311525313c5bf978ca6e468bd9500051ce6dd8c50444126b7770399c9dd51fc3",
-      "MettapediaFourColor.FiveCylinderCancellation": "d43c76f04aed58c35bea1d7cd1f04904820f67955169ecb0837330365bc6bc3c",
-      "MettapediaFourColor.FiveCylinderReduction": "bdbfbbd8e0c68061867fd904e337bbc2d93b7cb85bf963219ca9b6c68daedc07",
-      "MettapediaFourColor.TriangleColourPropagation": "121c1ba7762d1538a7e499e0ff0c1be2549a42c006705d903db34a3fcacb8b1c",
+      "MettapediaFourColor.AffinePolygonSupply": "75fdef3401f8012f74c43c6f8971e618c30e8e141619a0a1b1180b279c93ffad",
       "MettapediaFourColor.AffineRefinementColouring": "193f5643737f66d1b9147bc502de956ef975921a1b58550d9da8e568dcd1e0fb",
-      "MettapediaFourColor.NativeAffineColouring": "673483e248fd0df40f52ff701b373a684df59d72a56832523cc8b8368261ce90",
-      "MettapediaFourColor.ThreeColourEvenDegrees": "e194f722ef4805f375e000b32476cc46dc8ba11667c26660e47e839ad67028fd",
+      "MettapediaFourColor.ColouredHexagonFilling": "1e3c1964bacdd56c207efe95961b85a90646907305e4d19b2e9817b44b594fd6",
+      "MettapediaFourColor.ColouredHoleBatch": "b6fdbcf31e115d79d8926c54013c9241d6b410179950664ec55231c74e673f60",
       "MettapediaFourColor.ColouredHoleBoundary": "fea1bbd32426c17b5d81251f4ceb202fac4bd93c65097e6fe64fc5f2b887a2d5",
       "MettapediaFourColor.ColouredPentagonFilling": "6b897923f1cebc1152c020562811e85f675de5963dd7b762c03f8007358f7eb7",
-      "MettapediaFourColor.ColouredHexagonFilling": "1e3c1964bacdd56c207efe95961b85a90646907305e4d19b2e9817b44b594fd6",
-      "MettapediaFourColor.SaturatedFourthColouring": "d163d6db3ca7e1ba7e1ffecf2dee3c5f37892b30c6f2f251b3dd37e658894c57",
-      "MettapediaFourColor.ColouredHoleBatch": "b6fdbcf31e115d79d8926c54013c9241d6b410179950664ec55231c74e673f60",
-      "MettapediaFourColor.PolygonColourNormalForm": "86d8fe93e671af52d27f331a6276a7cce8e523c5c43266ec46418b9cdbd366ba",
-      "MettapediaFourColor.RefinementVertexCases": "b6f4fcc0524b8604adff7627ecd1503fae01c4d9633db71cfd8dd6546934ec9a",
-      "MettapediaFourColor.RefinementInteriorStars": "7e25ec8fb04efca19c656462767869a2049ee048dbb4d4e33befbbfd4fc1deac",
-      "MettapediaFourColor.RefinementCornerStars": "ecec8daa73df3e835b3c2a5a96fd609c5a5157fbcf5f2ef0bae7aaeca84c3ef9",
-      "MettapediaFourColor.NativeRefinementSimplicity": "94ef0889b2f5070b65cf294096285ea2273e9844a5b2f585c2bfbc7272212f20",
-      "MettapediaFourColor.AffinePolygonSupply": "75fdef3401f8012f74c43c6f8971e618c30e8e141619a0a1b1180b279c93ffad",
-      "MettapediaFourColor.RefinementBoundaryGrowth": "b9a53e6adf4aecb7874e2d156eac451ca5173d283736e2bf252045aa2838fe19",
-      "MettapediaFourColor.IcosahedralPolygonSupply": "077429aaee82f6cbb56ebb47497dd9a66419def604b5bb074fe7a809b07928f8",
+      "MettapediaFourColor.ConnectedRegionObstruction": "11c26dae43789ffe11e1cb055cb4a94dbcac943a06ec92700d622398dd70a2eb",
       "MettapediaFourColor.CylinderAffinePolygonSupply": "8b15f35678b2457598d9a3de79819ab5f507fa997e3c47568b8da594577c40c4",
+      "MettapediaFourColor.CylinderPolygonReduction": "f38a0969bef17966025624fc6a727774cfab2e0e5b80a18ec04228a3a2cd6365",
+      "MettapediaFourColor.CylinderTransportSites": "d94b37d44b046542b732a436fad5555dcfbbee82c562568facba03a60bc9b804",
+      "MettapediaFourColor.DefectRegionGeometry": "42d6c4225ba168bae1f2c4c62cf41020f3916319d0795d698cfe118f9ae32daa",
+      "MettapediaFourColor.DefectTreeSupply": "c2e2acf3f96c06ef69b50fe13b2b5a1ef6fb697ea5c59556c6b3c67a1202320f",
+      "MettapediaFourColor.FiveCylinderCancellation": "d43c76f04aed58c35bea1d7cd1f04904820f67955169ecb0837330365bc6bc3c",
+      "MettapediaFourColor.FiveCylinderGeometry": "ace32c43c7fd9c0753aab71d1b81fbb5dc36298942a081dc26ae7b2679c4d17d",
+      "MettapediaFourColor.FiveCylinderReduction": "bdbfbbd8e0c68061867fd904e337bbc2d93b7cb85bf963219ca9b6c68daedc07",
+      "MettapediaFourColor.FiveCylinderSeparation": "311525313c5bf978ca6e468bd9500051ce6dd8c50444126b7770399c9dd51fc3",
+      "MettapediaFourColor.FiveCylinderTransport": "30b728451bcee5e04e4d5e3fb6973881466eae7cbd983f15b2118a3fe06747ca",
+      "MettapediaFourColor.HexagonTriangleBatch": "516b18b0c072721a0da5a067209de7c5ab2181ab2209058d603e2768171f3bbc",
+      "MettapediaFourColor.HexagonTriangleFilling": "67e98fc6f245dcf1d1323003e3eccd8fdd41b29511dc0f656c1920f343c46f9e",
+      "MettapediaFourColor.IcosahedralPolygonSupply": "077429aaee82f6cbb56ebb47497dd9a66419def604b5bb074fe7a809b07928f8",
+      "MettapediaFourColor.JunctionArmEdges": "e0363ff1eb1f4965170c1ee9a39e29e1858fe87376666ed96ceaba17780a74c7",
+      "MettapediaFourColor.JunctionArmGeometry": "c89223a942ee2cce606249b5f35f78c9ce1267bb4ebd672674f5095cdd331bdf",
+      "MettapediaFourColor.JunctionArmGraph": "fe9c8fee21b7ba1c2e2f51e42d02f4833cda525009cbec3015590f4267cfa64c",
+      "MettapediaFourColor.JunctionArms": "6f1cbf13482c5c4b9954fc83580f627d98fc621cb64cdcebc90783e26b7cc5f1",
+      "MettapediaFourColor.JunctionFiveChecked": "4f374e68027703aa64e143b7b51b7dbb31164d0ebf06815dced622af0e6effc2",
+      "MettapediaFourColor.JunctionFiveChecker": "8a781d99f0d72f3ab4541044f7c571992c4c79cd879b4c0ae45b042e0d4c52c2",
+      "MettapediaFourColor.JunctionFiveData": "645f54590cf1b8108a718d125349e38683d25949091e8460e51dcfc887f920c3",
+      "MettapediaFourColor.JunctionFiveGeometry": "14664dc6f5d6dce5872e36ce38a08ef0141883ff984a48ef72ad08c412df776c",
+      "MettapediaFourColor.JunctionFiveRepair": "e66b46483cb6d949f6611c6874b25f9882c209f08298633ab9f27c18595c4cd0",
+      "MettapediaFourColor.JunctionStripPatterns": "d2f94b418fc44c751f81c7e81d273d37b749693d4c2e603d29a07d7f45be0d16",
+      "MettapediaFourColor.MinimalTerminalRegion": "4b8972ff2d558fe57126deba60a152c3383cb6ace3c1aecb05b61c0119cb0dca",
+      "MettapediaFourColor.NativeAffineColouring": "673483e248fd0df40f52ff701b373a684df59d72a56832523cc8b8368261ce90",
+      "MettapediaFourColor.NativeRefinementSimplicity": "94ef0889b2f5070b65cf294096285ea2273e9844a5b2f585c2bfbc7272212f20",
+      "MettapediaFourColor.PackedColourChecker": "326ee4a0c49fc704303f3a0a78e9a5023f8948cfe683695c97462723484e34fa",
+      "MettapediaFourColor.PeriodicTriangularStrip": "d0c6559780608bf0650b6cddfc51a67be726f4d4ad606e550c08575ff98c1ba1",
+      "MettapediaFourColor.PermutationCycleTransfer": "9792ca435999109ae87a5241e4cb40a578f5964192e7e4d5def2a2ab5691fa8c",
+      "MettapediaFourColor.PolygonColourNormalForm": "86d8fe93e671af52d27f331a6276a7cce8e523c5c43266ec46418b9cdbd366ba",
+      "MettapediaFourColor.PolygonHoleAudit": "fd94469632543283e3460297b8f162f8a115457f374a9bc8ecf607c3c8133db2",
+      "MettapediaFourColor.PolygonHoleBatchBoundary": "afc975e4c91ce759ba86fc8fb976ad94c00c7bd67dcc8580da0a72ad6345826b",
+      "MettapediaFourColor.PolygonHoleBatchOutput": "57dae3ef3e9eea992d2372b8586cd9782ea56c665eb3208dbfd1f09add641f9d",
+      "MettapediaFourColor.PolygonHoleBatchProgram": "3b9d39a7c95051d4ba8570a6e4912b25d3ef1e661e5acb665ca2acf62c46c007",
+      "MettapediaFourColor.PolygonHoleBatchWitness": "a022b9d90e98638fad90b1924cfb0c3dc12073c207a2a722991f76adace720f1",
+      "MettapediaFourColor.PolygonHoleFilling": "0881611bc2d8c7f51248c66359b9ed4de90d9a1c5a6305db0b57aa014921ea8a",
+      "MettapediaFourColor.PolygonHolePeeling": "8102e2409ba08feb379836d02122524b6edb1d50a9d8e7895c4795395d8624ca",
+      "MettapediaFourColor.PolygonHoleSeparation": "ba9d55e99abb392170411421163a24e48b98bba8776a3ad4524aa819ed5ed0e0",
+      "MettapediaFourColor.RefinementBoundaryGrowth": "b9a53e6adf4aecb7874e2d156eac451ca5173d283736e2bf252045aa2838fe19",
+      "MettapediaFourColor.RefinementCornerStars": "ecec8daa73df3e835b3c2a5a96fd609c5a5157fbcf5f2ef0bae7aaeca84c3ef9",
+      "MettapediaFourColor.RefinementInteriorStars": "7e25ec8fb04efca19c656462767869a2049ee048dbb4d4e33befbbfd4fc1deac",
+      "MettapediaFourColor.RefinementVertexCases": "b6f4fcc0524b8604adff7627ecd1503fae01c4d9633db71cfd8dd6546934ec9a",
       "MettapediaFourColor.RegionPolygonSelection": "f467c49730d88282e4884e2f7e0c00582ef89e4316240d0585f4f25d9047e655",
-      "MettapediaFourColor.TerminalTreeSupply": "3ca130782e5fecb585ea423842115cf138e5c2a2bd9c38c999eb32d3ce12c428",
-      "MettapediaFourColor.DefectTreeSupply": "c2e2acf3f96c06ef69b50fe13b2b5a1ef6fb697ea5c59556c6b3c67a1202320f"
+      "MettapediaFourColor.SaturatedFourthColouring": "d163d6db3ca7e1ba7e1ffecf2dee3c5f37892b30c6f2f251b3dd37e658894c57",
+      "MettapediaFourColor.TerminalTreeSupply": "63b7be6748b5c4b6e02087ddb45c81b766919725dd7a12376b7628b44dcaec1a",
+      "MettapediaFourColor.ThreeColourEvenDegrees": "e194f722ef4805f375e000b32476cc46dc8ba11667c26660e47e839ad67028fd",
+      "MettapediaFourColor.TriangleColourPropagation": "121c1ba7762d1538a7e499e0ff0c1be2549a42c006705d903db34a3fcacb8b1c",
+      "MettapediaFourColor.TriangularColourFlux": "0f79c2bbaa155923ab9fc208e91ab1e1a5471c592fe91ddb1ba8e5d05ca44100",
+      "MettapediaFourColor.TriangularFlipChart": "500aa646950a2a2f0a9a8cd6ecb195568f00e5c6f4ace5125413ced8f9fad8f0",
+      "MettapediaFourColor.TriangularFlipEar": "4dbbc48caa913b3b7ad27f3d027fdcb54bd09c81a7990a7098e0bd0f7576bbc5",
+      "MettapediaFourColor.TriangularFlipGeometry": "c239f874191c14fafcc56a852d70dd4e842ff812dab60ef4931128ba672cd204",
+      "MettapediaFourColor.TriangularFlipNative": "6d1080ecf26e48722cfe829ce82fedee04c610d0f3c4afd7ead7d27b41a6655c",
+      "MettapediaFourColor.TriangularFlipRim": "8a99b79a98d6a8b26dd5f9996bd4105ea251d33484a344ed32ed8c1dc8384c8b",
+      "MettapediaFourColor.TriangularFlipRotation": "e508cba1cf42be627ecfabf1417abab7d14de064197b7c8ef64bbba895caf0dd",
+      "MettapediaFourColor.TriangularFlipSeparation": "54602cff024de4e16d4c7feb9e43396b5cf206ba2925136a8e50f5c04926c2cf",
+      "MettapediaFourColor.TriangularStripFlux": "3f09ecf1e526dff597a56913d241d23880b39d045681c90beaf5e520b27b05ef",
+      "MettapediaFourColor.TriangularStripPhaseObstruction": "958b5bf042d67eccdbe856d26159f3b34ba6cafcd8322901edf3a982774ec9b1"
     },
     "existing_lane_regression": {
       "jobs": 11747,
       "exit_code": 0,
-      "scope": "Existing lane gate; the new leaf modules were independently replayed"
-    }
+      "scope": "Existing lane gate with cached unchanged imports; new leaf modules replayed independently"
+    },
+    "fresh_replays": [
+      {
+        "module": "MettapediaFourColor.AffinePolygonSupply",
+        "source_sha256": "75fdef3401f8012f74c43c6f8971e618c30e8e141619a0a1b1180b279c93ffad",
+        "exit_code": 0,
+        "provenance": "Prior committed receipt: fresh checked source unchanged"
+      },
+      {
+        "module": "MettapediaFourColor.AffineRefinementColouring",
+        "source_sha256": "193f5643737f66d1b9147bc502de956ef975921a1b58550d9da8e568dcd1e0fb",
+        "exit_code": 0,
+        "provenance": "Prior committed receipt: fresh checked source unchanged"
+      },
+      {
+        "module": "MettapediaFourColor.ColouredHexagonFilling",
+        "source_sha256": "1e3c1964bacdd56c207efe95961b85a90646907305e4d19b2e9817b44b594fd6",
+        "exit_code": 0,
+        "provenance": "Prior committed receipt: fresh checked source unchanged"
+      },
+      {
+        "module": "MettapediaFourColor.ColouredHoleBatch",
+        "source_sha256": "b6fdbcf31e115d79d8926c54013c9241d6b410179950664ec55231c74e673f60",
+        "exit_code": 0,
+        "provenance": "Prior committed receipt: fresh checked source unchanged"
+      },
+      {
+        "module": "MettapediaFourColor.ColouredHoleBoundary",
+        "source_sha256": "fea1bbd32426c17b5d81251f4ceb202fac4bd93c65097e6fe64fc5f2b887a2d5",
+        "exit_code": 0,
+        "provenance": "Prior committed receipt: fresh checked source unchanged"
+      },
+      {
+        "module": "MettapediaFourColor.ColouredPentagonFilling",
+        "source_sha256": "6b897923f1cebc1152c020562811e85f675de5963dd7b762c03f8007358f7eb7",
+        "exit_code": 0,
+        "provenance": "Prior committed receipt: fresh checked source unchanged"
+      },
+      {
+        "module": "MettapediaFourColor.ConnectedRegionObstruction",
+        "source_sha256": "11c26dae43789ffe11e1cb055cb4a94dbcac943a06ec92700d622398dd70a2eb",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.891,
+        "olean_bytes": 270088
+      },
+      {
+        "module": "MettapediaFourColor.CylinderAffinePolygonSupply",
+        "source_sha256": "8b15f35678b2457598d9a3de79819ab5f507fa997e3c47568b8da594577c40c4",
+        "exit_code": 0,
+        "provenance": "Prior committed receipt: fresh checked source unchanged"
+      },
+      {
+        "module": "MettapediaFourColor.CylinderPolygonReduction",
+        "source_sha256": "f38a0969bef17966025624fc6a727774cfab2e0e5b80a18ec04228a3a2cd6365",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.052,
+        "olean_bytes": 701352
+      },
+      {
+        "module": "MettapediaFourColor.CylinderTransportSites",
+        "source_sha256": "d94b37d44b046542b732a436fad5555dcfbbee82c562568facba03a60bc9b804",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.69,
+        "olean_bytes": 502024
+      },
+      {
+        "module": "MettapediaFourColor.DefectRegionGeometry",
+        "source_sha256": "42d6c4225ba168bae1f2c4c62cf41020f3916319d0795d698cfe118f9ae32daa",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.565,
+        "olean_bytes": 241112
+      },
+      {
+        "module": "MettapediaFourColor.DefectTreeSupply",
+        "source_sha256": "c2e2acf3f96c06ef69b50fe13b2b5a1ef6fb697ea5c59556c6b3c67a1202320f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.185,
+        "olean_bytes": 76208
+      },
+      {
+        "module": "MettapediaFourColor.FiveCylinderCancellation",
+        "source_sha256": "d43c76f04aed58c35bea1d7cd1f04904820f67955169ecb0837330365bc6bc3c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.755,
+        "olean_bytes": 1148008
+      },
+      {
+        "module": "MettapediaFourColor.FiveCylinderGeometry",
+        "source_sha256": "ace32c43c7fd9c0753aab71d1b81fbb5dc36298942a081dc26ae7b2679c4d17d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.743,
+        "olean_bytes": 844304
+      },
+      {
+        "module": "MettapediaFourColor.FiveCylinderReduction",
+        "source_sha256": "bdbfbbd8e0c68061867fd904e337bbc2d93b7cb85bf963219ca9b6c68daedc07",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.864,
+        "olean_bytes": 182200
+      },
+      {
+        "module": "MettapediaFourColor.FiveCylinderSeparation",
+        "source_sha256": "311525313c5bf978ca6e468bd9500051ce6dd8c50444126b7770399c9dd51fc3",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.974,
+        "olean_bytes": 388048
+      },
+      {
+        "module": "MettapediaFourColor.FiveCylinderTransport",
+        "source_sha256": "30b728451bcee5e04e4d5e3fb6973881466eae7cbd983f15b2118a3fe06747ca",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.823,
+        "olean_bytes": 472376
+      },
+      {
+        "module": "MettapediaFourColor.HexagonTriangleBatch",
+        "source_sha256": "516b18b0c072721a0da5a067209de7c5ab2181ab2209058d603e2768171f3bbc",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.692,
+        "olean_bytes": 181336
+      },
+      {
+        "module": "MettapediaFourColor.HexagonTriangleFilling",
+        "source_sha256": "67e98fc6f245dcf1d1323003e3eccd8fdd41b29511dc0f656c1920f343c46f9e",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.893,
+        "olean_bytes": 658096
+      },
+      {
+        "module": "MettapediaFourColor.IcosahedralPolygonSupply",
+        "source_sha256": "077429aaee82f6cbb56ebb47497dd9a66419def604b5bb074fe7a809b07928f8",
+        "exit_code": 0,
+        "provenance": "Prior committed receipt: fresh checked source unchanged"
+      },
+      {
+        "module": "MettapediaFourColor.JunctionArmEdges",
+        "source_sha256": "e0363ff1eb1f4965170c1ee9a39e29e1858fe87376666ed96ceaba17780a74c7",
+        "exit_code": 0,
+        "frontend_wall_seconds": 11.309,
+        "olean_bytes": 2134680
+      },
+      {
+        "module": "MettapediaFourColor.JunctionArmGeometry",
+        "source_sha256": "c89223a942ee2cce606249b5f35f78c9ce1267bb4ebd672674f5095cdd331bdf",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.029,
+        "olean_bytes": 1310064
+      },
+      {
+        "module": "MettapediaFourColor.JunctionArmGraph",
+        "source_sha256": "fe9c8fee21b7ba1c2e2f51e42d02f4833cda525009cbec3015590f4267cfa64c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.955,
+        "olean_bytes": 243080
+      },
+      {
+        "module": "MettapediaFourColor.JunctionArms",
+        "source_sha256": "6f1cbf13482c5c4b9954fc83580f627d98fc621cb64cdcebc90783e26b7cc5f1",
+        "exit_code": 0,
+        "frontend_wall_seconds": 15.592,
+        "olean_bytes": 208472
+      },
+      {
+        "module": "MettapediaFourColor.JunctionFiveChecked",
+        "source_sha256": "4f374e68027703aa64e143b7b51b7dbb31164d0ebf06815dced622af0e6effc2",
+        "exit_code": 0,
+        "frontend_wall_seconds": 16.719,
+        "olean_bytes": 15760
+      },
+      {
+        "module": "MettapediaFourColor.JunctionFiveChecker",
+        "source_sha256": "8a781d99f0d72f3ab4541044f7c571992c4c79cd879b4c0ae45b042e0d4c52c2",
+        "exit_code": 0,
+        "frontend_wall_seconds": 18.315,
+        "olean_bytes": 227128
+      },
+      {
+        "module": "MettapediaFourColor.JunctionFiveData",
+        "source_sha256": "645f54590cf1b8108a718d125349e38683d25949091e8460e51dcfc887f920c3",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.738,
+        "olean_bytes": 1221368
+      },
+      {
+        "module": "MettapediaFourColor.JunctionFiveGeometry",
+        "source_sha256": "14664dc6f5d6dce5872e36ce38a08ef0141883ff984a48ef72ad08c412df776c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 24.691,
+        "olean_bytes": 113928
+      },
+      {
+        "module": "MettapediaFourColor.JunctionFiveRepair",
+        "source_sha256": "e66b46483cb6d949f6611c6874b25f9882c209f08298633ab9f27c18595c4cd0",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.396,
+        "olean_bytes": 141024
+      },
+      {
+        "module": "MettapediaFourColor.JunctionStripPatterns",
+        "source_sha256": "d2f94b418fc44c751f81c7e81d273d37b749693d4c2e603d29a07d7f45be0d16",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.727,
+        "olean_bytes": 186984
+      },
+      {
+        "module": "MettapediaFourColor.MinimalTerminalRegion",
+        "source_sha256": "4b8972ff2d558fe57126deba60a152c3383cb6ace3c1aecb05b61c0119cb0dca",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.482,
+        "olean_bytes": 327584
+      },
+      {
+        "module": "MettapediaFourColor.NativeAffineColouring",
+        "source_sha256": "673483e248fd0df40f52ff701b373a684df59d72a56832523cc8b8368261ce90",
+        "exit_code": 0,
+        "provenance": "Prior committed receipt: fresh checked source unchanged"
+      },
+      {
+        "module": "MettapediaFourColor.NativeRefinementSimplicity",
+        "source_sha256": "94ef0889b2f5070b65cf294096285ea2273e9844a5b2f585c2bfbc7272212f20",
+        "exit_code": 0,
+        "provenance": "Prior committed receipt: fresh checked source unchanged"
+      },
+      {
+        "module": "MettapediaFourColor.PackedColourChecker",
+        "source_sha256": "326ee4a0c49fc704303f3a0a78e9a5023f8948cfe683695c97462723484e34fa",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.393,
+        "olean_bytes": 189496
+      },
+      {
+        "module": "MettapediaFourColor.PeriodicTriangularStrip",
+        "source_sha256": "d0c6559780608bf0650b6cddfc51a67be726f4d4ad606e550c08575ff98c1ba1",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.266,
+        "olean_bytes": 144288
+      },
+      {
+        "module": "MettapediaFourColor.PermutationCycleTransfer",
+        "source_sha256": "9792ca435999109ae87a5241e4cb40a578f5964192e7e4d5def2a2ab5691fa8c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 2.449,
+        "olean_bytes": 277504
+      },
+      {
+        "module": "MettapediaFourColor.PolygonColourNormalForm",
+        "source_sha256": "86d8fe93e671af52d27f331a6276a7cce8e523c5c43266ec46418b9cdbd366ba",
+        "exit_code": 0,
+        "provenance": "Prior committed receipt: fresh checked source unchanged"
+      },
+      {
+        "module": "MettapediaFourColor.PolygonHoleAudit",
+        "source_sha256": "fd94469632543283e3460297b8f162f8a115457f374a9bc8ecf607c3c8133db2",
+        "exit_code": 0,
+        "frontend_wall_seconds": 28.611,
+        "olean_bytes": 3848
+      },
+      {
+        "module": "MettapediaFourColor.PolygonHoleBatchBoundary",
+        "source_sha256": "afc975e4c91ce759ba86fc8fb976ad94c00c7bd67dcc8580da0a72ad6345826b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.6,
+        "olean_bytes": 168680
+      },
+      {
+        "module": "MettapediaFourColor.PolygonHoleBatchOutput",
+        "source_sha256": "57dae3ef3e9eea992d2372b8586cd9782ea56c665eb3208dbfd1f09add641f9d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.07,
+        "olean_bytes": 822824
+      },
+      {
+        "module": "MettapediaFourColor.PolygonHoleBatchProgram",
+        "source_sha256": "3b9d39a7c95051d4ba8570a6e4912b25d3ef1e661e5acb665ca2acf62c46c007",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.722,
+        "olean_bytes": 826840
+      },
+      {
+        "module": "MettapediaFourColor.PolygonHoleBatchWitness",
+        "source_sha256": "a022b9d90e98638fad90b1924cfb0c3dc12073c207a2a722991f76adace720f1",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.63,
+        "olean_bytes": 143032
+      },
+      {
+        "module": "MettapediaFourColor.PolygonHoleFilling",
+        "source_sha256": "0881611bc2d8c7f51248c66359b9ed4de90d9a1c5a6305db0b57aa014921ea8a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.09,
+        "olean_bytes": 938064
+      },
+      {
+        "module": "MettapediaFourColor.PolygonHolePeeling",
+        "source_sha256": "8102e2409ba08feb379836d02122524b6edb1d50a9d8e7895c4795395d8624ca",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.04,
+        "olean_bytes": 696856
+      },
+      {
+        "module": "MettapediaFourColor.PolygonHoleSeparation",
+        "source_sha256": "ba9d55e99abb392170411421163a24e48b98bba8776a3ad4524aa819ed5ed0e0",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.653,
+        "olean_bytes": 251192
+      },
+      {
+        "module": "MettapediaFourColor.RefinementBoundaryGrowth",
+        "source_sha256": "b9a53e6adf4aecb7874e2d156eac451ca5173d283736e2bf252045aa2838fe19",
+        "exit_code": 0,
+        "provenance": "Prior committed receipt: fresh checked source unchanged"
+      },
+      {
+        "module": "MettapediaFourColor.RefinementCornerStars",
+        "source_sha256": "ecec8daa73df3e835b3c2a5a96fd609c5a5157fbcf5f2ef0bae7aaeca84c3ef9",
+        "exit_code": 0,
+        "provenance": "Prior committed receipt: fresh checked source unchanged"
+      },
+      {
+        "module": "MettapediaFourColor.RefinementInteriorStars",
+        "source_sha256": "7e25ec8fb04efca19c656462767869a2049ee048dbb4d4e33befbbfd4fc1deac",
+        "exit_code": 0,
+        "provenance": "Prior committed receipt: fresh checked source unchanged"
+      },
+      {
+        "module": "MettapediaFourColor.RefinementVertexCases",
+        "source_sha256": "b6f4fcc0524b8604adff7627ecd1503fae01c4d9633db71cfd8dd6546934ec9a",
+        "exit_code": 0,
+        "provenance": "Prior committed receipt: fresh checked source unchanged"
+      },
+      {
+        "module": "MettapediaFourColor.RegionPolygonSelection",
+        "source_sha256": "f467c49730d88282e4884e2f7e0c00582ef89e4316240d0585f4f25d9047e655",
+        "exit_code": 0,
+        "provenance": "Prior committed receipt: fresh checked source unchanged"
+      },
+      {
+        "module": "MettapediaFourColor.SaturatedFourthColouring",
+        "source_sha256": "d163d6db3ca7e1ba7e1ffecf2dee3c5f37892b30c6f2f251b3dd37e658894c57",
+        "exit_code": 0,
+        "provenance": "Prior committed receipt: fresh checked source unchanged"
+      },
+      {
+        "module": "MettapediaFourColor.TerminalTreeSupply",
+        "source_sha256": "63b7be6748b5c4b6e02087ddb45c81b766919725dd7a12376b7628b44dcaec1a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.18,
+        "olean_bytes": 366488
+      },
+      {
+        "module": "MettapediaFourColor.ThreeColourEvenDegrees",
+        "source_sha256": "e194f722ef4805f375e000b32476cc46dc8ba11667c26660e47e839ad67028fd",
+        "exit_code": 0,
+        "provenance": "Prior committed receipt: fresh checked source unchanged"
+      },
+      {
+        "module": "MettapediaFourColor.TriangleColourPropagation",
+        "source_sha256": "121c1ba7762d1538a7e499e0ff0c1be2549a42c006705d903db34a3fcacb8b1c",
+        "exit_code": 0,
+        "provenance": "Prior committed receipt: fresh checked source unchanged"
+      },
+      {
+        "module": "MettapediaFourColor.TriangularColourFlux",
+        "source_sha256": "0f79c2bbaa155923ab9fc208e91ab1e1a5471c592fe91ddb1ba8e5d05ca44100",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.54,
+        "olean_bytes": 192872
+      },
+      {
+        "module": "MettapediaFourColor.TriangularFlipChart",
+        "source_sha256": "500aa646950a2a2f0a9a8cd6ecb195568f00e5c6f4ace5125413ced8f9fad8f0",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.651,
+        "olean_bytes": 513080
+      },
+      {
+        "module": "MettapediaFourColor.TriangularFlipEar",
+        "source_sha256": "4dbbc48caa913b3b7ad27f3d027fdcb54bd09c81a7990a7098e0bd0f7576bbc5",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.196,
+        "olean_bytes": 335192
+      },
+      {
+        "module": "MettapediaFourColor.TriangularFlipGeometry",
+        "source_sha256": "c239f874191c14fafcc56a852d70dd4e842ff812dab60ef4931128ba672cd204",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.634,
+        "olean_bytes": 320896
+      },
+      {
+        "module": "MettapediaFourColor.TriangularFlipNative",
+        "source_sha256": "6d1080ecf26e48722cfe829ce82fedee04c610d0f3c4afd7ead7d27b41a6655c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.7,
+        "olean_bytes": 191728
+      },
+      {
+        "module": "MettapediaFourColor.TriangularFlipRim",
+        "source_sha256": "8a99b79a98d6a8b26dd5f9996bd4105ea251d33484a344ed32ed8c1dc8384c8b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.432,
+        "olean_bytes": 80720
+      },
+      {
+        "module": "MettapediaFourColor.TriangularFlipRotation",
+        "source_sha256": "e508cba1cf42be627ecfabf1417abab7d14de064197b7c8ef64bbba895caf0dd",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.687,
+        "olean_bytes": 520528
+      },
+      {
+        "module": "MettapediaFourColor.TriangularFlipSeparation",
+        "source_sha256": "54602cff024de4e16d4c7feb9e43396b5cf206ba2925136a8e50f5c04926c2cf",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.52,
+        "olean_bytes": 201120
+      },
+      {
+        "module": "MettapediaFourColor.TriangularStripFlux",
+        "source_sha256": "3f09ecf1e526dff597a56913d241d23880b39d045681c90beaf5e520b27b05ef",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.308,
+        "olean_bytes": 264128
+      },
+      {
+        "module": "MettapediaFourColor.TriangularStripPhaseObstruction",
+        "source_sha256": "958b5bf042d67eccdbe856d26159f3b34ba6cafcd8322901edf3a982774ec9b1",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.56,
+        "olean_bytes": 292312
+      }
+    ]
+  },
+  "finite_base": {
+    "periodic_strip_states": 13,
+    "junction_vertices": 97,
+    "junction_edges": 249,
+    "boundary_contexts": 108,
+    "complete_junction_witnesses": 234,
+    "stored_colour_entries": 22698,
+    "encoding": "Flat integer words; proved digit decoder and semantic checker",
+    "lean_data_source_bytes": 37959,
+    "kernel_witness_check_frontend_seconds": 16.719,
+    "semantic_and_geometry_costs_separate": true,
+    "length_indexed_tables": false,
+    "independent_replay": "check_junction_protocol.py",
+    "receipt": "junction-protocol-replay.json"
+  },
+  "analytic_not_lean": {
+    "connected_exterior": "Deleting a connected induced region containing all odd-degree vertices leaves three-colourable components, by the explicitly stated near-triangulation argument and Glen Theorem 3. This does not assert arbitrary exterior-colouring extension.",
+    "source": "https://arxiv.org/abs/1605.01688"
   }
 }

@@ -34,7 +34,9 @@ length at least five and for six-column capped cylinders of arbitrary length.
 The antiprisms extend the intrinsic assembly class. A further supplied
 transport theorem covers frequency-$3m$ refinements of every simple
 spherical degree-five/six triangulation, for $m\geq2$, including bends and
-interacting corridor boundaries. Universal unrefined supply remains open.
+interacting corridor boundaries. Arbitrary polygon fillings now also
+supply reductions on several unbounded classes without further refining
+the input, as detailed below. Universal unrefined supply remains open.
 The separate complete classical endpoint remains
 \path{FourColor.TriangleChainComplete.colorable_of_planeDrawing}, with
 \[
@@ -333,38 +335,217 @@ proof, and removing that hypothesis requires new geometry or another
 operation. The result establishes a complete supplied reduction on this
 unbounded domain, not universal Four Colour coverage.
 
+\section{Polygonal fillings on the input map}
+\label{sec:polygonal-input}
+
+Fan triangulations are only one way to fill a deleted star. A hexagon also
+admits a central triangle, which changes the parity of all six boundary
+vertices. More generally, peel chosen ears of each actual cyclic link until five
+vertices remain, then use a pentagonal fan. The same boundary vertex may belong to several
+holes, so all contributions must be summed before testing parity.
+
+\begin{theorem}[Joint polygonal reduction]
+Let a finite simple spherical triangulation have a nonempty independent
+set $S$ of centres, each of degree at least five. Choose a legal ear-removal/fan-filling program at each hub, and let
+$\Delta_v(x)$ be its recorded degree-parity contribution. If every
+retained vertex $x$ satisfies
+\[
+ \deg_G(x)+\sum_{v\in S}\Delta_v(x)\equiv0\pmod2,
+\]
+the joint filling produces a loopless Eulerian spherical triangulation
+with $6|S|$ fewer actual darts. Every original adjacency between retained vertices persists. One complete output three-colouring reconstructs an input
+four-colouring by restoring every removed centre in colour four.
+\end{theorem}
+
+For a polygon triangulation, the familiar degree calculation is
+$\Delta_v(x)\equiv\operatorname{diagdeg}_{T_v}(x)-1\pmod2$ at a rim
+vertex. The formal interface instead records the parity of each actual
+flip and terminal filling. It quantifies over those programs; no separate
+completeness theorem for an abstract polygon-triangulation representation
+is claimed. Ear removal and actual diagonal flips prove the operation
+structurally.
+The files \path{PolygonHoleFilling}, \path{PolygonHoleBatchOutput} and
+\path{PolygonHoleBatchWitness} implement the geometry and reconstruction.
+Parallel output edges retain their distinct darts. Independence prevents
+edges between restored centres; shared boundary vertices always use one
+complete output field. The cancellation equation is a supply obligation,
+not a conclusion of the generic operation.
+
+\subsection{Supplied original-map families}
+
+\begin{itemize}
+\item A six-column capped cylinder of any length needs only its two
+hexagonal poles filled by central triangles. The output loses twelve
+darts. This improves the operation on a previously covered class.
+\item A five-column capped cylinder with $2n+3$ rows, $n\geq0$, has
+$10n+17$ vertices. Geometry selects $2n+4$ independent pentagonal and
+hexagonal sites; their output loses $12n+24$ darts. Odd vertex order
+separates this family from capped antiprisms and six-column cylinders.
+The supplier is \path{FiveCylinder.unbounded_original_supply}.
+\item Every positive-frequency icosahedral refinement admits a supplied
+polygonal reduction. So does every positive-frequency refinement of
+an arbitrary-length six-column capped cylinder. The frequency and the
+cylinder length are independent parameters. The input is left at its
+existing frequency, including frequencies not divisible by three.
+\end{itemize}
+
+The final two consumers use affine four-colour transport in triangular
+coordinates over $\mathbb F_2^2$. Their coarse colourings come from the
+already proved antiprism and cylinder constructions. The generic affine
+lemma assumes such a colouring; it does not colour an arbitrary uncoloured
+coarse sphere. After saturating colour four to a maximal independent set,
+coloured pentagon and hexagon boundary lemmas select the actual fillings.
+These choices give native even output and strict descent.
+
+An exact converse is also proved: on simple degree-five/six spheres,
+unrestricted successful polygonal selection is equivalent to
+four-colourability. This normal-form theorem explains the strength of the
+supply problem. Its colouring-to-selection direction cannot serve as a
+geometric proof of universal selection. The concrete families above avoid
+that circularity by deriving their coarse colourings from independent
+operations.
+
+\section{Why the forest lift fails, and what a connected region repairs}
+\label{sec:connected-region}
+
+The originally proposed lift kept every hole within the closed
+one-neighbourhood of a minimum parity forest. It fails on a saved
+252-vertex frequency-five icosahedral sphere. Outside that neighbourhood,
+a chain of triangles sharing edges forces equal colours at two adjacent
+vertices in any three-colouring. Since every proposed filling preserves
+that exterior, no such filling can have an Eulerian output.
+
+The physical sphere and its twelve-step equality chain are checked by an
+independent exact program. Lean proves the general shared-triangle
+propagation and exclusion theorem. This refutes the specified forest and
+support restriction; it does not refute other regions or polygonal supply.
+Connecting the same fixture's forest gives a checked forty-hole repair,
+but that finite success is not a universal supplier.
+
+\subsection{Geometry of a smallest connected defect region}
+
+Euler supplies twelve degree-five vertices. Choose a smallest connected
+induced vertex region $S$ containing them and a spanning tree of $G[S]$.
+Lean proves:
+\begin{itemize}
+\item every tree leaf is one of the twelve defects, so there are at most
+ten tree vertices of degree at least three;
+\item deleting any degree-six vertex of $S$ separates two actual defects;
+\item if connected retained shores $A,B\subseteq S$ contain all defects,
+then every ambient path between distinct $a\in A$ and $b\in B$ has length
+at least $|S\setminus(A\cup B)|+1$.
+\end{itemize}
+In particular, if $a$ and $b$ approach a common vertex within distance $r$,
+then $|S\setminus(A\cup B)|+1\leq2r$. The alternative region's connectivity
+is proved from the actual path and attachments. These are genuine supplied
+geometric restrictions, but do not imply a fixed corridor width or that
+all encounters have a prescribed junction shape.
+The consumer is \path{DefectRegionGeometry.supplied}.
+
+There is also an analytic exterior argument, not yet a native Lean
+formalization. If $S$ is connected and contains every odd-degree vertex,
+each component $H$ of $G-S$ is an internally even near-triangulation after
+choosing the face containing $G[S]$ as its outer face. All other omitted
+components lie in that same face: a path from them toward $S$ cannot meet
+$H$ without joining the components of $G-S$. Every other face of $H$
+therefore remains an original triangle, and every inner vertex retains
+its original even degree. The internally even near-triangulation theorem
+then three-colours each component; see Glen,
+\href{https://arxiv.org/abs/1605.01688}{\emph{Colourability and
+word-representability of near-triangulations}}, Theorem~3, following
+Diks--Kowalik--Kurowski. This establishes exterior colourability, not
+extension of arbitrary exterior values through $S$.
+
+Connectedness alone does not solve that extension. On the same 252-vertex
+sphere, a specified connected 56-vertex region contains all twelve defects
+and its 196-vertex exterior is three-colourable. Nevertheless, exterior
+triangle chains force each of two adjacent interior vertices to see all
+three exterior colours. Both would require colour four. This excludes
+\emph{every} colouring that confines colour four to that region, hence
+every cancelling polygonal program supported there. The certificate has
+no colouring search: the native fixture, chains and exterior colouring
+are replayed exactly, and
+\path{ConnectedRegionObstruction.excludes_cancellation} proves the general
+implication in Lean. This region is not claimed to have minimum cardinality.
+A wider neighbourhood has the previously checked repair, so the result
+specifically rules out using connectedness as the entire extension guard.
+
+\subsection{A joint junction with arbitrarily long arms}
+
+For a triangular strip, boundary information includes more than the
+palette permutation. A Lean integer-flux argument, based on the local
+identity in Dvo\v{r}\'ak--Moore--Seifrtov\'a--\v{S}\'amal,
+\href{https://arxiv.org/abs/2312.13061}{\emph{Precoloring extension in planar
+near-Eulerian-triangulations}}, Theorem~7, proves that two explicit
+individually extendible end profiles cannot be joined with both side
+rails fixed. Thus independently feasible ends cannot be substituted for
+a joint relation.
+
+A positive construction retains thirteen explicit periodic states on
+strips with five interior rows and two exterior rails. A 97-vertex,
+249-edge junction admits every one of its 234 declared combinations of
+incoming state and exterior palettes. One complete field supplies both
+outgoing states simultaneously, preserving every prescribed exterior
+value and all seven values on each port. These are the admitted states
+of this protocol; no classification of all possible strip colourings is
+claimed.
+
+Periodicity extends each arm to any independently chosen length
+$\ell_0,\ell_1,\ell_2$. Lean proves a proper colouring of the resulting
+\emph{actual induced triangular-grid graph}, with
+\[
+97+7(\ell_0+\ell_1+\ell_2)
+\]
+vertices. Injective coordinates and edge completeness rule out omitted
+seam edges or cross-arm edges. The construction keeps one shared field at
+each junction; it does not choose separate marginal port witnesses.
+The main roots are \path{JunctionFive.joint_repair},
+\path{JunctionArmGraph.colouring} and \path{JunctionArmGraph.coordinate_iff}.
+
+The finite base is explicit: 234 complete colourings on 97 vertices, stored
+as compact integer words with a proved decoder. Kernel checking of these
+fields takes about sixteen seconds in the recorded run; geometry and
+boundary semantics are checked separately. Arbitrary arm lengths add no
+new colouring table. This is a reusable patch law, not yet a theorem that
+every spherical defect region contains an admissible arrangement of these
+patches. A related pentagonal-cone junction passed exact program replay;
+its spherical occurrence and general extension remain unproved.
+
 \section{The remaining universal gap}
 
-Coverage is complete for the enlarged intrinsic class, the separate
-cylinder family, and the supplied refinement construction. Minimum degree five
-no longer prevents every available operation. The remaining assertion is
-that every residual indecomposable map supplies a compatible joint filling
-or another justified reduction. Neither the antiprism selection nor the
-cylinder end pattern establishes that assertion, and refinement cannot
-be silently undone while preserving a colouring.
+The new families close complete geometry-to-colouring chains on their
+stated input maps. The connected-region argument also repairs the
+specific exterior defect that blocked the minimum-forest lift. The
+missing universal implication is now:
+\[
+\begin{gathered}
+\text{an original degree-five/six sphere}\\
+\Downarrow\quad\text{\emph{not yet proved}}\\
+\text{a geometrically supplied connected region with compatible}\\
+\text{strip, junction and defect fillings matching its exterior.}
+\end{gathered}
+\]
+The bounded number of tree branches does not bound corridor width or
+separate nearby defects. The connected-region counterexample rules out a bare connectedness guard.
+The checked planar-grid junction does not cover crowded defect clusters,
+arbitrary turns or all boundary states. The
+shortest-connector inequalities constrain these cases but do not solve
+them. Exterior three-colourability likewise leaves the extension through
+the selected region open. There is no universal original-map supplier,
+no proof of impossibility, and no established runtime for recognition.
 
-The isolated-pentagon obstruction shows why a universal pentagon-only
-selection claim is false. Hexagonal holes now transport parity through
-all the supplied refined paths. General supply on unrefined maps is still
-missing. A separate exact program-checked capacity obstruction shows that
-hexagonal holes alone fail on the 42-vertex frequency-two icosahedral
-refinement: at least twelve would be needed, while independence permits
-at most ten. Mixed pentagonal/hexagonal filling repairs that fixture.
-This failure concerns the named selection mechanism, not all compositional
-proofs. A broader law must retain native spherical output and strict
-descent; a parity equation assumed as a premise would restate the gap.
-
-Earlier strip, fan, wheel and cap results retain their exact hypotheses;
-they do not automatically supply the missing universal theorem. The new
-result establishes neither bounded interface width for arbitrary maps nor
-an executable complexity bound for recognition or colouring.
+Higher-degree vertices and the general planar endpoint remain further
+obligations. Any extension must preserve actual spherical output, strict
+descent and one compatible complete colouring. Assuming a cancellation
+solution or an extendible exterior as an input would not close geometric
+supply.
 
 The classical proof remains complete. Its boundary-triangle law removed
 154 original dependencies from the earlier 628-certificate assembly;
 the native degree-seven fan removed one more. Compatible chains account
 for 56 removals from the 529-certificate stage. The catalogue-repair
 appendix retains those results and their finite geometry checks. The
-intrinsic theorem receives no additional classical removal credit.
+present polygonal results receive no additional classical removal credit.
 
 \section{Evidence and accounting}
 \label{sec:current-evidence}
@@ -381,17 +562,31 @@ Native cuts and whole-field reconstruction & Proved, with actual dart descent \\
 Branching and nested mixed consumers & Unbounded size; all guards supplied \\
 Paired parity-defect fold & Proved; odd bipyramids are consumers \\
 Joint pentagonal/hexagonal filling & Proved on native spheres, with shared parity accounting \\
-Minimum-five geometric supply & All capped antiprisms; arbitrary-length six-column cylinders \\
+Minimum-five geometric supply & Antiprisms, six-column cylinders and odd-row five-column cylinders \\
 Geometrically supplied parity transport & Every five/six sphere at refinement frequency $3m$, $m\geq2$ \\
 Path bends and complete joint reconstruction & Proved; $12m|E(H)|$ actual darts removed \\
-Pentagon-only universal supply & Refuted on the isolated-defect domain \\
+Joint polygonal programs & Native geometry, parity and $6|S|$ dart decrease proved \\
+Positive-frequency concrete consumers & All icosahedral and six-column-cylinder refinements \\
+Connected defect-region geometry & At most ten tree junctions; separator and distance constraints \\
+Three-arm joint patch & Actual grid graph; arbitrary independent arm lengths \\
+Pentagon-only, forest lift and bare connected support & Exact obstructions; wider supply remains open \\
 Universal supply for remaining odd pieces & Open \\
 Complete classical ledger & 633 entries / 473 originals / 32 rules \\
-New colouring tables or certificate removals & None \\
+Junction finite base & 234 complete witnesses on 97 vertices; 13 periodic strip states \\
+Additional classical certificate removals & Zero \\
 Whole-proof speedup or algorithmic runtime & Not established \\
 \bottomrule
 \end{tabular}
 \end{center}
+The \href{../../tools/fourcolor/classical/polygonal-hole-measurements.json}{polygonal reduction receipt}
+records 98 audited roots and 16,421 reachable declarations. Its fresh
+source replays include the native reduction, actual suppliers, joint grid
+patch and minimum-region constraints. The separate
+\href{../../tools/fourcolor/classical/junction-protocol-replay.json}{junction replay}
+records the solver-free finite check; a search solver is not trusted by the
+Lean proof. The analytic exterior lemma and the pentagonal-cone experiment
+are not counted as Lean proofs.
+
 The \href{../../tools/fourcolor/classical/native-fan-reduction-measurements.json}{supplied transport receipt}
 records the full geometry-to-reconstruction audit and fresh source replays.
 The earlier \href{../../tools/fourcolor/classical/minimum-five-fan-measurements.json}{minimum-five extension receipt}

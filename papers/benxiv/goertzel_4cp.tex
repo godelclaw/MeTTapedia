@@ -105,7 +105,7 @@
 \title{Compositional Colouring and the Four Colour Theorem:\\
 \large Verified Reconstructions, Interface Limits and Geometric Coverage}
 \author{The MeTTapedia formalization effort}
-\date{4 November 2026}
+\date{6 November 2026}
 
 \begin{document}
 \maketitle
@@ -114,36 +114,33 @@
 \begin{abstract}
 Goertzel and Fable's programme seeks a compact Four Colour proof from
 uniform operations, compatible colouring witnesses and geometric supply.
-A catalogue-independent Lean theorem now closes an intrinsically defined
-class: finite connected simple spherical triangulations whose maximal
-pieces without small clique separators are Eulerian or tetrahedral.
-A degree-only test suffices; the ambient sphere supplies the pieces'
-rotations. Native degree-two and degree-four reductions, triangle cuts,
-strict dart descent and reconstruction from complete shared colourings
-prove the result. The Eulerian foundation reconstructs the classical
-Golovina--Yaglom argument.
+A catalogue-independent Lean theorem closes spherical triangulations whose
+maximal pieces without small clique separators are Eulerian, tetrahedral
+or recognized antiprisms. Geometry supplies the decomposition, smaller
+maps and complete colouring reconstruction.
 
-Branching and nested consumers have unbounded size. A joint fan-filling
-operation now reaches minimum degree five: independent pentagonal or
-hexagonal holes retain shared boundary information and yield an Eulerian
-sphere when their parity contributions cancel. Geometry supplies those
-choices for every capped antiprism and for arbitrary-length six-column
-cylinders. Antiprisms enlarge the intrinsic assembly class. Native
-reconstruction and strict dart descent use no colouring tables or completed
-Four Colour theorem. An isolated-defect obstruction refutes universal
-pentagon-only supply. A further theorem supplies parity transport on
-frequency-$3m$ triangular refinements of every simple spherical
-degree-five/six triangulation, for every $m\geq2$. Geometrically supplied
-paths, coordinated bends and shared boundary parity yield one strictly
-smaller Eulerian sphere and compatible complete colourings. The conclusion
-concerns the refined map; general supply on unrefined maps remains open.
+The reduction library now fills independent polygonal holes through
+explicit ear-removal and terminal-fan programs. It proves actual spherical output, joint parity accounting
+and six fewer darts per removed centre. Geometric suppliers cover unbounded
+five-column cylinders with an odd number of rows, all positive-frequency
+icosahedral refinements, and all positive-frequency refinements of
+arbitrary-length six-column cylinders. These operations act on the input
+map without further refinement. The general positive-frequency transport
+uses a coarse colouring; the concrete consumers derive it independently
+from earlier geometric constructions.
 
-The complete classical Lean theorem is preserved with attribution to
+Universal supply remains open. An exact exterior obstruction defeats a
+specified minimum-forest lift. The revised connected-region approach has
+proved geometric bounds and a joint three-arm colouring law with arbitrary
+arm lengths. A second exact obstruction shows that connectedness and a
+three-colourable exterior alone do not guarantee extension. No theorem yet
+supplies compatible patches in every residual sphere. The junction uses a fixed, explicitly counted finite witness base.
+
+The separate complete classical Lean theorem reuses
 Robertson--Sanders--Seymour--Thomas, Gonthier--Werner and Chris Emery.
-Its assembly retains 633 coverage entries, 473 original repair certificate
-dependencies and 32 discharging rules. The intrinsic results change none
-of those counts. Earlier compatible-chain compression, exact obstructions
-and independently scoped constructions remain in the technical appendices.
+Its assembly retains 633 coverage entries, 473 original certificate
+dependencies and 32 rules. The constructive results do not depend on that
+theorem, and receive no additional classical removal credit.
 \end{abstract}
 
 \setcounter{tocdepth}{1}

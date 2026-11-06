@@ -1,0 +1,17 @@
+{
+  "status": "exact solver-free obstruction replay passed",
+  "input_vertices": 252,
+  "allowed_vertices": 56,
+  "exterior_vertices": 196,
+  "allowed_connected": true,
+  "contains_all_twelve_defects": true,
+  "exterior_three_colourable": true,
+  "forced_adjacent_fourth_colour_vertices": [
+    4,
+    6
+  ],
+  "conclusion": "No four-colouring confines colour four to this connected region; hence no cancelling independent polygon program is supported there",
+  "scope": "This specified connected region; minimum cardinality is not claimed. Wider regions and other selections are not excluded.",
+  "lean_principle": "FourColor.ConnectedRegionObstruction.excludes_cancellation",
+  "physical_fixture_status": "Exact program check, not a native Lean sphere certificate"
+}

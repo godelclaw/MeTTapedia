@@ -47,13 +47,14 @@ structure Supplied (terminals : Finset V) where
   included : graph ≤ G.induce (vertices : Set V)
   tree : graph.IsTree
   leaves : ∀ v, graph.degree v = 1 → v.val ∈ terminals
+  minimal : ∀ U : Finset V, Eligible G terminals U → vertices.card ≤ U.card
 
 /-- Deleting a leaf of a spanning tree deletes no prescribed terminal. -/
 theorem supplied (connected : G.Connected) (terminals : Finset V) :
     Nonempty (Supplied G terminals) := by
   obtain ⟨S,eligible,least⟩ := minimum_exists G connected terminals
   obtain ⟨T,included,tree⟩ := eligible.2.exists_isTree_le
-  refine ⟨⟨S,eligible.1,T,included,tree,?_⟩⟩
+  refine ⟨⟨S,eligible.1,T,included,tree,?_,least⟩⟩
   intro v degree
   by_contra notTerminal
   have reduced := tree.connected.induce_compl_singleton_of_degree_eq_one degree

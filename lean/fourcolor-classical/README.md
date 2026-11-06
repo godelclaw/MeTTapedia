@@ -3,6 +3,31 @@
 The current complete theorem is [TriangleChainComplete](MettapediaFourColor/TriangleChainComplete.lean),
 with **633 coverage entries / 473 original repair certificates / 32 rules**.
 
+The current ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
+independent holes use explicit ear-removal/fan-filling programs, with shared
+boundary parity, one actual spherical output and six fewer darts per centre.
+Its [complete reconstruction](MettapediaFourColor/PolygonHoleBatchWitness.lean)
+uses one whole colouring. Geometry now supplies the operation for odd-row
+[five-column cylinders](MettapediaFourColor/FiveCylinderReduction.lean), every
+positive-frequency [icosahedral dome](MettapediaFourColor/IcosahedralPolygonSupply.lean),
+and every positive-frequency refinement of an arbitrary-length
+[six-column cylinder](MettapediaFourColor/CylinderAffinePolygonSupply.lean).
+No further refinement of those input maps is performed. The affine consumers
+derive their coarse colourings from earlier geometric operations; the generic
+affine theorem does not supply a colouring of an arbitrary coarse sphere.
+
+The universal supplier remains open. A specified minimum-forest lift has a
+checked exterior obstruction. Its connected-region repair now has a
+[supplied tree with at most ten junctions and actual separator/distance constraints](MettapediaFourColor/DefectRegionGeometry.lean).
+A [joint three-arm law](MettapediaFourColor/JunctionFiveRepair.lean) extends to
+[arbitrary arm lengths in the actual induced triangular grid](MettapediaFourColor/JunctionArmEdges.lean).
+It preserves complete shared port witnesses and exterior colours. Its finite
+base has 13 periodic strip states and 234 complete junction colourings on
+97 vertices, checked by a proved decoder. No universal spherical occurrence,
+crowded-defect extension or additional classical removal is claimed.
+The [receipt](../../tools/fourcolor/classical/polygonal-hole-measurements.json)
+separates Lean proofs, finite experiments and the remaining supply problem.
+
 The [joint fan-filling theorem](MettapediaFourColor/FanHoleBatchOutput.lean)
 now reaches **minimum-degree-five pieces**. Independent degree-five/six
 stars are filled simultaneously, preserving shared boundary vertices and

@@ -1,77 +1,81 @@
 # Compositional Four Colour: proof plan and current results
 
-The constructive programme now reaches minimum-degree-five pieces through
-[joint native fan filling](../../../lean/fourcolor-classical/MettapediaFourColor/FanHoleBatchOutput.lean).
-Select independent pentagonal or hexagonal stars, add their parity effects
-at every shared boundary vertex, and fill their holes. When those effects
-cancel the original odd degrees, the actual smaller map is Eulerian. Its
-complete three-colouring lifts by restoring every removed centre in colour
-four. Each centre removes six actual darts.
+The programme starts with actual operations, then proves where geometry
+supplies them. The current [joint polygonal operation](../../../lean/fourcolor-classical/MettapediaFourColor/PolygonHoleBatchOutput.lean)
+takes explicit ear-removal/fan-filling programs for independent vertex holes.
+Contributions at shared boundary vertices are added jointly. Cancellation
+yields an actual smaller Eulerian sphere, whose complete three-colouring
+reconstructs by restoring the centres in colour four. Each centre removes
+six actual darts.
 
 ```text
-intrinsic geometry supplies independent sites and roots
-  -> joint parity cancellation, including shared boundary vertices
-  -> an actual smaller Eulerian spherical map
-  -> complete three-colouring from the proved Eulerian reductions
-  -> compatible four-colouring of the original map
+geometry supplies independent holes and compatible fillings
+  -> joint parity cancellation on the actual map
+  -> smaller spherical Eulerian output
+  -> complete three-colouring by constructive Eulerian reductions
+  -> reconstruction on every original edge
 ```
 
-The supply theorem is proved for [all capped antiprisms](../../../lean/fourcolor-classical/MettapediaFourColor/AntiprismColouring.lean)
-with rim length at least five, including odd rims and the icosahedron.
-They have minimum degree five and no small clique separator. The
-[intrinsic assembly theorem](../../../lean/fourcolor-classical/MettapediaFourColor/IntrinsicFanAssembly.lean)
-recognizes them alongside Eulerian and small pieces. Triangle cuts preserve
-recognition; no supplied decomposition, colouring or successful history is
-an input.
+Supplied original-map families now include:
 
-A distinct [cylinder family](../../../lean/fourcolor-classical/MettapediaFourColor/FiniteCylinder.lean)
-has six columns and arbitrarily many rows. Four end patches always suffice:
-twelve degree-five end vertices are accounted for jointly, while the degree-six
-interior can be arbitrarily long. The native output has exactly 24 fewer darts.
+- [All capped antiprisms](../../../lean/fourcolor-classical/MettapediaFourColor/AntiprismColouring.lean),
+  with rim length at least five. These also extend the intrinsic assembly
+  by geometrically recognized minimum-degree-five pieces.
+- [Six-column cylinders](../../../lean/fourcolor-classical/MettapediaFourColor/CylinderPolygonReduction.lean)
+  of arbitrary length: two central-triangle hexagon fillings suffice.
+- [Five-column cylinders](../../../lean/fourcolor-classical/MettapediaFourColor/FiveCylinderReduction.lean)
+  with `2*n+3` rows: `2*n+4` sites, `12*n+24` fewer darts, and complete
+  reconstruction. Their odd order separates them from the earlier families.
+- Every positive-frequency [icosahedral refinement](../../../lean/fourcolor-classical/MettapediaFourColor/IcosahedralPolygonSupply.lean)
+  and every positive-frequency refinement of an arbitrary-length
+  [six-column cylinder](../../../lean/fourcolor-classical/MettapediaFourColor/CylinderAffinePolygonSupply.lean).
+  These inputs are not further refined. Coarse colourings come from earlier
+  geometric operations; the generic affine lemma assumes a coarse colouring.
 
-The [supplied transport theorem](../../../lean/fourcolor-classical/MettapediaFourColor/SuppliedNativeFanReduction.lean)
-now reaches refinements of **every** simple spherical triangulation with
-degrees five or six. At frequency `3*m`, `m >= 2`, geometry supplies whole
-parity paths and coordinated native face choices. Hexagonal holes along
-those paths remain independent through bends. Their interior contributions
-cancel, leaving exactly one parity change at each original odd vertex.
-One Eulerian quotient and one complete colouring reconstruct the entire
-refined map, with `12*m*e` fewer actual darts for `e` selected coarse edges.
-No favourable paths, roots, colouring or parity solution are inputs.
+The earlier [uniform refined transport](../../../lean/fourcolor-classical/MettapediaFourColor/SuppliedNativeFanReduction.lean)
+covers frequency `3*m`, `m >= 2`, refinements of every simple spherical
+five/six triangulation, without a coarse colouring premise. It colours the
+refined map; it cannot be restricted silently across subdivided edges.
+Minimum parity-path selection reconstructs
+[Došlić–Vukičević, Corollary 5](https://doi.org/10.1016/j.dam.2006.12.003).
+The Eulerian foundation reconstructs Golovina–Yaglom with attribution.
 
-[Icosahedral refinements](../../../lean/fourcolor-classical/MettapediaFourColor/RefinedIcosahedralFanReduction.lean)
-and [refined cylinders of arbitrary length](../../../lean/fourcolor-classical/MettapediaFourColor/RefinedCylinderFanReduction.lean)
-are distinct unbounded consumers. Minimum parity-path selection reconstructs
-[Došlić–Vukičević, Corollary 5](https://doi.org/10.1016/j.dam.2006.12.003);
-the native corridor and joint reconstruction proofs supply its application.
-The [receipt](../../../tools/fourcolor/classical/native-fan-reduction-measurements.json)
-separates Lean proofs from three fixed physical replays.
+The proposed minimum-forest lift to original maps failed: a saved
+252-vertex input has a shared-triangle equality obstruction outside the
+allowed region. The [general exclusion principle](../../../lean/fourcolor-classical/MettapediaFourColor/TriangleColourPropagation.lean)
+is Lean-proved; the physical sphere and chain have an independent replay.
+Other regions and unrestricted polygon selection are not refuted.
 
-The result colours the refinement. Original edges are subdivided, so its
-colours cannot simply be restricted to prove the unrefined graph colourable.
-Universal unrefined supply remains a mathematical obligation.
+The revised [connected-region supplier](../../../lean/fourcolor-classical/MettapediaFourColor/DefectRegionGeometry.lean)
+contains all twelve defects, has at most ten tree junctions, makes every
+retained degree-six vertex separate two defects, and bounds replaceable
+connectors by actual ambient distance. A
+[joint junction law](../../../lean/fourcolor-classical/MettapediaFourColor/JunctionFiveRepair.lean)
+retains complete shared port states and extends along
+[three arms of arbitrary lengths](../../../lean/fourcolor-classical/MettapediaFourColor/JunctionArmEdges.lean)
+in the actual induced triangular grid. Its finite base is 13 periodic strip
+states and 234 whole junction colourings on 97 vertices, with a proved decoder.
 
-The earlier [Eulerian foundation](../../../lean/fourcolor-classical/MettapediaFourColor/IntrinsicParityColouring.lean),
-[branching and nested consumers](../../../lean/fourcolor-classical/MettapediaFourColor/IntrinsicAssemblyConsumers.lean),
-and [paired-defect fold](../../../lean/fourcolor-classical/MettapediaFourColor/ParityPairReduction.lean)
-remain proved. Eulerian three-colourability reconstructs the classical
-Golovina–Yaglom argument with attribution; the new results make the geometry,
-supply, native descent and composition explicit.
+A second [replayable obstruction](../../../tools/fourcolor/classical/connected-region-obstruction-replay.json)
+has connected support and a three-colourable exterior, yet triangle chains
+force two adjacent interior vertices to use colour four. The
+[Lean exclusion principle](../../../lean/fourcolor-classical/MettapediaFourColor/ConnectedRegionObstruction.lean)
+rules out every cancelling program in that specified region. Minimum
+cardinality is not claimed; wider regions remain possible.
 
-**Remaining gap:** a universal supply theorem for residual indecomposable
-pieces. [Pentagon-only supply is refuted](../../../lean/fourcolor-classical/MettapediaFourColor/IsolatedPentagonObstruction.lean)
-on a separated-defect domain. The [independent program](../../../tools/fourcolor/classical/check_supplied_fan_geometry.py)
-constructs a 92-vertex example and checks a mixed pentagon/hexagon repair of
-that example. General mixed-hole supply remains unproved; its parity equation
-must not be smuggled in as a recognition assumption.
+**Remaining gap:** geometry has not been proved to supply compatible such
+patches throughout every original five/six sphere. Crowded defects, turns
+and corridor encounters are not covered by the one junction law. The
+analytic connected-exterior three-colourability argument is stated in the
+paper separately from Lean results. Higher-degree supply remains further
+work. Neither a supplied cancellation solution nor an already extendible
+boundary counts as a universal supplier.
 
-The [living PDF](../goertzel_4cp.pdf) explains the operation and the gap.
-The [extension receipt](../../../tools/fourcolor/classical/minimum-five-fan-measurements.json)
-audits 47 roots and 12,484 declarations independently of the completed
-theorem, classical repair certificates, discharging and minimal-counterexample
-premises. It distinguishes the uniform Lean theorems from finite program
-checks. No new colouring tables, classical certificate removals or executable
-complexity bounds are credited.
+The [living PDF](../goertzel_4cp.pdf) and
+[polygonal receipt](../../../tools/fourcolor/classical/polygonal-hole-measurements.json)
+record the 98-root audit and fresh replays, excluding the complete theorem,
+classical certificates, discharging and minimal-counterexample premises.
+No additional classical removals or runtime bound are credited.
 
 ## Classical repair record
 

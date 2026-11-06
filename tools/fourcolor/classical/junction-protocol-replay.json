@@ -1,0 +1,11 @@
+{
+  "status": "exact solver-free replay passed",
+  "vertices": 97,
+  "edges": 249,
+  "strip_states": 13,
+  "boundary_contexts": 108,
+  "complete_witnesses": 234,
+  "arbitrary_strip_length": "proved by the Lean periodic-strip theorem",
+  "universal_spherical_supply": "open",
+  "classical_dependencies_removed": 0
+}
