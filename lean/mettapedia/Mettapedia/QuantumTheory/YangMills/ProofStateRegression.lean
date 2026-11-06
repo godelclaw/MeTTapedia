@@ -1687,3 +1687,12 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonInsertionSmoothing.factorProduct_bound
 #check Mettapedia.QuantumTheory.YangMills.WilsonInsertionSmoothing.smoothed_product_derivative
 #check Mettapedia.QuantumTheory.YangMills.WilsonInsertionSmoothing.smoothed_product_real
+
+#check Mettapedia.ProbabilityTheory.RegionalResolvent.principal_inverse_rows
+#check Mettapedia.ProbabilityTheory.RegionalResolvent.boundaryResponse_completion
+#check Mettapedia.ProbabilityTheory.RegionalResolvent.boundaryResponse_partition
+#check Mettapedia.ProbabilityTheory.RegionalResolvent.thermalBuffer_logarithmic
+#check Mettapedia.QuantumTheory.YangMills.WilsonGaussianRegions.Boundary.inverse_rows
+#check Mettapedia.QuantumTheory.YangMills.WilsonGaussianRegions.Boundary.response_bound
+#check Mettapedia.QuantumTheory.YangMills.WilsonGaussianRegions.Boundary.thermal_response_bound
+#check Mettapedia.QuantumTheory.YangMills.WilsonGaussianRegions.Boundary.thermal_halo_card

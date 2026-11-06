@@ -4,10 +4,12 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oruzi
 -/
 import Mettapedia.ProbabilityTheory.GaussianLocalizedCovariance
+import Mettapedia.ProbabilityTheory.RegionalResolvent
+import Mettapedia.QuantumTheory.YangMills.WilsonReferenceInterfaces
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedConditionalLocality
 
 /-!
-# Two-region nonlinear marks in the Wilson conditional Gaussian reference
+# Regional bounds for the Wilson conditional Gaussian reference
 
 The generated charged conditional precision at penalty four has upper rate
 five and inverse entries bounded by `(2 / gamma) * exp (-eta * distance)`.
@@ -22,6 +24,15 @@ second parameter derivative of the two-mark covariance under the frozen
 reference law. Its three terms have weights one, two and one. If the marks
 are twice parameter-differentiable local weights, their second jets need
 one spatial Lipschitz bound; no arbitrary-order response is inferred.
+
+Arbitrary principal regions inherit a uniform inverse-row bound. The exact
+Gaussian mean induced by bounded exterior coordinates decays exponentially
+into the region, uniformly in depth and compatible Cartan background. A
+logarithmic collar makes this displacement at most `delta/beta`; the existing
+lattice counting theorem bounds its volume by a constant times
+`(1 + log beta)^4`. The general regional partition identity retains the
+minimum shift. Bounding the exterior coordinates in a nonlinear chart and
+paying its regional entropy remain application obligations.
 
 The reference is the normalized charged complex Gaussian with the complete
 generated conditional precision. It is not the generated SU(2) Haar law.
@@ -131,5 +142,118 @@ theorem conditionalGaussian_region_second (n j : ℕ) {β : ℝ} (hβ : 0<β)
           (covariance (fun z=>f 2 t (π₁ z)) (fun z=>g 0 t (π₂ z)) μ)
           (2*covariance (fun z=>f 1 t (π₁ z)) (fun z=>g 1 t (π₂ z)) μ)
     _≤_:=by dsimp only [π₁,π₂,μ,ContinuousMap.coe_mk] at *;nlinarith only [h20,h11,h02]
+
+namespace Boundary
+set_option maxHeartbeats 1400000
+set_option synthInstance.maxSize 512
+open Mettapedia.ProbabilityTheory
+open Mettapedia.QuantumTheory.YangMills SU2WilsonAveragedConditionalLocality
+open SU2WilsonAveragedStiffness SU2WilsonAveragedRooted
+open SU2WilsonAveragedGaussianAnalytic SU2WilsonAveragedEntropyLocality
+open SU2WilsonAveragedResolvent
+open StrongCouplingCrossing WilsonDyadicGeometry
+open Mettapedia.ProbabilityTheory.LocalizedResolvent
+
+/-- The positive boundary-decay rate is fixed before region, volume, depth and background. -/
+def rate : ℝ := min (conditionalInverseRate/2) precisionRowRate
+lemma rate_pos : 0<rate := lt_min (half_pos conditionalInverseRate_pos) precisionRowRate_pos
+def inverseRowBudget : ℝ :=
+  (98/uniformConditionalRate 4)*exponentialVolumeBound 4 (conditionalInverseRate/2)
+lemma inverseRowBudget_nonneg : 0 ≤ inverseRowBudget := by
+  unfold inverseRowBudget exponentialVolumeBound
+  positivity [uniformConditionalRate_pos (by norm_num : (0:ℝ)<4)]
+def budget : ℝ := inverseRowBudget*conditionalRowConstant
+lemma budget_nonneg : 0≤budget :=
+  mul_nonneg inverseRowBudget_nonneg conditionalRowConstant_nonneg
+
+lemma precision_rows (n j : ℕ) (b : ℕ→Fin 4→Circle)
+    (hb : ∀k μ,(b (k+1) μ)^2=b k μ) (i : RootIndex n) :
+    (∑k,Real.exp (precisionRowRate*dist (rootOrigin n i) (rootOrigin n k))*
+      ‖generatedConditional n j 4 b i k‖)≤conditionalRowConstant := by
+  let _ : PseudoMetricSpace (RootIndex n):=PseudoMetricSpace.induced (rootOrigin n) inferInstance
+  exact conditional_weighted_row n (fun μ=>(b 1 μ:ℂ)) (fun μ=>(b 1 μ).norm_coe) _
+    (fun e=>generatedPrecision_weighted_row_le (doubleIndex n) (fun k μ=>b (k+1) μ)
+      (fun k μ=>hb (k+1) μ) j e) i
+
+/-- Uniform inverse rows for every principal region of the actual generated
+charged conditional precision, at the frozen penalty four. -/
+theorem inverse_rows (n j : ℕ) (b : ℕ→Fin 4→Circle)
+    (hb : ∀k μ,(b (k+1) μ)^2=b k μ) (S : Finset (RootIndex n)) (i : S) :
+    (∑k : S,Real.exp ((conditionalInverseRate/2)*dist (rootOrigin n i.val) (rootOrigin n k.val))*
+      ‖((generatedConditional n j 4 b).submatrix Subtype.val Subtype.val : Matrix S S ℂ)⁻¹ i k‖)≤
+      inverseRowBudget := by
+  let _ : PseudoMetricSpace (RootIndex n):=PseudoMetricSpace.induced (rootOrigin n) inferInstance
+  have h := RegionalResolvent.principal_inverse_rows S (generatedConditional n j 4 b)
+    (generatedConditional_posDef (by norm_num) n j b hb)
+    (uniformConditionalRate_pos (by norm_num)) uniformConditionalRate_lt_six
+    precisionRowRate_pos.le conditionalRowConstant_nonneg
+    (fun x=>generated_conditional_lower (by norm_num) n j b hb x)
+    (fun x=>by
+      have hu:=generatedConditional_upper (by norm_num : (0:ℝ)<4) n j b hb x
+      have hm : 0≤∑i,‖x i‖^2:=sum_nonneg (fun _ _=>sq_nonneg _)
+      norm_num only at hu
+      linarith)
+    (precision_rows n j b hb)
+    (fun i=>root_exp_count (half_pos conditionalInverseRate_pos) n (rootOrigin n i))
+  exact (h i).trans_eq (by unfold inverseRowBudget;ring)
+
+/-- Decay of the exact Gaussian regional mean induced by bounded exterior data.
+This does not bound an actual Haar conditional mean. -/
+theorem response_bound (n j : ℕ) (b : ℕ→Fin 4→Circle)
+    (hb : ∀k μ,(b (k+1) μ)^2=b k μ) (S : Finset (RootIndex n))
+    (ξ : RootIndex n→ℂ) {B R : ℝ} (hB : 0≤B) (hξ : ∀i,‖ξ i‖≤B)
+    (i : S) (hsep : ∀k,k∉S→R≤dist (rootOrigin n i.val) (rootOrigin n k)) :
+    ‖RegionalResolvent.boundaryResponse S (generatedConditional n j 4 b) ξ i‖≤
+      budget*B*Real.exp (-rate*R) := by
+  let _ : PseudoMetricSpace (RootIndex n):=PseudoMetricSpace.induced (rootOrigin n) inferInstance
+  apply RegionalResolvent.boundaryResponse_bound S _ rate_pos.le
+    conditionalRowConstant_nonneg hB _ _ ξ hξ i hsep
+  · intro a
+    apply le_trans _ (inverse_rows n j b hb S a)
+    apply sum_le_sum
+    intro k _
+    exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr
+      (mul_le_mul_of_nonneg_right (min_le_left _ _) dist_nonneg)) (norm_nonneg _)
+  · intro a
+    apply le_trans _ (precision_rows n j b hb a)
+    apply sum_le_sum
+    intro k _
+    exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr
+      (mul_le_mul_of_nonneg_right (min_le_right _ _) dist_nonneg)) (norm_nonneg _)
+
+/-- A logarithmic collar makes the exterior mean shift at most `delta/beta`. -/
+theorem thermal_response_bound (n j : ℕ) (b : ℕ→Fin 4→Circle)
+    (hb : ∀k μ,(b (k+1) μ)^2=b k μ) (S : Finset (RootIndex n))
+    (ξ : RootIndex n→ℂ) {B δ β R : ℝ} (hB : 0≤B) (hξ : ∀i,‖ξ i‖≤B)
+    (hδ : 0<δ) (hβ : 0<β)
+    (hR : RegionalResolvent.thermalBuffer rate (budget*B) δ β≤R)
+    (i : S) (hsep : ∀k,k∉S→R≤dist (rootOrigin n i.val) (rootOrigin n k)) :
+    ‖RegionalResolvent.boundaryResponse S (generatedConditional n j 4 b) ξ i‖≤δ/β := by
+  exact (response_bound n j b hb S ξ hB hξ i hsep).trans
+    (RegionalResolvent.thermalBuffer_decay rate_pos
+      (mul_nonneg budget_nonneg hB) hδ hβ hR)
+
+/-- The same collar has fourth-power logarithmic volume. This reuses the
+existing lattice counting estimate; a per-anchor entropy payment is separate. -/
+theorem thermal_halo_card {n : ℕ} {B δ β : ℝ}
+    (hB : 0≤B) (hδ : 0<δ) (hβ : 1≤β) (S : Finset (Link 4 n)) :
+    ((WilsonReferenceInterfaces.sourceHalo
+      (RegionalResolvent.thermalBuffer rate (budget*B) δ β) S).card:ℝ)≤
+      WilsonReferenceInterfaces.anchorVolumeBudget*
+        (RegionalResolvent.bufferBudget rate (budget*B) δ)^4*
+          (1+Real.log β)^4*(S.card:ℝ) := by
+  have hG := mul_nonneg budget_nonneg hB
+  have hβ0 : 0≤β := by linarith only [hβ]
+  have hR := RegionalResolvent.thermalBuffer_nonneg rate_pos hG hδ hβ0
+  have h := WilsonReferenceInterfaces.sourceHalo_card_le hR S
+  have hp := pow_le_pow_left₀ (by linarith only [hR])
+    (RegionalResolvent.thermalBuffer_logarithmic rate_pos hG hδ hβ) 4
+  apply h.trans
+  have hm := mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left hp WilsonReferenceInterfaces.anchorVolumeBudget_nonneg)
+    (Nat.cast_nonneg S.card)
+  simpa only [mul_pow,mul_assoc] using hm
+
+end Boundary
 
 end Mettapedia.QuantumTheory.YangMills.WilsonGaussianRegions
