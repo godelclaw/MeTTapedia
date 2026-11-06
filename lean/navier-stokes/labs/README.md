@@ -107213,6 +107213,234 @@ PDE enclosure, new Lean declaration or new axiom is used.
 python3 -O lean/navier-stokes/labs/carrier_source_synthesis.py
 ```
 
+## Finite coarse itineraries from one original fluid
+
+[`coarse_history_itinerary.py`](coarse_history_itinerary.py) extends the
+complete multi-carrier layer above from an endpoint to a visible history.
+One prepared unforced periodic datum approximates any prescribed FINITE
+sequence of scalar amplitudes of a fixed coarse pattern, at compressed
+times, to arbitrary accuracy. The constructed solution is globally
+regular and has a finite original allowance for its entire observed
+variation. The large hidden
+parents, their cross interactions and their pressure-generated return
+remain in the actual equation.
+
+This is a constructed large-frequency family, not arbitrary-data control.
+The observer is fixed and finite dimensional. It does not prescribe the
+full velocity history, insert a forced singular evolution, or prove the
+missing arbitrary-data renewal estimate.
+
+### Signed sources and a finite history interpolation
+
+Use the normalized period-2pi torus, fixed nu>0, n=(0,0,1), and set
+
+```text
+W=( -cos(x+z)sin y, -sin(x+z)cos y, 2cos(x+z)sin y )/3,
+B_c=(-4nu c cos y, cos(x+z), 0),
+N(B_c)=4nu c W,       ||W||2^2=1/6.                  (FCH1)
+```
+
+Every B_c is solenoidal and n-transverse. The full pressure of the
+unit-product envelope `(-cos y,cos(x+z),0)` is
+`-(2/3)sin(x+z)sin y`; both sum and difference harmonics
+are retained in W. Its nonzero vertical component will feed back into
+the fast parents. Signed c changes a shared input phase/amplitude, not
+an applied body force.
+
+For distinct positive integer carriers ell choose coefficients c_ell
+with `sum c_ell=0`. Define
+
+```text
+a(tau)=sum_ell c_ell[1-exp(-2nu ell^2 tau)],
+J(tau)=sum_ell |c_ell|exp(-2nu ell^2 tau).
+a(0)=a(infinity)=0,          J'<=-|a'|.               (FCH2)
+```
+
+For ANY finite distinct times `0<tau1<...<taum` and real target values
+b1,...,bm, use carriers 1,...,m+1 and solve
+`a(taui)=bi`, `sum c_ell=0`. The system is nonsingular: a homogeneous
+solution would make `sum c_ell x^(ell^2)` vanish at the m distinct
+numbers `x_i=exp(-2nu tau_i)` and at 1. A nonzero sum of m+1 ordered
+monomials has at most m positive zeros, by division by its lowest
+power and induction using Rolle's theorem. Thus the same finite
+coefficients realize all samples and the zero final mean.
+
+This is finite interpolation. No density theorem for arbitrary whole
+waveforms is asserted. For an explicit excursion take c=(-9,25,-16):
+
+```text
+x=exp(-2nu tau), a=9x-25x^4+16x^9, J(0)=50,
+a(7/8)=-16517305/8388608<0, a(1/2)=95/32>0.           (FCH3)
+```
+
+Here the arguments 7/8 and 1/2 denote x, not physical time. The visible
+pattern leaves zero, visits opposite amplitudes, and returns to zero
+as the original parents decay. Exact full-state repetition is not claimed.
+
+### The actual unforced histories and their retained parent return
+
+For a sufficiently large integer N prepare ONE datum
+
+```text
+u_N(0,x)=N sum_ell ell cos(ell N z)B_(c_ell)(x),
+E0=(N^2/4)sum_ell ell^2[1+16nu^2 c_ell^2]
+   >=2nu N^2 sum_ell ell^2|c_ell|.                    (FCH4)
+```
+
+All original modes lie above any prescribed fixed cutoff for large N.
+The field is exactly solenoidal, real and mean zero. Choose a fixed
+Fourier observer P_K with K>=2, so P_K W=W and P_K u_N(0)=0. This
+projection observes the actual solution; it does not truncate its equation.
+
+Reuse the full layer with `tau=N^2t`, `theta=Nz`, `delta=1/N` and
+`D_N=delta grad_x+n partial_theta`. Its leading heat field is
+`H0=sum ell exp(-nu ell^2 tau)cos(ell theta)B_(c_ell)`. Retain R solving
+
+```text
+R_tau-nu R_thetatheta
+ =-P_infinity[(H0.grad_x)H0+(n.R)partial_theta H0],
+R(0)=0,       mean_theta R=a(tau)W.                  (FCH5)
+```
+
+The generated mean has a nonzero vertical component. Its return term
+in FCH5 is nonzero in the fixture. Cross-carrier terms vanish only in
+the leading mean, and remain in the fast correction. The same finite-N
+pressure projection and exact original heat H_N are retained as in the
+endpoint construction. The leading force is n-transverse at every
+nonzero theta harmonic; at zero harmonic both projections use P_sol
+on the slow wavevector. Thus `P_N P_infinity F0=P_N F0` for the full
+leading force F0, for every N, rather than only at the checked frequencies.
+
+The zero final mean is useful: every term of R decays exponentially.
+For `U_app=H_N+delta P_N R`, the complete residual is bounded by
+`C delta^2(1+tau)^b exp(-c tau)`, and U_app decays in each fixed lifted
+Sobolev norm. Constants depend on the fixed program and nu, before N.
+The divergence-free transport estimate, with no inverse ellipticity
+constant, gives
+
+```text
+sup_(0<=tau<=tau_N)||U_N-U_app||H^s(T4)<=C/N^2,
+tau_N=C_* log N.                                    (FCH6)
+```
+
+Indeed the error inequality is
+`e'<=C||U_app||H^(s+1)e+Ce^2+C delta^2(1+tau)^b exp(-c tau)`.
+The first coefficient has a finite integral independent of N; the
+quadratic error over tau_N is O(N^(-4)log N). The bootstrap starts from
+zero error. All higher smoothness propagates on this interval.
+
+At tau_N, choose C_* large enough that
+`||u_N(tau_N/N^2)||Wiener<=C N||U_N(tau_N)||H^s<=C/N<nu/4`.
+The fixed mean-zero periodic Wiener estimate QCL9 then continues the
+SAME solution globally. This regularity proof uses the prepared family
+and late smallness; a bounded coarse history alone is not a general
+regularity criterion.
+
+There is also a full BKM allowance for this family, independent of
+sufficiently large N. Before release, change variables to tau:
+
+```text
+int_0^(tau_N/N^2)||curl u_N||infinity dt
+ <=C int_0^tau_N[||U_app||H^s+C/N^2]d tau<=C_program.
+```
+
+The tail contributes at most `2a0(tau_N/N^2)/nu`. All constants come
+from the fixed original program, viscosity and explicit profiles, before
+the unknown solution. This is a history bound for the constructed
+family; no arbitrary-data BKM allowance is inferred from it.
+
+### Control the entire observed history, including its derivative
+
+For any fixed finite Sobolev order r put `q_N(tau)=P_K u_N(tau/N^2)`.
+There is an original-program constant C, independent of sufficiently
+large N, such that
+
+```text
+sup_(tau>=0)||q_N(tau)-a(tau)W||H^r
+ +int_0^infinity ||q_N'(tau)-a'(tau)W||H^r d tau
+ <=C/N.                                             (FCH7)
+```
+
+This controls values and the integrated derivative, not the time integral
+of the value error. Physical sample times are tau_i/N^2; they can lie
+inside any prescribed positive horizon by choosing N large initially.
+
+For clarity, the derivative estimate uses the ACTUAL projected equation.
+Set `w_N=u_N/N` and let h_N be the physical pullback of H0. Then
+
+```text
+q_N'=nu delta^2 Delta q_N-P_K P_sol div(w_N tensor w_N),
+||P_K P_sol div T||H^r<=C_(K,r)||T||1,
+-P_K P_sol div(h_N tensor h_N)=a'(tau)W.              (FCH8)
+```
+
+The derivative falls on the fixed observed output, not on the fine
+parents. Distinct fast carriers have no mixed output in P_K for large N,
+but all their interactions still occur in U_N. FCH6 and the decaying
+profile give `||w_N-h_N||2<=C[delta(1+tau)^b exp(-c tau)+delta^2]`.
+The tensor difference is therefore integrable through tau_N with total
+O(delta); its persistent remainder is O(delta^4 log N). The projected
+diffusion contributes O(delta^2+delta^3 log N).
+
+After release write `a_j=sum |k|^j|u_hat(k)|`. With a0<=nu/4,
+`a0'+(nu/2)a2<=0` and
+`||u_t||Wiener<=nu a2+a0 a1<=(5nu/4)a2`.
+The remaining stock `(5/2)a0` thus pays the entire tail velocity variation,
+which is O(1/N). Together with the exponentially small target tail this
+proves FCH7. No time derivative estimate is inferred from value convergence
+alone, and no newly chosen datum is inserted at release.
+
+### One reserve, finite excursions and the unresolved general case
+
+The nonnegative heat-parent stock J pays the leading whole-history
+variation. FCH7 gives the actual bound
+
+```text
+int_0^infinity ||q_N'||H^r
+ <=||W||H^r sum|c_ell|+C/N.                          (FCH9)
+```
+
+The residual allowance C/N is assigned ONCE for the entire history,
+including the late tail. At a seam retain the same signed parent
+coefficients, their current heat factors, the actual state and expenditure.
+Matching a visible pattern does not reset J or erase the hidden parents.
+
+The prescribed scalar path with m alternating samples of amplitude b>0,
+and zero initial and final amplitudes, has variation at least 2mb. Thus
+`sum|c_ell|>=2mb` and `E0>=4nu N^2 mb`. This prices the prescribed
+excursions in this family from original resources; nothing replenishes
+them. More accurate or faster preparation may require very large N and
+original norms.
+
+There is a further useful limitation. H_N is the exact physical heat
+evolution after pullback, so its L4 norm contracts. FCH6 and the bounded
+correction R give, before release,
+
+```text
+||u_N(t)||4<=||u_N(0)||4+C_program,
+||u_N(0)||4>=||u_N(0)||2=c_program N,
+sup_(t>=0)||u_N(t)||4/||u_N(0)||4<=1+C_program/N.     (FCH10)
+```
+
+The small tail obeys the same bound. Thus arbitrarily many prescribed
+finite COARSE excursions do not here produce large relative amplification
+of the full velocity L4 norm. This family does not reach the high-record
+regime needed by the open renewal estimate. Its observed return cycles
+must not be counted as dangerous critical renewal.
+
+The theorem is analytic and self-reviewed, not Lean-certified. Exact
+checks retain the complete layer, pressure projection, nonzero return,
+initial energy and interpolation fixtures; finite samples do not prove
+the unbounded-family argument. The control is only of a fixed coarse
+pattern at rescaled times. No full-state itinerary, arbitrary smooth
+waveform approximation, whole-space version, fixed-energy controllability
+or externally forced singular history is realized. PPC5 and arbitrary-data
+global regularity remain open.
+
+```sh
+python3 -O lean/navier-stokes/labs/coarse_history_itinerary.py
+```
+
 ## Mean cutoff size does not pay the stronger continuation cost
 
 [`dissipation_range_price.py`](dissipation_range_price.py) tests a possible
