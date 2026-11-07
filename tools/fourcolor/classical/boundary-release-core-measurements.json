@@ -1,0 +1,96 @@
+{
+  "status": "independent geometry, obstruction and repair passed",
+  "vertices": 4539,
+  "defects": 12,
+  "region_vertices": 188,
+  "exterior_unique_up_to_palette": true,
+  "core_vertices": 20,
+  "core_constraints": 118,
+  "actual_path_types": {
+    "edge": 40,
+    "outside_edge": 37,
+    "corner": 22,
+    "reverse_corner": 19
+  },
+  "independent_search_nodes": 4,
+  "repair": {
+    "holes": 124,
+    "hole_degrees": {
+      "6": 121,
+      "5": 3
+    },
+    "expanded_region": 190,
+    "output_vertices": 4415,
+    "actual_dart_drop": 744,
+    "complete_shared_reconstruction": true
+  },
+  "lean": "Finite obstruction and actual-path interpretation; native sphere checked by this program",
+  "scope": "One specified minimum region fails for every exterior three-colouring; two added original vertices repair it. Universal adaptive supply remains open.",
+  "minimality": {
+    "status": "independent lower inequalities and matching tree passed",
+    "minimum_connected_vertices": 188,
+    "split_inequalities": 1187515875
+  },
+  "lean_audit": {
+    "roots": 4,
+    "reachable_declarations": 9529,
+    "standard_axioms_only": true,
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "noncolourability assumptions"
+    ]
+  },
+  "fresh_modules": [
+    {
+      "module": "MettapediaFourColor.BoundaryReleaseCoreObstruction",
+      "source_sha256": "ed2aff3f2037f97ed744a826ad4d39ea88e1c8d9e6e7b706dfe9d91155fd53bf",
+      "exit_code": 0,
+      "frontend_wall_seconds": 6.975,
+      "olean_bytes": 830856,
+      "olean_sha256": "02167db383e0494e6131a31c077f57a7dd31cdfba0568d0603209f0ea4262029"
+    },
+    {
+      "module": "MettapediaFourColor.BoundaryReleaseCoreGeometry",
+      "source_sha256": "e04771648bf2cf9d951dd1e4330f9336e3ca9a184e585de52e9e395317eca8a9",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.478,
+      "olean_bytes": 82736,
+      "olean_sha256": "88cf9176cb11a41419fdb36867c03803e3bb9fb872e225d2bb660e591d845f12"
+    },
+    {
+      "module": "MettapediaFourColor.BoundaryReleaseCoreAudit",
+      "source_sha256": "79c2f025fd4419f3e8f158a8895e628bf7a688882edc712ef49dd7636de4b460",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.723,
+      "olean_bytes": 2608,
+      "olean_sha256": "677d8dcee205a84c8f64a3058d94b70c4db9bccdbc184d6371c2ff7dbcd8a37b"
+    }
+  ],
+  "incremental_lane_gate": {
+    "jobs": 11747,
+    "exit_code": 0
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "minimum_bounds_format": "Little-endian uint16; rows are nonempty terminal masks, columns are actual vertex indices. Generate with terminal_tree_probe.cpp from --write-steiner-input output; check with --minimum-bounds.",
+  "classification": {
+    "lean_proved": "The twenty-variable relation is empty; every actual path realization excludes every fixed-field forced release.",
+    "program_checked": "The original 4539-vertex five/six sphere, exact minimum connected region, unique exterior field up to permutation, occurrence, and enlarged-region native polygon repair.",
+    "open": "Universal joint geometric selection of the region, exterior field and mixed polygon witnesses."
+  },
+  "source_sha256": {
+    "lean/fourcolor-classical/MettapediaFourColor/BoundaryReleaseCoreObstruction.lean": "ed2aff3f2037f97ed744a826ad4d39ea88e1c8d9e6e7b706dfe9d91155fd53bf",
+    "lean/fourcolor-classical/MettapediaFourColor/BoundaryReleaseCoreGeometry.lean": "e04771648bf2cf9d951dd1e4330f9336e3ca9a184e585de52e9e395317eca8a9",
+    "lean/fourcolor-classical/MettapediaFourColor/BoundaryReleaseCoreAudit.lean": "79c2f025fd4419f3e8f158a8895e628bf7a688882edc712ef49dd7636de4b460",
+    "tools/fourcolor/classical/boundary_release_sphere.py": "ba70e662e08f2cf89fe77facaf665a74fcdbd37c9db6e8ca785a29cafe2abd41",
+    "tools/fourcolor/classical/check_boundary_release_core.py": "43fbfaebc5373756dd4e49cb29ac2a9bf00558b7e3d1075d86f8fe9b861ccbf2",
+    "tools/fourcolor/classical/terminal_tree_probe.cpp": "cde83ff0cd09c354c214e29057d0e6da6f2527a307ea32c4945c7d6cbca70ac3",
+    "tools/fourcolor/classical/boundary-release-core-witness.json": "6d721f8b36fbee251b194bdb12f355c5c756c40d2d68d42c1235f44e73ae7bcb"
+  }
+}
