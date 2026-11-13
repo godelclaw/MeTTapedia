@@ -3684,6 +3684,39 @@ A nonlinear physical-sector comparison must retain its actual center,
 minimum shift, boundary terms and regional normalizers. These quadratic
 calibrations do not prove a Haar estimate or a generated-law reserve.
 
+[CompactGibbsPolynomialMoments.lean](../../ProbabilityTheory/CompactGibbsPolynomialMoments.lean)
+proves local polynomial moments under the original normalized product-ball
+Gibbs law. A constrained minimum may lie on the boundary. For weighted
+square T and D=blockDimension*sum(s_i^2), weighted coercivity kappa gives
+E(1+kappa*T)^k <= product(a<k)(D+2*a+1). Coordinate even moments have the
+same numerator divided by kappa^k when s_o=1. The marked inward score
+keeps the boundary sign and original partition function.
+
+[WilsonThermalRemainders.lean](WilsonThermalRemainders.lean) applies this
+to the primitive Wilson normalized-kernel/log-Haar conditional on its
+fixed calibratedRadius chart. With W=centerWeightMass, g=centerGap and
+M_k=product(a<k)(3*W+2*a+1)*(2/g)^k, centered coordinate moments are at
+most M_k/beta^k. For beta>=centerThreshold(p), p>=0, 4<=alpha<=8 and
+retained curvature chords <=p/sqrt(beta), each actual local factor has
+Taylor remainder R_f with
+
+```
+E R_f^2 <= C_R*(1+p)^6/beta
+sqrt(E R_f^2) <= sqrt(C_R)*(1+p)^3/sqrt(beta)
+C_R = 33*localThirdBudget^2*64*(M_3+centerConstant^6).
+```
+
+All constants precede volume, retained background and factor position.
+The factor decomposition keeps its constant, linear and quadratic jets;
+square-integrability is proved. The separate sourced current theorem
+uses the specified first regular Wilson prior, both normalized kernels,
+fixed enclosing chart, original first region/cutoff/exterior and actual
+reference-source tilt. Its moments have numerator
+product(a<k)(3*sourceWeightMass+2*a+1)*(16/conditionalRate)^k.
+The reference index is not nonlinear integration depth. Local moments do
+not pay regional normalizers, source minimum shifts, full-Haar bad
+interfaces or arbitrary-history preservation.
+
 [WilsonGeneratedSourceEntry.lean](WilsonGeneratedSourceEntry.lean) pays
 source entry under the FULL first generated marginal of the actual Wilson
 law. With bare beta>0, first width s>=4*beta and
