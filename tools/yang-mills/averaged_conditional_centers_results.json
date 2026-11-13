@@ -1,0 +1,216 @@
+{
+  "scope": "finite Gaussian reference; floating-point diagnostic",
+  "numpy": "1.21.5",
+  "scipy": "1.8.0",
+  "python": "3.10.12",
+  "script_sha256": "ca8d384e9966447c3fe1b16965c661f6f8987908df4f319296f62115a296c3ef",
+  "schur_checks": [
+    {
+      "depth": 1,
+      "momentum": [
+        0.21,
+        0.63,
+        1.12,
+        -0.82
+      ],
+      "max_error": 1.803591922891276e-15
+    },
+    {
+      "depth": 1,
+      "momentum": [
+        0.0,
+        0.0,
+        1.0,
+        2.0
+      ],
+      "max_error": 2.2432704588812755e-15
+    },
+    {
+      "depth": 1,
+      "momentum": [
+        0.0001,
+        -0.0002,
+        0.0,
+        0.0
+      ],
+      "max_error": 3.796509776420428e-15
+    },
+    {
+      "depth": 1,
+      "momentum": [
+        3.141592653589793,
+        3.141592653589793,
+        3.141592653589793,
+        3.141592653589793
+      ],
+      "max_error": 4.440892098500626e-16
+    },
+    {
+      "depth": 2,
+      "momentum": [
+        0.21,
+        0.63,
+        1.12,
+        -0.82
+      ],
+      "max_error": 7.995181526788705e-15
+    },
+    {
+      "depth": 2,
+      "momentum": [
+        0.0,
+        0.0,
+        1.0,
+        2.0
+      ],
+      "max_error": 1.0938815768036259e-14
+    },
+    {
+      "depth": 2,
+      "momentum": [
+        0.0001,
+        -0.0002,
+        0.0,
+        0.0
+      ],
+      "max_error": 6.24293256540078e-15
+    },
+    {
+      "depth": 2,
+      "momentum": [
+        3.141592653589793,
+        3.141592653589793,
+        3.141592653589793,
+        3.141592653589793
+      ],
+      "max_error": 1.9055211661596528e-15
+    },
+    {
+      "depth": 3,
+      "momentum": [
+        0.21,
+        0.63,
+        1.12,
+        -0.82
+      ],
+      "max_error": 5.487434108688643e-14
+    },
+    {
+      "depth": 3,
+      "momentum": [
+        0.0,
+        0.0,
+        1.0,
+        2.0
+      ],
+      "max_error": 7.961825230789362e-14
+    },
+    {
+      "depth": 3,
+      "momentum": [
+        0.0001,
+        -0.0002,
+        0.0,
+        0.0
+      ],
+      "max_error": 9.625573325895636e-14
+    },
+    {
+      "depth": 3,
+      "momentum": [
+        3.141592653589793,
+        3.141592653589793,
+        3.141592653589793,
+        3.141592653589793
+      ],
+      "max_error": 5.6694584356662056e-15
+    }
+  ],
+  "calculations": [
+    {
+      "side": 4,
+      "reference_depth": 3,
+      "prior_alpha": 4,
+      "alpha": 4.0,
+      "parity": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "gauge": "axial",
+      "fine_mean": 0.3524800959947936,
+      "coarse_curvature_max": 1.000000000000001,
+      "quotient_dimension": 765,
+      "gauge_residual": 0.0,
+      "primal_dual_gap": 6.38378239159465e-15,
+      "dual_stationarity": 3.2260435642306184e-16,
+      "solve_residual": 1.1132195266984446e-15,
+      "ward": 3.025866975862772e-15,
+      "response_ward": 9.7431954373719e-15,
+      "imaginary_kernel": 9.16602150897597e-17,
+      "imaginary_mean": 9.561457772551702e-15,
+      "physical_curl_error": 4.099897293690634e-16,
+      "baseline_error": 0.0,
+      "sampled_conditional_eigenvalue_min": 0.03467896240832211,
+      "seconds": 0.7343350714072585
+    },
+    {
+      "side": 4,
+      "reference_depth": 3,
+      "prior_alpha": 4,
+      "alpha": 8.0,
+      "parity": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "gauge": "axial",
+      "fine_mean": 0.48307536307037346,
+      "coarse_curvature_max": 1.0000000000000009,
+      "quotient_dimension": 765,
+      "gauge_residual": 0.0,
+      "primal_dual_gap": 5.051514762044462e-15,
+      "dual_stationarity": 4.460407737605365e-16,
+      "solve_residual": 2.221957323785899e-15,
+      "ward": 3.025866975862772e-15,
+      "response_ward": 7.91111811596726e-15,
+      "imaginary_kernel": 1.0813868609236383e-16,
+      "imaginary_mean": 8.117429745901276e-15,
+      "physical_curl_error": 1.1529175925075672e-15,
+      "baseline_error": 0.0,
+      "sampled_conditional_eigenvalue_min": 0.03484704128826916,
+      "seconds": 0.7371993120759726
+    },
+    {
+      "side": 6,
+      "reference_depth": 4,
+      "prior_alpha": 4,
+      "alpha": 8.0,
+      "parity": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "gauge": "axial",
+      "fine_mean": 0.4979775860992819,
+      "coarse_curvature_max": 1.0000000000001357,
+      "quotient_dimension": 3885,
+      "gauge_residual": 0.0,
+      "primal_dual_gap": 5.2735593669694936e-15,
+      "dual_stationarity": 2.6430138459765384e-16,
+      "solve_residual": 1.999285153604764e-15,
+      "ward": 4.027524346742929e-15,
+      "response_ward": 6.340508989989179e-15,
+      "imaginary_kernel": 7.574740997883873e-17,
+      "imaginary_mean": 2.502216206245502e-14,
+      "physical_curl_error": 3.4459319084178e-16,
+      "baseline_error": 0.0,
+      "sampled_conditional_eigenvalue_min": 0.0346879015410421,
+      "seconds": 50.501447482034564
+    }
+  ],
+  "interpretation": "Finite Gaussian-reference optima at unit coarse-curvature bound and equal fine/coarse thresholds. Uniform strict margins in volume/depth and nonlinear generated-law estimates remain open. Current and prior penalties are independent parameters."
+}

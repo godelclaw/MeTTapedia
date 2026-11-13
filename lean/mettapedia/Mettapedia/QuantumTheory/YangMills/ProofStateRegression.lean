@@ -61,6 +61,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCurrentScore
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalBoundaryPayment
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalLocalCost
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceTruncation
+import Mettapedia.QuantumTheory.YangMills.WilsonCurvedActionTaylor
 
 
 /-!
@@ -1830,3 +1831,11 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonReferenceTruncation.truncatedConditionalWeight_eq
 #check Mettapedia.QuantumTheory.YangMills.WilsonReferenceTruncation.conditional_ratio_common_cutoff
 #check Mettapedia.QuantumTheory.YangMills.WilsonReferenceTruncation.conditional_expectation_common_cutoff
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonActionTaylor.plaquetteLinear_first_response
+#check Mettapedia.QuantumTheory.YangMills.WilsonActionTaylor.plaquette_curved_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonActionTaylor.action_curved_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonActionTaylor.plaquette_relative_quartic_remainder
+#check Mettapedia.QuantumTheory.YangMills.WilsonActionTaylor.plaquette_curved_quartic_remainder
+#check Mettapedia.QuantumTheory.YangMills.WilsonActionTaylor.action_curved_quartic_remainder
+#check Mettapedia.QuantumTheory.YangMills.WilsonActionTaylor.action_thermal_curved_remainder

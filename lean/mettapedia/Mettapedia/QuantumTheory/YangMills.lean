@@ -222,3 +222,4 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCurrentMinimumSources
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentChartMargin
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentScore
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceTruncation
+import Mettapedia.QuantumTheory.YangMills.WilsonCurvedActionTaylor
