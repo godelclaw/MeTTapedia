@@ -4936,9 +4936,51 @@ The relative score is not a logarithm, and `L_p` need not be affine in log
 coordinates. At `beta>0`, `theta=p/sqrt(beta)`, multiplication by beta gives
 coefficients `12*p/sqrt(beta)` and `216/beta` against normalized second and
 fourth moments. These volume-independent coefficients bound the Wilson
-action term. The moments, normalized block kernel, Haar contacts, generated
-interactions and regional partition ratios require their own estimates;
-no conditional-center location or full-Haar activity price follows here.
+action term. The matching normalized-kernel estimate follows below.
+The moments, Haar contacts, generated interactions and regional partition
+ratios remain additional obligations; no conditional-center location or
+full-Haar activity price follows from these pointwise terms.
+
+[WilsonWordTaylor.lean](WilsonWordTaylor.lean) retains every occurrence in
+the actual sixteen connector paths. Its recursive `wordRelativeScore` is
+pure and is the exact first response in the original imaginary relative
+fine-link scores. For every ordered pair of group words, the product
+increment minus this response has norm at most half the squared sum of
+factor chords. `averagedPathPairs_budget` identifies that sum exactly with
+the existing `pathBudget`; inverse contacts and repeated links are included.
+
+[WilsonKernelCurvedComparison.lean](WilsonKernelCurvedComparison.lean)
+proves the matching full normalized-kernel estimate. Put
+`F_s(q)=relativeKernelCost s q 1`,
+`a_i=path(U)_i*path(W)_i^-1`, `b_i=path(W)_i*V^-1`, and let `X_i` be the
+actual fine-word response in the left path frame. If `s>=0`, `theta<=1/16`
+and every `norm(b_i-1)<=theta`, then
+
+```
+abs(F_s(avg(a_i*b_i))-F_s(avg b_i)
+    - DF_s(avg b_i)[avg(X_i*b_i)] - F_s(avg a_i)+F_s(1))
+  <= 2^75*(s+1)*theta*sum_i pathBudget(chord(U,W),l,i)^2
+```
+
+`hasDerivAt_cellFirstResponse` identifies the displayed score with the
+actual original fine-link Lie derivative. All fluctuating links range over
+SU(2), including zero path means, and every Haar normalizer remains.
+The existing squared overlap 2056 gives lattice coefficient
+`2^87*(s+1)*theta` against the fine squared chord mass. With unchanged
+`s=4*betaStart`, `beta>=1`, `beta>=256*p^2`, `p>=0`,
+`0<=betaStart<=2*beta` and `theta=p/sqrt(beta)`, the coefficient is
+`2^91*p/sqrt(beta)` against beta-normalized chord mass.
+
+The annular quaternion jet bound is `2^60*(s+1)` through order three;
+it reuses the exact thermal Haar cumulants. The finite comparison uses a
+global Lipschitz estimate away from that annular regime, and pays both the
+normal increment and fine-link/path-score contacts. These pointwise
+constants are conservative and independent of volume. Background-path
+alignment must still be located or debited at the actual conditional
+center; regular retained plaquettes alone do not imply it. The generated
+prior, Haar factors, sourced regional normalizers, connected bad activities
+and the full signed reserve remain additional estimates under the same
+actual generated law. No depth-iterated source transport bound is asserted.
 
 The [Gaussian conditional-center diagnostic](../../../../../tools/yang-mills/averaged_conditional_centers.py)
 and [recorded calculations](../../../../../tools/yang-mills/averaged_conditional_centers_results.json)
