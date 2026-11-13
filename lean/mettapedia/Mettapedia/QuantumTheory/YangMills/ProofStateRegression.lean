@@ -66,6 +66,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonWordTaylor
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelCurvedComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonRootedCenterComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonFlatCurrentSources
+import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedSourceEntry
 
 
 /-!
@@ -1874,3 +1875,13 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonFlatCurrentSources.flat_source_mean
 #check Mettapedia.QuantumTheory.YangMills.WilsonFlatCurrentSources.sourceEntropyBudget_pos
 #check Mettapedia.QuantumTheory.YangMills.WilsonFlatCurrentSources.flat_source
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedSourceEntry.density_pos
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedSourceEntry.doubled_rate_budget
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedSourceEntry.short_source
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedSourceEntry.integer_source
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedSourceEntry.short_partition
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedSourceEntry.marked_noise
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedSourceEntry.marked_physical_bad
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedSourceEntry.thermal_noise
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedSourceEntry.thermal_physical_bad
