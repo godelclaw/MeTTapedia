@@ -3717,6 +3717,38 @@ The reference index is not nonlinear integration depth. Local moments do
 not pay regional normalizers, source minimum shifts, full-Haar bad
 interfaces or arbitrary-history preservation.
 
+[WilsonRegularThermalComparison.lean](WilsonRegularThermalComparison.lean)
+proves a normalized local Taylor-source comparison on a fixed chart.
+All existing profiles with remainder coefficients in [-1,1] retain a
+weighted gap beta*centerGap/4 and the primitive first jet at zero.
+Thermally bounded frozen exteriors contribute an explicit finite-range
+force cost. Every constrained regional minimum is localized without
+assuming it is interior. Even moments give remainder variance at most
+`remainderCoefficient*(1+p)^6/beta`, uniformly along the full source
+rectangle. Spatial covariance sums it without a volume factor; exact
+covariance integration retains both normalizers and every induced mean.
+
+`fixed_primitive_source_comparison` fixes completionRadius as cutoff and
+completionRadius/2 as integration radius before volume and coupling.
+For beta>=fixedThreshold(p), p>=0, 4<=alpha<=8, retained plaquette chords
+and frozen exterior coordinates <=p/sqrt(beta), any region and selected
+factor set I satisfy
+
+```
+|log E_primitive exp(actualPatch I) - log E_quadratic exp(actualPatch I)|
+  <= comparisonCoefficient*(1+p)^6*card(I)/beta.
+fixedThreshold(p) = max(1,thermalThreshold(4,p),(2*p/completionRadius)^2).
+```
+
+The endpoint is the actual primitive Wilson conditional with its
+normalized kernel and Haar density. The full quadratic reference keeps
+all lower jets and its nonzero mean. Root patches cost at most 68 factors
+per root. Shared norm-moment helpers are consolidated in the probability
+leaf; earlier theorem statements remain unchanged. Physical curvature
+sources, their sourced quadratic forms and classical minimum shifts,
+later generated priors, differentiated bad interfaces and full-Haar
+reconstruction are not supplied. The signed reserve remains open.
+
 [WilsonGeneratedSourceEntry.lean](WilsonGeneratedSourceEntry.lean) pays
 source entry under the FULL first generated marginal of the actual Wilson
 law. With bare beta>0, first width s>=4*beta and
