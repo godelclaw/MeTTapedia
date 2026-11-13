@@ -3427,6 +3427,38 @@ Primitive first-integral agreement retains its half-cutoff hypotheses.
 The exact minimum-shift entropy, classical cost, full-Haar interfaces and
 arbitrary-history preservation remain open.
 
+[WilsonFlatCurrentSources.lean](WilsonFlatCurrentSources.lean) proves a
+fresh normalized source bound on the fixed next chart at every flat
+retained field, including nontrivial holonomy. The first input chart has
+zero frozen fine exterior, radius at most half its cutoff, and retained
+field referenceLift(V). Both kernel width ratios are in [4,8]. The actual
+prior, normalized kernels and Haar density remain.
+
+Set `K(p)=144*p^2+48*comparisonConstant*localThirdBudget*p^4`,
+`M=sourceWeightMass*(24/lambda+16/lambda^2)`, and
+`Bflat(p)=max(couplingThreshold(p),K(p)^2)`. For p>=0, R.p<=p,
+beta>=Bflat(p), cutoff<=p/sqrt(beta) and the preceding half-cutoff/flat
+hypotheses, on the fixed radius-r0 actual current law:
+
+```
+E norm(B_o)^2 <= M/beta
+E E(j,T) <= 2*anchorBudget*M*card(T)/beta
+E exp(sourceRate*beta*E(j,T)) <= exp(Hflat*card(T))
+Hflat=2*sourceRate*exp(2*sourceRate/sourceKineticRate)*anchorBudget*M
+```
+
+M, Hflat and the positive source rate precede coupling, p, volume,
+flat backgrounds, region and sources. The reference index j is not
+nonlinear history depth. The proof compares the actual normalized score
+mean to its full conditioned quadratic linear mean, with error <=K(p).
+That comparison itself permits nonflat fields and admissible nonzero
+exteriors. For the flat zero-exterior corollary the quadratic law is even,
+so its linear mean is zero. The actual prior's force is bounded, not set
+to zero; the weighted gap pays the moments. No mean--mode estimate or
+iterated source transport is used. Curved sources, nonzero exteriors,
+general histories, exact nonflat minimum shifts, bad activities and
+full-Haar reconstruction remain unproved.
+
 [WilsonCurrentScore.lean](WilsonCurrentScore.lean) uses the same fixed chart,
 actual generated prior and frozen reference-source interval. For the
 explicit constants `Cscore=6*W/r0` and `Cinv=16*sqrt(W)/lambda`,
