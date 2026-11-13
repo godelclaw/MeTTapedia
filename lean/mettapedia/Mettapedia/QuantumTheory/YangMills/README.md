@@ -3665,6 +3665,40 @@ both reference energies, including all flat retained holonomies. Entropy
 counts all integrated coordinates; general regular exteriors, generated-prior
 comparison and differentiated connected activities remain open.
 
+[WilsonGeneratedSourceEntry.lean](WilsonGeneratedSourceEntry.lean) pays
+source entry under the FULL first generated marginal of the actual Wilson
+law. With bare beta>0, first width s>=4*beta and
+`W1=coarseDensity(doubleIndex(n),s,wilsonDensity(doubleIndex(n),beta))`,
+set `H1=1028*partitionCost+32`. The fixed existing source rate sigma obeys
+`sigma*energyUpper<=wilsonRate/2`, so one use of exact transport gives
+
+```
+E_mu1 exp(2*sigma*beta*E(j,T)) <= exp(H1*card(T))
+```
+
+Both the short and complete integer-path references satisfy this bound.
+`short_partition` retains W1 in both full Haar integrals. There is no
+flatness, chart, exterior or Gaussian premise. The auxiliary factor two
+is source slack; the physical beta and normalized kernel remain fixed.
+The reference index j is not nonlinear integration depth.
+
+Put `r=min(sigma*wilsonReserve/25231360,1/32)`,
+`A=264*H1+256*r`, `P=16*A/r`, `c=r/16>0`. For p^2>=P the
+source-marked physical bad-pattern integral, at potential threshold
+p^2/(8*beta), is at most `exp(-c*p^2*card(B)+H1*card(Q))`.
+For p>=0 this is chord threshold p/(2*sqrt(beta)), the cutoff onset.
+The same bound prices rooted-noise patterns in the actual next joint law
+with next width u>=4*beta, while retaining the source on its fine field.
+Bad and source sets may overlap. Constants precede volume, bare coupling,
+widths, reference index and sets. For the fixed implementing chain take
+beta=betaStart and s=u=4*betaStart.
+
+These are BULK integrals. They are not uniform conditional bounds after
+fixing a retained field, nor regional reference-normalizer bounds or
+four differentiated connected activities. Entry uses transport once;
+later scales still require fresh source estimates from their actual
+forms. No signed reserve or nonlinear source induction follows.
+
 [WilsonKineticWindingSources.lean](WilsonKineticWindingSources.lean) pays
 selected sources with every winding connector retained, at the unchanged
 `sourceRate`. Its integer coefficient budget is at most `kernelBudget/4`;
