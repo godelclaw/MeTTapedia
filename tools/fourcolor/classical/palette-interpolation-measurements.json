@@ -1,0 +1,96 @@
+{
+  "classification": {
+    "lean_proved": "Six short spare-colour exchange words interpolate a boundary palette through four actual graph-distance layers. Any number of eight-separated prescribed palette regions share one complete reconstructed field. Separator-complement components with four-edge margins supply this separation.",
+    "program_checked": "Two literal induced triangular-grid consumers: a bent corridor and a cycle with three arms and four independently prescribed palette domains. Complete fields and every actual edge checked without SAT.",
+    "open": "Independent common3C chart supply for arbitrary spherical odd cores, exact general port adapters, and strict native elimination. A common source3C is an explicit hypothesis."
+  },
+  "finite_base": "Six permutation words, each at most four spare-colour exchanges. No graph-colouring table.",
+  "lean_audit": {
+    "roots": 11,
+    "reachable_declarations": 5971,
+    "standard_axioms_only": true,
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "noncolourability assumptions"
+    ]
+  },
+  "fresh_modules": [
+    {
+      "module": "MettapediaFourColor.PaletteBoundaryInterpolation",
+      "source_sha256": "f237fffc7a856c9053c3b5424f901755bb0dddc3cac8aa4681739effcdd27ab5",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.996,
+      "olean_bytes": 292680,
+      "olean_sha256": "574337870ebb59acbe2cd3d7e4c0fbcdbf71d62ba705b32e473f1324a975830c"
+    },
+    {
+      "module": "MettapediaFourColor.SeparatedPaletteRepair",
+      "source_sha256": "a311c265eadea0cc44ea322f155d05ef3d5161d930db8c55bf0ac79e292eef52",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.341,
+      "olean_bytes": 201312,
+      "olean_sha256": "8630e30a5517febe03455c57578a2964537f18129e41dcd9e6e634e70895281b"
+    },
+    {
+      "module": "MettapediaFourColor.SeparatedPaletteSupply",
+      "source_sha256": "640c82cbd551e4f68c313f6e01a5cd5010c71910fbdb31b0859137fd2caab308",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.344,
+      "olean_bytes": 112672,
+      "olean_sha256": "6122e7491bf28b9ace50d69abe75944a0a8406e1e247db8e9aa11e7c04e88e64"
+    },
+    {
+      "module": "MettapediaFourColor.SeparatedPaletteAudit",
+      "source_sha256": "562a07994cbf82331f2c8708ea887bf42a68e449fd6dc90c44ec2f416226067b",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.59,
+      "olean_bytes": 2600,
+      "olean_sha256": "e66d289df63aa135fe17cc07d9be7290be78ec0bd31e3180babc8b911b071d31"
+    }
+  ],
+  "literal_flat_consumers": {
+    "status": "solver-free joint repairs passed",
+    "consumers": [
+      {
+        "construction": "elbow",
+        "vertices": 625,
+        "edges": 1776,
+        "separator_vertices": 25,
+        "domains": 2,
+        "minimum_domain_distance": 8,
+        "prescribed_vertices": 450,
+        "fourth_colour_vertices": 40,
+        "complete_shared_field": true,
+        "every_actual_edge_checked": true
+      },
+      {
+        "construction": "loop_and_three_arms",
+        "vertices": 1089,
+        "edges": 3136,
+        "separator_vertices": 88,
+        "domains": 4,
+        "minimum_domain_distance": 8,
+        "prescribed_vertices": 548,
+        "fourth_colour_vertices": 88,
+        "complete_shared_field": true,
+        "every_actual_edge_checked": true
+      }
+    ],
+    "scope": "Separated palette domains in supplied three-coloured flat patches; odd-core chart supply and strict spherical reduction remain open."
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "source_sha256": {
+    "lean/fourcolor-classical/MettapediaFourColor/PaletteBoundaryInterpolation.lean": "f237fffc7a856c9053c3b5424f901755bb0dddc3cac8aa4681739effcdd27ab5",
+    "lean/fourcolor-classical/MettapediaFourColor/SeparatedPaletteRepair.lean": "a311c265eadea0cc44ea322f155d05ef3d5161d930db8c55bf0ac79e292eef52",
+    "lean/fourcolor-classical/MettapediaFourColor/SeparatedPaletteSupply.lean": "640c82cbd551e4f68c313f6e01a5cd5010c71910fbdb31b0859137fd2caab308",
+    "lean/fourcolor-classical/MettapediaFourColor/SeparatedPaletteAudit.lean": "562a07994cbf82331f2c8708ea887bf42a68e449fd6dc90c44ec2f416226067b",
+    "tools/fourcolor/classical/check_palette_interpolation.py": "d20d5029a5bb79ab187f6fd8c4f4b755706b2c3274a7859ea4b91f501c426e08"
+  }
+}
