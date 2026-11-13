@@ -112349,3 +112349,163 @@ certified or certified by the scalar checker. No novelty claim is made.
 ```sh
 python3 -O lean/navier-stokes/labs/positive_sparseness_window.py
 ```
+
+## A localized strain retains its complete parent-pressure response
+
+[`localized_strain_parent.py`](localized_strain_parent.py) checks a uniform
+localization test for a proposed concentration mechanism. A stationary
+linear straining flow can compress a vortex tube, but its replacement by
+finite-energy surrounding fluid must solve its own pressure equation.
+Moving a solenoidal radial cutoff farther away does not preserve that
+stationary strain, even on a fixed short time interval.
+
+The background in [Gallay--Maekawa, equations (1.2)--(1.5)](https://arxiv.org/abs/1002.2489)
+is the retained affine velocity. Their perturbation spaces also allow
+bounded vertical dependence. Their Burgers-vortex stability theorem does
+not assert a finite-energy localization of this background. The test below
+does not refute that theorem. An affine background is an exact unforced
+solution with infinite energy; it is not being identified with a body force.
+
+### The exact canonical pressure of the whole parent
+
+Let S be any real symmetric trace-free 3 by 3 matrix, R>0, and let
+chi be a smooth compactly supported radial profile equal to one near zero.
+Use the genuine smooth compactly supported solenoidal datum on R3
+
+```text
+A_S(x)=-(1/3) x cross(Sx),
+u_R(x)=curl[chi(|x|/R) A_S(x)],
+-Delta p_R=Q_R=tr[(grad u_R)^2],  p_R=(-Delta)^(-1)Q_R.       (LSP1)
+```
+
+Here `tr[(grad u)^2]` is not the squared Frobenius norm. The datum equals
+Sx in its inner ball, but p_R is determined by the entire cutoff field.
+Its Newtonian pressure has the exact Hessian
+
+```text
+Hess p_R(0)=-(2/7)S^2-(5/21)tr(S^2)I.                       (LSP2)
+```
+
+This identity is independent of R and of the radial cutoff profile.
+To see the full exterior contribution, first take R=1 and write
+`A=chi(r), B=r chi'(r), C=r^2 chi''(r)` on the sphere of radius r.
+Let brackets denote normalized angular average. Direct differentiation
+of the vector potential gives
+
+```text
+< (3nn^T-I) Q_1(rn) >
+ =(4/105)(18AB+3AC+2B^2-BC)[S^2-tr(S^2)I/3].                (LSP3)
+```
+
+The radial pressure integral contains this expression divided by r.
+For f=chi its scalar factor has the primitive
+
+```text
+(18AB+3AC+2B^2-BC)/r
+ =d/dr[(15/2)f^2+3r f f'-(r^2/2)(f')^2].                  (LSP4)
+```
+
+The endpoint difference is -15/2. The Newtonian Hessian also contains
+the local term `-Q_1(0)I/3=-tr(S^2)I/3`. Together these give LSP2;
+omitting this local term gives the wrong sign. The checker derives all
+diagonal quadrupoles for an arbitrary diagonal trace-free S, checks the
+off-diagonal terms, and uses rotation covariance for general symmetric S.
+An independent cylindrical Jacobian checks the axisymmetric source.
+
+For every positive viscosity, the actual smooth local unforced NS
+solution from u_R therefore satisfies
+
+```text
+partial_t grad u_R(0,0)
+ =-S^2-Hess p_R(0)+nu grad Delta u_R(0)
+ =-(5/7)[S^2-tr(S^2)I/3].                                  (LSP5)
+```
+
+The viscous term is exactly zero initially because the datum is affine
+throughout the inner ball. Pressure, transport and viscosity have all
+been retained. This is an actual local PDE tangent, not a closed
+finite-dimensional evolution for S.
+
+### The Burgers orientation loses strain and generates new geometry
+
+For `S=a diag(-1/2,-1/2,1)`, a>0, LSP5 gives
+`a'(0)=-5a^2/14`. Reversing S retains the same quadratic acceleration;
+there is no claim that every strain magnitude decreases.
+More is visible in the full pressure inside the plateau. Set
+
+```text
+rho^2=x^2+y^2,
+H4=z^4-3z^2 rho^2+(3/8)rho^4,
+J_chi=integral_0^infinity (chi'(r))^2/r dr>0.
+```
+
+The angular source has only orders zero, two and four. Solving their
+radial Poisson equations, with the canonical exterior condition, gives
+exactly
+
+```text
+p_R(x)-p_R(0)
+ =-(3a^2/14)rho^2-(9a^2/28)z^2
+   +(4a^2 J_chi/(21R^2))H4(x).                              (LSP6)
+```
+
+H4 is harmonic. Its gradient creates a cubic spatial contribution to
+the initial velocity evolution. Thus even the inner geometry is not
+preserved by a scalar strain ansatz. The quartic coefficient follows
+from a second radial integration by parts; the checker retains its
+positive square integral. No later Riccati law is inferred from LSP5.
+
+### A uniform short-time obstruction, not just an initial derivative
+
+A nonzero initial derivative alone would not exclude a shrinking initial
+layer. Here the scaling supplies a uniform argument. Fix chi, S and nu.
+Let V^mu be the actual solution from the fixed datum u_1 at viscosity
+`mu=nu/R^2`. The physical solution at viscosity nu is
+
+```text
+U_R(t,x)=R V^mu(t,x/R),   grad U_R(t,0)=grad V^mu(t,0).       (LSP7)
+```
+
+Smooth local Euler/NS estimates for the fixed datum give a common positive
+interval and uniform high-Sobolev bounds for `0<=mu<=1`. The usual
+difference energy estimate gives convergence to the smooth Euler solution
+V^0 on that interval; taking sufficiently many initial derivatives also
+gives convergence of the first time derivative of the velocity gradient.
+Consequently the inner strain converges to the evolving strain of V^0,
+whose derivative is LSP5, rather than to the stationary S.
+
+In the axial case there are fixed t_*>0 and R_*>0 such that, for every
+R>=R_* and `0<t<=t_*`, its actual axial component obeys
+
+```text
+a_R(t)<=a-(5a^2/28)t.                                      (LSP8)
+```
+
+Continuity of the limiting derivative and uniform convergence justify
+this bound; no equation for the later strain has been closed. In
+particular, increasing R does not supply a locally smooth approximation
+of the stationary affine history on this interval.
+Equivalently, sufficiently high common Sobolev bounds give a finite
+data-dependent bound K on `partial_t^2 grad V^mu` for `0<=mu<=1`.
+Taylor's formula and LSP5 then give the same interval uniformly in R;
+the size of that interval is not chosen from an uncontrolled future flow.
+
+The initial total energy and quartic moment scale as `R^5 E_1` and
+`R^7 F_1`. These are different full initial data with increasing resources,
+not free repeated renewals of one datum. No original-passive-remainder
+high record, arbitrary prescribed forcing realization, unpaid surplus,
+or counterexample to PGA17/PPC5 is constructed. Adding a vortex also adds
+its complete self and cross pressure; it cannot be inserted into LSP5
+without those terms. A different finite-energy parent or localization
+could work, but would need its own compatible pressure history estimate.
+
+This test rejects the radius-only stationary-parent replacement. It
+does not exclude finite bursts or prove that organized stretching cannot
+be rebuilt by actual fluid. The signed arbitrary-data history payment
+remains open. The pressure-kernel, local PDE and uniform-time arguments
+are analytic and self-reviewed, not Lean-certified. Exact finite checks
+support the identities; no novelty claim is made for the calculation.
+
+```sh
+python3 lean/navier-stokes/labs/localized_strain_parent.py
+```
