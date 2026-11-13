@@ -3447,6 +3447,22 @@ integral and its boundary must remain in any such estimate. A uniform
 direct partition comparisons remain another possible route. Full-Haar
 interface payment and arbitrary-history preservation remain open.
 
+The [thermal-prior calculation](../../../../../tools/yang-mills/thermal_prior_entropy.py)
+and [recorded runs](../../../../../tools/yang-mills/thermal_prior_entropy_results.json)
+separate that stronger mean-bias route from normalized entropy. A normalized
+Gaussian kernel and a quadratic primitive action on a thermally truncated
+fine interval give a current Hessian between `3*beta` and `4*beta`, but
+mean-mode gap greater than `1/(100*sqrt(beta))`; two-precision Arb enclosures
+certify the needed scalar integral signs. The expected absolute score
+Taylor remainder cannot have a beta-independent bound in this model.
+A critical growing-width family retains a nonzero thermal bias unless
+an earlier conditional-center margin is also paid. Nevertheless the
+exact minimum-centered source entropy is at most `log(4/(3-t))/2` for
+`0<=t<3`, by a one-dimensional Gaussian sandwich. These are analytic and
+external-certified scalar calibrations, not Lean theorems or Wilson
+counterexamples. They favor direct normalized comparison over an unpaid
+generic mean-bias inference.
+
 The paper's restricted-prior calibration gives a separate analytic warning:
 quadratic hidden interval integrations can retain a uniform current Hessian
 gap and exponential Hessian row bounds while a single-coordinate source
@@ -5021,9 +5037,11 @@ and [recorded calculations](../../../../../tools/yang-mills/averaged_conditional
 keep the full prior aliases and 49 non-tree cell coordinates. At prior penalty
 four, coarse curvature bounded by one, and corner `(0,1,0,0)` in plane `(0,1)`,
 the floating-point optima for `(side,depth,current penalty)` equal to
-`(4,3,4)`, `(4,3,8)` and `(6,4,8)` are `0.3524801`, `0.4830754` and
-`0.4979776`. The current penalty and prior history are explicit independent
-parameters. A strict margin uniform in volume/depth and its nonlinear
+`(4,3,4)`, `(4,3,8)`, `(6,4,8)` and `(8,4,8)` are `0.3524801`,
+`0.4830754`, `0.4979776` and `0.4986455`. The last run has primal-dual
+gap below `1.9e-15` and solve residual below `2.3e-15`; earlier direct
+Schur checks were not repeated in that run. The current penalty and
+prior history are explicit independent parameters. A strict margin uniform in volume/depth and its nonlinear
 counterpart remain open. These calculations enter no Lean theorem.
 
 [SU2WilsonAveragedHistoryStability.lean](SU2WilsonAveragedHistoryStability.lean)

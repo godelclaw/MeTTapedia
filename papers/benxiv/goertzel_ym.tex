@@ -3817,13 +3817,16 @@ pays no normalized entropy or signed marginal reserve.
 The accompanying
 \href{https://github.com/godelclaw/MeTTapedia/blob/62f5240867477c02efecab899a0fbae4c2a9f3c0/tools/yang-mills/averaged_conditional_centers.py}{Gaussian conditional-center diagnostic}
 and
-\href{https://github.com/godelclaw/MeTTapedia/blob/62f5240867477c02efecab899a0fbae4c2a9f3c0/tools/yang-mills/averaged_conditional_centers_results.json}{recorded calculations}
+\href{https://github.com/godelclaw/MeTTapedia/blob/550fdf4c2d78ac81b94ba649bc376eae9dcf3d15/tools/yang-mills/averaged_conditional_centers_results.json}{recorded calculations}
 retain all prior momentum aliases and 49 non-tree fine coordinates per
 cell. With prior penalties four, a unit bound on every coarse curvature,
 and corner $(0,1,0,0)$ in the $(0,1)$ plane, the floating-point optima
-for $(L,j,\alpha)=(4,3,4),(4,3,8),(6,4,8)$ are respectively
-$0.3524801$, $0.4830754$ and $0.4979776$. Direct Schur recursion and
-physical fine-link differences independently check the Fourier response.
+for $(L,j,\alpha)=(4,3,4),(4,3,8),(6,4,8),(8,4,8)$ are respectively
+$0.3524801$, $0.4830754$, $0.4979776$ and $0.4986455$.
+Physical fine-link differences independently check the Fourier response;
+the side-eight run has primal--dual gap below $1.9\cdot10^{-15}$ and
+linear solve residual below $2.3\cdot10^{-15}$. Direct Schur checks were
+performed separately at earlier depths, not repeated in this last run.
 The current penalty and the prior history are separate parameters; the
 stronger-current comparison is not identified with the actual nonlinear
 chain. These finite calculations leave a volume- and depth-uniform strict
@@ -11393,6 +11396,16 @@ argument; direct partition comparisons remain another possible route.
 Full-Haar interface payment and arbitrary-history preservation remain
 separate obligations.
 
+The one-variable calibration in Appendix~\ref{app:thermal-prior-bias}
+shows that a normalized Gaussian kernel, quadratic joint action and a
+current Hessian between $3\beta$ and $4\beta$ can still have mean--mode
+bias greater than $1/(100\sqrt\beta)$. Its entropy after the exact minimum
+shift is uniformly bounded. Thus a coupling-independent score Taylor
+budget is a stronger sufficient condition, not a consequence of those
+second-order bounds or a necessary condition for the normalized comparison.
+This is an analytic and externally certified scalar example, not a Lean
+theorem or a counterexample to the specified Wilson family.
+
 An analytic calibration in Appendix~\ref{app:restricted-prior-entropy}
 isolates the earlier-boundary issue. Integrating quadratic variables on
 fixed intervals produces a smooth current Hamiltonian with a uniform
@@ -17808,5 +17821,77 @@ $6.9\cdot10^{-56}$; the largest computed stationarity residual is below
 $4.9\cdot10^{-55}$. Quadrature error estimates, tail envelopes and
 precision agreement are numerical diagnostics, not certified interval
 bounds. The all-$N$ conclusion comes from the analytic inequalities above.
+
+
+\paragraph{Thermal mean bias with bounded normalized entropy.}
+\label{app:thermal-prior-bias}
+A second calibration distinguishes the mean-bias implementation from the
+partition comparison itself. For $\beta>0$ and $h,r>0$, let the fine input
+probability density be proportional to
+$e^{-\beta(u-h/\sqrt\beta)^2}\mathbf1_{|u|\leq r/\sqrt\beta}$.
+Its normalizer is
+$\beta^{-1/2}\int_{-r}^r e^{-(x-h)^2}\,dx$.
+Use the normalized kernel
+$K_\beta(v\mid u)=\sqrt{\beta/\pi}\,e^{-\beta(v-u)^2}$,
+then multiply its output by $e^{-\beta v^2}$ and normalize again.
+In $y=\sqrt\beta v$, the resulting potential, up to an additive constant, is
+\begin{equation}\label{eq:thermal-prior-potential}
+ h_{h,r}(y)=y^2-\log\int_{-r}^r e^{-(x-h)^2-(y-x)^2}\,dx.
+\end{equation}
+The fine conditional has density proportional to
+$e^{-2(x-(h+y)/2)^2}$ on $[-r,r]$.
+Integration by parts, with its nonnegative endpoint term, gives
+$\operatorname{Var}(x\mid y)\leq1/4$; hence
+$h_{h,r}'=4y-2\mathbb E(x\mid y)$ and
+$3\leq h_{h,r}''=4-4\operatorname{Var}(x\mid y)\leq4$.
+The primitive joint action is quadratic. For $h=r=1$, Gaussian completion gives
+\[
+ \mathbb E y=\frac{\int_{-1}^1x e^{-3x^2/2+2x}\,dx}
+                    {2\int_{-1}^1e^{-3x^2/2+2x}\,dx}<\frac15,
+ \qquad h_{1,1}'(21/100)<0.
+\]
+Arb integral enclosures at 192 and 256 bits certify both signs.
+Strict convexity puts the unique mode above $21/100$, so the physical
+mean--mode gap exceeds $1/(100\sqrt\beta)$. For the local inverse test
+$w=1/h_{1,1}''(y_{\min})$, the score has mean zero and the exact score
+Taylor remainder has absolute expectation at least $\sqrt\beta/100$.
+A beta-independent bound on that remainder therefore does not follow
+from a current gap, a fixed enclosing current chart and a quadratic
+primitive action. Restricting the output to any fixed neighborhood of
+zero preserves the failure at large $\beta$, by Gaussian-tail convergence.
+
+Increasing the earlier chart width alone does not remove this effect.
+For $h=3r/2$, the translation $x=r+\xi$, $y=r/2+z$ leaves joint cost
+$3r^2/4+\xi^2+(z-\xi)^2+z^2$, with $-2r\leq\xi\leq0$.
+As $r\to\infty$, dominated Gaussian integration gives
+$\mathbb E z=-1/\sqrt{6\pi}$ and limiting score
+\[
+ 3z+\frac{2e^{-z^2/2}}{\sqrt{2\pi}\operatorname{erfc}(z/\sqrt2)}.
+\]
+The certified signs $\mathbb E z<-23/100$ and score at $-221/1000$
+negative give limiting mean--mode gap greater than $9/1000$.
+The untruncated fine conditional center stays only a bounded thermal
+distance from its boundary. A growing fine-center margin or its
+complementary-sector payment is an additional hypothesis.
+
+Nevertheless, for $F_\beta(v)=(v+2/\sqrt\beta)^2/2$ and $0\leq t<3$,
+put $h_t(y)=h_{h,r}(y)-t(y+2)^2/2$, $Z_t=\int e^{-h_t}$ and
+$m_t=\min h_t$. The bounds $3-t\leq h_t''\leq4-t$ give the Gaussian
+sandwich for $Z_t e^{m_t}$ and therefore
+\begin{equation}\label{eq:thermal-prior-entropy}
+ \left|\log\frac{Z_t}{Z_0}+m_t-m_0\right|
+ \leq\frac12\log\frac4{3-t}.
+\end{equation}
+This is uniform in $\beta,h,r$; independent copies give the same constant
+per tested coordinate. At $h=r=1$ the computed values for
+$t=0.1,0.25,0.5,1$ are respectively
+$0.0123016$, $0.0310723$, $0.0632663$ and $0.1319343$.
+The \href{https://github.com/godelclaw/MeTTapedia/blob/550fdf4c2d78ac81b94ba649bc376eae9dcf3d15/tools/yang-mills/thermal_prior_entropy.py}{calculation}
+and \href{https://github.com/godelclaw/MeTTapedia/blob/550fdf4c2d78ac81b94ba649bc376eae9dcf3d15/tools/yang-mills/thermal_prior_entropy_results.json}{recorded runs}
+retain both normalizers, compare direct and staged integration, and
+separate quadrature estimates and Gaussian-tail bounds from the external
+interval certificates. The inequalities here are analytic, not Lean
+proofs or premises of the Wilson development. Failure of the stronger
+mean-bias shortcut leaves the normalized source target open.
 
 \end{document}
