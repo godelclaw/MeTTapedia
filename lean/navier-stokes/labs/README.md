@@ -112517,3 +112517,172 @@ support the identities; no novelty claim is made for the calculation.
 ```sh
 python3 lean/navier-stokes/labs/localized_strain_parent.py
 ```
+
+## Conservative quasilinear dynamics can reverse the quartic forecast
+
+[`quasilinear_quartic_defect.py`](quasilinear_quartic_defect.py) tests a
+statistical reduction against the velocity observation used by the L4
+continuation route. The reduction preserves total-energy cancellation,
+but it can predict decreasing quartic velocity while the actual unforced
+NS solution initially has increasing quartic velocity. A uniform family
+gives this discrepancy for every fixed finite streamwise GQL cutoff.
+
+The filter architecture is the standard quasilinear/generalized
+quasilinear approximation of
+[Marston--Chini--Tobias, equations (3)--(4)](https://arxiv.org/abs/1601.06720).
+Their conservative approximation interpolates between the streamwise
+mean model and the full nonlinearity. Their examples are barotropic
+statistical models, not arbitrary-data NS regularity theorems, and they
+do not claim exact preservation of the quartic forecast tested here.
+No such theorem is imported from those examples.
+
+### Retain the parent and its energy exchange
+
+On the normalized period-2pi torus let P0 be streamwise averaging, Pi the
+full Leray projection, and
+
+```text
+N(u)=-Pi[(u.grad)u],  v=u-P0u,
+R(u)=(Id-P0)N(v),
+N_QL(u)=N(u)-R(u).                                         (QLQ1)
+```
+
+This keeps the complete mean feedback P0N(v) and the mean/fluctuation
+cross terms; only the fluctuation part of their self-interaction is
+removed. P0 commutes with Pi and spatial derivatives. For every smooth
+solenoidal field,
+
+```text
+<u,R(u)>=<v,N(v)>=0,
+<u,N_QL(u)>=0.                                            (QLQ2)
+```
+
+Thus every smooth unforced viscous QL solution has the same kinetic
+energy identity as NS. A frozen parent would fail this test, but restoring
+the energy exchange does not restore the higher observation.
+
+### The complete source and an energy-invisible companion
+
+For integer m>=1 take actual smooth periodic data
+
+```text
+U=A sin(y)e1,
+v_m=(-sin(mx+y)/m, sin(mx)+sin(mx+y), 0),
+u0=U+epsilon v_m,                 A,epsilon>0.              (QLQ3)
+```
+
+These are planar data for the three-dimensional equation. Every positive
+viscosity gives an actual smooth unforced NS prefix. No finite Fourier
+closure is assumed: the checker calculates the complete projected source,
+including its canonical pressure and every generated mode.
+The fluctuation self-source is exactly
+
+```text
+P0N(v_m)=-(sin y)/(2m)e1,
+(Id-P0)N(v_m)
+ =sin(2mx+y)[1/(2m(4m^2+1)), -1/(4m^2+1), 0].              (QLQ4)
+```
+
+The second line has zero instantaneous energy work, but not zero
+quartic work. At m=1 write F=int|u|^4 and retain the full physical
+diffusion D4. The exact initial nonlinear productions are
+
+```text
+G_NS=A epsilon^2(epsilon^2-A^2)/5,
+G_QL=-A epsilon^2(4A^2+3epsilon^2)/20,
+G_NS-G_QL=7A epsilon^4/20,
+D4=(3A^4+28A^2 epsilon^2+51epsilon^4)/2.                    (QLQ5)
+```
+
+Here G_NS is the actual quartic pressure production after the full
+transport cancellation. G_QL is the reduced operator's quartic
+production, not the canonical NS pressure work of that same field.
+Both rates include the same initial `-nu D4`. Choose any nu>0,
+`A=256nu` and `epsilon=512nu`. Then
+
+```text
+F_NS'(0)/(nu A^4)=1489/10>0,
+F_QL'(0)/(nu A^4)=-12847/10<0.                            (QLQ6)
+```
+
+Smooth local NS evolution preserves the first strict sign for a
+nonzero interval. This is a genuine positive-viscosity physical example;
+the comparison concerns the QL vector field at the same initial datum.
+No global QL trajectory or instability theorem is asserted.
+
+### Initial mean and covariance checks do not detect this defect
+
+The omitted source in QLQ4 has streamwise frequencies +/-2m; the
+initial fluctuations have only +/-m. Therefore the initial mean rate
+and the first derivative of every streamwise two-point covariance agree
+between the two equations. Explicitly, for arbitrary separation xi and
+transverse locations y,y', the omitted contribution to
+`P0[v_i(x,y)v_j(x+xi,y')]` is zero by Fourier orthogonality.
+This is an initial-time statement, not agreement of complete histories.
+
+The generated third moment already differs. At m=1 the omitted source
+changes `partial_t P0[|v|^2v]`, with v the actual fluctuation epsilon v_1,
+by
+
+```text
+epsilon^4 sin(y) (7/40,-1/10,0).                          (QLQ7)
+```
+
+Its pairing with the same mean U gives the difference in QLQ5. Preserving
+energy and matching the initial covariance rate therefore do not certify
+the signed quartic history. This does not rule out exact reconstruction
+with additional state or memory, nor all possible nonlinear functions
+of covariance; it tests this specific closure and these diagnostics.
+
+### One argument covers every fixed finite cutoff
+
+For all integer m>=1 the complete calculation gives
+
+```text
+alpha=m/(m^2+4),
+beta=(8m^4+m^2-12)/(4m^3(m^2+4)),
+delta=(4m^2+3)/(4m^3(4m^2+1)),
+G_QL=A epsilon^2[-alpha A^2+beta epsilon^2],
+G_NS=G_QL+A epsilon^4 delta.                              (QLQ8)
+```
+
+alpha,delta and `2beta+delta` are positive. For the last assertion the
+numerator is `P=64m^6+28m^4-75m^2-12`; setting t=m^2-1>=0 gives
+`P=64t^3+220t^2+173t+5>0`. Choose
+
+```text
+q=epsilon^2/A^2=2alpha/(2beta+delta)
+ =8m^4(4m^2+1)/P,
+c_m=q alpha delta/(2beta+delta)>0.
+```
+
+Then `G_NS=c_m A^5` and `G_QL=-c_m A^5`. Let d_m be D4 of the unit
+datum with A=1 and epsilon=sqrt(q). It is finite and positive. Taking
+`A>nu d_m/c_m` retains the opposite signs after viscosity, with every
+parameter fixed in the initial datum. The rational identities and
+positive polynomial establish the family, not extrapolation from a
+finite list of wave numbers.
+
+For GQL cutoff Lambda=0 use m=1. For any fixed integer Lambda>=1 choose
+`m=floor(Lambda/2)+1`. All initial streamwise modes are then within
+the resolved low band, while the generated mode 2m lies above it.
+At this initial field the GQL equations discard exactly QLQ4, so the
+same sign discrepancy follows. This is `for every fixed cutoff there
+exist data`, not one datum defeating every increasing cutoff. It does
+not refute convergence on a fixed smooth history or an adaptive
+reduction with a certified defect bound.
+
+For the continuation programme, a reserve paid in QL/GQL must also pay
+the omitted quartic work before it applies to actual NS. The kinetic
+energy identity and good low-order statistics cannot supply that
+identification. These planar finite bursts are not an original-passive
+remainder high record, a counterexample to PGA17/PPC5, an arbitrary-data
+payment, or evidence of a singularity. The original passive remainder
+starts at Z=0 for each datum; G_NS above observes u, not G4(Z).
+Actual-history transfer remains
+analytic and self-reviewed, not Lean-certified. No complete QL/GQL
+formal library or new continuation consumer is introduced here.
+
+```sh
+python3 lean/navier-stokes/labs/quasilinear_quartic_defect.py
+```
