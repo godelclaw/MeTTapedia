@@ -28,6 +28,24 @@ crowded-defect extension or additional classical removal is claimed.
 The [receipt](../../tools/fourcolor/classical/polygonal-hole-measurements.json)
 separates Lean proofs, finite experiments and the remaining supply problem.
 
+The [minimum-region geometry](MettapediaFourColor/DefectCoreGeometry.lean)
+now bounds an exceptional core by 64 actual region vertices and supplies
+ambient corridor-distance constraints. A
+[joint overlap repair](MettapediaFourColor/JunctionOverlapRepair.lean)
+uses two actual component exchanges to join existing fields on a 159-vertex
+induced union. Its complete boundary contracts remain shared.
+
+The [boundary-release obstruction](MettapediaFourColor/BoundaryReleaseCoreGeometry.lean)
+proves that one jointly realized 20-variable relation admits no extension
+retaining each exterior colour or changing it only to colour four. An
+[independent native replay](../../tools/fourcolor/classical/boundary-release-core-measurements.json)
+realizes it on a minimum 188-vertex defect region in a 4,539-vertex sphere.
+Absorbing two original vertices supplies a checked 124-hole mixed programme,
+4,415 output vertices and 744 fewer darts. The finite obstruction and
+actual-path implication are Lean-proved; the native occurrence, minimum
+and positive repair remain program certificates. Universal adaptive supply
+is open. Two absorbed vertices are sufficient, not certified optimal.
+
 The [joint fan-filling theorem](MettapediaFourColor/FanHoleBatchOutput.lean)
 now reaches **minimum-degree-five pieces**. Independent degree-five/six
 stars are filled simultaneously, preserving shared boundary vertices and
@@ -74,7 +92,7 @@ also tests analogous formulas on refined antiprisms of both rim parities
 and refined cylinders of different widths and lengths. Those additional
 formulas remain program-checked. The six-column cylinder refinements also
 have the uniform Lean consumer below. The 42-vertex fixture rules out hexagonal
-holes alone for that geometry by an exact capacity argument, and supplies
+fans alone for that geometry by an exact capacity argument, and supplies
 a mixed pentagonal/hexagonal repair. General mixed-hole supply remains open.
 
 The [native route theorem](MettapediaFourColor/SphericalParityRoutes.lean)

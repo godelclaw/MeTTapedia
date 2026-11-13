@@ -63,13 +63,48 @@ force two adjacent interior vertices to use colour four. The
 rules out every cancelling program in that specified region. Minimum
 cardinality is not claimed; wider regions remain possible.
 
+The stronger [geometric core theorem](../../../lean/fourcolor-classical/MettapediaFourColor/DefectCoreGeometry.lean)
+supplies at most 64 exceptional vertices in a minimum connected defect
+region. Its remaining corridors are ambient geodesics, and encounters
+between distinct collars occur near marked ends. This bounds region
+structure, not collar width or the complexity of a compatible colouring.
+
+The [minimum-region obstruction and repair](../../../tools/fourcolor/classical/boundary-release-core-measurements.json)
+show why the boundary must remain a choice. An original 4,539-vertex sphere
+has a specified minimum 188-vertex defect region whose exterior has a unique
+three-colouring up to palette permutation. No complete colouring can retain
+each exterior value or change it only to colour four. Lean proves the
+20-variable obstruction and its actual-path interpretation; the native
+sphere, occurrence and minimum certificate are independently program-checked.
+Absorbing two original vertices admits a 124-hole mixed polygon programme,
+with 744 fewer darts and complete reconstruction. This finite repair does
+not prove universal adaptive supply or optimality of two absorbed vertices.
+
+Two [overlapping junctions](../../../lean/fourcolor-classical/MettapediaFourColor/JunctionOverlapRepair.lean)
+now have a Lean-proved joint repair using one actual Kempe-component switch
+in each patch. The resulting 159-vertex field preserves both complete
+boundary contracts. No new colouring table is added; universal geometric
+supply of the compatible source fields remains open.
+
+A separate [native capacity obstruction](../../../tools/fourcolor/classical/fan-repair-capacity-measurements.json)
+rules out every independent hexagonal **fan** programme on a 42-vertex
+sphere: cancellation needs at least twelve centres, while independence
+allows at most ten. Two pentagonal and ten hexagonal fans repair the same
+sphere in Lean. Non-fan polygon fillings are not excluded.
+
 **Remaining gap:** geometry has not been proved to supply compatible such
 patches throughout every original five/six sphere. Crowded defects, turns
-and corridor encounters are not covered by the one junction law. The
+and corridor encounters are not covered by the existing joint laws. The
 analytic connected-exterior three-colourability argument is stated in the
 paper separately from Lean results. Higher-degree supply remains further
 work. Neither a supplied cancellation solution nor an already extendible
 boundary counts as a universal supplier.
+
+Witness-retaining composition and relational cycle theory provide a precise
+way to keep the selected region, intermediate fields and reconstruction
+together. They do not assert that a compatible section exists. The remaining
+geometric implication must supply a release or merge and prove progress;
+absorbing the entire graph is not an independently solved terminal case.
 
 The [living PDF](../goertzel_4cp.pdf) and
 [polygonal receipt](../../../tools/fourcolor/classical/polygonal-hole-measurements.json)

@@ -11,6 +11,46 @@ odd pieces is open. The [receipt](intrinsic-reduction-measurements.json)
 records the independent 31-root audit and fresh leaf checks; it credits no
 additional removal from the **633 / 473 / 32** classical ledger.
 
+The [adaptive boundary receipt](boundary-release-core-measurements.json)
+records a more recent, precisely scoped obstruction. A specified minimum
+188-vertex defect region in an original 4,539-vertex sphere admits no
+four-colouring that leaves each exterior value unchanged or changes it only
+to colour four. The 20-variable contradiction and its actual-path
+interpretation are Lean-proved. The native occurrence and minimum are
+independently program-checked. Absorbing two original vertices permits a
+124-hole polygon programme with complete reconstruction and 744 fewer
+darts. This does not prove that two is optimal, or supply the adaptive choice
+universally. The classical ledger remains unchanged.
+
+Replay the native geometry, obstruction and positive programme from the
+repository root (Python with NetworkX):
+
+```sh
+python3 tools/fourcolor/classical/check_boundary_release_core.py
+```
+
+The optional minimum certificate uses NumPy and a C++17 compiler. Generate
+the terminal-subset bounds, then verify their inequalities independently:
+
+```sh
+mkdir -p build/boundary-release
+python3 tools/fourcolor/classical/check_boundary_release_core.py \
+  --write-steiner-input build/boundary-release/sphere.txt
+c++ -O2 -std=c++17 tools/fourcolor/classical/terminal_tree_probe.cpp \
+  -o build/boundary-release/terminal-tree
+build/boundary-release/terminal-tree build/boundary-release/lower.bin \
+  < build/boundary-release/sphere.txt > build/boundary-release/tree.json
+python3 tools/fourcolor/classical/check_boundary_release_core.py \
+  --minimum-bounds build/boundary-release/lower.bin
+```
+
+The independent checker uses the stored matching tree and tests all root,
+edge and split inequalities; it does not trust the C++ recurrence. These
+native and minimum checks are not Lean proofs. The
+[fan-capacity receipt](fan-repair-capacity-measurements.json) separately
+records a native Lean obstruction to hexagonal fans alone and a mixed
+pentagonal/hexagonal repair.
+
 The [current complete assembly](../../../lean/fourcolor-classical/MettapediaFourColor/TriangleChainComplete.lean)
 retains **633 coverage entries / 473 original repair certificates / 32 rules**.
 Its [dependency audit](triangle-chain-measurements.json) removes 56 originals

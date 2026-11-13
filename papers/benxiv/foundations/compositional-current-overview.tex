@@ -46,6 +46,16 @@ The separate complete classical endpoint remains
 It reuses Robertson--Sanders--Seymour--Thomas through Gonthier--Werner and
 Chris Emery. It is not a premise of the intrinsic theorem.
 
+The latest investigation strengthens the geometric decomposition but does
+not close universal supply. A minimum connected defect region has an
+exceptional core of at most 64 region vertices. Its remaining corridors
+obey proved distance constraints. However, one such minimum region on an
+actual sphere admits no fixed-field boundary repair; admitting two more
+original vertices repairs that instance. The successful construction is
+independently replayed, while the finite obstruction and its interpretation
+on actual paths are Lean-proved. These results locate a necessary adaptive
+choice, rather than prove that a compatible choice always exists.
+
 \section{Eulerian geometry supplies its own reductions}
 
 A spherical triangulation is Eulerian when all actual vertex degrees are
@@ -252,6 +262,17 @@ eight pentagonal and eighteen hexagonal sites; the output has 66 vertices,
 finite witness is not a geometric supply theorem for arbitrary refinements.
 The replay is \path{tools/fourcolor/classical/check_supplied_fan_geometry.py}.
 
+A stronger, native Lean obstruction rules out \emph{hexagonal fans alone}
+on the 42-vertex frequency-two icosahedral sphere. Its twelve defects
+require at least twelve hexagonal fans. Twenty triangular clique blocks,
+with each hexagonal centre in exactly two blocks, permit at most ten
+independent centres. This covers every independent selection and every
+fan root, not merely a failed path choice. Two pentagonal and ten hexagonal
+fans instead give a checked Eulerian output with 30 vertices and 72 fewer
+darts. The result concerns fans; it does not exclude non-fan fillings of
+hexagons. The roots are \path{HexFanCapacityObstruction.no_hexagonal_cancellation}
+and \path{HexFanCapacityMixedRepair.complete_reconstruction}.
+
 \section{Geometry supplies parity transport through refined regions}
 
 A hexagonal filling changes parity at two boundary vertices. Two suitably
@@ -442,6 +463,16 @@ geometric restrictions, but do not imply a fixed corridor width or that
 all encounters have a prescribed junction shape.
 The consumer is \path{DefectRegionGeometry.supplied}.
 
+The stronger \path{DefectCoreGeometry.supplied} bounds an exceptional core
+by 64 actual vertices of $S$. It contains every defect and both endpoints
+of every induced edge outside the chosen tree. Outside the core, region
+vertices have induced degree two and form a forest. Moreover,
+\path{DefectCorridorGeometry.supplied} proves that unbranched tree paths
+are ambient geodesics. Two distinct corridors whose radius-$r$ collars
+meet do so within tree distance $2r$ of marked ends. The count does not
+bound the ambient collar, supply injective rectangular charts, or colour
+the crowded core.
+
 There is also an analytic exterior argument, not yet a native Lean
 formalization. If $S$ is connected and contains every odd-degree vertex,
 each component $H$ of $G-S$ is an internally even near-triangulation after
@@ -469,6 +500,45 @@ are replayed exactly, and
 implication in Lean. This region is not claimed to have minimum cardinality.
 A wider neighbourhood has the previously checked repair, so the result
 specifically rules out using connectedness as the entire extension guard.
+
+\subsection{A minimum region can require a different boundary}
+
+Fix an exterior three-colouring $c$ and permit exterior vertices either to
+retain $c$ or change to colour four. Interior colours are freely chosen,
+but all choices must agree on actual shared vertices. The theorem
+\path{BoundaryForcedRelease.conditions_iff} characterizes this extension
+by joint constraints from original edges, common exterior neighbours and
+edges joining two exterior vertices. Its
+\path{polygonal_reduction} consumer produces the actual mixed-hole
+reduction when those constraints are satisfied. It does not assert their
+satisfiability.
+
+An original 4,539-vertex five/six sphere has a specified minimum connected
+188-vertex region containing its twelve defects. Its exterior has exactly
+three triangle-equality classes, hence a unique three-colouring up to a
+global palette permutation. Twenty region vertices realize 118 forbidden
+colour pairs. Four cases and explicit neighbour-support deductions prove
+that this joint relation is empty. Lean proves both the finite obstruction
+and its implication for any actual shared-path occurrence:
+\path{BoundaryReleaseCoreObstruction.no_field} and
+\path{BoundaryReleaseCoreGeometry.no_extension}.
+
+The sphere, occurrence and minimum are independently program-checked.
+Minimum cardinality is certified by terminal-subset lower bounds and a
+matching 187-edge tree; no colouring search is part of that minimum
+certificate. The native occurrence itself has not been replayed in Lean.
+Thus this is an obstruction to fixed-field repair at one specified
+minimum region, for every exterior three-colouring. It does not exclude
+choosing another minimum region or revising the boundary jointly.
+
+Absorbing two original vertices enlarges the region to 190 vertices and
+admits an independently replayed polygonal programme: 121 hexagonal and
+three pentagonal holes give a 4,415-vertex Eulerian sphere with 744 fewer
+actual darts. Its complete three-colouring reconstructs a proper colouring
+on every original edge, retaining each exterior value or changing it to
+colour four outside the enlarged region. Two absorbed vertices are
+sufficient; their optimality is not claimed. The public replay stores
+polygon choices rather than a new table of complete colourings.
 
 \subsection{A joint junction with arbitrarily long arms}
 
@@ -511,6 +581,28 @@ every spherical defect region contains an admissible arrangement of these
 patches. A related pentagonal-cone junction passed exact program replay;
 its spherical occurrence and general extension remain unproved.
 
+Two overlapping copies also have a proved joint repair. Their original
+fields disagree on five of 35 shared vertices. One actual interior
+Kempe-component exchange in each patch changes three and four vertices,
+respectively, and produces one proper field on the entire 159-vertex,
+416-edge induced union. Both complete boundary contracts survive.
+\path{JunctionOverlapRepair.joint_exchange} and
+\path{JunctionOverlapRepair.reconstruct} use the existing fields; no new
+colouring table is added. Geometry has not yet been proved to supply
+these particular source choices at every crowded junction.
+
+\subsection{What relational composition contributes}
+
+The witness-retaining composition and relational cycle laws in MeTTapedia
+describe how a chosen boundary and its dependent reconstruction are kept
+together. For a cycle, a compatible global section corresponds to a
+fixed point of the composite relation, with all intermediate witnesses
+retained. This is an equivalence, not an existence theorem. The geometry
+must still supply a section. In particular, a palette permutation cannot
+replace the integer flux or the shared physical component data. The
+current constructions use their existing joint-witness interfaces; no
+new upstream theory import is required for the audited results.
+
 \section{The remaining universal gap}
 
 The new families close complete geometry-to-colouring chains on their
@@ -525,14 +617,18 @@ missing universal implication is now:
 \text{strip, junction and defect fillings matching its exterior.}
 \end{gathered}
 \]
-The bounded number of tree branches does not bound corridor width or
-separate nearby defects. The connected-region counterexample rules out a bare connectedness guard.
-The checked planar-grid junction does not cover crowded defect clusters,
-arbitrary turns or all boundary states. The
-shortest-connector inequalities constrain these cases but do not solve
-them. Exterior three-colourability likewise leaves the extension through
-the selected region open. There is no universal original-map supplier,
-no proof of impossibility, and no established runtime for recognition.
+The bounded exceptional core and shortest-connector inequalities constrain
+encounters without supplying compatible colours across them. The minimum
+region counterexample rules out treating minimum cardinality as an extension
+guard. The checked planar-grid junction and overlapping-pair repair do not
+cover every crowded cluster, arbitrary turn or wrapped collar. A bounded
+collar enlargement succeeds on preserved examples, but has no universal
+proof. The unresolved implication is that every remaining obstruction
+admits a geometrically supplied compatible release or merge, with a proved
+progress measure and an independently solved terminal case. Absorbing the
+entire graph merely restates the colouring problem. There is no universal
+original-map supplier, no proof of impossibility, and no established
+runtime for recognition.
 
 Higher-degree vertices and the general planar endpoint remain further
 obligations. Any extension must preserve actual spherical output, strict
@@ -567,9 +663,11 @@ Geometrically supplied parity transport & Every five/six sphere at refinement fr
 Path bends and complete joint reconstruction & Proved; $12m|E(H)|$ actual darts removed \\
 Joint polygonal programs & Native geometry, parity and $6|S|$ dart decrease proved \\
 Positive-frequency concrete consumers & All icosahedral and six-column-cylinder refinements \\
-Connected defect-region geometry & At most ten tree junctions; separator and distance constraints \\
+Connected defect-region geometry & At most ten tree junctions; at most 64 core vertices; ambient corridor bounds \\
 Three-arm joint patch & Actual grid graph; arbitrary independent arm lengths \\
-Pentagon-only, forest lift and bare connected support & Exact obstructions; wider supply remains open \\
+Overlapping junction repair & Two actual component switches; one common 159-vertex field \\
+Pentagon-only and hexagonal-fan-only restrictions & Scoped native obstructions; mixed polygons remain available \\
+Minimum-region fixed-field repair & Lean obstruction; native occurrence and adaptive repair program-checked \\
 Universal supply for remaining odd pieces & Open \\
 Complete classical ledger & 633 entries / 473 originals / 32 rules \\
 Junction finite base & 234 complete witnesses on 97 vertices; 13 periodic strip states \\
@@ -579,27 +677,28 @@ Whole-proof speedup or algorithmic runtime & Not established \\
 \end{tabular}
 \end{center}
 The \href{../../tools/fourcolor/classical/polygonal-hole-measurements.json}{polygonal reduction receipt}
-records 98 audited roots and 16,421 reachable declarations. Its fresh
-source replays include the native reduction, actual suppliers, joint grid
-patch and minimum-region constraints. The separate
+records 98 roots and 16,421 reachable declarations, with fresh replays of
+the native reduction, suppliers, grid patch and region constraints. The
 \href{../../tools/fourcolor/classical/junction-protocol-replay.json}{junction replay}
-records the solver-free finite check; a search solver is not trusted by the
-Lean proof. The analytic exterior lemma and the pentagonal-cone experiment
-are not counted as Lean proofs.
+checks the finite witnesses without trusting their search solver. The
+analytic exterior lemma and pentagonal-cone experiment are not Lean proofs.
 
-The \href{../../tools/fourcolor/classical/native-fan-reduction-measurements.json}{supplied transport receipt}
-records the full geometry-to-reconstruction audit and fresh source replays.
-The earlier \href{../../tools/fourcolor/classical/minimum-five-fan-measurements.json}{minimum-five extension receipt}
-audits 47 roots and 12,484 declarations; the earlier
-\href{../../tools/fourcolor/classical/intrinsic-reduction-measurements.json}{intrinsic reduction receipt}
-records exact roots, sources and fresh leaf-module replays. Its dependency
-audit excludes the completed Four Colour theorem, original configuration
-certificates, discharging presentations and minimal-counterexample
-assumptions. Only \texttt{propext}, \texttt{Classical.choice} and
-\texttt{Quot.sound} are permitted. Generic combinatorial-map geometry is
-reused with attribution.
+The \href{../../tools/fourcolor/classical/boundary-release-core-measurements.json}{minimum-region receipt}
+records four roots, 9,529 declarations and three fresh module replays.
+The \href{../../tools/fourcolor/classical/fan-repair-capacity-measurements.json}{fan-capacity receipt}
+records sixteen roots and 10,692 declarations, including the native sphere
+and mixed repair. The
+\href{../../tools/fourcolor/classical/junction-overlap-measurements.json}{overlap receipt}
+records actual component exchanges and whole-field gluing. Declaration
+counts overlap and are not added together.
 
-The complete lane gate also passes using prepared artifacts for unchanged
-imports. This is not a fresh replay of every original classical
-certificate. Frontend costs measure verification work, not an asymptotic
-colouring bound or total proof-size compression.
+The \href{../../tools/fourcolor/classical/native-fan-reduction-measurements.json}{transport},
+\href{../../tools/fourcolor/classical/minimum-five-fan-measurements.json}{minimum-five}
+and \href{../../tools/fourcolor/classical/intrinsic-reduction-measurements.json}{intrinsic}
+receipts retain the earlier audits. Constructive roots exclude the complete
+theorem, original certificates, discharging and noncolourability premises;
+only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}
+are permitted. Generic map geometry is reused with attribution.
+
+The incremental lane gate passes; unchanged imports are cached. No
+whole-proof speedup or algorithmic bound is claimed.

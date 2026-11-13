@@ -105,7 +105,7 @@
 \title{Compositional Colouring and the Four Colour Theorem:\\
 \large Verified Reconstructions, Interface Limits and Geometric Coverage}
 \author{The MeTTapedia formalization effort}
-\date{6 November 2026}
+\date{13 November 2026}
 
 \begin{document}
 \maketitle
@@ -129,12 +129,18 @@ map without further refinement. The general positive-frequency transport
 uses a coarse colouring; the concrete consumers derive it independently
 from earlier geometric constructions.
 
-Universal supply remains open. An exact exterior obstruction defeats a
-specified minimum-forest lift. The revised connected-region approach has
-proved geometric bounds and a joint three-arm colouring law with arbitrary
-arm lengths. A second exact obstruction shows that connectedness and a
-three-colourable exterior alone do not guarantee extension. No theorem yet
-supplies compatible patches in every residual sphere. The junction uses a fixed, explicitly counted finite witness base.
+Universal supply remains open. Minimum connected defect regions have a
+proved exceptional core of at most 64 region vertices, with shortest
+corridors outside it. Joint three-arm colourings extend to arbitrary arm
+lengths, and an actual overlapping pair is repaired by coordinated Kempe
+exchanges. A kernel-checked obstruction, realized computationally on an
+original sphere, defeats fixed-field repair even at a specified minimum
+region. Absorbing two further vertices repairs that instance. Thus the
+region and its colouring witnesses must remain joint choices; no theorem
+yet supplies them for every sphere. A separate native capacity obstruction
+rules out hexagonal fans alone. Mixed and non-fan polygon fillings remain
+available. Finite witness bases and program-checked geometry are counted
+separately from Lean proofs.
 
 The separate complete classical Lean theorem reuses
 Robertson--Sanders--Seymour--Thomas, Gonthier--Werner and Chris Emery.
