@@ -4982,6 +4982,40 @@ prior, Haar factors, sourced regional normalizers, connected bad activities
 and the full signed reserve remain additional estimates under the same
 actual generated law. No depth-iterated source transport bound is asserted.
 
+[WilsonRootedCenterComparison.lean](WilsonRootedCenterComparison.lean)
+pays the path-alignment premise at a localized rooted center. For
+`W=rootedChart(V,b)`, every original path has chord at most `2*norm(b)`
+relative to its retained link, at arbitrary V. The rooted chart fixes both
+coordinate connectors; the remaining two links give this constant. If V
+has plaquette chords at most theta, W has chords at most `theta+4*norm(b)`.
+
+`primitiveFirstResponse` is the proved genuine first derivative of the
+existing primitive joint cost in the same relative imaginary fine-link
+scores. `relativePrimitiveCost` keeps the ordered relative plaquette and
+path words, all kernel normalizers and the aligned vacuum. For beta>=1,
+0<=alpha<=8, p,C>=0, beta>=(32*C*p)^2, regular V at p/sqrt(beta) and
+norm(b)<=C*p/sqrt(beta), `primitive_thermal_comparison` gives
+
+```
+abs(jointCost(U)-jointCost(W)-firstResponse(U,W)-relativeCost(U,W))
+  <= 2^92*(1+C)*p/sqrt(beta) * sum_e beta*chord(U_e,W_e)^2
+```
+
+The constants precede volume and fields, and U ranges over all SU(2).
+The frozen kernel calibration is included by alpha=4*betaStart/beta on
+the comparable-coupling window. `exists_current_center_comparison`
+instantiates this geometry at the actual sourced next conditional's
+minimum, with C equal to the existing current source-center constant and
+threshold max(couplingThreshold(p),(32*C*p)^2). That center is chosen before
+U. Every inherited first regular-prior, chart, exterior, source and
+reference-lift hypothesis remains; the source reference index is not an
+arbitrary nonlinear depth. The primitive Wilson action in the comparison
+is not the generated prior in that current Hamiltonian. Its stationarity
+does not cancel the primitive response alone. Generated-prior/Haar terms,
+source minimum shifts, local normalizers and bad activities remain to be
+paid under the same actual generated law; no entropy or full signed
+reserve follows from this pointwise comparison.
+
 The [Gaussian conditional-center diagnostic](../../../../../tools/yang-mills/averaged_conditional_centers.py)
 and [recorded calculations](../../../../../tools/yang-mills/averaged_conditional_centers_results.json)
 keep the full prior aliases and 49 non-tree cell coordinates. At prior penalty
