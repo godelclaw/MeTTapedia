@@ -112686,3 +112686,207 @@ formal library or new continuation consumer is introduced here.
 ```sh
 python3 lean/navier-stokes/labs/quasilinear_quartic_defect.py
 ```
+
+## Direct quartic pressure payment for selected separated interactions
+
+[`quartic_frequency_payment.py`](quartic_frequency_payment.py) checks the
+local algebra and exact finite Fourier partitions supporting a partial
+payment of the actual quartic self-pressure work. The estimate below
+selects interactions from the full field at every time. It does not
+replace NS by a reduced equation or assume that a frequency sector is
+invariant. The complementary signed source remains unpaid.
+
+The analytic argument uses the standard low/high and comparable-frequency
+decomposition described in
+[Danchin's Littlewood--Paley lecture](https://crossfields.impan.pl/school/publication/danchin/).
+No arbitrary-data result is imported from its small-data application.
+The estimates and PDE application below are analytic and self-reviewed,
+not new Lean certificates; the checker certifies its finite algebra only.
+
+### Weighted quartic diffusion controls nonlinear frequency blocks
+
+Let v be smooth and solenoidal, either decaying on R3 or mean-zero on the
+normalized period-2pi torus. Set
+
+```text
+Q=v tensor v, e=tr Q, p=R_i R_j Q_ij,
+E=||v||2^2, X^2=int |v|^2|grad v|^2, Y^2=int |grad e|^2,
+D4=4X^2+2Y^2, G4=4int p v.grad e.                         (QF1)
+```
+
+p is the complete canonical self-pressure. On T3 the original generated
+field Z has mean zero because the actual velocity and original passive
+field retain the same initial mean. Remove the scalar mean of e when
+using homogeneous blocks; its gradient and G4 are unchanged.
+
+For Psi(a)=|a|a, elementary monotonicity gives
+`|a-b|^4<=4|Psi(a)-Psi(b)|^2`. One explicit verification, with r=|a|,
+s=|b| and z=1+cos(angle(a,b)) in [0,2], is
+
+```text
+4|Psi(a)-Psi(b)|^2-|a-b|^4
+ =(r-s)^2(3r^2+2rs+3s^2+4rsz)+4r^2s^2 z(2-z)>=0.
+||grad Psi(v)||2^2=X^2+3Y^2/4<=3D4/8,
+||grad Q||2^2=2X^2+Y^2/2<=D4/2.
+||v(.-h)-v||4^4<=(3/2)|h|^2D4.                          (QF2)
+```
+
+Psi is C1 at zero, so these formulas require no division there. The
+translation estimate follows by integrating grad Psi along a segment
+and using translation invariance of L2. It also holds for periodic
+translations through the periodic extension.
+
+Fix a radial low pass S_P with symbol chi(xi/P), equal to one for
+|xi|<=P and zero for |xi|>=2P, with at least eight continuous derivatives.
+Define `Delta_n=S_(2^n)-S_(2^(n-1))`, P=2^n. Its kernel has zero integral
+and finite absolute half moment. Minkowski and QF2 imply
+
+```text
+||v_n||4<=C P^(-1/2)D4^(1/4),
+||Q_n||1+||p_n||1+||e_n||1<=C E,
+||Q_n||2+||p_n||2+||e_n||2<=C P^(-1)D4^(1/2),
+||p_n||_(4/3)+||e_n||_(4/3)
+                  <=C E^(1/2)P^(-1/2)D4^(1/4),
+sum_n P^2||Q_n||2^2<=C D4.                              (QF3)
+```
+
+The L1 bounds use annular kernels, including the localized pressure
+multiplier. They do not assume an L1 endpoint bound for the full Riesz
+transform. The L4/3 bound interpolates L1 and L2 with equal weights.
+The final sum is Plancherel with finite annular overlap. QF3 does not
+assert a square-summed H1/2 bound for v.
+
+The corresponding low-frequency estimates are
+
+```text
+||S_Mv||infty<=C E^(1/2)M^(3/2),
+||grad S_Mp||infty+||grad S_Me||infty<=C E M^4.            (QF4)
+```
+
+Use Fourier Cauchy for the first and |Qhat|<=C E for the second. On T3
+the mean-free fields and derivatives vanish when M<1/2; the remaining
+lattice counts have the same bounds with fixed domain constants. No
+sharp ball projection acts on L-infinity.
+
+### Keep a fixed partition and sum before using Young's inequality
+
+Choose Ecap>0, nu>0 and a dyadic K=2^n0 from original parameters, with
+K>=1 on T3. Assume only E<=Ecap. For P=2^n define
+
+```text
+Mv(P)=min(P/256,c(nu/Ecap^(1/2))^(2/3)P^(2/3)),
+Mq(P)=min(P/256,K^(7/8)P^(1/8)),
+mv(n)=floor(log2 Mv(P)), mq(n)=floor(log2 Mq(P)).          (QF5)
+```
+
+c>0 is chosen sufficiently small from the fixed kernel and overlap
+constants, before the history. Expand the same observation as
+`G4=4sum_(i,j,k) int p_i v_j.grad e_k`, and put n=max(i,j,k).
+Resonance requires the largest two indices to differ by at most three.
+Partition its terms into the coarse cube i,j,k<=n0 and, for n>n0:
+
+- the low-velocity terms j<=mv(n);
+- the low-pressure terms i<=mq(n);
+- the low-trace terms k<=mq(n).
+
+These three selected sets are disjoint on the resonant set: every
+selected low index is at least eight below n, so two low frequencies
+cannot balance the third. Assign ties in the two high indices to
+`(n,n-d)`, 0<=d<=3, and `(n-d,n)`, 1<=d<=3. This counts each pair once.
+Sum the low slot into its complete S_(2^mv) or S_(2^mq) before estimating.
+There is no count of low scales. This partitions the observation; it
+does not assert a permutation-symmetric modified NS operator.
+
+Call the four contributions G_C,G_V,G_P,G_T. Fourier support gives
+
+```text
+|G_C|<=C Ecap^(5/2)K^(11/2).
+|G_V|<=C sum_n Ecap^(1/2)Mv(P)^(3/2)P
+                 ||Q_n||2 sum_(|d|<=3)||Q_(n+d)||2
+      <=nu D4/16.                                        (QF6)
+```
+
+For the first estimate use `||S_Kp||infty<=C E K^3`,
+`||S_Kv||2<=C E^(1/2)` and `||grad S_Ke||2<=C E K^(5/2)`.
+For the second use the low-velocity bound, QF3 and the high derivative
+on e, then choose c small enough to absorb the finite-overlap sum.
+
+For G_P integrate the derivative onto the same low pressure sum, using
+div v_j=0. For G_T the derivative is already on the low trace. Each
+high pair costs at most
+
+```text
+C Ecap^(3/2)Mq(P)^4 P^(-1)D4^(1/2).
+Mq(P)^4/P<=K^(7/2)P^(-1/2),
+sum_(P>K,dyadic) K^(7/2)P^(-1/2)<=C K^3,
+|G_P|+|G_T|<=C Ecap^(3/2)K^3D4^(1/2)
+             <=nu D4/16+C nu^(-1)Ecap^3K^6.              (QF7)
+```
+
+Use Young only after the geometric sum. Using it separately without
+summable weights would introduce an infinite charge. The derivative
+transfer, full pressure projection and shared quadratic field Q are
+retained. Smooth truncation and these convergent bounds justify passing
+to all selected scales. The R3 coarse cube is one telescoped product,
+without an extra absolute-summability assumption at low frequency.
+
+### One partial payment on every actual prefix, with an exact residual
+
+Set `Gsafe=G_C+G_V+G_P+G_T` and `Gres=G4-Gsafe` exactly. Then
+
+```text
+|Gsafe|<=nu D4/8+C[Ecap^(5/2)K^(11/2)+nu^(-1)Ecap^3K^6].
+Bsafe=C H[Ecap^(5/2)K^(11/2)+nu^(-1)Ecap^3K^6],
+|int_0^S exp(-lambda0t)Gsafe(Z(t))dt|
+ <=Bsafe+nu/8 int_0^S exp(-lambda0t)D4(Z(t))dt, S<=H.     (QF8)
+```
+
+Apply this with Ecap>=4||u0||2^2 and lambda0>=0 from the ORIGINAL passive
+construction; the zero datum is separate. All scales and constants are
+chosen before every same-datum prefix. Generated parents remain in the
+actual equation, and the quartic diffusion is charged from the same
+balance. No passive reference, spent resource or clock is restarted.
+
+Writing C0 for the fixed charge per unit time in QF8 and
+`phi(t)=exp(-lambda0t)`, a nonnegative partial reserve is
+`J(t)=C0 int_t^H phi+int_0^t phi[nu D4/8+C0-Gsafe]`.
+Its initial value is at most HC0 and `J'=phi(nu D4/8-Gsafe)`.
+Its nonnegativity uses the proved pointwise payment, rather than an
+assumption that the ledger stays solvent. It pays only this selected bill.
+
+PPC5 would follow if the remaining actual history satisfied
+`int exp(-lambda0t)Gres<=Bres+nu/8 int exp(-lambda0t)D4` with one finite
+original-data Bres before all such prefixes. That estimate is OPEN.
+Gres includes comparable observed scales and separations outside QF5;
+it is not discarded or assigned a favorable sign.
+
+The limits are visible under scaling. On R3, `v_lambda=lambda v(lambda x)`
+gives E_lambda=lambda^(-1)E and D4_lambda,G4_lambda=lambda^3 times their
+original values. Taking K_lambda=lambda K makes both charges scale by
+lambda^3 too, up to fixed dyadic rounding factors. Thus this estimate
+names no extra critical power. A modified averaged equation retains its
+own additional quartic work; QF8 alone does not exclude it.
+
+For energy-normalized compact concentration
+`v_lambda=lambda^(3/2)W(lambda x)`, E is fixed, D4 grows as lambda^5
+and G4 as lambda^(11/2). For a fixed seed with positive G4, QF8's
+pointwise bound forces Gsafe/G4 to tend to zero at fixed Ecap,nu,K.
+The residual therefore retains the leading concentrated contribution.
+This is a kinematic scaling test, with actual local NS initial-data
+transfer available. It is not a reached high record of original Z,
+a counterexample to a full-datum allowance, or a singularity construction.
+
+The checker verifies QF2 algebra, the scaling exponents, and exact signed
+pressure partitions on five finite Fourier fixtures. An independent
+high-pair/low-pass calculation agrees with the block-by-block assignment.
+Every selected role and the residual are nonzero in the tests. Its
+rational C8 filter has a ninth-order transition at each endpoint.
+The fixture value c=1/256 tests partition identities; it is not a
+certificate for the sufficient analytic kernel constant in QF6.
+No continuum kernel estimate, actual history or arbitrary-data payment
+is certified by those finite tests. No sector-invariance programme or
+new formal continuation consumer follows from this partial estimate.
+
+```sh
+python3 lean/navier-stokes/labs/quartic_frequency_payment.py
+```
