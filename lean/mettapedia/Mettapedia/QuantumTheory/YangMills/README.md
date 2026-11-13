@@ -3744,10 +3744,48 @@ The endpoint is the actual primitive Wilson conditional with its
 normalized kernel and Haar density. The full quadratic reference keeps
 all lower jets and its nonzero mean. Root patches cost at most 68 factors
 per root. Shared norm-moment helpers are consolidated in the probability
-leaf; earlier theorem statements remain unchanged. Physical curvature
-sources, their sourced quadratic forms and classical minimum shifts,
-later generated priors, differentiated bad interfaces and full-Haar
-reconstruction are not supplied. The signed reserve remains open.
+leaf; earlier theorem statements remain unchanged. This estimate uses Taylor-remainder sources; the physical-source
+extension follows below. Exact classical minimum-shift entropy, later
+generated priors, differentiated bad interfaces and full-Haar
+reconstruction remain separate. The signed reserve remains open.
+
+[WilsonRegularPhysicalSources.lean](WilsonRegularPhysicalSources.lean)
+completes the actual selected primitive Wilson plaquette source while
+retaining its full first jet and all normalized kernel/Haar terms.
+For every regular remainder profile in [-1,1] and every physical tilt
+in the explicit positive interval [0,sourceRate], counting coercivity
+is beta*centerGap/4 and spatially weighted coercivity is
+beta*centerGap/8. Thermally bounded frozen exteriors are included.
+Every constrained sourced minimum is localized; local moments of all
+even orders have explicit order dependence. Actual physical-score
+variance is bounded by `energyVarianceCoefficient*(1+p)^2*card(T)`;
+the tested set and inserted source set may differ.
+
+[WilsonRegularPhysicalComparison.lean](WilsonRegularPhysicalComparison.lean)
+uses those proved bounds to sum spatial covariance and integrate the
+exact normalized source rectangle. A second interpolation retains the
+physical source's changed quadratic form. For the fixed cutoff
+completionRadius, integration radius completionRadius/2 and
+beta>=WilsonRegularThermalComparison.fixedThreshold(p),
+`fixed_primitive_physical_source_comparison` proves
+
+```
+|log E_primitive exp(sigma*beta*physicalEnergy T)
+ - log E_quadratic exp(sigma*quadraticSource T)|
+ <= sigma*normalizationCoefficient*(1+p)^4*card(T)/sqrt(beta).
+```
+
+The source interval and coefficients precede volume, retained fields,
+regions, exteriors and selected plaquettes. Retained plaquette chords
+and every frozen exterior coordinate are <=p/sqrt(beta); 4<=alpha<=8.
+The reference is on the same bounded chart. Its source is the full
+quadratic Taylor polynomial in rooted coordinates before freezing the
+exterior, with every constant and linear term retained. The exact first
+free-energy derivative is reusable in
+[GibbsFreeEnergyDerivative.lean](../../ProbabilityTheory/GibbsFreeEnergyDerivative.lean).
+No untruncated Gaussian determinant, classical minimum-shift entropy,
+complete kinetic-reference source, arbitrary generated prior, bad
+interface payment or full-Haar signed reserve is supplied.
 
 [WilsonGeneratedSourceEntry.lean](WilsonGeneratedSourceEntry.lean) pays
 source entry under the FULL first generated marginal of the actual Wilson
