@@ -86,6 +86,47 @@ def norm_diffusion_and_cap():
             'geometric_source': 'unpaid; norm diffusion does not remove pressure creation'}
 
 
+def energy_clock():
+    """Check powers for the original-frame clock, not a pressure payment."""
+    # B^4 <= C ||Z||2^(4/3) ||Z||4^(8/3); GN contributes
+    # ||Z||2^(2/3) ||grad Z||2^2. The two original energy laws
+    # give sup ||Z||2 <= 2 sqrt(E0), int ||grad Z||2^2 <= 2 E0/nu.
+    need(Q(4, 3)+Q(2, 3) == 2,
+         'the clock retains exactly one squared L2 norm')
+    need(2**2*2 == 8,
+         'both original passive and physical dissipation are included')
+    amplitude = Q(3, 2)  # u_lambda=lambda^(3/2)u(lambda^(5/2)t,lambda x)
+    time = amplitude+1
+    powers = {
+        'energy': 2*amplitude-3,
+        'quartic_moment': 4*amplitude-3,
+        'effective_viscosity': 1-amplitude,
+        'potential': amplitude-1,
+        'integrated_potential_fourth': 4*(amplitude-1)-time,
+        'integrated_self_pressure': 5*amplitude-2-time,
+        'integrated_quartic_diffusion': 4*amplitude-1-time,
+    }
+    need(powers['energy'] == 0 and powers['quartic_moment'] == 3,
+         'this is fixed-energy R3 concentration, not a torus cover')
+    need(powers['integrated_potential_fourth'] == -Q(1, 2)
+         and powers['integrated_self_pressure'] == 3,
+         'the occupation clock and pressure bill carry different powers')
+    need(powers['integrated_self_pressure']+powers['effective_viscosity']
+         == powers['integrated_quartic_diffusion'],
+         'the complete physical-viscosity diffusion term rescales with mu')
+    l8_power = amplitude-Q(3, 8)
+    need(l8_power*Q(16, 5)-time == Q(11, 10),
+         'the actual full-datum discount cannot be replaced by a fixed one')
+    # With G >= c*s^10/2, D <= 2*d*s^8 and weight >= 3/4,
+    # mu <= 9*c*delta^2/(176*theta*d) gives this signed margin.
+    need(Q(3, 4)*Q(1, 2)*Q(1, 11)-Q(2, 9)*Q(9, 176)
+         == Q(1, 44), 'positive signed margin retains the negative diffusion')
+    return {'R3': 'int_0^S B(t)^4 dt <= C*E0^2/nu',
+            'T3': 'int_0^S B(t)^4 dt <= C*E0^2*(1/nu+H)',
+            'fixed_energy_scaling_powers': {k: str(v) for k, v in powers.items()},
+            'scope': 'analytic energy bound; algebra alone constructs no high-record history or pressure payment'}
+
+
 def physical_fixtures():
     base = cone.base_field()
     pbase, ebase = q.pressure(base), f.dot(base, base)
@@ -136,6 +177,7 @@ def physical_fixtures():
 def main():
     print(json.dumps({'interpolation': interpolation_and_scaling(),
                       'continuation_algebra': norm_diffusion_and_cap(),
+                      'energy_clock': energy_clock(),
                       'physical': physical_fixtures(),
                       'status': 'exact finite checks; PDE estimates analytic; arbitrary-data supply OPEN'},
                      sort_keys=True, indent=2))

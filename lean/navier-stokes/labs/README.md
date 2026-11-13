@@ -111376,6 +111376,59 @@ nuD4/4 on its high-record failure set from original resources. This
 remains OPEN. No new reserve, forced-flow exclusion, high-record
 construction, continuation port or arbitrary-data theorem is claimed.
 
+### Energy pays a potential clock, not the pressure bill
+
+There is a useful unconditional bound on every actual original-data
+prefix, but it does not supply PGA17. Set E0=||u0||2^2 and
+`B(t)=||curl(-Delta)^(-1)Z(t)||infinity`. The original NS and passive
+energy inequalities, including Pi, give
+
+```text
+sup_t ||Z(t)||2<=2sqrt(E0),
+int_0^S ||grad Z||2^2<=2E0/nu.
+```
+
+On R3, combine PGA14 with
+`||Z||4^(8/3)<=C_G ||Z||2^(2/3)||grad Z||2^2`. For every S<=H,
+
+```text
+int_0^S B(t)^4 dt<=8C_D^4 C_G E0^2/nu.              (PGA21)
+```
+
+On the fixed normalized torus the lower-order Sobolev term instead gives
+`int_0^S B^4<=C_D E0^2(nu^(-1)+H)`. The zero datum is separate and has
+zero clock. These are analytic original-data bounds before all prefixes,
+without small amplitude, a favorable geometry sector or a reset of H.
+
+PGA21 bounds the time spent above a potential height. It does not bound
+`int B(t)D4(t)dt` or the pressure work on the high-record failure set;
+the uncontrolled diffusion weight cannot be discarded. The exact
+whole-space transformation for a fixed-energy concentration is
+
+```text
+u_lambda(t,x)=lambda^(3/2)u^mu(lambda^(5/2)t,lambda x),
+mu=nu lambda^(-1/2),
+int ||b_lambda||infinity^4 dt=lambda^(-1/2)int ||b^mu||infinity^4 ds,
+int (G4_lambda-theta nuD4_lambda)dt
+ =lambda^3 int (G4^mu-theta muD4^mu)ds.              (PGA22)
+```
+
+The passive field and Z must be transformed as well. These identities
+retain physical positive viscosity; by themselves they construct no
+history with a positive pressure excess. In particular an occupation
+bound has a different scaling from the bill it would have to pay.
+A fixed-datum collection of actual prefixes, a fixed torus cover and
+this family of concentrated whole-space data are different objects.
+
+Nor may a fixed discount be substituted for PPC3's actual full-datum
+lambda0. The latter is allowed to grow with the initial L8 norm, and
+can strongly discount a prepared early burst. A low-record example
+also does not test the remaining high-record failure set. The checker
+retains these power distinctions. Decision: keep PGA21 as an a priori
+clock, but do not adopt finite time occupation alone as the missing
+signed history payment. PGA17 or a genuinely stronger dynamic estimate
+is still needed; no new continuation port is introduced.
+
 ```sh
 python3 -O lean/navier-stokes/labs/pressure_integrated_alignment.py
 ```
