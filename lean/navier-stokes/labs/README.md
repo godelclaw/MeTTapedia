@@ -108520,8 +108520,9 @@ r < 160000/83521 < 2.                                   (IC3)
 ```
 
 Thus a near-shear output satisfying IC1 does not enter the `r>64`
-branch of PG or PA3. This conclusion concerns that output window;
-the earlier cascade stages are not covered by IC1 and are untested here.
+branch of PG or PA3. This argument concerns that output window. The
+all-time comparison below also estimates the earlier cascade stages,
+under an additional sufficiently large separation choice.
 There is no identification of `H` with a heat evolution and no reset
 of the initial reference at the start of the output window.
 
@@ -108568,6 +108569,184 @@ is claimed.
 ```sh
 python3 -O lean/navier-stokes/labs/inverse_cascade_currency.py
 ```
+
+### Sufficiently separated cascades stay below the original high-record threshold
+
+The same checker supports an all-time analytic consequence of
+[Palasek's construction, Sections 2.1--2.2](https://arxiv.org/html/2509.18595v1#S2).
+Work first at viscosity one. Fix nonzero `Theta` in `R3` and `eta` in
+`Z3` with `Theta.eta=0`, the finite depth `n=k_*` and the auxiliary
+profiles. Choose the source's separation parameter `A` last, as in its
+Remark 2.1. Let
+
+```text
+mu=|eta|, N0=ceil(mu), N=N_n, r_k=(|Theta|/mu)^(2^(-k)).
+```
+
+For sufficiently large admissible `A`, the actual global unforced
+solution supplied by that construction satisfies
+
+```text
+sup_(t>=0)||u(t)||4/||u0||4 -> 1 as A -> infinity.        (ICH1)
+```
+
+The limit fixes the target and depth. It is not uniform over arbitrary
+targets or a claim about every finite separation parameter. It concerns
+the full PDE solution, including its nonlinear error.
+
+Write the source's approximation as `v=sum_(k=0)^n v_k` and its error
+as `w=u-v`. This `w` is distinct from the original passive remainder `Z`.
+Only the top component is present initially, and its time dependence is
+exactly `v_n(t)=exp(-N^2 t)u0`. The lower components obey
+`sup_t||v_k(t)||infinity <= C_fixed N_k`, and
+`sum_(k<n)N_k=o(N)`. Here fixed constants may depend on the target,
+depth and profiles, but are independent of `A`.
+
+The source's disjoint Mikado supports, coefficient lower bounds and
+normalized square means `B_(j,n)>=1/1131` give a leading initial `L2`
+norm at least `C_n sqrt(6/1131)`, where `C_n=N r_n`. The complete
+projection correction is `O(C_n M_n/N)=o(C_n)`. Therefore
+`||u0||4>=||u0||2>=c_fixed N`. Lower components are small relative to
+the original physical norm, even though their negative-order norm grows.
+
+The earliest error interval requires a separate argument. The published
+weighted error estimate is singular at time zero. Use instead the
+[finite residual sum before its time-envelope estimate](https://arxiv.org/html/2509.18595v1#S2.SS2.p13):
+
+```text
+||f(t)||C^alpha <= C_fixed A^(-beta) N0^(alpha+2beta)
+                    sum_(k=0)^n N_k^(2-2beta)exp(-N_k^2 t).
+```
+
+Here `0<alpha,beta<1/2`. This `f` is the approximation's stress residual;
+the error equation cancels it. It is not an external force on `u`.
+Keep that complete equation,
+
+```text
+w_t-Delta w+Pi div(w tensor w+v tensor w+w tensor v)
+       =-Pi div f,                 w(0)=0.
+```
+
+On `t<=N^(-2)`, put `s=N^2t`, `y(s)=||w(t)||infinity/N`. Heat estimates
+for the full Leray-divergence operator, including its `C^alpha` gain,
+give on a bootstrap interval with `y<=1`
+
+```text
+y(s)<=b_A+L integral_0^s(s-z)^(-1/2)y(z)dz,  0<=s<=1,
+b_A=C_fixed A^(-beta)(N0/N)^(alpha+2beta) -> 0.
+```
+
+The constant `L` is independent of `A`. Composing the fractional kernel
+twice gives `pi` times ordinary integration. Ordinary Gronwall then
+bounds `y` by `b_A(1+2L)exp(pi L^2)`, which closes the bootstrap for
+large `A`. No nonlinear interaction or Leray term was discarded.
+
+On `N^(-2)<=t<=T1=K/(2N0^2)`, Proposition 2.11 of the source gives
+
+```text
+||w(t)||infinity <= epsilon N0^(2beta)t^(beta-1/2),
+sup ||w(t)||infinity/N <= epsilon(N0/N)^(2beta) -> 0.
+```
+
+Choose `K` large, then one sufficiently small `epsilon`, then `A` large.
+The source's first-derivative estimates make `u(T1)` small in `C1`.
+The exact target heat factor is `exp(-mu^2 t)`; rounding `mu` to `N0`
+does not replace this factor. Mean-zero periodic small-data theory gives
+`||u(t)||C1<=2C_H delta exp(-kappa(t-T1))` thereafter, with fixed
+positive constants. This follows directly from the exponentially
+weighted heat estimate `X<=C_H delta+C_K X^2` for small `delta`.
+These choices and estimates are fixed by the preparation. They do not
+assume an uncontrolled future bound. Combining the three intervals with
+the exact top-component decay proves ICH1.
+
+In particular, choose `A` large enough that `||u(t)||4<=(5/4)||u0||4`
+at every time. Retain the SAME original passive field, Leray constant
+`C_Pi>=1` and reference from IC3. Then
+
+```text
+F_Z/Fstar <=[((5/4)+C_Pi)/(1+C_Pi)]^4
+           <=(9/8)^4=6561/4096<2,       every t>=0.       (ICH2)
+```
+
+Thus neither the early nor intermediate stages of this sufficiently
+separated cascade reach the unpaid `r>64` regime. Superposing several
+target cascades would introduce additional nonlinear interactions and
+requires a new error analysis; the single-output theorem does not supply it.
+
+### A finite schedule pays the entire interacting deformation
+
+The same source estimates supply a concrete physical history allowance.
+Use operator norm for the velocity gradient.
+Before `T1`, integration of each component's derivative bound costs at
+most `C_g r_k`, and integration of the full nonlinear error costs at most
+`(C_d epsilon/beta)(K/2)^beta`. The small-data tail costs at most
+`2C_H delta/kappa`. Consequently
+
+```text
+int_0^infinity||grad u||infinity <= B_family,
+B_family=C_g sum_(k=0)^n r_k
+       +(C_d epsilon/beta)(K/2)^beta+2C_H delta/kappa.      (ICH3)
+```
+
+All quantities come from the original preparation, before its solution
+prefixes. The bound is independent of `A` once the required separation
+is reached. It retains target size and depth; it is not a bound from
+the initial `BMO^(-1)` norm alone.
+
+This allowance has an explicit remaining reserve. On `0<=t<=T1`, use
+
+```text
+R(t)=C_g[r_0(exp(-mu^2t)-exp(-mu^2T1))
+        +sum_(k=1)^n r_k(exp(-N_k^2t)-exp(-N_k^2T1))]
+    +(C_d epsilon/beta)N0^(2beta)(T1^beta-t^beta)
+    +2C_H delta/kappa.
+```
+
+After `T1`, use `R(t)=(2C_H delta/kappa)exp(-kappa(t-T1))`.
+This continuous, nonnegative reserve satisfies `R(0)<=B_family` and
+`-R'(t)>=||grad u(t)||infinity` almost everywhere. The apparent
+`t^(beta-1)` singularity is integrable. Payments on adjacent actual
+segments telescope without resetting the original clock or datum.
+These are upper allocations, not lower bounds on a necessary renewal cost.
+
+For the actual stochastic flow with additive viscosity noise, its
+Jacobian obeys `J'=grad u(t,X)J` pathwise. Therefore
+
+```text
+max(||J_(s,t)||op,||J_(s,t)^(-1)||op)
+ <=exp(R(s)-R(t))<=exp(B_family),             s<=t.       (ICH4)
+```
+
+The corresponding BKM allowance is `2B_family`, and the integrated
+expected-deformation majorant on a prescribed horizon `H` is
+`H exp(B_family)`. This uses actual coupled histories with all phases
+and generated parents. It reuses the source's already global family;
+it does not solve the arbitrary-history estimate.
+
+There is also an explicit family payment for PPC5. The original remainder
+has the cap `M_Z=((5/4)+C_Pi)||u0||4`. For its canonical self-pressure,
+Riesz `L4`, Holder, interpolation of `|Z|^2` and Young give
+
+```text
+|G4(Z)|<=nu D4/4+C[nu^(-7)F_Z^3+nu^(-1)F_Z^(3/2)],
+B_pressure=C H[nu^(-7)M_Z^12+nu^(-1)M_Z^6].             (ICH5)
+```
+
+The periodic lower-order term is retained. Multiplying by the original
+weight `exp(-lambda0 t)`, `lambda0>=0`, proves the signed PPC5 inequality
+for every subprefix `S<=H`; the separate mixed-parent payment remains unchanged.
+The cap used here was established for this source family, not for general
+data. For arbitrary viscosity use `u_nu(t,x)=nu u_1(nu t,x)` and rescale
+the original passive field as well. Ratios and accumulated deformation
+are unchanged; fixing a physical target independently of `nu` changes
+the unit-viscosity target to `Theta/nu`.
+
+These are analytic consequences of the stated source estimates, with
+exact scalar checks. The complete source PDE construction, early
+Volterra bound, small-data tail and stochastic identification are not
+new Lean certificates or independently audited here. The result is
+periodic and source-specific. Arbitrary-data regularity on both domains
+and the payment for general renewed concentration remain open.
 
 ### Viscous filtering can itself increase normalized concentration without bound
 

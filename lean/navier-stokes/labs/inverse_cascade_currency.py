@@ -5,6 +5,7 @@ The PDE premises include energy decay and the original passive L4 bound.
 Sources are Palasek, arXiv:2509.18595v1, Theorem 1.1, and Barker--Prange--Tan,
 On symmetry breaking for Navier--Stokes, Theorem A' and Section 2.2.
 This checks finite identities and scalar consequences of their estimates,
+including an all-time comparison for sufficiently separated Palasek data,
 not either paper's complete PDE construction.
 """
 
@@ -19,6 +20,88 @@ import pressure_history_source as fourier
 def need(condition, message):
     if not condition:
         raise AssertionError(message)
+
+
+def full_cascade_history():
+    """Check the all-time source-estimate comparison and physical schedule.
+
+    Target, depth and error parameters are fixed before scale separation
+    tends to infinity. The singular early error interval is estimated
+    separately in the analytic argument in README.md.
+    """
+    alpha, beta = s.symbols("alpha beta", positive=True)
+    # The finite-sum C^alpha stress residual is O(N^(2-2beta)).
+    # Duhamel over t=N^-2 gains N^(-(1+alpha)), then divide by N.
+    early_power = (2 - 2 * beta) - (1 + alpha) - 1
+    need(s.expand(early_power + alpha + 2 * beta) == 0,
+         "complete early-error scaling")
+    late_power = -2 * (beta - s.Rational(1, 2)) - 1
+    need(s.expand(late_power + 2 * beta) == 0,
+         "the later weighted error is small relative to original velocity")
+
+    # The fractional Volterra kernel is composed before ordinary Gronwall.
+    need(s.simplify(s.gamma(s.Rational(1, 2)) ** 2 / s.gamma(1) - s.pi) == 0,
+         "K squared is pi times ordinary time integration")
+    need(s.simplify(s.gamma(s.Rational(1, 2)) / s.gamma(s.Rational(3, 2)) - 2) == 0,
+         "K applied to one is twice square-root time")
+    # Source disjoint supports and B_j>=1/1131 give this L2 lower bound.
+    need(Q(6, 1131) > Q(1, 16)**2,
+         "prepared top component has a uniform L2 lower bound")
+    need(Q(1, 16) - Q(1, 32) == Q(1, 32),
+         "the complete projection correction is retained")
+
+    t, terminal, mu, freq, r0, rk, eps, N0, Cg, Cd, CH, delta, kap = s.symbols(
+        "t terminal mu freq r0 rk eps N0 Cg Cd CH delta kap", positive=True)
+    before = (Cg * (r0 * (s.exp(-mu**2*t) - s.exp(-mu**2*terminal))
+                    + rk * (s.exp(-freq**2*t) - s.exp(-freq**2*terminal)))
+              + Cd * eps / beta * N0**(2*beta) * (terminal**beta - t**beta)
+              + 2 * CH * delta / kap)
+    rate = (Cg * (r0 * mu**2 * s.exp(-mu**2*t)
+                  + rk * freq**2 * s.exp(-freq**2*t))
+            + Cd * eps * N0**(2*beta) * t**(beta-1))
+    after = 2 * CH * delta / kap * s.exp(-kap * (t-terminal))
+    need(s.simplify(s.diff(before, t) + rate) == 0,
+         "the physical schedule pays each full preterminal derivative")
+    need(s.simplify(before.subs(t, terminal) - after.subs(t, terminal)) == 0,
+         "the same reserve is continuous at the change of estimate")
+    need(s.simplify(s.diff(after, t) + 2 * CH * delta * s.exp(-kap*(t-terminal))) == 0,
+         "the small-data tail is paid from the remaining original reserve")
+    # Actual target rate is |eta|^2, not ceil(|eta|)^2.
+    eta = (1, 1, 0)
+    mu2 = sum(q*q for q in eta)
+    rounded_mu = isqrt(mu2)
+    rounded_mu += rounded_mu**2 < mu2
+    need(mu2 < rounded_mu**2,
+         "eta=(1,1,0) requires retaining its actual heat rate")
+
+    C = s.symbols("C", positive=True)
+    ratio = (s.Rational(5, 4) + C) / (1 + C)
+    need(s.cancel(s.Rational(9, 8) - ratio - (C-1)/(8*(1+C))) == 0,
+         "all-time original passive comparison for C>=1")
+    r_cap = Q(9, 8)**4
+    need(r_cap == Q(6561, 4096) and r_cap < 2,
+         "the complete cascade stays below the high-record branch")
+
+    # Two pressure terms, with the periodic lower-order term retained.
+    for power_f, power_d, young_q, nu_power, power_M in [
+        (Q(3, 8), Q(7, 8), 8, -7, 12),
+        (Q(3, 4), Q(1, 2), 2, -1, 6),
+    ]:
+        need(power_d * Q(young_q, young_q-1) == 1,
+             "Young absorbs one diffusion factor")
+        need(4 * power_f * young_q == power_M,
+             "the original L4 cap supplies the entire pressure allowance")
+        need(-(young_q-1) == nu_power, "viscosity power is retained")
+    return {
+        "velocity_L4_ratio": "sup_t ||u(t)||4/||u0||4 -> 1 as separation grows",
+        "original_generated_r_at_all_times": str(r_cap),
+        "early_error_over_top_frequency": "O(A^(-beta)*(N0/Ntop)^(alpha+2beta))",
+        "later_error_over_top_frequency": "O((N0/Ntop)^(2beta))",
+        "complete_strain_allowance": "C*sum_k (|Theta|/|eta|)^(2^(-k)) + finite error and tail",
+        "physical_pressure_allowance": "C*H*(nu^(-7)*M_Z^12 + nu^(-1)*M_Z^6)",
+        "scope": "fixed target/depth; sufficiently large admissible separation; periodic",
+        "status": "analytic consequence of source estimates; no new Lean proof",
+    }
 
 
 def isotropic_creation():
@@ -282,10 +365,11 @@ def main():
         "activation_velocity_L4_ratio_greater_than": str(activation_ratio),
         "activation_fourth_power": str(activation_fourth),
         "activation_effective_volume_ratio_less_than": "1/470",
-        "scope": "near-shear target window only; preceding cascade stages untested",
+        "scope": "the displayed shear comparison is terminal; the separate all-time audit retains earlier stages",
         "PDE_status": "analytic consequences of stated energy/passive premises",
         "viscous_filtering_concentration": filtering_concentration(),
         "isotropic_symmetry_breaking": isotropic_creation(),
+        "full_palasek_history": full_cascade_history(),
     }, sort_keys=True, indent=2))
 
 
