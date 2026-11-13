@@ -111187,8 +111187,197 @@ signed cancellation for the actual high-output pairing. That dynamic
 estimate remains open. No new reserve, arbitrary-data bound or Lean
 declaration is provided by this test.
 
+The direct physical estimate below removes the common-axis and patch-size
+requirements from a sufficient pressure bound. The earlier Hardy/BMO
+estimates remain valid for arbitrary BMO test fields; their localization
+costs are not necessary for this particular physical vector potential.
+
 ```sh
 python3 -O lean/navier-stokes/labs/pressure_gradient_alignment.py
+```
+
+### Integrated alignment for the physical vector potential
+
+`pressure_integrated_alignment.py` checks the interpolation powers, the
+complete canonical-pressure fixtures, the norm-diffusion algebra and the
+all-entry scalar barrier. The kernel estimates and PDE implications below
+are analytic, not new Lean certificates. Pressure--velocity correlation
+criteria also appear in
+[Tran--Yu--Dritschel](https://doi.org/10.1017/jfm.2020.1033); that work is
+not being identified with the specific estimate or missing history bound
+here. No novelty claim or arbitrary-data geometric supply is made.
+
+Let v be a smooth solenoidal field on R3 or the fixed normalized T3;
+in the periodic case assume v has mean zero. Use its full canonical
+self-pressure p, e=|v|^2, and the
+actual vector potential b=curl(-Delta)^(-1)v. Put E=||v||2^2 and F=||v||4^4.
+The physical potential satisfies the stronger estimate
+
+```text
+||b||infinity <= C_D ||v||2^(1/3) ||v||4^(2/3)
+              = C_D E^(1/6) F^(1/6).                  (PGA14)
+```
+
+On R3 its kernel has magnitude at most (4pi)^(-1)|x|^(-2). Splitting
+at any rho>0 and applying Holder with exponents 4 and 2 gives
+
+```text
+||b||infinity <= A rho^(1/4)||v||4+B rho^(-1/2)||v||2,
+A=3^(3/4)(4pi)^(-1/4), B=(4pi)^(-1/2).
+```
+
+Choose rho=(||v||2/||v||4)^(4/3); the zero field is separate. Thus
+C_R3=A+B suffices. On the fixed torus the periodic kernel has the same
+local singular bound with a fixed constant and a bounded smooth
+remainder. Normalized measure gives ||v||2<=||v||4, so the same choice
+has rho<=1. The remainder costs C||v||2, bounded by the right-hand side
+of PGA14. This proves the torus version with a fixed domain constant.
+The mean-zero assumption is needed for the reconstruction curl b=v.
+
+An independent semigroup derivation splits
+`b=int_0^infinity curl exp(s Delta)v ds`: the short-time L4 estimate
+integrates s^(-7/8), and the long-time L2 estimate integrates s^(-5/4).
+Splitting at T=(||v||2/||v||4)^(8/3) gives the same powers. The periodic
+curl removes the constant mode; its large-time bound uses the spectral
+gap. Neither argument involves deformation of a BMO test field.
+
+Define the integrated mutual-alignment coefficient
+
+```text
+eta(v)=||gradp cross grade||1/(||gradp||2 ||grade||2),
+eta(v)=0 if either denominator factor is zero.         (PGA15)
+```
+
+Then 0<=eta<=1. The zero-denominator convention is valid because the
+cross-product then vanishes. This coefficient may be small because of
+angular alignment or limited overlap of the two gradients. It is not
+assumed to be a pointwise angle bound or a Hardy norm. The exact PSJ
+identity and the full quartic diffusion give
+
+```text
+G4=4int b.(gradp cross grade),
+X=|| |v| gradv ||2, Y=||grade||2, D4=4X^2+2Y^2,
+||gradp||2<=X, D4>=4sqrt(2)XY,
+|G4| <= C_P E^(1/6)F^(1/6)eta(v) D4,                 (PGA16)
+C_P=C_D/sqrt(2).
+```
+
+Use fixed domain constants large enough for these kernel estimates and
+the lower-order estimate below, before choosing delta0.
+
+This is simply the Linfinity--L1 pairing using PGA14. It makes no claim
+that a small L1 norm implies a small Hardy norm. A common axis, a bound
+on its curvature and spatial cutoff derivatives are unnecessary here.
+For example, take any shared measurable weights w_l>=0 with sum_l w_l=1.
+If, on each weighted patch, the perpendicular L2 fractions of gradp and
+grade about an axis n_l are at most delta_p and delta_e, respectively,
+then eta<=delta_p+delta_e. Decompose the cross-product into one parallel
+and one perpendicular term on each patch, then use Cauchy--Schwarz in
+space and over l. The axes may differ, and the weights are not
+differentiated. Both gradients must use the SAME weights.
+
+Here is the exact consumer for the existing original passive remainder.
+Keep H from its original datum, a=Pi H, Z=u-a, and its already established
+identity and mixed-parent price
+
+```text
+F_Z'+nuD4=G4+W4,
+|W4|<=nuD4/2+lambda0 F_Z+sigma0.
+```
+
+The original energy and passive contraction give
+`||Z||2<=2||u0||2`. Choose Ecap>0 above 4||u0||2^2, and retain the
+original Fstar>0, lambda0>=0 and sigma0>=0. These constants are chosen
+before all same-datum solution prefixes. Set
+
+```text
+r=F_Z/Fstar, L=64Fstar,
+delta0=min(1,nu/(4C_P Ecap^(1/6)Fstar^(1/6))).
+```
+
+If every such prefix satisfies
+
+```text
+eta(Z(t)) <= delta0 r(t)^(-1/6) whenever r(t)>64,      (PGA17)
+```
+
+then PGA16 absorbs |G4| into nuD4/4 at those times. In contrast to PGA8,
+PGA17 has no logarithmic loss, patch-size condition or chosen axis.
+At the remaining low-record times the usual Sobolev/Riesz/Young estimate
+retains the periodic lower-order term:
+
+```text
+|G4|<=nuD4/4+C_D[nu^(-7)F_Z^3+nu^(-1)F_Z^(3/2)].   (PGA18)
+```
+
+On R3 the second positive term is unnecessary but may be retained. One
+can derive PGA18 from
+`|G4|<=C_D(F_Z^(3/8)D4^(7/8)+F_Z^(3/4)D4^(1/2))`;
+allocate nuD4/8 to each term before summing. Consequently PGA17 implies
+the existing signed history contract for EVERY 0<S<=H:
+
+```text
+int_0^S exp(-lambda0 t)G4
+ <= B_orig+(nu/4)int_0^S exp(-lambda0 t)D4,
+B_orig=C_D H[nu^(-7)L^3+nu^(-1)L^(3/2)].              (PGA19)
+```
+
+This allowance uses only the original threshold, viscosity and horizon.
+It is not chosen from a future supremum. The same high-record argument
+also gives `F_Z(t)<=(L+sigma0 H)exp(lambda0 H)`: apply the differential
+inequality above L to (F_Z-L)_+, with one original barrier. It covers
+every entry and exit, with no restart of H, Z or spent resources.
+These are analytic receiving implications for the established consumers;
+they do not certify PGA17 for arbitrary data.
+
+The dynamic obstacle survives in a simpler form. Write C=gradp cross
+grade and retain the full PSJ evolution
+
+```text
+(partial_t+v.grad-nuDelta)C
+ =(gradv)C+grad Qp cross grade+gradp cross grad Qe
+   -2nu sum_j grad(partial_j p) cross grad(partial_j e).
+```
+
+Qp and Qe are exactly those in PGA13, including generated-parent R and
+the complete pressure response. Regularizing |C| by sqrt(|C|^2+eps^2)
+gives a nonpositive norm-diffusion term, but all three displayed creation
+terms remain. The existing actual cyclic fixture has C=0 initially and
+a nonzero first derivative at positive viscosity. Thus zero integrated
+misalignment is not an invariant condition. No automatic monotonicity
+of eta, its denominator or its high-record scaled value is assumed.
+
+The positive-burst PGA10 fixture has the exact computable bound
+
+```text
+eta(u0)^2 <= ||C||2^2/(||gradp||2^2 ||grade||2^2)
+           =9N^2/[(N^2+1)(9N^2+4)].                 (PGA20)
+```
+
+Reversal preserves eta and reverses G4. At arbitrary finite amplitude,
+the factor E^(1/6)F^(1/6) grows linearly with that amplitude; the known
+large-amplitude positive burst does not satisfy a viscosity-small
+coefficient merely because eta is small. These remain prepared
+full-velocity states, not reached high-record original Z histories.
+
+NS scaling leaves eta and E^(1/6)F^(1/6) invariant on R3. Fixed-energy
+concentration makes F grow like lambda^3 and the potential like
+lambda^(1/2), so the retained factor cannot be discarded. For example,
+A=exp(-|x|^2)e3 and v=curl A give b(0)=(2/3)e3, by radial symmetry of
+(-Delta)^(-1)exp(-|x|^2). This gives a nonzero scaling test. The static
+estimate uses canonical pressure and solenoidality, but supplies no
+evolving geometry excluded from an averaged equation. That dynamic
+input must still use the exact fluid histories.
+
+Decision: use PGA17 rather than PGA8 as the less restrictive sufficient
+alignment target for this physical pairing. The arbitrary-data task is
+to prove this power-level depletion, or pay the signed excess over
+nuD4/4 on its high-record failure set from original resources. This
+remains OPEN. No new reserve, forced-flow exclusion, high-record
+construction, continuation port or arbitrary-data theorem is claimed.
+
+```sh
+python3 -O lean/navier-stokes/labs/pressure_integrated_alignment.py
 ```
 
 ## A paid tracer-path information cost does not price deformation
