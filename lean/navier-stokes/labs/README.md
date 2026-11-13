@@ -113015,3 +113015,173 @@ No new observer-class search or formal continuation consumer is introduced.
 ```sh
 python3 lean/navier-stokes/labs/pressure_gram_growth.py
 ```
+
+## Adapted noise feedback requires a temporal correction
+
+[`adapted_noise_compensation.py`](adapted_noise_compensation.py) checks a
+feedback extension of the existing exact-noise calculation. Frozen spatial
+Lie identities do not suffice when a frame depends on its driving Brownian
+motion. A concrete decaying NS shear detects the omitted correction. With
+the correction restored, a joint covariance comparison survives; this
+does not supply an original-data upper bound or a regularity theorem.
+
+The spatial construction reuses
+[Fang--Luo, Theorems 3.4, 3.7 and 3.9](https://arxiv.org/html/1508.06387v3#S3).
+Stochastic tensor chain rules are developed by
+[Bethencourt de Leon--Holm--Luesink--Takao, Theorem 3.3](https://arxiv.org/pdf/1903.07201v1).
+The calculation below explicitly augments the controller and particle
+state. It does not apply a deterministic-coefficient result to a random
+frame without checking their shared covariation. The finite algebra is
+exact; stochastic identification and comparison remain analytic,
+self-reviewed, and not newly Lean-certified. No novelty for general
+stochastic chain-rule theory is claimed.
+
+### Controller covariation changes the material generator
+
+On an actual smooth unforced periodic NS prefix, let a common finite
+controller r satisfy a smooth Stratonovich equation
+
+```text
+dr=a(t,r)dt+sum_l kappa_l(t,r) circle dW_l.
+gamma=sqrt(2nu),
+dX=b(t,X,r)dt+gamma sum_l sigma_l(X,r) circle dW_l.       (AFN1)
+```
+
+The controller is shared by every spatial label. It is not a separate
+state for each particle. Assume a compact controller state, or suitable
+bounded stopped coefficients, and the spatial regularity and moment
+integrability needed on the supplied smooth prefix. For each controller
+state require individual spatial incompressibility and the old NM conditions
+
+```text
+sum_l sigma_l tensor sigma_l=I,
+sum_l sigma_l^k partial_m sigma_l^i=0.
+```
+
+They give the exact spatial Lie Laplacian on covectors and vorticity, and
+the spatial position correction sums to zero. The augmented-state Ito
+position drift nevertheless equals b+c, where
+
+```text
+c=(gamma/2)sum_l (D_r sigma_l) kappa_l.                  (AFN2)
+```
+
+Controller noise independent of the flow-driving noises contributes no
+term to this sum. For a spatial material covector, or its transported
+vorticity, the full conversion is
+
+```text
+dm=-Lie_b m dt-gamma sum_l Lie_sigma_l m circle dW_l
+  =[nuDelta m-Lie_(b+c)m]dt
+                         -gamma sum_l Lie_sigma_l m dW_l. (AFN3)
+```
+
+Here Lie has the appropriate covector or vector meaning. The temporal
+correction is -Lie_c, including its spatial derivatives. Consequently the
+auxiliary sampling drift must be b=u-c to recover the physically identified
+Ito equation. Both c and the compensated drift are spatially solenoidal,
+since the controller coefficients have no spatial-label dependence.
+The spatial stochastic flow preserves volume. This compensates the
+sampling representation; no force is applied to the actual u.
+
+The expected covector then satisfies the old linear covector equation;
+its projected mean is u by the existing identification and uniqueness
+argument. Its curl has mean curl u. This uses actual smooth-prefix
+bounds to justify the calculus, without producing bounds chosen from
+the original datum before all future prefixes. The compensation cancels
+a temporal feedback term; it does not repair an incorrect spatial frame.
+
+### One actual shear detects the missing term
+
+Take q=kW1 on the circle and the four spatial fields
+
+```text
+sigma1=cos(y+q)e1, sigma2=sin(y+q)e1, sigma3=e2,sigma4=e3,
+c=-k sqrt(nu/2)sin(y+q)e1.                              (AFN4)
+```
+
+All frozen spatial conditions hold exactly. At nu=2 use the globally
+regular unforced shear u=exp(-2t)sin(x)e3, whose pressure is zero.
+If the Stratonovich sampling drift is left as b=u, its observed initial
+projected-velocity rate instead has the additional field
+
+```text
+f_defect=k cos(x)sin(y)e3,
+curl f_defect=k(cos(x)cos(y),sin(x)sin(y),0).             (AFN5)
+```
+
+The curl defect at the origin is k e1. It cannot be removed by pressure.
+The actual shear remains unforced; the defect belongs to the incorrect
+reconstruction. Initial matching and exact frozen spatial diffusion
+do not establish a correct evolving lift.
+
+The inverse flow independently checks the sign. Here X2=y+2W3 and
+X1=x+I_t(y), where
+
+```text
+I_t(a)=2int_0^t cos(a+2W3(s)+kW1(s)) circle dW1(s)
+       +2int_0^t sin(a+2W3(s)+kW1(s)) circle dW2(s).
+```
+
+At fixed final y, put B_t=I_t(y-2W3(t)). Stochastic Taylor
+gives E B_t=-k sin(y)t+o(t), E B_t^2=4t+o(t). The third pulled-back
+covector component is sin(x-B_t); projection leaves it unchanged.
+Its mean rate is therefore -2sin(x)+k cos(x)sin(y), as in AFN5.
+Using b=u-c cancels the extra mean shift.
+
+### Compensation preserves the covariance minimum
+
+For the correctly transported material vorticity m, initially m0=curl u0,
+let C=E(m tensor m), B=grad u and
+L_u=partial_t+u.grad-nuDelta. Retain the complete product law:
+
+```text
+L_u C=B C+C B^T
+       +2nu E sum_l (grad sigma_l)m m^T(grad sigma_l)^T. (AFN6)
+```
+
+The source is positive semidefinite sample by sample. Frame and field
+are correlated; their expectations are not factored. For the SAME
+actual u and original second moment, the old positive matrix propagator
+T_u gives
+
+```text
+C(t)-Cadd(t)
+ =2nu int_0^t T_u(t,s)[E sum_l B_l m m^T B_l^T]ds>=0, (AFN7)
+B_l=grad sigma_l.
+```
+
+This extends the covariance comparison to the stated compensated finite
+controller class. For the explicit phase family, the source is exactly
+2nu C22 e1 tensor e1, independent of q and k. Thus its covariance equals
+that of the fixed-phase version at every actual amplitude and prefix,
+and is no smaller than additive covariance. The same conclusion holds
+for centered covariances because the physical means agree. Carry the
+original law and accumulated covariance across seams.
+
+For the actual shear u=A exp(-nu t)sin(x)e3, this gives an explicit
+whole-history check at every finite amplitude:
+
+```text
+C22=(A^2/2)[1+exp(-4nu t)cos(2x)],
+C11=2nu t C22.                                         (AFN8)
+```
+
+The reaction terms in these two diagonal entries vanish. C22 solves heat
+flow and C11 has source 2nu C22. Their initial conditions and both equations
+are checked.
+The physical first vorticity component is zero, while the auxiliary C11
+grows linearly at late time when A is nonzero. This is retained material
+variance on a decaying regular flow, not renewed physical stretching or a singularity.
+It is independent of the compensated phase feedback.
+
+This does not order first absolute deformation or projected velocity L4
+moments. Arbitrary spatially varying controllers, changed laws, density
+weights and unaccounted random coefficients are outside these hypotheses.
+No critical derivative gain or original-data history payment is obtained.
+The arbitrary-data Gres and PGA17 obligations remain open; no new
+continuation consumer or noise-control framework is introduced.
+
+```sh
+python3 lean/navier-stokes/labs/adapted_noise_compensation.py
+```
