@@ -112353,7 +112353,11 @@ python3 -O lean/navier-stokes/labs/positive_sparseness_window.py
 ## A localized strain retains its complete parent-pressure response
 
 [`localized_strain_parent.py`](localized_strain_parent.py) checks a uniform
-localization test for a proposed concentration mechanism. A stationary
+localization test for a proposed concentration mechanism. It reuses the
+background pressure and initial strain law from the earlier
+[compact strain/swirl calculation](#a-compact-datum-that-realizes-the-complete-pressure-comparison).
+The additional conclusions here are the whole-core quartic pressure
+term and the uniform-in-radius short-time obstruction. A stationary
 linear straining flow can compress a vortex tube, but its replacement by
 finite-energy surrounding fluid must solve its own pressure equation.
 Moving a solenoidal radial cutoff farther away does not preserve that
@@ -112386,31 +112390,12 @@ Its Newtonian pressure has the exact Hessian
 Hess p_R(0)=-(2/7)S^2-(5/21)tr(S^2)I.                       (LSP2)
 ```
 
-This identity is independent of R and of the radial cutoff profile.
-To see the full exterior contribution, first take R=1 and write
-`A=chi(r), B=r chi'(r), C=r^2 chi''(r)` on the sphere of radius r.
-Let brackets denote normalized angular average. Direct differentiation
-of the vector potential gives
-
-```text
-< (3nn^T-I) Q_1(rn) >
- =(4/105)(18AB+3AC+2B^2-BC)[S^2-tr(S^2)I/3].                (LSP3)
-```
-
-The radial pressure integral contains this expression divided by r.
-For f=chi its scalar factor has the primitive
-
-```text
-(18AB+3AC+2B^2-BC)/r
- =d/dr[(15/2)f^2+3r f f'-(r^2/2)(f')^2].                  (LSP4)
-```
-
-The endpoint difference is -15/2. The Newtonian Hessian also contains
-the local term `-Q_1(0)I/3=-tr(S^2)I/3`. Together these give LSP2;
-omitting this local term gives the wrong sign. The checker derives all
-diagonal quadrupoles for an arbitrary diagonal trace-free S, checks the
-off-diagonal terms, and uses rotation covariance for general symmetric S.
-An independent cylindrical Jacobian checks the axisymmetric source.
+This inherited identity is independent of R and of the radial cutoff
+profile. The existing `transverse_strain_history.check_compact_pressure`
+derives its complete source, angular moments and radial integrals,
+including the Newtonian contact term `-tr(S^2)I/3`. The present checker
+calls that implementation and its pressure/strain interfaces. It does
+not provide a second independent implementation of the same matrix law.
 
 For every positive viscosity, the actual smooth local unforced NS
 solution from u_R therefore satisfies
@@ -112496,8 +112481,31 @@ not free repeated renewals of one datum. No original-passive-remainder
 high record, arbitrary prescribed forcing realization, unpaid surplus,
 or counterexample to PGA17/PPC5 is constructed. Adding a vortex also adds
 its complete self and cross pressure; it cannot be inserted into LSP5
-without those terms. A different finite-energy parent or localization
-could work, but would need its own compatible pressure history estimate.
+without those terms.
+
+The existing [exterior-parent construction](#arbitrary-instantaneous-symmetric-pressure-response-from-actual-parents)
+already supplies an initial repair: disjoint compact swirl packets can
+produce any specified symmetric trace-free pressure Hessian H in the
+core, without changing its initial velocity there. Write
+`T=-(5/7)[S^2-tr(S^2)I/3]` for the inherited initial strain rate.
+Choosing `H=T` makes the new rate zero; choosing `H=T-cS`, c>0,
+makes it `cS`. These are actual finite-energy unforced initial data,
+with parent energy chosen as part of the original datum. This is a
+reuse of that theorem, not a new packet-realization result. It does
+not prescribe the later Hessian: all packets and their cross pressure
+then follow the same coupled NS evolution. The remaining obligation
+is payment of this compatible history, rather than another construction
+that matches an initial pressure response.
+
+For example, in the axial case a single coaxial counter-rotating pair
+at centers `+/-L e3` has the earlier exact response
+`H=[3E_parent/(2pi L^5)]diag(1,1,-2)`. Its initial cancellation of the
+radial parent's weakening requires `E_parent=5pi a^2 L^5/42`.
+This finite amount is part of the prepared datum. It is a capacity
+requirement for that specified pair, not an energy expenditure proved
+to occur on every renewal. Summing it over future events would require
+an additional theorem about the actual evolving parents and resources
+already spent.
 
 This test rejects the radius-only stationary-parent replacement. It
 does not exclude finite bursts or prove that organized stretching cannot
