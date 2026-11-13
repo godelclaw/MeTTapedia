@@ -210,7 +210,37 @@
       "baseline_error": 0.0,
       "sampled_conditional_eigenvalue_min": 0.0346879015410421,
       "seconds": 50.501447482034564
+    },
+    {
+      "side": 8,
+      "reference_depth": 4,
+      "prior_alpha": 4,
+      "alpha": 8.0,
+      "parity": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "gauge": "axial",
+      "fine_mean": 0.4986454817921564,
+      "coarse_curvature_max": 1.0000000000066724,
+      "quotient_dimension": 12285,
+      "gauge_residual": 0.0,
+      "primal_dual_gap": 1.8318679906315083e-15,
+      "dual_stationarity": 4.325831142945602e-16,
+      "solve_residual": 2.2211194493946804e-15,
+      "ward": 4.617780456480741e-15,
+      "response_ward": 9.145872803873145e-15,
+      "imaginary_kernel": 1.0654278819006967e-16,
+      "imaginary_mean": 3.122730828262626e-14,
+      "physical_curl_error": 3.83484020247229e-15,
+      "baseline_error": 0.0,
+      "sampled_conditional_eigenvalue_min": 0.0346879015410421,
+      "seconds": 7149.43348521553,
+      "witness_sha256": "5c9274062cd7366f894a41ce9d206f973669af9d8d1237c78e9963df53158477",
+      "schur_checks_requested_in_this_run": false
     }
   ],
-  "interpretation": "Finite Gaussian-reference optima at unit coarse-curvature bound and equal fine/coarse thresholds. Uniform strict margins in volume/depth and nonlinear generated-law estimates remain open. Current and prior penalties are independent parameters."
+  "interpretation": "Finite Gaussian-reference optima at unit coarse-curvature bound and equal fine/coarse thresholds. Uniform strict margins in volume/depth and nonlinear generated-law estimates remain open. Current and prior penalties are independent parameters. The side-eight stronger-current case retains a finite margin below one half, without a uniform margin or a frozen-target obstruction. No nonlinear Haar estimate is inferred."
 }
