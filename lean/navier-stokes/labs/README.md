@@ -113185,3 +113185,119 @@ continuation consumer or noise-control framework is introduced.
 ```sh
 python3 lean/navier-stokes/labs/adapted_noise_compensation.py
 ```
+
+### First-deformation minimum for compensated adapted frames
+
+The compensated AFN class also admits the first-moment comparison needed
+by the existing [whole-space](../MettapediaNS/StochasticCauchyContinuation.lean)
+and [periodic](../MettapediaNS/PeriodicStochasticCauchyContinuation.lean)
+Cauchy consumers. Covariance order alone would not establish this.
+The deterministic-frame argument CJ7 cannot simply reverse an adapted
+controller. Instead, forward martingale projection and volume preservation
+retain the actual inverse label without reversing that controller.
+This extension remains an analytic, self-reviewed argument, not a new
+Lean certificate or an independently reviewed regularity estimate.
+
+Fix one deterministic smooth actual unforced velocity u on an available
+prefix [0,T], on the flat torus or R3. Keep exactly the finite common
+controller, solenoidal frame, principal tensor I, zero spatial connection
+and full temporal compensation of AFN1--AFN3. Assume a C1 stochastic
+volume-preserving flow, the bounded smooth-prefix coefficients and tangent
+moments needed below, and finite continuous Eulerian expected norms.
+On R3 require finite spatial test integrals as well. These are hypotheses
+on a supplied prefix; they are not a bound from original data before all
+future prefixes. With weaker spatial hypotheses the conclusion below is
+only an almost-everywhere or test-function inequality.
+
+Write J_t(a)=D_a X_t(a), A_t=X_t^(-1), B=grad u, B_l=grad sigma_l and
+gamma=sqrt(2nu). Correct compensation makes the forward Ito position
+drift exactly u. Differentiating at a FIXED original label a gives
+
+```text
+dX=u(t,X)dt+gamma sum_l sigma_l(t,X,r)dW_l,
+dJ=B(t,X)Jdt+gamma sum_l B_l(t,X,r)JdW_l,
+beta^a=int_0^t sum_l sigma_l(s,X_s(a),r_s)dW_l(s).      (ACM1)
+```
+
+The controller is common to all labels and is not differentiated with
+respect to a. The bracket of beta^a is tI, so Levy's characterization
+makes it Brownian in the full given filtration. The connection identity
+gives d<J,beta^a>=0. Effective Brownian motions beta^a for DIFFERENT
+labels need not coincide; no common spatial-noise replacement is made.
+
+Let Y solve Y'=B(t,X)Y, Y_0=I. Strong uniqueness for the additive SDE
+dX=u(t,X)dt+gamma d beta^a makes X, and then Y, measurable with respect
+to the natural beta^a filtration. Set H=Y^(-1)J, with multiplication
+on the LEFT. Finite-variation product calculus gives
+
+```text
+dH=gamma sum_l Y^(-1) B_l J dW_l,
+d<H,beta^a>=0, H_0=I,
+E[H_T | beta^a_[0,T]]=I,
+E[J_T(a) | beta^a_[0,T]]=Y_T.                         (ACM2)
+```
+
+Here H must be a true square-integrable martingale. Bounded coefficient
+and second-moment hypotheses on this prefix justify that requirement;
+a merely local martingale would not suffice. To prove the conditional
+identity, represent each bounded terminal variable Z in the natural
+beta^a filtration as EZ+int h d beta^a. Ito isometry and the zero mixed
+bracket give E[(H_T-I)Z]=0 entry by entry. Pull Y_T out of the resulting
+conditional expectation. The standard inputs are Levy characterization
+and Brownian predictable representation; see
+[Bain, Theorems 12.1 and 15.1](https://www.chiark.greenend.org.uk/~alanb/scshort.pdf).
+
+No independence between the hidden controller and the particle path is
+assumed. Orthogonality need not imply independence: int beta_s dZ_s,
+with independent Brownian beta and Z, has zero bracket and conditional
+mean given beta, while its conditional variance depends on that path.
+Only the conditional mean in ACM2 is needed.
+
+At this fixed a, (X,Y) has the law of the ordinary additive-noise flow
+and its tangent at a. Y is not identified pathwise with J. Conditional
+Jensen therefore orders integrable convex costs of J, including operator
+norm and |J omega0(a)|. Higher powers require their corresponding moments.
+Do not differentiate beta^a with respect to a to identify Y.
+
+The observation in the Cauchy consumer is Eulerian: J_T(A_T(x)) at fixed
+x. A fixed-original-label comparison alone does not imply its order.
+For a nonnegative smooth spatial test h, compactly supported on R3,
+volume preservation and ACM2 instead give
+
+```text
+int h(x) E Phi(J_T(A_T(x))) dx
+ =int da E[h(X_T(a)) Phi(J_T(a))]
+ >=int da E[h(Xadd_T(a)) Phi(Jadd_T(a))]
+ =int h(x) E Phi(Jadd_T(Aadd_T(x))) dx.                (ACM3)
+```
+
+The conditional weight h(X_T(a)) is nonnegative and beta^a-measurable.
+After identifying each fixed-a marginal on the middle line, linear
+integration permits the use of ONE common additive Brownian motion on
+the right. This does not identify the beta^a on the left with each other.
+The same argument with Phi_a(J)=|J omega0(a)| keeps initial vorticity,
+deformation and inverse label in one joint observation. With the stated
+continuity and integrability, test-function order gives pointwise order:
+
+```text
+E ||Jadd_T(Aadd_T(x))||op <= E ||J_T(A_T(x))||op.      (ACM4)
+```
+
+Taking sup_x AFTER expectation and then integrating time preserves this
+order. No order of E sup_x||J||, or of spatially joint path costs, is
+proved. If any member of this compensated class admits ONE original-data
+integrable envelope for every same-datum prefix, the additive member
+inherits that envelope, including the required spatial boundedness.
+The comparison itself supplies no such envelope. Additive noise attains
+the minimum for this observation but still depends on the unknown u.
+
+This extends CJ7 to compensated finite-controller feedback. The existing
+exact-noise and adapted-compensation fixtures check its finite tangent,
+connection and temporal-correction inputs; they do not check martingale
+projection, the spatial change of variables or stochastic-flow existence.
+The comparison works for any smooth deterministic incompressible drift
+with these hypotheses, so it is not the NS-specific gain required to
+control arbitrary histories. Changed probability laws, density weights,
+other admissibility classes and signed-mean estimates remain separate
+questions. No new original-data payment, critical derivative gain or
+velocity L4 order follows; the Gres and PGA17 obligations remain open.
