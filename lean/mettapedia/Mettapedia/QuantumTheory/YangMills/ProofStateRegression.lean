@@ -62,6 +62,8 @@ import Mettapedia.QuantumTheory.YangMills.WilsonRegionalBoundaryPayment
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalLocalCost
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceTruncation
 import Mettapedia.QuantumTheory.YangMills.WilsonCurvedActionTaylor
+import Mettapedia.QuantumTheory.YangMills.WilsonWordTaylor
+import Mettapedia.QuantumTheory.YangMills.WilsonKernelCurvedComparison
 
 
 /-!
@@ -1839,3 +1841,16 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonActionTaylor.plaquette_curved_quartic_remainder
 #check Mettapedia.QuantumTheory.YangMills.WilsonActionTaylor.action_curved_quartic_remainder
 #check Mettapedia.QuantumTheory.YangMills.WilsonActionTaylor.action_thermal_curved_remainder
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonActionTaylor.norm_word_first_remainder
+#check Mettapedia.QuantumTheory.YangMills.WilsonActionTaylor.norm_word_score_error
+#check Mettapedia.QuantumTheory.YangMills.WilsonActionTaylor.averagedPathPairs_budget
+#check Mettapedia.QuantumTheory.YangMills.WilsonActionTaylor.averagedPathFineScore_error
+#check Mettapedia.QuantumTheory.YangMills.WilsonActionTaylor.hasDerivAt_averagedPathFineScore
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelCurvedComparison.logZ_jet_annulus
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelCurvedComparison.relativeKernelCost_high_jet
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelCurvedComparison.path_curved_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelCurvedComparison.hasDerivAt_cellFirstResponse
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelCurvedComparison.cell_curved_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelCurvedComparison.lattice_curved_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelCurvedComparison.lattice_thermal_curved_comparison
