@@ -112890,3 +112890,128 @@ new formal continuation consumer follows from this partial estimate.
 ```sh
 python3 lean/navier-stokes/labs/quartic_frequency_payment.py
 ```
+
+## One actual history increases every positive pressure-speed metric
+
+[`pressure_gram_growth.py`](pressure_gram_growth.py) strengthens the earlier
+QPC1--QPC4 class test. There is one smooth, genuinely three-dimensional
+periodic NS datum for which the entire pressure-speed Gram matrix increases
+on a common positive interval. Thus every fixed nonzero positive
+semidefinite quadratic weight increases on that same history, including
+weights chosen from the complete datum, viscosity and horizon.
+
+This rejects a particular unweighted instantaneous monotone-stock repair.
+It does not exclude a separately funded original-data allowance, an evolving
+metric whose work is paid, or arbitrary-data regularity. The exact
+Fourier algebra is checked; transfer to the common actual PDE interval
+below is analytic and self-reviewed, not newly Lean-certified.
+
+### Full pressure and the joint rate
+
+On the normalized period-2pi torus put e=|u|^2, and use the complete
+canonical mean-zero pressure p. Define
+
+```text
+F=int e^2, M=int pe, V=int p^2,
+K(u)=[[F,M],[M,V]]=int (e,p) tensor (e,p).
+v=(sin y+4sin z cos y,
+   -2sin z+4sin x cos z,
+   -2sin x+2sin y cos x).                               (PGM1)
+```
+
+Each velocity component is independent of its own coordinate, so div v=0.
+The three unit coordinate wavevectors have nonzero coefficients; no
+constant spatial translation direction leaves the field invariant.
+It is admissible smooth data for actual three-dimensional NS. No finite
+Fourier closure of its evolution is asserted.
+
+Write N(v)=-Pi[(v.grad)v]. The full initial quantities and derivatives are
+
+```text
+E=||v||2^2=27/2, Z=||grad v||2^2=45/2,
+(F,M,V)=(1857/8,0,44/9),
+D(F,M,V)[N(v)]=(40,-22/3,578/27),
+D(F,M,V)[Delta v]=(-3081/2,0,-32).                     (PGM2)
+```
+
+Both pressure legs are differentiated through
+`Dp_v[h]=T(v tensor h+h tensor v)`. Tensor-pressure and derivative-Poisson
+formulas agree, and an independent symbolic Fourier engine reproduces
+the nonlinear rate. The canonical pressure has 32 modes, while each
+component of the complete nonlinear velocity source has 42 modes.
+Every generated mode and the full viscosity are retained.
+
+For any nu>0 choose u0=lambda v, with lambda>=128nu. Homogeneity gives
+
+```text
+K'_NS(0)=nu lambda^4 D_(lambda/nu),
+D_L=L A+H,
+A=[[40,-22/3],[-22/3,578/27]],
+H=[[-3081/2,0],[0,-32]],
+D_128=[[7159/2,-2816/3],[-2816/3,73120/27]],
+det D_128=237943472/27>0.                              (PGM3)
+```
+
+An exact decomposition makes positivity transparent. With
+R=[[1,-1],[-1,1]],
+
+```text
+A=(22/3)R+diag(98/3,380/27),
+D_128=(2816/3)R+diag(15845/6,47776/27),
+D_L=D_128+(L-128)A >=(47776/27)Id, L>=128.              (PGM4)
+```
+
+The checker also computes the literal full NS tangent at nu=1,lambda=128;
+the result agrees with PGM3, without assuming its scaling formula.
+Kinetic energy strictly decreases: `E'_u(0)=-45nu lambda^2`.
+
+### A common interval for all weights
+
+Local smooth NS existence and continuity of the complete pressure rate
+give one delta>0, depending on u0 and nu, with
+
+```text
+K'(t)>=(23888/27)nu lambda^4 Id, 0<=t<=delta.             (PGM5)
+```
+
+The same interval works for every weight. For any fixed nonzero symmetric
+W>=0, even if chosen from u0,nu,H, the stock `J_W=tr(WK)` has
+`J'_W>0` there. An initial choice cannot avoid this by moving positive
+weight between pressure variance and the fourth velocity moment.
+
+Instantaneous optimization over a fixed nonempty family also retains the
+growth. If W>=0 and inf_W tr W>=c>0, then
+
+```text
+inf_W tr(WK(t)) >= inf_W tr(WK(s))
+                   +(23888/27)c nu lambda^4(t-s),
+                                      0<=s<t<=delta.   (PGM6)
+```
+
+For example a family with W>=kappa Id is uniformly coercive for F.
+The family may be selected from the original datum; it is held fixed in
+PGM6. An arbitrary evolving W(t) instead contributes tr(W'K), whose
+work needs its own original allowance.
+
+The example also covers coefficients whose coercivity follows solely
+from the canonical bounds `0<=V<=F` and `M^2<=FV`. Indeed the production
+triple for every L>=128 itself satisfies
+`dF>dV>0`, `dM^2<dF dV`; at L=128, `dF-dV=47053/54`.
+If `c1 F+c2 M+c3 V>=kappa F` for every triple in that cone, the same
+inequality applied to the production gives `c.d>=kappa dF>0`.
+This includes some coercive corrections with negative pressure-variance
+coefficient. It does not classify all positive functionals on actual
+velocities using additional constraints.
+
+The growing pair is measured on the full velocity u. Its original passive
+remainder starts at Z=0, so this supplies no reached high-record Z state
+or positive unpaid PPC5 surplus. A finite prepared burst can be paid by
+a larger full-datum reserve. An original-data discount is not refuted.
+Adding an independently funded energy bank,
+tracking an evolving weight, or using signed physical history remains
+possible. PGM1--PGM6 supply no bound for the arbitrary-data residual.
+No new observer-class search or formal continuation consumer is introduced.
+
+```sh
+python3 lean/navier-stokes/labs/pressure_gram_growth.py
+```
