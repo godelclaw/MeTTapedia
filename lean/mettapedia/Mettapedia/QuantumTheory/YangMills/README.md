@@ -3665,6 +3665,25 @@ both reference energies, including all flat retained holonomies. Entropy
 counts all integrated coordinates; general regular exteriors, generated-prior
 comparison and differentiated connected activities remain open.
 
+[MaxwellRootChartCalibration.lean](MaxwellRootChartCalibration.lean) separates
+physical regularity from a rooted coordinate half-chart. For the complete
+four-dimensional alpha4 Maxwell conditional, an explicit coarse side3 /
+fine side6 field is the unique rooted quadratic minimizer. Its coarse curl
+is at most1, fine curl at most2/11, and one root displacement from the
+odd-link lift is -12/11. `regular_minimum_outside_half_chart` scales the
+construction to every positive theta. Periodic curl/block adjoint identities
+and the rooted conditional gap prove minimality and uniqueness; integer
+stencils are checked by the Lean kernel. This example does not impose a
+kernel-deviation cutoff.
+
+The separate exact `averaged_root_chart.py` certificate uses sides12/24
+and retains all16parities and64cell links. Its fine curvature47/194 and
+mean-kernel mismatch36/97 are both below1/2, while its root displacement
+is159/194. It is external exact arithmetic, independent of the Lean proof.
+A nonlinear physical-sector comparison must retain its actual center,
+minimum shift, boundary terms and regional normalizers. These quadratic
+calibrations do not prove a Haar estimate or a generated-law reserve.
+
 [WilsonGeneratedSourceEntry.lean](WilsonGeneratedSourceEntry.lean) pays
 source entry under the FULL first generated marginal of the actual Wilson
 law. With bare beta>0, first width s>=4*beta and
