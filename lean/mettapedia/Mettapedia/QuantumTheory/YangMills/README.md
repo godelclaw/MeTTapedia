@@ -4918,6 +4918,38 @@ are covered; the reference holonomy must equal identity. Loop gauges give
 common conjugation of all relative increments. This is an exact physical
 plaquette estimate, rather than a proof of actual moment smallness.
 
+[WilsonCurvedActionTaylor.lean](WilsonCurvedActionTaylor.lean) extends the
+same `WilsonActionTaylor` namespace to arbitrary reference holonomy. Put
+`d_l=norm(quaternion(V_l)-quaternion(W_l))`, and let `D_W(V)` be the exact
+Wilson first response in the pure directions `im(V_l*W_l^-1)`. If every
+background plaquette chord is at most `theta`, then
+
+```
+abs(S(V)-S(W)-D_W(V)-sum_p potential(hol_p(V)*hol_p(W)^-1))
+  <= 12*theta*sum_l d_l^2
+abs(S(V)-S(W)-D_W(V)-sum_p (norm(L_p)^2/2+Cubic_p))
+  <= 12*theta*sum_l d_l^2+216*sum_l d_l^4
+```
+
+All fluctuating links range over SU(2), with both reversed contacts retained.
+The relative score is not a logarithm, and `L_p` need not be affine in log
+coordinates. At `beta>0`, `theta=p/sqrt(beta)`, multiplication by beta gives
+coefficients `12*p/sqrt(beta)` and `216/beta` against normalized second and
+fourth moments. These volume-independent coefficients bound the Wilson
+action term. The moments, normalized block kernel, Haar contacts, generated
+interactions and regional partition ratios require their own estimates;
+no conditional-center location or full-Haar activity price follows here.
+
+The [Gaussian conditional-center diagnostic](../../../../../tools/yang-mills/averaged_conditional_centers.py)
+and [recorded calculations](../../../../../tools/yang-mills/averaged_conditional_centers_results.json)
+keep the full prior aliases and 49 non-tree cell coordinates. At prior penalty
+four, coarse curvature bounded by one, and corner `(0,1,0,0)` in plane `(0,1)`,
+the floating-point optima for `(side,depth,current penalty)` equal to
+`(4,3,4)`, `(4,3,8)` and `(6,4,8)` are `0.3524801`, `0.4830754` and
+`0.4979776`. The current penalty and prior history are explicit independent
+parameters. A strict margin uniform in volume/depth and its nonlinear
+counterpart remain open. These calculations enter no Lean theorem.
+
 [SU2WilsonAveragedHistoryStability.lean](SU2WilsonAveragedHistoryStability.lean)
 proves a classical barrier uniform in volume and every positive depth:
 
