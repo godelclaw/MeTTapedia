@@ -1,3 +1,4 @@
+import Mettapedia.QuantumTheory.YangMills.WilsonThermalRemainders
 import Mettapedia.QuantumTheory.YangMills.WilsonNormalizedResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceBoundaryLocality
 import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedRegionalJets
@@ -1895,3 +1896,14 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.MaxwellRootChartCalibration.witness_value
 #check Mettapedia.QuantumTheory.YangMills.MaxwellRootChartCalibration.not_half_chart
 #check Mettapedia.QuantumTheory.YangMills.MaxwellRootChartCalibration.regular_minimum_outside_half_chart
+
+#check Mettapedia.ProbabilityTheory.CompactGibbsPolynomialMoments.marked_radial_score
+#check Mettapedia.ProbabilityTheory.CompactGibbsPolynomialMoments.shifted_moment_bound
+#check Mettapedia.ProbabilityTheory.CompactGibbsPolynomialMoments.coordinate_power_moment_at_min
+#check Mettapedia.QuantumTheory.YangMills.WilsonThermalRemainders.Moments.coordinate_centered_moment
+#check Mettapedia.QuantumTheory.YangMills.WilsonThermalRemainders.coordinate_sixth_moment
+#check Mettapedia.QuantumTheory.YangMills.WilsonThermalRemainders.factorRemainder_memLp
+#check Mettapedia.QuantumTheory.YangMills.WilsonThermalRemainders.factorRemainder_square_mean
+#check Mettapedia.QuantumTheory.YangMills.WilsonThermalRemainders.factorRemainder_L2
+#check Mettapedia.QuantumTheory.YangMills.WilsonThermalRemainders.factor_decomposition
+#check Mettapedia.QuantumTheory.YangMills.WilsonThermalRemainders.Current.source_coordinate_even_moment
