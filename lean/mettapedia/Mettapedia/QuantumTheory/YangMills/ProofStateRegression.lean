@@ -65,6 +65,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCurvedActionTaylor
 import Mettapedia.QuantumTheory.YangMills.WilsonWordTaylor
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelCurvedComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonRootedCenterComparison
+import Mettapedia.QuantumTheory.YangMills.WilsonFlatCurrentSources
 
 
 /-!
@@ -1864,3 +1865,12 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonRootedCenterComparison.primitive_comparison
 #check Mettapedia.QuantumTheory.YangMills.WilsonRootedCenterComparison.primitive_thermal_comparison
 #check Mettapedia.QuantumTheory.YangMills.WilsonRootedCenterComparison.exists_current_center_comparison
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonFlatCurrentSources.mean_regular_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonFlatCurrentSources.score_linear_reference_thermal
+#check Mettapedia.QuantumTheory.YangMills.WilsonFlatCurrentSources.quadratic_even_flat
+#check Mettapedia.QuantumTheory.YangMills.WilsonFlatCurrentSources.flat_current_force
+#check Mettapedia.QuantumTheory.YangMills.WilsonFlatCurrentSources.flat_coordinate_moment
+#check Mettapedia.QuantumTheory.YangMills.WilsonFlatCurrentSources.flat_source_mean
+#check Mettapedia.QuantumTheory.YangMills.WilsonFlatCurrentSources.sourceEntropyBudget_pos
+#check Mettapedia.QuantumTheory.YangMills.WilsonFlatCurrentSources.flat_source
