@@ -104,32 +104,12 @@ open Moments
 
 private lemma sixth_add_bound {E : Type*} [SeminormedAddCommGroup E] (x y : E) :
     ‖x+y‖^6≤64*(‖x‖^6+‖y‖^6) := by
-  have hh : ‖x+y‖≤2*max ‖x‖ ‖y‖:=
-    (norm_add_le x y).trans (by linarith [le_max_left ‖x‖ ‖y‖,le_max_right ‖x‖ ‖y‖])
-  have hpow:=pow_le_pow_left₀ (norm_nonneg (x+y)) hh 6
-  have hm : (max ‖x‖ ‖y‖)^6≤‖x‖^6+‖y‖^6 := by
-    rcases le_total ‖x‖ ‖y‖ with h|h
-    · rw [max_eq_right h]
-      exact le_add_of_nonneg_left (pow_nonneg (norm_nonneg x) 6)
-    · rw [max_eq_left h]
-      exact le_add_of_nonneg_right (pow_nonneg (norm_nonneg y) 6)
-  rw [mul_pow] at hpow
-  norm_num only [show (2:ℝ)^6=64 by norm_num] at hpow
-  nlinarith only [hpow,hm]
+  simpa only [show (2:ℝ)^6=64 by norm_num] using
+    CompactGibbsPolynomialMoments.norm_add_pow_le x y 6
 
 private lemma pi_sixth_le_sum {ι E : Type*} [Fintype ι] [SeminormedAddCommGroup E]
-    (A : ι→E) : ‖A‖^6≤∑i,‖A i‖^6 := by
-  cases isEmpty_or_nonempty ι with
-  | inl h =>
-    let :=h
-    have hA : A=0:=Subsingleton.elim _ _
-    rw [hA]
-    simp
-  | inr h =>
-    obtain ⟨i,hi,he⟩:=Finset.exists_mem_eq_sup univ univ_nonempty (fun i=>‖A i‖₊)
-    have hn : ‖A‖=‖A i‖:=by simp only [Pi.norm_def,he,coe_nnnorm]
-    rw [hn]
-    exact single_le_sum (fun j _=>pow_nonneg (norm_nonneg (A j)) 6) (mem_univ i)
+    (A : ι→E) : ‖A‖^6≤∑i,‖A i‖^6 :=
+  CompactGibbsPolynomialMoments.pi_norm_pow_le_sum A 6 (by norm_num)
 
 def sixthBudget : ℝ := 64*(momentBudget 3+centerConstant^6)
 lemma sixthBudget_pos : 0<sixthBudget := by

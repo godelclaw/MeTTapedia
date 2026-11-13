@@ -1,3 +1,4 @@
+import Mettapedia.QuantumTheory.YangMills.WilsonRegularThermalComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonThermalRemainders
 import Mettapedia.QuantumTheory.YangMills.WilsonNormalizedResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceBoundaryLocality
@@ -1907,3 +1908,14 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonThermalRemainders.factorRemainder_L2
 #check Mettapedia.QuantumTheory.YangMills.WilsonThermalRemainders.factor_decomposition
 #check Mettapedia.QuantumTheory.YangMills.WilsonThermalRemainders.Current.source_coordinate_even_moment
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularThermalComparison.full_first_zero
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularThermalComparison.full_weighted_hessian
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularThermalComparison.Profile.minimum_bound
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularThermalComparison.Profile.centered_moment
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularThermalComparison.Profile.frozen_sixth
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularThermalComparison.Profile.mark_variance
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularThermalComparison.sourceCost_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularThermalComparison.fixed_chart_source_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularThermalComparison.primitive_source_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegularThermalComparison.fixed_primitive_source_comparison

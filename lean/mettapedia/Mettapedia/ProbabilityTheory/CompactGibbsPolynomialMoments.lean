@@ -358,4 +358,34 @@ lemma budget_three (D : ℝ) : budget D 3=(D+1)*(D+3)*(D+5) := by
   simp only [budget,prod_range_succ,prod_range_zero,Nat.cast_zero,Nat.cast_one,Nat.cast_ofNat]
   ring
 
+/-- A conservative power bound for moving a moment to another reference. -/
+lemma norm_add_pow_le {E : Type*} [SeminormedAddCommGroup E]
+    (x y : E) (k : ℕ) : ‖x+y‖^k≤(2:ℝ)^k*(‖x‖^k+‖y‖^k) := by
+  have hh : ‖x+y‖≤2*max ‖x‖ ‖y‖:=
+    (norm_add_le x y).trans (by linarith [le_max_left ‖x‖ ‖y‖,le_max_right ‖x‖ ‖y‖])
+  have hpow:=pow_le_pow_left₀ (norm_nonneg (x+y)) hh k
+  have hm : (max ‖x‖ ‖y‖)^k≤‖x‖^k+‖y‖^k := by
+    rcases le_total ‖x‖ ‖y‖ with h|h
+    · rw [max_eq_right h]
+      exact le_add_of_nonneg_left (pow_nonneg (norm_nonneg x) k)
+    · rw [max_eq_left h]
+      exact le_add_of_nonneg_right (pow_nonneg (norm_nonneg y) k)
+  rw [mul_pow] at hpow
+  exact hpow.trans (mul_le_mul_of_nonneg_left hm (pow_nonneg (by norm_num) k))
+
+/-- A local supremum-norm moment costs only the number of selected coordinates. -/
+lemma pi_norm_pow_le_sum {ι E : Type*} [Fintype ι] [SeminormedAddCommGroup E]
+    (A : ι→E) (k : ℕ) (hk : k≠0) : ‖A‖^k≤∑i,‖A i‖^k := by
+  cases isEmpty_or_nonempty ι with
+  | inl h =>
+    let :=h
+    have hA : A=0:=Subsingleton.elim _ _
+    rw [hA]
+    simp [hk]
+  | inr h =>
+    obtain ⟨i,hi,he⟩:=Finset.exists_mem_eq_sup univ univ_nonempty (fun i=>‖A i‖₊)
+    have hn : ‖A‖=‖A i‖:=by simp only [Pi.norm_def,he,coe_nnnorm]
+    rw [hn]
+    exact single_le_sum (fun j _=>pow_nonneg (norm_nonneg (A j)) k) (mem_univ i)
+
 end Mettapedia.ProbabilityTheory.CompactGibbsPolynomialMoments
