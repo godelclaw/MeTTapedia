@@ -1,0 +1,105 @@
+{
+  "classification": {
+    "lean_proved": "Every proper connected region with at least two vertices in a degree-five/six sphere has an exterior corner admitting a source-colour change after at most two independent releases. One intermediate column converts the identity junction field to the source three-colour field at every strip length, with both rails unchanged.",
+    "program_checked": "Two exterior exchanges on the preserved4539-vertex native sphere, including the common release set and every exterior edge.",
+    "open": "Compatible full interior field, geometrically supplied strip/core charts, and strict universal core elimination."
+  },
+  "lean_audit": {
+    "roots": 10,
+    "reachable_declarations": 7277,
+    "standard_axioms_only": true,
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "noncolourability assumptions"
+    ]
+  },
+  "fresh_modules": [
+    {
+      "module": "MettapediaFourColor.BoundaryCornerExchange",
+      "source_sha256": "5647d4e4db314aa65379b7865bc1696e629e279c686c18ca3a4c0c3242062351",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.339,
+      "olean_bytes": 161480,
+      "olean_sha256": "54f0b91f5ae2174bf386be260dd4235f2f5eee6edec5c6129da01002527fa811"
+    },
+    {
+      "module": "MettapediaFourColor.BoundaryCornerSupply",
+      "source_sha256": "81d20730bcd973e41a69d91502f066aec969769c5f1ab64127e9748a467b92aa",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.33,
+      "olean_bytes": 254584,
+      "olean_sha256": "1f84f5a7fa29ca9a86252a7d8d325d17047de7cb46ade44cff57dc7c56827a2b"
+    },
+    {
+      "module": "MettapediaFourColor.NeutralStripTransition",
+      "source_sha256": "314c85b781f7d2b748c15af418ced4956d45adfa19dde374bbc45e6c9fa98930",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.198,
+      "olean_bytes": 140456,
+      "olean_sha256": "ae371332406ba06af58bc3ac9f28cd852fa8f225bbde1b608b18e1499331bf38"
+    },
+    {
+      "module": "MettapediaFourColor.BoundaryCornerAudit",
+      "source_sha256": "ba10c516d04934a5275dc3ad59ac79c23ff1de680c1cc183263a521ce38532eb",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.892,
+      "olean_bytes": 2720,
+      "olean_sha256": "6e3de75f851a7d39420e89645ef1191bbb8bf174a8faec90bf5cf7f1f8266351"
+    }
+  ],
+  "native_exterior_replay": {
+    "status": "independent literal exterior replay passed",
+    "source_vertices": 4539,
+    "region_vertices": 188,
+    "source_exterior_vertices": 4351,
+    "operations": [
+      {
+        "vertex": 3918,
+        "old_colour": 2,
+        "target": 1,
+        "exterior_neighbours": 4,
+        "released_vertices": [
+          3877,
+          3997
+        ]
+      },
+      {
+        "vertex": 4166,
+        "old_colour": 1,
+        "target": 0,
+        "exterior_neighbours": 3,
+        "released_vertices": [
+          4206
+        ]
+      }
+    ],
+    "joint_releases": 3,
+    "joint_changed_nonfour_vertices": 2,
+    "scope": "Exterior exchange only; complete interior choice and strict core elimination remain open."
+  },
+  "neutral_transition_base": {
+    "new_column_values": 7,
+    "new_full_field_table": false,
+    "arbitrary_tail_length": true
+  },
+  "lane_gate": {
+    "jobs": 11747,
+    "exit_code": 0,
+    "scope": "Existing lane regression; the four new leaf modules were freshly compiled separately."
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "source_sha256": {
+    "lean/fourcolor-classical/MettapediaFourColor/BoundaryCornerExchange.lean": "5647d4e4db314aa65379b7865bc1696e629e279c686c18ca3a4c0c3242062351",
+    "lean/fourcolor-classical/MettapediaFourColor/BoundaryCornerSupply.lean": "81d20730bcd973e41a69d91502f066aec969769c5f1ab64127e9748a467b92aa",
+    "lean/fourcolor-classical/MettapediaFourColor/NeutralStripTransition.lean": "314c85b781f7d2b748c15af418ced4956d45adfa19dde374bbc45e6c9fa98930",
+    "lean/fourcolor-classical/MettapediaFourColor/BoundaryCornerAudit.lean": "ba10c516d04934a5275dc3ad59ac79c23ff1de680c1cc183263a521ce38532eb",
+    "tools/fourcolor/classical/check_boundary_corner_exchange.py": "77a3dd96b30ae082707752cc4d29c866d98e20cb5ab174d5b10cdf90e55ef4ea"
+  }
+}
