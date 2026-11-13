@@ -232,3 +232,4 @@ import Mettapedia.QuantumTheory.YangMills.MaxwellRootChartCalibration
 import Mettapedia.ProbabilityTheory.CompactGibbsPolynomialMoments
 import Mettapedia.QuantumTheory.YangMills.WilsonThermalRemainders
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularThermalComparison
+import Mettapedia.QuantumTheory.YangMills.WilsonRegularPhysicalComparison
