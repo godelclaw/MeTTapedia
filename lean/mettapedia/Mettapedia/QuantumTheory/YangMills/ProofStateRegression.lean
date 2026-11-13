@@ -64,6 +64,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonReferenceTruncation
 import Mettapedia.QuantumTheory.YangMills.WilsonCurvedActionTaylor
 import Mettapedia.QuantumTheory.YangMills.WilsonWordTaylor
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelCurvedComparison
+import Mettapedia.QuantumTheory.YangMills.WilsonRootedCenterComparison
 
 
 /-!
@@ -1854,3 +1855,12 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonKernelCurvedComparison.cell_curved_comparison
 #check Mettapedia.QuantumTheory.YangMills.WilsonKernelCurvedComparison.lattice_curved_comparison
 #check Mettapedia.QuantumTheory.YangMills.WilsonKernelCurvedComparison.lattice_thermal_curved_comparison
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonRootedCenterComparison.rooted_link_chord
+#check Mettapedia.QuantumTheory.YangMills.WilsonRootedCenterComparison.rooted_path_chord
+#check Mettapedia.QuantumTheory.YangMills.WilsonRootedCenterComparison.rooted_path_alignment
+#check Mettapedia.QuantumTheory.YangMills.WilsonRootedCenterComparison.rooted_plaquette_regular
+#check Mettapedia.QuantumTheory.YangMills.WilsonRootedCenterComparison.hasDerivAt_primitiveFirstResponse
+#check Mettapedia.QuantumTheory.YangMills.WilsonRootedCenterComparison.primitive_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonRootedCenterComparison.primitive_thermal_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonRootedCenterComparison.exists_current_center_comparison
