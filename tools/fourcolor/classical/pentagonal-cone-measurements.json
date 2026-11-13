@@ -1,0 +1,85 @@
+{
+  "classification": {
+    "lean_proved": "A single formula from existing strip states1/2 colours the infinite five-sector triangular cone, agrees on all shared rays, retains each complete ordered strip port, and preserves the source three-colouring outside the two-layer slit. The apex has exactly five distinct neighbours.",
+    "program_checked": "Literal conical disk: complete edge correspondence, disk face orientations, degree-five apex, degree-six other interior vertices, both fields and every admitted ordered port.",
+    "open": "Universal native conical-chart supply, crowded core elimination and compatible strict progress."
+  },
+  "new_colouring_table": false,
+  "finite_base": "Existing two transposition states from the thirteen-state strip library; a finite coordinate check proves their formula and repeats it to arbitrary radius.",
+  "lean_audit": {
+    "roots": 9,
+    "reachable_declarations": 2686,
+    "standard_axioms_only": true,
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "noncolourability assumptions"
+    ]
+  },
+  "fresh_modules": [
+    {
+      "module": "MettapediaFourColor.PentagonalConeColouring",
+      "source_sha256": "2e8235b9d8c58e846b63843a102253be356bee9994f3f4ac2cb852dcf36cb964",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.542,
+      "olean_bytes": 542280,
+      "olean_sha256": "819da4086e1ce8ba3462bbe02e99fbcd61d4dba3f283e13673d893548f6a8c9c"
+    },
+    {
+      "module": "MettapediaFourColor.PentagonalConeBoundary",
+      "source_sha256": "bb85230e34ccbe0d8042a1a95eaad1b40eec03146d66601711bb61cdda236dfc",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.949,
+      "olean_bytes": 372368,
+      "olean_sha256": "a8c719733f79bc01159f861a2e45b4267286e076ef1e0685f681938d16ae70e6"
+    },
+    {
+      "module": "MettapediaFourColor.PentagonalConeAudit",
+      "source_sha256": "b154b7c984e1f0184d74dd8dfa1c19772e338e1257a317f203a4540ca9498994",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.532,
+      "olean_bytes": 2600,
+      "olean_sha256": "e6ee8786388e0b5dc12cfd064b43a6e2fab2eba6d95fdca3d75e8e20f921a913"
+    }
+  ],
+  "native_replay": {
+    "status": "solver-free literal replay passed",
+    "radius": 12,
+    "vertices": 391,
+    "edges": 1110,
+    "triangles": 720,
+    "apex_degree": 5,
+    "nonboundary_other_degrees": 6,
+    "complete_adjacency": true,
+    "fields": [
+      {
+        "state": 1,
+        "apex_colour": 0,
+        "checked_ports": 7,
+        "checked_edges": 1110,
+        "all_common_values_retained": true
+      },
+      {
+        "state": 2,
+        "apex_colour": 3,
+        "checked_ports": 7,
+        "checked_edges": 1110,
+        "all_common_values_retained": true
+      }
+    ],
+    "scope": "Actual conical disks and exact ordered strip fields; universal native chart supply remains open."
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "source_sha256": {
+    "lean/fourcolor-classical/MettapediaFourColor/PentagonalConeColouring.lean": "2e8235b9d8c58e846b63843a102253be356bee9994f3f4ac2cb852dcf36cb964",
+    "lean/fourcolor-classical/MettapediaFourColor/PentagonalConeBoundary.lean": "bb85230e34ccbe0d8042a1a95eaad1b40eec03146d66601711bb61cdda236dfc",
+    "lean/fourcolor-classical/MettapediaFourColor/PentagonalConeAudit.lean": "b154b7c984e1f0184d74dd8dfa1c19772e338e1257a317f203a4540ca9498994",
+    "tools/fourcolor/classical/check_pentagonal_cone.py": "a24d634e7d2e80a49d40ef898e859732c8914527771cc415ebb8f2252f3e74aa"
+  }
+}
