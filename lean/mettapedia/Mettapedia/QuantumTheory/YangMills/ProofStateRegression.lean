@@ -67,6 +67,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonKernelCurvedComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonRootedCenterComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonFlatCurrentSources
 import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedSourceEntry
+import Mettapedia.QuantumTheory.YangMills.MaxwellRootChartCalibration
 
 
 /-!
@@ -1885,3 +1886,12 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedSourceEntry.marked_physical_bad
 #check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedSourceEntry.thermal_noise
 #check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedSourceEntry.thermal_physical_bad
+
+#check Mettapedia.QuantumTheory.YangMills.MaxwellRootChartCalibration.fine_rooted
+#check Mettapedia.QuantumTheory.YangMills.MaxwellRootChartCalibration.conditional_minimum
+#check Mettapedia.QuantumTheory.YangMills.MaxwellRootChartCalibration.conditional_minimum_unique
+#check Mettapedia.QuantumTheory.YangMills.MaxwellRootChartCalibration.retained_curvature
+#check Mettapedia.QuantumTheory.YangMills.MaxwellRootChartCalibration.fine_curvature
+#check Mettapedia.QuantumTheory.YangMills.MaxwellRootChartCalibration.witness_value
+#check Mettapedia.QuantumTheory.YangMills.MaxwellRootChartCalibration.not_half_chart
+#check Mettapedia.QuantumTheory.YangMills.MaxwellRootChartCalibration.regular_minimum_outside_half_chart

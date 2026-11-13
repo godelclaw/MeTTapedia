@@ -1,0 +1,89 @@
+{
+  "utc": "2026-11-13T20:50:12.570787+00:00",
+  "script_sha256": "b204c58fa309ee9668f3876ae98809d6330367a922c6094be7e710caa4741c12",
+  "scope": "EXTERNAL exact rational certificate for an explicit single-color four-dimensional Maxwell alpha4 conditional, coarse side12 fine side24. Full16parities, all64links (including15rooted tree zeros), three transverse components. Linearity gives their superposition. The scalar certificate is external to Lean and does not estimate the nonlinear SU2 Haar law.",
+  "status": "EXACT_RATIONAL_PASS",
+  "coarse_profile": [
+    "0",
+    "1",
+    "7/4",
+    "2",
+    "7/4",
+    "1",
+    "0",
+    "-1",
+    "-7/4",
+    "-2",
+    "-7/4",
+    "-1"
+  ],
+  "fine_profile": [
+    "-47/388",
+    "47/388",
+    "141/388",
+    "223/388",
+    "293/388",
+    "85/97",
+    "91/97",
+    "91/97",
+    "85/97",
+    "293/388",
+    "223/388",
+    "141/388",
+    "47/388",
+    "-47/388",
+    "-141/388",
+    "-223/388",
+    "-293/388",
+    "-85/97",
+    "-91/97",
+    "-91/97",
+    "-85/97",
+    "-293/388",
+    "-223/388",
+    "-141/388"
+  ],
+  "coarse_curvature_max": "1",
+  "fine_curvature_max": "47/194",
+  "root_noise_max": "159/194",
+  "root_witness_per_axis": {
+    "coarse_coordinate": 7,
+    "fine_parity": 0,
+    "signed_component": "53/194"
+  },
+  "mean_kernel_mismatch_max": "36/97",
+  "decimal_values": {
+    "fine_curvature": 0.2422680412371134,
+    "root_noise": 0.8195876288659794,
+    "kernel_mismatch": 0.3711340206185567
+  },
+  "exact_full_cell_checks": [
+    {
+      "transverse_direction": 1,
+      "exact_stationarity_equations": 768,
+      "residual": "0",
+      "tree_links": "0",
+      "checked_fine_curvature": "47/194",
+      "checked_mean_kernel_mismatch": "12/97",
+      "checked_root_displacement": "53/194"
+    },
+    {
+      "transverse_direction": 2,
+      "exact_stationarity_equations": 768,
+      "residual": "0",
+      "tree_links": "0",
+      "checked_fine_curvature": "47/194",
+      "checked_mean_kernel_mismatch": "12/97",
+      "checked_root_displacement": "53/194"
+    },
+    {
+      "transverse_direction": 3,
+      "exact_stationarity_equations": 768,
+      "residual": "0",
+      "tree_links": "0",
+      "checked_fine_curvature": "47/194",
+      "checked_mean_kernel_mismatch": "12/97",
+      "checked_root_displacement": "53/194"
+    }
+  ]
+}
