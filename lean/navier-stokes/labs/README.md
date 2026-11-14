@@ -114783,3 +114783,201 @@ not newly kernel-certified.
 ```sh
 python3 -O lean/navier-stokes/labs/material_record_doubling.py
 ```
+
+## Joint incoming vorticity and a mean-transported record boundary
+
+[`joint_record_path.py`](joint_record_path.py) tests the recent-factor
+observation of MD5 on exact decaying three-dimensional NS flows. A uniform
+translation can make the bare heat-past split assign an arbitrarily large
+unweighted recent factor to a globally decaying flow. Transporting the
+boundary by the original conserved mean removes that artifact exactly.
+An identified vorticity-weighted path law then retains the incoming seed
+and a full gradient penalty in the record observation. Its arbitrary-data
+upper bound remains open. All PDE, small-noise and stochastic statements
+below are analytic self-review, not new Lean proofs.
+
+### A large raw recent factor need not mean global renewal
+
+Reuse the classical [ABC field and its streamlines](https://doi.org/10.1017/S0022112086002859):
+
+```text
+V=(sinz+cosy,sinx+cosz,siny+cosx), curlV=V, DeltaV=-V,
+u(t,x)=m+a(t)V(x-mt), a(t)=Aexp(-nu t),
+p(t,x)=-a(t)^2|V(x-mt)|^2/2, nu>0.                    (JR1)
+```
+
+These are exact globally regular unforced periodic NS histories. The
+full pressure and physical transport are retained. The identity
+`6-|V|^2=(sinz-cosy)^2+(sinx-cosz)^2+(siny-cosx)^2` gives
+`Omega(t)=sqrt6a(t)`, strictly decreasing. There is no global record
+here. No novelty is claimed for this classical solution family.
+
+Fix a lag delta>0 and `m delta=(pi,pi,pi)`. For t>=delta the bare
+heat-past boundary is `b_delta=m-a(t)V(x-mt)`, so its recent component
+is `c_delta=2a(t)V(x-mt)`. The apparent recent wave includes the mean's
+transport of the pattern, not a newly generated mean-frame parent.
+
+The stochastic effect persists at positive viscosity. For each fixed
+M>1, put `T=arcosh(M)/sqrt2`, s=delta, A0=a(s), and
+`t-s=-log(1-nu T/A0)/nu`, with A0>nu T. Then `int_s^t a=T`.
+Observe the actual backward sampler at the terminal maximum
+`x=mt+(pi/4,pi/4,pi/4)`. In the comoving Euler clock its deterministic
+limit is the diagonal reversed path
+
+```text
+q(r)=2atan(exp(-sqrt2r))-pi/4, 0<=r<=T,
+|V(q,q,q)|=sqrt6 sech(sqrt2r),
+alpha_V=sqrt2 tanh(sqrt2r),
+|grad(V/|V|)|^2=1/3+cosh(sqrt2r)^2/6,
+int_0^T alpha_V=log M,
+int_0^T |grad(V/|V|)|^2
+          =5T/12+sinh(2sqrt2T)/(24sqrt2).              (JR2)
+```
+
+The clocked noise coefficient is at most
+`sqrt(2nu/(A0-nu T))`. Lipschitz coupling and Gronwall keep the path in
+a fixed tube avoiding V=0 with probability tending to one as A0 grows:
+`E sup|Y_clock-y_det|^2<=24nu T exp(2sqrt3T)/(A0-nu T)`.
+The directional diffusion is retained; its clock coefficient is at most
+`nu/(A0-nu T)`. Positive exponential factors are uniformly bounded above
+by `exp(LT)` or `exp(2LT)`, with L a fixed strain norm of V, so rare paths
+do not invalidate the limit. First taking lower/upper limits as epsilon
+in MD4 tends to zero, then letting A0 grow, gives
+
+```text
+E exp(int q_full) -> M,
+E exp(int q_recent,bare) -> M^2.                       (JR3)
+```
+
+On the same limiting path the old factor is1/M and the normalized
+incoming vorticity is1/M. Their joint product with the recent factor
+is1. At every finite amplitude and epsilon the full formula is exact:
+
+```text
+E[(rho_epsilon(s,Y)/sqrt(Omega(s)^2+epsilon^2))
+                                          exp(int q_full)]
+ =sqrt(Omega(t)^2+epsilon^2)/sqrt(Omega(s)^2+epsilon^2)<1. (JR4)
+```
+
+Thus a universal unweighted recent-factor contraction on arbitrary
+windows in an unfixed frame is false. This fixture has nonzero conserved
+mean; it is outside a class already fixed to mean zero. It does **not**
+refute MD6's qualified high-record statement, a full-datum allowance
+or regularity. The original amplitude
+and norms vary across the family. No infinite renewal or high-stock
+original Z is constructed. The limit uses actual positive-viscosity NS
+histories, rather than substituting a prescribed Euler drift.
+
+### Repair the boundary using the original conserved mean
+
+For arbitrary actual periodic unforced flows, fix `m=mean u0` and
+`Efl=||u0-m||2^2` originally. Replace the bare carrier by
+
+```text
+L0=nuDelta-m.grad,
+b_(m,delta)(t)=exp(delta L0)u(t-delta), c_(m,delta)=u-b_(m,delta),
+||grad b_(m,delta)||F,infinity
+                 <=C_D sqrt(Efl)(nu delta)^(-5/4).     (JR5)
+```
+
+This is heat smoothing with a fixed spatial translation. Translation
+preserves the relevant norms, and unforced fluctuation energy supplies
+the bound before all prefixes. Every RHT/MD direct-old bank survives with
+Efl replacing E0. Under an additional constant Galilean boost d, b
+transforms to `d+b(t,x-dt)` and recent c to `c(t,x-dt)`. The vorticity,
+record times, sampled directions and signed costs transform together.
+This reuses the original mean-zero Galilean convention already employed
+elsewhere in the lane. On finite-energy R3 use m=0 as before.
+
+The actual mild equation keeps its complete source:
+
+```text
+N_m(u)=-Pi[((u-m).grad)u],
+c_(m,delta)(t)=int_(t-delta)^t exp((t-a)L0)N_m(u(a))da,
+(dt-L0)b=exp(delta L0)N_m(u(t-delta)),
+(dt-L0)c=N_m(u(t))-exp(delta L0)N_m(u(t-delta)).        (JR6)
+```
+
+A moving lag retains the factor `1-delta'` on the delayed source. No
+older ancestry, pressure or generated mode is removed. On JR1, N_m=0,
+so the repaired recent velocity is exactly zero and its scalar recent
+potential consists only of nonpositive diffusion. The translation
+artifact is removed uniformly, not priced as nonlinear renewal.
+
+### Keep the actual incoming seed in the sampling law
+
+Reuse the existing Doob/Girsanov construction with a named physical
+observation. On one fixed smooth prefix and terminal point x, let P be
+the actual backward diffusion of MD4 and define
+
+```text
+Z_theta=rho_epsilon(t-theta,Y_theta)/rho_epsilon(t,x)
+                   exp(int_0^theta q_epsilon(t-r,Y_r)dr).
+```
+
+The actual scalar equation makes Z a positive true martingale on that
+prefix. The law Q with terminal density Z has sampling drift
+`-u+2nu grad log rho_epsilon`. This changes how the actual history is
+sampled; it applies no force to the fluid. Its exact finite relative
+entropy is
+
+```text
+D(Q||P)=nu E_Q int|grad log rho_epsilon|^2
+ =E_Q[log rho_epsilon(s,Y)-log rho_epsilon(t,x)+int q_epsilon].
+```
+
+Since `D_epsilon+|grad log rho_epsilon|^2
+=|grad omega|^2/rho_epsilon^2`, the complete identity becomes
+
+```text
+log rho_epsilon(t,x)=E_Q log rho_epsilon(s,Y)
+ +E_Q int[omega.S(u)omega/rho_epsilon^2
+                              -nu|grad omega|^2/rho_epsilon^2]. (JR7)
+```
+
+The sampling action completes the **full** vorticity-gradient penalty.
+It is not discarded or paid for free. This identifies the auxiliary
+control from actual NS; it does not identify arbitrary bridge optimizers
+with fluids. Its density and drift have no proved original-data uniform
+bound here.
+
+For a true MD short excursion let `R_s=sqrt((Omega_j/2)^2+epsilon^2)`
+and `d_seed=E_Q log(R_s/rho_epsilon(s,Y))>=0`. Using JR5's same boundary,
+same actual vorticity and same Q gives
+
+```text
+E_Q int[omega.S(c)omega/rho_epsilon^2
+                              -nu|grad omega|^2/rho_epsilon^2]
+ =log(rho_epsilon(t,x)/R_s)+d_seed
+                          -E_Q int omega.S(b)omega/rho_epsilon^2. (JR8)
+```
+
+The old integral is bounded pathwise by the already paid k_j. At actual
+torus maxima the first term tends to log2; on R3 use approximate maxima
+without assuming convergence of Q. A weak incoming seed increases the
+required production through d_seed. In JR3's non-record limit, using
+its actual incoming maximum for R_s, this deficit tends to log M while
+the global growth tends to zero. Retaining
+the incoming rho in Q justifies the logarithmic limit through
+`z log(1/z)<=1/e`; an unweighted logarithm would need more justification.
+
+Across compatible seams the intermediate rho ratios cancel and q
+integrals add on the same path. Relative entropy uses its conditional
+chain rule. Neither composition nor a change of sampling issues fresh
+capital or permits independent parent/path choices.
+
+The remaining physical task is an original-data upper bound or finite
+expenditure for JR8 at high short records. None is proved. A change of
+measure alone supplies no missing critical power or half-derivative.
+MD6 remains an open sufficient alternative; Gres, PGA17, BKM payment and
+arbitrary-data global regularity remain open on both domains.
+
+Exact checks cover the full boosted NS equation and pressure, diagonal
+geometry and diffusion, physical clock, Galilean boundary arguments,
+zero-safe action completion and compatible density factors. Small-noise
+coupling, stochastic identification, entropy and the PDE bank remain
+analytic and self-reviewed, not newly kernel-certified.
+
+```sh
+python3 -O lean/navier-stokes/labs/joint_record_path.py
+```
