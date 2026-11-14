@@ -118003,3 +118003,215 @@ pressure-weighted D2 and signed joint diffusion remain unpaid.
 ```sh
 python3 -O lean/navier-stokes/labs/memory_alignment_stretching.py
 ```
+
+## Exact heat histories expose a mixed-diffusion and Fisher-correction cost
+
+`memory_alignment_stretching.py` tests the proposed correction to IPM's
+signed joint diffusion. It gives actual globally smooth unforced flows
+whose weighted deficit increases by viscosity alone, while pressure and
+nonlinear stretching are identically zero. It also rules out paying
+IPM7's unsigned dissipation-weighted upper bound from the original energy
+bank alone. Full-original-data allowances remain possible. Finite
+identities and constants are checked exactly; continuum constructions,
+limits and uniform time intervals remain analytic self-review, not Lean
+certification or independent review.
+
+### Complete mixed curvature and the physical Fisher equation
+
+Keep IPM's actual D,Q,B,h,H. Set Y=BQ and let D2(Q^(-1))[V,V] denote
+the second derivative with respect to the memory matrix, along a linear
+increment V. For each spatial direction,
+
+```text
+J_j=2tr[(partial_jY)Q^(-1)(partial_jY)^T]
+       -tr[Y D2(Q^(-1))[D_j,D_j]Y^T].                 (HMC1)
+```
+
+This follows by completing the entire joint Hessian. The reciprocal-
+metric curvature is signed; no convexity of the original scalar Phi
+makes that second term favorable automatically.
+
+For the memory-gradient correction define
+`G=int sum_j Phi_2[D_j,D_j]`, where Phi_m is the m-th multilinear
+derivative of Phi at D. Put V_j=D_j and W_ij=D_ij. Actual differentiation
+of `LD=2nu K`, with K=B^TB, gives
+
+```text
+L V_j=2nu K_j-sum_l B_lj V_l,
+G'=2nu intsum_j Phi_3[K,V_j,V_j]
+   +4nu intsum_j Phi_2[K_j,V_j]
+   -2intsum_jl B_lj Phi_2[V_l,V_j]
+   -nu intsum_ij[Phi_4[V_i,V_i,V_j,V_j]
+           +4Phi_3[V_i,W_ij,V_j]+2Phi_2[W_ij,W_ij]].   (HMC2)
+```
+
+The strain of the memory gradients and all fourth-derivative terms
+remain. In H+theta G, the two source-gradient terms have coefficient
+`nu(1+2theta)`. The unique constant theta canceling them as an identity
+is -1/2. The resulting bare stock H-G/2 need not stay nonnegative.
+Positive or evolving corrections are not excluded, but their remaining
+terms need a separate payment.
+
+### An exact zero-start NS history with increasing global H
+
+On normalized2piT3 let u=U(t,y)e1 and U_t=nu U_yy. These are exact global
+unforced NS solutions, with p=0, B^2=0, LB=0 and true vorticity stretching
+zero at every time. Their input memory is D=c(t,y)e2e2^T, exactly
+
+```text
+c=P_t(U0^2)-(P_tU0)^2>=0, c_t-nu c_yy=2nu U_y^2,
+P_t=exp(nu t partial_y^2), c(0)=0.                    (HMC3)
+```
+
+Fix k=1 and eps=1/100. For the scalar weight and reciprocal,
+
+```text
+w(c)=1-c/sqrt(1+c^2), v(c)=1/w(c)=1+c^2+c sqrt(1+c^2),
+v''(c)=2+c(3+2c^2)/(1+c^2)^(3/2)>=2, c>=0.
+```
+
+Choose integer n>=8, a in[99/100,1], and the prepared profiles
+`c_*=a(1+cos(ny)/2)`, `g_*=eps siny v(c_*)`. Let b be the mean-zero
+periodic primitive of g_*/eps. It is even and smooth. On this range
+`1<=v<6` and `Phi''>1/6`, with exact rational-square certificates
+117<121 and 2197<2304. Poincare gives ||b||2^2<=18.
+
+The original energy can be fixed EXACTLY to one. By continuity choose
+a root of `a+eps^2||b_a||2^2=1` in `[1-18eps^2,1]`, which is contained
+in the specified interval. This uses the intermediate value theorem,
+not an assumed numerical root. For large integers M>n use the ORIGINAL
+smooth shear datum
+
+```text
+U_M0=sqrt(2c_*) sin(My)+eps b(y), t_M=64logM/(nu M^2).
+```
+
+The cross-energy integral vanishes by parity. The squared pump envelope
+has frequencies only0,n, so its energy is exactly a for M>n. Thus
+||u_M0||2^2=1 for every member. All higher original norms are finite
+but grow across the family.
+
+For fixed n, exact heat smoothing and HMC3 give
+`U_M(t_M)->eps b`, `c_M(t_M)->c_*` in C4 as M grows. Split the Fourier
+coefficients of each fixed smooth envelope at |ell|=M/2: shifted low
+indices have damping at most M^(-16), and the remaining envelope tail
+is super-algebraically small. In U_M0^2 the low pump part is c_*;
+its oscillatory part and the cross part vanish after smoothing. The
+slow variance tends to zero. This proves raw endpoint convergence of
+all derivatives used here without a later-time smoothing assumption.
+
+The entire joint Hessian on a shear, with g=U_y, is
+
+```text
+J=2w g_y^2+4w' c_y g g_y+w'' c_y^2g^2.
+g=eps sigma v(c):
+J=eps^2[2v(c)sigma_y^2-v''(c)c_y^2sigma^2].            (HMC4)
+```
+
+At the prepared profiles, frequency orthogonality gives
+
+```text
+H<=3eps^2, intJ<=eps^2(6-a^2 n^2/8), intS<=1296eps^4,
+H'=-nu int(J+2S)>=(1977/1250)nu eps^2>nu eps^2.        (HMC5)
+```
+
+For sufficiently large M the actual global H increases at t_M too.
+The unweighted gradient energy decreases. This is viscous mixing of
+the memory-weighted observation, with NO nonlinear source or pressure.
+It does not indicate dangerous renewal, energy creation or singularity.
+There is a full-original-data payment for the entire history:
+`F=0` gives `Z(t)<=Z0`, and `H<=Z` together with IPM2 yields
+`integral H^2<=Z0 E0/(2nu)`. Thus initial gradient energy pays the benign
+activity; an energy-only price need not. This applies to every actual
+source-free prefix, without assuming that H itself decreases.
+
+The same reached states have
+`G>=a^2n^2/48`, hence `H-G/2<=3eps^2-a^2n^2/96` tends to minus
+infinity. Thus the cancelling bare stock fails nonnegativity on actual
+zero-start histories. No fixed energy-only additive offset repairs it
+uniformly. A full-original-data offset or a different history correction
+is not refuted and would require its own bound.
+
+### The finite coefficient does not pay its dissipation weight
+
+At these prepared states, with zeta=||Q_y||2||U_y||2,
+
+```text
+||Q_y||2>=n/(16sqrt2), ||U_y||2>=eps/sqrt2,
+||U_yy||2>=eps n/5, zeta D2>=eps^3 n^3/800.
+```
+
+For the last bound, fast-period orthogonality gives
+`||(sin y f_n)_y||2^2=(||f_n||2^2+||(f_n)_y||2^2)/2` for
+`f_n=v(c_*)`. Use v'>=1, which follows from
+`(1+2c^2)^2-(1+c^2)=3c^2+4c^4>=0` for c>=0.
+
+These three norm lower bounds persist with a factor1/2 on a common
+rescaled interval `0<=s<=theta0/(nu n^2)`, for some theta0>0 independent
+of n. To verify uniformity, lift the post-preparation heat equations
+to fixedT2 with Y=y,phi=ny,delta=1/n,theta=nu n^2s:
+
+```text
+g_theta=(partial_phi+delta partial_Y)^2g,
+c_theta=(partial_phi+delta partial_Y)^2c+2delta^2g^2,
+g0=eps sinY v(a(1+cosphi/2)), c0=a(1+cosphi/2).
+```
+
+The profiles form a compact smooth parameter family. The explicit heat
+formula and its commuting derivatives give uniform C1 time continuity
+of g/eps, its scaled derivative, and the scaled derivative of w(c).
+The source is retained. Choosing a fixed small theta0 preserves the
+diagonal L2 bounds. Consequently the integrated price is at least
+`theta0 eps^3 n/(12800nu)`. For each n choose M large enough that the
+actual zero-start preparation retains half this integral. This gives
+actual original prefixes, within any fixed positive horizon for large n,
+with
+
+```text
+E0=1, k=1, integral zeta<=1/(sqrt2 nu),
+integral zeta D2>=theta0 eps^3 n/(25600nu) -> infinity. (HMC6)
+```
+
+Pressure work is identically zero on the whole family. This refutes an
+energy-only payment of the unsigned upper bound, not the signed pressure
+budget or a full-datum allowance. Each individual flow remains smooth
+and has finite costs; divergence is across different original data.
+
+### A restriction on generic entropy repairs and the next physical target
+
+The standard scalar Phi-entropy admissibility condition asks that
+1/psi'' be positive and concave; see [Bolley--Gentil, Remark 3 and
+Lemma 4](https://arxiv.org/html/0812.0800). It cannot hold on the entire
+memory half-line for a strictly convex psi with bounded derivative.
+A positive concave reciprocal lies below its affine tangent, so psi''
+is bounded below by the reciprocal of a positive affine function.
+Its integral diverges, contradicting bounded psi'. In particular a
+convex energy-linear primitive `0<=psi(c)<=c` cannot meet that criterion
+globally. This condition on psi'' differs from HMC4's reciprocal w.
+It does not exclude finite intervals, stronger initial resources or
+additional NS-specific cancellations.
+
+Keep the valid IPM bank and exact right pressure law. Retain the sharper
+bound `|int(BQ):P|<=C||gradQ||2||B||2||B^2||3` before replacing its last
+factor by ||B||6^2; the sharper expression vanishes on the entire shear
+family. Its general history payment is still open and gains no new
+scaling power.
+
+The exact physical source also retains that null structure:
+
+```text
+F=-Rref(B^2), L(B^2)=-2B^3-PB-BP-2nu sum_j B_j^2.
+```
+
+An original cap `integral_0^T||B^2||2^2<=P0` would give
+`sqrtZ(T)<=sqrtZ0+sqrt(Horizon P0)` and the existing both-domain
+order-one consumers. P0 must be finite from the full datum, viscosity
+and horizon BEFORE all same-datum prefixes; fixed-prefix integrability
+does not construct it. No such cap is proved. The next estimate must
+retain the initial-parent history and actual signed source before
+pricing positive proxy activity. Full-data signed payment, critical
+power gain and arbitrary-data regularity remain open.
+
+```sh
+python3 -O lean/navier-stokes/labs/memory_alignment_stretching.py
+```

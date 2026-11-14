@@ -567,6 +567,120 @@ def input_memory_pressure():
             'scope': 'exact algebra; both-domain bank, geometric transfer, actual memory layer and ordered positive-rate realization analytic self-review, not Lean or independent review'}
 
 
+def heat_memory_correction():
+    """Check the full Fisher correction and a global exact-heat adversary.
+
+    Energy normalization, preparation and the uniform short-interval
+    estimates are analytic. Every fluid in the construction is a global
+    unforced heat shear, not a closed model or a singular solution.
+    """
+    t = s.symbols('t', real=True)
+    viscosity, k = R(2, 7), s.Integer(12)
+    O = s.Matrix([[R(3, 5), -R(4, 5), 0], [R(4, 5), R(3, 5), 0], [0, 0, 1]])
+    D = O*s.diag(3, 4, 0)*O.T
+    V = s.Matrix([[2, 1, 0], [1, -1, 2], [0, 2, 3]])
+    W = s.Matrix([[1, 2, 3], [2, 4, 0], [3, 0, 1]])
+    T = s.Matrix([[2, 0, 1], [0, -1, 2], [1, 2, 3]])
+    B = s.Matrix([[1, 2, -1], [3, -2, 1], [2, 1, 1]])
+    Bj = s.Matrix([[2, 1, 3], [-1, 1, 2], [0, 3, -3]])
+    K, Kj = B.T*B, Bj.T*B+B.T*Bj
+
+    def metric(d, x, y):
+        radius = s.sqrt(k*k+inner(d, d))
+        return inner(x, y)/radius-inner(d, x)*inner(d, y)/radius**3
+
+    radius = s.sqrt(k*k+inner(D, D))
+
+    def third(x, y, z):
+        return (-(inner(D, x)*inner(y, z)+inner(D, y)*inner(x, z)
+                   +inner(D, z)*inner(x, y))/radius**3
+                +3*inner(D, x)*inner(D, y)*inner(D, z)/radius**5)
+
+    def fourth(x, y, z, w):
+        vectors = [x, y, z, w]
+        paired = inner(x, y)*inner(z, w)+inner(x, z)*inner(y, w)+inner(x, w)*inner(y, z)
+        mixed = s.S.Zero
+        for i in range(4):
+            for j in range(i+1, 4):
+                rest = [ell for ell in range(4) if ell not in [i, j]]
+                mixed += inner(D, vectors[i])*inner(D, vectors[j])*inner(vectors[rest[0]], vectors[rest[1]])
+        return -paired/radius**3+3*mixed/radius**5-15*s.prod(inner(D, v) for v in vectors)/radius**7
+
+    material = metric(D+t*(2*viscosity*K+viscosity*W),
+                      V+t*(2*viscosity*Kj-B[0, 0]*V+viscosity*T),
+                      V+t*(2*viscosity*Kj-B[0, 0]*V+viscosity*T))
+    spatial = metric(D+t*V+t*t*W/2, V+t*W+t*t*T/2, V+t*W+t*t*T/2)
+    actual = s.diff(material, t).subs(t, 0)-viscosity*s.diff(spatial, t, 2).subs(t, 0)
+    predicted = (2*viscosity*third(K, V, V)+4*viscosity*metric(D, Kj, V)
+                 -2*B[0, 0]*metric(D, V, V)-viscosity*fourth(V, V, V, V)
+                 -4*viscosity*third(V, W, V)-2*viscosity*metric(D, W, W))
+    zero(actual-predicted, 'the Fisher law retains actual memory-gradient transport and fourth derivatives')
+    qpath = s.eye(3)-(D+t*V)/s.sqrt(k*k+inner(D+t*V, D+t*V))
+    q0, q1, q2 = [qpath.diff(t, order).subs(t, 0) for order in range(3)]
+    inv = q0.inv()
+    inv_second = 2*inv*q1*inv*q1*inv-inv*q2*inv
+    Y, Yj = B*q0, Bj*q0+B*q1
+    direct = s.diff(s.trace((B+t*Bj)*qpath*(B+t*Bj).T), t, 2).subs(t, 0)
+    completed = 2*s.trace(Yj*inv*Yj.T)-s.trace(Y*inv_second*Y.T)
+    zero(direct-completed, 'the complete mixed diffusion retains reciprocal-metric curvature')
+
+    c, cy, sigma, sigmay, eps = s.symbols('c cy sigma sigmay eps', real=True)
+    reciprocal = s.Function('v')(c)
+    weight = 1/reciprocal
+    g = eps*sigma*reciprocal
+    gy = eps*(sigmay*reciprocal+sigma*s.diff(reciprocal, c)*cy)
+    curvature = 2*weight*gy**2+4*s.diff(weight, c)*cy*g*gy+s.diff(weight, c, 2)*cy**2*g**2
+    zero(curvature-eps**2*(2*reciprocal*sigmay**2-s.diff(reciprocal, c, 2)*cy**2*sigma**2),
+         'the global shear test keeps the full joint Hessian rather than its separate signs')
+    v = 1+c*c+c*s.sqrt(1+c*c)
+    w = 1-c/s.sqrt(1+c*c)
+    zero(v*w-1, 'closed reciprocal of the original deficit weight')
+    zero(s.diff(v, c, 2)-2-c*(3+2*c*c)/(1+c*c)**R(3, 2),
+         'positive reciprocal curvature supplies the quantified negative joint term')
+    require(117 < 121 and 2197 < 2304, 'exact upper reciprocal and lower entropy-metric constants')
+    epsilon, abar = R(1, 100), R(99, 100)
+    require(1-18*epsilon**2 >= abar, 'the exact unit-energy IVT interval stays in the stated profile range')
+    rate_lower = epsilon**2*(abar**2*8**2/8-6)-2592*epsilon**4
+    zero(rate_lower/epsilon**2-R(1977, 1250), 'strict complete global heat-production lower bound')
+    require(rate_lower > epsilon**2, 'the lower bound leaves a strict actual-history transfer margin')
+    require(3*epsilon**2-abar**2*8**2/96 < 0, 'the cancelling bare stock fails nonnegativity')
+    zero(1/(16*s.sqrt(2))/s.sqrt(2)/25-R(1, 800), 'the three norm lower bounds retain the time-weighted price')
+    theta = s.symbols('theta', real=True)
+    require(s.solve(1+2*theta, theta) == [-R(1, 2)], 'the constant Fisher cancellation coefficient is unique')
+
+    y, time = s.symbols('y time', real=True)
+    nu = s.symbols('nu', positive=True)
+    u, second = s.Function('u')(time, y), s.Function('second')(time, y)
+    variance = second-u*u
+    variance_source = variance.diff(time)-nu*variance.diff(y, 2)-2*nu*u.diff(y)**2
+    zero(variance_source.subs({u.diff(time): nu*u.diff(y, 2), second.diff(time): nu*second.diff(y, 2)}),
+         'the exact heat variance is the actual zero-start memory PDE')
+    shear = s.zeros(3);shear[0, 1] = s.symbols('gradient', real=True)
+    require(shear*shear == s.zeros(3), 'the entire physical shear has zero nonlinear gradient source')
+    zero(curl_matrix(shear).dot(shear*curl_matrix(shear)), 'actual vorticity stretching is identically zero')
+    import piola_pressure_receiver as pr
+    pf = pr.f
+    fundamental = pf.harmonic((0, 1, 0), (1, 0, 0), True)[0]
+    for n in [8, 9, 16]:
+        carrier = pf.harmonic((0, n, 0), (1, 0, 0), True)[0]
+        zero(pr.meanprod(pf.times(fundamental, fundamental), pf.times(carrier, carrier))-R(1, 4),
+             'all nonresonant sine-square frequencies give the exact integrated curvature factor')
+        flow = [pf.add(carrier, pf.scale(epsilon, fundamental)), {}, {}]
+        nonlinearity, pressure = pf.source(flow)
+        require(not pressure and not any(nonlinearity), 'the full NS pressure and projected source vanish for actual shear data')
+    initial, slope, bound = s.symbols('initial slope bound', positive=True)
+    zero(s.diff(s.log(1+slope*bound/initial)/slope, bound)-1/(initial+slope*bound),
+         'the admissibility comparison forces an unbounded derivative on the memory half-line')
+    return {'actual_family': 'global unforced heat shears; exact zero-start variance memory; original energy exactly one, k=1',
+            'complete_global_growth': 'Hprime > nu/10000 at reached raw preparation times, although pressure, B^2 and true stretching vanish identically',
+            'full_data_heat_allowance': 'F=0 gives Z<=Z0 and integral H^2<=Z0*E0/(2nu); the complete benign history is payable from initial gradient energy',
+            'fisher_correction': 'the source-gradient cancellation requires H-G/2; this bare stock is unbounded below at fixed energy across actual histories',
+            'weighted_clock_failure': 'integral zeta <=1/(sqrt(2)nu), but integral zeta*D2 has an actual family lower bound c*epsilon^3*n/nu -> infinity',
+            'scope_of_failure': 'energy-only shifts/prices and automatic proxy contraction; full-original-data allowances and arbitrary NS regularity are NOT refuted',
+            'next_physical_quantity': 'retain exact signed B^2/source factors and initial-parent history; do not price harmless heat mixing as nonlinear renewal',
+            'certification': 'exact identities and rational signs; IVT, heat preparation and uniform short-interval bounds analytic self-review, not Lean or independent review'}
+
+
 if __name__ == '__main__':
     actual_datum = periodic_datum()
     result = {'shear_split': shear_split(), 'smooth_norm': smooth_norm(),
@@ -576,6 +690,7 @@ if __name__ == '__main__':
               'quiet_core_pressure': quiet_core_pressure(),
               'radial_weight_tradeoff': radial_weight_tradeoff(),
               'input_memory_pressure': input_memory_pressure(),
+              'heat_memory_correction': heat_memory_correction(),
               'certification': 'exact algebra; continuum claims analytic, not Lean-certified',
               'source_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
     print(json.dumps(result, indent=2, sort_keys=True))
