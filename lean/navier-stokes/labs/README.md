@@ -115900,3 +115900,235 @@ no further shear-sector formalization is needed for this calibration.
 ```sh
 python3 -O lean/navier-stokes/labs/selection_history_calibration.py
 ```
+
+## A prepaid parent inventory can recharge after an actual return
+
+[`helical_parent_inventory.py`](helical_parent_inventory.py) tests an
+explicit nonnegative reserve for the full unforced periodic equation.
+It includes a signed heat correction and the entire initial nonlinear
+parent source. The reserve decreases initially at every amplitude in the
+test family, but an actual generated-parent return makes it exceed its
+initial value at fixed positive viscosity. This rejects that particular
+monotone payment, not arbitrary-data regularity or every original-data
+allowance. The physical interval argument is analytic self-review,
+with exact checks of its complete coefficients; it is not new Lean.
+
+### Reuse helicity cancellation without projecting the dynamics
+
+Let `Lambda=sqrt(-Delta)`, `P_+,P_-` be the helical projections, and
+`N(u)=Psol(u cross curl u)`. On the fixed mean-zero torus write
+
+```text
+M(u)=||Lambda^(1/2)u||2^2, L(u)=||Lambda^(3/2)u||2^2,
+J(u)=<Lambda u_-,u cross Lambda u_+>,
+u_t=nu Delta u+N(u), M'+2nu L=4J.
+```
+
+The existing helicity calculation (493)--(536) retains this full source.
+[Lei--Lin--Zhou](https://arxiv.org/abs/1505.00142) give the signed critical
+identity; it does not bound the sum of the two helicity magnitudes without
+additional control. [Biferale--Titi](https://arxiv.org/abs/1303.1215) obtain
+global regularity for projected dynamics. Their deletion of one helical
+sector cannot be made in the actual equation here. The opposite-sector
+creation and phase tests already in the catalogue are reused.
+
+Define a heat normal-form correction and a source inventory:
+
+```text
+H_s=exp(s Delta),
+Phi_nu(u)=(4/nu)int_0^infinity J(H_s u)ds,
+K(u)=||Lambda^(-1/2)N(u)||2^2,
+K1(u)=||Lambda^(1/2)N(u)||2^2,
+F_nu(u)=M+Phi_nu+Phi_nu^2/M+K/nu^2.                 (PI1)
+```
+
+Take F(0)=0. For nonzero smooth mean-zero fields the heat integral is
+finite, differentiable, and cubic: exponential decay justifies its tail.
+The completion is genuinely coercive,
+
+```text
+F_nu >= (3/4)M+K/nu^2,
+1+q+q^2=(q+1/2)^2+3/4, q=Phi_nu/M.
+```
+
+The inventory uses the fixed torus length scale; no scale-invariant
+bound for it is claimed. Thus this candidate includes finite resources
+of the full original datum,
+rather than an energy-only or empty-forecast allowance. Its proposed
+payment would be `F_nu(u(t))+kappa nu int_0^t L<=F_nu(u0)` for some
+kappa>0. If it held, coercivity would bound M and the time integral of L,
+feeding the existing enstrophy continuation estimate (495). That payment
+fails below, even with kappa=0.
+
+### Full evolution of the proposed reserve
+
+The heat identity gives `D Phi_nu(u)[nu Delta u]=-4J(u)`. Put
+
+```text
+Bphi=D Phi_nu(u)[N(u)],
+C=Delta N(u)-DN(u)[Delta u],
+Y=2<Lambda^(-1)N(u),DN(u)[N(u)]>,
+Wc=<Lambda^(-1)N(u),C>.
+```
+
+These are observations of the actual evolving fluid, not prescribed
+forces. The source inventory obeys
+
+```text
+K'=-2nu K1+Y-2nu Wc.
+```
+
+Consequently the COMPLETE derivative is
+
+```text
+F_nu'=-2nu(1-q^2)L-4q(q+2)J+(1+2q)Bphi
+       -2K1/nu+Y/nu^2-2Wc/nu.                     (PI2)
+```
+
+No sign or original allowance for these joint return terms is assumed.
+The coefficient of L is also retained; coercivity alone does not make
+the derivative a payment.
+
+### Exact heat intertwining at a three-dimensional entrance
+
+Use normalized volume on the 2pi torus and
+
+```text
+U=(sin z+cos 2y, sin 3x+cos z, sin 2y+cos 3x),
+u0=A U, A>0.                                      (PI3)
+```
+
+The six original modes span all three spatial directions. Each has
+positive helicity, with shell radii1,2,3. Pair sources occupy squared
+radii5,10,13; all self-shell sources vanish. Since each nonzero parent
+pair has orthogonal wavevectors, its output heat exponent equals the
+sum of the two input exponents. Therefore, for EVERY s>=0,
+
+```text
+N(H_s U)=H_s N(U), C(U)=0, Phi_nu(U)=0.             (PI4)
+```
+
+This is an exact compatibility law on the stated entrance family. It
+is not an invariant family for the nonlinear evolution. The full source
+has12 modes; the next two Euler velocity derivatives have38 and72 modes.
+The corresponding Euler pressure jets have12,32,78 modes.
+These generated children and their returns are all retained.
+
+Set b=N(U), d=DN(U)[b], e=DN(U)[d]+2N(b), and define
+
+```text
+a0=||Lambda^(-1/2)P_-b||2^2, a1=||Lambda^(1/2)P_-b||2^2,
+K0=||Lambda^(-1/2)b||2^2, K1=||Lambda^(1/2)b||2^2,
+K2=2||Lambda^(-1/2)d||2^2+2<Lambda^(-1)b,e>.
+```
+
+Both helicity parts of the ENTIRE source are stored in K0,K1,K2. Only
+the separate coefficients a0,a1 select the negative channel needed by J.
+Here K2 is the full second Euler derivative of the inventory, including
+its signed return. Rational enclosures give
+
+```text
+M(U)=6, L(U)=36,
+0.022<a0<0.023, 0.210<a1<0.212,
+1.337<K0<1.339, 12.421<K1<12.423, 1.012<K2<1.014.
+```
+
+The checker gives the radical expressions and rational enclosures;
+rounded evaluation is not used to prove the signs. The entrance has
+`DK(U)[N(U)]=0`. PI4 also gives
+
+```text
+D Phi_nu(U)[N(U)]=2a0/nu,
+DK(U)[nu Delta U]=-2nu K1.
+```
+
+For EVERY A,nu>0 the stronger candidate therefore obeys
+
+```text
+F_nu'(A U)=-72nu A^2+2(a0-K1)A^4/nu<0.             (PI5)
+```
+
+The inventory really pays at the entrance. An initial derivative test
+alone would accept the candidate.
+
+### The actual return replenishes the same complete inventory
+
+Fix nu>0 and let v_mu be the actual smooth local NS solution from U,
+with viscosity mu=nu/A. The amplitude/time change
+
+```text
+u_A(t)=A v_(nu/A)(A t), pressure_A(t)=A^2 pressure_v(A t)
+```
+
+has the prescribed positive viscosity nu and original datum A U.
+Local high-Sobolev estimates have a common interval and derivative bounds
+for0<=mu<=1, since viscosity contributes nonpositive energy dissipation.
+Sufficiently many derivatives, for example18, justify the functional
+Taylor remainders below. Global continuation is not assumed.
+
+Write `phi=nu Phi_nu=4int J(H_s u)ds`, independent of nu, and fix C=64.
+Uniform local Taylor estimates at tau=C mu give
+
+```text
+M(v_mu(C mu))=6+O(mu^2),
+phi(v_mu(C mu))=2C mu a0+O(mu^2),
+K(v_mu(C mu))=K0+mu^2[-2C K1+(C^2/2)K2]+O(mu^3).
+```
+
+The Euler coefficients compute a limit; the constructed flows have
+positive viscosity. All pressure and nonlinear outputs remain.
+Substitution into PI1 gives the actual finite-interval limit
+
+```text
+lim_(A/nu -> infinity)
+ [F_nu(u_A(C nu/A^2))-F_nu(A U)]/A^2
+ =2C(a0-K1)+C^2[4a0^2/6+K2/2] in (480,500).         (PI6)
+```
+
+Thus for every fixed positive viscosity and all sufficiently large
+finite A/nu, this SAME coercive reserve exceeds its initial value after
+an actual return. Its initial derivative was strictly negative. The
+time64nu/A^2 lies within the common rescaled local interval.
+
+The physical kinetic energy still decreases. The actual critical mass
+also ends lower on the SAME interval, while the entire source inventory
+is rebuilt:
+
+```text
+M(u_A(C nu/A^2))-M(A U) -> nu^2[-2C L(U)+2C^2 a1]<0,
+[K(u_A(C nu/A^2))-K(A U)]/(nu^2 A^2)
+                         -> -2C K1+(C^2/2)K2>0.
+```
+
+Therefore the candidate's rise is not itself evidence of dangerous
+critical-norm amplification. The proposed monotone payment is stronger
+than the needed continuation bound.
+
+The correction ratio also remains controlled: `Phi_nu/M` tends to
+`2C a0/6<1/2` at that time and stays between0 and3/5 throughout the
+interval for sufficiently large A/nu. The dissipative coefficient in
+PI2 remains positive. This is a return of the full stored source, not
+an omission of its positive-helicity part.
+
+PI4 cannot be iterated while discarding generated children, and PI5
+cannot be promoted to a history payment. PI6 refutes this explicit
+monotone reserve with its full initial parent inventory. It does not
+rule out a different signed correction, an extra original-data allowance,
+a justified datum-fixed discount or arbitrary-data regularity. It gives
+no indefinitely repeated cascade or singularity.
+
+The uncontrolled joint return terms are Bphi,Y,Wc in PI2. A further
+source inventory or another signed correction would require bounds for
+those actual terms. The original Gres, dynamic PGA17, ER7 and RE6 payment
+remain open. This periodic counterexample is not a whole-space theorem.
+
+Exact checks reuse the existing Fourier and full-pressure jet machinery.
+They cover all shell/pair outputs, the heat compatibility domain, positive
+viscosity jets, K0,K1,K2, the complete scalar derivative and rational
+radical bounds. Heat-integral calculus, uniform local remainder estimates
+and the positive-time conclusion remain analytic self-review, not newly
+Lean-certified or independently reviewed.
+
+```sh
+python3 -O lean/navier-stokes/labs/helical_parent_inventory.py
+```
