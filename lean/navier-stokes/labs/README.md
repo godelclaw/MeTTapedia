@@ -115190,3 +115190,278 @@ remain analytic and self-reviewed, not newly kernel-certified.
 ```sh
 python3 -O lean/navier-stokes/labs/record_kernel_score.py
 ```
+
+## Complete enstrophy records and physical curl reconstruction
+
+[`enstrophy_record_reconstruction.py`](enstrophy_record_reconstruction.py)
+checks the algebra for two connected actual-history tests. Original energy
+counts long complete enstrophy doublings; heat smoothing pays the old
+parent's strain and speed action on all the remaining short doublings.
+The recent signed stretching is still unpaid. Physical curl reconstruction
+also forces a deduction from RK1's squares, but its quantitative price
+retains the actual receiver density and any localized boundary flux.
+The PDE, heat and stochastic arguments here are analytic self-review,
+not new Lean certification or an arbitrary-data regularity theorem.
+
+### Choose records of an accepted continuation observable
+
+Work on R3 or a fixed flat T3, with positive viscosity and an actual smooth
+unforced solenoidal solution prefix from an admissible datum. All norms
+below use one fixed spatial measure. On T3 let m be the original conserved
+mean; on R3 put m=0. Define
+
+```text
+E=||u0-m||2^2, Z(t)=||omega(t)||2^2,
+D(t)=||grad omega(t)||2^2, omega=curl u.
+```
+
+The zero-energy case is constant flow. Otherwise the original energy
+identity gives `int_0^S Z<=E/(2nu)` on every prefix. Local well-posedness
+and uniqueness provide an original T0>0 and a common cap M on Z through
+T0. These constants are chosen from the full datum and viscosity, not
+from an uncontrolled future evolution. Fix
+
+```text
+B>2M, tau=W=T0/4, Z_j=B 2^j,
+t_j=first time Z reaches Z_j,
+s_j=last time before t_j with Z=Z_j/2,
+J_j=[s_j,t_j], h_j=W 2^(-j).                         (ER1)
+```
+
+Use only attained levels in the prescribed horizon H. The intervals have
+disjoint interiors, s_j>T0, and `Z_j/2<=Z<=Z_j` throughout J_j. A long
+interval has length greater than h_j, hence consumes more than WB/2 of
+the energy clock int Z. Consequently
+
+```text
+number of long J_j <= floor(E/(nu W B)).             (ER2)
+```
+
+This is a uniform original-data bound on complete episodes. It does not
+bound the number of short episodes.
+
+### Summable payment of the old parent on complete short episodes
+
+On each short J_j choose the fixed lag `delta_j=tau 2^(-j/2)` and observe
+the same actual history through
+
+```text
+b_j(a)=m+exp[delta_j(nu Delta-m.grad)](u(a-delta_j)-m),
+c_j=u-b_j, a in J_j.                                (ER3)
+```
+
+The lag stays fixed throughout that interval. The delayed times are
+positive. The translation retains the original mean and removes the
+boost artifact identified in JR5; it preserves every spatial norm.
+These fields are observations of one solution, not independent fluid
+components or freshly issued initial resources. For example, with
+`L=nu Delta-m.grad` and `N(q)=-P[(q.grad)q]`, q=u-m,
+
+```text
+(c_j)_t=L c_j+N(q(a))-exp(delta_j L)N(q(a-delta_j)).
+```
+
+The complete projected nonlinear source, actual pressure and delayed
+boundary are retained. The heat constants C_D,C_H below are fixed for
+the domain and the stated gradient Frobenius norm. Standard L2 heat
+bounds give
+
+```text
+||Db_j||infinity <= C_D sqrt(E)(nu delta_j)^(-5/4),
+||b_j-m||infinity <= C_H sqrt(E)(nu delta_j)^(-3/4),
+C0=C_D sqrt(E)(nu tau)^(-5/4),
+k_j=int_(J_j)||Db_j||infinity <= C0 W 2^(-3j/8).
+```
+
+Thus both entire short-episode bills have finite original-data banks:
+
+```text
+sum_short int_(J_j)||Db_j||infinity
+ <= K_old=C0 W/[1-2^(-3/8)],
+sum_short (1/(2nu))int_(J_j)||b_j-m||infinity^2
+ <= C_H^2 E W/[2nu(nu tau)^(3/2)(1-2^(-1/4))].        (ER4)
+```
+
+In particular these also bound any normalized stretching or sampled
+speed bill dominated by the displayed pointwise norms. Long intervals
+can instead use the single fixed lag tau; their total length is at most
+H. Their old-strain and old-speed prices are at most C0 H and
+`C_H^2 E H/[2nu(nu tau)^(3/2)]`, respectively. These are payments of old
+observations only, not a payment of the full record surplus.
+
+The recent field really carries vorticity at high records. The exact
+Fourier heat multiplier bound `sup_(lambda>=0) lambda exp(-2nu delta lambda)
+=1/(2e nu delta)` yields
+
+```text
+||curl b_j(a)||2^2/Z_j
+ <= E/[2e nu tau B] 2^(-j/2).                        (ER5)
+```
+
+Once the original index makes this at most 1/8, Z>=Z_j/2 gives, throughout
+the complete short interval,
+
+```text
+Gamma_c=int omega.curl c_j >= Z/2,
+||curl c_j||2^2 >= Z/4.
+```
+
+This uses no critical-radius analyticity theorem, peak-core assumption or
+whole-space-to-periodic analyticity transfer. It retains the actual overlap
+with the old curl, rather than choosing the recent curl independently.
+
+### The exact remaining bill and its consumer
+
+Write `g_v=int omega.S(v)omega`. The full NS enstrophy identity, including
+viscosity, gives on every complete short interval
+
+```text
+Z'=2g_b+2g_c-2nu D,
+int_(J_j)[g_c/Z-nu D/Z]
+ =log(2)/2-int_(J_j)g_b/Z >= log(2)/2-k_j.            (ER6)
+```
+
+Hence one explicit sufficient missing estimate is a finite R(E,u0,nu,H),
+chosen before all same-datum prefixes, such that
+
+```text
+sum_short int_(J_j)[g_c/Z-nu D/Z] <= R.              (ER7, OPEN)
+```
+
+ER7 remains a regularity-level dynamic estimate; ER4 and ER5 do not make
+it automatic. It must apply to all attained short first-record intervals
+of each actual prefix, with their inherited states. Signed cancellations are allowed;
+positive parts are not silently discarded. ER2, ER4 and ER7 would imply
+
+```text
+number of reached levels
+ <= E/(nu W B)+2(R+K_old)/log(2).
+```
+
+A fixed integer above this number gives a finite cap `Z<=B 2^(N+1)`
+before all prefixes. The existing whole-space consumer is
+`WholeSpaceViscousFlow.hasNSEvolution_of_orderOne_bound`. Solenoidal
+integration by parts identifies enstrophy with gradient energy. On the
+torus, the already certified `FourierEighthMomentControl.velocityEnergy_one_le`
+converts actual vorticity energy to every truncated order-one energy,
+including its native pi^(-2) normalization; then use
+`exists_tameSolutionOn_past_horizon_of_orderOne_bound` in
+`PeriodicStochasticCauchyContinuation`. Removing the conserved mean uses
+the usual Galilean frame. No new formal adapter is claimed here.
+
+There is also a vector-valued necessary test. Let T_u(t,a) be the
+componentwise advection-diffusion propagator with the full actual drift u.
+Its L2 contraction and the actual vorticity Duhamel identity imply
+
+```text
+||int_(s_j)^(t_j) T_u(t_j,a)[(Dc_j(a))omega(a)] da||2
+ >= [1-1/sqrt(2)-k_j] sqrt(Z_j).                     (ER8)
+```
+
+The incoming vorticity has norm sqrt(Z_j/2), and the old source contributes
+at most k_j sqrt(Z_j). Thus recent interactions must supply a fixed
+fraction at sufficiently high short records. T_u is not a substituted Q
+law, and this necessary lower bound is not an upper payment.
+
+Standard estimates do not already settle ER7. The ordinary inequality
+`Z'<=C_E nu^(-3)Z^3` only forces a doubling duration at least
+`3nu^3/(2C_E Z_j^2)`. Its implied minimum energy-clock cost is proportional
+to `nu^3/Z_j`, which is summable over j. It does not give ER2's fixed
+per-event cost for short intervals. Under actual R3 NS scaling, K_old,
+the old-speed bank, ER2's count and ER5's fraction are invariant. There
+is no new critical power gain from the change of record observable.
+
+### Physical curl forces a square deduction, with a visibility price
+
+Return to RK1 on its unchanged actual Q law. Keep n,H,z,h,R,Tstar,hstar
+as defined there, and put
+
+```text
+A=H-(n tensor h)/2-Tstar, d=h-hstar,
+Dgap=int pi nu[|A|^2+(2-z)|d|^2/4].
+```
+
+For `curlmat H=(H32-H23,H13-H31,H21-H12)`, exact pointwise algebra gives
+
+```text
+v.curlmat H=v.curlmat A+v.(d cross n)/2.
+```
+
+Since `rho H=grad omega`, integration by parts on the torus, or on R3
+with integrability and vanishing cutoff flux, gives
+
+```text
+Gamma_v=int curl v.omega
+       =int rho[v.curlmat A+(n cross v).d/2],
+Bobs=(1/nu)int (rho^2/pi)[2|v|^2+|n cross v|^2/(2-z)],
+Dgap>=Gamma_v^2/Bobs, 0<Bobs<infinity.               (ER9)
+```
+
+The Frobenius norm squared of the curl dual is 2|v|^2. Weighted square
+completion verifies the full denominator, including its reciprocal pi.
+For v=u, Gamma_v=Z. Therefore a globally zero square gap is incompatible
+with nonzero actual physical curl, under the stated integration
+hypotheses. For v=c_j, ER5 supplies Gamma_c>=Z/2 on high short intervals.
+This is a genuine physical constraint missing from freely selected
+matrix extremizers.
+
+It is not yet a quantitative record payment: there is no original-data
+bound on Bobs for the actual Q receiver. Pointwise positivity of pi is
+not uniform coverage. The denominator can be infinite on R3. Replacing pi
+by uniform or normalized enstrophy density changes the stochastic
+identity and is not justified by ER9.
+
+Two actual-data tests prevent dropping that qualification. First reuse
+RK4--RK6's mean-zero datum `A(sin y,3sin x+sin z,sin x)` and its fixed-lag
+generated c. The same smooth unforced history has
+
+```text
+int_0^h K_c=a_delta h+O(h^2), a_delta>0,
+int_0^h Dgap=O(h^2).                                (ER10)
+```
+
+The second conclusion follows directly from RK1, the two matching leading
+terms in RK6, the O(h^2) speed action and nonnegative relative entropy.
+The receiver cannot collect a fixed fraction of the leading kernel bill
+from the square deduction on every such short segment. This is a finite
+burst, not a high-record or failed-original-reserve counterexample.
+
+Second, localization must retain its full curl flux. For smooth zeta>=0,
+
+```text
+Gamma_(v,zeta)=int zeta omega.curl v
+               -int v.(grad zeta cross omega)
+             =int zeta v.curl omega.
+```
+
+Take a genuine compact smooth solenoidal datum
+`u0=(omega_* cross x)chi(|x|^2)/2`, with radial chi equal to one in a core.
+It is admissible on R3 and can be periodized inside a fixed torus. In the
+core omega=omega_* is constant. Every zeta supported there has
+
+```text
+int u0.(grad zeta cross omega_*)=|omega_*|^2 int zeta.
+```
+
+The boundary term cancels the entire apparent interior reconstruction
+mass. The full data determine the actual pressure and have a local
+unforced NS history; no stationary affine flow outside the core is
+assumed. Omitting this boundary term would give a false deduction even
+at admissible initial data.
+
+ER7 and the joint RK2 kernel/speed payment remain open. This work pays no
+original Gres bill or dynamic PGA17 and excludes no arbitrary singularity.
+For forced flows the enstrophy balance retains `int omega.curl f`; an
+averaged model has its actual vorticity defect. Energy counting and heat
+smoothing alone do not pass Tao's filter; any ER7 proof must use additional
+exact physical dynamics. The existing certified consumers remain unchanged.
+
+The checker verifies the curl/square contraction and reciprocal weights,
+actual canonical pressure and recent-strain jet, compact-core flux,
+heat multiplier, summable exponents, NS scaling and local-theory time
+price. Spatial integration, record selection, heat-kernel bounds, actual
+PDE intervals and stochastic small-age expansions remain analytic.
+
+```sh
+python3 -O lean/navier-stokes/labs/enstrophy_record_reconstruction.py
+```
