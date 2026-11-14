@@ -114981,3 +114981,212 @@ analytic and self-reviewed, not newly kernel-certified.
 ```sh
 python3 -O lean/navier-stokes/labs/joint_record_path.py
 ```
+
+## The joint record surplus retains a passive-kernel score
+
+[`record_kernel_score.py`](record_kernel_score.py) applies the existing
+receiver-entropy method to JR8's actual vorticity-weighted path law.
+Completing the full density and vorticity-gradient squares gives a
+conditional upper estimate with coefficient1/(2nu), but retains a signed
+passive-kernel score. An actual mean-zero unforced flow generates a recent
+field whose leading surplus is carried by that term. A speed-action-only
+absorption therefore fails without an extra allowance. All PDE, kernel
+and positive-time arguments below are analytic self-review, not new Lean.
+
+### Complete the squares on the same physical law
+
+Keep JR7's actual backward laws P and Q on a fixed smooth prefix:
+P has drift -u; Q has drift `-u+2nu eta`, where
+`rho=sqrt(|omega|^2+epsilon^2)` and `eta=grad log rho`. At positive
+backward age theta let p,pi be their marginal densities, and put
+
+```text
+n=omega/rho, H=grad omega/rho, eta=H^T n, z=|n|^2<=1,
+kappa=grad log p, h=grad log(pi/p), ell=D(pi||p)>=0.
+```
+
+The physical fields are evaluated at t-theta. Let v be an observed smooth
+vector field on this same history, particularly the actual recent c from
+JR5. Define `G_v=n.(grad v)n-nu|H|^2`. Selecting v does not replace the
+full drift u or vorticity that define Q. Since div omega=0,
+
+```text
+grad n=H-n tensor eta, div n=-n.eta,
+n.(grad v)n=div[(v.n)n]+v.(2n tensor n-Id)Hn,
+ell'=-nu int pi|h|^2+2nu int pi eta.h.
+```
+
+The softened direction is not solenoidal. Integrate its full flux,
+retaining boundary terms on subdomains. With
+
+```text
+R=2n tensor n-Id, T=H-(n tensor h)/2,
+Tstar=(Rv tensor n)/(2nu),
+hstar=(2z-3)(v.n)n/[nu(2-z)],
+C_v=z|v|^2/(4nu)+z(v.n)^2/[4nu(2-z)],
+K_v=-int pi(v.n)(kappa.n),
+```
+
+the exact spatial identity is
+
+```text
+int pi G_v+ell'/2-K_v
+ =int pi C_v-nu int pi|T-Tstar|^2
+                    -(nu/4)int pi(2-z)|h-hstar|^2.     (RK1)
+```
+
+Its fixed magnitude bound has an explicit nonnegative witness:
+
+```text
+|v|^2/(2nu)-C_v
+ =[4(1-z)|v|^2+z(z|v|^2-(v.n)^2)]/[4nu(2-z)]>=0.
+```
+
+For the common point receiver, ell tends to zero at age zero: marginal
+relative entropy is bounded by the finite short-time path action.
+Smooth-prefix kernel estimates justify integration through age zero;
+no uniform original-data kernel derivative estimate is supplied. Thus
+
+```text
+E_Q int_0^L G_v
+ <=-ell(L)/2+(1/(2nu))E_Q int_0^L|v|^2+int_0^L K_v.   (RK2)
+```
+
+The torus has no spatial boundary contribution. On R3 retain the usual
+integrability and vanishing cutoff-flux hypotheses. Relative entropy
+removes the common singular absolute-entropy endpoint. It does not remove
+K_v. In particular, RK2 with v=c is an upper estimate for the actual JR8
+surplus; its two remaining terms are not paid by this identity.
+
+### The residual carries leading stretching at an initial maximum
+
+Take actual local unforced NS from the mean-zero periodic datum
+`u0=A(sin y,sin z,sin x)`, A>nu>0. Its original canonical pressure is zero;
+all later generated pressure and modes remain. Oddness and uniqueness
+preserve `u(t,0)=0` and `grad omega(t,0)=0`. Initially
+
+```text
+B0=A[[0,1,0],[0,0,1],[1,0,0]],
+omega0(0)=(-A,-A,-A), ||omega0||infinity=sqrt3 A,
+omega_t(0,0)=(A-nu)omega0(0).
+```
+
+The origin is an initial global maximum and has genuine positive-time
+growth. It is not asserted to stay the global maximizer later. Set
+`chi=3A^2/(3A^2+epsilon^2)`. Under Q ending at (t,0),
+
+```text
+E_Q int_0^t G_u=chi A t+O(t^2),
+E_Q int_0^t |u|^2/nu=3A^2t^2+O(t^3),
+int_0^t K_u=chi A t+O(t^2).                           (RK3)
+```
+
+The leading kernel contraction is the Gaussian identity
+`E[(B0Y.n)(Y.n)/(2nu theta)]=n.B0n`, with covariance
+`2nu theta Id`. Smooth local kernel expansions justify the actual
+remainders. The physical log-vorticity growth rate is `chi(A-nu)`;
+the incoming seed deficit has rate `nu chi`. Their sum is `chi A`,
+as JR7 requires. Viscosity and the seed deficit are both retained.
+
+### An actually generated recent field has the same obstruction
+
+A second datum tests the recent field itself:
+
+```text
+u0=A(sin y,3sin x+sin z,sin x), p0=3A^2cos x cos y,
+N0=-(u0.grad)u0-grad p0,
+omega0(0)=A(-1,-1,2), grad omega0(0)=0,
+grad N0(0)=-A^2[[0,0,1],[1,0,0],[0,1,0]],
+omega0(0).grad N0(0)omega0(0)=3A^4>0.                 (RK4)
+```
+
+This is smooth, mean zero and solenoidal; p0 solves its complete pressure
+Poisson equation. The full nonlinear source is retained. This second
+site is **not** claimed to maximize the initial vorticity. Actual NS
+uniqueness again preserves the stagnation point and zero vorticity gradient.
+
+Choose a datum-fixed sufficiently small lag delta>0 and hold it fixed.
+On the same original history use
+`b_delta(a)=exp(nu delta Delta)u(a-delta)` for a>=delta and
+`c_delta=u-b_delta`. Local smooth PDE estimates give
+
+```text
+c_delta(delta)=delta N0+O(delta^2) in C1,
+a_delta=[omega.S(c_delta)omega/rho^2](delta,0)
+       =[3A^4/(6A^2+epsilon^2)]delta+O(delta^2)>0.      (RK5)
+```
+
+The source is generated by the unforced fluid, with its actual pressure.
+There is no reset at delta; the delayed nonlinear boundary remains.
+For Q sampling backwards from (delta+h,0) to delta, as h tends to zero,
+
+```text
+E_Q int G_c=a_delta h+O(h^2),
+E_Q int |c|^2/nu=|grad c(delta,0)|^2 h^2+O(h^3),
+int K_c=a_delta h+O(h^2).                             (RK6)
+```
+
+Consequently no fixed finite coefficient, even chosen from the full
+datum, viscosity, epsilon and lag, can absorb G_c or K_c solely into that
+sampled recent-speed action on all such segments with no additive
+allowance. The vector c is zero at the seam point while its strain is
+positive. A summary retaining only its value misses the stored resource.
+
+This is a finite generated burst. It constructs no indefinitely repeated
+renewal, arbitrarily high original-data record, failed full-datum reserve
+or singularity. An initial allowance can pay it. The conclusion is that
+RK2's physical kernel term cannot simply be discarded after the gradient
+penalty has been completed.
+
+### The remaining speed estimate still has a power gap
+
+The standard heat/curl split gives
+`||v||infinity<=C_I||v||2^(2/5)||curl v||infinity^(3/5)` on R3 and the
+fixed zero-mean torus. For JR5's actual recent c, `||c||2^2<=4Efl` and
+`||curl c||infinity<=Omega_j+sqrt2 k_j/h_j` on a short MD band.
+Here the underlying pointwise heat estimate bounds `||Db||F,infinity`
+by `k_j/h_j`; this is not inferred from an integral bound alone.
+There is an original-data index above which `sqrt2 k_j/h_j<=Omega_j`,
+since its relative size decays like `2^(-j/2)/j^2`. Therefore
+
+```text
+||c||infinity<=2C_I Efl^(1/5)Omega_j^(3/5),
+(1/(2nu))E_Q int_(J_j)|c|^2
+ <=2C_I^2 Efl^(2/5)Omega_j^(6/5)|J_j|/nu.              (RK7)
+```
+
+Even the optimistic additional duration `|J_j|<=c0/Omega_j` leaves an
+upper estimate proportional to `Omega_j^(1/5)`. MD actually supplies the
+longer cap `W2^(-j/2)`, yielding power `Omega_j^(7/10)`. Neither upper
+estimate closes the critical bound. They do not prove the actual cost
+must grow at those rates. A logarithmic improvement alone cannot remove
+the displayed power gap.
+
+The optimistic price is the square of the familiar energy-scale to
+critical-scale ratio:
+`R_E~Efl^(1/5)Omega^(-2/5)`, `ell_crit=sqrt(nu/Omega)`, and
+`(R_E/ell_crit)^2~Efl^(2/5)Omega^(1/5)/nu`. No new one-tenth length gain
+has been obtained. An actual Q-weighted or geometric improvement must
+supply a genuine power or exploit a signed cancellation with K_c.
+
+The current target remains the joint original-data payment for RK2's
+right side with v=c, retaining the actual Q, signed kernel, incoming seed,
+pressure and inherited boundary. No such payment is proved. Gres,
+dynamic PGA17, high short-record exclusion and arbitrary-data regularity
+remain open on both domains. No independent sampling law or absolute
+kernel estimate replaces that physical obligation.
+
+The spatial square alone does not distinguish unforced dynamics. A force
+retains its extra `omega.curl f/rho^2` in the JR growth identity; an averaged
+model retains its corresponding vorticity defect. No payment for either
+is inferred from RK1.
+
+Exact checks cover the full square completion, Gram witness, actual NS
+initial tangents and canonical pressures, both vorticity sites, generated
+recent-strain coefficient, Gaussian contraction and scaling powers.
+Kernel asymptotics, actual intervals, entropy integration and continuation
+remain analytic and self-reviewed, not newly kernel-certified.
+
+```sh
+python3 -O lean/navier-stokes/labs/record_kernel_score.py
+```
