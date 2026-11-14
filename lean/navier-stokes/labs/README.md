@@ -115740,3 +115740,163 @@ arbitrary-data global regularity remain open on both domains.
 ```sh
 python3 -O lean/navier-stokes/labs/reactive_enstrophy_receiver.py
 ```
+
+## Selection can change sign without any physical stretching
+
+[`selection_history_calibration.py`](selection_history_calibration.py)
+certifies a sign reversal of RE3's selection covariance on one exact
+unforced heat-shear history. The same example has zero stretching and
+strictly decreasing enstrophy. A finite original reserve pays the total
+absolute selection cost for the whole heat-shear class, over arbitrary
+disjoint intervals. Its full three-dimensional evolution exposes the
+unpaid stretching recharge. This calibrates the receiver; it does not
+establish an arbitrary-data payment or a new regularity regime.
+
+### One actual history, with its actual backward reference
+
+On the 2pi torus with normalized volume let
+
+```text
+phi0(y)=sin y+(1/10)sin^4 y sin(32y),
+V_y(t,y)=exp(nu t partial_yy)phi0(y), mean V=0,
+u(t,x,y,z)=(V(t,y),0,0), p_fluid=0, nu>0.
+```
+
+This is an exact global unforced incompressible NS solution. Transport
+vanishes, omega=(0,0,-V_y), and stretching is identically zero. Keep the
+single original floor epsilon=1 and r=1. Fix T=log(2)/nu, and use the
+actual RE receiver and reference, throughout one backward interval:
+
+```text
+mu(theta)=[phi(T-theta)^2+1]/[||phi(T-theta)||2^2+1],
+p(theta)=exp(nu theta partial_yy)mu(0),
+G_u(theta)=-nu |phi_y(T-theta)|^2/[phi(T-theta)^2+1].
+```
+
+The physical drift has no effect on these y-dependent densities. It has
+not been discarded from a general solution. At backward age T the exact
+covariance satisfies
+
+```text
+-nu/8 < Cov_mu(G_u,log(mu/p)) < -nu/10.               (SC1)
+```
+
+The sign also holds on an open interval with positive physical time,
+by smooth continuity. This is neither a frozen kinematic example nor a
+numerical PDE trajectory.
+
+The certificate encloses the integrals using rational Fourier moments
+and uniform logarithm remainders. At T the principal surviving low mode
+is sin(y)/2; its backward reference is `pstar=1-cos(2y)/144`. All other
+initial frequencies are at least28. Their true heat remainder has norm
+at most `xi=(1/10)2^(-784)`, giving `||p-pstar||infinity<=5xi` and
+`||log p-log pstar||infinity<=10xi`.
+
+Put `f=1+phi0^2`, `M=int f=7687/5120`, `D=int |phi0'|^2=609/320`, and
+`W=|phi0'|^2-(D/M)f`. Its mean is exactly zero. Therefore
+
+```text
+Csel=-(1/M)int W(log f-log p),
+int |W|<=2D.
+```
+
+The constant log(3/2) cancels. Expand log f about3/2 through degree12,
+and log pstar about1 through degree4. Their uniform radii are71/150 and
+1/144. The omitted tail at radius q is at most
+`q^(d+1)/[(d+1)(1-q)]`. Together with the retained physical heat tail,
+this gives exact rational endpoints strictly inside SC1. Quadrature is
+not used as the sign certificate. The velocity energy and both true
+viscous rates are checked from all original Fourier modes.
+
+The covariance initially has the opposite sign on this SAME history.
+For a general nonconstant one-dimensional heat vorticity, at a matched
+endpoint put `f=phi^2+epsilon`, `M=int f`,
+
+```text
+J0=int phi_y^4/f, J1=int phi^2 phi_y^4/f^2, D=int phi_y^2.
+```
+
+The exact RE10 derivative and periodic integration by parts give
+
+```text
+Csel'(0)=2nu^2[J0/(3M)+4J1/(3M)+(D/M)^2]>0.          (SC2)
+```
+
+In particular `int (phi_y^2/f)(f_yy/f)f/M=4(J0+J1)/(3M)`; neither the
+normalization nor the second gradient term is omitted. Thus a favorable
+initial sign does not persist even in a purely dissipative physical flow.
+
+For ER's actual fixed-lag carrier, the heat semigroup gives
+`b_delta(a)=exp(nu delta Delta)u(a-delta)=u(a)`, so c_delta=0 exactly.
+In particular K_c=C_c=0, and the complete RE4 identity is
+
+```text
+-nu D/M+ell'/8+Csel/4=-D_c.
+```
+
+The selection sign reversal creates no recent motion. Its cancellation
+with the retained diffusion squares must not be discarded when pricing
+the joint bill. The checker verifies the inherited carrier on every
+actual Fourier mode, without restarting the fluid.
+
+### One original account pays every disjoint interval in the shear class
+
+For any smooth mean-zero heat-shear vorticity choose original epsilon>0,
+`Omega0=||phi0||infinity`, `Z0=||phi0||2^2`, and
+
+```text
+L=log[(Omega0^2+epsilon)(Z0+epsilon)/epsilon^2].
+```
+
+The heat maximum principle bounds every mu and every physical backward
+reference p between `epsilon/(Z0+epsilon)` and
+`(Omega0^2+epsilon)/epsilon`. Hence `|log(mu/p)|<=L`, and
+
+```text
+|Csel|<=2L mean_mu|G_u|=2L nu D/(Z+epsilon).
+```
+
+The SAME nonnegative reserve works on every interval:
+
+```text
+Jsel(t)=L log[(Z(t)+epsilon)/epsilon]>=0,
+Jsel'(t)=-2L nu D/(Z+epsilon),
+sum_disjoint int |Csel|<=Jsel(0).                    (SC3)
+```
+
+This holds at every finite amplitude, frequency and positive viscosity,
+and over all time. Changing the backward reference on successive
+intervals does not restart Jsel. Disjointness is essential: repeated
+charges for overlapping copies of the same history are not new physical
+expenditures. PDE identification, SC2 and entropy integration remain
+analytic self-review, not newly Lean-certified.
+
+### The precise failure of this payment for interacting parents
+
+In full actual three-dimensional NS the same proposed scalar account,
+even granting a fixed L, has the exact defect
+
+```text
+Jsel'+2L nu D/(Z+epsilon)=2L g_u/(Z+epsilon),
+g_u=int omega.S(u)omega.                            (SC4)
+```
+
+The complete coupled datum in RE10--RE11 has
+`Z'(0)=A^3/2-5nu A^2>0` for A>10nu. Thus Jsel actually recharges there.
+Moreover an original uniform density-ratio L is not supplied for general
+flows. SC3 therefore cannot be exported by ignoring stretching or using
+an uncontrolled future maximum.
+
+SC1 rejects selection cost as a sign-specific proxy for renewed physical
+stretching. SC3 explains how purely dissipative selection can be paid
+without new credit. SC4 names the missing mutual-parent contribution.
+These do not refute a corrected original-data reserve, Ben's mechanism
+or regularity. Restricted-family success does not settle RE6's joint
+speed/kernel/selection bill or ER7's high-record criterion. Original Gres,
+dynamic PGA17 and arbitrary-data continuation remain open on both domains.
+The next physical estimate must control the complete signed joint bill;
+no further shear-sector formalization is needed for this calibration.
+
+```sh
+python3 -O lean/navier-stokes/labs/selection_history_calibration.py
+```
