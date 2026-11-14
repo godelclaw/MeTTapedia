@@ -116991,3 +116991,137 @@ data candidate or singularity is claimed.
 ```sh
 python3 -O lean/navier-stokes/labs/piola_pressure_receiver.py
 ```
+
+## A joint inverse-memory gradient with a transported finite-mass floor
+
+The existing `memory_alignment_stretching.py` now checks a different
+observable of the SAME physical memory. Its purpose is to retain joint
+diffusion with a fixed sign while reconstructing a continuation norm on
+both domains. It does not pay the remaining pressure production.
+The matrix-fractional convexity used here is standard; see
+[Boyd--Vandenberghe, Example 3.4](https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf#page=90).
+The inverse-coframe and material-information sections already use that
+algebra. The tensor below instead retains MA's energy-loss memory and
+its finite mass; it is not the stochastic deformation coframe.
+
+### Actual evolution and joint diffusion
+
+On any available smooth unforced prefix in the existing whole-space
+finite-energy Sobolev class, or on the normalized period-2pi torus, put
+
+```text
+L=partial_t+u.grad-nuDelta, B=grad u, P=Hess p,
+F=LB=-B^2-P, G=BB^T,
+LC=2nu G, C(0)=0, Lr=0, r(0)=r0>0,
+H=kappa r I+C, M=H^-1, x=tr(B^T M B), kappa>0.       (IMG1)
+```
+
+Choose the positive smooth integrable floor from the ORIGINAL datum;
+for example `r0=|grad u0|^2+phi`, with `phi>0` smooth and integrable.
+On the torus a constant positive phi is allowed. On R3 one may choose a
+positive decaying phi. Actual scalar advection-diffusion preserves its
+mass and strict pointwise positivity. The already constructed memory is
+positive semidefinite. Thus H is positive definite on every available
+prefix, and `LH=2nu G`. Derivatives of r remain in derivatives of H;
+they are not discarded or charged to a new allowance.
+
+For any symmetric increment V and arbitrary gradient increment W,
+
+```text
+D^2[tr(B^T H^-1 B)][(V,W),(V,W)]
+ =2tr[(W-VMB)^T M(W-VMB)] >=0.
+K_j=partial_j B-(partial_j H)MB,
+Lx=2<MB,F>-2nu tr[(B^T M B)^2]
+                 -2nu sum_j tr(K_j^T M K_j).           (IMG2)
+```
+
+These follow by differentiating the actual inverse, not by commuting H,
+G or their derivatives. In dimension three
+`tr[(B^T M B)^2]>=x^2/3`, so the quadratic damping has coefficient
+`2nu/3`. This avoids the indefinite joint diffusion of MA8's h(C,B).
+It does not give that earlier observable a favorable Hessian or supply
+MA8's missing weighted time cost.
+
+### Reconstruction uses original mass, not a lower eigenvalue bound
+
+The unforced energy equality and passive floor give, on BOTH domains,
+
+```text
+int tr H(t)=3kappa int r0+E0-E(t)<=M0,
+M0=3kappa int r0+E0,
+|B|^2<=tr(H)x,
+Z(t)=int |grad u|^2<=M0 sup_y x(t,y).                 (IMG3)
+```
+
+The pointwise inequality follows from `H<=tr(H)I`. No uniform positive
+lower eigenvalue of H is needed for reconstruction. The chosen floor
+also gives `x(0,y)<=1/kappa`. A constant matrix floor on R3 would have
+infinite mass and would not justify this argument; transporting an
+integrable scalar avoids that specific error. The algebra is pointwise
+even if H becomes small at spatial infinity. A uniform bound on x,
+including the spatial behavior needed for comparison on R3, is an
+additional estimate, not a consequence of initial boundedness.
+
+An original bound on `sup x`, uniform before ALL same-datum prefixes,
+would therefore bound Z and feed the existing whole-space and periodic
+order-one continuation consumers named in GCS4. No such bound has been
+proved. At seams inherit u, C and r with the SAME kappa and initial mass;
+resetting either history does not preserve (IMG3)'s original accounting.
+
+### The signed source remains the decisive test
+
+The term `2<MB,-B^2-P>` retains actual nonlinear deformation, canonical
+pressure and every parent. GCS1's unweighted GLOBAL norm identity does
+not cancel this variable matrix-weighted pressure. Even cancellation for
+constant right metrics in the coframe calculation cannot be substituted
+for the left metric MB here. No bound on a force or its derivatives is
+being assumed.
+
+The previous MA9 datum calibrates the failure of automatic contraction.
+With the allowed periodic choice r=1 and kappa=amp^2, the new metric mass
+has the exact initial derivative
+
+```text
+(int x)'(0)=13amp/30-3167nu/150,
+(int x)'(0)|_(amp=50nu)=83nu/150>0.                  (IMG4)
+```
+
+This reuses the earlier ACTUAL smooth unforced local solution. It is
+not a new counterexample family, and refutes only automatic monotonicity
+for that prescribed floor and kappa, not a larger original allowance or
+a different floor. Positive damping alone does not pay the signed source.
+
+For the exact decaying shear `u=amp exp(-nu t)sin(y)e1`, the checker
+uses `z=exp(-2nu t)`, `c=cos(y)^2` and the original floor
+`r0=1+amp^2 cos(y)^2`. The full history is
+
+```text
+r=1+amp^2/2+(amp^2/2)z^2(2c-1),
+C11=(amp^2/2)(1-z)[1+z(2c-1)], Cij=0 otherwise,
+F=0, x=amp^2 z c/(kappa r+C11).                       (IMG5)
+```
+
+The displayed r and C are nonnegative and satisfy their actual PDEs;
+their means retain the original floor mass and actual energy loss.
+This is an all-time calibration, not a general interacting-parent bound.
+
+Under NS rescaling, if `r_lambda=lambda^4 r` and
+`kappa_lambda=kappa/lambda^2`, then `C_lambda=lambda^2 C`,
+`H_lambda=lambda^2 H` and `x_lambda=lambda^2 x`. In particular the
+`u=2v(2x,4t)` test retains all of the unknown dynamics. No critical-power
+gain has been proved by renaming the state. For a modified equation,
+F includes its actual extra `grad R`; the favorable squares do not
+remove it.
+
+The checker differentiates noncommuting matrix jets in all three spatial
+directions, verifies the exact joint Hessian and dimension-three damping,
+and tests the full shear source and old increasing datum. The arbitrary
+matrix jets test algebra, not reachability. The continuum reconstruction,
+propagator, time identities and continuation application remain analytic
+self-review, not new Lean proofs or independent review. Next is an
+original payment of IMG2's signed source sufficient to bound x, or of
+GCS4's original weighted cost. Neither is supplied by this calculation.
+
+```sh
+python3 -O lean/navier-stokes/labs/memory_alignment_stretching.py
+```

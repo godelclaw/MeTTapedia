@@ -198,10 +198,104 @@ def continuation():
             'domains': 'R3 and T3; periodic gradients have zero spatial mean'}
 
 
+def inverse_memory_gradient(calibration):
+    """Check the joint metric square, retaining its full physical source.
+
+    The noncommuting jets check algebra, not reachability of the chosen
+    matrices. The shear calibration below uses an actual unforced flow.
+    Construction, comparison and continuation remain analytic.
+    """
+    t = s.symbols('t', real=True)
+    nu = R(2, 7)
+    O = s.Matrix([[R(3, 5), -R(4, 5), 0],
+                  [R(4, 5), R(3, 5), 0], [0, 0, 1]])
+    C = O*s.diag(3, 4, 0)*O.T
+    H = 2*s.eye(3)+C
+    M = H.inv()
+    B = s.Matrix([[1, 2, -1], [3, -2, 1], [2, 1, 1]])
+    P = s.Matrix([[1, 2, 0], [2, -3, 1],
+                  [0, 1, 2-s.trace(B*B)]])
+    zero(s.trace(P)+s.trace(B*B), 'pressure trace constraint retained')
+    F = -B*B-P
+    G = B*B.T
+    require(C*G != G*C, 'inverse-memory test retains noncommuting tensors')
+    H_j = [s.Matrix([[2, 1, 0], [1, -1, 2], [0, 2, 3]]),
+           s.Matrix([[0, 2, 1], [2, 3, 0], [1, 0, -1]]),
+           s.Matrix([[1, 0, 2], [0, -2, 1], [2, 1, 4]])]
+    B_j = [s.Matrix([[2, 1, 3], [-1, 1, 2], [0, 3, -3]]),
+           s.Matrix([[0, 2, 1], [1, -1, 3], [2, 0, 1]]),
+           s.Matrix([[1, 3, 0], [2, 0, -1], [1, 2, -1]])]
+    H_lap = s.Matrix([[1, 2, 3], [2, 4, 0], [3, 0, 1]])
+    B_lap = s.Matrix([[0, 1, -1], [2, 1, 0], [3, 2, -1]])
+
+    def observable(h, b):
+        return s.trace(b.T*h.inv()*b)
+
+    material = observable(H+t*(2*nu*G+nu*H_lap),
+                          B+t*(F+nu*B_lap))
+    actual = s.diff(material, t).subs(t, 0)
+    diffusion = s.S.Zero
+    for Hj, Bj in zip(H_j, B_j):
+        # A third of the Laplacian in each coordinate; all cross terms stay.
+        spatial = observable(H+t*Hj+t*t*H_lap/6,
+                             B+t*Bj+t*t*B_lap/6)
+        actual -= nu*s.diff(spatial, t, 2).subs(t, 0)
+        residual = Bj-Hj*M*B
+        diffusion += s.trace(residual.T*M*residual)
+        linear = observable(H+t*Hj, B+t*Bj)
+        zero(s.diff(linear, t, 2).subs(t, 0)
+             -2*s.trace(residual.T*M*residual),
+             'complete matrix-fractional Hessian square')
+    Q0 = B.T*M*B
+    predicted = 2*inner(M*B, F)-2*nu*s.trace(Q0*Q0)-2*nu*diffusion
+    zero(actual-predicted, 'actual inverse-memory generator retains all spatial jets')
+    q = s.symbols('q0:6', real=True)
+    Q = s.Matrix([[q[0], q[3], q[4]],
+                  [q[3], q[1], q[5]], [q[4], q[5], q[2]]])
+    zero(s.trace(Q*Q)-s.trace(Q)**2/3
+         -sum((q[i]-q[j])**2 for i, j in [(0, 1), (1, 2), (2, 0)])/3
+         -2*sum(v*v for v in q[3:]), 'dimension-three quadratic damping')
+
+    # An exact decaying shear: z=exp(-2nu*time), c=cos(y)^2.
+    z, c = s.symbols('z c', real=True)
+    amp, viscosity = s.symbols('amp viscosity', positive=True)
+    memory = amp**2*(1-z)*(1+z*(2*c-1))/2
+    floor = 1+amp**2/2+amp**2*z*z*(c-R(1, 2))
+    lap_y = lambda v: 4*c*(1-c)*s.diff(v, c, 2)+(2-4*c)*s.diff(v, c)
+    L = lambda v: -2*viscosity*z*s.diff(v, z)-viscosity*lap_y(v)
+    zero(L(memory)-2*viscosity*amp**2*z*c, 'full shear memory source')
+    zero(L(floor), 'the positive finite-mass floor is passively carried')
+    zero(floor-(1+amp**2*(1-z*z)/2+amp**2*z*z*c),
+         'positive floor on the entire shear history')
+    zero(memory-amp**2*(1-z)*((1-z)+2*z*c)/2,
+         'positive memory on the entire shear history')
+    zero(memory.subs(c, R(1, 2))+amp**2*z/2-amp**2/2,
+         'shear memory mass equals its actual energy loss')
+    # Reuse the earlier actual datum; this is not another counterexample family.
+    old_rate = (2*R(calibration['g0'])*amp
+                -2*viscosity*(R(calibration['D0'])+R(calibration['integral_G_squared'])))
+    zero(old_rate-(R(13, 30)*amp-R(3167, 150)*viscosity),
+         'metric production uses the full previously checked NS Fourier coefficients')
+    zero(old_rate.subs(amp, 50*viscosity)-R(83, 150)*viscosity,
+         'the old increasing datum also prevents automatic metric contraction')
+    return {'observable': 'x=tr(B^T H^-1 B); H=k*r*I+C; Lr=0; LC=2nu*BB^T',
+            'generator': 'Lx=2<H^-1*B,-B^2-P>-2nu*tr((B^T H^-1 B)^2)-2nu*sum(relative_gradient_square)',
+            'noncommuting_generator_value': str(predicted),
+            'damping': '2nu*tr((B^T H^-1 B)^2)>=2nu*x^2/3',
+            'initial_floor': 'r0=|grad u0|^2+phi; phi>0, smooth and integrable',
+            'reconstruction': 'Z(t)<=(3*k*integral(r0)+E0)*sup_x x(t)',
+            'shear_calibration': 'exact positive transported floor and actual decaying-shear memory',
+            'old_actual_datum_metric_mass_rate_at_50nu': '83*nu/150 > 0, for constant r=1 and k=amp^2',
+            'OPEN': 'original uniform bound for sup_x x, retaining signed nonlinear and pressure production',
+            'scope': 'matrix jets check algebra; both-domain PDE reconstruction analytic; no paid cap or new regularity theorem'}
+
+
 if __name__ == '__main__':
+    actual_datum = periodic_datum()
     result = {'shear_split': shear_split(), 'smooth_norm': smooth_norm(),
-              'chain_rule': chain_rule(), 'actual_periodic_datum': periodic_datum(),
+              'chain_rule': chain_rule(), 'actual_periodic_datum': actual_datum,
               'continuation': continuation(),
+              'inverse_memory_gradient': inverse_memory_gradient(actual_datum),
               'certification': 'exact algebra; continuum claims analytic, not Lean-certified',
               'source_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
     print(json.dumps(result, indent=2, sort_keys=True))
