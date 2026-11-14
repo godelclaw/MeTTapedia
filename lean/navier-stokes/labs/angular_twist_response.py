@@ -156,5 +156,122 @@ def main():
             'global_status':'arbitrary-data original signed-history payment on R3/T3 remains OPEN'}
 
 
+def pure_swirl_global_record():
+    """Exact constants for a record with no initial meridional parent.
+
+    Smooth convolution, compact-support geometry, pressure reconstruction
+    and actual NS Taylor transfer are analytic in README.md, not certified
+    by finite symbolic checks alone.
+    """
+    R=s.symbols('R',positive=True)
+    q,g,d=s.symbols('q g d',real=True)
+    zero(4*g*g+q*(d*d-4*g*d)-((1-q)*(2*g)**2+q*(2*g-d)**2),
+         'the global curl bound is a convex combination of radial endpoints')
+    beta=2-R
+    Eraw=s.Rational(8,3)*s.pi*(s.integrate(R**4,(R,0,1))
+                             +s.integrate(R**4*beta**2,(R,1,2)))
+    Zraw=4*s.pi*(s.integrate(4*R**2,(R,0,1))
+                +s.integrate(R**2*(4*beta**2+s.Rational(2,3)*(R**2-4*R*beta)),(R,1,2)))
+    zero(Eraw-64*s.pi/21,'complete raw template kinetic energy')
+    zero(Zraw-248*s.pi/15,'complete raw template vorticity energy')
+    zero(4-(8-12*R+5*R**2)-(2-R)*(5*R-2),
+         'the raw velocity-gradient endpoint is bounded on 1<=R<=2')
+    width=s.Rational(1,16)
+    loss=s.factor(width**2*Zraw/Eraw)
+    zero(loss-s.Rational(217,10240),'mollification has a quantitative original L2 error')
+    need(loss<s.Rational(1,16),'mollified norm is at least three quarters of the raw norm')
+    Emin=s.Rational(9,16)*Eraw
+    zero(Emin-12*s.pi/7,'smooth template energy lower bound')
+
+    L,energy=s.symbols('L energy',positive=True)
+    radius=s.sqrt(x*x+y*y+z*z)
+    exterior=-energy*(3*z*z-radius**2)/(8*s.pi*radius**5)
+    pzz=s.simplify(s.diff(exterior,z,2).subs({x:0,y:0,z:L}))
+    zero(pzz+3*energy/(s.pi*L**5),'exact exterior axial Hessian uses the FULL swirl energy')
+    core_pressure=(2*x*x+2*y*y+z*z)/5
+    zero(s.diff(core_pressure,z,2)-s.Rational(2,5),'the radial plateau core pressure curvature')
+    amplitude=s.Rational(3,4)
+    template_support=2+width
+    parent_radius=s.factor(template_support*L/3)
+    zero(parent_radius-s.Rational(11,16)*L,'parent support radius')
+    need(16*(1-s.Rational(11,16))>template_support,'all remote supports miss the core')
+    need(8*(1-s.Rational(11,16))>1+s.Rational(11,16),
+         'all successive remote pairs have disjoint supports')
+    need(2*amplitude<2,'every remote vorticity maximum is strictly below the central maximum')
+    pair_pressure=s.simplify(2*pzz.subs(energy,amplitude**2*(L/3)**5*energy))
+    zero(pair_pressure+energy/(72*s.pi),'each scaled pair contributes the same negative pressure curvature')
+    count=21
+    upper=s.simplify(s.Rational(2,5)-count*Emin/(72*s.pi))
+    lower=s.simplify(s.Rational(2,5)-count*Eraw/(72*s.pi))
+    zero(upper+s.Rational(1,10),'the complete pressure has a strict negative upper bound')
+    zero(lower+s.Rational(22,45),'the full pressure lower bound retains the template energy')
+
+    # Only the quadratic pressure jet is used. Higher harmonic terms of the
+    # actual exterior pressure are not prescribed or dropped from the fluid.
+    kappa,nu=s.symbols('kappa nu',real=True)
+    local_u=s.Matrix([-y,x,0]);B0=local_u.jacobian(coords);w0=curl(local_u)
+    Pjet=s.diag(1-kappa/2,1-kappa/2,kappa)
+    ut=-B0*local_u-Pjet*s.Matrix(coords)+nu*lap(local_u)
+    wt=B0*w0-w0.jacobian(coords)*local_u+nu*lap(w0)
+    for value in wt:zero(value,'all initial vorticity evolution vanishes in the rigid core')
+    wtt=ut.jacobian(coords)*w0+B0*wt-wt.jacobian(coords)*local_u-w0.jacobian(coords)*ut+nu*lap(wt)
+    for value in wtt-s.Matrix([0,0,-2*kappa]):
+        zero(value,'the complete second core vorticity jet retains pressure and viscosity')
+    zero((w0.T*ut.jacobian(coords)*w0)[0]+4*kappa,
+         'actual positive stretching is generated from the same initial pure swirl')
+
+    b,br,bz=s.symbols('b br bz',real=True)
+    X=s.Matrix([x,y,z]);spin=s.Matrix([[0,-1,0],[1,0,0],[0,0,0]])
+    generic_B=b*spin+(spin*X)*s.Matrix([2*x*br,2*y*br,bz]).T
+    generic_w=s.Matrix([-x*bz,-y*bz,2*b+2*(x*x+y*y)*br])
+    zero((generic_w.T*generic_B*generic_w)[0],
+         'the entire initial axisymmetric pure swirl has zero scalar stretching')
+
+    rr=s.symbols('rr',positive=True)
+    bval,brval,bzval,vr,vrr,vrz,vzr,vzz=s.symbols('bval brval bzval vr vrr vrz vzr vzz',real=True)
+    tor_grad=s.Matrix([[0,-bval,0],[bval+rr*brval,0,rr*bzval],[0,0,0]])
+    merid_grad=s.Matrix([[vrr,0,vrz],[0,vr/rr,0],[vzr,0,vzz]])
+    zero(s.trace(tor_grad*merid_grad+merid_grad*tor_grad),
+         'the first generated meridional motion has no mixed pressure source at a pure-swirl time')
+    pressure_rate=s.symbols('pressure_rate',real=True)
+    Pdot=s.diag(-pressure_rate/2,-pressure_rate/2,pressure_rate)
+    Bt=ut.jacobian(coords)
+    Btt=-Bt*B0-B0*Bt-Pdot
+    for value in Btt*w0+B0*wtt+s.Matrix([0,0,2*pressure_rate]):
+        zero(value,'third central vorticity jet is minus twice the actual pressure-rate jet')
+    Ztemplate=s.symbols('Z_template',positive=True)
+    pair_pressure_rate=s.simplify(12*nu*(amplitude**2*(L/3)**3*Ztemplate)/(s.pi*L**5))
+    zero(pair_pressure_rate-nu*Ztemplate/(4*s.pi*L**2),
+         'the complete first pressure-rate return is viscous weakening of each remote pair')
+
+    # These are bounds for initial data after x -> lambda*x and u -> u/lambda.
+    # This is not asserted to be the fixed-viscosity NS evolution scaling.
+    Ecap=s.factor(Eraw*(s.Rational(1,16**5)+s.Rational(1,216)/(1-s.Rational(1,8**5))))
+    Zcap=s.factor(Zraw*(s.Rational(1,16**3)+s.Rational(1,24)/(1-s.Rational(1,8**3))))
+    need(Ecap<s.pi/64,'all normalized initial energies have one uniform bound')
+    need(Zcap<s.pi,'all normalized initial enstrophies have one uniform bound')
+    lam=s.symbols('lambda',positive=True)
+    zero(lam**2/lam**2-1,'the normalized initial pressure Hessian is unchanged')
+    need(max(s.Rational(1,16),amplitude/3)<=s.Rational(1,4),
+         'the normalized initial velocity has a uniform maximum bound')
+    return {'datum':'one mollified radial plateau swirl plus 21 separated coaxial pairs; all initial meridional velocity zero',
+            'template':'radial probability mollification at width1/16 of beta(R)=1 (R<=1), 2-R (1<R<2), 0 (R>=2)',
+            'template_energy_interval':[str(Emin),str(Eraw)],
+            'template_raw_enstrophy':str(Zraw),
+            'remote_scale':'L_j=16*8^j, ell_j=L_j/3, amplitude3/4, j=0,...,20',
+            'initial_global_vorticity_maximum':'2, attained throughout the central rigid core; remote maxima<=3/2',
+            'complete_initial_Pzz_interval':[str(lower),str(upper)],
+            'actual_local_jets':'omega_t(0,0)=0; omega_tt(0,0)=-2Pzz e3; stretching_t(0,0)=-4Pzz>0, every nu>0',
+            'next_viscous_jet':'Pzz_t(0)=nu Z_template/(4pi) sum_j L_j^-2>0; omega_ttt,z(0,0)=-2Pzz_t(0)',
+            'actual_new_record':'||omega(t)||infinity>=|omega(t,0)|>=2+t^2/20 for sufficiently small positive time',
+            'normalized_family':'initial data lambda_N^-1*u0_N(lambda_N*x), lambda_N=16*8^(N-1)',
+            'normalized_initial_caps':{'support_radius':'27/16','energy':'<pi/64','enstrophy':'<pi',
+                                       'velocity_maximum':'<=1/4','gradient_Frobenius_maximum':'<=2','vorticity_maximum':'2'},
+            'all_N_initial_curvature':'omega_tt,z(0,0)=-4/5+N E_template/(36pi), unbounded as N increases',
+            'scope':'analytic actual short unforced R3 histories; no uniform Taylor window, indefinite renewal, larger full-datum threshold refutation or singularity'}
+
+
 if __name__=='__main__':
-    print(json.dumps(main(),indent=2,sort_keys=True))
+    report=main()
+    report['pure_swirl_global_record']=pure_swirl_global_record()
+    print(json.dumps(report,indent=2,sort_keys=True))

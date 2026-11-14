@@ -119463,3 +119463,203 @@ arbitrary-data global theorem follows here.
 ```sh
 python3 -O lean/navier-stokes/labs/fourier_interactions.py --case chain-payment
 ```
+
+## Weaker coaxial swirls create a new physical vorticity record
+
+`angular_twist_response.py` now also checks a whole-space construction
+with initially pure swirl and no meridional parent anywhere. A central
+rigid-rotation core has the GLOBAL initial vorticity maximum. Weaker,
+separated radial swirls generate enough axial pressure response to
+stretch that core beyond its initial maximum on an actual unforced NS
+history, at every positive viscosity. These continuum conclusions are
+analytic self-review, supported by exact constants and jets; they are
+not newly Lean-certified or an independently reviewed global theorem.
+
+The calculation reuses the exact compact-swirl pressure formula in
+[`pressure_boundary_response.py`](pressure_boundary_response.py) and the
+earlier radial-swirl reconstruction. Nonlocal pressure and instantaneous
+spreading are classical; see
+[Brandolese--Meyer](https://www.numdam.org/articles/10.1051/cocv:2002021/).
+The new observation here is the actual global vorticity record, rather
+than an auxiliary stock, projected parent energy or a comparison to heat.
+
+### A smooth template with a verified global maximum
+
+Write R=|x| and first take the compact Lipschitz velocity
+
+```text
+U_raw=(-y,x,0) beta(R),
+beta=1 for R<=1,  beta=2-R for 1<R<2,  beta=0 for R>=2.
+```
+
+It is weakly divergence free. For a radial profile g, put
+d=-R g'(R) and q=(x^2+y^2)/R^2. Direct curl calculation gives
+
+```text
+|curl[(-y,x,0)g(R)]|^2
+ =(1-q)(2g)^2+q(2g-d)^2.
+```
+
+Both endpoint magnitudes are at most2 for beta. The raw velocity has
+maximum at most1 and Frobenius gradient maximum at most2. For the latter,
+the nonconstant endpoint on 1<=R<=2 is 8-12R+5R^2, and
+4-(8-12R+5R^2)=(2-R)(5R-2)>=0. Its exact energies are
+
+```text
+E_raw=||U_raw||2^2=64pi/21,
+Z_raw=||grad U_raw||2^2=||curl U_raw||2^2=248pi/15.
+```
+
+Convolve with any nonnegative radial smooth probability kernel supported
+in B_(1/16). The resulting U is smooth, compact, divergence free and still
+of the form (-y,x,0) beta_smooth(R), by rotational covariance of convolution.
+It equals (-y,x,0) on B_(15/16) and is supported in B_(33/16).
+Convolution preserves the stated velocity, gradient and curl upper bounds.
+In particular ||curl U||infinity=2, attained on the inner ball.
+
+The translation estimate in L2 gives
+||U-U_raw||2<=(1/16)sqrt(Z_raw). Since
+(1/16)^2 Z_raw/E_raw=217/10240<1/16, its energy E_* satisfies
+
+```text
+12pi/7=(9/16)E_raw<=E_*<=E_raw=64pi/21.             (RSP1)
+```
+
+Thus no nonsmooth datum is used in the actual NS statement. The cornered
+profile only supplies explicit bounds for a literal smooth convolution.
+
+### The initial pressure of a finite coaxial family
+
+For j=0,...,N-1 put L_j=16*8^j, ell_j=L_j/3, a=3/4, and define
+
+```text
+u0,N(x)=U(x)+sum_j a ell_j[
+ U((x-L_j e3)/ell_j)+U((x+L_j e3)/ell_j)].            (RSP2)
+```
+
+All components are pure swirl about the SAME axis, with zero initial
+radial and axial velocity. The supports are disjoint: a remote radius
+is (11/16)L_j, its nearest axial coordinate is (5/16)L_j, and
+8*(5/16)>27/16. The first pair also misses the central support.
+Remote vorticity maxima are at most2a=3/2. Consequently the entire
+smooth compact datum has initial global vorticity maximum exactly2.
+
+For a radial swirl of full energy E and axis e3, its exact exterior
+pressure is
+
+```text
+p_ext(x)=-E[3z^2-|x|^2]/(8pi|x|^5),
+partial_zz p_ext(L e3)=-3E/(pi L^5).                 (RSP3)
+```
+
+The central plateau has partial_zz p_core(0)=2/5. Each remote member
+has energy a^2 ell_j^5 E_*, so the two members of one pair contribute
+-E_*/(72pi) to the central axial Hessian, independent of j. Disjoint
+velocity supports make the initial quadratic pressure source additive;
+the entire canonical pressure is included. For N=21,
+
+```text
+Pzz=partial_zz p0,N(0)=2/5-21E_*/(72pi),
+-22/45<=Pzz<=-1/10.                                 (RSP4)
+```
+
+This pressure is determined by the full velocity, not imposed as an
+external field. The initial weighted parent resource is explicitly
+sum_(remote members) E_j/L_j^5; their pressure contribution is -3/pi
+times that resource. Its finite initial value is not an all-history
+bound after the parents have moved and changed shape.
+
+### Actual unforced evolution exceeds the original maximum
+
+For each nu>0 the datum RSP2 has an actual smooth local whole-space NS
+solution. Axisymmetry and reflection in z preserve the central stagnation
+point. In the central ball initially u0=(-y,x,0), omega0=2e3 and all
+spatial derivatives of omega0 vanish. The complete unforced equations give
+
+```text
+omega_t(0,0)=0,
+grad u_t(0,0)=diag(Pzz/2,Pzz/2,-Pzz),
+omega_tt(0,0)=-2Pzz e3,
+partial_t[omega.(grad u)omega](0,0)=-4Pzz>0.          (RSP5)
+```
+
+The local initial viscous terms vanish because the initial fields are
+exactly linear or constant there. In particular omega_t is zero on an
+open ball, so its Laplacian in the second time derivative is also zero.
+Higher harmonic terms of the actual exterior pressure are retained;
+only its quadratic jet is needed for RSP5. No assigned pressure or
+closed flow model is substituted for NS.
+
+Smooth local evolution and RSP4 therefore imply, for sufficiently small
+positive t depending on this datum and nu,
+
+```text
+||omega(t)||infinity>=|omega(t,0)|>=2+t^2/20>2.        (RSP6)
+```
+
+Continuity makes this an essential-supremum statement as well. This is
+a genuine new PHYSICAL maximum. There was no initial meridional motion
+to stretch the core. Moreover initial scalar stretching vanishes everywhere
+in any axisymmetric pure swirl: its vorticity is meridional while its
+stretching vector is azimuthal. The amplifying meridional parent is
+generated by the surrounding unforced fluid itself. Total kinetic energy
+still decreases; the construction supplies a finite burst, not energy
+creation or indefinite renewal.
+
+### The next jet retains a favorable viscous response
+
+For toroidal U and axisymmetric meridional W,
+tr(grad U grad W+grad W grad U)=0 pointwise. Thus at the initially pure
+swirl time the generated meridional motion contributes no first pressure
+derivative. The full first pressure derivative comes from nu Delta u0.
+The central radial plateau has zero first heat derivative of its axial
+pressure Hessian. For the remote members, the exact radial exterior
+formula and E_j'=-2nu Z_j give
+
+```text
+Pzz_t(0)=nu Z_*/(4pi) sum_j L_j^(-2)>0,
+omega_ttt,z(0,0)=-2Pzz_t(0),  Z_*=||grad U||2^2.     (RSP7)
+```
+
+Inside the plateau, Delta p0=2 and Delta omega_tt=0, which accounts for
+the remaining local viscous term in this third jet. RSP7 weakens the
+initial negative pressure curvature. It is an initial derivative, not
+proof that the subsequent solution turns over or that later parent
+returns are paid. The flow is not restarted from pure swirl.
+
+### Uniform coarse norms still do not bound initial renewal curvature
+
+For general finite N set lambda_N=L_(N-1), and use the normalized INITIAL
+datum lambda_N^(-1)u0,N(lambda_N x). Solve NS separately with the same
+chosen positive viscosity. This initial spatial scaling is not claimed
+to be the fixed-viscosity evolution scaling u=2v(2x,4t).
+The initial pressure Hessian and central rigid-rotation gradient are
+unchanged. Disjoint supports and geometric sums give, uniformly in N,
+
+```text
+support subset B_(27/16),  ||omega0||infinity=2,
+||u0||infinity<=1/4,       ||grad u0||F,infinity<=2,
+E0<=E_raw[16^(-5)+(1/216)/(1-8^(-5))]<pi/64,
+Z0<=Z_raw[16^(-3)+(1/24)/(1-8^(-3))]<pi.
+```
+
+Nevertheless
+
+```text
+omega_tt,z(0,0)=-4/5+N E_*/(36pi) -> infinity.        (RSP8)
+```
+
+This refutes an initial-curvature bound using only those coarse norms.
+Higher spatial derivatives and the scale arrangement change with N.
+There is no uniform Taylor window or fixed-time unbounded amplification
+asserted here. In the normalized family the RSP7 pressure-rate term
+also acquires lambda_N^2, so its viscous response is not uniform either.
+Large initial curvature alone does not settle an integrated budget.
+
+The example does not contradict depletion of the single-center radial
+joint observation CI4: RSP2 has several centers and observes a different
+quantity. Nor does RSP6 exceed every possible larger full-original-data
+threshold. It supplies no repeated renewal, singularity, periodic
+extension or arbitrary-data continuation bound. The remaining question
+is how the complete evolving parents, including the newly generated
+meridional motion and subsequent viscous response, pay their later returns.
