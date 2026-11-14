@@ -3627,6 +3627,28 @@ activity convention retains this ratio; its quantitative payment and the
 connected C4 interface estimate remain open. The theorem excludes dropping
 that price, rather than the frozen convention or the Yang--Mills route.
 
+[MaxwellCellBoundary.lean](MaxwellCellBoundary.lean) completes the corresponding
+Gaussian regional test. For every theta>0, a side-six tree-gauge field is the
+unique rooted conditional minimum when all six independent links in the
+central plaquette patch are integrated. Its (0,1) curvature is 9*theta/8;
+all plaquettes based elsewhere and every sixteen-path block mismatch are
+at most 15*theta/32. The exact cost is curl energy plus four times block
+mass, the s=4*beta Wilson/kernel quadratic calibration. Regional completion
+and the positive remainder are proved for arbitrary regions. The sparse
+integer field and stationarity are checked in
+[MaxwellCellBoundaryData.lean](MaxwellCellBoundaryData.lean).
+
+This excludes a zero-collar minimum-relative barrier on this boundary class.
+It does not test the whole connected construction with a good collar.
+The independent [rational checker](../../../../../tools/yang-mills/maxwell_cell_boundary.py)
+lets 784 roots in a one-step collar relax on that same finite torus. For
+outside-cell curvatures and all kernel mismatches bounded by 15/32, a
+verified integer dual residual gives central curvature at most
+16565673224930235/36028797018963968 < 0.45980 < 1/2. The checker uses the
+existing rooted mass bound 40960 to pay its residual and runs without an
+optimizer. This finite collar calculation is external to Lean; neither a
+volume-uniform nor a nonlinear generated-law estimate is claimed.
+
 [WilsonStarInteraction.lean](WilsonStarInteraction.lean) extracts the pair
 interaction of that same full-Haar integral. For `m>0`,
 `r=norm(sum q_i)/m`, `delta=1-r`, and
