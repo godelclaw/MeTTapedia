@@ -78,6 +78,7 @@ import Mettapedia.QuantumTheory.YangMills.MaxwellRootChartCalibration
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingHaarIncrement
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingRegionalPayment
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingLocality
+import Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum
 
 
 /-!
@@ -2044,3 +2045,20 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonWindingLocality.halo_card
 #check Mettapedia.QuantumTheory.YangMills.WilsonWindingLocality.thermalRadius_tail
 #check Mettapedia.QuantumTheory.YangMills.WilsonWindingLocality.thermal_actual_source_bad_halo
+
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum.log_Z_input_modulus
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum.kernel_input_modulus
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum.rooted_chord_sum
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum.mean_sum_modulus
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum.coarseDensity_log_modulus
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum.currentWeight_log_modulus
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum.haar_lower_of_log_modulus
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum.haar_log_partition_bounds
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum.source_chord_modulus
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum.regionalSource_log_modulus
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum.exists_regional_source_entropy
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum.window_entropy_budget_of_margin
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum.window_entropy_budget
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum.wilsonPrefix_pos
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum.wilson_regional_source_entropy

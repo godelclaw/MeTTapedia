@@ -240,3 +240,4 @@ import Mettapedia.QuantumTheory.YangMills.WilsonConditionalWindingEntropy
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingHaarIncrement
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingRegionalPayment
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingLocality
+import Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum
