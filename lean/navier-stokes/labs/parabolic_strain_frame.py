@@ -26,6 +26,75 @@ def norm2(v):
     return sum(q*q for q in v)
 
 
+def joint_angle_diffusion():
+    """Keep tangent-plane cancellations before pricing either gradient."""
+    c, sine = s.symbols('c sine', positive=True)
+    a1, a2, b1, b2, ell = s.symbols('a1 a2 b1 b2 ell', real=True)
+    # e=(0,0,1), xi=(sine,0,c), a=partial xi=(c*a1,a2,-sine*a1),
+    # b=partial e=(b1,b2,0). Their unit/tangent constraints are explicit.
+    relation = c*c+sine*sine-1
+    raw = (-c*(a1*a1+a2*a2+b1*b1+b2*b2)
+           +2*c*a1*b1+2*a2*b2-2*ell*sine*a1+4*ell*sine*b1)
+    square = c*((a1-b1+sine*ell/c)**2+(a2-b2/c)**2)
+    optimized = sine*sine*(b2*b2+ell*ell)/c+2*ell*sine*b1
+    zero(s.expand(c*(raw+square-optimized)+relation*b2*b2),
+         'the complete joint tangent-gradient identity retains its exact negative square')
+    zero(raw.subs({c:1, sine:0})+(a1-b1)**2+(a2-b2)**2,
+         'coincident directions leave only dissipation of their gradient difference')
+    xi = s.Matrix([sine, 0, c]); e = s.Matrix([0, 0, 1])
+    tangent = s.Matrix([c*a1, a2, -sine*a1]); b = s.Matrix([b1, b2, 0])
+    zero(xi.dot(tangent), 'the vorticity-direction gradient is tangent to its own sphere')
+    zero(e.dot(b), 'the frame gradient is tangent to the frame sphere')
+    d = xi.dot(b)
+    coordinate_free = sine*sine*(norm2(b)+ell*ell)/c-d*d/c+2*ell*d
+    zero(coordinate_free-optimized, 'the signed cross term and transverse component are retained')
+    zero(sine*sine*norm2(b)-d*d-sine*sine*b2*b2,
+         'the magnitude-gradient cross term has its angular sine factor')
+    # G_v is perpendicular to e, so xi.G_v has the SAME sine factor.
+    v1, v2 = s.symbols('v1 v2', real=True)
+    gv = s.Matrix([v1, v2, 0])
+    zero(sine*sine*norm2(gv)-xi.dot(gv)**2-sine*sine*v2*v2,
+         'the viscous frame source is contracted before its absolute value is bounded')
+    c0, beta, sine_cap = s.Rational(63, 64), s.Rational(6, 7), s.Rational(3, 17)
+    sine_squared = 1-c0*c0
+    need(sine_cap*sine_cap > sine_squared,
+         'the stated rational sine cap holds throughout the same original alignment cone')
+    coefficient = ((sine_cap+sine_squared/(2*c0))/(2*beta*beta)
+                   +sine_squared/c0+sine_cap/beta)
+    need(coefficient == s.Rational(3634223, 9870336)
+         and coefficient < s.Rational(3, 8),
+         'the complete joint viscous envelope stays below three eighths on the enlarged sector')
+    coverage = s.Rational(3, 4)/(beta*beta)
+    need(coverage == s.Rational(49, 48),
+         'the earlier enstrophy-mass inequality alone forces no uncovered fraction at this gap')
+    need(s.Rational(11, 19) < beta,
+         'the existing growing complement fixture still has this enlarged sector empty')
+
+    # The original full moving-frame NS datum has a strictly newly admitted
+    # patch. No new fluid or projected dynamics is manufactured.
+    u = seed()
+    jets, pressures = velocity_time_jets(u, Q(1), 1)
+    value = lambda q: s.Rational(f.evaluate(q))
+    mat = lambda rows: s.Matrix([[value(q) for q in row] for row in rows])
+    B0 = mat(f.jac(u)); S0 = (B0+B0.T)/2
+    w = s.Matrix([value(q) for q in f.curl(u)])
+    wdot = s.Matrix([value(q) for q in f.curl(jets[1])])
+    need(S0 == s.diag(-1, -2, 3) and w == 2*e
+         and wdot == s.Matrix([0, -6, 4]),
+         'a full actual NS jet has aligned growing vorticity in the newly admitted gap range')
+    need(beta*2 < 4 < 3*2 and w.dot(wdot) > 0,
+         'the admitted patch is strict and lay outside the old gap>=3|omega| sector')
+    need(bool(pressures[0]), 'the actual canonical pressure is retained in the fixture')
+    return {'sector':'xi.e>=63/64, gap>=6|omega|/7',
+            'joint_viscous_share':str(coefficient),
+            'share_margin_below_3_over_8':str(s.Rational(3, 8)-coefficient),
+            'retained_square':'c sum |partial_j xi-P_xi(partial_j e+(partial_j log r)e)/c|^2 + sum (xi.partial_j e)^2/c',
+            'new_patch':'origin of the original full seed: gap=4, |omega|=2, c=1, d|omega|/dt=4 at nu=1',
+            'coverage_bound':str(coverage),
+            'remaining_complement':'the actual whole-domain growing PF8 fixture still has even this sector empty',
+            'scope':'an analytic joint viscous estimate; signed pressure, normalization, frame compatibility and arbitrary-data history payment remain open'}
+
+
 def complementary_growth():
     """A whole actual growing interval with the paid sector absent everywhere."""
     h = [harmonic((0, 0, 1)), harmonic((0, 0, 1), 'cos'), {}]
@@ -182,6 +251,7 @@ def main():
     print(json.dumps({
         'source_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         'actual_complement_growth':complementary_growth(),
+        'joint_angle_diffusion':joint_angle_diffusion(),
         'parabolic_frame':'Pperp L0 e=(lambda Id-S)^(-1)_perp[-Pperp(O^2+Hessp)e-2nu sum_j Pperp(partial_jS-partial_jlambda Id)partial_je]',
         'gradient_bounds':'|grad e|^2<=|grad S|^2/(2gap^2); |Gcurv|<=nu|grad S|^2/gap^2',
         'actual_material_e_rate':str(edot), 'actual_frame_Laplacian':str(deltae),

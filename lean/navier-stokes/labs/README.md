@@ -116660,3 +116660,95 @@ cascade, failure of every full-datum allowance, or a singularity.
 The global task still needs an actual history payment for complementary
 production and its pressure/normalization terms; expanding the same
 strong-gap sector cannot supply it.
+
+### Keeping the joint angular gradients enlarges the viscous estimate
+
+The same checker now retains the tangent relation between the two
+physical direction gradients in PF3. This improves PF5 on a strictly
+larger sector, without changing the pressure or normalization terms.
+It remains an analytic integrand estimate, not a new continuation bound.
+In particular, the normalization covariance retains its viscous part;
+that covariance is not included in the envelope below.
+
+For each spatial derivative put
+`a=partial_j xi`, `b=partial_j e`, `l=partial_j log r`,
+`d=xi.b`, and `s²=1-c²`. The unit constraints are `xi.a=e.b=0`.
+Completing the square in the actual tangent plane gives the EXACT identity
+
+```text
+Q_j=-c|a-P_xi(b+l e)/c|²
+    +(s²/c)(|b|²+l²)-d²/c+2ld.                       (JAD1)
+```
+
+Here `P_xi=Id-xi tensor xi`. At coincident directions, c=1,
+this is `Q_j=-|a-b|²`. Pricing a and b independently loses that
+cancellation. For general c>0, `|d|<=s|b|`. Define
+
+```text
+Astar=sum_j [c|partial_j xi
+                 -P_xi(partial_j e+(partial_j log r)e)/c|²
+              +(xi.partial_j e)²/c] >=0.
+
+Q+Astar <= (s²/c)(|grad e|²+|grad log r|²)
+                 +2s|grad log r||grad e|.             (JAD2)
+```
+
+The complete signed cross term is present in JAD1; no favorable sign
+is assumed. Also G_v in PF1 is perpendicular to e. Contracting before
+taking its absolute value therefore gives
+`|xi.G_v|<=s|G_v|`, rather than the older `|G_v|` price.
+
+On any selected set E where the same smooth reference is the actual
+top eigenbranch, c>=c0>0 and g>=beta r, put
+
+```text
+V_E=int_E mu [|xi.G_v|
+       +nu(s²/c)(|grad e|²+|grad log r|²)
+       +2nu s|grad log r||grad e|].
+
+int_E mu[-xi.G_v+nu Q]+nu int_E mu Astar <= V_E.     (JAD3)
+```
+
+PF2, `r²|grad log r|²<=|grad omega|²`, and the full solenoidal
+identity `int|grad S|²=D/2` give, by Cauchy--Schwarz,
+
+```text
+V_E <= C nu D/Z,
+C=[sbar+s0²/(2c0)]/(2beta²)+s0²/c0+sbar/beta,
+s0²=1-c0², sbar>=sqrt(s0²).                         (JAD4)
+```
+
+Choose the SAME alignment cone c0=63/64 and take
+`beta=6/7`, `sbar=3/17`. Exact arithmetic gives
+
+```text
+C=3634223/9870336 < 3/8,
+3/8-C=67153/9870336 >0.                             (JAD5)
+```
+
+Thus this local viscous envelope stays below the same 3/8 relative
+share when the old gap>=3r hypothesis is weakened to gap>=6r/7.
+The negative square in JAD3 is retained. Integrands are split only
+after keeping the full PF3 identity, so no selector derivatives are
+introduced. A compatible global reference, frame seams, signed pressure,
+normalization covariance and the entire complement still require control.
+This is neither a finite original-data bank for `nu int D/Z` nor a new
+whole-space integration adapter or spatial critical-power gain.
+
+The original FULL moving-frame datum MS4, before PF7's rotation change,
+now supplies a strictly newly admitted patch. At the origin and nu=1,
+`S=diag(-1,-2,3)`, `omega=2e3`, `omega_t=(0,-6,4)`, and u=0.
+Hence c=1, gap=4, r=2 and r_t=4. Its actual canonical pressure and all
+generated modes remain in the calculation. Smooth local NS existence
+and a simple local eigenbranch transfer these strict inequalities to
+a small actual space/time patch. This local PDE transfer is analytic;
+the exact checker certifies its finite initial jet.
+
+At the new beta, PF6 gives only `mu(E)<=49/48`, a trivial bound:
+that particular mass argument no longer forces most enstrophy outside.
+It does NOT establish coverage. PF8's actual growing whole-domain
+fixture still has `topgap/r<=11/19<6/7` everywhere, so even the enlarged
+sector is empty on its initial growing interval. A separate signed
+complementary history payment remains necessary. These prepared bursts
+refute no allowance fixed from the full original datum; ER7, RE6, Gres
+and the dynamic PGA17 estimate remain open.
