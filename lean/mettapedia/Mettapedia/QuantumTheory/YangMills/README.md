@@ -3811,10 +3811,47 @@ The reusable weighted-force response and minimum-value calculus are in
 [LocalizedMinimumResponse.lean](../../Analysis/LocalizedMinimumResponse.lean).
 Continuity of minimizing fields is proved without differentiating them;
 its finite-volume continuity constant does not enter the final estimates.
-The comparison keeps the same bounded quadratic chart. Absolute uniform
-quadratic centered entropy, the complete kinetic/winding source at its
-prescribed rate, later generated priors, bad interfaces and full-Haar
+The comparison keeps the same bounded quadratic chart. The following
+result bounds its absolute centered entropy. The complete kinetic/winding source at
+its prescribed rate, later generated priors, bad interfaces and full-Haar
 reconstruction remain open.
+
+[WilsonRegularEntropy.lean](WilsonRegularEntropy.lean) proves an absolute
+centered source bound for the actual primitive Wilson/kernel/Haar law on
+the same fixed regular chart. The quadratic boundary score is the Hessian
+applied to its mean displacement; weighted coercivity gives each mean
+bias <=Cmean/(beta*r), with no site-count factor. Local physical-source
+forces, the Hessian bound144, <=33 roots per plaquette and the local second
+moment M1/beta give
+
+```
+hQuad = 33*sourceForceCoefficient*Cmean + 2376*M1
+hEnt = hQuad + 1
+Bent(p) = max(minimumThreshold(p), (Ccenter*(1+p)^4)^2)
+```
+
+For p>=0, beta>=Bent(p), 4<=alpha<=8, all volumes, retained fields with
+plaquette chords<=p/sqrt(beta), all regions S, all exteriors with
+coordinate norm<=p/sqrt(beta) outside S, all selected T and
+0<=sigma<=WilsonRegularPhysicalSources.sourceRate,
+`fixed_primitive_log_entropy` proves
+
+```
+abs(log E_primitive exp(sigma*beta*F_T) - exactMinimumShift)
+  <= sigma*hEnt*card(T)
+```
+
+Here F_T is the actual fine Wilson plaquette energy, r=completionRadius/2,
+and exactMinimumShift=min_closedChart(H)-min_closedChart(H-sigma*beta*F_T).
+The fixed coefficient hEnt is independent of p, coupling and volume. Every
+Taylor lower jet, source-induced mean and both normalizers remain explicit.
+The reusable bounded quadratic mean and entropy calculus is in
+[CompactQuadraticEntropy.lean](../../ProbabilityTheory/CompactQuadraticEntropy.lean).
+The boundary score is bounded, not assumed zero. This regional theorem
+still requires its interior-center and thermally bounded exterior
+hypotheses. The complete kinetic/winding source at its frozen rate,
+classical reference matching, generated histories and full-Haar bad-region
+interfaces are separate obligations; no signed reserve is inferred.
 
 [WilsonGeneratedSourceEntry.lean](WilsonGeneratedSourceEntry.lean) pays
 source entry under the FULL first generated marginal of the actual Wilson
