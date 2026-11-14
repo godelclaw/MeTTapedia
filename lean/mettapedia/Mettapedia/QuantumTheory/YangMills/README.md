@@ -3991,6 +3991,27 @@ or the signed reserve. Its reference index is not a certified integration
 depth, and different comparison fields cannot share one energy debit without
 an additional compatibility estimate.
 
+[WilsonRegionalSourceErasure.lean](WilsonRegionalSourceErasure.lean) compares
+the load at an arbitrary erased patch with the original field's load and
+physical link displacement. For actual rooted erasure, the latter is
+exactly the selected noise potential. At the unchanged source rate,
+`sourceRate*beta*sum abs(source increments)` is at most
+`3*sourceRate*beta*sum original loads + 1e-9*sum local witness costs`.
+Constants precede volume, reference/source indices, retained fields and
+exteriors. Disjointness is needed for allocating loads, not this local inequality.
+
+The full-Haar bad-source comparison retains half the local positive cost
+and the price `exp(-beta*theta^2*card(B)/32)`. Its numerator and uncut
+completed-reference denominator use the same declared variables. Remote
+vacuum, complete connector load, raw source baseline and actual generated
+interaction factor are explicit. The Wilson consumer permits every finite
+fixed-width prefix, `s=4*betaStart`, and an arbitrary comparison coupling in
+`[betaStart/2,betaStart]`; no running-coupling law is claimed. The remaining
+generated-factor/load/reference ratio is unpaid. Global supporting
+whole-cost bounds are not substituted for this local obligation. No fresh
+current source entropy, generated-form preservation or signed reserve is
+inferred.
+
 [WilsonWindingLocality.lean](WilsonWindingLocality.lean) needs physical
 plaquette regularity only in a halo of the changed roots. The complete
 source force is bounded by
