@@ -119852,3 +119852,161 @@ unused positive capacity as work already done.
 ```sh
 python3 -O lean/navier-stokes/labs/causal_swirl_receiver.py
 ```
+
+## A viscous resonance requires a retained nonlinear term or history
+
+[`resonant_history_reconstruction.py`](resonant_history_reconstruction.py)
+tests whether a time-independent smooth change of fluid variables can
+cancel the quadratic source while retaining the same heat generator.
+An explicit pressure-generated component obstructs that reconstruction.
+This is a classical normal-form issue; see
+[Foias--Saut](https://www.numdam.org/item/AIHPC_1987__4_1_1_0/).
+No novelty is claimed for resonance as an obstruction. The operator
+argument and actual solution-coefficient transfer below are analytic
+self-review, not newly Lean-certified or independently reviewed.
+
+### The full pressure creates a resonant vertical component
+
+Use normalized volume on the period-2pi torus and put
+
+```text
+p=(1,0,1), q=(-2,1,2), h=(0,0,1),
+a=(0,1,0), b=(1,2,0), c=(1/2,0,0),
+U=a cos(p.x)+b cos(q.x)+c cos(h.x), k=p+q=(-1,1,3).
+```
+
+Every polarization is transverse. The three input frequencies have
+rank three and the complete initial vertical velocity is zero. The
+full canonical pressure p_U and source N(U)=-Psol((U.grad)U) give
+
+```text
+||U||2^2=25/8,       ||grad U||2^2=189/8,
+p_hat_U(k)=-1/22,    N_hat_3(U)(k)=3i/22.             (VRH1)
+```
+
+Indeed the two parent orders have unprojected vector proportional
+to a+b=(1,3,0). Its Leray projection at k has vertical component
+-6/11. The pressure gradient supplies the whole vertical source,
+since both vertical advection and vertical diffusion initially vanish.
+All other output and pressure modes are retained. The source as a
+whole is not declared heat equivariant.
+
+The special heat eigenvalues satisfy
+
+```text
+|p|^2=2, |q|^2=9, |k|^2=11=2+9, p.q=0.             (VRH2)
+```
+
+Replacing the three input frequencies by n times themselves, for any
+integer n>=1, preserves the resonance and changes the selected source
+coefficient to 3in/22. The same argument covers this unbounded family;
+the finite checker verifies several instances as coefficient tests.
+
+### The obstruction applies to any C2 change near the identity
+
+Fix nu>0. Let Phi be time independent, twice differentiable near zero
+on the smooth solenoidal state space, with Phi(0)=0 and D Phi(0)=Id.
+Assume its output Fourier coefficients and derivatives are defined
+on the smooth fields used below. Ask whether
+
+```text
+D Phi(u)[nu Delta u+N(u)]-nu Delta Phi(u)=o(||u||^2).  (VRH3)
+```
+
+It is enough that this purported removal of the quadratic source hold
+along every finite-dimensional smooth Fourier family, coefficient by
+coefficient. A cubic residual is a stronger version of VRH3.
+
+Let V=a cos(p.x), W=b cos(q.x), and let B_k be the vertical k coefficient
+of D^2 Phi(0)[V,W]. Expanding in their two real amplitudes gives the
+necessary mixed quadratic equation
+
+```text
+3i/22+nu[|k|^2-|p|^2-|q|^2]B_k=0.                  (VRH4)
+```
+
+The bracket is zero and the first term is nonzero. Thus no such
+reconstruction exists. Translation equivariance of Phi is not needed:
+the input eigenvalues and the one observed output eigenvalue already
+force this equation. The same obstruction applies to a component
+observer whose linearization is the original vertical observation.
+Allowing dependence on the fixed viscosity does not change the zero
+factor. This is not a no-go theorem for arbitrary nonlinear summaries.
+
+### Retarded response and compatible joins
+
+For the actual NS solution from A U, the coefficient of A^2 in the
+vertical k mode is
+
+```text
+z(t)=(3i/22)t exp(-11nu t).                           (VRH5)
+```
+
+For every fixed finite time interval, sufficiently small A gives the
+usual smooth mild solution and differentiability in A. Differentiating
+that actual solution twice at A=0 gives VRH5; its second derivative
+is twice the displayed coefficient. Thus
+u_hat_3(A,t,k)=A^2 z(t)+O(A^3). This does not approximate arbitrary
+amplitudes by a closed two-parent model.
+
+The coefficient's causal block, with complex parent amplitudes alpha
+and beta, obeys
+
+```text
+alpha'=-2nu alpha, beta'=-9nu beta,
+z'+11nu z=(3i/22)alpha beta,
+z(t)=exp[-11nu(t-s)]{z(s)+(3i/22)(t-s)alpha(s)beta(s)}. (VRH6)
+```
+
+Composing two intervals gives exactly the same response as their union
+when the child and shared complex parent product are carried forward.
+With z(0)=0, resetting the child at time r loses
+(3i/22)r alpha(0)beta(0)exp[-11nu(r+s)] at time r+s.
+The missing t factor cannot be replaced by division by the vanishing
+heat-eigenvalue difference. Retaining the resonant nonlinear vertex
+in a state model is another valid option; explicit history is not the
+only representation.
+
+### The physical parent return remains in the signed ledger
+
+The block VRH6 is a solution coefficient, not an autonomous fluid that
+can draw energy from fixed parents. Write the complete amplitude
+expansion as u=A v1+A^2 v2+A^3 v3+O(A^4). Its actual equations are
+
+```text
+v1'=nu Delta v1,
+v2'=nu Delta v2+N(v1),
+v3'=nu Delta v3+DN(v1)[v2].
+```
+
+The initial conditions are v1(0)=U and v2(0)=v3(0)=0.
+
+Kinetic cancellation and its polarization imply
+
+```text
+<v1,DN(v1)[v2]>=-<v2,N(v1)>.
+```
+
+Consequently the fourth amplitude coefficient of the full energy has
+the exact signed balance
+
+```text
+d_t[||v2||2^2+2<v1,v3>]
+ +2nu[||grad v2||2^2+2<grad v1,grad v3>]=0.           (VRH7)
+```
+
+The checker verifies the full first-return pairing at v1=U,v2=N(U):
+<U,DN(U)[N(U)]>=-||N(U)||2^2<0. Pressure and every child are included.
+Neither the mixed diffusion nor later return may be discarded. This
+kinetic identity is not a payment of the critical continuation norm.
+
+VRH4 rules out the specified cancellation of the evolution equation.
+It does not rule out a positive scalar reserve J(u), a source-preserving
+Kron summary, the functional heat corrections HCR1--5, or a causal
+Bellman bound. Those solve different equations and must still pay their
+own full defects. Remembering a resonant response supplies no critical
+power gain or arbitrary-data history estimate by itself.
+
+```sh
+python3 -O lean/navier-stokes/labs/resonant_history_reconstruction.py
+```
