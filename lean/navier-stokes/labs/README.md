@@ -113446,3 +113446,158 @@ analytic; no new continuation consumer or model formalization is added.
 ```sh
 python3 lean/navier-stokes/labs/frequency_boundary_energy.py
 ```
+
+## Nearly concentrated forward generation with three-dimensional feedback
+
+[`forward_packet_leakage.py`](forward_packet_leakage.py) tests a possible
+price for repeated concentration: a uniform fraction of each generated
+quadratic source must scatter outside its next higher-frequency packet.
+The unqualified one-step assertion fails, even with positive viscosity,
+genuine three-dimensional pressure feedback, and initial growth of both
+enstrophy and the velocity quartic moment. The construction gives actual
+short-time periodic NS histories. It constructs no repeated cascade,
+high-record original passive remainder, or singularity.
+
+This uses standard Fourier interaction geometry; see
+[Waleffe's triad analysis](https://web.stanford.edu/group/ctr/ResBriefs/1991/05_WALEFFE.pdf).
+The unperturbed field is a two-dimensional three-component flow, a class
+studied by [Biferale--Buzzicotti--Linkmann](https://arxiv.org/abs/1706.02371v2).
+No forced numerical result or projected equation from that literature is
+used to assert the unforced construction below. The coupled calculation
+is direct. Its continuum transfer remains analytic and self-reviewed,
+not a new Lean theorem or independent mathematical review.
+
+### A general family with its complete pressure
+
+Use normalized measure on the ordinary period-2pi torus. For integers
+m,n>=1 put eps=1/n and, initially without an overall amplitude,
+
+```text
+B_m=(2sin(mx)sin y, 2m cos(mx)cos y, 2sin(mx)sin y),
+V_m=(sin y,sin z,cos(mx)), v=B_m+eps V_m,
+N(v)=-Pi[(v.grad)v].                                    (FP1)
+```
+
+Each field is real, mean-zero and solenoidal. The original frequencies
+span all three spatial directions when eps>0. Its full mean-zero pressure is
+
+```text
+p=cos(2mx)-m^2 cos(2y)+eps p1,
+p1=-2sin(mx)-[2m^2/(m^2+4)]sin(mx)cos(2y)
+                  +[4/(m^2+2)]sin(mx)cos y cos z.         (FP2)
+```
+
+The exact equation -Delta p=tr[(grad v)^2] is checked. In particular,
+partial_z p=-4eps sin(mx)cos y sin z/(m^2+2) is nonzero. The perturbed
+parents are not evolved as a closed two-dimensional subsystem.
+
+Let Gamma contain the two frequencies +/-(2m,0,0), and let P_Gamma keep
+all their velocity polarizations. Direct full projection gives
+
+```text
+N(B_m)=-2m sin(2mx)e3,
+P_Gamma N(v)=N(B_m), ||P_Gamma N(v)||2^2=2m^2.           (FP3)
+```
+
+Gamma is absent from the initial field. Its frequency relative to the
+largest original frequency is 2m/sqrt(m^2+1), approaching two. No output
+is removed from the actual equation. Writing
+
+```text
+a_m=m^8+10m^6+54m^4+92m^2+16,
+b_m=m^6+8m^4+20m^2+16,
+L=||(I-P_Gamma)N(v)||2^2
+ =eps^2[a_m+eps^2 b_m]/[4(m^2+2)(m^2+4)],
+leak=L/(2m^2+L),                                       (FP4)
+```
+
+shows leak tends to zero as n grows for each fixed m. Even along
+n=m^2, leak tends to zero as m grows, while the frequency ratio tends
+to two. For m=8,n=64 the outside fraction is exactly
+5024208977/2414500862033, less than 0.21 percent.
+
+The returned source at the ORIGINAL frequencies is retained as well:
+its squared norm is eps^2 m^2(eps^2+4)/4. Removing those returned slots
+from L leaves the source creating other previously absent frequencies.
+That smaller leakage also tends to zero. These are squared norms of a
+quadratic source, not a kinetic-energy loss or a signed energy flux.
+
+### Both physical growth rates can exceed viscosity
+
+For this same full v and pressure, let
+g(v)=int curl(v).grad(v)curl(v), Pal(v)=||Delta v||2^2,
+and retain the existing G4,D4 quartic conventions. Exact identities give
+
+```text
+g(v)=eps^2 m/2,
+G4(v)=eps^2 C_m, C_m=2m(m^2+16)/(m^2+4)>2m,
+Pal(v)=[eps^2(m^4+2)+2m^6+8m^4+10m^2+4]/2,
+D4(v)=[eps^4(7m^2+14)+eps^2(26m^4+82m^2+72)
+                       +18m^6+26m^4+80m^2+72]/2.       (FP5)
+```
+
+For m>=1 and 0<eps<=1 the two diffusion quantities are at most
+(27/2)m^6 and (397/2)m^6, respectively. The checker gives positive
+polynomial factorizations for these bounds. Fix ANY nu>0 and choose
+
+```text
+u0=A v, A=128nu m^5 n^2.
+g(u0)-nu Pal(u0)>=(101/2)nu A^2 m^6>0,
+G4(u0)-nu D4(u0)>(115/2)nu A^4 m^6>0.                  (FP6)
+```
+
+Thus the actual unforced NS solution initially increases enstrophy and
+its velocity quartic moment, while its total kinetic energy decreases.
+The z-dependent velocity component A eps sin z e2 grows with n; it does
+not tend to zero in a fixed Sobolev norm. Relative to B_m the
+geometry does approach a two-dimensional three-component state. The
+argument makes no global stability claim about this neighborhood.
+
+### Actual histories, without a finite-mode closure
+
+Smooth local existence gives the genuine periodic unforced solution from
+each u0, with the full pressure and all newly generated modes. Keep the
+single ORIGINAL heat reference and define only the observation
+
+```text
+q(t)=u(t)-exp(nu t Delta)u0,
+q(t)=t A^2 N(v)+O(t^2) in L2,
+lim_(t down to 0) ||(I-P_Gamma)q(t)||2^2/||q(t)||2^2
+ =leak.                                                (FP7)
+```
+
+q is not asserted to be another unforced fluid or the original advected
+passive remainder Z. The same Taylor expansion on frequencies absent
+initially gives a limiting ratio for newly born physical velocity
+modes, bounded by leak. For each chosen datum, the strict rates in FP6
+and any strict nearby retention margin hold on a common short positive
+interval. No numerical interval length or uniform lifetime over m,n is
+certified. Any prescribed positive horizon contains a sufficiently short
+such interval. This is a periodic construction only.
+
+### What this rules out
+
+There is no uniform positive one-step scattering fraction from qualitative
+three-dimensionality, active stretching and positive quartic pressure
+production alone. In particular, a leakage fraction proved for one chosen
+frequency family cannot be promoted to all actual interactions. The
+previous family-specific leakage calculations are not contradicted.
+
+This does not show that the packet can repeatedly rebuild its parents.
+The full source returns, changing geometry and later interactions remain
+in the actual equation; FP3 is not an invariant-subspace assertion. A
+history-level leakage price with additional quantified hypotheses remains
+possible. The original data and their norms vary across this family, so
+no finite full-original-data allowance is refuted. No r>64 state of the
+original Z or failure of PGA17 is established. The Gres payment stays OPEN.
+
+The checker proves the general rational identities, checks every source
+and pressure coefficient independently with Gaussian-rational Fourier
+arithmetic, and verifies four positive-viscosity fixtures. Positivity
+factors, the near-doubling limit and the parent-return partition are
+retained. Local PDE existence, Taylor transfer and interval comparisons
+are analytic; no new continuation consumer or Lean declaration is added.
+
+```sh
+python3 lean/navier-stokes/labs/forward_packet_leakage.py
+```
