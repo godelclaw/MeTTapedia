@@ -84,6 +84,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum
 import Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure
 import Mettapedia.QuantumTheory.YangMills.WilsonLocalTempering
+import Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget
 
 
 /-!
@@ -2143,3 +2144,24 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonLocalTempering.reference_tilt_reserve
 #check Mettapedia.QuantumTheory.YangMills.WilsonLocalTempering.haar_local_comparison
 #check Mettapedia.QuantumTheory.YangMills.WilsonLocalTempering.haar_generated_comparison
+
+-- The actual normalized kernel has a local whole-group curvature budget.
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget.radialRemainder_zero
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget.radialRemainder_convex
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget.radialRemainder_le_chord
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget.normalizer_local
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget.normalizer_selected
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget.normalizer_global
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget.short_mean_witness
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget.normalizer_split
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget.normalizer_global_split
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget.normalizer_global_log
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget.jointCost_global
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget.relativeKernelCost_local
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget.relative_kernel
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget.relative_kernel_bounds
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget.selected_kernel_bounds
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget.fixed_width_coefficient
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget.fixed_width_selected
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget.fixed_width_jointCost
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget.fixed_width_small
