@@ -119317,3 +119317,149 @@ threshold as well as the generated-history observation. PGR38 cannot
 be used for arbitrary interacting flows: their physical gradient does
 not have the heat bounds in PGR37. The arbitrary-data estimate and
 global regularity on R3 and T3 remain open.
+
+## An infinite chain has bounded velocity under the full exterior feedback
+
+The fixed quadratic chain near the start of this catalogue admits an
+original-data velocity bound even when every outside parent and generated
+mode remains in the physical equation. Its fixed complement still contains
+an exact rescaled copy of arbitrary periodic NS. This resolves a bounded
+question about chain leakage; it supplies neither geometric coverage nor
+the arbitrary-data renewal payment. The estimate uses standard energy and
+Duhamel arguments. The continuum conclusions are analytic self-review;
+the `chain-payment` case of `fourier_interactions.py` checks the constants,
+full-source fixtures and scaling identities.
+
+### Use the full nonlinear input to each observed mode
+
+Let u be ANY actual smooth periodic unforced NS prefix, nu>0, with
+E0=||u0||2^2 and Z0=||grad u0||2^2, in normalized period-2pi conventions.
+For k!=0, the exact Fourier equation and solenoidality give
+
+```text
+u_hat'(k)+nu|k|^2 u_hat(k)=N_hat(k),
+N_hat(k)=-i Pi_k sum_(p+q=k) [k.u_hat(p)]u_hat(q),
+|N_hat(k,t)|<=|k| sum_p |u_hat(p,t)||u_hat(k-p,t)|
+             <=|k| E(t)<=|k| E0.                       (SCF1)
+```
+
+Leray projection is a complex Euclidean contraction. Cauchy--Schwarz
+uses the SAME entire physical kinetic energy in both convolution legs.
+No phase, parent, pressure projection or convolution output is deleted.
+The bound therefore applies to the actual input from the exterior as
+well as to interactions entirely inside the observed set. Duhamel gives
+
+```text
+|u_hat(k,t)|<=exp(-nu|k|^2t)|u0_hat(k)|
+                  +E0/(nu|k|)[1-exp(-nu|k|^2t)].       (SCF2)
+```
+
+This bounds a linear dissipative response driven by the full NS input.
+The input is not treated as an independently prescribed physical force.
+
+### Sum an unbounded family with finite response gain
+
+Let Lambda contain all six wavevectors +/-k_(n,i), n>=0, i=1,2,3,
+of the earlier chain. Retain ALL transverse polarizations and both phase
+quadratures, rather than only the original sine amplitude W_n.
+The orthogonal Fourier observation p=P_Lambda u is solenoidal and real.
+Its frequencies satisfy
+
+```text
+|k_(n,i)|^2=(4^n+2)/3,
+sum_(k in Lambda) 1/|k|<=24,
+sum_(k in Lambda) 1/|k|^2<=24.                         (SCF3)
+```
+
+For the first sum use |k_(n,i)|>=2^(n-1), giving
+12 sum_n 2^(-n)=24. For the second use |k_(n,i)|^2>=4^n/3,
+giving 18 sum_n 4^(-n)=24. Distinct generations have distinct radii.
+Initial Cauchy--Schwarz and SCF2 now imply
+
+```text
+sum_(k in Lambda)|u0_hat(k)|<=sqrt(24 Z0),
+||P_Lambda u(t)||infinity
+ <=sqrt(24 Z0)+24E0/nu
+ <=5sqrt(Z0)+24E0/nu=:M_Lambda,                       (SCF4)
+```
+
+on EVERY same-datum prefix, at every finite amplitude. Initial tails
+and the geometric response tails justify uniform absolute convergence.
+No invariant-sector assumption, future norm or fresh initial datum at a
+seam is used. The same original input cap and summable response kernels
+bound all repeated visits. This is a velocity bound. Differentiating its
+source majorant removes the inverse-frequency decay, so SCF4 alone is
+not a bound on the observed vorticity or its stretching history.
+
+The argument also permits changing the observation. For any sets
+Lambda(t) satisfying uniform ORIGINAL bounds
+C1>=sum_(k in Lambda(t))1/|k| and C2>=sum_(k in Lambda(t))1/|k|^2,
+the same modewise inequality gives
+||P_(Lambda(t))u(t)||infinity<=sqrt(C2 Z0)+C1 E0/nu.
+The sets may follow the current flow; no invariant sector is needed.
+Measurable membership suffices for time-integrated observations. This
+statement differentiates neither the selection nor p. At this step
+selection is observation of actual NS, not a control applied to the fluid.
+An evolution equation for a moving p would still need its selector terms.
+Uniform sparse coverage of the dangerous part is not proved by this cap.
+
+Writing the full fluid as u=p+q preserves reconstruction exactly.
+For example, in the ordinary full enstrophy balance the contribution
+2 integral Delta u.(p.grad u) is at most
+nu||Delta u||2^2/2+2M_Lambda^2||grad u||2^2/nu. Thus its coefficient is
+fixed from original data even with arbitrary mutual feedback. The
+remaining q contribution is not paid. No NS equation for p alone is
+assumed. The existing whole-space L4 consumer is not silently applied
+to this periodic observation or to an auxiliary independently evolved p.
+
+The exact fixtures use a chain parent and an exterior mode at (2,1,0).
+Changing the exterior sign preserves full energy6, but the observed
+source squared norms are11 and9. Both complete sources have16 modes;
+eight belong to Lambda. This verifies that the observation is actually
+coupled to its exterior. SCF1 bounds both phases without asserting that
+their physical inputs are equal.
+
+### The fixed complement retains arbitrary NS
+
+Every k_(n,i) has two coordinates differing by one. Hence Lambda is
+disjoint from the entire even lattice 2Z^3. For ANY actual periodic
+unforced NS history v, the exact rescaling
+
+```text
+u(x,t)=2v(2x,4t),  p_u(x,t)=4p_v(2x,4t)
+```
+
+has Fourier support in 2Z^3, with viscosity unchanged. Therefore
+P_Lambda u=0 and q=u on its whole available prefix. The complete
+quadratic source and viscous term each acquire factor8, as checked
+directly. The remainder of a paid fixed chain therefore still contains
+the full uncontrolled periodic problem. SCF4 is a genuine component
+bound, but does not make a universal q estimate cheaper. No singular
+history is constructed or assumed to exist by this embedding.
+
+Nor can the absolute modewise gain simply be summed over enough such
+families to cover everything. For any nonnegative allocation theta_j(k)
+with sum_j theta_j(k)=1 for every k!=0, Tonelli gives
+
+```text
+sum_j sum_k theta_j(k)/|k|=sum_(k!=0)1/|k|=infinity.   (SCF5)
+```
+
+A cube N<=k1<2N, 0<=k2,k3<N has N^3 lattice points of norm at most3N,
+so its inverse-radius mass alone is at least N^2/3. The divergence is
+not repaired by relabeling frequencies or distributing positive weights
+across overlaps. This obstruction concerns the absolute SCF1--SCF2
+majorant, not every possible signed, adaptive or geometric Fourier proof.
+
+The family-specific 11/12 source leakage remains correct and is not an
+energy loss or an irreversible cost. The broader nearly concentrated
+forward-packet construction already rules out a universal one-step
+scattering fraction. The missing step must extract a dynamic geometric
+or signed-history gain for the full complement; adding more fixed
+chains with the same absolute energy bound does not supply it. No new
+Lean declaration, complete periodic consumer, whole-space extension or
+arbitrary-data global theorem follows here.
+
+```sh
+python3 -O lean/navier-stokes/labs/fourier_interactions.py --case chain-payment
+```

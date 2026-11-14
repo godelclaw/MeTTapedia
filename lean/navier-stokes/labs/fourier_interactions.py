@@ -422,6 +422,98 @@ def check_remainder():
             "second_remainder_squared_laplacian": "47115/8"}
 
 
+def chain_generation(k: Mode):
+    """Recognize the infinite chain's wavevectors, retaining all polarizations."""
+    total = sum(k)
+    if not total:
+        return None
+    sign = 1 if total > 0 else -1
+    size = abs(total)
+    if size & (size-1):
+        return None
+    n = size.bit_length()-1
+    b = (-1)**n
+    a = (size-b)//3
+    positive = tuple(sign*x for x in k)
+    if any(positive == tuple(a+b*(j == i) for j in range(3)) for i in range(3)):
+        return n
+    return None
+
+
+def check_chain_payment():
+    """Check constants and full-source fixtures for an analytic response bound.
+
+    Duhamel, infinite summation, actual prefix bounds and the scaling
+    obstruction are analytic in README.md. Finite checks alone prove none
+    of those continuum statements.
+    """
+    for n in range(64):
+        u = chain_field(n)
+        r = F(4**n+2, 3)
+        require(len(u) == 6, 'six distinct wavevectors in each chain generation')
+        for k in u:
+            require(chain_generation(k) == n, 'exact unbounded-generation recognition')
+            require(radius_squared(k) == r, 'complete shell radius')
+            require(any(abs(k[i]-k[j]) == 1 for i in range(3) for j in range(3)),
+                    'every chain vector has two coordinates differing by one')
+            require(not all(x % 2 == 0 for x in k), 'even lattice misses every chain wavevector')
+        require(r >= F(4**n, 4), 'inverse-radius dyadic majorant')
+        require(r >= F(4**n, 3), 'inverse-square dyadic majorant')
+    require(F(12)/(1-F(1, 2)) == 24, 'sum of inverse-radius majorants')
+    require(F(18)/(1-F(1, 4)) == 24, 'sum of inverse-square majorants')
+    require(25 > 24, 'simple initial enstrophy coefficient five')
+    for count in (1, 4, 16, 64):
+        require(sum((F(12, 2**n) for n in range(count)), F(0))+F(24, 2**count) == 24,
+                'infinite inverse-radius sum has an explicit tail')
+        require(sum((F(18, 4**n) for n in range(count)), F(0))+F(24, 4**count) == 24,
+                'infinite inverse-square sum has an explicit tail')
+
+    parent = chain_field(0)
+    exterior = sine((2, 1, 0), (-1, 2, 1))
+    observed = lambda u: {k: a for k, a in u.items() if chain_generation(k) is not None}
+    fixtures = []
+    forcings = []
+    for sign in (-1, 1):
+        u = add(parent, scale(sign, exterior))
+        validate(u)
+        source = B(u, u)
+        energy = pair(u, u)
+        require(all(dot(a, a) <= radius_squared(k)*energy**2 for k, a in source.items()),
+                'complete Fourier source bounded by the same full kinetic energy')
+        forcing = observed(source)
+        require(add(forcing, scale(-1, observed(B(parent, parent)))),
+                'outside parents contribute to the observed equation')
+        forcings.append(forcing)
+        fixtures.append({'exterior_sign': sign, 'full_energy': str(energy),
+                         'complete_source_modes': len(source),
+                         'observed_source_modes': len(forcing),
+                         'observed_source_squared': str(pair(forcing, forcing))})
+    require(fixtures[0]['full_energy'] == fixtures[1]['full_energy'], 'same full energy in both phases')
+    require(add(forcings[0], scale(-1, forcings[1])), 'shared exterior phase changes the exact input')
+
+    u = add(parent, exterior)
+    dilate = lambda v, factor: {tuple(2*x for x in k): tuple(factor*x for x in a) for k, a in v.items()}
+    lifted = dilate(u, 2)
+    require(B(lifted, lifted) == dilate(B(u, u), 8), 'exact NS quadratic scaling at factor two')
+    require(A(lifted) == dilate(A(u), 8), 'viscosity has the same physical scaling')
+    require(not observed(lifted) and not observed(B(lifted, lifted)),
+            'the whole lifted state and source remain invisible to the fixed chain')
+    # Any positive absolute modewise cover has the same divergent gain.
+    for N in (1, 2, 4, 8):
+        cube = list(itertools.product(range(N, 2*N), range(N), range(N)))
+        require(len(cube) == N**3 and all(radius_squared(k) <= 9*N*N for k in cube),
+                'a lattice cube supplies inverse-radius mass at least N^2/3')
+    return {'observer': 'all polarizations and phases at the infinite set +/-k_(n,i)',
+            'source_cap': '|Nhat(k)|<=|k|*E0 from the FULL actual NS field',
+            'mode_cap': '|uhat(k,t)|<=exp(-nu|k|^2t)|u0hat(k)|+E0/(nu|k|)',
+            'inverse_radius_sum_bound': '24', 'inverse_square_sum_bound': '24',
+            'all_prefix_velocity_bound': '||P_chain u(t)||infinity<=5 sqrt(Z0)+24 E0/nu',
+            'exterior_feedback_fixtures': fixtures,
+            'scaling_obstruction': 'u(x,t)=2v(2x,4t) has P_chain u=0 for EVERY actual v',
+            'coverage_obstruction': 'any nonnegative modewise partition covering all frequencies has divergent sum 1/|k|',
+            'scope': 'analytic full-feedback bound for this infinite observer; no invariant sector, residual payment or arbitrary-data regularity'}
+
+
 def positive_int(text: str) -> int:
     value = int(text)
     if value <= 0:
@@ -431,7 +523,7 @@ def positive_int(text: str) -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--case", choices=("all", "matched", "chain", "cyclic", "crossing", "remainder"),
+    parser.add_argument("--case", choices=("all", "matched", "chain", "chain-payment", "cyclic", "crossing", "remainder"),
                         default="all")
     parser.add_argument("--generations", type=positive_int, default=8,
                         help="number of exact chain instances (default: 8)")
@@ -440,6 +532,7 @@ def main() -> None:
                "scope": "finite Fourier algebra and initial time derivatives; no Lean certificate"}
     for name, check in (("matched", check_matched_fields),
                         ("chain", lambda: check_chain(args.generations)),
+                        ("chain-payment", check_chain_payment),
                         ("cyclic", check_cyclic), ("crossing", check_crossing),
                         ("remainder", check_remainder)):
         if args.case in ("all", name):
