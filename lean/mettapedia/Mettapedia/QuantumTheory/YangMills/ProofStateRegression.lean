@@ -79,6 +79,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonWindingHaarIncrement
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingRegionalPayment
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingLocality
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum
+import Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing
 
 
 /-!
@@ -2062,3 +2063,17 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum.window_entropy_budget
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum.wilsonPrefix_pos
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum.wilson_regional_source_entropy
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing.profile_step_bound
+#check Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing.background_regular
+#check Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing.exterior_regular
+#check Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing.plus_holonomy
+#check Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing.minus_holonomy
+#check Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing.physicalBad_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing.conditional_bad_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing.exists_bad_minimum
+#check Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing.no_bad_barrier
+#check Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing.log_reference_ratio_necessary
+#check Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing.no_conditional_price
+#check Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing.generated_reference_price_necessary
+#check Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing.exists_actual_generated_forcing
