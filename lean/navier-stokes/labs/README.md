@@ -116132,3 +116132,124 @@ Lean-certified or independently reviewed.
 ```sh
 python3 -O lean/navier-stokes/labs/helical_parent_inventory.py
 ```
+
+
+## Equal heat-source observations can conceal opposite actual returns
+
+[`parent_return_summary.py`](parent_return_summary.py) tests the signed
+inventory production Y in PI2. The earlier equal-source examples already
+show why heat-source histories do not reconstruct subsequent NS returns.
+This test supplies a first-derivative version for the full source inventory,
+with an explicit positive-viscosity amplitude. It is an analytic local PDE
+argument with exact algebra checks, not a new Lean theorem or a novelty claim.
+
+### Same initial observations, different physical tangents
+
+On the normalized 2pi torus set U=-V, where
+
+```text
+V=(cos y-sin y-cos z+sin z,
+   -cos x+cos 2x+cos z+sin z,
+   -cos x+sin x-cos 2x+cos y-sin y).
+```
+
+These smooth, divergence-free, mean-zero data have eight Fourier modes
+spanning all three spatial directions. They include both helicity signs.
+Write b=N(U), d=DN(U)[b], and use K,K1,C,Y from PI1--PI2. The complete
+convolution and canonical pressure give
+
+```text
+C(U)=0, N(H_s U)=H_s b for EVERY s>=0,
+K0=2sqrt(2)+(34/25)sqrt(5),
+K1=4sqrt(2)+(34/5)sqrt(5),
+Y0=2<Lambda^(-1)b,d>=(4sqrt(2)-sqrt(5))/10>0.       (PS1)
+```
+
+The all-age heat identity follows from the actual parent pairs. Each
+one-coordinate transverse field has zero self-source. Same-axis cross
+sources also vanish after projection. Different-axis wavevectors are
+orthogonal, so the output heat exponent is the sum of the two input
+exponents. Every child is retained. The input and source supports are
+disjoint, hence their heat critical cubic work vanishes and Phi_nu(U)=0.
+This compatibility holds for the auxiliary heat evolution; it is not an
+invariant family of nonlinear NS solutions.
+
+For sigma=+1,-1 and A>0, compare actual local unforced solutions with
+initial data u_sigma(0)=sigma A U. Since N and the canonical initial
+pressure are quadratic, the two data have the same FULL initial source
+A^2 b, the same full initial pressure, all quadratic velocity observations,
+K,K1, and the complete auxiliary heat-source curve. Both have C=0.
+Their actual source tangents differ:
+
+```text
+partial_t N(u_sigma)|0=nu A^2 Delta b+sigma A^3 d,
+K_sigma'(0)=-2nu A^4 K1+sigma A^5 Y0.               (PS2)
+```
+
+The source b has20 modes, d has80, and the full viscous source tangent
+has84. The first two canonical pressure coefficients have20 and60 modes.
+The checker constructs the physical NS velocity jets and pressure first,
+then verifies PS2 against them. No closed triad or independently prescribed
+force replaces the surrounding fluid.
+
+### An explicit positive-viscosity separation
+
+For A=128nu the exact coefficient satisfies
+
+```text
+128Y0-2K1=(216sqrt(2)-132sqrt(5))/5>2.
+```
+
+Consequently
+
+```text
+K_plus'(0)>2nu A^4>0, K_minus'(0)<0.                (PS3)
+```
+
+Smooth local NS existence and continuity preserve these strict derivative
+signs on some positive intervals. At viscosity1 the checker directly uses
+the full datum128U. For any nu>0, u_nu(t)=nu u_1(nu t), with pressure scaled
+by nu^2, gives the stated datum128nu U and viscosity nu. This transfer is
+analytic, not proved by finite jets alone.
+
+Both physical kinetic energies initially DECREASE, and both actual critical
+masses satisfy M'(0)=-27nu A^2<0. The growing source inventory is not itself
+an example of dangerous critical-norm growth. These are prepared initial
+data, not returns above an original-data threshold or a blowup construction.
+
+### What a boundary summary must retain
+
+A deterministic reconstruction of the signed next source return cannot use
+only the matching observations above: it would assign the same answer to
+two different physical tangents. In particular, for any p>0, a bound
+
+```text
+|Y(u)| <= C_data ||C(u)||^p                          (PS4)
+```
+
+with finite coefficient and no additive allowance fails even when C_data
+may depend on the full datum. C(U)=0 but Y(U)>0. Nor does C=0 imply that
+viscosity pays Y: PS3 violates Y<=2nu K1 at an explicit finite amplitude.
+
+On this two-element family, retaining sigma reconstructs the first return
+in PS2. That is a minimal repair of this particular observation, not a
+closed state description for subsequent NS evolution. The next generated
+modes must still be retained or bounded. Equal initial observations and
+auxiliary heat curves do NOT constitute equal actual boundary histories.
+Exact reductions preserving those richer histories are not refuted.
+
+A conservative bound allowing both signs is also possible in principle;
+the example excludes neither such a bound nor an additional original-data
+allowance. It does not establish failure of any full-datum continuation
+estimate. PI2's complete joint return and the original Gres, dynamic PGA17,
+ER7 and RE6 history payments remain open. This test only rules out charging
+the inventory return to its zero heat-compatibility defect.
+
+Exact normal and optimized checks retain all generated modes, viscosity,
+canonical pressure, the independent energy identity and critical-mass
+identity. Local solution existence, positive-interval transfer and the
+all-age heat argument remain analytic self-review.
+
+```sh
+python3 -O lean/navier-stokes/labs/parent_return_summary.py
+```
