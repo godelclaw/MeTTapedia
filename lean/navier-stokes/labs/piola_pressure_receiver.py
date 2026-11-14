@@ -125,6 +125,139 @@ def complete_gradient_creation():
             'scope':'the pressure norm identity is spatially integrated for actual gradients and canonical pressure, not a pointwise cancellation, independent tensor law, new critical gain or Lean theorem'}
 
 
+def gradient_pressure_reflection():
+    """Retain joint column observations of the complete physical source.
+
+    All Fourier outputs are retained. Variable and constant matrix probes
+    are observers of actual NS data, not asserted reached memory states.
+    The general continuum reflection and commutator arguments are analytic.
+    """
+    wave=s.Matrix(s.symbols('k0:3',real=True))
+    symbol=s.eye(3)-2*wave*wave.T/(wave.dot(wave))
+    for entry in symbol.T*symbol-s.eye(3):
+        f.zero(entry,'the nonzero-frequency Helmholtz reflector is an isometry')
+    for entry in symbol*wave+wave:
+        f.zero(entry,'the potential direction changes sign')
+    strength,angle_c,angle_s=s.symbols('strength angle_c angle_s',real=True)
+    direction=s.Matrix([angle_c,angle_s,0])
+    reflector=s.diag(-1,1,1)
+    output_metric=s.eye(3)-strength*direction*direction.T
+    angular=2*strength*angle_c*angle_s*s.Matrix([[0,1,0],[-1,0,0],[0,0,0]])
+    for entry in reflector*output_metric-output_metric*reflector-angular:
+        f.zero(entry,'constant output anisotropy retains its exact angle factor')
+    for entry in angular.T*angular-4*strength**2*angle_c**2*angle_s**2*s.diag(1,1,0):
+        f.zero(entry,'the angular factor is the exact operator norm, not a norm-only price')
+
+    def reflect_vector(vector):
+        modes=set().union(*(q.keys() for q in vector))
+        result=[{} for _ in range(3)]
+        for mode in modes:
+            longitudinal=sum(mode[j]*vector[j].get(mode,0) for j in range(3))
+            for i in range(3):
+                value=vector[i].get(mode,0)
+                if any(mode):
+                    value-=2*mode[i]*longitudinal/sum(a*a for a in mode)
+                result[i][mode]=value
+        return [f.clean(q) for q in result]
+
+    def reflect(matrix):
+        columns=[reflect_vector([matrix[i][j] for i in range(3)]) for j in range(3)]
+        return [[columns[j][i] for j in range(3)] for i in range(3)]
+
+    def difference(a,b):
+        return [[f.add(a[i][j],f.scale(-1,b[i][j])) for j in range(3)] for i in range(3)]
+
+    def equal(a,b,label):
+        f.need(not any(q for row in difference(a,b) for q in row),label)
+
+    def constant(matrix):
+        return [[{(0,0,0):matrix[i,j]} if matrix[i,j] else {}
+                 for j in range(3)] for i in range(3)]
+
+    def right_gram(matrix):
+        return s.Matrix(3,3,lambda j,k:sum(meanprod(matrix[i][j],matrix[i][k]) for i in range(3)))
+
+    def left_gram(matrix):
+        return s.Matrix(3,3,lambda i,j:sum(meanprod(matrix[i][k],matrix[j][k]) for k in range(3)))
+
+    base=f.vadd(f.harmonic((0,1,0),(1,0,0),True),
+                f.harmonic((0,0,1),(0,2,0),True),
+                f.harmonic((1,0,0),(0,0,3),True))
+    nonlinear,_=f.source(base)
+    anisotropic=f.vadd(base,f.vscale(s.Rational(1,4),nonlinear))
+    triad=f.vadd(f.harmonic((1,0,0),(0,1,1),True),
+                 f.harmonic((0,1,0),(1,0,2),True),
+                 f.harmonic((-1,-1,0),(1,-1,1),True),
+                 f.harmonic((0,0,1),(1,1,0),True))
+    rows=[]
+    for name,u in [('anisotropic_cyclic',anisotropic),('three_dimensional_triad_plus_mode',triad)]:
+        f.physical(u);nonlinear,p=f.source(u)
+        B=[[f.dx(u[i],j) for j in range(3)] for i in range(3)]
+        X=mm(B,B)
+        P=[[f.dx(f.dx(p,i),j) for j in range(3)] for i in range(3)]
+        source=[[f.scale(-1,f.add(X[i][j],P[i][j])) for j in range(3)] for i in range(3)]
+        trace=f.add(*(X[i][i] for i in range(3)))
+        for j in range(3):
+            f.need(not f.add(*(f.dx(X[i][j],i) for i in range(3)),
+                            f.scale(-s.Rational(1,2),f.dx(trace,j))),
+                   'actual quadratic columns have half the pressure-source gradient as divergence')
+        reflected=reflect(X)
+        equal(source,[[f.scale(-1,q) for q in row] for row in reflected],
+              'full canonical gradient creation is minus the columnwise reflection')
+        equal(reflect(reflected),X,'the full operator is involutive including mean modes')
+        equal(reflect(B),B,'the actual gradient columns are solenoidal')
+        advected=[[f.add(*(f.times(u[a],f.dx(B[i][j],a)) for a in range(3)))
+                    for j in range(3)] for i in range(3)]
+        equal(difference(reflect(advected),advected),P,
+              'the exact material-transport/reflection commutator is the canonical pressure Hessian')
+        modes=set().union(*(q.keys() for row in X for q in row),
+                          *(q.keys() for row in source for q in row))
+        for mode in modes:
+            xhat=s.Matrix(3,3,lambda i,j:X[i][j].get(mode,0))
+            fhat=s.Matrix(3,3,lambda i,j:source[i][j].get(mode,0))
+            for entry in fhat.conjugate().T*fhat-xhat.conjugate().T*xhat:
+                f.zero(entry,'every input-direction Gram entry is preserved at every full output frequency')
+        f.need(right_gram(source)==right_gram(X),'integrated source Gram equality retains cross terms')
+        nu=s.symbols('nu',positive=True)
+        lap=lambda q:{mode:-sum(a*a for a in mode)*value for mode,value in q.items()}
+        tangent=f.vadd(nonlinear,f.vscale(nu,[lap(q) for q in u]))
+        actual=[[f.add(f.dx(tangent[i],j),advected[i][j],f.scale(-nu,lap(B[i][j])))
+                 for j in range(3)] for i in range(3)]
+        equal(actual,source,'the full unforced NS tangent matches at arbitrary positive viscosity')
+        row={'datum':name,'full_source_frequency_count':len(modes),
+             'right_source_Gram':[[str(q) for q in line] for line in right_gram(source).tolist()],
+             'left_Gram_difference':[[str(q) for q in line] for line in (left_gram(source)-left_gram(X)).tolist()]}
+        if name=='three_dimensional_triad_plus_mode':
+            Q0=constant(s.diag(s.Rational(1,2),1,1))
+            f.zero(mean_pair(mm(B,Q0),P),'constant input-direction pressure work cancels')
+            left_work=mean_pair(mm(Q0,B),P)
+            f.zero(left_work+s.Rational(1,4),'constant output anisotropy has a nonzero pressure contribution')
+            cosine={(1,0,0):s.Rational(1,8),(-1,0,0):s.Rational(1,8)}
+            Q=[[f.add({(0,0,0):s.Integer(i==j)},cosine if (i,j) in [(0,1),(1,0)] else {})
+                for j in range(3)] for i in range(3)]
+            BQ=mm(B,Q)
+            f.need(any(q.get((0,0,0),0)!=0 for line in BQ for q in line),
+                   'the changing observer creates mean modes which must be retained')
+            commutator=difference(reflect(BQ),mm(reflect(B),Q))
+            right_work=mean_pair(BQ,P)
+            f.zero(right_work-mean_pair(commutator,X),'the changing input observer retains its exact pressure commutator')
+            f.zero(right_work+s.Rational(3,80),'nonzero moving-observer pressure work')
+            source_defect=mean_pair(source,mm(source,Q))-mean_pair(X,mm(X,Q))
+            source_comm=difference(reflect(mm(reflected,Q)),mm(reflect(reflected),Q))
+            f.zero(source_defect-mean_pair(X,source_comm),'weighted source covariance retains the same commutator')
+            f.zero(source_defect-s.Rational(1,8),'the variable-observer source norm is not an isometry')
+            row.update({'constant_left_pressure_work':str(left_work),
+                        'constant_right_pressure_work':'0','variable_right_pressure_work':str(right_work),
+                        'variable_right_source_norm_defect':str(source_defect)})
+        rows.append(row)
+    return {'operator':'F=-R(B^2); R=2Pi_sol-Id acts on each column',
+            'joint_identity':'F_hat(k)^* F_hat(k)=(B^2)_hat(k)^* (B^2)_hat(k), at every frequency',
+            'transport_compatibility':'[R,u.grad]B=Hess p; R commutes with heat, not variable transport',
+            'constant_output_angle_factor':'||[R(n),Id-a vv^T]||op=2a*|v.n|*sqrt(1-(v.n)^2), for unit n,v and a>=0',
+            'fixtures':rows,
+            'scope':'complete actual NS sources and observer identities; prescribed probes are not asserted actual memory states; no new critical gain or original-history payment'}
+
+
 def global_pressure(u,sign):
     f.physical(u);_,p=f.source(u)
     B=[[f.dx(u[i],j) for j in range(3)] for i in range(3)];B2=mm(B,B);C=cofactor(B)
@@ -210,6 +343,7 @@ if __name__=='__main__':
     f.zero(s.Rational(node['vorticity_squared']),'the regularized identity includes an actual vorticity node')
     print(json.dumps({'source_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         'complete_gradient_creation':complete_gradient_creation(),
+        'gradient_pressure_reflection':gradient_pressure_reflection(),
         'global_pressure':[global_pressure(flows[sign],sign) for sign in [-1,1]],
         'local_sign_reversal_if_flux_omitted':local,'actual_vorticity_node':node,
         'identity':'zeta.Hess(p)omega = geometric_work + div[4a cof(B)^T grad p + (zeta-a omega)(omega.grad p)]',

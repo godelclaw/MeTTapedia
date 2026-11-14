@@ -117444,3 +117444,194 @@ residual in F.
 ```sh
 python3 -O lean/navier-stokes/labs/memory_alignment_stretching.py
 ```
+
+## Joint directional observations of the complete pressure source
+
+The existing `piola_pressure_receiver.py` identifies the operator behind
+GCS1's scalar norm identity. It retains every input-direction cross term,
+its heat-filtered observations, and the precise defects for changing
+observers and material transport. The Helmholtz reflection itself was
+already used in MPC1--MPC4; these calculations apply it to the complete
+actual gradient source. No new projection theory or history framework
+is introduced. The general continuum arguments below are analytic, not
+new Lean-certified estimates or an original-data payment.
+
+### The canonical pressure reflects the quadratic source column by column
+
+Use the same admissible smooth actual NS prefixes on R3 or normalized
+period-2pi T3 as GCS. Put
+
+```text
+B=grad u, X=B^2, q=tr X, P=Hess p, -Delta p=q,
+L=partial_t+u.grad-nuDelta, F=LB=-X-P,
+Q_grad=grad Delta^(-1)div, Pi_sol=Id-Q_grad,
+R=2Pi_sol-Id=Id-2Q_grad.
+```
+
+R acts on each COLUMN, hence on its output vector. At a nonzero spatial
+frequency its real symmetric symbol is `Id-2kk^T/|k|^2`, an orthogonal
+reflection. On the periodic zero mode set R=Id; weighted observations
+below can have nonzero means, and those means are retained.
+Literal spatial compatibility of the actual gradient gives
+
+```text
+div(B e_j)=0,
+div(X e_j)=(1/2)partial_j q,
+Q_grad X=-P/2,
+F=-R X.                                               (PRF1)
+```
+
+For the second identity differentiate `X_ij=sum_l B_il B_lj`.
+Solenoidality removes the differentiated first factor, and equality of
+the mixed spatial derivatives turns the other term into half the
+derivative of tr(B^2). The pressure relation follows with its canonical
+normalization. This is stronger information than choosing independent
+trace-free matrices or an energy-preserving bilinear model.
+The source here is LB; it is distinct from the projected velocity
+nonlinearity `-Pi_sol[(u.grad)u]`.
+
+Since R is self-adjoint and isometric, at EVERY frequency
+
+```text
+F_hat(k)^*F_hat(k)=X_hat(k)^*X_hat(k),
+int F^T F=int X^T X,
+||F eta||2=||X eta||2 for every constant input vector eta.  (PRF2)
+```
+
+The star denotes conjugate transpose. These statements retain all
+input-direction correlations, not just the trace. They also hold after
+any scalar Fourier filter for which the displayed quantities are finite,
+including each heat age and Sobolev multiplier. Pressure does not damp
+this source norm. The filters act on the COMPLETED fields F and X;
+rebuilding B^2 from a smoothed velocity is a different operation.
+The nonlinear frequency mixing occurs in B^2 BEFORE
+reflection; this is not a closed-mode evolution or a bound on repeated
+renewal. The corresponding output Gram `int FF^T` is generally different.
+
+### Material transport retains a nonzero compatibility defect
+
+R commutes with time-independent spatial derivatives, heat and constant
+translations. It does not commute with the actual variable drift:
+
+```text
+R B=B,
+[R,u.grad]B=P.                                        (PRF3)
+```
+
+Indeed `div((u.grad)B e_j)=partial_j q/2` by the same gradient
+compatibility. Thus `R((u.grad)B)=(u.grad)B+P`. The pressure is precisely
+the commutator on this physical state. Replacing a transported interior
+by its reflected observation must retain this defect. Composing scalar
+heat observations does not justify dropping it from an NS history.
+
+### Variable input observations have a spatial commutator
+
+For a smooth symmetric input observer Q(y), let right multiplication be
+`T_Q V=VQ`, and define `C_Q(V)=R(VQ)-(RV)Q`. Self-adjointness and PRF1
+give the exact integrated identities
+
+```text
+int (BQ):P=int C_Q(B):X,
+int F:(FQ)-int X:(XQ)=int X:C_Q(RX).                 (PRF4)
+```
+
+Constant input matrices commute with R, including anisotropic ones.
+Variable matrices retain the displayed defects. These are instantaneous
+identities. Differentiating a time-varying observation additionally
+retains its time derivative.
+
+One analytic current-norm price follows from standard Leray/Riesz Lp
+boundedness and Sobolev; for the whole-space projection input see
+[Phan, Section 2.3](https://arxiv.org/html/1903.08319v4#S2.SS3).
+On T3 use the periodic Riesz operators and subtract the spatial mean of
+Q. On R3 assume `Q-Q0` is in L6 with gradient in L2 for a constant Q0.
+For a fixed domain constant C_D,
+
+```text
+||C_Q(B)||_(3/2)<=C_D ||grad Q||2 ||B||2,
+|int (BQ):P|<=C_D ||grad Q||2 ||B||2 ||B||6^2
+            <=C_D S ||grad Q||2 sqrt(Z) D2,
+Z=||B||2^2, D2=||grad B||2^2.                         (PRF5)
+```
+
+To obtain the first line, subtract Q0 (or the mean), expand the two
+commutator terms, and apply Holder, Lp boundedness and Sobolev. No
+unproved endpoint commutator theorem is used. The coefficient
+`||grad Q||2 sqrt(Z)` is scale-invariant under whole-space parabolic
+rescaling of a dimensionless observer. This does not supply the missing
+critical-power gain. An integrated gradient price alone does not pay
+its product with D2, nor identify D2 with a weighted diffusion square.
+No original-data bound for those remaining costs is asserted.
+
+The MA/RWT receiver M acts on the LEFT, as MB. For a constant anisotropic
+M this is already a matrix commutator with the output reflection. PRF5
+cannot be transferred to that receiver by exchanging matrix indices or
+transposing the gradient. The exact signed production can instead be
+written `2int(MB):F=-2int R(MB):B^2`; its correlation with the complete
+joint curvature in RWT5 remains unpaid.
+
+For a constant output metric there is an exact directional factor. Let
+n be the unit frequency direction. For symmetric M put
+`v=(I-n tensor n)Mn`. Then
+
+```text
+[R(n),M]=-2(n tensor v-v tensor n),
+||[R(n),M]||op=2|v|.
+||[R(n),M]||op^2=4[n.M^2n-(n.Mn)^2].
+M=Id-a m tensor m, |m|=1, a>=0:
+||[R(n),M]||op=2a|m.n|sqrt(1-(m.n)^2).                (PRF6)
+```
+
+It vanishes when the memory direction m is normal or tangent to that
+frequency plane. The constant-frame statement retains an angle, unlike
+an unsigned matrix-norm price. A spatially varying M also contributes
+the difference between M at the receiver and source locations. Neither
+term may be discarded for evolving memory. No critical-scale gain or
+bound on their complete history is proved by PRF6.
+
+### Full physical fixtures and a concrete orientation test
+
+Two complete smooth periodic data verify every output frequency, every
+Gram entry, PRF3, and the full actual NS tangent at symbolic positive nu.
+No mode is truncated. The first is the anisotropic cyclic datum
+`W+(1/4)N(W)`, where `W=(sin y,2sin z,3sin x)` and N is the full
+projected NS nonlinearity. It has 56 source frequencies and
+
+```text
+int(FF^T-XX^T)=diag(39/512,-33/512,-3/256).
+```
+
+For the genuinely three-dimensional datum
+
+```text
+u=(sin y-sin(x+y)+sin z,
+   sin x+sin(x+y)+sin z,
+   sin x+2sin y-sin(x+y)),
+```
+
+the retained common input Gram is
+`[[19/4,2,1/4],[2,4,1/2],[1/4,1/2,19/4]]`, including its nonzero cross
+terms. For `Q0=diag(1/2,1,1)`, the actual pressure work is
+
+```text
+int (BQ0):P=0, but int (Q0B):P=-1/4.
+```
+
+Thus a zero-gradient price valid for input observers would predict the
+wrong conclusion for the output observer. These probes are observers of
+actual NS data; they are not asserted reached values of the MA memory.
+For `Q=Id+(cos x/4)(e1 tensor e2+e2 tensor e1)`, positive everywhere,
+the exact defects are `int(BQ):P=-3/80` and
+`int F:(FQ)-int X:(XQ)=1/8`. The weighted gradient has nonzero mean,
+which the checker keeps. Smooth local NS existence realizes the input
+data; the explicit Fourier expressions are initial tangents, not a
+closed finite-mode trajectory.
+
+The reflection, both-domain passage and functional estimates remain
+analytic self-review. A modified equation retains its actual gradient
+residual in F, so its energy identity does not imply PRF1 for the full
+source. GCS's original weighted-deficit payment and RWT5 remain OPEN.
+
+```sh
+python3 -O lean/navier-stokes/labs/piola_pressure_receiver.py
+```
