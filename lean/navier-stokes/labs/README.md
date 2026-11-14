@@ -120371,3 +120371,129 @@ Arbitrary-data original K on R3/T3 and PGR6 remain open.
 ```sh
 python3 -O lean/navier-stokes/labs/inherited_endpoint_sparseness.py
 ```
+
+## Arbitrarily many topology changes can have arbitrarily small strain cost
+
+The published periodic reconnection construction supplies actual global
+unforced histories with any prescribed finite alternating sequence of
+selected vortex topologies, at any fixed positive viscosity and initial
+L2 norm. At even observation times its structures are noncontractible;
+at odd times prescribed knotted structures occur. See
+[Enciso--Lucà--Peralta-Salas, Theorem 1.1](https://arxiv.org/html/1606.06176v2)
+and the [authors' later overview](https://doi.org/10.1007/s40324-021-00277-8).
+This is stronger than a kinematic sequence or a truncated dynamics model.
+
+There is a useful parameter consequence: these histories can also have
+arbitrarily small total velocity-gradient and BKM doses. The following
+analytic derivation uses their construction; it does not claim novelty
+or new Lean certification. [`topology_small_deformation.py`](topology_small_deformation.py)
+checks only its finite norm and parameter algebra, not the reconnection
+theorem, geometric realizations or continuum estimates.
+
+### Keep the prescribed word while reducing the critical Fourier norm
+
+Fix the finite observation times and geometries. Choose their target
+Beltrami fields and amplitude ratios first. Their finite sum V is then
+fixed. For a sufficiently large distinct integer N use
+
+```text
+V_cell=(2pi)^3,
+B_N=V_cell^(-1/2)(sin Nz,cos Nz,0),
+h_N=c N^(-r-2), r>=7,
+m_N=sqrt(M^2-h_N^2||V||2^2),
+u0,N=m_N B_N+h_N V.                                  (TSD1)
+```
+
+Different curl-eigenvalue shells are L2 orthogonal, so ||u0,N||2=M
+exactly. Increasing N makes m_N stay in [M/2,M]. Relative target
+amplitudes are unchanged. The normalized linear and bilinear errors
+in Section 4, equations 4.2 and 4.8--4.12, have bounds of the form
+
+```text
+C N^(-2)+C h_N N^(r+1)=C N^(-2)+Cc/N ->0.             (TSD2)
+```
+
+Constants here depend on the fixed word. The leading base leakage
+is a finite polynomial in N times exp(-c_T N^2), with c_T>0.
+The stability smallness improves as h_N N^r=c/N^2. Thus the smaller
+perturbation preserves the published topology guarantees. Changing
+the bounded base amplitude from M to m_N preserves these estimates
+uniformly. No force, prescribed pressure or nonlinear output is removed.
+
+### A classical reserve pays the complete actual histories
+
+For mean-zero periodic u define
+
+```text
+X=chi^(-1)(u)=sum_(k!=0)|uhat(k)|/|k|,
+Y=chi^1(u)=sum_(k!=0)|k||uhat(k)|,
+Z=chi^0(u)=sum_(k!=0)|uhat(k)|.
+```
+
+Use complex Euclidean coefficient norms. The full Leray projection has
+operator norm one. Absolute convolution and Cauchy--Schwarz give
+
+```text
+X'+nu Y<=Z^2<=XY.
+```
+
+This is the standard critical Fourier mechanism of
+[Lei--Lin](https://arxiv.org/abs/1203.2699); its periodic sum proof is
+the same inequality. Upper right derivatives and regularized absolute
+values handle zero coefficients. On every smooth prefix, X0<nu implies X<=X0 and
+
+```text
+R(t)=X(t)/(nu-X0)>=0,
+R'+Y<=0,
+int_0^infinity Y(t)dt<=X0/(nu-X0).                   (TSD3)
+```
+
+The final infinite-time statement uses the actual globally smooth
+solutions just constructed. At a seam keep the original denominator
+and remaining R. All generated modes and their shared phases remain
+in u; convolution bounds the full nonlinearity rather than evolving
+the original finite shells as a closed model.
+
+For TSD1, with K_V=chi^(-1)(V)<infinity,
+
+```text
+X0,N<=sqrt2 M/[sqrt(V_cell)N]+h_N K_V ->0.             (TSD4)
+```
+
+For any prescribed epsilon>0 choose N before evolving so that
+X0,N<=nu epsilon/(1+epsilon). Since both ||grad u||op,infinity and
+||curl u||infinity are at most Y, the SAME histories satisfy
+
+```text
+int_0^infinity ||grad u||op,infinity dt<=epsilon,
+int_0^infinity ||omega||infinity dt<=epsilon.          (TSD5)
+```
+
+Every same-noise additive stochastic flow therefore has
+||DX||op,||DX^(-1)||op<=exp(epsilon), for every label and finite horizon.
+This follows from its actual Jacobian ODE and TSD5. It is a complete
+original-data payment for this family, allowing all nonlinear returns.
+
+### Which proposed geometric price this excludes
+
+Any fixed positive strain toll per bare topology change fails: choose
+more observation intervals, while TSD5 can be made arbitrarily small.
+The initial energy is exactly M^2, and initially there are no contractible
+vortex structures. A topology count is therefore not the critical cost
+that a general renewal theorem must pay. Stochastic averaging can change
+vortex topology even while each random material map has small distortion.
+
+The initial datum changes with the finite word; its higher norms grow.
+This is neither one infinite reconnection history nor recurrence of the
+entire velocity. Odd-time claims concern selected structures, not the
+complete configuration. The construction does not guarantee dangerous
+running maxima above an original full-datum threshold. These solutions
+are small in a critical Fourier norm; they do not supply the missing
+payment for arbitrary data or mutually amplifying parents outside that
+regime. PGR6 and generated critical sparseness remain open. A viable
+geometric reserve must charge quantitative amplification, with compatible
+material and viscous history, rather than merely count changed shapes.
+
+```sh
+python3 -O lean/navier-stokes/labs/topology_small_deformation.py
+```
