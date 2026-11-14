@@ -487,6 +487,105 @@ def relative_direction_history():
             'scope': 'all normalization identities require nonzero vectors; actual first-window transfers are analytic'}
 
 
+def coherence_record_heat():
+    x = s.symbols('x', real=True)
+    a, n, nu = s.symbols('a n nu', positive=True)
+    r = s.symbols('r', nonnegative=True)
+    q = R(1, 8)
+
+    def trig_zero(expr, variable, label):
+        # Exact polynomial reduction modulo cos(variable)^2+sin(variable)^2=1.
+        numerator = s.together(expr).as_numer_denom()[0]
+        C, S = s.symbols('C S', real=True)
+        polynomial = s.expand(s.expand_trig(numerator)).subs(
+            {s.cos(variable): C, s.sin(variable): S})
+        zero(s.rem(polynomial, C*C+S*S-1, C), label)
+
+    U = a/n*((1-q)*s.cos(x)+r*s.cos(3*x)/24)
+    W = a/n*((1+q)*s.sin(x)+r*s.sin(3*x)/24)
+    temporal = lambda value: -nu*n*n*a*s.diff(value, a)-8*nu*n*n*r*s.diff(value, r)
+    for value in (U, W):
+        zero(temporal(value)-nu*n*n*s.diff(value, x, 2), 'exact complete heat evolution')
+    B = s.Matrix([[0, n*s.diff(U, x), 0], [0, 0, 0], [0, n*s.diff(W, x), 0]])
+    velocity = s.Matrix([U, 0, W])
+    omega = s.Matrix([n*s.diff(W, x), 0, -n*s.diff(U, x)])
+    require(B*B == s.zeros(3) and B*velocity == s.zeros(3, 1),
+            'actual nonlinear source and canonical pressure vanish throughout the history')
+    zero(omega.dot(B*omega), 'physical vortex stretching vanishes throughout the history')
+    X = (1+q)*s.cos(x)+q*r*s.cos(3*x)
+    Y = (1-q)*s.sin(x)+q*r*s.sin(3*x)
+    for value in omega-s.Matrix([a*X, 0, a*Y]):
+        zero(value, 'actual curl agrees with the two helical Fourier components')
+    m = 1+s.cos(2*x)/4
+    trig_zero(X.subs(r, 1)-m*s.cos(x), x, 'original phase is exactly uniform')
+    trig_zero(Y.subs(r, 1)-m*s.sin(x), x, 'original amplitude is positive and nonconstant')
+    phase_y = n*(X*s.diff(Y, x)-Y*s.diff(X, x))/(X*X+Y*Y)
+    trig_zero(phase_y.subs(r, 1)-n, x, 'initial global Lipschitz coherence maximum')
+    phase_t = -8*nu*n*n*r*(X*s.diff(Y, r)-Y*s.diff(X, r))/(X*X+Y*Y)
+    trig_zero(phase_t.subs(r, 1)-2*nu*n*n*s.diff(m, x)/m, x,
+              'normalization retains the amplitude-gradient drift')
+    slope_r = s.factor(s.diff(phase_y, r).subs({r: 1, x: s.pi/2}))
+    zero(slope_r+n/3, 'direction gradient grows at an original amplitude minimum')
+    rate_C2 = -8*nu*n*n*2*n*slope_r
+    zero(rate_C2-16*nu*n**4/3, 'strict global coherence-record growth')
+    trig_zero(phase_y.subs(r, 0)-n*(1-q*q)/(1+q*q+2*q*s.cos(2*x)), x,
+              'limiting elliptic polarization has its full phase gradient')
+    zero(((1+q)/(1-q))**2-R(81, 49), 'limiting global coherence maximum')
+
+    tau = s.symbols('tau', positive=True)
+    g = s.sin(tau)**2/tau
+    gp = s.diff(g, tau)
+    trig_zero(gp-s.sin(tau)*(2*tau*s.cos(tau)-s.sin(tau))/tau**2, tau,
+              'critical global half-Holder separation')
+    trig_zero(s.diff(g, tau, 2)-2*s.cos(2*tau)/tau+2*gp/tau, tau,
+              'radial curvature at the global maximum')
+    C, S = s.symbols('C S', positive=True)
+    zero((2*tau*S*C-S*S).subs(S, 2*tau*C), 'root tan(tau)=2tau gives stationarity')
+    pair_rate = 2*nu*n**3*s.sin(2*tau)*s.sin(tau)/(tau*(1-s.cos(tau)/4))
+    numerator = s.expand_trig(pair_rate)*(1-s.cos(tau)/4)
+    zero((numerator.subs({s.sin(tau): S, s.cos(tau): C})
+          -8*nu*n**3*S*C*C).subs(S, 2*tau*C),
+         'positive critical-coherence rate at an actual global maximizer')
+
+    # Any admissible noise correlation gives a PSD joint covariance.
+    # At this maximum the initial quotient depends only on separation,
+    # with a negative relative Hessian. Synchronous noise attains zero.
+    d = s.symbols('d0:3', positive=True)
+    covariance = s.Matrix(3, 3, s.symbols('c0:9', real=True))
+    relative_hessian = -s.diag(*d)
+    joint_hessian = relative_hessian.row_join(-relative_hessian).col_join(
+        (-relative_hessian).row_join(relative_hessian))
+    sigma = s.eye(3).row_join(covariance).col_join(covariance.T.row_join(s.eye(3)))
+    zero(-s.trace(sigma*joint_hessian)
+         -2*sum(d[j]*(1-covariance[j, j]) for j in range(3)),
+         'all noise correlations retain the positive physical record production')
+
+    lower = 1-2*q
+    phase_bound = n*(1+4*q)/lower
+    parameter_bound = 3*n*q/lower+n*(1+4*q)*q/lower**2
+    zero(phase_bound-2*n, 'uniform original-data direction bound')
+    zero(parameter_bound-5*n/6, 'full-history critical coherence variation budget')
+    zero(2*phase_bound*parameter_bound-10*n*n/3, 'full-history Lipschitz coherence variation budget')
+    for coefficient in (parameter_bound, 2*phase_bound*parameter_bound):
+        reserve = coefficient*r
+        zero(-temporal(reserve)-8*nu*n*n*coefficient*r, 'one carried nonnegative remaining reserve')
+    E0 = s.integrate((U*U+W*W).subs(r, 1), (x, 0, 2*s.pi))/(2*s.pi)
+    Z0 = s.integrate((omega.dot(omega)).subs(r, 1), (x, 0, 2*s.pi))/(2*s.pi)
+    zero(E0-R(293, 288)*a*a/(n*n), 'complete original kinetic energy')
+    zero(Z0-R(33, 32)*a*a, 'complete original gradient energy')
+    return {'exact_flow': 'u=(U(y,t),0,W(y,t)); a=A exp(-nu n^2 t), r=exp(-8nu n^2 t)',
+            'initial_C2': 'n^2', 'initial_C2_right_derivative': str(rate_C2),
+            'limiting_C2': '81*n^2/49', 'uniform_C2_bound': '4*n^2',
+            'initial_C1': 'n*sin(tau)^2/tau, tan(tau)=2tau in (pi/4,pi/2)',
+            'positive_C1_record_rate_lower_bound': str(pair_rate),
+            'remaining_reserves': {'C1': '5*n*r/6', 'C2': '10*n^2*r/3'},
+            'source_free': 'B^2=pressure=F=J=G=eta_created=0 at ALL times',
+            'noise_control_test': 'minimum over all marginal-preserving noise correlations of L_C(C1_quotient) equals its strictly positive time derivative at this global maximum',
+            'refuted': 'free nonincrease of the global coherence maximum from viscosity or noise coupling alone',
+            'not_refuted': 'the paid prepared reserve, a larger full-datum amplitude threshold, or PGR6 for generated stretching',
+            'certification': 'finite exact identities; global maxima, total variation and all-correlation arguments analytic'}
+
+
 if __name__ == '__main__':
     report = {'clock': clock(), 'smoothing_and_energy': smoothing_and_energy(),
               'reaction': reaction_and_absorption(), 'physical_sources': physical_sources(),
@@ -496,6 +595,7 @@ if __name__ == '__main__':
               'direction_chain_rule': direction_chain_rule(),
               'projected_transport_fixture': projected_transport_fixture(),
               'relative_direction_history': relative_direction_history(),
+              'coherence_record_heat': coherence_record_heat(),
               'certification': 'exact algebra; continuum statements analytic, not Lean-certified',
               'source_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
     print(json.dumps(report, indent=2, sort_keys=True))

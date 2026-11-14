@@ -118834,3 +118834,225 @@ the original datum. It must retain joint signs before estimating independent
 turning costs. PGR6, arbitrary-data regularity and the year-end goal remain
 open. The continuum joint laws and local-time transfers are analytic
 self-review; no new Lean declaration, axiom or independent review is claimed.
+
+### Global coherence records need a prepared-geometry allowance
+
+PGR22 changes individual pair costs but does not test their maximum.
+The following exact GLOBAL unforced heat shears make both the Lipschitz
+and critical half-Holder coherence maxima increase, without vorticity
+zeros or a threshold boundary. A finite original-data reserve pays the
+entire prepared change. This is a calibration of a proposed maximum
+principle, not a new regularity result for interacting flows.
+
+Two-point modulus estimates and coupling methods are established tools;
+see [Andrews--Clutterbuck](https://arxiv.org/abs/1204.5079) and
+[Eberle](https://arxiv.org/abs/1305.1233v4). Their scalar modulus or distance
+contraction hypotheses do not automatically apply to normalized vorticity.
+The calculation below retains that normalization and the actual NS flow.
+
+Let n be a positive integer, A>0, nu>0, and on the period-2pi torus set
+
+```text
+a(t)=A exp(-nu n^2 t),          r(t)=exp(-8nu n^2 t),
+U(y,t)=a(t)/n [(7/8)cos(ny)+(r(t)/24)cos(3ny)],
+W(y,t)=a(t)/n [(9/8)sin(ny)+(r(t)/24)sin(3ny)],
+u=(U(y,t),0,W(y,t)),            p=0.                (PGR24)
+```
+
+Both profiles solve the complete heat equation. The actual advective
+nonlinearity is zero and B=grad u has B^2=0 throughout. Hence this is
+an explicit global smooth unforced NS solution, with F=LB=0, no genuine
+vortex stretching, and J=G=eta_created=0 at ALL times. This does not follow
+merely from F vanishing initially. Its full original norms are
+
+```text
+E0=293 A^2/(288 n^2),       Z0=33 A^2/32.
+```
+
+Write omega_1+i omega_3=a(t) Z(r(t),ny), with
+
+```text
+Z(r,x)=exp(ix)+(1/8)exp(-ix)+(r/8)exp(3ix),
+Z(1,x)=[1+(1/4)cos(2x)]exp(ix).
+```
+
+For 0<=r<=1, |Z|>=3/4. Thus vorticity is nonzero at every point at
+every finite time. Its initial direction has uniform phase gradient n,
+but its magnitude is nonconstant. At a finite time its direction phase
+vartheta satisfies vartheta_y=Im(Z_y/Z); a global phase lift may wind
+n times, while its derivatives and sine-angle observations are periodic.
+
+Define, using the torus geodesic distance rho,
+
+```text
+C_p(t)=sup_(X!=Y) sin^2(angle(omega(X,t),omega(Y,t)))/rho(X,Y)^p,
+                                                    p=1 or 2.
+```
+
+Because the field depends only on y, the supremum reduces to pairs with
+matching other coordinates. In particular C_2=||vartheta_y||infinity^2:
+the integrated phase-gradient bound gives one inequality, and the limit
+of pairs approaching each point gives the reverse inequality. At t=0,
+
+```text
+C_2(0)=n^2,
+D_right C_2(0)=(16/3)nu n^4>0,
+lim_(t->infinity) C_2(t)=(81/49)n^2.                (PGR25)
+```
+
+To verify the RECORD derivative, put m(x)=1+cos(2x)/4. Normalizing the
+actual heat equation gives initially
+vartheta_t=2nu n^2 m_x/m. For z=cos(2x),
+
+```text
+(log m)_xx=-(z+1/4)/(1+z/4)^2,
+d/dz[(log m)_xx]=-(7/8-z/4)/(1+z/4)^3<0.
+```
+
+Its maximum is 4/3 at z=-1. Thus max vartheta_yt=8nu n^3/3.
+Initially vartheta_y=n at every point; uniform smooth expansion on the
+compact circle proves the stated right derivative of its squared maximum.
+At r=0, vartheta_y=n(1-q^2)/[1+q^2+2q cos(2ny)], q=1/8, giving PGR25's
+limit. Vorticity amplitude still tends to zero. A growing direction
+seminorm is not growing physical vorticity.
+
+### A critical maximum occurs away from the diagonal
+
+For p=1, at t=0 the exact maximum is
+
+```text
+C_1(0)=n sin^2(tau_*)/tau_*,
+tan(tau_*)=2tau_*,       pi/4<tau_*<pi/2.            (PGR26)
+```
+
+The derivative of g(tau)=sin^2(tau)/tau is
+sin(tau)[2tau cos(tau)-sin(tau)]/tau^2. It has exactly one zero in
+(pi/4,pi/2): tan(tau)-2tau is strictly increasing there, starts negative
+and tends to infinity. This is the global maximum. Beyond pi/2 the
+bound g<=1/tau<=2/pi is below that first maximum; before it the derivative
+changes from positive to negative only at tau_*. This also covers all
+later oscillations when n>1.
+
+Take a maximizing pair centered at the original magnitude minimum
+y0=pi/(2n), with y endpoints y0 plus/minus tau_*/(2n) and matching other
+coordinates. Differentiating the ACTUAL heat phase at that pair gives
+
+```text
+D_pair[sin^2(angle)/rho](0)
+ =8nu n^3 sin(tau_*)cos(tau_*)^2/[1-cos(tau_*)/4]>0. (PGR27)
+```
+
+The pair is a global spatial maximizer at t=0. Its positive derivative
+therefore gives a strictly positive lower right rate of C_1 itself, not
+merely an increase below a larger maximum. Material and Eulerian rates
+agree there because the quotient is stationary in both positions.
+For the fixed ORIGINAL threshold Omega=A/2, all vorticities exceed Omega
+on a common initial interval: initially the minimum is 3A/4. There is no
+vorticity zero, threshold entry, or boundary maximizer causing PGR25--27.
+
+### Choosing the noise coupling cannot make this record free
+
+Keep the actual velocity and viscosity fixed. Let a joint Brownian
+correlation C have ||C||op<=1, so its six-dimensional covariance
+
+```text
+Sigma_C=[[I,C],[C^T,I]]
+```
+
+is positive semidefinite and both one-point generators retain nu Delta.
+These are auxiliary choices of joint sampling, not forces on the fluid.
+For the actual pair quotient Q its local operator is
+
+```text
+L_C Q=partial_t Q+u(X).grad_X Q+u(Y).grad_Y Q
+                                      -nu tr(Sigma_C Hess Q).
+```
+
+At PGR26's global maximum, the gradient is zero and Hess Q is negative
+semidefinite. Therefore L_C Q>=partial_t Q>0 for EVERY such C. In fact
+the initial Q depends only on separation, so synchronous C=I gives
+sum(partial_X+partial_Y)^2 Q=0 and attains equality:
+
+```text
+inf_(||C||op<=1) L_C Q=partial_t Q>0.                (PGR28)
+```
+
+For an explicit check, the separation Hessian has two transverse
+eigenvalues -n^3 sin^2(tau_*)/tau_*^3 and radial eigenvalue
+2n^3 cos(2tau_*)/tau_*, all negative. If H is that diagonal negative
+matrix, the full pair Hessian is [[H,-H],[-H,H]], and
+-tr(Sigma_C Hess Q)=2sum_i(-H_ii)(1-C_ii)>=0.
+A contraction has C_ii<=1. This covers all correlations, not only
+independent or synchronous sampling. It is a local generator argument;
+no arbitrary auxiliary control is identified with a physical NS solution.
+
+PGR28 refutes a zero-cost noise-coupling maximum principle for this
+coherence observable. It does not refute a Bellman bound with a finite
+initial stock and running cost. The normalization's magnitude-gradient
+term already produces that cost in an actual source-free fluid.
+
+### One original stock pays the entire prepared history
+
+The same explicit flow gives a positive finite payment. Uniformly over
+0<=r<=1, triangle inequalities for Z and its derivatives yield
+
+```text
+|Z|>=3/4,  |Z_y|<=3n/2,
+|vartheta_y|<=K=2n,
+|partial_r vartheta_y|
+ <=(3n/8)/(3/4)+(3n/2)(1/8)/(3/4)^2=L=5n/6.
+```
+
+Consequently C_1 as a function of r is Lipschitz with constant L.
+Indeed differentiate sin^2(vartheta(y)-vartheta(z))/rho in r, use
+|sin(2angle)|<=1 and integrate partial_r vartheta_y along the shorter
+arc. The numerator changes by at most L rho |dr|. Also C_2 is Lipschitz
+in r with constant 2KL. Suprema preserve these common Lipschitz bounds.
+Since the PHYSICAL harmonic ratio r decreases from 1 to 0, the reserves
+
+```text
+J_1(t)=(5n/6)r(t),       J_2(t)=(10n^2/3)r(t)
+
+J_p(t)+integral_0^t [(C_p)'(s)]_+ ds<=J_p(0),
+C_2(t)<=4n^2,            for every finite t.         (PGR29)
+```
+
+are nonnegative, finite from the original datum, and pay all positive
+variation of these global coherence maxima. Lipschitz dependence on r
+justifies the derivatives almost everywhere and the integrated inequality.
+At a composition seam carry the remaining r and J_p forward; do not
+allocate their initial values again. This is an actual complete heat
+history payment, not just a formally balanced account.
+
+The same flow has ||B(t)||infinity<=5A exp(-nu n^2t)/4. Its actual
+common-noise Jacobian is I plus an integrated shear, since products of
+any two such B matrices vanish. Thus its deformation is bounded by
+1+5A/(4nu n^2) for all time. These are analytic calibrations of the
+existing stochastic continuation route, not new Lean-certified flows.
+
+### Scope of this decision
+
+The free coherence-maximum principle fails, while a finite prepared
+allowance succeeds. Both facts concern the SAME actual global history.
+A different threshold B>=5A/4 excludes this entire example: its vorticity
+never exceeds that original maximum. Likewise F=J=G=eta_created=0
+throughout, so the example does not test PGR6's generated self-stretching.
+It neither defeats a larger full-datum threshold nor the intended
+arbitrary-data renewal allowance.
+
+The scalar r clock is closed only in this invariant shear class. In an
+interacting flow, nonlinear mode creation, phase changes and denominator
+zeros must be retained before reusing a ratio or its reserve. No such
+clock is assumed for arbitrary NS. The next attack must pay NEW geometric
+records in self-stretching histories above an original threshold, not
+extend this already-paid heat family. Existing pressure-reactivation
+examples also rule out observing only angular change at the central peak;
+nonlocal parents must remain.
+
+The checker verifies complete heat evolution and curl, zero physical
+nonlinearity/stretching, phase and record coefficients, the critical
+stationarity/curvature identities, general correlation-matrix contraction,
+original norms and reserve constants. Global supremum arguments, variation
+bounds, stochastic deformation and all-correlation conclusions are analytic
+self-review, not Lean or independent certification. The arbitrary-data
+payment and both-domain global regularity remain open.
