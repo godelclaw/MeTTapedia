@@ -87,6 +87,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonLocalTempering
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget
 import Mettapedia.QuantumTheory.YangMills.WilsonRelativeCoercivity
 import Mettapedia.QuantumTheory.YangMills.WilsonPrimitiveMinimum
+import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak
 
 
 /-!
@@ -2204,3 +2205,39 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonPrimitiveMinimum.rootedSection_rootCoordinates
 #check Mettapedia.QuantumTheory.YangMills.WilsonPrimitiveMinimum.exists_full_group_minimum
 #check Mettapedia.QuantumTheory.YangMills.WilsonPrimitiveMinimum.exists_unique_global_minimum
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.reflect
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.quaternion_add_reflect
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.pairing_reflect
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.rho_reflection
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.distanceCost
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.distanceCost_nonneg
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.product_reflection
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.integral_exp_distanceCost
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.mixture_reflection
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.generated_peak_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.generated_peak_partition_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.rooted_reflection
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.rooted_distanceCost
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.distanceCost_update
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.regionalPrior
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.regionalPrior_pos
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.regionalPrior_reflection
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.regional_peak_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.regional_peak_partition_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.exists_regional_peak
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.relative_kernel_upper
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.relative_path_kernel_upper
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.next_cost_first_upper
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.next_kernel_reflection
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.chord_mass_eq_distance
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.next_kernel_regional_reflection
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.jointPeakScale
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.jointPeakScale_pos
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.current_reflection
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.current_peak_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.current_peak_partition_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.current_peak_scale_thermal
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.current_peak_partition_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.current_source_centered_entropy
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak.wilson_current_source_centered_entropy
