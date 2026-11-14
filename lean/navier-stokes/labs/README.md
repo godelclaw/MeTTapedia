@@ -114034,3 +114034,183 @@ conditional theorem is not imported into the formal dependency tree.
 ```sh
 python3 lean/navier-stokes/labs/derivative_bridge_range.py
 ```
+
+## The minimum discount at a null heat forecast
+
+[`turnover_discount_threshold.py`](turnover_discount_threshold.py) sharpens
+the earlier BPC/FHW/AEC tests of a heat-pressure reserve. There is a real
+difference between suppressing the next nonlinear return by viscosity
+alone and allowing a Bellman discount to pay from the current stock. On
+the same physical test the second price is a nonlinear turnover rate,
+smaller than the first at large Reynolds number. Its total original-data
+payment remains open. These are analytic statements with exact scalar
+and Fourier checks, not new Lean proofs or a complete reserve.
+
+### The adaptive derivative retains its own work
+
+Use the actual full smooth unforced fluid on R3, or the mean-zero fluid
+on the normalized period-2pi torus, with positive viscosity and canonical
+pressure. Retain the complete pressure-projected nonlinearity N. Write
+
+```text
+F=||u||4^4, D=D4(u), F'=G-nuD,
+H_s=exp(nu s Delta), C_lambda=int exp(-lambda s)G(H_s u)ds,
+Q_lambda=DC_lambda[N(u)],
+M_lambda=int s exp(-lambda s)G(H_s u)ds.
+```
+
+Require convergence of the displayed heat integrals and first moments;
+positive discount suffices on the smooth prefixes here. The whole-space
+packets below also permit zero discount because their input spectra stay
+away from zero. Let lambda(t) be a finite nonnegative C1 adaptive rate.
+This observer applies no force and does not change the fluid's viscosity.
+For a C1 completion Y(F,C), set J=exp(-int lambda)Y, m=Y_F and n=Y_C. The full
+physical derivative is
+
+```text
+C'=-G+lambda C+Q_lambda-lambda' M_lambda,
+exp(int lambda)J'
+ =(m-n)G-m nuD+n Q_lambda+lambda(nC-Y)-n lambda' M_lambda. (TDR1)
+```
+
+No joint homogeneity of Y is required here. Suppose Y(F,0)=F and
+Y_C(F,0)=1, so the correction retains its usual first-order cancellation.
+For example, `Y=F+C/sqrt(1+4C^2/F^2)` has these properties and
+`F/2<=Y<=3F/2`. At a **complete** null forecast, where G(H_s u)=0 for
+every heat age, G=C=M=0 and m=n=1. Therefore
+
+```text
+exp(int lambda)J'=Q_lambda-nuD-lambda F.                  (TDR2)
+```
+
+The adaptive derivative gives no hidden credit at that state. This is a
+test of the full fluid u. Applying the formula to the original generated
+remainder Z also retains `m W_parent+n DC_lambda[R]`; those terms cannot
+be omitted or declared paid by TDR2.
+
+### The sharp periodic threshold
+
+Reuse the complete BPC9 field
+
+```text
+V=(cos y+cos(y+z)/4, cos z, cos x),
+f=F(V)=5699/2048, d=D4(V)=2931/256,
+g=DG(V)[N(V)]=119/6912,
+phi(s)=5exp(-8s)/288-exp(-10s)/6912>0,
+q(z)=int exp(-zs)phi(s)ds
+    =(119z+1192)/(6912(z+8)(z+10)).
+```
+
+Even parity makes its entire heat forecast zero, including all shells.
+Both heat ages and the negative contribution are retained. For the actual
+initial datum A V(Kx), A>0 and integer K>=1, put Re=A/(nu K) and
+z=lambda/(nu K^2). Exact physical scaling gives
+
+```text
+F=A^4 f, D=A^4 K^2 d, Q_lambda=A^6 q(z)/nu,
+J'(0)<=0  iff  Re^2 q(z)<=d+fz.                         (TDR3)
+```
+
+The response q strictly decreases, while d+fz strictly increases. Above
+the zero-rate threshold there is exactly one equality root z_star. The
+checker brackets that root using rational inequalities. Since z q(z)->g,
+
+```text
+z_star/Re -> sqrt(g/f),
+lambda_star/(A K) -> sqrt(g/f),       Re->infinity.      (TDR4)
+```
+
+In contrast, requiring Q_lambda<=nuD without the discount's lambda F
+payment gives `z_raw/Re^2->g/d`, hence
+
+```text
+nu lambda_raw/A^2 -> g/d.                              (TDR5)
+```
+
+Thus the full discounted balance really reduces this activation price
+from order A^2/nu to order A K. A rate above TDR4 passes this particular
+null-state test; it has not been proved to pay the complete evolving bill.
+These are actual smooth NS initial data with local unforced evolutions,
+not a closed evolution of their finitely many initial Fourier modes.
+
+### A fixed-unit-energy whole-space calibration
+
+The earlier AEC packet construction can be made uniform over **all**
+discounts. Let chi be a nonzero real even Schwartz envelope of compact
+Fourier support, b=curl(-Delta)^(-1)V, and
+`W_R=curl[chi(x/R)b(x)]` on R3. Retain the envelope's curl correction.
+For unit heat define `Phi_R(s)=DG(H_s W_R)[H_s N(W_R)]` and I6=int chi^6.
+The complete sixth-linear multiplier gives, for fixed positive c,
+
+```text
+|R^(-3)Phi_R(s)-I6 phi(s)|
+ <= C_chi R^(-1)(1+s)exp(-cs),  s>=0,
+sup_(z>=0) (1+z)|R^(-3)Q_z(W_R)-I6 q(z)| -> 0.        (TDR6)
+```
+
+For this argument four ordinary heated input legs remain away from zero
+frequency. The other two first produce N and receive its actual output
+heat age. Both source and pressure-gradient symbols are continuous and
+Lipschitz at zero, with their genuine zero values. Compact envelope
+Fourier support leaves finitely many central resonances; the four ordinary
+legs supply the uniform exponential bound. Perturbing their heat factors
+costs at most the displayed `s/R` term. Integration uses
+`sup_z (1+z)int exp(-(z+c)s)(1+s)ds<infinity`. No bare discontinuous
+pressure multiplier or missing low output is substituted in this limit.
+This extends AEC's bounded-discount argument; uniformity is not inferred
+from pointwise convergence alone.
+
+Because `(1+z)q(z)>=g/8>0`, choose one sufficiently large finite R and
+normalize W=W_R/||W_R||2. Then W is a single unit-energy solenoidal
+Schwartz field, even under inversion, with its whole heat forecast zero.
+Its response q_W is positive at every discount, comparable to 1/(1+z),
+and `z q_W(z)->g_W=DG(W)[N(W)]>0`.
+
+For the fixed-energy concentration `u0_ell=ell^(-3/2)W(x/ell)`, write
+f_W=F(W)>0 and d_W=D4(W)>0. The exact volume and viscosity factors give
+
+```text
+F=f_W ell^(-3), D=d_W ell^(-5),
+Q_lambda=ell^(-6)q_W(lambda ell^2/nu)/nu,
+ell^(5/2)lambda_star -> sqrt(g_W/f_W),
+nu ell^3 lambda_raw -> g_W/d_W,       ell->0.           (TDR7)
+```
+
+For example, lambda=a ell^(-5/2) gives
+`ell^(11/2)J'(0)->g_W/a-a f_W`; constants on either side of the positive
+root give the two threshold directions. Positivity and the uniform lower
+bound on q_W exclude a smaller rate hidden at bounded heat age.
+At an unbounded heat age use z q_W(z)->g_W in the same necessary
+inequality; this excludes every smaller limiting coefficient as well.
+Here lambda_star and lambda_raw are the least rates passing their
+respective null-state tests; monotonicity of q_W is not assumed.
+The packet estimates, threshold limits and actual local PDE intervals
+are analytic and self-reviewed; the finite checker does not certify them.
+
+The energy-paid clock F^(2/3) has rate ell^(-2), so even the smaller
+full discount needs an additional ell^(-1/2). For this fixed shape its
+size is proportional to ||grad u0_ell||infinity. Requiring the integral
+of the unrestricted absolute gradient to be bounded would reintroduce
+an established continuation criterion. The needed new input is a payment
+restricted to actual activation histories, retaining their signed work.
+TDR7 does not supply a universal F^(5/6) repair: varying the envelope
+shape retains AEC5's obstruction to every fixed pure F^p rate with p<1.
+
+The test uses prepared full-fluid states. It neither reaches a high-stock
+original Z state nor constructs infinitely renewed amplification. Original
+norms vary with ell; full-datum rates, additional allowances and richer
+history reserves remain possible. No PPC5, PGA17 or regularity claim is
+refuted. The complete signed Gres payment and the cost of repeated renewal
+remain open; the next-return discount is a necessary calibration, not
+another completed continuation theorem.
+
+For the displayed coercive completion, a proof that J never increases,
+together with one original-data bound B on int lambda before all
+same-datum prefixes, would imply F(t)<=2Y(0)exp(B). The sharp activation
+test establishes neither requirement; Y(0) must also be fixed from the
+original datum and initial rate. The general evolution still
+contains the signed return, adaptive work and any generated-parent terms.
+
+```sh
+python3 -O lean/navier-stokes/labs/turnover_discount_threshold.py
+```
