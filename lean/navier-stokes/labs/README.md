@@ -119183,3 +119183,137 @@ solve an independent NS equation. None of those sources is dropped by
 PGR30--PGR32. The new parent power does not close the full vorticity
 scaling gap or provide the original-data K_G. Arbitrary-data regularity
 on both domains remains open.
+
+## Positive created stretching in an exactly decaying physical flow
+
+The recent material decomposition distinguishes a source-free shear from
+interacting material geometry. It does not identify new Eulerian modes
+or new physical vorticity records. The exact check below demonstrates
+this distinction on a full three-dimensional unforced NS solution, and
+an original-data allowance pays the entire auxiliary cubic history in
+the same class. No arbitrary-data payment or new regularity is claimed.
+The continuum argument is analytic; `created_gradient_energy.py` checks
+the full Fourier identities and window coefficients.
+
+### Exact fluid and a nonzero material return
+
+On the normalized period-2pi torus set
+
+```text
+U=(sin z+3cos y, 2sin x+cos z, 3sin y+2cos x),
+curl U=U,  div U=0,  Delta U=-U,
+u(t)=exp(-nu t)U,  p(t)=-|u(t)|^2/2.                 (PGR33)
+```
+
+The full projected nonlinearity vanishes. Thus every physical velocity
+mode and every physical vorticity maximum decays, at any nu>0, with
+no external forcing. Pressure is nonconstant and retained. The spatially
+integrated physical stretching is zero; pointwise stretching need not
+be zero. The original squared energy and enstrophy are both14.
+
+Let B0=grad U and T=U.grad acting componentwise on matrices. The actual
+material gradient source is
+
+```text
+F0=T B0=-B0^2-Hess p0,
+||F0||2^2=49,       calG(F0)=0.
+H=calG(T F0),
+<B0,H>=-||F0||2^2=-49.                              (PGR34)
+```
+
+The last equality uses the orthogonal projection and skew-adjoint
+solenoidal transport, not a missing pressure term. The first source is
+in the discarded range, but its next transport returns to the gradient
+range. Therefore the created observation can grow even though the
+physical Fourier support does not change.
+
+### The complete first-window expansion has positive self-stretching
+
+For one original window delta, evaluate the SAME PGR history at its
+first full window t=delta. As delta decreases to zero through original
+choices, smooth parabolic evolution gives
+
+```text
+G_delta(delta)=delta^2 K+delta^3(L0+nu L1)+O(delta^4),
+K=-H/6,
+L0=calG(T^2 F0)/24,
+L1=-(Delta H+calG(T Delta F0))/24+7H/24.             (PGR35)
+```
+
+This is an expansion in the chosen window, not a claim that a fixed
+sliding-window flow follows a finite-dimensional equation. An independent
+recurrence computes all these coefficients from the exact startup
+average M(t)=t^(-1)integral_0^t P_(r,t)B(r)dr. With b_n=(-nu)^n B0/n!,
+u_n=(-nu)^n U/n!, and m0=B0, it is
+
+```text
+(n+1)m_n=b_n+nu Delta m_(n-1)
+                   -sum_(a+b=n-1) u_a.grad m_b.
+```
+
+At t=delta this startup average is exactly the fixed-window observation.
+The recurrence retains the actual drift, heat and both integration
+endpoints. For Q(G)=-integral G:G^2, exact full Fourier pairing gives
+
+```text
+<B0,K>=49/6,              ||K||2^2=7291/1200,
+Q(K)=0,                  DQ(K)[L1]=0,
+DQ(K)[L0]=122647/691200>0,
+Q_G(delta)=122647 delta^7/691200+O(delta^8)>0.        (PGR36)
+```
+
+For each fixed positive viscosity this is a strict statement on actual
+positive-time reconstructed observations, for sufficiently small ORIGINAL
+delta, which may also satisfy GH7. It is not a numerical evaluation of
+a truncated trajectory. The checker verifies both complete recurrences
+at nu=1 and nu=2/7; the separated coefficients show why the leading
+positive cubic is independent of viscosity.
+
+This refutes the inference that positive created self-stretching alone
+is a new physical vorticity record. It does not refute PGR6: at startup,
+||G||2^2/delta is of order delta^3 and the viscous cost is of order
+nu delta^4, preceding the positive delta^7 term. Every physical amplitude
+record in PGR33 is instead attained at the initial time.
+
+### One original allowance pays the same class for all time
+
+More generally suppose a mean-zero periodic actual NS flow is its
+original heat evolution. For this explicit class, heat contraction and
+scalar-propagator L2 contraction imply, for t>=delta,
+
+```text
+sup Y_G<=4Z0,       integral_delta^infinity Y_G<=4A_E,
+integral_delta^infinity D_G<=X_heat:=Z0/nu+2X_M^*,
+Z0=||grad u0||2^2,  A_E=E0/(2nu),
+X_M^*=5A_E/(2nu delta).                               (PGR37)
+```
+
+The last bound uses G=B-calG(M), contraction of calG and its spatial
+derivatives, the already paid parent diffusion, and the known full heat
+identity integral_0^infinity||grad B||2^2<=Z0/(2nu).
+With the same fixed Sobolev constant S, interpolation and time Holder give
+
+```text
+|Q_G|<=S^(3/4)Y_G^(3/4)D_G^(3/4),
+integral_delta^infinity |Q_G|<=C_heat,
+C_heat=S^(3/4)(4Z0)^(1/2)(4A_E)^(1/4)X_heat^(3/4).
+K_G=2C_heat is an original PGR6 allowance for this class. (PGR38)
+```
+
+Indeed first spend the known supremum on Y_G^(1/2), then use Holder
+on Y_G^(1/4)D_G^(3/4). The remaining reserve
+C_heat-integral_delta^T |Q_G| is nonnegative on every prefix and is
+carried forward without replenishment at seams. No future supremum
+is assumed: PGR37 follows from the explicit physical heat evolution.
+This pays more than the signed PGR6 excess, and remains valid for
+arbitrarily large finite amplitude in the stated class.
+
+The earlier source-free shear calibration had F=G=0. PGR33 instead has
+a nonzero material source, nonzero G and positive auxiliary self-reaction,
+with a separate full original payment. Thus merely excluding source-free
+shears does not isolate dangerous renewal. The main unpaid test must
+require new PHYSICAL running vorticity maxima above one original
+threshold as well as the generated-history observation. PGR38 cannot
+be used for arbitrary interacting flows: their physical gradient does
+not have the heat bounds in PGR37. The arbitrary-data estimate and
+global regularity on R3 and T3 remain open.

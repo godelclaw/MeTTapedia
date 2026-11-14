@@ -649,6 +649,88 @@ def inherited_critical_sparseness():
             'scope': 'inherited part only; no generated self-stretching payment or whole power-gap closure'}
 
 
+def beltrami_created_history():
+    """Retain the full physical heat flow and the projected material history.
+
+    The small-window expansion and the all-time allowance are analytic.
+    Positive auxiliary stretching is not a new physical amplitude record.
+    """
+    plus = lambda *ms: [[f.add(*(m[i][j] for m in ms)) for j in range(3)] for i in range(3)]
+    scale = lambda c, m: [[f.scale(c, x) for x in row] for row in m]
+    pair = lambda a, b: am.pairing([x for row in a for x in row], [x for row in b for x in row])
+    project = lambda m: solenoidal_gradient(m)[1]
+    lap = lambda m: [[f.lap(x) for x in row] for row in m]
+    cubic = lambda a: -pair(a, f.matmul(a, a))
+    variation = lambda a, b: (-pair(b, f.matmul(a, a))
+                             -pair(a, plus(f.matmul(a, b), f.matmul(b, a))))
+    sx, sy, sz = [og.vd.sine(k) for k in [(1, 0, 0), (0, 1, 0), (0, 0, 1)]]
+    cx, cy, cz = [og.cosine(k) for k in [(1, 0, 0), (0, 1, 0), (0, 0, 1)]]
+    u = [f.add(sz, f.scale(3, cy)), f.add(f.scale(2, sx), cz),
+         f.add(f.scale(3, sy), f.scale(2, cx))]
+    wh.same_vectors(f.curl(u), u, 'ABC datum is a genuine Beltrami eigenfield')
+    wh.same_vectors(hr.nonlinear(u), [{}, {}, {}], 'full Leray nonlinearity vanishes')
+    B = f.jac(u)
+    p = f.scale(-Q(1)/2, f.dot(u, u))
+    adv = lambda m: [[f.adv(u, x) for x in row] for row in m]
+    F = adv(B)
+    f.equal(f.lap(p), f.scale(-1, f.trace(f.matmul(B, B))), 'complete physical pressure')
+    f.same_matrices(F, scale(-1, plus(f.matmul(B, B), f.hess(p))),
+                    'nonzero material source retained on the exact heat evolution')
+    f.same_matrices(project(F), [[{} for _ in range(3)] for _ in range(3)],
+                    'first projected material source vanishes')
+    require(am.pairing(u, u) == pair(B, B) == Q(14), 'complete original energy and enstrophy')
+    require(pair(F, F) == Q(49), 'material source is not zero')
+    require(cubic(B) == f.ZERO, 'physical integrated stretching is zero')
+
+    H = project(adv(F))
+    K = scale(-Q(1)/6, H)
+    EulerL = scale(Q(1)/24, project(adv(adv(F))))
+    heatL = plus(scale(-Q(1)/24, plus(lap(H), project(adv(lap(F))))),
+                 scale(Q(7)/24, H))
+    require(pair(B, H) == -pair(F, F), 'skew-adjoint transport returns from the discarded range')
+    require(pair(B, K) == Q(49)/6 and pair(K, K) == Q(7291)/1200,
+            'the first nonzero created gradient has a strictly positive original norm')
+    require(cubic(K) == f.ZERO, 'sixth window coefficient cancels')
+    require(variation(K, heatL) == f.ZERO, 'viscous contribution at seventh order cancels')
+    require(variation(K, EulerL) == Q(122647)/691200,
+            'positive seventh-order created self-stretching')
+    rows = []
+    for nu in (Q(1), Q(2)/7):
+        b = [scale((-nu)**n/Q(s.factorial(n)), B) for n in range(4)]
+        uc = [wh.scalev((-nu)**n/Q(s.factorial(n)), u) for n in range(4)]
+        m = [B]
+        for n in range(1, 4):
+            source = [[[f.adv(uc[a], x) for x in row] for row in m[n-1-a]] for a in range(n)]
+            m.append(scale(Q(1)/(n+1), plus(b[n], scale(nu, lap(m[n-1])),
+                                           scale(-1, plus(*source)))))
+        g = [project(plus(b[n], scale(-1, m[n]))) for n in range(1, 4)]
+        f.same_matrices(g[0], [[{} for _ in range(3)] for _ in range(3)], 'first window coefficient')
+        f.same_matrices(g[1], K, 'independent complete window recurrence at second order')
+        f.same_matrices(g[2], plus(EulerL, scale(nu, heatL)),
+                        'independent complete window recurrence at third order')
+        rows.append({'nu': str(nu), 'Q_G_seventh_coefficient': str(variation(K, g[2]))})
+
+    # This is an all-time allowance for the SAME exact heat NS class, from
+    # its known physical heat dissipation and the existing parent payment.
+    S, Z0, AE, XM, nu = s.symbols('S Z0 A_E X_M nu', positive=True)
+    X = Z0/nu+2*XM
+    C = S**R(3, 4)*(4*Z0)**R(1, 2)*(4*AE)**R(1, 4)*X**R(3, 4)
+    zero(R(3, 4)-R(1, 2)-R(1, 4), 'spend a known pointwise enstrophy cap before time Holder')
+    zero(R(1, 4)+R(3, 4)-1, 'both remaining time factors use original finite integrals')
+    return {'physical_flow': 'u(t)=exp(-nu*t)*(sin z+3 cos y, 2 sin x+cos z, 3 sin y+2 cos x)',
+            'exact_physical_E0_Z0': '14', 'physical_integrated_stretching': 'zero at ALL times',
+            'material_source_squared': '49 at t=0',
+            'first_window': 'G_delta(delta)=delta^2*K+delta^3*(EulerL+nu*heatL)+O(delta^4)',
+            'created_leading_squared': '7291/1200',
+            'created_self_stretching': 'Q_G(delta)=122647*delta^7/691200+O(delta^8)>0 for small ORIGINAL delta',
+            'positive_viscosity_checks': rows,
+            'all_time_abs_cubic_allowance': str(C), 'PGR6_allowance': 'K_G=2*C_heat for this exact heat NS class',
+            'remaining_reserve': 'C_heat-integral_delta^T |Q_G| >= 0, with no reset at seams',
+            'refuted': 'a positive created-gradient self-reaction necessarily represents a new physical vorticity record',
+            'not_refuted': 'PGR6 or a finite original allowance; every physical amplitude maximum here decays',
+            'OPEN': 'new physical records and complete coupled renewal outside the paid heat class'}
+
+
 if __name__ == '__main__':
     report = {'clock': clock(), 'smoothing_and_energy': smoothing_and_energy(),
               'reaction': reaction_and_absorption(), 'physical_sources': physical_sources(),
@@ -660,6 +742,7 @@ if __name__ == '__main__':
               'relative_direction_history': relative_direction_history(),
               'coherence_record_heat': coherence_record_heat(),
               'inherited_critical_sparseness': inherited_critical_sparseness(),
+              'beltrami_created_history': beltrami_created_history(),
               'certification': 'exact algebra; continuum statements analytic, not Lean-certified',
               'source_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
     print(json.dumps(report, indent=2, sort_keys=True))
