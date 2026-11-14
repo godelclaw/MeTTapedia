@@ -120227,3 +120227,147 @@ framework or continuation consumer is introduced.
 ```sh
 python3 -O lean/navier-stokes/labs/closed_vortex_line_history.py
 ```
+
+## An endpoint bound for inherited parents at critical peaks
+
+[`inherited_endpoint_sparseness.py`](inherited_endpoint_sparseness.py)
+checks the constants in a weak-L6 improvement of CJ5. It holds for the
+same actual coupled histories at every amplitude, without assuming that
+the parents decay autonomously. Its named consumer is PGR30--PGR32's
+joint bad-volume estimate for one physical sparse line. It improves
+only the inherited part; generated critical sparseness and PGR6 remain
+open. The operator, continuum and PDE arguments here are analytic
+self-review, not new Lean certification or independent review.
+
+### Split recent and older ages before taking the time norm
+
+Keep the fixed original delta and actual B=grad u, M and P_(s,t) of
+CJ1. Set A_E=E0/(2nu). The same unforced energy identity gives
+
+```text
+int_(t-delta)^t ||B(s)||2^2 ds<=A_E
+```
+
+before every same-datum smooth prefix. No additional energy allowance
+is issued when the windows overlap. Use a fixed domain/dimension
+constant C_D for the actual tensor smoothing estimate
+
+```text
+||P_(s,t)f||infinity<=C_D[nu(t-s)]^(-3/4)||f||2.     (IEP1)
+```
+
+On R3 this is the usual homogeneous Nash bound. On the torus the
+input is componentwise mean zero; the propagator preserves that mean.
+The constant includes the finite tensor-component factor. No zero-mean
+claim is made about the nonnegative scalar |B|. The Nash/adjoint proof
+is already given in CJ4. For stronger whole-space concentration
+comparison see [Hess-Childs--Raquepas--Rowan](https://arxiv.org/html/2503.16723v1).
+A decaying estimate for nonzero constant torus input is not used.
+
+At one fixed t split M into ages 0<tau<a and a<=tau<=delta. For a<delta,
+L2 contraction, IEP1 and Cauchy--Schwarz give
+
+```text
+||M_recent||2^2<=a A_E/delta^2,
+||M_older||infinity
+ <=sqrt2 C_D nu^(-3/4) sqrt(A_E) a^(-1/4)/delta.     (IEP2)
+```
+
+The second line uses int_a^infinity tau^(-3/2)dtau=2/sqrt(a).
+For a level ell>0 choose
+
+```text
+a=[2sqrt2 C_D nu^(-3/4)sqrt(A_E)/(delta ell)]^4.
+```
+
+Then the older part is at most ell/2 and Chebyshev on the recent
+part gives
+
+```text
+mu{|M(t)|>ell}<=256 C_D^4 nu^(-3)delta^(-6)A_E^3 ell^(-6),
+sup_(t>=delta)||M(t)||_(6,infinity)
+ <=K_M:=2^(5/6) C_D^(2/3)sqrt(E0)/(nu delta).         (IEP3)
+```
+
+If a>=delta, take all ages as recent and no older part. The L2
+estimate then has delta in place of a, so the same displayed bound
+still holds. If E0=0, uniqueness gives zero gradients and the assertion
+is immediate. The weak norm convention is
+sup_(ell>0) ell mu{|f|>ell}^(1/6).
+
+Taking an L6 norm inside the original time integral would leave the
+nonintegrable squared kernel tau^(-1). The age split instead proves
+a WEAK endpoint. No strong-L6 assertion is inferred from that step.
+
+### Project the same inherited field and retain physical volume
+
+Let C4,C8 be fixed strong L4 and L8 operator bounds of the same
+solenoidal gradient projection calG in PGR1. Its weak-L6 bound can be
+obtained directly, without changing the reconstruction. If
+||f||_(6,infinity)<=K, split f at |f|=ell. Layer-cake gives
+
+```text
+||f_high||4^4<=3K^6 ell^(-2),
+||f_low||8^8<=4K^6 ell^2,
+mu{|calG f|>2ell}<=(3C4^4+4C8^8)K^6 ell^(-6).
+```
+
+Thus with C_6w=2(3C4^4+4C8^8)^(1/6), the ACTUAL inherited curl obeys
+
+```text
+zeta=curl a, grad a=calG M,
+sup ||zeta||_(6,infinity)<=K_zeta:=sqrt2 C_6w K_M.   (IEP4)
+```
+
+This uses |curl a|<=sqrt2|grad a|_F. On a physical periodic cell of
+volume V_D, if the norms used normalized Haar measure, put
+K_phys=V_D^(1/6)K_zeta. On R3 put V_D=1. At the SAME physical critical
+radius rho=c sqrt(nu/Omega), with rho below the torus injectivity
+radius, the parent bad-volume fraction is now
+
+```text
+|{|zeta|>eps Omega} intersect B_rho|/|B_rho|
+ <=K_phys^6/[v3 eps^6 c^3 nu^(3/2) Omega^(9/2)],
+v3=4pi/3.                                          (IEP5)
+```
+
+The old strong-L3 estimate remains valid; this is an additional
+all-prefix estimate with its own explicit original constant.
+
+### The same sparse-line consumer and the remaining generated input
+
+Reuse lambda=32/65, eps=16/65 and q=9/10. One sufficient ORIGINAL
+parent threshold is
+
+```text
+B_parent,6=[2K_phys^6/(v3 eps^6 c^3 nu^(3/2)q^3)]^(2/9). (IEP6)
+```
+
+At Omega>=B_parent,6, IEP5 is at most q^3/2. If the generated signed
+bad set {sigma eta_j>(lambda-eps)Omega} ALSO occupies at most q^3/2
+of that SAME ball, union the two sets first. PGR31--PGR32 then gives
+one diameter on that radius with fraction at most q. This supplies
+the same physical sparse-line observation as before, provided its
+holomorphic extension has the existing compatible complex bound.
+Separate choices of line or analytic extension still do not compose.
+The original threshold must also include the initial-window and torus
+radius requirements. No unknown future maximum enters its constants.
+
+The Omega^(-9/2) power concerns ONLY zeta at fixed original data and
+window. Under whole-space NS scaling with delta_lambda=delta/lambda^2,
+K_M scales as lambda^(3/2), exactly like a gradient weak-L6 norm.
+IEP5's critical volume fraction is scale invariant. There is no new
+power gain for the complete vorticity or the unpaid eta source.
+
+The proof uses incompressible passive smoothing and kinetic energy;
+it also applies when an energy-preserving averaged equation supplies
+those inputs. It cannot distinguish that equation as a standalone
+regularity mechanism. The exact unforced NS source must still control
+eta's evolving geometry, generated parents and signed self-stretching.
+This finishes an inherited-parent refinement; further work must address
+that generated input rather than keep optimizing this already paid part.
+Arbitrary-data original K on R3/T3 and PGR6 remain open.
+
+```sh
+python3 -O lean/navier-stokes/labs/inherited_endpoint_sparseness.py
+```
