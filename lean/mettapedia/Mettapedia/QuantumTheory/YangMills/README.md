@@ -4048,6 +4048,21 @@ Constants precede volume and all fields. This removes a kernel chart
 restriction; it does not bound the generated prior or normalized collar,
 price connected activities, or establish a Hessian/iteration theorem.
 
+[WilsonRelativeCoercivity.lean](WilsonRelativeCoercivity.lean) proves a
+whole-group relative fluctuation barrier around nearby rooted centers.
+For `beta>=0`, `alpha>=4` and every retained field, a center within `2^-17`
+of its canonical lift gives relative primitive cost at least
+`beta*2^-21*sum chord^2`, uniformly before volume and all rooted group
+fluctuations. The normalized kernel includes zero relative path means.
+For retained plaquette chords at most `p/sqrt(beta)`, center displacement
+at most `C*p/sqrt(beta)`, `p,C>=0`, `4<=alpha<=8` and
+`beta>=max(1,[2^115*(1+C)*p]^2)`, the actual cost minus its genuine first
+response is at least `beta*2^-22*sum chord^2`. Group-cost stationarity
+therefore certifies a global minimum over rooted fields. Its existence
+is a separate premise; stationarity of a Haar-coordinate Hamiltonian
+cannot be substituted. The generated prior, normalized collar ratio and
+signed reserve remain open.
+
 [WilsonWindingLocality.lean](WilsonWindingLocality.lean) needs physical
 plaquette regularity only in a halo of the changed roots. The complete
 source force is bounded by

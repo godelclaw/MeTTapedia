@@ -1322,6 +1322,13 @@ At the fixed kernel width, an explicit threshold makes the value debit
 small relative to the current Wilson cost. The generated-prior/collar
 partition comparison and signed reserve remain open.
 
+The [relative coercivity theorem](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonRelativeCoercivity.lean)
+gives a volume-independent whole-group fluctuation barrier near a canonical
+rooted lift. At thermally small curved centers it retains the actual first
+response; an explicit group-cost stationarity premise yields a global
+rooted minimum. It does not identify a Haar-coordinate minimum with that
+center or pay the actual generated-prior/collar partition ratio.
+
 ## Status discipline
 
 - “Proved” means a theorem about the stated object was checked in the relevant
