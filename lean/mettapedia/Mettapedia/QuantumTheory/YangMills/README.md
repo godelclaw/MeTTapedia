@@ -3869,9 +3869,23 @@ counting reserve 3*beta*centerGap/4 and weighted reserve beta*centerGap/4.
 Both sourceRate and frozenSpatialRate are unchanged. Its exact chart
 partition is positive and its tilted law is a probability measure. Here
 j labels the reference inserted into a primitive prior; it does not make
-that prior the generated density W_j. Normalized source entropy and the
-classical minimum shift, bad-region interfaces and the full-Haar score
-variance remain separate obligations.
+that prior the generated density W_j. The actual sourced center lies in
+the half-chart above sourceCenterThreshold(p), and selected second moments
+and the compact-boundary score have constants at the frozen spatial rate.
+
+[WilsonConditionalWindingEntropy.lean](WilsonConditionalWindingEntropy.lean)
+proves the complete source's signed mean bias and centered normalized
+entropy. Finite positive cutoffs are estimated under one fixed, fully
+sourced chart law; Fatou proves integrability and preserves common L1
+Taylor bounds. The integrated cubic remainder pays the fifth connector
+moment. Constants precede p, beta, volume, reference index, background
+and independent source/test sets. Above the explicit p-dependent
+threshold, `abs(log Z_t-log Z_0-[m_0-m_t]) <= t*Cvalue*card(T)` throughout
+the unchanged source interval. The exact minimum shift is retained.
+WeightedMeanResponse supplies a shared bilinear argument for this mean,
+the older short-reference mean and the quadratic mean. Matching the
+minimum interaction, arbitrary generated-prior preservation, connected
+bad-region interfaces and the full-Haar signed reserve remain open.
 
 [WilsonGeneratedSourceEntry.lean](WilsonGeneratedSourceEntry.lean) pays
 source entry under the FULL first generated marginal of the actual Wilson
