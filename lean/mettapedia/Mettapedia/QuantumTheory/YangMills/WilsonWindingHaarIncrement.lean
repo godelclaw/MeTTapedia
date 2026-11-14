@@ -536,9 +536,21 @@ lemma integerChord_baseline_bound (n : ℕ) (U : Field (doubleIndex n)) {θ : �
   rw [field_zero,integerBased,WilsonKineticCompletion.conjugate_chord,(SU2WilsonAveragedKernel.frame _ _).norm_map]
   exact hU _
 
-lemma pair_force_bound (n j : ℕ) (U : Field (doubleIndex n)) {θ : ℝ} (hθ : 0≤θ)
-    (hV : ∀ p : Plaquette 4 (doubleIndex n),‖quaternion (holonomy (fun i => U (linkAt p i)))-1‖≤θ)
-    (p : Plaquette 4 (doubleIndex n)) (k l : Offset) (C : Tangent n) :
+def chordSize {n : ℕ} (U : Field n) (p : Plaquette 4 n) : ℝ :=
+  ‖quaternion (holonomy (fun i=>U (linkAt p i)))-1‖
+
+lemma integerChord_norm_zero (n : ℕ) (U : Field (doubleIndex n))
+    (p : Plaquette 4 (doubleIndex n)) (k : Offset) :
+    ‖WilsonKineticCompletion.chord (integerBased (field n U 0) p k)‖=
+      chordSize U (p.1+residue (doubleIndex n) k,p.2) := by
+  rw [field_zero,integerBased,WilsonKineticCompletion.conjugate_chord,
+    (SU2WilsonAveragedKernel.frame _ _).norm_map]
+  rfl
+
+lemma pair_force_of_chords (n j : ℕ) (U : Field (doubleIndex n)) {θ : ℝ} (hθ : 0≤θ)
+    (p : Plaquette 4 (doubleIndex n)) (k l : Offset)
+    (hk : chordSize U (p.1+residue (doubleIndex n) k,p.2)≤θ)
+    (hl : chordSize U (p.1+residue (doubleIndex n) l,p.2)≤θ) (C : Tangent n) :
     |fderiv ℝ (fun X : Tangent n => pair n j U p k l X) 0 C|≤
       3*θ*pairMajorant j p.2.1.1 p.2.1.2 k l 1*‖C‖ := by
   let f := fun X : Tangent n => WilsonKineticCompletion.chord (integerBased (field n U X) p k)
@@ -549,8 +561,10 @@ lemma pair_force_bound (n j : ℕ) (U : Field (doubleIndex n)) {θ : ℝ} (hθ :
   have hb : 0≤b := by dsimp [b];positivity
   have hf := (integerChord_smooth n U p k).differentiable (by simp)
   have hg := (integerChord_smooth n U p l).differentiable (by simp)
-  have hf0 : ‖f 0‖≤θ := integerChord_baseline_bound n U hV p k
-  have hg0 : ‖g 0‖≤θ := integerChord_baseline_bound n U hV p l
+  have hf0 : ‖f 0‖≤θ := by
+    simpa only [f,integerChord_norm_zero] using hk
+  have hg0 : ‖g 0‖≤θ := by
+    simpa only [g,integerChord_norm_zero] using hl
   have hdf : ‖fderiv ℝ f 0 C‖≤(6*a)*‖C‖ := by
     have hh := integerChord_response_zero n U p k 1
     simp only [norm_iteratedFDeriv_one,pow_one] at hh
@@ -588,9 +602,10 @@ lemma pair_force_bound (n j : ℕ) (U : Field (doubleIndex n)) {θ : ℝ} (hθ :
     (norm_nonneg (factorCoefficient j p.2.1.1 p.2.1.2 l)))
     (mul_nonneg (add_nonneg ha hb) (norm_nonneg C))]
 
-lemma pair_force_local (n j : ℕ) (U : Field (doubleIndex n)) {θ : ℝ} (hθ : 0≤θ)
-    (hV : ∀ p : Plaquette 4 (doubleIndex n),‖quaternion (holonomy (fun i => U (linkAt p i)))-1‖≤θ)
-    (p : Plaquette 4 (doubleIndex n)) (k l : Offset) (C : Tangent n) :
+lemma pair_force_of_chords_local (n j : ℕ) (U : Field (doubleIndex n)) {θ : ℝ} (hθ : 0≤θ)
+    (p : Plaquette 4 (doubleIndex n)) (k l : Offset)
+    (hk : chordSize U (p.1+residue (doubleIndex n) k,p.2)≤θ)
+    (hl : chordSize U (p.1+residue (doubleIndex n) l,p.2)≤θ) (C : Tangent n) :
     |fderiv ℝ (fun X : Tangent n => pair n j U p k l X) 0 C|≤
       3*θ*pairMajorant j p.2.1.1 p.2.1.2 k l 1*(∑ i∈WilsonConditionalWinding.pairRootSupport n p k l,‖C i‖) := by
   let P := WilsonConditionalThird.projectSupport n (WilsonConditionalWinding.pairRootSupport n p k l)
@@ -609,16 +624,32 @@ lemma pair_force_local (n j : ℕ) (U : Field (doubleIndex n)) {θ : ℝ} (hθ :
       Matrix.cons_val_zero,P.map_zero] using h
   change |fderiv ℝ F 0 C|≤_
   rw [hd]
-  exact (pair_force_bound n j U hθ hV p k l (P C)).trans
+  exact (pair_force_of_chords n j U hθ p k l hk hl (P C)).trans
     (mul_le_mul_of_nonneg_left (WilsonConditionalThird.projectSupport_norm n (WilsonConditionalWinding.pairRootSupport n p k l) C)
       (by positivity [pairMajorant_nonneg j p.2.1.1 p.2.1.2 k l 1]))
 
+lemma pair_force_bound (n j : ℕ) (U : Field (doubleIndex n)) {θ : ℝ} (hθ : 0≤θ)
+    (hV : ∀ p : Plaquette 4 (doubleIndex n),‖quaternion (holonomy (fun i => U (linkAt p i)))-1‖≤θ)
+    (p : Plaquette 4 (doubleIndex n)) (k l : Offset) (C : Tangent n) :
+    |fderiv ℝ (fun X : Tangent n => pair n j U p k l X) 0 C|≤
+      3*θ*pairMajorant j p.2.1.1 p.2.1.2 k l 1*‖C‖ := by
+  exact pair_force_of_chords n j U hθ p k l (hV _) (hV _) C
+
+lemma pair_force_local (n j : ℕ) (U : Field (doubleIndex n)) {θ : ℝ} (hθ : 0≤θ)
+    (hV : ∀ p : Plaquette 4 (doubleIndex n),‖quaternion (holonomy (fun i => U (linkAt p i)))-1‖≤θ)
+    (p : Plaquette 4 (doubleIndex n)) (k l : Offset) (C : Tangent n) :
+    |fderiv ℝ (fun X : Tangent n => pair n j U p k l X) 0 C|≤
+      3*θ*pairMajorant j p.2.1.1 p.2.1.2 k l 1*(∑ i∈WilsonConditionalWinding.pairRootSupport n p k l,‖C i‖) := by
+  exact pair_force_of_chords_local n j U hθ p k l (hV _) (hV _) C
 
 
 
-lemma selected_force_bound (n : ℕ) (U : Field (doubleIndex n)) {θ : ℝ} (hθ : 0≤θ)
-    (hU : ∀p : Plaquette 4 (doubleIndex n),‖quaternion (holonomy (fun i=>U (linkAt p i)))-1‖≤θ)
-    (T : Finset (Plaquette 4 (doubleIndex n))) (A : SU2WilsonAveragedRooted.Tangent n) :
+
+lemma selected_force_supported (n : ℕ) (U : Field (doubleIndex n)) {θ : ℝ} (hθ : 0≤θ)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (S : Finset (RootIndex n))
+    (A : SU2WilsonAveragedRooted.Tangent n) (hA : ∀i∉S,A i=0)
+    (hU : ∀p : Plaquette 4 (doubleIndex n),
+      (∃i∈S,∃e∈support p,i∈rootSupport n e)→chordSize U p≤θ) :
     |fderiv ℝ (selected n U T) 0 A|≤18*θ*(∑i,‖A i‖) := by
   let c : ℝ→Field (doubleIndex n):=fun t=>field n U (t • A)
   let a : Link 4 (doubleIndex n)→ℝ:=fun e=>3*‖rootCoordinateL n e A‖
@@ -635,9 +666,6 @@ lemma selected_force_bound (n : ℕ) (U : Field (doubleIndex n)) {θ : ℝ} (hθ
   have hb (p : Plaquette 4 (doubleIndex n)) :
       |fderiv ℝ (fun X : SU2WilsonAveragedRooted.Tangent n=>potential (holonomy (fun i=>field n U X (linkAt p i)))) 0 A|≤
         θ*(∑i : Fin 4,a (linkAt p i)) := by
-    have hj:=SU2WilsonAveragedSmallFieldHessian.relativeUnitCurveJet_holonomy c c a hjet p
-    have hh:=WilsonConditionalCenter.potential_first_bound hj.left
-      (by simpa only [c,zero_smul,field_zero] using hU p)
     have hF : DifferentiableAt ℝ (fun X : SU2WilsonAveragedRooted.Tangent n=>
       potential (holonomy (fun i=>field n U X (linkAt p i)))) 0 :=
       (((WilsonKineticResponse.contDiff_potential_rotation U p).comp (lift n).contDiff).differentiable (by simp)).differentiableAt
@@ -650,8 +678,31 @@ lemma selected_force_bound (n : ℕ) (U : Field (doubleIndex n)) {θ : ℝ} (hθ
       simpa only [zero_smul] using hF.hasFDerivAt
     have hd:=hF'.comp_hasDerivAt (0:ℝ) hr
     change HasDerivAt (fun t=>potential (holonomy (fun i=>c t (linkAt p i)))) _ 0 at hd
-    rw [hd.deriv] at hh
-    exact hh
+    by_cases hp : ∃i∈S,∃e∈support p,i∈rootSupport n e
+    · have hj:=SU2WilsonAveragedSmallFieldHessian.relativeUnitCurveJet_holonomy c c a hjet p
+      have hh:=WilsonConditionalCenter.potential_first_bound hj.left
+        (by simpa only [c,zero_smul,field_zero,chordSize] using hU p hp)
+      rw [hd.deriv] at hh
+      exact hh
+    · have he (t : ℝ) (e : Link 4 (doubleIndex n)) (he : e∈support p) : c t e=U e := by
+        dsimp only [c]
+        calc
+          _=field n U 0 e := by
+            apply field_depends
+            intro i hi
+            have hn : i∉S := fun hS=>hp ⟨i,hS,e,he,hi⟩
+            simp only [Pi.smul_apply,hA i hn,smul_zero,Pi.zero_apply]
+          _=U e := congrFun (field_zero n U) e
+      have heq : (fun t : ℝ=>potential (holonomy (fun i=>c t (linkAt p i))))=
+          (fun _ : ℝ=>potential (holonomy (fun i=>U (linkAt p i)))) := by
+        funext t
+        congr 2
+        funext i
+        exact he t _ (mem_image.mpr ⟨i,mem_univ _,rfl⟩)
+      have hh:=hd.deriv
+      rw [heq,deriv_const] at hh
+      rw [←hh,abs_zero]
+      positivity
   unfold selected
   have hc (p : Plaquette 4 (doubleIndex n)) : DifferentiableAt ℝ
       (fun X : SU2WilsonAveragedRooted.Tangent n=>potential (holonomy (fun i=>field n U X (linkAt p i)))) 0 :=
@@ -667,6 +718,13 @@ lemma selected_force_bound (n : ℕ) (U : Field (doubleIndex n)) {θ : ℝ} (hθ
   change θ*(6*(3*(∑e : Link 4 (doubleIndex n),‖rootVectorL n A e‖)))=_
   rw [WilsonCurrentForces.rootVectorL_l1]
   ring
+
+lemma selected_force_bound (n : ℕ) (U : Field (doubleIndex n)) {θ : ℝ} (hθ : 0≤θ)
+    (hU : ∀p : Plaquette 4 (doubleIndex n),‖quaternion (holonomy (fun i=>U (linkAt p i)))-1‖≤θ)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (A : SU2WilsonAveragedRooted.Tangent n) :
+    |fderiv ℝ (selected n U T) 0 A|≤18*θ*(∑i,‖A i‖) := by
+  exact selected_force_supported n U hθ T univ A
+    (fun i hi=>False.elim (hi (Finset.mem_univ i))) (fun p _=>hU p)
 
 /-- Physical regularity of the base field controls the complete source force. -/
 lemma energy_force_bound (n j : ℕ) (U : Field (doubleIndex n)) {θ : ℝ} (hθ : 0≤θ)
@@ -713,7 +771,7 @@ lemma energy_force_bound (n j : ℕ) (U : Field (doubleIndex n)) {θ : ℝ} (hθ
 
 
 
-private def cutoff (n j : ℕ) (K : Finset Offset) (U : Field (doubleIndex n))
+def cutoff (n j : ℕ) (K : Finset Offset) (U : Field (doubleIndex n))
     (T : Finset (Plaquette 4 (doubleIndex n))) (A : SU2WilsonAveragedRooted.Tangent n) : ℝ :=
   wilsonReserve*selected n U T A+∑p∈T,∑k∈K,∑h∈K,pair n j U p k h A
 
@@ -828,12 +886,21 @@ private lemma cutoff_hessian_ray (n j : ℕ) (K : Finset Offset) (U : Field (dou
   rw [←hshift,←he,hG,heval]
   exact cutoff_hessian_bound n j K (field n U (t • A)) T A
 
-/-- A full-group Taylor comparison retains the regular-background force. -/
-lemma energy_increment (n j : ℕ) (U : Field (doubleIndex n)) {θ : ℝ} (hθ : 0≤θ)
-    (hU : ∀p : Plaquette 4 (doubleIndex n),‖quaternion (holonomy (fun i=>U (linkAt p i)))-1‖≤θ)
-    (T : Finset (Plaquette 4 (doubleIndex n))) (A : SU2WilsonAveragedRooted.Tangent n) :
+/-- First response of the finite complete-source approximation. -/
+lemma cutoff_fderiv (n j : ℕ) (K : Finset Offset) (U : Field (doubleIndex n))
+    (T : Finset (Plaquette 4 (doubleIndex n))) (A : Tangent n) :
+    fderiv ℝ (cutoff n j K U T) 0 A=
+      wilsonReserve*fderiv ℝ (selected n U T) 0 A+
+        ∑p∈T,∑k∈K,∑h∈K,fderiv ℝ (pair n j U p k h) 0 A := by
+  have hd:=congrArg (fun L : (Tangent n) [×1]→L[ℝ] ℝ=>L ![A]) (cutoff_response n j K U T 1)
+  simpa only [_root_.add_apply,_root_.smul_apply,_root_.sum_apply,smul_eq_mul,
+    iteratedFDeriv_one_apply,Matrix.cons_val_zero] using hd
+
+lemma energy_increment_of_cutoff_force (n j : ℕ) (U : Field (doubleIndex n))
+    (T : Finset (Plaquette 4 (doubleIndex n))) (A : SU2WilsonAveragedRooted.Tangent n)
+    (B : ℝ) (hB : ∀K : Finset Offset,|fderiv ℝ (cutoff n j K U T) 0 A|≤B) :
     |integerEnergy j T (field n U A)-integerEnergy j T U|≤
-      WilsonConditionalReference.referenceForceBudget*θ*(∑i,‖A i‖)+
+      B+
         (WilsonConditionalReference.referenceHessianBudget/2)*mass A := by
   have ht (B : SU2WilsonAveragedRooted.Tangent n) :
       Tendsto (fun K : Finset Offset=>cutoff n j K U T B) atTop (𝓝 (energy n j U T B)) := by
@@ -849,13 +916,13 @@ lemma energy_increment (n j : ℕ) (U : Field (doubleIndex n)) {θ : ℝ} (hθ :
     simpa only [Function.comp_def,Finset.sum_product] using hh
   have hlim := ((ht A).sub (ht 0)).abs
   have he : energy n j U T A-energy n j U T 0=integerEnergy j T (field n U A)-integerEnergy j T U := by
-    simp only [energy,field_zero]
+    simp only [WilsonWindingHaarIncrement.energy,field_zero]
   rw [he] at hlim
   apply le_of_tendsto hlim (Filter.Eventually.of_forall (fun K=>?_))
   have hTaylor:=Mettapedia.Analysis.DirectionalTaylor.quadratic_taylor_remainder_le
     (cutoff n j K U T) (cutoff_smooth n j K U T) A
     (fun t _=>cutoff_hessian_ray n j K U T A t)
-  have hforce:=cutoff_force_bound n j K U hθ hU T A
+  have hforce:=hB K
   have htriangle : |cutoff n j K U T A-cutoff n j K U T 0|≤
       |cutoff n j K U T A-cutoff n j K U T 0-fderiv ℝ (cutoff n j K U T) 0 A|+
         |fderiv ℝ (cutoff n j K U T) 0 A| := by
@@ -863,6 +930,15 @@ lemma energy_increment (n j : ℕ) (U : Field (doubleIndex n)) {θ : ℝ} (hθ :
       (cutoff n j K U T A-cutoff n j K U T 0-fderiv ℝ (cutoff n j K U T) 0 A)
       (fderiv ℝ (cutoff n j K U T) 0 A)
   linarith only [htriangle,hTaylor,hforce]
+
+lemma energy_increment (n j : ℕ) (U : Field (doubleIndex n)) {θ : ℝ} (hθ : 0≤θ)
+    (hU : ∀p : Plaquette 4 (doubleIndex n),‖quaternion (holonomy (fun i=>U (linkAt p i)))-1‖≤θ)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (A : SU2WilsonAveragedRooted.Tangent n) :
+    |integerEnergy j T (field n U A)-integerEnergy j T U|≤
+      WilsonConditionalReference.referenceForceBudget*θ*(∑i,‖A i‖)+
+        (WilsonConditionalReference.referenceHessianBudget/2)*mass A := by
+  exact energy_increment_of_cutoff_force n j U T A _
+    (fun K=>cutoff_force_bound n j K U hθ hU T A)
 
 
 

@@ -77,6 +77,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedSourceEntry
 import Mettapedia.QuantumTheory.YangMills.MaxwellRootChartCalibration
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingHaarIncrement
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingRegionalPayment
+import Mettapedia.QuantumTheory.YangMills.WilsonWindingLocality
 
 
 /-!
@@ -2030,3 +2031,16 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonWindingRegionalPayment.badRootPatch_card
 #check Mettapedia.QuantumTheory.YangMills.WilsonWindingRegionalPayment.flat_actual_source_price
 #check Mettapedia.QuantumTheory.YangMills.WilsonWindingRegionalPayment.thermal_source_threshold
+
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingLocality.mem_halo
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingLocality.pair_translated_distance
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingLocality.pair_translated_mem_halo
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingLocality.contact_mem_halo
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingLocality.pair_force_halo
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingLocality.energy_force_halo
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingLocality.source_increment_halo
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingLocality.actual_background_source_bad_halo
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingLocality.halo_card
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingLocality.thermalRadius_tail
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingLocality.thermal_actual_source_bad_halo
