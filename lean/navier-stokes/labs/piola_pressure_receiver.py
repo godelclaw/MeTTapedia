@@ -3,7 +3,9 @@
 The deterministic identities and actual local NS transfers are analytic.
 These exact checks establish no original-data continuation allowance.
 """
+import hashlib
 import json
+from pathlib import Path
 import sympy as s
 import mixed_parent_action as f
 from stretching_intermittency import field,meanprod,inner,dot
@@ -55,6 +57,72 @@ def cofactor(A):
                 f.scale(-1,f.times(A[rows[0]][cols[1]],A[rows[1]][cols[0]])))))
         C.append(row)
     return C
+
+
+def complete_gradient_creation():
+    """Use full pressure compatibility before charging gradient creation."""
+    X = s.Matrix(3, 3, s.symbols('x0:9', real=True))
+    Y = s.Matrix(3, 3, s.symbols('y0:9', real=True))
+    norm2 = lambda M: pair(M, M)
+    gap = lambda M, N: norm2(M)*norm2(N)-norm2(M*N)
+    squares = sum((X[i,a]*Y[b,j]-X[i,b]*Y[a,j])**2
+                  for i in range(3) for j in range(3)
+                  for a in range(3) for b in range(a+1,3))
+    f.zero(gap(X,Y)-squares, 'the Frobenius product bound is an exact sum of Cauchy squares')
+    coeff = s.symbols('b0:8', real=True)
+    B = s.Matrix([[coeff[0],coeff[1],coeff[2]],
+                  [coeff[3],coeff[4],coeff[5]],
+                  [coeff[6],coeff[7],-coeff[0]-coeff[4]]])
+    N = s.Matrix([[0,coeff[1],coeff[2]],[0,0,0],[0,0,0]])
+    R = B-N
+    f.need(N*N == s.zeros(3), 'the extracted trace-free rank-one shear squares to zero')
+    f.zero(pair(N,R), 'the same orthogonal shear split as the memory deficit is retained')
+    for entry in B*B-B*R-R*N:
+        f.zero(entry, 'the full quadratic gradient source keeps both shear/remainder products')
+    certificate = 2*gap(B,R)+2*gap(R,N)+2*norm2(R)**2+norm2(B*R-R*N)
+    f.zero(4*norm2(B)*norm2(R)-norm2(B*B)-certificate,
+           'the complete matrix-square source has a nonnegative exact remainder')
+    f.zero(4*12-48, 'the existing memory transverse bound gives the stated source constant')
+
+    U = field(1);NU,_ = f.source(U)
+    fixtures = [(str(a),f.vadd(U,f.vscale(a,NU)))
+                for a in [-s.Rational(1,4),s.Rational(1,4),s.Rational(4,3)]]
+    fixtures.append(('shear',f.harmonic((0,1,0),(1,0,0),True)))
+    rows = []
+    for label,u in fixtures:
+        f.physical(u);source,p = f.source(u)
+        B = [[f.dx(u[i],j) for j in range(3)] for i in range(3)]
+        B2 = mm(B,B)
+        P = [[f.dx(f.dx(p,i),j) for j in range(3)] for i in range(3)]
+        creation = [[f.scale(-1,f.add(B2[i][j],P[i][j]))
+                     for j in range(3)] for i in range(3)]
+        pnorm,bnorm,fnorm = mean_pair(P,P),mean_pair(B2,B2),mean_pair(creation,creation)
+        f.zero(mean_pair(P,B2)+pnorm/2,
+               'the full canonical pressure retains the generalized Betchov contraction')
+        f.zero(fnorm-bnorm, 'pressure cancels globally in the COMPLETE gradient-creation norm')
+        f.need(not f.add(*(creation[i][i] for i in range(3))),
+               'the actual gradient-creation source remains trace free pointwise')
+        for nu in [s.Integer(1),s.Rational(2,7)]:
+            ut = f.vadd(source,f.vscale(nu,
+                       [{k:-sum(j*j for j in k)*v for k,v in q.items()} for q in u]))
+            for i in range(3):
+                for j in range(3):
+                    lapB = {k:-sum(a*a for a in k)*v for k,v in B[i][j].items()}
+                    actual = f.add(f.dx(ut[i],j),
+                        *(f.times(u[a],f.dx(B[i][j],a)) for a in range(3)),
+                        f.scale(-nu,lapB))
+                    f.need(not f.add(actual,f.scale(-1,creation[i][j])),
+                           'every mode of the actual unforced parabolic gradient source is retained')
+        rows.append({'phase':label,'quadratic_gradient_energy':str(bnorm),
+                     'pressure_Hessian_energy':str(pnorm),'complete_source_energy':str(fnorm)})
+    return {'matrix_bound':'|B^2|_F^2<=48|B|_F^2 h; trace B=0, h=(Id-A):BB^T, A PSD and |A|_F<=1',
+            'global_actual_identity':'||(Dt-nuDelta)grad u||_2^2=||B^2+Hess p||_2^2=||B^2||_2^2',
+            'whole_source_bound':'||F||_2^2<=48 integral |B|^2 h',
+            'full_NS_fixtures':rows,
+            'conditional_cap':'if integral_0^S integral |B|^2 h<=P0 uniformly before all original-data prefixes S<=H, then sqrt(Z(S))<=sqrt(Z0)+sqrt(48H P0)',
+            'creation_window':'L_delta(t)<=16delta integral_(t-delta)^t integral |B|^2 h; integral L_delta^2<=256delta^3 P0^2',
+            'unpaid':'the original memory bank pays integral h, not the extra |B|^2 weight; no uniform original P0 is established',
+            'scope':'the pressure norm identity is spatially integrated for actual gradients and canonical pressure, not a pointwise cancellation, independent tensor law, new critical gain or Lean theorem'}
 
 
 def global_pressure(u,sign):
@@ -140,7 +208,9 @@ if __name__=='__main__':
     f.need(not any(cell_source),'the nodal fixture is an actual exact heat-decaying cell at every positive viscosity')
     node=local_geometry(cell,((3+4*s.I)/5,(3+4*s.I)/5,s.Integer(1)),s.Rational(1,16))
     f.zero(s.Rational(node['vorticity_squared']),'the regularized identity includes an actual vorticity node')
-    print(json.dumps({'global_pressure':[global_pressure(flows[sign],sign) for sign in [-1,1]],
+    print(json.dumps({'source_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        'complete_gradient_creation':complete_gradient_creation(),
+        'global_pressure':[global_pressure(flows[sign],sign) for sign in [-1,1]],
         'local_sign_reversal_if_flux_omitted':local,'actual_vorticity_node':node,
         'identity':'zeta.Hess(p)omega = geometric_work + div[4a cof(B)^T grad p + (zeta-a omega)(omega.grad p)]',
         'regularization':'a=(omega.Somega)/(|omega|²+delta), delta>0 fixed originally',

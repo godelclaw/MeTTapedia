@@ -116868,3 +116868,126 @@ regularity on both domains.
 ```sh
 python3 -O lean/navier-stokes/labs/pressure_hessian_completion.py
 ```
+
+## Exact pressure cancellation in the complete gradient-source norm
+
+[`piola_pressure_receiver.py`](piola_pressure_receiver.py) now connects
+PP1's pressure identities to the actual gradient-creation source and
+MA's inherited viscous-memory deficit. The estimate applies to the
+whole fluid, without an aligned-sector restriction. Its remaining
+unpaid term is an additional gradient weight on the memory cost.
+This is an analytic estimate, not an arbitrary-data payment or new Lean
+certificate.
+
+Use the existing smooth unforced prefixes on R3 or T3, with their
+canonical pressure, and write
+
+```text
+B=grad u, P=Hess p, q=tr(B²)=-Delta p,
+L=partial_t+u.grad-nu Delta, F=LB=-B²-P.
+```
+
+Here B² is matrix multiplication. Reuse PP1 and the pressure relations
+in [Carbone--Wilczek, Section 5](https://arxiv.org/html/2112.12820v1#S5).
+Their deterministic spatial versions follow from Piola, periodicity or
+decay, and the canonical pressure equation:
+
+```text
+int P:cof B=0, int P:B²=-(1/2)int|P|²,
+int|P|²=int q²,
+||F||2²=||B²+P||2²=||B²||2².                         (GCS1)
+```
+
+Thus this particular COMPLETE source norm has no separate pressure
+cost. This is a global integral identity for actual spatial gradients;
+it is not a pointwise cancellation, a local selected estimate, or an
+identity for independent matrix/pressure variables. Pressure remains
+in the actual source and can change every local observation.
+
+### Geometry controls the full source through the inherited memory deficit
+
+Keep MA's original memory `LC=2nu BB^T`, `C(0)=0`, fixed original k>0,
+`A=C/sqrt(k²+|C|_F²)` and `h=(Id-A):BB^T>=0`. At each point MA's
+orthogonal rank-one shear split gives
+
+```text
+B=N+R, N²=0, N:R=0, |R|²<=12h,
+B²=BR+RN,
+|B²|²<=4|B|²|R|²<=48|B|²h.                         (GCS2)
+```
+
+The choice of a top A-eigenvector is only pointwise. It is never
+differentiated, so this argument needs no eigenvalue gap or alignment
+between memory and vorticity. The first inequality has the exact
+nonnegative remainder
+
+```text
+4|B|²|R|²-|B²|²
+ =2Gap(B,R)+2Gap(R,N)+2|R|⁴+|BR-RN|²,
+Gap(X,Y)=|X|²|Y|²-|XY|²
+        =sum_ij sum_(a<b)(X_ia Y_bj-X_ib Y_aj)².
+```
+
+Consequently the whole physical source satisfies
+
+```text
+||F(t)||2² <=48 T_k(t), T_k=int|B|²h.                (GCS3)
+```
+
+The inherited C, original k and spent reserve are carried through every
+seam. No memory is reset and no independently forced tensor replaces B.
+
+### The remaining original-data estimate has named consumers
+
+A sufficient OPEN estimate is one finite P0 and k>0, chosen from the
+full original datum, nu and H BEFORE all same-datum prefixes, such that
+
+```text
+int_0^S T_k(t)dt <=P0(u0,nu,H,k), every S<=H.         (GCS4, OPEN)
+```
+
+From LB=F, transport cancellation and diffusion give
+`Z'<=2sqrt(Z)||F||2`, with actual `Z=||grad u||2²`. A square-root
+regularization at zero and Cauchy--Schwarz in time imply
+
+```text
+sqrt(Z(S))<=sqrt(Z0)+sqrt(48H P0).                   (GCS5)
+```
+
+This would feed the existing whole-space and periodic order-one
+continuation consumers with their established enstrophy/Fourier
+identifications. No new formal consumer or normalization adapter is
+claimed. It would also pay GH9: for S>=delta and its fixed original age,
+actual propagator contraction and `int weight²=delta/3` give
+
+```text
+L_delta(t)<=16delta int_(t-delta)^t T_k(r)dr,
+int_delta^S L_delta²<=256delta³P0².                 (GCS6)
+```
+
+Fubini accounts for overlapping windows once; no new reserve is issued
+for each window.
+
+**GCS4 is not supplied by the existing bank.** MA2 pays `int h`, while
+GCS4 has the extra `|B|²` weight. The pressure cancellation supplies no
+new critical-power gain or original bound for that factor. Neither
+finite prefix integrability nor a supremum over uncontrolled future
+solutions proves GCS4.
+
+Exact checks retain all modes of the actual positive-viscosity gradient
+source on the existing two phase fixtures, JPG3's phase and a decaying
+shear. They verify the full field at nu=1 and nu=2/7, the pressure
+contractions, source norm and symbolic nonnegative remainders. The
+universal spectral argument, integrations, propagator and continuation
+implications remain analytic self-review, not Lean or independent review.
+
+For a modified evolution with NS residual R, the actual gradient source
+is `-B²-P+grad R`. That additional term cannot be removed by the energy
+identity. In particular GCS3 is not automatically an estimate for a
+forced or averaged equation's full source. The original Gres, PGA17,
+ER7, RE6, GH9 and CJ10 payments remain open; no new complete arbitrary-
+data candidate or singularity is claimed.
+
+```sh
+python3 -O lean/navier-stokes/labs/piola_pressure_receiver.py
+```
