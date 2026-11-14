@@ -114571,3 +114571,215 @@ consumer remain analytic, self-reviewed and not newly kernel-certified.
 ```sh
 python3 -O lean/navier-stokes/labs/record_past_strain.py
 ```
+
+## Complete material doubling intervals and a finite count of slow events
+
+[`material_record_doubling.py`](material_record_doubling.py) checks a
+refinement of RHT1--RHT8. A classical half-power vorticity clock counts
+long last-band excursions. The heat-past budget then applies to complete
+short doublings, with lags tending to zero. A signed stochastic magnitude
+formula isolates their necessary recent stretching, retaining direction
+diffusion. No upper bound for that recent factor is proved. The PDE and
+stochastic implications are analytic and self-reviewed, not new Lean.
+
+### An original-data clock below the continuation threshold
+
+Use the same actual smooth Sobolev unforced NS histories on R3 or a fixed
+T3, nu>0, physical norms, E0=||u0||2^2, and H_n=||D^n u||2^2. Fixed
+domain constants are independent of future solution prefixes. Differentiated
+energy, incompressibility and Sobolev interpolation give
+
+```text
+H1' + nu H2 <= L1 H1^3,         L1=C1 nu^(-3),
+H2' + nu H3 <= L2 H1 H2^(4/3), L2=C2 nu^(-5/3).        (MD1)
+```
+
+These are classical [Foias--Guillope--Temam estimates](https://doi.org/10.1080/03605308108820180),
+not a new regularity mechanism. See also
+[Temam, chapter4, Lemma4.1 and Theorem4.2](https://ftp.mi.fu-berlin.de/pub/klima/NavierStokes/Temam-NavierStokesEquationsAndNonlinearFunctionalAnalysis.pdf)
+and [Tao, Remark9.5](https://msp.org/apde/2013/6-1/apde-v6-n1-p02-s.pdf).
+For MD1's second line, the commutator costs at most
+`C||Du||infinity H2`. The homogeneous bounds
+`||Du||F,infinity<=CG H1^(1/8)H3^(3/8)` and
+`H2<=sqrt(H1 H3)` reduce this to
+`C H1^(3/8)H2^(1/2)H3^(5/8)`. Young's inequality supplies the displayed
+viscosity power. The pressure and transport cancel in the actual derivative
+energy identity. A constant torus velocity mean causes no derivative cost.
+
+Set W1=E0/(2nu). Divide MD1 by `(1+H1)^2` and `(1+H2)^(4/3)`.
+Their primitives are `-1/(1+H1)` and `-3/(1+H2)^(1/3)`.
+Bounded endpoint differences, the original energy inequality and Holder
+therefore give, for every same-datum prefix S<=H,
+
+```text
+int_0^S H2/(1+H1)^2 <= (L1 W1+1)/nu = Q1,
+int_0^S H3/(1+H2)^(4/3) <= (L2 W1+3)/nu = Q2,
+int_0^S H2^(1/3) <= Q1^(1/3)(H+W1)^(2/3) = M2,
+int_0^S H3^(1/5) <= Q2^(1/5)(H+M2)^(4/5) = M3,
+int_0^S sqrt(Omega(t))dt
+ <=2^(1/4)sqrt(CG) W1^(1/16)M3^(15/16) = Mhalf,        (MD2)
+Omega=||curl u||infinity.
+```
+
+All constants are finite before the unknown prefixes. The positive1 in
+the weights fixes reference units; no future derivative cap is assumed.
+The last interpolation uses `Omega<=sqrt2||Du||F,infinity` and Holder
+weights1/16,15/16. This half-power clock does not pay the BKM integral.
+A scalar curve `Omega=1/(T-t)` has a finite half-clock and infinitely
+many doublings; that curve is only an accounting example, not NS.
+
+### Cover genuine last excursions without assuming their duration
+
+Original local theory supplies T0>0 and a known vorticity cap M0 through
+T0. Choose B>2M0, tau=W=T0/4, Omega_j=B2^j. Let t_j be the first crossing
+of Omega_j and s_j the last crossing of Omega_j/2 before t_j, when present.
+On J_j=[s_j,t_j], `Omega_j/2<=Omega<=Omega_j`. These actual intervals are
+disjoint up to endpoints, since `s_(j+1)>=t_j`, and begin after T0.
+
+Call an interval long if `t_j-s_j>h_j=W2^(-j/2)`. Each long interval
+costs more than `W sqrt(B/2)` in MD2. Thus there are at most
+`Nlong=floor(Mhalf/[W sqrt(B/2)])` long excursions, uniformly over all
+prefixes. Short excursions may still be arbitrarily numerous.
+
+For each short interval use
+
+```text
+delta_j=tau[2^(-j/2)(j+6)(j+7)/42]^(4/5),
+b_j(a)=exp(nu delta_j Delta)u(a-delta_j), c_j=u-b_j,
+C0=C_D sqrt(E0)/(nu tau)^(5/4), K0=C0 W,
+int_(J_j)||Db_j||op,infinity <= k_j=42K0/[(j+6)(j+7)],
+sum_(j=0)^n k_j=7K0-42K0/(n+7).                       (MD3)
+```
+
+The lag ratio to power5/4 is `(j+8)/(sqrt2(j+6))<1`; all boundary times
+lie in the existing history. Unlike RHT's inverse-vorticity windows,
+MD3 pays the direct past gradient on the **entire short doubling**.
+Use fixed lag tau on the long intervals; their total duration is at most
+H, so their summed old cost is at most C0H. One original bank
+`7K0+C0H` therefore pays that channel on every completed J_j, with
+nonnegative remainder at least `42K0/(n+7)` through level n.
+
+The shrinking lag, rather than payment of a fixed-lag observer alone, is
+the point of the summable construction. The price is a longer unpaid
+recent history: delta_j has power `Omega_j^(-2/5)`, with polynomial
+factors in j, and delta_j/h_j has power `2^(j/10)`. This supplies no
+critical spatial gain. The old boundary contains all generated parents;
+the full delayed nonlinear source in RHT6 remains. Booking completed
+intervals is a retrospective observation, not a physical control or a
+new differentiated Bellman stock. No seam work is silently dropped.
+
+### Distinguish transported patterns from new stretching
+
+Let T_u(t,s) be the advection-diffusion propagator with the same actual
+fluid drift. It contracts the spatial L-infinity norm. The exact vector
+vorticity formula gives
+
+```text
+omega(t)=T_u(t,s)omega(s)
+        +int_s^t T_u(t,a)[S(u(a))omega(a)]da,
+S(u)=sym Du.
+```
+
+On a true doubling J_j the source integral has norm at least Omega_j/2.
+Its old part has norm at most Omega_j k_j. Hence, whenever k_j<=1/4,
+the **material recent stretching source** has norm at least Omega_j/4.
+This is stronger in meaning than a large Eulerian recent curl alone.
+
+An exact actual periodic unforced history shows why the distinction matters:
+
+```text
+u=(C,A exp(-nu t)sin(x-Ct),0), p constant.
+```
+
+At lag1 and C=pi, the heat-propagated old wave is the negative of the
+current wave. The recent Eulerian wave and curl are twice the current
+ones. Nevertheless `S(u)omega=0` and the global vorticity maximum decays.
+There is no actual record doubling here. Large recent curl does not by
+itself identify geometric renewal.
+
+### The signed stochastic factor a true doubling requires
+
+Put `rho_epsilon=sqrt(|omega|^2+epsilon^2)`, epsilon>0, and
+`L=partial_t+u.grad-nuDelta`. The actual NS equation gives
+
+```text
+L rho_epsilon=q_epsilon rho_epsilon,
+q_epsilon=omega.S(u)omega/rho_epsilon^2-nu D_epsilon,
+D_epsilon=sum_i[|D_i omega|^2/rho_epsilon^2
+                    -(omega.D_i omega)^2/rho_epsilon^4]
+ =sum_i[|omega cross D_i omega|^2
+                    +epsilon^2|D_i omega|^2]/rho_epsilon^4 >=0. (MD4)
+```
+
+This retains the signed stretching and all direction diffusion, including
+at vorticity zeros. The actual pressure remains in u; its gradient cancels
+when taking curl. Starting at the terminal point x, use the backward-time
+diffusion `dY_theta=-u(t-theta,Y_theta)dtheta+sqrt(2nu)dW_theta`.
+Feynman--Kac identifies
+
+```text
+rho_epsilon(t,x)=E[rho_epsilon(s,Y_(t-s))
+                      exp(int_0^(t-s)q_epsilon(t-theta,Y_theta)dtheta)].
+```
+
+Existing smooth-prefix bounds justify this identity; they are not used
+as an original-data allowance. The paths sample the actual fluid and are
+not forces applied to it. On a short J_j split
+
+```text
+q_old=omega.S(b_j)omega/rho_epsilon^2,
+q_recent=omega.S(c_j)omega/rho_epsilon^2-nu D_epsilon.
+```
+
+The same actual drift, vorticity and direction stay in both terms.
+Pathwise `|int q_old|<=k_j`. Since the original and final vorticity norms
+are Omega_j/2 and Omega_j, respectively,
+
+```text
+sup_x E exp(int q_recent)
+ >=exp(-k_j)sqrt(Omega_j^2+epsilon^2)/sqrt(Omega_j^2/4+epsilon^2),
+liminf_(epsilon->0) sup_x E exp(int q_recent)>=2exp(-k_j). (MD5)
+```
+
+No spatial maximizer is assumed. No recent-only trajectory is substituted,
+and no ancestry is removed from c_j's full nonlinear source.
+
+A blanket nonpositive-potential rule would already fail on a regular
+history. The exact decaying ABC solution has `curlu=u` and
+`p=-|u|^2/2`. At x=y=z=t=0 with amplitude, nu and epsilon all1,
+`q_epsilon=3/16>0`, while its vorticity maximum decays exponentially.
+The full weighted stochastic history matters, not a local sign alone.
+
+### The remaining estimate is explicit and unpaid
+
+It would suffice to derive an original-data index Jstar and gamma>0 such
+that every short actual excursion j>=Jstar satisfies
+
+```text
+limsup_(epsilon->0) sup_x E exp(int q_recent)
+ <=(2-gamma)exp(-k_j).                                  (MD6 OPEN)
+```
+
+MD5 would exclude those short levels. MD2 bounds the number of remaining
+long levels, so continuity would give the original-data cap
+`Omega<B2^(Jstar+Nlong+1)` and a finite BKM allowance on the horizon.
+A paid bound on the number of exceptional short levels could also suffice.
+Neither estimate has been established. MD6 may be too strong; the clock
+and heat bank do not prove a directional depletion gain.
+
+For a forced equation, MD4 retains `omega.curl f/rho_epsilon^2`; an averaged
+model retains its corresponding vorticity defect. The half-clock and old
+bank alone exclude neither model. The unpaid recent term must use the
+exact physical NS structure. No complete Gres payment, dynamic PGA17 or
+arbitrary-data continuation is obtained here.
+
+Exact checks cover the weighted primitives, interpolation exponents,
+shrinking lags, telescoping bank, slow-event price, zero-safe diffusion,
+actual translating shear and full ABC pressure. The scalar infinite-record
+fixture is not a fluid construction. The inequalities, stochastic formula
+and record-to-continuation argument remain analytic, self-reviewed and
+not newly kernel-certified.
+
+```sh
+python3 -O lean/navier-stokes/labs/material_record_doubling.py
+```
