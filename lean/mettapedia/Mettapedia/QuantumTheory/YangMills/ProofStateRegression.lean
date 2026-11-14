@@ -76,6 +76,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonFlatCurrentSources
 import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedSourceEntry
 import Mettapedia.QuantumTheory.YangMills.MaxwellRootChartCalibration
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingHaarIncrement
+import Mettapedia.QuantumTheory.YangMills.WilsonWindingRegionalPayment
 
 
 /-!
@@ -2014,3 +2015,18 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonWindingHaarIncrement.sourced_wilson_cost_lower
 #check Mettapedia.QuantumTheory.YangMills.WilsonWindingHaarIncrement.regional_source_ratio_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonWindingHaarIncrement.thermal_sourced_wilson_cost_lower
+
+-- Complete-source local Haar payment retains every boundary/reference debit.
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalLocalCost.local_bad_of_debit
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingRegionalPayment.frozen_rate_hessian_nanobudget
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingRegionalPayment.interiorCost_split
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingRegionalPayment.interiorCost_reference
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingRegionalPayment.local_source_debit
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingRegionalPayment.thermal_local_source_bad
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingRegionalPayment.actual_thermal_source_bad
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingRegionalPayment.regional_source_ratio_preserving_boundary
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingRegionalPayment.background_local_source_debit
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingRegionalPayment.actual_background_source_bad
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingRegionalPayment.badRootPatch_card
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingRegionalPayment.flat_actual_source_price
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingRegionalPayment.thermal_source_threshold

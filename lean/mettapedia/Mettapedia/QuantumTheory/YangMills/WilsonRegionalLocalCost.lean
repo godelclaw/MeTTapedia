@@ -492,6 +492,61 @@ lemma sourced_bad_cost {n : ℕ} {β α t θ : ℝ} (hβ : 0≤β) (hα : 4≤α
   nlinarith only [hc,ha,hw,hf,ht']
 
 
+/-- Integrate a proved local source debit against the actual full Haar patch.
+The reference denominator and retained-background action remain explicit. -/
+lemma local_bad_of_debit {n : ℕ} {β α θ : ℝ} (hβ : 0<β) (hα : 4≤α) (hα8 : α≤8)
+    (V : Field n) (S : Finset (RootIndex n)) (B : Finset (Site 4 (doubleIndex n)))
+    (ξ : RootConfig n) (F : C(S→SU2,ℝ)) (allowance payment : ℝ)
+    (hdebit : ∀u : S→SU2,boundaryBadMask θ B V S ξ u≠0→
+      (β/(4*25231360))*SU2HaarLaplace.coordinatePotential u+payment≤
+        localCost β α V S B (Function.updateFinset ξ S u)-F u+allowance) :
+    (∫u,Real.exp (F u)*boundaryBadMask θ B V S ξ u*localWeight β α V S B ξ u)/
+      localPartition β α V S B 1≤
+        Real.exp (2*β*retainedAction V S B+localEntropy*(S.card:ℝ)+allowance-payment) := by
+  let C:=allowance-payment
+  have hp (u : S→SU2) :
+      Real.exp (F u)*boundaryBadMask θ B V S ξ u*localWeight β α V S B ξ u≤
+        Real.exp C*Real.exp (-(β/(4*25231360))*SU2HaarLaplace.coordinatePotential u) := by
+    by_cases hz : boundaryBadMask θ B V S ξ u=0
+    · rw [hz,mul_zero,zero_mul]
+      positivity
+    · have hb:=(WilsonRegionalBoundaryPayment.badMask_bounds θ B (rootedSection n V (Function.updateFinset ξ S u))).2
+      have hm:=mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hb (Real.exp_pos (F u)).le)
+        (show 0≤localWeight β α V S B ξ u from (Real.exp_pos _).le)
+      simp only [mul_one] at hm
+      apply hm.trans
+      change Real.exp _*Real.exp _≤Real.exp _*Real.exp _
+      rw [←Real.exp_add,←Real.exp_add]
+      apply Real.exp_le_exp.mpr
+      have hc:=hdebit u hz
+      dsimp only [C]
+      linarith only [hc]
+  have hn : (∫u,Real.exp (F u)*boundaryBadMask θ B V S ξ u*localWeight β α V S B ξ u)≤
+      Real.exp C*Thermal.laplace (β/(4*25231360))^S.card := by
+    rw [show Thermal.laplace (β/(4*25231360))^S.card=
+      ∫u : S→SU2,Real.exp (-(β/(4*25231360))*SU2HaarLaplace.coordinatePotential u) by
+        rw [SU2WilsonAveragedRegional.integral_exp_coordinatePotential,Fintype.card_coe],←integral_const_mul]
+    exact integral_mono (ci volume (by fun_prop))
+      (ci volume (by unfold SU2HaarLaplace.coordinatePotential;fun_prop)) hp
+  have hpow:=pow_le_pow_left₀ (Thermal.laplace_pos _).le (local_laplace_ratio hβ) S.card
+  rw [mul_pow,←Real.exp_nat_mul] at hpow
+  have he : Real.exp C*Real.exp ((S.card:ℝ)*localEntropy)=
+      Real.exp (2*β*retainedAction V S B+localEntropy*(S.card:ℝ)+allowance-payment)*
+        Real.exp (-2*β*retainedAction V S B) := by
+    rw [←Real.exp_add,←Real.exp_add]
+    congr 1
+    dsimp only [C]
+    ring
+  apply (div_le_iff₀ (localPartition_pos β α V S B 1)).mpr
+  calc
+    _≤Real.exp C*Thermal.laplace (β/(4*25231360))^S.card:=hn
+    _≤Real.exp C*(Real.exp ((S.card:ℝ)*localEntropy)*Thermal.laplace (β*514)^S.card):=
+      mul_le_mul_of_nonneg_left hpow (Real.exp_pos _).le
+    _=Real.exp (2*β*retainedAction V S B+localEntropy*(S.card:ℝ)+allowance-payment)*
+        (Real.exp (-2*β*retainedAction V S B)*Thermal.laplace (β*514)^S.card):=by rw [←mul_assoc,he,mul_assoc]
+    _≤_:=mul_le_mul_of_nonneg_left (localPartition_lower_debit hβ.le (by linarith only [hα]) hα8 V S B)
+      (Real.exp_pos _).le
+
 /-- Local physical bad-cell payment with its retained-background debit. The
 reference integrates the same coordinates, without the bad cutoff. -/
 theorem local_bad_source {n : ℕ} {β α t θ : ℝ} (hβ : 0<β)
@@ -502,51 +557,14 @@ theorem local_bad_source {n : ℕ} {β α t θ : ℝ} (hβ : 0<β)
     (∫u,Real.exp (t*β*F u)*boundaryBadMask θ B V S ξ u*localWeight β α V S B ξ u)/
       localPartition β α V S B 1≤
       Real.exp (2*β*retainedAction V S B+localEntropy*S.card-β*θ^2*B.card/32) := by
-  let C:= -β*θ^2*B.card/32
-  have hp (u : S→SU2) :
-      Real.exp (t*β*F u)*boundaryBadMask θ B V S ξ u*localWeight β α V S B ξ u≤
-        Real.exp C*Real.exp (-(β/(4*25231360))*mass u) := by
-    by_cases hz : boundaryBadMask θ B V S ξ u=0
-    · rw [hz,mul_zero,zero_mul]
-      positivity
-    · have hb:=(badMask_bounds θ B (rootedSection n V (Function.updateFinset ξ S u))).2
-      have hm:=mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hb (Real.exp_pos (t*β*F u)).le)
-        (show 0≤localWeight β α V S B ξ u from (Real.exp_pos _).le)
-      simp only [mul_one] at hm
-      apply hm.trans
-      change Real.exp _*Real.exp _≤Real.exp _*Real.exp _
-      rw [←Real.exp_add,←Real.exp_add]
-      apply Real.exp_le_exp.mpr
-      have hc:=sourced_bad_cost hβ.le hα ht hθ V S B (Function.updateFinset ξ S u : RootConfig n)
-        (F u) (hF u).1 (hF u).2 hz
-      rw [selected_mass_update] at hc
-      dsimp only [C]
-      linarith only [hc]
-  have hn : (∫u,Real.exp (t*β*F u)*boundaryBadMask θ B V S ξ u*localWeight β α V S B ξ u)≤
-      Real.exp C*Thermal.laplace (β/(4*25231360))^S.card := by
-    rw [show Thermal.laplace (β/(4*25231360))^S.card=
-      ∫u : S→SU2,Real.exp (-(β/(4*25231360))*mass u) by
-        rw [SU2WilsonAveragedRegional.integral_exp_coordinatePotential,Fintype.card_coe],←integral_const_mul]
-    exact integral_mono (ci volume (by fun_prop))
-      (ci volume (by unfold mass SU2HaarLaplace.coordinatePotential;fun_prop)) hp
-  have hpow:=pow_le_pow_left₀ (Thermal.laplace_pos _).le (local_laplace_ratio hβ) S.card
-  rw [mul_pow,←Real.exp_nat_mul] at hpow
-  have he : Real.exp C*Real.exp ((S.card:ℝ)*localEntropy)=
-      Real.exp (2*β*retainedAction V S B+localEntropy*S.card-β*θ^2*B.card/32)*
-      Real.exp (-2*β*retainedAction V S B) := by
-    rw [←Real.exp_add,←Real.exp_add]
-    congr 1
-    dsimp only [C]
-    ring
-  apply (div_le_iff₀ (localPartition_pos β α V S B 1)).mpr
-  calc
-    _≤Real.exp C*Thermal.laplace (β/(4*25231360))^S.card:=hn
-    _≤Real.exp C*(Real.exp ((S.card:ℝ)*localEntropy)*Thermal.laplace (β*514)^S.card):=
-      mul_le_mul_of_nonneg_left hpow (Real.exp_pos _).le
-    _=Real.exp (2*β*retainedAction V S B+localEntropy*S.card-β*θ^2*B.card/32)*
-        (Real.exp (-2*β*retainedAction V S B)*Thermal.laplace (β*514)^S.card):=by rw [←mul_assoc,he,mul_assoc]
-    _≤_:=mul_le_mul_of_nonneg_left (localPartition_lower_debit hβ.le (by linarith only [hα]) hα8 V S B)
-      (Real.exp_pos _).le
+  let G : C(S→SU2,ℝ):=(t*β) • F
+  have hh:=local_bad_of_debit hβ hα hα8 V S B ξ G 0 (β*θ^2*B.card/32) (fun u hbad=>by
+    have hc:=sourced_bad_cost hβ.le hα ht hθ V S B (Function.updateFinset ξ S u : RootConfig n)
+      (F u) (hF u).1 (hF u).2 hbad
+    rw [selected_mass_update] at hc
+    simpa only [G,ContinuousMap.smul_apply,smul_eq_mul,add_zero,mul_assoc] using hc)
+  simpa only [G,ContinuousMap.smul_apply,smul_eq_mul,add_zero,mul_assoc] using hh
+
 
 /-- Constants precede volume, arbitrary retained fields and arbitrary exteriors.
 The local retained action is kept explicitly. -/
