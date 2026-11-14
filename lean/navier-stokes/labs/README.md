@@ -119056,3 +119056,130 @@ original norms and reserve constants. Global supremum arguments, variation
 bounds, stochastic deformation and all-correlation conclusions are analytic
 self-review, not Lean or independent certification. The arbitrary-data
 payment and both-domain global regularity remain open.
+
+## Recent parents and one compatible sparse line
+
+The existing original-data parent estimate isolates a geometric obligation
+for newly generated motion. This does not establish its sparseness or pay
+PGR6. It provides a sufficient transfer to the physical vorticity, with
+one shared line rather than incompatible separate witnesses. Continuum
+claims below are analytic, not newly Lean-certified; exact constants and
+the compatibility counterexample extend `created_gradient_energy.py`.
+
+### The inherited part is small in volume at high critical peaks
+
+Keep the actual sliding window, reconstruction and original constants of
+CJ1--CJ5 and PGR1--PGR15. Thus B=G+A, A=calG(M)=grad a and
+
+```text
+omega=eta+zeta,   eta=curl v_created,   zeta=curl a,
+sup_(t>=delta)||zeta(t)||3 <=sqrt(2) C_G M_*.
+```
+
+The pointwise curl estimate is |curl a|<=sqrt(2)|grad a|_F.
+All norms on a periodic domain must use the same convention. If the
+preceding L3 norm uses normalized Haar measure on a cell of physical
+volume V_D, put Mcal=V_D^(1/3)sqrt(2) C_G M_*. On R3 use V_D=1.
+Then integral |zeta|^3 dx<=Mcal^3 in physical volume on either domain.
+For a unit cell V_D=1; for a period-2pi cell V_D=(2pi)^3. Converting
+between those conventions also rescales physical derivatives and radii.
+
+Fix c>0 and a level Omega>0. At the prescribed critical radius
+rho=c sqrt(nu/Omega), Chebyshev gives, for every center x and eps>0,
+
+```text
+|{|zeta|>eps Omega} intersect B_rho(x)| / |B_rho|
+ <= Mcal^3/[v3 eps^3 c^3 nu^(3/2) Omega^(3/2)],
+v3=4pi/3.                                                   (PGR30)
+```
+
+On the torus require rho below its injectivity radius, so this is a
+Euclidean ball. This is an all-prefix estimate from the SAME finite
+original M_*, even when the recent parents were themselves generated
+earlier. It does not bound zeta pointwise or on an arbitrarily chosen
+line. For a fixed target volume fraction the sufficient parent radius
+scales as Omega^(-1), smaller than the critical Omega^(-1/2) radius
+at high levels. This gain concerns only the inherited part, not eta.
+
+### Choose the observation jointly
+
+For a fixed component j, sign sigma in {1,-1}, and lambda>eps,
+
+```text
+{sigma omega_j>lambda Omega}
+ subset {sigma eta_j>(lambda-eps)Omega}
+        union {|zeta|>eps Omega}.                            (PGR31)
+```
+
+Every set here uses the same actual time, center, ball, sign and level.
+Separate existential sparse lines do not suffice. For example, in a
+centered ball the two open cones
+
+```text
+E={x1^2+x3^2>x2^2/2},  F={x2^2+x3^2>x1^2/2}
+```
+
+are empty on the x2 and x1 diameters, respectively. Their union contains
+every nonzero point: the sum of their quadratic forms is
+(x1^2+x2^2)/2+2x3^2>0. Thus their union fills every diameter up to its
+center. This is a kinematic counterexample to gluing separate choices,
+not an actual NS history or a counterexample to regularity.
+
+Instead unite the bad sets in volume before selecting a direction.
+The standard volume-to-line observation used in
+[Bradshaw--Farhat--Grujic, section 3](https://arxiv.org/html/1704.05546v4#S3)
+has the following same-radius version. If E occupies a fraction d of
+B_rho(x), some diameter through x has length fraction at most d^(1/3).
+Indeed its average length fraction over unit directions is
+
+```text
+1/(4pi rho) integral_(E intersect B_rho(x)) |y-x|^(-2) dy
+ <= d^(1/3).                                                (PGR32)
+```
+
+The radial weight is locally integrable. Its integral at fixed volume
+is largest for the centered ball of radius rho d^(1/3), where the
+displayed bound is exact. Spherical Fubini and this rearrangement give
+one direction on the original radius rho. No independently selected
+line or radius is inserted into a previously fixed analytic slice.
+
+### Exact sufficient interface to the existing consumer
+
+Choose lambda=32/65, eps=16/65 and q=9/10<15/16. Set
+
+```text
+B_parent=(2/v3)^(2/3) Mcal^2/(eps^2 c^2 nu q^2).
+```
+
+At every Omega>=B_parent, PGR30 bounds the parent's fraction by
+q^3/2=729/2000. If the generated signed high set in PGR31 ALSO occupies
+at most 729/2000 of that SAME ball, their union occupies at most q^3.
+PGR32 then supplies one physical line with fraction at most q at level
+(32/65)Omega for the actual signed component. The threshold, window,
+operator constants and c are all fixed before every same-datum prefix.
+The original threshold must also include the local-window bound and
+rho<inj(D) on the torus; neither is a condition on an unknown future norm.
+
+To feed `PeriodicSparsenessContinuation.SignedAnalyticSlice`, this line
+must admit a holomorphic extension on the closed disk of radius rho
+with complex bound (65/64)Omega and the actual physical trace. A
+sufficient hypothesis is that this bound holds for every unit direction
+at that center and radius, permitting selection of the jointly sparse
+line. An extension supplied on just one unrelated line is insufficient.
+The sign must be chosen from the actual central component, and Omega
+must be its running component maximum above the original threshold.
+Under those additional hypotheses the existing certified contraction
+gives |omega_j(x)|<Omega, excluding that peak. This analytic interface
+does not construct the PDE extension or certify a new whole-space
+sparseness consumer.
+
+The unpaid input is now explicit: critical-volume sparseness of eta at
+those actual physical peaks, together with the compatible analyticity
+bound. This volume condition is sufficient and can be stronger than
+existence of one sparse line; no equivalence is asserted. Eta's exact
+PGR15 evolution still contains intrinsic stretching, transverse parents,
+the transport commutator and both window endpoints. V_created does not
+solve an independent NS equation. None of those sources is dropped by
+PGR30--PGR32. The new parent power does not close the full vorticity
+scaling gap or provide the original-data K_G. Arbitrary-data regularity
+on both domains remains open.

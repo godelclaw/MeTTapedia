@@ -586,6 +586,69 @@ def coherence_record_heat():
             'certification': 'finite exact identities; global maxima, total variation and all-correlation arguments analytic'}
 
 
+def inherited_critical_sparseness():
+    """Check the inherited-volume price and the need for one joint line.
+
+    Chebyshev, spherical averaging and the PDE use of the existing parent
+    bound are analytic. The cone example is kinematic, not an NS history.
+    """
+    m, volume, eps, c, nu, omega, q, t = s.symbols(
+        'M volume eps c nu Omega q t', positive=True)
+    radius = c*s.sqrt(nu/omega)
+    density = m**3/(eps**3*omega**3*volume*radius**3)
+    zero(density-m**3/(volume*eps**3*c**3*nu**R(3, 2)*omega**R(3, 2)),
+         'inherited L3 high-set volume at the critical radius')
+    threshold = (2/volume)**R(2, 3)*m*m/(eps*eps*c*c*nu*q*q)
+    zero(s.powdenest(density.subs(omega, threshold*t*t), force=True)
+         -q**3/(2*t**3), 'original threshold pays half the joint volume budget')
+    require(s.diff(q**3/(2*t**3), t).is_negative,
+            'the inherited volume bound improves at every higher level')
+    sparse_radius = (2/volume)**R(1, 3)*m/(eps*q*omega)
+    zero(s.powdenest((sparse_radius/radius)**2, force=True)-threshold/omega,
+         'inherited sparse radius Omega^-1 improves on the critical Omega^-1/2 radius')
+
+    # Average full-diameter occupation over unit directions. Rearrangement
+    # maximizes the radial weight |z|^-2 at the centered ball of equal volume.
+    rho, delta, rad = s.symbols('rho delta rad', positive=True)
+    small_radius = rho*delta**R(1, 3)
+    weighted = s.integrate(4*s.pi, (rad, 0, small_radius))
+    zero(weighted/(4*s.pi*rho)-delta**R(1, 3),
+         'spherical diameter average gives the cube-root density on the SAME radius')
+    zero(2*(q**3/2)-q**3, 'unite the two bad sets before selecting a direction')
+    lam, epsilon = R(32, 65), R(16, 65)
+    line_density = R(9, 10)
+    zero(lam-epsilon-R(16, 65), 'generated and inherited levels add to the physical cutoff')
+    require(line_density < R(15, 16), 'strict margin for the certified sparse-slice consumer')
+    zero(line_density**3/2-R(729, 2000), 'each set receives one joint volume allowance')
+    signed_generated, signed_parent = s.symbols('signed_generated signed_parent', real=True)
+    zero(lam*omega-(signed_generated+signed_parent)
+         -((lam-epsilon)*omega-signed_generated+epsilon*omega-signed_parent),
+         'same signed component gives the exact high-set inclusion')
+
+    # Two open cones each miss a whole diameter; their union contains every
+    # nonzero point. Thus separate existential line witnesses cannot be glued.
+    cone_a = s.diag(1, -R(1, 2), 1)
+    cone_b = s.diag(-R(1, 2), 1, 1)
+    require(cone_a[1, 1] < 0 and cone_b[0, 0] < 0,
+            'each cone is empty on its own chosen diameter')
+    require(cone_a+cone_b == s.diag(R(1, 2), R(1, 2), 2),
+            'positive sum forces their union to fill every diameter except its center')
+    require(all(value > 0 for value in (cone_a+cone_b).diagonal()),
+            'no nonzero vector lies outside both cones')
+    return {'inherited_vorticity': 'zeta=curl a, grad a=calG(M), SAME sliding NS history',
+            'uniform_L3_bound': 'Mcal=V_D^(1/3)*sqrt(2)*C_G*M_star in physical volume',
+            'critical_ball_parent_fraction': str(s.factor(density)),
+            'original_threshold': str(threshold),
+            'line_choice': 'unite generated and parent bad sets in 3D, then choose ONE diameter',
+            'same_radius_volume_to_line': 'volume fraction d gives some diameter fraction <= d^(1/3)',
+            'physical_cutoff': str(lam), 'generated_cutoff': str(lam-epsilon),
+            'parent_cutoff': str(epsilon), 'each_volume_budget': '729/2000',
+            'joint_line_density': str(line_density),
+            'counterexample': 'separate sparse lines do NOT imply a sparse line for their union; open-cone example is kinematic',
+            'OPEN': 'generated eta critical-volume sparseness at actual running physical peaks AND compatible physical analytic extension',
+            'scope': 'inherited part only; no generated self-stretching payment or whole power-gap closure'}
+
+
 if __name__ == '__main__':
     report = {'clock': clock(), 'smoothing_and_energy': smoothing_and_energy(),
               'reaction': reaction_and_absorption(), 'physical_sources': physical_sources(),
@@ -596,6 +659,7 @@ if __name__ == '__main__':
               'projected_transport_fixture': projected_transport_fixture(),
               'relative_direction_history': relative_direction_history(),
               'coherence_record_heat': coherence_record_heat(),
+              'inherited_critical_sparseness': inherited_critical_sparseness(),
               'certification': 'exact algebra; continuum statements analytic, not Lean-certified',
               'source_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
     print(json.dumps(report, indent=2, sort_keys=True))
