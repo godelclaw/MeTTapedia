@@ -3841,6 +3841,41 @@ stronger-current comparison is not identified with the actual nonlinear
 chain. These finite calculations leave a volume- and depth-uniform strict
 margin below the half-threshold unproved.
 
+\paragraph{The complete Gaussian bridge.}
+A separate finite computation, outside Lean, evaluates the fine
+field-strength conditional mean after $r$ Gaussian integrations at penalty
+four at every step. The incoming reference has $j$ earlier Gaussian steps;
+the fine and retained sides are $2^rL$ and $L$. The
+\href{https://github.com/godelclaw/MeTTapedia/blob/8f26b397691ab935e01c8be27b1a4914c6a1a936/tools/yang-mills/averaged_gaussian_bridge.py}{bridge diagnostic}
+and its
+\href{https://github.com/godelclaw/MeTTapedia/blob/8f26b397691ab935e01c8be27b1a4914c6a1a936/tools/yang-mills/averaged_gaussian_bridge_results.json}{recorded calculations}
+retain every alias, the anisotropic propagator and the weighted gauge
+projection. The implemented Gaussian regression uses
+$\operatorname{curl} C_j Q_r^*P_{j+r}$ with each level's own Fourier
+volume normalization. Here $C_j$ is the diagonal propagator
+representative and $P_{j+r}$ the full physical precision. Independent
+one- and two-step rooted solves check the formula in their stated cases,
+including charged flat backgrounds and the resonant zero-curvature
+sector; the largest comparison error is below $6\cdot10^{-14}$.
+
+For $j=0$, the largest tested neutral plaquette LP responses multiplied
+by $4^r$ are
+\[
+\begin{array}{c|rrrr}
+ L\backslash r&1&2&3&4\\\hline
+ 3&0.9165&0.9140&0.8735&0.8374\\
+ 4&1.1388&1.0948&1.0316&\text{not tested}
+\end{array}
+\]
+These maxima cover only the sampled fine positions; the data also retain
+finite Fourier $\ell^1$ envelopes covering all fine positions. The
+charged-conjugation and holonomy frequency-shift errors are below
+$2\cdot10^{-16}$. The calculation tests a bound on the complete bridge
+without multiplying one-step norm estimates. It proves no uniform
+volume/depth bound, nonlinear conditional-center margin, actual
+collar/reference partition comparison or signed reserve. Its floating-point
+errors are not rigorous enclosures.
+
 \paragraph{A Gaussian warning about identity-reference entropy.}
 On the coarse torus of side three, set $V_0=e^{\mathbf i\pi/6}$ and
 $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,

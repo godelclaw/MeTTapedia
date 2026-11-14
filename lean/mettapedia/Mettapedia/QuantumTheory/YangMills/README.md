@@ -5593,6 +5593,16 @@ Schur checks were not repeated in that run. The current penalty and
 prior history are explicit independent parameters. A strict margin uniform in volume/depth and its nonlinear
 counterpart remain open. These calculations enter no Lean theorem.
 
+The [complete Gaussian bridge diagnostic](../../../../../tools/yang-mills/averaged_gaussian_bridge.py)
+and [recorded checks](../../../../../tools/yang-mills/averaged_gaussian_bridge_results.json)
+evaluate curvature transport from Gaussian level `j` to `j+r`, with penalty
+four at every level, all aliases and the full weighted gauge projection.
+Independent rooted solves, charged conjugation and resonant zero-curvature
+modes are checked. The finite calculations probe the `4^r` rescaling
+without multiplying one-step norm envelopes. They do not prove a uniform
+Gaussian or nonlinear center bound, a collar/reference partition estimate,
+or the signed reserve.
+
 [SU2WilsonAveragedHistoryStability.lean](SU2WilsonAveragedHistoryStability.lean)
 proves a classical barrier uniform in volume and every positive depth:
 

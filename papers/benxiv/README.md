@@ -1346,6 +1346,12 @@ group-cost minima and both normalization integrals. Locating that aligned
 maximum, proving the sourced cap, and paying the actual collar/minimum
 comparison and signed reserve remain open.
 
+The [Gaussian bridge diagnostic](../../tools/yang-mills/averaged_gaussian_bridge.py)
+checks complete curvature transport across several scales against
+independent rooted solves, including charged and resonant sectors.
+Its finite floating-point results remain separate from the unproved
+uniform nonlinear center and collar/reference estimates.
+
 ## Status discipline
 
 - “Proved” means a theorem about the stated object was checked in the relevant
