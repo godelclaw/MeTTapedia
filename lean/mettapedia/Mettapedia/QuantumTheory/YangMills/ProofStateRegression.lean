@@ -75,6 +75,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonRootedCenterComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonFlatCurrentSources
 import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedSourceEntry
 import Mettapedia.QuantumTheory.YangMills.MaxwellRootChartCalibration
+import Mettapedia.QuantumTheory.YangMills.WilsonWindingHaarIncrement
 
 
 /-!
@@ -1996,3 +1997,20 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonConditionalWindingEntropy.log_chartPartition_hasDerivAt
 #check Mettapedia.QuantumTheory.YangMills.WilsonConditionalWindingEntropy.abs_log_partition_add_minimum_sub_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonConditionalWindingEntropy.calibrated_chart_reference_source_entropy
+
+-- Full-group winding-source debits retain the exact regional normalizers.
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingHaarIncrement.field_eq_rootedSection
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingHaarIncrement.pair_response_zero
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingHaarIncrement.pair_series_eq_rows
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingHaarIncrement.energy_response_zero
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingHaarIncrement.energy_hessian_bound
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingHaarIncrement.energy_force_bound
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingHaarIncrement.energy_increment
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingHaarIncrement.energy_increment_supported
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingHaarIncrement.frozen_source_increment_supported
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingHaarIncrement.exists_root_log
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingHaarIncrement.frozen_root_source_increment
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingHaarIncrement.wilson_cost_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingHaarIncrement.sourced_wilson_cost_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingHaarIncrement.regional_source_ratio_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingHaarIncrement.thermal_sourced_wilson_cost_lower

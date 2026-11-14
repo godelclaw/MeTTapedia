@@ -237,3 +237,4 @@ import Mettapedia.QuantumTheory.YangMills.WilsonRegularMinimumShifts
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularEntropy
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalWindingSource
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalWindingEntropy
+import Mettapedia.QuantumTheory.YangMills.WilsonWindingHaarIncrement
