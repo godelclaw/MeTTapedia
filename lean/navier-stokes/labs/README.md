@@ -114534,6 +114534,20 @@ factors making the old charges summable. Its physical heat length exceeds
 the critical length sqrt(nu/Omega_j) by a factor with power 2^(j/10).
 No new estimate prices the remaining signed interactions in this interval.
 
+There is also a necessary source size at the actual record. Since
+`||curl b_j||infinity<=sqrt(2)||grad b_j||F,infinity`, the same estimate
+gives `||curl b_j(t_j)||infinity<=20sqrt(2)K0 Omega_j/[(j+4)(j+5)]`.
+For every j with `(j+4)(j+5)>=64K0`, fixed from the original parameters,
+
+```text
+||curl c_j(t_j)||infinity >= Omega_j/2.                (RHT8)
+```
+
+This follows from the full vorticity norm and the triangle inequality;
+no spatial maximizer has to be attained. Thus sufficiently high actual
+records require a large recent Duhamel contribution. Its source still
+contains the entire fluid ancestry, not newly isolated independent parents.
+
 RHT4 does not assert that a complete record doubling fits inside I_j,
 that these windows cover every dangerous time, or that the recent state
 can forget how the old state changed it. It pays neither the global BKM

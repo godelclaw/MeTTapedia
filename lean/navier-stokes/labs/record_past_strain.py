@@ -53,6 +53,8 @@ def main():
     partial = s.summation(cost, (j, 0, n))
     zero(partial-(5-20/(n+5)), 'every finite number of record windows')
     need(s.limit(partial, n, s.oo) == 5, 'the same finite bank covers all record counts')
+    need(2*s.Rational(20, 64)**2 < s.Rational(1, 4),
+         'at sufficiently high original-threshold records the recent curl supplies at least one half')
     lag, B = s.symbols('lag B', positive=True)
     lag_j = lag*(2**(-j)*(j+4)*(j+5)/20)**s.Rational(4, 5)
     h_j = 1/(B*2**j)
@@ -124,6 +126,7 @@ def main():
         'noncommuting_matrix_scope': 'algebra only; actual transported directions cannot be replaced by recent-only directions',
         'directional_payment_scope': 'all arbitrary-flow first-record windows, including generated past; not all physical time',
         'remaining_bill': 'complete recent signed deformation, record gaps and all original boundary memory',
+        'actual_record_consumer': 'if (j+4)(j+5)>=64 K0, ||curl c_j(t_j)||infinity>=Omega_j/2',
         'Tao_or_forced_exclusion': False,
         'analytic_not_checked': 'kernel inequalities, local entry thresholds, actual PDE histories and stochastic representation',
         'new_Lean_or_arbitrary_data_continuation': False,
