@@ -120742,3 +120742,319 @@ resources already spent, including the initial memory-producing layer.
 ```sh
 python3 -O lean/navier-stokes/labs/isotropic_memory_reachability.py
 ```
+
+## Above-threshold diffusion is paid, but its Cauchy receiver is different
+
+[`threshold_cauchy_renewal.py`](threshold_cauchy_renewal.py) checks a
+positive active-vorticity account and an exact unforced-flow test of its
+stochastic interpretation. The physical account pays diffusion of vorticity
+above an original threshold on both R3 and T3, without requiring full L1
+vorticity on R3. The stochastic Cauchy formula retains a different,
+deformation-weighted threshold. An explicit globally decaying flow shows
+why these two diffusion measures cannot be identified.
+
+The renormalization, level-set measure, Brownian support and actual-time
+arguments are analytic self-review, not new Lean results or independent
+review. The checker verifies finite Hessians, exact NS/pressure identities,
+controlled-path geometry and the coefficients of an actual record birth.
+The Kato/Tanaka and stochastic Cauchy mechanisms are reused; no priority
+claim is made for their general theory. See
+[Constantin--Iyer](https://arxiv.org/abs/math/0511067v4) and
+[Eyink--Gupta--Zaki, Section 2.2](https://arxiv.org/html/1912.06677v1).
+No wall-source statement is used on the boundary-free domains here.
+
+### A nonnegative original account pays the complete active diffusion
+
+Let u be an actual smooth unforced prefix on R3 or the normalized period-2pi
+torus. Set r=|omega|, xi=omega/r away from zeros, N=(omega.grad)u,
+E=||u||2^2 and Z=||grad u||2^2=||omega||2^2. Fix B>0 with
+B>=||omega0||infinity BEFORE all same-datum prefixes. Use
+
+```text
+F_B(z)=(|z|-B)_+, L_B(t)=int F_B(omega(t)),
+J_B(t)=E(t)/(2nu)+L_B(t)>=0.
+```
+
+For any convex radial profile Phi(r), its vector Hessian is
+`Phi''(r) xi xi^T+(Phi'(r)/r)(I-xi xi^T)`. The complete convex limit for
+F_B therefore gives
+
+```text
+L_B'+nu D_B=S_B, S_B=int_(r>B) xi.N,
+D_B=int_(r>B) r|grad xi|^2
+                      +int delta(r-B)|grad r|^2.       (TCA1)
+```
+
+The second term is a positive threshold-surface measure. At a regular
+level it is `int_(r=B)|grad r| dS`; at degenerate levels retain the
+convex-approximation measure. It is NOT a vorticity-zero nodal term:
+B is strictly positive. Both terms are needed.
+
+Actual incompressibility, the curl identity and Cauchy--Schwarz give
+`S_B<=int |N|<=Z`. Since E'=-2nu Z,
+
+```text
+J_B'+nu D_B<=0,
+J_B(t)+nu int_0^t D_B<=E0/(2nu).                     (TCA2)
+```
+
+This is one finite ORIGINAL nonnegative account, on every available
+same-datum prefix. It pays a specified energy-level geometric cost, not
+a continuation criterion. At seams carry the remaining E, actual excess
+and spent diffusion with the same B. The kinetic debit is shared with
+other partial estimates, not issued again for each component.
+
+There is no full-vorticity L1 hypothesis on R3: above B,
+`(r-B)<=r^2/(4B)`, with remainder `(r-2B)^2/(4B)`. Thus L_B is integrable
+from the actual L2 curl. Smooth convex profiles supported away from
+r=0, followed by large spatial cutoffs, justify TCA1--2 there. Cutoff
+errors vanish using integrability, bounded smooth-prefix drift and the
+L1 source. The final allowance contains no uncontrolled drift norm.
+
+A positive mixture over thresholds with finite total weight W satisfies
+
+```text
+J_mix=W E/(2nu)+int w(B)L_B dB,
+J_mix'+nu int w(B)D_B dB<=0, J_mix(0)=W E0/(2nu).      (TCA3)
+```
+
+For W=1 this shares one original account. An infinite collection of
+independently full-sized banks cannot be added for free. Its radial
+observer derivative is at most W; this operation does not manufacture
+an unbounded high-amplitude weight or a critical-power gain.
+
+### Thresholded stochastic Cauchy cancellation keeps its receiver
+
+Fix a supplied actual smooth prefix, endpoint (t,x), and the same reverse
+Cauchy pair used in CS5:
+
+```text
+dY_h=-u(t-h,Y_h)dh+sqrt(2nu)dW_h,
+R_h'=R_h grad u(t-h,Y_h), R_0=I,
+Z_h=R_h omega(t-h,Y_h), E Z_h=omega(t,x).
+```
+
+Right multiplication and the physical vorticity equation cancel the
+entire drift of Z. Its quadratic variation uses `R_h grad omega`, not
+an independently averaged receiver. Convex Ito--Tanaka gives
+
+```text
+E F_B(Z_h)-F_B(omega(t,x))=nu E int_0^h D_B^R da,
+D_B^R=1_(|Z|>B)sum_j[|R partial_jomega|^2
+                              -(e.R partial_jomega)^2]/|Z|
+           +delta(|Z|-B)sum_j(e.R partial_jomega)^2,
+e=Z/|Z|.                                            (TCA4)
+```
+
+Fields on the right use the same reverse path and receiver. The last
+term is the scalar local-time contribution at the NONZERO threshold.
+The formula uses convex approximations globally; there is no omission
+at zeros, where F_B is identically zero nearby.
+
+Conditional reaveraging at compatible deterministic seams still reduces
+this convex observation while preserving its signed vector mean. But the
+threshold here is |R omega|=B, an ellipsoid in the past physical seed.
+It cannot be replaced by the physical |omega|=B surface in TCA1.
+
+A common original bound on the time integral of
+`sup_x E F_B(Z_(t-s(t)))` would give BKM allowance BH plus that bound.
+The original allowance is NOT proved here. Free seam optimization
+returns the unknown physical excess, just as in CS15.
+
+### An exact decaying flow produces stochastic excess without a physical record
+
+For any A,nu>0 the FULL periodic field and its pressure are
+
+```text
+U=(sin z+cos y,sin x+cos z,sin y+cos x),
+u(t)=A exp(-nu t)U, p(t)=-[|u(t)|^2-3A^2 exp(-2nu t)]/2,
+curl U=U, Delta U=-U, div U=0.
+```
+
+This is an actual global smooth unforced NS solution. The exact identity
+
+```text
+6-|U|^2=(sin z-cos y)^2+(sin x-cos z)^2+(sin y-cos x)^2
+```
+
+shows B=||omega0||infinity=sqrt6 A, attained at (pi/4,pi/4,pi/4).
+Consequently the physical L_B and D_B vanish for ALL positive times:
+`|omega(t,x)|<=B exp(-nu t)<B`. Its original account still contains
+kinetic energy; it is the ACTIVE diffusion that is zero.
+
+Nevertheless, fix ANY T>0 and xstar=(-pi/4,-pi/4,-pi/4), a permanent
+physical stagnation point with omega(T,xstar)=0. Put e=(1,1,1)/sqrt3.
+Consider a controlled REVERSE SAMPLING path, with the fluid unchanged:
+Y=xstar for h<=T/2, then
+`Y=xstar+d(h)(1,1,1)`, d(h)=pi(h-T/2)/T for T/2<=h<=T.
+It ends at the ORIGINAL maximal-vorticity seed. Along this entire path,
+
+```text
+U(Y)=sqrt2 sin d (1,1,1),
+(grad U)(Y)e=sqrt2 cos d e.
+```
+
+Since R'=R grad u, its expanding column is exact. All cos d are
+nonnegative. The holding first half alone supplies
+
+```text
+|Z_T|>=B exp(L)>B,
+L=(sqrt2 A/nu)[exp(-nu T/2)-exp(-nu T)]>0.             (TCA5)
+```
+
+The required Brownian control has derivative
+`(Y'+u(T-h,Y))/sqrt(2nu)` and finite Cameron--Martin action, bounded by
+`3pi^2/(2nu T)+3A^2 T/nu`. This is an auxiliary path used to test the
+actual stochastic law; no force is applied to the fluid. The reverse
+position/matrix solution is continuous in the driving additive path.
+Brownian full support therefore gives a positive-probability neighborhood
+with |Z_T|>B. Bounded smooth coefficients justify expectations and spatial
+continuity. Hence, at xstar and on an open spatial neighborhood,
+
+```text
+E F_B(Z_T)>0, although F_B(omega(T,x))=0 everywhere.   (TCA6)
+```
+
+There is NO probability lower bound uniform in A, nu or T asserted.
+The nonzero stochastic excess is exactly canceled in TCA4's signed
+reconstruction. It is not physical creation of above-threshold vorticity.
+In particular the transported convex credit can be positive while the
+entire physical active diffusion TCA1 is zero. A bound or identification
+using only that physical diffusion cannot remove the receiver weights.
+The credit is favorable; this example does not say it must be discarded
+or paid as a new physical loss.
+
+This is not a failure of every original-data threshold or allowance.
+Indeed |grad U|_F^2=3 everywhere, so every realization satisfies
+`|Z_h|<=B exp(sqrt3 A/nu)`. Choosing that LARGER original threshold removes
+this specific auxiliary excess. For the displayed B, the same original
+bound pays its time integral on any horizon by
+`H B[exp(sqrt3 A/nu)-1]`. Physical BKM is at most
+`B[1-exp(-nu H)]/nu`. Thus the regular example remains completely paid;
+its purpose is to test what an attempted general payment actually observes.
+
+### Prepared stochastic excess can persist, and one original seam removes it
+
+The same ABC example gives a stronger all-time diagnostic. Use the FORWARD
+common-noise material vector `J_(0,t)(a)omega0(a)`. Start the controlled
+trajectory at the original maximum, move diagonally to xstar during
+`epsilon=log2/nu`, then hold there until `S=log8/nu`. On the diagonal,
+`(grad U)e=sqrt2 cos d e`, with 0<=d<=pi/2. The transition cannot shrink
+this column. The holding part produces logarithmic gain at least
+
+```text
+gamma=3sqrt2 A/(8nu).
+```
+
+The ENTIRE later contraction of any receiver, under ANY future Brownian
+path, is at most `D_tail=sqrt3 A/(8nu)`, because |grad U|_F=sqrt3 and
+the velocity decays. Their difference is strictly positive. Continuity
+therefore supplies a positive-volume set of initial labels and one
+positive-probability early-noise event such that
+
+```text
+|J_(0,t)(a)omega0(a)|>=B exp[(gamma-D_tail)/2]>B,
+                                                    every t>=S.
+```
+
+No future event or repeated fresh random success is required. Each
+additive-noise material map preserves volume. Integrating over labels
+and averaging gives a positive constant lower bound on the SPATIAL MEAN
+of `C_0^B(t,x)=E F_B(Z_t)` for every t>=S. Thus
+
+```text
+int_0^infinity sup_x C_0^B(t,x)dt=infinity,
+while int_0^infinity ||omega(t)||infinity dt<=B/nu.
+```
+
+This is persistent PREPARED auxiliary amplification, not indefinitely
+renewed physical stretching. On each finite horizon its unaveraged cost
+still has a finite original bound proportional to H. It does not refute
+the goal's permitted horizon-dependent allowance.
+
+A single original deterministic seam repairs this example. Put
+
+```text
+kappa=sqrt3 A/nu, sstar=log(1+kappa)/nu.
+```
+
+At that seam average old noise conditionally, replacing its auxiliary
+vector by the full actual omega(sstar) and preserving the future label
+and receiver. Carry the same physical solution. Every remaining witness
+has norm at most
+
+```text
+B exp(-nu sstar)*exp(kappa exp(-nu sstar))<=B,
+```
+
+since `log(1+kappa)>=kappa/(1+kappa)`. Therefore the thresholded cost is
+IDENTICALLY ZERO for all t>=sstar after this reaveraging. Before the seam
+it is at most B(exp(kappa)-1). The original remaining-time bank
+`B(exp(kappa)-1)(sstar-t)_+` pays the chosen auxiliary cost over ALL time,
+with total
+
+```text
+(B/nu)log(1+kappa)[exp(kappa)-1].
+```
+
+There is no physical reset, new forcing or new reserve at the seam.
+The past cost remains spent. The repair uses the known complete decay of
+THIS actual family. No analogous original time after which an arbitrary
+flow's dangerous parents have decayed is supplied. This is a complete
+calibration of a stochastic history operation, not the general payment.
+
+### At a physical record birth the threshold surface supplies the leading cost
+
+Reuse the actual coupled local NS datum `A(sin y,sin z,sin x)`, A>nu,
+with B=sqrt3 A. The eight original maxima have four growing and four
+receding phases. Near each growing maximum,
+
+```text
+r-B=v t-a|x-xj|^2+o(t+|x-xj|^2),
+v=sqrt3 A(A-nu), a=A/(2sqrt3), q=sqrt3 A^2=v+6nu a.
+```
+
+The full canonical pressure is zero only initially; its first derivative
+is `-2A^3 cosx cosy cosz`. The complete curl jets and initial Hessians
+are retained. With normalized volume (2pi)^3, the resulting LEADING
+terms over all four growing regions are
+
+```text
+L_B=4 v^(5/2)t^(5/2)/(15pi^2 a^(3/2))+o(t^(5/2)),
+S_B=2q v^(3/2)t^(3/2)/(3pi^2 a^(3/2))+o(t^(3/2)),
+D_surface=4v^(3/2)t^(3/2)/(pi^2 sqrt(a))+o(t^(3/2)),
+D_angular=8v^(5/2)t^(5/2)/(15pi^2 a^(3/2))+o(t^(5/2)). (TCA7)
+```
+
+Direct differentiation of the leading mass, with q-v=6nu a, equals
+the leading source minus nu times the surface diffusion. Direction
+variation starts one time power later. Omitting the threshold surface
+would therefore lose the leading viscous cost of this actual new record.
+The Taylor/localization argument is analytic; these coefficients do not
+claim control of later returns or a larger full-datum threshold.
+
+### What this pays and what remains open
+
+TCA2 is a complete original payment for ACTIVE ENERGY-LEVEL diffusion,
+including the nonzero level-surface term on both domains. Under whole-space NS
+concentration with B scaled as lambda^2, the account and its integrated
+diffusion scale as lambda^(-1). The sufficient angular action
+`int [int_(r>B) r^2|grad xi|^2]^(2/3)dt` is scale invariant. No missing
+critical gain is supplied by the account or positive threshold mixtures.
+
+For forcing f, the bank inequality retains
+`int u.f/nu+int_(r>B) xi.curl f`; zero kinetic work does not remove the
+second term. An averaged equation likewise retains its actual curl
+residual in both TCA1 and the Cauchy martingale. Energy cancellation
+alone is not the physical unforced identification.
+
+A surviving stochastic reserve must preserve signed cancellations and
+account for prepared stochastic amplification as well as genuine later
+records. TCA6 prevents substituting a physical local active-diffusion
+clock for its transported receiver. Neither this finding nor the
+positive partial bank pays PGR6, GCS4, generated critical sparseness or
+the original-data BKM bound. All arbitrary-data claims remain open.
+
+```sh
+python3 -O lean/navier-stokes/labs/threshold_cauchy_renewal.py
+```
