@@ -114393,3 +114393,167 @@ analytic and self-reviewed, not kernel-certified or independently reviewed.
 ```sh
 python3 -O lean/navier-stokes/labs/gated_pressure_episode.py
 ```
+
+## One original budget for the heat-smoothed past at records
+
+[`record_past_strain.py`](record_past_strain.py) checks the algebra behind
+a partial payment for arbitrary actual unforced flows on R3 and fixed T3.
+It reuses the earlier causal heat-propagated past-state carrier. A sequence
+of record-dependent lags gives one finite original-data budget for its
+full gradient on first vorticity-record windows. This past state includes
+previously generated motion. The recent nonlinear term, record gaps and
+the full continuation estimate remain unpaid. The kernel bounds and PDE
+history implications are analytic and self-reviewed, not new Lean proofs.
+
+### Select every parameter before the future prefixes
+
+Use actual finite-energy unforced NS prefixes in the smooth Sobolev class
+of the continuation consumers, with their full pressure, positive viscosity
+nu and E0=||u0||2^2. In this class the global vorticity supremum is
+continuous on compact prefixes. Norms here use physical
+volume; fixed normalized-torus conventions change the domain constants.
+The unforced energy inequality gives ||u(s)||2<=sqrt(E0) on every prefix.
+Initial local Sobolev theory supplies a time T0>0 and a known vorticity
+cap M0 there. Neither is defined by an uncontrolled future supremum.
+
+Choose B>max(M0,4/T0) and tau=T0/4. Let t_j be the first crossing of
+Omega_j=B 2^j by ||curl u||infinity, whenever it occurs in the supplied
+prefix. Define
+
+```text
+h_j=1/(B 2^j), I_j=[t_j-h_j,t_j],
+delta_j=tau[2^(-j)(j+4)(j+5)/20]^(4/5),
+b_j(s)=exp(nu delta_j Delta)u(s-delta_j), c_j=u-b_j.    (RHT1)
+```
+
+Every t_j is at least T0. The lags decrease, since
+`(delta_(j+1)/delta_j)^(5/4)=(j+6)/(2(j+4))<=3/4`.
+Thus every s-delta_j lies in the existing past, at least T0/2, for s in
+I_j. The construction never starts a new fluid or resets its datum.
+
+### Pay the whole past boundary state
+
+For a fixed domain constant C_D, the heat gradient estimate gives
+
+```text
+||sym grad exp(nu delta Delta)f||op,infinity
+ <=||grad exp(nu delta Delta)f||F,infinity
+ <=C_D(nu delta)^(-5/4)||f||2.                         (RHT2)
+```
+
+On R3, Gaussian convolution and Cauchy--Schwarz give the exact scalar
+kernel norm
+`||partial_i G_t||2^2=sqrt(2)/(128 pi^(3/2)t^(5/2))`.
+Summing derivative directions and vector components gives
+`C_R3=sqrt(3)2^(-13/4)pi^(-3/4)`. On the fixed torus, the derivative
+heat-kernel Fourier sum has the same short-time power; the spectral gap
+handles large times. Its constant mode vanishes after differentiation,
+so a nonzero velocity mean causes no problem. No endpoint Riesz or Leray
+bound on L-infinity is assumed.
+
+The energy cap applies to the **actual** boundary state u(s-delta_j),
+including all parents generated before that time. Consequently
+
+```text
+A_j=int_(I_j)||grad b_j(s)||op,infinity ds
+ <=k_j=K0 20/[(j+4)(j+5)],
+K0=C_D sqrt(E0)/[B(nu tau)^(5/4)],
+sum_(j=0)^n k_j=K0[5-20/(n+5)].                       (RHT3)
+```
+
+There is therefore one nonnegative reserve
+
+```text
+K_old=5K0,
+R_n=K_old-sum_(j=0)^n A_j>=20K0/(n+5)>=0.             (RHT4)
+```
+
+All initial capital is fixed from the original datum and viscosity before
+every solution prefix, number of records or path observation. Its
+nonnegativity follows from the proved bound. Each charge can be booked
+when that record window has completed, using only the actual past.
+Overlapping windows are counted separately in both the charge and its
+majorant; they are not assumed to partition physical time.
+
+### The stochastic consumer keeps its actual direction
+
+For the actual additive-noise flow, its spatial deformation satisfies
+`J'=grad u(t,X)J`. With xi=Je/|Je|, e nonzero,
+
+```text
+d log|Je|/dt=xi.sym(grad u)xi
+           =xi.sym(grad b_j)xi+xi.sym(grad c_j)xi.      (RHT5)
+```
+
+On I_j the absolute integral of the first term is at most A_j, for every
+actual path and transported direction. Its summed contribution is at
+most K_old, pathwise and hence in expectation. This is a consumer for
+the existing stochastic Cauchy route; it does not construct a new
+stochastic representation or bound the full expected deformation.
+
+Keep the **same actual** path and direction in the recent term. One
+cannot replace them by those of a recent-only equation or factor its
+deformation norm out of this estimate. The checker's trace-free matrix
+example has D=diag(4,1/4,1), a right-angle rotation R, and
+`D^(-1)R D e1=16e2`, while removing R gives `D^(-1)D=I`.
+The rotation has zero symmetric strain but changes later stretching.
+This is an algebraic warning, not a constructed finite-energy NS flow.
+
+### Retain the recent equation and its boundary source
+
+The exact mild equation on the same original history gives
+
+```text
+c_j(s)=int_(s-delta_j)^s exp(nu(s-a)Delta)N(u(a))da,
+N(u)=-Pi div(u tensor u),
+(partial_s-nu Delta)b_j=exp(nu delta_j Delta)N(u(s-delta_j)),
+(partial_s-nu Delta)c_j
+             =N(u(s))-exp(nu delta_j Delta)N(u(s-delta_j)). (RHT6)
+```
+
+Every pressure projection, shared phase and generated output remains.
+This is an Eulerian mild decomposition, not a finite-memory model. The
+recent source uses the full u(a) and thus retains all of its ancestry;
+RHT4 pays only the direct heat-propagated boundary channel.
+The old observer is not a freely decaying heat solution. For a
+differentiable moving lag delta(s), its delayed source has the additional
+factor `1-delta'(s)`. Reclassifying the two components changes their
+boundary observations by opposite amounts; the physical fluid stays the
+same. A reserve depending on those observations needs its own seam terms.
+RHT4 estimates the gradient at fixed lags and assumes no free retuning.
+
+The unpaid recent-memory interval is still much longer than h_j:
+
+```text
+delta_j/h_j
+ =tau B 2^(j/5)[(j+4)(j+5)/20]^(4/5) -> infinity.      (RHT7)
+```
+
+The lag uses the energy-level exponent Omega_j^(-4/5), with logarithmic
+factors making the old charges summable. Its physical heat length exceeds
+the critical length sqrt(nu/Omega_j) by a factor with power 2^(j/10).
+No new estimate prices the remaining signed interactions in this interval.
+
+RHT4 does not assert that a complete record doubling fits inside I_j,
+that these windows cover every dangerous time, or that the recent state
+can forget how the old state changed it. It pays neither the global BKM
+integral nor the quartic Gres bill or PGA17. It extends the earlier
+original-passive-parent record estimate to the entire heat-propagated
+past boundary on these windows; arbitrary-data continuation remains open.
+
+The partial bound uses energy and heat only. A forced or averaged equation
+with a separately supplied uniform energy cap has the same bound, with
+that cap replacing E0. Its recent equation retains the additional force
+or modified nonlinearity. This estimate alone therefore excludes neither
+the forced constructions nor Tao's averaged dynamics.
+
+Exact checks cover the Gaussian constant, lag powers, telescoping budget,
+nonzero delayed source, heat/source commutation, shared-direction
+decomposition and the noncommuting matrix example. The Fourier past and
+current fields are operator fixtures, not asserted to be two reached
+states of one solution. Actual history realization and the stochastic
+consumer remain analytic, self-reviewed and not newly kernel-certified.
+
+```sh
+python3 -O lean/navier-stokes/labs/record_past_strain.py
+```
