@@ -3967,6 +3967,30 @@ preservation, connected activities and their four
 cutoff/interface responses remain obligations. These primitive estimates
 do not prove the full signed reserve.
 
+[WilsonWindingEnergyAllocation.lean](WilsonWindingEnergyAllocation.lean)
+allocates the complete source increment on arbitrary SU(2) fields. If U=W
+outside physical links S, the absolute selected-source difference is at
+most the sum of a nonnegative regional load at U and at W. Each pair uses
+its entire integer connector support. No regularity or root-coordinate
+bound is assumed.
+
+For disjoint S_i and arbitrary selected anchors T_i, the loads at one
+common U sum to at most `C_alloc*totalAction(U)`, where
+`C_alloc=4*wilsonReserve+2*pairResponseBudget(3)<=referenceHessianBudget`.
+The unchanged source rate satisfies `sigma*C_alloc<=wilsonReserve/64`.
+For beta>=0, source absorption retains 63/64 of the complete common-field reference
+energy. Every comparison field keeps its own load. These constants precede
+volume, reference index, fields and regions; the infinite pair sums are
+absolutely convergent. Gauge invariance and vanishing at all flat fields
+are proved. The actual regional Haar-coordinate specialization permits
+arbitrary retained fields and exteriors.
+
+This pointwise allocation does not supply the actual generated-law kinetic
+comparison, a regional partition-ratio bound, connected activity responses
+or the signed reserve. Its reference index is not a certified integration
+depth, and different comparison fields cannot share one energy debit without
+an additional compatibility estimate.
+
 [WilsonWindingLocality.lean](WilsonWindingLocality.lean) needs physical
 plaquette regularity only in a halo of the changed roots. The complete
 source force is bounded by
