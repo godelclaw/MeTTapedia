@@ -233,3 +233,4 @@ import Mettapedia.ProbabilityTheory.CompactGibbsPolynomialMoments
 import Mettapedia.QuantumTheory.YangMills.WilsonThermalRemainders
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularThermalComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularPhysicalComparison
+import Mettapedia.QuantumTheory.YangMills.WilsonRegularMinimumShifts
