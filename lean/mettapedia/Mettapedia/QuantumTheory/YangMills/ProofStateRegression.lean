@@ -1,4 +1,5 @@
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularThermalComparison
+import Mettapedia.QuantumTheory.YangMills.MaxwellCellBoundary
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularPhysicalComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularMinimumShifts
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularEntropy
@@ -2077,3 +2078,20 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing.no_conditional_price
 #check Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing.generated_reference_price_necessary
 #check Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing.exists_actual_generated_forcing
+
+-- A complete central Maxwell patch retains its fixed-exterior force.
+#check Mettapedia.QuantumTheory.YangMills.MaxwellCellBoundary.regional_softCost_difference
+#check Mettapedia.QuantumTheory.YangMills.MaxwellCellBoundary.regional_softCost_minimum
+#check Mettapedia.QuantumTheory.YangMills.MaxwellCellBoundary.regional_softCost_unique
+#check Mettapedia.QuantumTheory.YangMills.MaxwellCellBoundary.stationaryOn_smul
+#check Mettapedia.QuantumTheory.YangMills.MaxwellCellBoundary.card_region
+#check Mettapedia.QuantumTheory.YangMills.MaxwellCellBoundary.central_non_tree_iff
+#check Mettapedia.QuantumTheory.YangMills.MaxwellCellBoundary.central_support_covered
+#check Mettapedia.QuantumTheory.YangMills.MaxwellCellBoundary.fine_stationary
+#check Mettapedia.QuantumTheory.YangMills.MaxwellCellBoundary.fine_rooted
+#check Mettapedia.QuantumTheory.YangMills.MaxwellCellBoundary.fine_minimum
+#check Mettapedia.QuantumTheory.YangMills.MaxwellCellBoundary.fine_minimum_unique
+#check Mettapedia.QuantumTheory.YangMills.MaxwellCellBoundary.fine_target_curvature
+#check Mettapedia.QuantumTheory.YangMills.MaxwellCellBoundary.fine_other_curvatures
+#check Mettapedia.QuantumTheory.YangMills.MaxwellCellBoundary.fine_kernel_mismatch
+#check Mettapedia.QuantumTheory.YangMills.MaxwellCellBoundary.scaled_regional_minimum

@@ -1,0 +1,21 @@
+{
+  "status": "EXACT_RATIONAL_PASS",
+  "coarse_side": 3,
+  "fine_side": 6,
+  "alpha": 4,
+  "root_count": 3969,
+  "zero_collar_roots": 6,
+  "collar_roots": 784,
+  "central_curl": "9/8",
+  "other_cell_curvature_cap": "15/32",
+  "kernel_mismatch_cap": "15/32",
+  "stationarity_residual": "0",
+  "dual_value": "14277344365576635/36028797018963968",
+  "dual_residual_l1": "135129019/18014398509481984",
+  "field_sup_bound": "8467200",
+  "collar_upper": "16565673224930235/36028797018963968",
+  "collar_upper_decimal": 0.45978979581835044,
+  "qualification": "Finite primitive Gaussian reference only. The collar certificate is external to Lean; no nonlinear or volume-uniform bound follows.",
+  "script_sha256": "8ebcc7f455ac16300b14230af673eb2168f556adc0f522a4ea75ea314c662ad4",
+  "certificate_sha256": "72c643760fe189f8727587d35c560e61ebf81d2f64e2c6dfc4b2c8aaa4646d7b"
+}
