@@ -85,6 +85,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure
 import Mettapedia.QuantumTheory.YangMills.WilsonLocalTempering
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget
+import Mettapedia.QuantumTheory.YangMills.WilsonRelativeCoercivity
 
 
 /-!
@@ -2165,3 +2166,20 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget.fixed_width_selected
 #check Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget.fixed_width_jointCost
 #check Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget.fixed_width_small
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonRelativeCoercivity.conjugation_chord
+#check Mettapedia.QuantumTheory.YangMills.WilsonRelativeCoercivity.relativeCurvature
+#check Mettapedia.QuantumTheory.YangMills.WilsonRelativeCoercivity.plaquette_background
+#check Mettapedia.QuantumTheory.YangMills.WilsonRelativeCoercivity.rooted_relative
+#check Mettapedia.QuantumTheory.YangMills.WilsonRelativeCoercivity.rooted_relative_mass
+#check Mettapedia.QuantumTheory.YangMills.WilsonRelativeCoercivity.curvature_background
+#check Mettapedia.QuantumTheory.YangMills.WilsonRelativeCoercivity.relativePath
+#check Mettapedia.QuantumTheory.YangMills.WilsonRelativeCoercivity.relativeSoft
+#check Mettapedia.QuantumTheory.YangMills.WilsonRelativeCoercivity.relativeSoft_nonneg
+#check Mettapedia.QuantumTheory.YangMills.WilsonRelativeCoercivity.relative_primitive_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonRelativeCoercivity.rooted_path_error_sum
+#check Mettapedia.QuantumTheory.YangMills.WilsonRelativeCoercivity.rooted_soft_background
+#check Mettapedia.QuantumTheory.YangMills.WilsonRelativeCoercivity.relativeCurvature_nonneg
+#check Mettapedia.QuantumTheory.YangMills.WilsonRelativeCoercivity.rooted_relative_coercivity
+#check Mettapedia.QuantumTheory.YangMills.WilsonRelativeCoercivity.primitive_thermal_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonRelativeCoercivity.primitive_stationary_minimum
