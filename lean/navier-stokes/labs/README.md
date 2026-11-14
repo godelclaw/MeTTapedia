@@ -113716,3 +113716,164 @@ Gres payment remains open. No initial reference or reserve is restarted.
 ```sh
 python3 lean/navier-stokes/labs/forward_parent_feedback.py
 ```
+
+
+## Original-parent pressure geometry at velocity-record scales
+
+[`record_parent_geometry.py`](record_parent_geometry.py) checks the finite
+pressure-variation algebra and scaling used below. The analytic estimate
+controls the **original passive-parent** contribution to a local geometric
+pressure observation at large velocity records. It does not control the
+parents generated inside the remainder or give an arbitrary-data renewal
+allowance. No new continuation consumer is needed.
+
+### Actual equations and original constants
+
+Work on R3 or a fixed flat T3, with physical, unnormalized spatial norms,
+positive viscosity, actual smooth unforced NS and canonical pressure.
+Retain the SAME original passive field and complete source:
+
+```text
+H_t+u.grad H=nu Delta H, H(0)=u0,
+a=Pi H, b=H-a, Z=u-a,
+Z_t=nu Delta Z+N(Z)+R,
+R=Pi div(T1+T2),
+T1=b tensor u-u tensor a, T2=a tensor a.              (RPG1)
+```
+
+Passivity gives ||H(t)||8<=M8=||u0||8 before every supplied prefix.
+Use M=sup_(0<=t<=t_*)||u(t)||infinity, scale rho=1/M, and the actual NS
+change of variables U(s,y)=rho u(t_*+rho^2s,x_*+rho y), with the same
+scaling for H,a,b,Z. Viscosity is unchanged; a periodic domain expands.
+The normalized velocity is bounded by one throughout every available
+backward window. The existing RFH4 bounds become
+
+```text
+epsilon=rho^(5/8)M8,
+||H_rho||8<=epsilon,
+||T1_rho||8<=C epsilon, ||T2_rho||4<=C epsilon^2.     (RPG2)
+```
+
+Constants of the Leray and heat operators are fixed and uniform on the
+expanding flat domains. This reuses RFH4 rather than supplying a new
+source bound. Here rho denotes a spatial dilation, not the stock ratio
+F_Z/Fstar in PGA17.
+
+### Interior viscosity controls derivatives of the same parent
+
+Let C>=1 dominate the one-gradient heat and Leray-div heat kernel L1
+constants and put delta=min(1,nu/(1024C^2)). Suppose the normalized
+backward window [-12delta,0] is contained in the existing prefix.
+On the last interval [-delta,0], finite constants depending on nu and
+fixed operator constants give
+
+```text
+||U||C6<=C_nu,
+||H_rho||W^(5,8)<=C_nu epsilon,
+||a_rho||C4+||b_rho||C4<=C_nu epsilon.               (RPG3)
+```
+
+The finite-derivative smoothing used here is classical; see
+[Grujic--Kukavica](https://doi.org/10.1006/jfan.1997.3167) for analyticity
+from Lp and Linfinity data. The particular bootstrap needed for RPG3 can
+be obtained directly from the mild equations. For completeness, commute
+ordered derivatives through the heat operators. On each sliding interval
+of length delta the highest momentum derivative occurs in
+U tensor D^kU+D^kU tensor U. In the norm
+
+```text
+sup_(0<s<=delta) sqrt(s)||D^kU(t0+s)||infinity,
+```
+
+its coefficient is at most 2pi C sqrt(delta/nu)<1/4. The initial term
+uses only D^(k-1)U at the beginning of that interval; every other product
+contains lower derivatives already bounded by induction. Six successive
+interior steps bound U through order six, using no initial derivative
+cap. Five more steps applied to the SAME passive equation, with the
+already bounded U derivatives, give its L8 bounds through order five.
+The original L8 cap supplies each initial passive norm; H is not reset.
+
+Leray boundedness and the local W^(1,8) embedding then give RPG3. This
+avoids assuming that the Leray projection is bounded on Linfinity.
+Embedding constants are uniform on the expanding flat domains. The
+exact tensor in RPG1 now satisfies
+
+```text
+||T1_rho+T2_rho||W^(4,8)<=C_nu(epsilon+epsilon^2),
+||R_rho||W^(3,8)+||R_rho||C2
+                         <=C_nu(epsilon+epsilon^2). (RPG4)
+```
+
+The second bound follows by commuting derivatives with Pi div. The full
+nonlocal projection and every parent tensor term remain present.
+
+### The complete pressure variation, without an observer cutoff
+
+Fix a smooth compact spatial test phi in normalized coordinates. Define
+the gauge-invariant local pressure-work observation
+
+```text
+G_phi(Z)=-4 int phi |Z|^2 Z.grad p_Z,
+dp_Z[R]=(-Delta)^(-1) divdiv(Z tensor R+R tensor Z).
+```
+
+Both pressure legs and the changing receiver contribute:
+
+```text
+DG_phi(Z)[R]=-4 int phi [
+ (2(Z.R)Z+|Z|^2R).grad p_Z+|Z|^2 Z.grad dp_Z[R]].    (RPG5)
+```
+
+For epsilon<=1, RPG3--RPG4 bound Z in C2 and R in C2. Represent the
+pressure gradient as the integral of the three-derivative heat operator
+on its tensor source. On heat times below one, move two derivatives
+onto that source and integrate t^(-1/2); above one integrate t^(-3/2).
+This yields uniform bounds for grad p_Z and for grad dp_Z[R], the
+latter proportional to epsilon+epsilon^2. Hence throughout [-delta,0],
+
+```text
+|DG_phi(Z_rho)[R_rho]|
+ <=C_nu||phi||1[M8 rho^(5/8)+M8^2 rho^(5/4)].        (RPG6)
+```
+
+Its normalized time integral has the same bound times delta. No
+uncontrolled pressure complement or force derivative is assumed.
+All sufficiently large same-datum records satisfy the window and
+epsilon qualifications: choose an original local existence time T0
+with a known velocity cap M0, then an entry threshold larger than
+M0, sqrt(24delta/T0), 1 and M8^(8/5). This threshold qualifies the
+estimate; it does not bound the possible size or number of later records.
+
+### What remains unpaid
+
+RPG6 is an instantaneous and local normalized estimate. Returning to
+physical variables changes the pressure weights. It does not supply a
+finite original-data sum over records, spatial regions or changing tests.
+Generated parents inside Z remain in N(Z); RPG6 does not control their
+geometric pressure variation or Gres. A vanishing parent term at a record
+also does not erase its past. The original reference, hidden state and
+spent resources remain throughout.
+
+A heat-smoothed version gives the same distinction before using the
+interior bootstrap. With S_ell=exp(ell^2Delta), the parent variation has
+bound C||phi||1[epsilon ell^(-19/8)+epsilon^2 ell^(-11/4)]. A sequence of
+frozen lengths ell=rho^(1/4) gives powers rho^(1/32),rho^(9/16).
+These lengths are not an adaptive reserve with free changes. RPG3--RPG6
+remove this auxiliary cutoff for the original-parent part only.
+
+For a modified averaged equation, the exact split includes the additional
+quadratic defect N_avg(u)-N(u). It need not inherit the small original-
+parent factor. No energy-only regularity inference is made here.
+
+The checker verifies the receiver and both pressure tangent legs on the
+complete FPR coefficient fields, using rational heat multipliers. It
+compares the gradient and integration-by-parts forms, checks the 3+2
+homogeneity, the physical periodic cover, all cutoff powers and finite
+bootstrap constants. These are finite algebra checks. The heat kernel
+bounds, actual interior PDE induction and RPG6 remain analytic and
+self-reviewed, not new Lean certificates or independent review. Neither
+the arbitrary-data Gres payment nor a new regularity theorem is claimed.
+
+```sh
+python3 lean/navier-stokes/labs/record_parent_geometry.py
+```
