@@ -113601,3 +113601,118 @@ are analytic; no new continuation consumer or Lean declaration is added.
 ```sh
 python3 lean/navier-stokes/labs/forward_packet_leakage.py
 ```
+
+
+## First self-feedback of the original passive remainder
+
+[`forward_parent_feedback.py`](forward_parent_feedback.py) follows FP1's
+m=1 family through the first time coefficient where the original
+remainder acts on itself. The isolated self-feedback is depleting in the
+fixture. Retained parent and mixed-history terms give the opposite sign
+to the complete coefficient at that order. This is a statement about a
+Taylor coefficient; it does not establish a later reversal of the actual
+pressure work or an unbounded renewal.
+
+### The first autonomous return occurs at fifth order
+
+Keep the actual unforced periodic NS solution and the single ORIGINAL
+passive field
+
+```text
+H_t+u.grad H=nu Delta H, H(0)=u0,
+a=Pi H, b=(I-Pi)H, Z=u-a,
+R=-Pi[(a.grad)Z+(grad u)^T b].
+```
+
+Use coefficients rather than unnormalized time derivatives:
+
+```text
+Z(t)=z2 t^2+z3 t^3+z4 t^4+z5 t^5+O(t^6),
+K=Pi[(grad u0)^T grad p0], z2=-K/2,
+Z_t=nu Delta Z+N(Z)+R,
+5z5=nu Delta z4+N(z2)+R4.                            (FPR1)
+```
+
+Here R4 is the coefficient of t^4 in the FULL actual R. Since Z starts
+at second order, N(Z) starts at fourth order; it first contributes to
+Z at fifth order. Terms involving the existing parents occur earlier
+and cannot be discarded at the fifth order.
+
+For G(v)=4 int p_v v.grad|v|^2, quintic homogeneity gives
+
+```text
+G(Z(t))=c10 t^10+c11 t^11+c12 t^12+c13 t^13+O(t^14),
+c10=-G(K)/32,
+c11=DG(K)[partial_t^3 Z(0)]/96,
+c13=DG(z2)[z5]+D^2G(z2)[z3,z4]
+                         +(1/6)D^3G(z2)[z3,z3,z3].    (FPR2)
+```
+
+Thus the contribution of the autonomous term N(z2)/5 to c13 is exactly
+DG(K)[N(K)]/320. This factor is general. The other terms in FPR1--FPR2
+are required by the same physical history, rather than optional external
+forcing.
+
+### A complete three-dimensional fixture
+
+Take u0=B_1+V_1 from FP1 and nu=1/128 on the normalized ordinary
+period-2pi torus. The complete positive-viscosity momentum and passive
+equations give the following strict rational enclosures:
+
+| Contribution to c13 | Lower bound | Upper bound |
+| --- | ---: | ---: |
+| Autonomous self-feedback | -50.536 | -50.535 |
+| Existing parent term DG(z2)[R4/5] | 307.875 | 307.876 |
+| Direct term DG(z2)[nu Delta z4/5] | 0.575 | 0.576 |
+| Mixed lower-history terms in FPR2 | 195.983 | 195.984 |
+| Complete c13 | 453.898 | 453.899 |
+
+All endpoints are exact rationals with denominator 1000; the checker
+retains the full fractions. In this SAME fixture c10,c11,c12 are all
+negative. In particular G(Z(t)) is negative on a sufficiently short
+actual interval. A positive c13 neither proves that G later crosses zero
+nor licenses evaluation of a truncated Taylor polynomial as a trajectory.
+The passive remainder and the full fluid remain distinct observations.
+These signs concern pressure work; viscosity still dissipates the full
+fluid's kinetic energy.
+
+The two-dimensional base eps=0 is checked separately as a calibration.
+There c10=0, c11=-48222739/60084375<0, while c13>0. It is not used as
+the three-dimensional claim. For any physical nu>0, the primary fixture
+can also be rescaled with A=128nu, u(t)=A v(At); its normalized viscosity
+is 1/128 and its parents rescale on the same original history.
+
+### Verification and the remaining payment
+
+Every Fourier output through order five is retained, including newly
+created velocity, pressure and passive modes. The main fixture's original
+remainder has 0,0,74,208,412,696 modes at orders zero through five.
+A second recurrence solves the pressure-driven discrepancy directly:
+
+```text
+delta=H-u, delta_t+u.grad delta=nu Delta delta+grad p,
+delta(0)=0, Z=-Pi delta.                              (FPR3)
+```
+
+It agrees with the velocity/passive reconstruction before projection at
+every order through five. The full parent balance is checked at every
+order as well; it verifies that no self-feedback appears before fourth
+order in the source. Direct pressure differentiation independently checks
+the lower coefficients and the universal autonomous factor.
+
+Smooth local PDE theory justifies these Taylor coefficients and their
+remainders for each datum, on a common actual NS/passive interval. This
+transfer remains analytic and self-reviewed, not a new Lean certificate
+or a numerical enclosure of a later-time history.
+
+The consumer is a proposed renewal estimate based on depletion of the
+isolated generated component: it must also pay the parent and mixed terms
+in FPR1--FPR2. Paying direct parent work in F_Z's balance is a different
+observation from controlling how parents change G. This calculation adds
+no arbitrary-data bound for that change, no power gain, no reached high
+record of Z and no failure of a finite original-data allowance. The signed
+Gres payment remains open. No initial reference or reserve is restarted.
+
+```sh
+python3 lean/navier-stokes/labs/forward_parent_feedback.py
+```
