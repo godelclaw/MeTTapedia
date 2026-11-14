@@ -114214,3 +114214,182 @@ contains the signed return, adaptive work and any generated-parent terms.
 ```sh
 python3 -O lean/navier-stokes/labs/turnover_discount_threshold.py
 ```
+
+## A gated forecast on an actual amplification interval
+
+[`gated_pressure_episode.py`](gated_pressure_episode.py) tests a repair of
+the preceding heat-pressure correction. TDR's startup threshold assumes
+Y_C(F,0)=1. It is not a universal cost of physical renewal. A quadratic
+gate removes that immediate charge. A separate actual NS interval test
+retains a positive quartic gain with vanishing kinetic-energy expenditure
+across a concentration family. Its discount cost depends on the endpoint
+observations, which cannot be reset for free. The interval and localization
+arguments are analytic and self-reviewed, not new Lean proofs.
+
+### Remove the false startup charge without dropping the equation
+
+Keep TDR's full G,D,C_lambda,Q_lambda and first heat moment M_lambda.
+Set x=C_lambda/F and
+
+```text
+psi(x)=1+x_+^2/(1+x_+^2), Y_g=F psi(x), F<=Y_g<=2F.
+For x>0: n=Y_C=2x/(1+x^2)^2,
+         m=Y_F=(1+x^2+2x^4)/(1+x^2)^2.
+For x<=0: m=1,n=0.
+7/8<=m<=2, 0<=n<=1, m-n>=0, mF+nC=Y_g.                (GRE1)
+```
+
+This completion is C1 at zero. For the actual equation
+u_t=nu Delta u+N(u)+R, with W=DF[R] and A=DC_lambda[R], the complete
+adaptive derivative of J=exp(-int lambda)Y_g is
+
+```text
+exp(int lambda)J'
+ =(m-n)G-m nuD+mW+n(Q_lambda+A)
+                         -lambda mF-n lambda' M_lambda. (GRE2)
+```
+
+At a complete null forecast, the full fluid has R=0 and hence
+`exp(int lambda)J'=-nuD-lambda F`. There is no first-order Q charge.
+The tradeoff is explicit: m-n stays positive, so the physical G remains.
+Applying this formula to original Z retains both original-parent terms.
+The existing uniform mixed bounds BPC1/BPC6 and
+lambda>=lambda0+2kappa+1/H give
+
+```text
+exp(int lambda)J'
+ <= (m-n)G+nQ_lambda-n lambda'M_lambda
+          -5nuD/16-7F/(8H)+2sigma0+sigma1.             (GRE3)
+```
+
+The source bank `(2sigma0+sigma1)(H-t)` is nonnegative and fixed from
+the original datum. It avoids using an unknown future adaptive rate in
+the bank. GRE3 still has an unpaid signed source; it is a test identity,
+not another adopted closure or new formal framework.
+
+### Forecasts on one actual positive-time interval
+
+Reuse the real solenoidal BPC9 datum
+`V=(cos y+cos(y+z)/4,cos z,cos x)`. Retaining the full pressure and all
+generated modes, actual NS at base viscosity mu gives
+
+```text
+F'(0)=-mu(2931/256), G'(0)=119/6912,
+F''(0)=119/6912+(1527/32)mu^2.                         (GRE4)
+```
+
+For unit auxiliary heat, write C_z(f)=int exp(-za)G(exp(a Delta)f)da
+and M_z(f)=int a exp(-za)G(exp(a Delta)f)da. The initial complete null
+forecast has response q from TDR, with
+`q(z)>=g/(z+8)` and `-q'(z)>=g/(z+8)^2`, g=119/6912.
+
+The whole-space seed can retain both positive margins. In TDR6's curl
+packet construction the error is bounded by
+`C R^(-1)(1+a)exp(-ca)`. Integrating its first age moment also gives
+an error uniform after multiplication by `(1+z)^2`. Choose one sufficiently
+large finite packet and normalize it to a single unit-energy Schwartz
+field S=W. Both q_S(z) and -q_S'(z) then have positive lower bounds
+proportional to `(1+z)^(-1)` and `(1+z)^(-2)`, respectively, for all z>=0.
+Positivity of the first moment is a separate estimate, not inferred from
+positivity of q alone. The actual source and pressure-gradient symbols
+and the generated output's own heat age are retained.
+
+Let v^mu be the actual Euler/NS evolutions from S, on one common local
+Sobolev interval for 0<=mu<=1. Their uniform bounds are chosen from the
+initial Sobolev norm, not an uncontrolled future solution. Taylor's formula
+and the complete heat identities yield, uniformly for z>=0,
+
+```text
+C_z(v^mu(tau))=tau q_S(z)+O(tau^2)/(1+z),
+M_z(v^mu(tau))=-tau q_S'(z)+O(tau^2)/(1+z)^2.            (GRE5)
+```
+
+The initial viscous contributions vanish because the entire initial
+forecast vanishes. For the uniform remainders, polarize G into five heated
+inputs. Common Sobolev bounds control short heat ages; the L2 heat estimates
+give decay a^(-11/4) at large ages, including on R3 after new low frequencies
+have appeared. This decay and its first age moment are integrable.
+For large z the bounded short-age integrand supplies the factors z and
+z^2; for bounded z use the integrable envelopes.
+
+Thus both C_z and M_z are positive for all z and a sufficiently short
+actual interval 0<tau<=2delta. On this interval raising the discount gives
+favorable adaptive work; lowering it has the opposite work. Neither
+operation changes the physical viscosity or applies a force to the fluid.
+
+### A physical episode with a vanishing energy price
+
+For sufficiently small base viscosity mu, choose the same fixed delta
+so that on [delta,2delta], G>=g_S delta/2 and
+muD<=g_S delta/4, with g_S=DG(S)[N(S)]>0. The original local bounds
+therefore give a fixed kappa_*>0 such that
+`log(F(v^mu(2delta))/F(v^mu(delta)))>=kappa_*`.
+
+For fixed physical nu>0 and small rho>0 set
+
+```text
+u_rho(t,x)=rho^(-3/2)
+       v^(nu sqrt(rho))(t/rho^(5/2),x/rho),
+t_0=delta rho^(5/2), t_1=2delta rho^(5/2).
+log(F(u_rho(t_1))/F(u_rho(t_0)))>=kappa_*>0,
+E(t_0)-E(t_1)
+ =2nu sqrt(rho)int_delta^(2delta)||grad v^mu||2^2
+ <=C nu sqrt(rho)->0.                                (GRE6)
+```
+
+These are actual positive-viscosity unforced whole-space solutions from
+smooth solenoidal unit-energy data, each on one original local prefix.
+No Euler solution is substituted for the physical NS flow. The gain is
+small but fixed independently of rho. This rules out a uniformly positive
+energy price for every such prepared amplification episode. It does not
+rule out payment from the full initial datum or prove an episode above
+its datum-dependent threshold.
+
+### Retain the observer state at both ends
+
+Allow finite nonnegative C1 rates lambda_rho(t), with no bound on their
+derivatives. If `lambda_rho(t_i)rho^(5/2)->0` at **both** endpoints,
+GRE5 implies x_i=C_lambda(u_rho(t_i))/F(u_rho(t_i))->infinity.
+Indeed, with Re_rho=1/(nu sqrt(rho)) and
+gamma_i=lambda_rho(t_i)rho^(5/2),
+
+```text
+x_i >= c delta/[Fmax(1/Re_rho+gamma_i)] -> infinity.
+log(J(t_1)/J(t_0))
+ =log(F(t_1)/F(t_0))+log(psi(x_1)/psi(x_0))
+                                    -int_(t0)^(t1)lambda. (GRE7)
+```
+
+Both endpoint factors psi tend to two. Hence nonincrease of J across
+this interval requires `int_(t0)^(t1)lambda>=kappa_*-o(1)`, while kinetic
+energy spent tends to zero. A uniformly o(rho^(-5/2)) rate cannot pass.
+This retains all adaptive work through the exact endpoint identity;
+the original clock int_0^t lambda has not been restarted.
+
+In particular, any C1 rate bounded by `L0+K0 F^(2/3)`, with coefficients
+fixed from energy, viscosity and horizon before this concentration family,
+has both low-rate endpoints and `int_(t0)^(t1)lambda=O(sqrt(rho))`.
+It therefore fails to keep this gated J nonincreasing on the actual
+interval, despite passing the initial null-forecast derivative test.
+The adaptive derivative need not be bounded; its work is retained.
+Coefficients or allowances depending on the full original datum remain
+outside this refutation.
+
+If the endpoints are retuned differently, keep the displayed psi ratio.
+It can offset a small physical gain. No positive discount cost for every
+possible observer is claimed. Across consecutive compatible segments
+these ratios telescope; for separated episodes the gaps also have to be
+paid. Actual boundary fluid states cannot be replaced by matching labels.
+
+The test concerns prepared full-fluid amplification. It constructs no
+infinite cascade, no reached high-stock original Z, and no bound on the
+total renewal of arbitrary histories. The quadratic gate repairs the
+startup artifact but supplies no missing critical gain. GRE3's complete
+source and the original Gres/PGA17 history payment remain open. Exact
+checks cover gate weights, full NS jets, moment margins, scaling and
+endpoint algebra; the uniform PDE intervals and packet arguments remain
+analytic and self-reviewed, not kernel-certified or independently reviewed.
+
+```sh
+python3 -O lean/navier-stokes/labs/gated_pressure_episode.py
+```
