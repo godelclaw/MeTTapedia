@@ -3607,6 +3607,26 @@ evidence, not a Lean lattice-realization theorem. This excludes dropping
 boundary frustration when paying bad insertions; connected regional
 estimates retaining that cost remain open.
 
+[WilsonBoundaryForcing.lean](WilsonBoundaryForcing.lean) proves a literal
+four-dimensional lattice version for actual generated conditionals. For
+each `0<theta<=1`, a side-six exterior is chosen before all couplings,
+finite Wilson-prefix depths, retained fields and complete-source parameters.
+Every plaquette not touching the varying link is theta-regular. The two
+opposite physical (0,1) plaquettes force their union cutoff to be at least
+1/20 for every integrated link, under every positive actual generated fiber
+weight. The actual group-cost minimum is also bad. This rules out a uniform
+positive physical bad barrier above that minimum on this boundary class.
+It does not assert theta/2 regularity of the boundary. The union is not
+a product of two cell bad masks; a whole connected bad region can integrate
+more variables than this one-link fiber.
+
+The actual prefix, all constant-width kernels and the entire source stay
+in `generatedSlice`. A reference-normalized price exp(-P) necessarily costs
+`log Z_ref-log Z_actual >= P-log(20)`. The frozen completed-reference
+activity convention retains this ratio; its quantitative payment and the
+connected C4 interface estimate remain open. The theorem excludes dropping
+that price, rather than the frozen convention or the Yang--Mills route.
+
 [WilsonStarInteraction.lean](WilsonStarInteraction.lean) extracts the pair
 interaction of that same full-Haar integral. For `m>0`,
 `r=norm(sum q_i)/m`, `delta=1-r`, and
@@ -3968,10 +3988,11 @@ coordinates; it is not the frozen uniform `H_cond*card(T)` estimate.
 For seed patches with N<=24*card(B), choosing a>=0 and
 `a*p0^2>=1224` before betaStart pays the loss from
 `a*(p0*(1+log(betaStart))^2)^2*card(B)`. The margin 1/64 works for p0>=400.
-Extra good connectors keep their own spatial/reference cost. A physical
-bad barrier above the actual minimum, matching of completed-reference
-interactions, generated structural preservation and connected C4
-activities remain open. The signed reserve does not follow here.
+Extra good connectors keep their own spatial/reference cost. Matching of
+completed-reference interactions and partition prices, generated structural
+preservation and connected C4 activities remain open. WilsonBoundaryForcing
+shows that uniform rarity above every physical one-link fiber minimum
+cannot replace those reference costs. The signed reserve does not follow here.
 
 [WilsonGeneratedSourceEntry.lean](WilsonGeneratedSourceEntry.lean) pays
 source entry under the FULL first generated marginal of the actual Wilson
