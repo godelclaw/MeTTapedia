@@ -3787,6 +3787,35 @@ No untruncated Gaussian determinant, classical minimum-shift entropy,
 complete kinetic-reference source, arbitrary generated prior, bad
 interface payment or full-Haar signed reserve is supplied.
 
+[WilsonRegularMinimumShifts.lean](WilsonRegularMinimumShifts.lean)
+compares the exact moving classical source shifts and the remaining
+normalized source costs for the actual primitive Wilson/kernel/Haar law.
+A selected physical source has at most 33 roots per plaquette. Weighted
+coercivity bounds the summed minimizer displacement by
+`Cresp*abs(u-t)*p*card(T)/sqrt(beta)`, independently of volume. The cubic
+remainder and exact envelope derivative then compare the actual and
+quadratic classical shifts with error `sigma*Cclass*p^3*card(T)/sqrt(beta)`.
+The full quadratic Taylor source, its changed Hessian and its nonzero
+mean remain explicit.
+
+`fixed_primitive_centered_source_comparison` subtracts each exact minimum
+shift from its normalized log moment and proves comparison error
+`sigma*Ccenter*(1+p)^4*card(T)/sqrt(beta)`. Cutoff completionRadius,
+integration radius completionRadius/2 and the explicit minimumThreshold(p)
+precede volume and backgrounds. The threshold places every interpolated
+minimum inside radius completionRadius/8. The physical source interval is
+unchanged. Retained plaquette chords and every frozen exterior coordinate
+are <=p/sqrt(beta), with 4<=alpha<=8 and p>=0.
+
+The reusable weighted-force response and minimum-value calculus are in
+[LocalizedMinimumResponse.lean](../../Analysis/LocalizedMinimumResponse.lean).
+Continuity of minimizing fields is proved without differentiating them;
+its finite-volume continuity constant does not enter the final estimates.
+The comparison keeps the same bounded quadratic chart. Absolute uniform
+quadratic centered entropy, the complete kinetic/winding source at its
+prescribed rate, later generated priors, bad interfaces and full-Haar
+reconstruction remain open.
+
 [WilsonGeneratedSourceEntry.lean](WilsonGeneratedSourceEntry.lean) pays
 source entry under the FULL first generated marginal of the actual Wilson
 law. With bare beta>0, first width s>=4*beta and
