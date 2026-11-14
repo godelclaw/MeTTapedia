@@ -113880,3 +113880,157 @@ the arbitrary-data Gres payment nor a new regularity theorem is claimed.
 ```sh
 python3 lean/navier-stokes/labs/record_parent_geometry.py
 ```
+
+
+## A derivative bridge must retain its interacting lower levels
+
+[`derivative_bridge_range.py`](derivative_bridge_range.py) checks a
+missing-range test for a proposed higher-order route to depletion.
+[Phiri--Grujic, version 1](https://arxiv.org/pdf/2610.33911v1), Theorem 3.1
+(13), states a weighted bridge for 2ell<=q<=k. Its referenced estimate,
+Theorem 2.5 (6), requires ell<=q<=k. The construction below shows that the
+upper range and amplitude admissibility do not automatically supply the
+omitted lower range with the same weights. This is an obstruction to
+that transfer, not a disproof of the complete conditional no-blow-up result.
+
+### One actual unforced whole-space history
+
+Write A_q(u)=max_(|gamma|=q,j)||D^gamma u_j||infinity and normalize
+
+```text
+B_q(u)=[A_q(u)/q!]^(1/(q+1)),
+ell=3, k=17, alpha=1/2, beta=1.
+```
+
+For every sufficiently large integer L, put
+
+```text
+chi=exp(-|x|^2), N=L^2, tau=L^-6,
+U=31curl[chi(e1+e3)]
+ =(-62x2 chi,62(x1-x3)chi,62x2 chi),
+u0_L=U+L^-13 curl[chi sin(Nx1)e2].                  (DBR1)
+```
+
+L>=2^10000 is a nonsharp sufficient choice for the bounds below. These
+are smooth real divergence-free finite-energy R3 data, with all derivatives
+bounded. They converge to the fixed U in H5 and C5. The actual unforced
+NS solution at viscosity one exists on an interval independent of L.
+On its original prefix 0<=t<=tau it obeys simultaneously
+
+```text
+36<||u_L(t)||infinity<40<(17!)^(2/18),
+B_q(u_L(t))<=tau^[1/sqrt(q+1)-1/sqrt18] B_17(u_L(t)),
+                                      q=6,...,17,
+B_3(u_L(t))>2,
+tau^[1/2-1/sqrt18] B_17(u_L(t))<L^-1/4.             (DBR2)
+```
+
+The lower amplitude condition is (3!)^2=36. Thus the entire given upper
+range, including its amplitude condition, can hold on one positive
+unforced interval while the missing q=3 bridge fails. The failure ratio
+diverges with L, so a universal multiplicative constant does not repair it.
+No finite-dimensional closed evolution or independently imposed force
+is used.
+
+### The power margins are explicit
+
+The high component in DBR1 has velocity size L^-11. Its qth derivative
+has leading size L^(2q-11). Gaussian differentiation and the actual
+short-time estimate below give, throughout this same interval,
+
+```text
+(1/2)L^(2q-11)<=A_q(u_L(t))<=2L^(2q-11), q=6,...,17.
+```
+
+Set a_q=(2q-11)/(q+1). For q=6,...,16 the upper bridge has power margin
+
+```text
+d_q=a_17-a_q-6[1/sqrt(q+1)-1/sqrt18]
+ =[1/sqrt(q+1)-1/sqrt18]
+       *[13(1/sqrt(q+1)+1/sqrt18)-6]>1/1000.         (DBR3)
+```
+
+The smallest margin is at q=16. Exact rational radical enclosures verify
+all eleven inequalities. The constants fit because 2*17!<17^18 and
+L^(1/1000)>=2^10>34. At q=17 the bridge is equality.
+
+The low component is retained rather than replaced by the high one:
+partial_1^3 U_2(0)=-372, and the high perturbation's second component
+vanishes identically. Actual evolution changes this derivative by less
+than one on the tested interval. Consequently B_3>(371/6)^(1/4)>2,
+whereas the missing right-hand side is bounded by
+
+```text
+L^[23/18-6(1/2-1/sqrt18)]<L^-1/4.                   (DBR4)
+```
+
+### Transfer through the full physical evolution
+
+Use homogeneous Fourier norms W_m=integral |xi|^m |uhat(xi)| dxi,
+with the inverse Fourier convention having no prefactor. The Gaussian
+Fourier density has mass one and coordinate variance two. DBR1 gives
+W_0(u0_L)<256. The exact heat-Leray-div mild operator is a contraction
+on the W_0 ball 512 for T0=2^-26, independently of L. The solution is
+the actual smooth finite-energy NS solution; pressure is the canonical
+one and every generated Fourier output remains.
+
+For the complete nonlinearity, the triangle and convolution inequalities
+give ||N(u)||W_m<=2^(m+1)W_0 W_(m+1). Cauchy and viscosity therefore give
+
+```text
+dW_m/dt+(1/2)W_(m+2)<=2^(2m+1)512^2 W_m.
+```
+
+The homogeneous weights are essential for this diffusion term. Gaussian
+moments bound the initial norms by 2^1000[1+L^(2m-11)] for m<=21. Over
+tau=L^-6 their growth factor is at most two. In particular,
+
+```text
+||D^q(u_L(t)-u0_L)||infinity
+ <=2^2000 L^-2 L^(2q-11), q=6,...,17.                (DBR5)
+```
+
+For q=0 and q=3 the change is at most 2^2000 tau. These bounds preserve
+the amplitudes and every strict bridge margin on the whole original
+prefix. All constants are chosen before this supplied evolution; no
+uncontrolled future norm is used.
+
+The omitted middle interaction is not identically removed by pressure.
+For V=partial_1^3 U, exact Gaussian jets give
+
+```text
+curl[(V.grad)V](0)=(0,276768,0).
+```
+
+This term occurs with coefficient binomial(6,3)=20 in the physical
+sixth-derivative product expansion. The actual fields converge to U in
+C5 uniformly over the tested interval, so this middle source remains
+nonzero. This does not assert its sign or dominance in the full sum;
+all other interactions remain present.
+
+### The repair and the remaining dynamic input
+
+For this use of the derivative estimate, retain the bridge down to every
+level used, or prove a replacement interpolation with its constants.
+Changing the lower index also changes amplitude admissibility and the
+nonlinear range. Larger amplitudes near a hypothetical blow-up could
+permit such a repair. This audit does not test the paper's entire
+conditional conclusion or its additional monotonicity hypothesis.
+
+The upper-range information alone therefore cannot fund the missing
+middle interactions. Supplying a repaired bridge along arbitrary NS
+histories remains a new dynamic obligation. Analyticity and control of
+the original passive parents do not establish it here. No arbitrary-data
+Gres allowance, critical self-renewal gain or counterexample to regularity
+follows. Higher original norms grow across the family, and a finite
+allowance depending on the full original datum is not refuted.
+
+The checker certifies finite Gaussian jets, radical enclosures, factorial
+and amplitude margins, and constants in the Fourier estimates. The local
+PDE construction, uniform evolution bounds and DBR2 remain analytic and
+self-reviewed, not new Lean certificates or independent review. The
+conditional theorem is not imported into the formal dependency tree.
+
+```sh
+python3 lean/navier-stokes/labs/derivative_bridge_range.py
+```
