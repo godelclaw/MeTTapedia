@@ -118636,3 +118636,201 @@ viscosities, and the complete magnitude/direction diffusion chain rule.
 The continuum payments and actual local-time limits remain analytic
 self-review, not Lean or independent certification. No arbitrary-data
 K_G or unconditional theorem is claimed.
+
+### Relative direction histories distinguish common rotation from coherence
+
+PGR15's direction equation separates energy work from transverse forcing.
+A two-point observation makes the next geometric obligation more precise.
+For nonzero vectors a=eta(x), b=eta(y), set
+
+```text
+d(a,b)=1-(a.b)^2/(|a|^2|b|^2)
+      =(1/2)|a a^T/|a|^2-b b^T/|b|^2|_F^2.
+```
+
+Thus d is the SQUARED SINE of the angle. It is unchanged by reversing
+one direction, independent positive radial rescaling, or a common rigid
+rotation. These invariances match the sine-angle depletion condition;
+charging all one-point turning would charge harmless common rotation.
+The analytic joint laws below extend the same exact checker and do not
+construct an arbitrary-data reserve or a new formal continuation theorem.
+
+Let L=partial_t+u.grad-nu Delta as before, and write
+h=L eta(x)=G(x)a-a/delta+R(x),
+k=L eta(y)=G(y)b-b/delta+R(y). Put
+kappa_x=a cross h/|a|^2, kappa_y=b cross k/|b|^2,
+c=(a.b)/(|a||b|). The directional source of d is exactly
+
+```text
+S_d=d_a.h+d_b.k
+   =-2c (kappa_x-kappa_y).[(a cross b)/(|a||b|)].    (PGR19)
+```
+
+This keeps the SIGNED relative angular velocity. Adding a vector parallel
+to a or b to the corresponding angular-velocity representative does not
+change S_d. A common physical spin cancels even though the two canonical
+kappa representatives need not be equal. Taking their separate positive
+parts or norms first loses that cancellation. Both the intrinsic G eta
+and the complete inherited R contribute to kappa; paying R's energy work
+does not pay either full relative-angular contribution. The scalar aging
+term drops out by radial invariance, not by discarding its history.
+
+### Joint viscosity has a covariance and a separation obligation
+
+Define the two ACTUAL differential operators
+
+```text
+L_ind=partial_t+u(x).grad_x+u(y).grad_y-nu(Delta_x+Delta_y),
+L_sync=partial_t+u(x).grad_x+u(y).grad_y
+                                  -nu sum_j(partial_xj+partial_yj)^2.
+```
+
+For a_j=partial_j eta(x), b_j=partial_j eta(y), the full chain rule is
+
+```text
+L_ind d=S_d-nu sum_j[a_j^T d_aa a_j+b_j^T d_bb b_j],
+L_sync d=L_ind d-2nu sum_j a_j^T d_ab b_j.           (PGR20)
+```
+
+The mixed Hessian term is necessary. This reuses the joint-noise product
+rule in the existing
+[synchronous pressure history](synchronous_pressure_history.py),
+not a new stochastic representation theorem. The same Brownian increment
+at both locations has generator nu sum(partial_x+partial_y)^2. Independent
+increments have generator nu(Delta_x+Delta_y); they are different joint
+couplings even when their one-point viscosity agrees.
+
+Use a smooth local separation chart z=x-y, rho=|z|>0, away from the
+periodic cut locus, and p>0. Common diffusion does not differentiate
+rho^(-p). The ENTIRE quotient law is
+
+```text
+L_sync[d/rho^p]=rho^(-p)L_sync d
+                -p*d*rho^(-p-2)[u(x)-u(y)].z.       (PGR21)
+```
+
+The last term is relative compression and cannot be removed together
+with the common Brownian displacement. Synchronous diffusion is degenerate
+in separation: it does not directly smooth a function of z alone. Using
+independent diffusion to gain separation smoothing changes the kernel
+and introduces gradient-product terms. In three dimensions
+
+```text
+Delta_z rho^(-1)=0,         rho>0,
+Delta_z rho^(-2)=2rho^(-4), rho>0.
+```
+
+The first identity is only OFF the diagonal: the whole-space distributional
+Laplacian of 1/rho has a delta contribution. It also does not delete the
+cross-gradient terms when applying L_ind to d/rho. Any global integration,
+cutoff removal or change of coupling must retain those terms and the
+diagonal/complement limits. No free separation gain follows from PGR21.
+
+### Actual fluid evolution can improve or weaken relative coherence
+
+The basic calibration already occurs for the smooth periodic initial data
+
+```text
+u0^+=A(sin y,sin z,sin x),    u0^-=-u0^+,    A>0.
+```
+
+Their initial director fields omega omega^T/|omega|^2 are exactly identical
+where defined; all vorticity magnitudes and initial kinetic energies agree.
+Both data generate actual smooth local unforced NS solutions at every
+nu>0. At t=0 pressure is zero by its full Poisson equation; its first
+time derivative is NOT zero, so pressure is not set to zero in the history.
+The initial vorticity satisfies Delta omega=-omega, making its viscous
+tangent radial at that instant. The exact material vorticity equation gives,
+for particles starting at x=(0,0,0), y=(0,0,pi/2),
+
+```text
+|omega(x)|=sqrt(3)A,       |omega(y)|=sqrt(2)A,
+d(x,y)=1/3,
+D_pair d(0)=-2A/3 for u0^+,    +2A/3 for u0^-.
+
+rho(0)=pi/2, D_pair rho(0)=0,
+D_pair[d/rho](0)=-4A/(3pi),    +4A/(3pi).            (PGR22)
+```
+
+Here D_pair follows BOTH actual fluid velocities. This is a relative-angle
+change, not a common rigid rotation or an Eulerian translation artifact.
+Both initial vorticities exceed the fixed original threshold A, and remain
+above it on a short interval. The algebraic coefficients are checked at
+A=1, nu=1 and nu=2/7; the displayed A scaling and radial viscous identity
+give every A>0, nu>0 analytically. Smooth local evolution makes the increase
+or decrease persist initially. No truncated Fourier dynamics is substituted.
+
+This refutes nonincrease of EACH material pair's critical angle quotient.
+It does not refute a bound on its supremum, a theorem at running maxima,
+a larger full-datum threshold, or a finite original-data allowance. The
+initial global stretching integral of this cyclic datum is zero, so
+relative-coherence degradation is not itself a proof of net amplification.
+The example also demonstrates that an unoriented direction summary is
+not an autonomous physical state: the circulation sign still matters.
+
+### The created history has genuine relative reorientation too
+
+Return to PGR16's actual data u0^+=fixture()+2cos(z)e1 and u0^-=-u0^+,
+with the exact SAME entire F0. At x=(0,0,0), y=(pi/2,0,0), put c=C(F0).
+The initial source-direction defect and its complete material rates at
+nu=1 are
+
+```text
+d(c(x),c(y))=131512045234987/163061418942379,
+5 < D_pair d < 6       for u0^+,
+-2 < D_pair d < -1     for u0^-.                     (PGR23)
+```
+
+The exact rational rates are retained in the checker. They include the
+complete pressure time derivative F_t from PGR17, viscosity and both
+material transports. Because C(F0) is nonzero at both points, PGR18's
+differentiated sliding-window expansion transfers these signs to the
+ACTUAL created eta_delta at t=delta for sufficiently small ORIGINAL delta.
+A common rotation cannot produce this relative-angle change. The two
+positive-time eta_delta fields are not claimed exactly equal; their
+leading source profiles are equal. No arbitrary-horizon estimate follows.
+
+The same actual source profile also tests the complete shared-diffusion
+CHAIN contribution in PGR20. For x=(0,0,0), its sign at nu=1 is
+
+| Second point y | Mixed covariance term | Complete synchronous chain term |
+|---|---|---|
+| (pi/2,0,0) | positive | positive |
+| (pi/2,0,pi/2) | negative | negative |
+
+All spatial jets are those of c=C(F0), with every physical source mode
+retained. The rational Hessian contractions are checked exactly; homogeneity
+of d and the actual local-window expansion give the same strict signs on
+eta_delta for small delta. These are not arbitrary independently prescribed
+vorticity jets. This refutes an automatically favorable sign of that
+viscous chain contribution. It is NOT the total physical time derivative,
+nor a claim that viscosity increases the complete stretching budget.
+Other source and diffusion terms can compensate it.
+
+### The unpaid gain is spatial and quantitative
+
+A direction bound sufficient for the EXISTING periodic consumer is
+sqrt(d)<=K rho on pairs above an original vorticity threshold, uniformly
+before all same-datum prefixes. That is d/rho^2<=K^2. The weaker critical
+half-Holder target is sqrt(d)<=L sqrt(rho), or d/rho<=L^2. In the singular
+integral it would replace the rho^(-3) angular kernel by rho^(-5/2), naming
+the half-derivative gain explicitly. This is not the same hypothesis as
+the certified periodic Lipschitz theorem, and no new half-Holder consumer
+or whole-space kernel theorem is certified here. A condition on auxiliary
+eta also requires its actual PGR6 kernel payment, rather than applying an
+NS theorem to v_created as though it were an independent solution.
+
+PGR19--PGR21 identify what a dynamic bound must pay: signed relative spin
+from BOTH intrinsic stretching and inherited R, the complete viscous
+covariance, relative compression, and entry/exit through the high-vorticity
+threshold. None is bounded at arbitrary future record peaks here. Prepared
+finite bursts, changing pair angles and a pointwise signed example do not
+refute an original-data payment. Conversely, a correct joint law does not
+supply that payment or establish the needed spatial power.
+
+The next test must address record growth of this coherence quotient and
+its signed stretching consumer, with a threshold and allowance fixed from
+the original datum. It must retain joint signs before estimating independent
+turning costs. PGR6, arbitrary-data regularity and the year-end goal remain
+open. The continuum joint laws and local-time transfers are analytic
+self-review; no new Lean declaration, axiom or independent review is claimed.

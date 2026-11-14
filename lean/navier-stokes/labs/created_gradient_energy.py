@@ -360,6 +360,133 @@ def projected_transport_fixture():
             'not_refuted': 'coherence up to common rotation, the paid transport error, or the original-data signed stretching allowance'}
 
 
+def relative_direction_history():
+    # The squared sine ignores a sign reversal at either point. It is the
+    # squared distance of the corresponding rank-one director projectors.
+    import synchronous_pressure_history as shared
+    a = s.Matrix(s.symbols('a0:3', real=True))
+    b = s.Matrix(s.symbols('b0:3', real=True))
+    h = s.Matrix(s.symbols('h0:3', real=True))
+    k = s.Matrix(s.symbols('k0:3', real=True))
+    variables = list(a)+list(b)
+    defect = 1-a.dot(b)**2/(a.dot(a)*b.dot(b))
+    gradient = s.Matrix([s.diff(defect, x) for x in variables])
+    hessian = s.hessian(defect, variables)
+    rate = lambda aa, bb, hh, kk: (-2*aa.dot(bb)*(hh.dot(bb)+aa.dot(kk))/(aa.dot(aa)*bb.dot(bb))
+                                  +aa.dot(bb)**2/(aa.dot(aa)*bb.dot(bb))
+                                  *(2*aa.dot(hh)/aa.dot(aa)+2*bb.dot(kk)/bb.dot(bb)))
+    directors = a*a.T/a.dot(a)-b*b.T/b.dot(b)
+    zero(s.trace(directors.T*directors)/2-defect, 'unoriented two-point coherence')
+    zero((gradient.T*s.Matrix(list(h)+list(k)))[0]-rate(a, b, h, k),
+         'complete relative-angle material rate')
+    angular = a.cross(h)/a.dot(a)-b.cross(k)/b.dot(b)
+    zero(rate(a, b, h, k)+2*a.dot(b)*angular.dot(a.cross(b))/(a.dot(a)*b.dot(b)),
+         'only the signed relative angular velocity changes the angle')
+    spin = s.Matrix([1, -2, 3])
+    zero(rate(a, b, spin.cross(a), spin.cross(b)), 'common rigid rotation cancels')
+    zero(rate(a, b, 2*a, -3*b), 'independent radial changes cancel')
+    z = s.Matrix(s.symbols('z0:3', real=True))
+    distance = s.sqrt(z.dot(z))
+    zero(sum(s.diff(1/distance, x, 2) for x in z), 'Newtonian weight harmonic off the diagonal')
+    zero(sum(s.diff(1/distance**2, x, 2) for x in z)-2/distance**4,
+         'Lipschitz-coherence weight has its own relative diffusion term')
+    val = lambda v, corner: s.Matrix([shared.ev(x, corner) for x in v])
+    plus = lambda A, B: [[f.add(A[i][j], B[i][j]) for j in range(3)] for i in range(3)]
+    scale = lambda q, A: [[f.scale(q, x) for x in row] for row in A]
+    curls = lambda A: f.curl(solenoidal_gradient(A)[0])
+
+    # A simple full NS datum already defeats monotone pairwise coherence.
+    cyclic = [og.vd.sine((0, 1, 0)), og.vd.sine((0, 0, 1)), og.vd.sine((1, 0, 0))]
+    omega, B = f.curl(cyclic), f.jac(cyclic)
+    p = f.tensor_pressure(f.tensor(cyclic, cyclic))
+    f.equal(p, {}, 'cyclic initial pressure vanishes by the actual Poisson equation')
+    for x in omega:
+        f.equal(f.lap(x), f.scale(-1, x), 'viscous vorticity tangent is initially radial')
+    xcorner, ycorner = (0, 0, 0), (0, 0, 1)
+    av, bv = val(omega, xcorner), val(omega, ycorner)
+    require(defect.subs(dict(zip(variables, list(av)+list(bv)))) == R(1, 3),
+            'nonzero initial relative angle between intense vorticities')
+    require(av.dot(av) == 3 and bv.dot(bv) == 2, 'both points exceed the fixed threshold one')
+    cyclic_rows = []
+    for sign in (1, -1):
+        u = wh.scalev(sign, cyclic)
+        w = f.curl(u)
+        for nu in (Q(1), Q(2)/7):
+            ut = wh.addv(hr.nonlinear(u), [f.scale(nu, f.lap(q)) for q in u])
+            material = wh.addv(f.curl(ut), [f.adv(u, q) for q in w])
+            wh.same_vectors(material, wh.addv(f.matvec(f.jac(u), w),
+                                             [f.scale(nu, f.lap(q)) for q in w]),
+                            'actual unforced material vorticity equation at positive viscosity')
+            exact = rate(val(w, xcorner), val(w, ycorner),
+                         val(material, xcorner), val(material, ycorner))
+            require(exact == -sign*R(2, 3), 'opposite genuine relative-coherence rates')
+            require((val(u, xcorner)-val(u, ycorner))[2] == 0,
+                    'material separation has zero first radial rate in this fixture')
+            Bt = f.jac(ut)
+            pt = f.green(f.trace(plus(f.matmul(Bt, f.jac(u)), f.matmul(f.jac(u), Bt))))
+            require(bool(pt), 'pressure is generated; it is not set to zero throughout the history')
+        cyclic_rows.append({'parent_sign': sign, 'material_sine_square_rate': str(-sign*R(2, 3)),
+                            'half_Holder_quotient_rate': str(-sign*4/(3*s.pi))})
+
+    # Retain the earlier reconstructed-source adversary and its full pressure.
+    u = f.fixture()
+    u[0] = f.add(u[0], {(0, 0, 1): Q(1), (0, 0, -1): Q(1)})
+    B = f.jac(u)
+    F = scale(-1, plus(f.matmul(B, B), f.hess(f.tensor_pressure(f.tensor(u, u)))))
+    c = curls(F)
+    cvx, cvy = val(c, (0, 0, 0)), val(c, (1, 0, 0))
+    d0 = defect.subs(dict(zip(variables, list(cvx)+list(cvy))))
+    require(d0 == R(131512045234987, 163061418942379), 'exact created relative angle')
+    reconstructed_rows = []
+    for sign in (1, -1):
+        v = wh.scalev(sign, u)
+        vb = f.jac(v)
+        vp = f.tensor_pressure(f.tensor(v, v))
+        vF = scale(-1, plus(f.matmul(vb, vb), f.hess(vp)))
+        f.same_matrices(vF, F, 'identical entire generated source for opposite parents')
+        vt = wh.addv(hr.nonlinear(v), [f.lap(q) for q in v])
+        vbt = f.jac(vt)
+        square_rate = plus(f.matmul(vbt, vb), f.matmul(vb, vbt))
+        pt = f.green(f.trace(square_rate))
+        f.equal(pt, f.tensor_pressure([[f.add(f.mul(vt[i], v[j]), f.mul(v[i], vt[j]))
+                                       for j in range(3)] for i in range(3)]),
+                'relative-angle test retains the full pressure time derivative')
+        Ft = scale(-1, plus(square_rate, f.hess(pt)))
+        material = wh.addv(curls(Ft), [f.adv(v, q) for q in c])
+        exact = s.factor(rate(cvx, cvy, val(material, (0, 0, 0)), val(material, (1, 0, 0))))
+        require((5 < exact < 6) if sign == 1 else (-2 < exact < -1),
+                'opposite relative reorientation rather than common rotation')
+        reconstructed_rows.append({'parent_sign': sign, 'material_sine_square_rate': str(exact)})
+
+    # The complete shared-diffusion chain term has both signs on actual
+    # source profiles; it is not the complete physical time derivative.
+    covariance_rows = []
+    first = val(c, (0, 0, 0))
+    first_jets = [val([f.diff(q, j) for q in c], (0, 0, 0)) for j in range(3)]
+    for corner, expected in [((1, 0, 0), 1), ((1, 0, 1), -1)]:
+        second = val(c, corner)
+        second_jets = [val([f.diff(q, j) for q in c], corner) for j in range(3)]
+        H = hessian.subs(dict(zip(variables, list(first)+list(second))))
+        independent = -sum((x.T*H[:3, :3]*x)[0]+(y.T*H[3:, 3:]*y)[0]
+                           for x, y in zip(first_jets, second_jets))
+        covariance = -2*sum((x.T*H[:3, 3:]*y)[0] for x, y in zip(first_jets, second_jets))
+        shared_rate = s.factor(independent+covariance)
+        require(expected*shared_rate > 0 and expected*covariance > 0,
+                'shared angle diffusion and its covariance have both signs')
+        covariance_rows.append({'second_corner_in_pi_over_two': list(corner),
+                                'covariance_at_nu1': str(s.factor(covariance)),
+                                'shared_chain_term_at_nu1': str(shared_rate)})
+    return {'cyclic_actual_vorticity': cyclic_rows, 'created_initial_defect': str(d0),
+            'created_relative_reorientation': reconstructed_rows,
+            'created_shared_diffusion': covariance_rows,
+            'source_law': '-2(a.b)/(a^2 b^2)*(a cross h/a^2-b cross k/b^2).(a cross b)',
+            'joint_noise': 'L_shared d=L_independent d-2nu sum (partial_j a)^T Hess_ab(d) partial_j b',
+            'separation': 'L_shared(d/rho^p)=rho^(-p)L_shared d-p*d*rho^(-p-2)*(u(x)-u(y)).(x-y)',
+            'refuted': 'monotone material pairwise coherence and automatic favorable shared angular diffusion',
+            'not_refuted': 'a finite original-data history allowance, a larger original threshold, or a uniform bound at all running maxima',
+            'scope': 'all normalization identities require nonzero vectors; actual first-window transfers are analytic'}
+
+
 if __name__ == '__main__':
     report = {'clock': clock(), 'smoothing_and_energy': smoothing_and_energy(),
               'reaction': reaction_and_absorption(), 'physical_sources': physical_sources(),
@@ -368,6 +495,7 @@ if __name__ == '__main__':
               'projected_parent_payment': projected_parent_payment(),
               'direction_chain_rule': direction_chain_rule(),
               'projected_transport_fixture': projected_transport_fixture(),
+              'relative_direction_history': relative_direction_history(),
               'certification': 'exact algebra; continuum statements analytic, not Lean-certified',
               'source_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
     print(json.dumps(report, indent=2, sort_keys=True))
