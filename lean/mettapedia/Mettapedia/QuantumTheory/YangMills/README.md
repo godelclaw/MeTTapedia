@@ -3853,6 +3853,26 @@ hypotheses. The complete kinetic/winding source at its frozen rate,
 classical reference matching, generated histories and full-Haar bad-region
 interfaces are separate obligations; no signed reserve is inferred.
 
+[WilsonConditionalWinding.lean](WilsonConditionalWinding.lean) extends
+rooted responses to the complete positive integer-path source. Positive
+finite cutoffs and every finite derivative converge on the unit rooted
+chart. Coefficient decay pays all path costs; translation incidence
+prevents a volume factor. The complete Hessian keeps the existing budget.
+
+[WilsonConditionalWindingSource.lean](WilsonConditionalWindingSource.lean)
+proves counting and spatial coercivity for the actual primitive
+Wilson/kernel/Haar Hamiltonian tilted by the full source. For p>=0,
+beta>=max(1,thermalThreshold(4,p)), 4<=alpha<=8, retained plaquette
+chords<=p/sqrt(beta), all reference indices j, source sets T and
+0<=t<=WilsonKineticResponse.sourceRate, the fixed calibrated chart has
+counting reserve 3*beta*centerGap/4 and weighted reserve beta*centerGap/4.
+Both sourceRate and frozenSpatialRate are unchanged. Its exact chart
+partition is positive and its tilted law is a probability measure. Here
+j labels the reference inserted into a primitive prior; it does not make
+that prior the generated density W_j. Normalized source entropy and the
+classical minimum shift, bad-region interfaces and the full-Haar score
+variance remain separate obligations.
+
 [WilsonGeneratedSourceEntry.lean](WilsonGeneratedSourceEntry.lean) pays
 source entry under the FULL first generated marginal of the actual Wilson
 law. With bare beta>0, first width s>=4*beta and
