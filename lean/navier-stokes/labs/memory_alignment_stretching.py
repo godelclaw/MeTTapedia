@@ -458,6 +458,115 @@ def radial_weight_tradeoff():
             'scope': 'positive parabolic production, not increasing time value, global integral or a refuted finite allowance; arbitrary-data signed payment OPEN'}
 
 
+def input_memory_pressure():
+    """Retain geometric control while removing the frozen pressure defect.
+
+    General banks and actual input-memory reachability are analytic.
+    The matrix jets below check algebra, not physical reachability.
+    """
+    t = s.symbols('t', real=True)
+    nu, k = R(2, 7), s.Integer(12)
+    O = s.Matrix([[R(3, 5), -R(4, 5), 0], [R(4, 5), R(3, 5), 0], [0, 0, 1]])
+    D = O*s.diag(3, 4, 0)*O.T
+    V = s.Matrix([[2, 1, 0], [1, -1, 2], [0, 2, 3]])
+    Dxx = s.Matrix([[1, 2, 3], [2, 4, 0], [3, 0, 1]])
+    B = s.Matrix([[1, 2, -1], [3, -2, 1], [2, 1, 1]])
+    Bj = s.Matrix([[2, 1, 3], [-1, 1, 2], [0, 3, -3]])
+    Bxx = s.Matrix([[0, 1, -1], [2, 1, 0], [3, 2, -1]])
+    P = s.Matrix([[1, 2, 0], [2, -3, 1], [0, 1, 2-s.trace(B*B)]])
+    F = -B*B-P
+    K = B.T*B
+    require(D*K != K*D, 'input-memory evolution retains noncommuting tensors')
+    radius = s.sqrt(k*k+inner(D, D))
+    A, Q0 = D/radius, s.eye(3)-D/radius
+    dA = lambda W: W/radius-D*inner(D, W)/radius**3
+    ddA = lambda W: (-2*W*inner(D, W)/radius**3-D*inner(W, W)/radius**3
+                     +3*D*inner(D, W)**2/radius**5)
+    deficit = lambda d, b: inner(s.eye(3)-d/s.sqrt(k*k+inner(d, d)), b.T*b)
+    material = deficit(D+t*(2*nu*K+nu*Dxx), B+t*(F+nu*Bxx))
+    spatial = deficit(D+t*V+t*t*Dxx/2, B+t*Bj+t*t*Bxx/2)
+    actual = s.diff(material, t).subs(t, 0)-nu*s.diff(spatial, t, 2).subs(t, 0)
+    Krate = F.T*B+B.T*F-2*nu*Bj.T*Bj
+    predicted = (inner(Q0, Krate)-2*nu*inner(dA(K), K)
+                 +nu*inner(ddA(V), K)+2*nu*inner(dA(V), Bj.T*B+B.T*Bj))
+    zero(actual-predicted, 'the complete RIGHT balance keeps pressure and both mixed derivatives')
+    zero(inner(B*Q0, F)-inner(Q0, (F.T*B+B.T*F)/2),
+         'the source uses right multiplication, not a transposed physical equation')
+    zero(curl_matrix(B.T).dot(B.T*curl_matrix(B.T))
+         -curl_matrix(B).dot(B*curl_matrix(B)),
+         'pointwise cubic geometry survives matrix transposition')
+    r, ks = s.symbols('r ks', positive=True)
+    normV2, dotDV = s.symbols('normV2 dotDV', real=True)
+    hessian = normV2/r-dotDV**2/r**3
+    derivative_norm = normV2/r**2-2*dotDV**2/r**4+(r*r-ks*ks)*dotDV**2/r**6
+    zero(hessian/r-derivative_norm-ks*ks*dotDV**2/r**6,
+         'the radial square certificate pays the input metric gradient')
+
+    import piola_pressure_receiver as pr
+    pf = pr.f
+    v = pf.vadd(pf.harmonic((1, 0, 0), (0, 1, 1), True),
+                pf.harmonic((0, 1, 0), (1, 0, 2), True),
+                pf.harmonic((-1, -1, 0), (1, -1, 1), True),
+                pf.harmonic((0, 0, 1), (1, 1, 0), True))
+    pf.physical(v)
+    grad = [[pf.dx(v[i], j) for j in range(3)] for i in range(3)]
+    _, p = pf.source(v)
+    pressure = [[pf.dx(pf.dx(p, i), j) for j in range(3)] for i in range(3)]
+    square = pr.mm(grad, grad)
+    covariance = pr.mm([[grad[j][i] for j in range(3)] for i in range(3)], grad)
+    metric = [[{(0, 0, 0): R(1, 2) if i == 2 else s.Integer(1)}
+               if i == j else {} for j in range(3)] for i in range(3)]
+    observed = pr.mm(grad, metric)
+    work = pr.mean_pair(observed, pressure)
+    zero(work, 'the anisotropic constant INPUT pressure work cancels exactly')
+    cubic = pr.mean_pair(observed, square)
+    diffusion = s.S.Zero
+    for ell in range(3):
+        derivative = [[pf.dx(grad[i][j], ell) for j in range(3)] for i in range(3)]
+        diffusion += pr.mean_pair(pr.mm(derivative, metric), derivative)
+    require((cubic, diffusion, pr.mean_pair(covariance, covariance),
+             pr.meanprod(covariance[2][2], covariance[2][2]))
+            == (-R(3, 4), s.Integer(10), R(423, 8), R(3, 2)),
+            'every full prepared-input deformation and diffusion coefficient')
+
+    tau, viscosity, a, eps = s.symbols('tau viscosity a eps', positive=True)
+    theta = s.symbols('theta', real=True)
+    v3 = s.symbols('V3', real=True)
+    q = s.exp(-viscosity*tau)
+    e1, e3 = s.Matrix([1, 0, 0]), s.Matrix([0, 0, 1])
+    gradient = s.Matrix(3, 3, s.symbols('v0:9', real=True))
+    A0 = a*q*s.cos(theta)*e1*e3.T
+    A1 = gradient+a*tau*q*v3*s.sin(theta)*e1*e3.T
+    D0 = a*a*(1-q*q)*(1+q*q*s.cos(2*theta))*e3*e3.T/2
+    D1 = (2*viscosity*a*tau*q*s.cos(theta)
+          *(e3*gradient[0, :]+gradient[0, :].T*e3.T)
+          +a*a*tau*(q*q-q**4)*v3*s.sin(2*theta)*e3*e3.T)
+    heat = lambda expression: expression.diff(tau)-viscosity*expression.diff(theta, 2)
+    for value in heat(D0)-2*viscosity*A0.T*A0:
+        zero(s.trigsimp(s.expand(value)), 'the actual INPUT memory has its full leading source')
+    for value in heat(D1)-2*viscosity*(A0.T*A1+A1.T*A0)+v3*D0.diff(theta):
+        zero(s.trigsimp(s.expand(value)), 'the input correction retains transport and both source legs')
+    require(D0.subs(tau, 0) == s.zeros(3) and D1.subs(tau, 0) == s.zeros(3),
+            'the actual input-memory construction has zero initial memory')
+    source_square = eps**4*(pr.mean_pair(covariance, covariance)
+                           -pr.meanprod(covariance[2][2], covariance[2][2])/4)/a**2
+    zero(source_square-R(105, 2)*eps**4/a**2, 'the prepared input source-square coefficient')
+    rate = -2*eps**3*cubic-2*viscosity*eps**2*diffusion-2*viscosity*source_square
+    rate = s.factor(rate.subs(a, eps))
+    zero(rate-eps**2*(3*eps/2-125*viscosity),
+         'the complete pressure-free prepared rate retains both diffusion costs')
+    zero(rate.subs(eps, 100*viscosity)-250000*viscosity**3,
+         'strict positive rate persists despite removal of frozen pressure')
+    return {'memory': 'LD=2nu B^T B,D0=0; Q=Id-D/sqrt(k^2+|D|F^2); h=Q:B^TB',
+            'original_bank': 'E+integral Phi; 2nu integral H + nu integral HessPhi[gradD,gradD] <= E0',
+            'original_pressure_clock': 'integral ||gradQ||2 sqrt(Z) <= E0/(sqrt(2)nu sqrt(k))',
+            'retained_geometry': 'the same pointwise 75 stretching and 48 complete-source bounds; no physical NS equation is transposed',
+            'prepared_input_pressure_work': str(work),
+            'complete_prepared_rate': str(rate),
+            'unpaid': 'pressure clock times D2, intrinsic deformation and complete signed joint diffusion; original integral H^2 remains OPEN',
+            'scope': 'exact algebra; both-domain bank, geometric transfer, actual memory layer and ordered positive-rate realization analytic self-review, not Lean or independent review'}
+
+
 if __name__ == '__main__':
     actual_datum = periodic_datum()
     result = {'shear_split': shear_split(), 'smooth_norm': smooth_norm(),
@@ -466,6 +575,7 @@ if __name__ == '__main__':
               'inverse_memory_gradient': inverse_memory_gradient(actual_datum),
               'quiet_core_pressure': quiet_core_pressure(),
               'radial_weight_tradeoff': radial_weight_tradeoff(),
+              'input_memory_pressure': input_memory_pressure(),
               'certification': 'exact algebra; continuum claims analytic, not Lean-certified',
               'source_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
     print(json.dumps(result, indent=2, sort_keys=True))

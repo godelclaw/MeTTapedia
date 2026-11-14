@@ -117829,3 +117829,177 @@ all existing whole-space and periodic consumers are unchanged.
 ```sh
 python3 -O lean/navier-stokes/labs/piola_pressure_receiver.py
 ```
+
+## Input memory removes the frozen pressure term but leaves deformation
+
+The existing `memory_alignment_stretching.py` tests a physical repair of
+RAM's output-matrix obstruction. Build a DIFFERENT memory from incoming
+gradient directions, retaining the actual NS equation for B. This keeps
+the MA geometric inequalities and original bank while removing the
+constant-matrix pressure cost. It does not pay the remaining complete
+history. All continuum arguments below are analytic self-review, not
+new Lean certification or independent review.
+
+### Actual input history and one original reserve
+
+On the same smooth unforced R3 or normalized2piT3 prefixes define
+
+```text
+L=dt+u.grad-nuDelta, B=grad u, F=LB=-B^2-P, P=Hess p,
+K=B^T B, LD=2nu K, D(0)=0, k>0 fixed originally,
+r=sqrt(k^2+|D|_F^2), Phi(D)=r-k, A=D/r, Q=I-A,
+h=Q:K, H=int h.                                      (IPM1)
+```
+
+The linear memory equation gives D positive semidefinite. This is not
+a claim that B^T is another NS velocity gradient, that old C can be
+transposed into D, or that D is the stochastic deformation tensor.
+With E=int|u|^2, the SAME energy argument gives
+
+```text
+int trD=E0-E, 0<=Phi(D)<=trD,
+R=E+intPhi(D)>=0, R(0)=E0,
+R'+2nu H+nu intsum_j HessPhi(D)[D_j,D_j]=0.           (IPM2)
+```
+
+This bank is finite from the original datum before all same-datum
+prefixes. D, k and the spent bank are inherited at every seam.
+
+The established pointwise MA/GCS inequalities transfer as MATRIX laws.
+For trace-free B, `omega(B^T)=-omega(B)` and its cubic contraction is
+unchanged. The old left deficit applied to B^T equals the new h. Hence
+
+```text
+|omega^T B omega|^2<=75|B|^4 h,
+|B^2|_F^2<=48|B|^2 h,
+||F||2^2=||B^2||2^2<=48int|B|^2h.                   (IPM3)
+```
+
+Only the first two pointwise laws are transposed. The last physical
+pressure identity is still applied to ACTUAL B. No divergence or Piola
+identity is asserted for B^T. Thus an original intH^2 cap would feed
+the same both-domain continuation estimates; an original int|B|^2h cap
+would also suffice. Neither cap is supplied here.
+
+### Complete evolution and the pressure coefficient
+
+Put `S=HessPhi(D)[K,K]>=0` and
+`J=sum_j D2h[(D_j,B_j),(D_j,B_j)]`, retaining both mixed spatial terms.
+Then
+
+```text
+LK=F^T B+B^T F-2nu sum_j B_j^T B_j,
+H'=2int(BQ):F-2nu intS-nu intJ.                       (IPM4)
+```
+
+J is signed. The existing scalar joint-convexity obstruction is not
+removed by exchanging matrix sides. The full metric equation is
+`LQ=-2nu DA(D)[K]+nu sum_j D2A(D)[D_j,D_j]`; its derivatives are
+not free controls.
+For the exact decaying shear, D lies in its input direction and has
+the same scalar history as the earlier output memory. Thus RWT's
+reached positive parabolic production and negative actual time rate
+remain a physical calibration for this input choice too.
+
+For the actual columnwise reflector Rref, every constant RIGHT Q
+commutes, including anisotropic Q. Exactly,
+
+```text
+int(BQ):P=int C_Q(B):B^2,
+C_Q(V)=Rref(VQ)-(Rref V)Q,
+int(BQ):P=-intsum_i,l,j B_i,l(partial_iQ_l,j)partial_jp. (IPM5)
+```
+
+Unlike RAM's left metric, there is no frozen matrix defect. A varying
+input metric still has the displayed pressure cost.
+
+A dimension-free radial certificate makes part of that cost payable:
+
+```text
+HessPhi(D)[V,V]/r-|DA(D)[V]|_F^2=k^2(D:V)^2/r^6>=0,
+int_0^T ||gradQ||2^2<=E0/(nu k),
+zeta=||gradQ||2 sqrtZ, Z=||B||2^2,
+int_0^T zeta<=E0/(sqrt(2)nu sqrtk).                   (IPM6)
+```
+
+Use r>=k, IPM2, the original integral of Z, and Cauchy--Schwarz in
+time. No future norm or lifespan is used. PRF5's actual Holder/Sobolev
+estimate now applies to this right metric:
+
+```text
+|int(BQ):P|<=C_D S_D zeta D2, D2=||gradB||2^2.        (IPM7)
+```
+
+On R3,Q-I is in L6 for each available smooth memory; on T3 subtract its
+spatial mean. The constants refer to the fixed domain. IPM6 does NOT
+pay integral zeta D2: an integrable coefficient can coincide with large
+dissipation. It also does not identify D2 with the weighted joint
+curvature in IPM4. No half-derivative or critical-power gain is proved.
+At a fixed prefix, k->infinity gives Q->I,H->Z,zeta->0, recovering the
+classical enstrophy balance with its deformation cost still open.
+
+The clock alone is energy-based. A modified energy-preserving equation
+retains its actual extra gradResidual in F and the complete balance;
+its energy identity cannot remove that bill. No averaged-equation
+regularity follows from IPM6.
+
+### Actual reached-input test retains a positive complete rate
+
+Reuse RAM's actual initial data `u_N0=a sin(Nz)e1+V`, original
+`k=sqrt(3)a^2/2` and its complete velocity-layer proof. For this new
+zero-start input memory, with q=exp(-nu tau), the corresponding profiles
+are
+
+```text
+D0=(a^2/2)(1-q^2)(1+q^2cos2theta)e3e3^T,
+D1=2nu a tau q costheta[e3(grad V1)^T+(grad V1)e3^T]
+               +a^2tau(q^2-q^4)V3sin2theta e3e3^T.
+```
+
+With RAM4's A0,A1 they solve the full source equations
+`(dtau-nu dtheta^2)D0=2nu A0^T A0` and
+`(dtau-nu dtheta^2)D1=2nu(A0^T A1+A1^T A0)-V3dthetaD0`.
+Both start at zero. The same residual bounds and energy argument give
+actual `D_N(t_N)->(a^2/2)e3e3^T` in C1, and
+`Q_N(t_N)->diag(1,1,1/2)=Q0`. No new truncation or imposed force is used.
+
+For the same genuinely3D RAM fixture V=eps v, all-mode exact averages give
+
+```text
+int(gradv Q0):P_v=0,
+int(gradv Q0):(gradv)^2=-3/4,
+intsum_j(partial_jgradv Q0):(partial_jgradv)=10,
+int|K_v|^2=423/8, int(K_v,33)^2=3/2,
+intS=105eps^4/(2a^2), intJ=20eps^2.
+```
+
+The complete prepared-state rate is therefore
+
+```text
+H'=3eps^3/2-20nu eps^2-105nu eps^4/a^2,
+a=eps: H'=eps^2(3eps/2-125nu),
+a=eps=100nu: H'=250000nu^3>0.                        (IPM8)
+```
+
+RAM's ORDERED local-stability and smoothing argument transfers this
+strict sign to actual later times: first fix a positive delay, take N
+large, then let that delay shrink with a diagonal choice. No full-rate
+sign is inferred at raw t_N from insufficient derivative convergence.
+Here the frozen pressure term is zero, yet deformation exceeds both
+diffusion costs. This refutes automatic local contraction of the repaired
+reserve, not a finite full-datum allowance. Initial H grows with N and
+V was also prepared originally; no repeated renewal or singularity is
+constructed.
+
+Input memory is the cleaner tested candidate for the next signed
+history estimate because it preserves the geometric bank and removes
+the frozen pressure branch. The original left results remain valid.
+The sufficient OPEN allowance is
+`int[-2(BQ):B^2-2C_Q(B):B^2-nu J-nu S]<=R0` over complete histories,
+with one finite R0 chosen from the full original datum. It would yield
+`intH^2<=(H0+R0)E0/(2nu)` by IPM2. Its intrinsic deformation,
+pressure-weighted D2 and signed joint diffusion remain unpaid.
+
+```sh
+python3 -O lean/navier-stokes/labs/memory_alignment_stretching.py
+```
