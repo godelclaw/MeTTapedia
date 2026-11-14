@@ -1,0 +1,1160 @@
+{
+  "utc": "2026-11-14T15:25:40.747559+00:00",
+  "scope": "Finite floating-point Gaussian checks only. No certified roundoff, volume/depth-uniform or nonlinear statement.",
+  "script_sha256": "c113e270a84706da56fd5990a1cb9cf54c6c879bd3eee67ea5a87a76d33fe201",
+  "cases": [
+    {
+      "utc": "2026-11-14T15:24:54.291889+00:00",
+      "side": 3,
+      "depth": 1,
+      "incoming_reference_depth": 0,
+      "penalty_every_step": 4.0,
+      "scope": "Finite Maxwell Gaussian bridge from level j to j+r, with the complete propagator, gauge projection and all aliases. No nonlinear Haar, uniform volume/depth or current-law reserve theorem.",
+      "charged_coarse_connection_phase": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "script_sha256": "c113e270a84706da56fd5990a1cb9cf54c6c879bd3eee67ea5a87a76d33fe201",
+      "source_sha256": {
+        "averaged_conditional_centers.py": "ca8d384e9966447c3fe1b16965c661f6f8987908df4f319296f62115a296c3ef",
+        "averaged_haar_importance.py": "1b20bbc63f36978e60d48d016fa130274471d0620894da3650a719b385775a2a",
+        "averaged_nonlinear_diagnostic.py": "7a505567104a405282648f5b86e3c409b5340cdc052a08292a44bc9e69a66c4d"
+      },
+      "numpy": "1.21.5",
+      "scipy": "1.8.0",
+      "python": "3.10.12",
+      "roundoff_bound": "Not certified",
+      "checks": {
+        "ward": 2.8435583831733384e-15,
+        "kernel_imaginary": 8.086809685541263e-17,
+        "zero_covariant_modes": 1,
+        "one_step_reference": 7.379816238133936e-16,
+        "zero_mode_reference": 3.387948318768587e-16
+      },
+      "rows": [
+        {
+          "epsilon": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.17355371900826422,
+          "coarse_curl_max": 1.0000000000000004,
+          "dual_gap": 0.0,
+          "dual_residual": 6.938893903907228e-18,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.6942148760330569
+        },
+        {
+          "epsilon": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.2291153251340447,
+          "coarse_curl_max": 1.0000000000000009,
+          "dual_gap": 0.0,
+          "dual_residual": 2.1245008495913488e-17,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.9164613005361788
+        },
+        {
+          "epsilon": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.22911532513404465,
+          "coarse_curl_max": 1.0000000000000009,
+          "dual_gap": 1.3877787807814457e-16,
+          "dual_residual": 2.1930331350620375e-17,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.9164613005361786
+        },
+        {
+          "epsilon": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "success": true,
+          "physical_gain": 0.214994236048463,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 1.942890293094024e-16,
+          "dual_residual": 5.204170427930421e-17,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.859976944193852
+        }
+      ],
+      "seconds": 0.16297073662281036,
+      "extension": {
+        "scaled_extension_l1_max_all_fine_positions": 4.527739331157278,
+        "maximizing_position": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "physical_reconstruction_residual": 1.2412670766236366e-16,
+        "extension_kernel_imaginary": 2.4764426906022807e-17
+      }
+    },
+    {
+      "utc": "2026-11-14T15:24:54.615954+00:00",
+      "side": 3,
+      "depth": 2,
+      "incoming_reference_depth": 0,
+      "penalty_every_step": 4.0,
+      "scope": "Finite Maxwell Gaussian bridge from level j to j+r, with the complete propagator, gauge projection and all aliases. No nonlinear Haar, uniform volume/depth or current-law reserve theorem.",
+      "charged_coarse_connection_phase": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "script_sha256": "c113e270a84706da56fd5990a1cb9cf54c6c879bd3eee67ea5a87a76d33fe201",
+      "source_sha256": {
+        "averaged_conditional_centers.py": "ca8d384e9966447c3fe1b16965c661f6f8987908df4f319296f62115a296c3ef",
+        "averaged_haar_importance.py": "1b20bbc63f36978e60d48d016fa130274471d0620894da3650a719b385775a2a",
+        "averaged_nonlinear_diagnostic.py": "7a505567104a405282648f5b86e3c409b5340cdc052a08292a44bc9e69a66c4d"
+      },
+      "numpy": "1.21.5",
+      "scipy": "1.8.0",
+      "python": "3.10.12",
+      "roundoff_bound": "Not certified",
+      "checks": {
+        "ward": 2.673771110915334e-15,
+        "kernel_imaginary": 1.650837030047278e-17,
+        "zero_covariant_modes": 1,
+        "two_step_reference": 5.842115901892699e-16
+      },
+      "rows": [
+        {
+          "epsilon": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.04524871723818721,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 1.3877787807814457e-17,
+          "dual_residual": 1.5178830414797062e-18,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.7239794758109953
+        },
+        {
+          "epsilon": [
+            0,
+            2,
+            0,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.04524871723818719,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 2.0816681711721685e-17,
+          "dual_residual": 5.149960319306146e-18,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.7239794758109951
+        },
+        {
+          "epsilon": [
+            2,
+            0,
+            0,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.045248717238187186,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 1.3877787807814457e-17,
+          "dual_residual": 2.6020852139652106e-18,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.723979475810995
+        },
+        {
+          "epsilon": [
+            2,
+            2,
+            2,
+            2
+          ],
+          "success": true,
+          "physical_gain": 0.046219784374154735,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 6.938893903907228e-18,
+          "dual_residual": 2.168404344971009e-18,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.7395165499864758
+        },
+        {
+          "epsilon": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "success": true,
+          "physical_gain": 0.05029060800896576,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 6.938893903907228e-18,
+          "dual_residual": 8.566535683836084e-18,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.8046497281434521
+        },
+        {
+          "epsilon": [
+            1,
+            2,
+            0,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.04462924746261045,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 6.938893903907228e-18,
+          "dual_residual": 1.3010426069826053e-18,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.7140679594017671
+        },
+        {
+          "epsilon": [
+            0,
+            3,
+            0,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.057128050420737216,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 2.7755575615628914e-17,
+          "dual_residual": 5.4977382845319684e-18,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.9140488067317954
+        },
+        {
+          "epsilon": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "success": true,
+          "physical_gain": 0.04621978437415476,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 2.0816681711721685e-17,
+          "dual_residual": 8.402566836762659e-19,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.7395165499864762
+        }
+      ],
+      "seconds": 0.32396691106259823,
+      "extension": {
+        "scaled_extension_l1_max_all_fine_positions": 5.282740546536578,
+        "maximizing_position": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "physical_reconstruction_residual": 3.122803409505903e-17,
+        "extension_kernel_imaginary": 1.1851525599094001e-17
+      }
+    },
+    {
+      "utc": "2026-11-14T15:24:55.202331+00:00",
+      "side": 3,
+      "depth": 3,
+      "incoming_reference_depth": 0,
+      "penalty_every_step": 4.0,
+      "scope": "Finite Maxwell Gaussian bridge from level j to j+r, with the complete propagator, gauge projection and all aliases. No nonlinear Haar, uniform volume/depth or current-law reserve theorem.",
+      "charged_coarse_connection_phase": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "script_sha256": "c113e270a84706da56fd5990a1cb9cf54c6c879bd3eee67ea5a87a76d33fe201",
+      "source_sha256": {
+        "averaged_conditional_centers.py": "ca8d384e9966447c3fe1b16965c661f6f8987908df4f319296f62115a296c3ef",
+        "averaged_haar_importance.py": "1b20bbc63f36978e60d48d016fa130274471d0620894da3650a719b385775a2a",
+        "averaged_nonlinear_diagnostic.py": "7a505567104a405282648f5b86e3c409b5340cdc052a08292a44bc9e69a66c4d"
+      },
+      "numpy": "1.21.5",
+      "scipy": "1.8.0",
+      "python": "3.10.12",
+      "roundoff_bound": "Not certified",
+      "checks": {
+        "ward": 2.220446049250313e-15,
+        "kernel_imaginary": 4.742729530068095e-18,
+        "zero_covariant_modes": 1
+      },
+      "rows": [
+        {
+          "epsilon": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.012028324712217982,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 0.0,
+          "dual_residual": 4.336808689942018e-19,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.7698127815819509
+        },
+        {
+          "epsilon": [
+            0,
+            4,
+            0,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.01165387877784007,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 1.734723475976807e-18,
+          "dual_residual": 2.168404344971009e-19,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.7458482417817645
+        },
+        {
+          "epsilon": [
+            4,
+            0,
+            0,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.011653878777840068,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 6.938893903907228e-18,
+          "dual_residual": 2.168404344971009e-19,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.7458482417817643
+        },
+        {
+          "epsilon": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "success": true,
+          "physical_gain": 0.010866342784321126,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 8.673617379884035e-18,
+          "dual_residual": 4.336808689942018e-19,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.6954459381965521
+        },
+        {
+          "epsilon": [
+            7,
+            7,
+            7,
+            7
+          ],
+          "success": true,
+          "physical_gain": 0.012360980666835606,
+          "coarse_curl_max": 1.0000000000000004,
+          "dual_gap": 6.938893903907228e-18,
+          "dual_residual": 1.1193383540012382e-18,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.7911027626774788
+        },
+        {
+          "epsilon": [
+            3,
+            4,
+            0,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.01041726775870939,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 0.0,
+          "dual_residual": 3.6591823321385775e-19,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.6667051365574009
+        },
+        {
+          "epsilon": [
+            0,
+            7,
+            0,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.013648929969089469,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 1.734723475976807e-18,
+          "dual_residual": 5.315644203033239e-19,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.873531518021726
+        },
+        {
+          "epsilon": [
+            0,
+            0,
+            5,
+            2
+          ],
+          "success": true,
+          "physical_gain": 0.012329124345442002,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 5.204170427930421e-18,
+          "dual_residual": 2.710505431213761e-19,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.7890639581082881
+        }
+      ],
+      "seconds": 0.5860830312594771,
+      "extension": {
+        "scaled_extension_l1_max_all_fine_positions": 5.694480310675601,
+        "maximizing_position": [
+          0,
+          0,
+          5,
+          2
+        ],
+        "physical_reconstruction_residual": 8.716877585302702e-18,
+        "extension_kernel_imaginary": 2.499450795189339e-18
+      }
+    },
+    {
+      "utc": "2026-11-14T15:25:01.860852+00:00",
+      "side": 3,
+      "depth": 4,
+      "incoming_reference_depth": 0,
+      "penalty_every_step": 4.0,
+      "scope": "Finite Maxwell Gaussian bridge from level j to j+r, with the complete propagator, gauge projection and all aliases. No nonlinear Haar, uniform volume/depth or current-law reserve theorem.",
+      "charged_coarse_connection_phase": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "script_sha256": "c113e270a84706da56fd5990a1cb9cf54c6c879bd3eee67ea5a87a76d33fe201",
+      "source_sha256": {
+        "averaged_conditional_centers.py": "ca8d384e9966447c3fe1b16965c661f6f8987908df4f319296f62115a296c3ef",
+        "averaged_haar_importance.py": "1b20bbc63f36978e60d48d016fa130274471d0620894da3650a719b385775a2a",
+        "averaged_nonlinear_diagnostic.py": "7a505567104a405282648f5b86e3c409b5340cdc052a08292a44bc9e69a66c4d"
+      },
+      "numpy": "1.21.5",
+      "scipy": "1.8.0",
+      "python": "3.10.12",
+      "roundoff_bound": "Not certified",
+      "checks": {
+        "ward": 2.9790409838967277e-15,
+        "kernel_imaginary": 9.273274877752561e-18,
+        "zero_covariant_modes": 1
+      },
+      "rows": [
+        {
+          "epsilon": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.003065595889769732,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 1.734723475976807e-18,
+          "dual_residual": 1.0842021724855044e-19,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.7847925477810513
+        },
+        {
+          "epsilon": [
+            0,
+            8,
+            0,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.0030214763572647954,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 4.336808689942018e-19,
+          "dual_residual": 8.131516293641283e-20,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.7734979474597876
+        },
+        {
+          "epsilon": [
+            8,
+            0,
+            0,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.003021476357264796,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 1.3010426069826053e-18,
+          "dual_residual": 6.268043809681823e-20,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.7734979474597877
+        },
+        {
+          "epsilon": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "success": true,
+          "physical_gain": 0.00260412722008085,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 4.336808689942018e-19,
+          "dual_residual": 1.9312351197398048e-19,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.6666565683406976
+        },
+        {
+          "epsilon": [
+            15,
+            15,
+            15,
+            15
+          ],
+          "success": true,
+          "physical_gain": 0.0030770862069621537,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 2.168404344971009e-18,
+          "dual_residual": 9.215718466126788e-19,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.7877340689823114
+        },
+        {
+          "epsilon": [
+            7,
+            8,
+            0,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.002539283930659538,
+          "coarse_curl_max": 1.0000000000000009,
+          "dual_gap": 2.6020852139652106e-18,
+          "dual_residual": 1.6940658945086007e-19,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.6500566862488417
+        },
+        {
+          "epsilon": [
+            0,
+            15,
+            0,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.0032711330985510127,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 4.336808689942018e-19,
+          "dual_residual": 4.611739060705587e-19,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.8374100732290592
+        },
+        {
+          "epsilon": [
+            0,
+            0,
+            10,
+            10
+          ],
+          "success": true,
+          "physical_gain": 0.0031256797990936594,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 4.336808689942018e-19,
+          "dual_residual": 4.2012834183813297e-19,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.8001740285679768
+        }
+      ],
+      "seconds": 6.656271615996957,
+      "extension": {
+        "scaled_extension_l1_max_all_fine_positions": 5.916207271162301,
+        "maximizing_position": [
+          0,
+          0,
+          10,
+          10
+        ],
+        "physical_reconstruction_residual": 2.620092938962692e-18,
+        "extension_kernel_imaginary": 3.444461222875758e-18
+      }
+    },
+    {
+      "utc": "2026-11-14T15:25:03.086115+00:00",
+      "side": 4,
+      "depth": 1,
+      "incoming_reference_depth": 0,
+      "penalty_every_step": 4.0,
+      "scope": "Finite Maxwell Gaussian bridge from level j to j+r, with the complete propagator, gauge projection and all aliases. No nonlinear Haar, uniform volume/depth or current-law reserve theorem.",
+      "charged_coarse_connection_phase": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "script_sha256": "c113e270a84706da56fd5990a1cb9cf54c6c879bd3eee67ea5a87a76d33fe201",
+      "source_sha256": {
+        "averaged_conditional_centers.py": "ca8d384e9966447c3fe1b16965c661f6f8987908df4f319296f62115a296c3ef",
+        "averaged_haar_importance.py": "1b20bbc63f36978e60d48d016fa130274471d0620894da3650a719b385775a2a",
+        "averaged_nonlinear_diagnostic.py": "7a505567104a405282648f5b86e3c409b5340cdc052a08292a44bc9e69a66c4d"
+      },
+      "numpy": "1.21.5",
+      "scipy": "1.8.0",
+      "python": "3.10.12",
+      "roundoff_bound": "Not certified",
+      "checks": {
+        "ward": 2.1065000811460206e-15,
+        "kernel_imaginary": 6.883914919804426e-17,
+        "zero_covariant_modes": 1,
+        "one_step_reference": 7.771561172376096e-16,
+        "zero_mode_reference": 3.387948318768587e-16
+      },
+      "rows": [
+        {
+          "epsilon": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.19999999999999993,
+          "coarse_curl_max": 1.0000000000000284,
+          "dual_gap": 5.551115123125783e-17,
+          "dual_residual": 7.76165139982748e-18,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.7999999999999997
+        },
+        {
+          "epsilon": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.28469532471637593,
+          "coarse_curl_max": 1.0000000000000009,
+          "dual_gap": 1.6653345369377348e-16,
+          "dual_residual": 1.9244588561617704e-17,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 1.1387812988655037
+        },
+        {
+          "epsilon": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.2846953247163757,
+          "coarse_curl_max": 1.0000000000000022,
+          "dual_gap": 1.1102230246251565e-16,
+          "dual_residual": 1.4473870574446407e-17,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 1.1387812988655028
+        },
+        {
+          "epsilon": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "success": true,
+          "physical_gain": 0.24987083423017997,
+          "coarse_curl_max": 1.000000000000001,
+          "dual_gap": 2.7755575615628914e-16,
+          "dual_residual": 6.7898161051904715e-18,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.9994833369207199
+        }
+      ],
+      "seconds": 1.1949727488681674,
+      "extension": {
+        "scaled_extension_l1_max_all_fine_positions": 5.433603566097582,
+        "maximizing_position": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "physical_reconstruction_residual": 1.1130247985608406e-16,
+        "extension_kernel_imaginary": 3.243174724055183e-17
+      }
+    },
+    {
+      "utc": "2026-11-14T15:25:04.632934+00:00",
+      "side": 4,
+      "depth": 2,
+      "incoming_reference_depth": 0,
+      "penalty_every_step": 4.0,
+      "scope": "Finite Maxwell Gaussian bridge from level j to j+r, with the complete propagator, gauge projection and all aliases. No nonlinear Haar, uniform volume/depth or current-law reserve theorem.",
+      "charged_coarse_connection_phase": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "script_sha256": "c113e270a84706da56fd5990a1cb9cf54c6c879bd3eee67ea5a87a76d33fe201",
+      "source_sha256": {
+        "averaged_conditional_centers.py": "ca8d384e9966447c3fe1b16965c661f6f8987908df4f319296f62115a296c3ef",
+        "averaged_haar_importance.py": "1b20bbc63f36978e60d48d016fa130274471d0620894da3650a719b385775a2a",
+        "averaged_nonlinear_diagnostic.py": "7a505567104a405282648f5b86e3c409b5340cdc052a08292a44bc9e69a66c4d"
+      },
+      "numpy": "1.21.5",
+      "scipy": "1.8.0",
+      "python": "3.10.12",
+      "roundoff_bound": "Not certified",
+      "checks": {
+        "ward": 2.2205493715317733e-15,
+        "kernel_imaginary": 3.9837213769774284e-17,
+        "zero_covariant_modes": 1,
+        "two_step_reference": 7.983547523843911e-16
+      },
+      "rows": [
+        {
+          "epsilon": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.05741853398079844,
+          "coarse_curl_max": 1.0000000000000002,
+          "dual_gap": 1.3877787807814457e-17,
+          "dual_residual": 9.75781955236954e-19,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.9186965436927751
+        },
+        {
+          "epsilon": [
+            0,
+            2,
+            0,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.05741853398079846,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 6.245004513516506e-17,
+          "dual_residual": 3.8116482626443515e-18,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.9186965436927753
+        },
+        {
+          "epsilon": [
+            2,
+            0,
+            0,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.05741853398079846,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 1.3877787807814457e-17,
+          "dual_residual": 1.9922214919421144e-18,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.9186965436927753
+        },
+        {
+          "epsilon": [
+            2,
+            2,
+            2,
+            2
+          ],
+          "success": true,
+          "physical_gain": 0.058853222989479,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 6.938893903907228e-18,
+          "dual_residual": 1.0299920638612292e-18,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.941651567831664
+        },
+        {
+          "epsilon": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "success": true,
+          "physical_gain": 0.05929055126867388,
+          "coarse_curl_max": 1.0000000000000027,
+          "dual_gap": 2.0816681711721685e-17,
+          "dual_residual": 6.003769530138481e-18,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.9486488202987821
+        },
+        {
+          "epsilon": [
+            1,
+            2,
+            0,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.05564455906741477,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 2.7755575615628914e-17,
+          "dual_residual": 2.710505431213761e-18,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.8903129450786363
+        },
+        {
+          "epsilon": [
+            0,
+            3,
+            0,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.06842428014359571,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 0.0,
+          "dual_residual": 1.6534083130403943e-18,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 1.0947884822975313
+        }
+      ],
+      "seconds": 1.5466807279735804,
+      "extension": {
+        "scaled_extension_l1_max_all_fine_positions": 6.503004065967711,
+        "maximizing_position": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "physical_reconstruction_residual": 3.127317220692751e-17,
+        "extension_kernel_imaginary": 1.6636622394798948e-17
+      }
+    },
+    {
+      "utc": "2026-11-14T15:25:07.198227+00:00",
+      "side": 4,
+      "depth": 3,
+      "incoming_reference_depth": 0,
+      "penalty_every_step": 4.0,
+      "scope": "Finite Maxwell Gaussian bridge from level j to j+r, with the complete propagator, gauge projection and all aliases. No nonlinear Haar, uniform volume/depth or current-law reserve theorem.",
+      "charged_coarse_connection_phase": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "script_sha256": "c113e270a84706da56fd5990a1cb9cf54c6c879bd3eee67ea5a87a76d33fe201",
+      "source_sha256": {
+        "averaged_conditional_centers.py": "ca8d384e9966447c3fe1b16965c661f6f8987908df4f319296f62115a296c3ef",
+        "averaged_haar_importance.py": "1b20bbc63f36978e60d48d016fa130274471d0620894da3650a719b385775a2a",
+        "averaged_nonlinear_diagnostic.py": "7a505567104a405282648f5b86e3c409b5340cdc052a08292a44bc9e69a66c4d"
+      },
+      "numpy": "1.21.5",
+      "scipy": "1.8.0",
+      "python": "3.10.12",
+      "roundoff_bound": "Not certified",
+      "checks": {
+        "ward": 2.2315206618374916e-15,
+        "kernel_imaginary": 1.3948018444900396e-17,
+        "zero_covariant_modes": 1
+      },
+      "rows": [
+        {
+          "epsilon": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.014612600792825487,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 6.938893903907228e-18,
+          "dual_residual": 2.202285662861181e-19,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.9352064507408312
+        },
+        {
+          "epsilon": [
+            0,
+            4,
+            0,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.014903314342108873,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 1.214306433183765e-17,
+          "dual_residual": 2.168404344971009e-19,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.9538121178949679
+        },
+        {
+          "epsilon": [
+            4,
+            0,
+            0,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.014903314342108873,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 6.938893903907228e-18,
+          "dual_residual": 2.168404344971009e-19,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.9538121178949679
+        },
+        {
+          "epsilon": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "success": true,
+          "physical_gain": 0.01336350816980586,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 1.214306433183765e-17,
+          "dual_residual": 4.336808689942018e-19,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.855264522867575
+        },
+        {
+          "epsilon": [
+            7,
+            7,
+            7,
+            7
+          ],
+          "success": true,
+          "physical_gain": 0.01453358126094173,
+          "coarse_curl_max": 1.000000000000003,
+          "dual_gap": 4.5102810375396984e-17,
+          "dual_residual": 1.6425662913155392e-17,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.9301492007002707
+        },
+        {
+          "epsilon": [
+            3,
+            4,
+            0,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.012653226013913553,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 0.0,
+          "dual_residual": 5.183841637196318e-19,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.8098064648904674
+        },
+        {
+          "epsilon": [
+            0,
+            7,
+            0,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.01611913833316208,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 1.3877787807814457e-17,
+          "dual_residual": 1.0570971181733668e-18,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 1.031624853322373
+        },
+        {
+          "epsilon": [
+            0,
+            0,
+            3,
+            0
+          ],
+          "success": true,
+          "physical_gain": 0.014969921057889182,
+          "coarse_curl_max": 1.0,
+          "dual_gap": 1.734723475976807e-18,
+          "dual_residual": 3.4558944247975454e-19,
+          "gauge_residual": 0.0,
+          "scaled_physical_gain": 0.9580749477049076
+        }
+      ],
+      "seconds": 2.565250021405518,
+      "extension": {
+        "scaled_extension_l1_max_all_fine_positions": 6.99889253921105,
+        "maximizing_position": [
+          0,
+          0,
+          3,
+          0
+        ],
+        "physical_reconstruction_residual": 8.787390050835121e-18,
+        "extension_kernel_imaginary": 5.4425957068401865e-18
+      }
+    },
+    {
+      "utc": "2026-11-14T15:25:07.279997+00:00",
+      "side": 3,
+      "depth": 1,
+      "incoming_reference_depth": 0,
+      "penalty_every_step": 4.0,
+      "scope": "Finite Maxwell Gaussian bridge from level j to j+r, with the complete propagator, gauge projection and all aliases. No nonlinear Haar, uniform volume/depth or current-law reserve theorem.",
+      "charged_coarse_connection_phase": [
+        0.5235987755982988,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "script_sha256": "c113e270a84706da56fd5990a1cb9cf54c6c879bd3eee67ea5a87a76d33fe201",
+      "source_sha256": {
+        "averaged_conditional_centers.py": "ca8d384e9966447c3fe1b16965c661f6f8987908df4f319296f62115a296c3ef",
+        "averaged_haar_importance.py": "1b20bbc63f36978e60d48d016fa130274471d0620894da3650a719b385775a2a",
+        "averaged_nonlinear_diagnostic.py": "7a505567104a405282648f5b86e3c409b5340cdc052a08292a44bc9e69a66c4d"
+      },
+      "numpy": "1.21.5",
+      "scipy": "1.8.0",
+      "python": "3.10.12",
+      "roundoff_bound": "Not certified",
+      "checks": {
+        "ward": 2.434909185329438e-15,
+        "kernel_imaginary": 0.02600595152795056,
+        "zero_covariant_modes": 0,
+        "one_step_reference": 1.0328463874149705e-15
+      },
+      "rows": [],
+      "seconds": 0.07598190475255251,
+      "extension": {
+        "scaled_extension_l1_max_all_fine_positions": 4.576334895890926,
+        "maximizing_position": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "physical_reconstruction_residual": 1.6782945342419286e-16,
+        "extension_kernel_imaginary": 0.046423329143751774
+      }
+    },
+    {
+      "utc": "2026-11-14T15:25:07.436848+00:00",
+      "side": 3,
+      "depth": 2,
+      "incoming_reference_depth": 0,
+      "penalty_every_step": 4.0,
+      "scope": "Finite Maxwell Gaussian bridge from level j to j+r, with the complete propagator, gauge projection and all aliases. No nonlinear Haar, uniform volume/depth or current-law reserve theorem.",
+      "charged_coarse_connection_phase": [
+        0.5235987755982988,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "script_sha256": "c113e270a84706da56fd5990a1cb9cf54c6c879bd3eee67ea5a87a76d33fe201",
+      "source_sha256": {
+        "averaged_conditional_centers.py": "ca8d384e9966447c3fe1b16965c661f6f8987908df4f319296f62115a296c3ef",
+        "averaged_haar_importance.py": "1b20bbc63f36978e60d48d016fa130274471d0620894da3650a719b385775a2a",
+        "averaged_nonlinear_diagnostic.py": "7a505567104a405282648f5b86e3c409b5340cdc052a08292a44bc9e69a66c4d"
+      },
+      "numpy": "1.21.5",
+      "scipy": "1.8.0",
+      "python": "3.10.12",
+      "roundoff_bound": "Not certified",
+      "checks": {
+        "ward": 3.4316578957638495e-15,
+        "kernel_imaginary": 0.0101709905316088,
+        "zero_covariant_modes": 0,
+        "two_step_reference": 1.6412788584949555e-15
+      },
+      "rows": [],
+      "seconds": 0.15675845369696617,
+      "extension": {
+        "scaled_extension_l1_max_all_fine_positions": 5.339054425682891,
+        "maximizing_position": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "physical_reconstruction_residual": 4.291468873614597e-17,
+        "extension_kernel_imaginary": 0.01738981789431316
+      }
+    },
+    {
+      "utc": "2026-11-14T15:25:40.420083+00:00",
+      "side": 3,
+      "depth": 1,
+      "incoming_reference_depth": 4,
+      "penalty_every_step": 4.0,
+      "scope": "Finite Maxwell Gaussian bridge from level j to j+r, with the complete propagator, gauge projection and all aliases. No nonlinear Haar, uniform volume/depth or current-law reserve theorem.",
+      "charged_coarse_connection_phase": [
+        0.5235987755982988,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "script_sha256": "c113e270a84706da56fd5990a1cb9cf54c6c879bd3eee67ea5a87a76d33fe201",
+      "source_sha256": {
+        "averaged_conditional_centers.py": "ca8d384e9966447c3fe1b16965c661f6f8987908df4f319296f62115a296c3ef",
+        "averaged_haar_importance.py": "1b20bbc63f36978e60d48d016fa130274471d0620894da3650a719b385775a2a",
+        "averaged_nonlinear_diagnostic.py": "7a505567104a405282648f5b86e3c409b5340cdc052a08292a44bc9e69a66c4d"
+      },
+      "numpy": "1.21.5",
+      "scipy": "1.8.0",
+      "python": "3.10.12",
+      "roundoff_bound": "Not certified",
+      "checks": {
+        "ward": 2.7465400791133423e-15,
+        "kernel_imaginary": 0.042603525078604466,
+        "zero_covariant_modes": 0,
+        "one_step_reference": 5.795604120425242e-14
+      },
+      "rows": [],
+      "seconds": 32.983160484582186,
+      "extension": {
+        "scaled_extension_l1_max_all_fine_positions": 4.581901976789827,
+        "maximizing_position": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "physical_reconstruction_residual": 1.7299464088940668e-16,
+        "extension_kernel_imaginary": 0.05424450556589393
+      }
+    }
+  ],
+  "additional_checks": {
+    "resonance": {
+      "ward": 2.8435583831733384e-15,
+      "kernel_imaginary": 0.08480872881956822,
+      "zero_covariant_modes": 1,
+      "one_step_reference": 1.1486118818508008e-15,
+      "zero_mode_reference": 5.4888355684519635e-16
+    },
+    "holonomy_frequency_shift": 1.6243534171511178e-16,
+    "charged_conjugate_pair": 1.4488835837920476e-16,
+    "two_step_zero_curvature_harmonic": 1.4536830840722331e-15
+  }
+}
