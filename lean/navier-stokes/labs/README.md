@@ -118436,3 +118436,203 @@ constant-derivative commutation, Betchov stretching and both signs. The
 continuum projection bounds, original-data payment and local-time transfer
 remain analytic, not newly Lean-certified. No arbitrary-data K_G, critical
 power gain, independent review or global theorem is claimed.
+
+### The projected transport work has an original-data payment
+
+PGR8 retains the transport commutator. Its work in the genuine-gradient
+energy admits an original-data bound, using orthogonality and the same
+inherited M estimates, without a new commutator theorem. This sharpens
+the evolution problem to the remaining signed stretching and its
+changing direction. All continuum statements in this section are
+analytic, not newly Lean-certified. Exact checks extend the same
+`created_gradient_energy.py`.
+
+Write A=calG(M), E=J-G=-(Id-calG)M, so B=G+A, and set
+Y_G=||G||2^2, D_G=||grad G||2^2, X_G=int_delta^T D_G. Orthogonality,
+self-adjointness and solenoidal transport give the EXACT identity
+
+```text
+<G,[u.grad,calG]J>=<u.grad G,E>.
+
+Y_G'+2nu D_G+(2/delta)Y_G=2Q_G+W_A+W_Q+W_C,
+W_A=-2int G:(GA+AG+A^2),
+W_Q=(2/delta)<G,calG(Q_delta)-A>,
+W_C=2int (u.grad G):E.                              (PGR12)
+```
+
+Indeed <G,u.grad G>=0 and <G,calG(u.grad J)>=<G,u.grad J>.
+Integrate the remaining transport against E by parts. This uses
+neither transport commutation nor an independent equation for G.
+The full physical pressure cancels only in this integrated gradient
+pairing. It remains in the actual history and its evolution.
+
+On the torus the constant velocity mean contributes zero to W_C:
+<partial_j G,E>=0 because partial_j G lies in the projection range.
+Thus replace u by its mean-zero part inside this work. On R3 use u
+itself. Sobolev then gives ||u||6<=sqrt(S)||B||2 for the relevant
+velocity. Together with E_*=(1+C_G)M_* from PGR2,
+
+```text
+int_delta^T |W_C|<=2(1+C_G)M_*sqrt(S A_E X_G),
+int_delta^T |W_A|<=C_G M_*sqrt(S A_E)
+                         [8sqrt(X_G)+4sqrt(X_M^*)],
+int_delta^T |W_Q|<=8A_E/delta.
+
+a_G=(10C_G+2)M_*sqrt(S A_E),
+b_G=4C_G M_*sqrt(S A_E X_M^*)+8A_E/delta,
+B_G=a_G^2/(2nu)+b_G,
+int_delta^T (|W_A|+|W_Q|+|W_C|)<=nu X_G/2+B_G.       (PGR13)
+```
+
+For W_C use Holder with exponents 6, 2 and 3 in space, then
+int||B||2^2<=A_E in time. For W_A use exactly CJ7's two mixed
+cubic bounds with G and A, noting int||G||2^2<=4A_E,
+sup||A||3<=C_G M_* and int||grad A||2^2<=X_M^*.
+The endpoint bound uses the contracted L2-time budgets of G, calG Q
+and A. Young absorbs a_G sqrt(X_G) with coefficient nu/2.
+Every constant is fixed from original data and the fixed window
+before all same-datum smooth prefixes. This requires no smallness
+of M_* or of the initial amplitude, and does not introduce another
+reserve at each window. It pays mixed inherited work, not the entire
+feedback of generated motion into itself.
+
+Since Y_G(delta)<=I0, integration gives
+
+```text
+Y_G(T)+(3nu/2)X_G+(2/delta)int_delta^T Y_G
+ <=I0+B_G+2int_delta^T Q_G.
+
+If the OPEN original-data allowance PGR6 holds, then
+Y_G(T)+(nu/2)X_G<=I0+B_G+K_G,
+Z(T)<=2(I0+B_G+K_G)+2A_E/delta.                     (PGR14)
+```
+
+This is a second, direct consumer of the SAME PGR6 budget, requiring
+no passage back through X_J. It reaches the established both-domain
+order-one continuation implications. It does not construct K_G or
+improve the scaling of the remaining self-stretching. The existing
+[projected transport formalization](../../mettapedia/Mettapedia/FluidDynamics/NavierStokes/StochasticLagrangian/PeriodicProjectedTensorJet.lean)
+likewise retains an orthogonal-complement contribution. Its theorem
+uses the gradient projection; the additional output solenoidality in
+PGR12 still requires the stated analytic argument, rather than silent
+identification with that Lean theorem.
+
+### The actual direction equation retains transverse forcing
+
+Let C(M) be the curl of the reconstructed velocity associated with M,
+so C(B)=omega, zeta=C(M)=curl a, eta=C(J)=omega-zeta=curl v_created.
+C is a fixed order-zero Fourier operator, and ||eta||2^2=Y_G,
+||grad eta||2^2=D_G by the solenoidal curl/gradient identities. The
+actual vorticity equation and BOTH sliding-window endpoints give
+
+```text
+L eta=G eta-eta/delta+R,
+R=A eta+B zeta+[C(Q_delta)-zeta]/delta-[u.grad,C]M.
+
+r=|eta|, xi=eta/r, alpha=xi^T G xi,   where r>0:
+L r=(alpha-1/delta)r+xi.R-nu r|grad xi|^2,
+L xi=(Id-xi xi^T)(G xi+R/r)
+          +2nu grad log r.grad xi+nu|grad xi|^2 xi.  (PGR15)
+```
+
+The last two direction terms are the complete normalization of viscous
+diffusion; the magnitude-gradient drift cannot be omitted. The aging
+term is parallel to eta and therefore cancels from its direction law.
+PGR12--PGR13 pay the joint energy work of the remaining parents. They
+do NOT bound (Id-xi xi^T)R/r, spatial direction coherence, or a direction
+seminorm. Work eta.R sees the parallel component only. This identifies
+the additional dynamical quantity a direction-based payment must
+control, rather than interpreting the energy estimate as that control.
+No claim is made at zeros of eta without a separate regularization.
+
+For an externally forced fluid, the gradient equation additionally
+contains grad f. The energy law gains 2<G,grad f>, equivalently
+2<eta,curl f>. This term has no original-data payment here. For a
+modified averaged nonlinearity the physical identity
+L B=-B^2-Hess p itself must be re-established; energy cancellation
+alone cannot supply PGR12. These distinctions do not prove that
+unforced surrounding fluid cannot repeatedly renew stretching.
+
+### Opposite parent histories with the same generated source
+
+A concrete adversary is the CJ12 four-mode datum plus 2cos(z)e1.
+Let u0^+ be this smooth mean-zero solenoidal field and u0^-=-u0^+.
+They have the same initial energy and EXACTLY the same complete
+material gradient source F0=-B0^2-Hess p0. In particular their
+reconstructed source G0=calG(F0) and discarded source E0*=F0-G0
+are identical as spatial fields. Nevertheless
+
+```text
+C0^+=int (u0^+.grad G0):E0*=-68/135,
+C0^-=int (u0^-.grad G0):E0*=+68/135.                 (PGR16)
+```
+
+The star distinguishes the tensor error from the kinetic energy E0.
+For the actual NS histories and sufficiently small ORIGINAL delta,
+PGR11 and its spatial derivatives give
+W_C(delta)=(delta^2/2)C0^sign+O(delta^3).
+Thus either sign occurs on actual prefixes with the same positive
+viscosity. The error's work is still paid by PGR13; it is not a
+counterexample to that bound. These leading equalities do not assert
+that the two full positive-time G_delta fields are exactly identical.
+
+The same pair tests material reorientation. At the spatial origin,
+put c=C(F0). The complete physical source derivative is
+
+```text
+F_t=-B_t B-B B_t-Hess p_t,
+p_t=(-Delta)^(-1)tr(B_t B+B B_t),
+B_t=grad[-(u.grad)u-grad p+nu Delta u].
+
+c(0)=(5182/3465,-1948/17325,38894/17325),
+|c(0)|^2=145857736/20010375,
+q=(0,19447,974),                     q.c(0)=0.
+
+At nu=1:
+q.[C(F_t)+(u.grad)c](0)
+ = 7333513249843084/52807379625    for u0^+,
+ =-4706390828319484/52807379625    for u0^-.          (PGR17)
+```
+
+Pressure, viscosity and MATERIAL transport are all retained. Both
+signs also hold at nu=2/7. The heat part contributes 9576712/385 to
+each observation; the material nonlinear contribution is respectively
+plus or minus 6019952039081284/52807379625. The Eulerian derivatives
+also differ, so equality of the entire source field F0 does not close
+its evolution without the parent state.
+
+Differentiate the actual sliding-window expansion with delta fixed,
+then take delta to zero at t=delta. Since c(0) is nonzero,
+
+```text
+q.D_t xi_delta(delta,0)
+ -> q.[C(F_t)+(u.grad)c](0)/|c(0)|.                  (PGR18)
+```
+
+Smooth local NS existence justifies the expansion and its differentiated
+remainder for these fixed data and viscosity. Choose delta below GH7;
+these are direction observations of genuine unforced histories, not an
+independently controlled auxiliary fluid. The constant observer q is
+fixed from the original datum, with no future choice.
+
+This refutes freezing the generated direction or evolving the leading
+generated source while forgetting its parents. It does NOT refute
+spatial coherence up to common rotation, an original-data allowance,
+or regularity. Opposite local turning is not a demonstrated loss of
+coherence. No two exactly equal full G_delta states at positive time
+are claimed. In the source-free HMC heat class J=G=eta=E=0 throughout;
+its harmless changing memory ruler contributes none of PGR12's work.
+
+The next unpaid input is a geometric bound controlling the effect of
+PGR15's transverse forcing on the signed stretching history PGR6.
+Paying energy work does not provide this input. A valid repair must
+name its actual dynamical or depletion gain and retain viscosity,
+pressure, generated parents and the window endpoints.
+
+The exact checker verifies the full projected cubic split, absorption
+constants, transport orthogonality and mean cancellation, both parent
+signs, pressure time derivative, material reorientation at two positive
+viscosities, and the complete magnitude/direction diffusion chain rule.
+The continuum payments and actual local-time limits remain analytic
+self-review, not Lean or independent certification. No arbitrary-data
+K_G or unconditional theorem is claimed.
