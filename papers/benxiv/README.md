@@ -1329,6 +1329,13 @@ response; an explicit group-cost stationarity premise yields a global
 rooted minimum. It does not identify a Haar-coordinate minimum with that
 center or pay the actual generated-prior/collar partition ratio.
 
+The [primitive-minimum theorem](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonPrimitiveMinimum.lean)
+constructs that group-cost center at an explicit stronger threshold and
+proves a quadratic barrier over every fine group field, unique after the
+fixed internal gauge reduction. Its minimum value is retained. Actual
+generated-law minima, collar/source normalization and physical center
+cutoff margins remain separate.
+
 ## Status discipline
 
 - “Proved” means a theorem about the stated object was checked in the relevant

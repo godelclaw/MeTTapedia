@@ -4058,10 +4058,29 @@ For retained plaquette chords at most `p/sqrt(beta)`, center displacement
 at most `C*p/sqrt(beta)`, `p,C>=0`, `4<=alpha<=8` and
 `beta>=max(1,[2^115*(1+C)*p]^2)`, the actual cost minus its genuine first
 response is at least `beta*2^-22*sum chord^2`. Group-cost stationarity
-therefore certifies a global minimum over rooted fields. Its existence
-is a separate premise; stationarity of a Haar-coordinate Hamiltonian
+therefore certifies a global minimum over rooted fields. That statement
+retains the stationarity premise; the primitive-minimum result below
+supplies it at a stronger threshold. A Haar-coordinate Hamiltonian minimum
 cannot be substituted. The generated prior, normalized collar ratio and
 signed reserve remain open.
+
+[WilsonPrimitiveMinimum.lean](WilsonPrimitiveMinimum.lean) constructs a
+genuine localized global minimum of the primitive conditional group cost.
+Its chart is exactly the existing Hamiltonian minus the separable Haar
+Jacobian. The latter's weighted Hessian costs at most `64*exp(2)` times
+weighted mass. Under the stated thermal/regularity premises,
+`beta>=256*exp(2)/centerGap` leaves group-cost weighted gap
+`beta*centerGap/4`. The center constant is twice the existing constant;
+`globalMinimumThreshold(p)` is explicit, before volume and retained fields.
+For `p>=0`, `beta>=globalMinimumThreshold(p)`, `4<=alpha<=8` and retained
+plaquette chords at most `p/sqrt(beta)`, a center is chosen before all fine
+fields `U`. The full-group cost gap is at least
+`beta*2^-22*sum chord(gaugeFix(U),W)^2`. It is the unique minimizing
+field after the fixed internal gauge reduction. Every actual normalized
+kernel is retained, and flat retained holonomies are allowed. The minimum
+value remains explicit. This does not locate arbitrary generated-law or
+frozen-exterior minima, prove a half-cutoff physical curvature margin, or
+pay the integrated collar/source ratio and signed reserve.
 
 [WilsonWindingLocality.lean](WilsonWindingLocality.lean) needs physical
 plaquette regularity only in a halo of the changed roots. The complete
