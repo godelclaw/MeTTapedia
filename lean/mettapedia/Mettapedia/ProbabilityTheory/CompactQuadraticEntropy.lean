@@ -3,7 +3,7 @@ Copyright (c) 2026 Oruzi. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oruzi
 -/
-import Mettapedia.Analysis.LocalizedMinimumResponse
+import Mettapedia.ProbabilityTheory.WeightedMeanResponse
 import Mettapedia.ProbabilityTheory.CompactGibbsLocalization
 import Mettapedia.ProbabilityTheory.GibbsFreeEnergyDerivative
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
@@ -123,7 +123,6 @@ theorem mean_sub_stationary_le {r γ W : ℝ} (hr : 0<r) (hγ : 0<γ) (hW : 0≤
   let K:=Metric.closedBall (0 : ι→EuclideanSpace ℝ δ) r
   let μ:=(volume.restrict K).tilted (fun X=>-H X)
   let B:=fderiv ℝ (fderiv ℝ H) b
-  let m:=∫X,X-b ∂μ
   let Cscore:=2*(Fintype.card δ : ℝ)*W/r
   have hCscore : 0≤Cscore:=by dsimp only [Cscore];positivity
   have hK : IsCompact K:=isCompact_closedBall _ _
@@ -147,32 +146,10 @@ theorem mean_sub_stationary_le {r γ W : ℝ} (hr : 0<r) (hγ : 0<γ) (hW : 0≤
     dsimp only [μ]
     rw [integral_tilted_neg,abs_div,abs_of_pos hZ]
     exact h
-  have hmean (C : ι→EuclideanSpace ℝ δ) : (∫X,fderiv ℝ H X C ∂μ)=B m C := by
-    simp_rw [haffine]
-    exact (B.flip C).integral_comp_comm hi
-  have hforce : γ*mass (scale (s o) m)≤∑i,Cscore*(s o i)^2*‖m i‖ := by
-    have h:=hgap o m
-    change γ*mass (scale (s o) m)≤B m _ at h
-    apply h.trans
-    rw [←hmean]
-    apply (le_abs_self _).trans
-    have hh:=hscore (scale (fun i=>(s o i)^2) m)
-    simpa only [scale,norm_smul,Real.norm_eq_abs,abs_of_nonneg (sq_nonneg (s o _)),mul_sum,mul_assoc] using hh
-  have hm:=mass_le_of_weighted_force (s o) (fun _=>Cscore) m hγ (hs o) hforce
-  have he : (∑i,(Cscore*s o i)^2)=Cscore^2*(∑i,(s o i)^2):=by simp only [mul_pow,mul_sum]
-  rw [he] at hm
-  have hloc : ‖m o‖^2≤mass (scale (s o) m) := by
-    have h:=single_le_sum (fun i (_ : i∈(univ : Finset ι))=>sq_nonneg ‖scale (s o) m i‖) (mem_univ o)
-    simpa only [mass,scale,hself o,one_smul] using h
-  have hh:=(mul_le_mul_of_nonneg_left hloc (sq_nonneg γ)).trans
-    (hm.trans (mul_le_mul_of_nonneg_left (htrace o) (sq_nonneg Cscore)))
-  have hsq : (γ*‖m o‖)^2≤(Cscore*Real.sqrt W)^2:=by
-    simpa only [mul_pow,Real.sq_sqrt hW] using hh
-  have hn:=(sq_le_sq₀ (mul_nonneg hγ.le (norm_nonneg _))
-    (mul_nonneg hCscore (Real.sqrt_nonneg W))).mp hsq
-  apply (le_div_iff₀ hγ).mpr
-  change ‖m o‖*γ≤Cscore*Real.sqrt W
-  simpa only [mul_comm] using hn
+  have hlinear (C : ι→EuclideanSpace ℝ δ) : |∫X,B (X-b) C ∂μ|≤Cscore*(∑i,‖C i‖) := by
+    simpa only [haffine] using hscore C
+  exact WeightedMeanResponse.coordinate_mean_le μ b B hi hγ hCscore hW
+    (s o) (hs o) o (hself o) (htrace o) (hgap o) hlinear
 
 
 section SourceEntropy

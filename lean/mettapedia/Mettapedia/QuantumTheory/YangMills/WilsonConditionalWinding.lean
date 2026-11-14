@@ -316,11 +316,15 @@ lemma pairMajorant_weighted (j : ℕ) (μ ν : Fin 4) (K H : Finset Offset) (r :
 
 
 
-lemma pairMajorant_weighted_le (j : ℕ) (μ ν : Fin 4) (K H : Finset Offset) (r : ℕ)
-    (hr : r≤3) {η : ℝ} (hη : η≤factorDecayRate/1024) :
-    (∑k∈K,∑h∈H,Real.exp (4*η*(pairCost k h:ℝ))*pairMajorant j μ ν k h r)≤
-      WilsonKineticResponse.pairResponseBudget r := by
-  apply (pairMajorant_weighted j μ ν K H r hη).trans
+def pairBudget (r : ℕ) : ℝ :=
+  (4*(2:ℝ)^r*Real.exp (factorDecayRate/4)*responseOrder r)*coefficientBudget^2
+
+lemma pairBudget_pos (r : ℕ) : 0<pairBudget r := by
+  unfold pairBudget
+  positivity [WilsonKineticResponse.responseOrder_pos r,coefficientBudget_pos]
+
+lemma pairBudget_le (r : ℕ) (hr : r≤3) : pairBudget r≤WilsonKineticResponse.pairResponseBudget r := by
+  unfold pairBudget
   have hc:=WilsonKineticWindingSources.coefficientBudget_le_quarter
   have hk:=WilsonKineticResponse.kernelBudget_nonneg
   have hsq : 16*coefficientBudget^2≤WilsonKineticResponse.kernelBudget^2 := by
@@ -339,6 +343,13 @@ lemma pairMajorant_weighted_le (j : ℕ) (μ ν : Fin 4) (K H : Finset Offset) (
     _=(4*(2:ℝ)^r*coefficientBudget^2)*(Real.exp (factorDecayRate/4)*responseOrder r):=by ring
     _≤2*WilsonKineticResponse.kernelBudget^2*(Real.exp (factorDecayRate/4)*responseOrder r):=hh
     _=_:=by unfold WilsonKineticResponse.pairResponseBudget WilsonKineticResponse.kernelBudget;ring
+
+lemma pairMajorant_weighted_le (j : ℕ) (μ ν : Fin 4) (K H : Finset Offset) (r : ℕ)
+    (hr : r≤3) {η : ℝ} (hη : η≤factorDecayRate/1024) :
+    (∑k∈K,∑h∈H,Real.exp (4*η*(pairCost k h:ℝ))*pairMajorant j μ ν k h r)≤
+      WilsonKineticResponse.pairResponseBudget r :=
+  (pairMajorant_weighted j μ ν K H r hη).trans (pairBudget_le r hr)
+
 
 def integerPairEdges {n : ℕ} (p : Plaquette 4 n) (k h : Offset) : Finset (Link 4 n):=
   integerBasedEdges p k ∪ integerBasedEdges p h
@@ -449,15 +460,15 @@ lemma pairTerm_hessian_local (n j : ℕ) (V : Field n) (B A : Tangent n) (hB : �
 
 
 
-lemma integerPair_incidence (n j : ℕ) (K H : Finset Offset) (r : ℕ) (hr : r≤2)
+lemma integerPair_incidence_all (n j : ℕ) (K H : Finset Offset) (r : ℕ)
     {η : ℝ} (hη : η≤factorDecayRate/1024) (e : Link 4 (doubleIndex n)) :
     (∑p : Plaquette 4 (doubleIndex n),∑k∈K,∑h∈H,if e∈integerPairEdges p k h then
       Real.exp (4*η*(pairCost k h:ℝ))*pairMajorant j p.2.1.1 p.2.1.2 k h r else 0)≤
-      6*WilsonKineticResponse.pairResponseBudget (r+1) := by
+      6*pairBudget (r+1) := by
   have hplane (pl : Plane 4) :
       (∑x : Site 4 (doubleIndex n),∑k∈K,∑h∈H,if e∈integerPairEdges (x,pl) k h then
         Real.exp (4*η*(pairCost k h:ℝ))*pairMajorant j pl.1.1 pl.1.2 k h r else 0)≤
-      WilsonKineticResponse.pairResponseBudget (r+1) := by
+      pairBudget (r+1) := by
     have heq : (∑x : Site 4 (doubleIndex n),∑k∈K,∑h∈H,if e∈integerPairEdges (x,pl) k h then
         Real.exp (4*η*(pairCost k h:ℝ))*pairMajorant j pl.1.1 pl.1.2 k h r else 0)=
         ∑k∈K,∑h∈H,∑x : Site 4 (doubleIndex n),if e∈integerPairEdges (x,pl) k h then
@@ -471,7 +482,7 @@ lemma integerPair_incidence (n j : ℕ) (K H : Finset Offset) (r : ℕ) (hr : r�
       (∑x : Site 4 (doubleIndex n),if e∈integerPairEdges (x,pl) k h then
         Real.exp (4*η*(pairCost k h:ℝ))*pairMajorant j pl.1.1 pl.1.2 k h r else 0)≤
         Real.exp (4*η*(pairCost k h:ℝ))*pairMajorant j pl.1.1 pl.1.2 k h (r+1) from ?_))).trans
-      (pairMajorant_weighted_le j pl.1.1 pl.1.2 K H (r+1) (by omega) hη)
+      (pairMajorant_weighted j pl.1.1 pl.1.2 K H (r+1) hη)
     let w:=Real.exp (4*η*(pairCost k h:ℝ))*pairMajorant j pl.1.1 pl.1.2 k h r
     have hw : 0≤w:=by dsimp only [w];positivity [pairMajorant_nonneg j pl.1.1 pl.1.2 k h r]
     have he (x : Site 4 (doubleIndex n)) : (if e∈integerPairEdges (x,pl) k h then w else 0)=
@@ -487,6 +498,14 @@ lemma integerPair_incidence (n j : ℕ) (K H : Finset Offset) (r : ℕ) (hr : r�
   apply (sum_le_sum (fun pl _=>hplane pl)).trans_eq
   simp only [sum_const,card_univ,show Fintype.card (Plane 4)=6 by decide,Nat.cast_ofNat,nsmul_eq_mul]
 
+lemma integerPair_incidence (n j : ℕ) (K H : Finset Offset) (r : ℕ) (hr : r≤2)
+    {η : ℝ} (hη : η≤factorDecayRate/1024) (e : Link 4 (doubleIndex n)) :
+    (∑p : Plaquette 4 (doubleIndex n),∑k∈K,∑h∈H,if e∈integerPairEdges p k h then
+      Real.exp (4*η*(pairCost k h:ℝ))*pairMajorant j p.2.1.1 p.2.1.2 k h r else 0)≤
+      6*WilsonKineticResponse.pairResponseBudget (r+1) := by
+  apply (integerPair_incidence_all n j K H r hη e).trans
+  exact mul_le_mul_of_nonneg_left (pairBudget_le (r+1) (by omega)) (by norm_num : (0:ℝ)≤6)
+
 lemma sum_cutoff_pairs (n : ℕ) (K H : Finset Offset)
     (f : Plaquette 4 (doubleIndex n)→Offset→Offset→ℝ) :
     (∑a : Plaquette 4 (doubleIndex n) × K × H,f a.1 a.2.1 a.2.2)=
@@ -500,19 +519,19 @@ lemma sum_cutoff_pairs (n : ℕ) (K H : Finset Offset)
   have hh (k : Offset) := Finset.sum_coe_sort H (fun h => f p k h)
   exact hk.trans (sum_congr rfl (fun k _ => hh k))
 
-lemma selected_pair_mass (n j : ℕ) (K H : Finset Offset)
-    (T : Finset (Plaquette 4 (doubleIndex n))) (r : ℕ) (hr : r≤2)
+lemma selected_pair_mass_all (n j : ℕ) (K H : Finset Offset)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (r : ℕ)
     {η : ℝ} (hη : η≤factorDecayRate/1024) (a : RootIndex n→ℝ) (ha : ∀i,0≤a i) :
     (∑p∈T,∑k∈K,∑h∈H,
       (Real.exp (4*η*(pairCost k h:ℝ))*pairMajorant j p.2.1.1 p.2.1.2 k h r)*
         (∑i∈pairRootSupport n p k h,a i))≤
-      (6*WilsonKineticResponse.pairResponseBudget (r+1))*(∑i,a i) := by
+      (6*pairBudget (r+1))*(∑i,a i) := by
   let F:=Plaquette 4 (doubleIndex n) × K × H
   let S:=fun f : F=>pairRootSupport n f.1 f.2.1.val f.2.2.val
   let c:=fun f : F=>if f.1∈T then Real.exp (4*η*(pairCost f.2.1.val f.2.2.val:ℝ))*
       pairMajorant j f.1.2.1.1 f.1.2.1.2 f.2.1.val f.2.2.val r else 0
   have hrow (i : RootIndex n) : (∑f : F,if i∈S f then c f else 0)≤
-      6*WilsonKineticResponse.pairResponseBudget (r+1) := by
+      6*pairBudget (r+1) := by
     have hh (f : F) : (if i∈S f then c f else 0)≤
         if rootLink n i∈integerPairEdges f.1 f.2.1.val f.2.2.val then
           Real.exp (4*η*(pairCost f.2.1.val f.2.2.val:ℝ))*
@@ -526,7 +545,7 @@ lemma selected_pair_mass (n j : ℕ) (K H : Finset Offset)
         Real.exp (4*η*(pairCost f.2.1 f.2.2:ℝ))*pairMajorant j f.1.2.1.1 f.1.2.1.2 f.2.1 f.2.2 r else 0)≤_
     rw [sum_cutoff_pairs n K H (fun p k h=>if rootLink n i∈integerPairEdges p k h then
       Real.exp (4*η*(pairCost k h:ℝ))*pairMajorant j p.2.1.1 p.2.1.2 k h r else 0)]
-    exact integerPair_incidence n j K H r hr hη (rootLink n i)
+    exact integerPair_incidence_all n j K H r hη (rootLink n i)
   have hh:=weighted_support_sum_le S c a ha hrow
   change (∑f : Plaquette 4 (doubleIndex n) × K × H,
     (if f.1∈T then Real.exp (4*η*(pairCost f.2.1 f.2.2:ℝ))*
@@ -535,6 +554,18 @@ lemma selected_pair_mass (n j : ℕ) (K H : Finset Offset)
   rw [sum_cutoff_pairs n K H (fun p k h=>(if p∈T then Real.exp (4*η*(pairCost k h:ℝ))*
     pairMajorant j p.2.1.1 p.2.1.2 k h r else 0)*(∑i∈pairRootSupport n p k h,a i))] at hh
   simpa [ite_mul,Finset.sum_ite_irrel] using hh
+
+lemma selected_pair_mass (n j : ℕ) (K H : Finset Offset)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (r : ℕ) (hr : r≤2)
+    {η : ℝ} (hη : η≤factorDecayRate/1024) (a : RootIndex n→ℝ) (ha : ∀i,0≤a i) :
+    (∑p∈T,∑k∈K,∑h∈H,
+      (Real.exp (4*η*(pairCost k h:ℝ))*pairMajorant j p.2.1.1 p.2.1.2 k h r)*
+        (∑i∈pairRootSupport n p k h,a i))≤
+      (6*WilsonKineticResponse.pairResponseBudget (r+1))*(∑i,a i) := by
+  apply (selected_pair_mass_all n j K H T r hη a ha).trans
+  exact mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left (pairBudget_le (r+1) (by omega)) (by norm_num : (0:ℝ)≤6))
+    (sum_nonneg (fun i _=>ha i))
 
 lemma cutoffEnergy_hessian_bound (n j : ℕ) (K : Finset Offset) (V : Field n)
     (T : Finset (Plaquette 4 (doubleIndex n))) (B A : Tangent n) (hB : ∀i,‖B i‖≤1) :

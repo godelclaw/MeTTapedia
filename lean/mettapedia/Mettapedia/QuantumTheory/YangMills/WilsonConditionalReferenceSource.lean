@@ -1,4 +1,5 @@
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalReference
+import Mettapedia.ProbabilityTheory.WeightedMeanResponse
 
 /-!
 # Conditional minima and fluctuations under the fixed reference source
@@ -584,46 +585,22 @@ theorem source_mean_norm_le (n j : ℕ) {α β p t : ℝ}
   let H := referenceSourceHamiltonian n j β α V T t
   let K := Metric.closedBall (0 : Tangent n) calibratedRadius
   let μ := (volume.restrict K).tilted (fun X => -H X)
-  let m : Tangent n := ∫ X,X-b ∂μ
-  have hi : Integrable (fun X : Tangent n => X-b) μ := source_chart_displacement_integrable n j β α V T t b
+  have hi := source_chart_displacement_integrable n j β α V T t b
   have hZ := source_chart_partition_pos n j β α V T t
-  have hβ0 : 0 < β := lt_of_lt_of_le (by norm_num : (0:ℝ)<1) hβ
-  have hbn (i : RootIndex n) : ‖b i‖ ≤ calibratedRadius :=
-    ((norm_le_pi_norm b i).trans hb).trans (div_le_self calibratedRadius_pos.le (by norm_num : (1:ℝ) ≤ 2))
-  have hroot (o : RootIndex n) (u : Vector) (hu : ‖u‖ ≤ 1) :
-      |⟪u,m o⟫_ℝ| ≤ sourceMeanBiasBudget/β := by
-    obtain ⟨v,hv,hvbound⟩ := source_local_inverse n j hα4 hα8 hp hβ hlarge ht0 ht V hV T b hbn o u hu
-    have hc := (contDiffAt_referenceSourceHamiltonian n j β α V T t b calibratedRadius_pos.le
-      (min_le_left _ _) hbn).isSymmSndFDerivAt (by norm_num)
-    have hpoint (X : Tangent n) : fderiv ℝ (fderiv ℝ H) b (X-b) v =
-        β*⟪u,X o-b o⟫_ℝ := by rw [hc.eq,hv];rfl
-    have hh := (source_linear_response_le n j hα4 hα8 hp hβ hlarge ht0 ht V hV T b v hb hstat).trans
-      (mul_le_mul_of_nonneg_left hvbound sourceMeanScoreBudget_pos.le)
-    change |∫ X in K,fderiv ℝ (fderiv ℝ H) b (X-b) v*Real.exp (-H X)| /
-      (∫ X in K,Real.exp (-H X)) ≤ sourceMeanScoreBudget*(inverseColumnBudget) at hh
-    simp only [hpoint,mul_assoc,integral_const_mul,abs_mul,abs_of_pos hβ0,mul_div_assoc] at hh
-    have hs : |∫ X in K,⟪u,X o-b o⟫_ℝ*Real.exp (-H X)| /
-        (∫ X in K,Real.exp (-H X)) ≤ sourceMeanBiasBudget/β := by
-      apply (le_div_iff₀ hβ0).mpr
-      change _ ≤ sourceMeanScoreBudget*(inverseColumnBudget)
-      nlinarith only [hh]
-    let L : Tangent n →L[ℝ] ℝ := (innerSL ℝ u).comp (ContinuousLinearMap.proj o)
-    have he : (∫ X,⟪u,X o-b o⟫_ℝ ∂μ)=⟪u,m o⟫_ℝ := L.integral_comp_comm hi
-    rw [←he,Mettapedia.ProbabilityTheory.LogConcave.integral_tilted_neg,abs_div,abs_of_pos hZ]
-    exact hs
-  change ‖m‖ ≤ sourceMeanBiasBudget/β
-  apply (pi_norm_le_iff_of_nonneg (div_nonneg sourceMeanBiasBudget_pos.le hβ0.le)).mpr
-  intro o
-  by_cases hz : m o=0
-  · simpa only [hz,norm_zero] using div_nonneg sourceMeanBiasBudget_pos.le hβ0.le
-  · let u : Vector := ‖m o‖⁻¹ • m o
-    have hu : ‖u‖ ≤ 1 := (norm_smul_inv_norm (𝕜 := ℝ) hz).le
-    have hh := hroot o u hu
-    have he : ⟪u,m o⟫_ℝ=‖m o‖ := by
-      dsimp only [u]
-      rw [real_inner_smul_left,real_inner_self_eq_norm_mul_norm,←mul_assoc,
-        inv_mul_cancel₀ (norm_ne_zero_iff.mpr hz),one_mul]
-    rwa [he,abs_norm] at hh
+  have hβ0 : 0<β := by linarith only [hβ]
+  have hbn (i : RootIndex n) : ‖b i‖≤calibratedRadius :=
+    ((norm_le_pi_norm b i).trans hb).trans (div_le_self calibratedRadius_pos.le (by norm_num : (1:ℝ)≤2))
+  have hlinear (C : Tangent n) : |∫X,fderiv ℝ (fderiv ℝ H) b (X-b) C ∂μ|≤
+      sourceMeanScoreBudget*(∑i,‖C i‖) := by
+    rw [Mettapedia.ProbabilityTheory.LogConcave.integral_tilted_neg,abs_div,abs_of_pos hZ]
+    exact source_linear_response_le n j hα4 hα8 hp hβ hlarge ht0 ht V hV T b C hb hstat
+  have hh := Mettapedia.ProbabilityTheory.WeightedMeanResponse.mean_norm_le μ b
+    (fderiv ℝ (fderiv ℝ H) b) hi
+    (div_pos (mul_pos hβ0 centerGap_pos) (by norm_num))
+    sourceMeanScoreBudget_pos.le weightMass_pos.le (weight n)
+    (fun o i=>(weight_pos n o i).le) (weight_self n) (weight_mass_le n)
+    (fun o A=>weighted_hessian n j hα4 hα8 hp hβ hlarge ht0 ht V b A hbn hV T o) hlinear
+  exact hh.trans_eq (by unfold sourceMeanBiasBudget inverseColumnBudget;field_simp)
 
 
 
