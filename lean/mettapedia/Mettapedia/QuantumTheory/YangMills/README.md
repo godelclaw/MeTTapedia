@@ -4012,6 +4012,25 @@ whole-cost bounds are not substituted for this local obligation. No fresh
 current source entropy, generated-form preservation or signed reserve is
 inferred.
 
+[WilsonLocalTempering.lean](WilsonLocalTempering.lean) checks the spending
+choice against the actual first Gaussian Schur form. A charged flat-Cartan
+physical mode has generated/bare stiffness ratio `4/17`, nonzero curvature,
+and zero next averaged block. Spending half the primitive cost makes its
+comparison form negative: `-144/17` in precision-matrix conventions. This
+rejects that Gaussian estimation method, without refuting the valid older
+half-cost inequality or the frozen nonlinear target.
+
+The replacement uses `delta=wilsonReserve/64`. Its full-Haar comparison
+keeps `1-2*delta` of the declared local cost and the price
+`exp(-delta*beta*theta^2*card(B)/8)`, with the same uncut reference denominator,
+remote vacuum and exact generated factor. On the whole group the path
+load plus tempering debit is at most `completedReferenceCost/16`, leaving
+`15/16` of that reference value. Constants precede volume, indices and
+fields. This is a reference stability budget, not a selected-cardinality
+normalized entropy estimate or a nonflat Hessian comparison. Actual
+normalizer/minimum matching, generated interaction control and the signed
+reserve remain open.
+
 [WilsonWindingLocality.lean](WilsonWindingLocality.lean) needs physical
 plaquette regularity only in a halo of the changed roots. The complete
 source force is bounded by
