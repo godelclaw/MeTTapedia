@@ -119663,3 +119663,192 @@ threshold. It supplies no repeated renewal, singularity, periodic
 extension or arbitrary-data continuation bound. The remaining question
 is how the complete evolving parents, including the newly generated
 meridional motion and subsequent viscous response, pay their later returns.
+
+## A paid source does not bound the positive causal receiver
+
+[`causal_swirl_receiver.py`](causal_swirl_receiver.py) checks the kernel
+and scaling constants for the following actual-history obstruction.
+The smooth NS construction, propagator convergence and continuum norm
+arguments are analytic, not Lean-certified or independently reviewed.
+This tests a particular unsigned estimate, not global regularity.
+
+[Shahmurov, Propositions 6.4--6.7](https://arxiv.org/html/2610.24142v1#S6)
+retains the true source-to-receiver history for axisymmetric swirl.
+With F=u_theta/r, G=omega_theta/r and b the actual meridional velocity,
+
+```text
+(partial_t+b.grad-nu Delta5)G=partial_z(F^2),
+U=u_r/r=H G,    H=-partial_z(-Delta5)^(-1).
+```
+
+Here Delta5=partial_rr+3partial_r/r+partial_zz, with full R5 volume.
+Write E0=||u0||2^2 using physical R3 volume. The ordinary energy identity
+and the five-dimensional Sobolev--Lorentz inequality give
+
+```text
+nu int_0^S ||F^2||_(5/3,1) dt <= (pi C5,L/2)E0.       (CSRv1)
+```
+
+This source estimate is already funded by kinetic dissipation; it is
+not a second dissipative reserve. Put
+
+```text
+W(t)=r^2 F(t)^4,     rho_t=W(t)/int_R5 W(t),
+Q_T(s)=int_s^T partial_z S_b(tau,s)^* H^* rho_tau d tau, (CSRv2)
+```
+
+where S_b is the actual drift-diffusion propagator. Its adjoint uses
+R5 volume and has generator nu Delta5+b.grad+2u_r/r. Physical
+incompressibility does not make this lifted drift divergence free.
+The signed generated compression is exactly
+C_0(T)=int_0^T <F(s)^2,Q_T(s)> ds when the inherited current is zero.
+Lorentz duality would bound it by the source norm times a suitable
+positive receiver norm. CSRv1 alone does not control that norm.
+
+### The bounded question and its fixed-energy actual data
+
+Test a finite upper bound for ||[Q_t(s)]_+||_(5/2,infinity), uniform over
+actual prefixes, from fixed nu,H and upper bounds on E0, the circulation
+maximum and the initial critical moment int_R5 |F0|^(5/2).
+This is a stronger requirement than a signed original-data payment.
+
+Choose a nonzero smooth radial g>=0 supported in B1 and let
+u_*(x)=(-y,x,0)g(|x|), normalized so ||u_*||2^2=1. For lambda>=2 set
+
+```text
+c_lambda=sqrt(1-1/lambda),
+u0,lambda(x)=lambda u_*(lambda x)+c_lambda u_*(x-4e3). (CSRv3)
+```
+
+The two supports are disjoint and both are pure swirl about the same
+axis. Their initial meridional velocities are zero. Consequently
+
+```text
+E0,lambda=1,
+||r u0,lambda_theta||infinity=Gamma_*,
+int_R5 |F0,lambda|^(5/2)
+ =[1+(1-1/lambda)^(5/4)]M_* <=2M_*.                 (CSRv4)
+```
+
+The reservoir keeps the energy exactly fixed. It is not ignored after
+time zero. Solve the full unforced NS equation at one fixed nu>0 and
+rescale its actual solution by
+
+```text
+v_lambda(t,X)=lambda^(-1)u_lambda(t/lambda^2,X/lambda).
+v_lambda(0,X)=u_*(X)+(c_lambda/lambda)u_*(X/lambda-4e3). (CSRv5)
+```
+
+This is the genuine fixed-viscosity NS scaling. The second initial
+term is O(lambda^-1) in every fixed bounded-derivative norm. The usual
+local mild contraction therefore gives one T_loc>0, independent of
+lambda, on which the complete v_lambda and the actual solution v_*
+from u_* have uniformly bounded derivatives and
+
+```text
+||v_lambda-v_*||_(C^m_b)=O(lambda^-1).                (CSRv6)
+```
+
+For completeness, the bilinear estimate uses the integrable kernel
+of grad exp(nu t Delta)P, whose L1 norm is C/sqrt(nu t).
+On a C^m_b ball of radius4M, with M fixed by u_*, choosing
+T_loc<=nu/(4096 C_m^2 M^2) makes the Picard map contractive.
+The finite constants include the product and kernel norms. No future
+solution norm or uniform global regularity is assumed.
+
+### The actual terminal receivers converge before rescaling
+
+The rescaled reservoir has L2 norm of order sqrt(lambda), so CSRv6
+alone is not sufficient for the global normalization of rho. The full
+relative-energy estimate around v_* gives
+||v_lambda-v_*||2^2<=C lambda. Combining it with CSRv6 yields
+
+```text
+||v_lambda-v_*||4^4<=C/lambda.                        (CSRv7)
+```
+
+The relative-energy coefficient is ||grad v_*||infinity on its fixed
+local interval; all nonlinear difference terms are retained.
+Moreover int_R5 r^2 F^4=pi int_R3 |u_theta|^4. Thus the normalized
+rho_lambda converge in L1(R5), uniformly on a sufficiently short
+fixed interval. Their local smooth derivatives converge as well.
+
+The kernels of H^* and partial_z H^* are controlled by this L1
+convergence together with smooth convergence: split their integrals
+into a small ball and its complement, retaining principal-value
+cancellation for the derivative. The actual lifted drifts and their
+divergence potentials converge in bounded-derivative norms. Parabolic
+stability for the adjoint equation then gives convergence of the true
+Q_T(0) on each fixed compact set. No frozen heat propagator replaces
+S_b, and no interaction or pressure mode is deleted.
+
+### A positive receiver norm diverges while signed work stays bounded
+
+The initial normalized rho_* has mass1 and support in B1. With
+Phi5(X)=1/(8pi^2 |X|^3),
+
+```text
+partial_zz Phi5(X)=3[5z^2-|X|^2]/(8pi^2 |X|^7).
+```
+
+For X in B_(1/4)(4e5) and Y in B1 this kernel at X-Y is at least
+
+```text
+k0=176256/(pi^2 21^7)>0.                             (CSRv8)
+```
+
+Indeed the axial separation is at least11/4, the transverse separation
+at most5/4 and the distance at most21/4. Actual local continuity gives
+Q_T(0)/T -> partial_z H^*rho_*=partial_zz Phi5*rho_*
+uniformly on that ball as T decreases to zero. Choose one fixed
+0<T<=T_loc so that Q_T^*(0)>=T k0/2 there. The actual convergence
+above gives Q_T^(v_lambda)(0)>=T k0/4 for all sufficiently large lambda.
+Continuity in source age gives, after choosing one fixed epsilon>0
+and retaining a smaller margin, the same bound for every 0<=s<=epsilon.
+Thus this is not an obstruction confined to a zero-measure source time.
+
+The exact scaling of CSRv2 is
+
+```text
+rho^(u_lambda)(t,X)=lambda^5 rho^(v_lambda)(lambda^2 t,lambda X),
+Q_(T/lambda^2)^(u_lambda)(s/lambda^2,X)
+ =lambda^3 Q_T^(v_lambda)(s,lambda X),
+||[Q_(T/lambda^2)^(u_lambda)(0)]_+||_(5/2,infinity)
+ >= c lambda -> infinity,    c>0 fixed.               (CSRv9)
+```
+
+For example use level T k0/8 on the rescaled ball; its original R5
+volume is pi^2/(1920 lambda^5). Both report time and source time refer
+to the actual same history. One fixed prescribed horizon H>=T contains
+every tested prefix. The positive norm therefore has no finite uniform
+bound from the resource caps CSRv4, nu and H, even as an essential
+supremum in source age.
+
+Nevertheless every initial meridional current is zero, so its entire
+later meridional current is source generated. CSRv6 bounds
+|v_lambda_r/r|<=4M on the fixed interval. Hence on EVERY actual
+prefix 0<=t<=T/lambda^2,
+
+```text
+|C_0(t)|<=4MT,
+N_0(t)=C_0(t)-nu int_0^t D4/V4 <=4MT.                (CSRv10)
+```
+
+Here V4 and D4 are the physical angular quartic stock and its single
+viscous debit. Their ratio has scaling degree two. The signed action
+and its debit have invariant time integrals. Thus the diverging gross
+receiver norm does not indicate diverging physical work. Its positive
+initial cone is outside the original source support.
+
+This rejects that coarse positive-dual-norm estimate, not a bound
+depending on the full original datum, a signed causal estimate or Ben's
+mechanism. Initial higher derivatives are not uniformly bounded. The
+uniform signed payment above is only on the stated shrinking physical
+intervals, not every prescribed horizon. No arbitrary-data continuation
+or singularity follows. A useful next estimate must retain source--receiver
+overlap and the shared viscous debit rather than count the receiver's
+unused positive capacity as work already done.
+
+```sh
+python3 -O lean/navier-stokes/labs/causal_swirl_receiver.py
+```
