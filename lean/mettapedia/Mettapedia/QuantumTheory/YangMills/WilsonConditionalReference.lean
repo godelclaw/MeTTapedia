@@ -672,6 +672,23 @@ private lemma project_scale_product (n : ℕ) (S : Finset (RootIndex n)) (A : Ta
     _ = (M/m)*‖P (scale s A)‖^2 := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_left hsquare (div_nonneg hM hm.le)
 
+/-- Exponential localization weights are comparable throughout a declared
+support ball. This also applies to integer-path reference supports. -/
+lemma localWeight_comparison {I : Type*} [PseudoMetricSpace I] {η R : ℝ}
+    (o i k : I) (hik : dist i k ≤ R) :
+    Real.exp (-|η| *R)*localWeight η o k ≤ localWeight η o i ∧
+      localWeight η o i ≤ Real.exp (|η| *R)*localWeight η o k :=
+  localWeight_bounds o i k hik
+
+/-- A supported bilinear operator needs one weighted squared-mass budget,
+with the ratio of the largest and smallest support weights. -/
+lemma project_weighted_norm_product (n : ℕ) (S : Finset (RootIndex n)) (A : Tangent n)
+    (s : RootIndex n → ℝ) {m M : ℝ} (hm : 0<m) (hM : 0≤M)
+    (hs : ∀ i∈S,m≤s i ∧ s i≤M) :
+    ‖projectSupport n S A‖*‖projectSupport n S (scale (fun i => (s i)^2) A)‖ ≤
+      (M/m)*(∑ i∈S,‖scale s A i‖^2) :=
+  project_scale_product n S A s hm hM hs
+
 def referenceWeight (η : ℝ) (n : ℕ) (o i : RootIndex n) : ℝ :=
   localWeight η (origin n 0 o) (origin n 0 i)
 

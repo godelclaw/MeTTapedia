@@ -235,3 +235,4 @@ import Mettapedia.QuantumTheory.YangMills.WilsonRegularThermalComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularPhysicalComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularMinimumShifts
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularEntropy
+import Mettapedia.QuantumTheory.YangMills.WilsonConditionalWindingSource
