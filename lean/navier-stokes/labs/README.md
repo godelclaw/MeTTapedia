@@ -117275,3 +117275,172 @@ arbitrary-data target.
 ```sh
 python3 -O lean/navier-stokes/labs/memory_alignment_stretching.py
 ```
+
+## Source gain and joint diffusion cannot both be fixed by a scalar weight
+
+The same checker tests a radial repair of MA's memory primitive. Faster
+saturation can improve its favorable source-square term. A scalar
+restriction proves that this cannot be combined with joint convexity of
+the deficit on the entire memory half-line. An exact unforced shear
+then realizes the unfavorable mixed diffusion for the proposed repair.
+Its COMPLETE time history nevertheless depletes the deficit. These
+statements distinguish a failed pointwise closure from a failed payment.
+
+The quadratic-over-linear boundary case is standard perspective
+convexity; see [Boyd--Vandenberghe, Sections 3.1.5 and 3.2.6](https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf).
+The quantitative restriction and the actual-memory calculation below
+are derived directly. No new general convexity library, Lean theorem
+or arbitrary-data continuation estimate is asserted.
+
+### The scalar restriction already imposes a quantitative tradeoff
+
+For a radial convex primitive `Phi(C)=psi(|C|)`, put `f=psi'`,
+`0<=f<1`, and retain `A=f(|C|)C/|C|`, with its continuous value at zero.
+Its original energy bank and GCS's geometric source comparison still
+apply whenever Phi is smooth, nonnegative and at most |C|. Restrict to
+the genuine incompressible shear matrices
+
+```text
+B=b e1 tensor e2, C=c e1 tensor e1, c>=0,
+G=BB^T, w(c)=1-f(c)>0, h(c,b)=w(c)b^2.
+Hess Phi(C)[G,G]=f'(c)b^4,
+|B|^2h=w(c)b^4.                                      (RWT1)
+```
+
+A uniform source-square gain on this restriction requires
+`rho(c)=f'(c)/w(c)>=gamma>0`. Assume w is C2, positive and
+nonincreasing on [0,infinity). Exact differentiation gives
+
+```text
+det Hess_(c,b) h=2b^2[ww''-2(w')^2],
+(1/w)''=[2(w')^2-ww'']/w^3.
+```
+
+Joint convexity therefore forces `v=1/w` to be concave. It is positive
+and nondecreasing. Concavity gives
+`v(c)>=v(0)+c v'(c)` and `0<=v'(c)<=v'(0)`. With
+`rho0=-w'(0)/w(0)>=0`, it follows that
+
+```text
+rho(c)<=rho0/(1+rho0 c),
+w(c)>=w(0)/(1+rho0 c).                               (RWT2)
+```
+
+The rho0=0 case is constant w. Thus no positive uniform gamma on the
+entire half-line is compatible with joint convexity. The reciprocal
+weight `w(c)=1/(1+c/k)` attains equality: it has a semidefinite joint
+Hessian and relative source gain `1/(k+c)`. Knowing an original upper
+bound for c could restrict the interval; no such general memory bound
+is supplied here. A datum-dependent gamma still cannot be positive
+uniformly over the entire half-line under the stated conditions.
+
+This is an obstruction to TWO POINTWISE PROPERTIES used in a proposed
+closure. It does not classify general Bellman reserves or rule out a
+signed integrated argument retaining compatibility and other resources.
+
+### A smooth faster-saturating repair passes the source test
+
+Consider the smooth radial primitive
+
+```text
+Phi(C)=k log cosh(|C|/k), f(c)=tanh(c/k), k>0,
+f'(c)/[1-f(c)]=[1+f(c)]/k>=1/k.                      (RWT3)
+```
+
+The primitive is smooth at C=0 because log cosh is even. It is convex,
+nonnegative and at most |C|, with positive semidefinite gradient of
+Frobenius norm less than one on positive C. Thus the same original
+energy reserve and all-angle GCS comparison survive. Its stronger
+rank-one source gain is genuine. It does not remove the other terms
+in the complete deficit evolution or make source-square work already
+paid by the original energy bank.
+
+### The mixed-diffusion defect is reached on an actual NS history
+
+Use the exact unforced periodic shear
+
+```text
+u=a exp(-nu t)sin(y)e1, p=0, B^2=0, LB=0,
+z=exp(-2nu t), v=cos(y)^2,
+b^2=a^2 z v,
+C=c e1 tensor e1,
+c=(a^2/2)(1-z)^2+(1-z)b^2, C(0)=0.
+```
+
+The full actual memory equation is `Lc=2nu b^2`. Choose k originally
+and set
+
+```text
+a^2=k[16log(3)-8],
+t*=log(4/3)/(2nu), cos(y*)^2=1/[12log(3)-6].
+```
+
+These are admissible finite parameters: `log(3)>1` follows by integrating
+`1/q+1/(4-q)-1=(q-2)^2/[q(4-q)]>0` on 1<q<2.
+At this SAME physical observation, `c=k log(3)/2`, `b^2=k`, and the
+complete actual operator gives
+
+```text
+D2h[(c_y,b_y),(c_y,b_y)]=k[35-60log(3)]/16<0,
+-2nu f'(c)b^4=-3nu k/2,
+Lh=nu k[60log(3)-59]/16>0.                           (RWT4)
+```
+
+Direct differentiation of the full shear formulas independently checks
+these values and all diffusion terms. This is not an arbitrary Hessian
+direction, a prescribed memory or a truncated fluid evolution. Pressure
+and nonlinear deformation vanish identically in this exact shear; the
+positive parabolic production comes from the joint diffusion itself.
+
+It is essential to retain the distinction from the actual time rate:
+
+```text
+partial_t h(t*,y*)=nu k[1-9log(3)]/2<0.
+```
+
+Indeed along the ENTIRE same shear history,
+`c_t=2nu a^2 z[(1-v)(1-z)+vz]>=0`, and therefore
+`h_t<=-2nu h`. The whole history is favorable despite the failure of
+pointwise nonpositive Lh. Neither an increasing spatial integral nor
+a failed finite full-datum payment follows from RWT4.
+
+The necessary next estimate remains the COMPLETE signed memory-gradient
+balance, with pressure, changing geometry and both mixed spatial terms.
+Changing only the radial profile cannot provide uniform source gain and
+a nonpositive joint diffusion separately. A proposed repair using their
+compatibility must prove that estimate on actual histories; RWT4 also
+shows why discarding the favorable time balance would be too strong.
+
+### The paired signed estimate that would actually suffice
+
+Keep an admissible primitive fixed originally, including the original MA
+choice. This is a condensed form of its existing MA8 evolution, not a
+new history abstraction. Write `M=I-grad Phi(C)`, `h=M:BB^T`, `H=int h`,
+
+```text
+F=LB=-B^2-P,
+S=Hess Phi(C)[G,G]>=0,
+J=sum_j D2h[(partial_j C,partial_j B),(partial_j C,partial_j B)],
+H'=2int <MB,F>-2nu int S-nu int J.
+```
+
+An OPEN sufficient payment is one finite original R such that, before
+ALL same-datum prefixes T up to the prescribed horizon,
+
+```text
+int_0^T int [2<MB,F>-nu J-nu S]<=R.                  (RWT5)
+```
+
+It would imply `H(T)+nu int_0^T int S<=H(0)+R`. Together with the
+original energy payment `int_0^T H<=E0/(2nu)`, this gives
+`int_0^T H^2<=(H(0)+R)E0/(2nu)`, which feeds MA6 and the existing
+continuation consumers. Pressure and BOTH mixed spatial terms remain
+in RWT5. No nonpositive sign is separately required for J. R cannot
+be defined from an uncontrolled future supremum. The actual-history
+payment is unproved; the conditional implication is analytic, not a
+new Lean theorem. A modified equation retains its additional gradient
+residual in F.
+
+```sh
+python3 -O lean/navier-stokes/labs/memory_alignment_stretching.py
+```

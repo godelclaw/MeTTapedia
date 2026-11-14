@@ -376,6 +376,88 @@ def quiet_core_pressure():
             'repair_scope': 'a polynomial floor removes this specific tail mechanism, not the unpaid arbitrary-history source'}
 
 
+def radial_weight_tradeoff():
+    """Test uniform source gain against joint diffusion on actual memory.
+
+    The general reciprocal-concavity argument is analytic. The local
+    diffusion defect below is reached on an exact unforced shear, with
+    its actual zero-start memory and no pressure or closure assumption.
+    """
+    c, b, k, nu = s.symbols('c b k nu', positive=True)
+    w = s.Function('w')(c)
+    h = w*b*b
+    determinant = s.hessian(h, (c, b)).det()
+    zero(determinant-2*b*b*(w*s.diff(w, c, 2)-2*s.diff(w, c)**2),
+         'joint convexity requires reciprocal concavity')
+    reciprocal = 1/w
+    zero(s.diff(reciprocal, c, 2)
+         -(2*s.diff(w, c)**2-w*s.diff(w, c, 2))/w**3,
+         'exact reciprocal second derivative')
+    rho = -s.diff(w, c)/w
+    zero(s.diff(rho, c)+rho*rho-w*s.diff(reciprocal, c, 2),
+         'relative source gain obeys the Riccati comparison')
+    sharp = 1/(1+c/k)
+    zero(sharp*s.diff(sharp, c, 2)-2*s.diff(sharp, c)**2,
+         'the reciprocal weight attains the joint-convexity boundary')
+    zero(-s.diff(sharp, c)/sharp-1/(k+c),
+         'its relative source gain necessarily decays with memory')
+    f = s.tanh(c/k)
+    zero((s.diff(f, c)-(1-f)/k-f*(1-f)/k).rewrite(s.exp),
+         'log-cosh gives uniform rank-one source gain')
+
+    # Exact unforced shear, with z=exp(-2nu*time), v=cos(y)^2.
+    z, v, alpha = s.symbols('z v alpha', positive=True)
+    memory = alpha*(1-z)**2/2+(1-z)*alpha*z*v
+    b2 = alpha*z*v
+    deficit = (1-s.tanh(memory/k))*b2
+    lap_y = lambda q: 4*v*(1-v)*s.diff(q, v, 2)+(2-4*v)*s.diff(q, v)
+    rate = lambda q: -2*nu*z*s.diff(q, z)
+    zero(rate(memory)-nu*lap_y(memory)-2*nu*b2,
+         'the actual shear memory retains its full internally generated source')
+    zero(rate(b2)-nu*lap_y(b2)+2*nu*alpha*z*(1-v),
+         'the actual gradient-square retains its full heat diffusion')
+    zero(rate(memory)-2*nu*alpha*z*((1-v)*(1-z)+v*z),
+         'the exact memory increases in time at each shear observation')
+    wc = 1-s.tanh(c/k)
+    zero(rate(deficit)+2*nu*deficit
+         -s.diff(wc, c).subs(c, memory)*rate(memory)*b2,
+         'the complete actual time history still depletes this deficit')
+    ell = s.log(3)
+    state = {z: R(3, 4), v: 1/(12*ell-6), alpha: k*(16*ell-8)}
+
+    def evaluate(expr):
+        return s.factor(s.simplify(s.simplify(expr.subs(state)).rewrite(s.exp)))
+
+    zero(evaluate(memory)-k*ell/2, 'reached memory at the exact shear observation')
+    zero(evaluate(b2)-k, 'reached gradient at that same observation')
+    temporal = evaluate(rate(deficit))
+    parabolic = evaluate(rate(deficit)-nu*lap_y(deficit))
+    zero(temporal-k*nu*(1-9*ell)/2, 'actual temporal deficit derivative')
+    zero(parabolic-k*nu*(60*ell-59)/16, 'strictly positive actual parabolic production')
+    joint = (lap_y(deficit)-s.diff(wc, c).subs(c, memory)*b2*lap_y(memory)
+             +2*(1-s.tanh(memory/k))*b2)
+    curvature = evaluate(joint)
+    zero(curvature-k*(35-60*ell)/16,
+         'the unfavorable joint diffusion direction is physically reached')
+    source = evaluate(-2*nu*s.diff(f, c).subs(c, memory)*b2*b2)
+    zero(source+3*nu*k/2, 'the improved source-square remains favorable')
+    zero(parabolic-source+nu*curvature, 'the complete signed generator includes both terms')
+    q = s.symbols('q', real=True)
+    zero(s.factor(1/q+1/(4-q)-1-(q-2)**2/(q*(4-q))),
+         'integrating on 1<q<2 proves log(3)>1 without numerical rounding')
+    return {'necessary_condition': 'h(c,b)=w(c)*b^2 jointly convex implies (1/w) second derivative <=0',
+            'sharp_relative_gain': '-wprime(c)/w(c)<=rho0/(1+rho0*c), rho0=-wprime(0)/w(0)',
+            'excluded_pair': 'joint convexity on the entire memory half-line AND a uniform positive relative source gain',
+            'tested_primitive': 'Phi(C)=k*log(cosh(|C|/k)); rank-one source gain >=1/k',
+            'actual_shear_amplitude_squared': str(k*(16*ell-8)),
+            'observation': 'time=log(4/3)/(2nu); cos(y)^2=1/(12log(3)-6)',
+            'actual_joint_curvature': str(curvature),
+            'actual_parabolic_production': str(parabolic),
+            'actual_temporal_derivative': str(temporal),
+            'signed_history_calibration': 'the same exact shear has h_t<=-2nu*h for its entire history',
+            'scope': 'positive parabolic production, not increasing time value, global integral or a refuted finite allowance; arbitrary-data signed payment OPEN'}
+
+
 if __name__ == '__main__':
     actual_datum = periodic_datum()
     result = {'shear_split': shear_split(), 'smooth_norm': smooth_norm(),
@@ -383,6 +465,7 @@ if __name__ == '__main__':
               'continuation': continuation(),
               'inverse_memory_gradient': inverse_memory_gradient(actual_datum),
               'quiet_core_pressure': quiet_core_pressure(),
+              'radial_weight_tradeoff': radial_weight_tradeoff(),
               'certification': 'exact algebra; continuum claims analytic, not Lean-certified',
               'source_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
     print(json.dumps(result, indent=2, sort_keys=True))
