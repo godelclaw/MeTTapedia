@@ -116752,3 +116752,119 @@ sector is empty on its initial growing interval. A separate signed
 complementary history payment remains necessary. These prepared bursts
 refute no allowance fixed from the full original datum; ER7, RE6, Gres
 and the dynamic PGA17 estimate remain open.
+
+## Actual pressure and stretching stocks can initially grow along the same ray
+
+[`pressure_hessian_completion.py`](pressure_hessian_completion.py) now
+tests the original-data-dependent coefficient repair of PHC1, using the
+same full physical SI1 and PHC2 balances. It gives actual unforced smooth
+periodic data for which BOTH the stretching-vector energy Q and the
+pressure-Hessian energy E_P increase. One explicit datum makes their
+relative growth rates exactly equal, including positive viscosity.
+This rejects a class of instantaneous monotone reserves, not a larger
+original-data history allowance or regularity.
+
+Keep `Q=int|(grad u)curl u|²`, `E_P=int|Hess p|²`, the normalized
+period-2pi torus, and the full canonical NS pressure. Let
+
+```text
+U=(sin y,sin z,sin x), N(U)=-Pi[(U.grad)U],
+V_a=U+aN(U)
+   =(sin y-a sin z cos y,
+     sin z-a sin x cos z,
+     sin x-a sin y cos x),
+u0=A V_a, A>0, nu>0.
+```
+
+These are real analytic mean-zero solenoidal three-coordinate data.
+The symbolic full NS source retains 36 modes beyond the 18 initial modes;
+none is discarded. V_a is prepared original data, not asserted to
+be reached from U at some later time.
+
+The complete exact phase polynomials are
+
+```text
+Q(0)=A⁴ 3(3a⁴-a²+4)/16,
+E_P(0)=A⁴ 3a²(a²+12)/8,
+
+Q'(0)=A⁴[A 3a(5a²-4)/8
+               -nu 3(12a⁴-3a²+8)/8],
+E_P'(0)=A⁴[A 3a(12-a²)/4
+               -nu 3a²(a²+9)].                         (JPG1)
+```
+
+These are polynomial identities derived from the full NS tangent,
+not interpolation or a closed Fourier trajectory. The checker separately
+differentiates the complete pressure Poisson solve to verify E_P'.
+All eight preceding PHC output observations remain unchanged.
+
+For 1<=a<=2, any A>17nu makes BOTH complete derivatives positive.
+For example a=2 permits the weaker condition A>13nu, since
+
+```text
+Q(0)=9A⁴, E_P(0)=24A⁴,
+Q'(0)=A⁴(12A-141nu/2),
+E_P'(0)=12A⁴(A-13nu),
+(||u||2²)'(0)=-15nu A²<0.                             (JPG2)
+```
+
+Taking A=14nu gives strict positive margins. Smooth local NS existence
+and continuity yield one actual interval where BOTH stocks increase.
+Consequently Q+cE_P exceeds its own initial value there for EVERY finite
+c>=0 fixed from the full original datum, viscosity and horizon. That
+interval is independent of c and can be shortened below any H>0.
+No choice of that coefficient repairs the proposed initial-value cap.
+
+### Initial radial growth also defeats positive homogeneous completions
+
+Choose a=4/3 and A=3324nu/5. Including the ENTIRE viscous production,
+
+```text
+Q(0)=(79/36)A⁴, E_P(0)=(248/27)A⁴,
+Q'(0)=rho Q(0), E_P'(0)=rho E_P(0),
+rho=3668nu/5>0,
+||u0||2²=(17/6)A²,
+(||u||2²)'(0)=-(25/3)nu A²<0.                         (JPG3)
+```
+
+The checker verifies these rates from the phase polynomial and from a
+separately constructed full velocity and pressure solve at nu=1.
+The all-nu polynomials, or `u_nu(t)=nu u_1(nu t)`, give every prescribed
+positive viscosity.
+
+Let F(q,p) be C1 near this positive point, positive there and homogeneous
+of degree gamma>0 in its two scalar arguments. Its parameters may be
+chosen from the full original datum, nu and H, held fixed along the
+history. Euler's homogeneous function identity gives
+
+```text
+[d/dt F(Q(t),E_P(t))]_(t=0)
+ =rho[Q F_q+E_P F_p]=rho gamma F(Q(0),E_P(0))>0.       (JPG4)
+```
+
+Thus every such F crosses above its initial value on a sufficiently
+short actual interval. For this general homogeneous class the interval
+may depend on F. The class includes positive coercive homogeneous
+completions even when they are not monotone in each argument; merely
+changing their homogeneous coordinates cannot turn JPG3 into contraction.
+
+This rejects ONLY the stated instantaneous initial-value-cap strategy.
+It does not reject a larger original allowance, controlled exponential
+growth, an energy-funded discount, a nonhomogeneous correction, or a
+signed physical memory reserve. The relative observation JD1 is not
+merely F(Q,E_P) and is not refuted by this calculation. No amplified
+renewal state is shown reached from another datum; no whole-space
+localization, infinite cascade or singularity is constructed. Total
+kinetic energy still decreases. The short-time PDE transfers and JPG4
+are analytic self-review, not new Lean or independent review.
+
+The research consequence is to stop tuning nonnegative pressure weights
+or positive homogeneous functions of these same two stocks as monotone
+payments. A successful repair needs a further original resource or an
+actual signed history correction. The complete complementary history
+payments in Gres, PGA17, ER7 and RE6 remain open, as does arbitrary-data
+regularity on both domains.
+
+```sh
+python3 -O lean/navier-stokes/labs/pressure_hessian_completion.py
+```
