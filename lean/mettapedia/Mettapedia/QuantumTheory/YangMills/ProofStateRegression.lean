@@ -83,6 +83,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonWindingLocality
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum
 import Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure
+import Mettapedia.QuantumTheory.YangMills.WilsonLocalTempering
 
 
 /-!
@@ -2127,3 +2128,18 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure.generatedRemainder_weight
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure.haar_generated_local_bad_source_comparison
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure.wilson_local_bad_source_comparison
+
+-- Local tempering preserves the matched reference reserve and all normalization prices.
+#check Mettapedia.QuantumTheory.YangMills.WilsonLocalTempering.actual_corner
+#check Mettapedia.QuantumTheory.YangMills.WilsonLocalTempering.generated_corner_energy
+#check Mettapedia.QuantumTheory.YangMills.WilsonLocalTempering.bare_corner_energy
+#check Mettapedia.QuantumTheory.YangMills.WilsonLocalTempering.next_block_zero
+#check Mettapedia.QuantumTheory.YangMills.WilsonLocalTempering.current_curvature_nonzero
+#check Mettapedia.QuantumTheory.YangMills.WilsonLocalTempering.half_primitive_negative
+#check Mettapedia.QuantumTheory.YangMills.WilsonLocalTempering.half_spending_witness
+#check Mettapedia.QuantumTheory.YangMills.WilsonLocalTempering.source_fraction_le_spend
+#check Mettapedia.QuantumTheory.YangMills.WilsonLocalTempering.local_bad_exponent
+#check Mettapedia.QuantumTheory.YangMills.WilsonLocalTempering.local_tilt_reference_budget
+#check Mettapedia.QuantumTheory.YangMills.WilsonLocalTempering.reference_tilt_reserve
+#check Mettapedia.QuantumTheory.YangMills.WilsonLocalTempering.haar_local_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonLocalTempering.haar_generated_comparison

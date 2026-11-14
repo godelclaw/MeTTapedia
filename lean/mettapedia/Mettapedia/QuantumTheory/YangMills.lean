@@ -245,3 +245,4 @@ import Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing
 import Mettapedia.QuantumTheory.YangMills.MaxwellCellBoundary
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingEnergyAllocation
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure
+import Mettapedia.QuantumTheory.YangMills.WilsonLocalTempering
