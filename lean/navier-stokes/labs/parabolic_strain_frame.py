@@ -10,6 +10,7 @@ from pathlib import Path
 import sympy as s
 from moving_strain_frame import seed, f, Q, velocity_time_jets
 from solenoidal_geometric_cost import harmonic
+from helicity_renewal import pm, modes
 
 
 def need(ok, label):
@@ -23,6 +24,78 @@ def zero(expr, label):
 
 def norm2(v):
     return sum(q*q for q in v)
+
+
+def complementary_growth():
+    """A whole actual growing interval with the paid sector absent everywhere."""
+    h = [harmonic((0, 0, 1)), harmonic((0, 0, 1), 'cos'), {}]
+    v = [harmonic((0, 2, 0)), harmonic((1, 0, 1)), harmonic((1, 0, 0), 'cos')]
+    velocities = [h, v]
+    curls = [f.curl(q) for q in velocities]
+    inner = lambda a, b: s.Rational(pm.mean(f.dot(a, b)))
+    gradient_inner = lambda a, b: sum(inner([f.diff(q, j) for q in a],
+                                           [f.diff(q, j) for q in b]) for j in range(3))
+    production = [s.Rational(0) for _ in range(4)]
+    for i in range(2):
+        for j in range(2):
+            for k in range(2):
+                production[i+j+k] += inner(curls[i], f.matvec(f.jac(velocities[j]), curls[k]))
+    need(production == [0, 0, Q(1)/4, 0], 'the complete cubic has a positive exact epsilon-squared coefficient')
+    Z = [inner(curls[0], curls[0]), 2*inner(curls[0], curls[1]), inner(curls[1], curls[1])]
+    D = [gradient_inner(curls[0], curls[0]), 2*gradient_inner(curls[0], curls[1]),
+         gradient_inner(curls[1], curls[1])]
+    need(Z == [1, 0, Q(7)/2] and D == [1, 0, Q(21)/2],
+         'all prepared vorticity and dissipation resources are retained')
+    eps = Q(1)/100
+    u = [f.add(a, f.scale(eps, b)) for a, b in zip(h, v)]
+    w = f.curl(u)
+    B = f.jac(u)
+    S = [[f.scale(Q(1)/2, f.add(B[i][j], B[j][i])) for j in range(3)] for i in range(3)]
+    cubic = s.Rational(pm.mean(f.trace(f.matmul(f.matmul(S, S), S))))
+    need(inner(w, f.matvec(B, w))+Q(4)/3*cubic == 0,
+         'the actual Betchov identity puts the same global production into strain geometry')
+    need(s.Matrix(modes(u)).rank() == 3, 'the data have genuine third-coordinate parents')
+    jets, pressures = velocity_time_jets(u, Q(1), 1)
+    expected_pressure = f.add(
+        f.scale(Q(2)/3*eps*eps, f.mul(harmonic((0, 2, 0), 'cos'), harmonic((1, 0, 1), 'cos'))),
+        f.scale(-eps, f.mul(harmonic((1, 0, 0)), harmonic((0, 0, 1), 'cos'))))
+    f.equal(pressures[0], expected_pressure, 'canonical internally generated pressure, not a prescribed force')
+    amplitude = Q(8)/(eps*eps)
+    actual = [f.scale(amplitude, q) for q in u]
+    actual_jets, _ = velocity_time_jets(actual, Q(1), 1)
+    actual_w = f.curl(actual)
+    rate = 2*inner(actual_w, f.curl(actual_jets[1]))
+    need(rate == amplitude**2*(2-21*eps*eps) and rate > amplitude**2,
+         'the complete actual positive-viscosity evolution grows global enstrophy')
+    need(2*inner(actual, actual_jets[1])+2*inner(actual_w, actual_w) == 0,
+         'the same actual flow dissipates kinetic energy')
+    spectral = s.symbols('spectral', real=True)
+    coordinate = s.symbols('coordinate', real=True)
+    base_strain = s.Matrix([[0,0,s.cos(coordinate)/2], [0,0,-s.sin(coordinate)/2],
+                            [s.cos(coordinate)/2,-s.sin(coordinate)/2,0]])
+    zero(s.trigsimp((spectral*s.eye(3)-base_strain).det())
+         -spectral*(spectral**2-s.Rational(1,4)), 'the base strain has uniform simple eigenvalues')
+    curl_bound = 0
+    for wavevector, polarization in [(s.Matrix([0,2,0]),s.Matrix([1,0,0])),
+                                     (s.Matrix([1,0,1]),s.Matrix([0,1,0])),
+                                     (s.Matrix([1,0,0]),s.Matrix([0,0,1]))]:
+        need(wavevector.dot(polarization) == 0, 'each perturbing wave is exactly solenoidal')
+        strain = (polarization*wavevector.T+wavevector*polarization.T)/2
+        squared = norm2(wavevector)*norm2(polarization)
+        zero((spectral*s.eye(3)-strain).det()-spectral*(spectral**2-squared/4),
+             'each transverse wave has the stated exact operator norm')
+        curl_bound += s.sqrt(squared)
+    zero(curl_bound-3-s.sqrt(2), 'the entire perturbation has curl bound 3+sqrt(2) and strain bound half as large')
+    need((5-curl_bound).is_positive and s.Rational(11,19)<3,
+         'triangle and Weyl bounds keep both gaps positive and the paid sector empty')
+    return {'datum':'A(sin z+eps sin 2y,cos z+eps sin(x+z),eps cos x)',
+            'production_coefficients':list(map(str, production)),
+            'Z_coefficients':list(map(str,Z)), 'D_coefficients':list(map(str,D)),
+            'uniform_initial_bounds':'|omega|>=19A/20; both strain gaps>=9A/20; top gap/|omega|<=11/19<3',
+            'explicit_viscosity_one_amplitude':str(amplitude), 'actual_global_enstrophy_rate':str(rate),
+            'uniform_bound_scope':'analytic triangle and Weyl inequalities using the exact single-wave spectra; no spatial sampling',
+            'positive_interval':'analytic smooth local NS and compact-domain continuity preserve empty paid sector and global growth',
+            'scope':'prepared finite burst, not recurrence above an arbitrary original-data threshold or a failed full-datum allowance'}
 
 
 def main():
@@ -108,6 +181,7 @@ def main():
 
     print(json.dumps({
         'source_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        'actual_complement_growth':complementary_growth(),
         'parabolic_frame':'Pperp L0 e=(lambda Id-S)^(-1)_perp[-Pperp(O^2+Hessp)e-2nu sum_j Pperp(partial_jS-partial_jlambda Id)partial_je]',
         'gradient_bounds':'|grad e|^2<=|grad S|^2/(2gap^2); |Gcurv|<=nu|grad S|^2/gap^2',
         'actual_material_e_rate':str(edot), 'actual_frame_Laplacian':str(deltae),

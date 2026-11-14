@@ -116585,3 +116585,78 @@ consumer, arbitrary-data estimate or critical power gain is claimed.
 ```sh
 python3 -O lean/navier-stokes/labs/parabolic_strain_frame.py
 ```
+
+
+### An actual interval of whole-domain growth lies entirely in the complement
+
+The same checker now tests positive whole-domain enstrophy growth outside PF5. Set
+
+```text
+U=(sin z+epsilon sin 2y,
+   cos z+epsilon sin(x+z),
+   epsilon cos x), 0<epsilon<=1/100.
+```
+
+These eight mean-zero Fourier modes span all three spatial directions.
+The complete source gives, with normalized volume,
+
+```text
+int omega.S(U)omega=epsilon^2/4,
+Z(U)=1+(7/2)epsilon^2,
+D(U)=1+(21/2)epsilon^2.                              (PF8)
+```
+
+The checker expands the full cubic into its four epsilon coefficients,
+which are exactly0,0,1/4,0. Quadratic curl and gradient coefficients are
+also retained. No input-output triad is treated as a closed evolution.
+The canonical initial pressure is
+
+```text
+p_U=(2/3)epsilon^2 cos(2y)cos(x+z)-epsilon sin x cos z.
+```
+
+The base `(sin z,cos z,0)` has unit vorticity and uniform strain
+eigenvalues1/2,0,-1/2. The three perturbing waves have total curl bound
+`(3+sqrt(2))epsilon<5epsilon`, and total strain operator norm bound half
+as large. The exact single-wave spectra and the triangle/Weyl estimates
+therefore give for the full datum A U, at EVERY spatial point,
+
+```text
+|omega|>=19A/20,
+both adjacent strain gaps>=9A/20,
+(lambda1-lambda2)/|omega|<=11/19<3.                  (PF9)
+```
+
+Thus PF5's sector is empty, with a uniform strict margin. This does not
+rely on zero vorticity, a gap collision or a selected observation point.
+
+Fix any nu>0 and choose A=8nu/epsilon^2. The actual unforced NS energy
+and enstrophy identities give
+
+```text
+Z'(0)=nu A^2(2-21epsilon^2)>nu A^2>0,
+partial_t int|u|^2(0)=-2nu Z(0)<0.                  (PF10)
+```
+
+At epsilon1/100,nu1,A80000 the complete canonical-pressure velocity jet
+checks `Z'(0)=12786560000` directly. Viscosity scaling gives the stated
+positive-viscosity family. Smooth local existence and compact-domain
+continuity preserve positive global enstrophy growth and the empty paid
+sector on some positive interval. Those interval arguments and the
+uniform spectral inequalities are analytic, not finite spatial samples
+or new Lean certificates.
+
+The existing Betchov identity agrees exactly:
+`int det S(U)=-epsilon^2/16`. It is a whole-domain identity, not a
+pointwise replacement of stretching by a determinant. The established
+middle-strain formulation can diagnose this complementary production;
+it does not supply an original-data bound for its repeated history.
+
+PF10 refutes assigning all positive growth to the paid sector or declaring
+its entire complement dissipative. PF5 itself remains valid. These are
+prepared finite bursts from finite full initial data. They do not show
+renewal beyond an arbitrary original-data threshold, an indefinite
+cascade, failure of every full-datum allowance, or a singularity.
+The global task still needs an actual history payment for complementary
+production and its pressure/normalization terms; expanding the same
+strong-gap sector cannot supply it.
