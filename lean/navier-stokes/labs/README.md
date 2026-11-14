@@ -117635,3 +117635,197 @@ source. GCS's original weighted-deficit payment and RWT5 remain OPEN.
 ```sh
 python3 -O lean/navier-stokes/labs/piola_pressure_receiver.py
 ```
+
+## Actual shear histories prepare an anisotropic pressure receiver
+
+`piola_pressure_receiver.py` tests whether PRF6's frozen output-matrix
+commutator can occur for the actual zero-start MA memory. It can: a
+short decaying shear leaves directional memory while a genuinely
+three-dimensional slow component remains. The analytic construction
+below keeps the entire original NS history and uses the earlier
+oscillatory initial-layer method. It is not a global theorem for this
+family, a new critical-power gain or a failure of a full-datum allowance.
+The profile and Fourier checks are exact; PDE reachability and stability
+remain analytic self-review, not Lean certification or independent review.
+
+### The left observer retains both commutators and joint diffusion
+
+For left multiplication `T_M V=MV`, PRF1 and self-adjointness give
+
+```text
+int(MB):P=int [R,T_M]B:B^2,
+H'=-2int(MB):B^2-2int[R,T_M]B:B^2-2nu intS-nu intJ.   (RAM1)
+```
+
+S and J are exactly RWT5's source-square and signed joint spatial
+Hessian. Both mixed spatial terms remain. At a fixed receiver x,
+
+```text
+[R,T_M]B(x)=[R,T_(M(x))]B(x)
+              +R((M(.)-M(x))B(.))(x).
+```
+
+This distributional identity separates the frozen matrix anisotropy
+from spatial increments; all periodic mean modes remain. A constant
+RIGHT observer has no frozen term. A constant LEFT observer generally
+does, with PRF6's angular factor. RAM1 does not sign either term.
+
+### One original datum prepares the memory
+
+Fix finite a>0, nu>0 and a smooth mean-zero solenoidal trigonometric
+polynomial V. For large integers N take the actual original datum
+
+```text
+u_N(0)=a sin(Nz)e1+V(x), LC_N=2nu B_N B_N^T, C_N(0)=0,
+k=sqrt(3)a^2/2, M_N=I-C_N/sqrt(k^2+|C_N|_F^2),
+t_N=8log(N)/(nu N^2).
+```
+
+No smallness of V is assumed. There are actual smooth prefixes through
+t_N with
+
+```text
+u_N(t_N)->V in C1,
+C_N(t_N)->(a^2/2)e1e1^T in C1,
+M_N(t_N)->M0=diag(1/2,1,1) in C1.                    (RAM2)
+```
+
+The same memory and k are carried forward. Nothing is reset at t_N.
+Here is a complete initial-layer identification. On fixed T4 use
+`delta=1/N`, `t=delta^2 tau`, `theta=Nz` and
+`D_delta=delta grad_x+e3 partial_theta`. Let P_delta be the orthogonal
+Fourier projector perpendicular to `delta k+l e3`, identity at zero.
+Then
+
+```text
+U_tau=nu D_delta^2 U-delta P_delta[(U.D_delta)U],
+C_tau=nu D_delta^2 C-delta(U.D_delta)C
+                   +2nu(D_delta U)(D_delta U)^T.     (RAM3)
+```
+
+Pullback solves the physical equations exactly. P_delta depends only
+on physical frequency, so coinciding Fourier aliases are consistent.
+It is self-adjoint and uniformly bounded in every Hm. The T4 transport
+vector is `delta(delta U1,delta U2,delta U3,U3)`, with zero ordinary
+divergence; no inverse ellipticity constant enters its energy estimate.
+
+Put q=exp(-nu tau), E11=e1e1^T, d=partial_z V. The approximations are
+
+```text
+H_delta=a q sin(theta)e1+exp(nu delta^2 tau Delta_x)V,
+U1=-a tau q V3 cos(theta)e1, U_app=H_delta+delta P_delta U1,
+c0=(a^2/2)(1-q^2)(1+q^2 cos(2theta)), C0=c0 E11,
+C1=2nu a tau q cos(theta)(e1d^T+d e1^T)
+                  +a^2 tau(q^2-q^4)V3 sin(2theta)E11,
+C_app=C0+delta C1.                                   (RAM4)
+```
+
+The correction U1 retains advection of the original fast parent. With
+`A0=a q cos(theta)e1e3^T` and
+`A1=grad V+a tau q V3 sin(theta)e1e3^T`, direct differentiation gives
+
+```text
+(dtau-nu dtheta^2)U1=-V3 dtheta(a q sin(theta)e1),
+(dtau-nu dtheta^2)C0=2nu A0 A0^T,
+(dtau-nu dtheta^2)C1=2nu(A0 A1^T+A1 A0^T)-V3 dtheta C0.
+```
+
+All correction and memory profiles start at zero. Thus both source
+legs and the changing advected memory are retained. For fixed m>=10,
+U_app is exactly D_delta-solenoidal. Its full residual is bounded by
+`C delta^2(1+tau)^2` in H^(m+1). Slow derivatives supply another delta;
+`P_delta U1-U1=O(delta)` on its finite oscillatory support, while the
+slow heat field differs from V by O(delta^2 tau). These account for
+projection, cross diffusion and every mixed interaction.
+
+The solenoidal Sobolev estimate for the full velocity error is
+`e_U'<=C delta(1+e_U)e_U+C delta^2(1+tau)^2`. A first-crossing bootstrap
+through `tau_N=8log(N)/nu` gives
+`e_U<=C delta^2(1+tau)^3`. The memory residual, including both actual
+velocity-error legs, is at most `C delta^2(1+tau)^6` in Hm. Its linear
+transport estimate gives `e_C<=C delta^2(1+tau)^7`. Constants depend
+only on fixed a,nu,V,m. These estimates continue the smooth lifted
+solution through tau_N; tame estimates propagate higher regularity.
+Every unrepresented mode is in the error. No closed-mode evolution
+or independently forced physical solution is substituted.
+
+A physical derivative loses at most N after pullback. Since q=N^(-8)
+at tau_N, these estimates prove RAM2 and
+
+```text
+||grad^2 u_N(t_N)||2<=C(1+logN)^3,
+||grad M_N(t_N)||2 sqrt(Z_N(t_N)) D2_N(t_N)->0.        (RAM5)
+```
+
+The first line is a bound, not convergence of second derivatives.
+Pressure Hessians converge in L2 by the actual Poisson equation and
+B_N's uniform convergence. No force derivative estimate is assumed.
+
+### Nonzero pressure work and the complete later rate
+
+Choose V=eps v, eps>0, with the same genuinely three-dimensional fixture
+
+```text
+v=(sin y-sin(x+y)+sin z,
+   sin x+sin(x+y)+sin z,
+   sin x+2sin y-sin(x+y)).
+```
+
+For this v, exact normalized Fourier averages give
+
+```text
+int(M0 gradv):Hess p_v=-1/4,
+int(M0 gradv):(gradv)^2=-5/8,
+int M0:sum_j partial_j(gradv)partial_j(gradv)^T=9,
+int|G_v|^2=423/8, int(G_v,11)^2=23/4,
+||v||2^2=6, int M0:G_v=13/2.                         (RAM6)
+```
+
+Consequently the ACTUAL endpoints in RAM2 satisfy
+`-2int(M_N B_N):P_N ->eps^3/2>0`, while RAM5's gradient-only price
+tends to zero. Thus PRF5 cannot be transferred to left memory metrics
+with an N-uniform coefficient at fixed a,eps,nu,k and energy. For all
+N>=2 the whole original energy is `a^2/2+6eps^2`; the lost pump energy
+is precisely the limiting memory mass a^2/2. Higher original derivatives
+grow with N. This does not refute a price depending on those derivatives
+or an integrated allowance using the full datum.
+
+The complete rate has a separate, ordered physical transfer. First fix
+s>0 within a common local interval from the endpoint W1,p bounds,p>3.
+Local NS stability and smoothing give convergence of u_N(t_N+s) in
+all fixed Cj norms to the actual solution from V. The memory converges
+to its evolution from `(a^2/2)E11`, with its full generated source.
+Its initial C1 convergence and uniformly bounded L^(p/2) source control
+early times; heat smoothing across a positive gap handles that part.
+Only AFTER this limit let s tend to zero and choose a diagonal sequence
+of N. No second-derivative convergence at raw t_N is inferred.
+
+At the limiting prepared state, with ORIGINAL MA primitive,
+
+```text
+intS=823eps^4/(16a^2), intJ=18eps^2,
+H'=7eps^3/4-18nu eps^2-823nu eps^4/(8a^2).
+a=eps: H'=eps^2(7eps/4-967nu/8).                     (RAM7)
+```
+
+For a=eps=80nu this is 122400nu^3>0. The ordered transfer realizes a
+strictly positive COMPLETE rate at later actual NS times with the same
+zero-start original memory. Both mixed diffusion terms remain before
+the limit. It is not claimed at raw t_N. The paired RWT5 bill has limit
+`eps^2(7eps/4-1111nu/16)` and is also positive in that example.
+
+V is arbitrary, so the released class still contains the general
+periodic NS problem. The preparation is a reachability test, not a
+reduction that supplies regularity of that slow component.
+
+This excludes an automatic pointwise nonpositive balance after
+preparation. It does NOT exclude a finite original allowance: initial
+H already grows with N, the preparation spends the original reserve,
+and no singularity or unlimited renewal is constructed. The next price
+must retain frozen anisotropy as well as spatial differences and their
+joint diffusion history. RWT5 and GCS4 remain open on arbitrary data;
+all existing whole-space and periodic consumers are unchanged.
+
+```sh
+python3 -O lean/navier-stokes/labs/piola_pressure_receiver.py
+```

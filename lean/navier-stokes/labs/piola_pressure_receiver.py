@@ -258,6 +258,115 @@ def gradient_pressure_reflection():
             'scope':'complete actual NS sources and observer identities; prescribed probes are not asserted actual memory states; no new critical gain or original-history payment'}
 
 
+def reached_memory_receiver():
+    """Check the preparation profiles and the complete prepared-state bill.
+
+    Actual NS reachability uses the analytic initial-layer and ordered
+    local-stability proof in README.md, not these finite coefficient tests.
+    No original-data integrated allowance is refuted.
+    """
+    tau,nu,a,eps=s.symbols('tau nu a eps',positive=True)
+    theta=s.symbols('theta',real=True)
+    q=s.exp(-nu*tau)
+    v3=s.symbols('V3',real=True)
+    e1=s.Matrix([1,0,0]);e3=s.Matrix([0,0,1])
+    grad=s.Matrix(3,3,s.symbols('d0:9',real=True))
+    pump=a*q*s.sin(theta)*e1
+    velocity_first=-a*tau*q*v3*s.cos(theta)*e1
+    heat=lambda expr:expr.diff(tau)-nu*expr.diff(theta,2)
+    for value in heat(velocity_first)+v3*pump.diff(theta):
+        f.zero(value,'the first correction retains advection of the fast parent')
+    c0=a*a*(1-q*q)*(1+q*q*s.cos(2*theta))/2
+    C0=c0*e1*e1.T
+    C1=(2*nu*a*tau*q*s.cos(theta)*(e1*grad[:,2].T+grad[:,2]*e1.T)
+        +a*a*tau*(q*q-q**4)*v3*s.sin(2*theta)*e1*e1.T)
+    A0=a*q*s.cos(theta)*e1*e3.T
+    A1=grad+a*tau*q*v3*s.sin(theta)*e1*e3.T
+    for value in heat(C0)-2*nu*A0*A0.T:
+        f.zero(s.trigsimp(s.expand(value)),
+               'the exact pump memory retains its full fast diffusion')
+    for value in heat(C1)-2*nu*(A0*A1.T+A1*A0.T)+v3*C0.diff(theta):
+        f.zero(s.trigsimp(s.expand(value)),
+               'the first memory correction retains transport and both source legs')
+    for profile in [velocity_first,C0,C1]:
+        f.need(profile.subs(tau,0)==s.zeros(*profile.shape),
+               'all correction and memory profiles start at zero')
+    k=s.sqrt(3)*a*a/2
+    prepared=a*a*e1*e1.T/2
+    radius=s.sqrt(k*k+pair(prepared,prepared))
+    metric=s.simplify(s.eye(3)-prepared/radius)
+    f.need(metric==s.diag(s.Rational(1,2),1,1),
+           'the original positive scale gives the specified output metric')
+    increment=s.Matrix(3,3,s.symbols('g0:9',real=True))
+    step=s.symbols('step',real=True)
+    primitive=s.sqrt(k*k+pair(prepared+step*increment,prepared+step*increment))-k
+    f.zero(s.diff(primitive,step,2).subs(step,0)
+           -(pair(increment,increment)-increment[0,0]**2/4)/a**2,
+           'the source-square uses the actual primitive Hessian at prepared memory')
+
+    v=f.vadd(f.harmonic((1,0,0),(0,1,1),True),
+             f.harmonic((0,1,0),(1,0,2),True),
+             f.harmonic((-1,-1,0),(1,-1,1),True),
+             f.harmonic((0,0,1),(1,1,0),True))
+    f.physical(v)
+    B=[[f.dx(v[i],j) for j in range(3)] for i in range(3)]
+    _,p=f.source(v)
+    P=[[f.dx(f.dx(p,i),j) for j in range(3)] for i in range(3)]
+    X=mm(B,B)
+    G=[[f.add(*(f.times(B[i][l],B[j][l]) for l in range(3)))
+        for j in range(3)] for i in range(3)]
+    M=[[{(0,0,0):metric[i,j]} if metric[i,j] else {} for j in range(3)] for i in range(3)]
+    MB=mm(M,B)
+    pressure=mean_pair(MB,P)
+    cubic=mean_pair(MB,X)
+    weighted_diffusion=s.S.Zero
+    for d in range(3):
+        Bj=[[f.dx(B[i][j],d) for j in range(3)] for i in range(3)]
+        weighted_diffusion+=mean_pair(mm(M,Bj),Bj)
+    coefficients=(pressure,cubic,weighted_diffusion,mean_pair(G,G),meanprod(G[0][0],G[0][0]))
+    f.need(coefficients==(-s.Rational(1,4),-s.Rational(5,8),s.Integer(9),s.Rational(423,8),s.Rational(23,4)),
+           'the complete prepared-state pressure, strain and diffusion coefficients')
+    source_square=eps**4*(coefficients[3]-coefficients[4]/4)/a**2
+    production=-2*eps**3*(pressure+cubic)
+    rate=production-2*nu*eps**2*weighted_diffusion-2*nu*source_square
+    normalized=s.factor(rate.subs(a,eps))
+    f.zero(normalized-eps**2*(7*eps/4-s.Rational(967,8)*nu),
+           'the full memory/gradient rate keeps pressure and both diffusion costs')
+    f.zero(normalized.subs(eps,80*nu)-122400*nu**3,
+           'a strict positive-viscosity margin survives ordered physical transfer')
+    paired=production-2*nu*eps**2*weighted_diffusion-nu*source_square
+    f.zero(paired.subs(a,eps)-eps**2*(7*eps/4-s.Rational(1111,16)*nu),
+           'the original paired bill retains its remaining source-square share')
+    f.zero(sum(meanprod(u,u) for u in v)-6,'the fixed slow energy')
+    f.zero(mean_pair(M,G)-s.Rational(13,2),'the prepared deficit is finite')
+    for N in [3,7]:
+        original=f.vadd(v,f.harmonic((0,0,N),(2,0,0),True))
+        f.physical(original)
+        f.zero(sum(meanprod(u,u) for u in original)-8,
+               'the complete original pump and slow field share one finite energy')
+        original_B=[[f.dx(original[i],j) for j in range(3)] for i in range(3)]
+        cosine=f.harmonic((0,0,N),(1,0,0))[0]
+        viscosity=s.Rational(2,7)
+        for i in range(3):
+            for j in range(3):
+                actual=f.scale(2*viscosity/N**2,
+                               f.add(*(f.times(original_B[i][l],original_B[j][l]) for l in range(3))))
+                leading=f.scale(8*viscosity if i==j==0 else 0,f.times(cosine,cosine))
+                cross=f.scale(4*viscosity/N,f.times(cosine,f.add(
+                    f.dx(v[j],2) if i==0 else {},f.dx(v[i],2) if j==0 else {})))
+                remainder=f.add(actual,f.scale(-1,leading),f.scale(-1,cross),
+                                f.scale(-2*viscosity/N**2,G[i][j]))
+                f.need(not remainder,
+                       'every mode of the actual zero-start memory tangent matches the full layer expansion')
+    return {'original_data':'a*sin(Nz)*e1+eps*v; memory starts at zero; fixed k=sqrt(3)*a^2/2',
+            'actual_layer_limit':'at t_N=8log(N)/(nu*N^2): u_N->eps*v and C_N->(a^2/2)e1e1^T in C1',
+            'actual_pressure_limit':'-2 integral (M_N B_N):P_N -> eps^3/2 >0',
+            'failed_price':'an N-uniform LEFT pressure price by ||grad M||2*sqrt(Z)*D2 at fixed a,eps,nu,k and energy; higher original derivatives grow with N',
+            'complete_prepared_rate':str(normalized),
+            'positive_rate_example':'a=eps=80nu; Hprime -> 122400nu^3 >0 after ordered local smoothing, not claimed at raw t_N',
+            'scope':'profile and Fourier algebra exact; actual initial-layer reachability and ordered full-rate transfer analytic; finite full-original history allowance remains OPEN'}
+
+
 def global_pressure(u,sign):
     f.physical(u);_,p=f.source(u)
     B=[[f.dx(u[i],j) for j in range(3)] for i in range(3)];B2=mm(B,B);C=cofactor(B)
@@ -344,6 +453,7 @@ if __name__=='__main__':
     print(json.dumps({'source_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         'complete_gradient_creation':complete_gradient_creation(),
         'gradient_pressure_reflection':gradient_pressure_reflection(),
+        'reached_memory_receiver':reached_memory_receiver(),
         'global_pressure':[global_pressure(flows[sign],sign) for sign in [-1,1]],
         'local_sign_reversal_if_flux_omitted':local,'actual_vorticity_node':node,
         'identity':'zeta.Hess(p)omega = geometric_work + div[4a cof(B)^T grad p + (zeta-a omega)(omega.grad p)]',
