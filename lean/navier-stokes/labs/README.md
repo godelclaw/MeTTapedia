@@ -113729,8 +113729,11 @@ allowance. No new continuation consumer is needed.
 
 ### Actual equations and original constants
 
-Work on R3 or a fixed flat T3, with physical, unnormalized spatial norms,
-positive viscosity, actual smooth unforced NS and canonical pressure.
+Work on R3 or a fixed flat T3, with physical, unnormalized spatial norms
+and positive viscosity. Use the stated admissible smooth initial-data
+class, with ||u0||8 finite, and its actual smooth unforced NS prefixes in
+the canonical pressure gauge. Whole-space prefixes are finite-energy
+mild solutions. All velocity suprema below are global spatial suprema.
 Retain the SAME original passive field and complete source:
 
 ```text
