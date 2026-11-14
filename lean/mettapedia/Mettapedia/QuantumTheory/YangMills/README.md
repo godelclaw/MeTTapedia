@@ -3920,10 +3920,31 @@ regularity of the entire fine background, not merely boundary data.
 Another comparison tempers only the positive interior/kernel cost and
 preserves the full boundary action; its reference value is zero for every
 retained field. Its partition ratio remains to be bounded. The nonflat
-retained debit, matched completed-reference normalization, local-halo source
-tails, generated-prior preservation, connected activities and their four
+retained debit, matched completed-reference normalization, generated-prior
+preservation, connected activities and their four
 cutoff/interface responses remain obligations. These primitive estimates
 do not prove the full signed reserve.
+
+[WilsonWindingLocality.lean](WilsonWindingLocality.lean) needs physical
+plaquette regularity only in a halo of the changed roots. The complete
+source force is bounded by
+`referenceForceBudget*(theta+2*exp(-4*eta*R))*sum norm(a_i)`;
+all integer windings and the literal frozen eta are retained. The universal
+second response gives the corresponding full-group source increment.
+The radius-R halo has at most `card(S)*24*exp(1)*(16*(R+1))^4` plaquettes. The single
+radius `R0=max(1,log(beta0)/(8*eta))` works for every `0<beta<=beta0`:
+at theta=p/sqrt(beta), the beta-scaled source debit is at most
+`(p^2+4)*card(S)/10^9`. Constants precede volume, reference index and
+background. No regularity is assumed outside the halo.
+
+`thermal_actual_source_bad_halo` instantiates this in the actual full-Haar
+primitive conditional, retaining `2*beta*retainedAction`, the selected
+root-displacement debit and the exact local/reference partition ratio.
+These costs, source-minimum matching, preservation of generated priors and
+connected activities with four interface responses remain unpaid. The
+shared chord-force, support-local Wilson force and finite-cutoff Taylor
+lemmas are in WilsonWindingHaarIncrement; all four older consumer statements
+are unchanged. First-force localization does not give the signed reserve.
 
 [WilsonGeneratedSourceEntry.lean](WilsonGeneratedSourceEntry.lean) pays
 source entry under the FULL first generated marginal of the actual Wilson
