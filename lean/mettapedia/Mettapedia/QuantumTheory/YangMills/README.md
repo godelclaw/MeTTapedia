@@ -3887,6 +3887,24 @@ the older short-reference mean and the quadratic mean. Matching the
 minimum interaction, arbitrary generated-prior preservation, connected
 bad-region interfaces and the full-Haar signed reserve remain open.
 
+[WilsonWindingHaarIncrement.lean](WilsonWindingHaarIncrement.lean)
+controls the complete source under arbitrary root group rotations, including
+the antipode. At a theta-regular retained field and root u=1 outside S,
+the unchanged sigma gives
+`sigma*abs(E_T(rootedSection(V,u))-E_T(referenceLift(V)))
+<= sum_S psi(u_i)/524352+(centerGap/8)*theta^2*card(S)`.
+Constants precede volume, reference index and independent source/root sets.
+The exact primitive Wilson conditional cost C, at s>=4*beta>=0, retains
+all field-dependent original-width kernel normalizers. Its sourced cost
+is at least `(7/8)*C-beta*(centerGap/8)*theta^2*card(S)`.
+At theta=p/sqrt(beta) the debit is `(centerGap/8)*p^2*card(S)`.
+The normalized full-Haar patch bound retains the original Z_1 and
+`Z_7/8=integral exp(-(7/8)*C)`; their ratio is still an obligation. Whole-cost tempering also charges the
+retained background action and cannot by itself yield local entropy;
+tempering C does not change the implementing kernel width. The retained
+source baseline is explicit. Generated-prior coercivity, nonreference
+exteriors and connected differentiated bad activities are not inferred.
+
 [WilsonGeneratedSourceEntry.lean](WilsonGeneratedSourceEntry.lean) pays
 source entry under the FULL first generated marginal of the actual Wilson
 law. With bare beta>0, first width s>=4*beta and
