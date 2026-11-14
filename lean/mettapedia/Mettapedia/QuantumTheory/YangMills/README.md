@@ -3946,6 +3946,33 @@ shared chord-force, support-local Wilson force and finite-cutoff Taylor
 lemmas are in WilsonWindingHaarIncrement; all four older consumer statements
 are unchanged. First-force localization does not give the signed reserve.
 
+[WilsonRegionalMinimum.lean](WilsonRegionalMinimum.lean) proves a full-Haar
+regional normalizer bound for the actual generated prior and next kernel.
+The incoming positive prefix is arbitrary and every original kernel
+normalizer remains. In rooted axial coordinates, the sum of mean changes
+is at most one eighth of the fine-link chord sum. For 0<=t<=sigma,
+0<=beta and 4beta<=s, the complete sourced regional weight has log modulus
+at most `2*s*sum rootChordDistance`, independently of prefix depth,
+retained field and arbitrary root exterior. Zero path means are allowed.
+
+Compactness constructs its actual maxima. With the group-Haar minimum
+`m_t=-log(max f_t)`, for s>=1 the exact local partitions satisfy
+`abs(log Z_t-log Z_0-(m_0-m_t)) <= card(S)*(5/2+16*log(2*s))`.
+`wilson_regional_source_entropy` instantiates the original Wilson family
+and the literal width 4*betaStart at every prefix step. Reference index
+and actual prefix depth are distinct. The minimum is not identified with
+an exponential-chart minimum containing the Haar Jacobian.
+
+This entropy grows logarithmically in betaStart and counts all integrated
+coordinates; it is not the frozen uniform `H_cond*card(T)` estimate.
+For seed patches with N<=24*card(B), choosing a>=0 and
+`a*p0^2>=1224` before betaStart pays the loss from
+`a*(p0*(1+log(betaStart))^2)^2*card(B)`. The margin 1/64 works for p0>=400.
+Extra good connectors keep their own spatial/reference cost. A physical
+bad barrier above the actual minimum, matching of completed-reference
+interactions, generated structural preservation and connected C4
+activities remain open. The signed reserve does not follow here.
+
 [WilsonGeneratedSourceEntry.lean](WilsonGeneratedSourceEntry.lean) pays
 source entry under the FULL first generated marginal of the actual Wilson
 law. With bare beta>0, first width s>=4*beta and
