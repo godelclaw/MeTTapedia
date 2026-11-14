@@ -120497,3 +120497,248 @@ material and viscous history, rather than merely count changed shapes.
 ```sh
 python3 -O lean/navier-stokes/labs/topology_small_deformation.py
 ```
+
+## Isotropic dissipation memory can coexist with an arbitrary fluid history
+
+[`isotropic_memory_reachability.py`](isotropic_memory_reachability.py)
+tests a possible shortcut in the gradient-memory route. Three rapidly
+damped incompressible shears can prepare nearly isotropic memory without
+removing the dynamics of an arbitrary smooth background. At a concrete
+reached state the complete weighted-gradient reserve increases even while
+both the memory anisotropy and its spatial gradients tend to zero.
+
+This extends the single-shear construction RAM2, using a direct Wiener
+estimate that keeps every generated mode. The PDE stability, memory limit
+and ordered time transfer are analytic self-review. The checker verifies
+finite Fourier and tensor identities, not those continuum statements or a
+new Lean theorem. The construction is periodic; no whole-space transfer
+or arbitrary-data payment is claimed.
+
+### Full nonlinear evolution through the fast layer
+
+Use normalized volume on the period-2pi torus. Let v be ANY supplied
+smooth mean-zero unforced NS solution on a closed interval [0,T], at
+viscosity nu>0. Fix a finite a>0 before taking integer N to infinity. Set
+
+```text
+W_N=(sin Ny,sin Nz,sin Nx),
+q_N(t)=a exp(-nu N^2t)W_N,
+u_N(0)=v(0)+a W_N,
+u_N=v+q_N+r_N.                                      (IMP1)
+```
+
+The actual solution u_N has its canonical pressure. The full remainder
+source is minus the Leray projection of
+
+```text
+(v.grad)q+(q.grad)v+(q.grad)q
+ +(v.grad)r+(r.grad)v+(q.grad)r+(r.grad)q+(r.grad)r.
+```
+
+None of these terms is deleted. In particular W_N has a nonzero
+self-interaction. At unit scale its initial projected source has 12
+modes; its initial pressure is zero but the full first pressure derivative
+has eight modes. A heat field is a comparison, not a prescribed nonlinear
+trajectory or an independent force.
+
+Write |f|_j=sum_(k!=0)|k|^j|fhat(k)| with complex Euclidean coefficient
+norms, r_j=|r_N|_j and V_j=|v|_j. Leray has norm one. Interpolation gives
+r_1^2<=r_0 r_2. Absolute convolution in the COMPLETE remainder equation
+therefore gives
+
+```text
+r_0'+nu r_2
+ <=(V_0+q_0+r_0)r_1+(V_1+q_1)r_0
+                         +V_0 q_1+V_1 q_0+q_0 q_1.
+```
+
+Upper right derivatives or regularized absolute values handle zero
+coefficients. The finite fast sums are exactly
+
+```text
+q_j=3a N^j exp(-nu N^2t),
+int_0^infinity q_0=3a/(nu N^2),
+int_0^infinity q_1=3a/(nu N),
+int_0^infinity q_1^2=9a^2/(2nu),
+int_0^infinity q_0 q_1=9a^2/(2nu N).
+```
+
+On r_0<=1, absorb the r_1 term into (nu/2)r_2. The remaining coefficient
+of r_0 is at most
+`(V_0+q_0+1)^2/(2nu)+V_1+q_1`. Its time integral is uniformly bounded
+in N. The three source integrals are O(N^-1). Gronwall, followed by a
+first-crossing argument, gives for all sufficiently large N
+
+```text
+sup_[0,T] r_0+nu int_0^T r_2<=C/N,
+int_0^T r_1^2<=C/N^2,
+int_0^T |u_N-v|_1<=C/N.                              (IMP2)
+```
+
+Constants depend on the supplied background prefix, a, nu and T, not N.
+There is no smallness assumption on that background. The finite integral
+of |u_N|_1 continues the local smooth u_N through T by the established
+BKM consumer; high Sobolev regularity propagates on that interval.
+The argument can first be applied on the common available interval and
+then continued by these bounds. The Wiener estimates are the standard
+Fourier method, as in [Lei--Lin](https://arxiv.org/abs/1203.2699), with the
+periodic sums and full perturbation equation written here explicitly.
+
+The constants are NOT an original-data bound for an uncontrolled v.
+This is a reachability result about any already supplied smooth prefix.
+For the local example below, a fixed short background interval and its
+norm bounds can instead be chosen from its original smooth datum.
+
+Since both the gradient operator norm and vorticity supremum are bounded
+by |f|_1, IMP2 also proves
+
+```text
+abs(int_0^T ||curl u_N||infinity
+                  -int_0^T ||curl v||infinity)<=C/N.  (IMP3)
+```
+
+The analogous difference of accumulated gradient norms is O(N^-1).
+Thus the complete critical cost of the background is retained.
+
+### The true zero-start memory becomes isotropic
+
+Let B_N=grad u_N and use the SAME actual history to solve
+
+```text
+L_(u_N) C_N=2nu B_N B_N^T, C_N(0)=0,
+L_u=partial_t+u.grad-nuDelta.
+```
+
+This is the gradient-dissipation memory, not the second moment of a
+stochastic deformation matrix. In particular it has no BC+CB^T reaction
+term. Let H_N solve the heat equation with source 2nu(grad q_N)(grad q_N)^T
+and zero initial data. Its off-diagonal entries vanish; with theta equal
+to Ny, Nz, Nx respectively, its three diagonal entries are
+
+```text
+h_N=(a^2/2)(1-e^(-2nu N^2t))
+                         *(1+e^(-2nu N^2t)cos(2theta)).
+```
+
+This is an exact heat-source calculation. It is not an approximation
+that deletes the nonlinear terms from the physical velocity or memory.
+Let t_N=8logN/(nu N^2). On [0,t_N], IMP2 and Cauchy--Schwarz imply
+
+```text
+||grad(v+r_N)||_(L2_t Linfinity_x)<=C(sqrt(t_N)+1/N),
+||grad q_N||_(L2_t Linfinity_x)<=C.
+```
+
+The actual scalar maximum principle, componentwise or using the PSD
+source, bounds ||C_N||infinity uniformly by the integral of |B_N|^2.
+The difference C_N-H_N has heat sources
+
+```text
+-div(u_N C_N)+2nu[B_N B_N^T-(grad q_N)(grad q_N)^T].
+```
+
+Divergence here acts on the velocity factor for each matrix component.
+Incompressibility justifies this rewriting. Heat-gradient smoothing bounds
+the first term by C sqrt(t_N); the complete quadratic difference is bounded
+by C(sqrt(t_N)+1/N). Constants may contain fixed powers of nu. Hence
+
+```text
+||C_N(t_N)-(a^2/2)I||infinity
+                              <=C sqrt(logN)/N+O(N^-16),
+|u_N(t_N)-v(0)|_0<=C/N+O(t_N).                       (IMP4)
+```
+
+There is no assumption on force derivatives or on the phases of v.
+The integral identity
+`int tr C_N(t)=||u_N(0)||2^2-||u_N(t)||2^2`
+accounts for the spent energy exactly. For trigonometric v(0) and N
+beyond its Fourier support, the original energy is exactly
+`||v(0)||2^2+3a^2/2`, independent of N. Higher original norms grow.
+
+After any FIXED positive gap s, local Wiener stability and parabolic
+smoothing give u_N(t_N+s)->v(s) in every fixed spatial Cj norm.
+The memory converges in the same norms to its actual evolution from
+C(0)=(a^2/2)I under v. Its uniform initial Linfinity convergence and
+IMP2's L2_t gradient control handle early source terms; split off a
+positive smoothing gap before differentiating. Only AFTER taking this
+limit let s decrease to zero. No C2 convergence at raw t_N is inferred.
+
+### A reached isotropic limit retains positive complete production
+
+For the original memory primitive put
+
+```text
+M(C)=I-C/sqrt(k^2+|C|_F^2),
+G=BB^T, H=int M(C):G, B=grad u.
+```
+
+At a spatially constant C=cI with original k=c>0, M=I/2, but its
+material derivative must still be retained:
+
+```text
+DM(cI)[G]=-G/(2c)+I trG/(8c),
+H'=-int B:B^2-nu int|grad B|^2
+                    -(nu/(4c))int[4|BB^T|^2-|B|^4]. (IMP5)
+```
+
+The full canonical pressure cancels in `int B:Hess p`, and grad C=0
+removes the mixed spatial terms at this limiting state. Neither fact
+removes the nonlinear stretching term or the memory-source derivative.
+
+Choose the genuinely three-dimensional smooth background
+
+```text
+v0=A vstar,
+vstar=(sin y,cos z,cos x-cos(x+y)),
+a=sqrt2 A, c=k=A^2.
+```
+
+Its exact normalized integrals are
+
+```text
+||vstar||2^2=2, ||grad vstar||2^2=5/2,
+int omega_star.(grad vstar)omega_star=1/4,
+int|grad^2 vstar|^2=7/2,
+int|Bstar Bstar^T|^2=41/8, int|Bstar|^4=65/8.
+```
+
+The background pressure is nonzero and retained. Substituting into IMP5,
+
+```text
+H'=A^2(8A-211nu)/32>0 if A>211nu/8.                 (IMP6)
+```
+
+For example A=27nu gives 3645nu^3/32. The original whole-fluid energy is
+exactly 5A^2 for all sufficiently large N. Local smooth existence,
+IMP4 and the ordered positive-gap limit transfer this strict sign to
+ACTUAL unforced endpoints with zero-start memory. Along a suitable
+sequence their memory anisotropy and spatial gradients tend to zero,
+while the full H' tends to the positive value in IMP6. The original k
+and spent memory are carried forward throughout. No prescribed tensor
+or finite-mode dynamics is substituted. A fixed nonnegative multiple
+lambda of kinetic energy only changes the threshold to
+`A>(211+160lambda)nu/8`; it does not supply a universal monotone law.
+
+### Decision for the arbitrary-history estimate
+
+Removing memory anisotropy and the frozen pressure commutator does not
+remove the remaining physical stretching. A uniform continuous payment
+based only on becoming nearly isotropic cannot infer nonpositive complete
+production. More generally IMP1--4 retain ANY supplied smooth background
+and essentially its entire BKM cost inside this prepared-memory regime.
+The memory sector has not simplified that background's NS history.
+
+This rejects that shortcut, not every possible use of memory or a finite
+allowance depending on the full original datum. These data have increasing
+higher norms and increasing initial vorticity maxima as N grows. They
+need not exceed an original full-datum threshold later. Consequently
+this is NOT a counterexample to an above-threshold renewal estimate,
+a singularity, an infinite cascade or arbitrary-data regularity.
+No priority claim is made for the standard oscillatory initial-layer method.
+It does not pay PGR6 or the weighted deficit GCS4. A surviving reserve
+must still control quantitative signed production and preserve the
+resources already spent, including the initial memory-producing layer.
+
+```sh
+python3 -O lean/navier-stokes/labs/isotropic_memory_reachability.py
+```
