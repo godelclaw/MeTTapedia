@@ -1314,6 +1314,14 @@ separate weak-coupling recursion constant. See the
 [formal module index](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md)
 for the detailed theorem map.
 
+The [whole-group kernel estimate](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonKernelGlobalBudget.lean)
+retains the actual field-dependent normalization even at zero path means.
+It charges a local curvature debit, with no additive volume constant; the
+width-dependent part of the sharper split is confined to short means.
+At the fixed kernel width, an explicit threshold makes the value debit
+small relative to the current Wilson cost. The generated-prior/collar
+partition comparison and signed reserve remain open.
+
 ## Status discipline
 
 - “Proved” means a theorem about the stated object was checked in the relevant

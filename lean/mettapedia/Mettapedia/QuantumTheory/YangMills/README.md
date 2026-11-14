@@ -4031,6 +4031,23 @@ normalized entropy estimate or a nonflat Hessian comparison. Actual
 normalizer/minimum matching, generated interaction control and the signed
 reserve remain open.
 
+[WilsonKernelGlobalBudget.lean](WilsonKernelGlobalBudget.lean) bounds the
+actual normalized kernel correction on the whole group, including zero
+path means. Convexity gives `R_s(r) <= kernelCorrection(s)*(1-r)`.
+The local debit is at most `256*kernelCorrection(s)*neighborhoodAction`;
+selected sums retain the neighborhoods with their overlap multiplicities.
+The global debit is at most `1024*kernelCorrection(s)*WilsonAction`.
+A sharper split gives `16384*WilsonAction + (2+8*log(s))*card(shortMeans)`
+for `s>=1`, and each short mean forces local curvature above `1/512`.
+The peak-normalized actual kernel is bounded on both sides with its
+field-dependent normalizer retained. At the fixed width `s=4*betaStart`,
+`betaStart>=1` and `beta>=betaStart/2`, the relative joint-cost error is at
+most `(69632/sqrt(betaStart))*beta*WilsonAction`; the threshold
+`max(1,(69632/epsilon)^2)` pays any positive relative value debit epsilon.
+Constants precede volume and all fields. This removes a kernel chart
+restriction; it does not bound the generated prior or normalized collar,
+price connected activities, or establish a Hessian/iteration theorem.
+
 [WilsonWindingLocality.lean](WilsonWindingLocality.lean) needs physical
 plaquette regularity only in a halo of the changed roots. The complete
 source force is bounded by
