@@ -118215,3 +118215,224 @@ power gain and arbitrary-data regularity remain open.
 ```sh
 python3 -O lean/navier-stokes/labs/memory_alignment_stretching.py
 ```
+
+## Reconstructing genuine vorticity geometry from the created tensor
+
+The created tensor J in CJ1 is trace-free but need not be a spatial
+Jacobian. Consequently CJ10 cannot directly use the Biot--Savart
+vorticity-direction geometry of J. A standard solenoidal gradient
+projection supplies an actual auxiliary velocity gradient, with an
+explicit original-data payment for the discarded part. This is a
+transfer of the existing open estimate, not a new regularity theorem
+or an additional critical gain. The analytic estimates below are
+self-reviewed; exact Fourier checks extend `created_gradient_energy.py`.
+
+### Orthogonal reconstruction and the inherited error
+
+On either domain let calG be the Fourier multiplier
+
+```text
+calG(A)hat(k)=Pi_k Ahat(k) k k^T/|k|^2,
+Pi_k=I-k k^T/|k|^2,                       k!=0.       (PGR1)
+```
+
+Remove the zero mode on the torus. On R3 the multiplier at the single
+zero frequency has no effect on L2 fields. Left Leray projection and
+right projection onto the frequency direction commute. Their product
+is an orthogonal Frobenius L2 projection, commutes with constant
+spatial derivatives and heat, and has a fixed L3 bound C_G>=1 on the
+chosen domain. In particular it is a standard Hodge multiplier, not a
+new nonlinear graph reduction. Its range consists of gradients of
+solenoidal velocities. The mean-zero periodic reconstruction is
+
+```text
+vhat(k)=-i Pi_k Ahat(k) k/|k|^2,   grad v=calG(A).
+```
+
+The corresponding whole-space velocity is defined in homogeneous H1
+and belongs to L6 when calG(A) is in L2. It need not belong to L2;
+no whole-space finite-energy NS theorem is applied to this auxiliary
+velocity. Existing Lean
+[`gradientProjection`](../../mettapedia/Mettapedia/Analysis/UnitTorusGradientProjection.lean)
+implements orthogonal projection onto gradients. PGR1 also imposes
+solenoidality on the reconstructed velocity; these are distinct
+operations. The present combined reconstruction is not newly
+Lean-certified.
+
+Keep the SAME actual sliding history J=B-M from CJ1, with every
+inherited parent and both endpoints. Since B=grad u is already the
+gradient of a solenoidal velocity, calG(B)=B. Thus
+
+```text
+G=calG(J)=B-calG(M)=grad v_created,
+E=J-G=-(Id-calG)M,
+||E||2<=||M||2,       ||grad E||2<=||grad M||2,
+||G||2<=||J||2,       ||grad G||2<=||grad J||2,
+sup ||E||3<=E_*:=(1+C_G)M_*.                         (PGR2)
+```
+
+The error is exactly the discarded inherited average. It is not an
+independently prescribed force or a fresh reserve. CJ2--CJ5 pay
+int||E||2^2<=A_E and int||grad E||2^2<=X_M^* from the original datum.
+In particular reconstructing successive observations does not reset
+any of the time-window resources.
+
+### Pay the cubic error before using physical geometry
+
+Write Q_G=-int G:G^2 and retain Q_J from CJ6. The complete cubic
+expansion and Frobenius submultiplicativity give
+
+```text
+|Q_J-Q_G|<=int (3|E||J|^2+3|E|^2|J|+|E|^3).
+int_delta^T |Q_J-Q_G|<=a_E sqrt(X_J)+b_E,
+a_E=6E_*sqrt(S A_E),
+b_E=7E_*sqrt(S A_E X_M^*),
+C_E=4a_E^2/nu+2b_E,
+2int_delta^T |Q_J-Q_G|<=nu X_J/4+C_E.                (PGR3)
+```
+
+For the first term use ||E||3||J||3^2 and
+||J||3^2<=sqrt(S)||J||2||grad J||2, then int||J||2^2<=4A_E.
+For the second use ||E||3||E||6||J||2; for the third use
+||E||3||E||2||E||6. Sobolev and the SAME integrated E bounds give
+coefficients 6 and 1, respectively, hence b_E's coefficient 7.
+Young's inequality absorbs 2a_E sqrt(X_J) with coefficient nu/4.
+All constants are finite from the full original datum, viscosity,
+fixed window and fixed domain/operator constants, before every
+same-datum prefix.
+
+G is a genuine divergence-free velocity gradient, so the integrated
+Betchov identity now applies legitimately:
+
+```text
+int tr(G^3)=0,
+Q_G=int omega_G^T G omega_G,     omega_G=curl v_created. (PGR4)
+```
+
+On the torus v_created has zero mean. On R3, G in L2 with grad G
+in L2 gives G in L3, and v_created in L6 makes v_created G^2
+integrable by the exponents 6, 3 and 2. Cut off the determinant's
+Piola divergence identity and send the cutoff radius to infinity;
+the boundary flux vanishes. Thus no unproved L2 velocity hypothesis
+is smuggled into the whole-space Betchov step.
+
+Combining PGR3 with CJ9 yields
+
+```text
+Y(T)+(5nu/4)X_J+(2/delta)int_delta^T Y
+ <=I0+B_cross+C_E+2int_delta^T Q_G.                  (PGR5)
+```
+
+A sufficient still-OPEN physical geometry estimate is one finite
+K_G>=0, chosen from full u0, nu and the prescribed horizon BEFORE all
+same-datum prefixes, such that, with D_G=||grad G||2^2,
+
+```text
+2int_delta^T [Q_G-(nu/2)D_G-||G||2^2/delta]<=K_G.    (PGR6)
+```
+
+PGR2 then gives
+
+```text
+Y(T)+(nu/4)X_J<=I0+B_cross+C_E+K_G,
+Z(T)<=2(I0+B_cross+C_E+K_G)+2A_E/delta.              (PGR7)
+```
+
+Together with the original initial-window comparison, this feeds the
+same both-domain order-one continuation consumers as CJ11. PGR6 is
+not established. Standard direction-depletion estimates can now be
+posed for a genuine gradient, but a continuation theorem requiring
+v_created itself to solve unforced NS cannot be applied: it does not
+solve an independent NS equation.
+
+### Reconstruction retains a transport defect
+
+The operator does NOT commute with the actual material derivative.
+With L=partial_t+u.grad-nu Delta, its precise equation is
+
+```text
+L G=calG(F)-G/delta+calG(Q_delta-M)/delta
+       +[u.grad,calG]J,
+calG(F)=-calG(B^2),
+[u.grad,calG]B=(Id-calG)F.                          (PGR8)
+```
+
+Pressure Hessians vanish under calG, but the actual pressure has not
+been removed from NS, from M, or from the history producing J. The
+commutator is nonzero on both exact fixtures below. PGR3 transfers
+only the cubic observation while retaining the original Y balance;
+it therefore requires no separate estimate of this commutator.
+Any subsequent evolution estimate for the direction of omega_G must
+retain and control it. In particular neither independently evolving
+G nor composing matched direction labels is justified.
+
+The multiplier is of order zero and commutes with spatial dilations.
+For u_lambda(x,t)=lambda u(lambda x,lambda^2t), a window delta for the
+rescaled solution corresponds to lambda^2 delta in the original one.
+Thus reconstruction itself supplies no favorable scaling power. The
+periodic u=2v(2x,4t) test does not reduce the unpaid arbitrary-history
+problem. PGR6 still needs an actual dynamical gain, rather than only
+this change of representation.
+
+### Both signs survive physical first-window testing
+
+In CJ12's four-mode fixture the full source has Q_F=162768/29645>0,
+but its reconstructed gradient has
+
+```text
+Q_calG(F)=-4992/148225<0.                             (PGR9)
+```
+
+Positive tensor self-reaction in that fixture therefore is not a
+counterexample to a negative reconstructed stretching sign. However
+that sign also fails in general. Consider the real smooth solenoidal
+velocity with positive Fourier coefficients c times the polarization
+v below, and conjugate negative coefficients:
+
+```text
+k=(0,1,1),   v=(0,1,-1),    c=-i,
+k=(1,1,0),   v=(-2,2,-2),   c=1,
+k=(2,-1,1),  v=(-3,-4,2),   c=2-2i.
+
+Q_F=1507328/15,       Q_calG(F)=896/15>0.             (PGR10)
+```
+
+All nonlinear outputs and the complete canonical pressure are retained.
+For each of these actual data and either checked positive viscosity,
+the full material gradient equation has F=-B^2-Hess p. Its nonzero
+transport commutator squared is respectively 906216/29645 and
+3205264/15. These are exact rational Fourier calculations, not closed
+Galerkin trajectories or fitted signs.
+
+Smooth local NS evolution and CJ12 give, for fixed datum and viscosity
+and sufficiently small ORIGINAL delta,
+
+```text
+G_delta(delta)=(delta/2)calG(F0)+O(delta^2),
+Q_G_delta(delta)=(delta^3/8)Q_calG(F0)+O(delta^4).     (PGR11)
+```
+
+Choose delta no larger than GH7. Thus the two signs occur on reconstructed
+observations of actual unforced NS histories. The auxiliary velocity
+is still not an independent NS solution. The positive example refutes
+universal nonpositive first-window reconstructed stretching; it does
+not refute PGR6, viscosity's payment, or arbitrary-data regularity.
+The positive cubic is order delta^3 whereas the diffusive expense is
+order nu delta^2. No adverse integrated budget follows from its sign.
+
+For the entire source-free heat class in HMC3, J=0 and therefore G=0,
+even though the memory-weighted H can rise. This is the needed calibration
+against harmless observer mixing. The existing DS construction supplies
+actual source creation and is retained separately. The surviving target
+is PGR6's complete signed history payment, not a universal sign law.
+
+```sh
+python3 -O lean/navier-stokes/labs/created_gradient_energy.py
+```
+
+The checker verifies the full noncommuting cubic expansion and absorption
+constants, literal velocity reconstruction, solenoidality, orthogonality,
+constant-derivative commutation, Betchov stretching and both signs. The
+continuum projection bounds, original-data payment and local-time transfer
+remain analytic, not newly Lean-certified. No arbitrary-data K_G, critical
+power gain, independent review or global theorem is claimed.
