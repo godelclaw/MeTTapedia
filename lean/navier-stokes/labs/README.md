@@ -117125,3 +117125,153 @@ GCS4's original weighted cost. Neither is supplied by this calculation.
 ```sh
 python3 -O lean/navier-stokes/labs/memory_alignment_stretching.py
 ```
+
+## Actual pressure tails can make the inverse-memory criterion diverge
+
+The same checker now tests IMG1 on one FIXED smooth unforced whole-space
+history. With the admissible fixed choice `r0=|B0|^2+exp(-|y|^2)`, both
+the maximum of x from time zero and its critical time integral are
+infinite, although the physical solution is smooth on the entire tested
+local interval. This rejects that floor rule as a way to construct the
+proposed allowance. The conditional reconstruction IMG3 remains valid.
+
+Pressure-driven spreading from localized data is classical; see
+[Brandolese--Meyer, Introduction and Theorem 0.1](https://www.numdam.org/articles/10.1051/cocv:2002021/).
+Here the relevant issue is the inverse-memory ratio. Its direct argument
+reuses the exact compact-swirl pressure formula in the
+[boundary-response calculation](pressure_boundary_response.py).
+The symbolic checks certify the displayed pressure jets and leading
+profile. The PDE realization and uniform remainder arguments below are
+analytic, not Lean-certified or independently reviewed.
+
+### One actual datum and uniform exterior time jets
+
+Take two equal smooth compact radial swirls, with the same e3 orientation,
+centers `+/-L e3`, unit support radii and total energy E>0, with L>3.
+They have disjoint supports. Their sum u0 is smooth compact solenoidal
+and vanishes in a neighborhood of zero. Let u be its actual local smooth
+unforced NS solution for fixed nu>0. The solution is independent of any
+auxiliary floor. The full canonical pressure outside the supports is
+
+```text
+p0(y)=-E/(16pi) sum_(sign=+/-1)
+       [3(y3-sign L)^2-|y-sign L e3|^2]/|y-sign L e3|^5.
+P0(R e3)=d(R)D, D=diag(1,1,-2),
+d(R)=3E/(4pi)[(R-L)^(-5)+(R+L)^(-5)]
+     ~3E/(2pi R^5), R>L+1.                           (IMG6)
+```
+
+No independent harmonic pressure or force is supplied. Smooth compact
+data give a common local interval with the finitely many bounded global
+Sobolev and time derivatives used here. Outside the original compact
+support, the complete actual equations give UNIFORM spatial remainders
+
+```text
+B(t,y)=-t P0(y)+O(t^2),
+C(t,y)=(2nu/3)t^3 P0(y)^2+O(t^4).
+```
+
+Indeed B0 and all its spatial jets vanish there, so B_t(0)=-P0.
+The first two memory time coefficients have compact support; its third
+coefficient outside is `4nu P0^2`, since `(BB^T)_tt(0)=2P0^2` there.
+Pressure, transport and viscosity enter the bounded higher derivatives;
+they have not been omitted from the actual solution.
+
+Let R0 solve `LR0=0` with initial value `|B0|^2`. Its initial value and
+first three time coefficients have the same compact support. Thus
+`0<=R0(t,y)<=K t^4` outside it, uniformly. This uses Taylor's theorem
+with a bounded fourth time derivative, not time analyticity.
+
+### A fixed Gaussian floor loses the pressure tail
+
+Write the actual floor as `r=R0+g`, where `Lg=0` and
+`g(0,y)=exp(-|y|^2)`. On this fixed smooth interval let U bound |u|.
+The backward viscous characteristic has displacement
+`Y_t=y+sqrt(2nu)W_t+A_t`, with `|A_t|<=Ut`. Gaussian integration and
+`|a+b|^2>=|a|^2/2-|b|^2` give
+
+```text
+g(t,y)<=exp(U^2t^2)(1+2nu t)^(-3/2)
+                       exp[-|y|^2/(2(1+2nu t))].
+R_t=L+2+sqrt(20 log(1/t)), y_t=R_t e3.
+```
+
+For sufficiently small t, `g(t,y_t)=O(t^5)`, so `r(t,y_t)=O(t^4)`.
+Set `d_t=d(R_t)`. The actual uniform jets imply
+
+```text
+B(t,y_t)=-t d_t[D+O(t/d_t)],
+H(t,y_t)=t^3 d_t^2[(2nu/3)D^2+O(t/d_t^2)],
+t/d_t^2=O(t R_t^10)->0,
+lim_(t->0) t x(t,y_t)=9/(2nu).                       (IMG7)
+```
+
+The normalized limiting matrix is positive definite, so the inverse
+limit is justified. This holds for EVERY fixed finite kappa>0 in IMG1.
+Consequently, for some delta>0,
+
+```text
+sup_y x(t,y)>=9/(4nu t), 0<t<=delta,
+int_0^delta sup_y x(t,y)dt=infinity.
+```
+
+Smoothness at each positive point gives the same conclusion for spatial
+essential suprema. Yet initially `x<=1/kappa`, the original mass M0 in
+IMG3 is finite, and the physical BKM cost on this available smooth local
+interval is finite. In fact `B(t,y_t)->0`. Every initial vorticity time
+coefficient vanishes outside the original support, so vorticity there is
+`O(t^N)` for each fixed finite N on a suitable local interval. The
+divergent auxiliary cost is not renewed dangerous vorticity.
+
+### The same issue at a fixed quiet point
+
+At zero, `P0=dD` with `d=3E/(2pi L^5)`. Choose a smooth positive
+integrable phi equal to one near zero, and let
+`r_epsilon(0)=|B0|^2+epsilon phi`, `0<epsilon<=1`. The actual fluid,
+memory and local interval remain fixed. Put `a=2nu d^2/3`. Their actual
+inverse-memory ratio at zero is `(1+O(t))q_epsilon`, uniformly in epsilon,
+where the LEADING Taylor model is
+
+```text
+q_epsilon=t^2d^2[2/(kappa epsilon+a t^3)
+                            +4/(kappa epsilon+4a t^3)].
+int_0^delta q_epsilon
+ =(1/nu)log[1+a delta^3/(kappa epsilon)]
+ +(1/(2nu))log[1+4a delta^3/(kappa epsilon)].          (IMG8)
+```
+
+Since `t q_epsilon<=9/(2nu)`, the actual-minus-model error is uniformly
+bounded and integrable. Thus the ACTUAL point-cost is
+`(3/(2nu))log(1/epsilon)+O(1)`, and its peak is of order
+`epsilon^(-1/3)`. The exact positive profile at
+`t=sigma epsilon^(1/3)` is checked. No closed-mode or finite-dimensional
+model is substituted for the actual NS evolution.
+
+### Scope of a repair
+
+The fixed-Gaussian example refutes a finite allowance for that specific
+auxiliary cost, even when it may depend on the full original datum.
+It does not refute regularity, other floor choices, or a bound starting
+at an original positive local time. No sequence of renewed physical
+bursts or internal realization of a forced singularity is constructed.
+
+For this SAME receding path, the integrable polynomial floor
+`phi(y)=(1+|y|^2)^(-2)` avoids the artifact. The Brownian event `|W_t|<=1`
+on the bounded-drift local interval gives
+`g_phi(t,y)>=c(1+|y|^2)^(-2)`. Hence along y_t,
+`x<=C(t^2 R_t^(-6)+t^4 R_t^4)->0`. This excludes only the displayed
+tail mechanism; it proves neither a full spatial maximum bound nor an
+arbitrary-history payment. A changed floor must be fixed originally or
+its change accounted for at composition.
+
+The physical GCS cost retains a useful distinction. For original fixed
+MA k>0, its quiet-point density satisfies
+`|B|^2h~36t^4 d_t^4->0`; it has no inverse-floor divergence. The next
+main estimate remains payment of that complete source-weighted deficit,
+or a genuinely controlled physical pressure history. A new normalization
+must first pass this actual-history test before its cap is used as the
+arbitrary-data target.
+
+```sh
+python3 -O lean/navier-stokes/labs/memory_alignment_stretching.py
+```

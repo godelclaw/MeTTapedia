@@ -290,12 +290,99 @@ def inverse_memory_gradient(calibration):
             'scope': 'matrix jets check algebra; both-domain PDE reconstruction analytic; no paid cap or new regularity theorem'}
 
 
+def quiet_core_pressure():
+    """Check the actual pressure jet and inverse-metric startup model.
+
+    Compact swirl realization and uniform NS/passive-memory remainders
+    are analytic. The rational-in-time expression is the leading model,
+    not a closed finite-dimensional NS evolution.
+    """
+    x, y, z = s.symbols('x y z', real=True)
+    energy, distance, nu, kappa = s.symbols('energy distance nu kappa', positive=True)
+    coords = (x, y, z)
+    pressure = s.S.Zero
+    for center in (distance, -distance):
+        radius2 = x*x+y*y+(z-center)**2
+        packet = -energy*(3*(z-center)**2-radius2)/(16*s.pi*radius2**R(5, 2))
+        zero(s.factor(sum(s.diff(packet, a, 2) for a in coords)),
+             'each actual remote packet pressure is harmonic outside its support')
+        pressure += packet
+    # Each packet has half the total energy. Their canonical pressures add.
+    gradp = s.Matrix([s.diff(pressure, a) for a in coords])
+    P = s.hessian(pressure, coords)
+    origin = {x: 0, y: 0, z: 0}
+    d = 3*energy/(2*s.pi*distance**5)
+    for entry in gradp.subs(origin):
+        zero(entry, 'the symmetric remote pair has no initial core acceleration')
+    for entry in P.subs(origin)-d*s.diag(1, 1, -2):
+        zero(entry, 'invertible trace-free pressure Hessian in the quiet core')
+    tangent = -gradp  # u0 and every initial spatial jet vanish in the core.
+    curl = s.Matrix([s.diff(tangent[2], y)-s.diff(tangent[1], z),
+                     s.diff(tangent[0], z)-s.diff(tangent[2], x),
+                     s.diff(tangent[1], x)-s.diff(tangent[0], y)])
+    for entry in curl:
+        zero(entry, 'pressure creates strain, not an initial curl source')
+    for entry in tangent.jacobian(coords)+P:
+        zero(entry, 'actual initial gradient rate is minus the canonical Hessian')
+    radius, offset = s.symbols('radius offset', positive=True)
+    axial = P.subs({x: 0, y: 0, z: radius})
+    # Positive z beyond the two packet supports, so both axial distances are positive.
+    axial = axial.subs(radius, distance+offset)
+    d_axis = 3*energy*((offset)**(-5)+(offset+2*distance)**(-5))/(4*s.pi)
+    for entry in axial-d_axis*s.diag(1, 1, -2):
+        zero(s.factor(entry), 'exact exterior Hessian along the receding axis')
+    zero(s.limit(d_axis*(offset+distance)**5, offset, s.oo)-3*energy/(2*s.pi),
+         'the actual pressure Hessian has the stated nonzero tail')
+
+    t, epsilon, sigma, scale = s.symbols('t epsilon sigma scale', positive=True)
+    P0 = scale*s.diag(1, 1, -2)
+    B1 = -P0
+    G2 = 2*B1*B1.T
+    C3 = 2*nu*G2
+    for entry in C3-4*nu*P0*P0:
+        zero(entry, 'first nonzero actual memory time jet is third order')
+    B_model = -t*P0
+    H_model = kappa*epsilon*s.eye(3)+C3*t**3/6
+    q_model = s.factor(s.trace(B_model.T*H_model.inv()*B_model))
+    a = 2*nu*scale**2/3
+    expected = t*t*scale**2*(2/(kappa*epsilon+a*t**3)
+                            +4/(kappa*epsilon+4*a*t**3))
+    zero(q_model-expected, 'complete anisotropic leading startup profile')
+    profile = sigma**2*scale**2*(2/(kappa+a*sigma**3)+4/(kappa+4*a*sigma**3))
+    zero(epsilon**R(1, 3)*q_model.subs(t, sigma*epsilon**R(1, 3))-profile,
+         'the startup peak has inverse-cube-root floor scaling')
+    primitive = (s.log(1+a*t**3/(kappa*epsilon))/nu
+                 +s.log(1+4*a*t**3/(kappa*epsilon))/(2*nu))
+    zero(s.diff(primitive, t)-q_model, 'exact critical-time primitive of the startup profile')
+    zero(s.limit(t*q_model, epsilon, 0)-9/(2*nu),
+         'vanishing-floor leading critical rate')
+    zero(s.limit(t*q_model, epsilon, 0).subs(nu, R(2, 7))-R(63, 4),
+         'positive-viscosity critical coefficient')
+
+    # The drifted-Gaussian estimate uses |a+b|^2 >= |a|^2/2-|b|^2.
+    aa = s.Matrix(s.symbols('a0:3', real=True))
+    bb = s.Matrix(s.symbols('b0:3', real=True))
+    zero((aa+bb).dot(aa+bb)-aa.dot(aa)/2+bb.dot(bb)
+         -(aa+2*bb).dot(aa+2*bb)/2, 'Gaussian drift comparison square')
+    return {'actual_datum': 'two disjoint equal compact radial swirls at +/-distance*e3; one fixed smooth unforced R3 history',
+            'core_Hessian': 'scale*diag(1,1,-2), scale=3*energy/(2*pi*distance^5)',
+            'actual_startup_jets': 'B=-t*P0+O(t^2); C=(2nu/3)*t^3*P0^2+O(t^4)',
+            'model_scope': 'leading Taylor model only; general PDE remainders analytic',
+            'floor_family_peak': 'Theta(epsilon^(-1/3)) despite uniform original mass and x(0)<=1/kappa',
+            'floor_family_point_cost': '(3/(2nu))*log(1/epsilon)+O(1)',
+            'fixed_Gaussian_floor': 'r0=|B0|^2+exp(-|x|^2); along R(t)=distance+2+sqrt(20*log(1/t)), t*x(t,R(t)*e3)->9/(2nu)',
+            'failed_target': 'both sup_(0<t<=delta,y) x and integral_0^delta sup_y x are infinite for that fixed floor',
+            'physical_scope': 'the actual NS history is smooth and independent of the auxiliary floor; no singularity or renewed dangerous vorticity',
+            'repair_scope': 'a polynomial floor removes this specific tail mechanism, not the unpaid arbitrary-history source'}
+
+
 if __name__ == '__main__':
     actual_datum = periodic_datum()
     result = {'shear_split': shear_split(), 'smooth_norm': smooth_norm(),
               'chain_rule': chain_rule(), 'actual_periodic_datum': actual_datum,
               'continuation': continuation(),
               'inverse_memory_gradient': inverse_memory_gradient(actual_datum),
+              'quiet_core_pressure': quiet_core_pressure(),
               'certification': 'exact algebra; continuum claims analytic, not Lean-certified',
               'source_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
     print(json.dumps(result, indent=2, sort_keys=True))
