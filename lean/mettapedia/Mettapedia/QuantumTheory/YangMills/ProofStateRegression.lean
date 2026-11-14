@@ -82,6 +82,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonWindingRegionalPayment
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingLocality
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum
 import Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing
+import Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure
 
 
 /-!
@@ -2109,3 +2110,20 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonWindingEnergyAllocation.rootedSection_agree_off
 #check Mettapedia.QuantumTheory.YangMills.WilsonWindingEnergyAllocation.rootLink_pairwiseDisjoint
 #check Mettapedia.QuantumTheory.YangMills.WilsonWindingEnergyAllocation.rooted_source_delta_family
+
+-- Local source erasure retains generated corrections and the uncut reference ratio.
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure.plaquette_move
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure.regionalEnergy_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure.source_family_local_displacement
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure.continuous_regionalEnergy
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure.frozen_rate_move_local
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure.displacement_erase
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure.rooted_source_erasure_local
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure.completed_source_erasure_family
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure.regional_erasure_cost
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure.local_bad_source_exponent
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure.haar_local_bad_source_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure.raw_source_integral
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure.generatedRemainder_weight
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure.haar_generated_local_bad_source_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure.wilson_local_bad_source_comparison
