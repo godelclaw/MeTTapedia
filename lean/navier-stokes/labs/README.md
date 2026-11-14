@@ -115465,3 +115465,278 @@ PDE intervals and stochastic small-age expansions remain analytic.
 ```sh
 python3 -O lean/navier-stokes/labs/enstrophy_record_reconstruction.py
 ```
+
+## An enstrophy receiver retains physical selection history
+
+[`reactive_enstrophy_receiver.py`](reactive_enstrophy_receiver.py) checks
+a receiver for ER's complete enstrophy records. Matching its weight to
+actual vorticity makes the global curl deduction quantitative. Its exact
+evolution also introduces selection: stretching changes which histories
+receive weight. The resulting covariance has no automatic favorable
+sign, even on an actual unforced flow with increasing enstrophy.
+The receiver-history allowance remains open. These PDE and entropy
+arguments are analytic self-review, not new Lean certification.
+
+### A single positive floor carried from the original datum
+
+Keep ER1--ER8, the same actual solution, original mean m and energy E.
+Let r>0 solve `r_t+u.grad r=nu Delta r` from one original positive
+unit-mass datum. On the normalized torus use r0=1, hence r=1. On R3
+use the probability Gaussian with covariance L0^2 Id, with L0>0 fixed
+in advance. Choose one original `0<epsilon<=B/2` and define
+
+```text
+f=|omega|^2+epsilon r, M=int f=Z+epsilon, rho=sqrt(f),
+mu=f/M, n=omega/rho, H=grad omega/rho, z=|n|^2<1,
+eta=grad log rho=H^T n+chi, chi=epsilon grad r/(2f),
+G_v=n.(grad v)n-nu|H|^2.
+```
+
+The variable floor changes the identity for eta. It cannot be silently
+identified with H^T n on R3. Its entire cost below is retained.
+
+This floor has a finite original Fisher account. On R3 set
+`rmax=||r0||infinity`, `m20=3L0^2`, choose original tau0>0, and put
+
+```text
+m2max=exp(Horizon/tau0)
+       [m20+Horizon(6nu+tau0 E rmax)],
+F_r=(m2max-m20)/(2L0^2).
+```
+
+Indeed `m2=int |x|^2r` satisfies
+`m2'<=6nu+2sqrt(E rmax m2)<=m2/tau0+6nu+tau0 E rmax`.
+The maximum principle gives `||r||infinity<=rmax`. Relative entropy against
+the original Gaussian gives
+`Ent(r)>=-(3/2)log(2pi L0^2)-m2/(2L0^2)`. Thus the nonnegative reserve
+
+```text
+R_r=Ent(r)+(3/2)log(2pi L0^2)+m2max/(2L0^2),
+R_r(0)=F_r, R_r'=-nu I(r), I(r)=int |grad r|^2/r,
+nu int_0^S I(r)<=F_r, every S<=Horizon.               (RE1)
+```
+
+Moment cutoffs and the Gaussian initial entropy justify these identities
+on each smooth prefix. No future strain bound is used. On the torus the
+chosen constant floor has chi=0 and F_r=0. The actual scalar r and spent
+reserve are carried across all record seams; they are not restarted.
+RE1 is a floor payment, not a vorticity-stretching payment.
+
+### The exact backward equation contains reaction
+
+On a complete short interval J_j=[s_j,t_j] use backward age theta=t_j-a.
+The actual enstrophy equation gives
+
+```text
+f_t+u.grad f=nu Delta f+2f G_u,
+mu_theta=nu Delta mu-div[(-u+4nu eta)mu]
+         -2mu(G_u-mean_mu G_u).                     (RE2)
+```
+
+Here and below fields are evaluated at t_j-theta. In particular this is
+not RK's Markov Q with drift `-u+2nu eta`. Changing the observation to mu
+changes both the drift and the normalized reaction. They are auxiliary
+sampling terms, not forces applied to the fluid.
+
+Let p solve the physical backward diffusion with drift -u, starting from
+`p(0)=mu(0)` at the record endpoint. Put
+
+```text
+kappa=grad log p, h=grad log(mu/p), ell=int mu log(mu/p),
+Csel=Cov_mu(G_u,log(mu/p)), K_v=-int mu(v.n)(kappa.n).
+```
+
+On the torus, strict positivity and smoothness justify integration on
+every closed smooth prefix. For R3 retain entropy/covariance integrability
+and the vanishing spatial cutoff flux; RE1 alone does not establish all
+these relative-entropy limits for arbitrary SmoothL2 data. Under those
+hypotheses the exact identity is
+
+```text
+ell'=-nu mean_mu|h|^2+4nu mean_mu eta.h-2Csel.        (RE3)
+```
+
+The full G_u, not just G_c, occurs in Csel. Normalization retains the
+mean production. Although ell(0)=0 and ell>=0, the selection covariance
+is signed. Starting each reference p from the corresponding actual mu
+creates no new reserve: its kernel score and selection bill still have
+to be paid uniformly before all prefixes.
+
+### Complete the squares without dropping selection or the floor
+
+Set `R=2n tensor n-Id` and
+
+```text
+A=H-(n tensor h)/4-(Rv tensor n)/(2nu),
+hstar=2(2z-5)(v.n)n/[nu(2-z)], d=h-hstar,
+C_v=z|v|^2/(4nu)+z(17-8z)(v.n)^2/[4nu(2-z)],
+D_v=int mu nu[|A|^2+(2-z)|d|^2/16],
+F_v=int mu[2(v.n)(chi.n)+(nu/2)chi.h].
+```
+
+The full flux of n and RE3 give
+
+```text
+mean_mu G_v+ell'/8-K_v+Csel/4=mean_mu C_v-D_v+F_v.  (RE4)
+```
+
+The Gram witness for `C_v<=5|v|^2/(2nu)` has numerator
+
+```text
+4(1-z)(5+2z-2z^2)|v|^2
+ +z(17-8z)[z|v|^2-(v.n)^2],
+```
+
+over `4nu(2-z)`. Also `|hstar|<=6|v|/nu`. Young's inequality absorbs
+half the relative-score square and retains the entire floor cost:
+
+```text
+Dred_v=int mu nu[|A|^2+(2-z)|d|^2/32],
+F_v<=int mu nu(2-z)|d|^2/32
+        +mean_mu|v|^2/(2nu)+(29nu/2)mean_mu|chi|^2.
+```
+
+Since `mean_mu|chi|^2<=epsilon I(r)/(4M)` and M>=B/2 on all J_j,
+RE1 pays the floor on the disjoint short intervals:
+
+```text
+sum_short (29nu/2)int mean_mu|chi|^2
+ <=29epsilon F_r/(4B).                              (RE5)
+```
+
+After integrating RE4 and retaining the nonpositive terminal entropy,
+
+```text
+int_(J_j) mean_mu G_c
+ <=int_0^|J_j| [3mean_mu|c_j|^2/nu+K_c-Csel/4-Dred_c]
+     +the paid floor cost.                         (RE6)
+```
+
+Every field, covariance and kernel here belongs to the same actual
+history. No independent orientation or path coupling is substituted.
+
+### Global curl is visible, but this lower bound gains no critical power
+
+The curl contraction of these new squares is
+
+```text
+v.curlmat H=v.curlmat A+(n cross v).d/4.
+```
+
+Consequently ER9's weighted Cauchy deduction now uses
+
+```text
+Bred=(M/nu)int[2|v|^2+2|n cross v|^2/(2-z)],
+Dred_v>=Gamma_v^2/Bred, Gamma_v=int curl v.omega.     (RE7)
+```
+
+There is no reciprocal unknown density: rho^2/mu=M exactly. For the
+actual c_j, `||c_j||2^2<=4E`. At ER5's original high indices,
+`Gamma_c>=Z/2`; since epsilon<=B/2<=Z, M<=2Z. Therefore
+
+```text
+Dred_c>=nu Z^2/[64E(Z+epsilon)]>=nu Z/(128E).         (RE8)
+```
+
+This pays the observation denominator, not the complete record growth.
+The integral of the last guaranteed lower quantity over all disjoint
+intervals is at most 1/256 by original energy. That particular lower
+bound therefore supplies no fixed positive cost per doubling. This is
+not an upper bound on the actual Dred_c, which may be larger. R3 NS
+scaling preserves the floor account and prices; no missing power gain
+has appeared merely from observing all of the enstrophy.
+
+A sufficient still-open bound is one original allowance for the sum of
+RE6's joint speed/kernel/selection-minus-square bills. Indeed,
+
+```text
+int_(J_j) mean_mu G_c
+ =log[(Z_j+epsilon)/(Z_j/2+epsilon)]/2-int_(J_j)g_b/M
+ >=log(3/2)/2-k_j.                                  (RE9)
+```
+
+RE4--RE9 would then count all short records, ER2 counts long records,
+and the existing order-one consumers give continuation. No such joint
+allowance is proved here. The physical source, canonical pressure and
+all generated parents in c_j remain uncontrolled through this bill.
+
+### An actual growing flow rejects a favorable selection sign
+
+Reuse the full coupled datum from the Green-history calculation, on the
+2pi torus with normalized measure:
+
+```text
+U=(cos y+cos z,0,cos x+sin x cos y), u0=A U,
+p0=A^2(sin x-2cos x cos y/3)sin z,
+||u0||2^2=7A^2/4, Z(0)=2A^2, D(0)=5A^2/2,
+g_u(0)=A^3/4, Z'(0)=A^3/2-5nu A^2.
+```
+
+The datum is solenoidal and the displayed pressure solves its complete
+Poisson equation. Local NS supplies the actual generated history. Take
+r=1, epsilon=A^2, and let p start from the actual mu at an endpoint.
+For any such endpoint the exact initial reverse-age derivative is
+
+```text
+Csel'(0)=-2[Var_mu(G_u)+nu Cov_mu(G_u,Delta mu/mu)].  (RE10)
+```
+
+At physical time zero put
+
+```text
+W=curl U, F=|W|^2, Q=W.(DU)W/(F+1),
+R0=|DW|^2/(F+1), L=Delta F/(F+1), mu=(F+1)/3.
+```
+
+Then G_u=AQ-nu R0 and the bracket in RE10 is
+
+```text
+A^2 V+A nu K1+nu^2 K0,
+V=Var_mu Q>0,
+K1=Cov_mu(Q,L)-2Cov_mu(Q,R0),
+K0=Var_mu R0-Cov_mu(R0,L).
+```
+
+All constants refer to the fixed smooth shape. Here mean_mu Q=1/12,
+whereas Q(0)=0, so the variance is strictly positive. The checker also
+supplies a conservative explicit threshold. Complete Fourier coefficient
+bounds give `|W|^2<=11`, `|DU|^2<=7`, `|DW|^2<=9`, `|Delta W|^2<=21`,
+and each coordinate derivative of W and DU has squared norm at most5.
+Thus `|Q|<=30`, `|R0|<=9`, `|L|<=58`, `|partial_i Q|<=825<1000`,
+`|K1|<=2280`, and `|K0|<=603`.
+On the cube of radius 1/72000, `|Q|<=1/24` and mu>=1/3. Using pi<4,
+
+```text
+V>=v0=1/[110592*72000^3],
+A/nu>=10000/v0  => Csel'(0)<=-A^2 v0<0.              (RE11)
+```
+
+This is an extremely conservative sufficient threshold, not a sharp
+amplitude prediction. It also ensures actual enstrophy growth. By smooth
+continuity, the sign persists at sufficiently small positive physical
+endpoints and on their short reverse intervals. Thus the term -Csel/4
+in RE6 can add a positive bill. It cannot be dropped with a favorable
+sign on every actual segment.
+
+This prepared finite burst is not an arbitrarily high original-data
+record, a failed full-datum reserve or a singularity. It does not decide
+RE9's complete-history allowance. It identifies the exact selection
+history that a physically matched receiver must retain.
+
+For a force, the full receiver reaction contains the extra
+`omega.curl(force)/f` and the record balance retains its work. Averaged
+operators retain their actual vorticity defect as well. RE1 and the
+spatial squares alone do not distinguish unforced dynamics. An eventual
+joint allowance must use the exact physical evolution; no forced or
+averaged-model regularity conclusion follows here.
+
+The checker covers the drift/reaction factors, full square completion,
+floor costs, curl weights, passive-floor scaling/free heat price, actual
+canonical pressure and norms, and the conservative covariance constants.
+PDE identification, entropy limits, moment/Fisher integration and the
+positive-time transfer remain analytic. Original Gres, dynamic PGA17 and
+arbitrary-data global regularity remain open on both domains.
+
+```sh
+python3 -O lean/navier-stokes/labs/reactive_enstrophy_receiver.py
+```
