@@ -121058,3 +121058,226 @@ the original-data BKM bound. All arbitrary-data claims remain open.
 ```sh
 python3 -O lean/navier-stokes/labs/threshold_cauchy_renewal.py
 ```
+
+
+## One-component noise, physical averaging and the covariance bill
+
+[`one_component_noise_transfer.py`](one_component_noise_transfer.py) checks
+exact mode, Gaussian and pressure identities for transferring a stochastic
+regularization mechanism to the existing deterministic NS continuation
+route. The stochastic identities, local-generator argument and PDE
+consequences below are analytic, not new Lean certification. The
+arbitrary-data physical history payment remains open.
+
+[Brandt--Kukavica, version 1](https://arxiv.org/html/2611.02557v1)
+study periodic NS with added one-component multiplicative Ito velocity
+noise and a related projected quintic damping. Their linear-noise
+high-probability global result requires the initial unforced part to
+vanish; their nonlinear-noise result allows arbitrary H1 data. Their
+Remark 6.13 explicitly distinguishes the continuation criterion from
+moment bounds. These are results about modified equations. Their
+regularization mechanism is not assumed to be a property of ordinary
+viscosity or of its auxiliary Brownian representation.
+
+### NT1. An actual shear separates probability from expectation
+
+Use normalized volume on the period2pi torus, nu,A>0, and set
+
+```text
+f=sin(x)e3, Kq=P_sol(q3 e3), Kf=f,
+u=A exp(-nu t)f, p=0.
+```
+
+This is an actual global smooth unforced deterministic NS solution.
+For a real Brownian motion and beta>0 put
+
+```text
+M_t=exp(beta W_t-beta^2 t/2), U_beta=M_t u.
+```
+
+Then U_beta is an exact global solution of the externally noisy equation
+`dU=[nu Delta U-P_sol div(U tensor U)]dt+beta K U dW`: its nonlinear
+self-interaction is zero. For THIS shear its mean is exactly u. Let
+`I_beta=int_0^infinity mean|U_beta,3|^6 dt`. Brownian scaling gives
+
+```text
+I_beta law=(5A^6/(16beta^2))
+   int_0^infinity exp(6B_s-(3+6nu/beta^2)s)ds.
+```
+
+The integral with coefficient3 is finite almost surely, by B_s/s->0.
+It dominates the displayed integral in this coupling, so I_beta tends
+to zero in probability as beta tends to infinity. Nevertheless,
+
+```text
+E mean|U_beta,3(t)|^6=(5A^6/16)exp((15beta^2-6nu)t),
+E I_beta=infinity whenever 15beta^2>=6nu.
+```
+
+Every I_beta is finite almost surely. Thus high-probability smallness of
+a space-time norm supplies no uniform moment bound of that norm. This
+does not contradict the cited probabilistic theorem. On every finite H,
+
+```text
+int_0^H E||curl U_beta||infinity dt
+ =A(1-exp(-nu H))/nu,
+```
+
+independently of beta. The deterministic mean retains its original
+amplitude over an initial layer of length O(beta^(-2)). It does not
+inherit the typical radial contraction.
+
+For a fixed finite horizon the displayed sixth moment is finite and can
+grow exponentially in beta^2 H. The infinite-horizon example does not
+refute the target's permitted full-datum, prescribed-horizon allowance.
+
+Ordinary viscosity also does not provide the quintic damping debit
+`int mean|u3|^6<=E0/(2alpha)` with a fixed alpha>0: for this actual u,
+E0=A^2/2 and the left side is 5A^6/(96nu). Their ratio is
+`5alpha A^4/(24nu)`, unbounded with A. An allowance depending on the full
+initial datum is still possible and is not refuted.
+
+### NT2. Phase averaging and radial noise have different costs
+
+The actual stochastic-viscosity formula for this shear is
+`u(t,x)=E[A sin(x+sqrt(2nu)W_t)e3]`. Its complex mode coefficient is a
+random phase `Z_t=exp(i sqrt(2nu)W_t)Z0`, with constant pathwise modulus.
+In real two-channel coordinates, the Hessian of log|z| contracts to -1
+along z and +1 along its orthogonal rotation. The Ito phase drift
+cancels the latter correction. Heat decay arises on averaging the
+phase, rather than from a tunable negative radial logarithmic drift.
+
+The missing mean mass in radial contraction can be calculated exactly.
+For fixed T>0 define `A_beta={M_T>exp(-beta^2 T/4)}` and let Phi be the
+standard normal distribution function. Gaussian square completion gives
+
+```text
+P(A_beta)=1-Phi(beta sqrt(T)/4) ->0,
+E[M_T 1_A_beta]=Phi(3beta sqrt(T)/4) ->1,
+E M_T=1, E[M_T log M_T]=beta^2 T/2.
+```
+
+The last line is also the relative entropy of M_T dP with respect to dP.
+Radial reweighting therefore has an explicit cost. Typical-path decay
+cannot be substituted for the expectation required by the deterministic
+stochastic-Cauchy continuation consumer. No uniform integrability in
+this large-beta family follows from the probability statement.
+
+### NT3. Mean-preserving radial augmentation cannot pay the consumer
+
+Let Z be the full joint seeded Cauchy vector of an actual smooth NS
+prefix, at a fixed endpoint. It is integrable on such a prefix. Let M>=0
+be an auxiliary scalar with `E[M|Z]=1`; independence and E M=1 suffice.
+Conditional expectation and convexity give
+
+```text
+E[M Z]=E Z,
+E|M Z|=E|Z|,
+E(|M Z|-B)_+>=E(|Z|-B)_+, for every B>=0.
+```
+
+The first identity preserves the reconstructed physical vorticity. The
+second preserves exactly the expected norm entering a Cauchy sufficient
+bound. For the last, condition on Z and apply Jensen to the convex
+function `m -> (m|Z|-B)_+`. For example, M equal to1/2 or3/2 with equal
+probabilities, |Z|=r and B=5r/4 give original excess0 but augmented
+expected excess r/8. This finite example illustrates the inequality;
+the conditional proof applies to arbitrary integrable Z.
+
+The obstruction holds on both R3 and T3, for every supplied actual
+prefix and every originally chosen full-datum threshold. It is stronger
+than an initial-maximum burst test. Multiplying the auxiliary vector
+does not multiply the actual volume-preserving physical Jacobian.
+This result does not exclude direction-correlated control. If the
+conditional-mean condition is abandoned, the physical mean changes by
+`E[(M-1)Z]` unless a separate reconstruction identity cancels it; that
+defect and the change-of-measure cost must be retained.
+
+### NT4. A global physical reference exposes the mean equation defect
+
+Write X=x+z,Y=y+z and
+
+```text
+W=(-cos X-sqrt2 sin Y, sqrt2 sin X-cos Y, cos X+cos Y),
+curl W=sqrt2 W, Delta W=-2W,
+u=A exp(-2nu t)W,
+p=-(|u|^2-4A^2 exp(-4nu t))/2.
+```
+
+The velocity and zero-mean pressure solve the full deterministic
+unforced NS equation globally. For the added-noise model let bar u be
+its ensemble mean, wherever the common smooth ensemble, moments and
+differentiation are justified. With the complete joint covariance C,
+
+```text
+C=E[(U-bar u) tensor (U-bar u)],
+bar u_t=nu Delta bar u+N(bar u)-P_sol div C,
+N(q)=-P_sol div(q tensor q).
+```
+
+Stopping a solution inserts the stopping indicators in its mean
+equation; they cannot be omitted. The initial jets below can be
+justified by smooth localization around the deterministic initial field.
+They do not assume a common global stochastic lifespan.
+
+For initial datum AW and noise beta K U, the exact accessible field is
+
+```text
+V=K W=(-cos X,-cos Y,cos X+cos Y)/2,
+C(0)=0, Cprime(0)=beta^2 A^2 V tensor V.
+```
+
+All canonical pressure outputs of V are retained:
+
+```text
+p_V=cos(x-y)/8-cos(x+y+2z)/24,
+N(V)=(-1,-1,1)sin(x+y+2z)/6,
+curl N(V)=(1,-1,0)cos(x+y+2z)/2.
+```
+
+Consequently the localized initial mean-generator calculation gives
+`bar u_tt(0)-u_tt(0)=beta^2 A^2 N(V)`. Its nonzero curl is a new mode,
+not a removable pressure gradient. The two means agree initially and
+at their first derivative, which is insufficient for identifying their
+later equations. This fixture uses local stochastic dynamics only; it
+does not invoke the linear-noise global theorem for this Beltrami datum.
+
+### NT5. Required repair and remaining physical estimate
+
+A common feedback `+P_sol div C` in every auxiliary velocity equation
+would cancel the covariance force in the mean, if the auxiliary system
+exists with the needed moments. Its expected energy work is
+`-int grad(bar u):C`, with no automatic sign. That feedback is part of
+a proposed auxiliary representation, not an additional force allowed
+in the deterministic target equation. Existence, its full moment and
+feedback payment, and its continuation consequence remain to be proved.
+
+The sign issue has an exact smooth initial-data fixture, rather than
+only a matrix model. Set Z=N(V) from NT4 and `u0=W+eps Z`. Then
+
+```text
+K u0=V+(eps/3)Z,
+mean|u0|^2=4+eps^2/24,
+mean|K u0|^2=1/2+eps^2/216,
+mean u0.N(K u0)=eps/72.
+```
+
+The proposed feedback's initial mean energy-work rate is therefore
+`-beta^2 eps/72`. Opposite eps have identical full initial energy and
+quadratic noise injection, but opposite work rates. Pressure drops
+from this spatial pairing only by physical incompressibility; it is
+not removed from the pointwise force. This is an initial localized
+ensemble-generator test, not a completed renewed deterministic history
+or a refutation of an allowance using the full initial datum.
+
+The exact tests rule out a free transfer of radial high-probability
+regularization to a deterministic expected-history bound. They do not
+refute the modified-equation results, the identified Constantin--Iyer
+representation, a full-datum reserve or unforced regularity. A surviving
+control bridge must retain the covariance force or its correcting work,
+justify the expectation including its rare tails, and supply the actual
+critical gain. No such arbitrary-data payment is established here.
+
+```sh
+python3 lean/navier-stokes/labs/one_component_noise_transfer.py
+```
