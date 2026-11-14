@@ -3888,22 +3888,42 @@ minimum interaction, arbitrary generated-prior preservation, connected
 bad-region interfaces and the full-Haar signed reserve remain open.
 
 [WilsonWindingHaarIncrement.lean](WilsonWindingHaarIncrement.lean)
-controls the complete source under arbitrary root group rotations, including
-the antipode. At a theta-regular retained field and root u=1 outside S,
-the unchanged sigma gives
-`sigma*abs(E_T(rootedSection(V,u))-E_T(referenceLift(V)))
-<= sum_S psi(u_i)/524352+(centerGap/8)*theta^2*card(S)`.
-Constants precede volume, reference index and independent source/root sets.
-The exact primitive Wilson conditional cost C, at s>=4*beta>=0, retains
-all field-dependent original-width kernel normalizers. Its sourced cost
-is at least `(7/8)*C-beta*(centerGap/8)*theta^2*card(S)`.
-At theta=p/sqrt(beta) the debit is `(centerGap/8)*p^2*card(S)`.
-The normalized full-Haar patch bound retains the original Z_1 and
-`Z_7/8=integral exp(-(7/8)*C)`; their ratio is still an obligation. Whole-cost tempering also charges the
-retained background action and cannot by itself yield local entropy;
-tempering C does not change the implementing kernel width. The retained
-source baseline is explicit. Generated-prior coercivity, nonreference
-exteriors and connected differentiated bad activities are not inferred.
+proves complete-source first/second responses at arbitrary group backgrounds
+and full-group increments, including antipodes. Supported response sums
+are uniform in volume and the independent source/root sets. The exact
+source baseline is retained.
+
+[WilsonWindingRegionalPayment.lean](WilsonWindingRegionalPayment.lean)
+uses the sharper unchanged-rate calibration `sigma*B2 <= 10^-9`. The
+complete source costs at most one quarter of the actual local Wilson
+witness cost. For retained chords<=q/sqrt(beta), beta>0, alpha in[4,8],
+q>=0 and p>0, the actual full-Haar conditional with root exterior one obeys
+
+```
+E[exp(sigma*beta*(E_T(U)-E_T(referenceLift V))) * badMask_p(B)]
+ <= exp(2*beta*retainedAction + H*card(S)
+        + q^2*card(S)/(2*10^9) - p^2*card(B)/16),
+H = 8*log(4*514*25231360) <= 208.
+```
+
+The constructed roots of the six plaquettes of B have cardinality at most
+24*card(B). At every flat retained holonomy, p>=400 gives an unshifted
+complete-source marked bad insertion <=exp(-p^2*card(B)/32). Constants
+precede coupling, volume, reference index and selected sets. The reference
+index is not integration depth. The same Haar-integration lemma is used
+by the older physical-source theorem in WilsonRegionalLocalCost, whose
+statement is unchanged.
+
+A general physically regular completed background retains its selected
+root-potential debit and exact local/reference partition ratio. It needs
+regularity of the entire fine background, not merely boundary data.
+Another comparison tempers only the positive interior/kernel cost and
+preserves the full boundary action; its reference value is zero for every
+retained field. Its partition ratio remains to be bounded. The nonflat
+retained debit, matched completed-reference normalization, local-halo source
+tails, generated-prior preservation, connected activities and their four
+cutoff/interface responses remain obligations. These primitive estimates
+do not prove the full signed reserve.
 
 [WilsonGeneratedSourceEntry.lean](WilsonGeneratedSourceEntry.lean) pays
 source entry under the FULL first generated marginal of the actual Wilson
