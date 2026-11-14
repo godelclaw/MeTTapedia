@@ -1336,6 +1336,16 @@ fixed internal gauge reduction. Its minimum value is retained. Actual
 generated-law minima, collar/source normalization and physical center
 cutoff margins remain separate.
 
+The [generated-peak theorem](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonGeneratedPeak.lean)
+proves a full-Haar normalizer lower bound for arbitrary positive generated
+priors. For the actual joint weight it requires path alignment only at
+the regional maximum on factors touching the selected roots. A supplied
+global sourced upper cap then gives a volume- and history-independent
+entropy constant per selected root, retaining the exact shift between
+group-cost minima and both normalization integrals. Locating that aligned
+maximum, proving the sourced cap, and paying the actual collar/minimum
+comparison and signed reserve remain open.
+
 ## Status discipline
 
 - “Proved” means a theorem about the stated object was checked in the relevant

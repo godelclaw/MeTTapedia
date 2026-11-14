@@ -4082,6 +4082,23 @@ value remains explicit. This does not locate arbitrary generated-law or
 frozen-exterior minima, prove a half-cutoff physical curvature margin, or
 pay the integrated collar/source ratio and signed reserve.
 
+[WilsonGeneratedPeak.lean](WilsonGeneratedPeak.lean) proves a full-Haar
+normalizer bound for actual generated priors by reflection and
+Cauchy--Schwarz: at a regional maximum, `P(u)>=P(w)*exp(-2*s*D(u,w))`
+and `Z>=P(w)*laplace(2*s)^card(S)`, where
+`D(u,w)=sum_i potential(u_i*w_i^-1)`, with arbitrary positive incoming
+history and exterior. The actual joint weight with the next normalized
+kernel obeys the analogous lower bound at `B(s)=2^94*(s+1)`, provided its
+maximum has path alignment at most `1/16` only on factors touching `S`.
+Remote fields remain unrestricted. In the fixed coupling window,
+`B(s)<=2^98*beta`. A supplied global sourced cap at `kappa*beta`,
+`0<kappa<=1`, then gives centered log entropy
+`8*log(2^98/kappa)*card(S)`, retaining both group-cost minima and both
+Haar normalizers. Every finite original Wilson prefix is instantiated.
+The generated-law aligned maximum, sourced cap, actual collar averaging,
+retained minimum-shift comparison, current/completed-reference partition
+quotient and signed reserve remain unproved.
+
 [WilsonWindingLocality.lean](WilsonWindingLocality.lean) needs physical
 plaquette regularity only in a halo of the changed roots. The complete
 source force is bounded by
