@@ -1,0 +1,127 @@
+"""Parabolic eigenframe cancellation, viscous price, and coverage audit.
+
+General PDE, integration, spectral inequalities and stochastic/physical
+interpretations remain analytic. Exact algebra and actual canonical NS
+jets check the identities and constants; no global history bank is proved.
+"""
+import hashlib
+import json
+from pathlib import Path
+import sympy as s
+from moving_strain_frame import seed, f, Q, velocity_time_jets
+from solenoidal_geometric_cost import harmonic
+
+
+def need(ok, label):
+    if not bool(ok):
+        raise ArithmeticError(label)
+
+
+def zero(expr, label):
+    need(s.expand(expr) == 0, label)
+
+
+def norm2(v):
+    return sum(q*q for q in v)
+
+
+def main():
+    # A block symmetric perturbation T=[[B,v],[v^T,a]].
+    a, b, d, z1, z2, v1, v2, aa = s.symbols('a b d z1 z2 v1 v2 aa', real=True)
+    B = s.Matrix([[a, b], [b, d]])
+    z, v = s.Matrix([z1, z2]), s.Matrix([v1, v2])
+    residual = norm2(B)*norm2(z)-norm2(B*z)
+    zero(residual-((a*z2-b*z1)**2+(b*z2-d*z1)**2),
+         'the tangential block operator estimate is an exact Cauchy square')
+    zero(2*(norm2(B)+aa*aa)*norm2(z)-norm2((B-aa*s.eye(2))*z)
+         -(norm2((B+aa*s.eye(2))*z)+2*residual),
+         'the shifted block bound retains its complete nonnegative remainder')
+    E = norm2(B)+aa*aa+2*norm2(v)
+    zero(E*E/4-2*(norm2(B)+aa*aa)*norm2(v)
+         -(norm2(B)+aa*aa-2*norm2(v))**2/4,
+         'the full symmetric perturbation gives the sharp enough curvature constant')
+    # These identities give |grad e|^2<=|grad S|^2/(2gap^2) and
+    # |Gcurv|<=nu|grad S|^2/gap^2 by the transverse spectral resolvent.
+    c, x, y, ell, ang = s.symbols('c x y ell ang', positive=True)
+    raw = -c*(x*x+y*y)+2*x*y+2*ell*ang*x+4*ell*ang*y
+    bound = -c*x*x/4+(2/c+1-c)*y*y+(4/c+4)*ell*ell*ang*ang
+    squares = ((s.sqrt(c/2)*x-s.sqrt(2/c)*y)**2
+               +(s.sqrt(c)*x/2-2*ell*ang/s.sqrt(c))**2
+               +(y-2*ell*ang)**2)
+    need(s.simplify(bound-raw-squares) == 0,
+         'the normalized-angle diffusion bound keeps all three Young remainders')
+    c0, beta = s.Rational(63, 64), s.Integer(3)
+    coefficient = s.simplify(((2/c0+1-c0)/4+s.Rational(1, 2))/beta**2
+                            +(4/c0+4)*(1-c0*c0))
+    need(0 < coefficient < s.Rational(3, 8),
+         'all viscous frame charges use strictly less than three eighths of nuD/Z on this sector')
+
+    # The exact incompressible Fourier identity, not independent S and omega.
+    k = s.Matrix(s.symbols('k0:3', real=True))
+    h = s.Matrix(s.symbols('h0:3', real=True))
+    S = (h*k.T+k*h.T)/2
+    zero(norm2(k)*norm2(S)-norm2(k)*norm2(k.cross(h))/2
+         -norm2(k)*(k.dot(h))**2,
+         'divergence-free modes give integral |grad S|^2=D/2')
+    l1, l2, l3 = s.symbols('l1 l2 l3', real=True)
+    zero(2*(l1*l1+l2*l2+l3*l3)-(l1-l2)**2
+         -((l1+l2)**2+2*l3*l3),
+         'gap^2<=2|S|^2: large-gap coverage has a finite enstrophy mass')
+    ordered_gap, lower_gap = s.symbols('ordered_gap lower_gap', positive=True)
+    ordered = [(2*ordered_gap+lower_gap)/3, (lower_gap-ordered_gap)/3,
+               -(ordered_gap+2*lower_gap)/3]
+    zero(s.Rational(3, 2)*sum(q*q for q in ordered)-ordered_gap**2
+         -lower_gap*(ordered_gap+lower_gap), 'trace-free ordering sharpens top-gap coverage')
+    coverage = s.Rational(3, 4)/beta**2
+    need(coverage == s.Rational(1, 12), 'at least eleven twelfths lies outside this paid sector')
+
+    # Reuse the preceding complete actual NS datum; no new manufactured flow.
+    u = seed()
+    # Reduce only the original solid rotation: the nonempty paid patch now
+    # has gap 4 and vorticity 1, retaining all generated sources.
+    u[0] = f.add(u[0], f.scale(Q(1)/2, harmonic((0, 1, 0))))
+    u[1] = f.add(u[1], f.scale(-Q(1)/2, harmonic((1, 0, 0))))
+    jets, pressures = velocity_time_jets(u, Q(1), 1)
+    value = lambda q: s.Rational(f.evaluate(q))
+    mat = lambda rows: s.Matrix([[value(q) for q in row] for row in rows])
+    B0 = mat(f.jac(u)); S0=(B0+B0.T)/2; O=(B0-B0.T)/2
+    B1=mat(f.jac(jets[1])); S1=(B1+B1.T)/2
+    LB=mat(f.jac([f.lap(q) for q in u])); LS=(LB+LB.T)/2
+    P=mat(f.hess(pressures[0])); e=s.Matrix([0, 0, 1]); Pi=s.eye(3)-e*e.T
+    for j in range(3):
+        T=mat([[f.diff(q, j) for q in row] for row in f.jac(u)])
+        need((T+T.T)/2 == s.zeros(3), 'the full initial spatial strain gradient vanishes at the receiver')
+    w=s.Matrix([value(q) for q in f.curl(u)])
+    wdot=s.Matrix([value(q) for q in f.curl(jets[1])])
+    need(S0 == s.diag(-1,-2,3) and w == e and wdot == s.Matrix([0,-6,2]),
+         'a nonempty strongly aligned large-gap patch has actual positive-viscosity amplification')
+    resolvent=s.diag(s.Rational(1, 4),s.Rational(1, 5),0)
+    edot=resolvent*Pi*S1*e
+    deltae=resolvent*Pi*LS*e
+    parabolic=resolvent*Pi*(-O*O-P)*e
+    need(edot == s.Matrix([-s.Rational(21, 20),0,0])
+         and deltae == s.Matrix([-s.Rational(3, 4),0,0])
+         and parabolic == s.Matrix([-s.Rational(3, 10),0,0]),
+         'actual pressure and viscosity separate in the parabolic frame equation')
+    need(edot-deltae == parabolic,
+         'the apparent viscous rotation cancels in Dt e-nuDelta e on the actual NS datum')
+
+    print(json.dumps({
+        'source_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        'parabolic_frame':'Pperp L0 e=(lambda Id-S)^(-1)_perp[-Pperp(O^2+Hessp)e-2nu sum_j Pperp(partial_jS-partial_jlambda Id)partial_je]',
+        'gradient_bounds':'|grad e|^2<=|grad S|^2/(2gap^2); |Gcurv|<=nu|grad S|^2/gap^2',
+        'actual_material_e_rate':str(edot), 'actual_frame_Laplacian':str(deltae),
+        'actual_parabolic_e_rate':str(parabolic),
+        'sector':'xi.e>=63/64, gap>=3|omega|, on the chosen eigenbranch',
+        'viscous_share':str(coefficient), 'viscous_share_cap':'3/8 of nuD/Z',
+        'coverage_cap':str(coverage), 'complement_enstrophy_mass':'at least11/12',
+        'normalization':'the full normalized-angle identity retains 2Cov_mu(alpha-nu|gradomega|^2/|omega|^2,theta)',
+        'unpaid':'signed canonical-pressure/vorticity source, normalization covariance, complement, eigenbranch/patch compatibility and spatial coherence gain',
+        'scope':'a relative viscous charge bound, not a finite original-data bank or control of the full record bill; the high-gap sector cannot cover the fluid',
+        'analytic_not_checked':'general spectral/PDE argument, integration and zero-vorticity regularization, coverage, local eigenbranch and original threshold quantifiers',
+        'new_Lean_or_arbitrary_data_payment':False,
+    },indent=2,sort_keys=True),flush=True)
+
+
+if __name__ == '__main__':
+    main()

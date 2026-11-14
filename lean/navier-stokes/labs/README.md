@@ -116416,3 +116416,172 @@ self-review, not newly Lean-certified or independently reviewed.
 ```sh
 python3 -O lean/navier-stokes/labs/moving_strain_frame.py
 ```
+
+
+## Parabolic strain frames pay a viscous part but leave most vorticity uncovered
+
+[`parabolic_strain_frame.py`](parabolic_strain_frame.py) refines MS2 by
+using the full parabolic equation of the spatial strain eigenvector.
+The isolated nu Delta S rotation disappears. A specified aligned sector
+admits a viscous charge below3/8 of normalized enstrophy dissipation.
+However, that sector contains at most1/12 of the enstrophy. This is a
+partial physical estimate and a coverage obstruction, not a global reserve.
+
+The full strain equation is classical; see [Miller](https://arxiv.org/abs/1710.05569).
+No new general spectral calculus or novelty priority is claimed. The
+calculation retains canonical pressure, normalization and the complement.
+All PDE and integration arguments here are analytic self-review, not Lean.
+
+### Keep the parabolic eigenvector equation
+
+Write L0=partial_t+u.grad-nu Delta, S=sym grad u, O=skew grad u,
+P=Hess p. On a smooth unit branch e of the simple maximum eigenvalue
+lambda, let g=lambda-lambda2>0, Pi=Id-e tensor e, and
+`K=(lambda Id-S)^(-1)` on e-perp. Differentiating S e=lambda e gives
+
+```text
+Pi L0 e=G_p+G_v,
+G_p=-K Pi(O^2+P)e,
+G_v=-2nu K sum_j Pi(partial_jS-partial_jlambda Id)partial_j e,
+e.L0e=nu|grad e|^2.                                  (PF1)
+```
+
+There is no isolated Delta S in PF1. Treating viscosity as part of the
+parabolic evolution preserves this cancellation; taking the absolute
+square of the sampled material rotation in MS3 need not preserve it.
+The projected pressure and vorticity-rotation source G_p remains signed.
+
+For a symmetric perturbation T, write its blocks relative to e as
+`[[B,v],[v^T,a]]`. Then `|T|^2=|B|^2+a^2+2|v|^2`,
+`partial e=K v`, and
+
+```text
+|partial e|^2<=|T|^2/(2g^2),
+|(B-a Id)K v|<=|T|^2/(2g).
+```
+
+The latter follows from `||B-a Id||op<=sqrt(2)sqrt(|B|^2+a^2)` and
+`2|v|^2(|B|^2+a^2)<=(|B|^2+a^2+2|v|^2)^2/4`.
+Consequently
+
+```text
+|grad e|^2<=|grad S|^2/(2g^2),
+|G_v|<=nu|grad S|^2/g^2.                             (PF2)
+```
+
+### Normalization retains a covariance
+
+For the full periodic fluid set r=|omega|, Z=int r^2, mu=r^2/Z,
+xi=omega/r, c=xi.e, theta=1-c, alpha=xi.Sxi and
+`G=alpha-nu|grad omega|^2/r^2`. For a given smooth unit reference e,
+put A=int mu theta and F_e=Pi L0e. The exact identity is
+
+```text
+A'=mean_mu[-e.P_(xi-perp)Sxi-xi.F_e+nu Q]
+                         +2Cov_mu(G,theta),
+Q=-c(|grad xi|^2+|grad e|^2)+2grad xi:grad e
+       +2sum_j (partial_j log r)e.partial_jxi
+       +4sum_j (partial_j log r)xi.partial_je.        (PF3)
+```
+
+One can first derive PF3 where r>0. On a smooth periodic prefix its
+integrated extension follows by regularizing the degree-two integrand
+`r^2-r omega.e`, whose first derivative is Lipschitz; the weighted gradient
+terms are dominated by the physical gradient energy. Zero vorticity
+creates no unweighted direction assumption. This is an analytic argument.
+A whole-space cutoff adapter is not asserted here.
+
+On a region where e is the actual top eigenvector, F_e=G_p+G_v and
+`-e.P_(xi-perp)Sxi<=-c g(1-c^2)`. Three retained Young squares give,
+for c>0,
+
+```text
+Q<=-(c/4)|grad xi|^2
+    +(2/c+1-c)|grad e|^2
+    +(4/c+4)(1-c^2)|grad log r|^2.                   (PF4)
+```
+
+PF3 keeps the signed pressure source, the normalization covariance and
+the complementary region. None has been paid by deriving PF4.
+
+### A genuine partial viscous payment
+
+Let E be any measurable part of the chosen eigenbranch with
+
+```text
+c>=c0=63/64, g>=beta r, beta=3.
+```
+
+The positive viscous charges on E are
+
+```text
+V_E=int_E mu[|G_v|+nu(2/c+1-c)|grad e|^2
+                   +nu(4/c+4)(1-c^2)|grad log r|^2].
+```
+
+Solenoidality gives `int|grad S|^2=D/2`, where D=int|grad omega|^2.
+Combining PF2, |grad r|<=|grad omega|, and the actual density mu gives
+
+```text
+V_E <= Cstar nu D/Z,
+Cstar=[(2/c0+1-c0)/4+1/2]/beta^2
+                      +(4/c0+4)(1-c0^2)
+     =210437/580608<3/8.                             (PF5)
+```
+
+This is a relative charge bound against existing viscous dissipation,
+not a finite original-data bank for int D/Z. It does not bound the
+complete signed record bill. Splitting PF3's integrands after obtaining
+the global identity introduces no selector derivatives; all complement
+terms remain. Existence and compatible joining of the reference branches
+are still required. No frame change resets A or spent resources.
+
+### The paid sector cannot cover the fluid
+
+For ordered trace-free strain eigenvalues write their two gaps as g,d>=0.
+Their squares satisfy
+
+```text
+(3/2)|S|^2-g^2=d(g+d)>=0.
+```
+
+Since `int|S|^2=Z/2`, the SAME strong-gap sector necessarily obeys
+
+```text
+int_E mu <=3/(4beta^2)=1/12.                        (PF6)
+```
+
+At least11/12 of the enstrophy lies outside it, at every nonzero time.
+This is an enstrophy-mass fraction, not a fraction of positive stretching
+or dangerous histories. The original MS4 datum itself lies outside E at
+its amplifying receiver: g=4, |omega|=2 at viscosity1. Thus the complement
+is not automatically pointwise harmless; its integrated bill still needs
+a separate estimate. Changing labels or adding patches with the same intrinsic condition
+cannot remove this obstruction. PF5 therefore cannot be promoted to a
+complete payment by assuming that every dangerous region belongs to E.
+
+The sector is locally nonempty in actual unforced flow. Reuse the unit
+MS4 datum, replacing its solid rotation by half its value: add
+`(sin y/2,-sin x/2,0)`. At the origin S=diag(-1,-2,3), omega=e3,
+partial_t omega=(0,-6,2), c=1 and g=4>3r. These strict conditions persist
+on a nonempty nearby space-time region. Full canonical pressure gives
+
+```text
+D_t e=(-21/20,0,0), Delta e=(-3/4,0,0),
+L0e=(-3/10,0,0)=G_p, G_v=0 there initially.          (PF7)
+```
+
+Thus the apparent viscous rotation cancels exactly on an actual
+positive-viscosity, amplifying datum. The test retains every generated
+source and pressure; it is not an invariant finite-mode model.
+
+The principal unpaid terms are G_p, the covariance in PF3, branch
+compatibility, spatial coherence at the required scales, and the dominant
+complement in PF6. Original Gres, PGA17, ER7 and RE6 remain open. PF1 is a
+useful correction to the measuring method; PF6 rules out assuming this paid
+sector covers the fluid; a complete mechanism still needs the complement. No new continuation
+consumer, arbitrary-data estimate or critical power gain is claimed.
+
+```sh
+python3 -O lean/navier-stokes/labs/parabolic_strain_frame.py
+```
