@@ -120010,3 +120010,220 @@ power gain or arbitrary-data history estimate by itself.
 ```sh
 python3 -O lean/navier-stokes/labs/resonant_history_reconstruction.py
 ```
+
+## A fixed closed vortex line can acquire a new global record
+
+[`closed_vortex_line_history.py`](closed_vortex_line_history.py) tests a
+geometric price that observes only the embedded shape or total length
+of a vortex line. An actual unforced periodic NS history keeps one
+closed line straight and its total length constant while amplifying
+vorticity beyond the entire original maximum. The material arclength
+density changes. The same history has a finite original-data payment.
+The continuum existence, record interval and payment arguments are
+analytic self-review, not new Lean certification or independent review.
+
+The physical class and exponential parent payment are reused from
+[CP1--CP10](#transverse-parents-create-an-exponential-receiver-response).
+They are not new arbitrary-data results. The new test is the invariant
+closed line containing an actual global-record witness. The distinction
+between line shape, vorticity magnitude and material stretching is
+central in [Deng--Hou--Yu, Sections 3.1--3.2](https://www.math.ualberta.ca/~xinweiyu/papers/deng_jian-hou_t_y-yu_xinwei_2005.pdf).
+Their dynamical argument is for Euler. Its material vorticity formula
+cannot be transferred to positive viscosity without the term below.
+Their direction-divergence hypotheses are also stronger than curvature
+or a fixed line shape alone. This example does not contradict them.
+
+### Actual full NS and the entire original maximum
+
+Use normalized volume on the period-2pi flat torus. Let A,b,nu>0 and
+
+```text
+a(t)=A exp(-nu t),
+u=(a(t)sin y,a(t)sin x,theta(t,x,y)),
+p=a(t)^2 cos x cos y,
+theta_t+a(t)(sin y theta_x+sin x theta_y)=nu Delta2 theta,
+theta(0,x,y)=b[sin(x-y)+(1/4)sin(2x-2y)].             (CLH1)
+```
+
+The horizontal nonlinear acceleration cancels the displayed pressure
+gradient exactly; the vertical equation is the remaining NS component.
+The scalar does not alter the canonical pressure. This is a genuine
+three-component fluid independent of z. Its vertical velocity has no
+feedback into the autonomous horizontal parents. All generated scalar
+modes remain in the parabolic equation; no finite Fourier evolution
+is substituted. Smooth global existence in this class follows from
+that linear uniformly parabolic equation with its explicit smooth
+drift, not from assuming general three-dimensional regularity.
+
+Set d=x-y, c=cos d and g(c)=c^2+c-1/2. Initially
+
+```text
+omega0=(-b g(c),-b g(c),A(cos x-cos y)),
+E0=||u0||2^2=A^2+17b^2/32,
+Z0=||omega0||2^2=A^2+5b^2/4.                         (CLH2)
+```
+
+The exact identity
+
+```text
+9/4-g(c)^2=(1-c)(2+c)(c^2+c+1)
+          >=(3/4)(1-c),        -1<=c<=1
+```
+
+and (cos x-cos y)^2<=2(1-c) show that, for b=2A,
+
+```text
+M0^2-|omega0|^2 >=(1-c)(3b^2/2-2A^2)>=0,
+M0=3b/sqrt2=3sqrt2 A.                               (CLH3)
+```
+
+Equality holds on x=y modulo 2pi. Thus the witness below starts at the
+whole physical vorticity maximum, not at a smaller local observation.
+All velocity components and their canonical pressure are included.
+
+### The same closed curve contains an actual growing record
+
+The equation preserves theta(y,x,t)=-theta(x,y,t), by reflection and
+uniqueness. On the diagonal D={(q,q,0):q mod2pi}, theta=0,
+theta_y=-theta_x, and omega_z=a(cos x-cos y)=0. Put
+g_D(q,t)=theta_x(q,q,t). Then
+
+```text
+u|D=(a sin q,a sin q,0),
+omega|D=-g_D(q,t)(1,1,0),
+g_D(q,0)=3b/2,
+partial_t g_D(q,0)=b[(3A/2)cos q-6nu].              (CLH4)
+```
+
+Initially g_D is uniformly positive. Smoothness on the compact line
+therefore gives one original T>0 on which it remains positive. D is
+both a material curve and a nonzero vortex line throughout that
+interval. Its geometric curvature is exactly zero and its total
+length is exactly 2pi sqrt2. The origin is a fixed material point.
+The complete positive-viscosity NS tangent gives
+
+```text
+d_t |omega(t,0)| at t=0 = M0(A-4nu)>0,  A>4nu.       (CLH5)
+```
+
+Consequently, after reducing T if necessary,
+||omega(t)||infinity>=|omega(t,0)|>M0 for every 0<t<=T.
+Continuity also gives
+
+```text
+int_0^T d_t log|omega(t,0)| dt >=(A-4nu)T/2>0.        (CLH6)
+```
+
+This is a positive-time physical record and integrated amplification
+on the same invariant closed curve. It refutes a zero price for this
+amplification based solely on change of that curve's shape or total
+length. It does not refute an original-data allowance or a larger
+datum-fixed threshold B>M0. The interval is not claimed uniform over
+different original amplitudes or viscosities.
+
+Ordinary integer NS dilations u_n(x,t)=n u(nx,n^2t) give the same
+phenomenon on complete actual intervals [0,T/n^2]. The vorticity and
+its logarithmic growth rate scale as n^2; CLH6's integrated excess is
+unchanged. The diagonal is still the same closed geodesic. Thus its
+unchanged shape supplies no missing frequency power. Energy and higher
+initial norms grow in this periodic dilation family; no fixed-energy
+or full-datum uniform-payment counterexample is asserted.
+
+### Retain arclength density and the transverse viscous term
+
+Write q(t) for a material label on D and set
+
+```text
+q'=a(t)sin q, q(0)=v,
+s(t)=A(1-exp(-nu t))/nu,
+tan(q(t)/2)=exp(s(t))tan(v/2),
+j(v,t)=partial_v q
+ =exp(s)/[cos(v/2)^2+exp(2s)sin(v/2)^2].             (CLH7)
+```
+
+Use overlapping half-angle charts at q=pi. This is a degree-one circle
+diffeomorphism, so int_0^(2pi) j dv=2pi. Its density expands by exp(s)
+at v=0 and contracts by exp(-s) at v=pi, while the embedded line and
+its total length are unchanged. Joining intervals carries the actual
+label and multiplies the two Jacobians. Reassigning a uniform density
+at a seam loses real stretching history.
+
+For the actual physical g_D, differentiation of CLH1 gives
+
+```text
+(partial_t+a sin q partial_q)g_D
+ =a cos q g_D+nu(Delta2 theta_x)|D,
+d_t log[g_D(q(t),t)/j(v,t)]
+ =nu(Delta2 theta_x)|D/g_D.                          (CLH8)
+```
+
+The last term involves derivatives off the line. It is not the
+one-dimensional line Laplacian. Initially g_D is constant on D, yet
+Delta2 theta_x=-6b there, so this ratio has initial logarithmic rate
+-4nu. The inviscid Cauchy equality is not a positive-viscosity identity.
+
+Where g_D>0, the actual unit vorticity is the constant tangent on D,
+but its divergence in the surrounding fluid need not vanish:
+
+```text
+div xi|D=(partial_q log g_D)/sqrt2,
+div xi|D at t=0=0,
+partial_t(div xi)|D at t=0=-A sin q/sqrt2.            (CLH9)
+```
+
+This retains the classical div omega=0 relation along a vortex line.
+Direction curvature, direction divergence and material arclength
+density are distinct observations. The endpoint and divergence terms
+in the published line criterion have not disappeared because this
+one curve keeps its shape.
+
+### One original reserve pays this complete class
+
+Reuse the known parent clock R(t)=A exp(-nu t)/nu>=0, R'=-a.
+For the actual scalar-gradient equation the maximum principle gives
+
+```text
+||grad theta(t)||infinity
+ <=||grad theta0||infinity exp[R(0)-R(t)]
+ =M0 exp[R(0)-R(t)].                                (CLH10)
+```
+
+The parent gradient operator norm is at most a(t). Hence for every
+original horizon H and every actual prefix S<=H from CLH1,
+
+```text
+int_0^S ||omega(t)||infinity dt
+ <=2A(1-exp(-nu H))/nu+H M0 exp(A/nu).               (CLH11)
+```
+
+Every constant is fixed from the original datum and horizon. The
+estimate allows exponential deformation. It neither resets R at a
+composition seam nor assumes a future unknown norm.
+
+The signed-history payment CP9 also applies to this two-harmonic datum.
+Let Y=||grad theta||2^2, Dtheta=||Delta2 theta||2^2 and let
+G=int omega.(grad u)omega be the actual full stretching. Then
+
+```text
+Y'=2G-2nu Dtheta, |G|<=aY,
+W(t)=(exp(2R(t))-1)Y(t)>=0,
+W'+2|G|+2nu(exp(2R)-1)Dtheta<=0,
+W(0)=(5b^2/4)[exp(2A/nu)-1].                       (CLH12)
+```
+
+These are the same physical modes, pressure and shared original
+parents as in CLH5. Total kinetic energy decreases. CLH11 and CLH12
+are comparison bounds; they do not provide two independent new
+viscous reserves for the general proof.
+
+The decision is to reject shape-only renewal pricing and retain the
+material density, direction divergence and off-line viscous history.
+This class is already regular and its autonomous parents supply the
+finite clock. Mutually renewed three-dimensional parents have no such
+clock established here. PGR6, critical sparseness and the original
+arbitrary-data payment on both domains remain open. No new general
+framework or continuation consumer is introduced.
+
+```sh
+python3 -O lean/navier-stokes/labs/closed_vortex_line_history.py
+```
