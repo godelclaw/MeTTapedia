@@ -86,6 +86,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure
 import Mettapedia.QuantumTheory.YangMills.WilsonLocalTempering
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget
 import Mettapedia.QuantumTheory.YangMills.WilsonRelativeCoercivity
+import Mettapedia.QuantumTheory.YangMills.WilsonPrimitiveMinimum
 
 
 /-!
@@ -2183,3 +2184,23 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonRelativeCoercivity.rooted_relative_coercivity
 #check Mettapedia.QuantumTheory.YangMills.WilsonRelativeCoercivity.primitive_thermal_lower
 #check Mettapedia.QuantumTheory.YangMills.WilsonRelativeCoercivity.primitive_stationary_minimum
+
+#check Mettapedia.QuantumTheory.YangMills.WilsonPrimitiveMinimum.groupCost
+#check Mettapedia.QuantumTheory.YangMills.WilsonPrimitiveMinimum.groupCost_eq
+#check Mettapedia.QuantumTheory.YangMills.WilsonPrimitiveMinimum.contDiffAt_groupCost
+#check Mettapedia.QuantumTheory.YangMills.WilsonPrimitiveMinimum.groupCost_weighted_hessian
+#check Mettapedia.QuantumTheory.YangMills.WilsonPrimitiveMinimum.groupCost_force_bound
+#check Mettapedia.QuantumTheory.YangMills.WilsonPrimitiveMinimum.primitiveCenterConstant
+#check Mettapedia.QuantumTheory.YangMills.WilsonPrimitiveMinimum.primitiveCenterConstant_pos
+#check Mettapedia.QuantumTheory.YangMills.WilsonPrimitiveMinimum.groupCost_chart_minimum_bound
+#check Mettapedia.QuantumTheory.YangMills.WilsonPrimitiveMinimum.primitiveCenterThreshold
+#check Mettapedia.QuantumTheory.YangMills.WilsonPrimitiveMinimum.primitiveCenterThreshold_margin
+#check Mettapedia.QuantumTheory.YangMills.WilsonPrimitiveMinimum.exists_chart_center
+#check Mettapedia.QuantumTheory.YangMills.WilsonPrimitiveMinimum.firstResponse_zero_of_chart_minimum
+#check Mettapedia.QuantumTheory.YangMills.WilsonPrimitiveMinimum.globalMinimumThreshold
+#check Mettapedia.QuantumTheory.YangMills.WilsonPrimitiveMinimum.globalMinimumThreshold_ge_one
+#check Mettapedia.QuantumTheory.YangMills.WilsonPrimitiveMinimum.exists_global_minimum
+#check Mettapedia.QuantumTheory.YangMills.WilsonPrimitiveMinimum.rootCoordinates
+#check Mettapedia.QuantumTheory.YangMills.WilsonPrimitiveMinimum.rootedSection_rootCoordinates
+#check Mettapedia.QuantumTheory.YangMills.WilsonPrimitiveMinimum.exists_full_group_minimum
+#check Mettapedia.QuantumTheory.YangMills.WilsonPrimitiveMinimum.exists_unique_global_minimum

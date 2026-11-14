@@ -248,3 +248,4 @@ import Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure
 import Mettapedia.QuantumTheory.YangMills.WilsonLocalTempering
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget
 import Mettapedia.QuantumTheory.YangMills.WilsonRelativeCoercivity
+import Mettapedia.QuantumTheory.YangMills.WilsonPrimitiveMinimum
