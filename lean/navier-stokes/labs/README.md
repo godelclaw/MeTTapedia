@@ -113301,3 +113301,148 @@ control arbitrary histories. Changed probability laws, density weights,
 other admissibility classes and signed-mean estimates remain separate
 questions. No new original-data payment, critical derivative gain or
 velocity L4 order follows; the Gres and PGA17 obligations remain open.
+
+## Initial traces and energy crossing a frequency boundary
+
+[`frequency_boundary_energy.py`](frequency_boundary_energy.py) checks the
+finite algebra behind a physical admissibility test. A fixed frequency
+boundary has a signed energy payment from the original datum. That payment
+excludes a particular infinite incoming cascade, but does not pay renewed
+quartic self-pressure. The continuum argument is analytic and self-reviewed,
+not a new Lean theorem or an independent certification of the papers below.
+
+### Distinguish three cascade claims
+
+[Cheskidov--Dai--Palasek, version 2, Theorems 1.1 and 2.4](https://arxiv.org/html/2511.09556v2)
+construct unforced periodic weak solutions with an inserted right-hand
+Type I blowup. They agree with a classical solution before the inserted
+time and are spatially smooth at every time. Their kinetic energy diverges
+on approaching that time from the right. They are outside the original-energy
+class of our smooth solution prefixes. This does not establish forward
+blowup of the classical initial-value solution.
+
+The same authors' [September cascade paper, Theorem 1.4](https://arxiv.org/html/2609.26790v1)
+proves a finite-energy incoming cascade for a dyadic model. Its NS analogue
+is Conjecture 1.5, with an initial energy jump violating the initial energy
+inequality. The mixed forward-cascade statement, Theorem 1.10, is announced;
+that version defers its full proof to a companion paper in Remark 1.12.
+No model blowup assertion is imported here as a checked NS theorem.
+The finite norm-growth construction cited by the first paper is already
+covered by IC1--IC5 above; its physical velocity observer is not replaced
+by a negative-order norm.
+
+### An exact original-tail bound, including the original discount
+
+Let u be an actual smooth unforced finite-energy NS prefix on R3 or the
+ordinary torus. Fix an orthogonal Fourier projection P_N onto |k|<=N,
+Q_N=I-P_N, nu>0, and an original lambda>=0. Put phi=exp(-lambda t) and
+
+```text
+E_L=||P_Nu||2^2, E_H=||Q_Nu||2^2,
+D_L=||grad P_Nu||2^2, D_H=||grad Q_Nu||2^2,
+I_N=<-Pi div(u tensor u),P_Nu>,
+Phi_N(t)=int_0^t phi(s)I_N(s)ds.                        (FB1)
+```
+
+Positive I_N denotes inverse transfer from high to low frequencies.
+Pressure cancels in these solenoidal L2 pairings, and the full nonlinear
+kinetic work is zero. Thus E_L'/2+nu D_L=I_N and
+E_H'/2+nu D_H=-I_N. Retain both the current energy and what has been spent:
+
+```text
+B_L=phi E_L/2+nu int phi D_L+(lambda/2)int phi E_L,
+B_H=phi E_H/2+nu int phi D_H+(lambda/2)int phi E_H,
+B_L=E_L(0)/2+Phi_N, B_H=E_H(0)/2-Phi_N,
+B_L+B_H=||u0||2^2/2,
+-E_L(0)/2 <= Phi_N(t) <= E_H(0)/2.                     (FB2)
+```
+
+Both banks are nonnegative by their displayed physical definitions.
+The bound holds with the same original datum, cut and discount before
+every available solution prefix. It assumes no future norm or continuation.
+Sharp projections are used only in L2, not as bounded L-infinity operators.
+
+In particular, the positive part of the NET incoming transfer is bounded
+uniformly over those prefixes by ||Q_Nu0||2^2/2, tending to zero as N tends
+to infinity. An unbounded net energy input from infinite frequency cannot
+be inserted across a smooth original-energy-admissible seam. On a fixed
+compact smooth prefix the full signed Phi_N also tends to zero by strong
+L2/H1 approximation. This latter convergence is not asserted uniformly up
+to an unknown singular lifespan. Neither a total positive-transfer variation
+nor a critical frequency-weighted sum has been paid.
+
+### Changing cuts and generated components retain extra terms
+
+If N is piecewise constant with changes at t_j, summing the SAME physical
+interval balances gives
+
+```text
+int_0^t phi I_N(s)
+ =E_H(0)/2-B_H(t)
+   +sum_j phi(t_j)[E_H(t_j+)-E_H(t_j-)]/2.              (FB3)
+```
+
+B_H uses the current cut on each interval, including its accumulated
+diffusion and discount expenditure. Raising the cut reassigns annular
+energy from the high bank to the low bank; lowering it does the opposite.
+Both sides must use the same actual field at the seam. Reassignment is
+not physical transfer or a free restart. No uniform price for arbitrarily
+many changes follows here.
+
+For the ORIGINAL passive remainder Z, its exact equation has the source
+Rparent=Pi div(bparent tensor u-Z tensor a). The high energy balance
+therefore includes <Q_NZ,Q_NRparent>. Its discounted integral must be
+retained in FB2--FB3. Z(0)=0 does not make this source-free. The existing
+quartic mixed-parent payment concerns a different observation; it is not
+silently substituted for this energy source term.
+
+### No incoming energy does not imply no pressure amplification
+
+Reuse the genuine three-dimensional PGM datum
+
+```text
+V=(sin y+4sin z cos y,-2sin z+4sin x cos z,
+   -2sin x+2sin y cos x),
+E0=27/2, ||grad V||2^2=45/2,
+G4(V)=40, D4(V)=3081/2,
+||Q_2[-Pi(V.grad V)]||2^2=97/4.                         (FB4)
+```
+
+Its original velocity has no frequencies above sqrt(2). For u0=A V,
+A>=128nu, the actual initial quartic rate is
+A^4(40A-3081nu/2)>0, while the kinetic-energy rate is -45nu A^2.
+The complete nonlinear equation creates high frequencies:
+
+```text
+Q_2u(t)=t A^2 Q_2[-Pi(V.grad V)]+O(t^2),
+Phi_2(t)=-(97/8)A^4 t^2+O(t^3).                        (FB5)
+```
+
+FB2 gives Phi_2<=0 on every available prefix because its original high
+tail is empty. Nevertheless, for each chosen datum its self-pressure work
+exceeds full quartic diffusion on a short actual interval. Any fixed
+original positive discount preserves that local sign. At nu=1,A=128 the
+initial excess is exactly 960864714752. Thus a zero unresolved-energy
+allowance cannot pay this pressure burst. A finite allowance using the
+rest of the original datum remains possible.
+
+This is prepared full velocity, not a reached high-record original Z.
+It refutes no discounted Gres allowance or PGA17 claim. The previously
+checked PPR5 generated-Z example also has finite-support original velocity;
+FB2 applies to that full u without eliminating Z's actual parent source.
+
+The energy-bank argument also applies to an energy-conserving averaged
+operator with its own signed flux. It supplies no new NS-specific power
+or derivative gain. It excludes this infinite-incoming-energy insertion,
+not every possible unforced concentration or internally sustained version
+of a forced mechanism. The signed quartic Gres history remains OPEN.
+
+The checker retains every Fourier output, full pressure, both cut signs,
+nonzero generated high modes, discount, source and seam terms. It checks
+only elementary algebra for the separate two-shell model. Continuum limits,
+actual local interval transfer and the cited PDE constructions remain
+analytic; no new continuation consumer or model formalization is added.
+
+```sh
+python3 lean/navier-stokes/labs/frequency_boundary_energy.py
+```
