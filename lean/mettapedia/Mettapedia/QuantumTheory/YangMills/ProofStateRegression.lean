@@ -1,3 +1,4 @@
+import Mettapedia.QuantumTheory.YangMills.WilsonWindingEnergyAllocation
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularThermalComparison
 import Mettapedia.QuantumTheory.YangMills.MaxwellCellBoundary
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularPhysicalComparison
@@ -2095,3 +2096,16 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.MaxwellCellBoundary.fine_other_curvatures
 #check Mettapedia.QuantumTheory.YangMills.MaxwellCellBoundary.fine_kernel_mismatch
 #check Mettapedia.QuantumTheory.YangMills.MaxwellCellBoundary.scaled_regional_minimum
+
+-- Complete winding sources retain both field energy debits.
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingEnergyAllocation.source_delta
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingEnergyAllocation.regional_allocation
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingEnergyAllocation.regionalEnergy_flat
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingEnergyAllocation.regionalEnergy_gauge
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingEnergyAllocation.frozen_rate_allocation
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingEnergyAllocation.frozen_allocation
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingEnergyAllocation.source_delta_family
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingEnergyAllocation.source_tilt_absorption
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingEnergyAllocation.rootedSection_agree_off
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingEnergyAllocation.rootLink_pairwiseDisjoint
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingEnergyAllocation.rooted_source_delta_family
