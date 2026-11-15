@@ -125614,3 +125614,150 @@ obligation; the previous sharp three-high benchmark is unchanged.
 ```sh
 python3 lean/navier-stokes/labs/critical_source_gain.py
 ```
+
+
+## Viscosity can increase a normalized strain ratio at a local peak
+
+[`depletion_ratio_diffusion.py`](depletion_ratio_diffusion.py) tests a
+strong pointwise approach to the preceding quadratic-clock payment.
+The actual histories, uniform local comparison and all-prefix integral
+bounds below are analytic self-review. Exact Fourier and chain-rule
+checks are not new Lean certificates or independent PDE review.
+
+For a solenoidal observation `B`, set
+
+```text
+G=grad B, v=curl B, z=Gv, s=delta^2+|v|^2,
+q_delta(B)=|z|^2/s^(3/2),       original delta>0.
+```
+
+At large `|v|`, this ratio controls the square of the directional
+stretching divided by `|v|`. A pointwise bound of order original `M1`
+would be a strong version of the requested half-power depletion.
+The complete-prefix payment is weaker and permits diffusion and signed
+history to pay violations of such a pointwise condition.
+
+The classical alignment dynamics are due to
+[Galanti--Gibbon--Heritage](https://arxiv.org/abs/chao-dyn/9709003).
+Here the full stretching equation also retains an observation's actual
+internal force. With `L=partial_t+B.grad-nu Delta`, `R=curl F` and
+`C=sum_j(partial_jG)(partial_jv)`, it gives
+
+```text
+Lv=z+R,
+Lz=-Hess(p_B)v+(grad F)v+G R-2nu C = T,
+Lq=2s^(-3/2)z.T-3(q/s)v.(z+R)
+    -2nu s^(-3/2)|grad z|^2+3nu(q/s)|grad v|^2
+    -(15nu/4)(q/s^2)|grad s|^2
+    +6nu s^(-5/2)sum_j(z.partial_jz)partial_js.
+```
+
+The positive viscous term cannot simply be classified as damping.
+The canonical pressure and the full internally generated force must
+remain when applying this law to a generated observation.
+
+### An exact unforced family tests that local sign
+
+On the fixed `2pi` torus at viscosity one, for every integer `n>=8`, put
+
+```text
+a=1/100, K=-11/5,
+psi=sin x sin z+(a/n^2)[sin(nx)sin(nz)-sin(2nx)sin(2nz)/4],
+f(x)=[cos(nx)-cos(2nx)]/(3n),
+g(z)=[cos(nz)-cos(2nz)]/(3n),
+c(x,z)=(K/n)[1-cos(nx)]sin(nz),
+u0=(-psi_z+g, sin x-g+c, psi_x+f).
+```
+
+These are smooth, mean-zero, divergence-free three-component data
+independent of `y`. Their actual unforced local NS histories retain
+all nonlinear outputs. For the same original `delta=sqrt(3)`, at the
+origin they have
+
+```text
+u0=0, G0=[[-1,0,0],[1,0,0],[0,0,1]], v0=z0=e3, q0=1/8,
+grad q0=0,
+Hess q0=diag(-69n^2/800-13/32,0,-9n^2/50-1/4).
+```
+
+This is a local spatial maximum, constant along `y`; no global-maximum
+claim is made. The complete canonical pressure satisfies `P_zz=-1`.
+Parity removes the mixed pressure contributions at the origin, and
+symmetry of the streamfunction part together with the Poisson trace
+fixes the remaining entry. The exact general rates are
+
+```text
+dq[Delta u0]=3n^2/200-21/32>0,
+dq[N(u0)]=5/32,
+partial_t q(0,0)=3n^2/200-1/2>0.
+```
+
+The first is the contribution from viscosity. The final line is the
+FULL actual NS tangent, including pressure, not a frozen heat evolution.
+Original norms are uniformly bounded across this family:
+
+```text
+E0/(torus volume)=1+190243/(48000n^2),
+||grad u0||op,infty<=367/25.
+```
+
+Thus the local parabolic sign needed to call this ratio's viscosity
+favorable fails on actual admissible data. The calculation does not
+refute a larger original-data bound on its global maximum.
+
+A second exact calibration uses `delta=1/16` and
+`K=-(2s0+3)/(2s0-3)`, `s0=1+delta^2`. It has `|v|/delta=16`
+and positive viscous/full rates at a local peak. Neither calibration
+is claimed to be above an original-data vorticity record.
+
+### A finite initial-layer change has a small generated bill
+
+At `t=log(2)/n^2`, a uniform short-time mild estimate gives
+`||grad(u-h)||infty=O(1/n)` for the SAME original heat `h`.
+The complete heat observation at the origin converges to
+
+```text
+d=1+63/25600, r2=521/400,
+q_heat_limit=d^2 r2/(3+r2)^(3/2)>1/8.
+```
+
+Smooth dependence of this regularized ratio on the bounded gradient
+therefore gives a fixed positive increase along actual NS prefixes
+for all sufficiently large `n`. This transfer is analytic; no numerical
+NS integration or explicit threshold for this comparison is claimed.
+
+The tested ratio concerns the FULL fluid, rather than the generated
+`b=u-h`. On this same layer, `grad b` and `curl b` are `O(1/n)`, so
+its complete generated critical self work has absolute time integral
+`O(n^(-5))`. The quadratic source clock is bounded below by a constant
+times `n^(-2)`, from the surviving original low modes. This event does
+not refute the proposed generated-history coupling or construct an
+unpaid fine-scale return. A large instantaneous geometric rate alone
+is not a large complete renewal bill.
+
+### The unweighted ratio is paid; its correlation remains open
+
+The exact scalar bound
+
+```text
+r^2/(delta^2+r^2)^(3/2)<=2/(3sqrt(3)delta)
+```
+
+and original energy give, on every actual prefix and in physical volume,
+
+```text
+integral q_delta(u)<=E0/(3sqrt(3)nu delta),
+integral q_delta(b)<=4E0/(3sqrt(3)nu delta).
+```
+
+These are unweighted spacetime integrals on either domain. Critical
+self work instead retains the joint density
+`(3/2)r rho sqrt(q_delta(b)) cos(angle(v,Gv))`.
+At high vorticity its weight is approximately `r^2`. Separately paid
+ratio mass and enstrophy do not pay their product or its signed
+correlation. That physical estimate and the quadratic-clock coupling
+remain open. The previous sharp three-high benchmark is unchanged.
+
+```sh
+python3 lean/navier-stokes/labs/depletion_ratio_diffusion.py
+```

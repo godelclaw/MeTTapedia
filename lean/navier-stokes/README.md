@@ -75,6 +75,12 @@ norm to critical self work undercounts repeated actual fluid cells.
 The quadratic source clock has the required copying law; its coupling
 to the complete critical return remains unproved.
 
+The [normalized strain test](labs/README.md#viscosity-can-increase-a-normalized-strain-ratio-at-a-local-peak)
+shows that viscosity can increase one proposed pointwise depletion
+observer even at a local spatial peak. Its unweighted spacetime mass
+has an original energy payment; the signed correlation with intense
+vorticity required by the complete renewal bound remains open.
+
 ## Whole-space continuation from a velocity L4 cap
 
 [`WholeSpaceL4Continuation`](MettapediaNS/WholeSpaceL4Continuation.lean)
