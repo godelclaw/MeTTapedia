@@ -126257,3 +126257,110 @@ not close the energy-level power gap or the arbitrary-history payment.
 ```sh
 python3 lean/navier-stokes/labs/angular_history_transfer.py
 ```
+
+
+## An existing cone theorem closes the fixed-cap branch
+
+The preceding angular calculation has a stronger existing regularity
+consumer. [Lei--Ren--Tian, Theorem 1.1](https://arxiv.org/html/2501.08976v1)
+applies to a local suitable weak unforced NS solution. One fixed axis,
+positive aperture gap and finite threshold must satisfy, at every regular
+point of the cylinder,
+
+```text
+|omega|<=M OR |xi cross e|<=1-delta, delta>0, M>0.
+```
+
+Then the solution is regular on the smaller cylinder. There is no
+small-aperture or separate Type-I hypothesis. This is an external analytic
+PDE theorem, not a newly Lean-certified import.
+
+### The angular barrier already supplies its fixed cone
+
+Use the actual full-vorticity direction, drift and turning strain from
+the preceding calculation. Keep the radial condition and genuine
+initial/inner/outer boundary cap. Hold its axis `e_star` fixed; its
+boundary half-angle may now be any `phi0<pi/2`. With
+
+```text
+B=2Lambda/(nu k), R0<=exp(-4/k),
+|Ftan|<=Lambda/(r^2|log r|^2),
+B/|log R0|<=(pi/2-phi0)/2,
+```
+
+the same geodesic comparison gives
+
+```text
+angle(xi,e_star)<=phi0+B/|log R0|
+                 <=pi/4+phi0/2=:Theta<pi/2.
+```
+
+Thus `xi.e_star>=gamma=cos(Theta)>0` on the entire ball, including the
+inner region. Taking `delta=1-sqrt(1-gamma^2)>0` supplies the cone
+criterion. The quantitative inner temporal modulus is **not needed for
+this regularity branch**. It remains an input to the distinct spatial
+log-modulus estimate when that observable is wanted.
+
+The critical gradient and weak `L^(3/2)` profile bounds are also not inputs
+to this separate cone consumer. A profile may still be used to establish
+the actual radial drift condition. None of the genuine boundary-cap,
+inflow or turning-strain hypotheses is proved for arbitrary data here.
+
+### Normalize the actual equation and threshold together
+
+For viscosity `nu>0`, physical radius `R` and endpoint `T`, the precise
+unit-viscosity change of variables is
+
+```text
+v(s,y)=(R/nu)u(T+R^2 s/nu,x0+Ry),
+q(s,y)=(R^2/nu^2)p(T+R^2 s/nu,x0+Ry),
+omega_v=(R^2/nu)omega_u, M_v=(R^2/nu)M_u.
+```
+
+It preserves direction, aperture and local suitability. Energy and
+viscous dissipation have the same positive normalization factor. The
+physical time window is `R^2/nu`. A periodic application uses a genuine
+local ball below the injectivity radius and retains its actual pressure.
+The suitable-weak endpoint framework must remain explicit.
+
+### Rotating axes and finite observations need different checks
+
+The paper's Corollary 1.6 permits a time-slice pairwise condition, but it
+must hold at **all nonzero vorticity**, rather than only above a threshold.
+A cap of half-angle `phi<pi/4` at each time gives pairwise cross magnitude
+at most `sin(2phi)<1`; the axes may vary in time. Deriving such a condition
+by a moving-frame PDE argument still retains that frame's angular cost.
+An axis chosen independently at every point is not a common cone witness.
+
+The exact global unforced flow
+
+```text
+u=exp(-16nu t)(cos(4z),sin(4z),0), p=0
+```
+
+has vorticity magnitude `2` at `t=log(2)/(16nu)`. At the four points
+`z=-pi/4,-pi/8,0,pi/8`, the axis `(e1+e2)/sqrt(2)` has squared
+direction projection `1/2`. At the missed point `z=-pi/16`, it has
+projection zero at the same magnitude. This regular NS example shows
+why finite sampled directions do not certify a spacetime cone without
+continuum control. It does not refute the cone theorem.
+
+### The remaining renewal question changes location
+
+The cone theorem's contrapositive requires, near a candidate singularity,
+high-vorticity directions approaching the equator of every fixed axis
+at every finite threshold and arbitrarily small cylinders. This does
+not make an isolated equatorial event dangerous or construct a singularity.
+The theorem's flux argument uses the exact NS transport/stretching Lie
+bracket, not energy structure alone.
+
+The original-data task is therefore to establish a sufficient common
+cone or pay the renewed high-level directions escaping it. A quantitative
+core temporal modulus is no longer an intermediate obligation for an
+already fixed-cap branch. General folding and changing-scale interactions
+remain outside that exclusion; the arbitrary-data proof is open.
+
+The checker extends the existing angular tests with equation, threshold,
+suitability-scaling, cone and exact-sampling audits. The PDE criterion
+and its application remain analytic; no new conditional formal port or
+arbitrary-data allowance is asserted.

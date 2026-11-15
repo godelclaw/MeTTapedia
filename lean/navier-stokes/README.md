@@ -105,6 +105,12 @@ conditional core estimate. It saves one logarithmic source power while
 keeping the profile, inflow, boundary-cap and temporal-history inputs.
 Those inputs are not derived from arbitrary data; regularity stays open.
 
+The [cone regularity route](labs/README.md#an-existing-cone-theorem-closes-the-fixed-cap-branch)
+uses Lei--Ren--Tian to close the angular barrier's fixed-cap branch
+without an inner temporal modulus. The external PDE theorem is not
+newly Lean-certified. The missing arbitrary-data task is cone supply
+or a payment for renewed high-vorticity directions escaping every cone.
+
 ## Whole-space continuation from a velocity L4 cap
 
 [`WholeSpaceL4Continuation`](MettapediaNS/WholeSpaceL4Continuation.lean)

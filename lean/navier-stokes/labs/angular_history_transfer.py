@@ -3,6 +3,8 @@
 The parabolic comparison and stochastic stopping arguments are analytic.
 The transfer retains explicit profile, inflow, cap and history hypotheses;
 it is not an arbitrary-data regularity theorem or a Lean certificate.
+A separate fixed-cap regularity route uses the Lei--Ren--Tian cone
+criterion and does not need an inner temporal-modulus hypothesis.
 """
 import json
 import sympy as s
@@ -97,8 +99,64 @@ def exact_unforced_tests():
         'moving_scope':'an observer changes orientation, not a force applied to the fluid'}
 
 
+def cone_consumer():
+    radius,nu=s.symbols('radius nu',positive=True)
+    velocity=radius/nu;time=radius**2/nu;pressure=radius**2/nu**2
+    factor=radius**3/nu**2
+    f.zero(velocity*time-factor,'positive-viscosity local time normalization')
+    f.zero(velocity**2*radius-factor,'physical nonlinear coefficient is unchanged')
+    f.zero(pressure*radius-factor,'full pressure normalization')
+    f.zero(velocity*radius**2-factor*nu,'unit viscosity after physical normalization')
+    vorticity=velocity*radius
+    f.zero(vorticity-radius**2/nu,'vorticity and threshold scale together')
+    energy=velocity**2/radius**3
+    diffusion=(velocity*radius)**2/(radius**3*time)
+    f.zero(diffusion-energy*nu,'local suitability energy and dissipation share a positive factor')
+    gamma,c=s.symbols('gamma c',positive=True)
+    gap=1-s.sqrt(1-gamma**2)
+    f.zero((1-gap)**2-(1-gamma**2),'cap-to-double-cone aperture conversion')
+    f.zero((1-gamma**2)-(1-c*c)-(c-gamma)*(c+gamma),
+           'one shared projection lower bound controls transverse magnitude')
+    phi,logradius,Lambda,k=s.symbols('phi logradius Lambda k',positive=True)
+    B=2*Lambda/(nu*k);margin=(s.pi/2-phi)/2
+    f.zero(B*nu*k/(2*radius**2*logradius**2)-Lambda/(radius**2*logradius**2),'angular source price matches the logarithmic barrier')
+    f.zero(phi+margin-(s.pi/4+phi/2),'fixed cap may have any half-angle below pi/2')
+    f.zero(s.cos(s.pi/4+phi/2)-s.sin(s.pi/4-phi/2),'positive cone margin after the angular barrier')
+    v1=s.Matrix([s.sin(phi),0,s.cos(phi)]);v2=s.Matrix([-s.sin(phi),0,s.cos(phi)])
+    f.zero(v1.cross(v2).dot(v1.cross(v2))-s.sin(2*phi)**2,'sharp pairwise cap angle for the rotating-axis corollary')
+    example=s.simplify(1-s.sin(s.pi/4))
+    f.zero(example-(1-s.sqrt(2)/2),'explicit aperture witness at half-angle pi/4')
+    # A pointwise axis choice cannot replace one common axis in the cylinder.
+    a,b,d=s.symbols('a b d',real=True);e=s.Matrix([a,b,d]);perp=s.Matrix([b,-a,0])
+    f.zero(e.dot(perp),'a full direction circle meets every equatorial plane')
+    f.zero(perp.dot(perp)-a*a-b*b,'nonvertical axes have a nonzero equatorial witness')
+    x,y,z,t=s.symbols('x y z t',real=True);n=s.Integer(4)
+    u=s.exp(-nu*n*n*t)*s.Matrix([s.cos(n*z),s.sin(n*z),0])
+    G=u.jacobian((x,y,z));lap=s.Matrix([sum(s.diff(u[i],j,2) for j in (x,y,z)) for i in range(3)])
+    f.need(s.simplify(s.diff(u,t)+G*u-nu*lap)==s.zeros(3,1),
+           'the circle witness is an exact unforced periodic heat shear')
+    direction=s.Matrix([-s.cos(4*z),-s.sin(4*z),0]);shared=s.Matrix([1,1,0])/s.sqrt(2)
+    sampled=[]
+    for point in [-s.pi/4,-s.pi/8,0,s.pi/8]:
+        value=s.simplify(direction.subs(z,point).dot(shared)**2)
+        f.zero(value-s.Rational(1,2),'four exact physical samples share an apparently safe cone')
+        sampled.append(str(value))
+    f.zero(direction.subs(z,-s.pi/16).dot(shared),'an unsampled actual high-vorticity point is perpendicular')
+    f.zero(4*s.exp(-16*nu*t).subs(t,s.log(2)/(16*nu))-2,'sample and missed vorticity both exceed threshold one')
+    return {'primary_theorem':'Lei--Ren--Tian2501.08976v1 Theorem1.1, local suitable weak, one fixed axis, positive threshold and aperture gap',
+        'fixed_cone':'above M, |xi cross e|<=1-delta, delta>0 uniform throughout one cylinder',
+        'normalization':'v(s,y)=R/nu u(T+R^2 s/nu,x0+Ry), q=R^2/nu^2 p; omega_v=R^2/nu omega_u',
+        'fixed_cap_exclusion':'phi0<pi/2; 2Lambda/(nu k|logR0|)<=(pi/2-phi0)/2 gives one uniform cone and regularity under local suitability',
+        'temporal_modulus':'not required for this fixed-cap regularity branch',
+        'unused_transfer_inputs':'critical gradient and weak L3/2 concentration are not needed by this separate cone consumer',
+        'rotating_axis_corollary':'Corollary1.6 assumes uniform pairwise separation from right angles at ALL nonzero vorticity in each time slice; no high-only replacement',
+        'singularity_requires':'for every fixed axis, every aperture gap, every finite threshold and every smaller cylinder, a regular high-vorticity point escapes toward the equator',
+        'sampling_scope_test':{'four_sample_projection_squares':sampled,'missed_projection':'0 at z=-pi/16','actual_vorticity_magnitude':'2 at t=log(2)/(16nu), above threshold1','meaning':'finite samples cannot certify a spacetime cone without continuum control'},
+        'scope':'external PDE theorem remains analytic and not Lean-certified; arbitrary-data cone supply or renewal payment OPEN'}
+
+
 if __name__=='__main__':
     print(json.dumps({'angular_chain':angular_chain(),'barriers':radial_and_history(),
-        'actual_NS_tests':exact_unforced_tests(),
-        'remaining_obligations':'critical profile, inflow, boundary cap, uniform inner history and actual strain bound are not derived from arbitrary data'},
+        'actual_NS_tests':exact_unforced_tests(),'cone_consumer':cone_consumer(),
+        'remaining_obligations':'arbitrary-data cone supply or payment for renewed equatorial escapes; the temporal modulus is only an input to the separate spatial log-modulus transfer'},
         indent=2,sort_keys=True))
