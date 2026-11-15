@@ -125356,3 +125356,142 @@ unconditional theorem on both domains remain open.
 ```sh
 python3 lean/navier-stokes/labs/high_curl_direction_source.py
 ```
+
+
+## A weak internal-force payment for the generated observation
+
+[`weak_generated_force.py`](weak_generated_force.py) checks an original
+force-norm allowance and the weak variation in which it can be used.
+The all-prefix estimates and integrations by parts are analytic
+self-review, not new Lean certificates. This supplies no critical power
+gain or arbitrary-data renewal bound.
+
+### Pay the source norm without assuming force derivatives
+
+Retain the actual unforced fluid, the same original heat `h`, and
+`b=u-h`. On the torus work in the original-mean frame. Write
+`N(a)=-Psol[(a.grad)a]`, `E0=||u0||2^2`, and
+`Z_u=||grad u||2^2`, `Z_b=||grad b||2^2`, with physical integrals.
+The existing domain Leray and Sobolev constants give
+
+```text
+||N(a)||_(3/2)<=C_N ||grad a||2^2, C_N=C_Pi C_S,
+integral Z_u<=E0/(2nu), integral Z_b<=2E0/nu.
+```
+
+For the full generated observation, its actual internal force is
+`F_b=N(u)-N(b)`. Consequently one original nonnegative account is
+
+```text
+||F_b||_(3/2)<=C_N(Z_u+Z_b),
+J_Fb=C_N[5E0/(2nu)-integral_0^t(Z_u+Z_b)]>=0,
+-J_Fb'>=||F_b||_(3/2).
+```
+
+This holds before every same-datum prefix at every finite amplitude.
+It uses the full evolving fluid and its actual pressure projection.
+It is a price for this velocity-source norm, not its derivatives or
+its complete stretching work.
+
+### A Gaussian remainder keeps that weak topology
+
+A sharp spherical high filter on `R3` cannot be assumed bounded on
+`L^(3/2)`. For a concrete alternative choose one **original fixed**
+spatial length `ell>0` and set
+
+```text
+Lell=exp(ell^2 Delta), Hell=I-Lell,
+B_ell=Hell b, v_ell=curl B_ell,
+F_ell=Hell N(u)-N(B_ell).
+```
+
+Heat contraction gives `||Hell||_(L^(3/2)->L^(3/2))<=2`. Its Fourier
+multiplier lies in `[0,1]`, so `||grad B_ell||2<=||grad b||2`. Thus
+
+```text
+||F_ell||_(3/2)<=C_N(2Z_u+Z_b),
+J_Fell=C_N[3E0/nu-integral_0^t(2Z_u+Z_b)]>=0,
+-J_Fell'>=||F_ell||_(3/2).
+```
+
+The filter scale and initial allowance remain unchanged across all
+composition seams. This observation has no strict high-frequency
+support; earlier support-based fine-scale tests do not apply to it.
+The accepted sharp-filter results remain separate.
+
+The existing low-slot and diffusion-transfer arguments also have explicit
+constants for this alternative. With `l_ell=curl Lell b`, let
+
+```text
+R3: M_ell=sqrt(3)sqrt(E0)/[2^(9/4)pi^(3/4)ell^(5/2)],
+T3: M_ell=2sqrt(E0/V)[sum_k |k|^2 exp(-2ell^2|k|^2)]^(1/2),
+k_ell^2=1/(2e ell^2).
+```
+
+Fourier Cauchy--Schwarz bounds both `||grad Lell b||op,infty` and
+`||l_ell||infty` by `M_ell`, while
+`||grad l_ell||2^2<=k_ell^2||eta||2^2` and
+`||l_ell||2^2<=4k_ell^2 E0`. The whole-space constant uses unitary
+Fourier normalization. The previous proofs require these bounds and
+`eta=l_ell+v_ell`, rather than strict support or orthogonality.
+With an original `delta>=66M_ell`, the same low-slot payment and
+natural/full diffusion comparison therefore hold with `k_ell^2` replacing
+the earlier derivative coefficient. Their explicit fees and the
+`50/121` diffusion fraction must still be carried.
+
+### Transfer the force derivatives together
+
+For either observation `B`, put `v=curl B`, `G=grad B`, `z=Gv`,
+`f=DPhi_delta(v)`, `H=D^2Phi_delta(v)`, `C=D^3Phi_delta(v)`. Its actual
+equation is
+
+```text
+B_t=nu Delta B+N(B)+F,
+(partial_t+B.grad-nu Delta)(Gv)
+ =-Hess(p_B)v+(grad F)v+G curl F
+                    -2nu sum_j(partial_jG)(partial_jv).
+```
+
+Here `p_B` is the observation's canonical pressure. The physical
+pressure of `u` remains inside the complete `F`; changing the
+decomposition does not remove it. Do not estimate `grad F` separately
+before combining the work terms. Since `div v=0`, integration by parts
+and curl self-adjointness give the entire force contribution as
+
+```text
+delta R[F]=integral F.T_R,
+R=integral DPhi_delta(v).Gv,
+T_R=curl(Hz+G^T f)-H[(v.grad)v].
+```
+
+For the complete critical entropy diffusion,
+
+```text
+delta D[F]=integral F.curl M_D,
+M_D=-2H Delta v-sum_j C[partial_jv,partial_jv].
+```
+
+Thus the force part of `(R-theta nu D)'` is
+`integral F.[T_R-theta nu curl M_D]`. No force derivative is discarded:
+the derivatives are transferred to the current test field, including
+the radial third derivative of the entropy. The remaining autonomous
+pressure, transport and viscosity correlations must also be retained.
+
+Hölder pairs the paid `L^(3/2)` source with the test field's `L3` norm.
+That norm involves higher current derivatives and has no original-data
+bound here. Paying the source norm therefore does not pay this product
+or the full signed history. The source estimate itself uses ordinary
+energy and Sobolev structure; it is not the NS-specific geometric gain
+that must exclude an averaged-equation cascade.
+
+The checker uses `ell^2=log(2)`, making every Gaussian lattice factor an
+exact rational power of `1/2`. A complete Fourier fixture checks the
+quadratic specialization of both weak variations and canonical pressures;
+the critical third derivative is checked separately. The full critical
+weak form remains analytic. The fixture is a spatial calibration, not a
+claimed reached history. The continuum estimates above refer to actual
+smooth NS prefixes. No arbitrary-data regularity theorem follows.
+
+```sh
+python3 lean/navier-stokes/labs/weak_generated_force.py
+```

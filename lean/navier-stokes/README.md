@@ -62,6 +62,13 @@ radial source work, while its high self-stretching is zero. Scalar payment
 cannot simply be renamed as an angular price; signed relative geometry and
 transport must remain together. The arbitrary-data history estimate is open.
 
+The [weak internal-force payment](labs/README.md#a-weak-internal-force-payment-for-the-generated-observation)
+bounds the actual source of the full generated observation and a Gaussian
+remainder in `L1` time and `L^(3/2)` space from original energy. Combining
+the force terms transfers their derivatives to an explicit current test
+field. Its critical norm and the complete renewal price remain unpaid;
+the earlier sharp-filter results and their stated scope are preserved.
+
 ## Whole-space continuation from a velocity L4 cap
 
 [`WholeSpaceL4Continuation`](MettapediaNS/WholeSpaceL4Continuation.lean)
