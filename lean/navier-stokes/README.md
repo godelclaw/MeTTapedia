@@ -87,6 +87,12 @@ snapshots, retaining the original heat. It tests a quantitative source
 price and records the distinction between a published anti-twist mechanism
 and the still-missing arbitrary-history payment.
 
+The [complete critical recorder](labs/README.md#critical-work-recorded-from-the-original-start)
+integrates stretching, diffusion and source spending from the original
+start, retaining projection and quadrature defects. A completed finite
+probe has a positive current burst while its accumulated excess remains
+negative. This tests signed history; the arbitrary-data payment is open.
+
 ## Whole-space continuation from a velocity L4 cap
 
 [`WholeSpaceL4Continuation`](MettapediaNS/WholeSpaceL4Continuation.lean)

@@ -125884,3 +125884,120 @@ joint-history estimate is unchanged and open.
 python3 lean/navier-stokes/labs/critical_joint_replay.py --check
 python3 lean/navier-stokes/labs/critical_joint_replay.py --checkpoint CHECKPOINT.npz
 ```
+
+
+## Critical work recorded from the original start
+
+[`critical_complete_history.py`](critical_complete_history.py) adds the
+critical account to the existing unforced Kida--Pelz reflection solver.
+It retains the full velocity evolution and every generated model mode.
+For this initial datum the original heat is exactly
+`h(t)=exp(-11nu t)u0`. The initialization removes only measured off-shell
+transform roundoff, about `5.35e-16` in relative `L2`; it imposes no
+single-shell constraint on the subsequent flow.
+
+The same original heat is evaluated at every physical RK stage. With
+`b=u-h`, `eta=curl b` and the preceding definitions of `Rself,Deta`, the
+recorder integrates
+
+```text
+A=integral [(delta^2+|eta|^2)^(3/4)-delta^(3/2)],
+I(S)=integral_0^S[Rself-(nu/2)Deta],
+S_E(S)=integral_0^S[Zu+Zb].
+```
+
+The original regularizer remains `delta=10`, and the original strain
+satisfies `4<=M1<=10`. Reports include both endpoint ratios
+`I/(2S_E)` and `I/(sqrt(10)S_E)`, together with the largest positive
+first ratio sampled at accepted time steps. A sampled maximum is not
+an upper bound between samples or over other solutions.
+
+### Keep the physical reference and numerical defects separate
+
+Writing `G_b=grad b`, `W0=curl u0`, `H0=u0`, `G0=grad u0` and
+`c=exp(-11nu t)`, the complete physical reference source is
+
+```text
+Rref_vec=c^2 curl N(u0)
+         +c[G_b W0+G0 eta-(b.grad)W0-(H0.grad)eta].
+```
+
+It includes the shared phases and the interactions of the generated
+motion with the original heat. For the continuum equation,
+`A'+nu Deta=Rself+Rref`, where
+`Rref=integral a eta.Rref_vec`.
+
+The finite Galerkin recorder separately retains the signed and absolute
+time integrals of projection work and the spatial chain/transport
+quadrature defect. Its sampled balance is
+
+```text
+A'+nu Deta=Rself+Rref+P_model+Q_space.
+```
+
+Here `P_model` pairs the difference between the model's curl source and
+the physical nonlinear expression with `a eta`. The term `Q_space`
+records transport and diffusion chain-rule quadrature. The change in
+`A` is also compared independently with the integrated direct entropy
+derivative, exposing time-integration error. Closure of this account
+does not bound the distance between the numerical model and the PDE.
+
+### A later positive burst can draw on earlier depletion
+
+The following completed probes use `nu=.001`, prescribed horizon `1.5`
+and requested step cap `.004`. They stop at physical reports once the
+upper-band palinstrophy fraction exceeds `.005`.
+
+| Grid | Time | Accumulated `I` | Current `Rself-(nu/2)Deta` | Upper-band fraction | Report status |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 128³ | .7 | -6.164504 | -21.422121 | .000931 | below warning |
+| 192³ | .7 | -6.164310 | -21.417003 | .0000433 | below warning |
+| 192³ | .9 | -8.248766 | +7.511932 | .002106 | below warning |
+| 128³ | .8 | -7.930008 | -12.176271 | .005638 | stopped on warning |
+| 192³ | 1.0 | -6.095958 | +37.116740 | .010254 | stopped on warning |
+
+At the common below-warning time `.7`, the accumulated excesses differ
+by about `.00314%`. The grids and step controllers differ; this is not
+an isolated spatial error estimate. The warning endpoints are retained
+as model diagnostics, not evidence of resolved PDE behavior.
+
+The positive current burst at `.9` occurs while the complete accumulated
+account is still negative. No heat reference, reserve or starting time
+was reset. This numerical example illustrates compensation across time;
+it neither proves a universal zero allowance nor refutes positive
+complete-prefix examples established elsewhere.
+
+At the stopped 192³ endpoint, integrated model projection work is about
+`-.05131`, spatial quadrature work about `-.001946`, and the complete
+entropy-balance residual about `-1.52e-7`. These are consistency
+diagnostics, not rigorous error bounds. Doubling only the final field's
+quadrature grid checks the observation on that same field; it does not
+produce a finer fluid evolution.
+
+### What remains to be paid
+
+The existing analytic bound `integral |Rref|<=Kref`, fixed from original
+data, and `A>=0`, `Deta>=0` imply
+
+```text
+I(S)=A(S)+(nu/2)integral_0^S Deta-integral_0^S Rref >=-Kref.
+```
+
+Earlier negative credit therefore has a finite original reference
+allowance; it cannot be reissued at a composition seam. This lower
+bound does not supply the required upper bound
+`I(S)<=C_D sqrt(M1) S_E(S)` for every actual prefix. That estimate, or a
+different finite full-datum price accepted by continuation, remains open.
+
+`--check` compares the entropy derivative with an independent centered
+variation, the full reference source with a nonlinear source difference,
+and an instrumented velocity step with the existing solver. A short
+step-halving check reduces the entropy residual from about `1.48e-9`
+to `8.05e-11`. Recovery output retains the original initial field,
+current velocity, spent integrals, physical time and configuration.
+These are numerical checks; no new Lean theorem is asserted.
+
+```sh
+python3 lean/navier-stokes/labs/critical_complete_history.py --check
+python3 lean/navier-stokes/labs/critical_complete_history.py --n 128 --time 1.5 --output HISTORY.json --checkpoint STATE.npz
+```
