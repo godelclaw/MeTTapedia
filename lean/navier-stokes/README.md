@@ -93,6 +93,12 @@ start, retaining projection and quadrature defects. A completed finite
 probe has a positive current burst while its accumulated excess remains
 negative. This tests signed history; the arbitrary-data payment is open.
 
+The [velocity--curl completion](labs/README.md#a-signed-velocity--curl-completion-retains-essential-compensation)
+connects critical self work to velocity--vorticity alignment. Actual
+short-time prefixes reject one unsigned conversion through the spent
+energy clock: it loses essential cancellation as viscosity decreases.
+The original signed coupling and full-datum allowance remain open.
+
 ## Whole-space continuation from a velocity L4 cap
 
 [`WholeSpaceL4Continuation`](MettapediaNS/WholeSpaceL4Continuation.lean)

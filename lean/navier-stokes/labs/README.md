@@ -126001,3 +126001,128 @@ These are numerical checks; no new Lean theorem is asserted.
 python3 lean/navier-stokes/labs/critical_complete_history.py --check
 python3 lean/navier-stokes/labs/critical_complete_history.py --n 128 --time 1.5 --output HISTORY.json --checkpoint STATE.npz
 ```
+
+
+## A signed velocity--curl completion retains essential compensation
+
+[`critical_lamb_completion.py`](critical_lamb_completion.py) tests an
+alignment-based sufficient price for the same generated critical account.
+The identities below hold for smooth solenoidal fields on the torus or
+on `R3` with sufficient decay. The counterexample uses actual short-time
+periodic NS prefixes; its PDE interval and uniform remainder estimates
+are analytic, not newly Lean-certified.
+
+### The exact self source sees velocity--vorticity alignment
+
+Keep `b=u-exp(nu t Delta)u0`, `eta=curl b`, the original `delta>0`,
+`rho=sqrt(delta^2+|eta|^2)` and `a=3/(2sqrt(rho))`. Put
+
+```text
+H=D2 Phi_delta(eta)=a[I-eta tensor eta/(2rho^2)],
+G_ij=partial_j eta_i, Deta=integral tr(G^T H G),
+L=b cross eta, Q=[L]_cross, Qx=L cross x.
+```
+
+This fixes the cross-product convention; the opposite Lamb-vector sign
+is also common. The identity
+`curl L=(eta.grad)b-(b.grad)eta` retains the transport term.
+Its global entropy pairing cancels transport and gives
+
+```text
+Rself=integral curl(a eta).L=integral tr(G^T H Q).
+```
+
+This is an integrated identity, not equality of its pointwise densities.
+Since `L.eta=0`, the exact dual norm and completed square are
+
+```text
+k=tr(Q^T H Q)=a[2-|eta|^2/(2rho^2)]|b cross eta|^2,
+Rself-(nu/2)Deta
+  =integral k/(2nu)-(nu/2)integral ||G-Q/nu||_H^2.
+```
+
+Both amplitude and direction diffusion remain in `H`. The second term
+is nonpositive. Keeping it is essential; rewriting the account does
+not construct a reserve or establish its original-data bound.
+
+[Buaria--Pumir--Bodenschatz](https://doi.org/10.1038/s41467-020-19530-1)
+relate velocity--vorticity alignment to self-attenuation in turbulence.
+That motivates this exact observer; their statistical result is not
+an arbitrary-data payment theorem.
+
+### Absolute absorption fails to pay the proposed spent clock
+
+Discarding the compensating square would require the stronger condition
+
+```text
+integral_0^S integral k <=2nu C_D sqrt(M1) S_E(S),
+S_E=integral_0^S[Zu+Zb], M1=||grad u0||op,infty,
+```
+
+to establish the proposed signed coupling through this method. With one
+finite domain constant `C_D`, independent of viscosity, this sufficient
+condition is false even on actual common short-time prefixes.
+
+Reuse the smooth datum `u0=U+N(U)/4`, `U=(sin y,sin z,sin x)`.
+For the complete projected source `V=N(u0)`, `c0=curl V`, exact
+normalized Fourier means give
+
+```text
+W0=mean|V cross c0|^2=5054805/16777216>0,
+mean[c0.grad V c0]=421/16384>0.
+```
+
+Every quadratic output and canonical pressure is retained. Uniform
+local high-Sobolev NS bounds for `0<nu<=1` provide one interval and
+original remainder constants such that
+
+```text
+b^nu(t)=t V+O(t^2), eta^nu(t)=t c0+O(t^2),
+integral_0^S integral k
+  =2a_delta (2pi)^3 W0 S^5/5+O(S^6),
+a_delta=3/(2sqrt(delta)).
+```
+
+Choose one sufficiently small original `S0`, keeping `delta` fixed.
+The left side is bounded below by a positive constant uniformly in
+viscosity. On that same interval `S_E(S0)` has an original upper bound
+independent of viscosity, so the proposed right side tends to zero as
+`nu` tends to zero. No external force, separately prepared child or
+finite-mode evolution is used in this local PDE argument.
+
+The actual signed cost stays uniformly finite. The positive completion
+price and compensating square each grow like `1/nu` and cancel.
+This rejects only the displayed unsigned conversion. It does **not**
+reject the original signed coupling, a full-datum allowance with its
+permitted viscosity dependence, a datum-paid startup term, a different
+regularizer choice, or global regularity.
+
+### A developed field shows the size of the cancellation
+
+Read-only replay of the existing 512³ Kida--Pelz field at `t=1.5`,
+`nu=.001`, `delta=10` gives:
+
+| Quantity | Physical-volume value |
+| --- | ---: |
+| Positive completion price | 989591.221308 |
+| Compensating square | 989179.447615 |
+| Direct self work minus half-diffusion | 411.788071 |
+| Weak-pair minus direct-work quadrature residual | -.014378 |
+
+About `99.9584%` of the positive price is canceled. The pointwise
+completed-square algebra closes to about `4.1e-9`; the separate weak
+identity quadrature residual remains visible. These are finite Galerkin
+diagnostics, not a new simulation, continuum enclosure or complete
+critical-history integral.
+
+The exact checker verifies the critical Hessian, cross-matrix pairing,
+dual coefficient, signed square, complete Fourier source and positive
+birth coefficient. A separate spatial fixture checks the weak critical
+identity. Full two-parameter NS rescaling also preserves the proposed
+quadratic clock; homogeneity supplies no missing dynamic gain.
+The necessary arbitrary-history signed estimate remains open.
+
+```sh
+python3 lean/navier-stokes/labs/critical_lamb_completion.py --check
+python3 lean/navier-stokes/labs/critical_lamb_completion.py --checkpoint CHECKPOINT.npz
+```
