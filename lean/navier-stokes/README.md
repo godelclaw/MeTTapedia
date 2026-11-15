@@ -36,6 +36,12 @@ The remaining physical self-stretching price is open; its free-payment
 version fails on an actual generated periodic prefix. The continuum
 estimates and local interval arguments are not new Lean certificates.
 
+The [original-scale audit](labs/README.md#original-strain-scale-separates-paid-bursts-from-the-open-fine-history)
+separates this self work into an already paid coarse-strain part and an
+open signed fine-strain history. The delayed positive examples lie in the
+coarse regime relative to their original data. They test retained memory,
+not the missing fine-scale price; the arbitrary-data bound remains open.
+
 ## Whole-space continuation from a velocity L4 cap
 
 [`WholeSpaceL4Continuation`](MettapediaNS/WholeSpaceL4Continuation.lean)

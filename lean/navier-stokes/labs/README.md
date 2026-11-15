@@ -124855,3 +124855,89 @@ ratio decreases like `n^-2`; larger preparation frequencies cannot validate
 the new estimate. Forward creation of fine active geometry relative to the
 original strain remains the decisive test. Neither a future norm assumption
 nor another conditional formalization supplies that missing input.
+
+
+## Original strain scale separates paid bursts from the open fine history
+
+The preceding delayed pressure and stretching examples require a scope
+qualification when testing the original-strain clock. Their later positive
+work is below the original strain-diffusion cutoff; it does not demonstrate
+an unpaid fine-scale event. The statements in this section are analytic,
+not new Lean certificates.
+
+Keep the same original heat reference, generated velocity `b`, generated
+curl `eta`, fixed smoothing `delta`, and complete diffusion `Deta`. Split
+only the strain at the original cutoff
+
+```text
+M1=||grad u0||op,infty,       k*=sqrt(M1/nu),
+Rcoarse=integral DPhi_delta(eta).grad(P_<=k* b)eta,
+Rfine=integral DPhi_delta(eta).grad(P_>k* b)eta.
+```
+
+Both curl factors remain the same full `eta`; every cross interaction is
+retained. For `rho=sqrt(delta^2+|eta|^2)` and
+`Phi_delta(eta)=rho^(3/2)-delta^(3/2)`, the pointwise bound
+`DPhi_delta(eta).eta<=2Phi_delta(eta)` follows from
+`t^4-4t+3=(t-1)^2(t^2+2t+3)>=0`, with `t=sqrt(rho/delta)>=1`.
+
+### The coarse work already has an original-data allowance
+
+Write `E0=||u0||2^2`, with physical integrals and torus volume `V=(2pi)^3`.
+Energy and heat contraction give `||b||2<=2sqrt(E0)`. Fourier Cauchy--Schwarz
+therefore gives the original bound
+
+```text
+T3: Mlo=2sqrt(E0/V) [sum_(0<|k|<=k*) |k|^2]^(1/2),
+R3: Mlo=2sqrt(E0) k*^(5/2)/(sqrt(10) pi).
+```
+
+The whole-space formula uses the unitary Fourier convention. In either
+case `||grad P_<=k* b||op,infty<=Mlo`. Reusing the earlier original bound
+`integral_0^S Keta<=Kstar` and `Aeta<=Keta` yields
+
+```text
+integral_0^S |Rcoarse| <= Klo=2Mlo Kstar.
+```
+
+This is the existing coarse payment applied to the same generated-curl
+observer, not a new critical gain. The remaining sufficient input is one
+finite original-data `Kfine`, valid before every same-datum prefix, with
+
+```text
+integral_0^S [Rfine-(nu/2)Deta] <= Kfine.       OPEN
+```
+
+Then `Kself=Klo+Kfine` feeds the earlier continuation route. This is a
+signed history price: earlier negative diffusion can pay later bursts.
+An absolute or positive-part price would be a stronger requirement.
+
+### The delayed examples are coarse relative to this cutoff
+
+For the preceding `u0_n=n a cos(nz)A_1`, with
+`a=sqrt(4nu lambda)` and `lambda>=1572nu/5`, evaluation at
+`x=y=0,z=pi/(2n)` gives
+
+```text
+M1 >= 4a n^2 cos(pi/(2n)) >= 2a n^2,       n>=2,
+a/nu>32,                              hence k*>8n.
+```
+
+Every term in the finite degree-three comparison has frequency below
+`4n` for `n>=128`. The unrestricted actual error is still retained.
+On the later fixed window, the actual `b_n` converges in `H6` to the
+smooth prepared flow and `k*(n)` tends to infinity. Its fine strain
+therefore tends uniformly to zero. The full diffusion tends to a
+strictly positive value on a smaller window, so
+
+```text
+Rfine_n-(nu/2)Deta_n < 0
+```
+
+there for sufficiently large `n`, despite positive total self work and
+pressure-enhanced acceleration. No sign is asserted over the entire
+earlier preparation interval. These actual histories refute forgetting
+prepared state or resetting the reserve; they do not refute the remaining
+fine price. Forward renewal beyond the original strain-diffusion scale
+remains the necessary adversarial target. Neither that price nor the
+original-strain clock has been proved for arbitrary data.
