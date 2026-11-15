@@ -123010,3 +123010,182 @@ No Lean declarations or axioms change.
 ```sh
 python3 -O lean/navier-stokes/labs/harmonic_fine_renewal.py
 ```
+
+## Pressure-driven fine growth and local direction diffusion
+
+`pressure_direction_birth.py` tests whether the fine return in FR8 above
+can be funded by the direction distortion that it creates. There is a
+sharp positive geometric estimate. Its connection to actual NS evolution
+also shows a timing obstruction: the fine moment starts growing before
+enough local directional diffusion has accumulated. An initial allowance
+or a different currency remains necessary for this proposed payment.
+
+### A sharp joint pressure observation
+
+Let p be smooth on a neighborhood of B_R(0), with Delta p constant there.
+Put `Pi=Id-e_z e_z^T` and
+
+```text
+A=(p_xz,p_yz), J=grad A,
+Q=integral_B_R |grad Pi Hess(p)e_z|^2,
+K(x,y,z)=-15[[z,0,x],[0,z,y]]/(8pi R^5).
+p_zzzz(0)=integral_B_R K:J,
+integral_B_R |K|^2=15/(4pi R^5),
+|p_zzzz(0)|^2<=15 Q/(4pi R^5).                     (PD1)
+```
+
+This is one joint observation of the same pressure Hessian. For a harmonic
+scalar f, `integral_B_R x_i f=(4pi R^5/15)partial_i f(0)`.
+Apply it to the four third derivatives in K:J. Their derivatives sum to
+`2(p_xxzz+p_yyzz)=-2p_zzzz`, proving PD1 before Cauchy--Schwarz.
+All those third derivatives are harmonic because Delta p is constant.
+
+The constant is sharp. For
+`H4=z^4-3z^2(x^2+y^2)+(3/8)(x^2+y^2)^2`,
+
+```text
+grad(H4_xz,H4_yz)=-12[[z,0,x],[0,z,y]],
+Q_H4=768pi R^5/5, H4_zzzz=24.                      (PD2)
+```
+
+The checker tests all nine harmonic quartic basis elements, as well as
+cubic, sixth-order and constant-Laplacian pressure terms. The argument
+applies to a full smooth pressure, without truncating its higher harmonics.
+It holds on either domain for an embedded ball under the displayed local
+hypothesis.
+
+### The distortion belongs to the actual vorticity direction
+
+Use the actual unforced NS data and fine row moment W_f from FR4--FR8,
+with initial affine core
+`B_0=a diag(-1/2,-1/2,1)+b rotation_z`, b>0, and omega_0=2b e_z.
+The actual vorticity jets give
+
+```text
+xi=omega/|omega|,
+xi_t(0)=0, xi_tt(0)=-Pi Hess(p_0)e_z,
+D_xi(t)=integral_B_R |grad xi(t)|^2=(Q/4)t^4+o(t^4).
+W_f(t,0,e_z)=1+c4 t^4+o(t^4),
+c4=-(R^2b^2/108)p_0,zzzz(0).
+|W_f^(4)(0)|^2<=5b^4 Q/(27pi R),
+|c4|^2<=5b^4 Q/(15552pi R).                        (PD3)
+```
+
+Initial nonzero constant vorticity and local smoothness keep xi well
+defined on this fixed smaller ball for a short interval. These are actual
+Eulerian spatial direction fields, rather than independent transported
+vectors. Pressure, viscosity and all parents remain those of the full
+fluid, as in FR4. The required pressure-time cancellations are not
+replaced by a frozen pressure.
+
+Thus this fine return cannot occur without producing direction distortion.
+PD3 controls its initial coefficient; it does not bound that distortion
+over the subsequent history or prove that viscosity pays the whole return.
+W_f remains a sufficient deformation moment. Its growth is not asserted
+to equal growth of the physical vorticity magnitude.
+
+### Compact actual data attain the pressure coefficient
+
+Exact initial sharpness can be realized on R3 using three surrounding
+annuli, rather than independently prescribing a harmonic pressure.
+For a unit axis n and a smooth compact radial profile f supported away
+from zero, the field
+
+```text
+u_(m,n)(x)=f(|x|)(n.x)^m(n cross x)                 (PD4)
+```
+
+is divergence free. For axis e_z, r=|x| and c=z/r, its full canonical
+pressure source is
+
+```text
+tr[(grad u)^2]
+ =-2r^(2m)c^(2m)f^2-2r^(2m+1)c^(2m)(1-c^2)f fprime.
+```
+
+Let A_l and B_l be the Legendre coefficients of `c^(2m)` and
+`c^(2m)(1-c^2)`. The radial Poisson formula and integration by parts give
+the coefficient of the inner solid harmonic `r^l P_l(c)`:
+
+```text
+[-2A_l+(2m-l+2)B_l]/(2l+1)
+                    *integral r^(2m-l+1)f(r)^2 dr. (PD5)
+```
+
+Both endpoints vanish because f is compact in an annulus. In particular,
+with `I_k=integral r^k f(r)^2 dr`, the entire inner pressures are
+
+```text
+m=1: C-(8/35)I_1 H2(n),
+m=2: C-(16/105)I_3 H2(n)-(16/231)I_1 H4(n),
+H2(n)=(n.x)^2-(|x|^2-(n.x)^2)/2.                  (PD6)
+```
+
+The possible fourth harmonic for m=1 and sixth harmonic for m=2 cancel
+exactly. There are no higher angular modes in these sources.
+
+Place an m=2 shell with axis e_z and m=1 shells with axes e_x and e_y
+on three disjoint concentric annuli outside a compact solid-rotation core.
+Choose each transverse shell's I_1 to equal `(2/3)I_3` of the axial shell.
+Since `H2(e_x)+H2(e_y)+H2(e_z)=0`, their quadratic pressure cancels,
+leaving a negative pure quartic and a constant in the core. The compact
+radial solid-rotation datum has quadratic core pressure. The combined
+initial pressure is therefore quadratic minus d H4, d>0, and attains
+the coefficient in PD3. Amplitudes choose any prescribed d>0.
+
+Disjoint supports justify adding their INITIAL pressure stresses exactly.
+Later shell interactions follow the complete unforced NS evolution; their
+shape and pressure are not held fixed. Local existence and FR4--FR8 give
+actual positive fine-moment growth at every nu>0. This exact sharpness
+construction is whole-space; its periodic exact analogue is not claimed.
+The local inequality PD1 applies in both settings, and FR10 already gives
+periodic actual positive returns with their higher harmonics retained.
+
+### Local spent diffusion arrives one order later
+
+For any one fixed actual FR datum with `p_0,zzzz(0)<0`, c4>0 and Q>0.
+For p=0,1,2 define the LOCAL directional expenditure
+
+```text
+A_p(t)=nu integral_0^t integral_B_R |omega|^p |grad xi|^2.
+A_p(t)=[nu(2b)^p Q/20]t^5+o(t^5),
+(W_f(t,0,e_z)-1)/A_p(t)
+       ~20c4/[nu(2b)^p Q t] -> infinity.          (PD7)
+```
+
+The weights p=1 and p=2 are the directional parts of magnitude and
+enstrophy diffusion, respectively. The expansion uses uniform convergence
+`|omega| ->2b` on the fixed ball. It includes actual changing geometry
+and positive viscosity.
+
+Consequently no finite multiplier, even one depending on this full fixed
+initial datum, viscosity and horizon, pays every small-prefix fine excess
+solely from A_p. This rejects that localized diffusion-only toll.
+It does not refute global directional expenditure, whose exterior and
+cutoff regions can already dissipate initially. It also does not refute
+an additive initial allowance, a reserve carrying the surrounding parents,
+or a price restricted to records above an original-data threshold.
+
+A Young repair of the coefficient estimate is explicit:
+
+```text
+|c4|<=epsilon Q+5b^4/(62208pi epsilon R), epsilon>0. (PD8)
+```
+
+The positive remainder must be funded. It is not supplied by declaring
+the local initial direction distortion zero, and the HF coarse-strain
+L1 allowance does not establish a b^4/R history bound. Under NS scaling,
+Q scales as lambda^7 and c4 as lambda^8; scaling epsilon as lambda makes
+both sides of PD8 scale alike. No critical power gain is obtained.
+
+The result gives a quantitative link between fine growth and actual
+direction geometry, then rejects paying that growth only after local
+viscosity has spent its cost. It leaves the complete original-data
+fine-history payment open. General harmonic, stochastic and local PDE
+arguments remain analytic. The checker verifies the finite algebra,
+pressure sources, Legendre coefficients, joint constants and scaling;
+no Lean declarations or axioms change.
+
+```sh
+python3 -O lean/navier-stokes/labs/pressure_direction_birth.py
+```
