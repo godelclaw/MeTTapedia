@@ -124107,3 +124107,161 @@ unconditional regularity theorem follows from FC1--FC6.
 ```sh
 python3 lean/navier-stokes/labs/freeflight_critical.py
 ```
+
+## Joint forecast production and payment for prepared parents
+
+[`critical_forecast_pressure.py`](critical_forecast_pressure.py) tests the
+[critical forecast](#critical-forecast-curvature-and-the-spatial-flux-it-must-retain)
+after full spatial integration. It reuses the catalogue's actual datum
+`v=U-N(U)/4`, `U=(sin y,sin z,sin x)`, with the complete projected NS
+source N and canonical pressure. Its unweighted pressure sign is already
+known. The new check encloses the nonlinear critical weight and retains
+the entire unused coarse credit. Functional estimates and the local PDE
+transfer are analytic; there is no new Lean certificate or full history
+payment.
+
+### The combined source can increase the complete coarse account
+
+Use normalized period-2pi means here; physical integrals multiply all
+rates by V=(2pi)^3. For the unscaled v, let w=curl v, sigma=(grad v)w,
+Pv=Hess pressure(v), and Cv=sum_j(partial_j grad v)(partial_j w).
+The exact coefficients are
+
+```text
+<w.Pv w>=1/4096, <sigma.Pv w>=-177/1024,
+<w.Cv>=0, <sigma.Cv>=-141/4096,
+Ev=99/64, Zv=51/32, Qv=<|sigma|^2>=3033/4096.
+```
+
+The complete pressure has32modes and projected source54modes. The
+checker verifies both full NS tangent laws, with symbolic positive
+viscosity, and the common pressure/mixed divergence flux at every
+Fourier mode. Nonlinear outputs are not truncated.
+
+Fix physical nu>0 and any finite prescribed cutoff Lambda>0. Set
+`K=sum_(0<|k|<=Lambda)|k|^2`. Choose a finite integer n>=3 with
+
+```text
+n>Lambda, nu n^2>=1,
+n^4>=4096K^2 Ev^3, n^2>=8192nuK^2 Ev^2 Zv,
+L=256(1+nu n^2), H=1, b=256L^2,
+u0(x)=(L/n)v(nx).                                     (FP1)
+```
+
+This is an actual smooth solenoidal periodic datum. The exact covering
+maps viscosity nu n^2 to nu with time unchanged; it retains the entire
+nonlinear equation. It is used to test a price, not to simplify NS.
+
+Keep exactly the previous energy-based coarse account, even though
+this covered field has no nonzero pressure modes below Lambda:
+
+```text
+Mlo=K L^2 Ev/n^2,
+c=3Mlo^2/(4nu sqrt b), E=integral|u|^2,
+R(t)=exp(-t)[Acrit(t)+cE(t)], Acrit=integral Phi.
+R'(0)/V >=3L^4/256>0.                                 (FP2)
+```
+
+All of cE's unused credit, its kinetic debit and its discount remain.
+The nonlinear weight is enclosed: with a0=3/(32L), its relative
+error from a0 is at most24651/67108864. Complete Fourier product bounds,
+viscosity and the entropy discount leave a normalized margin
+`21215814125567/70368744177664>1/4`. The two coarse-credit losses are
+each at most1/16 by FP1, giving FP2. No unestimated quadratic
+approximation or omitted Laplacian is used.
+
+Smooth local NS existence and continuity give a genuine positive
+interval with R(t)>R(0). This rejects monotonicity of that particular
+reserve and a zero additional curvature price. It does not refute a
+finite full-datum allowance, a different original choice of smoothing
+or discount, or regularity. This event is prepared in the original
+fluid; it is not an infinite renewal or a beyond-original-record test.
+Energy decreases. The counterexample is periodic; no whole-space
+localization or common interval in n is asserted.
+
+### Pay the whole original heat-parent contribution on every prefix
+
+On either R3 or the fixed torus, retain the smooth-data hypotheses of
+FC1--FC6 and fix H,b>0 originally. Write
+
+```text
+U_h=exp(nu t Delta)u0, B_h=grad U_h,
+P_h=Hess pressure(U_h tensor U_h),
+C_h=sum_j(partial_j B_h)(partial_j omega),
+Q_h=-integral a d.(P_h omega+2nu C_h),
+Q_gen=-integral a d.[(P-P_h)omega
+              +2nu sum_j partial_j(B-B_h)partial_j omega],
+Acrit'+nu D=Q_h+Q_gen.                                (FP3)
+```
+
+The original heat reference is not asserted to solve NS. Actual omega,
+shared phases and all generated parents remain. At time zero Q_gen=0;
+the positive source in FP2 belongs entirely to the prepared contribution.
+
+Let Wj(t) be original heat Wiener moments, normalized so that
+`||grad^j U_h||infinity<=Wj(t)`. They are finite from the admitted smooth
+Sobolev data and nonincreasing. The full quadratic pressure multiplier
+and its convolution give
+
+```text
+M(t)=4W0(t)W2(t)>=||P_h||op,infinity,
+G(t)=W2(t)>=||grad B_h||F,infinity,
+ell(t)=sqrt6 H M(t)b^(-1/4),
+|Q_h|<=ell(t)sqrt(Acrit Z)+8nu H G(t)sqrt(Acrit D),
+Q_h<=nu D/4+k(t)Acrit+ell(t)^2 H Z/4,
+k(t)=1/H+64nu H^2G(t)^2.                              (FP4)
+```
+
+The mixed estimate uses `a|z|^2<=2Phi` and the critical Hessian lower
+bound. Two explicit Young squares retain both original coefficients.
+No future norm or L-infinity bound for a bare Riesz transform is assumed.
+
+One original account pays this entire prepared source:
+
+```text
+c_h=ell(0)^2 H/(8nu), beta=exp(-integral_0^t k),
+beta>=exp[-1-64nu H^3G(0)^2]>0 on[0,H],
+[beta(Acrit+c_hE)]'+(3nu/4)beta D
+ <=beta Q_gen-k beta c_hE
+       -(H/4)beta[ell(0)^2-ell(t)^2]Z.                 (FP5)
+```
+
+It holds at arbitrary amplitude on every supplied actual smooth prefix,
+with one absolute clock and one energy debit. This replaces the
+coarse-only partial account; it does not spend its dissipation twice.
+It reuses the established original-heat method with the critical weight.
+A large original coefficient is not proof that Q_gen has been paid.
+
+### The remaining physical estimate is still open
+
+One finite ORIGINAL bound, before every same-datum prefix, on
+`integral_0^S beta[Q_gen-(nu/4)D]dt` would control the critical stock
+and diffusion and feed the existing order-one continuation comparison.
+No such arbitrary-history bound is established here.
+
+For `b_gen=u-U_h`, the exact equation remains
+`(b_gen)_t-nu Delta b_gen=N(u)`, with b_gen(0)=0. The pressure difference
+contains the full mixed and self stresses of b_gen. With receiver
+`c_vec=a d`, its joint weak source is
+
+```text
+Q_gen=sum_ik integral partial_k(c_vec_i)
+       [(partial_i(p-p_h))omega_k
+          +2nu sum_j(B-B_h)_ij partial_j omega_k].      (FP6)
+```
+
+The mixed part is bounded by
+`8nu H integral|grad b_gen|op Ddensity`. This coefficient begins at
+zero but need not stay small. An unknown future supremum or a tiny
+initial sector cannot replace the required history estimate. The split
+still contains the full nonlinear problem; no critical power gain has
+been obtained by changing notation or applying a covering.
+
+The exact forcing curl/gradient terms and energy work remain in a
+forced or altered equation. FP1--FP6 neither embed a forced singularity
+into an unforced flow nor exclude every such mechanism. The full
+arbitrary-data theorem on both domains remains open.
+
+```sh
+python3 -O lean/navier-stokes/labs/critical_forecast_pressure.py
+```
