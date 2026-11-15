@@ -122147,3 +122147,224 @@ The finite checks cover template identities, the complete source law,
 cubic symmetries, all Newtonian tensor coefficients, the retained base
 polynomial, scaling and the reused exact Gaussian moment. Compactification,
 multipole error bounds and passage to local NS histories remain analytic.
+
+
+## A paid harmonic boundary component retains its physical stretching
+
+`harmonic_boundary_payment.py` applies a local pressure tool to the complete
+current velocity, including all internally generated parents. A finite
+original account pays the harmonic component's deformation at a fixed
+radius and at a radius shrinking with remaining energy. The construction
+also identifies its unavoidable vorticity coupling and the remaining
+critical-scale gap. It does not bound the complementary stretching.
+
+### Reuse the local Stokes pressure projection
+
+[Wolf, Corollary 6.5(58)](https://arxiv.org/html/1611.01482v1)
+provides the local pressure-gradient estimate used here. On a ball
+B_R(z), define the observation by the auxiliary Dirichlet Stokes solve
+
+```text
+-Delta z_st+grad q=u, div z_st=0, z_st,boundary=0, mean q=0,
+h=grad q, v=u-h.                                   (HB1)
+```
+
+For solenoidal u, q is harmonic. The estimate and dilation of the
+unit-ball problem give
+
+```text
+||h||L2(B_R)<=C_St ||u||L2(B_R),
+Delta h=0, curl h=0, div h=0, curl v=curl u.         (HB2)
+```
+
+C_St is a finite unit-ball constant, independent of center and radius.
+This is the Stokes pressure projection, not the orthogonal Neumann
+projection; its norm is not silently set to one. In Wolf's notation
+`h=-grad p_h` and `v=u+grad p_h`. The field h has velocity units and is
+not the instantaneous physical NS pressure gradient. The auxiliary solve
+changes no fluid equation or physical force.
+
+For a harmonic scalar f, the ball reproducing identity is
+
+```text
+partial_j f(x)=5/(|B_rho|rho^2)
+                   integral_(B_rho) y_j f(x+y)dy.
+```
+
+Its derivative kernel has squared L2 norm `15/(4pi rho^5)`.
+Apply this identity to e.h and a unit derivative direction, then use
+Cauchy--Schwarz. Taking rho=R/2 gives the interior bound
+
+```text
+||grad h||op,Linf(B_(R/2))
+ <=sqrt(120/pi) R^(-5/2)||h||L2(B_R)
+ <=c sqrt(E(t))R^(-5/2), c=sqrt(120/pi)C_St.         (HB3)
+```
+
+Here E(t)=integral|u(t)|^2 is the full physical-volume kinetic norm.
+The same bound applies on embedded periodic balls. For a period-2pi
+torus with normalized energy E_norm, use `E=(2pi)^3 E_norm` in HB3.
+The general elliptic and harmonic estimates remain analytic; the checker
+verifies the polynomial moments, constants and scaling.
+
+### One original account pays this entire deformation component
+
+For every available smooth unforced prefix, positive viscosity gives
+`Eprime=-2nu Z`, with Z=integral|grad u|^2. For an original horizon H
+and a differentiable positive observation radius R(t), put
+
+```text
+b_R(t)=c sqrt(E(t))R(t)^(-5/2),
+J_R(t)=(H-t)b_R(t)>=0.
+J_Rprime+b_R
+ =-c nu(H-t)R^(-5/2)Z/sqrt(E)
+       -(5/2)(Rprime/R)J_R.                        (HB4)
+```
+
+The second term is a real cost for shrinking balls. It cannot be omitted
+by treating the observation as fixed while changing its radius.
+For fixed R, HB4 already pays the full absolute harmonic strain, without
+any bound on a pressure time derivative.
+
+There is a shrinking choice that retains an original price. Fix R0>0
+from the original data and set, while E(t)>0,
+
+```text
+R_E(t)=R0[E(t)/E0]^(1/5),
+b0=c sqrt(E0)R0^(-5/2), b_R_E(t)=b0,
+J(t)=(H-t)b0>=0, Jprime+|e.grad h e|<=0              (HB5)
+```
+
+for any unit direction e observed in the interior half-ball.
+The energy derivative and radius derivative in HB4 cancel exactly.
+The zero-energy state has u=h=0 and is treated separately. R_E never
+exceeds R0, so choosing R0 below the periodic injectivity radius suffices
+in that setting. The price is `J(0)=H b0`, fixed before every same-datum
+prefix. This reuses the remaining-energy accounting principle of the
+[complete parent payments](#the-complete-moving-parent-pressure-has-an-original-history-payment).
+It is not a fresh allowance whenever parents regenerate.
+
+On the actual additive-noise flow, the derivative of a transported vector
+satisfies J_flow'=grad u(X)J_flow. For its normalized direction e_t,
+
+```text
+dlog|J_flow e0|/dt=e_t.S_v e_t+e_t.grad h e_t,
+exp(integral e_t.grad h e_t)<=exp(H b0).             (HB6)
+```
+
+This is a pathwise bound for that factor. The remaining exponent still
+uses the SAME actual u-driven path and transported direction. It is not
+replaced by a direction or path from an independently evolved v.
+For a fixed local representation, stop at exit from its interior half-ball;
+an exit contribution in a reconstruction is not discarded. Uniform scalar
+bounds also permit changing observation centers, but differentiating a
+selected v equation would require the selection terms. All time segments
+carry E0,R0,H and absolute time forward.
+
+### Removing a field does not remove its push on vorticity
+
+The exact equation for omega=curl u=curl v is
+
+```text
+omega_t+v.grad omega=omega.grad v+nu Delta omega
+                           +omega.grad h-h.grad omega.     (HB7)
+```
+
+Both coupling terms remain. They come from the actual surrounding fluid,
+not an independently supplied force. In particular, v is not asserted to
+solve unforced NS on its own.
+
+A compact actual-flow test makes this distinction sharp. In a ball take
+`u0=(S+A)x`, with S symmetric trace free and A antisymmetric. The exact
+auxiliary Stokes solution is
+
+```text
+z_st=(R^2-|x|^2)Ax/10, q=x.S.x/2,
+h=Sx, v=Ax, sym grad v=0.                           (HB8)
+```
+
+The checker verifies the full Stokes equation, solenoidality, auxiliary
+no-slip boundary, harmonicity and unchanged curl. Extend the physical
+initial velocity smoothly by
+
+```text
+U=curl[chi(x)(-x cross((S+A)x))/3],
+chi=1 on the core, chi smooth radial and compact outside.
+```
+
+This retains the cutoff-return vorticity and is genuinely solenoidal.
+Choose `S=a diag(-1/2,-1/2,1)`, a>0, and let A be a rotation of strength
+beta>0 about e_z. In the core,
+
+```text
+omega0=2beta e_z, Delta omega0=0,
+omega_t(0)=a omega0, although sym grad v=0.          (HB9)
+```
+
+These are actual NS initial derivatives at every nu>0. The pressure is
+the full canonical pressure of U; only its gradient's curl vanishes in
+the vorticity equation. Classical smooth local existence and continuity
+extend the sign to nonzero short intervals. There is no uniform interval
+length over the family and no new global-vorticity-record assertion.
+Kinetic energy decreases. The same compact fixture can be embedded in
+a periodic fundamental cell. Its positive stretching is precisely the
+harmonic coupling retained in HB7, not a failure of HB5's finite payment.
+
+### The radius estimate is sharp; critical coverage remains open
+
+Let E_U=||U||2^2 and concentrate the fixed compact fixture as
+
+```text
+U_ell(x)=ell^(-3/2)U(x/ell)/sqrt(E_U),
+||U_ell||2^2=1,
+|grad h_ell(0)|op=a ell^(-5/2)/sqrt(E_U)
+```
+
+on its affine core. Thus the inverse-radius power in HB3 cannot be
+improved using only global energy, even on actual short-time unforced NS
+histories. This does not exclude a joint improvement using geometry,
+the current maximum or its history.
+
+At a current vorticity scale Omega, the viscous critical radius is
+`R_c=sqrt(nu/Omega)`. HB3 alone then gives
+
+```text
+b_R_c<=c sqrt(E0)nu^(-5/4)Omega^(5/4).
+R_energy=(E0/Omega^2)^(1/5),
+R_energy/R_c=E0^(1/5)nu^(-1/2)Omega^(1/10).          (HB10)
+```
+
+At R_energy the bound is c Omega. The energy-adaptive radius R_E is
+not guaranteed to follow either scale. The spatial one-tenth gap has not
+disappeared. A sufficient condition for this energy estimate to give
+`|alpha_h|<=epsilon Omega` on the critical half-ball is
+
+```text
+E(B_R_c)<=epsilon^2 nu^(5/2)Omega^(-1/2)/c^2.        (HB11)
+```
+
+HB11 is a sufficient estimate, not a necessary physical condition;
+cancellations may help. Replacing global energy by energy in a moving
+ball also requires its full boundary flux. Neither a dynamic supply of
+HB11 nor a price for the complete complementary stretching is proved.
+
+The scaling audit is exact: for `u_lambda(x,t)=lambda u(lambda x,lambda^2 t)`
+and balls of radius R/lambda, the auxiliary fields transform as
+`z_st,lambda=lambda^-1 z_st`, `q_lambda=q`, `h_lambda=lambda h` and
+`v_lambda=lambda v`, with the rescaled arguments understood. The physical
+pressure instead scales as lambda^2. The original log allowance
+`H sqrt(E0)R0^(-5/2)` is invariant. In particular, the lambda=2 test makes
+the unpaid complement no smaller relative to the original problem.
+The component cap also applies to other divergence-free evolutions with
+the same kinetic cap. An averaged nonlinearity retains its additional
+curl defect in HB7; this payment alone is not the NS-specific gain.
+
+The result pays a current boundary component at arbitrary amplitude and
+without forgetting its evolving parents. It rejects deleting that
+component's coupling or regarding the corrected field as an independent
+fluid. It supplies no critical power gain, full continuation allowance,
+singular solution, new Lean declaration or axiom.
+
+```sh
+python3 -O lean/navier-stokes/labs/harmonic_boundary_payment.py
+```
