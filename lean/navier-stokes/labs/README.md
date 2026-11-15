@@ -123597,3 +123597,173 @@ No Lean declarations, axioms or continuation hypotheses change.
 ```sh
 python3 -O lean/navier-stokes/labs/critical_direction_potential.py
 ```
+
+
+## Physical critical renewal has an original coarse-strain payment
+
+[`critical_renewal_payment.py`](critical_renewal_payment.py) separates
+the preceding critical observer's source into transport and stretching,
+then applies the existing positive strain filter to a local critical
+renewal profile. The entire coarse contribution has one original
+payment for arbitrary actual smooth unforced histories. The remaining
+fine contribution is open. The PDE, kernel, Sobolev and interval
+arguments are analytic, supported by exact finite checks; no new Lean
+certificate or arbitrary-data regularity theorem is asserted.
+
+### Genuine stretching and a physical renewal observer
+
+In the complete rank-three datum from the preceding section, the
+second-order pair-source coefficients split as
+
+```text
+transport = 0,
+stretching = (17sqrt(6)-10)/24,
+source of mean|omega|^(3/2) = (9/8)epsilon^2+O(epsilon^3).
+```
+
+The inherited complete analytic remainder and finite parameters also
+make the local critical moment increase on an actual interval. The
+positive pair source is therefore genuine stretching at that order.
+This is a prepared, unthresholded moment; a renewal observer initially
+zero below the original maximum has a different initial rate.
+
+Let u be an actual smooth unforced incompressible NS prefix on R3 or
+the period-2pi torus, nu>0. Use physical-volume norms in both domains,
+`E=||u||2^2`, `Z=||grad u||2^2=||omega||2^2`, `E'=-2nu Z`.
+Fix `B>0`, `B>=||omega0||infinity`, before all same-datum prefixes.
+For `q=|omega|`, define the convex C1 profile
+
+```text
+Phi_B(q)=q^(3/2)-(3/2)sqrt(B)q+(1/2)B^(3/2), q>B,
+         0, otherwise,
+A_B=int Phi_B(q), A_B(0)=0,
+h=(q^(3/4)-B^(3/4))_+.
+```
+
+The full actual balance is
+
+```text
+A_B'+nu D_B=R_B,
+R_B=(3/2)int (sqrt(q)-sqrt(B))_+ q xi.S xi,
+D_B=int_(q>B)[3|grad q|^2/(4sqrt(q))
+             +(3/2)(sqrt(q)-sqrt(B))q|grad xi|^2],
+||h||2^2<=(3/2)A_B, D_B>=(4/3)||grad h||2^2.          (CR1)
+```
+
+Transport cancels in this local profile. Both diffusion terms remain.
+The value and first derivative agree at B, so there is no threshold
+surface delta; the observer also vanishes near vorticity zeros.
+On R3, `Phi_B(q)<=q^2/sqrt(B)` ensures integrability without assuming
+full-vorticity L1 or L3/2. Cutoff passages use bounds on each supplied
+smooth prefix, not as original future allowances.
+
+The complementary low observer is bounded by `(3/2)sqrt(B)` and its
+absolute stretching pairing has the known energy price
+`3sqrt(B)E0/(4nu)`. That prepared source is not charged again in CR1.
+The renewal observer grows like `sqrt(q)`; a bounded or logarithmic
+observer does not supply this power.
+
+### One nonnegative bank pays the whole coarse contribution
+
+Reuse the [identified harmonic strain filter](#the-harmonic-center-observation-is-an-explicit-strain-filter)
+`S_R=kappa_R*S`, with `C_E=35/(6pi)`. The same integration by parts gives
+`sup_x,e |e.S_R e|<=sqrt(C_E)R^(-5/2)sqrt(E)`.
+Split the actual strain algebraically into `S_R` and `S-S_R`, keeping
+the same current q and xi in `R_B=R_c+R_f`.
+
+The sharp elementary inequality
+
+```text
+sqrt(q)-sqrt(B)<=q/(4sqrt(B)), q>B
+```
+
+gives `|R_c|<=3Z sup_x,e|e.S_R e|/(8sqrt(B))`, with scalar equality
+at q=4B. Fix original `R0>0`, periodic `R0<pi`, and `0<=a<3/5`.
+For E0>0 use the causal radius `R(t)=R0(E(t)/E0)^a` and
+
+```text
+J_c(t)=3sqrt(C_E)R0^(-5/2)E0^(5a/2)E(t)^((3-5a)/2)
+                      /[8nu sqrt(B)(3-5a)],
+J_c>=0, J_c'+|R_c|<=0,
+J_c(0)=3sqrt(C_E)E0^(3/2)
+                      /[8nu sqrt(B)(3-5a)R0^(5/2)].   (CR2)
+```
+
+The zero-energy case and a possible zero-energy endpoint follow by
+continuity and the zero solution. This is one original payment for
+all shorter actual prefixes, at every amplitude, with all mutually
+interacting parents retained. Carry its remaining stock through seams.
+
+No moving-filter derivative is omitted: the entropy contains no R,
+and R enters only an instantaneous source identity. No filtered fluid
+is substituted into a new NS evolution. The range a<3/5 concerns this
+scalar bill; it does not enlarge the previous stochastic deformation
+theorem's radius range or identify R(E) with the critical radius.
+The coarse payment uses energy and the kinematic strain relation;
+it is not itself an NS-specific critical gain.
+The exact covering test `u=2v(2x,4t)` retains every nonlinear and pressure
+output; the remaining fine dynamics are not averaged away.
+
+### The exact unpaid fine history has a continuation consumer
+
+The remaining sufficient input is an original finite `K_f>=0`, fixed
+before every same-datum prefix `S<=H`, such that
+
+```text
+int_0^S [R_f-(nu/2)D_B]<=K_f.                         (CR3)
+```
+
+It would imply, with `L=J_c(0)+K_f`,
+`A_B+J_c+(nu/2)int D_B<=L`. The scalar inequalities
+`q<=2min(q,B)+5h^(4/3)` and `||min(q,B)||3^2<=B^(2/3)Z^(2/3)`,
+followed by ordinary interpolation and Sobolev, give
+
+```text
+int_0^S ||omega||3^2
+ <=8B^(2/3)H^(1/3)(E0/(2nu))^(2/3)
+      +50C_S(3L/2)^(4/3)(1/nu+iota H),
+iota=0 on R3, iota=1 on the fixed torus.               (CR4)
+```
+
+The low piece uses L2 curl even on the infinite-volume domain.
+Enstrophy Gronwall then gives an original order-one cap for the
+existing whole-space and periodic continuation consumers. Fixed
+domain normalization and norm identifications remain explicit analytic
+obligations; no new endpoint theorem or conditional Lean port is used.
+
+CR3 is **open**. It retains the actual fine strain, pressure parents,
+shared phases, changing geometry and complete generated motion.
+A joint price using unused coarse debit could be less costly; CR3
+does not characterize every possible reserve. An equation residual
+adds its full curl pairing to CR1, including for averaged equations.
+
+### A reached record requires a positive fine allowance
+
+Reuse the actual cyclic activation from the
+[thresholded Hardy entropy](#signed-hardy-stretching-and-renewal-above-an-original-threshold):
+`u0=A(sin y,sin z,sin x)`, `A=64nu`, `B=sqrt(3)A` its exact initial
+vorticity maximum. The complete initial source has twelve velocity
+modes; initial pressure is zero and its actual derivative has eight
+generated modes. The full local NS evolution is retained.
+
+For its four growing maxima, let `v=sqrt(3)A(A-nu)`, `a0=A/(2sqrt(3))`.
+The known physical peak expansion gives
+
+```text
+A_B(t)~16pi v^(7/2)t^(7/2)/(35sqrt(B)a0^(3/2)),
+R_B/(nu D_B) -> A/nu, as t decreases to zero.
+```
+
+For R0=1, the filter multiplier obeys `theta=1-m_1>=11/216`.
+Consequently `R_f/(nu D_B)->theta A/nu>3`. This rejects a separate
+zero-allowance fine diffusion price on a nonempty actual interval
+above the original maximum. It does not refute a nonzero original
+allowance, a larger datum-fixed B, sharing unused coarse credit or
+regularity. The coarse bank can have slack during this first burst.
+No unlimited renewal or whole-space realization of this periodic
+fixture is claimed. The missing result remains the complete CR3
+history payment, not another initial-time or local-window identity.
+
+```sh
+python3 -O lean/navier-stokes/labs/critical_renewal_payment.py
+```
