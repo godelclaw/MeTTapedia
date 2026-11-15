@@ -121511,3 +121511,200 @@ all arbitrary-data continuation claims remain open.
 ```sh
 python3 lean/navier-stokes/labs/projective_variance_cap.py
 ```
+
+## Exact parent tilt and full signed pressure production
+
+[`parent_pressure_tilt.py`](parent_pressure_tilt.py) checks an exact
+separation of the already-paid passive parent from the pressure history
+in (374)--(379). It retains a first-order pressure exponential under an
+identified sampling law, and computes that reaction's complete evolution.
+The change of measure supplies no critical geometric gain or arbitrary-data
+pressure allowance. The stochastic construction and PDE deductions below
+are analytic; the checker certifies finite algebra, not new Lean theorems.
+
+### PT1. A bounded parent weight on every actual prefix
+
+Use the same actual smooth unforced solution, original passive H, impulse
+I=H-u, and physical pressure as in (374). On R3 or the fixed flat torus,
+write
+
+```text
+L=partial_t+u.grad-nu Delta,
+B=grad u, B_H=grad H, A=grad I, P=Hess p, B=B_H-A,
+s=|omega|^2+delta,
+v_H=2omega.B_H omega/s,
+r=-2omega.A omega/s-2nu|grad omega|^2/s,
+Ls=(v_H+r)s.
+```
+
+Choose M>0 with M>=||u0||infinity and delta>0 with
+delta>=||omega0||infinity^2, once from the original datum. On each
+available smooth prefix construct the bounded positive linear solution
+
+```text
+LF=v_H F, F(0)=1.
+```
+
+The physical backward diffusion makes H(t-h,Y_h) a martingale. Its
+quadratic-variation identity and |H|<=M give
+`E int_0^t |grad H|^2 <=M^2/(2nu)`. Hence Cauchy--Schwarz gives
+`|E int_0^t v_H|<=M sqrt(2t/nu)`. Jensen's inequality supplies a lower
+bound for F; the existing exponential parent payment (378), with c=2,
+supplies its upper bound. For every endpoint t<=T,
+
+```text
+Cminus=M sqrt(2T/nu), Cplus=1/4+4M^2 T/nu,
+exp(-Cminus)<=F(t,x)<=exp(Cplus).                    (PT1)
+```
+
+Both constants are fixed before all same-datum smooth prefixes. Linear
+parabolic existence uses the bounded coefficients of each available
+prefix; no such future coefficient norm enters (PT1). Restricting a longer
+prefix gives the same F by uniqueness. The case u0=0 may also use any
+positive M. No pressure or physical fluid force has been changed.
+
+### PT2. Exact reconstruction at exponential order one
+
+Under the physical reversed diffusion P_u, the density process
+
+```text
+Z_h=F(t-h,Y_h)/F(t,x) exp int_0^h v_H(t-a,Y_a)da
+```
+
+has differential `dZ_h=Z_h sqrt(2nu)gradlogF.dW`. On a fixed smooth
+prefix its coefficients are bounded, so it is a true martingale. The
+resulting law Q samples the same physical fields with drift
+`-u+2nu gradlogF`. This drift changes sampling, not the NS equation.
+The exact quotient and reconstruction are
+
+```text
+[L-2nu gradlogF.grad](s/F)=r(s/F),
+s(t,x)/F(t,x)=E_Q[s(0,Y_t) exp int_0^t r].             (PT2)
+```
+
+Retaining the actual initial seed, delta<=s(0,y)<=2delta, yields
+
+```text
+s/(2delta F)<=E_Q exp int_0^t r<=s/(delta F).         (PT3)
+```
+
+Consequently an ORIGINAL uniform bound
+`log E_Q exp int_0^t r<=K(u0,nu,T)` would give
+
+```text
+int_0^S ||omega(t)||infinity dt
+ <=T sqrt(2delta) exp[(Cplus+K)/2], S<=T,             (PT4)
+```
+
+feeding the existing BKM continuation criterion. This avoids the increased
+exponential order of the Holder split in (379), by retaining its correlated
+change of law. It does not prove K. Conversely, an original uniform
+vorticity cap Omega would give
+`K<=log((Omega^2+delta)/delta)+Cminus` by (PT3). This converse records the
+strength of the remaining obligation; using that unknown cap to define K
+would be circular.
+
+Across a compatible seam, the intermediate F factors cancel and the
+potential integrals add. H, I, F, pressure and the initial seed are carried
+forward. Neither F nor the parental allowance is restarted.
+
+### PT3. The full reaction source survives the tilt
+
+Let C=grad omega, C_j=partial_j omega, A_j=partial_j A,
+U_j=partial_j B, and T_j=partial_j C. Define
+
+```text
+N=-2omega.Aomega-2nu|C|^2, r=N/s,
+M_A=sum_j [C_j.AC_j+C_j.A_j omega+omega.A_j C_j],
+K_C=sum_j C_j.[U_j omega+B C_j-C B[:,j]].
+```
+
+The actual equations `Lomega=Bomega` and `LA=P-AB` give
+
+```text
+LN=-2omega.Pomega-2(B_H omega).Aomega+2|Aomega|^2
+                 +4nu M_A-4nu K_C+4nu^2|grad C|^2,
+[L-2nu gradlog s.grad]r=(LN)/s-v_H r-r^2.             (PT5)
+```
+
+The checker differentiates N with independent first spatial increments
+and applies the full diffusion chain rule. In particular, the favorable
+`-r^2` is retained together with longitudinal pressure, impulse deformation,
+changing parents and every mixed-gradient and Hessian term. No bound on
+the positive part of the remaining source is supplied.
+
+Moreover, with `L_Q=L-2nu gradlogF.grad` and z=s/F,
+`L_Q-2nu gradlog z.grad=L-2nu gradlog s.grad`. Thus the parent weight
+cancels from this full reaction-observer drift. Changing the sampling law
+does not remove the physical production in (PT5). A real force, or an
+averaged-equation residual, adds terms to the equations for omega and A;
+the unforced identities cannot be applied with those sources omitted.
+
+Reuse the complete unforced pressure-start datum in (373), with a=4,
+nu=1 and delta=256. At the origin r=0, its actual forward source is
+
+```text
+Lr=73/3=64/3 from pressure + 3 from Hessian diffusion.
+```
+
+Under the law Q, the logarithm of the order-one pressure exponential
+starts as `(55/6)t^2+O(t^3)>0`. F(0)=1 makes its initial score zero, so
+the tilt leaves this second time coefficient unchanged. The distinction
+between the forward source and the backward moment coefficient retains
+the nonzero spatial Laplacian. This is the existing actual finite burst,
+with full canonical pressure and generated modes, not a new singularity
+or a refutation of an original-data startup allowance.
+
+### PT4. Finite sampling entropy is not the missing payment
+
+The parent payment gives, for every p>=0,
+
+```text
+E_(P_u) Z_t^p<=exp(1/4+4p^2M^2T/nu+p Cminus),
+D(Q||P_u)<=1/4+16M^2T/nu+2Cminus,
+D(P_u||Q)<=Cplus+Cminus.                             (PT6)
+```
+
+For the first entropy estimate use
+`E_Q int v_H<=log E_(P_u)exp(2 int v_H)-log F`;
+the reverse estimate follows from Jensen and the original first-moment
+bound. These constants control the likelihood, not its correlation with r.
+
+A probability example shows why those properties alone are insufficient.
+For n>=2, let a two-outcome event have probabilities
+`p_n=exp(-n^2)` under P and `q_n=exp(-n^2+n)` under Q. Give that event
+reward R=n^2 and the other outcome reward zero. The likelihood is exp(n)
+on the event and `(1-q_n)/(1-p_n)` on its complement. Both relative
+entropies are below one, and
+
+```text
+E_P Z^p<=1+exp(p^2/4), every p>=0, uniformly in n,
+E_P exp R=2-exp(-n^2)<2,
+E_Q exp R=1-exp(-n^2+n)+exp(n) -> infinity.            (PT7)
+```
+
+The likelihood bound uses `-n^2+p*n=-(n-p/2)^2+p^2/4` and the fact
+that its complement value is at most one. For the entropy bounds,
+`n q_n<=2exp(-2)<1` and
+`-log[(1-q_n)/(1-p_n)]<=log(4/3)<1` suffice.
+This is a probability example, not an NS history or the actual law Q.
+It rejects an inference from the displayed likelihood bounds alone;
+additional physical pressure/seed correlations remain available to test.
+
+The scaling audit likewise retains the whole difficulty. For
+`u_lambda=lambda u(lambda x,lambda^2t)`, use the SAME scaled original
+parent H_lambda=lambda H, impulse I_lambda=lambda I and
+delta_lambda=lambda^4 delta. Then r_lambda=lambda^2 r and F_lambda=F at
+the scaled coordinates. On T_lambda=T/lambda^2, the pressure exponential
+and both constants in (PT1) are unchanged. Integer lambda gives the
+periodic covering test, including lambda=2; this transformation does not
+restrict the remaining dynamics to an easier class.
+
+The exact parent separation therefore tightens the signed pressure target
+and identifies its complete source, while supplying no missing critical
+power. The arbitrary-data pressure payment and global regularity on both
+domains remain open. No new Lean declaration or axiom is used.
+
+```sh
+python3 lean/navier-stokes/labs/parent_pressure_tilt.py
+```
