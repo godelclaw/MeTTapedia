@@ -42,6 +42,13 @@ open signed fine-strain history. The delayed positive examples lie in the
 coarse regime relative to their original data. They test retained memory,
 not the missing fine-scale price; the arbitrary-data bound remains open.
 
+The [low-slot payment](labs/README.md#one-original-allowance-pays-every-low-slot-in-generated-critical-work)
+also pays every mixed coarse-curl contribution and the critical weight
+correction, uniformly over actual unforced prefixes. The remaining
+three-high self history keeps the full-fluid diffusion and generated
+parents. Its first complete raw return can be positive; the signed
+original-data allowance for that history remains open.
+
 ## Whole-space continuation from a velocity L4 cap
 
 [`WholeSpaceL4Continuation`](MettapediaNS/WholeSpaceL4Continuation.lean)

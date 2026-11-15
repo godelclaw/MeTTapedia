@@ -124941,3 +124941,115 @@ prepared state or resetting the reserve; they do not refute the remaining
 fine price. Forward renewal beyond the original strain-diffusion scale
 remains the necessary adversarial target. Neither that price nor the
 original-strain clock has been proved for arbitrary data.
+
+
+## One original allowance pays every low slot in generated critical work
+
+[`generated_curl_low_slots.py`](generated_curl_low_slots.py) checks the
+exact source split, reserve coefficients and a complete generated return.
+The all-prefix physical inequalities and local NS Taylor transfer below
+are analytic, without new Lean certification. This reuses the fixed-band
+energy method of the earlier coarse-receiver payments for the current
+critical generated-curl observer.
+
+Use the actual unforced fluid, its same original heat `h`, `b=u-h`,
+`eta=curl b`, and fixed original `delta>0`, `kappa>=0`. Set
+
+```text
+bl=P_<=kappa b, bh=P_>kappa b, l=curl bl, v=curl bh,
+Gl=grad bl, Gh=grad bh,
+a(q)=3/[2(delta^2+|q|^2)^(1/4)], a_delta=3/(2sqrt delta).
+
+Rself=Rlo+Rmix+Rweight+Rpure,
+Rlo=integral a(eta) eta.Gl eta,
+Rmix=integral a(eta)[l.Gh eta+v.Gh l],
+Rweight=integral [a(eta)-a(v)] v.Gh v,
+Rpure=integral a(v) v.Gh v.
+```
+
+The weight change is an explicit charged term. It follows from
+`|v| |a(v+l)-a(v)|<=2a_delta|l|`. If `|v|<2|l|`, boundedness of `a`
+gives the claim. Otherwise the segment from `v` to `v+l` stays at least
+`|v|/2` from zero, and `|grad a(z)|<=a_delta/(2|z|)` gives it by integration.
+Discarding `Rweight` without this payment would change the observation.
+
+### A bank valid on every original prefix
+
+Let `E0=||u0||2^2` with physical integrals, and `V=(2pi)^3`. Original
+energy and heat contraction give `||b||2<=2sqrt E0`. Define
+
+```text
+T3: M=2sqrt(E0/V)[sum_(0<|k|<=kappa)|k|^2]^(1/2),
+R3: M=2sqrt E0 kappa^(5/2)/(sqrt(10) pi).
+```
+
+The whole-space formula uses unitary Fourier normalization. Fourier
+Cauchy--Schwarz bounds both `||Gl||op,infty` and `||l||infty` by `M`.
+Solenoidality gives `||Gh||2=||v||2<=||eta||2`. Keeping the full shared
+weight in the split yields the three bounds
+
+```text
+|Rlo|<=a_delta M ||eta||2^2,
+|Rmix|<=2a_delta M ||eta||2^2,
+|Rweight|<=2a_delta M ||eta||2^2.
+```
+
+No sharp-ball `Lp` multiplier estimate is used. Actual fluid and heat
+energy give `integral_0^S ||eta||2^2<=2E0/nu` before every same-datum prefix.
+Thus one original nonnegative reserve is
+
+```text
+Jlow(t)=5a_delta M [2E0/nu-integral_0^t ||eta||2^2],
+Jlow(0)=10a_delta M E0/nu,
+Jlow'+|Rlo|+|Rmix|+|Rweight|<=0.
+```
+
+There is no smallness assumption. The original heat, cutoffs and spent
+integral remain unchanged at composition seams. With the earlier `Jref`,
+the same full-fluid critical balance becomes
+
+```text
+[Aeta+Jref+Jlow]'+nu Deta<=Rpure.
+```
+
+The remaining input is one finite original `Kh`, chosen before all
+prefixes, bounding `integral_0^S[Rpure-(nu/2)Deta]`. It would give the
+previous continuation premise with `Kself=Jlow(0)+Kh`. That bound remains
+open. `Deta` is still the complete diffusion of the full generated curl.
+`bh` is an observation of the evolving full fluid, with its actual
+parents and pressure; it has not become an autonomous unforced solution.
+The bank supplies no critical gain for the remaining high interactions.
+
+### The remaining high self work can already be positive
+
+There is no universal nonpositive sign to substitute for that history
+bound. At viscosity `1/20`, take the actual original datum
+
+```text
+u0=(sin y,sin z,-sin x/2)+N(sin y,sin z,sin x)/4
+     +cos(5x+2y+2z)(0,1,-1)/(10sqrt66).
+```
+
+Its original gradient is at most `1+sqrt2/4+1/10<2`. Choose the declared
+original cutoff `kappa^2=40`; the original velocity has no mode above
+squared frequency `33`. The complete physical jets retain all source
+outputs and canonical pressure. For every fixed `delta>0`, local smooth
+NS and finite Taylor expansion give
+
+```text
+Rpure(t)=a_delta c5 t^5+O(t^6),
+c5=2300679041934208553520015582378431023
+   /600384227912302238700081422703860278886400000 > 0.
+```
+
+The preceding cubic and quartic coefficients vanish. The shared-weight
+three-high work has an additional positive fifth-order coefficient
+`a_delta 26925265567/(734104198840320000 delta^2)`, now included in the
+paid `Rweight`. The exact third generated jet has `1120` modes. Keeping
+only a small selected mode family would omit part of this return.
+
+The full diffusion starts at order `t^2`, so this positive raw high work
+does not refute its half-diffusion payment, another finite original
+allowance, or regularity. It identifies a real generated return that
+an arbitrary-history estimate must permit. The complete history price
+and the unconditional theorem on both domains remain open.
