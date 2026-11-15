@@ -124704,3 +124704,154 @@ The latter's global oscillatory theorem requires a transverse envelope on
 construction. Its finite actual interval is justified by the residual and
 nonlinear error bound above. No novelty claim for high-to-low generation
 or new Lean certification follows from the exact checker.
+
+## Pressure can enhance a later generated stretching return
+
+[`generated_pressure_memory.py`](generated_pressure_memory.py) checks the
+complete material stretching identity, a parameter family, and rational
+bounds for the full critical weight. The preceding actual preparation
+transfers the strict signs to a later unforced interval. The continuum
+weight estimates and PDE transfer remain analytic self-review, not new
+Lean certification or independent review.
+
+### Full pressure and the next stretching acceleration
+
+Use the real solenoidal envelopes
+
+```text
+A_p=(-4sin(x+z)sin y, -4cos(x+z)cos y-p sin x,0),
+V_p=N(A_p), w=curl V_p, G=grad V_p, z=Gw,
+P=Hess p_V,       L=partial_t+V_p.grad-mu Delta.
+
+Lz=-Pw-2mu sum_j (partial_jG)(partial_jw).
+```
+
+`P` is the actual canonical pressure Hessian of `V_p`, not the pressure
+of `A_p` or an independently prescribed matrix. The checker retains every
+source output and verifies the material identity at every Fourier mode
+with the full actual tangent `N(V_p)+mu Delta V_p`.
+With normalized torus means, the exact quantities are
+
+```text
+I=mean[w.Gw] = 40p^2/3,
+Q=mean|Gw|^2 = 8p^2(13p^2+528)/9,
+J=mean[w.Pw] = -4p^2(63p^2+1280)/105,
+I'_NS = 4p^2(1099p^2+40800)/315-(640/3)mu p^2,
+(mean|grad w|^2)'_Euler = 1024p^2/3,
+mean|Delta w|^2 = 32(3p^2+256).
+```
+
+For every nonzero `p`, the pressure contribution `-J` enhances the
+integrated stretching acceleration. This concerns an integrated sign;
+no pressure sign at every spatial point is asserted. The nonlinearity
+still does zero net kinetic work, and unforced kinetic energy decreases
+at rate `-2mu||w||2^2`.
+
+The pressure-dependent material relation is classical; see
+[Galanti--Gibbon--Heritage](https://arxiv.org/abs/chao-dyn/9709003) and
+[Gibbon--Holm--Kerr--Roulstone](https://arxiv.org/abs/nlin/0512034).
+Their alignment equations do not supply an arbitrary-data regularity
+bound. The full viscous term above is retained directly; no inviscid
+model is substituted for the later physical flow.
+
+### The same critical observer, including its evolving weight
+
+Select `p=1` and keep the original `delta=1039589/5`. Write
+
+```text
+rho=sqrt(delta^2+|w|^2), a(w)=3/(2sqrt rho), a_delta=3/(2sqrt delta),
+R_delta=mean[a(w)w.Gw],
+D_delta=mean a(w) sum_j[|partial_jw|^2-(w.partial_jw)^2/(2rho^2)].
+```
+
+For the actual tangent `v=N(V_1)+mu Delta V_1`, uniform rational Fourier
+bounds on `0<=mu<=mu0=5/1572` give
+
+```text
+|D R_delta[V;v]-a_delta D I[V;v]| <= a_delta errR,
+|D D_delta[V;v]-a_delta D D0[V;v]| <= a_delta errD,
+|mean[a(w)w.Pw]-a_delta J| <= a_delta errP.
+```
+
+The calculator provides all three exact errors. They include the weight
+variation `a_t=-a(w.wv)/(2rho^2)` and all radial and orientation derivatives
+of the diffusion. Triangle bounds are applied separately to `N(V_1)` and
+`mu0 Delta V_1`; a cancellation at one viscosity is not assumed uniformly.
+Discarding only the positive quadratic term in the unweighted acceleration,
+the exact rational inequalities are
+
+```text
+167596/315-(1664/3)mu0-errR-mu0 errD > 500,
+5372/105-errP > 50.
+```
+
+For every fixed finite physical `lambda>=1572nu/5`, let
+`B=lambda V_1`, `delta_B=lambda delta`, with `nu>0`. Homogeneity gives at `B`
+
+```text
+Rself-nu Deta > 0,
+d[Rself-nu Deta]/dt > 500 a_delta lambda^(7/2),
+-mean[DPhi_deltaB(curl B).P_B curl B] > 50 a_delta lambda^(7/2).
+```
+
+These are the complete smoothed critical quantities and full viscosity.
+They are not inferred from the sign of the ordinary cubic term alone.
+
+### Actual delayed acceleration after the generators decay
+
+Use the preceding high-parent preparation with
+`u0_n=n sqrt(4nu lambda) cos(nz) A_1`. Its complete comparison applies
+at each fixed finite amplitude. The uniform endpoint `H1` bound and
+positive-time smoothing give `H6` convergence on a later common local
+window. This also transfers the pressure Hessian and evolution jets.
+The same original heat and its needed derivatives tend to zero there.
+
+Choosing a smaller fixed window preserves positive critical growth,
+positive acceleration, and the enhancing integrated pressure term in
+actual unforced `u_n`. In particular `Aeta_n'>0` and `Aeta_n''>0` while
+kinetic energy decreases. The original heat, generated parents and spent
+`Jref` remain part of the same history. No force or restarted datum is used.
+The window length can depend on its original finite amplitude and can be
+chosen inside any prescribed positive horizon.
+
+This defeats an immediate pressure-brake correction on these histories.
+It is a finite delayed accelerating interval, not indefinite renewal,
+a singularity, or a counterexample to `Kself<=Kref` or another finite
+original-data allowance. The preparation remains expensive.
+
+### An original-strain clock is a new unproved physical target
+
+Let `M1=||grad u0||op,infty` be retained from the original datum,
+`Aeta=integral Phi_delta(eta)`, and `Keta=integral|eta|^(3/2)`.
+Choose `delta>0` once from the original datum, viscosity and horizon,
+before all prefixes; it cannot be retuned after observing a burst.
+The earlier actual bounds give `integral Keta<=Kstar` and
+`integral|Rref|<=Kref`. A concrete candidate is one fixed domain constant
+`C_D` such that every actual unforced prefix satisfies
+
+```text
+Rself <= nu Deta/2 + (C_D M1/nu^(3/2)) Aeta Keta.       UNPROVED
+```
+
+Its exact unpaid defect is the left side minus the right side. No favorable
+sign or original price for that defect is established here. If the estimate
+were proved, positive integral Gronwall would give, before every prefix,
+
+```text
+F=C_D M1 Kstar/nu^(3/2),
+Aeta+(nu/2)integral Deta <= Kref exp(F),
+Kself=Kref(exp(F)-1).
+```
+
+All displayed constants would then be original-data quantities feeding the
+existing continuation route. The missing gain is a bound replacing the
+current fine inverse-square concentration scale by the original strain
+and a paid dimensionless critical moment. The scaling checks do not prove it.
+
+Replacing `M1` by the decaying `||grad h_n(t)||` fails on the actual delayed
+family: the proposed clock vanishes while the self excess remains positive.
+Keeping original `M1` avoids that counterexample, but its normalized test
+ratio decreases like `n^-2`; larger preparation frequencies cannot validate
+the new estimate. Forward creation of fine active geometry relative to the
+original strain remains the decisive test. Neither a future norm assumption
+nor another conditional formalization supplies that missing input.
