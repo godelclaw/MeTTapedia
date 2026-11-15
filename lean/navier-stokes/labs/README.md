@@ -123189,3 +123189,193 @@ no Lean declarations or axioms change.
 ```sh
 python3 -O lean/navier-stokes/labs/pressure_direction_birth.py
 ```
+
+
+## Visible angular mixing retains a hidden deformation bill
+
+[`projective_information.py`](projective_information.py) refines the
+existing projective deformation description. It gives an original global
+information budget and an exact unforced shear where visible direction
+entropy decreases while the direct fine row moment increases. Neither
+statement pays the arbitrary-data continuation price. Stochastic, PDE,
+entropy and uniform remainder arguments below are analytic; the checker
+certifies their finite algebra, constants and exact fluid fixture.
+
+### The same noise, direction and radial stretch
+
+Retain the [actual inverse-label deformation](#projective-deformation-a-paid-inverse-density-and-an-unpaid-forward-moment)
+`M=J_t(A_t(x))` on its common noise sample, with `det M=1`,
+`B=grad u`, `S=sym B`, `alpha(n)=n.S n` and
+`V=Bn-alpha n`. Normalized spherical measure is used. The established
+angular Jacobian is `|Mv|^-3`; its inverse-dimension geometry appears in
+[Frishman--Boffetta--De Lillo--Liberzon, equations 1--2](https://arxiv.org/html/1501.02570v2).
+Here all initial probe directions are integrated, without assuming
+statistical isotropy or a linear law for finite particle separation.
+
+Use the existing moment family and its natural probability density:
+
+```text
+F_q=E|M^-1 n|^(-(q+3)), rho=F_0, integral_S2 rho=1,
+L_u F_q=-V.grad_n F_q+(q+3)alpha F_q,
+L_u=partial_t+u.grad_x-nu Delta_x,
+L=E integral_S2 log|Mv|,
+H=integral_S2 rho log rho,
+G=3L-H>=0.                                             (PI1)
+```
+
+These are transported probe directions, rather than the physical
+vorticity direction. For each matrix sample the angular entropy is
+`3 integral log|Mv|`. Averaging gives the exact interpretation of G:
+it is mutual information between the noise sample and final probe
+direction, under their actual joint law. It is not relative entropy
+between two fluids' own augmented Jacobian laws.
+
+Angular integration and the complete spatial chain rule yield
+
+```text
+L_u L=integral alpha rho,
+L_u H=3 integral alpha rho-nu I,
+I=integral_S2 |grad_x rho|^2/rho,
+L_u G=nu I, G(0)=0.                                    (PI2)
+```
+
+The Fisher term is spatial. No independent angular noise is inserted.
+At a temporal seam the actual passive propagator carries G forward
+before the next Fisher cost is added. A decrease of visible entropy
+can therefore transfer information to G without eliminating radial
+stretch. Forgetting this correlation changes the observation.
+
+### A finite original global information reserve
+
+On normalized T3 put `E0=mean|u0|^2`, `Z=mean|grad u|^2`, and fix
+`Horizon>0` before all smooth solution prefixes. Volume preservation,
+`mean|S|F^2=Z/2`, and the actual kinetic identity give
+
+```text
+mean_(x,noise,v) (log|Mv|)^2 <= t E0/(4nu),
+mean_x G <= (3/2)sqrt(t E0/nu).                        (PI3)
+```
+
+The proof integrates the pathwise bound
+`(integral alpha)^2<=t integral |S|F^2`, changing the terminal spatial
+variable to its actual inverse label under the same sample. It does
+not replace a fixed-point inverse-label expectation by a forward-label
+expectation.
+
+A second bound uses Pinsker, `H<=3L`, and the angular mean
+`integral alpha=0`. For `Q=mean_x L>=0`,
+
+```text
+Q'<=sqrt(3 Z Q), Q(0)=0,
+Q<=3t E0/(8nu),
+C_H=min(9 Horizon E0/(8nu), (3/2)sqrt(Horizon E0/nu)),
+J_info=C_H-mean_x G>=0,
+J_info'+nu mean_x I=0.                                (PI4)
+```
+
+Thus one original finite account pays the entire spatially averaged
+Fisher history. It is carried through seams without restarting. This
+uses finite normalized volume: on R3 the local identities PI1--PI2
+remain available under their integrability hypotheses, but PI3--PI4
+are not asserted without additional sampling and transport control.
+
+This budget uses incompressibility and energy. An energy-controlled
+averaged drift has the same kind of bound; it supplies zero additional
+critical power for the NS continuation problem. It also does not control
+a spatial supremum or a positive exponential moment of log stretch.
+
+### The forward radial defect remains unpaid
+
+Holder gives `g=F_1>=rho^(4/3)`. The gap satisfies
+
+```text
+h=g-rho^(4/3)>=0,
+Dkin h=4alpha h+(4nu/9)rho^(-2/3)|grad_x rho|^2,
+Dkin=L_u+V.grad_n.                                    (PI5)
+```
+
+The source has an extra `rho^(1/3)` relative to the paid Fisher
+weight, and its propagation retains the actual `4alpha` potential.
+Angular Shannon entropy does not control `integral rho^(4/3)` either.
+The joint forward pressure, turning and mixed diffusion terms in the
+existing projective moment law remain present.
+
+A separate **kinematic** test uses M equal to I with probability
+`1-1/j^2` and to `diag(2^j,2^-j,1)` with probability `1/j^2`.
+It has `H+G<=3log(2)/j` and a squared log-stretch moment at most
+`log(2)^2`, yet
+`E|M^T e1|^theta=1-1/j^2+2^(theta j)/j^2` diverges for every fixed
+`theta>0`. These are matrix laws, not constructed NS histories.
+They separate an information summary from its missing positive tail;
+they establish neither a physical singularity nor failure of an
+original-data allowance.
+
+### Actual fine growth during visible mixing
+
+Use the established exact global unforced periodic shear
+
+```text
+u=A exp(-nu t)sin y e1, p=0, kappa=A/nu, tau=nu t,
+M=I+K e1 e2^T,
+K=kappa integral_0^tau exp(-(tau-s))cos(y+sqrt(2)B_s)ds,
+E K=kappa tau exp(-tau)cos y,
+E K^2=kappa^2[v0+v2 cos(2y)],
+v0=[1-(1+2tau)exp(-2tau)]/4,
+v2=exp(-2tau)[2tau-1+exp(-2tau)]/4.                    (PI6)
+```
+
+These are the full inherited backward row moments. The transverse
+Brownian motion is exact; shear matrices commute and their products
+vanish. The complete first and second moment equations are checked.
+The displayed Brownian convolution also parametrizes the terminal laws
+for differentiating their expectations; it does not replace the full
+flow's temporal composition by a new pathwise evolution.
+
+Fix the positive HF filter radius `0<R<=1`. This exact single-mode
+history has `S_R=m_R S` at every time,
+`1>m_R>=17/18`, and `theta=1-m_R>0`. Consequently the **direct**
+fine moment from CR6 is
+
+```text
+W_f(t,y,e1)=E(1+K^2)^(theta/2), W_f(e2)=W_f(e3)=1.
+H=(3/10)(E K)^2+O(kappa^4),
+L=(1/10)E K^2+O(kappa^4),
+G=(3/10)Var(K)+O(kappa^4).                             (PI7)
+```
+
+This is not the cosine transform of a different tilted density. For
+the explicit finite regime `0<kappa<=2^-12`, at the same endpoint
+`y=pi/4`, throughout `3/(2nu)<=t<=5/(2nu)`,
+
+```text
+partial_t H <= -nu kappa^2/2160 <0,
+partial_t W_f(e1) >= nu theta kappa^2/648 >0.           (PI8)
+```
+
+The coefficients alone are not used as a PDE conclusion. The shear
+integral divided by kappa has modulus at most one and time derivative
+at most two in tau. On the complex amplitude circle `|kappa|=1/4`,
+the averaged angular density stays within `4/5` of one and its time
+derivative is at most four. Evenness and Cauchy's estimate bound the
+entropy-rate remainder by `3000 kappa^4`. Direct differentiation
+bounds the fine-rate remainder by `2theta kappa^4`. These bounds and
+the exact Brownian moments establish PI8 on the whole stated interval.
+The complex expectation and PDE arguments remain analytic.
+
+The physical vorticity is along e3 and strictly decays. The growing
+row in PI8 is transverse to that seed, so this example calibrates the
+stronger deformation observer; it exhibits no new physical vorticity
+record or mutually amplifying 3D parents. Its original all-time cap
+`W_f(e1)<=(1+(A/nu)^2)^(theta/2)` and its known BKM allowance survive.
+It refutes exchanging visible angular mixing for fine-moment depletion,
+without refuting seed-weighted control or arbitrary-data regularity.
+
+The global information reserve is valid, but the forward-weighted
+pressure/geometry history needed by continuation is still open. Further
+use of information budgets must supply that NS-specific quantitative
+gain, retaining the actual vorticity seed and shared noise. No Lean
+declarations, axioms or continuation hypotheses change.
+
+```sh
+python3 -O lean/navier-stokes/labs/projective_information.py
+```
