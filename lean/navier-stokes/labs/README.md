@@ -124525,3 +124525,182 @@ The entropy, Holder, Sobolev and Gronwall transfer above remains analytic,
 not a newly certified theorem. The checker verifies scalar identities,
 prices and amplitude scaling; it does not construct or simulate the imported
 solution. Normal and optimized Python executions agree.
+
+## High parents can prepare a later generated self-stretching interval
+
+[`generated_curl_preparation.py`](generated_curl_preparation.py) checks the
+Fourier target, full low heat-age packet, finite comparison geometry and
+scalar residual prices in an analytic construction for actual unforced
+periodic NS. The continuum comparison, endpoint existence and later
+smoothing remain analytic, not new Lean certificates. Finite Fourier
+comparison fields are used with their complete residual; the actual
+solution is not assumed to stay in their span.
+
+### A generated target with positive full-viscosity excess
+
+On the `2pi` torus put
+
+```text
+A = (-4sin(x+z)sin y, -4cos(x+z)cos y-sin x, 0),
+V = N(A) = -P_sol[(A.grad)A],       xi=curl V.
+
+mean[xi.(grad V)xi] = I = 40/3,
+mean|xi|^2 = 136,                 mean|grad xi|^2 = D0 = 1048.
+```
+
+`A` is solenoidal and has three real waves. It depends on all coordinates.
+The complete source has ten wavevectors and its canonical pressure twelve.
+The displayed means are normalized; physical integrals multiply by `(2pi)^3`.
+For the preceding critical observer choose
+
+```text
+delta0 = 1039589/5,
+lambda = 4nu D0/I = (1572/5)nu,
+B = lambda V,                    delta_B=lambda delta0.
+```
+
+The exact Fourier bounds give
+`delta0^2 >= ||xi||infty^2 ||grad V||op,infty mean|xi|^2/(2I)`.
+Using `0<=1-(1+q^2/delta0^2)^(-1/4)<=q^2/(4delta0^2)` to retain the
+entire weight, and the full Hessian upper bound, gives
+
+```text
+Rself(B)-nu Deta(B)
+  >= m0 = [3/(2sqrt(delta0))] lambda^(5/2) I/4 > 0.
+```
+
+This exceeds full diffusion, at any prescribed positive viscosity.
+
+### Preparation with no original slow velocity
+
+For sufficiently large original integer `n`, take the actual initial datum
+
+```text
+a=sqrt(4nu lambda),
+u0_n=n a cos(nz) A,
+h_n=exp(nu t Delta)u0_n,
+t_n=8log(n)/(nu n^2).
+```
+
+It is exactly divergence-free. Every original mode has `|kz|>=n-1`.
+Its normalized energy is `17nu lambda n^2`; the preparation is not free.
+Actual smooth unforced solutions reach `t_n` and satisfy
+
+```text
+u_n(t_n) -> B in L2,             sup_n ||u_n(t_n)||H1 < infinity,
+h_n(t_n) -> 0 in H4.
+```
+
+The proof scales viscosity to one, writing `W=(a/nu)A`, then retains all
+ordered terms in the finite mild comparison
+
+```text
+U1=h, U2=Bcal(U1,U1), U3=Bcal(U1,U2)+Bcal(U2,U1), P3=U1+U2+U3,
+Bcal(v,w)=-integral exp((t-s)Delta)P_sol[(v.grad)w](s)ds.
+
+R=sum_(1<=i,j<=3,i+j>=4) P_sol[(Ui.grad)Uj].
+```
+
+All six residual pairs remain. Label finite modes by `(kx,ky,r,m)` with
+physical frequency `(kx,ky,r+nm)`. Through degree six each label is bounded
+by six. At `n>=128`, high carriers have heat rate at least `c n^2`, `c=7/8`.
+Solenoidality retains the exact cancellation
+
+```text
+a.l = a_x(l_x-k_x l_z/k_z)+a_y(l_y-k_y l_z/k_z).
+```
+
+This bounds high-high derivatives uniformly. In Fourier Wiener norm,
+`C=128` safely bounds low-low, high-low and high-high products; low-high
+retains `Cn`. For `a0>=max(1,||W||Wiener)`, `tau=n^2t`, `E=exp(-c tau)`, set
+
+```text
+c2=C a0^2/c, c3=4C a0 c2,
+H1<=a0 nE, H2<=c2 E, H3<=c3 tau E,
+L1=L3=0, L2<=c2.
+```
+
+The cubic low part vanishes by carrier parity. The full residual price is
+obtained by integrating
+`8C sum_(i+j>=4)[LiLj+HiLj+nLiHj+HiHj]`. Every exponential term has a finite
+moment and an overall factor at most `1/n`; the constant low-low term uses
+`8log n<=n`. Thus `integral (||R||2+n^-1||grad R||2)<=R_a0/n`, with an explicit
+finite original polynomial `R_a0`. The entire gradient clock is at most
+`S_a0=40(a0/c+c2/c+c3/c^2)+30c2`.
+
+For the unrestricted actual error `r=u-P3`, its weighted energy obeys
+
+```text
+X=||r||2^2+n^-2||grad r||2^2,
+X'/2+||grad r||2^2+||Delta r||2^2/(2n^2)
+ <=a(t)X+Cstar n^4 X^3+res sqrtX.
+```
+
+With `M=2exp(S_a0)R_a0`, a sufficiently large original
+`n>=4Cstar exp(S_a0)M^4` closes `sqrtX<=M/n` through `t_n`.
+The bounded actual `H1` norm supplies endpoint continuation. The complete
+opposite-carrier heat-age packets converge to `N(W)/4`; their individual
+rates and all pressure coefficients are retained. The other finite high
+terms vanish, giving the stated boundary limit after restoring viscosity.
+These thresholds may be extremely large; no practical numerical threshold
+or PDE simulation at the small algebraic fixture frequencies is claimed.
+
+### The earlier generated stock has a quantitative preparation cost
+
+At `t=1/(nu n^2)`, the actual generated curl has the exact asymptotic mode
+
+```text
+eta_hat_(2,0,2+2n)/n -> -(a^2/nu)(exp(-2)-exp(-4)) ey.
+
+liminf_n mean Phi_deltaB(eta_n)/n^(3/2)
+  >= [(a^2/nu)(exp(-2)-exp(-4))]^(3/2) > 0.
+```
+
+Its quadratic packet retains both heat rates and the complete pressure.
+The cubic comparison has odd carrier parity and cannot cancel this mode;
+the unrestricted actual curl error divided by `n` tends to zero by the
+proved `H1` cap. Fourier Holder gives the critical-stock lower bound.
+Thus the preparation creates a critical peak of order `n^(3/2)` before
+leaving the bounded slower motion. This cost belongs to the original
+history. It is not a lower bound on every renewal or on reference work alone,
+and does not refute the generous original `Kref`.
+
+### The later interval retains the original history
+
+The uniform endpoint `H1` cap gives a common local time after `t_n`.
+Difference energy against the smooth solution from `B`, followed by
+positive-time parabolic smoothing, gives `H4` convergence on a smaller
+fixed window `t_n+[tau_a,tau_b]`, with `0<tau_a<tau_b`. The same original
+heat `h_n` tends to zero there in every fixed Sobolev norm. Hence
+`b_n=u_n-h_n` converges to that later fluid, and its entire reference work
+`Rref_n` tends uniformly to zero. By continuity and the strict target margin,
+for sufficiently large `n` this actual unforced window has
+
+```text
+Rself_n-nu Deta_n >= m0/4,        |Rref_n| <= m0/16,
+[Aeta_n+Jref_n]' >= m0/8 > 0.
+```
+
+Here `Jref_n` is the same original nonnegative mixed-work reserve, with
+all earlier expenditure retained. Physical lower bounds multiply by volume.
+For any prescribed positive horizon the window can be chosen inside it.
+Thus internally generated motion can continue organized self-stretching
+after the original heat generators decay. Small current reference work
+does not justify discarding the prepared generated state.
+
+This is a finite later increment. Earlier diffusion remains in the total
+original-prefix bill, and the original energy and derivative resources grow
+with `n`. It does not refute `Kself<=Kref`, another finite original allowance,
+or arbitrary-data regularity; it constructs no indefinite cascade or internal
+realization of a forced singularity. A full history price remains open.
+
+The method adapts the earlier [fast-parent comparison](fast_parent_transfer.py)
+and first-iterate/remainder methods of
+[Bourgain--Pavlovic](https://arxiv.org/abs/0807.0882) and
+[Chemin--Gallagher](https://arxiv.org/abs/math/0508374).
+The latter's global oscillatory theorem requires a transverse envelope on
+`T2`, independent of the carrier coordinate. The present envelope depends on
+`z`; that global theorem is not silently applied to this three-dimensional
+construction. Its finite actual interval is justified by the residual and
+nonlinear error bound above. No novelty claim for high-to-low generation
+or new Lean certification follows from the exact checker.
