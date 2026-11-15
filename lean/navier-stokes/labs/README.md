@@ -126126,3 +126126,134 @@ The necessary arbitrary-history signed estimate remains open.
 python3 lean/navier-stokes/labs/critical_lamb_completion.py --check
 python3 lean/navier-stokes/labs/critical_lamb_completion.py --checkpoint CHECKPOINT.npz
 ```
+
+
+## Angular distance gives a linear core-history source
+
+[`angular_history_transfer.py`](angular_history_transfer.py) checks a
+geodesic-distance variant of a conditional stochastic direction transfer.
+[Grujic, v4](https://arxiv.org/html/2609.05720v4) retains a critical
+concentration profile, radial inflow control, a boundary cap and an inner
+temporal modulus. Its squared-chord comparison uses a tangential-strain
+bound proportional to `r^(-2)|log r|^(-3)`.
+
+The calculation here permits `r^(-2)|log r|^(-2)` within the retained
+conditional framework, with an explicit radius/cap margin. It is an
+analytic extension using classical hemisphere convexity, not a new
+arbitrary-data estimate or a Lean-certified continuation theorem.
+
+### The actual direction equation has an angular subsolution
+
+Use the **full physical vorticity** `omega`, with `f=|omega|>0`,
+`xi=omega/f`, `S=sym grad u` and `Ftan=Sxi-(xi.Sxi)xi`. The exact NS
+equation is
+
+```text
+L xi=nu|grad xi|^2 xi+Ftan, Ftan.xi=0,
+L=partial_t-nu Delta+beta.grad,
+beta=u-2nu grad log f.
+```
+
+The backward diffusion uses drift `-beta` and variance `2nu`, stopped
+at the actual observation boundary. This derived observer is not a
+force applied to the fluid or an independently optimized control.
+
+For a spatially constant unit direction `e`, put `c=xi.e` and regularize
+the angle by `d_A=acos(c/A)-acos(1/A)`, `A>1`. On `c>=0`, writing
+`g=|grad xi|^2` and `gap=(1-c^2)g-|grad c|^2>=0`, its geometric term is
+
+```text
+-nu c[(A^2-1)g+gap]/(A^2-c^2)^(3/2)<=0.
+```
+
+Tangency gives `|e.Ftan|<=sqrt(1-c^2)|Ftan|`. The regularized source
+factor is at most one, so passing uniformly to the actual angle gives
+
+```text
+L acos(xi.e)<=|Ftan|.
+```
+
+For a moving unit observer `e(t)`, the bound instead includes `|e'(t)|`.
+Following a rapidly changing direction does not remove its cost.
+
+### A conditional gain with every boundary contribution retained
+
+Here `r=|x|` is a **spatial radius**. On a regular moving annulus
+`ell(t)<r<R0`, retain the critical profile `f=Phi/r^2`, its stated
+shape bounds and the actual radial condition
+`r beta_r>=(k+1)nu`, `0<k<3`. The published sufficient inflow condition
+implies this pointwise condition; its converse is not assumed.
+For comparison with that application the retained bounds are
+`0<Phi<=C0`, `|grad log Phi|<=C_Phi/r`, `|u|<=C_u/r`, and
+`f<=C0 ell(t)^(-2)` inside the core. A uniform weak `L^(3/2)` bound
+remains an additional input where required by its external endgame.
+
+The initial ball, every inner ball and the outer sphere must have
+directions in one fixed cap of half-angle `phi0<pi/4`. Assume
+
+```text
+|Ftan|<=Lambda/(r^2|log r|^2), R0<=exp(-4/k),
+2Lambda/(nu k |log R0|)<=(pi/2-2phi0)/2.
+```
+
+These are genuine hypotheses. Changing `R0` also changes the outer
+boundary; its cap condition must still be justified there.
+The exact logarithmic barrier is
+
+```text
+L(1/|log r|)>=nu k/(2r^2|log r|^2).
+```
+
+It closes the hemisphere comparison. For a fixed terminal core direction
+`e`, let `m_core(sigma;t)` be the largest angular separation of actual
+inner-ball directions during `[t-sigma,t]`. With `0<sigma<t-t0`, the
+stopped representation gives, on the ball of radius `rho`,
+
+```text
+angle(xi,e)<=m_core(sigma;t)
+ +(pi/2)(rho/R0)^k
+ +(pi/2)C_k[rho^2/(4nu sigma)]^(k/2)
+ +2Lambda/(nu k |log rho|),
+C_k=1/Gamma(k/2+1).
+```
+
+Recent inner exit, outer exit and killed survival are separate events.
+The initial boundary remains in the old-history term. An unconditional
+inner-hitting tail is not substituted for survival of the stopped
+process. Even the pure radial model has positive outer-escape probability.
+
+If the **additional** core history bound
+`m_core(sigma;t)<=Lambda0/|log sigma|` holds whenever
+`ell(t)^2/nu<=sigma<=sigma1`, `t>t0+sigma1`, for one fixed small `sigma1`,
+choose `sigma=rho^2|log rho|^(2/k)/nu`. The angular tail then has order
+`1/|log rho|`. Together with `|grad xi|<=C1/max(r,ell(t))`, this
+gives uniform local logarithmically weighted mean-oscillation control.
+The core modulus has not been derived from the original datum.
+
+### Exact unforced tests enforce the scope
+
+The smooth periodic flow
+
+```text
+u=exp(-nu t)(cos z,sin z,0), p=0
+```
+
+solves the full unforced NS equation for every positive viscosity. Its
+direction is `xi=(-cos z,-sin z,0)`, `Ftan=0` and `|grad xi|^2=1`.
+At the antipode of a fixed observer the regularized-angle production is
+`nu/sqrt(A^2-1)>0`, so the hemisphere restriction cannot be dropped.
+For `e(t)=(-cos(qt),-sin(qt),0)`, the angle is `qt-z` on
+`0<qt-z<pi/2`, and its production equals the frame fee `q=|e'|`.
+These are exact regular flows, not singularity constructions.
+
+The checker verifies the angle chain rule, forcing projections, barrier,
+history exponents and exact NS examples. The stochastic comparison and
+PDE transfer remain analytic. This is the full-vorticity observation;
+the generated `eta=curl(u-h)` has an additional tangential reference
+source that a radial reference allowance does not pay. The logarithmic
+gain also starts from an assumed critical concentration regime. It does
+not close the energy-level power gap or the arbitrary-history payment.
+
+```sh
+python3 lean/navier-stokes/labs/angular_history_transfer.py
+```

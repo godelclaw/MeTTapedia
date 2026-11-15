@@ -99,6 +99,12 @@ short-time prefixes reject one unsigned conversion through the spent
 energy clock: it loses essential cancellation as viscosity decreases.
 The original signed coupling and full-datum allowance remain open.
 
+The [angular history transfer](labs/README.md#angular-distance-gives-a-linear-core-history-source)
+uses geodesic distance to retain a linear tangential-strain cost in a
+conditional core estimate. It saves one logarithmic source power while
+keeping the profile, inflow, boundary-cap and temporal-history inputs.
+Those inputs are not derived from arbitrary data; regularity stays open.
+
 ## Whole-space continuation from a velocity L4 cap
 
 [`WholeSpaceL4Continuation`](MettapediaNS/WholeSpaceL4Continuation.lean)
