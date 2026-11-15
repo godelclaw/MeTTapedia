@@ -122368,3 +122368,247 @@ singular solution, new Lean declaration or axiom.
 ```sh
 python3 -O lean/navier-stokes/labs/harmonic_boundary_payment.py
 ```
+
+
+## The harmonic center observation is an explicit strain filter
+
+`harmonic_strain_filter.py` identifies the center observation in
+[the harmonic boundary payment](#a-paid-harmonic-boundary-component-retains-its-physical-stretching).
+It removes the unknown Stokes constant from that observation and gives a
+kinetic Bellman payment for a range of shrinking radii. The same identity
+shows why taking a smaller radius does not remove physical stretching.
+The remaining estimate is stated with the joint stochastic labels required
+by the existing continuation consumer.
+
+### Exact transport of the center strain observation
+
+Use the same auxiliary Dirichlet Stokes projection as in
+[Wolf's local pressure construction](https://arxiv.org/html/1611.01482v1):
+
+```text
+-Delta z_st+grad q=u in B_R(c),
+div z_st=0, z_st,boundary=0, mean q=0, h=grad q.
+```
+
+For every smooth solenoidal input u, define the positive compact kernel
+
+```text
+kappa_R(y)=105(R^2-|y|^2)^2/(32pi R^7), |y|<R,
+          =0,                                  |y|>=R.
+integral kappa_R=1.
+S_R=kappa_R*S_u, S_u=sym grad u.
+Hess q_B_R(c)(c)=S_R(c).                            (HF1)
+```
+
+Here the derivatives on the left are physical spatial derivatives with
+the ball held fixed, followed by evaluation at its center. They are not
+derivatives of a newly selected moving-center field.
+
+The identity follows directly from the full Stokes equation. For any
+symmetric trace-free matrix T, use
+`psi=(R^2-|y|^2)Ty/10`. It vanishes on the ball boundary and satisfies
+`-Delta psi=Ty=grad(y.Ty/2)`. Hence the auxiliary velocity contributes
+`integral z_st.Ty=0`, and the momentum equation gives
+
+```text
+integral (R^2-|y|^2)(u-h).Ty=0.
+integral (R^2-|y|^2)y_j h_i(y)
+       =(8pi R^7/105)partial_j h_i(0).              (HF2)
+```
+
+The second equality is the harmonic first-moment formula, integrated over
+concentric radii. Integrating the square weight by parts now yields HF1.
+The checker tests a nonlinear polynomial Stokes witness with a no-slip
+auxiliary velocity and harmonic pressure terms of orders two, four and six.
+The argument for general smooth inputs remains analytic.
+
+This transports exactly the center strain observation. It does not
+identify the entire harmonic velocity with `u_R=kappa_R*u`.
+For example, rigid rotation has h=0 in the local Stokes problem, whereas
+`u_R=u` and its curl is nonzero. Consequently the global remainder
+`u-u_R` has curl `omega-omega_R`, unlike the local corrected field whose
+curl is omega. The reconstruction `u=u_R+(u-u_R)` retains both pieces.
+Euclidean translations, rotations and dilations commute with HF1 on its
+stated domain.
+
+### Explicit constants and one kinetic account
+
+Direct ball integration gives
+
+```text
+||kappa_R||2^2=35/(22pi R^3),
+||partial_e kappa_R||2^2=35/(6pi R^5), |e|=1,
+integral kappa_R |y|^2=R^2/3.                       (HF3)
+```
+
+Thus the energy bound for this center observation is explicit:
+`|e.S_R e|<=sqrt(35/(6pi))R^(-5/2)sqrt(E)`.
+For the sharper dissipation estimate use
+`e.S e=(ee^T-I/3):S`, `|ee^T-I/3|^2=2/3`, and the actual incompressible
+identity `integral|S|^2=Z/2`, where Z=integral|grad u|^2. It follows that
+
+```text
+sup_x,e |e.S_R(x)e|^2<=C_D Z/R^3,
+C_D=35/(66pi), |e|=1.
+B_D=C_D E/(2nu)>=0,
+B_Dprime+R(t)^3 |alpha_R(t)|^2<=0.                  (HF4)
+```
+
+Here alpha_R is any observation along the actual history. The last
+inequality uses `Eprime=-2nu Z`; its initial value is fixed before every
+same-datum prefix. Arbitrary positive observed time radii are allowed
+in this weighted account. It is not yet an unweighted deformation price.
+All norms use physical volume. The same statements hold for periodic
+embedded balls with R<pi on the period-2pi torus.
+
+### A physically identified Bellman value for shrinking radii
+
+Fix E0,R0,H and an exponent `0<=a<1/3` before the unknown continuation.
+While E>0 set
+
+```text
+R(t)=R0(E(t)/E0)^a, p=1-3a>0,
+D=C_D R0^(-3)E0^(1-p), alpha_R^2<=D E^(p-1)Z,
+J(t)=sqrt[D E(t)^p(H-t)/(2nu p)]>=0.
+-Jprime=J[nu p Z/E+1/(2(H-t))],
+(-Jprime)^2-D E^(p-1)Z
+       =J^2[nu p Z/E-1/(2(H-t))]^2>=0.             (HF5)
+```
+
+Both terms in -Jprime are nonnegative. Therefore
+
+```text
+Jprime+|alpha_R|<=0,
+integral_0^T |alpha_R|<=J(0)
+ =sqrt[C_D E0 H/(2nu(1-3a)R0^3)], T<=H.            (HF6)
+```
+
+The zero-energy and terminal cases follow by the integral form. This is
+one original finite-horizon account, carried through every temporal seam.
+For a=0 it pays the fixed-radius component. For a=1/5, the radius used in
+HB5, its initial value is `sqrt[5C_D E0H/(4nu R0^3)]`.
+The formula is the Bellman value of the relaxed kinetic resource problem;
+its maximizing controls are not asserted to be realizable fluids.
+Every actual unforced solution satisfies its required inequalities.
+
+### Match the actual stochastic continuation statement
+
+Let X_s be the actual common-noise spatial flow, J_s its forward spatial
+derivative, and A_t(x) its inverse label on that SAME sample. The
+[`StochasticCauchyContinuation`](../MettapediaNS/StochasticCauchyContinuation.lean)
+consumer observes `J_t(A_t(x))`, not J_t(x) at a fixed forward label.
+The coarse bound HF6 holds for every label and noise path, so it remains
+valid after this random-label evaluation without assuming that label is
+adapted to the noise.
+
+For the three coordinate vectors define
+
+```text
+a_label=A_t(x),
+e_s^i=J_s(a_label)e_i/|J_s(a_label)e_i|,
+beta_R^i=e_s^i.(S_u-S_R)(s,X_s(a_label)).e_s^i.
+E||J_t(A_t(x))||op
+ <=exp(J(0)) sum_(i=1)^3 E exp(integral_0^t beta_R^i ds). (HF7)
+```
+
+This is a pathwise strain split followed by
+`||J||op<=sum_i|J e_i|`. No supremum is exchanged with expectation and
+no independent parent, direction or inverse label is substituted.
+A finite original bound on the three right-hand expectations, uniform
+in observations and all same-datum prefixes, would supply the existing
+continuation consumer. That signed complementary-history estimate is
+OPEN. The actual joint Cauchy identity and measurability obligations
+remain those of the existing consumer; arbitrary controls are not
+identified with fluids here.
+
+### Critical radius and an actual energy-loss countertest
+
+For a general observed radius, HF4 gives
+
+```text
+integral_0^T |alpha_R|
+ <=sqrt[C_D(E0-E(T))/(2nu)] sqrt[integral_0^T R^-3].
+R_c=sqrt(nu/Omega), Omega=||omega(t)||infinity,
+integral R_c^-3=nu^(-3/2)integral Omega^(3/2).        (HF8)
+```
+
+An original bound on that critical clock would already imply BKM by
+Holder on a finite horizon. It cannot be assumed to obtain regularity.
+The energy-adaptive radius in HF5 need not follow R_c. The account's
+initial value is invariant under `u_lambda=lambda u(lambda x,lambda^2t)`
+with E0,H,R0 scaled accordingly; the lambda=2 test supplies no critical gain.
+
+In fact HF1 approaches the original strain. If M2 bounds directional
+second spatial derivatives of S, positivity and the second moment give
+
+```text
+||S_R-S||op<=R^2 M2/6.
+S_R=S+(R^2/18)Delta S+(R^4/792)Delta^2 S+...         (HF9)
+```
+
+when the higher expansion is justified. At R_c, a natural bound
+`M2~Omega^2/nu` gives only an O(Omega) error. Small-scale projection is
+not an automatic depletion mechanism.
+
+A whole-space actual-history test also rules out paying each positive
+burst solely by kinetic energy LOST. Reuse the compact affine
+strain-plus-spin datum U from HB8--HB9, with E_U=||U||2^2. Its smooth
+Euler and NS evolutions U^mu have a common short interval, fixed from U,
+on which axial strain at the stationary symmetry center stays positive.
+Uniform local Sobolev estimates justify the small-viscosity limit. Put
+
+```text
+A_lambda=lambda^(3/2)/sqrt(E_U), mu_lambda=nu lambda/A_lambda,
+u_lambda(t,x)=A_lambda U^mu_lambda(A_lambda lambda t,lambda x),
+||u_lambda(0)||2^2=1,
+E0-E(T_lambda)=(2mu_lambda/E_U)integral_0^T_* Z_mu ds ->0.
+```
+
+These are actual unforced NS histories at the SAME physical nu>0.
+In reference coordinates their critical radius is
+`sqrt(mu_lambda/Omega_mu)`, tending to zero. HF9 therefore makes their
+integrated coarse axial strain tend to a fixed positive value.
+The same positive factor survives actual stochastic sampling: the noisy
+reference flow and its inverse label at zero converge in mean square to
+the stationary Euler trajectory, and its transported direction converges
+to e_z. Uniform reference bounds justify convergence of the expected
+exponential. Random inverse labels are evaluated pathwise, not treated
+as adapted initial conditions for a new Ito equation.
+
+Thus no finite coefficient depending only on energy one, nu and H pays
+this positive dose or logarithmic expected factor by that coefficient
+times the energy lost. This rejects a pure expenditure toll, not an
+additive original allowance. Full initial data and higher norms vary.
+No amplification above every full-datum threshold, infinitely repeated
+same-datum cascade, singularity or refutation of a full-datum reserve is
+claimed. This complete-window scaling argument is whole-space only;
+the preceding operator identities and accounts apply in both settings.
+
+### Retain the exact filtered evolution
+
+If the global filtered velocity is evolved rather than merely observed,
+the standard [filtered-NS identity](https://www.ams.jhu.edu/~eyink/Turbulence/classics/Germano92.pdf)
+gives, for a differentiable time-only radius,
+
+```text
+u_R,t+div(u_R tensor u_R)+grad p_R-nu Delta u_R
+ =-div tau_R+Rprime partial_R u_R,
+tau_R=kappa_R*(u tensor u)-u_R tensor u_R.           (HF10)
+```
+
+Here p_R is the filtered actual physical pressure, distinct from the
+auxiliary q. The complete same-field covariance and changing-filter term
+remain. They are not freely supplied external forces. Positive covariance
+does not decide the sign of its transfer. Spatially varying cutoffs would
+add further commutators and are not silently included in HF10.
+
+The result sharpens a paid coarse observation and states its exact
+connection to the existing consumer. It leaves the three joint beta
+exponentials, critical concentration and arbitrary-data continuation open.
+General elliptic identities, PDE limits and stochastic passages remain
+analytic; the checker verifies finite witnesses, constants, Bellman
+slack and scaling. No Lean declarations or axioms change.
+
+```sh
+python3 -O lean/navier-stokes/labs/harmonic_strain_filter.py
+```
