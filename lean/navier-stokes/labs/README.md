@@ -122804,3 +122804,209 @@ No new Lean declarations or axioms are introduced.
 ```sh
 python3 -O lean/navier-stokes/labs/cosine_row_transfer.py
 ```
+
+## Instantaneous pressure localization does not close a fine history
+
+`harmonic_fine_renewal.py` tests the fine moment in CR10 above. The positive
+strain filter removes distant harmonic pressure at one instant. The full
+unforced NS equations also cancel the first two time derivatives of the
+fine gradient in an initially affine core. Nevertheless, actual surrounding
+fluid can make the fine row moment grow at fourth order in time. This
+identifies a specific parent-history input that an instantaneous local
+closure would omit. It does not refute a full-original-data allowance.
+
+### A compact positive pressure remainder
+
+For the same kappa_R as HF1, set `N(x)=1/(4pi|x|)` and
+`psi_R=N-N*kappa_R`. Newtonian shell integration gives
+
+```text
+psi_R(r)=(R-r)^4(16R^3+29R^2r+20Rr^2+5r^3)/(64pi R^7 r),
+                                      0<r<R,
+        =0,                           r>=R,
+psi_R>=0, -Delta psi_R=delta_0-kappa_R,
+integral psi_R=R^2/18.                             (FR1)
+```
+
+The contact mass at zero is retained. The boundary derivatives through
+order three vanish; no spherical boundary source is removed. For actual
+`q=tr[(grad u)^2]` and `-Delta p=q`,
+
+```text
+Hess p-kappa_R*Hess p=Hess psi_R*q.                 (FR2)
+```
+
+FR2 is a distributional identity, including the Newtonian Hessian contact
+term. It depends on the current source inside B_R only. It does not
+say that the history of that source is independent of surrounding fluid.
+A second useful consequence is the exact biharmonic mean formula
+
+```text
+f(center)-(kappa_R*f)(center)=-(R^2/18)Delta f(center)
+               if Delta f is harmonic throughout B_R.    (FR3)
+```
+
+The formula follows from spherical means for the harmonic field Delta f
+and FR1. It is not a truncation of a Taylor series.
+
+### The full NS equations delay the first fine return
+
+Take smooth divergence-free initial data equal to `u_0=B_0 x` in a ball,
+with `tr B_0=0`. They have a compact solenoidal extension
+`curl[chi(x)(-x cross(B_0 x))/3]`. On the affine core put
+`omega_0=curl(B_0 x)` and `P_0=Hess p_0`, where p_0 is the complete
+canonical pressure of all initial fluid. There
+`Delta p_0=-tr B_0^2`, so each component of P_0 is harmonic.
+At every positive viscosity the actual initial derivatives satisfy
+
+```text
+omega_t=B_0 omega_0,                               constant in the core,
+omega_tt=-P_0 omega_0,
+omega_ttt=2(u_0.grad P_0)omega_0-P_0 B_0 omega_0-P_t omega_0.
+                                                        (FR4)
+```
+
+The second derivative is a gradient and has zero curl. The pressure-time
+term in the third derivative is the actual evolving pressure, not zero.
+Since `P_t omega_0` and `P_0 B_0 omega_0` are gradients, their curls vanish.
+Using `Delta u=-curl omega` gives
+
+```text
+Delta u=(Delta u)_t=(Delta u)_tt=0 at time zero,
+(Delta u)_ttt=2curl(B_0^T P_0 omega_0).              (FR5)
+```
+
+All statements hold on the affine open ball. The right side in FR5 is
+harmonic. Every initial viscous term relevant to FR4 vanishes because
+of the constant and harmonic fields already identified; viscosity has
+not been replaced by zero.
+
+There is a useful check on the cancellation. Differentiating the actual
+pressure equation yields
+`Delta p_t=2tr B_0^3+2tr(B_0 P_0)` on the core. This cancels the
+Laplacian of the transport term in B_tt. Freezing p_t would therefore
+predict an incorrect earlier fine return. The checker verifies the
+velocity and vorticity curl formulas separately, and checks cancellation
+of a generic scalar pressure-time gradient.
+
+Let `D_R=B-kappa_R*B`, with B=grad u, and choose a filter ball strictly
+inside the affine core. FR3--FR5 imply exactly
+
+```text
+D_R=D_R,t=D_R,tt=0 at time zero,
+D_R,ttt=-(R^2/9)grad curl(B_0^T P_0 omega_0).        (FR6)
+```
+
+Higher harmonic components of the true pressure are retained: FR3
+applies to B_ttt because its Laplacian is harmonic. No quartic pressure
+ansatz is imposed on the evolving fluid.
+
+For an axial strain plus rotation, write
+
+```text
+B_0=a diag(-1/2,-1/2,1)+b rotation_z,
+omega_0=2b e_z, d=partial_zzzz p_0(0)/24.
+D_R,zz,ttt(0)=-(2R^2b^2/9)partial_zzzz p_0(0)
+             =-(16/3)R^2b^2 d.                     (FR7)
+```
+
+Here b is nonzero. The fine potential in CR6 is
+`beta_R=e.sym(D_R)e`. It and its first two time derivatives vanish on
+the smaller core for every direction. Differentiating the complete
+backward-row PDE, initialized by W_f=1, consequently gives
+
+```text
+W_f(t,0,e_z)=1-(2/9)R^2b^2 d t^4+o(t^4).           (FR8)
+```
+
+The stochastic histories, changing directions and spatial diffusion
+remain those of the actual flow. Paths are not confined to the core;
+local smooth PDE derivatives determine this finite-time expansion.
+The same leading coefficient holds for a smooth time-varying radius
+initially inside that core, since the lower derivatives in FR6 vanish
+throughout an open interval of radii. W_f is the sufficient deformation
+moment from CR10; it is not identified with physical vorticity magnitude.
+
+### Surrounding actual fluid can make the return positive
+
+Place six smooth compact radial swirl packets at `+/-L e_i`, i=1,2,3,
+with their respective axis lines e_i. Choose their supports disjoint
+from each other and the compact central datum. Each antipodal pair has
+kinetic norm squared E. Reuse the exact radial-swirl exterior pressure
+underlying `swirl_pressure_history.py`: for one packet of energy E_s,
+its exterior pressure is `-(E_s/2)partial_nn N`.
+Thus on the core their complete initial pressure is
+
+```text
+p_parent(x)=-(E/4)sum_(i=1)^3 sum_(sign=+/-1)
+                         partial_ii N(x-sign L e_i),
+grad p_parent(0)=Hess p_parent(0)=0,
+d_parent=partial_zzzz p_parent(0)/24
+        =-105E/(16pi L^7).                         (FR9)
+```
+
+The zero Hessian also follows from cubic symmetry and harmonicity.
+It does not imply a zero quartic harmonic. Disjoint initial velocity
+stresses make initial pressures additive exactly. Increasing one finite
+original E makes `d=d_base+d_parent<0`, so FR8 is strictly positive
+on a nonzero short interval. The local velocity and its initial gradient
+tangent at the origin are unchanged by these parents. Their entire
+pressure field is not unchanged.
+
+These are actual smooth finite-energy initial data, followed by local
+unforced NS evolution. The full later parent interactions are retained
+in p_t in FR4; independently evolved pressures are not added at later
+times. The local existence, differentiability and stochastic identification
+arguments remain analytic. The interval need not have a common positive
+length across changing data.
+
+The construction also works periodically. Put all supports inside one
+periodic cell. Cubic symmetry of the canonical periodic Green function
+still makes the parent Hessian at zero vanish exactly. Its decomposition
+`G_periodic=N+H`, with H smooth near zero, gives
+
+```text
+d_parent/E=-105/(16pi L^7)+O(1).                    (FR10)
+```
+
+The remainder is bounded by a domain-fixed constant C_G from sixth
+Green-function derivatives and total stress energy; it is independent
+of amplitude and packet widths at most L/8. Choose one sufficiently
+small finite L with `C_G<=105/(32pi L^7)`. After fixing a central compact
+datum inside the parent ring, choose
+
+```text
+E=(32pi L^7/105)(|d_base|+d_star), d_star>0.
+Then d_total<=-d_star<0.                           (FR11)
+```
+
+All choices use the initial geometry. They do not use a future solution
+norm. The Euclidean coefficients in FR9 are exact symbolic checks;
+the periodic Green remainder and passage to actual periodic histories
+are separate analytic arguments.
+
+### What the test changes
+
+Instantaneous harmonic annihilation gives spatial observation locality.
+It does not give a source-free fine-history equation. A reserve initialized
+only from the zero local fine field and the zero fine pressure Hessian
+would omit the surrounding fluid in FR9. Its compatible history needs
+that information or an allowance for its return. The full-datum coarse
+account survives this test; positive finite bursts were already allowed.
+
+Under NS scaling b scales as lambda^2, d as lambda^6, R as lambda^-1,
+and the coefficient in FR8 scales as lambda^8. Its product with t^4 is
+invariant. The R^2 locality factor therefore supplies no free critical
+gain. These initial prepared returns are not infinitely repeated renewals,
+records above every datum-fixed threshold, a singular solution, or a
+refutation of a full-original-data reserve. The arbitrary-history bound
+on W_f remains open.
+
+The checker certifies finite kernel identities, NS jets, six-packet
+Newtonian coefficients and scaling. General pressure, stochastic and
+positive-time PDE arguments are analytic, not new Lean theorems.
+No Lean declarations or axioms change.
+
+```sh
+python3 -O lean/navier-stokes/labs/harmonic_fine_renewal.py
+```
