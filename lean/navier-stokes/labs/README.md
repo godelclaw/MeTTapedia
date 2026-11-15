@@ -125495,3 +125495,122 @@ smooth NS prefixes. No arbitrary-data regularity theorem follows.
 ```sh
 python3 lean/navier-stokes/labs/weak_generated_force.py
 ```
+
+
+## Periodic copying rules out a proposed linear source gain
+
+[`critical_source_gain.py`](critical_source_gain.py) tests a possible
+conversion from the preceding paid source norm to critical self work.
+The local actual NS prefix and general covering argument below are
+analytic self-review. The checker verifies complete finite Fourier
+sources, pressure, original heat and scalar exponents; this is not a
+new Lean certificate or an arbitrary-data regularity theorem.
+
+Use the full generated observation, with the same original reference:
+
+```text
+h=exp(nu t Delta)u0, b=u-h, eta=curl b,
+I(S)=integral_0^S[Rself-(nu/2)Deta]dt,
+W(S)=integral_0^S||N(u)-N(b)||_(3/2)dt,
+M1=||grad u0||op,infty.
+```
+
+Here `Rself` and `Deta` are the complete regularized critical quantities
+for `Phi_delta`, with original `delta>0`. The source payment remains
+valid, but it does not imply the possible linear conversion
+
+```text
+I(S)<=C_D sqrt(M1) W(S)                              (untrue)
+```
+
+with one fixed finite domain constant `C_D` on all actual periodic
+prefixes. This tests a proposed extra gain, rather than a claim made
+by the source-norm theorem.
+
+### Start with a complete positive actual prefix
+
+Reuse `u*=U+N(U)/4`, `U=(sin y,sin z,sin x)`. For its complete
+`V=N(u*)`, `c=curl V`, the exact normalized means are
+
+```text
+I0=mean[c.grad V c]=421/16384>0,
+P0=mean|grad c|^2=1707/512,
+mean|V|^2=1609/2048>0.
+```
+
+Uniform local Sobolev bounds for `0<=nu<=1` give actual expansions
+`Rself=a_delta Iphys t^3+O(t^4)` and
+`Deta=a_delta Pphys t^2+O(t^3)`, with `a_delta=3/(2sqrt(delta))`.
+Physical coefficients multiply the means by the torus volume. These
+bounds use the full PDE and its pressure, with the same original heat.
+The viscosity term is nonnegative in the local Sobolev estimate, so
+the common local interval and Taylor constants can be fixed from the
+smooth datum before selecting viscosity.
+
+Choose one sufficiently small original `S0>0`, and fix
+`nu0=421S0/72832`. Integration gives
+
+```text
+I(S0)>=a_delta Iphys S0^4/16>0.
+```
+
+Indeed the leading coefficient is `Iphys/8`; taking `S0` smaller pays
+the uniform fifth-order remainder. Also `W(S0)>0` because its initial
+source is `V!=0`. This reuses a positive full generated prefix, not
+an active three-high event beyond the original strain-diffusion cutoff.
+
+### Copy the entire fluid, pressure and original reference
+
+For each integer `m>=1`, on the same physical torus and at the same
+positive viscosity `nu0`, set
+
+```text
+u_m(t,x)=m u(m^2t,mx), p_m=m^2p(m^2t,mx),
+S_m=S0/m^2, delta_m=m^2delta,
+h_m(t,x)=m h(m^2t,mx), b_m=m b(m^2t,mx).
+```
+
+These are actual unforced prefixes. Their canonical pressure and all
+nonlinear outputs transform together. The regularizer is fixed for
+each original datum; it is not adjusted during the evolution.
+Integrating a periodic `f(mx)` over the fixed torus gives `integral f`,
+so the exact laws are
+
+```text
+I_m(S_m)=m^3 I(S0), W_m(S_m)=m W(S0),
+M1_m=m^2 M1, E0_m=m^2 E0,
+integral_0^S_m(Z_u,m+Z_b,m)=m^2 integral_0^S0(Z_u+Z_b).
+```
+
+Consequently `I_m/[sqrt(M1_m)W_m]` tends to infinity linearly in `m`.
+No fixed `C_D` supplies the proposed conversion. Both initial energy
+and initial gradient grow across this family; an arbitrary full-data
+allowance remains possible. No single-data singularity, energy-only
+impossibility theorem or contradiction to regularity follows.
+
+### The additive source clock remains a possible payment unit
+
+The existing quadratic clock
+`S_E=integral_0^S(Z_u+Z_b)<=5E0/(2nu)` has the appropriate copying law.
+The stronger physical coupling claim
+
+```text
+I(S)<=C_D sqrt(M1) S_E(S)                            (OPEN)
+```
+
+would give the original allowance `(5/2)C_D sqrt(M1)E0/nu` and feed the
+existing both-domain continuation route. Its actual bank
+`C_D sqrt(M1)[5E0/(2nu)-S_E]` is already nonnegative from energy;
+the coupling of critical expenditure to that bank is unproved.
+It is a complete-prefix claim, allowing delayed returns paid by earlier
+spending, rather than an asserted pointwise sign or renewed capacity
+at every segment.
+
+Another possible norm price, `(M1/nu)^(3/4)W^(3/2)`, also passes the
+scaling and copying tests. Neither repair is proved by those tests.
+The signed return of the full interacting fluid remains the mathematical
+obligation; the previous sharp three-high benchmark is unchanged.
+
+```sh
+python3 lean/navier-stokes/labs/critical_source_gain.py
+```

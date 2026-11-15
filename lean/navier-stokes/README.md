@@ -69,6 +69,12 @@ the force terms transfers their derivatives to an explicit current test
 field. Its critical norm and the complete renewal price remain unpaid;
 the earlier sharp-filter results and their stated scope are preserved.
 
+The [covering test](labs/README.md#periodic-copying-rules-out-a-proposed-linear-source-gain)
+shows that a proposed universal linear conversion from the paid source
+norm to critical self work undercounts repeated actual fluid cells.
+The quadratic source clock has the required copying law; its coupling
+to the complete critical return remains unproved.
+
 ## Whole-space continuation from a velocity L4 cap
 
 [`WholeSpaceL4Continuation`](MettapediaNS/WholeSpaceL4Continuation.lean)
