@@ -121281,3 +121281,233 @@ critical gain. No such arbitrary-data payment is established here.
 ```sh
 python3 lean/navier-stokes/labs/one_component_noise_transfer.py
 ```
+
+
+## Projective variance: a convexity barrier and an actual sector exit
+
+[`projective_variance_cap.py`](projective_variance_cap.py) tests a direct
+transfer from the existing inverse-deformation Fisher payment to its
+forward moment. It reuses the actual inverse-label projective densities
+and [their Bellman equation](#projective-deformation-a-paid-inverse-density-and-an-unpaid-forward-moment).
+The convexity argument, smooth NS transfer and Brownian estimates below
+are analytic, not new Lean certification. No arbitrary-data payment or
+new critical power gain is claimed.
+
+On a supplied smooth incompressible prefix, keep the same joint inverse
+label, deformation J and normalized angular measure. For unit e put
+
+```text
+F_q=E|J(A_t(x))^-1 e|^(-(q+3)), f=F_-1,g=F_1,h=g-f^2>=0,
+B=grad u, alpha=e.B e, V=B e-alpha e, div_e V=-3alpha,
+Dkin=partial_t+u.grad_x+V.grad_e-nu Delta_x,
+Dkin f=2alpha f, Dkin g=4alpha g,
+Dkin h=4alpha h+2nu|grad_x f|^2, f(0)=g(0)=1.
+```
+
+The existing inverse bank m=int_e f^(3/2) satisfies
+`L_u m=-(3nu/4)I`, with `I=int_e f^(-1/2)|grad_x f|^2` and m<=1.
+The continuation consumer instead needs an original bound on
+`int_0^S sup_x int_e g dt`. The inverse bank is not already that bound.
+
+### PV1. Exact matching leaves a mixed diffusion term
+
+For a fixed c>0 the nonnegative candidate is
+
+```text
+Psi_c=f^(3/2)+c h/sqrt(f)=(1-c)f^(3/2)+c g/sqrt(f).
+```
+
+Its angular reaction cancels exactly. Full differentiation gives
+
+```text
+L_u int_e Psi_c=nu(2c-3/4)I-(3cnu/4)R+cnu Cmix,
+R=int_e h f^(-5/2)|grad_x f|^2,
+Cmix=int_e f^(-3/2)grad_x f.grad_x h.
+```
+
+The leading variance source matches the inverse Fisher debit at c=3/8.
+The remaining Cmix-3R/4 has no automatic sign. For every c>0, the Hessian
+in the joint variables (f,g) has determinant `-c^2/(4f^3)`. It is not a
+convex diffusion entropy, even though the candidate is nonnegative on
+the physical moment cone g>=f^2.
+
+The ratio itself retains the score cost:
+
+```text
+q=g/f^2>=1,
+(Dkin-4nu grad_x log f.grad_x)q=2nu q|grad_x log f|^2.
+```
+
+Its reaction alpha cancels, but its tilted score occupation is not the
+paid angularly averaged, f^(3/2)-weighted Fisher occupation.
+
+### PV2. A whole class of convex repairs cannot charge variance
+
+Suppose a finite C1 function F is jointly convex on f>0,g>f^2 and is
+reaction-balanced:
+
+```text
+2f F_f+4g F_g=3F.
+```
+
+Then F has the weighted homogeneity
+`F(tf,t^2g)=t^(3/2)F(f,g)`. Its convex supporting-plane inequality is
+
+```text
+t^(3/2)F(f,g)>=F(f,g)+(t-1)f F_f+(t^2-1)g F_g.
+```
+
+Divide by t^2 and let t increase to infinity. The result is F_g<=0.
+Thus no such convex balanced density can increasingly charge the forward
+g, or h at fixed f. The argument holds for each fixed choice of parameters,
+including parameters chosen from the full original datum. This excludes
+obtaining that variance payment from convexity and reaction cancellation
+alone. It does not exclude nonconvex functionals with controlled actual NS
+correlations, additional physical variables or a separately paid reaction.
+
+There is also a separate coercivity issue. For a deterministic
+`J=diag(L,L^-1,1)`, g=f^2 and int_e f^(3/2)=1, whereas
+`int_e g=int_e |J e0|>=L/2`. Both Psi_c and the repair below reduce to
+the inverse density on this example. This is a kinematic determinant-one
+test, not a claimed finite-energy NS trajectory. Additional physical
+information is necessary to reconstruct the forward continuation cost.
+
+### PV3. The sharp correction fails on an actual NS history
+
+Reuse the admissible periodic triad, with the indicated sign:
+
+```text
+u0=-A(sin y,cos z,cos x-cos(x+y)), A,nu>0,
+p0=-(2A^2/3)sin z sin(x+y).
+```
+
+The checker retains the complete canonical pressure and all 20 generated
+velocity modes of its nonlinear tangent. Kinetic energy is 2A^2 and its
+actual initial derivative is -5nu A^2. Write alpha0=e.(grad u0)e and use
+normalized spatial and angular averages. Direct calculation gives
+
+```text
+mean|grad_x alpha0|^2=7A^2/30,
+mean grad_x alpha0.grad_x|grad_x alpha0|^2=A^3/105.
+```
+
+The same-noise density equations imply, uniformly on the compact domain,
+
+```text
+f=1+2alpha0 t+O(t^2),
+h=(8nu/3)|grad_x alpha0|^2 t^3+O(t^4),
+mean Psi_(3/8)=1+(2nu^2 A^3/525)t^5+O(t^6).
+```
+
+The last sign follows from the complete mixed-diffusion law in PV1;
+no frozen pressure or closed Fourier ansatz is imposed. Smooth local NS
+and density evolution justify the Taylor transfer for each finite A,nu.
+Hence the sharp cap rises above its original value1 on an actual
+positive-viscosity unforced history. Agreement through fourth order
+would have missed this failure. A larger datum-dependent allowance,
+an added energy debit and coefficients c<3/8 remain separate questions.
+
+### PV4. A favorable restricted repair retains its sector condition
+
+A modified nonnegative density has a useful local sign:
+
+```text
+Phi=(15f^(3/2)+g^2/f^(5/2))/16, q=g/f^2,
+Hess Phi[(a,b),(a,b)]
+ =(b-5g a/(2f))^2/(8f^(5/2))
+       +15(3-q^2)a^2/(64sqrt(f)).
+```
+
+This quadratic form is positive semidefinite for 1<=q<=sqrt3.
+If q<=3/2 throughout the relevant prefix and at every angle, then
+
+```text
+L_u int_e Phi<=-(45nu/256)I, int_e Phi(0)=1.
+```
+
+Parabolic comparison gives the conditional cap1 on both domains, under
+the same smooth-prefix bounds used for the existing densities. Seams
+inherit f and g; they do not receive a new unit allowance. This is a
+conditional inverse/variance payment. It supplies neither the sector
+hypothesis nor the forward coercivity missing in PV2.
+
+### PV5. The sector exits on an exact unforced shear
+
+Use the actual global periodic solution
+`u=A exp(-nu t)(sin y+sin z)e1,p=0`. Its common-noise spatial Jacobian
+is `J=Id+K e1 tensor e2+L e1 tensor e3`. At Eulerian endpoint y=pi/2,z=0,
+the physical vorticity is the nonzero vector `A exp(-nu T)e2`.
+For orientation e=e2, the exact inverse-label history is
+
+```text
+K=A int_0^T exp(-nu s)cos(pi/2+sqrt(2nu)(W_s-W_T))ds,
+f(T)=E(1+K^2)^(-1), g(T)=E(1+K^2)^(-2).
+```
+
+Fix nu>0 and choose original T,A by
+
+```text
+0<T<=1/(7168nu), sigma=8,
+A=sigma sqrt(3/(2nu)) T^(-3/2).
+```
+
+T can also be smaller than any prescribed positive horizon. Reverse
+Brownian scaling gives a comparison variable
+`K_G=-sigma sqrt3 int_0^1 B_s ds`, Gaussian of variance sigma^2. The
+inequalities `|sin z-z|<=|z|^3/6` and `1-exp(-nu s)<=nu s`, with the
+first and third Brownian absolute moments, give the explicit error
+
+```text
+delta=E|K-K_G|<=(64/15)sqrt(6/pi)nu T
+                          <7nu T<=1/1024.
+```
+
+For standard Gaussian Z set F=E(1+sigma^2 Z^2)^(-1) and
+G=E(1+sigma^2 Z^2)^(-2). Bounding the Gaussian density by its maximum
+and using Gaussian integration by parts give
+
+```text
+F<=sqrt(pi/2)/8<1/5, G=(63F+1)/128, G-2F^2>=1/128.
+```
+
+The two observation functions have global Lipschitz constants at most1
+and2. Consequently `|f-F|<=delta`, `|g-G|<=2delta`, and
+
+```text
+g-2f^2>=1/128-(14/5)/1024-2/1024^2
+       =13307/2621440>1/256.
+```
+
+Thus q(T)>2>sqrt3, although q(0)=1. This is an actual positive-viscosity
+sector exit with a datum fixed before the tested prefix, not a prescribed
+independent density or a simulation. The physical vortex stretching
+vanishes everywhere and vorticity always decays below its original
+maximum sqrt2 A. Thus selecting the current nonzero vorticity direction
+alone does not preserve this variance sector. The observation still is
+not the full joint seeded reconstruction; no above-original dangerous
+renewal or counterexample to a genuinely seed-correlated criterion is
+claimed.
+
+The minimal observation repair is exact matrix duality, with the same
+random label and seed:
+
+```text
+e_out.J omega0(A_t(x))=(J^T e_out).omega0(A_t(x)).
+```
+
+For this shear and e_out=e2, `J^T e2=e2`; the genuine projected Cauchy
+witness is bounded by A before expectation. The inverse-column variance
+above is not this dual-row seeded observation. This repairs the information
+loss in that example, not the general payment: all components and their
+signed cancellations must still reconstruct the physical vorticity.
+
+The inverse bank remains valid. This test rejects a global small-variance
+assumption for the proposed repair and exposes its overcounting of benign
+histories. A successful estimate needs the actual vorticity seed and NS
+correlations, including the joint pressure, turning and mixed diffusion
+in the existing directional rate. The original-data forward price and
+all arbitrary-data continuation claims remain open.
+
+```sh
+python3 lean/navier-stokes/labs/projective_variance_cap.py
+```
