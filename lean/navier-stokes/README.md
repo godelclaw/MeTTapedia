@@ -81,6 +81,12 @@ observer even at a local spatial peak. Its unweighted spacetime mass
 has an original energy payment; the signed correlation with intense
 vorticity required by the complete renewal bound remains open.
 
+The [joint critical replay](labs/README.md#joint-critical-work-on-a-developed-unforced-history)
+measures signed stretching and diffusion on completed developed-flow
+snapshots, retaining the original heat. It tests a quantitative source
+price and records the distinction between a published anti-twist mechanism
+and the still-missing arbitrary-history payment.
+
 ## Whole-space continuation from a velocity L4 cap
 
 [`WholeSpaceL4Continuation`](MettapediaNS/WholeSpaceL4Continuation.lean)

@@ -1601,7 +1601,9 @@ and a data-dependent cutoff, so this finite positive episode does not
 refute it. The comparisons are not rigorous continuum error bounds.
 
 The larger reflection runs both reached their requested endpoint `t = 1.5`
-at `ν = .001`, with maximum step `.004`. At cutoff 4 they give:
+at `ν = .001`. The saved 384³ checkpoint uses requested step cap `.005`,
+and the 512³ checkpoint uses `.004`; the CFL controller can impose smaller
+actual steps. At cutoff 4 they give:
 
 | Full grid | Steps | Self-stretching | Half dissipation | Excess | Upper-band palinstrophy fraction |
 | --- | --- | --- | --- | --- | --- |
@@ -1616,13 +1618,13 @@ The 512³ final enstrophy-balance residual is `7.59e-8` in absolute value,
 and the largest tail-balance residual is `8.76e-8`.
 
 ```sh
-python3 -O labs/kida_pelz_history.py --n 384 --backend reflections --time 1.5 --step .004
+python3 -O labs/kida_pelz_history.py --n 384 --backend reflections --time 1.5 --step .005
 python3 -O labs/kida_pelz_history.py --n 512 --backend reflections --time 1.5 --step .004
 ```
 
-Neither run triggered the resolution stop. This is a matched spatial
-comparison of a finite episode; the endpoint has no separate time-step
-refinement or rigorous continuum enclosure. It supplies no uniform
+Neither run triggered the resolution stop. This is a finite comparison
+across spatial grids and time-step controllers; the endpoint has no separate
+time-step refinement or rigorous continuum enclosure. It supplies no uniform
 all-prefix allowance and no claim about later evolution.
 
 `kida_pelz_birth.py` checks the first self-interactions in these initially
@@ -125760,4 +125762,125 @@ remain open. The previous sharp three-high benchmark is unchanged.
 
 ```sh
 python3 lean/navier-stokes/labs/depletion_ratio_diffusion.py
+```
+
+
+## Joint critical work on a developed unforced history
+
+[`critical_joint_replay.py`](critical_joint_replay.py) reconstructs the
+same generated observation from completed Kida--Pelz snapshots:
+
+```text
+b=u-exp(nu t Delta)u0, eta=curl b, r=|eta|,
+rho=sqrt(delta^2+r^2), a=3/(2sqrt(rho)),
+Rself=integral a eta.grad b eta,
+Deta=sum_j integral a[|partial_jeta|^2
+                         -(eta.partial_jeta)^2/(2rho^2)].
+```
+
+The original regularizer is `delta=10`. The explicit initial field has
+`4<=M1=||grad u0||op,infty<=10`; the lower bound follows by evaluating
+its gradient at `(pi/2,pi/2,0)`, and the upper bound follows from row
+and column entry sums `2+4+4`. The same original heat, all parent modes
+and the full periodic gradient are retained.
+
+These are **endpoint numerical diagnostics of the archived Galerkin
+histories**, not accumulated critical payments or rigorous continuum
+error bounds. No new NS simulation is performed by the replay.
+
+### The joint source is measured above the original scale
+
+At `nu=.001`, `t=1.5`, physical-volume integrals give:
+
+| Full grid | `Rself` | `(nu/2)Deta` | Signed excess | Excess divided by `sqrt(10)(Zu+Zb)` |
+| --- | ---: | ---: | ---: | ---: |
+| 384³ | 1052.417537 | 640.342914 | 412.074623 | .00796603 |
+| 512³ | 1052.505139 | 640.717068 | 411.788071 | .00796049 |
+
+The excess differs by about `.070%`. The runs use different requested
+step caps and spatial grids, so this comparison does not isolate spatial
+error. The finer snapshot has upper-band palinstrophy fraction about
+`1e-4`; that remains a resolution indicator, not an error certificate.
+
+Generated vorticity reaches `33.17` on the finer grid. Its generated
+velocity has about `.739` of the full velocity's `L2` norm, and `Zb/Zu`
+is about `.8995`. This is not a tiny generated remainder of the original
+heat. Since actual `M1>=4`, the corresponding instantaneous ratio using
+actual `M1` is at most `.01259`, still below one at this sampled state.
+This is evidence for testing the complete source-clock candidate; it
+proves no universal constant or history bound.
+
+The bin `20<=r<40` occupies about `.671%` of volume and contributes
+`302.385` self work against only `13.018` half-diffusion, leaving
+`289.367` positive excess. The original vorticity bound `8sqrt(3)` is
+below this generated magnitude range. Lower-magnitude bins have net
+negative excess. Requiring each intensity bin to absorb its own work
+would therefore discard compensation available to the complete account.
+
+The archived integrated arrays contain the **earlier cubic tail work**,
+not this regularized critical work. They cannot recover its integral
+from time zero. The inequality
+
+```text
+integral_0^S[Rself-(nu/2)Deta]
+        <=C_D sqrt(M1) integral_0^S[Zu+Zb]              (OPEN)
+```
+
+still needs an original-data proof for every actual prefix. An endpoint
+rate, a quadrature on a few stored states, or a restart at `t=1.5` does
+not establish it.
+
+### A published physical mechanism and its quantitative obligation
+
+[Buaria--Lawson--Wilczek](https://arxiv.org/abs/2409.13125) identify
+anti-twist opposing vorticity amplification using conditional vorticity,
+laboratory measurements, turbulence DNS and isolated-vortex simulations.
+Their observations motivate a signed geometric estimate; they do not
+provide the arbitrary-data original-resource bound needed here.
+A conditional mean must retain its stresses and shared states when used
+to describe future NS evolution. Axisymmetry of a summary is not
+axisymmetry of the original fluid.
+
+The replay measures conditional **work by magnitude**. It does not
+reconstruct the paper's spatial conditional-vorticity field or identify
+negative work bins with spatial anti-twist sources. The periodic Green
+kernel also cannot be replaced by the free-space kernel without paying
+its correction.
+
+The exact part of `--check` calibrates the signed free-space formula.
+For cylindrical radius `r`, let
+
+```text
+chi=z[exp(-|x|^2)-exp(-4|x|^2)/2],
+u0=(-x chi_z-y exp(-|x|^2)/2,
+    -y chi_z+x exp(-|x|^2)/2,
+     2chi+x chi_x+y chi_y).
+```
+
+This smooth Schwartz solenoidal datum has `omega(0)=e3`, directional
+strain `1`, and `Delta omega(0)=-10e3`. Its actual unforced local NS
+vorticity grows initially at rate `9/10` when `nu=1/100`. Nevertheless,
+its azimuthal vorticity has strict anti-twist near the origin:
+
+```text
+omega_theta=r z[(14-4q)exp(-q)-2(14-16q)exp(-4q)],
+q=r^2+z^2,
+[...]<=-7858/625,                    0<q<=1/100.
+```
+
+The complete signed Biot--Savart integral still gives positive strain
+`1`. Thus the presence of a core anti-twist is not a quantitative
+payment or a contradiction to positive amplification. This calibration
+is not an above-original-threshold generated-history counterexample,
+or a refutation of the published statistical mechanism.
+
+The independent full-complex and reflection transforms also check the
+new work, diffusion and normalized-ratio mass on a common spatial fixture.
+Actual local PDE intervals and the geometric integral identification
+remain analytic, not newly Lean-certified. The arbitrary-data signed
+joint-history estimate is unchanged and open.
+
+```sh
+python3 lean/navier-stokes/labs/critical_joint_replay.py --check
+python3 lean/navier-stokes/labs/critical_joint_replay.py --checkpoint CHECKPOINT.npz
 ```
