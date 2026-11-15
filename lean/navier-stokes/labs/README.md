@@ -126561,3 +126561,116 @@ nonlinear quadrature. Neither check is a PDE error enclosure. This is
 one fixed snapshot, not another NS evolution or a complete-history bound.
 The coupled signed history, pressure and original reference remain the
 next necessary estimate; reconstruction alone has not supplied it.
+
+## Original geometric strain payment and the remaining 3D feedback
+
+[`critical_planar_feedback.py`](critical_planar_feedback.py) tests the
+current critical source-clock candidate on the full invariant periodic
+three-component, two-coordinate class. It also separates an original-data
+coarse payment from an exact signed feedback on arbitrary actual flows.
+The PDE estimates below are analytic, not newly Lean-certified.
+
+The classical 2D3C structure is described in
+[Biferale--Buzzicotti--Linkmann, section II](https://arxiv.org/html/1706.02371v2#S2):
+the horizontal parent solves nonlinear 2D NS with its pressure, while the
+third component is advected and diffused. Regularity of this class is
+known; no novelty claim is made for it. The test here concerns the same
+generated critical bill, with constants fixed before its full history.
+
+For every actual smooth unforced prefix set
+
+```text
+h=exp(nu t Delta)u0, b=u-h, eta=curl b,
+a=3/[2(delta^2+|eta|^2)^(1/4)],
+Rself=integral a eta.grad b eta, Zb=integral|grad b|^2,
+M1=||grad u0||operator,infinity, M0=||curl(u0)_3||infinity<=2M1.
+```
+
+Use one fixed coordinate splitting `b=(v,theta)` and put
+`A=grad_h v`, `d=partial_3 v`, `e=partial_3 theta`, `zeta=eta_3`.
+Curl compatibility gives the exact identity
+
+```text
+eta.grad b eta=eta_h.A eta_h+2zeta eta_h.d+zeta^2 e.
+```
+
+In the invariant periodic class, `d=e=0` and
+`||zeta||infinity<=2M0`: apply the scalar maximum principle to the
+**full** normal vorticity, then subtract the same original heat.
+The generated normal component is not itself a homogeneous passive scalar.
+Let `C4` be a fixed finite horizontal Hodge `L4` operator bound. Holder,
+interpolation and the exact cancellation of the vertical self interaction give
+
+```text
+|Rself| <= (9/4) C4 sqrt(M1) Zb,
+integral_0^S |Rself| <= (9/2) C4 sqrt(M1) E0/nu.
+```
+
+This holds at every finite amplitude on every available prefix, without
+assuming future regularity or smallness. It retains nonlinear horizontal
+parents and their pressure. For `u0=(sin y,sin2x,sin(x+y))`, the actual
+first-generated horizontal energy and cubic self work have means `9/20`
+and `-9/20`; stretching has not simply been declared zero. Nonzero fields
+independent of one coordinate are not finite-energy whole-space data,
+so this invariant-family conclusion is periodic.
+
+For arbitrary data on either domain, horizontal Hodge gives
+`A=Hcurl(zeta)-Hdiv(e)`. Clip at the original threshold:
+
+```text
+zeta_lo=clip(zeta,[-2M0,2M0]), zeta_hi=zeta-zeta_lo,
+A_lo=Hcurl(zeta_lo), A_def=Hcurl(zeta_hi)-Hdiv(e),
+Rcoarse=integral a eta_h.A_lo eta_h,
+Rdef=integral a[eta_h.A_def eta_h+2zeta eta_h.d+zeta^2 e].
+```
+
+Then `Rself=Rcoarse+Rdef` exactly. The Hodge operators annihilate
+horizontal zero modes; the clipped part need not be an independent fluid.
+Since `||zeta_lo||4<=sqrt(2M0)||zeta||2^(1/2)`,
+
+```text
+|Rcoarse|<=3 C4 sqrt(M1) Zb,
+Kcoarse=6 C4 sqrt(M1)E0/nu,
+Jcoarse(S)=Kcoarse-integral_0^S |Rcoarse|>=0.
+```
+
+This single original allowance carries spending through seams. The
+remaining continuation obligation is the **signed** history
+`integral[Rdef-(nu/2)Deta]<=Kdef(u0,nu,H)`. It is open. A sufficient
+unsigned envelope, which is not already paid, is
+
+```text
+|Rdef| <= (3/2)[C4||zeta_hi||4+(C4+1)||e||4+||d||4] Zb^(3/4).
+```
+
+The fully three-dimensional failure of the scalar maximum principle is
+visible on actual smooth mean-zero periodic unforced data
+
+```text
+u0=(-sin y/2,sin x/2,0)
+   +lambda(-sin x cos z,-sin y cos z,(cos x+cos y)sin z).
+```
+
+Initially `omega_3=(cos x+cos y)/2` has global absolute maximum one.
+The full canonical pressure has at most eighteen modes. At the origin the actual
+NS equation gives `partial_t omega_3=2lambda-nu>0` when `2lambda>nu`.
+Thus internal coupling genuinely raises a component above its initial
+maximum; positive viscosity is included. This refutes that maximum-principle
+shortcut, not a full-datum allowance or regularity. The prepared strain
+can pay this finite burst.
+
+The feedback evolves with its actual pressure:
+
+```text
+(partial_t+u.grad-nu Delta)omega_3
+ =omega_h.partial_3 u_h+omega_3 partial_3 u_3,
+(partial_t+u.grad-nu Delta)partial_3 u
+ =-(partial_3 u).grad u-grad partial_3 p.
+```
+
+Subtracting the original heat also retains its transport terms. Neither
+these sources nor their derivatives may be treated as independently
+prescribed forces. The exact checker verifies the blocks, Hodge symbols,
+constants, full pressure and coupled NS tangent. No new evolution is
+simulated. The general three-dimensional feedback payment, coupled-parent
+family and arbitrary-data theorem remain open.

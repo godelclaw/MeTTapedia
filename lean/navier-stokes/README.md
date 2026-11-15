@@ -123,6 +123,12 @@ A [global curl constraint](labs/README.md#curl-reconstruction-forces-a-positive-
 gives a valid compensation lower bound, but a developed-history check
 shows that it accounts for too little of the actual cancellation alone.
 
+The [geometric strain payment](labs/README.md#original-geometric-strain-payment-and-the-remaining-3d-feedback)
+pays the coarse normal-curl contribution from original data on both domains.
+The same critical clock holds at every amplitude in the invariant periodic
+2D3C class. An actual unforced example shows why its normal maximum principle
+does not extend to general 3D; the remaining signed feedback is open.
+
 ## Whole-space continuation from a velocity L4 cap
 
 [`WholeSpaceL4Continuation`](MettapediaNS/WholeSpaceL4Continuation.lean)
