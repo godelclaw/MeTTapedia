@@ -124423,3 +124423,105 @@ remains open.
 ```sh
 python3 -O lean/navier-stokes/labs/generated_curl_critical.py
 ```
+
+
+## Finite critical input does not bound the self-stretching history
+
+[`generated_curl_forcing.py`](generated_curl_forcing.py) checks the scalar
+prices in an analytic forced-equation filter for the preceding reserve.
+The input is the actual whole-space candidate from the pinned
+[forced existence theorem](https://github.com/OpenAI/NavierStokesAndEuler/blob/f9e8bc5b38b6e212696e8a30e3e91517af887bbd/NavierStokes/R3/Theorem.lean),
+with its exact
+[solution and force hypotheses](https://github.com/OpenAI/NavierStokesAndEuler/blob/f9e8bc5b38b6e212696e8a30e3e91517af887bbd/NavierStokes/R3/ProblemStatement.lean).
+This is an actual forced NS history, not a finite-dimensional evolution.
+It starts from zero velocity, stays smooth before time `H=1`, has one fixed
+compact spatial velocity support, and has unbounded speed near `H`.
+Its force is globally smooth with compact spacetime support in positive time.
+The same theorem supplies finite total physical gradient dissipation.
+
+For this zero datum the original heat reference vanishes, so `b=u` and
+`eta=omega=curl u`. Fix any `delta>0` and write
+
+```text
+rho = sqrt(delta^2+|omega|^2),
+Phi_delta = rho^(3/2)-delta^(3/2),
+A = integral Phi_delta,
+D = integral sum_j HessPhi_delta[partial_j omega,partial_j omega],
+Rself = integral DPhi_delta(omega).(grad u)omega,
+Rforce = integral DPhi_delta(omega).curl f.
+
+A' + nu D = Rself + Rforce,      A(0)=0.
+```
+
+All integrals are finite on each supplied smooth prefix. The pressure is
+retained in the velocity equation; its gradient disappears under curl.
+Let `V>0` be the volume of a ball containing the fixed velocity support,
+`F2=integral_0^H ||f(t)||2 dt`, `D0=F2^2/(2nu)`, and
+`G=sup_(0<=t<=H)||curl f(t)||2`. These constants are finite by the retained
+force hypotheses and total dissipation theorem. With physical-volume norms,
+`Z=||omega||2^2=||grad u||2^2` and `integral_0^S Z<=D0`. Since
+`|DPhi_delta|^2 <= (9/4)|omega|`, spatial Cauchy--Schwarz and time Holder give
+
+```text
+integral_0^S integral |DPhi_delta(omega).curl f|
+  <= Kforce = (3/2)V^(1/4)G H^(3/4)D0^(1/4),       S<H.
+
+integral_0^S integral |omega|^(3/2)
+  <= V^(1/4)H^(1/4)D0^(3/4).
+```
+
+The first bound controls the absolute direct critical force work, uniformly
+in both `S<H` and `delta>0`. It does not use signed cancellation. In particular,
+`Jforce(t)=Kforce-integral_0^t integral |DPhi_delta.curl f|` is nonnegative,
+and `[A+Jforce]'+nu D<=Rself` along this same actual forced history.
+
+Nevertheless, for every fixed `0<=theta<1`, its self prefix bill obeys
+
+```text
+sup_(0<S<H) integral_0^S [Rself-theta nu D] = +infinity.
+```
+
+To see this, a hypothetical finite cap `K` would imply, with `L=K+Kforce`,
+`A(S)+(1-theta)nu integral_0^S D<=L`. Set
+`g=rho^(3/4)-delta^(3/4)`. The pointwise comparisons
+`g^2<=Phi_delta`, `D>=4||grad g||2^2/3`, and
+`|omega|<=2min(|omega|,delta)+5g^(4/3)`, followed by homogeneous Sobolev
+and interpolation, would bound uniformly in `S`
+
+```text
+Q3 = integral_0^S ||omega(t)||3^2 dt
+   <= 8delta^(2/3)H^(1/3)D0^(2/3)
+      + 50Cphi L^(4/3)*3/[4(1-theta)nu].
+```
+
+The actual forced enstrophy equation then gives
+`Z' <= (C^2||omega||3^2/nu+1)Z+G^2`, hence
+`Z(S)<=H G^2 exp(H+C^2 Q3/nu)`. This contradicts the existing
+[`no_uniform_gradient_energy`](../MettapediaNS/ForcedSignedBudget.lean)
+for the same candidate. Only finite prefix integrals are subtracted; no
+`infinity-infinity` endpoint operation is used. The assertion concerns an
+unbounded prefix supremum, not necessarily a monotone bill or unbounded
+`A` alone. No `theta=1` endpoint is asserted.
+
+Thus finite direct critical input work, finite energy and total dissipation,
+and finite integrated critical vorticity moment do not suffice for a generic
+self-history payment. A Bellman comparison admitting every input with only
+those scalar costs would include this actual forced obstruction.
+The unforced `Kself<=Kref` benchmark remains open. Its reference source is
+constrained by `b_t-nu Delta b=N(b+h)` and `h=exp(nu tDelta)u0`, with the
+same pressure, phases and generated motion. That autonomous compatibility
+cannot be replaced by an arbitrary control after its scalar cost is paid.
+The forced example does not satisfy those unforced constraints.
+
+The preceding born-prefix test also has a quantitative limitation: at fixed
+`nu,H`, the complete original price scales as
+`Kref(Au0)=C4 A^4+C3 A^3`, while its controlled birth bill grows as `A^(3/2)`
+times a bounded normalized cost. Their ratio tends to zero. That positive
+birth refutes free self payment, not the full original-data benchmark.
+
+The imported existence and gradient obstruction were replayed in Lean; both
+axiom reports use only `propext`, `Classical.choice`, and `Quot.sound`.
+The entropy, Holder, Sobolev and Gronwall transfer above remains analytic,
+not a newly certified theorem. The checker verifies scalar identities,
+prices and amplitude scaling; it does not construct or simulate the imported
+solution. Normal and optimized Python executions agree.
