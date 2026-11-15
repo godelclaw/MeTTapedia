@@ -125054,3 +125054,114 @@ does not refute its half-diffusion payment, another finite original
 allowance, or regularity. It identifies a real generated return that
 an arbitrary-history estimate must permit. The complete history price
 and the unconditional theorem on both domains remain open.
+
+
+## Natural high-curl diffusion has a finite original transfer fee
+
+[`high_curl_diffusion_transfer.py`](high_curl_diffusion_transfer.py) checks
+the critical entropy Hessian, the transfer coefficients and a smooth
+counterexample to an unqualified diffusion comparison. The continuum
+inequalities and all-prefix application below are analytic self-review,
+not new Lean certificates. This uses the previous low-slot payment;
+it supplies no additional critical power gain or arbitrary-history bound.
+
+### Compare the actual geometric costs
+
+Retain the same actual unforced fluid and original heat reference. Put
+`eta=curl(u-h)`, `l=P_<=kappa eta`, `v=eta-l`, with original parameters.
+The existing Fourier bound gives `|l|<=M_kappa`, uniformly on every
+same-datum prefix. With physical spatial integrals, write
+
+```text
+Phi(q)=(delta^2+|q|^2)^(3/4)-delta^(3/2),
+rho(q)=sqrt(delta^2+|q|^2), a(q)=3/(2sqrt(rho(q))),
+H(q)=D^2Phi(q)=a(q)[I-q tensor q/(2rho(q)^2)],
+D(q)=sum_j integral (partial_j q)^T H(q)(partial_j q).
+```
+
+Thus `a(q)I/2<=H(q)<=a(q)I<=a_delta I`. Direct differentiation gives
+`|z^T DH(q)[l]z|<=6(|l|/delta) z^T H(q)z`. Integrating along the
+straight segment between `eta` and `v` compares their Hessians in both
+quadratic-form orders by `exp(6M_kappa/delta)`.
+
+Fix `epsilon>0` and choose **once from original data**
+`delta>=6M_kappa(1+epsilon)/epsilon`, retaining `delta>0` also when
+`M_kappa=0`. Since `exp(x)<=1/(1-x)` for `0<=x<1`, the comparison
+factor is at most `1+epsilon`. Young's inequality in the corresponding
+Hessian inner product then gives
+
+```text
+c=(1+epsilon)^2, B=(1+1/epsilon)a_delta kappa^2,
+Dhigh=D(v), Dfull=D(eta), Zeta=||eta||2^2,
+Dhigh<=c Dfull+B Zeta,
+Dfull<=c Dhigh+B Zeta.
+```
+
+Here `||grad l||2^2<=kappa^2 Zeta` is the only projection derivative
+bound. No sharp-ball `Lp` bound or orthogonal splitting of a nonlinear
+weight is assumed. All actual parents, pressure and shared phases remain.
+
+### Pay the comparison before using a geometric estimate
+
+Actual fluid and original heat energy give `integral Zeta<=2E0/nu`,
+where `E0=||u0||2^2`. Consequently
+
+```text
+Jdiff(t)=[nu B/(2c)] [2E0/nu-integral_0^t Zeta]>=0,
+Jdiff(0)=a_delta kappa^2 E0/[epsilon(1+epsilon)],
+Rpure-nu Dfull/2<=Rpure-nu Dhigh/(2c)-Jdiff'.
+```
+
+If one finite original `Kv` bounds
+`integral_0^S[Rpure-nu Dhigh/(2c)]` before every same-datum prefix,
+the preceding full-fluid self-history premise follows with
+`Kself=Jlow(0)+Jdiff(0)+Kv`. The original reference account is unchanged.
+At `epsilon=1/10`, the original choice is `delta>=66M_kappa` and the
+natural diffusion fraction is `50/121`. This fraction must be retained;
+a half-`Dhigh` estimate alone does not give this precise half-`Dfull`
+premise. Both accounts carry the same spent integral forward with their
+stated combined coefficient; neither is restarted at a temporal seam.
+
+Entropy reconstruction also has an original fee. The existing profile
+identity gives `|grad Phi(q)|^2<=2a_delta Phi(q)`. Taylor and Young,
+followed by `||l||2^2<=4kappa^2 E0`, yield
+
+```text
+Afull<=(1+epsilon)Ahigh+2(1+1/epsilon)a_delta kappa^2 E0,
+Ahigh<=(1+epsilon)Afull+2(1+1/epsilon)a_delta kappa^2 E0.
+```
+
+These last two bounds do not require the large-`delta` choice. Thus
+natural high-curl geometry can be used with explicit reconstruction of
+the full critical observation. The high part has not become an
+autonomous NS solution. The required finite original `Kv` remains open.
+
+### Why nonlinear diffusion cannot be split by orthogonality alone
+
+On the periodic torus take the smooth solenoidal **kinematic** field
+
+```text
+b=(L cos y,-cos(Lx)/L,0), integer L>=3,
+eta=e_z[L sin y+sin(Lx)], kappa=2, delta=1.
+```
+
+Its high curl is `e_z sin(Lx)`. Elementary full-period integral bounds
+give
+
+```text
+Dhigh>=3L^2/[8*2^(1/4)],
+Dfull<=9sqrt(2)L^(3/2),
+Dhigh/Dfull>=sqrt(L)/[24*2^(3/4)] -> infinity.
+```
+
+For the second bound, split `|sin y|<2/L` from its complement. The first
+set has relative measure at most `2/L`; on the complement use
+`|L sin y+sin(Lx)|>=L|sin y|/2` and
+`mean |sin y|^(-1/2)<=2`. The ratio already exceeds `3/2` at `L=4096`.
+This is a genuine smooth curl with finite energy. It is not an actual
+generated NS prefix or a stretching counterexample. It explains the
+low-background weight dependence that the paid comparison retains.
+
+```sh
+python3 lean/navier-stokes/labs/high_curl_diffusion_transfer.py
+```

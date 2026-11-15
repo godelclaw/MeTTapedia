@@ -49,6 +49,12 @@ three-high self history keeps the full-fluid diffusion and generated
 parents. Its first complete raw return can be positive; the signed
 original-data allowance for that history remains open.
 
+The [natural diffusion transfer](labs/README.md#natural-high-curl-diffusion-has-a-finite-original-transfer-fee)
+compares the high curl's own geometric diffusion with the full-fluid
+diffusion, with an explicit original-data fee and viscosity fraction.
+This permits geometric estimates on that observation to feed the full
+continuation argument. Its arbitrary signed history price remains open.
+
 ## Whole-space continuation from a velocity L4 cap
 
 [`WholeSpaceL4Continuation`](MettapediaNS/WholeSpaceL4Continuation.lean)
