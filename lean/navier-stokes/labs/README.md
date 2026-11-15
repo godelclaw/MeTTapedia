@@ -123938,3 +123938,172 @@ general history mechanism. No new conditional library port is introduced.
 ```sh
 python3 -O lean/navier-stokes/labs/critical_core_record.py
 ```
+
+## Critical forecast curvature and the spatial flux it must retain
+
+[`freeflight_critical.py`](freeflight_critical.py) tests a critical weight on
+an [existing physical forecast](#physical-vorticity-forecast-and-a-paid-original-pressure-bank).
+It retains actual pressure and the complete viscous product rule. The
+integral estimates and continuation comparison below are analytic; the
+checker verifies finite algebra and complete periodic NS initial tangents.
+No arbitrary-data history payment or new Lean proof is asserted.
+
+### Complete critical law and an original partial payment
+
+Let u be an actual smooth unforced incompressible NS prefix on R3 or the
+fixed period-2pi torus, with the admitted smooth Sobolev data and positive
+viscosity nu. Use physical-volume norms and fix H,b,Lambda>0 before all
+same-datum prefixes S<=H. Write
+
+```text
+L=partial_t+u.grad-nu Delta, B=grad u, omega=curl u,
+zeta=Bomega, P=Hess p, C=sum_j(partial_jB)(partial_jomega),
+Lomega=zeta, Lzeta=-Pomega-2nu C.
+h=H-t, v=omega+h zeta, z=(v,H zeta),
+Lz=-(h F,H F), F=Pomega+2nu C, |omega|<=sqrt2 |z|.       (FC1)
+```
+
+These reuse the physical gradient and stretching laws. The constant H
+in the second block is a variant of the coercive forecast's h-weighted
+second block. This is an observation, not a new velocity or future flow
+map. Its free stretching cancels, while its physical defect remains.
+
+For rho=sqrt(b^2+|z|^2), take the smooth convex critical profile
+
+```text
+Phi=rho^(3/2)-b^(3/2), a=3/(2sqrt(rho)), DPhi=a z,
+HessPhi=a I-3zz^T/(4rho^(5/2)), (a/2)I<=HessPhi<=a I,
+0<=Phi<=3|z|^2/(4sqrt b), |DPhi|^2<=3Phi/sqrt b.
+A=int Phi, D=int sum_j HessPhi[partial_jz,partial_jz],
+d=h v+H^2 zeta,
+A'+nu D=Q_P+Q_C,
+Q_P=-int a d.Pomega, Q_C=-2nu int a d.C.                (FC2)
+```
+
+The original value is finite:
+`A0<=3[2+3H^2||omega0||infinity^2]Z0/(4sqrt b)`, where
+`Z0=||omega0||2^2=||grad u0||2^2`. This uses
+`int|B0 omega0|^2<=||omega0||infinity^2 int|B0|^2`, without
+an L-infinity estimate for a Riesz transform. On R3 the profile's quadratic
+bound supplies integrability without assuming vorticity L1 or L3/2.
+
+Split only the actual pressure, P=Plo+P_hi, retaining Fourier modes
+|k|<=Lambda in Plo. The fluid and observer remain unfiltered. Original
+energy bounds give `||Plo||op,infinity<=Mlo`, with
+
+```text
+Mlo=E0 Lambda^5/(30pi^2)                         on R3,
+Mlo=(E0/V)sum_(0<|k|<=Lambda)|k|^2               on T3,
+E=||u||2^2, V=(2pi)^3, E'=-2nu Z.
+```
+
+The whole-space transform here is `hat f(k)=int exp(-ik.x)f(x)dx`.
+Actual pressure has `|hat p(k)|<=E(t)`. Other fixed periods retain their
+physical frequencies and volume. No pressure derivative is assumed.
+With `ell=sqrt6 H Mlo b^(-1/4)`, Cauchy--Schwarz gives
+`|Qlo|<=ell sqrt(AZ)`. The one original energy account
+
+```text
+c=ell^2 H/(8nu)=3H^3 Mlo^2/(4nu sqrt b),
+Jlo=cE>=0, w=exp(-t/H),
+[w(A+Jlo)]'+nu wD<=w(Qhi+Q_C)-w Jlo/H                 (FC3)
+```
+
+follows by retaining a nonnegative Young square. It pays low pressure
+on every prefix at arbitrary amplitude. It pays neither remaining
+source, and H,b,Lambda and spent energy are not reset at a seam.
+
+One original finite bound on
+`int_0^S w[Qhi+Q_C-(nu/2)D]dt`, before every same-datum prefix, would
+control A and its diffusion. Indeed g=rho^(3/4)-b^(3/4) satisfies
+`g^2<=Phi` and `D>=4||grad g||2^2/3`. Sobolev interpolation then gives
+an original bound on `int_0^S ||omega||3^2 dt`; the actual enstrophy
+inequality gives a uniform gradient-energy cap accepted by the existing
+whole-space and periodic order-one continuation consumers. The original
+higher Sobolev, reality, solenoidality and periodic mean requirements
+remain. This analytic adapter constructs no such remaining price.
+The curvature contract is distinct from the scalar fine-strain and
+inverse-label expected-deformation contracts.
+
+### An exact counterexample to pointwise closure
+
+For integers n>=3 and sign=+1 or -1, define smooth real mean-zero
+periodic solenoidal data
+
+```text
+u_odd=(-sin y/2+sin z, sin x/2, sin x),
+u_vert=(0,0,sin x sin y),
+a(x,y)=(-cos y cos x+(2/3)cos y+(1/3)cos 2y,-sin x sin y,0),
+u_(sign,n)=u_odd+u_vert+(sign/n)a(nx,ny).
+```
+
+Their energy per unit volume is `3/2+7/(9n^2)<2`, and their velocity
+and gradient have common global bounds. At the origin they share
+u=0, omega=e3, zeta=e1 and
+
+```text
+B=[[0,-1/2,1],[1/2,0,0],[1,0,0]],
+grad omega=diag(1,-1,0),
+grad zeta=[[0,1/2,0],[1/2,0,0],[1,0,0]],
+Pomega=-e3, C=2sign n e1.                              (FC4)
+```
+
+The full canonical pressure is retained. Under spatial inversion,
+the odd/even cross pressure is odd and its Hessian vanishes at zero.
+The added planar field's self-pressure is independent of z. Its cross
+pressure with the vertical field vanishes, so its pressure e3 column
+at zero is unchanged. This also survives a fixed even spectral cutoff.
+
+At t=0,H=b=1 the densities obey
+
+```text
+Ddensity=105sqrt2/32, Q_P=3sqrt2/4,
+Q_C=-6sqrt2 nu sign n,
+Delta Phi=sqrt2(192sign n-15)/32,
+partial_t Phi=3sqrt2(1-5nu)/4.                          (FC5)
+```
+
+The mixed source is unbounded in either sign with the reduced point
+state, first derivatives, Pomega and positive diffusion density fixed.
+Thus those observations cannot close that pointwise source estimate.
+Crucially, the actual time derivative is independent of n: the full
+spatial Laplacian cancels the large mixed source. This is not physical
+runaway amplification, an integrated history counterexample or a
+refutation of a full-datum allowance. Higher derivatives need not be
+uniform. The checker tests n=3 with both signs,5 with plus,9 with minus,
+and verifies the complete pressure Poisson equation and untruncated NS
+tangent identities at every Fourier mode. The all-n formulas also follow
+from the perturbation's quadratic harmonic-gradient jet and the pressure
+parity argument. Actual local-solution identification is analytic.
+
+### Preserve the weak spatial production
+
+The same-field gradient compatibility and div omega=0 give
+
+```text
+C_i=sum_k partial_k[sum_j B_ij partial_j omega_k],
+Q_C=2nu sum_ijk int partial_k(a d_i) B_ij partial_j omega_k,
+|Q_C|<=8nu H int |B|op Ddensity.                        (FC6)
+```
+
+The second identity uses whole-domain integration by parts. The bound
+uses the Hessian bounds in FC2 and the block maps in FC1. It removes a
+separate second derivative of B before estimating the production.
+It does not pay the remaining term from original resources: inserting
+an unknown future supremum of |B| would be circular. The next required
+estimate must exploit the joint pressure and weak mixed source for an
+actual power-level geometric or renewal gain. The pointwise closure
+that forgets this spatial flux is rejected.
+
+Under whole-space NS scaling with H,b,Lambda scaled consistently, A,
+its integrated diffusion and the original cE account are invariant.
+No scaling gain has been obtained. For forcing, the observer additionally
+retains `(curl f+h G,H G)`, `G=(grad f)omega+B curl f`, and energy retains
+its force work; non-solenoidal force pressure also remains. These terms
+cannot be dropped to transfer a forced or averaged construction.
+No arbitrary-data curvature payment, infinite renewal exclusion or
+unconditional regularity theorem follows from FC1--FC6.
+
+```sh
+python3 lean/navier-stokes/labs/freeflight_critical.py
+```
