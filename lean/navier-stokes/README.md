@@ -111,6 +111,12 @@ without an inner temporal modulus. The external PDE theorem is not
 newly Lean-certified. The missing arbitrary-data task is cone supply
 or a payment for renewed high-vorticity directions escaping every cone.
 
+The [off-cone flux audit](labs/README.md#off-cone-flux-requires-a-source-price-and-transverse-reconstruction)
+retains the exact transport--stretch cancellation outside a fixed cone.
+It identifies separate source-cost and transverse-reconstruction obligations;
+actual unforced flows show why neither can be omitted. The source estimate,
+small-scale control and arbitrary-data renewal payment remain open.
+
 ## Whole-space continuation from a velocity L4 cap
 
 [`WholeSpaceL4Continuation`](MettapediaNS/WholeSpaceL4Continuation.lean)
