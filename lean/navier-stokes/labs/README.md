@@ -125023,7 +125023,8 @@ The bank supplies no critical gain for the remaining high interactions.
 ### The remaining high self work can already be positive
 
 There is no universal nonpositive sign to substitute for that history
-bound. At viscosity `1/20`, take the actual original datum
+bound. On the `2pi`-periodic torus, at viscosity `1/20`, take the
+actual original datum
 
 ```text
 u0=(sin y,sin z,-sin x/2)+N(sin y,sin z,sin x)/4
