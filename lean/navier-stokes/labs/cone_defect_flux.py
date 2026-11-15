@@ -140,8 +140,92 @@ def actual_unforced_tests():
     }
 
 
+def joint_directional_reconstruction():
+    r, q, d = s.symbols('r q d', positive=True)
+    Phi = (d*d+r*r)**s.Rational(3,4)-d**s.Rational(3,2)
+    P1, P2 = s.diff(Phi,r), s.diff(Phi,r,2)
+    psi = Phi+r*P1
+    psi1, psi2 = s.diff(psi,r), s.diff(psi,r,2)
+    zero(psi2-3*(12*d**4+12*d*d*r*r+5*r**4)/(8*(d*d+r*r)**s.Rational(9,4)),
+         'the exact scalar reconstruction entropy is convex')
+    zero(s.diff(r*Phi,r)-psi, 'normalized spherical average reconstructs the radial entropy')
+    zero((psi-Phi)/r-P1, 'all-direction production reconstructs the original radial gradient')
+    parallel = (r*r*psi1-2*r*psi+2*r*Phi)/r**3
+    transverse = (psi1-r*parallel)/(2*r)
+    zero(parallel-P2, 'parallel angular Hessian moment retains the original diffusion')
+    zero(transverse-P1/r, 'transverse angular Hessian moment retains the original diffusion')
+    zero(P2.subs(r,0)-s.Rational(3,2)/s.sqrt(d), 'the radial Hessian extends at zero')
+    zero(psi2.subs(r,0)/3-s.Rational(3,2)/s.sqrt(d), 'spherical reconstruction extends at zero too')
+
+    # Fixed coordinate observations change both diffusion and production.
+    x,y,z,t = s.symbols('x y z t',real=True)
+    coords=(x,y,z)
+    v=s.Matrix(coords)
+    Phi3=(d*d+v.dot(v))**s.Rational(3,4)-d**s.Rational(3,2)
+    coord=sum((d*d+a*a)**s.Rational(3,4)-d**s.Rational(3,2) for a in v)
+    Hr,Hc=s.hessian(Phi3,coords),s.hessian(coord,coords)
+    axis={x:1,y:0,z:0,d:1};wa=s.Matrix([0,1,0])
+    axis_gain=s.simplify((wa.T*(Hc-Hr)*wa)[0].subs(axis))
+    zero(axis_gain-s.Rational(3,2)*(1-2**s.Rational(-1,4)), 'fixed-axis diffusion can be stronger')
+    balanced={x:1,y:1,z:1,d:1};wb=s.Matrix([1,-1,0])
+    balanced_gain=s.simplify((wb.T*(Hc-Hr)*wb)[0].subs(balanced))
+    zero(balanced_gain-(s.Rational(9,4)*2**s.Rational(-1,4)-3/s.sqrt(2)),
+         'the same diffusion comparison reverses in a balanced orientation')
+    need(axis_gain>0 and balanced_gain<0, 'no uniform extra-diffusion sign survives orientation changes')
+
+    # A compact solenoidal lift makes this an actual NS initial jet.
+    omega=s.Matrix([2,1,0]);S=s.diag(-s.Rational(1,2),2,-s.Rational(3,2))
+    cross=s.Matrix([[0,-omega[2],omega[1]],[omega[2],0,-omega[0]],[-omega[1],omega[0],0]])
+    G=S+cross/2;u=G*v
+    curl=lambda a:s.Matrix([s.diff(a[2],y)-s.diff(a[1],z),s.diff(a[0],z)-s.diff(a[2],x),s.diff(a[1],x)-s.diff(a[0],y)])
+    zero(s.trace(G),'the affine NS jet is incompressible')
+    need(curl(u)==omega,'the actual jet has the required curl')
+    potential=-v.cross(u)/3
+    need(s.simplify(curl(potential)-u)==s.zeros(3,1),'curl of a localized potential realizes the same inner jet')
+    need(G*omega==s.Matrix([-1,2,0]),'actual initial vorticity evolution has the stated tangent direction')
+    at={x:2,y:1,z:0,d:1}
+    radial_rate=s.simplify(s.Matrix([s.diff(Phi3,j) for j in coords]).subs(at).dot(G*omega))
+    coord_rate=s.simplify(s.Matrix([s.diff(coord,j) for j in coords]).subs(at).dot(G*omega))
+    zero(radial_rate,'radial critical entropy has zero initial production at the jet center')
+    zero(coord_rate-3*(2**s.Rational(-1,4)-5**s.Rational(-1,4)), 'fixed-coordinate entropy has positive production there')
+    need(coord_rate>0,'a favorable radial source sign cannot be reused for component entropies')
+
+    # Diffusion-comparison jets also have solenoidal polynomial realizations.
+    for q0,w in [(s.Matrix([1,0,0]),wa),(s.Matrix([1,1,1]),wb)]:
+        linear=s.Matrix([q0[1]*z-q0[2]*y/2,-q0[0]*z+q0[2]*x/2,0])
+        quadratic=s.Matrix([w[1]*z*z/2,-w[0]*z*z/2,0])
+        velocity=linear+quadratic
+        potential=-v.cross(linear)/3-v.cross(quadratic)/4
+        zero(sum(s.diff(velocity[i],coords[i]) for i in range(3)),'diffusion jet is solenoidal')
+        need(curl(velocity)==q0+z*w,'the tested vorticity gradient is physically compatible')
+        need(s.simplify(curl(potential)-velocity)==s.zeros(3,1),'compact curl lift preserves each diffusion jet')
+
+    # A spatially aligned frame must retain its parabolic connection.
+    nu=s.symbols('nu',positive=True);amp=s.exp(-nu*t)
+    w=-amp*s.Matrix([s.cos(z),s.sin(z),0])
+    R=s.Matrix([[-s.cos(z),-s.sin(z),0],[s.sin(z),-s.cos(z),0],[0,0,1]])
+    need(s.simplify(R*R.T)==s.eye(3),'the aligning frame is orthogonal')
+    zero(s.simplify(R.det())-1,'the aligning frame is orientation preserving')
+    need(s.simplify(R*w)==s.Matrix([amp,0,0]),'the observed coordinates have no spatial direction variation')
+    connection=-nu*s.diff(R,z,2)*w-2*nu*s.diff(R,z)*s.diff(w,z)
+    need(s.simplify(connection+s.Matrix([nu*amp,0,0]))==s.zeros(3,1),
+         'the frame connection restores the actual angular diffusion')
+    return {
+        'exact_scalar_entropy': 'psi_delta(q)=Phi_delta(q)+q Phi_delta_prime(q), Phi_delta(r)=(delta^2+r^2)^(3/4)-delta^(3/2)',
+        'normalized_sphere_identity': 'average_e psi_delta(e.eta)=Phi_delta(|eta|), including eta=0',
+        'complete_ledger': 'averaging production, reference work and diffusion gives EXACTLY the original critical radial ledger; no power or directional gain',
+        'finite_axes': 'sum_i Phi_delta(eta_i) reconstructs critical mass but changes production and has no uniformly stronger diffusion',
+        'actual_jet': 'a smooth compactly supported solenoidal curl lift has omega=(2,1,0), S=diag(-1/2,2,-3/2); radial rate0, component rate3(2^(-1/4)-5^(-1/4))>0 at t=0',
+        'jet_scope': 'local positive-viscosity unforced NS existence makes these actual initial-time comparisons on R3 and in a periodic coordinate ball; no global history-price refutation',
+        'aligned_frame': 'on the exact heat shear, R omega=(exp(-nu t),0,0), but the parabolic connection is -nu exp(-nu t)e1',
+        'decision': 'multi-direction reconstruction alone is not the missing estimate; retain joint signed production and actual geometric diffusion',
+        'scope': 'sphere integration and local PDE realization are analytic; exact algebra is checked, not newly Lean-certified',
+    }
+
+
 if __name__ == '__main__':
     print(json.dumps({'flux_identity':flux_identity(), 'critical_costs':critical_costs(),
                       'actual_NS_tests':actual_unforced_tests(),
+                      'joint_directional_reconstruction':joint_directional_reconstruction(),
                       'status':'analytic flux audit; original-data cone-defect payment and arbitrary-data regularity OPEN'},
                      indent=2, sort_keys=True))

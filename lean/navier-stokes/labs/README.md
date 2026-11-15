@@ -126454,3 +126454,110 @@ The outstanding physical task is an original-data bound for those
 complete histories, including their small-scale behavior. No new
 Lean declarations, axioms, simulation or arbitrary-data theorem are
 introduced by this audit.
+
+## Joint directional reconstruction preserves the original critical bill
+
+The new joint-direction tests in [`cone_defect_flux.py`](cone_defect_flux.py)
+ask whether several observed directions repair transverse reconstruction
+and make the remaining history estimate cheaper. Exact reconstruction
+repairs the observation but gives no improvement to that estimate.
+
+With normalized sphere measure and a fixed positive regularizer, put
+
+```text
+Phi_delta(r)=(delta^2+r^2)^(3/4)-delta^(3/2),
+psi_delta(q)=Phi_delta(q)+q Phi_delta'(q).
+average_e psi_delta(e.eta)=Phi_delta(|eta|).
+```
+
+This follows from the elementary formula
+`average_e psi(e.eta)=|eta|^-1 integral_0^|eta| psi(q)dq` for even `psi`.
+It is deterministic angular integration, without assuming the fluid is
+statistically isotropic. The reconstruction also holds at `eta=0`.
+Differentiating it reconstructs the exact gradient and Hessian of `Phi`.
+Consequently the averaged projected equations retain **exactly** the
+original critical production, reference work and diffusion. There is
+no new scale gain. Nor does this pointwise volume identity identify
+fluxes on disks lying in different planes.
+
+A fixed orthonormal frame gives another sufficient entropy,
+`Phi_delta(|eta|)<=sum_i Phi_delta(eta_i)<=3Phi_delta(|eta|)`, but changes
+its production too. Its diffusion exceeds the radial diffusion near
+one coordinate axis and falls below it in balanced orientations.
+Both comparisons have smooth solenoidal initial-data realizations.
+
+An actual local unforced NS jet makes the source distinction explicit.
+At its center let `omega=(2,1,0)` and
+`S=diag(-1/2,2,-3/2)`. A solenoidal affine velocity has this strain and
+curl; localizing its vector potential preserves the inner jet and gives
+smooth finite-energy data on either domain. The actual initial vorticity
+rate is `(-1,2,0)`. At `delta=1` the radial entropy rate is zero, while
+the fixed-coordinate rate is `3(2^(-1/4)-5^(-1/4))>0`. This is a
+full-vorticity initial-time comparison, not a generated-curl history
+counterexample or a global sign claim.
+
+Adapting the frame also retains its derivatives. On the exact unforced
+heat shear, an aligning frame makes the observed vorticity spatially
+constant, but its parabolic connection supplies the entire remaining
+`-nu exp(-nu t)` decay. Omitting this term changes the equation.
+The angular and local-PDE arguments remain analytic; exact symbolic
+checks add no Lean declarations or arbitrary-data payment.
+
+## Curl reconstruction forces a positive completed-square cost
+
+[`critical_lamb_completion.py`](critical_lamb_completion.py) now retains
+an additional physical constraint on its existing signed square. Set
+
+```text
+eta=curl b, Q=[b cross eta]_cross, E_mat=grad eta-Q/nu,
+H=a[I-eta tensor eta/(2rho^2)],
+rho=sqrt(delta^2+|eta|^2), a=3/(2sqrt(rho)).
+```
+
+Let `C(E_mat)` be the algebraic curl contraction of this matrix, without
+another spatial derivative. Integration by parts on either domain gives
+
+```text
+integral b.C(E_mat)=integral|eta|^2=:Zb,
+```
+
+because `b.(b cross eta)=0`. Thus the pointwise maximizing choice
+`E_mat=0` cannot be a nonzero finite-energy curl field. Weighted
+Cauchy--Schwarz quantifies this constraint:
+
+```text
+integral ||E_mat||_H^2 >= Zb^2/T_dual,
+T_dual=integral a^-1 [2|b|^2
+                  + |b cross eta|^2/(2delta^2+|eta|^2)].
+```
+
+The zero field is handled separately. With `Eb=integral|b|^2`, Sobolev
+and interpolation also give
+
+```text
+T_dual <= 2sqrt(delta)Eb+2 C_S^(3/4) Eb^(5/8) Zb^(5/8).
+```
+
+On the torus use the actual mean-zero generated `b`. Hence the signed
+instantaneous bound subtracts `nu Zb^2/(2T_dual)` from the previously
+unpaid unsigned price. This is a genuine global curl constraint, but
+`Zb` is a current quantity and the unsigned term remains uncontrolled.
+It is not an original-data continuation allowance.
+
+A single already completed 384-grid snapshot at `t=1.5`, `nu=.001` and
+original `delta=10` gives:
+
+| Quantity | Value |
+| --- | ---: |
+| Unsigned completion price | 989530.30945 |
+| Actual compensating square contribution | 989118.36831 |
+| Guaranteed contribution from this curl constraint | 66.69515 |
+| Guaranteed fraction of actual compensation | 0.006743% |
+
+The lower bound is correct but explains too little of the compensation
+to pay the bill alone. The discrete curl dual identity closes to
+`2.64e-11`; direct and weak stretching differ by `0.13348` because of
+nonlinear quadrature. Neither check is a PDE error enclosure. This is
+one fixed snapshot, not another NS evolution or a complete-history bound.
+The coupled signed history, pressure and original reference remain the
+next necessary estimate; reconstruction alone has not supplied it.

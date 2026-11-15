@@ -117,6 +117,12 @@ It identifies separate source-cost and transverse-reconstruction obligations;
 actual unforced flows show why neither can be omitted. The source estimate,
 small-scale control and arbitrary-data renewal payment remain open.
 
+The [joint reconstruction tests](labs/README.md#joint-directional-reconstruction-preserves-the-original-critical-bill)
+show why combining directions preserves the original unpaid critical bill.
+A [global curl constraint](labs/README.md#curl-reconstruction-forces-a-positive-completed-square-cost)
+gives a valid compensation lower bound, but a developed-history check
+shows that it accounts for too little of the actual cancellation alone.
+
 ## Whole-space continuation from a velocity L4 cap
 
 [`WholeSpaceL4Continuation`](MettapediaNS/WholeSpaceL4Continuation.lean)
