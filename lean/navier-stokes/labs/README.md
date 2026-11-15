@@ -123379,3 +123379,221 @@ declarations, axioms or continuation hypotheses change.
 ```sh
 python3 -O lean/navier-stokes/labs/projective_information.py
 ```
+
+
+## Critical physical direction potentials need a nonlinear history payment
+
+[`critical_direction_potential.py`](critical_direction_potential.py) tests
+a critical observation built from the actual vorticity, rather than
+transported probe directions. One genuinely three-dimensional unforced
+datum makes every fixed member of the proposed family increase. A
+separate exact shear shows that viscosity itself can create this
+nonlocal direction contrast, with a finite original allowance paying
+the creation. Analytic kernel, spectral, remainder and PDE arguments
+remain separate from the exact finite checks.
+
+### A positive pair observation with a named consumer
+
+Use normalized volume on the period-2pi torus. Fix the positive operator
+`K=(1-Delta)^(-1/2)` before the history, with multiplier
+`(1+|k|^2)^(-1/2)`, including its scalar zero mode. Positivity follows
+from its positive heat-mixture representation. Its ultraviolet order
+is critical; it does not change the physical viscosity. For the actual
+`omega=curl u`, `q=|omega|`, put
+
+```text
+Qs=<q,Kq>, Qv=<omega,Komega>,
+F_c=Qs-cQv, fixed 0<=c<=1,
+Qs-Qv=intint K(x-y)q(x)q(y)[1-xi(x).xi(y)]>=0,
+(1-c)Qs<=F_c<=Qs.                                    (CDP1)
+```
+
+The pair retains both magnitudes and their shared directions. Its
+initial value is finite from the full datum. For `c<1` it controls
+the scalar critical potential; the lower bound degenerates at `c=1`.
+
+Let `L_u=partial_t+u.grad-nu Delta`. Retain the full nonnegative
+Kato defect `D_Kato`: away from zeros it is `q|grad xi|^2`, and its
+regularized limit may also contain nodal mass. Define
+
+```text
+Ds=sum_j<partial_j q,K partial_j q>,
+Ddir=<Kq,D_Kato>, Dv=sum_j<partial_j omega,K partial_j omega>,
+Ns=2<Kq,-u.grad q+(omega.S omega)/q>,
+Nv=2<Komega,-u.grad omega+(omega.grad)u>,
+Qs'+2nu(Ds+Ddir)=Ns,
+Qv'+2nu Dv=Nv,
+F_c'+2nu(Ds+Ddir-cDv)=Ns-cNv.                          (CDP2)
+```
+
+The quotient is zero where omega is zero. These are actual NS sources;
+pressure is eliminated by taking curl of the complete momentum
+equation, with the canonical pressure retained in the checker. An
+equation residual adds its full curl work. No independently prescribed
+force or bound on its derivatives is substituted.
+
+The scalar zero mode already has an original payment. On normalized T3,
+`M=mean q`, `m=mean(alpha q)` satisfy `|m|<=Z=||omega||2^2` and
+`M<=Mcap=M(0)+E0/(2nu)`. The stock `B_mass=Mcap E(t)/nu` pays the
+absolute source `|2Mm|`. Split `Ns=2Mm+Ns_nonzero`, where
+`Ns_nonzero=2<K(q-M),-u.grad q+alpha q>`.
+The remaining critical source is Ns_nonzero. The positive kernel and
+full Kato weight in the diffusion are retained, rather than replaced
+by the signed kernel with its mean removed.
+
+The required gain and receiving implication are explicit. Suppose one
+finite original `K0(u0,nu,Horizon)` bounds, before every shorter actual
+solution prefix from that datum,
+
+```text
+int_0^S [Ns-nu(Ds+Ddir)] <= K0.                       (CDP3)
+```
+
+Then `Qs(S)+nu int(Ds+Ddir)<=Qs(0)+K0`. The exact identity
+`Qs+Ds=||q||H^(1/2)^2`, fractional Sobolev embedding and the original
+kinetic account give
+
+```text
+int_0^S ||omega||3^2
+ <= C_S[E0/(2nu)+(Qs(0)+K0)/nu],
+Z'+nu||grad omega||2^2 <= (C_grad^2/nu)||omega||3^2 Z,
+Z=||omega||2^2.                                      (CDP4)
+```
+
+The second line follows by pairing the enstrophy source with
+`||omega||3 ||grad u||2 ||omega||6`. Gronwall then supplies an
+original order-one cap for the existing whole-space and periodic
+continuation consumers. The fractional embedding is classical; see
+[Di Nezza--Palatucci--Valdinoci, sections 3 and 6](https://arxiv.org/html/1104.4345v3).
+Domain and normalization constants stay fixed. This adapter is analytic,
+not a new Lean theorem. CDP3 is **open**: energy supplies no half spatial
+derivative of q for free, and this conditional chain does not pay it.
+Equivalently one may bound the remaining Ns_nonzero history and add
+the known allowance `Mcap E0/nu` for the mean source.
+
+### Viscosity can increase the direction contrast
+
+Take a smooth even probability mollifier rho supported in `[-1,1]`
+with `||rho'||1<=4`, obtained by smoothing the normalized tent on
+`[-1/2,1/2]`. Its multiplier obeys
+`|m(s)|<=min(1,4/|s|)` and `m(s)>=1-s^2/2`.
+For `delta<=1/4`, smooth the indicator of `[delta,pi-delta]` by
+the probability kernel of width `delta/4`, giving `a_delta`.
+Let `b_delta(y)=a_delta(y-pi)` and `f=a_delta-b_delta`.
+The supports are disjoint, with flat zero gaps. Initially
+`|f|=a_delta+b_delta` exactly.
+
+Choose the mean-zero periodic primitive `U'=-A f`. The actual
+unforced NS solution is the global heat shear
+
+```text
+u(t)=exp(nu t Delta)(U(y),0,0), p=0,
+omega(t)=A exp(nu t partial_yy)f e3.                  (CDP5)
+```
+
+Initially the full Kato defect is zero, including at the flat gaps.
+At later times retain the actual magnitude of the signed heat field;
+it is not the heat evolution of its initial magnitude.
+
+The complete Fourier coefficients give, with no truncated dynamics,
+
+```text
+f_hat(k)=2cos(k delta)m(delta k/4)/(pi i k), odd k,
+q_hat(k)=-2sin(k delta)m(delta k/4)/(pi k), nonzero even k,
+Ds<=512 A^2,
+Dv>=(2A^2/15)log(1/(2delta)).                         (CDP6)
+```
+
+For the upper bound split the entire series at `1/delta` and use
+the multiplier decay above. For the lower bound retain odd modes
+up to `1/(2delta)`, where `cos(k delta)>=7/8` and
+`m(delta k/4)>=127/128`, then use the harmonic sum. The checker
+verifies the constants; the full series estimates remain analytic.
+
+For any fixed `0<c<=1`, choose the finite
+`delta=exp(-7680/c)/2`. CDP2 then yields
+`F_c'(0)>=1024nu A^2>0`, persisting on a nonempty actual interval.
+No duration uniform in delta or numerical resolution of its thin gap
+is asserted. The physical flow remains globally regular and its
+vorticity maximum cannot increase.
+
+This creation is payable. Positivity/Kato gives `Qs'<=0` for heat,
+so one original stock pays the entire positive variation:
+
+```text
+B_heat=cQv>=0,
+B_heat'+(F_c')_+<=0,
+int_0^H (F_c')_+<=c[Qv(0)-Qv(H)]<=cQv(0).             (CDP7)
+```
+
+The stock is carried through seams. In full NS it has the additional
+source `cNv`; adding it back gives `F_c+B_heat=Qs`, with the complete
+unpaid source Ns. A varying coefficient adds `-c'Qv` to the candidate's
+rate; omitting that term or resetting the stock changes the account.
+Letting c approach one also loses its fixed coercivity factor.
+
+### One actual three-dimensional datum tests the whole fixed family
+
+Set, with all parameters fixed at the original time,
+
+```text
+epsilon=2^-32, A>=512nu/epsilon^2=2^73 nu,
+u0=A[(sin z,cos z,0)
+     +epsilon(sqrt(17)*(cos(x+z),-sin x,-cos(x+z))
+                  +(cos(2x+z),sin(2x),-2cos(2x+z)))
+     +epsilon^3(sin y,0,0)].                          (CDP8)
+```
+
+This is real, mean zero and divergence free, with wavevectors spanning
+three dimensions. The full pressure has eighteen modes and the projected
+source forty velocity modes. Generated y-dependent feedback is retained;
+the small third-direction term is not removed from the actual datum.
+
+At this complete initial state, exact Fourier summation gives
+
+```text
+Cs=(17sqrt(6)-10)/24,
+Cv=-sqrt(2)/2+4sqrt(5)/5,
+Ns=A^3[Cs epsilon^2+O(epsilon^3)],
+Nv=A^3[Cv epsilon^2+O(epsilon^3)],
+Cs-cCv>=Cs-Cv>1/8, 0<=c<=1.                           (CDP9)
+```
+
+The mean-magnitude source vanishes through second order, so Ns_nonzero
+has the same leading coefficient Cs. This tests the critical spatial
+source after the known mean payment is removed. Every rate continues
+to evolve in the actual solution. The scalar calculation includes all
+square-root and reciprocal variations of `|omega|`. On the complex
+epsilon circle of radius `1/128`, the vorticity square has a uniform
+nonzero gap, the full velocity, gradient and vorticity are bounded,
+and both full and mean-subtracted sources, with the vector correction,
+have modulus at most 32 uniformly over the coefficient range.
+Cauchy's estimate bounds every higher-order term by
+`32(128epsilon)^3/(1-128epsilon)<epsilon^2/16`.
+The real initial scalar diffusion obeys `Ds+Ddir<=6A^2`.
+Thus, simultaneously for **every fixed `0<=c<=1`**,
+
+```text
+F_c'(0)>=A^3 epsilon^2/16-12nu A^2
+        >=20nu A^2>0.                                (CDP10)
+```
+
+Smooth local NS existence and continuity yield a common nonempty
+actual interval for all these coefficients. The full evolving pressure
+and all generated modes belong to that solution; no Galerkin evolution,
+frozen geometry or independently prescribed force is used. The explicit
+amplitude is conservative. No arbitrary-horizon growth, new record above
+a full-datum threshold or singularity is inferred.
+
+The two tests reject universal monotonicity for this particular critical
+geometric family. They preserve its finite original heat payment and
+leave CDP3's nonlinear history allowance open. This is a candidate and
+an explicit missing estimate, not an arbitrary-data proof. The new
+fractional observation has earned no critical gain merely by being
+defined. Whole-space tail passages and norm identifications remain
+separate obligations; these counterexamples are periodic actual flows.
+No Lean declarations, axioms or continuation hypotheses change.
+
+```sh
+python3 -O lean/navier-stokes/labs/critical_direction_potential.py
+```
