@@ -28,6 +28,14 @@ The [upstream correspondence audit](#paper-and-formal-statement-correspondence)
 records the October manuscript/formalization comparison and the retained
 formal hypotheses.
 
+The [generated-curl calculation](labs/README.md#generated-curl-has-a-paid-mixed-parent-history)
+tracks `eta=curl(u-exp(nu t Delta)u0)` along actual histories, in the
+original-mean frame on the torus. An analytic original-data allowance
+pays every interaction with the original heat reference on both domains.
+The remaining physical self-stretching price is open; its free-payment
+version fails on an actual generated periodic prefix. The continuum
+estimates and local interval arguments are not new Lean certificates.
+
 ## Whole-space continuation from a velocity L4 cap
 
 [`WholeSpaceL4Continuation`](MettapediaNS/WholeSpaceL4Continuation.lean)

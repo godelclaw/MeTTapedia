@@ -124265,3 +124265,161 @@ arbitrary-data theorem on both domains remains open.
 ```sh
 python3 -O lean/navier-stokes/labs/critical_forecast_pressure.py
 ```
+
+## Generated curl has a paid mixed-parent history
+
+[`generated_curl_critical.py`](generated_curl_critical.py) separates the
+actual newly generated vorticity from the original heat reference.
+It reuses the classical mild formulation, Leray projection, heat kernel
+and Biot--Savart estimates; see [Tao, Section 2](https://arxiv.org/html/1108.1165v4#S2).
+The continuum prices and local NS interval argument are analytic. Exact
+Fourier identities and finite scalar coefficients are checked, with no
+new Lean certificate or arbitrary-data regularity claim.
+
+### A physical generated field with an original bulk bound
+
+Work on an actual smooth unforced solenoidal NS prefix S<=H on R3 or
+a fixed torus, with positive viscosity and the admitted smooth Sobolev
+jets. Use physical-volume norms and the original-mean Galilean frame
+on the torus. Define
+
+```text
+h=exp(nu t Delta)u0, b=u-h, eta=curl b=omega-omega_h,
+G=grad b, B_h=grad h, omega_h=curl h,
+b_t-nu Delta b=N(u), N(u)=-Psol[(u.grad)u], b(0)=0,
+(partial_t+u.grad-nu Delta)eta=G eta+Fref,
+Fref=B_h eta+G omega_h-(b.grad)omega_h
+                   +B_h omega_h-(h.grad)omega_h.       (GC1)
+```
+
+Pressure remains in the full velocity source N(u). Taking its curl does
+not turn b into an independent unforced fluid or discard its parents.
+The reference h is not asserted to solve NS.
+
+Choose fixed valid domain constants C_Pi,C_S,C_R for Leray on L3/2,
+`||u||6<=C_S||grad u||2`, and the solenoidal multiplier
+`||grad b||3/2<=C_R||eta||3/2`. Set
+
+```text
+E0=||u0||2^2, A_E=E0/(2nu), C0=C_Pi C_S,
+||N(u(t))||3/2<=C0||grad u(t)||2^2,
+Bstar=C0 A_E, sup_t||b(t)||3/2<=Bstar,
+C_G=2/sqrt(pi),
+Keta(t)=||eta(t)||3/2^(3/2),
+integral_0^S Keta(t)dt<=Kstar
+ =4(C0 C_G)^(3/2)nu^(-3/4)H^(1/4)A_E^(3/2).          (GC2)
+```
+
+The first price uses the exact mild history and heat contraction.
+The second uses the derivative heat kernel and Young's time convolution
+inequality, with `integral_0^H tau^(-3/4)dtau=4H^(1/4)`.
+Periodizing the Gaussian does not increase its physical L1 gradient
+norm. No original R3 vorticity L1 or L3/2 assumption is inserted.
+The generated difference gains this integrability. Its time-integrated
+critical moment is not a uniform critical bound or continuation theorem.
+Its vorticity exponents give `2/(3/2)+3/(3/2)=10/3>2`; the temporal
+regularity gap has not been closed.
+
+### Every original-reference interaction is paid on every prefix
+
+Fix one original delta>0 and use the smooth convex physical observer
+
+```text
+rho=sqrt(delta^2+|eta|^2), Phi=rho^(3/2)-delta^(3/2),
+DPhi=3eta/(2sqrt rho), |DPhi|<=(3/2)|eta|^(1/2),
+Aeta=integral Phi, Deta=integral sum_j HessPhi[partial_jeta,partial_jeta],
+Aeta'+nu Deta=Rself+Rref,
+Rself=integral DPhi(eta).G eta, Rref=integral DPhi(eta).Fref. (GC3)
+```
+
+Transport cancels over the whole domain, and Deta is nonnegative.
+Define finite original quantities
+
+```text
+M1=||grad u0||op,infinity, Omega0=||omega0||infinity,
+Momega1=||grad omega0||F,infinity,
+Fstar=||grad u0||3||omega0||3
+                    +C_S sqrt(Z0)||grad omega0||2,
+Z0=||grad u0||2^2,
+Kref=(3/2)[(M1+C_R Omega0)Kstar
+       +(Momega1 Bstar+Fstar)H^(2/3)Kstar^(1/3)].        (GC4)
+```
+
+Heat contraction, spatial Holder and time Holder give
+`integral_0^S |Rref|dt<=Kref` on every actual prefix at every amplitude.
+Thus the remaining stock
+
+```text
+Jref(t)=Kref-integral_0^t |Rref(s)|ds>=0,
+[Aeta+Jref]'+nu Deta<=Rself.                            (GC5)
+```
+
+is genuinely finite from original data and nonnegative along the history.
+It pays all reference and reference/generated couplings, with the same
+original clock, h, b and spent stock carried through seams. This uses
+standard estimates; it supplies no new critical power for Rself.
+
+The exact remaining input is one finite ORIGINAL Kself, before every
+same-datum prefix, bounding
+`integral_0^S [Rself-(nu/2)Deta]dt`. It would give
+`Aeta+Jref+(nu/2)integral Deta<=Kref+Kself`. Critical Sobolev interpolation,
+`integral||eta||2^2<=2E0/nu`, and the known heat vorticity then bound
+`integral||omega||3^2`. Actual enstrophy Gronwall feeds the existing
+whole-space and periodic order-one continuation consumers, with all
+original data and fixed-period norm conversions retained.
+The analytic adapter does not construct Kself. The explicit benchmark
+`Kself=Kref` is unproved; scale correctness does not establish it.
+
+### Created motion need not have a favorable self-stretching sign
+
+For the reused cyclic seed U=(sin y,sin z,sin x), take
+`u_c=U+cN(U)`, real c!=0. Let xi=curl N(u_c). The complete polynomial
+Fourier calculation gives the normalized periodic coefficients
+
+```text
+<xi.(grad N(u_c))xi>=I_c=c^2(5c^2+26)/64>0,
+<|grad xi|^2>=D_c=3+81c^2/16+(9/2)c^4.                 (GC6)
+```
+
+These are coefficients of actual creation: b(0)=eta(0)=0,
+`b'(0)=N(u_c)`. The checker also verifies the complete second NS/heat
+jet, including actual pressure and its derivative. No independently
+prepared child or finite-mode evolution is substituted.
+
+Uniform local NS estimates for0<mu<=1 give, for an original small
+sigma>0 and fixed base smoothing, a positive lower bound on the ENTIRE
+prefix self bill when mu is sufficiently small:
+
+```text
+integral_0^sigma [Rself_mu-(mu/2)Deta_mu]ds
+                       >=a0 I_c sigma^4/16>0,
+a0=3/(2sqrt(delta)), mu<=3I_c sigma/(16D_c).             (GC7)
+```
+
+Here the work and diffusion use normalized volume; multiplying by the
+cell volume recovers the physical bill. At any prescribed positive
+viscosity nu, the actual scaling `u_A(t)=A v_(nu/A)(At)`, with original
+smoothing A delta and sufficiently large finite A, supplies the same
+strictly positive born bill at time sigma/A. Earlier negative diffusion
+has already been counted. The local PDE remainder argument is analytic,
+not a newly certified interval or a numerical simulation.
+
+This refutes Kself=0 and free self-depletion, not Kself=Kref, use of
+unused reference credit, another original allowance, or regularity.
+No infinite renewal or singularity is constructed. For calibration, the
+checker verifies arbitrary-amplitude periodic ABC Beltrami fields:
+their actual global solution equals the heat reference, so b,eta and
+both bills vanish at every time. They do not test interacting renewals.
+
+On R3 the original Kref is invariant under consistent NS scaling.
+Fixed-torus covering retains the full problem and changes its prices.
+Forcing or an altered nonlinearity adds its actual mild source and curl
+residual; energy conservation cannot delete them. The remaining gain
+must come from the actual direction geometry or renewal history of
+Rself. A future supremum, a small-current-eta sector, or the bulk GC2
+alone does not pay it. The arbitrary-data theorem on both domains
+remains open.
+
+```sh
+python3 -O lean/navier-stokes/labs/generated_curl_critical.py
+```
