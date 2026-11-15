@@ -123767,3 +123767,174 @@ history payment, not another initial-time or local-window identity.
 ```sh
 python3 -O lean/navier-stokes/labs/critical_renewal_payment.py
 ```
+
+
+## Actual whole-space records exceed a prescribed-radius coarse reserve
+
+[`critical_core_record.py`](critical_core_record.py) tests whether the
+preceding coarse reserve can pay the entire critical renewal, including
+its unused credit. Actual smooth unforced whole-space histories with
+initial energy exactly one refute that repair at a radius prescribed
+across the family. Their threshold is the exact maximum of the whole
+initial vorticity, including all cutoff returns. Datum-adapted radii,
+larger original thresholds and full-data reserves remain possible.
+The PDE and interval arguments are analytic, with exact finite checks;
+no new Lean theorem, singularity or arbitrary-data payment is claimed.
+
+### A compact core attaining the true global maximum
+
+Choose a smooth nonincreasing cutoff chi, one below 1 and zero above 2,
+with `-4<=chi'<=0`, `|chi''|<=16`. A normalized tent convolved with a
+fixed smooth probability bump, followed by integration and rescaling,
+supplies this profile with flat endpoints. For original B>0, put
+
+```text
+f(r)=chi(1+log(r)/2), extended as 1 near zero,
+u_rot=(B/2)f(r)(e_z cross x),
+A(x)=(-yz/2,xz/2,0), L=16, a=B/56,
+u_strain=a curl[chi(r/L)A(x)],
+u0=u_rot+u_strain.                                  (JCR1)
+```
+
+Both velocities are smooth, compact and solenoidal. This reuses the
+earlier compact affine-core lift, with a new global maximum check.
+For n=x/r, t=n_z, d=r f'/2 in [-1,0], its complete rotation curl obeys
+
+```text
+omega_rot/B=(f+d)e_z-d t n,
+|omega_rot/B|^2=(1-t^2)(f+d)^2+t^2 f^2<=1.
+```
+
+The strain curl is supported in the disjoint shell `16<r<32`:
+
+```text
+omega_strain=-a A/L^2 [chi''(r/L)+6chi'(r/L)/(r/L)],
+|omega_strain|<=a(16+3*4)=B/2.
+```
+
+The rotation curl ends at r=exp(2)<16. Thus `||curl u0||infinity=B`
+exactly. In the unit ball the full velocity is affine, its vorticity
+is `B e_z`, and the actual unforced NS equation gives
+
+```text
+omega_t(0)=aB e_z, for every nu>0.                   (JCR2)
+```
+
+The full canonical pressure is retained; only its gradient's curl
+cancels. No affine ansatz or independently maintained strain is used
+at later times. The straining motion comes from the same compact fluid.
+
+### Full pressure coupling permits a uniform finite test
+
+The bounded-data mild framework is classical; see the zero-rotation
+discussion in [Giga--Inui--Mahalov--Matsui's introduction](https://www.math.sci.hokudai.ac.jp/hmj/page/35-2/pdf/446.pdf).
+Here the complete projected heat kernel gives directly
+
+```text
+(partial_k exp(s Delta)P)_ij
+ =delta_ij partial_k G_s+int_s^infinity partial_ijk G_rho d rho,
+||each entry||1<=7/sqrt(s).
+```
+
+This does not assume that the bare Leray projection is bounded on
+L-infinity. For the componentwise bounded C8 norm the product constant
+is `7*9*2^8=16128`. Local contraction and the same kernel give an original
+positive time tau, depending on the fixed template and nu, with
+
+```text
+|omega(t,x)|>=B+aBt/2, |x|<=1/2, 0<t<=tau,
+A_B(tau)>=m=pi a^2 B^(3/2)tau^2/(64sqrt(2))>0.       (JCR3)
+```
+
+The full critical profile is the preceding Phi_B. Its positive second
+derivative supplies the lower bound on the inner half-ball. The time
+can be selected from original bounded derivative norms, without a
+future solution supremum. Energy still decreases.
+
+### Exact unit energy and all unused coarse credit
+
+For any finite integer N assemble the initial field
+`v_N(0,x)=sum_(j=1)^N u0(x-128j e1)` and solve NS for that **whole field**.
+The original supports are disjoint, so its C8 norm equals the single
+template norm and its global vorticity maximum is B. The same local
+time and bounds apply to all N, retaining every pressure interaction
+and generated motion. These are not sums of independently evolved flows.
+Consequently `A_B(v_N(tau))>=N m`.
+
+Let E0 be the template's physical kinetic energy and use exact NS scaling:
+
+```text
+lambda_N=N E0,
+U_N(t,x)=lambda_N v_N(lambda_N^2 t,lambda_N x),
+||U_N(0)||2^2=1,
+B_N=lambda_N^2 B=||curl U_N(0)||infinity,
+t_N=tau/lambda_N^2,
+A_BN(U_N(t_N))>=N m.                                (JCR4)
+```
+
+For prescribed `R0>0`, `0<=gamma<3/5`, the actual coarse reserve has
+
+```text
+J_c,N(0)=C0/(N E0),
+C0=3sqrt(35/(6pi))/[8nu sqrt(B)(3-5gamma)R0^(5/2)],
+int_0^t_N [R_f-(nu/2)D_B]>=N m-J_c,N(0).             (JCR5)
+```
+
+The last inequality uses the exact entropy balance and the valid
+absolute coarse payment. It assumes no scaling commutation of the
+fine filter. For large finite N the attained entropy exceeds the
+**entire** original coarse reserve, even any prescribed fixed multiple
+of it. This is stronger than rejecting only a separate zero fine bill.
+The required fine allowance on this family grows at least as sqrt(B_N).
+Thus this critical renewal bill has no uniform energy-only allowance
+over the family; the original maximum varies with N as displayed.
+
+The time t_N lies below any prescribed positive horizon for large N.
+Uniform local enstrophy bounds also allow tau to be chosen so that the
+unit energy remains at least 1/2. Hence `R0 E(t)^gamma` stays macroscopic
+while the active core and its viscous critical radius shrink as 1/N.
+
+The limitations matter. Choosing `R0/lambda_N` instead makes this
+unit-energy coarse allowance grow as lambda_N^(3/2), so this argument
+does not refute an existential datum-adapted radius. A larger initial
+threshold may move these events below the charged region. Each N is
+one finite actual history with simultaneous core excursions; no
+infinite temporal cascade or periodic realization is constructed.
+Adding these spatial entropies does not give an unbounded BKM
+maximum-time integral. Higher original norms grow, and a full-data
+reserve remains available in principle.
+
+### The known finite-band account has the required resource scale
+
+Reuse the earlier finite-weight threshold mixture:
+
+```text
+Phi_B(q)=int_B^infinity [3/(4sqrt(b))](q-b)_+ db.
+```
+
+Truncate at a fixed L B, L>1. The resulting convex C1 profile Psi_B,L
+agrees with Phi_B up to L B and has constant slope
+`W=(3/2)sqrt(B)(sqrt(L)-1)` above it. The known physical source bound
+gives, on every actual prefix on either domain,
+
+```text
+J_band=W E/(2nu)+int Psi_B,L>=0,
+J_band'+nu D_band<=0,
+J_band(0)=3sqrt(B)(sqrt(L)-1)E0/(4nu).                (JCR6)
+```
+
+This shares one kinetic debit and permits arbitrarily many returns;
+no invariant sector is assumed for the capped profile. Its sqrt(B_N)
+resource scale matches the actual lower bound above and pays these
+finite excursions. The initial critical vorticity moment also grows
+linearly in N; that original information has not disappeared.
+
+As L tends to infinity, W diverges. The capped profile then ceases to
+give a finite kinetic allowance for the full critical observer. The
+complete fine-history estimate remains open. This test calibrates the
+missing resource; it neither supplies that estimate nor refutes Ben's
+general history mechanism. No new conditional library port is introduced.
+
+```sh
+python3 -O lean/navier-stokes/labs/critical_core_record.py
+```
