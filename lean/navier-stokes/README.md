@@ -55,6 +55,13 @@ diffusion, with an explicit original-data fee and viscosity fraction.
 This permits geometric estimates on that observation to feed the full
 continuation argument. Its arbitrary signed history price remains open.
 
+The [direction-source test](labs/README.md#high-curl-direction-sources-cannot-be-priced-by-pointwise-radial-work)
+retains the complete parent source in the generated high curl's direction
+equation. An actual unforced flow turns that observation with zero pointwise
+radial source work, while its high self-stretching is zero. Scalar payment
+cannot simply be renamed as an angular price; signed relative geometry and
+transport must remain together. The arbitrary-data history estimate is open.
+
 ## Whole-space continuation from a velocity L4 cap
 
 [`WholeSpaceL4Continuation`](MettapediaNS/WholeSpaceL4Continuation.lean)

@@ -125165,3 +125165,194 @@ low-background weight dependence that the paid comparison retains.
 ```sh
 python3 lean/navier-stokes/labs/high_curl_diffusion_transfer.py
 ```
+
+
+## High-curl direction sources cannot be priced by pointwise radial work
+
+[`high_curl_direction_source.py`](high_curl_direction_source.py) checks
+the exact ansatz, limiting vectors and error arithmetic below. The PDE
+maximum principle, interval argument and perturbation statement remain
+analytic self-review, not new Lean certificates. This refutes one
+pointwise price conversion; it does not refute an original-data history
+allowance or establish dangerous geometric renewal.
+
+### Retain the actual source in the direction equation
+
+For the same actual solution and original heat reference, put
+`b=u-h`, `bh=P_high b`, `v=curl bh`, and `N(a)=-Psol[(a.grad)a]`.
+Then the complete high equation is
+
+```text
+(partial_t+bh.grad-nu Delta)v=(v.grad)bh+R,
+R=P_high curl N(u)-curl N(bh).
+```
+
+For `a=h+P_low b`, the source can equivalently be written as
+
+```text
+R=-P_low curl N(bh)
+  +P_high curl[-(a.grad)a-(a.grad)bh-(bh.grad)a].
+```
+
+Thus it includes high/low transport, the original reference and the
+projection correction. It is not the earlier `Rref`; its norm or
+derivatives do not inherit that scalar payment. Curl removes a pressure
+gradient exactly, while the full velocity and its canonical pressure
+continue to satisfy the original equation.
+
+Where `r=|v|>0`, write `xi=v/r`, `Pi=I-xi tensor xi`,
+`Sh=sym grad bh`, `alpha=xi.Sh xi`, and
+`Lh=partial_t+bh.grad-nu Delta`. Direct differentiation gives
+
+```text
+Lh r=alpha r-nu r|grad xi|^2+xi.R,
+Lh xi=2nu grad(log r).grad xi+nu|grad xi|^2 xi
+       +Pi Sh xi+Pi R/r.
+```
+
+The antisymmetric part of `grad bh` kills its own curl, which justifies
+using `Sh` here. A scalar critical entropy sees only `a(v)v.R`;
+direction sees the tangential component `Pi R/r`.
+
+The existing PGR19--22 pair laws retain relative turning, covariance
+and separation. In particular, for independent marginal diffusion and
+the amplitude-biased drift `bh-2nu grad(log r)`, set
+`c=xi(x).xi(y)`, `E=|grad xi(x)|^2+|grad xi(y)|^2`, and
+`T=Pi Sh xi+Pi R/r`. Their specialization is
+
+```text
+Lpair c=nu E c+xi(y).T(x)+xi(x).T(y),
+Lpair(1-c^2)=-2nu c^2 E
+  +2nu[|grad_x c|^2+|grad_y c|^2]
+  -2c[xi(y).T(x)+xi(x).T(y)].
+```
+
+Coupled noise adds the mixed Hessian terms, and a separation quotient
+adds its transport and diagonal terms. A one-point rotation does not
+by itself imply growth of the global coherence seminorm.
+
+### An actual unforced flow with zero radial work and nonzero turning
+
+On the `2pi`-periodic torus, choose `epsilon=1/10`, `beta=4`, an integer
+`n` divisible by four, and `nu_n=beta/n^2`. Let
+
+```text
+u=(U(t,y),0,theta(t,x,y)), U=exp(-nu_n t)sin y,
+theta_t+U theta_x=nu_n(theta_xx+theta_yy),
+theta(0)=(epsilon/n)[cos(nx)+(1/2)cos(2nx+ny)].
+```
+
+This is an exact smooth global unforced NS solution with zero canonical
+pressure: the first component solves heat, the third solves the displayed
+linear parabolic equation, and all three-dimensional NS terms have been
+retained. Independence of `z` is a hypothesis of this base family.
+Its original gradient is bounded by `1+epsilon(1+sqrt5/2)<2`, and its
+mean squared velocity is `1/2+5epsilon^2/(8n^2)`. Higher original norms
+grow with `n`.
+
+Choose the original cutoff `kappa^2=n^2/2=2/nu_n`. The horizontal parent
+is its original heat exactly, and the scalar retains only the nonzero
+`x` frequencies `+/-n,+/-2n`. Hence `b=(0,0,q)` is entirely above that
+cutoff and `P_low curl b=0` on every prefix. Its original low-curl bound
+can be zero, permitting the fixed threshold `delta=epsilon/4`.
+The initial high velocity tail is prepared and nonempty.
+
+For this history `curl N(bh)=0` and `Rpure=0` identically. Nevertheless
+the actual source is `R=curl(0,0,-U theta_x)`. At `x=0,y=pi/2`,
+
+```text
+R_x=-U theta_xy, R_y=U theta_xx, R_z=0.
+```
+
+There is an exact zero-work time at this point. To see it with finite
+constants, set `tau=nt` and write
+
+```text
+theta=(epsilon/n)Re[e^(inx)F1+(1/2)e^(2inx)F2],
+Fj_tau=(beta/n^3)Fj_yy-(beta j^2/n)Fj
+         -ij exp(-beta tau/n^3)sin y Fj,
+Fj(0)=exp(i m_j n y), m_1=0,m_2=1.
+```
+
+The comparison is `Gj=exp(-ij tau sin y)exp(i m_j n y)`; the original
+heat remains `Hj=exp[-beta(j^2+m_j^2)tau/n]exp(i m_j n y)`.
+On `0<=tau<=2`, the complex parabolic modulus maximum principle gives
+
+```text
+||Fj-Gj||infty<=74beta/n,
+||n^(-1)partial_y(Fj-Gj)||infty<=762beta/n.
+```
+
+Indeed the comparison residual is at most `37beta/n`, its scaled
+derivative at most `233beta/n`, and differentiating the error equation
+adds at most `(2/n)||Fj-Gj||infty`. Integration over an interval of length
+two gives those constants. These bounds use only the explicit comparison
+and coefficients; they assume no unknown future fluid norm.
+
+At the observation point, subtraction of the same original heat yields
+
+```text
+|v/epsilon-w(tau)|<=1308beta/n,
+|R/(n epsilon)-w'(tau)|<=1754beta/n,
+w=(sin(tau)cos(tau),-sin(tau)-2sin(tau)cos(tau)),
+w'=(cos(2tau),-cos(tau)-2cos(2tau)).
+```
+
+For `n>=2^20` both errors are less than `1/100`. The limiting dot product is
+
+```text
+w.w'=sin(tau)[10cos(tau)^3+6cos(tau)^2-4cos(tau)-2],
+(w cross w')_z=-sin(tau)^3.
+```
+
+At `tau=pi/4` the dot product is `(1+sqrt2)/2>1`; at `tau=pi/3` it is
+`-5sqrt3/8<-1`. Throughout that interval, `|w|>=sqrt2`,
+`|w|,|w'|<=4`, and `|w cross w'|>=sqrt2/4>1/3`. The perturbations
+change a dot product or determinant by at most `801/10000<1/12`.
+Continuity of the actual parabolic solution therefore gives some
+`tau_n` strictly between those endpoints with
+
+```text
+v.R=0, |v|>epsilon>delta, |v cross R|>n epsilon^2/4,
+|Pi R|/|v|>n/100,
+grad Phi_delta(v).R=a(v)v.R=0.
+```
+
+Thus no finite multiplicative factor, even depending on the full original
+datum, converts this pointwise radial work into the tangential source
+norm. The conservative frequency bound is mathematical; no numerical
+grid of that size is needed for this argument.
+
+### Scope and the constructive consequence
+
+The earlier scalar source banks and their accumulated expenditure are
+not zero. This example does not refute paying direction through another
+full-history allowance. It also does not show dangerous material turning:
+at the observation point the original heat curl vanishes, `U_y=0`, and
+the full material stretching `(curl u.grad)u` is zero. The rapid Eulerian
+turning includes horizontal transport. Changing the drift moves that
+term rather than proving a new payment. The pair law must keep this
+transport together with separation and covariance.
+
+For prescribed viscosity `nu0>0`, amplitude-time scaling
+`u_phys(t)=A_n u_n(A_n t)`, `A_n=nu0 n^2/beta`, gives the same zero-work
+event at viscosity `nu0`, with angular rate greater than
+`nu0 n^3/(100beta)`. Its original cutoff is unchanged and its original
+threshold scales by `A_n`. All original norms remain finite but vary
+across the family; no energy-only obstruction is claimed.
+
+Strict endpoint signs and the cross-product gap persist under sufficiently
+small smooth solenoidal `z`-dependent perturbations on this fixed reference
+interval, by local smooth dependence. The original heat and actual pressure
+are perturbed together. This gives nearby genuinely three-dimensional
+short-time examples, not a nonperturbative arbitrary-data estimate.
+
+The surviving task is a signed relative-geometry estimate along the full
+history. The tangential source cannot be discarded by naming an existing
+scalar account; charging its whole norm can also overcharge a flow whose
+high self-stretching is zero. The original signed `Kv` bound and the
+unconditional theorem on both domains remain open.
+
+```sh
+python3 lean/navier-stokes/labs/high_curl_direction_source.py
+```
