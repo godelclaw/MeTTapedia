@@ -121932,3 +121932,218 @@ on R3 and T3 remains open; no new Lean declaration or axiom is introduced.
 ```sh
 python3 lean/navier-stokes/labs/burgers_parent_boundary.py
 ```
+
+
+## Initial pressure cancellation does not determine its next return
+
+`null_parent_pressure_jet.py` tests the next history step after the
+[finite-energy boundary calculation](#singular-burgers-histories-and-the-cost-of-closing-their-boundary).
+A compact exterior can preserve a core's initial pressure Hessian while
+changing the next longitudinal pressure derivative. The construction uses
+the actual unforced NS tangent, including positive viscosity and the
+pressure of every parent together. It does not construct an entire
+prescribed pressure trajectory or an infinite sequence of renewals.
+
+### A compact parent with a nonzero stress return
+
+Reuse the axisymmetric datum from
+[the pressure-turnover calculation](#isotropic-energy-does-not-prevent-rapid-pressure-turnover):
+
+```text
+R=r^2+z^2, psi=z F(R),
+v_r=-r partial_z psi, v_z=2psi+r partial_r psi,
+v_theta=sqrt(5) r z F(R).                            (NP1)
+```
+
+For every smooth radial F this is solenoidal. The meridional velocity is
+odd under inversion, the swirl velocity is even, and their pressure-source
+cross contraction vanishes pointwise. Thus the full canonical pressure is
+even. The velocity is equivariant under rotations about its axis and under
+a proper half-turn reversing that axis. Identical templates can therefore
+be indexed by unoriented axis lines when using proper rotations.
+
+For F(R)=exp(-R), the reused exact Gaussian pressure moment gives the
+Euler stress-anisotropy rate
+
+```text
+C=3 int p partial_z v_z=4sqrt(3)pi^(3/2)/243 > 0.
+M_E=int partial_t(v tensor v)|Euler
+   =C(e_z e_z^T-I/3).                              (NP2)
+```
+
+The integrated advective flux vanishes. Pressure redistributes stress but
+does no total kinetic work, which gives the trace-free tensor in (NP2).
+Viscosity is accounted for separately below, rather than included in C.
+
+Multiply F by a smooth radial cutoff tending to one. The resulting compact
+velocities converge to the Gaussian in Sobolev spaces. The pressure of
+`v tensor v` converges in L2 by the Riesz-transform bound, and
+`partial_z v_z` converges in L2. Consequently their pressure-strain
+integrals converge. Fix one sufficiently large finite compactification
+with coefficient C_c>0. Its support radius remains fixed in the following
+large-distance argument. Positivity of C_c is an analytic existence
+argument; no explicit cutoff radius is certified by the finite checker.
+
+### Six hidden parents and an exactly silent initial Hessian
+
+For i=1,2,3, place two identical compact templates at `+L e_i` and
+`-L e_i`, with axis line e_i. Let W_i be that pair and take L large enough
+that the six supports are disjoint. Write
+
+```text
+W_sigma=sum_i sigma_i W_i, sigma_i in {-1,+1},
+Q_i=I-3 e_i e_i^T, sum_i Q_i=0.
+```
+
+Disjointness gives the same complete initial pressure for all eight sign
+choices: their initial velocity stresses agree pointwise. The pressure of
+each pair is axisymmetric and harmonic at the origin, so its Hessian is
+`h(L)Q_i`, with the same coefficient for all i. Hence
+
+```text
+p0 is independent of sigma,
+grad p0(0)=0, Hess p0(0)=h(L) sum_i Q_i=0.            (NP3)
+```
+
+Evenness gives the gradient identity. All choices also have identical
+initial energy and identical integrals of squares of integer derivatives.
+Their full initial velocities differ. Equality of arbitrary fractional or
+Fourier-weighted norms is not asserted.
+
+The initially invisible response need not stay invisible. For the actual
+unforced equation, with B_ij=partial_j u_i and q=tr(B^2),
+
+```text
+q_t=2nu tr(B Delta B)-2tr(B^3)-u.grad q
+       -2tr(B Hess p_total).                       (NP4)
+```
+
+On each support the Euler part is linear in its sign, since p_total is the
+common pressure of all six packets. The viscous part is sign independent.
+Let D_i be the pressure-Hessian response at the origin of the Euler source
+from pair i. A quarter rotation about e_i preserves W_i and p_total.
+The response is symmetric, has zero trace because its source is away from
+the origin, and has that quarter-turn symmetry. Proper cubic rotations
+permute the pairs. Therefore D_i=d(L)Q_i with one common coefficient.
+The summed viscous response is cubic-invariant and trace free, hence zero.
+The exact complete response is
+
+```text
+partial_t Hess p(0,0)=d(L) sum_i sigma_i Q_i.         (NP5)
+```
+
+This uses the total initial pressure in (NP4). It does not evolve six
+independent tagged solutions and add their later pressures.
+
+### The retained coefficient is nonzero
+
+Set N(x)=1/(4pi|x|). At a receiver outside the supports,
+`Hess p_t=partial_i partial_j partial_k partial_l N*T_kl,t`, where
+`T=u tensor u`. The isolated Euler stress tangent is compact, even though
+the pressure gradient itself is not, because every stress term contains
+an initial velocity factor. Its integral is the rotated tensor (NP2).
+The checker contracts the complete fourth-derivative kernel on all three
+axes, including both members of each pair. Taylor expansion gives
+
+```text
+d(L)=-6 C_c/(pi L^5)+O(L^-6)<0
+for sufficiently large finite L.                  (NP6)
+```
+
+The finite first moment of the compact stress tangent bounds the
+O(L^-6) remainder. The other parents' pressure gradients on a given support
+are O(L^-4). Their compact stress contributions are observed through a
+kernel of size O(L^-5), so their additional contribution is O(L^-9).
+Those nonlocal couplings are retained as a controlled remainder.
+When converting the source in (NP4) to this stress tangent, its acceleration
+is divergence-free near the packet: the other pressure sources vanish
+there. Thus no additional `u.grad(div acceleration)` term is omitted.
+
+For sigma=(+,+,-), the matrix in (NP5) is
+`d(L)diag(-2,-2,4)`, so `partial_t P_zz=4d(L)<0`.
+Reversing all three signs gives its negative. The initial pressure,
+energy and visible core are identical in the two cases. Positive viscosity
+does not alter this sign comparison; its summed Hessian response is zero.
+
+These are actual smooth compact solenoidal initial data. Classical local
+unforced NS existence and time differentiability turn the computed rates
+into opposite pressure changes on nonzero local intervals. No uniform
+lower bound on the interval lengths over changing amplitudes is claimed.
+Without an added core, initially B(0)=B_t(0)=0 and
+`B_tt(0)=-partial_t Hess p(0)`: the retained phase generates a genuine
+second-order strain. Harmonicity of p0 near the origin makes
+`Delta B_t(0)=0`, so viscosity is not silently removed from this identity.
+
+### Preserve a fixed core and match one more pressure derivative
+
+Let u_b be any fixed smooth compact solenoidal base, including a core whose
+initial pressure Hessian was already repaired by other compact parents.
+Put the six new packets outside its support and define
+
+```text
+u0(a)=u_b+a W_(+,+,-), a real,
+p0(a)=p_b+a^2 p_W.
+```
+
+The added pressure has zero gradient and Hessian at the origin. Thus all
+initial local velocity jets and the initial NS gradient tangent there
+remain fixed for every a. On the base support the new acceleration is
+`-a^2 grad p_W`. On the remote supports the acceleration is
+
+```text
+-grad p_b+nu a Delta W-a^2[(W.grad)W+grad p_W].
+```
+
+Differentiating the canonical stress therefore yields
+
+```text
+partial_t P_zz(0,0;a)=c0+c1 a+c2 a^2+4d(L)a^3.       (NP7)
+```
+
+The full base-pressure, viscous and other-parent terms remain in these
+coefficients. The cubic coefficient is exactly the complete parent-group
+Euler response already identified in (NP5), and is nonzero. A real cubic
+with nonzero leading coefficient is onto. Hence one finite original
+amplitude matches any prescribed finite longitudinal next-pressure
+rate, while preserving the original pressure Hessian at the core.
+For opposite sufficiently large amplitudes the next rates have opposite
+signs, while their entire initial pressures and energies still agree.
+This does not assert that every tensor component can be prescribed
+independently.
+
+Exact NS scaling also places this return at the previously tested
+collapse scale. Under `u_lambda(t,x)=lambda u(lambda^2 t,lambda x)`,
+
+```text
+E_lambda=lambda^-1 E, Z_lambda=lambda Z,
+partial_t Hess p_lambda=lambda^6 partial_t Hess p.
+lambda=s^-1/2 ==> E_lambda=sqrt(s) E,
+                    partial_t Hess p_lambda=s^-3 partial_t Hess p.
+```
+
+Different prepared data can thus match this one rate at energy O(sqrt(s)).
+Their higher norms grow. Concatenating those data into one evolving fluid
+is not justified, and a rescaled vorticity time integral gains no power.
+
+### Consequence for history control
+
+The earlier pure-swirl law `Hprime=-gamma H+rotation` retains its stated
+hypotheses. Its self-source cancellation fails for the meridional-swirl
+parents in (NP1), so it cannot be extended to all initially silent parents.
+Initial Hessian matching alone neither forces later depletion nor excludes
+an initially compatible pressure return. Matching the next derivative
+still does not reconstruct a sustained collapsing history.
+
+No full-original-datum allowance is refuted: the amplitudes and phases are
+part of that datum. The existing signed far-parent allowance also survives;
+it does not require a bound on the pressure derivative. The open question
+is the cumulative short-scale work of these parents as they change geometry
+and distance along one actual history. No uniform continuation payment,
+critical power gain, singular finite-energy solution, new Lean declaration
+or axiom is obtained here.
+
+Run `python3 -O lean/navier-stokes/labs/null_parent_pressure_jet.py`.
+The finite checks cover template identities, the complete source law,
+cubic symmetries, all Newtonian tensor coefficients, the retained base
+polynomial, scaling and the reused exact Gaussian moment. Compactification,
+multipole error bounds and passage to local NS histories remain analytic.
