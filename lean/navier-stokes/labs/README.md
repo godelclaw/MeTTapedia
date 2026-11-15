@@ -122612,3 +122612,195 @@ slack and scaling. No Lean declarations or axioms change.
 ```sh
 python3 -O lean/navier-stokes/labs/harmonic_strain_filter.py
 ```
+
+## Projective densities, backward rows and a paid coarse commutator
+
+`cosine_row_transfer.py` connects the existing
+[projective deformation density](#projective-deformation-a-paid-inverse-density-and-an-unpaid-forward-moment)
+to the expected deformation in
+[`StochasticCauchyContinuation`](../MettapediaNS/StochasticCauchyContinuation.lean).
+The full moments agree under a positive angular transform. Subtracting the
+coarse strain in the preceding section produces a commutator, which that
+section's original-data allowance pays. This establishes a compatible
+change of description; it supplies no new critical depletion estimate.
+
+### Actual backward rows and their time order
+
+Fix an actual smooth unforced NS prefix, with
+`B_ij=partial_j u_i`, `S=sym B`, and
+`L_u=partial_t+u.grad_x-nu Delta_x`. For a terminal observation (t,x),
+let s denote backward age and set
+
+```text
+dY_s=-u(t-s,Y_s)ds+sqrt(2nu)dW_s, Y_0=x,
+K_s=D_xY_s, K_sprime=-B(t-s,Y_s)K_s, det K_s=1,
+M_s=K_s^-1, M_sprime=M_s B(t-s,Y_s),
+k_s=M_s^T e, k_sprime=B^T k_s.                     (CR1)
+```
+
+This is an adapted backward process with one common noise for its spatial
+map. Reversed Brownian increments couple its terminal M to the forward
+`J_t(A_t(x))` at the SAME inverse stochastic label. Normalized row direction
+`e_s=k_s/|k_s|` satisfies
+
+```text
+e_sprime=B^T e_s-alpha(e_s)e_s,
+d log|k_s|/ds=alpha(e_s), alpha(e)=e.S e.           (CR2)
+```
+
+There is no independent angular noise or angular control. Actual vorticity
+satisfies `L_u omega=B omega`; Ito differentiation of
+`k_s.omega(t-s,Y_s)` cancels its two drift terms. Consequently
+`omega_i(t,x)=E[k_t^i.omega_0(Y_t)]`. The three rows share the same
+trajectory and matrix. A physical source f contributes its retained
+`E integral k_s.curl f(t-s,Y_s)ds`; that term cannot be deleted when
+applying the representation to a forced or averaged equation.
+
+The stochastic Cauchy representation is due to
+[Constantin--Iyer, Proposition 2.7](https://web.math.princeton.edu/~const/detsnsnew.pdf).
+The backward stochastic and adjoint interpretations are explained by
+[Xiang--Eyink--Zaki, sections 2.1--2.2 and Appendix A](https://arxiv.org/html/2501.17958v1).
+Only the bulk representation on R3 or the torus is used here, without
+wall conditions. Matrix transposes in CR1 follow the displayed gradient
+convention. The checker includes a noncommuting two-step matrix test;
+it is an ordering test, not a prescribed NS gradient history.
+
+### An exact positive angular transform
+
+Reuse the already established projective field
+
+```text
+g(t,x,n)=E|M_t^-1 n|^-4, g(0,x,n)=1,
+V_B(n)=Bn-alpha(n)n, div_S2 V_B=-3alpha,
+L_u g=-V_B.grad_n g+4alpha(n)g.                   (CR3)
+```
+
+Let sigma be normalized spherical measure and define
+
+```text
+C g(e)=2 integral_S2 |e.n|g(n)d_sigma(n), C1=1.
+C g(t,x,e)=E|M_t^T e|=:W(t,x,e).                 (CR4)
+```
+
+For each determinant-one matrix, the change of direction
+`n=Mv/|Mv|` has spherical Jacobian `|Mv|^-3`. In CR4 the integrand then
+becomes `|e.Mv|`. The identity
+`integral |a.v|d_sigma(v)=|a|/2` proves the claim before averaging the
+same stochastic matrix. C also preserves angular averages. No interior
+witness, noise or phase is independently resampled.
+
+Spherical integration by parts gives the full generator identity
+
+```text
+C[-V_B.grad_n g+4alpha(n)g]
+ =V_(B^T)(e).grad_e(Cg)+alpha(e)Cg,
+L_u W=V_(B^T).grad_e W+alpha(e)W, W(0)=1.          (CR5)
+```
+
+Indeed, for `K(e,n)=|e.n|`,
+`V_B.grad_n K+alpha(n)K=sign(e.n)e.Bn`.
+The kernel is Lipschitz, and its zero equator contributes no extra boundary
+term in this first-derivative identity. Spatial transport and diffusion
+commute with C. CR5 agrees with the actual backward row formula CR1--CR2.
+These are row moments; corresponding individual forward column moments
+are not identified with them.
+
+### Coarse subtraction retains a nonzero defect
+
+Take the actual filtered strain `S_R=kappa_R*S` and original coarse
+account J from HF5--HF6 above. Write
+`gamma(n)=n.S_R n`, `beta=alpha-gamma`. The positive tilted projective
+field and the fine row moment solve
+
+```text
+L_u g_f=-V_B.grad_n g_f+(4alpha-gamma)g_f, g_f(0)=1,
+L_u W_f=V_(B^T).grad_e W_f+(alpha(e)-gamma(e))W_f,
+W_f(0)=1.                                         (CR6)
+```
+
+The second field is the expectation of `exp(integral beta)` along the
+actual backward row history. The first is an auxiliary positive field
+built from the same actual u, B and S_R; it is not another fluid. For
+`U=Cg_f`, the exact equation is instead
+
+```text
+L_u U=V_(B^T).grad_e U+(alpha(e)-gamma(e))U+D,
+D=2 integral |e.n|[gamma(e)-gamma(n)]g_f(n)d_sigma. (CR7)
+```
+
+The difference is observable on actual unforced NS histories. Start with
+`u_0=A(sin y,sin z,sin x)`, `A>0`, on the period-2pi torus, at any
+positive viscosity. At x=0 and `e=(1,1,1)/sqrt(3)`, `S_0 e=Ae`.
+Initially all Fourier modes have unit length, so
+
+```text
+S_R=m_R S_0,
+m_R=integral kappa_R(y)cos(y_1)dy
+   >=1-R^2/18>=17/18, 0<R<=1.
+C(n.Gn)(e)=(1/4)e.G e for symmetric trace-free G,
+D(0,0,e)=3m_R A/4>=17A/24,
+U(t,0,e)-W_f(t,0,e)=(3m_R A/4)t+O(t^2).           (CR8)
+```
+
+The multiplier bound uses positivity, `cos z>=1-z^2/2`, and the exact
+filter second moment. The proper rotated frame in the checker preserves
+the physical observation. Reversing the initial velocity reverses this
+discrepancy while keeping its initial pressure and energy. The reused
+physical cyclic fixture retains the actual nonlinear source, generated
+modes and pressure derivative. Local NS and PDE regularity transfer the
+initial identity to a nonzero interval; its length need not be uniform
+in A or viscosity. The unit-shell multiplier relation is asserted only
+at the initial datum, before other modes are generated.
+
+Thus subtracting the same named coarse potential in two descriptions
+does not make those descriptions commute. CR8 refutes that assertion,
+not a full-datum allowance, late record control or global regularity.
+
+### The original coarse account pays this transfer error
+
+Positivity of g_f gives
+
+```text
+|D(t,x,e)|<=2 l_R(t)U(t,x,e),
+l_R(t)=sup_x ||S_R(t,x)||op,
+A_R(t)=integral_0^t l_R(s)ds<=J(0).
+exp(-2A_R(t))W_f<=Cg_f<=exp(2A_R(t))W_f.          (CR9)
+```
+
+The last line is positive parabolic/transport comparison on each supplied
+smooth prefix. HF6 is uniform over physical points and directions, so
+it bounds l_R, not merely one selected observer. Consequently all factors
+in CR9 have one finite original bound. Equivalently the factor
+`exp(2J(t))` cancels the possible upper transfer coefficient, using
+`Jprime+l_R<=0`. Absolute time and the original stock pass through every
+composition seam.
+
+The direct comparison of full and fine row moments already has the
+sharper factors `exp(+/-J(0))`. CR9 does not improve that price; it makes
+explicit what must be retained when transporting projective estimates.
+Neither the inverse Fisher budget nor this positive transform pays the
+remaining forward concentration.
+
+For the exact existing consumer, three terminal rows suffice:
+
+```text
+E||M_t||op<=sum_(i=1)^3 E|M_t^T e_i|
+         <=exp(J(0))sum_(i=1)^3 W_f(t,x,e_i).      (CR10)
+```
+
+A finite original K_f bounding these three expectations uniformly over
+all observation points, times and same-datum prefixes would supply the
+consumer with envelope `3exp(J(0))K_f`. The needed bound on W_f, including
+the actual pressure, turning directions and diffusion, remains OPEN.
+The equivalent descriptions retain the same unpaid physical history;
+changing variables is not an original-data estimate.
+
+The checker verifies exact angular polynomial moments, the commutator,
+matrix ordering, the actual cyclic initial fixture and the comparison
+factor's product rule. General sphere integration by parts, stochastic
+identification, short-time PDE transfer and comparison remain analytic.
+No new Lean declarations or axioms are introduced.
+
+```sh
+python3 -O lean/navier-stokes/labs/cosine_row_transfer.py
+```
