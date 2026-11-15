@@ -121708,3 +121708,227 @@ domains remain open. No new Lean declaration or axiom is used.
 ```sh
 python3 lean/navier-stokes/labs/parent_pressure_tilt.py
 ```
+
+## Singular Burgers histories and the cost of closing their boundary
+
+[`burgers_parent_boundary.py`](burgers_parent_boundary.py) reuses a known
+exact solution to test the physical boundary obligation in the signed
+pressure programme. The unforced solution below has **infinite energy**.
+Its finite-energy localization is a **forced** history. Neither is an
+admissible unforced counterexample to the intended regularity theorem.
+The calculations separate local stretching, stochastic depletion, material
+circulation and the still-missing evolution of surrounding finite-energy
+fluid. PDE and stochastic deductions remain analytic, not Lean-certified.
+
+### SB1. The published full equation, including its pressure
+
+Use the singular Burgers family from
+[Moffatt, section 2](https://www.damtp.cam.ac.uk/user/hkm2/PDFs/Moffatt_2000_JFM_409_51.pdf)
+and [Maekawa--Miura--Prange, equations (1), (6)--(7)](https://arxiv.org/abs/1807.10341v2).
+Only that exact family is used here, not their stability theorem or a
+finite-energy realization of the straining background. Restoring nu>0,
+let s=T-t, mu>1 and Gamma>0. In cylindrical coordinates set
+
+```text
+a=mu/s, b=nu s/(mu-1),
+u_r=-a r/2, u_z=a z,
+u_theta=Gamma[1-exp(-r^2/(4b))]/(2pi r),
+omega=Gamma exp(-r^2/(4b))/(4pi b) e_z,
+p_r=(a'/2-a^2/4)r+u_theta^2/r,
+p_z=-(a'+a^2)z.                                      (SB1)
+```
+
+These pressure gradients are compatible. The checker verifies all three
+momentum equations, divergence, curl, vorticity evolution and the smooth
+axis limit. There is no body force. The growing affine background and
+quadratic pressure are outside the finite-energy class; the velocity is
+also not periodic.
+
+Here xi=e_z, so direction gradients and turning vanish. Nevertheless
+
+```text
+P_zz=-mu(mu+1)/s^2,
+a'=-a^2-P_zz=mu/s^2,
+||omega(t)||infinity=Gamma(mu-1)/(4pi nu s).            (SB2)
+```
+
+Thus the longitudinal pressure maintains critical growth despite the
+negative Riccati square. The curl-free affine strain is not determined by
+this vorticity through the finite-energy Biot--Savart reconstruction.
+This is why the example does not contradict the usual global
+vorticity-direction regularity criteria.
+
+### SB2. Stochastic smoothing leaves a critical remainder
+
+For the actual common-noise flow, the axial Cauchy column is deterministic:
+`J e_z=(T/s)^mu e_z`. It is paired with the SAME original Gaussian
+vorticity seed, with b0=nu T/(mu-1). Starting the backward diffusion at
+the axis, its transverse radial law has the covariance of an expanding
+two-dimensional Gaussian. The actual swirl contributes only angular drift.
+Equivalently, an adapted rotation removes it without changing the Brownian
+radial law. The covariance per coordinate is
+
+```text
+q(ell)=2nu/(mu-1)[(s+ell)^mu s^(1-mu)-(s+ell)],
+q'=mu q/(s+ell)+2nu, q(0)=0.
+```
+
+At ell=t the exact same-seed expectation gives
+
+```text
+E exp[-|Y_t_perp|^2/(4b0)]=(s/T)^(mu-1),
+(T/s)^mu (s/T)^(mu-1) omega0(0)
+                         =Gamma(mu-1)/(4pi nu s).    (SB3)
+```
+
+Noise supplies a genuine depletion power, but leaves 1/s. All Cauchy
+vectors here point in the same direction; this is not growth of an
+unseeded matrix proxy or a loss caused by taking their norms separately.
+The stochastic representation is valid on every smooth prefix of this
+linearly growing drift. It supplies no admissible finite-energy parent.
+
+### SB3. Material circulation can fall while the core intensifies
+
+An actual material circle initially at radius R0 in z=0 remains a circle;
+the swirl rotates its parametrization. Its radius and circulation are
+
+```text
+R(t)=R0(s/T)^(mu/2),
+q_mat=q0(s/T)^(mu-1), q0=(mu-1)R0^2/(4nu T),
+Gamma_mat(t)=Gamma[1-exp(-q_mat)],
+Gamma_mat'=-Gamma(mu-1)q_mat exp(-q_mat)/s
+                         =nu int_circle Delta u.dx.  (SB4)
+```
+
+Every fixed such material circle loses its circulation, with finite total
+variation Gamma_mat(0). A circle of radius proportional to sqrt(s),
+which encloses a fixed positive fraction of Gamma, is not material.
+Meanwhile the vorticity time integral diverges. This rejects payment from
+material circulation loss alone in this enlarged infinite-energy class;
+it does not refute a reserve using the full admissible initial fluid.
+The material and Eulerian regions must not be silently interchanged.
+
+### SB4. Energy excludes the global background but permits its local scale
+
+The swirl and affine velocity are pointwise perpendicular. Therefore
+
+```text
+int_B_R |u|^2 >=int_B_R |u_affine|^2=2pi a^2 R^5/5.  (SB5)
+```
+
+For any actual finite-energy unforced solution, its certified total-energy
+cap E0 consequently excludes a relative L2 match to this profile on B_R
+unless
+
+```text
+R<=[5E0/(2pi(1-epsilon)^2 a^2)]^(1/5),
+||u_actual-u_model||L2(B_R)<=epsilon||u_model||L2(B_R),
+0<=epsilon<1.                                        (SB6)
+```
+
+This uses the triangle inequality and the original energy cap, not a
+future-gradient estimate. With a=mu/s, the allowed radius is proportional
+to s^(2/5). The viscous core radius sqrt(b) is proportional to s^(1/2),
+smaller by a factor proportional to s^(1/10). Energy alone therefore
+does not exclude this shrinking core. That comparison is not an actual
+finite-energy matching construction or a new critical gain.
+
+More explicitly, on C_s={r<rho sqrt(s), |z|<L sqrt(s)}, define E_* and
+D_* by integrating the squared explicit velocity profile and its gradient
+over C_1. Smoothness at the axis makes both finite. Homogeneity gives
+
+```text
+int_C_s |u|^2=E_*sqrt(s),
+int_C_s |grad u|^2=D_*/sqrt(s),
+sup_C_s |p|<=P_*/s,
+W_boundary=(nu D_*-E_*/4)/sqrt(s).                    (SB7)
+```
+
+The pressure uses the gauge p(t,0)=0. W_boundary is the full signed input
+in the moving-domain energy equation
+`(int_C_s |u|^2/2)'=-nu int_C_s |grad u|^2+W_boundary`;
+it includes pressure, transport, viscosity and boundary motion.
+For e=|u|^2/2 and boundary velocity v_boundary=-x/(2s), this input is
+`-int_boundary [(e+p)u-nu grad e-e v_boundary].n`.
+The time integrals of dissipation and absolute boundary work are finite. The
+spatial integral of |p|^(3/2) is bounded on C_s.
+These are shrinking-domain statements. They do not give the local-energy
+hypotheses on a fixed cylinder through T, and cannot be used to bypass
+partial-regularity criteria or the infinite global energy.
+
+### SB5. A shrinking cutoff retains a nonzero critical force
+
+Normalize nu=1, mu=2, Gamma=4pi and write the full solution as
+`u=s^(-1/2)V(y), p=s^(-1)P(y)`, y=x/sqrt(s). Choose a smooth vector
+potential A with curl A=V. Let chi(|y|) equal one on |y|<=2, one half
+on 3<|y|<5, and zero outside |y|>=6. Form the genuine solenoidal field
+
+```text
+u_chi=s^(-1/2)curl_y(chi A), p_chi=s^(-1)chi P,
+f=partial_t u_chi+(u_chi.grad)u_chi-nu Delta u_chi
+                                                   +grad p_chi. (SB8)
+```
+
+It has finite energy, and f vanishes in the exact inner region and outside
+the cutoff. On the half-value plateau u_chi=u/2 and p_chi=p/2, so direct
+momentum differentiation, retaining time and viscosity, gives
+
+```text
+curl f=-curl[(u.grad)u]/4,
+curl f(t,4sqrt(s)e1)=-(3/2)exp(-4)s^(-2)e_z !=0.     (SB9)
+```
+
+Pressure cannot cancel that curl. It remains a fixed nonzero profile in
+similarity coordinates. Continuity gives a nonzero open annular region,
+not merely a value at one point. Since f scales as s^(-3/2),
+
+```text
+int_0^T int |f|^(5/3) dxdt=infinity,
+int_0^T int |curl f|^(5/4) dxdt=infinity,             (SB10)
+```
+
+with logarithmic divergence. In contrast, `int_0^T||f||2 dt` and
+`int_0^T int|f.u_chi| dxdt` are finite. Thus a shrinking annulus with
+finite work is not an error that disappears at the critical scale.
+This is a manufactured forced history; its force is singular at T.
+It is not the imported smooth-force construction or an unforced internal
+realization. Other cutoffs and evolving surrounding fluid are not excluded
+by the specific plateau calculation.
+
+### SB6. An initial pressure match is possible; its history is unpaid
+
+The existing exterior-parent realization (LG2) also rules out an
+instantaneous impossibility argument. At one initial slice, cut off the
+FULL vortex solenoidally, retaining all its local derivatives. For its
+target axis gradient B0, the required pressure Hessian is
+
+```text
+P_target=-B0^2+nu Delta B0-B_target'.                 (SB11)
+```
+
+The checker verifies symmetry and `tr P_target=-tr(B0^2)`, including the
+Gaussian swirl's viscous term. The canonical pressure Hessian P_base of
+the compact datum has the same trace. Hence the trace-free difference can
+be supplied by the existing disjoint exterior swirl pairs. This is a reuse
+of LG2, not a new prescribed-history theorem. It gives admissible compact
+initial data and an actual local NS tangent, not the singular trajectory.
+
+Under similarity scaling, with parent separation proportional to sqrt(s0),
+their initial energy capacity is proportional to sqrt(s0). Higher original
+norms grow as the initial core narrows. These are different prepared data;
+capacities cannot be summed as expenditures along a single future flow.
+The previous canonical-parent calculation (LSP5)--(LSP8) still prevents
+replacing an evolving compact parent by a stationary affine field merely
+by moving its cutoff outward.
+
+The remaining physical obligation is precise: surrounding finite-energy
+fluid must produce the required pressure and stretching over time while
+obeying its own coupled NS evolution. Neither local coherence, material
+circulation loss, finite boundary work nor initial pressure matching proves
+that this is possible or impossible. A viable reserve must control that
+compatible history at continuation strength. The arbitrary-data estimate
+on R3 and T3 remains open; no new Lean declaration or axiom is introduced.
+
+```sh
+python3 lean/navier-stokes/labs/burgers_parent_boundary.py
+```
