@@ -1,0 +1,121 @@
+{
+  "date": "2026-11-16",
+  "status": "An unfilled original induced five-cycle supplies two actual disjoint source pentacaps exhausting all twelve degree-five vertices.",
+  "mathematical_inputs": [
+    "Original finite connected simple degree-five/six spherical triangulation.",
+    "An induced source five-cycle with no common degree-five neighbour; alternatively an actual cyclic exact-five cut with both shores of at least six vertices."
+  ],
+  "lean_proved": [
+    "A source degree-five vertex lies wholly on one side of a native cut whose actual transition faces are hexagonal.",
+    "Each of the two actual peeling chains supplies a degree-five centre with five degree-five neighbours and all incident original faces on its original shore.",
+    "The entire actual closed six-vertex neighbourhood of each centre lies on that same shore.",
+    "The two closed source neighbourhoods are disjoint and their union is exactly the twelve defects supplied by Euler.",
+    "Every source vertex outside their union has degree six."
+  ],
+  "scope_limits": [
+    "Whole-source cylinder recognition and independent colouring are not proved.",
+    "A degree-six complement alone does not imply a regular cylindrical chart or bounded-width representation.",
+    "The at-most72 residual, wheel-output colouring induction and higher degrees remain open.",
+    "No new certificate removal or finite colouring table."
+  ],
+  "source_reference": {
+    "authors": "Klavdija Kutnar and Dragan Marusic",
+    "url": "https://arxiv.org/abs/math/0702511",
+    "result": "Native reconstruction of the antipodal-pentacap mechanism in Theorem2.4; no external theorem is assumed as an axiom."
+  },
+  "audit": {
+    "module": "MettapediaFourColor.NativeAntipodalPentacapsAudit",
+    "roots": 8,
+    "reachable_declarations": 23435,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excludes": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "all bulk data",
+      "shared diamond-profile finite base",
+      "discharging",
+      "counterexample minimality",
+      "diamond reduction consumers"
+    ],
+    "requires_actual_both_shore_peeling_original_face_transport_cut_purity_and_Euler_defects": true
+  },
+  "fresh_leaf_modules": [
+    {
+      "module": "MettapediaFourColor.NativePentagonalCutPurity",
+      "source_sha256": "c4df0be7c44a7ad73bd4bc75b52937a0a33991029a34c97393eead3959a5427f",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.774,
+      "olean_bytes": 632440,
+      "olean_sha256": "71b544cbd2e47f11aaaafec557767e869837f6ec75f556dc2fad2e9fecd93d41"
+    },
+    {
+      "module": "MettapediaFourColor.NativeAntipodalPentacaps",
+      "source_sha256": "148d98ad71badff4559080f398321547d98bcb4ee5d55be7d3aea5697e0ce2d7",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.325,
+      "olean_bytes": 891752,
+      "olean_sha256": "9a002c678711af2be744b7425e33ad37085f169171ea965669a634fa223ea408"
+    },
+    {
+      "module": "MettapediaFourColor.NativeAntipodalPentacapsAudit",
+      "source_sha256": "037e914b602f36dbb4f160bbc91d8e9544b97d2de06f8403f9d1d0c951270997",
+      "exit_code": 0,
+      "frontend_wall_seconds": 7.087,
+      "olean_bytes": 2608,
+      "olean_sha256": "ed590ede4af688354f3242c43267b3f84c064e1d595d58e20846a9d8745cb3f5"
+    }
+  ],
+  "fresh_frontend_seconds": 16.186,
+  "native_code_generation": false,
+  "source_and_current_object_hashes_checked": true,
+  "native_program": {
+    "script": "tools/fourcolor/classical/check_native_antipodal_pentacaps.py",
+    "sha256": "09cb89fa2b1bc242aec19a809330f32d2fc860f4bf8903e197cf6aef8aca7513",
+    "cases": [
+      {
+        "source_vertices": 17,
+        "height": 2,
+        "row": 1,
+        "twist": 2,
+        "actual_cap_sizes": [
+          6,
+          6
+        ],
+        "disjoint": true,
+        "all_original_cap_stars_on_opposite_shores": true,
+        "exact_degree_five_union": 12,
+        "degree_six_complement": 5
+      },
+      {
+        "source_vertices": 32,
+        "height": 5,
+        "row": 2,
+        "twist": 4,
+        "actual_cap_sizes": [
+          6,
+          6
+        ],
+        "disjoint": true,
+        "all_original_cap_stars_on_opposite_shores": true,
+        "exact_degree_five_union": 12,
+        "degree_six_complement": 20
+      }
+    ],
+    "scope": "Two preserved native sources. These finite checks are not universal cylinder recognition or colouring."
+  },
+  "complete_lane": {
+    "jobs": 11747,
+    "exit_code": 0,
+    "contains_cached_jobs": true
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}

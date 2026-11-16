@@ -1,5 +1,26 @@
 # Classical Four Colour sources and compression baseline
 
+The [antipodal pentacap receipt](native-antipodal-pentacaps-measurements.json)
+strengthens the geometric branch. An unfilled original induced five-cycle
+supplies two actual degree-five centres with five degree-five neighbours
+each. Their complete closed neighbourhoods lie on opposite native shores,
+are disjoint, and exhaust all twelve source defects. Every remaining
+source vertex has degree six. The eight-root geometry audit uses no
+colouring, finite repair base, discharging or minimality. This reconstructs
+the antipodal-pentacap part of Kutnar--Marušič's Theorem 2.4; whole-source
+cylinder recognition and an independent source colouring remain open.
+
+```sh
+python3 tools/fourcolor/classical/check_native_antipodal_pentacaps.py
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --package lean/fourcolor-classical \
+  --output lean/fourcolor-classical/.lake/native-antipodal \
+  --library-output lean/fourcolor-classical/.lake/build/lib/lean \
+  --modules NativePentagonalCutPurity NativeAntipodalPentacaps \
+    NativeAntipodalPentacapsAudit
+```
+
 The [native wheel/diamond receipt](native-wheel-diamond-supply-measurements.json)
 records an operation supplied by every original connected simple spherical
 triangulation with degrees five or six and more than 72 vertices. If an
