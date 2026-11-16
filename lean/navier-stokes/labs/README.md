@@ -126674,3 +126674,132 @@ prescribed forces. The exact checker verifies the blocks, Hodge symbols,
 constants, full pressure and coupled NS tangent. No new evolution is
 simulated. The general three-dimensional feedback payment, coupled-parent
 family and arbitrary-data theorem remain open.
+
+## Positive geometric feedback can remain coarse at the original scale
+
+[`critical_feedback_replay.py`](critical_feedback_replay.py) tests the
+signed geometric feedback with the same original heat and thresholds.
+An analytic actual-NS prefix defeats free geometric payment, while its
+original-scale fine excess is negative. A preserved developed snapshot
+has the same distinction. Neither is an unpaid fine-renewal counterexample.
+
+Reuse `u0=U+cN(U)`, `U=(sin y,sin z,sin x)`, and the complete actual
+first-generated source `V=N(u0)`. With normalized spatial means, the
+initial geometric feedback coefficient is
+
+```text
+Idef=c^2(58+15c^2-c^4)/160.
+```
+
+At `c=1/4`, `Idef=15087/655360>0` and the full diffusion coefficient
+is `D0=1707/512`. Uniform local NS Taylor bounds permit an original small
+`S>0` and positive viscosity
+
+```text
+nu=3 Idef S/(16D0)=15087S/11653120,
+integral_0^S[Rdef-(nu/2)Deta] >= Vbox a_delta Idef S^4/16>0,
+Vbox=(2pi)^3, a_delta=3/(2sqrt(delta)).
+```
+
+All initial diffusion debt is included; no positive subwindow is
+restarted. This refutes only a universally nonpositive feedback bill,
+not a finite original allowance or the principal source-clock candidate.
+The same coefficient is negative at `c=5`, so its sign matters.
+
+The first source has squared frequency at most six. At the original
+`kstar=sqrt(M1/nu)`, it is entirely coarse for the chosen small interval.
+The actual high strain begins at order `t^2`, making its fine work order
+`t^4`, while diffusion begins at order `t^2`. On the same sufficiently
+small prefix the complete original fine excess is therefore **negative**.
+The positive geometric bill can be paid by the earlier coarse allowance.
+The Taylor/local-existence transfer is analytic, not a Lean certificate.
+
+A preserved 384-grid field at `t=1.5`, `nu=.001`, original `delta=10`
+is observed at native and doubled sampling. Original normal maximum eight
+fixes the clipping threshold sixteen. No new NS evolution is run.
+The replay assumes the stated Kida datum; its initial bounds are not
+inferred from an arbitrary checkpoint's shape or backend label.
+
+| Signed quantity | Native sampling | Same field, doubled sampling |
+| --- | ---: | ---: |
+| Geometric coarse work | 184.8469 | 184.8709 |
+| Geometric feedback | 867.5706 | 867.5397 |
+| Tilting contribution | 747.1851 | 747.1847 |
+| Half diffusion | 640.3429 | 640.4216 |
+| Geometric feedback excess | 227.2277 | 227.1181 |
+| Fine strain work at `k=100` | -0.4876 | -0.4876 |
+| Fine excess at `k=100` | -640.8305 | -640.9092 |
+
+Here `100=sqrt(10/nu)` is one prescribed cutoff from the existing original
+strain upper bound ten; it is not a computed exact `M1` or a supremum over
+intermediate cutoffs. Tilting dominates the geometric feedback, yet the
+frequency-coarse account remains relevant. Horizontal Hodge is nonlocal;
+normal-overflow source work is not confined to overflow recipients.
+
+The pointwise split closes to about `2e-12`; independent complex-full and
+reflection operators agree to `4.1e-11` on a small fixture with active
+clipping. The fixture is an operator test, not an evolved history.
+Clipping's discarded sine-Nyquist mass is recorded: relative `L2` losses
+are `0.000412` and `0.000102`. These checks and the doubled quadrature
+are not continuum error bounds or complete-history conclusions.
+
+## A compatible high-field repair retains the remaining fine 3D bill
+
+The earlier low-slot argument works with one fixed Gaussian split;
+it needs low-field bounds and `L2` contraction, not idempotence. For
+`M1>0`, choose `sigma=nu/M1` once from original data, and put
+
+```text
+G=exp(sigma Delta), P=I-G,
+bl=G b, bh=P b, l=curl bl, v=curl bh, eta=l+v.
+```
+
+The zero-gradient original case is trivial. This observation filter does
+not reset the original physical heat reference. A data-only bound `Msigma`
+controls both `||grad bl||infinity` and `||l||infinity`; it is given by
+Fourier Cauchy--Schwarz with weight `exp(-2sigma|k|^2)` and the original
+`||b||2<=2sqrt(E0)`. Its sum or integral is finite on either domain.
+The existing mixed/low/weight costs are at most `5a_delta Msigma Zeta`.
+
+The pure-high block identity must use **the same** `bh` and its own
+curl `v`. Substituting full `eta` instead introduces a mixed-recipient
+term, checked explicitly by the script. Let
+
+```text
+zeta=eta_3, n=clip(zeta,[-2M0,2M0]), q=zeta-n,
+dH=partial_3 bh_h, eH=partial_3 bh_3, zH=v_3,
+AdefH=Hcurl(P q)-Hdiv(eH),
+RgeoH=integral a(v) v_h.Hcurl(P n)v_h,
+Rfine3D=integral a(v)[v_h.AdefH v_h+2zH v_h.dH+zH^2 eH].
+```
+
+Then `Rpure=RgeoH+Rfine3D` exactly, retaining shared phases and parents.
+Clipping occurs before `P`. Heat contraction gives
+`||P n||infinity<=4M0` and `||P n||2<=sqrt(Zeta)`, hence
+
+```text
+|RgeoH|<=3sqrt(2) C4 sqrt(M1)Zeta,
+Jknown=(5a_delta Msigma+3sqrt(2)C4 sqrt(M1))
+                              [2E0/nu-integral_0^t Zeta]>=0.
+```
+
+The known bank pays all four known slots through every seam. No uniform
+sharp-ball `L4` multiplier estimate is assumed. The full original
+critical diffusion is retained, so no high-curl diffusion transfer fee
+is silently omitted. The exact receiving inequality is
+
+```text
+[Aeta+Jref+Jknown]'+nu Deta<=Rfine3D.
+```
+
+One finite **original-data** allowance for
+`integral[Rfine3D-(nu/2)Deta]` would therefore feed the existing
+continuation chain. That allowance remains open for arbitrary data.
+The known invariant periodic class has `q=dH=eH=0`; its success does not
+establish the general bound. The prior snapshot numbers concern the
+unfiltered feedback, not this repaired high-field functional.
+The missing dynamic input must use the exact NS evolution; energy
+cancellation alone is insufficient, as illustrated by
+[Tao's averaged-equation construction](https://arxiv.org/abs/1402.0290).
+No new formal framework, Lean declaration or unconditional theorem is
+introduced by this conditional transfer.

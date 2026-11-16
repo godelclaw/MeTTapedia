@@ -129,6 +129,12 @@ The same critical clock holds at every amplitude in the invariant periodic
 2D3C class. An actual unforced example shows why its normal maximum principle
 does not extend to general 3D; the remaining signed feedback is open.
 
+The [feedback-history test](labs/README.md#positive-geometric-feedback-can-remain-coarse-at-the-original-scale)
+separates positive geometric feedback from actual unpaid fine work on the
+same NS history. A [compatible Gaussian high-field split](labs/README.md#a-compatible-high-field-repair-retains-the-remaining-fine-3d-bill)
+combines the existing mixed-slot payments with the geometric payment.
+Its original-data fine three-dimensional history allowance remains open.
+
 ## Whole-space continuation from a velocity L4 cap
 
 [`WholeSpaceL4Continuation`](MettapediaNS/WholeSpaceL4Continuation.lean)
