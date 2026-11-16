@@ -127575,3 +127575,179 @@ record's balances and ratios without evolving it. This numerical record
 concerns the full critical entropy; it is not a new measurement of the
 transverse `M+Q` budget or the quartic joint-strain diagnostic. No
 arbitrary-data allowance, continuum enclosure or global theorem follows.
+
+## A complete meridional payment in the classical no-swirl geometry
+
+[`azimuthal_geometry_defect.py`](azimuthal_geometry_defect.py) checks an
+analytic original-data payment for the **same** meridional history `M`
+used in the transverse continuation contract. It also identifies the
+actual general-flow defect and pays its viscous part. These are analytic
+PDE estimates and exact algebra, not new Lean certificates.
+
+Consider smooth finite-energy axisymmetric no-swirl data on `R3`, about
+a fixed axis. On every available actual unforced prefix let
+
+```text
+kappa=omega_theta/radius, N0=||kappa(0)||2,
+Z0=||omega0||2^2, M1=||grad u0||operator,infinity.
+```
+
+The angular derivative gives `N0^2<=||grad omega0||2^2`. The classical
+quotient energy, in physical three-dimensional volume, retains its
+favorable axis term:
+
+```text
+(||kappa||2^2)'+2nu||grad kappa||2^2
+               +4pi nu integral_axis kappa(0,z)^2 dz=0.
+```
+
+Use [Lei--Zhang, Lemma 2.1 and the interpolation on pages 12–13](https://arxiv.org/pdf/1505.02628).
+Their elliptic estimates imply
+`||u_radial/radius||infinity<=C||kappa||2^(1/2)||partial_z kappa||2^(1/2)`.
+Consequently, before **every** prefix ending by the prescribed horizon,
+
+```text
+integral ||u_radial/radius||infinity <= A0,
+A0=C N0 H^(3/4)/(2nu)^(1/4),
+||omega(t)||2^2 <= Z0 exp(2A0).
+```
+
+This uses the known no-swirl mechanism, with constants fixed from the
+original datum. It does not assume that the solution has already been
+continued globally. The enstrophy cap feeds the existing whole-space
+order-one continuation consumer; no new criterion is introduced.
+
+Retain the original heat, generated field, Gaussian filter and entropy
+regularizer from the current transverse contract. Symmetry gives
+`eta3=n=q=z=0`, hence `Q=0`, while
+
+```text
+M=integral a_h v_theta^2 (bh_radial/radius).
+```
+
+For a radial horizontal velocity, ordinary vector heat becomes scalar
+five-dimensional heat after division by radius. Heat contraction gives
+
+```text
+||bh_radial/radius||infinity
+ <=2[||u_radial/radius||infinity+M1],
+||curl bh||2^2<=4Z0 exp(2A0).
+```
+
+Thus one explicit original allowance pays the complete meridional bill:
+
+```text
+C_M=12Z0 exp(2A0)/sqrt(delta),
+|M(t)|<=C_M[||u_radial/radius||infinity+M1],
+J_M(t)=C_M[A0+M1 H
+          -integral_0^t (||u_radial/radius||infinity+M1)]>=0,
+-J_M'>=|M|,
+Kred=J_M(0)=C_M[A0+M1 H].
+```
+
+It pays `integral[M+Q-nu Dperp/2]` for the entire available history, at
+every amplitude, without resetting the original reference or expenditure.
+An alternative entropy estimate is `|M|<=4[||u_radial/radius||infinity+M1]Aperp`,
+using the exact inequality `a_h|v_h|^2<=2Phi_delta(v_h)`.
+The normal-crossing measure is identically zero in this family; its
+payment cannot be the explanation for this meridional work.
+
+This is a concrete connection of classical geometry to the current
+contract, not a new global regularity theorem or a successful
+arbitrary-data estimate. The general `R3` and `T3` history target stays open.
+
+### General evolution retains symmetry and direction defects
+
+For an arbitrary actual whole-space flow choose an original `rho>0` and set
+
+```text
+a=(-y,x,0), J=grad a, d=x^2+y^2+rho^2,
+kappa_rho=a.omega/d, chi=omega-kappa_rho a,
+E_rot=(grad u)a-Ju,
+G=[kappa_rho a.E_rot+((grad u)^T a+Ju).chi]/d.
+```
+
+The residual is an observation of the same full vorticity. At positive
+`rho` it is not orthogonal to `a`: `a.chi=rho^2 kappa_rho`. Nevertheless
+`|chi|<=|omega|`. The actual unforced curl equation gives exactly
+
+```text
+L_u kappa_rho=2nu x_h.grad_h kappa_rho/d
+              +G-2nu(curl chi)_3/d,
+L_u=partial_t+u.grad-nu Delta.
+```
+
+No pressure or parent is prescribed independently. Curl removes the
+actual pressure. For forced or averaged equations the extra curl source
+must be retained; it has no automatic unforced payment.
+
+Multiply by `kappa_rho` and integrate in physical `R3` volume. Put
+`M_rho=||kappa_rho||2^2`, `D_rho=||grad kappa_rho||2^2`, and
+`B_rho=integral kappa_rho^2/d^2`. The exact identity is
+
+```text
+M_rho'/2+nu D_rho+2nu rho^2 B_rho
+ =integral kappa_rho G-2nu integral kappa_rho(curl chi)_3/d.
+```
+
+Integration by parts, two explicit Young squares and
+`radius^2/d^2<=1/(4rho^2)` bound the last term by
+`nu D_rho/2+nu rho^2 B_rho+3nu||omega||2^2/rho^4`. Ordinary kinetic
+energy therefore pays the entire estimated viscous defect:
+
+```text
+[M_rho+3E/rho^4]'+nu D_rho+2nu rho^2 B_rho
+ <=2integral kappa_rho G,
+M_rho(0)+3E0/rho^4<=Z0/(4rho^2)+3E0/rho^4.
+```
+
+This is a nonnegative partial stock with one original energy account.
+It does not control the remaining production or all vorticity components,
+and it gives no new critical gain from energy alone. The joint `G` is
+still generated by the actual surrounding fluid.
+
+Even exact no-swirl geometry has `chi=(rho^2/d)omega` at positive `rho`;
+its resulting `G=2rho^2(u_radial/radius)kappa_rho/d` cannot be deleted.
+The unregularized no-swirl law uses its justified axis limit instead.
+
+### Actual-flow tests prevent two invalid extensions
+
+First, compact solenoidal data can agree near `(1,0,0)` with
+`U=(0,y,-z-x)`: take the curl of a smooth compact cutoff times
+`-x_vector cross U/3`. At that point, `rho=1` gives
+`kappa_rho G=1/4`. For the actual local NS solution,
+`partial_t(kappa_rho^2)=1/2` initially, for every positive viscosity.
+The local vorticity is constant, so its viscous Laplacian is zero.
+The unregularized production is also positive there, away from the axis.
+Opposite initial velocities have equal initial energies and stocks but
+opposite cubic local derivatives. This rejects an automatic pointwise
+sign; it establishes no sign for the spatial integral or long history.
+
+Second, compact solenoidal data can agree with `(0,0,x)` on the cylinder
+`radius<R`, `|z|<Z`. Their smooth curl is `(0,-1,0)` there, giving
+
+```text
+integral_cylinder kappa_rho^2
+ =pi Z[log(1+R^2/rho^2)+rho^2/(R^2+rho^2)-1] -> infinity.
+```
+
+The unregularized fixed-axis stock is infinite even for an arbitrarily
+small nonzero multiple of this smooth datum. The actual smooth solution
+retains nonzero transverse curl on an axis segment for a positive short
+interval. This is a coordinate failure, not a fluid singularity.
+
+Thus the fixed-axis stock cannot be extended universally by removing its
+regularizer. A moving axis or a periodic frame would have additional
+terms; the linear rotation field used here does not descend to `T3`.
+Any extension must pay the joint production and prove coverage of the
+missing components before feeding the full continuation criterion.
+
+```bash
+python3 labs/azimuthal_geometry_defect.py
+```
+
+The checker verifies the full quotient identity, compatible residual,
+viscous payment constants, heat and entropy identities, original-bank
+factors, axis divergence and actual local source signs. The elliptic
+estimate, physical integration and smooth-solution transfer remain
+analytic arguments. No new NS evolution or numerical enclosure is used.

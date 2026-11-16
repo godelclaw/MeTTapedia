@@ -179,6 +179,15 @@ The original-data signed payment remains open. The same record archives
 the completed original 384-grid full-critical history, with numerical
 balances and frozen-field quadrature distinguished from PDE certification.
 
+The [azimuthal geometry calculation](labs/README.md#a-complete-meridional-payment-in-the-classical-no-swirl-geometry)
+pays the complete current meridional history from original data in the
+classical no-swirl whole-space family. Its general-flow quotient keeps
+symmetry and direction defects; one kinetic account pays its estimated
+viscous defect. Joint nonlinear production and full-component coverage
+remain open. Smooth actual-flow tests reject an automatic favorable sign
+and universal removal of the fixed-axis regularizer. These are analytic
+estimates with exact algebra checks, not new Lean regularity theorems.
+
 ## Whole-space continuation from a velocity L4 cap
 
 [`WholeSpaceL4Continuation`](MettapediaNS/WholeSpaceL4Continuation.lean)
