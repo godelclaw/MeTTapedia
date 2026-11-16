@@ -29,7 +29,8 @@ the colouring fold: contracting edges supplies geometric minor data,
 while the fold reconstructs colours without identifying adjacent vertices.
 The [native tests](../../tools/fourcolor/classical/band-quotient-measurements.json)
 include asymmetric icosahedral caps. Spherical realization from a general
-native annulus occurrence is still unproved.
+graph-annulus occurrence still requires its actual facial rotations; the
+oriented native cell criterion below now supplies this realization.
 
 The [native capped-band construction](MettapediaFourColor/CappedBandGeometry.lean)
 now derives the whole sphere from two arbitrary indexed triangular disk
@@ -79,10 +80,28 @@ and 10,016 declarations, excluding the completed theorem, classical repair
 certificates, discharging and minimal-counterexample assumptions. The
 [receipt](../../tools/fourcolor/classical/native-band-occurrence-measurements.json)
 records eleven fresh leaf replays and actual cell checks on the two cap
-families, the preserved large source and its thin residual. The whole-source
-identification with the capped-band construction, and a supplier that handles
-thin or non-annular contacts, remain open. The theorem does not assert that
-every five/six sphere contains a sufficiently thick injective band.
+families, the preserved large source and its thin residual. The theorem
+does not assert that every five/six sphere contains a sufficiently thick
+injective band.
+
+The [original-source shortening](MettapediaFourColor/NativeBandSourceFold.lean)
+now consumes these actual cells. The two induced cap regions and the band
+interior partition the original vertices bijectively. Every retained edge
+lies in one actual cap; every edge meeting the interior belongs to its
+complete native star. This supplies the whole-source graph map used by
+reconstruction, rather than only a correspondence of displayed rows.
+The smaller rotation is spherical, every complete smaller colouring pulls
+back to a proper colouring of the original graph, and all actual cap colours
+remain fixed. The exact decrease is `12*p*width` measured against the
+original graph's dart count.
+
+The [source audit](MettapediaFourColor/NativeBandSourceAudit.lean) covers
+58 roots and 10,947 declarations with the same trust exclusions. Its
+[receipt](../../tools/fourcolor/classical/native-band-source-fold-measurements.json)
+records six further fresh module replays. No smaller-map planarity or
+successful boundary colouring is assumed. The smaller sphere is not claimed
+to remain in the five/six subclass. Universal chart supply, thin-band and
+non-annular contacts remain open; no additional classical certificate is removed.
 
 [Native facial transport](MettapediaFourColor/FlatTransportDefect.lean) now
 proves that every two-dimensional translation orbit on a five/six sphere
