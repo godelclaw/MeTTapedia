@@ -1,5 +1,23 @@
 # Classical Four Colour sources and compression baseline
 
+The [native chart receipt](native-chart-fold-measurements.json) records a
+boundary-fixed cyclic-band fold, its actual capped-cylinder consumer, and
+mixed-polygon reduction for every row length of the five-column cylinder.
+It also records a native two-dimensional transport theorem: a five/six
+sphere cannot have a translation orbit avoiding every pentagon. This is
+defect encounter, not an injectivity or collision-to-reduction theorem.
+The 32-root constructive audit excludes the complete theorem, classical
+repair certificates, discharging and minimal-counterexample premises.
+The classical ledger remains **633 / 473 / 32**.
+
+Replay the solver-free native folds, whole-colouring reconstruction and
+six-direction transport words:
+
+```sh
+python3 tools/fourcolor/classical/check_cyclic_band_fold.py
+python3 tools/fourcolor/classical/check_flat_transport_defect.py
+```
+
 The [intrinsic reduction theorem](../../../lean/fourcolor-classical/MettapediaFourColor/IntrinsicParityColouring.lean)
 now closes a geometric class independently of this classical assembly:
 maximal pieces without a small clique separator are tetrahedral or Eulerian.

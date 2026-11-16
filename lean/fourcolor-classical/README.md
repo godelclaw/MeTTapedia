@@ -7,14 +7,29 @@ The current ground-up extension is [joint polygon filling](MettapediaFourColor/P
 independent holes use explicit ear-removal/fan-filling programs, with shared
 boundary parity, one actual spherical output and six fewer darts per centre.
 Its [complete reconstruction](MettapediaFourColor/PolygonHoleBatchWitness.lean)
-uses one whole colouring. Geometry now supplies the operation for odd-row
-[five-column cylinders](MettapediaFourColor/FiveCylinderReduction.lean), every
+uses one whole colouring. Geometry now supplies the operation for every row length of
+[five-column cylinders](MettapediaFourColor/FiveCylinderAllRows.lean), every
 positive-frequency [icosahedral dome](MettapediaFourColor/IcosahedralPolygonSupply.lean),
 and every positive-frequency refinement of an arbitrary-length
 [six-column cylinder](MettapediaFourColor/CylinderAffinePolygonSupply.lean).
 No further refinement of those input maps is performed. The affine consumers
 derive their coarse colourings from earlier geometric operations; the generic
 affine theorem does not supply a colouring of an arbitrary coarse sphere.
+
+The [cyclic-band fold](MettapediaFourColor/CyclicBandNativeFold.lean) supplies
+the even-row branch from the existing antiprism base. Removing `p` row pairs
+removes exactly `12*p*width` actual darts. A full column period fixes both
+boundary rings and transports every complete shorter colouring in a
+[shared graph exterior](MettapediaFourColor/CyclicBandContext.lean).
+Native replacement in an arbitrary exterior remains a separate obligation.
+
+[Native facial transport](MettapediaFourColor/FlatTransportDefect.lean) now
+proves that every two-dimensional translation orbit on a five/six sphere
+encounters a pentagon, with a transcript whose earlier sources are six-valent.
+One direction alone can close into a regular ring. The theorem does not
+give an injective chart, classify its first self-contact or turn a defect
+encounter into a reduction. The [receipt](../../tools/fourcolor/classical/native-chart-fold-measurements.json)
+separates these proofs from the remaining collision and universal supply problems.
 
 The universal supplier remains open. A specified minimum-forest lift has a
 checked exterior obstruction. Its connected-region repair now has a

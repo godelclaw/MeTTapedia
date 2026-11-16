@@ -1,0 +1,378 @@
+{
+  "date": "2026-11-16",
+  "status": "Audited interim native-chart milestone; the chart-collision goal remains active.",
+  "lean_proved": [
+    "A cyclic triangular band with twice a full column period of extra rows folds to a shorter band, fixes both interfaces and pulls back every complete shorter colouring.",
+    "The same fold applies to the actual capped spherical cylinder. The far boundary may rotate for pole caps; removing p row pairs removes exactly 12*p*width actual darts.",
+    "An arbitrary shared graph exterior is fixed pointwise when the fold makes a full column period. Native spherical replacement in an arbitrary exterior remains unproved.",
+    "Both row parities of every five-column capped cylinder have independently constructed complete four-colourings, using the existing antiprism base and existing odd-row operation.",
+    "Every five-column capped cylinder supplies an actual nonempty mixed-polygon programme with even spherical output, one shared reconstruction and six fewer actual darts per removed centre.",
+    "Two translations defined by native vertex rotation and edge flip commute at a six-valent endpoint and transport a whole directed row period.",
+    "Every two-dimensional translation orbit on an original degree-five/six spherical triangulation encounters a pentagon. An actual positive-step transcript exists with all earlier sources six-valent."
+  ],
+  "open": [
+    "Native injectivity, complete induced adjacency and extraction of a usable annulus from first vertex or edge contact.",
+    "A first encounter with another defect, a rotated-frame collision or core contact must supply compatible elimination or a genuinely smaller independently admitted problem.",
+    "Universal compatible core/exterior witness supply, terminal coverage and higher-degree coverage."
+  ],
+  "integration": {
+    "new_uniform_family": "All row lengths of the five-column capped cylinder.",
+    "new_base_certificates": 0,
+    "new_colouring_tables": 0,
+    "arbitrary_native_annulus_replacement": false,
+    "complete_assembly_dependencies_removed": 0,
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "whole_proof_speedup_claimed": false
+  },
+  "audit": {
+    "module": "MettapediaFourColor.CyclicBandAudit",
+    "roots": 32,
+    "reachable_declarations": 12085,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "minimal-counterexample assumptions"
+    ]
+  },
+  "fresh_leaf_modules": [
+    {
+      "module": "MettapediaFourColor.CyclicBandFold",
+      "source_sha256": "6de5e566fdc9e9873e5f8c3d087f39b45833a1ba9372c4cc941045e4e38d7aa8",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.134,
+      "olean_bytes": 553496,
+      "olean_sha256": "2d72444d6d20c7b7264cb32dcfbc9c5806ef8a60b64da955fa655817a0dfe592"
+    },
+    {
+      "module": "MettapediaFourColor.FlatDartTransport",
+      "source_sha256": "56ef52c6291c674952cb1b68c7f6da361d3dc55a60187dcf0022eb30f3215388",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.418,
+      "olean_bytes": 262864,
+      "olean_sha256": "fe695a276655276026fcef2c8a33da04388d781e3e0467021480c76de1b62e27"
+    },
+    {
+      "module": "MettapediaFourColor.CyclicBandNativeFold",
+      "source_sha256": "ce2a332a70b5f91559472a445a4ff36da7fda89ef54aaf537f9719b633ed5680",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.514,
+      "olean_bytes": 586432,
+      "olean_sha256": "3b0ae6c4514f1e9c40bf43d3d62a3f7336d288f9e90d1769e3112c1580c98dfb"
+    },
+    {
+      "module": "MettapediaFourColor.CylinderAntiprismBridge",
+      "source_sha256": "a9cd2fd6a83a930361222abb43e1358c1d90bdb2cf74ca6df48fb252a59acd72",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.575,
+      "olean_bytes": 645776,
+      "olean_sha256": "c66b6a6266ae073b8b3a39221b49f2f3ed9a2ff008d72d799922c2bd9ebf742d"
+    },
+    {
+      "module": "MettapediaFourColor.FiveCylinderAllRows",
+      "source_sha256": "e6c124576baaa6d617e93fb46ce1a70ee8abe3301a170748cc495a4e4d80caf9",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.344,
+      "olean_bytes": 296640,
+      "olean_sha256": "b8f41924b79285510d5b5319e6feb8d63b3e4e81bfe677a81ddd83e762ffd866"
+    },
+    {
+      "module": "MettapediaFourColor.CyclicBandContext",
+      "source_sha256": "7f2e02bf4fb128ffbf8877267b451e75d8295ac299c987c7226f6b0781722620",
+      "exit_code": 0,
+      "frontend_wall_seconds": 2.907,
+      "olean_bytes": 142576,
+      "olean_sha256": "bc7831148fca204bdc185c095867f886bcb0f34be3dd78cc940354ac39eec9c4"
+    },
+    {
+      "module": "MettapediaFourColor.FlatTransportDefect",
+      "source_sha256": "2d10f2d74a11bfbd00235cf9296b42779802be5f600ee8ef93da2b2323cfa6e6",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.767,
+      "olean_bytes": 618696,
+      "olean_sha256": "13ed58c9e116c033d98fc933016ea6e4ef18b6bc163ba54122da0f4deff050a8"
+    },
+    {
+      "module": "MettapediaFourColor.CyclicBandAudit",
+      "source_sha256": "e67270f1b1a9dc52b0d1efd92be914283b0f6c931c4aab2877463c31556f2c63",
+      "exit_code": 0,
+      "frontend_wall_seconds": 7.068,
+      "olean_bytes": 2840,
+      "olean_sha256": "f88a994fa832b0aaf0b1b207db0aa559382d3a92aaed7b4a38e42971117b77e1"
+    }
+  ],
+  "fresh_replay_scope": {
+    "native_code_generation": false,
+    "unchanged_imports": "Previously built imports; all eight listed leaf modules freshly checked against current source hashes."
+  },
+  "program_replays": {
+    "native_folds": {
+      "status": "solver-free native cyclic-fold replay passed",
+      "cases": [
+        {
+          "circumference": 5,
+          "removed_row_pairs": 1,
+          "source_vertices": 22,
+          "shorter_vertices": 12,
+          "fold_dart_drop": 60,
+          "whole_field_lift": true,
+          "last_boundary_shift": 1,
+          "both_boundaries_fixed": false,
+          "polygon": {
+            "holes": 6,
+            "hole_degrees": {
+              "5": 3,
+              "6": 3
+            },
+            "output_vertices": 16,
+            "actual_dart_drop": 36,
+            "spherical_output": true,
+            "even_output": true,
+            "complete_shared_reconstruction": true
+          }
+        },
+        {
+          "circumference": 5,
+          "removed_row_pairs": 4,
+          "source_vertices": 52,
+          "shorter_vertices": 12,
+          "fold_dart_drop": 240,
+          "whole_field_lift": true,
+          "last_boundary_shift": 4,
+          "both_boundaries_fixed": false,
+          "polygon": {
+            "holes": 15,
+            "hole_degrees": {
+              "5": 3,
+              "6": 12
+            },
+            "output_vertices": 37,
+            "actual_dart_drop": 90,
+            "spherical_output": true,
+            "even_output": true,
+            "complete_shared_reconstruction": true
+          }
+        },
+        {
+          "circumference": 5,
+          "removed_row_pairs": 5,
+          "source_vertices": 62,
+          "shorter_vertices": 12,
+          "fold_dart_drop": 300,
+          "whole_field_lift": true,
+          "last_boundary_shift": 0,
+          "both_boundaries_fixed": true,
+          "polygon": {
+            "holes": 18,
+            "hole_degrees": {
+              "5": 3,
+              "6": 15
+            },
+            "output_vertices": 44,
+            "actual_dart_drop": 108,
+            "spherical_output": true,
+            "even_output": true,
+            "complete_shared_reconstruction": true
+          }
+        },
+        {
+          "circumference": 5,
+          "removed_row_pairs": 13,
+          "source_vertices": 142,
+          "shorter_vertices": 12,
+          "fold_dart_drop": 780,
+          "whole_field_lift": true,
+          "last_boundary_shift": 3,
+          "both_boundaries_fixed": false,
+          "polygon": {
+            "holes": 42,
+            "hole_degrees": {
+              "6": 39,
+              "5": 3
+            },
+            "output_vertices": 100,
+            "actual_dart_drop": 252,
+            "spherical_output": true,
+            "even_output": true,
+            "complete_shared_reconstruction": true
+          }
+        },
+        {
+          "circumference": 6,
+          "removed_row_pairs": 1,
+          "source_vertices": 26,
+          "shorter_vertices": 14,
+          "fold_dart_drop": 72,
+          "whole_field_lift": true,
+          "last_boundary_shift": 1,
+          "both_boundaries_fixed": false,
+          "polygon": {
+            "holes": 6,
+            "hole_degrees": {
+              "5": 3,
+              "6": 3
+            },
+            "output_vertices": 20,
+            "actual_dart_drop": 36,
+            "spherical_output": true,
+            "even_output": true,
+            "complete_shared_reconstruction": true
+          }
+        },
+        {
+          "circumference": 6,
+          "removed_row_pairs": 5,
+          "source_vertices": 74,
+          "shorter_vertices": 14,
+          "fold_dart_drop": 360,
+          "whole_field_lift": true,
+          "last_boundary_shift": 5,
+          "both_boundaries_fixed": false,
+          "polygon": {
+            "holes": 18,
+            "hole_degrees": {
+              "6": 15,
+              "5": 3
+            },
+            "output_vertices": 56,
+            "actual_dart_drop": 108,
+            "spherical_output": true,
+            "even_output": true,
+            "complete_shared_reconstruction": true
+          }
+        },
+        {
+          "circumference": 6,
+          "removed_row_pairs": 6,
+          "source_vertices": 86,
+          "shorter_vertices": 14,
+          "fold_dart_drop": 432,
+          "whole_field_lift": true,
+          "last_boundary_shift": 0,
+          "both_boundaries_fixed": true,
+          "polygon": {
+            "holes": 21,
+            "hole_degrees": {
+              "5": 3,
+              "6": 18
+            },
+            "output_vertices": 65,
+            "actual_dart_drop": 126,
+            "spherical_output": true,
+            "even_output": true,
+            "complete_shared_reconstruction": true
+          }
+        },
+        {
+          "circumference": 6,
+          "removed_row_pairs": 14,
+          "source_vertices": 182,
+          "shorter_vertices": 14,
+          "fold_dart_drop": 1008,
+          "whole_field_lift": true,
+          "last_boundary_shift": 2,
+          "both_boundaries_fixed": false,
+          "polygon": {
+            "holes": 45,
+            "hole_degrees": {
+              "5": 3,
+              "6": 42
+            },
+            "output_vertices": 137,
+            "actual_dart_drop": 270,
+            "spherical_output": true,
+            "even_output": true,
+            "complete_shared_reconstruction": true
+          }
+        }
+      ],
+      "scope": "Explicit cylindrical sources; arbitrary native annulus extraction and universal collision supply remain open."
+    },
+    "native_transport": {
+      "status": "native transport star and first-defect replay passed",
+      "cases": [
+        {
+          "vertices": 92,
+          "checked_six_valent_stars": 480,
+          "checked_neighbour_words": 2880,
+          "first_defect_steps": 9,
+          "code": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "source": 42,
+          "pentagon": 87,
+          "every_prior_source_regular": true,
+          "along_alone_closed_regular": true
+        },
+        {
+          "vertices": 4539,
+          "checked_six_valent_stars": 27162,
+          "checked_neighbour_words": 162972,
+          "first_defect_steps": 29,
+          "code": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "source": 1072,
+          "pentagon": 161,
+          "every_prior_source_regular": true,
+          "along_alone_closed_regular": false
+        }
+      ],
+      "scope": "Defect encounter, not injectivity or a collision-to-reduction law."
+    }
+  },
+  "program_sources": {
+    "tools/fourcolor/classical/check_cyclic_band_fold.py": "58a3ccf4244e28a80bb0e4b86fc016a327db75bbe88e73822f6527e3ac955a88",
+    "tools/fourcolor/classical/check_flat_transport_defect.py": "c7174451a0a2021d512979676457a7dca70c1f9861c2f92b360ffd386c89775a"
+  },
+  "complete_lane_gate": {
+    "exit_code": 0,
+    "jobs": 11747,
+    "scope": "Regression of the unchanged declared FourColorLane and ResearchCheckpoint; not a fresh rebuild of every classical module.",
+    "command": "lanebuild lean/mettapedia 4 FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+  },
+  "scope": "This is progress inside the active geometric investigation, not closure of universal degree-five/six coverage or of the full Goertzel proof."
+}
