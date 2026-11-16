@@ -1,0 +1,98 @@
+{
+  "date": "2026-11-16",
+  "status": "Actual ten-cycle shore boundaries have no hidden edges, and their port directions are supplied by the original vertex rotation.",
+  "mathematical_inputs": [
+    "Original finite connected simple degree-five/six spherical triangulation.",
+    "An actual cyclic exact-five cut and supplied boundary; edge saturation additionally uses a shore of at least six vertices with boundary length ten."
+  ],
+  "lean_proved": [
+    "The actual inward-port map is a bijection preserving both original endpoints.",
+    "Boundary degree conservation with five old ports and five inward exits gives exactly ten edges between actual boundary vertices.",
+    "Every such edge occurs in the actual supplied boundary walk; the edge count is used to prove exhaustion.",
+    "At a cubic star with a unique outgoing port, the next original rotation dart is internal and lies on the same retained port-bearing boundary face.",
+    "The unique boundary dart based at each actual port is exactly that original rotation successor.",
+    "The original native sphere and exact-five matching supply all hypotheses of the port-direction consumer."
+  ],
+  "scope_limits": [
+    "The reversed outside circuit of the next cut is not yet identified uniformly.",
+    "Ordered annular layers, pentacap attachments and whole-source cylinder recognition remain open.",
+    "No new source colouring, colouring reduction or universal five/six supplier is obtained.",
+    "The at-most-72 residual, induction-domain closure and higher-degree coverage remain open.",
+    "No additional original certificate dependency is removed."
+  ],
+  "audit": {
+    "module": "MettapediaFourColor.FiveCutLayerBoundaryAudit",
+    "roots": 11,
+    "reachable_declarations": 22989,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "counterexample minimality",
+      "older minimality-based induced-five filling"
+    ],
+    "requires_actual_inward_port_equivalence_edge_exhaustion_and_boundary_port_face": true
+  },
+  "fresh_leaf_modules": [
+    {
+      "module": "MettapediaFourColor.FiveCutLayerBoundary",
+      "source_sha256": "18e014db5d8c7e8eb370c994ca30e9421085c81cf2e2cc9bb72c2f88482dad41",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.818,
+      "olean_bytes": 814024,
+      "olean_sha256": "19855a1de225dfbdf2f9029ae3c06266772dbe158140cd27c900df912fcdcacd"
+    },
+    {
+      "module": "MettapediaFourColor.PortBoundaryOrder",
+      "source_sha256": "e06594244caba54178d44c74b30a82893253b997c50c8cc8c541e4027d9e5212",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.077,
+      "olean_bytes": 536328,
+      "olean_sha256": "7afef88ab81892f8032a38a903f7b8bee81ed375eba02e9a5ca82f795375f29a"
+    },
+    {
+      "module": "MettapediaFourColor.FiveCutLayerBoundaryAudit",
+      "source_sha256": "41af8556ee39ee9f8e8fd609d8b79a0bc52566646624dea0d4b42b7e8ce56a98",
+      "exit_code": 0,
+      "frontend_wall_seconds": 8.69,
+      "olean_bytes": 2600,
+      "olean_sha256": "e18eb936f19609c6db0f080c7ae13eac0d25cd8b04baf44b33978936cedd797e"
+    }
+  ],
+  "fresh_frontend_seconds": 17.585,
+  "native_code_generation": false,
+  "source_and_current_object_hashes_checked": true,
+  "native_program": {
+    "script": "tools/fourcolor/classical/check_native_five_peeling.py",
+    "sha256": "b70c0598ac020595f9f3ed6e1553d19aac66cf9d5ccb941f1b7976ac98f417c8",
+    "sources": [
+      17,
+      32
+    ],
+    "nontrivial_shore_steps": 7,
+    "stored_shore_boundaries": 11,
+    "port_directions_on_stored_boundaries": 55,
+    "checks": [
+      "Actual boundary has exactly its cycle edges at each nontrivial step.",
+      "At every port the actual boundary successor is the next original rotation neighbour.",
+      "Previous exact-five matching, cyclicity, descent and terminal controls still pass."
+    ],
+    "scope": "Two fixed native cylindrical sources, four shore chains; no generic reversed-interface or cylinder classification is inferred."
+  },
+  "complete_lane": {
+    "jobs": 11747,
+    "exit_code": 0,
+    "contains_cached_jobs": true
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}

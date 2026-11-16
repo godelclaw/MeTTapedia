@@ -256,6 +256,25 @@ remain open. Decreasing shore cardinality is recognition progress, not
 a new colouring reduction or a proof of universal five/six coverage.
 No further original certificate removal is credited.
 
+The [native layer boundary](MettapediaFourColor/FiveCutLayerBoundary.lean)
+now has exactly its ten cycle edges. The inward port map is bijective;
+five old ports and five inward exits saturate the boundary degree budget.
+Every actual edge between boundary vertices occurs in the supplied walk,
+so there are no hidden chords. The
+[port-order theorem](MettapediaFourColor/PortBoundaryOrder.lean) identifies
+the exact boundary dart at each port: it is the next original rotation
+dart. Its proof uses the retained port-face observation and the same
+complete native boundary circuit.
+
+The [audit](MettapediaFourColor/FiveCutLayerBoundaryAudit.lean) checks
+eleven roots with standard axioms, including the actual edge-exhaustion
+and port-face dependencies. The
+[receipt](../../tools/fourcolor/classical/native-five-layer-boundary-measurements.json)
+records three fresh modules and stronger checks on the same two fixed
+native sources. Full reversal of the next cut's outside boundary and
+ordered cylinder reconstruction remain open. No further original
+certificate removal is credited.
+
 [Native facial transport](MettapediaFourColor/FlatTransportDefect.lean) now
 proves that every two-dimensional translation orbit on a five/six sphere
 encounters a pentagon, with a transcript whose earlier sources are six-valent.

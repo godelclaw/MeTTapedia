@@ -51,6 +51,10 @@ def outer_boundary(shore, orders):
     result = [d[0] for d in circuit]
     assert ports <= set(result)
     assert len(result) == len(set(result))
+    successor = {v: result[(i+1)%len(result)] for i, v in enumerate(result)}
+    for v in ports:
+        missing = next(i for i, g in enumerate(orders[v]) if g not in shore)
+        assert successor[v] == orders[v][(missing+1)%3]
     return result
 
 
@@ -79,6 +83,7 @@ def run(height, row_index, twist):
                 trace.append(dict(shore=5, boundary=5, transition_faces=lengths, terminal=True))
                 break
             assert len(boundary) == 10
+            assert dual.subgraph(boundary).number_of_edges() == 10
             inner = shore-set(boundary)
             assert len(inner) == len(shore)-10 and inner
             inward = [(a,b) for a,b in dual.edges() if (a in inner) != (b in inner)]
