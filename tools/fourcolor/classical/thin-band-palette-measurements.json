@@ -1,0 +1,516 @@
+{
+  "date": "2026-11-16",
+  "status": "Audited obstruction to fixed-registration one-row extension by independent whole-cap palette permutations; universal geometric supply remains open.",
+  "lean_proved": [
+    "Nine joint four-neighbour observations block every relative permutation of four colours.",
+    "Normalizing the left palette rules out every pair of independent whole-cap permutations.",
+    "The obstruction applies to actual middle-row edges of a native triangular-cell band."
+  ],
+  "scope_limits": [
+    "This concerns one boundary field and a fixed cap registration, not source colourability.",
+    "Different registrations and actual Kempe component changes within a cap remain undecided.",
+    "The large native realization and wheel-domain recognition are program-checked, not a Lean-certified instance."
+  ],
+  "audit": {
+    "module": "MettapediaFourColor.ThinBandPaletteAudit",
+    "roots": 4,
+    "reachable_declarations": 3535,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "minimal-counterexample assumptions"
+    ]
+  },
+  "fresh_leaf_modules": [
+    {
+      "module": "MettapediaFourColor.ThinBandPaletteObstruction",
+      "source_sha256": "c8a3a077a6a4b7a3d9806e03ea21a00fa1ed0ff2ec91058e00fef3b89f151758",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.179,
+      "olean_bytes": 197296,
+      "olean_sha256": "19f3fe1b34270e1860222d9e7df2f88027e147f8df038ea1ee6dc6ea9d57af6b"
+    },
+    {
+      "module": "MettapediaFourColor.ThinBandPaletteAudit",
+      "source_sha256": "9157469eb118803ddb514215577e462afd5ee043de56917eb2448812925b3453",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.117,
+      "olean_bytes": 2608,
+      "olean_sha256": "2480c8e08aee87af816ab023e27a22ba43e1e1da752fc3c0316ffd3229f2687d"
+    }
+  ],
+  "fresh_frontend_seconds": 6.296,
+  "native_replay": {
+    "status": "native whole-cap palette obstruction replay passed",
+    "source_vertices": 4327,
+    "target_vertices": 4221,
+    "width": 106,
+    "source_degree_counts": {
+      "5": 12,
+      "6": 4315
+    },
+    "target_degree_counts": {
+      "5": 12,
+      "6": 4209
+    },
+    "source_native_darts": 25950,
+    "target_native_darts": 25314,
+    "complete_target_field_sha256": "a0898a92528f4d071c86d53cc06d569c259111a6c3650ad4f1da1051ff954846",
+    "complete_target_edges_checked": true,
+    "prescribed_field_instructions": 11,
+    "actual_component_exchanges": [
+      {
+        "root": 4355,
+        "colours": [
+          2,
+          3
+        ],
+        "actual_component_vertices": 1
+      },
+      {
+        "root": 4387,
+        "colours": [
+          2,
+          3
+        ],
+        "actual_component_vertices": 42
+      },
+      {
+        "root": 4528,
+        "colours": [
+          2,
+          3
+        ],
+        "actual_component_vertices": 5
+      },
+      {
+        "root": 4528,
+        "colours": [
+          3,
+          1
+        ],
+        "actual_component_vertices": 20
+      },
+      {
+        "root": 4529,
+        "colours": [
+          2,
+          3
+        ],
+        "actual_component_vertices": 2
+      },
+      {
+        "root": 321,
+        "colours": [
+          1,
+          3
+        ],
+        "actual_component_vertices": 1
+      },
+      {
+        "root": 4535,
+        "colours": [
+          1,
+          3
+        ],
+        "actual_component_vertices": 67
+      }
+    ],
+    "observed_sites": [
+      {
+        "column": 47,
+        "centre": 1206,
+        "actual_neighbours": [
+          1153,
+          1154,
+          1358,
+          1357
+        ],
+        "joint_colours": [
+          0,
+          3,
+          1,
+          2
+        ]
+      },
+      {
+        "column": 34,
+        "centre": 1193,
+        "actual_neighbours": [
+          1140,
+          1141,
+          1345,
+          1344
+        ],
+        "joint_colours": [
+          1,
+          0,
+          3,
+          2
+        ]
+      },
+      {
+        "column": 105,
+        "centre": 2451,
+        "actual_neighbours": [
+          2469,
+          1106,
+          2420,
+          2433
+        ],
+        "joint_colours": [
+          3,
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "column": 2,
+        "centre": 1161,
+        "actual_neighbours": [
+          1108,
+          1109,
+          1313,
+          1312
+        ],
+        "joint_colours": [
+          2,
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "column": 55,
+        "centre": 4426,
+        "actual_neighbours": [
+          4458,
+          4427,
+          4358,
+          4391
+        ],
+        "joint_colours": [
+          1,
+          0,
+          3,
+          0
+        ]
+      },
+      {
+        "column": 37,
+        "centre": 1196,
+        "actual_neighbours": [
+          1143,
+          1144,
+          1348,
+          1347
+        ],
+        "joint_colours": [
+          1,
+          0,
+          2,
+          0
+        ]
+      },
+      {
+        "column": 35,
+        "centre": 1194,
+        "actual_neighbours": [
+          1141,
+          1142,
+          1346,
+          1345
+        ],
+        "joint_colours": [
+          0,
+          2,
+          1,
+          3
+        ]
+      },
+      {
+        "column": 38,
+        "centre": 1197,
+        "actual_neighbours": [
+          1144,
+          1145,
+          1349,
+          1348
+        ],
+        "joint_colours": [
+          0,
+          2,
+          1,
+          2
+        ]
+      },
+      {
+        "column": 1,
+        "centre": 1160,
+        "actual_neighbours": [
+          1107,
+          1108,
+          1312,
+          2409
+        ],
+        "joint_colours": [
+          1,
+          2,
+          0,
+          2
+        ]
+      }
+    ],
+    "all_relative_permutations_blocked": [
+      {
+        "permutation": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "column": 47
+      },
+      {
+        "permutation": [
+          0,
+          1,
+          3,
+          2
+        ],
+        "column": 34
+      },
+      {
+        "permutation": [
+          0,
+          2,
+          1,
+          3
+        ],
+        "column": 47
+      },
+      {
+        "permutation": [
+          0,
+          2,
+          3,
+          1
+        ],
+        "column": 1
+      },
+      {
+        "permutation": [
+          0,
+          3,
+          1,
+          2
+        ],
+        "column": 38
+      },
+      {
+        "permutation": [
+          0,
+          3,
+          2,
+          1
+        ],
+        "column": 35
+      },
+      {
+        "permutation": [
+          1,
+          0,
+          2,
+          3
+        ],
+        "column": 34
+      },
+      {
+        "permutation": [
+          1,
+          0,
+          3,
+          2
+        ],
+        "column": 34
+      },
+      {
+        "permutation": [
+          1,
+          2,
+          0,
+          3
+        ],
+        "column": 105
+      },
+      {
+        "permutation": [
+          1,
+          2,
+          3,
+          0
+        ],
+        "column": 105
+      },
+      {
+        "permutation": [
+          1,
+          3,
+          0,
+          2
+        ],
+        "column": 2
+      },
+      {
+        "permutation": [
+          1,
+          3,
+          2,
+          0
+        ],
+        "column": 2
+      },
+      {
+        "permutation": [
+          2,
+          0,
+          1,
+          3
+        ],
+        "column": 55
+      },
+      {
+        "permutation": [
+          2,
+          0,
+          3,
+          1
+        ],
+        "column": 37
+      },
+      {
+        "permutation": [
+          2,
+          1,
+          0,
+          3
+        ],
+        "column": 105
+      },
+      {
+        "permutation": [
+          2,
+          1,
+          3,
+          0
+        ],
+        "column": 105
+      },
+      {
+        "permutation": [
+          2,
+          3,
+          0,
+          1
+        ],
+        "column": 35
+      },
+      {
+        "permutation": [
+          2,
+          3,
+          1,
+          0
+        ],
+        "column": 38
+      },
+      {
+        "permutation": [
+          3,
+          0,
+          1,
+          2
+        ],
+        "column": 55
+      },
+      {
+        "permutation": [
+          3,
+          0,
+          2,
+          1
+        ],
+        "column": 37
+      },
+      {
+        "permutation": [
+          3,
+          1,
+          0,
+          2
+        ],
+        "column": 2
+      },
+      {
+        "permutation": [
+          3,
+          1,
+          2,
+          0
+        ],
+        "column": 47
+      },
+      {
+        "permutation": [
+          3,
+          2,
+          0,
+          1
+        ],
+        "column": 1
+      },
+      {
+        "permutation": [
+          3,
+          2,
+          1,
+          0
+        ],
+        "column": 47
+      }
+    ],
+    "existing_wheel_domain": {
+      "all_six_stars": 4255,
+      "minimum_degree": 5,
+      "all_triangles_facial": true,
+      "every_four_cycle_chorded": true,
+      "induced_five_cycles": 12,
+      "every_induced_five_cycle_has_actual_degree_five_centre": true,
+      "scope": "Program verification of the existing wheel-recognition domain on this source; no universal supply theorem or new Lean instance is inferred."
+    },
+    "scope": "One actual five/six source and a fixed cap registration. Both whole-cap palette permutations are covered after normalizing the left one. Other registrations and Kempe changes within a cap remain undecided. The nine-site impossibility core is Lean-proved; this large native realization is program-checked."
+  },
+  "source_sha256": {
+    "lean/fourcolor-classical/MettapediaFourColor/ThinBandPaletteObstruction.lean": "c8a3a077a6a4b7a3d9806e03ea21a00fa1ed0ff2ec91058e00fef3b89f151758",
+    "lean/fourcolor-classical/MettapediaFourColor/ThinBandPaletteAudit.lean": "9157469eb118803ddb514215577e462afd5ee043de56917eb2448812925b3453",
+    "tools/fourcolor/classical/check_thin_cap_palette_obstruction.py": "177296600fad86ba2955753a056c8c18e7c7955932c5864561625313b7b9eee7"
+  },
+  "complete_lane": {
+    "jobs": 11747,
+    "exit_code": 0,
+    "contains_cached_jobs": true
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}

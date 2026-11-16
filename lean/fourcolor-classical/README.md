@@ -103,6 +103,26 @@ successful boundary colouring is assumed. The smaller sphere is not claimed
 to remain in the five/six subclass. Universal chart supply, thin-band and
 non-annular contacts remain open; no additional classical certificate is removed.
 
+The [thin-band obstruction](MettapediaFourColor/ThinBandPaletteObstruction.lean)
+rules out a stronger fixed-interface repair: nine joint boundary observations
+block every pair of independent whole-cap colour permutations. Its native
+consumer uses actual middle-row edges. The
+[independent replay](../../tools/fourcolor/classical/check_thin_cap_palette_obstruction.py)
+constructs an actual 4,327-vertex source and a 4,221-vertex one-row-shorter
+target, generates a complete target colouring without a stored colouring
+table, and checks those observations and every target edge. The small
+impossibility theorem is Lean-proved; this large native realization is
+program-checked. Other cap registrations and component recolourings remain
+undecided, and source colourability is not refuted.
+
+Importantly, that same replay verifies the existing wheel-recognition domain
+on the 4,327-vertex source, including 4,255 all-six stars. Thus the thin-band
+failure does not obstruct every existing operation. Universal supply of that
+wheel domain from five/six spherical geometry remains open. The
+[receipt](../../tools/fourcolor/classical/thin-band-palette-measurements.json)
+records four audited roots, two fresh leaf checks and the native replay;
+no classical dependency removal is credited.
+
 [Native facial transport](MettapediaFourColor/FlatTransportDefect.lean) now
 proves that every two-dimensional translation orbit on a five/six sphere
 encounters a pentagon, with a transcript whose earlier sources are six-valent.
