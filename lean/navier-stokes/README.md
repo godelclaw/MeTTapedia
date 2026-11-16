@@ -158,6 +158,12 @@ overflow. An actual whole-space Gaussian birth has a positive residual
 before overflow. This tests a free-payment shortcut, not the still-open
 original-data clock or the preferred viscosity-dependent cutoff.
 
+The [uniform tilting price](labs/README.md#uniform-tilting-price-and-the-unpaid-critical-geometric-factor)
+removes a regularizer-dependent loss from bounded-normal tilting and
+retains the joint meridional--overflow strain before taking its norm.
+An existing developed snapshot at the original cutoff is diffusion-paid;
+this is an endpoint diagnostic, not a complete-history payment.
+
 ## Whole-space continuation from a velocity L4 cap
 
 [`WholeSpaceL4Continuation`](MettapediaNS/WholeSpaceL4Continuation.lean)

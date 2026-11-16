@@ -127189,3 +127189,80 @@ overflow, or prove payment from other original credit. Standard unsigned
 estimates introduce a quartic time coefficient where energy supplies a
 quadratic clock; they do not establish the missing signed history gain.
 The arbitrary-data bound and full regularity goal remain open.
+
+## Uniform tilting price and the unpaid critical geometric factor
+
+[`transverse_renewal_price.py`](transverse_renewal_price.py) sharpens the
+bounded-normal tilting payment on every actual prefix. The analytic
+estimate holds on both domains for every positive original `delta`:
+
+```text
+||a_h r||4<=3||r||2^(1/2)/2,
+||Pn||4<=2sqrt(2M0)||eta||2^(1/2),
+||dH||2<=||r||2,
+|Tlow|<=3sqrt(2M0) Zeta.
+```
+
+It uses the same actual compatible derivative, original normal threshold
+and clipping before `P`. Combining it with the preceding valid bound gives
+
+```text
+Ctilt=min(6M0/sqrt(delta),3sqrt(2M0)),
+Jtilt=Ctilt[2E0/nu-integral_0^t Zeta]>=0.
+```
+
+This replaces the old tilt bank and spends the same original clock. It
+does not recharge at composition seams. The new alternative is uniform
+as `delta` tends to zero; other source prices still depend on `delta`.
+Its coefficient is at most `6sqrt(M1)`, using `M0<=2M1`.
+
+The two remaining channels retain a useful joint observation:
+
+```text
+K=sym Hcurl(Pq)-Hdiv(eH),
+M+Q=integral a_h r.Kr+integral(Pq)(a_h r).dH,
+|M+Q|<=Pjoint=3[||K||4+||Pq||4]||r||2^(3/2)/2.
+```
+
+Taking the difference inside the norm preserves shared-phase cancellation
+at that observation. Replacing it by the sum of separate norms is valid
+but can increase the price. For the overflow channel alone,
+
+```text
+|Q|<=3(C_curl4+1)sqrt(||q||infinity) Zeta,
+```
+
+where `C_curl4` is the fixed horizontal curl-to-strain `L4` tensor norm.
+This removes a regularizer loss; it does not bound future normal intensity.
+The exact signed original-data history price remains open.
+
+Writing `Gamma4=[||K||4+||Pq||4]/||eta||2^(1/2)` when `eta` is nonzero
+makes the unpaid factor explicit: `Pjoint<=3Gamma4 Zeta/2`. Whole-space
+scaling gives `Gamma4` one inverse-length factor, like `sqrt(M1)`; energy
+controls the integral of `Zeta` without that factor. The resulting cost is
+critical. These norm inequalities alone supply no new NS-specific gain
+against an averaged equation's additional curl work.
+
+One preserved `n=384`, `nu=0.001` Galerkin snapshot at `t=1.1` gives, with
+original `delta=10` and `sigma=0.0001=nu/Mbar`,
+
+```text
+M=0.039604224, Q=0 to rounding,
+(nu/2)Dperp=5.278960629,
+Pjoint=4.720716883,
+M+Q-(nu/2)Dperp=-5.239356405.
+```
+
+Here `Mbar=10` is an original upper bound on the gradient operator norm,
+not its asserted exact value. The original normal-curl maximum is exactly
+`8`. The snapshot has no normal overflow and its joint envelope fits below
+diffusion. A positive full accumulated critical bill elsewhere in the
+recorder is a different quantity; no transverse time integral is inferred.
+
+Independent full-complex and reflection operators agree on a separate
+spatial fixture before this observation. The fixture is not an evolved
+history. Snapshot mode retains the stored original datum and source
+identity, starts no new NS evolution, and reports clipping representation
+loss. The floating-point observations are not continuum enclosures. The
+norm estimates remain analytic, not new Lean certificates; arbitrary-data
+regularity and the complete joint history payment remain open.
