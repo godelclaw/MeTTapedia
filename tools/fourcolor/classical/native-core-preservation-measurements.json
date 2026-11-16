@@ -1,0 +1,111 @@
+{
+  "date": "2026-11-16",
+  "status": "Remote geometry is preserved by actual wheel quotients and native core moves; strict folds and degree-two deletions preserve the native curvature budget and supply another low-degree fringe.",
+  "geometric_domains": {
+    "wheel": "One actual matched-wheel cluster in an original finite simple five/six sphere; statement concerns the simple quotient graph.",
+    "native_moves": "Actual finite connected loopless spherical triangular rotation systems, allowing parallel edges, with a distinguished core. A legal core-containing four-fold additionally requires minimum native degree four; degree-two deletion requires more than three vertices.",
+    "curvature_supplier": "Remote native degrees at least five and at most five remote native degree-five vertices."
+  },
+  "lean_proved": [
+    "Every vertex remote from the unique contracted core has an exact original neighbour bijection and the same simple degree.",
+    "An actual matched-wheel quotient of an original five/six sphere has remote minimum five and at most twelve remote fives.",
+    "The native four-fold simple graph equals the map of the source graph under its actual vertex labels.",
+    "The Euler fringe budget holds for actual native dart degrees even in the presence of parallel edges.",
+    "Core-containing native four-folds preserve remote native degree and the remote-five count.",
+    "Native degree-two fringe deletion preserves remote native degree and the remote-five count, and reconstructs every complete smaller four-colouring.",
+    "Each move preserves spherical triangular native geometry, loses exactly twelve or six actual darts, preserves the curvature supplier hypotheses, and supplies a further actual low-degree core neighbour."
+  ],
+  "scope_limits": [
+    "Core-containing legal-pair supply, degree-three moves and separating-region closure remain open.",
+    "Universal entry from twelve to at most five remote fives remains open.",
+    "The retained-dart wheel carrier may have digons: no native triangular realization of its simple quotient is inferred here.",
+    "Independently solved terminals, including the sharp six-remote-five case and all small original sources, remain open.",
+    "No full five/six colouring theorem or general planar coverage is claimed.",
+    "No additional configuration certificate or discharging rule is removed."
+  ],
+  "audit": {
+    "roots": 17,
+    "reachable_declarations": 9474,
+    "standard_axioms_only": true,
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "counterexample minimality",
+      "bulk repair data"
+    ],
+    "checks_required_native_geometry_preservation_descent_and_complete_witnesses": true
+  },
+  "fresh_leaf_modules": [
+    {
+      "module": "MettapediaFourColor.CoreRemoteQuotient",
+      "source_sha256": "c2403ed895f0de2e9a842a8aa85630aa853a1d4efceeb1b0e89b0a26bc86d049",
+      "exit_code": 0,
+      "frontend_wall_seconds": 2.932,
+      "olean_bytes": 154360,
+      "olean_sha256": "155231fb4005f51e1b447c243943073236a599b74f3151bc863430d459a4a887"
+    },
+    {
+      "module": "MettapediaFourColor.CoreWheelRemote",
+      "source_sha256": "816508bf582d178e4b5cf263b5095ab26517aa4ce4c14907611c4cf79dcb23d3",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.007,
+      "olean_bytes": 128512,
+      "olean_sha256": "8c893e71f5328aa2499cdd3365fb6d97464e12c332d436be26518aedd132afa3"
+    },
+    {
+      "module": "MettapediaFourColor.CoreFourFoldRemote",
+      "source_sha256": "9613750309df86900f3911d17ce3594cce90fa7bbaa26af6ed65d2cfb43065b3",
+      "exit_code": 0,
+      "frontend_wall_seconds": 2.996,
+      "olean_bytes": 157104,
+      "olean_sha256": "8b58668152c3ba8d2dd7b3a38c62c0d48a833ec605105063e40c7614e10c4447"
+    },
+    {
+      "module": "MettapediaFourColor.NativeCoreCurvature",
+      "source_sha256": "b3374cd6c0328fc1c82ae7a19d13ec8b60f66b89c67c83d9097ab7405de5bd02",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.376,
+      "olean_bytes": 281752,
+      "olean_sha256": "87efcf44a103cc3ef9fdd2b18c0777578195c93ad3377efe7b227e02ceb83950"
+    },
+    {
+      "module": "MettapediaFourColor.NativeCoreFourFold",
+      "source_sha256": "9753b3aec9aa11dd369989c383d8bb0ffa2061ada17b1fa5e9f5ae7f15253bff",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.607,
+      "olean_bytes": 472464,
+      "olean_sha256": "56927d1afec813488dddb21fd80b647526b06e3e71d5de73871a3a29a6bd23ca"
+    },
+    {
+      "module": "MettapediaFourColor.NativeCoreTwoStar",
+      "source_sha256": "e69142752ecdcb4a2414ac005b2ccdc671ac16570529eebaa653626319e4b5a4",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.768,
+      "olean_bytes": 607600,
+      "olean_sha256": "014c565e566164cabb1e35080cecaeea55b9bd0e12ebf9265c5a8c7518b32566"
+    },
+    {
+      "module": "MettapediaFourColor.NativeCorePreservationAudit",
+      "source_sha256": "8e10db0f921fb6bb5e19d3d7c864712b20595ec7d5ad699124d9a214857d2245",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.935,
+      "olean_bytes": 2832,
+      "olean_sha256": "b4dc9d589d65e4d65a21fc9e4e3d2d74bc76acd6d6d6d44467afebde9c0799cc"
+    }
+  ],
+  "fresh_frontend_seconds": 25.621,
+  "source_and_current_object_hashes_checked": true,
+  "native_code_generation": false,
+  "complete_proof_regression": {
+    "jobs": 11747,
+    "exit_code": 0,
+    "contains_cached_jobs": true
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
