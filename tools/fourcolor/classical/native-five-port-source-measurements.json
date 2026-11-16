@@ -1,0 +1,193 @@
+{
+  "date": "2026-11-16",
+  "status": "Original five/six spherical sources with a nontrivial cyclic five-cut are independently four-colourable by native complete-field composition.",
+  "exact_domain": "Finite connected simple spherical triangulations with all vertex degrees five or six, whose actual cubic facial dual has a cyclic exact-five cut with at least six original dual vertices on each shore.",
+  "lean_proved": [
+    "Two adjacent original old-port vertices can be moved across the cut without changing its size; the actual interior and exterior cycles survive.",
+    "Native shore size is five modulo ten, so old and inward ports on every nonterminal ten-cycle must alternate.",
+    "An alternating layer maps any five supported word types to at least eight; every relation entry has one joint complete field.",
+    "Arbitrary physical port reindexing acts injectively on the ten types and transports complete fields by one global palette change.",
+    "Every actual five-vertex terminal supplies a complete pentagonal incidence equivalence and at least five supported types.",
+    "Finite actual shore descent proves support at least five for every shore, and at least eight for every nonterminal shore, in every physical order.",
+    "Both original shores have a common type in the same actual cut-edge order; their complete fields glue on every original edge.",
+    "The resulting literal dual Tait colouring reconstructs a proper four-colouring of the original graph.",
+    "Every original unfilled induced five-cycle supplies this independently solved geometric branch.",
+    "Every original five/six sphere above72 is independently coloured or supplies the existing actual strict wheel reduction; the diamond-profile repair base is no longer needed by this alternative."
+  ],
+  "consumers": [
+    "NativeFivePortSourceColouring.colourable_of_cut",
+    "NativeFivePortSourceColouring.colourable_of_unfilled",
+    "NativeFiveSixColouringAlternative.alternative"
+  ],
+  "scope_limits": [
+    "No independent colouring of arbitrary wheel outputs is supplied. They need not remain five/six triangulations.",
+    "The at-most72 residual and higher-degree source coverage remain open.",
+    "No universal Goertzel Four Colour proof, additional classical certificate removal or rule removal is claimed."
+  ],
+  "finite_controls": {
+    "boundary_types": 10,
+    "generated_cycle_fields": 342,
+    "native_alternating_role_patterns": 2,
+    "stored_colour_word_table": false,
+    "support_encoding_bits": 10,
+    "new_configuration_certificates": 0
+  },
+  "audit": {
+    "module": "MettapediaFourColor.NativeFivePortSourceAudit",
+    "roots": 26,
+    "reachable_declarations": 26144,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "counterexample minimality",
+      "DiamondProfileData",
+      "WheelRepairData",
+      "ExceptionalRepairData",
+      "NativePentacapReduction"
+    ],
+    "checks_native_terminal_geometry_full_induction_reindexing_and_gluing": true
+  },
+  "fresh_leaf_modules": [
+    {
+      "module": "MettapediaFourColor.TwoPortCutMove",
+      "source_sha256": "0d33e079cfecab835b2eb63c7a298be3793ac31ae9c55ac6176ce1aa8ec967cb",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.299,
+      "olean_bytes": 446832,
+      "olean_sha256": "f33e656216126161f65985fb022832a552d1769223dc15d5a5079b4920edaf4f"
+    },
+    {
+      "module": "MettapediaFourColor.NativeAlternatingPorts",
+      "source_sha256": "18d841f8035471b1b644c082fe5d42446b9049f9041ee53743e5ed33261b3bb3",
+      "exit_code": 0,
+      "frontend_wall_seconds": 6.343,
+      "olean_bytes": 747936,
+      "olean_sha256": "68f05bdfeb4b6747bdf02d0507a831d12e0c8d3a7dbf649bd28e1734d21721eb"
+    },
+    {
+      "module": "MettapediaFourColor.FivePortLayerGrowth",
+      "source_sha256": "735de5d1406361c7dae77eea8c850982d21f27cfa9594f2d5c759b826b8f465b",
+      "exit_code": 0,
+      "frontend_wall_seconds": 18.098,
+      "olean_bytes": 30744,
+      "olean_sha256": "c64c51c8fe8517baf9b7334c0718df9be7991570c1ee2c90feafd557b1c18c45"
+    },
+    {
+      "module": "MettapediaFourColor.FivePortArbitraryOrder",
+      "source_sha256": "940030055a8c67d2a566bb45715504358fa03283549f3017bdeb9265698ecafd",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.125,
+      "olean_bytes": 160712,
+      "olean_sha256": "de97df5c370046f785ae306bea85258ebcbe65fb7b7c69de916481b572ce35fa"
+    },
+    {
+      "module": "MettapediaFourColor.FivePortGrowthConsumer",
+      "source_sha256": "96d456b5901bdab158b48d0111a6d3a92d48280493ac437313529926dc790bf6",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.052,
+      "olean_bytes": 101696,
+      "olean_sha256": "e031f94c10788f6e382aa7bfb67f4ef64e98c1f95df1da3eba1b6cb63ca19f8e"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFivePortGrowth",
+      "source_sha256": "1e449f5f5942445161f22270ae452e992690c7a9b4a081ea4f5d3f53869cb4f9",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.003,
+      "olean_bytes": 707880,
+      "olean_sha256": "d594d8505c559840709f7006f19feca836cd2aa3d6c0149bb5fc2e77321e8b15"
+    },
+    {
+      "module": "MettapediaFourColor.FiveCycleCapRealization",
+      "source_sha256": "0cb04e7deac2cdab6832d439496a2ee95125c9e0dac00e4cdd679d751ddffe32",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.363,
+      "olean_bytes": 537608,
+      "olean_sha256": "bb8e60ece737eb5d2151bddc88296ad5381527042195a4a131c461ad2f3e5079"
+    },
+    {
+      "module": "MettapediaFourColor.NativePentagonBoundary",
+      "source_sha256": "771e39d0a84f7d1aef15d58773699b8cd787b131a68507eabb1c38b5915fb38a",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.056,
+      "olean_bytes": 545392,
+      "olean_sha256": "7d2ef7c52c034d5ce038e1edc930a4bd91ec2713c1721f4782d940dadf540547"
+    },
+    {
+      "module": "MettapediaFourColor.FiveCycleCapGeometry",
+      "source_sha256": "0598e5b14f084b3ade739206d73528b74c658f6444e4869948e766d2a572778c",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.674,
+      "olean_bytes": 671736,
+      "olean_sha256": "b194725343282aff3540a31f953172172ea467e7f4beaa550787b7385ba4dde9"
+    },
+    {
+      "module": "MettapediaFourColor.NativePentagonSupport",
+      "source_sha256": "0be8a6a5a4c6047bde6b5d9c296f79ab2b5422aa6eb818b620122c5f882dff3f",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.771,
+      "olean_bytes": 322064,
+      "olean_sha256": "ee1bcfba1ddb172dc748c23a3ddcbf2e4fd5043222415f35a0b38fde2ae6d364"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFivePortShoreSupport",
+      "source_sha256": "f87e5fb38d709c75e08a20446518225a68b0dbf7b38eb9c176fc37df202395de",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.111,
+      "olean_bytes": 679944,
+      "olean_sha256": "76bc33ae05fe5bed27165d1afa1adec4e39ee7edcecef26b72c7e25f9c469292"
+    },
+    {
+      "module": "MettapediaFourColor.CompleteShoreGluing",
+      "source_sha256": "b095f48da976c1d370ed17c7995452c67f8f7f3db7a3d95fc059e015cbe92528",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.16,
+      "olean_bytes": 142928,
+      "olean_sha256": "a270a416742763bf71e61521659f950e1671b35c90211fffd1bb4fe9d079bf7f"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFivePortSourceColouring",
+      "source_sha256": "fa9f731e4d7b7e73608b33bb0146c6c962d5476088dbd744d99546d7058af798",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.504,
+      "olean_bytes": 715976,
+      "olean_sha256": "f713e4989e1d67a6f61f35b3868b043aaa451e0db8e01f4caa95d835d5622884"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFivePortSourceAudit",
+      "source_sha256": "fb76dd7ae87f5de4816aef43ac0629d7b743239cd33ff18ccdc490d28296d776",
+      "exit_code": 0,
+      "frontend_wall_seconds": 19.906,
+      "olean_bytes": 2744,
+      "olean_sha256": "391040ea90690ccd32bee0983b784d0adfabe4ed6735baecd84c432153c455dc"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFiveSixColouringAlternative",
+      "source_sha256": "aa42bba571e06d210234eabd4006fd623f55a858e8d6853476130d743f3ad296",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.142,
+      "olean_bytes": 32696,
+      "olean_sha256": "8b2034a32232834ad0500da18247c04aecd8a9571edd17addb3b6cad01763b5d"
+    }
+  ],
+  "fresh_frontend_seconds": 90.607,
+  "source_and_current_object_hashes_checked": true,
+  "native_code_generation": false,
+  "complete_proof_regression": {
+    "jobs": 11747,
+    "exit_code": 0,
+    "contains_cached_jobs": true
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "preceding_receipt": "tools/fourcolor/classical/native-five-port-consumer-measurements.json"
+}
