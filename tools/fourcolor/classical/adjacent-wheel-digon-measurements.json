@@ -1,0 +1,70 @@
+{
+  "date": "2026-11-16",
+  "status": "Actual consecutive wheel triangles supply both digons meeting a petal/free edge. The neighbouring digon survives suppression of the first.",
+  "lean_proved": [
+    "An actual all-six petal star places its free vertex between two actual hats; both hats share its contracted core label.",
+    "Both sides of the actual petal/free edge return after two facial steps in the retained-dart carrier.",
+    "The exact paired-deletion splice joins the two remaining facial darts into a nontrivial second digon.",
+    "A second paired deletion removes four original darts in total, and its projection excludes both the reverse of the original petal/free dart and the first facial successor."
+  ],
+  "scope_limits": [
+    "The second digon can be the degenerate single-edge component. Its terminal-colouring alternative must be consumed before a general second adjacency-preserving suppression is asserted.",
+    "Normalization retaining the two prescribed exclusions and the native degree-at-most-four consumer remain to be proved.",
+    "No new colouring, universal continuation theorem, source terminal classification or classical certificate removal is claimed."
+  ],
+  "attribution": "The surgery uses Gonthier permutation geometry through Emery's pinned Lean port; the actual source incidence is derived from the existing wheel recognizer.",
+  "audit": {
+    "roots": 9,
+    "reachable_declarations": 8943,
+    "standard_axioms_only": true,
+    "requires_both_actual_triangles_and_surviving_second_digon": true,
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "counterexample minimality",
+      "bulk repair data"
+    ]
+  },
+  "fresh_leaf_modules": [
+    {
+      "module": "MettapediaFourColor.AdjacentDigonSuppression",
+      "source_sha256": "da175e4de96ae2188eb3618ebecfe97d9252adebc6b27ef81f8e18cbcc77ba7d",
+      "exit_code": 0,
+      "frontend_wall_seconds": 2.322,
+      "olean_bytes": 430912,
+      "olean_sha256": "28baad8fc2c962de3fe1e418aa3b94b621049ccd227953430c25661ee58ed722"
+    },
+    {
+      "module": "MettapediaFourColor.CoreWheelAdjacentDigons",
+      "source_sha256": "21ef04c840cadfe73fca2380875720f19503994783261542b60342fb4bf5d632",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.82,
+      "olean_bytes": 574384,
+      "olean_sha256": "9d6845732d61d2f2551ff09843fe0257e857e2b9fef0807f7dc14191f19bff3c"
+    },
+    {
+      "module": "MettapediaFourColor.AdjacentWheelDigonAudit",
+      "source_sha256": "0be72de206b20d025c14760919cf73e918b06e2c6d6af6811c6d3f551ff46432",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.095,
+      "olean_bytes": 2600,
+      "olean_sha256": "00a6c35f0731d902d0cf071f14c4449ca134aebafb36a2b2079e8227cd4d2f7a"
+    }
+  ],
+  "fresh_frontend_seconds": 12.237,
+  "source_and_current_object_hashes_checked": true,
+  "fresh_leaf_warnings": 0,
+  "native_code_generation": false,
+  "complete_proof_regression": {
+    "jobs": 11747,
+    "exit_code": 0,
+    "contains_cached_jobs": true
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
