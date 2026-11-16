@@ -1,0 +1,99 @@
+{
+  "date": "2026-11-16",
+  "status": "A blocked core fold supplies a proper native triangle cut. Both smaller shores preserve the core curvature domain and reconstruct complete colourings. Euler supplies a legal core pair or such a cut in admitted minimum-four simple sources.",
+  "geometric_domain": "Finite connected simple spherical triangulations with minimum degree at least three, an actual four-valent source vertex and a chord between prescribed opposite neighbours. The Euler supplier additionally assumes minimum degree four, remote minimum degree five and at most five remote fives.",
+  "lean_proved": [
+    "Off an actual source cycle, face-side observations are constant around every source vertex.",
+    "The face-side shores share exactly the cycle vertices and have no edge between exclusive interiors.",
+    "An opposite chord at a four-valent source vertex supplies a native triangle cut separating the other two neighbours.",
+    "Both literal induced shores have spherical triangular rotations and strictly fewer original darts.",
+    "If every seam vertex other than the core is adjacent to it, remote vertices keep all original neighbours and degrees in either shore.",
+    "The source remote minimum and at-most-five remote-five budget pass to both smaller maps.",
+    "Any two complete four-colourings glue through one full palette permutation on the shared triangle.",
+    "Euler supplies either a legal prescribed core-containing pair or this actual smaller native cut in every admitted minimum-four simple source."
+  ],
+  "scope_limits": [
+    "The minimum-four supplier is for simple source maps. General native parallel-edge separation and wheel digon normalization remain open.",
+    "Degree-three fringe moves, universal original-source entry into the curvature domain, and independently solved terminals remain open.",
+    "The two saved large histories had no blocked sites in the bounded prefixes tested; this is not positive coverage evidence.",
+    "An explicit 23-vertex blocked control has remote minimum five and twelve remote fives. It tests the geometric separator, not the at-most-five Euler domain.",
+    "No full five/six colouring theorem, general planar coverage, or additional certificate removal is claimed."
+  ],
+  "audit": {
+    "roots": 12,
+    "reachable_declarations": 19880,
+    "standard_axioms_only": true,
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "counterexample minimality",
+      "bulk repair data"
+    ],
+    "checks_actual_face_partition_native_geometry_strict_darts_domain_inheritance_and_joint_witnesses": true
+  },
+  "fresh_leaf_modules": [
+    {
+      "module": "MettapediaFourColor.CycleFaceShores",
+      "source_sha256": "eca2535432ffb9c29412b52846565d6ca69e9ea216eb64f29de5bd0ea669a66a",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.059,
+      "olean_bytes": 318688,
+      "olean_sha256": "c0e227c1f3c663cba7174f50d279c3a5b61ef8dfee688bca4ee8918040b42cb7"
+    },
+    {
+      "module": "MettapediaFourColor.BlockedCoreTriangle",
+      "source_sha256": "17c66f30a5491af41bf86f2cc2b6a61f3f5d5fe8aa089c26efd76c0f36666a2a",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.538,
+      "olean_bytes": 478800,
+      "olean_sha256": "faf7ea037473df9fc3e569af731689a7066258a82b18862ead8d4088b79e3730"
+    },
+    {
+      "module": "MettapediaFourColor.CoreCliqueShore",
+      "source_sha256": "35b15ceee5ebcb548ed0c01335b86c70810d207052ee672ebfc47e41c9ba067d",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.466,
+      "olean_bytes": 423736,
+      "olean_sha256": "ffbafe158ac11fc50a3b0f760f8513024f81eeb1518a77a56071faa568a99d12"
+    },
+    {
+      "module": "MettapediaFourColor.CoreTriangleSplitReduction",
+      "source_sha256": "9cd41a09bd26c8a34ce29f9163d9526476ef80c68d9113e9dc44cca6868a05ea",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.118,
+      "olean_bytes": 474792,
+      "olean_sha256": "5740e40e675960028fd9a4516803c91bf83eda346c948f12368efb67fedb9325"
+    },
+    {
+      "module": "MettapediaFourColor.CoreFourValentSupply",
+      "source_sha256": "af0f2fc910866c7e4d62b5a70ac6c3ba448637f4d8886dbd2312a0f2af2babf8",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.572,
+      "olean_bytes": 234384,
+      "olean_sha256": "113fb56c04a424b3aa06b258890d1152e8973cd5ea45b2c3f02492990790def9"
+    },
+    {
+      "module": "MettapediaFourColor.CoreFoldOrCutAudit",
+      "source_sha256": "4eadd3fd2558f680af918a5a1ed08ba8be11f32557f0720f901562846d5b0c6e",
+      "exit_code": 0,
+      "frontend_wall_seconds": 6.658,
+      "olean_bytes": 2600,
+      "olean_sha256": "75581345f58a8c141e51186c657c3f3d9184a6463ab9e0f594b6b9940e38cac7"
+    }
+  ],
+  "fresh_frontend_seconds": 26.411,
+  "source_and_current_object_hashes_checked": true,
+  "native_code_generation": false,
+  "complete_proof_regression": {
+    "jobs": 11747,
+    "exit_code": 0,
+    "contains_cached_jobs": true
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
