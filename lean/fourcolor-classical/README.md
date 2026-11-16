@@ -144,6 +144,30 @@ geometric cylinder recognition and the full wheel-domain supplier remain
 open. Cyclic-five connectivity is an input to those steps, not a colouring
 or a complete coverage theorem.
 
+The [original short-cycle geometry](MettapediaFourColor/NativeFaceCorners.lean)
+now proves that every source triangle is facial. The
+[four-cycle theorem](MettapediaFourColor/NativeFourCycleChord.lean) proves
+that every source four-cycle has a chord. An actual source cycle supplies
+its exact dual edge cut; cyclic-five connectivity forces a one-face or
+two-adjacent-face shore at widths three and four respectively. These are
+geometric statements on the original sphere, independent of minimality.
+
+[OriginalWheelSupply](MettapediaFourColor/OriginalWheelSupply.lean) consumes
+both results. Its only additional wheel guard is explicit: every induced
+five-cycle has a common degree-five neighbour. Under that condition,
+Euler and packing supply a nonempty separated wheel batch above 72
+vertices, one smaller spherical carrier and compatible reconstruction
+from its complete colouring, with strict original-dart descent.
+The five-cycle condition is not proved universal; smaller outputs are
+not assumed to retain degrees five and six.
+The [audit](MettapediaFourColor/NativeShortCycleSupplyAudit.lean) checks
+21 roots and 24,874 declarations, excluding the complete theorem,
+classical configuration certificates, discharging and counterexample
+minimality. The [receipt](../../tools/fourcolor/classical/native-short-cycle-supply-measurements.json)
+records seven fresh leaf checks. Five-cycle classification, geometric
+cylinder recognition, the at-most-72-vertex residual and induction-domain
+closure remain open. No additional certificate removal is credited.
+
 [Native facial transport](MettapediaFourColor/FlatTransportDefect.lean) now
 proves that every two-dimensional translation orbit on a five/six sphere
 encounters a pentagon, with a transcript whose earlier sources are six-valent.

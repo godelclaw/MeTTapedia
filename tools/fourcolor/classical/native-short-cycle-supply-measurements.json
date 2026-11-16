@@ -1,0 +1,116 @@
+{
+  "date": "2026-11-16",
+  "status": "Original triangle/four-cycle geometry proved and consumed by strict wheel reduction with an explicit induced-five filling hypothesis.",
+  "mathematical_inputs": [
+    "A finite connected simple spherical triangulation with actual cyclic vertex rotations, triangular face orbits and Euler identity.",
+    "Every original vertex degree is five or six."
+  ],
+  "lean_proved": [
+    "Every actual source simple cycle supplies its exact native dual cut, preserving entire edge support and exact length.",
+    "Cyclic-five cubic geometry forces a singleton shore at width three and a two-adjacent-vertex shore at width four.",
+    "Every original source triangle is facial; every original source four-cycle has a chord.",
+    "With induced-five filling, the source supplies separated matched wheels with |V|-72 <= 16807*selected.card. Above 72 vertices this batch is nonempty.",
+    "The same geometric inputs supply one independently proved smaller spherical carrier, strict actual original-dart descent and compatible reconstruction from one complete smaller colouring."
+  ],
+  "scope_limits": [
+    "Induced-five filling remains explicit, not proved universal.",
+    "No nontrivial five-cut classification or cylinder recognition is proved.",
+    "The at-most-72-vertex residual is not solved; smaller outputs are not claimed to remain in the five/six induction domain.",
+    "No original configuration certificate is removed."
+  ],
+  "audit": {
+    "module": "MettapediaFourColor.NativeShortCycleSupplyAudit",
+    "roots": 21,
+    "reachable_declarations": 24874,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "required_consumer_dependencies": [
+      "FourColor.NativeFaceCorners.triangle_facial",
+      "FourColor.NativeFourCycleChord.four_cycle_chord",
+      "FourColor.JointWheelSupply.supplied",
+      "FourColor.JointWheelCarrierRepair.smaller_admissible",
+      "FourColor.JointWheelCarrierRepair.reconstruct"
+    ],
+    "excludes": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "discharging",
+      "counterexample-minimality hypotheses",
+      "L0 repair consumers"
+    ]
+  },
+  "fresh_leaf_modules": [
+    {
+      "module": "MettapediaFourColor.NativeSphericalCycleCut",
+      "source_sha256": "08e718c817a729f8105418f2c3f7864f6d41e59f1c616227ddefbf8f7cde2e63",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.431,
+      "olean_bytes": 714520,
+      "olean_sha256": "c3d0d079bb09633cf2fe342c205b558bed08525bb90295dc541ad1deec83601b"
+    },
+    {
+      "module": "MettapediaFourColor.CyclicSmallShore",
+      "source_sha256": "3297de957276f46a7476f881be6bd58ed6cb7601661b7e0f6389bc320cd0e908",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.228,
+      "olean_bytes": 256584,
+      "olean_sha256": "9ffe605c5d4dd39dc849efc75303378e27ba0b3e73a1a537f27a4c4c6d880759"
+    },
+    {
+      "module": "MettapediaFourColor.NativeTriangleFace",
+      "source_sha256": "731a156063c674063b5332daa96f0f24740b7f4425e0faa7ad5cb2bd34a0eb4d",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.153,
+      "olean_bytes": 241856,
+      "olean_sha256": "e35a06ea11a29762d53ebedd36e1c008beb07f7219d0756020fc527493bccd2b"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFaceCorners",
+      "source_sha256": "3f985c7f2b38be6929aef17f0c0ade8f3367b37acdc42b2ed5bb312eb394a683",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.806,
+      "olean_bytes": 360024,
+      "olean_sha256": "79a6246de61ff4415e62b6b228472da611ab7da7cbd1e1005f7755bb3713e057"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFourCycleChord",
+      "source_sha256": "cb15e7a6f23de7cc55413a83c94f8c5c06142523da827b486eb8a7c1f9d98832",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.159,
+      "olean_bytes": 617840,
+      "olean_sha256": "a7f7735f2ead9a2de0100384eb0ad99b7a3ea2842b5ee3dd8477d180a78117cb"
+    },
+    {
+      "module": "MettapediaFourColor.OriginalWheelSupply",
+      "source_sha256": "f36b11db6ca0b8b306585dd5846c467b50cc5217f06a8e15c95de051930efda6",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.549,
+      "olean_bytes": 291472,
+      "olean_sha256": "09ab36ba95980be4831be9565f2dec93dfebc9bbe4148974643ccf66ab37f834"
+    },
+    {
+      "module": "MettapediaFourColor.NativeShortCycleSupplyAudit",
+      "source_sha256": "fa384b71a5803886f8854e3048a2d9ecca850f96e89d8e83f0b2b1a656180dc2",
+      "exit_code": 0,
+      "frontend_wall_seconds": 13.268,
+      "olean_bytes": 2600,
+      "olean_sha256": "f1d17e328bc4a155e60b737a59fc71d0fb6c46f9ffd4ef1da9acf0c6434d224d"
+    }
+  ],
+  "fresh_frontend_seconds": 38.594,
+  "native_code_generation": false,
+  "complete_lane": {
+    "jobs": 11747,
+    "exit_code": 0,
+    "contains_cached_jobs": true
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
