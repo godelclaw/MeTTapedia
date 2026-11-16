@@ -152,6 +152,12 @@ full continuation. Its exact bill has one tilting term and no separate
 axial-compression term. The original-data transverse history price remains
 open; the analytic bridge does not establish arbitrary-data regularity.
 
+The [meridional renewal test](labs/README.md#generated-meridional-self-work-can-be-positive-before-normal-overflow)
+pays bounded-normal tilting and isolates meridional self-work from normal
+overflow. An actual whole-space Gaussian birth has a positive residual
+before overflow. This tests a free-payment shortcut, not the still-open
+original-data clock or the preferred viscosity-dependent cutoff.
+
 ## Whole-space continuation from a velocity L4 cap
 
 [`WholeSpaceL4Continuation`](MettapediaNS/WholeSpaceL4Continuation.lean)

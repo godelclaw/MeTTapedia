@@ -127084,3 +127084,108 @@ multipliers, full source, pressure and complete-prefix coefficients.
 The small full-NS tangent fixture closes its transverse balance to
 `1.3e-12`. That fixture is not an evolved history or continuum enclosure.
 No new NS trajectory, Lean declaration or arbitrary-data theorem is added.
+
+## Generated meridional self-work can be positive before normal overflow
+
+[`meridional_renewal.py`](meridional_renewal.py) tests the remaining
+transverse bill on an actual generated whole-space example. The first
+meridional motion can stretch its own vorticity positively before normal
+overflow appears. The local PDE transfer is analytic; the checker verifies
+continuous Gaussian/Leray identities, not a new Lean theorem or simulation.
+
+First, one more part of the bill is paid on **every** actual prefix, on
+both domains. The same divergence/curl compatibility gives the sharp
+Fourier multiplier bounds
+
+```text
+||partial_3 bh_h||2<=||v_h||2,
+||partial_3 bh_3||2<=||v_h||2/2.
+```
+
+These are global `L2` bounds, not pointwise physical inequalities. With
+`n=clip(eta3,[-2M0,2M0])`, `q=eta3-n`, and clipping before `P`, split
+`v3=Pn+Pq`. Since `||Pn||infinity<=4M0`, bounded-normal tilting has
+
+```text
+Tlow=integral a_h(Pn)r.dH,
+|Tlow|<=4a_delta M0 Zeta,
+Jtilt=4a_delta M0[2E0/nu-integral_0^t Zeta]>=0.
+```
+
+Its initial fee is `8a_delta M0 E0/nu`, charged on the same original
+spent clock. At the original choice `delta=M1>0`, its coefficient is at
+most `12sqrt(M1)`. This does not create a new critical power gain.
+The exact residual has two channels:
+
+```text
+M=-integral a_h r.Hdiv(eH)r,
+Q=integral a_h[r.Hcurl(Pq)r+(Pq)r.dH],
+[Aperp+Jknown+Jtilt]'+(3nu/4)Dperp<=M+Q.
+```
+
+An original bound for `integral[M+Q-(nu/2)Dperp]` remains open. It would
+feed the same transverse continuation argument with the explicit tilting
+fee added. Neither channel may be discarded without another estimate.
+
+The actual example starts from the smooth finite-energy swirl
+
+```text
+u0=(-y exp(-s),x exp(-s),0), s=x^2+y^2+z^2,
+E0=pi^(3/2)/(4sqrt(2)), M0=2.
+```
+
+Its complete first nonlinear source is
+`V=Leray[(x,y,0)exp(-2s)]`; the canonical pressure satisfies its full
+Poisson equation. At the fixed original observation `sigma=3/8`,
+
+```text
+Xi_H=curl(PV)=4z(y,-x,0)[exp(-2s)-exp(-s/2)/128].
+```
+
+Thus the first generated high curl has zero normal component. The exact
+physical meridional cubic and full transverse diffusion coefficients are
+
+```text
+I_H=pi^(3/2)[13sqrt(6)/24576-sqrt(2)/6075+19sqrt(3)/3225600]
+   =0.00597548404264...>0,
+D_H=pi^(3/2)[3591/4096-28sqrt(10)/3125], 0<D_H<pi^(3/2).
+```
+
+All six signed Gaussian interactions are retained. Continuous Fourier
+projection and an independent real-space heat-pressure calculation agree:
+for `V_a=Leray[(x,y,0)exp(-a s)]`,
+
+```text
+integral z^2 exp(-c s)(x V_a1+y V_a2)
+ =pi^(3/2)(7c-8a)/[70c(a+c)^(7/2)].
+```
+
+These are physical `R3` integrals, with no extra periodic-volume factor.
+The pressure, Gaussian heat equation, gradient moments and rational
+radical sign bounds are checked explicitly.
+
+Uniform local NS estimates give an original small interval on which
+`q=0` everywhere, while
+`M(t)=a_delta I_H t^3+O(t^4)` and
+`Dperp(t)=a_delta D_H t^2+O(t^3)`. Set
+`c0=4241/4147200`, so `I_H>pi^(3/2)c0`. For an original sufficiently
+small `S` and positive `nu=3c0 S/16`, the **complete** prefix satisfies
+
+```text
+integral_0^S[M+Q-(nu/2)Dperp]
+ >=a_delta pi^(3/2)c0 S^4/16>0, while Q=0.
+```
+
+All early diffusion is included. This refutes a universal nonpositive
+residual, or its payment solely by overflow work that vanishes when
+`q=0`. It does not refute any finite original-data allowance, unused
+credit in the combined bank, the proposed clock, or regularity.
+The test uses `sigma=3/8`; it does not test `sigma=nu/M1` or show that
+this prepared finite burst is unpaid at the preferred original scale.
+No indefinitely renewed growth or singularity is constructed.
+
+The next reserve must retain meridional self-work together with normal
+overflow, or prove payment from other original credit. Standard unsigned
+estimates introduce a quartic time coefficient where energy supplies a
+quadratic clock; they do not establish the missing signed history gain.
+The arbitrary-data bound and full regularity goal remain open.
