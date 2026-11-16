@@ -1,0 +1,81 @@
+{
+  "date": "2026-11-16",
+  "status": "One original wheel digon is geometrically supplied and suppressed in the literal retained-dart carrier, with complete reconstruction. Iterated normalization is not yet proved.",
+  "lean_proved": [
+    "Two Walkup transforms delete precisely one original paired edge, preserve planarity and restrict each old vertex orbit faithfully.",
+    "A digon supplies a surviving parallel representative for each removed edge orientation. Every original quotient label and adjacency is retained.",
+    "An actual triangular source face with one collapsed edge supplies both retained digon darts and their exact cyclic order.",
+    "The petal/free/hat corner of every admitted all-six wheel supplies these guards from actual source geometry.",
+    "The native wheel digon consumer is planar and plain, removes exactly two actual darts and retains every simple quotient adjacency.",
+    "Every complete colouring of the literal new carrier yields one complete quotient colouring and reconstructs the complete original source, retaining all surviving dart observations and every non-petal value."
+  ],
+  "scope_limits": [
+    "One paired-edge deletion is proved. No universal iteration preserving the two/three-face domain or final native triangularity is claimed.",
+    "Planarity and complete witness reconstruction do not independently supply a colouring of an arbitrary smaller map.",
+    "Degree-three continuation, all original small-source terminals and higher-degree coverage remain open.",
+    "No complete Four Colour theorem, classical certificate, discharging or counterexample-minimality premise enters the constructive roots.",
+    "No additional classical certificate or rule is removed."
+  ],
+  "attribution": "Gonthier Walkup permutation geometry, reused through Emery's pinned Lean port; no complete colouring theorem is used.",
+  "audit": {
+    "roots": 12,
+    "reachable_declarations": 21632,
+    "standard_axioms_only": true,
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "counterexample minimality",
+      "bulk repair data"
+    ],
+    "requires_supplied_actual_triangle_paired_deletion_planarity_exact_dart_descent_unchanged_adjacency_and_complete_witness_transport": true
+  },
+  "fresh_leaf_modules": [
+    {
+      "module": "MettapediaFourColor.PairedDartDeletion",
+      "source_sha256": "659b93db0c48d55e261fddb8e044a92411bfa9339a43ccc539caae45c1a0f01b",
+      "exit_code": 0,
+      "frontend_wall_seconds": 2.004,
+      "olean_bytes": 221752,
+      "olean_sha256": "064c2009ad1067da659efcb3cd2b7d7df37b483e9652aa175099ab5b22259109"
+    },
+    {
+      "module": "MettapediaFourColor.QuotientDigonDeletion",
+      "source_sha256": "4173ed2faf1775dbe88efa71062e642ebf4361f6b47a5f586b9fa9ed4f1fbb8c",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.408,
+      "olean_bytes": 454648,
+      "olean_sha256": "db83681c43fb2a3a01f979b44b4731b72ae59868d61e1e469fa0ae60f8a8e4d0"
+    },
+    {
+      "module": "MettapediaFourColor.CoreWheelNativeDigon",
+      "source_sha256": "8ad83d93c6e50eb7d5bb84f231c3855f92fe19ba94f714f2a8b259cc60e4ecdb",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.846,
+      "olean_bytes": 485328,
+      "olean_sha256": "414b4efdb5308c6888ab559b168420d0664fbc9437778c7327ced0db03e2f12a"
+    },
+    {
+      "module": "MettapediaFourColor.CoreWheelNativeDigonAudit",
+      "source_sha256": "d177c5348bc1aa051e8a95d43e2d15ea38f8b7d840a79c2a1fcf835df5d06f0d",
+      "exit_code": 0,
+      "frontend_wall_seconds": 6.808,
+      "olean_bytes": 2600,
+      "olean_sha256": "0a02d6f57ba476966237835ed7124d2235c9e2f4f7dea462058554b0ab17986b"
+    }
+  ],
+  "fresh_frontend_seconds": 17.066,
+  "source_and_current_object_hashes_checked": true,
+  "native_code_generation": false,
+  "complete_proof_regression": {
+    "jobs": 11747,
+    "exit_code": 0,
+    "contains_cached_jobs": true
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
