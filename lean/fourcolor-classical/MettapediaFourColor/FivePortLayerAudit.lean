@@ -1,5 +1,6 @@
 import MettapediaFourColor.FivePortPentagonSupport
 import MettapediaFourColor.NativeFivePortRoles
+import MettapediaFourColor.NativeFivePortColouringStep
 import Lean.Util.CollectAxioms
 
 open Lean Elab Command
@@ -25,7 +26,19 @@ run_cmd do
     ``FourColor.NativeTenCycleRecognition.embedding,
     ``FourColor.NativeFivePortRoles.roles_card,
     ``FourColor.NativeFivePortRoles.five,
-    ``FourColor.NativeFivePortRoles.bit_iff]
+    ``FourColor.NativeFivePortRoles.bit_iff,
+    ``FourColor.FivePortPositions.covers,
+    ``FourColor.NativeFivePortInterfaces.outer_bijective,
+    ``FourColor.NativeFivePortInterfaces.inner_bijective,
+    ``FourColor.NativeTenCycleDarts.cycle,
+    ``FourColor.NativeTenCycleDarts.native_covers,
+    ``FourColor.NativeFivePortDarts.outward,
+    ``FourColor.NativeFivePortDarts.inward,
+    ``FourColor.FivePortOpenLayer.proper,
+    ``FourColor.NativeFivePortSlab.slab,
+    ``FourColor.NativeFivePortSlab.recovered_side,
+    ``FourColor.FivePortSideSupport.preserves,
+    ``FourColor.NativeFivePortColouringStep.step]
   let forbidden := [`sorryAx, `Lean.ofReduceBool, `FourColor.Bulk,
     `FourColor.Present, `FourColor.Configurations,
     `FourColor.theConfig, `FourColor.theRedpart, `FourColor.Discharge,
@@ -77,10 +90,22 @@ run_cmd do
         ``FourColor.ExactFivePeeling.port_unique] do
         unless seen.contains required do
           throwError m!"Missing actual native five-role dependency: {required}"
+    if root == ``FourColor.NativeFivePortColouringStep.step then
+      for required in [``FourColor.NativeFivePortSlab.slab,
+        ``FourColor.NativeFivePortSlab.recovered_side,
+        ``FourColor.NativeFivePortInterfaces.inner_bijective,
+        ``FourColor.NativeFivePortInterfaces.outer_bijective,
+        ``FourColor.NativeTenCycleDarts.native_covers,
+        ``FourColor.FivePortSideSupport.preserves,
+        ``FourColor.FivePortOpenLayer.proper,
+        ``FourColor.FivePortLayerTransport.uniform,
+        ``Mettapedia.GraphTheory.FourColor.TubeSlab.SlabOf.mem_sideSupport_inner'_of] do
+        unless seen.contains required do
+          throwError m!"Missing actual source-field dependency: {required}"
     for axiomName in (← liftCoreM <| collectAxioms root) do
       unless allowed.contains axiomName do
         throwError m!"Unexpected axiom in {root}: {axiomName}"
     logInfo m!"Audited {root}"
   logInfo m!"Joint five-port layers: {roots.length} roots; {all.toList.length} declarations. \
-    Standard axioms only. All port placements preserve complete-field support; \
-    native shore recognition remains a separate obligation."
+    Standard axioms only. Actual native layers preserve complete-field support. \
+    Terminal supply and compatibility along the complete chain remain separate obligations."

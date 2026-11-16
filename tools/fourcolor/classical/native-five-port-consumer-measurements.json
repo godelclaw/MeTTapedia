@@ -1,0 +1,125 @@
+{
+  "date": "2026-11-16",
+  "status": "Actual native peeling layers preserve the joint support invariant of complete original-shore fields.",
+  "lean_proved": [
+    "Both five-port orders enumerate literal original cut darts, including the exact inward mates.",
+    "The induced native ten-cycle supplies every original row dart and an actual physical slab.",
+    "Adjoining that slab to the strict inner shore recovers exactly the original old shore.",
+    "Every supported input and output boundary word is realized by one complete field, retaining all shared seam colours.",
+    "NativeFivePortColouringStep.step transports the joint invariant from the actual inner shore to the actual old shore."
+  ],
+  "scope_limits": [
+    "The inner-shore invariant remains an induction hypothesis in the native one-step theorem.",
+    "Actual pentagonal terminal supply, compatibility across successive port orders and complete original-source gluing remain open.",
+    "No closed induction for wheel outputs, at-most-72 terminal solution or higher-degree coverage follows.",
+    "No additional configuration certificate or rule is removed."
+  ],
+  "audit": {
+    "module": "MettapediaFourColor.FivePortLayerAudit",
+    "roots": 32,
+    "reachable_declarations": 24223,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "bulk repair data",
+      "discharging",
+      "counterexample minimality"
+    ],
+    "checks_actual_native_darts_slab_identity_and_complete_field_consumer": true
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "fresh_leaf_modules": [
+    {
+      "module": "MettapediaFourColor.FivePortPositions",
+      "source_sha256": "fb6e0ff6a9ffe708bfd61e7b9efb02b20401771e978ab3684579d8cb7f73ff5f",
+      "exit_code": 0,
+      "frontend_wall_seconds": 2.968,
+      "olean_bytes": 69128,
+      "olean_sha256": "2e3d2565898dc6a10c9d59e7b44f9db9c62c75da7e2ee398c218af806bac6b91"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFivePortInterfaces",
+      "source_sha256": "cc69d9dee1cbb022c10eb0c2a4781d4cf42083246eaee12f25d2f49973326a94",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.518,
+      "olean_bytes": 890264,
+      "olean_sha256": "7725b9f9f5c7874305c62396588adb9f049a94621d012a89cba9bbceb801b4b7"
+    },
+    {
+      "module": "MettapediaFourColor.NativeTenCycleDarts",
+      "source_sha256": "60ce4df0d8626b4f54be23daabcfed78afc1653e609ab46d6c42483d532c7412",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.429,
+      "olean_bytes": 676224,
+      "olean_sha256": "de2e639483308039e530086712db91ba533bebabcbe635be8e2f37e9c229cca3"
+    },
+    {
+      "module": "MettapediaFourColor.FivePortOpenLayer",
+      "source_sha256": "a1b9c5d419f14cc90b3f5070baa0e279ec5995be4cef9849feac0a557e3c2879",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.014,
+      "olean_bytes": 78800,
+      "olean_sha256": "8399fdf955275b12c3df952423167cc74b0acfdb5b13ae7423aaed3d21876042"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFivePortDarts",
+      "source_sha256": "330d564aaab89b7c0ad4d90007aa90cbfc8b7e79cbdccf8707db78000b714b19",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.268,
+      "olean_bytes": 512560,
+      "olean_sha256": "85005030083c84bb9450c6340fac6fce611da4b9e264bbdca35df829b3b77643"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFivePortSlab",
+      "source_sha256": "491c0e882016ca3e9bd501d1adecc4ca16077c5ee4db746852512da65e2fd470",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.025,
+      "olean_bytes": 764192,
+      "olean_sha256": "14d44299517414daf673e4cecf302d0fea8323773d319a531dc50ab20c608aec"
+    },
+    {
+      "module": "MettapediaFourColor.FivePortSideSupport",
+      "source_sha256": "e5b7f8601e878f0f25755606b3d651382fc085c011b46e06655335ffb8ecc3ef",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.108,
+      "olean_bytes": 187936,
+      "olean_sha256": "623320fbece7a954731c5b65246a95c52c2f346e1c4cd439ad435913721f6d54"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFivePortColouringStep",
+      "source_sha256": "29c75b2e0f50abd09808f947d3bf40fbc279f56a2d5fff9699682398814e88ba",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.122,
+      "olean_bytes": 728800,
+      "olean_sha256": "172c5c53a165dc1ae606decff954d260789ea3dffaa75afee42fece0a3aad10b"
+    },
+    {
+      "module": "MettapediaFourColor.FivePortLayerAudit",
+      "source_sha256": "d8dc57b895336276dfa9564f50d7a731ac9f6b15991dc6340c3354aed17a1825",
+      "exit_code": 0,
+      "frontend_wall_seconds": 17.918,
+      "olean_bytes": 2848,
+      "olean_sha256": "eb473d5ad57d174cd8dfa35a3072e5ee527eea5d36eb661a1740b0620b2ca6b6"
+    }
+  ],
+  "fresh_frontend_seconds": 51.37,
+  "source_and_current_object_hashes_checked": true,
+  "native_code_generation": false,
+  "previous_receipt": "tools/fourcolor/classical/five-port-layer-measurements.json",
+  "complete_proof_regression": {
+    "jobs": 11747,
+    "exit_code": 0,
+    "contains_cached_jobs": true,
+    "time_utc": "2026-11-16T19:34:10+00:00"
+  }
+}
