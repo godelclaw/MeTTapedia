@@ -127389,3 +127389,189 @@ normalized geometric norm. A finite original-data allowance, a better
 signed correction, the actual `M+Q` history budget and regularity remain
 open. The next payment must retain the pressure/source cancellation and
 the actual dual observation of the normal-clip measure.
+
+## Large instantaneous directed strain can have a small actual history
+
+`pointwise_depletion_obstruction.py` checks exact ingredients of an
+analytic obstruction to the following stronger sufficient helper:
+
+```text
+alpha_+(t,x) <= C_D [M1+sqrt(M1 |omega(t,x)|)],
+M1=||grad u0||op,infinity,
+alpha=omega.(grad u)omega/|omega|^2.
+```
+
+Set `alpha=0` at zero vorticity. The proposed constant is uniform over
+initial data. This is an instantaneous full-fluid estimate, not the open
+signed transverse `M+Q` history allowance. Its failure must not be
+reported as a failure of that allowance.
+
+The helper would have a concrete continuation consumer. If it held,
+`Z=||omega||2^2` and `D=||grad omega||2^2` would satisfy
+
+```text
+Z' <= 2 C_D M1 Z + C' C_D^(8/5) M1^(4/5) nu^(-3/5) Z^(7/5) - nu D.
+```
+
+Here Sobolev interpolation gives
+`integral |omega|^(5/2)<=C' Z^(7/8)D^(3/8)`, on `R3` and on the fixed
+periodic domain, where curl has mean zero. Young's inequality absorbs one
+viscous gradient term. Dividing by `Z`, or using a regularized logarithm,
+and applying the original energy inequality to `integral Z` gives a
+finite original-data enstrophy cap before every solution prefix. This is
+the input of the existing
+`WholeSpaceViscousFlow.hasNSEvolution_of_orderOne_bound` and
+`FourierTameContinuation.exists_tameSolutionOn_of_orderOne_at`, after the
+established volume/Fourier conversions. No new endpoint continuation
+criterion is assumed. The same helper would also pay the full critical
+entropy production: for `delta=M1`, its radial weight is
+`a=3/[2(delta^2+|omega|^2)^(1/4)]`, and
+
+```text
+a alpha_+ |omega|^2 <= 3 C_D sqrt(M1) |omega|^2.
+```
+
+The test therefore attacks a definite useful implication.
+
+### Published Euler input and physical alignment
+
+Elgindi and Masmoudi prove smooth-data `C1` norm inflation for 2D Euler
+at arbitrarily short times; their Remark 7.4 includes the torus. The input
+here is their smooth Theorem 7.1, not the rough-data infinite-norm theorem.
+See [the primary paper, Theorem 7.1 and Remark 7.4](https://arxiv.org/pdf/1405.2478),
+published in *Archive for Rational Mechanics and Analysis* 235 (2020),
+1979–2025. The construction below is an analytic deduction using that
+published result, not a novelty claim about Euler norm inflation.
+
+Work on the `2pi` torus. For each sufficiently large `M>=4`, select a smooth
+mean-zero 2D Euler parent `v` with initial gradient at most
+`epsilon<=1/(100M)` that reaches gradient operator norm `M` before
+`min(H,M^(-3))`. Removing the mean by a Galilean transformation preserves
+the gradient. The inflated norm really gives a large gradient: the
+mean-zero periodic velocity is bounded by its bounded scalar vorticity,
+using the integrable Biot–Savart kernel. Stop at the first crossing
+`tau`. The gradient stays at most `M` until `tau`, so its material flow
+`Phi_t` and inverse have derivative norm at most `exp(M tau)`. Meanwhile
+its scalar vorticity remains at most `2epsilon`.
+
+At a point attaining that gradient, the positive eigenvalue of the
+horizontal strain is at least `M-epsilon`. Choose a smooth periodic scalar
+`theta_f` whose gradient there makes
+`(partial2 theta_f,-partial1 theta_f)` its unit positive eigenvector,
+with `||grad theta_f||infinity<=1`. A sum of two translated sine functions
+suffices. Set the original third velocity component to
+
+```text
+theta0=theta_f composed with Phi_tau.
+```
+
+This is an original smooth datum constructed from the known smooth Euler
+parent. It is not an assumed bound on an unknown future NS solution.
+The passive Euler evolution has `theta(tau)=theta_f`, initial gradient
+below `exp(1/M^2)` and prefix gradient below `exp(2/M^2)`.
+
+For the full physical velocity `U=(v1,v2,theta)`, independent of `x3`,
+write its gradient and curl as
+
+```text
+grad U = [[a,b,0],[c,-a,0],[p,q,0]],
+omega=(q,-p,c-b)=(r,zeta).
+omega.(grad U)omega = r.S_h r.
+```
+
+The last identity retains all three velocity components. The vertical
+term cancels because `(p,q).(q,-p)=0`. At the selected point it gives
+`alpha_E>=M/2`, while original `M1<2` and the full prefix has
+`|omega_E|<2`. This is physical directional stretching, rather than
+merely a large velocity-gradient norm.
+
+### Transfer to actual positive-viscosity NS
+
+For each fixed constructed smooth datum, solve the 2D viscous parent and
+its passive advective-diffusive third velocity with the same positive
+viscosity. Their combination is exactly an unforced 3D NS solution; its
+pressure is the parent pressure. These flows are globally smooth.
+For this fixed smooth Euler prefix, the viscous solution converges in
+`C1` as viscosity tends to zero. One direct proof uses the projected
+parent difference equation
+
+```text
+d_t+P(v_nu.grad d+d.grad v_E)=nu Delta d+nu Delta v_E
+```
+
+and its passive-scalar difference equation. Smooth Sobolev product
+estimates, a bootstrap and Gronwall give convergence on this fixed
+interval. Its constants may depend on the full selected datum and `M`;
+no uniform inviscid limit over the family is asserted.
+
+Choose a sufficiently small positive `nu_M` so the actual viscous flow
+has `alpha_nu(tau,x*)>=M/4` and prefix vorticity at most `3`. Original
+`M1` stays below `2`. Thus
+
+```text
+alpha_nu/[M1+sqrt(M1 |omega_nu|)] > M/20,
+integral_0^tau ||omega_nu||infinity dt <= 3/M^3.
+```
+
+The first ratio is unbounded while the second quantity tends to zero.
+The obstruction also holds at every prescribed viscosity `nu*>0`:
+choose `nu_M<=nu*`, set `A=nu*/nu_M`, and use
+
+```text
+U_*(x,t)=A U_nuM(x,A t), p_*(x,t)=A^2 p_nuM(x,A t).
+```
+
+The viscosity becomes `A nu_M=nu*` on the same torus. The ratio and the
+vorticity time integral are unchanged; the selected time is `tau/A<=H`.
+All original smooth norms remain finite, but they are not uniformly
+bounded after this rescaling.
+
+This refutes the stated uniform instantaneous helper, even at fixed
+positive viscosity and horizon. It does **not** refute a reserve depending
+on the full datum, an above-full-datum threshold, or the signed actual
+history allowance. It constructs no singularity and no mutually
+amplifying 3D parent family. The terminal alignment is prepared in the
+original data; its fine derivatives and phases can be expensive. There
+is no finite-energy `R3` lift of this periodic example claimed here.
+
+The precise lesson is that an instantaneous rate may greatly overprice
+a short, harmless burst. The remaining pressure/geometry payment must
+retain actual time and source correlations. Exact algebra, pullback
+identities, scalar exponents and fixed-viscosity scaling are checked by
+
+```bash
+python3 labs/pointwise_depletion_obstruction.py
+```
+
+The published theorem, flow construction and viscous transfer remain
+analytic arguments, not new Lean certificates or numerical PDE
+constructions. The checker explicitly identifies these analytic inputs.
+
+### Completed original 384-grid history
+
+The original run of `critical_complete_history.py` reached its prescribed
+`t=1.5` after 930 steps without changing its initial data, `delta=10`,
+`nu=0.001`, step cap or resolution. Its completed full-critical figures are
+
+```text
+self work                            305.6312963782491
+integrated critical diffusion        446329.9318937638
+signed half-diffusion excess          82.4663304313672
+source clock                         10349.26867415973
+excess / lower original strain clock 0.003984162216083483
+full entropy balance residual        -2.4606055718228576e-7
+kinetic balance residual             -3.391420477782958e-11
+```
+
+The source-clock coefficient is an observation, not a proved universal
+price. The terminal high-palinstrophy fraction is `0.00229418`, below
+the original `0.005` warning threshold; this is a resolution diagnostic,
+not a continuum error bound. Evaluating the same final Galerkin field
+on a doubled quadrature grid changes its instantaneous excess from
+`412.07462254` to `411.98897684`. This is not a finer NS evolution.
+
+The optional `--history completed.json` checker verifies the completed
+record's balances and ratios without evolving it. This numerical record
+concerns the full critical entropy; it is not a new measurement of the
+transverse `M+Q` budget or the quartic joint-strain diagnostic. No
+arbitrary-data allowance, continuum enclosure or global theorem follows.

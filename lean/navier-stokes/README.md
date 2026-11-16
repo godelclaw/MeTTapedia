@@ -170,6 +170,15 @@ An original account pays its normal-threshold source measure. Exact
 unforced birth coefficients reject automatic damping of a proposed
 geometric norm; the signed critical history payment remains open.
 
+The [instantaneous depletion test](labs/README.md#large-instantaneous-directed-strain-can-have-a-small-actual-history)
+uses published smooth Euler norm inflation and an analytic viscous transfer
+to rule out a uniform pointwise directional-strain helper in actual
+unforced periodic flows. Their vorticity time integral can stay small:
+a large instantaneous rate does not establish an unaffordable history.
+The original-data signed payment remains open. The same record archives
+the completed original 384-grid full-critical history, with numerical
+balances and frozen-field quadrature distinguished from PDE certification.
+
 ## Whole-space continuation from a velocity L4 cap
 
 [`WholeSpaceL4Continuation`](MettapediaNS/WholeSpaceL4Continuation.lean)
