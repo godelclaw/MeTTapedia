@@ -211,10 +211,27 @@ smaller cyclic cuts. The [receipt](../../tools/fourcolor/classical/native-five-b
 records four fresh leaves and actual induced-rotation replays on four
 fixed sources. Run
 `python3 tools/fourcolor/classical/check_native_five_boundaries.py`.
-Both unfilled examples have boundary lengths ten and ten. The universal
-length-ten conclusion, hexagonal-ring attachments and cylinder recognition
-remain open; the example observations do not supply those theorems.
-No further original certificate removal is credited.
+Both unfilled examples have boundary lengths ten and ten. The generic
+[length theorem](MettapediaFourColor/NativeFiveCutLength.lean) now derives
+this equality from every unfilled original five-cycle. Its actual shore
+patch has five degree-two ports; Euler and inner face length at least five
+force a nonempty cyclic strict interior. Cyclic-five connectivity then
+forces each outer boundary to have length at least ten. The joint budget
+makes both lengths exactly ten.
+
+The [hexagonal-face theorem](MettapediaFourColor/NativeFiveCutHexagons.lean)
+then shows that all five actual transition faces are hexagonal. A pentagon
+would lower the joint budget below twenty. This reconstructs the local
+boundary conclusion of Kutnar–Marušič,
+[Lemma 2.3](https://arxiv.org/html/math/0702511v1#S2), retaining the actual
+source cut and complete native shore circuits.
+The [audit](MettapediaFourColor/NativeFiveCutHexagonsAudit.lean) excludes
+counterexample minimality, the complete theorem and classical certificates.
+The [receipt](../../tools/fourcolor/classical/native-five-hexagons-measurements.json)
+separates fresh Lean checks from four fixed native program controls. Run
+`python3 tools/fourcolor/classical/check_five_shore_density.py`.
+Ordered ring attachments, finite peeling and cylinder recognition remain
+open. No further original certificate removal is credited.
 
 [Native facial transport](MettapediaFourColor/FlatTransportDefect.lean) now
 proves that every two-dimensional translation orbit on a five/six sphere

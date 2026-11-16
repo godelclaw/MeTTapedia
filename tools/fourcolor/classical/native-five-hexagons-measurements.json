@@ -1,0 +1,214 @@
+{
+  "date": "2026-11-16",
+  "status": "Every unfilled original induced five-cycle supplies two actual shore boundaries of length ten and five actual hexagonal transition faces.",
+  "mathematical_inputs": [
+    "Original finite connected simple spherical triangulation, all degrees five or six.",
+    "An induced original five-cycle without a common degree-five neighbour."
+  ],
+  "lean_proved": [
+    "Actual induced shore patches inherit all inner pentagonal/hexagonal faces and exactly five degree-two ports.",
+    "Euler and boundary incidence force the nonempty strict interior to have at least as many edges as vertices; the strict forest bound supplies an actual cycle.",
+    "Cyclic-five connectivity makes the actual inward boundary at least five; the outer-boundary budget forces each shore circuit to have length at least ten.",
+    "The joint budget at most twenty forces both actual lengths to equal ten.",
+    "Facial budget saturation forces all five actual transition faces to have length six, retaining the literal original cut correspondence."
+  ],
+  "attribution": {
+    "local_boundary_result": "Kutnar-Marusic, Lemma 2.3, reconstructed on the original native source geometry.",
+    "source": "https://arxiv.org/html/math/0702511v1#S2"
+  },
+  "scope_limits": [
+    "Ordered ring attachments and finite peeling are not proved.",
+    "Native cylinder recognition, universal chart/contact supply and terminal coverage remain open.",
+    "No source colouring or induction-domain closure is assumed or obtained.",
+    "The at-most-72 residual and higher-degree coverage remain open.",
+    "No additional configuration dependency is removed."
+  ],
+  "audit": {
+    "module": "MettapediaFourColor.NativeFiveCutHexagonsAudit",
+    "roots": 13,
+    "reachable_declarations": 23336,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "counterexample minimality",
+      "older minimality-based induced-five filling"
+    ],
+    "actual_patch_density_inward_cut_and_budget_required": true
+  },
+  "fresh_leaf_modules": [
+    {
+      "module": "MettapediaFourColor.FivePortInteriorDensity",
+      "source_sha256": "eb63a3ce0d7f076e8c6dd3e43e3ed7c5d072548b4f0d593540a345d40e7479bc",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.538,
+      "olean_bytes": 308120,
+      "olean_sha256": "d2996d9c45c1ee57a43c1aee7f58ba9353bb720976c126cf9bf268ffdf0e1536"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFiveShorePatch",
+      "source_sha256": "616a740ed8fb3f5f5d1100750686cc94477e10e9d831d364b84487e73f080b60",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.264,
+      "olean_bytes": 681184,
+      "olean_sha256": "aaed6ab7b2e2f6e7d2df753841218733ed80ddc4650ea2731167d01938a5b16e"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFiveCutLength",
+      "source_sha256": "0e58b79c5c0c6c5da5e9e488a84c6a2c168166093b6ffc9ee7977ceb23e6000a",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.496,
+      "olean_bytes": 862544,
+      "olean_sha256": "a914a884ce342f4a52a7622a92d1994361eddc2c8eb5f80078d1c9aea268129f"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFiveCutHexagons",
+      "source_sha256": "217b95917bab6f17e58556385d93f2f43102f4c594b9a3406303723f899448f2",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.346,
+      "olean_bytes": 632432,
+      "olean_sha256": "c94b42f18b13967bf8d4dc09dc08ec69521039ec3f439ea0c4124e7f3fdfc14a"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFiveCutHexagonsAudit",
+      "source_sha256": "bb46b1f8f69900e5e16666e254a2048cd5cefa79895f509970901e2f1628b44c",
+      "exit_code": 0,
+      "frontend_wall_seconds": 11.775,
+      "olean_bytes": 2600,
+      "olean_sha256": "b050575c651cba625e6ba0877394b8c854972c338fe46c8a4772d80f2733014f"
+    }
+  ],
+  "fresh_frontend_seconds": 28.419,
+  "native_code_generation": false,
+  "source_and_current_object_hashes_checked": true,
+  "native_program": {
+    "script": "tools/fourcolor/classical/check_five_shore_density.py",
+    "sha256": "c5bd1f0575ab35f82c8107924a0dc2f94e8e5d5e4d189624a1655e2564a4c0d3",
+    "result": {
+      "status": "fixed native five-port density and inward-cut checks passed",
+      "cases": [
+        {
+          "source_vertices": 12,
+          "shores": [
+            {
+              "shore_vertices": 5,
+              "boundary_vertices": 5,
+              "degree_two_ports": 5,
+              "inner_faces": 1,
+              "strict_interior_vertices": 0,
+              "strict_interior_edges": 0,
+              "actual_inward_cut_edges": 0,
+              "trivial_five_vertex_shore": true
+            },
+            {
+              "shore_vertices": 15,
+              "boundary_vertices": 10,
+              "degree_two_ports": 5,
+              "inner_faces": 6,
+              "strict_interior_vertices": 5,
+              "strict_interior_edges": 5,
+              "actual_inward_cut_edges": 5,
+              "trivial_five_vertex_shore": false
+            }
+          ],
+          "unfilled": false
+        },
+        {
+          "source_vertices": 17,
+          "shores": [
+            {
+              "shore_vertices": 15,
+              "boundary_vertices": 10,
+              "degree_two_ports": 5,
+              "inner_faces": 6,
+              "strict_interior_vertices": 5,
+              "strict_interior_edges": 5,
+              "actual_inward_cut_edges": 5,
+              "trivial_five_vertex_shore": false
+            },
+            {
+              "shore_vertices": 15,
+              "boundary_vertices": 10,
+              "degree_two_ports": 5,
+              "inner_faces": 6,
+              "strict_interior_vertices": 5,
+              "strict_interior_edges": 5,
+              "actual_inward_cut_edges": 5,
+              "trivial_five_vertex_shore": false
+            }
+          ],
+          "unfilled": true
+        },
+        {
+          "source_vertices": 32,
+          "shores": [
+            {
+              "shore_vertices": 25,
+              "boundary_vertices": 10,
+              "degree_two_ports": 5,
+              "inner_faces": 11,
+              "strict_interior_vertices": 15,
+              "strict_interior_edges": 20,
+              "actual_inward_cut_edges": 5,
+              "trivial_five_vertex_shore": false
+            },
+            {
+              "shore_vertices": 35,
+              "boundary_vertices": 10,
+              "degree_two_ports": 5,
+              "inner_faces": 16,
+              "strict_interior_vertices": 25,
+              "strict_interior_edges": 35,
+              "actual_inward_cut_edges": 5,
+              "trivial_five_vertex_shore": false
+            }
+          ],
+          "unfilled": true
+        },
+        {
+          "source_vertices": 4327,
+          "shores": [
+            {
+              "shore_vertices": 5,
+              "boundary_vertices": 5,
+              "degree_two_ports": 5,
+              "inner_faces": 1,
+              "strict_interior_vertices": 0,
+              "strict_interior_edges": 0,
+              "actual_inward_cut_edges": 0,
+              "trivial_five_vertex_shore": true
+            },
+            {
+              "shore_vertices": 8645,
+              "boundary_vertices": 15,
+              "degree_two_ports": 5,
+              "inner_faces": 4321,
+              "strict_interior_vertices": 8630,
+              "strict_interior_edges": 12940,
+              "actual_inward_cut_edges": 10,
+              "trivial_five_vertex_shore": false
+            }
+          ],
+          "unfilled": false
+        }
+      ],
+      "scope": "Fixed native geometric controls of the Euler/forest mechanism. These computations do not prove universal ring attachment classification, finite peeling or cylinder recognition."
+    }
+  },
+  "complete_lane": {
+    "jobs": 11747,
+    "exit_code": 0,
+    "contains_cached_jobs": true
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
