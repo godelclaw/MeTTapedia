@@ -1,6 +1,6 @@
 # Ben Goertzel proof-attempt formalization index
 
-Yang–Mills entry updated: 2026-11-14. Four Colour entry updated: 2026-11-13.
+Yang–Mills entry updated: 2026-11-14. Four Colour entry updated: 2026-11-16.
 Navier–Stokes entry updated: 2026-10-14. The P-versus-NP entry retains its earlier status.
 
 The [Four Colour overview](goertzel_4cp.pdf) develops catalogue-independent
@@ -14,7 +14,11 @@ exact exterior obstruction. Minimum connected defect regions have a proved
 three-arm patches work at arbitrary arm lengths; an overlapping pair has
 an actual Kempe repair. A further obstruction excludes fixed-field repair
 at one program-certified minimum region, while absorbing two vertices
-repairs that instance. Universal adaptive supply remains open. The separate
+repairs that instance. Uniform cap and palette constructions now retain
+complete fields at arbitrary radius or shape under their explicit source
+and separation hypotheses. A bounded palette junction has exact adapters
+for all 234 admitted combinations, without storing whole core fields.
+Universal adaptive supply remains open. The separate
 classical theorem retains **633 coverage entries / 473 original repair
 certificates / 32 rules**. The
 [receipt](../../tools/fourcolor/classical/polygonal-hole-measurements.json),
@@ -24,6 +28,9 @@ The [minimum-region receipt](../../tools/fourcolor/classical/boundary-release-co
 distinguishes the Lean obstruction from its program-checked native occurrence
 and repair; the [fan-capacity receipt](../../tools/fourcolor/classical/fan-repair-capacity-measurements.json)
 records a native Lean obstruction to hexagonal fans alone and a mixed repair.
+The [cap and palette receipt](../../tools/fourcolor/classical/geometric-core-elimination-measurements.json)
+records the uniform constructions, bounded joint adapters and their combined
+dependency audit, separately from the unresolved universal supplier.
 
 This is the living index for MeTTapedia's formal review of Ben Goertzel's proof
 attempts concerning the Four-Color Theorem, P versus NP, three-dimensional

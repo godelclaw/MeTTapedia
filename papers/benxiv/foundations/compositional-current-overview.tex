@@ -46,15 +46,20 @@ The separate complete classical endpoint remains
 It reuses Robertson--Sanders--Seymour--Thomas through Gonthier--Werner and
 Chris Emery. It is not a premise of the intrinsic theorem.
 
-The latest investigation strengthens the geometric decomposition but does
-not close universal supply. A minimum connected defect region has an
-exceptional core of at most 64 region vertices. Its remaining corridors
-obey proved distance constraints. However, one such minimum region on an
-actual sphere admits no fixed-field boundary repair; admitting two more
-original vertices repairs that instance. The successful construction is
-independently replayed, while the finite obstruction and its interpretation
-on actual paths are Lean-proved. These results locate a necessary adaptive
-choice, rather than prove that a compatible choice always exists.
+The latest constructions give a single formula for pentagonal caps of every
+radius and a palette-interpolation law for arbitrary-shaped flat patches.
+A bounded junction uses three short palette words and exact strip adapters
+instead of stored complete core fields. Geometry supplies the interpolation
+supports under explicit three-colouring and boundary-margin hypotheses.
+Those hypotheses have not been supplied on every spherical odd core.
+
+A minimum connected defect region has an exceptional core of at most 64
+region vertices, with proved corridor constraints. One such minimum region
+on an actual sphere admits no fixed-field boundary repair; admitting two
+more original vertices repairs that instance. The finite obstruction and
+its interpretation on actual paths are Lean-proved, while the native minimum
+and repair are independently replayed. None of these results proves that
+a compatible adaptive choice always exists.
 
 \section{Eulerian geometry supplies its own reductions}
 
@@ -591,6 +596,64 @@ respectively, and produces one proper field on the entire 159-vertex,
 colouring table is added. Geometry has not yet been proved to supply
 these particular source choices at every crowded junction.
 
+\subsection{Uniform caps and palette reconstruction}
+
+The new cap construction identifies five literal triangular sectors at
+one degree-five apex. Either of the two existing transposition strip
+states gives a proper colouring of the whole infinite cone. All common
+rays agree, and every ordered seven-vertex strip port retains the same
+periodic field. Outside a two-layer slit, the source three-colouring is
+unchanged. Increasing the radius adds no new search or field table.
+The roots are \path{PentagonalConeColouring.colouring},
+\path{port_contract} and \path{outside_slit}. An independent replay checks
+a 391-vertex conical disk and all 1,110 edges. A conical chart around the
+terminal pentagon in the saved 4,539-vertex sphere is also program-checked;
+universal native chart supply is not a conclusion of the cone theorem.
+
+An exterior corner has a second uniform operation. A proper connected
+region with at least two vertices supplies an exterior vertex adjacent
+to two region vertices. In the degree-five/six domain it has at most four
+exterior neighbours. Some alternate source colour therefore needs at most
+two independent neighbours released to colour four. Theorems
+\path{BoundaryCornerSupply.spherical_corner} and
+\path{BoundaryCornerExchange.proper} supply the operation and preserve
+every exterior edge. They do not assert that its new boundary extends
+through the interior or decreases the unresolved core.
+
+For flat patches, exchanging one palette image with the spare fourth
+colour preserves compatibility across an edge with different source hues.
+Three exchanges realize a transposition; four realize a three-cycle.
+Graph-distance layers consequently interpolate any prescribed palette
+back to a common source three-colouring. Any number of prescribed regions
+at pairwise graph distance at least eight can be repaired simultaneously.
+Regions in different separator-complement components, each at least four
+edges from the separator, supply that separation. These are actual
+distance statements, not a bound inferred from the word ``flat.''
+The main roots are \path{PaletteBoundaryInterpolation.two_domains} and
+\path{SeparatedPaletteSupply.colouring}. Solver-free consumers include
+a bent corridor and a cycle with three arms and four prescribed domains.
+The common source three-colouring is an explicit hypothesis; applying the
+theorem to an odd-degree sphere without supplying it would be circular.
+
+The three-arm junction has a more economical bounded construction.
+Affine coordinate layers change by at most one on every triangular-grid
+edge, and distinct active layers have no connecting edge. Three
+spare-colour words, each of length at most three, reach one common palette.
+The uniform theorem supplies the proper core field. Short adapters retain
+all seven actual colours on each port, including both outgoing states in
+that same field. \path{PaletteJunction.joint_repair} covers all 234
+admitted input/context combinations. Each adapter has zero, three or six
+strip steps. Its finite controls retain 126 shared columns and 92 adapter
+instruction sequences, with 2,033 packed bytes; no complete junction field
+is stored. Classification and adapter checks therefore remain finite work.
+
+This bounded root excludes the earlier whole-field witness dependencies.
+The existing arbitrary-arm assembly is preserved and still uses its
+original finite base. No classical certificate has disappeared, and no
+whole-proof speedup is claimed. In particular, exact port matching does
+not by itself supply injective charts, resolve wrapped collars, or prove
+that a native core merge strictly decreases a geometric measure.
+
 \subsection{What relational composition contributes}
 
 The witness-retaining composition and relational cycle laws in MeTTapedia
@@ -630,6 +693,13 @@ entire graph merely restates the colouring problem. There is no universal
 original-map supplier, no proof of impossibility, and no established
 runtime for recognition.
 
+The latest bounded investigation ends with that implication explicitly
+unresolved. The cone, corner and palette laws have independently proved
+domains and complete witnesses, but there is no theorem selecting and
+composing their occurrences on every original five/six sphere. Neither
+the separate existence of an exterior three-colouring nor compatibility
+of selected local fields supplies this missing selection-and-progress law.
+
 Higher-degree vertices and the general planar endpoint remain further
 obligations. Any extension must preserve actual spherical output, strict
 descent and one compatible complete colouring. Assuming a cancellation
@@ -665,12 +735,16 @@ Joint polygonal programs & Native geometry, parity and $6|S|$ dart decrease prov
 Positive-frequency concrete consumers & All icosahedral and six-column-cylinder refinements \\
 Connected defect-region geometry & At most ten tree junctions; at most 64 core vertices; ambient corridor bounds \\
 Three-arm joint patch & Actual grid graph; arbitrary independent arm lengths \\
+Pentagonal cone & One formula at every radius; complete strip port retained \\
+Separated palette repair & Arbitrary shape and number; source three-colouring and geometric margins required \\
+Bounded palette junction & Uniform core construction; exact adapters for all 234 admitted combinations \\
 Overlapping junction repair & Two actual component switches; one common 159-vertex field \\
 Pentagon-only and hexagonal-fan-only restrictions & Scoped native obstructions; mixed polygons remain available \\
 Minimum-region fixed-field repair & Lean obstruction; native occurrence and adaptive repair program-checked \\
 Universal supply for remaining odd pieces & Open \\
 Complete classical ledger & 633 entries / 473 originals / 32 rules \\
 Junction finite base & 234 complete witnesses on 97 vertices; 13 periodic strip states \\
+Additional bounded-junction controls & 126 columns, 92 adapter sequences; no stored complete core field \\
 Additional classical certificate removals & Zero \\
 Whole-proof speedup or algorithmic runtime & Not established \\
 \bottomrule
@@ -681,7 +755,8 @@ records 98 roots and 16,421 reachable declarations, with fresh replays of
 the native reduction, suppliers, grid patch and region constraints. The
 \href{../../tools/fourcolor/classical/junction-protocol-replay.json}{junction replay}
 checks the finite witnesses without trusting their search solver. The
-analytic exterior lemma and pentagonal-cone experiment are not Lean proofs.
+analytic exterior lemma and native conical-chart occurrence remain separate
+from the Lean cap formula.
 
 The \href{../../tools/fourcolor/classical/boundary-release-core-measurements.json}{minimum-region receipt}
 records four roots, 9,529 declarations and three fresh module replays.
@@ -691,6 +766,14 @@ and mixed repair. The
 \href{../../tools/fourcolor/classical/junction-overlap-measurements.json}{overlap receipt}
 records actual component exchanges and whole-field gluing. Declaration
 counts overlap and are not added together.
+
+The \href{../../tools/fourcolor/classical/geometric-core-elimination-measurements.json}{cap and palette receipt}
+records the latest combined audit: 50 roots and 9,796 reachable declarations,
+with nine fresh leaf-module replays. The bounded junction roots also exclude
+the previous whole-junction field witnesses. Its 234 control cases and exact
+adapter checks remain explicit finite obligations; the earlier arbitrary-arm
+assembly is unchanged. The universal native selection and decreasing-merge
+theorem remains open.
 
 The \href{../../tools/fourcolor/classical/native-fan-reduction-measurements.json}{transport},
 \href{../../tools/fourcolor/classical/minimum-five-fan-measurements.json}{minimum-five}

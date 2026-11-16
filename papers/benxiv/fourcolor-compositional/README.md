@@ -92,6 +92,33 @@ sphere: cancellation needs at least twelve centres, while independence
 allows at most ten. Two pentagonal and ten hexagonal fans repair the same
 sphere in Lean. Non-fan polygon fillings are not excluded.
 
+The latest [conical formula](../../../lean/fourcolor-classical/MettapediaFourColor/PentagonalConeBoundary.lean)
+colours a pentagonal cone at every radius from two existing strip states.
+It preserves every common ray and the complete ordered strip port, with no
+new field table. Native occurrence on arbitrary spheres remains a separate
+geometric obligation.
+
+[Palette interpolation](../../../lean/fourcolor-classical/MettapediaFourColor/SeparatedPaletteSupply.lean)
+now handles arbitrary-shaped flat patches with any number of prescribed
+palette domains. A common source three-colouring and actual separator
+margins supply compatible supports; one complete field reconstructs every
+prescription. The source three-colouring is a hypothesis, not an inferred
+property of an odd-degree sphere.
+
+The [bounded palette junction](../../../lean/fourcolor-classical/MettapediaFourColor/PaletteJunctionContract.lean)
+constructs its core from three short spare-colour words and retains exact
+seven-vertex interfaces through adapters of at most six steps. All 234
+admitted combinations are checked, with both outputs in the same field.
+The controls use 126 shared columns and 92 adapter sequences, with no
+stored complete junction field. The old arbitrary-arm assembly retains its
+original witness base; no assembly dependency or classical certificate is
+credited as removed by this bounded result.
+
+The [combined receipt](../../../tools/fourcolor/classical/geometric-core-elimination-measurements.json)
+records 50 audited roots, 9,796 reachable declarations, nine fresh leaf checks
+and the retained finite controls. The new bounded roots exclude the earlier
+whole-junction fields; the complete classical baseline remains unchanged.
+
 **Remaining gap:** geometry has not been proved to supply compatible such
 patches throughout every original five/six sphere. Crowded defects, turns
 and corridor encounters are not covered by the existing joint laws. The

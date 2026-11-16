@@ -1,0 +1,256 @@
+{
+  "date": "2026-11-16",
+  "outcome": "Bounded geometric-core investigation consolidated; universal original degree-five/six supply remains unresolved.",
+  "classification": {
+    "lean_proved": [
+      "A uniform five-sector cone field at every radius, retaining common rays and complete strip ports.",
+      "Supplied exterior-corner exchanges preserve every exterior edge, with at most two independently released neighbours.",
+      "Any number of eight-separated palette domains in a supplied three-coloured graph reconstruct one complete proper field; separator margins supply separation.",
+      "Three short palette words and affine triangular-lattice layers construct one shared junction core field.",
+      "All 234 admitted bounded-junction combinations have exact three-port adapters of zero, three or six steps, preserving every ordered endpoint colour and rail.",
+      "Literal coordinate adjacency is complete independently of the old junction field witnesses; complete-seam strip concatenation preserves every physical edge."
+    ],
+    "program_checked": "Solver-free conical disk and two flat-patch consumers; deterministic regeneration of all bounded-junction controls from coordinates, strip states and exact edge checks.",
+    "open": "Source geometry on every original five/six sphere must select compatible native charts, exterior fields and polygon choices, prove a strictly decreasing elimination or merge, and independently solve all terminal alternatives. Higher-degree supply is further work."
+  },
+  "joint_control_record": {
+    "status": "exact joint control discovery passed",
+    "rows": 234,
+    "column_pool": 126,
+    "curve_pool": 92,
+    "control_bytes": 2033,
+    "source_bytes": 6441,
+    "source_sha256": "235e8a01426fe73eff5c7fe03c9e7448fe3feba0f33a8714c5179fca685774f9",
+    "maximum_adapter_steps": 6,
+    "old_complete_fields_used": 0,
+    "whole_fields_stored": 0,
+    "scope": "Finite discovery; Lean proves the common construction and checks the exact controls. Universal spherical core supply remains open."
+  },
+  "finite_work_retained": {
+    "junction_contexts": 234,
+    "shared_adapter_columns": 126,
+    "adapter_sequences": 92,
+    "packed_control_bytes": 2033,
+    "generated_source_bytes": 6441,
+    "complete_core_fields_stored": 0,
+    "base": "Existing thirteen strip states; no claim that finite adapter classification has been eliminated."
+  },
+  "integration_limits": {
+    "bounded_root_excludes_old_complete_junction_fields": true,
+    "existing_arbitrary_arm_assembly_changed": false,
+    "old_whole_junction_dependencies_removed_from_complete_assembly": 0,
+    "new_universal_native_supplier": false,
+    "new_strict_native_elimination_consumer": false,
+    "whole_proof_speedup_claimed": false,
+    "scope": "The new field is a bounded joint construction. Existing native polygon reconstruction and strict dart descent remain available but do not supply its universal geometric hypotheses."
+  },
+  "lean_audit": {
+    "module": "MettapediaFourColor.GeometricCoreCheckpointAudit",
+    "roots": 50,
+    "reachable_declarations": 9796,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "noncolourability assumptions",
+      "old complete junction field witnesses"
+    ]
+  },
+  "fresh_modules": [
+    {
+      "module": "MettapediaFourColor.PaletteWordRepair",
+      "source_sha256": "4348bc54a301b25d428fd159c015d530029eef6bd2b0a5cc5987a23adc0b9917",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.078,
+      "olean_bytes": 219568,
+      "olean_sha256": "b6495a3928c73001a93512721b5183a2cc350b5e74a5c19cb94baba3fde9fe4d"
+    },
+    {
+      "module": "MettapediaFourColor.TriangularPaletteLayers",
+      "source_sha256": "90b468ffc66ca61319cac325febfab6b00c347f79f33d2da67534640c7b97a38",
+      "exit_code": 0,
+      "frontend_wall_seconds": 16.857,
+      "olean_bytes": 1763480,
+      "olean_sha256": "63883e1355e3f5e5e22fba23fdd6c595837791e57d9eb35c68666f26a2a88fc2"
+    },
+    {
+      "module": "MettapediaFourColor.PaletteJunctionGeometry",
+      "source_sha256": "9ba9dc69cba1d450ca466c788d624b270f6e23f4a8a5fb2e81d4d8c097af29b4",
+      "exit_code": 0,
+      "frontend_wall_seconds": 6.087,
+      "olean_bytes": 64776,
+      "olean_sha256": "ceac92d0fe87d4ae765a5d61bf51ae71e9af5930d0df0d3b4e5efc65f40b0f93"
+    },
+    {
+      "module": "MettapediaFourColor.PaletteJunctionControls",
+      "source_sha256": "235e8a01426fe73eff5c7fe03c9e7448fe3feba0f33a8714c5179fca685774f9",
+      "exit_code": 0,
+      "frontend_wall_seconds": 2.799,
+      "olean_bytes": 58624,
+      "olean_sha256": "5c473b944def584237a0e6964790e7c0478db6efa8d03c64eef8c5efb0302d0e"
+    },
+    {
+      "module": "MettapediaFourColor.PaletteJunctionRepair",
+      "source_sha256": "dbed73945e421c3b7655d3cee23768e3dd038604fa169033db7ecb58e49f2c77",
+      "exit_code": 0,
+      "frontend_wall_seconds": 73.571,
+      "olean_bytes": 218624,
+      "olean_sha256": "c36709b710f05125630e5de5c8f6e3443766150bb9f238e45d51cd9fec178d79"
+    },
+    {
+      "module": "MettapediaFourColor.PaletteJunctionContract",
+      "source_sha256": "3f9373249e12a7e6dde6e6dbd22a8f3ff5eb3434cc4f02ef6ba52efd8fdee848",
+      "exit_code": 0,
+      "frontend_wall_seconds": 2.878,
+      "olean_bytes": 40624,
+      "olean_sha256": "47b28e9ae693fe4dbd8ec37f2a941fa4330ad6f112d3fe718a9e37f39f5fe777"
+    },
+    {
+      "module": "MettapediaFourColor.JunctionCoordinateArcs",
+      "source_sha256": "05554b52d08c61862bfa25bc113677b09429301b78b9982186c834cb552acbd5",
+      "exit_code": 0,
+      "frontend_wall_seconds": 8.701,
+      "olean_bytes": 1521360,
+      "olean_sha256": "2af305dd06062e5e6b4571424ea30e2ecb7b673e80cc458f854421303a402049"
+    },
+    {
+      "module": "MettapediaFourColor.TriangularStripConcatenation",
+      "source_sha256": "6d92ec8023d0f8c0bf341e7ef67387b513f47ccf55830b62b1328935b9502729",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.008,
+      "olean_bytes": 248944,
+      "olean_sha256": "bf25fc7f824dde6448a1e387093980fca460f7700c5f5d5c38d687d7fef32db8"
+    },
+    {
+      "module": "MettapediaFourColor.GeometricCoreCheckpointAudit",
+      "source_sha256": "0260efe0c1bc1b7ef07e1db9997d3c938a5525038e50fd29a8ef8445a4aa4496",
+      "exit_code": 0,
+      "frontend_wall_seconds": 24.068,
+      "olean_bytes": 3328,
+      "olean_sha256": "1ccea5fe85153e6de37b06c35dcd4972738be561c6c48ec64f0fdb9bdd7c2ac2"
+    }
+  ],
+  "fresh_replay_scope": {
+    "leaf_modules": 9,
+    "native_code_generation": false,
+    "compiler_options": [
+      "-Dpp.unicode.fun=true",
+      "-DautoImplicit=false",
+      "-DrelaxedAutoImplicit=false",
+      "-Dweak.linter.mathlibStandardSet=true",
+      "-DmaxSynthPendingDepth=3"
+    ],
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "unchanged_imports": "Previously built imports; these are fresh leaf frontend checks, not a fresh rebuild of the complete classical theorem."
+  },
+  "program_replays": {
+    "cone": {
+      "status": "solver-free literal replay passed",
+      "radius": 12,
+      "vertices": 391,
+      "edges": 1110,
+      "triangles": 720,
+      "apex_degree": 5,
+      "nonboundary_other_degrees": 6,
+      "complete_adjacency": true,
+      "fields": [
+        {
+          "state": 1,
+          "apex_colour": 0,
+          "checked_ports": 7,
+          "checked_edges": 1110,
+          "all_common_values_retained": true
+        },
+        {
+          "state": 2,
+          "apex_colour": 3,
+          "checked_ports": 7,
+          "checked_edges": 1110,
+          "all_common_values_retained": true
+        }
+      ],
+      "scope": "Actual conical disks and exact ordered strip fields; universal native chart supply remains open."
+    },
+    "flat_consumers": {
+      "status": "solver-free joint repairs passed",
+      "consumers": [
+        {
+          "construction": "elbow",
+          "vertices": 625,
+          "edges": 1776,
+          "separator_vertices": 25,
+          "domains": 2,
+          "minimum_domain_distance": 8,
+          "prescribed_vertices": 450,
+          "fourth_colour_vertices": 40,
+          "complete_shared_field": true,
+          "every_actual_edge_checked": true
+        },
+        {
+          "construction": "loop_and_three_arms",
+          "vertices": 1089,
+          "edges": 3136,
+          "separator_vertices": 88,
+          "domains": 4,
+          "minimum_domain_distance": 8,
+          "prescribed_vertices": 548,
+          "fourth_colour_vertices": 88,
+          "complete_shared_field": true,
+          "every_actual_edge_checked": true
+        }
+      ],
+      "scope": "Separated palette domains in supplied three-coloured flat patches; odd-core chart supply and strict spherical reduction remain open."
+    },
+    "controls_regeneration": "Generated source exactly equals the kernel-checked source."
+  },
+  "prior_receipts_sha256": {
+    "boundary-corner-measurements.json": "47e3c675f01df4a3dffb5850c4c1a2fceb2bea4078c68f4fc503d503b734d03b",
+    "pentagonal-cone-measurements.json": "cdcee7ec78200b613303830d5062a2039a0cb1af4fd6668f1ff9a230e874b908",
+    "palette-interpolation-measurements.json": "bb0184ef546e13642ae0c295d87b614cff545ceae36377e6cb5e7c04bae69595"
+  },
+  "lane_gate": {
+    "date": "2026-11-16",
+    "jobs": 11747,
+    "exit_code": 0,
+    "targets": [
+      "FourColorLane",
+      "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+    ],
+    "scope": "Incremental regression; unchanged imports cached. Separate new-leaf replay is recorded above."
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "source_sha256": {
+    "lean/fourcolor-classical/MettapediaFourColor/PaletteWordRepair.lean": "4348bc54a301b25d428fd159c015d530029eef6bd2b0a5cc5987a23adc0b9917",
+    "lean/fourcolor-classical/MettapediaFourColor/TriangularPaletteLayers.lean": "90b468ffc66ca61319cac325febfab6b00c347f79f33d2da67534640c7b97a38",
+    "lean/fourcolor-classical/MettapediaFourColor/PaletteJunctionGeometry.lean": "9ba9dc69cba1d450ca466c788d624b270f6e23f4a8a5fb2e81d4d8c097af29b4",
+    "lean/fourcolor-classical/MettapediaFourColor/PaletteJunctionControls.lean": "235e8a01426fe73eff5c7fe03c9e7448fe3feba0f33a8714c5179fca685774f9",
+    "lean/fourcolor-classical/MettapediaFourColor/PaletteJunctionRepair.lean": "dbed73945e421c3b7655d3cee23768e3dd038604fa169033db7ecb58e49f2c77",
+    "lean/fourcolor-classical/MettapediaFourColor/PaletteJunctionContract.lean": "3f9373249e12a7e6dde6e6dbd22a8f3ff5eb3434cc4f02ef6ba52efd8fdee848",
+    "lean/fourcolor-classical/MettapediaFourColor/JunctionCoordinateArcs.lean": "05554b52d08c61862bfa25bc113677b09429301b78b9982186c834cb552acbd5",
+    "lean/fourcolor-classical/MettapediaFourColor/TriangularStripConcatenation.lean": "6d92ec8023d0f8c0bf341e7ef67387b513f47ccf55830b62b1328935b9502729",
+    "lean/fourcolor-classical/MettapediaFourColor/GeometricCoreCheckpointAudit.lean": "0260efe0c1bc1b7ef07e1db9997d3c938a5525038e50fd29a8ef8445a4aa4496",
+    "tools/fourcolor/classical/generate_palette_junction_controls.py": "3d66178019434046a09287a48a5d36932841d6113d951a55f04cf48a117fd358"
+  },
+  "documentation": {
+    "pdf": "papers/benxiv/goertzel_4cp.pdf",
+    "source": "papers/benxiv/goertzel_4cp.tex",
+    "new_construction_pages": [
+      12,
+      13
+    ],
+    "combined_audit_page": 16,
+    "page_count": 484,
+    "visually_checked": true,
+    "pdf_sha256": "c09f30c43f7575976c5d667cce385d9639b46323716d5fb23ac5038f45618969"
+  }
+}
