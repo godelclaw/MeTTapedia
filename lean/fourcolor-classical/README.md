@@ -230,8 +230,31 @@ counterexample minimality, the complete theorem and classical certificates.
 The [receipt](../../tools/fourcolor/classical/native-five-hexagons-measurements.json)
 separates fresh Lean checks from four fixed native program controls. Run
 `python3 tools/fourcolor/classical/check_five_shore_density.py`.
-Ordered ring attachments, finite peeling and cylinder recognition remain
+Ordered ring attachments and cylinder recognition remain
 open. No further original certificate removal is credited.
+
+Finite peeling is now [proved on the actual source](MettapediaFourColor/ExactFiveTerminalPeeling.lean).
+Every cyclic five-cut is a matching, by a cubic vertex-toggle argument
+against cyclic-five connectivity. Removing a supplied ten-cycle shore
+boundary produces another exact five-cut with both cycle witnesses and
+exactly ten fewer actual dual vertices. Iteration reaches the five faces
+around an actual original degree-five vertex; a shore has size `5 + 10*n`.
+The original unfilled five-cycle supplies the first cut, without assuming
+a successful decomposition or a colouring.
+
+This verifies the descent part of the pentacap argument in
+[Kutnar–Marušič, Theorem 2.4](https://arxiv.org/html/math/0702511v1#S2).
+The [audit](MettapediaFourColor/ExactFivePeelingAudit.lean) covers twenty
+roots with standard axioms and excludes counterexample minimality,
+the complete theorem and classical certificates. The
+[receipt](../../tools/fourcolor/classical/native-five-peeling-measurements.json)
+records ten fresh module replays and actual induced-rotation controls on
+both shores of two fixed cylindrical sources. Run
+`python3 tools/fourcolor/classical/check_native_five_peeling.py`.
+Ordered annular layer reconstruction and native cylinder recognition
+remain open. Decreasing shore cardinality is recognition progress, not
+a new colouring reduction or a proof of universal five/six coverage.
+No further original certificate removal is credited.
 
 [Native facial transport](MettapediaFourColor/FlatTransportDefect.lean) now
 proves that every two-dimensional translation orbit on a five/six sphere

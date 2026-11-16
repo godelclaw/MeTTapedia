@@ -1,0 +1,320 @@
+{
+  "date": "2026-11-16",
+  "status": "Original unfilled five-cycle geometry supplies finite actual inward peeling to an original degree-five star.",
+  "mathematical_inputs": [
+    "Original finite connected simple spherical triangulation with all degrees five or six.",
+    "A cyclic exact-five cut with at least six vertices on its opposite shore; alternatively an unfilled induced original five-cycle, which supplies these conditions."
+  ],
+  "lean_proved": [
+    "Every actual cyclic exact-five cut in the cubic cyclic-five graph has distinct endpoints; a repeated endpoint would give a smaller cyclic cut after a cubic vertex toggle.",
+    "The native boundary and plane-patch arguments apply to later exact-five cuts, without assuming another recognized original induced cycle.",
+    "A nontrivial shore with nontrivial complement has two actual ten-cycle boundaries and hexagonal transition faces.",
+    "Deleting the literal ten-cycle boundary constructs a new exact-five cut, both actual cycle witnesses and exactly ten fewer chosen-shore vertices.",
+    "A finite chain of those actual deletions reaches a five-vertex shore, preserving inclusion in the original shore. Its size is 5 + 10*n.",
+    "The terminal shore consists exactly of the incident faces of an actual original degree-five vertex. The unfilled source five-cycle supplies a positive-length chain."
+  ],
+  "attribution": {
+    "descent_argument": "Reconstruction of the finite inward descent in Kutnar-Marusic, Theorem2.4; ordered annular attachments and cylinder reconstruction remain unproved.",
+    "source": "https://arxiv.org/html/math/0702511v1#S2"
+  },
+  "scope_limits": [
+    "A chain of actual shrinking cuts is not yet an ordered annular layer decomposition or a cylinder isomorphism.",
+    "No source colouring, new colouring reduction, universal chart/contact supplier or induction-domain closure is obtained.",
+    "The at-most-72 residual and higher-degree coverage remain open.",
+    "No additional original certificate dependency is removed."
+  ],
+  "audit": {
+    "module": "MettapediaFourColor.ExactFivePeelingAudit",
+    "roots": 20,
+    "reachable_declarations": 23372,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "counterexample minimality",
+      "older minimality-based induced-five filling"
+    ],
+    "requires_actual_vertex_toggle_patch_interior_cut_count_and_original_star_consumer": true
+  },
+  "fresh_leaf_modules": [
+    {
+      "module": "MettapediaFourColor.ExactFiveMatching",
+      "source_sha256": "8aa4dd8af03e92dd9ff8f7a889cd37d7782cbf44ed091f9ded039f8d405217d8",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.882,
+      "olean_bytes": 225216,
+      "olean_sha256": "808996deb2a6523ffa130fa417cb06a66c556ef1df5f5406aeaee0b1424996f0"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFiveCutBoundaries",
+      "source_sha256": "18dcb4af5015ef23411661172eb4e589c279cb165c1c0f31a14291f3c5385b77",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.193,
+      "olean_bytes": 819824,
+      "olean_sha256": "dcce07da655ccc0f835c3540b4ef3dfbfc6879a83912b503f6be2ccce96d1250"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFiveShorePatch",
+      "source_sha256": "672f7d2723c8e2ecc6cf79800562fd3c701b2a8498be4a62f94fba70138df1de",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.389,
+      "olean_bytes": 684120,
+      "olean_sha256": "435b47ad62ba49d182e421a7681ef205bc6f178878a4552957b77b9ebc98c49b"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFiveCutLength",
+      "source_sha256": "928fa70818e14f5e8384b65c2ee15ffb4378449bbb5c804198720dd86186b171",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.578,
+      "olean_bytes": 866024,
+      "olean_sha256": "e666a10e17c732f4005b331c3fe475246d6c9bafe8c7b9f894b766368503f049"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFiveCutHexagons",
+      "source_sha256": "217b95917bab6f17e58556385d93f2f43102f4c594b9a3406303723f899448f2",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.416,
+      "olean_bytes": 632224,
+      "olean_sha256": "bec12cdb6e65767fd8cb46a04cf13cc2f92d0be63acca1100c541b8f7007f66a"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFiveCutBoundariesAudit",
+      "source_sha256": "cf63915be4017e29f3ebf56fd270c58d60f58ea9d81bb8996d8d65a33bd88d79",
+      "exit_code": 0,
+      "frontend_wall_seconds": 7.311,
+      "olean_bytes": 3600,
+      "olean_sha256": "1a91ae03d46bfca0e165655736ab1940e707dd3cd538bd2da5525871dd476a41"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFiveCutHexagonsAudit",
+      "source_sha256": "974558ca7bc553fee4e3639b962ae7fd1b8581f461e548e927d6346998dd9929",
+      "exit_code": 0,
+      "frontend_wall_seconds": 11.766,
+      "olean_bytes": 2600,
+      "olean_sha256": "b050575c651cba625e6ba0877394b8c854972c338fe46c8a4772d80f2733014f"
+    },
+    {
+      "module": "MettapediaFourColor.ExactFivePeeling",
+      "source_sha256": "a5892bf287414c21e1516a61e4f84ff0c8365b1bc66bdf36c4c41a72b7acba9a",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.526,
+      "olean_bytes": 739688,
+      "olean_sha256": "29c5fe555cd47e4051670f0b85c49aee2a71542846605ab6f6346087e629b65d"
+    },
+    {
+      "module": "MettapediaFourColor.ExactFiveTerminalPeeling",
+      "source_sha256": "99a859cd8b26a0f4fa85ec4c4ad6363c6abfc01adf5d29cb676ae3ff5a93059b",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.322,
+      "olean_bytes": 844680,
+      "olean_sha256": "f3b706feffa1882f60867efde14393934ec54ef18117f0782a876d3f8292dd69"
+    },
+    {
+      "module": "MettapediaFourColor.ExactFivePeelingAudit",
+      "source_sha256": "806da2fa9a952d5afcd1f03a1c94f2510a3c07889a63c3a6259449a6fc0a2f5e",
+      "exit_code": 0,
+      "frontend_wall_seconds": 19.008,
+      "olean_bytes": 2608,
+      "olean_sha256": "0584170068cc5c4501027d0941c58215a483b788cb136dca25d1a3c52ab8e2c9"
+    }
+  ],
+  "fresh_frontend_seconds": 69.391,
+  "native_code_generation": false,
+  "source_and_current_object_hashes_checked": true,
+  "native_program": {
+    "script": "tools/fourcolor/classical/check_native_five_peeling.py",
+    "sha256": "2742ea2d09d79a5f4e3f46b4cd66e85126f462f4514023fa5b91475f5ff09595",
+    "result": {
+      "status": "actual inward peeling controls passed",
+      "cases": [
+        {
+          "source_vertices": 17,
+          "height": 2,
+          "row": 1,
+          "twist": 2,
+          "traces": [
+            [
+              {
+                "shore": 15,
+                "boundary": 10,
+                "next_shore": 5,
+                "inward_width": 5,
+                "same_outer_interface": true,
+                "transition_faces": [
+                  6,
+                  6,
+                  6,
+                  6,
+                  6
+                ]
+              },
+              {
+                "shore": 5,
+                "boundary": 5,
+                "transition_faces": [
+                  5,
+                  5,
+                  5,
+                  5,
+                  5
+                ],
+                "terminal": true
+              }
+            ],
+            [
+              {
+                "shore": 15,
+                "boundary": 10,
+                "next_shore": 5,
+                "inward_width": 5,
+                "same_outer_interface": true,
+                "transition_faces": [
+                  6,
+                  6,
+                  6,
+                  6,
+                  6
+                ]
+              },
+              {
+                "shore": 5,
+                "boundary": 5,
+                "transition_faces": [
+                  5,
+                  5,
+                  5,
+                  5,
+                  5
+                ],
+                "terminal": true
+              }
+            ]
+          ]
+        },
+        {
+          "source_vertices": 32,
+          "height": 5,
+          "row": 2,
+          "twist": 4,
+          "traces": [
+            [
+              {
+                "shore": 25,
+                "boundary": 10,
+                "next_shore": 15,
+                "inward_width": 5,
+                "same_outer_interface": true,
+                "transition_faces": [
+                  6,
+                  6,
+                  6,
+                  6,
+                  6
+                ]
+              },
+              {
+                "shore": 15,
+                "boundary": 10,
+                "next_shore": 5,
+                "inward_width": 5,
+                "same_outer_interface": true,
+                "transition_faces": [
+                  6,
+                  6,
+                  6,
+                  6,
+                  6
+                ]
+              },
+              {
+                "shore": 5,
+                "boundary": 5,
+                "transition_faces": [
+                  5,
+                  5,
+                  5,
+                  5,
+                  5
+                ],
+                "terminal": true
+              }
+            ],
+            [
+              {
+                "shore": 35,
+                "boundary": 10,
+                "next_shore": 25,
+                "inward_width": 5,
+                "same_outer_interface": true,
+                "transition_faces": [
+                  6,
+                  6,
+                  6,
+                  6,
+                  6
+                ]
+              },
+              {
+                "shore": 25,
+                "boundary": 10,
+                "next_shore": 15,
+                "inward_width": 5,
+                "same_outer_interface": true,
+                "transition_faces": [
+                  6,
+                  6,
+                  6,
+                  6,
+                  6
+                ]
+              },
+              {
+                "shore": 15,
+                "boundary": 10,
+                "next_shore": 5,
+                "inward_width": 5,
+                "same_outer_interface": true,
+                "transition_faces": [
+                  6,
+                  6,
+                  6,
+                  6,
+                  6
+                ]
+              },
+              {
+                "shore": 5,
+                "boundary": 5,
+                "transition_faces": [
+                  5,
+                  5,
+                  5,
+                  5,
+                  5
+                ],
+                "terminal": true
+              }
+            ]
+          ]
+        }
+      ],
+      "scope": "Two preserved nontrivial cylindrical fixtures, both shores. Not universal recognition or a colouring proof."
+    }
+  },
+  "complete_lane": {
+    "jobs": 11747,
+    "exit_code": 0,
+    "contains_cached_jobs": true
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}

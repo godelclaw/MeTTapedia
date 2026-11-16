@@ -52,7 +52,7 @@ run_cmd do
           todo := info.getUsedConstantsAsSet.toList ++ todo
     if root == ``FourColor.NativeFiveCutHexagons.unfilled_hexagonal_boundaries then
       for required in [``FourColor.NativeFiveShoreFilling.unfilled_large_shores,
-        ``FourColor.NativeFiveShorePatch.patch_geometry,
+        ``FourColor.NativeFiveShorePatch.patch_geometry_of_unique,
         ``FourColor.FivePortInteriorDensity.acyclic_edges_lt_vertices,
         ``FourColor.FivePortInteriorDensity.has_cycle_interior,
         ``Mettapedia.GraphTheory.FourColor.PlanePatchInwardCut.boundary_card_bound,

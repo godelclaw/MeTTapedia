@@ -95,10 +95,9 @@ private theorem port (Jdata : Data G) (cut : ExactSizedCyclicEdgeCut G 5) :
   exact ⟨⟨⟨⟨(u,v),adjacent⟩,inside⟩,outside⟩⟩
 
 include sphere degrees in
-theorem boundaries (C : cycleGraph 5 ↪g G) (cut : ExactSizedCyclicEdgeCut H 5)
-    (separates : ∀ d : G.Dart, ((R).edgeOf d).val ∈ (NativeInducedFiveCut.walk C).edges ↔
-      (cut.side (dartOrbitFace R d) ∧ ¬ cut.side (dartOrbitFace R d.symm)) ∨
-      (cut.side (dartOrbitFace R d.symm) ∧ ¬ cut.side (dartOrbitFace R d))) :
+theorem boundaries_of_matching (cut : ExactSizedCyclicEdgeCut H 5)
+    (matched : ∀ e ∈ cut.edgeCut, ∀ f ∈ cut.edgeCut, ∀ v : OrbitFace R,
+      v ∈ e.val → v ∈ f.val → e = f) :
     Nonempty (BoundaryCycle D {f | cut.side f}) ∧
       Nonempty (BoundaryCycle D {f | ¬ cut.side f}) := by
   have geometry := graph_geometry rotation sphere (NativeFiveSixDual.low degrees)
@@ -107,7 +106,6 @@ theorem boundaries (C : cycleGraph 5 ↪g G) (cut : ExactSizedCyclicEdgeCut H 5)
     (D).toRotationSystem_isCubic_iff.mp geometry.spherical.cubic
   have shores := induce_both_sides_connected_of_exactSized
     (NativeTriangularDual.connected rotation sphere) cyclic cut
-  have matched := matching rotation sphere degrees C cut separates
   have rightPaths := MatchingFiveShoreBridge.bridge_free regular cyclic cut matched
   have leftPaths := MatchingFiveShoreBridge.bridge_free regular cyclic cut.compl matched
   have equal : {f : OrbitFace R | ¬ cut.compl.side f} = {f | cut.side f} := by
@@ -127,6 +125,16 @@ theorem boundaries (C : cycleGraph 5 ↪g G) (cut : ExactSizedCyclicEdgeCut H 5)
       cut.hinside_cycle leftPaths leftPort,
     boundary_exists D {f | ¬ cut.side f} geometry shores.2 rightComplement
       cut.houtside_cycle rightPaths rightPort⟩
+
+include sphere degrees in
+theorem boundaries (C : cycleGraph 5 ↪g G) (cut : ExactSizedCyclicEdgeCut H 5)
+    (separates : ∀ d : G.Dart, ((R).edgeOf d).val ∈ (NativeInducedFiveCut.walk C).edges ↔
+      (cut.side (dartOrbitFace R d) ∧ ¬ cut.side (dartOrbitFace R d.symm)) ∨
+      (cut.side (dartOrbitFace R d.symm) ∧ ¬ cut.side (dartOrbitFace R d))) :
+    Nonempty (BoundaryCycle D {f | cut.side f}) ∧
+      Nonempty (BoundaryCycle D {f | ¬ cut.side f}) :=
+  boundaries_of_matching rotation sphere degrees cut
+    (matching rotation sphere degrees C cut separates)
 
 include sphere degrees in
 theorem port_budget (cut : ExactSizedCyclicEdgeCut H 5)
@@ -165,13 +173,12 @@ theorem port_budget (cut : ExactSizedCyclicEdgeCut H 5)
   rw [count]
 
 include sphere degrees in
-theorem bounded_boundaries (C : cycleGraph 5 ↪g G) (cut : ExactSizedCyclicEdgeCut H 5)
-    (separates : ∀ d : G.Dart, ((R).edgeOf d).val ∈ (NativeInducedFiveCut.walk C).edges ↔
-      (cut.side (dartOrbitFace R d) ∧ ¬ cut.side (dartOrbitFace R d.symm)) ∨
-      (cut.side (dartOrbitFace R d.symm) ∧ ¬ cut.side (dartOrbitFace R d))) :
+theorem bounded_boundaries_of_matching (cut : ExactSizedCyclicEdgeCut H 5)
+    (matched : ∀ e ∈ cut.edgeCut, ∀ f ∈ cut.edgeCut, ∀ v : OrbitFace R,
+      v ∈ e.val → v ∈ f.val → e = f) :
     ∃ left : BoundaryCycle D {f | cut.side f},
       ∃ right : BoundaryCycle D {f | ¬ cut.side f}, left.walk.length+right.walk.length ≤ 20 := by
-  obtain ⟨⟨left⟩,⟨right⟩⟩ := boundaries rotation sphere degrees C cut separates
+  obtain ⟨⟨left⟩,⟨right⟩⟩ := boundaries_of_matching rotation sphere degrees cut matched
   obtain ⟨leftPort⟩ := port D cut
   obtain ⟨rightPort⟩ := port D cut.compl
   have comparison := port_budget rotation sphere degrees cut leftPort rightPort
@@ -197,6 +204,16 @@ theorem bounded_boundaries (C : cycleGraph 5 ↪g G) (cut : ExactSizedCyclicEdge
   refine ⟨left,right,?_⟩
   rw [leftLength,rightLength]
   simpa only [← Nat.card_eq_fintype_card] using comparison.trans budget.2.2
+
+include sphere degrees in
+theorem bounded_boundaries (C : cycleGraph 5 ↪g G) (cut : ExactSizedCyclicEdgeCut H 5)
+    (separates : ∀ d : G.Dart, ((R).edgeOf d).val ∈ (NativeInducedFiveCut.walk C).edges ↔
+      (cut.side (dartOrbitFace R d) ∧ ¬ cut.side (dartOrbitFace R d.symm)) ∨
+      (cut.side (dartOrbitFace R d.symm) ∧ ¬ cut.side (dartOrbitFace R d))) :
+    ∃ left : BoundaryCycle D {f | cut.side f},
+      ∃ right : BoundaryCycle D {f | ¬ cut.side f}, left.walk.length+right.walk.length ≤ 20 :=
+  bounded_boundaries_of_matching rotation sphere degrees cut
+    (matching rotation sphere degrees C cut separates)
 
 end
 end FourColor.NativeFiveCutBoundaries

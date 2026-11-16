@@ -36,10 +36,9 @@ local notation "D" => data rotation sphere (NativeFiveSixDual.low degrees)
 local instance dualAdj : DecidableRel (H).Adj := Classical.decRel _
 
 include sphere degrees in
-theorem port_unique (C : cycleGraph 5 ↪g G) (cut : ExactSizedCyclicEdgeCut H 5)
-    (separates : ∀ d : G.Dart, ((R).edgeOf d).val ∈ (NativeInducedFiveCut.walk C).edges ↔
-      (cut.side (dartOrbitFace R d) ∧ ¬ cut.side (dartOrbitFace R d.symm)) ∨
-      (cut.side (dartOrbitFace R d.symm) ∧ ¬ cut.side (dartOrbitFace R d))) :
+theorem port_unique_of_matching (cut : ExactSizedCyclicEdgeCut H 5)
+    (matched : ∀ e ∈ cut.edgeCut, ∀ f ∈ cut.edgeCut, ∀ v : OrbitFace R,
+      v ∈ e.val → v ∈ f.val → e = f) :
     Function.Injective (fun p : BoundaryDart (D).toRotationSystem cut.side => p.val.val.fst) := by
   intro p q based
   change p.val.val.fst = q.val.val.fst at based
@@ -48,7 +47,6 @@ theorem port_unique (C : cycleGraph 5 ↪g G) (cut : ExactSizedCyclicEdgeCut H 5
     apply (cut.hcut_eq _).mpr
     exact ⟨b.val.val.fst,b.val.val.snd,by simp [SimpleGraph.Dart.edge],
       by simp [SimpleGraph.Dart.edge],b.val.property,b.property⟩
-  have matched := NativeFiveCutBoundaries.matching rotation sphere degrees C cut separates
   have edges := matched _ (inCut p) _ (inCut q) p.val.val.fst
     (Sym2.mem_mk_left _ _) (by
       change p.val.val.fst ∈ q.val.val.edge
@@ -64,6 +62,15 @@ theorem port_unique (C : cycleGraph 5 ↪g G) (cut : ExactSizedCyclicEdgeCut H 5
       exact p.val.property
     exact (q.property forbidden).elim
 
+include sphere degrees in
+theorem port_unique (C : cycleGraph 5 ↪g G) (cut : ExactSizedCyclicEdgeCut H 5)
+    (separates : ∀ d : G.Dart, ((R).edgeOf d).val ∈ (NativeInducedFiveCut.walk C).edges ↔
+      (cut.side (dartOrbitFace R d) ∧ ¬ cut.side (dartOrbitFace R d.symm)) ∨
+      (cut.side (dartOrbitFace R d.symm) ∧ ¬ cut.side (dartOrbitFace R d))) :
+    Function.Injective (fun p : BoundaryDart (D).toRotationSystem cut.side => p.val.val.fst) :=
+  port_unique_of_matching rotation sphere degrees cut
+    (NativeFiveCutBoundaries.matching rotation sphere degrees C cut separates)
+
 theorem port_count (cut : ExactSizedCyclicEdgeCut H 5) :
     Nat.card (BoundaryDart (D).toRotationSystem cut.side) = 5 := by
   have count := GraphShoreIncidenceCount.edgeBoundary_card D {f | cut.side f}
@@ -77,10 +84,9 @@ theorem port_count (cut : ExactSizedCyclicEdgeCut H 5) :
   omega
 
 include sphere degrees in
-theorem patch_geometry (C : cycleGraph 5 ↪g G) (cut : ExactSizedCyclicEdgeCut H 5)
-    (separates : ∀ d : G.Dart, ((R).edgeOf d).val ∈ (NativeInducedFiveCut.walk C).edges ↔
-      (cut.side (dartOrbitFace R d) ∧ ¬ cut.side (dartOrbitFace R d.symm)) ∨
-      (cut.side (dartOrbitFace R d.symm) ∧ ¬ cut.side (dartOrbitFace R d)))
+theorem patch_geometry_of_unique (cut : ExactSizedCyclicEdgeCut H 5)
+    (unique : Function.Injective
+      (fun p : BoundaryDart (D).toRotationSystem cut.side => p.val.val.fst))
     (boundary : BoundaryCycle D {f | cut.side f}) :
     Patch (patchData D _ boundary).toRotationSystem ∧
       (∀ f ∈ innerFaces (patchData D _ boundary).toRotationSystem,
@@ -93,7 +99,6 @@ theorem patch_geometry (C : cycleGraph 5 ↪g G) (cut : ExactSizedCyclicEdgeCut 
     (NativeFiveSixDual.cyclic_five rotation sphere degrees) cut
   have noIsolated := InducedShoreRotation.no_isolated_of_connected_cycle
     {f | cut.side f} shores.1 cut.hinside_cycle
-  have unique := port_unique rotation sphere degrees C cut separates
   have literal := NativeShorePlanePatch.patch D _ boundary geometry shores.1 unique
   have count := NativeShorePlanePatch.degreeTwo_card D _ boundary geometry unique
   have graphCount := graph_degree_two_card D _ boundary noIsolated
@@ -118,6 +123,20 @@ theorem patch_geometry (C : cycleGraph 5 ↪g G) (cut : ExactSizedCyclicEdgeCut 
   have same : Nat.card (BoundaryDart (D).toRotationSystem {f | cut.side f}) =
       Nat.card (BoundaryDart (D).toRotationSystem cut.side) := Nat.card_congr (Equiv.refl _)
   omega
+
+include sphere degrees in
+theorem patch_geometry (C : cycleGraph 5 ↪g G) (cut : ExactSizedCyclicEdgeCut H 5)
+    (separates : ∀ d : G.Dart, ((R).edgeOf d).val ∈ (NativeInducedFiveCut.walk C).edges ↔
+      (cut.side (dartOrbitFace R d) ∧ ¬ cut.side (dartOrbitFace R d.symm)) ∨
+      (cut.side (dartOrbitFace R d.symm) ∧ ¬ cut.side (dartOrbitFace R d)))
+    (boundary : BoundaryCycle D {f | cut.side f}) :
+    Patch (patchData D _ boundary).toRotationSystem ∧
+      (∀ f ∈ innerFaces (patchData D _ boundary).toRotationSystem,
+        (orbitFaceDarts (patchData D _ boundary).toRotationSystem f).card = 5 ∨
+        (orbitFaceDarts (patchData D _ boundary).toRotationSystem f).card = 6) ∧
+      (degreeTwo (patchData D _ boundary).toRotationSystem).card = 5 :=
+  patch_geometry_of_unique rotation sphere degrees cut
+    (port_unique rotation sphere degrees C cut separates) boundary
 
 end
 end FourColor.NativeFiveShorePatch

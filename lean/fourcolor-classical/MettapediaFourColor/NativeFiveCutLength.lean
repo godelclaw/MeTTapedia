@@ -41,14 +41,13 @@ private theorem shore_fintype (cut : ExactSizedCyclicEdgeCut H 5) :
     (inferInstance : Fintype ({f | cut.side f} : Set (OrbitFace R))) := Subsingleton.elim _ _
 
 include sphere degrees in
-theorem interior_cycle (C : cycleGraph 5 ↪g G) (cut : ExactSizedCyclicEdgeCut H 5)
-    (separates : ∀ d : G.Dart, ((R).edgeOf d).val ∈ (NativeInducedFiveCut.walk C).edges ↔
-      (cut.side (dartOrbitFace R d) ∧ ¬ cut.side (dartOrbitFace R d.symm)) ∨
-      (cut.side (dartOrbitFace R d.symm) ∧ ¬ cut.side (dartOrbitFace R d)))
+theorem interior_cycle_of_unique (cut : ExactSizedCyclicEdgeCut H 5)
+    (unique : Function.Injective
+      (fun p : BoundaryDart (D).toRotationSystem cut.side => p.val.val.fst))
     (boundary : BoundaryCycle D {f | cut.side f}) (large : 6 ≤ Nat.card {f // cut.side f}) :
     HasCycleOnSide H (PlanePatchInwardCut.interiorSide D _ boundary) := by
-  obtain ⟨patch,periods,ports⟩ := NativeFiveShorePatch.patch_geometry rotation sphere degrees C cut
-    separates boundary
+  obtain ⟨patch,periods,ports⟩ := NativeFiveShorePatch.patch_geometry_of_unique
+    rotation sphere degrees cut unique boundary
   have faceLower : ∀ f ∈ innerFaces (patchData D _ boundary).toRotationSystem,
       5 ≤ (orbitFaceDarts (patchData D _ boundary).toRotationSystem f).card := by
     intro f member
@@ -77,19 +76,28 @@ theorem interior_cycle (C : cycleGraph 5 ↪g G) (cut : ExactSizedCyclicEdgeCut 
   exact ⟨w.property,allAway w onCycle⟩
 
 include sphere degrees in
-theorem boundary_lower_ten (C : cycleGraph 5 ↪g G) (cut : ExactSizedCyclicEdgeCut H 5)
+theorem interior_cycle (C : cycleGraph 5 ↪g G) (cut : ExactSizedCyclicEdgeCut H 5)
     (separates : ∀ d : G.Dart, ((R).edgeOf d).val ∈ (NativeInducedFiveCut.walk C).edges ↔
       (cut.side (dartOrbitFace R d) ∧ ¬ cut.side (dartOrbitFace R d.symm)) ∨
       (cut.side (dartOrbitFace R d.symm) ∧ ¬ cut.side (dartOrbitFace R d)))
     (boundary : BoundaryCycle D {f | cut.side f}) (large : 6 ≤ Nat.card {f // cut.side f}) :
+    HasCycleOnSide H (PlanePatchInwardCut.interiorSide D _ boundary) :=
+  interior_cycle_of_unique rotation sphere degrees cut
+    (NativeFiveShorePatch.port_unique rotation sphere degrees C cut separates) boundary large
+
+include sphere degrees in
+theorem boundary_lower_ten_of_unique (cut : ExactSizedCyclicEdgeCut H 5)
+    (unique : Function.Injective
+      (fun p : BoundaryDart (D).toRotationSystem cut.side => p.val.val.fst))
+    (boundary : BoundaryCycle D {f | cut.side f}) (large : 6 ≤ Nat.card {f // cut.side f}) :
     10 ≤ boundary.walk.length := by
-  obtain ⟨patch,_,ports⟩ := NativeFiveShorePatch.patch_geometry rotation sphere degrees C cut
-    separates boundary
+  obtain ⟨patch,_,ports⟩ := NativeFiveShorePatch.patch_geometry_of_unique
+    rotation sphere degrees cut unique boundary
   have budgetLemma := PlanePatchInwardCut.boundary_card_bound D _ boundary
   rw [shore_fintype rotation sphere cut] at budgetLemma
   have budget := budgetLemma patch
   rw [ports] at budget
-  have inner := interior_cycle rotation sphere degrees C cut separates boundary large
+  have inner := interior_cycle_of_unique rotation sphere degrees cut unique boundary large
   have outer : HasCycleOnSide H (fun f => ¬ PlanePatchInwardCut.interiorSide D _ boundary f) :=
     HasCycleOnSide.mono (fun _ outside inside => outside inside.choose) cut.houtside_cycle
   have lower := MatchingFiveShoreBridge.boundary_lower
@@ -102,6 +110,16 @@ theorem boundary_lower_ten (C : cycleGraph 5 ↪g G) (cut : ExactSizedCyclicEdge
       (mem_crossingEdgeFinset_iff _ e).symm
   rw [edges] at budget
   omega
+
+include sphere degrees in
+theorem boundary_lower_ten (C : cycleGraph 5 ↪g G) (cut : ExactSizedCyclicEdgeCut H 5)
+    (separates : ∀ d : G.Dart, ((R).edgeOf d).val ∈ (NativeInducedFiveCut.walk C).edges ↔
+      (cut.side (dartOrbitFace R d) ∧ ¬ cut.side (dartOrbitFace R d.symm)) ∨
+      (cut.side (dartOrbitFace R d.symm) ∧ ¬ cut.side (dartOrbitFace R d)))
+    (boundary : BoundaryCycle D {f | cut.side f}) (large : 6 ≤ Nat.card {f // cut.side f}) :
+    10 ≤ boundary.walk.length :=
+  boundary_lower_ten_of_unique rotation sphere degrees cut
+    (NativeFiveShorePatch.port_unique rotation sphere degrees C cut separates) boundary large
 
 include sphere degrees in
 theorem ten_boundaries (C : cycleGraph 5 ↪g G)
