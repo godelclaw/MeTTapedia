@@ -1,0 +1,121 @@
+{
+  "date": "2026-11-16",
+  "status": "The original noncore upper degree six supplies successor low fringes after native core folds and degree-two deletions, without the at-most-five remote-five threshold. A checked degree-three control refutes the analogous generalized continuation rule.",
+  "lean_proved": [
+    "A singleton noncore fibre has a surjection from old neighbours onto target neighbours; its simple degree cannot increase.",
+    "The actual wheel quotient of any five/six source keeps every noncore simple degree at most six.",
+    "The native core fold has an exact noncore degree balance, including each erased rim incidence.",
+    "Legal core folds and native degree-two deletions preserve the noncore upper degree six and supply another actual core neighbour of native degree at most four.",
+    "With remote minimum five and a remote-five budget of twelve, both moves preserve these conditions, actual spherical geometry and whole-colouring reconstruction, losing twelve or six actual darts."
+  ],
+  "geometric_domains": {
+    "wheel": "One actual matched-wheel cluster in a finite simple five/six source; the upper bound concerns its simple quotient graph.",
+    "native_fold": "Actual loopless spherical triangular rotation system, minimum native degree four, a prescribed legal core-containing opposite pair and native degrees at most six outside the core.",
+    "native_two_deletion": "Actual loopless spherical triangular rotation system on more than three vertices, a degree-two fringe with its first neighbour marked as core, and native degrees at most six outside the core."
+  },
+  "scope_limits": [
+    "No at-most-five threshold supplier occurs in the audited positive proof dependencies.",
+    "Universal initial wheel normalization, first-move supply, degree-three continuation and all terminal cases remain open.",
+    "The degree-three control is an independent program replay of actual sphere rotations and deletion first returns, not a Lean theorem.",
+    "Reachability of that control from an original five/six wheel source is not established. Alternative joint moves are not refuted.",
+    "Full five/six coverage and higher-degree coverage remain open. No additional classical certificate or rule is removed."
+  ],
+  "audit": {
+    "roots": 9,
+    "reachable_declarations": 9204,
+    "standard_axioms_only": true,
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "counterexample minimality",
+      "bulk repair data",
+      "at-most-five remote-defect suppliers"
+    ],
+    "checks_actual_degree_balance_native_geometry_original_budget_complete_witnesses_and_dart_descent": true
+  },
+  "fresh_leaf_modules": [
+    {
+      "module": "MettapediaFourColor.CoreQuotientUpperDegree",
+      "source_sha256": "7ce8608c108519abecbabc060442647f93a17e25033439f990b2f406aef2dd96",
+      "exit_code": 0,
+      "frontend_wall_seconds": 2.952,
+      "olean_bytes": 103112,
+      "olean_sha256": "7912df0fb77344675439badec3e265d4c079b41244fcfc61ed5e8ff8212e33d8"
+    },
+    {
+      "module": "MettapediaFourColor.NativeCoreFourUpper",
+      "source_sha256": "796592cf7595ea0a557359729715aff69b782ce793fb3d37e82fc51689fcd727",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.7,
+      "olean_bytes": 495336,
+      "olean_sha256": "d4589e1c81ab5e6ef575bd1071974e4ccdc6b7765193d1bef67ab74a219d0760"
+    },
+    {
+      "module": "MettapediaFourColor.NativeCoreTwoUpper",
+      "source_sha256": "1e5009381e1e3094f5018a8e960837afa9a2dcdaf41acd7775c290ab5a85c321",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.564,
+      "olean_bytes": 543928,
+      "olean_sha256": "bbb399c6e0daec6e98f1d98d2ad7ea17179fd0c20536864ee70d2a52f11d219e"
+    },
+    {
+      "module": "MettapediaFourColor.NativeCoreUpperReduction",
+      "source_sha256": "1127a66967e78d7f2e102ec0969d66a6ef9bc34c6b69ae25c4de483923dbb17e",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.061,
+      "olean_bytes": 555688,
+      "olean_sha256": "d5d2b5c2d34993f98b3a2b1c542868b1e2c38390d1699baa46c9bf0e853da443"
+    },
+    {
+      "module": "MettapediaFourColor.NativeCoreUpperAudit",
+      "source_sha256": "e65c5af01fcd82dd7b36632e34913587c74b294253e439767c726138780d1e5c",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.955,
+      "olean_bytes": 2608,
+      "olean_sha256": "136b988ac0c7d1042a443a8a98b0e88f67d8cb64493758826267fe3150090a58"
+    }
+  ],
+  "fresh_frontend_seconds": 19.232,
+  "source_and_current_object_hashes_checked": true,
+  "native_code_generation": false,
+  "degree_three_control": {
+    "fixture": "three-fringe-stall.json",
+    "fixture_sha256": "38cb68cc52c47cc8fe343ccb33f30d77aaf79a96fb03d4934b3c6534152c7846",
+    "verifier": "verify_three_fringe_stall.py",
+    "verifier_sha256": "14574967a780ce9c25ca7c6dc4631aa07c85849f5e8c321bbf8a9fe951f5197c",
+    "replay": {
+      "verified": true,
+      "source_vertices": 43,
+      "output_vertices": 42,
+      "source_darts": 246,
+      "output_darts": 240,
+      "source_faces": 82,
+      "output_faces": 80,
+      "remote_fives": 9,
+      "low_before": [
+        42
+      ],
+      "low_after": [],
+      "output_core_degree": 7,
+      "actual_rotation_first_returns_checked": true,
+      "lean_proved": false
+    },
+    "malformed_controls_rejected": [
+      "duplicate simple edge",
+      "changed cyclic order",
+      "wrong deleted vertex"
+    ]
+  },
+  "complete_proof_regression": {
+    "jobs": 11747,
+    "exit_code": 0,
+    "contains_cached_jobs": true
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
