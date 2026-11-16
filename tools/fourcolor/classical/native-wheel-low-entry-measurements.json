@@ -1,0 +1,91 @@
+{
+  "date": "2026-11-16",
+  "status": "Every original spherical triangulation with degrees five or six and more than seventy-two vertices is independently coloured, or supplies a strict native spherical triangular output with an actual core-adjacent vertex of degree at most four.",
+  "lean_proved": [
+    "An actual prescribed redundant edge may be suppressed before arbitrary normalization; its two original darts remain excluded from the final projection.",
+    "For two actual adjacent digons, both prescribed suppressions are retained, with an independent colouring of the possible single-edge terminal.",
+    "An injective native-star projection omitting two distinct original outgoing darts lowers actual native degree by at least two, including parallel edge occurrences.",
+    "The complete petal star supplies both distinct missing darts at its actual free vertex. The free vertex has a singleton label fibre outside the contracted core.",
+    "A matched-wheel source of maximum degree six supplies a normalized native vertex of degree at most four and its actual edge to the core.",
+    "Euler and the original five/six recognizer supply the entire strict spherical low-fringe entry above seventy-two vertices. Every complete smaller native colouring reconstructs the original source through the existing shared witness theorem."
+  ],
+  "scope_limits": [
+    "The normalized map can retain parallel edges; endpoint simplicity is not assumed.",
+    "Transport of the full noncore upper-degree and remote-curvature budget to the native map remains separate.",
+    "Universal continuation, especially degree-three stalls, and independent small-source terminals remain open.",
+    "Higher-degree source coverage remains open.",
+    "No completed Four Colour theorem, configuration certificates, discharging or counterexample minimality enters the constructive roots.",
+    "No additional classical certificate or rule is removed."
+  ],
+  "attribution": "Literal surgery reuses Gonthier permutation geometry through Emery's pinned Lean port; original facial recognition, prescribed normalization and the degree-loss consumer retain actual shared witnesses.",
+  "audit": {
+    "roots": 10,
+    "reachable_declarations": 26230,
+    "standard_axioms_only": true,
+    "requires_actual_source_supply_two_prescribed_deletions_independent_terminal_native_star_injection_strict_sphere_and_shared_reconstruction": true,
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "counterexample minimality",
+      "bulk repair data"
+    ]
+  },
+  "fresh_leaf_modules": [
+    {
+      "module": "MettapediaFourColor.PrescribedDigonNormalization",
+      "source_sha256": "4d9e88292600dea87fd742593ce05709a4b80bc8febffb007dee287a5fe61be4",
+      "exit_code": 0,
+      "frontend_wall_seconds": 2.265,
+      "olean_bytes": 464720,
+      "olean_sha256": "b5976ce38ecae24fc96677fda2d41d7a63257be7e44d7f63fd5e05ef2f829fda"
+    },
+    {
+      "module": "MettapediaFourColor.NativeProjectionDegree",
+      "source_sha256": "dab631af5cec66d6487ab70592d84ceed2755dbf8f38586f370239a5a017e6a4",
+      "exit_code": 0,
+      "frontend_wall_seconds": 2.993,
+      "olean_bytes": 111408,
+      "olean_sha256": "5931aba9473e502d5e75322e10a4cea58ff86643a3dccc435ef81b7028807345"
+    },
+    {
+      "module": "MettapediaFourColor.CoreWheelLowNormalization",
+      "source_sha256": "258e2d2277b659ff3a3af460b2d6c193567db46080f48b30b28a9cbf40482467",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.862,
+      "olean_bytes": 577584,
+      "olean_sha256": "40673d27aff6d192771ba82b087b0592433617e7a6d3fddc7f9b278a7b386a3f"
+    },
+    {
+      "module": "MettapediaFourColor.OriginalWheelLowEntry",
+      "source_sha256": "6ee530be95e89bc258a629fa6e23df3516adec2cd9e60979cb6d624ab6601b9d",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.577,
+      "olean_bytes": 406472,
+      "olean_sha256": "818c4e23acdddf1817aadc4293c1f7dd2d8f6c6a8e1f216b663d4c308c7bea2c"
+    },
+    {
+      "module": "MettapediaFourColor.NativeWheelLowEntryAudit",
+      "source_sha256": "f03ef6b6758307901c36d6dd5dab54af2705b72f2c49318b3326daa5267f670d",
+      "exit_code": 0,
+      "frontend_wall_seconds": 9.772,
+      "olean_bytes": 2600,
+      "olean_sha256": "102c348c956a95f18e1eda35facc635ddbf1e5f350b146f509790fb67bf278c3"
+    }
+  ],
+  "fresh_frontend_seconds": 24.469,
+  "source_and_current_object_hashes_checked": true,
+  "fresh_leaf_warnings": 0,
+  "native_code_generation": false,
+  "complete_proof_regression": {
+    "jobs": 11747,
+    "exit_code": 0,
+    "contains_cached_jobs": true
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
