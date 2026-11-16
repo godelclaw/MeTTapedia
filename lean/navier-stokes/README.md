@@ -140,6 +140,12 @@ checks the repaired geometric bill on one preserved field and derives its
 actual transport commutator. That source has a finite original-energy
 payment in `L1`; the critical geometric history estimate remains open.
 
+The [direct high-curl payment](labs/README.md#fixed-filter-sources-are-paid-in-the-required-critical-test)
+strengthens the fixed-filter source bound to `L2` and pays its actual
+entropy test with one quarter of natural high-curl diffusion. Parent work
+has an original-data price. The remaining signed fine renewal is open;
+full-curl reconstruction retains explicit original-data costs.
+
 ## Whole-space continuation from a velocity L4 cap
 
 [`WholeSpaceL4Continuation`](MettapediaNS/WholeSpaceL4Continuation.lean)

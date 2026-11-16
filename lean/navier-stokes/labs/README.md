@@ -126869,3 +126869,103 @@ clipped normal part additionally retains signed level-set diffusion and
 the transport/Hodge commutator. Those terms and the original-data bound
 for `integral[Rfine3D-(nu/2)Deta]` remain open. The new observer preserves
 the unpaid history rather than replacing it with an autonomous model.
+
+## Fixed-filter sources are paid in the required critical test
+
+[`critical_filter_payment.py`](critical_filter_payment.py) checks an
+analytic all-prefix payment for the **actual** fixed-filter source.
+The previous `L1` estimate remains true; a separate smoothing argument
+now supplies the stronger norm needed by the critical entropy. This does
+not construct the remaining arbitrary-data renewal allowance.
+
+Retain the same unforced fluid, original heat `h`, generated velocity
+`b=u-h`, and fixed original `sigma,delta>0`. Put
+
+```text
+G=exp(sigma Delta), P=I-G, bh=P b, v=curl bh, eta=curl b,
+c=u-bh=h+Gb, E0=||u0||2^2, Lsigma=||grad g_sigma||2,
+Msigma=2Lsigma sqrt(E0), Fsigma=4Lsigma E0+M1 sqrt(E0).
+```
+
+The Gaussian convolution constant is finite on both domains. On `R3`,
+`Lsigma^2=3/(64sqrt(2) pi^(3/2) sigma^(5/2))`; on the standard torus it
+is `V^(-1)sum_k |k|^2 exp(-2sigma|k|^2)`, with physical-volume norms.
+Actual energy and heat contraction give `||b||2<=2sqrt(E0)` and
+`||grad c||op,infinity<=M1+Msigma` on every supplied prefix.
+
+Incompressibility gives the exact source decomposition
+
+```text
+Cb=[u.grad,P]b=div G(b tensor u)-u.grad Gb,
+||Cb||2<=4Lsigma E0,
+F=Cb-P(u.grad h),       ||F||2<=Fsigma.
+```
+
+Both commutator terms have low input or output and are bounded by
+Gaussian convolution; no future derivative norm is used. This does not
+upgrade a generic weak force. An external body force would retain its
+additional filtered term.
+
+Write `H=grad bh` and `T(C,H)_i=epsilon_ijk C_lj H_kl`, summing repeated
+indices. The actual curl equation and entropy balance are
+
+```text
+(partial_t+u.grad-nu Delta)v=(v.grad)bh-T(grad c,H)+curl F,
+Av'+nu Dv=Rpure+Tparent+integral F.curl(a(v)v).
+```
+
+Here `Av=integral Phi_delta(v)` and `Dv` is its **own** Hessian diffusion.
+The full pressure is retained before taking curl. It still governs future
+axis geometry; the filtered velocity is not independently unforced NS.
+The exact positive-square identity in the checker proves
+
+```text
+|curl(a(v)v)|^2<=2a(v) d_v,
+|integral F.curl(a(v)v)|<=nu Dv/4+2a_delta Fsigma^2/nu,
+|Tparent|<=sqrt(2)a_delta(M1+Msigma)Zeta.
+```
+
+Thus diffusion pays the required derivative-weighted source test, including
+at zero entropy stock and arbitrary finite amplitude. No unknown test
+`L-infinity` norm is inserted. Reuse the preceding exact geometric split
+`Rpure=RgeoH+Rfine3D`, with its original clipped normal component and
+`|RgeoH|<=Cgeo Zeta`, `Cgeo=3sqrt(2)C4sqrt(M1)`. One known bank is
+
+```text
+Cknown=sqrt(2)a_delta(M1+Msigma)+Cgeo,
+Jknown=Cknown[2E0/nu-integral_0^t Zeta]
+                            +(2a_delta Fsigma^2/nu)(Horizon-t)>=0,
+[Av+Jknown]'+(3nu/4)Dv<=Rfine3D.
+```
+
+The initial price is finite from original data, viscosity and prescribed
+horizon, before every actual prefix. Its spent energy and elapsed time
+are carried across seams. All its terms have critical NS scaling; no
+arbitrary-data power gain is asserted.
+
+The remaining **open** natural-diffusion input is one finite original
+`Knatural` bounding `integral[Rfine3D-(nu/2)Dv]`. It would give
+`Av+Jknown+(nu/4)integral Dv<=Jknown(0)+Knatural`.
+This is a distinct premise from the earlier half-`Dfull` input.
+
+Full reconstruction is explicit. With `l=G eta`,
+
+```text
+||l||2^2<=2E0/(e sigma), ||grad l||2^2<=4E0/(e^2 sigma^2),
+Afull<=2Av+a_delta||l||2^2,
+Dfull<=4sqrt(1+Msigma/delta)Dv+2a_delta||grad l||2^2.
+```
+
+These finite original-data costs connect the surviving input to the same
+full-curl continuation adapter on both domains. They hold for any fixed
+positive `delta`; they do not alter the earlier small-loss diffusion
+transfer or its precise `50/121` fraction. The proof has not supplied
+`Knatural`, excluded repeated fine renewal or established global regularity.
+
+Checks cover the entropy-test square identity, actual curl contraction,
+source absorption fraction, Gaussian constant, bank spending and scaling.
+A small spatial fixture retains the full NS tangent with no output mode
+removed: its curl-equation error is below `9.3e-14` and integrated-balance
+error below `2.6e-12`. That fixture is not an evolved same-datum history
+or continuum enclosure. The all-prefix estimates above are analytic,
+not new Lean certificates. No new NS trajectory is simulated.
