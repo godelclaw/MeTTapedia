@@ -49,6 +49,20 @@ distinguishes the generic Lean law from that program-checked occurrence.
 Universal extraction from the first chart contact, and the non-annular
 defect cases, remain open. No additional classical removal is credited.
 
+The [native cut criterion](MettapediaFourColor/NativeAnnulusRecognition.lean)
+now obtains both indexed disk caps from the actual induced rotation,
+two complete boundary circuits, triangular returns and exact source-degree
+losses. Inherited Euler balance forces separation; component restriction
+preserves the original face steps and accounts for every retained edge.
+The [native replay](../../tools/fourcolor/classical/check_annulus_native_cut.py)
+checks those geometric inputs in the two cap constructions and the
+preserved large source. After its shortening, the 4,327-vertex residual
+has only two simple regular straight-transport cycles. Both develop just
+two band steps and are too thin for another row-pair shortening.
+This refutes that particular universal supply assertion; non-straight
+bands and other compatible reductions remain undecided. Supplying the
+cut criterion from arbitrary first contact is still open.
+
 [Native facial transport](MettapediaFourColor/FlatTransportDefect.lean) now
 proves that every two-dimensional translation orbit on a five/six sphere
 encounters a pentagon, with a transcript whose earlier sources are six-valent.

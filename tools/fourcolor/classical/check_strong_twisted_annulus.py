@@ -46,7 +46,7 @@ def develop(root):
     return rows,events
 
 
-def shorten(rows,pairs=1):
+def shorten(rows,pairs=1,*,return_model=False):
     width=len(rows[0]);H=len(rows)-1;h=H-2*pairs
     assert h>=1
     valid,bandfaces=chart(rows);assert valid
@@ -95,12 +95,13 @@ def shorten(rows,pairs=1):
     assert len(M['vertices'])-len(target['vertices'])==2*pairs*width
     assert len(M['source'])-len(target['source'])==12*pairs*width
     assert set(dict(target['graph'].degree()).values())<={5,6}
-    return dict(width=width,source_bands=H,target_bands=h,pairs_removed=pairs,
+    receipt=dict(width=width,source_bands=H,target_bands=h,pairs_removed=pairs,
                 cap_vertices=[len(C) for C in capsets],source_vertices=len(G),
                 target_vertices=len(target['vertices']),dart_drop=12*pairs*width,
                 all_source_edges_reconstruct=True,every_actual_cap_vertex_fixed=True,
                 target_native_spherical=True,target_degrees=dict(Counter(dict(target['graph'].degree()).values())),
                 rows=[[d[0] for d in row] for row in rows])
+    return (target,receipt) if return_model else receipt
 
 
 def cap_rotation(vertices,inside,incidence,boundary):

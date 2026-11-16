@@ -1,0 +1,251 @@
+{
+  "date": "2026-11-16",
+  "status": "Audited native cap extraction from actual induced-cut geometry; occurrence supply from arbitrary first contact remains open.",
+  "lean_proved": [
+    "Two injective cyclic boundary dart readings enumerate two distinct complete facial orbits. Triangular returns elsewhere give the exact face budget.",
+    "Actual source degree sums and spherical Euler balance derive the complement budget from six-valent removed vertices and exactly two lost neighbours at each of the two boundary rings.",
+    "Inherited Euler balance rules out a connected complement. Ambient graph paths and the derived frontier force exactly the two prescribed connected components.",
+    "Restricting to either actual component preserves the original induced vertex and face steps through the same ambient first-return arcs.",
+    "Each component has spherical disk Euler balance, a simple ordered outer facial circuit, triangular interior faces and the required minimum degree. Both complete indexed cap seams are derived.",
+    "The component regions are disjoint and cover every retained vertex. Every retained source edge belongs to one of them."
+  ],
+  "geometric_inputs": [
+    "Original finite simple spherical triangulation with minimum degree at least four.",
+    "A specified proper induced cut with a removed vertex, two injective cyclic boundary readings, their actual first-return face steps and triangular returns elsewhere.",
+    "Every removed vertex has degree six. The source loses exactly two neighbours at each listed boundary vertex and none at other retained vertices."
+  ],
+  "audit": {
+    "module": "MettapediaFourColor.NativeAnnulusRecognitionAudit",
+    "roots": 33,
+    "reachable_declarations": 9147,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "minimal-counterexample assumptions"
+    ]
+  },
+  "fresh_leaf_modules": [
+    {
+      "module": "MettapediaFourColor.CyclicFacialRings",
+      "source_sha256": "75cc35d2787d490541f583df01d273a45fcb46b4b2447e50e3faa712b47ab772",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.52,
+      "olean_bytes": 303768,
+      "olean_sha256": "8854d0224c5b93dc98052b03e98b5aa1416d857f9200971f604c6b61d4ee012d"
+    },
+    {
+      "module": "MettapediaFourColor.InducedAnnulusSeparation",
+      "source_sha256": "feac87e62ab9350e569f9520bf71b1ea3c96151554bb0015d2542bcd49f7cc02",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.581,
+      "olean_bytes": 258016,
+      "olean_sha256": "78b34d02f3bcf0f413c76e085c99b36eb6e62c52d5d9a3035f5f0b1ea96e479a"
+    },
+    {
+      "module": "MettapediaFourColor.InducedComponentRotation",
+      "source_sha256": "8081b25c36a8a30333c47be22eacabc9ef47aab800aa9f329b3cbd0d321ab35d",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.23,
+      "olean_bytes": 151728,
+      "olean_sha256": "c0c7bf5f44222da01f153f4ed797fd7ef8208c0197342f10bb44d3f6b2d23627"
+    },
+    {
+      "module": "MettapediaFourColor.InducedComponentRegion",
+      "source_sha256": "f6d6d49f517c26cfc9f73dc5a3214cbacb69a92146242af828a4b5eaf27d51ef",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.018,
+      "olean_bytes": 148848,
+      "olean_sha256": "ffd6171a400de083f408c4e700ef874524e861f892789d4f8ab0dfb2ef95470b"
+    },
+    {
+      "module": "MettapediaFourColor.InducedAnnularCaps",
+      "source_sha256": "4c16f13ed9549bc4b340de9a60376567f1b5fabc8939eb3be83d01b512d9d5b2",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.098,
+      "olean_bytes": 587080,
+      "olean_sha256": "055d1bf10fab003103b0ae4be4cc647b9f831848a63229b8223416271ad2ce15"
+    },
+    {
+      "module": "MettapediaFourColor.InducedAnnulusBudget",
+      "source_sha256": "1d51a9b92e950730d40b9cd68dda1b9ae2c63c34c84a7a702863daf6163dcba2",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.702,
+      "olean_bytes": 361576,
+      "olean_sha256": "58b5e09c5c752cfe0f2fb20733698e1bd2d2128a10fb06c9799fde1a435abf14"
+    },
+    {
+      "module": "MettapediaFourColor.NativeAnnulusRecognition",
+      "source_sha256": "8ae1b491709e7ad902d11a9f81a67535690af363579447b5a696eee5ec49696a",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.897,
+      "olean_bytes": 686048,
+      "olean_sha256": "aa838102bf79b5c9529d312ceeeae1537f6b9ba217d23ae5acbca7405dab5502"
+    },
+    {
+      "module": "MettapediaFourColor.NativeAnnulusRecognitionAudit",
+      "source_sha256": "a609eb2b322745dffea1e2810293943239349a535206519669ecb45261a834ff",
+      "exit_code": 0,
+      "frontend_wall_seconds": 8.829,
+      "olean_bytes": 2608,
+      "olean_sha256": "d416ce71af179177a986d205a900490c0c92d8b411e3a37a9b0d7141288e84bb"
+    }
+  ],
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "native_code_generation": false,
+  "frontend_wall_seconds_total": 33.875,
+  "program_checked_occurrences": {
+    "status": "native induced-cut reading and residual replay passed",
+    "readings": [
+      {
+        "source": "wheels",
+        "reading": {
+          "width": 5,
+          "band_steps": 4,
+          "removed_vertices": 15,
+          "retained_vertices": 12,
+          "retained_darts": 40,
+          "facial_circuits": 12,
+          "complete_boundary_circuits": 2,
+          "retained_components": 2,
+          "induced_euler_characteristic": 4,
+          "exact_degree_loss": true,
+          "all_removed_six": true,
+          "every_retained_edge_belongs_to_one_cap": true,
+          "row_pair_shortening_available": true
+        }
+      },
+      {
+        "source": "asymmetric",
+        "reading": {
+          "width": 5,
+          "band_steps": 4,
+          "removed_vertices": 15,
+          "retained_vertices": 17,
+          "retained_darts": 70,
+          "facial_circuits": 22,
+          "complete_boundary_circuits": 2,
+          "retained_components": 2,
+          "induced_euler_characteristic": 4,
+          "exact_degree_loss": true,
+          "all_removed_six": true,
+          "every_retained_edge_belongs_to_one_cap": true,
+          "row_pair_shortening_available": true
+        }
+      },
+      {
+        "source": "preserved strong sphere",
+        "reading": {
+          "width": 106,
+          "band_steps": 4,
+          "removed_vertices": 318,
+          "retained_vertices": 4221,
+          "retained_darts": 24890,
+          "facial_circuits": 8228,
+          "complete_boundary_circuits": 2,
+          "retained_components": 2,
+          "induced_euler_characteristic": 4,
+          "exact_degree_loss": true,
+          "all_removed_six": true,
+          "every_retained_edge_belongs_to_one_cap": true,
+          "row_pair_shortening_available": true
+        }
+      }
+    ],
+    "shortening": {
+      "width": 106,
+      "source_bands": 4,
+      "target_bands": 2,
+      "pairs_removed": 1,
+      "cap_vertices": [
+        2076,
+        2145
+      ],
+      "source_vertices": 4539,
+      "target_vertices": 4327,
+      "dart_drop": 1272,
+      "all_source_edges_reconstruct": true,
+      "every_actual_cap_vertex_fixed": true,
+      "target_native_spherical": true,
+      "target_degrees": {
+        "6": 4315,
+        "5": 12
+      }
+    },
+    "residual": {
+      "vertices": 4327,
+      "directed_darts": 25950,
+      "exhaustive_regular_simple_cycles": 2,
+      "readings": [
+        {
+          "width": 106,
+          "band_steps": 2,
+          "removed_vertices": 106,
+          "retained_vertices": 4221,
+          "retained_darts": 24890,
+          "facial_circuits": 8228,
+          "complete_boundary_circuits": 2,
+          "retained_components": 2,
+          "induced_euler_characteristic": 4,
+          "exact_degree_loss": true,
+          "all_removed_six": true,
+          "every_retained_edge_belongs_to_one_cap": true,
+          "row_pair_shortening_available": false
+        },
+        {
+          "width": 106,
+          "band_steps": 2,
+          "removed_vertices": 106,
+          "retained_vertices": 4221,
+          "retained_darts": 24890,
+          "facial_circuits": 8228,
+          "complete_boundary_circuits": 2,
+          "retained_components": 2,
+          "induced_euler_characteristic": 4,
+          "exact_degree_loss": true,
+          "all_removed_six": true,
+          "every_retained_edge_belongs_to_one_cap": true,
+          "row_pair_shortening_available": false
+        }
+      ]
+    },
+    "failed_implication": "Every five/six sphere with more than72 vertices has a simple regular opposite-edge orbit developing at least three triangular-band steps with six-valent interior rows.",
+    "scope": "The two remaining actual straight cycles are too thin for this operation. Other contacts, non-straight bands, folds and adaptive reductions are undecided. Generic recognition is Lean-proved; these occurrence checks are program evidence."
+  },
+  "scope": {
+    "original_source_occurrence_supply_in_lean": false,
+    "geometric_cut_to_two_native_caps_in_lean": true,
+    "source_chart_cells_to_cut_reading_in_lean": false,
+    "original_source_isomorphism_to_constructed_capped_band_in_lean": false,
+    "full_five_six_coverage": false,
+    "non_annular_core_elimination": false,
+    "higher_degree_coverage": false,
+    "new_colouring_tables": 0,
+    "new_repair_certificates": 0
+  },
+  "negative_result_scope": "One explicit native4327-vertex sphere refutes the stated straight-orbit thickness supplier. This is program-checked, not a Lean impossibility result; other charts, contact repairs and adaptive choices remain open.",
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "lane_regression": {
+    "status": "passed",
+    "exit_code": 0,
+    "jobs": 11747,
+    "completed_utc": "2026-11-16T11:14:30+00:00",
+    "scope": "Eight new leaves freshly replayed separately; lane regression includes cached jobs.",
+    "command": "lanebuild lean/mettapedia 4 FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+  },
+  "replay_programs": [
+    "tools/fourcolor/classical/check_annulus_native_cut.py",
+    "tools/fourcolor/classical/check_strong_twisted_annulus.py",
+    "tools/fourcolor/classical/check_twisted_cap_band.py"
+  ]
+}
