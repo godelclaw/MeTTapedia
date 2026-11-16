@@ -1,0 +1,206 @@
+{
+  "date": "2026-11-16",
+  "status": "An induced original five-cycle supplies an exact matching cyclic-five cut; five-vertex shores reconstruct a degree-five filling, and unfilled cycles supply larger connected shores with an actual face-occurrence budget.",
+  "mathematical_inputs": [
+    "A finite connected simple spherical triangulation with degrees five or six.",
+    "An actual induced five-cycle in the original graph."
+  ],
+  "lean_proved": [
+    "The entire five-cycle edge support maps to the actual exact dual cut. The crossing edges form a matching.",
+    "Each shore is connected, contains a cycle and has at least five vertices.",
+    "A five-vertex shore contains one whole dual face; its source degree-five vertex meets the entire original five-cycle.",
+    "An unfilled five-cycle forces both connected dual shores to have at least seven vertices.",
+    "The same cut has exactly five actual transition faces, exactly two crossing occurrences per face, and at most twenty remaining facial occurrences."
+  ],
+  "scope_limits": [
+    "No assertion that a numerical face budget supplies simple ten-cycle boundaries.",
+    "Nontrivial five-cut ring classification, finite peeling and actual cylinder recognition remain open.",
+    "No universal induced-five filling or five/six colouring theorem is claimed.",
+    "The at-most-72-vertex residual, induction-domain closure and higher-degree coverage remain open.",
+    "No additional original certificate removal."
+  ],
+  "audit": {
+    "module": "MettapediaFourColor.NativeFiveCutGeometryAudit",
+    "roots": 17,
+    "reachable_declarations": 23265,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "required_consumer_dependencies": [
+      "FourColor.NativeInducedFiveCut.exists_cyclic_cut",
+      "FourColor.NativeFiveShoreFilling.filling_of_shore",
+      "FourColor.NativeFiveShoreFilling.pure_face_count",
+      "FourColor.ExactCutFaceBudget.face_crossings",
+      "FourColor.ExactCutFaceBudget.perimeter_budget"
+    ],
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "counterexample minimality",
+      "older minimality-based induced-five filling and shore consumers"
+    ]
+  },
+  "fresh_leaf_modules": [
+    {
+      "module": "MettapediaFourColor.NativeInducedFiveCut",
+      "source_sha256": "8822f5f46e5edc9eee87b160a7b616e075b86d5a282fff97db6eed5abefe2f17",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.469,
+      "olean_bytes": 980312,
+      "olean_sha256": "21ee01e661a23934b9669766eba464e606cf1d5b49beb81fefe1133d62e6d1a3"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFiveShoreFilling",
+      "source_sha256": "b8d44e00aef2a4691124f241b8d778cfdafc70925ca5b915cef7183afae426e9",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.227,
+      "olean_bytes": 916832,
+      "olean_sha256": "d4f31fdc6c0f69bdb60fc08cab832bc8b3987f19056745a543f37ef7e81b76d6"
+    },
+    {
+      "module": "MettapediaFourColor.ExactCutFaceBudget",
+      "source_sha256": "08e4e3c094c27be8245c7ee803c87166531a09fa591de9bb380579651c78dc88",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.285,
+      "olean_bytes": 165744,
+      "olean_sha256": "043cef5677d442aff3c537ae055a0421a4e09be787d78f4990bc873a47ae7c1c"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFiveCutGeometry",
+      "source_sha256": "87fd5e3834706545131b709145548fc0c9fe2ac2b92ea56048d7a4844dd9dba8",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.928,
+      "olean_bytes": 503608,
+      "olean_sha256": "df5bfd870b8aa3fe831b54561e7d5970195e446b3d2b93ed81e17038b8ce09fc"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFiveCutGeometryAudit",
+      "source_sha256": "7a5ffb1a8e5f2f02250ec96c65b03c5092f8662bd6e5324516bbcda9e5582475",
+      "exit_code": 0,
+      "frontend_wall_seconds": 13.232,
+      "olean_bytes": 2600,
+      "olean_sha256": "c935e0d5f3bf66d4294470fe7845a33fe994bd04fc0b5d4ca6f0b5982bb93f7e"
+    }
+  ],
+  "fresh_frontend_seconds": 31.141,
+  "native_code_generation": false,
+  "source_and_current_object_hashes_checked": true,
+  "native_program": {
+    "script": "tools/fourcolor/classical/check_native_five_cut_geometry.py",
+    "sha256": "02c004650b4f060c813afc3e7e8fd6f8128945c268b34826e0f1b24a3a5731e8",
+    "result": {
+      "status": "fixed native five-cycle cut replays passed",
+      "cases": [
+        {
+          "source_vertices": 12,
+          "source_faces": 20,
+          "exact_cut_edges": 5,
+          "distinct_cut_endpoints": 10,
+          "connected_shore_vertices": [
+            5,
+            15
+          ],
+          "whole_faces_on_shores": [
+            1,
+            6
+          ],
+          "degree_five_fillings": 1,
+          "actual_transition_faces": 5,
+          "transitions_per_face": 2,
+          "remaining_face_occurrences": 15,
+          "fixture": {
+            "kind": "capped cylinder",
+            "bands": 1,
+            "row": 0,
+            "twist": 0
+          }
+        },
+        {
+          "source_vertices": 17,
+          "source_faces": 30,
+          "exact_cut_edges": 5,
+          "distinct_cut_endpoints": 10,
+          "connected_shore_vertices": [
+            15,
+            15
+          ],
+          "whole_faces_on_shores": [
+            6,
+            6
+          ],
+          "degree_five_fillings": 0,
+          "actual_transition_faces": 5,
+          "transitions_per_face": 2,
+          "remaining_face_occurrences": 20,
+          "fixture": {
+            "kind": "capped cylinder",
+            "bands": 2,
+            "row": 1,
+            "twist": 2
+          }
+        },
+        {
+          "source_vertices": 32,
+          "source_faces": 60,
+          "exact_cut_edges": 5,
+          "distinct_cut_endpoints": 10,
+          "connected_shore_vertices": [
+            25,
+            35
+          ],
+          "whole_faces_on_shores": [
+            11,
+            16
+          ],
+          "degree_five_fillings": 0,
+          "actual_transition_faces": 5,
+          "transitions_per_face": 2,
+          "remaining_face_occurrences": 20,
+          "fixture": {
+            "kind": "capped cylinder",
+            "bands": 5,
+            "row": 2,
+            "twist": 4
+          }
+        },
+        {
+          "source_vertices": 4327,
+          "source_faces": 8650,
+          "exact_cut_edges": 5,
+          "distinct_cut_endpoints": 10,
+          "connected_shore_vertices": [
+            5,
+            8645
+          ],
+          "whole_faces_on_shores": [
+            1,
+            4321
+          ],
+          "degree_five_fillings": 1,
+          "actual_transition_faces": 5,
+          "transitions_per_face": 2,
+          "remaining_face_occurrences": 20,
+          "fixture": {
+            "kind": "preserved thin-band residual",
+            "selected_degree_five_star": 161
+          }
+        }
+      ],
+      "scope": "Program checks of actual edges, rotations and shores. Generic cut/filling/budget theorems are separately Lean-proved. No universal cylinder recognition, source colouring or residual census is inferred."
+    }
+  },
+  "complete_lane": {
+    "jobs": 11747,
+    "exit_code": 0,
+    "contains_cached_jobs": true
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}

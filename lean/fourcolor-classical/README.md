@@ -168,6 +168,31 @@ records seven fresh leaf checks. Five-cycle classification, geometric
 cylinder recognition, the at-most-72-vertex residual and induction-domain
 closure remain open. No additional certificate removal is credited.
 
+An [induced original five-cycle](MettapediaFourColor/NativeInducedFiveCut.lean)
+now supplies its actual matching cyclic five-cut. Its crossed edges retain
+their source identities; both shores are connected and contain cycles.
+[Connected-side Euler](MettapediaFourColor/NativeFiveShoreFilling.lean)
+proves that a five-vertex shore supplies an actual degree-five source
+vertex adjacent to the whole cycle. An unfilled cycle therefore has at
+least seven vertices on each dual shore. These statements use neither
+minimal-counterexample structure nor the older minimality-based filling law.
+
+The [geometric consumer](MettapediaFourColor/NativeFiveCutGeometry.lean)
+also supplies exactly five actual transition faces, exactly two crossing
+occurrences on each, and at most twenty remaining facial occurrences.
+This numerical budget does not yet identify two simple ten-cycle
+boundaries or a sequence of hexagonal rings. Those recognition and peeling
+steps, and the terminal cylinder correspondence, remain open.
+The [audit](MettapediaFourColor/NativeFiveCutGeometryAudit.lean) checks
+17 roots and 23,265 declarations with standard axioms, excluding the
+completed theorem, classical repairs, discharging and minimality-based
+five-cycle filling. The [receipt](../../tools/fourcolor/classical/native-five-cut-geometry-measurements.json)
+records five fresh leaves and four fixed native replays, including two
+unfilled cylindrical cuts and a filled cut in the 4,327-vertex residual.
+Run `python3 tools/fourcolor/classical/check_native_five_cut_geometry.py`.
+The native occurrence replays are program evidence, separate from the
+generic Lean theorems. No further certificate removal is credited.
+
 [Native facial transport](MettapediaFourColor/FlatTransportDefect.lean) now
 proves that every two-dimensional translation orbit on a five/six sphere
 encounters a pentagon, with a transcript whose earlier sources are six-valent.
