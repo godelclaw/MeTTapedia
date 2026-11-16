@@ -146,6 +146,12 @@ entropy test with one quarter of natural high-curl diffusion. Parent work
 has an original-data price. The remaining signed fine renewal is open;
 full-curl reconstruction retains explicit original-data costs.
 
+The [transverse history target](labs/README.md#two-vorticity-components-give-a-smaller-sufficient-history-bill)
+uses Chae--Choe's two-component criterion to connect a transverse reserve to
+full continuation. Its exact bill has one tilting term and no separate
+axial-compression term. The original-data transverse history price remains
+open; the analytic bridge does not establish arbitrary-data regularity.
+
 ## Whole-space continuation from a velocity L4 cap
 
 [`WholeSpaceL4Continuation`](MettapediaNS/WholeSpaceL4Continuation.lean)

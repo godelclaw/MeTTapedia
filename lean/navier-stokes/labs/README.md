@@ -126969,3 +126969,118 @@ removed: its curl-equation error is below `9.3e-14` and integrated-balance
 error below `2.6e-12`. That fixture is not an evolved same-datum history
 or continuum enclosure. The all-prefix estimates above are analytic,
 not new Lean certificates. No new NS trajectory is simulated.
+
+## Two vorticity components give a smaller sufficient history bill
+
+[`transverse_critical_history.py`](transverse_critical_history.py) connects
+the existing actual source payments to a transverse critical observer.
+[Chae--Choe, Theorem 1](https://ejde.math.txstate.edu/Volumes/1999/05/chae.pdf)
+shows that controlling two vorticity components in `L2` time and `L3` space
+suffices for full regularity on `R3`. We derive the fixed-period analogue
+from the same exact enstrophy and singular-integral identities. This is
+reuse of a classical criterion, not a new regularity theorem.
+
+For the actual full fluid, with `omega_h=(omega1,omega2,0)`,
+
+```text
+partial_3 u_3=partial_3(-Delta)^(-1)(partial_1 omega2-partial_2 omega1),
+|integral omega.grad u omega|<=C ||omega_h||3 ||omega||3^2,
+Z'+nu W<=C_E^2 nu^(-1)||omega_h||3^2 Z,
+Z=||omega||2^2, W=||grad omega||2^2.
+```
+
+Thus one finite **original-data** bound on `integral||omega_h||3^2`
+produces a bound on the full gradient energy. The periodic derivation uses
+mean-zero curl and the fixed domain's Sobolev/Riesz constants. A fixed
+observation axis imposes no symmetry or invariant-plane assumption on the
+actual flow; an adaptive axis would require additional derivative costs.
+
+Keep the same original heat, fixed Gaussian filter and compatible fields
+`bh=P b`, `v=curl bh`, `r=(v1,v2,0)`, `z=v3`. Instead of the full radial
+entropy, use
+
+```text
+Psi(v)=(delta^2+|r|^2)^(3/4)-delta^(3/2),
+a_h=3/[2(delta^2+|r|^2)^(1/4)],
+Aperp=integral Psi, Dperp=its own entropy-Hessian diffusion.
+```
+
+This convex observer vanishes on both directions of the axial line.
+It does not control the full entropy pointwise; the two-component
+criterion supplies the full continuation implication instead. With
+`grad bh=[[A,dH],[cH^T,eH]]`, its exact self production is
+
+```text
+Rperp=integral a_h[r_h.A r_h+z r_h.dH].
+```
+
+There is one tilting term and no separate `z^2 eH` term. Those changes
+come from the different observer and consumer; no term is dropped from
+the previous full-curl balance. Original clipping still acts on the FULL
+`eta3` before `P`. Writing `q=eta3-clip(eta3,[-2M0,2M0])`, the remaining
+bill is
+
+```text
+Rperp_fine=integral a_h[r_h.(Hcurl(Pq)-Hdiv(eH))r_h+z r_h.dH].
+```
+
+The preceding Gaussian source bound applies to this rank-two Hessian:
+`|curl(grad Psi)|^2<=2a_h d_perp`. Its source, parent and clipped-coarse
+payments use the same original constants and the same nonnegative bank:
+
+```text
+[Aperp+Jknown]'+(3nu/4)Dperp<=Rperp_fine.
+```
+
+The **open** input is one finite original `Kperp(u0,nu,H)` with
+`integral[Rperp_fine-(nu/2)Dperp]<=Kperp` before every actual prefix.
+It would give `Aperp+Jknown+(nu/4)integral Dperp<=L`,
+`L=Jknown(0)+Kperp`. A stronger clock candidate,
+`C_D sqrt(M1) integral[Zu+Zeta]`, is explicitly unproved; its scaling alone
+supplies no bound. The first choice to test is the original
+`sigma=nu/M1` when `M1>0`.
+
+The existing critical-profile Sobolev argument then bounds
+`integral||r||3^2`. Adding the low curl and original heat is paid by
+`||G eta_h||3<=2||grad g_sigma||_(6/5)sqrt(E0)` and
+`||curl(h)_h||3<=||omega0_h||3`. This yields the full two-component input,
+then full enstrophy Gronwall and the existing order-one consumers on both
+domains. Their hypotheses retain reality, solenoidality, original mean,
+higher jets and one common bound before **all** prefixes.
+On the unit torus, the certified Fourier comparison is
+`velocityEnergy 1<=Z/pi^2`; the period-`2pi` fixtures use separate units.
+This analytic bridge is not a new Lean certificate or a proved `Kperp`.
+
+The actual divergence constraint also makes `partial_3 bh` a Riesz
+multiplier of transverse vorticity. This does not give a pointwise
+bound, remove the axial factor `z` from tilting, or pay its renewed history.
+That coupled normal-excess and tilting history is the next physical target.
+The complete bill and original clock have the same NS scaling and both
+scale by `m^3` under fixed-torus copying `u_m=m u(mx,m^2t)`. The full
+uncontrolled equation survives this reduction. An averaged nonlinearity
+would retain an extra curl-source work term; energy alone does not pay it.
+
+An adversarial calculation uses the same smooth periodic
+`u0=U+N(U)/4`, `U=(sin y,sin z,sin x)`, with the complete actual source and
+all thirty-two pressure modes. At the fixed original `sigma=log(2)`, its
+normalized first-generated transverse coefficients are
+
+```text
+I_fine=1328391969/171798691840>0,
+D_perp0=1387851/1048576>0.
+```
+
+Uniform local NS estimates give an original small `S` and positive
+`nu=3 I_fine S/(16D_perp0)` for which the complete prefix has
+`integral[Rperp_fine-(nu/2)Dperp]>=Vbox a_delta I_fine S^4/16>0`.
+All earlier diffusion is retained. This refutes only a universal free
+transverse price at these permitted filters. It does not refute a finite
+original allowance, the clock candidate, unused known-bank credit or
+regularity. It does not test the different choice `sigma=nu/M1`.
+The local PDE transfer is analytic; no finite-mode closure is assumed.
+
+Exact checks retain the transverse Hessian, recipients, Biot--Savart
+multipliers, full source, pressure and complete-prefix coefficients.
+The small full-NS tangent fixture closes its transverse balance to
+`1.3e-12`. That fixture is not an evolved history or continuum enclosure.
+No new NS trajectory, Lean declaration or arbitrary-data theorem is added.
