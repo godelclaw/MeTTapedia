@@ -127266,3 +127266,126 @@ identity, starts no new NS evolution, and reports clipping representation
 loss. The floating-point observations are not continuum enclosures. The
 norm estimates remain analytic, not new Lean certificates; arbitrary-data
 regularity and the complete joint history payment remain open.
+
+## Joint strain evolution keeps pressure and threshold crossings
+
+[`joint_strain_evolution.py`](joint_strain_evolution.py) checks the material
+equation of the same joint tensor `K`, retaining the full fluid pressure.
+It also adapts the existing
+[threshold account](#above-threshold-diffusion-is-paid-but-its-cauchy-receiver-is-different)
+to the exact normal-clip source. The continuum arguments are analytic,
+not new Lean certificates. No new NS simulation is added.
+
+For a compatible smooth clipping function `n_c`, set
+`q_c=eta3-n_c(eta3)` and use that same function in
+
+```text
+K_c=sym grad_h bh_h-Hcurl_s P n_c(eta3),
+L_u=partial_t+u.grad-nu Delta,
+F=[u.grad,P]b-P(u.grad h),
+C_ia=sum_j(partial_a u_j)(partial_j bh_i), i,a in {1,2},
+R3=omega.grad u3-u.grad xi3, xi=curl h.
+```
+
+The complete equation is
+
+```text
+L_u K_c=-P Hess_h p+sym grad_h F-sym C
+        -Hcurl_s P[n_c' R3-nu n_c''|grad eta3|^2]
+        -[u.grad,Hcurl_s P]n_c(eta3).
+```
+
+An exact two-field differential fixture checks all coefficients, with all
+five right-hand channels nonzero. Its polynomial chain-rule test is not
+a globally bounded clip or an evolved history. A separate actual decaying
+ABC flow has `b=K=0` while nonzero pressure and source terms cancel exactly.
+They cannot be charged independently without retaining that cancellation.
+
+For the hard clip at an original positive threshold `L`, write
+`mu_plus=delta(eta3-L)|grad eta3|^2` and
+`mu_minus=delta(eta3+L)|grad eta3|^2`. Convex renormalization gives
+
+```text
+Lq=integral (|eta3|-L)_+,
+||R3||1<=Z_u+sqrt(E0)||grad xi3||2,
+Jnormal=E(t)/(2nu)+Lq(t)
+       +sqrt(E0) integral_t^H ||grad exp(nu s Delta)omega0_3||2 ds >=0,
+Jnormal'+nu integral(mu_plus+mu_minus)<=0,
+Lq(S)+nu integral_0^S(mu_plus+mu_minus)<=Cnormal,
+Cnormal=E0/(2nu)+sqrt(E0 H/(2nu))||omega0_3||2.
+```
+
+This holds on every actual smooth prefix on both domains. The remaining
+heat integral is known from the original datum, even beyond an unknown
+solution lifespan. Positive-threshold excess is integrable from `L2` on
+`R3`; no full `L1` vorticity assumption is introduced. Coarea notation
+means the renormalized diffusion measure at exceptional levels.
+
+The signed source is
+
+```text
+L_u n=1_(|eta3|<L)R3+nu(mu_plus-mu_minus).
+```
+
+Its spacetime total variation is at most `2Cnormal`. Choose `L=2M0` when
+`M0>0`; if `M0=0`, the clipped field is identically zero. This is a named
+energy-level input payment. Applying the Hodge operator still requires
+the actual dual-test bound or a compatible trace estimate. Neither an
+`L4` bound nor the missing critical gain follows from total variation.
+The existing `L2` payment of `F` in the transverse entropy test is retained;
+it does not automatically price a different quartic tensor test.
+
+The intrinsic feedback test uses genuine periodic initial data
+
+```text
+U=(sin y,sin z,sin x), u0=U+N(U)/4,
+V=N(u0), B=P V,
+T_sigma a=sym grad_h(Pa)_h-Hcurl_s P(curl a)_3.
+```
+
+The actual local solution has `b=tV+O(t^2)` and, while the original clip
+is inactive, `K=t T_sigma V+O(t^2)`. Its high--high source `N(bh)` is one
+component of the full equation, with canonical pressure and every output
+mode retained. Original and mixed parents remain present.
+
+For the normalized observation
+`Gamma4^4=integral|K|^4/integral|eta|^2` on this inactive branch,
+
+```text
+(Gamma4^4)'_fine=t^3 C_sigma+O(t^4),
+C_sigma=sigma^6[289470477/9002240000]+O(sigma^7)>0
+```
+
+for sufficiently small positive original `sigma`. Thus this intrinsic
+geometric feedback also has a positive sign at `sigma=nu/M1` for
+sufficiently small positive viscosity. The full canonical self-pressure
+and deformation/curl terms both reinforce the quartic tensor norm in
+this example. The finite `sigma=log(2)` calculation independently has the
+same sign. These are exact coefficients followed by analytic local-NS
+transfer, not a closed finite-mode evolution.
+
+A uniform cancellation explains a simultaneous zero leading coefficient:
+for every smooth solenoidal `V`, with `B0=-Delta V`,
+
+```text
+integral curl V.curl N(B0)=integral B0.N(B0)=0.
+```
+
+This is energy conservation; it does not pay the positive geometric
+feedback. At finite `sigma`, its exact remainder involves
+`x-1+exp(-x)`, `x=sigma|k|^2`. Its small-`x` gain is not uniform at high
+frequencies and cannot price arbitrary renewed fine structure.
+
+All viscous terms are retained. The quartic diagnostic has its own
+`D4=integral |K|^2|grad K|^2+2sum_j(K:partial_j K)^2`, and normalization
+adds the positive term `2nu J||grad eta||2^2/Zeta^2`. In this example their
+net contribution is negative, beginning at order `nu t^2`; the intrinsic
+positive return begins at order `t^3`. This is **not** a positive excess
+over diffusion, nor a statement about the full time derivative. `D4` is
+not the transverse continuation diffusion `Dperp`.
+
+The failed claim is autonomous nonpositive self-feedback of this raw or
+normalized geometric norm. A finite original-data allowance, a better
+signed correction, the actual `M+Q` history budget and regularity remain
+open. The next payment must retain the pressure/source cancellation and
+the actual dual observation of the normal-clip measure.

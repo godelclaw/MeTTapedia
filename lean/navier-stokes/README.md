@@ -164,6 +164,12 @@ retains the joint meridional--overflow strain before taking its norm.
 An existing developed snapshot at the original cutoff is diffusion-paid;
 this is an endpoint diagnostic, not a complete-history payment.
 
+The [joint strain equation](labs/README.md#joint-strain-evolution-keeps-pressure-and-threshold-crossings)
+keeps full pressure, deformation, clipping and transport commutators.
+An original account pays its normal-threshold source measure. Exact
+unforced birth coefficients reject automatic damping of a proposed
+geometric norm; the signed critical history payment remains open.
+
 ## Whole-space continuation from a velocity L4 cap
 
 [`WholeSpaceL4Continuation`](MettapediaNS/WholeSpaceL4Continuation.lean)
