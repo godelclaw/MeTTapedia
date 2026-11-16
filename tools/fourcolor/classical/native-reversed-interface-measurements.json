@@ -1,0 +1,147 @@
+{
+  "date": "2026-11-16",
+  "status": "Original spherical five/six geometry supplies the exact reversed outside ten-cycle after inward peeling, with exhaustive actual support and every face step in reverse order.",
+  "mathematical_inputs": [
+    "Original finite connected simple degree-five/six spherical triangulation.",
+    "The ordered circuit theorem takes an actual cyclic exact-five cut, a shore of at least six actual dual vertices and its actual boundary of length ten.",
+    "The unfilled-source consumer derives those inputs from an induced original five-cycle having no common degree-five neighbour."
+  ],
+  "lean_proved": [
+    "Old outgoing port bases and actual inward targets are distinct, disjoint and exactly partition the actual ten-cycle.",
+    "Every neighbour of an old port remains outside the next strict interior.",
+    "Actual original cubic rotations determine the two local corner steps, and first-return preserves each internal one-step rotation.",
+    "The next actual exact-five cut supplies its outside boundary and unique ports; original geometry supplies every needed local port case and an actual entered dart.",
+    "Propagation around the complete original facial orbit includes all reversed old darts in one fixed new boundary.",
+    "Simplicity and actual facial orbit propagation exclude additional darts and identify each next face step with the old predecessor.",
+    "The new outside boundary has exactly length ten, including when the next inside is a terminal pentagon.",
+    "An unfilled induced original five-cycle supplies the actual cut and exact reverse interface, retaining its literal original crossing edges."
+  ],
+  "scope_limits": [
+    "Whole-source ordered cylinder recognition and pentacap registration are not proved.",
+    "No original colouring or new colouring reduction follows from this geometric interface theorem alone.",
+    "No universal five/six supplier, at-most-72 residual solution, output-domain closure or higher-degree coverage is claimed.",
+    "No additional original certificate dependency is removed."
+  ],
+  "audit": {
+    "module": "MettapediaFourColor.NativeReversedFiveInterfaceAudit",
+    "roots": 31,
+    "reachable_declarations": 23428,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "counterexample minimality",
+      "older minimality-based induced-five filling"
+    ],
+    "requires_actual_source_cut_port_partition_original_rotation_and_exhaustive_ordered_boundary": true
+  },
+  "fresh_leaf_modules": [
+    {
+      "module": "MettapediaFourColor.InwardPortRoles",
+      "source_sha256": "e28291a2fd2c197184ce24f6b666dbda6a60925c6434f7264595d2eef5832a4a",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.627,
+      "olean_bytes": 897888,
+      "olean_sha256": "f45d426d5b945dabf1126a7ae215286e1518d5e687e4ee83c41c8ebad38acf92"
+    },
+    {
+      "module": "MettapediaFourColor.InducedRotationStep",
+      "source_sha256": "4aeec2e31427ed9c97dd90016b2d93edab1d388cd4ee7d22a9b5d6d239874872",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.539,
+      "olean_bytes": 93440,
+      "olean_sha256": "988da37183b3c8fa95e8b3d45de42679f169568bece5670e43452807bf9e03dc"
+    },
+    {
+      "module": "MettapediaFourColor.BoundaryRotationCorners",
+      "source_sha256": "9546e65088af0332281177b64ff4d1b8dc78f24e14ca89259653f0c208a79b6f",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.529,
+      "olean_bytes": 189064,
+      "olean_sha256": "3e0d2b8390df09755f9cbedd75d0420a500f597674003e540cb23abeb56bc72e"
+    },
+    {
+      "module": "MettapediaFourColor.ReversedBoundaryLocal",
+      "source_sha256": "e9aa776b6cedf47d0b15c1cab32358f9aaedbb5764216a956d93b4fd130e696a",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.051,
+      "olean_bytes": 444016,
+      "olean_sha256": "08038f24c3224e3a1de8bd815dd2183f03bdd9317055e1add57b0ba4802ca931"
+    },
+    {
+      "module": "MettapediaFourColor.ReversedBoundaryOrbit",
+      "source_sha256": "46115433765642612b981f49975d9e7ce2e4ba541f28b1a1eea2fff9ba601727",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.814,
+      "olean_bytes": 354816,
+      "olean_sha256": "c03e397827ab1e15268469290da032df41f90c7ce3cd34da5c3f88819225d629"
+    },
+    {
+      "module": "MettapediaFourColor.NativeInwardPortSupply",
+      "source_sha256": "dc462c4a402013d0fccd4bb05a438c5843d1f176ac999ed7fac0c27ca62f40af",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.279,
+      "olean_bytes": 680744,
+      "olean_sha256": "516364ffb04c33a496c6d1dc7a91f555022eabb19d7875d3033e2d855ffed55b"
+    },
+    {
+      "module": "MettapediaFourColor.ReversedBoundaryExact",
+      "source_sha256": "fac34ed69de3022a405e6e20bdaf072e5bd6dd05ad0f34e77644bebc6c9d844e",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.628,
+      "olean_bytes": 324784,
+      "olean_sha256": "a81c0762e599d4e363d71d3b5f63fab49a82470e6bdd22939a52bdf2dcc2a15e"
+    },
+    {
+      "module": "MettapediaFourColor.NativeReversedFiveInterface",
+      "source_sha256": "28230173b19231d0d95049e7b878be2a260ba5670007db5623e7c5ab6bcd4a98",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.338,
+      "olean_bytes": 806128,
+      "olean_sha256": "bf15957785529a2712229eb8c3ad51ddc00a789a2778f810bc17530fd74855d2"
+    },
+    {
+      "module": "MettapediaFourColor.NativeReversedFiveInterfaceAudit",
+      "source_sha256": "e99f423ade72c67190c918e5a34325dd1be3beb79bf374d2c5fd5013f785aa56",
+      "exit_code": 0,
+      "frontend_wall_seconds": 16.335,
+      "olean_bytes": 2608,
+      "olean_sha256": "2d4b58d1d7420507a4efbb7f9b647b255fbcc68b1f1b485d46a7fddf5b6b6dd0"
+    }
+  ],
+  "fresh_frontend_seconds": 48.14,
+  "native_code_generation": false,
+  "source_and_current_object_hashes_checked": true,
+  "native_program": {
+    "script": "tools/fourcolor/classical/check_native_five_peeling.py",
+    "sha256": "f9a6fdfe4cbd45a5a07f42ad847d8f3e31e99249f338441fe65a2eaa83267b72",
+    "sources": [
+      17,
+      32
+    ],
+    "nontrivial_shore_steps": 7,
+    "checks": [
+      "Old and inward port bases form an exact disjoint partition of the actual old cycle.",
+      "All old-port neighbours remain outside the next strict interior.",
+      "New outside directed edges are precisely reversed old directed edges, with exact reversed successor order.",
+      "Existing matching, cyclicity, descent and terminal controls still pass."
+    ],
+    "scope": "The same two fixed native cylindrical sources, four shore chains; these program controls do not establish generic source recognition or colourability."
+  },
+  "complete_lane": {
+    "jobs": 11747,
+    "exit_code": 0,
+    "contains_cached_jobs": true
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}

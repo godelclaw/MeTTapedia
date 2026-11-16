@@ -271,9 +271,34 @@ eleven roots with standard axioms, including the actual edge-exhaustion
 and port-face dependencies. The
 [receipt](../../tools/fourcolor/classical/native-five-layer-boundary-measurements.json)
 records three fresh modules and stronger checks on the same two fixed
-native sources. Full reversal of the next cut's outside boundary and
-ordered cylinder reconstruction remain open. No further original
-certificate removal is credited.
+native sources. The reverse-interface theorem below now identifies the
+next outside boundary. Whole-source cylinder recognition remains open.
+No further original certificate removal is credited.
+
+The [native reverse-interface theorem](MettapediaFourColor/NativeReversedFiveInterface.lean)
+now identifies that next boundary exactly. The five old ports and the five
+inward targets are disjoint and partition the actual old ten-cycle. At an
+old port the new outside retains the full original star; at a new port
+cubic rotation forces the next boundary direction. These local cases
+propagate around one fixed complete face orbit. Simplicity then excludes
+additional darts and fixes every next face step to the old predecessor.
+The next outside boundary is therefore precisely the reversed old
+ten-cycle, including when the new inside is a terminal pentagon.
+
+This result preserves literal original endpoints and directions; it does
+not merely compare boundary lengths or unordered vertex sets. Its source
+hypotheses are an original five/six sphere and an actual cyclic five-cut
+with a ten-cycle shore of at least six vertices. The existing peeling
+argument supplies those hypotheses on each nonterminal layer.
+Whole-source cylinder recognition, pentacap registration and the resulting
+colouring reduction remain open, as do the non-cylindrical at-most-72
+residual, output-domain closure and higher-degree coverage.
+The [audit](MettapediaFourColor/NativeReversedFiveInterfaceAudit.lean)
+checks the actual port partition, original rotations, face-orbit propagation
+and exhaustive support. The
+[receipt](../../tools/fourcolor/classical/native-reversed-interface-measurements.json)
+records fresh Lean replays and stronger reverse-order controls on the same
+two fixed cylindrical sources. No additional certificate removal is credited.
 
 [Native facial transport](MettapediaFourColor/FlatTransportDefect.lean) now
 proves that every two-dimensional translation orbit on a five/six sphere

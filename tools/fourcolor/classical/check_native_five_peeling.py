@@ -91,8 +91,23 @@ def run(height, row_index, twist):
             assert nx.is_connected(dual.subgraph(inner)) and nx.cycle_basis(dual.subgraph(inner))
             new_outside = outer_boundary(set(dual)-inner, orders)
             assert set(new_outside) == set(boundary)
+            old_ports = {v for v in boundary if any(w not in shore for w in orders[v])}
+            inward_targets = {b if a in inner else a for a, b in inward}
+            assert len(old_ports) == len(inward_targets) == 5
+            assert not old_ports & inward_targets
+            assert old_ports | inward_targets == set(boundary)
+            assert all(w not in inner for v in old_ports for w in orders[v])
+            old_darts = {(v, boundary[(i+1)%len(boundary)]) for i, v in enumerate(boundary)}
+            new_darts = {(v, new_outside[(i+1)%len(new_outside)])
+                         for i, v in enumerate(new_outside)}
+            assert new_darts == {(b, a) for a, b in old_darts}
+            successor = {v: new_outside[(i+1)%len(new_outside)]
+                         for i, v in enumerate(new_outside)}
+            assert all(successor[v] == boundary[(i-1)%len(boundary)]
+                       for i, v in enumerate(boundary))
             trace.append(dict(shore=len(shore), boundary=10, next_shore=len(inner),
-                              inward_width=5, same_outer_interface=True, transition_faces=lengths))
+                              inward_width=5, same_outer_interface=True, exact_reversed_interface=True,
+                              disjoint_port_partition=True, transition_faces=lengths))
             shore = inner
         traces.append(trace)
     return dict(source_vertices=len(model['vertices']), height=height,
