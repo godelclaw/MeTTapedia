@@ -1,0 +1,116 @@
+{
+  "date": "2026-11-16",
+  "status": "Original spherical triangulations with all degrees five or six and more than seventy-two vertices are independently coloured by the five-cut branch, or supply a strictly smaller faithful spherical triangular native map. The output continuation theorem remains open.",
+  "lean_proved": [
+    "One actual paired-edge deletion has an exact transposition correspondence on surviving face cycles, preserving every remaining facial period.",
+    "The two/three-face domain, looplessness, faithful vertex orbits, labelled adjacency, connectedness and planarity survive the literal deletion.",
+    "Actual dart count strictly decreases. Recursion terminates at triangular faces or an independently coloured single-edge terminal.",
+    "Every normalized map projects injectively to original retained darts, preserving their edge pairing, node-orbit interpretation and complete labelled adjacency.",
+    "The actual matched-wheel source carrier supplies all normalization hypotheses, with strict original dart descent and complete shared colouring reconstruction.",
+    "The native rotation realization has exactly the retained darts and edge pairing; connectedness, Euler identity and triangular faces are proved.",
+    "Original five/six geometry above seventy-two vertices supplies this actual native sphere or the independently solved five-cut branch. Complete native vertex colourings reconstruct the original source."
+  ],
+  "scope_limits": [
+    "No endpoint simplicity is asserted for the normalized map; parallel edges remain actual separate edge orbits.",
+    "The earlier simple-quotient low-degree estimate is not yet a low native-degree theorem for this output.",
+    "Output-domain preservation and universal continuation, especially degree-three stalls, remain open.",
+    "Original sources of at most seventy-two vertices and higher-degree source coverage remain open.",
+    "No complete Four Colour theorem, original configuration certificate, discharging or counterexample-minimality premise enters the constructive roots.",
+    "No additional classical certificate or discharging rule is removed."
+  ],
+  "attribution": "The paired-dart surgery and literal rotation realization reuse Gonthier permutation geometry through Emery's pinned Lean port; the complete colouring theorem is excluded.",
+  "audit": {
+    "roots": 20,
+    "reachable_declarations": 26175,
+    "standard_axioms_only": true,
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "counterexample minimality",
+      "bulk repair data"
+    ],
+    "requires_actual_source_supply_terminating_normalization_independent_terminal_literal_rotation_sphere_strict_dart_descent_and_shared_witness_reconstruction": true
+  },
+  "fresh_leaf_modules": [
+    {
+      "module": "MettapediaFourColor.PairedDigonFaces",
+      "source_sha256": "096ae5e45327cec845710690c4d45ff5728869a8001c5e6f6954f0fbf25c2a66",
+      "exit_code": 0,
+      "frontend_wall_seconds": 2.067,
+      "olean_bytes": 187944,
+      "olean_sha256": "8d5be888ae4594dcc9e3cefaf1788988feff6aa711b058135d9a788a4e91c77d"
+    },
+    {
+      "module": "MettapediaFourColor.LabelledDigonConnectivity",
+      "source_sha256": "6e7f40f7a7f782b2697f9e063055f5fd803caf3848459c8543f1b3937dff22ab",
+      "exit_code": 0,
+      "frontend_wall_seconds": 1.932,
+      "olean_bytes": 125264,
+      "olean_sha256": "0b5beed7a3c6c4eb036d58e4ea3f95e2b72f32a17d50ba324a06bc718ccd61a2"
+    },
+    {
+      "module": "MettapediaFourColor.NativeDigonNormalization",
+      "source_sha256": "505526eec60d938c0c21a8bbda4ba3e166e4b9a891b505ddb2c161ffa6520f59",
+      "exit_code": 0,
+      "frontend_wall_seconds": 2.336,
+      "olean_bytes": 908064,
+      "olean_sha256": "f7715322e1166b34ce4e7d62a272e141f77cd1b335e0d773c161d1b1511eb3e3"
+    },
+    {
+      "module": "MettapediaFourColor.CoreWheelNormalization",
+      "source_sha256": "cda5371e9acb422fa59940e73febfb9f9eb3fca5b2e8f8c9a06d6c7b73b6ad83",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.132,
+      "olean_bytes": 451552,
+      "olean_sha256": "110a2433d75ffec27db2d477f1941cb0ba66fd7dd7cab3a90043b9f85b0ca13b"
+    },
+    {
+      "module": "MettapediaFourColor.OriginalWheelNormalization",
+      "source_sha256": "09012f4f97baf283b4767fa4af22fe721136489a1082c9ec2eea127e0b3a431c",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.232,
+      "olean_bytes": 271000,
+      "olean_sha256": "6dfb1842afa7867e004a943649a826469ca903889e7cd95fda8b4ae4383fa41c"
+    },
+    {
+      "module": "MettapediaFourColor.NativeTriangularRealization",
+      "source_sha256": "6a67c539a640e7020dcea853c549e92de8af37eb947c321ebf036244409efbc3",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.465,
+      "olean_bytes": 64152,
+      "olean_sha256": "262d6f46aa83de969c869b41b032775973402e3f4a26f74ba7e878a5430ac5e0"
+    },
+    {
+      "module": "MettapediaFourColor.OriginalWheelNativeSphere",
+      "source_sha256": "2ffa06c768e3f03420f93db40c76913fc67b9c5739a9517f598b9992fea457cb",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.189,
+      "olean_bytes": 131872,
+      "olean_sha256": "767734b302328501c55915030d5916e827058a2a7f7b5a6cb50c0d3f6cf2710c"
+    },
+    {
+      "module": "MettapediaFourColor.NativeWheelNormalizationAudit",
+      "source_sha256": "ae168ff5616fdd50f3404372622fee1aef60cc0e228993314aea56e0bc385be6",
+      "exit_code": 0,
+      "frontend_wall_seconds": 11.976,
+      "olean_bytes": 2608,
+      "olean_sha256": "c83f887036fa64d93828a69acf7b73eea3be55b9c60b9942c537e71d597060ef"
+    }
+  ],
+  "fresh_frontend_seconds": 35.329,
+  "source_and_current_object_hashes_checked": true,
+  "fresh_leaf_warnings": 0,
+  "native_code_generation": false,
+  "complete_proof_regression": {
+    "jobs": 11747,
+    "exit_code": 0,
+    "contains_cached_jobs": true
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
