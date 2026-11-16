@@ -1,0 +1,118 @@
+{
+  "date": "2026-11-16",
+  "status": "Original five/six triangular geometry supplies a faithful simple cubic dual and cyclic-five connectivity; universal reduction supply remains open.",
+  "mathematical_inputs": [
+    "A finite connected simple spherical triangulation with actual cyclic vertex rotations, triangular face orbits and Euler identity.",
+    "Every original vertex degree is five or six."
+  ],
+  "lean_proved": [
+    "Distinct triangular faces share at most one actual edge under minimum degree three.",
+    "The actual dual retains every original dart and edge; simplicity, connectedness, spherical Euler balance, cubicity and bridge freedom are derived.",
+    "Every actual dual facial period is exactly the corresponding original vertex degree.",
+    "The binary boundary of any dual cut is a circulation in the original simple graph; a nonempty such support has at least three edges.",
+    "For an arbitrary native cubic sphere with pentagonal/hexagonal faces, minimum-cut shore construction and inward peeling strengthen cyclic-three to cyclic-five connectivity.",
+    "The original degree-five/six sphere supplies every hypothesis of that native theorem, without a distinguished tangle or counterexample minimality."
+  ],
+  "attribution": "Cyclic-five connectivity of fullerene graphs is known mathematics, reconstructed through the native shore argument; see Kutnar-Marusic, arXiv:math/0702511, introduction.",
+  "scope_limits": [
+    "No classification of nontrivial cyclic five-edge cuts is proved here.",
+    "No cylinder recognition, complete wheel-domain supplier, source colouring or universal five/six reduction theorem follows from this result alone.",
+    "No new classical configuration dependency is removed."
+  ],
+  "audit": {
+    "module": "MettapediaFourColor.NativeFiveSixDualAudit",
+    "roots": 31,
+    "reachable_declarations": 22908,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "counterexample-minimality hypotheses",
+      "L0 colouring repair consumers"
+    ]
+  },
+  "fresh_leaf_modules": [
+    {
+      "module": "MettapediaFourColor.TriangularFaceSeparation",
+      "source_sha256": "3010965f6bc7648bc4a133bb9f6d01b2aee74f139b6982e4359ef86fb18ab1c3",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.291,
+      "olean_bytes": 299632,
+      "olean_sha256": "b62f7cbf0a0e6ba7bef79ef8ae1d3a8594a546cd895e7a11b4a322d0abc9837b"
+    },
+    {
+      "module": "MettapediaFourColor.NativeTriangularDual",
+      "source_sha256": "2ca443be13ff3cbe2644238926fbf8b3e853f21d3b1572d1932f0604d737a631",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.7,
+      "olean_bytes": 296400,
+      "olean_sha256": "d067f5f2438637e0e14c3541abb6a00bba1746638f2e8294fe6dfff71e9aea32"
+    },
+    {
+      "module": "MettapediaFourColor.SimpleCycleSupport",
+      "source_sha256": "a384cc8aac01367bbc9a48739e569e5f52614df37ac9b166ff56ff1af7012677",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.226,
+      "olean_bytes": 177024,
+      "olean_sha256": "700118b760578d3c27305deccdc0b8fa87eb232765d42ab3b12a57f57c82d8ba"
+    },
+    {
+      "module": "MettapediaFourColor.NativeDualCyclicThree",
+      "source_sha256": "d5b48e81e787ada32a6a53116481400f860b67bee85720950aeea3aefbd6a1b6",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.321,
+      "olean_bytes": 597344,
+      "olean_sha256": "43c8b89f9d86f8677f6b4a9c6c92225b5d4f7da112a85b5739cd9cd1b312b65c"
+    },
+    {
+      "module": "MettapediaFourColor.NativeCubicMinimumShore",
+      "source_sha256": "68c1d8c5e19887efbf9a357fea8612e05e08c39868f663c09979f829fd6ea472",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.621,
+      "olean_bytes": 544152,
+      "olean_sha256": "0cee4cadbb15d2bc56d95fdb22d00debfae63fca27ad89a7f24b2e83330cd5b8"
+    },
+    {
+      "module": "MettapediaFourColor.NativeCubicCyclicFive",
+      "source_sha256": "95e80236672a2bb764c4c350d209a51680cee322001925ff0b17467d1fe37138",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.331,
+      "olean_bytes": 307808,
+      "olean_sha256": "488ab2369a985930674a27e2206f3469cf43a3514782f4d53a31af884b400a98"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFiveSixDual",
+      "source_sha256": "973946eec2d894ee638aef6103aafda46bd15ec9eb511f2b59bb9c3fef6cfcef",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.702,
+      "olean_bytes": 291032,
+      "olean_sha256": "26da43d7c03d775c20bd5006193928022977edab6d5b2804fc90f3232329a127"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFiveSixDualAudit",
+      "source_sha256": "b269abaa6390dbe4c4eb2fd35a85f158e5c8f933b34ebd4f2323287e857c1d8d",
+      "exit_code": 0,
+      "frontend_wall_seconds": 18.856,
+      "olean_bytes": 3592,
+      "olean_sha256": "97e03a1a3ce31304be9b05c310fbf8cc94202af59acedc54950ff58d0a64226a"
+    }
+  ],
+  "fresh_frontend_seconds": 44.048,
+  "native_code_generation": false,
+  "complete_lane": {
+    "jobs": 11747,
+    "exit_code": 0,
+    "contains_cached_jobs": true
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}

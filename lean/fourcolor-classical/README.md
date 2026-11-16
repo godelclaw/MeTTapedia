@@ -123,6 +123,27 @@ wheel domain from five/six spherical geometry remains open. The
 records four audited roots, two fresh leaf checks and the native replay;
 no classical dependency removal is credited.
 
+The [original five/six dual theorem](MettapediaFourColor/NativeFiveSixDual.lean)
+now derives cyclic-five connectivity directly from the input sphere.
+Distinct triangular faces share at most one edge, so the actual dual is
+simple. It retains the source darts and edges, is connected, cubic,
+spherical and bridge-free, and its face periods are precisely the original
+vertex degrees. A dual cut is an original binary face boundary; its
+nonempty support has at least three edges. The existing inward-peeling
+argument then excludes cyclic cuts of sizes three and four on this same
+source, without a distinguished tangle or noncolourability premise.
+This reconstructs the known cyclic connectivity of fullerenes; see
+[Kutnar–Marušič, introduction](https://arxiv.org/abs/math/0702511).
+
+The [audit](MettapediaFourColor/NativeFiveSixDualAudit.lean) checks 31 roots
+and 22,908 declarations, excluding the complete theorem, classical repairs,
+discharging and counterexample minimality. The
+[receipt](../../tools/fourcolor/classical/native-five-six-dual-measurements.json)
+records eight fresh leaf checks. Nontrivial five-cut classification,
+geometric cylinder recognition and the full wheel-domain supplier remain
+open. Cyclic-five connectivity is an input to those steps, not a colouring
+or a complete coverage theorem.
+
 [Native facial transport](MettapediaFourColor/FlatTransportDefect.lean) now
 proves that every two-dimensional translation orbit on a five/six sphere
 encounters a pentagon, with a transcript whose earlier sources are six-valent.
