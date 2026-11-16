@@ -1,0 +1,69 @@
+{
+  "date": "2026-11-16",
+  "status": "A curvature-localized source supplies an actual strict four-valent fold, with complete four-colouring reconstruction.",
+  "geometric_domain": "Finite simple spherical triangulations of minimum degree four, with a distinguished core, remote vertices of degree at least five and at most five remote degree-five vertices.",
+  "lean_proved": [
+    "With no low-degree core neighbour, Euler forces at least six remote degree-five vertices plus one per neighbour of degree at least six.",
+    "At most five remote fives force an actual low-degree neighbour.",
+    "At the sharp six-remote-five boundary, no low neighbour forces all core neighbours to have degree five.",
+    "Under minimum degree four, original geometry supplies a legal native fold with twelve fewer actual darts, spherical output and complete shared colouring reconstruction."
+  ],
+  "scope_limits": [
+    "Universal entry into this domain, preservation across arbitrary native reductions and terminal closure remain open.",
+    "Two successful physical histories do not establish a universal supplier.",
+    "No additional configuration certificate or discharging rule is removed."
+  ],
+  "audit": {
+    "roots": 5,
+    "reachable_declarations": 9595,
+    "standard_axioms_only": true,
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "counterexample minimality",
+      "bulk repair data"
+    ],
+    "checks_euler_geometric_fold_supply_strict_darts_and_complete_reconstruction": true
+  },
+  "fresh_leaf_modules": [
+    {
+      "module": "MettapediaFourColor.CoreFringeCurvature",
+      "source_sha256": "1ed2d7f1b8efb4875ceecc9ba933226941220d7689eb1b5bb3bdbe31e65a5750",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.582,
+      "olean_bytes": 288152,
+      "olean_sha256": "2fb2364bf05fca0ac6c2d95651e87771c93693dd6dd4a1b3d356a91d8862f7a3"
+    },
+    {
+      "module": "MettapediaFourColor.CoreFringeFoldSupply",
+      "source_sha256": "21d0cbf4bb3a33a12166e09cfe65a47d8b00001530cf9730e279a3ec8d32ed5d",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.301,
+      "olean_bytes": 405672,
+      "olean_sha256": "3ef27e5e1762c3a47af8c5e245a19b0114d033a3e23751e0fe7b2aa680569812"
+    },
+    {
+      "module": "MettapediaFourColor.CoreFringeAudit",
+      "source_sha256": "d43b9245c3dbd06c2701543a114ae392e44a59e69ca3bc3fb5fd2aac0d554d03",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.859,
+      "olean_bytes": 2600,
+      "olean_sha256": "21f9cec01159240a08bc26fa9b9ea227f751a453e937a4212835b28a6b6d559a"
+    }
+  ],
+  "fresh_frontend_seconds": 10.742,
+  "source_and_current_object_hashes_checked": true,
+  "native_code_generation": false,
+  "complete_proof_regression": {
+    "jobs": 11747,
+    "exit_code": 0,
+    "contains_cached_jobs": true
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
