@@ -1,0 +1,386 @@
+{
+  "date": "2026-11-16",
+  "status": "A uniform complete-field ten-cycle constructor preserves the joint five-port support invariant for every five/five port placement.",
+  "invariant": "The support contains all five adjacent-singleton types, or at least six of the ten types.",
+  "lean_proved": [
+    "Checking the cap support and all 210 six-element subsets suffices for every support satisfying the invariant.",
+    "Every generated relation entry decodes to one proper complete cycle field realizing both ordered words.",
+    "All 252 port placements register with sixteen role patterns through exact coordinate equalities.",
+    "The common invariant is preserved by every port placement, with complete joint witnesses.",
+    "The actual ten-cycle tangle retains both halves of every edge and one port at every vertex.",
+    "Serial gluing to an arbitrary five-port tangle preserves the invariant, retaining a complete colouring and literal agreement at all five seam edges.",
+    "The existing pentagonal cycle cap supplies the base invariant without an assumed colouring.",
+    "One-layer, two-layer and independently layered-cap consumers retain compatible complete fields.",
+    "Every nonterminal actual native peeling boundary supplies an induced ten-cycle, retaining all original adjacency.",
+    "The five actual old cut ports occupy exactly five distinct indexed positions on that cycle.",
+    "The encoded role mask satisfies the layer guard, with every bit equivalent to existence of an actual old port at that original vertex."
+  ],
+  "scope_limits": [
+    "Actual inward-seam cyclic registration, native terminal support and induction along the complete shore chain remain open.",
+    "No source-colouring theorem for all native two-pentacap spheres follows from the abstract constructor consumers alone.",
+    "The wheel-output induction domain, at-most72 residual and higher-degree coverage remain open.",
+    "No additional classical configuration certificate or discharging rule is removed."
+  ],
+  "finite_controls": {
+    "generated_cycle_fields": 342,
+    "stored_colouring_word_table": false,
+    "role_patterns": 16,
+    "port_placements": 252,
+    "minimal_supports_per_pattern": 211,
+    "known_terminal": "Existing CycleCap construction; five adjacent-singleton types."
+  },
+  "audit": {
+    "module": "MettapediaFourColor.FivePortLayerAudit",
+    "roots": 20,
+    "reachable_declarations": 23921,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "bulk repair data",
+      "discharging",
+      "counterexample minimality"
+    ],
+    "checks_complete_field_decoder_registration_gluing_and_terminal_dependencies": true,
+    "checks_actual_native_row_adjacency_and_role_supply": true
+  },
+  "fresh_leaf_modules": [
+    {
+      "module": "MettapediaFourColor.FivePortLayerCode",
+      "source_sha256": "a1a21393e48100069cc5f416f1419ddca88b71e673939cf6e2723deb942629b5",
+      "exit_code": 0,
+      "frontend_wall_seconds": 2.802,
+      "olean_bytes": 241712,
+      "olean_sha256": "16c15d0ad8ae1cbae526f89e4457d4b8be8de82c68cfaf2453c4e7857de0a854"
+    },
+    {
+      "module": "MettapediaFourColor.FivePortLayerReflection",
+      "source_sha256": "d85477d909dba53ee66a967b88bac905fdb0e35fe9abd3111cd77fcb55a3ffe3",
+      "exit_code": 0,
+      "frontend_wall_seconds": 11.024,
+      "olean_bytes": 265248,
+      "olean_sha256": "8d86045a06e196fec3a1844e2d3ee17e69d18534b4a300aa9b349946b3299fec"
+    },
+    {
+      "module": "MettapediaFourColor.FivePortJointSupport",
+      "source_sha256": "7bcc71bcd3355ec3f9c97db41a59feaafc5dd12474643b808d579a24975e3073",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.186,
+      "olean_bytes": 328464,
+      "olean_sha256": "5dbe7c6762971253df81c83a90f8fa429eb7801941720eb140b8d2cdc2317535"
+    },
+    {
+      "module": "MettapediaFourColor.FivePortLayerWitness",
+      "source_sha256": "0d45b120bf687bebf6532a80eec350205fb1ca66288502d02e37968dc6dfe1d3",
+      "exit_code": 0,
+      "frontend_wall_seconds": 15.574,
+      "olean_bytes": 295256,
+      "olean_sha256": "f5983e7898f2b8b40689121bb24dbdd2def60ee5061e1aef9d1d442f929290df"
+    },
+    {
+      "module": "MettapediaFourColor.FivePortBoundaryRebase",
+      "source_sha256": "ce2ec433d3cf5100da2ed8d0e781769deae396f19485088e345b1bc4260c32fc",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.459,
+      "olean_bytes": 116664,
+      "olean_sha256": "0752bb6e0e93a5dd39a7279966b701048c1248662cc2ea84c5f1659a0219edfe"
+    },
+    {
+      "module": "MettapediaFourColor.FivePortLayerRegistration",
+      "source_sha256": "326ec3435f1ad10e6c7ffba63904e6bf5dc06b99703c17bde7a9a4bbfa6e4965",
+      "exit_code": 0,
+      "frontend_wall_seconds": 16.73,
+      "olean_bytes": 324280,
+      "olean_sha256": "57dc78d18402df985c66b9f459c52e533078ec14336765db9b5efc9288b02e14"
+    },
+    {
+      "module": "MettapediaFourColor.FivePortLayerCases",
+      "source_sha256": "b354e3a5452487539c85ed7a5bbfb3024435ae483ce12795bd26c858a16b48e5",
+      "exit_code": 0,
+      "frontend_wall_seconds": 75.431,
+      "olean_bytes": 72056,
+      "olean_sha256": "a7ff0de936484834e710ea252af1888ecf9b3f59bc22456a281446796eb82f5c"
+    },
+    {
+      "module": "MettapediaFourColor.FivePortCycleTangle",
+      "source_sha256": "e7d8c45e165f0723743f616c97a794ed290170cba13b8b583eed8e2bb7ec3452",
+      "exit_code": 0,
+      "frontend_wall_seconds": 10.388,
+      "olean_bytes": 199976,
+      "olean_sha256": "84d0161f5753a88859e2c73e36ec0aed69fe8aff79610f5293662abe86093297"
+    },
+    {
+      "module": "MettapediaFourColor.FivePortLayerTransport",
+      "source_sha256": "a86248641a43bb6630ca7034a5df33c2bfde85d47423add4a1402e64e2599407",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.055,
+      "olean_bytes": 92672,
+      "olean_sha256": "5a78360cd6882d8fc5a022aab9e4a063171d3da52529de7f4b450de33a88b703"
+    },
+    {
+      "module": "MettapediaFourColor.FivePortLayerComposition",
+      "source_sha256": "07611b7ee43cf6035422425cc7368ebf0842ac2f44d0a3c7ae3ab763bee0be40",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.071,
+      "olean_bytes": 126040,
+      "olean_sha256": "642ca0423edd33955bbb22c8d43a0be4127d0358be474c5cb6d65b95d00c715c"
+    },
+    {
+      "module": "MettapediaFourColor.FivePortPentagonSupport",
+      "source_sha256": "fc5c5fa6fb424117c5109f2d6317e261cfe0fbc66334577c1e274a0c092989ae",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.31,
+      "olean_bytes": 89040,
+      "olean_sha256": "c50b5fbe826c81525394d467b70447e48a7402c3270b0c8be022f3caa6ced39e"
+    },
+    {
+      "module": "MettapediaFourColor.NativeCycleCoordinates",
+      "source_sha256": "ffe8ebfd172bc3f9e382e582d30175050658078622e5a5efdf100d03d7a97202",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.479,
+      "olean_bytes": 198800,
+      "olean_sha256": "d750142ea2fefde8af4915e2ae0c4ac7ce8ee7c6b6445dd66d749fa1c80914b4"
+    },
+    {
+      "module": "MettapediaFourColor.NativeTenCycleRecognition",
+      "source_sha256": "b2f20191caa5635dc60f6f8f5423e5cd1e3c1a528ef6b5a428e033d5e49a59b7",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.038,
+      "olean_bytes": 465160,
+      "olean_sha256": "22045e1aa75e0725eab451b1f7581e6cf461e5c2721deaeb37c5353fafa1191c"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFivePortRoles",
+      "source_sha256": "acc5d6ce044c627031ba4e81a0eefacdf4c50f864d78e014ed836bdab64d0f93",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.27,
+      "olean_bytes": 471368,
+      "olean_sha256": "a8fe3646c552b84cd00d4144bc7e72ade44721a798c390098ad968c5f803f413"
+    },
+    {
+      "module": "MettapediaFourColor.FivePortLayerAudit",
+      "source_sha256": "e438e74a34a2dcdb831a09dc46074d05bd2da2006f6faf239fb6ec14165de8e7",
+      "exit_code": 0,
+      "frontend_wall_seconds": 8.793,
+      "olean_bytes": 2720,
+      "olean_sha256": "0ae51ebf446ed64214582f651ee1e10190a73cee911090e0a4670d56d24804a5"
+    }
+  ],
+  "fresh_frontend_seconds": 169.61,
+  "source_and_current_object_hashes_checked": true,
+  "native_code_generation": false,
+  "native_program": {
+    "script": "tools/fourcolor/classical/check_native_five_port_colouring.py",
+    "sha256": "baad6aaa674ea00a751b3c7d20518d362fb47d93a3b363e40131eb69dc418172",
+    "status": "complete native joint-field controls passed",
+    "cases": [
+      {
+        "source_vertices": 17,
+        "dual_vertices": 30,
+        "height": 2,
+        "row": 1,
+        "twist": 2,
+        "traces": [
+          {
+            "shore_vertices": 5,
+            "actual_boundary": 5,
+            "supported_types": [
+              0,
+              3,
+              4,
+              7,
+              9
+            ],
+            "complete_fields_checked": 5
+          },
+          {
+            "shore_vertices": 15,
+            "actual_boundary": 10,
+            "supported_types": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "complete_fields_checked": 10
+          },
+          {
+            "shore_vertices": 5,
+            "actual_boundary": 5,
+            "supported_types": [
+              0,
+              3,
+              4,
+              7,
+              9
+            ],
+            "complete_fields_checked": 5
+          },
+          {
+            "shore_vertices": 15,
+            "actual_boundary": 10,
+            "supported_types": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "complete_fields_checked": 10
+          }
+        ],
+        "complete_dual_field": true,
+        "every_original_edge_reconstructed": true,
+        "global_source_search": false
+      },
+      {
+        "source_vertices": 32,
+        "dual_vertices": 60,
+        "height": 5,
+        "row": 2,
+        "twist": 4,
+        "traces": [
+          {
+            "shore_vertices": 5,
+            "actual_boundary": 5,
+            "supported_types": [
+              0,
+              3,
+              4,
+              7,
+              9
+            ],
+            "complete_fields_checked": 5
+          },
+          {
+            "shore_vertices": 15,
+            "actual_boundary": 10,
+            "supported_types": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "complete_fields_checked": 10
+          },
+          {
+            "shore_vertices": 25,
+            "actual_boundary": 10,
+            "supported_types": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "complete_fields_checked": 10
+          },
+          {
+            "shore_vertices": 5,
+            "actual_boundary": 5,
+            "supported_types": [
+              0,
+              3,
+              4,
+              7,
+              9
+            ],
+            "complete_fields_checked": 5
+          },
+          {
+            "shore_vertices": 15,
+            "actual_boundary": 10,
+            "supported_types": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "complete_fields_checked": 10
+          },
+          {
+            "shore_vertices": 25,
+            "actual_boundary": 10,
+            "supported_types": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "complete_fields_checked": 10
+          },
+          {
+            "shore_vertices": 35,
+            "actual_boundary": 10,
+            "supported_types": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "complete_fields_checked": 10
+          }
+        ],
+        "complete_dual_field": true,
+        "every_original_edge_reconstructed": true,
+        "global_source_search": false
+      }
+    ],
+    "scope": "Two fixed native sources; this checks the intended construction, not universal native recognition or a Lean source-colouring theorem."
+  },
+  "complete_lane": {
+    "jobs": 11747,
+    "exit_code": 0,
+    "contains_cached_jobs": true
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
