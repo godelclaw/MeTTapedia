@@ -1,0 +1,318 @@
+{
+  "date": "2026-11-16",
+  "status": "Audited native disk-colouring input theorem; main chart-collision goal remains active.",
+  "lean_proved": [
+    "The actual two-sheet disk double keeps edge identities, inherits triangular inner faces and has exact spherical Euler balance.",
+    "Original cyclic stars and a simple outer boundary supply inner dart connectedness; the double has one dart component and actual cyclic vertex stars.",
+    "Interior degree is unchanged and boundary degree is twice the number of retained inner corners; the double is Eulerian when the original disk interior is even.",
+    "Constructive Eulerian sphere colouring pulls back over every original disk edge, without a source colouring or selected boundary field.",
+    "An exact recognized graph boundary supplies the native disk criterion.",
+    "An induced exterior with the stated geometric disk and complete-star hypotheses obtains a whole common field from the original sphere.",
+    "A connected deleted defect region with such an exterior supplies a corner exchange with at most two independent releases, retaining every exterior edge and unchanged colour."
+  ],
+  "scope": {
+    "classical_mathematics": "Internally even triangular disk three-colourability reconstructed through native disk doubling.",
+    "exterior_geometric_hypotheses": [
+      "connected induced exterior",
+      "simple actual outer facial walk",
+      "all other facial orbits triangular",
+      "minimum exterior degree two",
+      "every source crossing vertex lies on that outer face"
+    ],
+    "universal_connected_region_block_supply": false,
+    "compatible_interior_completion": false,
+    "collision_to_strict_reduction": false,
+    "new_colouring_tables": 0,
+    "new_base_certificates": 0,
+    "complete_assembly_dependencies_removed": 0,
+    "baseline": {
+      "coverage_entries": 633,
+      "original_certificates": 473,
+      "discharging_rules": 32
+    }
+  },
+  "audit": {
+    "module": "MettapediaFourColor.TriangularDiskDoubleAudit",
+    "roots": 29,
+    "reachable_declarations": 12792,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "minimal-counterexample assumptions"
+    ]
+  },
+  "fresh_leaf_modules": [
+    {
+      "module": "MettapediaFourColor.NativeVertexCycleSupply",
+      "source_sha256": "e7b53e751519e76d86e1510ce22565bdb32cfb35aad893c8f5d0bb3d4401669f",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.279,
+      "olean_bytes": 168400,
+      "olean_sha256": "e43136e8ed90ce4c3b89cee78e16d0b216fcd1569d6c3cc1d85178658e8b42dd"
+    },
+    {
+      "module": "MettapediaFourColor.TriangularDiskDoubleDarts",
+      "source_sha256": "c6d1113d0ddef84bdeda077f997035566e48919790c9fcee307144c87e69374b",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.313,
+      "olean_bytes": 341120,
+      "olean_sha256": "9be4bca553d6bd266530916eef2293258cb5d075f629ef7e73ed2b9321bcb8be"
+    },
+    {
+      "module": "MettapediaFourColor.TriangularDiskDoubleFaces",
+      "source_sha256": "a2d2d714cfe245caa38b74e244c470e1bca8f8e219881840c57140ac9a97a5f0",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.294,
+      "olean_bytes": 280224,
+      "olean_sha256": "62237f808e960c7915d8a99f64886931ce0dc62ce8d2d93839a9138f2b9e97a4"
+    },
+    {
+      "module": "MettapediaFourColor.TriangularDiskDoubleParity",
+      "source_sha256": "c71fc1a28d56fc1a9f75f5b0d1b2d1151317a1d5ed1df3feaa47a588a70e8e0c",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.403,
+      "olean_bytes": 306856,
+      "olean_sha256": "6d9612d27a746671362821df2c45c5b38c9c89d57c20711b5f37a4564ab77583"
+    },
+    {
+      "module": "MettapediaFourColor.TriangularDiskDoubleCount",
+      "source_sha256": "a3a7d4a7938bfb5af7b0955b04f067e07ac50161bd6d92820c95e12ae381be48",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.428,
+      "olean_bytes": 376832,
+      "olean_sha256": "60e90b14f696282f326cdf6f09876cf66a0b463ad5e29fca7101c4dd8fdf52df"
+    },
+    {
+      "module": "MettapediaFourColor.DiskInnerConnectivity",
+      "source_sha256": "8b28108f7170853971eeb356054a7c36d99a512ee123129e92fa778d49266576",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.609,
+      "olean_bytes": 473864,
+      "olean_sha256": "e00b1da4033ed70d00cfbd23d511632a03d70b27482506a479940dbb0b6de59d"
+    },
+    {
+      "module": "MettapediaFourColor.TriangularDiskDoubleConnected",
+      "source_sha256": "ff31580be7a02caaf58ca168eaa0ea057916816e30e8b44df2c034f687e6239d",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.25,
+      "olean_bytes": 177408,
+      "olean_sha256": "f33dee42169af63b47d44cbe81be856fce86784c73bfc5278163d9272dc07efc"
+    },
+    {
+      "module": "MettapediaFourColor.TriangularDiskDoubleColouring",
+      "source_sha256": "0892dc5d53a1e31154c3ae96e8de1b9af525ac6c9af738fef0e8db6dfe728168",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.137,
+      "olean_bytes": 115584,
+      "olean_sha256": "caca1dca1c7927ae9c8442258dd3956178d5ba7cb90674f1c11076db8ce2e875"
+    },
+    {
+      "module": "MettapediaFourColor.TriangularDiskBoundary",
+      "source_sha256": "fa0e51214675bc57fcb8d0c83b3784846c3f46b0c7c5c294f59cc55e35505f2f",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.439,
+      "olean_bytes": 157096,
+      "olean_sha256": "73496565ec256b9392194505e5e0fc8b8220932fa993c738fb2bf78cb7bc42e1"
+    },
+    {
+      "module": "MettapediaFourColor.GeometricExteriorField",
+      "source_sha256": "34badbc9e08c58587e74292dc5b5a4b8c8bca3b9313d38d0844f452165011860",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.173,
+      "olean_bytes": 142704,
+      "olean_sha256": "13bedbdce39ce2058f4060b9378e588e91fe0ca4d5fc15f1a31660cc08de6a9c"
+    },
+    {
+      "module": "MettapediaFourColor.GeometricExteriorCorner",
+      "source_sha256": "10a7cf13c39b01d80a36b243e50ca95ddd4a79f185131c218121f436236a0dca",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.009,
+      "olean_bytes": 109112,
+      "olean_sha256": "dafe04932ee756b568604b569ea2ef3998fc0d312b88aaa4828bdfb1a7201399"
+    },
+    {
+      "module": "MettapediaFourColor.TriangularDiskDoubleAudit",
+      "source_sha256": "94f63638414ec4c4ca8889db1b9507b596b7abba6eb028498a37f4ddd325b733",
+      "exit_code": 0,
+      "frontend_wall_seconds": 8.127,
+      "olean_bytes": 3936,
+      "olean_sha256": "683f37eb18c75cf712e51f69d07b5fa90c7f92405d8b7815eb3fc24408e041d3"
+    }
+  ],
+  "native_code_generation": false,
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "program_checked_sources": {
+    "status": "native disk doubling and shared block gluing passed",
+    "cases": [
+      {
+        "source_vertices": 4539,
+        "region": 188,
+        "exterior": 4351,
+        "components": 1,
+        "blocks": [
+          {
+            "vertices": 4351,
+            "boundary": 366,
+            "doubled_vertices": 8336,
+            "doubled_darts": 50004,
+            "even_spherical_double": true
+          }
+        ],
+        "actual_exterior_edges": 12684,
+        "complete_exterior_field": true,
+        "source": "minimum-region4539",
+        "same_as_obstructed_exterior_up_to_one_palette": true
+      },
+      {
+        "source_vertices": 62,
+        "region": 22,
+        "exterior": 40,
+        "components": 1,
+        "blocks": [
+          {
+            "vertices": 40,
+            "boundary": 24,
+            "doubled_vertices": 56,
+            "doubled_darts": 324,
+            "even_spherical_double": true
+          }
+        ],
+        "actual_exterior_edges": 93,
+        "complete_exterior_field": true,
+        "source": "cylinder5-12"
+      },
+      {
+        "source_vertices": 92,
+        "region": 25,
+        "exterior": 67,
+        "components": 3,
+        "blocks": [
+          {
+            "vertices": 65,
+            "boundary": 32,
+            "doubled_vertices": 98,
+            "doubled_darts": 576,
+            "even_spherical_double": true
+          }
+        ],
+        "actual_exterior_edges": 160,
+        "complete_exterior_field": true,
+        "source": "cylinder6-15"
+      },
+      {
+        "source_vertices": 42,
+        "region": 23,
+        "exterior": 19,
+        "components": 1,
+        "blocks": [
+          {
+            "vertices": 2,
+            "bridge": true
+          },
+          {
+            "vertices": 3,
+            "boundary": 3,
+            "doubled_vertices": 3,
+            "doubled_darts": 6,
+            "even_spherical_double": true
+          },
+          {
+            "vertices": 3,
+            "boundary": 3,
+            "doubled_vertices": 3,
+            "doubled_darts": 6,
+            "even_spherical_double": true
+          },
+          {
+            "vertices": 3,
+            "boundary": 3,
+            "doubled_vertices": 3,
+            "doubled_darts": 6,
+            "even_spherical_double": true
+          },
+          {
+            "vertices": 2,
+            "bridge": true
+          },
+          {
+            "vertices": 3,
+            "boundary": 3,
+            "doubled_vertices": 3,
+            "doubled_darts": 6,
+            "even_spherical_double": true
+          },
+          {
+            "vertices": 2,
+            "bridge": true
+          },
+          {
+            "vertices": 3,
+            "boundary": 3,
+            "doubled_vertices": 3,
+            "doubled_darts": 6,
+            "even_spherical_double": true
+          },
+          {
+            "vertices": 2,
+            "bridge": true
+          },
+          {
+            "vertices": 3,
+            "boundary": 3,
+            "doubled_vertices": 3,
+            "doubled_darts": 6,
+            "even_spherical_double": true
+          },
+          {
+            "vertices": 2,
+            "bridge": true
+          },
+          {
+            "vertices": 2,
+            "bridge": true
+          }
+        ],
+        "actual_exterior_edges": 24,
+        "complete_exterior_field": true,
+        "source": "icosahedron-frequency2"
+      },
+      {
+        "source_vertices": 252,
+        "region": 56,
+        "exterior": 196,
+        "components": 1,
+        "blocks": [
+          {
+            "vertices": 196,
+            "boundary": 96,
+            "doubled_vertices": 296,
+            "doubled_darts": 1764,
+            "even_spherical_double": true
+          }
+        ],
+        "actual_exterior_edges": 489,
+        "complete_exterior_field": true,
+        "source": "icosahedron-frequency5"
+      }
+    ],
+    "scope": "Specified source geometry and exterior fields; no universal block supplier or interior extension."
+  },
+  "evidence_limits": [
+    "Program checks construct and verify all disk blocks for the five named native sources; they do not prove universal block extraction in Lean.",
+    "The strong source field agrees with the already-obstructed exterior up to a common palette permutation: a new three-colouring construction does not resolve the interior obstruction.",
+    "The complete-lane gate is a regression of the existing declared library; the new leaf modules are checked separately by fresh replays."
+  ],
+  "lane_regression": {
+    "command": "lanebuild lean/mettapedia 4 FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "jobs": 11747,
+    "exit_code": 0,
+    "completed_utc": "2026-11-16T09:10:34+00:00",
+    "scope": "Existing declared lane regression; the twelve new leaves were replayed separately."
+  }
+}

@@ -31,6 +31,20 @@ give an injective chart, classify its first self-contact or turn a defect
 encounter into a reduction. The [receipt](../../tools/fourcolor/classical/native-chart-fold-measurements.json)
 separates these proofs from the remaining collision and universal supply problems.
 
+An [internally even triangular disk](MettapediaFourColor/TriangularDiskDoubleColouring.lean)
+now obtains a complete three-colouring by native doubling along its simple
+outer boundary. Euler counts, connectedness, actual vertex cycles and even
+degrees are proved for the constructed sphere; every original edge is
+retained in the pullback. This reconstructs the classical disk criterion.
+The [induced-exterior consumer](MettapediaFourColor/GeometricExteriorCorner.lean)
+supplies the common field for a corner exchange from explicit disk geometry,
+without an input colouring. General connected-region complements can have
+multiple components and cut vertices, so their geometric decomposition is
+still open. A complete compatible interior and strict core elimination do
+not follow from this exterior theorem. The
+[receipt](../../tools/fourcolor/classical/exterior-disk-double-measurements.json)
+separates the generic Lean proofs from five program-checked native sources.
+
 The universal supplier remains open. A specified minimum-forest lift has a
 checked exterior obstruction. Its connected-region repair now has a
 [supplied tree with at most ten junctions and actual separator/distance constraints](MettapediaFourColor/DefectRegionGeometry.lean).
