@@ -1,0 +1,243 @@
+{
+  "date": "2026-11-16",
+  "status": "Graph quotient and reconstruction data checked; native arbitrary-annulus planarity and supply remain open.",
+  "lean_proved": [
+    "The shorter band is exactly the nonloop graph image of the vertical-column collapse.",
+    "Each collapsed fibre is a connected vertical path; positive target levels have singleton fibres.",
+    "An arbitrary shared graph exterior is retained, with the exact same quotient and connected-fibre laws.",
+    "The finite source loses exactly 2*p*width vertices; the decrease is strict for positive p and nonempty width.",
+    "The distinct existing colouring fold pulls back every complete shorter colouring and fixes exterior fields; a full column period also fixes both boundary rings."
+  ],
+  "audit": {
+    "module": "MettapediaFourColor.CyclicBandQuotientAudit",
+    "roots": 12,
+    "reachable_declarations": 4615,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "minimal-counterexample assumptions"
+    ]
+  },
+  "fresh_leaf_modules": [
+    {
+      "module": "MettapediaFourColor.CyclicBandQuotient",
+      "source_sha256": "f61d3691ec8bd4e379efbcc4cda68b62e52b450ad488b0e7f65517a6f35db594",
+      "exit_code": 0,
+      "frontend_wall_seconds": 2.952,
+      "olean_bytes": 307792,
+      "olean_sha256": "d4acace079e228e94ac9e6522efd7c6d91e3765d910312f2604f6882b660c8b7"
+    },
+    {
+      "module": "MettapediaFourColor.CyclicBandQuotientFibres",
+      "source_sha256": "5a7a650fac43f5be8f75d487bb68144233324b24fefa5c7e0a34dcaf516dbf55",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.044,
+      "olean_bytes": 221560,
+      "olean_sha256": "034bfaef3e3353ca0d948517cc28f9f34e6795cefd0b6388992037b2dcd1b589"
+    },
+    {
+      "module": "MettapediaFourColor.CyclicBandContextQuotient",
+      "source_sha256": "047e49ed7ce30cd9bd211f3030d4d380b47a7246002c38d9baf3863dab949251",
+      "exit_code": 0,
+      "frontend_wall_seconds": 2.942,
+      "olean_bytes": 296224,
+      "olean_sha256": "de74c75c85f6856d7d5d08115734ea3ad1ac95f0570dec8f5c048f41c355cb43"
+    },
+    {
+      "module": "MettapediaFourColor.CyclicBandQuotientAudit",
+      "source_sha256": "7d1d5efda72232176b2f96793f49c5ebabc2a07071487040d8a4a909dc113cc0",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.46,
+      "olean_bytes": 3824,
+      "olean_sha256": "5ad1c455868f34c48de4cef35c60c37133c4e44526998334e1f9bb74d4fdc23c"
+    }
+  ],
+  "native_code_generation": false,
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "program_checked_native_sources": {
+    "status": "native arbitrary-cap band replay passed",
+    "cases": [
+      {
+        "width": 5,
+        "target_bands": 1,
+        "source_bands": 11,
+        "twist": 0,
+        "source_vertices": 62,
+        "target_vertices": 12,
+        "actual_dart_drop": 300,
+        "source_degrees": {
+          "5": 12,
+          "6": 50
+        },
+        "target_spherical": true,
+        "all_source_edges_reconstruct": true,
+        "complete_caps_fixed": true,
+        "connected_fibre_quotient": true,
+        "source": "two-wheel-caps"
+      },
+      {
+        "width": 5,
+        "target_bands": 2,
+        "source_bands": 12,
+        "twist": 2,
+        "source_vertices": 67,
+        "target_vertices": 17,
+        "actual_dart_drop": 300,
+        "source_degrees": {
+          "5": 12,
+          "6": 55
+        },
+        "target_spherical": true,
+        "all_source_edges_reconstruct": true,
+        "complete_caps_fixed": true,
+        "connected_fibre_quotient": true,
+        "source": "two-wheel-caps"
+      },
+      {
+        "width": 5,
+        "target_bands": 5,
+        "source_bands": 15,
+        "twist": 4,
+        "source_vertices": 82,
+        "target_vertices": 32,
+        "actual_dart_drop": 300,
+        "source_degrees": {
+          "5": 12,
+          "6": 70
+        },
+        "target_spherical": true,
+        "all_source_edges_reconstruct": true,
+        "complete_caps_fixed": true,
+        "connected_fibre_quotient": true,
+        "source": "two-wheel-caps"
+      },
+      {
+        "width": 5,
+        "target_bands": 1,
+        "source_bands": 11,
+        "twist": 0,
+        "source_vertices": 67,
+        "target_vertices": 17,
+        "actual_dart_drop": 300,
+        "source_degrees": {
+          "5": 12,
+          "6": 55
+        },
+        "target_spherical": true,
+        "all_source_edges_reconstruct": true,
+        "complete_caps_fixed": true,
+        "connected_fibre_quotient": true,
+        "source": "wheel-and-icosahedral-cap"
+      },
+      {
+        "width": 5,
+        "target_bands": 2,
+        "source_bands": 12,
+        "twist": 2,
+        "source_vertices": 72,
+        "target_vertices": 22,
+        "actual_dart_drop": 300,
+        "source_degrees": {
+          "5": 12,
+          "6": 60
+        },
+        "target_spherical": true,
+        "all_source_edges_reconstruct": true,
+        "complete_caps_fixed": true,
+        "connected_fibre_quotient": true,
+        "source": "wheel-and-icosahedral-cap"
+      },
+      {
+        "width": 5,
+        "target_bands": 5,
+        "source_bands": 15,
+        "twist": 4,
+        "source_vertices": 87,
+        "target_vertices": 37,
+        "actual_dart_drop": 300,
+        "source_degrees": {
+          "5": 12,
+          "6": 75
+        },
+        "target_spherical": true,
+        "all_source_edges_reconstruct": true,
+        "complete_caps_fixed": true,
+        "connected_fibre_quotient": true,
+        "source": "wheel-and-icosahedral-cap"
+      },
+      {
+        "width": 5,
+        "target_bands": 1,
+        "source_bands": 11,
+        "twist": 0,
+        "source_vertices": 72,
+        "target_vertices": 22,
+        "actual_dart_drop": 300,
+        "source_degrees": {
+          "5": 12,
+          "6": 60
+        },
+        "target_spherical": true,
+        "all_source_edges_reconstruct": true,
+        "complete_caps_fixed": true,
+        "connected_fibre_quotient": true,
+        "source": "two-icosahedral-caps"
+      },
+      {
+        "width": 5,
+        "target_bands": 2,
+        "source_bands": 12,
+        "twist": 2,
+        "source_vertices": 77,
+        "target_vertices": 27,
+        "actual_dart_drop": 300,
+        "source_degrees": {
+          "5": 12,
+          "6": 65
+        },
+        "target_spherical": true,
+        "all_source_edges_reconstruct": true,
+        "complete_caps_fixed": true,
+        "connected_fibre_quotient": true,
+        "source": "two-icosahedral-caps"
+      },
+      {
+        "width": 5,
+        "target_bands": 5,
+        "source_bands": 15,
+        "twist": 4,
+        "source_vertices": 92,
+        "target_vertices": 42,
+        "actual_dart_drop": 300,
+        "source_degrees": {
+          "5": 12,
+          "6": 80
+        },
+        "target_spherical": true,
+        "all_source_edges_reconstruct": true,
+        "complete_caps_fixed": true,
+        "connected_fibre_quotient": true,
+        "source": "two-icosahedral-caps"
+      }
+    ],
+    "scope": "Finite native geometry and two maps; no universal annulus extraction or Lean quotient theorem."
+  },
+  "open": [
+    "Native spherical realization of the quotient from arbitrary cap or annulus geometry.",
+    "Universal first-wrap extraction and non-annular defect encounters.",
+    "Compatible elimination or strict core progress at the remaining collisions."
+  ],
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "validation_scope": "Four fresh proof leaves and audit; existing 11747-job lane gate passed at the preceding disk milestone. No change to declared lane imports or baseline assembly."
+}

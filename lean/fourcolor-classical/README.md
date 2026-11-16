@@ -22,6 +22,14 @@ removes exactly `12*p*width` actual darts. A full column period fixes both
 boundary rings and transports every complete shorter colouring in a
 [shared graph exterior](MettapediaFourColor/CyclicBandContext.lean).
 Native replacement in an arbitrary exterior remains a separate obligation.
+The [geometric collapse](MettapediaFourColor/CyclicBandContextQuotient.lean)
+now gives the exact smaller graph quotient, with connected fibres and a
+strict vertex decrease, in any shared graph exterior. It is distinct from
+the colouring fold: contracting edges supplies geometric minor data,
+while the fold reconstructs colours without identifying adjacent vertices.
+The [native tests](../../tools/fourcolor/classical/band-quotient-measurements.json)
+include asymmetric icosahedral caps. Spherical realization from a general
+native annulus occurrence is still unproved.
 
 [Native facial transport](MettapediaFourColor/FlatTransportDefect.lean) now
 proves that every two-dimensional translation orbit on a five/six sphere
