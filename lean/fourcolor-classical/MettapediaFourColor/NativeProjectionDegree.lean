@@ -20,6 +20,25 @@ variable {V W E : Type*} [Finite V]
   (G : SimpleGraph V) [G.LocallyFinite]
   (R : RotationSystem W E) (point : R.D) (u : V) (projection : R.D → G.Dart)
 
+theorem degree_le (injective : Function.Injective projection)
+    (based : ∀ d, R.vertOf d = R.vertOf point → (projection d).fst = u) :
+    EulerianSphere.degree R (R.vertOf point) ≤ G.degree u := by
+  classical
+  let : Fintype V := Fintype.ofFinite _
+  have bound : (R.dartsAt (R.vertOf point)).card ≤
+      (Finset.univ.filter fun d : G.Dart => d.fst = u).card := by
+    apply Finset.card_le_card_of_injOn projection
+    · intro d member
+      change d ∈ R.dartsAt (R.vertOf point) at member
+      have source : R.vertOf d = R.vertOf point := by
+        simpa only [RotationSystem.dartsAt,Finset.mem_filter,Finset.mem_univ,true_and] using member
+      change projection d ∈ Finset.univ.filter (fun d : G.Dart => d.fst = u)
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,based d source⟩
+    · intro d _ e _ same
+      exact injective same
+  rw [G.dart_fst_fiber_card_eq_degree] at bound
+  exact bound.trans (le_of_eq (G.degree_instance_independent u _ _))
+
 theorem two_missing (injective : Function.Injective projection)
     (based : ∀ d, R.vertOf d = R.vertOf point → (projection d).fst = u)
     (a b : G.Dart) (first : a.fst = u) (second : b.fst = u) (distinct : a ≠ b)

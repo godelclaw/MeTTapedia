@@ -1,0 +1,116 @@
+{
+  "date": "2026-11-16",
+  "status": "Every original spherical five/six triangulation above seventy-two vertices is independently coloured or supplies a strict native spherical core entry with an actual low fringe, upper degree six off the core, remote minimum five and at most twelve remote fives.",
+  "lean_proved": [
+    "Exact faithful node labels give an equivalence from actual normalized native vertex orbits to the intended quotient labels.",
+    "Complete edge observations give a graph isomorphism from the native primal graph to the exact simple quotient; actual parallel edge occurrences remain in the native rotation.",
+    "The injective original-dart projection bounds every singleton noncore native degree above by its original source degree.",
+    "Simple quotient degree bounds actual native degree below. At remote vertices these bounds agree with the unchanged original degree.",
+    "The original upper-six, remote minimum-five and twelve remote-five budget transport to the actual native spherical output.",
+    "Original source geometry supplies all fields, strict dart descent and an actual core-adjacent vertex of degree at most four. Every complete smaller native colouring reconstructs the original source through the checked shared witness theorem."
+  ],
+  "scope_limits": [
+    "The core-entry properties are not a proof of universal successor supply.",
+    "Degree-three stalls, blocked folds and native parallel-separator cases still need a justified move or independently solved terminal.",
+    "The broad degree-three continuation implication is already refuted; reachability of its saved fixture from original wheel geometry remains unproved.",
+    "Original sources of at most seventy-two vertices and higher-degree coverage remain open.",
+    "No completed Four Colour theorem, classical configuration certificate, discharging or counterexample minimality enters the constructive roots.",
+    "No additional classical certificate or rule is removed."
+  ],
+  "attribution": "The exact orbit realization and literal surgery reuse Gonthier permutation geometry through Emery's pinned Lean port. The native degree comparison and source-supply consumers preserve complete actual witnesses.",
+  "audit": {
+    "roots": 14,
+    "reachable_declarations": 26290,
+    "standard_axioms_only": true,
+    "requires_exact_vertex_labels_native_degree_comparison_original_defect_count_actual_source_entry_and_shared_reconstruction": true,
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "counterexample minimality",
+      "bulk repair data",
+      "at-most-five remote-defect supplier"
+    ]
+  },
+  "fresh_leaf_modules": [
+    {
+      "module": "MettapediaFourColor.NativeProjectionDegree",
+      "source_sha256": "38640dcc21a3f1891f5be0f7d32fb0e9d66fd9fd6dcacb5f5ad830b70080d944",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.061,
+      "olean_bytes": 128768,
+      "olean_sha256": "b27b0951dfad32cb21cfe1662b1624fc720c5102d49cf77a8b34da2bfa965981"
+    },
+    {
+      "module": "MettapediaFourColor.CoreWheelLowNormalization",
+      "source_sha256": "258e2d2277b659ff3a3af460b2d6c193567db46080f48b30b28a9cbf40482467",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.869,
+      "olean_bytes": 577584,
+      "olean_sha256": "40673d27aff6d192771ba82b087b0592433617e7a6d3fddc7f9b278a7b386a3f"
+    },
+    {
+      "module": "MettapediaFourColor.OriginalWheelLowEntry",
+      "source_sha256": "6ee530be95e89bc258a629fa6e23df3516adec2cd9e60979cb6d624ab6601b9d",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.533,
+      "olean_bytes": 406472,
+      "olean_sha256": "818c4e23acdddf1817aadc4293c1f7dd2d8f6c6a8e1f216b663d4c308c7bea2c"
+    },
+    {
+      "module": "MettapediaFourColor.NativeWheelLowEntryAudit",
+      "source_sha256": "f03ef6b6758307901c36d6dd5dab54af2705b72f2c49318b3326daa5267f670d",
+      "exit_code": 0,
+      "frontend_wall_seconds": 9.664,
+      "olean_bytes": 2600,
+      "olean_sha256": "102c348c956a95f18e1eda35facc635ddbf1e5f350b146f509790fb67bf278c3"
+    },
+    {
+      "module": "MettapediaFourColor.NativeNormalizedLabels",
+      "source_sha256": "b5435b30df715d95f76cbe476eb687833922cc227928efeb05011dc68d01f551",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.342,
+      "olean_bytes": 98960,
+      "olean_sha256": "76a27e45a2de42cb1a05d1330f6407153ab8658f3b0dde30bfc03b56cc4234a4"
+    },
+    {
+      "module": "MettapediaFourColor.NativeWheelCurvature",
+      "source_sha256": "b19f86e8cd437ec1a2b6cf2d5c461c2bd27257dd56bd0739f7f16b10607257b2",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.261,
+      "olean_bytes": 673136,
+      "olean_sha256": "a86828e19c8fc08a4d0d1dce2848564a389eebc2802c4929ae3a6ba2507a7ca5"
+    },
+    {
+      "module": "MettapediaFourColor.OriginalWheelNativeCoreEntry",
+      "source_sha256": "997d3faade05845b846075548082babf895a7a54f3f1370979d7a93711fd8a69",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.294,
+      "olean_bytes": 376080,
+      "olean_sha256": "e4be206499c352deab7918c34e9b9413127f4f0787109f58295d4f8cc71661f7"
+    },
+    {
+      "module": "MettapediaFourColor.NativeWheelCoreEntryAudit",
+      "source_sha256": "e6473516a7b3929b7e2e56e6f84c006e8096c26de8f5fed4a79d9055daabac9d",
+      "exit_code": 0,
+      "frontend_wall_seconds": 12.348,
+      "olean_bytes": 2608,
+      "olean_sha256": "d362bb61403c3cef2a806d25c737e7afd74376d1c2c6392701b97dc69ff0c6e7"
+    }
+  ],
+  "fresh_frontend_seconds": 47.372,
+  "source_and_current_object_hashes_checked": true,
+  "fresh_leaf_warnings": 0,
+  "native_code_generation": false,
+  "complete_proof_regression": {
+    "jobs": 11747,
+    "exit_code": 0,
+    "contains_cached_jobs": true
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
