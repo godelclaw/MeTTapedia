@@ -135,6 +135,11 @@ same NS history. A [compatible Gaussian high-field split](labs/README.md#a-compa
 combines the existing mixed-slot payments with the geometric payment.
 Its original-data fine three-dimensional history allowance remains open.
 
+The [compatible high-field observation](labs/README.md#compatible-fine-feedback-and-its-actual-transport-source)
+checks the repaired geometric bill on one preserved field and derives its
+actual transport commutator. That source has a finite original-energy
+payment in `L1`; the critical geometric history estimate remains open.
+
 ## Whole-space continuation from a velocity L4 cap
 
 [`WholeSpaceL4Continuation`](MettapediaNS/WholeSpaceL4Continuation.lean)

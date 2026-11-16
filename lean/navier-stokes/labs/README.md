@@ -126803,3 +126803,69 @@ cancellation alone is insufficient, as illustrated by
 [Tao's averaged-equation construction](https://arxiv.org/abs/1402.0290).
 No new formal framework, Lean declaration or unconditional theorem is
 introduced by this conditional transfer.
+
+## Compatible fine feedback and its actual transport source
+
+[`compatible_fine_feedback.py`](compatible_fine_feedback.py) observes the
+preceding repaired functional using the **same high velocity and its curl**.
+One preserved Kida field at `t=1.5`, `nu=.001`, original `delta=10` uses
+`sigma=nu/10=.0001`, from the original strain upper bound ten. The full
+normal curl is clipped at the original threshold sixteen before filtering.
+The archive's initial-datum provenance is external; the script assumes the
+stated Kida datum, rather than inferring it from a backend label.
+
+| Signed endpoint quantity | Value |
+| --- | ---: |
+| Compatible fine 3D feedback | 0.642259 |
+| Pure-high self work | 0.339986 |
+| Known low-strain work | 1051.419901 |
+| Mixed recipients | 0.713134 |
+| Weight correction | -0.055485 |
+| Full half-diffusion | 640.342914 |
+| Fine 3D excess | -639.700656 |
+
+The geometric high-coarse contribution is `-0.302272`. All four slots
+reconstruct the full work `1052.417537`; the pointwise reconstruction error
+is about `1.2e-13`. The high block closes to `6.3e-15`. A separate small
+full-complex/reflection operator fixture agrees to `1.3e-11`; that fixture
+is not an evolved NS history. Clipping's relative Nyquist loss `0.000412`
+is reported. No new evolution, continuum enclosure or history bound follows
+from this single native-grid observation.
+
+The filtered field is not an autonomous unforced NS solution. Write
+`L_u=partial_t+u.grad-nu Delta`, `xi=curl h`, and `C_f=[u.grad,P]f`.
+The **actual** equations are
+
+```text
+L_u bh=-P grad p-P(u.grad h)+C_b,
+L_u v=P(eta.grad u+xi.grad u-u.grad xi)+C_eta,
+L_u(partial_j bh_i)
+ =-partial_ij Pp-partial_j P(u.grad h)_i+partial_j C_b_i
+                                   -sum_k partial_j u_k partial_k bh_i.
+```
+
+For `u0=U+N(U)/4`, `U=(sin y,sin z,sin x)`, the exact first-generated
+jet has nonzero transport commutator. At the separate fixed filter
+`sigma=log(2)`, its leading squared mean is
+`2688265629537/70368744177664`. The pressure-axis squared mean is
+`606081/8388608`; all thirty-two canonical pressure modes are retained.
+The local actual-NS transfer is analytic, not a finite-mode closure or a
+new Lean certificate.
+
+There is an original-data payment for the commutator in a weak norm. Its
+heat-kernel increment formula and the Gaussian first moment give, on both
+domains and every actual prefix,
+
+```text
+||C_b||L1 <=4sqrt(sigma/pi)||grad u||2||grad b||2,
+integral_0^S ||C_b||L1 <=4sqrt(sigma/pi)E0/nu.
+```
+
+Mean velocities cancel in the increment. The factor `sqrt(sigma)` is a
+weak-norm gain at a fixed original scale; it is not the missing critical
+geometric gain. Pairing this source with a derivative-weighted reserve
+still needs an independently controlled test norm. Differentiating the
+clipped normal part additionally retains signed level-set diffusion and
+the transport/Hodge commutator. Those terms and the original-data bound
+for `integral[Rfine3D-(nu/2)Deta]` remain open. The new observer preserves
+the unpaid history rather than replacing it with an autonomous model.
