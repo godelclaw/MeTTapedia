@@ -1,0 +1,255 @@
+{
+  "date": "2026-11-16",
+  "status": "Original induced-five matching supplies bridge-free shores and two complete actual simple boundary circuits with joint length at most twenty.",
+  "mathematical_inputs": [
+    "An original finite connected simple degree-five/six spherical triangulation.",
+    "An induced original five-cycle and its literal exact dual cut."
+  ],
+  "lean_proved": [
+    "Exact-cut deletion components retain their actual ambient vertices, edges and crossing classification at arbitrary cut width.",
+    "Behind a hypothetical shore bridge, cubic forest counting and the matching ports force each component to contain a cycle.",
+    "Cyclic-five connectivity would require four distinct original cut ports on each of two disjoint bridge components, exceeding the actual five cut edges. Thus both shores are bridge-free.",
+    "Native facial return supplies two actual simple boundary cycles, preserving all ports, complete edge support and original cyclic orders.",
+    "Their combined actual length is at most twenty, through the exact two-crossing facial budget."
+  ],
+  "scope_limits": [
+    "Boundary lengths ten and ten are not proved universal.",
+    "Hexagonal-ring attachment classification, finite peeling and native cylinder recognition remain open.",
+    "No universal chart/collision supplier, source colouring or induction-domain closure follows yet.",
+    "The at-most-72-vertex residual and higher-degree coverage remain open.",
+    "No additional original certificate dependency is removed."
+  ],
+  "audit": {
+    "module": "MettapediaFourColor.NativeFiveCutBoundariesAudit",
+    "roots": 11,
+    "reachable_declarations": 23008,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "counterexample minimality",
+      "older minimality-based induced-five filling"
+    ],
+    "exact_five_bridge_excludes_older_small_cut_bridge_theorems": true,
+    "source_cyclic_five_may_use_earlier_small_cut_exclusion": true,
+    "required_consumer_dependencies": [
+      "FourColor.NativeInducedFiveCut.crossing_matching",
+      "FourColor.MatchingFiveShoreBridge.deletion_component_cycle",
+      "FourColor.MatchingFiveShoreBridge.bridge_free",
+      "Mettapedia.GraphTheory.FourColor.L0NativeMinimumPerimeter.boundary_exists",
+      "FourColor.NativeFiveCutBoundaries.port_budget",
+      "FourColor.ExactCutFaceBudget.perimeter_budget"
+    ]
+  },
+  "fresh_leaf_modules": [
+    {
+      "module": "MettapediaFourColor.ExactCutComponent",
+      "source_sha256": "6c2fb8441723a3f8a1cd913209e023410df95af76d89540451f11fcdf4782381",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.783,
+      "olean_bytes": 251936,
+      "olean_sha256": "b5da4667b7acc0b843b297013313be0c50baeb43e0bf831603021d603f0d10c0"
+    },
+    {
+      "module": "MettapediaFourColor.MatchingFiveShoreBridge",
+      "source_sha256": "bc3fd24d41fa8c6dfab72710881fbbe996aed291fe5f3dbd2c24bcda4e0526e7",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.709,
+      "olean_bytes": 276408,
+      "olean_sha256": "b79decb2e222e3bbae4252e382374227047812418e6a1a886aee6fa492fb2c83"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFiveCutBoundaries",
+      "source_sha256": "b4db9f54d95ddd416e08bd6df30c64d945ae08b390091fb1d59fb2b778c16593",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.2,
+      "olean_bytes": 817752,
+      "olean_sha256": "20eb035198a4e11a6070f8ff30990bf02f9e681a2cc086c7ac3f00e73e96f551"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFiveCutBoundariesAudit",
+      "source_sha256": "cf63915be4017e29f3ebf56fd270c58d60f58ea9d81bb8996d8d65a33bd88d79",
+      "exit_code": 0,
+      "frontend_wall_seconds": 7.245,
+      "olean_bytes": 3608,
+      "olean_sha256": "2d5dec9f2905b14c07099089dda11226351bbac050837d38488e3327c31a5099"
+    }
+  ],
+  "fresh_frontend_seconds": 19.937,
+  "native_code_generation": false,
+  "source_and_current_object_hashes_checked": true,
+  "native_program": {
+    "script": "tools/fourcolor/classical/check_native_five_boundaries.py",
+    "sha256": "32eb3391c4245393a0973153e534392791cd76a5f19340f9ed080a0a1e0115c5",
+    "result": {
+      "status": "fixed native simple-boundary replays passed",
+      "cases": [
+        {
+          "cut": {
+            "source_vertices": 12,
+            "source_faces": 20,
+            "exact_cut_edges": 5,
+            "distinct_cut_endpoints": 10,
+            "connected_shore_vertices": [
+              5,
+              15
+            ],
+            "whole_faces_on_shores": [
+              1,
+              6
+            ],
+            "degree_five_fillings": 1,
+            "actual_transition_faces": 5,
+            "transitions_per_face": 2,
+            "remaining_face_occurrences": 15
+          },
+          "shores": [
+            {
+              "shore_vertices": 5,
+              "actual_simple_boundary_length": 5,
+              "actual_port_vertices": 5,
+              "every_port_on_same_boundary": true,
+              "induced_shore_bridge_free": true
+            },
+            {
+              "shore_vertices": 15,
+              "actual_simple_boundary_length": 10,
+              "actual_port_vertices": 5,
+              "every_port_on_same_boundary": true,
+              "induced_shore_bridge_free": true
+            }
+          ],
+          "joint_boundary_length": 15
+        },
+        {
+          "cut": {
+            "source_vertices": 17,
+            "source_faces": 30,
+            "exact_cut_edges": 5,
+            "distinct_cut_endpoints": 10,
+            "connected_shore_vertices": [
+              15,
+              15
+            ],
+            "whole_faces_on_shores": [
+              6,
+              6
+            ],
+            "degree_five_fillings": 0,
+            "actual_transition_faces": 5,
+            "transitions_per_face": 2,
+            "remaining_face_occurrences": 20
+          },
+          "shores": [
+            {
+              "shore_vertices": 15,
+              "actual_simple_boundary_length": 10,
+              "actual_port_vertices": 5,
+              "every_port_on_same_boundary": true,
+              "induced_shore_bridge_free": true
+            },
+            {
+              "shore_vertices": 15,
+              "actual_simple_boundary_length": 10,
+              "actual_port_vertices": 5,
+              "every_port_on_same_boundary": true,
+              "induced_shore_bridge_free": true
+            }
+          ],
+          "joint_boundary_length": 20
+        },
+        {
+          "cut": {
+            "source_vertices": 32,
+            "source_faces": 60,
+            "exact_cut_edges": 5,
+            "distinct_cut_endpoints": 10,
+            "connected_shore_vertices": [
+              25,
+              35
+            ],
+            "whole_faces_on_shores": [
+              11,
+              16
+            ],
+            "degree_five_fillings": 0,
+            "actual_transition_faces": 5,
+            "transitions_per_face": 2,
+            "remaining_face_occurrences": 20
+          },
+          "shores": [
+            {
+              "shore_vertices": 25,
+              "actual_simple_boundary_length": 10,
+              "actual_port_vertices": 5,
+              "every_port_on_same_boundary": true,
+              "induced_shore_bridge_free": true
+            },
+            {
+              "shore_vertices": 35,
+              "actual_simple_boundary_length": 10,
+              "actual_port_vertices": 5,
+              "every_port_on_same_boundary": true,
+              "induced_shore_bridge_free": true
+            }
+          ],
+          "joint_boundary_length": 20
+        },
+        {
+          "cut": {
+            "source_vertices": 4327,
+            "source_faces": 8650,
+            "exact_cut_edges": 5,
+            "distinct_cut_endpoints": 10,
+            "connected_shore_vertices": [
+              5,
+              8645
+            ],
+            "whole_faces_on_shores": [
+              1,
+              4321
+            ],
+            "degree_five_fillings": 1,
+            "actual_transition_faces": 5,
+            "transitions_per_face": 2,
+            "remaining_face_occurrences": 20
+          },
+          "shores": [
+            {
+              "shore_vertices": 5,
+              "actual_simple_boundary_length": 5,
+              "actual_port_vertices": 5,
+              "every_port_on_same_boundary": true,
+              "induced_shore_bridge_free": true
+            },
+            {
+              "shore_vertices": 8645,
+              "actual_simple_boundary_length": 15,
+              "actual_port_vertices": 5,
+              "every_port_on_same_boundary": true,
+              "induced_shore_bridge_free": true
+            }
+          ],
+          "joint_boundary_length": 20
+        }
+      ],
+      "scope": "Actual induced rotations, complete simple outer circuits and all cut ports are checked. Length ten on each unfilled example is program evidence; no universal ten-cycle or cylinder classification is inferred."
+    }
+  },
+  "complete_lane": {
+    "jobs": 11747,
+    "exit_code": 0,
+    "contains_cached_jobs": true
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}

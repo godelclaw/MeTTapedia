@@ -193,6 +193,29 @@ Run `python3 tools/fourcolor/classical/check_native_five_cut_geometry.py`.
 The native occurrence replays are program evidence, separate from the
 generic Lean theorems. No further certificate removal is credited.
 
+The [native five-cut boundary theorem](MettapediaFourColor/NativeFiveCutBoundaries.lean)
+now supplies those two complete simple shore circuits, with all actual
+ports on the corresponding facial return and joint length at most twenty.
+The matching comes from the original induced five-cycle. A uniform
+[bridge exclusion](MettapediaFourColor/MatchingFiveShoreBridge.lean) proves
+that a bridge would leave two cyclic components needing at least four
+distinct original cut ports each, exceeding the five available. It uses
+exact five-cuts rather than a size-at-most-four cut with contradictory
+cardinality assumptions.
+
+The [audit](MettapediaFourColor/NativeFiveCutBoundariesAudit.lean) covers
+eleven roots and 23,008 declarations with standard axioms. Its exact-five
+bridge proof excludes the older small-cut bridge theorems; the source's
+cyclic-five connectivity still legitimately uses the earlier exclusion of
+smaller cyclic cuts. The [receipt](../../tools/fourcolor/classical/native-five-boundaries-measurements.json)
+records four fresh leaves and actual induced-rotation replays on four
+fixed sources. Run
+`python3 tools/fourcolor/classical/check_native_five_boundaries.py`.
+Both unfilled examples have boundary lengths ten and ten. The universal
+length-ten conclusion, hexagonal-ring attachments and cylinder recognition
+remain open; the example observations do not supply those theorems.
+No further original certificate removal is credited.
+
 [Native facial transport](MettapediaFourColor/FlatTransportDefect.lean) now
 proves that every two-dimensional translation orbit on a five/six sphere
 encounters a pentagon, with a transcript whose earlier sources are six-valent.
