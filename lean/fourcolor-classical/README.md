@@ -63,6 +63,27 @@ This refutes that particular universal supply assertion; non-straight
 bands and other compatible reductions remain undecided. Supplying the
 cut criterion from arbitrary first contact is still open.
 
+The [native triangular-cell theorem](MettapediaFourColor/NativeBandOccurrence.lean)
+now supplies that entire cut criterion from an injective array of the two
+actual oriented triangles in each band column. Cyclic native vertex orders
+force every interior star to be complete. The end vertices lose exactly two
+specified neighbours, the two induced facial circuits have opposite column
+directions, and every other face remains triangular. Pure index reversal
+puts the two boundaries in a common order; no cap symmetry is assumed.
+Together with the original sphere and minimum degree four, these facts
+derive both complete disk caps and their actual disjoint component regions.
+Boundary chords belonging to a cap are retained.
+
+The [audit](MettapediaFourColor/NativeBandOccurrenceAudit.lean) checks 35 roots
+and 10,016 declarations, excluding the completed theorem, classical repair
+certificates, discharging and minimal-counterexample assumptions. The
+[receipt](../../tools/fourcolor/classical/native-band-occurrence-measurements.json)
+records eleven fresh leaf replays and actual cell checks on the two cap
+families, the preserved large source and its thin residual. The whole-source
+identification with the capped-band construction, and a supplier that handles
+thin or non-annular contacts, remain open. The theorem does not assert that
+every five/six sphere contains a sufficiently thick injective band.
+
 [Native facial transport](MettapediaFourColor/FlatTransportDefect.lean) now
 proves that every two-dimensional translation orbit on a five/six sphere
 encounters a pentagon, with a transcript whose earlier sources are six-valent.

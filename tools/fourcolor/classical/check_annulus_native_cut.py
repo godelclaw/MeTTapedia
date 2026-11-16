@@ -18,9 +18,36 @@ def configure(model):
     band.faces={frozenset(t):t for t in model['triangles']}
 
 
+def native_cells(model,rows):
+    """Read the oriented cell premises directly from actual vertex rotations."""
+    width=len(rows[0]);stars=model['rings']
+    successor={(v,w):star[(j+1)%len(star)]
+               for v,star in stars.items() for j,w in enumerate(star)}
+    def cells(chart):
+        return [triangle for r in range(len(chart)-1) for i in range(width)
+                for triangle in [(chart[r][(i+1)%width],chart[r][i],chart[r+1][i]),
+                                 (chart[r][(i+1)%width],chart[r+1][i],
+                                  chart[r+1][(i+1)%width])]]
+    def oriented(chart):
+        return all(successor.get((a,c))==b and successor.get((b,a))==c
+                   and successor.get((c,b))==a for a,b,c in cells(chart))
+    reindexed=False
+    if not oriented(rows):
+        rows=[[row[(-i-r)%width] for i in range(width)] for r,row in enumerate(rows)]
+        reindexed=True
+    assert oriented(rows)
+    assert len({v for row in rows for v in row})==len(rows)*width
+    assert all(model['graph'].has_edge(a,b) and model['graph'].has_edge(b,c)
+               and model['graph'].has_edge(c,a) for a,b,c in cells(rows))
+    return rows,dict(oriented_triangular_cells=2*(len(rows)-1)*width,
+                     complete_cell_corners_checked=6*(len(rows)-1)*width,
+                     actual_chart_injective=True,column_chart_reflected=reindexed)
+
+
 def reading(model,rows):
     G=model['graph'];width=len(rows[0])
     assert len(rows)>=3 and all(len(row)==width for row in rows)
+    rows,cells=native_cells(model,rows)
     assert len({v for row in rows for v in row})==len(rows)*width
     removed={v for row in rows[1:-1] for v in row}
     keep=set(G)-removed;boundary=set(rows[0])|set(rows[-1])
@@ -45,6 +72,11 @@ def reading(model,rows):
         candidates=[f for f in faces if len(f)==width and {d[0] for d in f}==set(end)]
         assert len(candidates)==1
         rings.append(candidates[0])
+    for i in range(width):
+        assert phi[(rows[0][i],rows[0][(i-1)%width])]==\
+            (rows[0][(i-1)%width],rows[0][(i-2)%width])
+        assert phi[(rows[-1][i],rows[-1][(i+1)%width])]==\
+            (rows[-1][(i+1)%width],rows[-1][(i+2)%width])
     assert rings[0]!=rings[1]
     boundary_darts={d for ring in rings for d in ring}
     assert len(boundary_darts)==2*width
@@ -56,7 +88,7 @@ def reading(model,rows):
     assert all(any(set(row)<=C for row in [rows[0],rows[-1]]) for C in components)
     assert all(not C&D for i,C in enumerate(components) for D in components[i+1:])
     assert all(any(u in C and v in C for C in components) for u,v in J.edges())
-    return dict(width=width,band_steps=len(rows)-1,removed_vertices=len(removed),
+    return dict(cells=cells,width=width,band_steps=len(rows)-1,removed_vertices=len(removed),
                 retained_vertices=len(keep),retained_darts=len(phi),facial_circuits=len(faces),
                 complete_boundary_circuits=2,retained_components=2,
                 induced_euler_characteristic=len(keep)-J.number_of_edges()+len(faces),

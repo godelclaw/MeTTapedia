@@ -1,0 +1,292 @@
+{
+  "date": "2026-11-16",
+  "status": "Native triangular cells supply the complete annular cut and both actual disk caps; universal occurrence supply and whole-source fold transport remain open.",
+  "geometric_inputs": [
+    "A finite simple spherical triangulation with minimum degree at least four.",
+    "A positive-width interior and an injective graph map of a cyclic triangular band, preserving its two oriented facial corners in every column.",
+    "The column permutation has a single cycle and no one- or two-step returns."
+  ],
+  "lean_proved": [
+    "The prescribed triangular cells force all six native corners and every ambient neighbour at each interior vertex.",
+    "Every deleted vertex is six-valent. Every crossing edge meets an end row; each end vertex loses exactly the two specified distinct neighbours.",
+    "The actual induced rotation has the two prescribed opposite-oriented boundary returns and preserves every other triangular face.",
+    "Finite index conjugacy reindexes the two ends faithfully without a cap symmetry or colouring premise.",
+    "All fields of NativeAnnulusRecognition.Reading are supplied by the actual cells. The existing native Euler and component theorem therefore derives both complete geometric disk caps, their disjointness and retained-vertex coverage."
+  ],
+  "audit": {
+    "module": "MettapediaFourColor.NativeBandOccurrenceAudit",
+    "roots": 35,
+    "reachable_declarations": 10016,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "minimal-counterexample assumptions"
+    ]
+  },
+  "fresh_leaf_modules": [
+    {
+      "module": "MettapediaFourColor.BandStarGeometry",
+      "source_sha256": "184c4437ffc3e96ff389cd3e47dfaeb34f982879deb427746a648925b7ed9992",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.708,
+      "olean_bytes": 634656,
+      "olean_sha256": "988e444d680bafd742af400572cca7cba61e24d4ffaf879b30cde99f86bd48c4"
+    },
+    {
+      "module": "MettapediaFourColor.NativeBandCells",
+      "source_sha256": "36b77e3cf8a354680d7ddef9dcbb77d09a630f0496c4ba1f02d293cc2eec328b",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.201,
+      "olean_bytes": 398544,
+      "olean_sha256": "6ca1fb94b276b61334bd13b25211a5c316932dec74130b7c19108415b54e2a2b"
+    },
+    {
+      "module": "MettapediaFourColor.NativeBandDeletion",
+      "source_sha256": "25d5691603259f96f95c30e24d082bfa38544346bab88fda82cf0396be10e9a8",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.067,
+      "olean_bytes": 314136,
+      "olean_sha256": "6471b1ccee7c27d52a37a8ce45fb89e65ab926e3d66dc06f63a4610f9a8c8a91"
+    },
+    {
+      "module": "MettapediaFourColor.NativeBandBoundaryEdges",
+      "source_sha256": "6598c3bd2b4bec2e7b3e4382e1eb484fb5b10565aed33f3ff8f3c672c5a93e50",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.448,
+      "olean_bytes": 620960,
+      "olean_sha256": "0da2524077497bbbbd8d9406b6b81ae3c6f9434b5d3af62927d45896ec7c453a"
+    },
+    {
+      "module": "MettapediaFourColor.NativeBandDegreeLoss",
+      "source_sha256": "7e73692585fe4c475ab2db8308cfb03299749047b5d5da9b0ef0d29f5a43396d",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.061,
+      "olean_bytes": 234528,
+      "olean_sha256": "2ebb584f69c390c38f8eb1e23673133a4f34c39106346d70e6c35b62b9f239f3"
+    },
+    {
+      "module": "MettapediaFourColor.InducedRotationReturn",
+      "source_sha256": "5ffdbb1be9851bdcebc08ed6d788de5ed8007cc29274924d45e9118d5c2dc644",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.008,
+      "olean_bytes": 133984,
+      "olean_sha256": "033d5271e32197b6bd71762ab6991c36cbfa1e7faebb1b65e7424eb8cc105af2"
+    },
+    {
+      "module": "MettapediaFourColor.NativeBandBoundaryRotation",
+      "source_sha256": "d9e4e1b0829169d48eb4713191edbf5d66c0c06538856dd698384af89966acf9",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.502,
+      "olean_bytes": 232784,
+      "olean_sha256": "e60abfc8e2163086362cd1f1795f91ba6e19bf58f0b38b80aa23f6af149654df"
+    },
+    {
+      "module": "MettapediaFourColor.NativeBandRemainingFaces",
+      "source_sha256": "894e9bb3dbbf51661e0e79a2d5db6cd5eb5efb02393707b2e4d70186e6f4fcce",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.007,
+      "olean_bytes": 416248,
+      "olean_sha256": "d2000c641d20fe5e7f81e62a6455ec13d3896b5d47a5b30db8d57893bef47e84"
+    },
+    {
+      "module": "MettapediaFourColor.CyclicBoundaryIndex",
+      "source_sha256": "51796032d37aed48f543707fa197da9a9342dfbd904c6192e80f0f3e4c573c10",
+      "exit_code": 0,
+      "frontend_wall_seconds": 1.753,
+      "olean_bytes": 34048,
+      "olean_sha256": "89493388a99b181a1be8841377c64b96633fda032568271c95c62d633fd514b5"
+    },
+    {
+      "module": "MettapediaFourColor.NativeBandOccurrence",
+      "source_sha256": "fdb787e7d0aa966e9bb503920d1ba1a7b0d8fdeb617be7a8fb003acd09776054",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.273,
+      "olean_bytes": 170072,
+      "olean_sha256": "c44345ceb92aae0a293747ef951be07811611956a61787fe7d0edccd1d30d5e3"
+    },
+    {
+      "module": "MettapediaFourColor.NativeBandOccurrenceAudit",
+      "source_sha256": "3081969ce651712226ba8184cd7fbb7c1d0a81c2291254a9c907cf47114c3778",
+      "exit_code": 0,
+      "frontend_wall_seconds": 8.507,
+      "olean_bytes": 3800,
+      "olean_sha256": "c1827463fc3ff71271bda87ae03a33beef6a74287f0b795883542708be16074b"
+    }
+  ],
+  "fresh_frontend_seconds": 40.535,
+  "native_program_checks": {
+    "status": "native induced-cut reading and residual replay passed",
+    "readings": [
+      {
+        "source": "wheels",
+        "reading": {
+          "cells": {
+            "oriented_triangular_cells": 40,
+            "complete_cell_corners_checked": 120,
+            "actual_chart_injective": true,
+            "column_chart_reflected": false
+          },
+          "width": 5,
+          "band_steps": 4,
+          "removed_vertices": 15,
+          "retained_vertices": 12,
+          "retained_darts": 40,
+          "facial_circuits": 12,
+          "complete_boundary_circuits": 2,
+          "retained_components": 2,
+          "induced_euler_characteristic": 4,
+          "exact_degree_loss": true,
+          "all_removed_six": true,
+          "every_retained_edge_belongs_to_one_cap": true,
+          "row_pair_shortening_available": true
+        }
+      },
+      {
+        "source": "asymmetric",
+        "reading": {
+          "cells": {
+            "oriented_triangular_cells": 40,
+            "complete_cell_corners_checked": 120,
+            "actual_chart_injective": true,
+            "column_chart_reflected": false
+          },
+          "width": 5,
+          "band_steps": 4,
+          "removed_vertices": 15,
+          "retained_vertices": 17,
+          "retained_darts": 70,
+          "facial_circuits": 22,
+          "complete_boundary_circuits": 2,
+          "retained_components": 2,
+          "induced_euler_characteristic": 4,
+          "exact_degree_loss": true,
+          "all_removed_six": true,
+          "every_retained_edge_belongs_to_one_cap": true,
+          "row_pair_shortening_available": true
+        }
+      },
+      {
+        "source": "preserved strong sphere",
+        "reading": {
+          "cells": {
+            "oriented_triangular_cells": 848,
+            "complete_cell_corners_checked": 2544,
+            "actual_chart_injective": true,
+            "column_chart_reflected": false
+          },
+          "width": 106,
+          "band_steps": 4,
+          "removed_vertices": 318,
+          "retained_vertices": 4221,
+          "retained_darts": 24890,
+          "facial_circuits": 8228,
+          "complete_boundary_circuits": 2,
+          "retained_components": 2,
+          "induced_euler_characteristic": 4,
+          "exact_degree_loss": true,
+          "all_removed_six": true,
+          "every_retained_edge_belongs_to_one_cap": true,
+          "row_pair_shortening_available": true
+        }
+      }
+    ],
+    "shortening": {
+      "width": 106,
+      "source_bands": 4,
+      "target_bands": 2,
+      "pairs_removed": 1,
+      "cap_vertices": [
+        2076,
+        2145
+      ],
+      "source_vertices": 4539,
+      "target_vertices": 4327,
+      "dart_drop": 1272,
+      "all_source_edges_reconstruct": true,
+      "every_actual_cap_vertex_fixed": true,
+      "target_native_spherical": true,
+      "target_degrees": {
+        "6": 4315,
+        "5": 12
+      }
+    },
+    "residual": {
+      "vertices": 4327,
+      "directed_darts": 25950,
+      "exhaustive_regular_simple_cycles": 2,
+      "readings": [
+        {
+          "cells": {
+            "oriented_triangular_cells": 424,
+            "complete_cell_corners_checked": 1272,
+            "actual_chart_injective": true,
+            "column_chart_reflected": false
+          },
+          "width": 106,
+          "band_steps": 2,
+          "removed_vertices": 106,
+          "retained_vertices": 4221,
+          "retained_darts": 24890,
+          "facial_circuits": 8228,
+          "complete_boundary_circuits": 2,
+          "retained_components": 2,
+          "induced_euler_characteristic": 4,
+          "exact_degree_loss": true,
+          "all_removed_six": true,
+          "every_retained_edge_belongs_to_one_cap": true,
+          "row_pair_shortening_available": false
+        },
+        {
+          "cells": {
+            "oriented_triangular_cells": 424,
+            "complete_cell_corners_checked": 1272,
+            "actual_chart_injective": true,
+            "column_chart_reflected": false
+          },
+          "width": 106,
+          "band_steps": 2,
+          "removed_vertices": 106,
+          "retained_vertices": 4221,
+          "retained_darts": 24890,
+          "facial_circuits": 8228,
+          "complete_boundary_circuits": 2,
+          "retained_components": 2,
+          "induced_euler_characteristic": 4,
+          "exact_degree_loss": true,
+          "all_removed_six": true,
+          "every_retained_edge_belongs_to_one_cap": true,
+          "row_pair_shortening_available": false
+        }
+      ]
+    },
+    "failed_implication": "Every five/six sphere with more than72 vertices has a simple regular opposite-edge orbit developing at least three triangular-band steps with six-valent interior rows.",
+    "scope": "The two remaining actual straight cycles are too thin for this operation. Other contacts, non-straight bands, folds and adaptive reductions are undecided. Generic recognition is Lean-proved; these occurrence checks are program evidence."
+  },
+  "remaining": [
+    "Universal supply of an injective thick band from original five/six sphere geometry.",
+    "Whole-original-source transport into the constructed capped band and its shortening theorem.",
+    "Thin-band and non-annular first-contact reduction, decreasing core domain and independent terminal coverage."
+  ],
+  "classical_baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "validation": {
+    "lane_gate": "passed",
+    "contains_cached_lane_jobs": true,
+    "fresh_leaves_separately_checked": true,
+    "lane_jobs": 11747,
+    "lane_exit": 0,
+    "lane_finished_utc": "2026-11-16T12:03:43+00:00",
+    "fresh_leaves_not_library_targets": true
+  },
+  "scope": "The generic native cell-to-cap theorem is Lean-proved. Recognition of the displayed finite occurrences is independent program evidence. No additional classical certificate removal is claimed."
+}
