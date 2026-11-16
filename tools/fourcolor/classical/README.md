@@ -1,5 +1,44 @@
 # Classical Four Colour sources and compression baseline
 
+The [native wheel/diamond receipt](native-wheel-diamond-supply-measurements.json)
+records an operation supplied by every original connected simple spherical
+triangulation with degrees five or six and more than 72 vertices. If an
+induced five-cycle has no common degree-five neighbour, actual inward
+peeling supplies a pentacap and hence the existing shared diamond repair.
+Its smaller spherical bridgeless cubic map has exactly 24 fewer original
+darts; every complete Tait colouring reconstructs an original four-colouring.
+Otherwise the original wheel supplier gives a nonempty separated batch,
+an actual smaller planar carrier and complete shared reconstruction.
+
+The pentacap argument reconstructs known mathematics from
+[Kutnar--Marušič, Theorem 2.4](https://arxiv.org/abs/math/0702511), with literal
+native shores and original facial transport. The 14-root audit excludes
+the completed Four Colour theorem, original configuration certificates,
+discharging and minimality. The geometric roots have no finite repair data;
+the diamond consumer retains the existing shared base of 236 representatives
+and 92 joint-profile types. No new colouring table or certificate removal
+is credited. The baseline remains **633 / 473 / 32**.
+
+This supplies operations, rather than a closed colouring induction. Smaller
+outputs need not remain in the five/six class, and the at-most-72 residual
+is open. The [native replay](check_native_wheel_diamond_supply.py) checks
+four terminal shores on the preserved 17- and 32-vertex sources, and actual
+retained-dart wheel carriers on the 4,539- and 4,327-vertex sources. Both
+large contractions lose 48 darts but create a degree-30 node and twelve
+digons. These are actual parallel-edge carriers; merging their edge
+identities would conceal the output-domain obligation.
+
+```sh
+python3 tools/fourcolor/classical/check_native_wheel_diamond_supply.py
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --package lean/fourcolor-classical \
+  --output lean/fourcolor-classical/.lake/native-wheel-diamond \
+  --library-output lean/fourcolor-classical/.lake/build/lib/lean \
+  --modules FifteenPortPentagons NativePentacapSupply NativePentacapDiamond \
+    NativePentacapReduction NativeFiveSixOperationSupply NativeFiveSixOperationAudit
+```
+
 The [native chart receipt](native-chart-fold-measurements.json) records a
 boundary-fixed cyclic-band fold, its actual capped-cylinder consumer, and
 mixed-polygon reduction for every row length of the five-column cylinder.

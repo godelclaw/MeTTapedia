@@ -1,0 +1,289 @@
+{
+  "date": "2026-11-16",
+  "status": "Every original connected simple spherical degree-five/six triangulation above72 vertices supplies an actual strict wheel batch or shared diamond reduction.",
+  "lean_proved": [
+    "The last nonterminal exact-five shore has15 dual vertices and six pentagonal inner faces, by Euler and boundary curvature.",
+    "Actual inner-face transport gives a source degree-five vertex with five degree-five neighbours from any unfilled induced source five-cycle.",
+    "The supplied source pentacap contains the existing ordered shared diamond pattern.",
+    "Its actual smaller map is spherical bridgeless cubic, loses exactly24 original darts, and any complete Tait colouring reconstructs an original four-colouring.",
+    "Otherwise every induced source five-cycle has a degree-five filling; the existing source wheel theorem supplies a nonempty separated batch, an actual smaller planar carrier and complete shared reconstruction.",
+    "The original-source alternative requires neither a colouring nor counterexample minimality."
+  ],
+  "source_reference": {
+    "authors": "Klavdija Kutnar and Dragan Marusic",
+    "title": "On cyclic edge-connectivity of fullerenes",
+    "url": "https://arxiv.org/abs/math/0702511",
+    "scope": "The pentacap mechanism of Theorem2.4 is reconstructed using actual native shores; the paper is not a formal axiom."
+  },
+  "scope_limits": [
+    "An operation is supplied above72; no independent colouring of every smaller output is proved.",
+    "Wheel and diamond outputs need not remain original degree-five/six triangulations.",
+    "The at-most72 terminal residual is not solved.",
+    "Whole-source cylinder recognition, universal five/six colourability and higher-degree coverage remain open.",
+    "No additional original configuration certificate has been removed."
+  ],
+  "audit": {
+    "module": "MettapediaFourColor.NativeFiveSixOperationAudit",
+    "geometric_roots": 8,
+    "consumer_roots": 6,
+    "roots": 14,
+    "reachable_declarations": 27967,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excludes": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "discharging",
+      "counterexample minimality"
+    ],
+    "geometry_excludes_all_bulk_and_shared_profile_data": true,
+    "consumer_retains_shared_diamond_profile_base": true,
+    "requires_actual_peeling_face_transport_shared_repair_native_count_and_original_colouring_consumer": true
+  },
+  "retained_finite_base": {
+    "source": "lean/fourcolor-classical/MettapediaFourColor/DiamondProfileData.lean",
+    "source_bytes": 14673,
+    "source_sha256": "1fc7e5b374a345951db895cd36e3c2a88632686a2b079f710aa11bb47844ae8b",
+    "representatives": 236,
+    "joint_profile_types": 92,
+    "new_profile_rows": 0,
+    "scope": "The existing common shared-profile base is retained. Reuse establishes no additional removal."
+  },
+  "fresh_leaf_modules": [
+    {
+      "module": "MettapediaFourColor.FifteenPortPentagons",
+      "source_sha256": "82537a71b87c81ba3338abb92906e0870b2bc475d8a6259f5156e9d164040606",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.512,
+      "olean_bytes": 683840,
+      "olean_sha256": "8f6d297a0f45c9eb036f9135c760bde1827cf9ce1c50e8e8659dc864d787793f"
+    },
+    {
+      "module": "MettapediaFourColor.NativePentacapSupply",
+      "source_sha256": "edfdc449f5695e1e908b0cae1445ef5da50852fc7f3adbf29d94712f649b53a7",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.579,
+      "olean_bytes": 836224,
+      "olean_sha256": "f68cfdd778caa60b0caaca6fb59a95bd5b849ca3be8c3a02140a9f97468fcf3c"
+    },
+    {
+      "module": "MettapediaFourColor.NativePentacapDiamond",
+      "source_sha256": "b2b27cb997620b0dd8d29e0b1dc830660f192ea164fb34ef0212cdca4007c4c1",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.851,
+      "olean_bytes": 580336,
+      "olean_sha256": "f1d1ed6ba7676a44a6df0b4ea83020936a7fa41d2737d8c6d7c160c72b6e145e"
+    },
+    {
+      "module": "MettapediaFourColor.NativePentacapReduction",
+      "source_sha256": "b9c22e49aa4b10f597bfcb163232c211cf88d1e4ce1787dda8bad665b84dee4b",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.863,
+      "olean_bytes": 881608,
+      "olean_sha256": "7e41013381467a39111fef5a06c09a86891f5637665b661d6728580ff34e9b6f"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFiveSixOperationSupply",
+      "source_sha256": "9337c133f3979c0002d61e21e8d819a3597501c7f61657883f2c3540ba5575cb",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.039,
+      "olean_bytes": 213016,
+      "olean_sha256": "8707ab67a2dd7f67bc0ca1d059ab9da430aa8693f64569d5f4b5acf1692f61a3"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFiveSixOperationAudit",
+      "source_sha256": "91d9f8968575c97a221cda4f8505a4d710541364521393dbbb186206e7dc65f4",
+      "exit_code": 0,
+      "frontend_wall_seconds": 15.779,
+      "olean_bytes": 2608,
+      "olean_sha256": "1671d5eedc0442b8d6157b368fa337062c4166a601056e5403b9e29bd58a318a"
+    }
+  ],
+  "fresh_frontend_seconds": 39.623,
+  "native_code_generation": false,
+  "source_and_current_object_hashes_checked": true,
+  "native_program": {
+    "script": "tools/fourcolor/classical/check_native_wheel_diamond_supply.py",
+    "sha256": "9ab641759cad8c5ba789b738c5326cbf6da031f543ae82dc0dd98720597f58d4",
+    "scope": "Four fixed terminal shores and two preserved large native sources. No universal source theorem or target colouring is inferred from these finite geometry checks.",
+    "pentacaps": [
+      {
+        "source_vertices": 17,
+        "height": 2,
+        "row": 1,
+        "twist": 2,
+        "terminal_shores": [
+          {
+            "previous_peels": 0,
+            "shore_vertices": 15,
+            "boundary_length": 10,
+            "inner_face_lengths": [
+              5,
+              5,
+              5,
+              5,
+              5,
+              5
+            ],
+            "strict_interior_vertices": 5,
+            "source_degree": 5,
+            "neighbour_degrees": [
+              5,
+              5,
+              5,
+              5,
+              5
+            ]
+          },
+          {
+            "previous_peels": 0,
+            "shore_vertices": 15,
+            "boundary_length": 10,
+            "inner_face_lengths": [
+              5,
+              5,
+              5,
+              5,
+              5,
+              5
+            ],
+            "strict_interior_vertices": 5,
+            "source_degree": 5,
+            "neighbour_degrees": [
+              5,
+              5,
+              5,
+              5,
+              5
+            ]
+          }
+        ]
+      },
+      {
+        "source_vertices": 32,
+        "height": 5,
+        "row": 2,
+        "twist": 4,
+        "terminal_shores": [
+          {
+            "previous_peels": 1,
+            "shore_vertices": 15,
+            "boundary_length": 10,
+            "inner_face_lengths": [
+              5,
+              5,
+              5,
+              5,
+              5,
+              5
+            ],
+            "strict_interior_vertices": 5,
+            "source_degree": 5,
+            "neighbour_degrees": [
+              5,
+              5,
+              5,
+              5,
+              5
+            ]
+          },
+          {
+            "previous_peels": 2,
+            "shore_vertices": 15,
+            "boundary_length": 10,
+            "inner_face_lengths": [
+              5,
+              5,
+              5,
+              5,
+              5,
+              5
+            ],
+            "strict_interior_vertices": 5,
+            "source_degree": 5,
+            "neighbour_degrees": [
+              5,
+              5,
+              5,
+              5,
+              5
+            ]
+          }
+        ]
+      }
+    ],
+    "wheels": [
+      {
+        "source_vertices": 4539,
+        "hub": 0,
+        "cluster_vertices": 13,
+        "free_vertices": 6,
+        "boundary_vertices": 18,
+        "source_darts": 27222,
+        "target_darts": 27174,
+        "dart_drop": 48,
+        "target_vertices": 4527,
+        "target_edges": 13587,
+        "target_faces": 9062,
+        "euler": 2,
+        "target_degree_histogram": {
+          "5": 12,
+          "6": 4514,
+          "30": 1
+        },
+        "target_face_length_histogram": {
+          "2": 12,
+          "3": 9050
+        },
+        "faithful_actual_quotient_nodes": true,
+        "dual_planar_bridgeless_precubic": true,
+        "remains_five_six": false
+      },
+      {
+        "source_vertices": 4327,
+        "hub": 0,
+        "cluster_vertices": 13,
+        "free_vertices": 6,
+        "boundary_vertices": 18,
+        "source_darts": 25950,
+        "target_darts": 25902,
+        "dart_drop": 48,
+        "target_vertices": 4315,
+        "target_edges": 12951,
+        "target_faces": 8638,
+        "euler": 2,
+        "target_degree_histogram": {
+          "5": 12,
+          "6": 4302,
+          "30": 1
+        },
+        "target_face_length_histogram": {
+          "2": 12,
+          "3": 8626
+        },
+        "faithful_actual_quotient_nodes": true,
+        "dual_planar_bridgeless_precubic": true,
+        "remains_five_six": false
+      }
+    ]
+  },
+  "verified_failed_implication": {
+    "assertion": "The actual matched-wheel output is again a degree-five/six triangulation.",
+    "status": "Refuted on both preserved large native sources.",
+    "evidence": "Each target has one degree30 node and twelve digonal faces, retaining actual parallel edge identities. This does not refute a larger induction domain or a different compatible operation."
+  },
+  "complete_lane": {
+    "jobs": 11747,
+    "exit_code": 0,
+    "contains_cached_jobs": true
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
