@@ -1,0 +1,79 @@
+{
+  "date": "2026-11-16",
+  "status": "Original-source geometry supplies a low fringe in the exact simple wheel quotient. The native retained-dart carrier is planar and strict; its digon normalization remains a separate obligation.",
+  "lean_proved": [
+    "Three distinct source neighbours in one core fibre lower the simple degree of a singleton noncore vertex by at least two.",
+    "Actual positions three, four and five at every all-six wheel petal supply the two hats, free vertex and their genuine triangular adjacencies.",
+    "Each actual free vertex loses at least two neighbours in the exact simple quotient; a source upper degree six therefore supplies a core neighbour of degree at most four.",
+    "An original five/six sphere larger than seventy-two vertices is independently four-colourable through the native five-cut branch, or supplies a full wheel occurrence with a strict planar carrier, quotient low fringe, noncore upper degree six, remote minimum five and remote-five count at most twelve.",
+    "Every complete quotient colouring reconstructs a complete source colouring; every non-petal vertex retains the same shared witness value."
+  ],
+  "scope_limits": [
+    "The low-degree assertion concerns the exact simple quotient graph. The literal retained-dart carrier still contains digons; no triangular native interpretation is presumed.",
+    "The supplied-low theorem is geometric and uses no at-most-five remote-five threshold.",
+    "Universal native normalization, degree-three continuation, every original small-source terminal and higher-degree coverage remain open.",
+    "No closed universal five/six colouring induction or new classical certificate removal is claimed."
+  ],
+  "audit": {
+    "roots": 8,
+    "reachable_declarations": 26084,
+    "standard_axioms_only": true,
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "counterexample minimality",
+      "bulk repair data",
+      "at-most-five remote-defect suppliers"
+    ],
+    "requires_actual_cyclic_star_geometry_quotient_degree_loss_original_source_supply_planar_carrier_strict_darts_and_complete_reconstruction": true
+  },
+  "fresh_leaf_modules": [
+    {
+      "module": "MettapediaFourColor.CoreQuotientDegreeDrop",
+      "source_sha256": "5be1b5ed1c1de2f1ce6910583beaf76251f16097aa14dd513f1c9aa650a158d3",
+      "exit_code": 0,
+      "frontend_wall_seconds": 2.958,
+      "olean_bytes": 116760,
+      "olean_sha256": "19c8f8ef347e0671330cfe29d034f201bef531cefdca4200a1aa67cb886f8a8f"
+    },
+    {
+      "module": "MettapediaFourColor.CoreWheelEntry",
+      "source_sha256": "da401147a6264aeea85ca88d9b3e10b8085fea6c590b18ec481938ac11b26ea3",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.22,
+      "olean_bytes": 354376,
+      "olean_sha256": "f936046c6924278b18a51c4ca2d1c27b6eed430619dc5931bf33058893b381c4"
+    },
+    {
+      "module": "MettapediaFourColor.CoreWheelEntrySource",
+      "source_sha256": "1cdc73bb313c6b84333f359faa01871cee0cea22de971f23ec1af34741d9a1a6",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.141,
+      "olean_bytes": 162648,
+      "olean_sha256": "d60231440f1f52f006d6b41f540f62215d2ac7582cbd8abd3c44a3d34d4f5c83"
+    },
+    {
+      "module": "MettapediaFourColor.CoreWheelEntryAudit",
+      "source_sha256": "adb52d2ab08666b1d119d94ba09b859d83d96e013ae331fbfdbd4d57406f63d0",
+      "exit_code": 0,
+      "frontend_wall_seconds": 7.3,
+      "olean_bytes": 2600,
+      "olean_sha256": "d8ab02db76952a95f1bcb2f0e53460202e8a4a1983ece076008b07b81841bf46"
+    }
+  ],
+  "fresh_frontend_seconds": 17.619,
+  "source_and_current_object_hashes_checked": true,
+  "native_code_generation": false,
+  "complete_proof_regression": {
+    "jobs": 11747,
+    "exit_code": 0,
+    "contains_cached_jobs": true
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
