@@ -1,0 +1,611 @@
+{
+  "date": "2026-11-16",
+  "status": "Audited native capped-band and compensated-twist reduction; universal original-map supply remains open.",
+  "lean_proved": [
+    "Complete indexed cap ports and exposed darts are obtained from the actual simple outer face; port reindexing transports the entire seam data.",
+    "The cap geometry supplies its actual cyclic period and excludes fixed columns.",
+    "The two arbitrary original cap rotations and the triangular band give a loopless native map with triangular faces.",
+    "Actual dart paths, exact Euler counts and vertex coverage derive connectedness, cyclic vertex fibres and spherical geometry for every band length.",
+    "Full-period shortening fixes both indexed boundaries and every original cap vertex, reconstructing every complete smaller colouring.",
+    "Reindexing the far cap by the inverse accumulated shift removes the full-period condition: any positive number of row pairs admits a smaller spherical map and complete shared reconstruction, fixing every actual cap vertex.",
+    "The exact actual dart decrease is 12*p*width and is strictly positive for p>0.",
+    "Two unbounded native consumers have independently checked finite cap geometries: two pentagonal wheel disks, or a wheel disk with an open icosahedral cap; pair shortening removes60 darts in either family."
+  ],
+  "audit": {
+    "module": "MettapediaFourColor.CappedBandAudit",
+    "roots": 45,
+    "reachable_declarations": 12457,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excludes": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "minimal-counterexample assumptions"
+    ]
+  },
+  "fresh_leaf_modules": [
+    {
+      "module": "MettapediaFourColor.IndexedTriangularDisk",
+      "source_sha256": "0b4d7457443950c15344ec839817f0f4b4fa562ab46d435f584237947f462df9",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.424,
+      "olean_bytes": 453152,
+      "olean_sha256": "3c3cf3e8c47f42f51f12d26d67f00e65f6fc3d11abba3ccb74358bac8bdf1181"
+    },
+    {
+      "module": "MettapediaFourColor.IndexedDiskBoundary",
+      "source_sha256": "b63ca9f8daea45de4bf823d8951899cd14c86b043dad44e706dedfaabd279b7c",
+      "exit_code": 0,
+      "frontend_wall_seconds": 2.937,
+      "olean_bytes": 129464,
+      "olean_sha256": "cd98cc55b862ad766bae1e43609f7a0a883181a1659fd53bbc06faa48b4baea2"
+    },
+    {
+      "module": "MettapediaFourColor.CappedBandVertices",
+      "source_sha256": "0dcd55016865db5ffb28768a429403b9fc6997934fae0dd51ea66920f8627ea0",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.101,
+      "olean_bytes": 269704,
+      "olean_sha256": "fb7382081f2b10ff2dc41db09ce699e1ec0e9f88eb0dfb95a842ecb7791f0f3e"
+    },
+    {
+      "module": "MettapediaFourColor.CappedBandDarts",
+      "source_sha256": "e955db92fa71fd8471eb09e675c3713d3b16c96edbe35e13a63fc408e6f566d2",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.513,
+      "olean_bytes": 680200,
+      "olean_sha256": "df159b8d835cdd3e4e7bdacaa6bc691e0d8c856741406d771e5694193472cf7f"
+    },
+    {
+      "module": "MettapediaFourColor.CappedBandRotation",
+      "source_sha256": "ef9474b91fb8d1a5e32e1a5a75065443f2a65f84e8ca5f7f0425f41173b29bdd",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.566,
+      "olean_bytes": 819400,
+      "olean_sha256": "eacbd27fa792dce02b6a8d358476c680e75dafde153f6beae3ab9c760e957e26"
+    },
+    {
+      "module": "MettapediaFourColor.CappedBandCounts",
+      "source_sha256": "980ad04884b74cf2b96f7a87652dba28a32cddb0d4198de739d838aa3dd20cce",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.458,
+      "olean_bytes": 556464,
+      "olean_sha256": "68eab6f98fb8d70ab6398456b0d8e6c8cab1bac2c975afb9a2b02205c78fe9cb"
+    },
+    {
+      "module": "MettapediaFourColor.CappedBandConnected",
+      "source_sha256": "a8759ed40704a1a4bf45db2198b5abdf09c6dccf7b8d714431e51a453526ce37",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.749,
+      "olean_bytes": 364888,
+      "olean_sha256": "03678b0249a34aa4b919c0f707c77a2136f551f71398942480d7f9d5de0f3c55"
+    },
+    {
+      "module": "MettapediaFourColor.CappedBandGeometry",
+      "source_sha256": "ac725c803e16d870908749261b78862f6b90035afdb45bba1522a07401adc490",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.259,
+      "olean_bytes": 197728,
+      "olean_sha256": "af58d18cf1ea3c33d8faffc15aaed540ba3aaddf61b8832b0b5c6d60ad664e00"
+    },
+    {
+      "module": "MettapediaFourColor.CappedBandEdges",
+      "source_sha256": "24cd197fc0cd805d2202c838946be5fa4e3af5685345fa5838684b6ee197d41f",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.428,
+      "olean_bytes": 401400,
+      "olean_sha256": "dbcfafa9238f0483e5617b04f7c83cde68b96da9841dea11473be05ff2cdaf1f"
+    },
+    {
+      "module": "MettapediaFourColor.CappedBandFold",
+      "source_sha256": "f049f6bd0eb9a744d41dc266c6ec526b11482d2fd0cc361158a79bead940540f",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.656,
+      "olean_bytes": 553096,
+      "olean_sha256": "e77424a53869179c5457fff5dc2d2efde737fc486d149e2e47688f3da07be640"
+    },
+    {
+      "module": "MettapediaFourColor.CappedBandTwist",
+      "source_sha256": "64d4ffa55410b437a8035f193d1120f7400218a8ea01e1c1de1be235b350da96",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.842,
+      "olean_bytes": 585624,
+      "olean_sha256": "c3ac908538f8832219dd359f3f6e263f6f44b97f5cfe45edb158f7e7a7f36a22"
+    },
+    {
+      "module": "MettapediaFourColor.PentagonalWheelDisk",
+      "source_sha256": "d976e71b224ca2293aa6d870d746c8aaab882d6991c7087dc0685ebf2474a56b",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.421,
+      "olean_bytes": 306832,
+      "olean_sha256": "e29fcb557b4593e4173fe91c67a13f902bb2df2472a1a8659e02db3b344c7fa8"
+    },
+    {
+      "module": "MettapediaFourColor.IcosahedralDisk",
+      "source_sha256": "28b8047ae79b5b9d880016df9ba2c0ed48491861f6c4f598edcfb3c5814fd1bd",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.553,
+      "olean_bytes": 375704,
+      "olean_sha256": "1207fc0984a43e70c5bf297750dd3d90ce2569c8ca726d13fc0c15ecbe91f82c"
+    },
+    {
+      "module": "MettapediaFourColor.CappedBandNativeConsumers",
+      "source_sha256": "6a69d11d9e7231096804e488b8feb26ffe10a56cf90948f8f586a68b5a2b52fe",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.029,
+      "olean_bytes": 185888,
+      "olean_sha256": "0802b9804a945057aacce76fa7913787cc1f83995c0b09b94e1a35fe57f84fbe"
+    },
+    {
+      "module": "MettapediaFourColor.CappedBandAudit",
+      "source_sha256": "4c6fb1599c479ed607b5e4b2248a68a40b8ef27eba0dbc7b0534e40f67ccbc3e",
+      "exit_code": 0,
+      "frontend_wall_seconds": 13.114,
+      "olean_bytes": 3816,
+      "olean_sha256": "c3c672c69a283646bb92776100223cc30d4acbbd5764e6e052e41e5836ab35fe"
+    }
+  ],
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "native_code_generation": false,
+  "frontend_wall_seconds_total": 62.05,
+  "finite_geometry_controls": {
+    "cap_vertex_counts": [
+      6,
+      11
+    ],
+    "cap_dart_counts": [
+      20,
+      50
+    ],
+    "ordered_ports_per_cap": 5,
+    "new_colouring_tables": 0,
+    "new_repair_base_certificates": 0
+  },
+  "program_checked_small_caps": {
+    "status": "twist-compensated fold passed",
+    "cases": [
+      {
+        "width": 5,
+        "pairs_removed": 1,
+        "source_bands": 3,
+        "target_bands": 1,
+        "source_twist": 0,
+        "target_twist": 1,
+        "source_vertices": 22,
+        "target_vertices": 12,
+        "dart_drop": 60,
+        "every_cap_vertex_fixed_semantically": true,
+        "every_source_edge_reconstructed": true,
+        "source": "wheel-wheel"
+      },
+      {
+        "width": 5,
+        "pairs_removed": 1,
+        "source_bands": 4,
+        "target_bands": 2,
+        "source_twist": 3,
+        "target_twist": 4,
+        "source_vertices": 27,
+        "target_vertices": 17,
+        "dart_drop": 60,
+        "every_cap_vertex_fixed_semantically": true,
+        "every_source_edge_reconstructed": true,
+        "source": "wheel-wheel"
+      },
+      {
+        "width": 5,
+        "pairs_removed": 2,
+        "source_bands": 7,
+        "target_bands": 3,
+        "source_twist": 4,
+        "target_twist": 1,
+        "source_vertices": 42,
+        "target_vertices": 22,
+        "dart_drop": 120,
+        "every_cap_vertex_fixed_semantically": true,
+        "every_source_edge_reconstructed": true,
+        "source": "wheel-wheel"
+      },
+      {
+        "width": 5,
+        "pairs_removed": 5,
+        "source_bands": 11,
+        "target_bands": 1,
+        "source_twist": 1,
+        "target_twist": 1,
+        "source_vertices": 62,
+        "target_vertices": 12,
+        "dart_drop": 300,
+        "every_cap_vertex_fixed_semantically": true,
+        "every_source_edge_reconstructed": true,
+        "source": "wheel-wheel"
+      },
+      {
+        "width": 5,
+        "pairs_removed": 1,
+        "source_bands": 3,
+        "target_bands": 1,
+        "source_twist": 0,
+        "target_twist": 1,
+        "source_vertices": 27,
+        "target_vertices": 17,
+        "dart_drop": 60,
+        "every_cap_vertex_fixed_semantically": true,
+        "every_source_edge_reconstructed": true,
+        "source": "wheel-icosahedral"
+      },
+      {
+        "width": 5,
+        "pairs_removed": 1,
+        "source_bands": 4,
+        "target_bands": 2,
+        "source_twist": 3,
+        "target_twist": 4,
+        "source_vertices": 32,
+        "target_vertices": 22,
+        "dart_drop": 60,
+        "every_cap_vertex_fixed_semantically": true,
+        "every_source_edge_reconstructed": true,
+        "source": "wheel-icosahedral"
+      },
+      {
+        "width": 5,
+        "pairs_removed": 2,
+        "source_bands": 7,
+        "target_bands": 3,
+        "source_twist": 4,
+        "target_twist": 1,
+        "source_vertices": 47,
+        "target_vertices": 27,
+        "dart_drop": 120,
+        "every_cap_vertex_fixed_semantically": true,
+        "every_source_edge_reconstructed": true,
+        "source": "wheel-icosahedral"
+      },
+      {
+        "width": 5,
+        "pairs_removed": 5,
+        "source_bands": 11,
+        "target_bands": 1,
+        "source_twist": 1,
+        "target_twist": 1,
+        "source_vertices": 67,
+        "target_vertices": 17,
+        "dart_drop": 300,
+        "every_cap_vertex_fixed_semantically": true,
+        "every_source_edge_reconstructed": true,
+        "source": "wheel-icosahedral"
+      },
+      {
+        "width": 5,
+        "pairs_removed": 1,
+        "source_bands": 3,
+        "target_bands": 1,
+        "source_twist": 0,
+        "target_twist": 1,
+        "source_vertices": 32,
+        "target_vertices": 22,
+        "dart_drop": 60,
+        "every_cap_vertex_fixed_semantically": true,
+        "every_source_edge_reconstructed": true,
+        "source": "icosahedral-icosahedral"
+      },
+      {
+        "width": 5,
+        "pairs_removed": 1,
+        "source_bands": 4,
+        "target_bands": 2,
+        "source_twist": 3,
+        "target_twist": 4,
+        "source_vertices": 37,
+        "target_vertices": 27,
+        "dart_drop": 60,
+        "every_cap_vertex_fixed_semantically": true,
+        "every_source_edge_reconstructed": true,
+        "source": "icosahedral-icosahedral"
+      },
+      {
+        "width": 5,
+        "pairs_removed": 2,
+        "source_bands": 7,
+        "target_bands": 3,
+        "source_twist": 4,
+        "target_twist": 1,
+        "source_vertices": 52,
+        "target_vertices": 32,
+        "dart_drop": 120,
+        "every_cap_vertex_fixed_semantically": true,
+        "every_source_edge_reconstructed": true,
+        "source": "icosahedral-icosahedral"
+      },
+      {
+        "width": 5,
+        "pairs_removed": 5,
+        "source_bands": 11,
+        "target_bands": 1,
+        "source_twist": 1,
+        "target_twist": 1,
+        "source_vertices": 72,
+        "target_vertices": 22,
+        "dart_drop": 300,
+        "every_cap_vertex_fixed_semantically": true,
+        "every_source_edge_reconstructed": true,
+        "source": "icosahedral-icosahedral"
+      }
+    ],
+    "scope": "Native finite source and target geometry, complete fixed cap semantics and every source edge; universal annulus supply unproved."
+  },
+  "program_checked_strong_source": {
+    "status": "native strong-source twisted annulus replay passed",
+    "source_vertices": 4539,
+    "all_directed_darts": 27222,
+    "straight_cycles": 10,
+    "regular_simple_cycles": 6,
+    "cases": [
+      {
+        "root": [
+          1159,
+          1160
+        ],
+        "width": 106,
+        "rows_developed": 5,
+        "events": [
+          [
+            "back",
+            "defect_boundary_included"
+          ],
+          [
+            "forward",
+            "defect_boundary_included"
+          ]
+        ],
+        "shortening": {
+          "width": 106,
+          "source_bands": 4,
+          "target_bands": 2,
+          "pairs_removed": 1,
+          "cap_vertices": [
+            2076,
+            2145
+          ],
+          "source_vertices": 4539,
+          "target_vertices": 4327,
+          "dart_drop": 1272,
+          "all_source_edges_reconstruct": true,
+          "every_actual_cap_vertex_fixed": true,
+          "target_native_spherical": true,
+          "target_degrees": {
+            "6": 4315,
+            "5": 12
+          }
+        }
+      },
+      {
+        "root": [
+          1159,
+          2451
+        ],
+        "width": 106,
+        "rows_developed": 5,
+        "events": [
+          [
+            "back",
+            "defect_boundary_included"
+          ],
+          [
+            "forward",
+            "defect_boundary_included"
+          ]
+        ],
+        "shortening": {
+          "width": 106,
+          "source_bands": 4,
+          "target_bands": 2,
+          "pairs_removed": 1,
+          "cap_vertices": [
+            2145,
+            2076
+          ],
+          "source_vertices": 4539,
+          "target_vertices": 4327,
+          "dart_drop": 1272,
+          "all_source_edges_reconstruct": true,
+          "every_actual_cap_vertex_fixed": true,
+          "target_native_spherical": true,
+          "target_degrees": {
+            "6": 4315,
+            "5": 12
+          }
+        }
+      },
+      {
+        "root": [
+          1211,
+          1212
+        ],
+        "width": 106,
+        "rows_developed": 5,
+        "events": [
+          [
+            "back",
+            "defect_boundary_included"
+          ],
+          [
+            "forward",
+            "defect_boundary_included"
+          ]
+        ],
+        "shortening": {
+          "width": 106,
+          "source_bands": 4,
+          "target_bands": 2,
+          "pairs_removed": 1,
+          "cap_vertices": [
+            2076,
+            2145
+          ],
+          "source_vertices": 4539,
+          "target_vertices": 4327,
+          "dart_drop": 1272,
+          "all_source_edges_reconstruct": true,
+          "every_actual_cap_vertex_fixed": true,
+          "target_native_spherical": true,
+          "target_degrees": {
+            "6": 4315,
+            "5": 12
+          }
+        }
+      },
+      {
+        "root": [
+          1211,
+          2435
+        ],
+        "width": 106,
+        "rows_developed": 5,
+        "events": [
+          [
+            "back",
+            "defect_boundary_included"
+          ],
+          [
+            "forward",
+            "defect_boundary_included"
+          ]
+        ],
+        "shortening": {
+          "width": 106,
+          "source_bands": 4,
+          "target_bands": 2,
+          "pairs_removed": 1,
+          "cap_vertices": [
+            2145,
+            2076
+          ],
+          "source_vertices": 4539,
+          "target_vertices": 4327,
+          "dart_drop": 1272,
+          "all_source_edges_reconstruct": true,
+          "every_actual_cap_vertex_fixed": true,
+          "target_native_spherical": true,
+          "target_degrees": {
+            "6": 4315,
+            "5": 12
+          }
+        }
+      },
+      {
+        "root": [
+          1262,
+          1263
+        ],
+        "width": 106,
+        "rows_developed": 5,
+        "events": [
+          [
+            "back",
+            "defect_boundary_included"
+          ],
+          [
+            "forward",
+            "defect_boundary_included"
+          ]
+        ],
+        "shortening": {
+          "width": 106,
+          "source_bands": 4,
+          "target_bands": 2,
+          "pairs_removed": 1,
+          "cap_vertices": [
+            2076,
+            2145
+          ],
+          "source_vertices": 4539,
+          "target_vertices": 4327,
+          "dart_drop": 1272,
+          "all_source_edges_reconstruct": true,
+          "every_actual_cap_vertex_fixed": true,
+          "target_native_spherical": true,
+          "target_degrees": {
+            "6": 4315,
+            "5": 12
+          }
+        }
+      },
+      {
+        "root": [
+          1262,
+          2421
+        ],
+        "width": 106,
+        "rows_developed": 5,
+        "events": [
+          [
+            "back",
+            "defect_boundary_included"
+          ],
+          [
+            "forward",
+            "defect_boundary_included"
+          ]
+        ],
+        "shortening": {
+          "width": 106,
+          "source_bands": 4,
+          "target_bands": 2,
+          "pairs_removed": 1,
+          "cap_vertices": [
+            2145,
+            2076
+          ],
+          "source_vertices": 4539,
+          "target_vertices": 4327,
+          "dart_drop": 1272,
+          "all_source_edges_reconstruct": true,
+          "every_actual_cap_vertex_fixed": true,
+          "target_native_spherical": true,
+          "target_degrees": {
+            "6": 4315,
+            "5": 12
+          }
+        }
+      }
+    ],
+    "scope": "Program-checked occurrence, induced cap rotations and strict native shortening; universal chart supply and large-source Lean recognition are not asserted."
+  },
+  "scope": {
+    "generic_target_spherical_geometry_in_lean": true,
+    "generic_complete_cap_witness_preservation_in_lean": true,
+    "new_reduction_kind": "Native annulus shortening with a compensated cap attachment; independent-hole polygon filling is a separate operation.",
+    "strong_source_occurrence_in_lean": false,
+    "universal_source_annulus_extraction": false,
+    "universal_first_contact_classification": false,
+    "non_annular_defect_core_elimination": false,
+    "full_five_six_coverage": false,
+    "higher_degree_coverage": false,
+    "consumer_degree_profiles": "Five/six degree preservation checked on the specified native program cases; no new general consumer degree-profile theorem is claimed."
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "evidence_limits": [
+    "The generic theorem receives actual disk rotations, simple boundaries and complete ordered seams. It does not infer them from an arbitrary source chart contact.",
+    "The strong-source replay verifies the complete original and smaller native maps, every source-edge image, induced cap rotations and fixed cap labels. It does not provide a Lean certificate for the 4539-vertex occurrence.",
+    "The constructed smaller colouring is an input to the universal reconstruction law; no source colouring or complete Four Colour theorem is assumed."
+  ],
+  "lane_regression": {
+    "status": "passed",
+    "exit_code": 0,
+    "jobs": 11747,
+    "completed_utc": "2026-11-16T10:30:07+00:00",
+    "scope": "Lane regression. The fifteen new leaves were replayed separately and freshly; the lane regression includes cached jobs.",
+    "command": "lanebuild lean/mettapedia 4 FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+  }
+}

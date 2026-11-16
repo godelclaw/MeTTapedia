@@ -31,6 +31,24 @@ The [native tests](../../tools/fourcolor/classical/band-quotient-measurements.js
 include asymmetric icosahedral caps. Spherical realization from a general
 native annulus occurrence is still unproved.
 
+The [native capped-band construction](MettapediaFourColor/CappedBandGeometry.lean)
+now derives the whole sphere from two arbitrary indexed triangular disk
+caps and the intervening band. Its
+[twist-compensated shortening](MettapediaFourColor/CappedBandTwist.lean)
+reindexes the far cap attachment in the smaller map. Every actual cap
+vertex and its complete colour remain fixed, without cap symmetry or a
+full-turn period. Any positive number `p` of row pairs can be removed,
+with exactly `12*p*width` fewer native darts.
+The [two native consumer families](MettapediaFourColor/CappedBandNativeConsumers.lean)
+include a wheel disk paired with an open icosahedral cap.
+An [independent native replay](../../tools/fourcolor/classical/check_strong_twisted_annulus.py)
+recognizes a 106-column annulus in the preserved 4,539-vertex source and
+shortens it to 4,327 vertices, preserving both complete caps and removing
+1,272 darts. The [receipt](../../tools/fourcolor/classical/capped-band-measurements.json)
+distinguishes the generic Lean law from that program-checked occurrence.
+Universal extraction from the first chart contact, and the non-annular
+defect cases, remain open. No additional classical removal is credited.
+
 [Native facial transport](MettapediaFourColor/FlatTransportDefect.lean) now
 proves that every two-dimensional translation orbit on a five/six sphere
 encounters a pentagon, with a transcript whose earlier sources are six-valent.
