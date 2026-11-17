@@ -1,0 +1,171 @@
+{
+  "status": "Lean_proved_native_Fisk_obstruction_and_adaptive_cap_budget",
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "attribution": {
+    "theorem": "Fisk adjacent-odd-pair obstruction",
+    "source": "Ivan Izmestiev, Color or cover, Theorem 1 and section 2.1",
+    "url": "https://arxiv.org/abs/1503.00605v3",
+    "role": "Existing mathematics guides an independent native reduction proof; no external theorem is imported as an axiom."
+  },
+  "obstruction_theorem": "FourColor.NativeOddPairExclusion.exclude",
+  "cap_supplier": "FourColor.NativeTriangleAdaptiveBudget.interior_positive",
+  "paired_consumer": "FourColor.NativeTriangleAdaptiveBudget.normalized_pair",
+  "source_domain": "Two actual spherical triangular native cap maps, each with an odd degree-three hub. Each seam is the hub, its first neighbour (the marked core), and either selected other neighbour; both cyclic orientations are admitted. Noncore degrees are at most six, remote degrees at least five. The sum of odd counts outside the two seams is at most twelve.",
+  "proved": [
+    "Exactly two odd native vertices cannot be adjacent; actual two-, three- and four-star reductions transport a hypothetical obstruction with strict dart descent.",
+    "A cap with an odd hub supplies an odd vertex outside its seam triangle.",
+    "The cap odd budget equals its odd interior count plus one plus the second seam neighbour odd indicator.",
+    "Retaining the hub when that second neighbour is even uses one slot beyond the interior count.",
+    "Deleting the hub when that neighbour is odd uses at most one slot beyond the interior count, supplies a low successor and preserves the degree frame.",
+    "One joint interior-odd bound supplies both cap budgets, using the independently derived odd witness in the opposite cap.",
+    "Each cap is independently coloured or supplies a minimum-three native form with complete colouring reconstruction through the actual selected deletion and cleanup."
+  ],
+  "not_proved": [
+    "Construction of both native caps from every blocked triangle in an ambient source, with exact cyclic interfaces and joint source-to-interior odd accounting.",
+    "Universal continuation through exhausted low-core states without a degree-four fringe.",
+    "Original small-source terminals, universal five/six coverage, higher-degree coverage, or further classical dependency removals."
+  ],
+  "audit": {
+    "roots": 23,
+    "reachable_declarations": 10275,
+    "standard_axioms_only": true,
+    "forbidden_dependencies_excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "discharging",
+      "minimal-counterexample assumptions"
+    ],
+    "odd_pair_proof_excludes_colouring_theorems": true
+  },
+  "validation": {
+    "fresh_leaf_modules": 6,
+    "fresh_frontend_seconds": 28.835,
+    "source_and_object_hashes_verified": true,
+    "fresh_warnings": 0,
+    "native_code_generation": false,
+    "complete_lane_gate": "passed",
+    "lane_jobs": 11747,
+    "lane_exit": 0,
+    "lane_contains_cached_jobs": true
+  },
+  "program_controls": {
+    "verifier": "tools/fourcolor/classical/check_native_adaptive_triangle.py",
+    "verifier_sha256": "f0ea88b4e65d90497e6299b41b196a0a7a64727bc83318aeda24ddee83660b50",
+    "status": "program_checked_fixed_native_controls",
+    "cases": [
+      {
+        "name": "over_guard_27",
+        "vertices": 27,
+        "parent_odd": 12,
+        "rim_degrees": [
+          26,
+          5,
+          6,
+          6
+        ],
+        "raw_odd": [
+          13,
+          3
+        ],
+        "after_hub_deletion_odd": [
+          12,
+          0
+        ],
+        "adaptive_choices": [
+          "delete",
+          "delete"
+        ],
+        "adaptive_odd": [
+          12,
+          0
+        ]
+      },
+      {
+        "name": "fixed_deletion_25",
+        "vertices": 25,
+        "parent_odd": 12,
+        "rim_degrees": [
+          22,
+          6,
+          6,
+          6
+        ],
+        "raw_odd": [
+          12,
+          2
+        ],
+        "after_hub_deletion_odd": [
+          13,
+          3
+        ],
+        "adaptive_choices": [
+          "retain",
+          "retain"
+        ],
+        "adaptive_odd": [
+          12,
+          2
+        ]
+      }
+    ],
+    "scope": "Two explicit native spherical constructions. Independent of the Lean proofs. No original-source reachability or universal cap construction inferred.",
+    "source_builder_sha256": "4e20c2a766f4a7dea1cdc45bc6895b28fd05f02bc860ef7e63c3c50e27c594cd",
+    "deterministic_across_two_hash_seeds": true
+  },
+  "modules": [
+    {
+      "module": "MettapediaFourColor.NativeOddPairSupply",
+      "source_sha256": "bc1465cd31a3d86da768b2da0bbd840d6d7621e991865244a79adfe9251cafee",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.364,
+      "olean_bytes": 179416,
+      "olean_sha256": "991d83e36d801744af28497c38ebe06b157103a941bdf32e16048b05e49f21c6"
+    },
+    {
+      "module": "MettapediaFourColor.NativeOddPairEvenMoves",
+      "source_sha256": "29de16e6ac938e62fb6d336d30c1caec00b843b9e96c0686d9f9edc035851204",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.371,
+      "olean_bytes": 789016,
+      "olean_sha256": "32caac11943ead75b81c384c3f76c4eafe7d8ab75bcfd6c14b89300f38c52f3f"
+    },
+    {
+      "module": "MettapediaFourColor.NativeOddPairThreeMove",
+      "source_sha256": "55c00f5d67fb65ce9321d77200d720332a9d7194670aa73d0d787586280bf628",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.234,
+      "olean_bytes": 533568,
+      "olean_sha256": "024cc68be82e2a32202fbc048d7a819fa246b3736e37142bbeaaec8cfb5eb37f"
+    },
+    {
+      "module": "MettapediaFourColor.NativeOddPairExclusion",
+      "source_sha256": "0f6d34df502f998137434a750a80a5367b8668649ce33747b431d24e76d51f63",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.533,
+      "olean_bytes": 310280,
+      "olean_sha256": "a443653e6e18d9d8b15c5b3b273fe7e769db4c9d1fb1b72dd180c131129a1dee"
+    },
+    {
+      "module": "MettapediaFourColor.NativeTriangleAdaptiveBudget",
+      "source_sha256": "d5c1097c29aae3c5e01976fd8e8494274e65c1b5461942c2366fd2d58a99670b",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.192,
+      "olean_bytes": 643152,
+      "olean_sha256": "6476f6f614e99c136c3d26e149b43bc34df7e63f36c393cd1c3754dc59603294"
+    },
+    {
+      "module": "MettapediaFourColor.NativeTriangleAdaptiveAudit",
+      "source_sha256": "fc037fb8e189ad08218f93ed3088408a42d3059d6ee7297dba82e92945bf0c3e",
+      "exit_code": 0,
+      "frontend_wall_seconds": 8.141,
+      "olean_bytes": 2608,
+      "olean_sha256": "d75a5293598125dd3c8ca161bfd5de8d901fed56bcfd0902c6adee5d47377a41"
+    }
+  ]
+}
