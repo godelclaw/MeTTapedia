@@ -1,0 +1,124 @@
+{
+  "status": "Lean_proved_partial_geometric_continuation",
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "theorem": "FourColor.NativeTwoSeamReduction.supplied",
+  "source_domain": "Loopless connected native spherical triangular rotation; a degree-four hub has the same core at two opposite positions. Literal parallel edge occurrences remain distinct.",
+  "established": [
+    "The two literal parallel edges supply an exact face cut.",
+    "Actual off-seam rim vertices prove both induced shores are proper.",
+    "Whole-edge first-return shores are connected, inherit spherical Euler equality, and have strictly fewer actual darts.",
+    "Every nonboundary shore vertex retains its native degree.",
+    "Every pair of complete shore colourings reconstructs after one shared-edge palette alignment.",
+    "Retained original-side faces are triangular. Exactly two retained darts lie on the discarded side, and their facial period is two.",
+    "All actual raw-shore facial periods are two or three, through the proved identification of the explicit facial permutation."
+  ],
+  "remaining": [
+    "Normalize the actual cap digon and prove the hub degree is two in each triangular child.",
+    "Transport upper-six, remote-five, total-odd-twelve and low-fringe conditions into the normalized children and cleanup consumer.",
+    "Supply continuation in the other blocked-fold and exhausted low-core states.",
+    "Independently prove original small-source terminals and higher-degree coverage."
+  ],
+  "normalization_or_universal_closure_claimed": false,
+  "audit": {
+    "roots": 29,
+    "reachable_declarations": 19389,
+    "standard_axioms_only": true,
+    "forbidden_dependencies_excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "discharging",
+      "minimal-counterexample assumptions"
+    ]
+  },
+  "validation": {
+    "fresh_leaf_modules": 9,
+    "fresh_frontend_seconds": 38.266,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "native_code_generation": false,
+    "complete_lane_gate": "passed",
+    "lane_jobs": 11747,
+    "lane_exit": 0,
+    "lane_contains_cached_jobs": true
+  },
+  "modules": [
+    {
+      "module": "MettapediaFourColor.NativeParallelFaceCut",
+      "source_sha256": "48e33bde45fd50491844634084c8656d3fa0af1fce10b9b24ad4e10e4d0d43b4",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.385,
+      "olean_bytes": 176208,
+      "olean_sha256": "5d336a4b6311beae7a3bbc8cda207c1385e02acd0094a203f8e6da4d73b64de7"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFaceShores",
+      "source_sha256": "1a1ee6613cf211043322e769fa8f28dbdb87a988a0eb0ff6bd8389663d8e1fd0",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.557,
+      "olean_bytes": 223464,
+      "olean_sha256": "0967ddb1a0949ec80010853b6f4f785c7fbc76092c7f5a0468f8ed4139f183cb"
+    },
+    {
+      "module": "MettapediaFourColor.NativeRepeatedCoreSplit",
+      "source_sha256": "e4de5e031171966f4a1e04d0b6933b2d56b05a3ef8457aa806d8e3253b30d5b9",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.675,
+      "olean_bytes": 220736,
+      "olean_sha256": "7329062059ba9bc2abf83bc8ce0bff660edd685cb8a7412874537b686e057b6f"
+    },
+    {
+      "module": "MettapediaFourColor.NativeInducedShore",
+      "source_sha256": "98d63e58580c9e59603e6e72b1677355bfd5eb611b872ad4bc975b571335bbe4",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.46,
+      "olean_bytes": 337920,
+      "olean_sha256": "9e3a74030480b793b86afc7c560611c1b906a8c2afaebab9a254e5b99ea8c153"
+    },
+    {
+      "module": "MettapediaFourColor.NativeTwoSeamShores",
+      "source_sha256": "e73201bd7a6bc44bc7fe5c79dbb98373c71dcb43f89b985963bfaed97d04c404",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.472,
+      "olean_bytes": 288440,
+      "olean_sha256": "461133914741da183a10b8ee0a20237294bd7fedaeabed5052be422cd95d07d3"
+    },
+    {
+      "module": "MettapediaFourColor.NativeTwoSeamReduction",
+      "source_sha256": "ac7c2d90c3dad2b5c1f1fcf864ad16b3518e99bb407bba8ae4a3bd11d10f3178",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.372,
+      "olean_bytes": 229656,
+      "olean_sha256": "2f2e6f2b48d4d2738c3a2f4b85f61642f8134b9403d360504d4e9883ef94ab1a"
+    },
+    {
+      "module": "MettapediaFourColor.NativeTwoSeamFaces",
+      "source_sha256": "3b5a4a9ed09106b4142dac48948634f73a2ce6830bb786dd6f0cab28e57dd04a",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.939,
+      "olean_bytes": 485992,
+      "olean_sha256": "cfc95a67461dbbae29620fa631f6829e72aab3fe3773b4bc382032b9a8931fb0"
+    },
+    {
+      "module": "MettapediaFourColor.NativeTwoSeamCapFaces",
+      "source_sha256": "4673b59b59bce331f8ebd429d5ef355a3bf5baa12d27949b7943d0e18a85020f",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.071,
+      "olean_bytes": 480928,
+      "olean_sha256": "cddbaf070548d04467f14984c59754adedd089e5800c83a6f5872e569cad8ffc"
+    },
+    {
+      "module": "MettapediaFourColor.NativeTwoSeamAudit",
+      "source_sha256": "cc193cc56bd600ef86390a47d2f80d556d0b3064363be6ab6edccbdaf00a9423",
+      "exit_code": 0,
+      "frontend_wall_seconds": 9.335,
+      "olean_bytes": 2600,
+      "olean_sha256": "ad24c42aa4b11e52de5fa7c6b4fddb740185b79a07903bd29eda228ea7d1e0a1"
+    }
+  ]
+}
