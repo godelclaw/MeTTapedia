@@ -1,0 +1,125 @@
+{
+  "status": "program_checked_counterexample",
+  "source": {
+    "vertices": 25,
+    "darts": 138,
+    "faces": 46,
+    "core_degree": 22,
+    "minimum": 3,
+    "total_odd_noncore": 12,
+    "all_faces_triangular": true,
+    "connected": true,
+    "noncore_upper_six": true,
+    "remote_minimum_five": true
+  },
+  "core": 0,
+  "hub": 9,
+  "opposite": 8,
+  "seam": [
+    0,
+    8,
+    9
+  ],
+  "insertions": [
+    [
+      0,
+      5,
+      6
+    ],
+    [
+      0,
+      3,
+      4
+    ],
+    [
+      6,
+      0,
+      10
+    ],
+    [
+      0,
+      10,
+      12
+    ],
+    [
+      12,
+      0,
+      13
+    ],
+    [
+      0,
+      13,
+      14
+    ],
+    [
+      14,
+      0,
+      15
+    ],
+    [
+      0,
+      15,
+      16
+    ]
+  ],
+  "children": [
+    {
+      "before": {
+        "vertices": 18,
+        "darts": 96,
+        "faces": 32,
+        "core_degree": 16,
+        "minimum": 3,
+        "total_odd_noncore": 12,
+        "all_faces_triangular": true,
+        "connected": true,
+        "noncore_upper_six": true,
+        "remote_minimum_five": true
+      },
+      "after_hub_deletion": {
+        "vertices": 17,
+        "darts": 90,
+        "faces": 30,
+        "core_degree": 15,
+        "minimum": 3,
+        "total_odd_noncore": 13,
+        "all_faces_triangular": true,
+        "connected": true,
+        "noncore_upper_six": true,
+        "remote_minimum_five": true
+      }
+    },
+    {
+      "before": {
+        "vertices": 10,
+        "darts": 48,
+        "faces": 16,
+        "core_degree": 8,
+        "minimum": 3,
+        "total_odd_noncore": 2,
+        "all_faces_triangular": true,
+        "connected": true,
+        "noncore_upper_six": true,
+        "remote_minimum_five": true
+      },
+      "after_hub_deletion": {
+        "vertices": 9,
+        "darts": 42,
+        "faces": 14,
+        "core_degree": 7,
+        "minimum": 3,
+        "total_odd_noncore": 3,
+        "all_faces_triangular": true,
+        "connected": true,
+        "noncore_upper_six": true,
+        "remote_minimum_five": true
+      }
+    }
+  ],
+  "failed_claim": "Every blocked-four triangle split followed by the two three-star deletions retains total odd at most twelve in each child.",
+  "other_legal_core_pair_count": 4,
+  "original_wheel_reachability_proved": false,
+  "reembedding_used": false,
+  "colouring_search_used": false,
+  "scope": "One exact native sphere and its literal smaller children. Four other legal core pairs exist here. Other operation choices and stronger source invariants remain open."
+}
