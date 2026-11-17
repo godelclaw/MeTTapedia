@@ -1,0 +1,102 @@
+{
+  "status": "Lean_proved_closed_repeated_core_induction_case",
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "theorem": "FourColor.NativeTwoSeamContinuation.colourable_of_smaller",
+  "geometric_supplier": "FourColor.NativeTwoSeamNormalization.normalize",
+  "source_domain": "A finite native spherical triangular rotation with a degree-four hub having the marked core at opposite positions; upper-six degrees off the core, remote minimum five and at most twelve odd noncore vertices.",
+  "explicit_induction_hypothesis": "Every strictly smaller native map with spherical triangular geometry, minimum degree three, the same degree/odd budgets and a low core neighbour is four-colourable.",
+  "proved": [
+    "Each actual face-cut shore is independently four-coloured or supplies a faithful triangular normal form.",
+    "The normalized seam hub has degree two. Every off-seam vertex retains its original native degree.",
+    "The full labelled normalized graph is exactly the induced original shore graph.",
+    "Each normalized child retains upper-six, remote-five, odd-twelve and a low neighbour of its marked core.",
+    "Terminating native two-star cleanup returns an independently coloured child or a minimum-three smaller native map in the same domain.",
+    "Every recursive call has strictly fewer actual darts than the source.",
+    "Complete child colourings reconstruct through normalization and cleanup, then align by one palette on the shared edge.",
+    "The repeated-core case of strict induction is closed."
+  ],
+  "not_proved": [
+    "A usable move or split in every other blocked-fold or exhausted low-core native state.",
+    "Independent solution of every original source with at most seventy-two vertices.",
+    "Universal coverage of original five/six sources or of higher-degree triangulations.",
+    "Further removal of classical assembly dependencies."
+  ],
+  "audit": {
+    "roots": 37,
+    "reachable_declarations": 20765,
+    "standard_axioms_only": true,
+    "forbidden_dependencies_excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "discharging",
+      "minimal-counterexample assumptions"
+    ]
+  },
+  "validation": {
+    "fresh_leaf_modules": 6,
+    "fresh_frontend_seconds": 35.175,
+    "source_and_object_hashes_verified": true,
+    "fresh_warnings": 0,
+    "native_code_generation": false,
+    "complete_lane_gate": "passed",
+    "lane_jobs": 11747,
+    "lane_exit": 0,
+    "lane_contains_cached_jobs": true
+  },
+  "modules": [
+    {
+      "module": "MettapediaFourColor.NativeRotationFacialNormalization",
+      "source_sha256": "43cd30fe7c758d2d5e217f303974fdd2fea68aab75421d9466fdfb49e9bb4d34",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.832,
+      "olean_bytes": 138224,
+      "olean_sha256": "5db6acc093f74c9fdbb69d02c32501e46d4b28f9a6ce0fbef41cf52976bd05a3"
+    },
+    {
+      "module": "MettapediaFourColor.NativeTwoSeamTriangleCounts",
+      "source_sha256": "d5edf294f866d2dd56af2c52e4ff698eae96e0742779b1b5329c8329c0c1852f",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.185,
+      "olean_bytes": 550520,
+      "olean_sha256": "17fb00e869a88daa25e6c4e5f1083b231091d84d097589bca414f86078872cb5"
+    },
+    {
+      "module": "MettapediaFourColor.NativeTwoSeamNormalization",
+      "source_sha256": "d90bed0fbde74992758dd66ce061616b393c99132c4eee151b684d515c5b46ba",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.912,
+      "olean_bytes": 596312,
+      "olean_sha256": "43cef1b51ad0401aa77f5cac4fe8e1c06ef55648a292290ad459d121293329e1"
+    },
+    {
+      "module": "MettapediaFourColor.NativeTwoSeamBudget",
+      "source_sha256": "f914d326357237aa0cd3734e13d60b1e6b682e330a4d462a0bdb9aadb17ea48a",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.79,
+      "olean_bytes": 589856,
+      "olean_sha256": "4e44ef37c6a94b2963fbec81e011ad11477953e116ab4e20c92ff609ffef770c"
+    },
+    {
+      "module": "MettapediaFourColor.NativeTwoSeamContinuation",
+      "source_sha256": "fc4a57e337b6a1c82dcb659311fe5fc16a355a208a3562b6c7ea9149f5b6e055",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.26,
+      "olean_bytes": 306944,
+      "olean_sha256": "a5055140280f78d748a6d0a9389d6d1c8f698714e1360a26a4065a60f4a99a05"
+    },
+    {
+      "module": "MettapediaFourColor.NativeTwoSeamContinuationAudit",
+      "source_sha256": "7c1789e8ae061a86fa80c45d53b7d8aa1ab751d1eaae095972c16691303a3826",
+      "exit_code": 0,
+      "frontend_wall_seconds": 12.196,
+      "olean_bytes": 2608,
+      "olean_sha256": "9f334f86d630c79e35535b7327d539013b42d176969024fec39b0dea94577df1"
+    }
+  ]
+}
