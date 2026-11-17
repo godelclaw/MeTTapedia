@@ -1,0 +1,123 @@
+{
+  "status": "lean_proved_geometrically_supplied_joint_two_ear_reduction",
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "domain": [
+    "Actual connected spherical triangular rotation; edge identities and parallel occurrences retained.",
+    "Native degree at least three everywhere. Every noncore degree is three, five or six.",
+    "Every vertex remote from the core has degree at least five; at most twelve remote fives.",
+    "Every noncore neighbour of a three-valent noncore vertex has degree six.",
+    "The number O of ALL odd noncore vertices is strictly less than m+6, where m counts three-valent noncore vertices."
+  ],
+  "claims": [
+    "Actual core-dart packing supplies two DISTINCT ears flanking the SAME core-edge occurrence, not merely an abstract shared neighbour.",
+    "The supplied six-valent connector has cyclic profile [core, ear, a, q, b, ear], with a and b six-valent; no legality of the core/q opposite pair is inferred.",
+    "The two nonadjacent native ears can be deleted jointly, preserving the connected triangular sphere and inherited remote curvature frame.",
+    "The joint operation loses exactly twelve original darts and supplies an actual four-valent core neighbour.",
+    "Every complete smaller four-colouring reconstructs a complete source four-colouring, retaining every surviving vertex colour.",
+    "One arbitrary core-ear deletion costs at most one total-odd slot. The shared six-valent connector becomes odd after the first deletion and pays for the second; the joint total-odd count does not increase."
+  ],
+  "scope_limits": [
+    "The original source entry has not been proved to supply a preserved total-odd bound, the isolation premise or the counting inequality in every stalled case.",
+    "The new four-valent connector is supplied; legality of its prescribed opposite fold remains separate.",
+    "Blocked chords, repeated neighbours, parallel-edge splits, all terminal cases and universal five/six coverage remain open.",
+    "Two preserved native controls are program checked; they do not prove universal source supply or source reachability of the saved forty-three-vertex stall.",
+    "No classical coverage entry, independent certificate or discharging rule is removed."
+  ],
+  "audit": {
+    "roots": 17,
+    "reachable_declarations": 8691,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "counterexample minimality",
+      "bulk repair data",
+      "remote-five threshold suppliers"
+    ],
+    "required_native_obligations": [
+      "actual cyclic dart packing",
+      "Euler curvature",
+      "ear target injectivity",
+      "literal native sphere preservation",
+      "actual dart descent",
+      "exact degree loss",
+      "whole colouring reconstruction",
+      "joint odd-budget accounting"
+    ]
+  },
+  "fresh_validation": {
+    "modules": [
+      {
+        "module": "MettapediaFourColor.NativeJointEarSupply",
+        "source_sha256": "cc6208255777441727172e300b92d07592a636e8d292aa97fb94c92f539f12c4",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.517,
+        "olean_bytes": 320480,
+        "olean_sha256": "afc279f702857c8fc5261b06d840b1422e7faa8baac07252a741d6ef2462e17f"
+      },
+      {
+        "module": "MettapediaFourColor.NativeJointEarGeometry",
+        "source_sha256": "d41ec48e7ec79052729d28d904a78845d7c4c0ad8d0c5a37472f0d25ec9f5e0a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.47,
+        "olean_bytes": 367312,
+        "olean_sha256": "65031b4bc056fc17440832f5188cc5100ef5f1b1c5e2fdb2989b6e0b8aa53ee7"
+      },
+      {
+        "module": "MettapediaFourColor.NativeTwoEarDeletion",
+        "source_sha256": "8e72f1524e0b3d36a716a414435cd2c1950e715ecc7334e351e9afd9db63355b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.984,
+        "olean_bytes": 947480,
+        "olean_sha256": "ef2e37f8e5f107fac6a485b768d5b4325542f4215e2f419a3987deb438bf654f"
+      },
+      {
+        "module": "MettapediaFourColor.NativeThreeStarOddBudget",
+        "source_sha256": "bfbbc943bd133d96a11c9ba2c7b443555492d8904bd864c3f4778d537ab7ab4b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.163,
+        "olean_bytes": 464608,
+        "olean_sha256": "9c5ce58ef934dcd481f336a091e526883ebaa35de8156c2335783752675f24da"
+      },
+      {
+        "module": "MettapediaFourColor.NativeTwoEarParity",
+        "source_sha256": "39ccb5e8dec9547cd58d972f5c6375e18001aad8003bfb76327f35a75ad0fe2e",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.475,
+        "olean_bytes": 806664,
+        "olean_sha256": "2c202df50873f4114168d6c9fb8fc5fafc73ede7bca95f45660a648cfa02fb92"
+      },
+      {
+        "module": "MettapediaFourColor.NativeJointEarReduction",
+        "source_sha256": "5615af1ebd85a9866859e9888b5fb2cc037adb280fd26dfb0221c233bafd88ce",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.026,
+        "olean_bytes": 865544,
+        "olean_sha256": "5157f178b10c8403ce5477c9eb1750bba0207fe58c78ac2ccb1f9e89c7da7452"
+      },
+      {
+        "module": "MettapediaFourColor.NativeJointEarAudit",
+        "source_sha256": "25e97da06c9c63e9d266e4bea8d2fe798bb9ee95c99b6b9e120530922dcf4ef6",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.551,
+        "olean_bytes": 2600,
+        "olean_sha256": "2147dbbe96276ba70a1a969a0445ce30a0c57e71240440b3489a581e50d52059"
+      }
+    ],
+    "frontend_seconds": 31.186,
+    "source_and_object_hashes_verified": true,
+    "warnings": 0
+  },
+  "lane_gate": {
+    "command": "lanebuild lean/mettapedia 4 FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "jobs": 11747,
+    "exit_code": 0,
+    "contains_cached_jobs": true
+  }
+}
