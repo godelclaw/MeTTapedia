@@ -80,19 +80,19 @@ theorem singleton_face {v : V} (p : G.Walk v v) (side : OrbitFace R → Prop)
     · exact Or.inr ⟨a,fun b => different (b.trans a.symm)⟩
 
 include sphere in
-theorem three_cycle_face (degrees : ∀ v, G.degree v = 5 ∨ G.degree v = 6)
+theorem three_cycle_face_of_cyclic_five (low : ∀ v, 3 ≤ G.degree v)
+    (cyclic : CyclicallyFiveEdgeConnected (graph rotation sphere))
     {v : V} (p : G.Walk v v) (cycle : p.IsCycle) (length : p.length = 3) :
     ∃ f : OrbitFace R, ∀ d : G.Dart,
       ((R).edgeOf d).val ∈ p.edges ↔ (R).edgeOf d ∈ orbitFaceBoundary R f := by
-  let low := NativeFiveSixDual.low degrees
   obtain ⟨side,width,separates,inside,outside⟩ :=
     NativeSphericalCycleCut.exists_cut rotation sphere low p cycle
   let H := graph rotation sphere
-  letI : DecidableRel H.Adj := Classical.decRel _
+  let : DecidableRel H.Adj := Classical.decRel _
   have regular : H.IsRegularOfDegree 3 :=
     (data rotation sphere low).toRotationSystem_isCubic_iff.mp
       (graph_geometry rotation sphere low).spherical.cubic
-  rcases CyclicSmallShore.triangle regular (NativeFiveSixDual.cyclic_five rotation sphere degrees)
+  rcases CyclicSmallShore.triangle regular cyclic
       side inside outside (width.trans length) with left | right
   · exact singleton_face rotation sphere p side separates
       (by simpa only [← Nat.card_eq_fintype_card] using left)
@@ -101,6 +101,14 @@ theorem three_cycle_face (degrees : ∀ v, G.degree v = 5 ∨ G.degree v = 6)
     intro d
     rw [separates]
     tauto
+
+include sphere in
+theorem three_cycle_face (degrees : ∀ v, G.degree v = 5 ∨ G.degree v = 6)
+    {v : V} (p : G.Walk v v) (cycle : p.IsCycle) (length : p.length = 3) :
+    ∃ f : OrbitFace R, ∀ d : G.Dart,
+      ((R).edgeOf d).val ∈ p.edges ↔ (R).edgeOf d ∈ orbitFaceBoundary R f :=
+  three_cycle_face_of_cyclic_five rotation sphere (NativeFiveSixDual.low degrees)
+    (NativeFiveSixDual.cyclic_five rotation sphere degrees) p cycle length
 
 end
 end FourColor.NativeTriangleFace

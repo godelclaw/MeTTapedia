@@ -1,0 +1,149 @@
+{
+  "status": "Lean_proved_native_geometric_supplier",
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "exceptional_source": {
+    "domain": "Finite connected simple spherical triangulation with one degree-eight vertex, all other degrees five or six, and every neighbour of the exceptional vertex of degree five.",
+    "actual_dual_face_vertex_equivalence": true,
+    "adjacency_and_facial_length_preserved": true,
+    "two_distinct_pentagons_compensate_octagon_at_connected_small_cyclic_cut": true,
+    "actual_dual_cyclic_five_connectivity": true,
+    "source_colouring_assumed": false,
+    "higher_exceptional_degree_extension_proved": false
+  },
+  "actual_four_ear_consumer": {
+    "supplier": "FourColor.NativeTightEightCutGeometry.supplied",
+    "triangle_consumer": "FourColor.NativeTightEightCutGeometry.triangle_facial",
+    "four_cycle_consumer": "FourColor.NativeTightEightCutGeometry.four_cycle_chord",
+    "source_invariants": [
+      "spherical native rotation",
+      "off-core degrees three, five or six",
+      "remote minimum five",
+      "isolated three-valent ears",
+      "no overlapping ear pair",
+      "no shared connector",
+      "tight odd count equals ear count plus six",
+      "off-core simplicity",
+      "exactly four ears"
+    ],
+    "actual_joint_ear_deletion_supplied": true,
+    "faithful_simple_spherical_output": true,
+    "strict_actual_dart_descent": true,
+    "existing_complete_colouring_reconstruction_retained": true,
+    "output_core_degree": 8,
+    "output_core_neighbours_degree": 5,
+    "output_dual_cyclic_five": true,
+    "triangles_facial": true,
+    "four_cycles_chorded": true,
+    "five_cycle_collisions_settled": false,
+    "full_matched_wheel_occurrence_supplied": false,
+    "four_ear_colouring_continuation_closed": false
+  },
+  "audit": {
+    "roots": 22,
+    "reachable_declarations": 23552,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "discharging",
+      "minimal-counterexample assumptions"
+    ],
+    "actual_supplier_dependencies_required": true
+  },
+  "validation": {
+    "fresh_modules": 8,
+    "frontend_wall_seconds": 55.014,
+    "warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "native_code_generation": false,
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "exit_code": 0,
+      "jobs": 11747,
+      "includes_cached_jobs": true
+    },
+    "modules": [
+      {
+        "module": "MettapediaFourColor.NativeCubicBalancedCuts",
+        "source_sha256": "8005a85fef4ad38cd7ff82829361c94a337887e4ae980b68a1adc48b9b89cb54",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.929,
+        "olean_bytes": 749336,
+        "olean_sha256": "c13316a51029a770f811b36d7b86d11d24e537f89b3ad5739612831e4196a6be"
+      },
+      {
+        "module": "MettapediaFourColor.NativeDualFaceVertices",
+        "source_sha256": "1a901c6aa5dc43886c3a879feffe8b42ee0044f112cc5111283b5450f55d3c11",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.779,
+        "olean_bytes": 613368,
+        "olean_sha256": "39d4c233812fcaf41c1e8ee9cbc24de9865521097f2dabb2b81678e119ffa525"
+      },
+      {
+        "module": "MettapediaFourColor.NativeOctavalentCutBalance",
+        "source_sha256": "fbd608528ea17922939fddf49fe9eb506275252661bb0972f6665d6b02abefe6",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.77,
+        "olean_bytes": 993528,
+        "olean_sha256": "c8cd5456e016ed95481944a7d705b33a629d2ca4bf1958a8226074e25f1c4404"
+      },
+      {
+        "module": "MettapediaFourColor.NativeTriangleFace",
+        "source_sha256": "74b5e22e203f651532700c7781c72b9a272a8666b2838a299ca1c68a76d212de",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.206,
+        "olean_bytes": 245432,
+        "olean_sha256": "686b4a9244001eb3e1c92be7de8ad1a1e73e6eaa63eed1eb1c63ef5daa90b6a1"
+      },
+      {
+        "module": "MettapediaFourColor.NativeFaceCorners",
+        "source_sha256": "539ba9d69b682a972b491a46e481180e8af37b827d8d500c7613c2fad17b8842",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.741,
+        "olean_bytes": 362472,
+        "olean_sha256": "9eb76ecb3f5fe0fa194861320cc2d340dc571cd4c74389d391ddf2fed11b114c"
+      },
+      {
+        "module": "MettapediaFourColor.NativeFourCycleChord",
+        "source_sha256": "de2d383e55ea207f1e8d78a1c5fc0e7eda8fc0e0fbe6b37d3f9567e54180471f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.806,
+        "olean_bytes": 616768,
+        "olean_sha256": "0f90ba3722517a41e13001a0e5d13e1b5a339bc40ab87e6ee2d71218b1a58060"
+      },
+      {
+        "module": "MettapediaFourColor.NativeTightEightCutGeometry",
+        "source_sha256": "8a5427eee393b4e01d2491c0050d2512ab4e18f7800adff4c82ed206e0dc6843",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.454,
+        "olean_bytes": 741144,
+        "olean_sha256": "05037bee717ea4b9e0d0431a5fd3b64df6bad1104bfb5df0850c9b80ade8ef7b"
+      },
+      {
+        "module": "MettapediaFourColor.NativeOctavalentGeometryAudit",
+        "source_sha256": "095d6f71f6616ec42f639584169af092465c056b65cc83711cf0ad640579cfb8",
+        "exit_code": 0,
+        "frontend_wall_seconds": 18.329,
+        "olean_bytes": 2608,
+        "olean_sha256": "31340144a7ebba4d24754766df9b33d4e5a973f55e365b4e3ead2911392658c3"
+      }
+    ]
+  },
+  "open": [
+    "Five-cycle collisions in the one-octagon source",
+    "Tight five/six-ear source geometry",
+    "Sparse continuation",
+    "Full recursive simplicity invariant integration",
+    "Original small terminal coverage",
+    "General higher-degree coverage"
+  ],
+  "full_goal_complete": false
+}

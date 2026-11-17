@@ -76,6 +76,7 @@ theorem two_face_patch (low : ∀ v, 3 ≤ G.degree v)
     exact TriangularFaceVertices.source_two_ne R geometry d
       (congrArg (fun a : G.Dart => a.fst) equal)
 
+omit [Fintype V] [DecidableRel G.Adj] in
 private theorem triangle_diagonal {a b c d x y z : V}
     (xy : G.Adj x y) (yz : G.Adj y z) (zx : G.Adj z x)
     (hx : x ∈ ({a,b,c,d} : Finset V))
@@ -103,15 +104,14 @@ private theorem triangle_diagonal {a b c d x y z : V}
     | exact (zx.ne rfl).elim
 
 include sphere in
-theorem four_cycle_chord (degrees : ∀ v, G.degree v = 5 ∨ G.degree v = 6)
+theorem four_cycle_chord_of_cyclic_five (low : ∀ v, 3 ≤ G.degree v)
+    (cyclic : CyclicallyFiveEdgeConnected (graph rotation sphere))
     {a b c e : V} (ab : G.Adj a b) (bc : G.Adj b c) (ce : G.Adj c e) (ea : G.Adj e a)
     (ac : a ≠ c) (be : b ≠ e) : G.Adj a c ∨ G.Adj b e := by
   let p : G.Walk a a := .cons ab (.cons bc (.cons ce (.cons ea .nil)))
   have cycle : p.IsCycle := by
     simp [p,SimpleGraph.Walk.isCycle_def,SimpleGraph.Walk.isTrail_def,
-      ab.ne,bc.ne,ce.ne,ea.ne,ac,be,Ne.symm ab.ne,Ne.symm bc.ne,Ne.symm ce.ne,
-      Ne.symm ea.ne,Ne.symm ac,Ne.symm be,Sym2.eq_iff]
-  let low := NativeFiveSixDual.low degrees
+      ab.ne,bc.ne,ce.ne,ea.ne,ac,be,Ne.symm ab.ne,Ne.symm ea.ne,Ne.symm ac]
   obtain ⟨side,width,separates,inside,outside⟩ :=
     NativeSphericalCycleCut.exists_cut rotation sphere low p cycle
   have width₄ : (crossingEdgeFinset H side).card = 4 := width
@@ -120,7 +120,7 @@ theorem four_cycle_chord (degrees : ∀ v, G.degree v = 5 ∨ G.degree v = 6)
       (graph_geometry rotation sphere low).spherical.cubic
   have patch : ∃ d : G.Dart, ((R).edgeOf ((R).phi d)).val ∈ p.edges ∧
       ((R).edgeOf ((R).phi ((R).phi d))).val ∈ p.edges := by
-    rcases CyclicSmallShore.four regular (NativeFiveSixDual.cyclic_five rotation sphere degrees)
+    rcases CyclicSmallShore.four regular cyclic
       side inside outside width₄ with left | right
     · exact two_face_patch rotation sphere low p side
         (by simpa only [← Nat.card_eq_fintype_card] using left) width₄ separates
@@ -156,6 +156,13 @@ theorem four_cycle_chord (degrees : ∀ v, G.degree v = 5 ∨ G.degree v = 6)
   rw [first] at inFirst
   rw [last] at inLast
   exact triangle_diagonal xy yz zx inLast inFirst inSecond
+
+include sphere in
+theorem four_cycle_chord (degrees : ∀ v, G.degree v = 5 ∨ G.degree v = 6)
+    {a b c e : V} (ab : G.Adj a b) (bc : G.Adj b c) (ce : G.Adj c e) (ea : G.Adj e a)
+    (ac : a ≠ c) (be : b ≠ e) : G.Adj a c ∨ G.Adj b e :=
+  four_cycle_chord_of_cyclic_five rotation sphere (NativeFiveSixDual.low degrees)
+    (NativeFiveSixDual.cyclic_five rotation sphere degrees) ab bc ce ea ac be
 
 end
 end FourColor.NativeFourCycleChord

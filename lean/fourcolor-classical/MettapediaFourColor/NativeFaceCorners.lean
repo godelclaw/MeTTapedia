@@ -91,14 +91,16 @@ theorem corner (d : G.Dart) :
   exact Prod.ext first rfl
 
 include sphere in
-theorem triangle_facial (degrees : ∀ v, G.degree v = 5 ∨ G.degree v = 6)
+theorem triangle_facial_of_cyclic_five (low : ∀ v, 3 ≤ G.degree v)
+    (cyclic : CyclicallyFiveEdgeConnected (NativeTriangularDual.graph rotation sphere))
     {a b c : V} (ab : G.Adj a b) (bc : G.Adj b c) (ca : G.Adj c a) :
     Corner rotation a b c ∨ Corner rotation a c b := by
   let p : G.Walk a a := .cons ab (.cons bc (.cons ca .nil))
   have cycle : p.IsCycle := by
     simp [p,SimpleGraph.Walk.isCycle_def,SimpleGraph.Walk.isTrail_def,
-      ab.ne,bc.ne,ca.ne,Ne.symm ab.ne,Ne.symm bc.ne,Ne.symm ca.ne,Sym2.eq_iff]
-  obtain ⟨f,exactFace⟩ := NativeTriangleFace.three_cycle_face rotation sphere degrees p cycle rfl
+      ab.ne,bc.ne,ca.ne,Ne.symm ab.ne,Ne.symm ca.ne]
+  obtain ⟨f,exactFace⟩ :=
+    NativeTriangleFace.three_cycle_face_of_cyclic_five rotation sphere low cyclic p cycle rfl
   obtain ⟨d,rfl⟩ := exists_dartOrbitFace_eq R f
   have edgeAB : (⟨s(a,b),ab⟩ : G.edgeSet) ∈ orbitFaceBoundary R (dartOrbitFace R d) := by
     exact (exactFace ⟨(a,b),ab⟩).mp (by simp [p])
@@ -115,6 +117,13 @@ theorem triangle_facial (degrees : ∀ v, G.degree v = 5 ∨ G.degree v = 6)
   exact ActualDualRotation.corner_of_three_members rotation
     (fun e => EulerianDartGeometry.triangular R (EulerianSphere.ofSimple rotation sphere) e)
     (corner rotation d) ha hb hc ab.ne bc.ne ca.ne
+
+include sphere in
+theorem triangle_facial (degrees : ∀ v, G.degree v = 5 ∨ G.degree v = 6)
+    {a b c : V} (ab : G.Adj a b) (bc : G.Adj b c) (ca : G.Adj c a) :
+    Corner rotation a b c ∨ Corner rotation a c b :=
+  triangle_facial_of_cyclic_five rotation sphere (NativeFiveSixDual.low degrees)
+    (NativeFiveSixDual.cyclic_five rotation sphere degrees) ab bc ca
 
 end
 end FourColor.NativeFaceCorners
