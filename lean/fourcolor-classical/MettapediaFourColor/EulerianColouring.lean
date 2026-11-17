@@ -38,7 +38,7 @@ theorem three_colourable (R : RotationSystem V E) (geometry : Geometry R)
     by_cases base : Fintype.card V ≤ 3
     · exact SimpleGraph.Colorable.mono base (rotationPrimalGraph R).colorable_of_fintype
     · have nonbase : 3 < Fintype.card V := by omega
-      rcases ordered_supply R geometry even with ⟨v,two⟩ | ⟨minimum,v,four⟩
+      rcases ordered_supply R geometry even with ⟨v,two⟩ | ⟨minimumFour,v,four⟩
       · obtain ⟨d,source⟩ := vertex_surjective R geometry v
         have two' : degree R (R.vertOf d) = 2 := by rwa [source]
         let S := EulerianTwoStar.reduced R d geometry two' nonbase
@@ -50,7 +50,8 @@ theorem three_colourable (R : RotationSystem V E) (geometry : Geometry R)
           (EulerianTwoStar.even_reduced R d geometry two' nonbase even) rfl
         obtain ⟨C,_⟩ := EulerianTwoStar.reconstruct R d geometry two' nonbase colour.some
         exact ⟨C⟩
-      · obtain ⟨d,source⟩ := vertex_surjective R geometry v
+      · have minimum : ∀ v, 3 ≤ degree R v := fun v => le_trans (by decide) (minimumFour v)
+        obtain ⟨d,source⟩ := vertex_surjective R geometry v
         have four' : degree R (R.vertOf d) = 4 := by rwa [source]
         obtain ⟨x,_,degree,legal⟩ := EulerianFourStarSupply.supplied_fold R d geometry four' minimum
         let S := EulerianFourStar.reduced R x geometry degree minimum legal

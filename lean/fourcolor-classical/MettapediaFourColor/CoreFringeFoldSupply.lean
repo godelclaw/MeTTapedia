@@ -38,17 +38,21 @@ theorem nativeMinimum : ∀ v, 4 ≤ EulerianSphere.degree R v := by
   rw [EulerianSimpleColouring.degree]
   exact minimum v
 
+include minimum in
+theorem nativeMinimumThree : ∀ v, 3 ≤ EulerianSphere.degree R v :=
+  fun v => le_trans (by decide) (nativeMinimum rotation minimum v)
+
 include sphere minimum in
 theorem supplied (core : V)
     (remote : ∀ v, v ≠ core → ¬ G.Adj core v → 5 ≤ G.degree v)
     (few : (CoreFringeCurvature.remoteFive G core).card ≤ 5) :
     ∃ d : G.Dart, G.Adj core d.fst ∧ ∃ four : EulerianSphere.degree R d.fst = 4,
       ∃ legal : LegalPair R d,
-        Geometry (reduced R d geometry four (nativeMinimum rotation minimum) legal) ∧
-        Fintype.card (reduced R d geometry four (nativeMinimum rotation minimum) legal).D + 12 =
+        Geometry (reduced R d geometry four (nativeMinimumThree rotation minimum) legal) ∧
+        Fintype.card (reduced R d geometry four (nativeMinimumThree rotation minimum) legal).D + 12 =
           Fintype.card G.Dart ∧
         ∀ C : (rotationPrimalGraph
-            (reduced R d geometry four (nativeMinimum rotation minimum) legal)).Coloring (Fin 4),
+            (reduced R d geometry four (nativeMinimumThree rotation minimum) legal)).Coloring (Fin 4),
           ∃ full : G.Coloring (Fin 4), ∀ v, v ≠ d.fst →
             full v = C (vertexLabel R d legal v) := by
   obtain ⟨v,near,low⟩ :=
@@ -59,16 +63,16 @@ theorem supplied (core : V)
   have nativeFour : EulerianSphere.degree R ((R).vertOf d) = 4 :=
     (EulerianSimpleColouring.degree G rotation v).trans four
   obtain ⟨x,same,xFour,legal⟩ := EulerianFourStarSupply.supplied_fold R d
-    geometry nativeFour (nativeMinimum rotation minimum)
+    geometry nativeFour (nativeMinimumThree rotation minimum)
   refine ⟨x,?_,xFour,legal,
-    sphere_reduced R x geometry xFour (nativeMinimum rotation minimum) legal,
-    reduced_dart_count R x geometry xFour (nativeMinimum rotation minimum) legal,?_⟩
+    sphere_reduced R x geometry xFour (nativeMinimumThree rotation minimum) legal,
+    reduced_dart_count R x geometry xFour (nativeMinimumThree rotation minimum) legal,?_⟩
   · change x.fst = v at same
     rw [same]
     exact near
   · intro C
     obtain ⟨D,agrees⟩ := FourFoldFourColouring.reconstruct R x geometry xFour
-      (nativeMinimum rotation minimum) legal C
+      (nativeMinimumThree rotation minimum) legal C
     let full : G.Coloring (Fin 4) := .mk D (by
       intro a b edge
       apply D.valid

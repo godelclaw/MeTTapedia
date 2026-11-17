@@ -124,7 +124,7 @@ theorem raw_prefix (a f : R.D) (i : Fin 8) :
   fin_cases i <;> rfl
 
 include geometry four in
-theorem raw_injective (minimum : ∀ v, 4 ≤ degree R v)
+theorem raw_injective (minimum : ∀ v, 3 ≤ degree R v)
     (b c : Bool) (a f : R.D)
     (zero : Connection R d b 0 2 a) (one : Connection R d c 1 3 f) :
     Function.Injective (fun i : Index b c => raw R d a f i.val) := by
@@ -146,18 +146,18 @@ theorem raw_injective (minimum : ∀ v, 4 ≤ degree R v)
     apply Subtype.ext
     exact Fin.ext (congrArg (fun k : Fin 8 => k.val) indices)
 
-def embedding (minimum : ∀ v, 4 ≤ degree R v) (b c : Bool) (a f : R.D)
+def embedding (minimum : ∀ v, 3 ≤ degree R v) (b c : Bool) (a f : R.D)
     (zero : Connection R d b 0 2 a) (one : Connection R d c 1 3 f) : Index b c ↪ R.D :=
   ⟨fun i => raw R d a f i.val,raw_injective R d geometry four minimum b c a f zero one⟩
 
-theorem embedding_edges (minimum : ∀ v, 4 ≤ degree R v) (b c : Bool) (a f : R.D)
+theorem embedding_edges (minimum : ∀ v, 3 ≤ degree R v) (b c : Bool) (a f : R.D)
     (zero : Connection R d b 0 2 a) (one : Connection R d c 1 3 f) (i : Index b c) :
     R.alpha (embedding R d geometry four minimum b c a f zero one i) =
       embedding R d geometry four minimum b c a f zero one (swapProduct (edgesIndex b c) i) := by
   change R.alpha (raw R d a f i.val) = raw R d a f (swapProduct (edgesIndex b c) i).val
   rw [raw_alpha,edgesIndex_flip]
 
-theorem embedding_rotation (minimum : ∀ v, 4 ≤ degree R v) (b c : Bool) (a f : R.D)
+theorem embedding_rotation (minimum : ∀ v, 3 ≤ degree R v) (b c : Bool) (a f : R.D)
     (zero : Connection R d b 0 2 a) (one : Connection R d c 1 3 f) :
     returnCode R.rho (embedding R d geometry four minimum b c a f zero one) = turnIndex b c := by
   let e := embedding R d geometry four minimum b c a f zero one
@@ -187,7 +187,7 @@ theorem embedding_rotation (minimum : ∀ v, 4 ≤ degree R v) (b c : Bool) (a f
       · exact Or.inl (Subtype.ext first)
       · exact Or.inr (Subtype.ext last)
 
-theorem embedded_planar (minimum : ∀ v, 4 ≤ degree R v) (b c : Bool) (a f : R.D)
+theorem embedded_planar (minimum : ∀ v, 3 ≤ degree R v) (b c : Bool) (a f : R.D)
     (zero : Connection R d b 0 2 a) (one : Connection R d c 1 3 f) :
     PlanarMapBoundaryRestriction.PlaneEdges R.rho
       (mapEdges (embedding R d geometry four minimum b c a f zero one) (edgesIndex b c)) :=

@@ -21,7 +21,7 @@ attribute [local instance] Classical.propDecidable
 
 variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
   (R : RotationSystem V E) (d : R.D) (geometry : Geometry R)
-  (four : degree R (R.vertOf d) = 4) (minimum : ∀ v, 4 ≤ degree R v)
+  (four : degree R (R.vertOf d) = 4) (minimum : ∀ v, 3 ≤ degree R v)
   (legal : LegalPair R d)
   (paired : Even (degree R (neighbour R d 0) + degree R (neighbour R d 2)))
   (away : ∀ v, v ≠ neighbour R d 0 → v ≠ neighbour R d 2 → Even (degree R v))

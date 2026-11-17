@@ -66,7 +66,7 @@ theorem four_colourable (rim : ∀ i j, c.SameCycle i j) (size : 4 ≤ Fintype.c
     (rotationPrimalGraph (system c root noFixed)).Colorable 4 :=
   ParityPairReduction.four_colourable _ (hubDart c root noFixed root)
     (BipyramidDarts.geometry c root noFixed rim) (degree_rim c root noFixed root)
-    (minimum c root noFixed size) (legal c root noFixed root)
+    (fun v => le_trans (by decide) (minimum c root noFixed size v)) (legal c root noFixed root)
     (paired c root noFixed root) (away c root noFixed root)
 
 /-- An unbounded family of explicit odd-degree indecomposable consumers. -/

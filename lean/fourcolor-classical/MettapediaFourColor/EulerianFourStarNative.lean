@@ -54,7 +54,7 @@ theorem odd_neighbour_not_identified (i : Fin 4) (odd : i = 1 ∨ i = 3) :
   · exact fun h => h.elim (neighbour_away R d 1) (fun h => h.elim c1 (fun e => c2 e.symm))
   · exact fun h => h.elim (neighbour_away R d 3) (fun h => h.elim (fun e => c0 e.symm) c3)
 
-variable (minimum : ∀ v, 4 ≤ degree R v)
+variable (minimum : ∀ v, 3 ≤ degree R v)
 include minimum
 
 theorem retained_hub_target (x : R.D) (retained : keep R d x)

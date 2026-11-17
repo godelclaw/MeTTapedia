@@ -33,7 +33,7 @@ theorem unused (a b c : Fin 4) : ∃ fresh : Fin 4, fresh ≠ a ∧ fresh ≠ b 
 
 variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
   (R : RotationSystem V E) (d : R.D) (geometry : Geometry R)
-  (four : degree R (R.vertOf d) = 4) (minimum : ∀ v, 4 ≤ degree R v)
+  (four : degree R (R.vertOf d) = 4) (minimum : ∀ v, 3 ≤ degree R v)
 
 theorem reconstruct (legal : LegalPair R d)
     (C : (rotationPrimalGraph (reduced R d geometry four minimum legal)).Coloring (Fin 4)) :

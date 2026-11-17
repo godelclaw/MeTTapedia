@@ -49,7 +49,7 @@ private theorem observation_sameCycle {A B : Type*} [Fintype A]
 
 variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
   (R : RotationSystem V E) (d : R.D) (geometry : Geometry R)
-  (four : degree R (R.vertOf d) = 4) (minimum : ∀ v, 4 ≤ degree R v)
+  (four : degree R (R.vertOf d) = 4) (minimum : ∀ v, 3 ≤ degree R v)
 
 theorem joined_native : joined R d geometry four minimum =
     R.rho * swap (spoke R d 0) (reverse R d 0) * swap (spoke R d 2) (reverse R d 2) := by

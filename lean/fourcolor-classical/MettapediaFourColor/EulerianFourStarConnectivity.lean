@@ -48,7 +48,7 @@ theorem folded_vertex_count : Fintype.card (FoldVertex R d) + 2 = Fintype.card V
   exact total
 
 variable (geometry : Geometry R) (four : degree R (R.vertOf d) = 4)
-  (minimum : ∀ v, 4 ≤ degree R v)
+  (minimum : ∀ v, 3 ≤ degree R v)
 
 include geometry four minimum
 

@@ -56,7 +56,7 @@ theorem equal_labels {u v : V} (same : label R d u = label R d v) :
     · exact Or.inl (by simpa only [label,ite_eq_right hu,ite_eq_right hv] using same)
 
 variable (geometry : Geometry R) (four : degree R (R.vertOf d) = 4)
-  (minimum : ∀ v, 4 ≤ degree R v)
+  (minimum : ∀ v, 3 ≤ degree R v)
 
 include geometry four
 

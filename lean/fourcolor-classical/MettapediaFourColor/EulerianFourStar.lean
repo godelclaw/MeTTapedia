@@ -5,8 +5,9 @@ import MettapediaFourColor.EulerianDartGeometry
 
 The four spokes and their rim edges are read from the rotation itself.
 A legal fold identifies two opposite, distinct, nonadjacent neighbours.
-The remaining opposite neighbours may coincide. The minimum-degree guard
-keeps the four rim edges distinct even in an embedded multigraph.
+The remaining opposite neighbours may coincide. Minimum degree three
+keeps the four rim edges distinct even in an embedded multigraph. Other
+three-valent vertices need not be deleted before this operation.
 -/
 
 namespace FourColor.EulerianFourStar
@@ -96,7 +97,7 @@ theorem consecutive_distinct (i : Fin 4) : neighbour R d i ≠ neighbour R d (i-
   simpa only [R.vert_rho,back_source R d geometry four,neighbour] using h
 
 omit four in
-theorem no_two_return (minimum : ∀ v, 4 ≤ degree R v) (x : R.D) :
+theorem no_two_return (minimum : ∀ v, 3 ≤ degree R v) (x : R.D) :
     R.rho (R.rho x) ≠ x := by
   intro returned
   have cyc := vertex_cycle R geometry (R.vertOf x)
@@ -149,7 +150,7 @@ theorem reverse_ne_back (i j : Fin 4) : reverse R d i ≠ back R d j := by
   rw [R.alpha_involutive,R.alpha_involutive] at eq
   exact spoke_ne_rim R d geometry four i j eq
 
-theorem rim_ne_back (minimum : ∀ v, 4 ≤ degree R v) (i j : Fin 4) :
+theorem rim_ne_back (minimum : ∀ v, 3 ≤ degree R v) (i j : Fin 4) :
     rim R d i ≠ back R d j := by
   have local_case (i : Fin 4) : rim R d i ≠ back R d (i+1) := by
     intro same
@@ -183,7 +184,7 @@ coincide. The guard is a degree bound, not a simplicity assumption. -/
 def chart (j : Fin 4 × Fin 4) : R.D :=
   (![spoke R d,reverse R d,rim R d,back R d] j.1) j.2
 
-theorem chart_injective (minimum : ∀ v, 4 ≤ degree R v) :
+theorem chart_injective (minimum : ∀ v, 3 ≤ degree R v) :
     Function.Injective (chart R d) := by
   rintro ⟨a,i⟩ ⟨b,j⟩ same
   have ss := spoke_injective R d geometry four

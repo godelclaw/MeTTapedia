@@ -33,7 +33,7 @@ theorem single_core (legal : LegalPair R d) :
     exact ((label_eq_first_iff R d u).mpr hu).trans (label_first R d).symm
 
 variable (geometry : Geometry R) (four : EulerianSphere.degree R ((R).vertOf d) = 4)
-  (minimum : ∀ v, 4 ≤ EulerianSphere.degree R v)
+  (minimum : ∀ v, 3 ≤ EulerianSphere.degree R v)
 
 theorem primal_map (legal : LegalPair R d) :
     rotationPrimalGraph (reduced R d geometry four minimum legal) =

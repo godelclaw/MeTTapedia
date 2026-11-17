@@ -10,6 +10,8 @@ four-fold or a degree-two deletion. Remote degrees stay at least five and
 their degree-five budget remains at most twelve. Both operations preserve
 the actual sphere, lose original darts and reconstruct every complete
 smaller colouring. No at-most-five-remote-defect hypothesis is used.
+The four-fold permits degree-three vertices elsewhere in the source;
+its geometric guard excludes degree two, rather than degree three.
 -/
 namespace FourColor.NativeCoreUpperReduction
 
@@ -28,7 +30,7 @@ variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 section Four
 open EulerianFourStar
 variable (four : EulerianSphere.degree R ((R).vertOf d) = 4)
-  (minimum : ∀ v, 4 ≤ EulerianSphere.degree R v) (legal : LegalPair R d)
+  (minimum : ∀ v, 3 ≤ EulerianSphere.degree R v) (legal : LegalPair R d)
 local notation "S" => reduced R d geometry four minimum legal
 local notation "q" => vertexLabel R d legal
 local notation "c" => neighbour R d 0

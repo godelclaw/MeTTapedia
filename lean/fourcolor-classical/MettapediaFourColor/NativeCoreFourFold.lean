@@ -22,7 +22,7 @@ set_option backward.isDefEq.respectTransparency false
 variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
   (R : RotationSystem V E) (d : R.D) (geometry : Geometry R)
   (four : EulerianSphere.degree R ((R).vertOf d) = 4)
-  (minimum : ∀ v, 4 ≤ EulerianSphere.degree R v) (legal : LegalPair R d)
+  (minimum : ∀ v, 3 ≤ EulerianSphere.degree R v) (legal : LegalPair R d)
 
 local notation "S" => reduced R d geometry four minimum legal
 local notation "q" => vertexLabel R d legal

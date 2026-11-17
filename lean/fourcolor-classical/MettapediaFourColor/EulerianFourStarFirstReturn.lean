@@ -53,7 +53,7 @@ private theorem Returns.prepend {A : Type*} (p : Perm A) (hit : A → Prop) (x y
 
 variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
   (R : RotationSystem V E) (d : R.D) (geometry : Geometry R)
-  (four : degree R (R.vertOf d) = 4) (minimum : ∀ v, 4 ≤ degree R v)
+  (four : degree R (R.vertOf d) = 4) (minimum : ∀ v, 3 ≤ degree R v)
 
 def joined : Perm R.D :=
   R.rho * joinFlip.viaEmbedding (chartEmbedding R d geometry four minimum)

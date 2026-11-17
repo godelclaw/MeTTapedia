@@ -84,7 +84,7 @@ theorem fibre_even (legal : LegalPair R d)
         (fun h => identified (Or.inr (Or.inr h)))
 
 theorem even_reduced (geometry : Geometry R) (four : degree R (R.vertOf d) = 4)
-    (minimum : ∀ v, 4 ≤ degree R v) (legal : LegalPair R d)
+    (minimum : ∀ v, 3 ≤ degree R v) (legal : LegalPair R d)
     (paired : Even (degree R (neighbour R d 0) + degree R (neighbour R d 2)))
     (away : ∀ v, v ≠ neighbour R d 0 → v ≠ neighbour R d 2 → Even (degree R v)) :
     EvenDegrees (reduced R d geometry four minimum legal) := by
