@@ -1,0 +1,94 @@
+{
+  "status": "Lean_proved_geometric_independent_ear_batch_and_tight_degree_profile",
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "uniform_supplier": "FourColor.NativeEarBatch.supplied",
+  "tight_consumer": "FourColor.NativeTightEarBatch.reduction",
+  "source_domain": "An arbitrary finite native spherical triangulation and an independent finite set of actual degree-three vertices. Tight specialization additionally uses the marked-core upper-six degree profile, remote minimum five, isolated ears, no adjacent-through-six ear pair, O=m+6 and no shared connector.",
+  "proved": [
+    "Geometry constructs the joint native deletion for every finite independent set of degree-three vertices, with no bound on the selected cardinality.",
+    "The output is a spherical triangular map; surviving vertices and actual darts inject into the original labels, preserving actual edge reversal and every induced retained adjacency.",
+    "For every surviving vertex, new native degree plus its number of removed neighbours equals its original native degree.",
+    "New actual dart count plus six times the selected cardinality equals the original actual dart count.",
+    "Every complete smaller four-colouring reconstructs a complete source colouring with the same values at all retained vertices.",
+    "Every noncore neighbour of an ear is one of its two actual cyclic connectors. No shared connector implies at most one incident removed ear per noncore vertex.",
+    "A nonempty tight packing supplies an actual strict smaller sphere with even core degree 2m, all core neighbours degree five, all other vertices degree five or six, and an injective actual core interface.",
+    "The output odd noncore count is exactly 2m+6. It has no low core neighbour, so the deletion by itself does not return the existing low-fringe induction domain."
+  ],
+  "not_proved": [
+    "Complete induced wheel-patch geometry, a supplied matched-wheel quotient and resource transport for every tight packing.",
+    "Continuation through every remaining sparse native state.",
+    "Independent terminal treatment for original sources of at most seventy-two vertices.",
+    "Universal degree-five/six or higher-degree coverage, additional certificate removals or a full Goertzel proof."
+  ],
+  "audit": {
+    "roots": 17,
+    "reachable_declarations": 9909,
+    "standard_axioms_only": true,
+    "forbidden_dependencies_excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "discharging",
+      "minimal-counterexample assumptions"
+    ],
+    "smaller_colouring_is_an_input_to_reconstruction_not_assumed_to_exist": true
+  },
+  "validation": {
+    "fresh_leaf_modules": 5,
+    "fresh_frontend_seconds": 23.213,
+    "source_and_object_hashes_verified": true,
+    "fresh_warnings": 0,
+    "native_code_generation": false,
+    "complete_lane_gate": "passed",
+    "lane_jobs": 11747,
+    "lane_exit": 0,
+    "lane_contains_cached_jobs": true
+  },
+  "modules": [
+    {
+      "module": "MettapediaFourColor.NativeEarBatchForm",
+      "source_sha256": "6122305de5b4fae95d880fcb693aa326e013be7f7e442add7e62a57064352872",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.056,
+      "olean_bytes": 960880,
+      "olean_sha256": "fb5ead9c83ea6a3cc51d117b8da981d5d7b1acb182ed0183bada7bbae78bae7a"
+    },
+    {
+      "module": "MettapediaFourColor.NativeEarBatchSupply",
+      "source_sha256": "9bcb4c7799fc7ea875221c53c076e40924c202d4a477395e38c518ecf63324bf",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.297,
+      "olean_bytes": 166168,
+      "olean_sha256": "6dc9e01d2427d89de2f2c94890613f1916c9da3648282af5ceeaab24780644c9"
+    },
+    {
+      "module": "MettapediaFourColor.NativeEarConnectorReading",
+      "source_sha256": "ec61e11a5f14334d60ae5fb9f9fc05a42d2940a3be4943d10ae0ec017ff00de1",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.858,
+      "olean_bytes": 202720,
+      "olean_sha256": "832ccf215ab95743cdd21467ad4799375c293f85cc3b287abb266d9c93995ac8"
+    },
+    {
+      "module": "MettapediaFourColor.NativeTightEarBatch",
+      "source_sha256": "b0099b14781186a8702fe9b92814c1ebe4f912f1f771aef44e513fb77c62714c",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.92,
+      "olean_bytes": 442360,
+      "olean_sha256": "36388b044b2e421a1b313df6e220ff58cba9e8a6a5eba71cd3946c795d59fc1e"
+    },
+    {
+      "module": "MettapediaFourColor.NativeEarBatchAudit",
+      "source_sha256": "50b9f8262f061f8931aa56b6b31ec71a9ec0fc4f1cf7730066ecbe7c71b3f947",
+      "exit_code": 0,
+      "frontend_wall_seconds": 7.082,
+      "olean_bytes": 2600,
+      "olean_sha256": "e799f310bcb11db53d607f6667cd0e35213d8457653cc02c6bbf4aec48474852"
+    }
+  ]
+}
