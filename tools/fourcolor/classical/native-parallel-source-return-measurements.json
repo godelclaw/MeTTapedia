@@ -1,0 +1,218 @@
+{
+  "status": "Lean_proved_literal_parallel_caps_and_actual_source_return_frontier",
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "parallel_cap_law": {
+    "consumer": "FourColor.NativeParallelFiveSixContinuation.supplied",
+    "source_domain": "Native spherical triangular map with every native degree five or six and a literal pair of distinct parallel edges.",
+    "actual_face_side_retention": true,
+    "proper_two_vertex_clique_seam": true,
+    "normalized_cap_triangles_supplied": true,
+    "source_triangle_counts_equal_normalized_degrees": true,
+    "complementary_counts_sum_to_source_degree": true,
+    "opposite_cap_minimum_degree": 2,
+    "normalized_seam_degree_at_most": 4,
+    "off_seam_degrees_unchanged": true,
+    "odd_budget_at_most": 12,
+    "strict_actual_dart_descent": true,
+    "joint_complete_colouring_reconstruction": true,
+    "explicit_strict_native_induction_required": true
+  },
+  "single_ear_return": {
+    "supplier": "FourColor.NativeSingleEarSourceReturn.supplied",
+    "domain": "Native spherical triangular map with one isolated noncore degree-three ear, other noncore degrees five/six, remote minimum five, and marked core degree six or seven.",
+    "ear_deletion_dart_loss": 6,
+    "alternative": [
+      "A complete colouring reconstructed through actual parallel caps under strict native induction",
+      "A genuinely smaller simple five/six spherical source with faithful dart equivalence and complete retained-colour reconstruction"
+    ],
+    "source_colourability_assumed": false
+  },
+  "frontier": {
+    "native_consumer": "FourColor.NativeSourceReturnFrontier.supplied",
+    "original_source_consumer": "FourColor.OriginalSourceReturnFrontier.supplied",
+    "necessary_residual_conditions": {
+      "ear_count_range": [
+        1,
+        6
+      ],
+      "odd_noncore_count": 12,
+      "core_degree": "2 * ear count + 6"
+    },
+    "additional_geometric_conditions_retained": true,
+    "native_strict_induction_explicit": true,
+    "original_source_strict_induction_explicit": true,
+    "original_source_alternative": [
+      "At most 72 vertices",
+      "Colourable",
+      "Actual strictly smaller native saturated frontier with complete reconstruction"
+    ],
+    "terminal_colourings_claimed": false
+  },
+  "audit": {
+    "roots": 21,
+    "reachable_declarations": 28543,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "discharging",
+      "minimal-counterexample assumptions",
+      "bulk colouring data"
+    ],
+    "actual_cut_normalization_incidence_entry_and_reconstruction_dependencies_required": true
+  },
+  "validation": {
+    "fresh_modules": 12,
+    "frontend_wall_seconds": 62.328,
+    "warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.NativeFaceSideTwo",
+        "source_sha256": "e2702b729c5ef9c3e3ef9d5695e0583428e7ce409b83ab16972da762434506bc",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.35,
+        "olean_bytes": 60096,
+        "olean_sha256": "2f23ab7271870876967cf94c20ec16cca1d6979b5020ff0eab11b431e0e4a37e"
+      },
+      {
+        "module": "MettapediaFourColor.NativeParallelCutSides",
+        "source_sha256": "8248490b8bc1d0f0e4711a736b9f09e27e9d65dd2048ae7aac83adc1119bd810",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.632,
+        "olean_bytes": 194296,
+        "olean_sha256": "c25f31810a11611d436b792b74e9391da0fc2cd318c27c6820477d48ced913ad"
+      },
+      {
+        "module": "MettapediaFourColor.NativeLargeFacialNormalization",
+        "source_sha256": "2c7e70b839b93d7a2775318029bcc1aa2f255b8cfad65b8243151c91ca5ac4f1",
+        "exit_code": 0,
+        "frontend_wall_seconds": 2.326,
+        "olean_bytes": 737896,
+        "olean_sha256": "0e8d0af8677bf572699c5cf6ef5f2033131b0b811967a3b9978adb9a06edb734"
+      },
+      {
+        "module": "MettapediaFourColor.NativeParallelCapGeometry",
+        "source_sha256": "50d7c89d1b2edaa66f35daa981aa2d819f360aa9febb05fa4cac8c5d276fc524",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.921,
+        "olean_bytes": 504960,
+        "olean_sha256": "f6f4f5c7562672251584505fb4cdcc0d9f0e0011dd575528be0239254e6037f1"
+      },
+      {
+        "module": "MettapediaFourColor.NativeParallelCapTriangles",
+        "source_sha256": "b14d6c3c0dc2d16f99a6ed3db19b9a1910cd931845a6d3d984bfd68dc2762982",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.815,
+        "olean_bytes": 641912,
+        "olean_sha256": "394a1a8e198322aec5c4c8239be689191ba756e63d40d40bd98e7bf6d2290bd9"
+      },
+      {
+        "module": "MettapediaFourColor.NativeUpperSixOddBudget",
+        "source_sha256": "b8515ff660dc57093d6d6520be4b8880a7c382559dfb97a4b42639dacdb1cda1",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.422,
+        "olean_bytes": 84000,
+        "olean_sha256": "f31b70c06da59fe7e96598e7591298a3bb9527031d82038bc7510a99a0755956"
+      },
+      {
+        "module": "MettapediaFourColor.NativeParallelCapFrame",
+        "source_sha256": "d5cebd5216ccd09e4d77cf618d5f2de054f69f0129600995bcfe389ba5e5bd91",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.028,
+        "olean_bytes": 767720,
+        "olean_sha256": "3c70df68cfca146974d19df6d5a62b9309146983c8e1cd92f9052139464e0066"
+      },
+      {
+        "module": "MettapediaFourColor.NativeParallelFiveSixContinuation",
+        "source_sha256": "115ec6f58fb640951b10d947190597e1e772d78d4e97fa7733ec3b7d21527738",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.986,
+        "olean_bytes": 282760,
+        "olean_sha256": "c922c79f3eb834bc620e2652f42bca659f52dee37629e26438863cb3bfe3c9d9"
+      },
+      {
+        "module": "MettapediaFourColor.NativeSingleEarSourceReturn",
+        "source_sha256": "0ba70b6967895f7c15dee83ea89ac6f27225dbbe415d01221790bb299efd443d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.382,
+        "olean_bytes": 398632,
+        "olean_sha256": "c58c84949f27fadd096db7511199fce147f206780b88dd28358bbb8b58eebff5"
+      },
+      {
+        "module": "MettapediaFourColor.NativeSourceReturnFrontier",
+        "source_sha256": "97b09424855580abf5bb7cd26a54880dd7cba4869e804b4787929f25db6150de",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.844,
+        "olean_bytes": 338200,
+        "olean_sha256": "3074a1b254b610ff66308fa7f911aac8baf135a28e1871482eb8d53e238e2443"
+      },
+      {
+        "module": "MettapediaFourColor.OriginalSourceReturnFrontier",
+        "source_sha256": "9f04311cf84f04de937f63a911c4cd8c99f34157c0083dd6591c9be0d6fe8adc",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.309,
+        "olean_bytes": 655360,
+        "olean_sha256": "2d6649f33d30489fd1f126a46ca8c7cec2a42c4b70ca26e370d9f975293c710b"
+      },
+      {
+        "module": "MettapediaFourColor.NativeParallelSourceReturnAudit",
+        "source_sha256": "2f4e92987d63b8a0a38a75c7da3f78be76955002217380b306148b2a9587c553",
+        "exit_code": 0,
+        "frontend_wall_seconds": 14.313,
+        "olean_bytes": 2608,
+        "olean_sha256": "ad4f9f23b053b3a36a803913b68ad36112bc9248eef4cbbcd13a47e2d9a40a46"
+      }
+    ],
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "exit_code": 0,
+      "jobs": 11747,
+      "includes_cached_jobs": true,
+      "cached_existing_warnings_present": true,
+      "new_leaf_modules_checked_separately": true
+    }
+  },
+  "physical_control": {
+    "status": "Independent exact program check; not a Lean fixture",
+    "source_vertices": 24,
+    "source_core_degree": 12,
+    "source_darts": 132,
+    "cap_vertices": [
+      13,
+      13
+    ],
+    "raw_cap_darts": [
+      68,
+      68
+    ],
+    "normalized_cap_darts": [
+      66,
+      66
+    ],
+    "normalized_seam_degrees": [
+      6,
+      3
+    ],
+    "scope": "Tests literal face-side retention and digon normalization. Its twelve-valent core lies outside the all-five/six source premise."
+  },
+  "open": [
+    "Saturated continuation",
+    "Full recursive invariant closure",
+    "Discharge of both strict induction hypotheses",
+    "Independent original small-source bases",
+    "Higher-degree geometric coverage"
+  ],
+  "new_colouring_tables": 0,
+  "full_five_six_source_theorem_complete": false,
+  "full_goertzel_proof_complete": false
+}
