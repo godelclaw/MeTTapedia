@@ -1,0 +1,127 @@
+{
+  "status": "lean_proved_native_three_star_and_supplied_paid_branch",
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "domain": {
+    "three_star": "Actual connected spherical triangular rotation with a native degree-three vertex; parallel edges retain their identity.",
+    "paid_reduction": "One actual three-star neighbour is the distinguished core and another noncore neighbour has odd native degree; upper six off core, remote minimum five, and inherited remote-five count at most twelve.",
+    "supplier": "Global native minimum three, upper six off core, remote minimum five, no noncore degree four, at most five TOTAL odd noncore vertices."
+  },
+  "claims": [
+    "Literal first-return deletion retains precisely original edges avoiding the three-valent hub; incident triangles become the actual rim triangle.",
+    "The result is a connected spherical triangular rotation with one fewer vertex and exactly six fewer darts.",
+    "Every complete smaller four-colouring reconstructs a complete source colouring, retaining all surviving vertex colours.",
+    "Each actual hub neighbour loses exactly one native incidence; all other vertex degrees stay unchanged.",
+    "If another noncore neighbour is odd, total odd noncore count drops by at least one and a new core-adjacent vertex of degree at most four is supplied.",
+    "Actual core-dart packing and Euler supply this paid branch under the five-total-odd domain."
+  ],
+  "scope_limits": [
+    "At most five TOTAL odd noncore vertices is stronger than the proved original source entry with at most twelve REMOTE degree-five vertices.",
+    "Unrestricted three-valent deletion does not necessarily supply another low fringe or preserve a total-odd bound.",
+    "Joint two-ear supply, blocked core folds and parallel-edge splits are not proved here.",
+    "Universal continuation, all original small-source terminals and higher-degree coverage remain open.",
+    "No classical coverage entry, independent certificate or rule is removed."
+  ],
+  "audit": {
+    "roots": 29,
+    "reachable_declarations": 8661,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "counterexample minimality",
+      "bulk repair data",
+      "remote-five threshold suppliers"
+    ]
+  },
+  "fresh_validation": {
+    "modules": [
+      {
+        "module": "MettapediaFourColor.NativeThreeStar",
+        "source_sha256": "cceeff70f2126e7bba3a8d0e96d53c89e1e6f89e4e1635aed73f48872a790327",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.403,
+        "olean_bytes": 594056,
+        "olean_sha256": "034b8038d2ec0f0470e4d29d02f7d22a5fbc7968c12b8d2c0ca639c7d706749d"
+      },
+      {
+        "module": "MettapediaFourColor.NativeThreeStarFaces",
+        "source_sha256": "723d85e6e1fa2e4434d1c74b765556a251d3fa218621ab844c68572914fd3582",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.404,
+        "olean_bytes": 511616,
+        "olean_sha256": "08fea9f2dde5569f835cf73145b1f45bd19f61b6c9b58387651bff8dfcb1cd77"
+      },
+      {
+        "module": "MettapediaFourColor.NativeThreeStarGeometry",
+        "source_sha256": "5b240e8af13ab953a619d5a8fe95065749ffa6c9b36daa8adb439564d3b73df3",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.639,
+        "olean_bytes": 627392,
+        "olean_sha256": "e5ed8ebb975038bd70ac59b5e115df0b1c9709d2b4ac1e66da999e862d87127f"
+      },
+      {
+        "module": "MettapediaFourColor.NativeThreeStarColouring",
+        "source_sha256": "c5641de8922a2f5db44d83262340e5d89818a141c1c88bc2fd8d829061edde09",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.319,
+        "olean_bytes": 350872,
+        "olean_sha256": "7be3feeaacf3f19a3a022ae313ecb237fe79feb0fbf56b285d29e29021800675"
+      },
+      {
+        "module": "MettapediaFourColor.NativeThreeStarDegrees",
+        "source_sha256": "4cd06b9aa3c4b6642b3b89a4880b58d590e4b34b5e510410a508eb671fd0f28f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.291,
+        "olean_bytes": 310312,
+        "olean_sha256": "aeb2cf4ecd471e3f8b93e1a9fd025d6afd01209843c21fab70ad272b8718e3c1"
+      },
+      {
+        "module": "MettapediaFourColor.NativeCoreThreeStar",
+        "source_sha256": "940a1c5fa83e620f9fcc948fc3fc499d4b408ec9e49b4105da7c0de2a3bf363a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.82,
+        "olean_bytes": 446640,
+        "olean_sha256": "ec80931afacd0314871d9aaa07a08538cb64cf42c06f8ceab8335c05e2241dcf"
+      },
+      {
+        "module": "MettapediaFourColor.NativePaidThreeReduction",
+        "source_sha256": "1f54313aa5bd93491df46defba1cdd707112f5d426ecd3c00d7de2151867ea32",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.906,
+        "olean_bytes": 671536,
+        "olean_sha256": "687100ce0d7cc294cafb8fae564f49c925501c28de03d9749ee920294dd76212"
+      },
+      {
+        "module": "MettapediaFourColor.NativePaidThreeSupply",
+        "source_sha256": "8fd93ad9cb0f3c5fbb8af5f6f43395ab0a4e22b32c28ee2ac0102b5cba71960e",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.62,
+        "olean_bytes": 569232,
+        "olean_sha256": "759193d8b91b2e78f10a42f0b411c4243b5f17331cc7591558895a0de42b60a4"
+      },
+      {
+        "module": "MettapediaFourColor.NativePaidThreeAudit",
+        "source_sha256": "b8692d207046f4918fd29417dc4dedaf3ec9c536f2a2e8e31142db75d3142579",
+        "exit_code": 0,
+        "frontend_wall_seconds": 8.814,
+        "olean_bytes": 2600,
+        "olean_sha256": "d47cb9be94e76c8131a816da1f134d7882c0f643d98d50f547cc4b5ff7ad915c"
+      }
+    ],
+    "frontend_seconds": 37.216,
+    "source_and_object_hashes_verified": true,
+    "warnings": 0
+  },
+  "lane_gate": {
+    "command": "lanebuild lean/mettapedia 4 FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "jobs": 11747,
+    "exit_code": 0,
+    "contains_cached_jobs": true
+  }
+}
