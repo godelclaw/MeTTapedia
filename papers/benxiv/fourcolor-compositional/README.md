@@ -5,6 +5,21 @@ proof for original simple spherical triangulations of degrees five and six.
 The complete classical theorem remains separate, at **633 coverage entries /
 473 original certificates / 32 rules**.
 
+The [native five-cut theorem](../../../lean/fourcolor-classical/MettapediaFourColor/NativeFivePortSourceColouring.lean)
+is already a closed source-colouring result: an actual cyclic five-edge cut
+with at least six dual vertices on both shores supplies a finite ten-cycle
+peeling induction. Terminal caps support at least five of ten boundary word
+types; nonterminal layers support at least eight. Whole shore fields agree
+on the same five physical cut edges and reconstruct the original colouring.
+No smaller-map colouring hypothesis or classical certificate is used.
+
+The [native band reduction](../../../lean/fourcolor-classical/MettapediaFourColor/NativeBandSourceFold.lean)
+starts from an actual injective facial chart. It derives both disk caps,
+constructs a smaller sphere and reconstructs every smaller colouring while
+fixing cap colours. Removing `p` row pairs of width `w` removes exactly
+`12*p*w` original darts. Universal chart supply and recursive target-domain
+closure remain separate obligations.
+
 The [source entry](../../../lean/fourcolor-classical/MettapediaFourColor/OriginalWheelSimpleEntry.lean)
 is supplied by actual geometry above 72 vertices. It gives a smaller native
 sphere with one marked core, a low neighbour and a twelve-odd budget. Native

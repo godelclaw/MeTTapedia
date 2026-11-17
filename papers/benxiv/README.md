@@ -5,7 +5,10 @@ Navier–Stokes entry updated: 2026-10-14. The P-versus-NP entry retains its ear
 
 The [Four Colour overview](goertzel_4cp.pdf) develops catalogue-independent
 operations, shared complete colouring witnesses and geometric supply.
-Original five/six spheres now supply a smaller native entry; actual cuts,
+An actual nontrivial cyclic five-cut now supplies a complete original-source
+colouring by native shore induction; actual annular charts supply strict
+shortening with fixed cap colours. Other original five/six spheres supply
+a smaller native entry; actual cuts,
 folds, joint ears and a supplied degree-eight wheel close several branches.
 Parallel caps and a single-ear return connect the native and original
 source classes. Saturated continuation, recursive invariant closure and
