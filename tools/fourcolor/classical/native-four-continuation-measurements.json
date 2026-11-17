@@ -1,0 +1,331 @@
+{
+  "status": "Lean_proved_geometrically_supplied_noncore_four_continuation",
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "consumer": "FourColor.NativeFourContinuation.supplied",
+  "triangle_consumer": "FourColor.NativeTriangleContinuation.colourable_of_smaller",
+  "source_domain": "Finite native spherical triangular rotation with minimum degree three, marked core, degree at most six off the core, minimum degree five remote from it, at most twelve odd noncore vertices, and an actual noncore degree-four vertex. Parallel edges remain distinct. The strict smaller-map induction hypothesis is explicit.",
+  "proved": [
+    "A literal three-edge cycle supplies an exact binary face cut from spherical cycle-space spanning.",
+    "Each actual face-side carrier retains original edge identities and cyclic first-return rotations; its complement has exactly three darts forming a triangular cap.",
+    "The cap graph is exactly the induced shore graph. Chosen cut edges supply any omitted parallel seam adjacency.",
+    "Both caps are connected spherical triangular maps with degree-three hubs and strictly fewer actual darts.",
+    "Off-seam native degrees are unchanged. The upper-six and remote-five degree frame transports.",
+    "Injective original labels map the two off-seam odd sets to disjoint subsets of the original odd resource.",
+    "Both cap orientations are supplied. The existing adaptive retain/delete law and native cleanup return the same induction domain.",
+    "Complete child colouring fields reconstruct through one palette on the whole shared triangle.",
+    "Repeated-core splits, blocked distinct-core triangle splits and legal core folds cover every noncore degree-four occurrence without a degree-sum guard."
+  ],
+  "not_proved": [
+    "Universal continuation through exhausted low-core states with no noncore degree-four vertex.",
+    "Original sources of at most seventy-two vertices as independent terminal cases.",
+    "Universal degree-five/six coverage or coverage with higher-degree vertices.",
+    "Additional certificate removals from the completed assembly."
+  ],
+  "audit": {
+    "roots": 30,
+    "reachable_declarations": 21627,
+    "standard_axioms_only": true,
+    "forbidden_dependencies_excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "discharging",
+      "minimal-counterexample assumptions"
+    ],
+    "explicit_smaller_induction_hypothesis": true
+  },
+  "validation": {
+    "fresh_leaf_modules": 13,
+    "fresh_frontend_seconds": 60.798,
+    "source_and_object_hashes_verified": true,
+    "fresh_warnings": 0,
+    "native_code_generation": false,
+    "complete_lane_gate": "passed",
+    "lane_jobs": 11747,
+    "lane_exit": 0,
+    "lane_contains_cached_jobs": true
+  },
+  "program_controls": {
+    "verifier": "tools/fourcolor/classical/check_native_face_side_caps.py",
+    "verifier_sha256": "9c6d9075c754b7613a0ebf638da4bd8f21125085c831b190d951a0add5999a7c",
+    "source_builders": [
+      {
+        "file": "check_native_adaptive_triangle.py",
+        "sha256": "f0ea88b4e65d90497e6299b41b196a0a7a64727bc83318aeda24ddee83660b50"
+      },
+      {
+        "file": "check_native_triangle_odd_budget.py",
+        "sha256": "4e20c2a766f4a7dea1cdc45bc6895b28fd05f02bc860ef7e63c3c50e27c594cd"
+      }
+    ],
+    "deterministic_across_two_hash_seeds": true,
+    "cases": [
+      {
+        "name": "fixed_deletion_25",
+        "parent": {
+          "vertices": 25,
+          "darts": 138,
+          "faces": 46,
+          "face_sizes": {
+            "3": 46
+          },
+          "core_degree": 22,
+          "odd_noncore": 12,
+          "remote_fives": 0,
+          "low_fringe": [
+            9,
+            11,
+            16,
+            17,
+            103,
+            104,
+            105,
+            106
+          ]
+        },
+        "cuts": [
+          {
+            "hub": 16,
+            "opposite": 15,
+            "other_degree_sum": 8,
+            "caps": [
+              {
+                "vertices": 24,
+                "darts": 132,
+                "raw_odd": 11,
+                "seam_index": 2,
+                "interior_odd": 10,
+                "choice": "retain",
+                "selected_odd": 11
+              },
+              {
+                "vertices": 4,
+                "darts": 12,
+                "raw_odd": 3,
+                "seam_index": 1,
+                "interior_odd": 1,
+                "choice": "delete",
+                "selected_odd": 0
+              }
+            ]
+          },
+          {
+            "hub": 9,
+            "opposite": 8,
+            "other_degree_sum": 12,
+            "caps": [
+              {
+                "vertices": 18,
+                "darts": 96,
+                "raw_odd": 12,
+                "seam_index": 1,
+                "interior_odd": 11,
+                "choice": "retain",
+                "selected_odd": 12
+              },
+              {
+                "vertices": 10,
+                "darts": 48,
+                "raw_odd": 2,
+                "seam_index": 2,
+                "interior_odd": 1,
+                "choice": "retain",
+                "selected_odd": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "over_guard_27",
+        "parent": {
+          "vertices": 27,
+          "darts": 150,
+          "faces": 50,
+          "face_sizes": {
+            "3": 50
+          },
+          "core_degree": 26,
+          "odd_noncore": 12,
+          "remote_fives": 0,
+          "low_fringe": [
+            9,
+            11,
+            16,
+            17,
+            202,
+            203,
+            204,
+            205,
+            206,
+            500
+          ]
+        },
+        "cuts": [
+          {
+            "hub": 16,
+            "opposite": 15,
+            "other_degree_sum": 8,
+            "caps": [
+              {
+                "vertices": 26,
+                "darts": 144,
+                "raw_odd": 11,
+                "seam_index": 2,
+                "interior_odd": 10,
+                "choice": "retain",
+                "selected_odd": 11
+              },
+              {
+                "vertices": 4,
+                "darts": 12,
+                "raw_odd": 3,
+                "seam_index": 1,
+                "interior_odd": 1,
+                "choice": "delete",
+                "selected_odd": 0
+              }
+            ]
+          },
+          {
+            "hub": 9,
+            "opposite": 8,
+            "other_degree_sum": 11,
+            "caps": [
+              {
+                "vertices": 19,
+                "darts": 102,
+                "raw_odd": 13,
+                "seam_index": 1,
+                "interior_odd": 11,
+                "choice": "delete",
+                "selected_odd": 12
+              },
+              {
+                "vertices": 11,
+                "darts": 54,
+                "raw_odd": 3,
+                "seam_index": 2,
+                "interior_odd": 1,
+                "choice": "delete",
+                "selected_odd": 0
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "scope": "All blocked-triangle chord choices in two fixed native maps. Literal rotation, reversal, first returns, facial triangles, connectedness, cyclic vertex fibres, Euler identity, full graph observation and joint odd count checked. No original-source reachability is inferred."
+  },
+  "modules": [
+    {
+      "module": "MettapediaFourColor.CliqueShoreColouring",
+      "source_sha256": "bfdfaec5d7184129c4d967fb862417bc491a5565805defcb0d9f56374cf3a517",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.126,
+      "olean_bytes": 125896,
+      "olean_sha256": "0d7b3101e5abaabdc939189a41b5341e6cbf34db1c2aff679e2543fed006068b"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFaceSideRotation",
+      "source_sha256": "f9659355e387a098f59e7345df1c91cccc29c7d65b3c8501fb1f951af53213c7",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.704,
+      "olean_bytes": 279440,
+      "olean_sha256": "999f31e941433013ee6070a1f2caca073781f8382f2a4e9aedbf492351ecc2ef"
+    },
+    {
+      "module": "MettapediaFourColor.NativeCycleFaceCut",
+      "source_sha256": "f714d06f8900a154d7a7b5f776d5164c44d10c469429a2f082f36e62557c0512",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.416,
+      "olean_bytes": 226552,
+      "olean_sha256": "3f5a11d3da29b45def997d01849392315aa56cd3ac8baf4f1b9e65942603a257"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFaceSidePlanarity",
+      "source_sha256": "e2b480baa35c99b29933b75180a90d7cd0f9c9593c02395c99c396c836d11bb5",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.272,
+      "olean_bytes": 142608,
+      "olean_sha256": "1acc4313432accdc1590723fba478075f00231995c23f6fea5c3c1e2401bac8d"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFaceSideShore",
+      "source_sha256": "09685441e9568c4a8606d4abe071a0f1ab254af88f3c63033ba71d4ab4a9dfd0",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.634,
+      "olean_bytes": 303448,
+      "olean_sha256": "c0dc155be9dcf5d56cc2647a29740e6ebbc5cf9b388c5ec87246e69f9239cf62"
+    },
+    {
+      "module": "MettapediaFourColor.NativeBlockedTriangleSplit",
+      "source_sha256": "60c398c02c1e9dc494c698176bb30887d9edf1679f1b588be0f9a3935ad09f62",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.757,
+      "olean_bytes": 374616,
+      "olean_sha256": "5f2627a99310612b21a198ab5e48f536aed0e9047e8a76e173336700d5afde4b"
+    },
+    {
+      "module": "MettapediaFourColor.NativeTriangleSideGeometry",
+      "source_sha256": "9dd5987242f5016d0f66777475419f927ae9f962fd431fe327a1434b7f298a03",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.47,
+      "olean_bytes": 482088,
+      "olean_sha256": "ce3871bd5567607fe569eed86a2477d97c2f57ba2bfa875d6b586dcbc3e0ecee"
+    },
+    {
+      "module": "MettapediaFourColor.NativeTriangleHubDegree",
+      "source_sha256": "5e514acf192de73b3ef36053d8334702807d40512bf36cf9457c767bf0ab93be",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.363,
+      "olean_bytes": 533288,
+      "olean_sha256": "1082280d7accc1439fb259e4bf9461976ec1903b2c49f520200f3c7bce664ea3"
+    },
+    {
+      "module": "MettapediaFourColor.NativeTriangleCapFrame",
+      "source_sha256": "642c80c791ad9e7d3ff0a3a5352ec5cf7b42d7a07eebbd97bebdc42288959e89",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.555,
+      "olean_bytes": 578264,
+      "olean_sha256": "4076e75280730f01ac99427cfa64fb62dc22801d8fbcbff0485c3d2c07a12e70"
+    },
+    {
+      "module": "MettapediaFourColor.NativeTriangleJointBudget",
+      "source_sha256": "535f578d985ab5ead1ded7ae385d100fd2d3fcfe1a3e4be25802919f7767751b",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.219,
+      "olean_bytes": 536448,
+      "olean_sha256": "a55a9fcacb8aa624cb29af9f4c09d7bca295f2457fcc471ecb77b42b49f4bc17"
+    },
+    {
+      "module": "MettapediaFourColor.NativeTriangleContinuation",
+      "source_sha256": "057cbe396236ed96be95b17e50b53296041509211696ae7e6346abda954787c2",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.185,
+      "olean_bytes": 576952,
+      "olean_sha256": "4da88db79756ff12c83094e36de1b2255a47475413172e25a03c457f7c187147"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFourContinuation",
+      "source_sha256": "58cbc6eef8ca2b1a2f0f53a6bd9e963f96e4aa915ed407a83528e8fdeca448c1",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.84,
+      "olean_bytes": 169544,
+      "olean_sha256": "5d2f9829764e74ad2b618d2b9c6820ff1a526a720d09b90c15c9f278b0f638e6"
+    },
+    {
+      "module": "MettapediaFourColor.NativeFourContinuationAudit",
+      "source_sha256": "dea268f2488fe7dd019a5f98772c7cf69759ebbb306879cb9cd14707ef28f637",
+      "exit_code": 0,
+      "frontend_wall_seconds": 13.257,
+      "olean_bytes": 2600,
+      "olean_sha256": "1c20b2156f68561baae0b65fe64330586b995047fa8d324596a2a27c668d92ae"
+    }
+  ]
+}
