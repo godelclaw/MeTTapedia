@@ -1,0 +1,135 @@
+{
+  "status": "lean_proved_native_source_domain_and_supplied_high_core_continuation",
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "domain": {
+    "original_source": "Finite connected simple spherical triangulation with every degree five or six and more than seventy-two vertices.",
+    "continuation": "Actual finite connected loopless triangular sphere, with native minimum three, noncore upper six, remote minimum five and at most twelve total odd noncore vertices.",
+    "high_core_branch": "No noncore degree four and marked core degree at least nineteen. Parallel edges retain their actual native occurrences."
+  },
+  "claims": [
+    "The actual constructed wheel normalizer gives native noncore minimum three from exact original loss zero or two.",
+    "Distinct free vertices are distinct quotient neighbours; actual core degree is at least the wheel degree. Original sources supply the full minimum-three continuation interface, or are independently coloured.",
+    "Palette equivalence transports the entire native Fin 4 colouring through the source reconstruction, preserving all required retained observations.",
+    "Euler balance k+6=2*m+O and O<=12 force the joint-ear pressure O<m+6 when k>=19.",
+    "The high-core no-four branch supplies an actual paid three-ear or joint two-ear deletion. Neither branch assumes favourable colouring choices.",
+    "Paid deletion loses six actual darts, lowers the total odd count by at least one, leaves minimum degree at least two and supplies a low fringe.",
+    "Joint deletion loses twelve actual darts, does not increase the total odd count, retains native minimum three and supplies an actual four-valent core neighbour.",
+    "Both branches retain connected spherical geometry, remote curvature bounds and complete shared colouring reconstruction."
+  ],
+  "scope_limits": [
+    "Absence of a four-valent fringe is an explicit hypothesis of the high-core selector. Legality of a four-fold is not universally supplied.",
+    "A core-degree bound of eighteen does not bound vertex count or establish a terminal colouring.",
+    "Blocked chords, repeated opposite neighbours, compatible native separator closure and child budgets remain open.",
+    "Original sources of at most seventy-two vertices and higher-degree coverage remain open.",
+    "The program control is one native sphere, not a proved original-wheel descendant.",
+    "No original coverage entry, certificate or discharging rule is removed."
+  ],
+  "audit": {
+    "roots": 20,
+    "reachable_declarations": 26631,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "counterexample minimality",
+      "bulk repair data",
+      "five-remote-defect suppliers",
+      "old unconstrained source normalizer"
+    ],
+    "required": [
+      "exact facial source parity",
+      "distinct actual free-vertex neighbours",
+      "actual minimum-degree source interface",
+      "Euler curvature and actual cyclic packing",
+      "literal native deletions",
+      "preserved minimum in the joint output",
+      "strict actual dart descent",
+      "whole shared colouring reconstruction"
+    ]
+  },
+  "fresh_validation": {
+    "modules": [
+      {
+        "module": "MettapediaFourColor.CoreWheelFacialDomain",
+        "source_sha256": "f9ebdb9763fd90e7c4c2b22594dcafaef91d31dd8405edb9492f4fd51f25f86d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.482,
+        "olean_bytes": 674040,
+        "olean_sha256": "6ffcaacab4b60782d4f1a964f7997dd66227cdcda21db3483299dc6491b054db"
+      },
+      {
+        "module": "MettapediaFourColor.OriginalWheelNativeDomain",
+        "source_sha256": "fbf9288004731493fd5dde0f05ca670967589f047617c542056990c9bc26b274",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.154,
+        "olean_bytes": 638112,
+        "olean_sha256": "ffe41be066239b84eb2c9995b03011ed94cf5c6260eb7d42bad81d9e2f26965b"
+      },
+      {
+        "module": "MettapediaFourColor.NativeTwelveOddSupply",
+        "source_sha256": "0c1d0896d833c9e6bdbfcc9af66ad7e4de40052ace5d59be5377f421541b02cf",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.46,
+        "olean_bytes": 205816,
+        "olean_sha256": "34a6f2a819222d0a383142cb45c6260d0563758dcd4f06750f300f460543901a"
+      },
+      {
+        "module": "MettapediaFourColor.NativeTwoEarMinimum",
+        "source_sha256": "7f9da7705ce48b76181f129c3ff7a25a65dcf791221012552a6ebaacca0f4f33",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.502,
+        "olean_bytes": 701392,
+        "olean_sha256": "987a985e79f7afd032baa637ff0f0612042d78cc42480abb270b4afc14ed8a34"
+      },
+      {
+        "module": "MettapediaFourColor.NativeTwelveOddReduction",
+        "source_sha256": "1f74015a307122c16b1c6261c17bf2e3ea3d8fac3ab124716e4401d741746904",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.416,
+        "olean_bytes": 1044128,
+        "olean_sha256": "85730b3dbaad43358074de1ba840023f33684bd9ba235ca88ceae8a6ef60906a"
+      },
+      {
+        "module": "MettapediaFourColor.NativeTwelveOddAudit",
+        "source_sha256": "95c462d6bd6d3974265238b8eaeea16e5370abf58bc0f8c127762ae759267003",
+        "exit_code": 0,
+        "frontend_wall_seconds": 12.572,
+        "olean_bytes": 2736,
+        "olean_sha256": "58bb7d36793125bd2ef65051948fd930d4fcadbbd7e87b9dd51fc64ea05ccc77"
+      }
+    ],
+    "frontend_seconds": 35.586,
+    "source_and_object_hashes_verified": true,
+    "warnings": 0
+  },
+  "lane_gate": {
+    "command": "lanebuild lean/mettapedia 4 FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "jobs": 11747,
+    "exit_code": 0,
+    "contains_cached_jobs": true
+  },
+  "physical_control": {
+    "status": "program_checked",
+    "source_vertices": 50,
+    "source_core_degree": 30,
+    "total_odd_noncore": 12,
+    "no_noncore_four": true,
+    "isolated_ears": true,
+    "joint_output_vertices": 48,
+    "joint_output_minimum_three": true,
+    "joint_dart_drop": 12,
+    "further_legal_fold_output_vertices": 46,
+    "combined_dart_drop": 24,
+    "connectedness_checked": true,
+    "literal_rotations": true,
+    "reembedding_used": false,
+    "colouring_search_used": false,
+    "original_source_reachability_proved": false
+  }
+}
