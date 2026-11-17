@@ -1,0 +1,131 @@
+{
+  "status": "lean_proved_original_source_native_twelve_total_odd_entry",
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "domain": {
+    "source": "Original finite connected simple spherical triangulation with every degree five or six and more than seventy-two vertices.",
+    "generic_wheel": "An actual even matched wheel with six-valent petals and the proved geometric recognition hypotheses.",
+    "normalizer": "A constructed facially faithful normal form; no stronger degree or parity property is assumed for an arbitrary old normal-form record."
+  },
+  "claims": [
+    "Terminating native digon normalization retains both its actual source-edge projection and a separate injective, label-preserving facial correspondence.",
+    "Final native dart fibres correspond exactly to original triangular-face dart fibres. The edge and facial projections are kept distinct.",
+    "The source boundary supplies distinct free vertices. Every exterior digon is exactly one of their two prescribed outgoing facial incidences.",
+    "An exterior native vertex loses exactly two incidences if it is a free vertex, and zero otherwise. Its parity is the original vertex parity.",
+    "The native total odd noncore count injects into the original twelve degree-five vertices, including the native fringe.",
+    "An original source above seventy-two vertices is independently coloured or supplies an actual strict smaller spherical native output with a low core neighbour, noncore upper six, remote minimum five, remote-five count at most twelve and TOTAL odd noncore count at most twelve.",
+    "Every complete smaller native colouring reconstructs a complete original colouring with the required shared observations."
+  ],
+  "scope_limits": [
+    "The old arbitrary normal-form record alone does not assert the facial correspondence; the stronger normalizer is constructed and consumed.",
+    "A twelve-total-odd bound does not imply the five-total-odd supplier hypothesis.",
+    "General selection among paid ears, joint ears, legal core folds and compatible separators remains open.",
+    "The current entry does not yet package a global minimum-three bound for every native vertex. Completing the full continuation-domain adapter remains an integration obligation.",
+    "Original sources of at most seventy-two vertices, universal terminal coverage and higher-degree coverage remain open.",
+    "No classical coverage entry, independent certificate or discharging rule is removed."
+  ],
+  "audit": {
+    "roots": 24,
+    "reachable_declarations": 26366,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "discharging",
+      "counterexample minimality",
+      "bulk repair data",
+      "remote-five threshold suppliers",
+      "old unconstrained normalizer in the new source supplier"
+    ],
+    "required": [
+      "exact facial normalization and termination",
+      "source digon classification",
+      "owned boundary and free-vertex injectivity",
+      "exact source/native incidence counts",
+      "Euler twelve-defect count",
+      "actual source entry and strict spherical output",
+      "complete shared colouring reconstruction"
+    ]
+  },
+  "fresh_validation": {
+    "modules": [
+      {
+        "module": "MettapediaFourColor.NativeFacialNormalization",
+        "source_sha256": "4dfae7a0f9dbb1a82d6dc5bfeddc40607829434eae86b875ea6d7b54d04889ef",
+        "exit_code": 0,
+        "frontend_wall_seconds": 2.703,
+        "olean_bytes": 1246536,
+        "olean_sha256": "a3b257f2007dc8ebe51c8641945c27ef7b73ac22003ab6ae410c9fca8987d7da"
+      },
+      {
+        "module": "MettapediaFourColor.NativeFacialDegree",
+        "source_sha256": "8bc73882f36770a0df5ecefb31e0f0cb0d4e3818bf6f75f4aa4c31c858adeb38",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.11,
+        "olean_bytes": 58648,
+        "olean_sha256": "1a9781276c8fa5bf3c50724d18a851435545a823bec4f0f0decdcb88abeb4f1b"
+      },
+      {
+        "module": "MettapediaFourColor.CoreWheelDigonClassification",
+        "source_sha256": "7dd26580f73fbcc154c72edb28defb7c1e8aba3d1074efdfa336002d5e453243",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.688,
+        "olean_bytes": 657576,
+        "olean_sha256": "b3ad1598a55ab169edf433da2c0ae3d7b656d4b1d2e40b37ef4b6ba2ba68f948"
+      },
+      {
+        "module": "MettapediaFourColor.CoreWheelFacialCounts",
+        "source_sha256": "3e151b4bb4701381343d30512e9305cc19c384dc3b12608419c9ca0029e7616f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.751,
+        "olean_bytes": 675416,
+        "olean_sha256": "c839df004c1c11b152dcf63a53427a69e701a0c0c29945da60c6fb52a1a84a32"
+      },
+      {
+        "module": "MettapediaFourColor.CoreWheelFacialNormalization",
+        "source_sha256": "70399e3ee73ccd3bdfa0eb4ab504bd975b900fa66d364d333bc5cc657e32e148",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.996,
+        "olean_bytes": 409488,
+        "olean_sha256": "a07fd4a356571028263895d01c12afb28531a54e306907ad61b617097b60567e"
+      },
+      {
+        "module": "MettapediaFourColor.CoreWheelFacialParity",
+        "source_sha256": "b6405eaa9ff7c985f421ab05660f62e56ca8badb702811e847e193d4f6dc567f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.434,
+        "olean_bytes": 683552,
+        "olean_sha256": "97e5c7b8fa2120d400634cdfe6a3d0c7d28ca3954a726058779a7faa869177dd"
+      },
+      {
+        "module": "MettapediaFourColor.OriginalWheelFacialEntry",
+        "source_sha256": "ba1f89402cd6e7a0121407317d65da667f7a26fcd9991a6b3f12f31a8b8ecb41",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.29,
+        "olean_bytes": 734192,
+        "olean_sha256": "0ec5244803fcea218b558267599f3ce72c0c387fa8a1979d7286e5eaa8759169"
+      },
+      {
+        "module": "MettapediaFourColor.NativeWheelOddEntryAudit",
+        "source_sha256": "a3cf253e5954c992c89c6fc89c1cd583eac68cb2348b324055c9ece12c07ce57",
+        "exit_code": 0,
+        "frontend_wall_seconds": 16.893,
+        "olean_bytes": 2608,
+        "olean_sha256": "dace2c6b05110b05f60f0d03692c5f37b33f292540d77fefcd037f835af0a568"
+      }
+    ],
+    "frontend_seconds": 51.865,
+    "source_and_object_hashes_verified": true,
+    "warnings": 0
+  },
+  "lane_gate": {
+    "command": "lanebuild lean/mettapedia 4 FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "jobs": 11747,
+    "exit_code": 0,
+    "contains_cached_jobs": true
+  }
+}
