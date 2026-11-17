@@ -1,0 +1,117 @@
+{
+  "status": "Lean_proved_supplied_shared_ear_and_small_tight_continuation",
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "consumer": "FourColor.NativeContinuationFrontier.supplied",
+  "source_domain": "Finite native spherical triangular rotation with minimum degree three, a marked core, upper degree six off the core, minimum degree five remote from it, at most twelve odd noncore vertices and an actual low core neighbour. The strict smaller-map induction hypothesis is explicit. Parallel edges retain their actual incidences.",
+  "proved": [
+    "Any shared six-valent connector of two isolated degree-three ears supplies joint deletion, terminating native cleanup and strict smaller-map continuation. Cyclic distance between the ears is unrestricted.",
+    "At tight curvature O=m+6, with no two ears two rotations apart, the actual core has degree 3m and its cyclic darts partition into blocks of degrees three, six, six.",
+    "Repeated connector labels supply actual joint continuation. Otherwise the entire tight core interface has distinct original vertex labels.",
+    "Changing the marker exposes at most one odd slot; an even old marker exposes none. A unique low vertex supplies a new actual low-fringe frame.",
+    "Tight packing with one ear closes by rebasing to an actual six-valent connector and paid deletion of the old three-valent core.",
+    "Tight packing with two ears closes: shared connectors are paid jointly; otherwise two actual deletions leave a unique four-valent core and supply a strict smaller re-marked native map.",
+    "Every unresolved low-fringe state after these reductions has isolated ears, no adjacent-through-six ear pair and no shared connector.",
+    "Its remaining tight regime has three to six ears, core degree 3m and an injective actual core interface. Its remaining sparse regime has one to five ears, O>=m+7 and core degree at most sixteen."
+  ],
+  "not_proved": [
+    "Actual matched-wheel quotient supply and resource transport for every remaining tight packing.",
+    "A supplied move or exclusion for every sparse residual, or universal original-source reachability classification.",
+    "Independent terminal treatment of every original source with at most seventy-two vertices.",
+    "Universal degree-five/six coverage, higher-degree coverage or additional classical certificate removals."
+  ],
+  "audit": {
+    "roots": 23,
+    "reachable_declarations": 21786,
+    "standard_axioms_only": true,
+    "forbidden_dependencies_excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "discharging",
+      "minimal-counterexample assumptions"
+    ],
+    "explicit_smaller_induction_hypothesis": true
+  },
+  "validation": {
+    "fresh_leaf_modules": 8,
+    "fresh_frontend_seconds": 42.535,
+    "source_and_object_hashes_verified": true,
+    "fresh_warnings": 0,
+    "native_code_generation": false,
+    "complete_lane_gate": "passed",
+    "lane_jobs": 11747,
+    "lane_exit": 0,
+    "lane_contains_cached_jobs": true
+  },
+  "modules": [
+    {
+      "module": "MettapediaFourColor.NativeSharedEarContinuation",
+      "source_sha256": "df49a2e1511974c4f4fb61ec6b5876c467094f4135b1c5700cebf3ad1ab87efc",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.833,
+      "olean_bytes": 720592,
+      "olean_sha256": "eb1d19471467aeb72766f9db6ea73141a6db6b2e4acf30db7e91094838fb2ca0"
+    },
+    {
+      "module": "MettapediaFourColor.NativeTightEarPacking",
+      "source_sha256": "893eda9253b2f96bceb81eccc6997eba6406fb64a3f4e7e7169d79ed04f7d846",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.677,
+      "olean_bytes": 557744,
+      "olean_sha256": "90f835d11a728624c24d741aeb0df278601a1d4a6cde2d2830440abcbbe2afab"
+    },
+    {
+      "module": "MettapediaFourColor.NativeTightEarInterface",
+      "source_sha256": "466e8cd2109698eeadb04dd2368a463b34a3c68886a6ebdbaa38a4c3d093ffb8",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.184,
+      "olean_bytes": 295704,
+      "olean_sha256": "0ea5dc93e6583a82d277168bf2ca477a4e3a02fa1fb8286e63f86f8c77d3fa25"
+    },
+    {
+      "module": "MettapediaFourColor.NativeMarkerBudget",
+      "source_sha256": "7befd694b325ed3471ac1ca9abdbc5b8e7a12cad66917c7e1c1704bd109a7b9d",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.672,
+      "olean_bytes": 81856,
+      "olean_sha256": "4d2554cc38bed76cb7879b6b307d0ad88c522c615d9f60300756905e189e06bb"
+    },
+    {
+      "module": "MettapediaFourColor.NativeSmallTwoEarContinuation",
+      "source_sha256": "6fb37baa2d709bf67e02191224144032b19d4e1ca60348273fb9775361d1b677",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.87,
+      "olean_bytes": 918640,
+      "olean_sha256": "e9c0644b34ae08bf087b9c28a0e70078b71a3acadfc7a12fa9538ad2260e0d62"
+    },
+    {
+      "module": "MettapediaFourColor.NativeSmallTightContinuation",
+      "source_sha256": "c37fe010f0c817a68c94e2d9e2f944842e710707b742a5545894cf4cbdd0a4b6",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.224,
+      "olean_bytes": 404016,
+      "olean_sha256": "33440919b3be453e68656fa2238767ff081cb4112522af5212a1ea4be42abcda"
+    },
+    {
+      "module": "MettapediaFourColor.NativeContinuationFrontier",
+      "source_sha256": "bd28722efae66b69ed686e4e981983eda8d863cb424262efef85ba97964966fe",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.35,
+      "olean_bytes": 355272,
+      "olean_sha256": "ee9f4152e4832c7f8ee22a53a8545434af57848a307750ac532135bdca15a399"
+    },
+    {
+      "module": "MettapediaFourColor.NativeTightContinuationAudit",
+      "source_sha256": "9d7205119050ec1052c85ca65c7d90c25240ff6c763ca4e70b2b2f0ab9ed1216",
+      "exit_code": 0,
+      "frontend_wall_seconds": 9.725,
+      "olean_bytes": 2608,
+      "olean_sha256": "74b799b604b905eddbfed82f24be4442173a5a1d298013faf29c8d2526cb90d9"
+    }
+  ]
+}
