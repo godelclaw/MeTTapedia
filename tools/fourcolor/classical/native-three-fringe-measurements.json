@@ -1,0 +1,73 @@
+{
+  "status": "lean_proved_geometric_supplier",
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "domain": {
+    "geometry": "Actual connected spherical triangular rotation; parallel edge occurrences retained.",
+    "ordered_supplier": [
+      "Native degree at least three everywhere.",
+      "Every noncore native degree at most six.",
+      "Every vertex remote from the core has native degree at least five.",
+      "At most five TOTAL odd-degree vertices outside the core."
+    ]
+  },
+  "claims": [
+    "Actual triangular faces give disjoint core-dart sets at isolated three-valent vertices.",
+    "Twice the number of isolated three-valent noncore vertices is at most native core degree.",
+    "In the noncore degree domain {3,5,6}, core degree plus six equals twice the three-valent count plus total odd noncore count.",
+    "If every three-valent fringe vertex has only six-valent noncore neighbours, at least six noncore odd vertices exist.",
+    "The stated domain supplies a four-valent core neighbour or a three-valent core neighbour with an actual odd noncore neighbour."
+  ],
+  "scope_limits": [
+    "This counts total odd noncore vertices, not remote degree-five vertices.",
+    "The original source entry supplies twelve remote fives; reaching the stronger five-total-odd domain is not proved here.",
+    "The supplier does not itself prove a native three-deletion contract, a legal core-containing fold, larger-budget selection or complete colouring.",
+    "No classical coverage entry, independent certificate or discharging rule is removed."
+  ],
+  "audit": {
+    "roots": 5,
+    "reachable_declarations": 7594,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "classical configuration certificates",
+      "discharging",
+      "counterexample minimality",
+      "bulk repair data",
+      "remote-five threshold suppliers"
+    ]
+  },
+  "fresh_validation": {
+    "modules": [
+      {
+        "module": "MettapediaFourColor.NativeThreeFringeSupply",
+        "source_sha256": "01bc7fae8f6ff981d40df609f53538b0a8e57944c9d3f0f7abb3b04e30f51bd2",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.707,
+        "olean_bytes": 413232,
+        "olean_sha256": "027567f534fdb69c3ef0341c7509f0e898937c5ed0451a4c04b107fa9d6743c3"
+      },
+      {
+        "module": "MettapediaFourColor.NativeThreeFringeAudit",
+        "source_sha256": "3c2cd45034d7de337c58aae3587378f0170f912b4d9aed77616644fbfbba90e7",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.002,
+        "olean_bytes": 2600,
+        "olean_sha256": "9c8a99d80ab9d52dd051751e10fe7332fc0db0c011652656357d7aed57952e1d"
+      }
+    ],
+    "frontend_seconds": 7.709,
+    "source_and_object_hashes_verified": true,
+    "warnings": 0
+  },
+  "lane_gate": {
+    "command": "lanebuild lean/mettapedia 4 FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "jobs": 11747,
+    "exit_code": 0,
+    "contains_cached_jobs": true
+  }
+}
