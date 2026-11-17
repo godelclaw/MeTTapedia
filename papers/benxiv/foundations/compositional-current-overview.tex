@@ -46,20 +46,158 @@ The separate complete classical endpoint remains
 It reuses Robertson--Sanders--Seymour--Thomas through Gonthier--Werner and
 Chris Emery. It is not a premise of the intrinsic theorem.
 
-The latest constructions give a single formula for pentagonal caps of every
-radius and a palette-interpolation law for arbitrary-shaped flat patches.
-A bounded junction uses three short palette words and exact strip adapters
-instead of stored complete core fields. Geometry supplies the interpolation
-supports under explicit three-colouring and boundary-margin hypotheses.
-Those hypotheses have not been supplied on every spherical odd core.
+The current native continuation no longer requires a chart at every
+remaining obstruction. Original geometry supplies a smaller marked sphere;
+actual short cuts, low-degree stars and matched wheels provide several
+continuation operations. The latest source consumer reduces the unresolved
+native patterns to one saturated resource identity. Its strict induction
+hypotheses remain explicit: this is a geometric reduction frontier, not a
+closed theorem for all original five/six spheres.
 
-A minimum connected defect region has an exceptional core of at most 64
-region vertices, with proved corridor constraints. One such minimum region
-on an actual sphere admits no fixed-field boundary repair; admitting two
-more original vertices repairs that instance. The finite obstruction and
-its interpretation on actual paths are Lean-proved, while the native minimum
-and repair are independently replayed. None of these results proves that
-a compatible adaptive choice always exists.
+The earlier cap, corridor and palette constructions remain available on
+their stated domains. A minimum connected defect region has an exceptional
+core of at most 64 region vertices, with proved corridor constraints. The
+fixed-field and capacity obstructions below explain why neither a bounded
+core nor independently compatible ends supplies a universal colouring.
+
+\section{Native cuts and the current continuation frontier}
+\label{sec:native-current-frontier}
+
+A native map retains its actual darts, edge reversal and cyclic rotations.
+Parallel edges are distinct; projecting them to one simple adjacency would
+lose information needed by the next operation. A marked core records where
+wheel identifications may concentrate degree. The progress measure is the
+number of actual darts, not the number of labels in an auxiliary diagram.
+
+\subsection{Original geometry supplies the entry}
+
+Let $G$ be a finite connected simple spherical triangulation with every
+degree five or six. Euler gives exactly twelve degree-five vertices. Above
+72 vertices, a neighbourhood count supplies a degree-six vertex with six
+degree-six neighbours. Actual spherical cut arguments establish facial
+triangles and diagonals in four-cycles. An induced five-cycle supplies its
+literal dual cut; when it is unfilled, both shores and their native ports
+are retained rather than assuming a pentagonal filling exists.
+
+The source theorem \path{OriginalWheelSimpleEntry.supplied} either colours
+$G$ directly or supplies a strictly smaller native triangular sphere $R$
+with a marked core $c$. It proves the following entry conditions:
+\[
+\begin{gathered}
+\deg_R(v)\geq3,\qquad
+v\ne c\Longrightarrow\deg_R(v)\leq6,\\
+v\ne c,\quad v\not\sim c\Longrightarrow\deg_R(v)\geq5,\qquad
+O_c(R)\leq12,
+\end{gathered}
+\]
+where $O_c(R)$ counts odd-degree vertices other than $c$. An actual
+neighbour of $c$ has degree at most four. The entry also has
+\emph{off-core simplicity}: any parallel pair must touch the core.
+A complete colouring of $R$ reconstructs a complete colouring of $G$.
+These properties are supplied from the original source, not from an
+assumed successful colouring. Propagating the simplicity condition through
+\emph{every} recursive branch has not yet been assembled.
+
+\subsection{Joint ears and a supplied degree-eight wheel}
+
+Call a noncore vertex of degree three an ear. Removing an actual ear
+preserves the rim triangle and removes six darts. Several ears can share
+boundary vertices; the resulting degree and odd-resource changes are
+therefore counted jointly. Native degree-two cleanup, degree-four folds,
+repeated-neighbour cuts and paid ear deletion already give complete
+reconstruction laws. The continuation versions use a strict smaller-map
+induction hypothesis.
+
+One difficult branch has exactly four isolated ears with the proved
+separation conditions. Removing all four gives a simple sphere with one
+degree-eight core, every other degree five or six, and all core neighbours
+of degree five. Distinct curvature compensation, actual shore peeling
+and independent cut ports prove that every induced five-cycle
+\emph{through this core} has a degree-five filling. No statement about
+unrelated five-cycles is needed.
+
+The localized matched-wheel law consequently applies to that actual
+source. It has eight odd petals and at most four distinct free vertices.
+The odd count after the ear batch is fourteen; removing the petals and
+counting all free vertices jointly gives
+\[
+14-8+4=10.
+\]
+The proved cleanup returns an admitted child with odd resource at most
+twelve, an actual low neighbour, and strictly fewer darts than the
+pre-ear source. One complete child field reconstructs through the wheel
+and through the entire ear batch. The roots are
+\path{NativeOctavalentLocalFilling.supplied},
+\path{NativeTightEightWheelSupply.supplied} and
+\path{NativeTightEightContinuation.supplied}.
+
+A spare odd slot gives a different operation. With at least two ears and
+$O_c\leq11$, one deletion costs at most one odd slot, while another actual
+ear supplies a remaining low vertex. This closes nonsaturated multiple-ear
+cases, including the tight five-ear case. For a single ear, a facially
+supplied change of marker closes core degrees four and five.
+The roots are \path{NativeReserveEarContinuation.supplied} and
+\path{NativeSingleEarRebase.supplied}.
+
+\subsection{Literal parallel cuts supply two compatible caps}
+
+A pair of parallel edges is not discarded. Its two actual face sides
+supply proper shores meeting in the adjacent endpoint pair. Retaining
+one side preserves precisely its source triangles and leaves a digon
+as its outside face. Digon suppression yields a smaller triangular
+spherical cap with faithful source labels and complete reconstruction.
+It does not retain every edge between shore labels: an occurrence of a
+parallel boundary edge belonging to the other face side must stay there.
+
+For each source vertex $v$, let $T_L(v)$ and $T_R(v)$ count its triangular
+incidences on the two sides. Lean proves the exact identity
+\[
+T_L(v)+T_R(v)=\deg_R(v),
+\]
+and identifies each count with the degree on its normalized cap. Each
+cap has at least three actual vertices and minimum native degree two.
+Thus, if the source degrees are five or six, each seam degree is at most
+four: the other cap consumes at least two incidences. Off-seam degrees
+are unchanged, and Euler supplies the twelve-odd bound on each cap.
+
+Under strict native induction both smaller caps are coloured, including
+any further degree-two cleanup. One palette permutation aligns their
+complete fields on the two-vertex clique seam. They then reconstruct a
+colouring of the original native sphere. This is
+\path{NativeParallelFiveSixContinuation.supplied}. Its premises include
+the strict induction hypothesis; it is not an unconditional theorem that
+all five/six native maps have already been coloured.
+
+\subsection{Return to the source class and the exact residual}
+
+If the only ear is isolated and the core degree is six or seven, deleting
+it leaves a native sphere with all degrees five or six. Either that map
+has parallel edges and uses the two-cap operation, or its faithful simple
+realization is an actual smaller original five/six sphere. All retained
+colour values reconstruct, and the deletion removes exactly six darts.
+The source-return theorem is \path{NativeSingleEarSourceReturn.supplied}.
+It assumes no colouring of the returned source.
+
+To consume the second alternative, the current frontier makes two
+induction interfaces explicit: colouring admitted strictly smaller native
+maps, and colouring strictly smaller original five/six sources. Neither
+is silently treated as an established theorem. With those interfaces,
+\path{NativeSourceReturnFrontier.remaining_cases} proves that every
+remaining native case satisfies
+\[
+\boxed{1\leq m\leq6,\qquad O_c(R)=12,\qquad\deg_R(c)=2m+6,}
+\]
+where $m$ is the number of ears. The full residual predicate retains its
+other geometric conditions; these numerical identities alone do not
+characterize all admitted maps or colour them.
+
+The actual source consumer \path{OriginalSourceReturnFrontier.supplied}
+now proves the following conditional alternative. An original five/six
+sphere has at most 72 vertices, is coloured, or supplies a strictly smaller
+native map in that saturated frontier with full reconstruction. Both
+strict induction hypotheses remain inputs. Closing the saturated cases,
+assembling the recursive invariants, and independently colouring the
+required small sources are still necessary for a complete five/six theorem.
 
 \section{Eulerian geometry supplies its own reductions}
 
@@ -668,59 +806,66 @@ new upstream theory import is required for the audited results.
 
 \section{The remaining universal gap}
 
-The new families close complete geometry-to-colouring chains on their
-stated input maps. The connected-region argument also repairs the
-specific exterior defect that blocked the minimum-forest lift. The
-missing universal implication is now:
-\[
-\begin{gathered}
-\text{an original degree-five/six sphere}\\
-\Downarrow\quad\text{\emph{not yet proved}}\\
-\text{a geometrically supplied connected region with compatible}\\
-\text{strip, junction and defect fillings matching its exterior.}
-\end{gathered}
-\]
-The bounded exceptional core and shortest-connector inequalities constrain
-encounters without supplying compatible colours across them. The minimum
-region counterexample rules out treating minimum cardinality as an extension
-guard. The checked planar-grid junction and overlapping-pair repair do not
-cover every crowded cluster, arbitrary turn or wrapped collar. A bounded
-collar enlargement succeeds on preserved examples, but has no universal
-proof. The unresolved implication is that every remaining obstruction
-admits a geometrically supplied compatible release or merge, with a proved
-progress measure and an independently solved terminal case. Absorbing the
-entire graph merely restates the colouring problem. There is no universal
-original-map supplier, no proof of impossibility, and no established
-runtime for recognition.
+The programme has complete geometry-to-colouring chains on the intrinsic
+and supplied families described above. It also has a source-supplied native
+entry and a progressively smaller continuation frontier. The remaining
+five/six proof has three load-bearing obligations:
+\begin{enumerate}
+\item Supply an operation on each remaining saturated native case, or
+prove a stronger independently meaningful invariant that excludes cases
+which original sources cannot reach. A stalled auxiliary map alone does
+not establish such reachability or refute the source theorem.
+\item Assemble well-founded continuation with the actual geometric
+invariants on every child. The explicit \texttt{Smaller} and
+\texttt{SourceSmaller} hypotheses are interfaces for this missing proof,
+not completed induction theorems. In particular, off-core simplicity
+cannot be assumed after arbitrary identifications.
+\item Prove the source terminals independently. The at-most-72-vertex
+residual is a bound, not a base colouring proof; no enumeration is used to
+close it here.
+\end{enumerate}
 
-The latest bounded investigation ends with that implication explicitly
-unresolved. The cone, corner and palette laws have independently proved
-domains and complete witnesses, but there is no theorem selecting and
-composing their occurrences on every original five/six sphere. Neither
-the separate existence of an exterior three-colouring nor compatibility
-of selected local fields supplies this missing selection-and-progress law.
+The chart-growth approach remains another possible supplier. Its cone,
+corner, strip and palette laws preserve complete witnesses on their proved
+domains. The bounded defect core and shortest-connector inequalities
+constrain encounters, but do not supply a compatible colouring or a total
+first-collision alternative on every sphere. A minimum-region obstruction
+rules out treating cardinal minimality as an extension guard. Absorbing
+the whole graph merely restates the colouring problem. The native cut
+operations supply useful alternatives at specified collisions, not an
+exhaustive classification of chart failures.
 
-Higher-degree vertices and the general planar endpoint remain further
-obligations. Any extension must preserve actual spherical output, strict
-descent and one compatible complete colouring. Assuming a cancellation
-solution or an extendible exterior as an input would not close geometric
-supply.
+A preserved 43-vertex native state and its 42-vertex child defeat particular
+low-fringe continuation claims. Their reachability from the original source
+entry is unproved. The new source-return and saturated-frontier results
+neither discard those maps nor promote them to counterexamples to the
+whole programme. No impossibility of a compositional proof is established.
+
+Even a complete five/six theorem would leave higher-degree geometric
+coverage before the general planar endpoint. Any extension must preserve
+actual spherical output, strict descent and one compatible complete
+colouring. No whole-proof speedup or recognition runtime is established.
 
 The classical proof remains complete. Its boundary-triangle law removed
 154 original dependencies from the earlier 628-certificate assembly;
 the native degree-seven fan removed one more. Compatible chains account
-for 56 removals from the 529-certificate stage. The catalogue-repair
-appendix retains those results and their finite geometry checks. The
-present polygonal results receive no additional classical removal credit.
+for 56 removals from the 529-certificate stage. Those counts describe
+overlapping stages, not additional removals to sum. The current native
+continuation receives no further classical removal credit.
 
+\clearpage
 \section{Evidence and accounting}
 \label{sec:current-evidence}
-\begin{center}
-\small
-\begin{tabular}{@{}p{0.55\linewidth}p{0.37\linewidth}@{}}
+{\small
+\begin{longtable}{@{}p{0.55\linewidth}p{0.37\linewidth}@{}}
 \toprule
 Claim or resource & Checked status \\
 \midrule
+\endfirsthead
+\toprule
+Claim or resource & Checked status \\
+\midrule
+\endhead
 Eulerian reduction and three-colouring & Proved on actual loopless spherical maps \\
 Maximal-piece embeddings from the ambient sphere & Proved; no per-piece rotation input \\
 Degree-only recognition and four-colouring & Proved; no supplied decomposition \\
@@ -746,10 +891,18 @@ Complete classical ledger & 633 entries / 473 originals / 32 rules \\
 Junction finite base & 234 complete witnesses on 97 vertices; 13 periodic strip states \\
 Additional bounded-junction controls & 126 columns, 92 adapter sequences; no stored complete core field \\
 Additional classical certificate removals & Zero \\
+Native original-source entry & Actual smaller sphere, low fringe and twelve-odd budget supplied \\
+Four-ear degree-eight continuation & Local cut/filling geometry, joint wheel and reconstruction proved \\
+Spare-slot ear deletion and marker change & Actual additional native branches closed under strict induction \\
+Parallel-edge two-cap reduction & Exact face-side geometry, seam bounds and joint reconstruction proved \\
+Single-ear core-six/seven return & Actual smaller simple source or native cap continuation supplied \\
+Saturated frontier & $1\leq m\leq6$, odd count 12, core degree $2m+6$; induction inputs explicit \\
+Original sources of at most 72 vertices & Not independently closed by the current source argument \\
+Whole recursive five/six theorem & Open \\
 Whole-proof speedup or algorithmic runtime & Not established \\
 \bottomrule
-\end{tabular}
-\end{center}
+\end{longtable}
+}
 The \href{../../tools/fourcolor/classical/polygonal-hole-measurements.json}{polygonal reduction receipt}
 records 98 roots and 16,421 reachable declarations, with fresh replays of
 the native reduction, suppliers, grid patch and region constraints. The
@@ -768,7 +921,7 @@ records actual component exchanges and whole-field gluing. Declaration
 counts overlap and are not added together.
 
 The \href{../../tools/fourcolor/classical/geometric-core-elimination-measurements.json}{cap and palette receipt}
-records the latest combined audit: 50 roots and 9,796 reachable declarations,
+records the earlier cap-and-palette audit: 50 roots and 9,796 reachable declarations,
 with nine fresh leaf-module replays. The bounded junction roots also exclude
 the previous whole-junction field witnesses. Its 234 control cases and exact
 adapter checks remain explicit finite obligations; the earlier arbitrary-arm
@@ -785,3 +938,14 @@ are permitted. Generic map geometry is reused with attribution.
 
 The incremental lane gate passes; unchanged imports are cached. No
 whole-proof speedup or algorithmic bound is claimed.
+
+The \href{../../tools/fourcolor/classical/native-octavalent-local-filling-measurements.json}{local filling},
+\href{../../tools/fourcolor/classical/native-four-ear-continuation-measurements.json}{four-ear continuation},
+\href{../../tools/fourcolor/classical/native-reserve-ear-continuation-measurements.json}{reserve and rebasing}
+and \href{../../tools/fourcolor/classical/native-parallel-source-return-measurements.json}{parallel-cap source return}
+receipts record the current geometric developments. Fresh leaf replays are
+separate from the complete classical lane regression, which includes cached
+jobs. The source-return audit requires the actual cut, normalization,
+face-count, entry and reconstruction dependencies and excludes the completed
+theorem, classical certificates, discharging and noncolourability premises.
+No new colouring table or classical removal is credited.

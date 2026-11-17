@@ -1,5 +1,55 @@
 # Compositional Four Colour: proof plan and current results
 
+Updated 17 November 2026. The current geometric target is a closed colouring
+proof for original simple spherical triangulations of degrees five and six.
+The complete classical theorem remains separate, at **633 coverage entries /
+473 original certificates / 32 rules**.
+
+The [source entry](../../../lean/fourcolor-classical/MettapediaFourColor/OriginalWheelSimpleEntry.lean)
+is supplied by actual geometry above 72 vertices. It gives a smaller native
+sphere with one marked core, a low neighbour and a twelve-odd budget. Native
+edge identities survive; parallel edges are not silently collapsed.
+
+The [four-ear continuation](../../../lean/fourcolor-classical/MettapediaFourColor/NativeTightEightContinuation.lean)
+now uses a proved local degree-eight cut/filling theorem. Joint counting
+removes eight odd petals and adds at most four distinct free vertices.
+[Spare-slot deletion](../../../lean/fourcolor-classical/MettapediaFourColor/NativeReserveEarContinuation.lean)
+and a supplied marker change close further native branches.
+
+The [parallel-cap law](../../../lean/fourcolor-classical/MettapediaFourColor/NativeParallelFiveSixContinuation.lean)
+retains actual face sides, normalizes their digons and reconstructs through
+one aligned pair of complete fields. Exact complementary triangle counts
+supply the seam-degree and odd-budget bounds. The
+[single-ear source return](../../../lean/fourcolor-classical/MettapediaFourColor/NativeSingleEarSourceReturn.lean)
+therefore returns core-six/seven cases to a genuinely smaller simple source,
+or closes through those actual caps, under strict native induction.
+
+The [original-source consumer](../../../lean/fourcolor-classical/MettapediaFourColor/OriginalSourceReturnFrontier.lean)
+proves an alternative: at most 72 source vertices, a complete colouring, or
+an actual smaller map in the remaining saturated native frontier. The
+[frontier theorem](../../../lean/fourcolor-classical/MettapediaFourColor/NativeSourceReturnFrontier.lean)
+leaves one to six ears, exactly twelve odd noncore vertices, and core degree
+`2 * ear_count + 6`.
+
+```text
+original five/six spherical geometry
+  -> actual smaller native entry                         proved
+  -> cuts / folds / joint ears / supplied wheels         proved in stated cases
+  -> every remaining saturated case reduces             open
+  -> all child invariants and strict induction close     open
+  -> independent original small bases                    open
+  -> complete colouring reconstructs                    proved for each operation
+```
+
+Both strict induction hypotheses remain explicit; this is not yet the full
+five/six colouring theorem. The 72-vertex bound is not a base colouring
+proof. Higher-degree coverage remains further work. The
+[latest receipt](../../../tools/fourcolor/classical/native-parallel-source-return-measurements.json)
+records fresh checks and the dependency audit. No additional certificate
+removal or whole-proof speedup is credited.
+
+The earlier foundational constructions and their scoped consumers follow.
+
 The programme starts with actual operations, then proves where geometry
 supplies them. The current [joint polygonal operation](../../../lean/fourcolor-classical/MettapediaFourColor/PolygonHoleBatchOutput.lean)
 takes explicit ear-removal/fan-filling programs for independent vertex holes.
