@@ -1,0 +1,195 @@
+{
+  "status": "Lean_proved_four_ear_native_continuation",
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "source_domain": {
+    "geometry": "Native spherical triangular map with a marked core and off-core simplicity.",
+    "off_core_degrees": [
+      3,
+      5,
+      6
+    ],
+    "remote_minimum": 5,
+    "ear_count": 4,
+    "ear_neighbours_except_core_have_degree": 6,
+    "tight_odd_budget": "noncore odd count = ear count + 6",
+    "cyclic_ear_separation_and_no_shared_connector_required": true,
+    "strict_smaller_map_induction_hypothesis_explicit": true
+  },
+  "geometric_supply": {
+    "source_core_degree_after_joint_ear_deletion": 8,
+    "every_source_core_neighbour_degree": 5,
+    "all_other_source_degrees": [
+      5,
+      6
+    ],
+    "hub_local_induced_five_filling_supplied": true,
+    "unrelated_induced_five_filling_assumed": false,
+    "actual_connected_wheel_boundary": true,
+    "distinct_free_vertices_at_most": 4,
+    "supplier": "FourColor.NativeTightEightWheelSupply.supplied"
+  },
+  "joint_continuation": {
+    "source_odd_count_after_joint_ear_deletion": 14,
+    "removed_odd_petals": 8,
+    "odd_count_before_cleanup_at_most": 10,
+    "normalized_child_odd_count_at_most": 12,
+    "off_core_degree_upper_bound": 6,
+    "remote_degree_lower_bound": 5,
+    "actual_low_fringe_supplied": true,
+    "off_core_simplicity_preserved_through_cleanup": true,
+    "strict_actual_dart_descent_from_original_source": true,
+    "complete_shared_colouring_reconstruction": true,
+    "source_colouring_assumed": false,
+    "consumer": "FourColor.NativeTightEightContinuation.supplied"
+  },
+  "frontier": {
+    "consumer": "FourColor.NativeSimpleEightFrontier.supplied",
+    "previous_tight_ear_counts": [
+      4,
+      5,
+      6
+    ],
+    "remaining_tight_ear_counts": [
+      5,
+      6
+    ],
+    "remaining_sparse_ear_counts": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "full_well_founded_induction_closed": false,
+    "original_small_terminals_solved": false
+  },
+  "audit": {
+    "roots": 20,
+    "reachable_declarations": 28217,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "discharging",
+      "minimal-counterexample assumptions",
+      "bulk colouring data"
+    ],
+    "exceptional_continuation_excludes_old_global_five_six_cyclic_supplier": true,
+    "actual_geometry_quotient_reconstruction_and_resource_dependencies_required": true
+  },
+  "validation": {
+    "fresh_modules": 10,
+    "frontend_wall_seconds": 61.731,
+    "warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.LocalWheelDomain",
+        "source_sha256": "7c4befd02c07d84af38d07029d9d5054c6874067c8d0ca3b7c959063fe53deb3",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.263,
+        "olean_bytes": 54216,
+        "olean_sha256": "f92e8f14290e509aac9ab3d59caadf088136e302005f969ca4b296456b52aaaf"
+      },
+      {
+        "module": "MettapediaFourColor.LocalWheelIndependentHats",
+        "source_sha256": "05801aff91515ca2b29eed4820381fa3ebab69316819593b1cc45552d94036ea",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.694,
+        "olean_bytes": 5204216,
+        "olean_sha256": "cfa6a849d6832af9600c1be36e54a003054c0c879c1d65f7cbf4384b637f3c49"
+      },
+      {
+        "module": "MettapediaFourColor.LocalMatchedWheel",
+        "source_sha256": "00350e4669e2a1dc9f9128606725a9a944421db60c9c34d1042899f0b78942fa",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.599,
+        "olean_bytes": 208880,
+        "olean_sha256": "c62c54229270f4d92218585d2da3c3d97a544843b1e2b159e9bbd118bdf667c3"
+      },
+      {
+        "module": "MettapediaFourColor.LocalWheelHatPaths",
+        "source_sha256": "957df29c0e3b6b102d4bed77d9b708dcee60bf3f80b51768f9c56721cde578a9",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.839,
+        "olean_bytes": 511712,
+        "olean_sha256": "07a2a1ee612fcc68a7d513689075515d6f519d78de8c162eed9f57d12326ce6d"
+      },
+      {
+        "module": "MettapediaFourColor.LocalWheelOpenBoundary",
+        "source_sha256": "74039d15be5b1c06ba3520151f69e3d8dedd576231f4394db3206d0c85c9f267",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.558,
+        "olean_bytes": 387472,
+        "olean_sha256": "b9b743adfeea480075130f04dc8fa90c942dc24001fbd54c9df17c0f84c48fa4"
+      },
+      {
+        "module": "MettapediaFourColor.MatchedWheelLocalFrame",
+        "source_sha256": "fa716da9b482d28cef4d3cd5786e03c076fbde0d61ef2e9a19dfa3bb6e19d333",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.054,
+        "olean_bytes": 369664,
+        "olean_sha256": "47277b9f725911c5352821ac1119cc43a797654f6245a8adb0559ede3761f1dd"
+      },
+      {
+        "module": "MettapediaFourColor.NativeTightEightWheelSupply",
+        "source_sha256": "8d131f03220adae3ede2f35af1cf4c1c5a27a6614eb3a815cee315243a9a9dac",
+        "exit_code": 0,
+        "frontend_wall_seconds": 8.68,
+        "olean_bytes": 1611160,
+        "olean_sha256": "8742a716e1a34e1562cd1c5783438a5ccb020e37e2713587034a5310c563aff4"
+      },
+      {
+        "module": "MettapediaFourColor.NativeTightEightContinuation",
+        "source_sha256": "94cb99ae6f4dec244e0d52cd4b431b0cc0f21d3ef4271895ca752376cfb086f7",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.43,
+        "olean_bytes": 847048,
+        "olean_sha256": "c1e180ebdba7e36a0aac1421614e124a38cdffe6a5b4f285cd6c2af952ed7973"
+      },
+      {
+        "module": "MettapediaFourColor.NativeSimpleEightFrontier",
+        "source_sha256": "9f6a8f74129a390c3be507cd8fb496119e368f94e1bb7e53b6dc99927061b486",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.604,
+        "olean_bytes": 103360,
+        "olean_sha256": "c7814740387a5145d8ce48bbc6b2fb7c498bb38c70b0bf184810798b08b39ad2"
+      },
+      {
+        "module": "MettapediaFourColor.NativeTightEightContinuationAudit",
+        "source_sha256": "a96f79aa826dbf317b0ab6e7b71be2bc859f820e69b07a23a853795a65ec5c5c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 17.01,
+        "olean_bytes": 2608,
+        "olean_sha256": "5962d4a9d10f1c9a35b7feef718e0b9a8a09a53413a7ee41423a9cf13feb4f03"
+      }
+    ],
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "status": "passed",
+      "exit_code": 0,
+      "jobs": 11747,
+      "includes_cached_jobs": true,
+      "fresh_leaf_audit_is_separate": true,
+      "cached_existing_warnings_present": true
+    }
+  },
+  "open": [
+    "Tight five/six-ear exceptional geometry",
+    "Sparse continuation",
+    "Full recursive simplicity-invariant integration",
+    "Original small terminal coverage",
+    "General higher-degree coverage"
+  ],
+  "new_colouring_tables": 0,
+  "full_goal_complete": false
+}
