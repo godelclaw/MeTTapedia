@@ -1,0 +1,140 @@
+{
+  "status": "Lean_proved_reserve_deletion_and_single_ear_rebasing",
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "reserve_ear_law": {
+    "consumer": "FourColor.NativeReserveEarContinuation.supplied",
+    "domain": "Native spherical triangular map with off-core degree upper six, remote minimum five, at most eleven odd noncore vertices, and at least two degree-three noncore vertices.",
+    "actual_second_low_vertex_supplied": true,
+    "unpaid_odd_cost_at_most": 1,
+    "cleanup_and_strict_actual_dart_descent": true,
+    "complete_shared_source_reconstruction": true,
+    "explicit_strict_smaller_hypothesis": true,
+    "new_wheel_or_degree_ten_geometry_required": false
+  },
+  "single_ear_law": {
+    "consumer": "FourColor.NativeSingleEarRebase.supplied",
+    "domain": "Native spherical triangular map with off-core degrees three/five/six, remote minimum five, isolated ears, exactly one ear and core degree four or five.",
+    "connector_supplied_from_actual_facial_geometry": true,
+    "rebased_remote_minimum_proved": true,
+    "marker_change_odd_budget_proved": true,
+    "degree_four_core_uses_native_four_continuation": true,
+    "degree_five_core_pays_for_actual_ear_deletion": true,
+    "strict_actual_dart_descent": true,
+    "complete_shared_source_reconstruction": true,
+    "explicit_strict_smaller_hypothesis": true
+  },
+  "actual_frontier": {
+    "supplier": "FourColor.NativeSingleEarFrontier.supplied",
+    "cases_theorem": "FourColor.NativeSingleEarFrontier.remaining_cases",
+    "tight": {
+      "ear_count": 6,
+      "odd_noncore_count": 12,
+      "core_degree": 18
+    },
+    "sparse_single": {
+      "ear_count": 1,
+      "core_degree_range": [
+        6,
+        8
+      ],
+      "odd_noncore_count": "core degree + 4"
+    },
+    "sparse_multiple": {
+      "ear_count_range": [
+        2,
+        5
+      ],
+      "odd_noncore_count": 12,
+      "core_degree": "2 * ear count + 6"
+    },
+    "necessary_residual_conditions_only": true,
+    "terminal_colourings_claimed": false
+  },
+  "audit": {
+    "roots": 28,
+    "reachable_declarations": 28266,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "discharging",
+      "minimal-counterexample assumptions",
+      "bulk colouring data"
+    ],
+    "actual_deletion_low_survival_marker_and_paid_reduction_dependencies_required": true
+  },
+  "validation": {
+    "fresh_modules": 5,
+    "frontend_wall_seconds": 40.406,
+    "warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.NativeReserveEarContinuation",
+        "source_sha256": "87f76777d00f588b01f073bcef3b9946734577b5f4bb0515930417b35977acb9",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.904,
+        "olean_bytes": 122000,
+        "olean_sha256": "b7c2b0a8496440c8a01c23c06619e95e9218f833543be2ec60fe3e222a99f079"
+      },
+      {
+        "module": "MettapediaFourColor.NativeReserveEarFrontier",
+        "source_sha256": "baba54ef0042e5d2e3adf9a39b88fae5979a4a96c392d9c151ddc4bf96b6f5de",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.58,
+        "olean_bytes": 121504,
+        "olean_sha256": "f474ef688da3dbd946ccce9295eadd1a21ba8918e58f3d3222fc596e52ff7ff6"
+      },
+      {
+        "module": "MettapediaFourColor.NativeSingleEarRebase",
+        "source_sha256": "d25dd9c6eb00c2bbe486f6e936ae895ef176a739b4d54096374a65bea6862424",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.987,
+        "olean_bytes": 270528,
+        "olean_sha256": "1482539350667cc51ae8815ae6d148699c699ae7f5a6445f6b0951673b5356c7"
+      },
+      {
+        "module": "MettapediaFourColor.NativeSingleEarFrontier",
+        "source_sha256": "1281e5ef6ae45f166aed3e80bf281197bedf72d7f6150406ab6cd1f7ea6b2239",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.792,
+        "olean_bytes": 255880,
+        "olean_sha256": "de492e952b0095ab5e22654d0d58667c245da1a5e556f28389409b8ebb7063d4"
+      },
+      {
+        "module": "MettapediaFourColor.NativeSingleEarAudit",
+        "source_sha256": "155857974bef23be557c47b705de2b3e9cfd768cce6ddfcef351877d055ba033",
+        "exit_code": 0,
+        "frontend_wall_seconds": 22.143,
+        "olean_bytes": 2600,
+        "olean_sha256": "2a0d7807d134534709b01b0df90613ed4c9366e7c94ca6a08b7ec85a747aaec9"
+      }
+    ],
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "exit_code": 0,
+      "jobs": 11747,
+      "includes_cached_jobs": true,
+      "cached_existing_warnings_present": true
+    }
+  },
+  "open": [
+    "Saturated six-ear continuation",
+    "Saturated multiple-ear sparse continuation",
+    "Single-ear cores of degrees six/seven/eight",
+    "Full recursive simplicity-invariant integration",
+    "Original small terminal coverage",
+    "General higher-degree coverage"
+  ],
+  "new_colouring_tables": 0,
+  "full_goal_complete": false
+}
