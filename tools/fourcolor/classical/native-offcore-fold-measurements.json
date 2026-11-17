@@ -1,0 +1,86 @@
+{
+  "status": "Lean_proved_guarded_offcore_continuation",
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "theorem": "FourColor.NativeOffCoreFourContinuation.original_blocked_colourable",
+  "geometric_supplier": "FourColor.NativeOffCoreFourContinuation.supplied_legal",
+  "source_domain": "A native connected spherical triangular rotation of minimum degree three. A degree-four hub has the marked core and an adjacent opposite neighbour; the other two opposite neighbours have degree sum at most ten. Noncore degrees are at most six, remote degrees at least five, and there are at most twelve total odd noncore vertices.",
+  "explicit_induction_hypothesis": "Every strictly smaller native map in the independently stated minimum-three/upper-six/remote-five/odd-twelve/low-fringe domain is four-colourable.",
+  "proved": [
+    "Actual sphere geometry supplies the other opposite pair as distinct and nonadjacent.",
+    "The old unmerged core remains marked; the merged noncore degree plus four equals the two original opposite degrees.",
+    "Both unmerged opposite vertices lose exactly two native incidences; all output vertices remote from the marker retain their original native degree.",
+    "The upper-six and remote-five bounds survive. The old blocking edge supplies a new low neighbour.",
+    "The total odd noncore count drops by two exactly when both merged vertices were odd; otherwise it is unchanged.",
+    "The fold loses twelve actual darts, and native two-star cleanup returns independent colourability or a strictly smaller minimum-three map in the same domain.",
+    "Every complete smaller colouring reconstructs through cleanup and the fold, retaining shared surviving vertex observations.",
+    "The original blocked-core orientation is transported to the supplied off-core orientation."
+  ],
+  "not_proved": [
+    "Universal geometric supply of an opposite pair with degree sum at most ten.",
+    "Continuation of all exhausted low-core states with no degree-four fringe.",
+    "Independent colourability of every original source with at most seventy-two vertices.",
+    "Universal five/six coverage, higher-degree coverage, or further classical certificate removals."
+  ],
+  "audit": {
+    "roots": 19,
+    "reachable_declarations": 11213,
+    "standard_axioms_only": true,
+    "forbidden_dependencies_excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "discharging",
+      "minimal-counterexample assumptions"
+    ]
+  },
+  "validation": {
+    "fresh_leaf_modules": 4,
+    "fresh_frontend_seconds": 22.424,
+    "source_and_object_hashes_verified": true,
+    "fresh_warnings": 0,
+    "native_code_generation": false,
+    "complete_lane_gate": "passed",
+    "lane_jobs": 11747,
+    "lane_exit": 0,
+    "lane_contains_cached_jobs": true
+  },
+  "modules": [
+    {
+      "module": "MettapediaFourColor.NativeOffCoreFourDegree",
+      "source_sha256": "eb3ef28bcb2c67fe17e6b6ee8861a466061ab718492157eede9b8a811e410c2e",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.369,
+      "olean_bytes": 648336,
+      "olean_sha256": "94e297e07392bd6dea839ad57b7f48d714c7918bc996c068c3f81aa23a7964bd"
+    },
+    {
+      "module": "MettapediaFourColor.NativeOffCoreFourBudget",
+      "source_sha256": "86bcddd6dfe225a3fc2d4f2f82fb7becaaa20c5dcb1fc180255f7dcc48525e0b",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.578,
+      "olean_bytes": 701280,
+      "olean_sha256": "45b1924ca45fb304f694b6180657284d3e1db3e16426f15a1ea04c61c43ad4cf"
+    },
+    {
+      "module": "MettapediaFourColor.NativeOffCoreFourContinuation",
+      "source_sha256": "04d4f6d9c2fcb72070e4257403a51e5d8f088b70c669e30646d5f239290788f3",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.353,
+      "olean_bytes": 614672,
+      "olean_sha256": "9a7a7db6c63fb95fbe52032e3712e8537bbb16065b7d2e17fae3b68c532b3fcf"
+    },
+    {
+      "module": "MettapediaFourColor.NativeOffCoreFourAudit",
+      "source_sha256": "8275e80923d92247eba62859856f8754e30510dad24090c833c149f4942cc48a",
+      "exit_code": 0,
+      "frontend_wall_seconds": 8.124,
+      "olean_bytes": 2608,
+      "olean_sha256": "e4db7b83fe3a8bcacd21e359c59b47144b716366a340f440cd8b436e06faabf7"
+    }
+  ]
+}
