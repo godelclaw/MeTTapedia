@@ -1,0 +1,152 @@
+{
+  "status": "lean_proved_terminating_native_cleanup_and_supplied_reserve_continuation",
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "domain": {
+    "cleanup": "Actual finite connected loopless triangular sphere with a marked core, noncore upper six, remote minimum five, total odd outside the core at most twelve, and an actual low core neighbour.",
+    "high_core": "Minimum-three continuation domain with no noncore four and core degree at least nineteen.",
+    "reserve": "Coexisting noncore degree-three and degree-four vertices, noncore upper six, remote minimum five and at most eleven total odd noncore vertices."
+  },
+  "claims": [
+    "Every loopless native triangular sphere has minimum degree two, without assuming parity or simplicity.",
+    "If a two-star deletes the marked core, rebasing to its actual neighbour preserves the curvature frame and does not increase the odd budget.",
+    "Actual two-star cleanup terminates by six-dart descent, independently colours outputs of at most four vertices or supplies minimum-three geometry in the same upper/remote/odd/low domain.",
+    "The normalization retains injective original vertex and dart maps, commutes with the edge flip, preserves source labels and reconstructs one complete source colouring with every retained observation.",
+    "The exact count is output darts plus six times the number of deletions equals input darts.",
+    "The supplied high-core paid or joint operation now closes back into the minimum-three continuation domain, with positive actual descent, or independently colours the source.",
+    "A three-deletion costs at most one odd slot. A distinct surviving low core neighbour supplies its output low fringe.",
+    "At most eleven odd vertices and coexisting degree-three/degree-four noncore vertices geometrically supply a spare-slot continuation. Cleanup gives strict descent and a minimum-three output with at most twelve odd vertices."
+  ],
+  "scope_limits": [
+    "The spare-slot operation may increase the odd count; the proved bound is twelve, not monotonicity at each move.",
+    "The core marker can move. Complete shared colourings, not independent boundary marginals, are reconstructed.",
+    "The ancestry record concerns the actual two/three deletion chains. It does not assert that a separate four-fold preserves the original edge flip.",
+    "A degree-three vertex without a surviving low neighbour is outside the spare-slot consumer hypothesis.",
+    "The preserved forty-three-vertex stall has no spare slot and remains outside these supplied branches.",
+    "Universal selection at blocked folds, small-core stalls, original sources at most seventy-two vertices and higher-degree coverage remain open.",
+    "No original coverage entry, certificate or discharging rule is removed."
+  ],
+  "audit": {
+    "roots": 20,
+    "reachable_declarations": 9055,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "discharging",
+      "counterexample minimality",
+      "bulk repair data",
+      "five-remote-defect suppliers"
+    ],
+    "required": [
+      "actual native degree-two lower bound",
+      "core-marker rebase and parity",
+      "terminating actual two-star deletions",
+      "strict native dart counts",
+      "retained low fringe",
+      "whole colouring reconstruction",
+      "actual cyclic high-core supply",
+      "spare odd slot and actual surviving low neighbour"
+    ]
+  },
+  "fresh_validation": {
+    "modules": [
+      {
+        "module": "MettapediaFourColor.NativeTriangularMinimum",
+        "source_sha256": "9b2b075cdb5e6fcd9f30abdb2bd6567f0fda3fcfafb72881205f835688b0398b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.07,
+        "olean_bytes": 63224,
+        "olean_sha256": "52aaa4bc37bb9d5a1e987e68ee54ddbcef7e42e3224c7e252e28dc1e2107c4d2"
+      },
+      {
+        "module": "MettapediaFourColor.NativeTwoCoreRebase",
+        "source_sha256": "25356ef7c67b057ce059c79441478cd2e1d6e10dd9d6ab33c7a276e82a2e3091",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.103,
+        "olean_bytes": 595496,
+        "olean_sha256": "f3b431de12320449053d97433c613aa21b4ae24db672d400b845230b93f10d68"
+      },
+      {
+        "module": "MettapediaFourColor.NativeTwoContinuation",
+        "source_sha256": "1f2c7705fc51f2dd84ddc57149993f43ca84ef109eabae8ea46a3d97e13b3d07",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.415,
+        "olean_bytes": 119120,
+        "olean_sha256": "bf8f97156080c73c7607031eb50cb24efdab32b8bbc33adea9b432ae9b74add0"
+      },
+      {
+        "module": "MettapediaFourColor.NativeTwoNormalization",
+        "source_sha256": "264a2be5cabc0129a224c8cab916ae907dd8aa4346087620514b2d52af4e735b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.154,
+        "olean_bytes": 925848,
+        "olean_sha256": "28a9ef62a4ea118da451010c96e116974ed2b3d1e3bccd565702f0d73d0bd9bf"
+      },
+      {
+        "module": "MettapediaFourColor.NativeHighCoreContinuation",
+        "source_sha256": "c7b3e138526c4f6602ec65cec034c185a94f2f1d84d7ea1afe439730b35428cc",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.586,
+        "olean_bytes": 952600,
+        "olean_sha256": "3fb9152c54f56795d8727d955b0dad0198ba36c0316328ae153cc7dfa346d9cc"
+      },
+      {
+        "module": "MettapediaFourColor.NativeReserveThreeContinuation",
+        "source_sha256": "e509ad3c243b4d907306a42e90df2c021af68e09e99999d7ad921088478dc3f1",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.226,
+        "olean_bytes": 499056,
+        "olean_sha256": "b81cb6fd9c1db12ab252592300bdb50767c10bf5c530258baa9dce2f8692c113"
+      },
+      {
+        "module": "MettapediaFourColor.NativeContinuationCleanupAudit",
+        "source_sha256": "aeeb0a492a52487d009fc74d44be60f9d44ebafd6ac5e476a424a385a9252661",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.848,
+        "olean_bytes": 2608,
+        "olean_sha256": "e541a21ab6583765f5aed84a1d45fa223eced566bee218d6c7515cb4fa8bd7f8"
+      }
+    ],
+    "frontend_seconds": 29.402,
+    "source_and_object_hashes_verified": true,
+    "warnings": 0
+  },
+  "lane_gate": {
+    "command": "lanebuild lean/mettapedia 4 FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "jobs": 11747,
+    "exit_code": 0,
+    "contains_cached_jobs": true
+  },
+  "physical_controls": {
+    "status": "program_checked_not_whole_schedule_Lean_proofs",
+    "triangle_fixture": {
+      "vertices": 25,
+      "source": "native-triangle-odd-budget-obstruction.json",
+      "legal_first_only": "Reaches eleven vertices, O=4 and blocked four-stars; its innermost examined caps keep the bound.",
+      "with_spare_slots": "Reaches four vertices in nineteen literal operations, including three spare-slot deletions."
+    },
+    "high_core_fixture": {
+      "vertices": 50,
+      "original_source_reachability_proved": false,
+      "with_spare_slots": "Reaches four vertices, with five spare-slot deletions and two joint-ear deletions."
+    },
+    "negative_stall": {
+      "vertices": 43,
+      "total_odd": 12,
+      "source_core_degree": 8,
+      "result": "No spare slot; existing low-core stall remains."
+    },
+    "original_sources": [
+      4539,
+      4327
+    ],
+    "original_source_replays": "Bounded literal replays retain connectedness and all native frame/odd checks to their fixed time gates; neither complete schedule nor universal coverage is inferred.",
+    "reembedding_used": false,
+    "colouring_search_used": false
+  }
+}
