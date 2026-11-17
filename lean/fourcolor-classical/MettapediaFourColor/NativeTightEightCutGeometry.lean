@@ -1,5 +1,6 @@
 import MettapediaFourColor.NativeTightSixWheelSupply
 import MettapediaFourColor.NativeOctavalentCutBalance
+import MettapediaFourColor.NativeOctavalentLocalFilling
 
 /-!
 # Short-cycle geometry supplied after an actual tight four-ear deletion
@@ -7,8 +8,9 @@ import MettapediaFourColor.NativeOctavalentCutBalance
 The retained source is simple, has one vertex of degree eight, and all its
 other degrees are five or six. Every neighbour of the exceptional vertex
 has degree five. Actual dual cut compensation therefore excludes short
-cyclic cuts. Triangles are faces and four-cycles have diagonals. Five-cycle
-collisions and the full matched-wheel occurrence are separate obligations.
+cyclic cuts. Triangles are faces, four-cycles have diagonals, and induced
+five-cycles through the core have actual degree-five fillings. Full
+matched-wheel recognition and colouring continuation are separate obligations.
 -/
 namespace FourColor.NativeTightEightCutGeometry
 
@@ -91,6 +93,15 @@ theorem four_cycle_chord (four : (threes R core).card = 4)
     (NativeOctavalentCutBalance.minimum (marker) eight outside)
     (cyclic_five R core geometry degrees remote isolated noPair tight noShared away F four)
     ab bc cd da ac bd
+
+include geometry degrees remote isolated noPair tight noShared away in
+theorem five_filling (four : (threes R core).card = 4)
+    (C : cycleGraph 5 ↪g (G)) (through : ∃ i, C i = (marker)) :
+    ∃ v, (G).degree v = 5 ∧ ∀ i, (G).Adj v (C i) := by
+  obtain ⟨eight,outside,neighbours⟩ :=
+    profile R core geometry degrees remote isolated noPair tight noShared away F four
+  exact NativeOctavalentLocalFilling.supplied (source) (spherical) (marker)
+    eight outside neighbours C through
 
 omit F in
 include geometry degrees remote isolated noPair tight noShared away in

@@ -1,0 +1,215 @@
+{
+  "status": "Lean_proved_local_geometric_supplier",
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "source_domain": "Finite connected simple spherical triangulation with one degree-eight core, all other degrees five or six, and every neighbour of the core of degree five.",
+  "generic_geometric_law": {
+    "hypotheses": [
+      "bridgeless spherical cubic graph rotation",
+      "cyclic-five connectivity",
+      "every actual facial period at least five",
+      "joint touched-face cost at most twenty at every exact cyclic five-cut"
+    ],
+    "pointwise_facial_upper_six_assumed": false,
+    "actual_shore_boundaries_supplied": true,
+    "nonterminal_shore_boundary_length": 10,
+    "actual_inward_vertex_loss": 10,
+    "shore_size_with_nonterminal_complement": "5 modulo 10",
+    "matching_cut_ports_independent_on_nonterminal_shores": true,
+    "colouring_assumed": false
+  },
+  "source_supply": {
+    "exact_cut_budget_supplier": "FourColor.NativeOctavalentExactBudget.perimeter",
+    "exact_cut_width_arbitrary": true,
+    "connected_shores_required_for_compensation": true,
+    "five_cut_joint_budget_supplied_from_source": true,
+    "nonterminal_five_cut_avoids_pentagons": true,
+    "nonterminal_five_cut_avoids_exceptional_face": true,
+    "actual_dual_face_vertex_injectivity": true
+  },
+  "local_filling": {
+    "supplier": "FourColor.NativeOctavalentLocalFilling.supplied",
+    "statement": "Every induced five-cycle containing the degree-eight core has an actual degree-five vertex adjacent to all five cycle vertices.",
+    "induced_source_cycle_supplies_actual_dual_cut": true,
+    "both_dual_shores_have_at_least_five_vertices": true,
+    "nonterminal_shores_excluded_by_actual_core_incidence": true,
+    "terminal_five_vertex_shore_supplies_filling": true,
+    "fillings_of_unrelated_five_cycles_claimed": false,
+    "source_colouring_or_favourable_exterior_assumed": false
+  },
+  "actual_four_ear_consumer": {
+    "consumer": "FourColor.NativeTightEightCutGeometry.five_filling",
+    "source_supplied_by_existing_actual_ear_batch": true,
+    "shared_complete_colouring_reconstruction_preserved": true,
+    "strict_actual_dart_descent_preserved": true,
+    "supplied_geometry": [
+      "cyclic-five dual connectivity",
+      "facial source triangles",
+      "chorded source four-cycles",
+      "actual degree-five filling of every induced five-cycle through the exceptional core"
+    ],
+    "matched_wheel_recognition_integrated": false,
+    "four_ear_colouring_continuation_closed": false
+  },
+  "finite_base_obligations": {
+    "binary_five_cycle_gap": "One kernel-checked Boolean five-cycle lemma; 32 binary assignments. The physical graph matching and port contradiction is proved separately.",
+    "new_colouring_tables": 0
+  },
+  "audit": {
+    "roots": 28,
+    "reachable_declarations": 23596,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "discharging",
+      "minimal-counterexample assumptions",
+      "the old global five/six cyclic-five supplier"
+    ],
+    "actual_filling_and_four_ear_source_dependencies_required": true
+  },
+  "validation": {
+    "fresh_modules": 14,
+    "frontend_wall_seconds": 102.307,
+    "warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "native_code_generation": false,
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "exit_code": 0,
+      "jobs": 11747,
+      "includes_cached_jobs": true
+    },
+    "modules": [
+      {
+        "module": "MettapediaFourColor.BalancedFiveShore",
+        "source_sha256": "7fe0a5ff40f34f44e606aa26b00eeee68b9d62997b3670140f68edff8322e826",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.085,
+        "olean_bytes": 544608,
+        "olean_sha256": "c18bff620cf4235c999d24c14c9ba7eefc650299364de7a977dace4ca64fd8c5"
+      },
+      {
+        "module": "MettapediaFourColor.BalancedFivePeeling",
+        "source_sha256": "08f2dfea8561caa818cc688e68cbc666c9a67dc45655eae70cd764d088fe516c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.182,
+        "olean_bytes": 618312,
+        "olean_sha256": "f83aaac42d43754627b9fe40528421f76fbb8aafbd167c2f0a1a3dc4e7ea76b4"
+      },
+      {
+        "module": "MettapediaFourColor.BalancedFivePorts",
+        "source_sha256": "ed58e0e6a864619c74488e5a56c510816d075460efc39622a3f8059a30418ece",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.068,
+        "olean_bytes": 232216,
+        "olean_sha256": "51ad47d30db961a81f13849e8b1e564fd31a7ffe42951814583997db445cd303"
+      },
+      {
+        "module": "MettapediaFourColor.FiveCyclePortExclusion",
+        "source_sha256": "4a6209f2be9dc64634c3813104d1ed0b0711fef5f66f13bc9ea31b1d5f5be14f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.707,
+        "olean_bytes": 201104,
+        "olean_sha256": "d09e6b0060f35e306800055c87f7362bd7af15351c9af8cab3c1744744687ce6"
+      },
+      {
+        "module": "MettapediaFourColor.NativeDualFaceCycle",
+        "source_sha256": "cf384ebaff175d022c929ddb51ecc7b2c2a01082d1fab1d5e9e22b53fa67fbd9",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.799,
+        "olean_bytes": 793632,
+        "olean_sha256": "72af2deec7da828a5de5de7f64a0bb8dabea4e944cf13d4a12444d939fcd35ed"
+      },
+      {
+        "module": "MettapediaFourColor.NativeOctavalentExactBudget",
+        "source_sha256": "8e10bd97ccda331c5b7348bfab5491880e5bea5d3bf39e142ca57bf062a23aa3",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.49,
+        "olean_bytes": 949216,
+        "olean_sha256": "aa2a97252237b480cc44ab757dc7e9dd7f442b0077ccf3cc3d5936b895ed3019"
+      },
+      {
+        "module": "MettapediaFourColor.NativeOctavalentFivePeeling",
+        "source_sha256": "33937c0e520f8fd1da5e3001230afcc1347c38d505eb40ca66a3175f6371804a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.585,
+        "olean_bytes": 568072,
+        "olean_sha256": "1520bbca028ac0a8a243ebe776b9d48181d7998ba80e241453df91bc8d3a21e7"
+      },
+      {
+        "module": "MettapediaFourColor.NativeOctavalentFivePurity",
+        "source_sha256": "3f8ceb3a749093dbe916990d9c9566d20ba125240f28a22760c6db405619992c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.017,
+        "olean_bytes": 731456,
+        "olean_sha256": "ff2f85a15b0c4b80cbe343f88247f998fa78e2d609687acf3491fc8f76c57269"
+      },
+      {
+        "module": "MettapediaFourColor.NativeInducedFiveCut",
+        "source_sha256": "0bca7fb2726bd3a1289cbf89c7116b73d759545e89eea2179220f8c29f72d853",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.852,
+        "olean_bytes": 981256,
+        "olean_sha256": "4730706cf0fc5931fc210550acc6ad7082f20d938cc3dba0962c12b5556dfd79"
+      },
+      {
+        "module": "MettapediaFourColor.NativeMinimumFiveFilling",
+        "source_sha256": "8892e45b80b7598152ebf38d9c63bb66f91b31c60254f0c94cc3d1f5cb9c0a1a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.815,
+        "olean_bytes": 801112,
+        "olean_sha256": "b8ba7cf735b6787fe947fba7aa190d4fc4011768620ecca2c2fa689f5e2cf814"
+      },
+      {
+        "module": "MettapediaFourColor.NativeOctavalentLocalFilling",
+        "source_sha256": "6ff752f0b93ffef90290d2345233b6c8c2fd555da56cc5c884b4081391291d15",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.673,
+        "olean_bytes": 873032,
+        "olean_sha256": "66d5e6202c60aeafbbeb42063f8d64aa3b3504aa0845c2050282293fd36d1ae3"
+      },
+      {
+        "module": "MettapediaFourColor.NativeTightEightCutGeometry",
+        "source_sha256": "6615cf517afdace1df6d676b122fb9833ff67fe0ad512db0c5b7b5c821d0895d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.171,
+        "olean_bytes": 755272,
+        "olean_sha256": "d4e0e3165722b3f6d66e108546b8b50c124c78c9f13644599da3df2e79cad93b"
+      },
+      {
+        "module": "MettapediaFourColor.NativeOctavalentGeometryAudit",
+        "source_sha256": "34e246a03b2c3b67c545c67b07d4dd4709f1a30059dc4251cb02289bd7d12421",
+        "exit_code": 0,
+        "frontend_wall_seconds": 17.102,
+        "olean_bytes": 2608,
+        "olean_sha256": "31340144a7ebba4d24754766df9b33d4e5a973f55e365b4e3ead2911392658c3"
+      },
+      {
+        "module": "MettapediaFourColor.NativeOctavalentLocalFillingAudit",
+        "source_sha256": "1365a57c91bef54e3aace1ca623c6b90d8c51a64335e52788fccf170bc1b9834",
+        "exit_code": 0,
+        "frontend_wall_seconds": 21.761,
+        "olean_bytes": 2608,
+        "olean_sha256": "001eccd313849cce96649b2b26c76d26a8ed79e23fcd0bb9ec0beb7fe45e45d7"
+      }
+    ]
+  },
+  "open": [
+    "Localize matched-wheel recognition and boundary supply to the proved hub-local filling law",
+    "Consume the four-ear composite with the joint odd budget and actual strict descent",
+    "Tight five/six-ear exceptional geometry",
+    "Sparse continuation",
+    "Full recursive simplicity-invariant integration",
+    "Original small terminal coverage",
+    "General higher-degree coverage"
+  ],
+  "full_goal_complete": false
+}

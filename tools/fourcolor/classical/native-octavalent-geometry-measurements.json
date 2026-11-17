@@ -145,5 +145,7 @@
     "Original small terminal coverage",
     "General higher-degree coverage"
   ],
-  "full_goal_complete": false
+  "full_goal_complete": false,
+  "snapshot_commit": "68d03348cf3dcf0c5c459b384fe5079e51dec721",
+  "superseded_by": "native-octavalent-local-filling-measurements.json"
 }

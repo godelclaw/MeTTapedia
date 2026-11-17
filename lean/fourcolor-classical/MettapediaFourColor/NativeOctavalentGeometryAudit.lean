@@ -86,4 +86,4 @@ run_cmd do
     {all.toList.length} declarations. Standard axioms only. The actual \
     four-ear deletion supplies a simple spherical source with cyclic-five \
     dual connectivity, facial triangles and chorded four-cycles. \
-    Five-cycle collisions and complete continuation remain open."
+    Full matched-wheel recognition and complete continuation remain open."

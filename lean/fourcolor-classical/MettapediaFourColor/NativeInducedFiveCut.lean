@@ -47,20 +47,24 @@ variable {V : Type} [Fintype V] [DecidableEq V]
 
 def walk (C : cycleGraph 5 ↪g G) := model.map C.toHom
 
+omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
 theorem walk_cycle (C : cycleGraph 5 ↪g G) : (walk C).IsCycle :=
   model_cycle.map C.injective
 
+omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
 theorem walk_length (C : cycleGraph 5 ↪g G) : (walk C).length = 5 := rfl
 
 def step (C : cycleGraph 5 ↪g G) (i : Fin 5) : G.Dart :=
   ⟨(C i,C (i+1)),C.map_adj_iff.mpr (step_adj i)⟩
 
+omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
 theorem step_mem (C : cycleGraph 5 ↪g G) (i : Fin 5) :
     (step C i).edge ∈ (walk C).edges := by
   fin_cases i <;> simp [step,walk,model,SimpleGraph.Dart.edge]
 
 def vertices (C : cycleGraph 5 ↪g G) : Finset V := Finset.univ.image C
 
+omit [Fintype V] [DecidableRel G.Adj] in
 theorem edge_vertex (C : cycleGraph 5 ↪g G) (e : G.edgeSet)
     (member : e.val ∈ (walk C).edges) (v : V) (inside : v ∈ e.val) :
     v ∈ vertices C := by
@@ -202,7 +206,8 @@ theorem five_le_side (low : ∀ v, 3 ≤ G.degree v) (C : cycleGraph 5 ↪g G)
   simpa only [← Nat.card_eq_fintype_card] using bound
 
 include sphere in
-theorem exists_cyclic_cut (degrees : ∀ v, G.degree v = 5 ∨ G.degree v = 6)
+theorem exists_cyclic_cut_of_cyclic_five (low : ∀ v, 3 ≤ G.degree v)
+    (cyclic : CyclicallyFiveEdgeConnected (H))
     (C : cycleGraph 5 ↪g G) :
     ∃ cut : ExactSizedCyclicEdgeCut H 5,
       (∀ d : G.Dart, ((R).edgeOf d).val ∈ (walk C).edges ↔
@@ -210,7 +215,6 @@ theorem exists_cyclic_cut (degrees : ∀ v, G.degree v = 5 ∨ G.degree v = 6)
         (cut.side (dartOrbitFace R d.symm) ∧ ¬ cut.side (dartOrbitFace R d))) ∧
       5 ≤ Nat.card {f // cut.side f} ∧ 5 ≤ Nat.card {f // ¬ cut.side f} ∧
       ((H).induce cut.side).Connected ∧ ((H).induce (fun f => ¬ cut.side f)).Connected := by
-  let low := NativeFiveSixDual.low degrees
   obtain ⟨side,width,separates,inside,outside⟩ :=
     NativeSphericalCycleCut.exists_cut rotation sphere low (walk C) (walk_cycle C)
   have width₅ : (crossingEdgeFinset H side).card = 5 := width.trans (walk_length C)
@@ -245,9 +249,20 @@ theorem exists_cyclic_cut (degrees : ∀ v, G.degree v = 5 ∨ G.degree v = 6)
     hinside_cycle := cycles side left width₅
     houtside_cycle := cycles _ right widthOpp }
   have paths := induce_both_sides_connected_of_exactSized
-    (NativeTriangularDual.connected rotation sphere)
-    (NativeFiveSixDual.cyclic_five rotation sphere degrees) cut
+    (NativeTriangularDual.connected rotation sphere) cyclic cut
   exact ⟨cut,separates,left,right,paths⟩
+
+include sphere in
+theorem exists_cyclic_cut (degrees : ∀ v, G.degree v = 5 ∨ G.degree v = 6)
+    (C : cycleGraph 5 ↪g G) :
+    ∃ cut : ExactSizedCyclicEdgeCut H 5,
+      (∀ d : G.Dart, ((R).edgeOf d).val ∈ (walk C).edges ↔
+        (cut.side (dartOrbitFace R d) ∧ ¬ cut.side (dartOrbitFace R d.symm)) ∨
+        (cut.side (dartOrbitFace R d.symm) ∧ ¬ cut.side (dartOrbitFace R d))) ∧
+      5 ≤ Nat.card {f // cut.side f} ∧ 5 ≤ Nat.card {f // ¬ cut.side f} ∧
+      ((H).induce cut.side).Connected ∧ ((H).induce (fun f => ¬ cut.side f)).Connected :=
+  exists_cyclic_cut_of_cyclic_five rotation sphere (NativeFiveSixDual.low degrees)
+    (NativeFiveSixDual.cyclic_five rotation sphere degrees) C
 
 end
 end FourColor.NativeInducedFiveCut
