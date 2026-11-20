@@ -1334,6 +1334,16 @@ also permits both fine and retained fields to fluctuate. Matching curved
 generated forms and paying the actual collar/reference ratio and posterior
 variance remain open.
 
+The [input Fisher excess theorem](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonGeneratedInputFisher.lean)
+keeps the next kernel's leading input precision inside its actual
+expectation and bounds the excess by a coupling-independent constant under
+the full first generated Wilson law. Short and zero means are included,
+and all product-score cross terms are retained. An explicit threshold
+makes the unmarked excess arbitrarily small relative to the current
+coupling while both widths remain `4*betaStart`. This averages retained
+outputs; the fixed-retained collar reserve and later-law preservation
+remain open.
+
 The [relative coercivity theorem](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonRelativeCoercivity.lean)
 gives a volume-independent whole-group fluctuation barrier near a canonical
 rooted lift. At thermally small curved centers it retains the actual first

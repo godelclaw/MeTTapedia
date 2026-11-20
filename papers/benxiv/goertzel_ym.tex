@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{20 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7b2d3ae97fcd9ca53943d005f4b22a48d74c6b3c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7b2d3ae97fcd9ca53943d005f4b22a48d74c6b3c/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7b2d3ae97fcd9ca53943d005f4b22a48d74c6b3c/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/98521951e6bb91826271ab145d9c9794a91e770f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/98521951e6bb91826271ab145d9c9794a91e770f/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/98521951e6bb91826271ab145d9c9794a91e770f/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -9339,7 +9339,58 @@ an exact stronger identity and its variance consequence:
 The older-history posterior variance remains an exact nonnegative deficit
 between the complete-score variance and the generated-score variance.
 Thus a coherent mean of the next force does not consume the fluctuation
-budget. No bound on the remaining forcing variance is asserted.
+budget. This identity does not bound the remaining forcing variance at a
+fixed retained field.
+
+\paragraph{Input Fisher excess under the first generated law.}
+\ymlean{WilsonGeneratedInputFisher} gives an averaged estimate for that
+next-kernel force. Let $\mu_1$ be the actual full first Wilson marginal at
+coupling $\beta\geq1$ and incoming width $s\geq4\beta$, and put
+$d\pi_2(V,U)=K_u(V\mid U)dH(V)d\mu_1(U)$, with $0\leq u\leq8\beta$.
+For the same original-link rotations, write $D_\ell(U)=DM_U(\ell)$ and
+$B(V,U)=D\log K_u(V\mid U)$. For every reference index $j$ and finite
+source set $T$, set $G_T(U)=\exp(\sigma_E\beta E_{j,T}(U))$.
+Lean proves
+\begin{equation}\label{eq:first-input-fisher-excess}
+ \mathbb E_{\pi_2}[G_T B^2]
+ \leq u\,\mathbb E_{\mu_1}\!\left[G_T\sum_\ell|D_\ell|^2\right]
+   +129C_{\rm in}e^{H|T|}\sum_e c_e^2,
+\end{equation}
+where, with the existing source entropy $H$ and Wilson reserve $\lambda$,
+\[
+ r_{\rm src}=\sigma_E\lambda,\qquad
+ P_{\rm curv}=\frac{4(256H)^2+8}{r_{\rm src}^2},\qquad
+ C_{\rm in}=2464+(2^{25}+2048)P_{\rm curv}.
+\]
+All constants precede coupling, volume, source anchors and rotation frames.
+The reference index does not count nonlinear integrations.
+
+The proof retains the exact one-link centering and every product-score
+cross term. For $I_u(q,d)=\int\rho_u(q,v)\,\mathrm{score}_u(q,d,v)^2dH(v)$,
+the distinct centered rows have zero cross moment, and
+$I_u(q,d)\leq(u/|q|+416)|d|^2$ when $|q|\geq1/2$.
+On the whole group, including zero means, its positive excess satisfies
+\[
+ \max\{0,I_u(M_U(\ell),d)-u|d|^2\}
+ \leq\bigl(416+512uA_\ell+2^{19}u^2A_\ell^2\bigr)|d|^2,
+\]
+where $A_\ell$ is the implementing local physical-curvature sum.
+The existing full-law source bound pays this envelope; no global
+small-field conditioning is introduced.
+
+At the fixed calibration, both widths remain $4\beta_{\rm start}$.
+For any $\varepsilon>0$, choose
+$\beta_{\rm floor}=\max\{1,129C_{\rm in}/\varepsilon\}$ before volume.
+For $\beta_{\rm floor}\leq\beta\leq\beta_{\rm start}$, the unmarked
+version of \eqref{eq:first-input-fisher-excess}, with the first marginal
+still at $\beta_{\rm start}$, has excess at most
+$\varepsilon\beta\sum c_e^2$. Its leading term retains the actual
+nonlinear mean derivatives and width $4\beta_{\rm start}$.
+It is not identified with the complete matched Gaussian form.
+These results average over the next retained field and concern the first
+generated prior only. Uniform fixed-retained forcing variance, prior-score
+cross terms, coordinate contacts, collar normalization and source
+preservation through later generated laws remain open.
 
 \paragraph{Bounded perturbations of the actual generated response.}
 The same full-Haar identity controls the effect of a bounded change in the
@@ -16452,7 +16503,7 @@ trace-order and quotient certificates.
 
 The targeted leaves, Yang--Mills aggregate and
 \path{ProofStateRegression} build successfully. The exhaustive audit
-inspected $28\,983$ originating declarations in 367 modules,
+inspected $29\,057$ originating declarations in 368 modules,
 including absolute periodic Fourier inversion and exact finite-grid aliasing,
 the ordered integer-path kinetic completion, its signed winding Gram correction,
 uniform responses of every finite order, all-flat vanishing first jet and
