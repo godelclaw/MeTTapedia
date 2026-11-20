@@ -1,0 +1,156 @@
+{
+  "status": "Lean_proved_uniform_joint_odd_boundary_repair_and_admitted_sparse_control",
+  "scope": "A geometric coupled-boundary occurrence has one joint reconstruction law, uniform in both cycle lengths and arbitrary exterior size. The preserved single-ear child with 42 vertices supplies an actual occurrence and an admitted smaller sphere with 23 vertices. Its complete colouring reconstructs the control under an explicit native strict induction hypothesis. Universal sparse supply and full five/six induction remain open.",
+  "mathematical_changes": {
+    "joint_law": "If every compatible auxiliary choice left the inner forbidden colours constant, an odd outer comparison cycle would be two-coloured. Thus compatible nonconstant choices exist and the whole inner ring repairs.",
+    "witness": "Ring slots, auxiliary lists and retained observations consume the same complete quotient field. Shared choices are not replaced by independent marginals.",
+    "geometry": "Complete cyclic stars prove the actual sphere, induced active graph, all ports, connected cluster, independent rigid vertices and connected exterior.",
+    "carrier": "The retained-dart carrier is planar, faithful to quotient labels and strictly smaller in actual darts.",
+    "admission": "The target with 23 vertices has actual spherical geometry, minimum three, offcore upper six, remote minimum five, oddOutside at most twelve and a supplied low fringe.",
+    "ancestry": "Exact target adjacency, injective dart projection into the source with 42 vertices and edge-reversal preservation are proved.",
+    "descent": {
+      "source_vertices": 42,
+      "target_vertices": 23,
+      "source_darts": 240,
+      "target_darts": 126
+    },
+    "data": "Only small cyclic-star geometry and coordinate witnesses are encoded. No colouring table is used."
+  },
+  "proof_roots": [
+    "FourColor.JointOddBoundaryChoice.reconstruct",
+    "FourColor.JointOddWheelRepair.reconstruct",
+    "FourColor.JointOddWheelCarrierRepair.smaller_admissible",
+    "FourColor.SparseOddWheelControl.actual_smaller_carrier",
+    "FourColor.SparseOddWheelAdmitted.edges_exact",
+    "FourColor.SparseOddWheelAdmitted.operation",
+    "FourColor.SparseOddWheelAdmitted.supplied"
+  ],
+  "preserved_control": {
+    "fixture": "tools/fourcolor/classical/three-fringe-stall.json",
+    "fixture_sha256": "38cb68cc52c47cc8fe343ccb33f30d77aaf79a96fb03d4934b3c6534152c7846",
+    "source_parent_vertices": 43,
+    "actual_post_ear_child_vertices": 42,
+    "complete_encoded_rotation_matches_fixture": true,
+    "target_rotation_independently_matches_literal_dart_cleanup": true,
+    "original_source_reachability": "Not proved; not assumed."
+  },
+  "audit": {
+    "roots": 19,
+    "reachable_declarations": 21946,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "classical discharging",
+      "minimal-counterexample assumptions",
+      "bulk colouring data",
+      "unproved native low-fringe wrappers"
+    ],
+    "required": [
+      "uniform coupled outer/inner boundary law",
+      "actual occurrence and sphere",
+      "connected exterior and faithful planar carrier",
+      "exact smaller-map resource frame",
+      "actual dart injection, edge reversal and strict descent",
+      "complete shared reconstruction"
+    ]
+  },
+  "validation": {
+    "fresh_modules": 8,
+    "frontend_wall_seconds": 45.686,
+    "warnings": 0,
+    "native_code_generation": false,
+    "source_and_object_hashes_verified": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.CycleBoundaryRepair",
+        "source_sha256": "76e36b6e21fc416f6ac92f28e54f4cee50e0c1c9176b9529d0c87a99dccca70a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.615,
+        "olean_bytes": 150776,
+        "olean_sha256": "8dcded4dc7e4fb11e2e669b5b09ad0899f4996fd78e08ef0355070cf7f295708"
+      },
+      {
+        "module": "MettapediaFourColor.JointOddBoundaryChoice",
+        "source_sha256": "b3dc2db6e6a212763ac7402ff8abfc10ab5fc1cc5c6bd0e67ac8d1ae45c81455",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.296,
+        "olean_bytes": 123784,
+        "olean_sha256": "e839b194ea6865f815ce7a3747bce78333ba4fc97ae3e0866195697333fd97f4"
+      },
+      {
+        "module": "MettapediaFourColor.JointOddWheelOccurrence",
+        "source_sha256": "d73698d19e8f0f5585c17c45b72c16683496e77eeabdec60db26221f802f2a48",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.499,
+        "olean_bytes": 591000,
+        "olean_sha256": "fdf72dca9ce333b33944f23ecb5a71c3a411df66c805169f9aa9027579d67ffc"
+      },
+      {
+        "module": "MettapediaFourColor.JointOddWheelRepair",
+        "source_sha256": "3a6209e7bc62e88f52f022524230ecedc79137837c6570e2478fbb0c6778af72",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.36,
+        "olean_bytes": 237272,
+        "olean_sha256": "e2d7531ad52c230a0cc906d7efd0054b2045982d75a8cbf46c33f9a110f71b9d"
+      },
+      {
+        "module": "MettapediaFourColor.JointOddWheelCarrierRepair",
+        "source_sha256": "ecdb707aaf308f47481aec7a72b9f229bfda1d3b851519a3ed0a7d4df2b49321",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.498,
+        "olean_bytes": 75624,
+        "olean_sha256": "5869c40a6c3ba03c2900b153f502cb96abfa5a5402f23ab45544f4e17ec92a4d"
+      },
+      {
+        "module": "MettapediaFourColor.SparseOddWheelControl",
+        "source_sha256": "8206f8cc26037a5cd5445bc054e0982f7bcd1e4366ca574e8fc1192ed493d01e",
+        "exit_code": 0,
+        "frontend_wall_seconds": 10.884,
+        "olean_bytes": 1769768,
+        "olean_sha256": "1fd4bff9277b98264a56e68c33876eada82211c5e555647b12d11415b0099864"
+      },
+      {
+        "module": "MettapediaFourColor.SparseOddWheelAdmitted",
+        "source_sha256": "9b3543216ba05f7ca50fcf5040833ebd286953b571e677259137d44c9dc07d69",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.751,
+        "olean_bytes": 1133080,
+        "olean_sha256": "fcbd9daad02d50f97b2abc8cf2dd7135eb24d2fb1586fb7095deb77df63e61a3"
+      },
+      {
+        "module": "MettapediaFourColor.JointOddWheelAudit",
+        "source_sha256": "ee5d99d8501e189915c89a5b8dc9dfe756a65848f1cfcbcbccfcfcd899e1efdf",
+        "exit_code": 0,
+        "frontend_wall_seconds": 9.783,
+        "olean_bytes": 2600,
+        "olean_sha256": "e005a0efc9625e846e06b23a0c0ccc65828182949bd2f401dce6411360cb847f"
+      }
+    ],
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "exit_code": 0,
+      "jobs": 11747,
+      "includes_cached_jobs": true,
+      "new_leaf_modules_checked_separately": true
+    }
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_certificate_removals": 0
+  },
+  "remaining": [
+    "Geometric supply and normalized recursive admission for the joint operation on every remaining sparse saturated native case.",
+    "The finite control consumes the uniform law; it is not a universal supplier.",
+    "Discharge native Smaller and original SourceSmaller.",
+    "Independent structural colouring of the original sources with at most 72 vertices.",
+    "Universal coverage beyond five/six spherical triangulations."
+  ],
+  "full_five_six_theorem": false,
+  "full_goertzel_theorem": false
+}
