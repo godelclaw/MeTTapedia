@@ -1,0 +1,152 @@
+{
+  "status": "Lean_proved_tight_six_ear_continuation_and_actual_original_source_consumer",
+  "scope": "The geometrically supplied twelve-wheel has a connected open boundary, an actual planar normalized quotient, a low fringe and the native upper/remote/odd resource frame. Tight six-ear continuation closes using the explicit strict native induction hypothesis. The actual original five/six source consumer now leaves only sparse saturated ear counts one through five. The two recursive hypotheses and independent small source bases remain open.",
+  "theorems": [
+    "FourColor.FiveRimOpenBoundary.interior_boundary",
+    "FourColor.FiveRimOpenBoundary.consecutive_free",
+    "FourColor.FiveRimOpenBoundary.connected",
+    "FourColor.MatchedWheelOffCoreFrame.upper",
+    "FourColor.MatchedWheelOffCoreFrame.remote_minimum",
+    "FourColor.FiveRimTwelveBudget.source_eighteen",
+    "FourColor.FiveRimTwelveContinuation.supplied",
+    "FourColor.NativeTightTwelveContinuation.supplied",
+    "FourColor.NativeSparseSaturatedFrontier.supplied",
+    "FourColor.NativeSparseSaturatedFrontier.remaining_cases",
+    "FourColor.NativeSparseSaturatedFrontier.not_tight",
+    "FourColor.OriginalSparseSaturatedFrontier.supplied"
+  ],
+  "mathematical_changes": {
+    "boundary": "Every actual selected hat-star exterior interval remains inside the open cluster boundary; complete boundary connectivity is derived.",
+    "frame": "Off-core source upper and lower degrees suffice; no degree-six bound is imposed on the contracted twelve-valent source hub.",
+    "resource": "Euler derives eighteen original odd vertices. Twelve odd petals are removed and at most six actual shared free vertices are charged, giving at most twelve noncore odd vertices.",
+    "quotient": "Existing facial normalization supplies an actual spherical triangular native map, complete edge ancestry, low fringe and off-core simplicity.",
+    "descent": "Normalization and the preceding joint ear deletion preserve strict actual dart descent.",
+    "reconstruction": "One complete child colouring reconstructs the wheel and the original ear batch with compatible shared witnesses.",
+    "original_source": "The supplied original source entry consumes the new continuation; its residual has one to five ears, oddOutside twelve and core degree twice the ear count plus six. These are necessary conditions on arbitrarily large maps."
+  },
+  "recursive_status": {
+    "native_Smaller": "Explicit and not discharged.",
+    "original_SourceSmaller": "Explicit and not discharged.",
+    "original_small_bases": "The at-most-seventy-two alternative is not independently coloured.",
+    "full_five_six_theorem": false,
+    "full_goertzel_theorem": false
+  },
+  "audit": {
+    "roots": 12,
+    "reachable_declarations": 28994,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "classical discharging",
+      "minimal-counterexample assumptions",
+      "bulk colouring data",
+      "unproved curvature low-fringe wrappers"
+    ],
+    "required_dependencies": [
+      "actual connected source open boundary",
+      "planar facial normalization with retained edge ancestry",
+      "off-core frame with exceptional source hub",
+      "exact eighteen-odd original account",
+      "joint odd budget and supplied free low vertex",
+      "native degree-two cleanup",
+      "actual ear batch and strict dart descent",
+      "actual original-source entry and complete reconstruction"
+    ]
+  },
+  "validation": {
+    "fresh_modules": 8,
+    "frontend_wall_seconds": 46.881,
+    "warnings": 0,
+    "native_code_generation": false,
+    "source_and_object_hashes_verified": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.FiveRimOpenBoundary",
+        "source_sha256": "e527e77cf54e4db0abdc5845796b12414661c1f188e7031ccd7a727f305fdbcf",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.862,
+        "olean_bytes": 926552,
+        "olean_sha256": "0ce2d0508d6d94307cc1aa8bc86a6689fbaa7dccaef38e124eb591d732e4c73f"
+      },
+      {
+        "module": "MettapediaFourColor.MatchedWheelOffCoreFrame",
+        "source_sha256": "728585a7a531f1756e42947f47730c9af7f212126669c61f19caa0c1dc774601",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.861,
+        "olean_bytes": 414008,
+        "olean_sha256": "10981d1995ee1a75da6eddab0924cd6e16449c4c736de08a06960bf0fe807c4c"
+      },
+      {
+        "module": "MettapediaFourColor.FiveRimTwelveBudget",
+        "source_sha256": "da608afe7aca34de438c764f9a20b6215dbd7d7f9df66307514ff106f8f605fe",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.561,
+        "olean_bytes": 110048,
+        "olean_sha256": "6b926d2b6cd7519c2f7f5d782fb02c73e096d596381b1f9acfe2025c1d4808ac"
+      },
+      {
+        "module": "MettapediaFourColor.FiveRimTwelveContinuation",
+        "source_sha256": "cc9da282096a14dc5619c7a71d98437dd1d28c2e92101337530eee5084c3047f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.779,
+        "olean_bytes": 333600,
+        "olean_sha256": "bc07c37e53c3b8a37f42ca9094572185f619d257a955fcfdcfe965b7418aacec"
+      },
+      {
+        "module": "MettapediaFourColor.NativeTightTwelveContinuation",
+        "source_sha256": "c4cb970fbb1334a09897c2e6de466b0b6be6b134af331ad0ccfb3cbbaf23b2e1",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.692,
+        "olean_bytes": 211632,
+        "olean_sha256": "9376cbe5a778a6bda470fe8d3b003410052c16258341dd010e743ccd8d2acc20"
+      },
+      {
+        "module": "MettapediaFourColor.NativeSparseSaturatedFrontier",
+        "source_sha256": "cc74db652cffe9e66e2ad2c13226380f61bcabc697ced3a275baed2ba27fde3f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.492,
+        "olean_bytes": 151752,
+        "olean_sha256": "19e4c7706086ca1a9f849fbabdba43c75572b6dc0b57dbc16aeed7e50d23232e"
+      },
+      {
+        "module": "MettapediaFourColor.OriginalSparseSaturatedFrontier",
+        "source_sha256": "c6e6e6634d2d6145ffd49b2543622e448920e87863d5d0fa499eec8a23ad6453",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.922,
+        "olean_bytes": 655616,
+        "olean_sha256": "5da8b09fc277b1d506512e021dfc80652e16150c3c3d40e8b4e587a32e6a1bcd"
+      },
+      {
+        "module": "MettapediaFourColor.NativeTightTwelveContinuationAudit",
+        "source_sha256": "6d546a0d26461e98052c27534047edc338ac2e6ce2d24c1506477f938c164200",
+        "exit_code": 0,
+        "frontend_wall_seconds": 12.712,
+        "olean_bytes": 2608,
+        "olean_sha256": "721831267661c304285c5a90a60831b5df49c638bf97e6eb770bab88ce5027af"
+      }
+    ],
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "exit_code": 0,
+      "jobs": 11747,
+      "includes_cached_jobs": true,
+      "new_leaf_modules_checked_separately": true
+    }
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_certificate_removals": 0
+  },
+  "remaining": [
+    "Compatible admitted continuation on sparse saturated ear counts one through five, including the preserved single-ear control.",
+    "Discharge both native and original-source strict induction hypotheses.",
+    "Independent structural colouring of small original five/six sources.",
+    "Universal coverage beyond five/six spherical triangulations."
+  ]
+}
