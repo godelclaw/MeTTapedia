@@ -197,6 +197,17 @@ private lemma neighborhood_square_source (n j : ℕ) {β s : ℝ}
   convert hres using 1
   ring
 
+/-- A reusable source-marked local curvature moment under the full first
+generated law. The reference index is independent of integration depth. -/
+theorem source_neighborhood_square (n j : ℕ) {β s : ℝ}
+    (hβ : 0 < β) (hs : 4 * β ≤ s) (l : Link 4 n)
+    (T : Finset (Plaquette 4 (doubleIndex n))) :
+    (∫ U, Real.exp (sourceRate * β * energy j T U) * (neighborhoodAction U l) ^ 2
+      ∂fineLaw n (WilsonGeneratedSourceEntry.density n β s)) ≤
+      ((4 * (256 * WilsonGeneratedSourceEntry.entropy) ^ 2 + 8) / (curvatureRate * β) ^ 2) *
+        Real.exp (WilsonGeneratedSourceEntry.entropy * (T.card : ℝ)) :=
+  neighborhood_square_source n j hβ hs l T
+
 /-- Explicit volume-independent price; the existing source calibration is unchanged. -/
 def remainderPrice : ℝ :=
   1536 * 256 ^ 2 * (4 * (256 * WilsonGeneratedSourceEntry.entropy) ^ 2 + 8) / curvatureRate ^ 2

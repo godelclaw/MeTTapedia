@@ -87,6 +87,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure
 import Mettapedia.QuantumTheory.YangMills.WilsonLocalTempering
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelRadialKinetic
+import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedInputFisher
 import Mettapedia.QuantumTheory.YangMills.WilsonRelativeCoercivity
 import Mettapedia.QuantumTheory.YangMills.WilsonPrimitiveMinimum
 import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak
@@ -1163,6 +1164,13 @@ theorem small_field_node_checked_regression :
 #check WilsonKernelInputResponse.hasDerivAt_mean
 #check WilsonKernelInputResponse.centerScore_eq
 #check WilsonKernelInputResponse.inputScore_is_log_derivative
+#check WilsonGeneratedInputFisher.centerScore_second_moment
+#check WilsonGeneratedInputFisher.product_input_fisher
+#check WilsonGeneratedInputFisher.rowExcess_curvature
+#check WilsonGeneratedInputFisher.source_rowExcess
+#check WilsonGeneratedInputFisher.joint_input_fisher_identity
+#check WilsonGeneratedInputFisher.actual_input_fisher_sharp
+#check WilsonGeneratedInputFisher.fixed_width_input_excess_small
 #check WilsonConditionalFisher.weighted_kernel_ward
 #check WilsonConditionalFisher.weighted_generated_fisher_le
 #check WilsonConditionalFisher.weighted_fisher_deficit

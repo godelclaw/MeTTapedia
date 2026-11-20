@@ -2404,6 +2404,37 @@ at arbitrary fields. `inputScore_is_log_derivative` identifies the next
 kernel's input score, including its differentiated Haar normalizer. Zero
 path means are allowed; the normalizer subtracts the exact one-link mean.
 
+[WilsonGeneratedInputFisher.lean](WilsonGeneratedInputFisher.lean) pays the
+next kernel's input Fisher excess under the full first generated Wilson law.
+For `I(s,q,d) = integral rho_s(q,v)*centerScore(s,q,d,v)^2`, it proves
+`I <= (s/norm(q)+416)*norm(d)^2` when `norm(q)>=1/2`. The complete product
+score has second moment `sum I`; distinct centered rows cancel exactly.
+The positive excess `max(0,I-s*norm(d)^2)` is bounded on the whole group by
+`(416+512*s*A+2^19*s^2*A^2)*norm(d)^2`, where `A` is the implementing local
+physical curvature sum. Zero means remain included.
+
+Put `H = WilsonGeneratedSourceEntry.entropy`, `r = sourceRate*wilsonReserve`,
+`P = (4*(256*H)^2+8)/r^2` and `C = 2464+(2^25+2048)*P`. For `beta>=1`,
+incoming width `s>=4*beta`, outgoing width `0<=u<=8*beta`, every reference
+index `j` and source set `T`, `actual_input_fisher_sharp` bounds the complete
+next-kernel input-score second moment, marked by `exp(sourceRate*beta*energy(j,T))`,
+by `u` times the actual marked expectation of the squared mean-derivative
+rows, plus `129*C*sum(c^2)*exp(H*card(T))`. The frames and amplitudes describe
+actual original-link rotations. Both kernels, the first generated prior
+and all normalizers remain explicit. Constants precede coupling, volume,
+reference index, source anchors and frames; the excess coefficient is
+independent of coupling. Taking both widths `4*beta` gives the fixed calibration.
+For any `epsilon>0`, `fixed_width_input_excess_small` chooses the explicit
+threshold `max(1,129*C/epsilon)` before volume and frames. For
+`threshold<=beta<=betaStart`, with both actual widths still `4*betaStart`
+and the first Wilson prior at `betaStart`, the unmarked excess is at most
+`epsilon*beta*sum(c^2)`. The leading term still uses the actual nonlinear
+mean derivatives and width `4*betaStart`.
+This averages retained outputs and concerns the first marginal only. It
+does not pay a fixed-retained conditional reserve, the prior-score cross
+terms, coordinate contacts, local collar normalization or arbitrary-depth
+source preservation.
+
 [WilsonConditionalFisher.lean](WilsonConditionalFisher.lean) extends fresh
 Fisher control to each fixed retained field `V`. If `F` is any nonempty
 actual generated prior and `B = D log K_s(V | U)`, then under the literal
