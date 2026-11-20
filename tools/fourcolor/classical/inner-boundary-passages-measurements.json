@@ -6,18 +6,20 @@
     "FourColor.InnerBoundaryPassages.injective_of_reversed_repeats",
     "FourColor.NativeAnnulusPassages.boundary_edge",
     "FourColor.NativeAnnulusPassages.boundary_injective",
-    "FourColor.NativeAnnulusPassages.boundaryHom_injective"
+    "FourColor.NativeAnnulusPassages.boundaryHom_injective",
+    "FourColor.AnnularFacePassages.boundary_injective"
   ],
   "hypotheses": {
     "native": "Actual spherical triangular rotation system with literal dart simplicity.",
     "rim": "An injective indexed rim, disjoint from the boundary.",
     "passages": "Four consecutive actual outgoing positions at each boundary vertex: preceding boundary, current rim, next rim, next boundary.",
-    "degrees": "Each boundary vertex has degree five or six."
+    "degrees": "Each boundary vertex has degree five or six.",
+    "source_interpretation": "Three consecutive actual source facial corners supply the native passages, with an injective inner rim disjoint from the proposed boundary; outer boundary injectivity is derived."
   },
   "conclusion": "The boundary map and its cycle graph homomorphism are injective. No finite width bound or successful colouring is assumed.",
   "audit": {
-    "roots": 5,
-    "reachable_declarations": 6116,
+    "roots": 6,
+    "reachable_declarations": 7279,
     "standard_axioms_only": true,
     "excluded": [
       "completed Four Colour theorem",
@@ -29,12 +31,13 @@
     "required_dependencies": [
       "actual vertex cyclicity",
       "separated-star reversal",
-      "reversed-repeat descent"
+      "reversed-repeat descent",
+      "source facial-corner interpretation"
     ]
   },
   "validation": {
-    "fresh_modules": 2,
-    "frontend_wall_seconds": 8.124,
+    "fresh_modules": 3,
+    "frontend_wall_seconds": 11.477,
     "warnings": 0,
     "native_code_generation": false,
     "modules": [
@@ -42,17 +45,25 @@
         "module": "MettapediaFourColor.InnerBoundaryPassages",
         "source_sha256": "a539db349a29717317ca98212d39e311cad5e20e34e1eaa71384965cb635bb48",
         "exit_code": 0,
-        "frontend_wall_seconds": 4.365,
+        "frontend_wall_seconds": 4.108,
         "olean_bytes": 957408,
         "olean_sha256": "862953e91ff61fe80cfcb9332e943ce049b66ce932e31af733a8ae7a408cff68"
       },
       {
-        "module": "MettapediaFourColor.InnerBoundaryPassagesAudit",
-        "source_sha256": "9d262be7f0d674458777a658376dd78f1ab39a7236bc8442d40fb2b0d7a5c1cb",
+        "module": "MettapediaFourColor.AnnularFacePassages",
+        "source_sha256": "c50d84892228758c8542a557f59e5816e3747e3549ceeb2a3684a0d29fa9e3e9",
         "exit_code": 0,
-        "frontend_wall_seconds": 3.759,
+        "frontend_wall_seconds": 3.425,
+        "olean_bytes": 169832,
+        "olean_sha256": "a63f1c8ccec5d8cbc9c4d1a417ce761497533cbf085bf4137960df25a423322d"
+      },
+      {
+        "module": "MettapediaFourColor.InnerBoundaryPassagesAudit",
+        "source_sha256": "bf98c97c1eb101c28bb70ce79fbb23fe685cd9d510ada76cfc753bb879699982",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.944,
         "olean_bytes": 2600,
-        "olean_sha256": "e8fb27ac01e549cdc5672760e4cb2dfa8ecd9cbc68719fd869881bbe2d2f32af"
+        "olean_sha256": "7002cf4fb2b75f54d56bebcf205afea7350a21fa1c122e9ce2cf5220c624ae81"
       }
     ],
     "lane_gate": {
