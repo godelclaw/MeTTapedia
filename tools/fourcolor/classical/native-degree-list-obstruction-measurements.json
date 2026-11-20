@@ -1,0 +1,191 @@
+{
+  "status": "Lean_proved_native_geometry_and_program_checked_selection_obstruction",
+  "exact_failed_implication": "The sparse native degree/odd frame alone supplies an independent rigid set containing the exceptional core whose degree-saturated active graph has a non-Gallai component touching that core.",
+  "definitions": {
+    "rigid": "Any independent vertex set S containing core18.",
+    "saturated": "A vertex v outside S is eligible when it has at least degree(v)-3 neighbours in S.",
+    "non_Gallai": "A connected component has a biconnected block which is neither a clique nor an odd cycle."
+  },
+  "result": "The actual ear-deletion child has no such component for any rigid set. This refutes that geometric supplier, not colouring reconstruction by joint boundary relations.",
+  "program_replay": {
+    "status": "program_checked_counterexample_to_saturated_non_gallai_supplier",
+    "fixture_sha256": "38cb68cc52c47cc8fe343ccb33f30d77aaf79a96fb03d4934b3c6534152c7846",
+    "post_graph_sha256": "863d9776b721e8ae2b353629332c9accb5fa2505d047a3a0e883bf2a2abb393a",
+    "flips": [
+      {
+        "removed": [
+          15,
+          20
+        ],
+        "added": [
+          8,
+          12
+        ]
+      },
+      {
+        "removed": [
+          14,
+          35
+        ],
+        "added": [
+          7,
+          15
+        ]
+      }
+    ],
+    "native_parent": {
+      "vertices": 43,
+      "darts": 246,
+      "core_degree": 8,
+      "odd_outside": 12,
+      "isolated_ears": 1
+    },
+    "post_ear": {
+      "vertices": 42,
+      "darts": 240,
+      "core_degree": 7
+    },
+    "maximal_independent_sets": {
+      "independent_sets": 5452,
+      "mask_sum": 4827331792408528,
+      "mask_xor": 1260538430992
+    },
+    "all_independent_sets": {
+      "independent_sets": 179686,
+      "mask_sum": 123574698676317928,
+      "mask_xor": 705504168024
+    },
+    "eligible_non_gallai_components_touching_core": 0,
+    "positive_controls_non_gallai_components": [
+      8,
+      13
+    ],
+    "original_source_reachability": "not proved",
+    "scope": "The degree-saturated non-Gallai supplier fails on this auxiliary map. Joint boundary laws can still repair Gallai components or use deficient vertices. No obstruction to those operations or to source colourability is proved.",
+    "selection_result_Lean_proved": false
+  },
+  "program_commands": [
+    "python3 tools/fourcolor/classical/check_native_degree_lists.py"
+  ],
+  "program_sources": [
+    {
+      "path": "tools/fourcolor/classical/check_native_degree_lists.py",
+      "sha256": "b94aaf1e7f6a3d1c11a9d7313e73310a07b3a2ecb84f5a0a08db5a7dca443a04"
+    },
+    {
+      "path": "tools/fourcolor/classical/check_native_degree_lists.c",
+      "sha256": "74392dfd888abfabff317c585d3119d8c1409bf7259edc564b5ec55d92261cef"
+    }
+  ],
+  "geometric_bridge": {
+    "parent_spherical": true,
+    "parent_minimum": 3,
+    "parent_offcore_upper": 6,
+    "parent_remote_minimum": 5,
+    "parent_core_degree": 8,
+    "parent_odd_outside": 12,
+    "isolated_ears": 1,
+    "post_ear_graph_is_actual_native_deletion_child": true,
+    "induced_adjacency_isomorphism": true,
+    "complete_colouring_reconstruction": true,
+    "strict_actual_darts": [
+      246,
+      240
+    ],
+    "program_and_Lean_rotations_match_including_cyclic_order": true,
+    "original_source_reachability": "Not proved; not assumed."
+  },
+  "proof_roots": [
+    "FourColor.SparseDegreeListObstruction.Post.sphere",
+    "FourColor.SparseDegreeListObstruction.Post.degree_profile",
+    "FourColor.SparseDegreeListObstruction.Parent.frame",
+    "FourColor.SparseDegreeListObstruction.Parent.isolated",
+    "FourColor.SparseDegreeListNativeControl.iso",
+    "FourColor.SparseDegreeListNativeControl.geometry",
+    "FourColor.SparseDegreeListNativeControl.dart_count",
+    "FourColor.SparseDegreeListNativeControl.strict_darts",
+    "FourColor.SparseDegreeListNativeControl.reconstruct"
+  ],
+  "audit": {
+    "roots": 11,
+    "reachable_declarations": 10174,
+    "standard_axioms_only": true,
+    "selection_obstruction_is_not_a_Lean_theorem": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "classical discharging",
+      "minimal-counterexample assumptions",
+      "bulk colouring data"
+    ]
+  },
+  "validation": {
+    "fresh_modules": 3,
+    "frontend_wall_seconds": 28.114,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.SparseDegreeListObstruction",
+        "source_sha256": "767557bf685fcc12c8430a29fc3659f3f6338b45bb3fc548ad4e2f817ba2e846",
+        "exit_code": 0,
+        "frontend_wall_seconds": 18.94,
+        "olean_bytes": 1818432,
+        "olean_sha256": "82bafe5134ba8a094b1876457d03bb80894cac84698d22fd0d2d82a674c67f48"
+      },
+      {
+        "module": "MettapediaFourColor.SparseDegreeListNativeControl",
+        "source_sha256": "d1209fc1ac235ce82694cc6e122c0fc48177f8dc94cc1edc96c50b6286f022d5",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.647,
+        "olean_bytes": 138312,
+        "olean_sha256": "35d6ecdc9ee3c82241255aba91b9e54220c0e15d6bca2e27679d1c81774c881d"
+      },
+      {
+        "module": "MettapediaFourColor.SparseDegreeListAudit",
+        "source_sha256": "08f6ecfb0c4ccc51a5d2652ce20126de6e2c9478af3e4e38ca9f5408ac7d823c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.527,
+        "olean_bytes": 2608,
+        "olean_sha256": "ec8b252c5cf2d297dafff51feb9518cf3736b799f80a0e3f3d2591d1085f7d52"
+      }
+    ],
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "exit_code": 0,
+      "jobs": 11747,
+      "includes_cached_jobs": true,
+      "existing_cached_warnings_present": true,
+      "new_leaf_modules_checked_separately": true
+    }
+  },
+  "background": [
+    {
+      "title": "Beyond Degree Choosability",
+      "authors": [
+        "Daniel W. Cranston",
+        "Landon Rabern"
+      ],
+      "url": "https://arxiv.org/abs/1511.00350v1",
+      "role": "Background for the degree-list criterion; not a Lean axiom."
+    }
+  ],
+  "scope_limits": [
+    "The obstruction concerns degree-saturated non-Gallai selection on one auxiliary spherical map.",
+    "It does not exclude joint repair on Gallai components or operations admitting deficient vertices.",
+    "It does not prove original-source reachability or obstruct source colourability.",
+    "Universal five/six geometric supply, both strict induction hypotheses and independent source bases remain open."
+  ],
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_certificate_removals": 0
+  },
+  "full_five_six_theorem": false,
+  "full_goertzel_theorem": false
+}
