@@ -469,7 +469,12 @@ once-generated prior. Their exact one-step transport has explicit rate and
 entropy losses and does not certify a linear-depth horizon. The intended
 induction re-derives sources from each current effective action; the
 current-action identification, modified partition ratio and activity
-reconstruction remain unproved. Jensen's inequality improves the initial thermal-centering
+reconstruction remain unproved. The finite-width kernel remainder has a
+selected-link mean cost `C_R/beta` under the actual full first generated
+law and its next joint law, including zero path means and short-reference
+source marks. This is a value estimate averaged over retained backgrounds;
+the conditional collar/reference ratio and signed reserve remain open.
+Jensen's inequality improves the initial thermal-centering
 constant. A gap-free curvature-dual estimate supplies the algebraic
 positive-tilt reserve. Applying it to the physical law still requires the
 actual convex conditional chart and kinetic-relative bounds. An explicit
