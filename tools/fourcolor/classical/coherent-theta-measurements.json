@@ -1,0 +1,173 @@
+{
+  "status": "Lean_proved_uniform_joint_theta_repair_and_admitted_flipped_control",
+  "scope": "An induced theta with one shared spoke, a two-port anchor, a fixed five-vertex upper path and arbitrary lower-path length reconstructs from every complete quotient colouring under explicit geometric port and exterior-edge hypotheses. The saved edge-flipped control supplies those hypotheses and returns to an actual admitted smaller sphere. Universal supply and the full five/six induction remain open.",
+  "mathematical_changes": {
+    "paired_path_law": "For a path whose omitted colours come in repeated pairs, unequal endpoint pairs always extend; a diagonal endpoint pair extends exactly when that colour occurs among the omitted pairs.",
+    "joint_choice": "The exact endpoint relation of the lower path and the shared auxiliary choice are retained together. A permanent joint lock would force two adjacent exterior colours to be equal.",
+    "witness": "All observed lists and inequalities come from one complete quotient colouring. Every vertex outside the active region retains that same witness.",
+    "geometry": "Complete cyclic stars establish the actual sphere, induced theta and shared spoke, all external ports, connected cluster, independent rigid vertices and connected exterior.",
+    "admission": "The new operation uses the existing twenty-three-vertex sphere with independently proved minimum three, offcore upper six, remote minimum five, oddOutside at most twelve and low fringe.",
+    "ancestry": "Exact target adjacency, actual injective dart projection and preservation of edge reversal are proved.",
+    "descent": {
+      "source_vertices": 42,
+      "target_vertices": 23,
+      "source_darts": 240,
+      "target_darts": 126
+    },
+    "data": "Four cyclic-star replacements and small coordinate witnesses are used. No colouring table is encoded."
+  },
+  "proof_roots": [
+    "FourColor.PairedColourPath.exact",
+    "FourColor.CoherentThetaChoice.supplied",
+    "FourColor.CoherentThetaRepair.reconstruct",
+    "FourColor.CoherentThetaCarrierRepair.smaller_admissible",
+    "FourColor.FlippedSparseThetaControl.actual_smaller_carrier",
+    "FourColor.FlippedSparseThetaAdmitted.edges_exact",
+    "FourColor.FlippedSparseThetaAdmitted.operation",
+    "FourColor.FlippedSparseThetaAdmitted.supplied"
+  ],
+  "preserved_control": {
+    "geometric_change": {
+      "removed_edge": [
+        15,
+        20
+      ],
+      "added_edge": [
+        8,
+        12
+      ]
+    },
+    "literal_rotation_matches_saved_flip": true,
+    "saved_rotation_receipt_sha256": "dc84b07d52c03a43ea69d35e9ae68a9c7db9185d644d41f36fdabaf9a1b024be",
+    "active_region_change": "The shared vertex26 is included in the joint repair rather than retained with a fixed colour.",
+    "original_source_reachability": "Not proved; not assumed.",
+    "strict_induction_hypothesis": "NativeTwoSeamContinuation.Smaller remains explicit."
+  },
+  "audit": {
+    "roots": 20,
+    "reachable_declarations": 21410,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "classical discharging",
+      "minimal-counterexample assumptions",
+      "bulk colouring data",
+      "unproved low-fringe suppliers"
+    ],
+    "required": [
+      "exact joint path relations",
+      "actual occurrence and sphere",
+      "connected exterior and planar carrier",
+      "independent target resource frame",
+      "actual dart ancestry and strict descent",
+      "complete shared reconstruction"
+    ]
+  },
+  "validation": {
+    "fresh_modules": 9,
+    "frontend_wall_seconds": 47.31,
+    "warnings": 0,
+    "native_code_generation": false,
+    "source_and_object_hashes_verified": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.PairedColourPath",
+        "source_sha256": "cf65aaec20e9b146ef0027b554a49cc391b6e7a0aaec73a0fb854c924dbf4537",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.121,
+        "olean_bytes": 152984,
+        "olean_sha256": "03c262e8f79c461b4e38c869890283a65cd2b7f6399db71d4c67ee0c6721152d"
+      },
+      {
+        "module": "MettapediaFourColor.CoherentThetaChoice",
+        "source_sha256": "d6083974bce4b06f97e9eb546e6d2e2b341811f1eb1817d8667bb8f52ea24e71",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.284,
+        "olean_bytes": 96592,
+        "olean_sha256": "0033ec8585e706fd5cc97e002c2eedc537efccb2d89b68147c6abd39e4f0054a"
+      },
+      {
+        "module": "MettapediaFourColor.CoherentThetaListRepair",
+        "source_sha256": "66b5c4b7a06740e75d20b64543304070e1c0eca604420cf1425d2720a6d6629a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.849,
+        "olean_bytes": 366640,
+        "olean_sha256": "499cf2d6f8c723e34fdaa8447e47d823f9a1cd203e9f9db9fc91c829f5d81181"
+      },
+      {
+        "module": "MettapediaFourColor.CoherentThetaOccurrence",
+        "source_sha256": "fafbf82ad4ec7a313c79e8524daf20d08ca692cbc2173d4dcc087fb9275bade9",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.311,
+        "olean_bytes": 310944,
+        "olean_sha256": "01bfa2319baf04c4b11ebd9b2a5ee0833d3864dc107dc5d0da6f91755d2ebc3c"
+      },
+      {
+        "module": "MettapediaFourColor.CoherentThetaRepair",
+        "source_sha256": "f52060b09859c1b4cb6694b783ed4fdce303947b4ed907e1f213c27282310b7f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.238,
+        "olean_bytes": 241984,
+        "olean_sha256": "bafed998bffcca52081af193bce9e64ec9c765fce9d99224a8d3c9e91905b94d"
+      },
+      {
+        "module": "MettapediaFourColor.CoherentThetaCarrierRepair",
+        "source_sha256": "8bcd8a122a3563c302b5e2c5821130af48d9eb3a9a6796002867a209f447935c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.486,
+        "olean_bytes": 73488,
+        "olean_sha256": "fe0709d3cc79587e744aef48de11c443beaa07ec6022cc872f97c21d8e5d2cc8"
+      },
+      {
+        "module": "MettapediaFourColor.FlippedSparseThetaControl",
+        "source_sha256": "ce94c2635ae9e4728efe5e98702e3f15c25099d4ec881ed3cfc7ed9d03bea168",
+        "exit_code": 0,
+        "frontend_wall_seconds": 10.892,
+        "olean_bytes": 894904,
+        "olean_sha256": "36790353ce40bd025ea011ab64deff6c0ca4b072e9a10cdd6104e50506899daa"
+      },
+      {
+        "module": "MettapediaFourColor.FlippedSparseThetaAdmitted",
+        "source_sha256": "78d2619b85fc308986b9c9fc8cd4879e889aaba6a05949ec6f01bb35e38c994d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.425,
+        "olean_bytes": 104856,
+        "olean_sha256": "9d4112482796e4547e6daf8130cce7c0ef3897a13d50c1013a1c4d2a6cb83295"
+      },
+      {
+        "module": "MettapediaFourColor.CoherentThetaAudit",
+        "source_sha256": "f86ade719bff490168c624da18f431a9019e509cd80df6e8833772ba93c25bea",
+        "exit_code": 0,
+        "frontend_wall_seconds": 9.704,
+        "olean_bytes": 2608,
+        "olean_sha256": "6ec0183175427ff91c26076c9f8ec6e97cbdbdc5db4202bfcffd7b3e4d3c9aaa"
+      }
+    ],
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "exit_code": 0,
+      "jobs": 11747,
+      "includes_cached_jobs": true,
+      "existing_cached_warnings_present": true,
+      "new_leaf_modules_checked_separately": true
+    }
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_certificate_removals": 0
+  },
+  "remaining": [
+    "Geometric supply and normalized recursive admission throughout the sparse saturated native frontier.",
+    "Discharge native Smaller and original SourceSmaller.",
+    "Independent structural colouring of the original sources with at most72vertices.",
+    "Universal coverage beyond five/six triangulations."
+  ],
+  "full_five_six_theorem": false,
+  "full_goertzel_theorem": false
+}
