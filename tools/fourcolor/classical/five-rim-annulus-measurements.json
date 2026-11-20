@@ -1,0 +1,142 @@
+{
+  "status": "Lean_proved_geometrically_supplied_all_five_annulus_and_native_tight_six_ear_occurrence",
+  "scope": "For an actual all-five rim, complete source stars supply an injective outer circuit. Deleting hub and rim supplies an actual triangular disk with boundary degree three or four, hence no boundary chords. At hub degree twelve this supplies an actual matched wheel, six shared free attachments, reconstruction from one complete quotient colouring and strict retained-dart descent. The tight native six-ear consumer is integrated. Native normal-form admission and the full colouring induction remain open.",
+  "theorems": [
+    "FourColor.FiveRimAnnulus.cells",
+    "FourColor.FiveRimAnnulus.boundary_injective",
+    "FourColor.FiveRimAnnulus.neighbours",
+    "FourColor.FiveRimOuterReturns.lost_neighbours",
+    "FourColor.FiveRimOuterReturns.advance",
+    "FourColor.FiveRimOuterReturns.returns",
+    "FourColor.FiveRimOuterGeometry.cap",
+    "FourColor.FiveRimOuterGeometry.boundary_adj",
+    "FourColor.FiveRimTwelveWheel.occurrence",
+    "FourColor.FiveRimTwelveWheel.free_card",
+    "FourColor.FiveRimTwelveWheel.shared_free",
+    "FourColor.FiveRimTwelveWheel.strict_retained_darts",
+    "FourColor.FiveRimTwelveWheel.reconstruct",
+    "FourColor.NativeTightTwelveOccurrence.supplied"
+  ],
+  "source_geometry": {
+    "general_annulus": "Finite simple spherical triangulation of minimum degree five, hub of degree n+5, all its neighbours of degree five, all other vertices of degree five or six.",
+    "supplied": "Actual outer facial corners, boundary injectivity, full induced exterior, inherited Euler balance, complete ordered cap and chordless outer boundary.",
+    "twelve_wheel": "Alternate outer vertices are independent; every rim vertex has exactly one designated free attachment; actual shared free vertices are retained.",
+    "native_consumer": "A geometric tight six-ear source with isolated ears, disjoint ear connectors, no adjacent marked pair and off-core simplicity. Joint ear deletion supplies the simple twelve-wheel source.",
+    "not_assumed": [
+      "a successful colouring",
+      "independent marginal boundary choices",
+      "global facial-triangle or four-cycle filling laws",
+      "a completed Four Colour theorem"
+    ]
+  },
+  "witness_and_descent": {
+    "input": "One proper complete colouring of the actual simple quotient graph.",
+    "output": "One proper complete source colouring, agreeing on every retained non-petal vertex with that same quotient witness.",
+    "strict": "The retained quotient carrier has fewer actual source darts, and the preceding six-ear batch has strict dart descent.",
+    "not_yet_proved": [
+      "Connected open cluster boundary for the native facial normal form.",
+      "Admitted normalized quotient with full resource bounds.",
+      "Discharge of the recursive colouring hypotheses."
+    ]
+  },
+  "audit": {
+    "roots": 14,
+    "reachable_declarations": 11979,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "classical discharging",
+      "minimal-counterexample assumptions",
+      "bulk colouring data"
+    ],
+    "required_dependencies": [
+      "actual disk chord exclusion",
+      "actual punctured wheel boundary and retained triangular returns",
+      "outer boundary injectivity from complete source stars",
+      "complete joint colouring reconstruction",
+      "actual native ear deletion and faithful simple realization",
+      "strict retained and native source dart inequalities"
+    ]
+  },
+  "validation": {
+    "fresh_modules": 6,
+    "frontend_wall_seconds": 29.103,
+    "warnings": 0,
+    "native_code_generation": false,
+    "source_and_object_hashes_verified": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.FiveRimAnnulus",
+        "source_sha256": "f60e36e552c95fd9efd6d40ab6ee73b33132a934e4f31bfe5d63bd7a7f416b96",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.796,
+        "olean_bytes": 310552,
+        "olean_sha256": "3d56a32358caadd827c5926895baadce151561aac49782e9a9cfb2befc4ed9c1"
+      },
+      {
+        "module": "MettapediaFourColor.FiveRimOuterReturns",
+        "source_sha256": "555c04f331c1de37cd4dac46c8c54376518da95b41cf4a53831fd90ea81aa120",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.383,
+        "olean_bytes": 625192,
+        "olean_sha256": "afd1cb03918752a6067c3b771ae4e90155a97cdbb3f6c06186f8ef25f2d50c5b"
+      },
+      {
+        "module": "MettapediaFourColor.FiveRimOuterGeometry",
+        "source_sha256": "fe84829d140dfefc6c7a1486bcf7250f1df3b7eac10b72290036b7999e044e5d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.131,
+        "olean_bytes": 770008,
+        "olean_sha256": "04db141ac7d0b055d5e290fc3edca835bb59457a7360ce780763232af07039b2"
+      },
+      {
+        "module": "MettapediaFourColor.FiveRimTwelveWheel",
+        "source_sha256": "84020d2b1c6c2fd8296ca58908b9f0a7e6974127cf3e2054bc0e9d0b0834e7b0",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.037,
+        "olean_bytes": 475208,
+        "olean_sha256": "fda928d54a6b639ad7cd7b51870b7ce916311438ebbbd2af5c5df0e024fa5a70"
+      },
+      {
+        "module": "MettapediaFourColor.NativeTightTwelveOccurrence",
+        "source_sha256": "dfaa9bb3c1edfede48c10276278e5a5afc49f3ed926408993706b547a16a8835",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.002,
+        "olean_bytes": 292616,
+        "olean_sha256": "19891aad1869087eeabd5995ede13f0f29c48aebb403f47c6e4179092838a386"
+      },
+      {
+        "module": "MettapediaFourColor.FiveRimAnnulusAudit",
+        "source_sha256": "752e1d0d9c6faca65a1c9e021c44ef5948930dbf89951d072def76a8a339349b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.754,
+        "olean_bytes": 2728,
+        "olean_sha256": "d8de1e837d6c8e1d47a9215169c977739725cabd75776a5391a24e00fcd85695"
+      }
+    ],
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "exit_code": 0,
+      "jobs": 11747,
+      "includes_cached_jobs": true,
+      "new_leaf_modules_checked_separately": true
+    }
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_certificate_removals": 0
+  },
+  "remaining": [
+    "Connected boundary, planar native normalization and resource-preserving tight six-ear continuation.",
+    "All other saturated source patterns, including the unresolved single-ear control.",
+    "Closed well-founded native and original-source induction.",
+    "Independent small original five/six source bases.",
+    "Universal coverage beyond five/six spherical triangulations."
+  ]
+}
