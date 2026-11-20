@@ -1,6 +1,6 @@
 # Ben Goertzel proof-attempt formalization index
 
-Yang–Mills entry updated: 2026-11-14. Four Colour entry updated: 2026-11-17.
+Yang–Mills entry updated: 2026-11-20. Four Colour entry updated: 2026-11-17.
 Navier–Stokes entry updated: 2026-10-14. The P-versus-NP entry retains its earlier status.
 
 The [Four Colour overview](goertzel_4cp.pdf) develops catalogue-independent
@@ -474,6 +474,11 @@ selected-link mean cost `C_R/beta` under the actual full first generated
 law and its next joint law, including zero path means and short-reference
 source marks. This is a value estimate averaged over retained backgrounds;
 the conditional collar/reference ratio and signed reserve remain open.
+On a fixed admissible torus the isolated unit-strength exponential of its
+negative six-link sum instead grows at least as `exp(2*beta)` for all sufficiently
+large `beta`, under that same normalized full first marginal. This disproves a
+coupling-uniform price for that separated exponential. The complete coupled
+kernel and smaller exponential strengths are not ruled out.
 Jensen's inequality improves the initial thermal-centering
 constant. A gap-free curvature-dual estimate supplies the algebraic
 positive-tilt reserve. Applying it to the physical law still requires the
