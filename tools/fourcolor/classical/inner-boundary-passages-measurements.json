@@ -1,0 +1,79 @@
+{
+  "status": "Lean_proved_native_boundary_injectivity_from_actual_star_passages",
+  "scope": "An internal geometric lemma. Passage supply from arbitrary saturated sources, boundary chord exclusion, complete wheel continuation and five/six source colouring are not established by this result.",
+  "theorems": [
+    "FourColor.InnerBoundaryPassages.opposite_of_separated",
+    "FourColor.InnerBoundaryPassages.injective_of_reversed_repeats",
+    "FourColor.NativeAnnulusPassages.boundary_edge",
+    "FourColor.NativeAnnulusPassages.boundary_injective",
+    "FourColor.NativeAnnulusPassages.boundaryHom_injective"
+  ],
+  "hypotheses": {
+    "native": "Actual spherical triangular rotation system with literal dart simplicity.",
+    "rim": "An injective indexed rim, disjoint from the boundary.",
+    "passages": "Four consecutive actual outgoing positions at each boundary vertex: preceding boundary, current rim, next rim, next boundary.",
+    "degrees": "Each boundary vertex has degree five or six."
+  },
+  "conclusion": "The boundary map and its cycle graph homomorphism are injective. No finite width bound or successful colouring is assumed.",
+  "audit": {
+    "roots": 5,
+    "reachable_declarations": 6116,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "classical discharging",
+      "minimal-counterexample assumptions",
+      "bulk colouring data"
+    ],
+    "required_dependencies": [
+      "actual vertex cyclicity",
+      "separated-star reversal",
+      "reversed-repeat descent"
+    ]
+  },
+  "validation": {
+    "fresh_modules": 2,
+    "frontend_wall_seconds": 8.124,
+    "warnings": 0,
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.InnerBoundaryPassages",
+        "source_sha256": "a539db349a29717317ca98212d39e311cad5e20e34e1eaa71384965cb635bb48",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.365,
+        "olean_bytes": 957408,
+        "olean_sha256": "862953e91ff61fe80cfcb9332e943ce049b66ce932e31af733a8ae7a408cff68"
+      },
+      {
+        "module": "MettapediaFourColor.InnerBoundaryPassagesAudit",
+        "source_sha256": "9d262be7f0d674458777a658376dd78f1ab39a7236bc8442d40fb2b0d7a5c1cb",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.759,
+        "olean_bytes": 2600,
+        "olean_sha256": "e8fb27ac01e549cdc5672760e4cb2dfa8ecd9cbc68719fd869881bbe2d2f32af"
+      }
+    ],
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "exit_code": 0,
+      "jobs": 11747,
+      "includes_cached_jobs": true,
+      "cached_existing_warnings_present": true,
+      "new_leaf_modules_checked_separately": true
+    }
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_certificate_removals": 0
+  },
+  "new_colouring_tables": 0,
+  "full_five_six_source_theorem_complete": false,
+  "full_goertzel_proof_complete": false
+}
