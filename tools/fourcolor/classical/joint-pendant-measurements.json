@@ -1,0 +1,202 @@
+{
+  "status": "Lean_proved_uniform_joint_pendant_repair_and_admitted_native_control",
+  "scope": "A cycle has a two-vertex arm and a one-vertex arm at its first two adjacent positions. Their actual shared exterior vertices force different arm-root colours. The cycle and all remaining attached paths have arbitrary length. Every complete quotient colouring reconstructs through this law. The saved native control supplies the occurrence and an independently admitted smaller target; universal supply and the full five/six induction remain open.",
+  "mathematical_changes": {
+    "path_repair": "Each internal path vertex avoids the common rigid colour and one exterior observation; the terminal avoids the rigid colour and two exterior observations. Backwards greedy reconstruction is uniform in path length.",
+    "joint_choice": "For the two-vertex arm a--b and adjacent one-vertex arm z, a and b avoid the same exterior observation X; b and z share observation Y. A direct two-case argument on X=Y supplies a!=z, keeping the shared observations from one complete quotient field.",
+    "cycle_repair": "The resulting forbidden cycle colours are nonconstant. CycleBoundaryRepair.nonconstant constructs the entire cycle jointly.",
+    "complete_witness": "All vertices outside the active region retain the same complete quotient witness. Internal, ring and terminal external edges are explicitly accounted for.",
+    "planar_geometry": "An induced occurrence, connected cluster, independent rigid vertices and connected exterior give an actual faithful planar quotient with strict retained-dart descent.",
+    "native_admission": "The literal raw quotient has thirteen odd noncore vertices. Deleting its actual degree-three vertex34 with two degree-five noncore neighbours gives a separately constructed twenty-two-vertex spherical target with ten odd noncore vertices.",
+    "normalization_reconstruction": "A complete target colouring restores the deleted vertex with a fourth colour, then the same field supplies all shared pendant observations and reconstructs the whole source.",
+    "actual_ancestry": "Injective target-to-source dart maps preserve edge reversal into both the forty-two-vertex child and the forty-three-vertex native parent.",
+    "unbounded_parameters": [
+      "cycle length",
+      "all attached path lengths except the two explicitly coupled canonical arms"
+    ],
+    "colouring_tables_used": false
+  },
+  "actual_control": {
+    "child_vertices": 42,
+    "parent_vertices": 43,
+    "target_vertices": 22,
+    "child_darts": 240,
+    "parent_darts": 246,
+    "target_darts": 120,
+    "target_core_degree": 14,
+    "target_odd_outside": 10,
+    "target_minimum": 3,
+    "target_offcore_upper": 6,
+    "target_remote_minimum": 5,
+    "target_low_fringe": true,
+    "cluster_vertices": 20,
+    "active_vertices": 12,
+    "rigid_vertices": 8,
+    "shared_cycle": [
+      19,
+      22,
+      26,
+      30,
+      33
+    ],
+    "pendant_paths": [
+      [
+        1,
+        20
+      ],
+      [
+        2
+      ],
+      [
+        3
+      ],
+      [
+        4
+      ],
+      [
+        5,
+        13
+      ]
+    ],
+    "shared_exterior_vertices": [
+      12,
+      23,
+      24
+    ],
+    "literal_target_cyclic_stars_match_saved_candidate": true,
+    "strict_induction_hypothesis": "NativeTwoSeamContinuation.Smaller remains explicit in supplied and parent_supplied.",
+    "original_source_reachability": "Not proved; not assumed.",
+    "not_a_universal_supplier": true
+  },
+  "proof_roots": [
+    "FourColor.PendantPathRepair.anchored",
+    "FourColor.JointPendantCycleRepair.repair",
+    "FourColor.JointPendantRepair.reconstruct",
+    "FourColor.JointPendantCarrierRepair.smaller_admissible",
+    "FourColor.SparseJointPendantControl.actual_smaller_carrier",
+    "FourColor.SparseJointPendantAdmitted.edges_exact",
+    "FourColor.SparseJointPendantAdmitted.operation",
+    "FourColor.SparseJointPendantAdmitted.parent_operation",
+    "FourColor.SparseJointPendantAdmitted.parent_supplied"
+  ],
+  "audit": {
+    "roots": 18,
+    "reachable_declarations": 21759,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "classical discharging",
+      "minimal-counterexample assumptions",
+      "bulk colouring tables",
+      "unproved low-fringe suppliers"
+    ],
+    "required": [
+      "uniform path and joint cycle repair",
+      "actual occurrence and sphere",
+      "connected exterior and faithful planar carrier",
+      "independently proved target resource frame",
+      "complete shared reconstruction",
+      "actual parent dart ancestry and strict descent"
+    ]
+  },
+  "validation": {
+    "fresh_modules": 8,
+    "frontend_wall_seconds": 39.035,
+    "warnings": 0,
+    "native_code_generation": false,
+    "source_and_object_hashes_verified": true,
+    "independent_literal_target_rotation_check": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.PendantPathRepair",
+        "source_sha256": "33146ec9d445d655a8ecee2b70433ad25f7b9be58a0b00377641847d5a908a8d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.279,
+        "olean_bytes": 314984,
+        "olean_sha256": "94869f5c5ff45162b81ace3ae8c626a3c11736e173544636ecb043541a90d2fc"
+      },
+      {
+        "module": "MettapediaFourColor.JointPendantCycleRepair",
+        "source_sha256": "bdb14afa32bf8a85146b2d0e0eff8b7144c42914a47d010032e69022a3e1bd92",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.487,
+        "olean_bytes": 509040,
+        "olean_sha256": "e0289f83df3da8f1dc62e3ff79a5ad3b9ea0d98a1e0be3eef6ac514b75a1f1c1"
+      },
+      {
+        "module": "MettapediaFourColor.JointPendantOccurrence",
+        "source_sha256": "7db4dccf629a6b57681cf1d7308840671da73b521aa48096168213c5fceeb81b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.282,
+        "olean_bytes": 342616,
+        "olean_sha256": "0d1cee462b0831839e5642d641b5ad6af7c6327aa4e8d4c6c26189c48d238bdf"
+      },
+      {
+        "module": "MettapediaFourColor.JointPendantRepair",
+        "source_sha256": "e81693628ab7e05fbfa7fddf5be8fa65aa914f441a216e5230c3907c11935573",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.633,
+        "olean_bytes": 210104,
+        "olean_sha256": "7ace36132bd2a9110288ba7b255df106b37952b8a6cc9cb98481b170b6abe21b"
+      },
+      {
+        "module": "MettapediaFourColor.JointPendantCarrierRepair",
+        "source_sha256": "1474a6f38b3ef9356e8397e2ec0fa30bbdfb8cda783aae740b7462cae5f98ae6",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.549,
+        "olean_bytes": 77424,
+        "olean_sha256": "ee5f305c806d1ea0783dc2063d1db93c72d4a02361d9897da925af96a4b78e4f"
+      },
+      {
+        "module": "MettapediaFourColor.SparseJointPendantControl",
+        "source_sha256": "d01b81083443c8856103430a5181ebb5a85df33edd704b2ef1a0cc8ae91999e3",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.853,
+        "olean_bytes": 532944,
+        "olean_sha256": "ca57336951e336a5cd2ac1e6e170805ee53ad8b94132d92d2cdebb4d9144a841"
+      },
+      {
+        "module": "MettapediaFourColor.SparseJointPendantAdmitted",
+        "source_sha256": "4ba038ab0cca369bc5fb8f479373784fa9d1821a5a47dce7ceeb390bee90c643",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.556,
+        "olean_bytes": 1126696,
+        "olean_sha256": "dc3eae8cfb08c22f707669ff42d0b19131dfaf4bc8f068711d66392d7fc5db4e"
+      },
+      {
+        "module": "MettapediaFourColor.JointPendantAudit",
+        "source_sha256": "ad1eb7ae4617f5c944cb1c1ee172e85b0561433758744b944971e58dadc046a9",
+        "exit_code": 0,
+        "frontend_wall_seconds": 9.396,
+        "olean_bytes": 2608,
+        "olean_sha256": "b4ab0e3dbe2c0e8eba4150ca288073cfdf669ae5c59f23ca8adffe11f7716eda"
+      }
+    ],
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "exit_code": 0,
+      "jobs": 11747,
+      "includes_cached_jobs": true,
+      "existing_cached_warnings_present": true,
+      "new_leaf_modules_checked_separately": true
+    }
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_certificate_removals": 0
+  },
+  "remaining": [
+    "Geometric supply and admitted normalization on every reachable saturated native state.",
+    "Discharge native Smaller and original SourceSmaller.",
+    "Independently colour the original sources with at most72vertices.",
+    "Universal geometric coverage beyond five/six triangulations."
+  ],
+  "full_five_six_theorem": false,
+  "full_goertzel_theorem": false
+}
