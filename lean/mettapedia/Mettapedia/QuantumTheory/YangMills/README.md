@@ -329,6 +329,18 @@ fine links. `blockField_gaugeAct` proves gauge equivariance;
 the periodic seam. `dist_blockEdge_zero` proves exact factor-two rescaling
 of the circle sup metric at the even base points.
 
+[CutoffScheduleCompatibility.lean](CutoffScheduleCompatibility.lean) proves
+that a fixed physical period `p` refined by odd factors `q` has
+`2^j | p*q` exactly when `2^j | p`. Thus dyadic histories with depths tending
+to infinity eventually fail on every such fixed-period family. The statement
+is connected to the existing `scaleIndex_side` geometry; for example,
+`4*3^n` never permits a third factor-two elimination. The odd ultraviolet
+schedule in the October Wilson construction therefore needs a geometry or
+cutoff-limit adapter before it can carry these exact dyadic histories.
+This arithmetic obstruction does not identify either family's generated
+measure or invalidate its construction. Allowing the physical period to
+depend on the cutoff would require a corresponding joint-limit theorem.
+
 `SU2WilsonAssembly.ScaleTwo` constructs the product-Haar block chart: first
 halves and unused edges remain fluctuation variables, while second halves
 are recovered from the prescribed coarse products. Its positive
@@ -4702,6 +4714,23 @@ the existing Haar bounds. Full ordered higher link responses, generated
 priors, chart and regional normalizers, and source-weighted bad regions
 remain application obligations.
 
+[WilsonGeneratedNormalizerMoments.lean](WilsonGeneratedNormalizerMoments.lean)
+extends the value bound to every path mean, including zero:
+`abs(R_u(q)) <= (64*u+1024)*(1-norm(q))^2` for `u>=0`, `norm(q)<=1`.
+Let `H=WilsonGeneratedSourceEntry.entropy` and
+`r=sourceRate*wilsonReserve`. For the actual full first Wilson marginal
+`mu_1`, `beta>=1`, first width `s>=4*beta` and next width `0<=u<=8*beta`,
+the source-marked selected-link bound is
+`integral exp(sourceRate*beta*energy j T U) * sum_(l in L) abs(R_u(mean U l))
+ <= C_R*card(L)/beta*exp(H*card(T))`, where
+`C_R=1536*256^2*(4*(256*H)^2+8)/r^2`.
+Constants precede volume, link selection and short-reference source anchors.
+A shifted-tail estimate makes the price quadratic in `H`; no global chart
+conditioning or Gaussian replacement occurs. The estimate also holds under
+the actual next joint law, averaging retained fields. This pays one explicit
+kernel interaction value. Uniform fixed-background collar/reference ratios,
+ordered derivatives, the score variance and later generated laws remain open.
+
 [WilsonKernelCompletion.lean](WilsonKernelCompletion.lean) proves the
 pairwise cubic response bound for the actual kernel residual on its
 nonconvex regular path set. Fine plaquette potentials at most
@@ -6052,6 +6081,23 @@ The current Gaussian conditional also has a minimizing retained-field
 shift with `4*gamma*mass(m) <= delta*mass(A)`, uniformly in volume and
 finer depth, where `gamma = uniformConditionalRate 4`. This bounds the
 current shift, not the combined shift of every eliminated history level.
+
+[WilsonFlatGaussianSourceTrace.lean](WilsonFlatGaussianSourceTrace.lean)
+prices the same normalized reference source by the complete source covariance
+`C H⁻¹ C*`, retaining the generated Schur precision and the next block term.
+Writing `u=9*energyUpper*t`, its logarithmic moment is at most the smaller of
+`6*card T` and `u*Re tr(C H⁻¹ C*)/(2*(1-u))`. At the unchanged source rate it
+also satisfies `log E exp(t*beta*F_T/2) <= 6*kappa*card T`, where
+`kappa=localHistoryCoercivity 4`. The hypotheses remain `alpha,delta>=4`,
+`beta>0`, a flat retained background and `0<=t<=sourceRate`; constants precede
+volume, finer depth, reference index and background. The source rows are the
+existing scaled reference rows, so their covariance trace lies in
+`[0,9*card T]`. The count is by source anchors, not bad-region seeds.
+[GaussianSourceTrace.lean](../../ProbabilityTheory/GaussianSourceTrace.lean)
+supplies the reusable estimate and its bounded-nonlinear-weight corollary,
+which keeps the perturbed potential's own infimum and the existing Lipschitz
+displacement and noise costs. No curved generated-Haar comparison, connected
+activity estimate or signed reserve follows from these Gaussian bounds.
 
 [WilsonHaarSchurResponse.lean](WilsonHaarSchurResponse.lean) preserves the
 actual generated partition under left translation of the independent
