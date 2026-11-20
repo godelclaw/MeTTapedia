@@ -86,6 +86,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure
 import Mettapedia.QuantumTheory.YangMills.WilsonLocalTempering
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget
+import Mettapedia.QuantumTheory.YangMills.WilsonKernelRadialKinetic
 import Mettapedia.QuantumTheory.YangMills.WilsonRelativeCoercivity
 import Mettapedia.QuantumTheory.YangMills.WilsonPrimitiveMinimum
 import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak
@@ -2174,6 +2175,12 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget.fixed_width_selected
 #check Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget.fixed_width_jointCost
 #check Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget.fixed_width_small
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelRadialKinetic.mean_dispersion_deriv_sq_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelRadialKinetic.logZ_curve_second_split
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelRadialKinetic.cell_logZ_kinetic_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelRadialKinetic.cell_radial_subtraction_thermal
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelRadialKinetic.flat_cell_velocity_le_curvature
+#check Mettapedia.QuantumTheory.YangMills.WilsonKernelRadialKinetic.flat_velocity_sum_le_curvature
 
 #check Mettapedia.QuantumTheory.YangMills.WilsonRelativeCoercivity.conjugation_chord
 #check Mettapedia.QuantumTheory.YangMills.WilsonRelativeCoercivity.relativeCurvature

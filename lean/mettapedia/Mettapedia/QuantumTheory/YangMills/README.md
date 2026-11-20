@@ -5607,6 +5607,30 @@ integrating a collar with its reference partition, moving minimum, sources
 and generated interactions remain open, as does the signed curvature reserve.
 The chord-mass error does not supply an all-history kinetic-relative bound.
 
+[WilsonKernelRadialKinetic.lean](WilsonKernelRadialKinetic.lean) isolates
+the signed radial subtraction in the actual log-normalizer Hessian.
+For sixteen unit paths `a_i`, tangent velocities `w_i`, mean `q`, dispersion
+`F=1-norm(q)^2` and `E=avg(norm(w_i-avg(w))^2)`, it proves
+`inner(q,avg(w))^2 <= F*E` and the genuine dispersion response bound
+`(dF)^2 <= 4*F*E`. At `r=norm(q)>=1/2`, the radial subtraction
+`(s*radialMean(s,r)/r-s^2*radialVariance(s*r))*(inner(q,avg(w))/r)^2`
+is at most `8*s*F*E`. The exact second-response identity retains the
+mean-acceleration contact with its actual coefficient and sign.
+
+The physical curvature witness gives coefficient `4096*s*neighborhoodAction`
+against `E`. Fine plaquette chords at most theta in the declared neighborhood,
+with `0<=theta<=1/512`, imply `r>=1/2` and coefficient `2^19*s*theta^2`.
+For `s=4*betaStart`, `beta>=1`, `p>=0`, `0<=betaStart<=2*beta` and
+`beta>=262144*p^2`, local plaquette chords at most `p/sqrt(beta)` give
+thermal coefficient `2^22*p^2/beta` against `beta*E`.
+At every locally flat background, `E` is at most 256 times
+the neighborhood's squared plaquette-holonomy derivatives. The global
+coefficient is `2^18`, with arbitrary flat torus holonomy and no counting
+gap. These constants precede volume and rotation frames. Comparing the
+rows at curved fields with the complete generated kinetic form, paying
+bad means and the full posterior variance, and integrating the collar
+with its reference partition remain open. No clock law is assumed.
+
 [WilsonRootedCenterComparison.lean](WilsonRootedCenterComparison.lean)
 pays the path-alignment premise at a localized rooted center. For
 `W=rootedChart(V,b)`, every original path has chord at most `2*norm(b)`
