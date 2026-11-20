@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{20 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/51d0e9b97e50619b9d34fe274873c1eeb560ebba/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/51d0e9b97e50619b9d34fe274873c1eeb560ebba/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/51d0e9b97e50619b9d34fe274873c1eeb560ebba/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7b2d3ae97fcd9ca53943d005f4b22a48d74c6b3c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7b2d3ae97fcd9ca53943d005f4b22a48d74c6b3c/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7b2d3ae97fcd9ca53943d005f4b22a48d74c6b3c/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -2249,6 +2249,49 @@ means are outside this Hessian statement. These derivatives are relative
 to Haar measure; a coordinate Jacobian is a separate contribution.
 Integrated relative entropy and nonlinear conditional covariance estimates
 are not consequences of this cost bound alone.
+
+\paragraph{A curvature-row bound for the radial subtraction.}
+\ymlean{WilsonKernelRadialKinetic} sharpens one part of the response
+without a counting-metric gap. For a linkwise $C^2$ field curve and its
+sixteen actual unit-quaternion paths $P_i(t)$, evaluate responses at $t=0$ and put
+\[
+ q=\tfrac1{16}\sum_iP_i,\qquad F=1-|q|^2,\qquad
+ \mathcal E=\tfrac1{16}\sum_i|\dot P_i-\dot q|^2.
+\]
+Tangency gives $\langle q,\dot q\rangle^2\leq F\mathcal E$ and
+$|\dot F|^2\leq4F\mathcal E$. With $r=|q|>0$,
+$m_s(r)=\mathbb E_{sr}[\operatorname{Re}U]$ and
+$v_s(r)=\operatorname{Var}_{\nu_{sr}}(\operatorname{Re}U)$, the exact identity is
+\begin{align*}
+ \frac{d^2}{dt^2}\log Z_s(q)
+ &=\frac{s m_s(r)}r\bigl(|\dot q|^2+\langle q,\ddot q\rangle\bigr)
+   -\mathcal D_s,\\
+ \mathcal D_s&=\left(\frac{s m_s(r)}r-s^2v_s(r)\right)
+       \left(\frac{\langle q,\dot q\rangle}r\right)^2.
+\end{align*}
+For $s\geq0$ and $r\geq1/2$, Lean proves
+$\mathcal D_s\leq8sF\mathcal E$, with its sign retained.
+Fine plaquette chords at most $\theta$, with $0\leq\theta\leq1/512$,
+in the declared path neighborhood imply $r\geq1/2$ and
+$\mathcal D_s\leq2^{19}s\theta^2\mathcal E$.
+At $s=4\beta_{\rm start}$, $\beta\geq1$, $p\geq0$,
+$0\leq\beta_{\rm start}\leq2\beta$ and $\beta\geq262144p^2$,
+with local plaquette chords at most $p/\sqrt\beta$,
+the coefficient against $\beta\mathcal E$ is $2^{22}p^2/\beta$.
+
+The response energy has a physical interpretation at every flat background.
+Writing $H_p(t)=\operatorname{quat}(U_p(t))$, Lean proves
+\[
+ \mathcal E_\ell\leq256\sum_{p\in\mathcal N_\ell}|\dot H_p|^2,
+ \qquad
+ \sum_\ell\mathcal E_\ell\leq2^{18}\sum_p|\dot H_p|^2.
+\]
+The proof linearizes the existing nonlinear local dispersion witness;
+flat torus holonomy is unrestricted and constants precede volume and
+rotation frames. The mean-acceleration contact remains explicit.
+Curved-background matching to the complete generated kinetic form, the
+bad-mean complement, the full posterior variance and the collar/reference
+partition ratio remain open.
 
 \paragraph{Third and fourth radial responses.}
 \ymlean{WilsonCumulantVariance} proves, for any continuous real mark
@@ -16339,6 +16382,14 @@ its quadratic chord error. \ymlean{WilsonKernelCurvedComparison} proves
 \path{lattice_curved_comparison} and
 \path{lattice_thermal_curved_comparison}, with the explicit
 background-path alignment premise and all kernel normalizers retained.
+\ymlean{WilsonKernelJointComparison} appends the retained inverse to each
+ordered word and proves its genuine simultaneous fine- and retained-link
+first response. For $s\geq0$ and aligned background paths within
+$\theta\leq1/16$, its lattice comparison has coefficient
+$2^{88}(s+1)\theta$ against the sum of fine and retained squared chord
+masses. Both fluctuating fields range over the full group. The exact
+relative reference, vacuum and normalizers remain; this is a pointwise
+comparison rather than a paid collar partition estimate.
 \ymlean{WilsonRootedCenterComparison} proves the rooted path bound with
 coefficient two, \path{primitive_thermal_comparison} for the combined
 primitive action and kernel, and \path{exists_current_center_comparison}
@@ -16401,7 +16452,7 @@ trace-order and quotient certificates.
 
 The targeted leaves, Yang--Mills aggregate and
 \path{ProofStateRegression} build successfully. The exhaustive audit
-inspected $28\,909$ originating declarations in 365 modules,
+inspected $28\,983$ originating declarations in 367 modules,
 including absolute periodic Fourier inversion and exact finite-grid aliasing,
 the ordered integer-path kinetic completion, its signed winding Gram correction,
 uniform responses of every finite order, all-flat vanishing first jet and

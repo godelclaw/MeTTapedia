@@ -1322,6 +1322,18 @@ At the fixed kernel width, an explicit threshold makes the value debit
 small relative to the current Wilson cost. The generated-prior/collar
 partition comparison and signed reserve remain open.
 
+The [radial response theorem](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonKernelRadialKinetic.lean)
+bounds the normalizer's signed radial subtraction by path dispersion times
+centered path-velocity energy, with the acceleration contact retained.
+Its thermal coefficient is `2^22*p^2/beta` against beta-normalized response
+energy under the stated local regularity and threshold. At every flat
+background, including noncentral torus holonomy, those rows are bounded by
+physical plaquette-curvature derivatives with constants before volume.
+The [joint word comparison](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonKernelJointComparison.lean)
+also permits both fine and retained fields to fluctuate. Matching curved
+generated forms and paying the actual collar/reference ratio and posterior
+variance remain open.
+
 The [relative coercivity theorem](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonRelativeCoercivity.lean)
 gives a volume-independent whole-group fluctuation barrier near a canonical
 rooted lift. At thermally small curved centers it retains the actual first
