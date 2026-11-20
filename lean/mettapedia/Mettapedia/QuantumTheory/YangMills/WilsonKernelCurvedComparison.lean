@@ -559,6 +559,16 @@ private lemma kernel_frame_response_bound {s θ : ℝ} (hs : 0≤s) (hθ : θ≤
   exact (abs_add_le _ _).trans ((add_le_add hfirst hsecond).trans (by
     nlinarith only [mul_le_mul_of_nonneg_right h2s (mul_nonneg hθ0 (norm_nonneg d))]))
 
+/-- Near an aligned unit background, imaginary word-response errors have
+an extra background chord factor. The normalizer is differentiated exactly. -/
+lemma kernel_imaginary_response_bound {s θ : ℝ} (hs : 0≤s) (hθ : θ≤1/16)
+    (q : ℍ) (hq : ‖q‖≤1) (hclose : ‖q-1‖≤θ)
+    (b : SU2) (hb : ‖quaternion b-1‖≤θ) (d : ℍ) (hd : d.re=0) :
+    |fderiv ℝ (fun q : ℍ=>relativeKernelCost s q 1) q (d*quaternion b)|≤
+      2*((2:ℝ)^60*(s+1))*θ*‖d‖ := by
+  have h:=kernel_frame_response_bound hs hθ q hq hclose b hb d
+  rwa [relativeKernelCost_fderiv_one,hd,mul_zero,sub_zero] at h
+
 private lemma kernel_normal_contact_bound {s θ : ℝ} (hs : 0≤s) (hθ : θ≤1/16)
     (q : ℍ) (hq : ‖q‖≤1) (hclose : ‖q-1‖≤θ)
     (a b : SU2) (hb : ‖quaternion b-1‖≤θ) :
@@ -730,6 +740,87 @@ theorem path_curved_comparison {s θ : ℝ} (hs : 0≤s) (hθ : θ≤1/16)
     dsimp [K] at hp h2s ⊢
     nlinarith only [hp,mul_le_mul_of_nonneg_right h2s hθ0]
 
+open WilsonActionTaylor
+
+/-- The true word response replaces the imaginary relative-product response,
+with a quadratic chord error and no restriction on the fluctuating words. -/
+theorem word_family_curved_comparison {s θ : ℝ} (hs : 0≤s) (hθ : θ≤1/16)
+    (xs : SU2WilsonAveragedCurvature.PathIndex→List (SU2×SU2))
+    (hb : ∀i,‖quaternion (((xs i).map Prod.snd).prod)-1‖≤θ) :
+    |relativeKernelCost s (average (fun i=>quaternion (((xs i).map Prod.fst).prod))) 1-
+      relativeKernelCost s (average (fun i=>quaternion (((xs i).map Prod.snd).prod))) 1-
+      fderiv ℝ (fun q : ℍ=>relativeKernelCost s q 1)
+        (average (fun i=>quaternion (((xs i).map Prod.snd).prod)))
+        (average (fun i=>wordRelativeScore (xs i)*quaternion (((xs i).map Prod.snd).prod)))-
+      relativeKernelCost s (average (fun i=>quaternion
+        ((((xs i).map Prod.fst).prod)*(((xs i).map Prod.snd).prod)⁻¹))) 1+
+      relativeKernelCost s 1 1|≤
+      (2:ℝ)^75*(s+1)*θ*∑i,(((xs i).map (fun p=>‖quaternion p.1-quaternion p.2‖)).sum)^2 := by
+  let a:=fun i=>(((xs i).map Prod.fst).prod)*(((xs i).map Prod.snd).prod)⁻¹
+  let b:=fun i=>((xs i).map Prod.snd).prod
+  let D:=fun i=>((xs i).map (fun p=>‖quaternion p.1-quaternion p.2‖)).sum
+  let q:=average (fun i=>quaternion (b i))
+  let C:=fderiv ℝ (fun q : ℍ=>relativeKernelCost s q 1) q
+  let K:=(2:ℝ)^60*(s+1)
+  have hθ0 : 0≤θ:=(norm_nonneg _).trans (hb (fun _=>0))
+  have hq : ‖q‖≤1:=norm_average_le_one _ (fun i=>(norm_quaternion _).le)
+  have hclose : ‖q-1‖≤θ:=(path_chord_budgets (fun _=>1) b hb).1
+  have hbase:=path_curved_comparison hs hθ a b hb
+  have he (i : SU2WilsonAveragedCurvature.PathIndex) : quaternion (a i)*quaternion (b i)=
+      quaternion (((xs i).map Prod.fst).prod) := by
+    rw [←quaternion_mul]
+    simp only [a,b,inv_mul_cancel_right]
+  simp_rw [he] at hbase
+  have hm : (∑i,‖quaternion (a i)-1‖^2)≤∑i,(D i)^2 := by
+    apply sum_le_sum
+    intro i _
+    apply pow_le_pow_left₀ (norm_nonneg _)
+    dsimp only [a,D]
+    rw [norm_relative_chord]
+    exact norm_word_difference (xs i)
+  have hc (i : SU2WilsonAveragedCurvature.PathIndex) :
+      |C ((quaternion (a i)).im*quaternion (b i))-
+        C (wordRelativeScore (xs i)*quaternion (b i))|≤K*θ*(D i)^2 := by
+    let d:=(quaternion (a i)).im-wordRelativeScore (xs i)
+    have hd : d.re=0:=by simp only [d,Quaternion.re_sub,Quaternion.re_im,wordRelativeScore_re,sub_zero]
+    have hh:=kernel_imaginary_response_bound hs hθ q hq hclose (b i) (hb i) d hd
+    have heq : C (d*quaternion (b i))=C ((quaternion (a i)).im*quaternion (b i))-
+        C (wordRelativeScore (xs i)*quaternion (b i)):=by simp only [d,sub_mul,map_sub]
+    change |C (d*quaternion (b i))|≤_ at hh
+    rw [heq] at hh
+    exact hh.trans ((mul_le_mul_of_nonneg_left (norm_word_score_error (xs i))
+      (by positivity)).trans_eq (by dsimp [K,D];ring))
+  have hcontact : |C (average (fun i=>(quaternion (a i)).im*quaternion (b i)))-
+      C (average (fun i=>wordRelativeScore (xs i)*quaternion (b i)))|≤K*θ*∑i,(D i)^2 := by
+    rw [clm_average,clm_average,←mul_sub,←sum_sub_distrib,abs_mul,
+      abs_of_pos (by norm_num : (0:ℝ)<1/16)]
+    apply (mul_le_mul_of_nonneg_left (abs_sum_le_sum_abs _ _) (by norm_num)).trans
+    have hh:=sum_le_sum (s:=univ) (fun i _=>hc i)
+    rw [←mul_sum] at hh
+    exact (mul_le_mul_of_nonneg_left hh (by norm_num)).trans (by
+      have h0 : 0≤K*θ*∑i,(D i)^2:=by dsimp [K];positivity
+      linarith only [h0])
+  let A:=relativeKernelCost s (average (fun i=>quaternion (((xs i).map Prod.fst).prod))) 1-
+    relativeKernelCost s q 1-relativeKernelCost s (average (fun i=>quaternion (a i))) 1+
+    relativeKernelCost s 1 1
+  suffices |A-C (average (fun i=>wordRelativeScore (xs i)*quaternion (b i)))|≤
+      (2:ℝ)^75*(s+1)*θ*∑i,(D i)^2 by
+    convert this using 1
+    congr 1
+    dsimp [A,C,q,a,b]
+    ring
+  have heq : A-C (average (fun i=>wordRelativeScore (xs i)*quaternion (b i)))=
+      (A-C (average (fun i=>(quaternion (a i)).im*quaternion (b i))))+
+      (C (average (fun i=>(quaternion (a i)).im*quaternion (b i)))-
+        C (average (fun i=>wordRelativeScore (xs i)*quaternion (b i)))):=by ring
+  rw [heq]
+  apply (abs_add_le _ _).trans ((add_le_add hbase hcontact).trans ?_)
+  have hh:=mul_le_mul_of_nonneg_left hm (by positivity : 0≤(2:ℝ)^74*(s+1)*θ)
+  change (2:ℝ)^74*(s+1)*θ*(∑i,‖quaternion (a i)-1‖^2)+K*θ*(∑i,(D i)^2)≤_
+  dsimp [K]
+  have h0 : 0≤θ*∑i,(D i)^2:=by positivity
+  nlinarith only [hh,h0,mul_nonneg hs h0]
+
 open SU2WilsonCoordinates SU2WilsonBlockPilot SU2WilsonBlockIntegration SU2WilsonAveragedKernel
 open SU2WilsonAveragedClassical SU2WilsonAveragedPaths SU2WilsonAveragedCurvature
 open SU2WilsonAveragedNormalizerHessian WilsonActionTaylor StrongCouplingCrossing WilsonDyadicGeometry
@@ -796,8 +887,7 @@ private lemma cell_score_contact {n : ℕ} {s θ : ℝ} (hs : 0≤s) (hθ : θ�
       K*θ*(pathBudget (fun e=>‖quaternion (U e)-quaternion (W e)‖) l i)^2 := by
     let d:=(quaternion (path U l i*(path W l i)⁻¹)).im-averagedPathFineScore U W l i
     have hd0 : d.re=0:=by simp only [d,Quaternion.re_sub,Quaternion.re_im,averagedPathFineScore_re,sub_zero]
-    have hh:=kernel_frame_response_bound hs hθ q hq hclose (b i) (hW i) d
-    rw [relativeKernelCost_fderiv_one,hd0,mul_zero,sub_zero] at hh
+    have hh:=kernel_imaginary_response_bound hs hθ q hq hclose (b i) (hW i) d hd0
     have he : C (d*quaternion (b i))=C ((quaternion (path U l i*(path W l i)⁻¹)).im*quaternion (b i))-
         C (averagedPathFineScore U W l i*quaternion (b i)) := by
       dsimp only [d]

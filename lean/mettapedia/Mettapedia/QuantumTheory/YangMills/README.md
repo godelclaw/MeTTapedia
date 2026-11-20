@@ -5590,6 +5590,23 @@ prior, Haar factors, sourced regional normalizers, connected bad activities
 and the full signed reserve remain additional estimates under the same
 actual generated law. No depth-iterated source transport bound is asserted.
 
+[WilsonKernelJointComparison.lean](WilsonKernelJointComparison.lean) lets
+both fine and retained fields fluctuate. Each original ordered path is
+followed by the retained inverse; `hasDerivAt_jointFirstResponse` proves
+the resulting word score is the simultaneous original-link Lie derivative.
+The full normalized-kernel comparison has coefficient
+`2^88*(s+1)*theta` against fine plus retained squared chord mass, uniformly
+in volume. At `s=4*betaStart`, `beta>=1`, `p>=0`,
+`0<=betaStart<=2*beta`, `beta>=256*p^2` and background-path alignment
+`theta=p/sqrt(beta)`, the coefficient is `2^92*p/sqrt(beta)` against
+beta-normalized mass. Both fluctuating fields range over the entire group.
+The relative path reference, inverse contacts and vacuum remain explicit;
+`kernelCost_eq_log_density` identifies the actual normalized product kernel.
+This supplies a joint pointwise ingredient. Locating its background and
+integrating a collar with its reference partition, moving minimum, sources
+and generated interactions remain open, as does the signed curvature reserve.
+The chord-mass error does not supply an all-history kinetic-relative bound.
+
 [WilsonRootedCenterComparison.lean](WilsonRootedCenterComparison.lean)
 pays the path-alignment premise at a localized rooted center. For
 `W=rootedChart(V,b)`, every original path has chord at most `2*norm(b)`
