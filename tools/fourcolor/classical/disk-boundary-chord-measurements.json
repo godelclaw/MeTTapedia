@@ -1,0 +1,118 @@
+{
+  "status": "Lean_proved_actual_punctured_star_disk_and_chordless_all_five_rim",
+  "scope": "A geometric supplier for a hub of arbitrary degree at least five in a simple spherical triangulation of minimum degree five. If all hub neighbours have degree five, their induced graph is precisely the cyclic rim. This is not a colouring theorem or universal wheel continuation.",
+  "theorems": [
+    "FourColor.DiskBoundaryChordExclusion.boundary_edges",
+    "FourColor.DiskBoundaryChordExclusion.boundary_adj",
+    "FourColor.DiskBoundaryChordExclusion.boundaryEmbedding",
+    "FourColor.InducedDiskRecognition.Reading.geometry",
+    "FourColor.InducedDiskRecognition.Reading.cap",
+    "FourColor.PuncturedStarReturns.advance",
+    "FourColor.PuncturedStarReturns.returns",
+    "FourColor.PuncturedStarGeometry.kept_degree",
+    "FourColor.PuncturedStarGeometry.cap",
+    "FourColor.PuncturedStarGeometry.rim_adj",
+    "FourColor.PuncturedStarGeometry.supplied"
+  ],
+  "geometric_hypotheses": {
+    "disk": "Actual complete simple outer facial circuit, triangular interior faces and boundary degrees three or four.",
+    "source": "Finite simple spherical triangulation, minimum degree five, specified hub of degree n+5 and all its neighbours of degree five.",
+    "constructed": "Actual induced graph deleting the hub; exact boundary facial advance; retained original dart identity; connectivity; inherited sphere Euler balance; complete indexed disk cap.",
+    "not_assumed": [
+      "chordless rim",
+      "successful colouring",
+      "minimal counterexample",
+      "a global five-cycle filling law"
+    ]
+  },
+  "audit": {
+    "roots": 11,
+    "reachable_declarations": 8843,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "classical discharging",
+      "minimal-counterexample assumptions",
+      "bulk colouring data"
+    ],
+    "required_dependencies": [
+      "actual punctured-star boundary advance and triangular returns",
+      "induced-subgraph connectivity and inherited Euler balance",
+      "exact original-to-induced degree formula",
+      "uniform disk chord exclusion"
+    ]
+  },
+  "validation": {
+    "fresh_modules": 5,
+    "frontend_wall_seconds": 21.669,
+    "warnings": 0,
+    "native_code_generation": false,
+    "source_and_object_hashes_verified": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.DiskBoundaryChordExclusion",
+        "source_sha256": "21283ef54657d80b71ca1c0eb48153c5cb357fc3664b0afc840e2ceb51b0cb3c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.23,
+        "olean_bytes": 751112,
+        "olean_sha256": "9a4bb668a68e36199022db9414d0a58404a241cc8220be2955c86b9e17c97f91"
+      },
+      {
+        "module": "MettapediaFourColor.InducedDiskRecognition",
+        "source_sha256": "95d484c316cd5e7c612d32961651aa122363d5eaf492b846e4966c41f0ac46cd",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.081,
+        "olean_bytes": 620592,
+        "olean_sha256": "a7174dbac9d29062c373d72d5ded18360b45a0857d4b5383b5e26f5caadf081a"
+      },
+      {
+        "module": "MettapediaFourColor.PuncturedStarReturns",
+        "source_sha256": "4a835c7a7e2953cbad26ff97adba211a333d4853ed5202bef15a11dfe9310173",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.728,
+        "olean_bytes": 297016,
+        "olean_sha256": "95f963ce561b730ab0410ac46de9bbb68032909aa4184a7e34d0aa40b60d1821"
+      },
+      {
+        "module": "MettapediaFourColor.PuncturedStarGeometry",
+        "source_sha256": "e358a633688bac3c99df5e2fc132ae1ba4c692cf89c889929e655cf2e1b6225e",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.927,
+        "olean_bytes": 389312,
+        "olean_sha256": "02c3c39f0decc6df2bc5eb3662e67d36b3ee18167a537d36846ca7f7b9728dc4"
+      },
+      {
+        "module": "MettapediaFourColor.DiskBoundaryChordAudit",
+        "source_sha256": "114f3ebfebb1296415c50d940b9d45e42e44a792d246305d499e5b37a08fb47c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.703,
+        "olean_bytes": 2600,
+        "olean_sha256": "242a8b88d186a288d7793b74ccdf0795f7201c6d4779a0b601af86cb8abdf7f2"
+      }
+    ],
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "exit_code": 0,
+      "jobs": 11747,
+      "includes_cached_jobs": true,
+      "new_leaf_modules_checked_separately": true
+    }
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_certificate_removals": 0
+  },
+  "remaining": [
+    "Supply the complete outer annulus and compatible joint wheel operation in the saturated frontier.",
+    "Handle every admitted saturated state, preserving the actual output domain.",
+    "Discharge both native and original-source strict induction hypotheses.",
+    "Prove the original small source bases independently.",
+    "Universal coverage beyond the five/six source class."
+  ]
+}
