@@ -4731,6 +4731,20 @@ the actual next joint law, averaging retained fields. This pays one explicit
 kernel interaction value. Uniform fixed-background collar/reference ratios,
 ordered derivatives, the score variance and later generated laws remain open.
 
+[WilsonKernelRemainderSeparation.lean](WilsonKernelRemainderSeparation.lean)
+shows why this mean estimate cannot become a uniform bound for the isolated
+unit-strength exponential. On the actual side-twelve to side-six first Wilson
+marginal, with both widths `4*beta`, six fixed side-three transverse links obey
+`E exp(-sum R_(4*beta)) >= exp(2*beta)` for every sufficiently large `beta`.
+The threshold is chosen before `beta`. A single negative central current link
+makes those six means zero. Its incoming identity lift costs `8*beta`, whereas
+the six negative remainders contribute at least `12*beta-6*kernelCorrection`.
+Continuity and positive Haar measure turn that witness into the integral
+bound, with the actual Wilson partition and kernel normalizers retained.
+This defeats separation of that exponential from the coupled constraint;
+it does not refute the complete kernel, exclude smaller exponential strengths,
+or settle the collar/reference comparison.
+
 [WilsonKernelCompletion.lean](WilsonKernelCompletion.lean) proves the
 pairwise cubic response bound for the actual kernel residual on its
 nonconvex regular path set. Fine plaquette potentials at most

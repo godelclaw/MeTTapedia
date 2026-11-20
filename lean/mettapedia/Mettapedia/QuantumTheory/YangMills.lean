@@ -126,6 +126,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonFlatKineticElimination
 import Mettapedia.QuantumTheory.YangMills.WilsonFlatGaussianSources
 import Mettapedia.QuantumTheory.YangMills.WilsonFlatGaussianSourceTrace
 import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedNormalizerMoments
+import Mettapedia.QuantumTheory.YangMills.WilsonKernelRemainderSeparation
 import Mettapedia.QuantumTheory.YangMills.WilsonFlatKineticBounds
 import Mettapedia.QuantumTheory.YangMills.WilsonFlatGauge
 import Mettapedia.QuantumTheory.YangMills.SU2FlatGauge
