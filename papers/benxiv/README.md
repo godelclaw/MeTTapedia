@@ -1357,6 +1357,11 @@ coordinate creates plaquette potential one and reference energy at least
 `1/557568`, even from the physically flat field. Its isolated raw source
 baseline has no coupling-independent cap; the complete normalized source
 must retain the matching centered factor.
+Every candidate in this family also has path-mean norm at least `3/4`.
+The annular normalization theorem therefore bounds its actual joint Haar
+partition below by the true peak times `laplace(2^94*(s+1))`, without a quiet
+maximum or retained-path alignment. Its completed-reference activity
+partition and the ratio between these two normalizers remain separate.
 
 The [relative coercivity theorem](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonRelativeCoercivity.lean)
 gives a volume-independent whole-group fluctuation barrier near a canonical
