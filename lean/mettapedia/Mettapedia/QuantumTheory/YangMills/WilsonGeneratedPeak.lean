@@ -48,6 +48,15 @@ comparison of the minimum shift to retained data, connected bad-field
 interfaces, generated-form preservation and the signed contact-minus-variance
 reserve remain separate obligations. This does not assert the unconditioned
 current source bound or a nonlinear iteration theorem.
+An annular extension needs only `3/4 <= norm(mean W l)` for factors
+meeting the selected roots at the supplied actual joint maximum. No
+alignment with the retained link is required. The same width-linear
+`jointPeakScale` and full-Haar denominator bound hold. Its proof patches
+local normalizer Taylor control to the global Lipschitz estimate, so the
+fluctuating field may have zero means. Earlier aligned APIs are compatibility
+wrappers. Establishing an annulus at arbitrary actual maxima, source upper
+integrals, moving minima, coupled collar/reference payment and the positive
+signed reserve remain separate obligations.
 -/
 
 noncomputable section
@@ -534,10 +543,212 @@ private lemma untouched_kernel (n : ℕ) (s : ℝ) (V : Field n)
     simp only [Function.updateFinset,dite_eq_right his])
   exact congrArg (fun q : ℍ=>relativeKernelCost s q (V l)) hm
 
-lemma next_kernel_regional_reflection (n : ℕ) {s : ℝ} (hs : 0≤s)
+def jointPeakScale (s : ℝ) : ℝ:=(2:ℝ)^94*(s+1)
+lemma jointPeakScale_pos {s : ℝ} (hs : 0≤s) : 0<jointPeakScale s:=by unfold jointPeakScale;positivity
+
+lemma current_peak_scale_thermal {βStart β : ℝ} (hβ : 1≤β) (hwindow : βStart/2≤β) :
+    jointPeakScale (4*βStart)≤(2:ℝ)^98*β := by
+  unfold jointPeakScale
+  nlinarith only [hβ,hwindow]
+
+private lemma haar_cap_upper {ι : Type} [Fintype ι] (g : C(ι→SU2,ℝ)) (a g0 : ℝ) (z : ι→SU2)
+    (hcap : ∀u,g u≤g0*Real.exp (-a*distanceCost u z)) :
+    (∫u : ι→SU2,g u)≤g0*Thermal.laplace a^Fintype.card ι := by
+  have h:=integral_mono (CompactTransferGap.IntegralKernel.integrable_continuous_fun volume g.continuous)
+    (CompactTransferGap.IntegralKernel.integrable_continuous_fun volume (show Continuous
+      (fun u : ι→SU2=>g0*Real.exp (-a*distanceCost u z)) by unfold distanceCost;fun_prop)) hcap
+  rwa [integral_const_mul,integral_exp_distanceCost] at h
+
+set_option maxRecDepth 4096
+open WilsonKernelGlobalJets Mettapedia.Analysis.DirectionalTaylor
+open scoped ContDiff
+
+/-- A nonzero mean suffices for a width-linear global Taylor envelope.
+The fluctuating center may vanish, and the retained group element is arbitrary. -/
+lemma relative_kernel_annular_remainder {s : ℝ} (hs : 0≤s) (q r : ℍ)
+    (hr : (3/4:ℝ)≤‖r‖) (hr1 : ‖r‖≤1) (hq : ‖q‖≤1) (v : SU2) :
+    |relativeKernelCost s q v-relativeKernelCost s r v-
+      fderiv ℝ (fun a : ℍ=>relativeKernelCost s a v) r (q-r)|≤
+        (2:ℝ)^60*(s+1)*‖q-r‖^2 := by
+  let F:=fun a : ℍ=>relativeKernelCost s a v
+  have hF : ContDiff ℝ ω F:=WilsonConditionalThird.analytic_relativeKernelCost s v
+  let d:=q-r
+  have hG : ContDiff ℝ ω (fun a : ℍ=>F (r+a)):=hF.comp (contDiff_const.add contDiff_id)
+  by_cases hd : ‖d‖≤1/4
+  · have hline (t : ℝ) (ht : t∈Set.Icc (0:ℝ) 1) :
+        (1/2:ℝ)≤‖r+t • d‖ ∧ ‖r+t • d‖≤1 := by
+      have htd : ‖t • d‖≤1/4 := by
+        rw [norm_smul,Real.norm_eq_abs,abs_of_nonneg ht.1]
+        exact (mul_le_mul_of_nonneg_right ht.2 (norm_nonneg d)).trans (by simpa using hd)
+      have htlow : ‖r‖≤‖r+t • d‖+‖t • d‖ := by
+        simpa only [add_sub_cancel_right] using norm_sub_le (r+t • d) (t • d)
+      constructor
+      · linarith only [hr,htd,htlow]
+      · have he : r+t • d=(1-t) • r+t • q := by dsimp only [d];module
+        rw [he]
+        calc
+          _≤‖(1-t) • r‖+‖t • q‖:=norm_add_le _ _
+          _=(1-t)*‖r‖+t*‖q‖:=by rw [norm_smul,norm_smul,Real.norm_eq_abs,Real.norm_eq_abs,
+            abs_of_nonneg (sub_nonneg.mpr ht.2),abs_of_nonneg ht.1]
+          _≤(1-t)*1+t*1:=add_le_add
+            (mul_le_mul_of_nonneg_left hr1 (sub_nonneg.mpr ht.2)) (mul_le_mul_of_nonneg_left hq ht.1)
+          _=1:=by ring
+    have hh:=quadratic_taylor_remainder_le (fun a : ℍ=>F (r+a)) hG d
+      (K:=(2:ℝ)^60*(s+1)*‖d‖^2) (fun t ht=>by
+        rw [iteratedFDeriv_comp_add_left]
+        have hj:=relativeKernelCost_high_jet hs (r+t • d) (hline t ht).1 (hline t ht).2 v 2 (by omega) (by omega)
+        have hm:=(iteratedFDeriv ℝ 2 F (r+t • d)).le_opNorm (fun _ : Fin 2=>d)
+        simp only [Real.norm_eq_abs,Fin.prod_univ_two] at hm
+        exact hm.trans ((mul_le_mul_of_nonneg_right hj (mul_nonneg (norm_nonneg d) (norm_nonneg d))).trans_eq (by ring)))
+    simp only [add_zero,fderiv_comp_add_left] at hh
+    have he : r+d=q:=by dsimp only [d];abel
+    rw [he] at hh
+    change |F q-F r-fderiv ℝ F r d|≤_ at hh ⊢
+    have hz : 0≤(2:ℝ)^60*(s+1)*‖d‖^2:=by positivity
+    have ht : (2:ℝ)^60*(s+1)*‖d‖^2/2≤(2:ℝ)^60*(s+1)*‖d‖^2:=by linarith only [hz]
+    exact hh.trans ht
+  · have hl : |F q-F r|≤2*s*‖d‖ := by
+      have hh:=Convex.norm_image_sub_le_of_norm_fderiv_le
+        (fun x (_ : x∈(Set.univ : Set ℍ))=>hF.differentiable (by simp) x)
+        (fun x _=>relativeKernelCost_first_bound s x v) convex_univ (Set.mem_univ r) (Set.mem_univ q)
+      simpa only [Real.norm_eq_abs,abs_of_nonneg hs] using hh
+    have hg : |fderiv ℝ F r d|≤2*s*‖d‖ := by
+      have hh:=(fderiv ℝ F r).le_opNorm d
+      rw [Real.norm_eq_abs] at hh
+      exact hh.trans (mul_le_mul_of_nonneg_right
+        (by simpa only [abs_of_nonneg hs] using relativeKernelCost_first_bound s r v) (norm_nonneg d))
+    have hbound : |F q-F r-fderiv ℝ F r d|≤4*s*‖d‖:=
+      (abs_sub _ _).trans ((add_le_add hl hg).trans_eq (by ring))
+    have hds : ‖d‖≤4*‖d‖^2:=by have hh:=lt_of_not_ge hd;nlinarith only [hh]
+    have hc : 16*s≤(2:ℝ)^60*(s+1):=by nlinarith only [hs]
+    exact hbound.trans ((mul_le_mul_of_nonneg_left hds (by positivity : 0≤4*s)).trans
+      (by nlinarith only [mul_le_mul_of_nonneg_right hc (sq_nonneg ‖d‖)]))
+
+private lemma avg_norm_sum (a : SU2WilsonAveragedCurvature.PathIndex→ℍ) :
+    ‖average a‖≤∑i,‖a i‖ := by
+  have h:=average_norm_le a
+  have hn : 0≤∑i,‖a i‖:=sum_nonneg (fun _ _=>norm_nonneg _)
+  exact h.trans (by nlinarith only [hn])
+
+private lemma path_linear_error {n : ℕ} (U W : Field (doubleIndex n))
+    (l : Link 4 n) (i : SU2WilsonAveragedCurvature.PathIndex) :
+    ‖quaternion (path U l i)-quaternion (path W l i)-
+      averagedPathFineScore U W l i*quaternion (path W l i)‖≤
+        (pathBudget (fun e=>‖quaternion (U e)-quaternion (W e)‖) l i)^2/2 := by
+  have h:=norm_word_first_remainder (averagedPathPairs U W l i)
+  rw [(averagedPathPairs_values U W l i).1,(averagedPathPairs_values U W l i).2,
+    averagedPathPairs_budget] at h
+  exact h
+
+private lemma mean_delta_budget {n : ℕ} (U W : Field (doubleIndex n))
+    (l : Link 4 n) (v : SU2) :
+    ‖mean U l*quaternion v⁻¹-mean W l*quaternion v⁻¹‖≤
+      ∑i : SU2WilsonAveragedCurvature.PathIndex,
+        pathBudget (fun e=>‖quaternion (U e)-quaternion (W e)‖) l i := by
+  change ‖average (fun i=>quaternion (path U l i))*quaternion v⁻¹-
+    average (fun i=>quaternion (path W l i))*quaternion v⁻¹‖≤_
+  rw [←SU2WilsonAveragedCurvature.average_mul_const,←SU2WilsonAveragedCurvature.average_mul_const,←SU2WilsonAveragedCurvature.average_sub]
+  apply (avg_norm_sum _).trans
+  apply sum_le_sum
+  intro i _
+  rw [←sub_mul,norm_mul,norm_quaternion,mul_one]
+  have h:=norm_word_difference (averagedPathPairs U W l i)
+  rw [(averagedPathPairs_values U W l i).1,(averagedPathPairs_values U W l i).2,
+    averagedPathPairs_budget] at h
+  exact h
+
+private lemma mean_linear_error {n : ℕ} (U W : Field (doubleIndex n))
+    (l : Link 4 n) (v : SU2) :
+    ‖mean U l*quaternion v⁻¹-mean W l*quaternion v⁻¹-
+      average (fun i=>averagedPathFineScore U W l i*quaternion (path W l i*v⁻¹))‖≤
+        ∑i : SU2WilsonAveragedCurvature.PathIndex,
+          (pathBudget (fun e=>‖quaternion (U e)-quaternion (W e)‖) l i)^2 := by
+  have he : mean U l*quaternion v⁻¹-mean W l*quaternion v⁻¹-
+      average (fun i=>averagedPathFineScore U W l i*quaternion (path W l i*v⁻¹))=
+      average (fun i=>(quaternion (path U l i)-quaternion (path W l i)-
+        averagedPathFineScore U W l i*quaternion (path W l i))*quaternion v⁻¹) := by
+    change average (fun i=>quaternion (path U l i))*quaternion v⁻¹-
+      average (fun i=>quaternion (path W l i))*quaternion v⁻¹-_= _
+    rw [←SU2WilsonAveragedCurvature.average_mul_const,←SU2WilsonAveragedCurvature.average_mul_const,←SU2WilsonAveragedCurvature.average_sub,←SU2WilsonAveragedCurvature.average_sub]
+    congr 1
+    funext i
+    simp only [quaternion_mul,sub_mul,mul_assoc]
+  rw [he]
+  apply (avg_norm_sum _).trans
+  apply sum_le_sum
+  intro i _
+  rw [norm_mul,norm_quaternion,mul_one]
+  exact (path_linear_error U W l i).trans (half_le_self (sq_nonneg _))
+
+/-- Global kernel comparison with an annular background mean, arbitrary
+retained field and unrestricted fluctuating field. All normalizers remain. -/
+lemma annular_cell_first_upper {n : ℕ} {s : ℝ} (hs : 0≤s)
+    (U W : Field (doubleIndex n)) (l : Link 4 n) (v : SU2)
+    (hW : (3/4:ℝ)≤‖mean W l‖) :
+    relativeKernelCost s (mean U l) v-relativeKernelCost s (mean W l) v-
+      cellFirstResponse s U W v l≤(2:ℝ)^66*(s+1)*
+        ∑i : SU2WilsonAveragedCurvature.PathIndex,
+          (pathBudget (fun e=>‖quaternion (U e)-quaternion (W e)‖) l i)^2 := by
+  let q:=mean U l*quaternion v⁻¹
+  let r:=mean W l*quaternion v⁻¹
+  let z:=average (fun i=>averagedPathFineScore U W l i*quaternion (path W l i*v⁻¹))
+  let D:=fun i : SU2WilsonAveragedCurvature.PathIndex=>
+    pathBudget (fun e=>‖quaternion (U e)-quaternion (W e)‖) l i
+  let M:=∑i,D i^2
+  have hM : 0≤M:=sum_nonneg (fun _ _=>sq_nonneg _)
+  have hr : (3/4:ℝ)≤‖r‖:=by simpa only [r,norm_mul,norm_quaternion,mul_one] using hW
+  have hr1 : ‖r‖≤1:=by simpa only [r,norm_mul,norm_quaternion,mul_one] using norm_mean_le W l
+  have hq : ‖q‖≤1:=by simpa only [q,norm_mul,norm_quaternion,mul_one] using norm_mean_le U l
+  have hdelta : ‖q-r‖≤∑i,D i:=mean_delta_budget U W l v
+  have hd0 : 0≤∑i,D i:=by
+    exact (norm_nonneg (q-r)).trans hdelta
+  have hd : ‖q-r‖^2≤16*M := by
+    have hsquare:=mul_self_le_mul_self (norm_nonneg (q-r)) hdelta
+    have hc : (∑i,D i)^2≤16*M := by
+      simpa [M,SU2WilsonAveragedCurvature.PathIndex,MaxwellAveragedBlock.Cell] using
+        sq_sum_le_card_mul_sum_sq (s:=univ) (f:=D)
+    have hh : ‖q-r‖^2≤(∑i,D i)^2:=by simpa only [←pow_two] using hsquare
+    exact hh.trans hc
+  have hz : ‖q-r-z‖≤M:=mean_linear_error U W l v
+  let L:=fderiv ℝ (fun a : ℍ=>relativeKernelCost s a 1) r
+  have hL : ‖L‖≤2*s:=by simpa only [L,abs_of_nonneg hs] using relativeKernelCost_first_bound s r 1
+  have hb:=relative_kernel_annular_remainder hs q r hr hr1 hq 1
+  have he : L (q-r)-L z=L (q-r-z):=(L.map_sub _ _).symm
+  have hg : |L (q-r)-L z|≤2*s*M := by
+    rw [he]
+    have hh:=L.le_opNorm (q-r-z)
+    rw [Real.norm_eq_abs] at hh
+    exact hh.trans (mul_le_mul hL hz (norm_nonneg _) (by positivity))
+  rw [relativeKernelCost_retained_frame s (mean U l) v,relativeKernelCost_retained_frame s (mean W l) v]
+  change relativeKernelCost s q 1-relativeKernelCost s r 1-L z≤_
+  have hsplit : relativeKernelCost s q 1-relativeKernelCost s r 1-L z=
+      (relativeKernelCost s q 1-relativeKernelCost s r 1-L (q-r))+(L (q-r)-L z) := by ring
+  rw [hsplit]
+  have hh:=add_le_add ((le_abs_self _).trans hb) ((le_abs_self _).trans hg)
+  have hbudget:=mul_le_mul_of_nonneg_left hd (by positivity : 0≤(2:ℝ)^60*(s+1))
+  have hc : (2:ℝ)^60*(s+1)*(16*M)+2*s*M≤(2:ℝ)^66*(s+1)*M := by
+    nlinarith only [hM,mul_nonneg hs hM]
+  exact hh.trans (add_le_add hbudget (le_refl (2*s*M)) |>.trans hc)
+
+private lemma annular_cell_symmetric_upper {n : ℕ} {s : ℝ} (hs : 0≤s)
+    (U W : Field (doubleIndex n)) (v : SU2) (l : Link 4 n)
+    (hW : (3/4:ℝ)≤‖mean W l‖) :
+    relativeKernelCost s (mean U l) v+
+      relativeKernelCost s (mean (fun e=>reflect (W e) (U e)) l) v-
+      2*relativeKernelCost s (mean W l) v≤(2:ℝ)^77*(s+1)*
+        ∑i : SU2WilsonAveragedCurvature.PathIndex,
+          (pathBudget (fun e=>‖quaternion (U e)-quaternion (W e)‖) l i)^2 := by
+  have h1:=annular_cell_first_upper hs U W l v hW
+  have h2:=annular_cell_first_upper hs (fun e=>reflect (W e) (U e)) W l v hW
+  simp only [cellFirstResponse_reflect,reflect_chord,sub_neg_eq_add] at h2
+  have hM : 0≤(s+1)*∑i : SU2WilsonAveragedCurvature.PathIndex,
+      (pathBudget (fun e=>‖quaternion (U e)-quaternion (W e)‖) l i)^2:=by positivity
+  nlinarith only [h1,h2,hM]
+
+lemma next_kernel_regional_reflection_annular (n : ℕ) {s : ℝ} (hs : 0≤s)
     (V : Field n) (S : Finset (RootIndex n)) (ξ : RootConfig n) (u w : S→SU2)
-    (hW : ∀l,Sum.inr l∈touching n 0 S → ∀i,
-      ‖quaternion (path (rootedSection n V (Function.updateFinset ξ S w)) l i*(V l)⁻¹)-1‖≤1/16) :
+    (hW : ∀l,Sum.inr l∈touching n 0 S →
+      (3/4:ℝ)≤‖mean (rootedSection n V (Function.updateFinset ξ S w)) l‖) :
     (SU2WilsonAveragedBlock.density n s (V,rootedSection n V (Function.updateFinset ξ S w)))^2≤
       Real.exp ((2:ℝ)^89*(s+1)*(∑e : Link 4 (doubleIndex n),
         ‖quaternion (rootedSection n V (Function.updateFinset ξ S u) e)-
@@ -555,7 +766,7 @@ lemma next_kernel_regional_reflection (n : ℕ) {s : ℝ} (hs : 0≤s)
       2*relativeKernelCost s (mean W l) (V l)≤(2:ℝ)^77*(s+1)*
       (∑i,(pathBudget (fun e=>‖quaternion (U e)-quaternion (W e)‖) l i)^2):=by
     by_cases hl : Sum.inr l∈touching n 0 S
-    · exact cell_kernel_symmetric_upper hs U W (V l) l (hW l hl)
+    · exact annular_cell_symmetric_upper hs U W (V l) l (hW l hl)
     · have hu:=untouched_kernel n s V S ξ u l hl
       have hw:=untouched_kernel n s V S ξ w l hl
       have hu':=untouched_kernel n s V S ξ (fun i=>reflect (w i) (u i)) l hl
@@ -577,14 +788,12 @@ lemma next_kernel_regional_reflection (n : ℕ) {s : ℝ} (hs : 0≤s)
   have hz : 0≤(s+1)*(∑e : Link 4 (doubleIndex n),‖quaternion (U e)-quaternion (W e)‖^2):=by positivity
   nlinarith only [ht,hx,hz]
 
-def jointPeakScale (s : ℝ) : ℝ:=(2:ℝ)^94*(s+1)
-lemma jointPeakScale_pos {s : ℝ} (hs : 0≤s) : 0<jointPeakScale s:=by unfold jointPeakScale;positivity
 
-lemma current_reflection (n : ℕ) {s : ℝ} (hs : 0≤s)
+lemma current_reflection_annular (n : ℕ) {s : ℝ} (hs : 0≤s)
     (A : C(Field (doubleIndex (doubleIndex n)),ℝ)) (hA : ∀U,0<A U)
     (V : Field n) (S : Finset (RootIndex n)) (ξ : RootConfig n) (u w : S→SU2)
-    (hW : ∀l,Sum.inr l∈touching n 0 S → ∀i,
-      ‖quaternion (path (rootedSection n V (Function.updateFinset ξ S w)) l i*(V l)⁻¹)-1‖≤1/16) :
+    (hW : ∀l,Sum.inr l∈touching n 0 S →
+      (3/4:ℝ)≤‖mean (rootedSection n V (Function.updateFinset ξ S w)) l‖) :
     (WilsonRegionalMinimum.currentWeight n s A V (Function.updateFinset ξ S w))^2≤
       Real.exp (jointPeakScale s*distanceCost u w)*
         WilsonRegionalMinimum.currentWeight n s A V (Function.updateFinset ξ S u)*
@@ -596,7 +805,7 @@ lemma current_reflection (n : ℕ) {s : ℝ} (hs : 0≤s)
   let u':=fun i=>reflect (w i) (u i)
   have h1:=regionalPrior_reflection n hs A hA V S ξ u w
   change (P w)^2≤Real.exp (2*s*distanceCost u w)*P u*P u' at h1
-  have h2:=next_kernel_regional_reflection n hs V S ξ u w hW
+  have h2:=next_kernel_regional_reflection_annular n hs V S ξ u w hW
   rw [chord_mass_eq_distance,rooted_distanceCost,distanceCost_update] at h2
   have he : (fun e=>reflect (rootedSection n V (Function.updateFinset ξ S w) e)
       (rootedSection n V (Function.updateFinset ξ S u) e))=
@@ -626,6 +835,90 @@ lemma current_reflection (n : ℕ) {s : ℝ} (hs : 0≤s)
       (WilsonRegionalMinimum.currentWeight_pos n s A hA V _).le)
     (WilsonRegionalMinimum.currentWeight_pos n s A hA V _).le)
 
+
+lemma current_peak_lower_annular (n : ℕ) {s : ℝ} (hs : 0≤s)
+    (A : C(Field (doubleIndex (doubleIndex n)),ℝ)) (hA : ∀U,0<A U)
+    (V : Field n) (S : Finset (RootIndex n)) (ξ : RootConfig n) (w u : S→SU2)
+    (hmax : ∀v,WilsonRegionalMinimum.currentWeight n s A V (Function.updateFinset ξ S v)≤
+      WilsonRegionalMinimum.currentWeight n s A V (Function.updateFinset ξ S w))
+    (hW : ∀l,Sum.inr l∈touching n 0 S →
+      (3/4:ℝ)≤‖mean (rootedSection n V (Function.updateFinset ξ S w)) l‖) :
+    WilsonRegionalMinimum.currentWeight n s A V (Function.updateFinset ξ S w)*
+      Real.exp (-jointPeakScale s*distanceCost u w)≤
+        WilsonRegionalMinimum.currentWeight n s A V (Function.updateFinset ξ S u) := by
+  have hh:=current_reflection_annular n hs A hA V S ξ u w hW
+  have hp:=WilsonRegionalMinimum.currentWeight_pos n s A hA V
+  have he : 2*(jointPeakScale s*distanceCost u w/2)=jointPeakScale s*distanceCost u w:=by ring
+  have hz:=lower_of_reflection (t:=jointPeakScale s*distanceCost u w/2) (hp _) (hp _).le (hmax _) (by rwa [he])
+  simpa only [show -2*(jointPeakScale s*distanceCost u w/2)= -jointPeakScale s*distanceCost u w by ring] using hz
+
+
+theorem current_peak_partition_lower_annular (n : ℕ) {s : ℝ} (hs : 0≤s)
+    (A : C(Field (doubleIndex (doubleIndex n)),ℝ)) (hA : ∀U,0<A U)
+    (V : Field n) (S : Finset (RootIndex n)) (ξ : RootConfig n) (w : S→SU2)
+    (hmax : ∀v,WilsonRegionalMinimum.currentWeight n s A V (Function.updateFinset ξ S v)≤
+      WilsonRegionalMinimum.currentWeight n s A V (Function.updateFinset ξ S w))
+    (hW : ∀l,Sum.inr l∈touching n 0 S →
+      (3/4:ℝ)≤‖mean (rootedSection n V (Function.updateFinset ξ S w)) l‖) :
+    WilsonRegionalMinimum.currentWeight n s A V (Function.updateFinset ξ S w)*
+      Thermal.laplace (jointPeakScale s)^S.card≤
+        ∫u : S→SU2,WilsonRegionalMinimum.currentWeight n s A V (Function.updateFinset ξ S u) := by
+  let F : C(S→SU2,ℝ):=(WilsonRegionalMinimum.currentWeight n s A V).comp
+    ⟨Function.updateFinset ξ S,WilsonPinnedIntegral.continuous_updateFinset ξ S⟩
+  simpa only [Fintype.card_coe,F,ContinuousMap.comp_apply,ContinuousMap.coe_mk] using haar_peak_partition_lower (jointPeakScale s) F w
+    (fun u=>current_peak_lower_annular n hs A hA V S ξ w u hmax hW)
+
+
+
+
+/-- Compatibility with the earlier, stronger path-alignment hypothesis. -/
+lemma mean_annulus_of_path_alignment {n : ℕ} (W : Field (doubleIndex n))
+    (v : SU2) (l : Link 4 n)
+    (hW : ∀i,‖quaternion (path W l i*v⁻¹)-1‖≤1/16) :
+    (3/4:ℝ)≤‖mean W l‖ := by
+  have he : average (fun i : SU2WilsonAveragedCurvature.PathIndex=>quaternion (path W l i*v⁻¹)-1)=
+      mean W l*quaternion v⁻¹-1 := by
+    rw [SU2WilsonAveragedCurvature.average_sub,SU2WilsonAveragedCurvature.average_const]
+    simp only [quaternion_mul,SU2WilsonAveragedCurvature.average_mul_const]
+    rfl
+  have h:=average_norm_le (fun i : SU2WilsonAveragedCurvature.PathIndex=>quaternion (path W l i*v⁻¹)-1)
+  have hh:=sum_le_sum (s:=univ) (fun i _=>hW i)
+  norm_num only [sum_const,card_univ,SU2WilsonAveragedCurvature.PathIndex,
+    MaxwellAveragedBlock.Cell,Fintype.card_fun,Fintype.card_fin,nsmul_eq_mul,Nat.cast_pow,Nat.cast_ofNat] at hh
+  rw [he] at h
+  have hsmall : ‖mean W l*quaternion v⁻¹-1‖≤1/16:=by nlinarith only [h,hh]
+  have hl:=norm_sub_le (mean W l*quaternion v⁻¹) (mean W l*quaternion v⁻¹-1)
+  simp only [sub_sub_cancel,norm_one,norm_mul,norm_quaternion,mul_one] at hl
+  linarith only [hl,hsmall]
+
+lemma next_kernel_regional_reflection (n : ℕ) {s : ℝ} (hs : 0≤s)
+    (V : Field n) (S : Finset (RootIndex n)) (ξ : RootConfig n) (u w : S→SU2)
+    (hW : ∀l,Sum.inr l∈touching n 0 S → ∀i,
+      ‖quaternion (path (rootedSection n V (Function.updateFinset ξ S w)) l i*(V l)⁻¹)-1‖≤1/16) :
+    (SU2WilsonAveragedBlock.density n s (V,rootedSection n V (Function.updateFinset ξ S w)))^2≤
+      Real.exp ((2:ℝ)^89*(s+1)*(∑e : Link 4 (doubleIndex n),
+        ‖quaternion (rootedSection n V (Function.updateFinset ξ S u) e)-
+          quaternion (rootedSection n V (Function.updateFinset ξ S w) e)‖^2))*
+      SU2WilsonAveragedBlock.density n s (V,rootedSection n V (Function.updateFinset ξ S u))*
+      SU2WilsonAveragedBlock.density n s (V,fun e=>reflect
+        (rootedSection n V (Function.updateFinset ξ S w) e) (rootedSection n V (Function.updateFinset ξ S u) e)) := by
+  apply next_kernel_regional_reflection_annular n hs V S ξ u w
+  intro l hl
+  exact mean_annulus_of_path_alignment _ (V l) l (hW l hl)
+
+lemma current_reflection (n : ℕ) {s : ℝ} (hs : 0≤s)
+    (A : C(Field (doubleIndex (doubleIndex n)),ℝ)) (hA : ∀U,0<A U)
+    (V : Field n) (S : Finset (RootIndex n)) (ξ : RootConfig n) (u w : S→SU2)
+    (hW : ∀l,Sum.inr l∈touching n 0 S → ∀i,
+      ‖quaternion (path (rootedSection n V (Function.updateFinset ξ S w)) l i*(V l)⁻¹)-1‖≤1/16) :
+    (WilsonRegionalMinimum.currentWeight n s A V (Function.updateFinset ξ S w))^2≤
+      Real.exp (jointPeakScale s*distanceCost u w)*
+        WilsonRegionalMinimum.currentWeight n s A V (Function.updateFinset ξ S u)*
+        WilsonRegionalMinimum.currentWeight n s A V (Function.updateFinset ξ S (fun i=>reflect (w i) (u i))) := by
+  apply current_reflection_annular n hs A hA V S ξ u w
+  intro l hl
+  exact mean_annulus_of_path_alignment _ (V l) l (hW l hl)
+
 lemma current_peak_lower (n : ℕ) {s : ℝ} (hs : 0≤s)
     (A : C(Field (doubleIndex (doubleIndex n)),ℝ)) (hA : ∀U,0<A U)
     (V : Field n) (S : Finset (RootIndex n)) (ξ : RootConfig n) (w u : S→SU2)
@@ -636,11 +929,9 @@ lemma current_peak_lower (n : ℕ) {s : ℝ} (hs : 0≤s)
     WilsonRegionalMinimum.currentWeight n s A V (Function.updateFinset ξ S w)*
       Real.exp (-jointPeakScale s*distanceCost u w)≤
         WilsonRegionalMinimum.currentWeight n s A V (Function.updateFinset ξ S u) := by
-  have hh:=current_reflection n hs A hA V S ξ u w hW
-  have hp:=WilsonRegionalMinimum.currentWeight_pos n s A hA V
-  have he : 2*(jointPeakScale s*distanceCost u w/2)=jointPeakScale s*distanceCost u w:=by ring
-  have hz:=lower_of_reflection (t:=jointPeakScale s*distanceCost u w/2) (hp _) (hp _).le (hmax _) (by rwa [he])
-  simpa only [show -2*(jointPeakScale s*distanceCost u w/2)= -jointPeakScale s*distanceCost u w by ring] using hz
+  apply current_peak_lower_annular n hs A hA V S ξ w u hmax
+  intro l hl
+  exact mean_annulus_of_path_alignment _ (V l) l (hW l hl)
 
 theorem current_peak_partition_lower (n : ℕ) {s : ℝ} (hs : 0≤s)
     (A : C(Field (doubleIndex (doubleIndex n)),ℝ)) (hA : ∀U,0<A U)
@@ -652,23 +943,10 @@ theorem current_peak_partition_lower (n : ℕ) {s : ℝ} (hs : 0≤s)
     WilsonRegionalMinimum.currentWeight n s A V (Function.updateFinset ξ S w)*
       Thermal.laplace (jointPeakScale s)^S.card≤
         ∫u : S→SU2,WilsonRegionalMinimum.currentWeight n s A V (Function.updateFinset ξ S u) := by
-  let F : C(S→SU2,ℝ):=(WilsonRegionalMinimum.currentWeight n s A V).comp
-    ⟨Function.updateFinset ξ S,WilsonPinnedIntegral.continuous_updateFinset ξ S⟩
-  simpa only [Fintype.card_coe,F,ContinuousMap.comp_apply,ContinuousMap.coe_mk] using haar_peak_partition_lower (jointPeakScale s) F w
-    (fun u=>current_peak_lower n hs A hA V S ξ w u hmax hW)
+  apply current_peak_partition_lower_annular n hs A hA V S ξ w hmax
+  intro l hl
+  exact mean_annulus_of_path_alignment _ (V l) l (hW l hl)
 
-lemma current_peak_scale_thermal {βStart β : ℝ} (hβ : 1≤β) (hwindow : βStart/2≤β) :
-    jointPeakScale (4*βStart)≤(2:ℝ)^98*β := by
-  unfold jointPeakScale
-  nlinarith only [hβ,hwindow]
-
-private lemma haar_cap_upper {ι : Type} [Fintype ι] (g : C(ι→SU2,ℝ)) (a g0 : ℝ) (z : ι→SU2)
-    (hcap : ∀u,g u≤g0*Real.exp (-a*distanceCost u z)) :
-    (∫u : ι→SU2,g u)≤g0*Thermal.laplace a^Fintype.card ι := by
-  have h:=integral_mono (CompactTransferGap.IntegralKernel.integrable_continuous_fun volume g.continuous)
-    (CompactTransferGap.IntegralKernel.integrable_continuous_fun volume (show Continuous
-      (fun u : ι→SU2=>g0*Real.exp (-a*distanceCost u z)) by unfold distanceCost;fun_prop)) hcap
-  rwa [integral_const_mul,integral_exp_distanceCost] at h
 
 lemma current_peak_partition_comparison (n : ℕ) {βStart β κ : ℝ}
     (hβ : 1≤β) (hwindow : βStart/2≤β) (hβStart : β≤βStart) (hκ : 0<κ) (hκ1 : κ≤1)

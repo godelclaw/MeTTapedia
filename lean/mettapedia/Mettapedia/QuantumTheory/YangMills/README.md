@@ -2466,6 +2466,14 @@ isolated baseline; the complete normalized source retains its exact
 cancellation. Constant-gauge covariance also proves that the full incoming
 Wilson integral is a class function of the varied physical link.
 
+For this forced family, the mean annulus is unconditional: every mean has
+norm at least `3/4` for every free physical link. The exact rooted Haar
+family therefore has a true joint maximum and partition at least its peak
+weight times `laplace(2^94*(s+1))`, before volume and the original Wilson
+coupling, for `s>=0`. Both physical widths remain `s`, so `s=4*betaStart`
+is unchanged. This actual conditional denominator is distinct from the
+completed-reference activity denominator; their ratio remains unpaid.
+
 [WilsonConditionalFisher.lean](WilsonConditionalFisher.lean) extends fresh
 Fisher control to each fixed retained field `V`. If `F` is any nonempty
 actual generated prior and `B = D log K_s(V | U)`, then under the literal
@@ -4162,16 +4170,23 @@ Cauchy--Schwarz: at a regional maximum, `P(u)>=P(w)*exp(-2*s*D(u,w))`
 and `Z>=P(w)*laplace(2*s)^card(S)`, where
 `D(u,w)=sum_i potential(u_i*w_i^-1)`, with arbitrary positive incoming
 history and exterior. The actual joint weight with the next normalized
-kernel obeys the analogous lower bound at `B(s)=2^94*(s+1)`, provided its
-maximum has path alignment at most `1/16` only on factors touching `S`.
+kernel obeys the analogous lower bound at `B(s)=2^94*(s+1)` when every
+mean on a factor touching `S` has norm at least `3/4` at the supplied true
+joint maximum. No alignment with its retained link is required. The global
+Taylor comparison allows unrestricted fluctuating means, including zero;
+only a short segment around the background uses the annular derivative
+bound. Earlier path-aligned APIs are wrappers around this weaker condition.
 Remote fields remain unrestricted. In the fixed coupling window,
 `B(s)<=2^98*beta`. A supplied global sourced cap at `kappa*beta`,
 `0<kappa<=1`, then gives centered log entropy
 `8*log(2^98/kappa)*card(S)`, retaining both group-cost minima and both
 Haar normalizers. Every finite original Wilson prefix is instantiated.
-The generated-law aligned maximum, sourced cap, actual collar averaging,
-retained minimum-shift comparison, current/completed-reference partition
-quotient and signed reserve remain unproved.
+The existing centered-source APIs retain their stated alignment and global
+cap premises. No annulus at arbitrary generated-law maxima is asserted.
+The sourced upper integral, actual collar averaging, retained minimum-shift
+comparison, current/completed-reference partition quotient and signed reserve
+remain unproved. The denominator entropy still counts every integrated root,
+including any added good collar.
 
 [WilsonWindingLocality.lean](WilsonWindingLocality.lean) needs physical
 plaquette regularity only in a halo of the changed roots. The complete

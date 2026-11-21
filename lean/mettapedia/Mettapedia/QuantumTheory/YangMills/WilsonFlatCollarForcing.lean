@@ -633,4 +633,58 @@ theorem not_uniform_raw_erasure_baseline (n j : ℕ) :
   dsimp only [a] at hh
   linarith only [hh,le_max_left C 0]
 
+lemma changedField_mean_annulus (n : ℕ) (h : SU2) (l : Link 4 n) :
+    (3/4:ℝ)≤‖mean (changedField n h) l‖ := by
+  have hc : ‖quaternion h-1‖≤2 := (norm_sub_le _ _).trans_eq (by rw [norm_quaternion,norm_one];norm_num)
+  have hs:=sum_mean_norm_changed n h
+  have hi:=Finset.single_le_sum (s:=(univ : Finset (Link 4 n)))
+    (f:=fun l=>‖mean (changedField n h) l-1‖) (fun _ _=>norm_nonneg _) (Finset.mem_univ l)
+  have ht:=norm_sub_le (mean (changedField n h) l) (mean (changedField n h) l-1)
+  simp only [sub_sub_cancel,norm_one] at ht
+  nlinarith only [hc,hs,hi,ht]
+
+lemma patched_physical_field (n : ℕ)
+    (u : ({physicalRootIndex n} : Finset (RootIndex n))→SU2) :
+    rootedSection n (fun _=>retained)
+      (Function.updateFinset (physicalRootConfig n 1) {physicalRootIndex n} u)=
+      changedField n (u ⟨physicalRootIndex n,by simp⟩*retained) := by
+  let h:=u ⟨physicalRootIndex n,by simp⟩*retained
+  have he : Function.updateFinset (physicalRootConfig n 1) {physicalRootIndex n} u=
+      physicalRootConfig n h := by
+    funext r
+    by_cases hr : r=physicalRootIndex n
+    · subst r
+      simp [Function.updateFinset,physicalRootConfig,physicalRootIndex,changedField,freeLink,h]
+    · have h1:=congrFun (erased_physicalRootConfig n 1) r
+      have hh:=congrFun (erased_physicalRootConfig n h) r
+      simp only [WilsonRegionalSourceErasure.erase,Finset.mem_singleton,ite_eq_right hr] at h1 hh
+      simp only [Function.updateFinset,Finset.mem_singleton,dite_eq_right hr]
+      exact h1.trans hh.symm
+  rw [he,rootedSection_physicalRootConfig]
+
+/-- The forced flat-exterior family has a volume-uniform actual joint
+Haar denominator bound despite its nonquiet physical maximum. -/
+theorem exists_forcing_peak_partition_lower (n : ℕ) (β : ℝ) {s : ℝ} (hs : 0≤s) :
+    ∃w : ({physicalRootIndex n} : Finset (RootIndex n))→SU2,
+      (∀u,WilsonRegionalMinimum.currentWeight n s (wilsonDensity (doubleIndex n) β)
+        (fun _=>retained) (Function.updateFinset (physicalRootConfig n 1) {physicalRootIndex n} u)≤
+        WilsonRegionalMinimum.currentWeight n s (wilsonDensity (doubleIndex n) β)
+        (fun _=>retained) (Function.updateFinset (physicalRootConfig n 1) {physicalRootIndex n} w)) ∧
+      WilsonRegionalMinimum.currentWeight n s (wilsonDensity (doubleIndex n) β)
+        (fun _=>retained) (Function.updateFinset (physicalRootConfig n 1) {physicalRootIndex n} w)*
+          SU2WilsonBlockIntegration.Thermal.laplace (jointPeakScale s)≤
+        ∫u : ({physicalRootIndex n} : Finset (RootIndex n))→SU2,
+          WilsonRegionalMinimum.currentWeight n s (wilsonDensity (doubleIndex n) β)
+            (fun _=>retained) (Function.updateFinset (physicalRootConfig n 1) {physicalRootIndex n} u) := by
+  let S : Finset (RootIndex n):={physicalRootIndex n}
+  let F : C(S→SU2,ℝ):=(WilsonRegionalMinimum.currentWeight n s (wilsonDensity (doubleIndex n) β)
+    (fun _=>retained)).comp ⟨Function.updateFinset (physicalRootConfig n 1) S,
+      WilsonPinnedIntegral.continuous_updateFinset _ S⟩
+  obtain ⟨w,_,hw⟩:=isCompact_univ.exists_isMaxOn Set.univ_nonempty F.continuous.continuousOn
+  have hmax : ∀u,F u≤F w:=fun u=>hw (Set.mem_univ u)
+  have hp:=current_peak_partition_lower_annular n hs (wilsonDensity (doubleIndex n) β)
+    (wilsonDensity_pos (doubleIndex n) β) (fun _=>retained) S (physicalRootConfig n 1) w hmax
+    (by intro l _;rw [patched_physical_field];exact changedField_mean_annulus n _ l)
+  exact ⟨w,hmax,by simpa only [S,Finset.card_singleton,pow_one] using hp⟩
+
 end Mettapedia.QuantumTheory.YangMills.WilsonFlatCollarForcing
