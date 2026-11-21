@@ -25,7 +25,7 @@
   },
   "validation": {
     "fresh_modules": 5,
-    "frontend_wall_seconds": 28.267,
+    "frontend_wall_seconds": 28.13,
     "warnings": 0,
     "source_and_object_hashes_verified": true,
     "modules": [
@@ -33,7 +33,7 @@
         "module": "MettapediaFourColor.NativeBoundedNormalization",
         "source_sha256": "58430b093f2d16ec3b368797a2bcfe029e6d4c313b51c4cbfd050d317b00ae83",
         "exit_code": 0,
-        "frontend_wall_seconds": 3.28,
+        "frontend_wall_seconds": 3.362,
         "olean_bytes": 245776,
         "olean_sha256": "e05519e44733ace511741d79dee53ebae6916c275b46f32ac4e2b8f6816fbd2f"
       },
@@ -41,7 +41,7 @@
         "module": "MettapediaFourColor.NativeSixOddCaps",
         "source_sha256": "f0858875172e6bf9479da6961f780cdb39db8835e113907c99c4f9d258ad92b7",
         "exit_code": 0,
-        "frontend_wall_seconds": 6.118,
+        "frontend_wall_seconds": 6.081,
         "olean_bytes": 1112360,
         "olean_sha256": "43e96ade8eb934b7b4d2db62140fe8492029221e36bdf8e652208858d3d95a3a"
       },
@@ -49,7 +49,7 @@
         "module": "MettapediaFourColor.NativeSixOddColouring",
         "source_sha256": "5c7b90711baa25b0d8bf2ed9e2f76db8bf770755024e3de3778d91e913630596",
         "exit_code": 0,
-        "frontend_wall_seconds": 4.355,
+        "frontend_wall_seconds": 4.247,
         "olean_bytes": 888424,
         "olean_sha256": "d070af4e8f3b043e8c52682c7fbc14ece0466a841f46feb6ce4dcec013371ea3"
       },
@@ -57,7 +57,7 @@
         "module": "MettapediaFourColor.NativeBalancedParallel",
         "source_sha256": "b1e6ab3fba32f4e7b70b7def994fb3096af9b018e9516c106bd3afdac7911ab4",
         "exit_code": 0,
-        "frontend_wall_seconds": 4.047,
+        "frontend_wall_seconds": 4.059,
         "olean_bytes": 375432,
         "olean_sha256": "c277d4b5716b176c6fda152ff88e5513d1009a20dea864f2323b38d4b7b92ac1"
       },
@@ -65,7 +65,7 @@
         "module": "MettapediaFourColor.NativeSixOddAudit",
         "source_sha256": "00ddd3dbfd505a5ab7ad2cf659d34f1001abb61a0ef6b9a934d0e9d652b96e63",
         "exit_code": 0,
-        "frontend_wall_seconds": 10.467,
+        "frontend_wall_seconds": 10.381,
         "olean_bytes": 2600,
         "olean_sha256": "174dfb189682533cc162c847f50555e33bc2bd15913e49c7350f1196dd780d38"
       }

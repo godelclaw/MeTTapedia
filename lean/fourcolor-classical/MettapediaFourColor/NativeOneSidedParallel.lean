@@ -1,4 +1,4 @@
-import MettapediaFourColor.NativeParallelCapResource
+import MettapediaFourColor.NativeParallelCapQuotient
 import MettapediaFourColor.NativeSubmapReductionLift
 
 /-!
@@ -8,7 +8,8 @@ At least one actual cap belongs to the closed seven-odd class. Colour
 that cap independently and align its complete field with any complete
 colouring of the retained cap. Cleanup and source projection give one
 strict smaller native form, preserving off-core simplicity and every
-retained colouring value. No balance or favourable palette is assumed.
+retained colouring value. The exact source graph quotient survives both
+the cut and cleanup. No balance or favourable palette is assumed.
 -/
 namespace FourColor.NativeOneSidedParallel
 open SimpleGraph Equiv Equiv.Perm Hypermap Mettapedia.GraphTheory.FourColor
@@ -49,32 +50,40 @@ theorem to_source
     (restore : ∀ colour : (rotationPrimalGraph S).Coloring (Fin 4),
       ∃ full : (rotationPrimalGraph R).Coloring (Fin 4), ∀ v, full (L v) = colour v) :
     (rotationPrimalGraph R).Colorable 4 ∨
-      ∃ B : NativeTwoNormalization.Form R, NativeSimpleCore.Away B.map B.core ∧ 0 < B.steps := by
+      ∃ B : NativeSourceNormalization.Form R,
+        NativeSimpleCore.Away B.map B.core ∧ 0 < B.steps ∧ B.quotient (R.vertOf a) = B.core := by
   have frame := NativeParallelCapResource.frame R a b source target geometry side separates
     different F outer upper remote odd
-  rcases NativeSimpleNormalization.normalize S c
+  rcases NativeSourceNormalization.normalize S c
       (NativeTriangularRealization.geometry F.toForm outer) frame.1 frame.2.1 frame.2.2.1
       frame.2.2.2
       (NativeParallelJointOdd.normalized_away R a b geometry side separates F outer away)
       with solved | pending
   · obtain ⟨full, _⟩ := restore solved.some
     exact Or.inl ⟨full⟩
-  · obtain ⟨B, faithful⟩ := pending
+  · obtain ⟨B, faithful, coreImage⟩ := pending
     have first : Nat.card (S).D < Nat.card R.D := F.size_le.trans_lt
       (NativeParallelCapGeometry.strict_darts R a b source target geometry side separates)
     have rest : Nat.card B.map.D ≤ Nat.card (S).D := by
-      simpa only [Nat.card_eq_fintype_card] using NativeTwoNormalization.size_le S B
+      simpa only [Nat.card_eq_fintype_card] using NativeTwoNormalization.size_le S B.toNative
     let projection (d : (S).D) : R.D := (F.projection d).val
     have injective : Function.Injective projection := Subtype.val_injective.comp F.injective
     have edge (d : (S).D) : projection ((S).alpha d) = R.alpha (projection d) :=
       congrArg Subtype.val (NativeTriangularRealization.edge_projection F.toForm outer d)
     have based (d : (S).D) : L ((S).vertOf d) = R.vertOf (projection d) := rfl
-    let lifted := NativeSubmapReductionLift.lift R S geometry L
-      (labels_injective R a b geometry side separates F) projection injective edge based restore B
-    refine Or.inr ⟨lifted, faithful, ?_⟩
-    exact NativeSubmapReductionLift.positive R S geometry L
-      (labels_injective R a b geometry side separates F) projection injective edge based restore B
-      (rest.trans_lt first)
+    let lifted := NativeSubmapReductionLift.source_lift R S geometry L
+      (labels_injective R a b geometry side separates F) projection injective edge based restore
+      (NativeParallelCapQuotient.collapse R a b geometry side separates F)
+      (NativeParallelCapQuotient.retained R a b geometry side separates F)
+      (NativeParallelCapQuotient.graph R a b source target geometry side separates F outer) B
+    refine Or.inr ⟨lifted, faithful, ?_, ?_⟩
+    · exact NativeSubmapReductionLift.positive R S geometry L
+        (labels_injective R a b geometry side separates F) projection injective edge based restore
+        B.toNative (rest.trans_lt first)
+    · change B.quotient (NativeParallelCapQuotient.collapse R a b geometry side separates F
+        (R.vertOf a)) = B.core
+      rw [← label_core R a b geometry side separates F,
+        NativeParallelCapQuotient.retained, coreImage]
 
 section Join
 variable (N : NativeParallelCapGeometry.Form R a b (fun f => ¬ side f)
@@ -126,7 +135,8 @@ theorem supplied
     (odd : (NativeCoreParity.oddOutside R (R.vertOf a)).card ≤ 12)
     (away : NativeSimpleCore.Away R (R.vertOf a)) :
     (rotationPrimalGraph R).Colorable 4 ∨
-      ∃ B : NativeTwoNormalization.Form R, NativeSimpleCore.Away B.map B.core ∧ 0 < B.steps := by
+      ∃ B : NativeSourceNormalization.Form R,
+        NativeSimpleCore.Away B.map B.core ∧ 0 < B.steps ∧ B.quotient (R.vertOf a) = B.core := by
   obtain ⟨F⟩ := NativeParallelCapGeometry.form R a b source target geometry side separates different
   let : Finite F.Dart := F.finite
   let : Fintype F.Dart := Fintype.ofFinite _
@@ -174,13 +184,36 @@ theorem colourable_of_smaller
   rcases supplied R a b source target geometry side separates different upper remote odd away with
     solved | pending
   · exact solved
-  · obtain ⟨B, _, positive⟩ := pending
+  · obtain ⟨B, _, positive, _⟩ := pending
     have strict : Nat.card B.map.D < Nat.card R.D := by
       simpa only [Nat.card_eq_fintype_card] using
-        NativeTwoNormalization.strict_of_steps R B positive
+        NativeTwoNormalization.strict_of_steps R B.toNative positive
     have colour := smaller B.map B.core B.geometry B.minimum B.upper B.remote B.odd B.low strict
     obtain ⟨full, _⟩ := B.reconstruct colour.some
     exact ⟨full⟩
+
+
+omit F outer in
+include source target geometry side separates different in
+/-- Exact source adjacency survives the selected cap and all cleanup. -/
+theorem from_source {W : Type} (G : SimpleGraph W) (original : W → V)
+    (observed : G.map original = rotationPrimalGraph R)
+    (upper : ∀ v, v ≠ R.vertOf a → degree R v ≤ 6)
+    (remote : ∀ v, v ≠ R.vertOf a →
+      ¬ (rotationPrimalGraph R).Adj (R.vertOf a) v → 5 ≤ degree R v)
+    (odd : (NativeCoreParity.oddOutside R (R.vertOf a)).card ≤ 12)
+    (away : NativeSimpleCore.Away R (R.vertOf a)) :
+    (rotationPrimalGraph R).Colorable 4 ∨
+      ∃ B : NativeSourceNormalization.Form R,
+        NativeSimpleCore.Away B.map B.core ∧ 0 < B.steps ∧
+        B.quotient (R.vertOf a) = B.core ∧
+        G.map (B.quotient ∘ original) = rotationPrimalGraph B.map := by
+  rcases supplied R a b source target geometry side separates different upper remote odd away with
+    solved | pending
+  · exact Or.inl solved
+  · obtain ⟨B,faithful,positive,atCore⟩ := pending
+    refine Or.inr ⟨B,faithful,positive,atCore,?_⟩
+    rw [← SimpleGraph.map_map,observed,B.graph_image]
 
 omit a b source target side separates different F outer in
 include geometry in

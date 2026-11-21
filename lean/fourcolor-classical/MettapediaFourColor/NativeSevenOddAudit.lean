@@ -69,7 +69,9 @@ run_cmd do
         ``FourColor.NativeSevenOdd.colourable, ``FourColor.NativeOneSidedParallel.reconstruct,
         ``FourColor.NativeSubmapReductionLift.lift, ``FourColor.NativeSubmapReductionLift.positive,
         ``FourColor.NativeParallelJointOdd.normalized_away,
-        ``FourColor.NativeSimpleNormalization.normalize] do
+        ``FourColor.NativeSourceNormalization.normalize,
+        ``FourColor.NativeParallelCapQuotient.graph,
+        ``FourColor.NativeSubmapReductionLift.source_lift] do
         unless seen.contains required do
           throwError m!"Missing actual one-sided reduction obligation: {required}"
     if root == ``FourColor.NativeSimpleSaturatedFrontier.supplied then

@@ -1,4 +1,4 @@
-import MettapediaFourColor.NativeTwoNormalization
+import MettapediaFourColor.NativeSourceNormalization
 
 /-!
 # Lift a reconstructed spherical submap reduction to its actual source
@@ -76,6 +76,23 @@ theorem positive (strict : Nat.card B.map.D < Nat.card R.D) :
     (lift R S geometry vertex vertexInjective projection injective edge source restore B).steps =
       Fintype.card R.D at count
   omega
+
+
+/-- Preserve the exact graph image as well as actual retained darts. -/
+def source_lift (quotient : V → W) (fixed : ∀ v, quotient (vertex v) = v)
+    (observed : (rotationPrimalGraph R).map quotient = rotationPrimalGraph S)
+    (next : NativeSourceNormalization.Form S) : NativeSourceNormalization.Form R where
+  toNative := lift R S geometry vertex vertexInjective projection injective edge source
+    restore next.toNative
+  quotient := next.quotient ∘ quotient
+  retained := by
+    intro v
+    change next.quotient (quotient (vertex (next.vertexMap v))) = v
+    rw [fixed,next.retained]
+  graph_image := by
+    change (rotationPrimalGraph R).map (next.quotient ∘ quotient) =
+      rotationPrimalGraph next.map
+    rw [← SimpleGraph.map_map,observed,next.graph_image]
 
 end
 end FourColor.NativeSubmapReductionLift
