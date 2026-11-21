@@ -151,8 +151,8 @@
         "native_vertices": 81,
         "native_darts": 474,
         "parallel_edges": {
-          "(-1, 29)": 2,
           "(-1, 18)": 2,
+          "(-1, 29)": 2,
           "(-1, 23)": 2
         },
         "development_consistent": false
@@ -188,6 +188,9 @@
       {
         "vertices": 66,
         "darts": 384,
+        "seam_tip_degree_before_cleanup": 2,
+        "degree_two_cleanup_steps": 1,
+        "independent_small_terminal": false,
         "core_degree": 20,
         "odd_outside": 6,
         "minimum": 4,
@@ -198,12 +201,81 @@
       {
         "vertices": 15,
         "darts": 78,
+        "seam_tip_degree_before_cleanup": 2,
+        "degree_two_cleanup_steps": 1,
+        "independent_small_terminal": false,
         "core_degree": 8,
         "odd_outside": 6,
         "minimum": 4,
         "noncore_upper_six": true,
         "remote_minimum_five": true,
         "strict_actual_darts": true
+      }
+    ],
+    "higher_degree_contacts": [
+      {
+        "vertex": 18,
+        "source_tip_degree": 6,
+        "caps": [
+          {
+            "vertices": 66,
+            "darts": 384,
+            "seam_tip_degree_before_cleanup": 2,
+            "degree_two_cleanup_steps": 2,
+            "independent_small_terminal": false,
+            "core_degree": 20,
+            "odd_outside": 6,
+            "minimum": 4,
+            "noncore_upper_six": true,
+            "remote_minimum_five": true,
+            "strict_actual_darts": true
+          },
+          {
+            "vertices": 15,
+            "darts": 78,
+            "seam_tip_degree_before_cleanup": 4,
+            "degree_two_cleanup_steps": 0,
+            "independent_small_terminal": false,
+            "core_degree": 8,
+            "odd_outside": 6,
+            "minimum": 4,
+            "noncore_upper_six": true,
+            "remote_minimum_five": true,
+            "strict_actual_darts": true
+          }
+        ]
+      },
+      {
+        "vertex": 29,
+        "source_tip_degree": 6,
+        "caps": [
+          {
+            "vertices": 15,
+            "darts": 78,
+            "seam_tip_degree_before_cleanup": 2,
+            "degree_two_cleanup_steps": 2,
+            "independent_small_terminal": false,
+            "core_degree": 8,
+            "odd_outside": 6,
+            "minimum": 4,
+            "noncore_upper_six": true,
+            "remote_minimum_five": true,
+            "strict_actual_darts": true
+          },
+          {
+            "vertices": 66,
+            "darts": 384,
+            "seam_tip_degree_before_cleanup": 4,
+            "degree_two_cleanup_steps": 0,
+            "independent_small_terminal": false,
+            "core_degree": 20,
+            "odd_outside": 6,
+            "minimum": 4,
+            "noncore_upper_six": true,
+            "remote_minimum_five": true,
+            "strict_actual_darts": true
+          }
+        ]
       }
     ],
     "Lean_proved": false,

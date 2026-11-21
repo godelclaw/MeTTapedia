@@ -1,0 +1,189 @@
+{
+  "status": "Lean_proved_joint_parallel_core_continuation_and_simple_frontier",
+  "scope": "Complementary caps of any literal parallel edge pair retain each source oddOutside budget. With upper-six and remote-five outside a marked seam endpoint, each cap has the native continuation frame even if the marked core degree exceeds six. Actual off-core simplicity and strict dart descent survive cap cleanup. Complete fields reconstruct jointly. The final colouring consumers still take explicit Smaller and SourceSmaller hypotheses.",
+  "theorems": {
+    "joint_source_odd_budget": "FourColor.NativeParallelJointOdd.paired_budgets",
+    "independent_geometric_admission": "FourColor.NativeParallelJointOdd.admitted",
+    "complete_joint_reconstruction": "FourColor.NativeParallelCoreContinuation.supplied",
+    "geometric_parallel_supply": "FourColor.NativeParallelCoreContinuation.simple_or_colourable",
+    "residual_frontier": "FourColor.NativeSimpleSaturatedFrontier.supplied",
+    "distinct_actual_core_link": "FourColor.NativeSimpleSaturatedFrontier.core_link_distinct"
+  },
+  "audit": {
+    "roots": 13,
+    "reachable_declarations": 28873,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "classical discharging",
+      "minimal-counterexample assumptions",
+      "bulk colouring tables"
+    ]
+  },
+  "validation": {
+    "fresh_modules": 4,
+    "frontend_wall_seconds": 26.942,
+    "warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.ParallelCapOddBudget",
+        "source_sha256": "19760c3c5be012a2c3f99e0095d842c1ddc13ca8979da65cb4afdd53e9cee8f1",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.868,
+        "olean_bytes": 1711168,
+        "olean_sha256": "cfb133851462864fab2fe7779b1d7c7d302a27322aecdf4861e62c3fec1f4cf3"
+      },
+      {
+        "module": "MettapediaFourColor.NativeParallelCoreContinuation",
+        "source_sha256": "cfbdaa4b3ebff9b41295be65735852caa07b1ad1e68008b8d11ce2e9c377323d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.747,
+        "olean_bytes": 364824,
+        "olean_sha256": "7517ffaefbb54797c74bcda209771330e29397e2f51d750b19db003e7b62acd9"
+      },
+      {
+        "module": "MettapediaFourColor.NativeSimpleSaturatedFrontier",
+        "source_sha256": "76e6b0c0da1d47aaa24e675402aa8e50554cf5499207bfc69305c71b827ed142",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.225,
+        "olean_bytes": 82288,
+        "olean_sha256": "a55e9155ade989d6d5988d1e9aec56e4d343fef2edaf1550bcacd3356a30e3d1"
+      },
+      {
+        "module": "MettapediaFourColor.ParallelCoreContinuationAudit",
+        "source_sha256": "67d32d0f3c1664833327004f144c66b1c62331e57ea1c7d4dfa539a85c6f9cb4",
+        "exit_code": 0,
+        "frontend_wall_seconds": 11.102,
+        "olean_bytes": 2608,
+        "olean_sha256": "f1f84d63d320c9ce31c07fc51097df5c149303576a0eb0f74ee50703b98cd575"
+      }
+    ],
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "jobs": 11747,
+      "exit_code": 0,
+      "includes_cached_jobs": true,
+      "existing_cached_warnings_present": true
+    }
+  },
+  "program_checked_consumers": {
+    "source_vertices": 110,
+    "source_face_sha256": "ceecd8c1c7c9347f3c9c72dbcc3c0b9f77b1b3e8372a647d11517138cf365195",
+    "degree_four_tip": [
+      {
+        "vertices": 66,
+        "darts": 384,
+        "seam_tip_degree_before_cleanup": 2,
+        "degree_two_cleanup_steps": 1,
+        "independent_small_terminal": false,
+        "core_degree": 20,
+        "odd_outside": 6,
+        "minimum": 4,
+        "noncore_upper_six": true,
+        "remote_minimum_five": true,
+        "strict_actual_darts": true
+      },
+      {
+        "vertices": 15,
+        "darts": 78,
+        "seam_tip_degree_before_cleanup": 2,
+        "degree_two_cleanup_steps": 1,
+        "independent_small_terminal": false,
+        "core_degree": 8,
+        "odd_outside": 6,
+        "minimum": 4,
+        "noncore_upper_six": true,
+        "remote_minimum_five": true,
+        "strict_actual_darts": true
+      }
+    ],
+    "degree_six_tips": [
+      {
+        "vertex": 18,
+        "source_tip_degree": 6,
+        "caps": [
+          {
+            "vertices": 66,
+            "darts": 384,
+            "seam_tip_degree_before_cleanup": 2,
+            "degree_two_cleanup_steps": 2,
+            "independent_small_terminal": false,
+            "core_degree": 20,
+            "odd_outside": 6,
+            "minimum": 4,
+            "noncore_upper_six": true,
+            "remote_minimum_five": true,
+            "strict_actual_darts": true
+          },
+          {
+            "vertices": 15,
+            "darts": 78,
+            "seam_tip_degree_before_cleanup": 4,
+            "degree_two_cleanup_steps": 0,
+            "independent_small_terminal": false,
+            "core_degree": 8,
+            "odd_outside": 6,
+            "minimum": 4,
+            "noncore_upper_six": true,
+            "remote_minimum_five": true,
+            "strict_actual_darts": true
+          }
+        ]
+      },
+      {
+        "vertex": 29,
+        "source_tip_degree": 6,
+        "caps": [
+          {
+            "vertices": 15,
+            "darts": 78,
+            "seam_tip_degree_before_cleanup": 2,
+            "degree_two_cleanup_steps": 2,
+            "independent_small_terminal": false,
+            "core_degree": 8,
+            "odd_outside": 6,
+            "minimum": 4,
+            "noncore_upper_six": true,
+            "remote_minimum_five": true,
+            "strict_actual_darts": true
+          },
+          {
+            "vertices": 66,
+            "darts": 384,
+            "seam_tip_degree_before_cleanup": 4,
+            "degree_two_cleanup_steps": 0,
+            "independent_small_terminal": false,
+            "core_degree": 20,
+            "odd_outside": 6,
+            "minimum": 4,
+            "noncore_upper_six": true,
+            "remote_minimum_five": true,
+            "strict_actual_darts": true
+          }
+        ]
+      }
+    ],
+    "command": "python3 tools/fourcolor/classical/check_original_flat_contact.py",
+    "Lean_proved": false
+  },
+  "remaining": [
+    "Supply an actual source boundary chain or a geometrically admitted first-contact alternative for every source branch.",
+    "Retain a valid source invariant through cap and paid three-star branches.",
+    "Discharge native Smaller and original SourceSmaller.",
+    "Independently colour original sources with at most72vertices.",
+    "Universal higher-degree coverage."
+  ],
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "full_five_six_theorem": false,
+  "full_goertzel_theorem": false
+}

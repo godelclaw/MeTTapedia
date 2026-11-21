@@ -138,9 +138,15 @@ def development(model, cluster, anchor):
     return None
 
 
-def contact_caps(rho, face, label, point):
-    """Take both literal shores of the repeated-core four-star."""
-    other = rho[rho[point]]
+def contact_caps(rho, face, label, point, tip=23):
+    """Take both literal shores, including degree-six seam tips."""
+    star, dart = [], point
+    while dart not in star:
+        star.append(dart)
+        dart = rho[dart]
+    others = [d for d in star if d != point and label[alpha(d)] == -1]
+    assert len(others) == 1
+    other = others[0]
     cut = {point[0], other[0]}
     assert len(cut) == 2
     faces = cycles(face)
@@ -173,20 +179,32 @@ def contact_caps(rho, face, label, point):
             phi = {d: turn[alpha(d)] for d in keep}
         values = {d: label[d] for d in keep}
         _, _, degree, _ = stats(turn, phi, values.__getitem__)
-        assert degree[23] == 2
-        at_tip = min((d for d in turn if values[d] == 23
-                      and values[alpha(d)] == -1), key=repr)
-        turn, phi, values = delete_two(turn, values, at_tip)
+        tip_degree = degree[tip]
+        assert 2 <= tip_degree <= 4
+        cleanup_steps = 0
+        while len(degree) > 4:
+            twos = sorted(v for v, n in degree.items() if v != -1 and n == 2)
+            if not twos:
+                break
+            at_two = min((d for d in turn if values[d] == twos[0]
+                          and values[alpha(d)] == -1), key=repr)
+            turn, phi, values = delete_two(turn, values, at_two)
+            _, _, degree, _ = stats(turn, phi, values.__getitem__)
+            cleanup_steps += 1
         fs, graph, degree, shape = stats(turn, phi, values.__getitem__)
         connected(turn, values)
         assert all(len(f) == 3 for f in fs)
-        assert min(degree.values()) >= 3
+        terminal = len(degree) <= 4
+        assert terminal or min(degree.values()) >= 3
         assert all(n <= 6 for v, n in degree.items() if v != -1)
         assert all(n >= 5 for v, n in degree.items()
                    if v != -1 and frozenset((v, -1)) not in graph)
         odd = sum(n % 2 for v, n in degree.items() if v != -1)
         assert odd <= 12 and len(turn) < len(rho)
         result.append(dict(vertices=shape['vertices'], darts=len(turn),
+                           seam_tip_degree_before_cleanup=tip_degree,
+                           degree_two_cleanup_steps=cleanup_steps,
+                           independent_small_terminal=terminal,
                            core_degree=degree[-1], odd_outside=odd,
                            minimum=min(degree.values()), noncore_upper_six=True,
                            remote_minimum_five=True, strict_actual_darts=True))
@@ -243,11 +261,19 @@ def verify():
         dart = rho[dart]
     assert dart == point and ring == [-1, 18, -1, 29]
     assert degree[23] == 4
+    higher_contacts = []
+    for vertex in [18, 29]:
+        at_tip = min((d for d in rho if label[d] == vertex
+                      and label[alpha(d)] == -1), key=repr)
+        assert degree[vertex] == 6
+        higher_contacts.append(dict(vertex=vertex, source_tip_degree=6,
+                                    caps=contact_caps(rho, face, label, at_tip, vertex)))
     return dict(status='program_checked_source_flat_contact', source_vertices=110,
                 source_face_sha256=hashlib.sha256(json.dumps(model['triangles']).encode()).hexdigest(),
                 trace=trace, first_conflict=conflict,
                 repeated_core_four_star=dict(vertex=23, ring=ring),
                 independently_admitted_caps=contact_caps(rho, face, label, point),
+                higher_degree_contacts=higher_contacts,
                 Lean_proved=False,
                 scope='Flatness and twelve-odd saturation do not alone supply a single-valued '
                       'lattice development. This contact has an actual repeated-core four-star; '
