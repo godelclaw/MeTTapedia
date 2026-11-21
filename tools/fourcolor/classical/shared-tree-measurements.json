@@ -1,0 +1,243 @@
+{
+  "status": "Lean_proved_uniform_tree_witness_law_and_actual_exterior_contact_repair",
+  "scope": "Arbitrarily large rooted trees with unary or binary branching have exact forced-colour witnesses. A failed three-branch junction supplies one compatible forced-edge field. The explicit native shared-port flip supplies an actual induced tree; actual whole-exterior contacts rule out its forced field and reconstruct every complete quotient colouring. The native strict induction hypothesis remains explicit; universal geometric supply, original-source reachability and full five/six closure are not proved.",
+  "mathematical_changes": {
+    "unbounded_law": "Every nonroot branch has at least one valid field. If its root colour is forced, its child root colours are jointly forced and together with the outside observations exhaust the three-colour palette. Induction proves the statement for arbitrary size and branching.",
+    "junction": "A failed junction forces all three branch-root colours to be distinct and forces a compatible critical field throughout every branch.",
+    "interpretation": "The recursive vertices, actual tree adjacency and complete outside port observations are defined and proved. No internal edge or external observation is omitted.",
+    "whole_exterior": "Twenty equalities, each forced by two common neighbours in a three-colour palette or three in a four-colour palette, contradict an actual outside edge. The same complete quotient field supplies every equality.",
+    "occurrence": "Actual cyclic stars prove the induced thirteen-vertex tree, independent nine-vertex rigid part, connected cluster and connected exterior.",
+    "admission": "Suppressing the actual degree-two vertex19 of the raw quotient gives an independently constructed twenty-vertex spherical target with minimum three, offcore upper six, remote minimum five, ten odd noncore vertices and low fringe.",
+    "reconstruction": "The target colouring restores vertex19, then supplies every shared tree observation and reconstructs the whole forty-two-vertex map. A final actual ear reconstruction colours the forty-three-vertex parent.",
+    "strict_actual_descent": {
+      "source_vertices": 42,
+      "native_parent_vertices": 43,
+      "target_vertices": 20,
+      "source_darts": 240,
+      "native_parent_darts": 246,
+      "target_darts": 108,
+      "raw_quotient_darts": 114
+    },
+    "ancestry": "Injective target dart maps preserve edge reversal into the actual forty-two-vertex source and its forty-three-vertex native parent.",
+    "colouring_tables_used": false,
+    "finite_contact_proof": "One explicit exterior contact pattern, with twenty elementary equality steps; no claim that all exteriors supply this pattern."
+  },
+  "actual_control": {
+    "additional_flip": {
+      "removed": [
+        17,
+        23
+      ],
+      "added": [
+        2,
+        20
+      ]
+    },
+    "active_vertices": [
+      0,
+      1,
+      2,
+      6,
+      9,
+      12,
+      13,
+      14,
+      17,
+      21,
+      23,
+      26,
+      27
+    ],
+    "rigid_vertices": [
+      3,
+      15,
+      16,
+      18,
+      20,
+      22,
+      24,
+      30,
+      40
+    ],
+    "target_core_degree": 16,
+    "target_odd_outside": 10,
+    "strict_induction_hypothesis": "NativeTwoSeamContinuation.Smaller remains explicit.",
+    "original_source_reachability": "Not proved; not assumed.",
+    "geometry_replay": {
+      "status": "independent_actual_dart_geometry_replay_passed",
+      "fixture_sha256": "38cb68cc52c47cc8fe343ccb33f30d77aaf79a96fb03d4934b3c6534152c7846",
+      "flips": [
+        [
+          15,
+          20
+        ],
+        [
+          14,
+          35
+        ],
+        [
+          17,
+          23
+        ]
+      ],
+      "source_vertices": 42,
+      "source_darts": 240,
+      "native_parent_vertices": 43,
+      "native_parent_darts": 246,
+      "raw_quotient_darts": 114,
+      "deleted_degree_two_vertex": 19,
+      "target_vertices": 20,
+      "target_darts": 108,
+      "target_core_degree": 16,
+      "target_odd_outside": 10,
+      "literal_source_and_target_cyclic_stars_match": true,
+      "actual_source_dart_ancestry_preserved": true,
+      "original_source_reachability": "not proved",
+      "colouring_search_used": false
+    },
+    "normalization_evidence": {
+      "Lean": "Exact target adjacency as the source quotient with vertex19 omitted; complete restoration, independent target sphere and source dart ancestry.",
+      "independent_program": "Actual dart contraction, digon suppression and degree-two deletion produce the same complete target cyclic stars."
+    }
+  },
+  "proof_roots": [
+    "FourColor.TreeBoundaryRepair.forced_critical",
+    "FourColor.TreeBoundaryRepair.junction_critical",
+    "FourColor.TreeBoundaryGraph.junction_interpretation",
+    "FourColor.JointTreeRepair.reconstruct_of_noCritical",
+    "FourColor.SharedPortTreeGeometry.Parent.frame",
+    "FourColor.SharedPortTreeCollision.noCritical",
+    "FourColor.SharedPortTreeCollision.reconstruct",
+    "FourColor.SharedPortTreeAdmitted.operation",
+    "FourColor.SharedPortTreeAdmitted.parent_operation",
+    "FourColor.SharedPortTreeAdmitted.parent_supplied"
+  ],
+  "audit": {
+    "roots": 25,
+    "reachable_declarations": 9079,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "classical discharging",
+      "minimal-counterexample assumptions",
+      "bulk colouring tables",
+      "unproved low-fringe suppliers"
+    ],
+    "required": [
+      "unbounded tree induction and exact forced colours",
+      "complete graph and port interpretation",
+      "actual outside contact proof",
+      "independent target resource frame",
+      "complete shared reconstruction",
+      "actual parent dart ancestry and strict descent"
+    ]
+  },
+  "validation": {
+    "fresh_modules": 9,
+    "frontend_wall_seconds": 59.623,
+    "warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.TreeBoundaryRepair",
+        "source_sha256": "d40bf3e781df9bf626201dbbfde40c21b1865ffd237442747c2f0ed26182140a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.516,
+        "olean_bytes": 326704,
+        "olean_sha256": "735ebd757ad213e0c59c000b2c0ba918adea20234b24f0a0da1e9eff2f9ce0ed"
+      },
+      {
+        "module": "MettapediaFourColor.TreeBoundaryGraph",
+        "source_sha256": "adea95341fab2b69ec7f2fab6a57992f905e35a4e4d3f6dd13f5606d48fd49c4",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.479,
+        "olean_bytes": 560088,
+        "olean_sha256": "04b0e0cc26384d8e21bc6c0e1f628ed5de930f4234feca5e088b80a146eed0cc"
+      },
+      {
+        "module": "MettapediaFourColor.JointTreeRepair",
+        "source_sha256": "8fff82f19dc5f79cb0bc5c2dd968ed329d8c063dd10a6627b36c0ab78a5b4fb2",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.557,
+        "olean_bytes": 318696,
+        "olean_sha256": "523f2d94a18a821ed910d29113ba5a15fe45a675081f21bdd65f50568f38a2ee"
+      },
+      {
+        "module": "MettapediaFourColor.SharedPortTreeGeometry",
+        "source_sha256": "1ef9e3ccb2d931134470266091a02cedde975cde0855b65a45ebaa8b6397b8fa",
+        "exit_code": 0,
+        "frontend_wall_seconds": 17.843,
+        "olean_bytes": 1786968,
+        "olean_sha256": "47c14358067a61e7c0c60f076e828521a25a00a4afb0b82ee9347306e3ee1d67"
+      },
+      {
+        "module": "MettapediaFourColor.SharedPortTreeOccurrence",
+        "source_sha256": "97d495b6fd1b192a113e788b6906033f05238aa760f200bd1ec69ba532e10053",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.639,
+        "olean_bytes": 517696,
+        "olean_sha256": "5f7147933d6fc7233acb7b90c0a0a3ccda6def46d994162c334f44bc1fa336ba"
+      },
+      {
+        "module": "MettapediaFourColor.PaletteForcing",
+        "source_sha256": "f1e451590c251fa193dff3938b13a5d0cb1c3924fb8f8fb6550d5a1c254a58c2",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.662,
+        "olean_bytes": 444640,
+        "olean_sha256": "560b8cb95109ed261c37ea8018624c9367c833fdc6453c1b92f72f4d2403106d"
+      },
+      {
+        "module": "MettapediaFourColor.SharedPortTreeCollision",
+        "source_sha256": "95916c6b0ed473aee13d48435146b67dd65c1941ebe318037176294cf59101ac",
+        "exit_code": 0,
+        "frontend_wall_seconds": 8.067,
+        "olean_bytes": 820440,
+        "olean_sha256": "96aa43f34419eb7045a8f0c2e7d8bd06f7351b902bdf0c6002bb4075113d8438"
+      },
+      {
+        "module": "MettapediaFourColor.SharedPortTreeAdmitted",
+        "source_sha256": "9f557d2af2af7cf8c36a5312e0647aeed509905e009fd8990be37efad1676efc",
+        "exit_code": 0,
+        "frontend_wall_seconds": 8.17,
+        "olean_bytes": 1087536,
+        "olean_sha256": "afd614b52cfe1bb08c7ebff221e1391bf4084c81d25f4210b42929ad39ebefb4"
+      },
+      {
+        "module": "MettapediaFourColor.SharedPortTreeAudit",
+        "source_sha256": "61d20f750f34eec55bc12f2229e87e7b683e12ffc6da98351f107f4c6848e76f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.69,
+        "olean_bytes": 2600,
+        "olean_sha256": "cf82f10844961e43615ba38cf1093de066c8a6d70490eb84693f20752b1b914b"
+      }
+    ],
+    "independent_geometry_command": "python3 tools/fourcolor/classical/check_shared_tree_geometry.py",
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "jobs": 11747,
+      "exit_code": 0,
+      "includes_cached_jobs": true,
+      "existing_cached_warnings_present": true,
+      "new_leaf_modules_checked_separately": true
+    }
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_certificate_removals": 0
+  },
+  "remaining": [
+    "Supply a compatible operation with independently admitted children on every reachable saturated native state.",
+    "Discharge native Smaller and original SourceSmaller.",
+    "Independently colour the original sources with at most72vertices.",
+    "Universal higher-degree coverage."
+  ],
+  "full_five_six_theorem": false,
+  "full_goertzel_theorem": false
+}
