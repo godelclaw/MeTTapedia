@@ -1,0 +1,123 @@
+{
+  "status": "Lean_proved_pointwise_cone_apex_obstruction_with_program_checked_coordinated_repair",
+  "scope": "The actual radius-two pentagonal cone and a fan on the same ten ordered ports are both colourable. One complete fan field has no pointwise cone readback. A separate literal five/six spherical control realizes that failure, but four actual component exchanges plus recorded global palette changes give a compatible complete source colouring. The control fails the isolated-ear guard; it is not a counterexample to the admitted saturated frontier.",
+  "Lean_proved": {
+    "source_colourable": "FourColor.ConeApexReadbackObstruction.source_colourable",
+    "two_adjacent_forced_vertices": "FourColor.ConeApexReadbackObstruction.obstruction",
+    "complete_smaller_field": "FourColor.ConeApexReadbackObstruction.colouring",
+    "pointwise_readback_impossible": "FourColor.ConeApexReadbackObstruction.no_readback",
+    "compatible_recolouring_impossible": false,
+    "universal_source_frontier_refuted": false
+  },
+  "audit": {
+    "roots": 4,
+    "reachable_declarations": 3899,
+    "standard_axioms_only": true,
+    "excludes_completed_theorem_original_certificates_discharging_minimality_and_recursive_inputs": true,
+    "requires_actual_conical_adjacency": true
+  },
+  "validation": {
+    "fresh_modules": 2,
+    "fresh_frontend_seconds": 6.68,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.ConeApexReadbackObstruction",
+        "source_sha256": "3c802fe50ac351f24231e17a64599702c9fe14f282079a1d5c0e5ed71fc39ea5",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.264,
+        "olean_bytes": 220920,
+        "olean_sha256": "59db865e7ce97b60fdba2cf9224902986d58371b4eb36f18ba00a0e889d44a4c"
+      },
+      {
+        "module": "MettapediaFourColor.ConeApexReadbackAudit",
+        "source_sha256": "f493242083c3e8599aaa6ac83c4de25824f20f0e91e87c0e4f54d90a87b28deb",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.416,
+        "olean_bytes": 3192,
+        "olean_sha256": "b4acf51c670898d6e5b78f1b594feb13bf74dd7384699522ea3d6d115e1dd4fa"
+      }
+    ],
+    "lane_jobs": 11747,
+    "lane_exit": 0,
+    "includes_cached_lane_jobs": true
+  },
+  "independent_program_replay": {
+    "checker": "check_cone_apex_readback.py",
+    "sha256": "6ac0cfddb64ea99e5f336b2b09143ded09f7d48477b0b28fd8af64e6e7493f0b",
+    "result": {
+      "status": "program_checked_fixed_source_obstruction_and_joint_repair",
+      "source_vertices": 42,
+      "source_degrees": {
+        "5": 12,
+        "6": 30
+      },
+      "ordered_boundary": [
+        6,
+        11,
+        7,
+        12,
+        8,
+        13,
+        9,
+        14,
+        10,
+        15
+      ],
+      "absorbed_pentagons": 5,
+      "literal_quotient_darts": 180,
+      "quotient_core_degree": 16,
+      "quotient_odd_outside": 12,
+      "isolated_ear_guard": false,
+      "ear_isolation_failures": {
+        "11": [
+          200
+        ],
+        "15": [
+          209
+        ]
+      },
+      "target_vertices": 37,
+      "target_odd_outside": 16,
+      "actual_dart_drop": 30,
+      "pointwise_readback": false,
+      "adjacent_forced_pair": [
+        2,
+        3
+      ],
+      "canonical_states_through_three_swaps": 162,
+      "states_by_minimum_swap_depth": {
+        "0": 1,
+        "1": 7,
+        "2": 33,
+        "3": 121
+      },
+      "boundary_words_tested": 30,
+      "no_repair_with_at_most_three_component_exchanges": true,
+      "four_actual_component_exchanges_reconstruct_complete_source": true,
+      "global_palette_changes_recorded": true,
+      "new_colouring_table": false,
+      "classical_colouring_theorem_used": false,
+      "Lean_proved": false,
+      "scope": "One literal original five/six sphere and one candidate apex replacement. The target has a bad complete field, but coordinated whole-field Kempe changes reconstruct the source. The source quotient fails ear isolation, and the target exceeds the twelve-odd budget. This does not settle the admitted four/five-ear frontier or establish universal repair supply."
+    },
+    "complete_source_kernel_replay": false
+  },
+  "effect_on_plan": "Fixed-field apex compaction is insufficient and its output exceeds the current odd budget. A usable contour operation must account for compatible joint recolouring and degree/parity admission together, or geometrically exploit the isolated-ear guard. The successful four-exchange control is not a universal supplier.",
+  "remaining": [
+    "Universal compatible decreasing operation on the admitted four/five-ear original contour.",
+    "Admission through all recursive branches and discharged native/source induction.",
+    "Independent original small bases.",
+    "Higher-degree universal coverage."
+  ],
+  "universal_five_six_theorem": false,
+  "full_goertzel_theorem": false,
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
