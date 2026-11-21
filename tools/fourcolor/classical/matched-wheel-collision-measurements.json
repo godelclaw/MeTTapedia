@@ -1,0 +1,141 @@
+{
+  "status": "Lean_proved_exact_matched_wheel_parity_account_and_complete_consumers",
+  "scope": "For actual matched-wheel occurrences, the lost-incidence count is twice the incident petal count minus the overlap of the two actual dart images. Away from an overlap parity is unchanged. Actual owned boundary positions in a geometrically recognized mixed five/six wheel charge every overlap to a designated pentagon pair. Two removed odd petals per pair pay the parity cost. This supplies a strict twelve-odd continuation with its stated native Smaller hypothesis, and a separate closed complete source-colouring theorem when the removed original odd vertices pay down to seven.",
+  "theorems": {
+    "exact_lost_incidence": "FourColor.MatchedWheelDigonUnion.incidence",
+    "unshared_parity": "FourColor.MatchedWheelCollisionBudget.degree_parity",
+    "joint_odd_budget": "FourColor.MatchedWheelCollisionBudget.joint_budget",
+    "geometric_overlap_bound": "FourColor.MatchedWheelOwnedFrees.collision_count",
+    "two_removed_odd_petals_per_pair": "FourColor.MatchedWheelOddPetals.cluster_credit",
+    "complete_closed_source_colouring": "FourColor.MatchedWheelClosedColouring.colourable",
+    "strict_mixed_wheel_continuation": "FourColor.LocalMatchedWheelContinuation.supplied"
+  },
+  "quantitative_account": {
+    "source_odd_bound": "12 + number_of_pairs",
+    "removed_odd_petals_minimum": "2 * number_of_pairs",
+    "actual_parity_overlap_cost_maximum": "number_of_pairs",
+    "native_output_odd_bound": 12,
+    "closed_consumer_output_odd_bound": 7
+  },
+  "audit": {
+    "roots": 8,
+    "reachable_declarations": 24010,
+    "standard_axioms_only": true,
+    "excludes_completed_four_colour_theorem": true,
+    "excludes_original_configuration_certificates": true,
+    "excludes_classical_discharging": true,
+    "excludes_minimal_counterexample": true,
+    "excludes_source_Smaller": true,
+    "closed_consumer_excludes_native_Smaller": true,
+    "twelve_odd_continuation_retains_native_Smaller": true,
+    "actual_boundary_quotient_strict_descent_and_reconstruction_dependencies_required": true
+  },
+  "validation": {
+    "fresh_modules": 7,
+    "frontend_wall_seconds": 35.18,
+    "warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.MatchedWheelDigonUnion",
+        "source_sha256": "0ff63f3d6f98de847fa2cf08f6544209918ef805f91eb4f9a788cbdd3b5a2a38",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.595,
+        "olean_bytes": 532080,
+        "olean_sha256": "f07ce9359ba0d79c0818244c420e7e54e3df10e2e09628bbc4cfecb8615149ab"
+      },
+      {
+        "module": "MettapediaFourColor.MatchedWheelCollisionBudget",
+        "source_sha256": "770a928b4c2a9c8d9456bcde6b5dfd6b06c391157e08a2b713dfd89ec6885cf2",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.455,
+        "olean_bytes": 452400,
+        "olean_sha256": "b7aa74feab01b376a189dcbe059a0a2de4d97036ae8bc57629e219c42c6730d6"
+      },
+      {
+        "module": "MettapediaFourColor.MatchedWheelOwnedFrees",
+        "source_sha256": "64bac2f5a179e71735821e131398ffa2ac55c8206cf9a6bcfdc38c3c6f703482",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.519,
+        "olean_bytes": 489112,
+        "olean_sha256": "b8e61caf274f78d2f055baeaab833147f8f5e1442b3e53146d1958ce075f5c12"
+      },
+      {
+        "module": "MettapediaFourColor.MatchedWheelOddPetals",
+        "source_sha256": "eeef1c625574a564e464a83f5b2181e6bd3ce13c5844e6a0f04355b27b1f570f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.43,
+        "olean_bytes": 411296,
+        "olean_sha256": "a5fd64b410bed8a24e9f72c838bfc3ac21c6e6cf1e4fbc38a21435c15c99dcd5"
+      },
+      {
+        "module": "MettapediaFourColor.MatchedWheelClosedColouring",
+        "source_sha256": "a175d2cb96793498a1bf045e40a680c79a204a0a69f43074e184343bf5a5e8d5",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.191,
+        "olean_bytes": 246400,
+        "olean_sha256": "34539ac27ed1ef6b7a0f579abfadb489ed5effef6db0fe274f0f2053ea8d58b7"
+      },
+      {
+        "module": "MettapediaFourColor.LocalMatchedWheelContinuation",
+        "source_sha256": "49c5cc166b7889ab63402434af78ea9a122382654ca006948b3cb7d1cc4313a0",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.84,
+        "olean_bytes": 647704,
+        "olean_sha256": "abccdcf533dbb4fbec89ce9ef84fe692d58788fcaaf6dc07d926e8a9dd66aae3"
+      },
+      {
+        "module": "MettapediaFourColor.MatchedWheelCollisionAudit",
+        "source_sha256": "5135e05b820f698eddaf2826a0811d84dfd3617a62e472fa5363d37b6fa65510",
+        "exit_code": 0,
+        "frontend_wall_seconds": 8.15,
+        "olean_bytes": 3328,
+        "olean_sha256": "a5aa3b4de6cbf2c74a024c9730b10f32400461c387e6e079e90a1741acfda7e6"
+      }
+    ],
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "jobs": 11747,
+      "exit_code": 0,
+      "includes_cached_jobs": true
+    }
+  },
+  "geometric_supply_obstruction": {
+    "fixture": "mixed-wheel-supply-obstruction.json",
+    "fixture_sha256": "a0ccec260e122896d77fdf2b3f5ced154ac2d2ca0fea4fb77712eb97ba641dd8",
+    "checker": "check_mixed_wheel_supply.py",
+    "checker_sha256": "99ecb1595f88e89ac51dc3c3a8dae24118c362a26866fe6098bc060fb72181e4",
+    "status": "independent_program_checked_actual_native_sphere",
+    "vertices": 27,
+    "darts": 150,
+    "core_degree": 10,
+    "isolated_ears": 2,
+    "odd_outside": 12,
+    "after_joint_ear_deletion_core_degree": 8,
+    "after_joint_ear_deletion_five_valent_rim_vertices": 5,
+    "compatible_disjoint_pairings": 0,
+    "exact_existing_eight_port_diamond_geometry": true,
+    "original_five_six_source_reachability_proved": false,
+    "colourability_refuted": false,
+    "Lean_fixture": false
+  },
+  "remaining": [
+    "Supply or replace the matched-wheel operation on source-derived saturated regions with unpaired degree-five rim vertices.",
+    "Odd-wheel joint reconstruction and mixed-curvature continuation.",
+    "Source admission on every recursive child and discharge of both strict induction interfaces.",
+    "Independent original five/six sources with at most seventy-two vertices.",
+    "Universal higher-degree coverage."
+  ],
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "full_five_six_theorem": false,
+  "full_goertzel_theorem": false
+}
