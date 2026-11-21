@@ -6846,6 +6846,44 @@ Observed importance-weight ESS and finite sampling give no rare-field,
 volume-uniform or depth-uniform bound. The full current-law source and
 positive signed-reserve obligations remain open.
 
+\paragraph{Flat Cartan holonomy.}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/c1d028e0fdf4fd28638c002e133c48614b612425/tools/yang-mills/averaged_haar_reserve.py}{same diagnostic}, with
+\href{https://github.com/godelclaw/MeTTapedia/blob/c1d028e0fdf4fd28638c002e133c48614b612425/tools/yang-mills/averaged_haar_reserve_results.json}{additional raw samples},
+fixes every retained link to the order-four quaternion $-\mathrm i$.
+The odd retained sides $L=3,5$ therefore have noncentral holonomy.
+The proposal keeps separate neutral and charged covariances, their complete
+selected-root conditional matrices, all momentum aliases and the older
+responses. One selected current root has constant-background generator
+$\mathrm k$; two roots have generators $\mathrm k,\mathrm j$.
+Fixed gauge changes identify these constant-background coordinates with
+the rooted reference fiber.
+Conjugation by $\mathrm i$ fixes the background and reverses every source,
+so the score has zero mean in these charged cases. This analytic symmetry
+argument is checked in the computation; it is not a new Lean theorem.
+All complementary Haar variables, field-dependent kernel normalizers and
+selected Haar contacts remain present. At $J=2$, $s=4\beta$ and
+$\beta=10^7$, the finite estimates are:
+\begin{center}\small
+\begin{tabular}{rrrrrr}
+\toprule
+$L$ & Roots & Pairs & $h_{\rm Schur}/\|A\|_2^2$
+ & $\widehat{G''}/(\beta\|A\|_2^2)$ & ESS\\
+\midrule
+3 & 1 & 64 & 1.407759 & $1.407764\pm0.000010$ & 63.8\\
+3 & 2 & 64 & 1.296528 & $1.296505\pm0.000024$ & 63.9\\
+5 & 1 & 32 & 1.407666 & $1.407690\pm0.000011$ & 29.1\\
+\bottomrule
+\end{tabular}
+\end{center}
+The selected squared tangent norms are respectively $1,2,1$;
+the error bars are descriptive standard errors. The identity replay is
+unchanged, with explicit finite-difference, symmetry and Schur checks.
+These are conditional-noise responses, not an extracted running coupling.
+The full generated-law collar/reference ratio,
+spatial covariance bound, depth-uniform signed reserve and unsampled tails
+remain unproved. Whole-history shift masses cannot replace a uniform
+current kinetic bound.
+
 \paragraph{Curved retained fields.}
 A complementary
 \href{https://github.com/godelclaw/MeTTapedia/blob/af2c92f96a7669473e3d00da43e0cb42611e0ff2/tools/yang-mills/curved_current_reserve.py}{diagnostic}

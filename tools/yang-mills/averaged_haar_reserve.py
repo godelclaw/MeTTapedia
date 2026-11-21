@@ -22,8 +22,8 @@ Each independent sample is an antithetic pair. Within-pair score squares,
 not squares of within-pair means, are retained for the variance.
 The retained field is either the identity or the constant flat Cartan field
 with every link equal to the quaternion -I (not the central element -1).
-The latter retains separate neutral and charged Gaussian covariances and
-all toron phases. Its selected SU(2) generators are charged, so simultaneous
+The SU(2) toron model retains separate neutral and charged Gaussian covariances
+and all toron phases. Its selected SU(2) generators are charged, so simultaneous
 conjugation by I reverses their signs while fixing the retained field.
 Alpha is constant through the actual finite chain, and depth counts kernel
 integrations. No running-coupling induction or volume-uniform reserve is
@@ -474,7 +474,7 @@ def main():
             dependencies={p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in [BASE/'averaged_haar_importance.py', BASE/'averaged_nonlinear_diagnostic.py']},
             versions=dict(python=platform.python_version(), numpy=np.__version__, scipy=scipy.__version__, longdouble_bits=np.finfo(DT).bits),
             elapsed_seconds=time.monotonic()-start,
-            score_mean_convention='At the declared retained/selected fields, the simultaneous half turn (or relative U1 inversion) reverses every selected source and makes the selected marginal even. For the Cartan toron this uses charged sources and the half turn about I, which fixes the background. Its score has exact mean zero by Haar invariance. This is an analytic symmetry argument, not an additional Lean theorem here. The sampled mean and centered variance are also reported.',
+            score_mean_convention='At the declared retained/selected fields, the simultaneous half turn (or relative U1 inversion) reverses every selected source and makes the selected marginal even. For the SU(2) Cartan toron this uses charged sources and the half turn about I, which fixes the background. Its score has exact mean zero by Haar invariance. This is an analytic symmetry argument, not an additional Lean theorem here. The sampled mean and centered variance are also reported.',
             zero_weight_encoding='A null log weight represents a zero-weight proposal outside the full Haar chart.',
             caution='Finite-volume self-normalized importance estimates and delta-method errors are not rigorous enclosures, tail bounds, or a volume/depth-uniform theorem. The reported history-coordinate masses are not a uniform current kinetic norm.')
         args.output.write_text(json.dumps(data, indent=2)+'\n')
