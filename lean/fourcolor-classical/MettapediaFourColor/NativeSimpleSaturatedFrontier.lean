@@ -1,4 +1,4 @@
-import MettapediaFourColor.NativeParallelCoreContinuation
+import MettapediaFourColor.NativeOneSidedParallel
 import MettapediaFourColor.NativeSparseSaturatedFrontier
 
 /-!
@@ -34,7 +34,7 @@ theorem supplied (geometry : Geometry R) (minimum : ∀ v, 3 ≤ degree R v)
     (smaller : NativeTwoSeamContinuation.Smaller R)
     (sources : NativeSourceReturnFrontier.SourceSmaller R) :
     (rotationPrimalGraph R).Colorable 4 ∨ Residual R core := by
-  rcases NativeParallelCoreContinuation.simple_or_colourable R geometry core upper remote odd
+  rcases NativeOneSidedParallel.simple_or_colourable R geometry core upper remote odd
       away smaller with simple | solved
   · rcases NativeSparseSaturatedFrontier.supplied R core geometry minimum upper remote odd low
         away smaller sources with solved | remaining

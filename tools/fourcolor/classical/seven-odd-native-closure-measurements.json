@@ -1,0 +1,189 @@
+{
+  "status": "Lean_proved_closed_seven_odd_native_induction_and_one_sided_parallel_reduction",
+  "scope": "Every finite literal spherical triangular native map with one marked core, offcore degrees at most6, remote degrees at least5 and at most7 odd noncore vertices is4colourable. The final theorem requires no minimum, low-neighbour, Away or recursive-colouring premise. For an actual core-parallel cut of a twelve-odd source with off-core simplicity, one cap is independently coloured and the other supplies at most one strict native child, with complete compatible reconstruction.",
+  "theorems": {
+    "closed_intrinsic_class": "FourColor.NativeSevenOdd.colourable",
+    "single_ear_rebase": "FourColor.NativeSevenOdd.single",
+    "joint_cap_budget": "FourColor.NativeParallelCapResource.joint_upper",
+    "at_least_one_seven_odd_cap": "FourColor.NativeParallelCapResource.one_seven",
+    "independent_cap_colouring": "FourColor.NativeParallelCapResource.one_colourable",
+    "actual_source_lift": "FourColor.NativeSubmapReductionLift.lift",
+    "complete_shared_reconstruction": "FourColor.NativeOneSidedParallel.reconstruct",
+    "at_most_one_unresolved_child": "FourColor.NativeOneSidedParallel.supplied",
+    "actual_frontier_consumer": "FourColor.NativeSimpleSaturatedFrontier.supplied"
+  },
+  "mechanism": [
+    "Budget-preserving folds, caps and two-ear reductions retain an independently specified odd bound.",
+    "The seven-odd remaining one-ear/three-core branch moves the marker to a shared six-valent neighbour. A paid deletion recovers the marker cost before strict recursive cleanup.",
+    "Strong induction on actual dart cardinality closes every seven-odd child.",
+    "The actual two-cap odd total is bounded by the source odd count plus2, hence by14. At least one cap has odd count at most7.",
+    "A common palette permutation glues both complete fields; the retained cap field is preserved exactly.",
+    "Actual vertex/dart injections and edge reversal lift cap cleanup to a strict source reduction with off-core simplicity retained."
+  ],
+  "audit": {
+    "roots": 13,
+    "reachable_declarations": 28955,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "classical discharging",
+      "minimal-counterexample assumptions",
+      "bulk colouring tables"
+    ],
+    "closed_colourability_statements_exclude_recursive_interfaces": true,
+    "supplied_parallel_operation_excludes_old_native_and_source_recursion": true,
+    "final_twelve_odd_frontier_still_conditional": true
+  },
+  "validation": {
+    "fresh_modules": 14,
+    "frontend_wall_seconds": 87.48,
+    "warnings": 1,
+    "source_and_object_hashes_verified": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.NativeBoundedNormalization",
+        "source_sha256": "58430b093f2d16ec3b368797a2bcfe029e6d4c313b51c4cbfd050d317b00ae83",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.28,
+        "olean_bytes": 245776,
+        "olean_sha256": "e05519e44733ace511741d79dee53ebae6916c275b46f32ac4e2b8f6816fbd2f"
+      },
+      {
+        "module": "MettapediaFourColor.ParallelCapOddBudget",
+        "source_sha256": "19760c3c5be012a2c3f99e0095d842c1ddc13ca8979da65cb4afdd53e9cee8f1",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.806,
+        "olean_bytes": 1711168,
+        "olean_sha256": "cfb133851462864fab2fe7779b1d7c7d302a27322aecdf4861e62c3fec1f4cf3"
+      },
+      {
+        "module": "MettapediaFourColor.NativeParallelCoreContinuation",
+        "source_sha256": "cfbdaa4b3ebff9b41295be65735852caa07b1ad1e68008b8d11ce2e9c377323d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.937,
+        "olean_bytes": 364816,
+        "olean_sha256": "edba65e6622548df11cbe6abfd722069c0947078d618b93bd48acea314130638"
+      },
+      {
+        "module": "MettapediaFourColor.NativeSixOddCaps",
+        "source_sha256": "f0858875172e6bf9479da6961f780cdb39db8835e113907c99c4f9d258ad92b7",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.118,
+        "olean_bytes": 1112360,
+        "olean_sha256": "43e96ade8eb934b7b4d2db62140fe8492029221e36bdf8e652208858d3d95a3a"
+      },
+      {
+        "module": "MettapediaFourColor.NativeSixOddColouring",
+        "source_sha256": "5c7b90711baa25b0d8bf2ed9e2f76db8bf770755024e3de3778d91e913630596",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.355,
+        "olean_bytes": 888424,
+        "olean_sha256": "d070af4e8f3b043e8c52682c7fbc14ece0466a841f46feb6ce4dcec013371ea3"
+      },
+      {
+        "module": "MettapediaFourColor.NativeBalancedParallel",
+        "source_sha256": "b1e6ab3fba32f4e7b70b7def994fb3096af9b018e9516c106bd3afdac7911ab4",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.047,
+        "olean_bytes": 375432,
+        "olean_sha256": "c277d4b5716b176c6fda152ff88e5513d1009a20dea864f2323b38d4b7b92ac1"
+      },
+      {
+        "module": "MettapediaFourColor.NativeSixOddAudit",
+        "source_sha256": "00ddd3dbfd505a5ab7ad2cf659d34f1001abb61a0ef6b9a934d0e9d652b96e63",
+        "exit_code": 0,
+        "frontend_wall_seconds": 10.467,
+        "olean_bytes": 2600,
+        "olean_sha256": "174dfb189682533cc162c847f50555e33bc2bd15913e49c7350f1196dd780d38"
+      },
+      {
+        "module": "MettapediaFourColor.NativeSevenOddColouring",
+        "source_sha256": "f30bae59e0ab1cfa463a0854ddd9b0649fdfd7df0e782dda69623220e6fe7be2",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.123,
+        "olean_bytes": 664856,
+        "olean_sha256": "bd9283062b2bb845614520568cda99d1ce1c2e46ee57530f39c6b358a43c8c0b"
+      },
+      {
+        "module": "MettapediaFourColor.NativeParallelCapResource",
+        "source_sha256": "1f4c6a8fed43fc3f6590465d98ba191cba77399b0d59d1bf329b999284437b12",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.304,
+        "olean_bytes": 1082176,
+        "olean_sha256": "225b8924a3a7c8b6f4c51a532d642de40b1357f855f4a61f523e0236631c5812"
+      },
+      {
+        "module": "MettapediaFourColor.NativeSubmapReductionLift",
+        "source_sha256": "2374db28aee3a0f59068f9ba14340a67f7b4592452b38e9ce1b087066a487367",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.436,
+        "olean_bytes": 258488,
+        "olean_sha256": "e1effd0a486cefef4811646416ddfacd54153a84534c214e35a07bb01ce90947"
+      },
+      {
+        "module": "MettapediaFourColor.NativeOneSidedParallel",
+        "source_sha256": "48af8287dd05d8f63b22099e8687b1363439d93c3f264035a64024ef96a58a03",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.887,
+        "olean_bytes": 1321728,
+        "olean_sha256": "393a0bdc462910948377288b2d9c3f86f161fe197947b230814ea51a7d9a04dd"
+      },
+      {
+        "module": "MettapediaFourColor.NativeSimpleSaturatedFrontier",
+        "source_sha256": "1bfbaf6e9514d3e1e4d7e58a79f99c79195af19b34703440e7dedebb738ff882",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.406,
+        "olean_bytes": 82280,
+        "olean_sha256": "31c25f4ffb363db053a46b119909dc3327f0946240e5e9c6b1b6b8e2a6585f2e"
+      },
+      {
+        "module": "MettapediaFourColor.ParallelCoreContinuationAudit",
+        "source_sha256": "5884e644b6dfdf13f3b9839439e3ada794dd4ccc869db08d3e7dff5902580889",
+        "exit_code": 0,
+        "frontend_wall_seconds": 10.639,
+        "olean_bytes": 2608,
+        "olean_sha256": "f1f84d63d320c9ce31c07fc51097df5c149303576a0eb0f74ee50703b98cd575"
+      },
+      {
+        "module": "MettapediaFourColor.NativeSevenOddAudit",
+        "source_sha256": "69dd0a18003b19e77bed2400c01a4c0f577e903202137feb5ac8d2097996e6b9",
+        "exit_code": 0,
+        "frontend_wall_seconds": 12.675,
+        "olean_bytes": 2608,
+        "olean_sha256": "c65a2019ead37413a4a8a6a88513602da2a3871568980a1fa9beb1dbd534099f"
+      }
+    ],
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "jobs": 11747,
+      "exit_code": 0,
+      "includes_cached_jobs": true,
+      "existing_cached_warnings_present": true
+    }
+  },
+  "new_and_changed_leaf_warnings": 0,
+  "preexisting_replayed_warning": {
+    "module": "MettapediaFourColor.NativeParallelCoreContinuation",
+    "count": 1,
+    "kind": "line length"
+  },
+  "remaining": [
+    "The retained cap may still have twelve odd vertices; its universal geometric continuation remains open.",
+    "Preserve actual original-source geometry through unbalanced seams and paid reductions, rather than only parity labels.",
+    "Discharge native Smaller and original SourceSmaller in the final five/six theorem.",
+    "Independently colour original sources with at most72vertices.",
+    "Extend geometric coverage to higher-degree pieces."
+  ],
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "full_five_six_theorem": false,
+  "full_goertzel_theorem": false
+}

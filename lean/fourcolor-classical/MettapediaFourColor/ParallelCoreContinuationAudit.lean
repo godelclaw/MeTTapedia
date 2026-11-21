@@ -52,7 +52,7 @@ run_cmd do
       for required in [``FourColor.NativeParallelJointOdd.paired_budgets,
         ``FourColor.NativeOddPairExclusion.odd_outside_clique,
         ``FourColor.CliqueSeparatorColouring.reconstruct,
-        ``FourColor.NativeParallelCoreContinuation.simple_or_colourable] do
+        ``FourColor.NativeOneSidedParallel.simple_or_colourable] do
         unless seen.contains required do
           throwError m!"Missing joint cap reconstruction or supply: {required}"
     for axiomName in (← liftCoreM <| collectAxioms root) do

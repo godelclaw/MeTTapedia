@@ -3,7 +3,7 @@ import MettapediaFourColor.NativeParallelCoreContinuation
 import MettapediaFourColor.NativeTriangleContinuation
 
 /-!
-# Actual seam caps retain the six-odd induction domain
+# Actual seam caps retain an independently specified odd budget
 
 Both constructions retain complete shared boundary colourings. Parallel
 caps use their disjoint odd interiors. Triangle caps choose whether to
@@ -25,17 +25,17 @@ set_option backward.isDefEq.respectTransparency false
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
   (R : RotationSystem.{0, 0, 0} V E)
 
-/-- A strict recursive call with its six-odd hypothesis retained. -/
-def Smaller : Prop := ∀ {W F : Type} [Fintype W] [DecidableEq W]
+/-- A strict recursive call retains its independently stated odd bound. -/
+def Smaller (limit : ℕ := 6) : Prop := ∀ {W F : Type} [Fintype W] [DecidableEq W]
     [Fintype F] [DecidableEq F] (S : RotationSystem.{0, 0, 0} W F) (core : W),
     Geometry S → (∀ v, 3 ≤ degree S v) →
     (∀ v, v ≠ core → degree S v ≤ 6) →
     (∀ v, v ≠ core → ¬ (rotationPrimalGraph S).Adj core v → 5 ≤ degree S v) →
-    (NativeCoreParity.oddOutside S core).card ≤ 6 →
+    (NativeCoreParity.oddOutside S core).card ≤ limit →
     (∃ v, (rotationPrimalGraph S).Adj core v ∧ degree S v ≤ 4) →
     Nat.card S.D < Nat.card R.D → (rotationPrimalGraph S).Colorable 4
 
-variable (a b : R.D)
+variable {limit : ℕ} (a b : R.D)
   (source : R.vertOf a = R.vertOf b)
   (target : R.vertOf (R.alpha a) = R.vertOf (R.alpha b))
   (geometry : Geometry R) (side : OrbitFace R → Prop)
@@ -47,8 +47,8 @@ theorem parallel_raw_colour
     (upper : ∀ v, v ≠ R.vertOf a → degree R v ≤ 6)
     (remote : ∀ v, v ≠ R.vertOf a →
       ¬ (rotationPrimalGraph R).Adj (R.vertOf a) v → 5 ≤ degree R v)
-    (odd : (NativeCoreParity.oddOutside R (R.vertOf a)).card ≤ 6)
-    (smaller : Smaller R) :
+    (odd : (NativeCoreParity.oddOutside R (R.vertOf a)).card ≤ limit)
+    (smaller : Smaller R limit) (ceiling : limit ≤ 12) :
     (rotationPrimalGraph (NativeParallelCapGeometry.raw R a b side separates)).Colorable 4 := by
   obtain ⟨F⟩ := NativeParallelCapGeometry.form R a b source target geometry side separates different
   let : Finite F.Dart := F.finite
@@ -70,8 +70,8 @@ theorem parallel_raw_colour
   let core := NativeParallelCapTriangles.core R a b geometry side separates F
   have sphere := NativeTriangularRealization.geometry F.toForm point
   have frame := NativeParallelJointOdd.frame R a b source target geometry side separates different
-    F point N otherPoint upper remote (odd.trans (by decide))
-  have bounded : (NativeCoreParity.oddOutside S core).card ≤ 6 :=
+    F point N otherPoint upper remote (odd.trans ceiling)
+  have bounded : (NativeCoreParity.oddOutside S core).card ≤ limit :=
     ((NativeParallelJointOdd.paired_budgets R a b source target geometry side separates
       different F point N otherPoint).1).trans odd
   have strict : Nat.card S.D < Nat.card R.D := by
@@ -79,7 +79,7 @@ theorem parallel_raw_colour
     exact size.trans_lt
       (NativeParallelCapGeometry.strict_darts R a b source target geometry side separates)
   have colour : (rotationPrimalGraph S).Colorable 4 := by
-    rcases NativeBoundedNormalization.normalize S core sphere frame.1 frame.2.1 6 (by decide)
+    rcases NativeBoundedNormalization.normalize S core sphere frame.1 frame.2.1 limit ceiling
         bounded frame.2.2.2 with solved | pending
     · exact solved
     obtain ⟨B, bound⟩ := pending
@@ -97,13 +97,13 @@ def parallel_shore_colour
     (upper : ∀ v, v ≠ R.vertOf a → degree R v ≤ 6)
     (remote : ∀ v, v ≠ R.vertOf a →
       ¬ (rotationPrimalGraph R).Adj (R.vertOf a) v → 5 ≤ degree R v)
-    (odd : (NativeCoreParity.oddOutside R (R.vertOf a)).card ≤ 6)
-    (smaller : Smaller R) :
+    (odd : (NativeCoreParity.oddOutside R (R.vertOf a)).card ≤ limit)
+    (smaller : Smaller R limit) (ceiling : limit ≤ 12) :
     CliqueSeparatorColouring.ColouringOn (rotationPrimalGraph R)
       (NativeFaceShores.left R (boundary R a) side) (Fin 4) := by
   let iso := NativeParallelCapGeometry.graphIso R a b source target geometry side separates
   let colour := (parallel_raw_colour R a b source target geometry side separates
-    different upper remote odd smaller).some
+    different upper remote odd smaller ceiling).some
   exact SimpleGraph.Coloring.mk (fun v => colour (iso.symm v))
     (fun edge => colour.valid (iso.symm.map_rel_iff.mpr edge))
 
@@ -112,14 +112,14 @@ theorem parallel_supplied
     (upper : ∀ v, v ≠ R.vertOf a → degree R v ≤ 6)
     (remote : ∀ v, v ≠ R.vertOf a →
       ¬ (rotationPrimalGraph R).Adj (R.vertOf a) v → 5 ≤ degree R v)
-    (odd : (NativeCoreParity.oddOutside R (R.vertOf a)).card ≤ 6)
-    (smaller : Smaller R) : (rotationPrimalGraph R).Colorable 4 := by
+    (odd : (NativeCoreParity.oddOutside R (R.vertOf a)).card ≤ limit)
+    (smaller : Smaller R limit) (ceiling : limit ≤ 12) : (rotationPrimalGraph R).Colorable 4 := by
   let opposite : OrbitFace R → Prop := fun f => ¬ side f
   have reverse := NativeParallelCapFrame.complement_cut R a b side separates
   let left := parallel_shore_colour R a b source target geometry side separates different
-    upper remote odd smaller
+    upper remote odd smaller ceiling
   let right := parallel_shore_colour R a b source target geometry opposite reverse different
-    upper remote odd smaller
+    upper remote odd smaller ceiling
   have rightEq : NativeFaceShores.left R (boundary R a) opposite =
       NativeFaceShores.right R (boundary R a) side := by
     ext v
@@ -148,6 +148,7 @@ set_option backward.isDefEq.respectTransparency false
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
   (R : RotationSystem.{0, 0, 0} V E) (d : R.D) (geometry : Geometry R)
   (three : degree R (R.vertOf d) = 3) (i : Fin 3) (notZero : i ≠ 0)
+  {limit : ℕ}
 
 local notation "c" => NativeThreeStar.neighbour R d 0
 local notation "b" => NativeThreeStar.neighbour R d i
@@ -158,10 +159,11 @@ include geometry three notZero in
 theorem triangle_adaptive
     (upper : ∀ v, v ≠ c → degree R v ≤ 6)
     (remote : ∀ v, v ≠ c → ¬ (rotationPrimalGraph R).Adj c v → 5 ≤ degree R v)
-    (budget : (NativeTriangleAdaptiveBudget.interiorOdd R d i).card + 1 ≤ 6) :
+    (budget : (NativeTriangleAdaptiveBudget.interiorOdd R d i).card + 1 ≤ limit)
+    (ceiling : limit ≤ 12) :
     (rotationPrimalGraph R).Colorable 4 ∨
       ∃ F : NativeTwoNormalization.Form R,
-        (NativeCoreParity.oddOutside F.map F.core).card ≤ 6 := by
+        (NativeCoreParity.oddOutside F.map F.core).card ≤ limit := by
   by_cases odd : Odd (degree R b)
   · have higher := NativeCoreThreeStar.upper R d geometry three upper
     have lower := NativeCoreThreeStar.remote_minimum R d geometry three remote
@@ -169,17 +171,17 @@ theorem triangle_adaptive
       budget
     have low := NativePaidThreeReduction.supplied_low R d geometry three upper ⟨i,notZero,odd⟩
     rcases NativeBoundedNormalization.normalize S C (sphere_reduced R d geometry three)
-        higher lower 6 (by decide) paid low with solved | pending
+        higher lower limit ceiling paid low with solved | pending
     · obtain ⟨full, _⟩ := NativeThreeStar.reconstruct R d geometry three solved.some
       exact Or.inl ⟨full⟩
     · obtain ⟨F, bound⟩ := pending
       exact Or.inr ⟨NativeHighCoreContinuation.prepend_three R d geometry three F, bound⟩
-  · have count : (NativeCoreParity.oddOutside R c).card ≤ 6 := by
+  · have count : (NativeCoreParity.oddOutside R c).card ≤ limit := by
       rw [NativeTriangleAdaptiveBudget.retain_bound R d geometry three i notZero odd]
       exact budget
     have low : ∃ v, (rotationPrimalGraph R).Adj c v ∧ degree R v ≤ 4 :=
       ⟨R.vertOf d, ⟨R.alpha d, rfl, by rw [R.alpha_involutive]⟩, by rw [three]; decide⟩
-    exact NativeBoundedNormalization.normalize R c geometry upper remote 6 (by decide) count low
+    exact NativeBoundedNormalization.normalize R c geometry upper remote limit ceiling count low
 
 end
 end FourColor.NativeSixOdd
@@ -201,6 +203,7 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
   (chordSource : R.vertOf chord = neighbour R d 0)
   (chordTarget : R.vertOf (R.alpha chord) = neighbour R d 2)
   (side : OrbitFace R → Prop) (separates : NativeBlockedTriangleSplit.Cut R d chord side)
+  {limit : ℕ}
 
 local notation "S" => NativeTriangleSideGeometry.raw R d chord side separates
 local notation "outer" => NativeTriangleSideGeometry.outer R d chord side separates
@@ -214,14 +217,14 @@ theorem triangle_raw_colour
     (upper : ∀ v, v ≠ neighbour R d 0 → degree R v ≤ 6)
     (remote : ∀ v, v ≠ neighbour R d 0 →
       ¬ (rotationPrimalGraph R).Adj (neighbour R d 0) v → 5 ≤ degree R v)
-    (odd : (NativeCoreParity.oddOutside R (neighbour R d 0)).card ≤ 6)
-    (smaller : Smaller R) : (rotationPrimalGraph (S)).Colorable 4 := by
+    (odd : (NativeCoreParity.oddOutside R (neighbour R d 0)).card ≤ limit)
+    (smaller : Smaller R limit) (ceiling : limit ≤ 12) : (rotationPrimalGraph (S)).Colorable 4 := by
   obtain ⟨i, nonzero, label⟩ := NativeTriangleCapFrame.orientation R d geometry four chord
     chordSource chordTarget side separates
   obtain ⟨j, otherNonzero, otherLabel⟩ := NativeTriangleCapFrame.orientation R d geometry four chord
     chordSource chordTarget other reverse
   have joint : (NativeTriangleAdaptiveBudget.interiorOdd (S) outer i).card +
-      (NativeTriangleAdaptiveBudget.interiorOdd (T) otherOuter j).card ≤ 6 := by
+      (NativeTriangleAdaptiveBudget.interiorOdd (T) otherOuter j).card ≤ limit := by
     rw [NativeTriangleJointBudget.interior_eq R d chord side separates i label,
       NativeTriangleJointBudget.interior_eq R d chord other reverse j otherLabel]
     exact (NativeTriangleJointBudget.joint R d geometry chord chordSource chordTarget
@@ -235,11 +238,11 @@ theorem triangle_raw_colour
       other reverse)
     (NativeTriangleHubDegree.hub_three R d geometry four chord chordSource chordTarget
       other reverse) j otherNonzero
-  have budget : (NativeTriangleAdaptiveBudget.interiorOdd (S) outer i).card + 1 ≤ 6 := by omega
+  have budget : (NativeTriangleAdaptiveBudget.interiorOdd (S) outer i).card + 1 ≤ limit := by omega
   rcases triangle_adaptive (S) outer sphere hubThree i nonzero
       (NativeTriangleCapFrame.upper R d chord side separates upper)
       (NativeTriangleCapFrame.remote_minimum R d geometry chord chordSource chordTarget
-        side separates remote) budget with solved | pending
+        side separates remote) budget ceiling with solved | pending
   · exact solved
   · obtain ⟨F, bound⟩ := pending
     have size : Nat.card F.map.D ≤ Nat.card (S).D := by
@@ -256,16 +259,16 @@ theorem triangle_supplied
     (upper : ∀ v, v ≠ neighbour R d 0 → degree R v ≤ 6)
     (remote : ∀ v, v ≠ neighbour R d 0 →
       ¬ (rotationPrimalGraph R).Adj (neighbour R d 0) v → 5 ≤ degree R v)
-    (odd : (NativeCoreParity.oddOutside R (neighbour R d 0)).card ≤ 6)
-    (smaller : Smaller R) : (rotationPrimalGraph R).Colorable 4 := by
+    (odd : (NativeCoreParity.oddOutside R (neighbour R d 0)).card ≤ limit)
+    (smaller : Smaller R limit) (ceiling : limit ≤ 12) : (rotationPrimalGraph R).Colorable 4 := by
   obtain ⟨side, separates, _⟩ := NativeBlockedTriangleSplit.supplied R d geometry four chord
     chordSource chordTarget
   let oppositeSide := NativeTriangleJointBudget.opposite R side
   have oppositeCut := NativeTriangleJointBudget.reverse R d chord side separates
   have left := triangle_raw_colour R d geometry four chord chordSource chordTarget
-    side separates upper remote odd smaller
+    side separates upper remote odd smaller ceiling
   have right := triangle_raw_colour R d geometry four chord chordSource chordTarget
-    oppositeSide oppositeCut upper remote odd smaller
+    oppositeSide oppositeCut upper remote odd smaller ceiling
   obtain ⟨_, full, _, _⟩ := NativeTriangleContinuation.reconstruct R d geometry four chord
     chordSource chordTarget side separates left.some right.some
   exact ⟨full⟩
