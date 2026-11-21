@@ -1,0 +1,165 @@
+{
+  "status": "Lean_proved_source_supplied_global_six_direction_phase",
+  "scope": "In an actual simple spherical triangulation, a source region whose induced graph and complement are connected and whose source vertices all have degree six admits a common ZMod 6 phase aligning every internal edge with its reverse. Every supported closed walk has zero direction integral. No common phase or chart is an input hypothesis; a planar coordinate map and perimeter bound are not yet established.",
+  "theorems": {
+    "signed_vertex_divergence": "FourColor.SignedFaceBoundary.divergence",
+    "signed_cycle_orientation": "FourColor.SourceSignedCycleFilling.exists_filling",
+    "stokes_for_additive_groups": "FourColor.DartFaceStokes.stokes",
+    "simple_cycle_period": "FourColor.SourceClosedForm.simple_cycle",
+    "closed_walk_decomposition": "FourColor.GraphWalkIntegral.closed_of_simple",
+    "actual_flat_closed_walk": "FourColor.FlatSourceLoop.closed_walk",
+    "region_potential_from_zero_periods": "FourColor.GraphRegionPotential.exists_potential",
+    "source_supplied_phase": "FourColor.FlatSourcePhase.supplied",
+    "actual_internal_edge_alignment": "FourColor.FlatSourcePhase.aligned"
+  },
+  "proof_chain": [
+    "Original connected exterior supplies internal binary face fillings.",
+    "Integer signed divergence fixes one oriented side along every simple cycle at arbitrary vertex degree.",
+    "Interior dart pairs cancel in any additive commutative group without division by two.",
+    "Strict walk-length induction reduces all closed walks to simple cycles and immediate reversals.",
+    "Actual degree-six stars have zero triangular ZMod 6 curl.",
+    "Connected source-region paths integrate this form to an actual common vertex phase."
+  ],
+  "audit": {
+    "roots": 13,
+    "reachable_declarations": 19680,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "classical discharging",
+      "minimal-counterexample assumptions",
+      "native and source Smaller interfaces"
+    ],
+    "actual_signed_filling_stokes_walk_decomposition_and_source_star_dependencies_required": true
+  },
+  "validation": {
+    "fresh_modules": 12,
+    "frontend_wall_seconds": 43.287,
+    "warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.SignedFaceBoundary",
+        "source_sha256": "949ae516960586a206321401ede6e1690dc7d7f375f328868efd179b88fce1cd",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.312,
+        "olean_bytes": 170096,
+        "olean_sha256": "02862c044fc1f9c7583e28eb6b14cf6b926859c130c5e70c576c7b5ff7f15409"
+      },
+      {
+        "module": "MettapediaFourColor.SignedCycleOrientation",
+        "source_sha256": "7cf6787bf709385d4aab819d91f79035e7ba18773d86d0bc8ef058e4a543f7c8",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.156,
+        "olean_bytes": 145968,
+        "olean_sha256": "23b8356970a05e4e1de55139e873544411197e39631967466801ee3eea0d3d3f"
+      },
+      {
+        "module": "MettapediaFourColor.SourceSignedCycleFilling",
+        "source_sha256": "5281973eda945203df8cb38d4250d64133fdc01eb11d0b596d6e934cabc02acc",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.722,
+        "olean_bytes": 189720,
+        "olean_sha256": "47931610065d187815caae2664fd1ff8ba060b64ba5332dcfebac1085a7e047f"
+      },
+      {
+        "module": "MettapediaFourColor.DartFaceStokes",
+        "source_sha256": "2810127f4d2f4843d7e094bbcc41281038e67e2e53dcc6b858e70ba68e2c626a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 2.089,
+        "olean_bytes": 132096,
+        "olean_sha256": "36e5182a1747d8f4446bce6f676bee7c622c46650a90aed0112136bbb6217b73"
+      },
+      {
+        "module": "MettapediaFourColor.CycleFaceStokes",
+        "source_sha256": "28400911f13d1cdc7f0ef118a2f5b38003566a77da5901b286a38312f5eddc8f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 2.037,
+        "olean_bytes": 199104,
+        "olean_sha256": "bdd8896970656f59f9d2c4cc70cac2af6edc96e815f4e2fa1cae46186a9b6170"
+      },
+      {
+        "module": "MettapediaFourColor.GraphWalkIntegral",
+        "source_sha256": "120593fc57e22d7cd15192731e942bf86343718fdcbb865d145693978805aa01",
+        "exit_code": 0,
+        "frontend_wall_seconds": 2.41,
+        "olean_bytes": 239784,
+        "olean_sha256": "3dd68143bf972fd10e98cd8ec92638a54c58a7e86e5789feb92b48e20956ea44"
+      },
+      {
+        "module": "MettapediaFourColor.SourceClosedForm",
+        "source_sha256": "e565901f8dd8c7b1ea683486575f2bda09e4fd2d64b1523fb940151cdecc6eb5",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.822,
+        "olean_bytes": 200208,
+        "olean_sha256": "cadd1c6434a53aeefd73484387a5681bd3c5dbf45c9c0b80609dd28306bb3024"
+      },
+      {
+        "module": "MettapediaFourColor.TriangularFaceCurl",
+        "source_sha256": "02e0c4a297936abaae159e74f0fbd62720935df183618e5f2736a1080563181c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.106,
+        "olean_bytes": 98728,
+        "olean_sha256": "a5f91ad5388e19b0475e1b5bf441fc4929836ad4ebeb19e5e03ecb982422568a"
+      },
+      {
+        "module": "MettapediaFourColor.FlatSourceLoop",
+        "source_sha256": "a89a3bb804bf962a9ee1f90ef54ab61b510a08f8670e58b5398575cea24e672a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.193,
+        "olean_bytes": 148608,
+        "olean_sha256": "6a94327be2d37505603d22fdc41f4666c5e23ca2a265676d15c3eb92404c5e3d"
+      },
+      {
+        "module": "MettapediaFourColor.GraphRegionPotential",
+        "source_sha256": "f30984f22d7b31dfc5a2495fbc960c2e517ef5ee5843715bdd4f432065567920",
+        "exit_code": 0,
+        "frontend_wall_seconds": 2.069,
+        "olean_bytes": 105880,
+        "olean_sha256": "2f13be2158f2c79527650aa46ce22f7c47c9fcb4feb5b7df8c393ae2d2b4afbc"
+      },
+      {
+        "module": "MettapediaFourColor.FlatSourcePhase",
+        "source_sha256": "4bd10e7a59ab3c83c4020ca206da637df2183ddba13ac3313a85f1180df9e7e0",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.772,
+        "olean_bytes": 152816,
+        "olean_sha256": "7c880f945aa5921552bbeb1cb6988ac5467fca36ba521334d049c389ec47f196"
+      },
+      {
+        "module": "MettapediaFourColor.SourceFlatPhaseAudit",
+        "source_sha256": "8fd3b4a4e403afa73b44c5c4b28ca5606ff7fb615ff4e0d3935c661ed2c2b3bc",
+        "exit_code": 0,
+        "frontend_wall_seconds": 9.599,
+        "olean_bytes": 3184,
+        "olean_sha256": "1f9c48c30c4aca975f17854c2250878743776d51d301878b03a9e2aedd2bab2e"
+      }
+    ],
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "jobs": 11747,
+      "exit_code": 0,
+      "includes_cached_jobs": true,
+      "existing_cached_warnings_present": true
+    }
+  },
+  "remaining": [
+    "Construct and integrate the integer lattice vector form from the supplied common directions.",
+    "Prove the proposed original boundary-at-least-thirty inequality and consume it on flat saturated source residuals.",
+    "Absorbed-pentagon continuation, source admission on every used child and independent original small bases.",
+    "Universal higher-degree coverage."
+  ],
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "full_five_six_theorem": false,
+  "full_goertzel_theorem": false
+}
