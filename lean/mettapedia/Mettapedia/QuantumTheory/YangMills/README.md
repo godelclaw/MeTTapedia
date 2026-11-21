@@ -2454,6 +2454,17 @@ reserve: the actual fluctuating collar and its relative kernel mismatch
 must still be integrated and paid. No reference-normalized bad-activity
 bound or negative marginal Hessian follows from this conditional maximum.
 
+The physical family is represented in the actual rooted Haar coordinates.
+Erasing the selected coordinate sets its physical link to the retained
+unit imaginary quaternion, rather than identity. The erased field has a
+plaquette potential of one and full winding-reference energy at least
+`wilsonReserve = 1/557568`, for every volume and reference index. The raw
+source erasure factor is at least `exp(sourceRate*beta*wilsonReserve)` and
+has no coupling-independent cap even at a fixed volume. This concerns the
+isolated baseline; the complete normalized source retains its exact
+cancellation. Constant-gauge covariance also proves that the full incoming
+Wilson integral is a class function of the varied physical link.
+
 [WilsonConditionalFisher.lean](WilsonConditionalFisher.lean) extends fresh
 Fisher control to each fixed retained field `V`. If `F` is any nonempty
 actual generated prior and `B = D log K_s(V | U)`, then under the literal

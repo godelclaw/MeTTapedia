@@ -6,6 +6,7 @@ Authors: Oruzi
 import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak
 import Mettapedia.QuantumTheory.YangMills.WilsonCycleResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedSourceEntry
+import Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure
 /-!
 # Flat exterior forcing for the actual generated Wilson conditional
 
@@ -35,6 +36,16 @@ including its relative kernel mismatch. No comparison of reference-normalized
 bad activities, posterior variance or nonlinear iteration is asserted.
 The maximizer is for the group Haar density, not a logarithmic-chart
 density with a different Jacobian.
+
+The physical single-link family is also represented in the actual rooted
+coordinates. Erasing its free coordinate sets the physical link to the
+retained unit imaginary quaternion. It creates plaquette potential one,
+and the complete winding reference has energy at least the Wilson reserve,
+although the original physical field can be exactly flat. The raw source's
+erasure factor consequently has no coupling-independent cap. Its exact
+cancellation and the same-variable reference partition must be retained.
+The incoming full Wilson integral is a class function of this physical link;
+no restriction of the integrated fine field to a subgroup is involved.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -450,5 +461,176 @@ lemma maximizer_curvature_lower (n : ℕ) (β : ℝ) {s : ℝ} (hs : 0<s) (h : S
   rw [SU2WilsonCoordinates.norm_quaternion_sub_one_sq] at hsq
   norm_num at hsq ⊢
   linarith only [hsq]
+
+open scoped Classical
+open WilsonBlockGauge SU2WilsonAveragedRooted SU2WilsonAveragedHaarFrames
+open SU2WilsonAveragedRegional
+
+/-- Actual rooted Haar coordinates of the physical one-link family. -/
+def physicalRootConfig (n : ℕ) (h : SU2) : RootConfig n
+  | .inl l => changedField n h (blockEdge l 1)*retained⁻¹
+  | .inr j => changedField n h j.val.val*(referenceLift (fun _=>retained) j.val.val)⁻¹
+
+lemma rootedSection_physicalRootConfig (n : ℕ) (h : SU2) :
+    rootedSection n (fun _=>retained) (physicalRootConfig n h)=changedField n h := by
+  rw [rootedSection_eq_extendNoise]
+  funext e
+  obtain ⟨s,rfl⟩:=(blockIndexEquiv 4 n).surjective e
+  rcases s with (l|l)|j
+  · have ht:=isTree_first l
+    have hn : blockEdge l 0≠freeLink n:=by
+      intro he;rw [he] at ht;exact not_isTree_second (0,0) ht
+    change extendNoise n _ ((blockIndexEquiv 4 n) (.inl (.inl l)))*_= _
+    rw [extendNoise_index]
+    change 1*referenceLift (fun _=>retained) (blockEdge l 0)=changedField n h (blockEdge l 0)
+    rw [referenceLift_tree _ _ ht]
+    simp only [changedField,Function.update_of_ne hn,Pi.one_apply,mul_one]
+  · have hr:=congrFun (blockField_referenceLift (fun _ : Link 4 n=>retained)) l
+    change referenceLift (fun _=>retained) (blockEdge l 0)*referenceLift (fun _=>retained) (blockEdge l 1)=retained at hr
+    rw [referenceLift_tree _ _ (isTree_first l),one_mul] at hr
+    change extendNoise n _ ((blockIndexEquiv 4 n) (.inl (.inr l)))*_= _
+    rw [extendNoise_index]
+    change (changedField n h (blockEdge l 1)*retained⁻¹)*referenceLift (fun _=>retained) (blockEdge l 1)=_
+    rw [hr]
+    simp only [mul_assoc,inv_mul_cancel,mul_one,blockIndexEquiv_second]
+  · change extendNoise n _ ((blockIndexEquiv 4 n) (.inr j))*_= _
+    rw [extendNoise_index]
+    change (if hj : IsTree j.val then 1 else physicalRootConfig n h (.inr ⟨j,hj⟩))*referenceLift (fun _=>retained) j.val=changedField n h j.val
+    by_cases hj : IsTree j.val
+    · have hn : j.val≠freeLink n:=by intro he;rw [he] at hj;exact not_isTree_second (0,0) hj
+      rw [dite_eq_left hj,referenceLift_tree _ _ hj]
+      simp only [changedField,Function.update_of_ne hn,Pi.one_apply,mul_one]
+    · rw [dite_eq_right hj]
+      simp only [physicalRootConfig]
+      group
+
+/-- The selected independent second-link coordinate. -/
+def physicalRootIndex (n : ℕ) : RootIndex n:=.inl (0,0)
+lemma rootLink_physicalRootIndex (n : ℕ) : rootLink n (physicalRootIndex n)=freeLink n := by
+  simp only [physicalRootIndex,rootLink,blockIndexEquiv_second,freeLink]
+
+lemma erased_physicalRootConfig (n : ℕ) (h : SU2) :
+    WilsonRegionalSourceErasure.erase {physicalRootIndex n} (physicalRootConfig n h)=
+      physicalRootConfig n retained := by
+  funext r
+  by_cases hr : r=physicalRootIndex n
+  · subst r
+    simp [WilsonRegionalSourceErasure.erase,physicalRootConfig,physicalRootIndex,changedField,freeLink]
+  · have he : rootLink n r≠freeLink n:=by
+      intro he;apply hr;apply rootLink_injective n;exact he.trans (rootLink_physicalRootIndex n).symm
+    cases r with
+    | inl l=>
+      change blockEdge l 1≠freeLink n at he
+      simp only [WilsonRegionalSourceErasure.erase,Finset.mem_singleton,ite_eq_right hr,physicalRootConfig,changedField,Function.update_of_ne he]
+    | inr j=>
+      change j.val.val≠freeLink n at he
+      simp only [WilsonRegionalSourceErasure.erase,Finset.mem_singleton,ite_eq_right hr,physicalRootConfig,changedField,Function.update_of_ne he]
+
+lemma physical_erasure_baseline (n : ℕ) (h : SU2) :
+    rootedSection n (fun _=>retained)
+      (WilsonRegionalSourceErasure.erase {physicalRootIndex n} (physicalRootConfig n h))=
+        changedField n retained := by
+  rw [erased_physicalRootConfig,rootedSection_physicalRootConfig]
+
+lemma physical_erasure_curvature (n : ℕ) (h : SU2) :
+    SU2WilsonBlockIntegration.potential
+      (holonomy (fun i=>rootedSection n (fun _=>retained)
+        (WilsonRegionalSourceErasure.erase {physicalRootIndex n} (physicalRootConfig n h))
+          (linkAt (witnessPlaquette n) i)))=1 := by
+  rw [physical_erasure_baseline,witness_holonomy]
+  simp only [SU2WilsonBlockIntegration.Thermal.potential_eq,scalar_eq_quaternion_re,quaternion_retained]
+  change (1:ℝ)-(-0)=1
+  norm_num
+lemma physical_erasure_reference_lower (n j : ℕ) (h : SU2) :
+    WilsonKineticReference.wilsonReserve≤WilsonKineticWinding.integerEnergy j univ
+      (rootedSection n (fun _=>retained)
+        (WilsonRegionalSourceErasure.erase {physicalRootIndex n} (physicalRootConfig n h))) := by
+  let U:=rootedSection n (fun _=>retained)
+    (WilsonRegionalSourceErasure.erase {physicalRootIndex n} (physicalRootConfig n h))
+  have hp : (1:ℝ)≤SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) U := by
+    rw [SU2WilsonAssembly.ScaleTwo.totalAction_apply]
+    have hh:=Finset.single_le_sum (s:=(univ : Finset (Plaquette 4 (doubleIndex n))))
+      (f:=fun p=>SU2WilsonBlockIntegration.potential (holonomy (fun i=>U (linkAt p i))))
+      (fun p _=>(SU2WilsonBlockIntegration.potential_bounds _).1) (Finset.mem_univ (witnessPlaquette n))
+    rw [show SU2WilsonBlockIntegration.potential (holonomy (fun i=>U (linkAt (witnessPlaquette n) i)))=1 from physical_erasure_curvature n h] at hh
+    exact hh
+  have hs:=(mul_le_mul_of_nonneg_left hp WilsonKineticReference.wilsonReserve_pos.le).trans
+    (WilsonKineticWinding.integerEnergy_lower j U)
+  simpa only [mul_one] using hs
+
+lemma flat_physical_reference_zero (n j : ℕ) :
+    WilsonKineticWinding.integerEnergy j univ (changedField n 1)=0 := by
+  rw [changedField_one]
+  have ha : SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) (1 : Field (doubleIndex n))=0 := by
+    rw [SU2WilsonAssembly.ScaleTwo.totalAction_apply]
+    apply Finset.sum_eq_zero
+    intro p _
+    simp [holonomy,SU2WilsonBlockIntegration.Thermal.potential_eq,scalar_eq_quaternion_re,quaternion_one]
+  have hu:=WilsonKineticWinding.integerEnergy_upper (n:=doubleIndex n) j 1
+  rw [ha,mul_zero] at hu
+  exact le_antisymm hu (WilsonKineticWinding.integerEnergy_nonneg j univ 1)
+
+/-- The raw source's actual erased baseline is positive even when the
+physical current field and its exterior are exactly flat. -/
+lemma physical_erasure_reference_jump (n j : ℕ) :
+    WilsonKineticReference.wilsonReserve≤
+      WilsonKineticWinding.integerEnergy j univ
+        (rootedSection n (fun _=>retained)
+          (WilsonRegionalSourceErasure.erase {physicalRootIndex n} (physicalRootConfig n 1)))-
+        WilsonKineticWinding.integerEnergy j univ (changedField n 1) := by
+  rw [flat_physical_reference_zero,sub_zero]
+  exact physical_erasure_reference_lower n j 1
+
+lemma raw_erasure_source_lower (n j : ℕ) {β : ℝ} (hβ : 0≤β) (h : SU2) :
+    Real.exp (WilsonKineticResponse.sourceRate*β*WilsonKineticReference.wilsonReserve)≤
+      Real.exp (WilsonKineticResponse.sourceRate*β*WilsonKineticWinding.integerEnergy j univ
+        (rootedSection n (fun _=>retained)
+          (WilsonRegionalSourceErasure.erase {physicalRootIndex n} (physicalRootConfig n h)))) := by
+  apply Real.exp_le_exp.mpr
+  exact mul_le_mul_of_nonneg_left (physical_erasure_reference_lower n j h)
+    (mul_nonneg WilsonKineticResponse.sourceRate_pos.le hβ)
+
+/-- The full incoming Wilson integral is a class function of its single
+physical link; the integrated fine field is not restricted to a subgroup. -/
+lemma actual_prior_single_conjugate (n : ℕ) (β s : ℝ) (h g : SU2) :
+    WilsonGeneratedSourceEntry.density n β s (changedField n (g*h*g⁻¹))=
+      WilsonGeneratedSourceEntry.density n β s (changedField n h) := by
+  have hg:=coarseDensity_gauge (doubleIndex n) s
+    (SU2WilsonAveragedBlock.wilsonDensity (doubleIndex n) β)
+    (fun a U=>SU2WilsonAssembly.ScaleTwo.fineDensity_gauge (doubleIndex n) β a U)
+    (fun _=>g) (changedField n h)
+  have he : WilsonDyadicGeometry.gaugeAct (fun _=>g) (changedField n h)=changedField n (g*h*g⁻¹) := by
+    funext e
+    by_cases hh : e=freeLink n
+    · subst e;simp [WilsonDyadicGeometry.gaugeAct,changedField]
+    · simp [WilsonDyadicGeometry.gaugeAct,changedField,hh]
+  change WilsonGeneratedSourceEntry.density n β s (WilsonDyadicGeometry.gaugeAct (fun _=>g) (changedField n h))=_ at hg
+  rw [he] at hg
+  exact hg
+
+/-- The erased raw-source factor cannot have a coupling-independent cap,
+even at one fixed volume with physically flat original data. This does
+not concern the complete normalized source integral, whose other factors
+must remain coupled to this baseline. -/
+theorem not_uniform_raw_erasure_baseline (n j : ℕ) :
+    ¬∃C : ℝ,∀β : ℝ,0≤β→
+      Real.exp (WilsonKineticResponse.sourceRate*β*WilsonKineticWinding.integerEnergy j univ
+        (rootedSection n (fun _=>retained)
+          (WilsonRegionalSourceErasure.erase {physicalRootIndex n} (physicalRootConfig n 1))))≤C := by
+  rintro ⟨C,hC⟩
+  let a:=max C 0+1
+  let β:=a/(WilsonKineticResponse.sourceRate*WilsonKineticReference.wilsonReserve)
+  have ha : 0<a:=by dsimp only [a];linarith only [le_max_right C 0]
+  have hd : 0<WilsonKineticResponse.sourceRate*WilsonKineticReference.wilsonReserve:=
+    mul_pos WilsonKineticResponse.sourceRate_pos WilsonKineticReference.wilsonReserve_pos
+  have hβ : 0≤β:=(div_pos ha hd).le
+  have hx : WilsonKineticResponse.sourceRate*β*WilsonKineticReference.wilsonReserve=a := by
+    dsimp only [β]
+    field_simp [WilsonKineticResponse.sourceRate_pos.ne',WilsonKineticReference.wilsonReserve_pos.ne']
+  have hl:=raw_erasure_source_lower n j hβ 1
+  rw [hx] at hl
+  have hh:=(Real.add_one_le_exp a).trans (hl.trans (hC β hβ))
+  dsimp only [a] at hh
+  linarith only [hh,le_max_left C 0]
 
 end Mettapedia.QuantumTheory.YangMills.WilsonFlatCollarForcing
