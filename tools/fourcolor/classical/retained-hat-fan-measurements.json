@@ -1,0 +1,138 @@
+{
+  "status": "Lean_proved_uniform_retained_hat_fan_repair_and_all_five_eleven_rim_geometry",
+  "uniform_law": {
+    "theorem": "FourColor.ClosedFanRetainedHatRepair.repair",
+    "width": "Every positive number of petal pairs, with both path ends meeting the same retained vertex.",
+    "whole_exterior_star": "The retained tip has only the first and final hats as possible neighbours in the complete exterior graph.",
+    "source_field": "The first hats have the hub colour, the final hat differs from it, the tip differs from both, and the final free port differs from both hat colours.",
+    "conclusion": "At most one actual singleton Kempe exchange supplies one complete final exterior and compatible complete parent colouring.",
+    "mechanism": "Reset the common tip to the final free colour. The prefix has different end colours and uses the uniform paired-path reconstruction; one explicit final pair completes the path.",
+    "colour_search_or_exported_colour_tables": false
+  },
+  "literal_quotient": {
+    "theorem": "FourColor.ClosedFanRetainedHatQuotient.reconstruct",
+    "cluster": "The hub, all petals and all hats except the final hat.",
+    "hypotheses": [
+      "Injective actual ports",
+      "Independent selected hats",
+      "The stated complete tip star",
+      "An actual tip-final-hat edge",
+      "An actual last-free-final-hat edge"
+    ],
+    "source_conditions_derived_from_every_complete_quotient_field": true,
+    "whole_exterior_edges_retained": true,
+    "cluster_connected_without_colourability": true,
+    "strict_actual_retained_dart_descent": true
+  },
+  "planar_carrier": {
+    "theorem": "FourColor.ClosedFanRetainedHatCarrier.reconstruct",
+    "hypotheses": "An actual finite triangular spherical rotation on the full literal model and a connected complement of the stated cluster.",
+    "faithful_planar_smaller_map": true,
+    "every_complete_carrier_colouring_reconstructs_complete_model_parent": true,
+    "planar_Kempe_separation_required": false
+  },
+  "actual_eleven_rim_recognition": {
+    "source": "A finite simple spherical triangular rotation with hub degree eleven, all eleven rim degrees five, minimum degree five and every other degree five or six.",
+    "construction": "Retain the first rim vertex and the entire exterior; use the other ten rim vertices as five paired petals and the actual eleven-vertex outer circuit as alternating hats and free ports.",
+    "proved": [
+      "Injective twelve-port labels",
+      "Independent first five hats",
+      "Actual tip-final-hat edge",
+      "Actual final-free-final-hat edge",
+      "The complete retained tip star has precisely the two allowed end hats"
+    ],
+    "geometric_roots_independent_of_colouring_repair": true,
+    "full_graph_isomorphism_to_literal_model": "open",
+    "connected_complement_supply": "open"
+  },
+  "scope": {
+    "new_uniform_repair_scheme": 1,
+    "new_original_certificate_removals": 0,
+    "full_native_source_model_interpretation": "open",
+    "native_degree_restricted_child_admission": "open",
+    "source_recursive_admission": "open",
+    "independent_original_small_bases": "open",
+    "universal_five_six_induction": "open",
+    "higher_degree_coverage": "open"
+  },
+  "audit": {
+    "roots": 16,
+    "reachable_declarations": 22004,
+    "standard_axioms_only": true,
+    "excludes_complete_theorem_original_certificates_discharging_minimality_and_external_recursive_colourings": true,
+    "geometry_independent_of_repair_consumers": true,
+    "requires_physical_history_complete_carrier_interpretation_and_whole_witness_reconstruction": true
+  },
+  "validation": {
+    "fresh_modules": 6,
+    "fresh_frontend_seconds": 26.893,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.ClosedFanRetainedHatPath",
+        "source_sha256": "05bdc8011739e84c7b1a9e508579a12c90b7345df2b901fb0ca15101b9246ca7",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.234,
+        "olean_bytes": 149608,
+        "olean_sha256": "4a67a1e9e51a397c806bc0a436e9e333f722c1de054e1fcb86c1005454eb2474"
+      },
+      {
+        "module": "MettapediaFourColor.ClosedFanRetainedHatRepair",
+        "source_sha256": "25882e49971b428ef43db19f8d4990c5b571464acbff93d10d92259513c796f5",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.389,
+        "olean_bytes": 135080,
+        "olean_sha256": "49857dfb710a7e4882902ebb7339d8318b4acfb0ef59d69256d47625243cebc9"
+      },
+      {
+        "module": "MettapediaFourColor.ClosedFanRetainedHatQuotient",
+        "source_sha256": "a2d298bdcb5f732acce583e21dcf34d8aa04f21b4e7d7e993d316f7e9859edb2",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.719,
+        "olean_bytes": 211672,
+        "olean_sha256": "5e80dd33d056c31ac1640b5b3e3df166685af6c269d3dca5d06e1771b5cb9fa7"
+      },
+      {
+        "module": "MettapediaFourColor.ClosedFanRetainedHatCarrier",
+        "source_sha256": "4406f5954227334536b797c7be8bd6741b8e4c0768d8f8c76fa27538d92824b2",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.867,
+        "olean_bytes": 117656,
+        "olean_sha256": "dd93cdc741ec1499eb49fb702dc222f916ac71f309d72611e39c063032dbe08b"
+      },
+      {
+        "module": "MettapediaFourColor.ClosedElevenFanRecognition",
+        "source_sha256": "11a777882e9ecc84a44b86a01968a6cdfa471d3646b5d250862a991a4375bd17",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.155,
+        "olean_bytes": 452280,
+        "olean_sha256": "7c3986f88009ecf8c1848438eee7256698301519b61fa2f66fe43f2381bbaa45"
+      },
+      {
+        "module": "MettapediaFourColor.ClosedFanRetainedHatAudit",
+        "source_sha256": "3037c664621af6b7aaea52c3da0b31a6c0be9028c0fa566b62ca6f3e600646df",
+        "exit_code": 0,
+        "frontend_wall_seconds": 8.529,
+        "olean_bytes": 3336,
+        "olean_sha256": "7179d4f5e1f80d969a454251a99b8b1b2dee9ed604e721ffbc6cc62f74851ea8"
+      }
+    ],
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "native_code_generation": false,
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "jobs": 11747,
+      "exit_code": 0,
+      "cached_jobs_included": true
+    }
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32
+  }
+}
