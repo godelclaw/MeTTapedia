@@ -7,12 +7,102 @@ It makes no claim about original five/six source reachability or colouring.
 from itertools import combinations
 import json
 from pathlib import Path
+import networkx as nx
 
 from check_supplied_fan_geometry import native
 
 
 def model(faces):
     return native(sorted({v for f in faces for v in f}), faces)
+
+
+def compound_admission(faces, ears):
+    """Replay the specified diamond and all subsequent low-star operations.
+
+    Ear and four-fold edge checks certify transport of every complete
+    output field through those steps. The diamond itself requires its
+    separate joint Kempe repair interpretation; that bridge is not claimed.
+    """
+    m = model(faces)
+    initial_darts = len(m['source'])
+    trace = []
+
+    def record(kind, before, **operation):
+        g = m['graph']
+        trace.append(dict(operation=kind, **operation, vertices=len(g),
+                          actual_dart_drop=before-len(m['source']),
+                          exceptional_vertices={str(v): d for v, d in sorted(g.degree())
+                                                if d > 6},
+                          odd_outside=sum(d % 2 for v, d in g.degree() if v != 0)))
+
+    def ear(v):
+        nonlocal m, faces
+        before = len(m['source'])
+        old = m['graph']
+        assert old.degree(v) == 3
+        faces = [f for f in faces if v not in f]
+        faces.append(tuple(reversed(m['rings'][v])))
+        m = model(faces)
+        assert before-len(m['source']) == 6
+        assert set(m['graph']) == set(old)-{v}
+        assert all(m['graph'].has_edge(a, b) for a, b in old.edges()
+                   if v not in (a, b))
+        record('three_star_deletion', before, vertex=v)
+
+    def fold(v, a, c):
+        nonlocal m, faces
+        before = len(m['source'])
+        old = m['graph']
+        ring = m['rings'][v]
+        assert len(ring) == 4
+        assert (ring.index(a)-ring.index(c)) % 4 == 2
+        assert not old.has_edge(a, c)
+        q = {u: a if u in (v, c) else u for u in old}
+        mapped = [tuple(q[u] for u in f) for f in faces]
+        faces = [f for f in mapped if len(set(f)) == 3]
+        m = model(faces)
+        assert before-len(m['source']) == 12
+        assert set(m['graph']) == set(old)-{v, c}
+        assert q[a] == q[c]
+        assert all(q[x] != q[y] and m['graph'].has_edge(q[x], q[y])
+                   for x, y in old.edges() if v not in (x, y))
+        record('four_star_fold', before, vertex=v, opposite_pair=[a, c])
+
+    for v in ears:
+        ear(v)
+    before = len(m['source'])
+    groups = [{3, 104, 114}, {5, 106, 112}]
+    assert all(nx.is_connected(m['graph'].subgraph(group))
+               for group in groups)
+    q = {v: v for v in m['graph']}
+    q.update({3: 104, 114: 104, 5: 106, 112: 106})
+    mapped = [tuple(q[v] for v in f) for f in faces]
+    faces = [f for f in mapped if len(set(f)) == 3]
+    m = model(faces)
+    assert before-len(m['source']) == 24
+    assert q[104] != q[106] and m['graph'].has_edge(q[104], q[106])
+    record('joint_diamond_contract', before)
+    for v in (4, 103, 105, 107):
+        ear(v)
+    assert trace[-1]['exceptional_vertices'] == {'0': 7, '104': 7}
+    fold(102, 2, 115)
+    fold(108, 6, 109)
+    ear(101)
+    fold(100, 1, 111)
+    g = m['graph']
+    assert len(g) == 10 and len(m['source']) == 48
+    assert all(d <= 6 for v, d in g.degree() if v != 0)
+    assert all(d >= 5 for v, d in g.degree() if v != 0 and v not in g[0])
+    assert sum(d % 2 for v, d in g.degree() if v != 0) == 5
+    return dict(status='program_checked_one_compound_admission_control',
+                trace=trace, final_vertices=len(g), final_darts=len(m['source']),
+                final_core_degree=g.degree(0), final_odd_outside=5,
+                actual_dart_drop=initial_darts-len(m['source']),
+                closed_seven_odd_domain_hypotheses=True,
+                ear_and_fold_shared_field_edge_checks=True,
+                diamond_full_witness_transport_proved=False,
+                original_source_reachability_proved=False,
+                universal_supply_proved=False, Lean_fixture=False)
 
 
 def main():
@@ -75,11 +165,13 @@ def main():
                 upper: {border[i] for i in (6, 7, 0)} | {a, b}}
     assert all(set(H[v]) == neighbours for v, neighbours in expected.items())
     assert all(H.has_edge(border[i], border[(i+1) % 8]) for i in range(8))
+    compound = compound_admission([tuple(f) for f in fixture['faces']], sorted(ears))
     print(json.dumps(dict(status='passed', source_vertices=len(G), source_darts=150,
                           native_core_degree=10, isolated_ears=2, odd_outside=12,
                           actual_ear_dart_drop=12, post_ear_core_degree=8,
                           degree_five_rim_positions=5, compatible_pairings=0,
                           exact_eight_port_diamond=True,
+                          compound_admission=compound,
                           original_source_reachability_proved=False,
                           colourability_refuted=False), sort_keys=True))
 

@@ -1,0 +1,221 @@
+{
+  "status": "Lean_proved_secondary_exception_absorption_and_closed_eight_odd_consumer",
+  "scope": "An actual spherical native four-star may have one additional unmerged rim vertex of degree at most eight. The fold erases at least two incidences at that vertex, restoring the noncore upper bound of six. Remote degrees retain their original values. With at most eight odd vertices outside the marked core and an odd opposite vertex, the exact parity account gives at most seven after folding; the closed seven-odd induction supplies a complete colouring and the same complete field reconstructs the input. A chord supplies the legal orientation. Universal occurrence supply is not proved.",
+  "theorems": {
+    "upper": "FourColor.NativeSecondaryCoreFold.upper",
+    "strict_operation": "FourColor.NativeSecondaryCoreFold.strict_operation",
+    "colourable": "FourColor.NativeSecondaryCoreFold.colourable",
+    "legal_of_chord": "FourColor.NativeSecondaryCoreFold.legal_of_chord",
+    "colourable_of_chord": "FourColor.NativeSecondaryCoreFold.colourable_of_chord"
+  },
+  "audit": {
+    "roots": 5,
+    "reachable_declarations": 21671,
+    "standard_axioms_only": true,
+    "excludes_completed_four_colour_theorem": true,
+    "excludes_original_configuration_certificates": true,
+    "excludes_classical_discharging": true,
+    "excludes_minimal_counterexample": true,
+    "excludes_native_and_original_source_colouring_induction_inputs": true,
+    "requires_actual_geometry_odd_account_strict_descent_and_complete_reconstruction": true
+  },
+  "validation": {
+    "fresh_modules": 2,
+    "frontend_wall_seconds": 10.933,
+    "warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.NativeSecondaryCoreFold",
+        "source_sha256": "ee5726514a96b8bde4b1681b2b4390f0d9df899cd54592cc9ab34c8af320a740",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.711,
+        "olean_bytes": 618808,
+        "olean_sha256": "1aea3f768313d7d6ef292e62e614f8fcd4861163d01d14433f7fb914e1665d49"
+      },
+      {
+        "module": "MettapediaFourColor.NativeSecondaryCoreFoldAudit",
+        "source_sha256": "2ec2f0ab9cc4c61bdc7cd2c0f660b13980a233f25db230528c4562d649371386",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.222,
+        "olean_bytes": 3184,
+        "olean_sha256": "51f4800eb157e268509b3b4283a8097ff8225a00e244f9005f0a528e730b5aca"
+      }
+    ],
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "jobs": 11747,
+      "exit_code": 0,
+      "includes_cached_jobs": true
+    }
+  },
+  "physical_control": {
+    "fixture": "mixed-wheel-supply-obstruction.json",
+    "fixture_sha256": "a0ccec260e122896d77fdf2b3f5ced154ac2d2ca0fea4fb77712eb97ba641dd8",
+    "checker": "check_mixed_wheel_supply.py",
+    "checker_sha256": "3131ba4ed77d71268531083b32e67db33bd0251c71b51a0b913b73ef870de262",
+    "Lean_fixture": false,
+    "actual_dart_drop": 102,
+    "closed_seven_odd_domain_hypotheses": true,
+    "diamond_full_witness_transport_proved": false,
+    "ear_and_fold_shared_field_edge_checks": true,
+    "final_core_degree": 7,
+    "final_darts": 48,
+    "final_odd_outside": 5,
+    "final_vertices": 10,
+    "original_source_reachability_proved": false,
+    "status": "program_checked_one_compound_admission_control",
+    "trace": [
+      {
+        "actual_dart_drop": 6,
+        "exceptional_vertices": {
+          "0": 9
+        },
+        "odd_outside": 13,
+        "operation": "three_star_deletion",
+        "vertex": 116,
+        "vertices": 26
+      },
+      {
+        "actual_dart_drop": 6,
+        "exceptional_vertices": {
+          "0": 8
+        },
+        "odd_outside": 14,
+        "operation": "three_star_deletion",
+        "vertex": 117,
+        "vertices": 25
+      },
+      {
+        "actual_dart_drop": 24,
+        "exceptional_vertices": {
+          "0": 8,
+          "104": 10,
+          "106": 9
+        },
+        "odd_outside": 14,
+        "operation": "joint_diamond_contract",
+        "vertices": 21
+      },
+      {
+        "actual_dart_drop": 6,
+        "exceptional_vertices": {
+          "0": 7,
+          "104": 9,
+          "106": 8
+        },
+        "odd_outside": 13,
+        "operation": "three_star_deletion",
+        "vertex": 4,
+        "vertices": 20
+      },
+      {
+        "actual_dart_drop": 6,
+        "exceptional_vertices": {
+          "0": 7,
+          "104": 8,
+          "106": 8
+        },
+        "odd_outside": 11,
+        "operation": "three_star_deletion",
+        "vertex": 103,
+        "vertices": 19
+      },
+      {
+        "actual_dart_drop": 6,
+        "exceptional_vertices": {
+          "0": 7,
+          "104": 7,
+          "106": 7
+        },
+        "odd_outside": 13,
+        "operation": "three_star_deletion",
+        "vertex": 105,
+        "vertices": 18
+      },
+      {
+        "actual_dart_drop": 6,
+        "exceptional_vertices": {
+          "0": 7,
+          "104": 7
+        },
+        "odd_outside": 9,
+        "operation": "three_star_deletion",
+        "vertex": 107,
+        "vertices": 17
+      },
+      {
+        "actual_dart_drop": 12,
+        "exceptional_vertices": {
+          "0": 7
+        },
+        "odd_outside": 7,
+        "operation": "four_star_fold",
+        "opposite_pair": [
+          2,
+          115
+        ],
+        "vertex": 102,
+        "vertices": 15
+      },
+      {
+        "actual_dart_drop": 12,
+        "exceptional_vertices": {
+          "0": 7
+        },
+        "odd_outside": 7,
+        "operation": "four_star_fold",
+        "opposite_pair": [
+          6,
+          109
+        ],
+        "vertex": 108,
+        "vertices": 13
+      },
+      {
+        "actual_dart_drop": 6,
+        "exceptional_vertices": {
+          "0": 7
+        },
+        "odd_outside": 5,
+        "operation": "three_star_deletion",
+        "vertex": 101,
+        "vertices": 12
+      },
+      {
+        "actual_dart_drop": 12,
+        "exceptional_vertices": {
+          "0": 7
+        },
+        "odd_outside": 5,
+        "operation": "four_star_fold",
+        "opposite_pair": [
+          1,
+          111
+        ],
+        "vertex": 100,
+        "vertices": 10
+      }
+    ],
+    "universal_supply_proved": false
+  },
+  "remaining": [
+    "Interpret the coupled diamond repair on the complete actual source/exterior witnesses.",
+    "Supply a compatible strict operation on every remaining source-derived saturated region.",
+    "Preserve admission on every actual recursive child and discharge both recursive interfaces.",
+    "Independently colour all original five/six sources with at most seventy-two vertices.",
+    "Universal higher-degree coverage."
+  ],
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "universal_five_six_theorem": false,
+  "full_goertzel_theorem": false
+}
