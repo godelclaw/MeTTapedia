@@ -1,0 +1,110 @@
+{
+  "status": "Lean_proved_uniform_flexible_spoke_reconstruction_and_actual_strict_quotient",
+  "scope": "An actual induced cycle of any circumference with one shared flexible auxiliary vertex, an independent rigid cluster and the explicit external-star conditions in FlexibleWheel.Data. The auxiliary has at most one retained external neighbour and there is an observed retained anchor. Connected cluster and exterior supply a planar strict retained-dart carrier. One literal forty-vertex native sphere supplies the operation and its twenty-two-vertex simple spherical child.",
+  "Lean_proved": {
+    "uniform_shared_choice_and_cycle_repair": "FourColor.FlexibleWheel.repair_core",
+    "complete_reconstruction_unchanged_outside_active_cycle_and_auxiliary": "FourColor.FlexibleWheel.reconstruct",
+    "planar_carrier_with_faithful_vertex_labels": "FourColor.FlexibleWheelCarrierRepair.planar_and_faithful",
+    "actual_strict_retained_dart_carrier": "FourColor.FlexibleWheelCarrierRepair.smaller_admissible",
+    "geometric_literal_occurrence": "FourColor.FlexibleWheelControl.occurrence",
+    "actual_child_graph_is_exact_quotient": "FourColor.FlexibleWheelAdmitted.edges_exact",
+    "actual_child_dart_injection_and_reversal": "FourColor.FlexibleWheelAdmitted.operation",
+    "literal_complete_child_colouring_reconstructs_input": "FourColor.FlexibleWheelAdmitted.reconstruct",
+    "explicit_strict_induction_consumer": "FourColor.FlexibleWheelAdmitted.supplied"
+  },
+  "literal_consumer": {
+    "source_vertices": 40,
+    "source_darts": 228,
+    "target_vertices": 22,
+    "target_darts": 120,
+    "target_core_degree": 15,
+    "target_odd_offcore": 9,
+    "minimum_degree": 3,
+    "offcore_degree_at_most": 6,
+    "remote_degree_at_least": 5,
+    "low_fringe_supplied": true,
+    "complete_colouring_table": false
+  },
+  "audit": {
+    "geometric_roots": 15,
+    "repair_roots_and_consumers": 6,
+    "explicitly_conditional_induction_consumer_roots": 1,
+    "reachable_declarations": 21408,
+    "standard_axioms_only": true,
+    "excludes_completed_theorem_original_certificates_discharging_and_minimality": true,
+    "closed_operation_roots_exclude_both_recursive_colouring_interfaces": true,
+    "conditional_consumer_keeps_NativeTwoSeamContinuation_Smaller_explicit": true
+  },
+  "validation": {
+    "fresh_modules": 5,
+    "fresh_frontend_seconds": 33.723,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.FlexibleWheelRepair",
+        "source_sha256": "df687d36ac62a5846efc2a5fde2bb28a52f6d158f7ed75d2ddd49f3461468be7",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.289,
+        "olean_bytes": 467496,
+        "olean_sha256": "8fcfbc68a80d1f90a6dd186ef8b66e3ee8550bffa918e199e7bad4cbdaf85964"
+      },
+      {
+        "module": "MettapediaFourColor.FlexibleWheelCarrierRepair",
+        "source_sha256": "af89640a290c93d91eb8601044a94427e5cd4dd990b51dbd53ed96412c440d6e",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.535,
+        "olean_bytes": 74544,
+        "olean_sha256": "8f98ca786dc29fb72534aa4aa9f10f3f9f503f50f38712aced5864092955564d"
+      },
+      {
+        "module": "MettapediaFourColor.FlexibleWheelControl",
+        "source_sha256": "c447ab20bef38e83a6a4e4060e873064bfc7bdfc64234e78b680691b1dbc9ae6",
+        "exit_code": 0,
+        "frontend_wall_seconds": 10.245,
+        "olean_bytes": 1659272,
+        "olean_sha256": "bbe72af1723800a39bca2b9a3d68e7b76f4259fed457c27ad2c3f003acb51760"
+      },
+      {
+        "module": "MettapediaFourColor.FlexibleWheelAdmitted",
+        "source_sha256": "2a47291a593d1a56e9fe97f75046984e50455906cb5796106ae509dadb47adf8",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.279,
+        "olean_bytes": 1058680,
+        "olean_sha256": "d77af22aa41607f61d5b44881dafca5ea5a302d9abeaaf79b2c73dc229d92ec1"
+      },
+      {
+        "module": "MettapediaFourColor.FlexibleWheelAudit",
+        "source_sha256": "7e441087ce0128e3b0514da4ffdf2efabe23b1e6033165939e39d1619170b599",
+        "exit_code": 0,
+        "frontend_wall_seconds": 9.375,
+        "olean_bytes": 3200,
+        "olean_sha256": "301484eca8d56ca59642d3e6bbd1eeb68f36c8aeec01a74b702765417c0c8737"
+      }
+    ],
+    "lane_jobs": 11747,
+    "lane_exit": 0,
+    "lane_includes_cached_jobs": true
+  },
+  "scope_limits": [
+    "No universal occurrence supplier is proved for the remaining four-ear or five-ear source domains.",
+    "The literal source is the forty-vertex post-ear sphere of the saved five-ear control. The forty-five-vertex parent-to-post-ear identification has not been instantiated here in Lean.",
+    "The twenty-two-vertex child has nine odd off-core vertices. The closed seven-odd theorem does not apply, and no closed nine-odd theorem is claimed. Its use of strict induction remains explicit.",
+    "A five/six original interpretation of the control has been independently program-checked elsewhere, but reachability from an initial original wheel and compatible reconstruction of that whole history are not supplied by this consumer.",
+    "The kernel-checked literal data specifies graph geometry, not colouring assignments or boundary search results."
+  ],
+  "remaining": [
+    "Universal geometric supply or history exclusion of the remaining four-ear/four-original-pentagon and five-ear/two-to-five-original-pentagon source domains.",
+    "Exhaustive source and native child admission and discharged well-founded colouring hypotheses.",
+    "Independent original source bases with at most seventy-two vertices.",
+    "Higher-degree coverage for all finite planar graphs."
+  ],
+  "universal_five_six_theorem": false,
+  "full_goertzel_theorem": false,
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
