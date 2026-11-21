@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{21 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ec819bd69a0078f1aae02acf361c689094d343f7/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ec819bd69a0078f1aae02acf361c689094d343f7/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ec819bd69a0078f1aae02acf361c689094d343f7/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/715d49a3ed0d4ea77608e6b6e1eb889845ffcfe2/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/715d49a3ed0d4ea77608e6b6e1eb889845ffcfe2/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/715d49a3ed0d4ea77608e6b6e1eb889845ffcfe2/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -14402,6 +14402,58 @@ factors remain in the joint weight. The bound uses $\chi_B\leq1$ and does
 not yet pay a price exponential in $|B|$, differentiated $C^4$ interfaces
 or the full signed contact-minus-variance reserve.
 
+\paragraph{Local center curvature and bad-pattern prices.}
+\ymlean{WilsonKernelBadPatterns} keeps the physical half-radius witness
+of every selected bad cell. Set
+\[
+ \delta(u,w)=\sum_i\psi(u_iw_i^{-1}),\qquad
+ A_B(w)=\sum_{x\in B}\sum_{a}\psi(U(w)_{x,a}).
+\]
+For $\theta>0$, exact four-dimensional link incidence gives, for arbitrary centers,
+\begin{equation}\label{eq:kernel-bad-center-debit}
+ \delta(u,w)\geq\frac{\theta^2|B|}{384}-\frac{A_B(w)}{24}
+\end{equation}
+whenever the bad mask is nonzero. Every nonzero physical cutoff contact
+through order four retains the same witness and inequality. Under the
+incoming-mean and source hypotheses of
+\eqref{eq:joint-kernel-source-growth}, the unsourced center, chosen before
+$j,T,\beta,t,\theta,B$, consequently satisfies on those witnesses
+\[
+ \begin{aligned}
+ \log P_{X,V}(u)+t\beta F(U(u))
+ &\leq\log P_{X,V}(w)+2t\beta F(U(w))\\
+ &\quad+\frac{sA_B(w)}{1152}-\frac{s\theta^2|B|}{18432}
+            -\frac{s\delta(u,w)}{48}.
+ \end{aligned}
+\]
+Thus half the displacement penalty remains while a bad-cell price is
+separated from its local center-curvature debit. For the literal erased
+source and physical mask, \path{wilson_coreRatio_bad_bound} gives
+\begin{equation}\label{eq:kernel-bad-core-ratio}
+ \Gamma_D\leq\exp\!\left\{
+ \tau\beta[2F(U(w))-F(U_{\rm er})]
+ +\frac{\beta_0 A_B(w)}{288}-\frac{\beta_0\theta^2|B|}{4608}
+ \right\},\qquad s=4\beta_0.
+\end{equation}
+The local debit is present without a regular-center assumption.
+If $A_B(w)\leq\theta^2|B|/32$, the remaining negative term is
+$-\beta_0\theta^2|B|/9216$. A chord bound $\theta/16$ on all six
+plaquettes of each selected center cell suffices. At
+$\theta=p/\sqrt\beta$, $0<\beta\leq\beta_0$, $p>0$,
+\path{wilson_coreRatio_thermal_regular_center} proves the price
+$\exp(-p^2|B|/9216)$, retaining the full source-center and erasure terms.
+
+For $0<\theta\leq1$, \path{exists_twoKernel_cutoff_contact} multiplies
+the same weighted kernel envelope by
+$[|B|\,221184000000/\theta]^k$ for physical cutoff contacts $k\leq4$.
+Only the cutoff is differentiated in that statement. Kernel, source and
+reference-normalizer product-rule terms are separate, so this is not a
+normalized $C^4$ interface estimate. The integrated object remains the
+continuous $\Gamma_D$ in \eqref{eq:joint-source-core-reference}, with the
+same completed-reference denominator. Large-center action, exceptional
+incoming fields and the joint source/reference price remain unpaid;
+no measurable center selector, signed reserve or repeated RG gain is inferred.
+
 \paragraph{Birth of discarded root patterns.}
 \ymlean{WilsonRootNoiseBirth} controls actual rooted fluctuations before
 conditioning on a retained field. Let $\psi(u)=1-\tfrac12\operatorname{Re}\Tr u$. Write $R(V)$ for the
@@ -16998,7 +17050,7 @@ trace-order and quotient certificates.
 
 The targeted leaves, Yang--Mills aggregate and
 \path{ProofStateRegression} build successfully. The exhaustive audit
-inspected $29\,618$ originating declarations in 376 modules,
+inspected $29\,652$ originating declarations in 377 modules,
 including absolute periodic Fourier inversion and exact finite-grid aliasing,
 the ordered integer-path kinetic completion, its signed winding Gram correction,
 uniform responses of every finite order, all-flat vanishing first jet and

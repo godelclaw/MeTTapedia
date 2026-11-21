@@ -4288,6 +4288,28 @@ The joint marked integral, exceptional incoming fields, bad-pattern price,
 normalized C4 interfaces and signed reserve remain open. The factor two
 is not an iterated source-rate bound.
 
+[WilsonKernelBadPatterns.lean](WilsonKernelBadPatterns.lean) retains the
+actual half-radius bad-cell witnesses, including nonzero physical cutoff
+contacts through order four. Exact incidence six gives relative root mass
+at least `theta^2*card(B)/384-selectedAction(B,U(w))/24`, with action only on
+selected cells. The actual two-kernel source bound keeps half its displacement
+penalty and an explicit local center-curvature debit. At width `4*betaStart`,
+`wilson_coreRatio_bad_bound` proves
+`Gamma <= exp(sourceRate*beta*(2*F(U(w))-F(U_erased))`
+`+ betaStart*selectedAction(B,U(w))/288-betaStart*theta^2*card(B)/4608)`.
+Incoming means must have norm at least `3/4` on the varied core. No regular
+center is assumed for this bound. If its selected action is at most
+`theta^2*card(B)/32`, the net bad exponent is
+`-betaStart*theta^2*card(B)/9216`; center plaquette chords at most `theta/16`
+suffice. At the actual radius `theta=p/sqrt(beta)`, with `0<beta<=betaStart`
+and `p>0`, `wilson_coreRatio_thermal_regular_center` proves the price
+`exp(-p^2*card(B)/9216)`, retaining the source-center and erasure terms.
+The center is chosen before source, threshold and bad set; no selector is
+integrated. The contact theorem differentiates only the physical cutoff.
+Payment of large centers, exceptional incoming fields, the joint source/reference
+price and full normalized C4 interfaces remains open. The signed reserve and
+iteration do not follow from this conditional component.
+
 [WilsonGeneratedSourceEntry.lean](WilsonGeneratedSourceEntry.lean) pays
 source entry under the FULL first generated marginal of the actual Wilson
 law. With bare beta>0, first width s>=4*beta and
