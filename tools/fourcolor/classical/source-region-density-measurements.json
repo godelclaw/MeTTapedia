@@ -1,0 +1,113 @@
+{
+  "status": "Lean_proved_original_source_density_alternative_and_actual_wheel_consumer",
+  "scope": "For an original five/six spherical triangulation, two connected complementary vertex regions of at least seven vertices either satisfy internal_edges+9<=3*vertices or give an independently reconstructed complete source colouring through a nontrivial dual five-cut. Cut vertices, bridges and repeated outer boundary vertices are admitted. A marked continued wheel supplies both cardinality guards when its simple native core has degree at least seven. This is a source invariant, not universal native reduction supply.",
+  "theorems": {
+    "exact_connected_region_rank": "FourColor.SourceRegionEuler.exact_rank",
+    "source_exposure_bound": "FourColor.SourceRegionDualBoundary.bound",
+    "colouring_or_density": "FourColor.SourceRegionDensity.colourable_or_bound",
+    "initial_core_cardinality": "FourColor.OriginalWheelRegionDensity.core_large",
+    "ordered_exterior_cardinality": "FourColor.OriginalWheelRegionDensity.exterior_large",
+    "actual_wheel_consumer": "FourColor.OriginalWheelRegionDensity.supplied"
+  },
+  "hypotheses": {
+    "source": "finite connected simple spherical triangulation; all degrees five or six",
+    "region": "both induced shores connected and each has at least seven vertices",
+    "wheel_consumer": "actual initial even-wheel geometry, source-preserving normalization, marked core, simple native map, core degree at least seven"
+  },
+  "consequence": {
+    "sparse_branch": "internal_edges+9<=3*region_vertices",
+    "dense_branch": "actual dual cyclic five-cut with both shores large enough for independent joint colouring reconstruction",
+    "source_minimality_required": false,
+    "simple_outer_walk_assumed": false,
+    "native_resource_translation_proved": false,
+    "saved43_source_exclusion_proved": false
+  },
+  "audit": {
+    "roots": 10,
+    "reachable_declarations": 25761,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "classical discharging",
+      "minimal-counterexample assumptions",
+      "old native and source Smaller interfaces"
+    ],
+    "actual_source_shore_colouring_dependencies_required": true,
+    "actual_wheel_consumer_dependencies_required": true
+  },
+  "validation": {
+    "fresh_modules": 5,
+    "frontend_wall_seconds": 30.839,
+    "warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.SourceRegionEuler",
+        "source_sha256": "e29aa1c003ce47ecb58482b5946db997abd2fd629ede3e09d9be5e879ea39792",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.314,
+        "olean_bytes": 307040,
+        "olean_sha256": "03b26f9816c83d1129fceec077de9625aa9339de883ce0e28f025c54e77225e2"
+      },
+      {
+        "module": "MettapediaFourColor.SourceRegionDualBoundary",
+        "source_sha256": "824022c0667226dbdcdc028d033c5440ad203e2c3561319a4f2e160fcd040f5b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.668,
+        "olean_bytes": 628784,
+        "olean_sha256": "2873f8579309153b3033ced1e139e189d975ba9ab96573aebc60e22fbecab734"
+      },
+      {
+        "module": "MettapediaFourColor.SourceRegionDensity",
+        "source_sha256": "c9e3a1dcd04d1a31607526c32d114aebb4af953b81f705115580fe923809d88a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.75,
+        "olean_bytes": 587576,
+        "olean_sha256": "566ead91eb71558cbcc8f01ab850287181cc5fadb6240cb4e5154b88a5bd1105"
+      },
+      {
+        "module": "MettapediaFourColor.OriginalWheelRegionDensity",
+        "source_sha256": "526fec311dbcc063a7d1806d95f99029d4e9749d22e2d6c54b3158f62d4f7430",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.947,
+        "olean_bytes": 802184,
+        "olean_sha256": "60143626bd6ac81192b668b7378d989f27786f751a37645025d38236e621ae50"
+      },
+      {
+        "module": "MettapediaFourColor.SourceRegionDensityAudit",
+        "source_sha256": "386249365296b6b35fd161cdc0745c52eb98d18d5fb2c64b747d0e8b039178eb",
+        "exit_code": 0,
+        "frontend_wall_seconds": 10.16,
+        "olean_bytes": 2608,
+        "olean_sha256": "3504585770cba1593dee6b3d13941c462439af931dd44e4bbe9131ca8be60da6"
+      }
+    ],
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "jobs": 11747,
+      "exit_code": 0,
+      "includes_cached_jobs": true,
+      "existing_cached_warnings_present": true
+    }
+  },
+  "remaining": [
+    "Derive the native collision and absorbed-pentagon account from the original graph image.",
+    "Use the source density constraint to supply a strict compatible reduction or independently exclude specific auxiliary residuals.",
+    "Preserve actual source invariants through every recursive branch.",
+    "Discharge both native and source induction hypotheses.",
+    "Independently colour original small sources.",
+    "Extend geometric coverage to higher-degree pieces."
+  ],
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "full_five_six_theorem": false,
+  "full_goertzel_theorem": false
+}
