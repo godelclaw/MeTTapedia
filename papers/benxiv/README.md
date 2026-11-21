@@ -1344,6 +1344,15 @@ coupling while both widths remain `4*betaStart`. This averages retained
 outputs; the fixed-retained collar reserve and later-law preservation
 remain open.
 
+The [flat exterior calibration](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonFlatCollarForcing.lean)
+proves that flat retained links and flat exterior plaquettes can still
+force a nonflat maximum of the actual one-link conditional Haar density.
+Its explicit joint-weight gain and curvature lower bound are uniform in
+volume and retain the full first generated prior and both normalized
+kernels. A full-complement estimate must integrate the collar's relative
+kernel mismatch; curvature regularity of frozen exterior links alone does
+not supply that comparison.
+
 The [relative coercivity theorem](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonRelativeCoercivity.lean)
 gives a volume-independent whole-group fluctuation barrier near a canonical
 rooted lift. At thermally small curved centers it retains the actual first
