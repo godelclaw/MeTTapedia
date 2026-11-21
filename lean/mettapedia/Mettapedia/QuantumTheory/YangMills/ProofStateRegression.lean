@@ -86,6 +86,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonWindingHaarIncrement
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingRegionalPayment
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingLocality
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum
+import Mettapedia.QuantumTheory.YangMills.WilsonSourceCoreEntropy
 import Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure
 import Mettapedia.QuantumTheory.YangMills.WilsonLocalTempering
@@ -2105,6 +2106,11 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum.window_entropy_budget
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum.wilsonPrefix_pos
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum.wilson_regional_source_entropy
+#check Mettapedia.QuantumTheory.YangMills.WilsonSourceCoreEntropy.marked_integral_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonSourceCoreEntropy.log_partition_comparison
+#check Mettapedia.QuantumTheory.YangMills.WilsonSourceCoreEntropy.regional_source_core_entropy
+#check Mettapedia.QuantumTheory.YangMills.WilsonSourceCoreEntropy.wilson_regional_source_core_entropy
+#check Mettapedia.QuantumTheory.YangMills.WilsonSourceCoreEntropy.wilson_source_core_entropy_with_margin
 
 #check Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing.profile_step_bound
 #check Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing.background_regular
