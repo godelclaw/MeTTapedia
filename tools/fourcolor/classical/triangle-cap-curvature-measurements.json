@@ -1,0 +1,62 @@
+{
+  "status": "Lean_proved_actual_triangle_cap_curvature_and_conditional_joint_budget",
+  "scope": "Simple spherical triangulations with more than four vertices, minimum degree three, a distinguished triangle and degree five or six at every vertex outside that triangle.",
+  "Lean_proved": {
+    "adjacent_degree_three_vertices_force_at_most_four_vertices": "FourColor.NativeTriangleInteriorCurvature.adjacent_threes_are_small",
+    "boundary_degree_sum_at_least_eleven": "FourColor.NativeTriangleInteriorCurvature.boundary_degree_lower",
+    "interior_fives_plus_six_equals_boundary_degree_sum": "FourColor.NativeTriangleInteriorCurvature.exact_curvature",
+    "at_least_five_interior_fives": "FourColor.NativeTriangleInteriorCurvature.five_inside",
+    "offcore_odd_count_at_most_interior_fives_plus_two": "FourColor.NativeTriangleInteriorCurvature.odd_bound",
+    "two_actual_caps_with_joint_interior_budget_fifteen_each_have_offcore_odd_budget_twelve": "FourColor.NativeTriangleInteriorCurvature.paired_budgets"
+  },
+  "audit": {
+    "roots": 7,
+    "reachable_declarations": 8284,
+    "standard_axioms_only": true,
+    "excludes_completed_theorem_original_certificates_discharging_minimality_and_recursive_inputs": true,
+    "requires_actual_three_star_geometry_and_Euler_curvature": true
+  },
+  "validation": {
+    "fresh_modules": 2,
+    "fresh_frontend_seconds": 8.176,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.NativeTriangleInteriorCurvature",
+        "source_sha256": "b7b27120a8e9cede61076f3145ab92f0916291a438b86a82265af0ff0e3bc0d6",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.666,
+        "olean_bytes": 487768,
+        "olean_sha256": "de9574ba0c200497d89aed7b169fbd84c4bbe357750c8c49c56b9154e68428fb"
+      },
+      {
+        "module": "MettapediaFourColor.NativeTriangleInteriorCurvatureAudit",
+        "source_sha256": "37aec4404c24b7d5bc4d2b2cbf927536e7b5aa036558a0d62cdd12dfeb012f50",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.51,
+        "olean_bytes": 3184,
+        "olean_sha256": "91fe7c1171114b771dd18486ea8dad67a10cc136d312987ce773223222f83553"
+      }
+    ],
+    "lane_jobs": 11747,
+    "lane_exit": 0,
+    "includes_cached_lane_jobs": true
+  },
+  "remaining": [
+    "Supply the relevant separating triangle, or handle its absence, in every admitted four/five-ear contour.",
+    "Derive the joint interior budget from each actual source split, including seam vertices of degree six.",
+    "Supply complete normalized cap admission and strict reconstruction in an original-source consumer.",
+    "Discharge native and original-source recursion, and independently colour original small bases.",
+    "Extend geometric coverage beyond the five/six class."
+  ],
+  "universal_five_six_theorem": false,
+  "full_goertzel_theorem": false,
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
