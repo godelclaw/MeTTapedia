@@ -16,6 +16,70 @@ def model(faces):
     return native(sorted({v for f in faces for v in f}), faces)
 
 
+def diamond_disk_geometry(faces, diamond):
+    """Recognize the actual exterior and the canonical contracted graph."""
+    m = model(faces)
+    interior = set(diamond['centres']) | set(diamond['tips'])
+    h = m['graph'].subgraph(set(m['graph'])-interior).copy()
+    assert nx.is_connected(h)
+    rows = {v: [w for w in m['rings'][v] if w in h] for v in h}
+    assert all(rows.values())
+    rho = {(v, w): (v, ns[(i+1) % len(ns)])
+           for v, ns in rows.items() for i, w in enumerate(ns)}
+    phi = {d: rho[(d[1], d[0])] for d in rho}
+    unseen = set(phi)
+    cycles = []
+    while unseen:
+        start = min(unseen)
+        d = start
+        cycle = []
+        while d not in cycle:
+            cycle.append(d)
+            d = phi[d]
+        assert d == start
+        unseen -= set(cycle)
+        cycles.append(cycle)
+    outer, = [c for c in cycles if len(c) != 3]
+    border = diamond['ordered_boundary']
+    order = [d[0] for d in outer]
+    assert len(order) == 8
+    assert any(order == border[i:]+border[:i] for i in range(8))
+    assert len(h)-h.number_of_edges()+len(cycles) == 2
+    q = {v: border[0] if v == border[2] else
+         border[4] if v == border[6] else v for v in h}
+    assert all(q[a] != q[b] for a, b in h.edges())
+    contracted = nx.Graph()
+    contracted.add_nodes_from(set(q.values()))
+    contracted.add_edges_from((q[a], q[b]) for a, b in h.edges())
+    contracted.add_edge(border[0], border[4])
+    a, b = diamond['centres']
+    projection = {v: v for v in m['graph']}
+    projection.update({border[0]: a, border[2]: a,
+                       border[4]: b, border[6]: b})
+    mapped = [tuple(projection[v] for v in f) for f in faces]
+    reduced_faces = [f for f in mapped if len(set(f)) == 3]
+    reduced = model(reduced_faces)
+    for tip in diamond['tips']:
+        assert reduced['graph'].degree(tip) == 3
+        reduced_faces = [f for f in reduced_faces if tip not in f]
+        reduced_faces.append(tuple(reversed(reduced['rings'][tip])))
+        reduced = model(reduced_faces)
+    correspondence = {v: border[0] if v == a else
+                      border[4] if v == b else v for v in reduced['graph']}
+    identified = nx.relabel_nodes(reduced['graph'], correspondence)
+    assert set(identified) == set(contracted)
+    assert {frozenset(e) for e in identified.edges()} == {
+        frozenset(e) for e in contracted.edges()}
+    return dict(exterior_vertices=len(h), exterior_darts=len(rho),
+                actual_boundary_order=order, ordered_boundary_up_to_rotation=True,
+                interior_triangles=len(cycles)-1, exact_disk_euler=True,
+                no_collapsed_exterior_edge=True,
+                contracted_range_vertices=len(contracted),
+                contracted_actual_darts=len(reduced['source']),
+                canonical_contracted_graph_matches_native=True,
+                literal_Lean_interpretation=False)
+
+
 def compound_admission(faces, ears):
     """Replay the specified diamond and all subsequent low-star operations.
 
@@ -165,12 +229,14 @@ def main():
                 upper: {border[i] for i in (6, 7, 0)} | {a, b}}
     assert all(set(H[v]) == neighbours for v, neighbours in expected.items())
     assert all(H.has_edge(border[i], border[(i+1) % 8]) for i in range(8))
+    disk = diamond_disk_geometry(kept_faces, diamond)
     compound = compound_admission([tuple(f) for f in fixture['faces']], sorted(ears))
     print(json.dumps(dict(status='passed', source_vertices=len(G), source_darts=150,
                           native_core_degree=10, isolated_ears=2, odd_outside=12,
                           actual_ear_dart_drop=12, post_ear_core_degree=8,
                           degree_five_rim_positions=5, compatible_pairings=0,
                           exact_eight_port_diamond=True,
+                          diamond_exterior_disk=disk,
                           compound_admission=compound,
                           original_source_reachability_proved=False,
                           colourability_refuted=False), sort_keys=True))

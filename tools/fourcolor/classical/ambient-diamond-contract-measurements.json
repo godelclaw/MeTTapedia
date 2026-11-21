@@ -1,0 +1,128 @@
+{
+  "status": "Lean_proved_actual_disk_interpretation_of_existing_joint_diamond_repair",
+  "scope": "For any finite actual planar triangulated disk exterior with eight distinct ordered boundary vertices, absence of the two specified short chords makes the canonical paired contraction preserve every exterior edge. A complete colouring of the contracted exterior plus the edge joining the two centre colours supplies a complete colouring of the exterior with its four diamond vertices restored. Both insertion choices and every exterior vertex refer to one compatible whole witness. The existing shared diamond argument and the Gonthier/Emery disk Kempe theorem are reused; no original configuration certificate or new colouring table is introduced.",
+  "theorems": {
+    "label_port": "FourColor.AmbientDiamondContractRepair.label_port",
+    "separated_of_no_chords": "FourColor.AmbientDiamondContractRepair.separated_of_no_chords",
+    "centre_ne": "FourColor.AmbientDiamondContractRepair.centre_ne",
+    "reconstruct": "FourColor.AmbientDiamondContractRepair.reconstruct",
+    "colourable": "FourColor.AmbientDiamondContractRepair.colourable"
+  },
+  "contract_semantics": {
+    "boundary_pairs_identified": [
+      [
+        0,
+        2
+      ],
+      [
+        4,
+        6
+      ]
+    ],
+    "centre_edge": [
+      0,
+      4
+    ],
+    "complete_contracted_graph_colouring_is_required": true,
+    "actual_exterior_geometry_supplies_Kempe_closure": true,
+    "joint_full_exterior_witness_reconstructed": true,
+    "actual_strict_smaller_spherical_carrier_is_a_separate_obligation": true,
+    "executable_recolouring_history_proved": false,
+    "canonical_reference_graph_definition_reused": true,
+    "original_reference_repair_certificate_used": false
+  },
+  "audit": {
+    "roots": 5,
+    "reachable_declarations": 12676,
+    "standard_axioms_only": true,
+    "excludes_completed_four_colour_theorem": true,
+    "excludes_original_configuration_certificates": true,
+    "excludes_classical_discharging": true,
+    "excludes_minimal_counterexample": true,
+    "excludes_generic_native_and_source_induction_interfaces": true,
+    "requires_shared_repair_actual_local_witnesses_disk_closure_alignment_and_joint_reconstruction": true
+  },
+  "validation": {
+    "fresh_modules": 2,
+    "frontend_wall_seconds": 7.354,
+    "warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.AmbientDiamondContractRepair",
+        "source_sha256": "b49f0a2b11f4f0fee9f32f81fdfffe0286d1bebc1646f1d5c61d294e9f21e2f3",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.643,
+        "olean_bytes": 465448,
+        "olean_sha256": "59a9c15365f78109fee97ca3a217d1d2137af7062a8b102d471d078605bd69b3"
+      },
+      {
+        "module": "MettapediaFourColor.AmbientDiamondContractAudit",
+        "source_sha256": "091bc8ba12c90a5cd933c728a7978e020229b8be2dcbd33f435f96ec324e3277",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.711,
+        "olean_bytes": 3192,
+        "olean_sha256": "48879f697779e826c38a6c1e347af5811234729d023dae69338586110738c80b"
+      }
+    ],
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "jobs": 11747,
+      "exit_code": 0,
+      "includes_cached_jobs": true
+    }
+  },
+  "physical_control": {
+    "status": "independent_program_checked_one_literal_control",
+    "fixture": "mixed-wheel-supply-obstruction.json",
+    "fixture_sha256": "a0ccec260e122896d77fdf2b3f5ced154ac2d2ca0fea4fb77712eb97ba641dd8",
+    "checker": "check_mixed_wheel_supply.py",
+    "checker_sha256": "dbc411548851761117a5a2505507922755ea912937d5e7224bef0b796b27ce1f",
+    "disk": {
+      "actual_boundary_order": [
+        0,
+        3,
+        103,
+        114,
+        113,
+        112,
+        107,
+        5
+      ],
+      "canonical_contracted_graph_matches_native": true,
+      "contracted_actual_darts": 102,
+      "contracted_range_vertices": 19,
+      "exact_disk_euler": true,
+      "exterior_darts": 104,
+      "exterior_vertices": 21,
+      "interior_triangles": 32,
+      "literal_Lean_interpretation": false,
+      "no_collapsed_exterior_edge": true,
+      "ordered_boundary_up_to_rotation": true
+    },
+    "compound_target_vertices": 10,
+    "compound_actual_dart_drop": 102,
+    "compound_terminal_odd_outside": 5,
+    "literal_Lean_interpretation": false,
+    "original_five_six_source_reachability_proved": false
+  },
+  "remaining": [
+    "Kernel-check the literal actual disk, contracted-carrier and low-star sequence bridges.",
+    "Supply a compatible compound occurrence or source-derived exclusion on every remaining saturated input.",
+    "Prove source admission on every recursive child and discharge both induction interfaces.",
+    "Independently colour the original five/six sources with at most seventy-two vertices.",
+    "Universal higher-degree coverage."
+  ],
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "universal_five_six_theorem": false,
+  "full_goertzel_theorem": false
+}
