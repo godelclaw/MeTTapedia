@@ -1,0 +1,104 @@
+{
+  "status": "Lean_proved_source_admission_for_actual_joint_ear_and_matched_wheel_composites",
+  "scope": "An actual independent native degree-three ear batch adjacent to a retained core, followed by any actual matched wheel at the retained core with connected exterior boundary and an actual normalized spherical output. The input native map is simple, with off-core degree at most six and injective original low-odd ancestry. Output core-parallel edges are allowed; output ancestry is derived rather than assumed.",
+  "mathematical_changes": [
+    "Reuse exact actual digon incidence: every designated free attachment loses at least two incidences; every other exterior degree is unchanged. Loss of exactly one is impossible in every normalized wheel output.",
+    "A retained degree-five child therefore has a degree-five parent when the retained input degree is at most six. Original low-odd ancestry and exact source readback transport through the actual normalized wheel.",
+    "Input ancestry is required only outside the absorbed wheel cluster. No parity invariant is required on transient vertices which the compound operation absorbs.",
+    "Every retained neighbour of a deleted ear is a petal of a following matched wheel at the core. Outside that cluster, the entire actual ear batch preserves degrees and original ancestry.",
+    "The actual ear-wheel composite supplies injective original labels, source readback, exact graph image, singleton exterior, connected fibres and surjectivity, with strict actual dart descent and complete compatible parent-colouring reconstruction."
+  ],
+  "theorems": {
+    "no_one_incidence_loss": "FourColor.MatchedWheelSourceAncestry.no_one_loss",
+    "degree_five_parent": "FourColor.MatchedWheelSourceAncestry.five_parent",
+    "wheel_ancestry": "FourColor.MatchedWheelSourceAncestry.data",
+    "wheel_source_consumer": "FourColor.MatchedWheelSourceContinuation.supplied",
+    "ear_batch_exterior_degree": "FourColor.SourceEarWheelExterior.degree_preserved",
+    "composite_source_consumer": "FourColor.SourceEarWheelContinuation.supplied"
+  },
+  "audit": {
+    "roots": 17,
+    "reachable_declarations": 21495,
+    "standard_axioms_only": true,
+    "excludes_completed_theorem_original_certificates_discharging_minimality_and_recursive_colouring_inputs": true,
+    "requires_existing_actual_free_incidence_and_complete_reconstruction": true,
+    "requires_actual_ear_degree_balance_graph_transport_and_strict_dart_counts": true
+  },
+  "validation": {
+    "fresh_modules": 5,
+    "fresh_frontend_wall_seconds": 34.225,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.MatchedWheelSourceAncestry",
+        "source_sha256": "5c5ad471be8d2ca3e87c1c9bcbd680e280e367b4d473c2a2809f9bf0a4cd9cb6",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.086,
+        "olean_bytes": 699872,
+        "olean_sha256": "faba2700045a459d002f59592de9f98c7d5796e1e89a4380c3070469d7deb4ab"
+      },
+      {
+        "module": "MettapediaFourColor.MatchedWheelSourceContinuation",
+        "source_sha256": "6c147fc086715be0e60697c01e904b8919061bad5d1ada18f813033d59c89dda",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.348,
+        "olean_bytes": 621856,
+        "olean_sha256": "2cf33c3dce61ef59e5450167803e7fa33b27003f676d7dcc23582d4d9cf9aaba"
+      },
+      {
+        "module": "MettapediaFourColor.SourceEarWheelExterior",
+        "source_sha256": "f677bbe3d169c3682ef6a64ddad50d3726ff66e0db07dbb6e014e0f42fccfd37",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.537,
+        "olean_bytes": 140048,
+        "olean_sha256": "31baee870f0fc6a761bd8d00cebc132e641ec2d1ed7c4f72f1931b79ed32e78e"
+      },
+      {
+        "module": "MettapediaFourColor.SourceEarWheelContinuation",
+        "source_sha256": "dc0339070220ee872526326c8fbe7c7d4e3ae3288a6ef5647473b31d4563835d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.356,
+        "olean_bytes": 845776,
+        "olean_sha256": "20f153e4c4ed35123e8cd09c6b1fc5e2e894cf5f3d9be83a913e70f75b1f2787"
+      },
+      {
+        "module": "MettapediaFourColor.MatchedWheelSourceAdmissionAudit",
+        "source_sha256": "f9f49a2dd33a275f1a73dae595fe8e4cb0bc6e1c437c2ee43215ea554d4b67bc",
+        "exit_code": 0,
+        "frontend_wall_seconds": 12.898,
+        "olean_bytes": 3200,
+        "olean_sha256": "a2ef4c9196c68ea76ef87e263723b04bada6a4b67b8e38aaf28655254e2781eb"
+      }
+    ],
+    "lane_jobs": 11747,
+    "lane_exit_code": 0,
+    "lane_completed_utc": "2026-11-21T11:56:03+00:00",
+    "cached_lane_warnings": "Existing warnings outside the changed leaves remain."
+  },
+  "scope_limits": {
+    "output_simplicity_assumed": false,
+    "intermediate_full_odd_ancestry_assumed": false,
+    "universal_matched_wheel_occurrence_supply": false,
+    "twelve_odd_resource_budget_supplied_by_this_result": false,
+    "all_native_histories_admitted": false,
+    "recursive_interfaces_discharged": false,
+    "original_small_bases_independently_coloured": false,
+    "universal_five_six_colouring": false,
+    "full_compositional_four_colour_theorem": false,
+    "new_colouring_tables": false,
+    "new_graph_census": false
+  },
+  "remaining": [
+    "Supply an actual wheel or another compatible operation in each remaining four/five-ear source case.",
+    "Prove the resulting odd-resource bound and the remaining chord, cap and paid-orientation source admission branches.",
+    "Discharge source-aware and original-source well-founded induction, and independently colour original small sources. Higher degrees remain beyond the active five/six goal."
+  ],
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
