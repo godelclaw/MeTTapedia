@@ -1,0 +1,74 @@
+{
+  "status": "Lean_proved_joint_original_boundary_packing_internal_milestone",
+  "scope": "Finite simple spherical triangulation of minimum degree three; any selected original faces and any independent set of original vertices incident to selected and unselected facial sectors.",
+  "theorems": {
+    "joint_bound_and_equality": "FourColor.SourceFacePacking.bound_and_cover",
+    "bound": "FourColor.SourceFacePacking.independent_bound"
+  },
+  "mathematical_changes": [
+    "Actual cyclic rotations supply one outgoing and one incoming facial exit at each selected mixed original vertex.",
+    "Independence makes all of these actual exits distinct, proving two times the selected vertex count is at most the actual dual edge cut size.",
+    "At equality every actual boundary edge has an endpoint in the selected set."
+  ],
+  "audit": {
+    "roots": 2,
+    "reachable_declarations": 8697,
+    "standard_axioms_only": true,
+    "excludes_completed_four_colour_theorem": true,
+    "excludes_original_configuration_certificates": true,
+    "excludes_discharging_and_minimal_counterexample_assumptions": true,
+    "excludes_native_and_source_recursive_colouring_inputs": true,
+    "excludes_source_colouring_bridges": true,
+    "requires_actual_mixed_vertex_and_edge_cut_theorems": true
+  },
+  "validation": {
+    "fresh_modules": 2,
+    "fresh_frontend_wall_seconds": 8.285,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.SourceFacePacking",
+        "source_sha256": "590d76d7af025e2d0f570d616b3a296239d4fa112478d2a4c9aed836abaddd1c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.239,
+        "olean_bytes": 400432,
+        "olean_sha256": "f8aaeb692e87093cf6016890550388194dce3de8fed8dca92c4467d869288dbf"
+      },
+      {
+        "module": "MettapediaFourColor.SourceFacePackingAudit",
+        "source_sha256": "3d633774a1d1be6c562168e2c27dae12a25f9c297856493361580cf7e1dac811",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.046,
+        "olean_bytes": 3192,
+        "olean_sha256": "1cf49f65dbb0eca328221786f7ab3c1da29cfcf3366138281a3678f1400cc057"
+      }
+    ],
+    "lane_jobs": 11747,
+    "lane_exit_code": 0,
+    "lane_completed_utc": "2026-11-21T10:15:09+00:00",
+    "cached_lane_warnings": "Existing warnings outside the changed leaves remain."
+  },
+  "scope_limits": {
+    "original_representatives_of_all_selected_native_ears_proved_mixed": false,
+    "four_and_five_ear_colouring_cases_closed": false,
+    "all_source_histories_admitted": false,
+    "small_original_bases_independently_coloured": false,
+    "universal_five_six_colouring": false,
+    "full_compositional_four_colour_theorem": false,
+    "new_colouring_tables": false,
+    "new_graph_census": false
+  },
+  "remaining": [
+    "Supply both facial sectors from the actual original representatives of the native ears.",
+    "Combine packing with original pentagon accounting, then consume the resulting geometry in an actual colouring theorem.",
+    "Discharge source admission, recursive interfaces and independent small bases; higher degrees remain beyond the active five/six goal."
+  ],
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
