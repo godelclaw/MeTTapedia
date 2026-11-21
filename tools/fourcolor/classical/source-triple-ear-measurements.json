@@ -1,0 +1,175 @@
+{
+  "status": "Lean_proved_original_source_three_ear_closure_and_actual_four_or_five_ear_frontier",
+  "scope": "Finite simple spherical five/six original source with an exact connected-fibre simple native quotient, singleton exterior, injective original labels agreeing with the quotient and the stated low-odd ancestry. At twelve-odd saturation with three isolated ears, core degree twelve and at least seven original vertices in the old core, geometry supplies a complete original-source four-colouring without recursive colouring inputs. Under these original-source hypotheses the existing simple saturated frontier now leaves only four or five ears. Universal source admission and the full five/six theorem remain open.",
+  "mathematical_changes": [
+    "Derive the lower original facial-rank inequality from connected complementary geometry without assuming the selected interior connected.",
+    "Prove a strict original induced-region edge bound for at least four selected and four complementary vertices, using cyclic-five dual connectivity alone.",
+    "Each mixed original vertex supplies an actual oriented facial exit; there is exactly one selected orientation per actual dual cut edge.",
+    "Tight source density exposes exactly six dual edges and covers every internal original edge by a wholly internal triangle.",
+    "The resulting frontier lies inside the original region, has at most six vertices, has actual exterior neighbours and supplies at least six original induced edges.",
+    "The remaining interior has connected complement and no neighbours outside the original region. Exact nested incidence makes four such interior vertices impossible when the region contains at most three original pentagons.",
+    "Hence every such tight connected original region with at most three original pentagons has at most nine vertices.",
+    "Joint absorption of three actual original ears adds three distinct original vertices to the old core. The enlarged region has at least ten vertices, so the original source must be coloured.",
+    "Consume the closed one-, two- and three-ear source colourings in the actual simple saturated frontier, leaving only four and five ears under its stated source admission."
+  ],
+  "theorems": {
+    "lower_facial_rank": "FourColor.SourceRegionEuler.rank_lower",
+    "strict_original_density": "FourColor.SourceRegionStrictDensity.bound",
+    "actual_face_frontier": "FourColor.SourceFaceFrontier.vertices_card",
+    "exact_six_edge_boundary": "FourColor.SourceRegionSixBoundary.count",
+    "actual_closed_interior": "FourColor.SourceRegionInterior.closed",
+    "nested_original_incidence": "FourColor.NestedRegionIncidence.count",
+    "nine_vertex_region_bound": "FourColor.SourceSmallCurvatureRegion.bound",
+    "distinct_original_ear_vertices": "FourColor.SourceJointEarCount.lower",
+    "closed_original_source": "FourColor.SourceTripleEarColouring.supplied_three_ear",
+    "consumed_saturated_frontier": "FourColor.SourceLowOddSaturatedFrontier.remaining_cases"
+  },
+  "primary_mathematics": {
+    "authors": [
+      "Frantisek Kardos",
+      "Riste Skrekovski"
+    ],
+    "title": "Cyclic edge-cuts in fullerene graphs",
+    "preprint_year": 2007,
+    "related_result": "Theorem 3",
+    "url": "https://users.fmf.uni-lj.si/skreko/Old/MyPapers/01031.pdf",
+    "pdf_sha256": "f8615a5ed31efa27200dcb308ae170cf112afef20b211e5f12afdc78bec4a865",
+    "scope": "The needed small-region bound is proved from literal source geometry. The external seven-shore classification is not a Lean input."
+  },
+  "audit": {
+    "roots": 16,
+    "reachable_declarations": 25197,
+    "standard_axioms_only": true,
+    "excludes_completed_four_colour_theorem": true,
+    "excludes_original_configuration_certificates": true,
+    "excludes_classical_discharging": true,
+    "excludes_minimal_counterexample_assumptions": true,
+    "excludes_native_and_source_recursive_colouring_inputs": true,
+    "geometric_region_bound_excludes_the_original_source_colouring_bridge": true,
+    "three_ear_root_requires_actual_batch_supply_source_quotient_connected_fibres_distinct_original_ears_and_geometric_region_bound": true
+  },
+  "validation": {
+    "fresh_modules": 11,
+    "fresh_frontend_wall_seconds": 54.891,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.SourceRegionLowerRank",
+        "source_sha256": "932b98764663454c0acfa8d2a6f8228726522131fb3619d3092ebb371b8c14a7",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.195,
+        "olean_bytes": 580720,
+        "olean_sha256": "4f8845169c41cf993cbde2195050ff35189cc0aa5a16b06357bc30440109141a"
+      },
+      {
+        "module": "MettapediaFourColor.SourceFaceFrontier",
+        "source_sha256": "00c13c8ae4f6ed0f44da6ef2b0a2edeba62d5d92a349d65a6a3895d37d4cc9b7",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.005,
+        "olean_bytes": 351304,
+        "olean_sha256": "5b08529e23ad0af1543a3bff7eaf9b13ee8e7288a67108de26460ff2368828cf"
+      },
+      {
+        "module": "MettapediaFourColor.SourceRegionFrontier",
+        "source_sha256": "fba757d04a807993d32d0ecabeeff46143197d11c57c45938de265d35d3dc142",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.865,
+        "olean_bytes": 383096,
+        "olean_sha256": "573a3b8ecb30fd86d248828a4d7a1dc39b37504f59537be4753db3471e598f17"
+      },
+      {
+        "module": "MettapediaFourColor.SourceRegionSixBoundary",
+        "source_sha256": "a634210a61d7615a6513e1d7816f29ffbb790fd7a19df973e4f598fa5c39b3fb",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.651,
+        "olean_bytes": 673656,
+        "olean_sha256": "e509a99c77b83e89e79d25e7fe7988d41e89673d3d39123d06b83b78f2a45a26"
+      },
+      {
+        "module": "MettapediaFourColor.SourceRegionInterior",
+        "source_sha256": "efce19cc9b8a084a3422c6e02785581f3d8726fd493de58e9af5046d9914111e",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.155,
+        "olean_bytes": 342896,
+        "olean_sha256": "0736ba586fffc53d252d2be24bf7ab18dc2d41874ae10ffc4ae55ee4b50d94ec"
+      },
+      {
+        "module": "MettapediaFourColor.NestedRegionIncidence",
+        "source_sha256": "71ca1f882efb67c5e9a34fa249e14cdf28398714a7a12f00d68d17ec3a7618bc",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.539,
+        "olean_bytes": 172984,
+        "olean_sha256": "29d5935c6619cf2690dab8352bfd346e122e1da3776d4b23bd24cf7e2acbb929"
+      },
+      {
+        "module": "MettapediaFourColor.SourceSmallCurvatureRegion",
+        "source_sha256": "56698feec5e354eb2b5872fa3eecfc09fa62daf7b89c6f21479cc9a50180f77b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.063,
+        "olean_bytes": 246704,
+        "olean_sha256": "263d690f3d60c207f190ed8f0f9ec08a73294758d8ce8dd39399bcf23740d241"
+      },
+      {
+        "module": "MettapediaFourColor.SourceJointEarCount",
+        "source_sha256": "8b1e37f167696fe9f1c1e2b40a1333e03cd92dc5b1fca20b7a072c85230803e5",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.464,
+        "olean_bytes": 294824,
+        "olean_sha256": "6c1f31ac26f4d24e19faf8ca3992054958cbc04fc8fd941ca1f3cb59194f3cce"
+      },
+      {
+        "module": "MettapediaFourColor.SourceTripleEarColouring",
+        "source_sha256": "10dbc5d63fcfb51df8533587148006aebd59de260ab73d50ee8d850c5de7b962",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.599,
+        "olean_bytes": 344464,
+        "olean_sha256": "30d4043efa06a2f921ca8cd74e8c2aa6cc1d1307f5902d5f3024a8996a69ddc1"
+      },
+      {
+        "module": "MettapediaFourColor.SourceLowOddSaturatedFrontier",
+        "source_sha256": "26845c82126d77b75d1902b412652f30a5232ef35e3e6562590b91405b38b8ab",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.349,
+        "olean_bytes": 177352,
+        "olean_sha256": "4589898190b096ebac4a826f726486602c94ae6e8fb3031fecd60ffa6e31323c"
+      },
+      {
+        "module": "MettapediaFourColor.SourceTripleEarAudit",
+        "source_sha256": "b5be834487627d64f101bf046aeb8f42e32d122bfb32113b3aeec0d466fe89b4",
+        "exit_code": 0,
+        "frontend_wall_seconds": 14.006,
+        "olean_bytes": 3208,
+        "olean_sha256": "c4ec8613876d91608187834d211bbdceaa71d41b5fa1ddd8133d120262b88a3c"
+      }
+    ],
+    "lane_jobs": 11747,
+    "lane_exit_code": 0,
+    "lane_completed_utc": "2026-11-21T10:01:55+00:00",
+    "cached_lane_warnings": "Existing warnings outside the changed leaves remain."
+  },
+  "scope_limits": {
+    "all_previous_native_histories_supply_the_original_label_invariant": false,
+    "all_recursive_native_children_admitted": false,
+    "native_Smaller_and_source_SourceSmaller_universally_discharged": false,
+    "original_small_bases_independently_coloured": false,
+    "four_and_five_ear_cases_closed": false,
+    "universal_five_six_colouring": false,
+    "full_compositional_four_colour_theorem": false,
+    "new_colouring_tables": false,
+    "new_graph_census": false
+  },
+  "remaining": [
+    "Close the four- and five-ear saturated source branches.",
+    "Independently supply original labels and exact source geometry through every recursive branch actually used, including the remaining admission failures.",
+    "Discharge both native and original-source recursive interfaces and independently colour original sources with at most seventy-two vertices.",
+    "Higher-degree coverage remains beyond the active five/six goal."
+  ],
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
