@@ -1,0 +1,91 @@
+{
+  "status": "Lean_proved_internal_cycle_fillings_and_local_six_direction_connection",
+  "scope": "A connected original exterior supplies an exact binary filling of any closed trail supported inside the region. Independently, actual six-valent cyclic vertex stars supply an antisymmetric ZMod 6 connection whose sum on each triangular face is zero. These are local geometric results; no path-independent lattice development or new complete source colouring is asserted.",
+  "theorems": {
+    "exterior_face_observations": "FourColor.SourceExteriorFacePropagation.constant",
+    "internal_cycle_filling": "FourColor.SourceCycleFaceFilling.exists_filling",
+    "actual_star_index": "FourColor.FlatStarConnection.around_bijective",
+    "cyclic_direction_change": "FourColor.FlatStarConnection.indexAt_rotation",
+    "edge_reversal": "FourColor.FlatStarConnection.connection_reverse",
+    "triangular_face_flatness": "FourColor.FlatStarConnection.connection_face"
+  },
+  "audit": {
+    "roots": 10,
+    "reachable_declarations": 18768,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "classical discharging",
+      "minimal-counterexample assumptions",
+      "native and source Smaller interfaces"
+    ],
+    "actual_facial_cut_and_cyclic_star_dependencies_required": true
+  },
+  "validation": {
+    "fresh_modules": 4,
+    "frontend_wall_seconds": 16.157,
+    "warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.SourceExteriorFacePropagation",
+        "source_sha256": "52857366ce2a7eeafba440cc20f1f1bd39dac85a63bb9c820fee4f6a23841171",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.736,
+        "olean_bytes": 223312,
+        "olean_sha256": "13a4638322f30037ce728504c1bdbb7e3426461975c9fcb4ade14b66a2a1b7a0"
+      },
+      {
+        "module": "MettapediaFourColor.SourceCycleFaceFilling",
+        "source_sha256": "e7f6c8dd85cee89c36c554b94ddeb5e1c5b1601be8ca98e65273c6d8f8e39434",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.762,
+        "olean_bytes": 176024,
+        "olean_sha256": "76a913f775dce76906e4d5caf615257454a751c7f4952abdde1eb6b0b5064986"
+      },
+      {
+        "module": "MettapediaFourColor.FlatStarConnection",
+        "source_sha256": "08bf2c963033520271b8c8b7243637f5b3e65822c11562501285ee665e74c278",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.35,
+        "olean_bytes": 247256,
+        "olean_sha256": "515e49dcdb37782d934e258c0418c0990c862c4643f32c2aca59ae465fc1d796"
+      },
+      {
+        "module": "MettapediaFourColor.SourceFlatGeometryAudit",
+        "source_sha256": "dbdc461cf2c64e6bf243c73075ab52514a65ab9aaa409a507e7960c4721566de",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.309,
+        "olean_bytes": 3304,
+        "olean_sha256": "155a8104f820cd70a9b25477babcc87077e2854b0bdba840b7df3eb8d8194017"
+      }
+    ],
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "jobs": 11747,
+      "exit_code": 0,
+      "includes_cached_jobs": true,
+      "existing_cached_warnings_present": true
+    }
+  },
+  "remaining": [
+    "Signed loop integration: binary fillings alone do not establish a ZMod 6 potential.",
+    "A source-supplied triangular-lattice development and its directional boundary comparison.",
+    "The proposed boundary-at-least-thirty law and its actual flat saturated source consumer.",
+    "Absorbed-pentagon residuals, invariant preservation on every used recursive child and independent original small bases.",
+    "Universal higher-degree coverage."
+  ],
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "full_five_six_theorem": false,
+  "full_goertzel_theorem": false
+}
