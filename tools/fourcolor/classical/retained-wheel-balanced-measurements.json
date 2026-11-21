@@ -1,0 +1,128 @@
+{
+  "status": "Lean_proved_complete_original_source_colourings_for_tight_retained_wheel_branches",
+  "geometric_supply": {
+    "original_footprint_vertices": 19,
+    "free_attachments_injective": true,
+    "two_distinct_retained_core_neighbours_per_footprint_vertex": true,
+    "hinge_budget": "hinge_count + ear_count >= 6",
+    "strict_interior_budget": "interior_vertices + 3*ear_count >= 25",
+    "four_ear_interior_lower": 13,
+    "five_ear_interior_lower": 10
+  },
+  "closed_source_law": {
+    "theorem": "FourColor.SourceRetainedWheelBalanced.at_balance",
+    "domain": "An original five/six spherical source with its actual retained all-six wheel, connected quotient fibres, singleton noncore fibres, exact native graph image and low odd ancestry. The native map satisfies the explicit simple saturated residual geometry.",
+    "additional_condition": "absorbed_original_pentagons + 2*ear_count <= 12",
+    "conclusion": "Complete four-colouring of the entire original source.",
+    "recursive_colouring_premise": false,
+    "four_ear_consumer": "FourColor.SourceRetainedWheelBalanced.four_ears",
+    "five_ear_consumer": "FourColor.SourceRetainedWheelBalanced.five_ears_at_most_two"
+  },
+  "mechanism": [
+    "Nineteen actual footprint vertices and the exterior hinge budget force thirteen or ten strict interior vertices.",
+    "Equality in the frontier budget forces interior edge deficit nine unless the source is already coloured.",
+    "The seven-vertex hub-and-petal component exhausts the tight interior: an extra component has positive deficit.",
+    "Independent peeling bounds the four-ear interior by twelve vertices or colours the source. The five-ear case with two absorbed pentagons has a nine-vertex bound.",
+    "The existing complete cyclic-five-cut reconstruction supplies all colouring conclusions without recursive colouring premises."
+  ],
+  "remaining": {
+    "theorem": "FourColor.SourceRetainedWheelBalanced.remaining_cases",
+    "source_residual": "Five ears with three to five absorbed original pentagons. Geometric domains of arbitrary size, not three finite graphs.",
+    "universal_source_continuation": "open",
+    "source_and_native_recursive_interface_discharge": "open",
+    "independent_original_at_most_72_bases": "open",
+    "full_five_six_theorem": "open"
+  },
+  "audit": {
+    "roots": 16,
+    "reachable_declarations": 25774,
+    "standard_axioms_only": true,
+    "excludes_complete_theorem_original_certificates_discharging_and_minimality": true,
+    "excludes_both_external_recursive_colouring_interfaces": true,
+    "excludes_six_seven_and_eight_odd_recursive_interfaces": true,
+    "requires_actual_footprint_hinge_supply_connectivity_and_complete_source_reconstruction": true
+  },
+  "validation": {
+    "fresh_modules": 8,
+    "fresh_frontend_seconds": 51.935,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.ProperSixRegionDensity",
+        "source_sha256": "b3a0dfe081c1c82e39ed475748ac716e00a975d5dad84fb4b4194d2ea9476d39",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.816,
+        "olean_bytes": 150456,
+        "olean_sha256": "6eef057000e99099bc415c1c058d92db42d08ca5196d8a4867d6d8a5e7e7b2f5"
+      },
+      {
+        "module": "MettapediaFourColor.SourceTightRegionComponent",
+        "source_sha256": "a3b4e7ac14da85b8022d46e3d51ad5e37d91c167dec2bd1bfdec2dfe1d68a42b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.035,
+        "olean_bytes": 449616,
+        "olean_sha256": "bb016def8838a09a28e744d621ef3db1b6cc4a1adf9a9e8d95b8157f4db371df"
+      },
+      {
+        "module": "MettapediaFourColor.CoreWheelFootprint",
+        "source_sha256": "fe27affaeb9d8a900013a4e2194187fc8fa491521f93108cf86b5706afb7f394",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.904,
+        "olean_bytes": 611456,
+        "olean_sha256": "fefe6a041922266ff54afc8ec25d5b654cb4089c3f263f0ca7414e44d305f17f"
+      },
+      {
+        "module": "MettapediaFourColor.SourceEarHingeBudget",
+        "source_sha256": "416fea64c2b345b005e5a617e22c98cdef353f54562c5f3450557663eb2a1af7",
+        "exit_code": 0,
+        "frontend_wall_seconds": 8.422,
+        "olean_bytes": 1138016,
+        "olean_sha256": "5b1a10473f206ec1d67f8e8b8797105c3409b8dcdac3c3a566584d1ee1f32a0c"
+      },
+      {
+        "module": "MettapediaFourColor.SourceWheelInteriorComponent",
+        "source_sha256": "080f8ded3ca8932cd44c4db78aa41d374d07970f826df41c66caec6d6c2dc1f6",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.878,
+        "olean_bytes": 285112,
+        "olean_sha256": "77d1c0839cf5354cf8f67a1292f16fdafe561718b7e2b28abf7ea8578a4eacda"
+      },
+      {
+        "module": "MettapediaFourColor.SourceBoundaryTightInterior",
+        "source_sha256": "64a596f887973a4878b4459f656d8e00b4cafc832c1fd5ab451da77e9f972074",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.119,
+        "olean_bytes": 230312,
+        "olean_sha256": "f1af534cfcd896b129cac6aeb8c138e460cbd1d182b80db4a7908ef5e5c191b4"
+      },
+      {
+        "module": "MettapediaFourColor.SourceRetainedWheelBalanced",
+        "source_sha256": "c18cab99589e8c3f7c67286bd2f8a2e9b8b9ef61c57b24dad3d48f69abb28c52",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.165,
+        "olean_bytes": 1501376,
+        "olean_sha256": "cacbb4182fe24a4c9c96a3cd60b5568d83f703eb38b0b0b50c1128a79233fd2c"
+      },
+      {
+        "module": "MettapediaFourColor.SourceRetainedWheelBalancedAudit",
+        "source_sha256": "0365c4cf14b71f6fe491a3f2cdd6aae2a1ceb35c097f3c031e698f54ec9d165b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 15.596,
+        "olean_bytes": 3200,
+        "olean_sha256": "d5d591bae04bce4101a5ed489083d6aa1702ecbad0b27da8cbe5c66055cbeaf1"
+      }
+    ],
+    "lane_jobs": 11747,
+    "lane_exit": 0,
+    "lane_includes_cached_jobs": true
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
