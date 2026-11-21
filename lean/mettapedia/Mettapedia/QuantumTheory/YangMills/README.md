@@ -2459,7 +2459,8 @@ Erasing the selected coordinate sets its physical link to the retained
 unit imaginary quaternion, rather than identity. The erased field has a
 plaquette potential of one and full winding-reference energy at least
 `wilsonReserve = 1/557568`, for every volume and reference index. The raw
-source erasure factor is at least `exp(sourceRate*beta*wilsonReserve)` and
+source erasure factor, for `beta>=0`, is at least
+`exp(sourceRate*beta*wilsonReserve)` and
 has no coupling-independent cap even at a fixed volume. This concerns the
 isolated baseline; the complete normalized source retains its exact
 cancellation. Constant-gauge covariance also proves that the full incoming

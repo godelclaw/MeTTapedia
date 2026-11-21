@@ -1,6 +1,6 @@
 # Ben Goertzel proof-attempt formalization index
 
-Yang–Mills entry updated: 2026-11-20. Four Colour entry updated: 2026-11-17.
+Yang–Mills entry updated: 2026-11-21. Four Colour entry updated: 2026-11-17.
 Navier–Stokes entry updated: 2026-10-14. The P-versus-NP entry retains its earlier status.
 
 The [Four Colour overview](goertzel_4cp.pdf) develops catalogue-independent
@@ -1352,6 +1352,11 @@ volume and retain the full first generated prior and both normalized
 kernels. A full-complement estimate must integrate the collar's relative
 kernel mismatch; curvature regularity of frozen exterior links alone does
 not supply that comparison.
+The same rooted-coordinate calibration proves that erasing the free
+coordinate creates plaquette potential one and reference energy at least
+`1/557568`, even from the physically flat field. Its isolated raw source
+baseline has no coupling-independent cap; the complete normalized source
+must retain the matching centered factor.
 
 The [relative coercivity theorem](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonRelativeCoercivity.lean)
 gives a volume-independent whole-group fluctuation barrier near a canonical
