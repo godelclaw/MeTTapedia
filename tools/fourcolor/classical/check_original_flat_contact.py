@@ -140,6 +140,7 @@ def development(model, cluster, anchor):
 
 def contact_caps(rho, face, label, point, tip=23):
     """Take both literal shores, including degree-six seam tips."""
+    _, _, source_degree, _ = stats(rho, face, label.__getitem__)
     star, dart = [], point
     while dart not in star:
         star.append(dart)
@@ -167,6 +168,12 @@ def contact_caps(rho, face, label, point, tip=23):
     result = []
     for side in [selected, set(range(len(faces))) - selected]:
         keep = {d for d in rho if face_of[d] in side or face_of[alpha(d)] in side}
+        shore = {label[d] for d in keep}
+        source_odd_interior = sum(n % 2 for v, n in source_degree.items()
+                                  if v not in (-1, tip) and v in shore)
+        tip_triangles = sum(label[d] == tip and face_of[d] in side for d in rho)
+        source_budget = source_odd_interior + tip_triangles % 2
+        assert source_budget <= 6
         turn = restrict(rho, keep)
         phi = {d: turn[alpha(d)] for d in keep}
         while True:
@@ -180,6 +187,7 @@ def contact_caps(rho, face, label, point, tip=23):
         values = {d: label[d] for d in keep}
         _, _, degree, _ = stats(turn, phi, values.__getitem__)
         tip_degree = degree[tip]
+        assert tip_degree == tip_triangles
         assert 2 <= tip_degree <= 4
         cleanup_steps = 0
         while len(degree) > 4:
@@ -202,6 +210,9 @@ def contact_caps(rho, face, label, point, tip=23):
         odd = sum(n % 2 for v, n in degree.items() if v != -1)
         assert odd <= 12 and len(turn) < len(rho)
         result.append(dict(vertices=shape['vertices'], darts=len(turn),
+                           source_odd_interior=source_odd_interior,
+                           source_tip_triangle_count=tip_triangles,
+                           source_effective_odd_budget=source_budget,
                            seam_tip_degree_before_cleanup=tip_degree,
                            degree_two_cleanup_steps=cleanup_steps,
                            independent_small_terminal=terminal,
@@ -277,7 +288,9 @@ def verify():
                 Lean_proved=False,
                 scope='Flatness and twelve-odd saturation do not alone supply a single-valued '
                       'lattice development. This contact has an actual repeated-core four-star; '
-                      'the existing cap theorem retains its explicit smaller-map hypothesis. '
+                      'both literal source shores satisfy the balanced six-odd cap criterion. '
+                      'The geometry of this fixture is program-checked; the uniform balanced '
+                      'cap consumer is independently Lean-proved without a recursive assumption. '
                       'No refutation of colourability or the general cell/contact alternative.')
 
 
