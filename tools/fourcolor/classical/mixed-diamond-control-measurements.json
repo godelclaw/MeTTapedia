@@ -1,0 +1,163 @@
+{
+  "status": "Lean_proved_closed_compound_reconstruction_of_one_literal_native_sphere",
+  "scope": "The explicit twenty-seven-vertex spherical control is independently four-coloured. Its actual exterior disk supplies the existing shared diamond repair, six low-star continuations transport one complete terminal field, and two independent initial ears are restored together. Both endpoint spheres, exact quotient graph image, reversal-preserving actual dart injection and a drop of 102 actual darts are proved. This closes the saved auxiliary control; reachability from an original five/six source and universal occurrence supply are not proved.",
+  "theorems": {
+    "uniform_joint_reconstruction": "FourColor.ThreeImageReconstruction.reconstruct",
+    "source_sphere": "FourColor.MixedDiamondControlSource.sphere",
+    "exterior_disk": "FourColor.MixedDiamondControlExterior.planar",
+    "independent_terminal": "FourColor.MixedDiamondControlTerminal.colourable",
+    "source_isomorphism": "FourColor.MixedDiamondControlReconstruction.sourceIso",
+    "exterior_cyclic_order": "FourColor.MixedDiamondControlReconstruction.exterior_rotation",
+    "exact_endpoint_image": "FourColor.MixedDiamondControlDarts.graph_exact",
+    "reversal_preserving_dart_injection": "FourColor.MixedDiamondControlDarts.reversal",
+    "compound_operation": "FourColor.MixedDiamondControlReconstruction.operation",
+    "closed_colouring": "FourColor.MixedDiamondControlReconstruction.colourable",
+    "strict_dart_drop": "FourColor.MixedDiamondControlReconstruction.dart_drop"
+  },
+  "uniform_law": {
+    "domain": "Arbitrary graphs and an independent deleted set whose neighbours map into at most three specified target vertices per deleted vertex.",
+    "one_complete_target_field_preserved_on_all_retained_vertices": true,
+    "number_of_deleted_vertices_bounded": false,
+    "planarity_or_strict_descent_claimed_by_this_generic_law_alone": false
+  },
+  "literal_geometry": {
+    "source_vertices": 27,
+    "source_darts": 150,
+    "exterior_vertices": 21,
+    "exterior_darts": 104,
+    "terminal_vertices": 10,
+    "terminal_darts": 48,
+    "actual_dart_drop": 102,
+    "complete_target_field_reconstructs_source": true,
+    "closed_terminal_has_no_recursive_colouring_input": true,
+    "exact_source_graph_image": true,
+    "actual_dart_injection": true,
+    "dart_reversal_preserved": true,
+    "source_exterior_adjacency_and_cyclic_order_checked": true,
+    "intermediate_low_star_dart_counts": [
+      102,
+      96,
+      90,
+      78,
+      66,
+      60,
+      48
+    ],
+    "rotation_conjugacy_through_every_intermediate_surgery_claimed": false,
+    "executable_Kempe_history_claimed": false,
+    "colouring_tables_used": false
+  },
+  "audit": {
+    "roots": 16,
+    "reachable_declarations": 24232,
+    "standard_axioms_only": true,
+    "excludes_completed_four_colour_theorem": true,
+    "excludes_original_configuration_certificates": true,
+    "excludes_classical_discharging": true,
+    "excludes_native_and_original_source_induction_inputs": true,
+    "requires_closed_seven_odd_terminal_and_shared_diamond_repair": true
+  },
+  "validation": {
+    "fresh_modules": 7,
+    "frontend_wall_seconds": 34.542,
+    "warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.ThreeImageReconstruction",
+        "source_sha256": "53979142a17fd6f38177218816ae8df60564ec67c2adb3db539a32c2bda7967d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.065,
+        "olean_bytes": 115792,
+        "olean_sha256": "fe5090e62a6bd2bdd543b19e4cc8d4e77f8f1ec33b1e3ad9ebb43d49e992dc80"
+      },
+      {
+        "module": "MettapediaFourColor.MixedDiamondControlData",
+        "source_sha256": "d54897e2521fc9bcb54106fa211f83e3fea8760e01f3b52272b0d66ddd92ff5e",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.565,
+        "olean_bytes": 1705456,
+        "olean_sha256": "4347dafbdc1af9a8264b31518bda7a333888f52c756e147fdd2819f6d3af0862"
+      },
+      {
+        "module": "MettapediaFourColor.MixedDiamondControlGeometry",
+        "source_sha256": "eb9321bba458e909b2a83372ea8c92076bdaedf5cde5f56a7823bcab31a43f63",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.878,
+        "olean_bytes": 389384,
+        "olean_sha256": "b4d82e0faa627d06fd9bbcf3b9062d408d383afb123aa216017c0464fc431c11"
+      },
+      {
+        "module": "MettapediaFourColor.MixedDiamondControlChain",
+        "source_sha256": "efc285b35521ce9bb9948a5da29c6cb7f47ab99393f2c1a31ce1af7c1d65b51c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.639,
+        "olean_bytes": 349368,
+        "olean_sha256": "d18d00d24e8d11d12637281bdfa5a791226b250a144b0ca1ef5dfd29734c7d4b"
+      },
+      {
+        "module": "MettapediaFourColor.MixedDiamondControlDarts",
+        "source_sha256": "5dda49d93041dbe5ca015ba2baf19e654d9d2c8f2931db561ae063f8a7afc458",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.14,
+        "olean_bytes": 49048,
+        "olean_sha256": "de9793fcaa3944a78a58c5f7c1d434036be853a6c738a7ac0aaccb6a3cf523d3"
+      },
+      {
+        "module": "MettapediaFourColor.MixedDiamondControlReconstruction",
+        "source_sha256": "6d12370c45ed0897b10083dabd0e333f87a88e103d35e0f552b4defb2df23f5f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.65,
+        "olean_bytes": 127416,
+        "olean_sha256": "27f75526aef6f920a4863e29fee4c73283bfddf7ba4588f77da2a7afdda5bc77"
+      },
+      {
+        "module": "MettapediaFourColor.MixedDiamondControlAudit",
+        "source_sha256": "186526e53e589b977b7f7555c8fc8fa0c77b1be3dc366a0bebb976f524a693f5",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.605,
+        "olean_bytes": 3208,
+        "olean_sha256": "7957b93a1abeb2089bad2b8955b10e495b6255d72df3b1dd5dbbdab11c79026e"
+      }
+    ],
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "jobs": 11747,
+      "exit_code": 0,
+      "includes_cached_jobs": true
+    },
+    "independent_literal_geometry_replay": {
+      "all_cyclic_geometry_rows_match": true,
+      "colouring_tables_used": false,
+      "continuation_stages": 7,
+      "exterior_stars": 21,
+      "source_stars": 27,
+      "terminal_stars": 10
+    }
+  },
+  "fixture": {
+    "file": "mixed-wheel-supply-obstruction.json",
+    "sha256": "a0ccec260e122896d77fdf2b3f5ced154ac2d2ca0fea4fb77712eb97ba641dd8",
+    "checker": "check_mixed_wheel_supply.py",
+    "checker_sha256": "198b28405037874e596f34b14baadc2fd14aea361a6cc806fec0566da9ecf7c2"
+  },
+  "remaining": [
+    "Geometrically supply a compatible compound reduction or a source-derived exclusion on every unresolved input.",
+    "Prove admission of every actual recursive child and discharge native and original-source induction inputs.",
+    "Independently colour the original five/six sources with at most seventy-two vertices.",
+    "Establish universal higher-degree coverage."
+  ],
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "original_five_six_source_reachability_proved": false,
+  "universal_five_six_theorem": false,
+  "full_goertzel_theorem": false
+}

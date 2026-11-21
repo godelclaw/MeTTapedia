@@ -6,6 +6,7 @@ It makes no claim about original five/six source reachability or colouring.
 """
 from itertools import combinations
 import json
+import re
 from pathlib import Path
 import networkx as nx
 
@@ -14,6 +15,86 @@ from check_supplied_fan_geometry import native
 
 def model(faces):
     return native(sorted({v for f in faces for v in f}), faces)
+
+
+def check_lean_control_geometry(fixture):
+    """Match the Lean literal stars to this fixture, with no colour search."""
+    path = Path(__file__).resolve().parents[3] / (
+        'lean/fourcolor-classical/MettapediaFourColor/MixedDiamondControlData.lean')
+    code = path.read_text()
+
+    def rows(name, count):
+        section = code.split(f'def {name}Bytes ', 1)[1].split(f'def {name}Star ', 1)[0]
+        answer = [[] for _ in range(count)]
+        for v, ns in re.findall(r'\| (\d+) => ByteArray.mk #\[([^]]*)\]', section):
+            answer[int(v)] = [int(x) for x in ns.split(',') if x.strip()]
+        return answer
+
+    faces = [tuple(f) for f in fixture['faces']]
+    m = model(faces)
+    source_ids = sorted(m['graph'])
+    source_index = {v: i for i, v in enumerate(source_ids)}
+    assert rows('source', 27) == [[source_index[w] for w in m['rings'][v]]
+                                 for v in source_ids]
+    for ear in fixture['ears']:
+        faces = [f for f in faces if ear not in f]+[tuple(reversed(m['rings'][ear]))]
+    m = model(faces)
+    inner = set(fixture['diamond']['centres']) | set(fixture['diamond']['tips'])
+    outside = sorted(set(m['graph'])-inner)
+    index = {v: i for i, v in enumerate(outside)}
+    assert rows('exterior', 21) == [[index[w] for w in m['rings'][v] if w not in inner]
+                                  for v in outside]
+    a, b = fixture['diamond']['centres']
+    border = fixture['diamond']['ordered_boundary']
+    q = {v: v for v in m['graph']}
+    q.update({border[0]: a, border[2]: a, border[4]: b, border[6]: b})
+    faces = [tuple(q[v] for v in f) for f in faces]
+    faces = [f for f in faces if len(set(f)) == 3]
+    m = model(faces)
+
+    def ear(v):
+        nonlocal faces, m
+        assert m['graph'].degree(v) == 3
+        faces = [f for f in faces if v not in f]+[tuple(reversed(m['rings'][v]))]
+        m = model(faces)
+
+    def canonical(v):
+        return border[0] if v == a else border[4] if v == b else v
+
+    def actual_rows():
+        inverse = {canonical(v): v for v in m['graph']}
+        return [[index[canonical(w)] for w in m['rings'][inverse[v]]]
+                if v in inverse else [] for v in outside]
+
+    for tip in fixture['diamond']['tips']:
+        ear(tip)
+    stages = [actual_rows()]
+    for kind, v, pair in [('ear', 103, None), ('ear', 107, None),
+                          ('fold', 102, (2, 115)), ('fold', 108, (6, 109)),
+                          ('ear', 101, None), ('fold', 100, (1, 111))]:
+        if kind == 'ear':
+            ear(v)
+        else:
+            left, right = pair
+            ring = m['rings'][v]
+            assert len(ring) == 4 and (ring.index(left)-ring.index(right)) % 4 == 2
+            assert not m['graph'].has_edge(left, right)
+            q = {u: left if u in (v, right) else u for u in m['graph']}
+            faces = [tuple(q[u] for u in f) for f in faces]
+            faces = [f for f in faces if len(set(f)) == 3]
+            m = model(faces)
+        stages.append(actual_rows())
+    section = code.split('def stageBytes ', 1)[1].split('def stageStar ', 1)[0]
+    expected = [[[] for _ in range(21)] for _ in range(7)]
+    for s, v, ns in re.findall(r'\| (\d+), (\d+) => ByteArray.mk #\[([^]]*)\]', section):
+        expected[int(s)][int(v)] = [int(x) for x in ns.split(',') if x.strip()]
+    assert expected == stages
+    terminal = sorted(m['graph'], key=lambda v: index[canonical(v)])
+    ti = {v: i for i, v in enumerate(terminal)}
+    assert rows('terminal', 10) == [[ti[w] for w in m['rings'][v]] for v in terminal]
+    return dict(source_stars=27, exterior_stars=21, terminal_stars=10,
+                continuation_stages=7, all_cyclic_geometry_rows_match=True,
+                colouring_tables_used=False)
 
 
 def diamond_disk_geometry(faces, diamond):
@@ -77,15 +158,16 @@ def diamond_disk_geometry(faces, diamond):
                 contracted_range_vertices=len(contracted),
                 contracted_actual_darts=len(reduced['source']),
                 canonical_contracted_graph_matches_native=True,
-                literal_Lean_interpretation=False)
+                literal_Lean_root='FourColor.MixedDiamondControlReconstruction.colourable',
+                this_check_is_independent_program_replay=True)
 
 
 def compound_admission(faces, ears):
     """Replay the specified diamond and all subsequent low-star operations.
 
     Ear and four-fold edge checks certify transport of every complete
-    output field through those steps. The diamond itself requires its
-    separate joint Kempe repair interpretation; that bridge is not claimed.
+    output field through those steps. The corresponding complete Lean
+    reconstruction is checked separately; this replay does not run Lean.
     """
     m = model(faces)
     initial_darts = len(m['source'])
@@ -164,9 +246,9 @@ def compound_admission(faces, ears):
                 actual_dart_drop=initial_darts-len(m['source']),
                 closed_seven_odd_domain_hypotheses=True,
                 ear_and_fold_shared_field_edge_checks=True,
-                diamond_full_witness_transport_proved=False,
+                literal_Lean_root='FourColor.MixedDiamondControlReconstruction.colourable',
                 original_source_reachability_proved=False,
-                universal_supply_proved=False, Lean_fixture=False)
+                universal_supply_proved=False, this_check_is_independent_program_replay=True)
 
 
 def main():
@@ -230,6 +312,7 @@ def main():
     assert all(set(H[v]) == neighbours for v, neighbours in expected.items())
     assert all(H.has_edge(border[i], border[(i+1) % 8]) for i in range(8))
     disk = diamond_disk_geometry(kept_faces, diamond)
+    geometry = check_lean_control_geometry(fixture)
     compound = compound_admission([tuple(f) for f in fixture['faces']], sorted(ears))
     print(json.dumps(dict(status='passed', source_vertices=len(G), source_darts=150,
                           native_core_degree=10, isolated_ears=2, odd_outside=12,
@@ -237,6 +320,7 @@ def main():
                           degree_five_rim_positions=5, compatible_pairings=0,
                           exact_eight_port_diamond=True,
                           diamond_exterior_disk=disk,
+                          literal_geometry_matches_Lean=geometry,
                           compound_admission=compound,
                           original_source_reachability_proved=False,
                           colourability_refuted=False), sort_keys=True))
