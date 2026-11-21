@@ -1,0 +1,104 @@
+{
+  "status": "Lean_proved_source_supplied_joint_ear_boundary_geometry",
+  "scope": "Original finite simple spherical five/six source, exact connected-fibre simple native quotient with singleton exterior, and injective original labels satisfying the stated low-odd ancestry. Independent native three-valent ears adjacent to the core, native oddOutside twelve and core degree twice the ear count plus six.",
+  "theorems": {
+    "internal_triangle": "FourColor.SourceRegionFaceSupply.pure_at",
+    "exterior_incidence": "FourColor.SourceEarBoundaryPacking.exterior_count",
+    "actual_sectors": "FourColor.SourceEarBoundaryPacking.mixed",
+    "joint_boundary": "FourColor.SourceEarBoundaryNormal.supplied",
+    "cut_endpoints": "FourColor.SourceEarBoundaryNormal.cut_endpoints",
+    "all_internal_edges": "FourColor.SourceEarRegionEdges.covered"
+  },
+  "mathematical_changes": [
+    "Actual source degree and at most two exterior neighbours supply a wholly internal triangle at each actual ear representative.",
+    "Native independence supplies an actual exterior neighbour, hence the unselected facial sector.",
+    "Joint packing applies to the supplied actual original ear vertices.",
+    "Original pentagon accounting and Euler force exactly one absorbed pentagon per ear and exactly two cut edges per ear.",
+    "Every actual cut edge joins a selected original ear to the old original core.",
+    "Every original internal edge meets a wholly internal source triangle."
+  ],
+  "audit": {
+    "roots": 12,
+    "reachable_declarations": 21116,
+    "standard_axioms_only": true,
+    "excludes_completed_theorem_original_certificates_discharging_and_minimality": true,
+    "excludes_native_and_source_recursive_inputs": true,
+    "excludes_original_source_colouring_bridges": true,
+    "requires_actual_ear_batch_source_fibres_singletons_original_degrees_and_joint_packing": true
+  },
+  "validation": {
+    "fresh_modules": 5,
+    "fresh_frontend_wall_seconds": 32.996,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.SourceRegionFaceSupply",
+        "source_sha256": "b1a6512af9f8a2205ac6e2ab3a03d1c89cfad50877b275a1e5790b1852c50ad4",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.113,
+        "olean_bytes": 380656,
+        "olean_sha256": "ac47ac00649c42178c137ed5eec810cab0d91c575f7f3afee0fa916b537251aa"
+      },
+      {
+        "module": "MettapediaFourColor.SourceEarBoundaryPacking",
+        "source_sha256": "6dc720e6e5a1e50f79df03ca1bd29dd80d2015789ccb03ebaea761a32b17e71a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.351,
+        "olean_bytes": 570312,
+        "olean_sha256": "2b2089589ac9092edc8213dff3b24bc130d3dc9d161b66228ab12cafc6d4b470"
+      },
+      {
+        "module": "MettapediaFourColor.SourceEarBoundaryNormal",
+        "source_sha256": "d95c5d4f09d03693c16fe21b9a696f7e1a9b870dc3db178dead176075e7d85ad",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.771,
+        "olean_bytes": 949448,
+        "olean_sha256": "e60e912977c8bc3ca0e103fc33ebda5983f7c37203acaf3421eaf83390ca7b8c"
+      },
+      {
+        "module": "MettapediaFourColor.SourceEarRegionEdges",
+        "source_sha256": "9023580dc7b48c31ca4904329ffb15019bbb71b8174267a1db9ef105fcf183c7",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.828,
+        "olean_bytes": 924296,
+        "olean_sha256": "70394ae9b72680f3259784a2cab28bf18d0f4a2a39a6d07ec0fa7c057673bee1"
+      },
+      {
+        "module": "MettapediaFourColor.SourceEarBoundaryAudit",
+        "source_sha256": "29c5b7be033e54fce475bd9a108e41b29e7fb562e78027d0ef8ba5bdcd478ef5",
+        "exit_code": 0,
+        "frontend_wall_seconds": 9.933,
+        "olean_bytes": 3192,
+        "olean_sha256": "e3a5ef5c43451b62629d83765e38d1ce8072cfd365f0dd7256e1e88bded64de0"
+      }
+    ],
+    "lane_jobs": 11747,
+    "lane_exit_code": 0,
+    "lane_completed_utc": "2026-11-21T10:33:27+00:00",
+    "cached_lane_warnings": "Existing warnings outside the changed leaves remain."
+  },
+  "scope_limits": {
+    "simple_boundary_cycle_proved": false,
+    "four_or_five_ear_colourings_closed": false,
+    "all_source_histories_admitted": false,
+    "recursive_interfaces_discharged": false,
+    "original_small_bases_independently_coloured": false,
+    "universal_five_six_colouring": false,
+    "full_compositional_four_colour_theorem": false,
+    "new_colouring_tables": false,
+    "new_graph_census": false
+  },
+  "remaining": [
+    "Use the supplied eight- or ten-edge shared boundary in an actual compatible reduction or direct colouring.",
+    "Supply source interpretation through every recursive composite operation, and discharge the native and source induction interfaces.",
+    "Independently colour original small bases; higher degrees remain beyond the active five/six goal."
+  ],
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
