@@ -135,6 +135,34 @@ def coarse_constraints(side):
     return sites, curl.tocsr(), divergence.tocsr(), sorted(fixed)
 
 
+def covariant_coarse_operators(side, phase):
+    """Curl and gradient for two charged colors about a constant flat field.
+
+    ``phase`` is the adjoint phase per coarse link. Complex modulus is the
+    Euclidean norm of the two real color components. In particular, charged
+    wrapping modes are not removed as if they were neutral harmonic modes.
+    """
+    sites = list(itertools.product(range(side), repeat=4))
+    index = {x: i for i, x in enumerate(sites)}
+    count = side**4
+    curl = lil_matrix((6 * count, 4 * count), dtype=complex)
+    gradient = lil_matrix((4 * count, count), dtype=complex)
+    for i, x in enumerate(sites):
+        for mu in range(4):
+            y = list(x)
+            y[mu] = (y[mu] + 1) % side
+            gradient[4 * i + mu, index[tuple(y)]] += np.exp(1j * phase[mu])
+            gradient[4 * i + mu, i] -= 1
+        for k, (mu, nu) in enumerate(itertools.combinations(range(4), 2)):
+            y, z = list(x), list(x)
+            y[mu], z[nu] = (y[mu] + 1) % side, (z[nu] + 1) % side
+            curl[6 * i + k, 4 * i + mu] += 1
+            curl[6 * i + k, 4 * index[tuple(z)] + mu] -= np.exp(1j * phase[nu])
+            curl[6 * i + k, 4 * index[tuple(y)] + nu] += np.exp(1j * phase[mu])
+            curl[6 * i + k, 4 * i + nu] -= 1
+    return curl.tocsr(), gradient.tocsr()
+
+
 def fine_curl_row(p, parity):
     """The positively oriented (0,1) plaquette at the indicated cell corner."""
     e = haar.bits[parity]

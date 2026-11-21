@@ -28,6 +28,10 @@ It is not applied to charged fields. Their curvature envelope uses the
 complex covariant curl directly, without fixing charged wrapping modes.
 Optional --arrays saves the full Fourier symbol and spatial kernel.
 Use --suite to reproduce the recorded finite neutral and charged checks.
+With --charged-lp, bound each charged coarse curvature by an inscribed
+regular polygon in the complex unit disk, and retain Coulomb gauge. The
+resulting LP gives feasible lower bounds and a circumscribed-polygon upper
+estimate. Both remain floating-point diagnostics, without certified roundoff.
 Requires the dependencies of averaged_conditional_centers.py.
 """
 from pathlib import Path
@@ -36,7 +40,7 @@ import itertools, json, hashlib, time, argparse, platform
 import scipy
 import numpy as np
 from scipy.optimize import linprog
-from scipy.sparse import vstack
+from scipy.sparse import hstack, vstack
 public = Path(__file__).resolve().parent
 import averaged_conditional_centers as cc
 import averaged_haar_importance as haar
@@ -218,7 +222,90 @@ def neutral_curvature_lp(side, kernel, epsilon):
     a[active] = opt.x
     return {'epsilon': list(epsilon), 'success': True, 'physical_gain': float(row @ a), 'coarse_curl_max': float(abs(curl @ a).max()), 'dual_gap': float(abs(opt.fun - np.sum(opt.ineqlin.marginals))), 'dual_residual': float(abs(-row[active] - inequalities.T @ opt.ineqlin.marginals).max()), 'gauge_residual': float(abs(a[fixed]).max())}
 
-def calculate_bridge(side, depth, out, theta=None, no_lp=False, incoming_depth=0, arrays=None):
+
+def charged_curvature_constraints(side, theta, polygon):
+    """An inscribed-polygon restriction of the physical charged disk norm."""
+    if polygon < 4 or polygon % 2:
+        raise ValueError('polygon must be an even integer at least four')
+    curl, gradient = cc.covariant_coarse_operators(side, theta)
+    real = hstack([curl.real, -curl.imag], format='csr')
+    imag = hstack([curl.imag, curl.real], format='csr')
+    angles = (2 * np.arange(polygon) + 1) * np.pi / polygon
+    inequalities = vstack([np.cos(a) * real + np.sin(a) * imag
+                          for a in angles], format='csr')
+    radius = np.cos(np.pi / polygon)
+    rhs = np.full(inequalities.shape[0], radius)
+    divergence = gradient.conj().T
+    equalities = vstack([
+        hstack([divergence.real, -divergence.imag]),
+        hstack([divergence.imag, divergence.real])], format='csr')
+    return curl, gradient, divergence, inequalities, rhs, equalities
+
+
+def charged_curvature_lp(side, kernel, symbols, epsilon, theta, polygon=16,
+                         context=None, witness=None):
+    """Optimize a charged component with its actual two-color curvature norm.
+
+    If v is the exact inscribed-polygon optimum, the disk optimum M obeys
+    v <= M <= v/cos(pi/polygon). The second inequality follows by scaling
+    every disk-feasible field by cos(pi/polygon). Global color rotation
+    identifies the disk maximum of a component with that of its modulus.
+    The reported numerical bounds do not certify the LP or Fourier errors.
+    """
+    if polygon < 4 or polygon % 2:
+        raise ValueError('polygon must be an even integer at least four')
+    if context is None:
+        context = charged_curvature_constraints(side, theta, polygon)
+    curl, gradient, divergence, inequalities, rhs, equalities = context
+    count = side**4
+    weight = kernel[(slice(None),) * 4 + tuple(epsilon) +
+                    (slice(None),)].reshape(-1)
+    row = np.r_[weight.real, -weight.imag]
+    opt = linprog(-row, A_ub=inequalities, b_ub=rhs,
+                  A_eq=equalities, b_eq=np.zeros(equalities.shape[0]),
+                  bounds=[(None, None)] * (8 * count), method='highs-ipm',
+                  options={'primal_feasibility_tolerance': 1e-9,
+                           'dual_feasibility_tolerance': 1e-9})
+    if not opt.success:
+        return {'epsilon': list(epsilon), 'success': False, 'message': opt.message}
+    field = opt.x[:4 * count] + 1j * opt.x[4 * count:]
+    field /= max(1., float(abs(curl @ field).max())) * (1 + 1e-8)
+    value = weight @ field
+    transformed = np.fft.fftn(field.reshape((side,) * 4 + (4,)),
+                             axes=(0, 1, 2, 3))
+    direct = np.sum(symbols[(slice(None),) * 4 + tuple(epsilon) +
+                           (slice(None),)] * transformed) / count
+    residual = (-row - inequalities.T @ opt.ineqlin.marginals -
+                equalities.T @ opt.eqlin.marginals)
+    cg = curl @ gradient
+    result = {
+        'epsilon': list(epsilon), 'success': True,
+        'physical_gain_feasible': float(abs(value)),
+        'physical_component_feasible': float(value.real),
+        'physical_gain_polytope': float(-opt.fun),
+        'physical_gain_disk_upper_numeric': float(-np.sum(opt.ineqlin.marginals)),
+        'inscribed_polygon_sides': polygon,
+        'coarse_curl_max': float(abs(curl @ field).max()),
+        'equal_threshold_margin': float(.5 - abs(value)),
+        'sqrt2_envelope_margin': float(.5 - np.sqrt(2) * abs(value)),
+        'dual_gap': float(abs(opt.fun - rhs @ opt.ineqlin.marginals)),
+        'dual_residual': float(abs(residual).max()),
+        'coulomb_residual': float(abs(divergence @ field).max()),
+        'curl_gradient_residual': float(abs(cg.data).max()) if cg.nnz else 0.,
+        'response_gradient_residual': float(abs(weight @ gradient).max()),
+        'physical_fft_residual': float(abs(direct - value)),
+        'roundoff_bound': 'Not certified'}
+    if witness is not None:
+        np.savez_compressed(witness, coarse_field=field, side=side,
+                            theta=np.asarray(theta), epsilon=np.asarray(epsilon))
+        result['witness_file'] = witness.name
+        result['witness_sha256'] = hashlib.sha256(witness.read_bytes()).hexdigest()
+    return result
+
+
+def calculate_bridge(side, depth, out, theta=None, no_lp=False, incoming_depth=0,
+                     arrays=None, charged_lp=False, lp_polygon=16,
+                     lp_all_positions=False):
     """Compute one finite diagnostic and retain the scope, source hashes and residuals."""
     theta = np.zeros(4) if theta is None else np.array(theta)
     started = time.monotonic()
@@ -233,10 +320,22 @@ def calculate_bridge(side, depth, out, theta=None, no_lp=False, incoming_depth=0
     assert extension['physical_reconstruction_residual'] * b ** 2 < 1e-09, extension
     samples = list(dict.fromkeys([(0,) * 4, (0, b // 2, 0, 0), (b // 2, 0, 0, 0), (b // 2,) * 4, (b - 1,) * 4, (b // 2 - 1, b // 2, 0, 0), (0, b - 1, 0, 0), tuple(extension['maximizing_position'])]))
     rows = []
-    for epsilon in [] if no_lp or np.any(theta) else samples:
-        row = neutral_curvature_lp(side, kernel, epsilon)
+    if lp_all_positions:
+        samples = list(itertools.product(range(b), repeat=4))
+    context = (charged_curvature_constraints(side, theta, lp_polygon)
+               if charged_lp and not no_lp else None)
+    selected = [] if no_lp or (np.any(theta) and not charged_lp) else samples
+    for number, epsilon in enumerate(selected):
+        witness = (arrays.with_name(arrays.stem + f'-charged-{number}.npz')
+                   if arrays is not None and charged_lp else None)
+        if charged_lp:
+            row = charged_curvature_lp(side, kernel, symbols, epsilon, theta,
+                                      lp_polygon, context, witness)
+        else:
+            row = neutral_curvature_lp(side, kernel, epsilon)
         if row.get('success'):
-            row['scaled_physical_gain'] = 4 ** depth * row['physical_gain']
+            gain = row['physical_gain_feasible' if charged_lp else 'physical_gain']
+            row['scaled_physical_gain'] = 4 ** depth * gain
         if not row['success']:
             raise RuntimeError(row['message'])
         rows.append(row)
@@ -256,7 +355,7 @@ def calculate_bridge(side, depth, out, theta=None, no_lp=False, incoming_depth=0
                          'averaged_nonlinear_diagnostic.py']},
         'numpy': np.__version__, 'scipy': scipy.__version__,
         'python': platform.python_version(), 'roundoff_bound': 'Not certified',
-        'checks': checks, 'rows': rows,
+        'checks': checks, 'rows': rows, 'charged_lp': charged_lp,
         'seconds': time.monotonic() - started, 'extension': extension}
     if out is not None:
         out.write_text(json.dumps(z, indent=2) + '\n')
@@ -316,14 +415,20 @@ if __name__ == '__main__':
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--arrays', type=Path)
     p.add_argument('--suite', action='store_true')
+    p.add_argument('--charged-lp', action='store_true')
+    p.add_argument('--lp-polygon', type=int, default=16)
+    p.add_argument('--lp-all-positions', action='store_true')
     a = p.parse_args()
     if a.side < 3 or a.depth < 1 or a.incoming_depth < 0:
         p.error('side>=3, depth>=1 and incoming-depth>=0 are required')
+    if a.lp_polygon < 4 or a.lp_polygon % 2:
+        p.error('lp-polygon must be an even integer at least four')
     if a.suite:
         run_suite(a.output)
     else:
         result = calculate_bridge(a.side, a.depth, a.output, a.theta,
-                                  a.no_lp, a.incoming_depth, a.arrays)
+                                  a.no_lp, a.incoming_depth, a.arrays,
+                                  a.charged_lp, a.lp_polygon, a.lp_all_positions)
         print(json.dumps({k: result[k] for k in
                           ['side', 'depth', 'checks', 'extension', 'seconds']}),
               flush=True)
