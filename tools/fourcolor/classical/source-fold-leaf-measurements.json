@@ -1,0 +1,207 @@
+{
+  "status": "Lean_proved_actual_source_fold_leaf_birth_and_program_checked_source_controls",
+  "Lean_proved": {
+    "legal_fold_creates_an_actual_original_source_leaf": "FourColor.SourceFourFoldLeaf.leaf_birth",
+    "plain_source_core_leaflessness_is_not_preserved": "FourColor.SourceFourFoldLeaf.not_leafless",
+    "actual_spherical_child_source_image_connected_fibres_strict_darts_and_complete_reconstruction": "FourColor.SourceFourFoldLeaf.actual_reduction",
+    "exact_ancestry_makes_the_folded_parent_original_six_valent": "FourColor.SourceFourFoldLeaf.exact_parent_six",
+    "newly_three_valent_retained_common_neighbours_have_original_degree_five": "FourColor.SourceFourFoldLeaf.retained_three_parent",
+    "unchanged_odd_budget_and_exact_parity_make_both_new_leaf_and_parent_original_six": "FourColor.SourceFourFoldLeaf.preserving_pair_six"
+  },
+  "audit": {
+    "roots": 6,
+    "reachable_declarations": 10239,
+    "standard_axioms_only": true,
+    "excludes_completed_theorem_original_certificates_discharging_minimality_both_recursive_colouring_interfaces_and_source_colouring_endpoints": true
+  },
+  "validation": {
+    "fresh_modules": 2,
+    "fresh_frontend_seconds": 10.352,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.SourceFourFoldLeaf",
+        "source_sha256": "86b18d3aca3dc230500791bac724fb85c2537b1fe149730e47c4ce0199a9b4ce",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.181,
+        "olean_bytes": 503000,
+        "olean_sha256": "a62a7897b514e84c3fe6cff412c831bbb475c306be771626bca143011ad82a48"
+      },
+      {
+        "module": "MettapediaFourColor.SourceFourFoldLeafAudit",
+        "source_sha256": "b62c7081a23ea5f202dbf1c524bf6b8b013db4e3f1be1e00e9739cd1e925ebec",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.171,
+        "olean_bytes": 3192,
+        "olean_sha256": "13ff1a6d1371cb5b1cb4203d69ab3c9752b4e6615c9cff12f39409b9b2dd49cf"
+      }
+    ],
+    "lane_jobs": 11747,
+    "lane_exit": 0,
+    "lane_includes_cached_jobs": true
+  },
+  "independent_program_check": {
+    "checker": "check_original_saturated_hinge.py",
+    "sha256": "4a8984017a6f2187fbf116257f32a6cedd10a9d208b2c58791414843714247a7",
+    "result": {
+      "status": "program_checked_original_source_hinge_control",
+      "source_vertices": 56,
+      "source_darts": 324,
+      "source_degree_counts": {
+        "5": 12,
+        "6": 44
+      },
+      "native_vertices": 45,
+      "native_darts": 258,
+      "source_core_vertices": 12,
+      "source_core_pentagons": 5,
+      "native_core_degree": 16,
+      "native_ears": 5,
+      "native_odd_outside": 12,
+      "actual_simple_spherical_rotations": true,
+      "source_quotient_graph_exact": true,
+      "source_quotient_cyclic_order_exact": true,
+      "connected_single_core_and_singleton_exterior_fibres": true,
+      "injective_original_labels_and_low_odd_ancestry": true,
+      "actual_original_five_six_source_supplied": true,
+      "native_guards": {
+        "parent_vertices": 45,
+        "ears": 5,
+        "parent_core_degree": 16,
+        "parent_offcore_odd_vertices": 12,
+        "minimum_degree": 3,
+        "offcore_degrees": [
+          3,
+          5,
+          6
+        ],
+        "remote_minimum_five": true,
+        "isolated_ears": true,
+        "no_two_step_ear_pair": true,
+        "no_shared_connectors": true,
+        "actual_simple_spherical_rotation": true,
+        "postear_vertices": 40,
+        "postear_core_degree": 11,
+        "postear_offcore_odd_vertices": 17,
+        "postear_degree_counts": {
+          "5": 17,
+          "6": 22,
+          "11": 1
+        },
+        "postear_triangles": 76,
+        "all_postear_triangles_facial": true,
+        "two_five_core_triangles_checked": 9,
+        "separating_two_five_core_triangles": 0,
+        "any_separating_triangle": false,
+        "actual_dart_drop": 30
+      },
+      "original_ear_degrees": [
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "enlarged_region_vertices": 17,
+      "enlarged_boundary_vertices": 10,
+      "boundary_original_degrees": [
+        5,
+        5,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "hinges": [
+        {
+          "vertex": 5000,
+          "ear_neighbours": [
+            1000,
+            1004
+          ],
+          "ear_original_degrees": [
+            6,
+            6
+          ],
+          "unique_core_neighbour": 6000
+        }
+      ],
+      "source_faces_sha256": "170d5142b4baf397cba309a76612a7491f1cdfe73ad677c19e8fd121049f4c35",
+      "Lean_fixture": false,
+      "initial_geometric_wheel_history_supplied": false,
+      "literal_leaf_birth_predecessor": {
+        "source_core_vertices": 10,
+        "native_vertices": 47,
+        "native_fold_hub": 6000,
+        "native_fold_hub_degree": 4,
+        "opposite_vertex": 5000,
+        "legal_four_fold_recovers_exact_native_child": true,
+        "low_odd_ancestry_violations": [
+          1000,
+          1004
+        ],
+        "their_original_degrees": [
+          6,
+          6
+        ],
+        "their_predecessor_native_degrees": [
+          5,
+          5
+        ],
+        "scope": "This particular source-interpreted ordinary predecessor fails admission before its fold. A different earlier history is not ruled out."
+      },
+      "failed_implications": [
+        "The five-ear native control has no actual five/six source interpretation with connected core of size at least seven and low-odd ancestry.",
+        "Those source and native degree/separation guards supply two original pentagons at a three-exterior-contact source hinge."
+      ],
+      "scope": "One exact source control. Its twelve-vertex core does not contain a thirteen-vertex initial geometric wheel cluster. Reachability from that initial wheel and a compound repair using hexagonal ears remain open. No colouring statement, full source induction or impossibility of another repair is refuted.",
+      "actual_initial_wheel_leaf_birth": {
+        "source_vertices": 110,
+        "initial_source_core_vertices": 13,
+        "after_fold_source_core_vertices": 15,
+        "initial_core_has_no_leaf": true,
+        "legal_four_fold_hub": 38,
+        "opposite_original_vertex": 32,
+        "new_core_leaf": 32,
+        "its_unique_original_core_neighbour": 38,
+        "source_degree_of_parent_and_leaf": [
+          6,
+          6
+        ],
+        "original_source_quotient_exact": true,
+        "original_six_wheel_prefix_supplied": true,
+        "native_odd_before_and_after": [
+          12,
+          12
+        ],
+        "native_darts_before_and_after": [
+          576,
+          564
+        ],
+        "final_saturated_residual_claimed": false,
+        "failed_implication": "A legal core four-fold preserves leaflessness of the induced contracted original-source region.",
+        "scope": "One actual source-derived legal prefix. This refutes plain leaflessness preservation, not a stronger invariant restricted to a final saturated state, or a compatible repair of the created leaf."
+      }
+    }
+  },
+  "effect_on_plan": "Do not attempt to preserve plain source-core leaflessness through legal folds: the opposite vertex is always a new source leaf. A literal initial-wheel prefix realizes this at odd budget twelve. The birth law instead supplies original-pentagon ancestry at newly three-valent retained common neighbours. The separate all-hexagonal-ear source control has an exact source quotient, but its literal leaf-birth predecessor violates low-odd ancestry at those common neighbours. A terminal-history argument must account for later parity-changing operations; the broad source interpretation alone does not settle it.",
+  "remaining": [
+    "A compatible strictly decreasing compound repair at the surviving actual source hinge, or a terminal-state history invariant proved through all used operations.",
+    "Exhaustive native and original-source induction admission and discharged recursive hypotheses.",
+    "Independent original source bases with at most seventy-two vertices.",
+    "Universal coverage beyond degrees five and six."
+  ],
+  "universal_five_six_theorem": false,
+  "full_goertzel_theorem": false,
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
