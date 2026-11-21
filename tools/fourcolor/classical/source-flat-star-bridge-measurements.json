@@ -105,7 +105,7 @@
     "lane_includes_cached_jobs": true
   },
   "remaining": [
-    "Close the actual eight-frontier source alternative.",
+    "Close the actual four-pentagon strict-interior region with ten to twenty vertices, retaining arbitrary exterior compatibility.",
     "Close the five-pentagon source alternatives.",
     "Discharge both source/native recursive interfaces and preserve actual source admission.",
     "Independently colour the original sources with at most seventy-two vertices.",
@@ -117,5 +117,14 @@
     "original_certificates": 473,
     "discharging_rules": 32,
     "additional_removals": 0
+  },
+  "bounded_frontier_followup": "tools/fourcolor/classical/bounded-source-frontier-measurements.json",
+  "latest_compatibility_check": {
+    "receipt": "tools/fourcolor/classical/bounded-source-frontier-measurements.json",
+    "audit": "FourColor.SourceFlatStarBridgeAudit",
+    "roots": 12,
+    "reachable_declarations": 26202,
+    "exit_code": 0,
+    "fresh_warnings": 0
   }
 }

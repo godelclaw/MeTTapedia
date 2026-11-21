@@ -2,6 +2,7 @@ import MettapediaFourColor.SourceRetainedWheelThreePentagons
 import MettapediaFourColor.SourceFlatStarRegion
 import MettapediaFourColor.SourceRegionEightBoundary
 import MettapediaFourColor.SourceFlatStarBridgeColouring
+import MettapediaFourColor.SourceBoundedFrontierColouring
 
 /-!
 # Exact frontier surplus supplies complete retained-wheel source colourings
@@ -220,6 +221,74 @@ theorem four_pentagon_frontier (five : m = 5) (few : p ≤ 4) : G.Colorable 4 �
   · exact Or.inl (SourceFlatStarBridgeColouring.colourable rotation sphere originalDegrees I many
       frame.opposite exactCase.2.2 (by source_counts) (P).hub frame.six frame.star_six connected
       frame.outside frame.hub frame.star_inside edge bridge)
+
+include sphere originalDegrees geometry remaining readback onto observed single fibres large
+  remote odd marked in
+theorem four_with_large_interior (five : m = 5) (few : p ≤ 4) (many : 21 ≤ nI) :
+    G.Colorable 4 := by
+  rcases four_pentagons_remaining rotation sphere originalDegrees R core geometry remaining q A
+      readback onto observed single fibres large remote odd domain d six profile marked five few
+      with solved | exactCase
+  · exact solved
+  rcases four_pentagon_frontier rotation sphere originalDegrees R core geometry remaining q A
+      readback onto observed single fibres large remote odd domain d six profile marked five few
+      with solved | ⟨width,covered⟩
+  · exact solved
+  have frame := SourceRetainedWheelInteriorFrame.supplied rotation R core q sphere originalDegrees
+    geometry remaining A readback onto observed single fibres large remote odd domain d six
+    profile marked
+  rcases SourceRegionComponentSlack.colourable_or_connected G I (P).hub frame.hub rotation sphere
+      originalDegrees frame.outside frame.opposite (by source_counts) frame.component with
+      solved | connected
+  · exact solved
+  exact SourceBoundedFrontierColouring.colourable rotation sphere originalDegrees I connected
+    frame.outside 8 many frame.opposite exactCase.2.2
+    (by source_counts) (by source_counts) width covered
+
+include sphere originalDegrees geometry remaining readback onto observed single fibres large
+  remote odd marked in
+theorem four_pentagon_small_or_colour (five : m = 5) (few : p ≤ 4) :
+    G.Colorable 4 ∨ nI ≤ 20 := by
+  by_cases many : 21 ≤ nI
+  · exact Or.inl (four_with_large_interior rotation sphere originalDegrees R core geometry
+      remaining q A readback onto observed single fibres large remote odd domain d six profile
+      marked five few many)
+  · exact Or.inr (by omega)
+
+include sphere originalDegrees geometry remaining readback onto observed single fibres large
+  remote odd marked in
+theorem colourable_of_ten_large (five : m = 5) (few : pI ≤ 5)
+    (budget : 3 * nI ≤ eI + 10) (many : 20 ≤ nI) : G.Colorable 4 := by
+  by_cases nine : 3 * nI ≤ eI + 9
+  · exact colourable_of_nine rotation sphere originalDegrees R core geometry remaining q A
+      readback onto observed single fibres large remote odd domain d six profile marked five few
+      nine
+  have tight : eI + 10 = 3 * nI := by omega
+  have frame := SourceRetainedWheelInteriorFrame.supplied rotation R core q sphere originalDegrees
+    geometry remaining A readback onto observed single fibres large remote odd domain d six
+    profile marked
+  rcases SourceRegionComponentSlack.colourable_or_connected G I (P).hub frame.hub rotation sphere
+      originalDegrees frame.outside frame.opposite (by source_counts) frame.component with
+      solved | connected
+  · exact solved
+  rcases SourceRegionSevenBoundary.colourable_or_count rotation sphere originalDegrees I connected
+      frame.outside (by omega) frame.opposite tight with solved | ⟨width,covered⟩
+  · exact solved
+  exact SourceBoundedFrontierColouring.colourable rotation sphere originalDegrees I connected
+    frame.outside 7 many frame.opposite tight few (by source_counts) width covered
+
+include sphere originalDegrees geometry remaining readback onto observed single fibres large
+  remote odd marked in
+theorem five_with_extra_edges (five : m = 5) (few : p ≤ 5) (many : 20 ≤ nI)
+    (extra : 12 ≤ eB) : G.Colorable 4 := by
+  have frame := SourceRetainedWheelInteriorFrame.supplied rotation R core q sphere originalDegrees
+    geometry remaining A readback onto observed single fibres large remote odd domain d six
+    profile marked
+  have pentagons : pI ≤ 5 := by have bound := frame.pentagons; source_counts
+  have budget : 3 * nI ≤ eI + 10 := by have account := frame.exact_budget; source_counts
+  exact colourable_of_ten_large rotation sphere originalDegrees R core geometry remaining q A
+    readback onto observed single fibres large remote odd domain d six profile marked five
+    pentagons budget many
 
 end
 end FourColor.SourceRetainedWheelFrontierColouring
