@@ -6646,6 +6646,20 @@ supplied, rather than solved for in that theorem. Curved/winding coefficient
 estimates, their Hilbert--Schmidt budgets, rare output payments and the
 signed reserve remain open.
 
+Its `ColourProjection` section also proves an exact cancellation for the
+quadratic score germ at the identity. If `q(B)=H(B,B)` and every
+same-colour block of `H` vanishes, the identity rotation and three colour
+half-turns satisfy `sum_g q(M+g Z)=4*q(M)`. The square decomposition retains
+`sum_g (q(M+g Z)-q(M))^2` as the removed fluctuation. For a continuous,
+colour-invariant full-Haar reference, `integral_bilinear_translate` gives
+`E q(M+B)=q(M)`. `current_score_quadratic_mean` instantiates this with the
+actual compensated score Hessian quadratic form; dividing it by two gives
+the Taylor quadratic germ. It holds for every real `beta,alpha`, finite volume
+and depth, arbitrary selected set and source/shift frames, identity
+retained field and zero selected value. It does not identify the nonlinear
+older conditional law at nonzero current fields, bound higher Taylor
+remainders or establish a strict RG contraction.
+
 [WilsonCurvedCorrectionMoments.lean](WilsonCurvedCorrectionMoments.lean)
 pays the regular local Hessian error at arbitrary retained fields and
 selected coordinate values. For `0<=alpha<=8`, `beta>=1`, `0<=r<=1/66`,

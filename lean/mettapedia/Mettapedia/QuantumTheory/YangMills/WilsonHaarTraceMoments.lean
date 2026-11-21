@@ -493,4 +493,119 @@ theorem actual_history_fiber_second_moment (n j : ℕ) (β α : ℝ) (V : Field 
       ((joinSelectedLinear S).contDiff.comp (contDiff_const.prodMk contDiff_id))
   exact ⟨law_probability _ hH.continuous,colour_second_moment_full _ hH C k⟩
 
+/-! ## Colour projection of the quadratic score germ
+
+Four simultaneous colour rotations remove a quadratic noise contribution
+whose same-colour blocks vanish. The square decomposition retains the
+entire discarded orbit fluctuation. A translate of this quadratic germ
+has unchanged mean under any conjugation-invariant full Haar reference.
+The actual Wilson instance is at the identity retained field and zero
+selected value. It concerns the score Hessian at the origin, evaluated
+under the unchanged law; it does not replace the complete score by its
+quadratic germ or identify a conditional law at nonzero current fields.
+-/
+namespace ColourProjection
+open WilsonCycleResponse WilsonCurrentWard
+
+omit [Fintype ι] [DecidableEq ι] in
+lemma colour_orbit_bilinear (H : (ι→Vector)→L[ℝ] (ι→Vector)→L[ℝ] ℝ)
+    (hH : ∀ (k : Fin 3) (b c : ι→ℝ), H (axisField k b) (axisField k c)=0)
+    (M Z : ι→Vector) :
+    H (M+Z) (M+Z)+(∑i : Fin 3,H (M+piHalfTurn i Z) (M+piHalfTurn i Z))=4*H M M :=by
+  let b (k : Fin 3) := axisField k (fun l=>Z l k)
+  have hb : Z=b 0+b 1+b 2 :=by
+    simpa only [Fin.sum_univ_three,b] using (axisField_sum Z).symm
+  have ht (k : Fin 3) : piHalfTurn k Z=∑i : Fin 3,axisSign k i • b i :=by
+    calc
+      piHalfTurn k Z=piHalfTurn k (∑i : Fin 3,b i):=by rw [show (∑i : Fin 3,b i)=Z from axisField_sum Z]
+      _=∑i : Fin 3,axisSign k i • b i:=by rw [map_sum];simp only [b,axisField_halfTurn]
+  have h0 : H (b 0) (b 0)=0:=hH 0 _ _
+  have h1 : H (b 1) (b 1)=0:=hH 1 _ _
+  have h2 : H (b 2) (b 2)=0:=hH 2 _ _
+  simp only [Fin.sum_univ_three]
+  rw [ht 0,ht 1,ht 2]
+  simp only [Fin.sum_univ_three,axisSign]
+  norm_num [Fin.ext_iff]
+  rw [hb]
+  simp only [map_add,_root_.add_apply,h0,h1,h2]
+  ring
+
+omit [Fintype ι] [DecidableEq ι] in
+lemma colour_orbit_square_decomposition (H : (ι→Vector)→L[ℝ] (ι→Vector)→L[ℝ] ℝ)
+    (hH : ∀ (k : Fin 3) (b c : ι→ℝ), H (axisField k b) (axisField k c)=0)
+    (M Z : ι→Vector) :
+    (H (M+Z) (M+Z))^2+(∑i : Fin 3,(H (M+piHalfTurn i Z) (M+piHalfTurn i Z))^2)=
+      4*(H M M)^2+(H (M+Z) (M+Z)-H M M)^2+
+        ∑i : Fin 3,(H (M+piHalfTurn i Z) (M+piHalfTurn i Z)-H M M)^2 :=by
+  have he:=colour_orbit_bilinear H hH M Z
+  have hx:=congrArg (fun t : ℝ=>t*H M M) he
+  simp only [Fin.sum_univ_three] at *
+  nlinarith only [hx]
+
+omit [Fintype ι] [DecidableEq ι] in
+lemma colour_orbit_square_le (H : (ι→Vector)→L[ℝ] (ι→Vector)→L[ℝ] ℝ)
+    (hH : ∀ (k : Fin 3) (b c : ι→ℝ), H (axisField k b) (axisField k c)=0)
+    (M Z : ι→Vector) :
+    4*(H M M)^2≤(H (M+Z) (M+Z))^2+
+      ∑i : Fin 3,(H (M+piHalfTurn i Z) (M+piHalfTurn i Z))^2 :=by
+  rw [colour_orbit_square_decomposition H hH M Z]
+  have hs : (0:ℝ)≤∑i : Fin 3,(H (M+piHalfTurn i Z) (M+piHalfTurn i Z)-H M M)^2:=
+    sum_nonneg (fun _ _=>sq_nonneg _)
+  nlinarith only [hs,sq_nonneg (H (M+Z) (M+Z)-H M M)]
+
+omit [DecidableEq ι] in
+lemma integral_law_halfTurn (K f : (ι→Vector)→ℝ)
+    (hK : ∀ (k : Fin 3) B,K (piHalfTurn k B)=K B) (k : Fin 3) :
+    (∫B,f (piHalfTurn k B) ∂law K)=∫B,f B ∂law K :=by
+  rw [integral_law,integral_law]
+  congr 1
+  have hD : (piHalfTurn (ι:=ι) k) ⁻¹' SU2WilsonCoordinates.logDomain ι=SU2WilsonCoordinates.logDomain ι :=by
+    ext B
+    simp only [Set.mem_preimage,SU2WilsonCoordinates.logDomain,Set.mem_pi,Set.mem_univ,true_implies,
+      Metric.mem_ball,dist_zero_right,piHalfTurn_apply,LinearIsometryEquiv.norm_map]
+  have hm := (measurePreserving_piHalfTurn (ι:=ι) k).restrict_preimage_emb
+    (piHalfTurn k).toHomeomorph.measurableEmbedding (SU2WilsonCoordinates.logDomain ι)
+  rw [hD] at hm
+  have he:=hm.integral_comp (piHalfTurn k).toHomeomorph.measurableEmbedding
+    (fun B=>coordinateWeight K B*f B)
+  simpa only [coordinateWeight,hK,SU2WilsonCoordinates.productJacobian,
+    SU2WilsonCoordinates.haarJacobian,piHalfTurn_apply,LinearIsometryEquiv.norm_map] using he
+
+omit [DecidableEq ι] in
+lemma integral_bilinear_translate (K : (ι→Vector)→ℝ) (hK : Continuous K)
+    (hinv : ∀ (k : Fin 3) B,K (piHalfTurn k B)=K B)
+    (H : (ι→Vector)→L[ℝ] (ι→Vector)→L[ℝ] ℝ)
+    (hH : ∀ (k : Fin 3) (b c : ι→ℝ), H (axisField k b) (axisField k c)=0)
+    (M : ι→Vector) : (∫B,H (M+B) (M+B) ∂law K)=H M M :=by
+  let _:=law_probability K hK
+  let f : (ι→Vector)→ℝ:=fun B=>H (M+B) (M+B)
+  have hf : Continuous f:=by fun_prop
+  have hi : Integrable f (law K):=(law_memLp K f hf 1).integrable (by norm_num)
+  have hit (k : Fin 3) : Integrable (fun B=>f (piHalfTurn k B)) (law K):=
+    (law_memLp K _ (hf.comp (piHalfTurn k).continuous) 1).integrable (by norm_num)
+  have he : (∫B,f B+(∑k : Fin 3,f (piHalfTurn k B)) ∂law K)=
+      ∫_B,4*H M M ∂law K :=by
+    apply integral_congr_ae
+    exact Filter.Eventually.of_forall (colour_orbit_bilinear H hH M)
+  rw [integral_add hi (integrable_finsetSum _ (fun k _=>hit k)),integral_finsetSum _ (fun k _=>hit k)] at he
+  simp_rw [integral_law_halfTurn K f hinv] at he
+  simp only [sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul,integral_const,probReal_univ,
+    one_smul] at he
+  change (∫B,f B ∂law K)=H M M
+  norm_num at he
+  linarith only [he]
+
+theorem current_score_quadratic_mean (n j : ℕ) (β α : ℝ)
+    (S : Finset (SU2WilsonAveragedRootedHistory.NoiseIndex n j))
+    (A : S→Vector) (m M : Complement n j S→Vector) :
+    (∫B,fderiv ℝ (fderiv ℝ (compensatedScore n j β α S A m)) 0 (M+B) (M+B)
+      ∂SU2WilsonAveragedRelativeEntropy.freeMarginalFiberLaw n j β α 1 (fun _=>1) S 0)=
+      fderiv ℝ (fderiv ℝ (compensatedScore n j β α S A m)) 0 M M :=by
+  rw [←law_fiberRawCost]
+  exact integral_bilinear_translate _ (contDiff_fiberRawCost n j β α S).continuous
+    (fiberRawCost_halfTurn n j β α S) _
+    (compensatedScore_sameColour_hessian_zero n j β α S A m) M
+
+end ColourProjection
+
 end Mettapedia.QuantumTheory.YangMills.WilsonHaarTraceMoments
