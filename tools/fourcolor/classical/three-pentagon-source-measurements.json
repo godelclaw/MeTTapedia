@@ -157,5 +157,14 @@
     "discharging_rules": 32,
     "additional_removals": 0
   },
-  "proof_reuse": "The three-pentagon region interface now uses the stronger shared six/seven-frontier peeling law; its original statement is preserved."
+  "proof_reuse": "The three-pentagon region interface now uses the stronger shared six/seven-frontier peeling law; its original statement is preserved.",
+  "latest_compatibility_check": {
+    "audit": "FourColor.SourceThreePentagonAudit",
+    "roots": 16,
+    "reachable_declarations": 26125,
+    "fresh_frontend_seconds": 14.088,
+    "exit_code": 0,
+    "source_and_object_hashes_verified": true,
+    "fresh_warnings": 0
+  }
 }

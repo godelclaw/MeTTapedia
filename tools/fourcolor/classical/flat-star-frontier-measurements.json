@@ -1,5 +1,5 @@
 {
-  "status": "Lean_proved_shared_frontier_peeling_with_complete_source_consumers_and_actual_eight_frontier_or_bridge_supply",
+  "status": "Lean_proved_shared_frontier_peeling_and_bridge_closure_with_actual_eight_frontier_residual",
   "shared_region_laws": [
     {
       "theorem": "FourColor.SourceFlatStarRegion.at_nine",
@@ -51,7 +51,11 @@
     ],
     "bridge_theorem": "FourColor.SourceRegionBridge.of_uncovered",
     "bridge_mechanism": "The pure facial cycles are a full basis of the induced cycle space; an uncovered edge has zero coordinate in every cycle and is therefore a bridge.",
-    "colouring_or_strict_progress_from_either_alternative": "open"
+    "colouring_or_strict_progress_from_either_alternative": "Bridge alternative closed; eight-frontier alternative open.",
+    "closed_bridge_consumer": "FourColor.SourceRetainedWheelFrontierColouring.four_pentagon_frontier",
+    "bridge_colouring_theorem": "FourColor.SourceFlatStarBridgeColouring.colourable",
+    "bridge_alternative_closed": true,
+    "remaining_alternative": "An actual eight-edge dual frontier, with every induced internal edge incident to a pure source triangle."
   },
   "general_residual": {
     "theorem": "FourColor.SourceRetainedWheelFrontierColouring.remaining_cases",
@@ -184,7 +188,7 @@
     "lane_includes_cached_jobs": true
   },
   "remaining": [
-    "Close the eight-frontier and bridge source alternatives with colourings or admitted strict reductions.",
+    "Close the actual eight-frontier source alternative with a colouring or admitted strict reduction.",
     "Close the five-pentagon source alternatives.",
     "Discharge both recursive interfaces and preserve the actual source admission.",
     "Prove independent original sources with at most seventy-two vertices.",
@@ -196,5 +200,75 @@
     "original_certificates": 473,
     "discharging_rules": 32,
     "additional_removals": 0
+  },
+  "bridge_closure_receipt": "tools/fourcolor/classical/source-flat-star-bridge-measurements.json",
+  "latest_compatibility_check": {
+    "fresh_modules": 7,
+    "fresh_frontend_seconds": 68.569,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.BridgeVertexSplit",
+        "source_sha256": "41331bae31866161473dd3bc61d090d50057d40b2b0f39e31ce1188513d97e93",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.156,
+        "olean_bytes": 373376,
+        "olean_sha256": "6457384723bb133388978000cf795f08246e905aedfae200e661fe4fff98868d"
+      },
+      {
+        "module": "MettapediaFourColor.SourceBridgePartition",
+        "source_sha256": "08bd3cb4f8f86be89498c46cfc7669bdf5a09bc37e8e3580f4e75d46928fec7c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.263,
+        "olean_bytes": 585464,
+        "olean_sha256": "3081593b171eef8eec85468494fe908699e2f53b8b97602ebc349a42e8556d25"
+      },
+      {
+        "module": "MettapediaFourColor.SourceFlatStarBridgeColouring",
+        "source_sha256": "74554dc79cf2c6dfd38ba7ac1dc0a15bdcd255e129abb9239066b0e612a41ff2",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.53,
+        "olean_bytes": 455472,
+        "olean_sha256": "ecbaed38b09f0387a510cbd99c3d5e32fa8e39830a0a30d5dcc23e3b917880f5"
+      },
+      {
+        "module": "MettapediaFourColor.SourceRetainedWheelFrontierColouring",
+        "source_sha256": "7416dbc15443d47de7403a9a7f878d943354a2b00049bf65c1b16965a724cb22",
+        "exit_code": 0,
+        "frontend_wall_seconds": 8.665,
+        "olean_bytes": 1612032,
+        "olean_sha256": "510e978165202d394f25963d1a96143d133ad87f110ac7649e474973b5d41e74"
+      },
+      {
+        "module": "MettapediaFourColor.SourceThreePentagonAudit",
+        "source_sha256": "491cf89a3a7d9716e3ea6fad5a8caaf8e3f8860bda7028d5ee14e0f52eceadfa",
+        "exit_code": 0,
+        "frontend_wall_seconds": 14.088,
+        "olean_bytes": 3208,
+        "olean_sha256": "6ba4bcdb3a063c3545953d0c82172b41ba53dea050787ae57d9e7c6faf87444c"
+      },
+      {
+        "module": "MettapediaFourColor.SourceFlatStarFrontierAudit",
+        "source_sha256": "24bd46fa532a91041bcac86aaa43741d0b8a15e3ad5e4e48e339a1027801e504",
+        "exit_code": 0,
+        "frontend_wall_seconds": 23.943,
+        "olean_bytes": 3200,
+        "olean_sha256": "44a3b3398cd779b659400321b938bf69bdb5e19a8a589647f7227c3b33bccd45"
+      },
+      {
+        "module": "MettapediaFourColor.SourceFlatStarBridgeAudit",
+        "source_sha256": "9de586dae317db8e58832cfd9705e9d42a9af343f4c4ace8fbdb453d0016f6f2",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.924,
+        "olean_bytes": 3208,
+        "olean_sha256": "43a6a5728fcd86d4cad391c05a790ddd0f305152617246000bd8aff5b9845247"
+      }
+    ],
+    "lane_jobs": 11747,
+    "lane_exit": 0,
+    "lane_includes_cached_jobs": true
   }
 }

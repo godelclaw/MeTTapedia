@@ -1,6 +1,7 @@
 import MettapediaFourColor.SourceRetainedWheelThreePentagons
 import MettapediaFourColor.SourceFlatStarRegion
 import MettapediaFourColor.SourceRegionEightBoundary
+import MettapediaFourColor.SourceFlatStarBridgeColouring
 
 /-!
 # Exact frontier surplus supplies complete retained-wheel source colourings
@@ -191,6 +192,34 @@ theorem four_pentagon_geometry (five : m = 5) (few : p ≤ 4) : G.Colorable 4 �
   · exact Or.inl solved
   exact Or.inr (SourceRegionEightBoundary.covered_or_bridge rotation sphere originalDegrees I
     connected frame.outside (by source_counts) frame.opposite exactCase.2.2)
+
+include sphere originalDegrees geometry remaining readback onto observed single fibres large
+  remote odd marked in
+theorem four_pentagon_frontier (five : m = 5) (few : p ≤ 4) : G.Colorable 4 ∨
+    (GoertzelV24CubicSmallBoundaryCycle.crossingEdgeFinset
+      (NativeTriangularDual.graph rotation sphere)
+      (fun f => f ∈ SourceRegionEuler.faces rotation I)).card = 8 ∧
+    (GoertzelV24RotationVertexCutProfile.vertexSetRegionEdges
+      (NativeTriangularDual.native rotation sphere)
+      (SourceRegionEuler.faces rotation I)).card = eI := by
+  rcases four_pentagons_remaining rotation sphere originalDegrees R core geometry remaining q A
+      readback onto observed single fibres large remote odd domain d six profile marked five few
+      with solved | exactCase
+  · exact Or.inl solved
+  have frame := SourceRetainedWheelInteriorFrame.supplied rotation R core q sphere originalDegrees
+    geometry remaining A readback onto observed single fibres large remote odd domain d six
+    profile marked
+  have many : 10 ≤ nI := by have bound := frame.lower; source_counts
+  rcases SourceRegionComponentSlack.colourable_or_connected G I (P).hub frame.hub rotation sphere
+      originalDegrees frame.outside frame.opposite (by source_counts) frame.component with
+      solved | connected
+  · exact Or.inl solved
+  rcases SourceRegionEightBoundary.covered_or_bridge rotation sphere originalDegrees I connected
+      frame.outside (by source_counts) frame.opposite exactCase.2.2 with covered | ⟨edge,bridge⟩
+  · exact Or.inr covered
+  · exact Or.inl (SourceFlatStarBridgeColouring.colourable rotation sphere originalDegrees I many
+      frame.opposite exactCase.2.2 (by source_counts) (P).hub frame.six frame.star_six connected
+      frame.outside frame.hub frame.star_inside edge bridge)
 
 end
 end FourColor.SourceRetainedWheelFrontierColouring
