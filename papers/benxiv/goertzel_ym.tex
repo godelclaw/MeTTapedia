@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{21 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fcb2f9f5a2b3b63798fcd490115d42ae7f1e018f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fcb2f9f5a2b3b63798fcd490115d42ae7f1e018f/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fcb2f9f5a2b3b63798fcd490115d42ae7f1e018f/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/548ad41aa81a285f28446fe6ea59786781a4343d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/548ad41aa81a285f28446fe6ea59786781a4343d/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/548ad41aa81a285f28446fe6ea59786781a4343d/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -2582,6 +2582,62 @@ Thus the inverse-coupling mean estimate above cannot justify separating
 this exponential from its constraint and retained interaction. This does
 not exclude smaller exponential strengths or refute the complete coupled
 kernel, and it does not settle the collar/reference comparison.
+
+\paragraph{Regular kernel-row normalization under the actual law.}
+A regular part of the unit-strength exponential can be estimated without
+conditioning the full lattice to be good. Use the frozen cutoff polynomial,
+with its constant extensions, and put
+\[
+ \begin{aligned}
+ \chi_\ell(U)&=\prod_{\pi\in N_\ell}
+ P\!\left(\frac{8V_\pi(U)-\theta^2}{3\theta^2}\right),
+ &\theta&=\frac p{\sqrt\beta},\\
+ R^{\rm reg}_L(U)&=\sum_{\ell\in L}\chi_\ell(U)R_u(M_\ell(U)).
+ \end{aligned}
+\]
+Here $N_\ell$ is the actual path-curvature neighborhood and
+$V_\pi=1-\operatorname{Re}(U_\pi)$.
+The cutoff equals one at plaquette chords at most $\theta/2$ and
+vanishes at a witness of size at least $\theta$. The regular insertion
+is gauge invariant; for $u>848$, it retains a strictly negative
+remainder on an actual side-six torus field at every $\theta>0$.
+For $\beta\geq1$, $s\geq4\beta$, $0\leq u\leq8\beta$, $p>0$,
+$\beta\geq3\cdot2^{39}p^4$ and $|t|\leq1$, set
+\[
+ C_{\exp}=2^{20}e\,C_R,\qquad C_{\rm reg}=C_{\exp}+C_R,
+ \qquad Z_{\rm reg}(t)=\mathbb E_{\mu_{1,\beta,s}}e^{tR^{\rm reg}_L}.
+\]
+\ymlean{WilsonGeneratedRegularNormalization} proves
+\begin{equation}\label{eq:generated-regular-normalization}
+ \begin{aligned}
+ |\log Z_{\rm reg}(t)|&\leq\frac{C_{\rm reg}}\beta|L|,\\
+ \mathbb E_{\mu_{1,\beta,s}}
+ e^{\sigma_E\beta\mathcal E^{\mathbb Z}_{j,T}+tR^{\rm reg}_L}
+ &\leq e^{H|T|+C_{\exp}|L|/\beta}.
+ \end{aligned}
+\end{equation}
+The complete integer-winding source is retained. Finite neighborhood
+incidence and a shifted selected-set expansion prove this estimate without
+independence; the entropy price is polynomial in $H$.
+The explicitly normalized law
+$d\mu_{\rm reg}=Z_{\rm reg}(t)^{-1}e^{tR^{\rm reg}_L}d\mu_1$
+satisfies the source bound $H|T|+C_{\rm reg}|L|/\beta$.
+For the existing logarithmic collar of a seed \emph{row} set, its cost is
+at most $C_{\rm reg}\mathtt{bufferVolumeCoefficient}
+(1+\log\beta)^4/\beta$ per seed row. At the frozen schedule
+$p=p_0(1+\log\beta)^2$, any fixed positive fraction of $p^2$ absorbs
+this cost above a threshold chosen before volume and row sets.
+
+The complementary factor remains exact:
+$\sum_L R_u=R_L^{\rm reg}+\sum_L(1-\chi_\ell)R_u$.
+On the preceding six-link witness, the isolated complement still has
+expectation at least $e^{2\beta-6}$ for every sufficiently large $\beta$
+and every $p>0$ satisfying the displayed cutoff condition.
+It must therefore remain coupled to the kinetic cost.
+These are normalization bounds for a regular insertion into the full first
+generated prior. They do not compare the full current posterior with its
+completed-reference denominator, control differentiated bad interfaces,
+or prove the signed reserve or its iteration.
 
 \paragraph{Local completion of the actual kernel residual.}
 \ymlean{WilsonKernelCompletion} proves directly on the nonconvex regular
@@ -16285,6 +16341,16 @@ Its \path{source_neighborhood_power} proves
 \eqref{eq:generated-kernel-fourth}. These are fourth derivatives along
 linear quaternion centers, averaged under the actual first generated
 prior; they do not close the full current-law conditional fourth cumulant.
+\ymlean{WilsonGeneratedRegularNormalization} proves
+\path{source_regular_exponential}, \path{abs_log_regular_partition},
+\path{regular_source_normalized}, \path{logarithmic_collar_normalization}
+and \path{exists_frozen_collar_window} for
+\eqref{eq:generated-regular-normalization}. The frozen physical cutoff is
+gauge invariant; \path{regularRemainder_nonzero} gives an actual witness.
+\ymlean{WilsonKernelRemainderSeparation}'s
+\path{complement_exponential_growth} retains the uncut complementary
+interaction and quantifies its isolated growth after this split.
+The generated prior and both regular-insertion normalizers remain exact.
 
 \ymlean{WilsonKernelRemainderSeparation} proves
 \path{mean_spike_transverse}, \path{testAction_witness},
@@ -16760,7 +16826,7 @@ trace-order and quotient certificates.
 
 The targeted leaves, Yang--Mills aggregate and
 \path{ProofStateRegression} build successfully. The exhaustive audit
-inspected $29\,331$ originating declarations in 372 modules,
+inspected $29\,434$ originating declarations in 373 modules,
 including absolute periodic Fourier inversion and exact finite-grid aliasing,
 the ordered integer-path kinetic completion, its signed winding Gram correction,
 uniform responses of every finite order, all-flat vanishing first jet and

@@ -4857,6 +4857,32 @@ prior-score correlations, the collar/reference quotient and iteration
 remain open. Curvature moments of every order do not prove all-order
 response control.
 
+[WilsonGeneratedRegularNormalization.lean](WilsonGeneratedRegularNormalization.lean)
+bounds regular insertions under that same full first generated law. Its
+physical cutoff is the frozen polynomial at
+`(8*plaquettePotential-theta^2)/(3*theta^2)`, multiplied over each actual
+path neighborhood. At `theta=p/sqrt(beta)`, `beta>=3*2^39*p^4`,
+`beta>=1`, `s>=4*beta` and `0<=u<=8*beta`, the signed insertion
+`t*sum_(l in L) chi_l*R_u(mean_l)`, `abs(t)<=1`, has absolute log normalizer
+at most `Creg*card(L)/beta`. Here `Cexp=2^20*exp(1)*remainderPrice` and
+`Creg=Cexp+remainderPrice`, before volume, cutoff, rows, source anchors and
+reference index. The complete integer-winding source is retained:
+`E exp(sourceRate*beta*integerEnergy j T+t*Rreg)` is at most
+`exp(H*card(T)+Cexp*card(L)/beta)`. After exact normalization the source
+price is `H*card(T)+Creg*card(L)/beta`.
+The existing logarithmic row collar has price
+`Creg*bufferVolumeCoefficient*(1+log(beta))^4/beta` per seed row. A fixed
+fraction of the frozen `p^2` budget absorbs it eventually, uniformly in
+volume. The construction is gauge invariant; for `u>848` it retains a
+strictly negative remainder on an actual side-six field at every `theta>0`.
+The complementary interaction remains in an exact density factorization;
+its isolated exponential still grows at least `exp(2*beta-6)` on the existing
+six-link witness. These are regular-insertion bounds, with a changed law
+explicitly normalized from the first generated prior. They do not pay the
+full current/reference quotient, conditional score corrections, differentiated
+bad interfaces or arbitrary-history iteration. The kernel-row geometry is
+not silently identified with a physical bad-cell activity.
+
 [WilsonKernelRemainderSeparation.lean](WilsonKernelRemainderSeparation.lean)
 shows why this mean estimate cannot become a uniform bound for the isolated
 unit-strength exponential. On the actual side-twelve to side-six first Wilson
