@@ -1,0 +1,101 @@
+{
+  "status": "Lean_proved_actual_fan_supply_and_failure_of_direct_eight_odd_admission",
+  "input": "A simple saturated native spherical residual with five isolated three-valent ears, twelve odd noncore vertices, off-core degrees three/five/six, remote degree at least five, and no shared connectors.",
+  "operation": "Simultaneously delete all five ears with the established actual ear-batch construction.",
+  "proved": {
+    "simple_spherical_output": true,
+    "retained_core_degree": 11,
+    "consecutive_distinct_five_valent_core_neighbours": 10,
+    "other_noncore_degrees": [
+      5,
+      6
+    ],
+    "odd_noncore_vertices": 17,
+    "no_marker_has_at_most_eight_odd_noncore_vertices": true,
+    "actual_darts_removed": 30,
+    "complete_colouring_reconstruction": "Every complete proper child colouring reconstructs a complete proper parent colouring while retaining all surviving vertex values.",
+    "cyclic_order": "Derived from the actual native vertex rotation and an endpoint-faithful simple realization; not from a degree multiset."
+  },
+  "theorems": [
+    "FourColor.NativeFiveEarFanGeometry.supplied",
+    "FourColor.NativeFiveEarFanLink.supplied",
+    "FourColor.NativeFiveEarFanGeometry.no_eight_odd_marker"
+  ],
+  "scope": {
+    "compatible_fan_repair": "open",
+    "whole_parent_colouring_supplied": false,
+    "universal_five_six_induction": "open",
+    "independent_original_small_bases": "open",
+    "higher_degree_coverage": "open",
+    "additional_classical_certificates_removed": 0
+  },
+  "audit": {
+    "roots": 10,
+    "reachable_declarations": 9025,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original classical certificates",
+      "classical discharging",
+      "minimal-counterexample arguments",
+      "external native and source recursive colouring interfaces",
+      "closed eight-odd colouring consumer",
+      "complete five-port source colouring consumer"
+    ],
+    "requires": [
+      "actual joint ear deletion",
+      "complete reconstruction",
+      "exact dart accounting",
+      "endpoint-faithful simple realization",
+      "actual cyclic-link coverage"
+    ]
+  },
+  "validation": {
+    "fresh_modules": 3,
+    "fresh_frontend_seconds": 16.099,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.NativeFiveEarFanGeometry",
+        "source_sha256": "ade360deb0f36a32797a2e60588d7de7b10568c74c74547fedec26b2a9b977ce",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.093,
+        "olean_bytes": 458624,
+        "olean_sha256": "beec77e0a6007a2151dd716797b2fe4a49a658a5de115d184fdb7c4f0c1e3aea"
+      },
+      {
+        "module": "MettapediaFourColor.NativeFiveEarFanLink",
+        "source_sha256": "5d230d482ea8a5bb47789a38635b3f675a61aa03057932b6064fcf34484edd3d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.738,
+        "olean_bytes": 249936,
+        "olean_sha256": "04555880b5f89d1d438a24d0de54b6c3017b3d6d94a83df66bd5c22ab412dc27"
+      },
+      {
+        "module": "MettapediaFourColor.NativeFiveEarFanAudit",
+        "source_sha256": "db67d6ba9de5c3cb909aaf2b1f3156a3bad4278c425ad833c9187756884abda6",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.268,
+        "olean_bytes": 3200,
+        "olean_sha256": "e16924f62f9c3ebb5474570f0d76d0a9966c831f36979861e375e37b2a808fb1"
+      }
+    ],
+    "lane_gate": {
+      "target": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "jobs": 11747,
+      "exit_code": 0,
+      "cached_jobs_included": true
+    }
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32
+  }
+}
