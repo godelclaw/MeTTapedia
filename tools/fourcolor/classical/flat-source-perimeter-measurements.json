@@ -1,0 +1,197 @@
+{
+  "status": "Lean_proved_source_supplied_flat_perimeter_and_actual_residual_exclusion",
+  "scope": "A connected degree-six original source region with connected complement develops into the integer triangular lattice without assumed coordinates or injectivity. If it contains the actual six-wheel hub, petals and hats, at least thirty original darts cross its boundary. For an actual marked original-wheel source normalization with simple saturated residual and at most twelve odd exterior vertices, this contradicts the native core-degree bound. Every remaining residual in this continuation domain has absorbed an original degree-five vertex.",
+  "theorems": {
+    "source_supplied_development": "FourColor.FlatSourceDevelopment.supplied",
+    "directional_boundary_supply": "FourColor.LatticeBoundarySupply.line_count",
+    "actual_original_boundary_injection": "FourColor.SourceDevelopmentBoundary.injective",
+    "actual_wheel_width": "FourColor.WheelSourceLatticeSupport.wide",
+    "original_boundary_at_least_thirty": "FourColor.WheelFlatSourcePerimeter.supplied",
+    "native_core_degree_at_least_eighteen": "FourColor.OriginalWheelFlatBoundary.core_lower",
+    "flat_saturated_exclusion": "FourColor.OriginalWheelFlatBoundary.no_residual",
+    "remaining_source_contains_pentagon": "FourColor.OriginalWheelFlatBoundary.residual_absorbs_pentagon"
+  },
+  "proof_chain": [
+    "Actual source stars, signed facial Stokes and connected-shore fillings supply a common six-direction phase.",
+    "The associated integer vector form has zero periods and integrates to vertex coordinates; overlaps are allowed.",
+    "The original six-wheel and its hats occupy five lines in every oriented lattice direction.",
+    "A maximal-height point supplies an exit on each occupied line; distinct exits inject into actual original boundary darts.",
+    "The original flat boundary has at least thirty darts. Exact simple source-quotient counting gives native core degree at least eighteen.",
+    "The remaining simple saturated frontier has core degree at most sixteen, so the flat source branch is impossible."
+  ],
+  "audit": {
+    "roots": 12,
+    "reachable_declarations": 22688,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "classical discharging",
+      "minimal-counterexample assumptions",
+      "native and source Smaller interfaces"
+    ],
+    "actual_source_geometry_lattice_boundary_and_continuation_dependencies_required": true
+  },
+  "validation": {
+    "fresh_modules": 15,
+    "frontend_wall_seconds": 57.865,
+    "warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.TriangularDirections",
+        "source_sha256": "d6c1d39a824a600cf52b50d2ec14f4bfff2df92e45514c97b914f95190e8812b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 1.814,
+        "olean_bytes": 51400,
+        "olean_sha256": "fe007a6c9cdb083ec18526dfaa4f196878a4eeb729927d23b8b6f129f61f8e78"
+      },
+      {
+        "module": "MettapediaFourColor.FlatSourceVectorForm",
+        "source_sha256": "b48d22af557e00c619648c35c51608e9996cfd333df22b1936c27661267101d3",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.854,
+        "olean_bytes": 285120,
+        "olean_sha256": "e0f42100d93292ea40ac5ff95f5bf74eb173c8af68928a2763ed96316da1ded7"
+      },
+      {
+        "module": "MettapediaFourColor.FlatSourceDevelopment",
+        "source_sha256": "597968636d5dbb10aefa6c012c317d543d55f9037430878f060e3d8c9f7cb975",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.542,
+        "olean_bytes": 57224,
+        "olean_sha256": "be9465476d8c09a5d5395f2bbea24fc2bb64a63aa5a59e66917cfe637e1aaaf6"
+      },
+      {
+        "module": "MettapediaFourColor.TriangularLatticeLines",
+        "source_sha256": "12bd5aea9edfb50cb65e4539ddbb2b9802d706149b3107c559c8a3d383862d2e",
+        "exit_code": 0,
+        "frontend_wall_seconds": 1.887,
+        "olean_bytes": 107736,
+        "olean_sha256": "2df890a722114cc032aef6bbb4d8f82e5ec2e9f055a3c76f427528f0ac493085"
+      },
+      {
+        "module": "MettapediaFourColor.LatticeBoundarySupply",
+        "source_sha256": "eeac7b3e0e6170edc0d389e0ab4efd410ec8ba5bd8a66d1b08f9904f1f1720c8",
+        "exit_code": 0,
+        "frontend_wall_seconds": 1.822,
+        "olean_bytes": 119696,
+        "olean_sha256": "67a047cf7948b2698dcb27ff592264a48ee9a52e739f79ecc8f5a06618370df3"
+      },
+      {
+        "module": "MettapediaFourColor.FlatSourcePorts",
+        "source_sha256": "e90da366c514205ad40defd2b911069aa413494957d21e366be11c7a156a6a82",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.845,
+        "olean_bytes": 188520,
+        "olean_sha256": "1bd6baf3e5dadf5ae825bdddb8250d81b1625be646d5a9cbd0c3e4d5c4642af1"
+      },
+      {
+        "module": "MettapediaFourColor.SourceDevelopmentBoundary",
+        "source_sha256": "7a565884ba341126861b4e7befcfbb5d22a80a4a66cf81882b4f08053c46ac38",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.684,
+        "olean_bytes": 124832,
+        "olean_sha256": "f014f3abaff7f8af2827f63bb4de292f7ba5ecedecaeaf1d8e50c414ff7383fe"
+      },
+      {
+        "module": "MettapediaFourColor.WheelLatticeWidth",
+        "source_sha256": "58e48ac0ad60bec0bd856c0399aaaf66772a78f73a8e2c153695ee61ccb56a84",
+        "exit_code": 0,
+        "frontend_wall_seconds": 1.942,
+        "olean_bytes": 144736,
+        "olean_sha256": "064f249664e0d3dc834663d70fff3a99651e3f49cde0f16ee5afa1d8de8cdadc"
+      },
+      {
+        "module": "MettapediaFourColor.FlatSourceStarDirections",
+        "source_sha256": "db0c0a44f94b7f3356127177ee37c647bd85d9b4a0a99f9c43b78d8388e223d6",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.754,
+        "olean_bytes": 169928,
+        "olean_sha256": "260f706a992b759f23caa43e397ab7cbe22fb7c0c2c9191d267f6df0c619c3ea"
+      },
+      {
+        "module": "MettapediaFourColor.FlatSourceStarCoordinates",
+        "source_sha256": "b40f244271c80a371bbb530601793b99d2645433e9b5fcc47ff71c947e637221",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.721,
+        "olean_bytes": 53344,
+        "olean_sha256": "48ac87f3044f1261f0f6e6e250ddeb455b383b424c2d1b2f11778e2d062549dd"
+      },
+      {
+        "module": "MettapediaFourColor.WheelSourceLatticeSupport",
+        "source_sha256": "8f56cde52c831b8a3850d6964b2cb574f8653e58c97f82869f610a24a583042c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.077,
+        "olean_bytes": 420680,
+        "olean_sha256": "153ff1c809ee537c34f88118424cf99bc7c8547958842c146fa46cf91701e75b"
+      },
+      {
+        "module": "MettapediaFourColor.WheelFlatSourcePerimeter",
+        "source_sha256": "e962d3b20af144d12d4e74c01ae907641297423f796bed9581727ef3b2850d87",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.554,
+        "olean_bytes": 54288,
+        "olean_sha256": "d9eaef60075c09cca1e5927e3982b50fc269f7ea04908ec37971f61be73e33ce"
+      },
+      {
+        "module": "MettapediaFourColor.FlatSourceBoundaryBudget",
+        "source_sha256": "9b88f058d1b0a30c3c45a478180207317c9fb089917c67dbd9d0f6cf4f35a174",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.378,
+        "olean_bytes": 149416,
+        "olean_sha256": "281a968676b68e86f23b128565d17d778e38ea0ea00771fb265f3fd1c5dce8f4"
+      },
+      {
+        "module": "MettapediaFourColor.OriginalWheelFlatBoundary",
+        "source_sha256": "c3eb921660a813605cd7e4f317afd61126936bac0ffc0883ea69a573a4686336",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.926,
+        "olean_bytes": 695616,
+        "olean_sha256": "6cc37be12227824e0392b7d87543f6ca5fe2ba24567ee6dacddf4c990b6a02c4"
+      },
+      {
+        "module": "MettapediaFourColor.FlatSourcePerimeterAudit",
+        "source_sha256": "ef255148350eacf0793336d5986edc8279c55729ef2690788067161d3ae56acc",
+        "exit_code": 0,
+        "frontend_wall_seconds": 10.065,
+        "olean_bytes": 3216,
+        "olean_sha256": "5136d31c657cd6722b6257652dc30fb3bd727a1c7e4baf7e980962c5d0c771d5"
+      }
+    ],
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "jobs": 11747,
+      "exit_code": 0,
+      "includes_cached_jobs": true,
+      "existing_cached_warnings_present": true
+    }
+  },
+  "quantitative_bounds": {
+    "occupied_lines_per_direction": 5,
+    "original_crossing_darts_minimum": 30,
+    "flat_native_core_degree_minimum": 18,
+    "simple_saturated_native_core_degree_maximum": 16
+  },
+  "remaining": [
+    "Mixed-curvature source continuation after an original degree-five vertex is absorbed.",
+    "Source admission and compatible reconstruction on every actual recursive child.",
+    "Discharge of native Smaller and source SourceSmaller interfaces.",
+    "Independent original sources with at most seventy-two vertices.",
+    "Universal higher-degree coverage."
+  ],
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "coordinate_injectivity_assumed": false,
+  "new_colouring_tables": false,
+  "full_five_six_theorem": false,
+  "full_goertzel_theorem": false
+}
