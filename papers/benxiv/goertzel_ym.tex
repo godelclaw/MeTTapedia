@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{21 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7f7d281aa894e2288845f9c688f945dc8e93adb6/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7f7d281aa894e2288845f9c688f945dc8e93adb6/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7f7d281aa894e2288845f9c688f945dc8e93adb6/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fcb2f9f5a2b3b63798fcd490115d42ae7f1e018f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fcb2f9f5a2b3b63798fcd490115d42ae7f1e018f/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fcb2f9f5a2b3b63798fcd490115d42ae7f1e018f/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -2511,6 +2511,53 @@ response bound, a collar/completed-reference partition comparison, or
 an estimate on the posterior score variance. Here $\beta$ is the
 original coupling, not an inductively evolved running coupling.
 The unconditioned signed reserve and its nonlinear iteration remain open.
+
+\paragraph{Fourth center response under the actual first generated law.}
+The same local source slack now pays every curvature power:
+\begin{equation}\label{eq:generated-curvature-power}
+ \mathbb E_{\mu_{1,\beta,s}}\!\left[
+ e^{\sigma_E\beta E_j(T;U)}A_\ell(U)^k\right]
+ \leq \frac{(512H)^k+2^k k!}{(r\beta)^k}\,e^{H|T|},
+ \qquad k\in\mathbb N,\quad\beta>0,\quad s\geq4\beta,
+\end{equation}
+where $A_\ell$ is the physical curvature action on the at most 256
+plaquettes controlling the sixteen paths at $\ell$.
+This is a moment estimate, not an all-order response estimate.
+
+For the actual normalized kernel, put
+$W_u(q;v)=-\log\rho_u(q,v)+\log\rho_u(1,1)$ and
+$P_d(v)=\langle v,d\rangle_{\mathbb R}$.
+\ymlean{WilsonGeneratedKernelFourth} identifies
+\[
+ D^4W_u(q;v)[d,d,d,d]
+   =u^4\operatorname{Cum}_{4,\rho_u(q,\cdot)}(P_d,P_d,P_d,P_d).
+\]
+All three covariance pairings are included. Write $K_4$ for
+\path{kernelFourthBudget} and set, before volume and all insertion data,
+\[
+ M_4=\frac{(512H)^4+384}{r^4},\qquad
+ C_4=9K_4+14\cdot512^4\cdot8^4 M_4.
+\]
+For $\beta\geq1$, $0\leq u\leq8\beta$, and any continuous direction
+field $D_\ell(U)$ with $\|D_\ell(U)\|^4\leq b_\ell$, the source-marked
+expectation of the absolute fourth center derivative is bounded by
+$C_4\beta b_\ell e^{H|T|}$. The complete finite product has the sum
+$\sum_\ell b_\ell$, with no additional volume multiplier, uniformly in
+its retained output values. At the frozen width $u=4\beta$ this gives
+\begin{equation}\label{eq:generated-kernel-fourth}
+ \mathbb E_{\mu_{1,\beta,s}}\!\left[
+ e^{\sigma_E\beta E_j(T;U)}
+ \left|\operatorname{Cum}_{4,\rho_{4\beta}(M_\ell(U),\cdot)}
+                 (P_D,P_D,P_D,P_D)\right|\right]
+ \leq \frac{C_4b_\ell}{256\beta^3}\,e^{H|T|}.
+\end{equation}
+Zero path means are paid by \eqref{eq:generated-curvature-power}; the
+prior remains the full generated Wilson law. This is an averaged
+\emph{conditional} kernel cumulant. Even for a conditionally centered mark,
+the joint fourth cumulant also contains three times the variance of its
+conditional variance. That term, nonlinear path-derivative contacts,
+prior-score correlations and the collar/reference quotient remain open.
+The reference index $j$ still does not count nonlinear integration depth.
 
 \paragraph{Why the remainder must stay coupled.}
 \ymlean{WilsonKernelRemainderSeparation} proves a complementary obstruction
@@ -16230,6 +16277,15 @@ first Wilson marginal and its next joint law, retaining short-reference
 source marks and the complete smooth kernel residual. The price is
 quadratic in the source entropy. Fixed-retained collar normalization,
 ordered responses and later generated laws are outside these statements.
+Its \path{source_neighborhood_power} proves
+\eqref{eq:generated-curvature-power} for every natural order.
+\ymlean{WilsonGeneratedKernelFourth} proves \path{cost_fourth_cumulant},
+\path{source_rowFourth}, \path{source_sum_cost_fourth} and
+\path{source_kernel_fourth} for the complete normalized kernel cost and
+\eqref{eq:generated-kernel-fourth}. These are fourth derivatives along
+linear quaternion centers, averaged under the actual first generated
+prior; they do not close the full current-law conditional fourth cumulant.
+
 \ymlean{WilsonKernelRemainderSeparation} proves
 \path{mean_spike_transverse}, \path{testAction_witness},
 \path{exists_threshold_exponential_growth} and
@@ -16704,7 +16760,7 @@ trace-order and quotient certificates.
 
 The targeted leaves, Yang--Mills aggregate and
 \path{ProofStateRegression} build successfully. The exhaustive audit
-inspected $29\,282$ originating declarations in 371 modules,
+inspected $29\,331$ originating declarations in 372 modules,
 including absolute periodic Fourier inversion and exact finite-grid aliasing,
 the ordered integer-path kinetic completion, its signed winding Gram correction,
 uniform responses of every finite order, all-flat vanishing first jet and

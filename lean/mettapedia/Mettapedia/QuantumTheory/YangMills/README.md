@@ -4834,6 +4834,29 @@ the actual next joint law, averaging retained fields. This pays one explicit
 kernel interaction value. Uniform fixed-background collar/reference ratios,
 ordered derivatives, the score variance and later generated laws remain open.
 
+`WilsonGeneratedNormalizerMoments.source_neighborhood_power` proves every
+source-marked local curvature moment with price
+`((512*H)^k+2^k*k!)/(r*beta)^k`. The existing square-moment API is its
+specialization, with unchanged constants.
+
+[WilsonGeneratedKernelFourth.lean](WilsonGeneratedKernelFourth.lean)
+identifies the fourth linear-center derivative of the actual normalized
+kernel cost with its fourth cumulant, retaining all three pairings. Set
+`M4=((512*H)^4+384)/r^4` and
+`C4=9*kernelFourthBudget+14*512^4*8^4*M4`, before volume, source anchors,
+reference index, direction fields and retained outputs. For `beta>=1`,
+first width `s>=4*beta` and next width `0<=u<=8*beta`,
+`source_rowFourth` bounds the source-marked absolute response by
+`C4*beta*b*exp(H*card(T))` when `norm(D)^4<=b`. The finite-product response
+has the linear sum of row budgets. At frozen width `u=4*beta`,
+`source_kernel_fourth` gives conditional fourth cumulant price
+`C4*b*exp(H*card(T))/(256*beta^3)`. The full first generated prior and
+zero-mean region are included. The joint fourth cumulant still contains
+variance-of-conditional-variance corrections; nonlinear path contacts,
+prior-score correlations, the collar/reference quotient and iteration
+remain open. Curvature moments of every order do not prove all-order
+response control.
+
 [WilsonKernelRemainderSeparation.lean](WilsonKernelRemainderSeparation.lean)
 shows why this mean estimate cannot become a uniform bound for the isolated
 unit-strength exponential. On the actual side-twelve to side-six first Wilson
