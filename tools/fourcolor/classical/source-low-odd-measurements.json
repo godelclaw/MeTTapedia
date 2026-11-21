@@ -1,0 +1,139 @@
+{
+  "status": "Lean_proved_original_source_single_ear_closure_with_actual_cap_transport",
+  "scope": "The original source is a finite simple spherical five/six triangulation. Its exact native quotient has one connected nonsingleton core fibre and injective original exterior labels. Every native odd exterior vertex is either an original pentagon or has degree at most three. At twelve-odd saturation, a simple native degree-eight core with exactly one three-valent exterior vertex supplies a complete original-source colouring, with no recursive colouring premise. The actual parallel-cap consumer derives its output ancestry, exact source image, connected fibres, exterior uniqueness and label readback from the input operation. This is a source branch, not universal five/six colouring.",
+  "mathematical_changes": [
+    "Weaken exact original parity to allow newly odd vertices only at degree at most three.",
+    "Supply this invariant from the original normalized wheel and preserve it under actual legal core folds, two-star deletion and parallel caps.",
+    "Prove exact agreement between the original labels and each operation's source quotient.",
+    "Prove absorbed_original_pentagons + native_odd_exterior <= 12 + low_odd_exterior.",
+    "At saturation with one ear, at most one original pentagon is absorbed; the degree-eight original region needs at least four unless the original source is already coloured.",
+    "Derive the required original exterior shore size from actual native simplicity and core degree.",
+    "Independently supply a consecutive four-five degree pattern around a source-induced seven-core when needed; full fan recognition and fan quotient admission are separate."
+  ],
+  "theorems": {
+    "initial_ancestry": "FourColor.OriginalLowOddAncestry.of_exact",
+    "core_fold": "FourColor.OriginalLowOddAncestry.Data.fourStep",
+    "two_star_cleanup": "FourColor.OriginalLowOddAncestry.Data.twoStep",
+    "parallel_cap": "FourColor.OriginalLowOddAncestry.Data.capStep",
+    "initial_actual_source_readback": "FourColor.OriginalWheelLowOddSource.readback",
+    "actual_cap_readback": "FourColor.OriginalLowOddTransport.cap",
+    "original_resource": "FourColor.SourceLowOddColouring.count",
+    "supplied_shore_size": "FourColor.SourceLowOddColouring.outside_card",
+    "closed_single_ear_source": "FourColor.SourceLowOddColouring.supplied_single_ear",
+    "actual_cap_consumer": "FourColor.SourceLowOddCapConsumer.colourable",
+    "source_ear_absorption": "FourColor.SourceEarAbsorption.original_fibres",
+    "seven_core_degree_pattern": "FourColor.SourceSevenBoundaryFan.supplied"
+  },
+  "trust_and_scope": {
+    "complete_original_colouring_output": true,
+    "recursive_colouring_input_in_single_ear_source_theorem": false,
+    "actual_cap_output_ancestry_assumed": false,
+    "independently_stated_input_source_geometry_and_ancestry_required": true,
+    "all_previous_native_histories_proved_to_preserve_the_new_invariant": false,
+    "arbitrary_three_star_deletion_proved_to_preserve_the_invariant": false,
+    "new_colouring_tables": false,
+    "new_graph_census": false,
+    "full_fan_hat_geometry_or_smaller_admission_proved_by_degree_pattern": false
+  },
+  "audit": {
+    "roots": 18,
+    "reachable_declarations": 26740,
+    "standard_axioms_only": true,
+    "excludes_completed_four_colour_theorem": true,
+    "excludes_original_configuration_certificates": true,
+    "excludes_classical_discharging": true,
+    "excludes_minimal_counterexample_assumptions": true,
+    "excludes_native_and_original_source_recursive_colouring_inputs": true,
+    "requires_actual_cap_ancestry_source_readback_connected_fibres_graph_image_and_original_region_colouring": true
+  },
+  "validation": {
+    "fresh_modules": 7,
+    "frontend_wall_seconds": 43.932,
+    "warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.SourceEarAbsorption",
+        "source_sha256": "ad34000725c4818d28d0fac6f82d617aecb1efd1ec4145afabb2e0d6a61dcdd8",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.754,
+        "olean_bytes": 259104,
+        "olean_sha256": "60f4afd87a5acf6cd01411a0dbac146a73d2f391ce897de9a2e71aa96b6d07fe"
+      },
+      {
+        "module": "MettapediaFourColor.SourceSevenBoundaryFan",
+        "source_sha256": "cc113fd774bfe5eb51cf7c89fbda5c2ebca645dea7ffc0e9eb3f3c5bc7e2364d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.442,
+        "olean_bytes": 210672,
+        "olean_sha256": "3ee51a2838dad93e626cc6eadeebe796b5cf88c7657144ff6cb12b3fddc9118c"
+      },
+      {
+        "module": "MettapediaFourColor.OriginalLowOddAncestry",
+        "source_sha256": "027074debaa59ce019c2e02188d4168aa1311ad2fb7fe3e29bc8b952e500d946",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.826,
+        "olean_bytes": 1281568,
+        "olean_sha256": "7b3341ac2af3c78e791a44d0737127e05e8b487affd1c368d0ef503acce7868f"
+      },
+      {
+        "module": "MettapediaFourColor.OriginalLowOddTransport",
+        "source_sha256": "d146c29d9a18ffcc128996327e83e3c493606c0ab66df6095ce8bf80dcb68663",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.805,
+        "olean_bytes": 1215936,
+        "olean_sha256": "c067f82c2def4c05072cb2c60fc452eb33bab9b395b57a3aac253a8eaca031ad"
+      },
+      {
+        "module": "MettapediaFourColor.SourceLowOddColouring",
+        "source_sha256": "3b9e8f5a86637bb32344e775748ed2345ff06ade1b5e64a68175b6a50735e723",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.519,
+        "olean_bytes": 265680,
+        "olean_sha256": "b11316dbd0c519d9bf70d92930035f3db6e3bf664b8c7f9b491f3d599e99c768"
+      },
+      {
+        "module": "MettapediaFourColor.SourceLowOddCapConsumer",
+        "source_sha256": "8aeecbc6e6913d27d100045caf1d1fc8326de70493a819b52cb801e4701d2c6e",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.559,
+        "olean_bytes": 531024,
+        "olean_sha256": "747a05fa4bde62f0d758c74eef897b90194ba5ef0f4f297b4beb1dfc2a0a5d86"
+      },
+      {
+        "module": "MettapediaFourColor.SourceLowOddAudit",
+        "source_sha256": "b126ea79141171f0ad4edb15ce717cb071580b7d70bc6f126262b9bed451a9b6",
+        "exit_code": 0,
+        "frontend_wall_seconds": 11.027,
+        "olean_bytes": 3304,
+        "olean_sha256": "33065ea5cb6e6ecf80870e20afb88438a9f4edf32256d2bb626e315995a2b774"
+      }
+    ],
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "jobs": 11747,
+      "exit_code": 0,
+      "includes_cached_jobs": true,
+      "existing_cached_warnings_present": true
+    }
+  },
+  "remaining": [
+    "Carry the independently supplied source invariant through every branch selected by the full induction.",
+    "Close the actual multi-ear saturated source branches, without assuming parity survives ear deletion.",
+    "Discharge the general native and original-source recursive interfaces.",
+    "Independently colour all original five/six sources of at most seventy-two vertices.",
+    "Establish universal higher-degree coverage."
+  ],
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "universal_five_six_theorem": false,
+  "full_goertzel_theorem": false
+}
