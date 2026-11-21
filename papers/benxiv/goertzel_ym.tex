@@ -14478,6 +14478,50 @@ same completed-reference denominator. Large-center action, exceptional
 incoming fields and the joint source/reference price remain unpaid;
 no measurable center selector, signed reserve or repeated RG gain is inferred.
 
+\paragraph{A coupled Haar source flow: analytic and numerical calibration.}
+An alternative source comparison changes the current and older fields
+together. For the identity retained field, let $u$ be the current free link
+whose inverse is one cell-origin plaquette holonomy. The stereographic
+dilation on the unit quaternion sphere has the explicit form
+\[
+ M(u_0,\mathbf u)=\frac{(41u_0-9,40\mathbf u)}{41-9u_0},
+ \qquad J_M(u)=\left(\frac{40}{41-9u_0}\right)^3\leq\frac{125}{64}.
+\]
+The conformal tangent scale gives this Haar Jacobian
+\cite[pp.~17--19]{ahlfors-mobius}; the inverse changes $9$ to $-9$.
+This is an analytic calculation, not yet a Lean change-of-variables theorem.
+For tangent variables scaled by $\sqrt\beta$, write $C$ for the complete
+coupled Gaussian covariance and $c=C_{ee}$ for its scalar source variance.
+Change every other free group variable by the left translation
+$z_i\mapsto\exp\{C_{ie}\operatorname{Im}u/(4c)\}z_i$.
+Conditional Haar invariance leaves only $J_M$, independently of the number
+of older variables. The linearization pays the quadratic source exactly
+at $t_n=9/(25c_n)$. With $H$ the literal two-kernel Wilson cost, the full
+Haar substitution gives
+\[
+ \frac{Z(t_n)}{Z(0)}
+ =\mathbb E_{\rm actual}\!\left[J_M(u)e^{-\Delta}\right],
+ \qquad
+ \Delta=H(Tz)-H(z)-t_n\beta\psi(Mu).
+\]
+Every kernel normalizer remains in $H$. This does not identify $Z(0)$
+with a completed kinetic-reference partition.
+
+The \href{https://github.com/godelclaw/MeTTapedia/blob/c2a745e3188e8c8882b1af95be1e6eeaf1faa449/tools/yang-mills/averaged_haar_source_flow.py}{source-flow diagnostic}
+and \href{https://github.com/godelclaw/MeTTapedia/blob/c2a745e3188e8c8882b1af95be1e6eeaf1faa449/tools/yang-mills/averaged_haar_source_flow_results.json}{raw results}
+retain two actual integrations, all three colours and the original action
+once, at widths $4\beta$. On retained sides three and four, with two seeds
+and 64 antithetic Gaussian proposal pairs per seed, the RMS residual
+$\Delta$ is $0.0149$--$0.0163$ at $\beta=10^6$ and
+$0.00148$--$0.00163$ at $10^8$. Omitting the older response leaves
+order-one residuals in the recorded controls. These are sampled statistics;
+importance weights at $10^4$ degenerate. The test rate $t_n$ depends on
+volume; a theorem must instead use a uniform covariance bound and the
+fixed source rate. A local nonlinear bound on $\Delta$, the physical
+collar dictionary and its integrated bad-field complement remain open.
+Indeed $M(-1)=-1$, so $\Delta=-2t_n\beta$ there: the Jacobian cap alone
+does not give a global source bound or the signed reserve.
+
 \paragraph{Birth of discarded root patterns.}
 \ymlean{WilsonRootNoiseBirth} controls actual rooted fluctuations before
 conditioning on a retained field. Let $\psi(u)=1-\tfrac12\operatorname{Re}\Tr u$. Write $R(V)$ for the
@@ -17432,6 +17476,11 @@ gauge field theories. I. Generation of effective actions in a small field
 approximation and a coupling constant renormalization in four dimensions},
 Communications in Mathematical Physics \textbf{109} (1987), 249--301.
 \url{https://doi.org/10.1007/BF01215223}.
+\bibitem{ahlfors-mobius} L.~V.~Ahlfors,
+\emph{M\"obius Transformations in Several Dimensions},
+Ordway Professorship Lectures in Mathematics, University of Minnesota,
+1981, pp.~17--19.
+\href{https://zr9558.com/wp-content/uploads/2013/11/lars-v-ahlfors-mc3b6bius-transformations-in-several-dimensions.pdf}{Primary lecture text}.
 \bibitem{gaiotto-symmetries} D.~Gaiotto, A.~Kapustin, N.~Seiberg and B.~Willett,
 \emph{Generalized Global Symmetries},
 Journal of High Energy Physics \textbf{2015}, 172 (2015), Section~4.2.

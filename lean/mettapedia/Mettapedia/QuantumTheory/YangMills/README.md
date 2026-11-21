@@ -6903,6 +6903,16 @@ noncentral holonomy. The finite data do not establish a uniform sign or
 bound for the subleading correction. Finite sampling and observed importance-weight
 ESS supply no uniform reserve, rare-field bound or physical mass gap.
 
+The [coupled Haar source-flow diagnostic](../../../../../tools/yang-mills/averaged_haar_source_flow.py)
+and [recorded cases](../../../../../tools/yang-mills/averaged_haar_source_flow_results.json)
+move a physical current source together with its older Gaussian responses.
+A smooth quaternion source map has analytic Haar Jacobian at most `125/64`;
+all other changes are conditional Haar translations. Two volumes and two
+seeds test the literal nonlinear cost residual, including every normalizer.
+The tested source rate varies with the reference covariance. The Haar
+identity is not yet formalized, and no common-rate, nonlinear error or
+bad-field bound follows from these finite Gaussian proposals.
+
 The [curved-background diagnostic](../../../../../tools/yang-mills/curved_current_reserve.py)
 retains noncommuting thermal profiles, selected rooted-coordinate contacts,
 all finer Haar variables and the full centered score variance. Its
