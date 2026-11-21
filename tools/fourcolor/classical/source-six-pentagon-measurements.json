@@ -1,0 +1,87 @@
+{
+  "status": "Lean_proved_six_absorbed_original_pentagons_close_source_saturated_case_and_actual_six_ear_wheel_retains_them",
+  "scope": "An actual finite five/six spherical original source, an exact connected single-core native quotient with low-odd ancestry and a simple saturated residual. Six original pentagons in the contracted core imply a colouring of the original source. Actual tight six-ear geometry supplies a batch and matched wheel that absorb at least six such pentagons. The immediate and later colouring consumers require independently stated admission of their actual final native states.",
+  "Lean_proved": {
+    "original_pentagons_persist_under_core_preserving_quotients": "FourColor.SourcePentagonCore.grows",
+    "source_coloured_or_old_core_has_at_most_five_original_pentagons": "FourColor.SourcePentagonCoreColouring.colourable_or_five",
+    "source_colouring_from_six_original_core_pentagons": "FourColor.SourcePentagonCoreColouring.colourable_of_six",
+    "source_colouring_when_six_original_pentagons_are_retained_from_an_earlier_core": "FourColor.SourcePentagonCoreColouring.colourable_of_retained_six",
+    "actual_six_ear_absorption_contains_six_original_pentagons": "FourColor.SourceSixEarWheelPentagons.after_ears",
+    "the_six_actual_ears_and_one_old_core_representative_supply_seven_source_vertices": "FourColor.SourceSixEarWheelPentagons.large_after_ears",
+    "the_actual_following_wheel_keeps_the_six_original_pentagons": "FourColor.SourceSixEarWheelPentagons.after_wheel",
+    "source_colouring_at_an_immediate_saturated_normalized_wheel_output": "FourColor.SourceSixEarWheelPentagons.colourable",
+    "source_colouring_at_a_later_core_retaining_source_admitted_saturated_state": "FourColor.SourceSixEarWheelPentagons.colourable_after",
+    "native_geometry_supplies_the_batch_wheel_correct_hub_resource_strict_darts_and_complete_reconstruction": "FourColor.SourceSixEarWheelSupply.supplied"
+  },
+  "audit": {
+    "geometric_roots": 7,
+    "source_consumers": 5,
+    "reachable_declarations": 26937,
+    "standard_axioms_only": true,
+    "excludes_completed_theorem_original_certificates_discharging_minimality_and_both_recursive_colouring_interfaces": true,
+    "geometric_roots_additionally_exclude_source_colouring_endpoints": true
+  },
+  "validation": {
+    "fresh_modules": 4,
+    "fresh_frontend_seconds": 34.726,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.SourcePentagonCoreColouring",
+        "source_sha256": "fed7f5aab6ede3d077bf7e5eebfeebdd04e086a76f191165c930a8f3035a6d51",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.465,
+        "olean_bytes": 180632,
+        "olean_sha256": "0654f70efae2334fbdc176fe5a116ddd7eb989c024401e87ddeedc434fad027f"
+      },
+      {
+        "module": "MettapediaFourColor.SourceSixEarWheelPentagons",
+        "source_sha256": "0e6a519617c156a6fe26544c9d1975a649b81585f6beb1c338b58d530f512d7e",
+        "exit_code": 0,
+        "frontend_wall_seconds": 10.99,
+        "olean_bytes": 1125016,
+        "olean_sha256": "78e003eae396ad853ce982b7128812de77ff0e84cf18bc61b1a304baa79f4834"
+      },
+      {
+        "module": "MettapediaFourColor.SourceSixEarWheelSupply",
+        "source_sha256": "884f179c66f0b3b1b09d6a509564d09905fec2997ce12193884710789f1dd51d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.024,
+        "olean_bytes": 453744,
+        "olean_sha256": "3479de5c823af9b7387af7dd0a7f4860f5b607b1fadbb548318a3939fa149607"
+      },
+      {
+        "module": "MettapediaFourColor.SourceSixPentagonAudit",
+        "source_sha256": "d35847a0add25191fd80e8e0f005b338dcb8eb8bc1599724928feb6e033c471e",
+        "exit_code": 0,
+        "frontend_wall_seconds": 14.247,
+        "olean_bytes": 3192,
+        "olean_sha256": "dd522fe8fe107a7deddb9e0cf724aa2833fc3b395d91cab313ee06f8c66b9383"
+      }
+    ],
+    "lane_jobs": 11747,
+    "lane_exit": 0,
+    "lane_includes_cached_jobs": true
+  },
+  "scope_limits": [
+    "This does not colour every native intermediate state or independently supply a saturated residual from every wheel output.",
+    "The later consumer uses exact final source geometry and ancestry, graph image, connected singleton-exterior fibres and a core-preserving map. Universal preservation through every recursive branch is not proved here.",
+    "The geometric supplier supplies a real tight six-ear wheel. It does not assume a favourable quotient colouring.",
+    "Original small source bases and universal native/source well-founded induction remain open."
+  ],
+  "remaining": [
+    "A compatible strict repair or a proved final-history exclusion for the surviving leaf-bearing source cores with at most five absorbed original pentagons.",
+    "Exhaustive admission of actual recursive children, including mixed seams, and discharged native and original-source colouring hypotheses.",
+    "Independent original source bases with at most seventy-two vertices.",
+    "Higher-degree universal coverage."
+  ],
+  "universal_five_six_theorem": false,
+  "full_goertzel_theorem": false,
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
