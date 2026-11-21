@@ -1,0 +1,144 @@
+{
+  "status": "Lean_proved_original_source_colouring_from_native_boundary_deficit",
+  "scope": "An original five/six spherical triangulation with an exact simple spherical single-core quotient, connected fibres and two source shores of at least seven vertices is independently four-colourable if the quotient core degree plus its odd-neighbour count is less than the total odd count outside the core. A marked actual wheel continuation supplies the source representation and cardinality guards when its simple core degree is at least seven. This gives source colourings, not a claim that every native control is unreachable.",
+  "theorems": {
+    "complete_exterior_edge_preservation": "FourColor.SourceQuotientCounts.exterior_edges",
+    "source_native_edge_account": "FourColor.SourceCollapsedRegionAccount.account",
+    "saturated_resource_bound": "FourColor.SourceCollapsedRegionAccount.saturated",
+    "remote_degree_preservation": "FourColor.SourceRemoteDegree.preserved",
+    "absorbed_pentagons_localized": "FourColor.SourceParityLocalization.bound",
+    "original_source_colouring": "FourColor.SourceBoundaryColouring.colourable_of_deficit",
+    "degree_eight_branch": "FourColor.SourceBoundaryColouring.one_ear_core_eight",
+    "actual_wheel_consumer": "FourColor.OriginalWheelBoundaryColouring.supplied",
+    "actual_wheel_degree_eight_consumer": "FourColor.OriginalWheelBoundaryColouring.core_eight"
+  },
+  "identities": {
+    "definitions": "K is the original core fibre; p counts original degree-five vertices in K; m counts native degree-three vertices outside the core; B counts native odd neighbours of the core; O counts all native odd vertices outside it.",
+    "exact_account": "internal_edges(K)+native_core_degree+p=3*vertices(K)+3",
+    "parity_localization": "p+O<=12+B",
+    "source_density_consequence": "source_colourable or native_core_degree+p>=12",
+    "combined_source_consequence": "source_colourable or O<=native_core_degree+B",
+    "saturated_consequence": "source_colourable or 2*m+p>=6",
+    "closed_degree_eight_case": "native_core_degree=8, B<=3, O=12 implies source_colourable"
+  },
+  "audit": {
+    "roots": 16,
+    "reachable_declarations": 25989,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "classical discharging",
+      "minimal-counterexample assumptions",
+      "old native and source Smaller interfaces"
+    ],
+    "actual_source_cut_colouring_dependencies_required": true,
+    "actual_wheel_geometry_dependencies_required": true
+  },
+  "validation": {
+    "fresh_modules": 6,
+    "frontend_wall_seconds": 37.745,
+    "warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.SourceQuotientCounts",
+        "source_sha256": "ae73051b73382ef4b1ebff6083d432cf21b979884e1ef99f888e137a75f5e9b7",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.229,
+        "olean_bytes": 201888,
+        "olean_sha256": "6ebd00c93774b77f823b171618dead2b277b53b483e79ae9ab44213ad841eb76"
+      },
+      {
+        "module": "MettapediaFourColor.SourceCollapsedRegionAccount",
+        "source_sha256": "b0b9b4f74d103250aaefe18d5ffda6e3ed0d74774fdfd8d7e12d319f535a3f2d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.091,
+        "olean_bytes": 357504,
+        "olean_sha256": "640bee034a50efc7912a9b96f1863c02be79bff4943fb392ed4642c90f251eed"
+      },
+      {
+        "module": "MettapediaFourColor.SourceParityLocalization",
+        "source_sha256": "c530e3021fe92d356d18e446505dc2ed67749f8c337192989c1c89553f945c81",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.016,
+        "olean_bytes": 213856,
+        "olean_sha256": "a5d044f94104cbbb6636badfd5bdccfba11f5eaa7856be732c0d9eed821bfc63"
+      },
+      {
+        "module": "MettapediaFourColor.SourceBoundaryColouring",
+        "source_sha256": "8245ecd7cac6d25e434962bcbf16fce7e144e27c7425226154f2bbf8b6ac9aa3",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.7,
+        "olean_bytes": 104864,
+        "olean_sha256": "3cdff5d10dc690b5eccda3914d26f580f8e91ed281dfd1bf3202fbd257a3f2c3"
+      },
+      {
+        "module": "MettapediaFourColor.OriginalWheelBoundaryColouring",
+        "source_sha256": "546e47c7dbccba0711ead7578f0f9fba8e5ea90fd3bef1834034e64200678f6e",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.629,
+        "olean_bytes": 586224,
+        "olean_sha256": "8f14b30914471c910d6d53e8d9dffaed2ec67f94f0032d4ea603a10eab8b9f8b"
+      },
+      {
+        "module": "MettapediaFourColor.SourceBoundaryColouringAudit",
+        "source_sha256": "7074ae06a1ae5088e57a76035f5106844636324c755028e12cc27cc118ea944f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 13.08,
+        "olean_bytes": 2608,
+        "olean_sha256": "27428262185210169204cb03dbf547de1bdbfd3aaf962b052e09cff5b25f217f"
+      }
+    ],
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "jobs": 11747,
+      "exit_code": 0,
+      "includes_cached_jobs": true,
+      "existing_cached_warnings_present": true
+    }
+  },
+  "saved_native_control": {
+    "fixture": "tools/fourcolor/classical/three-fringe-stall.json",
+    "fixture_sha256": "38cb68cc52c47cc8fe343ccb33f30d77aaf79a96fb03d4934b3c6534152c7846",
+    "checker": "tools/fourcolor/classical/verify_source_boundary_deficit.py",
+    "checker_sha256": "85b6860d248822b6158411792cf6103fafccdb089556adbf2a87c0a64fdc51ea",
+    "program_replay": {
+      "verified": true,
+      "native_rotation_replayed": true,
+      "vertices": 43,
+      "darts": 246,
+      "core_degree": 8,
+      "odd_boundary_vertices": [
+        42,
+        5,
+        13
+      ],
+      "odd_boundary_count": 3,
+      "odd_outside_count": 12,
+      "source_colouring_domain": "SourceBoundaryColouring.one_ear_core_eight",
+      "scope": "Any admitted original source representation satisfying the theorem's geometry and region-size guards has an independent complete colouring.",
+      "fixture_Lean_geometry": false,
+      "original_source_reachability_proved": false
+    },
+    "logical_scope": "The saved native geometry is program-checked. The uniform Lean theorem handles every admitted source quotient with these counts. No concrete original source realizing this control, or Lean geometry proof of the fixture, is asserted."
+  },
+  "remaining": [
+    "The single-ear core-eight cases with four or more odd boundary neighbours.",
+    "The other simple saturated cases with two to five ears.",
+    "Independently preserved source admission through every recursive branch and discharge of both induction interfaces.",
+    "Independent original small-source colourings.",
+    "Universal higher-degree coverage."
+  ],
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "full_five_six_theorem": false,
+  "full_goertzel_theorem": false
+}
