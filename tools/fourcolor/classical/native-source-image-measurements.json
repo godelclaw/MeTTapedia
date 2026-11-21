@@ -1,6 +1,6 @@
 {
-  "status": "Lean_proved_exact_original_source_graph_transport_and_integrated_cap_reduction",
-  "scope": "The actual normalized wheel supplies an exact graph image of its original source, with core fibre equal to the wheel cluster. Literal two-star deletions, three-star deletions, legal four-folds and parallel caps preserve exact graph images. The one-sided parallel operation now returns an actual strict native form with a source graph quotient, fixed retained vertices and preserved marked core, along with complete compatible colouring reconstruction and actual dart ancestry. This graph correspondence does not by itself supply connected core fibres, a global curvature development or universal continuation.",
+  "status": "Lean_proved_source_graph_images_connected_fibres_and_integrated_cap_reduction",
+  "scope": "The actual normalized wheel has connected source fibres and singleton exterior fibres. Literal two-star cleanup, three-star deletion, legal four-folds and parallel caps preserve these properties and exact graph images. The one-sided cap operation returns a strict source-preserving native form with complete compatible reconstruction. Both original induced shores are connected at wheel entry and every supplied source-preserving continuation. Preservation through other cap branches and universal boundary-to-reduction supply remain open.",
   "theorems": {
     "actual_wheel_source_image": "FourColor.OriginalWheelSourceImage.graph",
     "initial_geometric_core_fibre": "FourColor.OriginalWheelSourceImage.core_fibre",
@@ -15,7 +15,11 @@
     "source_preserving_actual_lift": "FourColor.NativeSubmapReductionLift.source_lift",
     "unconditional_supplied_cap_operation": "FourColor.NativeOneSidedParallel.supplied",
     "composed_original_source_consumer": "FourColor.NativeOneSidedParallel.from_source",
-    "integrated_frontier": "FourColor.NativeSimpleSaturatedFrontier.supplied"
+    "integrated_frontier": "FourColor.NativeSimpleSaturatedFrontier.supplied",
+    "actual_wheel_connected_fibres": "FourColor.OriginalWheelConnectedFibres.connected_fibres",
+    "original_connected_shores": "FourColor.OriginalWheelConnectedFibres.shores",
+    "continued_original_connected_shores": "FourColor.OriginalWheelConnectedFibres.continued_shores",
+    "source_connected_parallel_consumer": "FourColor.NativeOneSidedParallel.from_connected_source"
   },
   "operation_contract": {
     "one_cap_independently_coloured": true,
@@ -28,11 +32,13 @@
     "offcore_simplicity_preserved": true,
     "strict_actual_dart_descent": true,
     "old_recursive_hypothesis_in_supplied_operation": false,
-    "recursive_hypotheses_in_final_frontier_still_explicit": true
+    "recursive_hypotheses_in_final_frontier_still_explicit": true,
+    "connected_source_fibres": true,
+    "singleton_noncore_fibres": true
   },
   "audit": {
-    "roots": 18,
-    "reachable_declarations": 29016,
+    "roots": 34,
+    "reachable_declarations": 29073,
     "standard_axioms_only": true,
     "excluded": [
       "completed Four Colour theorem",
@@ -44,16 +50,32 @@
     "supplied_operation_and_source_consumer_exclude_old_recursion": true
   },
   "validation": {
-    "fresh_modules": 19,
-    "frontend_wall_seconds": 119.017,
+    "fresh_modules": 25,
+    "frontend_wall_seconds": 158.344,
     "warnings": 1,
     "source_and_object_hashes_verified": true,
     "modules": [
       {
+        "module": "MettapediaFourColor.SourceConnectedFibres",
+        "source_sha256": "a9a6e14309dda3cea832037c91b49e937d202e45bd7d8b46a91ca369b068b26f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 1.919,
+        "olean_bytes": 113808,
+        "olean_sha256": "b9ed2886e9a34f5604a45fd4c7dee1357de79321edc38d3b7a211dcfcce20378"
+      },
+      {
+        "module": "MettapediaFourColor.NativePuncturedConnectivity",
+        "source_sha256": "c3fd4004c2b78a7ef8d50b17735acb8d70057dabf5552755a4b11352728c908e",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.673,
+        "olean_bytes": 274560,
+        "olean_sha256": "340b63ac4a9668c82ceec1d2800dec18f4e81d47e435ab578d8b5fb50ede404e"
+      },
+      {
         "module": "MettapediaFourColor.NativeBoundedNormalization",
         "source_sha256": "58430b093f2d16ec3b368797a2bcfe029e6d4c313b51c4cbfd050d317b00ae83",
         "exit_code": 0,
-        "frontend_wall_seconds": 3.362,
+        "frontend_wall_seconds": 3.756,
         "olean_bytes": 245776,
         "olean_sha256": "e05519e44733ace511741d79dee53ebae6916c275b46f32ac4e2b8f6816fbd2f"
       },
@@ -61,7 +83,7 @@
         "module": "MettapediaFourColor.ParallelCapOddBudget",
         "source_sha256": "19760c3c5be012a2c3f99e0095d842c1ddc13ca8979da65cb4afdd53e9cee8f1",
         "exit_code": 0,
-        "frontend_wall_seconds": 7.851,
+        "frontend_wall_seconds": 8.268,
         "olean_bytes": 1711168,
         "olean_sha256": "cfb133851462864fab2fe7779b1d7c7d302a27322aecdf4861e62c3fec1f4cf3"
       },
@@ -69,15 +91,15 @@
         "module": "MettapediaFourColor.NativeParallelCoreContinuation",
         "source_sha256": "cfbdaa4b3ebff9b41295be65735852caa07b1ad1e68008b8d11ce2e9c377323d",
         "exit_code": 0,
-        "frontend_wall_seconds": 3.896,
-        "olean_bytes": 364816,
-        "olean_sha256": "0790a083b95869819e09670a011a026d2e69e72c448ff56b934e57a1e44e38f5"
+        "frontend_wall_seconds": 4.316,
+        "olean_bytes": 364824,
+        "olean_sha256": "90bcc349ab09c7c9d67fe5f66d93af35eb87b42b3a0788c4844c538420a99e2a"
       },
       {
         "module": "MettapediaFourColor.NativeSixOddCaps",
         "source_sha256": "f0858875172e6bf9479da6961f780cdb39db8835e113907c99c4f9d258ad92b7",
         "exit_code": 0,
-        "frontend_wall_seconds": 6.081,
+        "frontend_wall_seconds": 6.582,
         "olean_bytes": 1112360,
         "olean_sha256": "43e96ade8eb934b7b4d2db62140fe8492029221e36bdf8e652208858d3d95a3a"
       },
@@ -85,7 +107,7 @@
         "module": "MettapediaFourColor.NativeSixOddColouring",
         "source_sha256": "5c7b90711baa25b0d8bf2ed9e2f76db8bf770755024e3de3778d91e913630596",
         "exit_code": 0,
-        "frontend_wall_seconds": 4.247,
+        "frontend_wall_seconds": 4.688,
         "olean_bytes": 888424,
         "olean_sha256": "d070af4e8f3b043e8c52682c7fbc14ece0466a841f46feb6ce4dcec013371ea3"
       },
@@ -93,7 +115,7 @@
         "module": "MettapediaFourColor.NativeBalancedParallel",
         "source_sha256": "b1e6ab3fba32f4e7b70b7def994fb3096af9b018e9516c106bd3afdac7911ab4",
         "exit_code": 0,
-        "frontend_wall_seconds": 4.059,
+        "frontend_wall_seconds": 4.445,
         "olean_bytes": 375432,
         "olean_sha256": "c277d4b5716b176c6fda152ff88e5513d1009a20dea864f2323b38d4b7b92ac1"
       },
@@ -101,7 +123,7 @@
         "module": "MettapediaFourColor.NativeSixOddAudit",
         "source_sha256": "00ddd3dbfd505a5ab7ad2cf659d34f1001abb61a0ef6b9a934d0e9d652b96e63",
         "exit_code": 0,
-        "frontend_wall_seconds": 10.381,
+        "frontend_wall_seconds": 10.604,
         "olean_bytes": 2600,
         "olean_sha256": "174dfb189682533cc162c847f50555e33bc2bd15913e49c7350f1196dd780d38"
       },
@@ -109,7 +131,7 @@
         "module": "MettapediaFourColor.NativeSevenOddColouring",
         "source_sha256": "f30bae59e0ab1cfa463a0854ddd9b0649fdfd7df0e782dda69623220e6fe7be2",
         "exit_code": 0,
-        "frontend_wall_seconds": 4.096,
+        "frontend_wall_seconds": 4.473,
         "olean_bytes": 664856,
         "olean_sha256": "bd9283062b2bb845614520568cda99d1ce1c2e46ee57530f39c6b358a43c8c0b"
       },
@@ -117,63 +139,71 @@
         "module": "MettapediaFourColor.NativeParallelCapResource",
         "source_sha256": "1f4c6a8fed43fc3f6590465d98ba191cba77399b0d59d1bf329b999284437b12",
         "exit_code": 0,
-        "frontend_wall_seconds": 6.252,
+        "frontend_wall_seconds": 6.54,
         "olean_bytes": 1082176,
         "olean_sha256": "225b8924a3a7c8b6f4c51a532d642de40b1357f855f4a61f523e0236631c5812"
       },
       {
         "module": "MettapediaFourColor.NativeSourceNormalization",
-        "source_sha256": "81370c3f1db5ffe9b3dd7f51913b81609b4a9d79e2564b6c1cc072b07ae310bc",
+        "source_sha256": "cff67588bd5a93e2525ee30997eaffb7f092f0138c682f617371897996c27be1",
         "exit_code": 0,
-        "frontend_wall_seconds": 4.1,
-        "olean_bytes": 841448,
-        "olean_sha256": "82a6269c497d520d8d16cb871b862bd5a8da99b45a7c5ecc536c411279798559"
+        "frontend_wall_seconds": 4.558,
+        "olean_bytes": 914832,
+        "olean_sha256": "003b39f11b094a021c38bb38dc23a456ad2820ed2a9999f6a1fe2d7f640c16f2"
       },
       {
         "module": "MettapediaFourColor.NativeParallelCapQuotient",
         "source_sha256": "b0611546c2bf6d2afa95e914c6ef5e6546102fe7954eb2d29ab23dce3189361a",
         "exit_code": 0,
-        "frontend_wall_seconds": 5.824,
+        "frontend_wall_seconds": 6.301,
         "olean_bytes": 980864,
         "olean_sha256": "0010cbdc584a4fcb6ca0eef2bbc71484c48087da96d4436065820f60d6570f76"
       },
       {
         "module": "MettapediaFourColor.NativeSubmapReductionLift",
-        "source_sha256": "19ece29d3957c49e313dec762f6475dface42612f0ab14e895af4a7f51f5b39c",
+        "source_sha256": "2acc6ae93faaafee3cee51a99fce0ae9f098ae32801f28759c703794e95f5c5d",
         "exit_code": 0,
-        "frontend_wall_seconds": 3.338,
-        "olean_bytes": 295568,
-        "olean_sha256": "4a0b5cade938e708618ca376fa3dab04654166ee618bb0e5f354380f7fda05f3"
+        "frontend_wall_seconds": 3.744,
+        "olean_bytes": 313000,
+        "olean_sha256": "268ee58ae89e709e95ad90401fb70f7a1c320ec7ee48fa9a0b0f02b6c63c8e68"
+      },
+      {
+        "module": "MettapediaFourColor.NativeParallelConnectedFibres",
+        "source_sha256": "3891803522bda58212a27f311b8d46934084b004b633b50377c515efe8cc909a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.699,
+        "olean_bytes": 925088,
+        "olean_sha256": "0a351fe9fbf93c7e9652da11c0171026647ea58c3c6d58ce9bf66f442291405d"
       },
       {
         "module": "MettapediaFourColor.NativeOneSidedParallel",
-        "source_sha256": "45bf27ff84424ce1ce333918fd22123fa3d658ecaac3abb56cf9d017a46f865f",
+        "source_sha256": "3d1b42cee2cf75f188b6bf3914d2cd39a77c8751b70d015b5742b6a0bb0748b6",
         "exit_code": 0,
-        "frontend_wall_seconds": 5.93,
-        "olean_bytes": 1378096,
-        "olean_sha256": "1ce9b513b2b2c609c935de50bbb0ba2f3754ce41ab2ecd47b31b67e69be7480a"
+        "frontend_wall_seconds": 6.697,
+        "olean_bytes": 1416912,
+        "olean_sha256": "edfb32e618d13c985eee7d22f4f8067ddc6fdd796e0b90f5fc3c449a0ac3dcc8"
       },
       {
         "module": "MettapediaFourColor.NativeSourceFold",
         "source_sha256": "b7d14636c7a5c5b16c95877c619c1bc02b289cb9b9ecee763e32a8a23d204277",
         "exit_code": 0,
-        "frontend_wall_seconds": 4.06,
-        "olean_bytes": 633192,
-        "olean_sha256": "7f29d512cf5c5dc6007672e544439e9b570acf6e772b17b3ebc1c4d6c29a04a7"
+        "frontend_wall_seconds": 4.447,
+        "olean_bytes": 633080,
+        "olean_sha256": "d98392902d82202f44b20a4ed2c1e7a8ff44a20c0b1b3ff98693efddd304ed0a"
       },
       {
         "module": "MettapediaFourColor.OriginalWheelSourceImage",
         "source_sha256": "5e5890f172fc9b6eb5dc3f211bb56da43930e618a149fce75649c9404788e948",
         "exit_code": 0,
-        "frontend_wall_seconds": 5.099,
-        "olean_bytes": 542368,
-        "olean_sha256": "44b66a559a53e068c20238d69e293be1be7c82e49bd2f45ec7cf669aaab0e436"
+        "frontend_wall_seconds": 5.331,
+        "olean_bytes": 542208,
+        "olean_sha256": "2e317b7d92d79721da36fe6368da36a0520ba7b521f6a02de655f521f867e796"
       },
       {
         "module": "MettapediaFourColor.NativeSimpleSaturatedFrontier",
         "source_sha256": "1bfbaf6e9514d3e1e4d7e58a79f99c79195af19b34703440e7dedebb738ff882",
         "exit_code": 0,
-        "frontend_wall_seconds": 4.381,
+        "frontend_wall_seconds": 4.872,
         "olean_bytes": 82280,
         "olean_sha256": "31c25f4ffb363db053a46b119909dc3327f0946240e5e9c6b1b6b8e2a6585f2e"
       },
@@ -181,25 +211,49 @@
         "module": "MettapediaFourColor.ParallelCoreContinuationAudit",
         "source_sha256": "5884e644b6dfdf13f3b9839439e3ada794dd4ccc869db08d3e7dff5902580889",
         "exit_code": 0,
-        "frontend_wall_seconds": 10.536,
+        "frontend_wall_seconds": 11.275,
         "olean_bytes": 2608,
         "olean_sha256": "f1f84d63d320c9ce31c07fc51097df5c149303576a0eb0f74ee50703b98cd575"
       },
       {
         "module": "MettapediaFourColor.NativeSevenOddAudit",
-        "source_sha256": "de6853d323aed7a336dc9ec051838b31fef5f54a404cce7e28a1d08258dc7786",
+        "source_sha256": "a56e207c003183cdd8c9fddf3485ec813a91b9f56c53417930c4eee63b9cd5ba",
         "exit_code": 0,
-        "frontend_wall_seconds": 12.927,
+        "frontend_wall_seconds": 13.242,
         "olean_bytes": 2608,
         "olean_sha256": "c65a2019ead37413a4a8a6a88513602da2a3871568980a1fa9beb1dbd534099f"
       },
       {
-        "module": "MettapediaFourColor.NativeSourceImageAudit",
-        "source_sha256": "8594e2206c1fd3f71906d08f3e352a181b420e7450eeb84e4ef70d3b94077068",
+        "module": "MettapediaFourColor.NativeSourceConnectedShore",
+        "source_sha256": "21bf00d8258b02e4d3fb3e4de2201d254b44536c4d1f90efc75b75df4eae6909",
         "exit_code": 0,
-        "frontend_wall_seconds": 12.597,
+        "frontend_wall_seconds": 3.359,
+        "olean_bytes": 26496,
+        "olean_sha256": "2f67bc966fb39d538d651b32cb78409f5484bb3d79d3b7e2185f7f35363d0128"
+      },
+      {
+        "module": "MettapediaFourColor.OriginalWheelConnectedFibres",
+        "source_sha256": "4415170fe17c06f6d64c512e3938a0043dc16d6571beec925a9626261ff533bf",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.785,
+        "olean_bytes": 589512,
+        "olean_sha256": "90dc56ccd56f2aab5ed3cd6174eb26511ec6d719331a4a3cd7f86aed7a1f1382"
+      },
+      {
+        "module": "MettapediaFourColor.NativeSourceFoldFibres",
+        "source_sha256": "4d42d3e1c4823e2dc37cf2e9682f1d31821d532f7bf17dade2912da0101c6775",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.001,
+        "olean_bytes": 341688,
+        "olean_sha256": "630607242bc2da825783090ec5d99e2f5b59350e59f51b42c1949f5c61ce645c"
+      },
+      {
+        "module": "MettapediaFourColor.NativeSourceImageAudit",
+        "source_sha256": "1e6d316bd0a722e3c5e45c13c34308cad9ac26f21d71f2723cc0de58d847c88a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 19.769,
         "olean_bytes": 2856,
-        "olean_sha256": "63c564cfd4e55ef82d8f6aecb973e6156f5e3c112804ab8745a207a1bd459b10"
+        "olean_sha256": "9741f1e985b4c1d649594ef79fa0415fba0da2f2bcdbc5a16c6f2552df407ecf"
       }
     ],
     "lane_gate": {
@@ -220,7 +274,7 @@
     "kind": "line length"
   },
   "remaining": [
-    "Prove connected source core fibres and the required cyclic boundary interpretation through every recursive branch.",
+    "Preserve the connected source interpretation through other cap branches and derive the required actual ordered boundary and curvature supply.",
     "Turn that original-source geometry into a supplied operation on every surviving saturated twelve-odd residual.",
     "Discharge native Smaller and original SourceSmaller in the final source theorem.",
     "Independently colour the original at-most72-vertex sources.",

@@ -81,7 +81,10 @@ theorem positive (strict : Nat.card B.map.D < Nat.card R.D) :
 /-- Preserve the exact graph image as well as actual retained darts. -/
 def source_lift (quotient : V → W) (fixed : ∀ v, quotient (vertex v) = v)
     (observed : (rotationPrimalGraph R).map quotient = rotationPrimalGraph S)
-    (next : NativeSourceNormalization.Form S) : NativeSourceNormalization.Form R where
+    (core : W) (single : SourceConnectedFibres.SingleCore quotient core)
+    (fibres : SourceConnectedFibres.Connected (rotationPrimalGraph R) quotient)
+    (next : NativeSourceNormalization.Form S)
+    (marked : next.quotient core = next.core) : NativeSourceNormalization.Form R where
   toNative := lift R S geometry vertex vertexInjective projection injective edge source
     restore next.toNative
   quotient := next.quotient ∘ quotient
@@ -93,6 +96,12 @@ def source_lift (quotient : V → W) (fixed : ∀ v, quotient (vertex v) = v)
     change (rotationPrimalGraph R).map (next.quotient ∘ quotient) =
       rotationPrimalGraph next.map
     rw [← SimpleGraph.map_map,observed,next.graph_image]
+  connected_fibres := by
+    apply SourceConnectedFibres.comp (rotationPrimalGraph R) quotient fibres next.quotient
+    rw [observed]
+    exact next.connected_fibres
+  single_core := SourceConnectedFibres.single_comp quotient core single next.quotient next.core
+    next.single_core marked
 
 end
 end FourColor.NativeSubmapReductionLift

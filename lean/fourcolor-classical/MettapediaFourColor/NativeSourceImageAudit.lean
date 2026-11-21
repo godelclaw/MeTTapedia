@@ -1,5 +1,5 @@
-import MettapediaFourColor.OriginalWheelSourceImage
-import MettapediaFourColor.NativeSourceFold
+import MettapediaFourColor.OriginalWheelConnectedFibres
+import MettapediaFourColor.NativeSourceFoldFibres
 import MettapediaFourColor.NativeSimpleSaturatedFrontier
 import Lean.Util.CollectAxioms
 
@@ -24,7 +24,23 @@ run_cmd do
     ``FourColor.OriginalWheelSourceImage.graph,
     ``FourColor.OriginalWheelSourceImage.core_fibre,
     ``FourColor.OriginalWheelSourceImage.continued,
-    ``FourColor.NativeSimpleSaturatedFrontier.supplied]
+    ``FourColor.NativeSimpleSaturatedFrontier.supplied,
+    ``FourColor.SourceConnectedFibres.preimage_connected,
+    ``FourColor.SourceConnectedFibres.outside_adjacency,
+    ``FourColor.SourceConnectedFibres.comp,
+    ``FourColor.SourceConnectedFibres.single_comp,
+    ``FourColor.NativePuncturedConnectivity.supplied,
+    ``FourColor.NativeParallelConnectedFibres.core_connected,
+    ``FourColor.NativeParallelConnectedFibres.connected_fibres,
+    ``FourColor.NativeParallelConnectedFibres.from_source,
+    ``FourColor.NativeSourceFoldFibres.connected_fibres,
+    ``FourColor.NativeSourceThreeFibres.connected_fibres,
+    ``FourColor.NativeSourceConnectedShore.both,
+    ``FourColor.OriginalWheelConnectedFibres.single_core,
+    ``FourColor.OriginalWheelConnectedFibres.connected_fibres,
+    ``FourColor.OriginalWheelConnectedFibres.shores,
+    ``FourColor.OriginalWheelConnectedFibres.continued_shores,
+    ``FourColor.NativeOneSidedParallel.from_connected_source]
   let forbidden := [`sorryAx, `Lean.ofReduceBool,
     `FourColor.fourColorTheorem, `FourColor.ClassicalAssembly,
     `FourColor.CompositionalComplete, `FourColor.TriangleChainComplete,
@@ -49,7 +65,8 @@ run_cmd do
         if let some info := env.find? name then
           todo := info.getUsedConstantsAsSet.toList ++ todo
     if [``FourColor.NativeOneSidedParallel.supplied,
-        ``FourColor.NativeOneSidedParallel.from_source].contains root then
+        ``FourColor.NativeOneSidedParallel.from_source,
+        ``FourColor.NativeOneSidedParallel.from_connected_source].contains root then
       let some info := env.find? root | throwError m!"Missing theorem: {root}"
       for name in [``FourColor.NativeTwoSeamContinuation.Smaller,
           ``FourColor.NativeSourceReturnFrontier.SourceSmaller] do
@@ -59,7 +76,9 @@ run_cmd do
         ``FourColor.NativeSourceNormalization.normalize,
         ``FourColor.NativeParallelCapQuotient.graph,
         ``FourColor.NativeSubmapReductionLift.source_lift,
-        ``FourColor.NativeOneSidedParallel.reconstruct] do
+        ``FourColor.NativeOneSidedParallel.reconstruct,
+        ``FourColor.NativeParallelConnectedFibres.core_connected,
+        ``FourColor.NativePuncturedConnectivity.supplied] do
         unless seen.contains required do
           throwError m!"Missing actual source interpretation or reconstruction: {required}"
     if root == ``FourColor.NativeSimpleSaturatedFrontier.supplied then
@@ -72,11 +91,15 @@ run_cmd do
   logInfo m!"Native source graph transport: {roots.length} roots; \
     {all.toList.length} declarations. Standard axioms only. Actual wheel \
     entry, two-star cleanup, three-star deletion, four-folds and parallel \
-    caps retain exact source graph images. One-sided cuts preserve the \
-    source image, marked core, actual darts, complete shared colourings \
-    and strict descent. Connected source fibres, curvature development \
-    through every branch, universal continuation and original small bases \
+    caps retain exact source graph images and connected fibres. One-sided \
+    cuts preserve the source image, marked core, singleton exterior fibres, \
+    actual darts, complete shared colourings and strict descent. The actual \
+    wheel and supplied source-preserving continuations have two connected \
+    original shores. Preservation through other cap branches, boundary \
+    curvature supply, universal continuation and original small bases \
     remain separate geometric obligations."
 
 #check FourColor.NativeOneSidedParallel.from_source
 #check FourColor.OriginalWheelSourceImage.graph
+#check FourColor.NativeOneSidedParallel.from_connected_source
+#check FourColor.OriginalWheelConnectedFibres.continued_shores

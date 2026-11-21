@@ -1,4 +1,5 @@
 import MettapediaFourColor.NativeSimpleNormalization
+import MettapediaFourColor.SourceConnectedFibres
 
 /-!
 # Native cleanup keeps an exact source graph image
@@ -77,12 +78,48 @@ theorem two_graph : (rotationPrimalGraph R).map q = rotationPrimalGraph S := by
       ((induced_adjacency R d geometry two nonbase u v).mp edge)
       (by simpa only [two_retained] using edge.ne)
     simpa only [two_retained] using mapped
+
+theorem two_single : SourceConnectedFibres.SingleCore q (q (R.vertOf d)) := by
+  intro u v same
+  by_cases first : u = R.vertOf d
+  · exact Or.inr (congrArg q first)
+  · by_cases second : v = R.vertOf d
+    · exact Or.inr (same.trans (congrArg q second))
+    · apply Or.inl
+      have values := congrArg Subtype.val same
+      rwa [project_value R d geometry two nonbase u first,
+        project_value R d geometry two nonbase v second] at values
+
+theorem two_core_connected :
+    ((rotationPrimalGraph R).induce {v | q v = q (R.vertOf d)}).Connected := by
+  let root : {v | q v = q (R.vertOf d)} := ⟨R.vertOf d,rfl⟩
+  let : Nonempty {v | q v = q (R.vertOf d)} := ⟨root⟩
+  have reaches (v : {v | q v = q (R.vertOf d)}) :
+      ((rotationPrimalGraph R).induce {v | q v = q (R.vertOf d)}).Reachable v root := by
+    by_cases first : v.val = R.vertOf d
+    · have same : v = root := Subtype.ext first
+      rw [same]
+    · have same : v.val = R.vertOf (R.alpha d) := by
+        have values := congrArg Subtype.val v.property
+        rwa [project_value R d geometry two nonbase v.val first,project_hub] at values
+      apply SimpleGraph.Adj.reachable
+      change (rotationPrimalGraph R).Adj v.val (R.vertOf d)
+      rw [same]
+      exact ⟨R.alpha d,rfl,by rw [R.alpha_involutive]⟩
+  exact ⟨fun u v => (reaches u).trans (reaches v).symm⟩
+
+theorem two_fibres : SourceConnectedFibres.Connected (rotationPrimalGraph R) q :=
+  SourceConnectedFibres.of_single_core (rotationPrimalGraph R) q (q (R.vertOf d))
+    (two_single R d geometry two nonbase) (two_core_connected R d geometry two nonbase).preconnected
+
 end Two
 
 structure Form extends toNative : NativeTwoNormalization.Form R where
   quotient : V → toNative.Vertex
   retained : ∀ v, quotient (toNative.vertexMap v) = v
   graph_image : (rotationPrimalGraph R).map quotient = rotationPrimalGraph toNative.map
+  connected_fibres : SourceConnectedFibres.Connected (rotationPrimalGraph R) quotient
+  single_core : SourceConnectedFibres.SingleCore quotient toNative.core
 
 
 def identity (core : V) (geometry : Geometry R)
@@ -97,10 +134,15 @@ def identity (core : V) (geometry : Geometry R)
   graph_image := by
     change (rotationPrimalGraph R).map id = rotationPrimalGraph R
     simp
+  connected_fibres := SourceConnectedFibres.of_injective (rotationPrimalGraph R) id
+    Function.injective_id
+  single_core := fun _ _ same => Or.inl same
 
 def prepend (d : R.D) (geometry : Geometry R) (two : degree R (R.vertOf d) = 2)
     (nonbase : 3 < Fintype.card V)
-    (next : Form (EulerianTwoStar.reduced R d geometry two nonbase)) : Form R where
+    (next : Form (EulerianTwoStar.reduced R d geometry two nonbase))
+    (marked : next.quotient (projectVertex R d geometry two nonbase (R.vertOf d)) =
+      next.core) : Form R where
   toNative := NativeTwoNormalization.prepend R d geometry two nonbase next.toNative
   quotient := next.quotient ∘ projectVertex R d geometry two nonbase
   retained := by
@@ -111,6 +153,15 @@ def prepend (d : R.D) (geometry : Geometry R) (two : degree R (R.vertOf d) = 2)
     change (rotationPrimalGraph R).map
       (next.quotient ∘ projectVertex R d geometry two nonbase) = rotationPrimalGraph next.map
     rw [← SimpleGraph.map_map,two_graph R d geometry two nonbase,next.graph_image]
+  connected_fibres := by
+    apply SourceConnectedFibres.comp (rotationPrimalGraph R) _
+      (two_fibres R d geometry two nonbase) next.quotient
+    rw [two_graph R d geometry two nonbase]
+    exact next.connected_fibres
+  single_core := SourceConnectedFibres.single_comp
+    (projectVertex R d geometry two nonbase)
+    (projectVertex R d geometry two nonbase (R.vertOf d))
+    (two_single R d geometry two nonbase) next.quotient next.core next.single_core marked
 
 theorem normalize (core : V) (geometry : Geometry R)
     (upper : ∀ v, v ≠ core → degree R v ≤ 6)
@@ -158,7 +209,13 @@ theorem normalize (core : V) (geometry : Geometry R)
         · obtain ⟨full,_⟩ := NativeCoreTwoStar.reconstruct R d geometry two nonbase solved.some
           exact Or.inl ⟨full⟩
         · obtain ⟨F,faithful,coreImage⟩ := normalized
-          refine Or.inr ⟨prepend R d geometry two nonbase F,faithful,?_⟩
+          have deleted : projectVertex R d geometry two nonbase (R.vertOf d) = C := by
+            apply Subtype.ext
+            rw [project_hub]
+            exact (project_value R d geometry two nonbase (R.vertOf (R.alpha d))
+              (R.no_self_loops d).symm).symm
+          let marked := (congrArg F.quotient deleted).trans coreImage
+          refine Or.inr ⟨prepend R d geometry two nonbase F marked,faithful,?_⟩
           have first : projectVertex R d geometry two nonbase core = C := by
             rcases marker with hub | adjacent
             · apply Subtype.ext

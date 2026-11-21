@@ -1,4 +1,4 @@
-import MettapediaFourColor.NativeParallelCapQuotient
+import MettapediaFourColor.NativeParallelConnectedFibres
 import MettapediaFourColor.NativeSubmapReductionLift
 
 /-!
@@ -75,7 +75,10 @@ theorem to_source
       (labels_injective R a b geometry side separates F) projection injective edge based restore
       (NativeParallelCapQuotient.collapse R a b geometry side separates F)
       (NativeParallelCapQuotient.retained R a b geometry side separates F)
-      (NativeParallelCapQuotient.graph R a b source target geometry side separates F outer) B
+      (NativeParallelCapQuotient.graph R a b source target geometry side separates F outer) c
+      (NativeParallelConnectedFibres.single_core R a b geometry side separates F)
+      (NativeParallelConnectedFibres.connected_fibres R a b source target geometry side separates
+        different F) B coreImage
     refine Or.inr ⟨lifted, faithful, ?_, ?_⟩
     · exact NativeSubmapReductionLift.positive R S geometry L
         (labels_injective R a b geometry side separates F) projection injective edge based restore
@@ -214,6 +217,36 @@ theorem from_source {W : Type} (G : SimpleGraph W) (original : W → V)
   · obtain ⟨B,faithful,positive,atCore⟩ := pending
     refine Or.inr ⟨B,faithful,positive,atCore,?_⟩
     rw [← SimpleGraph.map_map,observed,B.graph_image]
+
+
+omit F outer in
+include source target geometry side separates different in
+/-- Supplied source fibres remain connected, with singleton exterior fibres. -/
+theorem from_connected_source {W : Type} (G : SimpleGraph W) (original : W → V)
+    (observed : G.map original = rotationPrimalGraph R)
+    (fibres : SourceConnectedFibres.Connected G original)
+    (unique : SourceConnectedFibres.SingleCore original (R.vertOf a))
+    (upper : ∀ v, v ≠ R.vertOf a → degree R v ≤ 6)
+    (remote : ∀ v, v ≠ R.vertOf a →
+      ¬ (rotationPrimalGraph R).Adj (R.vertOf a) v → 5 ≤ degree R v)
+    (odd : (NativeCoreParity.oddOutside R (R.vertOf a)).card ≤ 12)
+    (away : NativeSimpleCore.Away R (R.vertOf a)) :
+    (rotationPrimalGraph R).Colorable 4 ∨
+      ∃ B : NativeSourceNormalization.Form R,
+        NativeSimpleCore.Away B.map B.core ∧ 0 < B.steps ∧
+        G.map (B.quotient ∘ original) = rotationPrimalGraph B.map ∧
+        SourceConnectedFibres.Connected G (B.quotient ∘ original) ∧
+        SourceConnectedFibres.SingleCore (B.quotient ∘ original) B.core := by
+  rcases from_source R a b source target geometry side separates different G original observed
+      upper remote odd away with solved | pending
+  · exact Or.inl solved
+  · obtain ⟨B,faithful,positive,marked,graph⟩ := pending
+    refine Or.inr ⟨B,faithful,positive,graph,?_,?_⟩
+    · apply SourceConnectedFibres.comp G original fibres B.quotient
+      rw [observed]
+      exact B.connected_fibres
+    · exact SourceConnectedFibres.single_comp original (R.vertOf a) unique B.quotient B.core
+        B.single_core marked
 
 omit a b source target side separates different F outer in
 include geometry in
