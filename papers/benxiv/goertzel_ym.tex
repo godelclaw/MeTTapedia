@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{21 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/65fea044feb19341c6a6a4895f02aa26fd5d57ca/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/65fea044feb19341c6a6a4895f02aa26fd5d57ca/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/65fea044feb19341c6a6a4895f02aa26fd5d57ca/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0695155a541cba7c5a0e656a06db33302a8c5a76/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0695155a541cba7c5a0e656a06db33302a8c5a76/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0695155a541cba7c5a0e656a06db33302a8c5a76/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -14310,6 +14310,39 @@ the peak functions, normalized $C^4$ interface estimate or signed reserve
 is inferred. Thus \eqref{eq:source-core-entropy} localizes the rough
 entropy loss without proving the required source closure.
 
+\paragraph{Conditional coercivity of adjacent kernels.}
+\ymlean{WilsonKernelConditionalCoercivity} bounds the actual two-kernel
+profile before the previous field is integrated. For a previous fine
+field $X$, retained field $V$, root core $D$ and fixed exterior $\xi$, put
+\[
+ U(u)=\operatorname{rootedSection}(V,u),\qquad
+ P_{X,V}(u)=K_s(U(u)\mid X)K_s(V\mid U(u)).
+\]
+For every $s>0$, before volume and all these fields, suppose the incoming
+mean at each free physical link $e_i$, $i\in D$, has norm at least $3/4$.
+Then there is a maximizer $w=\xi$ outside $D$ such that every $u=\xi$
+outside $D$ satisfies
+\begin{equation}\label{eq:two-kernel-core-coercivity}
+ \log P_{X,V}(w)-\log P_{X,V}(u)
+ \geq \frac{s}{12}\sum_{i\in D}\psi(u_iw_i^{-1}).
+\end{equation}
+All Haar normalizers and fixed right frames are retained; outgoing means
+may vanish. The ordered two-link expansion has summed linear and
+bilinear coefficients $1/8$ and $1/16$. Convexity of the complete
+quaternion-center kernel cost and genuine group stationarity leave
+incoming alignment $7/12$ minus two debits $1/4$. Thus the frozen
+$s=4\beta_0$ coefficient is $\beta_0/3$, with no prefix-depth factor.
+The exact current weight is
+\[
+ W_V(u)=\int A(X)P_{X,V}(u)\,dH(X),
+\]
+including $A=\operatorname{wilsonPrefix}(n,h,\beta_0)$ at every actual
+finite prefix. The center $w$ depends on $X$. Equation~\eqref{eq:two-kernel-core-coercivity}
+therefore does not pay nonannular incoming fields or control the
+older-field score variance of $-\log W_V$. It supplies neither the
+coupled source/reference comparison nor a signed marginal reserve,
+Poincar\'e inequality or iteration theorem.
+
 \paragraph{Birth of discarded root patterns.}
 \ymlean{WilsonRootNoiseBirth} controls actual rooted fluctuations before
 conditioning on a retained field. Let $\psi(u)=1-\tfrac12\operatorname{Re}\Tr u$. Write $R(V)$ for the
@@ -16906,7 +16939,7 @@ trace-order and quotient certificates.
 
 The targeted leaves, Yang--Mills aggregate and
 \path{ProofStateRegression} build successfully. The exhaustive audit
-inspected $29\,463$ originating declarations in 374 modules,
+inspected $29\,559$ originating declarations in 375 modules,
 including absolute periodic Fourier inversion and exact finite-grid aliasing,
 the ordered integer-path kinetic completion, its signed winding Gram correction,
 uniform responses of every finite order, all-flat vanishing first jet and

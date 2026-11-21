@@ -4254,6 +4254,21 @@ entire source moment in that mark; no winding-source support bound by
 `card(T)` or differentiability of peaks is asserted. The complete
 reference comparison, normalized C4 interfaces and signed reserve remain open.
 
+[WilsonKernelConditionalCoercivity.lean](WilsonKernelConditionalCoercivity.lean)
+proves full-group quadratic growth for the actual incoming and outgoing
+normalized kernels on any finite root core, with an arbitrary fixed exterior.
+For every `s>0` before volume and backgrounds, incoming core means of norm
+at least `3/4` imply a maximum `w` with
+`log P(w)-log P(u) >= (s/12)*sum_D potential(u_i*w_i^-1)`.
+All fixed frames and Haar normalizers remain; outgoing means may vanish.
+At `s=4*betaStart` the coefficient is `betaStart/3`, without a history factor.
+Exact pair incidence and convexity of the quaternion-center kernel cost give
+the estimate through genuine group stationarity. The actual generated current
+weight is exactly the mixture of these profiles against the previous density,
+including every finite Wilson prefix. The center depends on the previous
+field. Payment of nonannular incoming fields, the older-field score variance,
+the coupled reference comparison and the signed marginal reserve remain open.
+
 [WilsonGeneratedSourceEntry.lean](WilsonGeneratedSourceEntry.lean) pays
 source entry under the FULL first generated marginal of the actual Wilson
 law. With bare beta>0, first width s>=4*beta and
