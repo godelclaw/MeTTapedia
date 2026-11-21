@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{21 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/548ad41aa81a285f28446fe6ea59786781a4343d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/548ad41aa81a285f28446fe6ea59786781a4343d/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/548ad41aa81a285f28446fe6ea59786781a4343d/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/65fea044feb19341c6a6a4895f02aa26fd5d57ca/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/65fea044feb19341c6a6a4895f02aa26fd5d57ca/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/65fea044feb19341c6a6a4895f02aa26fd5d57ca/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -14272,6 +14272,44 @@ and paying their four cutoff/interface responses remain required.
 Selected bad-pattern bounds do not by themselves supply those steps or
 the full signed contact-minus-variance reserve.
 
+\paragraph{Charging Haar entropy to an inner core.}
+The comparison in \ymlean{WilsonSourceCoreEntropy} integrates a declared
+core $D\subseteq A_r$ first and keeps the remaining collar variables in
+their actual unsourced marginal. For the same positive densities $f_t$,
+set
+\[
+ R_D(\zeta)=
+ \frac{\max_{u_D}f_t(\operatorname{update}(\zeta,D,u_D))}
+      {\max_{u_D}f_0(\operatorname{update}(\zeta,D,u_D))},\qquad
+ d\pi_0=Z_0^{-1}f_0\,dH_{A_r}.
+\]
+The ratio is the exponential of the exact core group-cost minimum shift.
+It is independent of the dummy core coordinates of $\zeta$, so its
+expectation uses precisely the actual exterior marginal. Under the
+preceding source and width hypotheses,
+\begin{equation}\label{eq:source-core-entropy}
+ \left|\log\frac{Z_t}{Z_0}-\log\mathbb E_{\pi_0}R_D\right|
+ \leq |D|\left(\frac52+16\log(2s)\right).
+\end{equation}
+\path{wilson_regional_source_core_entropy} gives the literal
+$s=4\beta_0$ specialization at every actual Wilson prefix depth.
+The entropy counts $D$, independently of the larger collar and prefix
+depth. A common nonnegative continuous mark depending only on the
+exterior is retained in the multiplicative comparison. If $|D|\leq24k$
+and $a p_0^2\geq1224$, \path{wilson_source_core_entropy_with_margin}
+charges this error to $a[p_0(1+\log\beta_0)^2]^2k$.
+
+The term $\log\mathbb E_{\pi_0}R_D$ is still unbounded and must be
+matched to the retained source and complete reference/interface ledger.
+For an activity priced by $Z_{\rm ref}$, the unsourced reference ratio
+also remains: the quantity to control is
+$(Z_0/Z_{\rm ref})\mathbb E_{\pi_0}R_D$.
+An empty core leaves the entire source moment in that term. No bounded
+support-per-plaquette claim for the winding source, differentiability of
+the peak functions, normalized $C^4$ interface estimate or signed reserve
+is inferred. Thus \eqref{eq:source-core-entropy} localizes the rough
+entropy loss without proving the required source closure.
+
 \paragraph{Birth of discarded root patterns.}
 \ymlean{WilsonRootNoiseBirth} controls actual rooted fluctuations before
 conditioning on a retained field. Let $\psi(u)=1-\tfrac12\operatorname{Re}\Tr u$. Write $R(V)$ for the
@@ -16868,7 +16906,7 @@ trace-order and quotient certificates.
 
 The targeted leaves, Yang--Mills aggregate and
 \path{ProofStateRegression} build successfully. The exhaustive audit
-inspected $29\,434$ originating declarations in 373 modules,
+inspected $29\,463$ originating declarations in 374 modules,
 including absolute periodic Fourier inversion and exact finite-grid aliasing,
 the ordered integer-path kinetic completion, its signed winding Gram correction,
 uniform responses of every finite order, all-flat vanishing first jet and

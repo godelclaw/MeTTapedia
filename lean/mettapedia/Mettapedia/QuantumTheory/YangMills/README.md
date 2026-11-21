@@ -4237,6 +4237,23 @@ preservation and connected C4 activities remain open. WilsonBoundaryForcing
 shows that uniform rarity above every physical one-link fiber minimum
 cannot replace those reference costs. The signed reserve does not follow here.
 
+[WilsonSourceCoreEntropy.lean](WilsonSourceCoreEntropy.lean) integrates a
+declared inner core `D` first, keeping all other collar variables in the
+actual unsourced marginal. If `R_D` is the ratio of the sourced and
+unsourced core peak densities, it proves
+`abs(log(Z_t/Z_0)-log(E_0 R_D)) <= card(D)*(5/2+16*log(2*s))`.
+Both exact group-cost minima and every generated interaction remain.
+`wilson_regional_source_core_entropy` uses the literal width
+`s=4*betaStart` at every actual Wilson prefix depth, with no depth factor
+in the coefficient. Common nonnegative continuous exterior marks are
+retained. For `card(D)<=24*k` and `1224<=a*p0^2`, its thermal-margin
+consumer charges this entropy to `a*(p0*(1+log(betaStart))^2)^2*k`.
+The averaged peak ratio and unsourced/reference partition ratio remain
+unbounded and coupled. An empty core leaves the
+entire source moment in that mark; no winding-source support bound by
+`card(T)` or differentiability of peaks is asserted. The complete
+reference comparison, normalized C4 interfaces and signed reserve remain open.
+
 [WilsonGeneratedSourceEntry.lean](WilsonGeneratedSourceEntry.lean) pays
 source entry under the FULL first generated marginal of the actual Wilson
 law. With bare beta>0, first width s>=4*beta and
