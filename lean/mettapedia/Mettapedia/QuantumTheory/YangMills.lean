@@ -254,6 +254,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum
 import Mettapedia.QuantumTheory.YangMills.WilsonSourceCoreEntropy
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelConditionalCoercivity
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelSourceComparison
+import Mettapedia.QuantumTheory.YangMills.WilsonKernelBadPatterns
 import Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing
 import Mettapedia.QuantumTheory.YangMills.MaxwellCellBoundary
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingEnergyAllocation
