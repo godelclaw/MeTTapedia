@@ -1,0 +1,123 @@
+{
+  "status": "Lean_proved_geometric_parallel_exclusion_and_native_independent_source_returns",
+  "seam_law": {
+    "hypotheses": "Finite loopless connected native spherical triangulation. All degrees outside two adjacent marked vertices are five or six.",
+    "conclusion": "The two marked degrees sum to at least seven.",
+    "proof": "Strong induction on actual darts. A marked degree-two deletion retains the two other endpoints; two adjacent degree-three vertices reduce by one three-star and one two-star deletion. Curvature excludes small terminals."
+  },
+  "parallel_exclusion": {
+    "hypotheses": "Every actual native vertex degree is five or six.",
+    "conclusion": "Distinct actual edges cannot have the same ordered endpoints.",
+    "proof": "Normalize the two literal caps of a hypothetical parallel pair. Each adjacent cap seam has degree sum at least seven. Complementary source incidences bound the joint sum by twelve."
+  },
+  "source_returns": {
+    "single_ear": "An isolated single degree-three ear at core degree six or seven returns an actual strictly smaller simple spherical five/six graph.",
+    "joint_ears": "Delete all isolated ears with no shared noncore connector. If original core degree equals the ear count plus five or six, the actual child is a simple five/six source.",
+    "reconstruction": "One complete smaller colouring reconstructs the whole original map and preserves every retained vertex colour.",
+    "dart_descent": "Six actual darts are removed per deleted ear; faithful simple realization preserves the remaining actual dart count.",
+    "consumers": [
+      "Three ears and nine odd vertices outside the core",
+      "Two ears and nine or ten odd vertices outside the core"
+    ],
+    "native_smaller_premise": false,
+    "source_smaller_premise": "Explicitly retained in colouring consumers. It is not required by the geometric existence or simplicity theorems."
+  },
+  "Lean_roots": {
+    "seam_degree_sum": "FourColor.NativeFiveSixSeamSupply.degree_sum",
+    "native_simplicity": "FourColor.NativeFiveSixSimple.simple",
+    "single_ear_geometric_return": "FourColor.NativeSingleEarIndependentReturn.supplied",
+    "single_ear_source_consumer": "FourColor.NativeSingleEarIndependentReturn.closed",
+    "joint_ear_geometric_return": "FourColor.NativeEarIndependentSourceReturn.supplied",
+    "joint_ear_source_consumer": "FourColor.NativeEarIndependentSourceReturn.closed"
+  },
+  "audit": {
+    "roots": 19,
+    "reachable_declarations": 20877,
+    "standard_axioms_only": true,
+    "excludes_complete_theorem_original_certificates_discharging_and_minimality": true,
+    "excludes_native_recursive_colouring_and_old_parallel_continuation": true,
+    "source_recursion_only_in_explicit_colouring_consumers": true
+  },
+  "validation": {
+    "fresh_modules": 7,
+    "frontend_seconds": 38.781,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.NativeFiveSixSeamReduction",
+        "source_sha256": "4f4bf9ee55cb35cb416da81fbb705492d595ad720cd9a30eaf21e89285d67900",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.123,
+        "olean_bytes": 657272,
+        "olean_sha256": "2064f9da1105dc19c16e5b5c2610dd1b3c1e1d219b0b5eceb67c713d33536373"
+      },
+      {
+        "module": "MettapediaFourColor.NativeFiveSixSeamThree",
+        "source_sha256": "0f542793cc034024c09cf818c0fde8424cb0c40335c54de35e8de69d8672ad3d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.209,
+        "olean_bytes": 796920,
+        "olean_sha256": "09bd8552817e473058bd1085d47e2d7f28f85d6e27a8994f8e541b05cb2bc365"
+      },
+      {
+        "module": "MettapediaFourColor.NativeFiveSixSeamSupply",
+        "source_sha256": "a4fa9ac7d353fc90d7af4f2481dc2f9935d0d97bec474024e80c12df37f99fe6",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.549,
+        "olean_bytes": 395776,
+        "olean_sha256": "3cd9d34cf9c9c09164a495092b0aafa125b18ad67c2a303d656cb7e94c3ef2c3"
+      },
+      {
+        "module": "MettapediaFourColor.NativeFiveSixSimple",
+        "source_sha256": "0df63db1b52a37105eca6e07540fdd49122781c7eda44f39f5e14a0795d8a338",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.699,
+        "olean_bytes": 218256,
+        "olean_sha256": "efe9cac9e3476139ed9c176717ab63595c62ee4aa03a3f23487fc5de30e3feab"
+      },
+      {
+        "module": "MettapediaFourColor.NativeSingleEarIndependentReturn",
+        "source_sha256": "00328ff651b75cc468ee9b7884a39413445f84ee74873647d2bc224f7becacc4",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.775,
+        "olean_bytes": 391560,
+        "olean_sha256": "542ca37649e961bde21d48e960338db85d0fff662f7c594fdf226674bd7351c0"
+      },
+      {
+        "module": "MettapediaFourColor.NativeEarIndependentSourceReturn",
+        "source_sha256": "b11f2c747a41fe8ebc257526e752174b226affde6842ba3d4e4914dead610306",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.648,
+        "olean_bytes": 307848,
+        "olean_sha256": "df7bdaa6616b9bfdd94e0992febc04776ba9920753efaad8caa44b09d6b35691"
+      },
+      {
+        "module": "MettapediaFourColor.NativeFiveSixSimpleAudit",
+        "source_sha256": "49b0e50805aecd54496767551ac9ef2cbfb827a92ef4a457a3063fc026a2a455",
+        "exit_code": 0,
+        "frontend_wall_seconds": 12.778,
+        "olean_bytes": 3344,
+        "olean_sha256": "1a9af6a90702e149eee9949b97e2539bb9ac7240622e1f81b1ee86dff3961da6"
+      }
+    ],
+    "lane_jobs": 11747,
+    "lane_exit": 0,
+    "lane_includes_cached_jobs": true
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "rules": 32,
+    "additional_removals": 0
+  },
+  "scope_limits": [
+    "The source induction premise is not discharged.",
+    "Universal continuation for the remaining source wheel domains is open.",
+    "Independent small original source bases are open.",
+    "Coverage of vertices with degrees above six is a further obligation.",
+    "No initial original source history is inferred from an arbitrary native fixture."
+  ]
+}
