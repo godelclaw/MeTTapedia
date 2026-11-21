@@ -5829,6 +5829,25 @@ Schur checks were not repeated in that run. The current penalty and
 prior history are explicit independent parameters. A strict margin uniform in volume/depth and its nonlinear
 counterpart remain open. These calculations enter no Lean theorem.
 
+The [charged-center data](../../../../../tools/yang-mills/averaged_charged_centers_results.json)
+extend the bridge to the physical complex norm of the two charged colors,
+with Coulomb gauge and charged wrapping modes retained. There are 68 tested
+positions across seven finite cases. Polygon LP estimates are numerical;
+the separate [Arb verifier](../../../../../tools/yang-mills/charged_center_certificate.py)
+reconstructs one dyadic witness using integer Fourier transforms, complete
+alias sums and ball-matrix solves at 128 and 256 bits, without an optimizer.
+On sides `16 -> 8 -> 4`, one prior Gaussian integration and penalty four
+at both steps, the coarse adjoint phase is `(pi/4,0,0,0)`. Its coarse
+curvature is strictly below one, but a fine conditional-mean plaquette
+has norm above `0.356`; scaling the perturbation by `sqrt(2)` gives norm
+above `0.503`. This rejects a half-threshold quiet-center estimate on
+that enlarged radius domain, outside Lean. It does not refute an estimate
+at actual adjacent radii or an activity retaining its reference minimum
+price. If `beta_next >= beta-d`, `beta>0`, `d>=0` and `beta>=6*d`, the
+thermal radius ratio is at most `sqrt(6/5)<1.1`; the running-coupling
+estimate, a uniform mean margin and the nonlinear collar comparison
+remain obligations.
+
 The [complete Gaussian bridge diagnostic](../../../../../tools/yang-mills/averaged_gaussian_bridge.py)
 and [recorded checks](../../../../../tools/yang-mills/averaged_gaussian_bridge_results.json)
 evaluate curvature transport from Gaussian level `j` to `j+r`, with penalty

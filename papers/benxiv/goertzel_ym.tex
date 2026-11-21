@@ -4051,6 +4051,48 @@ stronger-current comparison is not identified with the actual nonlinear
 chain. These finite calculations leave a volume- and depth-uniform strict
 margin below the half-threshold unproved.
 
+\paragraph{Charged centers and adjacent thermal radii.}
+The bridge also optimizes the physical complex modulus of the two charged
+colors, retaining Coulomb gauge and charged wrapping modes. Inscribed
+16- and 32-sided polygons give finite numerical lower and upper estimates;
+they are not interval certificates. Seven cases, with 68 tested fine
+positions, are recorded in the
+\href{https://github.com/godelclaw/MeTTapedia/blob/170d29a38aaece74c80c4e718f944061ab5fc1d8/tools/yang-mills/averaged_charged_centers_results.json}{charged-center data}.
+
+A separate
+\href{https://github.com/godelclaw/MeTTapedia/blob/170d29a38aaece74c80c4e718f944061ab5fc1d8/tools/yang-mills/charged_center_certificate.py}{Arb verifier}
+checks a fixed dyadic witness without an optimizer. The sides are
+$16\to8\to4$, with one prior Gaussian integration and penalty four at
+both steps. The coarse adjoint phase is $\vartheta=(\pi/4,0,0,0)$.
+Let $m(V)$ be the complete Gaussian conditional mean at side eight,
+and let $C_\vartheta$ denote the covariant curl. At 128 and 256 bits,
+the external interval calculation verifies
+\begin{equation}\label{eq:charged-center-radius}
+ \|C_\vartheta V\|_\infty<1,\qquad
+ |(C_{\vartheta/2}m(V))_{01}(0,1,0,0)|>0.356,
+ \qquad \sqrt2\,|(C_{\vartheta/2}m(V))_{01}(0,1,0,0)|>0.503.
+\end{equation}
+Every fine alias, the anisotropic prior precision, all 49 rooted
+coordinates per cell and the common-endpoint connectors are retained.
+The numerical incoming depth counts integrations and is zero for the bare
+Maxwell form. The quadratic action has the convention $\beta/2$ times
+the complete Maxwell-plus-kernel form.
+
+Thus a half-threshold quiet-center estimate fails on the enlarged domain
+obtained by allowing a $\sqrt2$ coarse/fine radius ratio. This is a finite
+Gaussian calibration outside Lean, not a nonlinear Haar counterexample.
+It leaves both the actual adjacent-radius estimate and an activity with
+its reference minimum/frustration price open. In particular, if
+$\beta'\geq\beta-d$, $d\geq0$, $\beta>0$ and $\beta\geq6d$, then, for
+the same $p>0$,
+\[
+ \frac{p/\sqrt{\beta'}}{p/\sqrt\beta}
+ \leq\sqrt{6/5}<11/10.
+\]
+This arithmetic does not establish the running-coupling estimate.
+A uniform quiet-center margin, its nonlinear correction and the full
+current/reference partition comparison remain unproved.
+
 \paragraph{The complete Gaussian bridge.}
 A separate finite computation, outside Lean, evaluates the fine
 field-strength conditional mean after $r$ Gaussian integrations at penalty
@@ -16971,6 +17013,8 @@ and a fine/coarse regularity margin $B_3\varepsilon_1\leq\varepsilon_0$.
 Its Remark~2 separates the generated fluctuation corrections from that
 classical action. It supplies no four-dimensional soft-kernel conditional
 entropy estimate or full-Haar reconstruction theorem.
+Its constant $B_3$ is not asserted to be below $1/2$ and does not supply
+the sharp quiet-center margin tested above.
 
 The continuum Coulomb-gauge mechanism of Uhlenbeck \cite{uhlenbeck-lp}
 requires sufficiently small critical $L^{n/2}$ curvature on a ball in
