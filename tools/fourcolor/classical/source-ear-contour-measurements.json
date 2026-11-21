@@ -1,0 +1,171 @@
+{
+  "status": "Lean_proved_geometrically_supplied_complete_original_ear_contour",
+  "scope": "Every admitted saturated original five/six source with an actual simple native quotient, singleton exterior, connected fibres, source low-odd ancestry, isolated degree-three ears, twelve odd exterior vertices and core degree twice the ear count plus six supplies an actual joint ear batch and one simple original graph cycle exhausting its entire pure-face frontier. No contour, connected facial shores or colouring is an input. In the remaining four/five-ear cases its length is eight/ten.",
+  "mathematical_changes": [
+    "Signed facial balance gives equally many incoming and outgoing actual frontier darts at every original vertex.",
+    "Tight independent ear packing gives unique exits at selected ears. Away from them, independent source-star packing bounds four times the outgoing count by the original degree; degrees at most six therefore forbid branching.",
+    "Unique exits connect every selected facial star. Connected original region fibres and coverage of internal edges by pure source triangles then connect the entire pure-face shore.",
+    "Connected original exterior paths connect the full complementary face shore.",
+    "The frontier graph is two-regular on its nonisolated original vertices. A spherical binary face potential for one cycle is constant on each facial shore, so every frontier edge lies on that single cycle.",
+    "The actual supplied contour has twice as many edges as ears. Every edge joins an original selected ear and the old original core."
+  ],
+  "theorems": {
+    "signed_balance": "FourColor.SourceBoundaryBalance.balance",
+    "independent_star_packing": "FourColor.SourceIndependentStar.bound",
+    "nonbranching_frontier": "FourColor.SourcePackedFrontier.source_injective",
+    "actual_source_nonbranching": "FourColor.SourceEarBoundaryUnbranched.supplied",
+    "actual_facial_shores": "FourColor.SourceEarFaceShores.supplied",
+    "one_complete_cycle": "FourColor.SourceBoundaryContour.supplied",
+    "actual_source_consumer": "FourColor.SourceEarBoundaryContour.supplied"
+  },
+  "audit": {
+    "roots": 17,
+    "reachable_declarations": 21728,
+    "standard_axioms_only": true,
+    "excludes_completed_four_colour_theorem": true,
+    "excludes_original_configuration_certificates": true,
+    "excludes_classical_discharging": true,
+    "excludes_minimal_counterexample": true,
+    "excludes_native_and_source_recursive_colouring_inputs": true,
+    "requires_actual_supplied_ear_batch_and_original_boundary_geometry": true,
+    "requires_spherical_face_potential_and_both_actual_connected_facial_shores": true
+  },
+  "validation": {
+    "fresh_modules": 13,
+    "fresh_frontend_wall_seconds": 67.806,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.SourceBoundaryBalance",
+        "source_sha256": "590be26d02f105da1bed25a67e59cfcc506cc22a4f0e896d6c8eb877a37949e2",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.99,
+        "olean_bytes": 229304,
+        "olean_sha256": "40cedea3fe36516a1b139ccbc3116f9d66260257395785220028aca88a31fb23"
+      },
+      {
+        "module": "MettapediaFourColor.SourceIndependentStar",
+        "source_sha256": "e6380143d2141cb4baf06710f55b6fb49e071ba048b60cbf34df9b517bae45ee",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.761,
+        "olean_bytes": 200976,
+        "olean_sha256": "43a41de928b1ea686e36e0eca552cf8f91459807817857880f7e41d419c6a081"
+      },
+      {
+        "module": "MettapediaFourColor.SourceFacePackingEquality",
+        "source_sha256": "8a8113f5e2eab76a089e5c679c6d7c7f4a9b12396d52aacbc69416e7d8dfdad0",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.078,
+        "olean_bytes": 350608,
+        "olean_sha256": "5b89883bd90cf255ef9fa9981c14b54933f17cbe80f603dcf860f0df1cd29fd2"
+      },
+      {
+        "module": "MettapediaFourColor.SourcePackedFrontier",
+        "source_sha256": "ef729a4aefb8339e7345f99324b7fb51eb4bbaf28e4986748683e3eb721889aa",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.944,
+        "olean_bytes": 315064,
+        "olean_sha256": "9bd152e5100c5aacea2bb883fd6bee0ea3851afb767b1c30c43de68afbec6ef2"
+      },
+      {
+        "module": "MettapediaFourColor.SourceEarBoundaryUnbranched",
+        "source_sha256": "233bb515cdc983dc378f9c75cf4365e904811d489cd5bc886ebeebb0f6b25fe5",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.377,
+        "olean_bytes": 857512,
+        "olean_sha256": "75d0d90fe52fdb738e101356e61834708e3b468d5f7b611383d364807b5988cb"
+      },
+      {
+        "module": "MettapediaFourColor.SourceFaceStarConnectivity",
+        "source_sha256": "748fd02fdeb8bcad08bdec58656164657fa7f4d706aef3ae31e30f13380721ba",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.206,
+        "olean_bytes": 487184,
+        "olean_sha256": "a560b43b6f4dcdd81d9e26f9d70cebc93c3be0de7d560f6ae5091a2bc09ae11c"
+      },
+      {
+        "module": "MettapediaFourColor.SourceRegionFaceConnectivity",
+        "source_sha256": "b370a58ecf7c1195e48fff5c749a76ce5e3e64671e6af66e8fed3ac93cac2d00",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.349,
+        "olean_bytes": 516248,
+        "olean_sha256": "cdee246011ba6ad521585c6f17b9d7b52cc2858ea67dba39e9c2fb21b320c41a"
+      },
+      {
+        "module": "MettapediaFourColor.SourceExteriorFaceConnectivity",
+        "source_sha256": "3b1f854be0a845a9d29cdbdbaa38cb997f5186890b4ba938d12aa3d85d4f260c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.926,
+        "olean_bytes": 291480,
+        "olean_sha256": "5f094f5a4907a3ae1a23e9430622c3dee5e1ab3e486bc63394f85c4db31e0441"
+      },
+      {
+        "module": "MettapediaFourColor.SourceEarFaceShores",
+        "source_sha256": "65dbd8a2e1487557c0b65db361f80a193f2d9a561a17d78e819de03bb75294c7",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.941,
+        "olean_bytes": 727952,
+        "olean_sha256": "be8932e4bba3b88d3cd0724127b9da8326d6c7a5a8de6efb1e56dcdb5e775b02"
+      },
+      {
+        "module": "MettapediaFourColor.SourceBoundaryCycles",
+        "source_sha256": "9a8e5f779507939511d2d66132e552413da81b5c1101cb23bbe257533f45de39",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.836,
+        "olean_bytes": 306800,
+        "olean_sha256": "78f7e54d9384a9ecf72e47f6aeef1865479e8af8359e622c3138e5b73945afe7"
+      },
+      {
+        "module": "MettapediaFourColor.SourceBoundaryContour",
+        "source_sha256": "1a02835cdf176da922658ca16421b49f0127dc55d22ea31f3ffb665817ddcc10",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.195,
+        "olean_bytes": 417032,
+        "olean_sha256": "0a5afd0f17f5ddcb4b1358c25a3c8c51e348fbddb360d2003c6608b042ca9d54"
+      },
+      {
+        "module": "MettapediaFourColor.SourceEarBoundaryContour",
+        "source_sha256": "228b09adcc4fb8fd9d59261d693f52054a055b6448e59f15d6dbd361e639f491",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.932,
+        "olean_bytes": 793960,
+        "olean_sha256": "617790b5602306be0a66a671f16cc27c41d20567bc8d4673c7bc153f4f4eb9d2"
+      },
+      {
+        "module": "MettapediaFourColor.SourceEarContourAudit",
+        "source_sha256": "aabb026b740f8c8b0733de188ed95cbe5a3de886c59ddc1fba4774af81df848a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 10.271,
+        "olean_bytes": 3192,
+        "olean_sha256": "dde9202f26d23b1d965ca9df99937f1c21e2852190aaac167887096c45e74bee"
+      }
+    ],
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "jobs": 11747,
+      "exit_code": 0,
+      "includes_cached_jobs": true
+    }
+  },
+  "remaining": [
+    "A universally supplied compatible strictly decreasing operation on the actual four/five-ear contour, with admissible output and the twelve-odd resource budget.",
+    "Source admission through all recursive branches and discharged native/source induction.",
+    "Independent colouring of the original five/six sources with at most seventy-two vertices.",
+    "Higher-degree coverage for the full compositional proof."
+  ],
+  "simple_actual_frontier_cycle_proved": true,
+  "remaining_four_five_ear_colourings_closed": false,
+  "universal_five_six_theorem": false,
+  "full_goertzel_theorem": false,
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
