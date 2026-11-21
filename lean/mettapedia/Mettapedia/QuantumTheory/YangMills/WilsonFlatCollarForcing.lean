@@ -46,6 +46,19 @@ erasure factor consequently has no coupling-independent cap. Its exact
 cancellation and the same-variable reference partition must be retained.
 The incoming full Wilson integral is a class function of this physical link;
 no restriction of the integrated fine field to a subgroup is involved.
+
+A second calibration fixes an older flat field whose incoming means all
+have unit norm, retains the identity field and fixes the current exterior
+at identity. Every maximum of its literal two-kernel one-link profile has
+physical witness potential at least `49/200`. The fixed first-edge incoming
+row has relative factor `exp(-s)`. At the frozen width `s=4*betaStart`, that
+row pays the complete winding source and the `betaStart*S/288` curvature
+debit with remainder `exp(-betaStart/8)`, uniformly in reference index and
+selected source set. The same positive reference is retained after Haar
+integration. Its right numerator raises just this row to its unit-direction
+peak; that numerator/reference ratio is NOT bounded here. The old field in
+this calibration is fixed, rather than the full generated older-field
+integral. It is not a new source-entry, activity or signed-reserve gate.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -368,6 +381,20 @@ lemma sum_mean_norm_changed (n : ℕ) (h : SU2) :
   rw [hh] at hi
   exact hi.trans_eq (by ring)
 
+lemma changed_kernel_log_modulus (n : ℕ) {s : ℝ} (hs : 0≤s) (V : Field n) (h : SU2) :
+    |Real.log (SU2WilsonAveragedBlock.density n s (V,changedField n h))-
+      Real.log (SU2WilsonAveragedBlock.density n s (V,1))|≤(s/4)*‖quaternion h-1‖ := by
+  simp only [SU2WilsonAveragedBlock.density,ContinuousMap.coe_mk]
+  rw [Real.log_prod (fun l _=>(rho_pos s _ (V l)).ne'),
+    Real.log_prod (fun l _=>(rho_pos s _ (V l)).ne'),←sum_sub_distrib]
+  have hh := (abs_sum_le_sum_abs _ _).trans (sum_le_sum (s:=univ) (fun l _=>
+    WilsonRegionalMinimum.log_rho_input_modulus hs (mean (changedField n h) l) (mean 1 l) (V l)))
+  simp only [SU2WilsonAveragedLimit.mean_one,←mul_sum] at hh
+  have ht := mul_le_mul_of_nonneg_left (sum_mean_norm_changed n h) (show 0≤2*s by positivity)
+  have hc : 2*s*((1/8)*‖quaternion h-1‖)=(s/4)*‖quaternion h-1‖ := by ring
+  rw [hc] at ht
+  simpa only [SU2WilsonAveragedLimit.mean_one] using hh.trans ht
+
 lemma slice_log_modulus (n : ℕ) (β : ℝ) {s : ℝ} (hs : 0≤s) (h : SU2) :
     |Real.log (WilsonGeneratedSourceEntry.density n β s (changedField n h)*
         SU2WilsonAveragedBlock.density n s (fun _=>retained,changedField n h))-
@@ -384,19 +411,7 @@ lemma slice_log_modulus (n : ℕ) (β : ℝ) {s : ℝ} (hs : 0≤s) (h : SU2) :
   rw [hsum] at hp
   change |Real.log (WilsonGeneratedSourceEntry.density n β s (changedField n h))-
     Real.log (WilsonGeneratedSourceEntry.density n β s 1)|≤_ at hp
-  have hk : |Real.log (SU2WilsonAveragedBlock.density n s (fun _=>retained,changedField n h))-
-      Real.log (SU2WilsonAveragedBlock.density n s (fun _=>retained,1))|≤
-        (s/4)*‖quaternion h-1‖ := by
-    simp only [SU2WilsonAveragedBlock.density,ContinuousMap.coe_mk]
-    rw [Real.log_prod (fun l _=>(rho_pos s _ retained).ne'),Real.log_prod (fun l _=>(rho_pos s _ retained).ne'),
-      ←Finset.sum_sub_distrib]
-    have hh:=(Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum (s:=univ) (fun l _=>
-      WilsonRegionalMinimum.log_rho_input_modulus hs (mean (changedField n h) l) (mean 1 l) retained))
-    simp only [SU2WilsonAveragedLimit.mean_one,←Finset.mul_sum] at hh
-    have ht:=mul_le_mul_of_nonneg_left (sum_mean_norm_changed n h) (by positivity : 0≤2*s)
-    have hc : 2*s*((1/8)*‖quaternion h-1‖)=(s/4)*‖quaternion h-1‖:=by ring
-    rw [hc] at ht
-    simpa only [SU2WilsonAveragedLimit.mean_one] using hh.trans ht
+  have hk := changed_kernel_log_modulus n hs (fun _=>retained) h
   rw [Real.log_mul (WilsonGeneratedSourceEntry.density_pos n β s _).ne' (SU2WilsonAveragedBlock.density_pos n s _).ne',
     Real.log_mul (WilsonGeneratedSourceEntry.density_pos n β s _).ne' (SU2WilsonAveragedBlock.density_pos n s _).ne']
   have heq : ∀a b c d : ℝ,a+b-(c+d)=(a-c)+(b-d):=by intros;ring
@@ -686,5 +701,299 @@ theorem exists_forcing_peak_partition_lower (n : ℕ) (β : ℝ) {s : ℝ} (hs :
     (wilsonDensity_pos (doubleIndex n) β) (fun _=>retained) S (physicalRootConfig n 1) w hmax
     (by intro l _;rw [patched_physical_field];exact changedField_mean_annulus n _ l)
   exact ⟨w,hmax,by simpa only [S,Finset.card_singleton,pow_one] using hp⟩
+
+open scoped InnerProductSpace
+open SU2WilsonAveragedKernel SU2WilsonAveragedClassical
+open StrongCouplingCrossing WilsonDyadicGeometry SU2WilsonAveragedBlock
+open SU2WilsonCoordinates SU2WilsonBlockPilot SU2WilsonBlockIntegration SU2WilsonAveragedPaths
+open SU2WilsonAveragedRooted WilsonBlockGauge WilsonRegionalMinimum
+open WilsonKineticReference WilsonKineticWinding WilsonKineticWindingSources WilsonRegionalSourceErasure
+
+/-- A literal flat older field; every incoming normalized-kernel mean is a unit quaternion. -/
+def frameInput (n : ℕ) : Field (doubleIndex (doubleIndex n)) :=
+  referenceLift (fun _ : Link 4 (doubleIndex n)=>retained)
+
+lemma frameInput_mean (n : ℕ) (e : Link 4 (doubleIndex n)) :
+    mean (frameInput n) e=quaternion retained := mean_referenceLift _ _
+
+lemma frameInput_flat (n : ℕ) :
+    SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex (doubleIndex n)) (frameInput n)=0 := by
+  rw [frameInput,SU2WilsonAssembly.ScaleTwo.totalAction_referenceLift,retained_flat,mul_zero]
+
+lemma frameInput_annular (n : ℕ) (e : Link 4 (doubleIndex n)) : ‖mean (frameInput n) e‖=1 := by
+  rw [frameInput_mean,norm_quaternion]
+
+/-- The old field is fixed here; it is not integrated out as in sliceWeight. -/
+def frameProfile (n : ℕ) (s : ℝ) : C(SU2,ℝ) :=
+  ⟨fun h=>SU2WilsonAveragedBlock.density (doubleIndex n) s (changedField n h,frameInput n)*
+    SU2WilsonAveragedBlock.density n s (1,changedField n h),by fun_prop⟩
+
+lemma frameProfile_pos (n : ℕ) (s : ℝ) (h : SU2) : 0<frameProfile n s h :=
+  mul_pos (SU2WilsonAveragedBlock.density_pos _ _ _) (SU2WilsonAveragedBlock.density_pos _ _ _)
+
+lemma retained_pairings : pairing (1:SU2) (quaternion retained)=0 ∧
+    pairing retained (quaternion retained)=1 := by
+  constructor
+  · norm_num [pairing,quaternion_one,quaternion_retained,Quaternion.inner_def,axis]
+  · change ⟪quaternion retained,quaternion retained⟫_ℝ=1
+    rw [real_inner_self_eq_norm_sq,norm_quaternion]
+    norm_num
+
+lemma frameInput_log_gain (n : ℕ) (s : ℝ) (h : SU2) :
+    Real.log (SU2WilsonAveragedBlock.density (doubleIndex n) s (changedField n h,frameInput n))-
+      Real.log (SU2WilsonAveragedBlock.density (doubleIndex n) s (1,frameInput n))=
+        s*pairing h (quaternion retained) := by
+  simp only [SU2WilsonAveragedBlock.density,ContinuousMap.coe_mk,frameInput_mean]
+  rw [Real.log_prod (fun l _=>(rho_pos s _ _).ne'),Real.log_prod (fun l _=>(rho_pos s _ _).ne'),
+    ←sum_sub_distrib]
+  calc
+    _=Real.log (rho s (quaternion retained) h)-Real.log (rho s (quaternion retained) 1) := by
+      apply sum_eq_single (freeLink n)
+      · intro e _ he
+        simp only [changedField,Function.update_of_ne he,Pi.one_apply,sub_self]
+      · simp
+    _=_ := by rw [log_rho_eq,log_rho_eq,retained_pairings.1];ring
+
+lemma frameInput_gain (n : ℕ) (s : ℝ) :
+    SU2WilsonAveragedBlock.density (doubleIndex n) s (changedField n retained,frameInput n)=
+      Real.exp s*SU2WilsonAveragedBlock.density (doubleIndex n) s (1,frameInput n) := by
+  have h := frameInput_log_gain n s retained
+  rw [retained_pairings.2,mul_one] at h
+  have he := congrArg Real.exp h
+  rw [Real.exp_sub,Real.exp_log (SU2WilsonAveragedBlock.density_pos _ _ _),
+    Real.exp_log (SU2WilsonAveragedBlock.density_pos _ _ _)] at he
+  exact (div_eq_iff (SU2WilsonAveragedBlock.density_pos _ _ _).ne').mp he
+
+lemma frameProfile_gain (n : ℕ) {s : ℝ} (hs : 0≤s) :
+    Real.exp (7*s/8)*frameProfile n s 1≤frameProfile n s retained := by
+  have h := product_kernel_gain n hs (changedField n retained) 1
+  have hm := sum_mean_changed n retained
+  simp only [SU2WilsonAveragedLimit.mean_one] at hm
+  rw [hm] at h
+  have hp : pairing (1:SU2) ((1/8:ℝ) • (quaternion retained-1))= -1/8 := by
+    norm_num [pairing,quaternion_one,quaternion_retained,Quaternion.inner_def,axis]
+  rw [hp] at h
+  change Real.exp _*(SU2WilsonAveragedBlock.density (doubleIndex n) s (changedField n 1,frameInput n)*
+    SU2WilsonAveragedBlock.density n s (1,changedField n 1))≤
+    SU2WilsonAveragedBlock.density (doubleIndex n) s (changedField n retained,frameInput n)*
+      SU2WilsonAveragedBlock.density n s (1,changedField n retained)
+  rw [changedField_one,frameInput_gain]
+  have hh := mul_le_mul_of_nonneg_left h
+    (mul_pos (Real.exp_pos s)
+      (SU2WilsonAveragedBlock.density_pos (doubleIndex n) s (1,frameInput n))).le
+  have he : Real.exp (7*s/8)=Real.exp s*Real.exp (s*(-1/8)) := by rw [←Real.exp_add];congr 1;ring
+  have hd : Real.exp (7*s/8)*
+      (SU2WilsonAveragedBlock.density (doubleIndex n) s (1,frameInput n)*
+       SU2WilsonAveragedBlock.density n s (1,1))=
+      (Real.exp s*SU2WilsonAveragedBlock.density (doubleIndex n) s (1,frameInput n))*
+       (Real.exp (s*(-1/8))*SU2WilsonAveragedBlock.density n s (1,1)) := by rw [he];ring
+  exact hd.le.trans hh
+
+lemma frameProfile_log_modulus (n : ℕ) {s : ℝ} (hs : 0≤s) (h : SU2) :
+    |Real.log (frameProfile n s h)-Real.log (frameProfile n s 1)|≤
+      (5*s/4)*‖quaternion h-1‖ := by
+  have hi := kernel_output_modulus (doubleIndex n) hs (frameInput n) (changedField n h) 1
+  have hsum : (∑e : Link 4 (doubleIndex n),chordDistance (changedField n h e) 1)=‖quaternion h-1‖ := by
+    simp [changedField,Function.update,chordDistance,ite_sub,apply_ite]
+  simp only [Pi.one_apply] at hi
+  rw [hsum] at hi
+  have ho := changed_kernel_log_modulus n hs 1 h
+  change |Real.log (SU2WilsonAveragedBlock.density (doubleIndex n) s (changedField n h,frameInput n)*
+    SU2WilsonAveragedBlock.density n s (1,changedField n h))-
+    Real.log (SU2WilsonAveragedBlock.density (doubleIndex n) s (changedField n 1,frameInput n)*
+    SU2WilsonAveragedBlock.density n s (1,changedField n 1))|≤_
+  rw [changedField_one]
+  rw [Real.log_mul (SU2WilsonAveragedBlock.density_pos _ _ _).ne' (SU2WilsonAveragedBlock.density_pos _ _ _).ne',
+    Real.log_mul (SU2WilsonAveragedBlock.density_pos _ _ _).ne' (SU2WilsonAveragedBlock.density_pos _ _ _).ne']
+  have he : ∀a b c d : ℝ,a+b-(c+d)=(a-c)+(b-d) := by intros;ring
+  rw [he]
+  exact (abs_add_le _ _).trans ((add_le_add hi ho).trans_eq (by ring))
+
+/-- Flat old and retained fields and a flat physical exterior do not force a quiet kernel-only center. -/
+theorem frameProfile_maximizer_chord (n : ℕ) {s : ℝ} (hs : 0<s) (h : SU2)
+    (hmax : ∀u,frameProfile n s u≤frameProfile n s h) : (7/10:ℝ)≤‖quaternion h-1‖ := by
+  have hg := (frameProfile_gain n hs.le).trans (hmax retained)
+  have hl := Real.log_le_log (mul_pos (Real.exp_pos _) (frameProfile_pos n s 1)) hg
+  rw [Real.log_mul (Real.exp_ne_zero _) (frameProfile_pos n s 1).ne',Real.log_exp] at hl
+  have hb := (le_abs_self (Real.log (frameProfile n s h)-Real.log (frameProfile n s 1))).trans
+    (frameProfile_log_modulus n hs.le h)
+  have hx : s*(7/8)≤s*((5/4)*‖quaternion h-1‖) := by nlinarith only [hl,hb]
+  have hy := (mul_le_mul_iff_right₀ hs).mp hx
+  linarith only [hy]
+
+lemma changed_displacement (n : ℕ) (h : SU2) :
+    displacement (1 : Field (doubleIndex n)) (changedField n h)=potential h := by
+  simp [displacement,linkMove,changedField,Function.update,apply_ite,
+    SU2WilsonAssembly.Periodic.potential_one]
+
+lemma changed_action_le_potential (n : ℕ) (h : SU2) :
+    SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) (changedField n h)≤512*potential h := by
+  have hz (p : Plaquette 4 (doubleIndex n)) : WilsonWindingEnergyAllocation.action (1 : Field (doubleIndex n)) p=0 := by
+    simp [WilsonWindingEnergyAllocation.action,holonomy,SU2WilsonAssembly.Periodic.potential_one]
+  have ha := sum_le_sum (s:=(univ : Finset (Plaquette 4 (doubleIndex n))))
+    (fun p _=>plaquette_move (1 : Field (doubleIndex n)) (changedField n h) p)
+  simp only [hz,mul_zero,zero_add,←mul_sum] at ha
+  change (∑p,WilsonWindingEnergyAllocation.action (changedField n h) p)≤
+    8*(∑p : Plaquette 4 (doubleIndex n),plaquetteMove (1 : Field (doubleIndex n)) (changedField n h) p) at ha
+  have hm := plaquetteMove_sum_le (1 : Field (doubleIndex n)) (changedField n h)
+  rw [changed_displacement] at hm
+  rw [SU2WilsonAssembly.ScaleTwo.totalAction_apply]
+  change (∑p,WilsonWindingEnergyAllocation.action (changedField n h) p)≤_
+  linarith only [ha,hm]
+
+lemma changed_action_bound (n : ℕ) (h : SU2) :
+    SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) (changedField n h)≤1024 := by
+  have ha := changed_action_le_potential n h
+  have hp := (potential_bounds h).2
+  linarith only [ha,hp]
+
+/-- The complete winding source and the entire one-link curvature debit
+fit below the literal fixed-row penalty, with constants before all sources. -/
+lemma frame_source_debit_bound {βStart β : ℝ} (hβ : 0≤β) (hβmax : β≤βStart)
+    (n j : ℕ) (T : Finset (Plaquette 4 (doubleIndex n))) (h : SU2) :
+    2*WilsonKineticResponse.sourceRate*β*integerEnergy j T (changedField n h)+
+      βStart*SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) (changedField n h)/288≤
+        (31/8)*βStart := by
+  have hstart : 0≤βStart := hβ.trans hβmax
+  have hS : 0≤SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) (changedField n h) := by
+    rw [SU2WilsonAssembly.ScaleTwo.totalAction_apply]
+    exact sum_nonneg (fun _ _=>(potential_bounds _).1)
+  have hF := (integerEnergy_mono j (subset_univ T) (changedField n h)).trans
+    (integerEnergy_upper j (changedField n h))
+  have hσ : WilsonKineticResponse.sourceRate*integerEnergyUpper≤(1:ℝ)/8192 := by
+    have h := (mul_le_mul_of_nonneg_left integerEnergyUpper_le WilsonKineticResponse.sourceRate_pos.le).trans
+      sourceRate_mul_upper_le_wilson
+    norm_num [SU2WilsonAssembly.ScaleTwo.TreeGauge.jointSourceScale,
+      SU2WilsonAssembly.ScaleTwo.TreeGauge.thermalSourceScale] at h
+    exact h
+  have h1 := mul_le_mul_of_nonneg_left hF WilsonKineticResponse.sourceRate_pos.le
+  have h2 := mul_le_mul_of_nonneg_right hσ hS
+  have hE : WilsonKineticResponse.sourceRate*integerEnergy j T (changedField n h)≤
+      (1/8192)*SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) (changedField n h) := by
+    nlinarith only [h1,h2]
+  have h3 := mul_le_mul_of_nonneg_left hE hβ
+  have h4 := mul_le_mul_of_nonneg_right hβmax hS
+  have h5 := mul_le_mul_of_nonneg_left (changed_action_bound n h) hstart
+  nlinarith only [h3,h4,h5,hstart]
+
+lemma frame_row_ratio (s : ℝ) : rho s (quaternion retained) 1=
+    Real.exp (-s)*rho s (quaternion retained) retained := by
+  simp only [rho,weight,ContinuousMap.coe_mk,retained_pairings.1,retained_pairings.2,
+    mul_zero,mul_one,Real.exp_zero]
+  rw [←mul_div_assoc,←Real.exp_add,neg_add_cancel,Real.exp_zero]
+
+/-- The same field-dependent normalizer remains on both sides. No
+conditional partition is divided away to manufacture this price. -/
+theorem frame_source_row_payment {βStart β : ℝ} (hβ : 0≤β) (hβmax : β≤βStart)
+    (n j : ℕ) (T : Finset (Plaquette 4 (doubleIndex n))) (h : SU2) :
+    rho (4*βStart) (quaternion retained) 1*
+      Real.exp (2*WilsonKineticResponse.sourceRate*β*integerEnergy j T (changedField n h)+
+        βStart*SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) (changedField n h)/288)≤
+    rho (4*βStart) (quaternion retained) retained*Real.exp (-βStart/8) := by
+  rw [frame_row_ratio]
+  have he := Real.exp_le_exp.mpr (frame_source_debit_bound hβ hβmax n j T h)
+  have hm := mul_le_mul_of_nonneg_left he
+    (mul_nonneg (Real.exp_pos (-(4*βStart))).le
+      (rho_pos (4*βStart) (quaternion retained) retained).le)
+  apply hm.trans_eq
+  have hp : -(4*βStart)+(31/8)*βStart= -βStart/8 := by ring
+  calc
+    _=rho (4*βStart) (quaternion retained) retained*Real.exp (-(4*βStart)+(31/8)*βStart) := by
+      rw [Real.exp_add];ring
+    _=_ := by rw [hp]
+
+theorem exists_frameProfile_nonflat_maximizer (n : ℕ) {s : ℝ} (hs : 0<s) :
+    ∃h : SU2,(∀u,frameProfile n s u≤frameProfile n s h) ∧
+      (7/10:ℝ)≤‖quaternion h-1‖ := by
+  obtain ⟨h,_,hm⟩ := isCompact_univ.exists_isMaxOn
+    (show (Set.univ : Set SU2).Nonempty from ⟨1,Set.mem_univ _⟩)
+    (frameProfile n s).continuous.continuousOn
+  have hmax : ∀u,frameProfile n s u≤frameProfile n s h := fun u=>hm (Set.mem_univ u)
+  exact ⟨h,hmax,frameProfile_maximizer_chord n hs h hmax⟩
+
+theorem frameProfile_maximizer_curvature (n : ℕ) {s : ℝ} (hs : 0<s) (h : SU2)
+    (hmax : ∀u,frameProfile n s u≤frameProfile n s h) :
+    (49/200:ℝ)≤potential (holonomy (fun i=>changedField n h (linkAt (witnessPlaquette n) i))) := by
+  rw [witness_holonomy]
+  have hc := frameProfile_maximizer_chord n hs h hmax
+  have hsq := (sq_le_sq₀ (by norm_num : (0:ℝ)≤7/10) (norm_nonneg (quaternion h-1))).mpr hc
+  rw [norm_quaternion_sub_one_sq] at hsq
+  nlinarith only [hsq]
+
+/-- A fixed first-edge row is an actual factor of the incoming kernel. -/
+def frameTreeLink (n : ℕ) : Link 4 (doubleIndex n) := blockEdge (0,0) 0
+
+lemma changedField_frameTree (n : ℕ) (h : SU2) : changedField n h (frameTreeLink n)=1 := by
+  have he : frameTreeLink n≠freeLink n := by
+    intro h
+    have ht := WilsonBlockGauge.isTree_first (0 : Link 4 n)
+    change WilsonBlockGauge.IsTree (frameTreeLink n) at ht
+    rw [h] at ht
+    exact WilsonBlockGauge.not_isTree_second (0 : Link 4 n) ht
+  simp only [changedField,Function.update_of_ne he,Pi.one_apply]
+
+lemma literal_frame_row (n : ℕ) (s : ℝ) (h : SU2) :
+    rho s (mean (frameInput n) (frameTreeLink n)) (changedField n h (frameTreeLink n))=
+      rho s (quaternion retained) 1 := by rw [frameInput_mean,changedField_frameTree]
+
+/-- An arbitrary positive reference remains explicit on both sides. The
+right numerator replaces ONE fixed incoming row by its unit-direction peak;
+that numerator/reference quotient is not set to one. -/
+theorem frame_source_same_reference {βStart β : ℝ} (hβ : 0≤β) (hβmax : β≤βStart)
+    (n j : ℕ) (T : Finset (Plaquette 4 (doubleIndex n)))
+    (W : C(SU2,ℝ)) (hW : ∀h,0≤W h) (Zref : ℝ) (hZ : 0<Zref) :
+    (∫h : SU2,rho (4*βStart) (quaternion retained) 1*
+      Real.exp (2*WilsonKineticResponse.sourceRate*β*integerEnergy j T (changedField n h)+
+        βStart*SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) (changedField n h)/288)*W h)/Zref≤
+      Real.exp (-βStart/8)*
+        ((∫h : SU2,rho (4*βStart) (quaternion retained) retained*W h)/Zref) := by
+  have hp (h : SU2) : rho (4*βStart) (quaternion retained) 1*
+      Real.exp (2*WilsonKineticResponse.sourceRate*β*integerEnergy j T (changedField n h)+
+        βStart*SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) (changedField n h)/288)*W h≤
+      Real.exp (-βStart/8)*(rho (4*βStart) (quaternion retained) retained*W h) := by
+    exact (mul_le_mul_of_nonneg_right (frame_source_row_payment hβ hβmax n j T h) (hW h)).trans_eq (by ring)
+  have hi := integral_mono
+    (CompactTransferGap.IntegralKernel.integrable_continuous_fun volume (by fun_prop))
+    (CompactTransferGap.IntegralKernel.integrable_continuous_fun volume (by fun_prop)) hp
+  rw [integral_const_mul] at hi
+  exact (div_le_div_of_nonneg_right hi hZ.le).trans_eq (by ring)
+
+/-- Only one fixed incoming row is raised to its unit-direction peak.
+Every other actual kernel factor and normalizer remains. -/
+def framePeakProfile (n : ℕ) (s : ℝ) : C(SU2,ℝ) :=
+  (rho s (quaternion retained) retained/rho s (quaternion retained) 1) • frameProfile n s
+
+/-- A literal profile consumer, with an unmodified supplied reference on both
+sides. The remaining peak-profile/reference ratio is explicit and unbounded. -/
+theorem frame_source_profile_payment {βStart β : ℝ} (hβ : 0≤β) (hβmax : β≤βStart)
+    (n j : ℕ) (T : Finset (Plaquette 4 (doubleIndex n))) (Zref : ℝ) (hZ : 0<Zref) :
+    (∫h : SU2,Real.exp (2*WilsonKineticResponse.sourceRate*β*integerEnergy j T (changedField n h)+
+      βStart*SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) (changedField n h)/288)*
+        frameProfile n (4*βStart) h)/Zref≤
+    Real.exp (-βStart/8)*((∫h : SU2,framePeakProfile n (4*βStart) h)/Zref) := by
+  let r := rho (4*βStart) (quaternion retained) 1
+  let W : C(SU2,ℝ) := r⁻¹ • frameProfile n (4*βStart)
+  have hr : 0<r := rho_pos _ _ _
+  have hW (h : SU2) : 0≤W h := by
+    change 0≤r⁻¹*frameProfile n (4*βStart) h
+    exact mul_nonneg (inv_nonneg.mpr hr.le) (frameProfile_pos n (4*βStart) h).le
+  have hi := frame_source_same_reference hβ hβmax n j T W hW Zref hZ
+  have he0 : (fun h : SU2=>rho (4*βStart) (quaternion retained) 1*
+      Real.exp (2*WilsonKineticResponse.sourceRate*β*integerEnergy j T (changedField n h)+
+        βStart*SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) (changedField n h)/288)*W h)=
+      (fun h : SU2=>Real.exp (2*WilsonKineticResponse.sourceRate*β*integerEnergy j T (changedField n h)+
+        βStart*SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) (changedField n h)/288)*frameProfile n (4*βStart) h) := by
+    funext h
+    change (r*_)*(r⁻¹*frameProfile n (4*βStart) h)= _
+    field_simp [hr.ne']
+  have he1 : (fun h : SU2=>rho (4*βStart) (quaternion retained) retained*W h)=
+      fun h : SU2=>framePeakProfile n (4*βStart) h := by
+    funext h
+    change rho (4*βStart) (quaternion retained) retained*(r⁻¹*frameProfile n (4*βStart) h)=
+      (rho (4*βStart) (quaternion retained) retained/r)*frameProfile n (4*βStart) h
+    ring
+  rw [he0,he1] at hi
+  exact hi
+
 
 end Mettapedia.QuantumTheory.YangMills.WilsonFlatCollarForcing
