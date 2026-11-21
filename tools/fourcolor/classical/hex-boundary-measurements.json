@@ -1,0 +1,79 @@
+{
+  "status": "Lean_proved_finite_cell_variation_and_conditional_native_exclusion",
+  "scope": "Finite integer hex-cell chains retaining the central cross have boundary variation at least18. A complete signed identity on actual native core darts bounds that variation by core degree. Such a reading excludes the proved sparse saturated frontier. Universal source supply and preservation of the reading are not proved.",
+  "theorems": {
+    "variation": "FourColor.HexCellVariation.seed_boundary",
+    "actual_occurrences": "FourColor.HexCellVariation.boundary_le_occurrences",
+    "actual_core_degree": "FourColor.NativeHexBoundary.core_lower",
+    "frontier_exclusion": "FourColor.NativeHexBoundary.not_sparse"
+  },
+  "audit": {
+    "roots": 8,
+    "reachable_declarations": 7826,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "classical discharging",
+      "minimal-counterexample assumptions",
+      "bulk colouring tables"
+    ]
+  },
+  "validation": {
+    "fresh_modules": 3,
+    "frontend_wall_seconds": 22.177,
+    "warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.HexCellVariation",
+        "source_sha256": "24dfa9507278f1683040bf70e9da2be9b7e26b30044e4d3eac966c66e1fe2ba0",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.685,
+        "olean_bytes": 442800,
+        "olean_sha256": "409ba2ce6b1a91ecec0a708769281ff004216f6fba61c06ed46ed97fb6511acc"
+      },
+      {
+        "module": "MettapediaFourColor.NativeHexBoundary",
+        "source_sha256": "773b9307c0a95241b51d0ffec1c89adb553ee7c4747ba901b377006f7b683d93",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.457,
+        "olean_bytes": 265528,
+        "olean_sha256": "44a69802b0551e36dd03e08c7d21bd25565ee4867f3143d619d243f177f31c94"
+      },
+      {
+        "module": "MettapediaFourColor.NativeHexBoundaryAudit",
+        "source_sha256": "551ed0b39097007daa5973ac07cc28c5da8c0fbb730c342bd4155accd6d9e7db",
+        "exit_code": 0,
+        "frontend_wall_seconds": 8.035,
+        "olean_bytes": 2600,
+        "olean_sha256": "a04f845b2619a7f59a0111bf08132c2266cb06877b906aa71e8054aabda69037"
+      }
+    ],
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "jobs": 11747,
+      "exit_code": 0,
+      "includes_cached_jobs": true,
+      "existing_cached_warnings_present": true
+    }
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "remaining": [
+    "Supply the signed chain from actual original geometry and preserve it through every recursive branch used, or supply admitted geometric exits.",
+    "Discharge native Smaller and original SourceSmaller.",
+    "Independently colour original sources with at most72vertices.",
+    "Universal higher-degree coverage."
+  ],
+  "universal_source_reading_supplied": false,
+  "full_five_six_theorem": false,
+  "full_goertzel_theorem": false
+}
