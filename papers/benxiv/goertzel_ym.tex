@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{21 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2c4a237427cc4ccd1ea1223ce009787afa95d2b8/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2c4a237427cc4ccd1ea1223ce009787afa95d2b8/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2c4a237427cc4ccd1ea1223ce009787afa95d2b8/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b129ace640ca96c42862482de891868fddf4abe2/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b129ace640ca96c42862482de891868fddf4abe2/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b129ace640ca96c42862482de891868fddf4abe2/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -11770,6 +11770,57 @@ reconstruction or the signed conditional reserve. This single entry use
 of transport is not an induction; later sources still require fresh
 estimates from their actual generated effective forms.
 
+\paragraph{Scalar reference correction under the first generated law.}
+The complete integer-path reference has an exact scalar/vector split.
+For a based SU(2) plaquette $U_p$, the real part of its quaternion chord
+is $-V(U_p)$ and is invariant under conjugation. Thus the real parts of
+all integer-winding rows equal those of the corresponding finite-grid
+rows. The transported imaginary parts still retain every winding.
+\ymlean{WilsonReferenceScalar} proves
+\[
+ E^{\rm int}_{j,T}=E^{\rm vec}_{j,T}+R^{\rm sc}_{j,T},
+\]
+where $E^{\rm vec}$ keeps the Wilson reserve and the squared imaginary
+row norms, and $R^{\rm sc}$ is half the sum of squared real row components.
+Replace $V(U_q)$ by $\min\{V(U_q),\delta\}$ in those scalar rows to define
+the gauge-invariant mark $R^{\rm sc,\delta}_{j,T}$.
+This clips the mark; the probability law remains the full $\mu_1$ above.
+
+Put $u=u_{\rm ent}$, $H=H_1$ and $E=C_E$, and choose before volume
+\[
+ \delta_*=\frac{u}{8E}>0,\qquad C_{\rm sc}=\frac{64E(H+1)^2}{u^2}.
+\]
+For $\beta\geq C_{\rm sc}/16$ and $s\geq4\beta$, Lean proves
+\begin{equation}\label{eq:generated-scalar-reference-price}
+ \mathbb E_{\mu_1}e^{\beta R^{\rm sc,\delta_*}_{j,S}}
+       \leq e^{C_{\rm sc}|S|/\beta}.
+\end{equation}
+The reusable result in \ymprob{SelectedQuadraticSources} obtains this
+inverse-$\beta$ price from normalized selected-set linear sources, without
+independence. Its constant is polynomial in $H$.
+For $\beta\geq C_{\rm sc}/8$, the proved source slack also gives
+\begin{equation}\label{eq:generated-marked-scalar-reference-price}
+ \mathbb E_{\mu_1}\!\left[
+ e^{\sigma_E\beta E^{\rm int}_{k,T}}
+ e^{\beta R^{\rm sc,\delta_*}_{j,S}}\right]
+       \leq e^{H_1|T|/2+C_{\rm sc}|S|/\beta}.
+\end{equation}
+The reference indices $j,k$ and sets $S,T$ are arbitrary; the sets may
+overlap. The original $W_1$ normalization and raw winding-energy source remain explicit.
+For any $\varepsilon>0$, the threshold
+$\beta\geq\max\{C_{\rm sc}/16,C_{\rm sc}/\varepsilon\}$ makes the
+unmarked price at most $\varepsilon$ per anchor.
+
+The uncut scalar reference is unchanged. Its exact decomposition retains
+the scalar tail and both clipped/tail cross terms. The clipped and uncut
+marks agree when every plaquette potential is at most $\delta_*$;
+\eqref{eq:generated-scalar-reference-price} does not assume that event.
+These are value/source estimates, with no derivative of the minimum cutoff
+asserted. Tail and interface payment, the fixed-retained conditional
+collar/reference quotient, later generated-law sources and the signed
+reserve remain open. This is not a nonlinear RG contraction or a depth
+horizon; $j,k$ here label reference interactions in one fixed actual law.
+
 \paragraph{Physical regularity and rooted coordinate charts.}
 A coordinate half-chart around the odd-link lift is smaller than the
 physically regular sector. This distinction already occurs for the complete
@@ -16208,6 +16259,14 @@ and \path{thermal_physical_bad} for
 \eqref{eq:full-generated-source-entry}--\eqref{eq:full-generated-entry-birth}.
 These use the full first marginal and next joint law; they do not give a
 fixed-retained conditional or arbitrary-history estimate.
+\ymprob{SelectedQuadraticSources} proves \path{clipped_square_source}.
+\ymlean{WilsonReferenceScalar} proves \path{integerRow_re},
+\path{integerEnergy_split}, \path{scalar_reference_split},
+\path{first_generated_scalar_price} and
+\path{first_generated_marked_scalar_price} for
+\eqref{eq:generated-scalar-reference-price}--\eqref{eq:generated-marked-scalar-reference-price}.
+The scalar tail, its cross terms and differentiated cutoff contacts are
+not paid by those source estimates.
 \ymlean{WilsonCurrentSources} proves \path{source_curvature_lower},
 \path{selectedEnergy_variance_le}, \path{fiber_selectedEnergy_variance_le},
 \path{sourceLaw_probability} and \path{source_integral_density} for
@@ -16579,7 +16638,7 @@ trace-order and quotient certificates.
 
 The targeted leaves, Yang--Mills aggregate and
 \path{ProofStateRegression} build successfully. The exhaustive audit
-inspected $29\,185$ originating declarations in 369 modules,
+inspected $29\,270$ originating declarations in 371 modules,
 including absolute periodic Fourier inversion and exact finite-grid aliasing,
 the ordered integer-path kinetic completion, its signed winding Gram correction,
 uniform responses of every finite order, all-flat vanishing first jet and

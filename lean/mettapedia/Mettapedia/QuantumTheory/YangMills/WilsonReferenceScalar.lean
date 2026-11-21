@@ -394,7 +394,7 @@ lemma first_generated_scalar_double_price {β s : ℝ} (hβ : scalarPrice/8≤β
   congr 2
   field_simp
 
-/-- The actual source rate and both exact normalizations are retained. -/
+/-- The unchanged raw source is retained under the same normalized first law. -/
 theorem first_generated_marked_scalar_price {β s : ℝ} (hβ : scalarPrice/8≤β) (hs : 4*β≤s)
     (n j k : ℕ) (S T : Finset (Plaquette 4 (doubleIndex n))) :
     (∫U,Real.exp (sourceRate*β*integerEnergy k T U)*

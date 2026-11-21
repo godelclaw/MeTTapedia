@@ -1344,6 +1344,16 @@ coupling while both widths remain `4*betaStart`. This averages retained
 outputs; the fixed-retained collar reserve and later-law preservation
 remain open.
 
+The [scalar reference correction](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonReferenceScalar.lean)
+has an explicit inverse-coupling exponential price under the full first
+Wilson-generated law. Its exact scalar/vector split retains every winding;
+the clipped scalar mark is gauge invariant. With explicit constants C and
+delta, `beta>=C/16` gives entropy `C*card(S)/beta`. At `beta>=C/8` the marked
+version also retains the unchanged raw winding-energy source. The uncut tail,
+its cross terms and the fixed-retained collar/reference quotient remain open.
+These are value/source estimates, with no cutoff derivative or RG contraction
+asserted.
+
 The [flat exterior calibration](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonFlatCollarForcing.lean)
 proves that flat retained links and flat exterior plaquettes can still
 force a nonflat maximum of the actual one-link conditional Haar density.
