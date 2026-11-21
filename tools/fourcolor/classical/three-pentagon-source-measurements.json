@@ -43,7 +43,7 @@
   },
   "audit": {
     "roots": 16,
-    "reachable_declarations": 26114,
+    "reachable_declarations": 26125,
     "standard_axioms_only": true,
     "excludes_complete_theorem_original_certificates_discharging_and_minimality": true,
     "excludes_both_external_recursive_colouring_interfaces": true,
@@ -51,76 +51,100 @@
     "requires_actual_footprint_supply_seven_edge_frontier_and_complete_reconstruction": true
   },
   "validation": {
-    "fresh_modules": 8,
-    "fresh_frontend_seconds": 53.731,
+    "fresh_modules": 11,
+    "fresh_frontend_seconds": 84.216,
     "fresh_warnings": 0,
     "source_and_object_hashes_verified": true,
     "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
     "native_code_generation": false,
     "modules": [
       {
-        "module": "MettapediaFourColor.SourceRegionComponentSlack",
-        "source_sha256": "86f8d6d5d88dc61a06df4863413cf324beb40086294924fc73a8971ce636b03b",
+        "module": "MettapediaFourColor.SourceMarkedSixDensity",
+        "source_sha256": "662fa1d8d5f294f4562b006f702926269e7568b5061743a5e5249b268f098115",
         "exit_code": 0,
-        "frontend_wall_seconds": 5.387,
-        "olean_bytes": 475296,
-        "olean_sha256": "fdb6a3144b196baac99fb3a49b9dd3c06203776941a45e676a9a64d20b02c26f"
+        "frontend_wall_seconds": 4.599,
+        "olean_bytes": 360208,
+        "olean_sha256": "adf153b57e15dbdb64bdda4e16489c7b15b7e9774483a8e3e2860cdecd963a6d"
       },
       {
-        "module": "MettapediaFourColor.SourceRegionMarkedSix",
-        "source_sha256": "84d2c6643bcf126020eb4bc36ade2525aa416388e438ee551d45591061a3ff4f",
+        "module": "MettapediaFourColor.SourceFlatStarRegion",
+        "source_sha256": "06a9e2ff026b598e81053ac09f4ae7b767efeb740876dbe24a70e547f6bb5125",
         "exit_code": 0,
-        "frontend_wall_seconds": 4.769,
-        "olean_bytes": 476176,
-        "olean_sha256": "d58162cbc247d1561e95036086b3ea22577d0ce2062adbbe50f7ba31bf1d4ffc"
-      },
-      {
-        "module": "MettapediaFourColor.SourceRegionSevenBoundary",
-        "source_sha256": "a5ea4d55f1595d97567aee76112440eba5669f6e5de6f4285e542f6bf109ddf0",
-        "exit_code": 0,
-        "frontend_wall_seconds": 5.832,
-        "olean_bytes": 887808,
-        "olean_sha256": "3444a65fc3fd89f729aa4c6a7822320ce7c871f0d7fe31668000ed742af60d18"
+        "frontend_wall_seconds": 4.404,
+        "olean_bytes": 497488,
+        "olean_sha256": "0fa69e5a019e64c69ab6def22850676a60fd255d4bf9683bb3f0564f05344659"
       },
       {
         "module": "MettapediaFourColor.SourceBoundaryInteriorBudget",
-        "source_sha256": "833ddd1145a3a55a3920a00f0f98cd3abd1cc140522e5312f5914bdbe1f22e9c",
+        "source_sha256": "3f836003abb158cb581efa358d09fed5be23f357a59079668507a5623b7a0023",
         "exit_code": 0,
-        "frontend_wall_seconds": 4.588,
-        "olean_bytes": 195600,
-        "olean_sha256": "1189e14614f186c9ee3bc3af946ad54757cc7049477e68fa867ec2dd5705d9f7"
-      },
-      {
-        "module": "MettapediaFourColor.SourceThreePentagonFlatStar",
-        "source_sha256": "f6071bb70a5d5f4e165feeb789e403538bbb2caedfc25d2e7271bd4ed11936ce",
-        "exit_code": 0,
-        "frontend_wall_seconds": 4.767,
-        "olean_bytes": 666712,
-        "olean_sha256": "3eea2ebc24fedbe51d1eb945d799656a50fec4e986b82917e519972395e5dfc9"
+        "frontend_wall_seconds": 4.202,
+        "olean_bytes": 238216,
+        "olean_sha256": "f6a7f333be13eb66adfa6ac5f0ba5db2e3d96f60ca165f4ef4540f248eaee98e"
       },
       {
         "module": "MettapediaFourColor.SourceRetainedWheelInteriorFrame",
-        "source_sha256": "991393c30627eea744db0d663efabe915f2dadf530042829dc1cb8b60dc4b4bc",
+        "source_sha256": "3af116facfaa5c593975ebf0e2e39d4df88fa0f70010292c58e5eb024c14fedd",
         "exit_code": 0,
-        "frontend_wall_seconds": 6.592,
-        "olean_bytes": 1316496,
-        "olean_sha256": "3bc72388caa802e8dd46f168b2c6f4a19a69ff47df86699a17f5cdf4244691dc"
+        "frontend_wall_seconds": 6.836,
+        "olean_bytes": 1336120,
+        "olean_sha256": "68c5fe922e71b1a61b6cfa6565b8e95732943cfd74a5a69f0540e2a8b6935818"
+      },
+      {
+        "module": "MettapediaFourColor.SourceThreePentagonFlatStar",
+        "source_sha256": "19d8fd7468ea7899961a5670b4f8604fe3c90d404407d6302019705b1857c76d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.779,
+        "olean_bytes": 59528,
+        "olean_sha256": "7530490e6f401402da474c88771ee28edcf49f62565476beebcc990d82f117bc"
       },
       {
         "module": "MettapediaFourColor.SourceRetainedWheelThreePentagons",
         "source_sha256": "6c4627294a3c353cef816959546b1ba82661a34492215991a5f5a6d80ca34bef",
         "exit_code": 0,
-        "frontend_wall_seconds": 6.924,
+        "frontend_wall_seconds": 6.321,
         "olean_bytes": 838232,
         "olean_sha256": "76a23d919e7638390fdde670d0110be8583647b2983fd7443bc8d86be2971033"
+      },
+      {
+        "module": "MettapediaFourColor.SourceRegionBridge",
+        "source_sha256": "d03f7a2d585b8a097a192c2d1b5990fef37b60ba777f13e423e84020a85ca2e0",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.089,
+        "olean_bytes": 295448,
+        "olean_sha256": "cdccb2502391040c47679faef7061aeaa60982d215e2d8f8dc48d627c45421e3"
+      },
+      {
+        "module": "MettapediaFourColor.SourceRegionEightBoundary",
+        "source_sha256": "77598372aa0230d7d4eecdc6fb6c4b14b170dc5c9122e217224e2d0d066c8b5c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.156,
+        "olean_bytes": 761200,
+        "olean_sha256": "558e3c15e66b648a223e1722fe3803d370c719f8738804e9dc7e36c9e83fce18"
+      },
+      {
+        "module": "MettapediaFourColor.SourceRetainedWheelFrontierColouring",
+        "source_sha256": "ebee33ccd86f348cab4615bdee246c88173ce303d3138197fc50b7b72ea24af1",
+        "exit_code": 0,
+        "frontend_wall_seconds": 8.244,
+        "olean_bytes": 1565048,
+        "olean_sha256": "6e9a42fb1af3b0a07cc83e3286a38a4b69eb3a4899f314a78fb11c471d9e7db6"
       },
       {
         "module": "MettapediaFourColor.SourceThreePentagonAudit",
         "source_sha256": "491cf89a3a7d9716e3ea6fad5a8caaf8e3f8860bda7028d5ee14e0f52eceadfa",
         "exit_code": 0,
-        "frontend_wall_seconds": 14.872,
+        "frontend_wall_seconds": 14.103,
         "olean_bytes": 3208,
         "olean_sha256": "6ba4bcdb3a063c3545953d0c82172b41ba53dea050787ae57d9e7c6faf87444c"
+      },
+      {
+        "module": "MettapediaFourColor.SourceFlatStarFrontierAudit",
+        "source_sha256": "24bd46fa532a91041bcac86aaa43741d0b8a15e3ad5e4e48e339a1027801e504",
+        "exit_code": 0,
+        "frontend_wall_seconds": 22.483,
+        "olean_bytes": 3200,
+        "olean_sha256": "44a3b3398cd779b659400321b938bf69bdb5e19a8a589647f7227c3b33bccd45"
       }
     ],
     "lane_jobs": 11747,
@@ -132,5 +156,6 @@
     "original_certificates": 473,
     "discharging_rules": 32,
     "additional_removals": 0
-  }
+  },
+  "proof_reuse": "The three-pentagon region interface now uses the stronger shared six/seven-frontier peeling law; its original statement is preserved."
 }

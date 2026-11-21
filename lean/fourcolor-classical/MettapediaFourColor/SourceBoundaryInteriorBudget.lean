@@ -33,11 +33,13 @@ variable {V : Type} [Fintype V] [DecidableEq V]
   (closed : ∀ v, SourceRegionFrontier.interior rotation side v →
     ∀ w, G.Adj v w → side w)
 
-include degrees inside many tight frontier edges closed in
-theorem budget : 3 * Nat.card {v // SourceRegionFrontier.interior rotation side v} + 3 ≤
+include degrees inside many tight frontier closed in
+theorem exact_budget :
+    3 * Nat.card {v // SourceRegionFrontier.interior rotation side v} + 3 +
+      Nat.card (G.induce (SourceRegionFrontier.boundary rotation side : Set V)).edgeSet =
     Nat.card (G.induce {v | SourceRegionFrontier.interior rotation side v}).edgeSet +
       (Finset.univ.filter (fun v => SourceRegionFrontier.interior rotation side v ∧
-        G.degree v = 5)).card + 2 * m := by
+        G.degree v = 5)).card + 4 * m := by
   let I := SourceRegionFrontier.interior rotation side
   let B := SourceRegionFrontier.boundary rotation side
   let p := Finset.univ.filter (fun v => I v ∧ G.degree v = 5)
@@ -74,8 +76,16 @@ theorem budget : 3 * Nat.card {v // SourceRegionFrontier.interior rotation side 
   simp only [Finset.sum_const,smul_eq_mul,selectedCount] at sum
   change (∑ v ∈ Finset.univ.filter I, G.degree v) + p.card = Nat.card {v // I v} * 6 at sum
   change B.card = 2*m at frontier
-  change 2*m ≤ Nat.card (G.induce (B : Set V)).edgeSet at edges
-  change 3 * Nat.card {v // I v} + 3 ≤ Nat.card (G.induce {v | I v}).edgeSet + p.card + 2*m
+  change 3 * Nat.card {v // I v} + 3 + Nat.card (G.induce (B : Set V)).edgeSet =
+    Nat.card (G.induce {v | I v}).edgeSet + p.card + 4*m
+  omega
+
+include degrees inside many tight frontier edges closed in
+theorem budget : 3 * Nat.card {v // SourceRegionFrontier.interior rotation side v} + 3 ≤
+    Nat.card (G.induce {v | SourceRegionFrontier.interior rotation side v}).edgeSet +
+      (Finset.univ.filter (fun v => SourceRegionFrontier.interior rotation side v ∧
+        G.degree v = 5)).card + 2 * m := by
+  have account := exact_budget rotation degrees side inside many m tight frontier closed
   omega
 
 end

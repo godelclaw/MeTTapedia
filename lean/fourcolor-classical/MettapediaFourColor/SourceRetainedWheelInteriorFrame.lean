@@ -34,7 +34,13 @@ structure Frame (root : X) (p m : ℕ) : Prop where
   opposite : 7 ≤ Nat.card {x // ¬ I x}
   lower : 25 ≤ Nat.card {x // I x} + 3*m
   pentagons : (Finset.univ.filter (fun x => I x ∧ G.degree x = 5)).card ≤ p
+  frontier_edges : 2*m ≤ Nat.card
+    (G.induce (SourceRegionFrontier.boundary rotation side : Set X)).edgeSet
   budget : 3 * Nat.card {x // I x} + 3 ≤ Nat.card (G.induce {x | I x}).edgeSet + p + 2*m
+  exact_budget : 3 * Nat.card {x // I x} + 3 + Nat.card
+      (G.induce (SourceRegionFrontier.boundary rotation side : Set X)).edgeSet =
+    Nat.card (G.induce {x | I x}).edgeSet +
+      (Finset.univ.filter (fun x => I x ∧ G.degree x = 5)).card + 4*m
   hub : I root
   component : 7 ≤ Nat.card {x // SourceTightRegionComponent.component G I root hub x}
   six : G.degree root = 6
@@ -164,6 +170,8 @@ theorem supplied : Frame rotation R core q (P).hub p m := by
     omega
   have budget := SourceBoundaryInteriorBudget.budget rotation originalDegrees side shores.1 many m
     tight boundary boundaryEdges closed
+  have exactBudget := SourceBoundaryInteriorBudget.exact_budget rotation originalDegrees side
+    shores.1 many m tight boundary closed
   have lower := SourceEarHingeBudget.interior_lower rotation sphere originalDegrees R core
     remaining.degrees q A readback F geometry remaining.simple onto observed single fibres near
     independent full coreDegree (by omega) domain d six profile marked
@@ -183,7 +191,7 @@ theorem supplied : Frame rotation R core q (P).hub p m := by
       CoreWheelEntry.triple rotation domain d six profile (by decide : Even 6) i
     exact ⟨a,b,different,first,last,marked a atA,marked b atB⟩
   have hub := SourceWheelInteriorComponent.hub_interior rotation sphere R core q P marked
-  refine ⟨exterior,otherEnough,lower,pentagonCount,by omega,hub,
+  refine ⟨exterior,otherEnough,lower,pentagonCount,boundaryEdges,by omega,exactBudget,hub,
     SourceWheelInteriorComponent.component_count rotation sphere R core q P marked freeWithin rfl,
     ?_,?_,?_⟩
   · exact six
