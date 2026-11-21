@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{21 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0695155a541cba7c5a0e656a06db33302a8c5a76/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0695155a541cba7c5a0e656a06db33302a8c5a76/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0695155a541cba7c5a0e656a06db33302a8c5a76/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ec819bd69a0078f1aae02acf361c689094d343f7/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ec819bd69a0078f1aae02acf361c689094d343f7/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ec819bd69a0078f1aae02acf361c689094d343f7/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -14343,6 +14343,65 @@ older-field score variance of $-\log W_V$. It supplies neither the
 coupled source/reference comparison nor a signed marginal reserve,
 Poincar\'e inequality or iteration theorem.
 
+\paragraph{A source comparison in the actual joint law.}
+\ymlean{WilsonKernelSourceComparison} retains the full positive winding
+energy $F=E_{j,T}$ and its uniform second-response budget $H_{\rm ref}$.
+For arbitrary rooted fields $u,w$, without a regularity assumption on $w$,
+\[
+ F(U(u))\leq2F(U(w))+8H_{\rm ref}\sum_i\psi(u_iw_i^{-1}).
+\]
+Write $\tau$ for the frozen source rate, with
+$\tau H_{\rm ref}\leq10^{-9}$. Under the incoming-mean hypothesis of
+\eqref{eq:two-kernel-core-coercivity}, the same unsourced center $w$,
+chosen before $j,T,\beta,t$, satisfies, for $0\leq\beta\leq s/4$ and
+$0\leq t\leq\tau$,
+\begin{equation}\label{eq:joint-kernel-source-growth}
+ \log P_{X,V}(u)+t\beta F(U(u))
+ \leq\log P_{X,V}(w)+2t\beta F(U(w))
+       -\frac{s}{24}\sum_{i\in D}\psi(u_iw_i^{-1}).
+\end{equation}
+The remaining coefficient at $s=4\beta_0$ is $\beta_0/6$.
+The factor two on center energy is a one-step price, not an iterated
+source-rate bound.
+
+For a current collar $S$, core $D\subseteq S$, and its fixed exterior,
+now write $U(\zeta)$ for the corresponding rooted update and $U_{\rm er}$
+for the rooted field with $S$ erased. The literal insertion is
+$\mathcal H_B(\zeta)=
+ \exp\{\tau\beta[F(U(\zeta))-F(U_{\rm er})]\}\chi_B(U(\zeta))$.
+Define the jointly continuous mark
+\[
+ \Gamma_D(X,\zeta)=
+ \frac{\max_{u_D}|\mathcal H_B(\operatorname{update}(\zeta,D,u_D))
+                 P_{X,V}(\operatorname{update}(\zeta,D,u_D))|}
+      {\max_{u_D}P_{X,V}(\operatorname{update}(\zeta,D,u_D))}.
+\]
+It depends only on current coordinates outside $D$; the numerator may
+vanish. For every actual older density
+$A=\operatorname{wilsonPrefix}(n,h,\beta_0)$, $\beta_0\geq1$, the theorem
+\path{wilson_bad_source_upper} gives
+\begin{equation}\label{eq:joint-source-core-reference}
+ \frac{\int\mathcal H_B(\zeta)W_V(\zeta)\,dH(\zeta)}{Z_{\rm ref}}
+ \leq e^{|D|(5/2+16\log(2s))}
+ \frac{\int A(X)P_{X,V}(\zeta)\Gamma_D(X,\zeta)
+                  \,dH(X)\,dH(\zeta)}{Z_{\rm ref}}.
+\end{equation}
+Here $s=4\beta_0$, and both sides use the same literal completed-reference
+partition, including its declared reference interaction. No older integral
+is replaced by a supremum. On annular incoming means on $D$,
+\path{wilson_bad_coreRatio_bound} bounds $\Gamma_D$ by
+$\exp\{\tau\beta[2F(U(w))-F(U_{\rm er})]\}$ for
+$0\leq\beta\leq\beta_0$. This is a pointwise existence statement for $w$;
+the integrals continue to use the continuous mark $\Gamma_D$, without
+assuming a measurable center selector.
+
+The joint marked integral relative to $Z_{\rm ref}$ and the nonannular
+incoming fields remain unpaid. Separate curvature estimates on $X$ and
+$V$ do not align their fixed gauge frames; the kernel mismatch and tree
+factors remain in the joint weight. The bound uses $\chi_B\leq1$ and does
+not yet pay a price exponential in $|B|$, differentiated $C^4$ interfaces
+or the full signed contact-minus-variance reserve.
+
 \paragraph{Birth of discarded root patterns.}
 \ymlean{WilsonRootNoiseBirth} controls actual rooted fluctuations before
 conditioning on a retained field. Let $\psi(u)=1-\tfrac12\operatorname{Re}\Tr u$. Write $R(V)$ for the
@@ -16939,7 +16998,7 @@ trace-order and quotient certificates.
 
 The targeted leaves, Yang--Mills aggregate and
 \path{ProofStateRegression} build successfully. The exhaustive audit
-inspected $29\,559$ originating declarations in 375 modules,
+inspected $29\,618$ originating declarations in 376 modules,
 including absolute periodic Fourier inversion and exact finite-grid aliasing,
 the ordered integer-path kinetic completion, its signed winding Gram correction,
 uniform responses of every finite order, all-flat vanishing first jet and

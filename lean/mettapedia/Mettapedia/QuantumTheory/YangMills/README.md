@@ -4269,6 +4269,25 @@ including every finite Wilson prefix. The center depends on the previous
 field. Payment of nonannular incoming fields, the older-field score variance,
 the coupled reference comparison and the signed marginal reserve remain open.
 
+[WilsonKernelSourceComparison.lean](WilsonKernelSourceComparison.lean)
+compares the complete positive winding source with the actual two-kernel
+profile. Its uniform quadratic budget gives
+`F(U(u)) <= 2*F(U(w)) + 8*H_ref*sum potential(u_i*w_i^-1)`.
+The frozen source rate leaves conditional coefficient `s/24`, or
+`betaStart/6`, with the same unsourced center chosen before source data.
+For a signed continuous insertion, a jointly continuous core peak ratio
+allows zeros and keeps the previous field and current exterior under their
+actual joint weight. `wilson_bad_source_upper` uses the literal erased
+source, physical bad cutoff, every actual Wilson prefix and the SAME
+completed-reference partition on both sides. Its entropy is
+`card(D)*(5/2+16*log(8*betaStart))`. On incoming core means of norm at
+least `3/4`, `wilson_bad_coreRatio_bound` bounds this ratio by
+`exp(sourceRate*beta*(2*F(U(w))-F(U_erased)))`.
+The center is used only pointwise; no measurable selector is assumed.
+The joint marked integral, exceptional incoming fields, bad-pattern price,
+normalized C4 interfaces and signed reserve remain open. The factor two
+is not an iterated source-rate bound.
+
 [WilsonGeneratedSourceEntry.lean](WilsonGeneratedSourceEntry.lean) pays
 source entry under the FULL first generated marginal of the actual Wilson
 law. With bare beta>0, first width s>=4*beta and
