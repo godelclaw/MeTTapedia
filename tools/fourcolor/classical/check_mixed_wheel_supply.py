@@ -283,6 +283,24 @@ def main():
     assert len(source['source'])-len(target['source']) == 6*len(ears)
     assert H.degree(core) == 8
     assert all(H.degree(v) in (5, 6) for v in H if v != core)
+    # The simultaneous source quotient maps every removed ear into the core.
+    project = {v: core if v in ears else v for v in G}
+    projected_edges = {frozenset((project[u], project[v])) for u, v in G.edges
+                       if project[u] != project[v]}
+    assert projected_edges == {frozenset(edge) for edge in H.edges}
+    assert all(project[v] == v for v in H)
+    assert nx.is_connected(G.subgraph({core, *ears}))
+    old_darts = {(u, v) for u in G for v in G[u]}
+    kept_darts = {(u, v) for u in H for v in H[u]}
+    assert kept_darts <= old_darts
+    assert all((v, u) in kept_darts for u, v in kept_darts)
+    assert len(H)-H.number_of_edges()+len(target['triangles']) == 2
+    joint_source_quotient = dict(exact_graph_image=True, connected_core_fibre=True,
+                                retained_labels_exact=True, actual_dart_injection=True,
+                                dart_reversal_preserved=True, spherical_euler=True,
+                                target_vertices=len(H), target_darts=len(target['source']),
+                                actual_dart_drop=len(old_darts)-len(kept_darts),
+                                original_five_six_source_reachability_proved=False)
     five_positions = [i for i, v in enumerate(target['rings'][core]) if H.degree(v) == 5]
     assert len(five_positions) == 5
     # Exhaust the eight cyclic positions, not a class of outside graphs.
@@ -317,6 +335,7 @@ def main():
     print(json.dumps(dict(status='passed', source_vertices=len(G), source_darts=150,
                           native_core_degree=10, isolated_ears=2, odd_outside=12,
                           actual_ear_dart_drop=12, post_ear_core_degree=8,
+                          joint_source_ear_quotient=joint_source_quotient,
                           degree_five_rim_positions=5, compatible_pairings=0,
                           exact_eight_port_diamond=True,
                           diamond_exterior_disk=disk,

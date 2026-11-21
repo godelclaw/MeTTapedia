@@ -1,0 +1,106 @@
+{
+  "status": "Lean_proved_original_source_two_ear_closure_with_actual_joint_quotient",
+  "scope": "Finite simple spherical five/six original source, exact connected-fibre native quotient with singleton exterior, injective original labels agreeing with that quotient, and every odd exterior vertex either an original pentagon or native degree at most three. A simple saturated native quotient with twelve odd exterior vertices, two isolated ears, core degree ten and original core shore at least seven supplies a complete original-source four-colouring. No recursive colouring is assumed.",
+  "mathematical_changes": [
+    "Geometry supplies simultaneous deletion of arbitrary independent three-valent vertices; all selected vertices adjacent to the core map into that retained core.",
+    "Prove complete graph image, connected fibres, singleton exterior fibres, retained simplicity and exact labels for the simultaneous source quotient.",
+    "After joint deletion the actual core degree is m+6 when the input core degree is 2*m+6.",
+    "Every old odd exterior vertex not deleted labels a distinct original pentagon still outside the enlarged core, even when deletion changes its native parity.",
+    "At twelve-odd saturation at most m original pentagons are absorbed; original source region density colours the original map whenever 2*m+6<12.",
+    "Derive ear independence and core adjacency from the saturated geometric hypotheses; derive the opposite original shore size from actual native simplicity."
+  ],
+  "theorems": {
+    "actual_quotient": "FourColor.SourceJointEarAbsorption.graph",
+    "connected_source_fibres": "FourColor.SourceJointEarAbsorption.source_fibres",
+    "exact_source_graph": "FourColor.SourceJointEarAbsorption.source_graph",
+    "singleton_exterior": "FourColor.SourceJointEarAbsorption.source_single",
+    "joint_pentagon_account": "FourColor.SourceJointEarColouring.ear_budget",
+    "closed_original_source": "FourColor.SourceJointEarColouring.supplied_two_ear",
+    "geometric_batch_supplier": "FourColor.NativeEarBatch.supplied",
+    "strict_actual_dart_descent": "FourColor.NativeEarBatch.strict"
+  },
+  "trust_and_scope": {
+    "complete_original_colouring_output": true,
+    "recursive_colouring_input": false,
+    "original_source_ancestry_and_exact_readback_required": true,
+    "post_deletion_parity_preservation_assumed": false,
+    "all_original_sources_supply_these_hypotheses": false,
+    "three_or_more_ear_frontier_closed": false,
+    "universal_five_six_colouring": false,
+    "new_colouring_tables": false,
+    "new_graph_census": false
+  },
+  "audit": {
+    "roots": 14,
+    "reachable_declarations": 25034,
+    "standard_axioms_only": true,
+    "excludes_completed_four_colour_theorem": true,
+    "excludes_original_configuration_certificates": true,
+    "excludes_classical_discharging": true,
+    "excludes_minimal_counterexample_assumptions": true,
+    "excludes_native_and_source_recursive_colouring_inputs": true,
+    "requires_actual_batch_supply_source_graph_connected_fibres_core_degree_and_original_region_colouring": true
+  },
+  "validation": {
+    "fresh_modules": 3,
+    "fresh_frontend_wall_seconds": 16.338,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.SourceJointEarAbsorption",
+        "source_sha256": "e1a51fd8d4674ae34b3f72b2b7e64476ce9e98ad516aa0403b1554d2e00357de",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.701,
+        "olean_bytes": 509872,
+        "olean_sha256": "2f24d639859f17a082fd8558127a5ab5ec6c44985a7a2976b5db5654dddebf53"
+      },
+      {
+        "module": "MettapediaFourColor.SourceJointEarColouring",
+        "source_sha256": "cfdc686cae3a0e6da7a63ab232a3497094ce944bc7f03772ab8f40b313ccf880",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.811,
+        "olean_bytes": 374088,
+        "olean_sha256": "e94bdb1884314d7f822e0d975b3c30b29271a139307aafd75c9091e9982ceb8a"
+      },
+      {
+        "module": "MettapediaFourColor.SourceJointEarAudit",
+        "source_sha256": "b39b33b5d3ea60fb967fa1619cbae80e1c74ca99e9558c9165bd7f889ebc7dbd",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.826,
+        "olean_bytes": 3192,
+        "olean_sha256": "4bcfa6f8875e4c90804ebdbb1a5c86082afe844cec019add77df5116855008d5"
+      }
+    ],
+    "lane_jobs": 11747,
+    "lane_exit_code": 0,
+    "lane_completed_utc": "2026-11-21T09:17:26+00:00",
+    "cached_lane_warnings": "Existing warnings outside the changed leaves remain.",
+    "independent_program_check": "tools/fourcolor/classical/check_mixed_wheel_supply.py",
+    "literal_native_control": {
+      "actual_dart_drop": 12,
+      "actual_dart_injection": true,
+      "connected_core_fibre": true,
+      "dart_reversal_preserved": true,
+      "exact_graph_image": true,
+      "original_five_six_source_reachability_proved": false,
+      "retained_labels_exact": true,
+      "spherical_euler": true,
+      "target_darts": 138,
+      "target_vertices": 25
+    }
+  },
+  "remaining": [
+    "Independently supply the original-label invariant on every source history actually used.",
+    "Close three-or-more-ear saturation, all other recursive branches and independent original sources of at most seventy-two vertices.",
+    "Discharge both native and original-source recursive colouring interfaces in the universal five/six theorem.",
+    "Higher-degree coverage for the full compositional theorem remains beyond the five/six goal."
+  ],
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
