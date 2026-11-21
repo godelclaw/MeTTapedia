@@ -93,23 +93,31 @@ def curvatureRate : ℝ := sourceRate * wilsonReserve
 
 lemma curvatureRate_pos : 0 < curvatureRate := mul_pos sourceRate_pos wilsonReserve_pos
 
-private lemma square_le_shifted_exp {x h : ℝ} (hx : 0 ≤ x) (hh : 0 ≤ h) :
-    x ^ 2 ≤ 4 * h ^ 2 + 8 * Real.exp (x - h) := by
-  by_cases hsmall : x ≤ 2 * h
-  · nlinarith only [hx, hh, hsmall, Real.exp_pos (x-h)]
-  have hp := Real.pow_div_factorial_le_exp (x/2) (by positivity) 2
-  norm_num only [Nat.factorial_succ, Nat.factorial_zero, Nat.cast_mul,
-    Nat.cast_ofNat, Nat.cast_one, mul_one] at hp
-  have he : Real.exp (x/2) ≤ Real.exp (x-h) :=
-    Real.exp_le_exp.mpr (by linarith only [hsmall])
-  nlinarith only [hp, he, sq_nonneg h]
+private lemma power_le_shifted_exp {x h : ℝ} (hx : 0≤x) (hh : 0≤h) (k : ℕ) :
+    x^k≤(2*h)^k+(2^k*(k.factorial:ℝ))*Real.exp (x-h) :=by
+  by_cases hsmall : x≤2*h
+  · exact (pow_le_pow_left₀ hx hsmall k).trans (le_add_of_nonneg_right (by positivity))
+  have hp:=Real.pow_div_factorial_le_exp (x/2) (by positivity) k
+  have he : Real.exp (x/2)≤Real.exp (x-h):=Real.exp_le_exp.mpr (by linarith only [hsmall])
+  have hfact : (0:ℝ)<(k.factorial:ℝ):=by positivity
+  calc
+    x^k=2^k*(x/2)^k:=by rw [div_pow];field_simp
+    _≤2^k*((k.factorial:ℝ)*Real.exp (x/2)):=
+      mul_le_mul_of_nonneg_left (by simpa only [mul_comm] using (div_le_iff₀ hfact).mp hp) (by positivity)
+    _=(2^k*(k.factorial:ℝ))*Real.exp (x/2):=by ring
+    _≤(2^k*(k.factorial:ℝ))*Real.exp (x-h):=
+      mul_le_mul_of_nonneg_left he (by positivity)
+    _≤(2*h)^k+(2^k*(k.factorial:ℝ))*Real.exp (x-h):=
+      le_add_of_nonneg_left (by positivity)
 
-private lemma neighborhood_square_source (n j : ℕ) {β s : ℝ}
+/-- Every source-marked local curvature power under the actual first generated law.
+The factorial and entropy prices are explicit and independent of volume. -/
+theorem source_neighborhood_power (k n j : ℕ) {β s : ℝ}
     (hβ : 0 < β) (hs : 4 * β ≤ s) (l : Link 4 n)
     (T : Finset (Plaquette 4 (doubleIndex n))) :
-    (∫ U, Real.exp (sourceRate * β * energy j T U) * (neighborhoodAction U l) ^ 2
+    (∫ U, Real.exp (sourceRate * β * energy j T U) * (neighborhoodAction U l) ^ k
       ∂fineLaw n (WilsonGeneratedSourceEntry.density n β s)) ≤
-      ((4 * (256 * WilsonGeneratedSourceEntry.entropy) ^ 2 + 8) / (curvatureRate * β) ^ 2) *
+      (((512 * WilsonGeneratedSourceEntry.entropy)^k+2^k*(k.factorial:ℝ)) / (curvatureRate * β) ^ k) *
         Real.exp (WilsonGeneratedSourceEntry.entropy * (T.card : ℝ)) := by
   let μ := fineLaw n (WilsonGeneratedSourceEntry.density n β s)
   let : IsProbabilityMeasure μ :=
@@ -123,10 +131,11 @@ private lemma neighborhood_square_source (n j : ℕ) {β s : ℝ}
     unfold neighborhoodAction SU2WilsonBlockIntegration.potential holonomy
     fun_prop
   have hpoint (U : Field (doubleIndex n)) :
-      a ^ 2 * (Real.exp (sourceRate * β * energy j T U) * (neighborhoodAction U l) ^ 2) ≤
-        (4 * h ^ 2) * Real.exp (sourceRate * β * energy j T U) +
-          (8 * Real.exp (-h)) * Real.exp ((2 * sourceRate) * β * energy j (N ∪ T) U) := by
-    have hb := square_le_shifted_exp (mul_nonneg ha.le (neighborhoodAction_nonneg U l)) hh
+      a ^ k * (Real.exp (sourceRate * β * energy j T U) * (neighborhoodAction U l) ^ k) ≤
+        ((2*h)^k) * Real.exp (sourceRate * β * energy j T U) +
+          ((2^k*(k.factorial:ℝ)) * Real.exp (-h)) * Real.exp ((2 * sourceRate) * β * energy j (N ∪ T) U) := by
+    have hb := power_le_shifted_exp (mul_nonneg ha.le (neighborhoodAction_nonneg U l)) hh k
+    simp only [mul_pow] at hb
     have hm := mul_le_mul_of_nonneg_left hb (Real.exp_pos (sourceRate * β * energy j T U)).le
     have he := energy_lower j N U
     have hn : energy j N U ≤ energy j (N ∪ T) U :=
@@ -146,9 +155,11 @@ private lemma neighborhood_square_source (n j : ℕ) {β s : ℝ}
       rw [← Real.exp_add, ← Real.exp_add]
       apply Real.exp_le_exp.mpr
       linarith only [hl]
-    nlinarith only [hm, hexp]
+    have hscaled := mul_le_mul_of_nonneg_left hexp (by positivity : (0:ℝ)≤2^k*(k.factorial:ℝ))
+    simp only [mul_pow]
+    nlinarith only [hm,hscaled]
   have hI : Integrable (fun U => Real.exp (sourceRate * β * energy j T U) *
-      (neighborhoodAction U l) ^ 2) μ :=
+      (neighborhoodAction U l) ^ k) μ :=
     CompactTransferGap.IntegralKernel.integrable_continuous_fun _ (by fun_prop)
   have hG : Integrable (fun U => Real.exp (sourceRate * β * energy j T U)) μ :=
     CompactTransferGap.IntegralKernel.integrable_continuous_fun _ (by fun_prop)
@@ -163,10 +174,10 @@ private lemma neighborhood_square_source (n j : ℕ) {β s : ℝ}
     apply Real.exp_le_exp.mpr
     have he := mul_nonneg (mul_pos sourceRate_pos hβ).le (energy_nonneg j T U)
     linarith only [he]
-  have hi := integral_mono (hI.const_mul (a ^ 2))
-    ((hG.const_mul (4 * h ^ 2)).add (hE.const_mul (8 * Real.exp (-h)))) hpoint
+  have hi := integral_mono (hI.const_mul (a ^ k))
+    ((hG.const_mul ((2*h)^k)).add (hE.const_mul ((2^k*(k.factorial:ℝ)) * Real.exp (-h)))) hpoint
   simp only [Pi.add_apply] at hi
-  rw [integral_add (hG.const_mul (4 * h ^ 2)) (hE.const_mul (8 * Real.exp (-h))),
+  rw [integral_add (hG.const_mul ((2*h)^k)) (hE.const_mul ((2^k*(k.factorial:ℝ)) * Real.exp (-h))),
     integral_const_mul, integral_const_mul, integral_const_mul] at hi
   have hsource := WilsonGeneratedSourceEntry.short_source n j hβ hs (N ∪ T)
   have hcard : ((N ∪ T).card : ℝ) ≤ 256 + (T.card : ℝ) := by
@@ -176,25 +187,37 @@ private lemma neighborhood_square_source (n j : ℕ) {β s : ℝ}
   have hs' : Real.exp (WilsonGeneratedSourceEntry.entropy * ((N ∪ T).card : ℝ)) ≤
       Real.exp (WilsonGeneratedSourceEntry.entropy * (256 + (T.card : ℝ))) :=
     Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hcard WilsonGeneratedSourceEntry.entropy_pos.le)
-  have hfinal : a ^ 2 * (∫ U, Real.exp (sourceRate * β * energy j T U) *
-      (neighborhoodAction U l) ^ 2 ∂μ) ≤
-        (4 * h ^ 2 + 8) * Real.exp (WilsonGeneratedSourceEntry.entropy * (T.card : ℝ)) := by
+  have hfinal : a ^ k * (∫ U, Real.exp (sourceRate * β * energy j T U) *
+      (neighborhoodAction U l) ^ k ∂μ) ≤
+        ((2*h)^k+2^k*(k.factorial:ℝ)) * Real.exp (WilsonGeneratedSourceEntry.entropy * (T.card : ℝ)) := by
     calc
       _ ≤ _ := hi
-      _ ≤ (4 * h ^ 2) * Real.exp (WilsonGeneratedSourceEntry.entropy * (T.card : ℝ)) +
-          (8 * Real.exp (-h)) * Real.exp (WilsonGeneratedSourceEntry.entropy * (256 + (T.card : ℝ))) :=
+      _ ≤ ((2*h)^k) * Real.exp (WilsonGeneratedSourceEntry.entropy * (T.card : ℝ)) +
+          ((2^k*(k.factorial:ℝ)) * Real.exp (-h)) * Real.exp (WilsonGeneratedSourceEntry.entropy * (256 + (T.card : ℝ))) :=
         add_le_add (mul_le_mul_of_nonneg_left hsourceG (by positivity))
           (mul_le_mul_of_nonneg_left (hsource.trans hs') (by positivity))
       _ = _ := by
-        rw [mul_assoc (8 : ℝ), ← Real.exp_add]
+        rw [mul_assoc (2^k*(k.factorial:ℝ)), ← Real.exp_add]
         have he : -h + WilsonGeneratedSourceEntry.entropy * (256 + (T.card : ℝ)) =
             WilsonGeneratedSourceEntry.entropy * (T.card : ℝ) := by dsimp [h]; ring
         rw [he]
         ring
-  have hres : (∫ U, Real.exp (sourceRate * β * energy j T U) * (neighborhoodAction U l) ^ 2 ∂μ) ≤
-      ((4 * h ^ 2 + 8) * Real.exp (WilsonGeneratedSourceEntry.entropy * (T.card : ℝ))) / a ^ 2 :=
-    (le_div_iff₀ (sq_pos_of_pos ha)).mpr (by simpa only [mul_comm] using hfinal)
+  have hres : (∫ U, Real.exp (sourceRate * β * energy j T U) * (neighborhoodAction U l) ^ k ∂μ) ≤
+      (((2*h)^k+2^k*(k.factorial:ℝ)) * Real.exp (WilsonGeneratedSourceEntry.entropy * (T.card : ℝ))) / a ^ k :=
+    (le_div_iff₀ (pow_pos ha k)).mpr (by simpa only [mul_comm] using hfinal)
   convert hres using 1
+  ring
+
+
+private lemma neighborhood_square_source (n j : ℕ) {β s : ℝ}
+    (hβ : 0 < β) (hs : 4 * β ≤ s) (l : Link 4 n)
+    (T : Finset (Plaquette 4 (doubleIndex n))) :
+    (∫ U, Real.exp (sourceRate * β * energy j T U) * (neighborhoodAction U l) ^ 2
+      ∂fineLaw n (WilsonGeneratedSourceEntry.density n β s)) ≤
+      ((4 * (256 * WilsonGeneratedSourceEntry.entropy) ^ 2 + 8) / (curvatureRate * β) ^ 2) *
+        Real.exp (WilsonGeneratedSourceEntry.entropy * (T.card : ℝ)) := by
+  convert source_neighborhood_power 2 n j hβ hs l T using 1
+  norm_num
   ring
 
 /-- A reusable source-marked local curvature moment under the full first
