@@ -1,0 +1,118 @@
+{
+  "status": "Lean_proved_uniform_joint_paid_ear_law_and_closed_four_ear_five_ear_consumers",
+  "scope": "Any finite independent family of three-valent ears adjacent to one retained core in a native triangular sphere. Noncore neighbour sets are pairwise disjoint, and each ear has an odd noncore neighbour. No upper bound is imposed on the number of selected ears.",
+  "joint_law": {
+    "odd_count": "child_odd_outside + selected_ears <= parent_odd_outside",
+    "actual_vertices": "child_vertices + selected_ears = parent_vertices",
+    "actual_darts": "child_darts + 6*selected_ears = parent_darts",
+    "admission": "Noncore upper degree six and remote lower degree five are preserved.",
+    "closed_colouring_condition": "parent_odd_outside <= 8 + selected_ears",
+    "witnesses": "One complete child colouring restores all selected ears, preserving every retained vertex value."
+  },
+  "Lean_proved": {
+    "distinct_actual_payments": "FourColor.NativePaidEarBatch.payment_injective",
+    "joint_odd_account": "FourColor.NativePaidEarBatch.joint_budget",
+    "actual_vertex_account": "FourColor.NativePaidEarBatch.vertex_count",
+    "actual_dart_account": "FourColor.NativePaidEarBatch.dart_count",
+    "strict_actual_dart_descent": "FourColor.NativePaidEarBatch.strict_darts",
+    "preserved_geometric_frame": "FourColor.NativePaidEarBatch.frame",
+    "supplied_actual_joint_child_and_complete_reconstruction": "FourColor.NativePaidEarBatch.supplied",
+    "closed_unbounded_paid_family": "FourColor.NativePaidEarBatch.colourable",
+    "complete_four_ear_parent": "FourColor.PaidWheelClosure.four_ear",
+    "complete_five_ear_parent": "FourColor.PaidWheelClosure.five_ear"
+  },
+  "actual_consumers": [
+    {
+      "original_ears": 4,
+      "parent_vertices": 41,
+      "parent_darts": 234,
+      "postear_vertices": 37,
+      "wheel_child_vertices": 21,
+      "wheel_child_odd_outside": 10,
+      "paid_ears": 2,
+      "closed_child_vertices": 19,
+      "closed_child_darts": 102,
+      "closed_child_odd_outside_bound": 8,
+      "total_actual_dart_drop": 132,
+      "actual_dart_injection_preserves_reversal": true,
+      "smaller_colouring_premise": false
+    },
+    {
+      "original_ears": 5,
+      "parent_vertices": 45,
+      "parent_darts": 258,
+      "postear_vertices": 40,
+      "wheel_child_vertices": 22,
+      "wheel_child_odd_outside": 9,
+      "paid_ears": 1,
+      "closed_child_vertices": 21,
+      "closed_child_darts": 114,
+      "closed_child_odd_outside_bound": 8,
+      "total_actual_dart_drop": 144,
+      "actual_dart_injection_preserves_reversal": true,
+      "smaller_colouring_premise": false
+    }
+  ],
+  "audit": {
+    "roots": 28,
+    "closed_endpoints": 8,
+    "reachable_declarations": 22979,
+    "standard_axioms_only": true,
+    "excludes_completed_theorem_classical_certificates_discharging_and_minimality": true,
+    "excludes_both_old_recursive_interfaces": true,
+    "closed_endpoint_types_have_no_smaller_colouring_premise": true,
+    "actual_joint_batch_eight_odd_induction_and_both_wheel_reconstructions_required": true
+  },
+  "validation": {
+    "fresh_modules": 3,
+    "fresh_frontend_seconds": 23.315,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.NativePaidEarBatch",
+        "source_sha256": "9711dc5cb0486c9a026e0751b7b1ece87a332bfc333999f06623fd2dea61c2ea",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.132,
+        "olean_bytes": 667032,
+        "olean_sha256": "e330981975834074e0b2205f16cdaada7a2fe2e97a60324265e46c0bf138657b"
+      },
+      {
+        "module": "MettapediaFourColor.PaidWheelClosure",
+        "source_sha256": "3ddc262ad799f353bba17ab9f47d52b7e66df09f2f0496b5afafa168d454b603",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.21,
+        "olean_bytes": 348240,
+        "olean_sha256": "3287d8502336c752fb749780eac46acd7741221378038cac143dcae54302648c"
+      },
+      {
+        "module": "MettapediaFourColor.PaidWheelClosureAudit",
+        "source_sha256": "8bd5b9d34411db6fb21a14a9112aaa6e7d853513f75e5a02f8b93dfdf09be889",
+        "exit_code": 0,
+        "frontend_wall_seconds": 14.973,
+        "olean_bytes": 3192,
+        "olean_sha256": "68145bd34bcb647ec6cc4746f18530d85c0ca68afa7f9349788733a7ab695cd5"
+      }
+    ],
+    "lane_jobs": 11747,
+    "lane_exit": 0,
+    "lane_includes_cached_jobs": true
+  },
+  "scope_limits": [
+    "The paid-ear theorem has explicit geometric star-separation and odd-neighbour conditions. It does not assert every remaining source return supplies enough paid ears.",
+    "Both preserved native parents are now independently coloured, replacing their earlier conditional status. Initial original five/six wheel histories reaching those parents are not supplied.",
+    "An arbitrary graph-image quotient of an original source is not by itself a colouring reconstruction of the contracted region.",
+    "Universal twelve-odd and source continuation, independent original sources with at most seventy-two vertices, and higher-degree coverage remain open.",
+    "The finite checks identify complete graph geometry. No colouring assignment or boundary search table is stored."
+  ],
+  "universal_five_six_theorem": false,
+  "full_goertzel_theorem": false,
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
