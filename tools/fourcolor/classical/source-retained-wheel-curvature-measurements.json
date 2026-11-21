@@ -1,0 +1,131 @@
+{
+  "status": "Lean_proved_retained_wheel_interior_curvature_and_first_cap_source_colouring",
+  "scope": "An actual original five/six spherical source with a geometrically supplied six-wheel retained in the exact single core of a source-admitted simple saturated native quotient. Complete original labels, actual source graph image, connected fibres and native geometric guards remain explicit. The source is coloured when the old core has at most one original pentagon, or at most three with four ears. An actual first parallel cap from exact original parity supplies the one-defect bound and all source transport inputs.",
+  "Lean_proved": {
+    "connected_exterior_density_without_connected_interior": "FourColor.SourceConnectedExteriorDensity.colourable_or_bound",
+    "actual_original_free_attachments_enter_core_or_selected_ears": "FourColor.SourceRetainedWheelInterior.free_within",
+    "geometric_original_wheel_supplies_seven_strict_interior_vertices": "FourColor.SourceRetainedWheelInterior.geometric",
+    "nested_incidence_forces_interior_curvature": "FourColor.SourceBoundaryInteriorCurvature.colourable_or_bound",
+    "source_coloured_or_twelve_le_core_pentagons_plus_twice_ears_and_core_pentagons_le_ears": "FourColor.SourceRetainedWheelCurvature.geometric",
+    "source_colour_from_at_most_one_core_pentagon": "FourColor.SourceRetainedWheelColouring.colourable_of_at_most_one",
+    "four_ears_and_at_most_three_core_pentagons_colour_source": "FourColor.SourceRetainedWheelColouring.colourable_four_ears_of_at_most_three",
+    "exact_remaining_four_ear_four_pentagon_or_five_ear_two_to_five_pentagon_domain": "FourColor.SourceRetainedWheelColouring.remaining_cases",
+    "source_pentagons_paid_by_actual_exceptional_odd_observations": "FourColor.OriginalOddDefectBudget.source_count",
+    "ordinary_four_reduction_does_not_increase_odd_defects": "FourColor.OriginalOddDefectBudget.four_le",
+    "ordinary_two_reduction_does_not_increase_odd_defects": "FourColor.OriginalOddDefectBudget.two_le",
+    "saturated_source_with_at_most_one_odd_defect_is_coloured": "FourColor.SourceRetainedWheelColouring.colourable_of_one_odd_defect",
+    "first_actual_cap_from_exact_parity_supplies_at_most_one_odd_defect": "FourColor.SourceFirstCapColouring.exceptional_bound",
+    "actual_saturated_first_cap_colours_original_retained_wheel_source": "FourColor.SourceFirstCapColouring.colourable"
+  },
+  "audit": {
+    "geometric_roots": 10,
+    "source_consumers": 9,
+    "reachable_declarations": 27051,
+    "standard_axioms_only": true,
+    "excludes_completed_theorem_original_certificates_discharging_minimality_and_both_recursive_colouring_interfaces": true,
+    "geometric_roots_additionally_exclude_original_source_colouring_endpoints": true
+  },
+  "validation": {
+    "fresh_modules": 9,
+    "fresh_frontend_seconds": 57.96,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.SourceConnectedExteriorDensity",
+        "source_sha256": "f96c467c86a48da95faf06d91ffdf36389bd89b029a63d40aefc7c3b89e644ac",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.621,
+        "olean_bytes": 595960,
+        "olean_sha256": "b0214486cb62958f3f38efbff80862756737d63d75bd5b6d36f9a122892c2c18"
+      },
+      {
+        "module": "MettapediaFourColor.SourceRetainedWheelInterior",
+        "source_sha256": "ffb41c5bbeb4fea0c3384b831c2b27fca756edc18b56a73b05744b9b8f476fe6",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.917,
+        "olean_bytes": 378488,
+        "olean_sha256": "4dd913b912c61c431f14ad9e646b52fadb272ee58192a4d9cb5ae0288277804f"
+      },
+      {
+        "module": "MettapediaFourColor.SourceBoundaryInteriorCurvature",
+        "source_sha256": "158c6d2c04f21077082c9400acd12268ec1f09a090ba5f1536e3cd982cfb0f08",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.09,
+        "olean_bytes": 232088,
+        "olean_sha256": "d222244f874e7c329e57c45587c75b3ba86d1ae5e7683de7da44bb2bae625cb3"
+      },
+      {
+        "module": "MettapediaFourColor.SourceRetainedWheelCurvature",
+        "source_sha256": "a7236eb62d14256ee1dbc052f59d28af5153b038ac90075fefe6c1c8dc0a6f36",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.556,
+        "olean_bytes": 960408,
+        "olean_sha256": "a8b77978df6828cd604d2e8c2ec93e2132a360b95a35b191396be632d7bc5257"
+      },
+      {
+        "module": "MettapediaFourColor.SourceExceptionalOddCount",
+        "source_sha256": "adc8051021e0b601b649af6028abe6082631ddd6acbd36628198e7fbf92a9a7b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.413,
+        "olean_bytes": 96840,
+        "olean_sha256": "e8a0893914b8debb0e363df1f77627253d212b257e7de7157adc668cdf275961"
+      },
+      {
+        "module": "MettapediaFourColor.OriginalOddDefectBudget",
+        "source_sha256": "dd4101dc60a0672dc98afbd0ba4c1170f448db8e70bbe9177f17a372f2c87a20",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.844,
+        "olean_bytes": 232032,
+        "olean_sha256": "2b104dde3e5a400e30672fea0d891a2f748370fa4a69fa7661628070e47e81d8"
+      },
+      {
+        "module": "MettapediaFourColor.SourceRetainedWheelColouring",
+        "source_sha256": "1c63331380c7f9a4be239e6e9ac8e058158c97f200e6c8ed70d1e25af8475d61",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.528,
+        "olean_bytes": 224008,
+        "olean_sha256": "9908e34b7547585058f3da9d40752a2a517d13571ae27a31daf1b6a061244aee"
+      },
+      {
+        "module": "MettapediaFourColor.SourceFirstCapColouring",
+        "source_sha256": "93ba338a7549c556bcea7d307c9bf8d125df9ba16a472ff0d4086955314ecd58",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.723,
+        "olean_bytes": 783344,
+        "olean_sha256": "6b71f9795258d461321857dd05599c580139ed3d9c6e3f60e849b17d615e668b"
+      },
+      {
+        "module": "MettapediaFourColor.SourceRetainedWheelCurvatureAudit",
+        "source_sha256": "a4f844b20d0ad5443cdd6b0e0c82561d7fff50df698f0e69806a835ddb7ccba9",
+        "exit_code": 0,
+        "frontend_wall_seconds": 17.268,
+        "olean_bytes": 3200,
+        "olean_sha256": "5f0bfc8abb7ea9f152f7e26ddb82ebe4a890f1f34a721e54bfa803a8237ee3a9"
+      }
+    ],
+    "lane_jobs": 11747,
+    "lane_exit": 0,
+    "lane_includes_cached_jobs": true
+  },
+  "scope_limits": [
+    "The first-cap consumer concerns an actual source-admitted saturated cap from a parent with exact original parity. It does not assert every cap or continuation already has that domain.",
+    "Ordinary reductions preserve a previously supplied odd-defect bound. Multiple cap or wheel steps may introduce further defects; their universal compatible continuation is not proved.",
+    "The original wheel footprint must actually be retained. Its presence is proved by original wheel entry and core-preserving quotient laws where those hypotheses apply; it is not asserted for arbitrary native fixtures.",
+    "The density theorem allows a disconnected peeled interior, but still requires a connected original exterior. No connectivity hypothesis is silently omitted."
+  ],
+  "remaining": [
+    "Compatible strict continuation or genuine history exclusion for four-ear cores with exactly four absorbed original pentagons and five-ear cores with two to five, under the full retained-wheel source geometry.",
+    "Exhaustive admission of actual recursive children and discharged native/source colouring hypotheses.",
+    "Independent colouring of the original sources with at most seventy-two vertices.",
+    "Higher-degree coverage for the universal compositional theorem."
+  ],
+  "universal_five_six_theorem": false,
+  "full_goertzel_theorem": false,
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
