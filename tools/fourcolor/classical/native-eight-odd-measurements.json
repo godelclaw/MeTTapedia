@@ -1,0 +1,136 @@
+{
+  "status": "Lean_proved_closed_eight_odd_native_induction_with_original_source_consumer",
+  "scope": "Finite loopless triangular spherical rotation maps with a distinguished core; every other degree is at most six, every vertex remote from the core has degree at least five, and at most eight odd-degree vertices lie outside the core. No low-fringe or smaller-colouring hypothesis remains in the endpoint.",
+  "Lean_proved": {
+    "closed_induction": "FourColor.NativeEightOdd.colourable",
+    "one_ear_absorbed_by_actual_four_fold": "FourColor.NativeFourCoreEarColouring.supplied",
+    "tight_two_ear_joint_delete_fold_and_strict_return": "FourColor.NativeEightOddTwoEar.supplied",
+    "shared_connector_retains_induction_ceiling": "FourColor.NativeBoundedSharedEarRepair.supplied",
+    "literal_exact_eight_odd_consumer": "FourColor.NativeEightOddControl.colourable",
+    "two_actual_caps_with_at_most_eight_each": "FourColor.NativeBalancedEightCaps.supplied",
+    "twelve_odd_parent_with_at_least_six_on_each_cap": "FourColor.NativeBalancedEightCaps.of_six_each",
+    "original_absorbed_pentagons_plus_native_odd_at_most_twelve": "FourColor.OriginalWheelEightOddColouring.joint_count",
+    "actual_original_wheel_entry_with_four_absorbed_pentagons": "FourColor.OriginalWheelEightOddColouring.supplied",
+    "complete_source_field_and_retained_observations": "FourColor.OriginalWheelEightOddColouring.reconstruct"
+  },
+  "mechanism": [
+    "The one-ear four-core case absorbs an actual odd neighbour; a legal fold cannot leave a one-valent vertex in the child sphere.",
+    "In the tight two-ear case, joint deletion exposes a four-core. Actual sphere geometry supplies a legal fold. Rebasing at an odd neighbour and absorbing its odd opposite returns to the same eight-odd domain with fewer actual darts.",
+    "Strong induction on actual dart count discharges every recursive native colouring premise. Euler handles the case with no low neighbour by rebasing an even two-core.",
+    "Both complete cap colourings align on their actual shared two-vertex clique. Original wheel reconstruction retains the full exterior field.",
+    "Exact injective original labels and the actual cluster fibre pay remaining native odd vertices from distinct unabsorbed original pentagons."
+  ],
+  "literal_control": {
+    "vertices": 11,
+    "darts": 54,
+    "core_degree": 6,
+    "odd_vertices_outside_core": 8,
+    "contains_colouring_table": false,
+    "finite_data": "Complete cyclic stars only"
+  },
+  "audit": {
+    "roots": 23,
+    "closed_colouring_endpoints": 9,
+    "reachable_declarations": 24285,
+    "standard_axioms_only": true,
+    "excludes_completed_four_colour_theorem": true,
+    "excludes_original_configuration_certificates_and_classical_discharging": true,
+    "excludes_minimal_counterexample_inputs": true,
+    "excludes_both_old_recursive_colouring_interfaces": true,
+    "closed_endpoint_types_have_no_smaller_colouring_premise": true,
+    "actual_joint_ear_and_sphere_supplied_fold_required": true,
+    "source_consumer_requires_exact_ancestry_cluster_fibre_and_complete_reconstruction": true
+  },
+  "validation": {
+    "fresh_modules": 8,
+    "fresh_frontend_seconds": 53.407,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.NativeFourCoreEarColouring",
+        "source_sha256": "a2f93d9c4ae8d037323959fc5d6264ba50bfe8408cc95dd138d39ce386bc28ce",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.65,
+        "olean_bytes": 644424,
+        "olean_sha256": "eed16eece0a0dea0701d6672ce494c4c9e34b29c51771fcb914f1572641a74e0"
+      },
+      {
+        "module": "MettapediaFourColor.NativeBoundedSharedEarRepair",
+        "source_sha256": "a66fcc5a24135f8ca62016f5e728ccb915c05d1dd267eb35d66c96b5f74d2f0d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.891,
+        "olean_bytes": 345128,
+        "olean_sha256": "572396aaac0b096250bbd1f2b47591d5b2ffa38966af5e5c701bdfc62ad7130b"
+      },
+      {
+        "module": "MettapediaFourColor.NativeEightOddTwoEar",
+        "source_sha256": "b6c562d1fd456b338bd08039ae98bc26c37067f2124be27d93bfbe0a5c951280",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.693,
+        "olean_bytes": 504328,
+        "olean_sha256": "f970ccd425c2528a9bb7172f8f4622c0d9832ad05bdd19886ec3e43dc780162d"
+      },
+      {
+        "module": "MettapediaFourColor.NativeEightOddColouring",
+        "source_sha256": "37328dd509c964debc00151876a32ffbca26a1d42a3802ba492a9343f336482a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.973,
+        "olean_bytes": 388640,
+        "olean_sha256": "30416589b8d6f93e20e34a0f7b9893e28accb7a46e9d3199f9f53d2e1108c3d1"
+      },
+      {
+        "module": "MettapediaFourColor.NativeEightOddControl",
+        "source_sha256": "d1b0758681b46e1d6e1d358d0bbc904c5134e3f86439a63f4edf12b76f5bdd15",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.203,
+        "olean_bytes": 485928,
+        "olean_sha256": "5e12442834c64faa9db0234caeda4f15f2d63b2a1eb5c1cda594fd9983c63e30"
+      },
+      {
+        "module": "MettapediaFourColor.NativeBalancedEightCaps",
+        "source_sha256": "f22ebab392e4e00eded420826b7e05f5c9aaeaa03eba045c7da2b3d49baafc20",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.63,
+        "olean_bytes": 898816,
+        "olean_sha256": "46c622da164fef963e7680df22078edb410b348e34fba2f074abd8c1544484a4"
+      },
+      {
+        "module": "MettapediaFourColor.OriginalWheelEightOddColouring",
+        "source_sha256": "544b4925889e27c94cc5064b6d4b71ca131b937b5415126a4054cb1ee26c2240",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.253,
+        "olean_bytes": 911584,
+        "olean_sha256": "5e5927c6cd270c222cf9413bdc281d991b2f282cf0dc3f4fe1d3f88f29308c72"
+      },
+      {
+        "module": "MettapediaFourColor.NativeEightOddAudit",
+        "source_sha256": "9073a20fea3dbc4d66b855cf159abe1721fa9eaef4b3f45e99701054a3f3a0ad",
+        "exit_code": 0,
+        "frontend_wall_seconds": 20.114,
+        "olean_bytes": 3432,
+        "olean_sha256": "7aecf1aa7cbd970da79ee26a4fd9559161d0a938ab65b48ba924ffbef8ba4cb9"
+      }
+    ],
+    "lane_jobs": 11747,
+    "lane_exit": 0,
+    "lane_includes_cached_jobs": true
+  },
+  "scope_limits": [
+    "The theorem is an unbounded auxiliary geometric class, not a theorem for every original five/six spherical triangulation.",
+    "Four absorbed original pentagons is an explicit condition on the actual supplied wheel cluster. Universal supply of such a cluster is not asserted.",
+    "The eleven-vertex control verifies a genuinely eight-odd native sphere. It is not an independent base theorem for all original sources with at most seventy-two vertices.",
+    "The earlier four-ear and five-ear literal continuations have children with ten and nine odd vertices; this theorem does not independently colour those children.",
+    "Universal twelve-odd and source continuation, independent small original sources, and higher-degree coverage remain open."
+  ],
+  "universal_five_six_theorem": false,
+  "full_goertzel_theorem": false,
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
