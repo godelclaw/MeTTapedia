@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{21 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b129ace640ca96c42862482de891868fddf4abe2/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b129ace640ca96c42862482de891868fddf4abe2/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b129ace640ca96c42862482de891868fddf4abe2/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7f7d281aa894e2288845f9c688f945dc8e93adb6/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7f7d281aa894e2288845f9c688f945dc8e93adb6/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7f7d281aa894e2288845f9c688f945dc8e93adb6/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -6428,6 +6428,28 @@ retained fields and selected values, volume and finite depth. It supplies
 an identity for a given coefficient family. It does not construct or
 estimate the curved/winding coefficient solve or pay its
 Hilbert--Schmidt budget, the current source ratios or the signed reserve.
+
+\paragraph{Averaging the quadratic score before squaring.}
+At the identity retained field and zero selected coordinates, let
+$T=\tfrac12D_B^2s(0)$ be half the actual compensated score Hessian and put
+$q(B)=T[B,B]$. Its same-colour blocks vanish. Write
+$\mathcal R=\{\mathrm{Id},R_0,R_1,R_2\}$ for the identity and three
+simultaneous colour half-turns, and $q_g=q(M+gZ)$.
+The \path{ColourProjection} section of \ymlean{WilsonHaarTraceMoments}
+proves, for arbitrary $M,Z$,
+\begin{equation}\label{eq:score-colour-projection}
+ \frac14\sum_{g\in\mathcal R}q_g=q(M),\qquad
+ \frac14\sum_{g\in\mathcal R}q_g^2
+ =q(M)^2+\frac14\sum_{g\in\mathcal R}(q_g-q(M))^2.
+\end{equation}
+Under the unchanged full complementary Haar law $\mu_0$, its colour
+invariance also gives $\mathbb E_{\mu_0}q(M+B)=q(M)$, for every real
+$\beta,\alpha$, finite volume and depth, selected set and source/shift
+frames. This is an exact statement about a quadratic germ, without a
+Gaussian replacement of $\mu_0$. A nonzero-current nonlinear older
+conditional law is different: its change of measure and higher Taylor
+remainder still require estimates. The identity supplies neither a strict
+RG contraction nor the positive signed reserve.
 
 \paragraph{Curved-background local correction moments.}
 \ymlean{WilsonCurvedCorrectionMoments} supplies a quantitative
@@ -15140,6 +15162,12 @@ retain its coefficient norm and origin offset.
 at arbitrary retained fields and selected values, with supplied
 coefficients. This does not extend the quantitative coefficient solve
 from identity to curved/winding backgrounds.
+Its \path{ColourProjection.colour_orbit_bilinear} and
+\path{ColourProjection.colour_orbit_square_decomposition} give
+\eqref{eq:score-colour-projection};
+\path{ColourProjection.current_score_quadratic_mean} gives the actual
+identity-fibre full-Haar quadratic mean. This does not identify the full
+score with its germ or replace a nonzero-current conditional law.
 
 \ymlean{WilsonFlatGaussianSources} also proves
 \path{currentPrior_curvature_le}, \path{currentStationary_cost} and
@@ -16676,7 +16704,7 @@ trace-order and quotient certificates.
 
 The targeted leaves, Yang--Mills aggregate and
 \path{ProofStateRegression} build successfully. The exhaustive audit
-inspected $29\,270$ originating declarations in 371 modules,
+inspected $29\,282$ originating declarations in 371 modules,
 including absolute periodic Fourier inversion and exact finite-grid aliasing,
 the ordered integer-path kinetic completion, its signed winding Gram correction,
 uniform responses of every finite order, all-flat vanishing first jet and
