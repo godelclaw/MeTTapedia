@@ -1,5 +1,6 @@
 import MettapediaFourColor.OriginalWheelSourceImage
 import MettapediaFourColor.NativeSourceConnectedShore
+import MettapediaFourColor.SourceCoreLink
 
 /-!
 # Original wheel geometry supplies connected fibres and two source shores
@@ -86,5 +87,24 @@ theorem continued_shores (B : NativeSourceNormalization.Form R) :
   exact NativeSourceConnectedShore.both B.map B.geometry G (B.quotient ∘ q) image
     (ontoB.comp (onto rotation geometry d degree profile even F sphere)) fibres B.core
 
+theorem continued_boundary (B : NativeSourceNormalization.Form R)
+    (marked : B.quotient c = B.core) (simple : NativeSimpleCore.Simple B.map) :
+    ∃ k, k + 3 = EulerianSphere.degree B.map B.core ∧
+      ∃ h : cycleGraph (k + 3) →g G, Function.Injective h ∧
+        ∀ v, ((B.quotient ∘ q) v ≠ B.core ∧
+          ∃ u, (B.quotient ∘ q) u = B.core ∧ G.Adj u v) ↔ ∃ i, h i = v := by
+  have ontoB : Function.Surjective B.quotient := fun v => ⟨B.vertexMap v,B.retained v⟩
+  have onto : Function.Surjective (B.quotient ∘ q) := ontoB.comp
+    (onto rotation geometry d degree profile even F sphere)
+  have image := OriginalWheelSourceImage.continued rotation geometry d degree profile even
+    F outer sphere B
+  have single := SourceConnectedFibres.single_comp q c
+    (single_core rotation geometry d degree profile even F sphere) B.quotient B.core
+    B.single_core marked
+  exact SourceCoreLink.at_core B.map B.geometry simple G (B.quotient ∘ q) onto image B.core
+    (B.minimum B.core) single
+
 end
 end FourColor.OriginalWheelConnectedFibres
+
+#check FourColor.OriginalWheelConnectedFibres.continued_boundary

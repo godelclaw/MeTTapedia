@@ -1,0 +1,138 @@
+{
+  "status": "Lean_proved_ordered_original_exterior_vertex_interface",
+  "scope": "A simple native core and exact source graph image with singleton exterior fibres supply an injective circuit of actual original vertices. It covers exactly the exterior vertices incident to original edges from the core fibre. The actual marked wheel continuation consumes this construction. On the saturated native frontier the circuit length is between eight and sixteen. Original cut-dart multiplicity, facial order and a further geometric reduction are not supplied by this circuit alone.",
+  "theorems": {
+    "native_ordered_link": "FourColor.NativeCoreLink.injective",
+    "actual_native_cycle": "FourColor.NativeCoreLink.isCycle",
+    "complete_original_vertex_interface": "FourColor.SourceCoreLink.boundary_iff",
+    "original_cycle": "FourColor.SourceCoreLink.isCycle",
+    "supplied_original_interface": "FourColor.SourceCoreLink.at_core",
+    "native_six_original_attachment": "FourColor.SourceCoreLink.native_six_vertex",
+    "bounded_saturated_interface": "FourColor.SourceCoreFrontier.supplied",
+    "actual_source_consumer": "FourColor.OriginalWheelConnectedFibres.continued_boundary",
+    "two_connected_original_shores": "FourColor.OriginalWheelConnectedFibres.continued_shores"
+  },
+  "geometry": {
+    "arbitrary_chords_retained": true,
+    "each_listed_vertex_is_original": true,
+    "consecutive_edges_and_closing_edge_are_original": true,
+    "vertex_injectivity": true,
+    "complete_exterior_vertex_recognition": true,
+    "saturated_length_min": 8,
+    "saturated_length_max": 16,
+    "unchanged_degree_six_has_unique_original_core_neighbour": true,
+    "cut_dart_facial_order_proved": false,
+    "uniform_continuation_supplied": false
+  },
+  "audit": {
+    "roots": 12,
+    "reachable_declarations": 21768,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "classical discharging",
+      "minimal-counterexample assumptions",
+      "old native and source Smaller interfaces"
+    ],
+    "actual_source_consumer_dependencies_required": true
+  },
+  "validation": {
+    "fresh_modules": 8,
+    "frontend_wall_seconds": 58.074,
+    "warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.NativeCoreLink",
+        "source_sha256": "f55fe525ebb673254e5671fcb764cf38db7bfa3b52f21198e25b6d1b10c42a3b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.427,
+        "olean_bytes": 213928,
+        "olean_sha256": "7bb102b9fdfbec570d09d1b118b20e1b2930d8011f1c24f70fba92e6bbbf472d"
+      },
+      {
+        "module": "MettapediaFourColor.SourceDegreeFibre",
+        "source_sha256": "d7a36603db17fda07435d2fb63f5db181050cdb01b7f87fa1d173f06656d6a05",
+        "exit_code": 0,
+        "frontend_wall_seconds": 1.721,
+        "olean_bytes": 161424,
+        "olean_sha256": "fe9be31f798e270e684da3d8fb3c2e3678d65576f105ea49ee1ea7743fab5da9"
+      },
+      {
+        "module": "MettapediaFourColor.SourceCoreLink",
+        "source_sha256": "187483e0a1306f145d7dff6bc3628c23f0b36a08584e125a2cf3dfc2b17980db",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.653,
+        "olean_bytes": 248200,
+        "olean_sha256": "77a2537b055708cdb2a2b40b344028145e3fc82461337dfa6da3193e7aaca03b"
+      },
+      {
+        "module": "MettapediaFourColor.OriginalWheelConnectedFibres",
+        "source_sha256": "94b459967ae107d0ebb6981c99d5534917f9d0766c26baed8b680ac40fedb3e1",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.831,
+        "olean_bytes": 621424,
+        "olean_sha256": "7aaee04e77956129eb6b71ce11e6fc0549f8b656d616b5c89b5aef4157f407c9"
+      },
+      {
+        "module": "MettapediaFourColor.SourceCoreFrontier",
+        "source_sha256": "49dff6a4201d1f2e942bd1603af83f9ae98f81c2a155cb085a7e8e5f90975418",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.457,
+        "olean_bytes": 117336,
+        "olean_sha256": "7d910556b5630ab4335eae9433b9fcf47432eedcc3ec05b37249741ec9a9ac8e"
+      },
+      {
+        "module": "MettapediaFourColor.NativeSevenOddAudit",
+        "source_sha256": "a56e207c003183cdd8c9fddf3485ec813a91b9f56c53417930c4eee63b9cd5ba",
+        "exit_code": 0,
+        "frontend_wall_seconds": 12.711,
+        "olean_bytes": 2608,
+        "olean_sha256": "c65a2019ead37413a4a8a6a88513602da2a3871568980a1fa9beb1dbd534099f"
+      },
+      {
+        "module": "MettapediaFourColor.NativeSourceImageAudit",
+        "source_sha256": "1e6d316bd0a722e3c5e45c13c34308cad9ac26f21d71f2723cc0de58d847c88a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 18.711,
+        "olean_bytes": 2856,
+        "olean_sha256": "9741f1e985b4c1d649594ef79fa0415fba0da2f2bcdbc5a16c6f2552df407ecf"
+      },
+      {
+        "module": "MettapediaFourColor.SourceBoundaryAudit",
+        "source_sha256": "683b39084c5abf674abbba297d2209f01c37689f3af6cbc137f61db0d6a8cd8a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.563,
+        "olean_bytes": 2728,
+        "olean_sha256": "baae4f0b6651a6f8a7e4e1777526aaaacea66674ebbbf8ef60e3e84d644f046a"
+      }
+    ],
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "jobs": 11747,
+      "exit_code": 0,
+      "includes_cached_jobs": true,
+      "existing_cached_warnings_present": true
+    }
+  },
+  "remaining": [
+    "Relate the lifted vertex circuit to actual original facial incidences and the entire core-side region.",
+    "Prove a geometric source-density or boundary-to-reduction implication on the surviving twelve-odd cases.",
+    "Preserve all source invariants through every recursive cap branch.",
+    "Discharge native Smaller and original SourceSmaller in the five/six theorem.",
+    "Independently colour the original at-most-72-vertex sources.",
+    "Extend geometric coverage to higher-degree original pieces."
+  ],
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "full_five_six_theorem": false,
+  "full_goertzel_theorem": false
+}
