@@ -1,0 +1,199 @@
+{
+  "status": "Lean_proved_actual_triangle_continuation_with_program_checked_native_supply_obstructions",
+  "scope": "A proper triangle split through the exceptional core and two degree-five vertices of an otherwise five/six simple sphere, with at most seventeen odd vertices outside the core. Both actual caps are admitted by the twelve-odd native frame. Actual saturated joint ear deletion and original wheel-source reconstruction consume this branch. A native strict induction hypothesis remains explicit.",
+  "Lean_proved": {
+    "exact_source_seam_degree_sum": "FourColor.TriangleShoreDegree.seam_degree",
+    "actual_induced_cap_geometry": "FourColor.CoreTriangleCapGeometry.geometry",
+    "cap_minimum_three_from_source_geometry": "FourColor.CoreTriangleCapGeometry.minimum",
+    "at_least_five_interior_pentagons_per_cap": "FourColor.CoreTriangleCapGeometry.five_inside",
+    "joint_interiors_plus_two_at_most_source_offcore_odd_count": "FourColor.CoreTriangleJointBudget.joint",
+    "actual_twelve_odd_cap_budget": "FourColor.CoreTriangleJointBudget.cap_budget",
+    "full_geometric_admission_and_strict_darts": "FourColor.CoreTriangleCapAdmission.supplied",
+    "compatible_complete_two_cap_colouring": "FourColor.CoreTriangleContinuation.colourable",
+    "saturated_ear_batch_core_degree": "FourColor.NativeEarTriangleContinuation.core_degree",
+    "saturated_ear_batch_odd_budget_seventeen": "FourColor.NativeEarTriangleContinuation.odd_budget",
+    "native_ear_parent_consumer": "FourColor.NativeEarTriangleContinuation.colourable",
+    "actual_original_wheel_source_consumer": "FourColor.OriginalEarTriangleContinuation.colourable"
+  },
+  "audit": {
+    "roots": 13,
+    "reachable_declarations": 22667,
+    "standard_axioms_only": true,
+    "excludes_completed_theorem_original_certificates_discharging_minimality_and_source_recursion": true,
+    "geometric_roots_exclude_native_recursion": true,
+    "colouring_roots_keep_explicit_native_strict_induction": true,
+    "requires_actual_joint_cap_ear_and_original_source_reconstruction": true
+  },
+  "validation": {
+    "fresh_modules": 8,
+    "fresh_frontend_seconds": 39.143,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.TriangleShoreDegree",
+        "source_sha256": "d194424d33f28caaa9629289925fb608e7144320641633b592a6fb026c668572",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.453,
+        "olean_bytes": 111048,
+        "olean_sha256": "0e1a3b5d855b3337738e5ca3c5d3887238794a4b403e3be763cedf09395b4489"
+      },
+      {
+        "module": "MettapediaFourColor.CoreTriangleCapGeometry",
+        "source_sha256": "18e3da925466226e857e6254b44907408cc1f8e0e2822d53bb491bed4cb42592",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.457,
+        "olean_bytes": 858552,
+        "olean_sha256": "bfc9f51960dd94f46030bb660f2a687e588df3167a150b8515f76400910746e3"
+      },
+      {
+        "module": "MettapediaFourColor.CoreTriangleJointBudget",
+        "source_sha256": "18a372bbe5de2e01dc965123a7907e179d938be407f8422378bc226cac5160de",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.225,
+        "olean_bytes": 861592,
+        "olean_sha256": "e1458f27c45c584cd4f40e13c751828db3cba4e248d969c83e5f118702fb7bbf"
+      },
+      {
+        "module": "MettapediaFourColor.CoreTriangleCapAdmission",
+        "source_sha256": "c2bb1a68948e069a55e416302105b8be83ddc46f49e7e355cffb1ed46854b44d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.43,
+        "olean_bytes": 787904,
+        "olean_sha256": "c2ad70407a484cd5efff46ce51973d803643f6ccd2802c0c937b1fd15adfdcdc"
+      },
+      {
+        "module": "MettapediaFourColor.CoreTriangleContinuation",
+        "source_sha256": "ae5e0fa46896ec300ee38b233cb4fa7a944c55429a749fc633f884442c1a1b21",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.723,
+        "olean_bytes": 189776,
+        "olean_sha256": "6e453509f5dbb681c9260702edd695e1a8f60a6cc2de6c28387698a72ee7c87c"
+      },
+      {
+        "module": "MettapediaFourColor.NativeEarTriangleContinuation",
+        "source_sha256": "05c45e0ca0547715cd5ff41ed22da618c7728b83a30fb0cea0c81c4d523b5e71",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.971,
+        "olean_bytes": 413848,
+        "olean_sha256": "07193dece61fc90f8d18455450ce9179bfedc6634cebdbe320c35b5eb8bc05d4"
+      },
+      {
+        "module": "MettapediaFourColor.OriginalEarTriangleContinuation",
+        "source_sha256": "e55f50224c6843273c2f13ac346fd28435947954c1b183cd24c96e003940c9db",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.739,
+        "olean_bytes": 624840,
+        "olean_sha256": "f5fb3f60c32177664729d1ae755b6aafd25975f57adfd4e8b2316412879d3e1c"
+      },
+      {
+        "module": "MettapediaFourColor.CoreTriangleContinuationAudit",
+        "source_sha256": "2cdb0929e8eb2914d933bb56d2039c67ad9c4e263782daa5a622cc302af3c6ea",
+        "exit_code": 0,
+        "frontend_wall_seconds": 8.145,
+        "olean_bytes": 3192,
+        "olean_sha256": "e454e342e2b17bd1872aa4d4ac105a968d69767b93384d2e1bf06e3b035f6795"
+      }
+    ],
+    "lane_jobs": 11747,
+    "lane_exit": 0,
+    "includes_cached_lane_jobs": true
+  },
+  "independent_program_replay": {
+    "checker": "check_native_triangle_supply.py",
+    "sha256": "2ad7d55beec54e25699842cdf0c15fdf349f77bf592efb6c41518931bf63fa76",
+    "result": {
+      "status": "program_checked_native_triangle_supply_obstruction",
+      "controls": [
+        {
+          "parent_vertices": 41,
+          "ears": 4,
+          "parent_core_degree": 14,
+          "parent_offcore_odd_vertices": 12,
+          "minimum_degree": 3,
+          "offcore_degrees": [
+            3,
+            5,
+            6
+          ],
+          "remote_minimum_five": true,
+          "isolated_ears": true,
+          "no_two_step_ear_pair": true,
+          "no_shared_connectors": true,
+          "actual_simple_spherical_rotation": true,
+          "postear_vertices": 37,
+          "postear_core_degree": 10,
+          "postear_offcore_odd_vertices": 16,
+          "postear_degree_counts": {
+            "5": 16,
+            "6": 20,
+            "10": 1
+          },
+          "postear_triangles": 70,
+          "all_postear_triangles_facial": true,
+          "two_five_core_triangles_checked": 8,
+          "separating_two_five_core_triangles": 0,
+          "any_separating_triangle": false,
+          "actual_dart_drop": 24,
+          "original_five_six_source_reachability_established": false,
+          "original_five_six_source_reachability_refuted": false
+        },
+        {
+          "parent_vertices": 45,
+          "ears": 5,
+          "parent_core_degree": 16,
+          "parent_offcore_odd_vertices": 12,
+          "minimum_degree": 3,
+          "offcore_degrees": [
+            3,
+            5,
+            6
+          ],
+          "remote_minimum_five": true,
+          "isolated_ears": true,
+          "no_two_step_ear_pair": true,
+          "no_shared_connectors": true,
+          "actual_simple_spherical_rotation": true,
+          "postear_vertices": 40,
+          "postear_core_degree": 11,
+          "postear_offcore_odd_vertices": 17,
+          "postear_degree_counts": {
+            "5": 17,
+            "6": 22,
+            "11": 1
+          },
+          "postear_triangles": 76,
+          "all_postear_triangles_facial": true,
+          "two_five_core_triangles_checked": 9,
+          "separating_two_five_core_triangles": 0,
+          "any_separating_triangle": false,
+          "actual_dart_drop": 30,
+          "original_five_six_source_reachability_established": false,
+          "original_five_six_source_reachability_refuted": false
+        }
+      ],
+      "failed_implication": "Saturated native degree, isolated-ear and separation guards imply a proper triangle split after all ears are deleted.",
+      "scope": "Two explicit native maps. Actual original five/six source interpretations are not supplied; the source colouring theorem and other joint operations are neither refuted nor proved.",
+      "Lean_proved": false,
+      "colouring_table": false
+    },
+    "Lean_proved": false
+  },
+  "effect_on_plan": "Keep the checked triangle-split branch. Do not assume every saturated native map supplies it: explicit four-ear and five-ear controls have no separating triangle after ear deletion. Original five/six source reachability of those controls is unproved. No-cut maps require another compatible admitted operation, or a proved original-source invariant that excludes them.",
+  "remaining": [
+    "Universal supplied continuation for the remaining source-derived no-cut contours.",
+    "Degree-six seam branches when only one or neither offcore seam vertex is five.",
+    "Discharged native and original-source strict induction.",
+    "Independent original small-source bases.",
+    "Universal higher-degree geometric coverage."
+  ],
+  "universal_five_six_theorem": false,
+  "full_goertzel_theorem": false,
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
