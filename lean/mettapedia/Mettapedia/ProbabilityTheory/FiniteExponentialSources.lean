@@ -122,4 +122,64 @@ theorem fractional_source {ι Ω : Type*} [DecidableEq ι] [MeasurableSpace Ω]
 
 #print axioms fractional_source
 
+
+/-- An order-explicit shifted exponential envelope for a nonnegative power. -/
+lemma power_le_shifted_exp {x h : ℝ} (hx : 0≤x) (hh : 0≤h) (k : ℕ) :
+    x^k≤(2*h)^k+(2^k*(k.factorial:ℝ))*Real.exp (x-h) :=by
+  by_cases hsmall : x≤2*h
+  · exact (pow_le_pow_left₀ hx hsmall k).trans (le_add_of_nonneg_right (by positivity))
+  have hp:=Real.pow_div_factorial_le_exp (x/2) (by positivity) k
+  have he : Real.exp (x/2)≤Real.exp (x-h):=Real.exp_le_exp.mpr (by linarith only [hsmall])
+  have hfact : (0:ℝ)<(k.factorial:ℝ):=by positivity
+  calc
+    x^k=2^k*(x/2)^k:=by rw [div_pow];field_simp
+    _≤2^k*((k.factorial:ℝ)*Real.exp (x/2)):=
+      mul_le_mul_of_nonneg_left (by simpa only [mul_comm] using (div_le_iff₀ hfact).mp hp) (by positivity)
+    _=(2^k*(k.factorial:ℝ))*Real.exp (x/2):=by ring
+    _≤(2^k*(k.factorial:ℝ))*Real.exp (x-h):=
+      mul_le_mul_of_nonneg_left he (by positivity)
+    _≤(2*h)^k+(2^k*(k.factorial:ℝ))*Real.exp (x-h):=
+      le_add_of_nonneg_left (by positivity)
+
+
+/-- A common external mark retains the selected-set expectation budget. -/
+lemma integral_weighted_mixture_le {ι Ω : Type*} [DecidableEq ι] [MeasurableSpace Ω]
+    (μ : Measure Ω) (s : Finset ι) (w : ι→ℝ) (g : ι→Ω→ℝ) (G : Ω→ℝ) (M : ℝ)
+    (hw0 : ∀i,0≤w i) (hw1 : ∀i,w i≤1)
+    (hi : ∀t∈s.powerset,Integrable (fun x=>G x*(∏i∈t,g i x)) μ)
+    (hb : ∀t∈s.powerset,(∫x,G x*(∏i∈t,g i x) ∂μ)≤M) :
+    (∫x,G x*(∏i∈s,(w i*g i x+(1-w i))) ∂μ)≤M :=by
+  simp_rw [mixture_expansion,Finset.mul_sum]
+  have he (t : Finset ι) (x : Ω) : G x*(mixtureWeight s w t*(∏i∈t,g i x))=
+      mixtureWeight s w t*(G x*(∏i∈t,g i x)):=by ring
+  simp_rw [he]
+  rw [integral_finsetSum _ (fun t ht=>(hi t ht).const_mul _)]
+  simp_rw [integral_const_mul]
+  calc
+    _≤∑t∈s.powerset,mixtureWeight s w t*M:=
+      sum_le_sum (fun t ht=>mul_le_mul_of_nonneg_left (hb t ht) (mixtureWeight_nonneg s t hw0 hw1))
+    _=M:=by rw [←Finset.sum_mul,sum_mixtureWeight,one_mul]
+
+/-- Affine products require selected-set moment bounds, without independence. -/
+lemma integral_weighted_affine_product_le {ι Ω : Type*} [DecidableEq ι] [MeasurableSpace Ω]
+    (μ : Measure Ω) (s : Finset ι) (g : ι→Ω→ℝ) (G : Ω→ℝ) (M : ℝ)
+    {a b : ℝ} (ha : 0<a) (hb : 0≤b)
+    (hi : ∀t∈s.powerset,Integrable (fun x=>G x*(∏i∈t,g i x)) μ)
+    (hbound : ∀t∈s.powerset,(∫x,G x*(∏i∈t,g i x) ∂μ)≤M) :
+    (∫x,G x*(∏i∈s,(a+b*g i x)) ∂μ)≤(a+b)^s.card*M :=by
+  have hc : 0<a+b:=by linarith
+  have hw0 : 0≤b/(a+b):=div_nonneg hb hc.le
+  have hw1 : b/(a+b)≤1:=(div_le_one hc).mpr (by linarith)
+  have he (i : ι) (x : Ω) : a+b*g i x=(a+b)*((b/(a+b))*g i x+(1-b/(a+b))) :=by
+    field_simp
+    ring
+  simp_rw [he,Finset.prod_mul_distrib]
+  simp only [Finset.prod_const]
+  have hx (x : Ω) : G x*((a+b)^s.card*(∏i∈s,((b/(a+b))*g i x+(1-b/(a+b)))))=
+      (a+b)^s.card*(G x*(∏i∈s,((b/(a+b))*g i x+(1-b/(a+b))))) :=by ring
+  simp_rw [hx]
+  rw [integral_const_mul]
+  exact mul_le_mul_of_nonneg_left (integral_weighted_mixture_le μ s (fun _=>b/(a+b)) g G M
+    (fun _=>hw0) (fun _=>hw1) hi hbound) (pow_nonneg hc.le _)
+
 end Mettapedia.ProbabilityTheory.FiniteExponentialSources

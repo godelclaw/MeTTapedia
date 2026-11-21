@@ -94,21 +94,8 @@ def curvatureRate : ℝ := sourceRate * wilsonReserve
 lemma curvatureRate_pos : 0 < curvatureRate := mul_pos sourceRate_pos wilsonReserve_pos
 
 private lemma power_le_shifted_exp {x h : ℝ} (hx : 0≤x) (hh : 0≤h) (k : ℕ) :
-    x^k≤(2*h)^k+(2^k*(k.factorial:ℝ))*Real.exp (x-h) :=by
-  by_cases hsmall : x≤2*h
-  · exact (pow_le_pow_left₀ hx hsmall k).trans (le_add_of_nonneg_right (by positivity))
-  have hp:=Real.pow_div_factorial_le_exp (x/2) (by positivity) k
-  have he : Real.exp (x/2)≤Real.exp (x-h):=Real.exp_le_exp.mpr (by linarith only [hsmall])
-  have hfact : (0:ℝ)<(k.factorial:ℝ):=by positivity
-  calc
-    x^k=2^k*(x/2)^k:=by rw [div_pow];field_simp
-    _≤2^k*((k.factorial:ℝ)*Real.exp (x/2)):=
-      mul_le_mul_of_nonneg_left (by simpa only [mul_comm] using (div_le_iff₀ hfact).mp hp) (by positivity)
-    _=(2^k*(k.factorial:ℝ))*Real.exp (x/2):=by ring
-    _≤(2^k*(k.factorial:ℝ))*Real.exp (x-h):=
-      mul_le_mul_of_nonneg_left he (by positivity)
-    _≤(2*h)^k+(2^k*(k.factorial:ℝ))*Real.exp (x-h):=
-      le_add_of_nonneg_left (by positivity)
+    x^k≤(2*h)^k+(2^k*(k.factorial:ℝ))*Real.exp (x-h) :=
+  Mettapedia.ProbabilityTheory.FiniteExponentialSources.power_le_shifted_exp hx hh k
 
 /-- Every source-marked local curvature power under the actual first generated law.
 The factorial and entropy prices are explicit and independent of volume. -/

@@ -1,4 +1,5 @@
 import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedNormalizerMoments
+import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedRegularNormalization
 
 /-!
 # Large-field separation of the isolated kernel remainder
@@ -366,4 +367,47 @@ theorem not_uniform_exponential_bound : ¬ ∃ C : ℝ, ∀ β : ℝ, 1 ≤ β �
   have he := Real.add_one_le_exp (2 * β)
   linarith only [hlow, hhigh, he, hbC, le_abs_self C, abs_nonneg C]
 
+end Mettapedia.QuantumTheory.YangMills.WilsonKernelRemainderSeparation
+
+namespace Mettapedia.QuantumTheory.YangMills.WilsonKernelRemainderSeparation
+open StrongCouplingCrossing WilsonDyadicGeometry SU2WilsonBlockPilot SU2WilsonAveragedBlock
+open SU2WilsonAveragedKernel WilsonGeneratedRegularNormalization WilsonBlockElimination
+
+/-- The isolated bad complement still needs its coupled kinetic cost.
+This does not obstruct the complete normalized integration map. -/
+theorem complement_exponential_growth : ∃B : ℝ,1≤B ∧ ∀β : ℝ,B≤β→∀p : ℝ,0<p→
+    regularityPrice*p^4≤β→
+    Real.exp (2*β-6)≤
+      ∫U,Real.exp (-(∑l∈transverseLinks,complementRemainder (4*β) (p/Real.sqrt β) 0 l U))
+        ∂fineLaw 0 (WilsonGeneratedSourceEntry.density 0 β (4*β)) :=by
+  obtain ⟨B,hB⟩:=exists_threshold_exponential_growth
+  refine ⟨max B 1,le_max_right _ _,?_⟩
+  intro β hβ p hp hcap
+  have hβ1 : 1≤β:=(le_max_right _ _).trans hβ
+  have hβ0 : 0<β:=by linarith only [hβ1]
+  let μ:=fineLaw 0 (WilsonGeneratedSourceEntry.density 0 β (4*β))
+  let : IsProbabilityMeasure μ:=isProbabilityMeasure_normalizedLaw volume _
+    (WilsonGeneratedSourceEntry.density_pos 0 β (4*β))
+  have hpoint (U : Field (doubleIndex 0)) : testMark β U≤
+      Real.exp 6*Real.exp (-(∑l∈transverseLinks,complementRemainder (4*β) (p/Real.sqrt β) 0 l U)) :=by
+    have hr (l : Link 4 0) (_ : l∈transverseLinks) :
+        |regularRemainder (4*β) (p/Real.sqrt β) 0 l U|≤1:=
+      regularRemainder_unit hβ1 (by positivity) (by linarith only [hβ0]) hp hcap 0 l U
+    have hsum:=(abs_sum_le_sum_abs (s:=transverseLinks)
+      (f:=fun l=>regularRemainder (4*β) (p/Real.sqrt β) 0 l U)).trans (sum_le_sum hr)
+    simp only [sum_const,nsmul_eq_mul,mul_one,transverseLinks_card,Nat.cast_ofNat] at hsum
+    have hin : insertion (4*β) (p/Real.sqrt β) (-1) 0 transverseLinks U≤6:=by
+      rw [insertion_apply]
+      linarith only [(abs_le.mp hsum).1]
+    change Real.exp (-(∑l∈transverseLinks,WilsonFiniteKernelExtraction.remainder (4*β) (SU2WilsonAveragedPaths.mean U l)))≤_
+    rw [remainder_exponential_split]
+    exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr hin) (Real.exp_pos _).le
+  have hi:=integral_mono
+    (CompactTransferGap.IntegralKernel.integrable_continuous_fun μ (testMark β).continuous)
+    (CompactTransferGap.IntegralKernel.integrable_continuous_fun μ (by fun_prop)) hpoint
+  rw [integral_const_mul] at hi
+  have hlo:=hB β ((le_max_left _ _).trans hβ)
+  rw [Real.exp_sub]
+  apply (div_le_iff₀ (Real.exp_pos 6)).mpr
+  exact (hlo.trans hi).trans_eq (mul_comm _ _)
 end Mettapedia.QuantumTheory.YangMills.WilsonKernelRemainderSeparation
