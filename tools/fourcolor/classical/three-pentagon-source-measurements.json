@@ -1,0 +1,136 @@
+{
+  "status": "Lean_proved_complete_original_source_colouring_for_the_retained_wheel_three_pentagon_branch",
+  "closed_source_law": {
+    "theorem": "FourColor.SourceRetainedWheelThreePentagons.five_ears",
+    "domain": "An original five/six spherical source with its actual retained all-six wheel, connected quotient fibres, singleton noncore fibres, exact native graph image and low odd ancestry. The native map satisfies the explicit simple saturated residual geometry.",
+    "additional_conditions": {
+      "ear_count": 5,
+      "absorbed_original_pentagons_at_most": 3
+    },
+    "conclusion": "Complete four-colouring of the entire original source.",
+    "recursive_colouring_premise": false
+  },
+  "geometric_supply": {
+    "theorem": "FourColor.SourceRetainedWheelInteriorFrame.supplied",
+    "colourability_input": false,
+    "strict_interior_vertex_lower": 10,
+    "large_component_vertex_lower": 7,
+    "strict_interior_pentagons_at_most": 3,
+    "strict_interior_edge_deficit_at_most": 10,
+    "complete_original_all_six_hub_star": true
+  },
+  "independent_region_law": {
+    "theorem": "FourColor.SourceThreePentagonFlatStar.colourable",
+    "hypotheses": "An original five/six sphere with a connected selected region and connected exterior; at least ten selected vertices and seven exterior vertices; induced edge count plus ten equals three times the selected vertex count; at most three selected pentagons; one originally six-valent vertex whose six neighbours are six-valent and selected.",
+    "conclusion": "Complete four-colouring of the original sphere."
+  },
+  "mechanism": [
+    "Actual source geometry supplies the interior budget and the seven-vertex hub-and-petal component.",
+    "Small total deficit forces that component to exhaust the interior unless the source is already coloured.",
+    "Deficit nine contradicts the independent nine-vertex bound.",
+    "Deficit ten either exposes a colourable cyclic-five cut or has an exact seven-edge frontier.",
+    "Peeling bounds the inner deficit by seven. Large interiors contradict source density; small interiors contradict the marked six-star degree and pentagon budget after puncturing the marker.",
+    "All colouring conclusions use the closed complete cyclic-five-cut reconstruction."
+  ],
+  "remaining": {
+    "theorem": "FourColor.SourceRetainedWheelThreePentagons.remaining_cases",
+    "source_residual": "Five ears with four or five absorbed original pentagons. These are geometric domains of arbitrary size, not two finite graphs.",
+    "universal_source_continuation": "open",
+    "source_and_native_recursive_interface_discharge": "open",
+    "independent_original_at_most_72_bases": "open",
+    "full_five_six_theorem": "open",
+    "higher_degree_coverage": "open"
+  },
+  "audit": {
+    "roots": 16,
+    "reachable_declarations": 26114,
+    "standard_axioms_only": true,
+    "excludes_complete_theorem_original_certificates_discharging_and_minimality": true,
+    "excludes_both_external_recursive_colouring_interfaces": true,
+    "excludes_six_seven_and_eight_odd_recursive_interfaces": true,
+    "requires_actual_footprint_supply_seven_edge_frontier_and_complete_reconstruction": true
+  },
+  "validation": {
+    "fresh_modules": 8,
+    "fresh_frontend_seconds": 53.731,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.SourceRegionComponentSlack",
+        "source_sha256": "86f8d6d5d88dc61a06df4863413cf324beb40086294924fc73a8971ce636b03b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.387,
+        "olean_bytes": 475296,
+        "olean_sha256": "fdb6a3144b196baac99fb3a49b9dd3c06203776941a45e676a9a64d20b02c26f"
+      },
+      {
+        "module": "MettapediaFourColor.SourceRegionMarkedSix",
+        "source_sha256": "84d2c6643bcf126020eb4bc36ade2525aa416388e438ee551d45591061a3ff4f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.769,
+        "olean_bytes": 476176,
+        "olean_sha256": "d58162cbc247d1561e95036086b3ea22577d0ce2062adbbe50f7ba31bf1d4ffc"
+      },
+      {
+        "module": "MettapediaFourColor.SourceRegionSevenBoundary",
+        "source_sha256": "a5ea4d55f1595d97567aee76112440eba5669f6e5de6f4285e542f6bf109ddf0",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.832,
+        "olean_bytes": 887808,
+        "olean_sha256": "3444a65fc3fd89f729aa4c6a7822320ce7c871f0d7fe31668000ed742af60d18"
+      },
+      {
+        "module": "MettapediaFourColor.SourceBoundaryInteriorBudget",
+        "source_sha256": "833ddd1145a3a55a3920a00f0f98cd3abd1cc140522e5312f5914bdbe1f22e9c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.588,
+        "olean_bytes": 195600,
+        "olean_sha256": "1189e14614f186c9ee3bc3af946ad54757cc7049477e68fa867ec2dd5705d9f7"
+      },
+      {
+        "module": "MettapediaFourColor.SourceThreePentagonFlatStar",
+        "source_sha256": "f6071bb70a5d5f4e165feeb789e403538bbb2caedfc25d2e7271bd4ed11936ce",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.767,
+        "olean_bytes": 666712,
+        "olean_sha256": "3eea2ebc24fedbe51d1eb945d799656a50fec4e986b82917e519972395e5dfc9"
+      },
+      {
+        "module": "MettapediaFourColor.SourceRetainedWheelInteriorFrame",
+        "source_sha256": "991393c30627eea744db0d663efabe915f2dadf530042829dc1cb8b60dc4b4bc",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.592,
+        "olean_bytes": 1316496,
+        "olean_sha256": "3bc72388caa802e8dd46f168b2c6f4a19a69ff47df86699a17f5cdf4244691dc"
+      },
+      {
+        "module": "MettapediaFourColor.SourceRetainedWheelThreePentagons",
+        "source_sha256": "6c4627294a3c353cef816959546b1ba82661a34492215991a5f5a6d80ca34bef",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.924,
+        "olean_bytes": 838232,
+        "olean_sha256": "76a23d919e7638390fdde670d0110be8583647b2983fd7443bc8d86be2971033"
+      },
+      {
+        "module": "MettapediaFourColor.SourceThreePentagonAudit",
+        "source_sha256": "491cf89a3a7d9716e3ea6fad5a8caaf8e3f8860bda7028d5ee14e0f52eceadfa",
+        "exit_code": 0,
+        "frontend_wall_seconds": 14.872,
+        "olean_bytes": 3208,
+        "olean_sha256": "6ba4bcdb3a063c3545953d0c82172b41ba53dea050787ae57d9e7c6faf87444c"
+      }
+    ],
+    "lane_jobs": 11747,
+    "lane_exit": 0,
+    "lane_includes_cached_jobs": true
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
