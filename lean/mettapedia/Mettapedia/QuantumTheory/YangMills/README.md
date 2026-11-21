@@ -6726,11 +6726,16 @@ correction-moment identities.
 
 The reproducible [Haar response diagnostic](../../../../../tools/yang-mills/averaged_haar_reserve.py)
 and its [raw samples and estimates](../../../../../tools/yang-mills/averaged_haar_reserve_results.json)
-keep three SU(2) colours, analytic ordered two-jets, exact kernel
+keep three SU(2) colours, analytic ordered two-jets, field-dependent kernel
 normalizers and full-chart Haar weights. Independent seeds, two depths,
 a volume check and a U(1) control with its own Haar measure and normalizer
-are recorded. The two-level SU(2) signed correction is statistically unresolved. Finite sampling and observed
-importance-weight ESS supply no uniform reserve or rare-field bound.
+are recorded. The flat Cartan extension fixes every retained link to the
+quaternion `-I` (not the central element `-1`), keeps separate neutral and
+charged covariances, and tests one charged current root or a pair with
+noncommuting color directions. Odd retained sides three and five have
+noncentral holonomy. The finite data do not establish a uniform sign or
+bound for the subleading correction. Finite sampling and observed importance-weight
+ESS supply no uniform reserve, rare-field bound or physical mass gap.
 
 The [curved-background diagnostic](../../../../../tools/yang-mills/curved_current_reserve.py)
 retains noncommuting thermal profiles, selected rooted-coordinate contacts,
