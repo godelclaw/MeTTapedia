@@ -2435,6 +2435,25 @@ does not pay a fixed-retained conditional reserve, the prior-score cross
 terms, coordinate contacts, local collar normalization or arbitrary-depth
 source preservation.
 
+[WilsonFlatCollarForcing.lean](WilsonFlatCollarForcing.lean) gives an
+actual nonlinear test of the frozen-exterior shortcut. The next retained
+field is a constant unit imaginary quaternion and is flat. Every current
+link except one free second link is fixed at identity, so every wholly
+exterior physical plaquette is flat. For the full first generated prior
+and next normalized kernel at the same width `s>0`, an explicit turn
+`(255-32I)/257` raises their joint weight by at least `exp(2*s/257)`.
+Every maximizer of the literal single-link Haar weight has chord at least
+`8/1285` from identity and an incident plaquette potential at least
+`32/1651225`. These constants precede volume and the first Wilson coupling;
+`s=4*betaStart` keeps both physical widths unchanged. The proof uses exact
+mixture reflection, gauge symmetry and a lattice sum over all ordered
+paths, with every Haar normalizer retained.
+This rules out obtaining a quiet conditional center from curvature
+regularity of a frozen exterior alone. It does not refute the full-complement
+reserve: the actual fluctuating collar and its relative kernel mismatch
+must still be integrated and paid. No reference-normalized bad-activity
+bound or negative marginal Hessian follows from this conditional maximum.
+
 [WilsonConditionalFisher.lean](WilsonConditionalFisher.lean) extends fresh
 Fisher control to each fixed retained field `V`. If `F` is any nonempty
 actual generated prior and `B = D log K_s(V | U)`, then under the literal

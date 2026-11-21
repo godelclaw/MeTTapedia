@@ -127,6 +127,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonFlatGaussianSources
 import Mettapedia.QuantumTheory.YangMills.WilsonFlatGaussianSourceTrace
 import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedNormalizerMoments
 import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedInputFisher
+import Mettapedia.QuantumTheory.YangMills.WilsonFlatCollarForcing
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelRemainderSeparation
 import Mettapedia.QuantumTheory.YangMills.WilsonFlatKineticBounds
 import Mettapedia.QuantumTheory.YangMills.WilsonFlatGauge
