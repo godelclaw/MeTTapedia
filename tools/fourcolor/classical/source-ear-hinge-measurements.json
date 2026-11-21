@@ -1,0 +1,136 @@
+{
+  "status": "Lean_proved_original_source_hinge_supply_and_leafless_core_colouring",
+  "scope": "Actual five/six spherical original source with an exact connected single-core native quotient, injective original low-odd labels and a simple saturated residual. The old core has at least seven vertices in the colouring consumers. No source interpretation is assumed for the separate native unfolding control.",
+  "Lean_proved": {
+    "old_core_frontier_has_exactly_one_vertex_per_selected_ear": "FourColor.SourceEarCoreBoundary.count",
+    "each_old_core_frontier_point_meets_two_distinct_original_ears": "FourColor.SourceEarCoreBoundary.two_ears",
+    "at_most_three_original_exterior_neighbours_per_old_core_frontier_point": "FourColor.SourceEarHingeSupply.exterior_upper",
+    "non_ear_native_core_neighbours_are_ear_count_plus_six": "FourColor.SourceEarHingeSupply.rim_count",
+    "each_such_neighbour_has_a_unique_original_old_core_contact": "FourColor.SourceEarHingeSupply.unique_parent",
+    "a_three_exterior_contact_point_is_supplied_for_at_most_five_ears": "FourColor.SourceEarHingeSupply.three_exterior",
+    "supplied_original_six_vertex_has_two_ears_and_one_old_core_neighbour": "FourColor.SourceEarHingeGeometry.supplied",
+    "removing_that_vertex_preserves_actual_core_connectivity": "FourColor.SourceEarHingeGeometry.supplied_connected",
+    "actual_original_source_is_coloured_or_supplies_the_hinge": "FourColor.SourceLowOddHingeFrontier.colourable_or_hinge",
+    "source_colouring_when_contracted_core_has_no_leaf": "FourColor.SourceLowOddHingeFrontier.colourable_of_no_core_leaf",
+    "source_colouring_when_original_induced_core_has_minimum_degree_two": "FourColor.SourceLowOddHingeFrontier.colourable_of_core_minimum_two"
+  },
+  "audit": {
+    "geometric_roots": 11,
+    "source_consumers": 3,
+    "reachable_declarations": 25391,
+    "standard_axioms_only": true,
+    "excludes_completed_theorem_original_certificates_discharging_minimality_and_both_recursive_colouring_interfaces": true,
+    "geometric_roots_additionally_exclude_source_colouring_and_native_seven_odd_endpoints": true
+  },
+  "validation": {
+    "fresh_modules": 5,
+    "fresh_frontend_seconds": 41.462,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.SourceEarCoreBoundary",
+        "source_sha256": "3b883046538ea300a94ab321cf82ee8767513ece431494d6430b7a97e1041acc",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.694,
+        "olean_bytes": 592240,
+        "olean_sha256": "9c1e5067dd274b84d2a537e60cab2300e8197248f676b6fd7eacfaf2c442b7dc"
+      },
+      {
+        "module": "MettapediaFourColor.SourceEarHingeSupply",
+        "source_sha256": "aff154714b559c3b8fc4e067e9a218b819bc6c4866b08cead6371f61111040d2",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.243,
+        "olean_bytes": 956672,
+        "olean_sha256": "3ba48899dbee5a07719c6364fb617bfcd5e709f697dd73707a4346b1c37500c8"
+      },
+      {
+        "module": "MettapediaFourColor.SourceEarHingeGeometry",
+        "source_sha256": "eda22a3d406b4165e4c4646670c7484e0b224c242edbd305d6ba4b571f5622f8",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.671,
+        "olean_bytes": 742432,
+        "olean_sha256": "3e1f39991d98e4101f42e6441212a216b091ea8901305684e27893ab84e47e75"
+      },
+      {
+        "module": "MettapediaFourColor.SourceLowOddHingeFrontier",
+        "source_sha256": "f64f9eb1f66a5524e6e964e68e4052aab400f488bc3a9d820b20772e051d5c67",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.747,
+        "olean_bytes": 203264,
+        "olean_sha256": "c36a5bcd8cef088ccf21279c56aa76864a132d8e231e74940f5097bd6e7684b2"
+      },
+      {
+        "module": "MettapediaFourColor.SourceEarHingeAudit",
+        "source_sha256": "8a7fe98f2e34c6c4b44f2145d911e44d87083c349f6f4f978b0929ad8d9f415e",
+        "exit_code": 0,
+        "frontend_wall_seconds": 16.107,
+        "olean_bytes": 3208,
+        "olean_sha256": "cbcf53cea9e256612d468efdb7e86734c04f919b75c67cc68ba2ec5de39efd0b"
+      }
+    ],
+    "lane_jobs": 11747,
+    "lane_exit": 0,
+    "lane_includes_cached_jobs": true
+  },
+  "independent_program_check": {
+    "checker": "check_native_hinge_unfold.py",
+    "sha256": "dc34fd884bba1c0574fe4a9a7b9e2d80af2ba6445f036efd7091a34955a07a15",
+    "result": {
+      "status": "program_checked_one_native_hinge_unfold_control",
+      "parent_vertices": 45,
+      "unfolded_vertices": 46,
+      "parent_darts": 258,
+      "unfolded_darts": 264,
+      "dart_change": 6,
+      "strict_descent": false,
+      "parent_core_degree": 16,
+      "unfolded_core_degree": 14,
+      "parent_odd_outside": 12,
+      "unfolded_odd_outside": 10,
+      "unfolded_degree_counts": {
+        "3": 3,
+        "4": 2,
+        "5": 7,
+        "6": 33,
+        "14": 1
+      },
+      "six_valent_hinge": 5000,
+      "sector": [
+        1000,
+        301,
+        300,
+        310,
+        1004
+      ],
+      "actual_simple_spherical_rotations": true,
+      "folding_the_hinge_recovers_the_exact_parent_graph": true,
+      "complete_unfolded_field_checked": true,
+      "field_sha256": "77aac30bbe394020c0623996c09bf836544b1ac1a3f2bff2b78183a6122e26bb",
+      "parent_edge_defeating_fixed_readback": [
+        -2,
+        300
+      ],
+      "shared_colour_at_that_edge": 0,
+      "Lean_proved": false,
+      "original_five_six_source_interpretation_supplied": false,
+      "scope": "Unfolding by itself adds six actual darts and a complete unfolded field need not read back pointwise. A compound strict operation and joint witness transport remain necessary; they are not refuted."
+    }
+  },
+  "effect_on_plan": "The source frontier now supplies a specific six-valent old-core leaf and two actual adjacent ear observations. A leafless old core is independently closed. Unfolding that leaf alone is not a decreasing repair: it increases actual darts, and an explicit complete unfolded colouring defeats fixed readback. The remaining attack must keep shared exterior choices and close a compound operation, or exclude remaining leaf-bearing histories by a source invariant.",
+  "remaining": [
+    "A compatible, actually admitted strictly decreasing compound repair for the supplied source hinge or another operation covering leaf-bearing source cores.",
+    "Mixed triangle seams and universal native/source induction admission.",
+    "Discharged native and source induction hypotheses.",
+    "Independent original at-most-72-vertex bases.",
+    "Higher-degree universal coverage."
+  ],
+  "universal_five_six_theorem": false,
+  "full_goertzel_theorem": false,
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
