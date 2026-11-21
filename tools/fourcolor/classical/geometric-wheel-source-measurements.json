@@ -1,0 +1,78 @@
+{
+  "status": "Lean_proved_geometric_wheel_leaflessness_and_immediate_saturated_source_colouring",
+  "scope": "A finite actual five/six spherical source with a geometrically recognized even matched wheel, a facial normalization, connected exterior boundary and an immediate normalized quotient satisfying the explicit remote-degree, odd-budget and simple saturated-residual predicates.",
+  "Lean_proved": {
+    "cluster_has_no_leaf_given_two_petal_support_at_every_hat": "FourColor.MatchedWheelClusterLeaves.no_leaf",
+    "geometric_recognition_supplies_actual_distinct_petal_contacts": "FourColor.MatchedWheelClusterLeaves.geometric_hats",
+    "actual_geometric_cluster_is_leafless": "FourColor.MatchedWheelClusterLeaves.geometric",
+    "at_least_seven_distinct_original_core_vertices": "FourColor.MatchedWheelSaturatedSourceColouring.core_large",
+    "original_source_colourable_in_immediate_saturated_wheel_case": "FourColor.MatchedWheelSaturatedSourceColouring.colourable",
+    "geometric_source_consumer_without_additional_hat_or_leaflessness_hypotheses": "FourColor.GeometricWheelSourceColouring.colourable"
+  },
+  "audit": {
+    "geometric_roots": 4,
+    "source_consumers": 2,
+    "reachable_declarations": 26746,
+    "standard_axioms_only": true,
+    "excludes_completed_theorem_original_certificates_discharging_minimality_and_both_recursive_colouring_interfaces": true,
+    "geometric_roots_additionally_exclude_source_colouring_endpoints": true
+  },
+  "validation": {
+    "fresh_modules": 4,
+    "fresh_frontend_seconds": 22.459,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.MatchedWheelClusterLeaves",
+        "source_sha256": "3bc2cd48ef1adcca5ff780f81de6750883cfa9f123a09d427d5b71ccdca79414",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.52,
+        "olean_bytes": 454688,
+        "olean_sha256": "f41c6d2a1dc80bbebc33f2be2428bac10b05146af65a624fe097885992500505"
+      },
+      {
+        "module": "MettapediaFourColor.MatchedWheelSaturatedSourceColouring",
+        "source_sha256": "5da492bbedbf464b59b4699bea65c76ed4b9e71a3b23d99c8242b46a33666b24",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.113,
+        "olean_bytes": 611552,
+        "olean_sha256": "fd8deca58e66d5f8d914475e5e683a15e8c9ea1a97a0d77aff20f0ad2dae1d08"
+      },
+      {
+        "module": "MettapediaFourColor.GeometricWheelSourceColouring",
+        "source_sha256": "1d85f762b0fcf6222cbdab76ae2e0e468710e77bed73217daa8db549e6310036",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.617,
+        "olean_bytes": 735584,
+        "olean_sha256": "41bb0e6e067a61ea4129ce7da441a743bc0f7461f948994b11bb5adebb40314d"
+      },
+      {
+        "module": "MettapediaFourColor.GeometricWheelSourceAudit",
+        "source_sha256": "f878ce5971b4b991409a5bd3317172a609ae48d8897bbb309fd65d68e86a50ab",
+        "exit_code": 0,
+        "frontend_wall_seconds": 8.209,
+        "olean_bytes": 3200,
+        "olean_sha256": "bab02326492cd734a61607e9dd480a5686d4666638e0816698955fd9fedd6c60"
+      }
+    ],
+    "lane_jobs": 11747,
+    "lane_exit": 0,
+    "lane_includes_cached_jobs": true
+  },
+  "remaining": [
+    "A supplied strict joint repair or independently preserved invariant for leaf-bearing cores produced by later folds.",
+    "Exhaustive supply and admission of all intermediate continuation branches, including triangle seams.",
+    "Discharged native and original-source induction hypotheses.",
+    "Independent colouring of original sources with at most seventy-two vertices.",
+    "Higher-degree geometric coverage beyond five/six spheres."
+  ],
+  "universal_five_six_theorem": false,
+  "full_goertzel_theorem": false,
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
