@@ -1,0 +1,105 @@
+{
+  "status": "Lean_proved_actual_source_admission_for_paid_ear_legal_fold_and_two_cleanup",
+  "scope": "An actual native three-star directed toward the marked core, with its first other neighbour of degree five and its remaining neighbour of degree at most six. After ear deletion, an actual four-star at the former degree-five neighbour has minimum-three input geometry and a legal opposite pair containing the marked core. Original low-odd ancestry and readback are input only before the composite operation.",
+  "mathematical_changes": [
+    "A retained common neighbour of the four-star centre and marked core loses at least two actual incidences in a legal fold.",
+    "The newly odd vertex created by ear deletion has degree at most three after the following fold, restoring original low-odd ancestry.",
+    "Actual original labels, readback, exact source graph image, singleton exterior, connected fibres and surjectivity compose through the two operations.",
+    "The composite deletes exactly eighteen native darts, reduces the native odd budget by at least one and reconstructs a complete shared colouring.",
+    "Two-star cleanup independently supplies the original-label invariant through its entire strictly decreasing recursion, including deletion of the old marker.",
+    "The integrated consumer returns a complete original native colouring or an actually admitted normalized strict child, with complete compatible reconstruction."
+  ],
+  "theorems": {
+    "shared_incidence_loss": "FourColor.NativeCoreFourSharedLoss.loss",
+    "derived_source_invariant": "FourColor.OriginalLowOddPaidFold.data",
+    "exact_dart_drop": "FourColor.OriginalLowOddPaidFold.dart_count",
+    "complete_reconstruction": "FourColor.OriginalLowOddPaidFold.reconstruct",
+    "actual_cleanup": "FourColor.OriginalLowOddTwoCleanup.normalize",
+    "normalized_source_consumer": "FourColor.SourcePaidFoldContinuation.supplied"
+  },
+  "audit": {
+    "roots": 17,
+    "reachable_declarations": 10688,
+    "standard_axioms_only": true,
+    "excludes_completed_theorem_original_certificates_discharging_and_minimality": true,
+    "excludes_native_and_original_source_recursive_colouring_inputs": true,
+    "excludes_independent_source_colouring_bridges": true,
+    "requires_actual_composite_degree_loss_reconstruction_fibres_and_invariant_carrying_cleanup": true
+  },
+  "validation": {
+    "fresh_modules": 5,
+    "fresh_frontend_wall_seconds": 34.216,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.NativeCoreFourSharedLoss",
+        "source_sha256": "69100f12b6c813fbf5e42f9b6719360aa3ab6b6c586a4d8e1932bd1ce86d429c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.094,
+        "olean_bytes": 590592,
+        "olean_sha256": "b0854a563c9dcadc9780fed80a85f52c050752418785467b1ad0eb5d398ff246"
+      },
+      {
+        "module": "MettapediaFourColor.OriginalLowOddPaidFold",
+        "source_sha256": "5c15a174d15885eb77e76663d80c4661d5e94e5d7795657bf14fa0a5dcff2473",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.89,
+        "olean_bytes": 1277512,
+        "olean_sha256": "7cb7fe6da0daafacb49997dacdd4e59d133b95428347b6e0fd613ffeefbe31d8"
+      },
+      {
+        "module": "MettapediaFourColor.OriginalLowOddTwoCleanup",
+        "source_sha256": "28669befa1438a910f04dd5908161ae2e3d811b430171a498e7b895a0778665b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.479,
+        "olean_bytes": 922904,
+        "olean_sha256": "14c11dc84cbbe6461b7e8b9950f41df369df03000e40c7a4444e9166199e0d53"
+      },
+      {
+        "module": "MettapediaFourColor.SourcePaidFoldContinuation",
+        "source_sha256": "36b728047a93739b762cd2a555b4e89a195bbb8d48780fb845016cd27942541f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 8.481,
+        "olean_bytes": 1276912,
+        "olean_sha256": "5c0660fc3afa7fbf6196f3185ea087c46b455f0fa47e8891f0783359a033d795"
+      },
+      {
+        "module": "MettapediaFourColor.OriginalLowOddPaidFoldAudit",
+        "source_sha256": "88bddc2afde96428ddc93ecb33ac29699df1c4c25a1760a66d18dcfcb1faf672",
+        "exit_code": 0,
+        "frontend_wall_seconds": 8.272,
+        "olean_bytes": 3200,
+        "olean_sha256": "947337b28f390abacb36971a2c0ccfcc87ff0721dc8213387d868061525a88ed"
+      }
+    ],
+    "lane_jobs": 11747,
+    "lane_exit_code": 0,
+    "lane_completed_utc": "2026-11-21T10:50:10+00:00",
+    "cached_lane_warnings": "Existing warnings outside the changed leaves remain."
+  },
+  "scope_limits": {
+    "legal_fold_is_assumed_only_as_actual_operation_geometry": true,
+    "new_source_invariant_assumed_on_intermediate_child": false,
+    "all_paid_orientations_and_chord_cap_alternatives_closed": false,
+    "all_previous_native_histories_admitted": false,
+    "four_five_ear_colourings_closed": false,
+    "original_small_bases_independently_coloured": false,
+    "universal_five_six_colouring": false,
+    "full_compositional_four_colour_theorem": false,
+    "new_colouring_tables": false,
+    "new_graph_census": false
+  },
+  "remaining": [
+    "Supply or replace the remaining non-legal paid branches and cap alternatives in the source-aware induction.",
+    "Use actual eight/ten-edge source boundary geometry to close the four/five-ear branches.",
+    "Discharge the full induction interfaces and original small bases."
+  ],
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
