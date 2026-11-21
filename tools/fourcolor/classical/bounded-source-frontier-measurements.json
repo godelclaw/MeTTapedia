@@ -46,7 +46,7 @@
     "whole_original_graph_size_bound_claimed": false,
     "repair_of_small_region": "open"
   },
-  "five_pentagon_remaining": "The other frontier and deficit alternatives, together with the small regions in the twelve-edge case, remain open.",
+  "five_pentagon_remaining": "The selected strict interior has at most thirty-six vertices unless the original source already colours; its exterior remains arbitrary.",
   "audit": {
     "roots": 6,
     "reachable_declarations": 26244,
@@ -156,5 +156,14 @@
     "original_certificates": 473,
     "discharging_rules": 32,
     "additional_removals": 0
+  },
+  "five_pentagon_area_followup": "tools/fourcolor/classical/five-pentagon-source-area-measurements.json",
+  "latest_compatibility_check": {
+    "receipt": "tools/fourcolor/classical/five-pentagon-source-area-measurements.json",
+    "audit": "FourColor.SourceBoundedFrontierAudit",
+    "roots": 6,
+    "reachable_declarations": 26254,
+    "exit_code": 0,
+    "fresh_warnings": 0
   }
 }

@@ -1,0 +1,237 @@
+{
+  "status": "Lean_proved_complete_original_source_colourings_from_iterated_frontier_peeling",
+  "region_laws": [
+    {
+      "theorem": "FourColor.SourceTenPentagonColouring.colourable",
+      "edge_deficit_at_most": 10,
+      "selected_vertices_at_least": 20
+    },
+    {
+      "theorem": "FourColor.SourceElevenPentagonColouring.colourable",
+      "edge_deficit_at_most": 11,
+      "selected_vertices_at_least": 28
+    },
+    {
+      "theorem": "FourColor.SourceTwelvePentagonColouring.colourable",
+      "edge_deficit_at_most": 12,
+      "selected_vertices_at_least": 37
+    }
+  ],
+  "common_region_hypotheses": "An original finite five/six spherical triangulation; selected region with connected exterior containing at least seven vertices; at most five selected original pentagons. Selected-region connectedness and frontier alternatives are derived.",
+  "common_conclusion": "A complete four-colouring of the entire original graph. No marked star or recursive colouring premise is required.",
+  "shared_geometry": {
+    "theorem": "FourColor.SourceFrontierPeeling.supplied",
+    "account": "3*inner_vertices + 3 <= inner_edges + frontier_width + inner_pentagons",
+    "connected_exterior_supplied": true,
+    "complete_internal_edge_coverage_required_and_supplied": true,
+    "pentagons_inherited_by_actual_inclusion": true,
+    "colouring_input": false,
+    "earlier_bounded_frontier_law_reuses_this_same_account": true
+  },
+  "bridge_law": {
+    "theorem": "FourColor.SourceBridgeRegionColouring.colourable",
+    "hypotheses": "A connected original source region with connected exterior of at least seven vertices, at least twenty-one selected vertices, at most five selected pentagons, edge deficit at most twelve and an actual induced bridge.",
+    "mechanism": "The larger actual shore either colours the original source or forces the opposite shore to be a singleton. The retained shore satisfies the ten-deficit region law.",
+    "marked_star_required": false
+  },
+  "actual_source_consumer": {
+    "theorem": "FourColor.SourceRetainedWheelFrontierColouring.colourable_of_large_interior",
+    "domain": "The actual retained original all-six wheel, admitted saturated native quotient, connected original fibres, singleton noncore fibres, exact graph image and original low-odd ancestry.",
+    "additional_condition": "At least thirty-seven original vertices in the strict interior.",
+    "conclusion": "Complete original-source four-colouring.",
+    "recursive_colouring_premise": false
+  },
+  "remaining_source_region": {
+    "theorem": "FourColor.SourceRetainedWheelFrontierColouring.small_or_colour",
+    "strict_interior_vertices_min": 10,
+    "strict_interior_vertices_max": 36,
+    "absorbed_pentagons": [
+      4,
+      5
+    ],
+    "four_pentagon_strict_interior_vertices_max": 20,
+    "outer_frontier_edges_min": 10,
+    "outer_frontier_edges_max": 12,
+    "whole_original_graph_size_bound_claimed": false,
+    "residual_enumeration_used": false,
+    "repair_of_all_remaining_regions": "open"
+  },
+  "audit": {
+    "roots": 12,
+    "reachable_declarations": 26440,
+    "standard_axioms_only": true,
+    "excludes_complete_theorem_original_certificates_discharging_and_minimality": true,
+    "excludes_both_external_recursive_colouring_interfaces": true,
+    "excludes_six_seven_and_eight_odd_recursive_interfaces": true,
+    "pure_geometry_roots_exclude_the_complete_five_port_colouring_consumer": true,
+    "requires_actual_source_supply_connected_exteriors_shared_peeling_bridge_geometry_and_complete_reconstruction": true
+  },
+  "compatibility_audits": [
+    {
+      "audit": "FourColor.SourceThreePentagonAudit",
+      "roots": 16,
+      "reachable_declarations": 26125
+    },
+    {
+      "audit": "FourColor.SourceFlatStarFrontierAudit",
+      "roots": 17,
+      "reachable_declarations": 26279
+    },
+    {
+      "audit": "FourColor.SourceFlatStarBridgeAudit",
+      "roots": 12,
+      "reachable_declarations": 26202
+    },
+    {
+      "audit": "FourColor.SourceBoundedFrontierAudit",
+      "roots": 6,
+      "reachable_declarations": 26254
+    }
+  ],
+  "validation": {
+    "fresh_modules": 15,
+    "fresh_frontend_seconds": 126.992,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.SourceRegionDensityEight",
+        "source_sha256": "52a0930ed4f7f324d8f95e020dfa2e84a1921bb24cac56d3297afc93a7fa4f8a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.394,
+        "olean_bytes": 497168,
+        "olean_sha256": "8b2b9c66a6dbfd762f6a47bcabe19ac10a81e60ed3b22c46d6be0a3e107d28c2"
+      },
+      {
+        "module": "MettapediaFourColor.SourceCurvatureRegionConnected",
+        "source_sha256": "1f8bcf97a6a3c23fe4cef2787c4a8976437e839f6bf86c88eacca9cfaf52787a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.245,
+        "olean_bytes": 437712,
+        "olean_sha256": "9e19ec903f192c330ed78209506a91613f8ea654cbcf4238fd0e066d75acaffb"
+      },
+      {
+        "module": "MettapediaFourColor.SourceFrontierPeeling",
+        "source_sha256": "3589970a8c67787b368c8bb1489f40f05f8cf3f4cc30f591ab72ac3fcc159c5e",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.746,
+        "olean_bytes": 506184,
+        "olean_sha256": "9d885f1ed40d2fe4b2fc5d1e0e2ce254b8424d36ef957df261243443fd44cf22"
+      },
+      {
+        "module": "MettapediaFourColor.SourceBoundedFrontierColouring",
+        "source_sha256": "855ee26c487c4825a585356def93df34db00c11174cf5b6d5d76e4ea66b3653b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.999,
+        "olean_bytes": 479056,
+        "olean_sha256": "2a5a55099e34f644289a23bbd63b7f185a56b0d733ecbafd3f69c7cb79f56dd2"
+      },
+      {
+        "module": "MettapediaFourColor.SourceTenPentagonColouring",
+        "source_sha256": "162702e177eddfca2cc8f75d1ee7752edd2fa892d2880d1f8ae21fa6ef5ccb75",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.002,
+        "olean_bytes": 146880,
+        "olean_sha256": "0cbd1943ab093042dac67f3d262f1475284d93e59b8d0cda6ad5ae9594316744"
+      },
+      {
+        "module": "MettapediaFourColor.SourceBridgeRegionColouring",
+        "source_sha256": "97bcb384004864a0b7f17b9f02d78a94213fad72c543e2424fabf0a29c353e29",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.063,
+        "olean_bytes": 261952,
+        "olean_sha256": "88fc7e90199c74140067ac13d488984e5fb339ade996047b93074ede509263c0"
+      },
+      {
+        "module": "MettapediaFourColor.SourceElevenPentagonColouring",
+        "source_sha256": "70d1cc7e1c5ebea1f5156c2947db389f26fa705ba0427cee31294dae5044f76d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.25,
+        "olean_bytes": 232568,
+        "olean_sha256": "86d18b9f40bc3fd054809306278d22cd8e65e3b67ae894bf3ca575f4f136d092"
+      },
+      {
+        "module": "MettapediaFourColor.SourceRegionNineBoundary",
+        "source_sha256": "1576ceb92823bb1a5a22c16e809ec4d376b599d9fcd633ce2a7c3913b00fc217",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.81,
+        "olean_bytes": 812600,
+        "olean_sha256": "5187f8411287f071cb114e56a838dfaabdd171cd4a41a077522516699ba04d5e"
+      },
+      {
+        "module": "MettapediaFourColor.SourceTwelvePentagonColouring",
+        "source_sha256": "25c23fe2fe34f5ff4c421fc7b07e8ec69ea7ffa2417ef01e1a231711c22d6db3",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.88,
+        "olean_bytes": 223136,
+        "olean_sha256": "1356150b081c8926130dc5b812be0d2d86df3c2a0034865fbf14424442b5f703"
+      },
+      {
+        "module": "MettapediaFourColor.SourceRetainedWheelFrontierColouring",
+        "source_sha256": "3e525ab41e670158cad52b172cf04b23af93fac278cfdc4be7e2ad922b3e9462",
+        "exit_code": 0,
+        "frontend_wall_seconds": 9.205,
+        "olean_bytes": 1866352,
+        "olean_sha256": "8da491eb06974995219f1e317c7d6be26e1c9245e1ce2ba9e5129892157d462e"
+      },
+      {
+        "module": "MettapediaFourColor.SourceThreePentagonAudit",
+        "source_sha256": "491cf89a3a7d9716e3ea6fad5a8caaf8e3f8860bda7028d5ee14e0f52eceadfa",
+        "exit_code": 0,
+        "frontend_wall_seconds": 15.068,
+        "olean_bytes": 3208,
+        "olean_sha256": "6ba4bcdb3a063c3545953d0c82172b41ba53dea050787ae57d9e7c6faf87444c"
+      },
+      {
+        "module": "MettapediaFourColor.SourceFlatStarFrontierAudit",
+        "source_sha256": "24bd46fa532a91041bcac86aaa43741d0b8a15e3ad5e4e48e339a1027801e504",
+        "exit_code": 0,
+        "frontend_wall_seconds": 24.8,
+        "olean_bytes": 3200,
+        "olean_sha256": "44a3b3398cd779b659400321b938bf69bdb5e19a8a589647f7227c3b33bccd45"
+      },
+      {
+        "module": "MettapediaFourColor.SourceFlatStarBridgeAudit",
+        "source_sha256": "9de586dae317db8e58832cfd9705e9d42a9af343f4c4ace8fbdb453d0016f6f2",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.921,
+        "olean_bytes": 3208,
+        "olean_sha256": "43a6a5728fcd86d4cad391c05a790ddd0f305152617246000bd8aff5b9845247"
+      },
+      {
+        "module": "MettapediaFourColor.SourceBoundedFrontierAudit",
+        "source_sha256": "7a7f0b460df422722f084ae504d09a46a359bd77361df6085556783a8ead7fb4",
+        "exit_code": 0,
+        "frontend_wall_seconds": 11.609,
+        "olean_bytes": 3208,
+        "olean_sha256": "90de8cf668abc2d29167ac6cd28856201fee9ce12ce1324fd167a822e7e2fbcf"
+      },
+      {
+        "module": "MettapediaFourColor.SourceFivePentagonAreaAudit",
+        "source_sha256": "ef014c0de5b7ba51899e9e98a93f755575ebf10bce00738865c3db92434b6de2",
+        "exit_code": 0,
+        "frontend_wall_seconds": 18.0,
+        "olean_bytes": 3216,
+        "olean_sha256": "22fb50ce1cc129089ab2af939eb7f9583e76ea72d70036e80f77eca7efe449a7"
+      }
+    ],
+    "lane_jobs": 11747,
+    "lane_exit": 0,
+    "lane_includes_cached_jobs": true
+  },
+  "remaining": [
+    "Supply a repair or admitted strict reduction for the bounded four/five-pentagon source region in every compatible exterior.",
+    "Discharge both source/native recursive interfaces with actual admission preservation.",
+    "Independently colour original sources with at most seventy-two vertices.",
+    "Extend geometric coverage to higher degrees."
+  ],
+  "full_five_six_theorem": "open",
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}

@@ -159,11 +159,12 @@
   },
   "proof_reuse": "The three-pentagon region interface now uses the stronger shared six/seven-frontier peeling law; its original statement is preserved.",
   "latest_compatibility_check": {
-    "receipt": "tools/fourcolor/classical/bounded-source-frontier-measurements.json",
+    "receipt": "tools/fourcolor/classical/five-pentagon-source-area-measurements.json",
     "audit": "FourColor.SourceThreePentagonAudit",
     "roots": 16,
     "reachable_declarations": 26125,
     "exit_code": 0,
     "fresh_warnings": 0
-  }
+  },
+  "five_pentagon_area_followup": "tools/fourcolor/classical/five-pentagon-source-area-measurements.json"
 }

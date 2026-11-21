@@ -3,6 +3,7 @@ import MettapediaFourColor.SourceFlatStarRegion
 import MettapediaFourColor.SourceRegionEightBoundary
 import MettapediaFourColor.SourceFlatStarBridgeColouring
 import MettapediaFourColor.SourceBoundedFrontierColouring
+import MettapediaFourColor.SourceTwelvePentagonColouring
 
 /-!
 # Exact frontier surplus supplies complete retained-wheel source colourings
@@ -289,6 +290,40 @@ theorem five_with_extra_edges (five : m = 5) (few : p ≤ 5) (many : 20 ≤ nI)
   exact colourable_of_ten_large rotation sphere originalDegrees R core geometry remaining q A
     readback onto observed single fibres large remote odd domain d six profile marked five
     pentagons budget many
+
+include sphere originalDegrees geometry remaining readback onto observed single fibres large
+  remote odd marked in
+theorem five_with_large_interior (five : m = 5) (few : p ≤ 5) (many : 37 ≤ nI) :
+    G.Colorable 4 := by
+  have frame := SourceRetainedWheelInteriorFrame.supplied rotation R core q sphere originalDegrees
+    geometry remaining A readback onto observed single fibres large remote odd domain d six
+    profile marked
+  have pentagons : pI ≤ 5 := by have bound := frame.pentagons; source_counts
+  have budget : 3 * nI ≤ eI + 12 := by
+    have account := frame.exact_budget
+    have edges := frame.frontier_edges
+    source_counts
+  exact SourceTwelvePentagonColouring.colourable rotation sphere originalDegrees I frame.outside
+    many frame.opposite budget pentagons
+
+include sphere originalDegrees geometry remaining readback onto observed single fibres large
+  remote odd marked in
+theorem colourable_of_large_interior (many : 37 ≤ nI) : G.Colorable 4 := by
+  rcases remaining_cases rotation sphere originalDegrees R core geometry remaining q A readback
+      onto observed single fibres large remote odd domain d six profile marked with solved | cases
+  · exact solved
+  · exact five_with_large_interior rotation sphere originalDegrees R core geometry remaining q A
+      readback onto observed single fibres large remote odd domain d six profile marked cases.1
+      cases.2.2.1 many
+
+include sphere originalDegrees geometry remaining readback onto observed single fibres large
+  remote odd marked in
+theorem small_or_colour : G.Colorable 4 ∨ nI ≤ 36 := by
+  by_cases many : 37 ≤ nI
+  · exact Or.inl (colourable_of_large_interior rotation sphere originalDegrees R core geometry
+      remaining q A readback onto observed single fibres large remote odd domain d six profile
+      marked many)
+  · exact Or.inr (by omega)
 
 end
 end FourColor.SourceRetainedWheelFrontierColouring
