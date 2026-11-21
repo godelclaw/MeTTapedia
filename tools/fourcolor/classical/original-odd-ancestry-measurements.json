@@ -1,0 +1,228 @@
+{
+  "status": "Lean_proved_original_odd_ancestry_and_program_checked_flat_contact",
+  "scope": "An actual normalized source wheel supplies original labels, exact cluster recognition and parity. Twelve-odd saturation forces every absorbed original vertex to have degree six. Legal four-folds and degree-two deletions preserve ancestry. This does not prove a global lattice development or universal colouring.",
+  "mathematical_changes": [
+    "Saturated original defect image is exhaustive.",
+    "The unobserved original vertices are exactly the actual wheel cluster.",
+    "Every source vertex absorbed at saturation has degree six.",
+    "Actual four-fold and degree-two operations preserve original labels and parity.",
+    "Four-fold odd payment is charged to the original opposite vertex.",
+    "A retained-label ancestry cannot survive an isolated three-star deletion at a degree-six neighbour.",
+    "Actual source translations commute within the saturated absorbed wheel cluster."
+  ],
+  "audit": {
+    "roots": 10,
+    "reachable_declarations": 21931,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "classical discharging",
+      "minimal-counterexample assumptions",
+      "bulk colouring tables"
+    ]
+  },
+  "validation": {
+    "fresh_modules": 2,
+    "frontend_wall_seconds": 17.179,
+    "warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.OriginalOddAncestry",
+        "source_sha256": "cd52a663da60da043990339adf0f4336b1e3bb95d18187f7ffdb59540ece2b07",
+        "exit_code": 0,
+        "frontend_wall_seconds": 8.523,
+        "olean_bytes": 1752120,
+        "olean_sha256": "bf82c8148dd02afee8fc37252dfa56955a336e4598d0645d2731390976616d96"
+      },
+      {
+        "module": "MettapediaFourColor.OriginalOddAncestryAudit",
+        "source_sha256": "ab3c58edfc46ef87bc1083c49e01d275b2892268262ddc0dfc063c1553ffe222",
+        "exit_code": 0,
+        "frontend_wall_seconds": 8.656,
+        "olean_bytes": 2600,
+        "olean_sha256": "290e36d3fb3c54d2bb8348af10e601ec558de21c061946f828ba98795f03e34c"
+      }
+    ],
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "jobs": 11747,
+      "exit_code": 0,
+      "includes_cached_jobs": true,
+      "existing_cached_warnings_present": true
+    }
+  },
+  "physical_contact": {
+    "status": "program_checked_source_flat_contact",
+    "source_vertices": 110,
+    "source_face_sha256": "ceecd8c1c7c9347f3c9c72dbcc3c0b9f77b1b3e8372a647d11517138cf365195",
+    "trace": [
+      {
+        "step": 0,
+        "core_degree": 18,
+        "absorbed_vertices": 13,
+        "native_vertices": 98,
+        "native_darts": 576,
+        "parallel_edges": {},
+        "development_consistent": true
+      },
+      {
+        "step": 1,
+        "core_degree": 20,
+        "absorbed_vertices": 15,
+        "native_vertices": 96,
+        "native_darts": 564,
+        "parallel_edges": {},
+        "development_consistent": true
+      },
+      {
+        "step": 2,
+        "core_degree": 22,
+        "absorbed_vertices": 17,
+        "native_vertices": 94,
+        "native_darts": 552,
+        "parallel_edges": {},
+        "development_consistent": true
+      },
+      {
+        "step": 3,
+        "core_degree": 24,
+        "absorbed_vertices": 19,
+        "native_vertices": 92,
+        "native_darts": 540,
+        "parallel_edges": {},
+        "development_consistent": true
+      },
+      {
+        "step": 4,
+        "core_degree": 26,
+        "absorbed_vertices": 21,
+        "native_vertices": 90,
+        "native_darts": 528,
+        "parallel_edges": {},
+        "development_consistent": true
+      },
+      {
+        "step": 5,
+        "core_degree": 28,
+        "absorbed_vertices": 23,
+        "native_vertices": 88,
+        "native_darts": 516,
+        "parallel_edges": {},
+        "development_consistent": true
+      },
+      {
+        "step": 6,
+        "core_degree": 30,
+        "absorbed_vertices": 25,
+        "native_vertices": 86,
+        "native_darts": 504,
+        "parallel_edges": {},
+        "development_consistent": true
+      },
+      {
+        "step": 7,
+        "core_degree": 32,
+        "absorbed_vertices": 27,
+        "native_vertices": 84,
+        "native_darts": 492,
+        "parallel_edges": {
+          "(-1, 37)": 2
+        },
+        "development_consistent": true
+      },
+      {
+        "step": 8,
+        "core_degree": 30,
+        "absorbed_vertices": 28,
+        "native_vertices": 83,
+        "native_darts": 486,
+        "parallel_edges": {},
+        "development_consistent": true
+      },
+      {
+        "step": 9,
+        "core_degree": 32,
+        "absorbed_vertices": 30,
+        "native_vertices": 81,
+        "native_darts": 474,
+        "parallel_edges": {
+          "(-1, 29)": 2,
+          "(-1, 18)": 2,
+          "(-1, 23)": 2
+        },
+        "development_consistent": false
+      }
+    ],
+    "first_conflict": {
+      "vertex": 30,
+      "first": [
+        6,
+        -4
+      ],
+      "second": [
+        0,
+        -4
+      ],
+      "face": [
+        24,
+        29,
+        30
+      ],
+      "face_index": 55
+    },
+    "repeated_core_four_star": {
+      "vertex": 23,
+      "ring": [
+        -1,
+        18,
+        -1,
+        29
+      ]
+    },
+    "independently_admitted_caps": [
+      {
+        "vertices": 66,
+        "darts": 384,
+        "core_degree": 20,
+        "odd_outside": 6,
+        "minimum": 4,
+        "noncore_upper_six": true,
+        "remote_minimum_five": true,
+        "strict_actual_darts": true
+      },
+      {
+        "vertices": 15,
+        "darts": 78,
+        "core_degree": 8,
+        "odd_outside": 6,
+        "minimum": 4,
+        "noncore_upper_six": true,
+        "remote_minimum_five": true,
+        "strict_actual_darts": true
+      }
+    ],
+    "Lean_proved": false,
+    "scope": "Flatness and twelve-odd saturation do not alone supply a single-valued lattice development. This contact has an actual repeated-core four-star; the existing cap theorem retains its explicit smaller-map hypothesis. No refutation of colourability or the general cell/contact alternative."
+  },
+  "independent_geometry_command": "python3 tools/fourcolor/classical/check_original_flat_contact.py",
+  "remaining": [
+    "Supply the cell-chain/contact alternative universally from the source.",
+    "Prove compatible ancestry or a different admitted invariant through cap and paid three-star branches.",
+    "Discharge native Smaller and original SourceSmaller.",
+    "Independently colour original sources with at most72vertices.",
+    "Universal higher-degree coverage."
+  ],
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "full_five_six_theorem": false,
+  "full_goertzel_theorem": false
+}
