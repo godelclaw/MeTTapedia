@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{21 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/836d1ac276f5afd5af6ee163a1a6dabd35c1675c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/836d1ac276f5afd5af6ee163a1a6dabd35c1675c/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/836d1ac276f5afd5af6ee163a1a6dabd35c1675c/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e4808501e813fc05b966dca0e566bba5e2ce7067/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e4808501e813fc05b966dca0e566bba5e2ce7067/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e4808501e813fc05b966dca0e566bba5e2ce7067/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -14478,34 +14478,50 @@ same completed-reference denominator. Large-center action, exceptional
 incoming fields and the joint source/reference price remain unpaid;
 no measurable center selector, signed reserve or repeated RG gain is inferred.
 
-\paragraph{A coupled Haar source flow: analytic and numerical calibration.}
+\paragraph{Coupled Haar source flow and its remaining nonlinear cost.}
 An alternative source comparison changes the current and older fields
 together. For the identity retained field, let $u$ be the current free link
 whose inverse is one cell-origin plaquette holonomy. The stereographic
-dilation on the unit quaternion sphere has the explicit form
+dilation on the unit quaternion sphere is
 \[
  M(u_0,\mathbf u)=\frac{(41u_0-9,40\mathbf u)}{41-9u_0},
  \qquad J_M(u)=\left(\frac{40}{41-9u_0}\right)^3\leq\frac{125}{64}.
 \]
-The conformal tangent scale gives this Haar Jacobian
+The conformal tangent scale gives this analytic Haar Jacobian
 \cite[pp.~17--19]{ahlfors-mobius}; the inverse changes $9$ to $-9$.
-This is an analytic calculation, not yet a Lean change-of-variables theorem.
-For tangent variables scaled by $\sqrt\beta$, write $C$ for the complete
-coupled Gaussian covariance and $c=C_{ee}$ for its scalar source variance.
-Change every other free group variable by the left translation
-$z_i\mapsto\exp\{C_{ie}\operatorname{Im}u/(4c)\}z_i$.
-Conditional Haar invariance leaves only $J_M$, independently of the number
-of older variables. The linearization pays the quadratic source exactly
-at $t_n=9/(25c_n)$. With $H$ the literal two-kernel Wilson cost, the full
-Haar substitution gives
+\ymlean{WilsonHaarSourceFlow} proves a weaker measure bound without
+identifying that Radon--Nikodym derivative: $M$ is globally $5/4$-Lipschitz,
+and its norm-preserving radial extension and the four-dimensional cone
+formula give
 \[
- \frac{Z(t_n)}{Z(0)}
- =\mathbb E_{\rm actual}\!\left[J_M(u)e^{-\Delta}\right],
- \qquad
- \Delta=H(Tz)-H(z)-t_n\beta\psi(Mu).
+ (M^{-1})_*\nu_0\leq\frac{625}{256}\nu_0.
 \]
-Every kernel normalizer remains in $H$. This does not identify $Z(0)$
-with a completed kinetic-reference partition.
+Source-dependent left translations of every other free group variable
+preserve conditional product Haar measure. Thus the same factor holds
+before the number of complementary variables, lattice volume and history
+depth. Full colour-mixing linear response coefficients are allowed.
+This is a measure estimate, not a depth-uniform nonlinear cost bound.
+
+For tangent variables scaled by $\sqrt\beta$, let $C$ be the complete
+coupled Gaussian covariance and $c=C_{ee}$ its scalar source variance.
+The translations $z_i\mapsto\exp\{C_{ie}\operatorname{Im}u/(4c)\}z_i$
+make the linearized quadratic gain pay the source at $t_n=9/(25c_n)$.
+For the literal cost $H$, put $Z_J=\int e^{-H+J}\,d\nu_{\rm H}$
+and $\Delta=H(Tz)-H(z)-J(Tz)$. The native comparison states that
+$\Delta\geq-\delta$ on $G$ implies
+\[
+ Z_J\leq\frac{625}{256}\left[
+ e^\delta Z_0+
+ \int_{G^c}e^{-H(Tz)+J(Tz)}\,d\nu_{\rm H}(z)\right].
+\]
+Here $\nu_{\rm H}$ denotes full product Haar measure and $Z_0=\int e^{-H}\,d\nu_{\rm H}$.
+The exceptional integral is over the preimage bad set and retains the
+transformed density. The Wilson consumer uses the existing complete
+history cost, with every field-dependent kernel normalizer and its aligned
+scalar normalization. It proves $Z_0=\operatorname{relativeDensity}$ at
+compatible flat references and arbitrary retained fields. Neither the
+regular defect bound nor the exceptional integral is paid by this theorem;
+$Z_0$ is not identified with a completed kinetic-reference partition.
 
 The \href{https://github.com/godelclaw/MeTTapedia/blob/c2a745e3188e8c8882b1af95be1e6eeaf1faa449/tools/yang-mills/averaged_haar_source_flow.py}{source-flow diagnostic}
 and \href{https://github.com/godelclaw/MeTTapedia/blob/c2a745e3188e8c8882b1af95be1e6eeaf1faa449/tools/yang-mills/averaged_haar_source_flow_results.json}{raw results}
@@ -14516,11 +14532,13 @@ $\Delta$ is $0.0149$--$0.0163$ at $\beta=10^6$ and
 $0.00148$--$0.00163$ at $10^8$. Omitting the older response leaves
 order-one residuals in the recorded controls. These are sampled statistics;
 importance weights at $10^4$ degenerate. The test rate $t_n$ depends on
-volume; a theorem must instead use a uniform covariance bound and the
-fixed source rate. A local nonlinear bound on $\Delta$, the physical
-collar dictionary and its integrated bad-field complement remain open.
-Indeed $M(-1)=-1$, so $\Delta=-2t_n\beta$ there: the Jacobian cap alone
-does not give a global source bound or the signed reserve.
+volume; a theorem must use the fixed source rate and a uniform covariance
+bound. Local nonlinear defect control, the physical collar dictionary and
+the integrated bad-field/reference comparison remain open. The native
+antipode calculation proves $T(-1,z)=(-1,z)$ and, for
+$J=t\beta\psi(u)$, $\Delta=-2t\beta$ there. A global small-defect argument
+therefore cannot remove the exceptional integral or establish the signed
+reserve.
 
 \paragraph{Birth of discarded root patterns.}
 \ymlean{WilsonRootNoiseBirth} controls actual rooted fluctuations before

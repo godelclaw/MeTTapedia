@@ -6909,9 +6909,16 @@ move a physical current source together with its older Gaussian responses.
 A smooth quaternion source map has analytic Haar Jacobian at most `125/64`;
 all other changes are conditional Haar translations. Two volumes and two
 seeds test the literal nonlinear cost residual, including every normalizer.
-The tested source rate varies with the reference covariance. The Haar
-identity is not yet formalized, and no common-rate, nonlinear error or
-bad-field bound follows from these finite Gaussian proposals.
+The tested source rate varies with the reference covariance.
+[WilsonHaarSourceFlow.lean](WilsonHaarSourceFlow.lean) proves the weaker
+Haar distortion factor `625/256`, independent of the number of complementary
+groups, and applies it to the complete generated Wilson history cost.
+The actual unsourced partition is `relativeDensity`; a regular defect
+hypothesis and the transformed exceptional integral remain explicit. The
+native antipode calculation fixes the source at `-1` and gives defect
+`-2*t*beta`, so a global small-defect shortcut fails. The sharp analytic
+Jacobian identity, common-rate nonlinear error and bad-field/reference
+payment do not follow from these finite Gaussian proposals.
 
 The [curved-background diagnostic](../../../../../tools/yang-mills/curved_current_reserve.py)
 retains noncommuting thermal profiles, selected rooted-coordinate contacts,
