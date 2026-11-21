@@ -4271,6 +4271,32 @@ four differentiated connected activities. Entry uses transport once;
 later scales still require fresh source estimates from their actual
 forms. No signed reserve or nonlinear source induction follows.
 
+[WilsonReferenceScalar.lean](WilsonReferenceScalar.lean) splits the full
+integer-winding reference exactly into transported vector and scalar parts.
+The scalar row is a convolution of Wilson plaquette potentials: conjugation
+removes every connector from its real component, without dropping windings.
+Its clipped/tail decomposition retains both scalar cross terms.
+
+Put `u=WilsonGeneratedSourceEntry.wilsonRate`,
+`H=WilsonGeneratedSourceEntry.entropy`, `E=energyUpper`,
+`delta=u/(8*E)>0` and `C=64*E*(H+1)^2/u^2`.
+For `beta>=C/16`, `s>=4*beta`, every volume, reference index and selected
+anchor set `T`, the actual full first generated law satisfies
+`E_mu1 exp(beta*clippedScalar(j,delta,T)) <= exp(C*card(T)/beta)`.
+The mark is clipped; the probability measure is unrestricted. The mark is
+gauge invariant, and agrees with the uncut scalar reference when every
+plaquette potential is at most delta. For any epsilon>0, the explicit threshold
+`beta>=max(C/16,C/epsilon)` gives entropy at most epsilon per anchor.
+The reusable [selected quadratic source theorem](../../ProbabilityTheory/SelectedQuadraticSources.lean)
+uses no independence and has a polynomial constant in H. For `beta>=C/8`,
+the marked version retains the raw complete winding-energy source at its
+unchanged rate, with entropy `H*card(T)/2+C*card(S)/beta`; S and T may overlap.
+These are value/source estimates; no cutoff derivative is asserted. The tail,
+clipped/tail cross terms, fixed-retained collar payment and the remaining
+actual/completed-reference quotient are not paid by this estimate.
+Its reference index is not nonlinear depth; no generated-law induction or
+signed reserve follows.
+
 [WilsonKineticWindingSources.lean](WilsonKineticWindingSources.lean) pays
 selected sources with every winding connector retained, at the unchanged
 `sourceRate`. Its integer coefficient budget is at most `kernelBudget/4`;
