@@ -1,0 +1,134 @@
+{
+  "status": "Lean_proved_strict_parallel_odd_progress_and_closed_nine_odd_source_consumer",
+  "geometric_law": {
+    "hypotheses": "An actual native spherical triangulation with a parallel pair. Every vertex off its two seam endpoints has degree three, five or six. The marked core is unbounded.",
+    "interior_curvature": "Each normalized cap has at least two odd vertices off its seam edge.",
+    "strict_odd_progress": "Each actual cap odd count plus one is at most the original odd count.",
+    "strict_dart_progress": "Each normalized cap has strictly fewer actual darts than the input."
+  },
+  "closed_repair": {
+    "additional_hypotheses": "The old seam tip has degree at most six; every vertex remote from the core has degree at least five; the input has at most nine odd vertices outside the core.",
+    "conclusion": "A complete four-colouring of the entire input native graph.",
+    "mechanism": "Both normalized cap budgets are at most eight. Their closed complete colourings align on the actual two-vertex clique and reconstruct the input.",
+    "seam_tip_may_have_degree_four": true,
+    "recursive_colouring_premise": false
+  },
+  "original_source_consumer": {
+    "theorem": "FourColor.OriginalWheelNineOddParallelColouring.supplied",
+    "hypotheses": "An actual original five/six wheel entry whose geometric cluster absorbs at least three original pentagons. Its native noncore degrees are three/five/six and it has an actual parallel pair at the retained core.",
+    "conclusion": "Complete colouring of the entire original source through its proved reconstruction.",
+    "universal_supply_of_additional_hypotheses_claimed": false
+  },
+  "Lean_control": {
+    "theorem": "FourColor.ThreeTipFourFringeObstruction.fails_two_interior",
+    "geometry": "The triangular bipyramid, five vertices and eighteen darts. A three-valent pole is adjacent to a four-valent marked rim vertex. Only the opposite pole is odd off their seam.",
+    "interior_odd_count": 1,
+    "failed_implication": "The two-odd interior lower bound survives degree-four off-seam vertices.",
+    "scope": "Necessity of the degree condition, not an obstruction to colourability."
+  },
+  "program_regressions": {
+    "existing_source_control": {
+      "source_vertices": 4539,
+      "parent_vertices": 4505,
+      "parent_odd_count": 12,
+      "parent_four_count": 16,
+      "cap_odd_counts": [
+        2,
+        12
+      ],
+      "Lean_fixture": false,
+      "interpretation": "The preserved source-derived counterexample violates the new off-seam degree condition. A relaxed universal strict-drop claim is false."
+    },
+    "legal_first_control": {
+      "source_vertices": 92,
+      "source_darts": 540,
+      "legal_core_four_folds": 3,
+      "parallel_cuts": 0,
+      "terminal_vertices": 74,
+      "terminal_darts": 432,
+      "terminal_odd_count": 8,
+      "terminal_absorbed_original_pentagons": 4,
+      "actual_source_graph_image_checked": true,
+      "native_spherical_geometry_checked": true,
+      "colouring_search_used": false,
+      "Lean_fixture": false,
+      "universal_priority_supplier_claimed": false
+    }
+  },
+  "audit": {
+    "roots": 15,
+    "reachable_declarations": 24363,
+    "standard_axioms_only": true,
+    "excludes_complete_theorem_original_certificates_discharging_and_minimality": true,
+    "excludes_both_old_external_recursive_colouring_interfaces": true,
+    "closed_endpoint_types_have_no_recursive_colouring_premise": true,
+    "strict_cap_geometry_and_closed_eight_odd_colouring_required": true,
+    "original_source_reconstruction_required": true,
+    "closed_eight_odd_theorem_retains_its_internal_discharged_induction": true
+  },
+  "validation": {
+    "fresh_modules": 5,
+    "fresh_frontend_seconds": 31.828,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.ParallelNoFourCurvature",
+        "source_sha256": "16048d6eabb403bc5e408f75e2bb44c47357bb856e0ebcac41fd32eb92fa1c74",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.205,
+        "olean_bytes": 1269600,
+        "olean_sha256": "5397aff6c8982281676ecb711d47221dafadcc754b8ecccbd3edb4ec4d673f1a"
+      },
+      {
+        "module": "MettapediaFourColor.ParallelNoFourColouring",
+        "source_sha256": "d569509967078a75fcab0374e6c8edcae908d8e269a80ac0e885a843bf9a19da",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.943,
+        "olean_bytes": 417456,
+        "olean_sha256": "1b40bd30cdf6142c59d353cf1862965250fdb347ad6a1e111967c1fce943e0b9"
+      },
+      {
+        "module": "MettapediaFourColor.ThreeTipFourFringeObstruction",
+        "source_sha256": "9808dbc0c130906242519ce8dc87ab85394238251fe20c715e9e7c86946b7982",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.734,
+        "olean_bytes": 86880,
+        "olean_sha256": "2d3c730244862681c035001a312dcfb55304bd435edfbaa7b14eb898bc23a76a"
+      },
+      {
+        "module": "MettapediaFourColor.OriginalWheelNineOddParallelColouring",
+        "source_sha256": "7bbfa1489b5e4e10415819bc0181f0bdc6017fb3e5452de84d587dc029de2033",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.917,
+        "olean_bytes": 898288,
+        "olean_sha256": "acc1e9032d597b0bbfef9819616c64bea189a4c0bb74e3b059e34329d57bae71"
+      },
+      {
+        "module": "MettapediaFourColor.ParallelNoFourAudit",
+        "source_sha256": "ad1e305aab9abd84131ff35c0c0da72901146a0d3516fbb0581b2ab71130a2ac",
+        "exit_code": 0,
+        "frontend_wall_seconds": 11.029,
+        "olean_bytes": 3344,
+        "olean_sha256": "de0c78cb6e4a17d4347e0a61ce505f8166892885f1019bc48ec3577137138cf1"
+      }
+    ],
+    "lane_jobs": 11747,
+    "lane_exit": 0,
+    "lane_includes_cached_jobs": true
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "rules": 32,
+    "additional_removals": 0
+  },
+  "remaining": [
+    "The native result covers a geometric nine-odd parallel branch, not every nine-odd map.",
+    "Additional original wheel-entry hypotheses are explicit and not universally supplied.",
+    "Four-valent off-seam vertices and adaptive triangle-cap histories need further work.",
+    "Universal source continuation, source induction and independent original small bases remain open."
+  ]
+}
