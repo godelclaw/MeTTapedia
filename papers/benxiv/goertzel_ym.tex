@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{21 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/715d49a3ed0d4ea77608e6b6e1eb889845ffcfe2/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/715d49a3ed0d4ea77608e6b6e1eb889845ffcfe2/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/715d49a3ed0d4ea77608e6b6e1eb889845ffcfe2/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/836d1ac276f5afd5af6ee163a1a6dabd35c1675c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/836d1ac276f5afd5af6ee163a1a6dabd35c1675c/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/836d1ac276f5afd5af6ee163a1a6dabd35c1675c/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -9632,6 +9632,30 @@ mismatch, interface cost and both normalizers must remain in that comparison.
 The maximizer here concerns the group Haar density, without a change of
 logarithmic-chart Jacobian.
 
+A separate fixed-older-field calibration isolates an actual kernel cost.
+Put $q=-I$, $X=\operatorname{referenceLift}(q)$ and $V=1$, with
+the current exterior fixed at identity. The older field is flat and every
+incoming mean has norm one. At $s>0$, for the literal profile
+$P(h)=K_s(U^h\mid X)K_s(1\mid U^h)$, Lean proves
+$P(q)\geq e^{7s/8}P(1)$; every maximum has witness potential at least
+$49/200$. A fixed first-edge incoming row is
+$\rho_s(q,1)=e^{-s}\rho_s(q,q)$, with the same Haar normalizer.
+For $s=4\beta_0$ and $0\leq\beta\leq\beta_0$, this gives
+\[
+ \rho_{4\beta_0}(q,1)
+ e^{2\sigma\beta E_{j,T}(U^h)+\beta_0 S(U^h)/288}
+ \leq e^{-\beta_0/8}\rho_{4\beta_0}(q,q).
+\]
+The constants precede volume, reference index $j$ and source set $T$;
+$S$ is the total Wilson action and $\sigma$ is \texttt{sourceRate}
+from \ymlean{WilsonKineticResponse}.
+The same supplied positive reference partition remains after integration.
+The right numerator raises this one row to its peak: here
+$P_{\rm peak}=e^sP$, and no bound on
+$\int P_{\rm peak}/Z_{\rm ref}$ is proved here.
+This pays a displayed local debit, not a reference-normalized activity.
+The older field is fixed, so no averaged-law reserve follows.
+
 The same module identifies the actual rooted source-erasure baseline.
 Let $\xi^u$ represent $U^u$ in the retained frame, and let $S$ consist
 of the selected second-link coordinate. Then
@@ -17050,7 +17074,7 @@ trace-order and quotient certificates.
 
 The targeted leaves, Yang--Mills aggregate and
 \path{ProofStateRegression} build successfully. The exhaustive audit
-inspected $29\,652$ originating declarations in 377 modules,
+inspected $29\,690$ originating declarations in 377 modules,
 including absolute periodic Fourier inversion and exact finite-grid aliasing,
 the ordered integer-path kinetic completion, its signed winding Gram correction,
 uniform responses of every finite order, all-flat vanishing first jet and

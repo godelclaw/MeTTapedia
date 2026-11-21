@@ -2454,6 +2454,17 @@ reserve: the actual fluctuating collar and its relative kernel mismatch
 must still be integrated and paid. No reference-normalized bad-activity
 bound or negative marginal Hessian follows from this conditional maximum.
 
+A separate literal two-kernel profile fixes an older flat field with unit
+incoming means, retains identity and fixes the current exterior at identity.
+At `s>0`, every maximum has witness potential at least `49/200`. A fixed first-edge
+incoming row has relative factor `exp(-s)` against its unit-direction peak.
+At `s=4*betaStart` it pays the complete winding source and the
+`betaStart*S/288` curvature debit with remainder `exp(-betaStart/8)`, before
+volume, reference index and source selection. Integration retains the same
+supplied positive reference partition. The peak-profile numerator is
+`exp(s)` times the original profile; its reference ratio has no bound proved here.
+This is a fixed-older-field calibration, not an averaged-law activity bound.
+
 The physical family is represented in the actual rooted Haar coordinates.
 Erasing the selected coordinate sets its physical link to the retained
 unit imaginary quaternion, rather than identity. The erased field has a
