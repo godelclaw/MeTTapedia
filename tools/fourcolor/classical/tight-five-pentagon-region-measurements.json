@@ -1,0 +1,55 @@
+{
+  "status": "Lean_proved_local_region_dichotomy_source_supply_open",
+  "theorem": "FourColor.SourceTightFivePentagonRegion.colourable_or_bound",
+  "hypotheses": [
+    "An original simple spherical triangulation with all degrees five or six.",
+    "The selected vertex region and its complement are connected.",
+    "The complement has at least seven vertices.",
+    "The induced region has exactly three times its vertex count minus nine edges.",
+    "The region contains at most five degree-five vertices."
+  ],
+  "conclusion": "The complete original source is four-colourable, or the selected region has at most twelve vertices.",
+  "proof": "Peel the actual six-edge frontier. A thirteen-vertex region retains at least seven interior vertices. Nested incidence gives interior edge deficit at most eight; the existing cyclic-five-cut reconstruction colours the original source.",
+  "remaining": "Supplying tightness, connectedness and a thirteen-vertex lower bound for the actual retained-wheel interior remains open. This lemma alone does not close a source continuation or the five/six theorem.",
+  "audit": {
+    "roots": 1,
+    "reachable_declarations": 24645,
+    "standard_axioms_only": true,
+    "excludes_complete_theorem_original_certificates_discharging_minimality_and_recursive_colouring": true
+  },
+  "validation": {
+    "fresh_modules": 2,
+    "fresh_frontend_seconds": 8.892,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.SourceTightFivePentagonRegion",
+        "source_sha256": "6819517fe13278002c0e844f0b3efad702a2f2052c095d85e33cbbd0a0e0bc6e",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.176,
+        "olean_bytes": 239104,
+        "olean_sha256": "538d490557294c74bc8e42cf03b563b1812aba1352df7186ac6e7721efbdbc5b"
+      },
+      {
+        "module": "MettapediaFourColor.SourceTightFivePentagonAudit",
+        "source_sha256": "8e855f53dbc638a94807d0acd1ab49453c8385dfc793f2e694936a88cf9afe57",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.716,
+        "olean_bytes": 3184,
+        "olean_sha256": "e1590de46679ec0dca7549933009ce67ebe3a8d44b070313afc6424f536dd9f3"
+      }
+    ],
+    "lane_jobs": 11747,
+    "lane_exit": 0,
+    "lane_includes_cached_jobs": true
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "rules": 32,
+    "additional_removals": 0
+  }
+}
