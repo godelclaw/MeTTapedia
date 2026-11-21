@@ -1,0 +1,208 @@
+{
+  "status": "program_checked_actual_source_counterexample_to_universal_balanced_contact",
+  "replay_command": "python3 tools/fourcolor/classical/check_unbalanced_flat_contact.py",
+  "script_sha256": "6bc26a18883d1a72bf2ad11b0de22ff5c3c627835f3cc687084ec503ba2ee600",
+  "result": {
+    "status": "program_checked_source_derived_unbalanced_contact",
+    "source_vertices": 4539,
+    "source_degrees": {
+      "5": 12,
+      "6": 4527
+    },
+    "descriptor_sha256": "6d721f8b36fbee251b194bdb12f355c5c756c40d2d68d42c1235f44e73ae7bcb",
+    "source_face_sha256": "44719a30fc3fd36a281a8084ee2b831f305cdb5c87efb29d28a8442d1ed3d0d2",
+    "moves": [
+      [
+        3752,
+        3795
+      ],
+      [
+        3751,
+        3750
+      ],
+      [
+        3794,
+        3836
+      ],
+      [
+        3837,
+        3998
+      ],
+      [
+        3878,
+        3918
+      ],
+      [
+        3877,
+        3876
+      ],
+      [
+        3917,
+        3956
+      ],
+      [
+        3997,
+        4040
+      ],
+      [
+        3916,
+        3915
+      ],
+      [
+        3955,
+        3993
+      ],
+      [
+        3994,
+        4038
+      ]
+    ],
+    "trace": [
+      {
+        "step": 0,
+        "vertices": 4527,
+        "darts": 27150,
+        "core_degree": 18,
+        "flat_absorbed_vertices": 13
+      },
+      {
+        "step": 1,
+        "vertices": 4525,
+        "darts": 27138,
+        "core_degree": 20,
+        "flat_absorbed_vertices": 15
+      },
+      {
+        "step": 2,
+        "vertices": 4523,
+        "darts": 27126,
+        "core_degree": 22,
+        "flat_absorbed_vertices": 17
+      },
+      {
+        "step": 3,
+        "vertices": 4521,
+        "darts": 27114,
+        "core_degree": 24,
+        "flat_absorbed_vertices": 19
+      },
+      {
+        "step": 4,
+        "vertices": 4519,
+        "darts": 27102,
+        "core_degree": 26,
+        "flat_absorbed_vertices": 21
+      },
+      {
+        "step": 5,
+        "vertices": 4517,
+        "darts": 27090,
+        "core_degree": 28,
+        "flat_absorbed_vertices": 23
+      },
+      {
+        "step": 6,
+        "vertices": 4515,
+        "darts": 27078,
+        "core_degree": 30,
+        "flat_absorbed_vertices": 25
+      },
+      {
+        "step": 7,
+        "vertices": 4513,
+        "darts": 27066,
+        "core_degree": 32,
+        "flat_absorbed_vertices": 27
+      },
+      {
+        "step": 8,
+        "vertices": 4511,
+        "darts": 27054,
+        "core_degree": 34,
+        "flat_absorbed_vertices": 29
+      },
+      {
+        "step": 9,
+        "vertices": 4509,
+        "darts": 27042,
+        "core_degree": 36,
+        "flat_absorbed_vertices": 31
+      },
+      {
+        "step": 10,
+        "vertices": 4507,
+        "darts": 27030,
+        "core_degree": 38,
+        "flat_absorbed_vertices": 33
+      },
+      {
+        "step": 11,
+        "vertices": 4505,
+        "darts": 27018,
+        "core_degree": 40,
+        "flat_absorbed_vertices": 35
+      }
+    ],
+    "cap_tip": 4039,
+    "cap_tip_source_degree": 6,
+    "caps": [
+      {
+        "vertices": 5,
+        "darts": 18,
+        "core_degree": 4,
+        "tip_degree": 3,
+        "source_odd_interior": [
+          3957
+        ],
+        "odd_outside": 2,
+        "native_frame": true,
+        "strict_actual_darts": true
+      },
+      {
+        "vertices": 4502,
+        "darts": 27000,
+        "core_degree": 36,
+        "tip_degree": 3,
+        "source_odd_interior": [
+          161,
+          252,
+          660,
+          1106,
+          1716,
+          1717,
+          2171,
+          2376,
+          2399,
+          2960,
+          4466
+        ],
+        "odd_outside": 12,
+        "native_frame": true,
+        "strict_actual_darts": true
+      }
+    ],
+    "failed_implication": "A saturated original-source flat absorption history with a nontrivial parallel contact supplies two caps of odd budget at most6.",
+    "small_cap_uniform_Lean_consumer": "FourColor.NativeSixOdd.colourable",
+    "larger_cap_odd_budget": 12,
+    "source_geometry_Lean_proved": false,
+    "colouring_search_used": false,
+    "scope": "The actual source and its legal flat history are replayed. Both shore interiors contain odd vertices; a new odd seam tip occurs on both caps. This refutes universal balanced-contact supply, not colourability, another move schedule or the compositional programme."
+  },
+  "proof_status": {
+    "source_fixture_Lean_proved": false,
+    "general_parallel_cap_geometry_Lean_proved": true,
+    "small_two_odd_cap_uniform_colouring_Lean_proved": true,
+    "uniform_colouring_theorem": "FourColor.NativeSixOdd.colourable",
+    "large_twelve_odd_cap_colouring_derived_here": false
+  },
+  "lesson": "Original degree-six absorption and twelve-odd saturation do not force a balanced cap split. A source odd vertex can lie in the small shore while its degree-six seam tip becomes three-valent on both caps. The large shore loses one original odd vertex and gains one artificial odd seam vertex, retaining oddOutside12. Identity-label original parity cannot be assumed after the cut.",
+  "remaining": "A source-supplied continuation must handle such unbalanced contacts or supply a different compatible operation; the six-odd theorem closes only the small cap here.",
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  },
+  "full_five_six_theorem": false,
+  "full_goertzel_theorem": false
+}
