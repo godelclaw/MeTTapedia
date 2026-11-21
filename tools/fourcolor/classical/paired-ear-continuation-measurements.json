@@ -1,0 +1,146 @@
+{
+  "status": "Lean_proved_uniform_paired_terminal_repair_and_two_actual_joint_ear_continuations",
+  "scope": "An arbitrary number of paired rim slots with one adjacent terminal pair. Actual adjacent exterior tips supply distinct endpoint colours in the same complete quotient field. A fourth colour supplies the shared auxiliary. One uniform paired-path induction reconstructs every rim. Two literal native parents supply complete joint ear deletion, actual planar strict wheel quotients and complete parent reconstruction.",
+  "Lean_proved": {
+    "arbitrary_length_paired_path": "FourColor.PairedPathRepair.repair",
+    "whole_cycle_with_shared_terminal_colours": "FourColor.PairedPathRepair.cycle",
+    "one_shared_auxiliary_and_complete_ports": "FourColor.PairedTerminalWheel.repair_core",
+    "uniform_full_exterior_reconstruction": "FourColor.PairedTerminalWheel.reconstruct",
+    "actual_planar_faithful_quotient": "FourColor.PairedTerminalWheelCarrierRepair.planar_and_faithful",
+    "actual_strict_retained_dart_quotient": "FourColor.PairedTerminalWheelCarrierRepair.smaller_admissible",
+    "literal_paired_terminal_geometry": "FourColor.PairedTerminalWheelControl.occurrence",
+    "exact_simple_child_adjacency": "FourColor.PairedTerminalWheelAdmitted.edges_exact",
+    "actual_four_ear_composite": "FourColor.FourEarTerminalContinuation.operation",
+    "actual_five_ear_composite": "FourColor.FiveEarFlexibleContinuation.operation",
+    "whole_retained_field_preserved_in_joint_ear_restoration": "FourColor.FourEarTerminalContinuation.reconstruct and FourColor.FiveEarFlexibleContinuation.reconstruct"
+  },
+  "literal_consumers": [
+    {
+      "ears": 4,
+      "parent_vertices": 41,
+      "parent_darts": 234,
+      "parent_odd_offcore": 12,
+      "postear_vertices": 37,
+      "postear_darts": 210,
+      "child_vertices": 21,
+      "child_darts": 114,
+      "child_core_degree": 14,
+      "child_odd_offcore": 10,
+      "repair": "paired terminal"
+    },
+    {
+      "ears": 5,
+      "parent_vertices": 45,
+      "parent_darts": 258,
+      "parent_odd_offcore": 12,
+      "postear_vertices": 40,
+      "postear_darts": 228,
+      "child_vertices": 22,
+      "child_darts": 120,
+      "child_core_degree": 15,
+      "child_odd_offcore": 9,
+      "repair": "flexible spoke"
+    }
+  ],
+  "audit": {
+    "operation_roots": 19,
+    "repair_roots": 8,
+    "explicitly_conditional_induction_consumers": 3,
+    "reachable_declarations": 22197,
+    "standard_axioms_only": true,
+    "excludes_completed_theorem_original_certificates_discharging_and_minimality": true,
+    "closed_operation_roots_exclude_both_recursive_colouring_interfaces": true,
+    "conditional_consumers_keep_NativeTwoSeamContinuation_Smaller_explicit": true,
+    "composite_consumers_require_actual_joint_ear_supplier_and_uniform_wheel_repair": true
+  },
+  "validation": {
+    "fresh_modules": 8,
+    "fresh_frontend_seconds": 63.263,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.PairedPathRepair",
+        "source_sha256": "826e78e469362cc4124d9da2161d04ec3ee2173cf5a8dba92b2f5305a6af9655",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.635,
+        "olean_bytes": 637376,
+        "olean_sha256": "529d48bce9974afc687ec715f0cde57e46fd6b531c920aad22825ad37472f6a9"
+      },
+      {
+        "module": "MettapediaFourColor.PairedTerminalWheelRepair",
+        "source_sha256": "dd44fb032428e43d21d8103dba3362411e596dea9d9e936de5035e374308460f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.512,
+        "olean_bytes": 658696,
+        "olean_sha256": "8c76460f354adf220281d73389fe57192ff07e664d1257e68c0b819185b029a1"
+      },
+      {
+        "module": "MettapediaFourColor.PairedTerminalWheelCarrierRepair",
+        "source_sha256": "03cbf7e67456d6da7f6bca384349042679bc1dc2dcaaec81cb83b9b19ebb7924",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.446,
+        "olean_bytes": 87976,
+        "olean_sha256": "a942672d387c203c79651de84548a3528a5226abb79f71061e1c8d4300f54458"
+      },
+      {
+        "module": "MettapediaFourColor.PairedTerminalWheelControl",
+        "source_sha256": "dd51fedcef23317ea30146bcb20f5b14dd7753d9e613935c0d195deceed877ac",
+        "exit_code": 0,
+        "frontend_wall_seconds": 9.153,
+        "olean_bytes": 1528824,
+        "olean_sha256": "ca70e7a916a8fbe384ef1e5baa430b193bcaa3055badb768390585d56efbc3cc"
+      },
+      {
+        "module": "MettapediaFourColor.PairedTerminalWheelAdmitted",
+        "source_sha256": "181527f4bcf042dc93379a9954114f20ec1bd9281f878189e3fb8f8cbf648896",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.012,
+        "olean_bytes": 1018288,
+        "olean_sha256": "2901057bec8130c37f243b3da0e7909af12250466789951deadeb7d112c40da9"
+      },
+      {
+        "module": "MettapediaFourColor.FourEarTerminalContinuation",
+        "source_sha256": "ae5a9a0260761d3b7a5a6704c25b4361ef1f76cf471dd2f4a4c928fc44a2a230",
+        "exit_code": 0,
+        "frontend_wall_seconds": 11.728,
+        "olean_bytes": 1612280,
+        "olean_sha256": "619b4c9a43df56b07088e4c4aa279e4699b38c047a7ccd7deeda8487e26bc4b5"
+      },
+      {
+        "module": "MettapediaFourColor.FiveEarFlexibleContinuation",
+        "source_sha256": "dcb2f3883f35ea29a882c4d29bce944b5e2949cdd7bb5cf7c07d3b9179570ea4",
+        "exit_code": 0,
+        "frontend_wall_seconds": 13.313,
+        "olean_bytes": 1740920,
+        "olean_sha256": "0c76c9a6d7c97071a2075ef89f12d9ab2e3c3288e32c498be3f0d2a3c3c39ddf"
+      },
+      {
+        "module": "MettapediaFourColor.PairedEarContinuationAudit",
+        "source_sha256": "f87a5eadd6b4182ef3ea08ddd31ba7568e8b40a0ea4905af00da2bb19f8fd4bc",
+        "exit_code": 0,
+        "frontend_wall_seconds": 11.464,
+        "olean_bytes": 3328,
+        "olean_sha256": "fac813f9d6ff7f52e008ad15ecef950bc4c1108eec4c919da052160f84a634ac"
+      }
+    ],
+    "lane_jobs": 11747,
+    "lane_exit": 0,
+    "lane_includes_cached_jobs": true
+  },
+  "scope_limits": [
+    "The local law requires its actual adjacent retained tips and paired-slot geometry. Universal supply from every remaining source-admitted saturated state is not proved.",
+    "The two saved four-ear and five-ear native parent maps now have complete composite reductions, rather than only post-ear reductions. Their child colouring still uses an explicit strict native induction premise.",
+    "The children have ten and nine odd off-core vertices. The closed seven-odd theorem does not directly colour them; no new closed odd-budget theorem is claimed.",
+    "Actual vertex values, edges and dart reversals are preserved. The finite data specifies complete cyclic stars and geometric coordinates; there is no colouring or boundary search table.",
+    "No original five/six source history reaching these parents is asserted by the literal consumers. Universal source/native recursion and independent original bases remain open."
+  ],
+  "universal_five_six_theorem": false,
+  "full_goertzel_theorem": false,
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
