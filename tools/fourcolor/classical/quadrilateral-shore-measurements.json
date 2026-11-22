@@ -1,0 +1,128 @@
+{
+  "status": "Lean_proved_actual_quadrilateral_shore_disks_and_repeated_extra_consumer",
+  "uniform_domain": "An induced four-cycle in an actual finite connected simple spherical triangulation, with an exact facial side cut.",
+  "proved": [
+    "Both actual induced vertex shores are connected and proper, cover the whole source, intersect in exactly the four ports and have no crossing edge between exclusive interiors.",
+    "Each shore has an actual native rotation with precisely the whole induced shore graph, a simple four-sided outer face, triangular inner faces, Euler characteristic two and minimum degree at least two.",
+    "Every interior degree is unchanged. Complete native disk colourings transport to the complete actual induced shore graph for any palette.",
+    "If source minimum degree is at least lower, each raw disk omits at least twice lower actual darts.",
+    "For recognized ten-valent two-tip wheels with a common extra neighbour and separated tips, both supplied raw disks omit at least ten source darts."
+  ],
+  "not_proved": [
+    "Every mixed source frontier supplies this repeated-extra cut or another admissible operation.",
+    "A uniform spherical cone and both diagonal-filled caps with all native degree and parity admission bounds.",
+    "Exhaustive mixed one-to-three-ear continuation.",
+    "Discharge of either recursive colouring hypothesis or independent original small source bases.",
+    "Universal five/six colouring or arbitrary planar coverage."
+  ],
+  "attribution": "Classical spherical cut geometry and structural planar graph mathematics are reused with the Gonthier/Emery reference. No new classical colouring theorem is claimed.",
+  "audit": {
+    "roots": 20,
+    "reachable_declarations": 19897,
+    "standard_axioms_only": true,
+    "excluded": [
+      "Completed Four Colour theorem",
+      "Original configuration certificates",
+      "Classical discharging",
+      "Both recursive colouring hypotheses"
+    ],
+    "actual_disk_geometry_and_quantitative_dart_budget_dependencies_required": true
+  },
+  "validation": {
+    "fresh_unique_modules": 9,
+    "fresh_frontend_seconds": 70.34,
+    "fresh_warnings": 0,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "native_code_generation": false,
+    "source_and_object_hashes_verified_after_lane_gate": true,
+    "module_receipts": [
+      {
+        "module": "MettapediaFourColor.ConnectedSeparatorShore",
+        "source_sha256": "d425ebe762c2dadc3d062b0ffc238725558b0781ca31e58ab48e43518ac7b47b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.439,
+        "olean_bytes": 85768,
+        "olean_sha256": "c8389a0d209bd575a47d09a8b354b29b804591c2b3a66eeb916a14064d088111"
+      },
+      {
+        "module": "MettapediaFourColor.InducedFourCycleShores",
+        "source_sha256": "8a8818d15a0ffff89ff4a6ee2408fb2cb8aee9e890cee59401b7b2c865fa9c69",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.22,
+        "olean_bytes": 691880,
+        "olean_sha256": "679e18af0a81afd594767acba4e93b6208e2432d6dae2e1598acdfe9af767527"
+      },
+      {
+        "module": "MettapediaFourColor.TwoTipRepeatedExtraShores",
+        "source_sha256": "6e0bd98bb6521fd16d7c7fa92ec3236d1aec4ddf5b8850c7664dc93cb185c6d7",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.555,
+        "olean_bytes": 648336,
+        "olean_sha256": "b35dc05382d70cc86dcf5fb506f4eca583a6b28ef36fd237603d569e9ce1c71f"
+      },
+      {
+        "module": "MettapediaFourColor.NativeFourSideFaces",
+        "source_sha256": "72de5f4751dcefb993a001b0bcee8aa8230889132f253fe2978b1cf52582c839",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.071,
+        "olean_bytes": 588880,
+        "olean_sha256": "bce52942bf1d084e30bf421197317e825377354db658dc4b59eb3ea0ebc599d4"
+      },
+      {
+        "module": "MettapediaFourColor.NativeFourSideBoundary",
+        "source_sha256": "b90a1152b3068b90aef8ab2454c60b65498f08679d0127dca06ba805314936ba",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.215,
+        "olean_bytes": 525064,
+        "olean_sha256": "eed41de47b46df1cff7b486861a458dddb9ae5dc5204724bafbab144582f8562"
+      },
+      {
+        "module": "MettapediaFourColor.NativeShoreDartBudget",
+        "source_sha256": "ec0d5676b27c106d088c38846de1ddf084bdcf4dfb33c8f1579493b14cc57888",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.462,
+        "olean_bytes": 102520,
+        "olean_sha256": "5b9a4b9525ac7c6a7d24d4c4a969a0e1441c532dc67e253a76c0ce7720e2658c"
+      },
+      {
+        "module": "MettapediaFourColor.FourCycleNativeDisk",
+        "source_sha256": "85c2903e88593cbce9b7a8f9e3aa7706616f77b6269f18534898c300f97ecc16",
+        "exit_code": 0,
+        "frontend_wall_seconds": 24.711,
+        "olean_bytes": 1109256,
+        "olean_sha256": "5772b4964644e16d02ff6fdef0e50fa32f9db26a5278de8ed46005c3aaca1994"
+      },
+      {
+        "module": "MettapediaFourColor.TwoTipRepeatedExtraDisks",
+        "source_sha256": "8c7142250c4973e1c9b9bdc56d551a693b9e2dade81b21fd60eba01a8f6acfa9",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.351,
+        "olean_bytes": 223744,
+        "olean_sha256": "26796458c24006c50c08b46e5fc2914a61b5d7d2a5d66fd725dee3717b437988"
+      },
+      {
+        "module": "MettapediaFourColor.QuadrilateralShoreAudit",
+        "source_sha256": "b745e2be6a1f9e5894b7ddec87803de907d5933c45bc42063f09e6d54a45dcef",
+        "exit_code": 0,
+        "frontend_wall_seconds": 9.316,
+        "olean_bytes": 3200,
+        "olean_sha256": "90b146b1f3a73b0bd2b17bd20c637cb4b591c3e4076c5c166f49a812149affd6"
+      }
+    ],
+    "lane_gate": {
+      "jobs": 11747,
+      "cached_jobs_included": true,
+      "exit_code": 0,
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ]
+    }
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals_credited": 0
+  }
+}
