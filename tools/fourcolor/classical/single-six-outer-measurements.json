@@ -1,0 +1,145 @@
+{
+  "status": "Lean_proved_actual_single_six_outer_disk_and_independent_hats",
+  "domain": {
+    "source": "Finite connected simple spherical triangulation of minimum degree five.",
+    "hub_degree": 11,
+    "rim": "Ten consecutive five-valent vertices and one six-valent tip.",
+    "other_vertices": "Every vertex except the hub has degree five or six."
+  },
+  "geometric_supply": {
+    "outer_row": "Eleven distinct actual outer neighbours; a linear reversed-repeat argument does not assume the row is already a cycle.",
+    "extra_tip_neighbour": "Distinct from the whole outer row. End collisions force degree at most three; interior collisions supply seven distinct neighbours.",
+    "complete_outer_circuit": "The extra tip neighbour followed by the eleven outer row vertices is an injective twelve-cycle.",
+    "complete_removed_incidences": "Every ordinary outer vertex loses exactly its two consecutive rim neighbours; the extra tip neighbour loses only the tip.",
+    "disk": "The literal induced exterior after hub and rim deletion is a connected triangular disk with the complete supplied outer facial circuit.",
+    "chordless_boundary": "Boundary degrees are three/four, except the extra tip neighbour of degree four/five. The single-defect disk theorem excludes all extra boundary edges.",
+    "independent_hats": "All six alternating outer row vertices are pairwise nonadjacent in the original graph."
+  },
+  "roots": [
+    "FourColor.SingleSixOuterDisk.cap",
+    "FourColor.SingleSixOuterDisk.boundary_adj",
+    "FourColor.SingleSixOuterDisk.independent_hats"
+  ],
+  "assumed_colouring_minimality_or_recursive_hypothesis": false,
+  "remaining": {
+    "complete_fan_source_model_and_connected_complement": "open",
+    "six_tip_even_degree_and_twelve_odd_child_admission": "open",
+    "other_saturated_native_cases": "open",
+    "full_Smaller_and_SourceSmaller_discharged": false,
+    "independent_original_at_most_72_vertex_bases": "open",
+    "universal_five_six_colourability": "open",
+    "arbitrary_planar_compositional_coverage": "open"
+  },
+  "audit": {
+    "roots": 14,
+    "reachable_declarations": 9332,
+    "standard_axioms_only": true,
+    "excluded_dependencies": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "classical discharging",
+      "minimal counterexample assumptions",
+      "recursive colouring hypotheses",
+      "fan colouring repairs"
+    ],
+    "required_actual_disk_and_outer_geometry": true
+  },
+  "validation": {
+    "fresh_modules": 9,
+    "fresh_frontend_seconds": 46.267,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified_after_lane_gate": true,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.SingleSixRimStars",
+        "source_sha256": "610df922a120f4f32d7c6327cb0c8adc01dbfffb31f605b057084c61193c4671",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.421,
+        "olean_bytes": 676728,
+        "olean_sha256": "91abde1746c0e46b5cb2f235557fce52ef31663a18aa4c9de9d3dbda2aab1f24"
+      },
+      {
+        "module": "MettapediaFourColor.OpenAnnulusPassages",
+        "source_sha256": "f64786f8f5fd91ebb0275fdf7771f66b4a502b2ffe6a21bc785e311b0fb35d01",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.852,
+        "olean_bytes": 538384,
+        "olean_sha256": "13a18d0780f80231be35bd3a63458e7c6b42e17122f8d4d3a517807af1d100e2"
+      },
+      {
+        "module": "MettapediaFourColor.SingleSixOuterRow",
+        "source_sha256": "d39e3836a8b3851cfddc53849433843591b81d3e05c0253236a136ec190fd1b1",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.902,
+        "olean_bytes": 554696,
+        "olean_sha256": "8f96fa0ac65dcae12544cb63a7a89ffbb0553f43f75b75b33eb4d139dd156b50"
+      },
+      {
+        "module": "MettapediaFourColor.SingleSixOuterExtra",
+        "source_sha256": "64a9164fe56b244c5fc0e306508596340731365a53ba8a3a7b6e41808780f806",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.132,
+        "olean_bytes": 994520,
+        "olean_sha256": "cdaa8c559044fc54330e7b2dd460f6691aea6acb22b5795af7cc226985be9336"
+      },
+      {
+        "module": "MettapediaFourColor.SingleSixOuterCircuit",
+        "source_sha256": "2e4c188eb23e47a965162b67f1fbd873edfc7c78ef832afa02497d46415877d9",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.505,
+        "olean_bytes": 419944,
+        "olean_sha256": "30b6c23d939ecee4fdc32dac38793acab7ebdd85053760677a6215bba7fa8ee2"
+      },
+      {
+        "module": "MettapediaFourColor.SingleSixOuterReturns",
+        "source_sha256": "cbd625179bf71dc21b04d24a9d37f395812f9d94810cd5ef6c9a5acb89251c8b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.993,
+        "olean_bytes": 953688,
+        "olean_sha256": "159604e12fff93cbf0239322a069fb9e50346af5092964ac4a5262cd8c700841"
+      },
+      {
+        "module": "MettapediaFourColor.SingleSixOuterFaceReturns",
+        "source_sha256": "bc09f774e6ccae3df5fe9bfdf14a3f0e2fb4acdde474193d8960763deb6ec136",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.355,
+        "olean_bytes": 701064,
+        "olean_sha256": "5b7d018662fbef9ffe2b89f54256409cb12bd23b3b9b807f4d68b5267c9f440b"
+      },
+      {
+        "module": "MettapediaFourColor.SingleSixOuterDisk",
+        "source_sha256": "98be3006dca537e546f3d357b4b1b9c0a0cec37f39a318d1c8a38912d924cbdf",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.678,
+        "olean_bytes": 921856,
+        "olean_sha256": "6588f33d5a1754a4396ec5d5bfd4e84651c6fb4b51aa162dea6096e9f0228488"
+      },
+      {
+        "module": "MettapediaFourColor.SingleSixOuterAudit",
+        "source_sha256": "a7b02bd51988bf9f6cc71c8400670c767fa675c608413aa77cf706719b07bbda",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.429,
+        "olean_bytes": 3184,
+        "olean_sha256": "4a942b90e3ff1eb385bf8ecb4657fc0d50431558c80781c5d6aa29649bd2a836"
+      }
+    ],
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "jobs": 11747,
+      "exit_code": 0,
+      "cached_jobs_included": true,
+      "fresh_leaf_checks_reported_separately": true
+    }
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals": 0
+  }
+}
