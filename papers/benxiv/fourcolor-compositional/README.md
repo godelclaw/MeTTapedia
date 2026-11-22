@@ -106,9 +106,29 @@ avoid its apex colour. The same actual cut supplies all six constructions
 on both shores. These statements do not assume or prove their restricted
 recursive admission or the existence of a colouring.
 
-Compatible complete colourings across the five ports remain open. Kempe
-closure alone supplies neither cap colourability nor a compatible pair of
-shore fields. The [literal admission obstruction](../../../lean/fourcolor-classical/MettapediaFourColor/PentagonalAdmissionControl.lean)
+The fan-root condition does not imply the reference Birkhoff paired-port
+condition: an [explicit checked word](../../../lean/fourcolor-classical/MettapediaFourColor/BirkhoffFiveBasis.lean)
+refutes that direct bridge. The [paired-port construction](../../../lean/fourcolor-classical/MettapediaFourColor/PairHoleStar.lean)
+instead flips one apex spoke and folds the resulting four-star.
+The [source ordering](../../../lean/fourcolor-classical/MettapediaFourColor/FiveCyclePairOrder.lean)
+selects its root geometrically. The [five actual paired fillings](../../../lean/fourcolor-classical/MettapediaFourColor/FiveCyclePairFillings.lean)
+are spherical, preserve every old shore edge under the quotient label and
+have two fewer darts than the open disk. Their complete fields pull back
+with the prescribed pair of source-port colours equal.
+
+The [joint compatibility theorem](../../../lean/fourcolor-classical/MettapediaFourColor/BirkhoffFiveJointColouring.lean)
+uses the five paired-port fields and a cone field on each shore to select
+complete witnesses agreeing at all five ports. It extracts Gonthier and
+Emery's Birkhoff argument without global colouring minimality. The
+[actual source reconstruction](../../../lean/fourcolor-classical/MettapediaFourColor/FiveCycleNativeReconstruction.lean)
+consumes full colourings of those twelve specified children and glues the
+whole source field. Recursive admission and colourability of the children
+remain open; Kempe closure alone supplies neither. The
+[audit](../../../lean/fourcolor-classical/MettapediaFourColor/FiveCycleNativeReconstructionAudit.lean)
+excludes the completed theorem, original repair certificates, discharging
+and both unfinished induction interfaces.
+
+The [literal admission obstruction](../../../lean/fourcolor-classical/MettapediaFourColor/PentagonalAdmissionControl.lean)
 is now kernel-checked: all other displayed inputs hold, but a remote vertex
 has degree four. The [actual source-cone obstruction](../../../lean/fourcolor-classical/MettapediaFourColor/PentagonalSourceAdmissionControl.lean)
 constructs a checked face cut of the 25-vertex two-tip source and applies
@@ -127,7 +147,9 @@ proof. Higher-degree coverage remains further work. The
 records fresh checks and the dependency audit of the cut supplier. The
 [pentagonal-cone receipt](../../../tools/fourcolor/classical/native-five-shore-cone-measurements.json)
 records the actual smaller caps and whole-shore transport. No additional
-certificate removal or whole-proof speedup is credited.
+certificate removal or whole-proof speedup is credited. The
+[joint pentagonal receipt](../../../tools/fourcolor/classical/joint-five-boundary-measurements.json)
+records the new paired-cap geometry and conditional complete reconstruction.
 
 The earlier foundational constructions and their scoped consumers follow.
 

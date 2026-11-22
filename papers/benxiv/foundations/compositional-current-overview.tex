@@ -381,10 +381,44 @@ lists of possible port colours. The theorem family is
 \path{TwoTipHatChordOrderedCones.supplied} constructs all five fillings
 and the cone on both shores from the same actual source cut.
 
-A complete continuation still needs restricted recursive admission of
-these smaller maps and compatible complete witnesses across the five
-shared vertices. Minimum degree four and the off-core upper bound do not
-supply the remaining remote-degree, odd-resource and low-neighbour fields.
+The fan contract is not the paired-port contract used by the reference
+Birkhoff argument. An explicit proper boundary word with a unique fan-root
+colour is rejected by its first paired-port cap; this failed direct
+implication is kernel-checked as \path{BirkhoffFiveBasis.fan_not_basis}.
+It does not rule out every possible use of the fan fillings.
+
+The required paired-port fillings now have their own geometric construction.
+Flip one artificial apex spoke, then fold the resulting four-star along
+its nonadjacent opposite neighbours. The actual cyclic order around the
+apex reads the named source ports forward or backward, so geometry selects
+a root identifying any prescribed pair of ports $i$ and $i+2$.
+\path{FiveCyclePairFillings} supplies all five actual spherical outputs.
+Every old shore edge is preserved under the quotient label, and
+\[
+  |D_{\mathrm{pair}}|+12=|D_{\mathrm{cone}}|,
+  \qquad |D_{\mathrm{pair}}|+2=|D_{\mathrm{disk}}|.
+\]
+Each complete output colouring pulls back to the whole shore with the
+specified pair equal, in the original source order.
+
+These are the correct six contracts: five paired-port fields and one cone
+field. \path{BirkhoffFiveJointColouring.compatible} extracts the joint
+boundary argument from Gonthier's proof through Emery's port, without
+global colouring minimality. It selects two complete shore fields that
+agree on all five ports. \path{FiveCycleNativeReconstruction.reconstruct}
+consumes complete colourings of the twelve specified actual caps, retains
+the whole ordered Kempe relations, and reconstructs one complete source
+colouring. No independent marginal boundary choices are substituted.
+The
+\href{../../tools/fourcolor/classical/joint-five-boundary-measurements.json}{joint pentagonal receipt}
+records the fresh checks and dependency audit.
+
+A complete continuation still needs independently proved recursive
+admission and colourability of those specified children. The joint gluing
+theorem does not supply them. Minimum degree four and the off-core upper
+bound for the cones do not supply the remaining remote-degree, odd-resource
+and low-neighbour fields; the paired folds also require their own degree
+and resource analysis.
 The obstruction to automatic admission is now kernel-checked.
 \path{PentagonalAdmissionControl.obstruction} supplies a literal spherical
 16-vertex, 84-dart map satisfying the other displayed admission inputs,
@@ -396,8 +430,9 @@ smaller in source darts, has minimum degree four and off-core upper bound
 six, but its remote source port has degree four. Original five/six-source
 ancestry of the auxiliary source is not proved. An independent finite replay
 repairs the saved control by a four-fold; uniform normalization remains open.
-Independent colourability of two shores does not establish their boundary
-agreement. The original five/six five-cut theorem
+Independent colourability of two shores alone does not establish their
+boundary agreement; the six complete cap contracts above are what now
+supply that implication. The original five/six five-cut theorem
 above cannot be applied silently to this new source: its hub has degree ten.
 
 The remaining whole-project obligations are consequently unchanged in

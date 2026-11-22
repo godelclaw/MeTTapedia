@@ -168,6 +168,13 @@ private theorem orientations (f : Fin 5 → Fin 5) (zero : f 0 = 0)
     simpa only [neg_neg] using congrArg Neg.neg (negative i)
   · exact Or.inl (forward_indices f zero injective edge forward)
 
+/-- A rooted injective reading of a five-cycle has one of its two cyclic orientations. -/
+theorem cyclic_indices (f : Fin 5 → Fin 5) (zero : f 0 = 0)
+    (injective : Function.Injective f)
+    (edge : ∀ i, (cycleGraph 5).Adj (f i) (f (i + 1))) :
+    (∀ i, f i = i) ∨ (∀ i, f i = -i) :=
+  orientations f zero injective edge
+
 include disk five boundaryPorts edges in
 theorem ordered :
     ((NativeDiskTraceClosure.ring R (root R ports boundaryPorts)).map R.vertOf) =
