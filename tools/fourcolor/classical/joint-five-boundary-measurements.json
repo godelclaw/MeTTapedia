@@ -56,7 +56,7 @@
   },
   "validation": {
     "fresh_unique_modules": 25,
-    "fresh_frontend_seconds": 302.131,
+    "fresh_frontend_seconds": 301.283,
     "fresh_warnings": 0,
     "native_code_generation": false,
     "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
@@ -247,17 +247,17 @@
       },
       {
         "module": "MettapediaFourColor.FiveCycleNativeReconstruction",
-        "source_sha256": "ddda25846f2566088cdd5353ddc9a2f9b2165ac6bd5342c33f69d49be8508236",
+        "source_sha256": "e810c2016d3739b7907c0c07135b836c44fba87ad2dc37f95d0a4b5522e50e4b",
         "exit_code": 0,
-        "frontend_wall_seconds": 27.823,
-        "olean_bytes": 892984,
-        "olean_sha256": "dc91bd0ad37c56c18f6d98a69a575d9b312bbba81b17a1b0658bb137a0a0e28b"
+        "frontend_wall_seconds": 27.108,
+        "olean_bytes": 893280,
+        "olean_sha256": "86521be835a072821f857cfef46d720f2c8cb9e975ff58879a06a24462def39a"
       },
       {
         "module": "MettapediaFourColor.FiveCycleNativeReconstructionAudit",
         "source_sha256": "90797dd17b0d54da874721b0de0d68470fed7712645c9f35d30ac8416f6e4f82",
         "exit_code": 0,
-        "frontend_wall_seconds": 11.743,
+        "frontend_wall_seconds": 11.61,
         "olean_bytes": 3200,
         "olean_sha256": "ecfeb00774bd1ea5b05ddd91a65409cfda9d2d2b51ac3eab672bc813bc30fe24"
       }
@@ -267,7 +267,7 @@
       "jobs": 11747,
       "cached_jobs_included": true,
       "exit_code": 0,
-      "finished_utc": "2026-11-22T16:16:52Z",
+      "finished_utc": "2026-11-22T17:03:31Z",
       "targets": [
         "FourColorLane",
         "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
@@ -275,11 +275,10 @@
     }
   },
   "document_validation": {
-    "pdf_pages": 491,
+    "pdf_pages": 492,
     "visually_checked_pages": [
       1,
-      8,
-      9
+      10
     ],
     "unresolved_reference_markers": 0,
     "private_path_tokens": 0

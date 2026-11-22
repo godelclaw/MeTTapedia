@@ -128,6 +128,17 @@ remain open; Kempe closure alone supplies neither. The
 excludes the completed theorem, original repair certificates, discharging
 and both unfinished induction interfaces.
 
+The existing [fan-family basis](../../../lean/fourcolor-classical/MettapediaFourColor/BirkhoffFanBasis.lean)
+now supplies a second route: all five root contracts together with a cone
+contract suffice, although an individual root contract does not imply the
+paired-port contract. The [joint fan theorem](../../../lean/fourcolor-classical/MettapediaFourColor/BirkhoffFanJointColouring.lean)
+selects complete fields agreeing at all five ports; the
+[native consumer](../../../lean/fourcolor-classical/MettapediaFourColor/FiveCycleNativeFanReconstruction.lean)
+reconstructs the whole source without paired-cap colourings. Its
+[audit](../../../lean/fourcolor-classical/MettapediaFourColor/BirkhoffFanReconstructionAudit.lean)
+excludes paired-cap operations and both unfinished induction interfaces.
+The required complete fan/cone colourings are explicit premises.
+
 The [literal admission obstruction](../../../lean/fourcolor-classical/MettapediaFourColor/PentagonalAdmissionControl.lean)
 is now kernel-checked: all other displayed inputs hold, but a remote vertex
 has degree four. The [actual source-cone obstruction](../../../lean/fourcolor-classical/MettapediaFourColor/PentagonalSourceAdmissionControl.lean)
@@ -135,8 +146,26 @@ constructs a checked face cut of the 25-vertex two-tip source and applies
 the generic native disk and cone. Its actual remote port has degree four,
 while spherical geometry, minimum four, off-core upper bound six and strict
 source darts hold. Original five/six-source ancestry remains unproved.
-An independent finite replay repairs the saved control by a four-fold;
-uniform normalization remains open.
+A [uniform cone fold](../../../lean/fourcolor-classical/MettapediaFourColor/FiveCycleConeFoldContinuation.lean)
+now supplies native normalization when the core degree is at most eight
+and the next boundary port has degree four. Geometry covers every possible
+low boundary vertex; Euler bounds the odd resource by twelve. The
+[actual source-control consumer](../../../lean/fourcolor-classical/MettapediaFourColor/PentagonalSourceConeNormalization.lean)
+supplies those degree conditions and a child strictly smaller in original
+source darts. Its final colouring consumer still needs parent native
+induction. Universal supply of these conditions and all fan admissions
+remain open.
+
+The preserved literal cone also has an
+[independent complete colouring](../../../lean/fourcolor-classical/MettapediaFourColor/PentagonalAdmissionRepair.lean):
+an apex-directed fold uses the
+[uniform secondary-core law](../../../lean/fourcolor-classical/MettapediaFourColor/NativeSecondaryEightColouring.lean)
+to lower nine odd noncore vertices to the closed eight-odd domain.
+No smaller-colouring premise remains in this result. It does not assume
+an identification with the generic source cone.
+The [normalization audit](../../../lean/fourcolor-classical/MettapediaFourColor/PentagonalConeNormalizationAudit.lean)
+separates the geometric and closed roots from the three explicit
+induction-dependent colouring consumers.
 The original five/six five-cut theorem cannot be applied to the ten-valent
 auxiliary hub.
 
@@ -150,6 +179,9 @@ records the actual smaller caps and whole-shore transport. No additional
 certificate removal or whole-proof speedup is credited. The
 [joint pentagonal receipt](../../../tools/fourcolor/classical/joint-five-boundary-measurements.json)
 records the new paired-cap geometry and conditional complete reconstruction.
+The [fan and cone receipt](../../../tools/fourcolor/classical/fan-cone-normalization-measurements.json)
+records the alternative joint basis, supplied cone normalization and closed
+literal repair.
 
 The earlier foundational constructions and their scoped consumers follow.
 

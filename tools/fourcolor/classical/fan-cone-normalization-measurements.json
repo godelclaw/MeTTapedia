@@ -1,0 +1,235 @@
+{
+  "status": "Lean_proved_joint_fan_basis_supplied_cone_normalization_and_closed_literal_repair",
+  "domain": "Actual induced pentagonal face-side cuts of finite simple spherical triangulations; normalization has explicit core and low-port degree hypotheses.",
+  "results": [
+    {
+      "root": "FourColor.BirkhoffFanBasis.checked",
+      "statement": "The five root-distinct contracts jointly with a cone contract supply the reference Birkhoff basis in both orientations.",
+      "scope": "Fixed five-port kernel computation; no surrounding-map census or stored colouring table."
+    },
+    {
+      "root": "FourColor.FiveCycleNativeFanReconstruction.reconstruct",
+      "statement": "Complete colourings of all five actual fan fillings and the cone on each shore reconstruct a complete source colouring.",
+      "scope": "Child colourings are explicit premises. Paired-cap colourings, global colouring minimality and both unfinished induction interfaces are absent."
+    },
+    {
+      "root": "FourColor.FiveCycleConeFoldContinuation.normalized",
+      "statement": "For a minimum-five source with off-core upper six, cone core degree at most eight and boundary port one of degree four, a supplied legal fold and cleanup either colour the cone or supply a strict independently admitted native child.",
+      "scope": "Geometric admission is proved; universal supply of the degree hypotheses is not."
+    },
+    {
+      "root": "FourColor.PentagonalSourceConeNormalization.supplied",
+      "statement": "The actual source-derived cone obstruction supplies the degree hypotheses and strict normalized descent in original source darts.",
+      "scope": "Original five/six ancestry of the auxiliary source is unproved. The colouring consumer explicitly retains parent native induction."
+    },
+    {
+      "root": "FourColor.NativeSecondaryEightColouring.colourable",
+      "statement": "An odd-opposite four-fold absorbing an unmerged secondary core lowers a nine-odd budget to the closed eight-odd domain and reconstructs a complete input colouring.",
+      "scope": "Actual geometric operation hypotheses are explicit; no smaller-colouring premise."
+    },
+    {
+      "root": "FourColor.PentagonalAdmissionRepair.colourable",
+      "statement": "The preserved literal sixteen-vertex admission obstruction has a complete colouring by the uniform secondary-core law.",
+      "scope": "No identification with the generic source cone is assumed or established."
+    }
+  ],
+  "provenance": "Joint boundary elimination reuses Gonthier through Emery at the audited reference pin. The alternative fan oracle and native normalization use the repository constructive operations.",
+  "remaining_obligations": [
+    "Supply low-port and core bounds or an alternative normalization in every required cone case.",
+    "Prove independently supplied admission or constructive colourings for all required actual fan children.",
+    "Close the full distinct-extra branch at an actual original-source consumer.",
+    "Close remaining native continuations and discharge both Smaller and SourceSmaller.",
+    "Independently colour original five/six sources of at most seventy-two vertices.",
+    "Establish higher-degree operation supply and universal ground-up coverage."
+  ],
+  "audits": {
+    "joint_fan": {
+      "roots": 5,
+      "reachable_declarations": 15066,
+      "excluded": [
+        "Completed Four Colour theorem",
+        "Original configuration certificates",
+        "Classical discharging",
+        "Global colouring minimality",
+        "Paired-cap operations",
+        "NativeTwoSeamContinuation.Smaller",
+        "NativeSourceReturnFrontier.SourceSmaller"
+      ]
+    },
+    "cone_normalization": {
+      "roots": 29,
+      "reachable_declarations": 23263,
+      "induction_independent_roots": 26,
+      "explicit_native_induction_consumers": 3,
+      "source_induction_excluded": true
+    },
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "validation": {
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "compiler_options": [
+      "-Dpp.unicode.fun=true",
+      "-DautoImplicit=false",
+      "-DrelaxedAutoImplicit=false",
+      "-Dweak.linter.mathlibStandardSet=true",
+      "-DmaxSynthPendingDepth=3"
+    ],
+    "native_code_generation": false,
+    "fresh_unique_modules": 15,
+    "fresh_frontend_seconds": 225.756,
+    "fresh_warnings": 0,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.NativeCoveredFourContinuation",
+        "source_sha256": "4013188ee2c666cecb9173fe255168154d47f01f9f4b88a5be4d4e8beec26419",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.811,
+        "olean_bytes": 485520,
+        "olean_sha256": "7680d688fa8142f565b5a9cdb59d760d87944f0d83b761c9b2ed7ce9ac21c1b7"
+      },
+      {
+        "module": "MettapediaFourColor.NativeFourLowCurvature",
+        "source_sha256": "712b07390bc9b22036b7f98793a22fa20ad069e62490fbb4f159202a599caecc",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.766,
+        "olean_bytes": 230000,
+        "olean_sha256": "8abf14554f305c9c6a177c3f3a72d3a1b9e26d7b42d708d2b3a529901c8a0175"
+      },
+      {
+        "module": "MettapediaFourColor.FourStarOppositeNonedge",
+        "source_sha256": "6150a91746ff3e16c4c56180745f157f93828fb2fe352d19ba3250ab72e944cf",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.454,
+        "olean_bytes": 101192,
+        "olean_sha256": "971267eafa66eb9c21f563e2bcb27af0c6d8160c896c7a9ace478b8264f30c58"
+      },
+      {
+        "module": "MettapediaFourColor.FiveCycleConeCoveredRemote",
+        "source_sha256": "b388fbdfe2dd7e53f9587431c84a14d8dcfdd58a02bc87462385e9322e02ccb7",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.609,
+        "olean_bytes": 762416,
+        "olean_sha256": "e673377e2c0f8d8d46983e8c26983807b74eb73b789530781a639c8aeef249f2"
+      },
+      {
+        "module": "MettapediaFourColor.FiveCycleConeFoldContinuation",
+        "source_sha256": "486f18aa17bc45014094a4d2323039ca98a672241d67ac7ba831d1883018473a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 33.301,
+        "olean_bytes": 804480,
+        "olean_sha256": "5f3914954d998ee80eef827dad46cb69c55d97c772116169856acacff4ad7c85"
+      },
+      {
+        "module": "MettapediaFourColor.PentagonalSourceConeNormalization",
+        "source_sha256": "90f1ad2cc55d144c007ab52bf5095f1158f21c52367d6990911d62fd04cd75cf",
+        "exit_code": 0,
+        "frontend_wall_seconds": 8.687,
+        "olean_bytes": 432824,
+        "olean_sha256": "d7a62646c4baf2b820448f5b10875b597b6346f425ad2ac44e0a8d00ff2baf35"
+      },
+      {
+        "module": "MettapediaFourColor.NativeSecondaryEightColouring",
+        "source_sha256": "bf836eb0dda917116148cd8c82df52c55e1dddee85e681cd82b466022b716fcd",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.845,
+        "olean_bytes": 183088,
+        "olean_sha256": "cf8d9cd5f99bec60e0ac6a5455f837269479aab1085e133aa5795c5e8dc71f22"
+      },
+      {
+        "module": "MettapediaFourColor.PentagonalAdmissionRepair",
+        "source_sha256": "412a24b3c72eba563932b7309bcf23ec289d557f94f9ad8194cb532e30036c04",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.81,
+        "olean_bytes": 78520,
+        "olean_sha256": "b7448260be54a0ef4565aedc34cc443ad55eaf87ad6b688814a751332ba7e061"
+      },
+      {
+        "module": "MettapediaFourColor.BirkhoffFanBasis",
+        "source_sha256": "6228e41d987ad631223386c0a39e6431f7fbc6acd9b6c2844912315e5224c59b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 87.359,
+        "olean_bytes": 62944,
+        "olean_sha256": "458319eae59003522af6252ae8cd3a2c5f19875654eac52a4644d3d1d8ff0ec9"
+      },
+      {
+        "module": "MettapediaFourColor.BirkhoffFanJointColouring",
+        "source_sha256": "f84814422b0c874354adee15b23942434f68fd24c6a9fadc59b03f2bbde15d46",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.659,
+        "olean_bytes": 174944,
+        "olean_sha256": "5f7c3e56c4ebfbbf7cc6878788e39369ba9fe315d5fe52387558bd654829fa17"
+      },
+      {
+        "module": "MettapediaFourColor.FiveCycleNativeReconstruction",
+        "source_sha256": "e810c2016d3739b7907c0c07135b836c44fba87ad2dc37f95d0a4b5522e50e4b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 27.108,
+        "olean_bytes": 893280,
+        "olean_sha256": "86521be835a072821f857cfef46d720f2c8cb9e975ff58879a06a24462def39a"
+      },
+      {
+        "module": "MettapediaFourColor.FiveCycleNativeReconstructionAudit",
+        "source_sha256": "90797dd17b0d54da874721b0de0d68470fed7712645c9f35d30ac8416f6e4f82",
+        "exit_code": 0,
+        "frontend_wall_seconds": 11.61,
+        "olean_bytes": 3200,
+        "olean_sha256": "ecfeb00774bd1ea5b05ddd91a65409cfda9d2d2b51ac3eab672bc813bc30fe24"
+      },
+      {
+        "module": "MettapediaFourColor.FiveCycleNativeFanReconstruction",
+        "source_sha256": "1dc9913019b537ac0026cf80480e4ca8c45741d63eec83591e93cb4b96492bd9",
+        "exit_code": 0,
+        "frontend_wall_seconds": 10.068,
+        "olean_bytes": 742584,
+        "olean_sha256": "acc9bf26f89b06d6d957d612ed7b2f428c21743f9654fa50647713d70419a738"
+      },
+      {
+        "module": "MettapediaFourColor.BirkhoffFanReconstructionAudit",
+        "source_sha256": "97689f9ea5e426770191efdf59a5c5453a3c22e6f07ecc6156f17878c67aa0b7",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.001,
+        "olean_bytes": 3200,
+        "olean_sha256": "c06b14522a142083157a1f72c4d08d33dad943d257d7c7c9c3dc9ab607a5a675"
+      },
+      {
+        "module": "MettapediaFourColor.PentagonalConeNormalizationAudit",
+        "source_sha256": "fc27577bff8d1690b3462caa27c07bf70dd57888706e5790217c831ccc5cd873",
+        "exit_code": 0,
+        "frontend_wall_seconds": 13.668,
+        "olean_bytes": 3336,
+        "olean_sha256": "7b94482721498970a7677faba5ba589c3859a8a6d9d38f9ffe413527e86995b4"
+      }
+    ],
+    "source_and_object_hashes_verified_after_lane_gate": true,
+    "lane_gate": {
+      "jobs": 11747,
+      "cached_jobs_included": true,
+      "exit_code": 0,
+      "finished_utc": "2026-11-22T17:03:31Z",
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ]
+    }
+  },
+  "document_validation": {
+    "pdf_pages": 492,
+    "visually_checked_pages": [
+      1,
+      10
+    ],
+    "unresolved_reference_markers": 0,
+    "private_path_tokens": 0
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "rules": 32,
+    "additional_certificate_removals": 0,
+    "whole_proof_speedup_claimed": false
+  }
+}

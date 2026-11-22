@@ -49,7 +49,7 @@ private theorem right_shore_eq :
   simp only [CycleFaceShores.right,CycleFaceShores.left,Finset.mem_filter]
 
 include sphere cut in
-private theorem assemble
+theorem glue
     (a : (G.induce (left : Set V)).Coloring Color)
     (b : (G.induce (right : Set V)).Coloring Color)
     (compatible : ∀ i, a (leftPoint i) = b (rightPoint i)) :
@@ -137,7 +137,7 @@ theorem reconstruct
     (FiveCycleOrderedInterface.cone_avoids_apex rotation sphere C _ reverse bCone)
     (fun i => FiveCyclePairFillings.sourceColour rotation sphere C _ reverse low i (bPairs i))
     (fun i => FiveCyclePairFillings.pair_equal rotation sphere C _ reverse low i (bPairs i))
-  exact assemble rotation sphere C side cut a b compatible
+  exact glue rotation sphere C side cut a b compatible
 
 end
 end FourColor.FiveCycleNativeReconstruction

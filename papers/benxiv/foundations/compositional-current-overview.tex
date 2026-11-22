@@ -401,7 +401,7 @@ Every old shore edge is preserved under the quotient label, and
 Each complete output colouring pulls back to the whole shore with the
 specified pair equal, in the original source order.
 
-These are the correct six contracts: five paired-port fields and one cone
+These give one sufficient basis: five paired-port fields and one cone
 field. \path{BirkhoffFiveJointColouring.compatible} extracts the joint
 boundary argument from Gonthier's proof through Emery's port, without
 global colouring minimality. It selects two complete shore fields that
@@ -412,6 +412,18 @@ colouring. No independent marginal boundary choices are substituted.
 The
 \href{../../tools/fourcolor/classical/joint-five-boundary-measurements.json}{joint pentagonal receipt}
 records the fresh checks and dependency audit.
+
+The existing five fan fillings and a cone field give another sufficient
+basis. The individual root-inequality contract still does not imply the
+paired-port contract, but the five root contracts together suffice for the
+joint argument. \path{BirkhoffFanBasis.checked} verifies this fixed
+five-port implication in the kernel, retaining both orientations.
+\path{BirkhoffFanJointColouring.compatible} selects actual complete fields
+agreeing on all five ports, and
+\path{FiveCycleNativeFanReconstruction.reconstruct} glues the entire
+source. This route needs no paired-cap colouring. The fan/cone contracts
+remain assumptions about complete child colourings; neither existence nor
+admission of those colourings is hidden in the compatibility theorem.
 
 A complete continuation still needs independently proved recursive
 admission and colourability of those specified children. The joint gluing
@@ -428,11 +440,38 @@ actual face-side cut of the checked 25-vertex two-tip source and applies
 the generic native disk and cone. This actual cone is spherical, strictly
 smaller in source darts, has minimum degree four and off-core upper bound
 six, but its remote source port has degree four. Original five/six-source
-ancestry of the auxiliary source is not proved. An independent finite replay
-repairs the saved control by a four-fold; uniform normalization remains open.
+ancestry of the auxiliary source is not proved.
+
+\path{FiveCycleConeFoldContinuation.normalized} now supplies a uniform
+repair under explicit geometric conditions: the cone core has degree at
+most eight and its next boundary port has degree four. Fold that port by
+identifying the core with the next-but-one port. Those two vertices cover
+every possible low boundary vertex. The source minimum degree supplies the
+interior lower bound; Euler and the degree-four port give at most twelve
+odd noncore vertices. Two-star cleanup then supplies either a complete
+colouring directly or a genuine strict child with all the native admission
+fields. \path{PentagonalSourceConeNormalization.supplied} proves those
+conditions for the actual source-derived control, and
+\path{PentagonalSourceConeNormalization.strict_child} proves its descent
+in original source darts. Only the final colouring consumer assumes the
+parent native induction hypothesis. Universal supply of the low-port and
+core-degree conditions, and admission of all fan children, remain open.
+
+There is also a closed repair of the literal sixteen-vertex control.
+\path{NativeSecondaryEightColouring.colourable} folds an odd opposite
+vertex into a new core while an unmerged secondary core loses two
+incidences. An input budget of nine drops to at most eight, where the
+closed native theorem colours the smaller sphere.
+\path{PentagonalAdmissionRepair.colourable} supplies every hypothesis
+from the preserved rotation and reconstructs its complete colouring,
+without either unfinished induction assumption. Identification of this
+literal rotation with the generic source cone is not used or claimed.
+The
+\href{../../tools/fourcolor/classical/fan-cone-normalization-measurements.json}{fan and cone receipt}
+records the fresh checks and separate audits.
 Independent colourability of two shores alone does not establish their
-boundary agreement; the six complete cap contracts above are what now
-supply that implication. The original five/six five-cut theorem
+boundary agreement; either joint six-contract basis above now
+supplies that implication. The original five/six five-cut theorem
 above cannot be applied silently to this new source: its hub has degree ten.
 
 The remaining whole-project obligations are consequently unchanged in
