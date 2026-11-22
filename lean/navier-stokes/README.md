@@ -51,6 +51,14 @@ and arbitrarily small Gaussian fine cost at prescribed viscosity. Initial
 energy grows across that family; no arbitrary-data payment or singularity
 is established. The PDE arguments are not new Lean certificates.
 
+The [transverse concentration bound](labs/README.md#concentrated-transverse-curl-forces-a-logarithmic-renewal-bill)
+gives the complementary stress test: a critical shrinking curl core
+would force a logarithmically divergent signed Gaussian bill despite
+finite energy expenditure. Its check of the localized-profile scenario
+retains the exact conditional hypotheses and uses only local `H1`
+velocity convergence. It validates neither a singular profile nor the
+still-open original-data upper payment.
+
 The [low-slot payment](labs/README.md#one-original-allowance-pays-every-low-slot-in-generated-critical-work)
 also pays every mixed coarse-curl contribution and the critical weight
 correction, uniformly over actual unforced prefixes. The remaining

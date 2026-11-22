@@ -329,6 +329,94 @@ accompany \texttt{hardy\_cascade\_filter.py}. The missing gain must retain
 the exact NS transport/source identity and its nonlinear observer;
 an energy-paid Hardy norm alone does not supply it.
 
+\paragraph{The paid low-record part of Gaussian renewal.}
+Let $b=u-e^{\nu t\Delta}u_0$, $P_\sigma=I-e^{\sigma\Delta}$,
+$v=P_\sigma\operatorname{curl}b$, and $r_\perp=(v_1,v_2)$.
+Choose original $M\ge\|\nabla u_0\|_{{\rm op},\infty}>0$,
+$\Omega_0=\|\operatorname{curl}u_0\|_\infty$, and fix
+$\sigma=\nu/M$, $\delta=M$. The zero-gradient case is trivial.
+Write $\mathcal D_\perp$ for the Hessian diffusion of
+\[
+ \Phi_\delta(r_\perp)
+  =(\delta^2+|r_\perp|^2)^{3/4}-\delta^{3/2}.
+\]
+The exact fine production $\mathcal R_\perp=\mathcal M+\mathcal Q$
+retains compression and tilting, with the full normal clipping performed
+before $P_\sigma$. Its formula and the paid parent/source terms accompany
+\texttt{gaussian\_renewal\_eligibility.py}.
+On the time set $\mathcal L=\{t:\|\operatorname{curl}u(t)\|_\infty
+\le2\Omega_0\}$, Gaussian contraction, the actual curl/gradient identities
+and both coarse terms give one original-energy payment
+\[
+ \int_{\mathcal L}(\mathcal R_\perp)_+\,dt
+       \le\frac{96\sqrt M\,E(0)}{\nu}.
+\]
+It applies to all actual prefixes on either domain, without an invariant
+sector, a count of crossings or a reset. The sufficient remaining price is
+\[
+ \mathcal I_{\rm renew}(S)
+  =\int_{[0,S]\setminus\mathcal L}\mathcal R_\perp\,dt
+   +\int_{[0,S]\cap\mathcal L}\min(\mathcal R_\perp,0)\,dt
+   -\frac\nu2\int_0^S\mathcal D_\perp\,dt.
+\]
+Every negative low-record contribution and every preceding diffusion
+debit remains. No original-data upper bound for this quantity is proved.
+
+\paragraph{Finite amplification and critical concentration are different tests.}
+The finite smooth Euler construction of
+\href{https://arxiv.org/abs/2605.16502v1}{Bang--Cheskidov, Theorem~1.1},
+used as an external input, together with smooth finite-prefix stability
+and a vector-potential cutoff, gives a fixed compact smooth Euler datum
+with a prescribed finite vorticity amplification. Along its
+small-viscosity NS prefixes, the joint weak Gaussian pairing gives
+\[
+ \mathcal C_G^\epsilon(S)
+  :=\int_0^S\left(|\mathcal M|+|\mathcal Q|
+                    +\frac\epsilon2\mathcal D_\perp\right)dt
+       =O(\epsilon^3).
+\]
+These are absolute values of spatially integrated signed terms, not of
+pointwise source densities. The exact time-preserving dilation
+$U(t,x)=\ell^{-1}u_\epsilon(t,\ell x)$,
+$\ell=\sqrt{\epsilon/\nu}$, restores any prescribed positive viscosity.
+It preserves the original gradient and vorticity maxima, transports the
+original Gaussian and clipping, and makes the complete cost
+$\ell^{-3}O(\epsilon^3)=O(\epsilon^{3/2})$ tend to zero. Initial energy
+grows by $\ell^{-5}$. Thus finite amplification alone does not force a
+positive fine toll. The PDE argument is analytic and conditional on the
+cited finite smooth input; it supplies no singularity or general payment.
+
+Conversely, concentrated transverse curl forces a quantitative lower
+price. For
+$F_\delta(r_\perp)=r_\perp/(\delta^2+|r_\perp|^2)^{1/8}$,
+an exact positive-square identity gives
+$\mathcal D_\perp\ge(4/3)\|\nabla F_\delta(r_\perp)\|_2^2$.
+If one actual history has, for $a=T-t$,
+\[
+ \|r_\perp(t)\|_{L^2(B_{R\sqrt a})}\ge m a^{-1/4},
+ \qquad \|\operatorname{curl}u(t)\|_2^2\le C a^{-1/2},
+\]
+Sobolev and H\"older imply $\mathcal D_\perp(t)\ge c/a$ at late times.
+On the torus the inhomogeneous Sobolev term is retained and is lower
+order; no mean-zero nonlinear transform is assumed. The original
+nonnegative source bank obeys
+$[A_\perp+J]'+(3\nu/4)\mathcal D_\perp\le\mathcal R_\perp$.
+Integrating from the original time zero consequently yields
+\[
+ \int_0^S\left(\mathcal R_\perp-\frac\nu2\mathcal D_\perp\right)dt
+   \ge \frac{\nu c}{4}\log\frac{T-t_0}{T-S}-J(0)
+       \longrightarrow+\infty.
+\]
+The compensated high-record price diverges too. The conditional
+localization hypotheses below supply the needed transverse mass through
+their local $H^1$ velocity error and compactness over profile phases and
+rotations; no $H^2$ convergence is inferred. The derivation and finite
+controls accompany \texttt{gaussian\_concentration\_price.py}.
+This is a conditional lower-price test, not an exclusion of the profile
+or the missing upper estimate. Energy pays an integrable $a^{-1/2}$
+enstrophy density; this critical bill has an $a^{-1}$ density. Its
+additional half-power remains unpaid.
+
 \paragraph{The announced collapsing construction.}
 Alp\"oge and Buckmaster's manuscript of November~20,~2026 announces
 unforced blow-up on both domains from a backward discretely self-similar

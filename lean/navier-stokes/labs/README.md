@@ -128329,3 +128329,172 @@ provide its missing critical gain.
 python3 lean/navier-stokes/labs/gaussian_renewal_eligibility.py
 python3 -O lean/navier-stokes/labs/gaussian_renewal_eligibility.py
 ```
+
+## Concentrated transverse curl forces a logarithmic renewal bill
+
+[`gaussian_concentration_price.py`](gaussian_concentration_price.py)
+checks the Hessian, scaling, reflection and signed-budget identities in
+this argument. The general functional inequalities and PDE implications
+are analytic, not new Lean certificates. No exact collapsing profile or
+numerical certificate is constructed or validated here.
+
+The observation is the same original Gaussian one: for one actual smooth
+unforced Sobolev solution on `R3` or a fixed torus, with the required
+norms finite on each strict prefix, set `h=exp(nu t Delta)u0`,
+`eta=curl(u-h)`, `r=(P_sigma eta)_h`, with original fixed
+`sigma=nu/M1>0`, `delta=M1>0`. The diffusion `Dperp` is the full Hessian
+diffusion of `(delta^2+|r|^2)^(3/4)-delta^(3/2)`, and `Rfine=M+Q`
+retains the same pre-filter normal clipping and both signed channels.
+All norms and spatial integrals use physical volume consistently.
+
+**A quantitative local mass bound.** Define the smooth vector transform
+`F_delta(r)=r/(delta^2+|r|^2)^(1/8)` and `rho2=delta^2+|r|^2`.
+For a derivative `g` of `r`, with `d_delta(r,g)` the entropy-Hessian
+quadratic form, the exact positive-square identity is
+
+```text
+12 rho2^(9/4) [d_delta(r,g)-(4/3)|DF_delta(r)g|^2]
+ =delta^2(2delta^2+3|r|^2)|g|^2
+                    +(delta^2+2|r|^2)(r1 g2-r2 g1)^2.
+```
+
+Thus `Dperp>=(4/3)||grad F_delta(r)||2^2`; the constant is sharp in
+the large-amplitude radial direction. This diffusion includes amplitude
+gradients and changes of direction; it is not a direction-only toll.
+For a domain Sobolev constant `C_S`,
+
+```text
+||F||6^2<=C_S[||grad F||2^2+iota||F||2^2],
+iota=0 on R3, iota=1 on the fixed torus,
+||F_delta(r)||2^2<=delta^(-1/2)||r||2^2.
+```
+
+The torus term is retained: even a mean-zero periodic curl need not
+have a mean-zero nonlinear transform. For any measurable region `K`
+of volume `V>0`, let `m_K^2=integral_K|r|^2`. On `|r|>=delta`,
+`|F_delta(r)|^(8/3)>=2^(-1/3)|r|^2`; the complementary mass costs at
+most `delta^2 V`. Hölder and the displayed Sobolev inequality give
+
+```text
+Dperp >= [4*2^(-1/4)/(3C_S)]
+                   (m_K^2-delta^2 V)_+^(3/4) V^(-5/12)
+                -(4iota/3)delta^(-1/2)||r||2^2.                 (1)
+```
+
+The principal constant is independent of the observation region. A
+moving or shrinking ball in (1) only lower-bounds the full diffusion;
+it does not cut the equation or generate an extra force.
+
+**Critical concentration has a logarithmic price.** Put `a=T-t` and
+suppose that, for all sufficiently late times on the same actual history,
+
+```text
+||r(t)||2(B_(R sqrt(a)))>=m a^(-1/4),
+Z(t)=||curl u(t)||2^2<=C_Z a^(-1/2),
+```
+
+with fixed positive `R,m,C_Z`. The balls are embedded coordinate balls
+on the torus. With `V_R=4pi R^3/3`, (1) yields
+
+```text
+||F_delta(r)||6^2>=c_F/a,
+c_F=(m^(3/2)/2)V_R^(-5/12)>0,
+Dperp >=[4c_F/(3C_S)]a^(-1)
+                    -(4iota/3)delta^(-1/2)C_r a^(-1/2)
+       >=c_D/a
+```
+
+for sufficiently small `a`. Here `||r||2^2<=2Z+2Z0` bounds the torus
+correction. Only local `L2` curl mass is needed, not convergence of
+second velocity derivatives.
+
+The existing original source bank, including the bounded-normal tilt,
+has `Aperp,J>=0`, `Aperp(0)=0`, finite original `J(0)`, and
+
+```text
+[Aperp+J]'+(3nu/4)Dperp<=Rfine.
+```
+
+Its clipped-coarse contribution is bounded in `L4` using
+`a r tensor r` in `L^(4/3)`, not a false Riesz `Linfinity` estimate.
+Integrating from the original time zero therefore gives the **signed**
+lower bound, with every negative exterior contribution retained,
+
+```text
+I_G(S)=integral_0^S[Rfine-(nu/2)Dperp]
+ >=-J(0)+(nu/4)integral_0^S Dperp
+ >=(nu c_D/4)log[(T-t0)/(T-S)]-J(0), t0<S<T.                  (2)
+```
+
+The preceding compensated high-record price satisfies
+`Irenew>=I_G-Klow`, so it also diverges. This includes all earlier
+diffusion and low-time negative work; there is no late reserve reset.
+Meanwhile the original energy clock is bounded by
+`sqrt(M1)integral(Z+Zeta)<=5sqrt(M1)E0/(2nu)`. The concentration
+hypotheses would therefore defeat any finite original upper allowance
+for this bill. This is a conditional lower bound, not the missing upper
+estimate and not proof that such a history exists.
+
+**Checking a conditional profile against the mass hypothesis.**
+Theorem 1.1, (1.6)--(1.7) and Lemma 4.2 of
+[the pinned Alpöge--Buckmaster manuscript](https://github.com/tristanbuckmaster/navier-stokes/blob/ad53419de079eb8f95f60313473374624a348546/paper/finite-time-blow-up-navier-stokes.pdf)
+are conditional on an exact nonzero twisted-periodic profile `W` on
+`R3`. The cited normalization has `nu=1`; the lower-price implication
+holds at any fixed positive viscosity under its displayed hypotheses.
+Their localization conclusions have
+
+```text
+u_star=a^(-1/2) W(log(T/a),x/sqrt(a)),
+||grad(u-u_star)||2(B_rho)<=C a^(kappa-1/4), kappa>0,
+Z(t)<=C_Z a^(-1/2).
+```
+
+The whole-space gradient error is stronger; the torus error is only
+local, with a global `H1` upper bound. The latter suffices for the
+upper bound on `Z`. No global torus similarity is used.
+
+The profile curl `Omega=curl W` is nonzero and divergence-free in
+`L2(R3)`, although `W` itself may have a non-`L2` `1/|x|` tail.
+A nonzero divergence-free `L2(R3)` field cannot be everywhere parallel
+to any one constant axis: if `Omega=n f`, divergence forces the Fourier
+transform of `f` onto the measure-zero plane `k.n=0`, hence `f=0`.
+Compactness of the profile phases and unit axes, together with the
+uniform curl tail bound, gives one finite `R` and `m_*>0` such that
+`||Omega_h(s)||2(B_R)>=m_*` for every phase and twist iterate.
+For reflections the curl law is `det(R) R Omega(R^T y)`; its determinant
+sign disappears only after taking the norm. This argument is on the
+`R3` profile, not on arbitrary torus fields, where the axial assertion
+would be false.
+
+The local gradient error then supplies the actual transverse curl
+mass with error `sqrt(2)C a^kappa`. The original heat and low Gaussian
+curl have the fixed, solution-independent bound
+
+```text
+||curl h+exp(sigma Delta)eta||infinity
+       <=M0+2||grad g_sigma||2 sqrt(E0)=L0,
+||r||2(B_(R sqrt(a)))
+ >=a^(-1/4)[m_*-sqrt(2)C a^kappa-L0 sqrt(V_R)a]
+ >=(m_*/2)a^(-1/4)
+```
+
+at all sufficiently late times. The small ball eventually lies in the
+fixed localization patch. Thus the literal conditional localization
+hypotheses imply (2) on both domains without an `H2` convergence
+assumption. No exact profile or numerical certificate is validated by
+this deduction.
+
+The distinction from the preceding finite-amplification example is
+quantitative: that example has a tiny fine bill and varying original
+energy; this hypothetical critical history has fixed original data and
+a divergent bill. Enstrophy of order `a^(-1/2)` is energy-integrable,
+while entropy diffusion of order `a^(-1)` creates the logarithmic bill.
+An upper bound requires additional control of the actual signed
+pressure, direction and parent history. An externally forced or averaged
+equation retains its extra curl-source work; it cannot acquire the
+unforced bank by dropping that residual.
+
+```sh
+python3 lean/navier-stokes/labs/gaussian_concentration_price.py
+python3 -O lean/navier-stokes/labs/gaussian_concentration_price.py
+```
