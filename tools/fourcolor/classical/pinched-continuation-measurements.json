@@ -1,0 +1,116 @@
+{
+  "status": "Lean_proved_actual_pinched_four_cycle_continuation_given_native_strict_induction",
+  "source": {
+    "vertices": 24,
+    "actual_darts": 132,
+    "description": "The spherical full-degree two-tip fixture refuting independent selected attachments."
+  },
+  "geometric_supply": {
+    "left_shore": "The actual induced fourteen-vertex graph; its full cyclic orders have one quadrilateral face and triangular inner faces.",
+    "two_diagonal_caps": "Both actual cap spheres preserve every shore edge and add exactly the chosen diagonal.",
+    "cap_actual_darts": 72,
+    "cap_odd_vertices_outside_marker": 9,
+    "marker_choice": "The original core for the core-to-extra diagonal; the first tip for the tip-to-tip diagonal.",
+    "native_minimum_upper_remote_odd_low_proved": true,
+    "strict_actual_source_dart_descent_proved": true,
+    "right_shore": "A literal involutive source automorphism transports the full left graph and boundary order to the actual right shore.",
+    "actual_geometric_kempe_closure_on_both_shores_proved": true,
+    "colouring_independent": true
+  },
+  "reconstruction": {
+    "input": "Only NativeTwoSeamContinuation.Smaller for the physical source.",
+    "mechanism": "Colour the two independently admitted smaller diagonal caps; transport complete shore witnesses, retain reversed boundary order, select a common joint trace, and reconstruct one complete source colouring.",
+    "output": "TwoTipPinchedContinuation.reconstruct returns a complete source colouring; colourable returns ordinary four-colourability.",
+    "favourable_boundary_witness_assumed": false,
+    "colouring_search": false
+  },
+  "scope": {
+    "physical_fixture_closed_under_existing_strict_induction": true,
+    "universal_two_tip_cut_or_quotient_supplier_proved": false,
+    "original_source_ancestry_of_fixture_proved": false,
+    "native_recursive_hypothesis_discharged": false,
+    "original_source_recursive_hypothesis_discharged": false,
+    "independent_original_small_bases_proved": false,
+    "universal_five_six_theorem_proved": false
+  },
+  "attribution": "Structural planar Kempe theory reuses Gonthier/Emery. The quadrilateral gluing argument is not claimed as new classical mathematics.",
+  "audit": {
+    "roots": 15,
+    "reachable_declarations": 12916,
+    "standard_axioms_only": true,
+    "excluded": [
+      "Completed Four Colour theorem",
+      "Original configuration certificates",
+      "Classical discharging",
+      "Original-source recursion"
+    ],
+    "geometric_roots_exclude_native_recursion": true,
+    "native_recursion_explicit_only_in_conditional_colouring_roots": true,
+    "actual_cap_admission_disk_closure_and_joint_reconstruction_dependencies_required": true
+  },
+  "validation": {
+    "fresh_unique_modules": 5,
+    "fresh_frontend_seconds": 32.881,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified_after_lane_gate": true,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "native_code_generation": false,
+    "lane_gate": {
+      "jobs": 11747,
+      "cached_jobs_included": true,
+      "exit_code": 0,
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ]
+    },
+    "module_receipts": [
+      {
+        "module": "MettapediaFourColor.TwoTipPinchedCaps",
+        "source_sha256": "5ff48ab5de707c314e5ed797e838c9465fa9727d1e9dbbf314af51208f80e201",
+        "exit_code": 0,
+        "frontend_wall_seconds": 9.275,
+        "olean_bytes": 427832,
+        "olean_sha256": "f1aa7eeaf54624ed5e7417f777a183b513d78ac8da00a8f6e0421e4304074544"
+      },
+      {
+        "module": "MettapediaFourColor.TwoTipPinchedDisk",
+        "source_sha256": "0067f8b7ef6e31c0720655e2176bcc2dc61be3a525a3080d2be0a3daac96c0cd",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.912,
+        "olean_bytes": 203640,
+        "olean_sha256": "41c2d7851182804a50f6d23a3f20d47c0ceab7df756931fb47a5abd6947a8b17"
+      },
+      {
+        "module": "MettapediaFourColor.GraphTraceSymmetry",
+        "source_sha256": "22f63f7e19c1de8acc0fb86a13036b581441daa795183a4e7eda48c713f266ce",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.439,
+        "olean_bytes": 82672,
+        "olean_sha256": "afe5bbc34029c65d647ce95a10e95cb58a896c2cf8dcc016369e357bd9cc92ca"
+      },
+      {
+        "module": "MettapediaFourColor.TwoTipPinchedContinuation",
+        "source_sha256": "dfc7b419bc0e576cc0c4f0626dbcbcd9960105a8502a113d7adccd87d8a558db",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.444,
+        "olean_bytes": 227168,
+        "olean_sha256": "a8f780133dd9af3f5376ade7b382bc6f76d5fe2955ac5ac3fec4dc7906c0e0ca"
+      },
+      {
+        "module": "MettapediaFourColor.PinchedContinuationAudit",
+        "source_sha256": "420ccedf87f45244666ebf8b2f538ec92db01d2086acb466135cadcc0f7a33c3",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.811,
+        "olean_bytes": 3200,
+        "olean_sha256": "9d6daa8645bc147e8bb82eaa15dc6d9f7e366a72537baf3b02eb070bfc97c129"
+      }
+    ]
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals_credited": 0
+  }
+}
