@@ -68,6 +68,14 @@ unforced solution starts; its complete history has no proved upper payment.
 The identities are analytic, with exact finite controls, rather than new
 Lean certificates.
 
+The [prepared-frame stress test](labs/README.md#an-actual-heat-history-can-have-an-exponential-material-frame-bill)
+finds exponentially large complete material bills on exact unforced heat
+histories whose generated curl is zero. Actual vorticity-seeded second
+moments can also grow exponentially while the physical mean decays.
+This excludes polynomial original-norm prices for that observer, including
+all its negative credits. Finite exponential allowances are not excluded;
+the required arbitrary-data renewal estimate remains open.
+
 The [low-slot payment](labs/README.md#one-original-allowance-pays-every-low-slot-in-generated-critical-work)
 also pays every mixed coarse-curl contribution and the critical weight
 correction, uniformly over actual unforced prefixes. The remaining

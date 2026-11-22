@@ -128715,3 +128715,220 @@ and exact cancellation do not answer it.
 python3 lean/navier-stokes/labs/elliptic_material_square.py
 python3 -O lean/navier-stokes/labs/elliptic_material_square.py
 ```
+
+## An actual heat history can have an exponential material-frame bill
+
+`material_frame_prepared_cost.py` checks a stronger test of the preceding
+elliptic material square: its **complete** compensated price `I_ES`,
+including all earlier diffusion and negative credits, can grow exponentially
+in original amplitude on an exact globally regular unforced NS history.
+The physical generated field `u-exp(nu t Delta)u0` is identically zero.
+This excludes fixed polynomial original-norm prices for this observer.
+It does not exclude finite exponential allowances, an original-coefficient
+Gronwall/Osgood bound, or arbitrary-data regularity.
+
+The stopping and receiver-cone proof is reused from
+[the fixed-endpoint deformation calculation](#fixed-endpoint-deformation-moments-and-the-first-moment-boundary).
+The new deductions concern a positive-volume starting set, the integrated
+material entropy and complete price, and the actual vorticity-seeded
+variance. These remain analytic arguments supported by 41 finite controls,
+rather than new Lean proofs or numerical PDE enclosures.
+
+### Two exact physical histories
+
+On the normalized period `2pi` torus, let `alpha(t)=A exp(-2nu t)` and use
+
+```text
+u_c=alpha(t)(sin x cos y,-cos x sin y,0),
+u_b=alpha(t)(sin x cos y,-cos x sin y,sqrt(2)sin x sin y),
+p=alpha(t)^2(cos(2x)+cos(2y))/4.
+```
+
+Both satisfy the full unforced NS equation, with the displayed canonical
+pressure, for every finite `A>0,nu>0`. They also satisfy `u_t=nu Delta u`.
+The first has zero physical vortex stretching; the second is Beltrami,
+`curl u_b=sqrt(2)u_b`. Their energies are `alpha^2/2` and `alpha^2`, and
+their enstrophies are `alpha^2` and `2alpha^2`. Both have
+`||omega(t)||infinity=2alpha(t)`, so the maximum decreases. Their actual
+BKM integral through `H` is `A(1-exp(-2nu H))/nu`.
+
+Use the same material tensor and corrected stock as in (ES1)–(ES4),
+with original `delta=4A^2`. This is a test of that specific stock,
+not a replacement fluid equation.
+
+### Pay the probability and integrate over a positive-volume set
+
+Fix endpoint `(t,X)` before expectation. Let
+
+```text
+dY_s=-u(t-s,Y_s)ds+sqrt(2nu)dW_s, Y0=X,
+F_s'=F_s G(t-s,Y_s), F0=I,
+alpha_s=A exp(-2nu(t-s)), I_s=int_0^s alpha_b db.
+```
+
+The multiplication is on the right. Both fluids have the same horizontal
+drift, and `F_s^T e1` remains horizontal even for the three-component
+Beltrami field. Stop when that horizontal diffusion exits `(-r,r)^2`,
+where `r=1/4`. The existing barrier
+
+```text
+phi_s(x,y)=exp[-alpha_s y^2/(2nu)]cos(2pi x)cos(2pi y)
+```
+
+gives, for every interior starting point,
+
+```text
+P_X(tau>s)>=phi_0(X)exp[-(17/16)I_s-8pi^2nu s].     (PC1)
+```
+
+On the same survival event the existing receiver cone yields
+`|F_s^T e1|^2>=exp[(29/16)I_s]`. The combined exponent is `3/4`.
+No independence of the event and receiver is assumed.
+
+For `A>=64nu exp(2nu t)`, put
+`d_A=sqrt(nu/(A exp(-2nu t)))<=1/8`. On the starting strip
+`|X1|<=1/8`, `|X2|<=d_A`, with arbitrary `X3`, one has
+`phi_0>=exp(-1/2)/2`. Its normalized volume is `d_A/(8pi^2)`.
+The actual tensor representation is
+`C(t,X)=E[F_t C0(Y_t)F_t^T]`; since `C0>=delta I`, (PC1) gives
+
+```text
+int T11>=L_frame(A,t), T=C/delta,
+L_frame=exp(-1/2)/(16pi^2) sqrt(nu/A)
+   *exp[(3/4)A(1-exp(-2nu t))/(2nu)-(8pi^2-1)nu t].  (PC2)
+```
+
+The starting strip is essential. A large value at a single endpoint
+would not establish an integrated material-entropy lower bound.
+
+### The complete signed bill is large
+
+For every positive tensor `T`, its entropy satisfies
+`tr T-log det T-3>=T11/2-log(2)`. This follows by applying
+`x-log x-1>=x/2-log(2)` to the largest eigenvalue and using the
+nonnegative remaining eigenvalue entropies. Thus
+`J>=ell[L_frame/2-log(2)]`, where `ell=3/16`.
+
+For both original fields the elliptic primitive is zero at time zero.
+For `u_c`, its nonconstant seed has only a `33` entry independent of `z`.
+For `u_b`, Beltrami structure gives
+`P div(omega0 omega0^T)=2P[(u0.grad)u0]=0`.
+Write `kappa=1` for `u_c` and `2` for `u_b`. Including the whole initial
+velocity square and energy bank gives
+
+```text
+Rhat(0)<=21kappa/64
+       +kappa H A^2[ell^2+1-exp(-1)]/(4nu).         (PC3)
+```
+
+The existing all-history identity, without any reset, is
+
+```text
+I_ES(t)=Rhat(t)-Rhat(0)+(1/2)int_0^t exp(-s/H)D_tot ds.
+```
+
+Since `Rhat(t)>=exp(-t/H)J(t)` and `D_tot>=0`,
+
+```text
+I_ES(t)>=exp(-t/H)ell[L_frame/2-log(2)]-Rhat0_upper. (PC4)
+```
+
+This lower bound already concerns the full compensated price after all
+negative work and diffusion. At fixed positive `nu,H,t<=H`, it grows
+as `c A^(-1/2)exp(c' A)-O(A^2)`. Every initial Sobolev norm of these
+fixed-frequency fields is a constant times `A`, so no fixed polynomial
+in finitely many such norms bounds this price over the family.
+
+For example, at `nu=H=1,t=1/2,A=512,u=u_c`, elementary strict bounds
+`2<e<3`, `pi^2<10`, `sqrt(512)<32` give
+
+```text
+int T11>2^56/10240,
+I_ES(1/2)>105553094557561/320>10^11.                 (PC5)
+```
+
+These are analytic lower bounds, not sampled or simulated values.
+Every individual history is smooth and has a finite bill; initial data
+vary with `A`. Finite exponential original-data allowances remain possible.
+
+### Removing only the isotropic seed does not fix the moment comparison
+
+On `u_b`, let the actual vorticity-seeded moment and variance be
+
+```text
+LM=GM+MG^T, M0=omega0 omega0^T,
+N=M-omega omega^T>=0,
+LN=GN+NG^T+2nu sum_j partial_jomega partial_jomega^T, N0=0.
+```
+
+This is the genuine common-noise Cauchy moment, not an unseeded receiver
+or a Gaussian closure. On the stopped square, the least singular value
+of the horizontal `G/alpha_s` block is at least `7/8`. Since
+`omega=sqrt(2)u_b`, for a horizontal receiver `v`,
+
+```text
+v^T[2nu gradomega gradomega^T]v
+          >=(49nu/16)alpha_s^2|v|^2.
+```
+
+Apply Duhamel with that positive source and the same event in (PC1).
+Integrating ages from `t/2` to `t`, and then the same starting strip,
+gives, with `delta=4A^2`,
+
+```text
+int M11/delta>=int N11/delta>=L_seed(A,t),
+I_half=A(exp(-nu t)-exp(-2nu t))/(2nu),
+L_seed=49nu t exp(-1/2)/(2048pi^2) sqrt(nu/A)
+       *exp[(3/4)I_half-(8pi^2+3)nu t].             (PC6)
+```
+
+The original tensor satisfies `C>=M`, so (PC4) also holds with
+`L_seed`. At `nu=H=1,t=1/2,A=2048`, exact elementary brackets give
+`I_ES(1/2)>10^30` from this seeded variance contribution alone.
+The physical mean vorticity is still exactly the decaying Beltrami curl.
+This variance is a representation cost, rather than physical kinetic energy.
+
+Consequently deleting only isotropic padding cannot justify a polynomial
+price for a trace of seeded second moments. A statically padded tensor
+would also have a different evolution law, which must be retained.
+For the actual Cauchy vector `V=F_t omega0(Y_t)`, no exponential
+first-moment lower bound follows:
+`|E V|<=E|V|<=sqrt(E|V|^2)` supplies no reverse inequality.
+The existing first-moment continuation criteria are not refuted.
+
+### Genuine three-dimensional perturbations and the observer decision
+
+For each fixed large `A`, perturb the original Beltrami datum by
+`eps(sin z,0,0)` and use `delta_eps=(2A+eps)^2`. The original wavevectors
+span three-space. The nonzero cross interaction has its actual pressure
+`p1=(2sqrt(2)A/3)cos x sin y cos z`; the checker retains its Leray
+projection. Finite-horizon NS stability about the explicit regular
+reference, followed by material-tensor stability, gives actual smooth
+three-dimensional histories through `H` for sufficiently small original
+`eps>0`. Their complete `I_ES(t)` converges to the reference value,
+so a strict large gap persists. The perturbation may be extremely small;
+this is an analytic countertest, not a new general-data payment.
+
+Their original heat reference is recomputed from the entire datum.
+As `eps` tends to zero, the complete absolute Gaussian fine cost tends
+to zero, with the original continuous choice `M1=2A+eps`. Thus the new
+material price can remain large while the existing directed generated
+price is arbitrarily small. No future cutoff, event reset or independent
+force is introduced.
+
+Material stretching near saddles has classical precedents, including
+[Thomases–Shelley](https://math.nyu.edu/~shelley/papers/TS2007.pdf).
+Their forced viscoelastic model includes stress feedback and is not the
+unforced NS theorem used here. The present test reuses the exact NS
+survival argument and applies it to this particular complete reserve.
+
+The mathematical conclusion is limited: the square identity remains
+valid, but its full-material bill is not purely a price of renewed mean
+stretching. An upper bound would have to pay substantial prepared and
+variance costs too. No arbitrary-data upper payment, critical gain,
+first-moment obstruction or unforced singularity is established.
+
+```sh
+python3 lean/navier-stokes/labs/material_frame_prepared_cost.py
+python3 -O lean/navier-stokes/labs/material_frame_prepared_cost.py
+```
