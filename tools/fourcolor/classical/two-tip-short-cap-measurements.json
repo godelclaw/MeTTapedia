@@ -1,0 +1,151 @@
+{
+  "status": "Lean_proved_actual_short_tip_diagonal_continuation",
+  "uniform_domain": "Recognized simple spherical ten-valent two-tip maps, every other degree five or six, chordless ten-rim, tips separated by three, five or seven positions and a shared actual extra neighbour. The chosen facial shore has native hub degree at most six.",
+  "actual_disk_port_degrees": {
+    "hub": [
+      4,
+      6
+    ],
+    "first_tip": 4,
+    "extra_interval": [
+      3,
+      5
+    ],
+    "second_tip": 4,
+    "interior": "five or six"
+  },
+  "native_endpoint_simplicity": {
+    "flip_law": "An absent new diagonal preserves uniqueness of actual darts with the same ordered endpoint pair.",
+    "quadrilateral_consumer": "The complete induced quadrilateral port relation excludes both old diagonals. Either actual cone-flip-deletion filling is endpoint-simple.",
+    "parallel_edges_discarded": false
+  },
+  "tip_filling": {
+    "ordered_diagonal": "one--three",
+    "boundary_degrees": "(hub,5,extra,5)",
+    "actual_spherical_geometry": true,
+    "strict_actual_dart_descent": true,
+    "whole_original_shore_retained": true
+  },
+  "independent_geometric_alternatives": {
+    "low_boundary_case": {
+      "condition": "The hub or extra port has native degree at most four.",
+      "marked_core": "first tip",
+      "minimum_native_degree": 3,
+      "all_native_degrees_upper": 6,
+      "remote_native_degree_lower": 5,
+      "odd_vertices_outside_marked_tip_upper": 12,
+      "low_neighbour_supplied": true
+    },
+    "balanced_case": {
+      "condition": "Neither hub nor extra is low; independent shore degree constraints force port degrees (6,4,5,4).",
+      "filled_degrees": "five or six everywhere",
+      "actual_simple_graph_rotation": true,
+      "native_dart_equivalence": true,
+      "no_low_neighbour_claim": true
+    }
+  },
+  "conditional_colouring_consumer": {
+    "explicit_hypotheses": [
+      "NativeTwoSeamContinuation.Smaller for the low-boundary alternative",
+      "NativeSourceReturnFrontier.SourceSmaller for the balanced five/six alternative"
+    ],
+    "complete_cap_colouring": true,
+    "complete_original_shore_colouring": true,
+    "original_tip_colours_differ": true,
+    "recursive_hypotheses_discharged": false
+  },
+  "not_proved": [
+    "Tip-diagonal continuation on every long shore with hub degree eight.",
+    "Universal actual disk Kempe closure and whole-source joint gluing.",
+    "Exhaustive distinct-extra and other mixed-frontier supply.",
+    "Discharge of both recursive hypotheses and independent original at-most-72-vertex bases.",
+    "Universal five/six, higher-degree or arbitrary planar coverage."
+  ],
+  "audit": {
+    "independent_geometric_roots": 16,
+    "explicit_conditional_colouring_roots": 3,
+    "reachable_declarations": 12216,
+    "standard_axioms_only": true,
+    "excluded_from_all_roots": [
+      "Completed Four Colour theorem",
+      "Original configuration certificates",
+      "Classical discharging"
+    ],
+    "both_recursive_hypotheses_excluded_from_independent_roots": true,
+    "pure_source_return_excludes_nativeSmaller": true,
+    "required_actual_simplicity_degree_sphere_dart_and_witness_dependencies_checked": true
+  },
+  "validation": {
+    "fresh_unique_modules": 6,
+    "fresh_frontend_seconds": 90.17,
+    "fresh_warnings": 0,
+    "native_code_generation": false,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "source_and_object_hashes_verified_after_lane_gate": true,
+    "module_receipts": [
+      {
+        "module": "MettapediaFourColor.TriangularFlipSimplicity",
+        "source_sha256": "97029f7ccc54eaa40e2db13dbdc08eedc3c0b79a6fc76678b08e1e4a6e37a9b9",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.504,
+        "olean_bytes": 100016,
+        "olean_sha256": "bfa058c66d34b956c7c89fb669ee1c922e868e2a712bb306d74d72e855c7e924"
+      },
+      {
+        "module": "MettapediaFourColor.QuadrilateralFillingSimplicity",
+        "source_sha256": "eeba9bd6c368cb54bedf083226da04e11ad9a7033b2220d111542535961216e7",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.27,
+        "olean_bytes": 450288,
+        "olean_sha256": "e703beef9e6af6d73276b3c6b30d405e2800b60a17f39cdbb618cefd37cd4eb8"
+      },
+      {
+        "module": "MettapediaFourColor.QuadrilateralSourceReturn",
+        "source_sha256": "e3783029056bd2d27ec845dbefd7d6d8104c9eaa9d260de1357a8d099299220b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.759,
+        "olean_bytes": 1087680,
+        "olean_sha256": "d07c05c2f7b8e77b92d6128cfdb35931f01e5ecb4df60c8ecf773b15583ca639"
+      },
+      {
+        "module": "MettapediaFourColor.QuadrilateralTipCapFrame",
+        "source_sha256": "a30c7eac93c85a12fc6922d5cf33018b44ba54b8eff0bdedeca90367692a1b8e",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.051,
+        "olean_bytes": 1229848,
+        "olean_sha256": "d8a3f4c12f4f9e23dac6ffdea57f960021145976eca0ebb7dacd2d1875b0a9ba"
+      },
+      {
+        "module": "MettapediaFourColor.TwoTipTipCapContinuation",
+        "source_sha256": "52d0396a0fe4cb16a67ba37eaf16a95f60ecaed8a2eeed6c8748b2bfb4ab4a17",
+        "exit_code": 0,
+        "frontend_wall_seconds": 58.077,
+        "olean_bytes": 1520168,
+        "olean_sha256": "5d78976be9457debe09fc9a26ce7032783e761421cfc974cb405716cbca42c5d"
+      },
+      {
+        "module": "MettapediaFourColor.TwoTipTipCapAudit",
+        "source_sha256": "8da284be172beffbec0fbdea194da4bb7b70f5cc1de0c488f4f64c54f9e2e18a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 11.509,
+        "olean_bytes": 3200,
+        "olean_sha256": "68694118005c7c67010b8af10a62a7c80699c2a4caf681f3aee01a004268d9e3"
+      }
+    ],
+    "lane_gate": {
+      "jobs": 11747,
+      "cached_jobs_included": true,
+      "exit_code": 0,
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ]
+    }
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals_credited": 0
+  }
+}
