@@ -128498,3 +128498,220 @@ unforced bank by dropping that residual.
 python3 lean/navier-stokes/labs/gaussian_concentration_price.py
 python3 -O lean/navier-stokes/labs/gaussian_concentration_price.py
 ```
+
+## An elliptic material square cancels strain work and retains a joint defect
+
+`elliptic_material_square.py` checks a nonlocal correction to the
+[transported material metric](#a-transported-frame-metric-and-its-fluid-derived-hjb-equation).
+The velocity and the inherited second moment remain coupled throughout.
+A cross term cancels strain production exactly, but can make the bare
+stock negative. Completing it to a square restores nonnegativity and
+enstrophy coercivity. An explicit original energy bank pays its
+isotropic-seed term. The remaining nonlinear history price is **open**;
+its source has both signs on actual unforced solution starts.
+
+The continuum identities and local existence arguments are analytic.
+The program checks 71 finite algebraic controls with rational Fourier
+coefficients, including the full pressure and every convolution output.
+It is neither a Fourier time integration nor a new Lean certificate.
+
+### The actual material tensor and a coercive entropy
+
+Use one smooth unforced NS prefix on `R3` or a fixed cubic `T3`, viscosity
+`nu>0` and prescribed horizon `H>0`. On the torus work in the conserved
+original mean frame. Set
+
+```text
+L=partial_t+u.grad-nu Delta, G=grad u, S=sym G, omega=curl u,
+Lu=-grad p, Lomega=Gomega,
+LC=GC+CG^T, C0=omega0 omega0^T+delta I,
+delta>0, delta>=||omega0||infinity^2,
+T=C/delta, B=T-I, q=omega^T C^-1 omega.
+```
+
+`C` is an uncentered transported second moment. It is not a Gaussian
+closure or an independently prescribed stress force. Matrix comparison
+gives `C>0` and `C>=2omega omega^T`: the latter difference has initial
+value `delta I-omega0 omega0^T>=0` and source
+`4nu sum_j partial_jomega partial_jomega^T>=0`. Thus `0<=q<=1/2`.
+
+For `ell=3/16`, define
+
+```text
+psi(q)=(1+q)^(3/4)-1,
+Phi=psi(q)+2ell q+ell[tr T-log det T-3], J=int Phi,
+D_Phi=int sum_j D^2Phi[(partial_jomega,partial_jC)]^2,
+Z=||omega||2^2=||grad u||2^2.
+```
+
+The joint Hessian is favorable. For a variation `(v,A)`, put
+`r=C^-1omega`, `eta=v-Ar`, `d=eta^TC^-1eta` and
+`e=tr(C^-1A C^-1A)`. Then
+`|dq|^2<=4d+e/2`, `psi''>=-ell`, and
+`D^2Phi>=2psi'(q)d+(ell/2)e>=0`. Keeping the mixed tensor/vector
+derivatives gives the exact physical law and comparisons
+
+```text
+J'+nu D_Phi=2ell int S:T,
+J>=ell Z/delta>=0, J0<=(21/(16delta))Z0.             (ES1)
+```
+
+For coercivity, apply `x-log x-1>=x/2-log2` to the largest eigenvalue
+of `T` and use `q<=1/2`. At the original seed,
+`q0=y/(1+y)` and `tr T0-log det T0-3=y-log(1+y)` with
+`y=|omega0|^2/delta<=1`, giving the initial comparison in (ES1).
+
+The Gaussian conformation entropy has classical provenance in
+[Hu–Lelièvre, equations (1), (8) and (26)](https://arxiv.org/pdf/math/0703198).
+Their Oldroyd-B momentum equation contains actual stress feedback that
+pays material work. Ordinary NS has no such additional stress force.
+Their coupled-fluid estimate is not an NS payment theorem.
+
+### Elliptic cancellation and the completed square
+
+Let `P` be the full Leray projection and define
+
+```text
+D=(-Delta)^-1 P div_row, a=D B,
+R_B=D(GB+BG^T)+[u.grad,D]B,
+[u.grad,D]B=u.grad(DB)-D(u.grad B).
+```
+
+The inverse is homogeneous on `R3` and removes the zero mode on `T3`.
+Constant tensor components still participate in every product. Since
+`D(G+G^T)=-u`, the complete actual equations give
+
+```text
+La=-u+R_B,
+<grad u,grad a>=-int S:T,
+(<u,a>)'=2nu int S:T+<u,-u+R_B>.                    (ES2)
+```
+
+Both heat derivatives are needed for the factor two. Pressure pairs to
+zero with the solenoidal primitive, and physical transport cancels in
+the spatial integral. This does not set pressure to zero or discard
+its contribution to the actual evolving velocity.
+
+The bare correction `J-(ell/nu)<u,a>` need not be nonnegative. Instead set
+
+```text
+z=a-ell H u,
+K=J+||z||2^2/(2nu H)>=J,
+D_tot=nu D_Phi+||grad a||2^2/H+ell^2 H Z>=0.
+```
+
+Differentiating the whole square, with all its diffusion, cancels the
+strain production in (ES1) exactly:
+
+```text
+K'+D_tot=<z,-u+R_B>/(nu H).                         (ES3)
+```
+
+Every initial term is finite from the original datum. In particular
+`a0=D(omega0 omega0^T/delta)` lies in `L2` by the order-one potential
+estimate from `omega0 in L^(12/5)`, available from the admitted smooth
+Sobolev data. On `R3`, use `C-delta I` in the integrability argument;
+no infinite isotropic-volume constant enters `J` or `a`.
+
+### One original bank and the remaining signed price
+
+Write `E(t)=||u(t)||2^2<=E0=||u0||2^2`. The term `-u` in (ES2)
+comes from the isotropic seed, rather than an external force. On
+`0<=t<=H` the nonnegative stock
+
+```text
+Rhat=e^(-t/H)K+[E0 H/(2nu)](e^(-t/H)-e^-1)
+```
+
+obeys the exact identity
+
+```text
+Rhat'+e^(-t/H)D_tot=e^(-t/H)W,
+W=<z,R_B>/(nu H)-J/H
+       -||z+H u||2^2/(2nu H^2)+(E(t)-E0)/(2nu).      (ES4)
+```
+
+The last three terms in `W` are nonpositive. They retain all their
+credits over the same original history; no bank is reset at a burst.
+Define the complete compensated price
+
+```text
+I_ES(S)=int_0^S e^(-t/H)[W-D_tot/2]dt.
+Rhat(S)+(1/2)int_0^S e^(-t/H)D_tot dt=Rhat(0)+I_ES(S).
+```
+
+A finite original-data upper allowance `K_ES` for `I_ES(S)` over
+**every** same-datum smooth prefix would imply
+
+```text
+Z(t)<=e delta[Rhat(0)+K_ES]/ell,                    (ES5)
+```
+
+which would supply the order-one control required by
+`hasNSEvolution_of_orderOne_bound` in
+[WholeSpaceEnstrophyContinuation](../MettapediaNS/WholeSpaceEnstrophyContinuation.lean)
+and `exists_tameSolutionOn_of_orderOne_at` in
+[FourierTameContinuation](../../mettapedia/Mettapedia/FluidDynamics/NavierStokes/StochasticLagrangian/FourierTameContinuation.lean),
+through the physical gradient and Fourier energy identifications. Such an
+allowance has not been proved or newly integrated into Lean. An uncontrolled
+supremum over future solutions would not supply it.
+
+The scaling remains honest: under full `R3` NS dilation, use
+`delta_lambda=lambda^4delta` and `H_lambda=H/lambda^2`. Then
+`a_lambda=lambda^-1a`, `K_lambda=lambda^-3K` and
+`Rhat_lambda=lambda^-3Rhat`; multiplying by `delta_lambda` recovers
+enstrophy scaling. The cancellation has supplied no critical power or
+half-derivative gain. A bound on (ES4) must provide that missing control
+or a genuinely paid signed-history mechanism.
+
+### Exact actual-data controls and their limits
+
+On the normalized period `2pi` torus, use
+
+```text
+U=(sin y,sin z,sin x), N(U)=-P[(U.grad)U], V=U+N(U)/2,
+E(V)=27/16, Z(V)=15/8, ||curl V||infinity<=6,
+a_*=D[(curl V)(curl V)^T/36], <V,a_*>=-1/64.
+```
+
+For every `nu>0`, the original datum `u0=-32nu V` with
+`delta=36(32nu)^2` gives
+`J0<=35/512` but
+`J0-(ell/nu)<u0,a0><=-13/512`. This refutes the bare nonnegative
+cross-stock claim. The completed square (ES3) repairs that defect.
+
+For `u0=V` and its actual seed, the complete residual has
+
+```text
+<a_*,R_B>=341477/746496000,
+<V,R_B>=-1957/69120.
+```
+
+At `H=1/100`, `<z,R_B>` is `60977/119439360>0` for `u0=V`
+and `-1207391/2985984000<0` for `u0=-V`. Both original fluids have
+the same energy, material seed and elliptic primitive. Their canonical
+pressure has 32 modes; the nonzero commutator and tensor means are
+retained. Smooth local NS existence and the material equation give
+actual positive-time intervals retaining these strict source signs.
+
+These are source-sign controls, **not** claims that `I_ES` or the full
+stock increases after its complete diffusion and negative credits.
+They refute automatic favorable-sign closure, not a finite history
+allowance. No large-vorticity trajectory or singularity is constructed.
+
+For a physical solenoidal force `f`, the momentum part adds
+`-(ell/nu)<z,f>` and the entropy part adds
+`int D_omega Phi.curl f`. The force can also destroy `q<=1/2` and the
+nonpositive energy credit `E(t)-E0`.
+The corresponding residuals remain for an averaged operator; dropping
+them would falsely transfer (ES3) to a different equation.
+
+The bounded algebraic test therefore leaves a specific question:
+can the actual joint `R_B` history be paid in (ES4), with its full
+negative credits, from original data? Positivity, square completion
+and exact cancellation do not answer it.
+
+```sh
+python3 lean/navier-stokes/labs/elliptic_material_square.py
+python3 -O lean/navier-stokes/labs/elliptic_material_square.py
+```

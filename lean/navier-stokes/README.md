@@ -59,6 +59,15 @@ retains the exact conditional hypotheses and uses only local `H1`
 velocity convergence. It validates neither a singular profile nor the
 still-open original-data upper payment.
 
+The [elliptic material square](labs/README.md#an-elliptic-material-square-cancels-strain-work-and-retains-a-joint-defect)
+uses the actual velocity and an inherited material second moment to cancel
+strain work through a nonlocal cross term. Completing the square preserves
+nonnegativity and enstrophy coercivity; an original energy bank pays its
+isotropic-seed term. Its remaining joint source has both signs on actual
+unforced solution starts; its complete history has no proved upper payment.
+The identities are analytic, with exact finite controls, rather than new
+Lean certificates.
+
 The [low-slot payment](labs/README.md#one-original-allowance-pays-every-low-slot-in-generated-critical-work)
 also pays every mixed coarse-curl contribution and the critical weight
 correction, uniformly over actual unforced prefixes. The remaining
