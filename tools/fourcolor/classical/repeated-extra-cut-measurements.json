@@ -1,0 +1,79 @@
+{
+  "status": "Lean_proved_repeated_extra_four_cycle_cut_and_whole_graph_shores",
+  "domain": "Recognized spherical ten-valent wheels with two six-valent tips, eight five-valent rim vertices, chordless rim, and a shared actual extra neighbour.",
+  "proved": [
+    "The hub, first tip, common extra vertex and second tip form a literal simple four-cycle.",
+    "The hub has no edge to the extra vertex; separated tips are nonadjacent, making the cycle induced.",
+    "Spherical face potentials supply an exact four-edge dual cut with both face sides nonempty.",
+    "Actual vertex shores cover the whole graph, intersect in exactly the four cycle vertices, and have no cross edge between their exclusive interiors.",
+    "The saved physical pinched sphere consumes this general supplier with literal cycle vertices 0,14,11,19."
+  ],
+  "not_proved": [
+    "Every mixed source frontier has a repeated extra neighbour or another admitted reduction.",
+    "Proper vertex shores, connected interiors and generic spherical cap extraction.",
+    "Native degree/parity admission for every diagonal cap, including unbalanced shores.",
+    "Discharge of either recursive colouring hypothesis or independent original small bases.",
+    "Universal five/six colouring or arbitrary planar coverage."
+  ],
+  "audit": {
+    "roots": 9,
+    "reachable_declarations": 19281,
+    "standard_axioms_only": true,
+    "excluded": [
+      "Completed Four Colour theorem",
+      "Original configuration certificates",
+      "Classical discharging",
+      "Both recursive colouring hypotheses"
+    ],
+    "actual_spherical_cut_and_full_shore_dependency_required": true
+  },
+  "validation": {
+    "fresh_unique_modules": 3,
+    "fresh_frontend_seconds": 17.256,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified_after_lane_gate": true,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "native_code_generation": false,
+    "lane_gate": {
+      "jobs": 11747,
+      "cached_jobs_included": true,
+      "exit_code": 0,
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ]
+    },
+    "module_receipts": [
+      {
+        "module": "MettapediaFourColor.TwoTipRepeatedExtraCut",
+        "source_sha256": "ab2211374dc509c7ee6ff4de248db3277537a03dc654282357d4cf90881d8846",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.313,
+        "olean_bytes": 322592,
+        "olean_sha256": "aeb2dbd4f28494b5c588bb3aee706264cb99fcbd05c7eeb15c0825512d0503eb"
+      },
+      {
+        "module": "MettapediaFourColor.TwoTipPinchedCut",
+        "source_sha256": "b8c6e4b31f9ba026e34a0e7ed73e7ef17fae8e7caed53444e3803e982c877a6d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.704,
+        "olean_bytes": 65408,
+        "olean_sha256": "5eae488073c15ac15dace3d8c5e9ab66a1406eae0d5c13154e3fff964b381456"
+      },
+      {
+        "module": "MettapediaFourColor.RepeatedExtraCutAudit",
+        "source_sha256": "c1997de865a771bf11750a73c3df6e59996fae9f2f83ee5705c8edfb6fa15f34",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.239,
+        "olean_bytes": 3184,
+        "olean_sha256": "df53e7ad70c8c29cc6889f204efab32bb137ad693dd469281284cfebe785047f"
+      }
+    ]
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals_credited": 0
+  }
+}
