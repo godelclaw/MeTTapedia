@@ -1,0 +1,124 @@
+{
+  "status": "Lean_proved_single_six_rim_chordless_geometry_and_actual_five_ear_consumer",
+  "disk_law": {
+    "theorem": "FourColor.SingleDefectDiskChords.boundary_adj_at",
+    "domain": "An actual finite simple triangular disk with injectively indexed complete outer facial boundary.",
+    "ordinary_boundary_degrees": "At least three and at most four.",
+    "one_exception": "Arbitrary boundary position, of degree at least three and at most five.",
+    "conclusion": "Every edge between boundary vertices is a consecutive boundary edge.",
+    "proof": "Interval chord descent excludes ordinary-to-ordinary chords. The first and last interior darts at the exceptional star cannot hit the boundary. A proposed chord at its unique middle position forces a forbidden first or last boundary incidence.",
+    "interior_degree_restriction": false
+  },
+  "spherical_law": {
+    "theorem": "FourColor.SingleSixRimGeometry.supplied_at",
+    "domain": "Every finite simple connected spherical triangulation of minimum degree five, with a hub of arbitrary degree at least five.",
+    "rim": "All rim neighbours except one are five-valent; the remaining neighbour has degree at most six.",
+    "conclusion": "The entire induced hub link is exactly the cyclic rim graph.",
+    "actual_punctured_disk_supplied": true,
+    "colourability_minimality_or_reconstruction_assumed": false
+  },
+  "actual_consumer": {
+    "theorem": "FourColor.NativeFiveEarChordlessLink.supplied",
+    "input": "Actual simple saturated native parent with five isolated ears and its shared joint ear-deletion form.",
+    "output": "Original spherical rotation, actual eleven-valent core, ten consecutive five-valent neighbours, and exact complete chordless link, including the possible six-valent exception.",
+    "smaller_hypothesis_used": false,
+    "source_smaller_hypothesis_used": false,
+    "favourable_colouring_or_independent_marginal_choices_assumed": false
+  },
+  "physical_control": {
+    "status": "Program_checked_only",
+    "source": "The preserved FourColor.FlexibleWheelControl source; no new input map or colouring search.",
+    "source_vertices": 40,
+    "source_darts": 228,
+    "all_hats_independent": true,
+    "cluster_and_complement_connected": true,
+    "normalized_darts": 132,
+    "normalized_outside_odd": 9,
+    "normalized_tip_degree": 2,
+    "native_upper_six_and_remote_minimum_five": true,
+    "universal_port_supply_and_admission_established_by_control": false
+  },
+  "remaining": {
+    "one_six_tip_complete_outer_port_supply": "open",
+    "one_six_tip_independent_hats_and_connected_complement": "open",
+    "one_six_tip_universal_even_tip_degree_and_twelve_odd_admission": "open",
+    "other_saturated_native_branches": "open",
+    "full_Smaller_and_SourceSmaller_discharged": false,
+    "independent_original_at_most_72_vertex_bases": "open",
+    "universal_five_six_colourability": "open",
+    "arbitrary_planar_compositional_coverage": "open",
+    "additional_original_certificate_removals": 0
+  },
+  "audit": {
+    "roots": 11,
+    "reachable_declarations": 9693,
+    "standard_axioms_only": true,
+    "excludes_completed_four_colour_theorem_original_certificates_discharging_minimality_recursive_colourings_and_fan_repairs": true,
+    "requires_actual_punctured_disk_and_native_joint_source_consumer": true
+  },
+  "validation": {
+    "fresh_modules": 5,
+    "fresh_frontend_seconds": 23.351,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.DiskBoundaryChordInterval",
+        "source_sha256": "a7dc62b7b654956f3e5bbd8a51b35ff84d78d6ba86dcd90823c6c4599c1b114b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.978,
+        "olean_bytes": 625560,
+        "olean_sha256": "7e3d2c647931a831a87a622d205e82886a311580b72b1a56c8df4631e77309f5"
+      },
+      {
+        "module": "MettapediaFourColor.SingleDefectDiskChords",
+        "source_sha256": "83b21a33b9c1a0be489da2dd39d3f9b087ee9701b6de8202c99d232bd8b4bad7",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.142,
+        "olean_bytes": 495344,
+        "olean_sha256": "ab71b76acf1412da3e3d21c6649114a3b9b7876c327424ccf081ea32c116ebb9"
+      },
+      {
+        "module": "MettapediaFourColor.SingleSixRimGeometry",
+        "source_sha256": "ab27474c7b0c7845346b700840d167c2f18c1c0d9756f60475575a6473529f02",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.813,
+        "olean_bytes": 182544,
+        "olean_sha256": "237b2ad363c5581524c534411e389c55ea648c3cd026ae3df0ede506c1e5ebab"
+      },
+      {
+        "module": "MettapediaFourColor.NativeFiveEarChordlessLink",
+        "source_sha256": "9920e90fb40348faa664a3fe04ca7b1bc820310bb1fc79fb1d573862a018dd42",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.082,
+        "olean_bytes": 378200,
+        "olean_sha256": "4eb4170c43f757e66c92d0ce6f686bdd7f1ec1a67b3c852466f5857814631b3f"
+      },
+      {
+        "module": "MettapediaFourColor.SingleSixRimAudit",
+        "source_sha256": "3b557f1d19249444e71903b9b188d76a9ffeec1e8212b88acdf121b4b05961e2",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.336,
+        "olean_bytes": 3208,
+        "olean_sha256": "0fb35c04485960527b99a3f00d32c0cb14649d22d5b43e0e3bf02431004ff9fa"
+      }
+    ],
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "native_code_generation": false,
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "jobs": 11747,
+      "exit_code": 0,
+      "cached_jobs_included": true,
+      "fresh_leaf_checks_reported_separately": true
+    }
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32
+  }
+}
