@@ -290,6 +290,45 @@ viscosity and shape factors retained. This is an energy-level loss, not
 a power improvement or a new regularity criterion. These are prepared
 bursts from changing data; they do not refute a full-datum allowance.
 
+\paragraph{Two tests of a proposed closing argument.}
+Original-data dependence does not itself establish a reserve's evolution
+law. With $Z=\|\operatorname{curl}u\|_2^2$,
+$M_0=\|\nabla u_0\|_{{\rm op},\infty}$ and any fixed finite $\gamma\ge1$,
+the candidate
+\[
+ J(t)=Z(t)\exp\!\left(\frac{\gamma M_0 E(t)}{\nu Z(0)}\right)
+\]
+is finite, controls $Z$, and initially decreases for every nonzero smooth
+compact datum. Nevertheless, a concentrated stretching core plus a
+rapidly damped oscillatory component gives actual unforced histories on
+both domains where it later increases. Uniform local enstrophy control
+and the exact difference-energy identity justify that comparison with
+the original coefficient held fixed. This rejects monotonicity of this
+reserve family, not a larger finite original-data allowance.
+
+A separate filter concerns cancellation norms. Write $\mathcal H^1$ for
+real Hardy space, distinct from Sobolev $H^1$.
+\href{https://arxiv.org/pdf/1402.0290v3}{Tao's Definition~3.1 and
+Theorems~3.2--3.3} supply local cascade operators, including an
+energy-conserving averaged operator with finite-time breakdown.
+On $\mathbb R^3$, for these annular local cascades $C$ with sufficiently
+small scale parameter, the wavelet formula and weighted Fourier
+Cauchy--Schwarz give
+\[
+ \|\operatorname{curl}C(u,v)\|_{\mathcal H^1}
+       \le K_C\|\nabla u\|_2\|\nabla v\|_2.
+\]
+Consequently the model's entire curl source has time integral at most
+$K_C E(0)/(2\nu)$, and heat contraction gives
+$\|\omega(t)\|_{\mathcal H^1}\le
+\|\omega(0)\|_{\mathcal H^1}+K_C E(0)/(2\nu)$ on every smooth prefix.
+These bounds coexist with that model's breakdown. This is an analytic
+deduction from a published modified equation, not an ordinary-NS
+counterexample or a new Lean theorem. The derivation and finite controls
+accompany \texttt{hardy\_cascade\_filter.py}. The missing gain must retain
+the exact NS transport/source identity and its nonlinear observer;
+an energy-paid Hardy norm alone does not supply it.
+
 \paragraph{The announced collapsing construction.}
 Alp\"oge and Buckmaster's manuscript of November~20,~2026 announces
 unforced blow-up on both domains from a backward discretely self-similar

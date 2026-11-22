@@ -128001,3 +128001,161 @@ signed-history correction remains possible; none is supplied by this test.
 python3 lean/navier-stokes/labs/original_discount_dilution.py
 python3 -O lean/navier-stokes/labs/original_discount_dilution.py
 ```
+
+## An energy-controlled Hardy curl source does not exclude averaged blow-up
+
+`hardy_cascade_filter.py` checks finite controls for the following analytic
+deduction from [Tao's local cascade operators, Definition 3.1 and Theorems
+3.2--3.3](https://arxiv.org/pdf/1402.0290v3). Those published theorems supply
+an energy-conserving averaged operator with finite-time breakdown. They
+are external inputs here. The Hardy estimate below is derived explicitly;
+the script does not certify the harmonic analysis or PDE arguments, and
+no new Lean result or ordinary-NS singularity is claimed.
+
+The earlier [Hardy renewal audit](#what-the-averaged-equation-test-actually-says)
+already notes that CLMS for the geometric product `(curl u.grad)u` is
+kinematic and identifies the averaged-equation residual. The result here
+is stronger in a precise different respect: **one published blow-up model
+has an energy-paid real-Hardy bound on its entire curl nonlinearity**.
+
+### The full local-cascade estimate
+
+Work on `R3`. Use the componentwise real-Hardy norm
+
+```text
+N_H(f)=sum_i[||f_i||1+sum_j ||R_j f_i||1],
+```
+
+with the usual Riesz transforms. This is real Hardy `H1`, not Sobolev
+`H1`. Fix `0<epsilon<1/4`, `lambda=1+epsilon`, `alpha=1-2epsilon`,
+`beta=1+2epsilon`, and `r_n=lambda^n`. Take fixed solenoidal Schwartz
+fields `psi_i` with Fourier support in `alpha<=|xi|<=beta` and put
+`psi_(i,n)(x)=r_n^(3/2)psi_i(r_n x)`. Leray projection, if needed,
+preserves these properties. One basic local cascade is
+
+```text
+C(u,v)=sum_(n in Z) r_n^(5/2)
+          <u,psi_(1,n)><v,psi_(2,n)> psi_(3,n).
+```
+
+The class consists of finite linear combinations of such operators.
+Its Fourier annuli have overlap at most
+`N*=2+ceil(log(beta/alpha)/log(lambda))`. Fourier Cauchy--Schwarz and
+`r_n^2<=alpha^(-2)|xi|^2` on each annulus give
+
+```text
+sum_n r_n^2 |<u,psi_(i,n)>|^2 <=B_i ||grad u||2^2,
+B_i=N* alpha^(-2)||psi_i||2^2.
+```
+
+All integer scales are retained. Orthogonality or disjoint annuli are
+not assumed. Let `A3=N_H(curl psi_3)<infinity`; Fourier support away
+from zero makes its Riesz transforms Schwartz too. Exact scaling gives
+
+```text
+N_H(curl psi_(3,n))=r_n^(-1/2)A3.
+```
+
+The triangle inequality and weighted Cauchy--Schwarz therefore yield
+
+```text
+N_H(curl C(u,v))
+ <=A3 sum_n r_n^2 |<u,psi_(1,n)><v,psi_(2,n)>|
+ <=A3 sqrt(B_1 B_2) ||grad u||2 ||grad v||2.
+```
+
+The curl series converges in real Hardy space by the same tail estimate.
+For smooth `H10` inputs its distributional limit is the curl of the
+operator defined above. Summing the fixed constants of a finite linear
+combination proves
+
+```text
+||curl C(u,v)||_(real H1)<=K_C ||grad u||2 ||grad v||2,
+```
+
+where `K_C` depends on that fixed operator, not the input or time.
+The scale cancellation is exactly `5/2-1/2=2`; there is no additional
+half-derivative gain.
+
+Tao's Theorems 3.2--3.3 provide a fixed operator in this class which is
+an averaged Euler operator, satisfies `<C(u,u),u>=0`, and admits smooth
+data with no global viscous mild solution. For every smooth prefix of
+an energy-conserving local cascade at viscosity `nu>0`, the estimate gives
+
+```text
+integral_0^S ||curl C(u,u)||_(real H1) dt
+ <=K_C integral_0^S ||grad u||2^2 dt
+ <=K_C ||u0||2^2/(2nu).
+```
+
+The published blow-up operator satisfies this finite original-data
+allowance on all its smooth prefixes. The claim is about that modified,
+unforced equation on `R3`; no periodic blow-up theorem is imported, and
+its nonlinearity is not the ordinary NS nonlinearity.
+
+Heat convolution contracts this Hardy norm because it contracts each
+`L1` term and commutes with the Riesz transforms. The model's vorticity
+Duhamel formula consequently gives the additional uniform bound
+
+```text
+N_H(omega(t))<=N_H(omega0)+K_C ||u0||2^2/(2nu).
+```
+
+The initial curl is mean-zero Schwartz, so its Hardy norm is finite.
+Thus even uniformly bounded real-Hardy vorticity is compatible with
+this model's breakdown. It is not bounded Sobolev `H1` vorticity.
+Under `omega_r(x)=r^(-2)omega(x/r)` the Hardy norm scales by `r`, just
+as `L1` does; the critical `L^(3/2)` norm has a different scaling.
+
+### A compact control separates transport from stretching
+
+The pointwise estimate for the entire curl source is not a generic
+ordinary-NS estimate. Choose compact bumps so that
+`U=curl(0,0,x2 chi0)` equals `e1` on a neighborhood of `supp psi`, and
+`psi=1` on an inner cube of side `ell`. Set
+
+```text
+v_N=curl(0,0,psi cos(Nx1)/N^2), u_N=U+v_N.
+```
+
+These are compact smooth solenoidal initial data. The carrier gradient
+is uniformly bounded, as in the preceding discount calculation, so
+`||grad u_N||2^2` is bounded independently of `N`. On the inner cube,
+
+```text
+u_N=(1,sin(Nx1)/N,0), omega_N=(0,0,cos(Nx1)),
+(omega_N.grad)u_N=0,
+(u_N.grad)omega_N=(0,0,-N sin(Nx1)),
+curl B(u_N,u_N)=(0,0,N sin(Nx1)), B=-Pi((u.grad)u).
+```
+
+The full Leray pressure is retained: `curl Pi=curl`. For `N>=2/ell`,
+integration of `sin^2<=|sin|` gives
+`||curl B(u_N,u_N)||1>=N ell^3/4`. Thus no universal **pointwise**
+bound `||curl B(u,u)||_(real H1)<=K||grad u||2^2` holds for ordinary NS.
+This is an actual initial-data/NS-jet control, not a developed singular
+history or a refutation of every time-integrated source bound. Its
+large local term is transport; the usual CLMS stretching estimate is
+unaffected.
+
+### What a further argument must retain
+
+The bare Hardy/energy budget does not distinguish NS from every
+energy-conserving blow-up model. This does not say that all averaged
+operators satisfy the local-cascade estimate, or that compensated
+compactness cannot help when combined with additional physical structure.
+
+Ordinary NS has the exact transport/stretching identity. Replacing its
+operator `B` by `C` leaves the physical-u vorticity residual
+`R_C=curl[C(u,u)-B(u,u)]`. A source-free stochastic Cauchy representation
+cannot be applied to the modified equation after dropping that residual.
+The needed gain must retain this identity and the same evolving direction,
+parents and observer, rather than only the norm of a source. Hardy duality
+still requires control of the nonlinear test in BMO. The critical test
+growing as `sqrt(|omega|)` scales by one inverse length; the integrated
+Hardy source scales by one length. The critical factor remains unpaid.
+
+```sh
+python3 lean/navier-stokes/labs/hardy_cascade_filter.py
+python3 -O lean/navier-stokes/labs/hardy_cascade_filter.py
+```
