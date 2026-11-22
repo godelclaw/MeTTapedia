@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{22 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1f9524ef76912bc1d4535f4844364570071ef3c3/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1f9524ef76912bc1d4535f4844364570071ef3c3/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1f9524ef76912bc1d4535f4844364570071ef3c3/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/16a2e674d28fcfbcf1541d85f9072363c16a8d6a/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/16a2e674d28fcfbcf1541d85f9072363c16a8d6a/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/16a2e674d28fcfbcf1541d85f9072363c16a8d6a/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -14367,6 +14367,104 @@ older-field score variance of $-\log W_V$. It supplies neither the
 coupled source/reference comparison nor a signed marginal reserve,
 Poincar\'e inequality or iteration theorem.
 
+\paragraph{Locality of the conditional center.}
+\ymlean{WilsonKernelCenterLocality} compares maximizers of
+$P_{X,V}$ and $P_{X',V}$ on the same core and exterior. Let $q_i,q'_i$
+be the incoming means in the right frame of the retained reference.
+Write $A_R=\sum_{i\in R}|w'_i-w_i|^2$ and
+$B_R=\sum_{i\in R}|q'_i-q_i|^2$, using quaternion chords.
+For $s>0$, if both sets of incoming means have norm at least $3/4$
+on $D$, then $A_D\leq144 B_D$. If $s\geq1$, use the existing support
+of each outgoing mean to enlarge $R\subseteq D$ by one incident row,
+with the enlargement clipped to $D$. Denote the resulting nested sets
+by $R_0=R,R_1,\ldots$. Set $K=18\cdot452^2=3677472$ and
+$\rho=K/(1+K)$. If $|q_i-1|,|q'_i-1|\leq1/128$ throughout $D$ and
+the fixed exterior roots on rows incident to $D$ have chord at most
+$33/64$, then for every $j\geq0$
+\[
+ A_R\leq144\rho^j B_D
+    +\frac{288}{1+K}\sum_{k<j}\rho^k B_{R_k}.
+\]
+The center choices precede $R,j$. The constants precede kernel width,
+volume, fields and the size of the core. If the incoming means agree on
+the first $j$ sets, only the first term remains.
+
+The proof exchanges the two configurations on a patch. Incoming Haar
+normalizers cancel in the paired differences. For each affected outgoing
+row the four exact normalized costs form a mixed difference. The radial
+second derivative is bounded by $416$ at center norm at least $1/2$.
+The term from varying the direction of the center is bounded by $4s$
+times the center displacement. The ordered two-factor change of the
+mean contributes the remaining $32s$ to the row comparison. A single-root
+comparison gives chord at most $33/64$ for all free optimal roots under the
+stated input condition. Every exchanged mean is then in the unit ball
+and has projection at least $1/2$ on its retained quaternion.
+
+At fixed old fields the loss from keeping $w$ under input $X'$,
+$\log P_{X',V}(w')-\log P_{X',V}(w)$, is between zero and
+$6s B_D$. This estimate requires the initial incoming norm bound
+and $s>0$. For any rooted joint field, failure of $|q_i-1|\leq1/128$
+implies that either $1-\langle U_{e_i},\operatorname{mean}(X)_{e_i}\rangle$
+or $\psi(u_i)$ exceeds $1/131072$. The first deficit includes radial
+mean loss. These comparisons give a local center estimate and a
+deterministic exceptional witness. The expectation of its price under
+the actual normalized previous-field law and the variance of the full
+score remain separate analytic estimates.
+
+\paragraph{Failure of a sufficient displacement moment.}
+The quadratic loss bound gives a pointwise comparison. Its exponential
+envelope at coefficient $6s$ has unbounded expectation even at the
+original Wilson prefix, as the following analytic check shows. Fix
+parent side three, current side six and oldest side twelve, with
+$u=V=1$ and $s=4\beta_{\mathrm{start}}$. The actual normalized old-field
+law at these fixed current roots is proportional to
+$\exp[-(s/4)S(X)]K_s(1\mid X)\,dH(X)$. Write $\pi_s$ for this law.
+Take $D=\{i\}$ and vary a single current physical link $e_i$ by
+$g\in\mathrm{SU}(2)$ with $0<|g-1|<1/128$. Let $X_g$ be the reference
+lift of that field. Exactly six current plaquettes have potential
+$\psi(g)$ and the reference lift multiplies the complete action by
+four. Its averaged incoming means are the current links exactly.
+Put $q_i(X)=q_i(X,1)$, the incoming mean in the frame of the identity
+reference. Only the row at $e_i$ differs from the identity kernel
+configuration. Its norm is one, so its Haar normalizer is unchanged
+and its negative log ratio is $s\psi(g)$. The full negative log cost
+relative to identity at $X_g$ is therefore $7s\psi(g)$, while
+$|q_i(X_g)-1|^2=2\psi(g)$.
+
+Divide the density by its identity value. Every resulting action and
+kernel cost is nonnegative, so the denominator in this normalization
+is at most one. The log density divided by $s$ is equicontinuous in
+$X$ on this fixed torus: the action is continuous and the normalized
+log kernel has Lipschitz bound $2s$ in each quaternion mean. For any
+$a>7/2$, a fixed open Haar neighborhood of $X_g$ stays within the
+incoming chord condition and has relative tilted cost at most
+$-s(2a-7)\psi(g)/2$. Its Haar mass is positive and independent of
+$s$. Consequently the unconditioned moment
+\[
+ \mathbb E_{\pi_s}\!\left[
+   \mathbf 1_{\{|q_i(X)-1|\leq1/128\}}
+   e^{a s |q_i(X)-1|^2}
+ \right]
+\]
+grows at least exponentially in $s$.
+
+The reference field gives a more selective comparison on a core with
+the exterior roots fixed at identity. For any retained field $V$, the outgoing
+cost is minimized at $u=1$, where the means of the reference lift are the
+retained unit quaternions. For every current field $w$ fixed to the identity
+outside $D$, the exact incoming kernel log ratio is a sum of linear
+pairings over $D$. Hence
+\[
+ \log\frac{P_{X,V}(w)}{P_{X,V}(1)}
+ \leq s\sum_{i\in D}
+      \bigl(|q_i(X,V)|-\langle 1,q_i(X,V)\rangle\bigr).
+\]
+In the old-field posterior with $u=1$, this envelope cancels precisely the
+selected incoming angular penalties and keeps the radial penalties.
+Estimating the resulting normalized partition ratio with these same
+variables remains an analytic obligation. The physical winding source
+also requires its own minimum comparison.
+
 \paragraph{A source comparison in the actual joint law.}
 \ymlean{WilsonKernelSourceComparison} retains the full positive winding
 energy $F=E_{j,T}$ and its uniform second-response budget $H_{\rm ref}$.
@@ -17521,6 +17619,20 @@ with the constrained Wilson chart. We instead prove the bounded-domain
 heat-bath argument above, retaining the actual nonlinear measure. The
 ALZ global-potential hypotheses and the difference between its constant
 and the independently proved chart constant are recorded explicitly.
+Menz's directional covariance estimate \cite{menz-covariance},
+Assumption~2.2 and Theorem~2.3, takes a Gibbs density on a finite product
+of Euclidean spaces with Hamiltonian a bounded perturbation of a convex
+function. It requires single-site conditional Poincar\'e constants
+$\varrho_i>0$ uniform in the other coordinates, global mixed-Hessian
+bounds $\kappa_{ij}$ in operator norm, and positive definiteness of the
+matrix with diagonal $\varrho_i$ and off-diagonal $-\kappa_{ij}$.
+Corollary~3.3 requires a positive lower bound for the matrix with
+off-diagonal $-e^{\delta(i,j)}\kappa_{ij}$ for a site metric $\delta$.
+The conditional-center theorem above controls the maximizers of the
+compact Haar kernels. Applying a covariance criterion to the generated
+Wilson law would still require conditional functional inequalities and
+a weighted interaction bound under that law, including the contribution
+from fields outside the regular chart.
 Bricmont and Kupiainen's resummed expansion \cite{bricmont-kupiainen},
 Section~2, treats real, translation-invariant lattice interactions: a
 finite-range completely analytic reference plus a sufficiently small
@@ -17708,6 +17820,10 @@ Proposition~2.1. \url{https://www.math.univ-toulouse.fr/~ledoux/BrunnMinkowski.p
 for log-concave measures}, Annales de l'Institut Henri Poincar\'e,
 Probabilit\'es et Statistiques \textbf{49} (2013), 1--12, Appendix~A.
 \url{https://doi.org/10.1214/11-AIHP462}.
+\bibitem{menz-covariance} G.~Menz,
+\emph{A Brascamp--Lieb type covariance estimate},
+Electronic Journal of Probability \textbf{19} (2014), no.~77, 1--15.
+\url{https://doi.org/10.1214/EJP.v19-2997}.
 \bibitem{menz-schlichting} G.~Menz and A.~Schlichting,
 \emph{Poincar\'e and logarithmic Sobolev inequalities by decomposition of
 the energy landscape}, Annals of Probability \textbf{42} (2014), 1809--1884,

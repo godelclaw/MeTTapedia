@@ -4280,6 +4280,28 @@ including every finite Wilson prefix. The center depends on the previous
 field. Payment of nonannular incoming fields, the older-field score variance,
 the coupled reference comparison and the signed marginal reserve remain open.
 
+[WilsonKernelCenterLocality.lean](WilsonKernelCenterLocality.lean)
+compares the centers of the actual adjacent normalized kernels at two
+fixed previous fields and a common retained field and exterior. For
+incoming means of norm at least `3/4`, the total squared core displacement
+is bounded by `144` times the squared incoming-mean change. For `s>=1`,
+incoming means within `1/128` of the reference, and exterior chords
+at most `33/64` on incident rows, `twoKernel_center_locality` gives
+`A_R <= 144*rho^j*B_D + 288/(1+K)*sum_{k<j} rho^k*B_{R_k}`.
+Here `A_R` is squared center motion, `B_R` is squared input change,
+`R_k` expands along the actual outgoing mean supports inside the fixed
+core, `K=18*452^2`, and `rho=K/(1+K)<1`. The center choices precede
+patch and layer count. The exact Haar normalizations and ordered pair
+contacts enter the comparison; constants precede width and volume.
+`twoKernel_center_minimum_loss` bounds the cost of keeping the old center
+under the new input by `6*s*B_D` for `s>0` under the initial incoming norm
+condition. A failed incoming chord condition has a local witness at
+threshold `1/131072` in the previous alignment deficit, including radial
+loss, or the current root potential. The normalized joint exceptional
+price and full score variance remain to be estimated. The paper also gives an analytic
+fixed-volume counterexample to integrating the crude exponential envelope
+of the loss estimate at coefficient `6*s` under the original old-field law.
+
 [WilsonKernelSourceComparison.lean](WilsonKernelSourceComparison.lean)
 compares the complete positive winding source with the actual two-kernel
 profile. Its uniform quadratic budget gives
