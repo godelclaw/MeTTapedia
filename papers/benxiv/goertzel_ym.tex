@@ -42,11 +42,11 @@
 \title{Exact Wilson Blocking and the Yang--Mills Route\\
 Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
-\date{21 November 2026}
+\date{22 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/846ac4d895c72b7c72f43c4498cc9a6e8ea6dd22/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/846ac4d895c72b7c72f43c4498cc9a6e8ea6dd22/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/846ac4d895c72b7c72f43c4498cc9a6e8ea6dd22/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9bd14e33b8f0ef3094401a1e4af1eebed7819d79/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9bd14e33b8f0ef3094401a1e4af1eebed7819d79/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9bd14e33b8f0ef3094401a1e4af1eebed7819d79/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -14559,8 +14559,8 @@ flat holonomy is allowed. If the movement sum is at most $K\theta$,
 $\theta=p/\sqrt\beta\leq1$, and $0\leq\beta_{\rm start}\leq2\beta$ with
 $\beta>0$, multiplication by the finest Wilson coupling gives the error
 $72Kp^3/\sqrt\beta$. The sum depends on the moved links, not on the number
-of untouched plaquettes. The local normalized-kernel remainder and the
-identification with the complete reference quadratic form are separate.
+of untouched plaquettes. Identification with the complete reference
+quadratic form remains separate.
 
 For the far part, write $H_B(u)$ for the existing complete history cost in
 independent free-group coordinates. Their full history chord distance is
@@ -14585,10 +14585,51 @@ The final defect estimate must be one-sided. At the fixed source rate,
 positive quadratic overpayment need not tend to zero. At a nonzero retained Gaussian mean, centering the comparison avoids an
 additional Gaussian shift cost; every raw-source mean and minimum-shift
 term must still remain explicit. These are obligations for the
-next local kernel comparison, not reasons to omit the exceptional integral.
+matched source comparison, not reasons to omit the exceptional integral.
 The one-link diagnostic does not identify its source with the complete
 integer/winding source family. Its mean, support and transport estimates,
 the actual joint source/reference price and the signed reserve remain open.
+
+\paragraph{Local normalized-kernel remainder.}
+The same module's \texttt{Kernel} namespace now supplies this missing
+pointwise kernel estimate. For the sixteen actual ordered paths $P_i$,
+a retained link $v$, and a common reference link $b$, put
+$q_b=\tfrac1{16}\sum_iq(P_i b^{-1})$. The residual subtracts from the
+full normalized relative kernel cost both its imaginary constraint
+quadratic $\tfrac s2|\operatorname{Im}q(vb^{-1})-\operatorname{Im}q_b|^2$
+and its exact retained path-loop interaction. If both path families and
+both retained links are within chord $\theta\leq1$ of $b$, then
+\[
+ |R_s(P,v;b)-R_s(P',v';b)|
+ \leq(3s+848)\theta^3
+ \left(\frac1{16}\sum_i\operatorname{ch}(P_i,P'_i)
+                  +\operatorname{ch}(v,v')\right),\qquad s\geq0.
+\]
+The reference $b$ is arbitrary. Every finite-width normalizer remains:
+its radial derivative is bounded by $(s+424)(1-r)$, while the mean-radius
+variation gains another factor of $\theta$. The retained interaction is
+$\tfrac{\kappa_s}{512}\sum_{i,j}\psi(P_iP_j^{-1})$, with the native finite
+coefficient $0\leq\kappa_s\leq8$; it is not discarded or replaced by its
+asymptotic coefficient.
+
+For actual lattice fields, charts are required only at changed kernels;
+unchanged exterior paths and retained links are unrestricted. Summing
+absolute residual differences gives the same coefficient times
+$\theta^3(\tfrac{65}{8}D_{\rm fine}+D_{\rm coarse})$, where $D$ denotes
+the corresponding sum of link chords. No volume or affected-set factor
+occurs. With $s=4\beta_{\rm start}$, $1\leq\beta$,
+$0\leq\beta_{\rm start}\leq2\beta$, $\theta=p/\sqrt\beta\leq1$, and
+average path plus retained-link movement at most $K\theta$, the per-kernel
+thermal error is $872Kp^4/\beta$.
+
+The native \texttt{local\_jointCost\_defect\_difference} combines this
+with the preceding action estimate for the actual normalized joint cost.
+The extracted expression keeps the action and path-constraint quadratics
+and every retained path loop. These quaternion response quadratics are
+not yet identified with the complete logarithmic/winding Gaussian
+reference. The source-direction word remainder, uniform coefficient-tail
+budget, transformed bad integral, common-reference ratio and signed
+reserve remain open.
 
 \paragraph{Birth of discarded root patterns.}
 \ymlean{WilsonRootNoiseBirth} controls actual rooted fluctuations before

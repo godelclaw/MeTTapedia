@@ -6928,9 +6928,20 @@ fields are unrestricted. Movement `K*theta` gives the thermal action error
 `78*betaStart` times the explicit free-variable movement sum, so a supplied
 tail budget controls source-flow truncation. The distance includes all
 history variables and uses the original full history, without identifying
-generated priors with bare Wilson laws at a running coupling. No uniform
-spatial tail, local kernel remainder or actual bad-field/reference payment
-is inferred.
+generated priors with bare Wilson laws at a running coupling.
+
+Its `Kernel` namespace retains the exact finite-width path loops and
+subtracts the imaginary path-constraint quadratic from the normalized
+kernel cost. The residual varies by at most `(3*s+848)*theta^3` times
+average path plus retained-link movement. Arbitrary common reference links
+are allowed. Charts are needed only at changed kernels; the actual ordered
+path incidence gives `65/8` times fine-link movement. Movement `K*theta`
+in the stated thermal window gives `872*K*p^4/beta`. The actual normalized
+joint-cost theorem combines this with the local action remainder, keeping
+all normalizers and retained path loops. These are quaternion response
+quadratics; identifying the complete logarithmic/winding reference,
+proving uniform spatial tails and paying the actual bad-field/reference
+ratio remain open. No signed reserve or RG contraction is inferred.
 
 The [curved-background diagnostic](../../../../../tools/yang-mills/curved_current_reserve.py)
 retains noncommuting thermal profiles, selected rooted-coordinate contacts,
