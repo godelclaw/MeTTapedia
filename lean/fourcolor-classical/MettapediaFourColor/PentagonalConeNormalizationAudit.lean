@@ -1,5 +1,6 @@
 import MettapediaFourColor.PentagonalSourceConeNormalization
 import MettapediaFourColor.PentagonalAdmissionRepair
+import MettapediaFourColor.PentagonalSourceConeColouring
 import Lean.Util.CollectAxioms
 
 /-! Audit the geometrically supplied cone normalization and its source control. -/
@@ -32,7 +33,11 @@ run_cmd do
     ``FourColor.PentagonalAdmissionRepair.legal,
     ``FourColor.PentagonalAdmissionRepair.remote,
     ``FourColor.PentagonalAdmissionRepair.odd_apex,
-    ``FourColor.PentagonalAdmissionRepair.colourable]
+    ``FourColor.PentagonalAdmissionRepair.colourable,
+    ``FourColor.PentagonalSourceConeColouring.edge_check,
+    ``FourColor.PentagonalSourceConeColouring.port_check,
+    ``FourColor.PentagonalSourceConeColouring.preserves,
+    ``FourColor.PentagonalSourceConeColouring.colourable]
   let roots := geometric ++ closed ++ [``FourColor.NativeCoveredFourContinuation.colourable,
     ``FourColor.FiveCycleConeFoldContinuation.colourable,
     ``FourColor.PentagonalSourceConeNormalization.colourable]
@@ -80,13 +85,20 @@ run_cmd do
           ``FourColor.NativeSecondaryCoreFold.strict_operation] do
         unless seen.contains required do
           throwError m!"Missing closed cone-repair dependency: {required}"
+    if root == ``FourColor.PentagonalSourceConeColouring.colourable then
+      for required in [``FourColor.PentagonalAdmissionRepair.colourable,
+          ``FourColor.PentagonalSourceConeColouring.preserves,
+          ``FourColor.PentagonalSourceConeColouring.edge_check,
+          ``FourColor.PentagonalSourceConeColouring.port_check] do
+        unless seen.contains required do
+          throwError m!"Missing whole source-cone transport dependency: {required}"
     for axiomName in (← liftCoreM <| collectAxioms root) do
       unless allowed.contains axiomName do
         throwError m!"Unexpected cone normalization axiom in {root}: {axiomName}"
     logInfo m!"Audited {root}"
   logInfo m!"Supplied pentagonal normalization: {roots.length} roots, \
     {all.toList.length} declarations, standard axioms only. The geometric \
-    supplier, actual source-control admission and the independent literal \
-    cone colouring do not assume native induction. Three explicit colouring \
-    consumers retain that hypothesis. \
+    supplier, actual source-control admission and independent colourings \
+    of both literal and actual source cones do not assume native induction. \
+    Three explicit colouring consumers retain that hypothesis. \
     Universal cap supply and original five/six-source ancestry remain open."

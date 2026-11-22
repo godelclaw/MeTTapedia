@@ -161,8 +161,12 @@ The preserved literal cone also has an
 an apex-directed fold uses the
 [uniform secondary-core law](../../../lean/fourcolor-classical/MettapediaFourColor/NativeSecondaryEightColouring.lean)
 to lower nine odd noncore vertices to the closed eight-odd domain.
-No smaller-colouring premise remains in this result. It does not assume
-an identification with the generic source cone.
+No smaller-colouring premise remains in this result. The
+[source-labelled transport](../../../lean/fourcolor-classical/MettapediaFourColor/PentagonalSourceConeColouring.lean)
+now maps every actual generic source-cone edge into that literal cap and
+pulls its complete colouring back. This independently colours the saved
+actual cone without either unfinished induction interface. No rotation
+isomorphism or universal cone colouring is assumed.
 The [normalization audit](../../../lean/fourcolor-classical/MettapediaFourColor/PentagonalConeNormalizationAudit.lean)
 separates the geometric and closed roots from the three explicit
 induction-dependent colouring consumers.

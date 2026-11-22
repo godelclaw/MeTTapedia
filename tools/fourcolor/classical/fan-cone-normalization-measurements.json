@@ -30,7 +30,12 @@
     {
       "root": "FourColor.PentagonalAdmissionRepair.colourable",
       "statement": "The preserved literal sixteen-vertex admission obstruction has a complete colouring by the uniform secondary-core law.",
-      "scope": "No identification with the generic source cone is assumed or established."
+      "scope": "No rotation isomorphism with the generic source cone is assumed."
+    },
+    {
+      "root": "FourColor.PentagonalSourceConeColouring.colourable",
+      "statement": "A source-labelled graph homomorphism preserves every retained shore edge and every apex edge, and pulls the independent literal colouring back to the complete actual source-derived cone.",
+      "scope": "No unfinished induction hypothesis or rotation isomorphism is assumed. This colours the preserved actual cone; universal supply and original five/six-source ancestry remain open."
     }
   ],
   "provenance": "Joint boundary elimination reuses Gonthier through Emery at the audited reference pin. The alternative fan oracle and native normalization use the repository constructive operations.",
@@ -57,9 +62,9 @@
       ]
     },
     "cone_normalization": {
-      "roots": 29,
-      "reachable_declarations": 23263,
-      "induction_independent_roots": 26,
+      "roots": 33,
+      "reachable_declarations": 23274,
+      "induction_independent_roots": 30,
       "explicit_native_induction_consumers": 3,
       "source_induction_excluded": true
     },
@@ -79,8 +84,8 @@
       "-DmaxSynthPendingDepth=3"
     ],
     "native_code_generation": false,
-    "fresh_unique_modules": 15,
-    "fresh_frontend_seconds": 225.756,
+    "fresh_unique_modules": 16,
+    "fresh_frontend_seconds": 234.019,
     "fresh_warnings": 0,
     "modules": [
       {
@@ -197,11 +202,19 @@
       },
       {
         "module": "MettapediaFourColor.PentagonalConeNormalizationAudit",
-        "source_sha256": "fc27577bff8d1690b3462caa27c07bf70dd57888706e5790217c831ccc5cd873",
+        "source_sha256": "fc8ef68246cea7fc2d5bf3fdffad7ac40c75db79426c0645b42a82d3d4af225a",
         "exit_code": 0,
-        "frontend_wall_seconds": 13.668,
-        "olean_bytes": 3336,
-        "olean_sha256": "7b94482721498970a7677faba5ba589c3859a8a6d9d38f9ffe413527e86995b4"
+        "frontend_wall_seconds": 15.442,
+        "olean_bytes": 3464,
+        "olean_sha256": "327d098ad93bc4728a36fd3c39c1dacd515f41e13d3b293c477524b57235ba16"
+      },
+      {
+        "module": "MettapediaFourColor.PentagonalSourceConeColouring",
+        "source_sha256": "6fb010bff09defe9872e6ab54e667315ddb9a489ab894fa4b7287fc3c8ff7a2b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.489,
+        "olean_bytes": 451848,
+        "olean_sha256": "b3e26c7406f07005e22c1cf7be6a4cb6ce79e4c7a5d70b6ea1e1275d0248bd0e"
       }
     ],
     "source_and_object_hashes_verified_after_lane_gate": true,
@@ -209,7 +222,7 @@
       "jobs": 11747,
       "cached_jobs_included": true,
       "exit_code": 0,
-      "finished_utc": "2026-11-22T17:03:31Z",
+      "finished_utc": "2026-11-22T17:14:08Z",
       "targets": [
         "FourColorLane",
         "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
