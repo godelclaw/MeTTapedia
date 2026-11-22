@@ -1,0 +1,100 @@
+{
+  "status": "Lean_proved_uniform_quadrilateral_diagonal_filling_with_actual_cap_interpretations",
+  "uniform_operation": {
+    "domain": "Any finite native spherical triangular map with a four-valent apex and distinct incident neighbours. The star need not be accompanied by a colouring.",
+    "construction": "Flip one actual spoke, derive a three-valent apex, and delete that actual three-star.",
+    "spherical_geometry_proved": true,
+    "actual_darts_removed": 6,
+    "exact_graph": "On all retained vertices the graph is exactly the original off-apex graph plus the diagonal between the two adjacent rim corners of the flipped spoke.",
+    "exact_degree_accounting_proved": true,
+    "complete_witness_transport": "Every complete output colouring restricts to a proper complete colouring of the entire original shore away from the artificial apex.",
+    "restoration_of_arbitrary_four_valent_source_apex_claimed": false
+  },
+  "physical_interpretations": {
+    "input": "The actual fifteen-vertex cone over the physical pinched sphere\u2019s fourteen-vertex left shore.",
+    "cone_darts": 78,
+    "choices": 2,
+    "output_darts_each": 72,
+    "whole_graph_isomorphisms_to_both_previously_admitted_diagonal_caps_proved": true,
+    "complete_colour_transport_through_both_isomorphisms_proved": true,
+    "original_shore_witness_transport_proved": true,
+    "finite_data_are_geometry_not_colouring_tables": true
+  },
+  "not_proved": [
+    "Universal extraction of the cone cap from the residual source geometry",
+    "Generic native parity and degree admission for arbitrary such caps",
+    "Universal cut-or-quotient supply",
+    "Discharge of both native and original-source colouring induction hypotheses",
+    "Independent small original source bases",
+    "Universal five/six theorem"
+  ],
+  "audit": {
+    "roots": 15,
+    "reachable_declarations": 10353,
+    "standard_axioms_only": true,
+    "excluded": [
+      "Completed Four Colour theorem",
+      "Original configuration certificates",
+      "Classical discharging",
+      "Both recursive colouring hypotheses"
+    ],
+    "actual_flip_star_deletion_and_complete_cap_interpretation_dependencies_required": true
+  },
+  "validation": {
+    "fresh_unique_modules": 4,
+    "fresh_frontend_seconds_latest_per_module": 24.307,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified_after_lane_gate": true,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "native_code_generation": false,
+    "lane_gate": {
+      "jobs": 11747,
+      "cached_jobs_included": true,
+      "exit_code": 0,
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ]
+    },
+    "module_receipts": [
+      {
+        "module": "MettapediaFourColor.QuadrilateralHoleFilling",
+        "source_sha256": "bc9091eaa36a3bcb55342cbadbd76bcc1c13d2bf302f2aaeee80a0a2e5e3cac7",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.002,
+        "olean_bytes": 348824,
+        "olean_sha256": "61421d7b048679e4f69d9f225ac328ade846ac06d80d331d19b9493b379feeae"
+      },
+      {
+        "module": "MettapediaFourColor.TwoTipPinchedCone",
+        "source_sha256": "8d73f10e192380a5c2185b5b79e928662d56ece0b3310629b205d6279fef6381",
+        "exit_code": 0,
+        "frontend_wall_seconds": 8.001,
+        "olean_bytes": 262880,
+        "olean_sha256": "20a164c6ebdb34bb60ec838889c0bc8ec8e9993a84b53bdf057cb2a3a9d24b9e"
+      },
+      {
+        "module": "MettapediaFourColor.TwoTipPinchedFilling",
+        "source_sha256": "3c2b04a96ba0e26f94e6051d0bf7138349ed25523d52f6be74b146803ec175df",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.742,
+        "olean_bytes": 129576,
+        "olean_sha256": "2d110b4faac47c36c04a591a95b5ee07ca4dbe72984a61d00ae0e064f1ffbd0d"
+      },
+      {
+        "module": "MettapediaFourColor.QuadrilateralFillingAudit",
+        "source_sha256": "7f736b00d31c56d42f737609963a7a2c0da88217682c052c1c94abc246a066d1",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.562,
+        "olean_bytes": 3192,
+        "olean_sha256": "9a97ab7a767abb35f3d1dbc38541fdf7e1a64fbb17f59fd682fd79e0bfae4009"
+      }
+    ]
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals_credited": 0
+  }
+}
