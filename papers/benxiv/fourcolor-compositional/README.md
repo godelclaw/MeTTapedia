@@ -139,6 +139,20 @@ reconstructs the whole source without paired-cap colourings. Its
 excludes paired-cap operations and both unfinished induction interfaces.
 The required complete fan/cone colourings are explicit premises.
 
+The [source-ordered degree law](../../../lean/fourcolor-classical/MettapediaFourColor/FiveCycleFanDegree.lean)
+proves the root gains one incidence, its two neighbouring ports lose one
+each, and interior vertices retain their source degrees, in either
+orientation. Every fan of a minimum-five source has minimum degree three.
+Only the old core and fan root can exceed six when the source has the
+corresponding off-core upper bound; a noncore fan root is at most seven.
+The [actual source-fan obstruction](../../../lean/fourcolor-classical/MettapediaFourColor/PentagonalSourceFanAdmissionControl.lean)
+has two distinct degree-seven vertices, so no marker admits the raw fan.
+It is spherical, strictly smaller, and has a degree-three ear. This does
+not refute normalization or colourability, or establish original five/six
+ancestry. The [audit](../../../lean/fourcolor-classical/MettapediaFourColor/FiveCycleFanDegreeAudit.lean)
+and [receipt](../../../tools/fourcolor/classical/source-fan-degree-measurements.json)
+retain those limits.
+
 The [literal admission obstruction](../../../lean/fourcolor-classical/MettapediaFourColor/PentagonalAdmissionControl.lean)
 is now kernel-checked: all other displayed inputs hold, but a remote vertex
 has degree four. The [actual source-cone obstruction](../../../lean/fourcolor-classical/MettapediaFourColor/PentagonalSourceAdmissionControl.lean)

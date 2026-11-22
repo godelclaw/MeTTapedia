@@ -1,0 +1,121 @@
+{
+  "status": "Lean_proved_exact_source_ordered_fan_degrees_and_actual_raw_admission_obstruction",
+  "domain": "Actual induced pentagonal face-side cuts of finite simple spherical triangulations; source lower and upper degree assumptions are explicit where consumed.",
+  "results": [
+    {
+      "root": "FourColor.FiveCycleFanDegree.at_port",
+      "statement": "In either actual boundary orientation, the chosen root gains one incidence, its two adjacent source ports lose one each, and the other two keep their cone degrees."
+    },
+    {
+      "root": "FourColor.FiveCycleFanDegree.interior",
+      "statement": "Every retained interior vertex keeps its exact source degree."
+    },
+    {
+      "root": "FourColor.FiveCycleFanDegree.minimum",
+      "statement": "Every fan of a minimum-five source has native minimum degree three."
+    },
+    {
+      "root": "FourColor.FiveCycleFanDegree.upper_except",
+      "statement": "If source degrees are at most six away from its old core, every output vertex except the old core and fan root has degree at most six."
+    },
+    {
+      "root": "FourColor.FiveCycleFanDegree.root_upper",
+      "statement": "Every fan root distinct from the old core has degree at most seven under the same source upper bound."
+    },
+    {
+      "root": "FourColor.PentagonalSourceFanAdmissionControl.actual_obstruction",
+      "statement": "The actual saved source fan is spherical, strictly smaller in source darts, has minimum three, has two distinct degree-seven ports and a degree-three ear, and admits no raw marker with noncore upper six."
+    }
+  ],
+  "scope_limits": [
+    "The raw-admission obstruction does not refute normalization, colourability or the ground-up compositional programme.",
+    "Original five/six-source ancestry of the auxiliary source is unproved.",
+    "The degree bridge does not supply every remote-ear profile, odd-resource budget or low fringe needed to normalize every fan.",
+    "Both unfinished induction interfaces and independent original small-source bases remain open."
+  ],
+  "audit": {
+    "roots": 17,
+    "reachable_declarations": 12175,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excluded": [
+      "Completed Four Colour theorem",
+      "Original configuration certificates",
+      "Classical discharging",
+      "Global colouring minimality",
+      "NativeTwoSeamContinuation.Smaller",
+      "NativeSourceReturnFrontier.SourceSmaller",
+      "Closed native seven/eight-odd colouring consumers"
+    ]
+  },
+  "validation": {
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "compiler_options": [
+      "-Dpp.unicode.fun=true",
+      "-DautoImplicit=false",
+      "-DrelaxedAutoImplicit=false",
+      "-Dweak.linter.mathlibStandardSet=true",
+      "-DmaxSynthPendingDepth=3"
+    ],
+    "native_code_generation": false,
+    "fresh_unique_modules": 3,
+    "fresh_frontend_seconds": 49.415,
+    "fresh_warnings": 0,
+    "module_receipts": [
+      {
+        "module": "MettapediaFourColor.FiveCycleFanDegree",
+        "source_sha256": "ece0ebea8e9485df38c6954b5e129c3a93fb567292a7c64aaf66a610c1305de5",
+        "exit_code": 0,
+        "frontend_wall_seconds": 29.763,
+        "olean_bytes": 2548616,
+        "olean_sha256": "19cc5f47f2555d9cd129f4eec4115ed2dd7359efb5b77f08ea751faee559e5b7"
+      },
+      {
+        "module": "MettapediaFourColor.PentagonalSourceFanAdmissionControl",
+        "source_sha256": "11c15c144f2c2fe5656bcb8e2badae3398fbaf2773b458421a6682c8c5144fe4",
+        "exit_code": 0,
+        "frontend_wall_seconds": 8.71,
+        "olean_bytes": 461672,
+        "olean_sha256": "a116a41f6d03c15aeaf191f7834cf460cf9dee2419ff56adf72c50d1ab4cb4b1"
+      },
+      {
+        "module": "MettapediaFourColor.FiveCycleFanDegreeAudit",
+        "source_sha256": "16391c97591f73397160783a403e2039a37ff815a36e681cb2d33f6bf8530a3e",
+        "exit_code": 0,
+        "frontend_wall_seconds": 10.942,
+        "olean_bytes": 3216,
+        "olean_sha256": "df4cf8db73b8d78c85685976058dfda03ea9f799627e6e0ea8aa60c1a4ddddac"
+      }
+    ],
+    "source_and_object_hashes_verified_after_lane_gate": true,
+    "lane_gate": {
+      "jobs": 11747,
+      "cached_jobs_included": true,
+      "exit_code": 0,
+      "finished_utc": "2026-11-22T17:58:00Z",
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ]
+    }
+  },
+  "document_validation": {
+    "pdf_pages": 493,
+    "visually_checked_pages": [
+      10,
+      11
+    ],
+    "unresolved_reference_markers": 0,
+    "private_path_tokens": 0
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "rules": 32,
+    "additional_certificate_removals": 0,
+    "whole_proof_speedup_claimed": false
+  }
+}

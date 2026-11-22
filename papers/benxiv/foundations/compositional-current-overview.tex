@@ -425,6 +425,25 @@ source. This route needs no paired-cap colouring. The fan/cone contracts
 remain assumptions about complete child colourings; neither existence nor
 admission of those colourings is hidden in the compatibility theorem.
 
+\path{FiveCycleFanDegree} now computes the actual degrees in source
+order, in both orientations: the fan root gains one incidence, its two
+neighbouring ports lose one each, and the remaining ports keep their cone
+degrees. Every interior vertex keeps its original source degree. A
+minimum-five source therefore supplies minimum degree three in every
+fan. With source degrees at most six away from the old core, only that
+core and the fan root can exceed six; a fan root away from the old core
+has degree at most seven.
+\path{PentagonalSourceFanAdmissionControl.actual_obstruction} applies
+this law to the actual saved source fan. It is spherical, strictly smaller
+in original source darts and has minimum degree three, but two distinct
+vertices have degree seven. No marker supplies the raw noncore upper
+bound of six. Its displayed boundary ear has degree three. This is an
+obstruction to raw admission, not to normalization or colourability;
+original five/six-source ancestry of the auxiliary source remains open.
+The
+\href{../../tools/fourcolor/classical/source-fan-degree-measurements.json}{source-fan degree receipt}
+records the geometric audit.
+
 A complete continuation still needs independently proved recursive
 admission and colourability of those specified children. The joint gluing
 theorem does not supply them. Minimum degree four and the off-core upper
