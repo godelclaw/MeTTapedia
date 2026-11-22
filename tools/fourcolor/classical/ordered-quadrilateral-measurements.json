@@ -1,0 +1,136 @@
+{
+  "status": "Lean_proved_ordered_actual_diagonal_transport_and_joint_shore_degree_bounds",
+  "uniform_domain": "Finite simple spherical triangulations with an embedded induced four-cycle and an actual face-side cut on that cycle.",
+  "ordered_interface": {
+    "literal_source_ports": "The four retained native boundary vertices are exactly the original ordered cycle vertices; cycle adjacency is preserved.",
+    "diagonal_zero_two": "The spoke at source port one yields the actual zero--two diagonal.",
+    "diagonal_one_three": "The spoke at source port zero yields the actual one--three diagonal.",
+    "whole_witness_transport": "Every complete cap colouring transports to the complete induced original shore, preserving the named diagonal inequality. This is conditional transport, not a proof that arbitrary caps are colourable.",
+    "spherical_geometry_and_strict_actual_dart_descent": true
+  },
+  "joint_degree_laws": {
+    "general_identity": "Left native shore degree plus right native shore degree equals the original native degree plus the number of outgoing cut darts at that original vertex.",
+    "four_cycle_cut_degree": 2,
+    "four_cycle_identity": "At every original four-cycle port, the two actual shore degrees sum to the original degree plus two.",
+    "chordless_quadrilateral_disk_boundary_minimum": 3,
+    "derived_upper_bound": "Each shore degree plus one is at most the original degree.",
+    "actual_repeated_extra_consumer": "Both actual shore disks of a recognized ten-valent two-tip sphere have degree between three and five at every non-hub boundary vertex. The source geometric five/six profile supplies the bound; no colouring or recursive hypothesis is used."
+  },
+  "not_proved": [
+    "All filled-cap degree, remote-minimum, odd-budget and low-neighbour admission fields, including unbalanced shores.",
+    "Universal actual geometric Kempe closure and joint reconstruction on arbitrary repeated-extra shores from independently admitted cap colourings.",
+    "Exhaustive distinct-extra and mixed one-to-three-ear continuation supply.",
+    "Discharge of the native and original-source strict recursive colouring hypotheses.",
+    "Independent colouring of every original at-most-72-vertex source.",
+    "Universal five/six colouring, higher-degree coverage or a complete catalogue-independent Four Colour proof."
+  ],
+  "audit": {
+    "roots": 31,
+    "reachable_declarations": 20912,
+    "standard_axioms_only": true,
+    "excluded": [
+      "Completed Four Colour theorem",
+      "Original configuration certificates",
+      "Classical discharging",
+      "Both recursive colouring hypotheses"
+    ],
+    "actual_source_transport_joint_count_and_supplied_degree_dependencies_required": true
+  },
+  "validation": {
+    "fresh_unique_modules": 9,
+    "fresh_frontend_seconds": 172.057,
+    "fresh_warnings": 0,
+    "native_code_generation": false,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "source_and_object_hashes_verified_after_lane_gate": true,
+    "module_receipts": [
+      {
+        "module": "MettapediaFourColor.FourCycleNativePorts",
+        "source_sha256": "356bc137b0dde7cc7fbba2d0c3ee2dcef5c45b71db74451834c7ba0b3fbadffe",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.336,
+        "olean_bytes": 460840,
+        "olean_sha256": "67846920c76222baeea67dc106881a84b39df293dc5d9243c571f562823e02e1"
+      },
+      {
+        "module": "MettapediaFourColor.QuadrilateralDiagonalPorts",
+        "source_sha256": "c3d4e7a6f6adef5c4b711422a80ba5470963a6ccf446fe38928e80935fff4a1c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.772,
+        "olean_bytes": 716848,
+        "olean_sha256": "d9cb6de6bb5f63414dda69989913da129fc7159980372ced5a4539ac9e2808bb"
+      },
+      {
+        "module": "MettapediaFourColor.FourCycleOrderedFillings",
+        "source_sha256": "820e17fc17dabbaeab1f9fb5d52ef7882e8f66c56fd8425d914d90d18764caf4",
+        "exit_code": 0,
+        "frontend_wall_seconds": 127.246,
+        "olean_bytes": 378368,
+        "olean_sha256": "3310b0a3e41f8321644a37a2c21870938807c6e55444fe26b668dbcd3fa4de3f"
+      },
+      {
+        "module": "MettapediaFourColor.NativeFaceSideDegreeSum",
+        "source_sha256": "5558b7e46937d22099f14d0d3c887d79395d82653e37ed60dd475149df1f9e17",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.906,
+        "olean_bytes": 202816,
+        "olean_sha256": "48481123f9af6564044c2f0fad727240d8cb9c19787e6e54730d0021e70017ea"
+      },
+      {
+        "module": "MettapediaFourColor.NativeThreeNeighbours",
+        "source_sha256": "95a7d2aec300d85aa7d1f392ccfd7e6d09f3e4983f7bf8879f93040cc440e6cf",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.345,
+        "olean_bytes": 98264,
+        "olean_sha256": "20cf49a95cb4e867a193b56394908af7e020d452a29a60ac50186e7f0ceb9b33"
+      },
+      {
+        "module": "MettapediaFourColor.QuadrilateralBoundaryDegree",
+        "source_sha256": "d6c9b842679ba4528ee24af4cec7497dbf1d242a4a486d967e170e5bacb6f0f4",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.782,
+        "olean_bytes": 672640,
+        "olean_sha256": "fcd7b29ab9cf8d64736921b2607b9b808be78d5c412bc41639f34624ea3ecf67"
+      },
+      {
+        "module": "MettapediaFourColor.FourCycleNativeDegreeSum",
+        "source_sha256": "6b6d7c22736dd39ceed302b24f62a6a6e551f3c987525707e903e5bd278c6f08",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.135,
+        "olean_bytes": 356144,
+        "olean_sha256": "2f97813f88baf96b0b6fb744d830ea63c6421700be60ca567367378c77372415"
+      },
+      {
+        "module": "MettapediaFourColor.TwoTipRepeatedExtraDegrees",
+        "source_sha256": "c85c980256ef9d7c13bad3ae9d3d6a4a3c2a37249de4f39bd6d0356812b58bcb",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.028,
+        "olean_bytes": 420856,
+        "olean_sha256": "a3ef1c441b79949927990573bbc496fcc8cc88ceb2f0cadfb10da959d778f8ee"
+      },
+      {
+        "module": "MettapediaFourColor.OrderedQuadrilateralAudit",
+        "source_sha256": "1525376e7ddcce92179a2b42520e2395e7280a7a99646b1f5e67d6d7f74bdd0f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 13.507,
+        "olean_bytes": 3328,
+        "olean_sha256": "489ddcebcdcfb9941535ca01bb5a85263a03e34208d51f61762f4bc195ec59f7"
+      }
+    ],
+    "lane_gate": {
+      "jobs": 11747,
+      "cached_jobs_included": true,
+      "exit_code": 0,
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ]
+    }
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals_credited": 0
+  }
+}
