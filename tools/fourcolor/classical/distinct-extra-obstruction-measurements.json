@@ -1,0 +1,117 @@
+{
+  "status": "Lean_proved_counterexample_to_distinct_extra_independence_or_hub_four_cut",
+  "geometry": {
+    "vertices": 25,
+    "darts": 138,
+    "hub_degree": 10,
+    "rim_size": 10,
+    "six_tip_positions": [
+      0,
+      5
+    ],
+    "other_rim_degrees": 5,
+    "every_noncore_degree": [
+      5,
+      6
+    ],
+    "rim_chordless": true,
+    "distinct_extra_vertices": [
+      2,
+      8
+    ],
+    "canonical_hat_vertices": [
+      3,
+      5,
+      7,
+      9,
+      11,
+      1
+    ],
+    "actual_hat_edge": [
+      7,
+      1
+    ],
+    "induced_five_cycle": [
+      0,
+      20,
+      7,
+      1,
+      15
+    ]
+  },
+  "recognition": "The actual sphere satisfies every field of TwoTipFourRecognition.Form; canonical hats and extra neighbours are read from the complete source rotation.",
+  "failed_implication": "Distinct extra neighbours supply either independent canonical rigid hats or an induced four-cycle based at the marked hub.",
+  "roots": [
+    "FourColor.TwoTipDistinctRecognition.form",
+    "FourColor.TwoTipDistinctRecognition.model_distinct_extras",
+    "FourColor.TwoTipDistinctRecognition.no_independence_or_four_cut",
+    "FourColor.TwoTipDistinctControl.five_cycle"
+  ],
+  "scope_limits": [
+    "Original five/six source reachability of this literal auxiliary sphere is not proved.",
+    "No noncolourability or impossibility of compositional colouring is established.",
+    "The result does not discharge either recursive colouring hypothesis, the other native frontiers or the independent small original bases.",
+    "The five-cycle is supplied only on this literal fixture; a uniform replacement supplier and compatible continuation remain open."
+  ],
+  "audit": {
+    "roots": 13,
+    "reachable_declarations": 8172,
+    "standard_axioms_only": true,
+    "excluded_dependencies": [
+      "Completed Four Colour theorem",
+      "Original configuration certificates",
+      "Classical discharging",
+      "NativeTwoSeamContinuation.Smaller",
+      "NativeSourceReturnFrontier.SourceSmaller"
+    ]
+  },
+  "validation": {
+    "fresh_unique_modules": 3,
+    "fresh_frontend_seconds": 20.339,
+    "fresh_warnings": 0,
+    "native_code_generation": false,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "source_and_object_hashes_verified_after_lane_gate": true,
+    "module_receipts": [
+      {
+        "module": "MettapediaFourColor.TwoTipDistinctControl",
+        "source_sha256": "aac72a1d85511d84a3c37b3e0d3a58fa64849afc4cf70ad876b871c137fe31a5",
+        "exit_code": 0,
+        "frontend_wall_seconds": 8.304,
+        "olean_bytes": 2145192,
+        "olean_sha256": "1f04378798e12fa785a74e58246b5da57bc0ad5dcfd7d57a6d3afbbb0217ba85"
+      },
+      {
+        "module": "MettapediaFourColor.TwoTipDistinctRecognition",
+        "source_sha256": "74adef2f769366107644e8d6f353127732f0e41356f648bcdaa52eae6695d2b3",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.381,
+        "olean_bytes": 441688,
+        "olean_sha256": "4f12b7664fc7db5ed639428adbc28f3a86523690a60cca33e5659476982ad331"
+      },
+      {
+        "module": "MettapediaFourColor.TwoTipDistinctAudit",
+        "source_sha256": "ed0c647ccc27b2ab36c9a2923d503c8698f09e0bd27ba3e758d521b3870fe69f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.654,
+        "olean_bytes": 3216,
+        "olean_sha256": "e0879189fb439e66e2d58df0fb3f9d7291e4ff28296ae01b01833162856612d1"
+      }
+    ],
+    "lane_gate": {
+      "jobs": 11747,
+      "cached_jobs_included": true,
+      "exit_code": 0,
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ]
+    }
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals_credited": 0
+  }
+}
