@@ -1,0 +1,118 @@
+{
+  "status": "Lean_proved_uniform_actual_attachment_edge_cut_supply_with_unfilled_rigid_hat_pentagons",
+  "domain": "Every TwoTipFourRecognition.Form: an actual ten-hub spherical triangulation with its complete offcore five/six profile and chordless mixed rim.",
+  "geometric_chain": [
+    "Without an induced hub quadrilateral, an actual ordinary outer attachment touches exactly its two prescribed consecutive rim vertices.",
+    "A real edge between two such attachments supplies an induced hub pentagon retaining the actual closing edge in positions two and three.",
+    "For the actual rigid-hat indices with separated tips, the pentagon has no degree-five vertex adjacent to every port.",
+    "The actual spherical rotation supplies an exact face-side cut, proper connected induced vertex shores, exact five-port intersection, source cover and no cross edge.",
+    "The literal distinct-extra obstruction consumes the uniform supplier, including the unfilled pentagon and actual shores."
+  ],
+  "roots": [
+    "FourColor.TwoTipHatChordSupply.exact_contacts",
+    "FourColor.TwoTipHatChordSupply.supplied",
+    "FourColor.TwoTipHatChordSupply.unfilled",
+    "FourColor.TwoTipHatChordShores.supplied",
+    "FourColor.TwoTipHatChordControl.unfilled_cycle",
+    "FourColor.TwoTipHatChordControl.actualShoreSupply"
+  ],
+  "remaining_obligations": [
+    "Uniform spherical filled-cap construction and independent recursive admission.",
+    "Strict actual dart descent of those filled caps; the current proper-shore theorem proves strict vertex descent only.",
+    "Compatible complete colouring witnesses and source reconstruction across the five-port interface.",
+    "Both parent induction hypotheses, the other mixed native branches and independent original bases of at most72 vertices.",
+    "Universal five/six closure and higher-degree coverage."
+  ],
+  "scope_limits": [
+    "This is a geometric supplier, not a new unconditional colouring theorem.",
+    "The unfilled-pentagon conclusion is scoped to rigid attachment indices and separated tips.",
+    "Original five/six-source reachability of the literal auxiliary obstruction is not proved.",
+    "The original five/six five-cut colouring theorem is not applicable without its degree hypotheses to the ten-valent hub."
+  ],
+  "audit": {
+    "roots": 16,
+    "reachable_declarations": 19681,
+    "standard_axioms_only": true,
+    "excluded_dependencies": [
+      "Completed Four Colour theorem",
+      "Original configuration certificates",
+      "Classical discharging",
+      "Global colouring minimality",
+      "NativeTwoSeamContinuation.Smaller",
+      "NativeSourceReturnFrontier.SourceSmaller"
+    ]
+  },
+  "validation": {
+    "fresh_unique_modules": 6,
+    "fresh_frontend_seconds": 45.951,
+    "fresh_warnings": 0,
+    "native_code_generation": false,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "source_and_object_hashes_verified_after_lane_gate": true,
+    "module_receipts": [
+      {
+        "module": "MettapediaFourColor.SmallCycleEmbeddings",
+        "source_sha256": "f5f0673a410cae45105e830782ed322dc98274a11817c36ba4af726bba34fc70",
+        "exit_code": 0,
+        "frontend_wall_seconds": 8.733,
+        "olean_bytes": 3113216,
+        "olean_sha256": "6f33d483f3cf306af53bb18f0573f48eb36951e5410b0f2ba836808f44141a4f"
+      },
+      {
+        "module": "MettapediaFourColor.TwoTipHatChordSupply",
+        "source_sha256": "f79e064c2c5860d496f81e013cd9c7f748f0bfa7306b5ee79c39c3b4437efba6",
+        "exit_code": 0,
+        "frontend_wall_seconds": 11.219,
+        "olean_bytes": 559952,
+        "olean_sha256": "0706a5b46e96004c5c7781a7f980a7ad8d22545d0b5cf20eda77341bc9755f4c"
+      },
+      {
+        "module": "MettapediaFourColor.InducedFiveCycleShores",
+        "source_sha256": "e6163c50e963a72536103fef7b03ba0777dc6a336b484acaae8cd0d89870d0b4",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.21,
+        "olean_bytes": 733856,
+        "olean_sha256": "b6dc3190987a515aded068e15e2fd2018f60975e346ae37346ca96dc32b7cafb"
+      },
+      {
+        "module": "MettapediaFourColor.TwoTipHatChordShores",
+        "source_sha256": "b3a05577b300a909bfb2e4beb233f1580ff6eec558ebb2b68dcb17330cb03399",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.742,
+        "olean_bytes": 215664,
+        "olean_sha256": "ac4e1089c97db645392d49dd09995035c31ebdc2be3cc41b6def11b2aae5adcb"
+      },
+      {
+        "module": "MettapediaFourColor.TwoTipHatChordControl",
+        "source_sha256": "6f6abec3e50f1d7f06316d7dc94f68d82c1ee4e08d0edb6dec89ee4bfc4c7479",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.278,
+        "olean_bytes": 108064,
+        "olean_sha256": "e959bc3cdf1352cb8bba685119ed29c914b82379f23159228748e08c04135980"
+      },
+      {
+        "module": "MettapediaFourColor.HatChordSupplyAudit",
+        "source_sha256": "ed2c0ca37d7e4ba427a3ce794ec6f1f60275ae60bfe86b980dface7b24be543a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 8.769,
+        "olean_bytes": 3200,
+        "olean_sha256": "6fc69d36cbc9eca283f506c466a3e2188dcd7e19a046094ef4719a4865e51dba"
+      }
+    ],
+    "lane_gate": {
+      "jobs": 11747,
+      "cached_jobs_included": true,
+      "exit_code": 0,
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ]
+    }
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals_credited": 0
+  }
+}
