@@ -81,10 +81,23 @@ add one fresh apex and exactly ten darts; the unfilled pentagon supplies two
 omitted vertices, so both cones have strictly fewer actual source darts.
 Complete cone colourings pull back to their whole shores. The
 [two-shore consumer](../../../lean/fourcolor-classical/MettapediaFourColor/TwoTipHatChordCones.lean)
-supplies both cones from the actual closing edge. Restricted cap admission,
-ordered trace alignment and compatible complete colourings across those
-five ports remain open. The original five/six five-cut theorem cannot be
-applied to the ten-valent auxiliary hub.
+supplies both cones from the actual closing edge. The
+[ordered interface](../../../lean/fourcolor-classical/MettapediaFourColor/FiveCycleOrderedInterface.lean)
+now proves that the actual facial boundary follows the source cycle up to
+reversal and that the whole boundary relation is Kempe closed in the original
+port order. Cone colouring readback preserves the colours of all five ports
+and every retained shore vertex literally. The
+[ordered two-shore consumer](../../../lean/fourcolor-classical/MettapediaFourColor/TwoTipHatChordOrderedCones.lean)
+supplies both strict caps and both ordered closure laws from the same cut.
+Its [exact cone degrees](../../../lean/fourcolor-classical/MettapediaFourColor/FiveCycleConeDegree.lean)
+give minimum degree four and degree at most six away from the marked hub.
+At every boundary vertex the two cone degrees sum to the original degree
+plus four; each is at most its original degree. Restricted recursive cap
+admission still needs the remote-degree, odd-resource and low-neighbour
+conditions, possibly after normalization. Compatible complete colourings
+across the five ports remain open. Kempe closure alone supplies neither cap
+colourability nor a compatible pair of shore fields. The original five/six
+five-cut theorem cannot be applied to the ten-valent auxiliary hub.
 
 Both strict induction hypotheses remain explicit; this is not yet the full
 five/six colouring theorem. The 72-vertex bound is not a base colouring

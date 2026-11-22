@@ -1,4 +1,4 @@
-import MettapediaFourColor.TwoTipHatChordCones
+import MettapediaFourColor.TwoTipHatChordOrderedCones
 import Lean.Util.CollectAxioms
 
 /-! Audit exact pentagonal shore geometry, whole witness pullback and strict cone descent. -/
@@ -34,7 +34,24 @@ run_cmd do
     ``FourColor.FiveCycleNativeCone.darts,
     ``FourColor.FiveCycleNativeCone.strict_darts,
     ``FourColor.FiveCycleNativeCone.shoreColouring,
-    ``FourColor.TwoTipHatChordCones.supplied]
+    ``FourColor.TwoTipHatChordCones.supplied,
+    ``FourColor.FiveCycleNativeDisk.graphIso_value,
+    ``FourColor.NativePentagonalBoundaryOrder.ordered,
+    ``FourColor.NativePentagonalTraceClosure.closed,
+    ``FourColor.FiveCycleOrderedInterface.iso_port,
+    ``FourColor.FiveCycleOrderedInterface.inverse_port,
+    ``FourColor.FiveCycleOrderedInterface.ordered,
+    ``FourColor.FiveCycleOrderedInterface.closed,
+    ``FourColor.FiveCycleOrderedInterface.cone_at_port,
+    ``FourColor.FiveCycleOrderedInterface.cone_whole_field,
+    ``FourColor.TwoTipHatChordOrderedCones.supplied,
+    ``FourColor.PentagonalBoundaryDegree.minimum,
+    ``FourColor.FiveCycleNativeDegreeSum.degree_sum,
+    ``FourColor.FiveCycleConeDegree.complementary_sum,
+    ``FourColor.FiveCycleConeDegree.old_upper,
+    ``FourColor.FiveCycleConeDegree.minimum,
+    ``FourColor.FiveCycleConeDegree.off_core_upper,
+    ``FourColor.TwoTipHatChordOrderedCones.cap_profile]
   let forbidden := [`sorryAx, `Lean.ofReduceBool,
     `FourColor.fourColorTheorem, `FourColor.ClassicalAssembly,
     `FourColor.CompositionalComplete, `FourColor.TriangleChainComplete,
@@ -75,10 +92,30 @@ run_cmd do
           throwError m!"Missing actual source-to-cone dependency: {required}"
     if root == ``FourColor.FiveCycleNativeCone.shoreColouring then
       for required in [``FourColor.FiveCycleNativeDisk.graphIso,
-          ``FourColor.NativeFaceSideShore.graphIso,
+          ``FourColor.NativeFaceSideShore.adjacency,
+          ``FourColor.NativeFaceSideShore.incident,
+          ``FourColor.NativeFaceSideShore.member,
           ``FourColor.NativeDiskCone.retainedColouring] do
         unless seen.contains required do
           throwError m!"Missing whole-shore witness transport: {required}"
+    if root == ``FourColor.FiveCycleOrderedInterface.closed then
+      for required in [``FourColor.NativePentagonalBoundaryOrder.ordered,
+          ``FourColor.NativePentagonalTraceClosure.closed,
+          ``FourColor.NativeDiskTraceClosure.closed,
+          ``FourColor.GraphDiskEuler.planar,
+          ``FourColor.PlanarGraphBoundaryClosure.rotation_closed,
+          ``FourColor.FiveCycleOrderedInterface.iso_port] do
+        unless seen.contains required do
+          throwError m!"Missing actual ordered closure dependency: {required}"
+    if root == ``FourColor.TwoTipHatChordOrderedCones.supplied then
+      for required in [``FourColor.TwoTipHatChordCones.supplied,
+          ``FourColor.FiveCycleNativeCone.strict_darts,
+          ``FourColor.FiveCycleOrderedInterface.closed,
+          ``FourColor.TwoTipHatChordOrderedCones.cap_profile,
+          ``FourColor.FiveCycleConeDegree.minimum,
+          ``FourColor.FiveCycleConeDegree.off_core_upper] do
+        unless seen.contains required do
+          throwError m!"Missing two-shore ordered consumer dependency: {required}"
     for axiomName in (← liftCoreM <| collectAxioms root) do
       unless allowed.contains axiomName do
         throwError m!"Unexpected pentagonal cone axiom in {root}: {axiomName}"
@@ -88,5 +125,8 @@ run_cmd do
     pentagonal disks. The cone preserves every old shore vertex and edge, \
     adds exactly ten disk darts, and has strictly fewer source darts for an \
     unfilled minimum-five source. Both closing-hat shores consume the law. \
-    Recursive admission, ordered trace alignment, compatible five-port \
-    witnesses, independent bases and universal colouring remain open."
+    Facial order and actual source colours agree, and both whole shore \
+    relations are Kempe closed in the same original port order. Actual \
+    cones have minimum degree four and off-core upper bound six. Recursive \
+    admission, compatible five-port witnesses, independent bases and \
+    universal colouring remain open."

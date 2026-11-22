@@ -108,18 +108,34 @@ theorem root_outside : ¬ side (dartOrbitFace (R) (root rotation C side separate
 
 abbrev raw := NativeFaceSideRotation.rotation (R) side (root rotation C side separates)
 
-/-- The two shore carriers are identified propositionally before transport;
-this avoids expanding the complete source walk during type conversion. -/
+/-- The graph equivalence retains every original source vertex literally. -/
 def graphIso : rotationPrimalGraph (raw rotation C side separates) ≃g
-    G.induce (left : Set V) := by
-  have iso := NativeFaceSideShore.graphIso (R) boundary side (cut C)
-    separates (boundary_incident rotation C)
-    (EulerianSphere.ofSimple rotation sphere) (endpoints rotation C) (boundary_edges rotation C)
-    (root rotation C side separates)
-  have faithful : rotationPrimalGraph (raw rotation C side separates) ≃g
-      G.induce (NativeFaceShores.left (R) boundary side : Set V) := by
-    simpa only [EulerianSimpleColouring.primal] using iso
-  exact (shore_value rotation C side) ▸ faithful
+    G.induce (left : Set V) where
+  toEquiv := {
+    toFun v := ⟨v.val,by
+      have member := NativeFaceSideShore.member (R) boundary side v
+      rwa [shore_value rotation C side] at member⟩
+    invFun v := ⟨v.val,by
+      have member : v.val ∈ NativeFaceShores.left (R) boundary side := by
+        rw [shore_value rotation C side]
+        exact v.property
+      obtain ⟨d,label,kept⟩ := NativeFaceSideShore.incident (R) boundary side (cut C)
+        separates (boundary_incident rotation C) v.val member
+      exact ⟨d,kept,label⟩⟩
+    left_inv _ := rfl
+    right_inv _ := rfl }
+  map_rel_iff' := by
+    intro u v
+    change G.Adj u.val v.val ↔ (rotationPrimalGraph (raw rotation C side separates)).Adj u v
+    have original := NativeFaceSideShore.adjacency (R) boundary side (cut C)
+      separates (EulerianSphere.ofSimple rotation sphere) (endpoints rotation C)
+      (boundary_edges rotation C) (root rotation C side separates) u v
+    rw [EulerianSimpleColouring.primal] at original
+    exact original.symm
+
+include sphere in
+theorem graphIso_value (v : NativeFaceSideRotation.Vertex (R) side) :
+    (graphIso rotation sphere C side separates v).val = v.val := rfl
 
 include rotation C side sphere separates in
 theorem connected : (rotationPrimalGraph (raw rotation C side separates)).Connected :=
