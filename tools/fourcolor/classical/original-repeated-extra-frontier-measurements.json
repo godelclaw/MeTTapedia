@@ -1,0 +1,82 @@
+{
+  "status": "Lean_proved_original_source_frontier_consumes_whole_repeated_extra_continuation",
+  "theorem": "FourColor.OriginalTwoTipRepeatedExtraFrontier.supplied",
+  "domain": "Every finite connected simple spherical triangulation whose degrees are five or six, under the two explicit strict parent induction hypotheses.",
+  "conclusion": "At most72 original vertices, a complete original colouring, or an actual strictly smaller saturated native ear-batch frontier. A recognized two-tip child left in that frontier has adjacent tips or distinct actual extras.",
+  "actual_consumption": [
+    "Original geometry and the earlier frontier supply the actual recognized child and complete reconstruction to the original source.",
+    "Native offcore simplicity supplies faithful equality of the child graph dart count and the actual native child dart count.",
+    "The original-source strict bound admits the repeated-extra continuation under the same two parent induction hypotheses.",
+    "For separated tips with a shared extra, actual disk closure and compatible complete witnesses colour the child and reconstruct the original."
+  ],
+  "explicit_hypotheses": [
+    "NativeTwoSeamContinuation.Smaller source.toRotationSystem",
+    "NativeSourceReturnFrontier.SourceSmaller source.toRotationSystem"
+  ],
+  "remaining_obligations": [
+    "Adjacent-tip and distinct-extra recognized cases.",
+    "Mixed one-to-three-ear native continuation.",
+    "Discharge of both induction hypotheses.",
+    "Independent original sources with at most72 vertices.",
+    "Universal five/six closure, then higher-degree coverage."
+  ],
+  "audit": {
+    "conditional_roots": 1,
+    "reachable_declarations": 34152,
+    "standard_axioms_only": true,
+    "required_dependencies": [
+      "OriginalTwoTipRecognition.supplied",
+      "TwoTipRepeatedExtraContinuation.colourable",
+      "FourCycleGeometricGluing.colourable",
+      "NativeSimpleRealization.dartEquiv",
+      "Both explicit strict parent induction hypotheses"
+    ],
+    "excluded_dependencies": [
+      "Completed Four Colour theorem",
+      "Original configuration certificates",
+      "Classical discharging",
+      "Global Four Colour counterexample minimality"
+    ]
+  },
+  "validation": {
+    "fresh_unique_modules": 2,
+    "fresh_frontend_seconds": 13.732,
+    "fresh_warnings": 0,
+    "native_code_generation": false,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "source_and_object_hashes_verified_after_lane_gate": true,
+    "module_receipts": [
+      {
+        "module": "MettapediaFourColor.OriginalTwoTipRepeatedExtraFrontier",
+        "source_sha256": "7b6a0df45471c4b040e11c37fd5012f8b3318c798108408c4daa8675f9f9346b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.524,
+        "olean_bytes": 1298256,
+        "olean_sha256": "cd50f1b90d817b1338dfb77ff0d1011a1f0e3f6b43be716f88f5e17d951ff163"
+      },
+      {
+        "module": "MettapediaFourColor.OriginalRepeatedExtraFrontierAudit",
+        "source_sha256": "05bb17df5cf6f11e02e9391d6c05021014d45e092805e70e287e6f497b21abec",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.208,
+        "olean_bytes": 3208,
+        "olean_sha256": "114a1a3de94fb5358fb41ca3caf0e6a4bb7f27b6611a899c8271b7dc66f874bc"
+      }
+    ],
+    "lane_gate": {
+      "jobs": 11747,
+      "cached_jobs_included": true,
+      "exit_code": 0,
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ]
+    }
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals_credited": 0
+  }
+}
