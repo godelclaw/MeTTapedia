@@ -230,10 +230,10 @@
     }
   },
   "document_validation": {
-    "pdf_pages": 492,
+    "pdf_pages": 493,
     "visually_checked_pages": [
-      1,
-      10
+      10,
+      11
     ],
     "unresolved_reference_markers": 0,
     "private_path_tokens": 0

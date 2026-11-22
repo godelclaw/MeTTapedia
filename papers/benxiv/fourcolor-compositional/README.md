@@ -187,6 +187,18 @@ The [fan and cone receipt](../../../tools/fourcolor/classical/fan-cone-normaliza
 records the alternative joint basis, supplied cone normalization and closed
 literal repair.
 
+A [uniform remote-ear normalization](../../../lean/fourcolor-classical/MettapediaFourColor/NativeSecondaryRemoteEar.lean)
+handles a secondary degree-seven vertex when an actual remote three-ear
+has neighbour degrees seven, six and six. Deletion restores the noncore
+upper bound, preserves the odd budget, removes exactly six actual darts
+and reconstructs the complete input colouring. Its geometric supplier is
+independent of both unfinished induction interfaces; its final colouring
+consumer explicitly retains parent native induction. Universal supply of
+this profile in the required fans remains open. The
+[audit](../../../lean/fourcolor-classical/MettapediaFourColor/NativeSecondaryRemoteEarAudit.lean)
+and [receipt](../../../tools/fourcolor/classical/remote-ear-normalization-measurements.json)
+keep those scopes separate.
+
 The earlier foundational constructions and their scoped consumers follow.
 
 The programme starts with actual operations, then proves where geometry

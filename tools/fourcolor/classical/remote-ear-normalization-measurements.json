@@ -1,0 +1,99 @@
+{
+  "status": "Lean_proved_uniform_remote_ear_normalization_with_explicit_induction_consumer",
+  "input_domain": {
+    "geometry": "Finite native spherical triangular rotation systems with a marked core, a distinct remote degree-three ear and its three distinct actual neighbours.",
+    "degree_profile": "The neighbours of the deleted ear have exact degrees7,6,6. Apart from the marked core and the degree7 secondary vertex, old degrees are at most6.",
+    "other_fields": "Old minimum3; every other vertex remote from the marked core has degree at least5; an actual low core neighbour exists. The colouring consumer additionally assumes old oddOutside<=12 and explicit parent native induction."
+  },
+  "results": [
+    {
+      "root": "FourColor.NativeSecondaryRemoteEar.odd_budget",
+      "statement": "The odd noncore count does not increase: the deleted odd ear and odd secondary vertex pay for the two newly odd neighbours."
+    },
+    {
+      "root": "FourColor.NativeSecondaryRemoteEar.supplied",
+      "statement": "The actual three-star deletion supplies spherical geometry, native minimum3, off-core upper6, remote lower5, the low fringe, a non-increasing odd budget, exactly6 fewer actual darts and complete colouring reconstruction on every retained vertex."
+    },
+    {
+      "root": "FourColor.NativeSecondaryRemoteEar.colourable",
+      "statement": "The explicit parent native induction colours the strictly smaller admitted child and reconstruction colours the whole input."
+    }
+  ],
+  "scope_limits": [
+    "This proves an operation over the stated geometric domain, not universal occurrence supply in all required fan children.",
+    "A degree5 paid neighbour is outside the exact profile and can require another remote-degree repair.",
+    "Neither unfinished induction interface is discharged and original<=72 bases remain open.",
+    "No completed Four Colour theorem, original configuration certificate, classical discharging or new colouring table is used."
+  ],
+  "audit": {
+    "roots": 8,
+    "reachable_declarations": 9584,
+    "induction_independent_geometric_roots": 7,
+    "explicit_native_induction_consumers": 1,
+    "source_induction_excluded": true,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "validation": {
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "compiler_options": [
+      "-Dpp.unicode.fun=true",
+      "-DautoImplicit=false",
+      "-DrelaxedAutoImplicit=false",
+      "-Dweak.linter.mathlibStandardSet=true",
+      "-DmaxSynthPendingDepth=3"
+    ],
+    "native_code_generation": false,
+    "fresh_unique_modules": 2,
+    "fresh_frontend_seconds": 11.376,
+    "fresh_warnings": 0,
+    "module_receipts": [
+      {
+        "module": "MettapediaFourColor.NativeSecondaryRemoteEar",
+        "source_sha256": "c5f9e9257a3514680d2afa8d3704e6fb03d1a23418f4532909a2a6ba39ddae37",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.929,
+        "olean_bytes": 824184,
+        "olean_sha256": "20a1b811334d39921ed937e64d6be4a9b42318ffe2755c00805a7b8d9ac60d5a"
+      },
+      {
+        "module": "MettapediaFourColor.NativeSecondaryRemoteEarAudit",
+        "source_sha256": "98d031255cba92856a35a490ced6ecff209bf28c103fd9bf57407567d80c1857",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.447,
+        "olean_bytes": 3200,
+        "olean_sha256": "8f6138749d898fc43c0abdeeddc453e27ea2aaa20a525fd853174c12d82811cb"
+      }
+    ],
+    "source_and_object_hashes_verified_after_lane_gate": true,
+    "lane_gate": {
+      "jobs": 11747,
+      "cached_jobs_included": true,
+      "exit_code": 0,
+      "finished_utc": "2026-11-22T17:33:18Z",
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ]
+    }
+  },
+  "document_validation": {
+    "pdf_pages": 493,
+    "visually_checked_pages": [
+      10,
+      11
+    ],
+    "unresolved_reference_markers": 0,
+    "private_path_tokens": 0
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "rules": 32,
+    "additional_certificate_removals": 0,
+    "whole_proof_speedup_claimed": false
+  }
+}
