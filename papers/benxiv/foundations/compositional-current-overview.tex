@@ -346,14 +346,23 @@ pentagonal star.
 uniformly. \path{TwoTipHatChordShores.supplied} constructs proper connected
 actual vertex shores, their exact five-port intersection and absence of
 cross edges. \path{TwoTipHatChordControl.actualShoreSupply} applies the
-uniform law to the literal obstruction. Vertex descent of these unfilled
-shores is proved; strict dart descent of the required filled caps is a
-separate obligation. The
-\href{../../tools/fourcolor/classical/hat-chord-supply-measurements.json}{attachment-cut receipt}
-records the dependency audit.
+uniform law to the literal obstruction. The exact source cut also supplies
+an actual native disk on each shore: its simple outer face has precisely
+five vertices, every inner face is triangular, and its graph retains every
+source edge between shore vertices.
 
-A complete continuation must still supply geometrically admitted smaller
-caps and compatible complete witnesses across this five-vertex interface.
+Coning that boundary adds one fresh degree-five apex and exactly ten darts.
+An unfilled pentagon in a minimum-degree-five source leaves at least two
+vertices outside either shore. Each spherical cone is therefore strictly
+smaller in actual source darts. Complete cone colourings pull back to the
+whole shore. \path{TwoTipHatChordCones.supplied} constructs both smaller
+cones from the same closing attachment edge. The
+\href{../../tools/fourcolor/classical/native-five-shore-cone-measurements.json}{pentagonal-cone receipt}
+records the geometry, witness transport and dependency audit.
+
+A complete continuation must still establish the caps' restricted recursive
+admission, ordered trace alignment and compatible complete witnesses across
+this five-vertex interface.
 Independent colourability of two shores does not establish their boundary
 agreement. The original five/six five-cut theorem above cannot be applied
 silently to this new source: its hub has degree ten.

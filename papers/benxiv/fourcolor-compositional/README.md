@@ -75,16 +75,25 @@ turns an actual closing attachment edge into an induced hub pentagon when
 no hub quadrilateral is present. With separated tips, selected rigid hats
 exclude a degree-five filling. Its [actual shores](../../../lean/fourcolor-classical/MettapediaFourColor/TwoTipHatChordShores.lean)
 are connected and proper, with exact intersection and no cross edge.
-Smaller filled-cap admission, strict cap dart bounds and compatible complete
-colouring witnesses across those five ports remain open. The original
-five/six five-cut theorem cannot be applied to the ten-valent auxiliary hub.
+The [actual pentagonal disks](../../../lean/fourcolor-classical/MettapediaFourColor/FiveCycleNativeDisk.lean)
+retain the whole induced shore graphs. Their [spherical cones](../../../lean/fourcolor-classical/MettapediaFourColor/FiveCycleNativeCone.lean)
+add one fresh apex and exactly ten darts; the unfilled pentagon supplies two
+omitted vertices, so both cones have strictly fewer actual source darts.
+Complete cone colourings pull back to their whole shores. The
+[two-shore consumer](../../../lean/fourcolor-classical/MettapediaFourColor/TwoTipHatChordCones.lean)
+supplies both cones from the actual closing edge. Restricted cap admission,
+ordered trace alignment and compatible complete colourings across those
+five ports remain open. The original five/six five-cut theorem cannot be
+applied to the ten-valent auxiliary hub.
 
 Both strict induction hypotheses remain explicit; this is not yet the full
 five/six colouring theorem. The 72-vertex bound is not a base colouring
 proof. Higher-degree coverage remains further work. The
 [attachment-cut receipt](../../../tools/fourcolor/classical/hat-chord-supply-measurements.json)
-records fresh checks and the dependency audit of the new supplier. No
-additional certificate removal or whole-proof speedup is credited.
+records fresh checks and the dependency audit of the cut supplier. The
+[pentagonal-cone receipt](../../../tools/fourcolor/classical/native-five-shore-cone-measurements.json)
+records the actual smaller caps and whole-shore transport. No additional
+certificate removal or whole-proof speedup is credited.
 
 The earlier foundational constructions and their scoped consumers follow.
 

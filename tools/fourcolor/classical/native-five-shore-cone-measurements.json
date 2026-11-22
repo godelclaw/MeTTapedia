@@ -1,0 +1,150 @@
+{
+  "status": "Lean_proved_actual_five_sided_shore_disks_and_strictly_smaller_spherical_cones",
+  "domain": "An induced five-cycle with an actual spherical face-side cut. Strict filled-cap descent additionally requires minimum source degree five, no degree-five vertex adjacent to every cycle port, and both face sides nonempty.",
+  "roots": [
+    "FourColor.FiveCycleNativeDisk.disk",
+    "FourColor.FiveCycleNativeDisk.graphIso",
+    "FourColor.FiveCycleNativePorts.boundary_iff",
+    "FourColor.FiveCycleUnfilledShore.two_missing",
+    "FourColor.FiveCycleNativeCone.spherical",
+    "FourColor.FiveCycleNativeCone.darts",
+    "FourColor.FiveCycleNativeCone.strict_darts",
+    "FourColor.FiveCycleNativeCone.shoreColouring",
+    "FourColor.TwoTipHatChordCones.supplied"
+  ],
+  "construction": [
+    "The retained opposite-dart permutation has one five-cycle: distinct orbits would each need at least three darts.",
+    "Actual source labels supply a simple pentagonal outer face and triangular inner faces, connectedness and the disk Euler identity.",
+    "The native disk graph is isomorphic to the complete induced source shore. Interior degrees are unchanged.",
+    "A uniform disk cone retains every shore vertex and edge, adding one degree-five apex joined to exactly the five source boundary ports.",
+    "The cone adds exactly ten actual darts. An unfilled pentagon in a minimum-five source leaves at least two omitted vertices; spherical Euler balance gives strict actual source-dart descent.",
+    "Every complete cone colouring pulls back to a complete colouring of the whole induced shore.",
+    "A closing rigid-hat edge in the recognized separated-two-tip source supplies both actual smaller cones."
+  ],
+  "remaining_obligations": [
+    "Uniform restricted recursive admission of these caps and the other pentagonal fillings.",
+    "Ordered facial-trace alignment with the five physical source ports.",
+    "Compatible complete five-port witnesses and whole distinct-extra source reconstruction.",
+    "Other saturated native cases, discharge of both parent induction hypotheses and independent original sources of at most72 vertices.",
+    "Universal five/six closure and higher-degree supply."
+  ],
+  "scope_limits": [
+    "Neither cap colourability nor a favourable boundary choice is assumed or proved by geometric cap supply.",
+    "Individual shore witness pullbacks do not establish compatible shared boundary choices.",
+    "No new original configuration certificate removal or whole-proof speedup is claimed."
+  ],
+  "audit": {
+    "roots": 29,
+    "reachable_declarations": 20480,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excluded_dependencies": [
+      "Completed Four Colour theorem",
+      "Original configuration certificates",
+      "Classical discharging",
+      "Global colouring minimality",
+      "NativeTwoSeamContinuation.Smaller",
+      "NativeSourceReturnFrontier.SourceSmaller"
+    ]
+  },
+  "validation": {
+    "fresh_unique_modules": 9,
+    "fresh_frontend_seconds": 49.203,
+    "fresh_warnings": 0,
+    "native_code_generation": false,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "module_receipts": [
+      {
+        "module": "MettapediaFourColor.ShortInvariantPermutation",
+        "source_sha256": "b422115c9004848e7af4095d43e67173daed83068338db346c3705be47e0abf9",
+        "exit_code": 0,
+        "frontend_wall_seconds": 2.025,
+        "olean_bytes": 118032,
+        "olean_sha256": "d677203b3324d36010e734fa98edf67377f5e1b726a8cbf362c5dec3634b7ce4"
+      },
+      {
+        "module": "MettapediaFourColor.NativeFiveSideFaces",
+        "source_sha256": "0f4803d942b65bf8f3fd863c429862668539f037976542af3796985ea052818a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.6,
+        "olean_bytes": 221104,
+        "olean_sha256": "5210311dd78a845b03e8af631ea2dae5bfec589ce66f13684f867ef5c7226a67"
+      },
+      {
+        "module": "MettapediaFourColor.NativeFiveSideBoundary",
+        "source_sha256": "a632a5446358a1a3f1b7561cf8cd1bf067a6fd822f6c6f3ceba39d414095f149",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.11,
+        "olean_bytes": 528872,
+        "olean_sha256": "eddb31d196575bd02222cb18b81dc6907537b2cbdedbeaec7cc78adb6f71f621"
+      },
+      {
+        "module": "MettapediaFourColor.FiveCycleNativeDisk",
+        "source_sha256": "7793576df2b5717277e58c2c8ca73df7191a1fcc6e50a6913e01111678257228",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.258,
+        "olean_bytes": 1255696,
+        "olean_sha256": "4d5b5a6c3e530ef2a107ae7c3a0d85ca1ab1f3222bc5b2d09e21b532616be1cf"
+      },
+      {
+        "module": "MettapediaFourColor.FiveCycleNativePorts",
+        "source_sha256": "13795c72ccde46f6ba32d4aa172f116d3f1ed8157d8771c524657391f22c9f1f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.393,
+        "olean_bytes": 469480,
+        "olean_sha256": "ebe1bea66bab425eb86c0af67af9762fcdf56c864aebfe758acc1aa87da78320"
+      },
+      {
+        "module": "MettapediaFourColor.FiveCycleUnfilledShore",
+        "source_sha256": "931c8f31d5776c8fde0345397dd6c4c7cefbdd03a41452df5cae2f8a00c03167",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.321,
+        "olean_bytes": 389464,
+        "olean_sha256": "5c112bca58399f90ff2774a0970cc9b113da9e36d374ebe8efd47eb3bb1569eb"
+      },
+      {
+        "module": "MettapediaFourColor.FiveCycleNativeCone",
+        "source_sha256": "57ae35f2f6f3000f171eecae3ffb4b8ea399e2517a40cb47f62ccf74bedd7182",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.763,
+        "olean_bytes": 626584,
+        "olean_sha256": "123ffbf3bc4beb573d3f754cf59dc7ff7add1db005ef4f590b74101136966fc8"
+      },
+      {
+        "module": "MettapediaFourColor.TwoTipHatChordCones",
+        "source_sha256": "22ca2e5e2840fa8e700548d2d5e70fb14d0e2b4188933a8b244ad1aed83bdb05",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.57,
+        "olean_bytes": 592064,
+        "olean_sha256": "be8ca1897fae3b35f73684afe3e63a2ffa17633d71fcce6456953646ad9b42c9"
+      },
+      {
+        "module": "MettapediaFourColor.NativePentagonalConeAudit",
+        "source_sha256": "30c1c8fa5081b5c4107a4fc08f6507ab6ebfc3e852b4969a95e12354d181f6f3",
+        "exit_code": 0,
+        "frontend_wall_seconds": 11.163,
+        "olean_bytes": 3200,
+        "olean_sha256": "61cd33158e2e6b859575bf96cf5ab1c013da4f06c5c96febd815b9cf73da6f54"
+      }
+    ],
+    "source_and_object_hashes_verified_after_lane_gate": true,
+    "lane_gate": {
+      "jobs": 11747,
+      "cached_jobs_included": true,
+      "exit_code": 0,
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ]
+    }
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals_credited": 0
+  }
+}
