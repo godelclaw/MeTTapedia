@@ -51,7 +51,18 @@ run_cmd do
     ``FourColor.FiveCycleConeDegree.old_upper,
     ``FourColor.FiveCycleConeDegree.minimum,
     ``FourColor.FiveCycleConeDegree.off_core_upper,
-    ``FourColor.TwoTipHatChordOrderedCones.cap_profile]
+    ``FourColor.TwoTipHatChordOrderedCones.cap_profile,
+    ``FourColor.FiveCycleOrderedInterface.cone_avoids_apex,
+    ``FourColor.FiveCycleFanFillings.spherical,
+    ``FourColor.FiveCycleFanFillings.old_surjective,
+    ``FourColor.FiveCycleFanFillings.preserved,
+    ``FourColor.FiveCycleFanFillings.root_adjacent,
+    ``FourColor.FiveCycleFanFillings.darts,
+    ``FourColor.FiveCycleFanFillings.strict_darts,
+    ``FourColor.FiveCycleFanFillings.strict_filling,
+    ``FourColor.FiveCycleFanFillings.sourceColour,
+    ``FourColor.FiveCycleFanFillings.at_port,
+    ``FourColor.FiveCycleFanFillings.root_different]
   let forbidden := [`sorryAx, `Lean.ofReduceBool,
     `FourColor.fourColorTheorem, `FourColor.ClassicalAssembly,
     `FourColor.CompositionalComplete, `FourColor.TriangleChainComplete,
@@ -113,9 +124,23 @@ run_cmd do
           ``FourColor.FiveCycleOrderedInterface.closed,
           ``FourColor.TwoTipHatChordOrderedCones.cap_profile,
           ``FourColor.FiveCycleConeDegree.minimum,
-          ``FourColor.FiveCycleConeDegree.off_core_upper] do
+          ``FourColor.FiveCycleConeDegree.off_core_upper,
+          ``FourColor.FiveCycleFanFillings.spherical,
+          ``FourColor.FiveCycleFanFillings.strict_filling] do
         unless seen.contains required do
           throwError m!"Missing two-shore ordered consumer dependency: {required}"
+    if root == ``FourColor.FiveCycleFanFillings.spherical then
+      for required in [``FourColor.FiveCycleNativeCone.spherical,
+          ``FourColor.FanHoleStar.sphere_filled] do
+        unless seen.contains required do
+          throwError m!"Missing actual fan filling geometry: {required}"
+    if root == ``FourColor.FiveCycleFanFillings.root_different then
+      for required in [``FourColor.FanHoleStar.dart_edge_or_equal,
+          ``FourColor.FiveCycleFanFillings.sourceColour,
+          ``FourColor.FiveCycleFanFillings.at_port,
+          ``FourColor.FiveCycleOrderedInterface.inverse_port] do
+        unless seen.contains required do
+          throwError m!"Missing complete source-root witness contract: {required}"
     for axiomName in (← liftCoreM <| collectAxioms root) do
       unless allowed.contains axiomName do
         throwError m!"Unexpected pentagonal cone axiom in {root}: {axiomName}"
@@ -127,6 +152,8 @@ run_cmd do
     unfilled minimum-five source. Both closing-hat shores consume the law. \
     Facial order and actual source colours agree, and both whole shore \
     relations are Kempe closed in the same original port order. Actual \
-    cones have minimum degree four and off-core upper bound six. Recursive \
-    admission, compatible five-port witnesses, independent bases and \
-    universal colouring remain open."
+    cones have minimum degree four and off-core upper bound six. Five \
+    source-rooted spherical fan fillings are also supplied on each shore, \
+    each with four additional disk darts and a complete witness in which \
+    the root differs from every other port. Recursive admission, compatible \
+    five-port witnesses, independent bases and universal colouring remain open."

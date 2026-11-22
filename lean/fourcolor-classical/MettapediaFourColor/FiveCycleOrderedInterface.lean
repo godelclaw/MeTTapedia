@@ -110,6 +110,14 @@ theorem cone_at_port {Palette : Type*}
   rfl
 
 include sphere in
+theorem cone_avoids_apex {Palette : Type*}
+    (colour : (FiveCycleNativeCone.graph rotation C side cut).Coloring Palette) (i : Fin 5) :
+    FiveCycleNativeCone.shoreColouring rotation sphere C side cut colour
+      (point rotation C side i) ≠ colour (NativeDiskCone.apex (S)) := by
+  rw [cone_at_port]
+  exact colour.valid (FiveCycleNativeCone.apex_ports rotation sphere C side cut i).symm
+
+include sphere in
 theorem cone_whole_field {Palette : Type*}
     (colour : (FiveCycleNativeCone.graph rotation C side cut).Coloring Palette)
     (v : NativeFaceSideRotation.Vertex (R) side) :

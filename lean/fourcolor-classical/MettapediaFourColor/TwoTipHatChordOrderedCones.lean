@@ -1,19 +1,22 @@
 import MettapediaFourColor.TwoTipHatChordCones
 import MettapediaFourColor.FiveCycleOrderedInterface
 import MettapediaFourColor.FiveCycleConeDegree
+import MettapediaFourColor.FiveCycleFanFillings
 
 /-!
 # The same closing edge supplies both strict caps and ordered Kempe-closed shores
 
 The original five source vertices index the complete boundary relations.
 The same actual two-sided cut constructs both smaller cones and supplies
-both ordered closure laws. This establishes the geometric interface for
+both ordered closure laws. Each side also supplies five strictly smaller
+source-rooted spherical fan fillings. This establishes the geometric interface for
 joint repair, without a cap colouring or successful boundary choice.
 -/
 namespace FourColor.TwoTipHatChordOrderedCones
 
 open SimpleGraph Mettapedia.GraphTheory.FourColor SimpleGraphDartRotation
 open GoertzelV24FaceOrbitIncidence GoertzelV24FaceDualConnectedness KempeBoundarySplit
+open EulerianSphere
 
 noncomputable section
 attribute [local instance] Classical.propDecidable
@@ -84,14 +87,20 @@ theorem supplied (noFour : TwoTipHatChordSupply.NoFour N)
         (FiveCycleNativeCone.graph N.rotation C side cut).degree v ≤ 6) ∧
       (∀ v, 4 ≤ (FiveCycleNativeCone.graph N.rotation C _ reverse).degree v) ∧
       (∀ v, v ≠ FiveCycleNativeCone.port N.rotation C _ reverse 0 →
-        (FiveCycleNativeCone.graph N.rotation C _ reverse).degree v ≤ 6) := by
+        (FiveCycleNativeCone.graph N.rotation C _ reverse).degree v ≤ 6) ∧
+      (∀ i : Fin 5, FiveCycleFanFillings.StrictFilling N.rotation N.sphere C side cut
+        (Nat.card G.Dart) i) ∧
+      (∀ i : Fin 5, FiveCycleFanFillings.StrictFilling N.rotation N.sphere C _ reverse
+        (Nat.card G.Dart) i) := by
   obtain ⟨C,atHub,atFirst,atSecond,side,cut,reverse,leftSphere,rightSphere,leftDarts,rightDarts⟩ :=
     TwoTipHatChordCones.supplied N noFour positive proper i j rigidI rigidJ closing
   exact ⟨C,atHub,atFirst,atSecond,side,cut,reverse,leftSphere,rightSphere,leftDarts,rightDarts,
     FiveCycleOrderedInterface.closed N.rotation N.sphere C side cut,
     FiveCycleOrderedInterface.closed N.rotation N.sphere C _ reverse,
     (cap_profile N C atHub side cut).1,(cap_profile N C atHub side cut).2,
-    (cap_profile N C atHub _ reverse).1,(cap_profile N C atHub _ reverse).2⟩
+    (cap_profile N C atHub _ reverse).1,(cap_profile N C atHub _ reverse).2,
+    FiveCycleFanFillings.strict_filling N.rotation N.sphere C side cut _ leftDarts,
+    FiveCycleFanFillings.strict_filling N.rotation N.sphere C _ reverse _ rightDarts⟩
 
 end
 end FourColor.TwoTipHatChordOrderedCones

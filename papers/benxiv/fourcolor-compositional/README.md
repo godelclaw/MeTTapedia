@@ -94,10 +94,25 @@ give minimum degree four and degree at most six away from the marked hub.
 At every boundary vertex the two cone degrees sum to the original degree
 plus four; each is at most its original degree. Restricted recursive cap
 admission still needs the remote-degree, odd-resource and low-neighbour
-conditions, possibly after normalization. Compatible complete colourings
-across the five ports remain open. Kempe closure alone supplies neither cap
-colourability nor a compatible pair of shore fields. The original five/six
-five-cut theorem cannot be applied to the ten-valent auxiliary hub.
+conditions, possibly after normalization.
+
+The [five fan fillings](../../../lean/fourcolor-classical/MettapediaFourColor/FiveCycleFanFillings.lean)
+are now actual spherical maps, one for each named boundary root. Each keeps
+every shore vertex and edge, has exactly four more darts than the open disk
+and six fewer than the cone, and is strictly smaller than the original source.
+Every complete fan colouring pulls back to the whole shore, with its chosen
+root differing from every other port. A cone colouring makes all five ports
+avoid its apex colour. The same actual cut supplies all six constructions
+on both shores. These statements do not assume or prove their restricted
+recursive admission or the existence of a colouring.
+
+Compatible complete colourings across the five ports remain open. Kempe
+closure alone supplies neither cap colourability nor a compatible pair of
+shore fields. Independent finite-rotation checks of the preserved control
+find a remote degree-four vertex and a four-fold repairing that control.
+Its identification with the generic cone and uniform normalization remain open.
+The original five/six five-cut theorem cannot be applied to the ten-valent
+auxiliary hub.
 
 Both strict induction hypotheses remain explicit; this is not yet the full
 five/six colouring theorem. The 72-vertex bound is not a base colouring
