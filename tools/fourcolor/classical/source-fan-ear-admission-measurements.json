@@ -1,0 +1,163 @@
+{
+  "status": "Lean_proved_actual_source_fan_admission_and_uniform_exact_edge_reflection",
+  "domain": "Actual pentagonal face-side fan fillings in finite simple spherical triangulations; the admission consumer is the explicitly preserved source-derived control, without original five/six ancestry.",
+  "results": [
+    {
+      "root": "FourColor.FanHoleStar.edge_reflected_complete",
+      "statement": "Every filled fan edge has an original edge or an apex-to-root preimage; valid for the stated native five/six fan operation."
+    },
+    {
+      "root": "FourColor.FiveCycleFanAdjacency.adjacency",
+      "statement": "Exact adjacency is the old induced shore graph plus the chosen root connections to the other boundary vertices."
+    },
+    {
+      "root": "FourColor.PentagonalSourceFanEar.profile",
+      "statement": "The actual saved fan supplies a degree-three ear whose ordered neighbour degrees are seven, six and six."
+    },
+    {
+      "root": "FourColor.NativeSecondaryRemoteEar.form",
+      "statement": "The paid ear operation constructs the existing native reduction record with admitted geometry, complete reconstruction, retained edge projections and six-dart descent."
+    },
+    {
+      "root": "FourColor.PentagonalSourceFanEar.normalized",
+      "statement": "The same actual fan that has no raw single-core marker supplies a concrete admitted smaller child, with odd noncore budget at most twelve."
+    },
+    {
+      "root": "FourColor.PentagonalSourceFanEar.strict_source",
+      "statement": "The supplied child has strictly fewer actual darts than the preserved source."
+    },
+    {
+      "root": "FourColor.PentagonalSourceFanEar.colourable",
+      "statement": "The actual fan colouring consumer retains parent native induction explicitly; source-size transport is an explicit premise."
+    }
+  ],
+  "scope_limits": [
+    "No universal fan occurrence supplier or original five/six-source ancestry is asserted.",
+    "Both unfinished induction hypotheses and independent original sources with at most72 vertices remain open.",
+    "A degree-five neighbour alternative is not covered by assuming the seven/six/six profile.",
+    "The operation normalizes auxiliary fan children; it does not directly apply to an admitted native map whose remote degrees are already at least five.",
+    "No additional coverage entry or original certificate dependency is removed."
+  ],
+  "audit": {
+    "roots": 23,
+    "reachable_declarations": 12443,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excluded": [
+      "Completed Four Colour theorem",
+      "Original configuration certificates",
+      "Classical discharging",
+      "Global colouring minimality",
+      "NativeSourceReturnFrontier.SourceSmaller"
+    ],
+    "geometric_roots_exclude_native_induction": true,
+    "colouring_consumer_retains_native_induction": true
+  },
+  "validation": {
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "compiler_options": [
+      "-Dpp.unicode.fun=true",
+      "-DautoImplicit=false",
+      "-DrelaxedAutoImplicit=false",
+      "-Dweak.linter.mathlibStandardSet=true",
+      "-DmaxSynthPendingDepth=3"
+    ],
+    "native_code_generation": false,
+    "fresh_unique_modules": 6,
+    "fresh_frontend_seconds": 57.343,
+    "fresh_warnings": 0,
+    "module_receipts": [
+      {
+        "module": "MettapediaFourColor.FanHoleEdgeReflection",
+        "source_sha256": "121e472352822befea5c42a046edd5b8db1cb9d5dee3c9d21a0485584733c811",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.443,
+        "olean_bytes": 108024,
+        "olean_sha256": "dbc772116798990444bea07847a6b43f14f14ce7bf24a3f80df71d9f106ba64e"
+      },
+      {
+        "module": "MettapediaFourColor.FiveCycleFanAdjacency",
+        "source_sha256": "b0aadd88f2ad4044b61a93eec9c0afcd272dfc78297a2dda72bd81a6170922b1",
+        "exit_code": 0,
+        "frontend_wall_seconds": 8.681,
+        "olean_bytes": 755672,
+        "olean_sha256": "49d340130b41f9a171756e148edfc0ae421f2b29da608cf04b38c47efff58bbc"
+      },
+      {
+        "module": "MettapediaFourColor.PentagonalSourceFanEar",
+        "source_sha256": "7af5df8119f0ed926dec0cc0e85ae9ebde1e91987eb8c17251bcb200d7a71441",
+        "exit_code": 0,
+        "frontend_wall_seconds": 17.27,
+        "olean_bytes": 484536,
+        "olean_sha256": "31d490023420481d7cd08deaa16f067c6efe5a9bb8eba50dda506ef91fd2c167"
+      },
+      {
+        "module": "MettapediaFourColor.NativeSecondaryRemoteEarForm",
+        "source_sha256": "d9093d759079a6e742d622d513e9ea449d2e3bdeb43e5c4b07b81b90f137f764",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.273,
+        "olean_bytes": 154888,
+        "olean_sha256": "4ffe26b1b0f9d03435f18d8b2e5980edf75de2ffd14599e12d11ecbd76261275"
+      },
+      {
+        "module": "MettapediaFourColor.PentagonalSourceFanEarAdmission",
+        "source_sha256": "a1f4cb5637f22b499fb2a220696eda74a34c0581ca69be22ac8f8b96635e753c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 10.455,
+        "olean_bytes": 587248,
+        "olean_sha256": "948abd00995179c07a7e2509eaafe12cbb0f78b170b5e9063e501ce0ac308098"
+      },
+      {
+        "module": "MettapediaFourColor.PentagonalSourceFanEarAudit",
+        "source_sha256": "e3e21cb8ae1dd00e81e5e758e646434028907ff47847207d4de4e5c789c2ca88",
+        "exit_code": 0,
+        "frontend_wall_seconds": 13.221,
+        "olean_bytes": 3200,
+        "olean_sha256": "6150f13a8aadc59ba0e9b83b6dfb854b92366a192e16624f5f48abca01311a8e"
+      }
+    ],
+    "source_and_object_hashes_verified_after_lane_gate": true,
+    "lane_gate": {
+      "jobs": 11747,
+      "cached_jobs_included": true,
+      "exit_code": 0,
+      "finished_utc": "2026-11-22T19:20:00+00:00",
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ]
+    }
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "rules": 32,
+    "additional_certificate_removals": 0,
+    "whole_proof_speedup_claimed": false
+  },
+  "document_validation": {
+    "pdf_pages": 493,
+    "input_sources": 11,
+    "pdf_file_links": 53,
+    "unresolved_reference_markers": 0,
+    "private_path_tokens": 0,
+    "rendered_pages": [
+      {
+        "page": 1,
+        "same_as_checked_preview": false
+      },
+      {
+        "page": 11,
+        "same_as_checked_preview": true
+      }
+    ],
+    "visually_checked_pages": [
+      1,
+      11
+    ],
+    "readme_file_links": 374
+  }
+}

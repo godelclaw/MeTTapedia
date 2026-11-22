@@ -213,6 +213,26 @@ this profile in the required fans remains open. The
 and [receipt](../../../tools/fourcolor/classical/remote-ear-normalization-measurements.json)
 keep those scopes separate.
 
+The [exact adjacency bridge](../../../lean/fourcolor-classical/MettapediaFourColor/FiveCycleFanAdjacency.lean)
+now identifies every filled edge: it is an old shore edge or a connection
+from the chosen root to another boundary vertex. The
+[actual fan ear](../../../lean/fourcolor-classical/MettapediaFourColor/PentagonalSourceFanEar.lean)
+therefore supplies the seven/six/six profile on the same source-derived fan
+that fails raw single-marker admission. Its
+[normalization](../../../lean/fourcolor-classical/MettapediaFourColor/PentagonalSourceFanEarAdmission.lean)
+constructs the existing native reduction record, with every admission field,
+an odd budget at most twelve, retained vertex and edge identities, complete
+colouring reconstruction and six fewer actual darts. The output is also
+strictly smaller than the actual source. The final colouring consumer
+retains parent native induction. The
+[uniform record producer](../../../lean/fourcolor-classical/MettapediaFourColor/NativeSecondaryRemoteEarForm.lean)
+reuses the paid-ear law; it introduces no successful-choice premise.
+The [audit](../../../lean/fourcolor-classical/MettapediaFourColor/PentagonalSourceFanEarAudit.lean)
+and [receipt](../../../tools/fourcolor/classical/source-fan-ear-admission-measurements.json)
+separate this actual supplied occurrence from universal fan supply and
+original five/six-source ancestry, which remain open. No additional
+classical certificate removal is credited.
+
 The earlier foundational constructions and their scoped consumers follow.
 
 The programme starts with actual operations, then proves where geometry
