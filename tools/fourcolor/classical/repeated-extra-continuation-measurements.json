@@ -1,0 +1,121 @@
+{
+  "status": "Lean_proved_whole_repeated_extra_source_continuation_under_two_explicit_parent_inductions",
+  "theorem": "FourColor.TwoTipRepeatedExtraContinuation.colourable",
+  "domain": "A recognized finite connected simple spherical triangulation with a ten-valent hub, two six-valent rim tips at cyclic distance three, five or seven, eight remaining degree-five rim vertices, every other vertex degree five or six, a chordless hub rim and one repeated actual extra neighbour of the tips.",
+  "geometrically_supplied_chain": [
+    "The actual source rotation supplies an induced four-cycle and a face-side cut.",
+    "The two complete native shores are endpoint-simple quadrilateral disks with the exact original port order.",
+    "Both diagonal fillings on each shore are actual smaller spherical maps in literal source darts.",
+    "Hub-diagonal admission and all tip-diagonal continuation cases supply complete shore colourings under the explicit parent induction hypotheses.",
+    "Actual simple disk geometry, Euler balance and triangular inner faces supply ordered Kempe closure without a colouring-existence assumption.",
+    "The two-diagonal Kempe law selects compatible complete witnesses on the whole shores.",
+    "The source cover, exact intersection and no-cross law reconstruct a complete colouring of the whole source."
+  ],
+  "joint_information": "Complete actual graph colourings are transported and aligned on all four shared boundary vertices; marginal boundary possibilities are not substituted for joint witnesses.",
+  "reuse_attribution": "The disk closure uses the Gonthier/Emery Kempe theorem through the existing faithful graph-colouring bridge; no completed Four Colour existence theorem or original reducibility certificate is used.",
+  "explicit_hypotheses": [
+    "NativeTwoSeamContinuation.Smaller for the actual parent.",
+    "NativeSourceReturnFrontier.SourceSmaller for the actual parent.",
+    "The source graph dart count is at most the parent dart count."
+  ],
+  "remaining_obligations": [
+    "Distinct-extra two-tip frontier and the other mixed-frontier cases.",
+    "Discharge of both parent induction hypotheses by exhaustive actual admitted reduction supply.",
+    "Independent colouring arguments for the original at-most-72-vertex bases.",
+    "Universal five/six closure, followed by higher-degree and arbitrary planar coverage."
+  ],
+  "audit": {
+    "independent_geometric_and_joint_witness_roots": 14,
+    "explicit_conditional_source_roots": 1,
+    "reachable_declarations": 26295,
+    "standard_axioms_only": true,
+    "excluded_dependencies": [
+      "Completed Four Colour theorem",
+      "Original configuration certificates",
+      "Classical discharging"
+    ],
+    "both_recursive_hypotheses_excluded_from_independent_roots": true,
+    "actual_cut_admission_strict_darts_disk_closure_and_compatible_complete_reconstruction_required": true
+  },
+  "validation": {
+    "fresh_unique_modules": 7,
+    "fresh_frontend_seconds": 35.7,
+    "fresh_warnings": 0,
+    "native_code_generation": false,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "source_and_object_hashes_verified_after_lane_gate": true,
+    "module_receipts": [
+      {
+        "module": "MettapediaFourColor.NativeDiskTraceClosure",
+        "source_sha256": "d6806f6b8cee5a2c17fa0b1b1fe1eb11b9e4ba3ef65d4624a73982683b19db9f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.243,
+        "olean_bytes": 469792,
+        "olean_sha256": "ce555f319aeb096f498b2ce32d2869f2ffbfeb6fe423e9169667d3c550adb329"
+      },
+      {
+        "module": "MettapediaFourColor.NativeQuadrilateralBoundaryOrder",
+        "source_sha256": "b8e7ffe46c344c227aab1470c7a33414f3709808321635934d98bd867e1a87eb",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.123,
+        "olean_bytes": 271504,
+        "olean_sha256": "d2784140d34b92909c54d1e2557e150edf59606b274ee2cb64351a110ba6ba29"
+      },
+      {
+        "module": "MettapediaFourColor.NativeQuadrilateralTraceClosure",
+        "source_sha256": "8a66722fb438df68ec0ce1617a3fdb4ab09a93b0c85196ee4eb117b629e42df4",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.986,
+        "olean_bytes": 54048,
+        "olean_sha256": "e6b81cfe7ed4e3ade89fe145324b3ca3a5fb4c1f9f1b199369243c8a748991b6"
+      },
+      {
+        "module": "MettapediaFourColor.FourCycleShoreTraceClosure",
+        "source_sha256": "6f082dda005df0ba5fd535448a75e44f8d0d76b84aa80c65d7c4fd4b6b066977",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.976,
+        "olean_bytes": 106616,
+        "olean_sha256": "b27f20cc26f2937a9266ad3cf5f1d98ae86184fe12de44f560dfb78a4aaed52d"
+      },
+      {
+        "module": "MettapediaFourColor.FourCycleGeometricGluing",
+        "source_sha256": "11dc1e60fbf6d36e9479109e8b5501d36f37e881834fc12f2c44449dbb8ac154",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.092,
+        "olean_bytes": 648000,
+        "olean_sha256": "a2b6bd1922795cefb0519c4c081ab47408b76057905aff4de66c7eee7db96870"
+      },
+      {
+        "module": "MettapediaFourColor.TwoTipRepeatedExtraContinuation",
+        "source_sha256": "c442e27d2c1f6565c3b9d8b6d7617b4623b3ceb0868d8ccc584bea5317ef5bd3",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.86,
+        "olean_bytes": 186456,
+        "olean_sha256": "fcf408852b0eeae7665bea46cf7184870b06f7c795517eb683553d12753be84c"
+      },
+      {
+        "module": "MettapediaFourColor.RepeatedExtraGluingAudit",
+        "source_sha256": "47d921985eeff5448cada7eba945dac6e5b6caeea65cce1b85aa540c28577279",
+        "exit_code": 0,
+        "frontend_wall_seconds": 9.42,
+        "olean_bytes": 3208,
+        "olean_sha256": "ca26b6e1ace17e18c93f3d5e5ef49770cfc73fdd5a1f713fde92fd47a5f0600c"
+      }
+    ],
+    "lane_gate": {
+      "jobs": 11747,
+      "cached_jobs_included": true,
+      "exit_code": 0,
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ]
+    }
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals_credited": 0
+  }
+}
