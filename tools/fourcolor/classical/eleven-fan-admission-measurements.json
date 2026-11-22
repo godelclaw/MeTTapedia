@@ -1,0 +1,173 @@
+{
+  "status": "Lean_proved_actual_eleven_fan_recursive_admission_and_five_ear_consumer",
+  "source": {
+    "class": "Finite simple spherical triangulations with one eleven-valent hub, all eleven hub neighbours five-valent, and every other vertex five- or six-valent.",
+    "whole_source_model": "FourColor.ClosedElevenFanModel.iso",
+    "supplied_smaller_geometry": "FourColor.ClosedElevenFanNative.smaller_geometry",
+    "complete_source_reconstruction": "FourColor.ClosedElevenFanNormalization.reconstruct"
+  },
+  "admission": {
+    "theorem": "FourColor.ClosedElevenFanContinuation.colourable",
+    "source_original_pentagons": 17,
+    "removed_distinct_five_valent_petals": 10,
+    "remaining_original_pentagons_at_most": 7,
+    "new_odd_exceptions": "At most five free ports; the retained tip was already five-valent.",
+    "outside_odd_bound": 12,
+    "odd_bound_theorem": "FourColor.ClosedElevenFanOddBudget.budget",
+    "offcore_degree_at_most": 6,
+    "remote_degree_at_least": 5,
+    "low_core_neighbour_degree_at_most": 4,
+    "minimum_three_supplied_by": "FourColor.NativeBoundedNormalization.normalize",
+    "strict_actual_darts": true,
+    "geometry_assumes_colourability": false,
+    "explicit_recursive_hypothesis": "FourColor.NativeTwoSeamContinuation.Smaller",
+    "recursive_hypothesis_discharged_by_this_step": false,
+    "source_smaller_hypothesis_used": false,
+    "universal_eight_odd_bound_needed": false
+  },
+  "actual_consumer": {
+    "theorem": "FourColor.NativeFiveEarRetainedHatContinuation.all_five",
+    "input": "An actual simple saturated native parent with five isolated ears, and an all-five core rim after their joint deletion.",
+    "operation": "The entire retained ear child supplies the source rotation, eleven-fan normalization and admitted strict native child.",
+    "witnesses": "Every complete child colouring reconstructs the same whole source, followed by shared ear reconstruction to the complete native parent.",
+    "residual_theorem": "FourColor.NativeFiveEarRetainedHatContinuation.colourable_or_six",
+    "residual": "An actual six-valent core neighbour in the joint ear child; its geometry and admission are not solved here."
+  },
+  "uniform_auxiliary_laws": {
+    "degree_balance": "FourColor.SingleClusterFacialNormalization.degree_balance",
+    "scope": "Every connected single-cluster quotient with supplied connected complement and actual spherical rotation.",
+    "exterior_digon_classification": "FourColor.ClosedFanRetainedHatDigons.outside_digon",
+    "classification_scope": "Every positive paired width, with injective ports and independent selected hats."
+  },
+  "remaining": {
+    "exceptional_six_rim_branch": "open",
+    "other_saturated_native_branches": "open",
+    "both_full_recursive_interfaces_discharged": false,
+    "independent_original_at_most_72_vertex_bases": "open",
+    "universal_five_six_colourability": "open",
+    "arbitrary_planar_compositional_coverage": "open",
+    "additional_original_certificate_removals": 0
+  },
+  "audit": {
+    "roots": 25,
+    "reachable_declarations": 23093,
+    "standard_axioms_only": true,
+    "excludes_complete_four_colour_theorem_original_certificates_discharging_and_minimality": true,
+    "degree_geometry_excludes_recursive_colourings_and_colouring_repairs": true,
+    "continuation_uses_only_explicit_strict_native_induction": true,
+    "requires_whole_graph_isomorphism_actual_dart_descent_and_complete_reconstruction": true
+  },
+  "validation": {
+    "fresh_modules": 11,
+    "fresh_frontend_seconds": 70.305,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.SingleClusterFacialNormalization",
+        "source_sha256": "b009a9114fdf975467748b6708675598eed80f9ee015e72bbed47f7cef113f1a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.91,
+        "olean_bytes": 355160,
+        "olean_sha256": "abfd87b1af1e63eac5cf4364ec8d572f409f6fe723d5e8e6a9c7fe183cac4bdc"
+      },
+      {
+        "module": "MettapediaFourColor.ClosedFanRetainedHatTriangles",
+        "source_sha256": "c2d76eff525b4e02407e1c6932f2a016c686aac35fb0e9aefd453441073c9fb8",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.715,
+        "olean_bytes": 258480,
+        "olean_sha256": "97810117a490474c5d9fba5b3e38c647a6194118c67a76206cbab9686a9871ba"
+      },
+      {
+        "module": "MettapediaFourColor.ClosedFanRetainedHatDigons",
+        "source_sha256": "fc9e0bdfe20007cef7213795cf03d22f62e84221f29da81a32051908a05d96b4",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.672,
+        "olean_bytes": 106320,
+        "olean_sha256": "d41921ec0f4fa959775d797e46b09ff9bbaefcb0a6cca222681396bc4bd37919"
+      },
+      {
+        "module": "MettapediaFourColor.ClosedElevenFanNormalization",
+        "source_sha256": "bfd5810fb264c53d264e6d29dba8acdb9580cab56cc3055ced53b32a56b3420f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.679,
+        "olean_bytes": 241280,
+        "olean_sha256": "5ad1340078a01b29d868370deabb9fa620d6df51f7fca37cf9093807621e71f5"
+      },
+      {
+        "module": "MettapediaFourColor.ClosedElevenFanPentagons",
+        "source_sha256": "2be92d9b03af8ff39f7c7eed544f021cf632486fcfce4ddc2b4fd9029494c000",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.083,
+        "olean_bytes": 290344,
+        "olean_sha256": "898e4c00e79961a57bd87f6ba4ad7be4e195f0386c5a6c69fcd6455287df4243"
+      },
+      {
+        "module": "MettapediaFourColor.ClosedElevenFanDegreeBounds",
+        "source_sha256": "3f7e2ba613747b62aa5ba0247819405739351990ef814ec4b25d97199e4ae13f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.593,
+        "olean_bytes": 431024,
+        "olean_sha256": "e2481d271f233de8032363add7e419271483a01eda529b9dbf7e2981ac95bff7"
+      },
+      {
+        "module": "MettapediaFourColor.ClosedElevenFanOddBudget",
+        "source_sha256": "8d1630321b53504f2bf96c7be61edb2ccf1995dbae79d4b23cdd6115bfa16e0a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.855,
+        "olean_bytes": 436328,
+        "olean_sha256": "2821237261dd370a2278618f31e80ec04957ec1156a21a371c1d874fae182fc6"
+      },
+      {
+        "module": "MettapediaFourColor.ClosedElevenFanLowVertex",
+        "source_sha256": "23b0311ae7630f781a74fe580ee040f95b9b42d74ecba3e90bdf29f5f858220f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.944,
+        "olean_bytes": 284568,
+        "olean_sha256": "edaa1c05f61081a3d02390f6a8ecb454180101b527cf196110ae312f4e0d7a0b"
+      },
+      {
+        "module": "MettapediaFourColor.ClosedElevenFanContinuation",
+        "source_sha256": "ec23dc652c6d4d9be05fa56567498ead69549fcb16a84acf938d4c85bbc7c49e",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.738,
+        "olean_bytes": 153920,
+        "olean_sha256": "a51189307680d888810bfcdf91f135087e3519a358bd5d0802464f8d125a9bed"
+      },
+      {
+        "module": "MettapediaFourColor.NativeFiveEarRetainedHatContinuation",
+        "source_sha256": "f8ff80e1a539712e6105e298633ba1733614dc4d91282d8b11c7a680123ea3f3",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.762,
+        "olean_bytes": 217776,
+        "olean_sha256": "5f43917f2f504f3dc42f2a78b6f817028d4b26e59d4fd1a0741ec0144e9602bd"
+      },
+      {
+        "module": "MettapediaFourColor.ClosedElevenFanContinuationAudit",
+        "source_sha256": "d34e17e5db06950513791e8b5c0476604e6b12e37957907b2377fd7746576bfe",
+        "exit_code": 0,
+        "frontend_wall_seconds": 22.354,
+        "olean_bytes": 3208,
+        "olean_sha256": "c123665aa18cba0257c88a70b8909970fa6238f838d9a8a720bcbc3289268ef2"
+      }
+    ],
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "native_code_generation": false,
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "jobs": 11747,
+      "exit_code": 0,
+      "cached_jobs_included": true,
+      "fresh_leaf_checks_reported_separately": true
+    }
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32
+  }
+}
