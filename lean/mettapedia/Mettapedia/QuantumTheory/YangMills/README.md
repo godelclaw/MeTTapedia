@@ -6938,10 +6938,22 @@ are allowed. Charts are needed only at changed kernels; the actual ordered
 path incidence gives `65/8` times fine-link movement. Movement `K*theta`
 in the stated thermal window gives `872*K*p^4/beta`. The actual normalized
 joint-cost theorem combines this with the local action remainder, keeping
-all normalizers and retained path loops. These are quaternion response
-quadratics; identifying the complete logarithmic/winding reference,
-proving uniform spatial tails and paying the actual bad-field/reference
-ratio remain open. No signed reserve or RG contraction is inferred.
+all normalizers and retained path loops.
+
+[WilsonHaarSourceQuadratic.lean](WilsonHaarSourceQuadratic.lean) compares the
+ordered path remainder at two fields in a common reference. At flat
+compatible references it uses the exact covariant curl and the derivative
+of the implementing averaged block. For changed kernels the modulus is
+`160*s*theta^2 + (3*s+848)*(10*theta)^3` times occurrence and retained-link
+movement. The full normalized history comparison counts the original
+Wilson action once and retains every finite-width path loop. The kinetic
+part in the canonical flat reference family is exactly the native real
+row energy in relative imaginary coordinates. In the thermal window a
+supplied movement bound `K*p/sqrt(beta)` gives remainder error at most
+`11752*K*p^3/sqrt(beta) + 7957000*K*p^4/beta`. The chart premises apply only
+at changed plaquettes and kernels. The uniform source movement budget,
+completed winding reference comparison and actual exceptional integrals
+remain open.
 
 The [curved-background diagnostic](../../../../../tools/yang-mills/curved_current_reserve.py)
 retains noncommuting thermal profiles, selected rooted-coordinate contacts,

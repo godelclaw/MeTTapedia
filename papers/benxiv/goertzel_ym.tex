@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{22 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9bd14e33b8f0ef3094401a1e4af1eebed7819d79/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9bd14e33b8f0ef3094401a1e4af1eebed7819d79/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9bd14e33b8f0ef3094401a1e4af1eebed7819d79/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d51eee2dacec2821d7e6b6ba8f7ee91526cf6a3c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d51eee2dacec2821d7e6b6ba8f7ee91526cf6a3c/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d51eee2dacec2821d7e6b6ba8f7ee91526cf6a3c/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -14625,11 +14625,59 @@ thermal error is $872Kp^4/\beta$.
 The native \texttt{local\_jointCost\_defect\_difference} combines this
 with the preceding action estimate for the actual normalized joint cost.
 The extracted expression keeps the action and path-constraint quadratics
-and every retained path loop. These quaternion response quadratics are
-not yet identified with the complete logarithmic/winding Gaussian
-reference. The source-direction word remainder, uniform coefficient-tail
-budget, transformed bad integral, common-reference ratio and signed
-reserve remain open.
+and every retained path loop. The next comparison expresses the path
+response in the original fine-link tangent variables.
+
+\paragraph{The covariant history quadratic.}
+\ymlean{WilsonHaarSourceQuadratic} now identifies the tangent operators
+in the local comparison. In an ordered word of length $N$, if each of two
+factor lists lies within chord $\theta$ of a common reference list, the
+change in the remainder after the first response is at most $N\theta$
+times the sum of changed factor chords. Each inverse or repeated occurrence
+is charged in the original order. The actual paths have at most ten
+factors. Replacing the imaginary path constraint by its true fine-link
+response costs at most $320\theta^2$ times the sum of the average occurrence
+movement and the retained-link movement in the difference of squared
+constraints. With the exact retained loops, the resulting normalized
+kernel remainder has modulus
+\[
+ M_s(\theta)=160s\theta^2+(3s+848)(10\theta)^3,
+ \qquad s\geq0,\quad 0\leq10\theta\leq1.
+\]
+
+At compatible flat reference fields on all scales, the action quadratic
+is one half of the covariant curl energy. The path response is the exact
+derivative of the implementing averaged block. Let $\mathcal P$ be the
+matched kinetic cost evaluated on the relative imaginary link scores,
+plus the exact retained loops from every kernel. In a history of any finite
+depth the actual normalized cost $H$ contains the original Wilson action
+once. Take $D_{\rm fin}$ for the sum of finest-link chord movements,
+$D_{\rm hist}$ for the sum over every integrated field, and $D_{\rm ret}$
+for the retained field. The difference of remainders obeys
+\[
+ |\Delta(H-\mathcal P)|\leq36\beta_{\rm in}\theta^2 D_{\rm fin}
+   + M_s(\theta)\bigl(\tfrac{73}{8}D_{\rm hist}-D_{\rm fin}+D_{\rm ret}\bigr),
+ \qquad s=\alpha\beta_{\rm in},\quad \beta_{\rm in}\geq0.
+\]
+The chart hypotheses concern changed plaquettes and changed kernels,
+including all ordered occurrences at those kernels. Unchanged rows may
+have arbitrary fields. The coefficient $73/8$ counts each intermediate
+field once as fine and once as retained. The finest field enters a kernel
+only as fine and therefore has coefficient $65/8$.
+
+In the independent Haar variables, each free-link relative score is its
+imaginary quaternion coordinate. On the canonical family obtained by
+lifting a flat coarse reference, the kinetic part of $\mathcal P$ is
+$\beta_{\rm in}/2$ times the squared norm of the native real row operator
+on those coordinates and the retained relative scores. The retained field
+itself can be nonflat. For fixed retained field and $\beta_{\rm in}=\beta_{\rm start}$,
+$s=4\beta_{\rm start}$, take $1\leq\beta$, $\beta_{\rm start}\leq2\beta$,
+and $\theta=p/\sqrt\beta$. Under the local charts and a supplied total
+free-link movement bound $K\theta$, the thermal error is bounded by
+$11752Kp^3/\sqrt\beta+7957000Kp^4/\beta$. The uniform movement estimate for
+the proposed source map, comparison with the completed reference including
+its winding terms, and the actual exceptional and normalization costs
+remain open.
 
 \paragraph{Birth of discarded root patterns.}
 \ymlean{WilsonRootNoiseBirth} controls actual rooted fluctuations before
