@@ -1,0 +1,124 @@
+{
+  "status": "Lean_proved_physical_supplier_obstruction_and_conditional_four_cycle_reconstruction",
+  "physical_obstruction": {
+    "vertices": 24,
+    "actual_darts": 132,
+    "geometry": "Connected simple spherical triangulation, ten-valent marked core, every noncore vertex of degree five or six; chordless core rim with two six-valent tips and eight five-valent vertices.",
+    "recognized": "The fixture satisfies every field of TwoTipFourRecognition.Form, and its selected attachments are the actual complete-star attachments of that model.",
+    "failed_assertion": "The geometric recognition alone supplies independent selected attachments and a connected quotient complement.",
+    "kernel_proved": [
+      "Two actual selected attachments are adjacent",
+      "Two six-valent tips have the same extra exterior vertex",
+      "The proposed cluster has disconnected complement",
+      "A chordless separating four-cycle has two actual fourteen-vertex shores",
+      "The shared extra vertex has degree six and only six-valent neighbours"
+    ],
+    "original_five_six_source_reachability_proved": false,
+    "colourability_refuted": false,
+    "compositionality_refuted": false
+  },
+  "positive_law": {
+    "domain": "Any pair of genuine graph-colouring boundary relations on four ordered ports, each with Kempe closure and complete witnesses separating each opposite pair.",
+    "mechanism": "A noncrossing component exchange supplies two of three joint trace states on each shore. A common trace and one global palette translation align complete colouring witnesses at all four shared vertices.",
+    "actual_graph_reconstruction": "For actual induced shores covering a graph, overlapping only at the four ports and with no cross-interior edges, the compatible complete witnesses reconstruct one complete source colouring.",
+    "attribution": "Structural chromogram matching and Kempe component switching reuse Gonthier/Emery; no novelty claim is made for the classical four-cycle argument.",
+    "explicit_inputs": [
+      "Geometric Kempe closure for each shore",
+      "Independent complete colourings of both diagonal fillings on each shore"
+    ],
+    "diagonal_geometry_and_induction_admission_supplied": false
+  },
+  "audit": {
+    "roots": 17,
+    "reachable_declarations": 8735,
+    "standard_axioms_only": true,
+    "excluded": [
+      "Completed Four Colour existence theorem",
+      "Original configuration certificates",
+      "Classical discharging",
+      "Both recursive colouring hypotheses"
+    ],
+    "structural_chord_matching_retained": true
+  },
+  "validation": {
+    "fresh_unique_modules": 6,
+    "fresh_frontend_seconds_latest_per_module": 31.389,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified_after_lane_gate": true,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "native_code_generation": false,
+    "lane_gate": {
+      "jobs": 11747,
+      "cached_jobs_included": true,
+      "exit_code": 0,
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ]
+    },
+    "module_receipts": [
+      {
+        "module": "MettapediaFourColor.TwoTipPinchedControl",
+        "source_sha256": "7d0900c7f438c556bc58d8183955aaaf60a7f329955b17aec1850873e8fd40d6",
+        "exit_code": 0,
+        "frontend_wall_seconds": 8.28,
+        "olean_bytes": 2256344,
+        "olean_sha256": "99f1a1f9fd0c39a1d7c51868ac7f3b2823a502d57e8872e847bc1b19d4f3a287"
+      },
+      {
+        "module": "MettapediaFourColor.TwoTipPinchedRecognition",
+        "source_sha256": "ef002800ab5436f2ad947b4d698208affabaf983cfa4aa5a24dd21b4ee653821",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.258,
+        "olean_bytes": 509592,
+        "olean_sha256": "8bc481779de05854a4549bf639c1e52c7c29484dd89c06b4a4055ee12c8b6e39"
+      },
+      {
+        "module": "MettapediaFourColor.FourCycleKempeStates",
+        "source_sha256": "3236520957f8024823044d6a4aa5d1391cb55b353ff7050df2027d7dee838a0b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.852,
+        "olean_bytes": 467448,
+        "olean_sha256": "07407dae94dc5472d27abeda075a5d86b92f4821a8a3f184c7b049994aa21907"
+      },
+      {
+        "module": "MettapediaFourColor.FourCycleJointColouring",
+        "source_sha256": "62a37514e2ad3d488ab1d5a6efb8e9046a972ddbd39c5e080ef60b5655150ea8",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.092,
+        "olean_bytes": 145160,
+        "olean_sha256": "52e3cc77bc9b51f1e4e91325c77c8fdd642a0bc0d3da00c7e924e8a3be6ca0c3"
+      },
+      {
+        "module": "MettapediaFourColor.FourCycleShoreReconstruction",
+        "source_sha256": "0f2ef7d36c07c6bbcc6ee07637d02f5e0da3ee37d2f35d05ffe371eeb67f961b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.599,
+        "olean_bytes": 129144,
+        "olean_sha256": "0e13a11f7da39c0fa26c7011c2f439edf3f5eb69bf784e1e16ecccd30557bd76"
+      },
+      {
+        "module": "MettapediaFourColor.PinchedFourCycleAudit",
+        "source_sha256": "f08b8dfd127a8d511556cbb04d849ef27c6620cc118db72f53314b6fd5d1cb02",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.308,
+        "olean_bytes": 3336,
+        "olean_sha256": "5ea6d2765efa89456d935db90e7536f421bd8c90a5a822ad0364fcfa6924dc97"
+      }
+    ]
+  },
+  "remaining": [
+    "Actual diagonal-filled shore admission and strict dart descent",
+    "Other mixed ear branches",
+    "Both recursive induction hypotheses",
+    "Independent small original source bases",
+    "Universal five/six theorem",
+    "Higher-degree coverage"
+  ],
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals_credited": 0
+  }
+}
