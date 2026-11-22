@@ -1,0 +1,125 @@
+{
+  "status": "Lean_proved_geometrically_supplied_retained_hat_reduction_for_actual_eleven_rims",
+  "source": {
+    "class": "Finite simple spherical triangulations with one eleven-valent hub, every hub neighbour five-valent, minimum degree five, and every other vertex of degree five or six.",
+    "whole_graph_isomorphism": "FourColor.ClosedElevenFanModel.iso",
+    "rotation": "The source cyclic rotation is transported by the same whole-graph dart equivalence."
+  },
+  "supply": {
+    "theorem": "FourColor.ClosedElevenFanNative.connected",
+    "injective_ports": true,
+    "independent_selected_hats": true,
+    "complete_retained_tip_star": true,
+    "actual_middle_facial_corners": true,
+    "connected_entire_complement": true,
+    "colourability_assumed_for_geometry": false
+  },
+  "smaller_map": {
+    "theorem": "FourColor.ClosedElevenFanNative.smaller_geometry",
+    "literal_cluster": "Hub, ten paired petals and first five alternating outer hats; final hat retained.",
+    "faithful_planar_carrier": true,
+    "strict_actual_dart_descent_relative_to_whole_source": true
+  },
+  "reconstruction": {
+    "theorem": "FourColor.ClosedElevenFanNative.reconstruct",
+    "input": "Every proper complete colouring of the actual smaller carrier.",
+    "output": "A whole quotient colouring, its complete final exterior after at most one actual singleton Kempe exchange, and a compatible complete colouring of the original source.",
+    "all_exterior_edges_and_values_retained_from_same_final_field": true,
+    "favourable_colouring_choice_assumed": false
+  },
+  "admission_controls": {
+    "status": "Program_checked_only",
+    "construction": "Two explicit spherical caps, with and without one extra flat annulus; no colouring search or census.",
+    "pentagon_outer_row": {
+      "source_vertices": 30,
+      "source_darts": 168,
+      "normalized_vertices": 15,
+      "normalized_darts": 78,
+      "normalized_outside_odd": 2
+    },
+    "flat_outer_row": {
+      "source_vertices": 41,
+      "source_darts": 234,
+      "normalized_vertices": 26,
+      "normalized_darts": 144,
+      "normalized_outside_odd": 10
+    },
+    "implication_refuted": "Every such retained-hat quotient normalizes to at most eight odd vertices outside the core.",
+    "not_refuted": "Admission under the existing twelve-odd strict induction ceiling.",
+    "original_source_frontier_reachability_of_controls": "not claimed",
+    "universal_labelled_degree_budget_Lean_proof": "open"
+  },
+  "remaining": {
+    "normalized_degree_upper_six_remote_minimum_five_and_outside_odd_at_most_ten": "open",
+    "degree_restricted_recursive_child_admission": "open",
+    "both_full_recursive_interfaces_discharged": false,
+    "independent_original_small_bases": "open",
+    "universal_five_six_colouring": "open",
+    "higher_degree_coverage": "open",
+    "additional_original_certificate_removals": 0
+  },
+  "audit": {
+    "roots": 14,
+    "reachable_declarations": 22267,
+    "standard_axioms_only": true,
+    "excludes_complete_theorem_original_certificates_discharging_minimality_and_external_recursive_colourings": true,
+    "geometry_independent_of_colouring_repairs": true,
+    "complete_original_source_reconstruction_requires_whole_graph_model_supplied_complement_and_physical_history": true
+  },
+  "validation": {
+    "fresh_modules": 4,
+    "fresh_frontend_seconds": 25.393,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.ClosedElevenFanModel",
+        "source_sha256": "c75f5fb78595ccadda6ab6f05ae49998b002e072375a555d0b86ea1ed51c31ee",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.048,
+        "olean_bytes": 1111016,
+        "olean_sha256": "55601a54f2a52ef74f9d0008c628e49d26b5dfe9b2bffc7c3cf4e73a7067ab6c"
+      },
+      {
+        "module": "MettapediaFourColor.ClosedElevenFanConnected",
+        "source_sha256": "710ccc147e40419b211f9e45fc30c00c65d42f434053e155945869eebfa730b9",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.53,
+        "olean_bytes": 1281600,
+        "olean_sha256": "477d494b479056c665e9fb325e550e23fb32d27feec5b2073b06e64176881ce8"
+      },
+      {
+        "module": "MettapediaFourColor.ClosedElevenFanNative",
+        "source_sha256": "c8c0bb329ddb0b774aea207060d652f45cee7623bed27264ffbaab8265dee305",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.084,
+        "olean_bytes": 346768,
+        "olean_sha256": "e17a3b5144c20a882c9d720897f3e677d9dcf5506d4a284cae03278c484bed74"
+      },
+      {
+        "module": "MettapediaFourColor.ClosedElevenFanNativeAudit",
+        "source_sha256": "705337acd9e171027431de4285488cb5a8aee981901540b49f2731c9779d9127",
+        "exit_code": 0,
+        "frontend_wall_seconds": 8.731,
+        "olean_bytes": 3208,
+        "olean_sha256": "9189cc112be8939c66b5c13b81b1b5875ac25b3224a2f490110e5933b4436fb3"
+      }
+    ],
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "native_code_generation": false,
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "jobs": 11747,
+      "exit_code": 0,
+      "cached_jobs_included": true
+    }
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32
+  }
+}
