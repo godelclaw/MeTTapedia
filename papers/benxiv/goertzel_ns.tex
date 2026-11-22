@@ -50,7 +50,7 @@
 Three-Dimensional Navier--Stokes:\\
 Formal Results, Analytic Mechanisms and the Open Budget}
 \author{The MeTTapedia formalization effort}
-\date{October 31, 2026}
+\date{November 22, 2026}
 
 \begin{document}
 \maketitle
@@ -58,8 +58,8 @@ Formal Results, Analytic Mechanisms and the Open Budget}
 
 \begin{abstract}
 Ben Goertzel's programme connects stochastic viscosity, evolving vorticity
-geometry and control of complete histories. Arbitrary-data global
-regularity on the torus and whole space remains open. The central question
+geometry and control of complete histories. No unconditional arbitrary-data
+regularity theorem on either domain is established here. The central question
 is whether surrounding unforced fluid can indefinitely recreate dangerous
 stretching, and what finite original resource pays for its renewal.
 
@@ -70,26 +70,25 @@ unforced statement, retaining the full anisotropic angular-mean bounds
 and the exact weighted angular defect. Those hypotheses are not derived
 from arbitrary initial data.
 
-The present analytic estimates pay two unbounded components of an
-above-original-threshold angular reserve. At auxiliary heat age $\rho$,
-all nonlinear interactions with an input below a boundary proportional to
-$\rho^{-1/26}$ have a finite original-energy payment. Retaining the nested
-high-input tails then pays their returns into a smooth output band with
-scale $\rho^{-5/52}$. These estimates hold on every available smooth
-unforced prefix in both domains, at arbitrary amplitude, with changing
-geometry, complete pressure and shared phases retained. One nonnegative
-remaining-energy value carries expenditure across all segments. The
-functional, kernel and physical-history arguments are analytic, supported
-by exact source and scalar checks; they are not new Lean certificates.
+The analytic calculations distinguish paid source observations from the
+critical history required for continuation. In particular, kinetic
+dissipation pays the complete weak force from an angular Fourier tail,
+with its exact weighted test norm retained. Compact unforced data show
+that angular waves can create a genuine mean-vorticity parent. A separate
+calculation of the actual endpoint Cauchy receiver identifies how spatial
+noise turns its adjoint direction; qualitative angular rank does not give
+a uniform depletion rate. These arguments are analytic, with finite
+algebraic checks, and are not new Lean certificates.
 
-The remaining obligation is a finite original-data allowance for the signed
-large-amplification history with both inputs and output above those growing
-boundaries. The stated energy estimates do not reach the natural heat
-frequency, and an exact covering test retains full nonlinear Navier--Stokes
-on the main rescaled heat window. No arbitrary-data regularity theorem
-follows. Earlier stochastic identification results, conditional geometric
-routes, physical comparisons and the audit of the original SG--Cole--Hopf
-adjoint hypothesis remain in the body and appendices.
+No finite original-data bound for the remaining critical joint history is
+established. Weak source control, a logarithmic deformation observation,
+and favorable restricted-family payments do not supply that bound. The
+announced unforced collapsing construction of Alp\"oge and Buckmaster
+would contradict the desired arbitrary-data regularity conclusion if its
+numerical certificate is validated; that validation is not supplied here.
+The opening proof map separates this issue from the retained formal
+continuation implications and from the earlier SG--Cole--Hopf audit,
+stochastic identification results and geometric mechanisms.
 \end{abstract}
 
 \setcounter{tocdepth}{1}
@@ -97,11 +96,235 @@ adjoint hypothesis remain in the body and appendices.
 \tableofcontents
 \clearpage
 
+\section*{Current proof map: the critical history remains unpaid}
+\addcontentsline{toc}{section}{Current proof map: the critical history remains unpaid}
+\label{sec:november-proof-map}
+
+\paragraph{The intended theorem and its quantifiers.}
+For each stated domain $D$, admissible smooth solenoidal datum $u_0$,
+viscosity $\nu>0$ and prescribed finite horizon $H$, the desired input is
+one finite number $K_D(u_0,\nu,H)$ such that every actual smooth unforced
+prefix $u$ from that datum satisfies
+\[
+ \int_0^S\|\operatorname{curl}u(t)\|_{L^\infty(D)}\,dt
+       \le K_D(u_0,\nu,H),\qquad 0<S\le H.
+\]
+All domain-specific admissibility hypotheses of the continuation
+interfaces remain in force. The bound must be chosen before the unknown
+future solution; a supremum over uncontrolled prefixes does not prove its
+finiteness. No such arbitrary-data bound is established in this work.
+
+\paragraph{What the formal receiving theorems establish.}
+The whole-space and periodic stochastic Cauchy continuation interfaces
+turn a supplied joint
+Cauchy representation and a finite original-data expected-deformation
+envelope into their stated continuation conclusions. Their hypotheses
+retain the probability law, measurability, integrability and the common
+inverse label. They permit exponential growth on a finite horizon; they
+do not assume a uniform contraction of every direction. Their role is
+conditional: constructing a stochastic representation or proving the
+missing deformation bound remains a separate obligation wherever it is
+not already discharged by another theorem.
+
+The certified robust Constantin--Ignatova--Vicol exclusion retains its
+full anisotropic angular-mean hypotheses and its exact weighted angular
+defect tending to zero. Those hypotheses are not consequences of
+arbitrary initial data. Finite rotational symmetry alone does not imply
+that the continuous angular defect vanishes. These conditional results
+are distinct from the intended unconditional theorem.
+
+\paragraph{A complete weak source payment.}
+Fix an axis, and let $P_0$ denote rotation-covariant angular averaging.
+For $N\ge2$, let $w_N$ be the vector angular Fourier tail whose
+\emph{cylindrical components} have indices $|j|\ge N$, and set
+\[
+ R_N=P_0(w_N\otimes w_N),\qquad F_N=-\operatorname{div}R_N.
+\]
+On $\mathbb R^3$ use the whole space. On the torus use an embedded
+Euclidean ball centered on the axis, with test fields compactly supported
+inside it. Rotations of that ball are not asserted to be global torus
+automorphisms. Its exterior traces remain those of the original fluid.
+Write $r$ for distance to the axis, and use physical volume throughout.
+
+For one angular mode $(a,b,c)e^{ij\theta}$ the physical angular derivative
+has cylindrical coefficients
+\[
+ (ija-b,\;ijb+a,\;ijc)e^{ij\theta}.
+\]
+The transverse squared singular values are $(|j|-1)^2$ and $(|j|+1)^2$.
+Angular Parseval and the rotation invariance of the Euclidean Dirichlet
+form therefore give
+\[
+ (N-1)^2\int\frac{|w_N|^2}{r^2}
+       \le \int|\nabla w_N|^2\le\int|\nabla u|^2.
+\]
+For a torus ball the last integral can be enlarged to the true global
+periodic Dirichlet energy. This argument uses no separate local energy
+inequality or boundary cancellation. The vector gap is $N-1$, not the
+scalar $N$; for example, a transverse mode of index one can be a constant
+Cartesian vector.
+
+If $E(t)=\|u(t)\|_2^2$, the actual global identity
+$E'=-2\nu\|\nabla u\|_2^2$ proves the all-prefix bound
+\begin{equation*}
+ \int_0^S\int\frac{|w_N|^2}{r^2}
+       \le \frac{E(0)}{2\nu(N-1)^2}.
+ \tag{W}
+ \label{eq:angular-weak-source-bank}
+\end{equation*}
+For a smooth compact axisymmetric vector test $\Phi$, retain the norm
+\[
+ L_\Phi=\sup_{t,x}r^2\|\operatorname{sym}\nabla\Phi(t,x)\|_{\rm op}.
+\]
+Tensor averaging and integration by parts yield
+\[
+ \langle F_N,\Phi\rangle
+   =\int(w_N\otimes w_N):\operatorname{sym}\nabla\Phi,
+ \qquad
+ \int_0^S|\langle F_N,\Phi\rangle|\,dt
+       \le\frac{L_\Phi E(0)}{2\nu(N-1)^2}.
+\]
+When $L_\Phi$ is bounded from original information, the nonnegative
+reserve $L_\Phi E(t)/[2\nu(N-1)^2]$ pays this entire observation, carrying
+spent energy across successive segments. It is not a fresh allowance at
+each segment. This analytic source estimate holds without smallness of
+the supplied smooth prefix. It does not bound a test norm determined by
+an uncontrolled future receiver.
+
+\paragraph{Actual creation of an internal parent.}
+The rotation-covariant mean $v=P_0u$ obeys the actual equation
+\[
+ v_t+(v\cdot\nabla)v+\nabla P_0p
+       =\nu\Delta v-\operatorname{div}P_0((u-v)\otimes(u-v)).
+\]
+Its force is generated by the same fluid. To see a non-gradient source,
+choose a smooth $f(r,z)$ compactly supported away from the axis, equal to
+$rz$ near $(1,1)$, and take the curl of the compact vector potential
+$A_z e_z$, where $A_z=rf(r,z)\cos(m\theta)/m$, $m\ge2$. Its components are
+\[
+ u_r=-f\sin(m\theta),\qquad
+ u_\theta=-\frac{f+rf_r}{m}\cos(m\theta),\qquad u_z=0.
+\]
+The initial angular mean is zero. Direct averaging, including the
+cylindrical connection terms, gives near $(1,1)$
+\[
+ P_0((u\cdot\nabla)u)_r
+       =rz^2\left(\frac32-\frac2{m^2}\right),
+ \qquad
+ \partial_t(\operatorname{curl}v)_\theta\big|_{t=0}
+       =-rz\left(3-\frac4{m^2}\right).
+\]
+Canonical pressure cannot cancel this curl source. Local unforced NS
+theory supplies an actual short-time evolution; no pressure, mode or
+parent is frozen thereafter. A rescaled compact initial version gives
+the same local conclusion on the torus, without imposing a global
+rotational symmetry there. This is parent creation, not indefinite
+maintenance of a prescribed force. The full energy still decreases.
+
+\paragraph{Why the weak bank is not the critical payment.}
+Put $a=T-t$, $y=x/\sqrt a$ and $s=\log(T/a)$. For a possible similarity
+history $w_N=a^{-1/2}W_N(s,y)$,
+\[
+ \int\frac{|w_N|^2}{r^2}\,dx
+       =a^{-1/2}\int\frac{|W_N|^2}{r_y^2}\,dy.
+\]
+Its physical time integral can be finite. If
+$F_N=a^{-3/2}\mathcal F_N(s,y)$, observing the force against a fixed
+rescaled test $\Phi(y)$ over similarity time requires the physical test
+\[
+ \Psi(t,x)=a^{-1}\Phi(x/\sqrt a),\qquad
+ \|r^2\operatorname{sym}\nabla\Psi\|_\infty
+       =a^{-1/2}\|r_y^2\operatorname{sym}\nabla\Phi\|_\infty.
+\]
+The additional inverse square root restores the critical $dt/a$ cost.
+Equation~\eqref{eq:angular-weak-source-bank} does not pay it. These scaling
+identities neither construct a singular history nor exclude one.
+
+\paragraph{What spatial noise actually randomizes.}
+For the actual backward endpoint Cauchy matrix,
+\[
+ dY_\tau=-u(t-\tau,Y_\tau)\,d\tau+\sqrt{2\nu}\,dB_\tau,
+ \qquad K_\tau'=K_\tau\nabla u(t-\tau,Y_\tau),\quad K_0=I.
+\]
+For a fixed unit probe $e$, write $z=K^\mathsf Te$, $n=z/|z|$.
+Then, with $G=\nabla u$ and $S=\operatorname{sym}G$,
+\[
+ n'=(I-nn^\mathsf T)G^\mathsf Tn,
+ \qquad (\log|z|)'=n^\mathsf TSn.
+\]
+The exact joint generator diffuses the position, not the sphere directly.
+Spatial variation of strain transfers randomness to the direction.
+The factors retain the same label and noise; they cannot be averaged
+independently. For an orthonormal basis, the sum of the three expected
+probe lengths bounds the expected operator norm required by the Cauchy
+consumer. The corresponding original-data exponential history remains
+unpaid.
+
+In the analytic cyclic-data test, full angular bracket rank coexists
+with weak random turning on a fraction of a strain time. For normalized
+initial data $(\sin y,\sin z,\sin x)$, take
+$n_*=-(1,1,1)/\sqrt3$ at $(\pi/4,\pi/4,\pi/4)$ and
+$P_*=I-n_*n_*^{\mathsf T}$. The angular bracket matrix is
+$T=P_*/\sqrt6$. At endpoint time and reverse age $\epsilon$, with
+normalized viscosity $0<\kappa\le1$, the centered direction has expansion
+\[
+ n_\epsilon-\mathbb E n_\epsilon
+   =\sqrt{2\kappa}\,T\int_0^\epsilon B_s\,ds
+       +O_{L^2}(\sqrt\kappa\,\epsilon^2).
+\]
+Uniform local smooth bounds justify this on one small interval. The
+Brownian moments are $\operatorname{Var}\int_0^\epsilon B_sds=\epsilon^3/3$
+and $\operatorname{Cov}(\int_0^\epsilon B_sds,B_\epsilon)=\epsilon^2/2$.
+Thus the leading angular covariance is $\kappa\epsilon^3P_*/9$.
+Removing its best \emph{linear} prediction from the sampled original
+label leaves $\kappa\epsilon^3P_*/36$, not the full nonlinear conditional
+law. Meanwhile the mean log-length gain is
+$\epsilon/\sqrt2+O(\epsilon^2)$. Qualitative rank does not give a
+uniform randomization price as $\kappa$ decreases.
+
+Fixed-energy
+compact concentration has amplitude $R^{-3/2}$, strain scale
+$M\asymp R^{-5/2}$, and inverse Reynolds number of order $R^{1/2}$.
+The available angular standard deviation scales as $M^{-1/10}$, with
+viscosity and shape factors retained. This is an energy-level loss, not
+a power improvement or a new regularity criterion. These are prepared
+bursts from changing data; they do not refute a full-datum allowance.
+
+\paragraph{The announced collapsing construction.}
+Alp\"oge and Buckmaster's manuscript of November~20,~2026 announces
+unforced blow-up on both domains from a backward discretely self-similar
+profile, with localization and profile-existence implications. Its
+\href{https://github.com/tristanbuckmaster/navier-stokes/tree/ad53419de079eb8f95f60313473374624a348546}{pinned repository}
+states that the numerical certificate and its interval checker are not
+included, and that the published patch was not rebuilt when assembled.
+Neither the numerical verification nor that complete build is supplied
+here. If the announced construction is validated, the intended
+unconditional regularity conclusion is false.
+
+The proposed profile contains counter-rotating angular patterns whose
+products can feed the mean and higher harmonics. Such internal forcing
+is compatible with finite kinetic dissipation; it is not removed by
+calling the surrounding fluid unforced. Conversely, the mode-selection
+rules do not verify the unpublished coefficient data or prove that their
+critical stress pairing is nonzero. The existing conditional geometric
+exclusion is not silently extended to this persistent angular defect.
+
+\paragraph{Remaining mathematical obligation.}
+The next estimate must control the critical joint receiver or retain a
+signed cancellation that avoids its singular cost, along all required
+actual histories. It must include pressure, shared phases, generated
+parents and previously spent resources, with a finite bound from the
+full original datum. A weaker source bank, another restricted-family
+payment, or a new conditional interface does not discharge that
+obligation. The earlier estimates below remain useful analytic and
+formal components with their stated hypotheses.
+
+\clearpage
 \section*{Unbounded source boundaries and the remaining history}
 \addcontentsline{toc}{section}{Unbounded source boundaries and the remaining history}
 \hypertarget{unbounded-source-prices}{}
 
-The estimates in this section concern every admissible smooth unforced
+The earlier estimates in this section concern every admissible smooth unforced
 solution prefix, without a small-amplitude or invariant-geometry hypothesis.
 They pay specified components of the nonlinear source. The full
 arbitrary-data history bound at the end of the section remains open.
