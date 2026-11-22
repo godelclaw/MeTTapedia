@@ -1,0 +1,140 @@
+{
+  "status": "Lean_proved_actual_four_ear_two_tip_order_and_scoped_boundary_obstruction",
+  "uniform_cycle_law": {
+    "domain": "Any even cycle of length 2*n+2, with two distinct unmatched tips and every other vertex covered by disjoint neighbouring pairs.",
+    "proof": "Alternating integer signs cancel on each pair and the entire cycle. The two tips have opposite signs.",
+    "consequence": "With the first tip at zero, the other has index 2*k+1 and the two intervening paths have lengths 2*k and 2*(n-k).",
+    "pairing_enumeration": false
+  },
+  "actual_four_ear_geometry": {
+    "input": "Actual saturated native parent with four isolated disjoint ears; explicit strict native induction remains.",
+    "source_child": "The actual joint ear deletion is a simple spherical triangulation with core degree ten and eight distinct five-valent paired connectors.",
+    "unmatched_tips": "Two distinct six-valent rim neighbours are exactly the two unmatched vertices.",
+    "ordering": "An actual outgoing dart selects the first tip. Proper rim chords close through actual triangle caps; otherwise neighbouring actual ear pairs supply the two even paths.",
+    "parameter_domain": "0<=k<=4, second tip at index 2*k+1; adjacent tips and an empty path are included.",
+    "full_noncore_degree_profile_retained": true,
+    "new_rotation_order_not_assumed_to_match_old_indices": true,
+    "strict_actual_parent_darts": true,
+    "original_source_consumer": "OriginalTwoTipEarFrontier.supplied preserves actual source ancestry and complete reconstruction; remaining one-to-three-ear branches stay explicit.",
+    "Smaller": "Explicit hypothesis",
+    "SourceSmaller": "Explicit in the original source consumer"
+  },
+  "physical_boundary_only_obstruction": {
+    "status": "Lean_proved_actual_simple_triangular_sphere",
+    "vertices": 25,
+    "darts": 138,
+    "hub_degree": 10,
+    "rim": "Eight degree-five vertices and two degree-six tips at indices zero and five; chordless actual rim.",
+    "outer_vertices": "All twelve have source degree five or six.",
+    "attachments": "The six alternating attachments are identified with the final positions of their actual rim stars; attachment zero is adjacent to attachment four.",
+    "far_vertices": "Exactly two other noncore vertices have degree three; all remaining noncore vertices have degree five or six.",
+    "refuted_implication": "The stated boundary conditions alone imply independent selected attachments.",
+    "actual_source_domain_refuted": false,
+    "reason_excluded": "The actual source requires every noncore degree to be five or six. The obstruction has two far degree-three vertices.",
+    "colouring_data": false
+  },
+  "not_proved": [
+    "Complete whole-graph recognition of the two-tip source model",
+    "Independent selected attachments from full source geometry",
+    "Connected complement or a compatible alternative decomposition",
+    "Admission of the next joint quotient",
+    "Full native and source colouring inductions",
+    "Independent original sources of at most 72 vertices",
+    "Universal five/six theorem",
+    "Higher-degree arbitrary planar compositional coverage"
+  ],
+  "audit": {
+    "roots": 23,
+    "reachable_declarations": 32288,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "classical discharging",
+      "counterexample minimality"
+    ],
+    "geometric_roots_exclude_recursive_colouring": true,
+    "actual_pairing_and_source_geometry_dependencies_required": true
+  },
+  "validation": {
+    "fresh_unique_modules": 7,
+    "fresh_frontend_seconds_latest_per_module": 42.821,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified_after_lane_gate": true,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "native_code_generation": false,
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "jobs": 11747,
+      "exit_code": 0,
+      "cached_jobs_included": true
+    },
+    "module_receipts": [
+      {
+        "module": "MettapediaFourColor.PairedCycleHoles",
+        "source_sha256": "3c749d51ced910378034ca5ee630346680886496ee0ffe6d0c41faefafbb321b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.512,
+        "olean_bytes": 348160,
+        "olean_sha256": "b598b025ba2d33807d4f478f0ad939067d4555aa8ffac5976d73d26769b2f876"
+      },
+      {
+        "module": "MettapediaFourColor.NativeFourEarMixedLink",
+        "source_sha256": "5f7f95bc5b355b63ec0968a0df3822191d8e5191c30ccc89cf64b0df4ef4f4fb",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.058,
+        "olean_bytes": 234984,
+        "olean_sha256": "c8bddc6a7ef02211187c8bf4c5a0781f7289672524e17bf379953bb69de1c6ac"
+      },
+      {
+        "module": "MettapediaFourColor.NativeFourEarMixedTips",
+        "source_sha256": "01ded78995225bcfac5b966cb7885bb3cd33f24b0afb58ddca5e6ee3444651a8",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.81,
+        "olean_bytes": 143528,
+        "olean_sha256": "076409ad4c094c75b32ae668cd6a4f0b2dd6c6f24f30f1339a108855486423c0"
+      },
+      {
+        "module": "MettapediaFourColor.NativeFourEarTwoTipFrontier",
+        "source_sha256": "3d8e1c5cea83bc086ae736acefd4959f295d1d2dc3afb5b1f296d9f184475588",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.964,
+        "olean_bytes": 357256,
+        "olean_sha256": "7e711c297e0e36c6127376720fe53b222e8efc378df0f36fab91c510b38bb2fd"
+      },
+      {
+        "module": "MettapediaFourColor.OriginalTwoTipEarFrontier",
+        "source_sha256": "84bff0867f5f06d1a3b1186d71e1975e2b54feaf90ab3a8842e515b362b157fe",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.29,
+        "olean_bytes": 1725640,
+        "olean_sha256": "1cbfb08bdd1d51f96a2d738ae1483d41b18782225cff496cce002777fdac6187"
+      },
+      {
+        "module": "MettapediaFourColor.TwoTipBoundaryControl",
+        "source_sha256": "2b09a2460e20e0b34d2525f9a3fd200b7ec5a61872de498f3b7a6eeb23089808",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.957,
+        "olean_bytes": 2327680,
+        "olean_sha256": "34fc2bed5c775bb5934898af785278fb06fdf879671c549f5192bb93d701970d"
+      },
+      {
+        "module": "MettapediaFourColor.FourEarTwoTipAudit",
+        "source_sha256": "2c43b820e990af60328b85ea4951fcdbd4464d4e58cbe61fa220ee161107fb09",
+        "exit_code": 0,
+        "frontend_wall_seconds": 11.23,
+        "olean_bytes": 3320,
+        "olean_sha256": "f968e699e1acebbf5cc4a7196875a957ed3d82897c501e7ce6e7458b289892e0"
+      }
+    ]
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals_credited": 0
+  }
+}
