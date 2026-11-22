@@ -267,3 +267,4 @@ import Mettapedia.QuantumTheory.YangMills.WilsonPrimitiveMinimum
 import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak
 import Mettapedia.QuantumTheory.YangMills.WilsonHaarSourceFlow
 import Mettapedia.QuantumTheory.YangMills.WilsonHaarSourceCost
+import Mettapedia.QuantumTheory.YangMills.WilsonHaarSourceQuadratic
