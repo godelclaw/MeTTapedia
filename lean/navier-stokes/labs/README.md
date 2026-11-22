@@ -127863,3 +127863,141 @@ finite original-data payment for the complete history.
 python3 lean/navier-stokes/labs/gaussian_pressure_return.py
 python3 -O lean/navier-stokes/labs/gaussian_pressure_return.py
 ```
+
+## An original-data exponential discount can decrease initially and increase later
+
+`original_discount_dilution.py` checks the finite algebra behind the following
+analytic counterexample. The compact approximation, local existence and
+solution-stability arguments are analytic PDE arguments, not certified by
+the script or newly formalized in Lean. It reuses the Gaussian integration
+helpers from `gaussian_pressure_return.py`.
+
+For physical-volume integrals on either `R3` or the fixed torus
+`(R/(2pi Z))^3`, write
+
+```text
+E=||u||2^2, Z=||curl u||2^2=||grad u||2^2,
+D=||grad curl u||2^2, g=integral omega.(grad u)omega,
+M0=||grad u0||_(operator,L-infinity),
+b=gamma M0/(nu Z0), J(t)=Z(t) exp(b E(t)).
+```
+
+Here `nu>0`, `gamma>=1` is any fixed finite constant, and `b` is frozen
+from the same original datum throughout the evolution. This candidate
+has finite initial value, is nonnegative, controls enstrophy, and has the
+correct whole-space scaling. The exact unforced NS identities give
+
+```text
+J'=exp(bE)[2g-2nu D-2nu b Z^2],
+J'(0)<=exp(bE0)[-2nu D(0)-2(gamma-1)M0 Z0]<0
+```
+
+for the nonzero compact data below. Nevertheless, **for every such fixed
+`gamma`, every viscosity and every positive horizon, some actual smooth
+unforced NS prefix has `J'(0)<0` and `J'(t*)>0` at a later time before that
+horizon**. Thus a universal monotonicity claim fails even after increasing
+the coefficient by any fixed finite factor.
+
+### A stretching core and an oscillatory component
+
+Cut off the vector potential of the preceding Gaussian benchmark and take
+its curl. Smooth cutoff convergence gives one compact solenoidal profile
+`W` with `gW>0`, since the original Gaussian has
+`gV=32sqrt(3)pi^(3/2)/243>0`. Set `MW=||grad W||op,infinity` and let
+`EW,ZW,DW` denote its energy, enstrophy and vorticity dissipation. Choose
+one finite `a` with `A=a gW-nu DW>0`. A concentrated initial core
+`C_r(x)=a r^(-1)W(x/r)` has
+
+```text
+Ec=a^2 r EW, Zc=a^2 ZW/r, Mc=a MW/r^2,
+Zc'(0)=2a^2 A/r^3>0.
+```
+
+On the torus its compact support fits inside a coordinate chart. These
+are initial-data integral identities; no continuous scaling symmetry of
+the fixed torus evolution is assumed.
+
+Choose a smooth bump `psi` supported away from the core, equal to one on
+an inner cube of side `ell`. For large integers `k`, use the solenoidal
+carrier
+
+```text
+Wk=curl(0,0,psi cos(kx1)/k^2)
+  =(psi_2 cos(kx1)/k^2,
+    psi sin(kx1)/k-psi_1 cos(kx1)/k^2,0).
+```
+
+Let `P>=1` bound the bump and its derivatives through order two. One may
+take `Cpsi=6P` and `cpsi=ell^3/4`, so
+
+```text
+||Wk||infinity<=3P/k, ||grad Wk||op,infinity<=Cpsi,
+cpsi<=Z(Wk)<=Cpsi^2 |supp psi|,
+Z(Wk) --> zpsi=(1/2) integral psi^2>0.
+```
+
+The lower bound follows from `partial_1(Wk)_2=cos(kx1)` on the inner
+cube. The limit follows by separating that leading gradient entry and
+using oscillatory averaging. All fields have zero mean on the torus.
+
+Put `B=Mc/(2Cpsi)` and `u0,k=C_r+B Wk`. Disjoint initial supports give
+the exact original quantities
+
+```text
+M0,k=Mc, Z0,k=Zc+B^2 Z(Wk),
+bk<=bmax=gamma Kpsi/(nu Mc), Kpsi=4Cpsi^2/cpsi.
+```
+
+For fixed `r`, the carrier velocity tends to zero in both `L2` and
+`L-infinity`, while its enstrophy stays positive. Its contribution to
+`Z0` weakens the frozen discount. Meanwhile
+
+```text
+2nu bmax Zc^2=2gamma Kpsi a^3 ZW^2/MW
+```
+
+is independent of `r`, whereas the core's initial positive production
+grows as `r^(-3)`. Choose
+`r^3<A MW/(2gamma Kpsi a ZW^2)`, also small enough to fit the core.
+The actual local core solution `U` then satisfies
+`Z_U'-2nu bmax Z_U^2>0` on a short interval.
+
+### One actual coupled solution, with no reset
+
+The initial enstrophies of `u0,k` are uniformly bounded in `k`. The standard
+estimate `|g|<=C Z^(3/4)D^(3/4)` gives `Z'<=C'nu^(-3)Z^3` and hence a
+common positive smooth local interval. Restrict it to the core's strict
+production interval and the prescribed horizon. Let `uk` solve the full
+unforced NS equation from `u0,k`. These are not independent heat evolutions
+or a superposition of separately evolved solutions.
+
+For the actual difference `d=uk-U`, including its pressure, incompressibility
+gives
+
+```text
+(1/2)(||d||2^2)' + nu||grad d||2^2
+  =-integral d.(grad U)d <=||grad U||infinity ||d||2^2.
+```
+
+Because `d(0)=B Wk` tends to zero in `L2`, Gronwall gives uniform `L2`
+convergence and `grad uk -> grad U` in `L2` of space-time. Extract a
+subsequence with enstrophy convergence at almost every positive time.
+The original coefficients also converge to
+`b*=gamma Mc/[nu(Zc+B^2 zpsi)]<=bmax`.
+
+Choose two such times `t1<t2` inside the strict core interval. Then
+`Jk(ti)->Z_U(ti)exp(b* E_U(ti))`. The latter quantity strictly increases,
+so some sufficiently large finite `k` has `Jk(t2)>Jk(t1)`. Smoothness gives
+a later time with `Jk'>0`, while that same solution has `Jk'(0)<0`.
+No convergence of the enstrophy derivative at a prescribed time is needed.
+
+This refutes monotonicity of this particular original-data reserve family.
+It does **not** show that the reserve exceeds its original value, that a
+larger finite allowance fails, or that the flow becomes singular. Higher
+original norms vary through the family. Component information or a paid
+signed-history correction remains possible; none is supplied by this test.
+
+```sh
+python3 lean/navier-stokes/labs/original_discount_dilution.py
+python3 -O lean/navier-stokes/labs/original_discount_dilution.py
+```
