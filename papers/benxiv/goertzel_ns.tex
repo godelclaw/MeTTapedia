@@ -80,15 +80,17 @@ noise turns its adjoint direction; qualitative angular rank does not give
 a uniform depletion rate. These arguments are analytic, with finite
 algebraic checks, and are not new Lean certificates.
 
-No finite original-data bound for the remaining critical joint history is
-established. Weak source control, a logarithmic deformation observation,
-and favorable restricted-family payments do not supply that bound. The
-announced unforced collapsing construction of Alp\"oge and Buckmaster
-would contradict the desired arbitrary-data regularity conclusion if its
-numerical certificate is validated; that validation is not supplied here.
-The opening proof map separates this issue from the retained formal
-continuation implications and from the earlier SG--Cole--Hopf audit,
-stochastic identification results and geometric mechanisms.
+The announced unforced collapse of Alp\"oge and Buckmaster gives a
+conditional obstruction to a universal reserve. For their localized
+solutions, the normalized signed stretching integral of the generated
+vorticity increases by $P/4+o(1)$ per late similarity period $P$ after
+subtracting all its viscous dissipation and accounting for the
+original heat reference. The total kinetic energy spent is finite.
+This would rule out a finite allowance for one fixed datum on each
+domain. The exact profile remains an unverified input because the
+numerical certificate and interval check are unavailable. The
+stochastic representations and continuation theorems retain their
+stated hypotheses.
 \end{abstract}
 
 \setcounter{tocdepth}{1}
@@ -113,6 +115,9 @@ All domain-specific admissibility hypotheses of the continuation
 interfaces remain in force. The bound must be chosen before the unknown
 future solution; a supremum over uncontrolled prefixes does not prove its
 finiteness. No such arbitrary-data bound is established in this work.
+The \hyperref[sec:announced-collapse-obstruction]{conditional collapse analysis}
+identifies an explicit divergent signed integral on the proposed
+localized solutions.
 
 \paragraph{What the formal receiving theorems establish.}
 The whole-space and periodic stochastic Cauchy continuation interfaces
@@ -408,7 +413,7 @@ Integrating from the original time zero consequently yields
        \longrightarrow+\infty.
 \]
 The compensated high-record price diverges too. The conditional
-localization hypotheses below supply the needed transverse mass through
+localization hypotheses supply the needed transverse mass through
 their local $H^1$ velocity error and compactness over profile phases and
 rotations; no $H^2$ convergence is inferred. The derivation and finite
 controls accompany \texttt{gaussian\_concentration\_price.py}.
@@ -417,34 +422,171 @@ or the missing upper estimate. Energy pays an integrable $a^{-1/2}$
 enstrophy density; this critical bill has an $a^{-1}$ density. Its
 additional half-power remains unpaid.
 
-\paragraph{The announced collapsing construction.}
-Alp\"oge and Buckmaster's manuscript of November~20,~2026 announces
-unforced blow-up on both domains from a backward discretely self-similar
-profile, with localization and profile-existence implications. Its
-\href{https://github.com/tristanbuckmaster/navier-stokes/tree/ad53419de079eb8f95f60313473374624a348546}{pinned repository}
-states that the numerical certificate and its interval checker are not
-included, and that the published patch was not rebuilt when assembled.
-Neither the numerical verification nor that complete build is supplied
-here. If the announced construction is validated, the intended
-unconditional regularity conclusion is false.
+\paragraph{Scope of the general claim.}
+Any finite reserve that pays enough stretching for continuation on every
+actual history would imply arbitrary-data regularity. A verified
+unforced collapse would refute that claim. The conditional continuation
+theorems and finite allowances for particular contributions or families
+apply under their existing hypotheses.
 
-The proposed profile contains counter-rotating angular patterns whose
-products can feed the mean and higher harmonics. Such internal forcing
-is compatible with finite kinetic dissipation; it is not removed by
-calling the surrounding fluid unforced. Conversely, the mode-selection
-rules do not verify the unpublished coefficient data or prove that their
-critical stress pairing is nonzero. The existing conditional geometric
-exclusion is not silently extended to this persistent angular defect.
+\clearpage
+\section*{A conditional obstruction from unforced collapse}
+\phantomsection
+\addcontentsline{toc}{section}{A conditional obstruction from unforced collapse}
+\label{sec:announced-collapse-obstruction}
 
-\paragraph{Remaining mathematical obligation.}
-The next estimate must control the critical joint receiver or retain a
-signed cancellation that avoids its singular cost, along all required
-actual histories. It must include pressure, shared phases, generated
-parents and previously spent resources, with a finite bound from the
-full original datum. A weaker source bank, another restricted-family
-payment, or a new conditional interface does not discharge that
-obligation. The earlier estimates below remain useful analytic and
-formal components with their stated hypotheses.
+Alp\"oge and Buckmaster's \emph{Finite-time blow-up for the Navier--Stokes
+equations} announces collapse for the ordinary unforced equations on
+$\mathbb R^3$ and $\mathbb T^3$. Theorem~1.1 starts from an exact nonzero
+smooth backward similarity profile, periodic up to an orthogonal
+isometry and satisfying the spatial decay in (1.3). It yields actual
+smooth unforced histories from compactly supported data on $\mathbb R^3$
+and smooth periodic data on $\mathbb T^3$. We use these histories
+conditionally. As of November~22,~2026, the public package lacks the
+profile certificate and its interval check. Its November~20 cell-layer
+patch had yet to be rebuilt when the package was assembled.
+\href{https://github.com/tristanbuckmaster/navier-stokes/blob/ad53419de079eb8f95f60313473374624a348546/paper/finite-time-blow-up-navier-stokes.pdf}{Preprint, Theorem~1.1 and Section~7.}
+\href{https://github.com/tristanbuckmaster/navier-stokes/tree/ad53419de079eb8f95f60313473374624a348546}{Pinned package.}
+
+\paragraph{A signed integral for the generated vorticity.}
+On an actual smooth finite-energy unforced prefix with the stated
+Sobolev regularity, let
+$h=e^{\nu t\Delta}u_0$, $b=u-h$, $\omega_h=\operatorname{curl}h$,
+and $\eta=\operatorname{curl}b$. Use physical volume and the same
+$h$ on every prefix. On the torus use the original mean frame.
+The vorticity difference satisfies
+\[
+ \begin{aligned}
+ (\partial_t+u\cdot\nabla-\nu\Delta)\eta
+    &=(\eta\cdot\nabla)b+F_h,\\
+ F_h&=(\eta\cdot\nabla)h+(\omega_h\cdot\nabla)b
+      +(\omega_h\cdot\nabla)h-(u\cdot\nabla)\omega_h .
+ \end{aligned}
+\]
+Put $Q=\|\eta\|_2^2=\|\nabla b\|_2^2$, $D_\eta=\|\nabla\eta\|_2^2$,
+$C=\int\eta\cdot(\operatorname{sym}\nabla b)\eta$ and
+$M=\int\eta\cdot F_h$. Incompressible transport integrates to zero and
+$Q'/2=C+M-\nu D_\eta$. For $m_0=\|\omega_0\|_\infty$,
+$m_1=\|\nabla u_0\|_{{\rm op},\infty}$ and
+$m_2=\|\nabla\omega_0\|_{{\rm op},\infty}$, heat contraction and kinetic
+energy give
+\[
+ |M|\le(m_1+m_0)Q+
+       (m_0\|\nabla u_0\|_2+m_2\|u_0\|_2)\sqrt Q.
+\]
+Fix $q_0>0$ before the evolution. Since
+$\sqrt Q/(q_0+Q)\le1/(2\sqrt{q_0})$, a constant $m_h$ from the initial
+datum and $q_0$ bounds $|M|/(q_0+Q)$. Using $Q(0)=0$ gives
+\[
+ \mathcal R(t):=\int_0^t\frac{C-\nu D_\eta}{q_0+Q}\,d\tau
+   =\frac12\log(1+Q(t)/q_0)-\int_0^t\frac M{q_0+Q}\,d\tau .
+\]
+The heat-reference integral is bounded in absolute value by $H m_h$
+on every prefix of length at most $H$. A common upper bound for
+$\mathcal R$ would therefore bound $Q$ and $\|\nabla u\|_2$ uniformly,
+providing the existing order-one continuation input.
+
+\paragraph{The contribution of one similarity period.}
+Use unit viscosity as in the preprint. Write $a=T-t$, $s=\log(T/a)$,
+$t(s)=T(1-e^{-s})$ and $u^*(t,x)=a^{-1/2}W(s,x/\sqrt a)$. For the exact profile's
+period $P>0$, Lemma~4.2 gives
+$N(s)=\|\nabla W(s)\|_{L^2(\mathbb R^3)}$ bounded above and away
+from zero. The profile symmetry makes $N$ $P$-periodic. On the
+two localized histories,
+\[
+ a^{1/4}\|\nabla u(t)\|_2=N(s)+O(a^\kappa),\qquad 0<\kappa<1/4 .
+\]
+On $\mathbb R^3$ this follows from (1.6). For the torus use the
+construction in Section~6. The compact cutoff has the same gradient
+norm as its periodization by (6.1), and its whole-space gradient error
+relative to $u^*$ is $O(L^{-1/2})$ by (6.4). The correction to the
+periodized cutoff has gradient norm $O((1-\tau)^{\kappa-1/4})$ by
+(4.5) and (6.17). Dilation from period $L$ to period one multiplies
+that norm by $L^{1/2}$ and gives $1-\tau=L^2 a$, proving the
+normalized norm comparison. Estimate (1.7) alone gives local
+convergence to the profile.
+
+The heat norm satisfies $\|\nabla h\|_2\le\|\nabla u_0\|_2$, so
+$a^{1/2}(Q+q_0)=N(s)^2+O(a^\kappa)$. The heat-reference integral
+converges at $T$ with tail at most $m_h a$. Thus for a bounded
+$P$-periodic function $f$,
+\[
+ \mathcal R(t)=\frac{s}{4}+f(s)+O(a^\kappa),\qquad
+ \mathcal R(t(s+P))-\mathcal R(t(s))=\frac P4+O(a^\kappa).
+\]
+The kinetic energy decrease $2\nu\int\|\nabla u\|_2^2\,dt$ per
+cycle is of order $\sqrt a$. As $a$ shrinks by $e^{-P}$ per cycle,
+these decreases are summable while $\mathcal R$ diverges on one datum.
+
+\paragraph{Direction coherence at the shrinking scale.}
+At each phase $\Xi(s)=\operatorname{curl}_y W(s)$ is nonzero by the
+div--curl identity and the lower bound on $N(s)$. It is
+divergence free. If all its vectors were parallel to a fixed unit
+vector $e$, then $\Xi=g e$ would give $e\cdot\nabla g=0$ and spatial
+decay would give $g=0$. Thus two small balls at each phase have
+vorticity close to nonzero, nonparallel vectors. Continuity and a
+finite cover of the phase interval supply uniform positive volume,
+magnitude and angle bounds for such pairs inside a fixed $B_R$.
+Orthogonal transformations preserve the bounds. Scaling the gradient
+errors in (1.6) and (1.7) gives
+\[
+ \big\|a\,\omega(t,\sqrt a\,\cdot)-\Xi(s)\big\|_{L^2(B_R)}
+       =O(a^\kappa),\qquad\omega=\operatorname{curl}u .
+\]
+The same holds for $\eta$ since $a\,\omega_h$ is bounded by $a m_0$.
+Chebyshev's inequality preserves the magnitude and angle separation
+on subsets of uniform positive rescaled volume for all late times.
+In physical variables two points within $2R\sqrt a$ have
+$|\omega|\ge c/a$ and relative angle sine bounded away from zero.
+The direction Lipschitz constant above any fixed threshold thus
+grows at least as $c'a^{-1/2}$, violating the periodic coherence
+hypothesis. The lower bound on $\|\omega\|_\infty$ makes the BKM
+integral diverge and excludes an integrable deformation envelope
+in the joint Cauchy formula.
+
+\paragraph{The critical generated-vorticity estimate.}
+Fix the original $\delta>0$ and set
+$\Phi_\delta(z)=(\delta^2+|z|^2)^{3/4}-\delta^{3/2}$,
+$A_\delta=\int\Phi_\delta(\eta)$. Its exact law is
+$A_\delta'+\nu\mathcal D_\delta=R_{\rm self}+R_{\rm ref}$, where
+$\mathcal D_\delta$ is Hessian diffusion and the two productions
+pair $\nabla\Phi_\delta(\eta)$ with $(\eta\cdot\nabla)b$ and $F_h$.
+The original estimate gives $\int|R_{\rm ref}|\le K_{\rm ref}$ on
+all prefixes of the horizon. The estimate uses the kinetic
+dissipation to bound the projected velocity source in
+$L^1_tL^{3/2}_x$. Heat contraction and the gradient kernel
+$t^{-1/2}\in L^{3/2}(0,H)$ then bound $\sup_t\|b\|_{3/2}$ and
+$\int\|\eta\|_{3/2}^{3/2}\,dt$ from the initial data.
+The bounds for each term of $F_h$ are given in
+\path{lean/navier-stokes/labs/README.md}, under
+\emph{Generated curl has a paid mixed-parent history}.
+
+For $\rho=(\delta^2+|z|^2)^{1/2}$ the Hessian of $\Phi_\delta$
+is bounded below by $(3/4)\rho^{-1/2}I$. The derivative of
+$F_\delta(z)=\rho^{-1/4}z$ has norm at most $\rho^{-1/4}$, giving
+$\mathcal D_\delta\ge(3/4)\|\nabla F_\delta(\eta)\|_2^2$.
+The values of $F_{a\delta}(a\,\eta(t,\sqrt a\,\cdot))$ on the two
+rescaled subsets remain separated, since the nonparallel vorticity
+values are bounded away from zero. The variance formula and
+Poincar\'e inequality give a positive lower bound for its squared
+gradient norm on $B_R$. This field equals
+$a^{3/4}F_\delta(\eta(t,\sqrt a\,\cdot))$, so the physical diffusion
+satisfies $\mathcal D_\delta\ge c/a$. Since $A_\delta(0)=0$ and
+$A_\delta(t)\ge0$, for $t\ge t_0$ sufficiently late and fixed $\theta<1$,
+\[
+ \int_0^t(R_{\rm self}-\theta\nu\mathcal D_\delta)\,d\tau
+ \ \ge\ -K_{\rm ref}+(1-\theta)\nu c\log\frac{T-t_0}{T-t}.
+\]
+This rules out the half-diffusion allowance on the proposed histories.
+Both signs of production and the full heat-reference cost are included.
+
+\paragraph{Consequence for the route.}
+If the exact profile and its realization are verified, a universal
+continuation reserve is impossible even for a correctly identified
+stochastic representation. The earlier SG audit in
+Appendix~\ref{sec:problem} stands independently. The stochastic
+representations and conditional continuation results retain their
+stated hypotheses.
 
 \clearpage
 \section*{Unbounded source boundaries and the remaining history}
@@ -712,8 +854,10 @@ history reserve must pay for its renewal from the full original datum.
  \longrightarrow \text{continuation}.
 \]
 The last implication is available. The uniform physical payment is the open
-step. A formal ledger, an initial-time sign, or a bounded comparison score
-alone does not supply it.
+step. The \hyperref[sec:announced-collapse-obstruction]{announced-collapse
+analysis} shows that it would fail if the proposed unforced profile and its
+realization are verified. A formal ledger, an initial-time sign, or a bounded
+comparison score alone does not supply a uniform payment.
 
 The anisotropic theorem of Constantin--Ignatova--Vicol supplies a concrete
 geometric mechanism under its stated hypotheses; its complete proof map is
@@ -19875,6 +20019,11 @@ Local actual evolution; pressure; uniqueness
 Continuation and official statements
  & Lean implications from named finite-horizon bounds
  & Their arbitrary-data hypotheses \\
+Signed stretching on the announced collapse
+ & Analytic divergence on the localized similarity histories on both
+   domains, including the full viscous subtraction
+ & Exact profile existence depends on the unreleased certificate
+   and interval check \\
 Exact analytic profile exclusion
  & Lean identity principle for an analytic axial component
  & PDE analyticity and target-profile identification;
