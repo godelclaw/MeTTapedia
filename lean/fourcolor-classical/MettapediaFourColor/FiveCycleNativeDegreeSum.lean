@@ -30,13 +30,15 @@ private theorem previous (i : Fin 5) : (cycleGraph 5).Adj i (i - 1) := by
 private theorem neighbours : ∀ i j : Fin 5, (cycleGraph 5).Adj i j →
     j = i - 1 ∨ j = i + 1 := by decide +kernel
 
-private def backward (i : Fin 5) : G.Dart :=
+def backward (i : Fin 5) : G.Dart :=
   ⟨(C i,C (i - 1)),C.map_adj_iff.mpr (previous i)⟩
 
-theorem cut_degree (i : Fin 5) : NativeFaceSideDegreeSum.cutDegree
-    rotation.toRotationSystem (FiveCycleNativeDisk.cut C) (C i) = 2 := by
+theorem cut_darts (i : Fin 5) : (Finset.univ.filter (fun d : G.Dart => d.fst = C i ∧
+    rotation.toRotationSystem.edgeOf d ∈ FiveCycleNativeDisk.cut C)) =
+    {FiveCycleNativePorts.forward C i,backward C i} := by
   let first := FiveCycleNativePorts.forward C i
   let second := backward C i
+  change _ = {first,second}
   have sameSet : (Finset.univ.filter (fun d : G.Dart => d.fst = C i ∧
       rotation.toRotationSystem.edgeOf d ∈ FiveCycleNativeDisk.cut C)) = {first,second} := by
     ext d
@@ -63,13 +65,17 @@ theorem cut_degree (i : Fin 5) : NativeFaceSideDegreeSum.cutDegree
       · exact ⟨rfl,FiveCycleNativePorts.forward_cut rotation C i⟩
       · exact ⟨rfl,(FiveCycleNativeDisk.cut_member rotation C _).mpr
           (FiveCycleNativeDisk.boundary_edge_support C i (i - 1) (previous i))⟩
-  have different : first ≠ second := by
+  exact sameSet
+
+theorem cut_degree (i : Fin 5) : NativeFaceSideDegreeSum.cutDegree
+    rotation.toRotationSystem (FiveCycleNativeDisk.cut C) (C i) = 2 := by
+  have different : FiveCycleNativePorts.forward C i ≠ backward C i := by
     intro same
     have indices := C.injective (congrArg (fun d : G.Dart => d.snd) same)
     fin_cases i <;> exact (by decide : ¬ ((_ : Fin 5) = _)) indices
   change (Finset.univ.filter (fun d : G.Dart => d.fst = C i ∧
     rotation.toRotationSystem.edgeOf d ∈ FiveCycleNativeDisk.cut C)).card = 2
-  rw [sameSet,Finset.card_pair different]
+  rw [cut_darts,Finset.card_pair different]
 
 variable (side : OrbitFace rotation.toRotationSystem → Prop)
   (cut : NativeFaceSideRotation.Cut rotation.toRotationSystem side (FiveCycleNativeDisk.cut C))

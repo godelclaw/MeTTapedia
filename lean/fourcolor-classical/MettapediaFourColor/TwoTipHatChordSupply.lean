@@ -93,14 +93,13 @@ private theorem select_contacts : ∀ i j : Fin 10, i ≠ j →
       p ≠ q ∧ q ≠ p-1 ∧ q ≠ p+1 := by
   decide +kernel
 
-theorem supplied (noFour : NoFour N) (i j : Fin 10)
-    (closing : G.Adj (boundary N i) (boundary N j)) :
-    ∃ C : cycleGraph 5 ↪g G, C 0 = N.d.fst ∧
-      C 2 = boundary N i ∧ C 3 = boundary N j := by
-  have different : i ≠ j := by
-    intro same
-    exact closing.ne (congrArg (boundary N) same)
-  obtain ⟨p,q,pi,qj,pj,pjNext,qi,qiNext,pq,qBefore,qAfter⟩ := select_contacts i j different
+theorem specified (noFour : NoFour N) (i j p q : Fin 10)
+    (closing : G.Adj (boundary N i) (boundary N j))
+    (pi : p = i ∨ p = i + 1) (qj : q = j ∨ q = j + 1)
+    (pj : p ≠ j) (pjNext : p ≠ j + 1) (qi : q ≠ i) (qiNext : q ≠ i + 1)
+    (pq : p ≠ q) (qBefore : q ≠ p - 1) (qAfter : q ≠ p + 1) :
+    ∃ C : cycleGraph 5 ↪g G, C 0 = N.d.fst ∧ C 1 = rim N p ∧
+      C 2 = boundary N i ∧ C 3 = boundary N j ∧ C 4 = rim N q := by
   have pa : G.Adj (rim N p) (boundary N i) := by
     rcases pi with same | same
     · rw [same]; exact (contact_pair N i).1.symm
@@ -137,7 +136,19 @@ theorem supplied (noFour : NoFour N) (i j : Fin 10)
     (WheelNeighborhood.adjacent N.rotation N.d p) pa closing bq
     (WheelNeighborhood.adjacent N.rotation N.d q).symm
     (boundary_not_adjacent_hub N i) (boundary_not_adjacent_hub N j) notPB notPQ notAQ
-  exact ⟨C,rfl,rfl,rfl⟩
+  exact ⟨C,rfl,rfl,rfl,rfl,rfl⟩
+
+theorem supplied (noFour : NoFour N) (i j : Fin 10)
+    (closing : G.Adj (boundary N i) (boundary N j)) :
+    ∃ C : cycleGraph 5 ↪g G, C 0 = N.d.fst ∧
+      C 2 = boundary N i ∧ C 3 = boundary N j := by
+  have different : i ≠ j := by
+    intro same
+    exact closing.ne (congrArg (boundary N) same)
+  obtain ⟨p,q,pi,qj,pj,pjNext,qi,qiNext,pq,qBefore,qAfter⟩ := select_contacts i j different
+  obtain ⟨C,atHub,_,atFirst,atSecond,_⟩ := specified N noFour i j p q closing pi qj
+    pj pjNext qi qiNext pq qBefore qAfter
+  exact ⟨C,atHub,atFirst,atSecond⟩
 
 /-- Positions of the actual rigid hats on the two nonempty even paths. -/
 def Rigid (k : ℕ) (i : Fin 10) : Prop :=

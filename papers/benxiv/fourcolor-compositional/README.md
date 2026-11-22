@@ -166,9 +166,9 @@ and the next boundary port has degree four. Geometry covers every possible
 low boundary vertex; Euler bounds the odd resource by twelve. The
 [actual source-control consumer](../../../lean/fourcolor-classical/MettapediaFourColor/PentagonalSourceConeNormalization.lean)
 supplies those degree conditions and a child strictly smaller in original
-source darts. Its final colouring consumer still needs parent native
-induction. Universal supply of these conditions and all fan admissions
-remain open.
+source darts. Its final colouring consumer uses parent native induction.
+The balanced-cut theorem below supplies a cone fold and all five fan
+admissions on each selected shore.
 
 The preserved literal cone also has an
 [independent complete colouring](../../../lean/fourcolor-classical/MettapediaFourColor/PentagonalAdmissionRepair.lean):
@@ -206,9 +206,8 @@ handles a secondary degree-seven vertex when an actual remote three-ear
 has neighbour degrees seven, six and six. Deletion restores the noncore
 upper bound, preserves the odd budget, removes exactly six actual darts
 and reconstructs the complete input colouring. Its geometric supplier is
-independent of both unfinished induction interfaces; its final colouring
-consumer explicitly retains parent native induction. Universal supply of
-this profile in the required fans remains open. The
+independent of both unfinished induction interfaces. Its final colouring
+consumer explicitly retains parent native induction. The
 [audit](../../../lean/fourcolor-classical/MettapediaFourColor/NativeSecondaryRemoteEarAudit.lean)
 and [receipt](../../../tools/fourcolor/classical/remote-ear-normalization-measurements.json)
 keep those scopes separate.
@@ -229,9 +228,48 @@ retains parent native induction. The
 reuses the paid-ear law; it introduces no successful-choice premise.
 The [audit](../../../lean/fourcolor-classical/MettapediaFourColor/PentagonalSourceFanEarAudit.lean)
 and [receipt](../../../tools/fourcolor/classical/source-fan-ear-admission-measurements.json)
-separate this actual supplied occurrence from universal fan supply and
-original five/six-source ancestry, which remain open. No additional
-classical certificate removal is credited.
+record its actual supplied occurrence. An independent program constructs
+a 34-vertex five/six preimage by reinserting ears and splitting the marked
+core. It checks the exact face quotient. Ancestry through the original
+all-six-wheel entry remains open.
+
+### Complete separated-tip continuation
+
+For separated six-valent tips with distinct extras, the wheel's twelve
+outer positions are all different. A shortest repeated arc would consume
+two intervals of one five- or six-valent star. It would have a one-turn
+corner and length three, four or five. The actual triangular turns on
+that arc contradict the degree lower bound. This excludes every induced
+hub four-cycle for this branch. [Geometric separation theorem](../../../lean/fourcolor-classical/MettapediaFourColor/TwoTipOuterSeparation.lean)
+
+- **A rigid chord selects the pentagonal cut.** Its endpoints are opposite
+  in the twelve-cycle. Their cyclic sectors choose rim contacts so that
+  each cone has degrees `(7, 4, 6, 4, w)` up to reversal, with `w` equal
+  to five or six. These degrees supply admission for the cone and all
+  five fans. Deleting a degree-three ear adjacent to both high vertices
+  lowers both degrees. Marking the fan root handles a newly low neighbour
+  even when its old degree was five. All twelve complete child colourings
+  come from strict native induction. Their joint boundary relation
+  reconstructs one compatible colouring of the whole source.
+  [Cut selection](../../../lean/fourcolor-classical/MettapediaFourColor/TwoTipBalancedCut.lean)
+  [Cap continuation](../../../lean/fourcolor-classical/MettapediaFourColor/TwoTipPentagonalContinuation.lean)
+- **Independent hats give one quotient.** The wheel and six rigid hats
+  form a connected cluster with connected complement. Its strict spherical
+  quotient has core degree at most eighteen, six low neighbours and at
+  most twelve odd noncore vertices. Native normalization supplies a
+  complete colouring by strict induction. One paired-fan Kempe exchange
+  then reconstructs the original colouring.
+  [Whole-branch theorem](../../../lean/fourcolor-classical/MettapediaFourColor/TwoTipSeparatedContinuation.lean)
+
+The original-source theorem combines both cases with the shared-extra
+quadrilateral continuation. The remaining native cases have up to three
+ears or four ears with adjacent tips. Both strict induction hypotheses and
+the independent colouring of sources of at most 72 vertices remain open.
+The dependency audit checks geometry and full reconstruction separately.
+The classical ledger stays at 633 coverage entries, 473 original
+certificates and 32 rules.
+[Original-source theorem](../../../lean/fourcolor-classical/MettapediaFourColor/OriginalTwoTipPentagonalFrontier.lean)
+[Audit receipt](../../../tools/fourcolor/classical/balanced-two-tip-cut-measurements.json)
 
 The earlier foundational constructions and their scoped consumers follow.
 
