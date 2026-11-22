@@ -128159,3 +128159,173 @@ Hardy source scales by one length. The critical factor remains unpaid.
 python3 lean/navier-stokes/labs/hardy_cascade_filter.py
 python3 -O lean/navier-stokes/labs/hardy_cascade_filter.py
 ```
+
+## Low-record Gaussian work is paid; finite amplification can have a tiny fine bill
+
+[`gaussian_renewal_eligibility.py`](gaussian_renewal_eligibility.py) checks
+the multiplier, signed-credit and physical-scaling identities below.
+The PDE arguments are analytic, not new Lean certificates. The actual
+amplification corollary uses the finite smooth Euler result in
+[Bang--Cheskidov, Theorem 1.1 and Section 3.6](https://arxiv.org/html/2605.16502v1).
+That preprint is an external input; its full proof is not certified here.
+Its separate infinite rough-ring construction is not used.
+
+For an actual unforced solution on `R3` or a fixed torus, retain the
+original heat `h=exp(nu t Delta)u0`, `b=u-h`, `eta=curl b` and original
+bounds `M1>=||grad u0||op,infinity>0`, `M0>=||curl u0||infinity`.
+Set `delta=M1`, `sigma=nu/M1`, `P=I-exp(sigma Delta)`, `bh=P b`,
+`v=curl bh`, `r=v_h`, `e=partial3 bh3`, `d=partial3 bh_h`, and
+`a=3/[2(delta^2+|r|^2)^(1/4)]`. With the full normal clipping before `P`,
+
+```text
+n=clip(eta3,[-2M0,2M0]), q=eta3-n,
+M=-integral a r.Hdiv(e)r,
+Q=integral a[r.Hcurl(Pq)r+(Pq)r.d], Rfine=M+Q,
+Rcoarse=integral a[r.Hcurl(Pn)r+(Pn)r.d],
+Rfine+Rcoarse=integral a r.(grad bh)v,
+D=integral a sum_j[|partial_j r|^2
+                    -(r.partial_j r)^2/(2(delta^2+|r|^2))].
+```
+
+All integrals use the same physical volume. The zero-gradient initial
+case is trivial and is handled separately.
+
+**An all-data partial payment.** Fix an original-data threshold `B>0`
+and let `L={t:||curl u(t)||infinity<=B}`. Heat contraction, the Gaussian
+operator norms and the actual solenoidal identities give, at every time
+in `L`,
+
+```text
+V=2(B+M0), a_delta=3/(2sqrt(M1)),
+||v||infinity<=V, ||Pn||infinity<=4M0,
+||grad bh||2=||v||2<=||eta||2,
+||d||2<=||r||2<=||eta||2, ||Hcurl(Pn)||2<=||eta||2,
+|Rfine|<=c_B Zeta, c_B=a_delta(4B+8M0), Zeta=||eta||2^2.
+```
+
+For the last estimate, complete intrinsic work is at most
+`a_delta V Zeta`; the two coarse terms cost at most
+`a_delta(V+4M0)Zeta`. The tilt inequality is an `L2` Fourier fact,
+not a pointwise bound. The NS and original-heat energy identities imply
+`integral_0^S Zeta<=2E0/nu`, where `E0=||u0||2^2`. Therefore
+
+```text
+integral_L(Rfine)_+ <=Klow=2c_B E0/nu,
+Jlow(t)=c_B[2E0/nu-integral_(L intersect [0,t]) Zeta]>=0.
+```
+
+This single original bank pays all low-vorticity episodes, including
+arbitrarily many crossings. It assumes neither an invariant low sector
+nor a reset between episodes. At `B=2M0`,
+`Klow=48M0 E0/(nu sqrt(M1))`. If `M0` is the actual initial curl maximum,
+the pointwise matrix bound `M0<=2M1` gives `Klow<=96sqrt(M1)E0/nu`.
+
+The **unpaid** sufficient input remains a bound on the compensated high
+history. Writing `H` for the complementary time set, the exact split is
+
+```text
+Irenew=integral_H Rfine+integral_L min(Rfine,0)
+                                      -(nu/2)integral_0^S D,
+integral_0^S[Rfine-(nu/2)D]
+                 =integral_L(Rfine)_+ + Irenew <=Klow+Irenew.
+```
+
+Every negative low contribution and every preceding diffusion debit
+remains. There is no bound here for `Irenew`, no asserted converse, and
+no new arbitrary-data continuation theorem.
+
+**A smooth-limit bound on the entire original prefix.** On `R3`, fix one
+smooth finite-energy Euler solution through a finite time `S`. A uniform
+`H10` bound for this known reference gives actual same-datum unforced NS
+solutions at all sufficiently small viscosities `epsilon>0`, with uniform
+`H8` bounds on `[0,S]`. This follows by the usual smooth difference
+equation and Gronwall bootstrap, retaining its pressure and nonlinearity;
+it does not assume an arbitrary NS solution already continues to `S`.
+
+For this one fixed reference, the original `M1,M0,delta` stay fixed.
+With `sigma=epsilon/M1`, heat's identity for `P/sigma` bounds
+`R_sigma=r/sigma`, `E_sigma=e/sigma`, `D_sigma=d/sigma` in `H5`.
+Self-adjointness gives the exact weak pairing
+
+```text
+Q=<q,P T_sigma>,
+T_sigma=Hcurl^*(a r tensor r)+a r.d=sigma^2 Ttilde_sigma,
+|Q|<=sigma^3 ||q||2 [||Delta(a_sigma R_sigma tensor R_sigma)||2
+                            +||Delta(a_sigma R_sigma.D_sigma)||2].
+```
+
+The derivatives fall on the smooth receiver, not the clipping corners.
+Sobolev product estimates thus give `|M|+|Q|<=C sigma^3` and
+`D<=C sigma^2`, uniformly on the entire prefix. In particular,
+
+```text
+C_G^epsilon(S)=integral_0^S[|M|+|Q|+(epsilon/2)D]<=C epsilon^3.
+```
+
+Here `M,Q` are spatially integrated signed quantities before their
+timewise absolute values. This is not an absolute pointwise source
+bound. The constant uses the known smooth Euler reference, whose
+existence on this interval is an explicit hypothesis.
+
+**Actual finite amplification at a prescribed positive viscosity.**
+For any `nu*>0`, horizon `H>0` and factor `A>1`, the cited finite smooth
+Euler construction supplies an interval with initial curl maximum `1`
+and peak greater than `A`, with room for smooth perturbations. Compact
+initial velocity is obtained before the viscous limit: if
+`u0=curl A0`, `A0=(-Delta)^(-1)curl u0`, then
+`curl[chi(x/R)A0]` converges to `u0` in every fixed Sobolev norm.
+Indeed compact initial vorticity gives
+`|grad^k A0(x)|<=C_k|x|^(-1-k)` outside a ball, and the cutoff/tail
+error in derivative-`k` `L2` is `O(R^(-k-1/2))`. Smooth Euler stability
+on the fixed prefix and an amplitude/time normalization preserve the
+strict peak margin and initial curl maximum `1` at some `0<S<H`.
+One such compact smooth initial profile `V0` is then fixed.
+
+Let `U_epsilon` be its actual NS evolution on this fixed prefix and set
+
+```text
+ell=sqrt(epsilon/nu*),
+U*(t,x)=ell^(-1) U_epsilon(t,ell x),
+p*(t,x)=ell^(-2) p_epsilon(t,ell x).
+```
+
+This is the full unforced equation at viscosity `nu*`, with time
+unchanged. Both initial gradient and curl maxima are unchanged. With
+`m=||grad V0||op,infinity`, the physical Gaussian is the same fixed
+`sigma*=nu*/m` along the family, since `sigma* ell^2=epsilon/m`.
+Clipping also uses the same original `M0=1`. The exact physical laws are
+
+```text
+M*=ell^(-3)M, Q*=ell^(-3)Q, D*=ell^(-1)D,
+C_G^*(S)=ell^(-3) C_G^epsilon(S)
+                 <=C (nu*)^(3/2) epsilon^(3/2) ->0,
+E0*=ell^(-5)E0.
+```
+
+Consequently, conditional on the cited finite smooth input, for every
+price tolerance there is an **actual unforced whole-space prefix with
+smooth compact initial velocity**, initial curl maximum `1`, the same
+finite initial gradient maximum `m`, peak vorticity greater than `A`
+before `H`, and complete `C_G` below that tolerance. All earlier
+diffusion is included. The original clock
+`sqrt(m)integral(Zu+Zeta)` scales by the same `ell^(-3)`;
+`C_G` divided by that clock tends to zero as well.
+
+Initial energy is finite for every member but grows across the family.
+The chosen `m` need not be prescribed, and amplification above arbitrary
+multiples of `m` is not asserted. This is one finite burst per datum,
+not infinite renewal, a fixed-energy family, a periodic-domain theorem
+or an unforced singularity. The axisymmetric no-swirl family can have
+`q=0`, so normal-overflow feedback is not tested by this corollary.
+
+Large finite amplification therefore gives no positive lower toll for
+the remaining Gaussian bill from initial vorticity and gradient maxima
+alone. It is compatible with a large original mixed/source allowance.
+The still-open task is an upper bound on the compensated high history
+of arbitrary actual flows; the present low-record payment does not
+provide its missing critical gain.
+
+```sh
+python3 lean/navier-stokes/labs/gaussian_renewal_eligibility.py
+python3 -O lean/navier-stokes/labs/gaussian_renewal_eligibility.py
+```

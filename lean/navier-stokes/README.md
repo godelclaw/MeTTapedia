@@ -42,6 +42,15 @@ open signed fine-strain history. The delayed positive examples lie in the
 coarse regime relative to their original data. They test retained memory,
 not the missing fine-scale price; the arbitrary-data bound remains open.
 
+The [Gaussian renewal audit](labs/README.md#low-record-gaussian-work-is-paid-finite-amplification-can-have-a-tiny-fine-bill)
+pays all low-vorticity positive episodes from one original energy bank,
+retaining their negative work and all diffusion in the open high-history
+bill. An analytic import of finite smooth Euler amplification also gives
+actual unforced whole-space prefixes with large finite vorticity gain
+and arbitrarily small Gaussian fine cost at prescribed viscosity. Initial
+energy grows across that family; no arbitrary-data payment or singularity
+is established. The PDE arguments are not new Lean certificates.
+
 The [low-slot payment](labs/README.md#one-original-allowance-pays-every-low-slot-in-generated-critical-work)
 also pays every mixed coarse-curl contribution and the critical weight
 correction, uniformly over actual unforced prefixes. The remaining
