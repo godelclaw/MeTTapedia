@@ -6951,9 +6951,22 @@ part in the canonical flat reference family is exactly the native real
 row energy in relative imaginary coordinates. In the thermal window a
 supplied movement bound `K*p/sqrt(beta)` gives remainder error at most
 `11752*K*p^3/sqrt(beta) + 7957000*K*p^4/beta`. The chart premises apply only
-at changed plaquettes and kernels. The uniform source movement budget,
-completed winding reference comparison and actual exceptional integrals
-remain open.
+at changed plaquettes and kernels. The completed winding reference
+comparison and actual exceptional integrals remain open.
+
+[WilsonGaussianHistoryResponse.lean](WilsonGaussianHistoryResponse.lean)
+computes the axial response of the actual stationary quadratic history.
+On the identity background, with current side six, parent side three
+and soft coefficient four at every step, some elementary Wilson reserve
+curvature column at each depth `J` has oldest-layer absolute curvature
+at least `c * 4^J` with fixed `c > 0`. The column and its full response
+lie in the real neutral color. The matched inverse cost and the full
+oldest Maxwell energy of each such shift are at most one.
+`no_uniform_elementary_response_linkMass` rules out a depth-uniform
+absolute link-motion budget for this Gaussian transport. The nonlinear
+source comparison still needs a kinetic-relative estimate on the actual
+generated measure and the exceptional integrals with their matched
+denominator.
 
 The [curved-background diagnostic](../../../../../tools/yang-mills/curved_current_reserve.py)
 retains noncommuting thermal profiles, selected rooted-coordinate contacts,

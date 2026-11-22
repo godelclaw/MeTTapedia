@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{22 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d51eee2dacec2821d7e6b6ba8f7ee91526cf6a3c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d51eee2dacec2821d7e6b6ba8f7ee91526cf6a3c/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d51eee2dacec2821d7e6b6ba8f7ee91526cf6a3c/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1f9524ef76912bc1d4535f4844364570071ef3c3/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1f9524ef76912bc1d4535f4844364570071ef3c3/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1f9524ef76912bc1d4535f4844364570071ef3c3/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -14674,10 +14674,51 @@ itself can be nonflat. For fixed retained field and $\beta_{\rm in}=\beta_{\rm s
 $s=4\beta_{\rm start}$, take $1\leq\beta$, $\beta_{\rm start}\leq2\beta$,
 and $\theta=p/\sqrt\beta$. Under the local charts and a supplied total
 free-link movement bound $K\theta$, the thermal error is bounded by
-$11752Kp^3/\sqrt\beta+7957000Kp^4/\beta$. The uniform movement estimate for
-the proposed source map, comparison with the completed reference including
-its winding terms, and the actual exceptional and normalization costs
-remain open.
+$11752Kp^3/\sqrt\beta+7957000Kp^4/\beta$. The comparison with the
+completed winding reference and the actual exceptional and normalization
+costs remain open.
+
+\paragraph{Physical source response in the quadratic history.}
+\ymlean{WilsonGaussianHistoryResponse} gives a fixed-geometry obstruction
+to controlling the preceding remainder by total link motion of the
+Gaussian stationary shift. Take the identity background, $J\geq1$ older
+steps, current side six and parent side three, with every quadratic soft
+coefficient equal to four. Let $S_J$ be the exact current rooted
+conditional precision. At each current $01$ plaquette $p$, write $r_p$ for
+the elementary curvature column with the Wilson reserve normalization
+$\sqrt{1/557568}$. Lift $S_J^{-1}r_p$ to its stationary history, retaining
+the original action once and every soft penalty. Write $A^{\rm old}_{J,p}$
+for the oldest field on side $6\cdot2^J$. There is a fixed $c>0$ such that
+for each $J$ some $p$ satisfies
+\[
+ \sum_x |(d A^{\rm old}_{J,p})_{01}(x)|\geq c\,4^J.
+\]
+Each response is real in the neutral color. Both the matched kinetic
+cost $r_p^*S_J^{-1}r_p$ and the full oldest Maxwell energy are bounded
+by one. The elementary row is the primitive Wilson term of the
+completed winding source.
+
+The proof pairs the normal equations with an axial Fourier wave
+polarized in direction $1$. Its rooted representative has the same
+curvature and the exact ordered-block coefficient. The product of the
+ordered filters times the oldest axial difference equals the current
+difference. In the absolute Fourier projection the remaining quotient
+is the inverse of the oldest Maxwell dispersion times the current
+transverse propagator. Their product is at most $33/4^J$.
+The upper bound $S_J\leq5 I$ supplies a uniform lower bound on the
+projection from the current axial mark. Expanding that mark in elementary
+plaquette rows yields the asserted witness. One may take
+$c=\sqrt{1/557568}\,\|g\|_2^2/(165\cdot6^4)$, where $g$ is the
+root-coordinate column of the unnormalised axial curvature projection.
+Its direction-$1$ component on a second-half link is nonzero.
+The absolute curl sum is at most twice the absolute link sum.
+
+The growing response and the bounded kinetic cost concern the same
+Gaussian shift. The estimate in total link motion therefore cannot
+supply a uniform comparison along these response directions. A
+kinetic-relative nonlinear comparison, the winding-source and
+minimum-cost comparison, and the exceptional integrals with their
+matched denominator remain open.
 
 \paragraph{Birth of discarded root patterns.}
 \ymlean{WilsonRootNoiseBirth} controls actual rooted fluctuations before
