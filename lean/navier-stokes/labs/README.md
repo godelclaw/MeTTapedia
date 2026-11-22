@@ -127751,3 +127751,115 @@ viscous payment constants, heat and entropy identities, original-bank
 factors, axis divergence and actual local source signs. The elliptic
 estimate, physical integration and smooth-solution transfer remain
 analytic arguments. No new NS evolution or numerical enclosure is used.
+
+## Pressure can reinforce normalized stretching at three-dimensional Gaussian data
+
+[`gaussian_pressure_return.py`](gaussian_pressure_return.py) computes exact
+initial derivatives for the smooth, rapidly decaying, divergence-free field
+
+```text
+V = curl[(yz,2zx,3xy) exp(-|x|^2)]
+  = exp(-|x|^2) (x(1-6y^2+4z^2),
+                 y(-2+6x^2-2z^2), z(1-4x^2+2y^2)).
+```
+
+Use physical volume on `R3`, viscosity `nu>0`, and actual unforced NS
+with initial velocity `a V`, where `a>0`. Put
+
+```text
+omega=curl u, G=grad u, Z=||omega||2^2,
+D=||grad omega||2^2, H=||grad Delta u||2^2,
+g=integral omega.G omega, c=Z'/Z^3.
+```
+
+Canonical pressure satisfies `-Delta p=tr(G^2)`. Local smooth NS theory
+justifies the derivatives below. These continuum identifications remain
+analytic; the checker certifies finite identities, not a new Lean theorem
+or a numerical NS trajectory.
+
+### The complete first derivative of stretching retains pressure
+
+For the Euler part of the actual derivative, material differentiation and
+incompressibility give
+
+```text
+Dg(u)[N(u)] = integral |G omega|^2 - integral omega.(Hess p)omega,
+N(u) = -Psol((u.grad)u).
+```
+
+The checker obtains the same value independently by differentiating the
+cubic functional, applying the full Fourier Leray projection, and solving
+the Poisson-Hessian pairing. At `V`, the two contributions are
+
+```text
+local:     33617 pi^(3/2)/16384,
+pressure:  16702507 pi^(3/2)/20500480 > 0,
+total:     235063113 pi^(3/2)/82001920.
+```
+
+Pressure contributes positively here. It has not been prescribed as a
+force or removed from the evolving equation. Cartesian physical Gaussian
+integrals independently check the Fourier normalization and local term.
+
+### A normalized growth coefficient initially increases
+
+Write `gV,ZV,DV,HV` for the four observations at `V`. The exact values are
+
+```text
+EV=31 sqrt(2) pi^(3/2)/32, ZV=9EV, DV=99EV, HV=1287EV,
+gV=32 sqrt(3) pi^(3/2)/243,
+gDelta=Dg(V)[Delta V]=-128 sqrt(3) pi^(3/2)/27,
+DN=DD(V)[N(V)]=1664 sqrt(3) pi^(3/2)/243.
+```
+
+For `u0=aV`, the full positive-viscosity derivatives are
+
+```text
+Z0=a^2 ZV,
+Z'(0)=2a^2(a gV-nu DV),
+Z''(0)=2a^4 Dg(V)[N(V)] + 2nu a^3(gDelta-DN) + 4nu^2 a^2 HV.
+```
+
+Thus `c'(0)=[Z0 Z''(0)-3 Z'(0)^2]/Z0^4`. The numerator is
+`a^4 nu^2 Hpoly(a/nu)` for an exact quadratic reported by the script.
+Its leading and linear coefficients are positive, and rational square-root
+bounds prove `Hpoly(R)>0` for every `R>=512`. Meanwhile
+
+```text
+Z'(0)>0 iff a/nu > 248589 sqrt(6)/1024 > 512.
+```
+
+Consequently **every amplitude in this family's growing-enstrophy regime
+also has `c'(0)>0`**. Smooth local evolution retains both strict signs on
+a nonzero short interval. There is no assertion that either sign persists
+for an arbitrary horizon.
+
+### Changing amplitude and isotropic scale does not close this family
+
+Let `X=||sqrt(Lambda)u||2^2`, with `Lambda=sqrt(-Delta)`. At `V`,
+`XV=248pi/35`, its critical Euler production is `736sqrt(2)pi/8505`, and
+its critical dissipation is `496pi/7`. On the instantaneous family
+`a r^(-1)V(x/r)`, including rigid motions, one has
+
+```text
+X=a^2 XV,
+c=f(a)=2(a gV-nu DV)/(a^4 ZV^3).
+```
+
+Where the actual critical production is positive,
+`a/nu>37665/(23sqrt(2))`, the amplitude inferred from `X` increases while
+`f'(a)<0`. That family would predict a decreasing `c`; the full NS
+calculation gives an increasing `c`. The actual evolution therefore
+departs from this amplitude-and-isotropic-scale description immediately
+on that branch. Anisotropic or richer shape descriptions are not excluded.
+
+This is a local benchmark for an actual three-dimensional interacting
+flow. It rejects automatic monotone depletion of this normalized rate and
+requires additional evolving shape information for reconstruction. It
+does not establish indefinite renewal, an unforced singularity, or a
+finite original-data payment for the complete history.
+
+```sh
+python3 lean/navier-stokes/labs/gaussian_pressure_return.py
+python3 -O lean/navier-stokes/labs/gaussian_pressure_return.py
+```
