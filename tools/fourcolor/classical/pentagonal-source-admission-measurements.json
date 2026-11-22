@@ -1,0 +1,102 @@
+{
+  "status": "Lean_proved_remote_degree_failure_on_actual_source_derived_cone",
+  "root": "FourColor.PentagonalSourceAdmissionControl.actual_obstruction",
+  "source": "The checked 25-vertex distinct-extra two-tip spherical rotation, with marked core zero.",
+  "cycle_source_labels": [
+    0,
+    20,
+    7,
+    1,
+    15
+  ],
+  "selected_shore_labels": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    13,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "proved": [
+    "A Boolean derived from all three actual face vertices is invariant around each facial orbit and defines a well-defined quotient-face side.",
+    "The actual source cut consists exactly of the five specified boundary edges.",
+    "The generic native disk and cone constructed from this cut are spherical, retain the source shore, and have strict actual source-dart descent.",
+    "The actual cone has minimum degree four and off-core degree at most six.",
+    "Source port three, at original vertex one, is remote from the marked core and has cone degree four. Thus the actual raw cone fails the remote-degree premise."
+  ],
+  "scope_limits": [
+    "This is the actual generic source-derived cone, not only a separately encoded finite cap.",
+    "A full graph isomorphism with the earlier sixteen-vertex encoding is not asserted.",
+    "The auxiliary source is not proved reachable from an original five/six input.",
+    "No colouring impossibility or obstruction to every normalization is claimed.",
+    "The other recursive admission fields and uniform compatible cap continuation remain separate obligations."
+  ],
+  "audit": {
+    "roots": 13,
+    "reachable_declarations": 11342,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excluded_dependencies": [
+      "Completed Four Colour theorem",
+      "Original configuration certificates",
+      "Classical discharging",
+      "Global colouring minimality",
+      "NativeTwoSeamContinuation.Smaller",
+      "NativeSourceReturnFrontier.SourceSmaller"
+    ]
+  },
+  "validation": {
+    "fresh_unique_modules": 2,
+    "fresh_frontend_seconds": 15.724,
+    "fresh_warnings": 0,
+    "native_code_generation": false,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "module_receipts": [
+      {
+        "module": "MettapediaFourColor.PentagonalSourceAdmissionControl",
+        "source_sha256": "1052f477b4e73d4dab1563c85ffa4e18d4484a48ddac408e855e6743de645c99",
+        "exit_code": 0,
+        "frontend_wall_seconds": 8.476,
+        "olean_bytes": 410144,
+        "olean_sha256": "92118ea1cd14f5bb9709154289e020d1e8839c5ffd28b0ed6818b3ff8fa0a382"
+      },
+      {
+        "module": "MettapediaFourColor.PentagonalSourceAdmissionControlAudit",
+        "source_sha256": "2415f563bc592ead7ae86d46338fe9c02c7d19569bd3f92fc5f824c45bdf25ad",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.248,
+        "olean_bytes": 3208,
+        "olean_sha256": "51d418ba32207ccacea5903a8974b68f2d04c32852913a90e97b3d731ce73c85"
+      }
+    ],
+    "source_and_object_hashes_verified_after_lane_gate": true,
+    "lane_gate": {
+      "jobs": 11747,
+      "cached_jobs_included": true,
+      "exit_code": 0,
+      "finished_utc": "2026-11-22T15:20:04Z",
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ]
+    }
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals_credited": 0
+  }
+}

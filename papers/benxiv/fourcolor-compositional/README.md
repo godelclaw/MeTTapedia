@@ -108,9 +108,15 @@ recursive admission or the existence of a colouring.
 
 Compatible complete colourings across the five ports remain open. Kempe
 closure alone supplies neither cap colourability nor a compatible pair of
-shore fields. Independent finite-rotation checks of the preserved control
-find a remote degree-four vertex and a four-fold repairing that control.
-Its identification with the generic cone and uniform normalization remain open.
+shore fields. The [literal admission obstruction](../../../lean/fourcolor-classical/MettapediaFourColor/PentagonalAdmissionControl.lean)
+is now kernel-checked: all other displayed inputs hold, but a remote vertex
+has degree four. The [actual source-cone obstruction](../../../lean/fourcolor-classical/MettapediaFourColor/PentagonalSourceAdmissionControl.lean)
+constructs a checked face cut of the 25-vertex two-tip source and applies
+the generic native disk and cone. Its actual remote port has degree four,
+while spherical geometry, minimum four, off-core upper bound six and strict
+source darts hold. Original five/six-source ancestry remains unproved.
+An independent finite replay repairs the saved control by a four-fold;
+uniform normalization remains open.
 The original five/six five-cut theorem cannot be applied to the ten-valent
 auxiliary hub.
 
