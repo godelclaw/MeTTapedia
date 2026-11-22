@@ -3,8 +3,8 @@ import MettapediaFourColor.SingleSixOuterExtra
 /-!
 # The complete outer circuit and its actual rim incidences
 
-The extra tip neighbour and the eleven ordinary outer positions form one
-injective twelve-cycle. Their complete adjacency to the removed rim is
+The extra tip neighbour and all ordinary outer positions form one
+injective cycle at every hub width at least five. Their complete adjacency to the removed rim is
 supplied by the original cyclic stars: ordinary positions meet two
 consecutive rim vertices; the extra position meets only the tip.
 -/
@@ -23,17 +23,17 @@ attribute [-instance]
   GoertzelV24SeamFaceArcPartition.hitPointFintype
 
 variable {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
-  (rotation : Data G) (d : G.Dart) (cyclic : rotation.IsVertexwiseCyclic)
-  (arity : G.degree d.fst = 11) (tri : Triangular rotation)
-  (five : ∀ i : Fin 11, i ≠ 0 → G.degree (PuncturedStarReturns.rim rotation d i) = 5)
-  (six : G.degree (PuncturedStarReturns.rim rotation d (n := 6) 0) = 6)
+  (rotation : Data G) (d : G.Dart) {n : ℕ} (cyclic : rotation.IsVertexwiseCyclic)
+  (arity : G.degree d.fst = n + 5) (tri : Triangular rotation)
+  (five : ∀ i : Fin (n + 5), i ≠ 0 → G.degree (PuncturedStarReturns.rim rotation d i) = 5)
+  (six : G.degree (PuncturedStarReturns.rim rotation d (n := n) 0) = 6)
   (sphere : SphericalSixStarSupply.Sphere G rotation) (low : ∀ v, 5 ≤ G.degree v)
   (degrees : ∀ v, v ≠ d.fst → G.degree v = 5 ∨ G.degree v = 6)
 
 local notation "B" => boundary rotation d cyclic arity tri
 local notation "X" => extra rotation d cyclic arity tri
 
-def circuit : Fin 12 → V := Fin.cases X B
+def circuit : Fin (n + 6) → V := Fin.cases X B
 
 include five six sphere low degrees in
 theorem injective : Function.Injective (circuit rotation d cyclic arity tri) := by
@@ -62,53 +62,61 @@ theorem initial : G.Adj X (B 0) := by
 
 omit [DecidableEq V] in
 include five six in
-theorem final : G.Adj (B 10) X := by
-  have edge := (SingleSixRimStars.before rotation d cyclic arity tri five six 10).1
+theorem final : G.Adj (B (-1)) X := by
+  have edge := (SingleSixRimStars.before rotation d cyclic arity tri five six (-1)).1
   rwa [SingleSixRimStars.next_last] at edge
 
 omit [DecidableEq V] in
 include five six in
-theorem ordinary_edge (i : Fin 11) (away : i ≠ 10) : G.Adj (B i) (B (i + 1)) := by
+theorem ordinary_edge (i : Fin (n + 5)) (away : i ≠ -1) : G.Adj (B i) (B (i + 1)) := by
   have edge := (SingleSixRimStars.before rotation d cyclic arity tri five six i).1
   simpa only [SingleSixRimStars.next,ite_eq_right away] using edge
 
 omit [DecidableEq V] in
 include five six in
-theorem edges (a : Fin 12) : G.Adj (circuit rotation d cyclic arity tri a)
+theorem edges (a : Fin (n + 6)) : G.Adj (circuit rotation d cyclic arity tri a)
     (circuit rotation d cyclic arity tri (a + 1)) := by
   refine Fin.cases ?_ (fun i => ?_) a
   · exact initial rotation d cyclic arity tri five six
-  · by_cases atEnd : i = 10
+  · by_cases atEnd : i = -1
     · subst i
-      exact final rotation d cyclic arity tri five six
-    · have notLast : i.val ≠ 10 := by
+      have index : ((-1 : Fin (n + 5)).succ + 1 : Fin (n + 6)) = 0 := by
+        apply Fin.ext
+        simp only [Fin.val_add,Fin.val_succ,Fin.coe_neg_one,Fin.val_one,Fin.val_zero]
+        change (n + 4 + 1 + 1) % (n + 6) = 0
+        rw [show n + 4 + 1 + 1 = n + 6 by omega,Nat.mod_self]
+      simpa only [index,circuit,Fin.cases_succ,Fin.cases_zero] using
+        final rotation d cyclic arity tri five six
+    · have notLast : i.val ≠ n + 4 := by
         intro same
-        exact atEnd (Fin.ext same)
+        exact atEnd (Fin.ext (by simpa only [Fin.coe_neg_one] using same))
       have index : i.succ + 1 = (i + 1).succ := by
         apply Fin.ext
-        simp only [Fin.val_add,Fin.val_succ,Fin.val_one]
         have bound := i.isLt
-        omega
+        have first : i.val + 1 < n + 5 := by omega
+        have second : i.val + 1 + 1 < n + 6 := by omega
+        simp only [Fin.val_add,Fin.val_succ,Fin.val_one,
+          Nat.mod_eq_of_lt first,Nat.mod_eq_of_lt second]
       rw [index]
       exact ordinary_edge rotation d cyclic arity tri five six i atEnd
 
 omit [DecidableEq V] in
 include five six in
-theorem away_hub (i : Fin 12) : circuit rotation d cyclic arity tri i ≠ d.fst := by
+theorem away_hub (i : Fin (n + 6)) : circuit rotation d cyclic arity tri i ≠ d.fst := by
   refine Fin.cases ?_ (fun j => ?_) i
   · exact SingleSixRimStars.extra_ne_hub rotation d cyclic arity tri six
   · exact SingleSixRimStars.boundary_ne_hub rotation d cyclic arity tri five six j
 
 include five six sphere low in
-theorem away_rim (i : Fin 12) (j : Fin 11) :
-    circuit rotation d cyclic arity tri i ≠ A rotation d j := by
+theorem away_rim (i : Fin (n + 6)) (j : Fin (n + 5)) :
+    circuit rotation d cyclic arity tri i ≠ A rotation d (n := n) j := by
   refine Fin.cases ?_ (fun k => ?_) i
   · exact SingleSixRimStars.extra_ne_rim rotation d cyclic arity tri five six sphere low j
   · exact SingleSixRimStars.boundary_ne_rim rotation d cyclic arity tri five six sphere low k j
 
 include five six sphere low degrees in
-theorem ordinary_incidence (i j : Fin 11) :
-    G.Adj (B i) (A rotation d j) ↔ j = i ∨ j = i + 1 := by
+theorem ordinary_incidence (i j : Fin (n + 5)) :
+    G.Adj (B i) (A rotation d (n := n) j) ↔ j = i ∨ j = i + 1 := by
   constructor
   · intro edge
     by_cases atTip : j = 0
@@ -119,12 +127,12 @@ theorem ordinary_incidence (i j : Fin 11) :
           sphere low i 1 next).elim
       · exact (SingleSixRimStars.boundary_ne_hub rotation d cyclic arity tri five six i hub).elim
       · exact (SingleSixRimStars.boundary_ne_rim rotation d cyclic arity tri five six
-          sphere low i 10 previous).elim
+          sphere low i (-1) previous).elim
       · have index := SingleSixOuterRow.boundary_injective rotation d cyclic arity tri five six
           sphere low degrees last
         right
         rw [index]
-        rfl
+        abel
       · exact (SingleSixOuterExtra.distinct rotation d cyclic arity tri five six sphere low
           degrees i middle.symm).elim
       · exact Or.inl (SingleSixOuterRow.boundary_injective rotation d cyclic arity tri five six
@@ -148,7 +156,7 @@ theorem ordinary_incidence (i j : Fin 11) :
       exact (SingleSixRimStars.middle rotation d cyclic arity tri five six i).1
 
 include five six sphere low degrees in
-theorem extra_incidence (j : Fin 11) : G.Adj X (A rotation d j) ↔ j = 0 := by
+theorem extra_incidence (j : Fin (n + 5)) : G.Adj X (A rotation d (n := n) j) ↔ j = 0 := by
   constructor
   · intro edge
     by_contra away

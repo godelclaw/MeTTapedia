@@ -47,7 +47,7 @@ theorem extra_kept : X ∈ keep rotation d :=
       ⟨j.val + 1,by omega⟩⟩
 
 def port : Fin 12 → Exterior rotation d :=
-  Fin.cases ⟨A rotation d 0,ClosedElevenFanRecognition.tip_kept rotation d cyclic arity⟩
+  Fin.cases ⟨A rotation d (n := 6) 0,ClosedElevenFanRecognition.tip_kept rotation d cyclic arity⟩
     (fun i => ⟨B i,outer_kept rotation d cyclic arity tri five six sphere low i⟩)
 
 def extraVertex : Exterior rotation d :=
@@ -56,7 +56,7 @@ def extraVertex : Exterior rotation d :=
 abbrev graph := G.induce (keep rotation d)
 
 theorem tip_value : (port rotation d cyclic arity tri five six sphere low (tip (m := 5))).val =
-    A rotation d 0 := rfl
+    A rotation d (n := 6) 0 := rfl
 
 theorem hat_value (i : Fin 6) :
     (port rotation d cyclic arity tri five six sphere low (hat (m := 5) i)).val =
@@ -105,7 +105,7 @@ theorem independent (i j : Fin 6) :
 theorem extra_edge : (graph (G := G) rotation d).Adj
     (port rotation d cyclic arity tri five six sphere low (tip (m := 5)))
     (extraVertex rotation d cyclic arity tri five six sphere low) := by
-  change G.Adj (A rotation d 0) X
+  change G.Adj (A rotation d (n := 6) 0) X
   have edge := (SingleSixRimStars.turn rotation d cyclic arity tri 0 4).adj
   rwa [FiveRimAnnulus.source] at edge
 
@@ -115,7 +115,7 @@ theorem tip_star (v : Exterior rotation d)
     v = port rotation d cyclic arity tri five six sphere low (hat (m := 5) 0) ∨
       v = port rotation d cyclic arity tri five six sphere low (hat (m := 5) 5) ∨
       v = extraVertex rotation d cyclic arity tri five six sphere low := by
-  change G.Adj (A rotation d 0) v.val at edge
+  change G.Adj (A rotation d (n := 6) 0) v.val at edge
   rcases SingleSixRimStars.neighbours_six rotation d cyclic arity tri five six v.val edge with
     next | hub | previous | left | middle | right
   · exact (v.property.2 0 next).elim

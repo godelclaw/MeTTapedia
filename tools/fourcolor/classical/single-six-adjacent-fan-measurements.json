@@ -1,0 +1,117 @@
+{
+  "status": "Lean_proved_supplied_uniform_adjacent_tip_fan_and_planar_strict_reconstruction",
+  "parameter_domain": {
+    "m": "Any natural number",
+    "actual_hub_degree": "2*m+6",
+    "rim": "Exactly one degree-six vertex at cyclic position zero; every other rim vertex has degree five.",
+    "ambient": "Finite simple spherical triangulation; every noncore vertex has degree five or six.",
+    "retained_tips": "The degree-six vertex and its adjacent degree-five vertex.",
+    "active_petals": "2*m+4, one even path.",
+    "independent_rigid_hats": "m+3, actual alternate outer vertices.",
+    "paired_free_vertices_at_most": "m+2"
+  },
+  "geometry": {
+    "single_six_outer_disk_generalized_to_all_hub_degrees_at_least_five": true,
+    "complete_source_stars_and_actual_adjacency": true,
+    "actual_tip_edge_supplied": true,
+    "cluster_connected": true,
+    "complement_connected": true,
+    "faithful_planar_retained_dart_carrier": true,
+    "actual_spherical_triangular_normalization": true,
+    "strict_actual_source_dart_descent": true
+  },
+  "shared_witness_law": {
+    "one_complete_quotient_colouring": true,
+    "all_nonpetal_colours_preserved": true,
+    "Kempe_exchanges_needed": 0,
+    "favourable_choice_predicate_assumed": false,
+    "independent_marginal_witnesses_used": false,
+    "whole_input_graph_reconstructed": true
+  },
+  "scope": {
+    "normalized_noncore_degree_upper_six": "open",
+    "remote_minimum_five": "open",
+    "normalized_twelve_odd_admission": "open",
+    "native_low_neighbour_supply": "open",
+    "native_Smaller_or_SourceSmaller_used": false,
+    "full_five_six_induction_closed": false,
+    "independent_original_small_bases_closed": false,
+    "arbitrary_planar_compositional_coverage": "open",
+    "original_five_six_frontier_consumer": "not yet integrated"
+  },
+  "audit": {
+    "roots": 21,
+    "reachable_declarations": 22240,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "classical discharging",
+      "counterexample minimality",
+      "recursive colouring hypotheses",
+      "fixed-width six-tip fan proofs",
+      "fixed-width twelve-wheel proofs"
+    ],
+    "geometric_roots_exclude_joint_colouring_repair": true,
+    "actual_supply_connectivity_planarity_and_reconstruction_dependencies_required": true
+  },
+  "validation": {
+    "fresh_unique_modules_including_all_existing_dependents": 34,
+    "fresh_frontend_seconds_latest_per_module": 231.55,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified_after_lane_gate": true,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "native_code_generation": false,
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "jobs": 11747,
+      "exit_code": 0,
+      "cached_jobs_included": true
+    },
+    "fresh_module_names": [
+      "MettapediaFourColor.AdjacentTipFanOccurrence",
+      "MettapediaFourColor.AdjacentTipFanReconstruction",
+      "MettapediaFourColor.SingleSixRimStars",
+      "MettapediaFourColor.SingleSixOuterRow",
+      "MettapediaFourColor.SingleSixOuterExtra",
+      "MettapediaFourColor.SingleSixOuterCircuit",
+      "MettapediaFourColor.SingleSixOuterReturns",
+      "MettapediaFourColor.SingleSixOuterFaceReturns",
+      "MettapediaFourColor.SingleSixOuterDisk",
+      "MettapediaFourColor.SixTipFanRecognition",
+      "MettapediaFourColor.SixTipFanModel",
+      "MettapediaFourColor.SixTipFanNative",
+      "MettapediaFourColor.SixTipFanNormalization",
+      "MettapediaFourColor.SixTipFanPentagons",
+      "MettapediaFourColor.SixTipFanDegreeBounds",
+      "MettapediaFourColor.SixTipFanTipDegree",
+      "MettapediaFourColor.SixTipFanOddBudget",
+      "MettapediaFourColor.SixTipFanContinuation",
+      "MettapediaFourColor.NativeFiveEarFanContinuation",
+      "MettapediaFourColor.NativeFanSaturatedFrontier",
+      "MettapediaFourColor.NativeSmallEarChordlessFrontier",
+      "MettapediaFourColor.OriginalChordlessEarFrontier",
+      "MettapediaFourColor.CoreTenTriangleAudit",
+      "MettapediaFourColor.NativeEvenEarWheelFrontier",
+      "MettapediaFourColor.OriginalEvenEarWheelFrontier",
+      "MettapediaFourColor.EvenEarWheelAudit",
+      "MettapediaFourColor.OriginalFanSaturatedFrontier",
+      "MettapediaFourColor.SingleSixEvenWheelGeometry",
+      "MettapediaFourColor.SingleSixAdjacentFanSupply",
+      "MettapediaFourColor.SingleSixAdjacentFanAudit",
+      "MettapediaFourColor.SingleSixOuterAudit",
+      "MettapediaFourColor.SixTipFanAudit",
+      "MettapediaFourColor.SingleSixAdjacentFanConnected",
+      "MettapediaFourColor.SingleSixAdjacentFanNormalization"
+    ]
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals_credited": 0
+  }
+}

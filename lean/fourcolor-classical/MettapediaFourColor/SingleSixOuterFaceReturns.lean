@@ -23,17 +23,17 @@ attribute [-instance]
   GoertzelV24SeamFaceArcPartition.hitPointFintype
 
 variable {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
-  (rotation : Data G) (d : G.Dart) (cyclic : rotation.IsVertexwiseCyclic)
-  (arity : G.degree d.fst = 11) (tri : Triangular rotation)
-  (five : ∀ i : Fin 11, i ≠ 0 → G.degree (PuncturedStarReturns.rim rotation d i) = 5)
-  (six : G.degree (PuncturedStarReturns.rim rotation d (n := 6) 0) = 6)
+  (rotation : Data G) (d : G.Dart) {n : ℕ} (cyclic : rotation.IsVertexwiseCyclic)
+  (arity : G.degree d.fst = n + 5) (tri : Triangular rotation)
+  (five : ∀ i : Fin (n + 5), i ≠ 0 → G.degree (PuncturedStarReturns.rim rotation d i) = 5)
+  (six : G.degree (PuncturedStarReturns.rim rotation d (n := n) 0) = 6)
   (sphere : SphericalSixStarSupply.Sphere G rotation) (low : ∀ v, 5 ≤ G.degree v)
   (degrees : ∀ v, v ≠ d.fst → G.degree v = 5 ∨ G.degree v = 6)
 
 local notation "B" => boundary rotation d cyclic arity tri
 local notation "X" => extra rotation d cyclic arity tri
 local notation "C" => circuit rotation d cyclic arity tri
-local notation "K" => FiveRimOuterReturns.keep rotation d (n := 6)
+local notation "K" => FiveRimOuterReturns.keep rotation d (n := n)
 local notation "b" => SingleSixOuterReturns.border rotation d cyclic arity tri five six sphere low
 local notation "S" => SingleSixOuterReturns.data rotation d cyclic arity tri five six sphere low
 
@@ -54,8 +54,8 @@ theorem original_boundary (a : (G.induce (K : Set V)).Dart)
     change q.snd ∈ G.neighborFinset X \ K at lost
     rw [SingleSixOuterReturns.lost_extra rotation d cyclic arity tri five six sphere low degrees]
       at lost
-    have atTip : q.snd = A rotation d 0 := Finset.mem_singleton.mp lost
-    have corner : Corner rotation X (B 0) (A rotation d 0) := by
+    have atTip : q.snd = A rotation d (n := n) 0 := Finset.mem_singleton.mp lost
+    have corner : Corner rotation X (B 0) (A rotation d (n := n) 0) := by
       have original := SingleSixRimStars.after rotation d cyclic arity tri five six 0
       rw [SingleSixRimStars.previous_zero] at original
       exact Corner.rotate rotation tri (Corner.rotate rotation tri original)
@@ -68,13 +68,20 @@ theorem original_boundary (a : (G.induce (K : Set V)).Dart)
       rotation.vertexRotation.injective equal
     refine ⟨1,?_⟩
     apply (InducedSphericalRotation.dartEmbedding G K).injective
-    exact (congrArg Dart.symm back).trans (by apply Dart.ext; rfl)
+    refine (congrArg Dart.symm back).trans ?_
+    apply Dart.ext
+    change (B 0,X) = (C 1,C (1 - 1))
+    have oneIndex : (1 : Fin (n + 6)) = (0 : Fin (n + 5)).succ := by
+      apply Fin.ext
+      simp only [Fin.val_one,Fin.val_succ,Fin.val_zero]
+    rw [sub_self,oneIndex]
+    rfl
   | succ i =>
     change q.snd ∈ G.neighborFinset (B i) \ K at lost
     rw [SingleSixOuterReturns.lost_ordinary rotation d cyclic arity tri five six sphere low
       degrees] at lost
     rcases Finset.mem_insert.mp lost with atCurrent | atNext
-    · let first : G.Dart := ⟨(B i,A rotation d (i + 1)),
+    · let first : G.Dart := ⟨(B i,A rotation d (n := n) (i + 1)),
         (SingleSixRimStars.middle rotation d cyclic arity tri five six i).1⟩
       have equal : q = rotation.vertexRotation first := by
         rw [(SingleSixRimStars.middle rotation d cyclic arity tri five six i).2.2]
@@ -85,7 +92,7 @@ theorem original_boundary (a : (G.induce (K : Set V)).Dart)
       have retained : (InducedSphericalRotation.dartEmbedding G K a.symm).snd ∈ K := a.fst.property
       rw [back] at retained
       exact (FiveRimOuterReturns.rim_deleted rotation d (i + 1) retained).elim
-    · have atNext : q.snd = A rotation d (i + 1) := Finset.mem_singleton.mp atNext
+    · have atNext : q.snd = A rotation d (n := n) (i + 1) := Finset.mem_singleton.mp atNext
       let first : G.Dart := ⟨(B i,SingleSixRimStars.next rotation d cyclic arity tri i),
         (SingleSixRimStars.before rotation d cyclic arity tri five six i).1⟩
       have equal : q = rotation.vertexRotation first := by
