@@ -253,6 +253,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonWindingLocality
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum
 import Mettapedia.QuantumTheory.YangMills.WilsonSourceCoreEntropy
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelConditionalCoercivity
+import Mettapedia.QuantumTheory.YangMills.WilsonKernelCenterLocality
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelSourceComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelBadPatterns
 import Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing
