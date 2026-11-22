@@ -1,0 +1,124 @@
+{
+  "status": "Lean_proved_joint_two_tip_repair_under_explicit_geometry",
+  "parameter_domain": {
+    "path_lengths": "Any natural m and n; an empty path is permitted.",
+    "shared_boundary": "Two distinct retained tips, one common hub and one complete exterior graph.",
+    "geometric_preparation": "Tips adjacent, or the first exterior tip sees only rigid attachments and one additional vertex.",
+    "carrier_hypotheses": "Actual triangular sphere, independent rigid attachments, each rigid attachment incident to a petal, connected cluster complement."
+  },
+  "proved": {
+    "both_paths_reconstruct_against_same_complete_exterior": true,
+    "physical_Kempe_history_retained": true,
+    "exterior_exchanges_at_most": 1,
+    "every_exterior_vertex_except_first_tip_unchanged": true,
+    "free_port_avoidance_of_hub_colour_required": false,
+    "literal_retained_dart_carrier_planar_and_faithful": true,
+    "strict_actual_dart_descent_if_m_plus_n_positive": true,
+    "favourable_colouring_or_independent_marginal_choices_assumed": false
+  },
+  "scope": {
+    "universal_four_ear_occurrence_supply_proved": false,
+    "native_child_admission_proved": false,
+    "original_source_consumer_integrated": false,
+    "full_Smaller_discharged": false,
+    "full_SourceSmaller_discharged": false,
+    "independent_small_original_sources_closed": false,
+    "full_five_six_goal_complete": false,
+    "arbitrary_planar_compositional_coverage": "open"
+  },
+  "audit": {
+    "roots": 11,
+    "reachable_declarations": 21093,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "classical discharging",
+      "counterexample minimality",
+      "native Smaller",
+      "source SourceSmaller"
+    ],
+    "actual_joint_reconstruction_planar_carrier_and_strict_dart_dependencies_required": true
+  },
+  "validation": {
+    "fresh_modules": 7,
+    "fresh_frontend_seconds": 29.932,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified_after_lane_gate": true,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.SingletonKempeRecolour",
+        "source_sha256": "5eb064f197a7ce4291dc6fd93ccfd446a2d1c8042b599c105cc6ec33a970ac83",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.832,
+        "olean_bytes": 77032,
+        "olean_sha256": "7f91690a6f4bf0c81daa93daba6ec991060719cfb3dcffb681b9652a3a6dde73"
+      },
+      {
+        "module": "MettapediaFourColor.TwoTipFanPreparation",
+        "source_sha256": "ca1c902b8c81ea58247f20f5aa6159aafabdd0c3ea93815f08605223c9e313c5",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.688,
+        "olean_bytes": 89968,
+        "olean_sha256": "8531861390ff1c58d38ace6ed4eec38e84eeb5db25743cca95a401cc40b616e4"
+      },
+      {
+        "module": "MettapediaFourColor.TwoTipPairedFan",
+        "source_sha256": "12af70f7c1c050937ee06700316066fcdd5706615fe894531e05f068dae59510",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.925,
+        "olean_bytes": 299544,
+        "olean_sha256": "09881f5ae917054f1791ec61399c696702d028063b6959468e3dee2e774d2795"
+      },
+      {
+        "module": "MettapediaFourColor.TwoTipPairedFanRepair",
+        "source_sha256": "d2de5a265a768a54bba03ad0a32093e07838b5b9bb1d22569041a17750d3e7a8",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.591,
+        "olean_bytes": 105384,
+        "olean_sha256": "1a10cb1512fbb0bf0df26934eee43183a67e907bb5cfafcf5c26514e8599f865"
+      },
+      {
+        "module": "MettapediaFourColor.TwoTipFanQuotient",
+        "source_sha256": "9d063a3ffa61ce0e7ec1579dec7a671d0a589cdd1a0be63d3b95569e9841e06e",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.001,
+        "olean_bytes": 138584,
+        "olean_sha256": "fda5bba25f0aca72639a3e9d7c0a9be3281d4bdc934d1cb7c92faa30b79db6a2"
+      },
+      {
+        "module": "MettapediaFourColor.TwoTipFanCarrier",
+        "source_sha256": "caf881981ad3b7679702ce07911373656714b6376eba71ec1576c6e045e77fca",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.063,
+        "olean_bytes": 201712,
+        "olean_sha256": "dc603d595c5c8e3a06a027b3a562e016558745123d2947d974e99f9b697a7928"
+      },
+      {
+        "module": "MettapediaFourColor.TwoTipFanAudit",
+        "source_sha256": "4bec1aac35e7e8a84c7f94334359cc471460ea145641967a04ce7e2128522f85",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.832,
+        "olean_bytes": 3192,
+        "olean_sha256": "9e2e168413fdfd9fad08b00c3158f9574451d1d192e084bbec5a7eb925999eea"
+      }
+    ],
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "jobs": 11747,
+      "exit_code": 0,
+      "cached_jobs_included": true
+    }
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals_credited": 0
+  }
+}
