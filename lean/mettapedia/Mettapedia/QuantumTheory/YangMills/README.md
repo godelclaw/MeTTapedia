@@ -6920,6 +6920,18 @@ native antipode calculation fixes the source at `-1` and gives defect
 Jacobian identity, common-rate nonlinear error and bad-field/reference
 payment do not follow from these finite Gaussian proposals.
 
+[WilsonHaarSourceCost.lean](WilsonHaarSourceCost.lean) bounds the difference
+of actual Wilson action remainders by `36*theta^2*sum chord(U,W)`.
+Only affected plaquettes need a flat reference and a small chart; untouched
+fields are unrestricted. Movement `K*theta` gives the thermal action error
+`72*K*p^3/sqrt(beta)`. The complete normalized history cost also has modulus
+`78*betaStart` times the explicit free-variable movement sum, so a supplied
+tail budget controls source-flow truncation. The distance includes all
+history variables and uses the original full history, without identifying
+generated priors with bare Wilson laws at a running coupling. No uniform
+spatial tail, local kernel remainder or actual bad-field/reference payment
+is inferred.
+
 The [curved-background diagnostic](../../../../../tools/yang-mills/curved_current_reserve.py)
 retains noncommuting thermal profiles, selected rooted-coordinate contacts,
 all finer Haar variables and the full centered score variance. Its

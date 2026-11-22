@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{21 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e4808501e813fc05b966dca0e566bba5e2ce7067/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e4808501e813fc05b966dca0e566bba5e2ce7067/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e4808501e813fc05b966dca0e566bba5e2ce7067/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/846ac4d895c72b7c72f43c4498cc9a6e8ea6dd22/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/846ac4d895c72b7c72f43c4498cc9a6e8ea6dd22/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/846ac4d895c72b7c72f43c4498cc9a6e8ea6dd22/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -14539,6 +14539,56 @@ antipode calculation proves $T(-1,z)=(-1,z)$ and, for
 $J=t\beta\psi(u)$, $\Delta=-2t\beta$ there. A global small-defect argument
 therefore cannot remove the exceptional integral or establish the signed
 reserve.
+
+\paragraph{Local action remainders and complete-cost tails.}
+\ymlean{WilsonHaarSourceCost} supplies an action estimate for such a local
+change. Let $\mathcal Q_B(U)=\tfrac12\sum_p|\mathcal L_p(U,B)|^2$, where
+$\mathcal L_p$ is the common-frame sum of imaginary relative link factors.
+Suppose $0\leq\theta\leq1$, and let $P$ contain every affected plaquette.
+On $P$, require flat reference plaquette holonomy and both fields' link
+chords from $B$ at most $\theta$. Outside $P$, the fields agree; no chart
+condition is imposed there. With
+$\operatorname{ch}(u,v)=\|q(u)-q(v)\|$, the native bound is
+\[
+ \left|S(U)-S(W)-\bigl(\mathcal Q_B(U)-\mathcal Q_B(W)\bigr)\right|
+ \leq36\theta^2\sum_\ell\operatorname{ch}(U_\ell,W_\ell).
+\]
+The ordered quaternion cubic and quartic remain in the exact expansion.
+The constant is six per plaquette, followed by incidence six. Nontrivial
+flat holonomy is allowed. If the movement sum is at most $K\theta$,
+$\theta=p/\sqrt\beta\leq1$, and $0\leq\beta_{\rm start}\leq2\beta$ with
+$\beta>0$, multiplication by the finest Wilson coupling gives the error
+$72Kp^3/\sqrt\beta$. The sum depends on the moved links, not on the number
+of untouched plaquettes. The local normalized-kernel remainder and the
+identification with the complete reference quadratic form are separate.
+
+For the far part, write $H_B(u)$ for the existing complete history cost in
+independent free-group coordinates. Their full history chord distance is
+exactly $\sum_i\operatorname{ch}(u_i,v_i)$. For a native bare parameter $0\leq\beta_{\rm in}\leq\beta_{\rm start}$
+and $\alpha\beta_{\rm in}=4\beta_{\rm start}$, the complete-cost estimate gives
+\[
+ |H_B(u)-H_B(v)|\leq
+ 78\beta_{\rm start}\sum_i\operatorname{ch}(u_i,v_i).
+\]
+This pointwise statement covers arbitrary reference group fields and zero
+path means, retaining the original action once and every normalized kernel.
+The partition identification above still uses compatible flat references.
+The frozen original Wilson history uses $\beta_{\rm in}=\beta_{\rm start}$.
+This does not identify a generated prior with a bare Wilson law at a running
+coupling. If full and truncated changes agree on the actual source mark, and their
+movement sum is at most $K\theta e^{-aR}$, their source defects differ by
+at most $78\beta_{\rm start}K\theta e^{-aR}$. There is no per-step
+multiplication in this bound, but its sum contains every history variable:
+a depth-uniform spatial tail budget is not proved by the dictionary.
+
+The final defect estimate must be one-sided. At the fixed source rate,
+positive quadratic overpayment need not tend to zero. At a nonzero retained Gaussian mean, centering the comparison avoids an
+additional Gaussian shift cost; every raw-source mean and minimum-shift
+term must still remain explicit. These are obligations for the
+next local kernel comparison, not reasons to omit the exceptional integral.
+The one-link diagnostic does not identify its source with the complete
+integer/winding source family. Its mean, support and transport estimates,
+the actual joint source/reference price and the signed reserve remain open.
 
 \paragraph{Birth of discarded root patterns.}
 \ymlean{WilsonRootNoiseBirth} controls actual rooted fluctuations before
