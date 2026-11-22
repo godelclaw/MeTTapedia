@@ -1,6 +1,6 @@
 # Compositional Four Colour: proof plan and current results
 
-Updated 17 November 2026. The current geometric target is a closed colouring
+Updated 22 November 2026. The current geometric target is a closed colouring
 proof for original simple spherical triangulations of degrees five and six.
 The complete classical theorem remains separate, at **633 coverage entries /
 473 original certificates / 32 rules**.
@@ -56,12 +56,35 @@ original five/six spherical geometry
   -> complete colouring reconstructs                    proved for each operation
 ```
 
+The [repeated-neighbour two-tip continuation](../../../lean/fourcolor-classical/MettapediaFourColor/TwoTipRepeatedExtraContinuation.lean)
+now reconstructs the whole recognized source. Actual geometry supplies a
+quadrilateral cut; both diagonal cap continuations and ordered disk Kempe
+closure select compatible complete shore colourings. Its two parent
+induction hypotheses remain explicit. The
+[receipt](../../../tools/fourcolor/classical/repeated-extra-continuation-measurements.json)
+separates independent geometry from conditional colouring continuation.
+The [original-source frontier](../../../lean/fourcolor-classical/MettapediaFourColor/OriginalTwoTipRepeatedExtraFrontier.lean)
+consumes this result and removes recognized separated-tip children with
+shared extras from the unresolved alternative, reconstructing a complete
+original colouring. Both induction hypotheses remain explicit.
+
+For distinct extra neighbours, the [literal obstruction](../../../lean/fourcolor-classical/MettapediaFourColor/TwoTipDistinctRecognition.lean)
+refutes independence-or-quadrilateral supply on the full recognized domain.
+The [uniform replacement supplier](../../../lean/fourcolor-classical/MettapediaFourColor/TwoTipHatChordSupply.lean)
+turns an actual closing attachment edge into an induced hub pentagon when
+no hub quadrilateral is present. With separated tips, selected rigid hats
+exclude a degree-five filling. Its [actual shores](../../../lean/fourcolor-classical/MettapediaFourColor/TwoTipHatChordShores.lean)
+are connected and proper, with exact intersection and no cross edge.
+Smaller filled-cap admission, strict cap dart bounds and compatible complete
+colouring witnesses across those five ports remain open. The original
+five/six five-cut theorem cannot be applied to the ten-valent auxiliary hub.
+
 Both strict induction hypotheses remain explicit; this is not yet the full
 five/six colouring theorem. The 72-vertex bound is not a base colouring
 proof. Higher-degree coverage remains further work. The
-[latest receipt](../../../tools/fourcolor/classical/native-parallel-source-return-measurements.json)
-records fresh checks and the dependency audit. No additional certificate
-removal or whole-proof speedup is credited.
+[attachment-cut receipt](../../../tools/fourcolor/classical/hat-chord-supply-measurements.json)
+records fresh checks and the dependency audit of the new supplier. No
+additional certificate removal or whole-proof speedup is credited.
 
 The earlier foundational constructions and their scoped consumers follow.
 
