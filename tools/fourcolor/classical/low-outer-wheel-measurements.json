@@ -1,0 +1,228 @@
+{
+  "status": "Lean_proved_geometrically_selected_low_outer_wheel_and_actual_long_cap_consumers",
+  "uniform_law": {
+    "source": "A finite connected simple spherical triangulation with a marked hub of even degree six, eight, ten or twelve. Every hub neighbour has degree five. One named degree-four vertex is at distance two from the hub; all other nonhub vertices have degrees five or six.",
+    "supply": "Actual annular passages and the two-step path locate the low vertex. Recentring the source rotation supplies alternating selected hats through it.",
+    "outer_geometry": "The complete induced exterior is a triangular disk. Its outer four-star becomes one degree-two boundary port; every other boundary port has degree three or four.",
+    "independence": "Localized actual boundary chord descent proves the selected alternating vertices independent. Chordlessness of the entire exterior boundary is not required.",
+    "joint_information": "Actual shared free labels and the complete exterior graph are retained.",
+    "planar_native_quotient": true,
+    "connected_open_boundary_supplied": true,
+    "remote_minimum": "Every remote output vertex comes from outside the whole contracted cluster. The low vertex is absorbed, and every remaining remote degree is at least five.",
+    "odd_budget": "At hub width twice m plus six, Euler bounds source odd vertices by twice m plus twelve. All odd petals are removed; at most m plus three shared free vertices are charged, giving output oddOutside at most m plus nine, hence at most twelve for m at most three.",
+    "strict_actual_dart_descent": true,
+    "complete_compatible_reconstruction": true,
+    "explicit_recursive_hypothesis": "NativeTwoSeamContinuation.Smaller for the actual parent."
+  },
+  "actual_two_tip_consumer": {
+    "domain": "The existing recognized ten-valent two-tip source, separated tips and a repeated actual extra neighbour; either actual four-cycle shore.",
+    "tip_cap_profile": "Native boundary degrees (b,5,e,5); all other nonhub/nonextra degrees five or six. Every actual cap hub neighbour has degree five.",
+    "closed_alternatives": [
+      "b=4 or b=6: short-cap native admission or original-source return.",
+      "b=8 and e=4: the geometrically supplied low outer wheel.",
+      "b=8 and e=5: the ordinary all-five even wheel."
+    ],
+    "remaining_alternative": "Exactly b=8 and e=3.",
+    "complete_original_shore_colouring_with_tip_inequality": true,
+    "both_recursive_hypotheses_discharged": false
+  },
+  "scope_limits": [
+    "The long tip cap with degree-three extra is not coloured by this result.",
+    "Actual ordered disk Kempe closure and whole-source gluing are not supplied.",
+    "Distinct-extra and other mixed-frontier supply remain open.",
+    "Both recursive induction hypotheses and independent original at-most-72-vertex bases remain open.",
+    "Universal five/six and arbitrary planar coverage remain open."
+  ],
+  "audit": {
+    "independent_structural_roots": 38,
+    "explicit_conditional_colouring_roots": 8,
+    "reachable_declarations": 24228,
+    "standard_axioms_only": true,
+    "excluded_from_all_roots": [
+      "Completed Four Colour theorem",
+      "Original configuration certificates",
+      "Classical discharging"
+    ],
+    "recursive_hypotheses_excluded_from_independent_roots": true,
+    "low_outer_and_long_cap_laws_require_nativeSmaller_explicitly": true,
+    "sourceSmaller_required_only_for_the_short_cap_alternative": true,
+    "actual_geometric_selection_native_quotient_degree_dart_and_joint_reconstruction_dependencies_required": true
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals_credited": 0
+  },
+  "validation": {
+    "fresh_unique_modules": 19,
+    "fresh_frontend_seconds": 333.583,
+    "fresh_warnings": 0,
+    "native_code_generation": false,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "source_and_object_hashes_verified_after_lane_gate": true,
+    "module_receipts": [
+      {
+        "module": "MettapediaFourColor.NativeAnnulusLowerFour",
+        "source_sha256": "eee94968c5e29199be74b89779af3083225e0cd9d91cbf833a0eaa1577e2bbe9",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.934,
+        "olean_bytes": 292360,
+        "olean_sha256": "5349f8ace981f402c4543855708d56ebbfc3fbe57cf4a7e10290192b35a8993c"
+      },
+      {
+        "module": "MettapediaFourColor.DiskBoundaryInteriorInterval",
+        "source_sha256": "26fc50640a7966fa32e786b319d4b8c3918cfadf7500ba75ffc960df91a59235",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.144,
+        "olean_bytes": 445024,
+        "olean_sha256": "7c63967248a306ebe44523ba7b18a3550bb3c5213b5d34d124b3ab844258c2dd"
+      },
+      {
+        "module": "MettapediaFourColor.DiskBoundaryAlternatingException",
+        "source_sha256": "1c27f4f1808e859734352cb88e3aa80ca197f595f626f1da4572f0be5918c8b1",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.866,
+        "olean_bytes": 292360,
+        "olean_sha256": "0f00470befa7584c5fa0532d564c99de2caea0cb6470ae6c41a6e9bf1ea2e5e1"
+      },
+      {
+        "module": "MettapediaFourColor.FiveRimLowerFourAnnulus",
+        "source_sha256": "24433a8db9d6e636c74e4fa73c7d7a01f044699358cf5406d2c6c99996d19d0a",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.019,
+        "olean_bytes": 290160,
+        "olean_sha256": "5eaa376979117ba9ccd2ded00c0ddd1ef0449b18cad9e57f414e5c3828e42474"
+      },
+      {
+        "module": "MettapediaFourColor.FiveRimLowerFourReturns",
+        "source_sha256": "499b2c3e7f292193bfd4d762338584d0881466e349f0889f9e8fdb4eac194948",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.729,
+        "olean_bytes": 637696,
+        "olean_sha256": "3c66876efae26797e7676f3b738fe544d9c22adf9d0c691aa140857375dceb34"
+      },
+      {
+        "module": "MettapediaFourColor.FiveRimLowerFourGeometry",
+        "source_sha256": "000e2bf66c58905ff35ec33e394a31cdf7ff63be2f98a92bc3b529a83ef4206d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.319,
+        "olean_bytes": 681984,
+        "olean_sha256": "2956fbd68ffeae720374ddf53eca6aeb875a709f78b28ef94ce7166e9a49caf5"
+      },
+      {
+        "module": "MettapediaFourColor.FiveRimLowOuterWheel",
+        "source_sha256": "29fe25389364e8b3839903a843dbc97a2bce3e5d91b90bec353b87b5b13b4359",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.215,
+        "olean_bytes": 960120,
+        "olean_sha256": "a23c7ca81e5583e19f4e6deea170cb1195975ff989c39fb2c5e26e34aa2b12d2"
+      },
+      {
+        "module": "MettapediaFourColor.FiveRimLowOuterBoundary",
+        "source_sha256": "b977d438a23b65e90412074c87a1b38ff4f0138cce46775ac3d459deb6890300",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.063,
+        "olean_bytes": 1128640,
+        "olean_sha256": "670984b8588beb397406c364fc6aff6d8c64f1cd27d24de2356643445a4727a7"
+      },
+      {
+        "module": "MettapediaFourColor.MatchedWheelAbsorbedRemote",
+        "source_sha256": "4c9958130f374c56b36007bfcfecb2d9fadf993f0dfc5768ae98ffdcfa4381cb",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.003,
+        "olean_bytes": 398024,
+        "olean_sha256": "ab8edaa5241a1c2f66d19f9cac035d3e643b5221db349aa80c104e44becd6980"
+      },
+      {
+        "module": "MettapediaFourColor.EvenCoreOddBudget",
+        "source_sha256": "ac07cbaa44c04c2ecb3162f9825cd734661e23e8c236996ebcb9bbae839274ad",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.904,
+        "olean_bytes": 144208,
+        "olean_sha256": "5d103c4d6dcbc1c25a7e7b71b82a09b7f1b769c8f51c1058d2971ba60dbe3d8a"
+      },
+      {
+        "module": "MettapediaFourColor.FiveRimLowOuterContinuation",
+        "source_sha256": "84f79556fe1bd0fb554a567f18aad8159facde582b366e781fad5b173c75717e",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.045,
+        "olean_bytes": 348272,
+        "olean_sha256": "b9bf4f0bf2aee88fe971544ce4e33b7838ba50c77045804beb83867102af15d9"
+      },
+      {
+        "module": "MettapediaFourColor.FiveRimLowerFourRim",
+        "source_sha256": "c62343f3d906fec46358a035bab6f764f28c34ad8811561ed9be96f7a42281b5",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.845,
+        "olean_bytes": 203888,
+        "olean_sha256": "13edc9f3f7e0d1c91a8f1d491414372f6abb55ccdcd562d307f609f05e65c540"
+      },
+      {
+        "module": "MettapediaFourColor.FiveRimAnnulusRecenter",
+        "source_sha256": "dd1a5648e2f75ad28939c3d4291cff342389329b7b5aae845397d7c26875b14e",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.783,
+        "olean_bytes": 82200,
+        "olean_sha256": "c2a7e3db1ac4be06262a8d198063c4aa989055aea5bb1b8a7cb7d53e13e29459"
+      },
+      {
+        "module": "MettapediaFourColor.LowOuterWheelSupply",
+        "source_sha256": "dc857c1a031bebaf79ebb30a0748a03d1263ab222af13c216038f6c7e0941d4b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.867,
+        "olean_bytes": 207456,
+        "olean_sha256": "3fc55e244fe5b98e24e67c83fb9ee4f5d1f5c41fe188e468e9da1773113732d5"
+      },
+      {
+        "module": "MettapediaFourColor.TwoTipTipCapProfile",
+        "source_sha256": "c3b5a8e3552628a9942b8148d249e71ea934d204d39c1be623ac19474f2374dc",
+        "exit_code": 0,
+        "frontend_wall_seconds": 50.61,
+        "olean_bytes": 2260256,
+        "olean_sha256": "0c336b902f434ed8cca65ff047f32769a6a0d5ad66a63b0d68c6a06e87f0db20"
+      },
+      {
+        "module": "MettapediaFourColor.NativeEvenHubContinuation",
+        "source_sha256": "031a71b2efd79a8f0a43bba3cf51170b54bc27463adb177b1b965ff8b99e0870",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.584,
+        "olean_bytes": 340272,
+        "olean_sha256": "f4f889ed95a96b52f6ea783f090324fe8c3a0a0794b0ef7f560fe2c6dcbaabf2"
+      },
+      {
+        "module": "MettapediaFourColor.TwoTipLongTipContinuation",
+        "source_sha256": "a3800f71753dfc2b23cc18c1f9a0680c9686b18c256aed2b03ea42b2916aff9e",
+        "exit_code": 0,
+        "frontend_wall_seconds": 170.52,
+        "olean_bytes": 1479424,
+        "olean_sha256": "64b9205200267f17384e2101e37b34437cddb959ec6e5044545bc978a23ebedd"
+      },
+      {
+        "module": "MettapediaFourColor.TwoTipTipCapDecision",
+        "source_sha256": "1e60ffaae6305f62fcaa8fdc8e547fb8ae9b174dfce89fa51adda8bfc510378f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 17.141,
+        "olean_bytes": 1065144,
+        "olean_sha256": "e1498ff16c8357950282e9512d01ae75306108ae0dfcdea0ce2da9d1415f7e1e"
+      },
+      {
+        "module": "MettapediaFourColor.LowOuterWheelAudit",
+        "source_sha256": "05ac7f7c1dbb35199f0fe5dc4d94ffab2216aab5db60ce004f879dd7957976e1",
+        "exit_code": 0,
+        "frontend_wall_seconds": 23.992,
+        "olean_bytes": 3200,
+        "olean_sha256": "3d22dc713c820965ea04777da3095764307b08bf70f0ef427e6d372c244605e7"
+      }
+    ],
+    "lane_gate": {
+      "jobs": 11747,
+      "cached_jobs_included": true,
+      "exit_code": 0,
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ]
+    }
+  }
+}
