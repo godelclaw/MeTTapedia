@@ -1,0 +1,118 @@
+{
+  "status": "Lean_proved_literal_native_remote_degree_obstruction",
+  "claim": "The other listed geometric admission inputs do not imply the native remote-degree bound.",
+  "root": "FourColor.PentagonalAdmissionControl.obstruction",
+  "finite_model": {
+    "vertices": 16,
+    "darts": 84,
+    "marked_core": 0,
+    "core_degree": 7,
+    "remote_vertex": 1,
+    "remote_degree": 4,
+    "cone_apex": 15,
+    "apex_degree": 5,
+    "pentagon": [
+      0,
+      14,
+      7,
+      1,
+      9
+    ],
+    "minimum_degree": 4,
+    "offcore_upper_degree": 6,
+    "odd_noncore_vertices": 9,
+    "low_core_neighbour": 14,
+    "parent_darts": 138,
+    "renamed_source_labels": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      13,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      25
+    ]
+  },
+  "proved": [
+    "The complete finite neighbour lists define a loopless simple graph with a connected cyclic rotation, triangular faces and spherical Euler identity.",
+    "The apex has degree five and its neighbours are exactly the five vertices of the displayed induced pentagon.",
+    "The native map has minimum degree four, off-core degree at most six, exactly nine odd noncore vertices and a core neighbour of degree at most four.",
+    "Its actual dart count is strictly smaller than the independently checked distinct-extra control.",
+    "Vertex one is remote from the marked core and has degree four, so the native remote-degree premise fails."
+  ],
+  "scope_limits": [
+    "Identification with the generic source-derived pentagonal cone is not established here.",
+    "Original five/six-source ancestry is not proved.",
+    "No colouring impossibility or obstruction to all geometric normalizations is claimed.",
+    "This refutes automatic admission from the displayed inputs, not the full five/six colouring theorem.",
+    "No colouring search, residual census or new configuration certificate is used."
+  ],
+  "audit": {
+    "roots": 12,
+    "reachable_declarations": 8392,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excluded_dependencies": [
+      "Completed Four Colour theorem",
+      "Original configuration certificates",
+      "Classical discharging",
+      "Global colouring minimality",
+      "NativeTwoSeamContinuation.Smaller",
+      "NativeSourceReturnFrontier.SourceSmaller"
+    ]
+  },
+  "validation": {
+    "fresh_unique_modules": 2,
+    "fresh_frontend_seconds": 12.578,
+    "fresh_warnings": 0,
+    "native_code_generation": false,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "module_receipts": [
+      {
+        "module": "MettapediaFourColor.PentagonalAdmissionControl",
+        "source_sha256": "a513687cd8e000156710f4bd20132c35530364caab290cfb9325ccf8fcbe5c58",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.359,
+        "olean_bytes": 830344,
+        "olean_sha256": "dc3a18bb9cad92eaa03edbfbd383234a507577bb45d7781e9d6d54d2edf09a63"
+      },
+      {
+        "module": "MettapediaFourColor.PentagonalAdmissionControlAudit",
+        "source_sha256": "14f8062627d591772b971568a1217d69a0e1fb053193f816b73a4d0bb7232070",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.219,
+        "olean_bytes": 3200,
+        "olean_sha256": "1f986ebb4d33860011bd4e7f3bf949f685229fe26e59649ac956217f44a74e14"
+      }
+    ],
+    "lane_gate": {
+      "exit_code": 0,
+      "jobs": 11747,
+      "cached_jobs_included": true,
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "finished_utc": "2026-11-22T15:01:17Z"
+    },
+    "source_and_object_hashes_verified_after_lane_gate": true
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals_credited": 0
+  }
+}
