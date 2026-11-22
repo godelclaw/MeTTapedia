@@ -1,0 +1,232 @@
+{
+  "status": "Lean_proved_uniform_odd_single_six_geometry_admission_and_original_source_consumer",
+  "uniform_domain": {
+    "m": "Any natural number for geometry and shared reconstruction",
+    "actual_hub_degree": "2*m+5",
+    "rim": "Exactly one six-valent neighbour and all other rim vertices degree five",
+    "ambient": "Finite simple spherical triangulation; all noncore vertices degree five or six",
+    "active_petals": "2*m+4",
+    "retained_tips": 1,
+    "independent_hats": "m+3",
+    "free_ports": "m+2"
+  },
+  "proved_geometry": {
+    "complete_whole_graph_isomorphism": true,
+    "ordered_actual_component_separation": true,
+    "uniform_connected_cluster_and_complement": true,
+    "faithful_planar_retained_dart_carrier": true,
+    "actual_spherical_triangular_normalization": true,
+    "strict_actual_dart_descent": true
+  },
+  "shared_witness_law": {
+    "one_complete_quotient_colouring": true,
+    "one_complete_actual_exterior": true,
+    "whole_original_graph_reconstruction": true,
+    "at_most_one_actual_shared_Kempe_component_exchange": true,
+    "independent_marginal_choices": false,
+    "favourable_choice_predicate": false,
+    "finite_colouring_table": false
+  },
+  "admission": {
+    "parameter_range": "1<=m<=3, core widths seven/nine/eleven",
+    "remaining_original_odd_vertices_at_most": 7,
+    "new_odd_sites": "Only the at most m+2 free ports",
+    "retained_six_tip_normalized_degree": 2,
+    "child_odd_bound": "m+9<=12 for m<=3",
+    "noncore_upper_six": true,
+    "remote_minimum_five": true,
+    "offcore_Away": true,
+    "low_neighbour_supplied": true,
+    "actual_minimum_three_cleanup_preserves_Away": true
+  },
+  "actual_consumers": {
+    "native": "NativeOddEarSingleSixContinuation.colourable closes one/three-ear saturated parents with a unique six-valent child rim neighbour under explicit strict native induction.",
+    "original": "OriginalSingleSixEarFrontier.supplied preserves actual original-source ancestry and whole-source reconstruction. No surviving child rim has exactly one six-valent neighbour.",
+    "residual": "Every surviving even rim has at least two six-valent neighbours. Every surviving odd rim is all five-valent or has at least two six-valent neighbours.",
+    "Smaller": "Still an explicit hypothesis",
+    "SourceSmaller": "Still explicit in the original-source frontier"
+  },
+  "open": [
+    "Odd all-five rims need their supplied retained-hat consumer",
+    "Mixed rims with at least two six-valent neighbours",
+    "Discharge both full recursive hypotheses, including the Away interface mismatch",
+    "Independently colour original at-most-72-vertex sources",
+    "Universal five/six closure",
+    "Higher-degree arbitrary planar compositional coverage"
+  ],
+  "audit": {
+    "roots": 24,
+    "reachable_declarations": 31731,
+    "standard_axioms_only": true,
+    "excluded": [
+      "completed Four Colour theorem",
+      "original configuration certificates",
+      "classical discharging",
+      "counterexample minimality"
+    ],
+    "geometric_roots_exclude_recursive_colouring": true,
+    "odd_native_consumer_excludes_fixed_width_fan_proofs": true,
+    "actual_native_original_consumers_and_shared_reconstruction_required": true
+  },
+  "validation": {
+    "fresh_unique_modules": 17,
+    "fresh_frontend_seconds_latest_per_module": 112.572,
+    "fresh_warnings": 0,
+    "source_and_object_hashes_verified_after_lane_gate": true,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "native_code_generation": false,
+    "lane_gate": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "jobs": 11747,
+      "exit_code": 0,
+      "cached_jobs_included": true
+    },
+    "module_receipts": [
+      {
+        "module": "MettapediaFourColor.SingleExtraPortSeparation",
+        "source_sha256": "66ab759dda5fccf7098f770d85cae48f0df866df52d5672ce6a8cedb037b4548",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.456,
+        "olean_bytes": 1315256,
+        "olean_sha256": "0ae701636dbce9c79596cd7dfa310fa38c69539ac0c97dc6e97a8b46f7c03377"
+      },
+      {
+        "module": "MettapediaFourColor.OddSingleSixIndices",
+        "source_sha256": "42101ef8d06a42381dfc99289567903836cea3ec556f0242fb7a7ed268e3132d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.601,
+        "olean_bytes": 489344,
+        "olean_sha256": "c44b490a800efb7e7d56db36460d3d369a38f59d941cbc9e6f4547ee3b2915ea"
+      },
+      {
+        "module": "MettapediaFourColor.OddSingleSixPorts",
+        "source_sha256": "dd1b6aadbf4733136b8dd77c24d890a9710bbc1a4d4c8bd89acd63a04cf7e79b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.255,
+        "olean_bytes": 885560,
+        "olean_sha256": "ab273d1d26f1c5965334b9534cc6503376037e7aabd9f787ff2952503069faba"
+      },
+      {
+        "module": "MettapediaFourColor.OddSingleSixRecognition",
+        "source_sha256": "8af19fcc9424ec1a313a4a27f3c25def0fcd7a06bf49bf7958088f7553f2663f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.836,
+        "olean_bytes": 716848,
+        "olean_sha256": "120f0c25eb84f8717f0f79b9d335325c067a83706df297cbe0815a73de6e4ee6"
+      },
+      {
+        "module": "MettapediaFourColor.ClosedFanUniformConnected",
+        "source_sha256": "caf79a9f0a28a4a094830cfef06a3847581a6a859fa6aa0d1b8452a80bec423c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.265,
+        "olean_bytes": 537616,
+        "olean_sha256": "aa19c4489b212fcd554df0a426a6d2715e43ea52eab62871196e4d4e5f842c2a"
+      },
+      {
+        "module": "MettapediaFourColor.OddSingleSixModel",
+        "source_sha256": "31b08ff9deb82a3430e952a8cd688e2d01d6c0cb662a954a8add3919df02845e",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.85,
+        "olean_bytes": 1299320,
+        "olean_sha256": "6fdb8700b1262520d2bfcfa7a2b6cb76c9d41a6ef1253b1da2243d43aaf0677e"
+      },
+      {
+        "module": "MettapediaFourColor.OddSingleSixNative",
+        "source_sha256": "542e101a5c62c699636fedb637a9583d87119dc532d2db30f97ac5d96983bee0",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.582,
+        "olean_bytes": 358448,
+        "olean_sha256": "412e389ecbf3fc8cafcf3fa765a7489d22cd78fafcb35c0beb4314875f81e715"
+      },
+      {
+        "module": "MettapediaFourColor.OddSingleSixNormalization",
+        "source_sha256": "3722e2612d5a10474e0d3eeafd2ca88e676ca771cd15de028bc8a9e7af1d9770",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.489,
+        "olean_bytes": 226424,
+        "olean_sha256": "36e2cd87f82b6abc1c8e79a7176ff3466a8ef428fbf02f7753ed25536aecb40a"
+      },
+      {
+        "module": "MettapediaFourColor.OddSingleSixPentagons",
+        "source_sha256": "c2ef92f7ffba57c06e3b6ffecdb29d0216774992255504fbeecbe7eb7a3e76e8",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.428,
+        "olean_bytes": 481104,
+        "olean_sha256": "f2a798f232724f83955c268e200f716c4c3d836213319cc52013c0c97548695c"
+      },
+      {
+        "module": "MettapediaFourColor.OddSingleSixDegreeBounds",
+        "source_sha256": "0b00b48a9d357c6068b7afd94441d858f625f3322589c6ec07c633e9ffab9b97",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.783,
+        "olean_bytes": 516328,
+        "olean_sha256": "ba60c6db8e5539123eb7c94559e98e294bd3cfbbcc31ce24e7b18ebcd98f7820"
+      },
+      {
+        "module": "MettapediaFourColor.OddSingleSixTipDegree",
+        "source_sha256": "76261f08ef6056d9d46c48671d6bca388ef7e1e450077e5dbf39f9bd54faf0e1",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.407,
+        "olean_bytes": 270296,
+        "olean_sha256": "8d01b3e0d9e0b93a815565b6cef924139ae0c180674f567ef867a3c441edfad7"
+      },
+      {
+        "module": "MettapediaFourColor.OddSingleSixOddBudget",
+        "source_sha256": "a6353941c451b30432843c3ed689516b32623c802f736b6bb04b8816fb9c354c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.522,
+        "olean_bytes": 503664,
+        "olean_sha256": "09c8c695b21a63a153f1c865c91d3719ae34066a54684f10c30b7774613c1dd3"
+      },
+      {
+        "module": "MettapediaFourColor.OddSingleSixContinuation",
+        "source_sha256": "cf7fad77de0a5b622b3d9ee58cd919c61c57606f9673568ef14a452497686698",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.917,
+        "olean_bytes": 195968,
+        "olean_sha256": "abda1f780b927c9878ec48522a17b3e3bfeba106a15accad9eae7424adb88bf5"
+      },
+      {
+        "module": "MettapediaFourColor.NativeOddEarSingleSixContinuation",
+        "source_sha256": "9cf83549b4c92f4d2c63b1d79eb7cf9057d33fcc386bac9ce19213dff20bb333",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.149,
+        "olean_bytes": 311952,
+        "olean_sha256": "b4cee562706bbcaf4631fc662642afe927ae8c4b1ddec2650ed3bd1dfdce1ce1"
+      },
+      {
+        "module": "MettapediaFourColor.NativeSingleSixEarFrontier",
+        "source_sha256": "e37e9d4501c257cc88e8578349c68e8b9ebc6c475b4b637d45f8a56f741088ac",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.121,
+        "olean_bytes": 207368,
+        "olean_sha256": "91d59e32dc5565528b10780ba39c7b8a5ce1f8e13d6dffff0393dc01d9584cc1"
+      },
+      {
+        "module": "MettapediaFourColor.OriginalSingleSixEarFrontier",
+        "source_sha256": "e76ab19194927f8c60234e742a1aa2c7287960f36abdda2cd373132c5e68f19b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 13.478,
+        "olean_bytes": 2216304,
+        "olean_sha256": "0ba8b5d326d56533a45e50d0905cecbbd9e90b3d25fb0af07088b28a50d48681"
+      },
+      {
+        "module": "MettapediaFourColor.OddSingleSixAudit",
+        "source_sha256": "96401a8a89de2cc4f59e64845a58238534947bddcd5938b45592159d78246a47",
+        "exit_code": 0,
+        "frontend_wall_seconds": 24.433,
+        "olean_bytes": 3200,
+        "olean_sha256": "888612e10ed1c0f1783750f032835b59a0edc11695533e65197baaba390b34c9"
+      }
+    ]
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "discharging_rules": 32,
+    "additional_removals_credited": 0
+  }
+}
