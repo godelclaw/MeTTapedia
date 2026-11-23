@@ -7076,6 +7076,16 @@ for sufficiently large \(\beta\), using paired sectors and the
 color-coupled stationary correction. The depth dependence in
 \(L_j\) remains an obligation for the running step.
 
+[WilsonCanonicalHistoryInstability.lean](WilsonCanonicalHistoryInstability.lean)
+gives a thermal curved background in every coarsest volume at each
+depth \(J\geq3\), with \(\beta=16^J\) and \(s=4\beta\). All its
+reference lifts have plaquette cost at most \(512/\beta\).
+The canonical rooted log Hamiltonian has a directional second
+derivative at most \(-24\beta\) times the number of coarsest sites
+along a direction fixing all current roots. The calculation includes
+every normalized kernel and the Haar Jacobian. The depth-uniform
+signed Hessian of the current marginal remains open.
+
 [WilsonHaarTraceMoments.lean](WilsonHaarTraceMoments.lean) removes colour
 independence from the full-Haar correction-moment identity. With
 `c_i=(C_k B)_i` and `m_ij=partial_(j,k)c_i`, it retains both

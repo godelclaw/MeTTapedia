@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/03ac59ef3ed076e1c4ea61e2888b1d30c082b9e2/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/03ac59ef3ed076e1c4ea61e2888b1d30c082b9e2/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/03ac59ef3ed076e1c4ea61e2888b1d30c082b9e2/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/253625f1e0fb2485f9aeb23281ca40a8c22af3e9/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/253625f1e0fb2485f9aeb23281ca40a8c22af3e9/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/253625f1e0fb2485f9aeb23281ca40a8c22af3e9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -15969,6 +15969,76 @@ inputs are checked in Lean. The constants depend on the history
 depth. The running step needs a uniform estimate in current
 variables and a contraction on the generated remainder.
 
+\paragraph{Negative curvature on the expanded canonical history.}
+\ymlean{WilsonCanonicalHistoryInstability} gives a pointwise
+counterexample. Fix any coarsest side $L\geq3$ and $J\geq3$
+eliminations. Set $\beta=16^J$ and use the normalized kernels at
+$s=4\beta$. Let $N=L^4$ and put
+$q=16/4^J$ and $a=\arcsin\sqrt q$. The retained links are constant
+in space, with $\exp(a\mathbf i)$ and $\exp(a\mathbf j)$ in
+directions zero and one and the identity in directions two and three.
+Their nonzero plaquette potential is $2q^2$. Each canonical lift
+copies a coarse holonomy to four plaquettes or gives the identity,
+so every plaquette of every reference lift has $\beta\phi\leq512$.
+Equivalently, its quaternion chord is at most $32/\sqrt{\beta}$.
+
+Hold every current rooted coordinate at zero. At all finer levels
+lift the same varied retained field, where the first two links
+are multiplied on the left by $\exp(t\mathbf j)$ and
+$\exp(t\mathbf i)$, respectively. The lifted perturbations form
+a single straight ray $tB$ in the older logarithmic coordinates.
+Write $c=\cos a$ and $x=\sin a$. The varied retained plaquette cost is
+\[
+ P(a,t)=2\left[
+ 2(cx\sin^2t+x^2\sin t\cos t)^2+
+ (x^2\cos^2t-c^2\sin^2t)^2\right],
+ \qquad P_{tt}(a,0)=-8c^2x^2.
+\]
+Each reference lift multiplies this action by four. The normalized
+kernel factors are aligned except between the pinned current
+field and the first varied finer field. The path mean at that step
+has unit norm, so its radial normalizer is constant along the ray.
+There are eight copied links per coarse link and two varied directions.
+Consequently the complete log Hamiltonian, in its relative
+normalization, is
+\[
+ \mathcal H(t)=\beta\,4^J N P(a,t)
+      +64\beta N(1-\cos t)+\sum_i h(tB_i),
+ \qquad h(b)=-\log\operatorname{sinc}^2(\|b\|).
+\]
+The Haar term has second derivative $(2/3)\sum_i\|B_i\|^2$ at
+zero, with $\sum_i\|B_i\|^2\leq4N8^J$. The Wilson term contributes
+$-128(1-q)\beta N$, so the sum satisfies
+$\mathcal H''(0)\leq -24\beta N$. The theorem covers all coarsest
+volumes and the unpinned complement of the current roots.
+
+The same ray gives an analytic bound on the displacement cost.
+For $J\geq4$, choose $0\leq t\leq1$ with $\sin^2t=q/2$.
+The last square in $P/2$ is $q^2/4$, and the square of
+$cx\sin^2t+x^2\sin t\cos t$ is at most $3q^3/2$ by
+$(u+v)^2\leq2u^2+2v^2$. The Wilson increment is therefore
+at most $\beta Nq(-24+96q)$. The kernel increment is at
+most $(1024/63)\beta Nq$ since $1-\cos t=(q/2)/(1+\sqrt{1-q/2})$
+and $q\leq 1/16$. Also $h(t)\leq t^2\leq q$, using
+$\sin t/t\geq1-t^2/6$ on this interval. All nonzero $B_i$
+have norm one. Summing the Haar cost gives an increment
+of at most $4N8^J q$. Hence
+\[
+ \mathcal H(t)-\mathcal H(0)
+ \leq\beta Nq\bigl(-24+96q+1024/63+4\,2^{-J}\bigr)
+ \leq -16N\sqrt{\beta}.
+\]
+This bounds the exact conditional minimum relative to the
+canonical reference. Estimating the integral around the true
+minimum requires a separate local entropy estimate.
+
+These thermal fields rule out pointwise convexity of the complete
+canonical history chart at uniform depth, even with the current
+roots fixed. The fixed-depth estimate above chooses its threshold
+after the depth. The running step requires an estimate on the
+integrated current action, with the older conditional means and
+score variance accounted for. That estimate remains open.
+
 \paragraph{Coupled Haar source flow and its remaining nonlinear cost.}
 An alternative source comparison changes the current and older fields
 together. For the identity retained field, let $u$ be the current free link
@@ -19018,6 +19088,12 @@ small-field programme \cite{balaban} motivates the nonlinear analysis but
 does not discharge its remainder or large-field hypotheses here. Its
 shortest-contour permutation averages (printed pp.~252--254) differ from
 our fixed connector order; lattice Euclidean invariance is not imported.
+Balaban's variational construction \cite{balaban-variational} takes the
+action minimum over regular lattice gauge fields with prescribed averages.
+That minimum is unique up to gauge and serves as the expansion background.
+It motivates constructing an actual center for the soft normalized kernel
+after older fluctuations have been integrated. The corresponding
+finite-temperature local partition comparison is an additional estimate.
 Balaban's large-field renormalization \cite{balaban-large-field} develops
 an operation on the large-field portions of a four-dimensional lattice
 renormalization calculation, with ultraviolet stability addressed in
@@ -19336,6 +19412,11 @@ gauge field theories. I. Generation of effective actions in a small field
 approximation and a coupling constant renormalization in four dimensions},
 Communications in Mathematical Physics \textbf{109} (1987), 249--301.
 \url{https://doi.org/10.1007/BF01215223}.
+\bibitem{balaban-variational}
+T.~Balaban, \emph{The variational problem and background fields in
+renormalization group method for lattice gauge theories},
+Communications in Mathematical Physics \textbf{102} (1985), 277--309.
+\url{https://doi.org/10.1007/BF01229381}.
 \bibitem{balaban-large-field} T.~Balaban, \emph{Large field renormalization.
 I. The basic step of the $R$ operation}, Communications in Mathematical
 Physics \textbf{122} (1989), 175--202.
