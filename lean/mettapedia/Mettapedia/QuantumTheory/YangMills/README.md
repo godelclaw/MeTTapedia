@@ -7121,14 +7121,26 @@ by \(e^{32t}\) times the \(2ts\)-exponential moment of a continuous
 two-step alignment deficit. Both expectations use the exact selected
 partition, and the Wilson wrapper allows any older history depth at
 \(s=4\beta\). A pure gauge with unit path means gives zero excess at
-all eight neighboring optima and central deficit two. The comparison of
-the remaining two-step moment under the full posterior and the signed
-directional variance are still required for the nonlinear reserve.
+all eight neighboring optima and central deficit two.
 The paper proves analytically that a fixed nonzero cotree pin in the
 actual full posterior can force a positive limiting alignment deficit.
 The argument uses one pin at current side six with retained identity.
 A thermal estimate throughout the fixed chart must account for the
 pin-dependent minimum shift.
+
+[WilsonIncomingSourceMinimum.lean](WilsonIncomingSourceMinimum.lean)
+bounds the two-step deficit by incoming soft gaps and physical plaquettes
+on the supports of at most 64 incoming links. At flat retention with
+arbitrary selected roots, the exact source lowers the pinned minimum by
+at most \(40tD\beta\sum_{i\in S}\psi(u_i)\), for \(0\leq8tD\leq1/2\).
+The coefficient \(D=2304/\min(1,\texttt{localHistoryCoercivity}(4))\)
+precedes volume and history depth. The logarithmic cost includes the
+Wilson prior and every normalized kernel. The paper proves analytically
+that subtracting this exact minimum shift bounds the remaining full-Haar
+log ratio uniformly in volume and coupling at each fixed depth, with a
+small bound on each pin and any number of pins. Depth-uniform entropy,
+curved retention and the signed directional variance remain open for
+the running step.
 
 [WilsonHaarTraceMoments.lean](WilsonHaarTraceMoments.lean) removes colour
 independence from the full-Haar correction-moment identity. With

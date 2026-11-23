@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/19eee26c8356c8e59457111ad9762176d38eea83/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/19eee26c8356c8e59457111ad9762176d38eea83/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/19eee26c8356c8e59457111ad9762176d38eea83/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d6f6086282a1045ab8554950561e8ef19b8ab767/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d6f6086282a1045ab8554950561e8ef19b8ab767/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d6f6086282a1045ab8554950561e8ef19b8ab767/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -83,7 +83,11 @@ arbitrary distant pins. The ordered-path reference retains the winding
 responses, and thermal-quiet examples refute full-forward
 log-coordinate convexity. Integrating one older site gauge exactly
 isolates the directional score covariance, with a polynomial
-replacement controlled by local alignment moments.
+replacement controlled by local alignment moments. At flat retention
+the exact pinned minimum shift has a depth-uniform Lean bound. An
+analytic full-Haar comparison bounds the centered source ratio at
+fixed depth with a bound on each pin, including pins held fixed
+as the coupling grows.
 
 The repeatable weak-coupling step requires fresh sources from each
 generated form, depth-uniform signed reserves on the regular retained
@@ -16450,6 +16454,336 @@ comparison at nonthermal pins. The variance in the signed Hessian
 is invariant under deterministic score shifts. Its contact term
 still requires a bound at the pinned background.
 
+
+\paragraph{Centering the exact pinned source.}
+Let $\psi(g)=1-\operatorname{Re}g$ in unit-quaternion notation and
+$P=\sum_{i\in S}\psi(u_i)$ for the selected current roots.
+Write $G_\beta$ for the logarithmic cost of the full Wilson history at
+fixed $V$ and pins, relative to the constant aligned normalizers.
+It includes the two adjacent kernels in the selected posterior.
+The source is $F_t=G_\beta-8t\beta\Delta_x$, with exact minima
+$m_0$ and $m_t$ on the full pinned group domain. There are at most
+64 incoming links in the eight neighboring stars. The two-step
+deficit is bounded by $9/4$ times the sum of
+$1-\langle U_l,M_l(X)\rangle$ over these links. Indeed, for two
+quaternion contractions $p,q$,
+\[
+ 1-\operatorname{Re}(pq)\leq
+ 2(1-\operatorname{Re}p)+2(1-\operatorname{Re}q).
+\]
+Apply this to each two-step row. Its first factor costs the
+corresponding incoming defect twice. Its averaged second factor
+costs one fourth of the sum on the opposite star. The eight opposite
+stars are edge-disjoint. Every defect is its soft gap plus its
+length deficit. The latter uses older physical plaquettes on the
+actual path-mean support. Globally their contribution is at most
+$2304\,S(X)$ to $\Delta_x$, while the soft contribution is at most
+$9/4$ times the incoming soft penalty.
+
+Let $\kappa=\min(1,\texttt{localHistoryCoercivity}(4))$ and
+$D=2304/\kappa$. The older action and its history costs then give
+$\beta\Delta_x\leq D G_\beta$, including the exact normalizers.
+At flat $V$, take the reference lifts at all older levels and keep
+only the prescribed current pins. The incoming log cost is at most
+$4\beta P$, and the outgoing log cost is at most $\beta P$ by the
+normalized path bound. The older log cost is zero at the trial
+history. Therefore, for $\beta\geq0$ and $0\leq8tD\leq1/2$,
+\[
+ 0\leq m_0-m_t\leq 8tD\,m_0\leq40tD\beta P .
+\]
+The minimum bound is checked in \ymlean{WilsonIncomingSourceMinimum}
+for flat retained holonomies, arbitrary pins and every finite
+history depth. At the original Wilson entry one can use $\kappa=1$.
+For a prefix with earlier variables integrated into a marginal log
+weight, the minimum of that log weight belongs to its own domain.
+The formula here uses the minimum of the full history, whose
+partition ratios reproduce the selected law.
+
+\paragraph{The centered full-Haar ratio at fixed depth.}
+The following estimate is analytic. Fix the number of older steps
+and write $J+1$ for the total number of kernels including the two
+adjacent kernels. Take $V$ flat and set
+$Z_t=\int e^{-F_t}$ on the exact pinned product Haar domain.
+For each $J$ there are $b_J,H_J,p_J>0$, chosen before volume,
+flat holonomies, site and pins, such that for $\beta\geq b_J$,
+$\psi(u_i)\leq p_J$ for every $i\in S$, and $0\leq t\leq 1/(16D)$ one has
+\[
+ \left|\log(Z_t/Z_0)-(m_0-m_t)\right|\leq H_J\,t .
+ \tag{\(\mathcal E_J\)}
+\]
+In particular, one may fix small nonzero cotree pins independently of
+$\beta$. The constant is uniform in the number of pins.
+
+To use independent rooted coordinates, fix the older trees in order
+from current to finest. The gauge at each tree fixes its parent anchors,
+so the mean toward its parent is unchanged. Lift this gauge onto the
+next older field before the next tree is fixed. The kernel covariance,
+the Wilson gauge identity and the Haar-preserving tree change give
+the exact product of the independent rooted Haar measures. A mark
+depending on the current field and its incoming means is unchanged
+by the first older tree fixing, and the later fixings leave these
+data unchanged. This applies to $\Delta_x$. The cost and source
+values have the same range before and after this reduction, so the
+minima also agree. Use the fixed reference lifts of $V$ as the
+root coordinates at every depth, as in \ymlean{SU2WilsonAveragedFixedRoot}.
+The free coordinates range over their full compact groups throughout.
+
+The unsourced classical cost $H$ satisfies $G_\beta\geq\beta H$ and
+$H\geq c_J\sum_i\psi(u_i)$ with
+$c_J=\texttt{fixedNoiseRate}(4,J)>0$. At all roots one its Hessian
+in logarithmic coordinates has counting-mass lower bound
+$\lambda_J=\texttt{curvedHessianRate}(4,J)>0$ at flat retention.
+These are the full history bounds in
+\ymlean{SU2WilsonAveragedThermalHistory} and
+\ymlean{WilsonHistoryLocalConfinement}. The latter is used at retained
+curvature zero. Both $H$ and $\Delta_x$ vanish at this point.
+The classical version $\Delta_x\leq D H$ also follows by letting
+$\beta\to\infty$ in the exact cost comparison. At each fixed history
+the normalizer difference per kernel is bounded by $2+8\log(4\beta)$
+for $4\beta\geq1$, by \path{kernelCorrection_le_log} in
+\ymlean{SU2WilsonAveragedClassical}. The resulting comparison and
+nonnegativity imply that
+$H-8t\Delta_x$ has Hessian at least $\lambda_J/2$ there.
+
+Each original factor has support size at most 33 and each root appears
+in at most 67 factors, as in \ymlean{SU2WilsonAveragedRegional}.
+The source is one more factor of size at most $N=64\cdot33=2112$,
+since it uses only the incoming means and their paired current
+links in those stars. Project every root's link origin to its
+coarsest ancestor cell. An elementary step moves this origin by
+at most one cell. Every plaquette uses four links and every averaged
+path at most ten links. The source's paths start within two
+current steps of $x$. Consequently a range $R=32$ suffices for
+the diameters of all factor supports in this ancestor metric.
+The number of roots per ancestor is at most
+$M_J=4\sum_{i=1}^{J+1}16^i$, by counting all links of all levels
+in its cells. Thus a ball of radius $Rr$ contains at most
+$M_J(2Rr+1)^4$ roots, including on a periodic seam.
+
+We use an absolute constant $C\geq1$ for the following local derivative
+bounds. On the absolute root log chart of radius $1/1024$, all mean
+lengths exceed $1/2$ and the two-step center has norm exceeding four.
+The reference means have unit length and the reference two-step
+rows are one. A change of log size $r$ changes an ordered mean by
+at most $10r$ and an oriented row by at most $11r$, by telescoping
+products of unit factors. The eight two-step rows change by at most
+$22r$ each. For $q$ of length $b\geq1/2$ let $f_s(b)=\log Z(s,q)$.
+Differentiation of its one-dimensional radial integral gives the
+mean, variance and third cumulant of the scalar coordinate with
+coefficients $s,s^2,s^3$. The existing Haar moment at rate $1/2$
+gives
+\[
+ \mathbb E[(s(1-a_0))^k]\leq k!\,e^8(2/b)^k
+ \qquad(k=1,2,3).
+\]
+This is \path{kernel_mismatch_exp_moment_le} in
+\ymlean{SU2WilsonAveragedFiniteEnergy}, applied at center one and
+parameter $sb$, followed by the exponential-series bound on the
+$k$th moment.
+Thus $f_s'-s,f_s'',f_s'''$ are bounded there independently of $s$.
+After division by $\beta$ the exact Hessian differs from the
+classical one by at most $C/\beta$ in the row sum norm. Its
+classical variation from zero over a log box of radius $r$ is at
+most $Cr$ in that norm. These bounds apply to all free submatrices.
+The same $C$ may bound the scaled derivatives through order three
+in local coordinates and each factor's scaled global value and
+first directional derivative where it exists. Global first
+derivatives of a log normalizer are bounded using the expectation
+of a linear quaternion pairing. The norm in the source is
+Lipschitz and differentiable along Haar rotations almost everywhere.
+
+Each source summand is a product of at most 22 group
+factors, counting the path words before tree cancellation, with
+total coefficient mass at most eight. On either the log chart
+or the imaginary-coordinate chart of a positive unit quaternion,
+the first three derivatives of each group factor have norm bounded
+by 16 on the stated neighborhood. Product differentiation at order
+$k\leq3$ therefore gives a bound $8(25\cdot16)^k$ for a quaternion
+sum of the indicated words. Norm derivatives up to order three
+are bounded on lengths at least $1/2$, and the displayed radial
+moment bounds apply to the kernel factors. The row estimates use
+at most 68 factors per root and at most $3N$ columns per factor.
+One can take $C=2^{160}e^8$ to include these factors, the change of
+chart at a minimum and the Taylor remainders below. The translated
+words have at most twice as many variable group factors. All these
+local estimates apply to the unrestricted rooted cost, before
+assigning the pin values.
+
+Every factor vanishes at the reference identity and its first
+derivative is zero there, since each has an extremum at alignment.
+Its absolute value on the full group is
+bounded by $C\beta$ times its support mass $\sum_i\psi(u_i)$, with
+the support multiplicities absorbed by the incidence bound. This
+uses Taylor's theorem when all support arguments are close to one.
+A large argument pays the bounded factor value otherwise. Meanwhile
+$F_t\geq\beta c_J\sum_i\psi(u_i)/2$.
+
+For a global minimizer $w$, take a ball $B$ of radius $Rr$ and its
+exterior shell of width $R$. Let $M_B,M_\partial$ be the corresponding
+masses of $w$, including its pins, and let
+$P_B$ be the pin mass inside $B$. Replacing the free coordinates in
+$B$ by one is an admissible competitor. In the cost difference, both
+configurations may be set to one beyond the shell since the changed
+factors cannot see those exterior coordinates. The global lower and
+local upper bounds on these two truncated costs give
+\[
+ (c_J/2) M_B\leq C(P_B+M_\partial).
+\]
+Take the first shell with $M_\partial\leq\rho_0 M_B$, where
+$\rho_0=c_J/(4C)$. The inequality then gives $M_B\leq(4C/c_J)P_B$.
+At all preceding shells the mass increases by a factor at least
+$1+\rho_0$. Every ball contains at most $M_J(2Rr+1)^4$ coordinates,
+so, when all pins have $\psi(u_i)\leq p_J$, each coordinate of
+every minimizer satisfies $\psi(w_i)\leq D_J p_J$, where
+\[
+ D_J=\frac{4C M_J}{c_J}\sup_{r\in\mathbb N}
+                     \frac{(2Rr+1)^4}{(1+\rho_0)^r}.
+\]
+The first quiet shell exists because the torus is finite.
+Choose
+\[
+ r_J=\min(1/4096,\lambda_J/(16C),c_J/(4C)),\quad
+ b_J=\max(1,16C/\lambda_J),\quad
+ p_J=\frac{1-\cos(r_J/4)}{2D_J}.
+\]
+The exact Hessian of $F_t$ on the log box of radius $r_J$ is at
+least $\beta\lambda_J/4$. All its global minima lie in the smaller
+box of radius $r_J/4$. Strict convexity on the box of free logs
+gives a unique minimum in the product of free groups. Denote it
+by $w_t$. Translate each free coordinate to $v_i=u_i(w_t)_i^{-1}$.
+The translated pins equal one and all free Haar measures are preserved.
+
+For a local factor $f$, compare $f(vw_t)-f(w_t)$ and $f(v)-f(1)$ after
+subtracting their respective
+linear terms in $z_i=\operatorname{Im}v_i$. When all its arguments $v_i$
+have angle at most $1/4096$, the second derivatives in $z$ differ by
+at most a constant times $\beta\max_i\operatorname{angle}((w_t)_i)$.
+This follows by differentiating the translated word along
+$w_t^q=\exp(q\log w_t)$ for $0\leq q\leq1$ and using the third
+derivative bounds. The comparison of Taylor remainders costs this
+coefficient times the support mass. If some argument has larger angle,
+its potential is at least $2^{-27}$. Global Lipschitz bounds control
+the differences of the factor values along the same translation.
+The local second derivative bounds control the linear coefficients
+at one. The large potential again pays the remainder with coefficient
+$C\beta\max_i\operatorname{angle}((w_t)_i)$ after summing by incidence.
+The linear terms at the translated identity sum to zero by
+stationarity on the free variables. The other linear terms vanish
+at the aligned reference. We obtain
+\[
+ \big|F_t(vw_t)-F_t(w_t)-F_t(v)\big|
+    \leq C\beta (r_J/4)\sum_{i\ {\rm free}}\psi(v_i),
+\]
+where $F_t(v)$ evaluates the unrestricted rooted cost at the
+translated group values. Thus on the entire pinned fiber
+\[
+ F_t(u)-m_t\geq \beta c\sum_{i\ {\rm free}}\psi(v_i),\qquad
+ c=\min(\lambda_J/16,c_J/12).
+ \tag{\(\mathcal L\)}
+\]
+
+In these translated coordinates put $z_i=\operatorname{Im}v_i$.
+For each factor subtract its value and its first derivative
+applied to $z$ at the translated identity. The linear terms
+sum to zero in the free variables, by stationarity. This gives a
+local decomposition of $F_t-m_t$ whose absolute factor
+remainders touching any region are bounded in sum by
+$C\beta$ times the sum of $\psi(v_i)$ over the union of their supports.
+Taylor's theorem gives the bound when the arguments on a factor
+are within angle $1/4096$ of their translated identity.
+Otherwise some $\psi(v_i)\geq2^{-27}$ on its support, and the
+global factor and first-derivative bounds give the same inequality
+with the stated $C$.
+
+This decomposition and \((\mathcal L)\) give a full-Haar moment
+around $w_t$. For a ball $B$ of radius $Rr$ and its exterior shell
+of width $R$, denote the masses by $M_B,M_\partial$.
+At fixed exterior subtract the cost with $v_B=1$.
+One may erase the exterior beyond the shell in this difference
+because every changed factor is supported in $B$ and its shell.
+The difference lies between
+$\beta(cM_B-2CM_\partial)$ and $\beta(CM_B+2CM_\partial)$.
+With $\rho=c/(16C)$ this implies, on the event
+$M_\partial\leq\rho M_B$ and $\beta M_B\geq A$,
+a conditional probability at most
+$\exp\{K|B|-cA/4\}$, where $K=8\log(2C/c)$.
+Indeed, integrating the denominator with the upper cost
+and the numerator with the lower cost gives the ratio of
+one-link Laplace integrals at $c\beta/2$ and $C\beta$ to the
+power $|B|$. It is at most $(2C/c)^{8|B|}$ by the existing
+Haar dilation bound. The exterior exponential is absorbed by
+$4CM_\partial\leq cM_B/4$ on the event.
+
+For a given free root, start at radius zero and take the first
+such quiet shell. It exists since the lattice is finite.
+If the root has $\beta\psi(v_i)\geq A$, the first quiet ball
+has $\beta M_B\geq(1+\rho)^r A$. Hence for
+\[
+ A\geq A_J=\max\left\{\frac{8KM_J}{c}\sup_{r\in\mathbb N}
+       \frac{(2Rr+1)^4}{(1+\rho)^r},\
+       \frac{8\log 2}{c\rho}\right\}
+\]
+the union over shells has probability at most $2e^{-cA/8}$.
+Here the first threshold pays the ball entropy, and
+$(1+\rho)^r\geq1+\rho r$ sums the resulting geometric bound.
+It follows that $\mathbb E_t[\beta\psi(v_i)]\leq M=A_J+16/c$
+for every free root under the exact sourced law.
+
+To estimate the mean, differentiate a free root by a left group
+rotation. Haar invariance gives zero expected score. This identity
+also holds for Lipschitz factors. Absolute continuity along the
+one-parameter flow, Fubini and Haar invariance give differentiability
+at angle zero for almost every configuration. Bounded difference
+quotients allow integration of that derivative. Let $B$ denote the
+Hessian of $F_t/\beta$ at $w_t$ in the translated tangent coordinates.
+For each coordinate direction the score is
+$\beta(Bz)_i+\mathcal R_i$, with
+$|\mathcal R_i|\leq C\beta\sum_{j\in N_i}\psi(v_j)$.
+Here $N_i$ is the union of factors touching $i$ and
+$|N_i|\leq68N$. The Taylor estimate near $w_t$ follows from
+the third derivative bound. Stationarity removes the term from
+differentiating the rotation vector field at $w_t$. A large argument
+in $N_i$ pays the global score bound. Consequently
+$\beta B\mathbb E_t z=-\mathbb E_t\mathcal R$ exactly.
+The eigenvalues of $B$ are between $\lambda_J/16$ and $C$,
+using the change from logarithmic to translated tangent coordinates.
+The inverse has row sum at most
+\[
+ L_J=\frac{3M_J}{2C}\sum_{r=0}^\infty(2Rr+1)^4
+       \left(1-\frac{\lambda_J}{32C}\right)^r .
+\]
+Expand the inverse in powers of $I-B/(2C)$. Its $r$th power has
+range $rR$ and operator norm at most the displayed geometric factor.
+This bounds the mean by
+$\|\mathbb E_t z\|_\infty\leq L_J C\,68N\,M/\beta$.
+
+The source itself has the corresponding Taylor remainder on its
+$N$ coordinates. Write $\Delta_x-\Delta_x(w_t)=a_t\cdot z+r_t$
+in the translated variables, with $a_t$ the local source gradient.
+The identity for the mean gives
+\[
+ \beta\big(\mathbb E_t\Delta_x-\Delta_x(w_t)\big)
+   =-a_t^{\mathsf T}B^{-1}\mathbb E_t\mathcal R
+     +\beta\mathbb E_t r_t .
+\]
+The bounds just proved give
+\[
+ \beta|\mathbb E_t\Delta_x-\Delta_x(w_t)|
+ \leq C N M\big(1+3 C\,68N\, L_J\big).
+\]
+Continuity of the unique minimum follows from compactness. Comparing
+the minimum with the optimizer at a nearby source parameter gives
+$m_t'=-8\beta\Delta_x(w_t)$. Differentiation of the positive partition
+gives $(\log Z_t)'=8\beta\mathbb E_t\Delta_x$. Integration proves
+\((\mathcal E_J)\) with
+$H_J=8 C N M(1+3 C\,68N\, L_J)$.
+The depth dependence enters through $c_J,\lambda_J,M_J$.
+A bound through a growing depth window by this argument needs a local
+second moment for $r_t$ and a kinetic-relative estimate of the
+contraction $a_t^{\mathsf T}B^{-1}\mathbb E_t\mathcal R$.
+The signed joint covariance, curved retention and a pin chart that
+stays fixed through the growing depth window are further estimates.
+
 \paragraph{Coupled Haar source flow and its remaining nonlinear cost.}
 An alternative source comparison changes the current and older fields
 together. For the identity retained field, let $u$ be the current free link
@@ -19569,6 +19903,18 @@ Proposition~5.1 uses the support of successive matrix powers. The
 correction solve uses the finite-metric range and a proved spectral interval
 for the regularized Wilson Hessian, with a geometric series for the inverse.
 The coefficient budget also uses the explicit local third derivatives.
+The centered full-Haar ratio at fixed depth uses the same support
+argument at the true pinned minimum. Here the spectral interval and
+the count of coordinates per ancestor cell depend on history depth.
+Shen, Smith and Zhu \cite[Lemma~3.3]{shen-smith-zhu-loops}
+use Haar integration by parts for smooth functions under the Wilson
+law on a finite lattice domain with gauge group $\mathrm{SO}(N)$,
+$\mathrm{U}(N)$ or $\mathrm{SU}(N)$. Their invariant-generator
+identity yields a finite-$N$ loop equation. The present pinned
+comparison uses the left-rotation identity on the rooted product Haar
+space, with the actual sourced history density. It uses absolute
+continuity along rotations because the source is Lipschitz at zero
+neighbor center.
 Oates, Girolami and Chopin \cite[Proposition~2]{oates-control}
 use a $C^1$ Lebesgue density and a $C^1$ vector field with vanishing
 weighted boundary flux to construct a mean-zero Stein control variate.
@@ -20083,6 +20429,12 @@ S.~Demko, W.~F.~Moss and P.~W.~Smith,
 \emph{Decay rates for inverses of band matrices},
 Mathematics of Computation \textbf{43}(168), 491--499 (1984).
 \href{https://doi.org/10.1090/S0025-5718-1984-0758197-9}{Primary text}.
+
+\bibitem{shen-smith-zhu-loops}
+H.~Shen, S.~A.~Smith and R.~Zhu,
+\emph{A new derivation of the finite $N$ master loop equation for
+lattice Yang--Mills}.
+\href{https://arxiv.org/abs/2202.00880v2}{arXiv:2202.00880v2} (2024).
 
 \bibitem{jaffard1990}
 S.~Jaffard,
