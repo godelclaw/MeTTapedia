@@ -133,7 +133,7 @@ private lemma frame_star (a : Frame) : star (generator a)= -generator a := by
   apply Quaternion.ext <;> simp [Quaternion.re_star,Quaternion.imI_star,
     Quaternion.imJ_star,Quaternion.imK_star,generator_re]
 
-private lemma re_mul_swap (u v : ℍ) : (u*v).re=(v*u).re := by
+lemma re_mul_swap (u v : ℍ) : (u*v).re=(v*u).re := by
   simp only [Quaternion.re_mul]
   ring
 
@@ -322,7 +322,7 @@ def starRadiusDeficit (x : Site 4 n) (X : Field (doubleIndex n)) : ℝ :=
   unfold starRadiusDeficit
   fun_prop
 
-private lemma pairing_one_eq_re (q : ℍ) : pairing (1:SU2) q=q.re := by
+lemma pairing_one_eq_re (q : ℍ) : pairing (1:SU2) q=q.re := by
   simp only [pairing_eq_re,quaternion_one,one_mul,Quaternion.re_star]
 
 private lemma row_norm_and_re (x : Site 4 n) (U : Field n) (X : Field (doubleIndex n))
@@ -344,6 +344,16 @@ private lemma row_norm_and_re (x : Site 4 n) (U : Field n) (X : Field (doubleInd
     refine ⟨True.intro,?_⟩
     rw [quaternion_inv_star,star_mul,star_star,pairing_eq_re,re_mul_swap]
 
+/-- The real projection of an oriented star is the sum of the same link
+pairings that occur in the normalized kernel. -/
+lemma pairing_center_eq_sum (x : Site 4 n) (U : Field n) (X : Field (doubleIndex n)) :
+    pairing 1 (center x U X)=∑l∈cutLinks {x},pairing (U l) (mean X l) := by
+  rw [center_eq_sum_rows]
+  calc
+    _ = ∑l∈cutLinks {x},pairing (1:SU2) (boundaryCenterRow {x} U (mean X) l) := by
+      simp only [pairing,inner_sum]
+    _ = _ := sum_congr rfl (fun l hl=>by rw [pairing_one_eq_re];exact (row_norm_and_re x U X l hl).2)
+
 /-- The angular excess of the oriented sum is bounded by the actual
 single-link soft gaps. The length deficit is kept separately. -/
 theorem starDeficit_split (x : Site 4 n) (U : Field n) (X : Field (doubleIndex n)) :
@@ -353,11 +363,7 @@ theorem starDeficit_split (x : Site 4 n) (U : Field n) (X : Field (doubleIndex n
     rw [center_eq_sum_rows]
     exact (norm_sum_le _ _).trans_eq (sum_congr rfl (fun l hl=>(row_norm_and_re x U X l hl).1))
   have hre : (center x U X).re=∑l∈cutLinks {x},pairing (U l) (mean X l) := by
-    rw [←pairing_one_eq_re,center_eq_sum_rows]
-    calc
-      _ = ∑l∈cutLinks {x},pairing (1:SU2) (boundaryCenterRow {x} U (mean X) l) := by
-        simp only [pairing,inner_sum]
-      _ = _ := sum_congr rfl (fun l hl=>by rw [pairing_one_eq_re];exact (row_norm_and_re x U X l hl).2)
+    rw [←pairing_one_eq_re,pairing_center_eq_sum]
   have hReNorm : (center x U X).re≤‖center x U X‖ := by
     rw [←pairing_one_eq_re]
     exact (le_abs_self _).trans (abs_pairing_le 1 _)

@@ -493,6 +493,137 @@ theorem starDeficit_le_neighborDeficit (x : Site 4 n) (U : Field n)
   unfold starDeficit neighborDeficit
   linarith only [hsum,haQ]
 
+
+/-- The incoming links on which the two-step alignment mark uses path means. -/
+def neighborStarLinks (x : Site 4 n) : Finset (Link 4 n) :=
+  (neighborSites x).biUnion (fun y=>cutLinks {y})
+
+lemma card_neighborStarLinks_le (x : Site 4 n) : (neighborStarLinks x).card≤64 := by
+  calc
+    _ ≤ ∑y∈neighborSites x,(cutLinks {y}).card := card_biUnion_le
+    _ = 64 := by
+      have h (y : Site 4 n) : (cutLinks {y}).card=8 := by exact_mod_cast star_card y
+      simp only [h,sum_const,card_neighborSites,nsmul_eq_mul]
+      decide
+
+private lemma cutLinks_subset_neighborStarLinks (x : Site 4 n) :
+    cutLinks {x}⊆neighborStarLinks x := by
+  intro l hl
+  refine mem_biUnion.mpr ⟨oppositeEndpoint x l,mem_image_of_mem _ hl,?_⟩
+  rw [mem_cutLinks]
+  by_cases ht : l.1=x
+  · rw [oppositeEndpoint,ite_eq_left ht]
+    intro hh
+    have hr : l.1+step l.2 ∈ ({l.1+step l.2}:Set (Site 4 n)) := rfl
+    exact noBoth_singleton _ l (hh.mpr hr) hr
+  · rw [oppositeEndpoint,ite_eq_right ht]
+    intro hh
+    have htail : l.1∈({l.1}:Set (Site 4 n)) := rfl
+    exact noBoth_singleton _ l htail (hh.mp htail)
+
+private lemma one_sub_re_mul_le {p q : ℍ} (hp : ‖p‖≤1) (hq : ‖q‖≤1) :
+    1-(p*q).re≤2*(1-p.re)+2*(1-q.re) := by
+  have hp' := norm_sub_sq_real p (1:ℍ)
+  have hq' := norm_sub_sq_real (star q) (1:ℍ)
+  have hmul := norm_sub_sq_real p (star q)
+  simp only [Quaternion.inner_def,star_one,star_star,mul_one,norm_one,norm_star,
+    Quaternion.re_star] at hp' hq' hmul
+  have ht : ‖p-star q‖≤‖p-(1:ℍ)‖+‖star q-(1:ℍ)‖ := by
+    simpa only [sub_add_sub_cancel,norm_sub_rev (1:ℍ) (star q)] using
+      norm_add_le (p-(1:ℍ)) ((1:ℍ)-star q)
+  have hs : ‖p-star q‖^2≤2*‖p-(1:ℍ)‖^2+2*‖star q-(1:ℍ)‖^2 := by
+    nlinarith only [pow_le_pow_left₀ (norm_nonneg _) ht 2,
+      sq_nonneg (‖p-(1:ℍ)‖-‖star q-(1:ℍ)‖)]
+  have hp₂ : ‖p‖^2≤(1:ℝ)^2 := pow_le_pow_left₀ (norm_nonneg _) hp 2
+  have hq₂ : ‖q‖^2≤(1:ℝ)^2 := pow_le_pow_left₀ (norm_nonneg _) hq 2
+  linarith only [hp',hq',hmul,hs,hp₂,hq₂]
+
+private lemma endpointRow_re_loss (x : Site 4 n) (l : Link 4 n) (U : Field n)
+    (X : Field (doubleIndex n)) (p : ℍ) (hp : ‖p‖≤1) :
+    1-(endpointRow x l U X p).re≤2*(1-pairing (U l) (mean X l))+2*(1-p.re) := by
+  have h (a b : ℍ) (ha : ‖a‖≤1) (hb : ‖b‖=1) :
+      1-(a*p*b).re≤2*(1-(a*b).re)+2*(1-p.re) := by
+    have hn : ‖b*a‖≤1 := by simpa only [norm_mul,hb,one_mul] using ha
+    have hq := one_sub_re_mul_le hp hn
+    have he : (p*(b*a)).re=(a*p*b).re := by
+      rw [←mul_assoc,re_mul_swap (p*b) a,←mul_assoc]
+    rw [he,re_mul_swap b a] at hq
+    linarith only [hq]
+  unfold endpointRow
+  split_ifs
+  · have he : (mean X l*quaternion (U l)⁻¹).re=pairing (U l) (mean X l) := by
+      rw [quaternion_inv_star,pairing_eq_re]
+      simpa only [star_mul,star_star] using
+        (Quaternion.re_star (mean X l*star (quaternion (U l)))).symm
+    simpa only [he] using
+      h (mean X l) (quaternion (U l)⁻¹) (norm_mean_le X l) (norm_quaternion _)
+  · simpa only [pairing_eq_re,re_mul_swap (star (mean X l)) (quaternion (U l))] using
+      h (star (mean X l)) (quaternion (U l))
+        (by simpa only [norm_star] using norm_mean_le X l) (norm_quaternion _)
+
+/-- The two-step alignment deficit is paid by at most 64 actual incoming
+link defects. This estimate includes all path-mean lengths. -/
+theorem neighborDeficit_le_local_linkDefect {k : ℕ} (x : Site 4 (doubleIndex k))
+    (U : Field (doubleIndex k)) (X : Field (doubleIndex (doubleIndex k))) :
+    neighborDeficit x U X≤(9/4:ℝ)*
+      ∑l∈neighborStarLinks x,(1-pairing (U l) (mean X l)) := by
+  let d (l : Link 4 (doubleIndex k)) := 1-pairing (U l) (mean X l)
+  have hd (l) : 0≤d l := sub_nonneg.mpr
+    ((le_abs_self _).trans ((abs_pairing_le _ _).trans (norm_mean_le _ _)))
+  have hcenter (y : Site 4 (doubleIndex k)) :
+      1-(((1/8:ℝ) • center y U X : ℍ).re) =
+        (∑l∈cutLinks {y},d l)/8 := by
+    rw [Quaternion.re_smul]
+    have hQ := pairing_center_eq_sum y U X
+    simp only [pairing_one_eq_re] at hQ
+    rw [hQ]
+    simp only [d,sum_sub_distrib,sum_const,nsmul_eq_mul,mul_one,star_card]
+    ring
+  have hrow (l : Link 4 (doubleIndex k)) :
+      1-(endpointRow x l U X ((1/8:ℝ) • center (oppositeEndpoint x l) U X)).re≤
+        2*d l+(∑e∈cutLinks {oppositeEndpoint x l},d e)/4 := by
+    have hQ : ‖center (oppositeEndpoint x l) U X‖≤8 :=
+      sub_nonneg.mp (starDeficit_nonneg _ U X)
+    have hp : ‖(1/8:ℝ) • center (oppositeEndpoint x l) U X‖≤1 := by
+      rw [norm_smul,Real.norm_eq_abs,abs_of_nonneg (by norm_num : (0:ℝ)≤1/8)]
+      linarith
+    have h := endpointRow_re_loss x l U X _ hp
+    rw [hcenter] at h
+    simpa only [d,show ∀ a : ℝ,2*(a/8)=a/4 from fun a=>by ring] using h
+  have h := sum_le_sum (s:=cutLinks {x}) (fun l _=>hrow l)
+  have hre : (neighborCenter x U X).re =
+      ∑l∈cutLinks {x},(endpointRow x l U X ((1/8:ℝ) • center (oppositeEndpoint x l) U X)).re := by
+    simp only [neighborCenter,←pairing_one_eq_re,pairing,inner_sum]
+  have hsum : (∑l∈cutLinks {x},∑e∈cutLinks {oppositeEndpoint x l},d e)=
+      ∑l∈neighborStarLinks x,d l := by
+    rw [neighborStarLinks,sum_biUnion (fun y hy z hz hne=>disjoint_stars_neighbors x hy hz hne),
+      neighborSites,sum_image]
+    exact oppositeEndpoint_injOn x
+  have hsub := sum_le_sum_of_subset_of_nonneg (cutLinks_subset_neighborStarLinks x)
+    (fun l _ _=>hd l)
+  have hnorm : (neighborCenter x U X).re≤‖neighborCenter x U X‖ := by
+    rw [←pairing_one_eq_re]
+    exact (le_abs_self _).trans (abs_pairing_le _ _)
+  simp only [sum_sub_distrib,sum_add_distrib,←mul_sum,←sum_div,sum_const,nsmul_eq_mul,
+    mul_one,star_card x,←hre,hsum] at h
+  unfold neighborDeficit
+  linarith only [h,hsub,hnorm]
+
+lemma neighborDeficit_nonneg (x : Site 4 n) (U : Field n) (X : Field (doubleIndex n)) :
+    0≤neighborDeficit x U X := by
+  apply sub_nonneg.mpr
+  unfold neighborCenter
+  calc
+    _ ≤ ∑l∈cutLinks {x},‖endpointRow x l U X
+        ((1/8:ℝ) • center (oppositeEndpoint x l) U X)‖ := norm_sum_le _ _
+    _ ≤ ∑_l∈cutLinks {x},(1:ℝ) := by
+      apply sum_le_sum
+      intro l _
+      have hQ := sub_nonneg.mp (starDeficit_nonneg (oppositeEndpoint x l) U X)
+      rw [norm_endpointRow,norm_smul,Real.norm_eq_abs,abs_of_nonneg (by norm_num : 0≤(1/8:ℝ))]
+      exact mul_le_one₀ (norm_mean_le X l) (by positivity) (by linarith)
+    _ = 8 := by simp only [sum_const,nsmul_eq_mul,mul_one,star_card]
+
 /-- The fixed-current normalized source comparison. It retains the
 incoming density in both integrals. The exponent and constant are
 independent of the lattice size, the current field, and the older prior. -/
