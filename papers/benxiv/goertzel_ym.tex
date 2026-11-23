@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/248315a6153672763c904b9e352e84964a20bd01/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/248315a6153672763c904b9e352e84964a20bd01/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/248315a6153672763c904b9e352e84964a20bd01/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/703e16ef1a89dea42628e7d7403e4c694a240086/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/703e16ef1a89dea42628e7d7403e4c694a240086/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/703e16ef1a89dea42628e7d7403e4c694a240086/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -74,18 +74,13 @@ constant Cartan gauge representative retaining its winding holonomies.
 Exact local color identities identify its complete current Gaussian law
 and spatial quadratic-curvature covariance at penalty four.
 
-Exact Haar response identities retain contacts, score variance and
-coefficient derivatives. A mean-preserving correction cancels the
-quadratic noise jet at identity. One-time full-Haar entry bounds sources
-and marked bad patterns under the first generated law. Fresh regular
-conditional estimates control source-induced minima and moments with
-their normalization explicit; additional primitive estimates cover
-nonflat retained fields and thermal exteriors. Complete-source Haar
-bounds price bad patterns for flat retained backgrounds at the reference
-root exterior. General regional entropy bounds keep the moving group
-minimum and a logarithmic coupling cost. Boundary calibrations show why
-reference partition ratios and good collars must remain; their payment
-and connected bad interfaces are open.
+Exact Haar responses retain contact terms and score variance. The first
+generated law has full-Haar source and bad-pattern entry. Minimum-adjusted
+regional and primitive estimates retain their normalizers. Under the full
+posterior at a flat retained field, summing over the collar bounds complete
+winding sources and marked bad patterns at a fixed source rate with
+depth-dependent entropy. The differentiated reference interface
+comparison remains open.
 
 A compact curvature-direction variance theorem needs no counting-metric
 gap. An ordered-path reference matches the generated quadratic form at
@@ -101,14 +96,11 @@ Haar estimates. An explicit local curvature tilt covers outgoing
 mean defects, including zero means, in the marked joint law.
 Thermal-quiet fields refute full-forward log-coordinate convexity.
 
-The repeatable nonlinear step remains open. Sources must be re-derived
-from each current effective form. Curved finite-temperature kinetic and
-winding comparison, nonlinear current-law coercivity at the fixed spatial
-weight, sourced minima and normalizers, connected bad-region activities
-and full signed contact-minus-variance reserve remain unproved. Genuine
-RG gain, all-order control, original-mark spatial decay, weak-to-strong
-entrance and nontrivial continuum construction are further obligations.
-No continuum mass-gap theorem is claimed.
+The repeatable weak-coupling step requires sources derived from each
+current effective form, nonlinear curvature and winding estimates,
+connected bad-region activities and a positive signed contact-minus-variance
+reserve. RG gain, all-order control, original-mark spatial decay,
+weak-to-strong entrance and continuum construction remain open.
 \end{abstract}
 
 \clearpage
@@ -15094,6 +15086,93 @@ $e^{-\beta m/2}$ for sufficiently large $\beta$ at fixed geometry.
 The actual collar average, uniform interface prices and their ordered
 derivatives remain required for the signed reserve.
 
+\paragraph{Local sources under the full posterior at a flat retained field.}
+The actual posterior admits a volume-uniform estimate with the collar
+integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
+$\alpha\beta$. Let $V$ be any flat retained field and let $\mu_{j,V}$
+be the normalized density $e^{-G}$ in the independent rooted Haar
+coordinates of the literal Wilson history. Here $G$ is the full history
+cost relative to the aligned kernel vacuum. All normalizers in the
+history are present. On this flat background,
+\[
+ \beta c_j \sum_i \psi(w_i)\leq G(w)
+     \leq \beta C_\alpha \sum_i \psi(w_i),
+ \qquad
+ c_j=\texttt{fixedNoiseRate}(\alpha,j),\quad
+ C_\alpha=2(512+9\alpha/2),
+\]
+for $\beta\geq\texttt{normalizerThreshold}(\alpha,1,j)$.
+
+For a finite source support $S$, let $D_r$ be the union of the
+ancestor-lattice radius-$4r$ balls about its coordinates. Every factor
+that touches $D_r$ depends only on coordinates in $D_{r+1}$.
+Put $\varepsilon=c_j/(4C_\alpha)$ and
+$K=8\log(4C_\alpha/c_j)$. A configuration with core mass at least $m$
+has a first shell whose exterior mass is at most $\varepsilon$ times
+its interior mass. The interior mass at that shell is at least
+$(1+\varepsilon)^r m$. The finite torus terminates the search.
+In the conditional law given that shell's exterior, all factors outside
+its interaction collar cancel exactly. The upper and lower regional
+integrals over the same Haar variables give a quotient of one-link
+thermal integrals bounded by $e^{K|D_r|}$. On the selected shell, an
+exponential source $e^f$ supported on $S$ uses at most $G/4$ and the
+exterior costs at most one further quarter of the lower quadratic
+bound. The resulting shell integral has an additional factor
+$e^{-\beta c_j(1+\varepsilon)^r m/4}$. Fubini integrates the actual
+exterior law. The lower-mass configurations are bounded directly.
+
+The existing spatial counting bound gives
+$|D_r|\leq \Gamma_j(1+\varepsilon)^r|S|$, where
+$\Gamma_j$ is the noise multiplicity times the exponential volume bound
+at rate $\log(1+\varepsilon)/4$. With
+$B_j=1+K\Gamma_j+\varepsilon^{-1}$, this proves
+\[
+ \mathbb E_{\mu_{j,V}} e^f
+ \leq \exp\bigl[(8aB_j/c_j+1)|S|\bigr]
+ \quad\text{if}\quad
+ f(w)\leq \beta a\sum_{i\in S}\psi(w_i),\qquad f(w)\leq G(w)/4
+\]
+for continuous supported $f$ and $a\geq0$.
+The first bound uses the original support and the second uses the full
+kinetic cost. Both are needed in this argument.
+
+Each physical plaquette on the coarsest eliminated field $U$ depends on
+at most four rooted coordinates. The selected action is bounded by
+$512$ times their potential sum, by resetting the other roots to one.
+The exact earlier-history action comparison gives
+$\beta\min(1,\kappa_\alpha) S(U)\leq G$, where
+$\kappa_\alpha$ is the existing classical history coercivity. Thus
+$c_{\rm p}=\min(1,\kappa_\alpha)/4$ is an admissible plaquette source
+rate. The fractional curvature loads of the complete integer-path
+source $E_{k,T}$ give
+\[
+ \log\mathbb E_{\mu_{j,V}}\exp(\rho_\alpha\beta E_{k,T}(U))
+ \leq H_{\alpha,j}|T|,
+ \qquad
+ \rho_\alpha=c_{\rm p}/C_E,\qquad
+ H_{\alpha,j}=4\bigl(8\cdot512\,c_{\rm p}B_j/c_j+1\bigr),
+\]
+with $C_E=\texttt{energyUpper}$. The rate precedes both depth indices,
+volume, flat retained fields and marks. The entropy and the threshold
+retain their dependence on nonlinear history depth. The unsourced and
+tilted costs have minimum zero in this all-free flat-retained fiber.
+At $\alpha=4$ the admissible rate includes the designated $\sigma_E$.
+
+If $t,q\geq0$, $t+q\leq\rho_\alpha$ and $\theta>0$, the physical bad
+mask with its source $t$ obeys
+\[
+ \mathbb E_{\mu_{j,V}}
+ \left[\chi_{\rm bad}(\theta,B;U)e^{t\beta E_{k,T}(U)}\right]
+ \leq \exp\left[H_{\alpha,j}|T\cup(B\times\mathrm{Plane}_4)|
+         -\frac{q\beta\lambda_W\theta^2}{8}|B|\right].
+\]
+For $j=1$, Lean identifies this expectation with the ratio using
+$W_1(U)K_{4\beta}(V\mid U)$ and its full unsourced current integral
+at $\alpha=4$. The signed reserve further needs estimates near
+nonflat retained fields and additionally pinned roots. The completed
+reference quotient and differentiated connected activities require their
+own interface comparison. See \mbox{\ymlean{WilsonHistoryCollarConcentration}}.
+
 \paragraph{Coupled Haar source flow and its remaining nonlinear cost.}
 An alternative source comparison changes the current and older fields
 together. For the identity retained field, let $u$ be the current free link
@@ -18110,6 +18189,15 @@ radius comparison identifies an explicit local source cost. Closing the
 large-field reorganization would require the connected sector
 reconstruction with its regional normalizers and differentiated
 boundary costs.
+Ruelle \cite{ruelle-superstable}, Proposition~2.7 and Corollary~2.8,
+bounds correlation functions and quadratic occupancy tails uniformly in volume
+for the continuum grand canonical particle law. Section~1 assumes
+superstability $U\geq A\sum_r n_r^2-B\sum_r n_r$ on a cube partition
+and lower regularity with a decreasing summable quadratic cross-cube
+envelope. Its configuration-dependent region selection is related to
+the shell comparison here. The Wilson proof uses finite-range rooted
+Haar factors and the ratio of thermal group integrals in place of
+particle counts and activities.
 Benzi,
 Boito and Razouk \cite{benzi} study spectral-projector decay for Hermitian
 families with bounded spectra, controlled sparsity and a stable gap; our
@@ -18351,6 +18439,10 @@ Communications in Mathematical Physics \textbf{109} (1987), 249--301.
 I. The basic step of the $R$ operation}, Communications in Mathematical
 Physics \textbf{122} (1989), 175--202.
 \url{https://doi.org/10.1007/BF01257412}.
+\bibitem{ruelle-superstable} D.~Ruelle,
+\emph{Superstable Interactions in Classical Statistical Mechanics},
+Communications in Mathematical Physics \textbf{18} (1970), 127--159.
+\url{https://doi.org/10.1007/BF01646091}.
 \bibitem{ahlfors-mobius} L.~V.~Ahlfors,
 \emph{M\"obius Transformations in Several Dimensions},
 Ordway Professorship Lectures in Mathematics, University of Minnesota,

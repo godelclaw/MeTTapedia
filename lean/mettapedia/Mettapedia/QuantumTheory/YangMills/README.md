@@ -4484,6 +4484,28 @@ uniform smallness of the standalone fixed-exterior quotient. The
 relative kernel mismatch, reference/interface factors and integrated
 good collar must be priced in the full activity.
 
+[WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
+controls local sources under the full actual history posterior at any
+flat retained field, including flat holonomy. A configuration of large
+rooted potential has a surrounding shell with small exterior potential
+relative to its interior. The exact regional law cancels remote factors.
+Upper and lower integrals in the same Haar variables give a thermal
+volume ratio. A sum over the first such shell pays only the cardinality
+of the source support.
+
+`flat_current_winding_source` gives
+`log E exp(rho_alpha*beta*E(k,T)(U)) <= H(alpha,j)*card(T)` for the
+coarsest eliminated field U after j+1 actual integrations.
+The rate `rho_alpha=min(1,localHistoryCoercivity(alpha))/(4*energyUpper)`
+precedes volume, history depth and source index. The entropy and coupling
+threshold depend on j. The unsourced and allowed tilted costs both attain zero at the
+aligned flat reference.
+`first_generated_flat_bad_source` retains the physical mask and full
+winding source at the frozen rate, with the literal first generated
+current partition as denominator. The reference/activity quotient,
+nonflat retained fields, pinned current roots and signed response
+remain open.
+
 [WilsonGeneratedSourceEntry.lean](WilsonGeneratedSourceEntry.lean) pays
 source entry under the FULL first generated marginal of the actual Wilson
 law. With bare beta>0, first width s>=4*beta and
