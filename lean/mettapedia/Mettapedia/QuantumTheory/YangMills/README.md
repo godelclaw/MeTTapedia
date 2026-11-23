@@ -4404,6 +4404,31 @@ Payment of large centers, exceptional incoming fields, the joint source/referenc
 price and full normalized C4 interfaces remains open. The signed reserve and
 iteration do not follow from this conditional component.
 
+[WilsonKernelSourcedCore.lean](WilsonKernelSourcedCore.lean) puts the
+complete winding derivative into stationarity at the actual sourced
+maximum of the two adjacent normalized kernels. For any fixed older
+field and current exterior with incoming radii at least `3/4` on the
+varied roots, the frozen source range leaves full-group relative
+potential coefficient `s/24`. The exact peak log shift lies between
+`t*beta*E(w)` and `(1+4/10^9)*t*beta*E(w)` at the unsourced
+maximum `w`. Outgoing radii at least `3/4` on the touched rows
+at `w` and `s>=1` give a Haar entropy charge `800*log(2)*card D`
+after the two actual minima are subtracted. Double reference lifts
+give the annuli for every retained field.
+
+The actual bad mask near the sourced maximum keeps its local action
+debit. On a common exterior cutoff supported by the annuli and
+`selectedAction <= theta^2*card B/32` at the sourced maximum,
+`wilson_joint_bad_source_le_double_source` bounds the marked bad
+integral by `2^(1616*card D)*exp(-s*theta^2*card B/36864)` times
+the unmasked doubled source integral of the same joint law. Both
+integrate the full older Wilson prefix with width `s=4*betaStart`
+and the current product Haar law. The complete winding source
+has its current coupling and the common cutoff depends only on the
+older field and the current exterior. Complementary fields,
+the normalized doubled source and reference/interface prices
+remain the next obligations.
+
 [WilsonGeneratedSourceEntry.lean](WilsonGeneratedSourceEntry.lean) pays
 source entry under the FULL first generated marginal of the actual Wilson
 law. With bare beta>0, first width s>=4*beta and

@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/11e52c72eb53b5a8d6e35c49bbfc3f152568bfe1/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/11e52c72eb53b5a8d6e35c49bbfc3f152568bfe1/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/11e52c72eb53b5a8d6e35c49bbfc3f152568bfe1/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5fa0ebdefdcfe78c2aba0754bf357ae791776404/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5fa0ebdefdcfe78c2aba0754bf357ae791776404/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5fa0ebdefdcfe78c2aba0754bf357ae791776404/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -96,9 +96,9 @@ has a uniform regular-chart gap and inverse decay. Selected reference
 tilts up to $1/64$ retain a reserve. After integrating the current
 complement and all older fields, the actual selected law has exact
 curvature along a coherent one-cell gauge rotation at the reference.
-For a connected patch with exterior pins, its angular integral has an
-explicit Haar cost relative to the true local peak. The complete
-winding source remains in the ratio of peak partitions.
+Pinned patch rotations and annular cores admit minimum-adjusted Haar
+estimates. On such cores a physical bad mask is bounded by the actual
+joint law with twice the winding source.
 Thermal-quiet fields refute full-forward log-coordinate convexity.
 
 The repeatable nonlinear step remains open. Sources must be re-derived
@@ -14807,6 +14807,79 @@ same completed-reference denominator. Large-center action, exceptional
 incoming fields and the joint source/reference price remain unpaid;
 no measurable center selector, signed reserve or repeated RG gain is inferred.
 
+\paragraph{Centered Haar entropy for the two actual kernels.}
+In \ymlean{WilsonKernelSourcedCore}, fix the older field $X$ and the
+current exterior $\xi$ of a finite core $D$. Write $P_0(u)$ for the
+pair of adjacent normalized kernels at fixed retained $V$, and
+$P_t(u)=P_0(u)\exp(t\beta E_{j,T}(U(u)))$ for the complete integer-path
+source in the same core. Here $U(u)$ is the rooted update of $\xi$.
+Suppose every incoming mean at a varied root has radius at least $3/4$.
+Take $0\leq t\leq\sigma_E$ and $0\leq4\beta\leq s$.
+At a true sourced maximizer $z$ the incoming pairing is at least $9/16$
+on each varied root. Subtracting the tangential first response of the
+winding source leaves a chord remainder bounded by $20H\,d(u,z)$,
+where $H$ is the complete source Hessian budget and
+$d(u,z)=\sum_{i\in D}\psi(u_i z_i^{-1})$. Both kernel responses and
+the source response cancel by stationarity at $z$. Thus on the
+entire core group,
+\[
+ P_t(u)\leq P_t(z)e^{-s d(u,z)/24}.
+\]
+Writing $w$ for an unsourced maximum, the positive source and its
+global second response also give the exact peak shift estimate
+\[
+ t\beta E_{j,T}(U(w))\ \leq\ \log\frac{P_t(z)}{P_0(w)}\
+ \leq (1+4\cdot10^{-9})t\beta E_{j,T}(U(w)).
+\]
+The gradient bound used here follows by evaluating the quadratic
+upper support for the nonnegative source along both directions of an
+actual group exponential. Its squared directional derivative is
+bounded by twice the source value times its quadratic response budget
+in that direction.
+
+For the Haar comparison also assume $s\geq1$ and radius at least
+$3/4$ at $w$ for each outgoing mean affected by the core. The full
+unsourced Haar integral has a lower peak envelope from reflection.
+With $Z_t=\int P_t(u)\,dH(u)$ this proves
+\[
+ \log Z_t-\log Z_0-\log\frac{P_t(z)}{P_0(w)}
+ \leq 800\,|D|\log 2 .
+\]
+The radius hypothesis is needed only at $w$ on the outgoing side.
+Both kernel normalizers are included even at integration points with
+zero means. Double reference lifts furnish these annuli for every
+retained field. These minima refer to product Haar; a logarithmic
+coordinate density carries its own Jacobian.
+
+For the physical mask $\chi_B$, the same proof gives
+\[
+ \int\chi_B(U(u)) P_t(u)\,dH(u)
+ \leq 2^{808|D|}
+ e^{-\frac{s}{48}(\theta^2|B|/384-A_B(z)/24)}
+ Z_0\frac{P_t(z)}{P_0(w)} .
+\]
+The remaining peak ratio times $Z_0$ is at most
+$2^{808|D|}Z_{2t}$ in the same conditional law. This uses the
+positive source bound
+$E_{j,T}(U(w))\leq\tfrac32 E_{j,T}(U(u))+22H\,d(u,w)$
+and the same unsourced reflection envelope.
+Take $s=4\beta_0$ and integrate against the actual older Wilson prefix
+and the current exterior with a common continuous nonnegative
+exterior cutoff. Where it is positive, require the two annuli and
+$A_B(z)\leq\theta^2|B|/32$ at the sourced center. The resulting marked
+bad integral is at most
+\[
+ 2^{1616|D|}\exp(-s\theta^2|B|/36864)
+\]
+times the integral of the unmasked source at $2t$, with the same
+prefix, exterior cutoff and kernel width. At $\theta=p/\sqrt\beta$,
+$0<\beta\leq\beta_0$, the negative exponential is bounded above by
+$\exp(-p^2|B|/9216)$. Constants precede volume, prefix, source
+origin and the exterior and retained fields. The price still counts
+the chosen roots. The complementary sector, the normalized mass of
+the doubled source, the completed-reference ratios and differentiated
+interfaces are further estimates.
+
 \paragraph{Coupled Haar source flow and its remaining nonlinear cost.}
 An alternative source comparison changes the current and older fields
 together. For the identity retained field, let $u$ be the current free link
@@ -17887,6 +17960,18 @@ $\operatorname{Re}\operatorname{ddiag}(CX)-C$.
 The Wilson estimate proves its chord bound directly on product
 $\mathrm{SU}(2)$ with the actual pin rows and then computes
 the Haar cost using that chord bound.
+Rebeschini and van Handel \cite{rebeschini-vanhandel},
+Theorem~2.4 and Corollary~2.8, compare probability measures through
+invariant block updates and couplings of the update kernels. Their
+first rule is quasilocal, the positive cover weights satisfy their
+$W_{ii}\leq1$ condition, and the powers of $I-W+R$ tend to zero
+against the vector of mean coordinate distances under the product of
+the two laws. Compact single-link metrics meet the corollary's
+tempering premise. Its second sufficient condition for finite systems
+requires finite $R$ and a power of $W^{-1}R$ of norm less than one.
+A volume-uniform influence bound here would require estimates for
+couplings of the actual normalized core laws, including their shared
+exterior mixture.
 Bricmont and Kupiainen's resummed expansion \cite{bricmont-kupiainen},
 Section~2, treats real, translation-invariant lattice interactions: a
 finite-range completely analytic reference plus a sufficiently small
@@ -18113,7 +18198,7 @@ Annales de l'Institut Henri Poincar\'e, Probabilit\'es et Statistiques
 \bibitem{rebeschini-vanhandel} P.~Rebeschini and R.~van Handel,
 \emph{Comparison Theorems for Gibbs Measures},
 Journal of Statistical Physics \textbf{157} (2014), 234--281,
-Corollaries~2.6 and 2.8.
+Theorem~2.4 and Corollaries~2.6 and 2.8.
 \url{https://doi.org/10.1007/s10955-014-1087-7}.
 \bibitem{bricmont-kupiainen} J.~Bricmont and A.~Kupiainen,
 \emph{High Temperature Expansions and Dynamical Systems},
