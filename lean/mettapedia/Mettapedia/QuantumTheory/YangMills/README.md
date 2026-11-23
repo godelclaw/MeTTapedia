@@ -7142,6 +7142,20 @@ small bound on each pin and any number of pins. Depth-uniform entropy,
 curved retention and the signed directional variance remain open for
 the running step.
 
+[WilsonIncomingAlignmentTangent.lean](WilsonIncomingAlignmentTangent.lean)
+expands the two-step center as a weighted sum of 16,384 ordered unit
+quaternion words. At aligned paths its deficit Hessian is the variance
+of their first derivatives. For arbitrary fields the squared source
+slope is at most twice the deficit times the weighted squared word
+speed, with total word weight eight. Link jets bounded by \(b,b^2\) in
+speed and acceleration give the estimate \(7744\Delta_x b^2\).
+The paper uses the first two layers' kinetic bound to price this
+source gradient against the complete flat reference uniformly in
+depth. Its analytic low-temperature formula identifies the contribution
+of the older determinant to full-history centering. A separate compact
+normalized-kernel example shows why the local rank alone cannot pay
+that term when the minimizing background moves.
+
 [WilsonHaarTraceMoments.lean](WilsonHaarTraceMoments.lean) removes colour
 independence from the full-Haar correction-moment identity. With
 `c_i=(C_k B)_i` and `m_ij=partial_(j,k)c_i`, it retains both

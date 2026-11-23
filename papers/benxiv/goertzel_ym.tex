@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d6f6086282a1045ab8554950561e8ef19b8ab767/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d6f6086282a1045ab8554950561e8ef19b8ab767/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d6f6086282a1045ab8554950561e8ef19b8ab767/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7b83d29a5c4c1f6b8dcbc8c47fd8295edd1f95d3/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7b83d29a5c4c1f6b8dcbc8c47fd8295edd1f95d3/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7b83d29a5c4c1f6b8dcbc8c47fd8295edd1f95d3/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -84,10 +84,11 @@ responses, and thermal-quiet examples refute full-forward
 log-coordinate convexity. Integrating one older site gauge exactly
 isolates the directional score covariance, with a polynomial
 replacement controlled by local alignment moments. At flat retention
-the exact pinned minimum shift has a depth-uniform Lean bound. An
-analytic full-Haar comparison bounds the centered source ratio at
-fixed depth with a bound on each pin, including pins held fixed
-as the coupling grows.
+Lean controls the exact pinned minimum shift and the two-layer source
+gradient uniformly in depth. An analytic full-Haar comparison
+bounds the centered source ratio at fixed depth with a bound on each
+pin. Its low-temperature limit identifies the older determinant term
+that depends on how the source is centered.
 
 The repeatable weak-coupling step requires fresh sources from each
 generated form, depth-uniform signed reserves on the regular retained
@@ -16784,6 +16785,256 @@ contraction $a_t^{\mathsf T}B^{-1}\mathbb E_t\mathcal R$.
 The signed joint covariance, curved retention and a pin chart that
 stays fixed through the growing depth window are further estimates.
 
+\paragraph{Physical derivatives of the alignment source.}
+Expanding the two path averages gives the actual center as
+$Q_x=(1/2048)\sum_w q_w$. There are $8\cdot8\cdot16^2=16384$
+terms. A term selects a link at $x$, a link at its opposite endpoint
+and one ordered path for each link. Its quaternion $q_w$ is the product
+in the endpoint-row formula, with the current link factors and the
+two orientations retained. In particular $\|q_w\|=1$.
+At aligned paths each $q_w=1$. Writing $v_w$ for its first jet and
+$\bar v=(1/16384)\sum_w v_w$, the actual source has Hessian along
+any smooth ray through this field
+\[
+ D^2\Delta_x=\frac1{2048}\sum_w\|v_w-\bar v\|^2 .
+\]
+The real part of a unit-word acceleration at one is
+$-\|v_w\|^2$. Differentiating the norm of the center subtracts the
+square of the mean jet. Both the word expansion and this Hessian
+identity are checked in \ymlean{WilsonIncomingAlignmentTangent}.
+
+At a nonzero center let $h=Q_x/\|Q_x\|$. Since $q_w'$ is tangent to
+the unit sphere at $q_w$, the source derivative is the negative
+weighted sum of $\langle h-q_w,q_w'\rangle$. Also
+$(1/2048)\sum_w\|h-q_w\|^2=2\Delta_x$. Cauchy--Schwarz yields
+\[
+ |D\Delta_x|^2\leq
+ 2\Delta_x\,\frac1{2048}\sum_w\|q_w'\|^2.
+\]
+At a zero center the deficit attains its maximum, so its derivative
+is zero whenever it exists. The Lean slope theorem includes this
+case. Each word has at most 22 link factors, so link jets of size
+at most $b$ with acceleration budget $b^2$ give
+$|D\Delta_x|^2\leq7744\Delta_x b^2$.
+
+On the independent rooted coordinates take group rotations about any
+field $u$. Each physical link moves by its unique free root velocity
+or stays fixed. For a history direction $Y$ the square of the largest
+speed in the two active layers is bounded by the sum of squared
+velocities in those layers. The checked two-layer kinetic inequality
+\path{prefix_kinetic_gap} in \ymlean{WilsonCurrentScoreForcing}
+bounds that sum by $N_{\mathrm{kin}}K[Y,Y]$. Here
+$N_{\mathrm{kin}}=\texttt{twoLayerBudget}$ and $K$ is the complete
+flat-reference kinetic row form with $\alpha=4$, restricted to the free
+directions. Thus the actual local nonlinear source gradient $a$ obeys
+\[
+ |a\cdot Y|^2\leq7744 N_{\mathrm{kin}}\Delta_x(u) K[Y,Y],
+ \qquad
+ a^{\mathsf T}K^{-1}a\leq7744 N_{\mathrm{kin}}\Delta_x(u).
+\]
+The constant precedes volume and depth. The comparison uses the
+reference form on the same free coordinates. Controlling the
+contraction against the actual remainder also needs an estimate
+of the displaced Hessian and the remainder in those coordinates.
+The checked counterexample in \ymlean{WilsonGaussianHistoryResponse}
+rules out total absolute
+fine-link motion as a uniform substitute even for an elementary
+Gaussian curvature source. Its Maxwell energy remains bounded.
+
+\paragraph{The two centered entropy limits.}
+Keep the hypotheses of \((\mathcal E_J)\) at fixed finite volume and
+depth. Write $H_t=H-8t\Delta_x$, let $w_t$ be its rooted pinned
+minimizer, and write $B_t$ for its Hessian in orthonormal tangent
+coordinates at $w_t$. The same local shell comparison for $H_t$
+puts its minima strictly inside the log box, and the classical
+Hessian bound there gives uniqueness. The exact finite-temperature
+minimizers converge to $w_t$. Indeed $F_t/\beta\to H_t$ uniformly on
+the compact pinned domain by the logarithmic per-kernel error.
+In the box their scaled Hessians converge to $B_t$ at the minima,
+by the local derivative bounds.
+
+Use the right translation by each exact finite-temperature minimizer
+and scale free logs by $\beta^{-1/2}$. The Taylor formula for
+$F_t$ at that minimum gives the limiting quadratic exponent
+$B_t[Y,Y]/2$. The full-domain lower bound \((\mathcal L)\) and
+$1-\cos r\geq2r^2/\pi^2$ on $[0,\pi]$ give an integrable Gaussian
+dominator after rescaling. The Haar Jacobian tends to the same
+constant at both minima and is bounded by its value at zero.
+Dominated convergence therefore gives the analytic identity
+\[
+ \lim_{\beta\to\infty}
+  \left[\log(Z_t/Z_0)-(m_0-m_t)\right]
+   =\frac12\log\frac{\det B_0}{\det B_t}.
+ \tag{\(\mathcal D_J\)}
+\]
+The exact offset retains the finite-temperature normalizer at
+each minimum. The Hessian is of the normalized logarithmic
+cost divided by $\beta$ in the limit. The convergence here
+fixes volume and depth first.
+
+At aligned pins $w_t=w_0=1$. At that point write
+$A=D^2\Delta_x(1)$. The inequality $0\leq\Delta_x\leq DH$ and
+vanishing values and first derivatives give $0\leq A\leq DB_0$.
+The source depends on the supports of at most 64 incoming
+kernels, of at most 33 root coordinates each, so $\operatorname{rank}A
+\leq 3N$ with $N=2112$. Only that many eigenvalues of
+$I-8tB_0^{-1/2}AB_0^{-1/2}$ can differ from one.
+Consequently the actual full-Haar limit at aligned pins lies in
+$[0,-(3N/2)\log(1-8tD)]$, a bound independent of depth and volume.
+For $8tD\leq1/2$ the upper bound is at most $24NDt$.
+
+For moving minima, differentiate the classical stationary equation in
+an orthonormal frame that is parallel along $w_t$. It gives
+$\dot w_t=8B_t^{-1}a_t$, with $a_t=D\Delta_x(w_t)$ expressed as a vector.
+Jacobi's determinant formula gives the derivative of the limiting
+centered ratio
+\[
+ 4\operatorname{tr}(B_t^{-1}D^2\Delta_x(w_t))
+ -\frac12\operatorname{tr}
+    \bigl(B_t^{-1}\nabla_{\dot w_t}\operatorname{Hess} H_t\bigr).
+\]
+The first term uses the local Hessian of the source. The second term
+tests the change in all coupled Hessian factors along the minimizing
+displacement. It has no source-rank bound merely from locality of
+$D^2\Delta_x$.
+
+There is an exact way to identify which part belongs to the older
+conditional law. Split the free roots into active roots $y$ in the
+first two layers and older roots $z$. Write $a_t^*$ for the active
+coordinates of $w_t$, and $K_t$ for the older principal block of
+$B_t$. The Hessian Schur complement on active coordinates is $S_t$.
+Thus $\det B_t=\det K_t\det S_t$. At fixed $y$ the source is
+constant in $z$, so the older conditional cost differs by that
+constant and its Hessian is evaluated at the same older minimizer
+for any $t$. The difference $\log(\det K_0/\det K_t)$ comes from
+moving $y$ from $a_0^*$ to $a_t^*$.
+
+Integrating the older roots first gives the exact active cost
+$A_{\beta,t}(y)=-\log\int e^{-F_t(y,z)}\,dH(z)$. Write
+$\widehat m_t=\min_y A_{\beta,t}(y)$.
+For $y$ near $a_t^*$ the older conditional minima are unique and
+smooth for the classical cost, by compact separation from the
+complement of a minimum neighborhood and the positive Hessian
+there. These same facts yield, uniformly on a smaller neighborhood,
+the moving-minimum Laplace formula
+\[
+ A_{\beta,t}(y)-\min_z F_t(y,z)
+   =\tfrac{d_z}{2}\log\beta-\log C_z
+      +\tfrac12\log\det K(y)+o(1).
+\]
+Here $K(y)$ is the older Hessian at its classical conditional minimum,
+$d_z$ the older tangent dimension, and $C_z$ the common centered Haar
+and Gaussian constant. The uniform assertion follows by Taylor
+expansion with a positive Hessian on the minimum neighborhood and
+a uniform positive energy gap off it. The compact set of $y$ can
+be chosen before taking the limit, at this volume and depth.
+Also $\beta^{-1} A_{\beta,t}$ converges uniformly to
+$\min_z H_t(y,z)$ by compactness, uniform continuity and positive
+Haar measure of balls about all minimizers. Accordingly both the
+active coordinates of the full minimizer and the active marginal
+minimizer tend to $a_t^*$. Evaluating the last expansion at those
+two points bounds the difference of the two exact minima from
+above and below with the same limit. After subtracting the two
+minimum comparisons for $0$ and $t$, one obtains
+\[
+ \lim_{\beta\to\infty}
+ \left[\log(Z_t/Z_0)-(\widehat m_0-\widehat m_t)\right]
+    =\frac12\log\frac{\det S_0}{\det S_t}.
+\]
+The active cost still integrates the entire older history with
+its literal normalization. The partition ratio is the same in
+the two formulas, and the two centering offsets are different.
+
+At retained identity the older determinant has a useful response
+constraint. The older classical cost depends on the active fields
+only through the immediate older field $X$. Near $X=1$ let
+$L(X)$ be the log determinant of the older Hessian at its conditional
+minimum. Lifting a gauge on $X$ by the lower-site map preserves
+each older tree gauge because the lifted gauge is constant on
+its trees. It acts on free coordinates by left and right group
+multiplications, which are isometries. The coupled soft penalties
+and finest Wilson action are invariant under these compatible
+gauges. Thus the minimizing value and $L$ are gauge invariant
+where the conditional minima are unique.
+
+Global conjugation fixes $X=1$, and the adjoint action has no
+fixed linear functional on the three Lie coordinates. It follows
+that $DL(1)=0$. Differentiating the gauge invariance once in a
+gauge parameter and once in a field direction shows that
+$D^2L(1)$ kills a pure-gradient input in either slot. Its remaining
+physical quadratic coefficient in a direction $Y$ is given by
+the signed trace
+\[
+ D^2 L[Y,Y]=
+ \operatorname{tr}(K^{-1}D^2K[Y,Y])
+ -\operatorname{tr}(K^{-1}DK[Y]K^{-1}DK[Y]).
+\]
+The derivatives include the minimizing older displacement for
+the perturbed $X$. In particular a small pin on a smooth path
+with parameter $\epsilon$ and $X_t(0)=1$ contributes at order
+$\epsilon^2$ to the difference of the two centered limits.
+Its coefficient is
+$(D^2L[X_0',X_0']-D^2L[X_t',X_t'])/4$.
+This gives a physical signed-form test of the older contribution
+before looking for a uniform Taylor remainder.
+
+\paragraph{A normalized-kernel test of the older determinant.}
+The necessity of retaining that difference can be checked on a
+compact $\mathrm{SU}(2)$ chain. Use root $v_0$, a prescribed
+$P=\exp(\omega I)$ with $0<\omega<\pi/4$, and, at each of $J$ older
+levels, variables $(v_j,y_j)$. The root factor is
+$\exp(-\beta[(1-\delta)\psi(v_0)+\psi(v_0P^{-1})])$.
+For $j\geq1$ take the two normalized factors
+$\rho_{4\beta}(v_j\mid v_{j-1})$ and
+$\rho_{4\beta}(y_j\mid c(v_j)1)$, where
+$c(v)=1-\psi(v)/4\in[1/2,1]$ and the notation after the bar
+denotes the quaternion center. This is a test of centering under
+normalized integrations. The transition uses one unit center
+and the auxiliary radial center, with no Wilson plaquettes.
+For $0<\delta\leq1/2$ the source is $\delta\beta\psi(v_0)$.
+The exact partition ratio depends only on the root factor because
+every older conditional integrates to one.
+
+Put $q_\delta=(1-\delta)1+P$, $r_\delta=\|q_\delta\|$ and
+$u_\delta=q_\delta/r_\delta$. The unique classical minimizer is
+$v_j=u_\delta$, $y_j=1$, with value $2-\delta-r_\delta$.
+Its Hessian in translated coordinates is
+\[
+ r_\delta\|x_0\|^2+4\sum_{j=1}^J\|x_j-x_{j-1}\|^2+
+ 4c(u_\delta)\sum_{j=1}^J\|z_j\|^2 .
+\]
+The difference coordinates are triangular with determinant one.
+The active stiffness is $r_\delta$ uniformly in depth, the source
+has rank at most three, and the classical unsourced action
+dominates $\psi(v_0)$. The exact sourced Hessian limit has determinant
+$4^{6J} r_\delta^3 c(u_\delta)^{3J}$. The centered log ratio can
+also be found directly from the literal normalized integral.
+If $L(s)=\int e^{-s\psi}\,dH$,
+the root integral is $e^{-\beta(2-\delta-r_\delta)}L(\beta r_\delta)$.
+By the one-link Haar scaling, $s^{3/2}L(s)$ has a finite positive
+limit. The field-dependent radial correction at each older factor
+is $\log L(4\beta c)-\log L(4\beta)$, which converges uniformly on
+$[1/2,1]$ to $-(3/2)\log c$. Evaluating at the classical and exact
+minimizers bounds the corrected exact minimum above and below,
+with the same limit $-(3J/2)\log c(u_\delta)$ after subtracting
+the classical minimum times $\beta$.
+
+The full-history centered log ratio therefore tends to
+\[
+ \frac32\log\frac{r_0}{r_\delta}
+   +\frac{3J}{2}\log\frac{c(u_0)}{c(u_\delta)} .
+\]
+The second term is strictly positive and grows linearly in $J$:
+$u_\delta$ has larger angle than $u_0$, hence smaller $c$.
+This rules out a uniform centered bound for this model even on
+$J\leq c_*\beta$ for any $c_*>0$, since each fixed $J$ lies in
+the window at sufficiently large $\beta$. The active-marginal
+offset leaves just the first term. The example shows that
+normalization, a bounded kinetic price for the local source and
+its finite rank alone cannot pay the raw-history entropy response.
+On the Wilson chain the active Schur response and any comparison
+between the two minimum offsets require estimates of their own.
+
 \paragraph{Coupled Haar source flow and its remaining nonlinear cost.}
 An alternative source comparison changes the current and older fields
 together. For the identity retained field, let $u$ be the current free link
@@ -19915,6 +20166,15 @@ comparison uses the left-rotation identity on the rooted product Haar
 space, with the actual sourced history density. It uses absolute
 continuity along rotations because the source is Lipschitz at zero
 neighbor center.
+Tierney and Kadane \cite[Section~2, equations (2.2)--(2.3)]{tierney-kadane}
+use separate posterior modes and inverse Hessians for the numerator and
+denominator of a fixed-dimensional Laplace ratio. Their presentation
+leaves some analytic regularity assumptions to a technical report.
+The compact pinned Wilson comparison verifies a unique minimum in
+each fiber, a positive Hessian nearby and domination away from it.
+The two centered entropy limits require the actual finite-temperature
+minimum offsets. A depth-uniform rate and a sign for the older determinant
+require separate estimates.
 Oates, Girolami and Chopin \cite[Proposition~2]{oates-control}
 use a $C^1$ Lebesgue density and a $C^1$ vector field with vanishing
 weighted boundary flux to construct a mean-zero Stein control variate.
@@ -20435,6 +20695,13 @@ H.~Shen, S.~A.~Smith and R.~Zhu,
 \emph{A new derivation of the finite $N$ master loop equation for
 lattice Yang--Mills}.
 \href{https://arxiv.org/abs/2202.00880v2}{arXiv:2202.00880v2} (2024).
+
+\bibitem{tierney-kadane}
+L.~Tierney and J.~B.~Kadane,
+\emph{Accurate approximations for posterior moments and marginal densities},
+Journal of the American Statistical Association \textbf{81}(393),
+82--86 (1986).
+\href{https://www.math.mcgill.ca/dstephens/680/Handouts/OldPDFs/TierneyKadane-1986-JASA.pdf}{Primary text}.
 
 \bibitem{jaffard1990}
 S.~Jaffard,
