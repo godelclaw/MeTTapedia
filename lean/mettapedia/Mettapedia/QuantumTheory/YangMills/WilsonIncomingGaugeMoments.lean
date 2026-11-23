@@ -318,11 +318,11 @@ private lemma disjoint_stars_neighbors {k : ℕ} (x : Site 4 (doubleIndex k))
 
 /-- Insert a quaternion at the far endpoint of an oriented incoming row.
 For a unit quaternion this is precisely the older gauge acting there. -/
-private def endpointRow (x : Site 4 n) (l : Link 4 n) (U : Field n)
+def endpointRow (x : Site 4 n) (l : Link 4 n) (U : Field n)
     (X : Field (doubleIndex n)) (q : ℍ) : ℍ :=
   if l.1=x then mean X l*q*quaternion (U l)⁻¹ else star (mean X l)*q*quaternion (U l)
 
-private lemma endpointRow_one (x : Site 4 n) (l : Link 4 n) (U : Field n)
+lemma endpointRow_one (x : Site 4 n) (l : Link 4 n) (U : Field n)
     (X : Field (doubleIndex n)) (hl : l∈cutLinks {x}) :
     endpointRow x l U X 1=boundaryCenterRow {x} U (mean X) l := by
   by_cases ht : l.1=x
