@@ -7133,6 +7133,21 @@ Injectivity of the base pairs bounds its absolute contribution by
 \(s\|\dot V\|_2\sqrt2 M\) at width \(s\geq0\). Paying the resulting
 curvature and pin terms in the actual pinned covariance remains required.
 
+[WilsonCrossingRotation.lean](WilsonCrossingRotation.lean)
+absorbs the two half rotations of the within-cell links into each
+crossing variable. Rotating the output and the eight fine crossings
+then changes the incoming normalized log row by at most
+\(8s\|g_\ell-1\|D_\ell\), with \(D_\ell\) the actual averaged
+within-cell potential bounded by local plaquette actions. The same
+bound for the directional score uses the rotation speed. Coefficients
+depend only on the unchanged within-cell variables, so this is an
+exact change of variables of full product Haar. The selected weight
+formula keeps the full current complement, older Wilson prefix ratio
+and outgoing likelihood. At unit input the incoming ratio is one and
+a single row rotation can still create positive bare Wilson action.
+The lift has squared chord cost eight times the coarse cost. The
+remaining signed comparison must pay the older and outgoing responses.
+
 [WilsonIncomingRelativeScore.lean](WilsonIncomingRelativeScore.lean)
 replaces the incoming score by the directional polynomial of the actual
 oriented path products. The first and third moments of the local

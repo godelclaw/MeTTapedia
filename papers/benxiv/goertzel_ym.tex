@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e013002a177da9602a949ef7af2f29fccb004111/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b62dbb1033f0c0af9f3a931c666db48dc3ead836/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ea4bc7c4cdab4016c1d3db2f1284d876692b26dd/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
@@ -94,9 +94,10 @@ on the aligned path domain. Local defect estimates match the mean current
 response to its stationary quadratic under the exact older posterior.
 Regional Haar sources retain the exterior cost. Local alignment moments
 bound intermediate-kernel contacts. Supported gauge motions have zero
-compensated older covariance. Relative paths separate the curvature
-response of a kernel row from its pin-frame contact. A finest-field
-covariance remains in the Schur comparison.
+compensated older covariance. Relative paths expose the pin-frame
+contact. Haar crossing rotations make the compensated incoming score
+quadratic in the within-cell chords. A finest-field covariance remains
+in the Schur comparison.
 
 The repeatable weak-coupling step requires fresh sources from each
 generated form, depth-uniform signed reserves on the regular retained
@@ -18967,6 +18968,75 @@ pinned law, including its local bad-field contributions. The comparison
 must account for the counting-speed terms under the conditional kinetic
 form and for cancellations from pin motion.
 
+\paragraph{Compensating the incoming row by crossing rotations.}
+In the rooted gauge the two paths sharing a crossing \(X\) have sum
+\(AX+XB\), where \(A,B\) are the ordered within-cell links. Use the
+principal half rotations \(a^2=A\) and \(b^2=B\) away from the antipode,
+and write \(Y=aXb\). If \(QY=aYb^{-1}\), the sum is
+\[
+ (Q+Q^{-1})Y=2Y+(Q-I)(I-Q^{-1})Y .
+\]
+The last operator has norm at most
+\((\|a-1\|+\|b-1\|)^2\). The change \(X\mapsto Xbgb^{-1}\) sends
+\(Y\) to \(Yg\). For the pair, its error relative to rotating the original
+sum by \(g\) is the commutator of the last operator with right
+multiplication by \(g-1\). The half-rotation chord bounds
+\(\|a-1\|^2\le\psi(A)\) and \(\|b-1\|^2\le\psi(B)\)
+give a norm bound \(4\|g-1\|(\psi(A)+\psi(B))\).
+The totalized half rotation uses the global chord estimate at the antipode.
+
+In the original field the same update \(T_g\) conjugates the right
+rotation by the gauge at the head of each crossing. Its coefficients
+depend only on the within-cell field. Fubini and right Haar invariance
+therefore preserve the entire product of fine Haar measures. For each
+row let \(D_\ell(U)\) be \(1/16\) times the sum of the two within-cell
+potentials over its eight crossings. The estimates for the actual
+normalized kernel are
+\begin{align}
+ \|m_\ell(T_gU)-m_\ell(U)g_\ell\|
+     &\le 4\|g_\ell-1\|D_\ell(U), \\
+ \left|\log
+ \frac{\rho_s(m_\ell(T_gU),V_\ell g_\ell)}
+      {\rho_s(m_\ell(U),V_\ell)}\right|
+     &\le 8s\|g_\ell-1\|D_\ell(U), \qquad s\ge0 .
+ \label{eq:crossing-compensated-row}
+\end{align}
+The row bound holds at zero means and arbitrary \(V,U,g\).
+The existing gauge reconstruction bounds each within-cell potential by
+64 times its local plaquette action. Thus \(D_\ell(U)\) is bounded by
+four times the sum of the plaquette actions in the sixteen leg
+neighborhoods, keeping their multiplicities.
+For \(g_\ell(t)=\exp(t a_\ell)\), the absolute derivative of the
+log ratio of the full kernels at zero is at most
+\(8s\sum_\ell\|a_\ell\|D_\ell(U)\).
+
+Let \(R_g(V,U)=K_s(Vg\mid T_gU)/K_s(V\mid U)\) and let \(\pi_V\)
+be the actual normalized reverse law of the positive prior \(W\).
+The generated ratio equals
+\begin{equation}
+ \frac{\overline W(Vg)}{\overline W(V)}
+ =\mathbb E_{\pi_V}\!\left[\frac{W(T_gU)}{W(U)}R_g(V,U)\right].
+ \label{eq:crossing-compensated-ratio}
+\end{equation}
+The same identity applies with the physical right rotation between two
+pin prescriptions. This rotation depends only on the pins, so the
+entire unselected current Haar integral and the outgoing kernel stay in
+the selected weight. Lean specializes the formula to the actual Wilson
+prefix at every depth and width \(s=4\beta_{\rm start}\).
+
+The older response in \eqref{eq:crossing-compensated-ratio} is necessary.
+At unit input \(D_\ell=0\) and \(R_g=1\). A nonidentity rotation on one
+row creates a fine plaquette with that holonomy. In fact the rotated
+crossings at unit input form a transverse \(2^3\) patch. Its two
+boundary faces in each of three transverse directions give four
+affected plaquettes each, so the action is \(24\psi(g_\ell)\).
+Lean checks positivity by a single explicit plaquette. The fine
+squared chord cost of \(T_g\) is exactly eight times the coarse squared
+chord cost, for all fields. The lift is useful for canceling a local
+kernel score, and the matched older kinetic response and the outgoing
+terms still have to be controlled under the pinned law. The formal
+statements are in \ymlean{WilsonCrossingRotation}.
+
 \paragraph{A local curvature and winding bound for the primitive determinant.}
 Take one primitive older layer of the actual Wilson history, at
 width four and identity retention. Let $K(V)$ be its Hessian at
@@ -23143,6 +23213,14 @@ sketches the additional Polyakov-line terms for periodic boundaries.
 The local strip calculation leading to \eqref{eq:relative-path-jet-bound}
 uses link variables on the four-dimensional torus and differentiates the
 actual connectors in the normalized row.
+For the coefficient \(X\mapsto AX+XB\), the change \(X\mapsto aXb\)
+is its orthogonal polar factor when both half rotations square to their
+links and \(\|Q-I\|<\sqrt2\). In that range \(Q+Q^{-1}\) is positive
+definite. The standard matrix factorization has a unique isometric
+factor for full column rank~\cite[Theorem~1.1]{higham-polar}.
+The estimate \eqref{eq:crossing-compensated-row} uses the signed
+operator identity and the full chord bound, so singular paired
+coefficients remain in the actual Haar integral.
 For the normalized Wilson block,
 \eqref{eq:averaged-reverse-connector-variance} bounds an integral of
 conditional variances. The two-template example shows how a large
@@ -23477,6 +23555,11 @@ Communications in Mathematical Physics \textbf{102} (1985), 277--309.
 \bibitem{bvf-plaquette} O.~Borisenko, S.~Voloshin and M.~Faber,
 \emph{Plaquette representation for 3D lattice gauge models: I. Formulation
 and perturbation theory}, arXiv:\href{https://arxiv.org/abs/hep-lat/0508003}{hep-lat/0508003}, 2005.
+
+\bibitem{higham-polar} N.~J.~Higham,
+\emph{Computing the polar decomposition---with applications},
+SIAM Journal on Scientific and Statistical Computing \textbf{7} (1986),
+1160--1174. \url{https://doi.org/10.1137/0907079}.
 
 \bibitem{balaban-icm}
 T.~Ba{\l}aban, \emph{Ultraviolet stability problems in quantum field theories},
