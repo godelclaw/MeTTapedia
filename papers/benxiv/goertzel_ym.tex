@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a999fbe25a9e8c1ec31586d4514be55edd346399/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e013002a177da9602a949ef7af2f29fccb004111/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ea4bc7c4cdab4016c1d3db2f1284d876692b26dd/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
@@ -94,8 +94,9 @@ on the aligned path domain. Local defect estimates match the mean current
 response to its stationary quadratic under the exact older posterior.
 Regional Haar sources retain the exterior cost. Local alignment moments
 bound intermediate-kernel contacts. Supported gauge motions have zero
-compensated older covariance at every depth. A remaining finest-field
-covariance enters the Schur comparison.
+compensated older covariance. Relative paths separate the curvature
+response of a kernel row from its pin-frame contact. A finest-field
+covariance remains in the Schur comparison.
 
 The repeatable weak-coupling step requires fresh sources from each
 generated form, depth-uniform signed reserves on the regular retained
@@ -18896,6 +18897,76 @@ response both enter the remaining comparison. Lean verifies
 these identities, the flat witness and the axis reserve in
 \ymlean{WilsonPinnedGaugeResponse}.
 
+\paragraph{Relative-path derivatives and the fixed pin contact.}
+Let \(B_\ell(U)\) be the ordered base pair on the fine lattice and
+\(m_\ell(U)\) the actual mean of the sixteen ordered paths. In the frame
+of \(B_\ell\), put \(q_\ell=m_\ell B_\ell^{-1}\). The full row is
+\(\rho_s(m_\ell,V_\ell)=\rho_s(q_\ell,V_\ell B_\ell^{-1})\).
+This identity includes the Haar normalizer and holds when the mean
+vanishes. The same blocking kernel is used throughout.
+
+Each summand of \(q_\ell\) is a closed path \(P_\varepsilon B_\ell^{-1}\).
+A connector step in direction \(\nu\) for a path along \(\mu\) contributes the
+ordered strip
+\[
+ C_{\nu\mu}(x)\,
+  U_\mu(x) C_{\nu\mu}(x+e_\mu) U_\mu(x)^{-1},
+\]
+where \(C_{\nu\mu}\) is the based oriented plaquette. If \(R_d(x)\) is
+the relative pair with remaining connector \(d\), then \(R_{\nu:d}(x)\)
+is \(U_\nu(x)R_d(x+e_\nu)U_\nu(x)^{-1}\) times this strip. The
+other orientation uses the inverse of the same based plaquette.
+For differentiable unit-quaternion curves \(F,G\),
+\[
+ \|(F G F^{-1})'\|
+ \le \|G'\|+2\|F'\|\|G-1\|.
+\]
+This follows by differentiating \(1+F(G-1)F^{-1}\). Applying the
+inequality at each step gives a local derivative bound with actual
+plaquette and relative-loop chords next to their respective transport
+velocities.
+
+Write \(K\) for the counting \(L^2\) speed of the fine plaquette
+holonomies and \(M\) for that of the fine links. If the base field
+has plaquette chords at most \(\theta\ge0\), a connector of length \(j\)
+has chord at most \(2j\theta\). The counting \(L^2\) norm of its
+derivative across fine sites in a fixed direction is at most
+\(2jK+2j^2\theta M\), by translation and the triangle inequality.
+Restricting to the even sites, summing four directions in \(L^2\)
+and averaging the sixteen paths gives
+\begin{equation}
+ \|\dot q\|_2\le16K+64\theta M.
+ \label{eq:relative-path-jet-bound}
+\end{equation}
+The constants are independent of the torus and background. The
+pointwise strip estimate uses the individual local chords without a
+global cutoff. At a flat field the transport debit vanishes, including
+with noncentral winding holonomy.
+
+For an output ray \(v(r)B(U(t))\) in this moving frame, the mixed
+derivative \(\partial_t\partial_r[-\log K_s]\) at zero is
+\(-s\sum_\ell\langle\dot v_\ell,\dot q_\ell\rangle\). For an
+independent output ray \(V(r)\), the corresponding expression is
+\begin{equation}
+ -s\sum_\ell \left(
+    \big\langle\dot V_\ell B_\ell^{-1},\dot q_\ell\big\rangle
+    +\big\langle\dot V_\ell\,\overline{\dot B_\ell},q_\ell\big\rangle
+    \right).
+ \label{eq:fixed-pin-frame-contact}
+\end{equation}
+Pairings and derivatives are evaluated at zero. The \(r\)-derivative
+kills the log normalizer exactly. The second pairing carries the motion
+of the frame at fixed physical pins. Disjoint ordered base pairs give
+\(\|\dot B\|_2\le\sqrt2 M\), and \(\|q_\ell\|\le1\). For \(s\ge0\)
+the absolute derivative in \eqref{eq:fixed-pin-frame-contact} is
+at most \(s\|\dot V\|_2[16K+(64\theta+\sqrt2)M]\).
+Lean verifies these bounds and identities in
+\ymlean{WilsonRelativeMeanResponse}. The signed reserve still requires
+a comparison for the curvature and frame terms under the actual
+pinned law, including its local bad-field contributions. The comparison
+must account for the counting-speed terms under the conditional kinetic
+form and for cancellations from pin motion.
+
 \paragraph{A local curvature and winding bound for the primitive determinant.}
 Take one primitive older layer of the actual Wilson history, at
 width four and identity retention. Let $K(V)$ be its Hessian at
@@ -23064,6 +23135,14 @@ variables on the unselected factors of the actual $\mathrm{SU}(2)$
 soft-kernel chain. The move to $V^{g^{-1}}$ follows from the endpoint
 covariance of the ordered means. The independent support premise in
 \eqref{eq:pinned-gauge-response} makes the changed score deterministic.
+Borisenko, Voloshin and Faber~\cite[Section~2.1, eqs.~(20)--(24), (38)]{bvf-plaquette}
+use ordered conjugates of plaquette products in the cube constraints
+of the three-dimensional \(\mathrm{SU}(N)\) plaquette formulation.
+Their axial construction treats free or Dirichlet boundaries and
+sketches the additional Polyakov-line terms for periodic boundaries.
+The local strip calculation leading to \eqref{eq:relative-path-jet-bound}
+uses link variables on the four-dimensional torus and differentiates the
+actual connectors in the normalized row.
 For the normalized Wilson block,
 \eqref{eq:averaged-reverse-connector-variance} bounds an integral of
 conditional variances. The two-template example shows how a large
@@ -23395,6 +23474,10 @@ T.~Balaban, \emph{The variational problem and background fields in
 renormalization group method for lattice gauge theories},
 Communications in Mathematical Physics \textbf{102} (1985), 277--309.
 \url{https://doi.org/10.1007/BF01229381}.
+\bibitem{bvf-plaquette} O.~Borisenko, S.~Voloshin and M.~Faber,
+\emph{Plaquette representation for 3D lattice gauge models: I. Formulation
+and perturbation theory}, arXiv:\href{https://arxiv.org/abs/hep-lat/0508003}{hep-lat/0508003}, 2005.
+
 \bibitem{balaban-icm}
 T.~Ba{\l}aban, \emph{Ultraviolet stability problems in quantum field theories},
 Proceedings of the International Congress of Mathematicians, Berkeley,

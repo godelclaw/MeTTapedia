@@ -7119,6 +7119,20 @@ pure-gauge derivative even with every older plaquette and closed
 winding holonomy equal to one. This identifies a necessary
 boundary term in estimates of the unadjusted derivative.
 
+[WilsonRelativeMeanResponse.lean](WilsonRelativeMeanResponse.lean)
+uses the ordered base pair as a moving frame for each actual sixteen-path
+mean, with the full Haar-normalized density unchanged. The relative paths
+factor into ordered transported plaquettes. The local derivative bound
+keeps the individual chords that multiply the transport velocities.
+With a plaquette chord cap \(\theta\geq0\), the relative mean velocity has
+counting \(L^2\) norm at most \(16K+64\theta M\), where \(K\) and \(M\) are
+the plaquette and link speeds. The constants precede the torus,
+background and tangent field. The mixed negative-log derivative for
+fixed physical pins contains the additional base-pair contact.
+Injectivity of the base pairs bounds its absolute contribution by
+\(s\|\dot V\|_2\sqrt2 M\) at width \(s\geq0\). Paying the resulting
+curvature and pin terms in the actual pinned covariance remains required.
+
 [WilsonIncomingRelativeScore.lean](WilsonIncomingRelativeScore.lean)
 replaces the incoming score by the directional polynomial of the actual
 oriented path products. The first and third moments of the local
