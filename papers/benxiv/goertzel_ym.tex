@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5c940f5d3ad839d67771a3d8a2d580132e901f8e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5c940f5d3ad839d67771a3d8a2d580132e901f8e/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5c940f5d3ad839d67771a3d8a2d580132e901f8e/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/248315a6153672763c904b9e352e84964a20bd01/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/248315a6153672763c904b9e352e84964a20bd01/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/248315a6153672763c904b9e352e84964a20bd01/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -14989,6 +14989,110 @@ curvature charge and the outgoing charge at the reference maximum.
 Controlling this factor on regular interfaces, its ordered derivatives,
 and the activity resummation are separate estimates. Further generated
 winding terms belong to the comparison of actual and reference peaks.
+
+\paragraph{A periodic fixed-exterior obstruction.}
+The order-zero quotient with this uncut integer-path denominator can
+grow exponentially on a fixed flat exterior, even with the entire
+older Wilson integral and zero source. This follows from a classical
+strict trial. The integral implication is checked in
+\ymlean{WilsonKernelSourcedCore} as
+\path{first_wilson_regional_bad_ratio_of_strict_trial}. The following
+periodic trial and its calculation are analytic with exact rational
+arithmetic.
+
+Fix retained side $L\geq3$, current side $2L$, older side $4L$, and
+both widths $4\beta$. In direction zero take retained links $e^{ia}$
+in a fixed Cartan circle and take all other retained links equal to
+one. In every current block vary the second link $(2x+e_0,0)$ and set
+every other physical current link to one. These are independent
+rooted Haar coordinates with a fixed right translation on each varied
+link. The retained field and the physical plaquettes wholly carried
+by the exterior are flat.
+
+At $a=0$ the classical reference has a unique minimum where all the
+varied links are one. Its Wilson reserve controls the sum of their
+potentials using the $(0,1)$ plaquette at each varied link. The Hessian
+in the finite-dimensional link chart is positive there. The winding
+series is twice continuously differentiable and the kernel means have
+unit radius there. Compactness and local strict convexity give a
+unique full-fiber minimum for small $a$. Translation by one whole
+block and constant Cartan conjugation preserve the cost. By uniqueness,
+all varied links at the minimum are the same $e^{ir}$. We have
+$r\to0$ as $a\to0$. In direction zero the outgoing mean on this
+family is $(7+e^{ir})/8$, so the outgoing classical cost per block
+has $r$ derivative $-\tfrac12\sin a$ at $r=0$. The incoming reference
+has zero derivative there. The minimizing $r$ is therefore nonzero
+for sufficiently small nonzero $a$.
+
+On this family all winding transports conjugate commuting plaquettes.
+For a plane $(0,\nu)$, the plaquette phase is $r$ times the signed
+difference of two parity delta functions. The real and imaginary
+chords are respectively proportional to $1-\cos r$ and $\sin r$.
+Let $f\in\{0,1\}^4$, $p=\pi f$ and $k=\sum_\mu f_\mu$. At $k>0$
+the one-step neutral covariance has diagonal entries
+$v_\mu=1/4+1/[8k(1+f_\mu)]$. This is the alias sum of the bare fine
+variance plus the width-four noise. The curvature coefficient is
+$C_{0\nu}(f)=(v_0v_\nu\sum_\mu 4 f_\mu/v_\mu)^{-1}$, with $C_{0\nu}(0)=1$.
+The absolutely convergent winding expansion gives this coefficient on
+each character after adding the Wilson reserve to the squared factor.
+Parseval gives the full incoming reference energy per block as
+\[
+ \frac{A\sin^2 r+B(1-\cos r)^2}{2},\qquad
+ A=\frac{53038}{23205},\qquad B=\frac{1663}{525}.
+\]
+Here $A$ and $B$ sum $C_{0\nu}(f)(1\mp(-1)^{f_\nu})^2/16$,
+respectively, over all frequencies and three affected planes.
+
+The older trial exponentiates the actual tree-rooted quadratic lift
+of the current tangent. At every sign frequency its 49 variables
+satisfy $(64D_f^*D_f+Q_{16,f}^*Q_{16,f})z_f=16Q_{16,f}^*\widehat b_f$,
+where $D_f$ is the curl with the signed face shifts and $Q_{16,f}$
+sums the sixteen ordered pairs. The endpoint connectors consist of
+tree links. The inverse transform gives the period-four trial in the
+older field. Every row of the soft cost has quartic coefficient
+$-(4d\mu_3+6d^2\sigma^2+d^4)/6$, where $d$ is the mean path phase
+minus the target phase and $\sigma^2,\mu_3$ are the second and third
+central phase moments. The Wilson quartic is the sum of minus the
+fourth powers of the fine plaquette phases divided by $24$.
+The \href{https://github.com/godelclaw/MeTTapedia/blob/248315a6153672763c904b9e352e84964a20bd01/tools/yang-mills/periodic_regional_reference_trial.py}{rational calculation}
+checks an exact zero linear residual and the common quadratic
+coefficient $A/2$. It gives the reference minus
+actual trial quartic per block as
+\[
+ \frac{2371807965111115631}{71576752330104840000}>\frac{3}{100}.
+\]
+Both costs have analytic even expansions near $r=0$. Thus the
+trial at the full reference minimum has a strict positive cost gap
+$\delta$ at any sufficiently small fixed nonzero $a$. The outgoing
+cost cancels at the same physical field. The $(0,1)$ plaquettes
+give strict bad-mask witnesses at the varied link bases.
+
+For fixed $L,a$, the open neighborhood of that trial gives a positive
+Haar mass and the normalized kernel costs differ from the classical
+ones by a sublinear correction in $\beta$. The exact ratio of the
+physical bad integral to the uncut reference, with both aligned vacuum
+factors, is at least $e^{\beta\delta/2}$ at sufficiently large $\beta$
+and sufficiently small positive cutoff. This includes the shrinking
+thermal cutoff. The strict exponential rate also persists under an
+$o(\beta)$ decrease in the reference coupling at this fixed volume,
+since the reference energy is bounded on the fiber. The obstruction
+concerns the frozen-exterior quotient
+before charging interfaces and integrating the good collar. The
+relative mismatch between $V_a$ and the current exterior is nonzero.
+For this fixture the reference interface factor has a compensating
+classical rate. Let $Z_{\rm id}$ be the same reference partition at
+the aligned identity data. Multiplying the growing quotient by
+$Z_{\rm ref}/Z_{\rm id}$ gives the actual insertion normalized by
+$Z_{\rm id}$ with the same vacuum. Its classical history cost has
+a positive minimum $m$. A zero-cost history would give a flat
+current field, so the single-link witnesses would force every
+varied link to be one. The outgoing cost at $V_a$ is positive on
+that field. Compactness makes the minimum positive. Both the
+aligned reference and the old vacuum have zero classical minimum.
+The same Haar comparison bounds the interface-weighted quotient by
+$e^{-\beta m/2}$ for sufficiently large $\beta$ at fixed geometry.
+The actual collar average, uniform interface prices and their ordered
+derivatives remain required for the signed reserve.
 
 \paragraph{Coupled Haar source flow and its remaining nonlinear cost.}
 An alternative source comparison changes the current and older fields

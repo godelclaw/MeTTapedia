@@ -4468,6 +4468,22 @@ The older-curvature-weighted integral of the actual sourced peaks over the
 reference peak remains explicit. Its uniform price on regular interfaces,
 the differentiated activity estimates and the signed reserve are open.
 
+`first_wilson_regional_bad_ratio_of_strict_trial` gives the converse
+test for a fixed exterior. A strictly cheaper actual history with a
+positive physical witness in each selected cell makes the exact
+vacuum-normalized bad ratio grow at least as `exp(beta*delta/2)` at
+large coupling and sufficiently small cutoff. The older Haar integral
+is full. A period-two current core with one varied second link per
+block satisfies the trial inequality analytically. Its period-four
+older trial and the full integer-path reference have equal quadratic
+coefficients, while the reference quartic exceeds the trial by more
+than `3/100` per block. The arithmetic is reproducible with the
+[exact rational calculation](../../../../../tools/yang-mills/periodic_regional_reference_trial.py).
+This refutes
+uniform smallness of the standalone fixed-exterior quotient. The
+relative kernel mismatch, reference/interface factors and integrated
+good collar must be priced in the full activity.
+
 [WilsonGeneratedSourceEntry.lean](WilsonGeneratedSourceEntry.lean) pays
 source entry under the FULL first generated marginal of the actual Wilson
 law. With bare beta>0, first width s>=4*beta and
