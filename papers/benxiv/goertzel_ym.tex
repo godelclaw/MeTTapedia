@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/36339b804e8e2f0800e1e71a7bf74a0a97add15c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/36339b804e8e2f0800e1e71a7bf74a0a97add15c/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/36339b804e8e2f0800e1e71a7bf74a0a97add15c/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a69a6c2843fc24cf61af1d56f0d1ad8ff324fd9d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a69a6c2843fc24cf61af1d56f0d1ad8ff324fd9d/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a69a6c2843fc24cf61af1d56f0d1ad8ff324fd9d/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -89,9 +89,10 @@ gradient uniformly in depth. An analytic full-Haar comparison
 bounds the centered source ratio at fixed depth with a bound on each
 pin. Its low-temperature limit identifies the older determinant term
 that depends on how the source is centered.
-The signed determinant response cancels on gauge directions. A
-finite calculation certifies a negative curvature response for one
-step on the side-three retained torus.
+The signed determinant response cancels at each root on gauge
+directions. At identity retention, first pin jets in the two active
+layers are spatially local uniformly in depth, and the primitive
+older determinant has a local curvature and winding bound.
 
 The repeatable weak-coupling step requires fresh sources from each
 generated form, depth-uniform signed reserves on the regular retained
@@ -17111,10 +17112,255 @@ The small-pin neighbourhood used to define the jets can depend
 on geometry. On the immediate older field $X$, the curl of
 $d_X$ has norm at most $3\|d\|_B$ by the classical soft
 history estimate at width four. This bounds the change of
-curvature in the source-induced pin pair. A signed curvature
-and winding bound for the older determinant, together with a
-finite-temperature comparison, would still be needed to use
-this displacement estimate in the centered source ratio.
+curvature in the source-induced pin pair. The centered source
+ratio also depends on the signed determinant response and
+its finite-temperature error.
+
+\paragraph{Spatial localization of the first pin jets.}
+At identity retention the two active layers also admit a
+volume- and depth-uniform \emph{local} displacement estimate. Use
+scalar coordinates in three orthonormal Lie directions and the
+coarsest ancestor-site distance. Let $H_1,H_2$ be the flat
+classical conditional precisions for the current and next older
+layer, respectively, each with its finer layers minimized.
+With $G$ the block coupling from the first layer into the second,
+stationary Gaussian elimination gives the exact active matrix
+\[
+ B=\begin{pmatrix}
+ H_1+G^*H_2^{-1}G & -G^*\\
+ -G & H_2
+ \end{pmatrix}.
+\]
+Here $G$ is four times the adjoint of the rooted path derivative
+with the current-field embedding. This uses the true stationary
+Schur forms of the identity Hessian history.
+
+Choose $\eta$ to be the minimum of the checked \path{precisionRowRate}
+and \path{conditionalInverseRate}/2, and let $C_H,C_I$ be the
+weighted row constants for $H_i,H_i^{-1}$ at this rate from
+\ymlean{SU2WilsonAveragedConditionalLocality}. These are
+\path{conditionalRowConstant} and $98/\gamma$ times the
+dimension-four exponential volume bound at
+\path{conditionalInverseRate}/2, with
+$\gamma=\texttt{uniformConditionalRate}(4)$.
+The lower-cell
+projection to the common ancestor metric is nonexpansive for
+integer circle distances, so the row bounds survive that projection.
+Each rooted path derivative averages sixteen two-link rows. Its
+absolute row sum is at most two, and any fine link occurs at most
+twice among the rows before averaging. Thus $G,G^*$ both have
+weighted row bound $C_G=8e^{2\eta}$. Weighted matrix multiplication
+gives $C_B=C_H+C_G+C_G^2C_I$ for $B$. The two-layer kinetic estimate
+\path{prefix_kinetic_gap} of \ymlean{WilsonCurrentScoreForcing}
+gives $B\succeq\lambda_B I$, $\lambda_B=1/\texttt{twoLayerBudget}$,
+since it holds for every extension into the older layers.
+
+The source matrix $A$ has at most $3N=6336$ scalar coordinates
+within ancestor distance $32$ of the source, and its support has
+diameter at most $32$. A unit word jet has size at most $22$ on a
+unit coordinate direction. Cauchy--Schwarz for the word variance
+therefore bounds each entry of $A$ by $8\cdot22^2=3872$.
+Use $C_A=3872\,(3N)e^{32\eta}$. For $0\leq aD\leq1/2$
+every free principal submatrix of $B-aA$ has gap at least
+$\lambda_B/2$ and weighted row bound $C_*=C_B+C_A/(2D)$.
+Set $M=C_*+\lambda_B+1$ and take
+\[
+ \rho_B=\texttt{inverseDecayRate}(\lambda_B/2,M,\eta,C_*),
+ \qquad \sigma=\rho_B/2.
+\]
+The finite-matrix inverse-locality theorem in
+\ymprob{LocalizedResolvent} then bounds the $\sigma$-weighted
+row and column sums of that inverse by
+\[
+ L_B=\frac4{\lambda_B}\,2500
+          \sum_{r\geq0}(2r+1)^4e^{-\sigma r}.
+\]
+There are $3(49+16\cdot49)=2499$ scalar coordinates per ancestor
+site. Principal restriction preserves both the lower form
+and the absolute row budget, regardless of the number of pins.
+
+Let $p$ be the tangent on any selected set of current roots. The
+free equation for $u_0$ has right hand side $-B_{\rm free,pin}p$.
+For $d=u_t-u_0$ the right hand side is $a(Au_0)_{\rm free}$.
+Consequently, writing $x$ for the source ancestor site,
+\[
+ \|u_0\|_\infty\leq C_U\|p\|_\infty,\qquad
+ \sum_i e^{\sigma d(i,x)}|d_i|\leq a C_D\|p\|_\infty,
+\quad
+ C_U=1+L_B C_B,\quad C_D=L_B(3N)C_A e^{32\sigma} C_U .
+\]
+All constants precede volume, older depth, the selected set,
+source site and pin tangent. This is a statement about the first
+classical jets at identity, with no assumption on how many pins
+are nonzero. The regular neighbourhood for the nonlinear minima
+is still the one at a fixed geometry.
+
+\paragraph{A local curvature and winding bound for the primitive determinant.}
+Take one primitive older layer of the actual Wilson history, at
+width four and identity retention. Let $K(V)$ be its Hessian at
+the minimizing fine field in translated tangent frames, and let
+$\Pi_i$ project onto the three colors of a fine free link $i$.
+Define $l_i(V)=\operatorname{tr}(\Pi_i\log K(V))$.
+The lifted gauge acts by a block diagonal adjoint rotation,
+so $l_i$ is gauge invariant at each link. The matrix identity
+\path{markedTrace_negativeInverseSecond_moving_similarity}
+in \ymanalysis{MatrixLogDetJets} verifies the cancellation
+before summing over $i$, including scalar-shifted inverses.
+
+Write $R_s=(K(1)+sI)^{-1}$ for $s\geq0$. Use the scalar
+resolvent representation of the logarithm on the positive
+eigenvalues and differentiate under its integral. At the fixed
+geometry the positive gap persists in a neighbourhood and
+the differentiated integrands are bounded by integrable
+inverse powers of $\lambda+s$. For coarse tangent coordinates
+$e,f$ the resulting integrand is
+\[
+ \operatorname{tr}\Pi_i\bigl(R_s E_{ef} R_s
+  -R_s J_e R_s J_f R_s - R_s J_f R_s J_e R_s\bigr).
+\]
+To compute it, extend coarse variations into the fine field by
+the first stationary lift and take the corresponding mixed jets
+$J,E$ of the intrinsic Hessian. There is no contribution from
+the second derivative of the minimizing field. In fact
+$-\operatorname{tr}(\Pi_i R_s)$, viewed as a function of both
+unconstrained fields before minimization, has zero first
+derivative at the pair of identity fields by global color
+conjugation.
+
+The following explicit bounds give one uniform choice of constants.
+Use $\lambda=1/(589896\pi^2)$, allowed by the rooted tangent bound,
+and use $M_0=32$ for the upper form bound. The latter follows by
+squaring the four-link plaquette rows, with incidence six, and
+using Jensen on each two-link path average, with incidence two.
+Each factor in this rooted chart has diameter at most $R=2$
+in the retained-site metric. Each fine link occurs in at most
+eight factors. A factor has derivatives through order four at
+identity bounded by $2^{24}$ on scalar coordinate directions.
+Indeed each word in the required moving frames has at most eight
+unit exponentials. Its derivatives of order $k$ are bounded by
+$8^k$. The squared mean norm has derivatives bounded by $16^k$,
+and composing with the square root at norm squared one costs
+at most the fourth Bell number $15$. Multiplying by the kernel
+width four and adding the pairing term stays within $2^{24}$.
+These bounds apply to the mixed derivatives defining $K,J,E$.
+Set $F=2^{27}$, $b_R=192(2R+1)^4$ and
+\[
+ \rho=-R^{-1}\log(1-\lambda/M_0),\quad h=\rho/4,\qquad
+ V_\zeta=192\sum_{r\geq0}(2r+1)^4e^{-\zeta r}.
+\]
+The Neumann series of $R_s$ gives entry bound
+$e^{-\rho d(i,j)}/(\lambda+s)$ since a power of order $k$
+has range at most $kR$. The stationary lift has entries at most
+$T_0e^{-\rho d(i,e)}$, where $T_0=1+F b_R e^{\rho R}/\lambda$.
+This follows from the inverse times the mixed Hessian of the
+primitive cost, whose nonzero entries have distance at most $R$.
+Thus $J_{ij,e}$ and $E_{ij,ef}$ vanish for $d(i,j)>R$, and otherwise
+are bounded respectively by
+\[
+ J_0e^{-\rho d(i,e)},\quad
+ E_0 e^{-\rho(d(i,e)+d(i,f))},
+ \qquad J_0=F b_R T_0e^{\rho R},\quad
+ E_0=F b_R^2 T_0^2 e^{2\rho R}.
+\]
+In the contact, use $d(u,e)+d(u,f)\leq
+2d(u,i)+d(i,e)+d(i,f)$ for a marked coordinate $u$ and summation
+coordinate $i$. In the square term with chain $u,i,j,k,l,u$,
+use $d(i,j)\leq R$ and
+$d(u,f)\leq d(u,i)+R+d(j,k)+d(k,f)$.
+Factoring out $e^{-h(d(u,e)+d(u,f))}$ leaves at least
+$\rho/2$ decay on each unrestricted summation leg $u,i$
+and $j,k$. Summing the short legs over at most $b_R$ coordinates
+and integrating over $s$ yields
+\[
+ |D^2l_u[v,w]|\leq C_0\,B_u(v)B_u(w),\quad
+ C_0=\frac{3 E_0 b_R V_{\rho/2}}{\lambda}+
+ \frac{6 J_0^2 e^{hR} b_R^2 V_{\rho/2}^2}{2\lambda^2},
+ \qquad
+ B_u(v)=\sum_e e^{-h d(u,e)}|v_e|
+\]
+with the sum over scalar coarse link coordinates. The factors
+three and six count the marked colors and the two ordered square terms.
+
+For the physical version, choose the periodic gauge potential
+given by integrating a tangent from the base of $u$ along
+coordinate-ordered shortest representative paths. The Ward
+identity permits this change separately in each input of $D^2l_u$.
+For an edge at base distance $r$, slide its last step through
+the at most $3r$ transverse steps of its ordered path. Each
+swap contributes a curl on a plaquette within distance $r+1$.
+A seam crossing adds the full winding line in that direction.
+Sliding this line back to the marked base costs at most $3Lr$
+plaquettes, where $L\leq2r+2$ on a seam. Thus the changed edge
+has norm at most $3r(2r+3)$ times the maximum curl in the
+ball of radius $r+1$, plus its winding line on a seam.
+For each direction write $W_\mu^u(v)$ for that straight winding
+sum at the marked base. Summing over the edges gives the
+physical bound
+\[
+ \begin{split}
+ |D^2 l_u[v,w]|&\leq 3 C_0 T_h^2 P_u(v)P_u(w),\\
+ P_u(v)&=\sum_p e^{-h d(u,p)/2}\|\operatorname{curl}v(p)\|
+       +e^{-hL/4}\sum_\mu\|W_\mu^u(v)\|,\\
+ T_h &= 4e^{h/2}\sum_{r\geq0}(2r+1)^4
+                 (1+3r(2r+3))e^{-h r/2}.
+ \end{split}
+\]
+To see the weights, put half the edge exponent on the nearby
+plaquette using $d(u,p)\leq r+1$, or on the winding line using
+$r\geq L/2-1$ on a seam. Sum the other half over the at most
+$4(2r+1)^4$ links of each distance. The factor three converts two
+scalar-color sums to Euclidean norms. This analytic result keeps
+winding terms and gives constants before volume and both tangent
+directions. It concerns the primitive determinant at identity.
+
+For a history with one older layer, summing the preceding scalar
+bound also gives
+$|D^2\log\det K[v,w]|\leq 588 C_0 U_h^2\|v\|_\infty\|w\|_1$,
+where $U_h=\sum_{r\geq0}(2r+1)^4e^{-hr}$, by counting twelve
+coarse scalar link coordinates and forty-nine free links per site.
+The active pin estimate therefore bounds the magnitude of the
+centered entropy difference's quadratic pin coefficient by
+\[
+ 147 C_0 U_h^2\,a C_D\,(2 C_U+a C_D)\,\|p\|_\infty^2.
+\]
+It uses the older retained components of $u_t+u_0$ and
+$d=u_t-u_0$ in the polarized determinant term. This bound is
+uniform in volume and the number of selected pins. The
+differentiated Schur matrices of already generated older
+layers, as well as a finite-temperature error through a
+growing depth range, require further estimates.
+
+\paragraph{The signed determinant along an actual pinned source.}
+For the active layers of sides $6$ and $12$ with identity retention
+at side $3$, use the pin $\exp(\varepsilon I)$ on $((1,1,0,0),0)$
+and differentiate at $\varepsilon=0$. The
+remaining older layer is side $24$. At zero source parameter
+$a=8t$, put $b=B^{-1}e_p$ where $e_p$ is the scalar coordinate
+of this pin. Then $u_0=b/b_p$, and the derivative in $a$ is
+$d=B^{-1}A u_0-(B^{-1}A u_0)_p u_0$.
+The solver builds $A$ from all $16384$ two-star word derivatives
+and checks the result against the quaternion source evaluated
+directly. The stationary equation residuals are below
+$1.2\cdot10^{-14}$. For the source at the pin base, the older
+retained curl energies of $u_0$ and $d$ are $0.3701223$ and
+$0.0101877$.
+
+Write $X_0,X_1$ for the older retained components of $u_0,d$.
+Using periodic transverse representatives keeps their constant
+holonomies and leaves $D^2\log\det K[X_0,X_1]$ invariant.
+The contact is summed over the full older layer. The square
+trace uses paired Rademacher probes of covariance $K(1)^{-1}$
+via the Fourier Cholesky factor. For source positions
+$(1,1,0,0)$, $(1,0,0,0)$ and $(0,0,0,0)$, the estimates for
+$D^2\log\det K[X_0,X_1]$ are respectively
+$0.05849$, $0.03590$ and $0.01362$, with probe standard errors
+$0.00256$, $0.00125$ and $0.00057$.
+The coefficient in the centered log ratio's derivative in
+$a$ is minus half of this mixed Hessian. The statistical
+measurements concern these finite pinned tests in the classical
+limit. The
+\href{https://github.com/godelclaw/MeTTapedia/blob/a69a6c2843fc24cf61af1d56f0d1ad8ff324fd9d/tools/yang-mills/averaged_wilson_pin_response.py}{reproduction code}
+keeps the complete signed trace, the pin, and the source explicit.
 
 \paragraph{A normalized-kernel test of the older determinant.}
 The necessity of retaining that difference can be checked on a
@@ -20320,6 +20566,13 @@ $\overline{\mathrm{MS}}$ couplings for pure $\mathrm{SU}(N)$ gauge
 theory. Their calculation uses gauge and ghost diagrams. The
 finite soft-kernel Hessian here is at the actual rooted conditional
 minimum. Its signed coefficient is computed directly.
+Kadoh, Kikukawa and Nakayama \cite[Sections~4--5]{kadoh-periodic-cohomology}
+give a co-closed-form decomposition with explicit boundary terms on
+an even periodic lattice, and construct potentials for admissible
+$\mathrm{U}(1)$ fields in fixed flux sectors. The determinant bound
+here uses the additive tangent of the $\mathrm{SU}(2)$ law at
+identity. Direct plaquette moves and the winding line give its
+coordinate gauge estimate on both odd and even sides.
 Oates, Girolami and Chopin \cite[Proposition~2]{oates-control}
 use a $C^1$ Lebesgue density and a $C^1$ vector field with vanishing
 weighted boundary flux to construct a mean-zero Stein control variate.
@@ -20618,6 +20871,11 @@ bare lattice coupling and the $\overline{\mathrm{MS}}$ coupling in
 $\mathrm{SU}(N)$ gauge theories to two loops},
 Nuclear Physics B \textbf{452} (1995), 234--260.
 \url{https://arxiv.org/abs/hep-lat/9505011}.
+\bibitem{kadoh-periodic-cohomology}
+D.~Kadoh, Y.~Kikukawa and Y.~Nakayama, \emph{Solving the local cohomology
+problem in U(1) chiral gauge theories within a finite lattice},
+Journal of High Energy Physics \textbf{12} (2004), 006.
+\url{https://arxiv.org/abs/hep-lat/0309022v2}.
 \bibitem{creutz-jacobs-rebbi}
 M.~Creutz, L.~Jacobs, and C.~Rebbi,
 \emph{Monte Carlo computations in lattice gauge theories},

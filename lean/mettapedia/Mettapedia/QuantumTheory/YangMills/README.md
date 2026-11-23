@@ -7164,9 +7164,22 @@ pair making both traces strictly positive at zero retained curvature.
 The curvature calculation on the actual moving classical minimum
 certifies the sign of the side-three one-step value and computes the
 two-step finer determinant and Schur contributions on sides three and
-four. Estimates for the sourced pin pair and its finite-temperature
-errors remain open.
+four. Control through a growing older history and its finite-temperature
+errors remains open.
 [Reproduction code](../../../../../tools/yang-mills/averaged_wilson_logdet_response.py)
+
+The same module verifies the signed inverse variation with a trace
+mark commuting with both frame generators. In the Wilson history
+this gives the gauge cancellation at each root's color block.
+The paper proves volume- and depth-uniform spatial localization of
+the first classical two-layer pin jets at identity retention, then
+bounds the primitive older determinant by local curvature and
+explicit winding. The centered quadratic pin coefficient for one
+older layer is bounded independently of volume and the number of
+pins. The actual one-pin response to the two-star source is measured
+separately with Rademacher probes. Generated older-shell derivative
+estimates and finite-temperature errors remain open.
+[Pin diagnostic](../../../../../tools/yang-mills/averaged_wilson_pin_response.py)
 
 [WilsonHaarTraceMoments.lean](WilsonHaarTraceMoments.lean) removes colour
 independence from the full-Haar correction-moment identity. With
