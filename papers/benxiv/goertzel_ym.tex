@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8d84c6a4ef399f6069ac69adb6a05aeda4021bd9/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8d84c6a4ef399f6069ac69adb6a05aeda4021bd9/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8d84c6a4ef399f6069ac69adb6a05aeda4021bd9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1199f42abd6b3b8fa12cfcaa58fc9abcdc7cf1f6/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1199f42abd6b3b8fa12cfcaa58fc9abcdc7cf1f6/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1199f42abd6b3b8fa12cfcaa58fc9abcdc7cf1f6/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -79,7 +79,9 @@ generated law has full-Haar source and bad-pattern entry. Minimum-adjusted
 regional and primitive estimates retain their normalizers. Under the full
 posterior at a flat retained field, summing over the collar bounds complete
 winding sources and marked bad patterns with thermal-size root pins, a
-fixed source rate and depth-dependent entropy. At identity and aligned
+fixed source rate and depth-dependent entropy. A finite buffer suffices
+for the root-potential bound with arbitrary prescribed fields beyond it.
+At identity and aligned
 pins the mean Hessian contact error and the correction second moment
 are bounded uniformly in coupling and volume at fixed depth. A stationary
 Haar correction pays the mixed contact on the exact first-two-layer
@@ -15193,10 +15195,37 @@ constants. The winding source rate still precedes depth. The cost of
 pins is charged only in the shells used by the source estimate.
 See \mbox{\ymlean{WilsonHistoryCollarConcentration}}.
 
-At $V=1$ and aligned selected roots $P$, the pinned group law is the
-pushforward of the exact complementary log law $\nu$ by coordinatewise
-exponentiation with zero logs in $P$. The equality retains the complete
-joint weight and the same partition function, including older histories.
+\paragraph{Local tails with arbitrary distant pins.}
+Put $\eta_s=\log(1+\varepsilon)/4$ and let $V_j(a)$ be the
+rooted exponential volume bound at rate $a$. The quiet-shell search
+can stop before $R$ shells if the potential on its original support
+$S$ exceeds $2V_j(\eta_s/2)|S|e^{-2\eta_s R}$. Indeed, without a
+quiet shell, potential would grow as $(1+\varepsilon)^R$, while the
+potential of each root is at most two and the number of available roots is
+at most $V_j(\eta_s/2)|S|e^{2\eta_s R}$. Thus only pins within distance
+$4R$ of $S$ need satisfy $\beta\psi(b_i)\leq u$. Write $\nu_b$ for the
+same exact pinned posterior and $M_S=\sum_{i\in S}\psi(w_i)$.
+With $\sigma_s=c_j/4$ and
+$\delta_R=2V_j(\eta_s/2)e^{-2\eta_s R}$, Lean gives
+\begin{equation}\label{eq:full-haar-buffer-tail}
+ \nu_b(M_S\geq t)\leq
+ \exp\!\left[(2B_{j,u}+1+\beta\sigma_s\delta_R)|S|
+                   -\beta\sigma_s t\right].
+\end{equation}
+To pay a potential density $\theta>0$, choose
+$R=\lceil\log(1+4V_j(\eta_s/2)/\theta)/(2\eta_s)\rceil$.
+Then the exponent for $t=\theta|S|$ is at most
+$(2B_{j,u}+1-\beta\sigma_s\theta/2)|S|$.
+This radius precedes inverse coupling and volume at fixed $\alpha,j,\theta$.
+The same-entropy exponential moment is recovered when $R$ is chosen
+using the per-root threshold $8B_{j,u}/(\beta c_j)$.
+
+At $V=1$, \path{integral_fiber_group} identifies the pinned group law
+with the pushforward of the exact complementary log law by coordinatewise
+exponentiation with arbitrary prescribed logarithms in $P$.
+The equality retains the complete joint weight and the same partition
+function, including older histories. Return to zero prescribed logs and
+write $\nu$ for this aligned log law.
 For the full log configuration $X$ let $M_D(X)=\sum_{i\in D}\|X_i\|^2$,
 $\sigma=c_j/32$ and $h=2B_j+1$. Principal logs satisfy
 $\|X_i\|^2\leq8\psi(\exp X_i)$, giving
@@ -15431,9 +15460,57 @@ $r=(\log\beta)/(2\eta_j)$ using the volume weight at rate $\eta_j/2$ and applyin
 $O_{\alpha,j}(\beta^{3/4})$ for that part. The Ward term of the far
 pairing is summable by the Lean estimate. The remaining far term is
 the covariance of the actual local scores under the full pinned law.
-A fixed-depth estimate for this term, followed by the required
+A bound uniform in volume at fixed depth, followed by the required
 regular-background and depth comparisons, remains to be proved.
 See \ymlean{WilsonCurrentMarginalResponse}.
+
+\paragraph{Exterior comparison over a finite radius.}
+The buffered tail gives a quantitative analytic comparison using
+the exact exterior-conditioned law at $V=1$ and zero selected logs.
+Fix $\alpha\in[4,8]$, depth $j$ and regular chart radius $\rho$ from
+\path{fixedSmallFieldRadius}. Consider the free roots within distance
+$s$ of a selected unit spike $p$ and their interaction strip of width
+four. Place the conditioned exterior beyond that strip by a further
+buffer of width $4R$, with $\theta=\rho^2/8$ in
+\eqref{eq:full-haar-buffer-tail}. Conditional on the exterior,
+the probability of a root outside the $\rho$ chart anywhere in the
+region or its strip is at most $N_j(s+4)e^{h-k_j\beta}$, where
+$N_j(t)$ bounds the number of roots in a radius-$t$ ball,
+$h=2B_{j,0}+1$ and $k_j=\sigma_s\rho^2/16$.
+Here $\beta$ exceeds the normalizer and chart Hessian thresholds.
+
+On the regular region, keep the exact log-Haar potential and the
+normalized conditional density with the strip held fixed. The
+Hessian lies above $\lambda_j\beta I$ for $\lambda_j$ equal to
+half of \path{fixedClassicalHessianRate} at $\alpha,j$.
+Its range is four and its block row and column sums are at most
+$M_j\beta$ with $M_j=4422F_4+64e^2$ and $F_4$ equal to
+\path{factorFourthBudget}.
+For weights $e^{-a_j d(p,i)}$ with
+$a_j=\frac14\log(1+\lambda_j/(2M_j))$, conjugation changes the
+Hessian by at most $\lambda_j\beta/2$ in operator norm.
+Run normally reflected Langevin dynamics for the given strip and
+for the zero strip using the same noise. Reflection has a
+nonpositive contribution to the weighted squared difference
+on the product of balls. The strip drift then gives a bound
+$C_j\beta e^{-a_j(s-4)/2}$ on the difference of the two
+normalized score means. The zero-strip mean vanishes by colour
+symmetry. This uses the reflected construction of
+Bubeck, Eldan and Lehec \cite[Section~3]{bubeck-eldan-lehec}.
+
+The full exterior-conditioned score mean is therefore bounded by
+$C_j\beta e^{-a_j(s-4)/2}+C'_j\beta^2N_j(s+4)e^{h-k_j\beta}$.
+The $C'_j\beta^2$ factor is the global single-spike score bound.
+After summing the far row the second term costs at most a constant
+times $\beta^{5/2}L^8e^{h-k_j\beta}$, where $L$ is the retained
+torus side. On $L\leq e^{k_j\beta/16}$ this cost is $o(\beta)$.
+With a sufficiently large logarithmic cutoff in $\beta$,
+the near pairing and the decaying far terms are $o(\beta)$
+as well. This analytic comparison yields the signed reserve at
+identity and fixed depth on that volume window.
+A volume-uniform bound by row summation requires a regional error
+summable in distance. Joint conditional marginals away from one
+changed boundary pin provide a test of that dependence.
 
 \paragraph{Coupled Haar source flow and its remaining nonlinear cost.}
 An alternative source comparison changes the current and older fields
@@ -16733,6 +16810,10 @@ gives exact cancellation on every older fiber.
 \eqref{eq:active-signed-reserve}. \path{stationary_shift_coordinate_decay}
 localizes the actual finite-coupling shift, and
 \path{mean_stationary_mixed_contact_tail} sums the Ward part of the far row.
+\ymlean{WilsonHistoryCollarConcentration} proves the local buffered source,
+\path{pinned_flat_potential_tail_boundary} and
+\path{pinned_flat_potential_per_root_tail} in the exact group law.
+\path{integral_fiber_group} gives the conditional log-Haar identification.
 
 \ymlean{WilsonHaarTraceMoments} proves
 \path{colour_second_moment_full} and \path{joint_second_moment_full}
@@ -18526,6 +18607,21 @@ regularity conditions cited there. The Wilson marginal uses smooth
 joint chart costs and a compact product Haar support to justify that
 differentiation. The vanishing older-coordinate contacts additionally
 use the Haar integration-by-parts identity.
+Bubeck, Eldan and Lehec \cite[Section~3]{bubeck-eldan-lehec}
+construct the reflected Langevin law on a compact convex body
+with a smooth convex potential and Lipschitz gradient. Its invariant
+density is the normalized restricted exponential. The analytic
+regional comparison applies this construction to the exact logarithmic
+Haar potential on products of balls with regular fixed pins. The
+Hessian commutator and the estimate of the full-Haar error use the
+local Wilson factors and the buffered tail.
+Fern\'andez and Slawny \cite[Theorem~4.1 and Lemma~4.2]{fernandez-slawny}
+use finite-range finite-spin interactions and compare two whole-block
+conditional laws whose exteriors differ at a single site.
+Their sufficient condition controls the joint marginal away from
+a small neighborhood of that site. A compact-group analogue for
+the actual Wilson conditional laws requires a summable estimate
+of that joint dependence.
 Benzi,
 Boito and Razouk \cite{benzi} study spectral-projector decay for Hermitian
 families with bounded spectra, controlled sparsity and a stable gap; our
@@ -18938,6 +19034,18 @@ T.~A.~Louis, \emph{Finding the observed information matrix when using
 the EM algorithm}, Journal of the Royal Statistical Society Series B
 \textbf{44}(2), 226--233 (1982).
 \href{https://doi.org/10.1111/j.2517-6161.1982.tb01203.x}{Primary text}.
+
+\bibitem{bubeck-eldan-lehec}
+S.~Bubeck, R.~Eldan and J.~Lehec,
+\emph{Sampling from a log-concave distribution with projected
+Langevin Monte Carlo} (2016).
+\href{https://arxiv.org/abs/1507.02564}{arXiv:1507.02564}.
+
+\bibitem{fernandez-slawny}
+R.~Fern\'andez and J.~Slawny,
+\emph{Inequalities and many phase transitions in ferromagnetic systems},
+Communications in Mathematical Physics \textbf{121}, 91--120 (1989).
+\href{https://webspace.science.uu.nl/~ferna107/papers/fersla89.pdf}{Primary text}.
 
 \bibitem{demko-moss-smith}
 S.~Demko, W.~F.~Moss and P.~W.~Smith,

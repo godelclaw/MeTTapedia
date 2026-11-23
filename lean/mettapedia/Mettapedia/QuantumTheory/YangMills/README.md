@@ -4510,8 +4510,18 @@ pinned set P with `beta*potential(b_i)<=u`, the pinned source and
 bad-pattern theorems add at most `upperCoefficient(alpha)*u` to the
 shell entropy per coordinate. Aligned pins preserve the constants. The
 rate of `pinned_flat_winding_source` remains independent of depth.
-`integral_zero_fiber_group` identifies the exact complementary log law
-at identity and zero selected logs. Its root mass has source rate
+`pinned_flat_potential_tail_boundary` charges these pins only inside a
+buffer of width `4*R`. With `c=fixedNoiseRate(alpha,j)`,
+`eta=shellSpatialRate(alpha,j)` and `delta=2*shellVolumeHalfRate(alpha,j)*exp(-2*eta*R)`,
+the exact conditional law bounds the tail at total potential `t` by
+`exp((2*B+1+beta*c*delta/4)*card(S)-beta*c*t/4)` where
+`B=pinnedShellBudget(alpha,j,u)`. The fixed potential-density threshold
+`theta` uses `shellBufferRadius(alpha,j,theta/2)` independently of beta.
+The retained field is flat, the constants depend on history depth,
+and pinned values beyond the buffer are arbitrary.
+`integral_fiber_group` identifies the exact complementary log law at
+identity for arbitrary prescribed logs and `integral_zero_fiber_group`
+recovers the aligned case. Its root mass has source rate
 `logSourceRate(alpha,j)=fixedNoiseRate(alpha,j)/32`, so
 `mean_badProfile_zero_fiber_thermal` pays the bad input profile in that
 same law. The completed reference quotient, nonflat retained fields and
@@ -7036,7 +7046,11 @@ its actual finite-coupling shift. `mean_stationary_mixed_contact_exp` and
 between spikes, including the average cost of bad factors. Their
 constants precede volume at each fixed depth. The remaining far
 pairing is the covariance of the original local scores. The
-depth-uniform and nonflat estimates are open.
+depth-uniform and nonflat estimates are open. The paper gives an
+analytic finite-radius comparison for the exact exterior-conditioned
+score with a full-Haar error controlled on an explicit exponential
+volume window at fixed depth. An all-volume row requires a remainder
+summable in distance.
 
 [WilsonHaarTraceMoments.lean](WilsonHaarTraceMoments.lean) removes colour
 independence from the full-Haar correction-moment identity. With
