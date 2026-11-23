@@ -7288,10 +7288,16 @@ probabilities under the older marginal and controls the mixed
 current and older response. It leaves a mean current curvature
 of at least \(s/32\) relative to Haar once the specified
 defect threshold holds. The verified source constants retain
-their history-depth dependence. The older Haar translation
-puts the Gaussian score variance into the leading Schur term.
-The nonlinear residual score covariance under the older law
-remains to be estimated.
+their history-depth dependence. The stationary current extension
+cancels the free-current linear score. The paper uses the
+actual full-Haar current law to compare its pin and older
+Hessian to the stationary quadratic, with explicit source and
+contact costs. The comparison is averaged over the original
+older posterior and covers arbitrary pinned sets at thermal
+retention. It also gives a local \(L^2\) linearization of the
+current likelihood score entering the older Haar translation.
+The generated older action derivative and the spatial
+covariance of the nonlinear older score remain to be estimated.
 
 [WilsonHaarTraceMoments.lean](WilsonHaarTraceMoments.lean) removes colour
 independence from the full-Haar correction-moment identity. With

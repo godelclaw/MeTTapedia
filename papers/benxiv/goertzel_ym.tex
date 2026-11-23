@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c12cbd476ee5f890f2c4ba0053fb02fa9df74741/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/76e3f3a43645d990e95d863af9a7ee62f17e1a13/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ea4bc7c4cdab4016c1d3db2f1284d876692b26dd/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
@@ -99,10 +99,10 @@ At identity retention the signed Haar Hessian has a
 volume-uniform first thermal correction at fixed depth.
 Stationary classical forces contract on an aligned path domain.
 A gauge-invariant example exposes the limitation of the averaged
-connector variance bound at fixed retention. A local defect
-estimate under the exact older posterior pays the mean current
-Hessian and controls its mixed older response. The remaining
-older score variance enters the leading Schur comparison.
+connector variance bound at fixed retention. Local defect estimates
+match the mean current response to its stationary quadratic
+under the exact older posterior. The remaining older score
+variance enters the leading Schur comparison.
 
 The repeatable weak-coupling step requires fresh sources from each
 generated form, depth-uniform signed reserves on the regular retained
@@ -18274,6 +18274,242 @@ the matched Schur form and the covariance of $f$ with $f+w_X$
 under the same $\pi$. The latter includes $D_X B$ of the
 actual generated older action.
 
+\paragraph{Matching the current response to its stationary quadratic.}
+Use the same older posterior $\pi$ and the conditional current law
+$\mu_Z$. Let $C=\mathrm{referenceLift}(V)$ and
+$C^-=\mathrm{referenceLift}(C)$, so all ordered paths at each
+reference agree with their output link. Denote by $Q_{\rm in},Q_{\rm out}$
+the two actual linearized means in left quaternion frames at these
+references. Each leg derivative is a transported isometry and occurs
+twice in the sixteen-path sums. The resulting counting-norm bounds are
+$\|Q_{\rm in}\|_{2\to2},\|Q_{\rm out}\|_{2\to2}\leq1/2$.
+The estimate \path{rooted_two_leg_average_mass_le} in
+\ymlean{SU2WilsonAveragedLines} covers the transported frames.
+
+For pin speed $h$ extended by zero and older speed $X$, set
+\[
+ \mathcal S(h,X)=\min_{Y|_{\rm pins}=h}
+   \{\|Y-Q_{\rm in}X\|^2+\|Q_{\rm out}Y\|^2\},
+\]
+with the tree directions fixed to zero. The stationary extension
+$Y$ exists on this affine space. Its free equation is
+$\langle Y-Q_{\rm in}X,v\rangle+
+\langle Q_{\rm out}Y,Q_{\rm out}v\rangle=0$ for every free $v$.
+Lean checks the solve, the positive quadratic split, the vanishing
+free linear score, and the mass bound
+$\|Y\|^2\leq(9/2)\|h\|^2+(3/2)\|X\|^2$.
+These are the units for a link quaternion of norm one.
+
+Here are local source parameters for the comparison. Suppose
+$\mathbb E_{\pi\mu_Z}\exp(a\sum_{i\in I}\psi(w_i))\leq e^{H|I|}$
+on the first two eliminated layers, with $a>0$ and $H\geq0$.
+In the actual pinned law take the same curved-shell source rate and
+entropy as above. Write $d_f$ for the squared-sum norm of the relative
+principal logs on the support of one incoming or outgoing factor
+$f$. Such a support has at most $33$ roots. Put
+\[
+ m=\frac{264H}{a},\qquad
+ b=\exp(33H-a/512),\qquad x=\varepsilon+96D\delta.
+\]
+Since $\|\log w\|^2\leq8\psi(w)$, Jensen and exponential Markov give
+$\mathbb E_{\pi\mu_Z}d_f^2\leq m$ and
+$\mathbb P_{\pi\mu_Z}(d_f>1/8)\leq b$. The former is a local
+moment with the exact joint normalization. The near-window
+comparison also gives
+\[
+ \mathbb E_{\pi\widehat\mu_Z}d_f^2\leq m+330x,\qquad
+ \mathbb P_{\pi\widehat\mu_Z}(d_f>1/8)\leq b+x .
+\]
+Indeed $0\leq d_f^2\leq33\pi^2<330$, and the current part
+of its support is contained in at most two adjacent sites.
+
+\emph{The local contact and its mixed derivative.}
+Let $k_s$ be the negative log of a single normalized kernel factor.
+Write $T=(X,Y)$ and let $b_f^2$ be the squared mass of $T$ restricted
+to the factor's roots. Use the original fields in all marks.
+At the reference the classical factor $K=\|M\|-\langle v,M\rangle$
+has zero first derivative. Its Hessian $K_f^{(2)}$ is the squared
+linear mismatch, by $K=\|M\|\|v-M/\|M\|\|^2/2$ near alignment.
+Consequently $\sum_f K_f^{(2)}[T,T]=\mathcal S(h,X)$.
+Use ordered derivatives of the form $e^{tT}e^{uP}$ for an extra
+current direction $P$. If $d_f\leq1/8$, the relative log ray to
+the reference keeps $\|M\|\geq3/4$. For $d_f>1/8$ use the
+unseparated smooth kernel. The diagonal and mixed estimates are
+\[
+ \begin{split}
+ |D_T^2 k_s-sK_f^{(2)}[T,T]|&\leq L_f b_f^2,\\
+ |D_P D_T k_s-sK_f^{(2)}[T,P]|&\leq L_f b_f\|P_f\|,\\
+ L_f&=C_*(s d_f+1)\quad(d_f\leq1/8),\qquad
+ L_f=C_*s^2\quad(d_f>1/8),
+ \end{split}
+\]
+where $C_*=2048$ suffices for $s\geq1$. To check the constants,
+the two-leg word jets through order three are bounded by $2^k$
+times the appropriate products of local direction norms at order
+$k$. For the pairings with the output link use $3^k$.
+On $\|M\|\geq1/2$ the first three derivatives of the norm
+have operator bounds $1,2,24$. Thus the third derivative of the
+classical factor costs at most $(24+6+1)2^3+3^3=275$
+along the log interpolation, also for the ordered mixed jet.
+For the radial normalizer $N_s(r)=\log\int e^{-sr\psi}\,dH$
+the bounds $|N_s'|\leq16$, $0\leq N_s''\leq416$ on this annulus
+are proved in \ymlean{SU2WilsonAveragedNormalizerHessian}.
+The radial mixed contact costs at most $416\cdot4+16\cdot12=1856$.
+Globally, the exact log-normalizer gradient and Hessian have
+bounds $s,s^2$ including at zero mean. Together with the ordered
+word contacts they give the stated global bound, including the
+subtracted reference term. In the same units $|D_Tk_s|\leq5s b_f$.
+
+\emph{Compensated fluctuations under the full current law.}
+Translate the free current Haar variables with the free part of
+$Y$ when varying $(h,X)$. This preserves the exact likelihood.
+The signed Hessian is the expectation of $\sum_f D_T^2 k_s$
+minus the variance of $F=\sum_f D_T k_s$, at the original
+base law $\mu_Z$. The reference score has zero free-current
+derivative by stationarity. Thus the free-current gradient of
+$F$ is the sum of the mixed derivative errors in the display.
+Each current root occurs in at most three factors. In the
+repaired imaginary chart the coordinate map has derivative
+norm at most two. It follows by the squared-norm sum
+inequality at each coordinate that
+$\|\nabla F\|^2\leq12\sum_f b_f^2 L_f^2$ on the repaired cubes.
+Apply \path{box_variance_le} of \ymprob{LogConcave} to the
+actual repaired box potential including the chart Haar density.
+Its Hessian is at least $s/8$, giving
+\[
+ \mathbb E_\pi\operatorname{Var}_{\widehat\mu_Z}F
+ \leq96C_*^2\left[2s(m+330x)+2/s+s^3(b+x)\right]\sum_f b_f^2 .
+\]
+The score is still the derivative of the original kernels. It is
+smooth in the chart on a neighborhood of the product cube,
+and a smooth extension outside that cube suffices in the box
+variance theorem.
+
+To pass to full Haar, group each incoming score with the
+outgoing score at the same axial site. There are at most
+seventeen factors in each group. Its sup bound is at most
+$5s\sum_{f\text{ in group}}b_f$, so the sum of squared bounds
+is at most $512s^2\sum_f b_f^2$. The covariance row bound
+$256D s^{-8}$ above pays the actual mean absolute variance
+change by $2^{17}D s^{-6}\sum_f b_f^2$. Finally
+$\sum_f b_f^2\leq3\|Y\|^2+2\|X\|^2\leq
+14(\|h\|^2+\|X\|^2)$. Thus on the same actual full older law,
+\begin{equation}\label{eq:actual-current-stationary-schur}
+ \mathbb E_\pi\bigl|D^2_{h,X}A_Z-s\mathcal S(h,X)\bigr|
+ \leq \mathcal E(\|h\|^2+\|X\|^2),
+\end{equation}
+with
+\[
+ \begin{aligned}
+ \mathcal E=14\bigl\{&
+ C_*[s\sqrt m+1+s^2 b]+2^{17}D s^{-6}\\
+ &+96C_*^2[2s(m+330x)+2/s+s^3(b+x)]\bigr\}.
+ \end{aligned}
+\]
+This covers every pin set, including coincident and nearby
+contacts, at thermal retained fields. The joint source and the
+defect threshold used above specify its range of validity.
+At fixed depth with the curved-shell rates, $\mathcal E/s\to0$
+as $\beta\to\infty$ for logarithmically growing thermal budgets.
+The comparison costs depend on depth only through the inputs
+$a,H,\delta$.
+
+For this mean comparison the entropy can grow linearly with
+depth. For a desired error coefficient $\zeta>0$, set
+\[
+ r_*=\min\left\{2^{-23},
+    \frac1{264}\left(\frac{\zeta}{56C_*}\right)^2,
+    \frac{\zeta}{56\cdot192\cdot264 C_*^2}\right\}.
+\]
+If $a\geq\lambda s$ and $H/a\leq r_*$ for fixed $\lambda>0$,
+then $\delta\leq e^{-2^{-18}a}$ and $b\leq e^{-a/1024}$.
+For sufficiently large $s$ chosen before volume and depth,
+the defect threshold holds and $\mathcal E/s\leq\zeta$.
+Indeed the two terms independent of $s$ after writing
+$m=264H/a$ cost at most $\zeta/2$, and the remaining
+terms are bounded by powers of $s^{-1}$ and
+polynomials times these exponentials. Thus a source with
+$H\leq H_0+KJ$ at total depth $J$ would suffice for the
+mean error on $J\leq\lambda r_*s/[2(K+1)]$ and
+$s\geq2H_0/(\lambda r_*)$. The source estimates available
+here have depth-dependent rates and a larger entropy.
+
+For selected exponential logs of radius at most $r_P$, the
+left velocity of the pin ray $\exp(z+th)$ is
+$v(t)=\int_0^1\operatorname{Ad}_{\exp(u(z+th))}h\,du$.
+It has $\|v(0)\|\leq\|h\|$, $\|v(0)-h\|\leq r_P\|h\|$ and
+$\|\dot v(0)\|\leq2r_P\|h\|^2$ on each pin. The last estimate
+follows by differentiating the adjoint and subtracting the
+commutator of $u h$ with $h$. The log-chart acceleration
+therefore costs at most $(5/2)s r_P$ times the squared pin
+mass, by the one-link gradient bound $5s/4$. Comparing
+$\mathcal S(v(0),X)$ with $\mathcal S(h,X)$ uses the upper form
+bound $9/4$ from the zero-complement trial. Together these
+add at most $7s r_P(\|h\|^2+\|X\|^2)$ to
+\eqref{eq:actual-current-stationary-schur}. For the pinned
+density relative to Lebesgue logs keep the exact selected
+contact $D_h^2[-\log J_S]$.
+
+\emph{The first score entering the older residual.}
+The same compensated score has a leading affine term depending
+only on the older logs and the pins. If $z^-$ is the older log
+field and $z_P$ the pinned log field extended by zero, the term is
+\[
+ L_Z=s\{\langle Y-Q_{\rm in}X,z_P-Q_{\rm in}z^-\rangle
+             +\langle Q_{\rm out}Y,Q_{\rm out}z_P\rangle\}.
+\]
+The local first-order remainder is bounded by
+$512(s d_f^2+1)b_f$. On $d_f\leq1/8$ this follows from
+the third derivative bound and $|D_T N_s|\leq32b_f$.
+On its complement use $|D_Tk_s|\leq5s b_f$,
+$|K_f^{(2)}[T,z]|\leq21b_f d_f$ and $d_f\geq1/8$.
+The source tail about $33H/a$ gives
+$\|d_f^2\|_{L^2(\pi\mu_Z)}\leq8(33H+\sqrt2)/a$.
+Both rooted block derivatives have absolute row sum at most two
+and column sum at most $1/8$ on link norms. The principal free
+part of $Q_{\rm out}^*Q_{\rm out}$ has $\ell^1$ operator norm
+at most $1/4$. The stationary equation by its geometric inverse
+gives $\|Y\|_1\leq(4/3)\|h\|_1+\|X\|_1/6$, and hence
+$\sum_f b_f\leq4(\|h\|_1+\|X\|_1)$. Conditional expectation
+in the true law now gives
+\begin{equation}\label{eq:actual-current-older-score-linear}
+ \|D_{h,X} A_Z-L_Z\|_{L^2(\pi)}
+ \leq 2048\bigl[8s(33H+\sqrt2)/a+1\bigr](\|h\|_1+\|X\|_1).
+\end{equation}
+In particular this pays the local current-likelihood part of the
+older score comparison for spikes and localized stationary shifts.
+The same conditional bridge gives a local approximation to a spike
+mean as a function of $Z$. For a mark of bound $B_0$ on at most three
+adjacent axial sites, pad its support by $r\geq1$ sites on either side
+and fix the free exterior current links at $C$, keeping the pins.
+If the padded window covers the cycle, use its full law. Otherwise
+the difference of the two conditional means at fixed $Z$ is at most
+$2B_0$ times the sum of the two products of transition coefficients
+from the window boundaries to the support. Each product has at least
+$k=\lfloor(r-1)/(2D)\rfloor$ disjoint witness windows.
+Averaging over $\pi$ bounds the absolute error by $4B_0q^k$.
+The pointwise error is at most $2B_0$, so its $L^2(\pi)$ norm is at
+most $\sqrt8 B_0 q^{k/2}$. The approximating mean uses older input
+rows only within the padded window, with the mark's own older
+support retained. This applies to the original outgoing pin score
+marks and the incoming center score marks. Its spatial length
+depends on the width through $D$.
+
+Polarizing \eqref{eq:actual-current-stationary-schur} matches the
+mean in \eqref{eq:axial-older-ward-remainder} to the corresponding
+kernel Schur contacts. At flat alignment and the Gaussian
+stationary older $X$, these contacts give the full leading Schur
+term. The actual older action derivative $D_X B$ and the spatial
+covariance of the remaining older score are still required.
+
+In a finite quadrature check with one free crossing link, one
+pin and one older crossing motion, the leading value of
+$\mathcal S$ is $1.01820433$. From $s=64$ to $65536$ the
+compensated variance divided by $s$ falls from $5.09\cdot10^{-5}$
+to $4.95\cdot10^{-8}$, while the raw variance divided by $s$
+approaches $0.005702$. The signed Hessian computed either way
+agrees within $1.8\cdot10^{-12}$ in these quadratures.
+
 \paragraph{A local curvature and winding bound for the primitive determinant.}
 Take one primitive older layer of the actual Wilson history, at
 width four and identity retention. Let $K(V)$ be its Hessian at
@@ -22453,6 +22689,9 @@ full-current signed Hessian comparison. Averaging those products
 over the older field in \eqref{eq:older-averaged-current-response}
 uses the joint defect probability under the original pinned law,
 with disjoint witness windows and possibly correlated defects.
+The stationary score estimate \eqref{eq:actual-current-stationary-schur}
+also uses the compact box variance bound on the repaired
+potential with the original score as the test function.
 Bubeck, Eldan and Lehec \cite[Section~3]{bubeck-eldan-lehec}
 construct the reflected Langevin law on a compact convex body
 with a smooth convex potential and Lipschitz gradient. Its invariant
