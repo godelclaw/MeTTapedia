@@ -29,9 +29,10 @@ current partition in the two-step case.
 
 Pinned roots are represented by Dirac factors, so the regional comparison
 pays a local entropy cost for prescribed root values on the thermal scale.
-Aligned pins preserve the constants. Nonflat retained fields, the completed
-reference activity denominator and the differentiated signed reserve are
-separate estimates.
+A finite buffer suffices for the quiet-shell argument. The arbitrary pins
+beyond it contribute an exponentially decreasing loss to the potential
+threshold per root. The complementary log-Haar fiber is identified with
+the group integral at identity retention for arbitrary pinned logarithms.
 -/
 
 noncomputable section
@@ -190,9 +191,10 @@ private theorem quiet_shell_mark_le {α β : ℝ} (hα : 0<α) (j : ℕ)
     (hβ : normalizerThreshold α 1 j≤β) (n : ℕ) (V : Field n)
     (hV : SU2WilsonAssembly.ScaleTwo.totalAction n V=0)
     (ν : NoiseIndex n j→Measure SU2) [∀i,IsProbabilityMeasure (ν i)] (K : ℝ)
-    (hK : ∀i,(∫v,Real.exp (-(β*fixedNoiseRate α j/4)*potential v) ∂ν i)≤
+    (D : Finset (NoiseIndex n j))
+    (hK : ∀i∈D,(∫v,Real.exp (-(β*fixedNoiseRate α j/4)*potential v) ∂ν i)≤
       Real.exp K*(∫v,Real.exp (-(β*upperCoefficient α)*potential v) ∂ν i))
-    (D : Finset (NoiseIndex n j)) (ξ : NoiseConfig n j) (m : ℝ) (L : C(D→SU2,ℝ))
+    (ξ : NoiseConfig n j) (m : ℝ) (L : C(D→SU2,ℝ))
     (hL : ∀u,L u≤fixedCost n j β α V (Function.updateFinset (collarExterior n j D ξ) D u)/4) :
     (∫u,quietShellMark n j α m D ξ L u ∂productRegionLaw n j β α V ν D ξ)≤
       Real.exp (K*D.card-β*fixedNoiseRate α j*m/4) := by
@@ -287,7 +289,7 @@ private theorem quiet_shell_mark_le {α β : ℝ} (hα : 0<α) (j : ℕ)
   have hp : Z (β*c/4)≤Real.exp (D.card*K)*Z (β*C) := by
     calc
       _≤∏i : D,Real.exp K*(∫v,Real.exp (-(β*C)*potential v) ∂ν i) :=
-        prod_le_prod (fun i _=>integral_nonneg (fun _=>(Real.exp_pos _).le)) (fun i _=>hK i)
+        prod_le_prod (fun i _=>integral_nonneg (fun _=>(Real.exp_pos _).le)) (fun i _=>hK i.val i.property)
       _=_ := by rw [prod_mul_distrib,prod_const,card_univ,Fintype.card_coe,←Real.exp_nat_mul]
   have hb : (∫u,W u*F u ∂μ)≤Real.exp (K*D.card-β*c*m/4)*(∫u,W u ∂μ) := by
     calc
@@ -362,14 +364,12 @@ def shellVolume (α : ℝ) (j : ℕ) : ℝ :=
 lemma shellSpatialRate_pos {α : ℝ} (hα : 0<α) (j : ℕ) : 0<shellSpatialRate α j :=
   div_pos (Real.log_pos (by linarith only [shellFraction_pos hα j])) (by norm_num)
 
-private lemma shellSet_card_le {α : ℝ} (hα : 0<α) (n j : ℕ)
+private lemma shellSet_card_exp {η : ℝ} (hη : 0 < η) (n j : ℕ)
     (S : Finset (NoiseIndex n j)) (r : ℕ) :
-    ((shellSet n j S r).card:ℝ)≤
-      shellVolume α j*S.card*(1+shellFraction α j)^r := by
-  let η:=shellSpatialRate α j
+    ((shellSet n j S r).card : ℝ) ≤
+      ((noiseMultiplicity j:ℝ)*exponentialVolumeBound 4 η)*S.card*Real.exp (4*η*r) := by
   let b:=Real.exp (4*η*r)
   let A (k i : NoiseIndex n j) := Real.exp (-η*dist (origin n j k) (origin n j i))
-  have hη := shellSpatialRate_pos hα j
   have hb : 0<b := Real.exp_pos _
   have hm (i : NoiseIndex n j) : (if i∈shellSet n j S r then (1:ℝ) else 0)≤
       ∑k∈S,b*A k i := by
@@ -388,17 +388,40 @@ private lemma shellSet_card_le {α : ℝ} (hα : 0<α) (n j : ℕ)
   simp only [Finset.sum_ite_mem,univ_inter,sum_const,nsmul_eq_mul,mul_one] at h
   rw [sum_comm] at h
   apply h.trans
-  have h' (k : NoiseIndex n j) : (∑i,b*A k i)≤b*shellVolume α j := by
+  have h' (k : NoiseIndex n j) : (∑i,b*A k i)≤b*((noiseMultiplicity j:ℝ)*exponentialVolumeBound 4 η) := by
     rw [←mul_sum]
     exact mul_le_mul_of_nonneg_left (sum_exp_origins hη n j (origin n j k)) hb.le
   apply (sum_le_sum (fun k _=>h' k)).trans_eq
   simp only [sum_const,nsmul_eq_mul]
-  have he : b=(1+shellFraction α j)^r := by
-    dsimp only [b,η,shellSpatialRate]
+  dsimp only [b]
+  ring
+
+private lemma shellSet_card_le {α : ℝ} (hα : 0<α) (n j : ℕ)
+    (S : Finset (NoiseIndex n j)) (r : ℕ) :
+    ((shellSet n j S r).card:ℝ)≤
+      shellVolume α j*S.card*(1+shellFraction α j)^r := by
+  have he : Real.exp (4*shellSpatialRate α j*r) = (1+shellFraction α j)^r := by
+    unfold shellSpatialRate
     rw [show 4*(Real.log (1+shellFraction α j)/4)*(r:ℝ)=(r:ℝ)*Real.log (1+shellFraction α j) by ring,
       Real.exp_nat_mul,Real.exp_log (by positivity [shellFraction_pos hα j])]
-  rw [he]
-  ring
+  simpa only [shellVolume,he] using shellSet_card_exp (shellSpatialRate_pos hα j) n j S r
+
+private lemma shell_mass_if_all_loud (n j : ℕ) (S : Finset (NoiseIndex n j)) {R : ℕ}
+    {ε m : ℝ} (hε : 0≤ε) (w : NoiseConfig n j) (hm : m≤selectedPotential S w)
+    (h : ∀r<R, (1+ε)^r*m≤selectedPotential (shellSet n j S r) w →
+      ε*selectedPotential (shellSet n j S r) w < exteriorPotential n j (shellSet n j S r) w) :
+    (1+ε)^R*m≤selectedPotential (shellSet n j S R) w := by
+  have hg (r : ℕ) (hr : r≤R) : (1+ε)^r*m≤selectedPotential (shellSet n j S r) w := by
+    induction r with
+    | zero=>simpa only [pow_zero,one_mul] using (hm.trans (selectedPotential_le (subset_shellSet n j S 0) w))
+    | succ r ih=>
+      have hp := ih (Nat.le_of_succ_le hr)
+      have hn := h r (by omega) hp
+      have hh := shellSet_succ_mass n j S r w
+      have h':=(mul_le_mul_of_nonneg_left hp hε)
+      rw [pow_succ]
+      nlinarith only [hh,hp,hn,h']
+  exact hg R le_rfl
 
 private lemma find_quiet_shell (n j : ℕ) (S : Finset (NoiseIndex n j)) {R : ℕ}
     (hR : shellSet n j S R=univ) {ε m : ℝ} (hε : 0≤ε)
@@ -407,23 +430,59 @@ private lemma find_quiet_shell (n j : ℕ) (S : Finset (NoiseIndex n j)) {R : �
       (1+ε)^r*m≤selectedPotential (shellSet n j S r) w ∧
         exteriorPotential n j (shellSet n j S r) w≤ε*selectedPotential (shellSet n j S r) w := by
   by_contra! h
-  have hg (r : ℕ) (hr : r≤R) : (1+ε)^r*m≤selectedPotential (shellSet n j S r) w := by
-    induction r with
-    | zero=>simpa only [pow_zero,one_mul] using (hm.trans (selectedPotential_le (subset_shellSet n j S 0) w))
-    | succ r ih=>
-      have hp := ih (Nat.le_of_succ_le hr)
-      have hn := h r (mem_range.mpr (by omega)) hp
-      have hh := shellSet_succ_mass n j S r w
-      have h':=(mul_le_mul_of_nonneg_left hp hε)
-      rw [pow_succ]
-      nlinarith only [hh,hp,hn,h']
-  have hbad := h R (mem_range.mpr (Nat.lt_succ_self R)) (hg R le_rfl)
+  have hg := shell_mass_if_all_loud n j S (R:=R) hε w hm
+    (fun r hr => h r (mem_range.mpr (by omega)))
+  have hbad := h R (mem_range.mpr (Nat.lt_succ_self R)) hg
   have he : exteriorPotential n j (shellSet n j S R) w=0 := by
     rw [hR]
     rw [exteriorPotential,Finset.sdiff_eq_empty_iff_subset.mpr (Finset.subset_univ _)]
     exact sum_empty
   rw [he] at hbad
   exact (not_lt_of_ge (mul_nonneg hε (selectedPotential_nonneg _ _))) hbad
+
+/-- The rooted volume estimate at half of the quiet-shell spatial rate. -/
+def shellVolumeHalfRate (α : ℝ) (j : ℕ) : ℝ :=
+  (noiseMultiplicity j:ℝ)*exponentialVolumeBound 4 (shellSpatialRate α j/2)
+
+private lemma find_quiet_shell_of_buffer {α : ℝ} (hα : 0 < α) (n j : ℕ)
+    (S : Finset (NoiseIndex n j)) (R : ℕ) {m : ℝ}
+    (hR : 2*shellVolumeHalfRate α j*S.card < m*Real.exp (2*shellSpatialRate α j*R))
+    (w : NoiseConfig n j) (hm : m ≤ selectedPotential S w) :
+    ∃ r ∈ range R,
+      (1+shellFraction α j)^r*m ≤ selectedPotential (shellSet n j S r) w ∧
+        exteriorPotential n j (shellSet n j S r) w ≤
+          shellFraction α j*selectedPotential (shellSet n j S r) w := by
+  let η := shellSpatialRate α j
+  let b := Real.exp (2*η*R)
+  have hb : 0 < b := Real.exp_pos _
+  have he : b*b=(1+shellFraction α j)^R := by
+    dsimp only [b, η, shellSpatialRate]
+    rw [←Real.exp_add,
+      show 2*(Real.log (1+shellFraction α j)/4)*(R:ℝ)+
+          2*(Real.log (1+shellFraction α j)/4)*(R:ℝ) =
+        (R:ℝ)*Real.log (1+shellFraction α j) by ring,
+      Real.exp_nat_mul,Real.exp_log (by positivity [shellFraction_pos hα j])]
+  have hcard := shellSet_card_exp (by dsimp only [η]; positivity [shellSpatialRate_pos hα j]
+      : 0 < η/2) n j S R
+  have hC : ((shellSet n j S R).card:ℝ) ≤ shellVolumeHalfRate α j*S.card*b := by
+    convert hcard using 1
+    dsimp only [b,shellVolumeHalfRate,η]
+    congr 2
+    ring
+  have hM : selectedPotential (shellSet n j S R) w ≤ 2*((shellSet n j S R).card:ℝ) := by
+    unfold selectedPotential
+    calc
+      _ ≤ ∑ _i ∈ shellSet n j S R, (2:ℝ) :=
+        sum_le_sum (fun i _ => (potential_bounds (w i)).2)
+      _ = _ := by simp only [sum_const,nsmul_eq_mul]; ring
+  have hcap : selectedPotential (shellSet n j S R) w < (1+shellFraction α j)^R*m := by
+    have hh := mul_lt_mul_of_pos_right hR hb
+    change 2*shellVolumeHalfRate α j*S.card*b < (m*b)*b at hh
+    rw [← he]
+    nlinarith only [hM,mul_le_mul_of_nonneg_left hC (by norm_num : (0:ℝ)≤2),hh]
+  by_contra! h
+  exact (not_lt_of_ge (shell_mass_if_all_loud n j S (shellFraction_pos hα j).le w hm
+    (fun r hr => h r (mem_range.mpr hr)))) hcap
 
 private lemma productLaw_mark_le_of_regional (n j : ℕ) (β α : ℝ) (V : Field n)
     (ν : NoiseIndex n j→Measure SU2) [∀i,IsProbabilityMeasure (ν i)] (D : Finset (NoiseIndex n j)) (F : NoiseConfig n j→ℝ) (b : ℝ)
@@ -516,9 +575,10 @@ private lemma integrated_quiet_shell_mark_le {α β : ℝ} (hα : 0<α) (j : ℕ
     (hβ : normalizerThreshold α 1 j≤β) (n : ℕ) (V : Field n)
     (hV : SU2WilsonAssembly.ScaleTwo.totalAction n V=0)
     (ν : NoiseIndex n j→Measure SU2) [∀i,IsProbabilityMeasure (ν i)] (K : ℝ)
-    (hK : ∀i,(∫v,Real.exp (-(β*fixedNoiseRate α j/4)*potential v) ∂ν i)≤
+    (D : Finset (NoiseIndex n j))
+    (hK : ∀i∈D,(∫v,Real.exp (-(β*fixedNoiseRate α j/4)*potential v) ∂ν i)≤
       Real.exp K*(∫v,Real.exp (-(β*upperCoefficient α)*potential v) ∂ν i))
-    (D : Finset (NoiseIndex n j)) (m : ℝ) (L : C(NoiseConfig n j,ℝ))
+    (m : ℝ) (L : C(NoiseConfig n j,ℝ))
     (hLD : WilsonLocalResponse.DependsOn D L)
     (hL : ∀w,L w≤fixedCost n j β α V w/4) :
     (∫w,fieldShellMark n j α m D L w ∂productLaw n j β α V ν)≤
@@ -534,7 +594,7 @@ private lemma integrated_quiet_shell_mark_le {α β : ℝ} (hα : 0<α) (j : ℕ
     · simp [fieldShellMark,hw]
   · intro ξ
     simp_rw [fieldShellMark_update]
-    apply quiet_shell_mark_le hα j hβ n V hV ν K hK D ξ m
+    apply quiet_shell_mark_le hα j hβ n V hV ν K D hK ξ m
     intro u
     have he := hLD (Function.updateFinset ξ D u)
       (Function.updateFinset (collarExterior n j D ξ) D u) (fun i hi=>by
@@ -612,25 +672,35 @@ private lemma shell_exp_sum_le {ε v : ℝ} (hε : 0≤ε) (hv : 0≤v) (hvε : 
   have he:=geom_sum_mul_neg (1/2:ℝ) N
   nlinarith only [he,pow_nonneg (by norm_num : (0:ℝ)≤1/2) N]
 
-private theorem product_flat_supported_source {α β : ℝ} (hα : 0<α) (j : ℕ)
+private theorem product_flat_supported_source_of_shells {α β : ℝ} (hα : 0<α) (j : ℕ)
     (hβ : normalizerThreshold α 1 j≤β) (n : ℕ) (V : Field n)
     (hV : SU2WilsonAssembly.ScaleTwo.totalAction n V=0)
     (ν : NoiseIndex n j→Measure SU2) [∀i,IsProbabilityMeasure (ν i)] {K : ℝ} (hK₀ : 0≤K)
-    (hK : ∀i,(∫v,Real.exp (-(β*fixedNoiseRate α j/4)*potential v) ∂ν i)≤
-      Real.exp K*(∫v,Real.exp (-(β*upperCoefficient α)*potential v) ∂ν i))
     (S : Finset (NoiseIndex n j)) (L : C(NoiseConfig n j,ℝ))
     (hLS : WilsonLocalResponse.DependsOn S L)
     {a : ℝ} (ha : 0≤a) (hLin : ∀w,L w≤β*a*selectedPotential S w)
-    (hL : ∀w,L w≤fixedCost n j β α V w/4) :
+    (hL : ∀w,L w≤fixedCost n j β α V w/4)
+    (m₀ : ℝ) (hM : 8*budgetWithEntropy α j K/(β*fixedNoiseRate α j)≤m₀)
+    (hShell : S.Nonempty → ∃ R : ℕ,
+      (∀ r ≤ R, ∀ i ∈ shellSet n j S r,
+        (∫v,Real.exp (-(β*fixedNoiseRate α j/4)*potential v) ∂ν i)≤
+          Real.exp K*(∫v,Real.exp (-(β*upperCoefficient α)*potential v) ∂ν i)) ∧
+      ∀ w : NoiseConfig n j,
+        m₀*S.card≤selectedPotential S w →
+        ∃ r ∈ range (R+1), (1+shellFraction α j)^r*
+          (m₀*S.card)≤
+            selectedPotential (shellSet n j S r) w ∧
+          exteriorPotential n j (shellSet n j S r) w≤
+            shellFraction α j*selectedPotential (shellSet n j S r) w) :
     (∫w,Real.exp (L w) ∂productLaw n j β α V ν)≤
-      Real.exp ((8*a*budgetWithEntropy α j K/fixedNoiseRate α j+1)*S.card) := by
+      Real.exp ((β*a*m₀+1)*S.card) := by
   by_cases hS : S.Nonempty
-  · obtain ⟨R,hR⟩:=shellSet_exhausts n j S hS
+  · obtain ⟨R,hK,hCover⟩ := hShell hS
     let μ:=productLaw n j β α V ν
     let c:=fixedNoiseRate α j
     let ε:=shellFraction α j
     let v:=budgetWithEntropy α j K*(S.card:ℝ)
-    let m:=8*v/(β*c)
+    let m:=m₀*(S.card:ℝ)
     let D (r : ℕ) := shellSet n j S r
     let F (r : ℕ) := fieldShellMark n j α ((1+ε)^r*m) (D r) L
     have hβ' := (historyCost_multiplicative hα (by norm_num : (0:ℝ)<1) j hβ).1
@@ -645,9 +715,16 @@ private theorem product_flat_supported_source {α β : ℝ} (hα : 0<α) (j : �
       change 1*(S.card:ℝ)≤(budgetWithEntropy α j K*ε)*S.card at ht
       change 1≤(budgetWithEntropy α j K*S.card)*ε
       nlinarith only [ht,hS']
-    have hcm : β*c*m/4=2*v := by dsimp only [m]; field_simp; norm_num
-    let b:=8*a*v/c
-    have hbm : β*a*m=b := by dsimp only [m,b]; field_simp
+    have hdiv : 8*v/(β*c)≤m := by
+      calc
+        _ = (8*budgetWithEntropy α j K/(β*fixedNoiseRate α j))*(S.card:ℝ) := by
+          dsimp only [v,c]
+          ring
+        _ ≤ _ := mul_le_mul_of_nonneg_right hM (by positivity)
+    have hmul := (div_le_iff₀ (mul_pos hβ' hc)).mp hdiv
+    have hcm : 2*v≤β*c*m/4 := by linarith only [hmul]
+    have hm0 : 0≤m := (by positivity : 0≤8*v/(β*c)).trans hdiv
+    let b:=β*a*m
     have hb0 : 0≤b := by dsimp only [b]; positivity
     have hwork (r : ℕ) : K*(D r).card≤v*(1+ε)^r := by
       have hh:=mul_le_mul_of_nonneg_left (shellSet_card_le hα n j S r) hK₀
@@ -657,21 +734,20 @@ private theorem product_flat_supported_source {α β : ℝ} (hα : 0<α) (j : �
       dsimp only [v,ε] at *
       convert hh.trans _ using 1
       nlinarith only [h']
-    have hF (r : ℕ) : (∫w,F r w ∂μ)≤Real.exp (-v*(1+ε)^r) := by
+    have hF (r : ℕ) (hr : r ∈ range (R+1)) : (∫w,F r w ∂μ)≤Real.exp (-v*(1+ε)^r) := by
       have hD : WilsonLocalResponse.DependsOn (D r) L := fun w z h=>
         hLS w z (fun i hi=>h i (subset_shellSet n j S r hi))
-      apply (integrated_quiet_shell_mark_le hα j hβ n V hV ν K hK (D r) ((1+ε)^r*m) L hD hL).trans
+      apply (integrated_quiet_shell_mark_le hα j hβ n V hV ν K (D r)
+        (hK r (by have h := mem_range.mp hr; omega)) ((1+ε)^r*m) L hD hL).trans
       apply Real.exp_le_exp.mpr
-      have he : β*fixedNoiseRate α j*((1+ε)^r*m)/4=2*v*(1+ε)^r := by
-        change β*c*((1+ε)^r*m)/4=_
-        rw [←hcm]
-        ring
-      rw [he]
-      linarith only [hwork r]
+      have he : 2*v*(1+ε)^r ≤ β*fixedNoiseRate α j*((1+ε)^r*m)/4 := by
+        change _ ≤ β*c*((1+ε)^r*m)/4
+        exact (mul_le_mul_of_nonneg_right hcm (by positivity)).trans_eq (by ring)
+      linarith only [hwork r,he]
     have cover (w : NoiseConfig n j) :
         Real.exp (L w)≤Real.exp b+∑r∈range (R+1),F r w := by
       by_cases hw : m≤selectedPotential S w
-      · obtain ⟨r,hr,hM,hQ⟩:=find_quiet_shell n j S hR hε.le w hw
+      · obtain ⟨r,hr,hM,hQ⟩:=hCover w hw
         have he : F r w=Real.exp (L w) := by
           unfold F fieldShellMark
           exact Set.indicator_of_mem
@@ -684,7 +760,7 @@ private theorem product_flat_supported_source {α β : ℝ} (hα : 0<α) (j : �
           (le_add_of_nonneg_left (Real.exp_pos _).le)
       · have hb : Real.exp (L w)≤Real.exp b := by
           apply Real.exp_le_exp.mpr
-          rw [←hbm]
+          change L w ≤ β*a*m
           exact (hLin w).trans (mul_le_mul_of_nonneg_left (le_of_lt (lt_of_not_ge hw)) (by positivity))
         exact hb.trans (le_add_of_nonneg_right (sum_nonneg (fun k _=>
           fieldShellMark_nonneg n j α ((1+ε)^k*m) (D k) L w)))
@@ -700,7 +776,7 @@ private theorem product_flat_supported_source {α β : ℝ} (hα : 0<α) (j : �
     rw [integral_add (integrable_const _) hsum,integral_finsetSum _ (fun r _=>hI r)] at hi
     simp only [integral_const,probReal_univ,smul_eq_mul,one_mul] at hi
     have hh:=shell_exp_sum_le hε.le (by linarith only [hv]) hvε (R+1)
-    have ht:=sum_le_sum (s:=range (R+1)) (fun r _=>hF r)
+    have ht:=sum_le_sum (s:=range (R+1)) (fun r hr=>hF r hr)
     have hd : 2*Real.exp (-v)≤1 := by
       have h:=(Real.exp_le_exp.mpr (show -v≤-1 by linarith only [hv]))
       rw [Real.exp_neg (1:ℝ)] at h
@@ -715,10 +791,8 @@ private theorem product_flat_supported_source {α β : ℝ} (hα : 0<α) (j : �
       nlinarith only [hv0,mul_le_mul_of_nonneg_left (show (2:ℝ)≤Real.exp 1 by simpa only [one_add_one_eq_two] using Real.add_one_le_exp 1) (Real.exp_pos b).le]
     apply hfin.trans
     apply Real.exp_le_exp.mpr
-    dsimp only [b,v]
-    have he : 8*a*(budgetWithEntropy α j K*S.card)/c=8*a*budgetWithEntropy α j K/c*S.card := by ring
-    rw [he]
-    nlinarith only [hS']
+    dsimp only [b,m]
+    linarith only [hS']
   · have he : S=∅ := Finset.not_nonempty_iff_eq_empty.mp hS
     rw [he,card_empty,Nat.cast_zero,mul_zero,Real.exp_zero]
     have hμ := productLaw_probability n j β α V ν
@@ -729,6 +803,32 @@ private theorem product_flat_supported_source {α β : ℝ} (hα : 0<α) (j : �
         apply Real.exp_le_one_iff.mpr
         simpa only [he,selectedPotential,sum_empty,mul_zero] using hLin w
       _=1 := by simp
+
+private theorem product_flat_supported_source {α β : ℝ} (hα : 0<α) (j : ℕ)
+    (hβ : normalizerThreshold α 1 j≤β) (n : ℕ) (V : Field n)
+    (hV : SU2WilsonAssembly.ScaleTwo.totalAction n V=0)
+    (ν : NoiseIndex n j→Measure SU2) [∀i,IsProbabilityMeasure (ν i)] {K : ℝ} (hK₀ : 0≤K)
+    (hK : ∀i,(∫v,Real.exp (-(β*fixedNoiseRate α j/4)*potential v) ∂ν i)≤
+      Real.exp K*(∫v,Real.exp (-(β*upperCoefficient α)*potential v) ∂ν i))
+    (S : Finset (NoiseIndex n j)) (L : C(NoiseConfig n j,ℝ))
+    (hLS : WilsonLocalResponse.DependsOn S L)
+    {a : ℝ} (ha : 0≤a) (hLin : ∀w,L w≤β*a*selectedPotential S w)
+    (hL : ∀w,L w≤fixedCost n j β α V w/4) :
+    (∫w,Real.exp (L w) ∂productLaw n j β α V ν)≤
+      Real.exp ((8*a*budgetWithEntropy α j K/fixedNoiseRate α j+1)*S.card) := by
+  let m := 8*budgetWithEntropy α j K/(β*fixedNoiseRate α j)
+  have hβ' := (historyCost_multiplicative hα (by norm_num : (0:ℝ)<1) j hβ).1
+  have h := product_flat_supported_source_of_shells hα j hβ n V hV ν hK₀ S L hLS
+    ha hLin hL m le_rfl (by
+      intro hS
+      obtain ⟨R,hR⟩ := shellSet_exhausts n j S hS
+      refine ⟨R, (fun _ _ i _ => hK i), ?_⟩
+      intro w hm
+      exact find_quiet_shell n j S hR (shellFraction_pos hα j).le w hm)
+  have he : β*a*m=8*a*budgetWithEntropy α j K/fixedNoiseRate α j := by
+    dsimp only [m]
+    field_simp [hβ'.ne', (fixedNoiseRate_pos hα j).ne']
+  simpa only [he] using h
 
 /-- A supported exponential source under the actual full-Haar Wilson
 history at a flat retained field. The constants precede the torus and
@@ -818,6 +918,27 @@ def pinnedShellBudget (α : ℝ) (j : ℕ) (u : ℝ) : ℝ :=
 @[simp] lemma pinnedShellBudget_zero (α : ℝ) (j : ℕ) :
     pinnedShellBudget α j 0 = shellBudget α j := by simp [pinnedShellBudget,shellBudget]
 
+private lemma pinned_root_shell_ratio {α β u : ℝ} (hα : 0<α) (j : ℕ)
+    (hβ : 0<β) (n : ℕ) (P : Finset (NoiseIndex n j)) (b : NoiseConfig n j)
+    (hu : 0≤u) (i : NoiseIndex n j) (hpin : i∈P → β*potential (b i)≤u) :
+    (∫v,Real.exp (-(β*fixedNoiseRate α j/4)*potential v) ∂pinnedReference P b i) ≤
+      Real.exp (shellEntropy α j+upperCoefficient α*u)*
+        (∫v,Real.exp (-(β*upperCoefficient α)*potential v) ∂pinnedReference P b i) := by
+  have hC := upperCoefficient_pos hα
+  by_cases hi : i∈P
+  · simp only [pinnedReference,hi,ite_true,integral_dirac]
+    rw [←Real.exp_add]
+    apply Real.exp_le_exp.mpr
+    have hh := mul_le_mul_of_nonneg_left (hpin hi) hC.le
+    have hA : 0≤β*fixedNoiseRate α j/4*potential (b i) :=
+      mul_nonneg (div_nonneg (mul_nonneg hβ.le (fixedNoiseRate_pos hα j).le) (by norm_num))
+        (potential_bounds (b i)).1
+    nlinarith only [hh,hA,shellEntropy_nonneg hα j]
+  · simp only [pinnedReference,hi,ite_false]
+    refine (oneLink_shell_ratio hα hβ j).trans ?_
+    exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr (le_add_of_nonneg_right (mul_nonneg hC.le hu)))
+      (oneLinkPartition_pos _).le
+
 /-- Holding any number of roots with `β * potential (b i) ≤ u` adds
 at most `upperCoefficient α * u` to the entropy per integrated coordinate.
 At aligned pins the entropy is the same as in the full posterior. -/
@@ -838,19 +959,131 @@ theorem pinned_flat_supported_source {α β u : ℝ} (hα : 0<α) (j : ℕ)
   have hb:=(historyCost_multiplicative hα (by norm_num : (0:ℝ)<1) j hβ).1
   apply product_flat_supported_source hα j hβ n V hV (pinnedReference P b) hK _ S L hLS ha hLin hL
   intro i
-  by_cases hi : i∈P
-  · simp only [pinnedReference,hi,ite_true,integral_dirac]
-    rw [←Real.exp_add]
-    apply Real.exp_le_exp.mpr
-    have hh:=mul_le_mul_of_nonneg_left (hpin i hi) hC.le
-    have hc:=(potential_bounds (b i)).1
-    have hA : 0≤β*fixedNoiseRate α j/4*potential (b i) := by positivity [fixedNoiseRate_pos hα j]
-    dsimp only [K,C] at *
-    nlinarith only [hh,hA,shellEntropy_nonneg hα j]
-  · simp only [pinnedReference,hi,ite_false]
-    refine (oneLink_shell_ratio hα hb j).trans ?_
-    exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr (le_add_of_nonneg_right (mul_nonneg hC.le hu)))
-      (oneLinkPartition_pos _).le
+  exact pinned_root_shell_ratio hα j hb n P b hu i (hpin i)
+
+/-- A radius in four-link shells for searching for a quiet collar. The
+argument is the potential threshold per root of the original core. -/
+def shellBufferRadius (α : ℝ) (j : ℕ) (m : ℝ) : ℕ :=
+  ⌈Real.log (1+2*shellVolumeHalfRate α j/m)/(2*shellSpatialRate α j)⌉₊
+
+lemma shellBufferRadius_spec {α m : ℝ} (hα : 0<α) (j : ℕ) (hm : 0<m) :
+    2*shellVolumeHalfRate α j <
+      m*Real.exp (2*shellSpatialRate α j*shellBufferRadius α j m) := by
+  let A := 2*shellVolumeHalfRate α j
+  let q := 2*shellSpatialRate α j
+  have hq : 0<q := by dsimp only [q]; positivity [shellSpatialRate_pos hα j]
+  have hA : 0≤A := by dsimp only [A,shellVolumeHalfRate,exponentialVolumeBound]; positivity
+  have hlog : 0<1+A/m := by positivity
+  have hR : Real.log (1+A/m) ≤ q*(shellBufferRadius α j m:ℝ) := by
+    have h : Real.log (1+A/m)/q ≤ (shellBufferRadius α j m:ℝ) := Nat.le_ceil _
+    exact ((div_le_iff₀ hq).mp h).trans_eq (mul_comm _ _)
+  have hpay := mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hR) hm.le
+  rw [Real.exp_log hlog,show m*(1+A/m)=m+A by field_simp [hm.ne']] at hpay
+  exact (show A<m+A by linarith).trans_le hpay
+
+private lemma shell_pins_thermal {α β u : ℝ} (hα : 0<α) (j : ℕ) (hβ : 0<β)
+    (n : ℕ) (P S : Finset (NoiseIndex n j)) (b : NoiseConfig n j) (hu : 0≤u) {R : ℕ}
+    (hpin : ∀i∈P, ∀k∈S, dist (origin n j k) (origin n j i)≤4*(R:ℝ) → β*potential (b i)≤u)
+    {r : ℕ} (hr : r≤R) (i : NoiseIndex n j) (hi : i∈shellSet n j S r) :
+    (∫v,Real.exp (-(β*fixedNoiseRate α j/4)*potential v) ∂pinnedReference P b i) ≤
+      Real.exp (shellEntropy α j+upperCoefficient α*u)*
+        (∫v,Real.exp (-(β*upperCoefficient α)*potential v) ∂pinnedReference P b i) := by
+  apply pinned_root_shell_ratio hα j hβ n P b hu i
+  intro hp
+  obtain ⟨k,hk,hd⟩ := (mem_filter.mp hi).2
+  exact hpin i hp k hk (hd.trans (mul_le_mul_of_nonneg_left (by exact_mod_cast hr) (by norm_num)))
+
+/-- The actual normalized full-Haar source obeys the local entropy bound
+when only pins in a finite buffer of the source are thermally small.
+The prescribed fields beyond the buffer are arbitrary. -/
+theorem pinned_flat_supported_source_of_buffer {α β u : ℝ} (hα : 0<α) (j : ℕ)
+    (hβ : normalizerThreshold α 1 j≤β) (hu : 0≤u) (R : ℕ)
+    (m : ℝ) (hM : 8*pinnedShellBudget α j u/(β*fixedNoiseRate α j)≤m)
+    (hR : 2*shellVolumeHalfRate α j < m*Real.exp (2*shellSpatialRate α j*R))
+    (n : ℕ) (V : Field n) (hV : totalAction n V=0)
+    (P S : Finset (NoiseIndex n j)) (b : NoiseConfig n j)
+    (hpin : ∀i∈P, ∀k∈S, dist (origin n j k) (origin n j i)≤4*(R:ℝ) → β*potential (b i)≤u)
+    (L : C(NoiseConfig n j,ℝ)) (hLS : WilsonLocalResponse.DependsOn S L)
+    {a : ℝ} (ha : 0≤a) (hLin : ∀w,L w≤β*a*selectedPotential S w)
+    (hL : ∀w,L w≤fixedCost n j β α V w/4) :
+    (∫w,Real.exp (L w) ∂pinnedLaw n j β α V P b)≤
+      Real.exp ((β*a*m+1)*S.card) := by
+  let K := shellEntropy α j+upperCoefficient α*u
+  have hK : 0≤K := add_nonneg (shellEntropy_nonneg hα j)
+    (mul_nonneg (upperCoefficient_pos hα).le hu)
+  have hβ' := (historyCost_multiplicative hα (by norm_num : (0:ℝ)<1) j hβ).1
+  apply product_flat_supported_source_of_shells hα j hβ n V hV (pinnedReference P b) hK S L hLS
+    ha hLin hL m hM
+  intro hS
+  refine ⟨R, ?_, ?_⟩
+  · intro r hr i hi
+    exact shell_pins_thermal hα j hβ' n P S b hu hpin hr i hi
+  · intro w hw
+    have hC : 0<(S.card:ℝ) := by exact_mod_cast hS.card_pos
+    have hc := mul_lt_mul_of_pos_right hR hC
+    have hz : m*Real.exp (2*shellSpatialRate α j*R)*(S.card:ℝ) =
+        (m*S.card)*Real.exp (2*shellSpatialRate α j*R) := by ring
+    rw [hz] at hc
+    obtain ⟨r,hr,hm,hq⟩ :=
+      find_quiet_shell_of_buffer hα n j S R hc w hw
+    exact ⟨r,mem_range.mpr (by have hh := mem_range.mp hr; omega),hm,hq⟩
+
+private theorem pinned_flat_local_moment_at_threshold {α β u : ℝ} (hα : 0<α) (j : ℕ)
+    (hβ : normalizerThreshold α 1 j≤β) (hu : 0≤u)
+    (R : ℕ) (m : ℝ)
+    (hM : 8*pinnedShellBudget α j u/(β*fixedNoiseRate α j)≤m)
+    (hR : 2*shellVolumeHalfRate α j<m*Real.exp (2*shellSpatialRate α j*R))
+    (n : ℕ) (V : Field n) (hV : totalAction n V=0)
+    (P S : Finset (NoiseIndex n j)) (b : NoiseConfig n j)
+    (hpin : ∀i∈P, ∀k∈S, dist (origin n j k) (origin n j i)≤4*(R:ℝ)→β*potential (b i)≤u) :
+    (∫w,Real.exp (β*noiseSourceRate α j*selectedPotential S w) ∂pinnedLaw n j β α V P b)≤
+      Real.exp ((β*noiseSourceRate α j*m+1)*S.card) := by
+  let L : C(NoiseConfig n j,ℝ) :=
+    ⟨fun w=>β*noiseSourceRate α j*selectedPotential S w,by fun_prop⟩
+  have hdep : WilsonLocalResponse.DependsOn S L := by
+    intro w z h
+    have he : selectedPotential S w=selectedPotential S z :=
+      sum_congr rfl (fun i hi=>congrArg SU2WilsonBlockIntegration.potential (h i hi))
+    change β*noiseSourceRate α j*selectedPotential S w=
+      β*noiseSourceRate α j*selectedPotential S z
+    rw [he]
+  have hβ' := (historyCost_multiplicative hα (by norm_num : (0:ℝ)<1) j hβ).1
+  have ha := noiseSourceRate_pos hα j
+  have hL (w : NoiseConfig n j) : L w≤fixedCost n j β α V w/4 := by
+    have he : selectedPotential S w≤noisePotential n j w := selectedPotential_le (subset_univ _) w
+    have ht := mul_le_mul_of_nonneg_left he (mul_nonneg hβ'.le ha.le)
+    have hd := fixedCost_potential_lower hα hβ' n j V w
+    change β*(fixedNoiseRate α j/4)*selectedPotential S w≤_
+    unfold noiseSourceRate at ht
+    linarith only [ht,hd]
+  exact pinned_flat_supported_source_of_buffer hα j hβ hu R m hM hR n V hV P S b hpin
+    L hdep ha.le (fun _=>le_rfl) hL
+
+/-- At the existing source rate, even arbitrary far pins preserve the same
+selected-root entropy as when all pins are thermally small. -/
+theorem pinned_flat_local_exponential_moment_buffer {α β u : ℝ} (hα : 0<α) (j : ℕ)
+    (hβ : normalizerThreshold α 1 j≤β) (hu : 0≤u)
+    (n : ℕ) (V : Field n) (hV : totalAction n V=0)
+    (P S : Finset (NoiseIndex n j)) (b : NoiseConfig n j)
+    (hpin : ∀i∈P, ∀k∈S, dist (origin n j k) (origin n j i)≤
+      4*(shellBufferRadius α j (8*pinnedShellBudget α j u/(β*fixedNoiseRate α j)):ℝ) →
+        β*potential (b i)≤u) :
+    (∫w,Real.exp (β*noiseSourceRate α j*selectedPotential S w) ∂pinnedLaw n j β α V P b) ≤
+      Real.exp ((2*pinnedShellBudget α j u+1)*S.card) := by
+  let m := 8*pinnedShellBudget α j u/(β*fixedNoiseRate α j)
+  have hβ' := (historyCost_multiplicative hα (by norm_num : (0:ℝ)<1) j hβ).1
+  have hc := fixedNoiseRate_pos hα j
+  have hB : 1≤pinnedShellBudget α j u :=
+    budgetWithEntropy_ge_one hα j (add_nonneg (shellEntropy_nonneg hα j)
+      (mul_nonneg (upperCoefficient_pos hα).le hu))
+  have hm : 0<m := by dsimp only [m]; positivity
+  have hR := shellBufferRadius_spec hα j hm
+  have h := pinned_flat_local_moment_at_threshold hα j hβ hu _ m le_rfl hR n V hV P S b hpin
+  have he : β*noiseSourceRate α j*m=2*pinnedShellBudget α j u := by
+    dsimp only [m,noiseSourceRate]
+    field_simp [hβ'.ne',hc.ne']
+    ring
+  simpa only [he] using h
 
 /-- A rooted-potential moment on the actual pinned flat-retained posterior. -/
 theorem pinned_flat_local_exponential_moment {α β u : ℝ} (hα : 0<α) (j : ℕ)
@@ -860,30 +1093,116 @@ theorem pinned_flat_local_exponential_moment {α β u : ℝ} (hα : 0<α) (j : �
     (hpin : ∀i∈P,β*potential (b i)≤u) (S : Finset (NoiseIndex n j)) :
     (∫w,Real.exp (β*noiseSourceRate α j*selectedPotential S w) ∂pinnedLaw n j β α V P b)≤
       Real.exp ((2*pinnedShellBudget α j u+1)*S.card) := by
-  let L : C(NoiseConfig n j,ℝ) :=
-    ⟨fun w=>β*noiseSourceRate α j*selectedPotential S w,by fun_prop⟩
-  have hdep : WilsonLocalResponse.DependsOn S L := by
-    intro w z h
-    have he : selectedPotential S w=selectedPotential S z :=
-      sum_congr rfl (fun i hi=>congrArg SU2WilsonBlockIntegration.potential (h i hi))
-    change β*noiseSourceRate α j*selectedPotential S w=_
-    rw [he]
-    rfl
+  exact pinned_flat_local_exponential_moment_buffer hα j hβ hu n V hV P S b
+    (fun i hi _ _ _=>hpin i hi)
+
+/-- The possible contribution of the last shell to the potential threshold
+per root of the core, with outer pins held fixed. -/
+def shellBoundaryLoss (α : ℝ) (j R : ℕ) : ℝ :=
+  2*shellVolumeHalfRate α j*Real.exp (-(2*shellSpatialRate α j*R))
+
+lemma shellBoundaryLoss_nonneg (α : ℝ) (j R : ℕ) : 0≤shellBoundaryLoss α j R := by
+  unfold shellBoundaryLoss shellVolumeHalfRate exponentialVolumeBound
+  positivity
+
+/-- The actual conditional exponential moment with arbitrary far pins.
+The normalized local entropy is unchanged and the added potential
+threshold per root decays exponentially in the buffer radius. -/
+theorem pinned_flat_local_exponential_moment_boundary {α β u : ℝ} (hα : 0<α) (j : ℕ)
+    (hβ : normalizerThreshold α 1 j≤β) (hu : 0≤u) (R : ℕ)
+    (n : ℕ) (V : Field n) (hV : totalAction n V=0)
+    (P S : Finset (NoiseIndex n j)) (b : NoiseConfig n j)
+    (hpin : ∀i∈P, ∀k∈S, dist (origin n j k) (origin n j i)≤4*(R:ℝ)→β*potential (b i)≤u) :
+    (∫w,Real.exp (β*noiseSourceRate α j*selectedPotential S w) ∂pinnedLaw n j β α V P b)≤
+      Real.exp ((2*pinnedShellBudget α j u+1+β*noiseSourceRate α j*shellBoundaryLoss α j R)*S.card) := by
+  let m₀ := 8*pinnedShellBudget α j u/(β*fixedNoiseRate α j)
+  let m := m₀+shellBoundaryLoss α j R
   have hβ' := (historyCost_multiplicative hα (by norm_num : (0:ℝ)<1) j hβ).1
-  have ha := noiseSourceRate_pos hα j
-  have hL (w : NoiseConfig n j) : L w≤fixedCost n j β α V w/4 := by
-    have he : selectedPotential S w≤noisePotential n j w := selectedPotential_le (subset_univ _) w
-    have ht:=mul_le_mul_of_nonneg_left he (mul_nonneg hβ'.le ha.le)
-    have hc:=fixedCost_potential_lower hα hβ' n j V w
-    change β*(fixedNoiseRate α j/4)*selectedPotential S w≤_
-    unfold noiseSourceRate at ht
-    linarith only [ht,hc]
-  have h:=pinned_flat_supported_source hα j hβ n V hV P b hu hpin S L hdep ha.le (fun _=>le_rfl) hL
-  have he : 8*noiseSourceRate α j*pinnedShellBudget α j u/fixedNoiseRate α j+1=2*pinnedShellBudget α j u+1 := by
-    unfold noiseSourceRate
-    field_simp [(fixedNoiseRate_pos hα j).ne']
+  have hc := fixedNoiseRate_pos hα j
+  have hB : 1≤pinnedShellBudget α j u :=
+    budgetWithEntropy_ge_one hα j (add_nonneg (shellEntropy_nonneg hα j)
+      (mul_nonneg (upperCoefficient_pos hα).le hu))
+  have hm : 0<m₀ := by dsimp only [m₀]; positivity
+  have hM : m₀≤m := le_add_of_nonneg_right (shellBoundaryLoss_nonneg α j R)
+  have hR : 2*shellVolumeHalfRate α j < m*Real.exp (2*shellSpatialRate α j*R) := by
+    calc
+      _ = shellBoundaryLoss α j R*Real.exp (2*shellSpatialRate α j*R) := by
+        rw [shellBoundaryLoss,mul_assoc,←Real.exp_add,neg_add_cancel,Real.exp_zero,mul_one]
+      _ < _ := mul_lt_mul_of_pos_right (lt_add_of_pos_left _ hm) (Real.exp_pos _)
+  have h := pinned_flat_local_moment_at_threshold hα j hβ hu R m hM hR n V hV P S b hpin
+  have he : β*noiseSourceRate α j*m₀=2*pinnedShellBudget α j u := by
+    dsimp only [m₀,noiseSourceRate]
+    field_simp [hβ'.ne',hc.ne']
     ring
-  rwa [he] at h
+  dsimp only [m] at h
+  rw [mul_add,he,add_right_comm] at h
+  exact h
+
+/-- The corresponding tail for the rooted potential under the very same
+normalized pinned Wilson law and arbitrary data beyond the buffer. -/
+theorem pinned_flat_potential_tail_boundary {α β u : ℝ} (hα : 0<α) (j : ℕ)
+    (hβ : normalizerThreshold α 1 j≤β) (hu : 0≤u) (R : ℕ)
+    (n : ℕ) (V : Field n) (hV : totalAction n V=0)
+    (P S : Finset (NoiseIndex n j)) (b : NoiseConfig n j)
+    (hpin : ∀i∈P, ∀k∈S, dist (origin n j k) (origin n j i)≤4*(R:ℝ)→β*potential (b i)≤u)
+    (m : ℝ) :
+    (pinnedLaw n j β α V P b).real {w | m≤selectedPotential S w} ≤
+      Real.exp ((2*pinnedShellBudget α j u+1+β*noiseSourceRate α j*shellBoundaryLoss α j R)*S.card
+        -β*noiseSourceRate α j*m) := by
+  let μ := pinnedLaw n j β α V P b
+  let Q := {w : NoiseConfig n j | m≤selectedPotential S w}
+  let t := β*noiseSourceRate α j
+  let f (w : NoiseConfig n j) := Real.exp (t*selectedPotential S w)
+  have hb := (historyCost_multiplicative hα (by norm_num : (0:ℝ)<1) j hβ).1
+  have ht : 0≤t := mul_nonneg hb.le (noiseSourceRate_pos hα j).le
+  have hQ : MeasurableSet Q := measurableSet_le measurable_const (continuous_selectedPotential S).measurable
+  have hI : Integrable f μ :=
+    ci μ (Real.continuous_exp.comp (continuous_const.mul (continuous_selectedPotential S)))
+  have hbound (w : NoiseConfig n j) : Q.indicator (fun _=> (1:ℝ)) w ≤ Real.exp (-(t*m))*f w := by
+    rw [show Real.exp (-(t*m))*f w = Real.exp (-(t*m)+t*selectedPotential S w) by rw [←Real.exp_add]]
+    by_cases hw : w∈Q
+    · rw [Set.indicator_of_mem hw]
+      have h := mul_le_mul_of_nonneg_left (show m≤selectedPotential S w from hw) ht
+      exact Real.one_le_exp (by linarith)
+    · rw [Set.indicator_of_notMem hw]
+      exact (Real.exp_pos _).le
+  have h := integral_mono ((integrable_const (1:ℝ)).indicator hQ) (hI.const_mul _) hbound
+  rw [integral_indicator_const _ hQ,smul_eq_mul,mul_one,integral_const_mul] at h
+  have hM := pinned_flat_local_exponential_moment_boundary hα j hβ hu R n V hV P S b hpin
+  refine h.trans ((mul_le_mul_of_nonneg_left hM (Real.exp_pos _).le).trans_eq ?_)
+  rw [←Real.exp_add]
+  congr 1
+  dsimp only [t]
+  ring
+
+lemma shellBoundaryLoss_lt_at_buffer {α m : ℝ} (hα : 0<α) (j : ℕ) (hm : 0<m) :
+    shellBoundaryLoss α j (shellBufferRadius α j m)<m := by
+  rw [shellBoundaryLoss,Real.exp_neg,←div_eq_mul_inv]
+  exact (div_lt_iff₀ (Real.exp_pos _)).mpr (shellBufferRadius_spec hα j hm)
+
+/-- A fixed potential threshold per root admits a buffer independent of
+the inverse coupling. The positive energy paid by the tail remains
+proportional to that coupling. -/
+theorem pinned_flat_potential_per_root_tail {α β u θ : ℝ} (hα : 0<α) (j : ℕ)
+    (hβ : normalizerThreshold α 1 j≤β) (hu : 0≤u) (hθ : 0<θ)
+    (n : ℕ) (V : Field n) (hV : totalAction n V=0)
+    (P S : Finset (NoiseIndex n j)) (b : NoiseConfig n j)
+    (hpin : ∀i∈P, ∀k∈S, dist (origin n j k) (origin n j i)≤
+      4*(shellBufferRadius α j (θ/2):ℝ)→β*potential (b i)≤u) :
+    (pinnedLaw n j β α V P b).real {w | θ*S.card≤selectedPotential S w} ≤
+      Real.exp ((2*pinnedShellBudget α j u+1-β*noiseSourceRate α j*θ/2)*S.card) := by
+  let R := shellBufferRadius α j (θ/2)
+  let t := β*noiseSourceRate α j
+  have hb := (historyCost_multiplicative hα (by norm_num : (0:ℝ)<1) j hβ).1
+  have hδ : shellBoundaryLoss α j R≤θ/2 := (shellBoundaryLoss_lt_at_buffer hα j (by positivity)).le
+  have h := pinned_flat_potential_tail_boundary hα j hβ hu R n V hV P S b hpin (θ*S.card)
+  refine h.trans (Real.exp_le_exp.mpr ?_)
+  have hprod := mul_le_mul_of_nonneg_left hδ (show 0≤t from
+    mul_nonneg hb.le (noiseSourceRate_pos hα j).le)
+  exact (mul_le_mul_of_nonneg_right
+    (show 2*pinnedShellBudget α j u+1+t*shellBoundaryLoss α j R-t*θ ≤
+      2*pinnedShellBudget α j u+1-t*θ/2 by linarith)
+    (Nat.cast_nonneg S.card)).trans_eq' (by ring)
 
 /-- A selected-set exponential moment for rooted noise under the actual
 full-Haar posterior at a flat retained field. -/
@@ -898,36 +1217,40 @@ theorem fixed_flat_local_exponential_moment {α β : ℝ} (hα : 0<α) (j : ℕ)
       (fun _ hi=>False.elim (notMem_empty _ hi)) S
 
 open SU2WilsonCoordinates (Vector expChart expChart_zero measurePreserving_pi_expChart logHaar)
-open WilsonCurrentScoreNormalForm (Complement complementL complementL_apply fiberRawCost fiberRawCost_eq_full law_fiberRawCost)
+open WilsonCurrentScoreNormalForm (Complement complementL complementL_apply fiberRawCost law_fiberRawCost)
 open SU2WilsonAveragedRelativeEntropy (freeMarginalFiberLaw freeMarginalFiberCost
-  integral_freeMarginalFiberLaw freeMarginalFactor_eq_logHaar)
-open SU2WilsonAveragedSmallFieldHessian (fixedChartCost)
+  integral_freeMarginalFiberLaw freeMarginalFactor_eq_logHaar joinSelectedLinear freeCoordinateCost)
 
-/-- At the identity retained field and aligned pins, the complementary
-log law transports to the exact pinned group law. The equality retains
-both the actual joint weight and its normalizer. -/
-theorem integral_zero_fiber_group (n j : ℕ) (β α : ℝ) (P : Finset (NoiseIndex n j))
-    (F : NoiseConfig n j→ℝ) (hF : Measurable F) :
-    (∫B : Complement n j P→Vector,F (fun i=>expChart (complementL P B i))
-      ∂freeMarginalFiberLaw n j β α 1 (fun _=>1) P 0)=
-        ∫w,F w ∂pinnedLaw n j β α 1 P 1 := by
+/-- At the identity retained field, prescribed logarithmic values and
+their group images define the same complementary integral, with exactly
+the same Wilson history weight and partition. -/
+theorem integral_fiber_group (n j : ℕ) (β α : ℝ) (P : Finset (NoiseIndex n j))
+    (a : P→Vector) (F : NoiseConfig n j→ℝ) (hF : Measurable F) :
+    let b : NoiseConfig n j := fun i=>expChart (joinSelectedLinear P (a,0) i)
+    (∫B : Complement n j P→Vector,F (fun i=>expChart (joinSelectedLinear P (a,B) i))
+      ∂freeMarginalFiberLaw n j β α 1 (fun _=>1) P a)=
+        ∫w,F w ∂pinnedLaw n j β α 1 P b := by
+  let b : NoiseConfig n j := fun i=>expChart (joinSelectedLinear P (a,0) i)
   let W:=fixedWeight n j β α 1
-  let fill := WilsonPinnedIntegral.fill P (1 : NoiseConfig n j)
+  let fill := WilsonPinnedIntegral.fill P b
+  have hjoin (B : Complement n j P→Vector) (i : NoiseIndex n j) :
+      joinSelectedLinear P (a,B) i=(if h : i∈P then a ⟨i,h⟩ else B ⟨i,h⟩) := rfl
   let E (B : Complement n j P→Vector) (i : Complement n j P) := expChart (B i)
   have hfill : Continuous fill := by
     apply continuous_pi
     intro i
     by_cases hi : i∈P
     · simpa only [fill,WilsonPinnedIntegral.fill,dite_eq_left hi] using
-        (continuous_const : Continuous (fun _ : Complement n j P→SU2=> (1 : NoiseConfig n j) i))
+        (continuous_const : Continuous (fun _ : Complement n j P→SU2=> b i))
     · simpa only [fill,WilsonPinnedIntegral.fill,dite_eq_right hi] using continuous_apply (⟨i,hi⟩ : Complement n j P)
-  have he (B : Complement n j P→Vector) : (fun i=>expChart (complementL P B i))=fill (E B) := by
+  have he (B : Complement n j P→Vector) : (fun i=>expChart (joinSelectedLinear P (a,B) i))=fill (E B) := by
     funext i
-    by_cases hi : i∈P <;> simp [fill,E,WilsonPinnedIntegral.fill,complementL_apply,hi,expChart_zero]
+    by_cases hi : i∈P <;> simp [fill,E,b,WilsonPinnedIntegral.fill,hjoin,hi]
   have hW (B : Complement n j P→Vector) :
-      Real.exp (-freeMarginalFiberCost n j β α 1 (fun _=>1) P (0,B))=W (fill (E B)) := by
-    change Real.exp (-fiberRawCost n j β α P B)=_
-    rw [fiberRawCost_eq_full,←he]
+      Real.exp (-freeMarginalFiberCost n j β α 1 (fun _=>1) P (a,B))=W (fill (E B)) := by
+    rw [←he]
+    unfold freeMarginalFiberCost freeCoordinateCost
+    rw [WilsonCurrentWard.freeHistory_one_eq_fixedRootMap]
     rfl
   have hmp : MeasurePreserving E (Measure.pi (fun _ : Complement n j P=>logHaar))
       (volume : Measure (Complement n j P→SU2)) := measurePreserving_pi_expChart _
@@ -935,21 +1258,37 @@ theorem integral_zero_fiber_group (n j : ℕ) (β α : ℝ) (P : Finset (NoiseIn
       (∫B,G (E B) ∂Measure.pi (fun _ : Complement n j P=>logHaar))=
         ∫u,G u ∂Measure.pi (fun _ : Complement n j P=>volume) := by
     rw [←MeasureTheory.volume_pi,←hmp.map_eq,integral_map hmp.measurable.aemeasurable hG.aestronglyMeasurable]
-  rw [integral_freeMarginalFiberLaw,freeMarginalFactor_eq_logHaar,integral_pinnedLaw n j β α 1 P 1 F hF]
-  change (∫B : Complement n j P→Vector,Real.exp (-freeMarginalFiberCost n j β α 1 (fun _=>1) P (0,B))*
-      F (fun i=>expChart (complementL P B i)) ∂Measure.pi (fun _=>logHaar)) /
-    (∫B : Complement n j P→Vector,Real.exp (-freeMarginalFiberCost n j β α 1 (fun _=>1) P (0,B))
+  change _=∫w,F w ∂pinnedLaw n j β α 1 P b
+  rw [integral_freeMarginalFiberLaw,freeMarginalFactor_eq_logHaar,integral_pinnedLaw n j β α 1 P b F hF]
+  change (∫B : Complement n j P→Vector,Real.exp (-freeMarginalFiberCost n j β α 1 (fun _=>1) P (a,B))*
+      F (fun i=>expChart (joinSelectedLinear P (a,B) i)) ∂Measure.pi (fun _=>logHaar)) /
+    (∫B : Complement n j P→Vector,Real.exp (-freeMarginalFiberCost n j β α 1 (fun _=>1) P (a,B))
       ∂Measure.pi (fun _=>logHaar)) = _
   simp_rw [hW,he]
   rw [hint (fun u=>W (fill u)*F (fill u)) ((W.continuous.measurable.comp hfill.measurable).mul
     (hF.comp hfill.measurable)),hint (fun u=>W (fill u)) (W.continuous.measurable.comp hfill.measurable)]
+
+/-- The same coordinate identification for aligned pins. -/
+theorem integral_zero_fiber_group (n j : ℕ) (β α : ℝ) (P : Finset (NoiseIndex n j))
+    (F : NoiseConfig n j→ℝ) (hF : Measurable F) :
+    (∫B : Complement n j P→Vector,F (fun i=>expChart (complementL P B i))
+      ∂freeMarginalFiberLaw n j β α 1 (fun _=>1) P 0)=
+        ∫w,F w ∂pinnedLaw n j β α 1 P 1 := by
+  have hzero : (fun i=>expChart (joinSelectedLinear P (0,0) i))=(1 : NoiseConfig n j) := by
+    have h : (0,0)=(0 : (P→Vector) × (Complement n j P→Vector)) := rfl
+    rw [h,map_zero]
+    funext i
+    exact expChart_zero
+  have h := integral_fiber_group n j β α P 0 F hF
+  dsimp only at h
+  rw [hzero] at h
+  exact h
 
 open WilsonHaarCompensation (law)
 open WilsonHaarCorrectionMoments (law_root_bound integrable_continuous)
 open WilsonCurrentSourceGeometry (norm_sq_le_potential)
 open WilsonCurrentHessianRemainder (regularFactors badProfile badProfile_integrable)
 open WilsonCurrentScoreEnergy (activeProjection active_norm_coordinate selectedDirection_mass)
-open SU2WilsonAveragedRelativeEntropy (joinSelectedLinear)
 open Mettapedia.ProbabilityTheory.LocalConvexity (mass)
 open WilsonCurrentScoreForcing (mask mask_square sum_mask_square)
 
