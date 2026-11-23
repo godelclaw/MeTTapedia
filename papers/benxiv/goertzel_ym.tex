@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1199f42abd6b3b8fa12cfcaa58fc9abcdc7cf1f6/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1199f42abd6b3b8fa12cfcaa58fc9abcdc7cf1f6/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1199f42abd6b3b8fa12cfcaa58fc9abcdc7cf1f6/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9c641025ca2e576033bd41d3918e6d3e33ba5367/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9c641025ca2e576033bd41d3918e6d3e33ba5367/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9c641025ca2e576033bd41d3918e6d3e33ba5367/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -55,58 +55,38 @@ Formal Estimates and the Weak-Coupling Bridge}
 \begin{abstract}
 Ben Goertzel's Yang--Mills programme combines Wilson lattice gauge theory,
 renormalization, stopping-scale polymer expansions, observable transport
-and Osterwalder--Schrader reconstruction. For the actual four-dimensional
-SU(2) Wilson law, Lean verifies exact Haar blocking and observable transport,
-and volume-uniform spatial contraction on an explicit strong-coupling
-interval. At large $\beta$, actual generated-law covariance budgets cover
-the first two discarded plaquette contributions. The arbitrary-depth
-absolute budget is nonspatial.
+and Osterwalder--Schrader reconstruction. For the four-dimensional
+SU(2) Wilson law, Lean verifies exact Haar blocking and transport and
+volume-uniform spatial contraction on an explicit strong-coupling
+interval. At large inverse coupling, covariance estimates cover
+the first two discarded plaquette contributions, and the all-depth
+absolute budget lacks spatial decay.
 
-Anchored paths and the four-rest-path pivot candidate admit cheap curved
-lifts. Full-cell averaging retains Maxwell stiffness with coefficient one.
-Its positive normalized SU(2) kernel gives exact generated measures,
-histories and covariance towers. A classical history comparison bounds
-the retained Wilson action, including near-zero path means; its
-finite-temperature threshold depends on depth. All-flat Gaussian
-elimination preserves stiffness, background partitions and regional source
-entropy uniformly in volume and depth. Every flat SU(2) field has a
-constant Cartan gauge representative retaining its winding holonomies.
-Exact local color identities identify its complete current Gaussian law
-and spatial quadratic-curvature covariance at penalty four.
+Anchored paths and the four-rest-path pivot candidate admit cheap
+curved lifts. Full-cell averaging retains Maxwell stiffness with
+coefficient one, and its positive normalized SU(2) kernel gives the
+exact generated measures. A classical history comparison controls the
+retained Wilson action, including zero path means, with a
+depth-dependent finite-temperature threshold. Gaussian elimination
+at flat retention preserves stiffness and source entropy uniformly
+in depth and volume with winding holonomies retained.
 
-Exact Haar responses retain contact terms and score variance. The first
-generated law has full-Haar source and bad-pattern entry. Minimum-adjusted
-regional and primitive estimates retain their normalizers. Under the full
-posterior at a flat retained field, summing over the collar bounds complete
-winding sources and marked bad patterns with thermal-size root pins, a
-fixed source rate and depth-dependent entropy. A finite buffer suffices
-for the root-potential bound with arbitrary prescribed fields beyond it.
-At identity and aligned
-pins the mean Hessian contact error and the correction second moment
-are bounded uniformly in coupling and volume at fixed depth. A stationary
-Haar correction pays the mixed contact on the exact first-two-layer
-marginal. The corresponding mean Ward contact has spatial decay at
-fixed depth. Long-range score covariance and the reference interface
-comparison remain open.
+Full-Haar source and bad-pattern bounds at flat retention use actual
+regional partitions. A finite buffer suffices for root-potential
+control with arbitrary distant pins. Exact responses retain Haar
+contacts and score variance, and the stationary correction pays the
+mixed Ward term on the actual first-two-layer marginal. A two-replica
+argument gives full-law score decay at flat retention and a
+volume-uniform signed reserve at identity and aligned pins at fixed
+depth. The ordered-path reference matches the quadratic form at each
+flat field and retains winding responses. Local curvature tilts
+cover outgoing mean defects in the marked joint law. Thermal-quiet
+examples refute full-forward log-coordinate convexity.
 
-A compact curvature-direction variance theorem needs no counting-metric
-gap. An ordered-path reference matches the generated quadratic form at
-every flat field and depth. Its exact winding correction has spatial
-bounds uniform in volume and depth at each finite derivative order,
-including repeated-link contacts. At large $\beta$ the unsourced reference
-has a uniform regular-chart gap and inverse decay. Selected reference
-tilts up to $1/64$ retain a reserve. After integrating the current
-complement and all older fields, the actual selected law has exact
-curvature along a coherent one-cell gauge rotation at the reference.
-Pinned patch rotations and conditional cores admit minimum-adjusted
-Haar estimates. An explicit local curvature tilt covers outgoing
-mean defects, including zero means, in the marked joint law.
-Thermal-quiet fields refute full-forward log-coordinate convexity.
-
-The repeatable weak-coupling step requires sources derived from each
-current effective form, nonlinear curvature and winding estimates,
-connected bad-region activities and a positive signed contact-minus-variance
-reserve. RG gain, all-order control, original-mark spatial decay,
+The repeatable weak-coupling step requires fresh sources from each
+generated form, depth-uniform signed reserves on the regular retained
+domain and connected activities with their interface normalizers.
+RG gain, original-observable decay through the certified chain,
 weak-to-strong entrance and continuum construction remain open.
 \end{abstract}
 
@@ -2510,7 +2490,8 @@ level. It is not a supremum at fixed retained backgrounds, an ordered
 response bound, a collar/completed-reference partition comparison, or
 an estimate on the posterior score variance. Here $\beta$ is the
 original coupling, not an inductively evolved running coupling.
-The unconditioned signed reserve and its nonlinear iteration remain open.
+The depth-uniform signed reserve on the regular retained domain
+and its nonlinear iteration remain open.
 
 \paragraph{Fourth center response under the actual first generated law.}
 The same local source slack now pays every curvature power:
@@ -6178,8 +6159,8 @@ Haar contact $2/3$ remains separate. This comparison pays the known
 normalizer part of the origin form. For nonzero compensating history shifts, forcing bounds remain required.
 The following estimates treat unshifted retained and selected-current
 sources; they do not bound spatial norms of the solved corrections. Neither comparison extends the Hessian bound to a curved
-chart or estimates the integrated score variance; the unconditioned
-signed reserve and linear-depth nonlinear RG trajectory remain open.
+chart or estimates the integrated score variance; the signed reserve on nonflat backgrounds and the linear-depth nonlinear
+RG trajectory remain open.
 
 \paragraph{Spatial forcing for the unshifted retained score.}
 Here retain the coarse field $V$ and integrate the complete independent
@@ -7750,8 +7731,9 @@ These are two-region estimates for the charged Gaussian reference.
 They do not construct the actual regional Haar activities, bound their
 local normalizers, or reconstruct an arbitrary connected expansion.
 A moving reference measure contributes its density-ratio derivatives;
-it cannot be treated as fixed without that comparison. The full-Haar
-signed reserve remains open. The corresponding APIs are
+it cannot be treated as fixed without that comparison. The
+depth-uniform full-Haar reserve on the regular retained domain remains
+open. The corresponding APIs are
 \path{conditionalGaussian_region_covariance},
 \path{conditionalGaussian_region_second} and the reusable
 \path{normalized_pair_correction_bound}.
@@ -15460,8 +15442,9 @@ $r=(\log\beta)/(2\eta_j)$ using the volume weight at rate $\eta_j/2$ and applyin
 $O_{\alpha,j}(\beta^{3/4})$ for that part. The Ward term of the far
 pairing is summable by the Lean estimate. The remaining far term is
 the covariance of the actual local scores under the full pinned law.
-A bound uniform in volume at fixed depth, followed by the required
-regular-background and depth comparisons, remains to be proved.
+The two-replica estimate below bounds this term uniformly in
+volume at fixed depth. The nonflat and depth-uniform comparisons
+remain open.
 See \ymlean{WilsonCurrentMarginalResponse}.
 
 \paragraph{Exterior comparison over a finite radius.}
@@ -15511,6 +15494,262 @@ identity and fixed depth on that volume window.
 A volume-uniform bound by row summation requires a regional error
 summable in distance. Joint conditional marginals away from one
 changed boundary pin provide a test of that dependence.
+
+\paragraph{One prescribed root and the conditioning error.}
+Let $\nu_\xi,\nu_\zeta$ be the actual regional laws on the same
+free coordinates $D$. The increment $\Delta$ is the complete cost
+with exterior $\xi$ minus that with exterior $\zeta$ on these
+coordinates. For a continuous mark $F$, Lean proves the exact identity
+\[
+ \nu_\xi(F)-\nu_\zeta(F)
+ =\frac{\operatorname{Cov}_{\nu_\zeta}(F,e^{-\Delta})}
+        {\nu_\zeta(e^{-\Delta})}.
+\]
+For a change at one exterior root $v$, $\Delta$ has range four from
+$v$, and $|\Delta|\leq r=(6+18\alpha)\beta\,{\rm ch}(\xi_v,\zeta_v)$
+when $\alpha,\beta\geq0$. The modulus precedes volume and depth.
+For $|F|\leq B_F$ and a common measurable event $A$ of positive
+probability, the error in comparing the two expectations after
+restricting and renormalizing on $A$ is at most
+\[
+  10e^4 B_F r\bigl[\nu_\xi(A^c)+\nu_\zeta(A^c)\bigr].
+\]
+The probability factors refer to the full endpoint laws. Thus
+the error is proportional to the pin change, including at infinitesimal
+displacement. See \ymlean{WilsonCurrentMarginalResponse}.
+
+An analytic finite-block test permits arbitrary values at a set $H$
+of pins containing $v$, with all other pins in the interaction collar
+thermal. Put $U$ equal to the free roots within distance $4R+4$ of $H$
+with $R$ from \eqref{eq:full-haar-buffer-tail} at $\theta=\rho^2/8$.
+Choose $A$ to require regularity outside distance $4R$ of $H$. Its
+complement has probability at most $|D|e^{h-k_j\beta}$ at either endpoint,
+with $h=2B_{j,u}+1$ for the common thermal pin bound $u$.
+On $A$, after fixing $U$, the regular free law has regular interface
+data and uses its exact conditional partition. The weighted reflection
+comparison with a weight growing away from a moved interface root
+gives a total log-distance coupling cost at most $C_{\rm one}$ times
+that root's displacement, with
+$C_{\rm one}=(2M/\lambda)e^{4a}\sqrt{N_j(4)V_j(2a)}$ and $N_j(t)$
+the root-ball count bound used below. For marks $F$ that are $1$-Lipschitz in the
+sum of chord distances the halo-conditioned means have oscillation
+at most $2(1+\rho C_{\rm one})|U|$. The normalized likelihood at the
+two endpoints of the common restriction is between $e^{-2r}$ and
+$e^{2r}$. Combining the likelihood and the conditioning error gives
+\[
+ |\nu_\xi(F)-\nu_\zeta(F)|
+ \leq r\bigl[4e^2(1+\rho C_{\rm one})|U|
+          +40e^4 |D|^2 e^{h-k_j\beta}\bigr].
+\]
+For a bounded number of exceptional pins and a block side proportional
+to $\beta$, with a sufficiently large proportionality constant, this
+fits a whole-block influence budget of order block side. The halo
+charge grows as boundary area if the entire boundary is exceptional.
+For the signed covariance the following argument uses the original
+thermal-pinned ensemble and avoids that boundary supremum.
+
+\paragraph{Volume-uniform covariance under the flat-retained law.}
+The result in this paragraph is analytic. Fix $\alpha\in[4,8]$,
+history depth $j$ and a thermal pin bound $u\geq0$, before volume,
+flat retained field $V$, pins or observable frames. The law $\mu$
+is the full pinned posterior with $\beta\psi(b_i)\leq u$ at each pin.
+Let $\rho$, $\lambda$, $M$ and $a=\frac14\log(1+\lambda/(2M))$
+be the regular log radius, gap divided by $\beta$, row bound divided
+by $\beta$ and rate from the preceding regular comparison.
+Write $N_j(t)=4e\,m_j[10(t+1)]^4$ for a root-ball count bound,
+with $m_j$ the exact multiplicity per site. This follows from the
+weighted volume bound at $1/(t+1)$. Put $\eta=a/8$.
+Take $\beta\geq1$, above the fixed-depth normalizer and regular
+Hessian thresholds and above $8u/\rho^2$. Thus the pinned logs are
+regular. We consider local marks $F,G$ supported within distance
+four of roots $p,q$, respectively. They have sup bounds $B_F,B_G$
+and local log Lipschitz bounds $L_F,L_G$ in the sup norm, with a
+smooth second derivative in each regular free chart.
+
+\emph{Regular part.}
+For any shape of regular region $J$ and its regular exterior strip,
+retain the complete local log-Haar Hamiltonian $U_J$ on the product
+$\rho$-balls. The Hessian gap and range-four bound follow from the
+actual factors touching $J$, by putting unused fields to the identity
+and compressing the full Hessian. With a weight growing as
+$e^{a d(z,i)}$ away from an interface pin $z$, the reflected coupling
+for a change at $z$ gives
+\[
+ \mathbb E\|X_i-Y_i\|
+ \leq K_a e^{-a d(z,i)}\|x_z-y_z\|,
+ \qquad K_a=\frac{2M}{\lambda}e^{4a}\sqrt{N_j(4)}.
+\]
+The forcing is supported within four of $z$ and the Hessian
+conjugation costs at most $\beta\lambda/2$.
+The product normal cones yield nonpositive weighted reflection terms.
+Apply the same argument with a small source $\tau G$, retaining
+the original Hessian for dissipation and using $\tau\nabla G$ as
+the forcing near $q$. For sufficiently small $|\tau|$ the perturbed
+potential is convex on the compact balls. Differentiating the
+normalized expectation at $\tau=0$ gives
+\begin{equation}\label{eq:replica-regular-cov}
+ |\operatorname{Cov}_{J}(F,G)|
+ \leq \frac{2e^{8a}\sqrt{N_j(4)}}{\beta\lambda}
+          L_F L_G e^{-a d(p,q)} .
+\end{equation}
+This applies at fixed values of every other field on which a mark
+depends, provided its stated local Lipschitz bound holds. The
+reflected dynamics uses the invariant density from
+\cite[Section~3]{bubeck-eldan-lehec}.
+
+\emph{The exact paired sectors.}
+Draw independent $X,Y$ from $\mu$ and let $B$ be the union of their
+free roots with log norm greater than $\rho$. The checked potential
+tail gives a probability at most $\exp[(h-k_j\beta)|T|]$ that every
+root of a prescribed $T$ is bad in one replica. Sum over choices
+of the witness replica at each root, using independence of $X,Y$,
+to obtain
+\[
+ {\mathbb P}(T\subset B)\leq p_*^{|T|},\qquad
+ p_*=2e^{h-k_j\beta}.
+\]
+For a fixed $B$, group its seeds using edges of length at most
+$\ell+8$ and dilate each component by four in the free root space.
+These halos have pairwise distance greater than $\ell$, where
+$\ell\geq5$. Their complement $J$ is regular in both replicas.
+The halo roots incident to $J$ are regular as well, since every
+factor touching a bad root has all its free variables within
+distance four of that root. Conditional on the halo values and
+$B$, the fields on $J$ have their two independent normalized
+regular laws. The union constraint on each halo is invariant under
+exchanging its two copies. Raw factors off $J$ each involve at most
+one halo and the fixed pins.
+
+Let $G_J(x)$ be the negative log partition obtained by integrating
+$J$ against the regular chart, with $x$ the interface logs.
+The joint halo density has the factor
+$\exp[-G_J(x)-G_J(y)]$ and the raw local halo weights. Differentiating
+the actual partition gives $D_t G_J$ as the mean of $D_tU_J$.
+The one-pin coupling controls this mean after changing a different
+interface root $v$, and the direct term at fixed $J$ has range four.
+For unit directions this yields the full mixed bound
+\[
+ \lvert D_v D_t G_J\rvert
+ \leq \beta C_{\rm int}e^{-a d(t,v)},
+ \qquad C_{\rm int}=M e^{4a}(1+K_a).
+\]
+Indeed $D_t U_J$ has a free derivative row sum at most $\beta M$
+and free support within four of $t$. The direct boundary derivative
+has the same $\beta M$ bound and gives the first term of $1+K_a$.
+This includes coincident and contact terms. Each compact integral
+is positive and depends smoothly on the regular logs, with boundary
+bounds by continuity.
+
+\emph{Expansion and counting.}
+Order the interface roots. Telescope $G_J$ by adding roots in
+that order. At each root $t$, telescope its increment again by
+including earlier roots in balls of increasing integer radius $r$.
+The exact terms $\phi_{t,r}$ have radius-$r$ supports. For $r\geq1$
+the mixed bound, integrated along the increment of $t$ and the
+new shell variables, gives
+\[
+ \|\phi_{t,r}\|_\infty
+ \leq \beta C_{\rm int}\rho^2 N_j(r)e^{-a(r-1)}.
+\]
+Terms within one halo stay in its weight. A term meeting more
+than one halo has $r\geq\ell$. For such a term $i$, write its
+paired factor as $c_i(1+g_i(x,y))$ with
+$c_i=\exp(-2\|\phi_i\|_\infty)$ and $g_i\geq0$.
+The positive expansion gives one auxiliary open label per term.
+At fixed $B$ and halo fields the labels are independent, with
+conditional opening probability at most
+$b_r=\min(1,4\beta C_{\rm int}\rho^2 N_j(r)e^{-a(r-1)})$.
+At fixed labels one may exchange copies on a whole connected
+component of halos joined by the open supports. Both the paired
+factors and the local union restrictions preserve the weight.
+
+Cover the connectivity with radius-$(\ell+8)$ balls at bad seeds
+and radius-$r$ balls at open labels. For distinct objects the
+joint occupancy is bounded by the product of $p_*$ for seeds and
+$b_r$ for labels. This follows by conditioning on the original
+pair and then applying the prescribed-set tail. Thus the
+probability estimate retains the actual sector weights. A
+uniform weighted incidence bound in the object graph is
+\[
+ Q=p_* N_j(\ell+8)^2e^{2\eta(\ell+8)}
+       +\sum_{r\geq\ell} b_r N_j(r)^2e^{2\eta r}.
+\]
+One factor of $N_j$ counts possible centers and one counts
+overlap sites. Let $D_a$ bound $N_j(r)^3e^{-ar/4}$, with the
+explicit choice $D_a=(4e\,m_j10^4)^3e^{a/4}(48/a)^{12}e^{-12}$.
+Set $C_b=4 C_{\rm int}\rho^2 e^aD_a/(1-e^{-a/2})$
+and $\ell=5+\lceil(2/a)\log(1+4C_b\beta)\rceil$.
+Then the bond sum is less than $1/4$. Require the seed term
+to be at most $1/4$. For $\beta\geq1$ it is bounded above by
+$C_s\beta^9 e^{-k_j\beta}$ with
+\[
+ C_s=2 e^{h+28\eta}(4e\,m_j10^4)^2
+         (15+2/a)^8(1+4C_b)^{17/2}.
+\]
+Indeed $\ell+8\leq14+(2/a)\log(1+4C_b\beta)$.
+Thus $\beta\geq (2/k_j)\log(1+4 C_s(18/(e k_j))^9)$ suffices.
+All choices precede volume and the sector. A connection contains a self-avoiding path of
+objects. Their joint occupancy bound times
+$\exp(\eta\sum\operatorname{diam})$ sums to at most $Q^m$
+over $m$-object paths starting at a given site, by successive
+overlap sums. A connection between radius-$r$ at $p$
+and radius-$s$ at $q$ therefore has probability at most
+$N_j(r)e^{-\eta[d(p,q)-r-s]}Q/(1-Q)$.
+
+\emph{Paying the signed pairing.}
+Use the exact identity
+$2\operatorname{Cov}_\mu(F,G)=
+  \mathbb E[(F(X)-F(Y))(G(X)-G(Y))]$.
+Conditional on $B$ and halo fields, the two regular covariances are
+paid by \eqref{eq:replica-regular-cov}. For the remaining product
+of differences of regular mean marks, telescope each mean by
+retaining halo variables in growing balls. Its radius-four
+term is bounded by $B_F$. The radius-$r$ increment for $r\geq5$
+is bounded by
+$\rho L_F K_a e^{4a}N_j(r)e^{-a(r-1)}$ by the one-pin comparison.
+In evaluating a truncated mean use the same regular integral
+with absent halo coordinates set to the identity. It is defined
+for all regular interface values and arbitrary halo interiors.
+
+On the event that the two increment supports are disconnected,
+exchange the components touching the first increment. Its
+two-copy difference changes sign, while the second is unchanged.
+This is an involution of the exact conditional weight. Thus
+only connected events enter each product. Summing their
+probabilities gives, with
+\[
+ T_F=B_F N_j(4)e^{4\eta}
+ +\rho L_F K_a e^{4a}
+   \sum_{r\geq5} N_j(r)^2 e^{\eta r-a(r-1)}
+\]
+and the analogous $T_G$,
+\begin{equation}\label{eq:flat-replica-clustering}
+ |\operatorname{Cov}_\mu(F,G)|\leq
+ \left[\frac{2e^{8a}\sqrt{N_j(4)}}{\beta\lambda}L_F L_G
+          +2T_F T_G\right]e^{-\eta d(p,q)} .
+\end{equation}
+Large components require no size restriction in this count.
+Their geometric reach comes from connected occupied objects
+with the actual joint probability estimates.
+
+At identity retention and zero selected logs the actual unit
+spike scores have
+$B_f=134\pi\beta^2\,G_{\rm gl}$ and $L_f=134\beta^2\,G_{\rm gl}$
+from the global factor Hessian, with $G_{\rm gl}$ equal to
+\path{globalFactorBudget}. For far separation
+$d>K\log\beta$ with $K\geq8/\eta$, the far covariance row from
+\eqref{eq:flat-replica-clustering} is bounded independently of
+$\beta$ by the volume bound at rate $\eta/2$. Take $K$ also
+at least the inverse of the stationary Ward decay rate.
+The far Ward row is then $O_{\alpha,j}(\sqrt\beta)$, and the
+near pairing is $O_{\alpha,j}(\sqrt\beta(1+\log\beta)^4)$
+by the local second moments and the root-ball count.
+Including the three colours, their sum is $o(\beta)$ uniformly
+in volume at fixed $j$. It pays the pairing budget in
+\eqref{eq:active-signed-reserve} and yields the positive reserve
+on the full identity-retained aligned fiber. The extension to
+regular nonflat retained fields and the depth-uniform rates
+required for iteration remain open.
 
 \paragraph{Coupled Haar source flow and its remaining nonlinear cost.}
 An alternative source comparison changes the current and older fields
@@ -16810,6 +17049,9 @@ gives exact cancellation on every older fiber.
 \eqref{eq:active-signed-reserve}. \path{stationary_shift_coordinate_decay}
 localizes the actual finite-coupling shift, and
 \path{mean_stationary_mixed_contact_tail} sums the Ward part of the far row.
+\path{regionLaw_pin_response} gives the exact likelihood covariance,
+and \path{regionLaw_pin_conditioning_error} pays the discarded event
+with both actual probabilities and the pin chord.
 \ymlean{WilsonHistoryCollarConcentration} proves the local buffered source,
 \path{pinned_flat_potential_tail_boundary} and
 \path{pinned_flat_potential_per_root_tail} in the exact group law.
@@ -18622,6 +18864,23 @@ Their sufficient condition controls the joint marginal away from
 a small neighborhood of that site. A compact-group analogue for
 the actual Wilson conditional laws requires a summable estimate
 of that joint dependence.
+Van den Berg \cite[Theorem~1]{van-den-berg-disagreement} uses the
+exchange of two realizations along disagreement components for
+countable-spin Markov fields with the same specification on a
+countable locally finite graph. In the compact-group calculation
+the typical spins already differ. The relevant components come
+from the union of bad roots and the positive expansion of the
+regular interface interactions. The exchange and the quantitative
+connection bounds above apply directly to the finite normalized
+Wilson law. Bricmont, Lebowitz and Pfister
+\cite[Theorem~1 and Section~V]{blp-bounded-spins} prove low-temperature
+clustering for the square-lattice nearest-neighbor ferromagnet with
+Lebesgue single-spin measure on $[-1,1]$ and plus boundary conditions.
+Their general finite-range contour expansion uses a translation
+invariant ferromagnetic interaction and an even single-spin law
+with endpoint mass or controlled density. They state the correlation
+extension for systems with the decomposition property. The Wilson
+root factors use a separate regular Hessian and full-law tail.
 Benzi,
 Boito and Razouk \cite{benzi} study spectral-projector decay for Hermitian
 families with bounded spectra, controlled sparsity and a stable gap; our
@@ -19046,6 +19305,18 @@ R.~Fern\'andez and J.~Slawny,
 \emph{Inequalities and many phase transitions in ferromagnetic systems},
 Communications in Mathematical Physics \textbf{121}, 91--120 (1989).
 \href{https://webspace.science.uu.nl/~ferna107/papers/fersla89.pdf}{Primary text}.
+
+\bibitem{van-den-berg-disagreement}
+J.~van den Berg, \emph{A uniqueness condition for Gibbs measures, with
+application to the 2-dimensional Ising antiferromagnet},
+Communications in Mathematical Physics \textbf{152}, 161--166 (1993).
+\href{https://ir.cwi.nl/pub/2298/2298D.pdf}{Primary text}.
+
+\bibitem{blp-bounded-spins}
+J.~Bricmont, J.~L.~Lebowitz and C.~E.~Pfister,
+\emph{Low temperature expansion for continuous-spin Ising models},
+Communications in Mathematical Physics \textbf{78}, 117--135 (1980).
+\href{https://sites.math.rutgers.edu/~lebowitz/PUBLIST/jll.pub_199.pdf}{Primary text}.
 
 \bibitem{demko-moss-smith}
 S.~Demko, W.~F.~Moss and P.~W.~Smith,

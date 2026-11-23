@@ -7044,13 +7044,23 @@ four. `stationary_shift_coordinate_decay` proves exponential decay of
 its actual finite-coupling shift. `mean_stationary_mixed_contact_exp` and
 `mean_stationary_mixed_contact_tail` control the signed Ward contact
 between spikes, including the average cost of bad factors. Their
-constants precede volume at each fixed depth. The remaining far
-pairing is the covariance of the original local scores. The
-depth-uniform and nonflat estimates are open. The paper gives an
-analytic finite-radius comparison for the exact exterior-conditioned
-score with a full-Haar error controlled on an explicit exponential
-volume window at fixed depth. An all-volume row requires a remainder
-summable in distance.
+constants precede volume at each fixed depth. The exact finite
+change of one pin has range four, with cost bounded by
+`(6+18*alpha)*beta` times the pin chord. `regionLaw_pin_response`
+uses the normalized likelihood covariance. The conditioning
+error from a common nonnull event is at most `10*exp(4)` times
+the mark bound, cost modulus and sum of the two bad probabilities.
+
+The paper proves analytic volume-uniform covariance of local
+scores at fixed depth for flat retained fields with thermal pins
+at sufficiently large inverse coupling. It pairs two independent
+actual posteriors, conditions on the union of their bad roots,
+and expands the regular interface partitions into localized
+positive factors. Exchanging copies of disconnected components
+leaves the full sector weight invariant. Connection probabilities
+use the actual prescribed bad-set tails. This gives the signed
+reserve analytically at identity and zero selected logs.
+The nonflat and depth-uniform estimates remain open.
 
 [WilsonHaarTraceMoments.lean](WilsonHaarTraceMoments.lean) removes colour
 independence from the full-Haar correction-moment identity. With
