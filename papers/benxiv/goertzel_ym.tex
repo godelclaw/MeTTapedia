@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b62dbb1033f0c0af9f3a931c666db48dc3ead836/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8f22ef73ee099641ef82262d263e34fafc44f079/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ea4bc7c4cdab4016c1d3db2f1284d876692b26dd/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
@@ -95,9 +95,9 @@ response to its stationary quadratic under the exact older posterior.
 Regional Haar sources retain the exterior cost. Local alignment moments
 bound intermediate-kernel contacts. Supported gauge motions have zero
 compensated older covariance. Relative paths expose the pin-frame
-contact. Haar crossing rotations make the compensated incoming score
-quadratic in the within-cell chords. A finest-field covariance remains
-in the Schur comparison.
+contact. Haar crossing rotations bound the compensated incoming score
+and its diagonal contact by local squared chords under the joint pinned
+law. A finest-field covariance remains in the Schur comparison.
 
 The repeatable weak-coupling step requires fresh sources from each
 generated form, depth-uniform signed reserves on the regular retained
@@ -19037,6 +19037,89 @@ kernel score, and the matched older kinetic response and the outgoing
 terms still have to be controlled under the pinned law. The formal
 statements are in \ymlean{WilsonCrossingRotation}.
 
+\paragraph{The diagonal contact under the joint pinned law.}
+For the ordered pair \(AX+XB\), set \(b=\sqrt B\) using the same
+totalized half rotation. Apply the paired rotation after the inverse of
+the ordinary rooted crossing rotation. The resulting change \(C_t\)
+replaces \(X\) by \(Xg_t^{-1}b g_t b^{-1}\), with \(g_t=e^{t a_\ell}\).
+Both maps hold the within-cell variables fixed and preserve product Haar
+measure. In each pair the infinitesimal right multiplier is
+\(\Delta=b a_\ell b^{-1}-a_\ell\). Adjoint isometry gives
+\[
+ 2\langle a_\ell,\Delta\rangle=-\|\Delta\|^2,\qquad
+ \|\Delta\|\le 2\|b-1\|\|a_\ell\|.
+\]
+Write \(v\) for the pinned row link being varied. Its negative log
+incoming pin score is \(-s\langle v a_\ell,m_\ell\rangle\).
+The derivative of the pair in this score is \(AX\Delta+X\Delta B\).
+Subtract \(2v\Delta\) and use the ordered remainder
+\((AX-v)\Delta+(XB-v)\Delta+X[\Delta,B-1]\). The diagonal identity
+pays the subtracted term. The chord identity
+\(\|Y-v\|^2=2\psi(Yv^{-1})\) and \(2xy\le x^2+y^2\) bound the
+absolute pairing of \(v a_\ell\) with the pair derivative by
+\[
+ \|a_\ell\|^2
+ \bigl(12\psi(B)+2\psi(AXv^{-1})+2\psi(XBv^{-1})\bigr).
+\]
+The two pin error potentials average to
+\(\delta_\ell(v,X)=1-\langle v,m_\ell(X)\rangle\) in the actual row.
+Here \(X\) in \(m_\ell(X)\) denotes the full older field. This defect
+includes both dispersion within the row and mismatch of its mean.
+
+To apply the identity, keep the free current coordinates \(u\) and
+older field \(X\) in the joint posterior. Write \(U(u)\) for the filled
+current field at the prescribed pins, \(V\) for the retained field, and
+\(A_h\) for the actual Wilson prefix of depth \(h\). Its weight is
+\[
+ P(u,X)=A_h(X)K_s(U(u)\mid X)K_s(V\mid U(u)),
+ \qquad d\pi=\frac{P\,dH}{\int P\,dH},
+ \qquad s=4\beta_{\rm start}.
+\]
+The integral is the selected weight with unit mark. Let \(T_t\) apply
+\(C_t\) to \(X\) and fix \(u\). If \(F\) is the incoming pin score
+summed over rows, it may also include the outgoing score, which depends
+only on \(u\). For \(t\ne0\) define
+\[
+ R_t=\frac{P\circ T_t^{-1}/P-1}{t}.
+\]
+The full density score \(R_t\) is centered under \(\pi\).
+The exact finite change of variables gives
+\begin{equation}
+ \operatorname{Cov}_\pi(F,R_t)
+    = \mathbb E_\pi\frac{F\circ T_t-F}{t}
+    \ \longrightarrow\ \mathbb E_\pi[D_CF].
+ \label{eq:crossing-diagonal-contact}
+\end{equation}
+The finite identity needs only a positive continuous compact weight
+and a measurable reference symmetry. In the limit along the exponential
+rays the difference quotients of \(F\) are dominated at each fixed
+geometry by a constant times \(\sum_\ell\|a_\ell\|(\|a_\ell\|+1)\).
+The outgoing term cancels in these quotients. Lean verifies this limit
+and the pointwise bound
+\[
+ |D_CF|\le s\sum_\ell\|a_\ell\|^2
+        (12D_\ell(X)+2\delta_\ell(U(u)_\ell,X)).
+\]
+The ordinary logarithmic score interpretation of
+\eqref{eq:crossing-diagonal-contact} follows by differentiation of
+the full \(P\) along \(C_t\). Its crossing multipliers use the fixed
+within-cell legs, so the half rotation is constant in the curve
+parameter even at an antipode. At each finite prefix depth the
+Wilson action and normalized kernels are smooth in the rotated
+quaternions with bounded first derivatives on the compact fields.
+This also bounds the derivative under the earlier Haar integrals.
+
+If \(\mathbb E_\pi D_\ell\le d\) and
+\(\mathbb E_\pi\delta_\ell\le m\) on the varying rows, the absolute
+contact is at most \(s(12d+2m)\|a\|_2^2\). For \(s\le 8\beta_i\)
+it fits the \(\beta_i\gamma/8\) scale whenever
+\(12d+2m\le\gamma/64\). The bounds and the threshold precede the
+volume. The first-moment premises must hold under the specified joint
+pinned law across the admissible regular fields. Passing to the older
+marginal introduces the conditional covariance over the free current
+coordinates. The stationary shift and the physical older score
+also require their signed comparison at that same reserve scale.
+
 \paragraph{A local curvature and winding bound for the primitive determinant.}
 Take one primitive older layer of the actual Wilson history, at
 width four and identity retention. Let $K(V)$ be its Hessian at
@@ -23221,6 +23304,17 @@ factor for full column rank~\cite[Theorem~1.1]{higham-polar}.
 The estimate \eqref{eq:crossing-compensated-row} uses the signed
 operator identity and the full chord bound, so singular paired
 coefficients remain in the actual Haar integral.
+Shen, Smith and Zhu \cite[Lemmas~3.1--3.3]{shen-smith-zhu-master-loop}
+compute the Lie derivative of the Wilson action and use Haar integration
+by parts on the finite configuration manifold for
+\(\mathrm{SO}(N),\mathrm{U}(N),\mathrm{SU}(N)\) and real inverse coupling.
+Their finite-box generator is symmetric against the original Wilson
+weight. The finite identity \eqref{eq:crossing-diagonal-contact} uses
+a right translation in each crossing fiber with held coefficients.
+Its weight contains the generated prefix and both normalized kernels.
+The local adjoint cancellation supplies a contact estimate for this
+specific motion. The master loop identity alone leaves the needed
+pinned moments and the older signed comparison undetermined.
 For the normalized Wilson block,
 \eqref{eq:averaged-reverse-connector-variance} bounds an integral of
 conditional variances. The two-template example shows how a large
@@ -23801,6 +23895,12 @@ T.~A.~Louis, \emph{Finding the observed information matrix when using
 the EM algorithm}, Journal of the Royal Statistical Society Series B
 \textbf{44}(2), 226--233 (1982).
 \href{https://doi.org/10.1111/j.2517-6161.1982.tb01203.x}{Primary text}.
+
+\bibitem{shen-smith-zhu-master-loop}
+H.~Shen, S.~A.~Smith and R.~Zhu,
+\emph{A new derivation of the finite \(N\) master loop equation for
+lattice Yang--Mills}, arXiv:2202.00880v2 (2024).
+\href{https://arxiv.org/abs/2202.00880v2}{Primary text}.
 
 \bibitem{bubeck-eldan-lehec}
 S.~Bubeck, R.~Eldan and J.~Lehec,
