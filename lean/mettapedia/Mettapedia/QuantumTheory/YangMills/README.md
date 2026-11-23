@@ -7256,6 +7256,20 @@ at least \(L^8/2\) for a test of squared link mass \(L^4\).
 A fixed-retained estimate for the actual Wilson prior must use its
 spatial structure.
 
+[SU2WilsonAveragedOddRows.lean](SU2WilsonAveragedOddRows.lean)
+pairs the sixteen rooted paths by their eight crossing links, with
+disjoint crossing rows and at most \(1/8\) per affine coefficient.
+Under the same incoming and outgoing width, each crossing variable
+whose incoming mean radius is at least \(3/4\) has a global inward
+slope of at least \(s/2\). The outgoing log-normalizer has the
+variance sign also at zero mean. The paper uses these inequalities
+to prove a signed Hessian reserve after integrating any collection
+of crossing links over full Haar at fixed older field. The
+per-row comparison also gives a product probability bound for
+departures from the incoming cubes when the incoming radii are
+regular. The remaining covariance of the conditional means uses
+the exact older and within-cell law.
+
 [WilsonHaarTraceMoments.lean](WilsonHaarTraceMoments.lean) removes colour
 independence from the full-Haar correction-moment identity. With
 `c_i=(C_k B)_i` and `m_ij=partial_(j,k)c_i`, it retains both

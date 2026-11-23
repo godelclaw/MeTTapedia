@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6920309d5a8243980e59ab09f44815924cd06469/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a381195d4d3bc0d0f2e10a520569fef0b0d5c6dd/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ea4bc7c4cdab4016c1d3db2f1284d876692b26dd/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
@@ -99,14 +99,13 @@ side uniformly in depth. On Cartan directions at alignment, the neutral
 determinant satisfies a separate depth-linear curvature bound.
 The leading homogeneous non-Abelian quartic agrees with the Wilson
 quartic at every depth.
-At identity retention the signed full-Haar Hessian has a
-volume-uniform first finite-temperature correction at each fixed
-depth, including the field-dependent kernel normalization.
-Stationary classical link forces contract geometrically toward
-finer scales on an explicit aligned path domain. For the
-centered connector score, an averaged Haar variance bound and
-a gauge-invariant counterexample identify the extra control
-needed at fixed retention.
+At identity retention the signed Haar Hessian has a
+volume-uniform first thermal correction at fixed depth.
+Stationary classical forces contract on an aligned path domain.
+A gauge-invariant example exposes the limitation of the averaged
+connector variance bound at fixed retention. Regular incoming
+means give a positive signed Hessian after full Haar integration
+of crossing links at fixed older field.
 
 The repeatable weak-coupling step requires fresh sources from each
 generated form, depth-uniform signed reserves on the regular retained
@@ -17538,6 +17537,258 @@ action cost to the coherent parity pattern. A normalized
 conditional bound on its susceptibility still needs an
 estimate using the Wilson interaction.
 
+\paragraph{Fixed-retained integration of the crossing links.}
+Consider two adjacent width-$s$ kernels in the actual history,
+and write $Z,U,V$ for the older, current and retained fields.
+The joint weight is $W_{i-1}(Z)K_s(U\mid Z)K_s(V\mid U)$.
+This is the unsourced history.
+Root the current field inside its cells. The rooting gauge is
+identity at the retained anchors and lifts to $Z$ constantly
+on each of its cells. At fixed current tree variables this
+change preserves product Haar on the other current variables
+and on $Z$. Joint gauge invariance gives the same weight
+evaluated on the rooted fields. Integrating the tree variables
+therefore leaves a probability Haar factor, as in
+\path{integral_rootedSection} of \ymlean{SU2WilsonAveragedRooted}.
+In this statement
+$Z$ is fixed in the resulting absolute group coordinates.
+
+Write $q_\epsilon$ for a direction-$\mu$ link at offset
+$\epsilon_\mu=1$ in the cell of the coarse link $(x,\mu)$.
+Its two paths have products $a_\epsilon q_\epsilon$ and
+$q_\epsilon b_\epsilon$, where the two unit within-cell
+coefficients lie in cells $x$ and $x+e_\mu$. Every one of the
+eight crossing links belongs to this row only, including at
+the periodic seam. The Lean identities
+\path{rooted_mean_eq_crossing_sum} and
+\path{crossingLink_injective} in
+\ymlean{SU2WilsonAveragedOddRows} verify the geometry.
+The crossing links are outside the fixed tree.
+
+At fixed $Z$, $V$, within-cell links and pins, the crossing
+rows have independent exact conditional laws. The incoming
+kernel contributes one normalized factor per free current
+link. The outgoing kernel contributes one normalized factor
+per row, affine in its quaternion arguments before evaluating
+that factor. Older and pinned factors independent of the
+integrated crossing links cancel in their normalized law.
+For derivatives in a pinned crossing link, keep its incoming
+factor. The cost in one row is, up to a constant independent
+of all its crossing coordinates,
+\begin{equation}\label{eq:crossing-row-cost}
+ H(q)=-s\sum_e\langle M^{\rm in}_e,q_e\rangle
+       +\log Z_s(M(q))-s\langle V,M(q)\rangle,\qquad
+ M(q)=c+\sum_e L_e q_e,\quad
+ L_e q=\frac{a_e q+q b_e}{16}.
+\end{equation}
+Here $M^{\rm in}_e$ is the actual normalized kernel's input
+mean at the fixed older field, prior to dividing by its radial
+length. One may absorb fixed pins' contributions in $c$ for
+the complementary integral.
+
+The diagonal Hessian of $\log Z_s(m)$ is
+$s^2\operatorname{Var}_{\rho_s(m,\cdot)}\langle q,d\rangle$
+in direction $d$. It lies between zero and $s^2\|d\|^2$
+even at $m=0$. The gradient of the complete outgoing cost has
+norm at most $2s$. Thus $\|L_e\|\le1/8$ leaves an incoming
+radial slope of at most $-s/2$ at every link with
+$M^{\rm in}_e=r_e T_e$, $r_e\ge3/4$ and $T_e\in\mathrm{SU}(2)$.
+Lean checks these bounds and the convex supporting inequality
+for the outgoing cost. It also checks the full chord barrier
+\path{row_chord_barrier} given stationary inward normals.
+
+\emph{The full conditional cost has a global row minimum.}
+Fix any pins. Extend the free arguments of
+\eqref{eq:crossing-row-cost} to the closed unit quaternion
+balls. The cost is convex there and has a minimum $q_*$
+by compactness. Each partial gradient is
+$-s r_e T_e+d_e$ with $\|d_e\|\le s/4$, so it is nonzero
+and the minimum is on every free sphere. The inward normal
+condition gives $k_e q_{*,e}=s r_e T_e-d_e$ with $k_e\ge s/2$.
+The angle from $T_e$ to $q_{*,e}$ is acute and its sine is at
+most $1/3$, by projecting this equation orthogonally to
+$q_{*,e}$. The supporting inequality gives the global barrier
+\[
+ H(q)-H(q_*)\ge\frac{s}{4}\sum_e\|q_e-q_{*,e}\|^2.
+\]
+In particular the minimizer is unique. This uses $r_e\ge3/4$
+on the free links and leaves the outgoing mean arbitrary.
+
+\emph{The full Haar complement and its tails.}
+Use the incoming-centered coordinates
+$q_e=T_e(\sqrt{1-\|z_e\|^2}+\mathbf z_e)$ and the cube
+$z_e\in[-1/2,1/2]^3$ on the positive hemisphere. A link outside
+its cube is at chord distance at least $1/6$ from $q_{*,e}$.
+Indeed the minimizer has imaginary norm at most $1/3$ and
+positive real part at least $\sqrt8/3$ in this frame.
+The resulting cost excess is at least $s/144$. The
+conditional partition is bounded below by integrating
+geodesic balls of radius $1/s$ around each minimizing link.
+For $s\ge1$ their normalized Haar mass is at least
+$8/(3\pi^3s^3)$, by integrating $(2/\pi)\sin^2 t$.
+The ambient partial gradient of $H$ has norm at most $5s/4$,
+so the cost rise on these balls is at most $5/4$ per free link.
+For a row of $m\le8$ free links its actual posterior probability
+of the complement of the cube is therefore at most
+\begin{equation}\label{eq:crossing-row-prob}
+ \left(C_1s^3\right)^m e^{-s/144},
+ \qquad C_1=\frac{3\pi^3}{8}e^{5/4}.
+\end{equation}
+The probability is zero when there are no free links.
+
+There is also a pointwise one-link bound without fixing all
+within-cell links. Each current link occurs exactly twice
+across the rooted paths, once as first and once as second
+leg. Holding all other links fixed, the mean is affine in
+that link in each affected row. Its total outgoing gradient
+has norm at most $s/4$, counting two coefficients $1/16$.
+The same ball argument now bounds its full conditional
+probability of leaving its incoming cube by
+$C_1s^3e^{-s/144}$. The bound holds for arbitrary values of the
+other links and applies when just this link has $r_e\ge3/4$.
+For a set $T$ of free native links, iterating conditional expectation gives
+$(C_1s^3e^{-s/144})^{|T|}$ for a pattern $T$ of such
+departures, given $Z,V$ and any fixed pins outside $T$.
+This yields a bound under the actual fixed-retained posterior
+at every step with an incoming kernel. The probability that
+all links of $T$ have incoming radius at least $3/4$ and leave
+their cubes is at most $(C_1s^3e^{-s/144})^{|T|}$.
+If the same pattern also asks for low incoming radii on
+another set of links, its probability is at most this factor
+times the probability of those low radii under the same
+older-field marginal. Both inequalities average over the
+actual law of $Z$ given the retained field and pins.
+
+\emph{Signed Hessian of the full row marginal.}
+For a tangent $h$ in one of the imaginary charts let
+\[
+ d_e=Dq_e[h_e],\qquad
+ D^2q_e[h_e,h_e]=-\lambda_e T_e,\qquad
+ \lambda_e=\|d_e\|^2/\sqrt{1-\|z_e\|^2}.
+\]
+The row's ambient cost is convex, and its inward slope makes the
+coordinate acceleration contribute at least $(s/2)\sum_e\lambda_e$.
+The exact Haar cost relative to imaginary Lebesgue coordinates
+adds $\frac12\log(1-\|z_e\|^2)$ per variable, up to a constant.
+Its Hessian is bounded below by $-28 I$ on each cube.
+The total joint Hessian on the product cube is at least $s/4$
+for $s\ge112$. This uses $r_e\ge3/4$ also for the varied pins.
+Subtract $(s/8)$ times the squared mass of the pinned coordinates
+before marginalizing the cube. The remaining cost is convex, and
+Pr\'ekopa's theorem \cite[Theorem~6]{prekopa-marginals}
+gives the same lower Hessian $s/4$ for the cube marginal.
+
+Let $G$ be the negative log of the actual full Haar complementary
+integral, including the selected imaginary-coordinate Haar density.
+The pinned coordinates are in the interior of their cubes.
+Along a test $h$, write $F$ and $D$ for the score and second
+contact of $H$, without the deterministic selected Haar term.
+Uniformly on the full complement one has
+\[
+ |F|\le8s\|h\|,\qquad |D|\le(s^2/2+10s)\|h\|^2.
+\]
+Indeed $\|Dq_e\|\le2$ and the second chart derivative has
+norm at most eight. The outgoing directional argument has
+squared size at most $\|h\|^2/2$ by Cauchy--Schwarz on at most
+eight columns of norm $1/8$. The global diagonal log-normalizer
+bound pays this term even at a zero center. If $t$ is the
+probability of the complement of the cube, the mean contact
+loses at most $2t\sup|D|$. The full variance exceeds the cube
+variance by at most $4t\sup|F|^2$, by testing the full squared
+deviation from the cube mean. In the exact signed identity
+the combined loss is at most $277s^2t\|h\|^2$ for $s\ge1$.
+Thus
+\begin{equation}\label{eq:crossing-row-reserve}
+ D^2G[h,h]\ge(s/8)\|h\|^2,\qquad
+ s\ge s_*=\max\{224,\,288\log(2216 C_1^8\,7200^{25})\}.
+\end{equation}
+The threshold uses $s^{25}e^{-s/288}\le7200^{25}$ in
+\eqref{eq:crossing-row-prob}. For a pin within chord $1/128$
+of $T_e$ the same cost relative to selected Haar has a bound
+$s/16$ in unit left rotation directions. In passing to Haar
+one adds the convex cost $-\frac12\log(1-\|z_e\|^2)$.
+On a left rotation of generator $A_e$ the imaginary velocity
+has squared norm at least $(1-\|z_e\|^2)\|A_e\|^2$ and the
+imaginary acceleration is $-\|A_e\|^2z_e$. Its additional
+contact costs at most $(5s/2)\|z_e\|\|A_e\|^2$.
+All constants in these row estimates precede depth, volume,
+other fields and frames. The marginal in
+\eqref{eq:crossing-row-reserve} includes all complementary
+group values in that row.
+
+The same inward-slope calculation applies to the good
+coordinate cube of the entire current field at fixed $Z,V$.
+The two-leg acceleration in an outgoing path has norm at
+most $\lambda_e+\lambda_f+2\|d_e\|\|d_f\|$. Counting the two occurrences of
+each link gives an outgoing loss at most
+$(s/4)\sum_e(\lambda_e+\|d_e\|^2)$.
+The incoming contact contributes at least $(3s/4)\sum_e\lambda_e$.
+Together these leave a positive Hessian budget of $s/4-28$
+on the cube for every varied link of radius at least $3/4$.
+This statement allows arbitrary exterior currents and arbitrary
+outgoing centers. It also gives a positive Hessian after
+integrating any collection of free crossing links, with the
+other current links as parameters. Assume $r_e\ge3/4$ on
+all varied and all integrated links. First integrate on the
+product of the incoming cubes for the integrated links.
+The joint cost has Hessian at least $s/8$ for $s\ge224$,
+so the marginal on the other links has the same bound
+in their imaginary charts by Pr\'ekopa.
+
+Compare with the full Haar integral row by row. For a test
+$h$ on the other links, let $b_\ell$ be the sum of squared
+amplitudes on the $32$ leg occurrences of row $\ell$.
+The outgoing center derivatives have
+$\|DM_\ell[h]\|^2\le b_\ell/2$ and
+$\|D^2M_\ell[h,h]\|\le3b_\ell/4$. These follow from
+the factors $1/16$, the first and second chart bounds
+$2$ and $8$, and $2xy\le x^2+y^2$ on each pair.
+Consequently the row score is bounded by
+$\sqrt2s\sqrt{b_\ell}$ and its second contact by
+$(s^2/2+3s/2)b_\ell$. Deterministic terms from the
+incoming and selected Haar costs cancel in the
+comparison. The exact signed loss on this row is at
+most $12s^2t_\ell b_\ell$, where $t_\ell$ is bounded
+by \eqref{eq:crossing-row-prob}. The row integrals
+remain independent in both laws at the specified values
+of the other links. Thus $\sum_\ell b_\ell=2\|h\|^2$
+gives the full-Haar lower Hessian $s/16$ for $s\ge s_*$
+at fixed $Z,V$, before the size of the set of integrated
+crossing links. This comparison uses no probability bound
+on the event that every row lies in its cube.
+
+Integrating $Z$ and the within-cell currents next keeps the
+product of exact row partition factors, with all pins, in
+their actual law. Write $\pi_{\rm out}$ for this normalized
+outer law and $G_{\rm rows}$ for the sum of negative log row
+partitions. For differentiation only in crossing pins, in a
+fixed pin chart the signed identity becomes
+\[
+ D^2G_{\rm full}[h,h]=
+ \mathbb E_{\pi_{\rm out}}\!\left[D^2G_{\rm rows}[h,h]\right]
+ -\operatorname{Var}_{\pi_{\rm out}}\!\left(DG_{\rm rows}[h]\right).
+\]
+The selected Haar cost can be included in $G_{\rm rows}$.
+A change from an incoming-centered row chart to the fixed
+pin chart carries its coordinate contact. The covariance
+of the row mean scores, the price of low incoming radii and
+the pin alignment estimates under $\pi_{\rm out}$ remain
+necessary for a full reserve.
+
+The low radii can defeat a pointwise row reserve. For a current
+crossing link choose an offset with a higher transverse bit one,
+so both associated within-cell links lie outside the fixed tree.
+Set their values to $1$ and $-1$. Its outgoing coefficient $L_e$
+then vanishes. Set all within-cell links of $Z$ to identity and
+choose four positive and four negative crossing signs in the
+older row centered at $e$. This makes the actual $M_e^{\rm in}=0$.
+With these fields fixed, the exact current link law is Haar at
+every width and retained field, since both normalized kernels
+are independent of the link. Its Haar-relative cost has zero
+Hessian. This is a fixed-older-field example within the actual
+two-kernel geometry. A lower bound after integrating the older
+fields requires their normalized probability of such patches.
+
 \paragraph{A local curvature and winding bound for the primitive determinant.}
 Take one primitive older layer of the actual Wilson history, at
 width four and identity retention. Let $K(V)$ be its Hessian at
@@ -21699,6 +21950,14 @@ For the normalized Wilson block,
 \eqref{eq:averaged-reverse-connector-variance} bounds an integral of
 conditional variances. The two-template example shows how a large
 fixed-retained variance can coexist with that bound.
+Pr\'ekopa \cite[Theorems~6 and 8]{prekopa-marginals}
+proves log concavity of Euclidean marginals, including
+integration over a convex set. The crossing-link application
+first incorporates the exact Haar chart densities on the
+product cube and subtracts the desired selected quadratic.
+The correction from the cube integral to the full Haar
+integral uses the same signed identity with the row probability
+bound \eqref{eq:crossing-row-prob}.
 Bubeck, Eldan and Lehec \cite[Section~3]{bubeck-eldan-lehec}
 construct the reflected Langevin law on a compact convex body
 with a smooth convex potential and Lipschitz gradient. Its invariant
@@ -22203,6 +22462,10 @@ Journal of the Royal Statistical Society Series B \textbf{79}(3),
 695--718 (2017).
 \href{https://doi.org/10.1111/rssb.12185}{Primary text}.
 
+\bibitem{prekopa-marginals}
+A.~Pr\'ekopa, \emph{On logarithmic concave measures and functions},
+Acta Scientiarum Mathematicarum (Szeged) \textbf{34} (1973), 335--343.
+\url{https://acta.bibl.u-szeged.hu/14411/}.
 \bibitem{louis-information}
 T.~A.~Louis, \emph{Finding the observed information matrix when using
 the EM algorithm}, Journal of the Royal Statistical Society Series B
