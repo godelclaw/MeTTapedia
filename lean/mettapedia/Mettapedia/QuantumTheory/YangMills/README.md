@@ -7270,6 +7270,18 @@ departures from the incoming cubes when the incoming radii are
 regular. The remaining covariance of the conditional means uses
 the exact older and within-cell law.
 
+[SU2WilsonAveragedLines.lean](SU2WilsonAveragedLines.lean)
+identifies the actual normalized conditional factors on axial
+nearest-neighbor cycles at fixed older and retained fields. It
+checks the rank-one Gaussian crossing square and the rooted
+crossing-link right inverse with squared mass factor eight.
+The paper uses finite windows on the cycles to prove a signed
+Hessian lower bound after full Haar integration of the entire
+current complement, at fixed older field with regular incoming
+radii. The aligned older score variance has a separate Gaussian
+lower bound \(2\beta/17\) per squared pin amplitude and therefore
+enters the leading Schur comparison.
+
 [WilsonHaarTraceMoments.lean](WilsonHaarTraceMoments.lean) removes colour
 independence from the full-Haar correction-moment identity. With
 `c_i=(C_k B)_i` and `m_ij=partial_(j,k)c_i`, it retains both

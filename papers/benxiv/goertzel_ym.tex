@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a381195d4d3bc0d0f2e10a520569fef0b0d5c6dd/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1e99a989ff7e05c888172108a445a33382f51f22/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ea4bc7c4cdab4016c1d3db2f1284d876692b26dd/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
@@ -105,7 +105,7 @@ Stationary classical forces contract on an aligned path domain.
 A gauge-invariant example exposes the limitation of the averaged
 connector variance bound at fixed retention. Regular incoming
 means give a positive signed Hessian after full Haar integration
-of crossing links at fixed older field.
+of the current complement at fixed older field.
 
 The repeatable weak-coupling step requires fresh sources from each
 generated form, depth-uniform signed reserves on the regular retained
@@ -17789,6 +17789,296 @@ Hessian. This is a fixed-older-field example within the actual
 two-kernel geometry. A lower bound after integrating the older
 fields requires their normalized probability of such patches.
 
+\paragraph{The full current complement at fixed older field.}
+Keep the same exact unsourced adjacent kernels and the
+absolute rooted coordinates. In a direction $\mu$ and at fixed
+transverse coarse coordinates, group the eight crossing and
+eight within-cell links at each axial site of the line. Fixed
+tree links and pins are constants. An incoming factor belongs to
+one variable, and an outgoing factor at $x$ uses only the
+variables at $x$ and $x+e_\mu$. The results
+\path{mean_eq_of_two_cells} and \path{conditional_weight_lines}
+in \ymlean{SU2WilsonAveragedLines} prove the exact support and
+factorization with the original Haar normalizers. At fixed $Z,V$
+the current law thus factors into nearest-neighbor cycles of
+length $L$. It is generally inhomogeneous along the cycles.
+
+For every varied or integrated current coordinate require its
+incoming radius to be at least $3/4$. Vary selected pins in the
+interiors of their incoming imaginary cubes. Other fixed link
+values are arbitrary. Let $\mu$ be the full conditional law
+given the pins, and $\mu^\square$ the version restricted to the
+incoming cubes of all integrated links. All estimates below
+use the probability normalizations for the specified law.
+The one-link departure probability is at most
+$p_s=C_1s^3e^{-s/144}$, even with all other current links fixed.
+The box cost established above has a Hessian lower bound
+$s/4-28$ on its free and varied coordinates. Thus for $s\ge224$
+its marginal cost, including the pin Haar density in imaginary
+coordinates, has Hessian at least $\lambda=s/8$ by Pr\'ekopa.
+
+\emph{Boundary influence inside a finite window.}
+Consider an interval of a cycle and restrict its free links
+to the cubes, with arbitrary outside group values. A nearest
+neighbor outgoing factor has Hessian operator norm at most
+$4s^2$ in its two cell blocks for $s\ge1$. Indeed if $b$ is
+the squared test mass over the leg occurrences then $b$ is
+at most twice the squared two-block mass. The bounds on the
+first and second mean derivatives from the crossing-link proof
+give the outgoing contact bound $(s^2/2+3s/2)b$.
+The same upper bound applies to mixed derivatives in a fixed
+exterior block when its coordinates move on unit-speed group
+rotations. In those variables the first and second link
+derivative bounds are at most the respective chart bounds
+two and eight. An exterior block can be changed along a product
+geodesic of length at most $4\pi$, since it has at most sixteen
+links. The consequent difference of the two interior gradients
+is supported on the adjacent site and has norm at most
+$B=16\pi s^2$, uniformly on the common product cube.
+
+For two such box laws with one exterior block changed, use
+synchronous reflected Langevin dynamics on the product box.
+This uses the reflected diffusion with the normalized
+$e^{-H}$ invariant density
+\cite[Section~3.1]{bubeck-eldan-lehec}. Each potential is smooth
+on a neighborhood of its compact cube and can be smoothly
+extended outside with bounded second derivatives. The
+normal cones of the product box are coordinatewise.
+If the forcing is at site $z$, conjugate the segment-averaged
+Hessian by the weights $w_i=e^{a|i-z|}$, where
+\[
+ a=\log(1+1/(128s)).
+\]
+There are at most two off-diagonal blocks of norm $4s^2$
+per site, so the conjugation error has row and column sums
+at most $8s^2(e^a-1)=\lambda/2$. In the common-noise difference
+equation the weighted reflections only decrease the squared
+distance. The weighted distance therefore has drift bounded
+above by minus $\lambda/2$ times that distance plus $B$,
+in the time convention with gradient drift $-\nabla H$.
+Initialize both marginal laws in stationarity and let time
+grow. This gives a coupling with
+\[
+ \mathbb E\|X_i-Y_i\|\le (2B/\lambda)e^{-a|i-z|}.
+\]
+The comparison treats either exterior separately. A block
+containing only fixed constraints is a deterministic variable.
+
+Let a central interval leave $R\ge2$ sites of margin on each
+side inside the window. To compare its law in total variation,
+condition on its two adjacent site values. The conditional
+expectation of an indicator of any central event has
+Lipschitz constant at most $4s$ in each adjacent block. Its
+derivative is a covariance with one boundary row score of
+absolute value at most $2s$ per unit block direction.
+Apply the weighted coupling to those two neighbors and change
+the exterior blocks one at a time. The diameter in total
+variation of the central laws for arbitrary exteriors is at
+most $K e^{-a(R-1)}$ with $K=2^{14}\pi s^2$.
+Here total variation is the supremum of event-probability
+differences. This argument also compares a joint law of all
+the variables in the central interval.
+
+\emph{Local comparison and decay on a cycle.}
+Set
+\[
+ R=1+\left\lceil a^{-1}\log(2K s^8)\right\rceil,\quad
+ D=R+1,\qquad
+ \varepsilon=512D p_s+K e^{-a(R-1)} .
+\]
+For $s\ge1$, $D\le4096s^2$ follows from $a\ge1/(256s)$
+and $\log(2K s^8)\le12s$.
+Take
+\begin{equation}\label{eq:current-line-threshold}
+ s\ge s_\dagger=
+ \max\{224,\,288\log(2^{22}C_1\,3744^{13})\}.
+\end{equation}
+Then $s^{13}e^{-s/288}\le3744^{13}$ gives
+$\varepsilon\le s^{-8}$. In any window of length at most
+$6D$, restriction of its free variables to their cubes
+changes the law by at most $16\cdot6D\,p_s$ in total
+variation, by the one-link bound. This holds for each choice
+of its actual exterior.
+For two row marks with base distance at most $4D$, their
+supports lie in a central interval of length at most $4D+2$.
+Use a window padded on both sides by $R$ sites, compare to
+its box law and use the box boundary comparison. If the
+padded interval covers the cycle, use the probability
+bound on that whole cycle, whose length is at most $6D$.
+In the proper-window case, average each conditional law
+over its own exterior distribution. The arbitrary-exterior
+diameter estimate still gives a total variation bound
+$\varepsilon$ for the joint marginals of the two marks
+under $\mu$ and $\mu^\square$.
+
+For the far pairs use the Markov structure of the exact
+cycles. Conditioning on an adjacent pair of sites cuts
+the rest of the cycle into an interval. With one boundary
+value held fixed, expose sites every $D$ steps from the
+other boundary. The exact normalized transition to each
+exposed site has total variation diameter at most
+$\varepsilon$ whenever there are $R$ sites on each side
+before the forced boundaries. In fact its central window may
+be conditioned on its own two boundary values. The two
+full window laws differ by at most $2\cdot16(2R+1)p_s$ from
+the corresponding box-law comparison, and then by the
+box diameter bound. Every further exterior integration
+takes mixtures of these laws. A transition of diameter
+$\varepsilon$ reduces the oscillation of a bounded test
+function by the factor $\varepsilon$, by subtracting its
+infimum and using the total variation definition. Thus the
+coefficients multiply under composition
+\cite{dobrushin-nonstationary}. For a row mark $F$ of
+bound $B_F$ and another row mark $G$ of bound $B_G$, with
+row base distance $d>4D$, this proves for either law
+\[
+ |\operatorname{Cov}(F,G)|
+ \le 4B_F B_G\,\varepsilon^{\lfloor(d-2)/D\rfloor}.
+\]
+Indeed the distance between the support intervals is at
+least $d-1$. The sequence of exposures from either boundary
+can take at least $\lfloor(d-2)/D\rfloor$ steps before
+reaching the support of $F$, leaving the opposite boundary
+at distance greater than $R$. The conditional expectation
+of $F$ after the last exposure depends on that exposed site
+and the fixed opposite boundary. Changing the two boundaries
+in succession bounds its oscillation by the displayed
+coefficient times $B_F$. This also proves the covariance
+bound with fixed pins anywhere on the interval. Other
+axial lines are independent at fixed $Z,V$.
+
+\emph{Comparison of the signed Hessians.}
+For a selected tangent $h$, each outgoing row score is
+bounded by $\sqrt2s\sqrt{b_\ell}$ and each row contact by
+$(s^2/2+3s/2)b_\ell$, using the earlier derivative
+estimates. The incoming pin terms and Haar contacts are
+deterministic at fixed older field. Near covariance entries
+differ by at most $6\varepsilon B_F B_G$ by the local
+total variation comparison, including coincident rows.
+There are at most $8D+1$ near rows and at most two row
+bases at each distance on a line. The far row sum of the
+normalized entry differences is at most
+$16D\varepsilon^3/(1-\varepsilon)$. Together the row and
+column sums of the normalized covariance difference are
+bounded by $100D\varepsilon$. Using
+$2 B_F B_G\le B_F^2+B_G^2$ and
+$\sum_\ell b_\ell=2\|h\|^2$, the variance error is at most
+$400D\varepsilon s^2\|h\|^2$. The contact error is at most
+$8\varepsilon s^2\|h\|^2$. The resulting signed loss
+$408D\varepsilon s^2\|h\|^2$ is at most $s\|h\|^2/16$
+by \eqref{eq:current-line-threshold}. Consequently the
+full Haar marginal of the selected current variables, with
+$Z,V$ fixed, has Hessian at least $s/16$ in the
+incoming imaginary charts, after integration of \emph{all}
+other free current links. For pins within chord $1/128$ of
+their incoming directions, the Haar-relative Hessian in
+native left rotations has lower bound $s/32$. The
+acceleration cost is at most $(5s/2)\|z_e\|\|h_e\|^2$
+per pin, from the exact single-link full gradient bound,
+and the squared chart velocity is at least
+$(1-\|z_e\|^2)\|h_e\|^2$.
+All constants precede volume, depth and frozen configurations.
+The covariance estimate has $s$-dependent length $D$.
+The full-current comparison here is analytic.
+
+\emph{Response of the integrated current likelihood.}
+The same window estimates control the comparison when
+differentiating the incoming quaternion centers. Regard
+$M=(M^{\rm in}_e)_e$ as parameters and fix the pins and
+$V$. Write $A(M)$ for minus the log of the exact current
+integral, including the incoming normalizers. For its box
+comparison fix the cubes at the base value of $M$ throughout
+the differentiation. The first derivative is
+$D\sum_e\log Z_s(M_e)-s\,\mathbb E_\mu\sum_e\langle U_e,h_e\rangle$.
+The second derivative in the direction $h$ is the
+diagonal log-normalizer contact minus
+$s^2\operatorname{Var}_\mu(\sum_e\langle U_e,h_e\rangle)$.
+For pinned links the score mark is constant. The one-site
+marginal comparison therefore bounds the difference of
+the two gradients by $2s\varepsilon$ per link. A site
+contains at most sixteen links, so the site mark is
+bounded by $4(\sum_e\|h_e\|^2)^{1/2}$ on that site.
+The same covariance row estimate bounds the Hessian
+difference by
+$1600D\varepsilon s^2\sum_e\|h_e\|^2$.
+
+For rooted older-field rotations $X$, the incoming mean
+variation has squared counting mass at most
+$\|X\|^2/4$, and the sum of second-variation norms is
+at most $\|X\|^2/4$. Both follow from the two occurrences
+of each older link in the ordered rooted paths and the
+triangle and Cauchy--Schwarz inequalities on their two legs.
+The chain rule includes the gradient difference times the
+mean acceleration. Thus the full and fixed-box current
+likelihoods, viewed as functions of $Z$, have an ordered
+diagonal second-response difference of at most
+$401D\varepsilon s^2\|X\|^2$ at the base field, before
+volume and depth. This retains the incoming normalizer
+contact, which cancels in this particular comparison.
+The box likelihood still contains the actual current
+interactions on its cubes and depends on the older field.
+
+\paragraph{A leading-order variance from the older law.}
+At identity alignment consider the actual Gaussian tangent
+normalized by the starting inverse coupling $\beta$,
+with both soft coefficients $\alpha=4$. In a row with
+$m$ free crossing links let $r$ be the outgoing mismatch
+with these links at their incoming Gaussian means, and
+let $z_e$ be their deviations. The quadratic
+$\sum_e\|z_e\|^2+\|r+\sum_e z_e/8\|^2$ completes its
+square at the common shift $-8r/(64+m)$. Lean verifies
+the identity \path{crossing_quadratic_split}. Integration
+multiplies the normalized outgoing stiffness by
+$64/(64+m)\ge8/9$ and contributes the pin-value-independent
+factor $(1+m/64)^{-3/2}$ in three colours, besides the
+usual free Gaussian scalar. The remaining outer Gaussian
+law retains every incoming and older term.
+
+Next integrate all the unpinned \emph{current} variables at
+fixed older Gaussian field $Z$. For a selected variation $h$,
+let $c(h)$ be its extension with zero tree coordinates and zero
+complementary derivative for the current form
+$4(I+Q_{\rm out}^*Q_{\rm out})$. Thus
+$\|c(h)\|^2\ge\|h\|^2$. The resulting conditional mean score,
+up to deterministic terms, is $-4\beta\langle c(h),Q_{\rm in} Z\rangle$.
+The older precision $P$ divided by $\beta$ is positive
+definite on the rooted older tangent after the current
+variables are removed. As a quadratic form, $P\le17 I$.
+Before the current Schur elimination its bound is the
+sum of $4Q_{\rm in}^*Q_{\rm in}$ and the inherited
+precision. The latter is bounded by $16I$ for the
+original Maxwell action, from its torus symbol, and by
+$4I$ once generated, by testing the older minimizing
+problem at zero finer fields. Each ordered block contributes
+$\|Q_{\rm in}\|\le1/2$ by the two leg incidences and
+Cauchy--Schwarz. Schur elimination only decreases the form.
+
+The exact right inverse in \path{block_crossingLift} realizes
+any current direction $c$ using only its eight older
+crossing links per row, with squared mass $8\|c\|^2$ by
+\path{crossingLift_mass}. It vanishes on the fixed older
+tree. Applying this in each colour gives
+$\|Q_{\rm in}^*c\|^2\ge\|c\|^2/8$ by testing the adjoint.
+Equivalently, use the crossing lift divided by $34$ as a trial
+vector for the older stationary response. Lean checks the
+resulting energy floor in \path{older_score_energy_lower}
+under the positive upper precision and stationary equation.
+It follows that the older part of the score variance
+at the Gaussian tangent satisfies
+\begin{equation}\label{eq:older-score-leading-lower}
+ \operatorname{Var}_{\rm older}
+       \bigl(DG_{\rm current\mid older}[h]\bigr)
+ \ \ge\ \frac{2}{17}\beta\|h\|^2 .
+\end{equation}
+This contribution also occurs after crossing-only integration,
+by total variance over the within-cell coordinates given the older
+field. The full Gaussian signed Hessian accounts for it by the
+remaining Schur complement. A nonlinear comparison must match
+this leading-order variance and account for low incoming
+radii, pin alignment and the exact posterior of the older
+field. Control of the current complement at fixed $Z$ pays the
+within-current part of that comparison.
+
 \paragraph{A local curvature and winding bound for the primitive determinant.}
 Take one primitive older layer of the actual Wilson history, at
 width four and identity retention. Let $K(V)$ be its Hessian at
@@ -21958,6 +22248,13 @@ product cube and subtracts the desired selected quadratic.
 The correction from the cube integral to the full Haar
 integral uses the same signed identity with the row probability
 bound \eqref{eq:crossing-row-prob}.
+Dobrushin \cite{dobrushin-nonstationary} defines a transition
+contraction coefficient on zero-mass measures for generally
+nonhomogeneous Markov chains. Here the normalized finite
+interval transitions come from the conditional Wilson
+cycles. The box boundary comparison and local Haar departure
+probabilities give the transition coefficients used in the
+full-current signed Hessian comparison.
 Bubeck, Eldan and Lehec \cite[Section~3]{bubeck-eldan-lehec}
 construct the reflected Langevin law on a compact convex body
 with a smooth convex potential and Lipschitz gradient. Its invariant
@@ -22462,6 +22759,11 @@ Journal of the Royal Statistical Society Series B \textbf{79}(3),
 695--718 (2017).
 \href{https://doi.org/10.1111/rssb.12185}{Primary text}.
 
+\bibitem{dobrushin-nonstationary}
+R.~L.~Dobrushin, \emph{Central limit theorem for nonstationary
+Markov chains. I}, Theory of Probability and its Applications
+\textbf{1} (1956), 65--80.
+\url{https://doi.org/10.1137/1101006}.
 \bibitem{prekopa-marginals}
 A.~Pr\'ekopa, \emph{On logarithmic concave measures and functions},
 Acta Scientiarum Mathematicarum (Szeged) \textbf{34} (1973), 335--343.
