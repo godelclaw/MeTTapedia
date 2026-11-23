@@ -50,7 +50,7 @@
 Three-Dimensional Navier--Stokes:\\
 Formal Results, Analytic Mechanisms and the Open Budget}
 \author{The MeTTapedia formalization effort}
-\date{November 22, 2026}
+\date{November 23, 2026}
 
 \begin{document}
 \maketitle
@@ -80,17 +80,16 @@ noise turns its adjoint direction; qualitative angular rank does not give
 a uniform depletion rate. These arguments are analytic, with finite
 algebraic checks, and are not new Lean certificates.
 
-The announced unforced collapse of Alp\"oge and Buckmaster gives a
-conditional obstruction to a universal reserve. For their localized
-solutions, the normalized signed stretching integral of the generated
-vorticity increases by $P/4+o(1)$ per late similarity period $P$ after
-subtracting all its viscous dissipation and accounting for the
-original heat reference. The total kinetic energy spent is finite.
-This would rule out a finite allowance for one fixed datum on each
-domain. The exact profile remains an unverified input because the
-numerical certificate and interval check are unavailable. The
-stochastic representations and continuation theorems retain their
-stated hypotheses.
+Actual smooth pure-swirl histories separate the accumulation of radial
+strain from the correction to an original heat forecast. The sign of
+the first complete nonlinear return depends on the radial profile.
+Globally smooth solutions with the same initial energy and
+circulation maximum have arbitrarily many positive excesses over
+their original forecast. A family with decreasing amplitudes instead
+has logarithmically growing accumulated strain and a uniformly
+bounded integrated forecast correction. These analytic results
+identify features of the initial geometry that a uniform reserve
+must retain.
 \end{abstract}
 
 \setcounter{tocdepth}{1}
@@ -115,9 +114,16 @@ All domain-specific admissibility hypotheses of the continuation
 interfaces remain in force. The bound must be chosen before the unknown
 future solution; a supremum over uncontrolled prefixes does not prove its
 finiteness. No such arbitrary-data bound is established in this work.
-The \hyperref[sec:announced-collapse-obstruction]{conditional collapse analysis}
-identifies an explicit divergent signed integral on the proposed
-localized solutions.
+
+\paragraph{Actual radial returns and the role of the original datum.}
+Section~\ref{sec:swirl-renewal} constructs distinct globally smooth
+unforced flows with the same initial energy and circulation maximum.
+Their strain excess above the forecast from their own initial data
+can grow with the number of initially prepared swirl regions.
+The history estimate for one fixed full datum has different
+quantifiers. In a family with decreasing amplitudes, subtracting
+the original forecast leaves a uniformly bounded quartic correction
+even as the accumulated radial strain grows.
 
 \paragraph{What the formal receiving theorems establish.}
 The whole-space and periodic stochastic Cauchy continuation interfaces
@@ -19998,6 +20004,630 @@ local calculation and the cited CIV identities. The local PDE
 transfer in this proposition remains analytic, distinct from the
 Lean-certified radial-source and symmetry results.
 
+\subsection{Actual swirl returns and accumulated radial strain}
+\label{sec:swirl-renewal}
+
+The examples below separate the radial deformation of the actual fluid
+from the kinetic energy of its generated meridional motion. They use
+smooth unforced solutions at positive viscosity. Both the time integral
+of the radial rate and its difference from one forecast of the original
+data are measured along material trajectories. The forecast keeps the
+original heat evolution throughout.
+
+\begingroup
+\newcommand{\SwirlNorm}[1]{\left\lVert #1\right\rVert}
+
+\subsubsection{The sign of the complete return at the center}
+\label{sec:swirl-renewal-sign}
+
+Work on \(\mathbb{R}^3\) with \(\nu>0\). Let \(r=(x^2+y^2)^{1/2}\).
+In an axisymmetric solution write \(m=(u^r,u^z)\) for meridional
+motion, \(a=u^r/r\), \(b=u^\theta/r\), and \(\eta=\omega_\theta/r\).
+Lift functions of \((r,z)\) to \(\mathbb{R}^5\) with four radial
+coordinates and one axial coordinate. Then
+\(L_5=\partial_{rr}+3r^{-1}\partial_r+\partial_{zz}\) is its
+scalar Laplacian. The regular-axis quotients extend smoothly for
+smooth axisymmetric velocities. For \(D_t=\partial_t+m\cdot\nabla\),
+the actual component and curl equations give
+\begin{equation}
+ D_t b=\nu L_5 b-2ab,\qquad D_t\eta=\nu L_5\eta+\partial_z(b^2).
+ \label{eq:swirl-renewal-axis-eqs}
+\end{equation}
+Indeed, the material derivative of \(u^\theta=rb\) and the
+azimuthal momentum term \(a u^\theta\) each contribute \(u^r b\).
+The azimuthal curl cancels pressure and converts centrifugal
+production to \(\partial_z((u^\theta)^2/r)\). The transport
+of the factor \(r\) cancels the stretching term in the equation
+for \(r\eta\).
+
+For a meridional stream potential \(\chi\),
+\begin{equation}
+ u^r=-r\partial_z\chi,\qquad
+ u^z=2\chi+r\partial_r\chi,\qquad
+ \eta=-L_5\chi.
+ \label{eq:swirl-renewal-reconstruct}
+\end{equation}
+Direct differentiation gives solenoidality and the stated curl.
+For the rapidly decaying sources used below take
+\(\chi=(-\Delta_5)^{-1}\eta\) with the decaying Newton kernel.
+The reconstructed velocity is smooth and of finite energy.
+The div--curl identity gives uniqueness in that class, so the
+reconstruction includes the full pressure projection.
+
+\paragraph{An original heat forecast and its actual correction}
+
+Take pure-swirl initial data \(u_0=(-y,x,0)b_0(s)\) with
+\(s=r^2+z^2\), smooth rapidly decaying \(b_0\), and
+\(f(s)=b_0(s)^2\). Rotation symmetry and reflection \(z\mapsto-z\)
+fix the origin as an actual stagnation point. On the axis the
+derivative of \(u\) in the transverse plane is \(aI+bJ\),
+where \(J\) is the quarter turn. Thus the length of a transverse
+material tangent is multiplied by \(\exp(\int a\,dt)\) along
+an axis trajectory. This follows by differentiating its squared
+length and using the skew symmetry of \(J\).
+
+Let \(h=e^{\nu t\Delta_3}u_0\). It is pure swirl, with
+lifted \(b\) equal to \(B=e^{\nu t\Delta_5}b_0\).
+The meridional forecast \(\bar m\) is
+\[
+ \bar m(t)=\int_0^t e^{\nu(t-s)\Delta_3}\Pi[-(h\cdot\nabla)h](s)\,ds .
+\]
+Here \(\Pi\) is the Leray projection. Its \(\bar\eta\) solves
+\(\partial_t\bar\eta=\nu L_5\bar\eta+\partial_z(B^2)\),
+\(\bar\eta(0)=0\). Set \(\bar a=\bar u^r/r\) for its radial
+coefficient. The forecast uses the initial heat evolution
+over the whole time interval.
+
+Use subscripts \(1,2,3\) for the literal first, second and third
+initial time derivatives. Initially \(m=\eta=0\). The actual
+and forecast \(\eta\) agree through order two, because \(b_1=B_1\)
+and the transport term and its first derivative vanish at
+time zero. Put \(F=(-\Delta_5)^{-1} f\) and \(g(s)=-F'(s)\).
+The radial Poisson equation gives
+\begin{equation}
+ f=10g+4sg',\quad
+ g(s)=\tfrac14\int_0^1 y^{3/2} f(sy)\,dy,\quad
+ \chi_1=\partial_z F=-2zg .
+ \label{eq:swirl-renewal-g}
+\end{equation}
+Here and below primes on functions of \(s\) denote derivatives
+in squared radius. In particular,
+\[
+ a_1=2g+4z^2g',\qquad m_1^r=ra_1,\qquad
+ m_1^z=-4z(g+r^2 g'),\qquad
+ a_1(0)=\frac{f(0)}5 .
+\]
+The swirl is changed at second order by
+\(b_2-B_2=-m_1\cdot\nabla b_0-2a_1b_0\). At the origin this
+is \(-2 b_0(0)^3/5\). Differentiating the complete quotient
+equation twice in time gives the third-order return
+\begin{equation}
+ H_3:=\eta_3-\bar\eta_3
+ =\partial_z[-m_1\cdot\nabla f-4a_1 f]
+       -2m_1\cdot\nabla(\partial_z f).
+ \label{eq:swirl-renewal-h3}
+\end{equation}
+The two terms are the change in the swirl source and
+transport of the generated parent. The \(\nu L_5\) terms
+cancel by the already matched lower derivatives. This comparison
+keeps the original viscosity in both histories.
+
+\paragraph{A one-dimensional criterion for the return sign}
+
+Write \(H_3=zP(s)+z^3Q(s)\). Using
+\(m_1\cdot\nabla s=4(s-3z^2)g\) in \eqref{eq:swirl-renewal-h3} gives
+\begin{align*}
+ P&=16gf'+8sg'f'-24sgf''-48g'f,\\
+ Q&=-24g'f'+72gf''-32g''f .
+\end{align*}
+Convolution with the Newton kernel \(1/(3|\mathbb S^4|\,|Y|^3)\)
+and evaluation of \(-\partial_z\) at zero give
+\[
+ (a_3-\bar a_3)(0)
+ =-\frac1{70}\int_0^\infty(7P+3sQ)\,ds .
+\]
+The angular means of \(z^2\) and \(z^4\) are \(s/5\) and
+\(3s^2/35\), respectively. At the origin the integral is
+locally convergent since \(H_3\) is smooth and odd in \(z\).
+After integration by parts, \(\int(7P+3sQ)\) is
+\(64\int gf'+32\int sg'f'-240\int g'f\).
+Use \eqref{eq:swirl-renewal-g}, together with
+\(\int g'f=-5g(0)^2+4I\) and \(\int sg'f'=10I\), where
+\(I=\int_0^\infty s(g')^2\,ds\). Thus
+\begin{equation}
+ \boxed{\ (a_3-\bar a_3)(0)=
+                \frac{64}{5}\,I-\frac{88}{7}\,g(0)^2\ } .
+ \label{eq:swirl-renewal-axis-sign}
+\end{equation}
+All integrations use the regular value at zero and
+\(g(s)=O(s^{-5/2}), g'(s)=O(s^{-7/2})\) at infinity.
+Smooth local Navier--Stokes evolution from these data has
+the stated time derivatives in the Sobolev norms controlling
+the velocity gradient at a point. For the jet comparison,
+the finite-energy forecast jets are reconstructed by
+\eqref{eq:swirl-renewal-reconstruct}; the div--curl uniqueness matches
+every stated derivative to the full velocity. Consequently
+\[
+ \int_0^t(a-\bar a)(s,0)\,ds
+ =\frac{t^4}{24}\bigl[(a_3-\bar a_3)(0)\bigr]+o(t^4).
+\]
+This integral compares two exponents along the same
+stationary material label.
+
+For the Gaussian \(b_0(s)=A e^{-s}\), \(g(0)=A^2/10\) and
+\[
+ I=\frac{A^4}{40}\int_0^1\frac{x^{5/2}}{(1+x)^2}\,dx
+   = A^4\left(\frac{\pi}{32}-\frac{23}{240}\right).
+\]
+The first equality follows from the Laplace form of
+\(g'\) in \eqref{eq:swirl-renewal-g} by separating the two integration
+parameters at their diagonal. Substitution \(x=y^2\)
+evaluates the last integral. The coefficient in
+\eqref{eq:swirl-renewal-axis-sign} is \(A^4(2\pi/5-142/105)<0\).
+
+For the flat-core example let \(b_0=A b_*\), where \(b_*\)
+is smooth, nonnegative and nonincreasing, equal to \(1\)
+for \(s\le1\) and zero for \(s\ge33/32\). For \(s>33/32\),
+\(g(s)=C_*s^{-5/2}\) with \(C_*\ge g(0)\) by
+\eqref{eq:swirl-renewal-g}. Its tail supplies
+\[
+ I\ \ge\ \frac54\,g(0)^2(32/33)^5
+      \ >\ \frac{55}{56}g(0)^2 .
+\]
+Thus the coefficient in \eqref{eq:swirl-renewal-axis-sign} is
+strictly positive. The sign threshold is \(55/56\).
+For context, every nonnegative nonincreasing \(f\) has
+\(-sg'\le (5/2)g\) and \(g'\le0\), from \eqref{eq:swirl-renewal-g},
+so \(I\le (5/4)g(0)^2\).
+At every finite \(A,\nu>0\) the Gaussian and flat-core
+seeds have opposite strict signs on a short actual
+time interval. In both cases \(a_1(0)>0\).
+
+The opposite signs can also occur with identical initial
+velocity on a neighborhood of the origin. Flatten the Gaussian
+by replacing \(e^{-s}\) with \(e^{-\psi_\delta(s)}\),
+where \(\psi_\delta=0\) for \(s\le\delta\) and
+\(\psi_\delta'\) increases smoothly from \(0\) to \(1\)
+on \([\delta,2\delta]\), then stays \(1\). The resulting
+\(f_\delta\) has the original value at zero and converges
+to the Gaussian source as \(\delta\downarrow0\).
+For \(0<\delta<1\), \(|f_\delta'(s)|\le C e^{-2s}\).
+Differentiating \eqref{eq:swirl-renewal-g} then gives
+\(|g_\delta'(s)|\le C\min(1,s^{-7/2})\) uniformly in
+\(\delta\). Dominated convergence gives \(I_\delta\to I\).
+Thus the flattened Gaussian retains the strict negative
+coefficient for small \(\delta\), while matching the
+flat-core swirl throughout \(s\le\delta\). The return
+sign sees the radial geometry through the elliptic
+reconstruction.
+
+\paragraph{The meridional kinetic return is negative in both cases}
+
+The physical squared meridional velocity norm is
+\(\SwirlNorm{m}_2^2=\pi^{-1}\int_{\mathbb{R}^5}|\nabla\chi|^2\).
+Expanding \((2\chi+r\chi_r)^2\) in physical volume,
+the cross term cancels \(4\chi^2\) by radial integration
+by parts. Thus its difference from the forecast at
+order \(t^4\) is
+\[
+ \SwirlNorm{m(t)}_2^2-\SwirlNorm{\bar m(t)}_2^2
+ =\frac{t^4}{3\pi}\langle\chi_1,H_3\rangle_{\mathbb{R}^5}+o(t^4).
+\]
+The signed identity for this pairing uses
+\(\operatorname{div}_5 m_1=2a_1\) and
+\(m_1\cdot\nabla\chi_1=-2a_1\chi_1\).
+They make \(\operatorname{div}_5(\chi_1 m_1)=0\), canceling the parent
+transport in this pairing only. The other term of
+\eqref{eq:swirl-renewal-h3} integrates to
+\(\langle\chi_1,H_3\rangle=\int f(m_1\cdot\nabla a_1-2a_1^2)\).
+For \(q=-2a_1\), this is
+\(-\tfrac12\int f(m_1\cdot\nabla q+q^2)\).
+The angular mean of the bracket is \((16/35)A_g\), where
+\[
+ A_g=42sgg'+4s^2gg''+28s^2(g')^2+35g^2.
+\]
+In radial volume the integration by parts is the exact
+identity
+\begin{align*}
+ s^{3/2} f A_g={}&4s^{7/2}(g')^2(26sg'+83g)\\
+ &+\frac{d}{ds}
+ [\,8s^{9/2}g(g')^2+40s^{7/2}g^2g'+140s^{5/2}g^3\,].
+\end{align*}
+The boundary term vanishes at zero and infinity.
+Using \eqref{eq:swirl-renewal-g} and \(|\mathbb S^4|=8\pi^2/3\) gives
+\[
+ \langle\chi_1,H_3\rangle_{\mathbb{R}^5}
+ =-\frac{64\pi^2}{105}\int_0^\infty
+        s^{7/2}(g')^2(13f+36g)\,ds <0 .
+\]
+The tail of \(g\) gives strictness for each nonzero seed
+above. Hence the flat-core solution increases its
+integrated center strain relative to the forecast on
+the same interval where its generated meridional
+kinetic energy is reduced.
+
+\subsubsection{Whole-time bounds for a small pure-swirl seed}
+\label{sec:swirl-renewal-small}
+
+For a vector field on \(\mathbb{R}^3\) use the Fourier convention with
+unit constant in the inverse transform and write
+\(X^\sigma(v)=\int |\xi|^\sigma|\widehat v(\xi)|\,d\xi\).
+Put
+\[
+ \SwirlNorm{v}_{Y_T}
+   =\sup_{0\le t\le T}X^{-1}(v(t))
+       +\nu\int_0^T X^1(v(t))\,dt,\qquad W=X^{-1}(u_0).
+\]
+These norms are finite on each compact smooth Sobolev prefix for
+the data in use. At low frequency this uses Cauchy--Schwarz and
+the local integrability of \(|\xi|^{-2}\) in three dimensions.
+At high frequency it follows from sufficiently high Sobolev
+regularity. For the solenoidal heat Duhamel operator
+\(\mathcal B(v,w)=-\int_0^t e^{\nu(t-s)\Delta_3}
+                       \Pi\operatorname{div}(v\otimes w)(s)\,ds\),
+Fourier convolution gives
+\begin{equation}
+ \SwirlNorm{\mathcal B(v,w)}_{Y_T}
+ \le 2\int_0^T X^0(v)X^0(w)\,dt
+ \le \frac{C_0}{\nu}\SwirlNorm{v}_{Y_T}\SwirlNorm{w}_{Y_T}.
+ \label{eq:swirl-renewal-bilinear}
+\end{equation}
+For the first term of \(Y_T\), cancel the factor
+\(|\xi|\) from divergence by \(X^{-1}\).
+The second term uses the integral
+\[
+ \int_s^T \nu|\xi|^2 e^{-\nu(t-s)|\xi|^2}\,dt\le1.
+\]
+The last inequality follows from
+\(X^0(v)^2\le X^{-1}(v)X^1(v)\) and Cauchy--Schwarz in
+time. This is the critical Fourier norm used by
+\href{https://arxiv.org/abs/1203.2699}{Lei--Lin}.
+
+Since \(\SwirlNorm{h}_{Y_T}\le2W\), on actual smooth prefixes
+\(Y=\SwirlNorm{u}_{Y_T}\) satisfies \(Y\le2W+C_0Y^2/\nu\).
+For \(0<W\le\nu/(16C_0)\) a continuity argument gives
+\(Y\le4W\) on every prefix. Indeed at \(Y=4W\) the inequality
+would give \(Y\le3W\). In particular the vorticity integral is
+bounded by \(4W/\nu\). The existing whole-space continuation
+theorem \path{hasNSEvolution_of_vorticityIntegral_bound_on_horizon}
+gives a global smooth evolution for such data. The zero datum
+gives the zero evolution.
+
+Reflection in a meridian acts on vector fields by reflection
+of argument and value. For axisymmetric fields the even part is
+meridional and the odd part is pure swirl. These two projections
+are contractions in \(Y_T\), since the Fourier weight and norms
+are invariant under reflection. They commute with heat and Leray
+and the parities multiply in \(\mathcal B\). Write \(u=m+v\), with
+\(v\) the swirl part. For pure-swirl initial data \(h\) is odd,
+\(\bar m=\mathcal B(h,h)\) is even, and the equations give
+\begin{align*}
+ m&=\mathcal B(v,v)+\mathcal B(m,m),\\
+ v-h&=\mathcal B(m,v)+\mathcal B(v,m),\\
+ m-\bar m&=\mathcal B(v-h,v)+\mathcal B(h,v-h)+\mathcal B(m,m).
+\end{align*}
+Using \eqref{eq:swirl-renewal-bilinear} in this order yields
+\(\SwirlNorm{m}_{Y_T}\le C W^2/\nu\),
+\(\SwirlNorm{v-h}_{Y_T}\le C W^3/\nu^2\), and
+\(\SwirlNorm{m-\bar m}_{Y_T}\le C W^4/\nu^3\).
+For an axisymmetric vector field, \(a\) is the
+\(e_\theta\) component of \(r^{-1}\partial_\theta u\), so
+\(|a|\le|\nabla m|\). The same inequality applies to
+\(a-\bar a\). Since \(X^1\) bounds the supremum norm of
+the velocity gradient, sending \(T\) to infinity gives
+\begin{equation}
+ \int_0^\infty\SwirlNorm{a}_\infty\,dt\le C(W/\nu)^2,\qquad
+ \int_0^\infty\SwirlNorm{a-\bar a}_\infty\,dt\le C(W/\nu)^4 .
+ \label{eq:swirl-renewal-small-returns}
+\end{equation}
+The powers reflect two different observations. The first
+meridional response is quadratic in the starting swirl.
+The change in swirl from this response is cubic. Its
+meridional return, together with meridional self-interaction,
+is quartic. The estimate integrates the full evolution,
+including every further return.
+
+\subsubsection{Successive returns on one globally smooth history}
+\label{sec:swirl-renewal-assembly}
+
+Fix \(\nu,H>0\). Use the compact flat-core seed \(b_*\) of
+Section~\ref{sec:swirl-renewal-sign} and set \(U_*=(-y,x,0)b_*(|x|^2)\).
+For the heat forecast from \(U_*\), \(\bar a_*'(0,0)=1/5\),
+where the prime here denotes the initial time derivative.
+Choose \(0<\tau<H/2\) so that
+\[
+ c_{\rm heat}=\int_\tau^{2\tau}\bar a_*(t,0)\,dt>0.
+\]
+Choose \(\epsilon>0\) within the small-data margin in
+Section~\ref{sec:swirl-renewal-small} and small enough that the quartic
+error bound \(C(\epsilon X^{-1}(U_*)/\nu)^4\) in
+\eqref{eq:swirl-renewal-small-returns} is at most
+\(\tfrac12 c_{\rm heat}\epsilon^2\).
+Also take \(\epsilon\) within the small-gradient margin
+below for \(\epsilon U_*\), which is a restriction by a
+fixed constant depending on \(\nu\) and \(U_*\).
+Let \(E_*=\epsilon^2\SwirlNorm{U_*}_2^2\) and
+\(G_*=\epsilon\SwirlNorm{r^2b_*}_\infty\).
+
+For an integer \(N\ge1\) choose \(d_i=1\) or \(d_i=i^{-1/2}\)
+for \(1\le i\le N\), and set
+\begin{equation}
+ \epsilon_i=\epsilon d_i,\quad
+ L_N=\sum_{i=1}^N d_i^2 2^{-(i-1)},\quad
+ \lambda_i=L_N\,2^{i-1}.
+ \label{eq:swirl-renewal-scales}
+\end{equation}
+Here \(1\le L_N<2\). Place each rescaled seed at its own
+center \(x_i=(0,0,iL)\) on the same axis. Its exact
+initial velocity is \(\lambda_i\epsilon_i U_*(\lambda_i(x-x_i))\).
+The true isolated solutions and their meridional forecasts
+rescale by the same Navier--Stokes rule
+\(u_\lambda(t,x)=\lambda u(\lambda^2t,\lambda x)\).
+The radial rates \(a,\bar a\) each scale by \(\lambda^2\).
+Consequently an integral of either rate over a rescaled
+time interval has the original value.
+
+The sum of initial velocities is pure swirl with
+\(\eta_0=0\) everywhere. For large enough \(L\)
+their compact supports are disjoint. Then the kinetic
+norm squared is exactly
+\(\epsilon^2\SwirlNorm{U_*}_2^2\sum_i d_i^2/\lambda_i=E_*\).
+Also \(\SwirlNorm{\Gamma_0}_\infty=G_*\), for
+\(\Gamma=r u^\theta\), since the maximum comes from
+the first seed and is invariant under the spatial scaling
+and the axial translation.
+
+\paragraph{Why the sum of initial data has one actual evolution}
+
+For any fixed finite \(T>0\) and \(N\), let \(V_L\) be the sum
+of the globally smooth isolated solutions, with the stated
+shifts. Its residual in the pressure-projected equation is
+the sum \(R_L\) of cross terms
+\(\Pi[(u_i\cdot\nabla)u_j]\) for \(i\ne j\).
+The Sobolev norms of the isolated solutions on \([0,T]\) are
+finite, with bounds independent of \(L\). For all fixed
+integers \(m\ge5\), \(R_L\) tends to zero in
+\(C([0,T];H^m)\) as \(L\) tends to infinity. To see this,
+approximate the compact set of each unshifted profile's values
+on \([0,T]\) by finitely many compactly supported smooth
+fields in \(H^{m+1}\). The products of shifted approximants
+from different profiles vanish for large separation.
+The remaining products are controlled by the \(H^m\)
+algebra bound and Leray contraction.
+
+Let \(u_L\) be the actual local evolution from \(V_L(0)\).
+Write \(e=u_L-V_L\) on its available interval and
+\(X=\SwirlNorm{e}_{H^m}^2\). The projected error equation has
+forcing \(-R_L\) and the divergence of
+\(V_L\otimes e+e\otimes V_L+e\otimes e\).
+Test with \(e\) in \(H^m\). Integrating by parts against
+\(\nabla e\), using the algebra estimate and absorbing
+one half of the derivative cost in viscosity gives
+\[
+ X'\le C_{m,\nu}
+       \bigl(1+\sup_{[0,T]}\SwirlNorm{V_L}_{H^m}^2+X\bigr)X
+       +\SwirlNorm{R_L}_{H^m}^2 .
+\]
+With \(X(0)=0\), Gronwall on \(X\le1\) makes
+\(\sup X\le T e^{CT}\sup\SwirlNorm{R_L}_{H^m}^2\),
+where \(C\) is independent of \(L\). Thus sufficiently large
+separation excludes exit at \(X=1\), and the \(H^m\) bound
+permits continuation through \(T\). On \([0,T]\) the full
+solution tends to \(V_L\) in this difference norm.
+This uses the finite-profile approximation and stability
+principle, in the setting of the
+\href{https://www.numdam.org/item/BSMF_2001__129_2_285_0/}
+{Navier--Stokes profile method of Gallagher}.
+
+The full solution can be made globally smooth for each
+\(N\). Choose \(T\ge H\) before choosing \(L\).
+Each isolated solution has finite
+\(\int_0^\infty\SwirlNorm{\nabla u_i}_2^2\,dt\) by its energy
+identity. There is therefore a common \(T\) at which
+\(\sum_i\SwirlNorm{\nabla u_i(T)}_2\) is as small as needed.
+Choose \(L\) large enough for the closeness proof
+on \([0,T]\), with \(\SwirlNorm{\nabla u_L(T)}_2\) small and
+at most \(\epsilon\).
+The energy law gives \(\SwirlNorm{u_L(T)}_2\le E_*^{1/2}\).
+The elementary small-gradient extension test is
+\[
+ \left|\int (u\cdot\nabla)u\cdot\Delta u\right|
+ \le C(\SwirlNorm{u}_2\SwirlNorm{\nabla u}_2)^{1/2}\SwirlNorm{\Delta u}_2^2 .
+\]
+This follows by \(L^3,L^6,L^2\) H\"older and Sobolev.
+Choose \(\SwirlNorm{\nabla u_L(T)}_2\) so that the coefficient
+is strictly below \(\nu/2\) using \(E_*^{1/2}\) in the
+first factor. The gradient energy then stays below its
+value at \(T\), by the enstrophy balance and continuity.
+Order-one continuation gives the global smooth solution.
+The potential large size of the sum at intermediate times
+is handled by the actual error inequality on \([0,T]\).
+
+\paragraph{One forecast and material observations}
+
+The forecast for the full solution uses the heat evolution
+of its summed initial datum. The difference from the sum
+of the isolated forecasts is the linear heat response to
+the cross terms of the isolated heated profiles. These
+cross terms tend to zero in \(C([0,T];H^m)\) by the same
+compact-approximation argument. Therefore both the actual
+sum error and the forecast sum error can be made as small
+as prescribed in \(C([0,T];C^2)\).
+
+Let \(X_i(t)\) be the actual trajectory starting at
+\(x_i\). It stays on the axis by uniqueness of the
+ordinary differential equation and rotation symmetry.
+The isolated \(i\)-th trajectory at \(x_i\) is stationary
+by reflection about that axial center. On \([0,H]\)
+the other profiles and their derivatives tend uniformly
+to zero near \(x_i\) as \(L\) grows. This follows from
+the same compact approximation in \(H^{m+1}\).
+Thus \(\sup_{[0,H]}|u_L(t,x_i)|\to0\).
+A Lipschitz bound on the full velocity, uniform for
+large \(L\) at fixed \(N\), and Gronwall give
+\(\sup_{[0,H]}|X_i(t)-x_i|\to0\).
+On the axis \(a=\partial_x u_x\) and
+\(\bar a=\partial_x\bar m_x\). The \(C^2\) bounds
+therefore give, along \(X_i\), convergence of these
+observers to their isolated values at \(x_i\).
+All convergence here is a finite-\(N\) choice of separation.
+The intervals and the original forecast remain fixed when
+the actual histories are compared.
+
+\paragraph{Arbitrarily many positive excesses at fixed energy and circulation}
+
+Take \(d_i=1\). By the strict positive coefficient in
+\eqref{eq:swirl-renewal-axis-sign}, choose \(0<\sigma< H/2\) so that
+the actual single seed of amplitude \(\epsilon\) has
+\[
+ c_{\rm ret}=\int_\sigma^{2\sigma}(a-\bar a)(t,0)\,dt>0 .
+\]
+On the disjoint intervals
+\(J_i=[\sigma/\lambda_i^2,2\sigma/\lambda_i^2]\)
+each isolated integral is \(c_{\rm ret}\).
+By the actual and forecast comparisons along \(X_i\),
+take \(L\) so large that each integral in the full
+solution satisfies
+\[
+ \int_{J_i}(a_L-\bar a_L)(t,X_i(t))\,dt\ \ge\ c_{\rm ret}/2 .
+\]
+Consequently
+\begin{equation}
+ \int_0^H\SwirlNorm{(a_L-\bar a_L)_+}_\infty\,dt
+                  \ge N c_{\rm ret}/2 .
+ \label{eq:swirl-renewal-repeated-return}
+\end{equation}
+The starting energy, viscosity, horizon, circulation
+maximum and initially zero meridional velocity are the
+same for all \(N\). Each term is an excess over the
+forecast from those original pure-swirl data.
+
+\paragraph{Bounded critical norms and a logarithmic strain sum}
+
+Take \(d_i=i^{-1/2}\). The forecast strain integral at
+the center on \([\tau,2\tau]\) is \(c_{\rm heat}\epsilon_i^2\).
+The choice of \(\epsilon\) and \(\epsilon_i\le\epsilon\)
+bound the quartic error by \(\tfrac12 c_{\rm heat}\epsilon_i^2\).
+Thus the actual isolated strain integral on this interval
+at the center is at least \(\tfrac12 c_{\rm heat}\epsilon_i^2\).
+Scaling and disjointness of the intervals
+\(I_i=[\tau/\lambda_i^2,2\tau/\lambda_i^2]\) give, after
+choosing separation for the actual solution,
+\begin{equation}
+ \int_0^H\SwirlNorm{(a_L)_+}_\infty\,dt
+       \ \ge\ \tfrac14 c_{\rm heat}\epsilon^2
+                    \sum_{i=1}^N\frac1i .
+ \label{eq:swirl-renewal-harmonic}
+\end{equation}
+Use the whole-time single-seed bounds
+\eqref{eq:swirl-renewal-small-returns} and the \(C^1\) difference
+estimates on \([0,H]\). They give an upper bound of
+order \(1+\epsilon^2\sum i^{-1}\) for the full absolute
+strain integral and an upper bound of order
+\(\epsilon^4\sum i^{-2}\) for
+\(\int_0^H\SwirlNorm{a_L-\bar a_L}_\infty dt\).
+Here constants may depend on \(\nu,H,U_*\) and are
+independent of \(N\). For the latter bound choose both
+comparison errors small enough that their integrated
+contribution is at most \(\epsilon^4\).
+
+In physical \(\mathbb{R}^3\) volume and in lifted \(\mathbb{R}^5\)
+volume the respective critical initial powers are
+\[
+ \SwirlNorm{u_L(0)}_{L^3(\mathbb{R}^3)}^3
+     =\epsilon^3\SwirlNorm{U_*}_3^3\sum_{i=1}^N i^{-3/2},\qquad
+ \SwirlNorm{b(0)}_{L^{5/2}(\mathbb{R}^5)}^{5/2}
+     =\epsilon^{5/2}\SwirlNorm{b_*}_{5/2}^{5/2}
+                         \sum_{i=1}^N i^{-5/4}.
+\]
+They use disjoint initial supports and the scale invariance
+of the two powers. This gives arbitrarily large accumulated
+generated strain within fixed bounds on both critical norms.
+For these histories, subtraction of the original forecast
+removes the quadratic contribution and leaves a uniformly
+integrable correction.
+
+There is also a uniform \(L^\infty_t L^3_x\) bound on the
+harmonic-amplitude solutions. The small-gradient test above
+applies to every isolated seed. The product of its kinetic
+and gradient norms is invariant under Navier--Stokes scaling,
+and both norms are nonincreasing for these seed solutions.
+Hence \(\SwirlNorm{u_i(t)}_3\le
+C(\SwirlNorm{u_i(t)}_2\SwirlNorm{\nabla u_i(t)}_2)^{1/2}
+\le C_*\epsilon_i\).
+On the chosen finite \([0,T]\), the \(L^3\) norms of the
+sum satisfy
+\[
+ \sup_{[0,T]}\SwirlNorm{V_L(t)}_3
+ \le \left(\sum_i\sup_{[0,T]}\SwirlNorm{u_i(t)}_3^3\right)^{1/3}
+         +\epsilon
+\]
+for sufficiently large \(L\). This follows by approximating
+the compact time ranges in \(L^3\) with disjointly shifted
+compactly supported fields, with errors summing to at most
+\(\epsilon\). The \(H^m\) comparison adds an arbitrarily
+small \(L^3\) error. After \(T\),
+\(\SwirlNorm{\nabla u_L}_2\le\epsilon\) and
+\(\SwirlNorm{u_L}_2\le E_*^{1/2}\), so the same interpolation
+gives a fixed multiple of \(\epsilon\) for all remaining
+times. Thus \(\sup_{t\ge0}\SwirlNorm{u_L(t)}_3\le C_*\epsilon\)
+uniformly in \(N\).
+
+The constructions specify the pure-swirl regions in the initial
+data. The successive time windows follow different material
+labels, with the finer regions returning first.
+The nonzero meridional parents and
+their corrections are generated by that one unforced solution.
+
+\subsubsection{A single kinetic account for all dyadic cutoffs}
+\label{sec:swirl-renewal-dyadic}
+
+For any smooth unforced prefix on \(\mathbb{R}^3\) or the normalized
+period-\(2\pi\) torus let \(v_j=P_{\le2^j}u\),
+\(w_j=P_{>2^j}u\), and \(F_{2^j}=\int w_j\cdot(u\cdot\nabla)v_j\).
+The projections are orthogonal. This is exactly the nonlinear
+transfer into the low modes in their kinetic balance, by
+solenoidality and integration by parts.
+Write \(M=\SwirlNorm{u_0}_2\) and let \(a_\ell\) denote the gradient
+\(L^2\) norm in the shell \(2^{\ell-1}<|\xi|\le2^\ell\).
+Then \(\sum_\ell a_\ell^2=\SwirlNorm{\nabla u}_2^2\).
+Fourier Cauchy--Schwarz and the shell volumes give
+\[
+ \SwirlNorm{\nabla v_j}_\infty
+       \le C\sum_{\ell\le j}2^{3\ell/2}a_\ell,\qquad
+ \SwirlNorm{w_j}_2\le2\sum_{\ell>j}2^{-\ell}a_\ell .
+\]
+On the torus the nonzero shells below frequency one
+are empty. A mean mode contributes zero gradient.
+Since \(\SwirlNorm{u}_2\le M\),
+\[
+ 2^{-j/2}|F_{2^j}|\le CM
+ \left(\sum_{p\ge0}2^{-3p/2}a_{j-p}\right)
+ \left(\sum_{q\ge1}2^{-q}a_{j+q}\right).
+\]
+Sum over \(j\) by Cauchy--Schwarz. Each bracket has
+\(\ell^2\) norm at most the geometric sum of its
+coefficients times \(\SwirlNorm{a}_{\ell^2}\), by the
+triangle inequality for translations. Hence the pointwise
+sum is at most \(CM\SwirlNorm{\nabla u}_2^2\).
+Integrating and using the actual dissipation gives
+\[
+ \int_0^S\sum_{j\in\mathbb Z}2^{-j/2}|F_{2^j}(t)|\,dt
+              \le C\frac{\SwirlNorm{u_0}_2^3}{\nu}.
+\]
+The estimate counts all directions of transfer and all dyadic
+splits with the displayed weights. In \eqref{eq:swirl-renewal-repeated-return}
+and \eqref{eq:swirl-renewal-harmonic} this account is uniformly bounded
+because the initial kinetic energy is fixed.
+
+\paragraph{Verification scope.}
+The axis, small-data and finite-profile PDE arguments are
+analytic. A symbolic checker verifies the time-jet polynomials,
+radial integrals, strict signs, and scaling and summation
+identities used by the constructions.
+
+\endgroup
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -20019,6 +20649,11 @@ Local actual evolution; pressure; uniqueness
 Continuation and official statements
  & Lean implications from named finite-horizon bounds
  & Their arbitrary-data hypotheses \\
+Accumulated swirl return
+ & Analytic sign formula and globally smooth families with one
+   original forecast per datum, Section~\ref{sec:swirl-renewal}
+ & Coarse scalar resources omit scale and amplitude information
+   about the initial swirl regions \\
 Signed stretching on the announced collapse
  & Analytic divergence on the localized similarity histories on both
    domains, including the full viscous subtraction
