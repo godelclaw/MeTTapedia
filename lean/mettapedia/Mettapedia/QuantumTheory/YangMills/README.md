@@ -6979,9 +6979,27 @@ fixed direction by its zero-noise value plus or minus
 `meanContactError(alpha,j,beta)*mass(Y)`. The error is uniformly bounded
 in coupling and volume at each fixed depth. The selected-coordinate
 lower bound includes the exact Haar contact and subtracts the full
-score variance. Controlling the matched score variance, rare correction
-outputs and the reference interfaces on the regular retained domain
-remains necessary for the signed reserve.
+score variance.
+
+[WilsonCurrentCorrectionLocality.lean](WilsonCurrentCorrectionLocality.lean)
+uses the actual regularized colour precision divided by `beta`, including
+the kernel normalizer Hessian and diagonal mass. Choose `4<=alpha<=8`
+and a depth `j` before `beta>=1`, volume, pins and directions.
+`precision_inverse_exp` gives inverse decay for the range-four precision
+in the root-origin pseudometric. Local third forcing and the inverse give
+`coefficient_weighted_rows_sq` with rate `inverseRate(alpha,j)/2`
+and row-square budget `D_row=rowSquareBudget(alpha,j)` per unit source mass.
+
+At identity and aligned pins, for `beta>=normalizerThreshold(alpha,1,j)`
+and every `r>=0`, `mean_badCorrectionMass_zero_fiber` gives
+`beta*E badCorrectionMass_c <= (134/sigma)*exp(17*h-sigma*beta*r^2/2)*D_row*mass(A)`
+under the full complementary law. Here `sigma=logSourceRate(alpha,j)`
+and `h=noiseSourceEntropy(alpha,j)`. This pays the output energy for the
+same correction. For selected coarsest roots the mean-preserving
+correction cancels the quadratic score jet and satisfies
+`E U_C^2 <= correctionMomentBudget(alpha,j)*mass(A)`.
+The signed reserve still requires the matched score variance and
+reference comparisons on the regular retained domain.
 
 [WilsonHaarTraceMoments.lean](WilsonHaarTraceMoments.lean) removes colour
 independence from the full-Haar correction-moment identity. With

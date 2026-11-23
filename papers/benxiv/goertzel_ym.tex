@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/af5d85f0f739781940d32b7398de81fbaddd183c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/af5d85f0f739781940d32b7398de81fbaddd183c/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/af5d85f0f739781940d32b7398de81fbaddd183c/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/922c71141f6f7e3831f8c395f7b77c76af028d5e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/922c71141f6f7e3831f8c395f7b77c76af028d5e/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/922c71141f6f7e3831f8c395f7b77c76af028d5e/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -80,8 +80,9 @@ regional and primitive estimates retain their normalizers. Under the full
 posterior at a flat retained field, summing over the collar bounds complete
 winding sources and marked bad patterns with thermal-size root pins, a
 fixed source rate and depth-dependent entropy. At identity and aligned
-pins it bounds the mean Hessian contact. The score variance and
-reference interface comparison remain open.
+pins the mean Hessian contact error and the correction second moment
+are bounded uniformly in coupling and volume at fixed depth. The matched
+score variance and reference interface comparison remain open.
 
 A compact curvature-direction variance theorem needs no counting-metric
 gap. An ordered-path reference matches the generated quadratic form at
@@ -6875,9 +6876,9 @@ three-dimensional Abelian axial gauge at odd block size, curvature and
 the retained block field
 also appear together; its hypotheses and operator are different
 \cite[Proposition~6]{dimock}.
-Curved and moving-centre laws, winding comparisons, fixed spatial
-correction outputs, the actual kinetic-relative source constant,
-sourced minima and normalized bad-region interfaces remain required.
+Curved and moving-centre laws, winding comparisons, correction output
+bounds across depths and backgrounds, the kinetic-relative source
+constant, sourced minima and normalized bad-region interfaces remain required.
 The source reduction supplies no uniform ratio bound or payment at
 the signed-reserve scale. The full positive reserve remains open.
 
@@ -15208,7 +15209,8 @@ in the quadratic correction estimate satisfies
 \]
 At $r=p/\sqrt b$, $0<b\leq\beta$, the exponent uses at least
 $\sigma p^2/2$. This pays the input term in the thermal correction moment.
-The term with the actual bad correction output energy is retained.
+The \hyperref[sec:current-correction-locality]{correction locality bound}
+controls the output term.
 
 For $0<\alpha\leq8$ and $\beta\geq1$ above the same depth threshold,
 the contact estimate works for any fixed chart direction $Y$. For
@@ -15244,6 +15246,82 @@ nonflat retained fields, completed reference quotient and differentiated
 connected activities require their interface comparison. The constants
 for the principal-log estimates still depend on history depth.
 See \mbox{\ymlean{WilsonBadCorrectionEnvelope}}.
+
+\paragraph{Locality and second moment of the correction.}
+\label{sec:current-correction-locality}
+Fix $4\leq\alpha\leq8$ and history depth $j$. The actual colour
+precision $P_c$ is the regularized fibre Hessian at the origin divided
+by $\beta\geq1$, restricted to the unpinned roots. It retains the
+normalizer Hessian and the $4/3$ regularizing mass. In the pseudometric
+$d$ of root origins it vanishes beyond distance four and has form bounds
+$[\gamma,M]$, where $\gamma=4c_j/\pi^2$ and $M=134F_4+4/3+\gamma+1$.
+Put $q=1-\gamma/M$, $\lambda=-\log(q)/4$
+and $\eta=\lambda/2$. The finite-range geometric series gives
+\[
+ |(P_c^{-1})_{ip}|\leq (\gamma q)^{-1}e^{-\lambda d(i,p)} .
+\]
+For a source $A$ on the pins let $Y$ be its extension by zero and
+$m_A=\sum_{i\in P}\|A_i\|^2$. If $D_f$ is the support of factor $f$,
+the third derivative forcing from root $\ell$ to $p$ is bounded by
+$F_3 b_{p\ell}$ per unit input, with
+$b_{p\ell}=\sum_{f:\{p,\ell\}\subset D_f}\|M_fY\|$.
+The same solved coefficients satisfy
+\[
+ |(C_c(\mathbf{1}_\ell v))_i|\leq W_{i\ell}\|v\|,\qquad
+ W_{i\ell}=\frac{F_3}{\gamma q}\sum_{p\notin P}e^{-\lambda d(i,p)}b_{p\ell}.
+\]
+The origin volume sum is bounded by
+$L_\eta=4m_j\big(2/(1-e^{-\eta/4})\big)^4$, where
+$m_j=49(16^{j+1}-1)/15$ is the root multiplicity. The support size 33,
+incidence 67 and weighted Cauchy--Schwarz give
+\[
+ \sum_{i\notin P}\left(\sum_{\ell\notin P}e^{\eta d(i,\ell)}W_{i\ell}\right)^2
+ \leq D_{\rm row}m_A,\qquad
+ D_{\rm row}=67^2\,33\left(\frac{33F_3 e^{4\eta}L_\eta}{\gamma q}\right)^2.
+\]
+These constants precede $\beta$, volume, pins, source direction and colour.
+
+Above the pinned-source threshold at this depth, use the source on a
+bad factor's support and the singleton source at $\ell$. The arithmetic
+mean of the two exponential envelopes, weighted by $e^{-16h}$ and
+$e^{16h}$ respectively, bounds their geometric mean and gives
+\[
+ \beta\mathbb E_\nu[\mathbf 1_{f\text{ bad at }r}\,\|B_\ell\|^2]
+ \leq (2/\sigma)e^{17h-\sigma\beta r^2/2}\qquad(r\geq0).
+\]
+Consequently the output mass in \eqref{eq:current-bad-output-envelope}
+satisfies
+\[
+ \beta\mathbb E_\nu O_c(r)
+ \leq (134/\sigma)e^{17h-\sigma\beta r^2/2}D_{\rm row}m_A .
+\]
+Both inputs to this estimate use the unchanged full pinned law.
+Jensen's inequality also gives
+$\beta\mathbb E_\nu M_D\leq (h/\sigma)|D|$ for each finite support.
+Thus the full coefficient output mass has thermal bound
+$(h/\sigma)D_{\rm row}m_A$ and the input profile has thermal bound
+$67\cdot33(h/\sigma)m_A$.
+
+At $r_0=1/66$, the regular Hessian remainder costs
+$201F_4r_0^2(h/\sigma)D_{\rm row}m_A$ per colour. The bad output energy
+has coupling-independent bound $B_{\rm out}m_A$, using
+$\beta e^{-\sigma\beta r_0^2/2}\leq2/(\sigma r_0^2)$, with
+\[
+ B_{\rm out}=D_{\rm bad}(134/\sigma)e^{17h}D_{\rm row}\,\frac{2}{\sigma r_0^2}.
+\]
+For selected coarsest roots, the same mean-preserving witness with
+cancelled quadratic score jet now satisfies
+\[
+ \mathbb E_\nu U_C^2\leq
+ 9\left[201F_4r_0^2(h/\sigma)D_{\rm row}+B_{\rm out}
+          +67\cdot33\,T(h/\sigma)\right]m_A ,
+\]
+where $T$ is the per-colour input budget in
+\eqref{eq:haar-correction-actual-profile}. The factor nine combines
+the three colour terms. The bound fixes $V=1$ and zero selected logs
+and complementary shift. The remaining signed-reserve comparison
+requires an estimate of the matched score variance and extension
+to the regular retained domain. See \ymlean{WilsonCurrentCorrectionLocality}.
 
 \paragraph{Coupled Haar source flow and its remaining nonlinear cost.}
 An alternative source comparison changes the current and older fields
@@ -16513,6 +16591,16 @@ term with the exact pinned sources and keeps the bad output energy.
 \path{mean_hessianProbe_zero_fiber} bounds the deterministic mean contact
 error. \path{selectedCoordinateCost_lower_of_pinned_sources} retains the
 exact score variance, which still needs to be paid for a positive reserve.
+
+\ymlean{WilsonCurrentCorrectionLocality} proves
+\path{precision_inverse_exp} for the actual finite-coupling colour solve.
+\path{correction_coefficient_le} and \path{coefficient_weighted_rows_sq}
+give its spatial coefficient budget.
+\path{mean_badCorrectionMass_zero_fiber} and
+\path{mean_abs_badCorrectionEnergy_zero_fiber} pay the output term under
+the pinned law. \path{exists_current_correction_with_uniform_second_moment}
+keeps the cancelled score jet and exact mean and gives a second moment
+bound before coupling and volume at each fixed depth.
 
 \ymlean{WilsonHaarTraceMoments} proves
 \path{colour_second_moment_full} and \path{joint_second_moment_full}
@@ -18285,6 +18373,14 @@ in Section~4 uses logarithmically bounded squared spins at the exterior
 and looks inside an enlarged region. Here arbitrary subsets of compact
 root variables are pinned on the thermal scale. The independent proof
 charges their exact Dirac factors in the same local partition ratios.
+Demko, Moss and Smith \cite[Propositions~2.2 and~5.1]{demko-moss-smith}
+use polynomial approximation on a positive spectral interval to bound
+inverse entries of bounded, boundedly invertible positive definite
+operators on $\ell^2(S)$. Proposition~2.2 uses a fixed bandwidth and
+Proposition~5.1 uses the support of successive matrix powers. The
+correction solve uses the finite-metric range and a proved spectral interval
+for the regularized Wilson Hessian, with a geometric series for the inverse.
+The coefficient budget also uses the explicit local third derivatives.
 Benzi,
 Boito and Razouk \cite{benzi} study spectral-projector decay for Hermitian
 families with bounded spectra, controlled sparsity and a stable gap; our
@@ -18684,6 +18780,12 @@ T.~Bhattacharya, S.~Lawrence and J.-S.~Yoo,
 M.~L\"uscher, \emph{Properties and uses of the Wilson flow in lattice QCD},
 JHEP \textbf{08} (2010), 071; corrected version,
 \href{https://arxiv.org/abs/1006.4518v3}{arXiv:1006.4518v3}.
+
+\bibitem{demko-moss-smith}
+S.~Demko, W.~F.~Moss and P.~W.~Smith,
+\emph{Decay rates for inverses of band matrices},
+Mathematics of Computation \textbf{43}(168), 491--499 (1984).
+\href{https://doi.org/10.1090/S0025-5718-1984-0758197-9}{Primary text}.
 
 \bibitem{jaffard1990}
 S.~Jaffard,
