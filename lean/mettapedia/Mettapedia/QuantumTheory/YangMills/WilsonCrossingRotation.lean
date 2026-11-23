@@ -213,6 +213,106 @@ theorem pairCenter_rotate_error_le (A X B g : SU2) :
     nlinarith only [norm_nonneg (quaternion g-1),
       mul_le_mul_of_nonneg_right hp (norm_nonneg (quaternion g-1))]
 
+section Contact
+
+/-- The infinitesimal difference between the paired and ordinary right
+rotations of a crossing variable. -/
+def correctionJet (B : SU2) (z : ℍ) : ℍ :=
+  quaternion (halfRotation B)*z*quaternion (halfRotation B)⁻¹-z
+
+theorem correctionJet_norm_le (B : SU2) (z : ℍ) :
+    ‖correctionJet B z‖ ≤ 2*‖quaternion (halfRotation B)-1‖*‖z‖ := by
+  simpa only [correctionJet, two_mul] using
+    transport_sub_le (halfRotation B) (halfRotation B) z
+
+/-- In the direction of the original rotation the adjoint defect is
+quadratic. The identity holds also at the totalized half rotation. -/
+theorem correctionJet_diagonal (B : SU2) (z : ℍ) :
+    2*⟪z,correctionJet B z⟫_ℝ = -‖correctionJet B z‖^2 := by
+  have h := norm_sub_sq_real
+    (quaternion (halfRotation B)*z*quaternion (halfRotation B)⁻¹) z
+  simp only [norm_mul, norm_quaternion, one_mul, mul_one] at h
+  unfold correctionJet
+  rw [inner_sub_right, real_inner_self_eq_norm_sq]
+  linarith only [h, real_inner_comm z (quaternion (halfRotation B)*z*quaternion (halfRotation B)⁻¹)]
+
+/-- The derivative of the pair center in the correction direction. -/
+def pairCorrectionJet (A X B : SU2) (z : ℍ) : ℍ :=
+  quaternion (A*X)*correctionJet B z+quaternion X*correctionJet B z*quaternion B
+
+theorem pairCorrectionJet_contact_le (A X B V : SU2) (z : ℍ) :
+    |⟪quaternion V*z,pairCorrectionJet A X B z⟫_ℝ| ≤
+      ‖z‖^2*(12*potential B+2*potential (A*X*V⁻¹)+2*potential (X*B*V⁻¹)) := by
+  let d := correctionJet B z
+  let c := ‖quaternion (halfRotation B)-1‖
+  let u := ‖quaternion (A*X)-quaternion V‖
+  let v := ‖quaternion (X*B)-quaternion V‖
+  let w := ‖quaternion B-1‖
+  have hd : ‖d‖ ≤ 2*c*‖z‖ := correctionJet_norm_le B z
+  have hc : c^2 ≤ potential B := halfRotation_chord_sq B
+  have hu : u^2 = 2*potential (A*X*V⁻¹) := by
+    have h := norm_quaternion_sub_one_sq (A*X*V⁻¹)
+    have he : quaternion (A*X*V⁻¹)-1 =
+        (quaternion (A*X)-quaternion V)*quaternion V⁻¹ := by
+      rw [sub_mul, quat_mul_inv, ← quaternion_mul]
+    rw [he, norm_mul, norm_quaternion, mul_one] at h
+    exact h
+  have hv : v^2 = 2*potential (X*B*V⁻¹) := by
+    have h := norm_quaternion_sub_one_sq (X*B*V⁻¹)
+    have he : quaternion (X*B*V⁻¹)-1 =
+        (quaternion (X*B)-quaternion V)*quaternion V⁻¹ := by
+      rw [sub_mul, quat_mul_inv, ← quaternion_mul]
+    rw [he, norm_mul, norm_quaternion, mul_one] at h
+    exact h
+  have hw : w^2 = 2*potential B := norm_quaternion_sub_one_sq B
+  let r := pairCorrectionJet A X B z - (2:ℝ) • (quaternion V*d)
+  have he : r = (quaternion (A*X)-quaternion V)*d+
+      (quaternion (X*B)-quaternion V)*d+
+      quaternion X*(d*(quaternion B-1)-(quaternion B-1)*d) := by
+    simp only [r, pairCorrectionJet, d, quaternion_mul, two_smul]
+    noncomm_ring
+  have hr : ‖r‖ ≤ ‖d‖*(u+v+2*w) := by
+    rw [he]
+    refine (norm_add_le _ _).trans ?_
+    have h₁ := norm_add_le ((quaternion (A*X)-quaternion V)*d)
+      ((quaternion (X*B)-quaternion V)*d)
+    have h₂ := norm_sub_le (d*(quaternion B-1)) ((quaternion B-1)*d)
+    simp only [norm_mul, norm_quaternion, one_mul] at h₁ h₂ ⊢
+    change ‖(quaternion (A*X)-quaternion V)*d+(quaternion (X*B)-quaternion V)*d‖ +
+      ‖d*(quaternion B-1)-(quaternion B-1)*d‖ ≤ _
+    change _ ≤ u*‖d‖+v*‖d‖ at h₁
+    change _ ≤ ‖d‖*w+w*‖d‖ at h₂
+    linarith only [h₁,h₂]
+  have hlead : ⟪quaternion V*z,(2:ℝ) • (quaternion V*d)⟫_ℝ = -‖d‖^2 := by
+    rw [inner_smul_right]
+    have h := (quaternionLeft V).inner_map_map z d
+    rw [quaternionLeft_apply, quaternionLeft_apply] at h
+    simpa only [h] using correctionJet_diagonal B z
+  have hi : |⟪quaternion V*z,r⟫_ℝ| ≤ ‖z‖*(‖d‖*(u+v+2*w)) := by
+    refine (abs_real_inner_le_norm _ _).trans ?_
+    rw [norm_mul, norm_quaternion, one_mul]
+    exact mul_le_mul_of_nonneg_left hr (norm_nonneg _)
+  have hsum : pairCorrectionJet A X B z = (2:ℝ) • (quaternion V*d)+r := by
+    dsimp [r]
+    abel
+  rw [hsum, inner_add_right, hlead]
+  refine (abs_add_le _ _).trans ?_
+  rw [abs_neg, abs_of_nonneg (sq_nonneg ‖d‖)]
+  refine (add_le_add_right hi _).trans ?_
+  have hds : ‖d‖^2 ≤ (2*c*‖z‖)^2 := pow_le_pow_left₀ (norm_nonneg _) hd 2
+  have hmul : ‖z‖*(‖d‖*(u+v+2*w)) ≤ ‖z‖*(2*c*‖z‖*(u+v+2*w)) :=
+    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hd (by dsimp [u,v,w]; positivity))
+      (norm_nonneg _)
+  have hpoly : 4*c^2+2*c*(u+v+2*w) ≤
+      12*potential B+2*potential (A*X*V⁻¹)+2*potential (X*B*V⁻¹) := by
+    nlinarith only [sq_nonneg (c-u), sq_nonneg (c-v), sq_nonneg (c-w), hc, hu, hv, hw]
+  calc
+    _ ≤ (2*c*‖z‖)^2+‖z‖*(2*c*‖z‖*(u+v+2*w)) := add_le_add hds hmul
+    _ = ‖z‖^2*(4*c^2+2*c*(u+v+2*w)) := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left hpoly (sq_nonneg _)
+
+end Contact
+
 section Lattice
 
 variable {n : ℕ}
@@ -326,6 +426,17 @@ def withinDefect (U : Field (doubleIndex n)) (l : Link 4 n) : ℝ :=
     (potential (gaugeFix U (withinLink l ε))+
       potential (gaugeFix U (withinLink (l.1+step l.2,l.2) ε)))
 
+@[fun_prop] theorem continuous_withinDefect (l : Link 4 n) :
+    Continuous (fun U : Field (doubleIndex n) => withinDefect U l) := by
+  have hp (e : Link 4 (doubleIndex n)) :
+      Continuous (fun U : Field (doubleIndex n) => potential (gaugeFix U e)) := by
+    simp only [SU2WilsonBlockIntegration.Thermal.potential_eq, scalar_eq_quaternion_re]
+    exact continuous_const.sub (Quaternion.continuous_re.comp (continuous_quaternion.comp
+      ((continuous_apply e).comp WilsonBlockGauge.continuous_gaugeFix)))
+  unfold withinDefect
+  exact continuous_const.mul (continuous_finsetSum _ fun ε _ =>
+    (hp (withinLink l ε)).add (hp (withinLink (l.1+step l.2,l.2) ε)))
+
 theorem withinDefect_nonneg (U : Field (doubleIndex n)) (l : Link 4 n) :
     0 ≤ withinDefect U l :=
   mul_nonneg (by norm_num) (sum_nonneg (fun _ _ =>
@@ -400,10 +511,21 @@ theorem mean_rotateCrossings_le (g : Field n) (U : Field (doubleIndex n)) (l : L
   dsimp [A, B]
   ring
 
-/-- The crossing rotations preserve the full fine product of normalized
-Haar measures. Their coefficients use only the held within-cell field. -/
-theorem measurePreserving_rotateCrossings (g : Field n) :
-    MeasurePreserving (rotateCrossings g) (volume : Measure (Field (doubleIndex n))) volume := by
+private def crossingRightMul (r : Field (doubleIndex n) → Link 4 (doubleIndex n) → SU2)
+    (U : Field (doubleIndex n)) : Field (doubleIndex n) :=
+  fun e => if isCrossing e then U e*r (withinField U) e else U e
+
+private lemma withinField_crossingRightMul
+    (r : Field (doubleIndex n) → Link 4 (doubleIndex n) → SU2)
+    (U : Field (doubleIndex n)) :
+    withinField (crossingRightMul r U) = withinField U := by
+  funext e
+  by_cases h : isCrossing e <;> simp [withinField, crossingRightMul, h]
+
+private lemma measurePreserving_crossingRightMul
+    (r : Field (doubleIndex n) → Link 4 (doubleIndex n) → SU2)
+    (hm : ∀ e, Measurable (fun W => r W e)) :
+    MeasurePreserving (crossingRightMul r) (volume : Measure (Field (doubleIndex n))) volume := by
   let E := Link 4 (doubleIndex n)
   let p (e : E) := ¬ isCrossing e
   let I := Subtype p → SU2
@@ -419,19 +541,19 @@ theorem measurePreserving_rotateCrossings (g : Field n) :
     by_cases h : p e
     · simpa only [fill, dite_eq_left h] using (measurable_pi_apply (⟨e,h⟩ : Subtype p))
     · simpa only [fill, dite_eq_right h] using (measurable_const : Measurable (fun _ : I => (1:SU2)))
-  let rot (w : I) (c : C) : C := fun e => c e*rotationFactor g (fill w) e.val
+  let rot (w : I) (c : C) : C := fun e => c e*r (fill w) e.val
   have hrot : Measurable (Function.uncurry rot) := by
     apply measurable_pi_lambda
     intro e
     exact ((measurable_pi_apply e).comp measurable_snd).mul
-      ((measurable_rotationFactor g e.val).comp (hfill.comp measurable_fst))
+      ((hm e.val).comp (hfill.comp measurable_fst))
   have hr (w : I) : MeasurePreserving (rot w) (volume : Measure C) volume := by
     exact measurePreserving_pi (fun _ : {e : E // ¬p e} => (volume : Measure SU2))
-      (fun _ => volume) (fun e => measurePreserving_mul_right volume (rotationFactor g (fill w) e.val))
+      (fun _ => volume) (fun e => measurePreserving_mul_right volume (r (fill w) e.val))
   have hprod := (MeasurePreserving.id (volume : Measure I)).skew_product hrot
     (ae_of_all _ fun w => (hr w).map_eq)
   have he : (fun U => split.symm ((split U).1, rot (split U).1 (split U).2)) =
-      rotateCrossings g := by
+      crossingRightMul r := by
     have hw (U : Field (doubleIndex n)) : fill (split U).1 = withinField U := by
       funext e
       by_cases h : isCrossing e
@@ -442,18 +564,375 @@ theorem measurePreserving_rotateCrossings (g : Field n) :
         rfl
     funext U e
     change (if hp : p e then (split U).1 ⟨e,hp⟩
-      else rot (split U).1 (split U).2 ⟨e,hp⟩) = rotateCrossings g U e
+      else rot (split U).1 (split U).2 ⟨e,hp⟩) = crossingRightMul r U e
     by_cases h : isCrossing e
     · have hp : ¬p e := fun hh => hh h
-      simp only [dite_eq_right hp, rot, hw, rotateCrossings, ite_eq_left h]
+      simp only [dite_eq_right hp, rot, hw, crossingRightMul, ite_eq_left h]
       rfl
     · have hp : p e := h
-      simp only [dite_eq_left hp, rotateCrossings, ite_eq_right h]
+      simp only [dite_eq_left hp, crossingRightMul, ite_eq_right h]
       rfl
   rw [← he]
   exact hsplit.symm split |>.comp (hprod.comp hsplit)
 
+/-- The crossing rotations preserve the full fine product of normalized
+Haar measures. Their coefficients use only the held within-cell field. -/
+theorem measurePreserving_rotateCrossings (g : Field n) :
+    MeasurePreserving (rotateCrossings g) (volume : Measure (Field (doubleIndex n))) volume :=
+  measurePreserving_crossingRightMul (rotationFactor g) (measurable_rotationFactor g)
+
+private def crossingRightMulEquiv
+    (r : Field (doubleIndex n) → Link 4 (doubleIndex n) → SU2)
+    (hm : ∀ e, Measurable (fun W => r W e)) :
+    Field (doubleIndex n) ≃ᵐ Field (doubleIndex n) where
+  toFun := crossingRightMul r
+  invFun := crossingRightMul (fun W e => (r W e)⁻¹)
+  left_inv U := by
+    funext e
+    by_cases h : isCrossing e
+    · simp only [crossingRightMul, ite_eq_left h, withinField_crossingRightMul,
+        mul_inv_cancel_right]
+    · simp [crossingRightMul, h]
+  right_inv U := by
+    funext e
+    by_cases h : isCrossing e
+    · simp only [crossingRightMul, ite_eq_left h, withinField_crossingRightMul, inv_mul_cancel_right]
+    · simp [crossingRightMul, h]
+  measurable_toFun := (measurePreserving_crossingRightMul r hm).measurable
+  measurable_invFun := (measurePreserving_crossingRightMul _ (fun e => (hm e).inv)).measurable
+
+private def correctionMultiplier (B g : SU2) : SU2 :=
+  g⁻¹*halfRotation B*g*(halfRotation B)⁻¹
+
+@[simp] private lemma correctionMultiplier_one (B : SU2) : correctionMultiplier B 1 = 1 := by
+  simp [correctionMultiplier]
+
+private lemma correctionMultiplier_chord_le (B g : SU2) :
+    ‖quaternion (correctionMultiplier B g)-1‖ ≤ 2*‖quaternion g-1‖ := by
+  let b := halfRotation B
+  have he : quaternion (correctionMultiplier B g)-1 =
+      quaternion g⁻¹*(quaternion b*(quaternion g-1)-(quaternion g-1)*quaternion b)*quaternion b⁻¹ := by
+    have h : quaternion g⁻¹*(quaternion g*quaternion b)*quaternion b⁻¹ = 1 := by
+      rw [← quaternion_mul, ← quaternion_mul, ← quaternion_mul,
+        show g⁻¹*(g*b)*b⁻¹=1 by group, quaternion_one]
+    rw [show correctionMultiplier B g = g⁻¹*b*g*b⁻¹ from rfl]
+    simp only [quaternion_mul]
+    rw [show quaternion b*(quaternion g-1)-(quaternion g-1)*quaternion b =
+      quaternion b*quaternion g-quaternion g*quaternion b by noncomm_ring]
+    rw [mul_sub, sub_mul, h, mul_assoc (quaternion g⁻¹) (quaternion b)]
+  rw [he, norm_mul, norm_mul, norm_quaternion, norm_quaternion, one_mul, mul_one]
+  simpa only [norm_mul, norm_quaternion, one_mul, mul_one, two_mul] using
+    norm_sub_le (quaternion b*(quaternion g-1)) ((quaternion g-1)*quaternion b)
+
+private def correctionFactor (g : Field n) (W : Field (doubleIndex n))
+    (e : Link 4 (doubleIndex n)) : SU2 :=
+  let x := e.1 + step e.2
+  let c := coordinateGauge W x
+  c⁻¹*correctionMultiplier (gaugeFix W (x,e.2)) (g (halfLink e))*c
+
+private lemma measurable_correctionFactor (g : Field n) (e : Link 4 (doubleIndex n)) :
+    Measurable (fun W => correctionFactor g W e) := by
+  have hc : Measurable (fun W : Field (doubleIndex n) => coordinateGauge W (e.1+step e.2)) :=
+    (WilsonBlockGauge.continuous_coordinateGauge (e.1+step e.2)).measurable
+  have hb := measurable_halfRotation.comp
+    (((continuous_apply (e.1+step e.2,e.2)).comp
+      WilsonBlockGauge.continuous_gaugeFix).measurable)
+  have hg : Measurable (fun _ : Field (doubleIndex n) => g (halfLink e)) := measurable_const
+  exact (hc.inv.mul (((hg.inv.mul hb).mul hg).mul hb.inv)).mul hc
+
+/-- The relative motion between the paired and ordinary right rotations.
+It fixes the within-cell field and acts through a group commutator on each
+crossing link in rooted coordinates. -/
+def correctCrossings (g : Field n) : Field (doubleIndex n) ≃ᵐ Field (doubleIndex n) :=
+  crossingRightMulEquiv (correctionFactor g) (measurable_correctionFactor g)
+
+theorem measurePreserving_correctCrossings (g : Field n) :
+    MeasurePreserving (correctCrossings g) (volume : Measure (Field (doubleIndex n))) volume :=
+  measurePreserving_crossingRightMul (correctionFactor g) (measurable_correctionFactor g)
+
+@[simp] theorem correctCrossings_one (U : Field (doubleIndex n)) :
+    correctCrossings (1 : Field n) U = U := by
+  funext e
+  change crossingRightMul (correctionFactor (1 : Field n)) U e = U e
+  by_cases h : isCrossing e <;> simp [crossingRightMul, correctionFactor, h]
+
+private lemma coordinateGauge_correct (g : Field n) (U : Field (doubleIndex n)) :
+    coordinateGauge (correctCrossings g U) = coordinateGauge U := by
+  apply coordinateGauge_congr
+  intro f hf
+  change crossingRightMul (correctionFactor g) U f = U f
+  simp [crossingRightMul, isCrossing, hf.1]
+
+private lemma gaugeFix_correct_noncrossing (g : Field n) (U : Field (doubleIndex n))
+    (e : Link 4 (doubleIndex n)) (he : ¬ isCrossing e) :
+    gaugeFix (correctCrossings g U) e = gaugeFix U e := by
+  simp only [gaugeFix, gaugeAct, coordinateGauge_correct]
+  change _*crossingRightMul (correctionFactor g) U e*_ = _
+  rw [crossingRightMul, ite_eq_right he]
+
+private lemma gaugeFix_correct_crossingLink (g : Field n) (U : Field (doubleIndex n))
+    (l : Link 4 n) (ε : CrossingOffset l.2) :
+    gaugeFix (correctCrossings g U) (crossingLink l ε) =
+      gaugeFix U (crossingLink l ε)*
+        correctionMultiplier (gaugeFix U (withinLink (l.1+step l.2,l.2) ε)) (g l) := by
+  let e := crossingLink l ε
+  let x := e.1+step e.2
+  let f := withinLink (l.1+step l.2,l.2) ε
+  have hf : (x,e.2)=f := crossing_next l ε
+  have hl : halfLink e=l := SU2WilsonAveragedLines.half_crossing l ε
+  have hb : gaugeFix (withinField U) f = gaugeFix U f :=
+    gaugeFix_within U f (not_isCrossing_withinLink (l.1+step l.2,l.2) ε)
+  change gaugeFix (correctCrossings g U) e = gaugeFix U e*_
+  simp only [gaugeFix, gaugeAct, coordinateGauge_correct]
+  change coordinateGauge U e.1*crossingRightMul (correctionFactor g) U e*
+    (coordinateGauge U x)⁻¹ = (coordinateGauge U e.1*U e*(coordinateGauge U x)⁻¹)*
+      correctionMultiplier (gaugeFix U f) (g l)
+  rw [crossingRightMul, ite_eq_left (isCrossing_crossingLink l ε), correctionFactor,
+    coordinateGauge_within, hf, hb, hl]
+  dsimp only [x]
+  group
+
+private lemma correctionMultiplier_jet (B : SU2) (a : Vector) :
+    HasDerivAt (fun t : ℝ => quaternion (correctionMultiplier B (expChart (t • a))))
+      (correctionJet B (imaginary a)) 0 := by
+  let h := SU2WilsonAveragedHessian.hasDerivAt_expChart a
+  have hh := ((h.star.mul_const (quaternion (halfRotation B))).fun_mul h).mul_const
+    (quaternion (halfRotation B)⁻¹)
+  simp only [zero_smul, expChart_zero, quaternion_one, star_one, mul_one, one_mul,
+    SU2WilsonAveragedHessian.imaginary_star, neg_mul] at hh
+  have he : (-(imaginary a*quaternion (halfRotation B))+
+      quaternion (halfRotation B)*imaginary a)*quaternion (halfRotation B)⁻¹ =
+      correctionJet B (imaginary a) := by
+    rw [add_mul, neg_mul, mul_assoc (imaginary a), quat_mul_inv, mul_one, correctionJet, sub_eq_add_neg]
+    abel
+  rw [he] at hh
+  simpa only [correctionMultiplier, quaternion_mul, quaternion_inv_star] using hh
+
+private lemma mean_correctCrossings (g : Field n) (U : Field (doubleIndex n))
+    (l : Link 4 n) :
+    mean (correctCrossings g U) l = (1/16 : ℝ) • ∑ ε : CrossingOffset l.2,
+      let B := gaugeFix U (withinLink (l.1+step l.2,l.2) ε)
+      pairCenter (gaugeFix U (withinLink l ε))
+        (gaugeFix U (crossingLink l ε)*correctionMultiplier B (g l)) B := by
+  rw [← mean_gaugeFix (correctCrossings g U) l, rooted_mean_eq_crossing_sum _
+    (gaugeFix_idempotent _)]
+  apply congrArg (fun q : ℍ => (1/16:ℝ) • q)
+  apply sum_congr rfl
+  intro ε _
+  change pairCenter (gaugeFix (correctCrossings g U) (withinLink l ε))
+    (gaugeFix (correctCrossings g U) (crossingLink l ε))
+    (gaugeFix (correctCrossings g U) (withinLink (l.1+step l.2,l.2) ε)) = _
+  rw [gaugeFix_correct_noncrossing g U _ (not_isCrossing_withinLink l ε),
+    gaugeFix_correct_noncrossing g U _ (not_isCrossing_withinLink (l.1+step l.2,l.2) ε),
+    gaugeFix_correct_crossingLink]
+
+/-- The rowwise pin error, including dispersion of the sixteen paths
+as well as mismatch of the retained link to their mean. -/
+def pinDefect (V : Field n) (U : Field (doubleIndex n)) (l : Link 4 n) : ℝ :=
+  1-SU2WilsonAveragedKernel.pairing (V l) (mean U l)
+
+@[fun_prop] theorem continuous_pinDefect (l : Link 4 n) :
+    Continuous (fun p : Field n × Field (doubleIndex n) => pinDefect p.1 p.2 l) := by
+  unfold pinDefect SU2WilsonAveragedKernel.pairing
+  fun_prop
+
+theorem pinDefect_le_meanDefect_add_softGap (V : Field n) (U : Field (doubleIndex n)) (l : Link 4 n) :
+    pinDefect V U l ≤
+      SU2WilsonAveragedClassical.meanDefect U l+SU2WilsonAveragedCurvature.softGap V U l := by
+  unfold pinDefect SU2WilsonAveragedCurvature.softGap
+  linarith only [SU2WilsonAveragedNormalizer.norm_defect_le_meanDefect U l]
+
+private lemma relative_potential (V X : SU2) :
+    potential (X*V⁻¹) = 1-⟪quaternion V,quaternion X⟫_ℝ := by
+  calc
+    _ = 1-⟪quaternion X,quaternion V⟫_ℝ := by
+      rw [SU2WilsonBlockIntegration.Thermal.potential_eq, scalar_eq_quaternion_re,
+        quaternion_mul, quaternion_inv_star, Quaternion.inner_def]
+    _ = _ := by linarith only [real_inner_comm (quaternion V) (quaternion X)]
+
+theorem pinDefect_eq_pair_sum (V : Field n) (U : Field (doubleIndex n)) (l : Link 4 n) :
+    pinDefect V U l = (1/16:ℝ)*∑ ε : CrossingOffset l.2,
+      let X := gaugeFix U (crossingLink l ε)
+      (potential (gaugeFix U (withinLink l ε)*X*(V l)⁻¹)+
+        potential (X*gaugeFix U (withinLink (l.1+step l.2,l.2) ε)*(V l)⁻¹)) := by
+  rw [pinDefect, SU2WilsonAveragedKernel.pairing, ← mean_gaugeFix U l,
+    rooted_mean_eq_crossing_sum _ (gaugeFix_idempotent U), inner_smul_right]
+  simp only [inner_sum, relative_potential, quaternion_mul, inner_add_right, sum_add_distrib,
+    sum_sub_distrib, sum_const, card_univ, card_crossingOffset, nsmul_eq_mul]
+  norm_num
+  ring
+
+theorem pinDefect_nonneg (V : Field n) (U : Field (doubleIndex n)) (l : Link 4 n) :
+    0 ≤ pinDefect V U l := by
+  rw [pinDefect_eq_pair_sum]
+  exact mul_nonneg (by norm_num) (sum_nonneg fun _ _ =>
+    add_nonneg (potential_bounds _).1 (potential_bounds _).1)
+
+/-- The incoming contribution to the negative log score for an actual
+right rotation of the retained links. Its normalizer is independent of
+the retained rotation. -/
+def incomingPinScore (s : ℝ) (V : Field n) (a : Link 4 n → Vector)
+    (U : Field (doubleIndex n)) : ℝ :=
+  -s*∑ l : Link 4 n, ⟪quaternion (V l)*imaginary (a l),mean U l⟫_ℝ
+
+@[fun_prop] theorem continuous_incomingPinScore (s : ℝ) (V : Field n)
+    (a : Link 4 n → Vector) : Continuous (incomingPinScore s V a) := by
+  unfold incomingPinScore
+  fun_prop
+
+/-- The diagonal contact of the pin score and its crossing correction. -/
+def incomingPinContact (s : ℝ) (V : Field n) (a : Link 4 n → Vector)
+    (U : Field (doubleIndex n)) : ℝ :=
+  (-s/16)*∑ l : Link 4 n, ∑ ε : CrossingOffset l.2,
+    ⟪quaternion (V l)*imaginary (a l),
+      pairCorrectionJet (gaugeFix U (withinLink l ε)) (gaugeFix U (crossingLink l ε))
+        (gaugeFix U (withinLink (l.1+step l.2,l.2) ε)) (imaginary (a l))⟫_ℝ
+
+theorem hasDerivAt_incomingPinContact (s : ℝ) (V : Field n) (a : Link 4 n → Vector)
+    (U : Field (doubleIndex n)) :
+    HasDerivAt (fun t : ℝ => incomingPinScore s V a
+      (correctCrossings (fun l => expChart (t • a l)) U)) (incomingPinContact s V a U) 0 := by
+  let g (t : ℝ) : Field n := fun l => expChart (t • a l)
+  let A (l : Link 4 n) (ε : CrossingOffset l.2) := gaugeFix U (withinLink l ε)
+  let X (l : Link 4 n) (ε : CrossingOffset l.2) := gaugeFix U (crossingLink l ε)
+  let B (l : Link 4 n) (ε : CrossingOffset l.2) :=
+    gaugeFix U (withinLink (l.1+step l.2,l.2) ε)
+  have hp (l : Link 4 n) (ε : CrossingOffset l.2) : HasDerivAt
+      (fun t : ℝ => pairCenter (A l ε) (X l ε*correctionMultiplier (B l ε) (g t l)) (B l ε))
+      (pairCorrectionJet (A l ε) (X l ε) (B l ε) (imaginary (a l))) 0 := by
+    have hh := correctionMultiplier_jet (B l ε) (a l)
+    simpa only [g, pairCenter, pairCorrectionJet, quaternion_mul, mul_assoc] using
+      (hh.const_mul (quaternion (A l ε)*quaternion (X l ε))).fun_add
+        ((hh.const_mul (quaternion (X l ε))).mul_const (quaternion (B l ε)))
+  have h (l : Link 4 n) (ε : CrossingOffset l.2) :=
+    (hasDerivAt_const (0:ℝ) (quaternion (V l)*imaginary (a l))).inner ℝ (hp l ε)
+  have hd := (HasDerivAt.fun_sum (u := (univ : Finset (Link 4 n))) (fun l _ =>
+    HasDerivAt.fun_sum (u := (univ : Finset (CrossingOffset l.2))) (fun ε _ => h l ε))).const_mul
+      (-s/16)
+  simp only [inner_zero_left, add_zero] at hd
+  have he : (fun t : ℝ => incomingPinScore s V a (correctCrossings (g t) U)) =
+      fun t => (-s/16)*∑ l : Link 4 n, ∑ ε : CrossingOffset l.2,
+        ⟪quaternion (V l)*imaginary (a l),
+          pairCenter (A l ε) (X l ε*correctionMultiplier (B l ε) (g t l)) (B l ε)⟫_ℝ := by
+    funext t
+    simp only [incomingPinScore, mean_correctCrossings, inner_smul_right,
+      inner_sum, ← mul_sum, A, X, B]
+    ring
+  rw [he]
+  exact hd
+
+/-- All contacts, including the diagonal and nearby links, are charged
+with the squared coarse coefficients and local defects. -/
+theorem incomingPinContact_abs_le {s : ℝ} (hs : 0 ≤ s) (V : Field n)
+    (a : Link 4 n → Vector) (U : Field (doubleIndex n)) :
+    |incomingPinContact s V a U| ≤
+      s*∑ l : Link 4 n, ‖a l‖^2*(12*withinDefect U l+2*pinDefect V U l) := by
+  let A (l : Link 4 n) (ε : CrossingOffset l.2) := gaugeFix U (withinLink l ε)
+  let X (l : Link 4 n) (ε : CrossingOffset l.2) := gaugeFix U (crossingLink l ε)
+  let B (l : Link 4 n) (ε : CrossingOffset l.2) :=
+    gaugeFix U (withinLink (l.1+step l.2,l.2) ε)
+  have h (l : Link 4 n) :
+      |∑ ε : CrossingOffset l.2, ⟪quaternion (V l)*imaginary (a l),
+        pairCorrectionJet (A l ε) (X l ε) (B l ε) (imaginary (a l))⟫_ℝ| ≤
+        16*(‖a l‖^2*(12*withinDefect U l+2*pinDefect V U l)) := by
+    refine (abs_sum_le_sum_abs _ _).trans ?_
+    have hh := sum_le_sum (fun ε (_ : ε ∈ (univ : Finset (CrossingOffset l.2))) =>
+      pairCorrectionJet_contact_le (A l ε) (X l ε) (B l ε) (V l) (imaginary (a l)))
+    simp only [norm_imaginary] at hh
+    refine hh.trans ?_
+    calc
+      _ ≤ ∑ ε : CrossingOffset l.2, ‖a l‖^2*
+          (12*(potential (A l ε)+potential (B l ε))+
+            2*(potential (A l ε*X l ε*(V l)⁻¹)+potential (X l ε*B l ε*(V l)⁻¹))) := by
+        apply sum_le_sum
+        intro ε _
+        have hp := mul_nonneg (sq_nonneg ‖a l‖) (potential_bounds (A l ε)).1
+        nlinarith only [hp]
+      _ = _ := by
+        simp only [withinDefect, pinDefect_eq_pair_sum, A, X, B, ← mul_sum, sum_add_distrib]
+        ring
+  rw [incomingPinContact, abs_mul, abs_div, abs_neg, abs_of_nonneg hs,
+    abs_of_nonneg (by norm_num : (0:ℝ) ≤ 16)]
+  change (s/16)*|∑ l, ∑ ε : CrossingOffset l.2, ⟪quaternion (V l)*imaginary (a l),
+    pairCorrectionJet (A l ε) (X l ε) (B l ε) (imaginary (a l))⟫_ℝ| ≤ _
+  refine (mul_le_mul_of_nonneg_left (abs_sum_le_sum_abs _ _) (by positivity)).trans ?_
+  rw [mul_sum, mul_sum]
+  apply sum_le_sum
+  intro l _
+  exact (mul_le_mul_of_nonneg_left (h l) (by positivity)).trans_eq (by ring)
+
+private lemma pairCenter_correct_sub_le (A X B g : SU2) :
+    ‖pairCenter A (X*correctionMultiplier B g) B-pairCenter A X B‖ ≤
+      4*‖quaternion g-1‖ := by
+  let d := quaternion (correctionMultiplier B g)-1
+  have he : pairCenter A (X*correctionMultiplier B g) B-pairCenter A X B =
+      quaternion A*quaternion X*d+quaternion X*d*quaternion B := by
+    simp only [pairCenter, quaternion_mul, d]
+    noncomm_ring
+  rw [he]
+  refine (norm_add_le _ _).trans ?_
+  simp only [norm_mul, norm_quaternion, one_mul, mul_one]
+  linarith only [correctionMultiplier_chord_le B g]
+
+private lemma mean_correctCrossings_sub_le (g : Field n) (U : Field (doubleIndex n))
+    (l : Link 4 n) :
+    ‖mean (correctCrossings g U) l-mean U l‖ ≤ 2*‖quaternion (g l)-1‖ := by
+  have h := mean_correctCrossings (1 : Field n) U l
+  simp only [correctCrossings_one, Pi.one_apply, correctionMultiplier_one, mul_one] at h
+  rw [h, mean_correctCrossings, ← smul_sub, ← sum_sub_distrib, norm_smul,
+    Real.norm_of_nonneg (by norm_num : (0:ℝ) ≤ 1/16)]
+  refine (mul_le_mul_of_nonneg_left (norm_sum_le _ _) (by norm_num)).trans ?_
+  have hp := sum_le_sum (s := univ) (fun ε (_ : ε ∈ (univ : Finset (CrossingOffset l.2))) =>
+    pairCenter_correct_sub_le (gaugeFix U (withinLink l ε)) (gaugeFix U (crossingLink l ε))
+      (gaugeFix U (withinLink (l.1+step l.2,l.2) ε)) (g l))
+  refine (mul_le_mul_of_nonneg_left hp (by norm_num)).trans_eq ?_
+  rw [sum_const, card_univ, card_crossingOffset, nsmul_eq_mul]
+  norm_num
+  ring
+
+theorem incomingPinScore_correctCrossings_sub_le (s : ℝ) (V : Field n)
+    (a : Link 4 n → Vector) (g : Field n) (U : Field (doubleIndex n)) :
+    |incomingPinScore s V a (correctCrossings g U)-incomingPinScore s V a U| ≤
+      2 * |s| * ∑ l : Link 4 n, ‖a l‖*‖quaternion (g l)-1‖ := by
+  rw [incomingPinScore, incomingPinScore, ← mul_sub, ← sum_sub_distrib, abs_mul, abs_neg]
+  simp only [← inner_sub_right]
+  refine (mul_le_mul_of_nonneg_left (abs_sum_le_sum_abs _ _) (abs_nonneg _)).trans ?_
+  rw [show 2 * |s| = |s| * 2 by ring, mul_assoc]
+  apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
+  rw [mul_sum]
+  apply sum_le_sum
+  intro l _
+  refine (abs_real_inner_le_norm _ _).trans ?_
+  simp only [norm_mul, norm_quaternion, one_mul, norm_imaginary]
+  exact (mul_le_mul_of_nonneg_left (mean_correctCrossings_sub_le g U l) (norm_nonneg _)).trans_eq
+    (by ring)
+
 open SU2WilsonAveragedFiniteEnergy (logRho_difference_le log_density_eq_sum)
+open SU2WilsonAveragedBlock (density_pos)
+
+theorem hasDerivAt_negLogDensity_pin (s : ℝ) (V : Field n)
+    (a : Link 4 n → Vector) (U : Field (doubleIndex n)) :
+    HasDerivAt (fun t : ℝ => -Real.log (density n s
+      (V*(fun l => expChart (t • a l)),U))) (incomingPinScore s V a U) 0 := by
+  let Z := SU2WilsonAveragedKernel.Z s
+  have hf (t : ℝ) : -Real.log (density n s (V*(fun l => expChart (t • a l)),U)) =
+      ∑ l : Link 4 n, (Real.log (Z (mean U l))-
+        s*⟪quaternion (V l)*quaternion (expChart (t • a l)),mean U l⟫_ℝ) := by
+    rw [log_density_eq_sum, ← sum_neg_distrib]
+    apply sum_congr rfl
+    intro l _
+    simp only [Pi.mul_apply]
+    rw [SU2WilsonAveragedHessian.negLogRho_eq, quaternion_mul]
+    simp only [Z, neg_mul]
+    ring
+  have h (l : Link 4 n) :=
+    (hasDerivAt_const (0:ℝ) (Real.log (Z (mean U l)))).fun_sub
+      ((((SU2WilsonAveragedHessian.hasDerivAt_expChart (a l)).const_mul (quaternion (V l))).inner ℝ
+        (hasDerivAt_const (0:ℝ) (mean U l))).const_mul s)
+  simp only [inner_zero_right, zero_add] at h
+  have hd := HasDerivAt.fun_sum (u := (univ : Finset (Link 4 n))) (fun l _ => h l)
+  simp_rw [hf]
+  simpa only [incomingPinScore, zero_sub, sum_neg_distrib, ← mul_sum, neg_mul] using hd
 
 /-- The full normalized row after coherent crossing motion, viewed in the
 original output frame. The estimate includes the field-dependent normalizer. -/
@@ -757,15 +1236,266 @@ theorem totalAction_rotateCrossings_identity_pos (l : Link 4 n)
 
 end Lattice
 
+section ChangeOfVariables
+
+open WilsonBlockElimination (normalizedLaw isProbabilityMeasure_normalizedLaw normalizedLaw_eq_tilted_log)
+
+variable {X : Type*} [TopologicalSpace X] [CompactSpace X] [MeasurableSpace X] [BorelSpace X]
+
+/-- The finite difference of the density transported by a reference
+measure symmetry, divided by the original density. -/
+def displacementScore (W : C(X,ℝ)) (e : X ≃ᵐ X) (t : ℝ) (x : X) : ℝ :=
+  (W (e.symm x)/W x-1)/t
+
+/-- A finite change-of-variables identity for the full normalized law.
+The symmetry need only be measurable. -/
+theorem covariance_displacementScore (μ : Measure X) [IsProbabilityMeasure μ]
+    (W F : C(X,ℝ)) (hW : ∀ x, 0 < W x) (e : X ≃ᵐ X)
+    (he : MeasurePreserving e μ μ) (t : ℝ) :
+    _root_.ProbabilityTheory.covariance F (displacementScore W e t) (normalizedLaw μ W) =
+      ((∫ x,F (e x) ∂normalizedLaw μ W)-(∫ x,F x ∂normalizedLaw μ W))/t := by
+  let π := normalizedLaw μ W
+  let : IsProbabilityMeasure π := isProbabilityMeasure_normalizedLaw μ W hW
+  let R := displacementScore W e t
+  have hintegral (f : X → ℝ) :
+      (∫ x,f x ∂π) = (∫ x,W x*f x ∂μ)/(∫ x,W x ∂μ) := by
+    change (∫ x,f x ∂normalizedLaw μ W) = _
+    rw [normalizedLaw_eq_tilted_log μ W hW,
+      Mettapedia.ProbabilityTheory.ConditionalMoments.integral_tilted_eq_ratio]
+    simp only [Real.exp_log (hW _)]
+  have hweights (H : C(X,ℝ)) :
+      (∫ x,H x*R x ∂π) = ((∫ x,H (e x) ∂π)-(∫ x,H x ∂π))/t := by
+    let A (x : X) := W (e.symm x)*H x
+    let B (x : X) := W x*H x
+    have hA : Measurable A := (W.continuous.measurable.comp e.symm.measurable).mul H.continuous.measurable
+    have hB : Integrable B μ := CompactTransferGap.IntegralKernel.integrable_continuous_fun μ
+      (W.continuous.mul H.continuous)
+    have hiA : Integrable A μ := by
+      refine ((MemLp.of_bound (p := 1) hA.aestronglyMeasurable (‖W‖*‖H‖)
+        (ae_of_all _ fun x => ?_))).integrable (by norm_num)
+      dsimp only [A]
+      rw [norm_mul]
+      exact mul_le_mul (W.norm_coe_le_norm _) (H.norm_coe_le_norm _)
+        (norm_nonneg _) (norm_nonneg _)
+    have hsub (x : X) : W x*(H x*R x) = (A x-B x)/t := by
+      dsimp only [A,B,R,displacementScore]
+      have hp : W x*(W (e.symm x)/W x) = W (e.symm x) := by
+        field_simp [(hW x).ne']
+      rw [show W x*(H x*((W (e.symm x)/W x-1)/t)) =
+        ((W x*(W (e.symm x)/W x)-W x)*H x)/t by ring, hp]
+      ring
+    have hmap := integral_map_of_stronglyMeasurable (μ := μ) he.measurable hA.stronglyMeasurable
+    rw [he.map_eq] at hmap
+    have heA : (∫ x,A x ∂μ) = ∫ x,W x*H (e x) ∂μ := by
+      simpa only [A, MeasurableEquiv.symm_apply_apply] using hmap
+    rw [hintegral, hintegral, hintegral]
+    simp_rw [hsub]
+    rw [integral_div, integral_sub hiA hB, heA]
+    dsimp [B]
+    ring
+  have hz : (∫ x,R x ∂π)=0 := by
+    simpa only [ContinuousMap.const_apply, one_mul, sub_self, zero_div] using
+      hweights (ContinuousMap.const X (1:ℝ))
+  let Wrecip : C(X,ℝ) := ⟨fun x => (W x)⁻¹, W.continuous.inv₀ (fun x => (hW x).ne')⟩
+  have hRm : Measurable R := by
+    exact ((((W.continuous.measurable.comp e.symm.measurable).div
+      W.continuous.measurable).sub measurable_const).div_const t)
+  have hRp : MemLp R 2 π := by
+    refine MemLp.of_bound hRm.aestronglyMeasurable ((‖W‖*‖Wrecip‖+1)/‖t‖) (ae_of_all _ fun x => ?_)
+    dsimp only [R, displacementScore]
+    rw [norm_div]
+    apply div_le_div_of_nonneg_right _ (norm_nonneg _)
+    refine (norm_sub_le _ _).trans ?_
+    rw [div_eq_mul_inv, norm_mul, norm_one]
+    apply add_le_add_left
+    exact mul_le_mul (W.norm_coe_le_norm _) (Wrecip.norm_coe_le_norm _)
+      (norm_nonneg _) (norm_nonneg _)
+  have hFp : MemLp F 2 π :=
+    MemLp.of_bound F.continuous.aestronglyMeasurable ‖F‖ (ae_of_all _ F.norm_coe_le_norm)
+  rw [_root_.ProbabilityTheory.covariance_eq_sub hFp hRp, hz, mul_zero, sub_zero]
+  exact hweights F
+
+end ChangeOfVariables
+
 section Pins
 
 open SU2WilsonAveragedRooted (RootIndex RootConfig rootedSection)
 open SU2WilsonAveragedRegional (rootLink rootLink_injective rootSupport mem_rootSupport rootedSection_depends)
 open WilsonKernelGaugeOrbit (fillRoots selectedWeight)
 open WilsonRegionalMinimum (currentWeight wilsonPrefix wilsonPrefix_pos)
-open SU2WilsonAveragedBlock (coarseDensity conditionalLaw)
+open SU2WilsonAveragedBlock (coarseDensity conditionalLaw density_pos)
+open WilsonBlockElimination (normalizedLaw isProbabilityMeasure_normalizedLaw)
 
 variable {n : ℕ}
+
+/-- The exact actual two-layer Wilson density at fixed retained pins,
+before either the free current coordinates or the older field is integrated. -/
+def wilsonPinnedJointWeight (h : ℕ) (β : ℝ) (V : Field n)
+    (S : Finset (RootIndex n)) (u : RootConfig n) :
+    C((({i : RootIndex n // i ∉ S} → SU2) × Field (doubleIndex (doubleIndex n))),ℝ) :=
+  ⟨fun p =>
+    let U := rootedSection n V (fillRoots S u p.1)
+    wilsonPrefix n h β p.2*density (doubleIndex n) (4*β) (U,p.2)*density n (4*β) (V,U),
+    by fun_prop⟩
+
+theorem wilsonPinnedJointWeight_pos (h : ℕ) (β : ℝ) (V : Field n)
+    (S : Finset (RootIndex n)) (u : RootConfig n) (p : _ × _) :
+    0 < wilsonPinnedJointWeight h β V S u p :=
+  mul_pos (mul_pos (wilsonPrefix_pos n h β p.2) (density_pos _ _ _)) (density_pos _ _ _)
+
+theorem wilsonPinnedJointWeight_partition (h : ℕ) (β : ℝ) (V : Field n)
+    (S : Finset (RootIndex n)) (u : RootConfig n) :
+    (∫ p,wilsonPinnedJointWeight h β V S u p ∂(volume.prod volume)) =
+      selectedWeight n (4*β) (wilsonPrefix n h β) V S 1 u := by
+  let W := wilsonPinnedJointWeight h β V S u
+  change (∫ p,W p ∂(volume.prod volume)) = _
+  rw [integral_prod _ (CompactTransferGap.IntegralKernel.integrable_continuous_fun _ W.continuous)]
+  apply integral_congr_ae
+  filter_upwards [] with b
+  simp only [W, wilsonPinnedJointWeight, ContinuousMap.coe_mk, ContinuousMap.one_apply,
+    mul_one, currentWeight]
+  change _ = (∫ X, wilsonPrefix n h β X*density (doubleIndex n) (4*β)
+        (rootedSection n V (fillRoots S u b),X))*density n (4*β)
+        (V,rootedSection n V (fillRoots S u b))
+  rw [← integral_mul_const]
+
+/-- The covariance with the full transported density score tends to the
+diagonal contact. An outgoing marked term depending on the free current
+field can be included without changing this contact. -/
+theorem tendsto_wilsonPinned_crossingCovariance (h : ℕ) (β : ℝ) (V : Field n)
+    (S : Finset (RootIndex n)) (u : RootConfig n) (a : Link 4 (doubleIndex n) → Vector)
+    (O : C(({i : RootIndex n // i ∉ S} → SU2),ℝ)) :
+    let W := wilsonPinnedJointWeight h β V S u
+    let π := normalizedLaw (volume.prod volume) W
+    let U (b : {i : RootIndex n // i ∉ S} → SU2) := rootedSection n V (fillRoots S u b)
+    let F : C(_,ℝ) := ⟨fun p => incomingPinScore (4*β) (U p.1) a p.2+O p.1, by
+      unfold incomingPinScore
+      fun_prop⟩
+    let T (t : ℝ) := (MeasurableEquiv.refl _).prodCongr
+      (correctCrossings (fun l => expChart (t • a l)))
+    Tendsto (fun t => _root_.ProbabilityTheory.covariance F (displacementScore W (T t) t) π)
+      (𝓝[≠] (0:ℝ)) (𝓝 (∫ p,incomingPinContact (4*β) (U p.1) a p.2 ∂π)) := by
+  intro W π U F T
+  let B := {i : RootIndex n // i ∉ S} → SU2
+  let X := Field (doubleIndex (doubleIndex n))
+  let μ : Measure (B × X) := volume.prod volume
+  let s := 4*β
+  let g (t : ℝ) : Field (doubleIndex n) := fun l => expChart (t • a l)
+  have hW (p : B × X) : 0 < W p := wilsonPinnedJointWeight_pos h β V S u p
+  let : IsProbabilityMeasure π := isProbabilityMeasure_normalizedLaw μ W hW
+  have hT (t : ℝ) : MeasurePreserving (T t) μ μ :=
+    (MeasurePreserving.id (volume : Measure B)).prod (measurePreserving_correctCrossings (g t))
+  have hT0 (p : B × X) : T 0 p = p := by
+    have hg : g 0 = 1 := by funext l; simp [g]
+    change (p.1, correctCrossings (g 0) p.2) = p
+    rw [hg, correctCrossings_one]
+  have hInt (t : ℝ) : Integrable (fun p => F (T t p)) π :=
+    ((MemLp.of_bound (p := 1) (F.continuous.measurable.comp (T t).measurable).aestronglyMeasurable
+      ‖F‖ (ae_of_all _ fun p => F.norm_coe_le_norm (T t p)))).integrable (by norm_num)
+  have hFInt : Integrable F π :=
+    CompactTransferGap.IntegralKernel.integrable_continuous_fun π F.continuous
+  have hcov (t : ℝ) :
+      _root_.ProbabilityTheory.covariance F (displacementScore W (T t) t) π =
+        ∫ p,slope (fun r => F (T r p)) 0 t ∂π := by
+    rw [covariance_displacementScore μ W F hW (T t) (hT t), ← integral_sub (hInt t) hFInt,
+      ← integral_div]
+    simp only [slope_def_field, sub_zero, hT0]
+  simp_rw [hcov]
+  refine tendsto_integral_filter_of_dominated_convergence
+    (fun _ => 2 * |s| * ∑ l : Link 4 (doubleIndex n), ‖a l‖*(‖a l‖+1)) ?_ ?_
+      (integrable_const _) ?_
+  · filter_upwards [] with t
+    simp only [slope_def_field, sub_zero, hT0]
+    exact (((F.continuous.measurable.comp (T t).measurable).sub
+      F.continuous.measurable).div_const t).aestronglyMeasurable
+  · have hnear (l : Link 4 (doubleIndex n)) :
+        ∀ᶠ t : ℝ in 𝓝[≠] (0:ℝ), ‖slope (fun r => quaternion (g r l)) 0 t‖ ≤ ‖a l‖+1 := by
+      have hlim := (SU2WilsonAveragedHessian.hasDerivAt_expChart (a l)).tendsto_slope.norm
+      rw [norm_imaginary] at hlim
+      exact hlim.eventually_le_const (by linarith)
+    have hall := Filter.eventually_all.mpr hnear
+    filter_upwards [hall] with t ht
+    refine ae_of_all _ fun p => ?_
+    have hg (l : Link 4 (doubleIndex n)) : quaternion (g 0 l) = 1 := by simp [g]
+    simp only [slope_def_module, sub_zero, hg, norm_smul, Real.norm_eq_abs] at ht
+    rw [slope_def_module, sub_zero, hT0, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs]
+    have hdif : F (T t p)-F p =
+        incomingPinScore s (U p.1) a (correctCrossings (g t) p.2)-
+        incomingPinScore s (U p.1) a p.2 := by
+      change (incomingPinScore s (U p.1) a (correctCrossings (g t) p.2)+O p.1)-
+        (incomingPinScore s (U p.1) a p.2+O p.1) = _
+      ring
+    rw [hdif]
+    refine (mul_le_mul_of_nonneg_left (incomingPinScore_correctCrossings_sub_le
+      s (U p.1) a (g t) p.2) (abs_nonneg _)).trans ?_
+    rw [show |t⁻¹| * (2 * |s| * ∑ l, ‖a l‖*‖quaternion (g t l)-1‖) =
+      (2 * |s|) * ∑ l, ‖a l‖*(|t⁻¹| * ‖quaternion (g t l)-1‖) by
+      rw [mul_sum, mul_sum, mul_sum]
+      apply sum_congr rfl
+      intro l _
+      ring]
+    refine mul_le_mul_of_nonneg_left (sum_le_sum fun l _ => ?_) (by positivity)
+    exact mul_le_mul_of_nonneg_left (ht l) (norm_nonneg _)
+  · exact ae_of_all _ fun p =>
+      ((hasDerivAt_incomingPinContact s (U p.1) a p.2).add_const (O p.1)).tendsto_slope
+
+/-- Local first moments under the actual pinned law pay this contact
+with the square of the counting norm of the physical pin tangent. -/
+theorem abs_wilsonPinned_crossingContact_le (h : ℕ) {β : ℝ} (hβ : 0 ≤ β) (V : Field n)
+    (S : Finset (RootIndex n)) (u : RootConfig n) (a : Link 4 (doubleIndex n) → Vector)
+    (d m : ℝ) :
+    let W := wilsonPinnedJointWeight h β V S u
+    let π := normalizedLaw (volume.prod volume) W
+    let U (b : {i : RootIndex n // i ∉ S} → SU2) := rootedSection n V (fillRoots S u b)
+    (∀ l, a l ≠ 0 → (∫ p,withinDefect p.2 l ∂π) ≤ d) →
+    (∀ l, a l ≠ 0 → (∫ p,pinDefect (U p.1) p.2 l ∂π) ≤ m) →
+    |∫ p,incomingPinContact (4*β) (U p.1) a p.2 ∂π| ≤
+      (4*β)*(12*d+2*m)*∑ l, ‖a l‖^2 := by
+  intro W π U hD hP
+  let B := {i : RootIndex n // i ∉ S} → SU2
+  let X := Field (doubleIndex (doubleIndex n))
+  let s := 4*β
+  have hs : 0 ≤ s := by dsimp [s]; positivity
+  let : IsProbabilityMeasure π := isProbabilityMeasure_normalizedLaw _ W
+    (wilsonPinnedJointWeight_pos h β V S u)
+  let D (l : Link 4 (doubleIndex n)) (p : B × X) := withinDefect p.2 l
+  let P (l : Link 4 (doubleIndex n)) (p : B × X) := pinDefect (U p.1) p.2 l
+  let E (l : Link 4 (doubleIndex n)) (p : B × X) := ‖a l‖^2*(12*D l p+2*P l p)
+  have hDi (l : Link 4 (doubleIndex n)) : Integrable (D l) π :=
+    CompactTransferGap.IntegralKernel.integrable_continuous_fun π
+      ((continuous_withinDefect l).comp (continuous_snd : Continuous (Prod.snd : B × X → X)))
+  have hPi (l : Link 4 (doubleIndex n)) : Integrable (P l) π := by
+    let f (p : B × X) : Field (doubleIndex n) × X := (U p.1,p.2)
+    have hf : Continuous f := by unfold f U; fun_prop
+    have hc := (continuous_pinDefect (n := doubleIndex n) l).comp' hf
+    exact CompactTransferGap.IntegralKernel.integrable_continuous_fun π hc
+  have hEi (l : Link 4 (doubleIndex n)) : Integrable (E l) π :=
+    (((hDi l).const_mul 12).add ((hPi l).const_mul 2)).const_mul _
+  have hSi : Integrable (fun p => ∑ l, E l p) π := by
+    exact integrable_finsetSum _ fun l _ => hEi l
+  have hi (l : Link 4 (doubleIndex n)) :
+      (∫ p,E l p ∂π) ≤ ‖a l‖^2*(12*d+2*m) := by
+    by_cases ha : a l = 0
+    · simp [E, ha]
+    simp only [E, integral_const_mul]
+    rw [integral_add ((hDi l).const_mul 12) ((hPi l).const_mul 2), integral_const_mul,
+      integral_const_mul]
+    exact mul_le_mul_of_nonneg_left (add_le_add (mul_le_mul_of_nonneg_left (hD l ha) (by norm_num))
+      (mul_le_mul_of_nonneg_left (hP l ha) (by norm_num))) (sq_nonneg _)
+  let f (p : B × X) := incomingPinContact s (U p.1) a p.2
+  change |∫ p,f p ∂π| ≤ s*(12*d+2*m)*∑ l,‖a l‖^2
+  calc
+    _ ≤ ∫ p,‖f p‖ ∂π := by
+      rw [← Real.norm_eq_abs]
+      exact norm_integral_le_integral_norm f
+    _ ≤ ∫ p,s*∑ l,E l p ∂π :=
+      integral_mono_of_nonneg (ae_of_all _ fun _ => norm_nonneg _) (hSi.const_mul s)
+        (ae_of_all _ fun p => by
+          simpa only [Real.norm_eq_abs, f, E, D, P] using
+            incomingPinContact_abs_le hs (U p.1) a p.2)
+    _ = s*∑ l,(∫ p,E l p ∂π) := by rw [integral_const_mul, integral_finsetSum _ fun l _ => hEi l]
+    _ ≤ s*∑ l,‖a l‖^2*(12*d+2*m) := mul_le_mul_of_nonneg_left (sum_le_sum fun l _ => hi l) hs
+    _ = _ := by rw [← sum_mul]; ring
 
 /-- On the current field, two prescriptions of the pins differ by these
 right rotations. Free current coordinates contribute the identity. -/
