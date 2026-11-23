@@ -7001,6 +7001,26 @@ correction cancels the quadratic score jet and satisfies
 The signed reserve still requires the matched score variance and
 reference comparisons on the regular retained domain.
 
+[WilsonCurrentStationaryResponse.lean](WilsonCurrentStationaryResponse.lean)
+uses the same full pinned law at identity and zero selected logs.
+It solves the finite-coupling regularized free form against the selected
+score's linear jet. The Haar-amplitude divergence correction preserves
+the mean and cancels that jet. The origin Schur reserve uses
+`currentRate=1/(147474*pi^2)`, independent of finer history depth.
+
+`mean_current_mixed_contact_error` pays the actual mixed derivative
+using only the first two history layers. The kinetic bound on the
+stationary shift controls their mass without a full-history counting
+gap. With `K=134*factorFourthBudget`, `N=twoLayerBudget`, and
+`C=meanContactBound(alpha,j)`, the remaining sufficient condition uses
+`eps=currentRate/(4*(K+currentRate))` and
+`E residual^2 <= eps*beta*currentRate*mass(A)`.
+Above the pinned-source threshold, `beta>=1`, and
+`beta>=8*(2+K*N)*C/currentRate`, this gives curvature at least
+`beta*currentRate*mass(A)/4`. The hypotheses fix `4<=alpha<=8` and
+current selected roots. The residual covariance estimate for arbitrary
+directions and the depth-uniform nonflat comparison remain open.
+
 [WilsonHaarTraceMoments.lean](WilsonHaarTraceMoments.lean) removes colour
 independence from the full-Haar correction-moment identity. With
 `c_i=(C_k B)_i` and `m_ij=partial_(j,k)c_i`, it retains both

@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/922c71141f6f7e3831f8c395f7b77c76af028d5e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/922c71141f6f7e3831f8c395f7b77c76af028d5e/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/922c71141f6f7e3831f8c395f7b77c76af028d5e/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/25af712d5c8f3c7eb76672af1890967a13afb7c7/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/25af712d5c8f3c7eb76672af1890967a13afb7c7/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/25af712d5c8f3c7eb76672af1890967a13afb7c7/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -81,8 +81,9 @@ posterior at a flat retained field, summing over the collar bounds complete
 winding sources and marked bad patterns with thermal-size root pins, a
 fixed source rate and depth-dependent entropy. At identity and aligned
 pins the mean Hessian contact error and the correction second moment
-are bounded uniformly in coupling and volume at fixed depth. The matched
-score variance and reference interface comparison remain open.
+are bounded uniformly in coupling and volume at fixed depth. A stationary
+Haar correction pays the mixed contact using the first two history layers.
+The residual score covariance and reference interface comparison remain open.
 
 A compact curvature-direction variance theorem needs no counting-metric
 gap. An ordered-path reference matches the generated quadratic form at
@@ -15323,6 +15324,61 @@ and complementary shift. The remaining signed-reserve comparison
 requires an estimate of the matched score variance and extension
 to the regular retained domain. See \ymlean{WilsonCurrentCorrectionLocality}.
 
+\paragraph{Stationary Haar correction and the remaining score variance.}
+Keep the identity retained field and zero selected logs. Under the actual
+complementary law $\nu$, write $H$ for the complementary cost and $f$ for
+the unshifted score in selected direction $A$. For a constant complementary
+tangent $m$, let $U_m(B)_i=a_i(B)m_i$ with
+$a_i(B)=\operatorname{sinc}^2(\|B_i\|)$. The product-Haar divergence
+correction is $W_m=DH[U_m]-2\sum_i Da_i[\mathbf 1_i m_i]$ and satisfies
+\[
+ \mathbb E_\nu W_m=0,\qquad
+ \mathbb E_\nu[fW_m]=\mathbb E_\nu[D f(B)U_m(B)].
+\]
+The weighted divergence differentiates both the amplitude and the Haar
+Jacobian. Its linear jet is $D^2H(0)[m,\cdot]+\frac43\langle m,\cdot\rangle$.
+Choose $m$ by solving this positive form against $-D f(0)$. The residual
+$R=f+W_m$ has zero mean and zero value and first derivative at the origin.
+
+Let $Q_{AA}$ denote the selected diagonal of the full chart Hessian at zero,
+$K_2=134F_4$ and $g=1/(147474\pi^2)$. If $S$ consists of current roots,
+the origin Schur term $Q_{AA}+D f(0)m$ is at least
+$\beta g m_A+\frac43\operatorname{mass}(m)$, with $g$ independent of
+finer depth. The same shift has kinetic energy at most $K_2m_A$.
+In the full-law mixed contact, the selected score depends only on the
+first two history layers. Projecting the amplitude-weighted direction to
+those layers costs squared mass at most $K_2 N m_A$, where $N$ is the
+two-layer kinetic budget. Local source estimates bound the mixed contact
+error by $C_j(1+K_2N)m_A$, where $C_j$ is \path{meanContactBound}
+at $\alpha,j$.
+This error uses the same pinned-source threshold as the diagonal contact.
+
+For $0<\varepsilon\leq1$, apply Young's inequality to
+$fR=f^2+fW_m$ and use the exact signed marginal response. Lean gives
+\begin{equation}\label{eq:stationary-current-reserve}
+ (1-\varepsilon)G''\geq
+ \left[\beta(g-\varepsilon K_2)+\frac23(1-\varepsilon)
+       -(2-\varepsilon+K_2N)C_j\right]m_A
+ -\frac{\mathbb E_\nu R^2}{4\varepsilon}.
+\end{equation}
+Here $\alpha\in[4,8]$ and $\beta\geq1$ is above the pinned-source
+threshold. Choose $\varepsilon=g/[4(K_2+g)]$. When
+$\beta\geq8(2+K_2N)C_j/g$, the sufficient residual estimate
+$\mathbb E_\nu R^2\leq\varepsilon\beta g m_A$ yields
+$G''\geq\beta g m_A/4$ on this law. The residual inequality for arbitrary
+selected directions, depth-uniform source estimates and extension to the
+regular retained domain are the remaining comparisons.
+See \ymlean{WilsonCurrentStationaryResponse}.
+
+The local source bound alone allows coherent colour products. For example,
+take every root equal to
+$(\epsilon_1 e_1+\epsilon_2 e_2)/\sqrt{2\beta}$ for two common independent
+uniform signs. This abstract law has all the simultaneous colour
+half-turn symmetries and $M_D=|D|/\beta$. Its centered products
+$2\beta B_i^1 B_i^2$ are all equal and have covariance one. This tests
+what can follow from the log-mass source estimates and colour symmetry
+alone. A spatial estimate for the residual must use the actual Wilson law.
+
 \paragraph{Coupled Haar source flow and its remaining nonlinear cost.}
 An alternative source comparison changes the current and older fields
 together. For the identity retained field, let $u$ be the current free link
@@ -16601,6 +16657,16 @@ give its spatial coefficient budget.
 the pinned law. \path{exists_current_correction_with_uniform_second_moment}
 keeps the cancelled score jet and exact mean and gives a second moment
 bound before coupling and volume at each fixed depth.
+
+\ymlean{WilsonCurrentStationaryResponse} proves
+\path{origin_stationary_contact_lower} for the finite-coupling
+stationary solve and
+\path{mean_current_mixed_contact_error} for the full pinned law.
+\path{stationary_shift_active_mass_le} bounds the actual shift on the
+first two history layers. \path{stationary_selected_curvature_lower}
+gives \eqref{eq:stationary-current-reserve}.
+\path{selected_curvature_reserve_of_residual} specifies the sufficient
+residual threshold.
 
 \ymlean{WilsonHaarTraceMoments} proves
 \path{colour_second_moment_full} and \path{joint_second_moment_full}
@@ -18381,6 +18447,12 @@ Proposition~5.1 uses the support of successive matrix powers. The
 correction solve uses the finite-metric range and a proved spectral interval
 for the regularized Wilson Hessian, with a geometric series for the inverse.
 The coefficient budget also uses the explicit local third derivatives.
+Oates, Girolami and Chopin \cite[Proposition~2]{oates-control}
+use a $C^1$ Lebesgue density and a $C^1$ vector field with vanishing
+weighted boundary flux to construct a mean-zero Stein control variate.
+The product-Haar proof enforces the boundary identity in logarithmic
+coordinates with the exact Haar amplitude. The stationary solve and
+mixed contact budget concern the finite-coupling Wilson Hessian.
 Benzi,
 Boito and Razouk \cite{benzi} study spectral-projector decay for Hermitian
 families with bounded spectra, controlled sparsity and a stable gap; our
@@ -18780,6 +18852,13 @@ T.~Bhattacharya, S.~Lawrence and J.-S.~Yoo,
 M.~L\"uscher, \emph{Properties and uses of the Wilson flow in lattice QCD},
 JHEP \textbf{08} (2010), 071; corrected version,
 \href{https://arxiv.org/abs/1006.4518v3}{arXiv:1006.4518v3}.
+
+\bibitem{oates-control}
+C.~J.~Oates, M.~Girolami and N.~Chopin,
+\emph{Control functionals for Monte Carlo integration},
+Journal of the Royal Statistical Society Series B \textbf{79}(3),
+695--718 (2017).
+\href{https://doi.org/10.1111/rssb.12185}{Primary text}.
 
 \bibitem{demko-moss-smith}
 S.~Demko, W.~F.~Moss and P.~W.~Smith,
