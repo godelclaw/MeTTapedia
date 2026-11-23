@@ -278,6 +278,7 @@ import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedStationaryForce
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedConnectorVariance
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedOddRows
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedLines
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedKernelStack
 import Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing
 import Mettapedia.QuantumTheory.YangMills.MaxwellCellBoundary
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingEnergyAllocation
