@@ -7,6 +7,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCurrentSourceGeometry
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedEntropyLocality
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedThermalHistory
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelSourcedCore
+import Mettapedia.QuantumTheory.YangMills.WilsonHistoryLocalConfinement
 
 /-!
 # Local thermal sources under the full flat-retained Wilson posterior
@@ -56,6 +57,9 @@ open WilsonBlockGauge (referenceLift)
 open SU2WilsonAveragedRelativeEntropy (coarsestField continuous_coarsestField)
 open WilsonBoundaryScoreForcing (coarsestIndex)
 open SU2WilsonAssembly.ScaleTwo (plaquetteAction plaquetteAction_apply totalAction)
+open WilsonHistoryLocalConfinement (confinementFactor confinementFactor_pos confinementFactor_one_le
+  upperCostFactor upperCostFactor_pos referenceDebit referenceDebit_le
+  fixedCost_sub_reference_lower fixedCost_sub_reference_upper)
 
 private lemma ci {X : Type*} [TopologicalSpace X] [CompactSpace X] [MeasurableSpace X]
     [BorelSpace X] (μ : Measure X) [IsProbabilityMeasure μ] {f : X→ℝ} (hf : Continuous f) :
@@ -106,24 +110,31 @@ lemma shellEntropy_nonneg {α : ℝ} (hα : 0<α) (j : ℕ) : 0≤shellEntropy �
   unfold upperCoefficient vacuumCoefficient
   linarith only [hα,hl]
 
+private lemma oneLink_laplace_ratio {a b β : ℝ} (ha : 0<a) (hab : a≤b) (hβ : 0<β) :
+    oneLinkPartition (β*a)≤Real.exp (8*Real.log (b/a))*oneLinkPartition (β*b) := by
+  have hA : 0<β*a := mul_pos hβ ha
+  have hB : β*a≤β*b := mul_le_mul_of_nonneg_left hab hβ.le
+  have hr : (β*b)/(β*a)=b/a := by field_simp
+  have he : Real.exp (8*Real.log (b/a))=(b/a)^8 := by
+    rw [show (8:ℝ)=((8:ℕ):ℝ) by norm_num,Real.exp_nat_mul,
+      Real.exp_log (div_pos (ha.trans_le hab) ha)]
+  rw [he,←hr]
+  exact Thermal.laplace_le_ratio_pow_mul hA hB
+
 private lemma oneLink_shell_ratio {α β : ℝ} (hα : 0<α) (hβ : 0<β) (j : ℕ) :
     oneLinkPartition (β*fixedNoiseRate α j/4)≤
       Real.exp (shellEntropy α j)*oneLinkPartition (β*upperCoefficient α) := by
-  have hA : 0<β*fixedNoiseRate α j/4 := by positivity [fixedNoiseRate_pos hα j]
+  have hA : 0<fixedNoiseRate α j/4 := by positivity [fixedNoiseRate_pos hα j]
   have hW : fixedNoiseRate α j/4≤upperCoefficient α := by
     have hl:=fixedNoiseRate_le_one hα j
     unfold upperCoefficient vacuumCoefficient
     linarith only [hα,hl]
-  have hB : β*fixedNoiseRate α j/4≤β*upperCoefficient α := by
-    linarith only [mul_le_mul_of_nonneg_left hW hβ.le]
-  have hr : (β*upperCoefficient α)/(β*fixedNoiseRate α j/4)=
-      4*upperCoefficient α/fixedNoiseRate α j := by field_simp
-  have he : Real.exp (shellEntropy α j)=(4*upperCoefficient α/fixedNoiseRate α j)^8 := by
-    unfold shellEntropy
-    rw [show (8:ℝ)=((8:ℕ):ℝ) by norm_num,Real.exp_nat_mul,
-      Real.exp_log (by positivity [upperCoefficient_pos hα,fixedNoiseRate_pos hα j])]
-  rw [he,←hr]
-  exact Thermal.laplace_le_ratio_pow_mul hA hB
+  have h := oneLink_laplace_ratio hA hW hβ
+  rwa [show β*(fixedNoiseRate α j/4)=β*fixedNoiseRate α j/4 by ring,
+    show 8*Real.log (upperCoefficient α/(fixedNoiseRate α j/4))=shellEntropy α j by
+      unfold shellEntropy
+      congr 2
+      field_simp] at h
 
 def exteriorPotential (n j : ℕ) (D : Finset (NoiseIndex n j)) (ξ : NoiseConfig n j) : ℝ :=
   selectedPotential (collar n j D \ D) ξ
@@ -178,90 +189,76 @@ private lemma integral_exp_potential_product {ι : Type*} [Fintype ι]
   simp only [SU2HaarLaplace.coordinatePotential,mul_sum,Real.exp_sum]
   exact integral_fintype_prod_eq_prod (μ:=ν) (fun _ v=>Real.exp (-t*SU2WilsonBlockIntegration.potential v))
 
-private def quietShellMark (n j : ℕ) (α m : ℝ) (D : Finset (NoiseIndex n j))
-    (ξ : NoiseConfig n j) (F : C(D→SU2,ℝ)) : (D→SU2)→ℝ :=
+private def quietShellMark (n j : ℕ) (fraction m : ℝ) (D : Finset (NoiseIndex n j))
+    (ξ : NoiseConfig n j) (L : C(D→SU2,ℝ)) : (D→SU2)→ℝ :=
   {u | m≤SU2HaarLaplace.coordinatePotential u ∧
-      exteriorPotential n j D ξ≤shellFraction α j*SU2HaarLaplace.coordinatePotential u}.indicator
-    (fun u=>Real.exp (F u))
+      exteriorPotential n j D ξ≤fraction*SU2HaarLaplace.coordinatePotential u}.indicator
+    (fun u=>Real.exp (L u))
 
-/-- A shell with a small exterior budget can be integrated over its full
-Haar fiber. The remote action cancels exactly, and both sides use the
-same thermal Haar dimension. -/
-private theorem quiet_shell_mark_le {α β : ℝ} (hα : 0<α) (j : ℕ)
-    (hβ : normalizerThreshold α 1 j≤β) (n : ℕ) (V : Field n)
-    (hV : SU2WilsonAssembly.ScaleTwo.totalAction n V=0)
+/-- The same product reference pays the upper integral and the partition
+lower bound. Any shared energy baseline cancels, and a local debit enters
+twice. -/
+private theorem quiet_shell_mark_le_of_cost_bounds (n j : ℕ) (β α : ℝ) (V : Field n)
+    (c C baseline debit : ℝ) (hc : 0≤c) (hC : 0<C)
     (ν : NoiseIndex n j→Measure SU2) [∀i,IsProbabilityMeasure (ν i)] (K : ℝ)
     (D : Finset (NoiseIndex n j))
-    (hK : ∀i∈D,(∫v,Real.exp (-(β*fixedNoiseRate α j/4)*potential v) ∂ν i)≤
-      Real.exp K*(∫v,Real.exp (-(β*upperCoefficient α)*potential v) ∂ν i))
+    (hK : ∀i∈D,(∫v,Real.exp (-(c/4)*potential v) ∂ν i)≤
+      Real.exp K*(∫v,Real.exp (-C*potential v) ∂ν i))
     (ξ : NoiseConfig n j) (m : ℝ) (L : C(D→SU2,ℝ))
-    (hL : ∀u,L u≤fixedCost n j β α V (Function.updateFinset (collarExterior n j D ξ) D u)/4) :
-    (∫u,quietShellMark n j α m D ξ L u ∂productRegionLaw n j β α V ν D ξ)≤
-      Real.exp (K*D.card-β*fixedNoiseRate α j*m/4) := by
+    (hLower : ∀u,c*SU2HaarLaplace.coordinatePotential u+baseline-debit≤
+      fixedCost n j β α V (Function.updateFinset (collarExterior n j D ξ) D u))
+    (hUpper : ∀u,fixedCost n j β α V (Function.updateFinset (collarExterior n j D ξ) D u)≤
+      baseline+debit+C*(exteriorPotential n j D ξ+SU2HaarLaplace.coordinatePotential u))
+    (hL : ∀u,L u≤(fixedCost n j β α V
+      (Function.updateFinset (collarExterior n j D ξ) D u)-baseline+debit)/4) :
+    (∫u,quietShellMark n j (c/(4*C)) m D ξ L u ∂productRegionLaw n j β α V ν D ξ)≤
+      Real.exp (K*D.card+2*debit-c*m/4) := by
   let ζ:=collarExterior n j D ξ
   let W:=regionWeight n j β α V D ζ
-  let F:=quietShellMark n j α m D ξ L
-  let c:=fixedNoiseRate α j
-  let C:=upperCoefficient α
+  let F:=quietShellMark n j (c/(4*C)) m D ξ L
   let z:=exteriorPotential n j D ξ
   let μ : Measure (D→SU2):=Measure.pi fun i : D=>ν i
   let Z (t : ℝ) := ∏i : D,∫v,Real.exp (-t*potential v) ∂ν i
   have hZprod (t : ℝ) :
       (∫u : D→SU2,Real.exp (-t*SU2HaarLaplace.coordinatePotential u) ∂μ)=Z t :=
     integral_exp_potential_product (fun i : D=>ν i) t
-  have hβ' := (historyCost_multiplicative hα (by norm_num : (0:ℝ)<1) j hβ).1
-  have hc := fixedNoiseRate_pos hα j
-  have hC : 0<C := upperCoefficient_pos hα
   have hW : ∀u,0<W u := regionWeight_pos n j β α V D ζ
   have hZ : 0<∫u,W u ∂μ := partition_pos μ W hW
-  have hd : Real.exp (-(β*C)*z)*Z (β*C)≤∫u,W u ∂μ := by
+  have hd : Real.exp (-baseline-debit-C*z)*Z C≤∫u,W u ∂μ := by
     rw [←hZprod,←integral_const_mul]
     apply integral_mono (ci μ (by unfold SU2HaarLaplace.coordinatePotential;fun_prop))
       (ci μ W.continuous)
     intro u
-    change Real.exp (-(β*C)*z)*Real.exp (-(β*C)*SU2HaarLaplace.coordinatePotential u)≤
+    change Real.exp (-baseline-debit-C*z)*Real.exp (-C*SU2HaarLaplace.coordinatePotential u)≤
       Real.exp (-fixedCost n j β α V (Function.updateFinset ζ D u))
     rw [←Real.exp_add]
     apply Real.exp_le_exp.mpr
-    have h:=fixedCost_flat_potential_upper hα j hβ n V hV (Function.updateFinset ζ D u)
-    rw [show 2*β*vacuumCoefficient α=β*C from by dsimp only [C,upperCoefficient]; ring] at h
-    have hu:=(noisePotential_update_bounds n j D ζ u).2
-    rw [show noisePotential n j ζ=z from noisePotential_collarExterior n j D ξ] at hu
-    linarith only [h,mul_le_mul_of_nonneg_left hu (mul_nonneg hβ'.le hC.le)]
-  have hM (u : D→SU2) : 0≤SU2HaarLaplace.coordinatePotential u :=
-    sum_nonneg (fun _ _=>(potential_bounds _).1)
+    linarith only [hUpper u]
   have hpt (u : D→SU2) : W u*F u≤
-      Real.exp (-(β*C)*z-β*c*m/4)*Real.exp (-(β*c/4)*SU2HaarLaplace.coordinatePotential u) := by
+      Real.exp (-baseline+debit-C*z-c*m/4)*Real.exp (-(c/4)*SU2HaarLaplace.coordinatePotential u) := by
     let M:=SU2HaarLaplace.coordinatePotential u
-    by_cases hu : m≤M ∧ z≤shellFraction α j*M
+    by_cases hu : m≤M ∧ z≤c/(4*C)*M
     · have hθ : C*z≤c*M/4 := by
         have hh:=mul_le_mul_of_nonneg_left hu.2 hC.le
         change C*z≤C*(c/(4*C)*M) at hh
         rw [show C*(c/(4*C)*M)=c*M/4 by field_simp [hC.ne']] at hh
         exact hh
-      have hcost := fixedCost_potential_lower hα hβ' n j V (Function.updateFinset ζ D u)
-      have hmass := (noisePotential_update_bounds n j D ζ u).1
-      have h1 : β*c*M≤fixedCost n j β α V (Function.updateFinset ζ D u) :=
-        (mul_le_mul_of_nonneg_left hmass (mul_nonneg hβ'.le hc.le)).trans hcost
-      have h2:=mul_le_mul_of_nonneg_left hθ hβ'.le
-      have h3:=mul_le_mul_of_nonneg_left hu.1 (mul_nonneg hβ'.le hc.le)
-      have h4 := mul_nonneg (mul_nonneg hβ'.le hc.le) (hM u)
+      have hm := mul_le_mul_of_nonneg_left hu.1 hc
       have hf : F u=Real.exp (L u) := by
         unfold F quietShellMark
         exact Set.indicator_of_mem (s:={v : D→SU2 | m≤SU2HaarLaplace.coordinatePotential v ∧
-          z≤shellFraction α j*SU2HaarLaplace.coordinatePotential v}) (a:=u) hu _
+          z≤c/(4*C)*SU2HaarLaplace.coordinatePotential v}) (a:=u) hu _
       rw [hf]
       change Real.exp (-fixedCost n j β α V (Function.updateFinset ζ D u))*_≤_
       rw [←Real.exp_add,←Real.exp_add]
       apply Real.exp_le_exp.mpr
       change -fixedCost n j β α V (Function.updateFinset ζ D u)+L u≤
-        -(β*C)*z-β*c*m/4+(-(β*c/4))*M
-      have h2' : β*C*z≤β*c*M/4 := by nlinarith only [h2]
-      linarith only [h1,h2',h3,h4,hL u]
+        -baseline+debit-C*z-c*m/4+(-(c/4))*M
+      linarith only [hLower u, hθ, hm, hL u]
     · have hf : F u=0 := by
         unfold F quietShellMark
         exact Set.indicator_of_notMem (s:={v : D→SU2 | m≤SU2HaarLaplace.coordinatePotential v ∧
-          z≤shellFraction α j*SU2HaarLaplace.coordinatePotential v}) (a:=u) hu _
+          z≤c/(4*C)*SU2HaarLaplace.coordinatePotential v}) (a:=u) hu _
       simp only [hf,mul_zero]
       positivity
   have hFP : Integrable (fun u=>W u*F u) μ := by
@@ -270,33 +267,34 @@ private theorem quiet_shell_mark_le {α β : ℝ} (hα : 0<α) (j : ℕ)
       fun_prop
     have heq : (fun u=>W u*F u)=
         {u | m≤SU2HaarLaplace.coordinatePotential u ∧
-          z≤shellFraction α j*SU2HaarLaplace.coordinatePotential u}.indicator
+          z≤c/(4*C)*SU2HaarLaplace.coordinatePotential u}.indicator
           (fun u=>W u*Real.exp (L u)) := by
       funext u
       change W u*Set.indicator _ _ u=_
+      dsimp only [z]
       by_cases hu : m≤SU2HaarLaplace.coordinatePotential u ∧
-          z≤shellFraction α j*SU2HaarLaplace.coordinatePotential u
-      · simp [show exteriorPotential n j D ξ=z from rfl,hu]
-      · simp [show exteriorPotential n j D ξ=z from rfl,hu]
+        exteriorPotential n j D ξ≤c/(4*C)*SU2HaarLaplace.coordinatePotential u
+      · simp [hu]
+      · simp [hu]
     rw [heq]
     exact (ci μ (W.continuous.mul L.continuous.rexp)).indicator
       ((measurableSet_le measurable_const hS.measurable).inter
         (measurableSet_le measurable_const (measurable_const.mul hS.measurable)))
-  have hi := integral_mono hFP (ci μ (by unfold SU2HaarLaplace.coordinatePotential; fun_prop)) hpt
+  have hi := integral_mono hFP (ci μ (by unfold SU2HaarLaplace.coordinatePotential;fun_prop)) hpt
   change (∫u,W u*F u ∂μ)≤
-    ∫u,Real.exp (-(β*C)*z-β*c*m/4)*Real.exp (-(β*c/4)*SU2HaarLaplace.coordinatePotential u) ∂μ at hi
+    ∫u,Real.exp (-baseline+debit-C*z-c*m/4)*Real.exp (-(c/4)*SU2HaarLaplace.coordinatePotential u) ∂μ at hi
   rw [integral_const_mul,hZprod] at hi
-  have hp : Z (β*c/4)≤Real.exp (D.card*K)*Z (β*C) := by
+  have hp : Z (c/4)≤Real.exp (D.card*K)*Z C := by
     calc
-      _≤∏i : D,Real.exp K*(∫v,Real.exp (-(β*C)*potential v) ∂ν i) :=
+      _≤∏i : D,Real.exp K*(∫v,Real.exp (-C*potential v) ∂ν i) :=
         prod_le_prod (fun i _=>integral_nonneg (fun _=>(Real.exp_pos _).le)) (fun i _=>hK i.val i.property)
       _=_ := by rw [prod_mul_distrib,prod_const,card_univ,Fintype.card_coe,←Real.exp_nat_mul]
-  have hb : (∫u,W u*F u ∂μ)≤Real.exp (K*D.card-β*c*m/4)*(∫u,W u ∂μ) := by
+  have hb : (∫u,W u*F u ∂μ)≤Real.exp (K*D.card+2*debit-c*m/4)*(∫u,W u ∂μ) := by
     calc
-      _≤Real.exp (-(β*C)*z-β*c*m/4)*Z (β*c/4) := hi
-      _≤Real.exp (-(β*C)*z-β*c*m/4)*(Real.exp (D.card*K)*Z (β*C)) :=
+      _≤Real.exp (-baseline+debit-C*z-c*m/4)*Z (c/4) := hi
+      _≤Real.exp (-baseline+debit-C*z-c*m/4)*(Real.exp (D.card*K)*Z C) :=
         mul_le_mul_of_nonneg_left hp (Real.exp_pos _).le
-      _=Real.exp (K*D.card-β*c*m/4)*(Real.exp (-(β*C)*z)*Z (β*C)) := by
+      _=Real.exp (K*D.card+2*debit-c*m/4)*(Real.exp (-baseline-debit-C*z)*Z C) := by
         rw [←mul_assoc,←mul_assoc,←Real.exp_add,←Real.exp_add]
         congr 2
         ring
@@ -307,6 +305,41 @@ private theorem quiet_shell_mark_le {α β : ℝ} (hα : 0<α) (j : ℕ)
   simp_rw [Real.exp_log (hW _)]
   simp only [smul_eq_mul,div_mul_eq_mul_div,integral_div]
   exact (div_le_iff₀ hZ).mpr hb
+
+private theorem quiet_shell_mark_le {α β : ℝ} (hα : 0<α) (j : ℕ)
+    (hβ : normalizerThreshold α 1 j≤β) (n : ℕ) (V : Field n)
+    (hV : SU2WilsonAssembly.ScaleTwo.totalAction n V=0)
+    (ν : NoiseIndex n j→Measure SU2) [∀i,IsProbabilityMeasure (ν i)] (K : ℝ)
+    (D : Finset (NoiseIndex n j))
+    (hK : ∀i∈D,(∫v,Real.exp (-(β*fixedNoiseRate α j/4)*potential v) ∂ν i)≤
+      Real.exp K*(∫v,Real.exp (-(β*upperCoefficient α)*potential v) ∂ν i))
+    (ξ : NoiseConfig n j) (m : ℝ) (L : C(D→SU2,ℝ))
+    (hL : ∀u,L u≤fixedCost n j β α V (Function.updateFinset (collarExterior n j D ξ) D u)/4) :
+    (∫u,quietShellMark n j (shellFraction α j) m D ξ L u ∂productRegionLaw n j β α V ν D ξ)≤
+      Real.exp (K*D.card-β*fixedNoiseRate α j*m/4) := by
+  have hb := (historyCost_multiplicative hα (by norm_num : (0:ℝ)<1) j hβ).1
+  let c := β*fixedNoiseRate α j
+  let C := β*upperCoefficient α
+  have hc : 0≤c := mul_nonneg hb.le (fixedNoiseRate_pos hα j).le
+  have hC : 0<C := mul_pos hb (upperCoefficient_pos hα)
+  have he : c/(4*C)=shellFraction α j := by
+    dsimp only [c,C,shellFraction]
+    field_simp [hb.ne']
+  rw [←he, show β*fixedNoiseRate α j*m/4=c*m/4 from rfl,
+    show K*D.card-c*m/4=K*D.card+2*0-c*m/4 by ring]
+  apply quiet_shell_mark_le_of_cost_bounds n j β α V c C 0 0 hc hC ν K D hK ξ m L
+  · intro u
+    simp only [add_zero,sub_zero]
+    exact (mul_le_mul_of_nonneg_left (noisePotential_update_bounds n j D _ u).1 hc).trans
+      (fixedCost_potential_lower hα hb n j V _)
+  · intro u
+    have h := fixedCost_flat_potential_upper hα j hβ n V hV (Function.updateFinset (collarExterior n j D ξ) D u)
+    rw [show 2*β*vacuumCoefficient α=C by dsimp only [C,upperCoefficient]; ring] at h
+    have hm := (noisePotential_update_bounds n j D (collarExterior n j D ξ) u).2
+    rw [noisePotential_collarExterior] at hm
+    simpa only [zero_add,add_comm (SU2HaarLaplace.coordinatePotential u)] using
+      h.trans (mul_le_mul_of_nonneg_left hm hC.le)
+  · simpa only [sub_zero,add_zero] using hL
 
 private def shellSet (n j : ℕ) (S : Finset (NoiseIndex n j)) (r : ℕ) :
     Finset (NoiseIndex n j) :=
@@ -532,27 +565,27 @@ private lemma productLaw_mark_le_of_regional (n j : ℕ) (β α : ℝ) (V : Fiel
   simp only [Real.exp_log (fixedWeight_pos n j β α V _),smul_eq_mul,div_mul_eq_mul_div,integral_div]
   exact (div_le_iff₀ (partition_pos (Measure.pi ν) W (fixedWeight_pos n j β α V))).mpr H
 
-private def fieldShellMark (n j : ℕ) (α m : ℝ) (D : Finset (NoiseIndex n j))
+private def fieldShellMark (n j : ℕ) (fraction m : ℝ) (D : Finset (NoiseIndex n j))
     (L : C(NoiseConfig n j,ℝ)) : NoiseConfig n j→ℝ :=
-  {w | m≤selectedPotential D w ∧ exteriorPotential n j D w≤shellFraction α j*selectedPotential D w}.indicator
+  {w | m≤selectedPotential D w ∧ exteriorPotential n j D w≤fraction*selectedPotential D w}.indicator
     (fun w=>Real.exp (L w))
 
-private lemma measurable_shellSet (n j : ℕ) (α m : ℝ) (D : Finset (NoiseIndex n j)) :
+private lemma measurable_shellSet (n j : ℕ) (fraction m : ℝ) (D : Finset (NoiseIndex n j)) :
     MeasurableSet {w : NoiseConfig n j | m≤selectedPotential D w ∧
-      exteriorPotential n j D w≤shellFraction α j*selectedPotential D w} :=
+      exteriorPotential n j D w≤fraction*selectedPotential D w} :=
   (measurableSet_le measurable_const (continuous_selectedPotential D).measurable).inter
     (measurableSet_le (continuous_selectedPotential (collar n j D \ D)).measurable
       (measurable_const.mul (continuous_selectedPotential D).measurable))
 
-private lemma fieldShellMark_nonneg (n j : ℕ) (α m : ℝ) (D : Finset (NoiseIndex n j))
-    (L : C(NoiseConfig n j,ℝ)) (w : NoiseConfig n j) : 0≤fieldShellMark n j α m D L w := by
+private lemma fieldShellMark_nonneg (n j : ℕ) (fraction m : ℝ) (D : Finset (NoiseIndex n j))
+    (L : C(NoiseConfig n j,ℝ)) (w : NoiseConfig n j) : 0≤fieldShellMark n j fraction m D L w := by
   unfold fieldShellMark
   exact Set.indicator_nonneg (fun _ _=>(Real.exp_pos _).le) _
 
-private lemma fieldShellMark_update (n j : ℕ) (α m : ℝ) (D : Finset (NoiseIndex n j))
+private lemma fieldShellMark_update (n j : ℕ) (fraction m : ℝ) (D : Finset (NoiseIndex n j))
     (L : C(NoiseConfig n j,ℝ)) (ξ : NoiseConfig n j) (u : D→SU2) :
-    fieldShellMark n j α m D L (Function.updateFinset ξ D u)=
-      quietShellMark n j α m D ξ
+    fieldShellMark n j fraction m D L (Function.updateFinset ξ D u)=
+      quietShellMark n j fraction m D ξ
         (L.comp ⟨Function.updateFinset ξ D,WilsonPinnedIntegral.continuous_updateFinset ξ D⟩) u := by
   have hz : exteriorPotential n j D (Function.updateFinset ξ D u)=exteriorPotential n j D ξ := by
     unfold exteriorPotential selectedPotential
@@ -560,16 +593,37 @@ private lemma fieldShellMark_update (n j : ℕ) (α m : ℝ) (D : Finset (NoiseI
     intro i hi
     simp only [Function.updateFinset,(mem_sdiff.mp hi).2,↓reduceDIte]
   by_cases hu : m≤SU2HaarLaplace.coordinatePotential u ∧
-      exteriorPotential n j D ξ≤shellFraction α j*SU2HaarLaplace.coordinatePotential u
+      exteriorPotential n j D ξ≤fraction*SU2HaarLaplace.coordinatePotential u
   · simp [fieldShellMark,quietShellMark,selectedPotential_update,hz,hu]
   · simp [fieldShellMark,quietShellMark,selectedPotential_update,hz,hu]
 
-private lemma fieldShellMark_integrable (n j : ℕ) (α m : ℝ)
+private lemma fieldShellMark_integrable (n j : ℕ) (fraction m : ℝ)
     (μ : Measure (NoiseConfig n j)) [IsProbabilityMeasure μ]
     (D : Finset (NoiseIndex n j)) (L : C(NoiseConfig n j,ℝ)) :
-    Integrable (fieldShellMark n j α m D L) μ := by
+    Integrable (fieldShellMark n j fraction m D L) μ := by
   unfold fieldShellMark
-  exact (ci _ L.continuous.rexp).indicator (measurable_shellSet n j α m D)
+  exact (ci _ L.continuous.rexp).indicator (measurable_shellSet n j fraction m D)
+
+private lemma fieldShellMark_le_of_region (n j : ℕ) (β α : ℝ) (V : Field n)
+    (ν : NoiseIndex n j→Measure SU2) [∀i,IsProbabilityMeasure (ν i)]
+    (fraction m b : ℝ) (D : Finset (NoiseIndex n j)) (L : C(NoiseConfig n j,ℝ))
+    (h : ∀ξ : NoiseConfig n j,
+      (∫u,quietShellMark n j fraction m D ξ
+        (L.comp ⟨Function.updateFinset ξ D,WilsonPinnedIntegral.continuous_updateFinset ξ D⟩) u
+          ∂productRegionLaw n j β α V ν D ξ)≤b) :
+    (∫w,fieldShellMark n j fraction m D L w ∂productLaw n j β α V ν)≤b := by
+  apply productLaw_mark_le_of_regional n j β α V ν D
+  · have hI := (ci (Measure.pi ν)
+      ((fixedWeight n j β α V).continuous.mul L.continuous.rexp)).indicator
+      (measurable_shellSet n j fraction m D)
+    apply hI.congr (ae_of_all _ (fun w=>?_))
+    by_cases hw : m≤selectedPotential D w ∧
+        exteriorPotential n j D w≤fraction*selectedPotential D w
+    · simp [fieldShellMark,hw]
+    · simp [fieldShellMark,hw]
+  · intro ξ
+    simp_rw [fieldShellMark_update]
+    exact h ξ
 
 private lemma integrated_quiet_shell_mark_le {α β : ℝ} (hα : 0<α) (j : ℕ)
     (hβ : normalizerThreshold α 1 j≤β) (n : ℕ) (V : Field n)
@@ -581,27 +635,18 @@ private lemma integrated_quiet_shell_mark_le {α β : ℝ} (hα : 0<α) (j : ℕ
     (m : ℝ) (L : C(NoiseConfig n j,ℝ))
     (hLD : WilsonLocalResponse.DependsOn D L)
     (hL : ∀w,L w≤fixedCost n j β α V w/4) :
-    (∫w,fieldShellMark n j α m D L w ∂productLaw n j β α V ν)≤
+    (∫w,fieldShellMark n j (shellFraction α j) m D L w ∂productLaw n j β α V ν)≤
       Real.exp (K*D.card-β*fixedNoiseRate α j*m/4) := by
-  apply productLaw_mark_le_of_regional n j β α V ν D
-  · have h := (ci (Measure.pi ν)
-      ((fixedWeight n j β α V).continuous.mul L.continuous.rexp)).indicator
-      (measurable_shellSet n j α m D)
-    apply h.congr (ae_of_all _ (fun w=>?_))
-    by_cases hw : m≤selectedPotential D w ∧
-        exteriorPotential n j D w≤shellFraction α j*selectedPotential D w
-    · simp [fieldShellMark,hw]
-    · simp [fieldShellMark,hw]
-  · intro ξ
-    simp_rw [fieldShellMark_update]
-    apply quiet_shell_mark_le hα j hβ n V hV ν K D hK ξ m
-    intro u
-    have he := hLD (Function.updateFinset ξ D u)
-      (Function.updateFinset (collarExterior n j D ξ) D u) (fun i hi=>by
-        simp only [Function.updateFinset,hi,↓reduceDIte])
-    change L (Function.updateFinset ξ D u)≤_
-    rw [he]
-    exact hL _
+  apply fieldShellMark_le_of_region n j β α V ν (shellFraction α j) m _ D L
+  intro ξ
+  apply quiet_shell_mark_le hα j hβ n V hV ν K D hK ξ m
+  intro u
+  have he := hLD (Function.updateFinset ξ D u)
+    (Function.updateFinset (collarExterior n j D ξ) D u) (fun i hi=>by
+      simp only [Function.updateFinset,hi,↓reduceDIte])
+  change L (Function.updateFinset ξ D u)≤_
+  rw [he]
+  exact hL _
 
 def noiseSourceRate (α : ℝ) (j : ℕ) : ℝ := fixedNoiseRate α j/4
 
@@ -672,6 +717,69 @@ private lemma shell_exp_sum_le {ε v : ℝ} (hε : 0≤ε) (hv : 0≤v) (hvε : 
   have he:=geom_sum_mul_neg (1/2:ℝ) N
   nlinarith only [he,pow_nonneg (by norm_num : (0:ℝ)≤1/2) N]
 
+private lemma exponential_source_of_shells (n j : ℕ)
+    (μ : Measure (NoiseConfig n j)) [IsProbabilityMeasure μ]
+    (S : Finset (NoiseIndex n j)) (L : C(NoiseConfig n j,ℝ))
+    {a m ε v : ℝ} (ha : 0≤a) (hm : 0≤m) (hε : 0<ε)
+    (hv : 1≤v) (hvε : 1≤v*ε)
+    (hLin : ∀w,L w≤a*selectedPotential S w)
+    (R : ℕ)
+    (hCover : ∀w : NoiseConfig n j,m≤selectedPotential S w →
+      ∃r∈range (R+1),(1+ε)^r*m≤selectedPotential (shellSet n j S r) w ∧
+        exteriorPotential n j (shellSet n j S r) w≤ε*selectedPotential (shellSet n j S r) w)
+    (hShell : ∀r∈range (R+1),
+      (∫w,fieldShellMark n j ε ((1+ε)^r*m) (shellSet n j S r) L w ∂μ)≤Real.exp (-v*(1+ε)^r)) :
+    (∫w,Real.exp (L w) ∂μ)≤Real.exp (a*m+1) := by
+  let D (r : ℕ) := shellSet n j S r
+  let F (r : ℕ) := fieldShellMark n j ε ((1+ε)^r*m) (D r) L
+  let b := a*m
+  have hb0 : 0≤b := mul_nonneg ha hm
+  have cover (w : NoiseConfig n j) :
+      Real.exp (L w)≤Real.exp b+∑r∈range (R+1),F r w := by
+    by_cases hw : m≤selectedPotential S w
+    · obtain ⟨r,hr,hM,hQ⟩:=hCover w hw
+      have he : F r w=Real.exp (L w) := by
+        unfold F fieldShellMark
+        exact Set.indicator_of_mem
+          (s:={u : NoiseConfig n j | (1+ε)^r*m≤selectedPotential (D r) u ∧
+            exteriorPotential n j (D r) u≤ε*selectedPotential (D r) u})
+          (a:=w) ⟨hM,hQ⟩ _
+      rw [←he]
+      exact (single_le_sum (f:=fun k=>F k w)
+        (fun k _=>fieldShellMark_nonneg n j ε ((1+ε)^k*m) (D k) L w) hr).trans
+        (le_add_of_nonneg_left (Real.exp_pos _).le)
+    · have hb : Real.exp (L w)≤Real.exp b := by
+        apply Real.exp_le_exp.mpr
+        change L w ≤ a*m
+        exact (hLin w).trans (mul_le_mul_of_nonneg_left (le_of_lt (lt_of_not_ge hw)) (by positivity))
+      exact hb.trans (le_add_of_nonneg_right (sum_nonneg (fun k _=>
+        fieldShellMark_nonneg n j ε ((1+ε)^k*m) (D k) L w)))
+  have hI (r : ℕ) : Integrable (F r) μ := fieldShellMark_integrable n j ε ((1+ε)^r*m) μ (D r) L
+  have hsum : Integrable (fun w=>∑r∈range (R+1),F r w) μ :=
+    integrable_finsetSum _ (fun r _=>hI r)
+  have hi := integral_mono (μ:=μ)
+    (ci μ L.continuous.rexp)
+    ((integrable_const (Real.exp b)).add hsum) cover
+  change (∫w,Real.exp (L w) ∂μ)≤
+    ∫w,Real.exp b+∑r∈range (R+1),F r w ∂μ at hi
+  rw [integral_add (integrable_const _) hsum,integral_finsetSum _ (fun r _=>hI r)] at hi
+  simp only [integral_const,probReal_univ,smul_eq_mul,one_mul] at hi
+  have hh:=shell_exp_sum_le hε.le (by linarith only [hv]) hvε (R+1)
+  have ht:=sum_le_sum (s:=range (R+1)) (fun r hr=>hShell r hr)
+  have hd : 2*Real.exp (-v)≤1 := by
+    have h:=(Real.exp_le_exp.mpr (show -v≤-1 by linarith only [hv]))
+    rw [Real.exp_neg (1:ℝ)] at h
+    have h' : (Real.exp 1)⁻¹≤1/2 := by
+      have he : (2:ℝ)≤Real.exp 1 := by simpa only [one_add_one_eq_two] using Real.add_one_le_exp 1
+      simpa only [one_div] using one_div_le_one_div_of_le (by norm_num : (0:ℝ)<2) he
+    linarith only [h.trans h']
+  apply hi.trans ((add_le_add_right ((ht.trans hh).trans hd) _).trans _)
+  have hv0 : 1≤Real.exp b := Real.one_le_exp hb0
+  have hfin : Real.exp b+1≤Real.exp (b+1) := by
+    rw [Real.exp_add]
+    nlinarith only [hv0,mul_le_mul_of_nonneg_left (show (2:ℝ)≤Real.exp 1 by simpa only [one_add_one_eq_two] using Real.add_one_le_exp 1) (Real.exp_pos b).le]
+  exact hfin
+
 private theorem product_flat_supported_source_of_shells {α β : ℝ} (hα : 0<α) (j : ℕ)
     (hβ : normalizerThreshold α 1 j≤β) (n : ℕ) (V : Field n)
     (hV : SU2WilsonAssembly.ScaleTwo.totalAction n V=0)
@@ -702,7 +810,7 @@ private theorem product_flat_supported_source_of_shells {α β : ℝ} (hα : 0<�
     let v:=budgetWithEntropy α j K*(S.card:ℝ)
     let m:=m₀*(S.card:ℝ)
     let D (r : ℕ) := shellSet n j S r
-    let F (r : ℕ) := fieldShellMark n j α ((1+ε)^r*m) (D r) L
+    let F (r : ℕ) := fieldShellMark n j ε ((1+ε)^r*m) (D r) L
     have hβ' := (historyCost_multiplicative hα (by norm_num : (0:ℝ)<1) j hβ).1
     have hc : 0<c := fixedNoiseRate_pos hα j
     have hε : 0<ε := shellFraction_pos hα j
@@ -724,8 +832,6 @@ private theorem product_flat_supported_source_of_shells {α β : ℝ} (hα : 0<�
     have hmul := (div_le_iff₀ (mul_pos hβ' hc)).mp hdiv
     have hcm : 2*v≤β*c*m/4 := by linarith only [hmul]
     have hm0 : 0≤m := (by positivity : 0≤8*v/(β*c)).trans hdiv
-    let b:=β*a*m
-    have hb0 : 0≤b := by dsimp only [b]; positivity
     have hwork (r : ℕ) : K*(D r).card≤v*(1+ε)^r := by
       have hh:=mul_le_mul_of_nonneg_left (shellSet_card_le hα n j S r) hK₀
       have h':=(mul_le_mul_of_nonneg_right (budgetWithEntropy_ge_work hα j K)
@@ -744,55 +850,12 @@ private theorem product_flat_supported_source_of_shells {α β : ℝ} (hα : 0<�
         change _ ≤ β*c*((1+ε)^r*m)/4
         exact (mul_le_mul_of_nonneg_right hcm (by positivity)).trans_eq (by ring)
       linarith only [hwork r,he]
-    have cover (w : NoiseConfig n j) :
-        Real.exp (L w)≤Real.exp b+∑r∈range (R+1),F r w := by
-      by_cases hw : m≤selectedPotential S w
-      · obtain ⟨r,hr,hM,hQ⟩:=hCover w hw
-        have he : F r w=Real.exp (L w) := by
-          unfold F fieldShellMark
-          exact Set.indicator_of_mem
-            (s:={u : NoiseConfig n j | (1+ε)^r*m≤selectedPotential (D r) u ∧
-              exteriorPotential n j (D r) u≤ε*selectedPotential (D r) u})
-            (a:=w) ⟨hM,hQ⟩ _
-        rw [←he]
-        exact (single_le_sum (f:=fun k=>F k w)
-          (fun k _=>fieldShellMark_nonneg n j α ((1+ε)^k*m) (D k) L w) hr).trans
-          (le_add_of_nonneg_left (Real.exp_pos _).le)
-      · have hb : Real.exp (L w)≤Real.exp b := by
-          apply Real.exp_le_exp.mpr
-          change L w ≤ β*a*m
-          exact (hLin w).trans (mul_le_mul_of_nonneg_left (le_of_lt (lt_of_not_ge hw)) (by positivity))
-        exact hb.trans (le_add_of_nonneg_right (sum_nonneg (fun k _=>
-          fieldShellMark_nonneg n j α ((1+ε)^k*m) (D k) L w)))
-    have hI (r : ℕ) : Integrable (F r) μ := fieldShellMark_integrable n j α ((1+ε)^r*m) μ (D r) L
     have hμ : IsProbabilityMeasure μ := productLaw_probability n j β α V ν
-    have hsum : Integrable (fun w=>∑r∈range (R+1),F r w) μ :=
-      integrable_finsetSum _ (fun r _=>hI r)
-    have hi := integral_mono (μ:=μ)
-      (ci μ L.continuous.rexp)
-      ((integrable_const (Real.exp b)).add hsum) cover
-    change (∫w,Real.exp (L w) ∂μ)≤
-      ∫w,Real.exp b+∑r∈range (R+1),F r w ∂μ at hi
-    rw [integral_add (integrable_const _) hsum,integral_finsetSum _ (fun r _=>hI r)] at hi
-    simp only [integral_const,probReal_univ,smul_eq_mul,one_mul] at hi
-    have hh:=shell_exp_sum_le hε.le (by linarith only [hv]) hvε (R+1)
-    have ht:=sum_le_sum (s:=range (R+1)) (fun r hr=>hF r hr)
-    have hd : 2*Real.exp (-v)≤1 := by
-      have h:=(Real.exp_le_exp.mpr (show -v≤-1 by linarith only [hv]))
-      rw [Real.exp_neg (1:ℝ)] at h
-      have h' : (Real.exp 1)⁻¹≤1/2 := by
-        have he : (2:ℝ)≤Real.exp 1 := by simpa only [one_add_one_eq_two] using Real.add_one_le_exp 1
-        simpa only [one_div] using one_div_le_one_div_of_le (by norm_num : (0:ℝ)<2) he
-      linarith only [h.trans h']
-    apply hi.trans ((add_le_add_right ((ht.trans hh).trans hd) _).trans _)
-    have hv0 : 1≤Real.exp b := Real.one_le_exp hb0
-    have hfin : Real.exp b+1≤Real.exp (b+1) := by
-      rw [Real.exp_add]
-      nlinarith only [hv0,mul_le_mul_of_nonneg_left (show (2:ℝ)≤Real.exp 1 by simpa only [one_add_one_eq_two] using Real.add_one_le_exp 1) (Real.exp_pos b).le]
-    apply hfin.trans
-    apply Real.exp_le_exp.mpr
-    dsimp only [b,m]
-    linarith only [hS']
+    have he := exponential_source_of_shells n j μ S L (mul_nonneg hβ'.le ha) hm0 hε hv hvε
+      hLin R hCover hF
+    apply he.trans (Real.exp_le_exp.mpr ?_)
+    dsimp only [m]
+    nlinarith only [hS']
   · have he : S=∅ := Finset.not_nonempty_iff_eq_empty.mp hS
     rw [he,card_empty,Nat.cast_zero,mul_zero,Real.exp_zero]
     have hμ := productLaw_probability n j β α V ν
@@ -918,26 +981,44 @@ def pinnedShellBudget (α : ℝ) (j : ℕ) (u : ℝ) : ℝ :=
 @[simp] lemma pinnedShellBudget_zero (α : ℝ) (j : ℕ) :
     pinnedShellBudget α j 0 = shellBudget α j := by simp [pinnedShellBudget,shellBudget]
 
+private lemma pinned_root_laplace_ratio {a C β u : ℝ} (ha : 0<a) (haC : a≤C)
+    (hβ : 0<β) (n j : ℕ) (P : Finset (NoiseIndex n j)) (b : NoiseConfig n j)
+    (hu : 0≤u) (i : NoiseIndex n j) (hpin : i∈P → β*potential (b i)≤u) :
+    (∫v,Real.exp (-(β*a)*potential v) ∂pinnedReference P b i) ≤
+      Real.exp (8*Real.log (C/a)+C*u)*
+        (∫v,Real.exp (-(β*C)*potential v) ∂pinnedReference P b i) := by
+  have hC := ha.trans_le haC
+  have hK : 0≤8*Real.log (C/a) :=
+    mul_nonneg (by norm_num) (Real.log_nonneg ((le_div_iff₀ ha).mpr (by simpa using haC)))
+  by_cases hi : i∈P
+  · simp only [pinnedReference,hi,ite_true,integral_dirac]
+    rw [←Real.exp_add]
+    apply Real.exp_le_exp.mpr
+    have hh := mul_le_mul_of_nonneg_left (hpin hi) hC.le
+    have hA := mul_nonneg (mul_nonneg hβ.le ha.le) (potential_bounds (b i)).1
+    nlinarith only [hh,hA,hK]
+  · simp only [pinnedReference,hi,ite_false]
+    refine (oneLink_laplace_ratio ha haC hβ).trans ?_
+    exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr (le_add_of_nonneg_right (mul_nonneg hC.le hu)))
+      (oneLinkPartition_pos _).le
+
 private lemma pinned_root_shell_ratio {α β u : ℝ} (hα : 0<α) (j : ℕ)
     (hβ : 0<β) (n : ℕ) (P : Finset (NoiseIndex n j)) (b : NoiseConfig n j)
     (hu : 0≤u) (i : NoiseIndex n j) (hpin : i∈P → β*potential (b i)≤u) :
     (∫v,Real.exp (-(β*fixedNoiseRate α j/4)*potential v) ∂pinnedReference P b i) ≤
       Real.exp (shellEntropy α j+upperCoefficient α*u)*
         (∫v,Real.exp (-(β*upperCoefficient α)*potential v) ∂pinnedReference P b i) := by
-  have hC := upperCoefficient_pos hα
-  by_cases hi : i∈P
-  · simp only [pinnedReference,hi,ite_true,integral_dirac]
-    rw [←Real.exp_add]
-    apply Real.exp_le_exp.mpr
-    have hh := mul_le_mul_of_nonneg_left (hpin hi) hC.le
-    have hA : 0≤β*fixedNoiseRate α j/4*potential (b i) :=
-      mul_nonneg (div_nonneg (mul_nonneg hβ.le (fixedNoiseRate_pos hα j).le) (by norm_num))
-        (potential_bounds (b i)).1
-    nlinarith only [hh,hA,shellEntropy_nonneg hα j]
-  · simp only [pinnedReference,hi,ite_false]
-    refine (oneLink_shell_ratio hα hβ j).trans ?_
-    exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr (le_add_of_nonneg_right (mul_nonneg hC.le hu)))
-      (oneLinkPartition_pos _).le
+  have ha : 0<fixedNoiseRate α j/4 := by positivity [fixedNoiseRate_pos hα j]
+  have hW : fixedNoiseRate α j/4≤upperCoefficient α := by
+    have hl := fixedNoiseRate_le_one hα j
+    unfold upperCoefficient vacuumCoefficient
+    linarith only [hα,hl]
+  have h := pinned_root_laplace_ratio ha hW hβ n j P b hu i hpin
+  rwa [show β*(fixedNoiseRate α j/4)=β*fixedNoiseRate α j/4 by ring,
+    show 8*Real.log (upperCoefficient α/(fixedNoiseRate α j/4))=shellEntropy α j by
+      unfold shellEntropy
+      congr 2
+      field_simp] at h
 
 /-- Holding any number of roots with `β * potential (b i) ≤ u` adds
 at most `upperCoefficient α * u` to the entropy per integrated coordinate.
@@ -1215,6 +1296,222 @@ theorem fixed_flat_local_exponential_moment {α β : ℝ} (hα : 0<α) (j : ℕ)
   simpa only [pinnedLaw_empty,pinnedShellBudget_zero,noiseSourceEntropy] using
     pinned_flat_local_exponential_moment hα j hβ n V hV ∅ 1 (le_refl (0:ℝ))
       (fun _ hi=>False.elim (notMem_empty _ hi)) S
+
+section CurvedRetention
+
+/-- The rooted potential tilt rate at fixed history depth. -/
+def curvedNoiseSourceRate (α : ℝ) (j : ℕ) : ℝ :=
+  (confinementFactor α j)⁻¹/4
+
+lemma curvedNoiseSourceRate_pos {α : ℝ} (hα : 0<α) (j : ℕ) :
+    0<curvedNoiseSourceRate α j :=
+  div_pos (inv_pos.mpr (confinementFactor_pos hα j)) (by norm_num)
+
+private lemma curvedNoiseSourceRate_le_upper {α : ℝ} (hα : 0<α) (j : ℕ) :
+    curvedNoiseSourceRate α j≤upperCostFactor α := by
+  have h : 1/confinementFactor α j≤1 :=
+    (div_le_iff₀ (confinementFactor_pos hα j)).mpr
+      (by simpa only [one_mul] using confinementFactor_one_le hα j)
+  unfold curvedNoiseSourceRate upperCostFactor
+  rw [←one_div]
+  linarith only [h,hα]
+
+def curvedShellFraction (α : ℝ) (j : ℕ) : ℝ :=
+  curvedNoiseSourceRate α j/upperCostFactor α
+
+private lemma curvedShellFraction_pos {α : ℝ} (hα : 0<α) (j : ℕ) :
+    0<curvedShellFraction α j :=
+  div_pos (curvedNoiseSourceRate_pos hα j) (upperCostFactor_pos hα.le)
+
+private def curvedShellVolume (α : ℝ) (j : ℕ) : ℝ :=
+  (noiseMultiplicity j:ℝ)*exponentialVolumeBound 4 (Real.log (1+curvedShellFraction α j)/4)
+
+private lemma curvedShellVolume_nonneg {α : ℝ} (hα : 0<α) (j : ℕ) :
+    0≤curvedShellVolume α j :=
+  mul_nonneg (Nat.cast_nonneg _) (volumeBound_pos
+    (div_pos (Real.log_pos (by linarith only [curvedShellFraction_pos hα j])) (by norm_num))).le
+
+private lemma shellSet_card_le_curved {α : ℝ} (hα : 0<α) (n j : ℕ)
+    (S : Finset (NoiseIndex n j)) (r : ℕ) :
+    ((shellSet n j S r).card : ℝ)≤curvedShellVolume α j*S.card*(1+curvedShellFraction α j)^r := by
+  let η := Real.log (1+curvedShellFraction α j)/4
+  have hη : 0<η := div_pos (Real.log_pos (by linarith only [curvedShellFraction_pos hα j])) (by norm_num)
+  have he : Real.exp (4*η*r)=(1+curvedShellFraction α j)^r := by
+    rw [show 4*η*(r:ℝ)=(r:ℝ)*Real.log (1+curvedShellFraction α j) by dsimp only [η];ring,
+      Real.exp_nat_mul, Real.exp_log (by positivity [curvedShellFraction_pos hα j])]
+  simpa only [curvedShellVolume,he,η] using shellSet_card_exp hη n j S r
+
+private def curvedShellEntropy (α : ℝ) (j : ℕ) (uV uP : ℝ) : ℝ :=
+  8*Real.log (upperCostFactor α/curvedNoiseSourceRate α j)+upperCostFactor α*uP+283136*uV
+
+private lemma curvedShellEntropy_nonneg {α uV uP : ℝ} (hα : 0<α) (j : ℕ)
+    (huV : 0≤uV) (huP : 0≤uP) : 0≤curvedShellEntropy α j uV uP := by
+  have h := Real.log_nonneg ((le_div_iff₀ (curvedNoiseSourceRate_pos hα j)).mpr
+    (by simpa only [one_mul] using curvedNoiseSourceRate_le_upper hα j))
+  unfold curvedShellEntropy
+  positivity [upperCostFactor_pos hα.le]
+
+/-- The entropy and geometric shell budget. Both thermal budgets are
+expressed in units of inverse temperature times Wilson potential. -/
+def curvedShellBudget (α : ℝ) (j : ℕ) (uV uP : ℝ) : ℝ :=
+  1+curvedShellEntropy α j uV uP*curvedShellVolume α j+(curvedShellFraction α j)⁻¹
+
+private lemma integrated_curved_quiet_shell_mark_le {α β uV uP : ℝ}
+    (hα : 0<α) (hβ : 0<β) (huV : 0≤uV) (huP : 0≤uP)
+    (n j : ℕ) (V : Field n) (hV : ∀p,β*plaquetteAction p V≤uV)
+    (P : Finset (NoiseIndex n j)) (b : NoiseConfig n j)
+    (hpin : ∀i∈P,β*potential (b i)≤uP)
+    (D : Finset (NoiseIndex n j)) (m : ℝ) (L : C(NoiseConfig n j,ℝ))
+    (hL : ∀w,L w≤β*curvedNoiseSourceRate α j*selectedPotential D w) :
+    (∫w,fieldShellMark n j (curvedShellFraction α j) m D L w ∂pinnedLaw n j β α V P b)≤
+      Real.exp (curvedShellEntropy α j uV uP*D.card-β*curvedNoiseSourceRate α j*m) := by
+  let c := β*(confinementFactor α j)⁻¹
+  let C := β*upperCostFactor α
+  let K := 8*Real.log (upperCostFactor α/curvedNoiseSourceRate α j)+upperCostFactor α*uP
+  let debit := 141568*uV*(D.card:ℝ)
+  let base := fixedCost n j β α V 1
+  have hc : 0<c := mul_pos hβ (inv_pos.mpr (confinementFactor_pos hα j))
+  have hC : 0<C := mul_pos hβ (upperCostFactor_pos hα.le)
+  have hc' : c/4=β*curvedNoiseSourceRate α j := by unfold c curvedNoiseSourceRate;ring
+  have hf : c/(4*C)=curvedShellFraction α j := by
+    unfold c C curvedShellFraction curvedNoiseSourceRate
+    field_simp [hβ.ne']
+  have hb : β*referenceDebit n j V (collar n j D)≤debit := by
+    have h := referenceDebit_le n j V (collar n j D) (show 0≤uV/β by positivity)
+      (fun p=>(le_div_iff₀ hβ).mpr (by simpa only [mul_comm] using hV p))
+    have h' : ((collar n j D).card:ℝ)≤2212*(D.card:ℝ) := by exact_mod_cast card_collar_le n j D
+    calc
+      _≤β*(64*(uV/β)*((collar n j D).card:ℝ)) := mul_le_mul_of_nonneg_left h hβ.le
+      _=64*uV*((collar n j D).card:ℝ) := by field_simp
+      _≤debit := by dsimp only [debit];nlinarith only [mul_le_mul_of_nonneg_left h' huV]
+  change (∫w,fieldShellMark n j (curvedShellFraction α j) m D L w
+    ∂productLaw n j β α V (pinnedReference P b))≤_
+  apply fieldShellMark_le_of_region
+  intro ξ
+  let ζ := collarExterior n j D ξ
+  have hsupport (u : D→SU2) : ∀i∉collar n j D, Function.updateFinset ζ D u i=1 := by
+    intro i hi
+    have hD : i∉D := fun h=>hi (subset_collar n j D h)
+    simp only [Function.updateFinset,hD,↓reduceDIte,ζ,collarExterior,hi,false_and,ite_false]
+  have hLower (u : D→SU2) : c*SU2HaarLaplace.coordinatePotential u+base-debit≤
+      fixedCost n j β α V (Function.updateFinset ζ D u) := by
+    have h := fixedCost_sub_reference_lower hα hβ.le n j V (collar n j D) _ (hsupport u)
+    have hm := mul_le_mul_of_nonneg_left (noisePotential_update_bounds n j D ζ u).1 hc.le
+    change c*noisePotential n j (Function.updateFinset ζ D u)-
+      β*referenceDebit n j V (collar n j D)≤_ - base at h
+    linarith only [h,hm,hb]
+  have hUpper (u : D→SU2) : fixedCost n j β α V (Function.updateFinset ζ D u)≤
+      base+debit+C*(exteriorPotential n j D ξ+SU2HaarLaplace.coordinatePotential u) := by
+    have h := fixedCost_sub_reference_upper hα.le hβ.le n j V (collar n j D) _ (hsupport u)
+    have hm := (noisePotential_update_bounds n j D ζ u).2
+    rw [show noisePotential n j ζ=exteriorPotential n j D ξ from noisePotential_collarExterior n j D ξ] at hm
+    change _ - base≤ C*noisePotential n j (Function.updateFinset ζ D u)+
+      β*referenceDebit n j V (collar n j D) at h
+    linarith only [h,hb,mul_le_mul_of_nonneg_left hm hC.le]
+  have hK (i : NoiseIndex n j) (_ : i∈D) :
+      (∫v,Real.exp (-(c/4)*potential v) ∂pinnedReference P b i) ≤
+      Real.exp K*(∫v,Real.exp (-C*potential v) ∂pinnedReference P b i) := by
+    rw [hc']
+    exact pinned_root_laplace_ratio (curvedNoiseSourceRate_pos hα j)
+      (curvedNoiseSourceRate_le_upper hα j) hβ n j P b huP i (hpin i)
+  rw [←hf, show curvedShellEntropy α j uV uP*D.card-β*curvedNoiseSourceRate α j*m =
+    K*D.card+2*debit-c*m/4 by rw [←hc'];unfold curvedShellEntropy K debit;ring]
+  apply quiet_shell_mark_le_of_cost_bounds n j β α V c C base debit hc.le hC
+    (pinnedReference P b) K D hK ξ m _ hLower hUpper
+  intro u
+  have h := hL (Function.updateFinset ξ D u)
+  rw [selectedPotential_update,←hc'] at h
+  change L (Function.updateFinset ξ D u)≤_
+  linarith only [h,hLower u]
+
+/-- Under the normalized full-Haar history with thermally bounded curvature
+and pins, the cost of a selected potential tilt grows only with the number
+of marked roots. The coefficient is chosen before volume and both fields;
+it retains the actual history depth. -/
+theorem pinned_curved_local_exponential_moment {α β uV uP : ℝ} (hα : 0<α) (j : ℕ)
+    (hβ : 0<β) (huV : 0≤uV) (huP : 0≤uP) (n : ℕ) (V : Field n)
+    (hV : ∀p,β*plaquetteAction p V≤uV)
+    (P : Finset (NoiseIndex n j)) (b : NoiseConfig n j) (hpin : ∀i∈P,β*potential (b i)≤uP)
+    (S : Finset (NoiseIndex n j)) :
+    (∫w,Real.exp (β*curvedNoiseSourceRate α j*selectedPotential S w) ∂pinnedLaw n j β α V P b)≤
+      Real.exp ((2*curvedShellBudget α j uV uP+1)*S.card) := by
+  by_cases hS : S.Nonempty
+  · let μ := pinnedLaw n j β α V P b
+    let a := β*curvedNoiseSourceRate α j
+    let ε := curvedShellFraction α j
+    let K := curvedShellEntropy α j uV uP
+    let v := curvedShellBudget α j uV uP*S.card
+    let m := 2*v/a
+    let L : C(NoiseConfig n j,ℝ) := ⟨fun w=>a*selectedPotential S w,by fun_prop⟩
+    have ha : 0<a := mul_pos hβ (curvedNoiseSourceRate_pos hα j)
+    have he : 0<ε := curvedShellFraction_pos hα j
+    have hK : 0≤K := curvedShellEntropy_nonneg hα j huV huP
+    have hb := mul_nonneg hK (curvedShellVolume_nonneg hα j)
+    have hCard : (1:ℝ)≤S.card := by exact_mod_cast hS.card_pos
+    have hv : 1≤v := by
+      change 1≤(1+K*curvedShellVolume α j+ε⁻¹)*S.card
+      exact hCard.trans (le_mul_of_one_le_left (by positivity)
+        (by linarith only [hb,inv_nonneg.mpr he.le]))
+    have hve : 1≤v*ε := by
+      have h : ε⁻¹≤v := by
+        change ε⁻¹≤(1+K*curvedShellVolume α j+ε⁻¹)*S.card
+        exact (show ε⁻¹≤1+K*curvedShellVolume α j+ε⁻¹ by linarith only [hb]).trans
+          (le_mul_of_one_le_right (by positivity) hCard)
+      simpa only [inv_mul_cancel₀ he.ne'] using mul_le_mul_of_nonneg_right h he.le
+    have hm : 0≤m := div_nonneg (by linarith only [hv]) ha.le
+    have ham : a*m=2*v := by dsimp only [m];field_simp
+    obtain ⟨R,hR⟩ := shellSet_exhausts n j S hS
+    have hcover := fun w => find_quiet_shell n j S hR he.le w (m:=m)
+    have hShell (r : ℕ) (_ : r∈range (R+1)) :
+        (∫w,fieldShellMark n j ε ((1+ε)^r*m) (shellSet n j S r) L w ∂μ)≤
+          Real.exp (-v*(1+ε)^r) := by
+      apply (integrated_curved_quiet_shell_mark_le hα hβ huV huP n j V hV P b hpin
+        (shellSet n j S r) ((1+ε)^r*m) L (fun w=>
+          mul_le_mul_of_nonneg_left (selectedPotential_le (subset_shellSet n j S r) w) ha.le)).trans
+      apply Real.exp_le_exp.mpr
+      have h := mul_le_mul_of_nonneg_left (shellSet_card_le_curved hα n j S r) hK
+      have h' : K*curvedShellVolume α j*S.card≤v := by
+        change _≤(1+K*curvedShellVolume α j+ε⁻¹)*S.card
+        exact mul_le_mul_of_nonneg_right (by linarith only [inv_nonneg.mpr he.le]) (by positivity)
+      have h'' := mul_le_mul_of_nonneg_right h' (show 0≤(1+ε)^r by positivity)
+      change K*((shellSet n j S r).card:ℝ)-a*((1+ε)^r*m)≤_
+      rw [show a*((1+ε)^r*m)=(1+ε)^r*(a*m) by ring,ham]
+      change K*((shellSet n j S r).card:ℝ)≤K*(curvedShellVolume α j*S.card*(1+ε)^r) at h
+      linarith only [h,h'']
+    change (∫w,Real.exp (L w) ∂μ)≤_
+    have h := exponential_source_of_shells n j μ S L ha.le hm he hv hve
+      (fun _=>le_rfl) R hcover hShell
+    apply h.trans (Real.exp_le_exp.mpr ?_)
+    rw [ham]
+    dsimp only [v]
+    nlinarith only [hCard]
+  · simp [Finset.not_nonempty_iff_eq_empty.mp hS,selectedPotential]
+
+/-- A specified large-potential pattern has a probability exponentially
+small in the number of prescribed roots once its potential threshold pays
+the local entropy and curvature debit. All unpinned variables use Haar. -/
+theorem pinned_curved_potential_per_root_tail {α β uV uP : ℝ} (hα : 0<α) (j : ℕ)
+    (hβ : 0<β) (huV : 0≤uV) (huP : 0≤uP) (n : ℕ) (V : Field n)
+    (hV : ∀p,β*plaquetteAction p V≤uV)
+    (P : Finset (NoiseIndex n j)) (b : NoiseConfig n j) (hpin : ∀i∈P,β*potential (b i)≤uP)
+    (S : Finset (NoiseIndex n j)) (θ : ℝ) :
+    (pinnedLaw n j β α V P b).real {w | θ*S.card≤selectedPotential S w}≤
+      Real.exp ((2*curvedShellBudget α j uV uP+1-β*curvedNoiseSourceRate α j*θ)*S.card) := by
+  let μ := pinnedLaw n j β α V P b
+  let a := β*curvedNoiseSourceRate α j
+  have ha : 0≤a := mul_nonneg hβ.le (curvedNoiseSourceRate_pos hα j).le
+  have hI : Integrable (fun w=>Real.exp (a*selectedPotential S w)) μ :=
+    ci μ (Real.continuous_exp.comp (continuous_const.mul (continuous_selectedPotential S)))
+  have h := _root_.ProbabilityTheory.measure_ge_le_exp_mul_mgf (θ*(S.card:ℝ)) ha hI
+  unfold _root_.ProbabilityTheory.mgf at h
+  have hm := pinned_curved_local_exponential_moment hα j hβ huV huP n V hV P b hpin S
+  refine h.trans ((mul_le_mul_of_nonneg_left hm (Real.exp_pos _).le).trans_eq ?_)
+  rw [←Real.exp_add]
+  congr 1
+  dsimp only [a]
+  ring
+
+end CurvedRetention
 
 open SU2WilsonCoordinates (Vector expChart expChart_zero measurePreserving_pi_expChart logHaar)
 open WilsonCurrentScoreNormalForm (Complement complementL complementL_apply fiberRawCost law_fiberRawCost)

@@ -262,6 +262,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonKernelPatchRotation
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelSourceComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelBadPatterns
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelSourcedCore
+import Mettapedia.QuantumTheory.YangMills.WilsonHistoryLocalConfinement
 import Mettapedia.QuantumTheory.YangMills.WilsonHistoryCollarConcentration
 import Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing
 import Mettapedia.QuantumTheory.YangMills.MaxwellCellBoundary
