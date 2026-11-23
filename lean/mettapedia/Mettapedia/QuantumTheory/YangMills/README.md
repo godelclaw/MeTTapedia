@@ -4498,13 +4498,24 @@ of the source support.
 coarsest eliminated field U after j+1 actual integrations.
 The rate `rho_alpha=min(1,localHistoryCoercivity(alpha))/(4*energyUpper)`
 precedes volume, history depth and source index. The entropy and coupling
-threshold depend on j. The unsourced and allowed tilted costs both attain zero at the
-aligned flat reference.
+threshold depend on j. The unsourced and allowed tilted costs attain zero
+at the aligned flat reference.
 `first_generated_flat_bad_source` retains the physical mask and full
 winding source at the frozen rate, with the literal first generated
-current partition as denominator. The reference/activity quotient,
-nonflat retained fields, pinned current roots and signed response
-remain open.
+current partition as denominator.
+
+`integral_pinnedLaw` identifies the mixed Haar/Dirac reference with the
+actual normalized integral over the complementary variables. For any
+pinned set P with `beta*potential(b_i)<=u`, the pinned source and
+bad-pattern theorems add at most `upperCoefficient(alpha)*u` to the
+shell entropy per coordinate. Aligned pins preserve the constants. The
+rate of `pinned_flat_winding_source` remains independent of depth.
+`integral_zero_fiber_group` identifies the exact complementary log law
+at identity and zero selected logs. Its root mass has source rate
+`logSourceRate(alpha,j)=fixedNoiseRate(alpha,j)/32`, so
+`mean_badProfile_zero_fiber_thermal` pays the bad input profile in that
+same law. The completed reference quotient, nonflat retained fields and
+score variance remain open.
 
 [WilsonGeneratedSourceEntry.lean](WilsonGeneratedSourceEntry.lean) pays
 source entry under the FULL first generated marginal of the actual Wilson
@@ -6959,11 +6970,18 @@ witness keeps lower jets, full mixed quadratic cancellation and Haar mean.
 `current_joint_thermal_output` instead retains the source-ratio hypothesis
 and the explicit term `3*beta^2*D*sum_c E badCorrectionMass_c`.
 
-These are volume- and depth-uniform global bounds with polynomial coupling
-cost. Their `beta^3` growth does not pay the required `beta`-sized reserve.
-Uniform current-law ratios and rare, spatially controlled correction
-outputs, curved/winding laws, actual kinetic-relative constants and
-normalized bad-region interfaces remain open.
+The global bounds precede volume and depth and have polynomial coupling
+cost. At identity and zero selected logs,
+`current_joint_thermal_output_zero_fiber` pays the input profile from
+the pinned source estimate and retains the bad output energy.
+`mean_hessianProbe_zero_fiber` bounds the mean Hessian contact for every
+fixed direction by its zero-noise value plus or minus
+`meanContactError(alpha,j,beta)*mass(Y)`. The error is uniformly bounded
+in coupling and volume at each fixed depth. The selected-coordinate
+lower bound includes the exact Haar contact and subtracts the full
+score variance. Controlling the matched score variance, rare correction
+outputs and the reference interfaces on the regular retained domain
+remains necessary for the signed reserve.
 
 [WilsonHaarTraceMoments.lean](WilsonHaarTraceMoments.lean) removes colour
 independence from the full-Haar correction-moment identity. With

@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/703e16ef1a89dea42628e7d7403e4c694a240086/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/703e16ef1a89dea42628e7d7403e4c694a240086/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/703e16ef1a89dea42628e7d7403e4c694a240086/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/af5d85f0f739781940d32b7398de81fbaddd183c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/af5d85f0f739781940d32b7398de81fbaddd183c/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/af5d85f0f739781940d32b7398de81fbaddd183c/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -78,9 +78,10 @@ Exact Haar responses retain contact terms and score variance. The first
 generated law has full-Haar source and bad-pattern entry. Minimum-adjusted
 regional and primitive estimates retain their normalizers. Under the full
 posterior at a flat retained field, summing over the collar bounds complete
-winding sources and marked bad patterns at a fixed source rate with
-depth-dependent entropy. The differentiated reference interface
-comparison remains open.
+winding sources and marked bad patterns with thermal-size root pins, a
+fixed source rate and depth-dependent entropy. At identity and aligned
+pins it bounds the mean Hessian contact. The score variance and
+reference interface comparison remain open.
 
 A compact curvature-direction variance theorem needs no counting-metric
 gap. An ordered-path reference matches the generated quadratic form at
@@ -15168,10 +15169,81 @@ mask with its source $t$ obeys
 \]
 For $j=1$, Lean identifies this expectation with the ratio using
 $W_1(U)K_{4\beta}(V\mid U)$ and its full unsourced current integral
-at $\alpha=4$. The signed reserve further needs estimates near
-nonflat retained fields and additionally pinned roots. The completed
-reference quotient and differentiated connected activities require their
-own interface comparison. See \mbox{\ymlean{WilsonHistoryCollarConcentration}}.
+at $\alpha=4$.
+
+\paragraph{Thermal pins and the mean signed-response contact.}
+The same shell proof allows any set $P$ of prescribed rooted values
+$b_i$ with $\beta\psi(b_i)\leq u$. The product reference has a Dirac
+factor at $b_i$ on $P$ and Haar elsewhere. Fubini identifies its normalized
+law with the integral over the exact complementary Haar variables. Both
+regional partition bounds use this reference. A free coordinate has
+thermal integral ratio at most $e^K$. A pinned coordinate has ratio
+$\exp[\beta(C_\alpha-c_j/4)\psi(b_i)]\leq e^{C_\alpha u}$. Thus the
+pinned analogues of the supported source, winding source and physical
+bad-pattern bounds hold with
+\[
+ B_{j,u}=1+(K+C_\alpha u)\Gamma_j+\varepsilon^{-1}
+\]
+in place of $B_j$. Aligned pins have $u=0$ and recover the same
+constants. The winding source rate still precedes depth. The cost of
+pins is charged only in the shells used by the source estimate.
+See \mbox{\ymlean{WilsonHistoryCollarConcentration}}.
+
+At $V=1$ and aligned selected roots $P$, the pinned group law is the
+pushforward of the exact complementary log law $\nu$ by coordinatewise
+exponentiation with zero logs in $P$. The equality retains the complete
+joint weight and the same partition function, including older histories.
+For the full log configuration $X$ let $M_D(X)=\sum_{i\in D}\|X_i\|^2$,
+$\sigma=c_j/32$ and $h=2B_j+1$. Principal logs satisfy
+$\|X_i\|^2\leq8\psi(\exp X_i)$, giving
+$\mathbb E_\nu e^{\sigma\beta M_D}\leq e^{h|D|}$ for every finite $D$.
+A factor is bad at radius $r$ only if its support $D$ has $M_D>r^2$.
+Its active masked square is bounded by $M_D$. With at most 33 roots per
+factor and the mask-square incidence bound 67, the actual input profile
+in the quadratic correction estimate satisfies
+\[
+ \beta\mathbb E_\nu\operatorname{badProfile}(P,A,r)
+ \leq \frac{134}{\sigma}e^{33h-\sigma\beta r^2/2}
+    \sum_{i\in P}\|A_i\|^2.
+\]
+At $r=p/\sqrt b$, $0<b\leq\beta$, the exponent uses at least
+$\sigma p^2/2$. This pays the input term in the thermal correction moment.
+The term with the actual bad correction output energy is retained.
+
+For $0<\alpha\leq8$ and $\beta\geq1$ above the same depth threshold,
+the contact estimate works for any fixed chart direction $Y$. For
+one factor, subtract the Hessian at zero and its term linear in $X$.
+Colour averaging over the identity and three half-turns gives the mean
+linear term exactly zero. On a factor with local log radius at most
+$1/66$, the fourth derivative bounds the remainder by
+$\beta F_4 M_D(X)\|M_fY\|^2$. Outside that radius the global principal
+log bound is $\beta^2D_{\rm bad}\|M_fY\|^2$, where $D_{\rm bad}$ is the
+budget in \eqref{eq:current-bad-output-envelope}. Applying the same
+local exponential sources gives
+\[
+ \left|\mathbb E_\nu\,G''(X)[Y,Y]-G''(0)[Y,Y]\right|
+ \leq C_{\rm ct}(\alpha,j,\beta)\sum_i\|Y_i\|^2,
+\]
+\[
+ C_{\rm ct}(\alpha,j,\beta)=67e^{33h}\left(
+ \frac{F_4}{\sigma}+\beta^2D_{\rm bad}e^{-\sigma\beta/66^2}\right).
+\]
+Since $x^2e^{-x}\leq4$ for $x\geq0$, this gives an explicit constant
+before $\beta$ and volume at each fixed depth. With $Y$ the extension
+of the selected direction $A$ by zero, the exact selected-coordinate
+Hessian therefore has the lower bound
+\[
+ \beta\|\operatorname{noiseRows}Y\|^2
+  +(2/3-C_{\rm ct})\sum_{i\in P}\|A_i\|^2
+  -\mathbb E_\nu[S_A^2].
+\]
+Here $2/3$ is the selected Haar contact and the zero-shift score $S_A$
+has mean zero. A positive signed reserve still requires control of the
+score variance with a matched complementary response. The estimate for
+nonflat retained fields, completed reference quotient and differentiated
+connected activities require their interface comparison. The constants
+for the principal-log estimates still depend on history depth.
+See \mbox{\ymlean{WilsonBadCorrectionEnvelope}}.
 
 \paragraph{Coupled Haar source flow and its remaining nonlinear cost.}
 An alternative source comparison changes the current and older fields
@@ -16435,8 +16507,12 @@ regular-domain bounds. \ymlean{WilsonBadCorrectionEnvelope} proves
 \path{exists_current_global_correction} for
 \eqref{eq:current-global-correction-moment}.
 \path{current_joint_thermal_output} retains the explicit current-law
-source hypothesis and bad output mass. These statements do not pay a
-positive signed reserve.
+source hypothesis and bad output mass. At identity and zero selected
+logs, \path{current_joint_thermal_output_zero_fiber} pays the input-profile
+term with the exact pinned sources and keeps the bad output energy.
+\path{mean_hessianProbe_zero_fiber} bounds the deterministic mean contact
+error. \path{selectedCoordinateCost_lower_of_pinned_sources} retains the
+exact score variance, which still needs to be paid for a positive reserve.
 
 \ymlean{WilsonHaarTraceMoments} proves
 \path{colour_second_moment_full} and \path{joint_second_moment_full}
@@ -18198,6 +18274,17 @@ envelope. Its configuration-dependent region selection is related to
 the shell comparison here. The Wilson proof uses finite-range rooted
 Haar factors and the ratio of thermal group integrals in place of
 particle counts and activities.
+Lebowitz and Presutti \cite{lebowitz-presutti-unbounded} give related
+lattice-spin estimates. Their Theorem~1.1 assumes a Borel one-spin measure
+with $\int e^{-a|s|^2}\,d\mu(s)<\infty$ for every $a>0$, translation-invariant
+Borel energies with a lower bound $A\sum_x|s_x|^2-C|\Lambda|$ for $A>0$,
+and a cross-region bound by
+$\sum_{x,y}\Psi(|x-y|)(|s_x|^2+|s_y|^2)$ with a decaying envelope
+$\Psi(r)\leq K r^{-\nu-\epsilon}$. Their fixed-exterior extension
+in Section~4 uses logarithmically bounded squared spins at the exterior
+and looks inside an enlarged region. Here arbitrary subsets of compact
+root variables are pinned on the thermal scale. The independent proof
+charges their exact Dirac factors in the same local partition ratios.
 Benzi,
 Boito and Razouk \cite{benzi} study spectral-projector decay for Hermitian
 families with bounded spectra, controlled sparsity and a stable gap; our
@@ -18443,6 +18530,11 @@ Physics \textbf{122} (1989), 175--202.
 \emph{Superstable Interactions in Classical Statistical Mechanics},
 Communications in Mathematical Physics \textbf{18} (1970), 127--159.
 \url{https://doi.org/10.1007/BF01646091}.
+\bibitem{lebowitz-presutti-unbounded} J.~L.~Lebowitz and E.~Presutti,
+\emph{Statistical mechanics of systems of unbounded spins},
+Communications in Mathematical Physics \textbf{50} (1976), 195--218.
+\url{https://doi.org/10.1007/BF01609401}. Erratum, \textbf{78} (1980), 151.
+\url{https://doi.org/10.1007/BF01941975}.
 \bibitem{ahlfors-mobius} L.~V.~Ahlfors,
 \emph{M\"obius Transformations in Several Dimensions},
 Ordway Professorship Lectures in Mathematics, University of Minnesota,
