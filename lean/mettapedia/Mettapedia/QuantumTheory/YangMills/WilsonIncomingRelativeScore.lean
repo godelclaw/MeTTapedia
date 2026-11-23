@@ -44,11 +44,11 @@ open SU2WilsonAveragedLinearization (quaternion_inv_star)
 
 variable {n : ℕ}
 
-private lemma star_card (x : Site 4 n) : ((cutLinks {x}).card:ℝ)=8 := by
+lemma star_card (x : Site 4 n) : ((cutLinks {x}).card:ℝ)=8 := by
   rw [←cutSize_singleton x]
   simp only [cutLinks,cutSize,Finset.card_filter,Nat.cast_sum,Nat.cast_ite,Nat.cast_one,Nat.cast_zero]
 
-private lemma center_eq_sum_rows (x : Site 4 n) (U : Field n) (X : Field (doubleIndex n)) :
+lemma center_eq_sum_rows (x : Site 4 n) (U : Field n) (X : Field (doubleIndex n)) :
     center x U X=∑l∈cutLinks {x},boundaryCenterRow {x} U (mean X) l := by
   unfold center cutLinks
   rw [sum_filter]

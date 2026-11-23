@@ -86,11 +86,12 @@ private lemma pairing_sum {ι : Type*} [Fintype ι] (g : SU2) (q : ι→ℍ) :
   unfold boundaryCenterRow
   split_ifs <;> fun_prop
 
-private def rotateOld {n : ℕ} (x : Site 4 n) (g : SU2) (X : Field (doubleIndex n)) :
+/-- Apply an older cell gauge with inverse parameter at one current vertex. -/
+def rotateOld {n : ℕ} (x : Site 4 n) (g : SU2) (X : Field (doubleIndex n)) :
     Field (doubleIndex n) :=
   gaugeAct (regionGauge (liftedRegion {x}) g⁻¹) X
 
-@[fun_prop] private lemma continuous_rotateOld {n : ℕ} (x : Site 4 n) :
+@[fun_prop] lemma continuous_rotateOld {n : ℕ} (x : Site 4 n) :
     Continuous (fun p : Field (doubleIndex n)×SU2=>rotateOld x p.2 p.1) := by
   apply continuous_pi
   intro l
@@ -146,16 +147,19 @@ def exteriorWeight {n : ℕ} (x : Site 4 n) (s : ℝ) (V : Field n)
   · intro p
     exact (weight_pos _ _ _).ne'
 
-/-- Exact disintegration on the older gauge orbit, at any output field. The
-remaining integration uses the actual prior and the same product Haar law. -/
-theorem coarseDensity_orbit {n : ℕ} (x : Site 4 n) (s : ℝ)
+/-- Insert a Haar integral over the older gauge at one vertex, with the
+observable rotated together with the older field. -/
+theorem integral_olderGauge {n : ℕ} (x : Site 4 n) (s : ℝ)
     (W : C(Field (doubleIndex n),ℝ))
-    (hW : ∀ g X, W (gaugeAct g X)=W X) (V : Field n) :
-    coarseDensity n s W V =
-      ∫X : Field (doubleIndex n), W X*exteriorWeight x s V X*Z s (center x V X) := by
-  let f (X : Field (doubleIndex n)) := W X*density n s (V,X)
+    (hW : ∀ g X, W (gaugeAct g X)=W X) (V : Field n)
+    (F : C(Field (doubleIndex n),ℝ)) :
+    (∫X, W X*density n s (V,X)*F X) =
+      ∫X, W X*exteriorWeight x s V X*
+        ∫g : SU2, weight s (center x V X) g*F (rotateOld x g X) := by
+  let f (X : Field (doubleIndex n)) := W X*density n s (V,X)*F X
   have hf : Continuous f := W.continuous.mul
     ((density n s).continuous.comp (continuous_const.prodMk continuous_id))
+    |>.mul F.continuous
   have hi : Integrable (fun p : Field (doubleIndex n)×SU2=>f (rotateOld x p.2 p.1))
       (volume.prod volume) :=
     CompactTransferGap.IntegralKernel.integrable_continuous_fun _
@@ -175,7 +179,8 @@ theorem coarseDensity_orbit {n : ℕ} (x : Site 4 n) (s : ℝ)
   rw [←hh]
   apply integral_congr_ae
   filter_upwards [] with X
-  have h (g : SU2) : f (rotateOld x g X)=W X*exteriorWeight x s V X*weight s (center x V X) g := by
+  have h (g : SU2) : f (rotateOld x g X)=W X*exteriorWeight x s V X*
+      (weight s (center x V X) g*F (rotateOld x g X)) := by
     simp only [f,rotateOld]
     rw [hW,show gaugeAct (regionGauge (liftedRegion {x}) g⁻¹) X=rotateOld x g X by rfl,
       kernel_rotateOld]
@@ -184,6 +189,16 @@ theorem coarseDensity_orbit {n : ℕ} (x : Site 4 n) (s : ℝ)
     ring
   simp_rw [h]
   exact integral_const_mul _ _
+
+/-- Exact disintegration on the older gauge orbit, at any output field. The
+remaining integration uses the actual prior and the same product Haar law. -/
+theorem coarseDensity_orbit {n : ℕ} (x : Site 4 n) (s : ℝ)
+    (W : C(Field (doubleIndex n),ℝ))
+    (hW : ∀ g X, W (gaugeAct g X)=W X) (V : Field n) :
+    coarseDensity n s W V =
+      ∫X : Field (doubleIndex n), W X*exteriorWeight x s V X*Z s (center x V X) := by
+  change (∫X, W X*density n s (V,X))=_
+  simpa only [ContinuousMap.one_apply,mul_one,Z] using integral_olderGauge x s W hW V 1
 
 def turn {n : ℕ} (x : Site 4 n) (μ : Fin 4) (a : Frame)
     (V : Field n) (t : ℝ) : Field n :=
