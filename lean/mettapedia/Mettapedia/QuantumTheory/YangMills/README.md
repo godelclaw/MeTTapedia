@@ -7113,6 +7113,23 @@ remaining length deficit and gives every local thermal moment. The
 fixed-retained moments and the leading directional variance remain
 obligations of the signed reserve.
 
+[WilsonIncomingGaugeMoments.lean](WilsonIncomingGaugeMoments.lean)
+integrates the eight older neighbor gauges while keeping the next retained
+field and selected roots fixed. For \(s\geq0\) and \(0\leq t\leq2\), the
+actual selected Laplace moment of the incoming star deficit is bounded
+by \(e^{32t}\) times the \(2ts\)-exponential moment of a continuous
+two-step alignment deficit. Both expectations use the exact selected
+partition, and the Wilson wrapper allows any older history depth at
+\(s=4\beta\). A pure gauge with unit path means gives zero excess at
+all eight neighboring optima and central deficit two. The comparison of
+the remaining two-step moment under the full posterior and the signed
+directional variance are still required for the nonlinear reserve.
+The paper proves analytically that a fixed nonzero cotree pin in the
+actual full posterior can force a positive limiting alignment deficit.
+The argument uses one pin at current side six with retained identity.
+A thermal estimate throughout the fixed chart must account for the
+pin-dependent minimum shift.
+
 [WilsonHaarTraceMoments.lean](WilsonHaarTraceMoments.lean) removes colour
 independence from the full-Haar correction-moment identity. With
 `c_i=(C_k B)_i` and `m_ij=partial_(j,k)c_i`, it retains both

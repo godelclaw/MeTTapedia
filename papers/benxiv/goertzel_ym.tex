@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1c6935e7dd12394fdb8f781864e091c5b53a5137/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1c6935e7dd12394fdb8f781864e091c5b53a5137/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1c6935e7dd12394fdb8f781864e091c5b53a5137/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/19eee26c8356c8e59457111ad9762176d38eea83/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/19eee26c8356c8e59457111ad9762176d38eea83/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/19eee26c8356c8e59457111ad9762176d38eea83/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -16281,6 +16281,175 @@ prior, its ratio under the fixed-retained posterior and the signed
 variance of $P+T$ remain open.
 
 
+
+\paragraph{Fixed-retained integration of older gauge angles.}
+Let $Q_y$ be the center at the current site $y$ and
+$B_y=|Q_y|-\langle1,Q_y\rangle$. Keep the entire current field $U$
+fixed and rotate the older field on the cell lifting $y$, with inverse
+gauge parameter $g^{-1}$. The exact kernel changes by the factor
+$\exp\{s(\langle g,Q_y\rangle-\langle1,Q_y\rangle)\}$. The older prior
+is invariant and the outgoing kernel is constant on this orbit.
+The Haar variable has normalized law $\rho_s(g\mid Q_y)$ in the
+inserted orbit integral. Its $us$-exponential moment for
+$|Q_y|-\langle g,Q_y\rangle$ is at most $e^{16u}$ for $s\geq0$
+and $0\leq u\leq1/2$. The eight neighbors of $x$ have disjoint link
+stars on every current even torus, so these bounds multiply for
+marks invariant under the eight rotations.
+
+For $l$ incident to $x$, let $y(l)$ denote its other endpoint.
+Define $T_l(q)=M_l q U_l^{-1}$ if $l$ leaves $x$ and
+$T_l(q)=M_l^*qU_l$ if it enters $x$. The actual row is $r_l=T_l(1)$.
+Put $b_l=T_l(Q_{y(l)}/8)$ and
+$\Delta_x=8-\lvert\sum_{l\ni x} b_l\rvert$. Each $b_l$ is invariant
+under the eight neighboring older gauges by the opposite rotations
+of $T_l$ and $Q_{y(l)}$. It is continuous, including when a center
+vanishes, and retains the ordered products along the two-step paths.
+For $f=|Q_{y(l)}|/8$ and $u=|M_l|$ in $[0,1]$ one has
+\[
+ |r_l-b_l|^2=u^2\big((1-f)^2+B_{y(l)}/4\big),\qquad
+ |r_l-b_l|^2+\tfrac12(1-|r_l|^2)\leq1-|b_l|^2+B_{y(l)}/4.
+\]
+Project onto a unit quaternion aligned with $\sum_l b_l$, or any unit
+quaternion when the sum is zero. The squared triangle inequality
+then gives $\delta_x\leq2\Delta_x+\tfrac14\sum_{y\sim x} B_y$.
+
+Write $\pi$ for the selected law of $(U,X)$ with both literal kernels,
+the older prior, and the supplied positive current mark. The next
+field $V$ and the selected roots are fixed and the current complement
+is integrated. Write $\nu$ for the law after the older gauge at $x$
+is integrated, as used in the signed Hessian. The $\delta_x$ mark
+is invariant under this last gauge. Hence
+\ymlean{WilsonIncomingGaugeMoments} proves the normalized comparison
+\[
+ \mathbb E_\nu e^{ts\delta_x}\leq e^{32t}\,\mathbb E_\pi e^{2ts\Delta_x},
+ \qquad s\geq0,\quad 0\leq t\leq2 .
+\]
+The rate and factor are independent of side, pins, retained field
+and history depth. For the actual Wilson prior $s=4\beta$ and the
+older history may have any finite depth. The two expectations
+have the same exact selected partition in their denominators.
+
+A pure-gauge example shows that freezing the exterior of these eight
+rotations can leave an order-one deficit. Take current side six,
+older side twelve and $U=V=1$. On the current even sublattice choose
+sign $-1$ at first coordinate $-1$ or $-2$, and use sign $+1$
+elsewhere. Lift the signs to older sites by their cell origins and
+gauge-transform the identity field. Every plaquette is flat and all
+ordered paths with a given pair of endpoints have the same unit
+value. At $x=0$, the real centers of its eight neighbors are
+$(8,6,6,6,-6,6,6,6)$ in the order of positive and then negative
+coordinate steps. The optimum flips only the gauge at $-e_0$.
+Lean checks the resulting field: the neighboring excesses are zero
+and $\delta_x=2$. The two-step deficit is $13/4$ by the stencil sum.
+
+The normalized frozen slice has independent tilted Haar variables
+with centers $m_y\geq6$ at this maximum. Its excess is
+$B_y=m_y|g_y-1|^2/2$. The moment at $u=1/2$ and a union bound give
+probability at least $1-8e^{8-3s/128}$ that all eight chords are at most
+$1/8$. On that event the central sum has norm at most seven, so the
+slice expectation of $e^{ts\delta_x}$ is at least $\tfrac12 e^{ts}$
+for $t\geq0$ and $s\geq (128/3)(8+\log16)$. This analytic consequence
+uses the exact nine-site geometry with the exterior held fixed.
+The full selected law integrates the exterior older field.
+
+For pins within a thermal-size chart, a sufficient remaining estimate
+for the signed-response moments is
+$\log\mathbb E_\pi e^{2t_*s\Delta_x}\leq 2t_*C p^2+H$ with $C,H$
+independent of depth, side and the permitted retained data. The
+comparison above gives a bound of $t_*(32+2Cp^2)+H$ on the log
+moment of $\delta_x$. The directional variance of $P+T$ in the
+same selected law still requires its comparison with the signed contacts.
+
+
+\paragraph{A fixed root value can force a nonthermal alignment deficit.}
+At sides $3,6,12$, take the next
+field $V=1$ and the original Wilson prior on the older side twelve.
+Pin the single current cotree link $(e_1,0)$ to $\exp(aA)$ for a unit
+imaginary quaternion $A$ and a small fixed $a>0$. The increasing
+coordinate tree fixes the other three links of the origin $01$
+plaquette to one. The pinned link is unused by the anchored
+products, since its transverse coordinate in direction one is odd.
+Its relative reference is one at $V=1$. Thus the current plaquette
+has holonomy $\exp(-aA)$ for every complementary root configuration.
+
+Write $\mathcal K(U,X)$ for the sum of the soft link gaps of the
+incoming kernel and the outgoing kernel, namely the two sums of
+$\lvert M_l\rvert-\langle U_l,M_l\rangle$ with their respective input
+and output fields. At $s=4\beta$ the negative log of the full pinned
+group density divided by $\beta$ converges uniformly, on this
+fixed finite product of compact groups, to
+\[
+ H(U,X)=S(X)+4\mathcal K(U,X).
+\]
+Indeed $\log Z(s,q)/s$ converges uniformly to $|q|$ for $|q|\leq1$.
+A cap of Haar mass independent of the center direction gives the
+lower bound in this limit, including at $q=0$. Both sets of literal
+radial normalizers enter the limiting action. The current rooted
+Haar reference is a product measure on all unpinned roots.
+
+The polynomial Wilson action $S$ on the older product of unit
+quaternion spheres has a smallest positive critical value $c_*$.
+For each constrained critical point, Lagrange multipliers for the
+unit-sphere equations give a critical point of a polynomial on the
+unconstrained coordinates and multipliers with the same value.
+The latter polynomial is smooth and semialgebraic. Its critical
+values are finite by the definable Morse--Sard theorem
+\cite[Corollary 9(ii)]{bolte-daniilidis-lewis-shiota}. The constrained
+action is nonconstant and attains a positive maximum.
+Set $X=1$ and all other current roots to one. In the incoming sum only
+the pinned link contributes, with gap $1-\cos a$. A direction-zero
+connector edge starts at an even anchor, so no connector uses the pin.
+Exactly two straight translated paths use it, once each. Their next
+link origins are $0$ and $-e_0$, with corners $e_1$ and $e_0+e_1$
+respectively. The two corresponding means are
+$(15+\exp(aA))/16$. Each outgoing gap is at most $(1-\cos a)/16$.
+Thus the trial value of $H$ is at most $9a^2/4$. Choose $a$ within
+the fixed chart with $9a^2/4<c_*$.
+
+Suppose that all current stars had $\delta_x=0$ at a minimizer of
+$H$ in the pinned fiber. The eight unit-length rows at each vertex
+then share a direction $h_x\in\mathrm{SU}(2)$. For a positive link
+$l:x\to y$ the relations are
+$M_l=h_xU_l$ and $h_y=U_l^{-1}h_x^{-1}U_l$, in quaternion notation.
+Apply an older lifted gauge with $h_x^{-1}$ on even sites and
+identity on odd sites. This sends every $M_l$ to $U_l$, preserves
+the older action, and leaves the outgoing term unchanged. At a
+minimum the incoming soft penalty must already vanish. It is
+smooth near this point, since the path means have unit length,
+and its derivative in $X$ is zero at its minimum. Therefore $X$
+is a critical point of the Wilson action with $S(X)<c_*$. It must
+have $S(X)=0$. The zero-action path-mean theorem identifies $M$
+with the ordered block field of $X$, and the block action bound
+makes that field flat. This contradicts the forced current
+plaquette holonomy. The two facts used here are
+\texttt{zero\_action\_mean} and
+\texttt{totalAction\_blockField\_le} in
+\ymlean{SU2WilsonAveragedEntropy} and \ymlean{SU2WilsonAssembly}.
+
+Thus $D=\sum_x\delta_x$ has some minimum $d_*>0$ on the compact
+set of minimizers of $H$. The full pinned posterior $\pi_\beta$
+concentrates in the open set $D>d_*/2$ as $\beta$ increases. This
+follows by bounding the complement with its positive energy gap
+above the minimum and lower bounding the denominator on an open
+neighborhood of a minimizer of positive Haar measure. Uniform
+convergence of the scaled negative log preserves that gap here.
+Consequently $\mathbb E_{\pi_\beta}D\geq d_*/4$ for all large
+$\beta$. In the orbit posterior $\nu_{\beta,x}$ the deficit at $x$
+has the same expectation and Laplace transform as under
+$\pi_\beta$. Jensen therefore gives
+\[
+ \max_x\log\mathbb E_{\nu_{\beta,x}}e^{ts\delta_x}
+    \ \geq\ \frac{ts\,d_*}{4\cdot6^4}\qquad(t\geq0)
+\]
+for all large $\beta$. This analytic obstruction uses the full
+complement at a fixed finite volume. Since $p^2=O((1+\log\beta)^4)$,
+an unshifted $O(p^2)$ log moment across the entire fixed chart
+fails even at one nonzero pin and the identity retained field.
+The corresponding minimum shift must be kept when using this
+comparison at nonthermal pins. The variance in the signed Hessian
+is invariant under deterministic score shifts. Its contact term
+still requires a bound at the pinned background.
+
 \paragraph{Coupled Haar source flow and its remaining nonlinear cost.}
 An alternative source comparison changes the current and older fields
 together. For the identity retained field, let $u$ be the current free link
@@ -19342,6 +19511,19 @@ the pure four-dimensional periodic SU($3$) Wilson plaquette law with
 fixed spatial boundary links. Their application is Monte Carlo error
 reduction. The older-site gauge average here uses invariance of the
 generated SU(2) prior and keeps the remaining physical score covariance.
+Creutz, Jacobs and Rebbi derive the exact conditional density of a single
+SU($2$) link in the four-dimensional Wilson action with all other links
+fixed. Its six staples combine into a quaternion and Haar invariance
+reduces the conditional to a scalar tilt on the unit sphere. The older
+variable here is a site gauge, with a center formed by eight oriented
+path means in an averaged kernel. The resulting two-kernel posterior still
+integrates its exterior \cite[Section 3.3, Eqs.~(3.18)--(3.27)]{creutz-jacobs-rebbi}.
+Bolte, Daniilidis, Lewis and Shiota prove finiteness of Clarke critical
+values for a lower semicontinuous definable function. The application
+here uses a smooth real polynomial on the group coordinates and
+unit-sphere multipliers at one fixed finite volume. Finiteness gives
+a positive critical-value threshold at that volume
+\cite[Corollary 9(ii)]{bolte-daniilidis-lewis-shiota}.
 Menz and Otto \cite[Lemma 2.4 and Theorem 2.6]{menz-otto-convexification}
 iterate the free energy of pairs of independent real spins conditioned
 on their mean. Their single-site potential is the sum of a uniformly
@@ -19679,6 +19861,18 @@ M.~L\"uscher and P.~Weisz, \emph{Locality and exponential error reduction
 in numerical lattice gauge theory}, Journal of High Energy Physics
 \textbf{09} (2001), 010.
 \url{https://arxiv.org/abs/hep-lat/0108014}.
+\bibitem{creutz-jacobs-rebbi}
+M.~Creutz, L.~Jacobs, and C.~Rebbi,
+\emph{Monte Carlo computations in lattice gauge theories},
+Physics Reports \textbf{95} (1983), 201--282.
+\href{https://doi.org/10.1016/0370-1573(83)90016-9}{doi:10.1016/0370-1573(83)90016-9}.
+
+\bibitem{bolte-daniilidis-lewis-shiota}
+J.~Bolte, A.~Daniilidis, A.~Lewis, and M.~Shiota,
+\emph{Clarke subgradients of stratifiable functions},
+SIAM Journal on Optimization \textbf{18} (2007), 556--572.
+\href{https://doi.org/10.1137/060670080}{doi:10.1137/060670080}.
+
 \bibitem{menz-otto-convexification}
 G.~Menz and F.~Otto, \emph{Uniform logarithmic Sobolev inequalities for
 conservative spin systems with super-quadratic single-site potential},
