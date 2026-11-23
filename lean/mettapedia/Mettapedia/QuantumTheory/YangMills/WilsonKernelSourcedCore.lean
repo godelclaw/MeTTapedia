@@ -16,10 +16,11 @@ quadratic estimate relative to this actual maximum on the full core
 product Haar domain.
 
 The annular comparison includes the normalizers of both adjacent kernels.
-It bounds the marked bad integral by a thermal exponential times the
-unmasked integral at twice the source strength, under the same Wilson
-prefix and exterior cutoff. The estimates involve only the selected
-incoming means and the outgoing means at an unsourced core maximizer.
+The marked integral is bounded by an unmasked source in the same
+Wilson prefix and exterior cutoff. An outgoing radius defect changes
+the Haar precision only on the roots that touch that row. At an explicit
+width threshold, a small curvature mark supported on the actual
+outgoing plaquette neighborhoods pays the resulting entropy cost.
 -/
 
 noncomputable section
@@ -686,6 +687,64 @@ private lemma update_eq_of_exterior (n : ℕ) (D : Finset (RootIndex n)) (ξ v :
   · simp only [Function.updateFinset,dite_eq_left hi]
   · simpa only [Function.updateFinset,dite_eq_right hi] using (h i hi).symm
 
+private lemma distanceCost_symm {ι : Type} [Fintype ι] (u w : ι→SU2) :
+    distanceCost u w=distanceCost w u := by
+  have h : (∑i,‖quaternion (u i)-quaternion (w i)‖^2)=
+      ∑i,‖quaternion (w i)-quaternion (u i)‖^2 :=
+    sum_congr rfl (fun i _=>congrArg (fun a : ℝ=>a^2) (norm_sub_rev _ _))
+  linarith only [h,chord_mass_eq_distance u w,chord_mass_eq_distance w u]
+
+private lemma core_maximum_update (n : ℕ) (D : Finset (RootIndex n))
+    (p : Exterior n) (F : C(Exterior n,ℝ)) (w : D→SU2)
+    (hw : ∀u,coreFiber n D F p u≤coreFiber n D F p w)
+    (U : RootConfig n) (hU : ∀i∉D,U i=p.2 i) :
+    F (p.1,U)≤coreFiber n D F p w := by
+  have h := hw (fun i : D=>U i)
+  change F (p.1,Function.updateFinset p.2 D (fun i : D=>U i))≤_ at h
+  rwa [update_eq_of_exterior n D p.2 U hU] at h
+
+private lemma core_update_outside (n : ℕ) (D : Finset (RootIndex n)) (ξ : RootConfig n)
+    (u w : D→SU2) (i : RootIndex n) (hi : i∉D) :
+    Function.updateFinset ξ D u i=Function.updateFinset ξ D w i := by
+  simp only [Function.updateFinset,dite_eq_right hi]
+
+private lemma core_peak_shift_at (n j : ℕ) {s β t : ℝ} (hs : 0<s)
+    (hβ : 0≤β) (hwidth : 4*β≤s) (ht : 0≤t) (htmax : t≤WilsonKineticResponse.sourceRate)
+    (V : Field n) (T : Finset (Plaquette 4 (doubleIndex n))) (D : Finset (RootIndex n))
+    (p : Exterior n) (hX : ∀i∈D,(3/4:ℝ)≤‖mean p.1 (rootLink n i)‖)
+    (u w z : D→SU2)
+    (hw : ∀v,coreFiber n D (jointKernel n s V) p v≤coreFiber n D (jointKernel n s V) p w)
+    (hz : ∀v,coreFiber n D (jointSource n j s β t V T) p v≤
+      coreFiber n D (jointSource n j s β t V T) p z) :
+    Real.log (coreFiber n D (jointSource n j s β t V T) p z)-
+      Real.log (coreFiber n D (jointKernel n s V) p w)≤
+      (2*t)*β*sourceValue n j V T (Function.updateFinset p.2 D u)+s*distanceCost u w := by
+  let W := Function.updateFinset p.2 D w
+  let Z := Function.updateFinset p.2 D z
+  let U := Function.updateFinset p.2 D u
+  have hExt (v : RootConfig n) (hv : ∀i∉D,v i=W i) : ∀i∉D,v i=p.2 i := by
+    intro i hi
+    simp only [hv i hi,W,Function.updateFinset,dite_eq_right hi]
+  have hW (v : RootConfig n) (hv : ∀i∉D,v i=W i) : twoKernel n s p.1 V v≤twoKernel n s p.1 V W :=
+    core_maximum_update n D p (jointKernel n s V) w hw v (hExt v hv)
+  have hZ (v : RootConfig n) (hv : ∀i∉D,v i=W i) :
+      sourcedKernel n j s β t p.1 V T v≤sourcedKernel n j s β t p.1 V T Z :=
+    core_maximum_update n D p (jointSource n j s β t V T) z hz v (hExt v hv)
+  have hshift := (source_peak_shift_le n j hs hβ hwidth ht htmax p.1 V T D W Z
+    (core_update_outside n D p.2 z w) hW hZ hX).2
+  have hv := sourceValue_supporting_upper n j V T U W
+  rw [distanceCost_symm W U,show distanceCost U W=distanceCost u w from distanceCost_update D p.2 u w] at hv
+  have hcoeff : 0≤(1+(4:ℝ)/1000000000)*(t*β) := by positivity
+  have hm := mul_le_mul_of_nonneg_left hv hcoeff
+  have hD := mul_le_mul_of_nonneg_right (source_debit hβ hwidth htmax) (distanceCost_nonneg u w)
+  have hF := mul_nonneg (mul_nonneg ht hβ) (integerEnergy_nonneg j T (rootedSection n V U))
+  change _≤(2*t)*β*sourceValue n j V T U+s*distanceCost u w
+  change Real.log (coreFiber n D (jointSource n j s β t V T) p z)-
+    Real.log (coreFiber n D (jointKernel n s V) p w)≤_ at hshift
+  change _≤(3/2:ℝ)*sourceValue n j V T U+_ at hv
+  change 0≤(t*β)*sourceValue n j V T U at hF
+  nlinarith only [hshift,hm,hD,hF,mul_nonneg hs.le (distanceCost_nonneg u w)]
+
 set_option maxHeartbeats 1600000 in
 /-- The exterior peak ratio can be integrated at a larger mark in the
 same core law. Both partitions retain the original kernel width. -/
@@ -704,7 +763,6 @@ theorem core_peak_le_double_source (n j : ℕ) {s β t : ℝ} (hs : 1≤s)
   let g := coreFiber n D G p
   let g₂ := coreFiber n D (jointSource n j s β (2*t) V T) p
   let R := coreRatio n D F G (jointKernel_pos n s V) p
-  let W := Function.updateFinset p.2 D w
   have hR : 0<R := div_pos (corePeak_pos n D G (jointSource_pos n j s β t V T) p.1 p.2)
     (corePeak_pos n D F (jointKernel_pos n s V) p.1 p.2)
   have hf (u : D→SU2) : 0<f u := twoKernel_pos n s p.1 V _
@@ -712,52 +770,17 @@ theorem core_peak_le_double_source (n j : ℕ) {s β t : ℝ} (hs : 1≤s)
   have ht₀ : 0≤WilsonKineticResponse.sourceRate := ht.trans htmax
   obtain ⟨z,_,hz₀⟩ := isCompact_univ.exists_isMaxOn Set.univ_nonempty g.continuous.continuousOn
   have hz (u : D→SU2) : g u≤g z := hz₀ (Set.mem_univ u)
-  let Z := Function.updateFinset p.2 D z
-  have hZW (i : RootIndex n) (hi : i∉D) : Z i=W i := by
-    simp only [Z,W,Function.updateFinset,dite_eq_right hi]
-  have hexterior (U : RootConfig n) (hU : ∀i∉D,U i=W i) (i : RootIndex n) (hi : i∉D) :
-      U i=p.2 i := by simpa only [W,Function.updateFinset,dite_eq_right hi] using hU i hi
-  have hU₀ (U : RootConfig n) (hU : ∀i∉D,U i=W i) :
-      twoKernel n s p.1 V U≤twoKernel n s p.1 V W := by
-    have h := hw (fun i : D=>U i)
-    change twoKernel n s p.1 V (Function.updateFinset p.2 D (fun i : D=>U i))≤_ at h
-    rwa [update_eq_of_exterior n D p.2 U (hexterior U hU)] at h
-  have hUₜ (U : RootConfig n) (hU : ∀i∉D,U i=W i) :
-      sourcedKernel n j s β t p.1 V T U≤sourcedKernel n j s β t p.1 V T Z := by
-    have h := hz (fun i : D=>U i)
-    change sourcedKernel n j s β t p.1 V T (Function.updateFinset p.2 D (fun i : D=>U i))≤_ at h
-    rwa [update_eq_of_exterior n D p.2 U (hexterior U hU)] at h
-  have hshift := (source_peak_shift_le n j hs₀ hβ hwidth ht htmax p.1 V T D W Z hZW hU₀ hUₜ hX).2
-  have hlog : Real.log R≤(1+(4:ℝ)/1000000000)*(t*β)*sourceValue n j V T W := by
-    change Real.log (corePeak n D G p/corePeak n D F p)≤_
+  have hRvalue : R=g z/f w := by
+    change corePeak n D G p/corePeak n D F p=_
     rw [coreFiber_maximum_eq n D F (jointKernel_pos n s V) p w hw,
       coreFiber_maximum_eq n D G (jointSource_pos n j s β t V T) p z hz]
-    have hgp : 0<g z := sourcedKernel_pos n j s β t p.1 V T Z
-    change Real.log (g z/f w)≤_
-    rw [Real.log_div hgp.ne' (hf w).ne']
-    exact hshift
   have hlow (u : D→SU2) : (f w*R)*Real.exp (-(jointPeakScale s+s)*distanceCost u w)≤g₂ u := by
     let U := Function.updateFinset p.2 D u
     let m := distanceCost u w
-    have hm : 0≤m := distanceCost_nonneg u w
-    have hsym : distanceCost W U=m := by
-      unfold m
-      have hnorm : (∑i,‖quaternion (W i)-quaternion (U i)‖^2)=
-          ∑i,‖quaternion (U i)-quaternion (W i)‖^2 :=
-        sum_congr rfl (fun i _=>congrArg (fun x : ℝ=>x^2) (norm_sub_rev _ _))
-      have he : distanceCost W U=distanceCost U W := by
-        linarith only [hnorm,chord_mass_eq_distance W U,chord_mass_eq_distance U W]
-      rw [he]
-      exact distanceCost_update D p.2 u w
-    have hv := sourceValue_supporting_upper n j V T U W
-    rw [hsym] at hv
-    have hcoeff : 0≤(1+(4:ℝ)/1000000000)*(t*β) := by positivity
-    have hcost := mul_le_mul_of_nonneg_left hv hcoeff
-    have hdebit := mul_le_mul_of_nonneg_right (source_debit hβ hwidth htmax) hm
     have htail : Real.log R≤(2*t)*β*sourceValue n j V T U+s*m := by
-      have hnon := mul_nonneg (mul_nonneg ht hβ)
-        (show 0≤sourceValue n j V T U from integerEnergy_nonneg j T _)
-      nlinarith only [hlog,hcost,hdebit,hnon,mul_nonneg hs₀.le hm]
+      have hp : 0<g z := jointSource_pos n j s β t V T (p.1,Function.updateFinset p.2 D z)
+      rw [hRvalue,Real.log_div hp.ne' (hf w).ne']
+      exact core_peak_shift_at n j hs₀ hβ hwidth ht htmax V T D p hX u w z hw hz
     have hlower := unsourced_core_envelope n hs₀.le V D p w hw hW u
     have hfLog := Real.log_le_log (mul_pos (hf w) (Real.exp_pos _)) hlower
     rw [Real.log_mul (hf w).ne' (Real.exp_pos _).ne',Real.log_exp] at hfLog
@@ -897,28 +920,18 @@ theorem conditional_source_entropy_le (n j : ℕ) {s β t : ℝ} (hs : 1≤s)
 open WilsonFieldPartition (badMask cellGood_bounds continuous_cellGood)
 open WilsonKernelBadPatterns (selectedAction badMask_relativeMass)
 
-/-- The same full-Haar comparison pays the actual physical mask above
-the sourced center, with its literal local center action kept explicit. -/
-theorem conditional_bad_partition_le (n j : ℕ) {s β t θ : ℝ} (hs : 1≤s)
+private lemma marked_core_cap_integral (n j : ℕ) {s β t θ : ℝ} (hs₀ : 0<s)
     (hβ : 0≤β) (hwidth : 4*β≤s) (ht : 0≤t) (htmax : t≤WilsonKineticResponse.sourceRate)
     (hθ : 0<θ) (V : Field n) (T : Finset (Plaquette 4 (doubleIndex n)))
     (D : Finset (RootIndex n)) (B : Finset (Site 4 (doubleIndex n)))
-    (p : Exterior n) (hgood : annularCore n s V D p)
-    (z : D→SU2)
+    (p : Exterior n) (hX : ∀i∈D,(3/4:ℝ)≤‖mean p.1 (rootLink n i)‖) (z : D→SU2)
     (hz : ∀u,coreFiber n D (jointSource n j s β t V T) p u≤coreFiber n D (jointSource n j s β t V T) p z) :
-    let F := jointKernel n s V
-    let G := jointSource n j s β t V T
-    let R := coreRatio n D F G (jointKernel_pos n s V)
-    let U := fun u : D→SU2=>rootedSection n V (Function.updateFinset p.2 D u)
+    let U (u : D→SU2) := rootedSection n V (Function.updateFinset p.2 D u)
+    let g := coreFiber n D (jointSource n j s β t V T) p
     let r := θ^2/384*(B.card:ℝ)-selectedAction B (U z)/24
-    (∫u : D→SU2,badMask θ B (U u)*coreFiber n D G p u)≤
-      (2:ℝ)^(808*D.card)*Real.exp (-(s/48)*r)*
-        ((∫u : D→SU2,coreFiber n D F p u)*R p) := by
-  obtain ⟨hX,w,hw,hW⟩ := hgood
-  let F := jointKernel n s V
+    (∫u : D→SU2,badMask θ B (U u)*g u)≤
+      Real.exp (-(s/48)*r)*g z*Thermal.laplace (s/48)^D.card := by
   let G := jointSource n j s β t V T
-  let R := coreRatio n D F G (jointKernel_pos n s V)
-  let f := coreFiber n D F p
   let g := coreFiber n D G p
   let U := fun u : D→SU2=>rootedSection n V (Function.updateFinset p.2 D u)
   let r := θ^2/384*(B.card:ℝ)-selectedAction B (U z)/24
@@ -928,7 +941,6 @@ theorem conditional_bad_partition_le (n j : ℕ) {s β t θ : ℝ} (hs : 1≤s)
     intro x _
     exact continuous_const.sub ((continuous_cellGood θ x).comp
       ((continuous_rootedSection n V).comp (WilsonPinnedIntegral.continuous_updateFinset p.2 D)))⟩
-  have hs₀ : 0<s := zero_lt_one.trans_le hs
   have hpos (u : D→SU2) : 0<g u := sourcedKernel_pos n j s β t p.1 V T _
   have hcap := sourced_core_cap n j hs₀ hβ hwidth ht htmax V T D p hX z hz
   let L := Real.exp (-(s/48)*r)
@@ -960,6 +972,39 @@ theorem conditional_bad_partition_le (n j : ℕ) {s β t θ : ℝ} (hs : 1≤s)
         _=_ := by ring
   have hg := WilsonGeneratedPeak.haar_cap_upper (M*g) (s/48) (L*g z) z hmarked
   rw [Fintype.card_coe] at hg
+  exact hg
+
+/-- The same full-Haar comparison pays the actual physical mask above
+the sourced center, with its literal local center action kept explicit. -/
+theorem conditional_bad_partition_le (n j : ℕ) {s β t θ : ℝ} (hs : 1≤s)
+    (hβ : 0≤β) (hwidth : 4*β≤s) (ht : 0≤t) (htmax : t≤WilsonKineticResponse.sourceRate)
+    (hθ : 0<θ) (V : Field n) (T : Finset (Plaquette 4 (doubleIndex n)))
+    (D : Finset (RootIndex n)) (B : Finset (Site 4 (doubleIndex n)))
+    (p : Exterior n) (hgood : annularCore n s V D p)
+    (z : D→SU2)
+    (hz : ∀u,coreFiber n D (jointSource n j s β t V T) p u≤coreFiber n D (jointSource n j s β t V T) p z) :
+    let F := jointKernel n s V
+    let G := jointSource n j s β t V T
+    let R := coreRatio n D F G (jointKernel_pos n s V)
+    let U := fun u : D→SU2=>rootedSection n V (Function.updateFinset p.2 D u)
+    let r := θ^2/384*(B.card:ℝ)-selectedAction B (U z)/24
+    (∫u : D→SU2,badMask θ B (U u)*coreFiber n D G p u)≤
+      (2:ℝ)^(808*D.card)*Real.exp (-(s/48)*r)*
+        ((∫u : D→SU2,coreFiber n D F p u)*R p) := by
+  obtain ⟨hX,w,hw,hW⟩ := hgood
+  let F := jointKernel n s V
+  let G := jointSource n j s β t V T
+  let R := coreRatio n D F G (jointKernel_pos n s V)
+  let f := coreFiber n D F p
+  let g := coreFiber n D G p
+  let U := fun u : D→SU2=>rootedSection n V (Function.updateFinset p.2 D u)
+  let r := θ^2/384*(B.card:ℝ)-selectedAction B (U z)/24
+  have hs₀ : 0<s := zero_lt_one.trans_le hs
+  let L := Real.exp (-(s/48)*r)
+  have hLm : 0<L := Real.exp_pos _
+  have hg := marked_core_cap_integral n j hs₀ hβ hwidth ht htmax hθ V T D B p hX z hz
+  have hpos (u : D→SU2) : 0<g u := jointSource_pos n j s β t V T _
+  change (∫u : D→SU2,badMask θ B (U u)*g u)≤(L*g z)*Thermal.laplace (s/48)^D.card at hg
   have hf : f w*Thermal.laplace (jointPeakScale s)^D.card≤∫u : D→SU2,f u :=
     unsourced_core_lower n hs₀.le V D p w hw hW
   have hb : s/48≤jointPeakScale s := by unfold jointPeakScale; nlinarith only [hs]
@@ -984,7 +1029,7 @@ theorem conditional_bad_partition_le (n j : ℕ) {s β t θ : ℝ} (hs : 1≤s)
   have hR : 0≤R p :=
     div_nonneg (corePeak_pos n D G (jointSource_pos n j s β t V T) p.1 p.2).le
       (corePeak_pos n D F (jointKernel_pos n s V) p.1 p.2).le
-  change (∫u : D→SU2,(M*g) u)≤(2:ℝ)^(808*D.card)*L*((∫u : D→SU2,f u)*R p)
+  change (∫u : D→SU2,badMask θ B (U u)*g u)≤(2:ℝ)^(808*D.card)*L*((∫u : D→SU2,f u)*R p)
   calc
     _≤(L*g z)*Thermal.laplace (s/48)^D.card := hg
     _≤(L*g z)*((2:ℝ)^(808*D.card)*Thermal.laplace (jointPeakScale s)^D.card) :=
@@ -1301,5 +1346,675 @@ theorem wilson_joint_bad_source_le_double_source (n h j : ℕ) {β₀ β t θ : 
         rw [←pow_add,show 808*D.card+808*D.card=1616*D.card by omega]
       rw [←hpow]
       ring
+
+
+/-! ## Local precision at an outgoing radius defect -/
+
+open WilsonKernelSourceComparison (twoKernel_modulus)
+open SU2WilsonAveragedRegional (meanSupport touching card_meanSupport_le)
+
+private lemma mixed_core_mass {ι : Type} [Fintype ι] [DecidableEq ι] (D R : Finset ι)
+    (u w : D→SU2) :
+    (∑i : D,if i.1∈R then 0 else potential (u i*(w i)⁻¹))=
+      distanceCost (fun i : {i // i∈D\R}=>u ⟨i.1,(mem_sdiff.mp i.2).1⟩)
+        (fun i : {i // i∈D\R}=>w ⟨i.1,(mem_sdiff.mp i.2).1⟩) := by
+  classical
+  have h : (∑i : D,if i.1∈R then 0 else potential (u i*(w i)⁻¹))=
+      ∑i ∈ (univ : Finset D).filter (fun i=>i.1∉R),potential (u i*(w i)⁻¹) := by
+    rw [sum_filter]
+    apply sum_congr rfl
+    intro i _
+    by_cases hi : i.1∈R <;> simp [hi]
+  rw [h]
+  unfold distanceCost
+  exact sum_bij (fun i hi=>⟨i.1,mem_sdiff.mpr ⟨i.2,(mem_filter.mp hi).2⟩⟩)
+    (fun _ _=>mem_univ _) (fun i j _ _ h=>Subtype.ext (congrArg (fun k : {k // k∈D\R}=>k.1) h))
+    (fun i _=>⟨⟨i.1,(mem_sdiff.mp i.2).1⟩,mem_filter.mpr ⟨mem_univ _,(mem_sdiff.mp i.2).2⟩,rfl⟩)
+    (fun _ _=>rfl)
+
+private lemma mixed_update_chords {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (D R : Finset ι) (ξ : ι→SU2) (u w : D→SU2) :
+    let W := Function.updateFinset ξ D w
+    let M := Function.updateFinset W (D\R) (fun i : {i // i∈D\R}=>u ⟨i.1,(mem_sdiff.mp i.2).1⟩)
+    (∑i,chordDistance (Function.updateFinset ξ D u i) (M i))=
+      ∑i : D,if i.1∈R then chordDistance (u i) (w i) else 0 := by
+  classical
+  intro W M
+  rw [←Finset.sum_subset (Finset.subset_univ D) (by
+    intro i _ hi
+    have hg : i∉D\R := fun h=>(hi (mem_sdiff.mp h).1)
+    simp only [M,W,Function.updateFinset,dite_eq_right hi,dite_eq_right hg,chordDistance,sub_self,norm_zero]),←sum_coe_sort]
+  apply sum_congr rfl
+  intro i _
+  by_cases hr : i.1∈R
+  · have hg : i.1∉D\R := fun h=>(mem_sdiff.mp h).2 hr
+    simp only [M,W,Function.updateFinset,dite_eq_right hg,dite_eq_left i.2,ite_eq_left hr]
+  · have hg : i.1∈D\R := mem_sdiff.mpr ⟨i.2,hr⟩
+    simp only [M,Function.updateFinset,dite_eq_left hg,dite_eq_left i.2,ite_eq_right hr,chordDistance,sub_self,norm_zero]
+
+private lemma core_mask_sum (n : ℕ) (D R : Finset (RootIndex n)) (hR : R⊆D) (a : ℝ) :
+    (∑i : D,if i.1∈R then a else 0)=a*(R.card:ℝ) := by
+  let f (i : RootIndex n) : ℝ := if i∈R then a else 0
+  change (∑i : D,f i.1)=_
+  rw [sum_coe_sort]
+  change (∑i∈D,if i∈R then a else 0)=_
+  have h : D.filter (fun i=>i∈R)=R := by
+    ext i
+    simp only [mem_filter]
+    exact ⟨And.right,fun hi=>⟨hR hi,hi⟩⟩
+  calc
+    _=(∑_i∈D.filter (fun i=>i∈R),a) := by
+      rw [Finset.sum_filter]
+      apply sum_congr rfl
+      intro i _
+      by_cases hi : i∈R <;> simp [hi]
+    _=_ := by rw [h]; simp only [sum_const,nsmul_eq_mul,mul_comm]
+
+private lemma mixed_core_lower_log (n : ℕ) {s : ℝ} (hs : 0≤s) (V : Field n)
+    (D R : Finset (RootIndex n)) (hR : R⊆D) (p : Exterior n) (u w : D→SU2)
+    (hw : ∀v,coreFiber n D (jointKernel n s V) p v≤coreFiber n D (jointKernel n s V) p w)
+    (hgood : ∀l,Sum.inr l∈touching n 0 (show Finset (RootIndex n) from D\R) →
+      (3/4:ℝ)≤‖mean (rootedSection n V (Function.updateFinset p.2 D w)) l‖) :
+    let F := coreFiber n D (jointKernel n s V) p
+    Real.log (F w)-(R.card:ℝ)-
+      (∑i : D,(if i.1∈R then 2*s^2 else jointPeakScale s)*potential (u i*(w i)⁻¹))≤Real.log (F u) := by
+  let W := Function.updateFinset p.2 D w
+  let U := Function.updateFinset p.2 D u
+  let G := D\R
+  let wG : G→SU2 := fun i=>W i
+  let uG : G→SU2 := fun i=>u ⟨i.1,(mem_sdiff.mp i.2).1⟩
+  let M := Function.updateFinset W G uG
+  let K := twoKernel n s p.1 V
+  have hWW : Function.updateFinset W G wG=W := update_eq_of_exterior n G W W (fun _ _=>rfl)
+  have hmaxG (v : G→SU2) :
+      coreFiber n G (jointKernel n s V) (p.1,W) v≤
+        coreFiber n G (jointKernel n s V) (p.1,W) wG := by
+    have h := core_maximum_update n D p (jointKernel n s V) w hw
+      (Function.updateFinset W G v) (by
+        intro i hi
+        have hg : i∉G := fun h=>(hi (mem_sdiff.mp h).1)
+        simp [W,Function.updateFinset,dite_eq_right hi,dite_eq_right hg])
+    change K (Function.updateFinset W G v)≤K (Function.updateFinset W G wG)
+    rw [hWW]
+    exact h
+  have hgoodG : outgoingAnnulus n V G W wG := by
+    intro l hl
+    rw [hWW]
+    exact hgood l (by simpa only [G] using hl)
+  have h := unsourced_core_envelope n hs V G (p.1,W) wG hmaxG hgoodG uG
+  change K (Function.updateFinset W G wG)*Real.exp (-jointPeakScale s*distanceCost uG wG)≤K M at h
+  rw [hWW] at h
+  have hK (v : RootConfig n) : 0<K v := twoKernel_pos n s p.1 V v
+  have hh := Real.log_le_log (mul_pos (hK W) (Real.exp_pos _)) h
+  rw [Real.log_mul (hK W).ne' (Real.exp_pos _).ne',Real.log_exp] at hh
+  have hwG : wG=(fun i : G=>w ⟨i.1,(mem_sdiff.mp i.2).1⟩) := by
+    funext i
+    simp [wG,W,Function.updateFinset,dite_eq_left (mem_sdiff.mp i.2).1]
+  rw [hwG,←mixed_core_mass D R u w] at hh
+  have hmod := (abs_le.mp (twoKernel_modulus n hs p.1 V U M)).1
+  rw [show (∑i,chordDistance (U i) (M i))=
+      ∑i : D,if i.1∈R then chordDistance (u i) (w i) else 0 from
+      mixed_update_chords D R p.2 u w] at hmod
+  have hp : 2*s*(∑i : D,if i.1∈R then chordDistance (u i) (w i) else 0)≤
+      (R.card:ℝ)+∑i : D,if i.1∈R then (2*s^2)*potential (u i*(w i)⁻¹) else 0 := by
+    rw [mul_sum]
+    have hr : (∑i : D,if i.1∈R then (1:ℝ) else 0)=(R.card:ℝ) := by
+      simpa only [one_mul] using core_mask_sum n D R hR 1
+    rw [←hr,←sum_add_distrib]
+    apply sum_le_sum
+    intro i _
+    split_ifs with hi
+    · have hy := sq_nonneg (s*chordDistance (u i) (w i)-1)
+      have hc := congrArg (fun a : ℝ=>s^2*a) (chordDistance_sq (u i) (w i))
+      nlinarith only [hy,hc]
+    · simp
+  have he : (∑i : D,(if i.1∈R then 2*s^2 else jointPeakScale s)*potential (u i*(w i)⁻¹))=
+      (∑i : D,if i.1∈R then (2*s^2)*potential (u i*(w i)⁻¹) else 0)+
+        jointPeakScale s*(∑i : D,if i.1∈R then 0 else potential (u i*(w i)⁻¹)) := by
+    rw [mul_sum,←sum_add_distrib]
+    apply sum_congr rfl
+    intro i _
+    split_ifs <;> simp
+  change Real.log (K W)-(R.card:ℝ)-_≤Real.log (K U)
+  rw [he]
+  linarith only [hh,hmod,hp]
+
+private lemma integral_weighted_core {ι : Type*} [Fintype ι] (a : ι→ℝ) (w : ι→SU2) :
+    (∫u : ι→SU2,Real.exp (-(∑i,a i*potential (u i*(w i)⁻¹))))=
+      ∏i,Thermal.laplace (a i) := by
+  have he := WilsonRegionalMinimum.integral_root_translate w
+    (fun u : ι→SU2=>Real.exp (-(∑i,a i*potential (u i*(w i)⁻¹))))
+  have hx : (fun u : ι→SU2=>Real.exp (-(∑i,a i*potential (u i*w i*(w i)⁻¹))))=
+      (fun u : ι→SU2=>∏i,Real.exp (-(a i*potential (u i)))) := by
+    funext u
+    simp only [mul_inv_cancel_right,←sum_neg_distrib,Real.exp_sum]
+  rw [hx,volume_pi,integral_fintype_prod_eq_prod
+    (fun i (u : SU2)=>Real.exp (-(a i*potential u))) (μ:=fun _ : ι=>(volume : Measure SU2))] at he
+  change (∏i,∫u : SU2,Real.exp (-(a i*potential u)))=_ at he
+  rw [volume_pi]
+  simpa only [Thermal.laplace,Thermal.potential_eq,neg_mul] using he.symm
+
+open SU2WilsonAveragedFiniteEnergy
+  (meanCurvatureNeighborhood card_meanCurvatureUnion_le meanDefect_set_curvature_le)
+open WilsonRegionalMinimum (mean_rooted_modulus)
+
+/-- The exact outgoing rows touched by the varied rooted coordinates. -/
+def outgoingRows (n : ℕ) (D : Finset (RootIndex n)) : Finset (Link 4 n) :=
+  univ.filter (fun l=>∃i∈D,i∈meanSupport n l)
+
+lemma mem_outgoingRows (n : ℕ) (D : Finset (RootIndex n)) (l : Link 4 n) :
+    l∈outgoingRows n D ↔ Sum.inr l∈touching n 0 D := by
+  rw [outgoingRows,mem_filter,touching,mem_filter]
+  constructor
+  · rintro ⟨_,i,hi,hd⟩
+    exact ⟨mem_univ _,⟨i,mem_inter.mpr ⟨hd,hi⟩⟩⟩
+  · rintro ⟨_,i,hi⟩
+    exact ⟨mem_univ _,i,(mem_inter.mp hi).2,(mem_inter.mp hi).1⟩
+
+lemma outgoingRows_card (n : ℕ) (D : Finset (RootIndex n)) :
+    (outgoingRows n D).card≤2*D.card := by
+  let F (i : RootIndex n) := (univ : Finset (Link 4 n)).filter (fun l=>i∈meanSupport n l)
+  have h : outgoingRows n D⊆D.biUnion F := by
+    intro l hl
+    obtain ⟨i,hi,hli⟩ := (mem_filter.mp hl).2
+    exact mem_biUnion.mpr ⟨i,hi,mem_filter.mpr ⟨mem_univ _,hli⟩⟩
+  exact (Finset.card_le_card h).trans (by
+    simpa only [Nat.mul_comm] using card_biUnion_le_card_mul D F 2
+      (fun i _=>SU2WilsonAveragedRegional.mean_incidence_le n i))
+
+/-- Only these fine plaquettes pay the entropy due to the outgoing rows. -/
+def outgoingPlaquettes (n : ℕ) (D : Finset (RootIndex n)) : Finset (Plaquette 4 (doubleIndex n)) :=
+  (outgoingRows n D).biUnion meanCurvatureNeighborhood
+
+lemma outgoingPlaquettes_card (n : ℕ) (D : Finset (RootIndex n)) :
+    (outgoingPlaquettes n D).card≤512*D.card := by
+  have h := card_meanCurvatureUnion_le (outgoingRows n D)
+  have hc := outgoingRows_card n D
+  unfold outgoingPlaquettes
+  omega
+
+/-- Gauge-invariant curvature on the exact touched outgoing neighborhoods. -/
+def outgoingCurvature (n : ℕ) (D : Finset (RootIndex n)) (U : Field (doubleIndex n)) : ℝ :=
+  ∑q∈outgoingPlaquettes n D, potential (holonomy (fun i=>U (linkAt q i)))
+
+lemma outgoingCurvature_nonneg (n : ℕ) (D : Finset (RootIndex n)) (U : Field (doubleIndex n)) :
+    0≤outgoingCurvature n D U := sum_nonneg (fun _ _=>(potential_bounds _).1)
+
+@[fun_prop] lemma continuous_outgoingCurvature (n : ℕ) (D : Finset (RootIndex n)) :
+    Continuous (outgoingCurvature n D) := by
+  unfold outgoingCurvature
+  apply continuous_finsetSum
+  intro q _
+  exact potential.continuous.comp (by unfold holonomy;fun_prop)
+
+/-- The roots that may see a degenerate outgoing mean at the given center. -/
+def outgoingDefectRoots (n : ℕ) (D : Finset (RootIndex n)) (W : Field (doubleIndex n)) :
+    Finset (RootIndex n) :=
+  D ∩ ((outgoingRows n D).filter (fun l=>‖mean W l‖<(3/4:ℝ))).biUnion (meanSupport n)
+
+lemma outgoingDefectRoots_subset (n : ℕ) (D : Finset (RootIndex n)) (W : Field (doubleIndex n)) :
+    outgoingDefectRoots n D W⊆D := inter_subset_left
+
+lemma outgoingDefectRoots_annular (n : ℕ) (D : Finset (RootIndex n)) (W : Field (doubleIndex n))
+    (l : Link 4 n) (hl : Sum.inr l∈touching n 0 (show Finset (RootIndex n) from D\outgoingDefectRoots n D W)) :
+    (3/4:ℝ)≤‖mean W l‖ := by
+  by_contra! hk
+  obtain ⟨i,hi,hiL⟩:= (mem_filter.mp ((mem_outgoingRows n _ l).mpr hl)).2
+  obtain ⟨hiD,hiR⟩ := mem_sdiff.mp hi
+  have hL : l∈outgoingRows n D := mem_filter.mpr ⟨mem_univ _,⟨i,hiD,hiL⟩⟩
+  exact hiR (mem_inter.mpr ⟨hiD,mem_biUnion.mpr ⟨l,mem_filter.mpr ⟨hL,hk⟩,hiL⟩⟩)
+
+private lemma rooted_mean_square_budget (n : ℕ) (V : Field n) (u w : RootConfig n) :
+    (∑l : Link 4 n,‖mean (rootedSection n V u) l-mean (rootedSection n V w) l‖^2)≤
+      distanceCost u w/2 := by
+  let C := MaxwellAveragedBlock.Cell 4
+  let U := rootedSection n V u
+  let W := rootedSection n V w
+  let c (e : Link 4 (doubleIndex n)) := chordDistance (U e) (W e)
+  let e (l : Link 4 n) (ε : C) : Link 4 (doubleIndex n) := (MaxwellAveragedBlock.cellPoint l.1 ε,l.2)
+  let f (l : Link 4 n) (ε : C) : Link 4 (doubleIndex n) := (MaxwellAveragedBlock.cellPoint l.1 ε+step l.2,l.2)
+  have h (l : Link 4 n) : ‖mean U l-mean W l‖^2≤
+      (1/8:ℝ)*(∑ε : C,(c (e l ε)^2+c (f l ε)^2)) := by
+    let a (ε : C) := c (e l ε)+c (f l ε)
+    have h₁ : ‖mean U l-mean W l‖≤(1/16:ℝ)*∑ε : C,a ε := mean_rooted_modulus n V u w l
+    have h₂ := pow_le_pow_left₀ (norm_nonneg _) h₁ 2
+    have h₃ := sum_mul_sq_le_sq_mul_sq (univ : Finset C) a (fun _=> (1:ℝ))
+    have hC : (Fintype.card C : ℝ)=16 := by norm_num [C,MaxwellAveragedBlock.Cell]
+    simp only [mul_one,one_pow,sum_const,nsmul_eq_mul,card_univ,hC, mul_one] at h₃
+    have h₄ : (∑ε : C,a ε^2)≤2*(∑ε : C,(c (e l ε)^2+c (f l ε)^2)) := by
+      rw [mul_sum]
+      apply sum_le_sum
+      intro ε _
+      dsimp only [a]
+      nlinarith only [sq_nonneg (c (e l ε)-c (f l ε))]
+    nlinarith only [h₂,h₃,h₄]
+  have ht := sum_le_sum (s:=univ) (fun l _=>h l)
+  change (∑l : Link 4 n,‖mean U l-mean W l‖^2)≤_ at ht
+  rw [←mul_sum] at ht
+  change _≤(1/8:ℝ)*(∑l : Link 4 n,∑ε : C,(c (e l ε)^2+c (f l ε)^2)) at ht
+  rw [show (∑l : Link 4 n,∑ε : C,(c (e l ε)^2+c (f l ε)^2))=
+      2*∑p,c p^2 from sum_cells_pair n (fun p=>c p^2)] at ht
+  have hh : (∑p : Link 4 (doubleIndex n),c p^2)=2*distanceCost u w := by
+    change (∑p,‖quaternion (U p)-quaternion (W p)‖^2)=_
+    rw [chord_mass_eq_distance,rooted_distanceCost]
+  rw [hh] at ht
+  linarith only [ht]
+
+/-- Count defects at the actual maximum using physical curvature at another
+point of the same fiber and the squared displacement to the maximum. -/
+theorem outgoingDefectRoots_card_le (n : ℕ) (D : Finset (RootIndex n)) (V : Field n)
+    (u w : RootConfig n) :
+    ((outgoingDefectRoots n D (rootedSection n V w)).card:ℝ)≤
+      2^26*outgoingCurvature n D (rootedSection n V u)+1024*distanceCost u w := by
+  let U := rootedSection n V u
+  let W := rootedSection n V w
+  let L := outgoingRows n D
+  let D₀ := L.filter (fun l=>‖mean W l‖<(3/4:ℝ))
+  let A (l : Link 4 n) := 1-‖mean U l‖
+  let Q (l : Link 4 n) := ‖mean U l-mean W l‖^2
+  have hA (l : Link 4 n) : 0≤A l := sub_nonneg.mpr (norm_mean_le U l)
+  have hl (l : Link 4 n) (h : l∈D₀) : (1:ℝ)≤8*A l+64*Q l := by
+    have hw := (mem_filter.mp h).2
+    by_cases hu : ‖mean U l‖<7/8
+    · dsimp only [A,Q]
+      nlinarith only [hu,sq_nonneg ‖mean U l-mean W l‖]
+    · have hΔ : (1/8:ℝ)≤‖mean U l-mean W l‖ := by
+        have htri := norm_sub_le (mean U l) (mean W l)
+        have hh := norm_add_le (mean U l-mean W l) (mean W l)
+        rw [sub_add_cancel] at hh
+        linarith only [le_of_not_gt hu,hw,hh]
+      have hsq := pow_le_pow_left₀ (by norm_num : (0:ℝ)≤1/8) hΔ 2
+      dsimp only [Q]
+      nlinarith only [hsq,hA l]
+  have hd := sum_le_sum (s:=D₀) hl
+  simp only [sum_const,nsmul_eq_mul,mul_one,sum_add_distrib,←mul_sum] at hd
+  have ha : (∑l∈D₀,A l)≤∑l∈L,A l := sum_le_sum_of_subset_of_nonneg (filter_subset _ _) (fun l _ _=>hA l)
+  have hqa : (∑l∈D₀,Q l)≤∑l,Q l :=
+    sum_le_sum_of_subset_of_nonneg (subset_univ D₀) (fun l _ _=>sq_nonneg _)
+  have hQ : (∑l,Q l)≤distanceCost u w/2 := rooted_mean_square_budget n V u w
+  have hCurv : (∑l∈L,A l)≤262144*outgoingCurvature n D U :=
+    (sum_le_sum (fun l _=>SU2WilsonAveragedNormalizer.norm_defect_le_meanDefect U l)).trans
+      (meanDefect_set_curvature_le U L)
+  have hc : ((outgoingDefectRoots n D W).card:ℝ)≤32*(D₀.card:ℝ) := by
+    have hs : outgoingDefectRoots n D W⊆D₀.biUnion (meanSupport n) := inter_subset_right
+    have hb := card_biUnion_le_card_mul D₀ (meanSupport n) 32 (fun l _=>card_meanSupport_le n l)
+    have h : (outgoingDefectRoots n D W).card≤32*D₀.card :=
+      (Finset.card_le_card hs).trans (by simpa only [Nat.mul_comm] using hb)
+    exact_mod_cast h
+  change ((outgoingDefectRoots n D W).card:ℝ)≤_
+  linarith only [hc,hd,ha,hqa,hQ,hCurv]
+
+private lemma log_one_add_le_two_sqrt {s : ℝ} (hs : 0≤s) :
+    Real.log (s+1)≤2*Real.sqrt s := by
+  have hsq := Real.sq_sqrt hs
+  have h : s+1≤(1+Real.sqrt s)^2 := by nlinarith only [hsq,Real.sqrt_nonneg s]
+  have hlog := Real.log_le_log (by positivity : 0<s+1) h
+  rw [Real.log_pow] at hlog
+  norm_num at hlog
+  have hh := Real.log_le_sub_one_of_pos (show 0<1+Real.sqrt s by positivity)
+  linarith only [hh,hlog]
+
+/-- Exact width threshold for turning the polynomial defect cost into an
+arbitrarily small physical curvature source plus a chord debit. -/
+theorem outgoingDefectRoots_thermal_charge (n : ℕ) (D : Finset (RootIndex n)) (V : Field n)
+    (u w : RootConfig n) {s ε : ℝ} (hs : 1≤s) (hε : 0<ε) (hε₁ : ε≤1)
+    (hwidth : ((2:ℝ)^30/ε)^2≤s) :
+    8*Real.log (s+1)*((outgoingDefectRoots n D (rootedSection n V w)).card:ℝ)≤
+      ε*s*outgoingCurvature n D (rootedSection n V u)+s*distanceCost u w := by
+  have hc := outgoingDefectRoots_card_le n D V u w
+  have hs₀ : 0≤s := by linarith only [hs]
+  have hg : 0≤2^26*outgoingCurvature n D (rootedSection n V u)+1024*distanceCost u w :=
+    (Nat.cast_nonneg _).trans hc
+  have hlog := log_one_add_le_two_sqrt hs₀
+  have hlog₀ : 0≤Real.log (s+1) := Real.log_nonneg (by linarith only [hs])
+  have hsmall : (2:ℝ)^30≤ε*Real.sqrt s := by
+    have hr := Real.sqrt_le_sqrt hwidth
+    rw [Real.sqrt_sq (by positivity : 0≤(2:ℝ)^30/ε)] at hr
+    exact (div_le_iff₀ hε).mp hr |>.trans_eq (mul_comm _ _)
+  have hsq := Real.sq_sqrt hs₀
+  have hC : 16*Real.sqrt s*2^26≤ε*s := by
+    have h := mul_le_mul_of_nonneg_right hsmall (Real.sqrt_nonneg s)
+    nlinarith only [h,hsq,mul_le_mul_of_nonneg_left hsq.le hε.le,mul_le_mul_of_nonneg_left hsq.ge hε.le]
+  have hD : 16*Real.sqrt s*1024≤s := by
+    have hh : (2:ℝ)^14≤Real.sqrt s := by nlinarith only [hsmall,mul_le_mul_of_nonneg_right hε₁ (Real.sqrt_nonneg s)]
+    nlinarith only [mul_le_mul_of_nonneg_right hh (Real.sqrt_nonneg s),hsq]
+  calc
+    _≤(8*Real.log (s+1))*(2^26*outgoingCurvature n D (rootedSection n V u)+1024*distanceCost u w) :=
+      mul_le_mul_of_nonneg_left hc (by positivity)
+    _≤(16*Real.sqrt s)*(2^26*outgoingCurvature n D (rootedSection n V u)+1024*distanceCost u w) :=
+      mul_le_mul_of_nonneg_right (by linarith only [hlog]) hg
+    _≤_ := by
+      have h₁ := mul_le_mul_of_nonneg_right hC (outgoingCurvature_nonneg n D (rootedSection n V u))
+      have h₂ := mul_le_mul_of_nonneg_right hD (distanceCost_nonneg u w)
+      nlinarith only [h₁,h₂]
+
+private def outgoingPrecision (s : ℝ) {n : ℕ} (R : Finset (RootIndex n)) (i : RootIndex n) : ℝ :=
+  (if i∈R then 2*s^2 else jointPeakScale s)+2*s
+
+private lemma weighted_laplace_comparison {s : ℝ} (hs : 1≤s) (n : ℕ)
+    (D R : Finset (RootIndex n)) (hR : R⊆D) :
+    Thermal.laplace (s/48)^D.card≤(2:ℝ)^(808*D.card)*
+      Real.exp (8*Real.log (s+1)*(R.card:ℝ))*∏i : D,Thermal.laplace (outgoingPrecision s R i.1) := by
+  let a := s/48
+  let L (i : D) := if i.1∈R then (2:ℝ)^101*(s+1) else (2:ℝ)^101
+  let P (i : D) := if i.1∈R then 8*Real.log (s+1) else 0
+  have hp : 0<a := by dsimp only [a]; positivity
+  have ha (i : D) : a≤outgoingPrecision s R i.1 := by
+    unfold a outgoingPrecision jointPeakScale
+    split_ifs <;> nlinarith only [hs,sq_nonneg s]
+  have hL (i : D) : outgoingPrecision s R i.1/a≤L i := by
+    apply (div_le_iff₀ hp).mpr
+    unfold L a outgoingPrecision jointPeakScale
+    split_ifs <;> nlinarith only [hs,sq_nonneg s]
+  have hpow (i : D) : (L i)^8=(2:ℝ)^808*Real.exp (P i) := by
+    unfold L P
+    split_ifs
+    · rw [mul_pow,←pow_mul,show 101*8=808 by decide]
+      have he := Real.exp_nat_mul (Real.log (s+1)) 8
+      rw [Real.exp_log (by positivity : 0<s+1)] at he
+      norm_num at he
+      rw [he]
+    · rw [←pow_mul,show 101*8=808 by decide,Real.exp_zero,mul_one]
+  have h (i : D) : Thermal.laplace a≤(2:ℝ)^808*Real.exp (P i)*
+      Thermal.laplace (outgoingPrecision s R i.1) := by
+    have hh := Thermal.laplace_le_ratio_pow_mul hp (ha i)
+    have hx := pow_le_pow_left₀ (div_nonneg (hp.le.trans (ha i)) hp.le) (hL i) 8
+    rw [←hpow]
+    exact hh.trans (mul_le_mul_of_nonneg_right hx (Thermal.laplace_pos _).le)
+  have hprod := prod_le_prod (s:=(univ : Finset D))
+    (fun _ _=>(Thermal.laplace_pos a).le) (fun i _=>h i)
+  have hP : (∑i : D,P i)=8*Real.log (s+1)*(R.card:ℝ) :=
+    core_mask_sum n D R hR (8*Real.log (s+1))
+  simp only [prod_mul_distrib,prod_const,card_univ,Fintype.card_coe,←pow_mul,←Real.exp_sum,hP] at hprod
+  exact hprod
+
+set_option maxHeartbeats 1900000 in
+private theorem core_laplace_charge (n : ℕ) {s ε : ℝ} (hs : 1≤s)
+    (hε : 0<ε) (hε₁ : ε≤1) (hlarge : ((2:ℝ)^30/ε)^2≤s)
+    (V : Field n) (D : Finset (RootIndex n)) (p : Exterior n) (w : D→SU2)
+    (hw : ∀u,coreFiber n D (jointKernel n s V) p u≤coreFiber n D (jointKernel n s V) p w)
+    (P₀ : ℝ) (hP₀ : 0<P₀) (F : C(D→SU2,ℝ)) (hF : ∀u,0<F u)
+    (hshift : ∀u,Real.log P₀-Real.log (coreFiber n D (jointKernel n s V) p w)≤
+      Real.log (F u)+s*distanceCost u w) :
+    let U (u : D→SU2) := rootedSection n V (Function.updateFinset p.2 D u)
+    P₀*Thermal.laplace (s/48)^D.card≤(2:ℝ)^(808*D.card)*Real.exp (D.card:ℝ)*
+      ∫u : D→SU2,coreFiber n D (jointKernel n s V) p u*F u*
+        Real.exp (ε*s*outgoingCurvature n D (U u)) := by
+  let f := coreFiber n D (jointKernel n s V) p
+  let Q (u : D→SU2) := Function.updateFinset p.2 D u
+  let A (u : D→SU2) := outgoingCurvature n D (rootedSection n V (Q u))
+  let R := outgoingDefectRoots n D (rootedSection n V (Q w))
+  have hR : R⊆D := outgoingDefectRoots_subset n D _
+  let P := 8*Real.log (s+1)*(R.card:ℝ)
+  let J (i : D) := outgoingPrecision s R i.1
+  let a (u : D→SU2) := ∑i : D,J i*potential (u i*(w i)⁻¹)
+  let Y : C(D→SU2,ℝ) := ⟨fun u=>f u*F u*Real.exp (ε*s*A u),by
+    have hA : Continuous A := (continuous_outgoingCurvature n D).comp
+      ((continuous_rootedSection n V).comp (WilsonPinnedIntegral.continuous_updateFinset p.2 D))
+    fun_prop⟩
+  have hs₀ : 0<s := zero_lt_one.trans_le hs
+  have hY (u : D→SU2) : P₀*Real.exp (P-(R.card:ℝ))*Real.exp (-a u)≤Y u := by
+    have hL := mixed_core_lower_log n hs₀.le V D R hR p u w hw
+      (outgoingDefectRoots_annular n D (rootedSection n V (Q w)))
+    have hPeak := hshift u
+    have hCharge := outgoingDefectRoots_thermal_charge n D V (Q u) (Q w) hs hε hε₁ hlarge
+    rw [show distanceCost (Q u) (Q w)=distanceCost u w from distanceCost_update D p.2 u w] at hCharge
+    have hJ : a u=(∑i : D,(if i.1∈R then 2*s^2 else jointPeakScale s)*potential (u i*(w i)⁻¹))+
+        2*s*distanceCost u w := by
+      simp only [a,J,outgoingPrecision,add_mul,sum_add_distrib,distanceCost,mul_sum]
+    have hf : 0<f u := jointKernel_pos n s V _
+    change Real.log (f w)-(R.card:ℝ)-_≤Real.log (f u) at hL
+    change Real.log P₀-Real.log (f w)≤_ at hPeak
+    change P≤ε*s*A u+s*distanceCost u w at hCharge
+    have h := Real.exp_le_exp.mpr (show Real.log P₀+(P-(R.card:ℝ))+(-a u)≤
+        Real.log (f u)+Real.log (F u)+ε*s*A u from by linarith only [hL,hPeak,hCharge,hJ])
+    simpa only [Real.exp_add,Real.exp_log hP₀,Real.exp_log hf,Real.exp_log (hF u),Y,ContinuousMap.coe_mk] using h
+  have hi := integral_mono (μ:=(volume : Measure (D→SU2)))
+    (CompactTransferGap.IntegralKernel.integrable_continuous_fun volume (show Continuous
+      (fun u : D→SU2=>P₀*Real.exp (P-(R.card:ℝ))*Real.exp (-a u)) by
+        unfold a
+        apply continuous_const.mul
+        apply Real.continuous_exp.comp
+        apply Continuous.neg
+        apply continuous_finsetSum
+        intro i _
+        exact continuous_const.mul (potential.continuous.comp ((continuous_apply i).mul continuous_const))))
+    (CompactTransferGap.IntegralKernel.integrable_continuous_fun volume Y.continuous) hY
+  rw [integral_const_mul,show (∫u : D→SU2,Real.exp (-a u))=∏i : D,Thermal.laplace (J i) from
+    integral_weighted_core J w] at hi
+  have hcomp := weighted_laplace_comparison hs n D R hR
+  change _≤(2:ℝ)^(808*D.card)*Real.exp P*∏i : D,Thermal.laplace (J i) at hcomp
+  have hcount : (R.card:ℝ)≤D.card := by exact_mod_cast Finset.card_le_card hR
+  have hY₀ : 0≤∫u : D→SU2,Y u := integral_nonneg (fun u=>mul_nonneg
+    (mul_nonneg (jointKernel_pos n s V (p.1,Q u)).le (hF u).le) (Real.exp_pos _).le)
+  let C := (2:ℝ)^(808*D.card)
+  change P₀*Thermal.laplace (s/48)^D.card≤C*Real.exp (D.card:ℝ)*(∫u : D→SU2,Y u)
+  calc
+    _≤P₀*(C*Real.exp P*∏i : D,Thermal.laplace (J i)) := mul_le_mul_of_nonneg_left hcomp hP₀.le
+    _=C*Real.exp (R.card:ℝ)*((P₀*Real.exp (P-(R.card:ℝ)))*∏i : D,Thermal.laplace (J i)) := by
+      have he : Real.exp (R.card:ℝ)*Real.exp (P-(R.card:ℝ))=Real.exp P := by
+        rw [←Real.exp_add]
+        congr 1
+        ring
+      rw [←he]
+      ring
+    _≤C*Real.exp (R.card:ℝ)*(∫u : D→SU2,Y u) := mul_le_mul_of_nonneg_left hi (by positivity)
+    _≤_ := mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hcount) (by positivity)) hY₀
+
+/-- The curvature tilt pays every outgoing radius defect. The core
+integration uses the same rooted Haar coordinates and normalized kernels. -/
+theorem source_peak_le_curvature_marked_partition (n j : ℕ) {s β t ε : ℝ} (hs : 1≤s)
+    (hε : 0<ε) (hε₁ : ε≤1) (hlarge : ((2:ℝ)^30/ε)^2≤s)
+    (hβ : 0≤β) (hwidth : 4*β≤s) (ht : 0≤t) (htmax : t≤WilsonKineticResponse.sourceRate)
+    (V : Field n) (T : Finset (Plaquette 4 (doubleIndex n))) (D : Finset (RootIndex n))
+    (p : Exterior n) (hX : ∀i∈D,(3/4:ℝ)≤‖mean p.1 (rootLink n i)‖) (z : D→SU2)
+    (hz : ∀u,coreFiber n D (jointSource n j s β t V T) p u≤
+      coreFiber n D (jointSource n j s β t V T) p z) :
+    let U (u : D→SU2) := rootedSection n V (Function.updateFinset p.2 D u)
+    coreFiber n D (jointSource n j s β t V T) p z*Thermal.laplace (s/48)^D.card≤
+      (2:ℝ)^(808*D.card)*Real.exp (D.card:ℝ)*
+        ∫u : D→SU2,coreFiber n D (jointSource n j s β (2*t) V T) p u*
+          Real.exp (ε*s*outgoingCurvature n D (U u)) := by
+  let f := coreFiber n D (jointKernel n s V) p
+  let g := coreFiber n D (jointSource n j s β t V T) p
+  let Q (u : D→SU2) := Function.updateFinset p.2 D u
+  let F : C(D→SU2,ℝ) := ⟨fun u=>Real.exp ((2*t)*β*sourceValue n j V T (Q u)),by
+    have h : Continuous (fun u=>sourceValue n j V T (Q u)) :=
+      (continuous_integerEnergy j T).comp ((continuous_rootedSection n V).comp
+        (WilsonPinnedIntegral.continuous_updateFinset p.2 D))
+    fun_prop⟩
+  obtain ⟨w,_,hw₀⟩ := isCompact_univ.exists_isMaxOn Set.univ_nonempty f.continuous.continuousOn
+  have hw (u : D→SU2) : f u≤f w := hw₀ (Set.mem_univ u)
+  have hshift (u : D→SU2) : Real.log (g z)-Real.log (f w)≤Real.log (F u)+s*distanceCost u w := by
+    have h := core_peak_shift_at n j (zero_lt_one.trans_le hs) hβ hwidth ht htmax V T D p hX u w z hw hz
+    change _≤Real.log (Real.exp ((2*t)*β*sourceValue n j V T (Q u)))+_
+    rwa [Real.log_exp]
+  exact core_laplace_charge n hs hε hε₁ hlarge V D p w hw (g z)
+    (jointSource_pos n j s β t V T _) F (fun _=>Real.exp_pos _) hshift
+
+set_option maxHeartbeats 1600000 in
+/-- Minimum-adjusted source entropy with the exact residual curvature
+moment under the unsourced core law. Outgoing zeros are allowed. -/
+theorem conditional_source_entropy_with_outgoing_curvature (n j : ℕ) {s β t ε : ℝ} (hs : 1≤s)
+    (hε : 0<ε) (hε₁ : ε≤1) (hlarge : ((2:ℝ)^30/ε)^2≤s)
+    (hβ : 0≤β) (hwidth : 4*β≤s) (ht : 0≤t) (htmax : t≤WilsonKineticResponse.sourceRate)
+    (V : Field n) (T : Finset (Plaquette 4 (doubleIndex n))) (D : Finset (RootIndex n))
+    (p : Exterior n) (hX : ∀i∈D,(3/4:ℝ)≤‖mean p.1 (rootLink n i)‖) :
+    let F := jointKernel n s V
+    let G := jointSource n j s β t V T
+    let Z₀ := ∫u : D→SU2,coreFiber n D F p u
+    let A (u : D→SU2) := outgoingCurvature n D (rootedSection n V (Function.updateFinset p.2 D u))
+    Real.log (∫u : D→SU2,coreFiber n D G p u)-Real.log Z₀-
+      (Real.log (corePeak n D G p)-Real.log (corePeak n D F p))≤
+      (808*Real.log 2+1)*(D.card:ℝ)+
+        (Real.log (∫u : D→SU2,coreFiber n D F p u*Real.exp (ε*s*A u))-Real.log Z₀) := by
+  let F := jointKernel n s V
+  let G := jointSource n j s β t V T
+  let f := coreFiber n D F p
+  let g := coreFiber n D G p
+  let A (u : D→SU2) := outgoingCurvature n D (rootedSection n V (Function.updateFinset p.2 D u))
+  let M : C(D→SU2,ℝ) := ⟨fun u=>f u*Real.exp (ε*s*A u),by
+    have hA : Continuous A := (continuous_outgoingCurvature n D).comp
+      ((continuous_rootedSection n V).comp (WilsonPinnedIntegral.continuous_updateFinset p.2 D))
+    fun_prop⟩
+  have hs₀ : 0<s := zero_lt_one.trans_le hs
+  have hf (u : D→SU2) : 0<f u := jointKernel_pos n s V _
+  have hg (u : D→SU2) : 0<g u := jointSource_pos n j s β t V T _
+  obtain ⟨w,_,hw₀⟩ := isCompact_univ.exists_isMaxOn Set.univ_nonempty f.continuous.continuousOn
+  obtain ⟨z,_,hz₀⟩ := isCompact_univ.exists_isMaxOn Set.univ_nonempty g.continuous.continuousOn
+  have hw (u : D→SU2) : f u≤f w := hw₀ (Set.mem_univ u)
+  have hz (u : D→SU2) : g u≤g z := hz₀ (Set.mem_univ u)
+  have hlo := core_laplace_charge n hs hε hε₁ hlarge V D p w hw (f w) (hf w) 1
+    (fun _=>by simp) (fun u=>by
+      change Real.log (f w)-Real.log (f w)≤Real.log (1:ℝ)+s*distanceCost u w
+      simpa only [Real.log_one,sub_self,zero_add] using
+        mul_nonneg hs₀.le (distanceCost_nonneg u w))
+  simp only [ContinuousMap.one_apply,mul_one] at hlo
+  change f w*Thermal.laplace (s/48)^D.card≤(2:ℝ)^(808*D.card)*Real.exp (D.card:ℝ)*(∫u,M u) at hlo
+  have hcap := sourced_core_cap n j hs₀ hβ hwidth ht htmax V T D p hX z hz
+  have hhi := WilsonGeneratedPeak.haar_cap_upper g (s/48) (g z) z (fun u=>
+    (hcap u).trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by
+      nlinarith only [mul_nonneg hs₀.le (distanceCost_nonneg u z)])) (hg z).le))
+  rw [Fintype.card_coe] at hhi
+  have hZt := WilsonBlockElimination.partition_pos volume g hg
+  have hZM := WilsonBlockElimination.partition_pos volume M (fun u=>mul_pos (hf u) (Real.exp_pos _))
+  have hc : 0<(2:ℝ)^(808*D.card) := by positivity
+  have hl : 0<Thermal.laplace (s/48)^D.card := pow_pos (Thermal.laplace_pos _) _
+  have hh := Real.log_le_log hZt hhi
+  rw [Real.log_mul (hg z).ne' hl.ne'] at hh
+  have hlower := Real.log_le_log (mul_pos (hf w) hl) hlo
+  rw [Real.log_mul (hf w).ne' hl.ne',Real.log_mul (mul_pos hc (Real.exp_pos _)).ne' hZM.ne',
+    Real.log_mul hc.ne' (Real.exp_pos _).ne',Real.log_exp,Real.log_pow] at hlower
+  simp only [Real.log_pow,Nat.cast_mul,Nat.cast_ofNat] at hh hlower
+  dsimp only
+  rw [coreFiber_maximum_eq n D F (jointKernel_pos n s V) p w hw,
+    coreFiber_maximum_eq n D G (jointSource_pos n j s β t V T) p z hz]
+  change Real.log (∫u,g u)-_-(Real.log (g z)-Real.log (f w))≤_+
+    (Real.log (∫u,M u)-_)
+  linarith only [hh,hlower]
+
+/-- On the fixed retained field, the exact physical bad mask pays its
+center-action debit. All outgoing means, including zero, are covered. -/
+theorem conditional_bad_partition_le_with_outgoing_curvature (n j : ℕ) {s β t θ ε : ℝ} (hs : 1≤s)
+    (hε : 0<ε) (hε₁ : ε≤1) (hlarge : ((2:ℝ)^30/ε)^2≤s)
+    (hβ : 0≤β) (hwidth : 4*β≤s) (ht : 0≤t) (htmax : t≤WilsonKineticResponse.sourceRate)
+    (hθ : 0<θ) (V : Field n) (T : Finset (Plaquette 4 (doubleIndex n)))
+    (D : Finset (RootIndex n)) (B : Finset (Site 4 (doubleIndex n)))
+    (p : Exterior n) (hX : ∀i∈D,(3/4:ℝ)≤‖mean p.1 (rootLink n i)‖) (z : D→SU2)
+    (hz : ∀u,coreFiber n D (jointSource n j s β t V T) p u≤coreFiber n D (jointSource n j s β t V T) p z) :
+    let U (u : D→SU2) := rootedSection n V (Function.updateFinset p.2 D u)
+    let g := coreFiber n D (jointSource n j s β t V T) p
+    let r := θ^2/384*(B.card:ℝ)-selectedAction B (U z)/24
+    (∫u : D→SU2,badMask θ B (U u)*g u)≤
+      (2:ℝ)^(808*D.card)*Real.exp (D.card:ℝ)*Real.exp (-(s/48)*r)*
+        ∫u : D→SU2,coreFiber n D (jointSource n j s β (2*t) V T) p u*
+          Real.exp (ε*s*outgoingCurvature n D (U u)) := by
+  have h := marked_core_cap_integral n j (zero_lt_one.trans_le hs) hβ hwidth ht htmax hθ V T D B p hX z hz
+  have h₂ := source_peak_le_curvature_marked_partition n j hs hε hε₁ hlarge hβ hwidth ht htmax V T D p hX z hz
+  dsimp only at h h₂ ⊢
+  let L := Real.exp (-(s/48)*(θ^2/384*(B.card:ℝ)-
+    selectedAction B (rootedSection n V (Function.updateFinset p.2 D z))/24))
+  have h₂' := mul_le_mul_of_nonneg_left h₂ (show 0≤L from (Real.exp_pos _).le)
+  change _≤L*_*_ at h
+  calc
+    _≤_ := h
+    _≤_ := by
+      rw [mul_assoc]
+      exact h₂'.trans_eq (by ring)
+
+/-- The outgoing-curvature comparison after integrating an arbitrary
+actual Wilson prefix at fixed retained field. The exterior factor is
+shared by the two integrals. -/
+theorem wilson_joint_bad_source_le_with_outgoing_curvature (n h j : ℕ) {β₀ β t θ ε : ℝ}
+    (hβ₀ : 1≤4*β₀) (hε : 0<ε) (hε₁ : ε≤1) (hlarge : ((2:ℝ)^30/ε)^2≤4*β₀)
+    (hβ : 0≤β) (hβmax : β≤β₀) (ht : 0≤t) (htmax : t≤WilsonKineticResponse.sourceRate) (hθ : 0<θ)
+    (V : Field n) (T : Finset (Plaquette 4 (doubleIndex n))) (D : Finset (RootIndex n))
+    (B : Finset (Site 4 (doubleIndex n)))
+    (cutoff : C(Exterior n,ℝ)) (hcutoff : ∀p,0≤cutoff p)
+    (hlocal : ∀X,WilsonLocalResponse.DependsOn Dᶜ (cutoff.curry X))
+    (hincoming : ∀p,0<cutoff p→∀i∈D,(3/4:ℝ)≤‖mean p.1 (rootLink n i)‖)
+    (hcenter : ∀p,0<cutoff p→
+      ∃z : D→SU2,
+        (∀u,coreFiber n D (jointSource n j (4*β₀) β t V T) p u≤
+          coreFiber n D (jointSource n j (4*β₀) β t V T) p z) ∧
+        selectedAction B (rootedSection n V (Function.updateFinset p.2 D z))≤θ^2/32*(B.card:ℝ)) :
+    let s := 4*β₀
+    let A := wilsonPrefix n h β₀
+    let G := jointSource n j s β t V T
+    let G₂ := jointSource n j s β (2*t) V T
+    (∫X,A X*(∫u,cutoff (X,u)*(badMask θ B (rootedSection n V u)*G (X,u))))≤
+      (2:ℝ)^(808*D.card)*Real.exp (D.card:ℝ)*Real.exp (-(s*θ^2/36864)*(B.card:ℝ))*
+        (∫X,A X*(∫u,cutoff (X,u)*(G₂ (X,u)*
+          Real.exp (ε*s*outgoingCurvature n D (rootedSection n V u))))) := by
+  let s := 4*β₀
+  let A := wilsonPrefix n h β₀
+  let G := jointSource n j s β t V T
+  let G₂ := jointSource n j s β (2*t) V T
+  let c := (2:ℝ)^(808*D.card)*Real.exp (D.card:ℝ)*Real.exp (-(s*θ^2/36864)*(B.card:ℝ))
+  let M : C(Exterior n,ℝ) := ⟨fun p=>badMask θ B (rootedSection n V p.2),by
+    unfold badMask
+    exact continuous_finsetProd _ (fun x _=>continuous_const.sub ((continuous_cellGood θ x).comp
+      ((continuous_rootedSection n V).comp continuous_snd)))⟩
+  let Q : C(Exterior n,ℝ) := ⟨fun p=>Real.exp (ε*s*outgoingCurvature n D (rootedSection n V p.2)),by
+    have hc : Continuous (fun p : Exterior n=>outgoingCurvature n D (rootedSection n V p.2)) :=
+      (continuous_outgoingCurvature n D).comp ((continuous_rootedSection n V).comp continuous_snd)
+    fun_prop⟩
+  have h₀ : ∀X,WilsonLocalResponse.DependsOn Dᶜ ((1 : C(Exterior n,ℝ)).curry X) := fun _ _ _ _=>rfl
+  have hh := joint_source_le_of_core_bound n D (G₂*Q) (M*G) 1 c A
+    (fun X=>(wilsonPrefix_pos n h β₀ X).le) cutoff hcutoff hlocal h₀
+    (fun p hp=>by
+      obtain ⟨z,hz,hreg⟩ := hcenter p hp
+      have hwidth : 4*β≤s := by dsimp only [s]; linarith only [hβmax]
+      have hi := conditional_bad_partition_le_with_outgoing_curvature n j hβ₀ hε hε₁ hlarge hβ hwidth
+        ht htmax hθ V T D B p (hincoming p hp) z hz
+      dsimp only at hi
+      let r := θ^2/384*(B.card:ℝ)-selectedAction B (rootedSection n V (Function.updateFinset p.2 D z))/24
+      have hr : θ^2*(B.card:ℝ)/768≤r := by dsimp only [r]; linarith only [hreg]
+      have hL : Real.exp (-(s/48)*r)≤Real.exp (-(s*θ^2/36864)*(B.card:ℝ)) := by
+        apply Real.exp_le_exp.mpr
+        have h := mul_le_mul_of_nonneg_left hr (by linarith only [hβ₀] : 0≤s)
+        nlinarith only [h]
+      have hI : 0≤∫u : D→SU2,coreFiber n D (G₂*Q) p u := integral_nonneg (fun u=>mul_nonneg
+        (jointSource_pos n j s β (2*t) V T (p.1,Function.updateFinset p.2 D u)).le (Real.exp_pos _).le)
+      simp only [ContinuousMap.one_apply,mul_one]
+      change (∫u : D→SU2,coreFiber n D (M*G) p u)≤_ at hi
+      exact hi.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hL (by positivity)) hI))
+  simpa only [M,Q,ContinuousMap.coe_mk,ContinuousMap.mul_apply,ContinuousMap.one_apply,mul_one] using hh
+
+open WilsonKineticReference (wilsonReserve wilsonReserve_pos)
+open WilsonKineticResponse (sourceRate sourceRate_pos)
+
+lemma outgoingCurvature_le_integerEnergy (n j : ℕ) (D : Finset (RootIndex n))
+    (U : Field (doubleIndex n)) :
+    wilsonReserve*outgoingCurvature n D U ≤ integerEnergy j (outgoingPlaquettes n D) U := by
+  rw [outgoingCurvature,mul_sum]
+  exact sum_le_sum (fun p _=>integerEnergyTerm_lower j U p)
+
+/-- The extra local curvature tilt fits the existing frozen source on
+an explicit support enlargement in the comparable-coupling window. -/
+theorem outgoing_curvature_source_budget (n j : ℕ) {s β t ε : ℝ}
+    (hβ : 0≤β) (hsβ : s≤8*β) (htmax : 4*t≤sourceRate)
+    (hε : 0≤ε) (hεmax : 16*ε≤sourceRate*wilsonReserve)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (D : Finset (RootIndex n)) (U : Field (doubleIndex n)) :
+    (2*t)*β*integerEnergy j T U+ε*s*outgoingCurvature n D U≤
+      sourceRate*β*integerEnergy j (T ∪ outgoingPlaquettes n D) U := by
+  let J := T ∪ outgoingPlaquettes n D
+  have hE := integerEnergy_nonneg j T U
+  have hC := outgoingCurvature_nonneg n D U
+  have h₁ := mul_le_mul_of_nonneg_right (show 2*t≤sourceRate/2 by linarith only [htmax])
+    (mul_nonneg hβ hE)
+  have h₂ : ε*s≤(sourceRate/2)*β*wilsonReserve := by
+    have hh := mul_le_mul_of_nonneg_left hsβ hε
+    have he := mul_le_mul_of_nonneg_right hεmax hβ
+    nlinarith only [hh,he]
+  have h₃ := mul_le_mul_of_nonneg_right h₂ hC
+  have hcoef : 0≤(sourceRate/2)*β := mul_nonneg (div_nonneg sourceRate_pos.le (by norm_num)) hβ
+  have h₄ := mul_le_mul_of_nonneg_left (outgoingCurvature_le_integerEnergy n j D U) hcoef
+  have h₅ := mul_le_mul_of_nonneg_left (integerEnergy_mono j (show T⊆J from subset_union_left) U) hcoef
+  have h₆ := mul_le_mul_of_nonneg_left (integerEnergy_mono j
+    (show outgoingPlaquettes n D⊆J from subset_union_right) U) hcoef
+  change _≤sourceRate*β*integerEnergy j J U
+  nlinarith only [h₁,h₃,h₄,h₅,h₆]
 
 end Mettapedia.QuantumTheory.YangMills.WilsonKernelSourcedCore
