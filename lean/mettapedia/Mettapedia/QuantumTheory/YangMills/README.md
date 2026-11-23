@@ -7028,8 +7028,8 @@ gap. With `K=134*factorFourthBudget`, `N=twoLayerBudget`, and
 Above the pinned-source threshold, `beta>=1`, and
 `beta>=8*(2+K*N)*C/currentRate`, this gives curvature at least
 `beta*currentRate*mass(A)/4`. The hypotheses fix `4<=alpha<=8` and
-current selected roots. The residual covariance estimate for arbitrary
-directions and the depth-uniform nonflat comparison remain open.
+current selected roots. The residual covariance enters this module as
+a hypothesis. The paper below treats it analytically at fixed depth.
 
 [WilsonCurrentMarginalResponse.lean](WilsonCurrentMarginalResponse.lean)
 identifies the exact active marginal of the pinned Wilson law. Each older
@@ -7051,16 +7051,30 @@ uses the normalized likelihood covariance. The conditioning
 error from a common nonnull event is at most `10*exp(4)` times
 the mark bound, cost modulus and sum of the two bad probabilities.
 
-The paper proves analytic volume-uniform covariance of local
-scores at fixed depth for flat retained fields with thermal pins
-at sufficiently large inverse coupling. It pairs two independent
-actual posteriors, conditions on the union of their bad roots,
-and expands the regular interface partitions into localized
-positive factors. Exchanging copies of disconnected components
-leaves the full sector weight invariant. Connection probabilities
-use the actual prescribed bad-set tails. This gives the signed
-reserve analytically at identity and zero selected logs.
-The nonflat and depth-uniform estimates remain open.
+[WilsonHistoryLocalConfinement.lean](WilsonHistoryLocalConfinement.lean)
+controls the rooted history by finest plaquettes that are flat at
+the repeated reference lift and the full history kernel penalties.
+For changed root set \(D\), the exact cost increment lies between
+\(\beta M/L_j-\beta B_D\) and \(\beta(48+5\alpha/2)M+\beta B_D\).
+Here \(M\) is the rooted potential, \(B_D\) charges only incident
+reference plaquettes, and \(L_j\) is the explicit confinement factor.
+At fixed depth, the curved regular log-Hamiltonian Hessian is at
+least \(\beta\gamma_j/2\) times coordinate mass, with
+\(\gamma_j=4/(\pi^2 L_j)\) and the stated curvature, radius and
+inverse-coupling thresholds.
+
+[WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
+uses this comparison in the actual normalized regional integrals.
+If \(\beta\phi(V_p)\leq u_V\) and \(\beta\phi(b_i)\leq u_P\) on the
+retained plaquettes and pins, its full-Haar exponential moment
+and tail have entropy per marked root \(2B+1\), with
+\(B=\texttt{curvedShellBudget}(\alpha,j,u_V,u_P)\) and tilt
+rate \(1/(4L_j)\). Constants precede volume, fields and pins.
+The paper derives analytic full-law spatial covariance and a
+positive signed selected curvature at those curved backgrounds
+for sufficiently large \(\beta\), using paired sectors and the
+color-coupled stationary correction. The depth dependence in
+\(L_j\) remains an obligation for the running step.
 
 [WilsonHaarTraceMoments.lean](WilsonHaarTraceMoments.lean) removes colour
 independence from the full-Haar correction-moment identity. With

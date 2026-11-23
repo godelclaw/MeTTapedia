@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9c641025ca2e576033bd41d3918e6d3e33ba5367/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9c641025ca2e576033bd41d3918e6d3e33ba5367/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9c641025ca2e576033bd41d3918e6d3e33ba5367/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/03ac59ef3ed076e1c4ea61e2888b1d30c082b9e2/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/03ac59ef3ed076e1c4ea61e2888b1d30c082b9e2/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/03ac59ef3ed076e1c4ea61e2888b1d30c082b9e2/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -58,9 +58,9 @@ renormalization, stopping-scale polymer expansions, observable transport
 and Osterwalder--Schrader reconstruction. For the four-dimensional
 SU(2) Wilson law, Lean verifies exact Haar blocking and transport and
 volume-uniform spatial contraction on an explicit strong-coupling
-interval. At large inverse coupling, covariance estimates cover
-the first two discarded plaquette contributions, and the all-depth
-absolute budget lacks spatial decay.
+interval. At large inverse coupling, covariance estimates for the
+ordered-product block cover the first two discarded plaquette
+contributions. The all-depth variance budget is spatially unweighted.
 
 Anchored paths and the four-rest-path pivot candidate admit cheap
 curved lifts. Full-cell averaging retains Maxwell stiffness with
@@ -71,17 +71,17 @@ depth-dependent finite-temperature threshold. Gaussian elimination
 at flat retention preserves stiffness and source entropy uniformly
 in depth and volume with winding holonomies retained.
 
-Full-Haar source and bad-pattern bounds at flat retention use actual
-regional partitions. A finite buffer suffices for root-potential
-control with arbitrary distant pins. Exact responses retain Haar
-contacts and score variance, and the stationary correction pays the
-mixed Ward term on the actual first-two-layer marginal. A two-replica
-argument gives full-law score decay at flat retention and a
-volume-uniform signed reserve at identity and aligned pins at fixed
-depth. The ordered-path reference matches the quadratic form at each
-flat field and retains winding responses. Local curvature tilts
-cover outgoing mean defects in the marked joint law. Thermal-quiet
-examples refute full-forward log-coordinate convexity.
+For the averaged block, Lean bounds local root-potential sources
+under the actual full-Haar law at curved retained fields and thermal
+pins. It also proves a positive logarithmic Hessian on the regular chart.
+Both estimates precede volume at each fixed history depth. Pairing two
+independent histories gives analytic full-law spatial decay and a
+positive selected Hessian after subtracting the full score variance,
+including curved retention and thermal selected logs. Separately, a
+finite buffer gives root-potential control at flat retention with
+arbitrary distant pins. The ordered-path reference retains the winding
+responses, and thermal-quiet examples refute full-forward
+log-coordinate convexity.
 
 The repeatable weak-coupling step requires fresh sources from each
 generated form, depth-uniform signed reserves on the regular retained
@@ -132,7 +132,7 @@ The current dependency chain is
  \text{Wilson measure and an averaged block}\\
  \downarrow\\[-3pt]
  \text{quadratic and extensive classical stability (proved)}\\
- \text{current-law sources and conditional reserve (open)}\\
+ \text{conditional sources and reserve (fixed-depth estimates)}\\
  \downarrow\\[-3pt]
  \text{repeatable extracted running step (open)}\\
  \downarrow\\[-3pt]
@@ -15747,9 +15747,227 @@ by the local second moments and the root-ball count.
 Including the three colours, their sum is $o(\beta)$ uniformly
 in volume at fixed $j$. It pays the pairing budget in
 \eqref{eq:active-signed-reserve} and yields the positive reserve
-on the full identity-retained aligned fiber. The extension to
-regular nonflat retained fields and the depth-uniform rates
-required for iteration remain open.
+on the full identity-retained aligned fiber. The following
+comparison also treats curved retention at fixed history depth.
+
+\paragraph{Curved retention at fixed history depth.}
+Fix $4\leq\alpha\leq8$ and $j\geq0$, with $j+1$ actual
+kernel eliminations. Write $H_V$ for the complete
+\path{fixedCost} and $R$ for the finest reference lift of
+$V$. Write $\phi=1-\operatorname{Re}\Tr/2$ for the group
+potential. Choose nonnegative budgets $u_V,u_P$ with
+$\beta\phi(V_p)\leq u_V$ on retained plaquettes and
+$\beta\phi(b_i)\leq u_P$ on the pins. Such a field can have
+curvature at every site. The normalized law is the actual
+\path{pinnedLaw} with Haar measure on the complement of the pins.
+
+\ymlean{WilsonHistoryLocalConfinement} selects the finest
+plaquettes that are interior to the last scale-two lift,
+together with the four physical tiles of each selected
+plaquette from the previous level. The selection has identity
+holonomy at the reference, including across periodic seams.
+For a selected set $T$ of parent plaquettes and actual
+adjacent fields $P,U$, Lean proves
+\[
+ A_T(P)\leq
+ 8A_{\operatorname{tile}(T)}(U)+147456\,A_{\rm int}(U)
+                          +96\,\operatorname{softPenalty}(P,U).
+\]
+The coefficients use the four ordered physical tiles, the
+interior bound on the anchored link deviations and the six
+plaquette incidences per link. Propagating the selected action
+together with the actual kernel penalties gives confinement
+of the independent rooted potential $M(u)=\sum_i\phi(u_i)$
+with coefficient
+\[
+ L_0=2(65536+32/\alpha),\qquad
+ L_{j+1}=2(65536+32/\alpha)+17(147464+96/\alpha)L_j .
+\]
+Specifically, $M(u)\leq L_j$ times the selected finest action
+plus the weighted history soft penalty, with both terms inside
+the factor $L_j$. Both vanish at the reference.
+
+Let $u_i=1$ outside the changed root set $D$. Write $B_D(V)$
+for the sum of the reference plaquette action on the finest
+plaquettes incident to $D$, the exact \path{referenceDebit}.
+Then \path{fixedCost_sub_reference_lower} and
+\path{fixedCost_sub_reference_upper} prove
+\begin{equation}\label{eq:curved-local-confinement}
+ \frac{\beta}{L_j}M(u)-\beta B_D(V)
+ \ \leq H_V(u)-H_V(1)
+ \ \leq\beta C M(u)+\beta B_D(V),\qquad C=48+5\alpha/2,
+\end{equation}
+with $\beta B_D(V)\leq64u_V|D|$. The upper estimate uses
+$\log Z(s,\|M_l\|)\leq\log Z(s,1)$, so the exact
+normalized cost of one averaged link is bounded by
+$s(1-\langle M_l,v_l\rangle)$. The sum of these upper costs
+at all levels is at most $(5/2)sM(u)$. The constant $H_V(1)$
+contains the entire lifted Wilson action, and untouched
+plaquettes cancel in the increment.
+
+Put $\sigma=1/(4L_j)$, $\epsilon=\sigma/C$,
+\[
+ W=m_j\,\mathcal V_4
+               \bigl(4,\tfrac14\log(1+\epsilon)\bigr),\qquad
+ K=8\log(C/\sigma)+Cu_P+283136u_V,\qquad
+ h=2(1+KW+\epsilon^{-1})+1 .
+\]
+Here $m_j$ is the number of rooted coordinates per coarsest site,
+and $\mathcal V_4$ is the existing \path{exponentialVolumeBound} in dimension four.
+The normalized shell proof in \ymlean{WilsonHistoryCollarConcentration}
+uses \eqref{eq:curved-local-confinement} on the collar of each
+shell, with the same Haar and pin factors in the upper integral
+and the partition lower bound. The collar has at most $2212$
+roots per shell root, so the curvature enters with
+$2\cdot64\cdot2212=283136$ in $K$. A quiet shell has exterior
+potential at most $\epsilon$ times its interior potential.
+Before such a shell is reached the mass grows by
+$1+\epsilon$ per radial increment and the shell volume is at most
+$W|S|(1+\epsilon)^r$. Summation gives the checked estimates
+\begin{equation}\label{eq:curved-shell-tail}
+ \mathbb E_\nu e^{\beta\sigma\sum_{i\in S}\phi(u_i)}\leq e^{h|S|},
+ \qquad
+ \nu\!\left(\sum_{i\in S}\phi(u_i)\geq z|S|\right)
+                 \leq e^{(h-\beta\sigma z)|S|}
+\end{equation}
+for arbitrary $S$ and $z$. These estimates use the full normalized
+law, including all nonregular complementary fields.
+
+Let $\gamma=4/(\pi^2 L_j)$ and let $\theta$ bound the retained
+plaquette chords. The positive fluctuation action has a
+quadratic minimum at the reference. The other plaquettes can
+contribute negative Hessian terms of magnitude at most
+$216\theta$ times the squared coordinate mass. With
+$E_0=4194304+64e^2$ and $\rho=\min(1/128,
+\gamma/[8\cdot16777216(1+\alpha)])$, the checked derivative bound for
+the actual log Hamiltonian at all configurations of coordinate
+norm at most $r\leq1/66$ has coefficient
+\[
+ \beta\{\gamma-216\theta-16777216(1+\alpha)r\}-E_0 .
+\]
+It includes the normalized kernel and Haar Jacobian. Thus the
+regular chart of radius $\rho$ has Hessian at least
+$\beta\gamma/2$ if $\theta\leq\gamma/1728$ and
+$\beta\geq4E_0/\gamma$. In the thermal family one can use
+$\theta=\sqrt{2u_V/\beta}$.
+
+\paragraph{Full-law covariance and the signed curved reserve.}
+Use $\lambda=\gamma/4$ in the preceding paired-history proof.
+Its free regional Hessian is a compression of the new
+regular Hessian. At fixed $V$, only the regular interface logs
+change, so the response and localized interface proof use the
+same row and column bound $M=4422F_4+64e^2$ with $F_4$ equal to
+\path{factorFourthBudget}.
+If $u_P\leq\beta\rho^2/8$, the pins are inside the chart.
+A bad root has potential at least $\rho^2/8$ by the principal-log
+bound. By \eqref{eq:curved-shell-tail} the two-copy seed parameter
+is now $2e^{h-\beta k}$ with $k=\sigma\rho^2/8$. With $\rho,h,k,\lambda$
+so chosen, the same bond-length, seed and connectivity estimates
+give \eqref{eq:flat-replica-clustering} for curved fields. The
+literal seed inequality is
+$2e^{h-\beta k} N_j(\ell+8)^2 e^{2\eta(\ell+8)}\leq1/4$.
+At fixed $\alpha,j$ it holds at sufficiently large $\beta$ for
+budgets $u_V,u_P=O((1+\log\beta)^4)$.
+
+Here is a signed comparison on those same fibres. Let
+$H(a,B)$ be the fixed chart cost without the Haar Jacobian,
+where $a$ is the vector of thermal selected logs and $B$ is the
+full Haar complement in principal logs. Set $x=(a,B)$ and
+$Q=D^2H(0)$. The origin Haar Hessian is $2/3$ per root, so
+$Q\succeq\beta\lambda I$ at the preceding threshold.
+For a selected direction $A$, let $m=m(A)$ solve
+\[
+ Q[A+m,w]+\tfrac43\langle m,w\rangle=0
+ \quad\text{for every complementary direction }w .
+\]
+The raw matrix $Q$ has range four and includes all mixed colour
+blocks. Its inverse on the free space, after the indicated
+diagonal addition, has spatially decaying columns by exponential
+conjugation. More precisely, if $e_q$ is a unit colour direction at
+$q$, then
+\[
+ \|m(e_q)_i\|\leq (2M/\lambda)e^{4a_*}e^{-a_*d(i,q)},\qquad
+ a_*=\tfrac14\log(1+\lambda/(2M)).
+\]
+The forcing has support within distance four and counting-norm
+bound $M$ after division by $\beta$.
+Also $\|m(A)\|_2\leq (M/\lambda)\|A\|_2$.
+
+Write $\chi(y)=\operatorname{sinc}^2(\|y\|)$ and
+$f_A=DH(x)[A]$. On the complement use the vector field
+$X_m(B)_i=\chi(B_i)m_i$ and its Haar correction
+$W_m=DH(x)[X_m]-2\sum_i D\chi(B_i)[m_i]$. Then
+$\mathbb E W_m=0$ and
+$\operatorname{Cov}(f_A,W_m)=\mathbb E D_B f_A[X_m]$ by exact
+integration by parts. The principal-ball boundary flux vanishes.
+The resulting identity with $R_A=f_A+W_m$ is
+\[
+ G''(a)[A,A]=J_S''(a)[A,A]
+   +\mathbb E D^2H(x)[A,A+X_m]-\operatorname{Cov}(f_A,R_A).
+\]
+The selected Haar cost $J_S=-\sum_{i\in S}\log\chi(a_i)$ is convex.
+At the reference, $Q[A,A+m]=Q[A+m,A+m]+(4/3)\|m\|_2^2$.
+For the residual, subtract the constant $DH(0)[A+m]+
+Q[A+m,(a,0)]$. The complementary linear response then cancels
+exactly. The remaining terms are
+\begin{align*}
+ &[DH(x)-DH(0)-Q[x,\,\cdot\,]][A+m]\\
+ &\quad+DH(x)[(\chi(B)-1)m]
+       -2\sum_{i\notin S}
+              \bigl(D\chi(B_i)[m_i]+\tfrac23\langle B_i,m_i\rangle\bigr).
+\end{align*}
+The squared sinc has first derivative zero at the origin and
+second derivative $-(2/3)I$. The formulas follow by averaging
+$\cos((v+w)\cdot y)$ over two independent unit vectors on
+the two-sphere. Its third norm is at most $8$.
+
+For one factor support $D_f$, set $M_f=\sum_{i\in D_f}\|x_i\|^2$.
+The tail of $\beta M_f$ is bounded by
+$\min(1,\exp(33h-\sigma t/8))$ at threshold $t$.
+Integrating this shifted exponential tail gives
+$\|\beta M_f\|_{L^2}\leq (33h+\sqrt 2)/(\sigma/8)$.
+On regular factor supports, the second and third operator norms
+are bounded by $2\beta F_4$, including for
+curved fields. Off those supports the global second bound is
+$2\beta^2 G_{\rm gl}$ on the principal ball.
+The exponential bound at the fixed factor radius $1/66$ pays
+this polynomial loss. In particular the correction after the
+stationary cancellation has $L^2$ norm $O_{\alpha,j}(1+h)$
+on unit spikes, while $f_A$ after subtracting its origin value
+has norm $O_{\alpha,j}(\sqrt{\beta(1+h)})$. These bounds sum each
+factor at most $67$ times per coordinate and each shift using
+its decaying column. They include the nonzero first force on
+a curved plaquette. Each kernel factor has zero first derivative
+at its aligned reference even when the reference is curved.
+
+The mean contact differs from the origin mixed contact by at
+most $O_{\alpha,j}(\sqrt{\beta(1+h)})\|A\|_2^2$, using the same
+local bounds and the counting norm of the shift. For the
+score--residual covariance matrix, the near row and column
+bounds are $O_{\alpha,j}(\sqrt\beta(1+h)^{3/2}(1+\log\beta)^4)$.
+For the far entries use the full-law covariance with the local
+score and each local Ward term, and then sum the latter with
+the shift column. Both marks have global sup and local
+Lipschitz norms $O(\beta^2)$. This gives entries bounded by
+$O_{\alpha,j}(\beta^4e^{-(\eta/2)d(p,q)})$. Splitting the row at
+$(16/\eta)\log\beta$ pays the far sum with a bounded constant.
+The factor of three for the real colour directions is kept in
+both counts. True covariances are used throughout, so subtracting
+the \(B\)-independent constants does not alter the comparison.
+
+In the logarithmic thermal window, $h=O_{\alpha,j}((1+\log\beta)^4)$.
+The combined errors divided by $\beta$ are
+$O_{\alpha,j}((1+\log\beta)^{10}/\sqrt\beta)$. At a sufficiently
+large threshold chosen before volume, retained fields, pins and
+directions, the signed reserve is at least
+\[
+ (\beta\lambda/2)\|A\|_2^2+(\beta\lambda+4/3)\|m(A)\|_2^2 .
+\]
+The full-law covariance and this signed estimate are analytic.
+The local confinement, normalized source and regular Hessian
+inputs are checked in Lean. The constants depend on the history
+depth. The running step needs a uniform estimate in current
+variables and a contraction on the generated remainder.
 
 \paragraph{Coupled Haar source flow and its remaining nonlinear cost.}
 An alternative source comparison changes the current and older fields
