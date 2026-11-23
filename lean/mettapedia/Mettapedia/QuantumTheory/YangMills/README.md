@@ -7299,6 +7299,27 @@ current likelihood score entering the older Haar translation.
 The generated older action derivative and the spatial
 covariance of the nonlinear older score remain to be estimated.
 
+[SU2WilsonAveragedKernelStack.lean](SU2WilsonAveragedKernelStack.lean)
+bounds the selected exact relative log kernels between
+\((s/2)P-(s/4)Q\) and \(2sP+(s/2)Q\), where \(P\) and \(Q\)
+are the relative potentials of the output rows and the union
+of their rooted input supports. The bound covers zero path
+means. Summing over the actual stack gives the intermediate
+coefficients \(s/4\) and \(5s/2\), with separate top and
+finest terms and the exact field-dependent normalizers.
+
+`regional_conditional_source_le` gives
+\(\mathbb E_D^\xi e^{(s/8)\Psi_D}
+\le \exp(8\log(20)|D|+(11s/4)z)\) for \(s=\alpha\beta>0\)
+on the actual full-Haar regional law. \(D\) is any set of
+intermediate roots with the finest roots outside \(D\).
+The relative potential \(z\) is on the exterior collar and
+includes prescribed values incident to \(D\). All coefficients
+precede volume and depth. The source is conditional on the
+exterior. The paper identifies the remaining collar average
+and covariance of conditional means under the finest-field
+posterior.
+
 [WilsonHaarTraceMoments.lean](WilsonHaarTraceMoments.lean) removes colour
 independence from the full-Haar correction-moment identity. With
 `c_i=(C_k B)_i` and `m_ij=partial_(j,k)c_i`, it retains both

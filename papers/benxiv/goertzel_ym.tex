@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/76e3f3a43645d990e95d863af9a7ee62f17e1a13/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/45c766676dd2ab1231f0dd58866919fc13578f05/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ea4bc7c4cdab4016c1d3db2f1284d876692b26dd/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
@@ -101,8 +101,9 @@ Stationary classical forces contract on an aligned path domain.
 A gauge-invariant example exposes the limitation of the averaged
 connector variance bound at fixed retention. Local defect estimates
 match the mean current response to its stationary quadratic
-under the exact older posterior. The remaining older score
-variance enters the leading Schur comparison.
+under the exact older posterior. A regional Haar source has
+depth-independent constants with an explicit exterior cost.
+The older score covariance remains in the Schur comparison.
 
 The repeatable weak-coupling step requires fresh sources from each
 generated form, depth-uniform signed reserves on the regular retained
@@ -18510,6 +18511,111 @@ to $4.95\cdot10^{-8}$, while the raw variance divided by $s$
 approaches $0.005702$. The signed Hessian computed either way
 agrees within $1.8\cdot10^{-12}$ in these quadratures.
 
+\paragraph{Confinement between fixed ends of the kernel history.}
+Let $C,V$ be unit quaternions and $M$ a path mean with $r=\|M\|\leq1$.
+Write $p=1-\langle V,C\rangle$, $d=1-\langle C,M\rangle$ and
+$g=r-\langle V,M\rangle$. Then
+\[
+ p\leq 2g+2d,\qquad 1-\langle V,M\rangle\leq 2p+2d .
+\]
+For the first inequality set $b=\|V+C\|$, so $p=2-b^2/2$ and
+$2g+2d\geq2+2r(1-b)$. Use $r\geq0$ for $b\leq1$ and $r\leq1$
+for $b\geq1$. For the second inequality the difference on the
+two sides is $(\|2C-V-M\|^2+1-r^2)/2$. Both estimates include
+$M=0$. The exact normalized relative logarithm $k_s(M,V)$ is
+between $s g$ and $s(1-\langle V,M\rangle)$ for $s\geq0$. The
+upper bound uses monotonicity of the log Haar normalizer in $r$,
+and the lower bound uses the radial remainder.
+
+On any selected kernel rows, the sum of $d$ is at most a
+quarter of the input relative potential on the union of their
+rooted path supports. If $P$ is the output relative potential
+on the selected rows and $Q$ the input potential on that union,
+their summed $k_s$ lies between $(s/2)P-(s/4)Q$ and
+$2sP+(s/2)Q$. Summing over all layers in the actual rooted
+reference family gives, for every finite history,
+\begin{equation}\label{eq:kernel-stack-confinement}
+ \frac{s}{4}\Psi_{\rm mid}+\frac{s}{2}\Psi_{\rm top}
+       -\frac{s}{4}\Psi_{\rm fine}
+ \ \leq\ K\ \leq\
+ \frac{5s}{2}\Psi_{\rm mid}+2s\Psi_{\rm top}
+       +\frac{s}{2}\Psi_{\rm fine}.
+\end{equation}
+Here $K$ is minus the log product of the actual normalized
+kernels plus the log product at unit alignment,
+and $\Psi$ sums $1-\operatorname{Re}\Tr(U C^{-1})/2$ in the
+indicated layers relative to the compatible lifts of a
+prescribed reference $C$. The finest Wilson term is retained
+separately. The coefficients precede the volume, depth and
+fields.
+
+Fix the retained field as the reference and let $D$ be any
+set of free intermediate roots, with the finest roots and all
+prescribed pins outside $D$. On the actual regional full-Haar law
+conditioned on its exterior $\xi$, let $z$ be the relative
+potential of the exterior collar of $D$. Exact locality replaces
+the remote exterior by the reference in this conditional law.
+The finest action then contributes a common constant $A$ for
+every field in $D$. With $\Psi_D$ the relative potential of its
+free coordinates, \eqref{eq:kernel-stack-confinement} bounds
+the resulting cost below by $A+(s/4)(\Psi_D-z)$ and above by
+$A+(5s/2)(\Psi_D+z)$. If $s>0$, division by the actual regional
+partition function gives
+\begin{equation}\label{eq:kernel-stack-regional-source}
+ \mathbb E_D^\xi \exp\!\left(\frac{s}{8}\Psi_D\right)
+ \ \leq\
+ \exp\!\left(8\log(20)|D|+\frac{11s}{4}z\right).
+\end{equation}
+Indeed, the numerator uses the one-link Haar integral at
+$s/8$ and the denominator at $5s/2$. The exact Ward bound
+on the scaled one-link potential bounds their ratio by $20^8$.
+The common action $A$ cancels. The theorem covers arbitrary
+exterior group values and integrates over the whole group at
+each root in $D$. In the frozen chain $s=4\beta_{\rm start}$.
+The formal statements are
+\path{selected_kernel_cost_bounds}, \path{kernel_stack_cost_bounds}
+and \path{regional_conditional_source_le} in
+\ymlean{SU2WilsonAveragedKernelStack}.
+
+To use this bound for the remaining covariance in
+\eqref{eq:axial-older-ward-remainder}, expose the ancestral
+history $(Y,H)$, with $Y$ the original finest Wilson field and
+$H$ the other hidden layers below $Z$. Write $B(Z)$ as the
+negative log integral of $\exp(-C_{\rm old}(Y,H;Z))$ over the
+hidden Haar coordinates. The exact cost $C_{\rm old}$ contains
+the bare Wilson action and every older normalized kernel.
+For any fixed Haar translations $W$ of the hidden free
+coordinates, compact smooth differentiation and Haar invariance
+give
+\[
+ D_X B(Z)=\mathbb E[D_{X,W} C_{\rm old}\mid Z].
+\]
+The translation on the hidden coordinates has zero conditional
+mean score at fixed $Z$. Thus the reference stationary extension
+of $X$ can be used when analyzing the older score. Under the
+actual joint pinned posterior, put
+$R=f+D_X A_Z+D_{X,W}C_{\rm old}$. The covariance in
+\eqref{eq:axial-older-ward-remainder} is exactly
+\[
+ \mathbb E\!\left[\operatorname{Cov}(f,R\mid Y)\right]
+ +\operatorname{Cov}\!\left(\mathbb E[f\mid Y],
+                              \mathbb E[R\mid Y]\right).
+\]
+For the first term the regional bound applies in the lifted
+conditional with the current complement included and the
+finest field fixed. Averaging the bound requires control of
+the exterior cost and the covariance of conditional means
+under the actual finest-field posterior. In particular, using
+only the source in \eqref{eq:kernel-stack-regional-source}
+cannot pay the exterior exponential at $11s/4$ by iteration
+at rate $s/8$. Even a single unit-center kernel would give
+$\mathcal L(-7s/4)/\mathcal L(s)$ for that larger exponential,
+where $\mathcal L(a)=\int e^{-a(1-\operatorname{Re}\Tr U/2)}\,dH(U)$.
+This grows at least exponentially in $s$, by positive Haar
+mass where the potential is at least one. The missing spatial
+comparison must use cancellation or account for regions and
+their boundaries in the actual posterior.
+
 \paragraph{A local curvature and winding bound for the primitive determinant.}
 Take one primitive older layer of the actual Wilson history, at
 width four and identity retention. Let $K(V)$ be its Hessian at
@@ -22692,6 +22798,19 @@ with disjoint witness windows and possibly correlated defects.
 The stationary score estimate \eqref{eq:actual-current-stationary-schur}
 also uses the compact box variance bound on the repaired
 potential with the original score as the test function.
+Dobrushin \cite{dobrushin-conditional-field} starts from consistent
+finite-region conditional distributions for finite-valued random
+fields. In \eqref{eq:kernel-stack-regional-source} the joint law is
+already given on a finite compact-group history. The exact collar
+identity there follows directly from its factor supports.
+Liu \cite{liu-large-field-observables} keeps an exact telescoping
+error for gauge-invariant observables under Ba{\l}aban's
+large-field replacements. His cutoff-uniform comparison uses
+ultraviolet stability, coupling flow, regularity of the small-field
+characteristic functions and a cancellation hypothesis between
+regions. The covariance of conditional means in the present
+history is for a different normalized kernel and needs its own
+estimate.
 Bubeck, Eldan and Lehec \cite[Section~3]{bubeck-eldan-lehec}
 construct the reflected Langevin law on a compact convex body
 with a smooth convex potential and Lipschitz gradient. Its invariant
@@ -23201,6 +23320,16 @@ R.~L.~Dobrushin, \emph{Central limit theorem for nonstationary
 Markov chains. I}, Theory of Probability and its Applications
 \textbf{1} (1956), 65--80.
 \url{https://doi.org/10.1137/1101006}.
+\bibitem{dobrushin-conditional-field}
+R.~L.~Dobrushin, \emph{The Description of a Random Field by Means of
+Conditional Probabilities and Conditions of Its Regularity},
+Theory of Probability and its Applications \textbf{13}(2)
+(1968), 197--224.
+\url{https://doi.org/10.1137/1113026}.
+\bibitem{liu-large-field-observables}
+D.~Z.~Liu, \emph{Gauge-invariant observables and Ba{\l}aban's large
+field renormalization in four dimensions}, version~5.
+\url{https://doi.org/10.5281/zenodo.24126866}.
 \bibitem{prekopa-marginals}
 A.~Pr\'ekopa, \emph{On logarithmic concave measures and functions},
 Acta Scientiarum Mathematicarum (Szeged) \textbf{34} (1973), 335--343.
