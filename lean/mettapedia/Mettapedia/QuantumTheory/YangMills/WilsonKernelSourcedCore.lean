@@ -2690,4 +2690,246 @@ theorem wilson_regional_bad_source_le_peak_ratio (n h j k : ℕ) {β₀ β t q �
     ((∫X : OldField n,A X*Real.exp (ε*s*incomingCurvature n D X)*corePeak n D G (X,ξ))/(v*F w))
   rwa [hfactor,hmark]
 
+open SU2WilsonAveragedClassical
+  (softPenalty relativeKernelCost relativeKernelCost_le relativeKernelCost_ge correctionThreshold
+    kernelCorrection kernelCorrection_le_of_threshold)
+open SU2WilsonAveragedLaplace (historyCost historyCost_bounds historyAction linkCount
+  relativeDensity relativeDensity_pos relativeDensity_le_one integral_exp_neg_historyCost)
+open WilsonRegionalBoundaryPayment (boundaryBadMask)
+open WilsonKineticReference (basedPlaquette continuous_basedPlaquette)
+open WilsonKineticCompletion (chord continuous_chord)
+
+private lemma regional_first_prior_weight (n : ℕ) (β : ℝ) (V : Field n)
+    (D : Finset (RootIndex n)) (ξ : RootConfig n) (u : D→SU2) :
+    let s := 4*β
+    let A := wilsonPrefix n 0 β
+    let P := relativeDensity (doubleIndex n) 0 β 4
+    let U := Function.updateFinset ξ D u
+    P (rootedSection n V U)*boundaryWeight β s 0 V D ξ u/P 1=
+      currentWeight n s A V U/(SU2WilsonAveragedBlock.coarseDensity (doubleIndex n) s A 1*
+        ∏_l : Link 4 n,rho s (1:ℍ) 1) := by
+  let s := 4*β
+  let A := wilsonPrefix n 0 β
+  let P := relativeDensity (doubleIndex n) 0 β 4
+  let U := Function.updateFinset ξ D u
+  let Q := SU2WilsonAveragedBlock.coarseDensity (doubleIndex n) s A
+  let K := (rho s (1:ℍ) 1)^Fintype.card (Link 4 (doubleIndex n))
+  let L := ∏_l : Link 4 n,rho s (1:ℍ) 1
+  have hp (W : Field (doubleIndex n)) : P W=Q W/K := rfl
+  have hQ : 0<Q 1 := SU2WilsonAveragedBlock.coarseDensity_pos _ _ _ (wilsonPrefix_pos n 0 β) _
+  have hK : 0<K := pow_pos (rho_pos _ _ _) _
+  have hL : 0<L := prod_pos (fun _ _=>rho_pos _ _ _)
+  have hW : boundaryWeight β s 0 V D ξ u=density n s (V,rootedSection n V U)/L := by
+    rw [WilsonRegionalBoundaryPayment.boundaryWeight_eq_kernel]
+    simp only [ContinuousMap.zero_apply,mul_zero,Real.exp_zero,one_mul]
+    rfl
+  change P (rootedSection n V U)*boundaryWeight β s 0 V D ξ u/P 1=
+    (Q (rootedSection n V U)*density n s (V,rootedSection n V U))/(Q 1*L)
+  rw [hp,hp,hW]
+  field_simp [hQ.ne',hK.ne',hL.ne']
+
+/-- A strict classical trial with a physical witness in every selected
+cell forces exponential growth of the actual first-generated bad insertion
+relative to the specified uncut regional reference. The threshold can
+depend on the fixed finite fiber and its trial. -/
+theorem first_wilson_regional_bad_ratio_of_strict_trial (n : ℕ)
+    (E : C(Field (doubleIndex n),ℝ)) (V : Field n) (D : Finset (RootIndex n)) (ξ : RootConfig n)
+    (B : Finset (Site 4 (doubleIndex n))) (hB : B.Nonempty) (w : D→SU2) (X : OldField n)
+    {m δ : ℝ} (hδ : 0<δ)
+    (href : ∀u : D→SU2, let U := rootedSection n V (Function.updateFinset ξ D u)
+      m≤E U+4*softPenalty V U)
+    (htrial : let U := rootedSection n V (Function.updateFinset ξ D w)
+      historyAction (doubleIndex n) 0 4 (U,X)+4*softPenalty V U+δ≤m)
+    (hwitness : ∀x : B,∃a : Plane 4,
+      0<‖chord (basedPlaquette (rootedSection n V (Function.updateFinset ξ D w)) (x : Site 4 (doubleIndex n)) (x,a))‖) :
+    ∃ θ₀ β₀ : ℝ, 0<θ₀ ∧ 0<β₀ ∧ ∀β≥β₀, ∀θ, 0<θ→θ≤θ₀→
+      let s := 4*β
+      let A := wilsonPrefix n 0 β
+      let v := SU2WilsonAveragedBlock.coarseDensity (doubleIndex n) s A 1*
+        ∏_l : Link 4 n,rho s (1:ℍ) 1
+      Real.exp (β*δ/2)≤
+        (∫u : D→SU2,boundaryBadMask θ B V D ξ u*
+          currentWeight n s A V (Function.updateFinset ξ D u))/(v*boundaryPartition β s E V D ξ) := by
+  let U (u : D→SU2) := rootedSection n V (Function.updateFinset ξ D u)
+  have hU : Continuous U := (continuous_rootedSection n V).comp
+    (WilsonPinnedIntegral.continuous_updateFinset ξ D)
+  let J (p : (D→SU2)×OldField n) := historyAction (doubleIndex n) 0 4 (U p.1,p.2)+4*softPenalty V (U p.1)
+  have hJ : Continuous J := by
+    have hF : Continuous (fun p : (D→SU2)×OldField n=>historyAction (doubleIndex n) 0 4 (U p.1,p.2)) :=
+      (historyAction (doubleIndex n) 0 4).continuous.comp ((hU.comp continuous_fst).prodMk continuous_snd)
+    have hp : Continuous (fun p : Field n×Field (doubleIndex n)=>softPenalty p.1 p.2) :=
+      SU2WilsonAveragedClassical.continuous_softPenalty
+    have hc : Continuous (fun p : (D→SU2)×OldField n=>(V,U p.1)) :=
+      continuous_const.prodMk (hU.comp continuous_fst)
+    have hpen : Continuous (fun p : (D→SU2)×OldField n=>softPenalty V (U p.1)) := by
+      have h := hp.comp hc
+      simpa only [Function.comp_def] using h
+    have h4 : Continuous (fun _ : (D→SU2)×OldField n=>(4:ℝ)) := continuous_const
+    exact hF.add (h4.mul hpen)
+  choose a ha using hwitness
+  let f (x : B) (u : D→SU2) := ‖chord (basedPlaquette (U u) x (x,a x))‖
+  have hf (x : B) : Continuous (f x) := by
+    let y : Site 4 (doubleIndex n) := x
+    have hp := continuous_basedPlaquette y (y,a x)
+    have hc := continuous_chord.comp hp
+    have h := hc.norm.comp hU
+    simpa only [f,y,Function.comp_def] using h
+  let _ : Nonempty B := hB.to_subtype
+  obtain ⟨x₀,_,hmin⟩ := Finset.exists_min_image (Finset.univ : Finset B) (fun x=>f x w) Finset.univ_nonempty
+  let θ₀ := f x₀ w/2
+  have hθ₀ : 0<θ₀ := half_pos (ha x₀)
+  let O : Set ((D→SU2)×OldField n) := {p | J p<m-3*δ/4} ∩ ⋂x : B,{p | θ₀<f x p.1}
+  have hO : IsOpen O := (isOpen_lt hJ continuous_const).inter
+    (isOpen_iInter_of_finite (fun x=>isOpen_lt continuous_const ((hf x).comp continuous_fst)))
+  have hwO : (w,X)∈O := by
+    apply Set.mem_inter
+    · change J (w,X)<m-3*δ/4
+      change J (w,X)+δ≤m at htrial
+      linarith only [htrial,hδ]
+    · apply Set.mem_iInter.mpr
+      intro x
+      change θ₀<f x w
+      have h := hmin x (Finset.mem_univ x)
+      change f x₀ w≤f x w at h
+      dsimp only [θ₀] at hθ₀ ⊢
+      linarith only [hθ₀,h]
+  let ν := (volume : Measure (D→SU2)).prod (volume : Measure (OldField n))
+  let c := ν.real O
+  have hc : 0<c := ENNReal.toReal_pos (hO.measure_pos ν ⟨(w,X),hwO⟩).ne' (measure_ne_top ν O)
+  let N : ℝ := (linkCount (doubleIndex n) 0:ℝ)+Fintype.card (Link 4 n)
+  have hN : 0≤N := by dsimp only [N]; positivity
+  let e := δ/(8*(N+1))
+  have he : 0<e := by dsimp only [e]; positivity
+  let β₀ := max (correctionThreshold 4 e) (|Real.log c|/(δ/8))
+  have hβ₀ : 0<β₀ := by
+    unfold β₀ correctionThreshold
+    exact zero_lt_one.trans_le ((le_max_left _ _).trans (le_max_left _ _))
+  refine ⟨θ₀,β₀,hθ₀,hβ₀,?_⟩
+  intro β hβ θ hθ hθle
+  let s := 4*β
+  let A := wilsonPrefix n 0 β
+  let v := SU2WilsonAveragedBlock.coarseDensity (doubleIndex n) s A 1*
+    ∏_l : Link 4 n,rho s (1:ℍ) 1
+  let P := relativeDensity (doubleIndex n) 0 β 4
+  let Z := boundaryPartition β s E V D ξ
+  let M := boundaryBadMask θ B V D ξ
+  let L := boundaryWeight β s 0 V D ξ
+  let G (p : (D→SU2)×OldField n) := historyCost (doubleIndex n) 0 β 4 (U p.1,p.2)+
+    cost β s (0 : C(Field (doubleIndex n),ℝ)) V (Function.updateFinset ξ D p.1)
+  have hb : 0<β := hβ₀.trans_le hβ
+  have hs : 0≤s := by dsimp only [s]; positivity
+  have hC := (kernelCorrection_le_of_threshold (by norm_num : (0:ℝ)≤4) he
+    ((le_max_left _ _).trans hβ)).2
+  have hC' : N*kernelCorrection s≤β*δ/8 := by
+    have hh := mul_le_mul_of_nonneg_left hC hN
+    have hsum := mul_nonneg hb.le he.le
+    have hδ' : 8*(N+1)*e=δ := by dsimp only [e]; field_simp
+    have h := congrArg (fun x : ℝ=>β*x/8) hδ'
+    change N*kernelCorrection s≤N*(β*e) at hh
+    nlinarith only [hh,hsum,h]
+  have hcost (p : (D→SU2)×OldField n) : G p≤β*J p+N*kernelCorrection s := by
+    have hi := (historyCost_bounds (doubleIndex n) hb.le (by norm_num : (0:ℝ)≤4) 0 (U p.1) p.2).2
+    have ho := sum_le_sum (s:=(univ : Finset (Link 4 n))) (fun l _=>
+      relativeKernelCost_le hs (mean (U p.1) l) (V l))
+    rw [sum_add_distrib,←mul_sum,sum_const,nsmul_eq_mul,card_univ] at ho
+    change _≤s*softPenalty V (U p.1)+_ at ho
+    change historyCost (doubleIndex n) 0 β 4 (U p.1,p.2)+
+        (β*(0:ℝ)+∑l : Link 4 n,relativeKernelCost s (mean (U p.1) l) (V l))≤
+      β*(historyAction (doubleIndex n) 0 4 (U p.1,p.2)+4*softPenalty V (U p.1))+N*kernelCorrection s
+    dsimp only [s,N] at ho ⊢
+    linarith only [hi,ho]
+  have hM (p : (D→SU2)×OldField n) (hp : p∈O) : M p.1=1 := by
+    change badMask θ B (U p.1)=1
+    apply Finset.prod_eq_one
+    intro x hx
+    let y : B := ⟨x,hx⟩
+    have hfY := Set.mem_iInter.mp hp.2 y
+    have hY : θ≤‖chord (basedPlaquette (U p.1) x (x,a y))‖ := hθle.trans hfY.le
+    have hgood := WilsonFieldPartition.cellGood_le_plaquetteGood θ x (a y) (U p.1)
+    rw [WilsonFieldPartition.plaquetteGood_zero hθ (x,a y) (U p.1) hY] at hgood
+    have hzero := le_antisymm hgood (WilsonFieldPartition.cellGood_bounds θ x (U p.1)).1
+    rw [hzero,sub_zero]
+  have hG : Continuous G := by
+    exact ((historyCost (doubleIndex n) 0 β 4).continuous.comp
+      ((hU.comp continuous_fst).prodMk continuous_snd)).add
+      ((WilsonRegionalNormalization.continuous_cost β s 0 V).comp
+        ((WilsonPinnedIntegral.continuous_updateFinset ξ D).comp continuous_fst))
+  let F (p : (D→SU2)×OldField n) := M p.1*Real.exp (-G p)
+  have hi : Integrable F ν := CompactTransferGap.IntegralKernel.integrable_continuous_fun ν
+    ((M.continuous.comp continuous_fst).mul hG.neg.rexp)
+  have hF (p : (D→SU2)×OldField n) : 0≤F p := mul_nonneg
+    (WilsonRegionalBoundaryPayment.badMask_bounds θ B (U p.1)).1 (Real.exp_pos _).le
+  have hn : c*Real.exp (-β*(m-5*δ/8))≤∫p,F p ∂ν := by
+    have h := setIntegral_mono_on (integrable_const (Real.exp (-β*(m-5*δ/8)))).integrableOn
+      hi.integrableOn hO.measurableSet
+      (fun p hp=>by
+        change _≤M p.1*Real.exp (-G p)
+        rw [hM p hp,one_mul]
+        apply Real.exp_le_exp.mpr
+        have hJ : J p<m-3*δ/4 := hp.1
+        have hJ' := mul_le_mul_of_nonneg_left hJ.le hb.le
+        linarith only [hcost p,hC',hJ'])
+    rw [setIntegral_const,smul_eq_mul] at h
+    exact h.trans (setIntegral_le_integral hi (ae_of_all _ hF))
+  have hc' := (div_le_iff₀ (show 0<δ/8 by positivity)).mp ((le_max_right _ _).trans hβ)
+  have hn' : Real.exp (-β*(m-δ/2))≤∫p,F p ∂ν := by
+    apply (le_trans _ hn)
+    rw [←Real.exp_log hc,←Real.exp_add]
+    apply Real.exp_le_exp.mpr
+    linarith only [hc',neg_le_abs (Real.log c)]
+  have hfold : (∫p,F p ∂ν)=∫u : D→SU2,M u*P (U u)*L u := by
+    rw [integral_prod _ hi]
+    apply integral_congr_ae
+    exact ae_of_all _ (fun u=>by
+      have h₀ (x : OldField n) : F (u,x)=
+          (M u*L u)*Real.exp (-historyCost (doubleIndex n) 0 β 4 (U u,x)) := by
+        change M u*Real.exp (-(historyCost (doubleIndex n) 0 β 4 (U u,x)+
+          cost β s (0 : C(Field (doubleIndex n),ℝ)) V (Function.updateFinset ξ D u)))=_
+        rw [neg_add,Real.exp_add]
+        change _=(M u*Real.exp (-cost β s (0 : C(Field (doubleIndex n),ℝ)) V (Function.updateFinset ξ D u)))*_
+        ring
+      have hI := integral_exp_neg_historyCost (doubleIndex n) 0 β 4 (U u)
+      change (∫x : OldField n,Real.exp (-historyCost (doubleIndex n) 0 β 4 (U u,x)))=P (U u) at hI
+      simp_rw [h₀]
+      rw [integral_const_mul,hI]
+      change M u*L u*P (U u)=M u*P (U u)*L u
+      ring)
+  have hZ : Z≤Real.exp (-β*m) := by
+    have hp (u : D→SU2) : boundaryWeight β s E V D ξ u≤Real.exp (-β*m) := by
+      have h := sum_le_sum (s:=(univ : Finset (Link 4 n))) (fun l _=>
+        relativeKernelCost_ge hs (norm_mean_le (U u) l) (V l))
+      rw [←mul_sum] at h
+      change s*softPenalty V (U u)≤_ at h
+      have hm := mul_le_mul_of_nonneg_left (href u) hb.le
+      change Real.exp (-(β*E (U u)+_))≤_
+      apply Real.exp_le_exp.mpr
+      dsimp only [s] at h
+      linarith only [h,hm]
+    have hh := integral_mono (CompactTransferGap.IntegralKernel.integrable_continuous_fun volume
+      (boundaryWeight β s E V D ξ).continuous) (integrable_const _) hp
+    change (∫u : D→SU2,boundaryWeight β s E V D ξ u)≤_
+    simpa only [integral_const,probReal_univ,smul_eq_mul,one_mul] using hh
+  have hP : 0<P 1 := relativeDensity_pos (doubleIndex n) 0 β 4 1
+  have hZ₀ : 0<Z := boundaryPartition_pos β s E V D ξ
+  have hq : Real.exp (β*δ/2)≤(∫u : D→SU2,M u*P (U u)*L u)/(P 1*Z) := by
+    apply (le_div_iff₀ (mul_pos hP hZ₀)).mpr
+    calc
+      _≤Real.exp (β*δ/2)*Real.exp (-β*m) := mul_le_mul_of_nonneg_left
+        (mul_le_of_le_one_left hZ₀.le (relativeDensity_le_one (doubleIndex n) 0 hb.le (by norm_num) 1) |>.trans hZ)
+        (Real.exp_pos _).le
+      _=Real.exp (-β*(m-δ/2)) := by rw [←Real.exp_add]; congr 1; ring
+      _≤_ := hfold ▸ hn'
+  change Real.exp (β*δ/2)≤(∫u : D→SU2,M u*currentWeight n s A V (Function.updateFinset ξ D u))/(v*Z)
+  rw [←div_div,←integral_div] at hq ⊢
+  apply hq.trans_eq
+  apply congrArg (fun x : ℝ=>x/Z)
+  apply integral_congr_ae
+  exact ae_of_all _ (fun u=>by
+    let v₀ := currentWeight n s A V (Function.updateFinset ξ D u)
+    change M u*P (U u)*L u/P 1=M u*v₀/v
+    calc
+      _=M u*(P (U u)*L u/P 1) := by ring
+      _=M u*(v₀/v) := congrArg (fun x : ℝ=>M u*x) (regional_first_prior_weight n β V D ξ u)
+      _=_ := by ring)
+
 end Mettapedia.QuantumTheory.YangMills.WilsonKernelSourcedCore
