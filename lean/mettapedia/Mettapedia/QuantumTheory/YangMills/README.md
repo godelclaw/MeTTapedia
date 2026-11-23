@@ -7086,6 +7086,22 @@ along a direction fixing all current roots. The calculation includes
 every normalized kernel and the Haar Jacobian. The depth-uniform
 signed Hessian of the current marginal remains open.
 
+[WilsonIncomingGaugeResponse.lean](WilsonIncomingGaugeResponse.lean)
+integrates one older site gauge exactly for an arbitrary current field.
+The eight oriented incoming means give one quaternion center; the
+actual prior and every radial normalizer stay in the older integral.
+The checked one-root turn keeps the full current complement, outgoing
+kernel and mark. Its incoming curvature formula subtracts the angular
+variance first and then the covariance of the relative score under the
+same normalized older posterior. Near alignment the orbit has contact
+at least \(s(7/8-2\epsilon)-4\), with the global exceptional debit
+bounded by \(2s+s^2\). The flat Gaussian calibration shows that a
+three-colour dispersion trace costs 24 times the directional variance.
+Conditioning on the current field first separates this directional
+variance from the covariance of the transported incoming score and
+the outgoing score. The paper records the exact Gaussian Schur
+calibration, finite numerical checks and the remaining nonlinear estimate.
+
 [WilsonHaarTraceMoments.lean](WilsonHaarTraceMoments.lean) removes colour
 independence from the full-Haar correction-moment identity. With
 `c_i=(C_k B)_i` and `m_ij=partial_(j,k)c_i`, it retains both

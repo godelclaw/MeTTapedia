@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/253625f1e0fb2485f9aeb23281ca40a8c22af3e9/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/253625f1e0fb2485f9aeb23281ca40a8c22af3e9/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/253625f1e0fb2485f9aeb23281ca40a8c22af3e9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9440355859fe59636b96ffb826666d040608620b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9440355859fe59636b96ffb826666d040608620b/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9440355859fe59636b96ffb826666d040608620b/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -81,7 +81,8 @@ including curved retention and thermal selected logs. Separately, a
 finite buffer gives root-potential control at flat retention with
 arbitrary distant pins. The ordered-path reference retains the winding
 responses, and thermal-quiet examples refute full-forward
-log-coordinate convexity.
+log-coordinate convexity. Integrating one older site gauge exactly
+isolates the directional score covariance in the current marginal.
 
 The repeatable weak-coupling step requires fresh sources from each
 generated form, depth-uniform signed reserves on the regular retained
@@ -16039,6 +16040,152 @@ after the depth. The running step requires an estimate on the
 integrated current action, with the older conditional means and
 score variance accounted for. That estimate remains open.
 
+\paragraph{Integrating an older site gauge before taking a current response.}
+Fix a current vertex $x$, an outward link $e$, a current field $U$ and
+an older field $X$. Write $M_l=M_l(X)$ for the actual ordered path means
+in the incoming kernel and $W(X)$ for the positive gauge-invariant older
+weight, including any Wilson prefix. Orient the eight incident rows out
+of $x$. Their quaternions are $q_l=M_l U_l^{-1}$ on outward links and
+$q_l=(U_l^{-1}M_l)^*$ on inward links. Put $Q=\sum_l q_l$ and $r=q_e$.
+For a unit imaginary quaternion $A$, turn $U_e$ by $\exp(tA)$ on the left.
+Only one oriented row changes. Its velocity is $b=-rA$ and the aggregate
+becomes $Q_t=Q+(\cos t-1)r+(\sin t)b$.
+
+\ymlean{WilsonIncomingGaugeResponse} averages the lifted gauge rotation at
+$x$ in the older integral. The normalized incoming law yields the exact
+current weight
+\[
+ W_{\mathrm{in}}(U(t))=\int W(X)B(U,X)Z(s,Q_t)\,dH(X),\qquad
+ B(U,X)=K_s(U\mid X)e^{-s\langle1,Q\rangle}.
+\]
+The factor $B$ is constant along the turn. It retains all the
+input-dependent radial normalizers. The identity holds at zero path
+means, for every earlier depth, and for every current field. Lean also
+applies the identity inside the full selected weight when $e$ is the link
+of a selected root. Every complementary current root is still integrated
+against Haar, and the outgoing normalized kernel and supplied mark remain
+in the integrand.
+
+For fixed $Q$ the normalized angular law is
+$e^{s\langle g,Q\rangle}dH(g)/Z(s,Q)$. Its logarithmic score $S_{\rm in}$
+and its negative-log curvature $C_{\rm in}$ are
+\[
+ S_{\rm in}=\mathbb E_g[s\langle g,b\rangle],\qquad
+ C_{\rm in}=\mathbb E_g[s\langle g,r\rangle]
+     -\operatorname{Var}_g(s\langle g,b\rangle).
+\]
+With $m=|Q|>0$, $d=\langle Q,b\rangle/m$ and
+$\mu=\mathbb E_g\langle g,Q/m\rangle$, Lean gives
+\[
+ S_{\rm in}=s\mu d,\qquad
+ C_{\rm in}
+ =s\mu\left(\frac{\langle Q,r\rangle}{m}
+       -\frac{|b|^2-d^2}{m}\right)
+       -s^2\operatorname{Var}_g(\langle g,Q/m\rangle)d^2 .
+\]
+In particular, if $s\geq0$, $0\leq\epsilon\leq1$,
+$m\geq8-\epsilon$ and $\langle Q,r\rangle/m\geq1-\epsilon$,
+then $C_{\rm in}\geq s(7/8-2\epsilon)-4$. Here $|b|\leq1$ follows
+from the actual averaged paths. The finite-width radial corrections use
+$sm(1-\mu)\leq8$ and $(sm)^2\operatorname{Var}_g(\langle g,Q/m\rangle)
+\leq104$. Thus the continuous debit
+$D=[7s/8-4-C_{\rm in}]_+$ is bounded by $2s\epsilon$ on these stars
+and by $2s+s^2$ on every star. The latter bound includes zero centers.
+For the incoming marginal, Lean proves an unconditioned signed budget
+$7s/8-4-\mathbb E D-\operatorname{Var}(S_{\rm in})$. Both terms use
+the same normalized older posterior with weight $W B Z(s,Q)$.
+
+The full selected variation has an additional exact covariance term.
+Write $S_{\rm out}$ for the logarithmic score of the outgoing kernel
+times the supplied positive smooth mark, and $C_{\rm out}$ for its
+negative-log curvature. The common normalized law $\nu$ on the older
+field and the current complement has density proportional to
+$W B Z(s,Q)$ times that kernel and mark at zero. Differentiating
+the full selected identity on these compact variables gives
+\[
+ G''(0)=J''(0)+\mathbb E_\nu(C_{\rm in}+C_{\rm out})
+        -\operatorname{Var}_\nu(S_{\rm in}+S_{\rm out}),
+\]
+where $J$ is the selected Haar log cost in the chosen chart.
+This use of differentiation is analytic for the full selected
+law. A sufficient reserve for this unit root direction is
+\[
+ \mathbb E_\nu D+\operatorname{Var}_\nu(S_{\rm in}+S_{\rm out})
+       -\mathbb E_\nu C_{\rm out}-J''(0)
+ \ \leq\ 7s/8-4-\beta_i\gamma/4 .
+\]
+It needs an estimate under the coupled older and current posterior,
+including cross terms in the variance.
+
+One can condition on the full current field first. Write $\bar\nu$
+for the current complement law, $\widehat\pi_U$ for the older law at
+fixed $U$, and $\bar S_{\rm in}=\mathbb E_{\widehat\pi_U}S_{\rm in}$.
+Since $S_{\rm out}$ is determined by the current field,
+\[
+ \operatorname{Var}_\nu(S_{\rm in}+S_{\rm out})=
+ \mathbb E_{\bar\nu}\operatorname{Var}_{\widehat\pi_U}(S_{\rm in})
+ +\operatorname{Var}_{\bar\nu}(\bar S_{\rm in}+S_{\rm out}).
+\]
+The first variance pairs with the incoming contact to give the actual
+current-marginal curvature. The cross covariance is inside the second
+variance, where only the transported incoming score occurs.
+
+There is a calibration for the required directional estimate.
+In the flat Gaussian reference after $j\geq1$ steps at $\alpha=4$,
+write $P_j$ for its generated precision on the current links, with
+the factor $\beta$ removed. The covariance of the last path means at
+fixed output, in $\sqrt\beta$ units, is
+$\Sigma=I/\alpha-P_j/\alpha^2$ by the Gaussian Schur formula on the
+older coordinates modulo the null directions invisible to both the prior
+and the last path response.
+The normalized coherent star vector is a gauge gradient, so its
+variance is $1/\alpha$. Integrating that variable removes
+$1/(8\alpha)$ from the variance on a single row. The ideal contact
+per $s$ is $7/8$ and the remaining one-colour directional variance
+per $s$ is $v=7/8-(P_j)_{ee}/\alpha$. Their difference is the
+generated curvature $(P_j)_{ee}/\alpha$.
+The pointwise trace estimate follows by projecting $Q/m$ perpendicular
+to $r$. Since $b=-rA$ is perpendicular to $r$ and $|b|=|r|\leq1$,
+\[
+ d^2\leq |r|^2-\langle Q,r\rangle^2/m^2
+ \leq 2\bigl(|r|-\langle Q,r\rangle/m\bigr)
+ \leq 2\bigl(\textstyle\sum_l|q_l|-|Q|\bigr).
+\]
+At $Q=0$ the score is zero by Haar symmetry. Charging the variance
+by the whole three-colour dispersion with coefficient $2s^2$ therefore
+gives $24v$ per $s$ in the Gaussian scaling. The factor is eight
+oriented rows times three colours. The contact is insufficient for this trace bound
+even in the Gaussian model. Indeed $P_j\preceq\alpha I$,
+the constant and longitudinal modes are in its kernel, and the
+link diagonals are equal by Gaussian lattice symmetry. Thus for
+$N$ current sites, $(P_j)_{ee}/\alpha\leq3(N-1)/(4N)$ and
+$24v\geq3+18/N$. The remaining estimate needs directional
+covariance under the nonlinear law. This calibration concerns the
+Gaussian benchmark at the flat reference.
+
+For the next flat Gaussian conditional, let $A$ be $P_j$ restricted
+to the current roots, $B=\alpha Q_{\rm root}^*Q_{\rm root}$ for the
+rooted linear path response, and $H=A+B$. If $e$ is the unit vector of
+the one selected root and $C=H^{-1}$, the complement covariance is
+$C_0=C-Cee^*C/\langle e,Ce\rangle$. The two transported scores have
+covariance $\langle Ae,C_0Be\rangle$ in units of $\beta$. The total
+variance in these units is
+\[
+ \tfrac{7}{8}\alpha-\langle e,Ae\rangle
+       +\langle He,C_0He\rangle .
+\]
+Subtracting it from the combined contact $\tfrac78\alpha+\langle e,Be\rangle$
+gives $1/\langle e,Ce\rangle$. On retained sides three and four at
+depths one through three, the smallest computed one-root reserve over
+the 49 root types is between $0.3579$ and $0.4009$ in units of $\beta$.
+Applying Cauchy--Schwarz to the two full scores gives a negative worst
+reserve in all six tests. Applying it after conditioning on the current
+field gives positive worst reserves between $0.0439$ and $0.0779$.
+The Schur identities agree to $4\cdot10^{-15}$ in these floating-point
+tests at the identity field. These checks concern one root at a time,
+with mark one. A uniform, nonlinear estimate for the coupled scores
+requires new bounds.
+
 \paragraph{Coupled Haar source flow and its remaining nonlinear cost.}
 An alternative source comparison changes the current and older fields
 together. For the identity retained field, let $u$ be the current free link
@@ -19094,6 +19241,12 @@ That minimum is unique up to gauge and serves as the expansion background.
 It motivates constructing an actual center for the soft normalized kernel
 after older fluctuations have been integrated. The corresponding
 finite-temperature local partition comparison is an additional estimate.
+L\"uscher and Weisz \cite[Sections 2--4]{luscher-weisz-locality}
+use exact conditional averages of link-pair products on time slabs of
+the pure four-dimensional periodic SU($3$) Wilson plaquette law with
+fixed spatial boundary links. Their application is Monte Carlo error
+reduction. The older-site gauge average here uses invariance of the
+generated SU(2) prior and keeps the remaining physical score covariance.
 Balaban's large-field renormalization \cite{balaban-large-field} develops
 an operation on the large-field portions of a four-dimensional lattice
 renormalization calculation, with ultraviolet stability addressed in
@@ -19417,6 +19570,11 @@ T.~Balaban, \emph{The variational problem and background fields in
 renormalization group method for lattice gauge theories},
 Communications in Mathematical Physics \textbf{102} (1985), 277--309.
 \url{https://doi.org/10.1007/BF01229381}.
+\bibitem{luscher-weisz-locality}
+M.~L\"uscher and P.~Weisz, \emph{Locality and exponential error reduction
+in numerical lattice gauge theory}, Journal of High Energy Physics
+\textbf{09} (2001), 010.
+\url{https://arxiv.org/abs/hep-lat/0108014}.
 \bibitem{balaban-large-field} T.~Balaban, \emph{Large field renormalization.
 I. The basic step of the $R$ operation}, Communications in Mathematical
 Physics \textbf{122} (1989), 175--202.
