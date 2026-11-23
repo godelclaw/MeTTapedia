@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/45c766676dd2ab1231f0dd58866919fc13578f05/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c00133e756eaed899d334135ae49af7ec2699cc9/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ea4bc7c4cdab4016c1d3db2f1284d876692b26dd/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
@@ -103,7 +103,9 @@ connector variance bound at fixed retention. Local defect estimates
 match the mean current response to its stationary quadratic
 under the exact older posterior. A regional Haar source has
 depth-independent constants with an explicit exterior cost.
-The older score covariance remains in the Schur comparison.
+Local alignment moments bound the mean intermediate-kernel
+contacts through every finite history. The covariance carried
+by the finest field remains in the Schur comparison.
 
 The repeatable weak-coupling step requires fresh sources from each
 generated form, depth-uniform signed reserves on the regular retained
@@ -18616,6 +18618,176 @@ mass where the potential is at least one. The missing spatial
 comparison must use cancellation or account for regions and
 their boundaries in the actual posterior.
 
+\paragraph{The mean intermediate-kernel contact and the Haar shift.}
+Vary the fields in the rooted charts by native left rotations.
+For a kernel row, let $v$ be the output quaternion, $m$ the
+mean of the sixteen ordered two-leg paths, $d=1-\langle v,m\rangle$,
+and $b$ the output speed. Set
+\[
+ J=\frac1{16}\sum_{\omega}
+      \bigl(\|a_{\omega,1}\|+\|a_{\omega,2}\|\bigr)^2
+\]
+for the speeds of the two legs. The connectors are fixed tree links.
+Both the squared mean speed and the norm of its acceleration are at
+most $J$. Each physical link occurs twice before the division by sixteen,
+so $\sum_{\text{rows}}J\leq\frac14$ times the input squared speed mass.
+The row theorem keeps the exact normalizer and gives
+\begin{equation}\label{eq:stack-native-row-contact}
+ k_s''\ \geq\ s\|\dot v-\dot m\|^2
+       -2s\sqrt d\,b^2-(32+17sd+2s\sqrt d)J .
+\end{equation}
+For $r=\|m\|\geq1/2$, the tangential coefficient of the log
+normalizer is $s\,c/r$, where $c$ is the radial Haar mean at
+width $sr$. The Ward bound $sr(1-c)\leq8$ gives $s\,c/r\geq s-16$.
+The radial subtraction is at most $8s(1-r^2)J\leq16sdJ$.
+The combined acceleration in $m$ has coefficient
+$(s\,c/r)m-sv$, of norm at most $16+sd+2s\sqrt d$.
+The remaining output contact follows from
+$\langle v,\ddot v\rangle=-\|\dot v\|^2$ and $\|m-v\|\leq2\sqrt d$.
+For $r<1/2$ we have $d\geq1/2$. The ambient Hessian of
+$\log Z_s$ is a nonnegative covariance, also at $m=0$, and
+its first derivative has norm at most $s$. Thus $17sdJ$
+absorbs the possible loss of the squared mean speed and
+the acceleration terms in $m$ on this part of the domain.
+
+Use $\|\dot v-\dot m\|^2\geq b^2/2-J$ and
+$\sqrt d\leq32d+1/128$. Summing the exact costs over the whole
+history gives
+\begin{equation}\label{eq:stack-native-contact}
+ K''\ \geq\ \frac{31s}{64}M_{\rm out}
+       -\left(\frac{65s}{256}+8\right)M_{\rm in}
+       -s\sum_{\text{rows}}d(64b^2+81J).
+\end{equation}
+$M_{\rm out}$ counts the motion of all layers except the finest,
+and $M_{\rm in}$ counts all layers except the top. Both are equal
+to the intermediate squared mass $M$ when the two end motions vanish.
+Then the sum of the deterministic row weights $64b^2+81J$ is
+at most $337M/4$. On any probability law of the exact rooted
+history with integrable defects and contacts, for fixed directions
+and for $s\geq128$, the condition
+$\mathbb E d\leq1/4096$ on rows with nonzero weight gives
+\begin{equation}\label{eq:stack-native-mean-contact}
+ \mathbb E K''\ \geq\
+       \left(\frac{59s}{256}-8-\frac{337s}{16384}\right)M
+       \ \geq\ \frac{s}{8}M .
+\end{equation}
+The finite sums and integration in this estimate include all contacts
+at zero means. These inequalities are formalized in
+\ymlean{SU2WilsonAveragedKernelHessian}.
+
+There is a full-Haar regional instance with the exterior cost still
+explicit. In \eqref{eq:kernel-stack-regional-source}, take any
+motion supported on $D$. The alignment inequality for \(d\) before
+\eqref{eq:kernel-stack-confinement} gives
+$d\leq2(\Psi_D+z)$ for every touched row. Indeed its output
+relative potential and the input support lie in $D$ and its
+incident collar, with the top relative potential zero.
+Jensen's inequality with the exact regional normalization gives
+\[
+ \mathbb E_D^\xi d
+ \ \leq\ \frac{128\log(20)|D|}{s}+46z .
+\]
+Consequently \eqref{eq:stack-native-mean-contact} applies to the
+full region if $s\geq128$ and
+$128\log(20)|D|+46sz\leq s/4096$. Its Wilson factor is constant
+under the selected rotations. This condition permits arbitrary
+remote values. Its threshold retains the region size and the
+measured collar potential. When a regional law is averaged over
+its exterior, the bound for the mean defect uses $\mathbb E z$.
+
+\emph{Choosing the correction using the same law.}
+For a fixed-end regional Haar law, let $L$ be its exact negative
+log weight and $W_A=D_A L$ for the free intermediate translations
+$A$. Differentiating the Haar change of variables once and twice
+gives $\mathbb E W_A=0$ and
+$\mathbb E D_A^2 L=\mathbb E W_A^2$.
+Differentiating a continuously differentiable mark $F$ gives
+$\operatorname{Cov}(F,W_A)=\mathbb E D_A F$.
+Compactness and smooth positivity of the actual normalized factors
+justify these differentiations over the entire region.
+Thus \eqref{eq:stack-native-mean-contact} bounds the covariance
+matrix $\mathcal H$ of the translation scores below by $sI/8$.
+
+For an upper bound assume $\mathbb E d\leq H/s$ on the touched
+rows. For $r\geq1/2$ the two ambient log-normalizer Hessian
+eigenvalues are bounded by $2s$ in tangent directions and
+$416$ in the radial direction. For $r<1/2$ the global
+bound $2s^2$ is at most $4s^2d$. Hence for $s\geq128$
+the ambient quadratic response costs at most $(4s+4s^2d)J$.
+The mean acceleration costs at most $sJ$ by the first
+log-normalizer bound. The pairing acceleration and its
+mixed term cost at most $s(2b^2+2J)$, using
+$2b\sqrt J\leq b^2+J$. Summing and averaging gives
+$\mathcal H\preceq s(15/4+H)I$. Together the lower and
+upper bounds hold if $s\geq\max(128,4096H)$. The regional
+instance takes $H=128\log(20)|D|+46sz$.
+
+In the actual law the deterministic correction minimizing
+$\operatorname{Var}(F+W_A)$ is $A_*=-\mathcal H^{-1}g$,
+where $g\cdot A=\mathbb E D_A F$. Its residual is orthogonal
+to every $W_A$. The matrix $\mathcal H$ is also the mean
+of the polarized cost Hessian, so its entries only connect
+coordinates that share a factor. This includes the adjacency
+of its layers. Put $U_*=s(15/4+H)$ and
+$\upsilon=1-s/(8U_*)$. The norm-convergent inverse series
+in $I-\mathcal H/U_*$ shows that the component of $A_*$ at
+graph distance at least $r_0$ from the support of $g$ has
+norm at most $(8/s)\upsilon^{r_0}\|g\|$. This gives a
+localized correction inside the chosen fixed-end law.
+
+A conditional correction on the finest field $Y$ also admits an
+exact formula on fibers where the score matrix is singular. Use its
+Moore--Penrose inverse $\mathcal H_Y^+$ and write
+$g_F(Y)\cdot A=\mathbb E[D_A F\mid Y]$, with $g_R$ defined
+likewise for $R$. A direction in the nullspace of $\mathcal H_Y$
+has zero score in conditional $L^2$, so both vectors belong to its
+range. The corrected marks $F^\perp,R^\perp$ add scores with
+coefficients $-\mathcal H_Y^+g_F,-\mathcal H_Y^+g_R$.
+These are measurable conditional orthogonal projections, with
+correction norms in $L^2$ bounded by the norms of the centered
+marks. The score corrections have conditional mean zero. The
+full covariance therefore satisfies the exact identity
+\begin{align*}
+ \operatorname{Cov}(F,R)
+ &= \mathbb E\bigl[g_F^\mathsf{T}\mathcal H_Y^+g_R
+           +\operatorname{Cov}(F^\perp,R^\perp\mid Y)\bigr] \\
+ &\quad+\operatorname{Cov}\bigl(\mathbb E[F\mid Y],
+                                   \mathbb E[R\mid Y]\bigr).
+\end{align*}
+For the older-response identity take $F=f$ and $R$ as above.
+The inverse estimate controls the linear correction on fibers
+with the stated moment bounds. The projected residual covariance
+and the covariance of means under the coupled finest-field law
+still require estimates.
+
+\emph{Differentiating the conditional means.}
+For a native finest-field direction $T$, let $B_T=D_T L$
+be the score of the exact joint cost, including the finest
+Wilson action. Smooth differentiation in the compact conditional
+fiber and the same projection identity give
+\[
+ D_T\mathbb E[F\mid Y]
+   =\mathbb E[D_TF\mid Y]
+      -g_F^\mathsf T\mathcal H_Y^+g_{B_T}
+      -\operatorname{Cov}(F^\perp,B_T^\perp\mid Y).
+\]
+For a free intermediate translation $A$,
+$g_{B_T}\cdot A=\mathbb E[D_A D_T L\mid Y]$.
+The only mixed derivatives are in the layer directly above $Y$.
+There the mixed derivative is
+$-s\sum_{\ell}\langle D_A v_\ell,D_T m_\ell\rangle$.
+The finest action and the center normalizer depend on $Y$
+alone with respect to this mixed derivative. The path-speed
+bound gives $\|g_{B_T}\|_2\leq s\|T\|_2/2$ on every fiber.
+Thus if the supports of $g_F$ and $g_{B_T}$ are separated by
+graph distance at least $r_0$, the inverse estimate bounds the
+projected term by $4\upsilon^{r_0}\|g_F\|_2\|T\|_2$ on fibers
+with the stated alignment moments. This isolates a decaying part
+of the derivative under the actual conditional law. The direct
+derivative and the projected covariance are retained, and the
+estimate on the derivative has yet to be converted to a
+curvature-relative bound under the marginal law of $Y$.
+
 \paragraph{A local curvature and winding bound for the primitive determinant.}
 Take one primitive older layer of the actual Wilson history, at
 width four and identity retention. Let $K(V)$ be its Hessian at
@@ -22765,6 +22937,10 @@ weighted boundary flux to construct a mean-zero Stein control variate.
 The product-Haar proof enforces the boundary identity in logarithmic
 coordinates with the exact Haar amplitude. The stationary solve and
 mixed contact budget concern the finite-coupling Wilson Hessian.
+In the finite family of native translations used after
+\eqref{eq:stack-native-mean-contact}, Haar invariance supplies the
+zero mean directly. The correction uses the actual score covariance
+matrix, with a separate coercivity hypothesis on its alignment moments.
 Louis \cite[Section~3.1 and Appendix]{louis-information} obtains the
 marginal score and observed information by differentiating a dominated
 complete-data likelihood over a fixed observation fiber under the

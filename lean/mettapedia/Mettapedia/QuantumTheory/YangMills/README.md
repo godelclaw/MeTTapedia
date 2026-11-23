@@ -7320,6 +7320,24 @@ exterior. The paper identifies the remaining collar average
 and covariance of conditional means under the finest-field
 posterior.
 
+[SU2WilsonAveragedKernelHessian.lean](SU2WilsonAveragedKernelHessian.lean)
+retains the squared difference of output and path-mean velocities
+in the exact normalized row Hessian. Its error is controlled by
+the local alignment defect and the squared speeds, including at
+zero path means. The sum of the path-speed budgets is at most a
+quarter of the input squared speed mass. Across an arbitrary
+finite history, `kernel_stack_second_lower` charges the errors
+row by row with separate finest and top motions. With these
+endpoint motions zero, `kernel_stack_mean_reserve` gives an
+expected contact of at least \(s/8\) times intermediate squared
+speed mass for \(s\ge128\), assuming integrability and mean
+alignment defect at most \(1/4096\) on the touched rows of
+the chosen law. The constants precede volume and depth.
+The paper applies this comparison with an explicit regional
+collar budget and derives the corresponding Haar score projection.
+The covariance of the projected residual and the covariance
+carried by the finest field remain open.
+
 [WilsonHaarTraceMoments.lean](WilsonHaarTraceMoments.lean) removes colour
 independence from the full-Haar correction-moment identity. With
 `c_i=(C_k B)_i` and `m_ij=partial_(j,k)c_i`, it retains both
