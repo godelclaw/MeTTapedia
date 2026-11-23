@@ -8,6 +8,8 @@ import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedNormalizerHessian
 import Mettapedia.QuantumTheory.YangMills.WilsonRootNoiseBirth
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentWard
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedGauge
+import Mettapedia.QuantumTheory.YangMills.WilsonHaarSourceFlow
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedThermalResponse
 
 /-!
 # The outgoing penalty on a coherent Wilson gauge rotation
@@ -31,9 +33,18 @@ Wilson prefix. The complete integer winding source cancels from the
 difference of these costs. On the selected logarithmic ray the group
 density gives 32 * beta * ‖a‖^2 and Haar adds its exact selected contact.
 
-These statements control the coherent rotation. Independent variations
-of cut coordinates and general selected complementary variances still
-require a physical estimate.
+At arbitrary selected roots the actual marked marginal factors into
+an orbit-invariant residual and the outgoing crossing kernels. Haar
+disintegration integrates the common rotation with its exact quaternion
+center and all original normalizers. The orbit maximum and the Laplace
+factor above it are exact. The integrated angular weight pays at least
+half the width times the difference between the sum of the norms and
+the norm of the sum, with additive entropy eight. At thermal width
+sixteen in the combined center this entropy is absent.
+
+The resulting marked slice moment uses the same residual and radial
+normalizers on both sides. The physical source and completed-reference
+comparison still requires control of that residual after integration.
 -/
 
 noncomputable section
@@ -895,21 +906,114 @@ private lemma mean_liftedGauge (n : ℕ) (D : Set (Site 4 n)) (U : Field (double
   rw [mean_gauge,frame_apply]
   simp only [regionGauge,liftedRegion,Set.mem_preimage,lowerSite_doubleSite]
 
-private lemma log_outgoing_of_matched_cut (n : ℕ) (s : ℝ) (D : Set (Site 4 n))
-    (hD : ∀l : Link 4 n,l.1∈D→l.1+step l.2∉D) (V : Field n) (g : SU2)
-    (U : Field (doubleIndex n)) (hU : ∀l : Link 4 n,crosses D l→mean U l=quaternion (V l)) :
-    Real.log (density n s (V,WilsonDyadicGeometry.gaugeAct (regionGauge (liftedRegion D) g) U))-
-      Real.log (density n s (V,U))=s*(cutSize D*(pairing g (1:ℍ)-1)) := by
-  rw [←log_outgoing_rotation n s D hD V g]
-  simp only [log_density,←sum_sub_distrib,rotatedReference_eq_gauge,mean_liftedGauge]
-  apply sum_congr rfl
-  intro l _
-  by_cases hl : crosses D l
-  · rw [hU l hl,mean_referenceLift]
-  · have hside : l.1∈D ↔ l.1+step l.2∈D := not_not.mp hl
-    have ha : l.1∉D := fun ht=>hD l ht (hside.mp ht)
-    have hb : l.1+step l.2∉D := fun ht=>ha (hside.mpr ht)
-    simp only [regionGauge,ha,hb,ite_false,frame_apply,inv_one,quaternion_one,one_mul,mul_one,sub_self]
+/-- The action of the common cell gauge on the actual relative roots. -/
+def rotateRoots (n : ℕ) (D : Set (Site 4 n)) (V : Field n) (g : SU2)
+    (u : RootConfig n) : RootConfig n :=
+  fun i => rotateRootValue n D V g i (u i)
+
+private lemma continuous_rotateRootValue (n : ℕ) (D : Set (Site 4 n))
+    (V : Field n) (i : RootIndex n) :
+    Continuous (fun p : SU2 × SU2 => rotateRootValue n D V p.1 i p.2) := by
+  dsimp only [rotateRootValue,regionGauge]
+  split_ifs <;> fun_prop
+
+lemma rotateRoots_one (n : ℕ) (D : Set (Site 4 n)) (V : Field n) (g : SU2) :
+    rotateRoots n D V g 1 = rotationRoots n D V g :=
+  funext (rotateRootValue_one n D V g)
+
+lemma rotateRoots_identity (n : ℕ) (D : Set (Site 4 n)) (V : Field n)
+    (u : RootConfig n) : rotateRoots n D V 1 u = u := by
+  funext i
+  simp [rotateRoots,rotateRootValue,regionGauge_one]
+
+lemma rotateRoots_mul (n : ℕ) (D : Set (Site 4 n)) (V : Field n)
+    (g h : SU2) (u : RootConfig n) :
+    rotateRoots n D V g (rotateRoots n D V h u) = rotateRoots n D V (g*h) u := by
+  funext i
+  dsimp only [rotateRoots,rotateRootValue,regionGauge]
+  split_ifs <;> group
+
+/-- Outgoing links whose two endpoints receive different gauge values. -/
+def cutLinks {n : ℕ} (D : Set (Site 4 n)) : Finset (Link 4 n) :=
+  univ.filter (crosses D)
+
+@[simp] lemma mem_cutLinks {n : ℕ} (D : Set (Site 4 n)) (l : Link 4 n) :
+    l∈cutLinks D ↔ crosses D l := by simp [cutLinks]
+
+/-- The angular center in the frame of the fixed retained field. The
+conjugation accounts for rotating the mean while the retained link stays fixed. -/
+def outgoingCenter (n : ℕ) (D : Set (Site 4 n)) (V : Field n)
+    (u : RootConfig n) : ℍ :=
+  ∑l∈cutLinks D, star (boundaryCenterRow D V (mean (rootedSection n V u)) l)
+
+def outgoingNormalizer (n : ℕ) (s : ℝ) (D : Set (Site 4 n)) (V : Field n)
+    (u : RootConfig n) : ℝ :=
+  ∏l∈cutLinks D, Z s (mean (rootedSection n V u) l)
+
+def cutKernel (n : ℕ) (s : ℝ) (D : Set (Site 4 n)) (V : Field n)
+    (u : RootConfig n) : ℝ :=
+  ∏l∈cutLinks D, rho s (mean (rootedSection n V u) l) (V l)
+
+private def remainingKernel (n : ℕ) (s : ℝ) (D : Set (Site 4 n)) (V : Field n)
+    (U : Field (doubleIndex n)) : ℝ :=
+  ∏l∈(cutLinks D)ᶜ, rho s (mean U l) (V l)
+
+private lemma continuous_remainingKernel (n : ℕ) (s : ℝ) (D : Set (Site 4 n))
+    (V : Field n) : Continuous (remainingKernel n s D V) := by
+  unfold remainingKernel
+  exact continuous_finsetProd _ (fun l _=>continuous_rho.comp
+    ((continuous_const.prodMk (SU2WilsonAveragedPaths.continuous_mean l)).prodMk continuous_const))
+
+private lemma pairing_rotated_mean {n : ℕ} (D : Set (Site 4 n)) (V : Field n)
+    (M : Link 4 n → ℍ) (g : SU2) (l : Link 4 n) (hl : crosses D l) :
+    pairing (V l) (frame (regionGauge D g l.1) (regionGauge D g (l.1+step l.2)) (M l)) =
+      pairing g (star (boundaryCenterRow D V M l)) := by
+  let a := regionGauge D g l.1
+  let b := regionGauge D g (l.1+step l.2)
+  have h := pairing_frame a b (a⁻¹*V l*b) (M l)
+  have he : a*(a⁻¹*V l*b)*b⁻¹=V l := by group
+  rw [he] at h
+  change pairing (V l) (frame a b (M l))=_
+  rw [h]
+  by_cases hp : l.1∈D
+  · have hq : l.1+step l.2∉D := fun hq=>hl ⟨fun _=>hq,fun _=>hp⟩
+    simp only [a,b,regionGauge,hp,hq,ite_true,ite_false,mul_one,boundaryCenterRow]
+    rw [pairing_outward,pairing_conjugate]
+  · have hq : l.1+step l.2∈D := by
+      by_contra hq
+      exact hl ⟨fun h=>False.elim (hp h),fun h=>False.elim (hq h)⟩
+    simp only [a,b,regionGauge,hp,hq,ite_true,ite_false,inv_one,one_mul,boundaryCenterRow]
+    simpa only [inv_inv,pairing_conjugate] using pairing_inward (V l) g⁻¹ (M l)
+
+/-- The exact angular dependence for arbitrary selected roots. Every
+individual outgoing Haar normalizer is retained, including zeros of the means. -/
+theorem cutKernel_rotateRoots (n : ℕ) (s : ℝ) (D : Set (Site 4 n)) (V : Field n)
+    (g : SU2) (u : RootConfig n) :
+    cutKernel n s D V (rotateRoots n D V g u) =
+      Real.exp (s*pairing g (outgoingCenter n D V u)) / outgoingNormalizer n s D V u := by
+  have hf : rootedSection n V (rotateRoots n D V g u) =
+      WilsonDyadicGeometry.gaugeAct (regionGauge (liftedRegion D) g) (rootedSection n V u) :=
+    rootedSection_rotateRootValue n D V g u
+  unfold cutKernel outgoingCenter outgoingNormalizer
+  rw [hf,pairing_sum,mul_sum,Real.exp_sum]
+  simp only [rho,weight,ContinuousMap.coe_mk,prod_div_distrib,mean_liftedGauge,Z_frame]
+  congr 1
+  apply prod_congr rfl
+  intro l hl
+  rw [pairing_rotated_mean D V _ g l ((mem_cutLinks D l).mp hl)]
+
+private lemma remainingKernel_rotate (n : ℕ) (s : ℝ) (D : Set (Site 4 n))
+    (hD : ∀l : Link 4 n,l.1∈D→l.1+step l.2∉D) (V : Field n)
+    (U : Field (doubleIndex n)) (g : SU2) :
+    remainingKernel n s D V (WilsonDyadicGeometry.gaugeAct (regionGauge (liftedRegion D) g) U) =
+      remainingKernel n s D V U := by
+  unfold remainingKernel
+  apply prod_congr rfl
+  intro l h
+  have he : l.1∈D ↔ l.1+step l.2∈D := not_not.mp (by simpa [crosses] using h)
+  have ha : l.1∉D := fun ht=>hD l ht (he.mp ht)
+  have hb : l.1+step l.2∉D := fun ht=>ha (he.mpr ht)
+  simp [mean_liftedGauge,regionGauge,ha,hb]
 
 /-- Fill the selected coordinates, leaving the entire complementary group
 configuration independent. -/
@@ -923,6 +1027,35 @@ def fillRoots {n : ℕ} (S : Finset (RootIndex n)) (u : RootConfig n)
   intro i
   unfold fillRoots
   split_ifs <;> fun_prop
+
+/-- Remove the cut kernel pointwise before Haar integration. The entire
+unselected current field and older marginal remain under the actual
+generated, marked law. -/
+def selectedResidual (n : ℕ) (s : ℝ) (D : Set (Site 4 n))
+    (A : C(Field (doubleIndex (doubleIndex n)),ℝ)) (V : Field n)
+    (S : Finset (RootIndex n)) (M : C(Field (doubleIndex n),ℝ))
+    (u : RootConfig n) : ℝ :=
+  ∫b : {i : RootIndex n // i∉S}→SU2,
+    let U := rootedSection n V (fillRoots S u b)
+    coarseDensity (doubleIndex n) s A U*M U*remainingKernel n s D V U
+
+private lemma density_eq_cut_mul (n : ℕ) (s : ℝ) (D : Set (Site 4 n))
+    (V : Field n) (S : Finset (RootIndex n))
+    (hS : ∀l : Link 4 n,crosses D l→meanSupport n l⊆S)
+    (u : RootConfig n) (b : {i : RootIndex n // i∉S}→SU2) :
+    density n s (V,rootedSection n V (fillRoots S u b)) =
+      cutKernel n s D V u * remainingKernel n s D V (rootedSection n V (fillRoots S u b)) := by
+  let U := rootedSection n V (fillRoots S u b)
+  let f (l : Link 4 n) := rho s (mean U l) (V l)
+  change (∏l,f l)=(∏l∈cutLinks D,rho s (mean (rootedSection n V u) l) (V l))*
+    (∏l∈(cutLinks D)ᶜ,f l)
+  rw [←prod_mul_prod_compl (cutLinks D) f]
+  apply congrArg (fun a : ℝ=>a*(∏l∈(cutLinks D)ᶜ,f l))
+  apply prod_congr rfl
+  intro l hl
+  change rho s (mean (rootedSection n V (fillRoots S u b)) l) (V l)=_
+  rw [mean_rootedSection_depends n V l (fillRoots S u b) u
+    (fun i hi=>by simp only [fillRoots,dite_eq_left (hS l ((mem_cutLinks D l).mp hl) hi)])]
 
 /-- The actual selected group density with the entire complementary current
 Haar configuration integrated. A current gauge-invariant mark can be retained. -/
@@ -939,6 +1072,93 @@ lemma selectedWeight_pos (n : ℕ) (s : ℝ) (A : C(Field (doubleIndex (doubleIn
     ⟨fun b=>currentWeight n s A V (fillRoots S u b)*M (rootedSection n V (fillRoots S u b)),by fun_prop⟩
     (fun b=>mul_pos (currentWeight_pos n s A hA V (fillRoots S u b)) (hM _))
 
+theorem selectedWeight_factor (n : ℕ) (s : ℝ) (D : Set (Site 4 n))
+    (A : C(Field (doubleIndex (doubleIndex n)),ℝ)) (V : Field n)
+    (S : Finset (RootIndex n)) (hS : ∀l : Link 4 n,crosses D l→meanSupport n l⊆S)
+    (M : C(Field (doubleIndex n),ℝ)) (u : RootConfig n) :
+    selectedWeight n s A V S M u = cutKernel n s D V u * selectedResidual n s D A V S M u := by
+  rw [selectedWeight,selectedResidual,←integral_const_mul]
+  congr 1
+  funext b
+  simp only [currentWeight,ContinuousMap.coe_mk,density_eq_cut_mul n s D V S hS]
+  ring
+
+/-- The residual density is constant on each common gauge orbit, with the
+entire complement and older history under their original Haar integrals. -/
+theorem selectedResidual_rotateRoots (n : ℕ) (s : ℝ) (D : Set (Site 4 n))
+    (hD : ∀l : Link 4 n,l.1∈D→l.1+step l.2∉D) (V : Field n)
+    (S : Finset (RootIndex n))
+    (A : C(Field (doubleIndex (doubleIndex n)),ℝ))
+    (hAg : ∀ (h : Site 4 (doubleIndex (doubleIndex n))→SU2) X,
+      A (WilsonDyadicGeometry.gaugeAct h X)=A X)
+    (M : C(Field (doubleIndex n),ℝ))
+    (hMg : ∀ (h : Site 4 (doubleIndex n)→SU2) X,M (WilsonDyadicGeometry.gaugeAct h X)=M X)
+    (g : SU2) (u : RootConfig n) :
+    selectedResidual n s D A V S M (rotateRoots n D V g u)=
+      selectedResidual n s D A V S M u := by
+  let B := {i : RootIndex n // i∉S}→SU2
+  let rotate (b : B) : B := fun i=>rotateRootValue n D V g i.val (b i)
+  have hm : MeasurePreserving rotate (volume : Measure B) volume := by
+    apply measurePreserving_pi (fun _=>(volume : Measure SU2)) (fun _=>volume)
+    intro i
+    exact (measurePreserving_mul_right volume _).comp (measurePreserving_mul_left volume _)
+  have hfill (b : B) : fillRoots S (rotateRoots n D V g u) (rotate b) =
+      rotateRoots n D V g (fillRoots S u b) := by
+    funext i
+    by_cases hi : i∈S <;> simp [fillRoots,rotateRoots,rotate,hi]
+  let F (v : RootConfig n) (b : B) : ℝ :=
+    let U := rootedSection n V (fillRoots S v b)
+    coarseDensity (doubleIndex n) s A U*M U*remainingKernel n s D V U
+  have hf : Continuous (F (rotateRoots n D V g u)) := by
+    let U := fun b : B=>rootedSection n V (fillRoots S (rotateRoots n D V g u) b)
+    have hU : Continuous U := by dsimp only [U]; fun_prop
+    exact (((coarseDensity (doubleIndex n) s A).continuous.comp hU).mul
+      (M.continuous.comp hU)).mul ((continuous_remainingKernel n s D V).comp hU)
+  have hIntegral := integral_map_of_stronglyMeasurable
+    (μ:=(volume : Measure B)) hm.measurable hf.stronglyMeasurable
+  rw [hm.map_eq] at hIntegral
+  change (∫b : B,F (rotateRoots n D V g u) b)=∫b : B,F (rotateRoots n D V g u) (rotate b) at hIntegral
+  change (∫b : B,F (rotateRoots n D V g u) b)=∫b : B,F u b
+  rw [hIntegral]
+  congr 1
+  funext b
+  dsimp only [F]
+  rw [hfill]
+  have he : rootedSection n V (rotateRoots n D V g (fillRoots S u b)) =
+      WilsonDyadicGeometry.gaugeAct (regionGauge (liftedRegion D) g)
+        (rootedSection n V (fillRoots S u b)) := rootedSection_rotateRootValue n D V g _
+  rw [he,SU2WilsonAveragedGauge.coarseDensity_gauge (doubleIndex n) s A hAg,hMg,
+    remainingKernel_rotate n s D hD]
+
+/-- At every selected field the complete angular law has one quaternion
+center and the product of the actual outgoing normalizers. -/
+theorem selectedWeight_rotateRoots (n : ℕ) (s : ℝ) (D : Set (Site 4 n))
+    (hD : ∀l : Link 4 n,l.1∈D→l.1+step l.2∉D) (V : Field n)
+    (S : Finset (RootIndex n)) (hS : ∀l : Link 4 n,crosses D l→meanSupport n l⊆S)
+    (A : C(Field (doubleIndex (doubleIndex n)),ℝ))
+    (hAg : ∀ (h : Site 4 (doubleIndex (doubleIndex n))→SU2) X,
+      A (WilsonDyadicGeometry.gaugeAct h X)=A X)
+    (M : C(Field (doubleIndex n),ℝ))
+    (hMg : ∀ (h : Site 4 (doubleIndex n)→SU2) X,M (WilsonDyadicGeometry.gaugeAct h X)=M X)
+    (g : SU2) (u : RootConfig n) :
+    selectedWeight n s A V S M (rotateRoots n D V g u) =
+      Real.exp (s*pairing g (outgoingCenter n D V u))/outgoingNormalizer n s D V u *
+        selectedResidual n s D A V S M u := by
+  rw [selectedWeight_factor n s D A V S hS,cutKernel_rotateRoots,
+    selectedResidual_rotateRoots n s D hD V S A hAg M hMg]
+
+private lemma pairing_outgoingCenter_one (n : ℕ) (D : Set (Site 4 n))
+    (V : Field n) (g : SU2) :
+    pairing g (outgoingCenter n D V 1)=cutSize D*pairing g (1:ℍ) := by
+  unfold outgoingCenter cutSize
+  rw [pairing_sum,sum_mul]
+  simp only [ite_mul,one_mul,zero_mul,←Finset.sum_filter]
+  apply sum_congr rfl
+  intro l hl
+  have hm : mean (referenceLift V) = fun l=>quaternion (V l) := funext (mean_referenceLift V)
+  simp only [rootedSection_one,hm,boundaryCenterRow_self,
+    (mem_cutLinks D l).mp hl,ite_true,star_one]
+
 /-- Exact coherent rotation of a selected marginal. The affected outgoing
 means are among the selected coordinates. Every other current coordinate
 and the complete older history are integrated with their original Haar law.
@@ -954,54 +1174,15 @@ theorem selectedWeight_rotation (n : ℕ) (s : ℝ) (D : Set (Site 4 n))
     (g : SU2) :
     selectedWeight n s A V S M (rotationRoots n D V g)=
       Real.exp (-s*cutSize D*potential g)*selectedWeight n s A V S M 1 := by
-  let B := {i : RootIndex n // i∉S}→SU2
-  let rotate (b : B) : B := fun i=>rotateRootValue n D V g i.val (b i)
-  have hm : MeasurePreserving rotate (volume : Measure B) volume := by
-    apply measurePreserving_pi (fun _=>(volume : Measure SU2)) (fun _=>volume)
-    intro i
-    exact (measurePreserving_mul_right volume _).comp (measurePreserving_mul_left volume _)
-  have hfill (b : B) :
-      fillRoots S (rotationRoots n D V g) (rotate b)=
-        fun i=>rotateRootValue n D V g i (fillRoots S 1 b i) := by
-    funext i
-    by_cases hi : i∈S
-    · simp only [fillRoots,dite_eq_left hi,Pi.one_apply,rotateRootValue_one]
-    · simp only [fillRoots,dite_eq_right hi,rotate]
-  let F (b : B) := currentWeight n s A V (fillRoots S (rotationRoots n D V g) b)*
-    M (rootedSection n V (fillRoots S (rotationRoots n D V g) b))
-  have hF : Continuous F := by dsimp only [F];fun_prop
-  have hIntegral := integral_map_of_stronglyMeasurable
-    (μ:=(volume : Measure B)) hm.measurable hF.stronglyMeasurable
-  rw [hm.map_eq] at hIntegral
-  change (∫b : B,F b)=∫b : B,F (rotate b) at hIntegral
-  change (∫b : B,F b) = _
-  rw [hIntegral,selectedWeight,←integral_const_mul]
-  apply integral_congr_ae
-  filter_upwards [] with b
-  dsimp only [F]
-  rw [hfill,rootedSection_rotateRootValue,hMg]
-  let G := regionGauge (liftedRegion D) g
-  let U := rootedSection n V (fillRoots S 1 b)
-  have hU (l : Link 4 n) (hl : crosses D l) : mean U l=quaternion (V l) := by
-    rw [show U=rootedSection n V (fillRoots S 1 b) from rfl]
-    have he := mean_rootedSection_depends n V l (fillRoots S 1 b) 1
-      (fun i hi=>by simp only [fillRoots,dite_eq_left (hS l hl hi)])
-    rw [he,rootedSection_one,mean_referenceLift]
-  have hout := congrArg Real.exp (log_outgoing_of_matched_cut n s D hD V g U hU)
-  rw [Real.exp_sub,Real.exp_log (density_pos _ _ _),Real.exp_log (density_pos _ _ _)] at hout
-  have hou := (div_eq_iff (density_pos _ _ _).ne').mp hout
-  have hp : s*(cutSize D*(pairing g (1:ℍ)-1))= -s*cutSize D*potential g := by
+  have h₀ := selectedWeight_rotateRoots n s D hD V S hS A hAg M hMg 1 1
+  rw [rotateRoots_identity,pairing_outgoingCenter_one,pairing_one_one,mul_one] at h₀
+  rw [←rotateRoots_one,selectedWeight_rotateRoots n s D hD V S hS A hAg M hMg,
+    pairing_outgoingCenter_one,h₀]
+  have he : -s*cutSize D*potential g+s*cutSize D=s*(cutSize D*pairing g (1:ℍ)) := by
     rw [SU2WilsonBlockIntegration.Thermal.potential_eq,scalar_eq_quaternion_re,←pairing_one]
     ring
-  rw [hp] at hou
-  have hc := SU2WilsonAveragedGauge.coarseDensity_gauge (doubleIndex n) s A hAg G U
-  change (coarseDensity (doubleIndex n) s A (rootedSection n V
-      (fun i=>rotateRootValue n D V g i (fillRoots S 1 b i)))*
-      density n s (V,rootedSection n V (fun i=>rotateRootValue n D V g i (fillRoots S 1 b i))))*M U=
-      Real.exp (-s*cutSize D*potential g)*(coarseDensity (doubleIndex n) s A U*density n s (V,U)*M U)
-  rw [rootedSection_rotateRootValue,hc,hou]
+  rw [←he,Real.exp_add]
   ring
-
 
 
 /-- The current curvature mark with all integer winding paths retained. -/
@@ -1258,5 +1439,671 @@ theorem wilson_selected_rotation_coordinate_reserve (n h j : ℕ) {β : ℝ} (h�
     (div_nonneg hβ (by norm_num : (0:ℝ)≤2))
   linarith only [hh]
 
+
+private def radialLog (r : ℝ) : ℝ := Real.log (radialZ 1 r)
+
+private lemma radialLog_scale (s r : ℝ) :
+    radialLog (s*r)=Real.log (radialZ s r) := by
+  simp only [radialLog,radialZ_eq,one_mul]
+
+private lemma hasDerivAt_radialLog (r : ℝ) :
+    HasDerivAt radialLog (radialMean 1 r) r := by
+  unfold radialLog
+  simpa only [one_mul] using hasDerivAt_log_radialZ 1 r
+
+private lemma radialLog_mono : MonotoneOn radialLog (Set.Ici 0) := by
+  apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici (0:ℝ))
+    (fun r _ => (hasDerivAt_radialLog r).continuousAt.continuousWithinAt)
+    (fun r _ => (hasDerivAt_radialLog r).hasDerivWithinAt)
+  intro r hr
+  exact SU2WilsonAveragedThermalResponse.radialMean_nonneg (by norm_num)
+    (interior_subset hr)
+
+private lemma radialMean_half {r : ℝ} (hr : 16 ≤ r) : 1/2 ≤ radialMean 1 r := by
+  have hp : 0 < r := by linarith
+  have h := normalizer_coefficient_le hp.le
+  have he : radialMean 1 r = radialMean r 1 := by
+    simpa only [one_mul] using SU2WilsonAveragedNormalizer.radialMean_scale 1 r
+  rw [← he] at h
+  by_contra! hm
+  have hl := mul_lt_mul_of_pos_left (show (1:ℝ)/2 < 1-radialMean 1 r by linarith) hp
+  linarith
+
+private lemma radialLog_half_mono : MonotoneOn (fun r : ℝ => radialLog r-r/2) (Set.Ici 16) := by
+  have hd (r : ℝ) : HasDerivAt (fun t : ℝ => radialLog t-t/2) (radialMean 1 r-1/2) r :=
+    (hasDerivAt_radialLog r).sub ((hasDerivAt_id r).div_const 2)
+  apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici (16:ℝ))
+    (fun r _ => (hd r).continuousAt.continuousWithinAt)
+    (fun r _ => (hd r).hasDerivWithinAt)
+  intro r hr
+  exact sub_nonneg.mpr (radialMean_half (interior_subset hr))
+
+/-- The radial integral retains a linear angular price up to a fixed
+entropy even if the combined center has zero norm. -/
+private lemma radialLog_gap {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) :
+    (b-a)/2-8 ≤ radialLog b-radialLog a := by
+  by_cases hb : b ≤ 16
+  · have h := radialLog_mono ha (ha.trans hab) hab
+    linarith
+  by_cases ha' : 16 ≤ a
+  · have h := radialLog_half_mono ha' (ha'.trans hab) hab
+    linarith
+  · have h := radialLog_half_mono (show (16:ℝ)≤16 by rfl) (le_of_not_ge hb) (le_of_not_ge hb)
+    have h' := radialLog_mono ha (by norm_num : (0:ℝ)≤16) (le_of_not_ge ha')
+    linarith
+
+private lemma radialMean_monotone : Monotone (radialMean 1) := by
+  apply monotone_of_deriv_nonneg
+    (fun r => (hasDerivAt_radialMean_variance 1 r).differentiableAt)
+  intro r
+  rw [(hasDerivAt_radialMean_variance 1 r).deriv, one_mul, one_mul]
+  exact radialVariance_nonneg _
+
+private lemma radialLog_increment_mono {c : ℝ} (hc : 0 ≤ c) :
+    Monotone (fun r : ℝ => radialLog (r+c)-radialLog r) := by
+  have hd (r : ℝ) : HasDerivAt (fun t : ℝ => radialLog (t+c)-radialLog t)
+      (radialMean 1 (r+c)-radialMean 1 r) r := by
+    have h : HasDerivAt (fun t : ℝ => radialLog (t+c)) (radialMean 1 (r+c)) r := by
+      simpa only [mul_one,Function.comp_def,id_eq] using
+        (hasDerivAt_radialLog (r+c)).comp r ((hasDerivAt_id r).add_const c)
+    exact h.sub (hasDerivAt_radialLog r)
+  apply monotone_of_deriv_nonneg (fun r => (hd r).differentiableAt)
+  intro r
+  rw [(hd r).deriv]
+  exact sub_nonneg.mpr (radialMean_monotone (le_add_of_nonneg_right hc))
+
+private lemma radialLog_aligned_le {ι : Type*} (L : Finset ι) {s : ℝ} (hs : 0 ≤ s)
+    (r : ι → ℝ) (hr : ∀i∈L, 0 ≤ r i ∧ r i ≤ s) :
+    radialLog (∑i∈L,r i)-(∑i∈L,radialLog (r i)) ≤
+      radialLog (L.card*s)-L.card*radialLog s := by
+  induction L using Finset.induction_on with
+  | empty => simp
+  | @insert i L hi ih =>
+    have hi0 := hr i (mem_insert_self i L)
+    have hL (k : ι) (hk : k∈L) := hr k (mem_insert_of_mem hk)
+    have hA : (∑k∈L,r k) ≤ L.card*s := by
+      calc
+        _ ≤ ∑ _k∈L,s := sum_le_sum (fun k hk => (hL k hk).2)
+        _ = _ := by simp
+    have h₁ := radialLog_increment_mono hi0.1 hA
+    have h₂ := radialLog_increment_mono (mul_nonneg (Nat.cast_nonneg L.card) hs) hi0.2
+    simp only at h₁ h₂
+    rw [add_comm (r i) (L.card*s), add_comm s (L.card*s)] at h₂
+    simp only [sum_insert hi,card_insert_of_notMem hi,Nat.cast_add,Nat.cast_one,add_mul,one_mul]
+    rw [add_comm (r i) (∑k∈L,r k)]
+    linarith only [h₁,h₂,ih hL]
+
+/-- The spread of the oriented outgoing means after quotienting the
+common rotation. The definition also covers arbitrary short means. -/
+def outgoingAngularDeficit (n : ℕ) (D : Set (Site 4 n)) (V : Field n)
+    (u : RootConfig n) : ℝ :=
+  (∑l∈cutLinks D, ‖mean (rootedSection n V u) l‖)-‖outgoingCenter n D V u‖
+
+private lemma norm_outgoingCenter_le (n : ℕ) (D : Set (Site 4 n)) (V : Field n)
+    (u : RootConfig n) :
+    ‖outgoingCenter n D V u‖ ≤ ∑l∈cutLinks D, ‖mean (rootedSection n V u) l‖ := by
+  unfold outgoingCenter
+  refine (norm_sum_le _ _).trans (sum_le_sum (fun l hl=>?_))
+  have h := (mem_cutLinks D l).mp hl
+  by_cases ha : l.1∈D <;> by_cases hb : l.1+step l.2∈D
+  · exact (h ⟨fun _=>hb,fun _=>ha⟩).elim
+  · simp [boundaryCenterRow,ha,hb,norm_mul,norm_quaternion]
+  · simp [boundaryCenterRow,ha,hb,norm_mul,norm_quaternion]
+  · exact (h ⟨fun h=>False.elim (ha h),fun h=>False.elim (hb h)⟩).elim
+
+lemma outgoingAngularDeficit_nonneg (n : ℕ) (D : Set (Site 4 n)) (V : Field n)
+    (u : RootConfig n) : 0 ≤ outgoingAngularDeficit n D V u :=
+  sub_nonneg.mpr (norm_outgoingCenter_le n D V u)
+
+theorem outgoingCenter_rotateRoots (n : ℕ) (D : Set (Site 4 n)) (V : Field n)
+    (g : SU2) (u : RootConfig n) :
+    outgoingCenter n D V (rotateRoots n D V g u)=
+      outgoingCenter n D V u*quaternion g⁻¹ := by
+  unfold outgoingCenter
+  have he : rootedSection n V (rotateRoots n D V g u) =
+      WilsonDyadicGeometry.gaugeAct (regionGauge (liftedRegion D) g) (rootedSection n V u) :=
+    rootedSection_rotateRootValue n D V g u
+  rw [he,sum_mul]
+  apply sum_congr rfl
+  intro l hl
+  have h := (mem_cutLinks D l).mp hl
+  by_cases h₁ : l.1∈D <;> by_cases h₂ : l.1+step l.2∈D
+  · exact (h ⟨fun _=>h₂,fun _=>h₁⟩).elim
+  · simp only [boundaryCenterRow,mean_liftedGauge,regionGauge,h₁,h₂,ite_true,ite_false,
+      frame_apply,inv_one,quaternion_one,mul_one,star_mul,quaternion_inv_star,mul_assoc]
+  · simp [boundaryCenterRow,mean_liftedGauge,regionGauge,h₁,h₂,mul_assoc]
+  · exact (h ⟨fun h=>False.elim (h₁ h),fun h=>False.elim (h₂ h)⟩).elim
+
+/-- The disagreement of the outgoing means is constant under the
+common rotation of the selected cell. -/
+theorem outgoingAngularDeficit_rotateRoots (n : ℕ) (D : Set (Site 4 n)) (V : Field n)
+    (g : SU2) (u : RootConfig n) :
+    outgoingAngularDeficit n D V (rotateRoots n D V g u)=outgoingAngularDeficit n D V u := by
+  unfold outgoingAngularDeficit
+  rw [outgoingCenter_rotateRoots,norm_mul,norm_quaternion,mul_one]
+  have he : rootedSection n V (rotateRoots n D V g u) =
+      WilsonDyadicGeometry.gaugeAct (regionGauge (liftedRegion D) g) (rootedSection n V u) :=
+    rootedSection_rotateRootValue n D V g u
+  rw [he]
+  apply congrArg (fun a : ℝ => a-‖outgoingCenter n D V u‖)
+  apply sum_congr rfl
+  intro l _
+  rw [mean_liftedGauge,(frame _ _).norm_map]
+
+/-- The exact outgoing factor after integrating the common rotation. -/
+def orbitCutWeight (n : ℕ) (s : ℝ) (D : Set (Site 4 n)) (V : Field n)
+    (u : RootConfig n) : ℝ :=
+  Z s (outgoingCenter n D V u) / outgoingNormalizer n s D V u
+
+/-- Reference with the same outgoing radial data and with aligned centers. -/
+def alignedCutWeight (n : ℕ) (s : ℝ) (D : Set (Site 4 n)) (V : Field n)
+    (u : RootConfig n) : ℝ :=
+  radialZ s (∑l∈cutLinks D, ‖mean (rootedSection n V u) l‖) /
+    outgoingNormalizer n s D V u
+
+private lemma outgoingNormalizer_pos (n : ℕ) (s : ℝ) (D : Set (Site 4 n))
+    (V : Field n) (u : RootConfig n) : 0 < outgoingNormalizer n s D V u :=
+  prod_pos (fun _ _ => Z_pos _ _)
+
+private lemma orbitCutWeight_le_exp (n : ℕ) (s : ℝ) (D : Set (Site 4 n)) (V : Field n)
+    (u : RootConfig n) (B : ℝ)
+    (h : radialLog (s*‖outgoingCenter n D V u‖) ≤
+      B + radialLog (s*∑l∈cutLinks D, ‖mean (rootedSection n V u) l‖)) :
+    orbitCutWeight n s D V u ≤ Real.exp B*alignedCutWeight n s D V u := by
+  rw [radialLog_scale,radialLog_scale] at h
+  have he := Real.exp_le_exp.mpr h
+  rw [Real.exp_log (radialZ_pos s _),Real.exp_add,Real.exp_log (radialZ_pos s _)] at he
+  unfold orbitCutWeight alignedCutWeight
+  rw [Z_eq_radial,←mul_div_assoc]
+  exact div_le_div_of_nonneg_right he (outgoingNormalizer_pos n s D V u).le
+
+/-- Global angular price on the transverse differences, with all original
+radial factors unchanged and no small-field restriction. -/
+theorem orbitCutWeight_angular_le (n : ℕ) {s : ℝ} (hs : 0 ≤ s)
+    (D : Set (Site 4 n)) (V : Field n) (u : RootConfig n) :
+    orbitCutWeight n s D V u ≤
+      Real.exp (8-(s/2)*outgoingAngularDeficit n D V u)*alignedCutWeight n s D V u := by
+  let R := ‖outgoingCenter n D V u‖
+  let c := ∑l∈cutLinks D, ‖mean (rootedSection n V u) l‖
+  have hR : 0 ≤ s*R := mul_nonneg hs (norm_nonneg _)
+  have hRc : s*R ≤ s*c := mul_le_mul_of_nonneg_left (norm_outgoingCenter_le n D V u) hs
+  have he := radialLog_gap hR hRc
+  apply orbitCutWeight_le_exp
+  change radialLog (s*R) ≤ 8-(s/2)*(c-R)+radialLog (s*c)
+  linarith only [he]
+
+/-- Once the combined thermal width is at least sixteen, the same
+angular comparison has no additive cost. -/
+theorem orbitCutWeight_angular_le_of_large_center (n : ℕ) {s : ℝ} (hs : 0 ≤ s)
+    (D : Set (Site 4 n)) (V : Field n) (u : RootConfig n)
+    (hR : 16 ≤ s*‖outgoingCenter n D V u‖) :
+    orbitCutWeight n s D V u ≤
+      Real.exp (-(s/2)*outgoingAngularDeficit n D V u)*alignedCutWeight n s D V u := by
+  let R := ‖outgoingCenter n D V u‖
+  let c := ∑l∈cutLinks D, ‖mean (rootedSection n V u) l‖
+  have hRc : s*R ≤ s*c := mul_le_mul_of_nonneg_left (norm_outgoingCenter_le n D V u) hs
+  have he := radialLog_half_mono hR (hR.trans hRc) hRc
+  apply orbitCutWeight_le_exp
+  change radialLog (s*R) ≤ -(s/2)*(c-R)+radialLog (s*c)
+  linarith only [he]
+
+theorem orbitCutWeight_le_aligned (n : ℕ) {s : ℝ} (hs : 0 ≤ s)
+    (D : Set (Site 4 n)) (V : Field n) (u : RootConfig n) :
+    orbitCutWeight n s D V u ≤ alignedCutWeight n s D V u := by
+  unfold orbitCutWeight alignedCutWeight
+  apply div_le_div_of_nonneg_right _ (outgoingNormalizer_pos n s D V u).le
+  rw [Z_eq_radial]
+  change radialZ s ‖outgoingCenter n D V u‖ ≤ radialZ s _
+  apply (Real.log_le_log_iff (radialZ_pos s _) (radialZ_pos s _)).mp
+  rw [←radialLog_scale,←radialLog_scale]
+  exact radialLog_mono (mul_nonneg hs (norm_nonneg _))
+    (mul_nonneg hs (sum_nonneg (fun _ _=>norm_nonneg _)))
+    (mul_le_mul_of_nonneg_left (norm_outgoingCenter_le n D V u) hs)
+
+/-- Aligned radial arrays have their largest integrated weight when all
+means have unit norm. This bound includes the zero-mean regime. -/
+theorem alignedCutWeight_le_matched (n : ℕ) {s : ℝ} (hs : 0 ≤ s)
+    (D : Set (Site 4 n)) (V : Field n) (u : RootConfig n) :
+    alignedCutWeight n s D V u ≤ radialZ s (cutLinks D).card / (radialZ s 1)^(cutLinks D).card := by
+  let L := cutLinks D
+  let q := mean (rootedSection n V u)
+  let c := ∑k∈L, ‖q k‖
+  have ha := radialLog_aligned_le L hs (fun k=>s*‖q k‖)
+    (fun k _=>⟨mul_nonneg hs (norm_nonneg _),by
+      simpa only [mul_one] using mul_le_mul_of_nonneg_left (norm_mean_le _ k) hs⟩)
+  have hSum : (∑k∈L,s*‖q k‖) = s*c := (mul_sum ..).symm
+  rw [hSum,mul_comm (L.card:ℝ) s] at ha
+  have h1 : radialLog s = Real.log (radialZ s 1) := by
+    simpa only [mul_one] using radialLog_scale s 1
+  simp only [radialLog_scale,h1] at ha
+  change radialZ s c / (∏k∈L,Z s (q k)) ≤ radialZ s L.card / (radialZ s 1)^L.card
+  have hP : 0 < ∏k∈L,Z s (q k) := prod_pos (fun _ _=>Z_pos _ _)
+  have hB : 0 < (radialZ s 1)^L.card := pow_pos (radialZ_pos s 1) _
+  rw [←Real.log_le_log_iff (div_pos (radialZ_pos _ _) hP) (div_pos (radialZ_pos _ _) hB)]
+  rw [Real.log_div (radialZ_pos _ _).ne' hP.ne', Real.log_div (radialZ_pos _ _).ne' hB.ne',
+    Real.log_prod (fun k _=>(Z_pos s (q k)).ne'),Real.log_pow]
+  have hZ (k : Link 4 n) : Real.log (Z s (q k))=Real.log (radialZ s ‖q k‖) :=
+    congrArg Real.log (Z_eq_radial s (q k))
+  simp_rw [hZ]
+  exact ha
+
+open WilsonHaarSourceFlow (splitSource measurePreserving_splitSource jointHaar)
+
+private lemma splitSource_symm_at {κ : Type*} [Fintype κ] [DecidableEq κ] (e : κ)
+    (p : SU2 × ({i : κ // i≠e} → SU2)) :
+    (splitSource e).symm p e = p.1 :=
+  congrArg Prod.fst ((splitSource e).apply_symm_apply p)
+
+private lemma splitSource_symm_away {κ : Type*} [Fintype κ] [DecidableEq κ] (e : κ)
+    (p : SU2 × ({i : κ // i≠e} → SU2)) (i : {i : κ // i≠e}) :
+    (splitSource e).symm p i = p.2 i :=
+  congrArg (fun z : SU2 × ({i : κ // i≠e} → SU2) => z.2 i)
+    ((splitSource e).apply_symm_apply p)
+
+private lemma continuous_splitSource_symm {κ : Type*} [Fintype κ] [DecidableEq κ] (e : κ) :
+    Continuous ((splitSource e).symm : (SU2 × ({i : κ // i≠e} → SU2)) → (κ → SU2)) := by
+  apply continuous_pi
+  intro i
+  by_cases hi : i=e
+  · subst i
+    simp_rw [splitSource_symm_at]
+    exact continuous_fst
+  · let j : {x : κ // x≠e} := ⟨i,hi⟩
+    have he : (fun p : SU2 × ({x : κ // x≠e}→SU2) => (splitSource e).symm p i) =
+        (fun p=>p.2 j) := funext (fun p=>splitSource_symm_away e p j)
+    rw [he]
+    exact (continuous_apply j).comp continuous_snd
+
+/-- Selected relative roots with a chosen coordinate set to the identity.
+The exterior is filled with identity solely to evaluate selected functions. -/
+def sliceRoots {n : ℕ} (S : Finset (RootIndex n)) (e : S)
+    (v : {i : S // i≠e} → SU2) : RootConfig n :=
+  Function.updateFinset 1 S ((splitSource e).symm (1,v))
+
+@[fun_prop] lemma continuous_sliceRoots {n : ℕ} (S : Finset (RootIndex n)) (e : S) :
+    Continuous (sliceRoots S e) :=
+  (WilsonPinnedIntegral.continuous_updateFinset 1 S).comp
+    ((continuous_splitSource_symm e).comp (continuous_const.prodMk continuous_id))
+
+/-- Product coordinates for the common rotation and the same remaining
+selected Haar variables. -/
+def rotationSlice (n : ℕ) (D : Set (Site 4 n)) (V : Field n)
+    (S : Finset (RootIndex n)) (e : S)
+    (p : SU2 × ({i : S // i≠e} → SU2)) : S → SU2 :=
+  fun i => rotateRoots n D V p.1 (sliceRoots S e p.2) i
+
+/-- Choose a root oriented out of the rotated cell. Its coordinate is the
+rotation parameter, and product Haar is preserved exactly. -/
+theorem measurePreserving_rotationSlice (n : ℕ) (D : Set (Site 4 n)) (V : Field n)
+    (S : Finset (RootIndex n)) (e : S)
+    (he₁ : (rootLink n e).1 ∈ liftedRegion D)
+    (he₂ : (rootLink n e).1+step (rootLink n e).2 ∉ liftedRegion D) :
+    MeasurePreserving (rotationSlice n D V S e) jointHaar (volume : Measure (S→SU2)) := by
+  let B := {i : S // i≠e}→SU2
+  let f (g : SU2) (v : B) : B := fun i => rotateRootValue n D V g i.val.val (v i)
+  have hm : MeasurePreserving (fun p : SU2 × B => (p.1,f p.1 p.2)) jointHaar jointHaar := by
+    apply (MeasurePreserving.id su2Haar).skew_product (g:=f)
+    · apply measurable_pi_lambda
+      intro i
+      exact ((continuous_rotateRootValue n D V i.val.val).comp
+        (continuous_fst.prodMk ((continuous_apply i).comp continuous_snd))).measurable
+    · filter_upwards [] with g
+      apply (measurePreserving_pi (fun _ : {i : S // i≠e}=>su2Haar)
+        (fun _=>su2Haar) (fun i=>?_)).map_eq
+      exact (measurePreserving_mul_right (volume : Measure SU2) _).comp
+        (measurePreserving_mul_left (volume : Measure SU2) _)
+  have hsplit := MeasurePreserving.symm (splitSource e) (measurePreserving_splitSource e)
+  have hc := hsplit.comp hm
+  change MeasurePreserving (_ ∘ _) jointHaar (Measure.pi fun _ : S => (volume : Measure SU2)) at hc
+  rw [←volume_pi] at hc
+  have heq : rotationSlice n D V S e = (splitSource e).symm ∘ (fun p : SU2 × B => (p.1,f p.1 p.2)) := by
+    funext p i
+    simp only [rotationSlice,rotateRoots,sliceRoots,Function.updateFinset,dite_eq_left i.property,
+      Function.comp_apply]
+    by_cases hi : i=e
+    · subst i
+      rw [splitSource_symm_at,splitSource_symm_at]
+      simp [rotateRootValue,regionGauge,he₁,he₂]
+    · exact (congrArg (rotateRootValue n D V p.1 i)
+        (splitSource_symm_away e (1,p.2) ⟨i,hi⟩)).trans
+        (splitSource_symm_away e (p.1,f p.1 p.2) ⟨i,hi⟩).symm
+  rw [heq]
+  exact hc
+
+private lemma selectedWeight_congr (n : ℕ) (s : ℝ)
+    (A : C(Field (doubleIndex (doubleIndex n)),ℝ)) (V : Field n)
+    (S : Finset (RootIndex n)) (M : C(Field (doubleIndex n),ℝ))
+    (u v : RootConfig n) (h : ∀i∈S,u i=v i) :
+    selectedWeight n s A V S M u=selectedWeight n s A V S M v := by
+  unfold selectedWeight
+  congr 1
+  funext b
+  have he : fillRoots S u b=fillRoots S v b := by
+    funext i
+    by_cases hi : i∈S <;> simp [fillRoots,hi,h]
+  rw [he]
+
+private lemma continuous_selectedWeight (n : ℕ) (s : ℝ)
+    (A : C(Field (doubleIndex (doubleIndex n)),ℝ)) (V : Field n)
+    (S : Finset (RootIndex n)) (M : C(Field (doubleIndex n),ℝ)) :
+    Continuous (selectedWeight n s A V S M) := by
+  let B := {i : RootIndex n // i∉S}→SU2
+  have hF : Continuous (fun z : RootConfig n × B => fillRoots S z.1 z.2) := by
+    apply continuous_pi
+    intro i
+    by_cases hi : i∈S <;> simp [fillRoots,hi] <;> fun_prop
+  have hProduct : Continuous (fun z : RootConfig n × B =>
+      currentWeight n s A V (fillRoots S z.1 z.2)*M (rootedSection n V (fillRoots S z.1 z.2))) := by
+    exact ((currentWeight n s A V).continuous.comp hF).mul
+      (M.continuous.comp ((SU2WilsonAveragedRooted.continuous_rootedSection n V).comp hF))
+  unfold selectedWeight
+  simpa only [Measure.restrict_univ] using
+    (continuous_parametric_integral_of_continuous (μ:=(volume : Measure B)) hProduct
+      (s:=Set.univ) isCompact_univ)
+
+/-- Exact marginal law on the orbit and the selected slice. Its expression
+as a normalized one-link density retains the entire angular temperature
+even when the combined center vanishes. -/
+theorem selectedWeight_orbit (n : ℕ) (s : ℝ) (D : Set (Site 4 n))
+    (hD : ∀l : Link 4 n,l.1∈D→l.1+step l.2∉D) (V : Field n)
+    (S : Finset (RootIndex n)) (hS : ∀l : Link 4 n,crosses D l→meanSupport n l⊆S)
+    (A : C(Field (doubleIndex (doubleIndex n)),ℝ))
+    (hAg : ∀ (h : Site 4 (doubleIndex (doubleIndex n))→SU2) X,
+      A (WilsonDyadicGeometry.gaugeAct h X)=A X)
+    (M : C(Field (doubleIndex n),ℝ))
+    (hMg : ∀ (h : Site 4 (doubleIndex n)→SU2) X,M (WilsonDyadicGeometry.gaugeAct h X)=M X)
+    (g : SU2) (u : RootConfig n) :
+    selectedWeight n s A V S M (rotateRoots n D V g u) =
+      rho s (outgoingCenter n D V u) g *
+        (orbitCutWeight n s D V u*selectedResidual n s D A V S M u) := by
+  rw [selectedWeight_rotateRoots n s D hD V S hS A hAg M hMg]
+  unfold orbitCutWeight rho
+  simp only [weight,ContinuousMap.coe_mk]
+  field_simp [(Z_pos s (outgoingCenter n D V u)).ne']
+
+/-- The exact angular integral at any point of the selected slice. -/
+theorem selectedWeight_orbit_integral (n : ℕ) (s : ℝ) (D : Set (Site 4 n))
+    (hD : ∀l : Link 4 n,l.1∈D→l.1+step l.2∉D) (V : Field n)
+    (S : Finset (RootIndex n)) (hS : ∀l : Link 4 n,crosses D l→meanSupport n l⊆S)
+    (A : C(Field (doubleIndex (doubleIndex n)),ℝ))
+    (hAg : ∀ (h : Site 4 (doubleIndex (doubleIndex n))→SU2) X,
+      A (WilsonDyadicGeometry.gaugeAct h X)=A X)
+    (M : C(Field (doubleIndex n),ℝ))
+    (hMg : ∀ (h : Site 4 (doubleIndex n)→SU2) X,M (WilsonDyadicGeometry.gaugeAct h X)=M X)
+    (u : RootConfig n) :
+    (∫g : SU2, selectedWeight n s A V S M (rotateRoots n D V g u)) =
+      orbitCutWeight n s D V u*selectedResidual n s D A V S M u := by
+  simp_rw [selectedWeight_orbit n s D hD V S hS A hAg M hMg,integral_mul_const,
+    integral_rho,one_mul]
+
+/-- Disintegrate the actual selected partition into its rotation and
+physical slice, with every previous integral and source still present. -/
+theorem selectedPartition_slice (n : ℕ) (s : ℝ) (D : Set (Site 4 n))
+    (hD : ∀l : Link 4 n,l.1∈D→l.1+step l.2∉D) (V : Field n)
+    (S : Finset (RootIndex n)) (hS : ∀l : Link 4 n,crosses D l→meanSupport n l⊆S)
+    (A : C(Field (doubleIndex (doubleIndex n)),ℝ))
+    (hAg : ∀ (h : Site 4 (doubleIndex (doubleIndex n))→SU2) X,
+      A (WilsonDyadicGeometry.gaugeAct h X)=A X)
+    (M : C(Field (doubleIndex n),ℝ))
+    (hMg : ∀ (h : Site 4 (doubleIndex n)→SU2) X,M (WilsonDyadicGeometry.gaugeAct h X)=M X)
+    (e : S) (he₁ : (rootLink n e).1 ∈ liftedRegion D)
+    (he₂ : (rootLink n e).1+step (rootLink n e).2 ∉ liftedRegion D) :
+    (∫z : S→SU2, selectedWeight n s A V S M (Function.updateFinset 1 S z)) =
+      ∫v : {i : S // i≠e}→SU2,
+        orbitCutWeight n s D V (sliceRoots S e v)*selectedResidual n s D A V S M (sliceRoots S e v) := by
+  let F (z : S→SU2) := selectedWeight n s A V S M (Function.updateFinset 1 S z)
+  have hF : Continuous F :=
+    (continuous_selectedWeight n s A V S M).comp (WilsonPinnedIntegral.continuous_updateFinset 1 S)
+  let Φ := rotationSlice n D V S e
+  have hm := measurePreserving_rotationSlice n D V S e he₁ he₂
+  have hMap := integral_map_of_stronglyMeasurable (μ:=jointHaar) hm.measurable hF.stronglyMeasurable
+  rw [hm.map_eq] at hMap
+  change (∫z : S→SU2, F z)=∫z, F (Φ z) ∂jointHaar at hMap
+  have hInt : Integrable (fun z=>F (Φ z)) jointHaar := by
+    exact hm.integrable_comp_of_integrable
+      (hF.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+  change (∫z : S→SU2, F z)=_
+  rw [hMap]
+  unfold jointHaar at hInt ⊢
+  rw [integral_prod_symm _ hInt]
+  apply integral_congr_ae
+  filter_upwards [] with v
+  have hFv (g : SU2) : F (Φ (g,v)) =
+      selectedWeight n s A V S M (rotateRoots n D V g (sliceRoots S e v)) := by
+    apply selectedWeight_congr
+    intro i hi
+    simp [Φ,rotationSlice,Function.updateFinset,hi]
+  change (∫g : SU2,F (Φ (g,v)))=_
+  simp_rw [hFv]
+  exact selectedWeight_orbit_integral n s D hD V S hS A hAg M hMg (sliceRoots S e v)
+
+
+/-- The canonical union of outgoing mean supports contains an outward
+root, so the exact Haar disintegration is available on the actual cell. -/
+theorem exists_outwardRotationRoot (n : ℕ) (x : Site 4 n) (S : Finset (RootIndex n))
+    (hS : ∀l : Link 4 n,crosses {x} l→meanSupport n l⊆S) :
+    ∃ e : S, (rootLink n e).1 ∈ liftedRegion ({x}:Set (Site 4 n)) ∧
+      (rootLink n e).1+step (rootLink n e).2 ∉ liftedRegion ({x}:Set (Site 4 n)) := by
+  let l : Link 4 n := (x,0)
+  let i : RootIndex n := .inl l
+  have hx : l.1 ∈ ({x}:Set (Site 4 n)) := rfl
+  have hhead := noBoth_singleton x l hx
+  have hl : crosses ({x}:Set (Site 4 n)) l := fun h=>hhead (h.mp hx)
+  have hlink : rootLink n i = blockEdge l 1 := by simp [rootLink,i]
+  have hmem : i∈meanSupport n l := by
+    rw [SU2WilsonAveragedRegional.meanSupport_iff,hlink]
+    apply mem_biUnion.mpr
+    refine ⟨(0:Cell 4),mem_univ _,?_⟩
+    have ho : MaxwellAveragedBlock.cellOffset (n:=n) (0:Cell 4)=0 := by
+      funext j
+      change ((0:Fin 2).val : ZMod (doubleIndex n+3))=0
+      simp
+    have hz : cellPoint l.1 (0:Cell 4)=doubleSite l.1 := by
+      simp [cellPoint,ho]
+    simp [hz]
+  refine ⟨⟨i,hS l hl hmem⟩,?_,?_⟩
+  · change (rootLink n i).1 ∈ liftedRegion ({x}:Set (Site 4 n))
+    rw [hlink,blockEdge_one]
+    let b : WilsonMaxwellBlock.Cell.Corner := fun j=>if j=0 then 1 else 0
+    have hb : doubleSite x+step (0:Fin 4) =
+        WilsonMaxwellBlock.embed x (WilsonMaxwellBlock.Cell.corner b) := by
+      funext j
+      by_cases hj : j=0
+      · subst j
+        simp [WilsonMaxwellBlock.embed,WilsonMaxwellBlock.Cell.corner_apply,b,doubleSite,step]
+      · simp [WilsonMaxwellBlock.embed,WilsonMaxwellBlock.Cell.corner_apply,b,doubleSite,step,hj]
+    change lowerSite (doubleSite x+step (0:Fin 4))∈({x}:Set (Site 4 n))
+    rw [hb,embed_corner_lowerSite]
+    exact hx
+  · change (rootLink n i).1+step (rootLink n i).2 ∉ liftedRegion ({x}:Set (Site 4 n))
+    rw [hlink]
+    have he : (blockEdge l 1).2 = l.2 := rfl
+    rw [he,blockEdge_endpoint]
+    change lowerSite (doubleSite (l.1+step l.2)) ∉ ({x}:Set (Site 4 n))
+    rwa [lowerSite_doubleSite]
+
+private lemma selectedResidual_nonneg (n : ℕ) (s : ℝ) (D : Set (Site 4 n))
+    (A : C(Field (doubleIndex (doubleIndex n)),ℝ)) (hA : ∀X,0<A X)
+    (V : Field n) (S : Finset (RootIndex n)) (M : C(Field (doubleIndex n),ℝ))
+    (hM : ∀U,0≤M U) (u : RootConfig n) : 0≤selectedResidual n s D A V S M u :=
+  integral_nonneg (fun _b => mul_nonneg
+    (mul_nonneg (coarseDensity_pos (doubleIndex n) s A hA _).le (hM _))
+    (prod_nonneg (fun _l _=>(rho_pos s _ _).le)))
+
+private lemma continuous_selectedResidual (n : ℕ) (s : ℝ) (D : Set (Site 4 n))
+    (A : C(Field (doubleIndex (doubleIndex n)),ℝ)) (V : Field n)
+    (S : Finset (RootIndex n)) (hS : ∀l : Link 4 n,crosses D l→meanSupport n l⊆S)
+    (M : C(Field (doubleIndex n),ℝ)) :
+    Continuous (selectedResidual n s D A V S M) := by
+  have hC : Continuous (cutKernel n s D V) := by
+    unfold cutKernel
+    apply continuous_finsetProd
+    intro l _
+    exact continuous_rho.comp ((continuous_const.prodMk
+      ((SU2WilsonAveragedPaths.continuous_mean l).comp
+        (SU2WilsonAveragedRooted.continuous_rootedSection n V))).prodMk continuous_const)
+  have hP (u : RootConfig n) : 0 < cutKernel n s D V u :=
+    prod_pos (fun l _=>rho_pos s _ _)
+  have he : selectedResidual n s D A V S M = fun u =>
+      selectedWeight n s A V S M u / cutKernel n s D V u := by
+    funext u
+    rw [selectedWeight_factor n s D A V S hS, mul_comm, mul_div_cancel_right₀ _ (hP u).ne']
+  rw [he]
+  exact (continuous_selectedWeight n s A V S M).div hC (fun u=>(hP u).ne')
+
+private lemma continuous_outgoingCenter (n : ℕ) (D : Set (Site 4 n)) (V : Field n) :
+    Continuous (outgoingCenter n D V) := by
+  unfold outgoingCenter
+  apply continuous_finsetSum
+  intro l _
+  unfold boundaryCenterRow
+  split_ifs <;> fun_prop
+
+private lemma continuous_outgoingNormalizer (n : ℕ) (s : ℝ) (D : Set (Site 4 n)) (V : Field n) :
+    Continuous (outgoingNormalizer n s D V) := by
+  unfold outgoingNormalizer
+  apply continuous_finsetProd
+  intro l _
+  exact continuous_Z.comp (continuous_const.prodMk
+    ((SU2WilsonAveragedPaths.continuous_mean l).comp
+      (SU2WilsonAveragedRooted.continuous_rootedSection n V)))
+
+/-- The angular factor of the actual marked slice has a uniform moment
+bound against the same variables with the centers aligned. The remaining
+marked integral and all of its normalizers are identical in both integrals. -/
+theorem selectedSlice_angularMoment (n : ℕ) {s : ℝ} (hs : 0 ≤ s) (D : Set (Site 4 n))
+    (A : C(Field (doubleIndex (doubleIndex n)),ℝ)) (hA : ∀X,0<A X)
+    (V : Field n) (S : Finset (RootIndex n)) (hS : ∀l : Link 4 n,crosses D l→meanSupport n l⊆S)
+    (M : C(Field (doubleIndex n),ℝ)) (hM : ∀U,0≤M U) (e : S) :
+    let u := sliceRoots S e
+    let R := selectedResidual n s D A V S M
+    (∫v, Real.exp ((s/2)*outgoingAngularDeficit n D V (u v))*
+      (orbitCutWeight n s D V (u v)*R (u v))) ≤
+      Real.exp 8 * ∫v, alignedCutWeight n s D V (u v)*R (u v) := by
+  let u := sliceRoots S e
+  let R := selectedResidual n s D A V S M
+  have hR : Continuous R := continuous_selectedResidual n s D A V S hS M
+  have hu : Continuous u := continuous_sliceRoots S e
+  have hC := continuous_outgoingCenter n D V
+  have hN := continuous_outgoingNormalizer n s D V
+  have hQ : Continuous (fun z : RootConfig n =>
+      ∑l∈cutLinks D, ‖mean (rootedSection n V z) l‖) := by
+    exact continuous_finsetSum _ (fun l _ =>
+      ((SU2WilsonAveragedPaths.continuous_mean l).comp
+        (SU2WilsonAveragedRooted.continuous_rootedSection n V)).norm)
+  have hD : Continuous (outgoingAngularDeficit n D V) := hQ.sub hC.norm
+  have hL : Continuous (orbitCutWeight n s D V) :=
+    (continuous_Z.comp (continuous_const.prodMk hC)).div hN
+      (fun z=>(outgoingNormalizer_pos n s D V z).ne')
+  have hrad : Continuous (radialZ s) := continuous_iff_continuousAt.mpr
+    (fun a=>(hasDerivAt_radialZ s a).continuousAt)
+  have hA' : Continuous (alignedCutWeight n s D V) :=
+    (hrad.comp hQ).div hN (fun z=>(outgoingNormalizer_pos n s D V z).ne')
+  let F := fun v => Real.exp ((s/2)*outgoingAngularDeficit n D V (u v))*
+    (orbitCutWeight n s D V (u v)*R (u v))
+  let G := fun v => Real.exp 8*(alignedCutWeight n s D V (u v)*R (u v))
+  have hF : Continuous F :=
+    (Real.continuous_exp.comp (continuous_const.mul (hD.comp hu))).mul
+      ((hL.comp hu).mul (hR.comp hu))
+  have hG : Continuous G := continuous_const.mul ((hA'.comp hu).mul (hR.comp hu))
+  change (∫v,F v) ≤ Real.exp 8 * ∫v, alignedCutWeight n s D V (u v)*R (u v)
+  rw [←integral_const_mul]
+  change (∫v,F v) ≤ ∫v,G v
+  apply integral_mono
+    (hF.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+    (hG.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+  intro v
+  have hB := mul_le_mul_of_nonneg_right (orbitCutWeight_angular_le n hs D V (u v))
+    (selectedResidual_nonneg n s D A hA V S M hM (u v))
+  refine (mul_le_mul_of_nonneg_left hB (Real.exp_pos _).le).trans_eq ?_
+  dsimp only [G]
+  have he : (s/2)*outgoingAngularDeficit n D V (u v) +
+      (8-(s/2)*outgoingAngularDeficit n D V (u v))=8 := by ring
+  rw [mul_assoc,←mul_assoc (Real.exp ((s/2)*outgoingAngularDeficit n D V (u v))),
+    ←Real.exp_add,he]
+
+/-- The exact maximum over the group, including the marked selected
+residual and all the local normalizers. -/
+theorem selectedWeight_orbit_greatest (n : ℕ) {s : ℝ} (hs : 0 ≤ s) (D : Set (Site 4 n))
+    (hD : ∀l : Link 4 n,l.1∈D→l.1+step l.2∉D) (V : Field n)
+    (S : Finset (RootIndex n)) (hS : ∀l : Link 4 n,crosses D l→meanSupport n l⊆S)
+    (A : C(Field (doubleIndex (doubleIndex n)),ℝ)) (hA : ∀X,0<A X)
+    (hAg : ∀ (h : Site 4 (doubleIndex (doubleIndex n))→SU2) X,
+      A (WilsonDyadicGeometry.gaugeAct h X)=A X)
+    (M : C(Field (doubleIndex n),ℝ)) (hM : ∀U,0≤M U)
+    (hMg : ∀ (h : Site 4 (doubleIndex n)→SU2) X,M (WilsonDyadicGeometry.gaugeAct h X)=M X)
+    (u : RootConfig n) :
+    IsGreatest (Set.range (fun g : SU2 => selectedWeight n s A V S M (rotateRoots n D V g u)))
+      (Real.exp (s*‖outgoingCenter n D V u‖)/outgoingNormalizer n s D V u*
+        selectedResidual n s D A V S M u) := by
+  constructor
+  · obtain ⟨g,hg⟩ := exists_pairing_norm (outgoingCenter n D V u)
+    refine ⟨g,?_⟩
+    change selectedWeight n s A V S M (rotateRoots n D V g u)=_
+    rw [selectedWeight_rotateRoots n s D hD V S hS A hAg M hMg,hg]
+  · rintro _ ⟨g,rfl⟩
+    change selectedWeight n s A V S M (rotateRoots n D V g u)≤_
+    rw [selectedWeight_rotateRoots n s D hD V S hS A hAg M hMg]
+    apply mul_le_mul_of_nonneg_right _ (selectedResidual_nonneg n s D A hA V S M hM u)
+    apply div_le_div_of_nonneg_right _ (outgoingNormalizer_pos n s D V u).le
+    exact Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left
+      ((le_abs_self _).trans (abs_pairing_le _ _)) hs)
+
+/-- Integrating the common rotation after subtracting its exact maximum
+has precisely the scalar thermal entropy factor. -/
+theorem selectedWeight_orbit_peak_entropy (n : ℕ) (s : ℝ) (D : Set (Site 4 n))
+    (hD : ∀l : Link 4 n,l.1∈D→l.1+step l.2∉D) (V : Field n)
+    (S : Finset (RootIndex n)) (hS : ∀l : Link 4 n,crosses D l→meanSupport n l⊆S)
+    (A : C(Field (doubleIndex (doubleIndex n)),ℝ))
+    (hAg : ∀ (h : Site 4 (doubleIndex (doubleIndex n))→SU2) X,
+      A (WilsonDyadicGeometry.gaugeAct h X)=A X)
+    (M : C(Field (doubleIndex n),ℝ))
+    (hMg : ∀ (h : Site 4 (doubleIndex n)→SU2) X,M (WilsonDyadicGeometry.gaugeAct h X)=M X)
+    (u : RootConfig n) :
+    (∫g : SU2,selectedWeight n s A V S M (rotateRoots n D V g u)) =
+      laplace (s*‖outgoingCenter n D V u‖) *
+        (Real.exp (s*‖outgoingCenter n D V u‖)/outgoingNormalizer n s D V u*
+          selectedResidual n s D A V S M u) := by
+  rw [selectedWeight_orbit_integral n s D hD V S hS A hAg M hMg]
+  unfold orbitCutWeight
+  let C := outgoingCenter n D V u
+  have h : Z s C = Real.exp (s*‖C‖)*laplace (s*‖C‖) := by
+    simpa only [Z,weight,ContinuousMap.coe_mk,zero_sub,mul_neg,neg_mul,neg_neg] using orbit_factor s 0 C
+  change Z s C / _ * _ = _
+  rw [h]
+  ring
+
+
+/-- The actual Wilson selected partition, with an arbitrary complete
+winding insertion and an optional nonnegative invariant current cutoff.
+The coupling in the source may differ from the fixed kernel calibration. -/
+theorem wilson_selected_windingSlice (n h j : ℕ) {β₀ : ℝ} (hβ₀ : 0 ≤ β₀) (β : ℝ)
+    (x : Site 4 n) (V : Field n) (S : Finset (RootIndex n))
+    (hS : ∀l : Link 4 n,crosses {x} l→meanSupport n l⊆S)
+    (t : ℝ) (T : Finset (Plaquette 4 (doubleIndex n)))
+    (B : C(Field (doubleIndex n),ℝ)) (hB : ∀U,0≤B U)
+    (hBg : ∀ (g : Site 4 (doubleIndex n)→SU2) U,B (WilsonDyadicGeometry.gaugeAct g U)=B U) :
+    ∃ e : S,
+      let A := wilsonPrefix n h β₀
+      let M := windingInsertion j β t T * B
+      let s := 4*β₀
+      let u := sliceRoots S e
+      let R := selectedResidual n s {x} A V S M
+      (∫z : S→SU2, selectedWeight n s A V S M (Function.updateFinset 1 S z)) =
+        (∫v, orbitCutWeight n s {x} V (u v)*R (u v)) ∧
+      (∫v, Real.exp ((s/2)*outgoingAngularDeficit n {x} V (u v))*
+        (orbitCutWeight n s {x} V (u v)*R (u v))) ≤
+        Real.exp 8*(∫v, alignedCutWeight n s {x} V (u v)*R (u v)) := by
+  let A := wilsonPrefix n h β₀
+  let M := windingInsertion j β t T * B
+  have hM (U) : 0≤M U := mul_nonneg (windingInsertion_pos j β t T U).le (hB U)
+  have hMg (g : Site 4 (doubleIndex n)→SU2) U : M (WilsonDyadicGeometry.gaugeAct g U)=M U := by
+    simp only [M,ContinuousMap.mul_apply,windingInsertion_gauge,hBg]
+  obtain ⟨e,he₁,he₂⟩ := exists_outwardRotationRoot n x S hS
+  refine ⟨e,?_⟩
+  exact ⟨selectedPartition_slice n (4*β₀) {x} (noBoth_singleton x) V S hS A
+      (wilsonPrefix_gauge n h β₀) M hMg e he₁ he₂,
+    selectedSlice_angularMoment n (show 0≤4*β₀ by positivity) {x} A
+      (wilsonPrefix_pos n h β₀) V S hS M hM e⟩
 
 end Mettapedia.QuantumTheory.YangMills.WilsonKernelGaugeOrbit
