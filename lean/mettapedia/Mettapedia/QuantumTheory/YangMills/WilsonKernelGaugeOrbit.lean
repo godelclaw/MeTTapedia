@@ -252,7 +252,7 @@ def boundaryCenterRow {m : ℕ} (D : Set (Site 4 m)) (R : Field m) (M : Link 4 m
     if l.1+step l.2∈D then 0 else M l*quaternion (R l)⁻¹
   else if l.1+step l.2∈D then star (quaternion (R l)⁻¹*M l) else 0
 
-private lemma boundaryCenterRow_norm {m : ℕ} (D : Set (Site 4 m)) (R : Field m) (M : Link 4 m→ℍ)
+lemma boundaryCenterRow_norm {m : ℕ} (D : Set (Site 4 m)) (R : Field m) (M : Link 4 m→ℍ)
     (l : Link 4 m) (hM : ‖M l‖≤1) :
     ‖boundaryCenterRow D R M l‖≤(if crosses D l then 1 else 0) := by
   by_cases hl : l.1∈D <;> by_cases hr : l.1+step l.2∈D <;>
@@ -772,7 +772,7 @@ theorem currentWeight_rotation_log (n : ℕ) (s : ℝ) (D : Set (Site 4 n))
   rw [SU2WilsonBlockIntegration.Thermal.potential_eq,scalar_eq_quaternion_re,←pairing_one]
   linarith only [log_outgoing_rotation n s D hD V g]
 
-private lemma cutSize_singleton {n : ℕ} (x : Site 4 n) :
+lemma cutSize_singleton {n : ℕ} (x : Site 4 n) :
     cutSize ({x}:Set (Site 4 n))=8 := by
   unfold cutSize
   rw [Fintype.sum_prod_type,sum_comm]
