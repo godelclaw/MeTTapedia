@@ -270,6 +270,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonIncomingRelativeScore
 import Mettapedia.QuantumTheory.YangMills.WilsonIncomingGaugeMoments
 import Mettapedia.QuantumTheory.YangMills.WilsonIncomingSourceMinimum
 import Mettapedia.QuantumTheory.YangMills.WilsonIncomingAlignmentTangent
+import Mettapedia.Analysis.MatrixLogDetJets
 import Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing
 import Mettapedia.QuantumTheory.YangMills.MaxwellCellBoundary
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingEnergyAllocation
