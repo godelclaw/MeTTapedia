@@ -7212,8 +7212,20 @@ and the selected Haar contact, with a spatial row error tending
 to zero. The radial part has an explicit linear bound in depth.
 The diagnostic includes the radial correction and ball-encloses
 the negative coefficient for one side-three transverse mode.
-Uniform determinant and thermal errors through growing depth,
-and the expansion away from alignment, remain open.
+
+[MatrixLogWinding.lean](../../ProbabilityTheory/MatrixLogWinding.lean)
+proves the marked logarithm bound from a winding estimate on powers
+and spectral contraction, and identifies the series with the
+positive matrix logarithm. In the paper, the actual charged shell
+symbol at flat retention is an exact momentum shift up to a
+diagonal phase. Summing over native shell sizes bounds the
+classical winding coefficient by \(D e^{-\kappa L/2}\)
+uniformly in depth and holonomy, including matching terminal pins.
+A derivative of order \(k\) costs \(k!(2/\nu)^k\).
+The analytic neutral determinant bound at alignment is linear
+in depth relative to the exact stationary energy on Cartan directions.
+The charged curvature term, growing-depth thermal errors and the
+signed estimate away from matching retention remain open.
 
 [WilsonHaarTraceMoments.lean](WilsonHaarTraceMoments.lean) removes colour
 independence from the full-Haar correction-moment identity. With

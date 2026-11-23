@@ -45,7 +45,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \date{23 November 2026}
 
 \newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a69a6c2843fc24cf61af1d56f0d1ad8ff324fd9d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1edaf0a2df3564bd63fc22aa940dc9c01484d329/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ea4bc7c4cdab4016c1d3db2f1284d876692b26dd/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -93,8 +93,12 @@ The signed determinant response cancels at each root on gauge
 directions. At identity retention the first pin jets in the two
 active layers are spatially local uniformly in depth. Analytic
 curvature and winding bounds cover the primitive and first generated
-classical determinant shells. The leading homogeneous non-Abelian
-quartic agrees with the Wilson quartic at every depth.
+classical determinant shells. The classical flat winding term and
+all its holonomy derivatives are exponentially small in the coarse
+side uniformly in depth. On Cartan directions at alignment, the neutral
+determinant satisfies a separate depth-linear curvature bound.
+The leading homogeneous non-Abelian quartic agrees with the Wilson
+quartic at every depth.
 At identity retention the signed full-Haar Hessian has a
 volume-uniform first finite-temperature correction at each fixed
 depth, including the field-dependent kernel normalization.
@@ -17877,12 +17881,215 @@ The soft comparison at width four gives at least $1/9$ of
 each intermediary Maxwell energy from its finer subhistory.
 That quadratic cost is bounded by the full stationary energy.
 Thus $0\leq D^2 R_\infty(0)[u,u]\leq13824 J\,D^2 S(0)[u,u]$.
-This bound applies before volume and depth. The determinant and
-the remainder in \eqref{eq:matched-thermal-signed-hessian}
-still have fixed-depth constants, and the proof is at the aligned
-reference. A running-step estimate needs a quantitative control
-of both through a growing depth window and on the regular
-retained domain.
+This bound applies before volume and depth. For the full
+determinant and remainder in
+\eqref{eq:matched-thermal-signed-hessian}, the available
+aligned estimates have fixed-depth constants. A running-step
+estimate needs both estimates through a growing depth window
+and on the regular retained domain.
+
+\paragraph{Summing the flat winding determinant over the history.}
+Let $L\geq3$ be the final coarse side and $J\geq1$ the number of
+width-four eliminations with $\alpha=4$. Let $h\in\mathbb R^4$
+be the four final winding angles in the charged representation,
+so for $V_\mu=\exp(a_\mu I)$ one has $h_\mu=2La_\mu$.
+There are constants $D,\kappa,\nu>0$, chosen before $L$, $J$,
+the compatible constant Cartan roots and the multi-index $b$,
+such that the classical fluctuation coefficient $D_J(h)$ at flat
+retention satisfies
+\begin{equation}\label{eq:wilson-depth-flat-winding}
+ |\partial_h^b(D_J(h)-D_J(0))|
+   \leq D\,|b|!(2/\nu)^{|b|}e^{-\kappa L/2}.
+\end{equation}
+Here $D_J$ is the charged log determinant of the complete rooted
+history. The two real charged colors account for one complex
+determinant. The neutral determinant and radial kernel factors
+are constant on compatible flat lifts. The same estimate holds
+when matching pins are imposed on any subset of the current
+free links in the last elimination, with every finer layer
+unpinned. For any one shell with unpinned finer layers the same
+marked estimate holds after an arbitrary matching principal
+restriction on that shell.
+
+To see the dependence on depth, write
+$P^{(0)}(p)=\|d(p)\|^2I-d(p)d(p)^*$ with
+$d_\mu(p)=e^{ip_\mu}-1$. For $r\geq1$ let $P^{(r)}$
+be the untwisted precision symbol after $r$ older eliminations.
+In a native cell the untwisted conditional symbol $H^{(r)}(p)$
+has $49$ coordinates. Its finer term, before restriction to
+free links, has $(e,f)$ entry
+\[
+ \frac{1}{16}\sum_{\omega\in\{0,1\}^4}
+ e^{i(p/2+\pi\omega)\cdot(\epsilon_e-\epsilon_f)}
+ P^{(r)}_{\mu_e,\mu_f}(p/2+\pi\omega).
+\]
+Here $\epsilon_e,\epsilon_f$ are the initial vertices inside the
+cell and $\mu_e,\mu_f$ are link directions. Add $4Q(p)^*Q(p)$
+on the free links, where $Q$ is the actual sixteen-path
+differential. The connector edges are all in the ordered cell
+tree and have zero fluctuation in these coordinates. If the
+constant fine charged phases are $e^{i\theta_\mu}$ and
+$D_\theta(e)=e^{i\theta\cdot\epsilon_e}$, the maps obey
+\[
+ Q_\theta(p)=Q(p+2\theta)D_\theta,\qquad
+ H^{(r)}_\theta(p)=D_\theta^*H^{(r)}(p+2\theta)D_\theta .
+\]
+For the second step of the straight path in direction $\mu$,
+the initial parity $\epsilon$ flips at component $\mu$.
+The factor $e^{2i\theta_\mu\epsilon_\mu}$ in the shifted
+coarse Fourier character, times the diagonal phase at the
+flipped parity, equals $e^{i\theta_\mu}D_\theta(\epsilon)$.
+The finer term has the same intertwining by the alias sum.
+Starting with the Maxwell symbol, induction using the exact
+Schur formula $4I-16QH^{-1}Q^*$ proves the shift for the
+outgoing precision as well. In particular the output has no
+internal-parity phase. The continuous real recursion is valid
+also at resonance. Its lower bound follows on the dense
+finite momentum grids from \ymlean{SU2WilsonAveragedStiffness}
+and extends by continuity at each stage before inversion.
+The untwisted precision equals the analytic momentum symbol
+in \ymlean{SU2WilsonAveragedGaussianAnalytic} by that same
+density argument, using agreement on the identity grids.
+If $N=2^\ell L$ is the native coarse side of a shell, then
+$2N\theta=h$ modulo $2\pi$. The similarity can be removed
+at each mark and commutes with a matching pin projection.
+
+For explicit constants, put $R=\min\{1,\operatorname{precisionRadius}\}$,
+$\rho=R/4$, $B=10^{13}$, $\gamma=1/(589896\pi^2)$ and
+$q=1-\gamma/64$. Every real $H^{(r)}(p)$ lies between
+$\gamma I$ and $32 I$. For $r\geq1$ this uses the finer
+bound $P^{(r)}\preceq4I$ and the rooted averaging bound,
+and for $r=0$ the Maxwell term is at most $16I$.
+Each entry of $H^{(r)}$ has one-coordinate holomorphic
+germs of radius $R$ bounded by $B$, uniformly in $r$.
+Indeed the alias argument changes by half the coordinate
+increment, the internal phase has modulus at most $e^{1/2}$,
+and the continued averaging term uses $e^{ip_\mu}$ and
+$e^{-ip_\mu}$ in the two factors. The entry bound $10^{10}$
+of the generated precision and the primitive trigonometric
+polynomial give the stated common majorant.
+The symbol is $2\pi$-periodic by permutation of the aliases.
+Cauchy's derivative bound on radius $R/2$ followed by
+integration by parts in a maximal Fourier coordinate gives
+\[
+ |\widehat H^{(r)}(k)_{ef}|\leq 2B e^{-\rho\|k\|_\infty}.
+\]
+In detail the bound at order $n$ gives
+$|\widehat H(k)_{ef}|(R\|k\|_\infty/2)^n\leq Bn!$.
+Summing with weights $2^{-n}/n!$ proves the inequality.
+Absolute convergence and uniqueness of Fourier coefficients
+identify the resulting series with the continuous symbol.
+
+Write $T_z=I-H_z/64$ on the finite shell after the diagonal
+similarity, with complex charged winding $z$. Its $(x,e),(y,f)$
+entry periodizes the Fourier coefficients of $I-H^{(r)}/64$
+over $k\equiv y-x\bmod N$, with factors $e^{ik\cdot z/N}$.
+Before twisting, the absolute row and column sums on the
+covering lattice, weighted by $e^{\rho\|k\|_\infty/2}$,
+are bounded by
+\[
+ A=1+\frac{98 B}{64}\sum_{k\in\mathbb Z^4}
+     e^{-\rho\|k\|_\infty/2}.
+\]
+Choose $\nu=\min\{\rho/32,\rho(1-q)/(32A)\}$ and
+$q_*=(1+q)/2$. For real $h$, $\|T_h\|\leq q$.
+If $\max_\mu|z_\mu-h_\mu|\leq\nu$, then
+$|e^{ik\cdot(z-h)/N}-1|
+ \leq4\nu\|k\|_\infty e^{\rho\|k\|_\infty/8}$.
+The row and column bounds give
+$\|T_z-T_h\|\leq16\nu A/\rho\leq(1-q)/2$.
+The same norm estimates hold on every principal compression.
+
+At a diagonal mark, the $n$-th power is a sum of lifts
+of closed walks in the finite shell. The total displacement
+of a lift is $Nm$ with $m\in\mathbb Z^4$. When $m=0$ the
+phase is exactly one. If $m\neq0$, the sum of step lengths
+is at least $N$. The twist consumes at most $\rho/8$ of the
+length weight, and another $\rho/4$ extracts
+$e^{-\rho N/4}$. Absolute summation gives
+\[
+ |(T_z^n)_{ii}-(T_0^n)_{ii}|\leq2A^n e^{-\rho N/4}.
+\]
+Each power still has norm at most $q_*^n$. The interpolation
+and logarithm summation in \ymprob{MatrixLogWinding} give the
+following bound on the holomorphic marked log series:
+\[
+ |\log(H_z)_{ii}-\log(H_0)_{ii}|
+ \leq D_0e^{-\kappa N},\qquad
+ \kappa=\frac{\rho(-\log q_*)}{8(\log A-\log q_*)},\qquad
+ D_0=\frac{2}{1-\sqrt{q_*}}.
+\]
+The holomorphic series here converges normally in the stated
+polydisks. On real arguments Lean identifies its value with
+the positive matrix logarithm. Cauchy's bound on radius
+$\nu/2$ supplies $|b|!(2/\nu)^{|b|}$ for all mixed derivatives.
+Taking the trace and summing the exact Gaussian Schur
+determinants uses at most $49(2^\ell L)^4$ marks per shell.
+Since $N^4e^{-\kappa N/2}\leq4!(2/\kappa)^4$ and
+$2^\ell L\geq L+\ell$, one can take
+\[
+ D=\frac{49D_0\,4!(2/\kappa)^4}{1-e^{-\kappa/2}}.
+\]
+For a constant Cartan link rotation $a\mapsto a+tu$,
+$h$ changes at rate $2Lu$. Therefore the second response of
+the coefficient is bounded by
+$32D(2/\nu)^2L^{-2}e^{-\kappa L/2}$ times the link mass
+$L^4\|u\|_2^2$. This pays the full classical flat winding term
+without a depth factor and keeps its dependence on holonomy
+explicit. Its low-temperature identification still fixes the
+finite geometry before sending $\beta$ to infinity.
+
+\paragraph{The neutral determinant on curved Cartan directions.}
+At alignment take any terminal tangent $u$ in one fixed
+Cartan axis and let $U$ be its exact first stationary lift,
+with any matching terminal pins included among the retained
+coordinates. The local stationary branch follows the Cartan
+subgroup by uniqueness and its stabilizer. Its log angles are
+odd along the ray, by conjugation reversing the axis. In
+neutral fluctuation directions the rooted logarithmic frame
+commutes with this branch. The neutral Hessian $K_{\rm n}$ is
+even along the ray, so the neutral determinant second response
+is $\tfrac12\operatorname{tr}(K_{\rm n}^{-1}K_{\rm n}'')$.
+
+For the sixteen kernel paths let $\delta_\omega$ be the
+path angle minus the retained angle, $m=\overline\delta$
+and $d_\omega=\delta_\omega-m$. The homogeneous quartic of
+the classical soft cost before multiplying by $4$ is
+\[
+ [\|\overline{e^{i\delta}}\|
+       -\operatorname{Re}\overline{e^{i\delta}}]_4
+  =-m^4/24-m^2\overline{d^2}/4-m\overline{d^3}/6 .
+\]
+Along $tU+sY$, put $h=m(U)$, $x=m(Y)$, $d=d(U)$, $z=d(Y)$,
+where $Y$ has the exact centered Gaussian covariance
+$K_{\rm n}(0)^{-1}$ on all free neutral coordinates.
+The mixed fourth derivative of the displayed polynomial is
+\[
+ -h^2x^2-\overline{h^2z^2+4hxdz+x^2d^2+2hdz^2+2xd^2z}.
+\]
+For any real linear functional its Gaussian variance is its
+squared norm in the inverse quadratic form. In particular
+$\mathbb E x^2\leq1/4$ from the included mismatch square and
+$\mathbb E z_\omega^2\leq B_{\rm n}=16\cdot1024\cdot9$ from the
+path-variance inequality and the finer soft comparison.
+Cauchy--Schwarz bounds the expected absolute contribution
+of the mixed fourth derivative by
+$6B_{\rm n}(h^2+\overline{d^2})$.
+The original cosine plaquette term uses
+$\mathbb E(\operatorname{curl}Y)_p^2\leq1$ directly.
+Finally $4\sum h^2\leq D^2 S(0)[u,u]$ and
+$\sum \overline{d^2}\leq1024\cdot9\,J D^2 S(0)[u,u]$.
+Thus
+\[
+ \left|\tfrac12 D^2\log\det K_{\rm n}(0)[u,u]\right|
+ \leq\bigl(\tfrac12+3B_{\rm n}(1+36864J)\bigr)D^2 S(0)[u,u].
+\]
+The constants precede depth, volume, selected set and Cartan
+direction. This neutral bound and the flat winding estimate
+leave the charged curvature response and the growing-depth
+thermal error in \eqref{eq:matched-thermal-signed-hessian}
+open. The finite-temperature signed reserve away from matching
+retention still needs a regular-domain and interface comparison.
 
 \paragraph{The complete coefficient on transverse Wilson modes.}
 For the transverse Cartan ray used above, the numerical
@@ -21022,6 +21229,15 @@ That minimum is unique up to gauge and serves as the expansion background.
 It motivates constructing an actual center for the soft normalized kernel
 after older fluctuations have been integrated. The corresponding
 finite-temperature local partition comparison is an additional estimate.
+Benzi and Razouk's analytic matrix-function bound
+\cite[Theorem 3.4]{benzi-razouk} uses finite graph distance for the
+sparsity pattern and a polynomial approximation on a spectral region.
+For the generated flat shells the matrix entries have infinite-range
+Fourier tails on the covering lattice. The winding estimate
+\eqref{eq:wilson-depth-flat-winding} uses the exact charged phase of
+each lifted walk, uniform absolute Fourier sums and a spectral
+contraction. These supply the cancellation and summability needed
+for the logarithm in the native metric.
 L\"uscher and Weisz \cite[Sections 2--4]{luscher-weisz-locality}
 use exact conditional averages of link-pair products on time slabs of
 the pure four-dimensional periodic SU($3$) Wilson plaquette law with
