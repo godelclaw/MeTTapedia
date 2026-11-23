@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a99c69bcae2245b4598256d21e0504a8a7086f87/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a99c69bcae2245b4598256d21e0504a8a7086f87/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a99c69bcae2245b4598256d21e0504a8a7086f87/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9de46935151f00bbcd58b1eb17d0e89103124a2d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9de46935151f00bbcd58b1eb17d0e89103124a2d/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9de46935151f00bbcd58b1eb17d0e89103124a2d/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -14523,6 +14523,64 @@ the selected reference. It leaves independent cut variations, mixed
 directions, the value of the winding-source ratio at the reference and
 the normalized local exceptional payment open.
 
+\paragraph{Exact rotation integral and its angular cost.}
+At arbitrary selected roots, the same support condition makes the
+crossing part of the outgoing kernel independent of the complementary
+current roots. Choose one selected outward root and set it to the
+identity in the remaining selected variables $v$. The coordinate on
+that root in the original field is the common rotation $g$.
+The change $(g,v)\mapsto g\cdot v$ preserves product Haar. For each
+$v$, let $q_\ell$ be the crossing means in their oriented retained
+frames, $Q=\sum_\ell q_\ell$, $c=\sum_\ell|q_\ell|$, and
+$N=\prod_\ell Z(s,q_\ell)$. The marked selected density is exactly
+\[
+ \frac{\exp(s\langle g,Q\rangle)}{N}\,R_t(v).
+\]
+Here $R_t$ contains the unchanged older generated density, the other
+outgoing rows, the complete winding source and its exact unselected
+Haar integral. Every such source, and a continuous nonnegative
+gauge-invariant current cutoff, may be carried along. The kernel width
+stays $4\beta_0$ while the source may use the current coupling.
+At each $v$, the same $g$ maximizes the density in every positive
+source tilt. The maximum is $R_t(v)e^{s|Q|}/N$. The integral in $g$
+equals this maximum times $\operatorname{laplace}(s|Q|)$, including
+$Q=0$. Thus the minimum adjustment in this direction and its
+thermal normalization are explicit at any selected field.
+
+Put $d=c-|Q|\geq0$. This is invariant under the common rotation,
+including the retained frames. Let $K_{\rm orb}=Z(s,Q)/N$ and
+$K_{\rm al}=Z(s,c\,1)/N$. The latter keeps the same radial normalizers
+and aligns the crossing centers. For every $s\geq0$,
+\[
+ K_{\rm orb}\leq K_{\rm al},\qquad
+ K_{\rm orb}\leq e^{8-sd/2}K_{\rm al},\qquad
+ K_{\rm al}\leq\frac{Z(s,8\,1)}{Z(s,1)^8}
+\]
+on a single cell. If $s|Q|\geq16$, the second inequality holds with
+exponent $-sd/2$. The derivative of the radial log normalizer at
+width at least sixteen is at least $1/2$, by the exact Haar Ward
+bound. Monotonicity of its derivative gives the aligned unit-center
+maximum. Consequently the represented marked slice satisfies
+\[
+ \int e^{sd/2}K_{\rm orb}R_t\,dH(v)
+ \leq e^8\int K_{\rm al}R_t\,dH(v).
+\]
+All constants precede volume, the Wilson prefix depth and the
+retained and selected fields. Both integrals retain the identical
+residual $R_t$ on the same variables. The aligned outgoing reference
+requires its own comparison to the completed reference used for
+regional bad activities and to the actual sourced partition.
+
+A finite path check at identity retained field makes the scope of
+$d$ explicit. Rotating a single crossing current link by
+$g=e^{\epsilon I}$ changes six plaquettes. It gives one oriented cut
+mean $(7+g^{-1})/8$, seven unit means and $d>0$ for small nonzero
+$\epsilon$. Rotating a neighboring cell changes one cut mean by a
+unit phase and also gives $d>0$, with all current plaquettes flat.
+The cost measures disagreement in the outgoing kernel against the
+retained field. A physical curvature estimate must account for
+the gauge rotations of neighboring cells as well.
+
 \paragraph{Failure of a centered cut dispersion moment.}
 An analytic check on the first old-field posterior shows that subtracting
 the common cut mean still leaves gauge variation. Take the same fixed
@@ -17719,8 +17777,17 @@ quaternion staple sum. Its scalar Haar factor is
 $\sqrt{1-x^2}\exp(\beta kx)$, where $k$ is the norm of that sum. The
 scalar fact agrees with the radial kernel calculation used in
 \eqref{eq:wilson-coherent-orbit-price}. The selected Wilson marginal
-above uses a distinct collective gauge transformation with both
-generated layers and the retained winding source present.
+uses the same scalar factor at the collective center $Q$ of an entire
+cut. The cut normalizers and the arbitrary-depth marked residual
+remain separate in its exact Haar disintegration.
+For several free rotations, the scalar spin comparison is the
+finite-graph $O(N)$ partition in Benassi and Ueltschi
+\cite{benassi-ueltschi}, Proposition~6.1(a). It uses integer $N$,
+uniform sphere spins and nonnegative scalar edge couplings. The
+Wilson problem with neighboring rotations has both retained and
+incoming quaternion transports on its edges. Its local reference
+ratio would require an estimate with those transports and the
+actual boundary interactions present.
 Bricmont and Kupiainen's resummed expansion \cite{bricmont-kupiainen},
 Section~2, treats real, translation-invariant lattice interactions: a
 finite-range completely analytic reference plus a sufficiently small
@@ -17916,6 +17983,10 @@ Electronic Journal of Probability \textbf{19} (2014), no.~77, 1--15.
 \emph{SU(2) Lattice Gauge Theory Simulations on Fermi GPUs},
 Journal of Computational Physics \textbf{230} (2011),
 3998--4010, Section~2. \url{https://arxiv.org/abs/1010.4834v2}.
+\bibitem{benassi-ueltschi} C.~Benassi and D.~Ueltschi,
+\emph{Loop Correlations in Random Wire Models},
+Communications in Mathematical Physics \textbf{374} (2020), 525--547,
+Propositions~6.1 and 6.2. \url{https://doi.org/10.1007/s00220-019-03474-9}.
 \bibitem{menz-schlichting} G.~Menz and A.~Schlichting,
 \emph{Poincar\'e and logarithmic Sobolev inequalities by decomposition of
 the energy landscape}, Annals of Probability \textbf{42} (2014), 1809--1884,

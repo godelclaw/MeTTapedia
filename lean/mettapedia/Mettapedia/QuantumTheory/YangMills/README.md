@@ -4324,6 +4324,23 @@ payment remain open. The paper gives a pure-gauge counterexample to
 paying the raw centered cut dispersion by an absolute exponential
 moment at coefficient exceeding `3*s/4`.
 
+At arbitrary selected roots, the cut kernel factors from the full
+marked selected integral. `selectedPartition_slice` uses an outward
+root to split off the common rotation under product Haar. The exact
+conditional orbit density is `rho(s,Q)`, with `Q` the sum of the framed
+crossing centers, including `Q=0`. The orbit integral is its maximum
+times `laplace(s*‖Q‖)`. Writing `d=sum_l ‖q_l‖-‖Q‖`, the integrated cut
+factor is at most `exp(8-s*d/2)` times its aligned reference with the
+same radial normalizers. For `s*‖Q‖>=16` the exponent is `-s*d/2`.
+`wilson_selected_windingSlice` integrates the corresponding moment on
+the actual selected slice, keeping the same marked residual on both
+sides. It applies at every finite Wilson prefix with `s=4*betaStart`,
+the complete winding insertion at an independent current coupling
+and a nonnegative continuous gauge-invariant cutoff. The aligned
+reference is specific to the outgoing cut. A comparison of its
+partition with the completed kinetic reference and the normalized
+physical-source estimate remain open.
+
 [WilsonKernelSourceComparison.lean](WilsonKernelSourceComparison.lean)
 compares the complete positive winding source with the actual two-kernel
 profile. Its uniform quadratic budget gives
