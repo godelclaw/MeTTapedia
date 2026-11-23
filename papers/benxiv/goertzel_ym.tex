@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c00133e756eaed899d334135ae49af7ec2699cc9/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a999fbe25a9e8c1ec31586d4514be55edd346399/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ea4bc7c4cdab4016c1d3db2f1284d876692b26dd/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
@@ -81,31 +81,21 @@ including curved retention and thermal selected logs. Separately, a
 finite buffer gives root-potential control at flat retention with
 arbitrary distant pins. The ordered-path reference retains the winding
 responses, and thermal-quiet examples refute full-forward
-log-coordinate convexity. Integrating one older site gauge exactly
-isolates the directional score covariance, with a polynomial
-replacement controlled by local alignment moments. At flat retention
-the exact pinned minimum shift and two-layer source gradient have
-depth-uniform bounds. The first pin jets at identity have depth-uniform
-spatial localization. At fixed depth the full-Haar centered source
-ratio has an older determinant term in its low-temperature limit.
-The marked determinant response cancels on gauge directions. The first
-two classical shells have curvature and winding bounds. The classical
-flat winding term and its holonomy derivatives decay exponentially in
-side length, uniformly in depth. The neutral determinant has a
-depth-linear Cartan curvature bound at alignment. The leading
-homogeneous non-Abelian quartic agrees with the Wilson quartic
-at every depth.
-At identity retention the signed Haar Hessian has a
-volume-uniform first thermal correction at fixed depth.
-Stationary classical forces contract on an aligned path domain.
-A gauge-invariant example exposes the limitation of the averaged
-connector variance bound at fixed retention. Local defect estimates
-match the mean current response to its stationary quadratic
-under the exact older posterior. A regional Haar source has
-depth-independent constants with an explicit exterior cost.
-Local alignment moments bound the mean intermediate-kernel
-contacts through every finite history. The covariance carried
-by the finest field remains in the Schur comparison.
+log-coordinate convexity. Exact integration of an older site gauge
+isolates the directional score variance. At flat retention the pinned
+minimum shift, two-layer source gradient and classical winding estimates
+are uniform in depth. Identity pin jets have depth-uniform spatial
+localization. The aligned neutral determinant has a depth-linear Cartan
+curvature bound. At fixed depth the full-Haar source ratio retains an
+older determinant term and the identity signed Hessian has a volume-uniform
+first thermal correction. The leading homogeneous non-Abelian quartic agrees
+with the Wilson quartic at every depth. Stationary classical forces contract
+on the aligned path domain. Local defect estimates match the mean current
+response to its stationary quadratic under the exact older posterior.
+Regional Haar sources retain the exterior cost. Local alignment moments
+bound intermediate-kernel contacts. Supported gauge motions have zero
+compensated older covariance at every depth. A remaining finest-field
+covariance enters the Schur comparison.
 
 The repeatable weak-coupling step requires fresh sources from each
 generated form, depth-uniform signed reserves on the regular retained
@@ -18788,6 +18778,124 @@ derivative and the projected covariance are retained, and the
 estimate on the derivative has yet to be converted to a
 curvature-relative bound under the marginal law of $Y$.
 
+\paragraph{The retained gauge term of the pinned score.}
+Let $u$ prescribe the current roots in $S$ in the fixed relative
+chart of $V$. Write $U_b$ for the current field filled out with
+unselected roots $b$. With $X$ the older field, the unmarked
+current likelihood in the exact normalized kernels is
+\[
+ L(u,X)=\int \rho_s(U_b\mid X)\rho_s(V\mid U_b)\,dH(b).
+\]
+Here each $\rho_s$ in field notation is a product over the actual
+ordered rows. Multiplying by the Wilson prefix $A(X)$ and
+integrating $X$ gives precisely the selected group density.
+Both integrations use their full Haar measures.
+
+For an arbitrary coarse site gauge $g$, extend it constantly on
+each current cell and then on the older cells. Use $u^g,X^g$
+for the induced transformations, keeping the current chart
+reference fixed. Changing the unselected current Haar variables
+preserves the incoming factor when $X$ is also moved. It replaces
+the outgoing target by $V^{g^{-1}}$, with the current fields $U_b$
+at their original values. The same equality holds after the older
+integral with any gauge-invariant older prior and any continuous
+gauge-invariant current mark. In particular it holds with the
+complete Wilson prefix and the winding insertions.
+
+Suppose every link $\ell$ moved in $V^{g^{-1}}$ has its current
+mean support in $S$. Its mean then depends only on the pins.
+The exact ratio is
+\begin{equation}\label{eq:pinned-gauge-response}
+ L(u^g,X^g)
+ =e^{-C_g(u)}L(u,X),\qquad
+ C_g(u)=s\sum_\ell
+ \bigl\langle V_\ell-(V^{g^{-1}})_\ell,m_\ell(U_b)\bigr\rangle ,
+\end{equation}
+where the pairing uses quaternions. The displayed sum is
+independent of $b$. The incoming and outgoing Haar normalizers
+are included. Along such a gauge curve starting at the identity,
+the score of $A(X^g)L(u^g,X^g)$ is the deterministic derivative
+of $-C_g(u)$. Equivalently the compensated negative-log score
+is $C_g'(u)$. Its covariance with any other score under the
+actual pinned older posterior vanishes. This pays the older
+covariance with a compensated gauge direction on its right.
+With arbitrary pins the moved retained kernel stays inside
+the integral.
+
+For a fixed $S,V$, the allowed site generators $\xi$ are parallel
+across the uncovered rows:
+$\xi_x=\operatorname{Ad}_{V_\ell}\xi_y$ on $\ell=(x,y)$
+whenever $S$ omits a coordinate in the support of the mean on $\ell$.
+Exponentiating this relation
+fixes each uncovered retained link exactly. The induced pin
+tangents form a linear subspace. Write a general pin tangent
+as $h=h_g+h_\perp$ with $h_g$ in this subspace, and compensate
+$h_g$ by the older gauge generator $X_g$. For the remaining
+direction choose an older Haar generator and retain its
+compensated score $R_{h_\perp}$. Differentiating the older Haar
+change of variables gives
+\[
+ \operatorname{Cov}_\pi(f_h,R_h)
+ =\operatorname{Cov}_\pi(f_{h_\perp},R_{h_\perp})
+    -\mathbb E_\pi[D_{X_g} R_{h_\perp}],
+\]
+for differentiable scores. Indeed $R_{h_g}$ is constant and
+$f_{h_g}=R_{h_g}-D_{X_g}(-\log(A L))$. The mixed term
+is now an explicit contact under the same posterior.
+
+For the inverse retained ray on $\ell=(x,y)$, let $A,B$ be
+the imaginary quaternions of $\xi_x$ and
+$\operatorname{Ad}_{V_\ell}\xi_y$. Its value is
+$e^{-tA}e^{tB}V_\ell$. Its acceleration at zero is
+$(-\|A-B\|^2-[A,B])V_\ell$. Thus the exact gauge-curve
+contact of $C_g(u)$ on this row is
+\[
+ s\|A-B\|^2\langle V_\ell,m_\ell\rangle
+   +s\langle[A,B]V_\ell,m_\ell-V_\ell\rangle .
+\]
+The second term follows because $[A,B]$ is imaginary. It
+records the curved pin contact on general noncommuting rays.
+
+At aligned pins $u=1$ the means are the reference links on the
+affected rows. The cost difference is
+$s\sum_\ell\psi((V^g)_\ell V_\ell^{-1})$.
+For a smooth gauge curve at identity, its second derivative
+is $s$ times the squared counting mass of the retained link
+velocities. Eight crossing links in the current reference
+lift carry each retained velocity. The second derivative of
+the complete selected log cost relative to group Haar along
+the gauge curve is therefore $s/8=\beta/2$ times the whole
+induced current squared mass at width $s=4\beta$. For
+nonnegative $\beta$ this bounds the selected squared mass
+with the same coefficient. For a common Lie axis commuting
+with all retained links and any real site profile, the relative
+root curve is a straight exponential ray. The selected
+logarithmic density contributes its Haar contact
+$2/3$ times the selected squared mass. The verified lower
+coefficient is then $\beta/2+2/3$. The support condition
+covers the rows across which the site profile varies.
+All of these coefficients precede volume, prefix depth,
+pin set, retained field and site profile.
+
+The pin term in a curvature-relative derivative estimate is
+necessary already at identity. Fix all current links at identity
+and vary one free pin with tangent $b$. Vary the older field
+by the reference lift of a pure gauge with site velocities
+$a(x)$. Every older plaquette and every closed coordinate
+winding holonomy stays at identity. The actual incoming
+negative-log score on $\ell=(x,\mu)$ has older derivative
+\[
+ -s\langle b,a(x)-a(x+e_\mu)\rangle .
+\]
+Taking $a=b\ne0$ at $x$ alone gives $-s\|b\|^2$.
+The outgoing factor adds an older-field-independent term
+for these fully fixed current coordinates. Thus a bound for
+the raw derivative by curvature and winding alone fails.
+The transferred pin gauge term and the projected physical
+response both enter the remaining comparison. Lean verifies
+these identities, the flat witness and the axis reserve in
+\ymlean{WilsonPinnedGaugeResponse}.
+
 \paragraph{A local curvature and winding bound for the primitive determinant.}
 Take one primitive older layer of the actual Wilson history, at
 width four and identity retention. Let $K(V)$ be its Hessian at
@@ -22949,6 +23057,13 @@ joint chart costs and a compact product Haar support to justify that
 differentiation. The vanishing older-coordinate contacts additionally
 use the Haar integration-by-parts identity. The conditional covariance
 in that signed identity is evaluated at the specified observation.
+Ba{\l}aban \cite[eqs.~(7)--(8)]{balaban-icm} states the two-endpoint
+gauge action and product-Haar integral on a finite lattice with compact
+semisimple gauge group. The pinned response uses that change of
+variables on the unselected factors of the actual $\mathrm{SU}(2)$
+soft-kernel chain. The move to $V^{g^{-1}}$ follows from the endpoint
+covariance of the ordered means. The independent support premise in
+\eqref{eq:pinned-gauge-response} makes the changed score deterministic.
 For the normalized Wilson block,
 \eqref{eq:averaged-reverse-connector-variance} bounds an integral of
 conditional variances. The two-template example shows how a large
@@ -23280,6 +23395,11 @@ T.~Balaban, \emph{The variational problem and background fields in
 renormalization group method for lattice gauge theories},
 Communications in Mathematical Physics \textbf{102} (1985), 277--309.
 \url{https://doi.org/10.1007/BF01229381}.
+\bibitem{balaban-icm}
+T.~Ba{\l}aban, \emph{Ultraviolet stability problems in quantum field theories},
+Proceedings of the International Congress of Mathematicians, Berkeley,
+1986, vol.~2, pp.~1259--1262.
+\url{https://www.mathunion.org/fileadmin/ICM/Proceedings/ICM1986.2/ICM1986.2.ocr.pdf}.
 \bibitem{bfkt-block-algebra}
 T.~Balaban, J.~Feldman, H.~Kn\"orrer and E.~Trubowitz,
 \emph{The algebra of block spin renormalization group transformations}

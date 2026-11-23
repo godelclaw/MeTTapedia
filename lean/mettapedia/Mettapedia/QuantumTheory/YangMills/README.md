@@ -7102,6 +7102,23 @@ variance from the covariance of the transported incoming score and
 the outgoing score. The paper records the exact Gaussian Schur
 calibration, finite numerical checks and the remaining nonlinear estimate.
 
+[WilsonPinnedGaugeResponse.lean](WilsonPinnedGaugeResponse.lean)
+transfers an arbitrary current cell gauge to the inverse gauge of
+the retained field in the outgoing kernel. The relative chart stays
+fixed and the current complement and older Wilson prefix retain
+their Haar integrals. If the affected mean supports are among the
+pins, the compensated older negative-log score is deterministic
+and its covariance under the actual pinned posterior is zero.
+At aligned pins the group-gauge Hessian is \(\beta/2\) times the
+whole induced squared link velocity at width \(4\beta\).
+For a common axis commuting with the retained links, the exact
+selected logarithmic ray has reserve \(\beta/2+2/3\) per unit of
+selected squared mass, including the Haar contact. The constants
+precede volume and prefix depth. The incoming score has a nonzero
+pure-gauge derivative even with every older plaquette and closed
+winding holonomy equal to one. This identifies a necessary
+boundary term in estimates of the unadjusted derivative.
+
 [WilsonIncomingRelativeScore.lean](WilsonIncomingRelativeScore.lean)
 replaces the incoming score by the directional polynomial of the actual
 oriented path products. The first and third moments of the local
