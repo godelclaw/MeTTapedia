@@ -40,9 +40,8 @@ correction bound retains its actual bad output energy. For a fixed chart
 direction, colour averaging cancels the mean linear remainder and the
 same local exponential sources bound the mean Hessian error by a constant
 before volume and coupling at each finite depth. The exact score variance
-and selected Haar contact remain in the signed formula. Rare correction
-outputs, nonflat backgrounds, reference interfaces and a positive signed
-reserve remain open.
+and selected Haar contact remain in the signed formula. This module
+retains the bad output integral for the follow-on correction-locality bound.
 -/
 
 set_option autoImplicit false
