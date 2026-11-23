@@ -27,6 +27,11 @@ of the resulting reserve criterion.
 For each selected spike the finite-coupling inverse localizes the
 stationary shift. The mean mixed Ward contact then has a summable
 spatial row on the full pinned law, including its bad factors.
+
+A change of one pinned root gives an exact likelihood tilt on the
+common free Haar coordinates with range four. The cost modulus
+controls the conditioning error by the pin chord times the bad
+probabilities of the two actual regional laws.
 -/
 
 set_option autoImplicit false
@@ -1194,4 +1199,334 @@ theorem mean_stationary_mixed_contact_tail {α β : ℝ}
     exact mul_le_mul_of_nonneg_left hsum (by positivity))
 
 end StationaryLocality
+
+section PinResponse
+open SU2WilsonBlockPilot SU2WilsonCoordinates StrongCouplingCrossing
+open SU2WilsonAveragedBlock SU2WilsonAveragedRootedHistory SU2WilsonAveragedFixedRoot
+open SU2WilsonAveragedRegional SU2WilsonAveragedFiniteEnergy SU2WilsonAveragedResolvent
+open WilsonCurrentSourceGeometry WilsonBlockElimination CompactTransferGap WilsonPinnedIntegral
+open Mettapedia.ProbabilityTheory.ConditionalMoments
+
+/-- The cost increment on the common free coordinates of two Wilson fibers. -/
+def regionalPinIncrement (n j : ℕ) (β α : ℝ) (V : Field n)
+    (D : Finset (NoiseIndex n j)) (ξ ζ : NoiseConfig n j) : C(D → SU2,ℝ) :=
+  (fixedCost n j β α V).comp ⟨Function.updateFinset ξ D, continuous_updateFinset ξ D⟩ -
+    (fixedCost n j β α V).comp ⟨Function.updateFinset ζ D, continuous_updateFinset ζ D⟩
+
+/-- A single prescribed root transmits its cost change only to free roots
+within distance four. This holds for the complete normalized kernel cost. -/
+theorem regionalPinIncrement_range (n j : ℕ) (β α : ℝ) (V : Field n)
+    (D : Finset (NoiseIndex n j)) (ξ ζ : NoiseConfig n j) (p : NoiseIndex n j)
+    (hξζ : ∀ i, i ≠ p → ξ i = ζ i) (u v : D → SU2)
+    (huv : ∀ i : D, dist (origin n j p) (origin n j i.val) ≤ 4 → u i = v i) :
+    regionalPinIncrement n j β α V D ξ ζ u =
+      regionalPinIncrement n j β α V D ξ ζ v := by
+  change fixedCost n j β α V (Function.updateFinset ξ D u) -
+      fixedCost n j β α V (Function.updateFinset ζ D u) =
+    fixedCost n j β α V (Function.updateFinset ξ D v) -
+      fixedCost n j β α V (Function.updateFinset ζ D v)
+  simp only [fixedCost_eq_sum_factorValue, ← sum_sub_distrib]
+  apply sum_congr rfl
+  intro f _
+  have dep := factorValue_depends n j β α V f
+  by_cases hp : p ∈ factorSupport n j f
+  · have same (b : NoiseConfig n j) :
+        factorValue n j β α V f (Function.updateFinset b D u) =
+          factorValue n j β α V f (Function.updateFinset b D v) := by
+      apply dep
+      intro i hi
+      by_cases hD : i ∈ D
+      · simp only [Function.updateFinset, dite_eq_left hD]
+        exact huv ⟨i,hD⟩ (factorSupport_distance n j f p i hp hi)
+      · simp [Function.updateFinset, hD]
+    rw [same ξ, same ζ]
+  · have same (a : D → SU2) :
+        factorValue n j β α V f (Function.updateFinset ξ D a) =
+          factorValue n j β α V f (Function.updateFinset ζ D a) := by
+      apply dep
+      intro i hi
+      by_cases hD : i ∈ D
+      · simp [Function.updateFinset, hD]
+      · simp [Function.updateFinset, hD, hξζ i (fun he => hp (he ▸ hi))]
+    simp only [same u, same v, sub_self]
+
+/-- The single-pin cost modulus is uniform in volume and history depth. -/
+theorem regionalPinIncrement_abs_le (n j : ℕ) {β α : ℝ} (hβ : 0 ≤ β) (hα : 0 ≤ α)
+    (V : Field n) (D : Finset (NoiseIndex n j)) (ξ ζ : NoiseConfig n j)
+    (p : NoiseIndex n j) (hp : p ∉ D) (hξζ : ∀ i, i ≠ p → ξ i = ζ i) (u : D → SU2) :
+    |regionalPinIncrement n j β α V D ξ ζ u| ≤
+      (6*β+18*(α*β))*‖quaternion (ξ p)-quaternion (ζ p)‖ := by
+  change |fixedCost n j β α V (Function.updateFinset ξ D u) -
+    fixedCost n j β α V (Function.updateFinset ζ D u)| ≤ _
+  apply (fixedCost_l1_bound n j hβ (mul_nonneg hα hβ) V _ _).trans
+  rw [sum_eq_single p (fun i _ hi => ?_) (by simp)]
+  · simp [Function.updateFinset, hp]
+  · by_cases hiD : i ∈ D
+    <;> simp [Function.updateFinset, hiD, hξζ i hi]
+
+/-- Exact likelihood reweighting on the common regional coordinates.
+An exterior-only constant cancels in the tilted normalizer. -/
+theorem regionLaw_pin_tilt (n j : ℕ) (β α : ℝ) (ν : Measure SU2) [IsProbabilityMeasure ν]
+    (V : Field n) (D : Finset (NoiseIndex n j)) (ξ ζ : NoiseConfig n j) :
+    regionLaw n j β α ν V D ξ =
+      (regionLaw n j β α ν V D ζ).tilted (fun u => -regionalPinIncrement n j β α V D ξ ζ u) := by
+  let μ := Measure.pi (fun _ : D => ν)
+  let A := regionWeight n j β α V D ξ
+  let B := regionWeight n j β α V D ζ
+  have hA := regionWeight_pos n j β α V D ξ
+  have hB := regionWeight_pos n j β α V D ζ
+  change normalizedLaw μ A = (normalizedLaw μ B).tilted _
+  rw [normalizedLaw_eq_tilted_log _ _ hA, normalizedLaw_eq_tilted_log _ _ hB,
+    tilted_tilted]
+  · congr 1
+    funext u
+    change Real.log (A u) = Real.log (B u) - regionalPinIncrement n j β α V D ξ ζ u
+    simp only [A, B, regionWeight, fixedWeight, regionalPinIncrement, ContinuousMap.comp_apply,
+      ContinuousMap.coe_mk, ContinuousMap.sub_apply, Real.log_exp]
+    ring
+  · simpa only [Real.exp_log (hB _)] using IntegralKernel.integrable_continuous_fun μ B.continuous
+
+
+open SU2WilsonAveragedRegionalResponse.ConditionalResponse
+
+private lemma integral_tilted_sub_eq_covariance {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (Δ F : Ω → ℝ)
+    (hF : MemLp F 2 μ) (hE : MemLp (fun u => Real.exp (-Δ u)) 2 μ) :
+    (∫ u, F u ∂μ.tilted (fun u => -Δ u)) - (∫ u, F u ∂μ) =
+      _root_.ProbabilityTheory.covariance F (fun u => Real.exp (-Δ u)) μ /
+        (∫ u, Real.exp (-Δ u) ∂μ) := by
+  have hpos : 0 < ∫ u, Real.exp (-Δ u) ∂μ :=
+    integral_exp_pos (hE.integrable (by norm_num))
+  rw [integral_tilted, _root_.ProbabilityTheory.covariance_eq_sub hF hE]
+  simp only [smul_eq_mul, Pi.mul_apply]
+  simp_rw [div_mul_eq_mul_div, mul_comm (Real.exp _)]
+  rw [integral_div]
+  field_simp
+
+/-- Exact finite response to a changed pin. The centered likelihood
+insertion retains the normalizing partition in its denominator. -/
+theorem regionLaw_pin_response (n j : ℕ) (β α : ℝ) (ν : Measure SU2)
+    [IsProbabilityMeasure ν] (V : Field n) (D : Finset (NoiseIndex n j))
+    (ξ ζ : NoiseConfig n j) (F : C(D → SU2,ℝ)) :
+    (∫ u, F u ∂regionLaw n j β α ν V D ξ) - (∫ u, F u ∂regionLaw n j β α ν V D ζ) =
+      _root_.ProbabilityTheory.covariance F
+        (fun u => Real.exp (-regionalPinIncrement n j β α V D ξ ζ u))
+        (regionLaw n j β α ν V D ζ) /
+      (∫ u, Real.exp (-regionalPinIncrement n j β α V D ξ ζ u)
+        ∂regionLaw n j β α ν V D ζ) := by
+  let μ := regionLaw n j β α ν V D ζ
+  let Δ := regionalPinIncrement n j β α V D ξ ζ
+  let : IsProbabilityMeasure μ := regionLaw_probability n j β α ν V D ζ
+  rw [regionLaw_pin_tilt n j β α ν V D ξ ζ]
+  apply integral_tilted_sub_eq_covariance μ Δ F
+  · obtain ⟨M,hM⟩ := isCompact_univ.exists_bound_of_continuousOn F.continuous.continuousOn
+    exact MemLp.of_bound F.continuous.measurable.aestronglyMeasurable M
+      (ae_of_all _ (fun x => hM x (Set.mem_univ _)))
+  · have hcont := Real.continuous_exp.comp Δ.continuous.neg
+    obtain ⟨M,hM⟩ := isCompact_univ.exists_bound_of_continuousOn hcont.continuousOn
+    exact MemLp.of_bound hcont.measurable.aestronglyMeasurable M
+      (ae_of_all _ (fun x => hM x (Set.mem_univ _)))
+
+private lemma abs_covariance_cond_difference {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (A : Set Ω) (hA : MeasurableSet A)
+    {B C : ℝ} (hB : 0 ≤ B) (hC : 0 ≤ C) (F G : Ω → ℝ)
+    (hF : Measurable F) (hG : Measurable G)
+    (hFb : ∀ x, |F x| ≤ B) (hGb : ∀ x, |G x| ≤ C) :
+    |_root_.ProbabilityTheory.covariance F G μ -
+      _root_.ProbabilityTheory.covariance F G (_root_.ProbabilityTheory.cond μ A)| ≤
+      6*B*C*μ.real Aᶜ := by
+  let ν := _root_.ProbabilityTheory.cond μ A
+  have hf : MemLp F 2 μ :=
+    MemLp.of_bound hF.aestronglyMeasurable B (ae_of_all _ (fun x => by simpa using hFb x))
+  have hg : MemLp G 2 μ :=
+    MemLp.of_bound hG.aestronglyMeasurable C (ae_of_all _ (fun x => by simpa using hGb x))
+  have hfg := integral_cond_difference_le μ hA (mul_nonneg hB hC) (fun x => F x*G x)
+    (hF.mul hG) (fun x => by
+      rw [abs_mul]
+      exact mul_le_mul (hFb x) (hGb x) (abs_nonneg _) hB)
+  have hdF := integral_cond_difference_le μ hA hB F hF hFb
+  have hdG := integral_cond_difference_le μ hA hC G hG hGb
+  have hFv := abs_integral_le_bound ν hB F hFb
+  have hGμ := abs_integral_le_bound μ hC G hGb
+  rw [covariance_eq_sub_zero_or_probability hf hg,
+    covariance_eq_sub_zero_or_probability (memLp_cond hf) (memLp_cond hg)]
+  change |((∫ x, F x * G x ∂μ)-(∫ x, F x ∂μ)*(∫ x, G x ∂μ)) -
+    ((∫ x, F x * G x ∂ν)-(∫ x, F x ∂ν)*(∫ x, G x ∂ν))| ≤ _
+  rw [show ∀ a b x y z w : ℝ, (a-x*y)-(b-z*w)=(a-b)-((x-z)*y+z*(y-w)) by
+    intro a b x y z w; ring]
+  refine (abs_sub _ _).trans ?_
+  have hh' : |((∫ x, F x ∂μ)-(∫ x, F x ∂ν))*(∫ x, G x ∂μ) +
+      (∫ x, F x ∂ν)*((∫ x, G x ∂μ)-(∫ x, G x ∂ν))| ≤
+      2*B*μ.real Aᶜ*C+B*(2*C*μ.real Aᶜ) := by
+    refine (abs_add_le _ _).trans ?_
+    simp only [abs_mul]
+    exact add_le_add (mul_le_mul hdF hGμ (abs_nonneg _) (by positivity))
+      (mul_le_mul hFv hdG (abs_nonneg _) hB)
+  exact (add_le_add hfg hh').trans_eq (by ring)
+
+
+private lemma pin_tilt_conditioning_error {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (A : Set Ω) (hA : MeasurableSet A)
+    (hμA : 0 < μ.real A) {B r : ℝ} (hB : 0 ≤ B) (hr : 0 ≤ r) (F Δ : Ω → ℝ)
+    (hF : Measurable F) (hΔ : Measurable Δ) (hFb : ∀ x, |F x| ≤ B)
+    (hΔb : ∀ x, |Δ x| ≤ r) :
+    |((∫ x, F x ∂μ.tilted (fun x => -Δ x)) - (∫ x, F x ∂μ)) -
+      ((∫ x, F x ∂_root_.ProbabilityTheory.cond (μ.tilted (fun x => -Δ x)) A) -
+        (∫ x, F x ∂_root_.ProbabilityTheory.cond μ A))| ≤
+      B*(6*Real.exp r+4*Real.exp (3*r))*(Real.exp r-1)*μ.real Aᶜ := by
+  let ν := _root_.ProbabilityTheory.cond μ A
+  let : IsProbabilityMeasure ν := _root_.ProbabilityTheory.cond_isProbabilityMeasure
+    (μ := μ) ((ENNReal.toReal_pos_iff.mp hμA).1.ne')
+  let E (x : Ω) := Real.exp (-Δ x)
+  let G (x : Ω) := E x - 1
+  let C := Real.exp r - 1
+  let p := μ.real Aᶜ
+  have hp : 0 ≤ p := measureReal_nonneg
+  have hC : 0 ≤ C := sub_nonneg.mpr (Real.one_le_exp hr)
+  have hEm : Measurable E := Real.measurable_exp.comp hΔ.neg
+  have hGl (x : Ω) : Real.exp (-r) ≤ E x :=
+    Real.exp_le_exp.mpr (by linarith only [(abs_le.mp (hΔb x)).2])
+  have hGu (x : Ω) : E x ≤ Real.exp r :=
+    Real.exp_le_exp.mpr (by linarith only [(abs_le.mp (hΔb x)).1])
+  have hGb (x : Ω) : |G x| ≤ C := by
+    have he := Real.add_one_le_exp r
+    have hd := Real.add_one_le_exp (-r)
+    apply abs_le.mpr
+    dsimp only [C,G]
+    constructor <;> linarith only [hGl x,hGu x,he,hd]
+  have hEabs (x : Ω) : |E x| ≤ Real.exp r := (abs_of_pos (Real.exp_pos _)).trans_le (hGu x)
+  have hFm (ν' : Measure Ω) [IsProbabilityMeasure ν'] : MemLp F 2 ν' :=
+    MemLp.of_bound hF.aestronglyMeasurable B (ae_of_all _ (fun x => by simpa using hFb x))
+  have hE (ν' : Measure Ω) [IsProbabilityMeasure ν'] : MemLp E 2 ν' :=
+    MemLp.of_bound hEm.aestronglyMeasurable (Real.exp r)
+      (ae_of_all _ (fun x => by simpa using hEabs x))
+  have hG (ν' : Measure Ω) [IsProbabilityMeasure ν'] : MemLp G 2 ν' :=
+    MemLp.of_bound (hEm.sub_const 1).aestronglyMeasurable C
+      (ae_of_all _ (fun x => by simpa using hGb x))
+  let Z (ν' : Measure Ω) := ∫ x, E x ∂ν'
+  have hZ (ν' : Measure Ω) [IsProbabilityMeasure ν'] : Real.exp (-r) ≤ Z ν' := by
+    have hh := integral_mono (integrable_const (Real.exp (-r)))
+      ((hE ν').integrable (by norm_num)) hGl
+    simpa only [Z,integral_const,probReal_univ,one_smul] using hh
+  have hz (ν' : Measure Ω) [IsProbabilityMeasure ν'] : 0 < Z ν' :=
+    (Real.exp_pos _).trans_le (hZ ν')
+  have hZA : 0 < ∫ x in A, E x ∂μ := by
+    have hh := integral_mono (μ:=μ.restrict A) (integrable_const (Real.exp (-r)))
+      ((hE μ).integrable (by norm_num)).integrableOn hGl
+    rw [setIntegral_const, smul_eq_mul] at hh
+    exact (mul_pos hμA (Real.exp_pos _)).trans_le hh
+  have hcond : _root_.ProbabilityTheory.cond (μ.tilted (fun x => -Δ x)) A =
+      ν.tilted (fun x => -Δ x) := cond_tilted_eq hΔ.neg hA hμA (hz μ) hZA
+  let Q (ν' : Measure Ω) := _root_.ProbabilityTheory.covariance F G ν'
+  have hcenter (ν' : Measure Ω) [IsProbabilityMeasure ν'] :
+      _root_.ProbabilityTheory.covariance F E ν' = Q ν' := by
+    dsimp only [Q,G]
+    rw [_root_.ProbabilityTheory.covariance_sub_const_right ((hE ν').integrable (by norm_num))]
+  have hQd : |Q μ-Q ν| ≤ 6*B*C*p :=
+    abs_covariance_cond_difference μ A hA hB hC F G hF (hEm.sub_const 1) hFb hGb
+  have hQν : |Q ν| ≤ 2*B*C := by
+    dsimp only [Q]
+    rw [_root_.ProbabilityTheory.covariance_eq_sub (hFm ν) (hG ν)]
+    change |(∫ x, F x*G x ∂ν)-(∫ x,F x ∂ν)*(∫ x,G x ∂ν)|≤_
+    refine (abs_sub _ _).trans ?_
+    have hFG := abs_integral_le_bound ν (mul_nonneg hB hC) (fun x => F x*G x)
+      (fun x => by rw [abs_mul]; exact mul_le_mul (hFb x) (hGb x) (abs_nonneg _) hB)
+    rw [abs_mul]
+    linarith only [hFG, mul_le_mul (abs_integral_le_bound ν hB F hFb)
+      (abs_integral_le_bound ν hC G hGb) (abs_nonneg _) hB]
+  have hZd : |Z ν - Z μ| ≤ 2*Real.exp r*p := by
+    rw [abs_sub_comm]
+    exact integral_cond_difference_le μ hA (Real.exp_pos _).le E hEm hEabs
+  have h_inv (ν' : Measure Ω) [IsProbabilityMeasure ν'] : (Z ν')⁻¹ ≤ Real.exp r := by
+    have hh := inv_le_inv₀ (hz ν') (Real.exp_pos (-r))
+    simpa only [Real.exp_neg,inv_inv] using hh.mpr (hZ ν')
+  rw [hcond, integral_tilted_sub_eq_covariance μ Δ F (hFm μ) (hE μ),
+    integral_tilted_sub_eq_covariance ν Δ F (hFm ν) (hE ν)]
+  change |_root_.ProbabilityTheory.covariance F E μ/Z μ -
+    _root_.ProbabilityTheory.covariance F E ν/Z ν| ≤ _
+  rw [hcenter μ,hcenter ν]
+  have he : Q μ/Z μ-Q ν/Z ν=(Q μ-Q ν)*(Z μ)⁻¹ +
+      Q ν*(Z ν-Z μ)*(Z μ)⁻¹*(Z ν)⁻¹ := by
+    field_simp [(hz μ).ne',(hz ν).ne']
+    ring
+  rw [he]
+  refine (abs_add_le _ _).trans ?_
+  simp only [abs_mul, abs_of_pos (inv_pos.mpr (hz μ)), abs_of_pos (inv_pos.mpr (hz ν))]
+  have h₁ := mul_le_mul hQd (h_inv μ) (inv_nonneg.mpr (hz μ).le) (by positivity)
+  have h₂ := mul_le_mul (mul_le_mul (mul_le_mul hQν hZd (abs_nonneg _) (by positivity))
+    (h_inv μ) (inv_nonneg.mpr (hz μ).le) (by positivity))
+    (h_inv ν) (inv_nonneg.mpr (hz ν).le) (by positivity)
+  apply (add_le_add h₁ h₂).trans_eq
+  simp only [C,p,show 3*r=r+r+r by ring,Real.exp_add]
+  ring
+
+
+
+/-- The error from removing a bad event in the exact one-pin response is
+proportional to the bad probabilities and to the size of the changed pin.
+The coefficient of the chord is independent of spatial volume and depth. -/
+theorem regionLaw_pin_conditioning_error (n j : ℕ) {β α : ℝ} (hβ : 0 ≤ β) (hα : 0 ≤ α)
+    (ν : Measure SU2) [IsProbabilityMeasure ν] (V : Field n) (D : Finset (NoiseIndex n j))
+    (ξ ζ : NoiseConfig n j) (v : NoiseIndex n j) (hv : v ∉ D)
+    (hξζ : ∀ i, i ≠ v → ξ i = ζ i) (A : Set (D → SU2)) (hA : MeasurableSet A)
+    (hpositive : 0 < (regionLaw n j β α ν V D ζ).real A) {B : ℝ} (hB : 0 ≤ B)
+    (F : (D → SU2) → ℝ) (hF : Measurable F) (hFb : ∀ u, |F u| ≤ B) :
+    let μ := regionLaw n j β α ν V D ζ
+    let μ' := regionLaw n j β α ν V D ξ
+    let r := (6*β+18*(α*β))*‖quaternion (ξ v)-quaternion (ζ v)‖
+    |((∫ u, F u ∂μ')-(∫ u, F u ∂μ)) -
+      ((∫ u, F u ∂_root_.ProbabilityTheory.cond μ' A)-
+        (∫ u, F u ∂_root_.ProbabilityTheory.cond μ A))| ≤
+      10*Real.exp 4*B*r*(μ.real Aᶜ+μ'.real Aᶜ) := by
+  let μ := regionLaw n j β α ν V D ζ
+  let μ' := regionLaw n j β α ν V D ξ
+  let r := (6*β+18*(α*β))*‖quaternion (ξ v)-quaternion (ζ v)‖
+  let : IsProbabilityMeasure μ := regionLaw_probability n j β α ν V D ζ
+  let : IsProbabilityMeasure μ' := regionLaw_probability n j β α ν V D ξ
+  have hr : 0 ≤ r := by dsimp only [r]; positivity
+  change |((∫ u, F u ∂μ')-(∫ u, F u ∂μ)) -
+    ((∫ u, F u ∂_root_.ProbabilityTheory.cond μ' A)-
+      (∫ u, F u ∂_root_.ProbabilityTheory.cond μ A))| ≤ _
+  by_cases hsmall : r ≤ 1
+  · let Δ := regionalPinIncrement n j β α V D ξ ζ
+    have he : μ' = μ.tilted (fun u => -Δ u) := regionLaw_pin_tilt n j β α ν V D ξ ζ
+    have hb := pin_tilt_conditioning_error μ A hA hpositive hB hr
+      F Δ hF Δ.continuous.measurable hFb
+      (regionalPinIncrement_abs_le n j hβ hα V D ξ ζ v hv hξζ)
+    rw [← he] at hb
+    refine hb.trans ?_
+    have hz : Real.exp r-1 ≤ r*Real.exp r := by
+      have hp := mul_le_mul_of_nonneg_right (Real.add_one_le_exp (-r)) (Real.exp_pos r).le
+      rw [← Real.exp_add, neg_add_cancel, Real.exp_zero] at hp
+      nlinarith only [hp]
+    have h₁ := Real.exp_le_exp.mpr hsmall
+    have h₃ := Real.exp_le_exp.mpr (show 3*r ≤ 3 by linarith)
+    have hCoef : 6*Real.exp r+4*Real.exp (3*r) ≤ 10*Real.exp 3 := by
+      have h13 := Real.exp_le_exp.mpr (by norm_num : (1:ℝ) ≤ 3)
+      linarith only [h₁.trans h13,h₃]
+    calc
+      _ ≤ B*(10*Real.exp 3)*(r*Real.exp 1)*μ.real Aᶜ := by
+        apply mul_le_mul_of_nonneg_right _ (by positivity)
+        exact mul_le_mul (mul_le_mul_of_nonneg_left hCoef hB)
+          (hz.trans (mul_le_mul_of_nonneg_left h₁ hr))
+          (sub_nonneg.mpr (Real.one_le_exp hr)) (by positivity)
+      _ = 10*Real.exp 4*B*r*μ.real Aᶜ := by
+        rw [show (4:ℝ)=3+1 by norm_num,Real.exp_add]
+        ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left (le_add_of_nonneg_right measureReal_nonneg) (by positivity)
+  · have ha := integral_cond_difference_le μ' hA hB F hF hFb
+    have hb := integral_cond_difference_le μ hA hB F hF hFb
+    rw [show ∀ a b c d : ℝ, (a-b)-(c-d)=(a-c)-(b-d) by intros; ring]
+    refine (abs_sub _ _).trans ((add_le_add ha hb).trans ?_)
+    have hr₁ : 1 ≤ r := le_of_lt (lt_of_not_ge hsmall)
+    have he : 1 ≤ Real.exp (4:ℝ) := Real.one_le_exp (by norm_num)
+    have hm : 2*B ≤ 10*Real.exp 4*B*r := by
+      have hx := mul_le_mul he hr₁ (by norm_num : (0:ℝ)≤1) (by positivity)
+      nlinarith only [hB, mul_le_mul_of_nonneg_right hx hB]
+    have hp : 0 ≤ μ.real Aᶜ+μ'.real Aᶜ := add_nonneg measureReal_nonneg measureReal_nonneg
+    calc
+      _ = (2*B)*(μ.real Aᶜ+μ'.real Aᶜ) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right hm hp
+
+end PinResponse
 end Mettapedia.QuantumTheory.YangMills.WilsonCurrentMarginalResponse
