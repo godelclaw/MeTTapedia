@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9de46935151f00bbcd58b1eb17d0e89103124a2d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9de46935151f00bbcd58b1eb17d0e89103124a2d/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9de46935151f00bbcd58b1eb17d0e89103124a2d/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/11e52c72eb53b5a8d6e35c49bbfc3f152568bfe1/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/11e52c72eb53b5a8d6e35c49bbfc3f152568bfe1/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/11e52c72eb53b5a8d6e35c49bbfc3f152568bfe1/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -96,6 +96,9 @@ has a uniform regular-chart gap and inverse decay. Selected reference
 tilts up to $1/64$ retain a reserve. After integrating the current
 complement and all older fields, the actual selected law has exact
 curvature along a coherent one-cell gauge rotation at the reference.
+For a connected patch with exterior pins, its angular integral has an
+explicit Haar cost relative to the true local peak. The complete
+winding source remains in the ratio of peak partitions.
 Thermal-quiet fields refute full-forward log-coordinate convexity.
 
 The repeatable nonlinear step remains open. Sources must be re-derived
@@ -14581,6 +14584,96 @@ The cost measures disagreement in the outgoing kernel against the
 retained field. A physical curvature estimate must account for
 the gauge rotations of neighboring cells as well.
 
+\paragraph{A pinned patch under the actual marked law.}
+In \ymlean{WilsonKernelPatchRotation}, let $D$ be a finite patch of
+retained sites. Rotate all current sites in each corresponding cell by
+one group value $u_x$, with the exterior values fixed at one. Use every
+incident row, including the rows between two patch sites. For a row
+$\ell=(x,y)$ with retained link $V_\ell$ and actual current path mean
+$M_\ell$, write $r_\ell=|M_\ell|$ and
+$T_\ell a=V_\ell^{-1}aM_\ell$. The loss relative to rowwise alignment is
+\[
+ E(u)=\sum_{\ell=(x,y)\ {\rm incident\ to}\ D}
+       \bigl(r_\ell-\langle u_y,T_\ell u_x\rangle\bigr).
+\]
+At an attained minimum $p$, the local quaternion center is parallel
+to each $p_x$. Put $e_x=u_x-p_x$, with zero exterior values. The
+exact cost difference is
+\[
+ E(u)-E(p)=\sum_{\ell=(x,y)}
+   \left[
+     \frac{\langle p_y,T_\ell p_x\rangle}{2}(|e_x|^2+|e_y|^2)
+      -\langle e_y,T_\ell e_x\rangle
+   \right],
+\]
+where the sum is over the same incident rows. Replacing the first
+coefficient in this formula by $r_\ell$ yields a nonnegative
+Dirichlet sum and an explicit deficit correction. If one fixed
+direction leads outside $D$ from each $x\in D$ with radius at least
+$1/2$, and $E(p)\leq 1/4$, then
+\[
+ \frac18\sum_{x\in D}|e_x|^2\ \leq\ E(u)-E(p)\
+             \leq\ 8\sum_{x\in D}|e_x|^2 .
+\]
+These are global chord bounds on the rotation group. For a trial
+$p$ of cost at most $1/4$, the tangential center residual $R_x$
+gives a global minimum enclosure
+$E(p)-2\sum_x|R_x|^2\leq\min E\leq E(p)$, with the same pins.
+
+Write $K_s(V,U)$ for the actual outgoing kernel,
+$a(U)=E(1)-\min E$ and $A(U)=K_s(V,U)e^{s a(U)}$ for its peak
+over the patch rotations. The exact covariance of the means gives
+$K_s(V,U^u)=A(U)e^{-s(E(u)-\min E)}$. This formula keeps the
+row radii, all original radial normalizers and every untouched row.
+Product Haar bounds its angular integral between
+$A(U)\operatorname{laplace}(16s)^{|D|}$ and
+$A(U)\operatorname{laplace}(s/4)^{|D|}$. Let $W_t$ be the actual
+incoming Wilson density, multiplied by the complete winding insertion
+and an invariant nonnegative continuous cutoff supported by the pin
+and minimum conditions. The kernel width is $s=4\beta_0>0$ for
+arbitrary finite Wilson prefix, with independent current source coupling.
+Gauge invariance and Fubini give
+\[
+ \int W_t K_s e^{s a/2}\,dH
+       \leq 128^{8|D|}\int W_t K_s\,dH,\qquad
+ \frac{\int W_t K_s\,dH}{\int W_0 K_s\,dH}
+       \leq 64^{8|D|}
+          \frac{\int W_t A\,dH}{\int W_0 A\,dH}.
+\]
+Here $W_0$ has the identical cutoff and zero source. The ratio is
+stated when the cutoff is positive somewhere. For the four cells
+of a retained plaquette there are transverse pins and an explicit
+cutoff equal to one at the reference lift of every $V$. The constants
+are uniform in volume, prefix length, retained field and source data.
+On this invariant cutoff domain, the infimum of
+$-\log(W_t K_s)$ equals the infimum of $-\log(W_t A)$.
+Indeed $K_s\leq A$, and for each field a patch rotation attains
+$A$ with the same $W_t$. The same reasoning applies at $t=0$,
+so the local minimum subtraction is preserved exactly in the
+reduction to the peak ratio. The remaining comparison is the
+entropy of the two peak integrals after this subtraction.
+Fields outside the cutoff, the
+interfaces of bad regions and the signed matrix reserve require
+separate estimates under the actual generated law.
+
+For a path check with current side six, retained side three and
+$V=1$, the four-site patch has 28 incident rows, with four interior
+and 24 boundary rows. A pure rotation of one of its cells has zero
+minimum and leaves all current plaquettes flat. Giving one current
+crossing link the Cayley parameter $1/4$ in a fixed imaginary
+direction changes six plaquettes and changes one mean to
+$(7+g)/8$. Transport around the four-edge cycle gives a positive
+lower bound on the cost for every quaternion rotation. The exact
+path stencil and rational residual enclosure put the minimum between
+$0.00136381932099221$ and $0.00136381932099223$. On any one
+of the changed plaquettes the Wilson potential is $2/17$, so the
+complete winding energy there is at least $1/4739328$ from its
+Wilson term alone. At this fixed field, the marked peak integrand
+divided by the unmarked one grows at least as
+$\exp(t\beta/4739328)$ for $t>0$ and $\beta\geq0$.
+Thus the remaining uniform bound on the ratio of peak integrals
+needs information about the distribution of the physical fields.
+
 \paragraph{Failure of a centered cut dispersion moment.}
 An analytic check on the first old-field posterior shows that subtracting
 the common cut mean still leaves gauge variation. Take the same fixed
@@ -17783,11 +17876,17 @@ remain separate in its exact Haar disintegration.
 For several free rotations, the scalar spin comparison is the
 finite-graph $O(N)$ partition in Benassi and Ueltschi
 \cite{benassi-ueltschi}, Proposition~6.1(a). It uses integer $N$,
-uniform sphere spins and nonnegative scalar edge couplings. The
-Wilson problem with neighboring rotations has both retained and
-incoming quaternion transports on its edges. Its local reference
-ratio would require an estimate with those transports and the
-actual boundary interactions present.
+uniform sphere spins and nonnegative scalar edge couplings.
+The neighboring Wilson rotations use quaternion edge transports
+and pinned boundary interactions. A related quadratic certificate
+appears in Bandeira, Boumal and Singer \cite{bbs-angular},
+Lemma~4.4. For complex Hermitian $C$ and a feasible complex
+semidefinite matrix $X$ with unit diagonal, optimality is equivalent
+to positive semidefiniteness of
+$\operatorname{Re}\operatorname{ddiag}(CX)-C$.
+The Wilson estimate proves its chord bound directly on product
+$\mathrm{SU}(2)$ with the actual pin rows and then computes
+the Haar cost using that chord bound.
 Bricmont and Kupiainen's resummed expansion \cite{bricmont-kupiainen},
 Section~2, treats real, translation-invariant lattice interactions: a
 finite-range completely analytic reference plus a sufficiently small
@@ -17987,6 +18086,11 @@ Journal of Computational Physics \textbf{230} (2011),
 \emph{Loop Correlations in Random Wire Models},
 Communications in Mathematical Physics \textbf{374} (2020), 525--547,
 Propositions~6.1 and 6.2. \url{https://doi.org/10.1007/s00220-019-03474-9}.
+\bibitem{bbs-angular} A.~S. Bandeira, N.~Boumal and A.~Singer,
+\emph{Tightness of the maximum likelihood semidefinite relaxation
+for angular synchronization}, Mathematical Programming
+\textbf{163} (2017), 145--167, Lemma~4.4.
+\url{https://doi.org/10.1007/s10107-016-1059-6}.
 \bibitem{menz-schlichting} G.~Menz and A.~Schlichting,
 \emph{Poincar\'e and logarithmic Sobolev inequalities by decomposition of
 the energy landscape}, Annals of Probability \textbf{42} (2014), 1809--1884,

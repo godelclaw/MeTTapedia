@@ -4341,6 +4341,28 @@ reference is specific to the outgoing cut. A comparison of its
 partition with the completed kinetic reference and the normalized
 physical-source estimate remain open.
 
+[WilsonKernelPatchRotation.lean](WilsonKernelPatchRotation.lean)
+integrates the rotations of a finite patch with every incident row,
+including edges between rotating sites. A transverse exterior pin
+of radius at least `1/2` per site and angular minimum at most
+`1/4` give global chord-mass constants `1/8` and `8` above the
+attained minimum. A low-cost trial field bounds that minimum with
+error `2 * sum ‖tangentResidual‖^2`. The actual outgoing kernel
+keeps all radial normalizers, unaffected rows and its physical
+minimum energy. On a nonnegative invariant cutoff with those pin
+and minimum conditions, `wilson_windingAngularMoment_le` pays the
+angular excess at rate `s/2` by `128^(8*card D)` against the
+same marked partition. `wilson_windingPartition_ratio_le` bounds
+the marked-to-unmarked partition ratio by `64^(8*card D)` times
+the ratio of true-peak integrals. Both use arbitrary finite Wilson
+prefix, `s=4*betaStart>0` and the complete winding source with its
+independent current coupling. The four-cell plaquette patch has
+transverse pins and an explicit cutoff equal to one at the reference
+lift of every retained field. Its normalized ratio has a positive
+denominator and costs at most `64^32` times the peak ratio.
+The true-peak source ratio, the complement of the
+cutoff and the full signed reserve remain open.
+
 [WilsonKernelSourceComparison.lean](WilsonKernelSourceComparison.lean)
 compares the complete positive winding source with the actual two-kernel
 profile. Its uniform quadratic budget gives
