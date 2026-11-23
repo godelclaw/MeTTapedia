@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/25af712d5c8f3c7eb76672af1890967a13afb7c7/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/25af712d5c8f3c7eb76672af1890967a13afb7c7/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/25af712d5c8f3c7eb76672af1890967a13afb7c7/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8d84c6a4ef399f6069ac69adb6a05aeda4021bd9/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8d84c6a4ef399f6069ac69adb6a05aeda4021bd9/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8d84c6a4ef399f6069ac69adb6a05aeda4021bd9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -82,8 +82,10 @@ winding sources and marked bad patterns with thermal-size root pins, a
 fixed source rate and depth-dependent entropy. At identity and aligned
 pins the mean Hessian contact error and the correction second moment
 are bounded uniformly in coupling and volume at fixed depth. A stationary
-Haar correction pays the mixed contact using the first two history layers.
-The residual score covariance and reference interface comparison remain open.
+Haar correction pays the mixed contact on the exact first-two-layer
+marginal. The corresponding mean Ward contact has spatial decay at
+fixed depth. Long-range score covariance and the reference interface
+comparison remain open.
 
 A compact curvature-direction variance theorem needs no counting-metric
 gap. An ordered-path reference matches the generated quadratic form at
@@ -15379,6 +15381,60 @@ $2\beta B_i^1 B_i^2$ are all equal and have covariance one. This tests
 what can follow from the log-mass source estimates and colour symmetry
 alone. A spatial estimate for the residual must use the actual Wilson law.
 
+\paragraph{Active marginal and distant score covariance.}
+Split the unpinned logarithms into first-two-layer coordinates $\xi$
+and older coordinates $\zeta$. Let $\lambda_K,\lambda_D$ be the respective
+product log-Haar measures. The actual pinned law has active marginal
+\[
+ H_K(\xi)=-\log\int \exp(-H(\xi,\zeta))\,d\lambda_D(\zeta),\qquad
+ d\bar\nu(\xi)\ \propto\ \exp(-H_K(\xi))\,d\lambda_K(\xi).
+\]
+The derivative of $H_K$ is the conditional mean of the corresponding
+derivative of $H$. At each fixed $\xi$, a Haar correction in an older
+coordinate has mean zero under its full normalized fiber. The
+conditional mean of the complete correction is exactly the Haar
+correction for $H_K$ and the restricted shift $m_K$. The score $f$
+depends only on $\xi$. Thus the full pairing $\mathbb E_\nu[fR]$ is
+the active pairing $\mathbb E_{\bar\nu}[f_K R_K]$ with
+$R_K=f_K+W_{m_K,H_K}$. This identity retains the older normalizing
+integral in $H_K$.
+
+Under the same pinned-source hypotheses, the exact signed formula
+and the previous contact bounds give
+\begin{equation}\label{eq:active-signed-reserve}
+ G''\ \geq\ \left[\beta g+\frac23-(2+K_2N)C_j\right]m_A
+  +\frac43\operatorname{mass}(m)-\mathbb E_{\bar\nu}[f_K R_K].
+\end{equation}
+Above the contact threshold $\beta\geq8(2+K_2N)C_j/g$, an upper
+bound $\mathbb E_{\bar\nu}[f_K R_K]\leq\beta g m_A/2$ gives
+$G''\geq(3\beta g/8+2/3)m_A+(4/3)\operatorname{mass}(m)$.
+The pairing estimate is required for all current selected directions.
+
+For a spike at $q$, the stationary forcing vanishes beyond distance
+four in the rooted origin metric. The finite-coupling inverse gives
+an exponentially decaying shift with prefactor
+\path{stationaryShiftPrefactor} and rate $\eta_j$ from
+\path{inverseRate} at $\alpha,j$. For unit spikes $p,q$, the mean Ward contact in
+$\mathbb E_\nu[f_p R_q]=\mathbb E_\nu[f_p f_q]+\mathbb E_\nu[D f_p\,U_{m_q}]$
+has an upper absolute bound $\beta D_j e^{-\eta_j d(p,q)}$, with
+$D_j$ from \path{stationaryMixedPrefactor} at $\alpha,j$. It includes
+the bad factors through their local log-mass source bounds. The far
+row at distance greater than $r$ is at most $\beta D_j e^{-\eta_j r/2}$
+times the rooted exponential volume bound at rate $\eta_j/2$.
+All constants precede volume, pinned set and directions at fixed depth.
+
+An analytic estimate of the nearby pairing uses the same local
+bounds and the vanishing residual first jet to give
+$\|f_p\|_2=O_{\alpha,j}(\sqrt\beta)$ and
+$\|R_q\|_2=O_{\alpha,j}(1)$ for unit spikes. Counting pairs within
+$r=(\log\beta)/(2\eta_j)$ using the volume weight at rate $\eta_j/2$ and applying Cauchy--Schwarz gives an operator bound
+$O_{\alpha,j}(\beta^{3/4})$ for that part. The Ward term of the far
+pairing is summable by the Lean estimate. The remaining far term is
+the covariance of the actual local scores under the full pinned law.
+A fixed-depth estimate for this term, followed by the required
+regular-background and depth comparisons, remains to be proved.
+See \ymlean{WilsonCurrentMarginalResponse}.
+
 \paragraph{Coupled Haar source flow and its remaining nonlinear cost.}
 An alternative source comparison changes the current and older fields
 together. For the identity retained field, let $u$ be the current free link
@@ -16667,6 +16723,16 @@ first two history layers. \path{stationary_selected_curvature_lower}
 gives \eqref{eq:stationary-current-reserve}.
 \path{selected_curvature_reserve_of_residual} specifies the sufficient
 residual threshold.
+
+\ymlean{WilsonCurrentMarginalResponse} identifies the active law by
+\path{map_active_law} and its projected residual by
+\path{activeResidual_ae_eq_condExp}. \path{integral_scoreCorrection_complement}
+gives exact cancellation on every older fiber.
+\path{active_score_residual_pair} transports the signed pairing and
+\path{active_reserve_of_signed_pair} gives the threshold in
+\eqref{eq:active-signed-reserve}. \path{stationary_shift_coordinate_decay}
+localizes the actual finite-coupling shift, and
+\path{mean_stationary_mixed_contact_tail} sums the Ward part of the far row.
 
 \ymlean{WilsonHaarTraceMoments} proves
 \path{colour_second_moment_full} and \path{joint_second_moment_full}
@@ -18453,6 +18519,13 @@ weighted boundary flux to construct a mean-zero Stein control variate.
 The product-Haar proof enforces the boundary identity in logarithmic
 coordinates with the exact Haar amplitude. The stationary solve and
 mixed contact budget concern the finite-coupling Wilson Hessian.
+Louis \cite[Section~3.1 and Appendix]{louis-information} obtains the
+marginal score and observed information by differentiating a dominated
+complete-data likelihood over a fixed observation fiber under the
+regularity conditions cited there. The Wilson marginal uses smooth
+joint chart costs and a compact product Haar support to justify that
+differentiation. The vanishing older-coordinate contacts additionally
+use the Haar integration-by-parts identity.
 Benzi,
 Boito and Razouk \cite{benzi} study spectral-projector decay for Hermitian
 families with bounded spectra, controlled sparsity and a stable gap; our
@@ -18859,6 +18932,12 @@ C.~J.~Oates, M.~Girolami and N.~Chopin,
 Journal of the Royal Statistical Society Series B \textbf{79}(3),
 695--718 (2017).
 \href{https://doi.org/10.1111/rssb.12185}{Primary text}.
+
+\bibitem{louis-information}
+T.~A.~Louis, \emph{Finding the observed information matrix when using
+the EM algorithm}, Journal of the Royal Statistical Society Series B
+\textbf{44}(2), 226--233 (1982).
+\href{https://doi.org/10.1111/j.2517-6161.1982.tb01203.x}{Primary text}.
 
 \bibitem{demko-moss-smith}
 S.~Demko, W.~F.~Moss and P.~W.~Smith,

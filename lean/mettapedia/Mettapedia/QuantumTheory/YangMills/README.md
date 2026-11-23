@@ -7021,6 +7021,23 @@ Above the pinned-source threshold, `beta>=1`, and
 current selected roots. The residual covariance estimate for arbitrary
 directions and the depth-uniform nonflat comparison remain open.
 
+[WilsonCurrentMarginalResponse.lean](WilsonCurrentMarginalResponse.lean)
+identifies the exact active marginal of the pinned Wilson law. Each older
+coordinate has zero mean Haar correction at every fixed active field.
+The retained correction differentiates the generated active cost.
+`active_score_residual_pair` preserves the full signed pairing. Above the
+same fixed-depth thresholds, the bound `E f_K R_K <= beta*currentRate*mass(A)/2`
+implies curvature at least `(3*beta*currentRate/8+2/3)*mass(A)+(4/3)*mass(m)`.
+
+The normalized stationary forcing from one selected spike has range
+four. `stationary_shift_coordinate_decay` proves exponential decay of
+its actual finite-coupling shift. `mean_stationary_mixed_contact_exp` and
+`mean_stationary_mixed_contact_tail` control the signed Ward contact
+between spikes, including the average cost of bad factors. Their
+constants precede volume at each fixed depth. The remaining far
+pairing is the covariance of the original local scores. The
+depth-uniform and nonflat estimates are open.
+
 [WilsonHaarTraceMoments.lean](WilsonHaarTraceMoments.lean) removes colour
 independence from the full-Haar correction-moment identity. With
 `c_i=(C_k B)_i` and `m_ij=partial_(j,k)c_i`, it retains both
