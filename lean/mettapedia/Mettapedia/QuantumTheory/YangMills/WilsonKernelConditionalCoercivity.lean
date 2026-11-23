@@ -64,21 +64,15 @@ lemma log_profile (n : ℕ) (s : ℝ) (q : RootIndex n→ℍ) (V : Field n) (u :
     Real.log_prod (fun i _=>(rho_pos s (q i) (u i)).ne')]
   simp_rw [log_rho_eq]
 
-lemma aligned_of_single_update (n : ℕ) {s : ℝ} (hs : 0<s)
+lemma single_update_alignment_cost (n : ℕ) {s : ℝ} (hs : 0<s)
     (q : RootIndex n→ℍ) (V : Field n) (w : RootConfig n)
-    (i : RootIndex n) (r : ℝ) (R : SU2) (hri : (3/4:ℝ)≤r)
-    (hqi : q i=r • quaternion R)
-    (hmax : profile n s q V (Function.update w i R)≤profile n s q V w) :
-    (7/12:ℝ)≤pairing (w i) (q i) := by
+    (i : RootIndex n) (r : ℝ) (R : SU2) (hqi : q i=r • quaternion R)
+    (ε : ℝ) (hmax : Real.log (profile n s q V (Function.update w i R))-
+      Real.log (profile n s q V w)≤s*ε*chordDistance R (w i)) :
+    r*potential (R*(w i)⁻¹)≤(1/4+ε)*chordDistance R (w i) := by
   let u:=Function.update w i R
   let φ:=potential (R*(w i)⁻¹)
   let d:=chordDistance R (w i)
-  have hφ : 0≤φ:=(potential_bounds _).1
-  have hd : 0≤d:=norm_nonneg _
-  have hnorm : d^2=2*φ := by
-    dsimp only [d,chordDistance,φ]
-    rw [←norm_relative_chord R (w i)]
-    exact norm_quaternion_sub_one_sq _
   have hpair (v : SU2) : pairing v (q i)=r*(1-potential (R*v⁻¹)) := by
     rw [hqi]
     change ⟪quaternion v,r • quaternion R⟫_ℝ=_
@@ -113,23 +107,66 @@ lemma aligned_of_single_update (n : ℕ) {s : ℝ} (hs : 0<s)
           simp [u,Function.update_of_ne hji,chordDistance]
         · simp
       _=d:=by simp [u,d]
-  have hm:=Real.log_le_log (profile_pos n s q V u) hmax
-  rw [log_profile,log_profile] at hm
+  change Real.log (profile n s q V u)-Real.log (profile n s q V w)≤s*ε*d at hmax
+  rw [log_profile,log_profile] at hmax
   have hk:=kernel_input_modulus n hs.le V w u
   have hsym : (∑j,chordDistance (w j) (u j))=d := by
     simpa only [chordDistance,norm_sub_rev] using he
   rw [hsym] at hk
-  have hcost : r*φ≤d/4 := by
-    have hh : s*(r*φ)≤s*(d/4) := by
-      nlinarith only [hm,hsum,(abs_le.mp hk).2]
-    exact (mul_le_mul_iff_right₀ hs).mp (by nlinarith only [hh])
-  have hrφ:=mul_le_mul_of_nonneg_right hri hφ
-  have hdb : d≤2/3 := by nlinarith only [hcost,hrφ,hnorm,hd]
-  have hφb : φ≤2/9 := by nlinarith only [hdb,hd,hnorm]
-  have hp:=mul_le_mul_of_nonneg_right hri (show 0≤1-φ by linarith only [hφb])
+  apply (mul_le_mul_iff_right₀ hs).mp
+  nlinarith only [hmax,hsum,(abs_le.mp hk).2]
+
+/-- A one-root tilt debit reduces the incoming alignment by an explicit amount. -/
+lemma single_update_alignment (n : ℕ) {s : ℝ} (hs : 0<s)
+    (q : RootIndex n→ℍ) (V : Field n) (w : RootConfig n)
+    (i : RootIndex n) (r : ℝ) (R : SU2) (hri : (3/4:ℝ)≤r)
+    (hqi : q i=r • quaternion R) {ε : ℝ} (hε : 0≤ε) (hεmax : ε≤1/96)
+    (hmax : Real.log (profile n s q V (Function.update w i R))-
+      Real.log (profile n s q V w)≤s*ε*chordDistance R (w i)) :
+    (3/4:ℝ)*(1-(32/9)*(1/4+ε)^2)≤pairing (w i) (q i) := by
+  let d := chordDistance R (w i)
+  let φ := potential (R*(w i)⁻¹)
+  have hd : 0≤d := norm_nonneg _
+  have hφ : 0≤φ := (potential_bounds _).1
+  have hnorm : d^2=2*φ := by
+    dsimp only [d,chordDistance,φ]
+    rw [←norm_relative_chord R (w i)]
+    exact norm_quaternion_sub_one_sq _
+  have hc : (0:ℝ)≤1/4+ε := by positivity
+  have hcost := single_update_alignment_cost n hs q V w i r R hqi ε hmax
+  change r*φ≤(1/4+ε)*d at hcost
+  have hdb : d≤(8/3)*(1/4+ε) := by
+    rcases hd.eq_or_lt with h | h
+    · rw [←h]
+      positivity
+    · apply (mul_le_mul_iff_right₀ h).mp
+      nlinarith only [hcost,mul_le_mul_of_nonneg_right hri hφ,hnorm]
+  have hφb : φ≤(32/9)*(1/4+ε)^2 := by
+    nlinarith only [mul_self_le_mul_self hd hdb,hnorm]
+  have hsmall : (32/9:ℝ)*(1/4+ε)^2≤1/4 := by
+    nlinarith only [mul_self_le_mul_self hc (show (1/4:ℝ)+ε≤25/96 by linarith)]
+  have hp := mul_le_mul_of_nonneg_right hri (show 0≤1-φ by linarith only [hφb,hsmall])
+  have hpair (v : SU2) : pairing v (q i)=r*(1-potential (R*v⁻¹)) := by
+    rw [hqi]
+    change ⟪quaternion v,r • quaternion R⟫_ℝ=_
+    rw [inner_smul_right]
+    change r*pairing v (quaternion R)=_
+    rw [pairing_quaternion]
   rw [hpair]
-  change (7/12:ℝ)≤r*(1-φ)
+  change _≤r*(1-φ)
   nlinarith only [hp,hφb]
+
+lemma aligned_of_single_update (n : ℕ) {s : ℝ} (hs : 0<s)
+    (q : RootIndex n→ℍ) (V : Field n) (w : RootConfig n)
+    (i : RootIndex n) (r : ℝ) (R : SU2) (hri : (3/4:ℝ)≤r)
+    (hqi : q i=r • quaternion R)
+    (hmax : profile n s q V (Function.update w i R)≤profile n s q V w) :
+    (7/12:ℝ)≤pairing (w i) (q i) := by
+  have h := single_update_alignment n hs q V w i r R hri hqi (ε:=0) le_rfl (by norm_num)
+    (by simp only [mul_zero,zero_mul]; exact sub_nonpos.mpr (Real.log_le_log
+      (profile_pos n s q V _) hmax))
+  norm_num at h
+  exact h
 
 
 lemma aligned_at_global_peak (n : ℕ) {s : ℝ} (hs : 0<s)
@@ -471,6 +508,23 @@ lemma profileCost_min (n : ℕ) (s : ℝ) (q : RootIndex n→ℍ) (V : Field n) 
   have h := Real.log_le_log (profile_pos n s q V u) (hmax u)
   linarith only [h]
 
+def profileSlope (n : ℕ) (s : ℝ) (q : RootIndex n→ℍ) (V : Field n)
+    (w u : RootConfig n) : ℝ :=
+  (-s)*(∑i,⟪relativeScore (u i) (w i)*quaternion (w i),q i⟫_ℝ)+
+    response n s V (rootedSection n V w)
+      (fun e=>relativeScore (rootedSection n V u e) (rootedSection n V w e)*
+        quaternion (rootedSection n V w e))
+
+lemma profileCost_hasDerivAt (n : ℕ) (s : ℝ) (q : RootIndex n→ℍ)
+    (V : Field n) (w u : RootConfig n) :
+    HasDerivAt (fun t=>profileCost n s q V (rootCurve u w t)) (profileSlope n s q V w u) 0 := by
+  have hp (i : RootIndex n) : HasDerivAt (fun t : ℝ=>pairing (rootCurve u w t i) (q i))
+      ⟪relativeScore (u i) (w i)*quaternion (w i),q i⟫_ℝ 0 := by
+    simpa only [inner_zero_right,zero_add,pairing] using
+      (rootCurve_derivative u w i).inner ℝ (hasDerivAt_const 0 (q i))
+  exact ((HasDerivAt.fun_sum (u:=univ) (fun i _=>hp i)).const_mul (-s)).add
+    (nextCost_curve_derivative n s V u w)
+
 lemma profileCost_stationary_curve (n : ℕ) (s : ℝ) (q : RootIndex n→ℍ)
     (V : Field n) (w u : RootConfig n)
     (hmax : ∀t : ℝ,profile n s q V (rootCurve u w t)≤profile n s q V w) :
@@ -478,12 +532,6 @@ lemma profileCost_stationary_curve (n : ℕ) (s : ℝ) (q : RootIndex n→ℍ)
       response n s V (rootedSection n V w)
         (fun e=>relativeScore (rootedSection n V u e) (rootedSection n V w e)*
           quaternion (rootedSection n V w e))=0 := by
-  have hp (i : RootIndex n) : HasDerivAt (fun t : ℝ=>pairing (rootCurve u w t i) (q i))
-      ⟪relativeScore (u i) (w i)*quaternion (w i),q i⟫_ℝ 0 := by
-    simpa only [inner_zero_right,zero_add,pairing] using
-      (rootCurve_derivative u w i).inner ℝ (hasDerivAt_const 0 (q i))
-  have hd := ((HasDerivAt.fun_sum (u:=univ) (fun i _=>hp i)).const_mul (-s)).add
-    (nextCost_curve_derivative n s V u w)
   have hm : IsLocalMin (fun t : ℝ=>profileCost n s q V (rootCurve u w t)) 0 := by
     apply Filter.Eventually.of_forall
     intro t
@@ -492,7 +540,7 @@ lemma profileCost_stationary_curve (n : ℕ) (s : ℝ) (q : RootIndex n→ℍ)
     rw [profileCost_log,profileCost_log]
     have hl := Real.log_le_log (profile_pos n s q V (rootCurve u w t)) (hmax t)
     linarith only [hl]
-  exact hm.hasDerivAt_eq_zero hd
+  exact hm.hasDerivAt_eq_zero (profileCost_hasDerivAt n s q V w u)
 
 lemma rooted_potential_sum (n : ℕ) (V : Field n) (u w : RootConfig n) :
     (∑e : Link 4 (doubleIndex n),potential (rootedSection n V u e*(rootedSection n V w e)⁻¹))=
@@ -552,15 +600,11 @@ lemma incoming_increment (q : ℍ) (u w : SU2) :
     ⟪relativeScore u w*quaternion w,q⟫_ℝ-potential (u*w⁻¹)*⟪quaternion w,q⟫_ℝ
   linarith only [h]
 
-lemma profileCost_growth_of_alignment (n : ℕ) {s : ℝ} (hs : 0<s)
-    (q : RootIndex n→ℍ) (V : Field n) (w u : RootConfig n)
-    (halign : ∀i,(7/12:ℝ)*potential (u i*(w i)⁻¹)≤
-      potential (u i*(w i)⁻¹)*pairing (w i) (q i))
-    (hstationary : (-s)*(∑i,⟪relativeScore (u i) (w i)*quaternion (w i),q i⟫_ℝ)+
-      response n s V (rootedSection n V w)
-        (fun e=>relativeScore (rootedSection n V u e) (rootedSection n V w e)*
-          quaternion (rootedSection n V w e))=0) :
-    (s/12)*(∑i,potential (u i*(w i)⁻¹))≤
+lemma profileCost_supporting (n : ℕ) {s : ℝ} (hs : 0<s)
+    (q : RootIndex n→ℍ) (V : Field n) (w u : RootConfig n) (a₀ : ℝ)
+    (halign : ∀i,a₀*potential (u i*(w i)⁻¹)≤
+      potential (u i*(w i)⁻¹)*pairing (w i) (q i)) :
+    profileSlope n s q V w u+s*(a₀-1/2)*(∑i,potential (u i*(w i)⁻¹))≤
       profileCost n s q V u-profileCost n s q V w := by
   let U := rootedSection n V u
   let W := rootedSection n V w
@@ -569,7 +613,7 @@ lemma profileCost_growth_of_alignment (n : ℕ) {s : ℝ} (hs : 0<s)
   let m := ∑i,potential (u i*(w i)⁻¹)
   let a := ∑i,⟪relativeScore (u i) (w i)*quaternion (w i),q i⟫_ℝ
   let b := ∑i,potential (u i*(w i)⁻¹)*pairing (w i) (q i)
-  have hb : (7/12:ℝ)*m≤b := by
+  have hb : a₀*m≤b := by
     rw [mul_sum]
     exact sum_le_sum (fun i _=>halign i)
   have hd : (fun e=>quaternion (U e)-quaternion (W e))=H+N := by
@@ -585,19 +629,32 @@ lemma profileCost_growth_of_alignment (n : ℕ) {s : ℝ} (hs : 0<s)
   rw [hd,response_add,rooted_square_sum] at hn
   change nextCost n s V (fun e=>quaternion (W e))+(response n s V W H+
     response n s V W N)-(s/8)*(2*m)≤nextCost n s V (fun e=>quaternion (U e)) at hn
-  have hz := hstationary
-  change (-s)*a+response n s V W H=0 at hz
   have hi : (∑i,pairing (u i) (q i))-(∑i,pairing (w i) (q i))=a-b := by
     rw [←sum_sub_distrib]
     simp_rw [incoming_increment]
     dsimp only [a,b]
     rw [sum_sub_distrib]
-  change (s/12)*m≤_
+  change (-s)*a+response n s V W H+s*(a₀-1/2)*m≤_
   unfold profileCost
-  change (s/12)*m≤(-s)*(∑i,pairing (u i) (q i))+nextCost n s V (fun e=>quaternion (U e))-
+  change (-s)*a+response n s V W H+s*(a₀-1/2)*m≤
+    (-s)*(∑i,pairing (u i) (q i))+nextCost n s V (fun e=>quaternion (U e))-
     ((-s)*(∑i,pairing (w i) (q i))+nextCost n s V (fun e=>quaternion (W e)))
   have hsi := congrArg (fun x : ℝ=>s*x) hi
-  nlinarith only [hn,(abs_le.mp hr).1,hz,hsi,mul_le_mul_of_nonneg_left hb hs.le]
+  nlinarith only [hn,(abs_le.mp hr).1,hsi,mul_le_mul_of_nonneg_left hb hs.le]
+
+lemma profileCost_growth_of_alignment (n : ℕ) {s : ℝ} (hs : 0<s)
+    (q : RootIndex n→ℍ) (V : Field n) (w u : RootConfig n)
+    (halign : ∀i,(7/12:ℝ)*potential (u i*(w i)⁻¹)≤
+      potential (u i*(w i)⁻¹)*pairing (w i) (q i))
+    (hstationary : (-s)*(∑i,⟪relativeScore (u i) (w i)*quaternion (w i),q i⟫_ℝ)+
+      response n s V (rootedSection n V w)
+        (fun e=>relativeScore (rootedSection n V u e) (rootedSection n V w e)*
+          quaternion (rootedSection n V w e))=0) :
+    (s/12)*(∑i,potential (u i*(w i)⁻¹))≤
+      profileCost n s q V u-profileCost n s q V w := by
+  have h := profileCost_supporting n hs q V w u (7/12) halign
+  change profileSlope n s q V w u=0 at hstationary
+  rwa [hstationary,zero_add,show s*((7/12:ℝ)-1/2)=s/12 by ring] at h
 
 lemma profileCost_growth (n : ℕ) {s : ℝ} (hs : 0<s)
     (q : RootIndex n→ℍ) (V : Field n) (w : RootConfig n)

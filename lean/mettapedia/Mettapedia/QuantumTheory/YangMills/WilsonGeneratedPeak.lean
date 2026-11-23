@@ -110,7 +110,7 @@ lemma rho_reflection {s : ℝ} (hs : 0≤s) (q : ℍ) (hq : ‖q‖≤1) (w v : 
   simp only [rho,weight,ContinuousMap.coe_mk,div_pow]
   convert hz using 1 <;> first | rfl | ring_nf
 
-private lemma lower_of_reflection {a b c t : ℝ} (ha : 0<a) (hb : 0≤b) (hc : c≤a)
+lemma lower_of_reflection {a b c t : ℝ} (ha : 0<a) (hb : 0≤b) (hc : c≤a)
     (hh : a^2≤Real.exp (2*t)*b*c) : a*Real.exp (-2*t)≤b := by
   have hu:=mul_le_mul_of_nonneg_left hc (mul_nonneg (Real.exp_pos (2*t)).le hb)
   have hsqr : a*a≤(Real.exp (2*t)*b)*a:=(by simpa only [pow_two] using hh :
@@ -146,7 +146,7 @@ lemma integral_exp_distanceCost {ι : Type} [Fintype ι] (t : ℝ) (w : ι→SU2
   rw [hu,SU2WilsonAveragedRegional.integral_exp_coordinatePotential] at he
   exact he.symm
 
-private lemma haar_peak_partition_lower {ι : Type} [Fintype ι] (t : ℝ)
+lemma haar_peak_partition_lower {ι : Type} [Fintype ι] (t : ℝ)
     (F : C(ι→SU2,ℝ)) (w : ι→SU2)
     (h : ∀v,F w*Real.exp (-t*distanceCost v w)≤F v) :
     F w*Thermal.laplace t^Fintype.card ι≤∫v : ι→SU2,F v := by
@@ -283,7 +283,7 @@ lemma distanceCost_update {ι : Type} [Fintype ι] [DecidableEq ι]
     _=∑i : S,f i:= (sum_coe_sort S f).symm
     _=distanceCost u w:=by simp only [f,Function.updateFinset,dite_eq_left,Subtype.property,distanceCost]
 
-private lemma reflect_update {ι : Type} [DecidableEq ι] (S : Finset ι)
+lemma reflect_update {ι : Type} [DecidableEq ι] (S : Finset ι)
     (ξ : ι→SU2) (u w : S→SU2) :
     (fun i=>reflect (Function.updateFinset ξ S w i) (Function.updateFinset ξ S u i))=
       Function.updateFinset ξ S (fun i=>reflect (w i) (u i)) := by
@@ -551,7 +551,7 @@ lemma current_peak_scale_thermal {βStart β : ℝ} (hβ : 1≤β) (hwindow : β
   unfold jointPeakScale
   nlinarith only [hβ,hwindow]
 
-private lemma haar_cap_upper {ι : Type} [Fintype ι] (g : C(ι→SU2,ℝ)) (a g0 : ℝ) (z : ι→SU2)
+lemma haar_cap_upper {ι : Type} [Fintype ι] (g : C(ι→SU2,ℝ)) (a g0 : ℝ) (z : ι→SU2)
     (hcap : ∀u,g u≤g0*Real.exp (-a*distanceCost u z)) :
     (∫u : ι→SU2,g u)≤g0*Thermal.laplace a^Fintype.card ι := by
   have h:=integral_mono (CompactTransferGap.IntegralKernel.integrable_continuous_fun volume g.continuous)
