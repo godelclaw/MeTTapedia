@@ -4447,6 +4447,27 @@ and `16*eps <= sourceRate*wilsonReserve`. The fixed-retained normalized
 local moment and the differentiated regional reference comparison
 remain open.
 
+`conditional_source_entropy_with_adjacent_curvature` removes the
+incoming annulus too. The older plaquette set `incomingPlaquettes n D`
+has at most `256 * card D` elements. Its action pays the missing
+thermal widths after Fubini separates the roots with incoming radius
+below `3/4`. The exact minimum-adjusted entropy bound adds this older
+action with coefficient `eps*s` to the previous outgoing moment.
+
+`completed_reference_partition_lower` pays the actual thermal width of
+the uncut integer-path reference on the same rooted Haar variables.
+It includes the vacuum-relative kernel and a width surcharge on roots
+with outgoing reference radius below `3/4` at a reference maximizer.
+`wilson_regional_bad_source_le_peak_ratio` uses that lower bound at
+fixed retained field and exterior. It integrates the full older Wilson
+prefix and cancels the common thermal volume while carrying both aligned
+vacuum factors and the exact erased source baseline. Spending `q` of the
+source rate on the selected witness gives the factor
+`exp(-q*beta*wilsonReserve*theta^2*card B/8)` with `t+q <= sourceRate`.
+The older-curvature-weighted integral of the actual sourced peaks over the
+reference peak remains explicit. Its uniform price on regular interfaces,
+the differentiated activity estimates and the signed reserve are open.
+
 [WilsonGeneratedSourceEntry.lean](WilsonGeneratedSourceEntry.lean) pays
 source entry under the FULL first generated marginal of the actual Wilson
 law. With bare beta>0, first width s>=4*beta and

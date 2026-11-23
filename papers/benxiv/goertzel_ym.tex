@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/435b8494ad6e3b18936ac17a21ba20c0dc029f71/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/435b8494ad6e3b18936ac17a21ba20c0dc029f71/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/435b8494ad6e3b18936ac17a21ba20c0dc029f71/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5c940f5d3ad839d67771a3d8a2d580132e901f8e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5c940f5d3ad839d67771a3d8a2d580132e901f8e/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5c940f5d3ad839d67771a3d8a2d580132e901f8e/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -14926,9 +14926,69 @@ $4t\leq\sigma_E$ and $16\epsilon\leq\sigma_E\lambda_W$,
 where $\lambda_W$ is the Wilson reserve in the winding reference,
 the combined mark fits the frozen rate on $T\cup C(D)$.
 These constants precede volume, old prefix depth, the reference
-index and fields. The next normalized estimate concerns that local
-mark with the completed regional reference, together with its
-interface derivatives and the complementary incoming sector.
+index and fields.
+
+\paragraph{Thermal comparison with the completed regional partition.}
+For the incoming rows indexed by $D$, let $I(D)$ be the union of their
+older-field plaquette neighborhoods and $A_I(X)$ their Wilson action.
+There are at most $256|D|$ plaquettes in $I(D)$. The number of incoming
+roots with mean radius below $3/4$ is at most $2^{20}A_I(X)$. Freeze
+those roots, apply the sourced cap on the other roots at their conditional
+maximum, and integrate the frozen coordinates by Haar. The conditional
+maxima are bounded by the maximum on the full core. For
+$s\geq\max(1,(2^{30}/\epsilon)^2)$, $0<\epsilon\leq1$,
+$0\leq4\beta\leq s$, and $0\leq t\leq\sigma_E$, this proves
+\[
+ \log\frac{Z_t}{P_t^\star}-\log\frac{Z_0}{P_0^\star}
+ \leq(808\log 2+1)|D|+\epsilon s A_I(X)
+      +\log\frac{\int P_0(u)e^{\epsilon s A_C(U(u))}\,dH(u)}{Z_0},
+\]
+where $P_t^\star=\max_u P_t(u)$ and $P_0^\star=\max_u P_0(u)$.
+Both sets of mean radii are unrestricted. The incoming width loss is
+paid by the older Wilson action on the specified support.
+
+For the normalization, write $F_{\mathrm{ref}}$ for the completed
+integer-path Boltzmann weight times the aligned-vacuum-relative outgoing
+kernel on this same fiber, and let $w$ maximize it. Set
+$Z_{\mathrm{ref}}=\int F_{\mathrm{ref}}\,dH$ and let $R$ be the set of
+roots touching outgoing means of radius below $3/4$ at $w$.
+With $H$ the reference Hessian budget and
+$C=1+96(2^{90}+40H)+24(1+2H)^2$, reflection of the full reference
+action and kernel gives
+\[
+ F_{\mathrm{ref}}(w)\,\ell(s/48)^{|D|}
+ \leq C^{8|D|}e^{(1+8\log(1+s))|R|}Z_{\mathrm{ref}},
+\]
+where $\ell$ is the one-link normalized Haar Laplace integral.
+The reflection cancels the linear response of all integer-path terms.
+The extra width factor counts the roots in $R$.
+
+For $t,q\geq0$ with $t+q\leq\sigma_E$, enlarge $T$ by the six
+plaquettes at every cell of $B$. The indicated source spends the
+fraction $q$ on the bad-mask witness, whose action is at least
+$\theta^2|B|/8$. Write $P_{t+q,T'}^\star(X,\xi)$ for the resulting
+peak, $b$ for the reference source on the erased field at the original
+$T$, and $v$ for the product of the actual prior and outgoing kernel
+vacuum weights. The theorem \path{wilson_regional_bad_source_le_peak_ratio}
+compares the actual erased-source bad integral divided by
+$vZ_{\mathrm{ref}}$ with
+\begin{equation}\label{eq:ym-sourced-regional-peak-comparison}
+ C^{8|D|}
+ e^{(1+8\log(1+s))|R|-q\beta\lambda_W\theta^2|B|/8-t\beta b}
+ \frac{\int A_h(X)e^{\epsilon s A_I(X)}P_{t+q,T'}^\star(X,\xi)\,dH(X)}
+      {vF_{\mathrm{ref}}(w)}.
+\end{equation}
+Here $A_h$ is the actual Wilson prefix, $s=4\beta_0$ and
+$0\leq\beta\leq\beta_0$. Take $\theta>0$, $\epsilon>0$ and
+$s\geq\max(1,(2^{30}/\epsilon)^2)$. The cap and reference lower bound cancel the
+same thermal volume. The comparison uses a fixed retained field and
+fixed current exterior and integrates the entire older history. Its
+remaining factor is the vacuum-normalized integral of the sourced
+current peaks against the actual older law, with the explicit older
+curvature charge and the outgoing charge at the reference maximum.
+Controlling this factor on regular interfaces, its ordered derivatives,
+and the activity resummation are separate estimates. Further generated
+winding terms belong to the comparison of actual and reference peaks.
 
 \paragraph{Coupled Haar source flow and its remaining nonlinear cost.}
 An alternative source comparison changes the current and older fields
