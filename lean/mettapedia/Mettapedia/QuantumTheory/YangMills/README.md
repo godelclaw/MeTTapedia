@@ -7243,6 +7243,19 @@ version includes the coarse gauge variation of the pin values.
 The centered covariance and uniform cap for the nonlinear branch
 are still needed for the reserve.
 
+[SU2WilsonAveragedConnectorVariance.lean](SU2WilsonAveragedConnectorVariance.lean)
+gives an exact path dispersion \(16(1-\|M\|^2)\) and bounds the
+centered connector direction by that dispersion times an incidence
+budget. Two local mean-defect moments bound the reverse conditional
+variance averaged under the actual generated retained law, with
+coefficient \(864A+768B\) before volume and coupling. The original
+Wilson and first generated densities both supply these moments.
+The paper gives gauge-invariant priors with the same local moment
+bounds whose ambient centered connector variance at identity retention is
+at least \(L^8/2\) for a test of squared link mass \(L^4\).
+A fixed-retained estimate for the actual Wilson prior must use its
+spatial structure.
+
 [WilsonHaarTraceMoments.lean](WilsonHaarTraceMoments.lean) removes colour
 independence from the full-Haar correction-moment identity. With
 `c_i=(C_k B)_i` and `m_ij=partial_(j,k)c_i`, it retains both

@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cb800f47e20b7ab5a8ce925483cfd7b4cb997c71/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6920309d5a8243980e59ab09f44815924cd06469/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ea4bc7c4cdab4016c1d3db2f1284d876692b26dd/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
@@ -103,9 +103,10 @@ At identity retention the signed full-Haar Hessian has a
 volume-uniform first finite-temperature correction at each fixed
 depth, including the field-dependent kernel normalization.
 Stationary classical link forces contract geometrically toward
-finer scales on an explicit aligned path domain. An exact
-full-Haar connector identity retains the remaining pin and
-covariance terms.
+finer scales on an explicit aligned path domain. For the
+centered connector score, an averaged Haar variance bound and
+a gauge-invariant counterexample identify the extra control
+needed at fixed retention.
 
 The repeatable weak-coupling step requires fresh sources from each
 generated form, depth-uniform signed reserves on the regular retained
@@ -17363,6 +17364,180 @@ one must also include the selected Haar and frame terms.
 An estimate for the centered covariance and pin response under
 this same full law is needed for the signed reserve.
 
+\paragraph{A coupling-independent averaged connector variance.}
+Use the centered connector direction $\Delta_\ell(U)$ from
+\eqref{eq:averaged-centered-force}, averaged over the sixteen
+offsets, with the straight part excluded. Put $r_\ell=\|M_\ell\|$
+and $d_\ell=1-r_\ell^2$. The squared path variation is exactly
+$16d_\ell$. Cauchy--Schwarz yields
+\[
+ \|\Delta_\ell(U)\|^2\leq b_\ell d_\ell,\qquad
+ b_\ell=\overline{(\|Y_{x,\omega}\|+\|Y_{y,\omega}\|)^2}.
+\]
+For actual link rotations $X$, one may use the deterministic
+envelope that charges eight times the sum of squared variations
+on the two connectors of each path, averaged over offsets.
+Each fine link belongs to one cell and occurs at most once
+in its connector for an offset, on at most eight incident rows.
+The deterministic budgets therefore sum to at most
+$64\sum_e\|X_e\|^2$.
+
+For any positive fine density $W$, use the exact joint law
+$W(U)K_s(V\mid U)$ divided by its partition function and its
+true retained marginal. The centered connector score, up to
+sign, is the sum of the normalized input scores in the directions
+$\Delta_\ell(U)$. Conditional on $U$, each summand has mean
+zero by differentiation of its own Haar normalizer. Distinct
+output rows have zero cross moment under the product kernel.
+The complete squared score thus integrates to the sum of the
+actual row Fisher costs; see \ymlean{WilsonGeneratedInputFisher}.
+For a direction of squared size at most $b_\ell d_\ell$ the
+one-row cost is at most
+\[
+ b_\ell\{(2s+416)d_\ell+3s^2d_\ell^2\}.
+\]
+For $r_\ell\geq1/2$ use the annulus bound on the radial Hessian.
+For $r_\ell<1/2$, $d_\ell\geq3/4$ pays the global bound,
+including zero means. No events are removed from the law.
+
+Let $\beta\geq1$, $0\leq s\leq8\beta$, and suppose the first and
+second moments of $\beta(1-r_\ell)$ under the fine law are bounded
+by $A,B$ before the link and volume. Since $d_\ell\leq2(1-r_\ell)$,
+the law of total variance gives the Lean-checked bound
+\begin{equation}\label{eq:averaged-reverse-connector-variance}
+ \mathbb E_{V}\operatorname{Var}_{U\mid V}
+          \bigl(K_{\rm conn}(X)\bigr)
+ \leq (864A+768B)\sum_\ell b_\ell .
+\end{equation}
+The expectation uses the actual generated retained law.
+The theorem and its original and first generated Wilson
+specializations are in
+\mbox{\ymlean{SU2WilsonAveragedConnectorVariance}}.
+At $s=4\beta$ the original Wilson law supplies
+$A=\texttt{coherenceMomentBudget}(1)$ and
+$B=\texttt{coherenceMomentBudget}(2)$.
+The first generated law supplies the moments as well.
+Indeed $1-r_\ell$ is at most $256$ times the bare Wilson action
+of the mean-curvature neighbourhood. With the empty test source,
+\path{source_neighborhood_power} in
+\ymlean{WilsonGeneratedNormalizerMoments}
+therefore gives admissible moments of orders $k=1,2$ bounded by
+\[
+ \frac{256^k\bigl((512E)^k+2^k k!\bigr)}{\rho_{\rm curv}^k}.
+\]
+Here $E$ is \texttt{WilsonGeneratedSourceEntry.entropy}
+and $\rho_{\rm curv}$ is \texttt{curvatureRate}.
+The incoming kernel of that law has width at least $4\beta$.
+The constants are independent of volume and coupling.
+Further depths require moment estimates for their actual inputs.
+
+\paragraph{A fixed retained field can preserve a coherent connector score.}
+The average in \eqref{eq:averaged-reverse-connector-variance} is
+essential for a bound over arbitrary gauge-invariant priors, even
+at identity retention with the present normalized kernel. Fix a
+coarse side $L\geq3$, let $N=L^4$, and take $\theta=s^{-1/2}$,
+$\tau=1/(2\sqrt{s})$ and $R=(\theta^2+\tau^2)^{1/2}$.
+On the fine side $2L$ use the two templates
+\[
+ U^\sigma_{a,1}=\exp(\tau\mathbf k+\sigma(-1)^{a_0}\theta\,\mathbf i),
+ \qquad
+ U^\sigma_{a,\mu}=1\quad(\mu\neq1),\qquad \sigma\in\{-1,1\}.
+\]
+In direction one, the actual ordered paths have quaternions
+$m+\sigma(-1)^{\omega_0}a_s\mathbf i$, where
+$m=\cos(2R)+(\tau/R)\sin(2R)\mathbf k$ and
+$a_s=(\theta/R)\sin(2R)$. The two connectors agree and
+commute with the straight path in direction one. In the other
+directions the translated connectors agree and the straight part
+is identity. Form a gauge-invariant fine law by giving the templates
+equal mass and averaging over product site Haar.
+The templates are globally gauge-related by conjugation fixing
+$\mathbf k$ and reversing $\mathbf i$.
+
+At $V_\ell=1$ for every link, write $r_1=\|m\|$,
+$q_1=m/\|m\|$, and $r_\mu=q_\mu=1$ otherwise. If the coarse
+site gauge matrices are $g_x$, the path mean on each coarse edge
+$\ell=(x,y)$ is $r_\ell g_xq_\ell g_y^*$, independent of
+$\sigma$. The posterior for $g$ with the exact normalized kernel
+has density proportional to
+\[
+ \exp\!\left[-\frac{s}{2}\sum_\ell r_\ell
+          \|g_xq_\ell g_y^*-1\|^2\right]
+\]
+relative to product site Haar. The normalizers depend on
+$r_\ell$ alone and cancel in this posterior. Write $g_x=g_0u_x$
+for one fixed base site $0$. Then $u_0=1$ and $g_0$ is uniform
+Haar independently of $u$ and $\sigma$ by conjugation invariance.
+
+Use an ambient variation of the first direction-zero tree link
+of every cell with unit left generator $\mathbf j$.
+The resulting $Y_{x,\omega}$
+is $\mathbf j$ exactly for the offsets with $\omega_0=1$.
+The counting norm of the input is $\|X\|_2^2=N$.
+Only direction one contributes to the centered connector score.
+Write $m_s=\texttt{radialMean}(s,r_1)$ for the exact radial Haar
+mean and $\mathcal A(q)=g_0qg_0^*$. The score is
+\[
+ -\frac{\sigma s a_s}{2}
+ \sum_x
+ \left\langle m_s\mathcal A(u_xq_1u_{x+e_1}^*)-1,\,
+       [\mathbf j,\mathcal A(u_x\mathbf i u_{x+e_1}^*)]\right\rangle .
+\]
+For fixed $L$, the event $\max_x\|u_x-1\|>s^{-1/3}$ has
+posterior probability at most $C_L s^{3(N-1)/2}e^{-c_Ls^{1/3}}$
+for positive $c_L,C_L$. To see this, connected graph paths from
+the base bound the sum of squared gradient differences below
+by a constant times the maximum squared displacement.
+Inserting $q_\ell$ still gives half that lower bound minus
+$O_L(1/s)$, since $\|a-b\|^2\geq\|a\|^2/2-\|b\|^2$.
+The all-site balls of radius $s^{-1/2}$ have Haar mass at least
+constant times $s^{-3(N-1)/2}$, with uniformly bounded exponent
+on those balls for the fixed geometry.
+
+Inside the event of small displacements,
+$u_xq_1u_y^*=1+(u_x-1)-(u_y-1)+s^{-1/2}\mathbf k
++O(s^{-2/3})$ uniformly.
+The first differences telescope around the periodic
+direction-one lines. The commutator coefficient differs from
+$[\mathbf j,\mathcal A(\mathbf i)]$ by $O(s^{-1/3})$, so the products with the
+first differences incur only $O(s^{-2/3})$ before scaling.
+Also $1-m_s\leq8/(sr_1)$ and $\sqrt{s}a_s/2\to1$. Thus the
+score tends to
+$-\sigma N\langle\mathcal A(\mathbf k),
+[\mathbf j,\mathcal A(\mathbf i)]\rangle$, with the same
+limit in second moment. Outside the event the magnitude
+is at most a constant times $N\sqrt{s}$ and the displayed tail
+pays its square. The bracket pairing in the limit equals
+$-2\langle\mathbf j,\mathcal A(\mathbf j)\rangle$, so Haar
+isotropy gives
+\[
+ \lim_{s\to\infty}N^{-2}
+       \operatorname{Var}_{U\mid V}\bigl(K_{\rm conn}(X)\bigr)
+      =\frac43 .
+\]
+At $\beta=s/4$, the input variable $\beta(1-r_1)$ is
+deterministic on this orbit and tends to $1/2$ since
+$r_1^2=1-a_s^2$.
+At each finite $(L,s)$ approximate the orbit law by averaging
+strictly positive smooth Haar densities concentrated at the
+templates over site gauges. The kernel, scores, input moments
+and positive posterior denominator are continuous on the
+compact field spaces. One can retain input moment bounds $A=B=1$
+and obtain conditional variance at least $N^2/2$ by choosing
+$s$ sufficiently large at each $L$ and then making the
+approximation sufficiently close. This disproves a uniform
+pointwise-retained connector variance bound from gauge invariance
+and the two local mean-defect moments alone. The obstruction concerns
+the ambient score before projection to the pinned free coordinates.
+For these templates the bare
+Wilson plaquette cost in plane $(0,1)$ is
+$2(\theta/R)^2\sin^2 R$ on every fine site, and the other five
+plane costs are zero. Thus $\beta S(U^\sigma)\to8N$ at
+$\beta=s/4$. The actual Wilson density assigns that extensive
+action cost to the coherent parity pattern. A normalized
+conditional bound on its susceptibility still needs an
+estimate using the Wilson interaction.
+
 \paragraph{A local curvature and winding bound for the primitive determinant.}
 Take one primitive older layer of the actual Wilson history, at
 width four and identity retention. Let $K(V)$ be its Hessian at
@@ -21518,7 +21693,12 @@ complete-data likelihood over a fixed observation fiber under the
 regularity conditions cited there. The Wilson marginal uses smooth
 joint chart costs and a compact product Haar support to justify that
 differentiation. The vanishing older-coordinate contacts additionally
-use the Haar integration-by-parts identity.
+use the Haar integration-by-parts identity. The conditional covariance
+in that signed identity is evaluated at the specified observation.
+For the normalized Wilson block,
+\eqref{eq:averaged-reverse-connector-variance} bounds an integral of
+conditional variances. The two-template example shows how a large
+fixed-retained variance can coexist with that bound.
 Bubeck, Eldan and Lehec \cite[Section~3]{bubeck-eldan-lehec}
 construct the reflected Langevin law on a compact convex body
 with a smooth convex potential and Lipschitz gradient. Its invariant
