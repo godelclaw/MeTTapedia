@@ -331,7 +331,7 @@ theorem origin_stationary_contact_lower {α β : ℝ} (hα : 4 ≤ α) (hβ : 0 
   rw [origin_stationary_contact n j β α S A m hm]
   exact add_le_add_left (by simpa only [mul_assoc, hessianProbe, Y] using hh) _
 
-private lemma chart_factor_hessian_bound (n j : ℕ) (β α : ℝ)
+lemma chartFactor_hessian_apply_le (n j : ℕ) (β α : ℝ)
     (f : FactorIndex n j) (X Y Z : HistoryTangent n j) {K : ℝ}
     (hK : ‖iteratedFDeriv ℝ 2 (chartFactor n j β α 1 f) (mask (factorSupport n j f) X)‖ ≤ K) :
     |hessianProbe (chartFactor n j β α 1 f) Y Z X| ≤
@@ -407,7 +407,7 @@ private lemma mixed_amplitude_factor_bound {α β : ℝ} (hα : 0 < α) (hα8 : 
   by_cases hsmall : ∀i ∈ D, ‖X i‖ ≤ r
   · have hX := masked_chart_small n j D X hsmall
     have hk := chartFactor_second_bound n hα.le hα8 hβ j 1 (P X) hX f
-    have hh := chart_factor_hessian_bound n j β α f X Z' Y hk
+    have hh := chartFactor_hessian_apply_le n j β α f X Z' Y hk
     have hdiff : ‖P Z'‖ ≤ (‖P X‖^2 / 3) * ‖P Z‖ := by
       apply amplitudeField_mask_sub
       intro i hi
@@ -436,7 +436,7 @@ private lemma mixed_amplitude_factor_bound {α β : ℝ} (hα : 0 < α) (hα8 : 
         exact hroot i
       · simp [P, mask_apply, hi, Real.pi_pos.le]
     have hk := chartFactor_second_global n hα.le hα8 hβ j 1 (P X) hX f
-    have hh := chart_factor_hessian_bound n j β α f X Z' Y hk
+    have hh := chartFactor_hessian_apply_le n j β α f X Z' Y hk
     have hdiff := amplitude_difference_le_mask n j f X Z
     push Not at hsmall
     obtain ⟨i,hi,hbig⟩ := hsmall
@@ -640,7 +640,7 @@ theorem mean_mixed_contact_error {α β : ℝ} (hα : 0 < α) (hα8 : α ≤ 8)
   rw [selectedDirection_mass, WilsonCurrentScoreEnergy.Gaussian.complement_mass]
   ring
 
-private lemma active_coordinate (n : ℕ) :
+lemma activeProjection_coordinate (n : ℕ) :
     ∀ j (i : NoiseIndex n j),
       (∀ B, activeProjection n j B i = B i) ∨ (∀ B, activeProjection n j B i = 0) := by
   intro j
@@ -677,14 +677,14 @@ theorem mean_current_mixed_contact_error {α β : ℝ} (hα : 0 < α) (hα8 : α
     funext i
     change (if h : i ∈ S then 0 else m' ⟨i,h⟩) = P (X m) i
     by_cases hi : i ∈ S
-    · rcases active_coordinate n j i with h | h
+    · rcases activeProjection_coordinate n j i with h | h
       · rw [dite_eq_left hi, h (X m), complementL_apply, dite_eq_left hi]
       · rw [dite_eq_left hi, h (X m)]
     · exact dite_eq_right hi
   have hmactive : P (X m) = P (X m') := by
     rw [hP]
     funext i
-    rcases active_coordinate n j i with h | h
+    rcases activeProjection_coordinate n j i with h | h
     · exact (h (P (X m))).symm
     · rw [h (X m), h (P (X m))]
   have hamp (B : Complement n j S → Vector) :
@@ -693,7 +693,7 @@ theorem mean_current_mixed_contact_error {α β : ℝ} (hα : 0 < α) (hα8 : α
       P (complementL S (amplitudeField B m'))
     rw [complement_amplitudeField n j S, complement_amplitudeField n j S]
     funext i
-    rcases active_coordinate n j i with h | h
+    rcases activeProjection_coordinate n j i with h | h
     · rw [h, h, hP]
       change amplitude i (X B) • X m i = amplitude i (X B) • P (X m) i
       rw [h (X m)]

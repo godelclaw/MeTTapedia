@@ -157,6 +157,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalJets
 import Mettapedia.QuantumTheory.YangMills.WilsonBadCorrectionEnvelope
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentCorrectionLocality
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentStationaryResponse
+import Mettapedia.QuantumTheory.YangMills.WilsonCurrentMarginalResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalCenter
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalFluctuations
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalThird
