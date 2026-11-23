@@ -1,4 +1,5 @@
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedOddRows
+import Mettapedia.QuantumTheory.YangMills.WilsonHistoryCollarConcentration
 
 /-!
 # Axial conditional chains of the averaged Wilson kernel
@@ -7,6 +8,10 @@ With the older and retained fields fixed, each current incoming factor is
 a single-link factor. Each rooted outgoing row has two adjacent cells of
 links in one direction and one transverse line. The corresponding Gaussian
 crossing elimination keeps the exact rank-one outgoing stiffness.
+
+A low incoming radius is witnessed by the potential on the ordered legs
+of that row. Selected low radii in the older field can therefore be
+charged to a local source under the actual normalized pinned history.
 -/
 
 noncomputable section
@@ -241,4 +246,272 @@ theorem crossing_stiffness_ge {m : ℕ} (hm : m ≤ 8) :
   linarith only [hm']
 
 end Gaussian
+
+section IncomingRadii
+
+open MeasureTheory SU2WilsonAveragedBlock SU2WilsonAveragedRooted
+open SU2WilsonAveragedRegional (meanSupport card_meanSupport_le mean_rootedSection_depends)
+open SU2WilsonAveragedClassical
+  (potential_product_pair_le pairing_quaternion referenceLift_pair path_eq_gaugeFix_pair)
+open SU2WilsonAveragedLaplace (History)
+open SU2WilsonAveragedRootedHistory (NoiseIndex NoiseConfig)
+open SU2WilsonAveragedFixedRoot (fixedRootMap referenceFamily fullDistance_rootedSection)
+open SU2WilsonBlockIntegration (potential potential_bounds)
+open WilsonHistoryCollarConcentration
+
+/-- Only the free older coordinates used by the selected ordered paths. -/
+def selectedMeanSupport {n : ℕ} (T : Finset (Link 4 n)) : Finset (RootIndex n) :=
+  T.biUnion (meanSupport n)
+
+theorem card_selectedMeanSupport_le {n : ℕ} (T : Finset (Link 4 n)) :
+    (selectedMeanSupport T).card ≤ 32 * T.card := by
+  rw [mul_comm]
+  exact card_biUnion_le_card_mul _ _ 32 (fun l _ => card_meanSupport_le n l)
+
+private lemma sum_mean_alignment_defect_le {n : ℕ} (V : Field n) (u : RootConfig n) :
+    (∑ l, (1 - pairing (V l) (mean (rootedSection n V u) l))) ≤
+      (1/4 : ℝ) * ∑ i, potential (u i) := by
+  let U := rootedSection n V u
+  let f (e : Link 4 (doubleIndex n)) := potential (U e * (referenceLift V e)⁻¹)
+  have hroot : gaugeFix U = U :=
+    SU2WilsonAssembly.ScaleTwo.TreeGauge.gaugeFix_sectionField n _ _
+  have hpath (l : Link 4 n) (ε : Cell 4) :
+      potential (path U l ε * (V l)⁻¹) ≤
+        2 * (f (cellPoint l.1 ε, l.2) + f (cellPoint l.1 ε + step l.2, l.2)) := by
+    rw [path_eq_gaugeFix_pair, hroot, ← referenceLift_pair V l.1 ε l.2]
+    exact potential_product_pair_le _ _ _ _
+  have hmean (l : Link 4 n) :
+      1 - pairing (V l) (mean U l) =
+        (1/16 : ℝ) * ∑ ε : Cell 4, potential (path U l ε * (V l)⁻¹) := by
+    simp only [mean, pairing, inner_smul_right, inner_sum]
+    change 1 - (1/16 : ℝ) * (∑ ε : Cell 4, pairing (V l) (quaternion (path U l ε))) = _
+    simp only [pairing_quaternion, sum_sub_distrib, sum_const, card_univ, Fintype.card_fun,
+      Fintype.card_fin, nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat, mul_one]
+    norm_num
+    ring
+  have hp := sum_le_sum (s := univ) (fun l _ =>
+    sum_le_sum (s := univ) (fun ε _ => hpath l ε))
+  simp only [← mul_sum] at hp
+  rw [sum_cells_pair] at hp
+  change _ ≤ 2 * (2 * ∑ e, f e) at hp
+  have hf : (∑ e, f e) = ∑ i, potential (u i) := fullDistance_rootedSection n V u
+  rw [hf] at hp
+  change (∑ l, (1 - pairing (V l) (mean U l))) ≤ _
+  simp_rw [hmean]
+  rw [← mul_sum]
+  linarith only [hp]
+
+/-- Localize the alignment defect, counting both legs of each path.
+It holds in the relative rooted chart of any reference field. -/
+theorem selected_mean_alignment_defect_le {n : ℕ} (V : Field n) (u : RootConfig n)
+    (T : Finset (Link 4 n)) :
+    (∑ l ∈ T, (1 - pairing (V l) (mean (rootedSection n V u) l))) ≤
+      (1/4 : ℝ) * selectedPotential (selectedMeanSupport T) u := by
+  let v (i : RootIndex n) := if i ∈ selectedMeanSupport T then u i else 1
+  have hmean (l : Link 4 n) (hl : l ∈ T) :
+      mean (rootedSection n V u) l = mean (rootedSection n V v) l := by
+    apply mean_rootedSection_depends n V l
+    intro i hi
+    have hs : i ∈ selectedMeanSupport T := mem_biUnion.mpr ⟨l, hl, hi⟩
+    simp only [v, ite_eq_left hs]
+  have hpot : (∑ i, potential (v i)) = selectedPotential (selectedMeanSupport T) u := by
+    unfold selectedPotential
+    rw [← sum_subset (subset_univ (selectedMeanSupport T)) (fun i _ hi => by
+      simp only [v, ite_eq_right hi, SU2WilsonAssembly.Periodic.potential_one])]
+    exact sum_congr rfl (fun i hi => by simp only [v, ite_eq_left hi])
+  calc
+    _ = ∑ l ∈ T, (1 - pairing (V l) (mean (rootedSection n V v) l)) :=
+      sum_congr rfl (fun l hl => by rw [hmean l hl])
+    _ ≤ ∑ l, (1 - pairing (V l) (mean (rootedSection n V v) l)) :=
+      sum_le_sum_of_subset_of_nonneg (subset_univ T)
+        (fun l _ _ => sub_nonneg.mpr ((abs_le.mp (abs_pairing_le _ _)).2.trans (norm_mean_le _ l)))
+    _ ≤ (1/4 : ℝ) * ∑ i, potential (v i) := sum_mean_alignment_defect_le V v
+    _ = _ := by rw [hpot]
+
+theorem mean_chord_sq_le_alignment_defect {n : ℕ} (U : Field (doubleIndex n))
+    (v : SU2) (l : Link 4 n) :
+    ‖mean U l - quaternion v‖ ^ 2 ≤ 2 * (1 - pairing v (mean U l)) := by
+  rw [norm_sub_sq_real, norm_quaternion, one_pow, real_inner_comm]
+  have hn := pow_le_pow_left₀ (norm_nonneg _) (norm_mean_le U l) 2
+  unfold pairing
+  linarith only [hn]
+
+/-- The layer immediately older than current, in a history with at least
+two kernels. Extra integrations extend the history on its finer side. -/
+def olderField (n : ℕ) : (j : ℕ) → History n (j+1) → Field (doubleIndex (doubleIndex n))
+  | 0, H => H.1
+  | j+1, H => olderField n j H.2
+
+def olderIndex (n : ℕ) : (j : ℕ) → RootIndex (doubleIndex n) ↪ NoiseIndex n (j+1)
+  | 0 => ⟨Sum.inr, Sum.inr_injective⟩
+  | j+1 => (olderIndex n j).trans ⟨Sum.inl, Sum.inl_injective⟩
+
+theorem olderField_fixedRootMap (n : ℕ) (V : Field n) :
+    ∀ (j : ℕ) (w : NoiseConfig n (j+1)),
+      olderField n j (fixedRootMap n (j+1) V w) =
+        rootedSection (doubleIndex n) (referenceLift V) (fun i => w (olderIndex n j i))
+  | 0, _ => rfl
+  | j+1, w => olderField_fixedRootMap n V j (fun i => w (.inl i))
+
+/-- A source bound on the actual relative roots pays any specified
+pattern of incoming alignment defects under the same measure. -/
+theorem older_alignment_pattern_le_of_source (n j : ℕ) (V : Field n)
+    (μ : Measure (NoiseConfig n (j+1))) [IsProbabilityMeasure μ]
+    (a h θ : ℝ) (ha : 0 ≤ a) (hh : 0 ≤ h)
+    (hsource : ∀ S : Finset (NoiseIndex n (j+1)),
+      (∫ w, Real.exp (a * selectedPotential S w) ∂μ) ≤ Real.exp (h * S.card))
+    (T : Finset (Link 4 (doubleIndex n))) :
+    μ.real {w | ∀ l ∈ T, θ ≤
+      1 - pairing (referenceLift V l) (mean (olderField n j (fixedRootMap n (j+1) V w)) l)} ≤
+      Real.exp ((32*h - 4*a*θ) * T.card) := by
+  let S := (selectedMeanSupport T).map (olderIndex n j)
+  let m := 4 * θ * (T.card : ℝ)
+  have hsub :
+      {w : NoiseConfig n (j+1) |
+          ∀ l ∈ T, θ ≤
+            1 - pairing (referenceLift V l) (mean (olderField n j (fixedRootMap n (j+1) V w)) l)} ⊆
+        {w | m ≤ selectedPotential S w} := by
+    intro w hw
+    have h := selected_mean_alignment_defect_le (referenceLift V) (fun i => w (olderIndex n j i)) T
+    rw [← olderField_fixedRootMap n V j w] at h
+    have hcount := sum_le_sum (s := T) (fun l hl => hw l hl)
+    have hp : selectedPotential S w =
+        selectedPotential (selectedMeanSupport T) (fun i => w (olderIndex n j i)) := by
+      unfold selectedPotential S
+      rw [Finset.sum_map]
+    rw [← hp] at h
+    simp only [sum_const, nsmul_eq_mul] at hcount
+    change m ≤ selectedPotential S w
+    linarith only [h, hcount]
+  have hint : Integrable (fun w => Real.exp (a * selectedPotential S w)) μ :=
+    CompactTransferGap.IntegralKernel.integrable_continuous_fun μ
+      (Real.continuous_exp.comp (continuous_const.mul (continuous_selectedPotential S)))
+  have hS : (S.card : ℝ) ≤ 32 * T.card := by
+    dsimp only [S]
+    rw [card_map]
+    exact_mod_cast card_selectedMeanSupport_le T
+  refine (measureReal_mono hsub).trans ?_
+  have hp := _root_.ProbabilityTheory.measure_ge_le_exp_mul_mgf m ha hint
+  unfold _root_.ProbabilityTheory.mgf at hp
+  apply hp.trans
+  refine (mul_le_mul_of_nonneg_left (hsource S) (Real.exp_pos _).le).trans ?_
+  rw [← Real.exp_add]
+  apply Real.exp_le_exp.mpr
+  have he := mul_le_mul_of_nonneg_left hS hh
+  dsimp only [m]
+  linarith only [he]
+
+/-- The specified alignment pattern bound for the literal full-Haar
+Wilson posterior with thermal retained curvature and thermal pins.
+The shell rate and entropy retain their dependence on history depth. -/
+theorem pinned_curved_older_alignment_pattern (n j : ℕ) {α β uV uP : ℝ}
+    (hα : 0 < α) (hβ : 0 < β) (huV : 0 ≤ uV) (huP : 0 ≤ uP) (V : Field n)
+    (hV : ∀ p, β * SU2WilsonAssembly.ScaleTwo.plaquetteAction p V ≤ uV)
+    (P : Finset (NoiseIndex n (j+1))) (b : NoiseConfig n (j+1))
+    (hpin : ∀ i ∈ P, β * potential (b i) ≤ uP)
+    (T : Finset (Link 4 (doubleIndex n))) (θ : ℝ) :
+    (pinnedLaw n (j+1) β α V P b).real
+      {w | ∀ l ∈ T, θ ≤
+        1 - pairing (referenceLift V l) (mean (olderField n j (fixedRootMap n (j+1) V w)) l)} ≤
+      Real.exp ((32 * max 0 (2 * curvedShellBudget α (j+1) uV uP + 1) -
+        4 * β * curvedNoiseSourceRate α (j+1) * θ) * T.card) := by
+  have hsource := pinned_curved_local_exponential_moment hα (j+1) hβ huV huP n V hV P b hpin
+  have h := older_alignment_pattern_le_of_source n j V (pinnedLaw n (j+1) β α V P b)
+    (β * curvedNoiseSourceRate α (j+1)) (max 0 (2 * curvedShellBudget α (j+1) uV uP + 1)) θ
+    (mul_nonneg hβ.le (curvedNoiseSourceRate_pos hα _).le) (le_max_left _ _)
+    (fun S => (hsource S).trans (Real.exp_le_exp.mpr
+      (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)))) T
+  convert h using 2
+  ring
+
+/-- Selected low incoming radii under the literal full-Haar posterior. -/
+theorem pinned_curved_older_radius_pattern (n j : ℕ) {α β uV uP : ℝ}
+    (hα : 0 < α) (hβ : 0 < β) (huV : 0 ≤ uV) (huP : 0 ≤ uP) (V : Field n)
+    (hV : ∀ p, β * SU2WilsonAssembly.ScaleTwo.plaquetteAction p V ≤ uV)
+    (P : Finset (NoiseIndex n (j+1))) (b : NoiseConfig n (j+1))
+    (hpin : ∀ i ∈ P, β * potential (b i) ≤ uP)
+    (T : Finset (Link 4 (doubleIndex n))) :
+    (pinnedLaw n (j+1) β α V P b).real
+      {w | ∀ l ∈ T, ‖mean (olderField n j (fixedRootMap n (j+1) V w)) l‖ < 3/4} ≤
+      Real.exp ((32 * max 0 (2 * curvedShellBudget α (j+1) uV uP + 1) -
+        β * curvedNoiseSourceRate α (j+1)) * T.card) := by
+  have h := pinned_curved_older_alignment_pattern n j hα hβ huV huP V hV P b hpin T (1/4)
+  refine (measureReal_mono ?_).trans (h.trans_eq ?_)
+  · intro w hw l hl
+    have hpair := (abs_le.mp (abs_pairing_le (referenceLift V l)
+      (mean (olderField n j (fixedRootMap n (j+1) V w)) l))).2
+    linarith only [hpair, hw l hl]
+  · congr 1
+    ring
+
+/-- A specified set of incoming centers separated from their reference
+links has a joint tail under the exact older marginal. -/
+theorem pinned_curved_older_chord_pattern (n j : ℕ) {α β uV uP θ : ℝ}
+    (hα : 0 < α) (hβ : 0 < β) (huV : 0 ≤ uV) (huP : 0 ≤ uP) (hθ : 0 ≤ θ)
+    (V : Field n) (hV : ∀ p, β * SU2WilsonAssembly.ScaleTwo.plaquetteAction p V ≤ uV)
+    (P : Finset (NoiseIndex n (j+1))) (b : NoiseConfig n (j+1))
+    (hpin : ∀ i ∈ P, β * potential (b i) ≤ uP)
+    (T : Finset (Link 4 (doubleIndex n))) :
+    (pinnedLaw n (j+1) β α V P b).real
+      {w | ∀ l ∈ T, θ < ‖mean (olderField n j (fixedRootMap n (j+1) V w)) l -
+        quaternion (referenceLift V l)‖} ≤
+      Real.exp ((32 * max 0 (2 * curvedShellBudget α (j+1) uV uP + 1) -
+        2 * β * curvedNoiseSourceRate α (j+1) * θ^2) * T.card) := by
+  have h := pinned_curved_older_alignment_pattern n j hα hβ huV huP V hV P b hpin T (θ^2/2)
+  refine (measureReal_mono ?_).trans (h.trans_eq ?_)
+  · intro w hw l hl
+    have hsq := pow_le_pow_left₀ hθ (hw l hl).le 2
+    have hΔ := mean_chord_sq_le_alignment_defect
+      (olderField n j (fixedRootMap n (j+1) V w)) (referenceLift V l) l
+    change θ^2 / 2 ≤ 1 - pairing (referenceLift V l) _
+    linarith only [hsq, hΔ]
+  · congr 1
+    ring
+
+end IncomingRadii
+
+open MeasureTheory in
+/-- Averaging the product of window coefficients only needs a bound on
+the probability of each specified defective subfamily. -/
+theorem averaged_window_attenuation {Ω ι : Type*} [MeasurableSpace Ω] [DecidableEq ι]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (W : Finset ι) (bad : ι → Set Ω)
+    (hbad : ∀ i, MeasurableSet (bad i)) (ε p : ℝ) (hε : 0 ≤ ε)
+    (hpattern : ∀ S ⊆ W, μ.real {ω | ∀ i ∈ S, ω ∈ bad i} ≤ p ^ S.card) :
+    (∫ ω, ∏ i ∈ W, (ε + (bad i).indicator (1 : Ω → ℝ) ω) ∂μ) ≤ (ε + p) ^ W.card := by
+  let B (S : Finset ι) : Set Ω := {ω | ∀ i ∈ S, ω ∈ bad i}
+  have hB (S : Finset ι) : MeasurableSet (B S) := by
+    have he : B S = ⋂ i ∈ S, bad i := by ext ω; simp [B]
+    rw [he]
+    exact S.measurableSet_biInter (fun i _ => hbad i)
+  have hprod (S : Finset ι) (ω : Ω) :
+      (∏ i ∈ S, (bad i).indicator (1 : Ω → ℝ) ω) = (B S).indicator 1 ω := by
+    by_cases hω : ω ∈ B S
+    · rw [Set.indicator_of_mem hω, Pi.one_apply]
+      exact prod_eq_one (fun i hi => by rw [Set.indicator_of_mem (hω i hi), Pi.one_apply])
+    · obtain ⟨i, hi, hωi⟩ : ∃ i ∈ S, ω ∉ bad i := by
+        simpa only [B, Set.mem_ofPred_eq, not_forall, exists_prop] using hω
+      rw [Set.indicator_of_notMem hω]
+      exact prod_eq_zero hi (Set.indicator_of_notMem hωi _)
+  calc
+    _ = ∫ ω, ∑ S ∈ W.powerset, ε ^ (W \ S).card * (B S).indicator (1 : Ω → ℝ) ω ∂μ := by
+      apply integral_congr_ae
+      filter_upwards with ω
+      simp only [add_comm ε]
+      rw [Finset.prod_add]
+      exact sum_congr rfl (fun S _ => by rw [hprod, prod_const, mul_comm])
+    _ = ∑ S ∈ W.powerset, ε ^ (W \ S).card * μ.real (B S) := by
+      have hI (S : Finset ι) :
+          Integrable (fun ω => ε ^ (W \ S).card * (B S).indicator (1 : Ω → ℝ) ω) μ := by
+        have hone : Integrable (1 : Ω → ℝ) μ := integrable_const 1
+        exact (hone.indicator (hB S)).const_mul _
+      rw [integral_finsetSum W.powerset (fun S _ => hI S)]
+      exact sum_congr rfl (fun S _ => by
+        rw [integral_const_mul, integral_indicator_one (hB S)])
+    _ ≤ ∑ S ∈ W.powerset, ε ^ (W \ S).card * p ^ S.card :=
+      sum_le_sum (fun S hS =>
+        mul_le_mul_of_nonneg_left (hpattern S (mem_powerset.mp hS)) (pow_nonneg hε _))
+    _ = (ε + p) ^ W.card := by
+      simpa only [prod_const, add_comm p ε, mul_comm] using
+        (Finset.prod_add (fun _ : ι => p) (fun _ => ε) W).symm
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedLines
