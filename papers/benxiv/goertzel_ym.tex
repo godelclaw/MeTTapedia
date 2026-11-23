@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1e99a989ff7e05c888172108a445a33382f51f22/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c12cbd476ee5f890f2c4ba0053fb02fa9df74741/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ea4bc7c4cdab4016c1d3db2f1284d876692b26dd/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
@@ -84,28 +84,25 @@ responses, and thermal-quiet examples refute full-forward
 log-coordinate convexity. Integrating one older site gauge exactly
 isolates the directional score covariance, with a polynomial
 replacement controlled by local alignment moments. At flat retention
-Lean controls the exact pinned minimum shift and the two-layer source
-gradient uniformly in depth. An analytic full-Haar comparison
-bounds the centered source ratio at fixed depth with a bound on each
-pin. Its low-temperature limit identifies the older determinant term
-that depends on how the source is centered.
-The signed determinant response cancels at each root on gauge
-directions. At identity retention the first pin jets in the two
-active layers are spatially local uniformly in depth. Analytic
-curvature and winding bounds cover the primitive and first generated
-classical determinant shells. The classical flat winding term and
-all its holonomy derivatives are exponentially small in the coarse
-side uniformly in depth. On Cartan directions at alignment, the neutral
-determinant satisfies a separate depth-linear curvature bound.
-The leading homogeneous non-Abelian quartic agrees with the Wilson
-quartic at every depth.
+the exact pinned minimum shift and two-layer source gradient have
+depth-uniform bounds. The first pin jets at identity have depth-uniform
+spatial localization. At fixed depth the full-Haar centered source
+ratio has an older determinant term in its low-temperature limit.
+The marked determinant response cancels on gauge directions. The first
+two classical shells have curvature and winding bounds. The classical
+flat winding term and its holonomy derivatives decay exponentially in
+side length, uniformly in depth. The neutral determinant has a
+depth-linear Cartan curvature bound at alignment. The leading
+homogeneous non-Abelian quartic agrees with the Wilson quartic
+at every depth.
 At identity retention the signed Haar Hessian has a
 volume-uniform first thermal correction at fixed depth.
 Stationary classical forces contract on an aligned path domain.
 A gauge-invariant example exposes the limitation of the averaged
-connector variance bound at fixed retention. Regular incoming
-means give a positive signed Hessian after full Haar integration
-of the current complement at fixed older field.
+connector variance bound at fixed retention. A local defect
+estimate under the exact older posterior pays the mean current
+Hessian and controls its mixed older response. The remaining
+older score variance enters the leading Schur comparison.
 
 The repeatable weak-coupling step requires fresh sources from each
 generated form, depth-uniform signed reserves on the regular retained
@@ -18018,6 +18015,169 @@ contact, which cancels in this particular comparison.
 The box likelihood still contains the actual current
 interactions on its cubes and depends on the older field.
 
+\paragraph{Local defects under the actual older posterior.}
+For a history with at least two steps, put $C=\mathrm{referenceLift}(V)$
+on the current lattice. Write $Z$ in the fixed relative rooted coordinates
+at $C$, with relative group variables $w_i$ on its free links. For any set
+$T$ of current links, let $S_T$ contain just the older roots used by their
+sixteen ordered paths. These sets satisfy
+\begin{equation}\label{eq:older-mean-defect-support}
+ |S_T|\leq32|T|,\qquad
+ \sum_{e\in T}\bigl(1-\langle C_e,M_e^{\rm in}(Z)\rangle\bigr)
+ \leq \frac14\sum_{i\in S_T}\psi(w_i).
+\end{equation}
+Quaternions are used in the pairing. Each alignment defect is the
+average of the sixteen path potentials relative to $C_e$. In rooted
+coordinates a path uses two links. Its relative potential is at most
+twice the sum of the two relative link potentials, and a link occurs
+twice over all paths. Resetting the roots outside $S_T$ to identity
+leaves the selected means unchanged and makes the resulting bound
+local. Each low radius $\|M_e^{\rm in}\|<3/4$ forces alignment defect
+at least $1/4$. Also
+$\|M_e^{\rm in}-C_e\|^2\leq2(1-\langle C_e,M_e^{\rm in}\rangle)$,
+since $\|M_e^{\rm in}\|\leq1$.
+
+Let $\pi$ be the older marginal of the full pinned Wilson posterior
+at $V$. Its weight is proportional to $W_{i-1}(Z)e^{-A_Z}$, with
+$A_Z$ the negative log of the exact current integral,
+including all normalized adjacent kernel factors. Current pins
+are in the fixed relative chart. The full pinned source estimate
+\eqref{eq:curved-shell-tail} gives a bound $e^{h|S|}$ on
+$\mathbb E e^{a\sum_{i\in S}\psi(w_i)}$ with
+$a=\beta\,\texttt{curvedNoiseSourceRate}(\alpha,j)$
+and $h=\max(0,2\,\texttt{curvedShellBudget}(\alpha,j,u_V,u_P)+1)$,
+where the total history has $j+1$ steps. Here $u_V,u_P$ are
+the thermal curvature and pin budgets in that estimate. Apply
+\eqref{eq:older-mean-defect-support} to specified alignment
+defects at least $\theta$ and use exponential Markov.
+Their joint probability under $\pi$ is at most
+$\exp[(32h-4a\theta)|T|]$.
+In particular, for
+\[
+ B_e=\{\|M_e^{\rm in}-C_e\|>2^{-9}\},\qquad
+ \delta=\exp(32h-2^{-17}a)
+\]
+the probability of $\bigcap_{e\in T}B_e$ is at most $\delta^{|T|}$.
+Lean verifies the support bound, the chronological projection to $Z$,
+and the alignment, low-radius and chord patterns under this actual law
+in \ymlean{SU2WilsonAveragedLines}.
+
+\emph{A comparison with explicitly replaced centers.}
+For each base $Z$, replace $M_e^{\rm in}$ by $C_e$ on $B_e$ and
+keep the other centers. Write $\widehat M$ for the resulting centers.
+Integrate the current links on the cubes of their repaired directions.
+The normalized comparison law is $\widehat\mu_Z$ and its exact negative
+log integral is $\widehat A_Z$. Use the normalized incoming kernel
+at $\widehat M$ and the actual outgoing kernel. For derivatives
+move $\widehat M(t)=\widehat M+M^{\rm in}(t)-M^{\rm in}(0)$ and hold
+the cubes fixed at their base centers. The older expectation of this
+comparison is taken under the original $\pi$.
+
+Use $D,R,K,\varepsilon$ from the finite-window comparison above.
+A window is defective
+if it contains a link with event $B_e$. The joint marginal of any
+two row marks with base distance at most $4D$ has mean total variation
+distance between $\mu_Z$ and $\widehat\mu_Z$ at most
+$x=\varepsilon+96D\delta$. Indeed its comparison window has at most
+$6D$ sites, so a union bound over its at most $96D$ incoming links
+pays the defect probability. On the complementary event its
+conditional weights on the window agree before the box restriction,
+for any given exterior. The arbitrary-exterior window comparison
+then applies after both exterior averages.
+
+For $d>4D$ use the same two conditional bridges on the cycle, now
+exposing sites every $2D$ sites from each boundary. Around each exposed
+site use a window with $R=D-1$ neighbors on either side. The windows
+are disjoint, and there are at least $k=\lfloor(d-2)/(2D)\rfloor$
+exposures before the mark on each bridge. The transition coefficient
+at a window $J$ is at most $\varepsilon+\mathbf 1_{\{\text{$J$ defective}\}}$.
+For any $m$ specified defective windows there are at most $(32D)^m$
+ways to choose a distinct witness link in each, since each window
+has at most $16(2R+1)$ incoming links. The joint defect probability
+is therefore at most $(32D\delta)^m$. Expanding the product of
+transition coefficients and taking the original older expectation
+bounds it by $q^k$ for $q=\varepsilon+32D\delta$. Lean checks this
+averaging step in \path{averaged_window_attenuation}.
+For either current law the mean absolute covariance of two bounded
+row marks is at most $4B_F B_G q^k$ at these separations. Marks on
+different lines are independent conditional on $Z$.
+
+Consequently the row and column sums of the mean absolute
+covariance-entry differences, divided by the product of the two
+mark bounds, are at most
+\[
+ 6(8D+1)x+\frac{32Dq}{1-q}\leq256D s^{-8}
+ \quad\text{if}\quad
+ \varepsilon\leq s^{-8},\qquad
+ \delta\leq \frac{s^{-8}}{512D},\qquad s\geq s_\dagger .
+\]
+The far sum uses at most $4D$ rows at each exponent $k\geq1$.
+Zero mark bounds give zero entries. The argument allows both
+sets of marks to depend on $Z$, with deterministic bounds
+$B_F,B_G$.
+
+\emph{The actual mean term after the older average.}
+Vary current pins by native left rotations $h$ and the older rooted
+links by native left rotations $X$ in a single real parameter.
+For an incoming row $e$, let $c_e$ be $1/8$ times the sum of
+older squared speeds over its thirty-two leg occurrences.
+Then $\|\dot M_e\|^2\leq c_e$, $\|\ddot M_e\|\leq c_e$ and
+$\sum_e c_e=\|X\|^2/4$. This follows by the product rule on
+the rooted two-leg paths and Cauchy--Schwarz. Group the incoming
+score marks with the outgoing marks at their axial sites.
+With $b_\ell$ the outgoing pin mass over the thirty-two leg
+occurrences, each combined score has a deterministic bound
+$B_\ell$ with
+\[
+ B_\ell^2\leq 4s^2 b_\ell+
+  32s^2\sum_{e:\operatorname{halfLink}(e)=\ell}c_e,\qquad
+ \sum_\ell B_\ell^2\leq 8s^2(\|h\|^2+\|X\|^2).
+\]
+All pinned incoming scores and all incoming normalizer scores are
+constant in the conditional current variables and cancel in this
+variance comparison. The row estimate therefore pays the expected
+absolute variance change with coefficient $2048D s^{-6}$.
+
+For the contact, the random terms are the outgoing row contacts
+of size at most $2s^2 b_\ell$ and the incoming acceleration pairings
+of size at most $s c_e$. The local total variation bound charges
+these with coefficient $8x s^2$ times the combined squared mass.
+The contact pairing incoming-mean and pin velocities is identical
+under the two laws. On a repaired incoming row the change of its
+log-normalizer contact is at most $(s^2+2s)c_e$, using the diagonal
+variance and gradient bounds of the exact normalized kernel.
+A repaired pin changes its incoming acceleration pairing by at most
+$2s\|h_e\|^2$. Their expected cost is at most $2s^2\delta$ times
+the combined mass. Adding these estimates in the signed Hessian
+identity proves
+\begin{equation}\label{eq:older-averaged-current-response}
+ \mathbb E_\pi |D^2_{h,X} A_Z-D^2_{h,X}\widehat A_Z|
+ \ \leq\ 4096D s^{-6}(\|h\|^2+\|X\|^2).
+\end{equation}
+All normalizers in $A_Z$ and $\widehat A_Z$ are differentiated
+at their respective centers.
+
+For $X=0$, suppose also $\beta\geq2^{19}u_P$. Every varied pin
+is then within chord $2^{-9}$ of $C_e$, so its chord from the
+repaired incoming direction is at most $1/128$. Every repaired
+radius is at least $3/4$. Pr\'ekopa gives curvature $s/8$ in
+the pin imaginary charts including the selected Haar factor.
+Removing that factor adds the convex $\log J$ in these charts.
+In native rotations the chart velocity has squared norm at least
+$(1-\|z_e\|^2)\|h_e\|^2$ and the acceleration is $-\|h_e\|^2z_e$.
+The chart gradient bound $5s/2$ thus gives
+$D^2_{h,0}\widehat A_Z\geq(s/16)\|h\|^2$ relative to Haar.
+Since $D\leq4096s^2$ and $s\geq s_\dagger$, \eqref{eq:older-averaged-current-response}
+gives $\mathbb E_\pi D^2_{h,0}A_Z\geq(s/32)\|h\|^2$.
+This analytic mean bound integrates the older fields using the real
+posterior. The comparison constants in the window argument precede
+volume and depth. The verified source rate and entropy used to make
+$\delta$ small retain their depth dependence. At each fixed depth
+the conditions hold for sufficiently large $\beta$ at width $s=4\beta$,
+including when the thermal budgets grow as a fixed power of $\log\beta$.
+The remaining signed marginal term is
+$-\operatorname{Var}_\pi(D_h A_Z)$ in a common fixed pin chart.
+
 \paragraph{A leading-order variance from the older law.}
 At identity alignment consider the actual Gaussian tangent
 normalized by the starting inverse coupling $\beta$,
@@ -18078,6 +18238,41 @@ this leading-order variance and account for low incoming
 radii, pin alignment and the exact posterior of the older
 field. Control of the current complement at fixed $Z$ pays the
 within-current part of that comparison.
+
+\emph{The older Haar translation after current integration.}
+Let $B(Z)=-\log W_{i-1}(Z)$, and let $f=D_h A_Z$ be the pin
+score relative to Haar. For a fixed left-rotation array $X$
+on the free older coordinates set $w_X=D_X(B+A_Z)$. Invariance
+of product Haar and differentiation of the exact older density
+give $\mathbb E_\pi w_X=0$ and
+$\operatorname{Cov}_\pi(f,w_X)=\mathbb E_\pi D_X f$.
+The full pin Hessian along the chosen rotations is therefore
+\begin{equation}\label{eq:axial-older-ward-remainder}
+ D_h^2 G =
+ \mathbb E_\pi[D_h^2 A_Z+D_XD_h A_Z]
+ -\operatorname{Cov}_\pi(f,f+w_X).
+\end{equation}
+In a pin chart the selected Haar contact is added to the
+corresponding chart Hessian. At Gaussian alignment take
+$P X=4Q_{\rm in}^*c(h)$, with the adjoint on the rooted space.
+Then $w_X$ cancels the random part of $f$ and the mean term is
+the full Gaussian Schur complement. The two-layer bound
+\path{prefix_kinetic_gap} gives $P\succeq \lambda_B I$ with
+$\lambda_B=1/\texttt{twoLayerBudget}$, since minimizing on
+the free current directions preserves this lower bound on
+the older directions. The minimizing property of $c(h)$
+for $4(I+Q_{\rm out}^*Q_{\rm out})$ gives
+$4\|c(h)\|^2\leq5\|h\|^2$ by the zero-complement trial.
+Thus the stationary shift has norm at most
+$\sqrt5\|h\|/\lambda_B$, before volume and depth.
+Polarizing \eqref{eq:older-averaged-current-response} in the two
+groups of directions bounds the cost of replacing the mean
+contact in \eqref{eq:axial-older-ward-remainder} by the repaired-box
+comparison by $4096D s^{-6}(\|h\|^2+\|h\|\|X\|)$.
+The remaining nonlinear estimate is the mean comparison to
+the matched Schur form and the covariance of $f$ with $f+w_X$
+under the same $\pi$. The latter includes $D_X B$ of the
+actual generated older action.
 
 \paragraph{A local curvature and winding bound for the primitive determinant.}
 Take one primitive older layer of the actual Wilson history, at
@@ -22254,7 +22449,10 @@ nonhomogeneous Markov chains. Here the normalized finite
 interval transitions come from the conditional Wilson
 cycles. The box boundary comparison and local Haar departure
 probabilities give the transition coefficients used in the
-full-current signed Hessian comparison.
+full-current signed Hessian comparison. Averaging those products
+over the older field in \eqref{eq:older-averaged-current-response}
+uses the joint defect probability under the original pinned law,
+with disjoint witness windows and possibly correlated defects.
 Bubeck, Eldan and Lehec \cite[Section~3]{bubeck-eldan-lehec}
 construct the reflected Langevin law on a compact convex body
 with a smooth convex potential and Lipschitz gradient. Its invariant

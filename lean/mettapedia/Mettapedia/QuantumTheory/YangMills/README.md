@@ -7278,9 +7278,20 @@ crossing-link right inverse with squared mass factor eight.
 The paper uses finite windows on the cycles to prove a signed
 Hessian lower bound after full Haar integration of the entire
 current complement, at fixed older field with regular incoming
-radii. The aligned older score variance has a separate Gaussian
-lower bound \(2\beta/17\) per squared pin amplitude and therefore
-enters the leading Schur comparison.
+radii. The same module bounds the sum of selected incoming
+alignment defects by one quarter of the relative Wilson potential
+on at most 32 older roots per selected link. The alignment,
+radius and chord pattern bounds use the exact pinned Wilson
+posterior at thermal retained curvature and thermal pins.
+The analytic window comparison averages these joint defect
+probabilities under the older marginal and controls the mixed
+current and older response. It leaves a mean current curvature
+of at least \(s/32\) relative to Haar once the specified
+defect threshold holds. The verified source constants retain
+their history-depth dependence. The older Haar translation
+puts the Gaussian score variance into the leading Schur term.
+The nonlinear residual score covariance under the older law
+remains to be estimated.
 
 [WilsonHaarTraceMoments.lean](WilsonHaarTraceMoments.lean) removes colour
 independence from the full-Haar correction-moment identity. With
