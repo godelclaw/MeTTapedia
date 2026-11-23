@@ -7196,6 +7196,25 @@ term in the kinetic completion and accounts for the second-order
 lift of the sixteen-path mean. The finite-temperature signed
 comparison over a growing depth range remains open.
 
+[WickMomentComparison.lean](../../ProbabilityTheory/WickMomentComparison.lean)
+proves the moment error recursion with an order-dependent defect
+and keeps even and odd error scales separate. The paper applies it
+analytically to the complete pinned Haar measure at identity
+retention and aligned pins, using local tails at fixed history
+depth. The first, third and fifth scaled moments are
+\(O_J(\beta^{-1/2})\), and the second and fourth agree with the
+classical Gaussian moments up to \(O_J(\beta^{-1})\), before
+volume and the selected set. The aligned source partition ratio
+agrees with its active Schur determinant expression up to
+\(O_J(t/\beta)\). The analytic signed marginal Hessian expansion
+includes the stationary determinant, radial kernel normalizers
+and the selected Haar contact, with a spatial row error tending
+to zero. The radial part has an explicit linear bound in depth.
+The diagnostic includes the radial correction and ball-encloses
+the negative coefficient for one side-three transverse mode.
+Uniform determinant and thermal errors through growing depth,
+and the expansion away from alignment, remain open.
+
 [WilsonHaarTraceMoments.lean](WilsonHaarTraceMoments.lean) removes colour
 independence from the full-Haar correction-moment identity. With
 `c_i=(C_k B)_i` and `m_ij=partial_(j,k)c_i`, it retains both

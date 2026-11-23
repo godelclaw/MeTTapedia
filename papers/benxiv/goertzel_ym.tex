@@ -45,7 +45,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \date{23 November 2026}
 
 \newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a69a6c2843fc24cf61af1d56f0d1ad8ff324fd9d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a69a6c2843fc24cf61af1d56f0d1ad8ff324fd9d/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1edaf0a2df3564bd63fc22aa940dc9c01484d329/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -95,6 +95,9 @@ active layers are spatially local uniformly in depth. Analytic
 curvature and winding bounds cover the primitive and first generated
 classical determinant shells. The leading homogeneous non-Abelian
 quartic agrees with the Wilson quartic at every depth.
+At identity retention the signed full-Haar Hessian has a
+volume-uniform first finite-temperature correction at each fixed
+depth, including the field-dependent kernel normalization.
 
 The repeatable weak-coupling step requires fresh sources from each
 generated form, depth-uniform signed reserves on the regular retained
@@ -17601,6 +17604,312 @@ limit. The
 \href{https://github.com/godelclaw/MeTTapedia/blob/a69a6c2843fc24cf61af1d56f0d1ad8ff324fd9d/tools/yang-mills/averaged_wilson_pin_response.py}{reproduction code}
 keeps the complete signed trace, the pin, and the source explicit.
 
+\paragraph{Volume-uniform comparison of full-Haar moments at alignment.}
+Fix the total number $J$ of actual width-four integrations and
+label the preceding fixed-depth constants by that total count here. Take
+identity retention and set an arbitrary selected set of current roots
+to their reference values. Denote the complete logarithmic cost
+of the free history relative to the aligned constants by $F_\beta$.
+It includes all normalized kernels at $s=4\beta$. We also allow
+the aligned two-star tilt $-8t\beta\Delta_x$, $0\leq8tD\leq1/2$,
+with its two active layers present. Include this term in $F_\beta$
+and in its classical part $\beta H_t$. The cost and its first
+derivatives vanish at the aligned reference. For the tilted cost
+this follows from vanishing of $\Delta_x$ and its first jet there.
+The classical free Hessian $K_t$ is positive and has a gap before
+volume and the selected set, at fixed $J$. In fact
+$H_t\geq(1-8tD)H$. Every factor has bounded support and incidence
+as in $(\mathcal E_J)$. The finite-range inverse argument there gives
+absolute row sums $L_J$ for $C_t=K_t^{-1}$, uniformly in this
+range of $t$. Principal restriction for pins preserves the gap and
+range. The following estimates concern the exact probability
+$\pi_{\beta,t}\propto e^{-F_\beta}\,dH$ on the whole pinned fiber.
+
+For a free unit quaternion $\xi_i$ in the rooted reference frame
+put $Y_i=\sqrt\beta\,\operatorname{Im}\xi_i$ and use scalar color
+indices for monomials. At alignment the full-Haar root tail in
+$(\mathcal E_J)$ gives
+$\mathbb P(\beta\psi(\xi_i)\geq A)\leq
+B_J e^{-c_J A/8}$ for $A\geq0$, with
+$B_J=2e^{c_J A_J/8}$ and the constants defined there.
+For every $m\geq1$ it follows that
+\[
+ \mathbb E|Y_i|^m\leq B_J(16/c_J)^{m/2}\Gamma(1+m/2).
+\]
+H\"older gives bounds for products of any fixed number of scalar
+coordinates, even with repeated roots. On the support of a single
+factor the probability of a bad coordinate with
+$\psi(\xi_i)>2^{-28}$ is at most the support size times
+$B_J\exp(-c_J\beta\,2^{-28}/8)$. Thus a polynomial in $\beta$
+times that exceptional probability is $O_J(\beta^{-q})$ for
+any fixed $q$. This estimate is used factor by factor on the
+full law.
+
+For a unit color $e_a$, let $\mathcal L_{i,a}$ denote the left
+Haar derivative on free root $i$. Quaternion multiplication gives
+\[
+ \beta^{-1/2}\mathcal L_{i,a}Y_i
+    = e_a+\beta^{-1/2} e_a\times Y_i-\psi(\xi_i)e_a .
+\]
+On the local good supports use the coordinates
+$\xi_i=\sqrt{1-|Y_i|^2/\beta}+Y_i/\sqrt\beta$.
+In a scalar slot $k=(i,a)$ the rescaled score has the expansion
+\[
+ \beta^{-1/2}\mathcal L_k F_\beta
+   =(K_tY)_k+\beta^{-1/2}Q_k(Y)+\mathcal R_k .
+\]
+Here $Q_k$ is homogeneous quadratic. It combines the first
+nonconstant frame term with the derivative of the cubic classical
+cost. Each $Q_k$ has an absolute sum of coefficients bounded
+before volume and pins. For a monomial $P$ of degree at most four,
+$\mathbb E|\mathcal R_k P|\leq C_J/\beta$ uniformly in the slots.
+Indeed Taylor's theorem on each good factor gives a cubic error
+in the rescaled classical score. The first derivative of each
+normalizer correction at alignment vanishes, and its next
+derivatives are bounded on the good chart independently of
+$s=4\beta$. For a positive mean length $r\geq1/2$ these radial
+derivatives are $s^k$ times cumulants of $\psi$ under its
+one-link tilt at $sr$. The bound
+$\mathbb E[(s\psi)^k]\leq k!e^8(2/r)^k$ supplies each needed
+finite order by the partition formula for cumulants.
+Off the good supports the exact first score is $O(\beta)$ per
+factor, by bounded word derivatives and the normalized
+exponential integral. The tilted deficit is Lipschitz there.
+The polynomial bound and the local exceptional probability
+above control all of these contributions. In particular
+no Taylor expansion at a zero path mean is used.
+
+Haar integration by parts gives
+$\mathbb E[\mathcal L_k P(Y)]=
+\mathbb E[P(Y)\mathcal L_k F_\beta]$ on the full law.
+For the tilted source, absolute continuity along each left circle
+and Fubini give the identity with its almost everywhere derivative.
+Writing $P=Y_{i_1}\cdots Y_{i_m}$ and multiplying by $C_t$ gives
+\begin{equation}\label{eq:full-haar-wick-recursion}
+ \begin{split}
+ \mathbb E[Y_iP]
+  ={}&\sum_{b=1}^m(C_t)_{i i_b}
+                      \mathbb E\!\prod_{a\ne b}Y_{i_a}\\
+    &+\beta^{-1/2}\sum_k(C_t)_{ik}
+             \mathbb E[\mathcal T_k P-Q_k P]+O_J(\beta^{-1}).
+ \end{split}
+\end{equation}
+The operator $\mathcal T_k$ is the linear cross-product term
+in the displayed Haar derivative acting by the product rule.
+The last term in that derivative is paid using
+$\mathbb E[\beta\psi(\xi_i)|P|]\leq C_{J,m}$ from the same
+moments. The inverse row bound avoids a factor of the number of
+free roots. Integration by parts of a Gaussian with covariance
+$C_t$ gives the first line as its exact recurrence.
+\ymprob{WickMomentComparison} verifies the finite error recursion
+$E_{m+2}=\delta_{m+2}+(m+1)\|C_t\|_{\max}E_m$ and the separate
+propagation of even and odd scales. The starting errors are
+$E_0=0$ and $E_1=\delta_1$.
+
+First use the moment envelopes to make the defects
+$O_J(\beta^{-1/2})$ through order five. All odd Gaussian
+moments vanish. In every even-order recursion through order four
+the two polynomials in the second line of
+\eqref{eq:full-haar-wick-recursion} have odd orders at most
+five. They now have expectation $O_J(\beta^{-1/2})$, so the
+even-order defects improve to $O_J(\beta^{-1})$.
+Explicitly, bound the coefficient sum of $\mathcal T_k P-Q_k P$
+by $q_J$ and the two unreconstructed remainder expectations
+by $r_J/\beta$. Let $M$ bound absolute monomial moments through
+order six from the root tails, and let $E_*$ be the maximum
+recursion budget through order five at $D=L_J$ with defects one.
+The first error constant is $e_J=L_J(q_J M+r_J)E_*$.
+The improved constant at the even orders is
+$L_J(q_J e_J+r_J)E_*$. Every local coefficient bound and this
+finite recursion are chosen before volume, pins and $t$.
+Consequently the second and fourth moments of the scaled full
+Haar law agree with the Gaussian moments to $O_J(\beta^{-1})$,
+entry by entry before volume, pins and $t$. Its first, third
+and fifth moments are $O_J(\beta^{-1/2})$. Simultaneous
+color conjugation gives exact zero for the first moments.
+
+As a finite-temperature source consequence, take $Z_t$ as in
+$(\mathcal E_J)$ with aligned pins. Taylor expansion on the
+actual local source support gives
+$\beta\Delta_x=A[Y,Y]/2+\beta^{-1/2}P_3(Y)+O_{L^1}(\beta^{-1})$,
+with $A=D^2\Delta_x(1)$ and homogeneous cubic $P_3$.
+The same bad-factor bound justifies this on the full fiber.
+The moment estimates and rank-sized support give
+$8\mathbb E_t[\beta\Delta_x]=4\operatorname{tr}(K_t^{-1}A)
++O_J(\beta^{-1})$. With $K_t=K_0-8t A$ it follows by
+integration that
+\begin{equation}\label{eq:aligned-source-finite-temperature}
+ \left|\log(Z_t/Z_0)-\tfrac12\log(\det K_0/\det K_t)\right|
+       \leq C_J t/\beta .
+\end{equation}
+The full-history minimum offsets are zero at these pins.
+If the older roots are integrated first, the determinant ratio
+is exactly that of the active Schur Hessians. At aligned
+stationarity the older block is unchanged by the active source,
+so its determinant cancels. The estimate fixes depth before
+volume and inverse coupling. The normalizers and the bad
+complement are included at every $\beta$.
+
+\paragraph{The first finite-temperature correction to the signed Hessian.}
+Use the unsourced law at the same aligned reference. Let $a$
+denote the selected pin logs, or the terminal retained log
+directions at identity when differentiating the coarse weight
+relative to Haar. Let $S(a)$ be the actual classical minimum
+and $g(a)$ its minimizing branch at the fixed geometry. Translate
+the free group coordinates by $g(a)$ using Haar invariance.
+Let $K(a)$ be the free Hessian of the translated classical cost
+at the identity of those coordinates. Its determinant is in
+orthonormal group tangent frames. In these coordinates the
+classical cost has constant term $S(a)$ and zero linear free term
+for every $a$ on the branch.
+
+Put $R_\infty(a)=-\frac32\sum_l\log r_l(a)$, where $r_l$ is
+the mean length at the stationary branch, from every step.
+Write $G_\beta$ for the negative log marginal, including
+$-\log J_S(a)$ when the selected density is relative to
+Lebesgue log coordinates. At each fixed history depth there are
+positive constants $b_J,C_J,\rho_J$, before volume and selected
+sets, such that for $\beta\geq b_J$ and at $a=0$,
+\begin{align}
+ \Gamma_J &=
+ D^2\bigl(\tfrac12\log\det K+R_\infty-\log J_S\bigr)(0),\\
+ \sup_i\sum_j
+ e^{(\rho_J/48)d(i,j)}
+ \bigl|(D^2G_\beta-\beta D^2 S-\Gamma_J)_{ij}\bigr|
+ &\leq C_J(1+\log\beta)^4/\beta^{3/4}.
+ \label{eq:matched-thermal-signed-hessian}
+\end{align}
+Here $J_S=1$ for a coarse density relative to Haar.
+For selected exponential coordinates its contact is
+$D^2(-\log J_S)(0)=\frac23 I$ in the unit-quaternion
+normalization, from $(\sin r/r)^2$ on each link.
+All close and coincident scalar directions occur in the row bound.
+
+To prove the local comparison take a single direction $u$ with
+$\|u\|_1\leq2$ in scalar coordinates. Differentiating stationarity
+once gives $g'=-K^{-1}H_{ya}u$. Differentiating twice gives the
+negative inverse applied to the vertical cubic force of
+the first lift. Thus in logarithmic coordinates $g',g''$
+have bounded $\ell^1$ norm, from the inverse row and column
+bounds and the local mixed Hessian and cubic budgets.
+The exact normalized cost after the Haar translation has the
+decomposition $\beta H+R_\beta$ on good supports. Here
+$R_\beta=\sum_l(\log\mathcal L(4\beta r_l)-
+\log\mathcal L(4\beta))$ and
+$\mathcal L(s)=\int e^{-s\psi}\,dH$.
+Differentiate with respect to $u$ first and then Taylor expand in
+$Y/\sqrt\beta$. Up to a deterministic score constant, the score
+is $K'[Y,Y]/2+\beta^{-1/2}P_{\rm odd}(Y)+O_{L^2}(\beta^{-1})$.
+The contact is
+\[
+ \beta S''+R_\beta''(0,1)+K''[Y,Y]/2+
+           \beta^{-1/2}Q_{\rm odd}(Y)+O_{L^1}(\beta^{-1}).
+\]
+The odd polynomials comprise linear terms of $R_\beta$ in the
+free chart and cubic terms from $H$. Their coefficient sums are
+bounded because each differentiated factor contains one motion
+for a score and two motions or one acceleration for a contact.
+The uniform $\ell^1$ bounds on those motions control the
+sum over factors. Local Taylor remainders use the derivatives
+of the classical factors through order six. Local radial
+normalizer derivatives use the cumulant bounds above.
+On a bad support use the exact score and contact of that factor,
+bounded respectively by $O_J(\beta)$ and $O_J(\beta^2)$
+times the same motion weights. The latter follows from bounded
+group pairings in the kernel log-normalizer variance formula,
+even at zero mean. The local exponential probability pays these
+errors also in the $L^2$ score estimate.
+
+The odd contributions to the expected contact and to the
+covariance between the quadratic and odd score cost
+$O_J(\beta^{-1})$, by the moment comparison through order five.
+The leading two terms in the signed identity are therefore
+$\operatorname{tr}(K^{-1}K'')/2$ and
+$\operatorname{tr}(K^{-1}K'K^{-1}K')/2$, respectively.
+Their difference is the second derivative of
+$\frac12\log\det K$. At unit path means the exact radial
+contact is $(s(1-c_s))$ times the sum of path-velocity variances
+on the stationary lifts, with $s=4\beta$ and the radial Haar
+mean $c_s$. Its coefficient differs from $3/2$ by at most
+$64/s$ by \ymlean{SU2WilsonAveragedNormalizerExtraction},
+giving $R_\infty''$ with an $O_J(\beta^{-1})$ error.
+This proves the error $C_J/\beta$ on spikes and paired spikes,
+and hence entry by entry.
+
+For the spatial conclusion use also the full two-replica
+comparison \eqref{eq:flat-replica-clustering} in the fixed
+tree chart before translating the free fields. The chart
+keeps the same tree constraints when varying a retained link.
+A raw spike score has bounded support,
+supremum $O_J(\beta)$ and Lipschitz bound $O_J(\beta^2)$.
+The raw mixed contact vanishes beyond the factor range.
+It follows that $|(D^2G_\beta)_{ij}|\leq
+C_J\beta^4e^{-\rho_J d(i,j)}$, after reducing the rate if needed.
+The classical terms have the same type of distance bound with
+prefactor independent of $\beta$. For $S''$ and $R_\infty''$
+this follows by the finite-range inverse and first lifts.
+For the determinant use the two mixed resolvent terms and the
+contact already calculated for the marked logarithm. The
+primitive factors here are the whole fixed-depth history on the
+common ancestor metric. Their range and counting multiplicity
+are bounded at fixed $J$. Global color conjugation makes the
+first derivative of the marked trace in the joint unconstrained
+fields vanish at identity, so only first lifts and local frame
+contacts enter. The same weighted tree and resolvent sums apply
+with the fixed-depth gap. This gives positive $\rho_J$ before
+volume and pins. Split the final row at
+$r=12\log\beta/\rho_J$. The nearby count is at most
+$3M_J(2r+1)^4$, and the weight there is at most $\beta^{1/4}$.
+Outside $r$, keeping half the exponential to sum the row gives
+$\beta^4 e^{-(\rho_J/2-\rho_J/48)r}=\beta^{-7/4}$.
+These bounds prove \eqref{eq:matched-thermal-signed-hessian}
+and also the unweighted row rate $O_J((1+\log\beta)^4/\beta)$.
+For selected current pins the classical Schur reserve is at
+least $\gamma$ per unit coordinate mass by the generated
+conditional gap. The exact Hessian is therefore bounded below
+by $\beta\gamma-\|\Gamma_J\|_{\rm row}
+-O_J((1+\log\beta)^4/\beta)$ on that mass.
+
+The radial contribution alone obeys a depth-linear bound with
+a fixed coefficient. For each layer the flat path-variance
+bound is at most $1024$ times the fine Maxwell energy.
+The soft comparison at width four gives at least $1/9$ of
+each intermediary Maxwell energy from its finer subhistory.
+That quadratic cost is bounded by the full stationary energy.
+Thus $0\leq D^2 R_\infty(0)[u,u]\leq13824 J\,D^2 S(0)[u,u]$.
+This bound applies before volume and depth. The determinant and
+the remainder in \eqref{eq:matched-thermal-signed-hessian}
+still have fixed-depth constants, and the proof is at the aligned
+reference. A running-step estimate needs a quantitative control
+of both through a growing depth window and on the regular
+retained domain.
+
+\paragraph{The complete coefficient on transverse Wilson modes.}
+For the transverse Cartan ray used above, the numerical
+calculation now includes $(3/2)\sum_l\operatorname{Var}_\omega
+(D\,\mathrm{path}_\omega)$ on the exact stationary first lift.
+The results in units of $L^4(1-\cos(2\pi/L))$ are
+\[
+\begin{array}{c|r|r|r}
+(L,J) &\frac12D^2\log\det K& D^2 R_\infty & \Gamma_J\\\hline
+(3,1)& -0.914062 & 0.036415 & -0.877647\\
+(3,2)& -1.664875 & 0.078726 & -1.586149\\
+(4,1)& -0.984212 & 0.071250 & -0.912962\\
+(4,2)& -1.696577 & 0.140944 & -1.555633
+\end{array}
+\]
+These coarse densities are relative to Haar. A 128-bit ball
+calculation gives $-0.877646751568458007304251$ with radius
+$4.66\cdot10^{-25}$ for the side-three one-step coefficient.
+It contains zero in the longitudinal gauge control, with
+unnormalized radius $1.07\cdot10^{-29}$. The remaining
+entries are double-precision calculations. The finite modes
+exhibit a softening after the radial contribution is included.
+A statement about the running coupling would require the
+kinetic extraction and estimates through increasing depth.
+The \href{https://github.com/godelclaw/MeTTapedia/blob/1edaf0a2df3564bd63fc22aa940dc9c01484d329/tools/yang-mills/averaged_wilson_logdet_response.py}{reproduction code}
+reports the radial part separately for each integration.
+
 \paragraph{A normalized-kernel test of the older determinant.}
 The necessity of retaining that difference can be checked on a
 compact $\mathrm{SU}(2)$ chain. Use root $v_0$, a prescribed
@@ -20993,8 +21302,14 @@ the thermodynamic limit. Our all-side finite-volume halving estimate is
 proved separately with volume preceding arbitrarily large coupling. Their
 traced imaginary-plaquette source also differs from our real Wilson energy;
 for fundamental $\mathrm{SU}(2)$ that traced imaginary observable vanishes.
-Isserlis' pairings \cite{isserlis} concern jointly Gaussian moments, not
-nonlinear Wilson cumulants. DeGrand, Hasenfratz, Hasenfratz and Niedermayer
+Stein~\cite{stein-normal-identity}, Lemma~2, gives Gaussian integration
+by parts for identity covariance and almost differentiable tests with
+integrable gradient. Linear transport yields the positive-covariance
+polynomial recurrence. Isserlis' pairings~\cite{isserlis} identify its
+Gaussian moments. The compact Haar derivative, local bad-support
+estimates and the order-dependent defects in
+\eqref{eq:full-haar-wick-recursion} are established for the Wilson law.
+DeGrand, Hasenfratz, Hasenfratz and Niedermayer
 \cite{degrand-perfect}, equations~(5)--(6), retain the exact finite-coupling
 Haar normalizer of a soft gauge kernel. Their type-I central-path/staple
 and type-II smeared averages differ from the sixteen-path mean here.
@@ -21241,6 +21556,10 @@ Section~2. \url{https://arxiv.org/abs/chao-dyn/9504015}.
 \emph{On a Formula for the Product-Moment Coefficient of Any Order of a Normal Frequency Distribution in Any Number of Variables},
 Biometrika \textbf{12} (1918), 134--139.
 \url{https://doi.org/10.1093/biomet/12.1-2.134}.
+\bibitem{stein-normal-identity} C.~M.~Stein,
+\emph{Estimation of the Mean of a Multivariate Normal Distribution},
+Annals of Statistics \textbf{9} (1981), 1135--1151.
+\url{https://doi.org/10.1214/aos/1176345632}.
 \bibitem{vanbaal-koller}
 P.~van Baal and J.~Koller, \emph{QCD on a torus, and electric flux energies
 from tunneling}, Ann. Phys. \textbf{174} (1987), 299--371.
