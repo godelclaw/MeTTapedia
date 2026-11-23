@@ -411,7 +411,7 @@ theorem rotationKernel_log_ratio (n : ℕ) (s : ℝ) (D : Set (Site 4 n))
   simp only [pairing_add_pinning,pairing_one_one,mul_one]
   linarith only [log_incoming_rotation n s D hD V g X,log_outgoing_rotation n s D hD V g]
 
-private lemma exists_pairing_norm (q : ℍ) : ∃g : SU2,pairing g q=‖q‖ := by
+lemma exists_pairing_norm (q : ℍ) : ∃g : SU2,pairing g q=‖q‖ := by
   by_cases hq : q=0
   · exact ⟨1,by simp [hq,pairing]⟩
   have hq₀ : 0<‖q‖ := norm_pos_iff.mpr hq
@@ -706,7 +706,7 @@ theorem rotationKernel_eq_twoKernel (n : ℕ) (s : ℝ) (D : Set (Site 4 n)) (V 
   rw [rootedSection_rotationRoots]
   rfl
 
-private lemma wilsonPrefix_gauge (n h : ℕ) (β : ℝ) (g : Site 4 (doubleIndex (doubleIndex n))→SU2)
+lemma wilsonPrefix_gauge (n h : ℕ) (β : ℝ) (g : Site 4 (doubleIndex (doubleIndex n))→SU2)
     (X : Field (doubleIndex (doubleIndex n))) :
     wilsonPrefix n h β (WilsonDyadicGeometry.gaugeAct g X)=wilsonPrefix n h β X := by
   unfold wilsonPrefix
@@ -1190,7 +1190,7 @@ def windingInsertion {m : ℕ} (j : ℕ) (β t : ℝ) (T : Finset (Plaquette 4 m
     C(Field m,ℝ) :=
   ⟨fun U=>Real.exp (t*β*integerEnergy j T U),by fun_prop⟩
 
-private lemma windingInsertion_gauge {m : ℕ} (j : ℕ) (β t : ℝ) (T : Finset (Plaquette 4 m))
+lemma windingInsertion_gauge {m : ℕ} (j : ℕ) (β t : ℝ) (T : Finset (Plaquette 4 m))
     (g : Site 4 m→SU2) (U : Field m) :
     windingInsertion j β t T (WilsonDyadicGeometry.gaugeAct g U)=windingInsertion j β t T U := by
   simp only [windingInsertion,ContinuousMap.coe_mk,integerEnergy_gauge]
