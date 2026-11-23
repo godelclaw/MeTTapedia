@@ -88,9 +88,9 @@ private lemma sum_scaled_single {I : Type*} [Fintype I] [DecidableEq I] (x : I�
   ext i
   simp [Pi.single_apply]
 
-private lemma chart_hessian_sum (n j : ℕ) (β α : ℝ) (Y Z : HistoryTangent n j) :
-    hessianProbe (fixedChartCost n j β α 1) Y Z 0=
-      ∑f : FactorIndex n j,hessianProbe (chartFactor n j β α 1 f) Y Z 0 := by
+lemma chart_hessian_sum (n j : ℕ) (β α : ℝ) (Y Z X : HistoryTangent n j) :
+    hessianProbe (fixedChartCost n j β α 1) Y Z X=
+      ∑f : FactorIndex n j,hessianProbe (chartFactor n j β α 1 f) Y Z X := by
   have h : fixedChartCost n j β α 1=fun B=>∑f : FactorIndex n j,chartFactor n j β α 1 f B :=
     funext (fun B=>fixedCost_eq_sum_factorValue n j β α 1 (fun i=>expChart (B i)))
   unfold hessianProbe

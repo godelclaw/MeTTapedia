@@ -573,7 +573,7 @@ theorem mean_hessianProbe_zero_fiber {α β : ℝ} (hα : 0<α) (hα8 : α≤8)
       dsimp only [meanContactError,a,b,h,t,r]
       ring)
 
-private lemma compensatedContact_zeroShift (n j : ℕ) (β α : ℝ)
+lemma compensatedContact_zeroShift (n j : ℕ) (β α : ℝ)
     (S : Finset (NoiseIndex n j)) (A : S→Vector) (B : Complement n j S→Vector) :
     compensatedContact n j β α S A 0 B=
       hessianProbe (fixedChartCost n j β α 1) (joinSelectedLinear S (A,0))
