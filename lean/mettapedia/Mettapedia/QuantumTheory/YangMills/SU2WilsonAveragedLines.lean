@@ -1,5 +1,6 @@
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedOddRows
 import Mettapedia.QuantumTheory.YangMills.WilsonHistoryCollarConcentration
+import Mettapedia.ProbabilityTheory.QuadraticChartSchur
 
 /-!
 # Axial conditional chains of the averaged Wilson kernel
@@ -246,6 +247,115 @@ theorem crossing_stiffness_ge {m : ℕ} (hm : m ≤ 8) :
   linarith only [hm']
 
 end Gaussian
+
+section CurrentSchur
+
+variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+
+/-- Solve the stationary current extension with fixed pins. The incoming
+linearized field is `m` and `Q` is the outgoing block derivative. -/
+theorem exists_current_stationary [FiniteDimensional ℝ E] [CompleteSpace F]
+    (N : Submodule ℝ E) (Q : E →L[ℝ] F) (m h : E) :
+    ∃ y : E, y - h ∈ N ∧ ∀ v ∈ N, ⟪y - m, v⟫_ℝ + ⟪Q y, Q v⟫_ℝ = 0 := by
+  let : CompleteSpace N := FiniteDimensional.complete ℝ N
+  let q := Q.comp N.subtypeL
+  let H : N →L[ℝ] N →L[ℝ] ℝ := innerSL ℝ + (innerSL ℝ).comp (q.adjoint.comp q)
+  let L : N →L[ℝ] ℝ := (innerSL ℝ (m - h)).comp N.subtypeL -
+    (innerSL ℝ (Q h)).comp q
+  have hH (x v : N) : H x v = ⟪x, v⟫_ℝ + ⟪q x, q v⟫_ℝ := by
+    simp only [H, add_apply, ContinuousLinearMap.comp_apply, innerSL_apply_apply,
+      ContinuousLinearMap.adjoint_inner_left]
+    rfl
+  have hpos (x : N) (hx : x ≠ 0) : 0 < H x x := by
+    rw [hH, real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq]
+    positivity
+  obtain ⟨d, hd, _⟩ := Mettapedia.ProbabilityTheory.QuadraticChartSchur.exists_unique_stationary
+    H hpos L
+  refine ⟨h + d, by simpa only [add_sub_cancel_left] using d.property, ?_⟩
+  intro v hv
+  have hstat := congrArg (fun B : N →L[ℝ] ℝ => B ⟨v, hv⟩) hd
+  change H d ⟨v, hv⟩ = L ⟨v, hv⟩ at hstat
+  rw [hH] at hstat
+  change ⟪(d : E), v⟫_ℝ + ⟪Q d, Q v⟫_ℝ =
+    ⟪m - h, v⟫_ℝ - ⟪Q h, Q v⟫_ℝ at hstat
+  simp only [map_add, inner_sub_left, inner_add_left] at hstat ⊢
+  linarith only [hstat]
+
+/-- The quadratic current integral has its exact stationary value plus
+the positive fluctuation energy on free directions. -/
+theorem current_stationary_square (Q : E →L[ℝ] F) (m y v : E)
+    (hstat : ⟪y - m, v⟫_ℝ + ⟪Q y, Q v⟫_ℝ = 0) :
+    ‖y + v - m‖^2 + ‖Q (y + v)‖^2 =
+      ‖y - m‖^2 + ‖Q y‖^2 + ‖v‖^2 + ‖Q v‖^2 := by
+  rw [show y + v - m = (y - m) + v by abel, map_add, norm_add_sq_real, norm_add_sq_real]
+  linarith only [hstat]
+
+/-- The reference score loses its entire free-current linear term
+under the same stationary extension. -/
+theorem current_stationary_score (Q : E →L[ℝ] F) (m y a z v : E)
+    (hstat : ⟪y - m, v⟫_ℝ + ⟪Q y, Q v⟫_ℝ = 0) :
+    ⟪y - m, a + v - z⟫_ℝ + ⟪Q y, Q (a + v)⟫_ℝ =
+      ⟪y - m, a - z⟫_ℝ + ⟪Q y, Q a⟫_ℝ := by
+  simp only [map_add, inner_sub_right, inner_add_right]
+  linarith only [hstat]
+
+/-- The shift costs counting mass only at the two adjacent layers.
+A half-contractive outgoing average gives explicit coefficients. -/
+theorem current_stationary_mass_le (Q : E →L[ℝ] F) (m y h : E)
+    (hQ : ∀ x, ‖Q x‖ ≤ ‖x‖ / 2)
+    (hstat : ⟪y - m, h - y⟫_ℝ + ⟪Q y, Q (h - y)⟫_ℝ = 0) :
+    ‖y‖^2 ≤ (9/2 : ℝ) * ‖h‖^2 + 6 * ‖m‖^2 := by
+  have he := current_stationary_square Q m y (h - y) hstat
+  rw [show y + (h - y) = h by abel] at he
+  have htest := pow_le_pow_left₀ (norm_nonneg _) (norm_sub_le h m) 2
+  have hhalf := pow_le_pow_left₀ (norm_nonneg _) (hQ h) 2
+  have hy := pow_le_pow_left₀ (norm_nonneg (y - m + m)) (norm_add_le (y - m) m) 2
+  rw [sub_add_cancel] at hy
+  nlinarith only [he, htest, hhalf, hy, sq_nonneg (‖h‖ - ‖m‖),
+    sq_nonneg (‖y - m‖ - ‖m‖), sq_nonneg ‖h - y‖, sq_nonneg ‖Q (h - y)‖,
+    sq_nonneg ‖Q y‖]
+
+/-- The true two-leg incidence bounds the rooted averaged derivative.
+The leg marks may be in different transported unitary frames. -/
+theorem rooted_two_leg_average_mass_le {n : ℕ} {G : Type*}
+    [NormedAddCommGroup G] [NormedSpace ℝ G]
+    (U : Link 4 (doubleIndex n) → G) (f g : Link 4 n → Cell 4 → G)
+    (hf : ∀ l ε, ‖f l ε‖ ≤ ‖U (cellPoint l.1 ε, l.2)‖)
+    (hg : ∀ l ε, ‖g l ε‖ ≤ ‖U (cellPoint l.1 ε + step l.2, l.2)‖) :
+    (∑ l, ‖(1/16 : ℝ) • ∑ ε, (f l ε + g l ε)‖^2) ≤
+      (1/4 : ℝ) * ∑ e, ‖U e‖^2 := by
+  let p (l : Link 4 n) (ε : Cell 4) := ‖U (cellPoint l.1 ε, l.2)‖
+  let q (l : Link 4 n) (ε : Cell 4) := ‖U (cellPoint l.1 ε + step l.2, l.2)‖
+  have hrow (l : Link 4 n) :
+      ‖(1/16 : ℝ) • ∑ ε, (f l ε + g l ε)‖^2 ≤
+        (1/8 : ℝ) * ∑ ε, (p l ε ^ 2 + q l ε ^ 2) := by
+    let a (ε : Cell 4) := p l ε + q l ε
+    have hn : ‖(1/16 : ℝ) • ∑ ε, (f l ε + g l ε)‖ ≤ (1/16 : ℝ) * ∑ ε, a ε := by
+      rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (by norm_num : (0:ℝ) ≤ 1/16)]
+      apply mul_le_mul_of_nonneg_left _ (by norm_num)
+      exact (norm_sum_le _ _).trans (sum_le_sum (fun ε _ =>
+        (norm_add_le _ _).trans (add_le_add (hf l ε) (hg l ε))))
+    have hn2 := pow_le_pow_left₀ (norm_nonneg _) hn 2
+    have hc := sum_mul_sq_le_sq_mul_sq (univ : Finset (Cell 4)) a (fun _ => (1:ℝ))
+    simp only [mul_one, one_pow, sum_const, nsmul_eq_mul, card_univ] at hc
+    have hcard : (Fintype.card (Cell 4) : ℝ) = 16 := by norm_num [Cell]
+    rw [hcard] at hc
+    have ha : (∑ ε, a ε ^ 2) ≤ 2 * ∑ ε, (p l ε ^ 2 + q l ε ^ 2) := by
+      rw [mul_sum]
+      apply sum_le_sum
+      intro ε _
+      dsimp only [a]
+      nlinarith only [sq_nonneg (p l ε - q l ε)]
+    nlinarith only [hn2, hc, ha]
+  have h := sum_le_sum (s := univ) (fun l _ => hrow l)
+  rw [← mul_sum] at h
+  change _ ≤ (1/8 : ℝ) * (∑ l : Link 4 n, ∑ ε : Cell 4,
+    (‖U (cellPoint l.1 ε, l.2)‖^2 + ‖U (cellPoint l.1 ε + step l.2, l.2)‖^2)) at h
+  rw [SU2WilsonAveragedRooted.sum_cells_pair n (fun e => ‖U e‖^2)] at h
+  simpa only [← mul_assoc, show (1/8 : ℝ) * 2 = 1/4 by norm_num] using h
+
+end CurrentSchur
 
 section IncomingRadii
 
