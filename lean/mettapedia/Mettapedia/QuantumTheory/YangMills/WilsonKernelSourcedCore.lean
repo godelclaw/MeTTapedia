@@ -2516,7 +2516,8 @@ theorem completed_reference_partition_lower (n k : ℕ) {β s : ℝ} (hβ : 0≤
 open WilsonKernelSourceComparison (markedKernel generated_mark_integral)
 open WilsonRegionalSourceErasure (erase)
 
-private lemma bad_mask_source_spending {n : ℕ} (j : ℕ) {β t q θ : ℝ}
+/-- Allocate part of the complete physical source to the selected bad cells. -/
+lemma bad_mask_source_spending {n : ℕ} (j : ℕ) {β t q θ : ℝ}
     (hβ : 0≤β) (ht : 0≤t) (hq : 0≤q) (hθ : 0<θ)
     (B : Finset (Site 4 n)) (T : Finset (Plaquette 4 n)) (U : Field n) :
     let T' := T∪(B ×ˢ (univ : Finset (Plane 4)))
