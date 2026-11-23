@@ -42,11 +42,11 @@
 \title{Exact Wilson Blocking and the Yang--Mills Route\\
 Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
-\date{22 November 2026}
+\date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/16a2e674d28fcfbcf1541d85f9072363c16a8d6a/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/16a2e674d28fcfbcf1541d85f9072363c16a8d6a/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/16a2e674d28fcfbcf1541d85f9072363c16a8d6a/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a99c69bcae2245b4598256d21e0504a8a7086f87/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a99c69bcae2245b4598256d21e0504a8a7086f87/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a99c69bcae2245b4598256d21e0504a8a7086f87/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -88,17 +88,15 @@ reference partition ratios and good collars must remain; their payment
 and connected bad interfaces are open.
 
 A compact curvature-direction variance theorem needs no counting-metric
-gap. An ordered-path nonlinear reference matches the complete generated
-quadratic form at every flat field and depth. Its exact winding correction
-has volume- and depth-uniform spatial bounds for every finite order of
-true ordered link derivatives, with repeated-link contacts retained. Its
-value and first derivative vanish on the flat locus.
-For sufficiently large $\beta$,
-the complete unsourced nonlocal reference has a fixed regular-chart gap
-and frozen-rate inverse decay, uniformly in volume and reference index,
-with actual kernel and Haar costs retained. Selected reference tilts up
-to $1/64$ retain a positive reserve. Thermal-quiet Wilson/Haar fields
-refute full-forward convexity in product logarithmic coordinates.
+gap. An ordered-path reference matches the generated quadratic form at
+every flat field and depth. Its exact winding correction has spatial
+bounds uniform in volume and depth at each finite derivative order,
+including repeated-link contacts. At large $\beta$ the unsourced reference
+has a uniform regular-chart gap and inverse decay. Selected reference
+tilts up to $1/64$ retain a reserve. After integrating the current
+complement and all older fields, the actual selected law has exact
+curvature along a coherent one-cell gauge rotation at the reference.
+Thermal-quiet fields refute full-forward log-coordinate convexity.
 
 The repeatable nonlinear step remains open. Sources must be re-derived
 from each current effective form. Curved finite-temperature kinetic and
@@ -14465,6 +14463,88 @@ Estimating the resulting normalized partition ratio with these same
 variables remains an analytic obligation. The physical winding source
 also requires its own minimum comparison.
 
+\paragraph{Exact selected curvature of a one-cell gauge rotation.}
+\ymlean{WilsonKernelGaugeOrbit} keeps the outgoing penalty during a
+coherent rotation. Fix any retained field $V$ and one retained site.
+Write $U_1$ for the canonical reference lift of $V$, and obtain $U_g$
+by the gauge transformation that is $g\in\mathrm{SU}(2)$ on its
+side-two cell and identity elsewhere. The current cut has 64 links
+and the retained cut has eight. Let $Q(X)$ be the sum of the 64 incoming
+means on the cut, oriented from inside to outside in their reference
+frames. Then $|Q|\leq64$. Both kernels retain their exact normalization:
+\[
+ \log\frac{P_{X,V}(U_g)}{P_{X,V}(U_1)}
+ =s\bigl(\langle g,Q+8\rangle-\langle1,Q+8\rangle\bigr).
+\]
+Here $P_{X,V}(U_g)$ evaluates the same two-kernel profile at the
+roots for $U_g$. For $s>0$ its maximum log gain on this orbit is
+$L=s(|Q+8|-\langle1,Q+8\rangle)$. The eight outgoing unit centers give
+$L\leq(8s/9)(|Q|-\langle1,Q\rangle)$, including $Q=0$. A lifted old
+gauge transformation transports $Q$ by left multiplication. Averaging
+over that Haar orbit and applying the radial Laplace ratio inequality
+gives
+\begin{equation}\label{eq:wilson-coherent-orbit-price}
+ \int W(X)e^{L(X)}\,dH(X)\leq 9^8\int W(X)\,dH(X).
+\end{equation}
+In the Wilson instance $s=4\beta_0$, $W$ is the actual older Wilson
+prefix times the two kernels at $U_1$, with the same old integer winding
+insertion on both sides. The bound holds for every $\beta_0>0$, volume,
+finite prefix, retained field, winding index, insertion region and real
+source rate. It controls the optimized common rotation on that cut.
+
+For the selected marginal let $S$ contain the union of the supports of
+the eight outgoing means on the cut, a set of at most 256 roots.
+At the selected values of $U_g$, let $Z_t(g)$ be the integral over
+the entire current root complement against Haar, including the full
+older Wilson prefix, both kernels and the current winding insertion
+$e^{t\beta_0 E_{j,T}}$. Each affected outgoing mean at $g=1$ is the
+retained unit quaternion, since its full support is selected. The
+rotation changes each complementary root by fixed left and right
+multiplications. The older generated density and the current winding
+insertion are gauge invariant. It follows that for every such $S$,
+every real $t$ and every $g$,
+\begin{equation}\label{eq:wilson-selected-coherent-orbit}
+ Z_t(g)=e^{-32\beta_0\psi(g)}Z_t(1),\qquad
+ \log Z_t(g)-\log Z_0(g)=\log Z_t(1)-\log Z_0(1).
+\end{equation}
+For $g=\exp(\tau a)$, the selected logarithmic tangent $b_i$ is $a$ or
+a conjugate of $-a$ on crossing roots, according to orientation, and zero
+elsewhere. Adding the selected Haar Jacobian to the negative log of the
+group density gives the exact second derivative at $\tau=0$
+\[
+ 32\beta_0|a|^2+\frac23\sum_{i\in S}|b_i|^2
+ \ \geq\ \left(\frac{\beta_0}{2}+\frac23\right)
+            \sum_{i\in S}|b_i|^2\qquad(\beta_0\geq0).
+\]
+The inequality uses at most 64 nonzero root tangents. The constants
+precede volume, prefix depth and retained fields. The signed estimate
+includes all complementary fluctuations for this coherent rotation at
+the selected reference. It leaves independent cut variations, mixed
+directions, the value of the winding-source ratio at the reference and
+the normalized local exceptional payment open.
+
+\paragraph{Failure of a centered cut dispersion moment.}
+An analytic check on the first old-field posterior shows that subtracting
+the common cut mean still leaves gauge variation. Take the same fixed
+sides $12,6,3$ and identity reference as in the previous displacement
+example. On the current side-two cell, put gauge angle $+\epsilon$ in
+its first coordinate layer and $-\epsilon$ in its second, with angle zero
+outside. Lift this gauge to the older lattice and apply it to the
+identity field, using one fixed unit imaginary quaternion. All older
+plaquette costs vanish. The 64 oriented incoming means on the cut have
+unit norm, half at each of $e^{\pm\epsilon I}$. Write $\Sigma$ for their
+sum of squared quaternion deviations from their mean. At this field
+$\Sigma=64\sin^2\epsilon$. There are also eight changed interior current
+links with angles of magnitude $2\epsilon$. All incoming normalizers
+stay at the unit norm, so the exact old posterior cost relative to
+identity is $s[64(1-\cos\epsilon)+8(1-\cos 2\epsilon)]$.
+For any $a>3/4$ the tilt $a s\Sigma$ exceeds this cost at sufficiently
+small nonzero $\epsilon$. The same fixed-neighborhood argument as above
+gives divergence of the normalized moment, even with the incoming
+chord cutoff $1/128$. This calculation tests an auxiliary absolute
+moment. The exact sourced and unsourced minimum difference in the
+physical directions is a different quantity.
+
 \paragraph{A source comparison in the actual joint law.}
 \ymlean{WilsonKernelSourceComparison} retains the full positive winding
 energy $F=E_{j,T}$ and its uniform second-response budget $H_{\rm ref}$.
@@ -17633,6 +17713,14 @@ compact Haar kernels. Applying a covariance criterion to the generated
 Wilson law would still require conditional functional inequalities and
 a weighted interaction bound under that law, including the contribution
 from fields outside the regular chart.
+The one-link SU(2) conditional in Cardoso and Bicudo~\cite{cardoso-bicudo},
+Section~2, equations~(5)--(8), fixes all other Wilson links and uses a
+quaternion staple sum. Its scalar Haar factor is
+$\sqrt{1-x^2}\exp(\beta kx)$, where $k$ is the norm of that sum. The
+scalar fact agrees with the radial kernel calculation used in
+\eqref{eq:wilson-coherent-orbit-price}. The selected Wilson marginal
+above uses a distinct collective gauge transformation with both
+generated layers and the retained winding source present.
 Bricmont and Kupiainen's resummed expansion \cite{bricmont-kupiainen},
 Section~2, treats real, translation-invariant lattice interactions: a
 finite-range completely analytic reference plus a sufficiently small
@@ -17824,6 +17912,10 @@ Probabilit\'es et Statistiques \textbf{49} (2013), 1--12, Appendix~A.
 \emph{A Brascamp--Lieb type covariance estimate},
 Electronic Journal of Probability \textbf{19} (2014), no.~77, 1--15.
 \url{https://doi.org/10.1214/EJP.v19-2997}.
+\bibitem{cardoso-bicudo} N.~Cardoso and P.~Bicudo,
+\emph{SU(2) Lattice Gauge Theory Simulations on Fermi GPUs},
+Journal of Computational Physics \textbf{230} (2011),
+3998--4010, Section~2. \url{https://arxiv.org/abs/1010.4834v2}.
 \bibitem{menz-schlichting} G.~Menz and A.~Schlichting,
 \emph{Poincar\'e and logarithmic Sobolev inequalities by decomposition of
 the energy landscape}, Annals of Probability \textbf{42} (2014), 1809--1884,

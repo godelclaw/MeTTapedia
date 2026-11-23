@@ -4302,6 +4302,28 @@ price and full score variance remain to be estimated. The paper also gives an an
 fixed-volume counterexample to integrating the crude exponential envelope
 of the loss estimate at coefficient `6*s` under the original old-field law.
 
+[WilsonKernelGaugeOrbit.lean](WilsonKernelGaugeOrbit.lean)
+keeps both normalized kernels on the coherent rotation of one side-two
+cell at any retained field. The 64 crossing current means have a common
+framed sum `Q` of norm at most 64. Eight outgoing unit means leave at most
+`(8/9)*s*(‖Q‖-Re Q)` of optimized log gain. The actual arbitrary-prefix
+old law, with the same integer winding insertion on both sides, pays its
+exponential moment by `9^8` at `s=4*betaStart>0`. The canonical selected
+set is the union of the eight outgoing mean supports and has at most
+256 roots. With this set selected, both the complete old history and
+all unselected current roots are integrated. The exact selected cost
+increase is `32*betaStart*potential(g)` for any gauge-invariant current
+mark in the Wilson instance, including the full integer winding source.
+The sourced versus unsourced log ratio is constant along this orbit.
+The exact coherent coordinate curvature is `32*betaStart*‖a‖^2` plus
+the selected Haar contact `(2/3)*sum ‖b_i‖^2`. It is at least
+`(betaStart/2+2/3)*sum ‖b_i‖^2` for `betaStart>=0`. The constants
+precede volume, prefix depth and retained fields. The physical
+transverse and mixed estimates and the local normalized exceptional
+payment remain open. The paper gives a pure-gauge counterexample to
+paying the raw centered cut dispersion by an absolute exponential
+moment at coefficient exceeding `3*s/4`.
+
 [WilsonKernelSourceComparison.lean](WilsonKernelSourceComparison.lean)
 compares the complete positive winding source with the actual two-kernel
 profile. Its uniform quadratic budget gives
