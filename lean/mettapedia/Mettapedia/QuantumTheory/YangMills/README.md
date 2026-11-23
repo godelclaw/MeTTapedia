@@ -7156,6 +7156,18 @@ of the older determinant to full-history centering. A separate compact
 normalized-kernel example shows why the local rank alone cannot pay
 that term when the minimizing background moves.
 
+[MatrixLogDetJets.lean](../../Analysis/MatrixLogDetJets.lean) proves
+that a moving similarity leaves the signed second log-determinant
+variation invariant. The separate contact and square traces coincide
+for a pure gauge change. The paper exhibits a one-step Wilson link
+pair making both traces strictly positive at zero retained curvature.
+The curvature calculation on the actual moving classical minimum
+certifies the sign of the side-three one-step value and computes the
+two-step finer determinant and Schur contributions on sides three and
+four. Estimates for the sourced pin pair and its finite-temperature
+errors remain open.
+[Reproduction code](../../../../../tools/yang-mills/averaged_wilson_logdet_response.py)
+
 [WilsonHaarTraceMoments.lean](WilsonHaarTraceMoments.lean) removes colour
 independence from the full-Haar correction-moment identity. With
 `c_i=(C_k B)_i` and `m_ij=partial_(j,k)c_i`, it retains both

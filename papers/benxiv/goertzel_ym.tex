@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7b83d29a5c4c1f6b8dcbc8c47fd8295edd1f95d3/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7b83d29a5c4c1f6b8dcbc8c47fd8295edd1f95d3/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7b83d29a5c4c1f6b8dcbc8c47fd8295edd1f95d3/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/36339b804e8e2f0800e1e71a7bf74a0a97add15c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/36339b804e8e2f0800e1e71a7bf74a0a97add15c/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/36339b804e8e2f0800e1e71a7bf74a0a97add15c/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -89,6 +89,9 @@ gradient uniformly in depth. An analytic full-Haar comparison
 bounds the centered source ratio at fixed depth with a bound on each
 pin. Its low-temperature limit identifies the older determinant term
 that depends on how the source is centered.
+The signed determinant response cancels on gauge directions. A
+finite calculation certifies a negative curvature response for one
+step on the side-three retained torus.
 
 The repeatable weak-coupling step requires fresh sources from each
 generated form, depth-uniform signed reserves on the regular retained
@@ -16978,6 +16981,141 @@ $(D^2L[X_0',X_0']-D^2L[X_t',X_t'])/4$.
 This gives a physical signed-form test of the older contribution
 before looking for a uniform Taylor remainder.
 
+\paragraph{Gauge cancellation of the signed trace.}
+Let $C=K^{-1}$, $D=K'$ and $E=K''$ at the base point. For a moving
+similarity $R K R^{-1}$ with $R(0)=1$, let $A$ and $A'$ be the value
+and first derivative of $R'R^{-1}$ there. The two jets become
+\[
+ D+[A,K],\qquad E+2[A,D]+[A,[A,K]]+[A',K].
+\]
+The signed variation $\operatorname{tr}(CE)-\operatorname{tr}((CD)^2)$
+is unchanged. Indeed cyclicity gives
+\[
+\operatorname{tr}(C[A,D])
+ =\operatorname{tr}((C[A,K])(CD)),\qquad
+\operatorname{tr}(C[A',K])=0.
+\]
+Applying the first identity also with $D=[A,K]$ cancels the double
+commutator. The matrix identities are checked in
+\ymanalysis{MatrixLogDetJets} for finite square matrices over any
+commutative ring with a two-sided inverse for $K$.
+
+The individual traces cannot each be bounded by the curvature energy,
+already for one primitive Wilson step at the identity. For the retained
+variation $X_\varepsilon(x,0)=\exp(I\varepsilon\cos(2\pi x_0/L))$ and
+$X_\varepsilon(x,\nu)=1$ for $\nu\ne 0$, the sum of the angles around
+direction~$0$ is zero, so this is an exact gauge of the identity.
+Lift its gauge to be constant on each rooted fine cell. The
+Hessian of the minimizing fine field is conjugated by the adjoint
+rotations at the tails of the free links. The distinct free links
+$e=((1,1,0,0),0)$ and $f=((2,1,0,0),1)$ share precisely one
+Wilson plaquette and have off-diagonal block $K_{0,ef}=I_3$. In the
+rooted chart the connectors are identity and each soft mismatch couples
+only one link direction, so the kernel gives no mixed block on this
+pair. The tail rotations at these links differ at first order because
+the retained angle at $x_0=0$ has first derivative one. Thus
+$D=[A,K_0]$ is a nonzero real symmetric matrix. Its square trace
+$\operatorname{tr}((K_0^{-1}D)^2)$ is the strictly positive squared
+Hilbert--Schmidt norm of $K_0^{-1/2}D K_0^{-1/2}$. The double
+commutator trace equals it exactly, while the retained curvature
+and all retained holonomies equal those at identity. This
+calculation applies on every side $L\geq3$ retained torus.
+
+\paragraph{A signed curvature test on the Wilson history.}
+Use the same Cartan ray with its \emph{link direction} changed to
+direction~$1$. Take the actual ordered-path width $s=4\beta$ and
+fix the retained side $L$ and history depth $J$. The classical joint
+cost is the finest Wilson action plus $4(\|M\|-\Re(MV^{-1}))$
+per soft factor. Here $M$ is the actual average of sixteen path
+quaternions and $V$ the corresponding parent link.
+In the lower-corner tree gauge both endpoint connectors are identity.
+At $\varepsilon=0$ a zero joint cost forces the finest field to be
+flat and every parent link to be its matched block value. The winding
+holonomies agree across these flat blocks. Identity retention
+therefore makes the finest flat field a pure gauge. The gauges fixed
+by the trees and identity retention leave only the identity field.
+Its rooted Hessian is positive by the flat conditional gap.
+Compactness and the implicit function theorem give a smooth
+unique global minimizer for sufficiently small $\varepsilon$ at this
+fixed geometry. It is Cartan by conjugation equivariance and uniqueness.
+Conjugation by a perpendicular unit imaginary quaternion changes
+$\varepsilon$ to $-\varepsilon$, so every minimizing Cartan angle
+is odd. The first jet solves the coupled classical stationary
+system at momentum $(2\pi/L,0,0,0)$ and all second jets of these
+angles vanish.
+
+To compute the Hessian jets, expand the ordered products with one
+insertion at each varied link. For a word of total angle $\theta$,
+the prefix angles $\phi_a,\phi_b$ at distinct insertions $a<b$ give
+the off-diagonal charged Hessian coefficient of $-\Re W$
+as $\sigma_a\sigma_b\exp(-\mathrm{i}[\theta+2(\phi_a-\phi_b)])$.
+Here $\sigma_a,\sigma_b$ are the traversal signs. A reversed link's
+insertion is after the inverse. The neutral coefficient uses
+$\sigma_a\sigma_b\cos\theta$. Equal insertions use $\cos\theta$.
+The radial Hessian of $\|M\|$ contains both the word contacts and
+the inner product of the projected $DM$ vectors divided by $\|M\|$.
+The computation differentiates this radial term as well. At the
+base point $K_0$ is Fourier diagonal. The contact trace uses only
+the zero harmonic of $K''$, and the quadratic trace pairs the
+two conjugate frequency shifts of $K'$.
+
+Write $m=L^4(1-\cos(2\pi/L))$ for the retained Maxwell mass of this
+ray's unit-amplitude tangent. On the two-step history let $K_z$
+be the finer-layer principal block and $S$ the Schur complement
+on the closer layer. The table gives the two traces combined and,
+for $J=2$, their determinant split in units of $m$.
+\[
+\begin{array}{rr|rrr}
+ L & J & D^2\log\det K/m & D^2\log\det K_z/m & D^2\log\det S/m\\
+ \hline
+ 3 & 1 & -1.828124 & & \\
+ 3 & 2 & -3.329750 & -0.802334 & -2.527416\\
+ 4 & 1 & -1.968424 & & \\
+ 4 & 2 & -3.393154 & -1.116573 & -2.276581
+\end{array}
+\]
+In the split the stationary extension $P$ into the finer roots gives
+$S'=P^*K'P$ and
+$S''=P^*K''P-2(K'P)_z^*K_z^{-1}(K'P)_z$.
+Retaining the second term gives direct and split trace agreement to
+$3.1\cdot10^{-11}$ on these computations, including the pure gauge
+controls. The unnormalized transverse $L=3,J=1$ value is enclosed
+in $(-222.118,-222.117)$ by 128-bit complex ball arithmetic.
+The \href{https://github.com/godelclaw/MeTTapedia/blob/36339b804e8e2f0800e1e71a7bf74a0a97add15c/tools/yang-mills/averaged_wilson_logdet_response.py}{reproduction code}
+gives the remaining values in double precision. This is a test
+along a prescribed retained ray in the fixed-depth classical limit.
+Bounding the old term for the actual sourced pin pair
+$X'_0,X'_t$, with finite-temperature errors through a growing
+depth window, remains an obligation.
+
+\paragraph{Kinetic size of the actual pin displacement.}
+At identity retention, let $B$ be the unsourced Schur Hessian on
+the two active layers before their current pins are assigned. Put
+$A=D^2\Delta_x(1)$ on the same layers and $a=8t$.
+The comparison $0\leq A\leq DB$ follows by minimizing the full
+quadratic form over the older variables with the active ones fixed.
+Let $u_0,u_t$ denote the first active jets along a fixed smooth
+small-pin ray through identity. They minimize the forms $B$ and
+$B-aA$ on the affine space of the prescribed pin derivatives.
+Their difference $d=u_t-u_0$ is free on the pin complement.
+Subtracting the stationary equations there gives
+\[
+  (B-aA)[d,d]=aA[u_0,d],\qquad
+  \|d\|_B\leq
+  \frac{a\sqrt D}{1-aD}\sqrt{A[u_0,u_0]}
+  \quad(0\leq aD\leq1/2).
+\]
+The bound uses Cauchy--Schwarz in the positive form $A$.
+Its coefficient precedes volume, depth and the pin tangent.
+The small-pin neighbourhood used to define the jets can depend
+on geometry. On the immediate older field $X$, the curl of
+$d_X$ has norm at most $3\|d\|_B$ by the classical soft
+history estimate at width four. This bounds the change of
+curvature in the source-induced pin pair. A signed curvature
+and winding bound for the older determinant, together with a
+finite-temperature comparison, would still be needed to use
+this displacement estimate in the centered source ratio.
+
 \paragraph{A normalized-kernel test of the older determinant.}
 The necessity of retaining that difference can be checked on a
 compact $\mathrm{SU}(2)$ chain. Use root $v_0$, a prescribed
@@ -20175,6 +20313,13 @@ each fiber, a positive Hessian nearby and domination away from it.
 The two centered entropy limits require the actual finite-temperature
 minimum offsets. A depth-uniform rate and a sign for the older determinant
 require separate estimates.
+L\"uscher and Weisz \cite[Sections~2 and~5]{luscher-weisz-coupling}
+compute the transverse background-field two-point amplitude and check
+its Ward identities in perturbative matching of the bare lattice and
+$\overline{\mathrm{MS}}$ couplings for pure $\mathrm{SU}(N)$ gauge
+theory. Their calculation uses gauge and ghost diagrams. The
+finite soft-kernel Hessian here is at the actual rooted conditional
+minimum. Its signed coefficient is computed directly.
 Oates, Girolami and Chopin \cite[Proposition~2]{oates-control}
 use a $C^1$ Lebesgue density and a $C^1$ vector field with vanishing
 weighted boundary flux to construct a mean-zero Stein control variate.
@@ -20467,6 +20612,12 @@ M.~L\"uscher and P.~Weisz, \emph{Locality and exponential error reduction
 in numerical lattice gauge theory}, Journal of High Energy Physics
 \textbf{09} (2001), 010.
 \url{https://arxiv.org/abs/hep-lat/0108014}.
+\bibitem{luscher-weisz-coupling}
+M.~L\"uscher and P.~Weisz, \emph{Computation of the relation between the
+bare lattice coupling and the $\overline{\mathrm{MS}}$ coupling in
+$\mathrm{SU}(N)$ gauge theories to two loops},
+Nuclear Physics B \textbf{452} (1995), 234--260.
+\url{https://arxiv.org/abs/hep-lat/9505011}.
 \bibitem{creutz-jacobs-rebbi}
 M.~Creutz, L.~Jacobs, and C.~Rebbi,
 \emph{Monte Carlo computations in lattice gauge theories},
