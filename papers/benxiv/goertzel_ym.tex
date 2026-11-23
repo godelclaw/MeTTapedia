@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5fa0ebdefdcfe78c2aba0754bf357ae791776404/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5fa0ebdefdcfe78c2aba0754bf357ae791776404/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5fa0ebdefdcfe78c2aba0754bf357ae791776404/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/435b8494ad6e3b18936ac17a21ba20c0dc029f71/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/435b8494ad6e3b18936ac17a21ba20c0dc029f71/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/435b8494ad6e3b18936ac17a21ba20c0dc029f71/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -96,9 +96,9 @@ has a uniform regular-chart gap and inverse decay. Selected reference
 tilts up to $1/64$ retain a reserve. After integrating the current
 complement and all older fields, the actual selected law has exact
 curvature along a coherent one-cell gauge rotation at the reference.
-Pinned patch rotations and annular cores admit minimum-adjusted Haar
-estimates. On such cores a physical bad mask is bounded by the actual
-joint law with twice the winding source.
+Pinned patch rotations and conditional cores admit minimum-adjusted
+Haar estimates. An explicit local curvature tilt covers outgoing
+mean defects, including zero means, in the marked joint law.
 Thermal-quiet fields refute full-forward log-coordinate convexity.
 
 The repeatable nonlinear step remains open. Sources must be re-derived
@@ -14880,6 +14880,56 @@ the chosen roots. The complementary sector, the normalized mass of
 the doubled source, the completed-reference ratios and differentiated
 interfaces are further estimates.
 
+\paragraph{Outgoing radius defects as a local curvature source.}
+In the same module let $C(D)$ be the union of fine plaquette
+neighborhoods of outgoing rows whose paths depend on roots in $D$.
+There are at most $2|D|$ such rows and $|C(D)|\leq512|D|$.
+Write $A_C(U)$ for the sum of Wilson plaquette potentials over $C(D)$.
+At an arbitrary root configuration $w$, let $R(w)\subseteq D$ consist
+of the roots on outgoing rows of radius below $3/4$. At any other
+root configuration $u$, each such row either has radius below $7/8$
+at $u$ or its mean changes by at least $1/8$. The ordered paths and
+exact twofold straight-link incidence give
+$\sum_\ell\|M_\ell(U(u))-M_\ell(U(w))\|^2\leq d(u,w)/2$.
+The local curvature witness then gives
+\[
+  |R(w)|\leq 2^{26}A_C(U(u))+1024\,d(u,w).
+\]
+At an unsourced core maximum, reflect on $D\setminus R(w)$ with
+the other roots fixed. The global kernel modulus bounds the remaining
+displacement by $2s$ times the sum of chords on $R(w)$.
+Young's inequality bounds each such term by $1+2s^2\psi$.
+Product Haar integration therefore charges a polynomial factor
+$(1+s)^{8|R(w)|}$ only to those roots.
+
+Fix $0<\epsilon\leq1$ and
+$s\geq\max(1,(2^{30}/\epsilon)^2)$. The count and
+$\log(1+s)\leq2\sqrt{s}$ pay the logarithm of this factor by
+$\epsilon s A_C(U(u))+s d(u,w)$. This gives, with the incoming
+radii still at least $3/4$ on $D$,
+\[
+  \log Z_t-\log Z_0-\log\frac{P_t(z)}{P_0(w)}
+  \leq (808\log 2+1)|D|
+       +\log\frac{\int P_0(u)e^{\epsilon s A_C(U(u))}\,dH(u)}{Z_0}.
+\]
+The residual conditional moment uses the same core and true
+normalization. The marked bad integral over the actual older prefix
+and current roots at fixed $V$ is at most
+\[
+  2^{808|D|}e^{|D|}e^{-s\theta^2|B|/36864}
+\]
+times the integral at source $2t$ with the extra mark
+$e^{\epsilon s A_C}$. The common exterior cutoff retains the
+incoming radius and sourced center-action hypotheses. The outgoing
+radii can take every value, including zero. If $s\leq8\beta$,
+$4t\leq\sigma_E$ and $16\epsilon\leq\sigma_E\lambda_W$,
+where $\lambda_W$ is the Wilson reserve in the winding reference,
+the combined mark fits the frozen rate on $T\cup C(D)$.
+These constants precede volume, old prefix depth, the reference
+index and fields. The next normalized estimate concerns that local
+mark with the completed regional reference, together with its
+interface derivatives and the complementary incoming sector.
+
 \paragraph{Coupled Haar source flow and its remaining nonlinear cost.}
 An alternative source comparison changes the current and older fields
 together. For the identity retained field, let $u$ be the current free link
@@ -17888,6 +17938,14 @@ small-field programme \cite{balaban} motivates the nonlinear analysis but
 does not discharge its remainder or large-field hypotheses here. Its
 shortest-contour permutation averages (printed pp.~252--254) differ from
 our fixed connector order; lattice Euclidean invariance is not imported.
+Balaban's large-field renormalization \cite{balaban-large-field} develops
+an operation on the large-field portions of a four-dimensional lattice
+renormalization calculation, with ultraviolet stability addressed in
+the sequel. For the present normalized averaging kernel the outgoing
+radius comparison identifies an explicit local source cost. Closing the
+large-field reorganization would require the connected sector
+reconstruction with its regional normalizers and differentiated
+boundary costs.
 Benzi,
 Boito and Razouk \cite{benzi} study spectral-projector decay for Hermitian
 families with bounded spectra, controlled sparsity and a stable gap; our
@@ -18125,6 +18183,10 @@ gauge field theories. I. Generation of effective actions in a small field
 approximation and a coupling constant renormalization in four dimensions},
 Communications in Mathematical Physics \textbf{109} (1987), 249--301.
 \url{https://doi.org/10.1007/BF01215223}.
+\bibitem{balaban-large-field} T.~Balaban, \emph{Large field renormalization.
+I. The basic step of the $R$ operation}, Communications in Mathematical
+Physics \textbf{122} (1989), 175--202.
+\url{https://doi.org/10.1007/BF01257412}.
 \bibitem{ahlfors-mobius} L.~V.~Ahlfors,
 \emph{M\"obius Transformations in Several Dimensions},
 Ordway Professorship Lectures in Mathematics, University of Minnesota,

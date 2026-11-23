@@ -4429,6 +4429,24 @@ older field and the current exterior. Complementary fields,
 the normalized doubled source and reference/interface prices
 remain the next obligations.
 
+The same core comparison covers arbitrary outgoing radii, including
+zero. Let `C(D) = outgoingPlaquettes n D` be the actual fine plaquettes
+touching the outgoing path neighborhoods of the core. It has at most
+`512 * card D` plaquettes. The roots affected by an outgoing radius
+below `3/4` at `w` number at most `2^26 * action_C(D)(U) + 1024*d(u,w)`
+at every current field `U` in rooted coordinates. At `0 < eps <= 1`
+and `s >= max 1 (2^30/eps)^2`, the resulting Haar cost is paid by a
+local tilt `exp(eps*s*action_C(D))`. The minimum-adjusted entropy is
+bounded by `(808*log(2)+1)*card D` plus the log moment of this tilt
+under the exact unsourced core law. The joint bad-mask comparison uses
+`2^(808*card D)*exp(card D)` in the prefactor and includes the local
+tilt alongside the doubled source. It keeps the incoming annuli and
+the sourced center action bound. The outgoing contribution fits the
+frozen source on `T ∪ C(D)` if `s <= 8*beta`, `4*t <= sourceRate`
+and `16*eps <= sourceRate*wilsonReserve`. The fixed-retained normalized
+local moment and the differentiated regional reference comparison
+remain open.
+
 [WilsonGeneratedSourceEntry.lean](WilsonGeneratedSourceEntry.lean) pays
 source entry under the FULL first generated marginal of the actual Wilson
 law. With bare beta>0, first width s>=4*beta and
