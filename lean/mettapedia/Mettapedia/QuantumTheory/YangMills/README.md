@@ -7177,9 +7177,24 @@ bounds the primitive older determinant by local curvature and
 explicit winding. The centered quadratic pin coefficient for one
 older layer is bounded independently of volume and the number of
 pins. The actual one-pin response to the two-star source is measured
-separately with Rademacher probes. Generated older-shell derivative
-estimates and finite-temperature errors remain open.
+separately with Rademacher probes.
 [Pin diagnostic](../../../../../tools/yang-mills/averaged_wilson_pin_response.py)
+
+[StationaryEliminationJets.lean](../../Analysis/StationaryEliminationJets.lean)
+proves that the second and third derivatives of a stationary value are
+the original derivatives on the first lifts. The fourth derivative of
+an analytic cost on a \(C^4\) stationary branch subtracts all three
+pairings of cubic forces by the inverse vertical Hessian. The paper
+uses this formula to prove volume-uniform tree-weighted bounds at
+identity for the first generated classical action and a signed
+curvature and winding bound for its marked conditional determinant.
+For two older layers this gives a volume-uniform bound on the
+centered classical quadratic pin coefficient. An independent
+analytic calculation identifies the all-depth leading homogeneous
+commutator energy as the Wilson quartic. It keeps the commutator
+term in the kinetic completion and accounts for the second-order
+lift of the sixteen-path mean. The finite-temperature signed
+comparison over a growing depth range remains open.
 
 [WilsonHaarTraceMoments.lean](WilsonHaarTraceMoments.lean) removes colour
 independence from the full-Haar correction-moment identity. With

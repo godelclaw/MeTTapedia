@@ -46,7 +46,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 
 \newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a69a6c2843fc24cf61af1d56f0d1ad8ff324fd9d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a69a6c2843fc24cf61af1d56f0d1ad8ff324fd9d/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a69a6c2843fc24cf61af1d56f0d1ad8ff324fd9d/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -90,9 +90,11 @@ bounds the centered source ratio at fixed depth with a bound on each
 pin. Its low-temperature limit identifies the older determinant term
 that depends on how the source is centered.
 The signed determinant response cancels at each root on gauge
-directions. At identity retention, first pin jets in the two active
-layers are spatially local uniformly in depth, and the primitive
-older determinant has a local curvature and winding bound.
+directions. At identity retention the first pin jets in the two
+active layers are spatially local uniformly in depth. Analytic
+curvature and winding bounds cover the primitive and first generated
+classical determinant shells. The leading homogeneous non-Abelian
+quartic agrees with the Wilson quartic at every depth.
 
 The repeatable weak-coupling step requires fresh sources from each
 generated form, depth-uniform signed reserves on the regular retained
@@ -17325,10 +17327,247 @@ centered entropy difference's quadratic pin coefficient by
 \]
 It uses the older retained components of $u_t+u_0$ and
 $d=u_t-u_0$ in the polarized determinant term. This bound is
-uniform in volume and the number of selected pins. The
-differentiated Schur matrices of already generated older
-layers, as well as a finite-temperature error through a
-growing depth range, require further estimates.
+uniform in volume and the number of selected pins. The next
+shell requires differentiating the already eliminated action.
+
+\paragraph{Classical derivatives of the first generated shell.}
+In product logarithmic coordinates write the joint classical cost as
+$H(x,y)$, with retained fields $x$ and free rooted fields $y$.
+Write $S(x)=H(x,g(x))$ for its value at the stationary branch.
+For the primitive Wilson shell, compactness, uniqueness of the rooted
+zero and the positive vertical Hessian give the global minimizer
+near identity at each fixed geometry. The mean norms are nonzero
+there, so $H$ and the branch are analytic. Use $T u=(u,Dg\,u)$,
+$K=H_{yy}$ and $b_{uv}=D^3H[Tu,Tv,(0,\,\cdot\,)]$.
+\ymanalysis{StationaryEliminationJets} verifies the second and third
+derivatives on the stationary lifts, and the identity
+\begin{equation}\label{eq:stationary-elimination-fourth}
+ \begin{split}
+ D^4 S[u,v,w,z]={}&D^4H[Tu,Tv,Tw,Tz]\\
+ &-b_{uv}(K^{-1}b_{wz})-b_{uw}(K^{-1}b_{vz})
+   -b_{uz}(K^{-1}b_{vw}).
+ \end{split}
+\end{equation}
+The quartic theorem assumes analyticity of $H$, a $C^4$ branch,
+local vertical stationarity and an inverse acting on vertical loads.
+It follows by differentiating the cubic identity and using
+$K\,D^2g[u,v]=-b_{uv}$ in each of the three moving slots.
+
+Write $M_k(H)$ for the maximum over anchor slots and anchor scalar
+coordinates of the sum over the other coordinates of
+$|D^k H_{i_1\cdots i_k}|e^{\eta\tau(i_1,\ldots,i_k)}$.
+Here $\tau$ is the Steiner tree length of the link origins in the
+circle-sup distance on the joint coarse sites. For a matrix,
+use the maximum of absolute row and column sums with weight
+$e^{\eta d}$, and let $t,c$ be bounds for $T,K^{-1}$ respectively.
+Then
+\begin{equation}\label{eq:stationary-elimination-tree-rows}
+ M_2(S)\leq t^2 M_2(H),\qquad
+ M_3(S)\leq t^3 M_3(H),\qquad
+ M_4(S)\leq t^4\left(M_4(H)+3c\,M_3(H)^2\right).
+\end{equation}
+For a direct term, extend a tree on the internal coordinates by
+the $T$ legs. For a pairing, join the two cubic trees by the inverse
+leg and attach the four external legs. The resulting network
+spans the external coordinates, so its exponential weight
+dominates the external weight, by taking the internal tree lengths
+arbitrarily close to their infima. Anchor one external coordinate,
+then sum from the outer leaves toward it using the weighted matrix
+and tensor budgets. Coincident coordinates require no extra distance.
+
+For the actual primitive cost, take the range and constants
+$R,F,b_R,\rho,V_\zeta$ of the primitive bound above. For $k=2,3,4$
+put $D_k=F b_R^{k-1}e^{\eta(k-1)R}$ and choose
+$\eta=\min(\rho/2,\eta_{\rm freeze})>0$, where $\eta_{\rm freeze}$
+is the fixed running-step weight. Nonzero tensor entries at any
+chosen coordinate occur within the support of a common factor.
+Their absolute sum with the tree weight is at most $D_k$ by
+connecting the other $k-1$ coordinates to the anchor.
+There are at most 159 scalar coordinates per ancestor site
+(twelve retained and three colors on each of forty-nine rooted free
+links), covered by the count 192 in $b_R,V_\zeta$.
+The primitive inverse bound gives $c=V_{\rho-\eta}/\lambda$.
+The differentiated stationary equation gives
+$t=1+cD_2$, since $Dg=-K^{-1}H_{yx}$.
+Thus \eqref{eq:stationary-elimination-tree-rows} bounds the first
+generated classical action $S_1$ on the actual sixteen paths at the
+identity, before the volume and rotation frames.
+
+\paragraph{Signed localization after one classical elimination.}
+For the next joint classical cost $F_1(x,y)=S_1(y)+4P(x,y)$, put
+$P=\sum(\|M\|-\Re(MV^{-1}))$ for the exact one-step penalty.
+Projection from the $y$ sites to their ancestor sites is
+nonexpansive for the circle-sup metric, including across a periodic
+seam. Projecting a Steiner network therefore costs no increase.
+Restricting to the free rooted coordinates deletes entries. The
+joint tensor budgets at the same rate are
+\[
+ M_2 \leq C_2=(1+t^2)D_2,\quad
+ M_3 \leq C_3=(1+t^3)D_3,\quad
+ M_4 \leq C_4=(1+t^4)D_4+3ct^4D_3^2 .
+\]
+At identity $K_1=(F_1)_{yy}$ is the generated conditional precision
+in \ymlean{SU2WilsonAveragedStiffness}, with lower bound $\lambda I$.
+Set $\nu=\min(\eta/2,\eta\lambda/(4C_2))$,
+$h_1=\nu/4$, and $V=V_{\nu/2}$ in this calculation.
+For every $s\geq0$, conjugating $K_1+sI$ by the diagonal
+$e^{\nu d(o,i)}$ changes it by an operator of norm at most
+$2\nu C_2/\eta\leq\lambda/2$. Indeed each entry difference
+has the factor at most $\nu d(i,j)e^{\nu d(i,j)}$, and
+$d e^{-(\eta-\nu)d}\leq2/\eta$. Both row and column bounds give
+the operator bound. Take $o=j$ in the inverse to get
+$|(K_1+sI)^{-1}_{ij}|\leq 2e^{-\nu d(i,j)}/(\lambda+s)$.
+The stationary lift at this shell has weighted row and column
+bound $t_1=1+2VC_2/\lambda$ at rate $\nu/2$.
+
+In translated fine tangent frames the Hessian at the minimum is
+$A^*(F_1)_{yy}A$, where $A$ acts separately on each link by the
+derivative of $z\mapsto\log(\exp(z)\exp(y))$ at $z=0$.
+The extra term from differentiating the chart twice is multiplied
+by the vertical gradient, which vanishes at stationarity.
+The displayed product also defines an extension off the stationary
+branch. Its marked scalar inverse traces have zero first jet at
+the pair of identity fields by simultaneous color conjugation.
+For their second jets it suffices to differentiate along the first
+stationary lifts. The expansion
+$A(y)u=u+[u,y]/2+[y,[y,u]]/12+O(\|y\|^3)\|u\|$
+gives first and second coordinate derivative bounds $1$ and $2/3$.
+Each first frame insertion costs at most nine color choices.
+Each product derivative with two frame differentiations
+costs at most eighty-one. Thus the full mixed arrays of the
+intrinsic Hessian have weighted budgets at rate $\nu/2$
+\[
+ J_1=t_1(C_3+18C_2),\qquad
+ E_1=t_1^2(C_4+36C_3+324C_2).
+\]
+The first formula counts the two single frame derivatives.
+The second counts four derivatives involving one frame and one
+Hessian, two double derivatives of a frame and two ways of
+differentiating both frames.
+
+Use the signed resolvent integrand from the primitive shell.
+For its contact chain $u,i,j,u$,
+$d(u,e)+d(u,f)\leq2d(u,i)+2\tau(i,j,e,f)$.
+For its square chain $u,i,j,k,l,u$ the bound is
+$2d(u,i)+2\tau(i,j,e)+d(j,k)+\tau(k,l,f)$.
+Taking out $e^{-h_1(d(u,e)+d(u,f))}$ leaves summable
+$\nu/2$ decay on the first long leg and, in the square chain,
+on the middle leg as well. The other sums use $E_1$ or two
+factors $J_1$. Integration over $s$ and the marked color trace give
+\begin{equation}\label{eq:first-generated-marked-log}
+ |D^2 l^{(1)}_u[v,w]|\leq
+ C_{\rm gen} B_u^{(1)}(v)B_u^{(1)}(w),\qquad
+ C_{\rm gen}=\frac{12 E_1 V}{\lambda}
+               +\frac{24 J_1^2 V^2}{\lambda^2},
+\end{equation}
+where $B_u^{(1)}(v)=\sum_e e^{-h_1 d(u,e)}|v_e|$.
+The same Ward cancellation and path estimate replace the right
+hand side by $3 C_{\rm gen} T_{h_1}^2 P_u^{(1)}(v)P_u^{(1)}(w)$,
+with $P_u^{(1)}$ defined by the primitive curvature and winding
+formula at rate $h_1$. These are analytic results at identity,
+for the first generated classical precision, with positive rates
+and finite constants before volume and directions.
+
+For two older layers the full intrinsic determinant factors into
+the primitive older vertical determinant on its moving branch
+and the generated Schur determinant. The translated frames act
+by a block diagonal congruence, so Schur elimination commutes with
+their restriction to each block. The primitive trace has zero
+first jet at identity, so composing it with the outer branch
+uses two first lifts, costing $t_1^2$ in the $\ell^\infty$--$\ell^1$
+estimate. Write $A_0=588 C_0 U_h^2$ and
+$A_1=588 C_{\rm gen} U_{h_1}^2$ with
+$U_h=\sum_{r\geq0}(2r+1)^4 e^{-hr}$. The centered older determinant
+coefficient of the squared pin parameter now has absolute bound
+\[
+ \tfrac14(A_1+t_1^2 A_0)\,a C_D(2C_U+a C_D)\|p\|_\infty^2 .
+\]
+This is uniform in volume and the number of pins for exactly
+two older layers. The estimates for a single generated shell
+use absolute row norms and can lose both rate and size when
+iterated. A growing-depth and finite-temperature comparison
+still requires additional estimates.
+
+\paragraph{The retained homogeneous quartic at all depths.}
+Let the retained side be $L\geq3$, let $J$ be any finite number of
+width-four soft steps, and take homogeneous retained links
+$V_\mu(\varepsilon)=\exp(\varepsilon A_\mu)$ with imaginary
+quaternions $A_\mu$. Let $S_J$ be the minimum of the classical
+history cost, including the finest Wilson action once and all the
+soft factors. Then
+\begin{equation}\label{eq:homogeneous-stationary-quartic}
+ \lim_{\varepsilon\to0}\frac{S_J(V(\varepsilon))}{\varepsilon^4}
+   =\frac{L^4}{2}\sum_{\mu<\nu}\|[A_\mu,A_\nu]\|^2.
+\end{equation}
+All volumes, depths and colors obey this identity. The
+neighbourhood in which a minimizing branch is analytic may
+depend on the fixed geometry.
+
+For the lower bound, the homogeneous first lift at level
+$k=0,\ldots,J$ has link tangent $a_{\mu,k}=2^{-k}A_\mu$.
+All linear curls and linear kernel mismatches vanish.
+Root the trial by the ordered cell trees while keeping the retained
+field fixed. Its first jet on that chart solves the stationary
+linear equations, and the positive vertical Hessian makes the
+solution unique. Undo the same smooth trial gauge on the actual
+minimizing history, so its first jets are exactly $a_{\mu,k}$.
+The finest oriented plaquette log begins at order two with
+coefficient $(db)_{\mu\nu}(x)+[a_{\mu,J},a_{\nu,J}]$, where
+$b$ is the coefficient of order two in the finest link logs.
+The periodic sum of $db$ is zero for each $\mu,\nu$.
+Since $1-\Re U_p=\|U_p-1\|^2/2$, the finest Wilson contribution
+has fourth-order coefficient at least the right hand side of
+\eqref{eq:homogeneous-stationary-quartic}.
+The volume factor $(2^J L)^4$ cancels the commutator square factor
+$2^{-4J}$. All soft terms are nonnegative.
+
+For the upper bound, take the homogeneous trial
+$U_{\mu,k}=\exp(\varepsilon a_{\mu,k}+\varepsilon^2 b_{\mu,k})$
+with
+\[
+ b_{\mu,0}=0,\qquad
+ 2b_{\mu,k}=b_{\mu,k-1}-[\textstyle\sum_\nu a_{\nu,k},a_{\mu,k}] .
+\]
+The exact \ymlean{SU2WilsonAveragedHomogeneous} path identity
+uses $C_\omega U_{\mu,k}^2 C_\omega^{-1}$ for each
+offset $\omega\in\{0,1\}^4$, with $C_\omega$ the ordered
+product of the selected directions. Its second log coefficient
+is $2b_{\mu,k}+2[\sum_\nu\omega_\nu a_{\nu,k},a_{\mu,k}]$.
+The first jets are identical, and the mean over all sixteen
+second coefficients equals $b_{\mu,k-1}$ by the recurrence.
+Taking the unit part of the quaternion mean therefore gives
+$M/\|M\|=U_{\mu,k-1}+O(\varepsilon^3)$. The exact identity
+$\|M\|-\Re(MU_{\mu,k-1}^{-1})
+ =\|M-\|M\|U_{\mu,k-1}\|^2/(2\|M\|)$
+makes every soft cost $O(\varepsilon^6)$. The finest trial
+$b$ is constant and has zero curl. This proves the reverse
+inequality at order four.
+
+On the uncorrected homogeneous trial $b=0$, each step instead
+contributes the quartic coefficient
+$L^4\sum_\mu\|[\sum_\nu A_\nu,A_\mu]\|^2/8$.
+For $(\mathbf I,\mathbf J,0,0)$ the true coefficient is $2L^4$,
+while the uncorrected trial has $(2+J)L^4$.
+The surviving physical quartic belongs in the kinetic completion.
+The stationary second-order response removes the additional trial
+cost per step. A finite-temperature gain still requires a bound
+on the integrated fluctuation and the extracted interactions.
+
+This cancellation has a projection formula for any retained
+direction $u$ whose first stationary lift has zero linear residual.
+Near identity collect the residuals into $\mathcal R$, with Wilson
+rows $U_p-1$ and soft rows
+$\sqrt{4/\|M\|}(M-\|M\|V)$. Then $H=\|\mathcal R\|^2/2$.
+Let $B=D_y\mathcal R$ at identity and let $\Pi$ project
+orthogonally onto the range of $B$. Along the branch the second
+residual is $D^2\mathcal R[Tu,Tu]+B D^2g[u,u]$.
+Differentiating $D_y\mathcal R^*\mathcal R=0$ twice, using the
+zero first residual, shows that this second residual is orthogonal
+to the range of $B$. The fourth derivative of the minimum is
+therefore $3\|(I-\Pi)D^2\mathcal R[Tu,Tu]\|^2$.
+This keeps the exact response before imposing spatial absolute
+values. The homogeneous proof identifies the part of this
+projection that cannot cancel the constant commutator.
 
 \paragraph{The signed determinant along an actual pinned source.}
 For the active layers of sides $6$ and $12$ with identity retention
@@ -20738,6 +20977,15 @@ normalized SU(2) kernel in Section~\ref{sec:averaged-transport-design}. The sour
 generated densities, background fields and local large-field payments;
 its setting and reported unfinished parts preclude importing a
 four-dimensional pure-$\mathrm{SU}(2)$ iteration theorem.
+Balaban, Feldman, Kn\"orrer and Trubowitz~\cite{bfkt-block-algebra},
+Proposition~4(a)--(c), compose prescribed stationary fields for a
+polynomial input action on finite-dimensional complexified real
+spaces. Their two block maps are linear and the block penalties are
+quadratic, with positive scalar and positive definite matrix weights.
+The fluctuation integral in part~(d) is kept as a separate factor.
+The stationary composition is applicable as an algebraic comparison.
+The nonlinear normalized path kernels and the volume-uniform tensor
+bounds here require their own arguments.
 Faria da Veiga and O'Carroll \cite{veiga-ocarroll} provide partition and
 source bounds with a different finite-periodic comparison: their displayed
 lower and upper powers differ by boundary terms, whose cancellation uses
@@ -20860,6 +21108,10 @@ T.~Balaban, \emph{The variational problem and background fields in
 renormalization group method for lattice gauge theories},
 Communications in Mathematical Physics \textbf{102} (1985), 277--309.
 \url{https://doi.org/10.1007/BF01229381}.
+\bibitem{bfkt-block-algebra}
+T.~Balaban, J.~Feldman, H.~Kn\"orrer and E.~Trubowitz,
+\emph{The algebra of block spin renormalization group transformations}
+(2016). \url{https://arxiv.org/abs/1609.00966v1}.
 \bibitem{luscher-weisz-locality}
 M.~L\"uscher and P.~Weisz, \emph{Locality and exponential error reduction
 in numerical lattice gauge theory}, Journal of High Energy Physics
