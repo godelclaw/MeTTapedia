@@ -7102,6 +7102,17 @@ variance from the covariance of the transported incoming score and
 the outgoing score. The paper records the exact Gaussian Schur
 calibration, finite numerical checks and the remaining nonlinear estimate.
 
+[WilsonIncomingRelativeScore.lean](WilsonIncomingRelativeScore.lean)
+replaces the incoming score by the directional polynomial of the actual
+oriented path products. The first and third moments of the local
+alignment deficit pay the score replacement and the exceptional contact
+under the same normalized law, keeping the outgoing cross covariance.
+The exact forward law pays the angular deficit for any positive prior.
+At the original Wilson step the physical mean-defect source pays the
+remaining length deficit and gives every local thermal moment. The
+fixed-retained moments and the leading directional variance remain
+obligations of the signed reserve.
+
 [WilsonHaarTraceMoments.lean](WilsonHaarTraceMoments.lean) removes colour
 independence from the full-Haar correction-moment identity. With
 `c_i=(C_k B)_i` and `m_ij=partial_(j,k)c_i`, it retains both

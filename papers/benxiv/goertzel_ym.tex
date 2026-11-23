@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9440355859fe59636b96ffb826666d040608620b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9440355859fe59636b96ffb826666d040608620b/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9440355859fe59636b96ffb826666d040608620b/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1c6935e7dd12394fdb8f781864e091c5b53a5137/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1c6935e7dd12394fdb8f781864e091c5b53a5137/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1c6935e7dd12394fdb8f781864e091c5b53a5137/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -82,7 +82,8 @@ finite buffer gives root-potential control at flat retention with
 arbitrary distant pins. The ordered-path reference retains the winding
 responses, and thermal-quiet examples refute full-forward
 log-coordinate convexity. Integrating one older site gauge exactly
-isolates the directional score covariance in the current marginal.
+isolates the directional score covariance, with a polynomial
+replacement controlled by local alignment moments.
 
 The repeatable weak-coupling step requires fresh sources from each
 generated form, depth-uniform signed reserves on the regular retained
@@ -16186,6 +16187,100 @@ tests at the identity field. These checks concern one root at a time,
 with mark one. A uniform, nonlinear estimate for the coupled scores
 requires new bounds.
 
+
+\paragraph{A polynomial for the incoming directional score.}
+Put $\delta=8-|Q|$ for the local failure of alignment. The polynomial
+\[
+ P=\frac{s}{8}\langle Q,b\rangle
+   =\frac{s}{8}\langle Q^*r,A\rangle
+   =\left.\frac{d}{dt}\frac{s}{16}|Q_t|^2\right|_{t=0}
+\]
+uses the actual ordered path means, including their lengths. The order
+in $Q^*r$ keeps the relative products of the oriented rows. At identity
+older field, turn only the current link $e$ to $\exp(t_0A)$. The other
+seven rows equal one, and $P=-(7s/8)\sin t_0$. The polynomial is defined
+even at $Q=0$. \ymlean{WilsonIncomingRelativeScore} proves
+\[
+ S_{\rm in}^2,\ P^2\leq 2s^2\delta,\qquad
+ (S_{\rm in}-P)^2\leq 16\delta+\tfrac14s^2\delta^3,\qquad
+ D\leq 2s\delta+(2s+s^2)\delta^3
+\]
+for $s\geq0$, before volume, depth, fields and frames. For nonzero $Q$,
+$\langle Q/|Q|,r\rangle\geq1-\delta$ because the eight projected row
+deficits are nonnegative and sum to $\delta$. The tangent $b=-rA$ is
+perpendicular to $r$, so $d^2\leq\|Q/|Q|-r\|^2\leq2\delta$.
+The radial coefficient satisfies
+$\lvert s\mu-s|Q|/8\rvert\leq 2+s\delta/4$. The bound uses
+$s(1-\mu)\leq 8/|Q|$ when $|Q|\geq4$ and $\delta\geq4$ on the
+remaining branch. The contact bound uses the near-alignment estimate
+when $\delta\leq1$ and charges the entire exceptional contact to
+the cubic moment elsewhere.
+
+In the exact selected posterior $\nu$ above, put
+$m_k=\mathbb E_\nu[(s\delta)^k]$ for $s>0$. The variance difference
+is the covariance of $S_{\rm in}-P$ and $S_{\rm in}+P+2T$, with
+$T=S_{\rm out}$. Consequently the variance substitution costs at
+most
+\[
+ \sqrt{(16m_1+m_3/4)/s}\,
+ \sqrt{\operatorname{Var}_\nu(S_{\rm in}+P+2T)} .
+\]
+The Lean estimate applies to any specified positive weight over
+the older and current fields, normalized in each expectation, and to
+any continuous extra score $T$. Both signed cross terms with $T$ remain in the
+variance comparison. When the mark is one and a single current link
+is turned with unit speed, the exact outgoing log score satisfies
+$|T|\leq65s/4$. This follows from the ordered-path incidence bound
+for the complete normalized log kernel. Together with
+$|S_{\rm in}|,|P|\leq s$, the variance substitution then costs at
+most $\tfrac{69}{2}\sqrt{s(16m_1+m_3/4)}$. The mean contact debit
+costs at most $2m_1+(1/s+2/s^2)m_3$. Thus the unmarked one-root
+reserve follows if
+\[
+ \operatorname{Var}_\nu(P+T)-\mathbb E_\nu C_{\rm out}-J''(0)
+ \ \leq\ \frac{7s}{8}-4-\frac{\beta_i\gamma}{4}
+          -2m_1-(1/s+2/s^2)m_3
+          -\frac{69}{2}\sqrt{s(16m_1+m_3/4)} .
+\]
+This is an analytic consequence of the selected Hessian identity
+with the checked errors. The leading directional covariance and
+both moments must still be paid at fixed retention. For example,
+bounds of orders $p^2$ and $p^6$ on the two moments would make these
+error terms $o(s)$ in the frozen thermal window.
+
+The full forward law pays a separate part of the deficit. Let
+$R_x(X)=\sum_{l\ni x}(1-|M_l(X)|)$ and let
+$B_l(U,X)=|M_l(X)|-\langle U_l,M_l(X)\rangle$ be the exact kernel
+soft gap. Then
+\[
+ R_x\leq\delta\leq R_x+\sum_{l\ni x}B_l .
+\]
+For an arbitrary positive continuous older density $W$, normalized
+forward Haar noise gives
+\[
+ \mathbb E_{\mathrm{joint}(W,K_s)}e^{ts\delta}
+ \ \leq\ e^{128t}\,\mathbb E_{\mathrm{fine}(W)}e^{tsR_x},
+ \qquad s\geq0,\quad 0\leq t\leq\tfrac12 .
+\]
+The factor counts eight normalized rows and is independent of volume
+and the older prefix. At the original Wilson step choose
+$t_*=\min(1/2,\texttt{coherenceSourceScale}/32)>0$ and $s=4\beta$.
+Convexity of the exponential and the original Wilson mean-defect
+source give
+$\mathbb E_{\mathrm{joint}}\exp(t_*s\delta)
+ \leq\exp(128t_*+256\,\texttt{partitionCost})$.
+For each integer $k\geq0$, the corresponding bound for
+$\mathbb E_{\mathrm{joint}}[(s\delta)^k]$ is $k!$ times this
+constant divided by $t_*^k$. The forward estimates average with
+the actual generated current field. The deficit is invariant when
+an older gauge rotation at $x$ left multiplies all its oriented rows.
+Inserting this invariant mark in the Haar average gives the same
+forward estimates for the older orbit posterior averaged over that
+current field. The local length source for an arbitrary generated
+prior, its ratio under the fixed-retained posterior and the signed
+variance of $P+T$ remain open.
+
+
 \paragraph{Coupled Haar source flow and its remaining nonlinear cost.}
 An alternative source comparison changes the current and older fields
 together. For the identity retained field, let $u$ be the current free link
@@ -19247,6 +19342,15 @@ the pure four-dimensional periodic SU($3$) Wilson plaquette law with
 fixed spatial boundary links. Their application is Monte Carlo error
 reduction. The older-site gauge average here uses invariance of the
 generated SU(2) prior and keeps the remaining physical score covariance.
+Menz and Otto \cite[Lemma 2.4 and Theorem 2.6]{menz-otto-convexification}
+iterate the free energy of pairs of independent real spins conditioned
+on their mean. Their single-site potential is the sum of a uniformly
+strictly convex function and a perturbation with bounded value and
+first derivative. The pair map preserves this form and yields uniform
+strict convexity after enough iterations. The Wilson estimates here
+concern coupled compact link variables with soft normalized retention.
+The analogous signed estimate for their generated interaction remains
+an independent requirement.
 Balaban's large-field renormalization \cite{balaban-large-field} develops
 an operation on the large-field portions of a four-dimensional lattice
 renormalization calculation, with ultraviolet stability addressed in
@@ -19575,6 +19679,11 @@ M.~L\"uscher and P.~Weisz, \emph{Locality and exponential error reduction
 in numerical lattice gauge theory}, Journal of High Energy Physics
 \textbf{09} (2001), 010.
 \url{https://arxiv.org/abs/hep-lat/0108014}.
+\bibitem{menz-otto-convexification}
+G.~Menz and F.~Otto, \emph{Uniform logarithmic Sobolev inequalities for
+conservative spin systems with super-quadratic single-site potential},
+Annals of Probability \textbf{41} (2013), 2182--2224.
+\url{https://doi.org/10.1214/11-AOP715}.
 \bibitem{balaban-large-field} T.~Balaban, \emph{Large field renormalization.
 I. The basic step of the $R$ operation}, Communications in Mathematical
 Physics \textbf{122} (1989), 175--202.
