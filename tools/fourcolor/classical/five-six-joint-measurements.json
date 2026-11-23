@@ -1,0 +1,269 @@
+{
+  "status": "checked joint induction with two geometric continuation clauses open",
+  "lean": {
+    "joint_induction": "FourColor.FiveSixJointInduction.jointly",
+    "independent_base": "FourColor.SmallFiveSixBase.colourable",
+    "independent_source_vertex_upper_bound": 14,
+    "four_ear_continuation": "FourColor.NativeFourEarContinuation.colourable",
+    "native_off_core_simplicity": "FourColor.NativeOffCoreParallelExclusion.away",
+    "midpoint_geometry": "FourColor.MidpointSubdivision.geometry",
+    "midpoint_recognition": "FourColor.MidpointSubdivision.marks_iff",
+    "midpoint_native_consumer": "FourColor.NativeEarMidpointContinuation.colourable",
+    "midpoint_obstruction": "FourColor.NativeEarMidpointContinuation.child_size",
+    "midpoint_fine_to_coarse_darts": 4,
+    "independently_coloured_native_child": [
+      "FourColor.SparseOddWheelFanColouring.colourable",
+      "FourColor.SparseMidpointControl.saved_child_colourable"
+    ],
+    "audit": "MettapediaFourColor.FiveSixJointAudit",
+    "roots": 28,
+    "original_certificate_dependencies": 0,
+    "reachable_declarations": 37717,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "validation": {
+    "fresh_modules": 83,
+    "fresh_frontend_wall_seconds": 759.588,
+    "fresh_module_warnings": [],
+    "lane_regression_jobs": 11747,
+    "lane_regression_includes_cached_jobs": true,
+    "classical_endpoint_and_dependency_audit_replayed": true,
+    "classical_replay_uses_prepared_pinned_reference_artifacts": true,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "native_code_generation": false,
+    "fresh_module_order": [
+      "NativeSmallEarChordlessFrontier",
+      "OriginalWheelFacialEntry",
+      "OriginalWheelNativeDomain",
+      "OriginalWheelSimpleEntry",
+      "OriginalChordlessEarFrontier",
+      "OriginalAdjacentTipEarFrontier",
+      "AdjacentTipContinuationAudit",
+      "OriginalSmallEarTriangleContinuation",
+      "CoreTenTriangleAudit",
+      "OriginalEarTriangleContinuation",
+      "CoreTriangleContinuationAudit",
+      "OriginalEvenEarWheelFrontier",
+      "EvenEarWheelAudit",
+      "FiveRimAntiprismRecognition",
+      "TwoTipHatChordSupply",
+      "TwoTipOuterIncidence",
+      "TwoTipOuterDisk",
+      "TwoTipOuterChord",
+      "TwoTipChordSectors",
+      "TwoTipBalancedCut",
+      "TwoTipIndependentCluster",
+      "TwoTipIndependentCoreDegree",
+      "TwoTipIndependentAnchorDegree",
+      "TwoTipIndependentNormalForm",
+      "TwoTipIndependentWitness",
+      "ShortOuterLobe",
+      "TwoTipOuterRuns",
+      "TwoTipRimContactSeparation",
+      "TwoTipOuterSeparation",
+      "TwoTipSeparatedContinuation",
+      "NativeFourEarContinuation",
+      "NativeFiveSixSimple",
+      "NativeSmallSeamGeometry",
+      "NativeOffCoreParallelExclusion",
+      "NativeFewEarFrontier",
+      "MidpointSubdivision",
+      "MidpointCoarseSphere",
+      "SmallFiveSixBase",
+      "MidpointColouring",
+      "NativeEarMidpointContinuation",
+      "MidpointRecognition",
+      "OriginalWheelEightOddColouring",
+      "OriginalWheelFlatBoundary",
+      "OriginalSixStarColouring",
+      "OriginalMatchedWheelColouring",
+      "FiveSixJointInduction",
+      "OriginalMixedEarFrontier",
+      "OriginalTwoTipEarFrontier",
+      "OriginalTwoTipRecognition",
+      "OriginalTwoTipRepeatedExtraFrontier",
+      "OriginalTwoTipPentagonalFrontier",
+      "TwoTipBalancedCutAudit",
+      "SparseOddWheelFanColouring",
+      "SparseMidpointControl",
+      "FiveSixJointAudit",
+      "FlatSourcePerimeterAudit",
+      "FourEarTwoTipAudit",
+      "TwoTipHatChordShores",
+      "TwoTipHatChordControl",
+      "HatChordSupplyAudit",
+      "NativeEarIndependentSourceReturn",
+      "NativeEightOddAudit",
+      "NativeSingleEarIndependentReturn",
+      "NativeFiveSixSimpleAudit",
+      "OriginalSourceReturnFrontier",
+      "NativeParallelSourceReturnAudit",
+      "TwoTipHatChordCones",
+      "TwoTipHatChordOrderedCones",
+      "NativePentagonalConeAudit",
+      "NativeSimpleWheelContinuationAudit",
+      "OriginalSparseSaturatedFrontier",
+      "NativeTightTwelveContinuationAudit",
+      "NativeTwelveOddAudit",
+      "NativeWheelOddEntryAudit",
+      "OddFiveAudit",
+      "OriginalSingleSixEarFrontier",
+      "OddSingleSixAudit",
+      "OriginalFanSaturatedFrontier",
+      "OriginalRepeatedExtraFrontierAudit",
+      "OriginalWheelNineOddParallelColouring",
+      "ParallelNoFourAudit",
+      "SixTipFanAudit",
+      "TwoTipFourRecognitionAudit"
+    ],
+    "constructive_modules_exclude_classical_assembly": true
+  },
+  "classical": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "published_rules": 32,
+    "additional_certificate_removals": 0
+  },
+  "program_checked_examples": {
+    "repeated_midpoint": [
+      {
+        "vertices": 162,
+        "actual_darts": 960
+      },
+      {
+        "vertices": 42,
+        "actual_darts": 240
+      },
+      {
+        "vertices": 12,
+        "actual_darts": 60
+      }
+    ],
+    "native_controls": {
+      "saved_one_ear": {
+        "vertices": 43,
+        "darts": 246,
+        "core": 18,
+        "ears": [
+          42
+        ],
+        "child_vertices": 42,
+        "child_darts": 240,
+        "rim_degrees": [
+          6,
+          5,
+          5,
+          6,
+          6,
+          5,
+          5
+        ],
+        "coarse_vertices": 12,
+        "coarse_darts": 60,
+        "complete_readback": true
+      },
+      "shifted_one_ear": {
+        "vertices": 43,
+        "darts": 246,
+        "core": 18,
+        "ears": [
+          42
+        ],
+        "child_vertices": 42,
+        "child_darts": 240,
+        "rim_degrees": [
+          6,
+          6,
+          5,
+          6,
+          6,
+          5,
+          5
+        ],
+        "coarse_vertices": 12,
+        "coarse_darts": 60,
+        "complete_readback": true
+      },
+      "two_ears": {
+        "vertices": 44,
+        "darts": 252,
+        "core": 18,
+        "ears": [
+          42,
+          43
+        ],
+        "child_vertices": 42,
+        "child_darts": 240,
+        "rim_degrees": [
+          6,
+          5,
+          5,
+          5,
+          6,
+          5,
+          5,
+          5
+        ],
+        "coarse_vertices": 12,
+        "coarse_darts": 60,
+        "complete_readback": true
+      }
+    },
+    "original_terminal": {
+      "vertices": 32,
+      "induced_five_cycles": 12,
+      "no_all_six_star": true,
+      "no_matched_six_rim": true,
+      "hexagonal_fans": {
+        "selected_vertices": 6,
+        "selected_degrees": {
+          "6": 6
+        },
+        "output_vertices": 26,
+        "actual_darts_removed": 36,
+        "native_output_sphere": true,
+        "complete_colouring_reconstructed": true
+      }
+    },
+    "native_midpoint_obstruction": {
+      "vertices": 33,
+      "darts": 186,
+      "core": 0,
+      "ears": [
+        32
+      ],
+      "child_vertices": 32,
+      "child_darts": 180,
+      "rim_degrees": [
+        5,
+        6,
+        5,
+        5,
+        6,
+        5,
+        6
+      ],
+      "mixed_fans": {
+        "selected_vertices": 6,
+        "selected_degrees": {
+          "5": 3,
+          "6": 3
+        },
+        "output_vertices": 26,
+        "actual_darts_removed": 36,
+        "native_output_sphere": true,
+        "complete_colouring_reconstructed": true
+      },
+      "parent_complete_readback": true
+    }
+  },
+  "open_clauses": {
+    "native": "Saturated one-to-three-ear chordless mixed rims without a compatible midpoint restoration.",
+    "original": "Spheres of 15 to 72 vertices with filled induced five-cycles, no all-six or matched six-rim, and no midpoint subdivision.",
+    "further": "Geometric coverage for higher-degree original spheres."
+  }
+}

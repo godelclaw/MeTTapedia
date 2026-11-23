@@ -35,8 +35,8 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 
 local notation "c" => NativeTightEarBatch.marker R core F
 
-include geometry remote remaining odd smaller in
-theorem supplied : (rotationPrimalGraph R).Colorable 4 ∨
+/-- The numbered rim and the actual connector pairs after simultaneous ear deletion. -/
+def Ordered : Prop :=
     ∃ rotation : Data (rotationPrimalGraph F.map),
     ∃ d : (rotationPrimalGraph F.map).Dart,
       SphericalSixStarSupply.Sphere (rotationPrimalGraph F.map) rotation ∧
@@ -51,7 +51,10 @@ theorem supplied : (rotationPrimalGraph R).Colorable 4 ∨
             NativeJointEarSupply.target R (connector R e.val false) ∧
           F.vertexMap (WheelNeighborhood.neighbor rotation d j) =
             NativeJointEarSupply.target R (connector R e.val true) ∧
-          (j = i - 1 ∨ j = i + 1) := by
+          (j = i - 1 ∨ j = i + 1)
+
+include geometry remote remaining odd smaller in
+theorem supplied : (rotationPrimalGraph R).Colorable 4 ∨ Ordered R core F := by
   have cases := NativeFanSaturatedFrontier.remaining_cases R core geometry odd.le remaining
   let faithful := SourceJointEarAbsorption.simple R (threes R core) F remaining.simple
   let G := rotationPrimalGraph F.map

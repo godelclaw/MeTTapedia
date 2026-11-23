@@ -115,4 +115,47 @@ theorem residual_absorbs_pentagon (B : NativeSourceNormalization.Form R)
   · exact six
 
 end
+
+section Presentation
+
+noncomputable section
+attribute [-instance] GoertzelV24RetainedVertexRotationSplice.retainedVertexFintype
+set_option backward.isDefEq.respectTransparency false
+
+variable {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+  [DecidableRel G.Adj] [loc : G.LocallyFinite]
+  (rotation : Data G) (geometry : WheelGeometricDomain.Data rotation)
+  (d : G.Dart) (degree₀ : G.degree d.fst = 6)
+  (profile : ∀ i : EvenWheelBoundaryReading.Index 1,
+    G.degree (EvenWheelBoundaryReading.petal rotation d i) = 6)
+  (even : Even 6)
+  (F : CoreWheelNormalization.Form rotation geometry d degree₀ profile even)
+
+local instance : Finite F.Dart := F.finite
+local instance : Fintype F.Dart := Fintype.ofFinite _
+local instance : DecidableEq F.Dart := F.decEq
+
+variable (outer : F.Dart) (sphere : SphericalSixStarSupply.Sphere G rotation)
+
+local notation "R" => NativeTriangularRealization.rotation F outer
+local notation "q" =>
+  OriginalWheelSourceImage.quotient rotation geometry d degree₀ profile even F sphere
+local notation "c" =>
+  OriginalWheelConnectedFibres.coreVertex rotation geometry d degree₀ profile even F sphere
+
+/-- Transport the flat-boundary exclusion to the caller's finite neighbourhoods. -/
+theorem no_residual_for (B : NativeSourceNormalization.Form R) (marked : B.quotient c = B.core)
+    (degrees : ∀ v, G.degree v = 5 ∨ G.degree v = 6)
+    (flat : ∀ v, (B.quotient ∘ q) v = B.core → G.degree v = 6)
+    (odd : (NativeCoreParity.oddOutside B.map B.core).card ≤ 12)
+    (remaining : NativeSimpleSaturatedFrontier.Residual B.map B.core) : False := by
+  let canonical : G.LocallyFinite := fun v =>
+    GoertzelV24RetainedVertexRotationSplice.retainedVertexFintype (· ∈ G.neighborSet v)
+  have equal : loc = canonical := funext fun _ => Subsingleton.elim _ _
+  subst loc
+  exact no_residual rotation geometry d degree₀ profile even F outer sphere B marked
+    degrees flat odd remaining
+
+end
+end Presentation
 end FourColor.OriginalWheelFlatBoundary

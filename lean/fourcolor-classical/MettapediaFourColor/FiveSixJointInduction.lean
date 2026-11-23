@@ -1,0 +1,108 @@
+import MettapediaFourColor.NativeEarMidpointContinuation
+import MettapediaFourColor.MidpointRecognition
+import MettapediaFourColor.OriginalMatchedWheelColouring
+
+/-!
+# One actual dart induction for original sources and their native children
+
+Both strict smaller-map interfaces follow from the same well-founded
+induction. The remaining mathematical inputs are the mixed few-ear steps
+and the independent small original terminals. These contracts name the
+geometric domains left by the checked frontiers.
+-/
+namespace FourColor.FiveSixJointInduction
+
+open SimpleGraph Mettapedia.GraphTheory.FourColor SimpleGraphDartRotation
+open GoertzelV24FaceDualConnectedness EulerianSphere
+
+noncomputable section
+attribute [local instance] Classical.propDecidable
+attribute [-instance]
+  GoertzelV24RetainedVertexRotationSplice.retainedVertexFintype
+  GoertzelV24SeamFaceArcPartition.hitPointFintype
+
+/-- The remaining native branch may use strict smaller children of either kind. -/
+def CloseFewEars : Prop := ∀ {V E : Type} [Fintype V] [DecidableEq V]
+  [Fintype E] [DecidableEq E] (R : RotationSystem.{0, 0, 0} V E) (core : V),
+  Geometry R → (∀ v, v ≠ core → ¬ (rotationPrimalGraph R).Adj core v → 5 ≤ degree R v) →
+  NativeFewEarFrontier.Residual R core →
+  (∀ F : NativeEarBatch.Form R (NativeThreeFringeSupply.threes R core),
+    ¬ NativeEarMidpointContinuation.Restored R core F) →
+  NativeTwoSeamContinuation.Smaller R →
+  NativeSourceReturnFrontier.SourceSmaller R → (rotationPrimalGraph R).Colorable 4
+
+/-- The small originals require their own colouring argument. -/
+def CloseSmallSources : Prop := ∀ {V : Type} [Fintype V] [DecidableEq V]
+  (G : SimpleGraph V) [DecidableRel G.Adj] (rotation : Data G),
+  SphericalSixStarSupply.Sphere G rotation → (∀ v, G.degree v = 5 ∨ G.degree v = 6) →
+  OriginalMatchedWheelColouring.Residual rotation → 14 < Fintype.card V →
+  (∀ marks : V → Prop, ¬ MidpointSubdivision.Pattern rotation marks) → G.Colorable 4
+
+def NativeAt (n : ℕ) : Prop := ∀ {V E : Type} [Fintype V] [DecidableEq V]
+  [Fintype E] [DecidableEq E] (R : RotationSystem.{0, 0, 0} V E) (core : V),
+  Geometry R → (∀ v, 3 ≤ degree R v) → (∀ v, v ≠ core → degree R v ≤ 6) →
+  (∀ v, v ≠ core → ¬ (rotationPrimalGraph R).Adj core v → 5 ≤ degree R v) →
+  (NativeCoreParity.oddOutside R core).card ≤ 12 →
+  (∃ v, (rotationPrimalGraph R).Adj core v ∧ degree R v ≤ 4) →
+  Nat.card R.D = n → (rotationPrimalGraph R).Colorable 4
+
+def SourceAt (n : ℕ) : Prop := ∀ {V : Type} [Fintype V] [DecidableEq V]
+  (G : SimpleGraph V) [DecidableRel G.Adj] (rotation : Data G),
+  SphericalSixStarSupply.Sphere G rotation → (∀ v, G.degree v = 5 ∨ G.degree v = 6) →
+  Nat.card G.Dart = n → G.Colorable 4
+
+theorem jointly (fewEars : CloseFewEars) (smallSources : CloseSmallSources)
+    (n : ℕ) : NativeAt n ∧ SourceAt n := by
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    have native {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+        (R : RotationSystem.{0, 0, 0} V E) (size : Nat.card R.D = n) :
+        NativeTwoSeamContinuation.Smaller R := by
+      intro _ _ _ _ _ _ S core geom minimum upper remote odd low strict
+      exact (ih (Nat.card S.D) (by simpa only [size] using strict)).1
+        S core geom minimum upper remote odd low rfl
+    have sources {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+        (R : RotationSystem.{0, 0, 0} V E) (size : Nat.card R.D = n) :
+        NativeSourceReturnFrontier.SourceSmaller R := by
+      intro _ _ _ G _ rotation sphere degrees strict
+      exact (ih (Nat.card G.Dart) (by simpa only [size] using strict)).2
+        G rotation sphere (fun v => by
+          rcases degrees v with five | six
+          · exact Or.inl ((G.degree_instance_independent v _ _).trans five)
+          · exact Or.inr ((G.degree_instance_independent v _ _).trans six)) rfl
+    constructor
+    · intro V E _ _ _ _ R core geom minimum upper remote odd low size
+      rcases NativeFewEarFrontier.supplied R core geom minimum upper remote odd low
+        (native R size) (sources R size) with solved | terminal
+      · exact solved
+      · by_cases restored : ∃ F, NativeEarMidpointContinuation.Restored R core F
+        · obtain ⟨F,read⟩ := restored
+          exact NativeEarMidpointContinuation.colourable R core F read (sources R size)
+        · exact fewEars R core geom remote terminal
+            (fun F read => restored ⟨F,read⟩) (native R size) (sources R size)
+    · intro V _ _ G adjacent rotation sphere degrees size
+      rcases OriginalMatchedWheelColouring.supplied rotation sphere degrees
+        (native rotation.toRotationSystem size) (sources rotation.toRotationSystem size) with
+        solved | terminal
+      · exact solved
+      · have decision : adjacent = (fun _ _ => Classical.propDecidable _) := by
+          funext a b
+          exact Subsingleton.elim _ _
+        subst adjacent
+        by_cases base : Fintype.card V ≤ 14
+        · exact SmallFiveSixBase.colourable rotation sphere degrees base
+        by_cases pattern : ∃ marks : V → Prop, MidpointSubdivision.Pattern rotation marks
+        · obtain ⟨marks,chart⟩ := pattern
+          exact MidpointSubdivision.colourable_of_smaller rotation chart sphere G
+            (by intro _ _ edge; exact Or.inl edge) (sources rotation.toRotationSystem size)
+        exact smallSources G rotation sphere degrees terminal (by omega)
+          (fun marks chart => pattern ⟨marks,chart⟩)
+
+theorem colourable (fewEars : CloseFewEars) (smallSources : CloseSmallSources)
+    {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (rotation : Data G) (sphere : SphericalSixStarSupply.Sphere G rotation)
+    (degrees : ∀ v, G.degree v = 5 ∨ G.degree v = 6) : G.Colorable 4 :=
+  (jointly fewEars smallSources (Nat.card G.Dart)).2 G rotation sphere degrees rfl
+
+end
+end FourColor.FiveSixJointInduction

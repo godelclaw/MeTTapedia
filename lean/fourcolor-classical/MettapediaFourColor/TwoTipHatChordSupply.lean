@@ -154,14 +154,14 @@ theorem supplied (noFour : NoFour N) (i j : Fin 10)
 def Rigid (k : ℕ) (i : Fin 10) : Prop :=
   (i.val ≤ 2*k ∧ i.val % 2 = 0) ∨ (2*k+1 ≤ i.val ∧ i.val % 2 = 1)
 
-private theorem shared_contact : ∀ k : Fin 3, ∀ i j t : Fin 10,
-    Rigid (k.val+1) i → Rigid (k.val+1) j → i ≠ j →
+private theorem shared_contact : ∀ k : Fin 5, ∀ i j t : Fin 10,
+    Rigid k.val i → Rigid k.val j → i ≠ j →
     (t = i ∨ t = i+1) → (t = j ∨ t = j+1) →
-    t = 0 ∨ t.val = 2*(k.val+1)+1 := by
+    t = 0 ∨ t.val = 2*k.val+1 := by
   unfold Rigid
   decide +kernel
 
-theorem unfilled (noFour : NoFour N) (positive : 1 ≤ N.k) (proper : N.k ≤ 3)
+theorem unfilled_of_rigid (noFour : NoFour N)
     (i j : Fin 10) (rigidI : Rigid N.k i) (rigidJ : Rigid N.k j) (different : i ≠ j)
     (C : cycleGraph 5 ↪g G) (atHub : C 0 = N.d.fst)
     (atFirst : C 2 = boundary N i) (atSecond : C 3 = boundary N j) :
@@ -174,10 +174,8 @@ theorem unfilled (noFour : NoFour N) (positive : 1 ≤ N.k) (proper : N.k ≤ 3)
     (by rw [rimEq,← atFirst]; exact (all 2).symm)
   have tj : t = j ∨ t = j+1 := exact_contacts N noFour j t
     (by rw [rimEq,← atSecond]; exact (all 3).symm)
-  let k : Fin 3 := ⟨N.k-1,by omega⟩
-  have kValue : k.val+1 = N.k := by dsimp [k]; omega
-  have contact := shared_contact k i j t (kValue.symm ▸ rigidI) (kValue.symm ▸ rigidJ)
-    different ti tj
+  let k : Fin 5 := ⟨N.k,by have := N.bound; omega⟩
+  have contact := shared_contact k i j t rigidI rigidJ different ti tj
   have degreeFive : G.degree (rim N t) = 5 := by rw [rimEq]; exact five
   rcases contact with first | second
   · rw [first] at degreeFive
@@ -185,11 +183,18 @@ theorem unfilled (noFour : NoFour N) (positive : 1 ≤ N.k) (proper : N.k ≤ 3)
     change G.degree (rim N 0) = 6 at degreeSix
     omega
   · have atTip : t = TwoTipFourIndices.tip N.k N.bound :=
-      Fin.ext (by simpa only [kValue,TwoTipFourIndices.tip] using second)
+      Fin.ext (by simpa only [k,TwoTipFourIndices.tip] using second)
     rw [atTip] at degreeFive
     have degreeSix := N.second_six
     change G.degree (rim N (TwoTipFourIndices.tip N.k N.bound)) = 6 at degreeSix
     omega
+
+theorem unfilled (noFour : NoFour N) (_positive : 1 ≤ N.k) (_proper : N.k ≤ 3)
+    (i j : Fin 10) (rigidI : Rigid N.k i) (rigidJ : Rigid N.k j) (different : i ≠ j)
+    (C : cycleGraph 5 ↪g G) (atHub : C 0 = N.d.fst)
+    (atFirst : C 2 = boundary N i) (atSecond : C 3 = boundary N j) :
+    ¬ ∃ v : V, G.degree v = 5 ∧ ∀ a, G.Adj v (C a) :=
+  unfilled_of_rigid N noFour i j rigidI rigidJ different C atHub atFirst atSecond
 
 theorem alternative (i j : Fin 10)
     (closing : G.Adj (boundary N i) (boundary N j)) :

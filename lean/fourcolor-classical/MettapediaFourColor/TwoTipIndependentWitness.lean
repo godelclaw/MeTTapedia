@@ -4,11 +4,11 @@ import MettapediaFourColor.TwoTipOuterChord
 /-!
 # Complete witness reconstruction after identifying the two-tip cluster
 
-Restore the two tips in the exterior with a shared colour avoiding the
-core and both actual extras. The original tip stars supply all edges
-incident to those tips. Every other exterior edge is checked in the
-quotient or by independence of rigid hats. One existing Kempe exchange
-then prepares the complete paired fan reconstruction.
+Restore the two tips in the exterior with distinct colours, each avoiding
+the core and its own extra. The first choice leaves a fourth-colour
+option for the second. The actual tip stars account for every incident
+edge, including a shared edge when the tips are adjacent. The two fans
+reconstruct against this one complete exterior colouring.
 -/
 namespace FourColor.TwoTipIndependentWitness
 
@@ -79,35 +79,44 @@ private theorem cluster_hat (v : Ext) (inside : v.val ∈ U) (ordinary : ¬ IsTi
   · obtain ⟨i,atI,rigid⟩ := TwoTipIndependentCluster.slot_rigid N a odd
     exact ⟨i,rigid,atI.symm.trans atA⟩
 
-private theorem around_tip : ∀ k : Fin 5, 1 ≤ k.val → k.val ≤ 3 → ∀ b : Bool,
+private theorem around_tip : ∀ k : Fin 5, ∀ b : Bool,
     let j : Fin 10 := ⟨2 * k.val + 1,by have := k.isLt; omega⟩
     let i := if b then j else 0
-    i + 1 ≠ 0 ∧ i + 1 ≠ j ∧ i - 1 ≠ 0 ∧ i - 1 ≠ j ∧
-      Rigid k.val i ∧ Rigid k.val (i - 1) := by
+    Rigid k.val i ∧ Rigid k.val (i - 1) := by
   unfold Rigid
   decide +kernel
 
-private theorem tip_neighbours (positive : 1 ≤ N.k) (proper : N.k ≤ 3) (b : Bool)
+private theorem tip_neighbours (b : Bool)
     (v : Ext) (edge : G.Adj (A (if b then t else 0)) v.val) :
-    (∃ i, Rigid N.k i ∧ B i = v.val) ∨ v.val = extraAt N (if b then t else 0) := by
+    (∃ i, Rigid N.k i ∧ B i = v.val) ∨ v.val = extraAt N (if b then t else 0) ∨
+      v.val = A (if b then 0 else t) := by
   let i := if b then t else 0
-  obtain ⟨first,last,previous,previousLast,rightRigid,leftRigid⟩ :=
-    around_tip (kIndex N) positive proper b
-  have active (j : Fin 10) (first : j ≠ 0) (last : j ≠ t) (same : v.val = A j) : False := by
+  obtain ⟨rightRigid,leftRigid⟩ := around_tip (kIndex N) b
+  have other (j : Fin 10) (same : v.val = A j) : v.val = A (if b then 0 else t) := by
+    by_cases first : j = 0
+    · subst j
+      cases b
+      · exact (edge.ne same.symm).elim
+      · exact same
+    by_cases last : j = t
+    · subst j
+      cases b
+      · exact same
+      · exact (edge.ne same.symm).elim
     obtain ⟨p,read⟩ := TwoTipFourIndices.slot_covers N.k N.bound j first last
-    exact v.property.2 p (same.trans (congrArg A read.symm))
+    exact (v.property.2 p (same.trans (congrArg A read.symm))).elim
   rcases MixedRimStars.six_neighbours R N.d N.sphere.cyclic N.arity tri i (tip_six N b)
       v.val edge with next | hub | back | left | middle | right
-  · exact (active _ first last next).elim
+  · exact Or.inr (Or.inr (other _ next))
   · exact (v.property.1 hub).elim
-  · exact (active _ previous previousLast back).elim
+  · exact Or.inr (Or.inr (other _ back))
   · exact Or.inl ⟨i - 1,leftRigid,left.symm⟩
-  · exact Or.inr middle
+  · exact Or.inr (Or.inl middle)
   · exact Or.inl ⟨i,rightRigid,right.symm⟩
 
 private theorem spare : ∀ a b c : Color, ∃ d, d ≠ a ∧ d ≠ b ∧ d ≠ c := by decide +kernel
 
-theorem reconstruct (positive : 1 ≤ N.k) (proper : N.k ≤ 3) (independent : Independent N)
+theorem reconstruct_of_independent (independent : Independent N)
     (field : (TwoTipIndependentNormalForm.graph N).Coloring Color) : G.Colorable 4 := by
   let first := TwoTipFourPorts.first R N.d N.k N.bound N.sphere.cyclic N.arity
   let second := TwoTipFourPorts.second R N.d N.k N.bound N.sphere.cyclic N.arity
@@ -115,31 +124,48 @@ theorem reconstruct (positive : 1 ≤ N.k) (proper : N.k ≤ 3) (independent : I
   let hatsB := TwoTipFourPorts.hatB R N.d N.k N.bound N.sphere.cyclic N.arity tri lower N.chordless
   let freeA := TwoTipFourPorts.freeA R N.d N.k N.bound N.sphere.cyclic N.arity tri lower N.chordless
   let freeB := TwoTipFourPorts.freeB R N.d N.k N.bound N.sphere.cyclic N.arity tri lower N.chordless
-  let extra := TwoTipFourPreparation.extra R N.d N.k N.bound N.sphere.cyclic N.arity
-    tri N.chordless N.second_six
-  obtain ⟨c,notCore,notFirst,notSecond⟩ := spare (field none) (field (Q (extraAt N 0)))
-    (field (Q (extraAt N t)))
-  let read (v : Ext) : Color := if IsTip N v.val then c else field (Q v.val)
+  obtain ⟨firstColour,firstCore,firstExtra,_⟩ :=
+    spare (field none) (field (Q (extraAt N 0))) (field none)
+  obtain ⟨secondColour,secondCore,secondExtra,different⟩ :=
+    spare (field none) (field (Q (extraAt N t))) firstColour
+  let read (v : Ext) : Color := if v.val = A 0 then firstColour
+    else if v.val = A t then secondColour else field (Q v.val)
+  have separation : A t ≠ A 0 := fun same =>
+    TwoTipOuterIncidence.tip_nonzero N (TwoTipHatChordSupply.rim_injective N same)
+  have readFirst (v : Ext) (same : v.val = A 0) : read v = firstColour := by
+    simp [read,same]
+  have readSecond (v : Ext) (same : v.val = A t) : read v = secondColour := by
+    simp [read,same,separation]
+  have readOff (v : Ext) (off : ¬ IsTip N v.val) : read v = field (Q v.val) := by
+    simp only [read,ite_eq_right (fun eq => off (Or.inl eq)),
+      ite_eq_right (fun eq => off (Or.inr eq))]
   have atHat (i : Fin 10) (rigid : Rigid N.k i) (v : Ext) (same : B i = v.val) :
       read v = field none := by
-    simp only [read,← same,ite_eq_right (hat_not_tip N i),
+    rw [readOff v (same ▸ hat_not_tip N i),← same,
       SingleClusterQuotient.quotient_inside U (hat_inside N i rigid)]
   have tipEdge (b : Bool) (v : Ext) (edge : G.Adj (A (if b then t else 0)) v.val) :
-      read v ≠ c := by
-    rcases tip_neighbours N positive proper b v edge with ⟨i,rigid,atI⟩ | atExtra
+      read v ≠ (if b then secondColour else firstColour) := by
+    rcases tip_neighbours N b v edge with ⟨i,rigid,atI⟩ | atExtra | atOther
     · rw [atHat i rigid v atI]
-      exact notCore.symm
-    · simp only [read,atExtra,ite_eq_right (extra_not_tip N b)]
       cases b
-      · exact notFirst.symm
-      · exact notSecond.symm
+      · exact firstCore.symm
+      · exact secondCore.symm
+    · rw [readOff v (atExtra.symm ▸ extra_not_tip N b),atExtra]
+      cases b
+      · exact firstExtra.symm
+      · exact secondExtra.symm
+    · cases b
+      · rw [readSecond v atOther]
+        exact different
+      · rw [readFirst v atOther]
+        exact different.symm
   have tipProper (v w : Ext) (edge : (H).Adj v w) (atV : IsTip N v.val) :
       read w ≠ read v := by
-    have cValue : read v = c := by simp only [read,atV,ite_true]
-    rw [cValue]
     rcases atV with first | second
-    · exact tipEdge false w (first ▸ edge)
-    · exact tipEdge true w (second ▸ edge)
+    · rw [readFirst v first]
+      exact tipEdge false w (first ▸ edge)
+    · rw [readSecond v second]
+      exact tipEdge true w (second ▸ edge)
   let exterior : (H).Coloring Color := .mk read (by
     intro v w edge
     by_cases vTip : IsTip N v.val
@@ -156,34 +182,47 @@ theorem reconstruct (positive : 1 ≤ N.k) (proper : N.k ≤ 3) (independent : I
           (atI ▸ atJ ▸ (show G.Adj v.val w.val from edge))
     have mapped := SimpleGraph.map_adj_apply' (f := Q)
       (show G.Adj v.val w.val from edge) different
-    simpa only [read,vTip,wTip,ite_false] using field.valid mapped)
+    rw [readOff v vTip,readOff w wTip]
+    exact field.valid mapped)
   have firstValue : exterior first ≠ field none := by
     change read first ≠ field none
-    simp only [read,ite_eq_left (show IsTip N first.val from Or.inl rfl)]
-    exact notCore
+    rw [readFirst first rfl]
+    exact firstCore
   have secondValue : exterior second ≠ field none := by
     change read second ≠ field none
-    simp only [read,ite_eq_left (show IsTip N second.val from Or.inr rfl)]
-    exact notCore
+    rw [readSecond second rfl]
+    exact secondCore
   have colourA (i : Fin (N.k + 1)) : exterior (hatsA i) = field none := by
+    by_cases zero : N.k = 0
+    · have rigid : Rigid N.k 1 := by rw [zero]; exact Or.inr ⟨by decide,by decide⟩
+      exact atHat 1 rigid _ (by simp [hatsA,TwoTipFourPorts.hatA,zero,TwoTipFourPorts.outer])
     let j : Fin 10 := ⟨2 * i.val,by have := i.isLt; have := N.bound; omega⟩
     have rigid : Rigid N.k j := Or.inl ⟨by have := i.isLt; change 2 * i.val ≤ _; omega,
       by simp [j]⟩
     exact atHat j rigid _ (TwoTipFourPorts.hatA_value R N.d N.k N.bound N.sphere.cyclic
       N.arity tri lower N.chordless (by omega) i).symm
   have colourB (i : Fin (4 - N.k + 1)) : exterior (hatsB i) = field none := by
+    by_cases last : N.k = 4
+    · have rigid : Rigid N.k 0 := by rw [last]; exact Or.inl ⟨by decide,by decide⟩
+      exact atHat 0 rigid _ (by simp [hatsB,TwoTipFourPorts.hatB,last,TwoTipFourPorts.outer])
     let j : Fin 10 := ⟨2 * N.k + 1 + 2 * i.val,by have := i.isLt; have := N.bound; omega⟩
     have rigid : Rigid N.k j := Or.inr ⟨by dsimp [j]; omega,by dsimp [j]; omega⟩
     exact atHat j rigid _ (TwoTipFourPorts.hatB_value R N.d N.k N.bound N.sphere.cyclic
-      N.arity tri lower N.chordless (by omega) i).symm
-  obtain ⟨_,_,_,whole,_⟩ := TwoTipPairedFanRepair.repair second first extra hatsA freeA hatsB freeB
-    (TwoTipFourPreparation.tips_distinct R N.d N.k N.bound N.sphere.cyclic N.arity)
-    (TwoTipFourPreparation.geometry R N.d N.k N.bound N.sphere.cyclic N.arity tri lower
-      N.chordless N.second_six) exterior (field none) secondValue firstValue colourA colourB
+      N.arity tri lower N.chordless (by have := N.bound; omega) i).symm
+  have distinctTips : exterior second ≠ exterior first := by
+    change read second ≠ read first
+    rw [readSecond second rfl,readFirst first rfl]
+    exact different
+  obtain ⟨whole,_,_⟩ := TwoTipPairedFan.reconstruct H second first hatsA freeA hatsB freeB
+    exterior (field none) secondValue firstValue colourA colourB distinctTips
   let palette : Color ≃ Fin 4 := Fintype.equivFinOfCardEq (by decide)
   let colour : G.Coloring Color := .mk (fun v => whole ((TwoTipFourRecognition.iso N).symm v))
     (fun edge => whole.valid ((TwoTipFourRecognition.iso N).symm.map_rel_iff.mpr edge))
   exact ⟨G.recolorOfEmbedding palette.toEmbedding colour⟩
+
+theorem reconstruct (_positive : 1 ≤ N.k) (_proper : N.k ≤ 3) (independent : Independent N)
+    (field : (TwoTipIndependentNormalForm.graph N).Coloring Color) : G.Colorable 4 :=
+  reconstruct_of_independent N independent field
 
 end
 end FourColor.TwoTipIndependentWitness

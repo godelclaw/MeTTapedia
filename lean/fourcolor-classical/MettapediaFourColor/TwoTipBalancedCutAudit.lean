@@ -44,6 +44,7 @@ run_cmd do
     ``FourColor.PentagonalSourceCapReconstruction.colourable,
     ``FourColor.TwoTipPentagonalContinuation.colourable,
     ``FourColor.TwoTipSeparatedContinuation.colourable,
+    ``FourColor.TwoTipSeparatedContinuation.colourable_all,
     ``FourColor.OriginalTwoTipPentagonalFrontier.supplied]
   let roots := geometry ++ colourings
   let native := ``FourColor.NativeTwoSeamContinuation.Smaller
@@ -62,7 +63,8 @@ run_cmd do
   let mustUse := [(``FourColor.TwoTipOuterSeparation.no_four,
       [``FourColor.TwoTipOuterRuns.closing_corner,
         ``FourColor.TwoTipRimContactSeparation.induced_four_collision,
-        ``FourColor.ShortOuterLobe.triangle, ``FourColor.ShortOuterLobe.quadrilateral,
+        ``FourColor.ShortOuterLobe.triangle, ``FourColor.ShortOuterLobe.triangle_of_last,
+        ``FourColor.ShortOuterLobe.quadrilateral_of_middle,
         ``FourColor.ShortOuterLobe.pentagon]),
     (``FourColor.TwoTipBalancedCut.supplied,
       [``FourColor.TwoTipOuterChord.antipodal, ``FourColor.BalancedFiveCycleSupply.profiles,
@@ -74,15 +76,22 @@ run_cmd do
     (``FourColor.TwoTipSeparatedContinuation.colourable,
       [``FourColor.TwoTipIndependentNormalForm.odd_budget,
         ``FourColor.TwoTipIndependentNormalForm.strict,
-        ``FourColor.TwoTipIndependentWitness.reconstruct,
-        ``FourColor.TwoTipOuterSeparation.no_four,
+        ``FourColor.TwoTipIndependentWitness.reconstruct_of_independent,
+        ``FourColor.TwoTipOuterSeparation.no_four_of_distinct,
         ``FourColor.NativeSimpleNormalization.normalize,
-        ``FourColor.TwoTipBalancedCut.supplied]),
+        ``FourColor.TwoTipBalancedCut.supplied_of_rigid]),
+    (``FourColor.TwoTipSeparatedContinuation.colourable_all,
+      [``FourColor.TwoTipOuterSeparation.distinct_of_adjacent,
+        ``FourColor.TwoTipIndependentWitness.reconstruct_of_independent,
+        ``FourColor.TwoTipPairedFan.reconstruct,
+        ``FourColor.TwoTipBalancedCut.supplied_of_rigid,
+        ``FourColor.TwoTipRepeatedExtraContinuation.colourable]),
     (``FourColor.OriginalTwoTipPentagonalFrontier.supplied,
       [source, ``FourColor.OriginalTwoTipRepeatedExtraFrontier.supplied,
         ``FourColor.TwoTipSeparatedContinuation.colourable,
         ``FourColor.TwoTipPentagonalContinuation.colourable,
-        ``FourColor.TwoTipBalancedCut.supplied, ``FourColor.FiveCycleNativeCone.strict_darts])]
+        ``FourColor.TwoTipBalancedCut.supplied_of_rigid,
+        ``FourColor.FiveCycleNativeCone.strict_darts])]
   let mut all : NameSet := {}
   for root in roots do
     let mut todo := [root]
@@ -103,7 +112,8 @@ run_cmd do
     else
       unless seen.contains native do
         throwError m!"Expected explicit native induction in {root}"
-      let consumesSource := root == ``FourColor.OriginalTwoTipPentagonalFrontier.supplied
+      let consumesSource := root == ``FourColor.OriginalTwoTipPentagonalFrontier.supplied ||
+        root == ``FourColor.TwoTipSeparatedContinuation.colourable_all
       if seen.contains source != consumesSource then
         throwError m!"Unexpected source induction scope in {root}"
     for (consumer,dependencies) in mustUse do

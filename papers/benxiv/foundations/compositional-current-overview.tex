@@ -46,15 +46,14 @@ The separate complete classical endpoint remains
 It reuses Robertson--Sanders--Seymour--Thomas through Gonthier--Werner and
 Chris Emery. It is not a premise of the intrinsic theorem.
 
-The current native continuation no longer requires a chart at every
-remaining obstruction. Original geometry supplies a smaller marked sphere;
-actual short cuts, low-degree stars and matched wheels provide several
-continuation operations. All separated two-tip cases now have complete
-source reconstruction. A shared outer neighbour supplies a quadrilateral
-cut. With distinct neighbours, the actual outer boundary is simple and
-supplies either a pentagonal cut with admissible caps or a connected-region
-quotient. The remaining four-ear case has adjacent tips. Both strict
-induction hypotheses remain explicit.
+Original geometry supplies a smaller marked sphere. Actual short cuts,
+low-degree stars and matched wheels supply continuation operations.
+The four-ear continuation handles both separated and adjacent tips. A
+shared outer neighbour supplies a quadrilateral cut. Distinct neighbours
+give a simple outer boundary and either admissible pentagonal caps or a
+connected-region quotient. A single well-founded induction on actual
+darts supplies both strict smaller-map interfaces from the two residual
+theorems stated below.
 
 The earlier cap, corridor and palette constructions remain available on
 their stated domains. A minimum connected defect region has an exceptional
@@ -262,13 +261,10 @@ where $m$ is the number of ears. The full residual predicate retains its
 other geometric conditions; these numerical identities alone do not
 characterize all admitted maps or colour them.
 
-The actual source consumer \path{OriginalSourceReturnFrontier.supplied}
-now proves the following conditional alternative. An original five/six
-sphere has at most 72 vertices, is coloured, or supplies a strictly smaller
-native map in that saturated frontier with full reconstruction. Both
-strict induction hypotheses remain inputs. Closing the saturated cases,
-assembling the recursive invariants, and independently colouring the
-required small sources are still necessary for a complete five/six theorem.
+The source consumer \path{OriginalSourceReturnFrontier.supplied} gives an
+earlier conditional alternative, with a native map in the saturated
+frontier above the small-source bound. The joint induction below combines
+this geometry with the later exact entry and native reductions.
 
 \subsection{Complete reconstruction on the repeated-neighbour two-tip branch}
 
@@ -576,18 +572,95 @@ as one connected region with connected complement. The strict spherical
 quotient has core degree at most eighteen and six low neighbours. Euler's
 identity bounds its odd noncore count by twelve. Native normalization
 and strict induction supply a whole quotient colouring. Restoring the
-tips in a shared colour and applying the existing paired-fan Kempe
-exchange reconstructs the complete source colouring.
+tips and filling both fans reconstructs the complete source colouring.
 
-\path{TwoTipSeparatedContinuation.colourable} proves both alternatives.
-\path{OriginalTwoTipPentagonalFrontier.supplied} consumes them in the
-original-source argument, where the shared-extra case is already handled.
-The surviving continuation cases have up to three ears, or four ears
-with adjacent tips. The two strict induction interfaces, independent
-colourings of the at-most-72-vertex original sources, and higher-degree
-coverage remain open. The
-\href{../../tools/fourcolor/classical/balanced-two-tip-cut-measurements.json}{two-tip continuation receipt}
-records the fresh checks and dependency audit.
+\path{TwoTipSeparatedContinuation.colourable_all} covers adjacent tips as
+well. Their actual extras are distinct. On the quotient branch each tip
+forbids the core colour and its own exterior colour, leaving at least
+two choices for each. Choose different colours jointly and apply the
+paired-fan reconstruction. On the chord branch the same pentagonal cap
+geometry applies. \path{NativeFourEarContinuation.colourable} reconstructs
+the parent after joint ear deletion under strict native and source
+descent. The \href{../../tools/fourcolor/classical/balanced-two-tip-cut-measurements.json}{earlier two-tip receipt}
+records the separated branch.
+
+\subsection{One dart induction and two geometric terminals}
+
+An all-six star in an original five/six sphere supplies the marked
+initial quotient. Saturation at twelve odd vertices accounts for all
+twelve original pentagons outside the absorbed region. That region is
+flat, so its perimeter forces core degree at least eighteen, while the
+surviving simple native frontier gives at most sixteen.
+\path{OriginalSixStarColouring.colourable_of_star} consumes this argument
+at every size under strict smaller-map descent. A matched six-rim extends
+source entry to wheels with paired pentagons. The native domain itself
+also excludes parallel edges away from its marker. The two actual caps
+would require a total of at least $7+6$ seam incidences, while two
+off-core vertices supply at most twelve.
+
+\[
+\begin{array}{c}
+\text{original five/six sphere}\quad\longleftrightarrow\quad
+  \text{admitted native map}\\[2pt]
+\text{each recursive call strictly decreases actual darts}\\[2pt]
+\Downarrow\\
+\text{independent bases or recognized reconstruction}\\[2pt]
+\text{two residual supply clauses}
+\end{array}
+\]
+\path{FiveSixJointInduction.jointly} proves the common induction. The
+original terminal has 15--72 vertices, every induced five-cycle filled,
+no all-six or matched six-rim, and no recognized midpoint subdivision.
+The native terminal has one to three isolated ears, twelve odd noncore
+vertices, and core degree $2m+6$. Deleting the $m$ ears exposes a
+chordless rim of length $m+6$ with paired pentagons and at least two
+six-valent neighbours. The native terminal excludes the midpoint
+restorations handled below. A proof of the two explicit residual clauses
+would finish the theorem \path{FiveSixJointInduction.colourable}.
+
+The small independent base uses exactly twelve pentagons. An untouched
+five-valent hub has two actual rings of five. At most fourteen total
+vertices leave at most three beyond those rings and the hub. Two or
+three would need eight or nine links to the outer ring, respectively,
+where only six or seven are available. One opposite pole gives the
+icosahedron. Otherwise the two hexagons cover disjoint sets of six
+pentagons, and a hexagonal hub with all-five rim gives the fourteen-vertex
+capped antiprism. The same uniform antiprism law colours both.
+This proves \path{SmallFiveSixBase.colourable}.
+
+The second operation recognizes a midpoint subdivision. A corner is a
+marked vertex, and an unmarked vertex has degree six with exactly
+two opposite corners in its rotation. Corners are independent and
+include all degree-five vertices. Starting at any degree-five vertex,
+crossing those opposite spokes determines the entire marking. The
+coarse dart goes from one corner to the other through its midpoint.
+Its face permutation is read by the actual middle triangles. Lean
+proves spherical geometry, simplicity, and the exact counts
+\[
+  |V_{\mathrm{fine}}|+6=4|V_{\mathrm{coarse}}|,
+  \qquad |D_{\mathrm{fine}}|=4|D_{\mathrm{coarse}}|.
+\]
+In the four-element additive palette, a coarse field gives vertex
+colour zero to the corners and the sum of the two endpoint colours to
+each midpoint. A triangle of the coarse field makes its three midpoint
+colours distinct. Thus every coarse colouring handles simultaneous new
+corner--midpoint edges on the same carrier. A restored midpoint sphere
+can serve as a native joint ear child, after which the actual ear
+operation reconstructs the parent.
+
+The solver-free replay descends through $960$, $240$ and $60$ darts
+in a twice-subdivided sphere, with complete readback. The saved
+one-ear parent and a two-ear parent descend from $246$ and $252$ darts
+to the same $60$-dart coarse sphere. A separate 33-vertex native example
+has a 32-vertex ear child. The count $32+6=38$ rules out every
+same-carrier midpoint restoration for that child. Six jointly filled
+pentagonal and hexagonal fans give a smaller even sphere and complete
+parent colouring in the replay. The same example generator gives an
+original 32-vertex source satisfying the original terminal conditions,
+coloured by six hexagonal fans. General supply of such fillings is the
+remaining geometric question. The
+\href{../../tools/fourcolor/classical/five-six-joint-measurements.json}{joint-induction receipt}
+records the formal scope and the physical replays.
 
 \section{An actual annular chart supplies strict original-map shortening}
 \label{sec:native-band-current}
@@ -1246,22 +1319,16 @@ new upstream theory import is required for the audited results.
 \section{The remaining universal gap}
 
 The programme has complete geometry-to-colouring chains on the intrinsic
-and supplied families described above. It also has a source-supplied native
-entry and a progressively smaller continuation frontier. The remaining
-five/six proof has three load-bearing obligations:
+and supplied families described above. The original-source and native
+branches now share actual dart induction. Two geometric obligations
+remain for five/six closure:
 \begin{enumerate}
-\item Supply an operation on each remaining saturated native case, or
-prove a stronger independently meaningful invariant that excludes cases
-which original sources cannot reach. A stalled auxiliary map alone does
-not establish such reachability or refute the source theorem.
-\item Assemble well-founded continuation with the actual geometric
-invariants on every child. The explicit \texttt{Smaller} and
-\texttt{SourceSmaller} hypotheses are interfaces for this missing proof,
-not completed induction theorems. In particular, off-core simplicity
-cannot be assumed after arbitrary identifications.
-\item Prove the source terminals independently. The at-most-72-vertex
-residual is a bound, not a base colouring proof; no enumeration is used to
-close it here.
+\item On every remaining one-to-three-ear native case, prove an
+applicable reduction or prove a source-inherited invariant that excludes
+the case and is preserved by every recursive call.
+\item Colour the original 15--72-vertex cases left by the short-cut,
+wheel and midpoint operations. The independent small base starts the
+induction at twelve and fourteen vertices.
 \end{enumerate}
 
 The chart-growth approach remains another possible supplier. Its cone,
@@ -1274,11 +1341,12 @@ the whole graph merely restates the colouring problem. The native cut
 operations supply useful alternatives at specified collisions, not an
 exhaustive classification of chart failures.
 
-A preserved 43-vertex native state and its 42-vertex child defeat particular
-low-fringe continuation claims. Their reachability from the original source
-entry is unproved. The new source-return and saturated-frontier results
-neither discard those maps nor promote them to counterexamples to the
-whole programme. No impossibility of a compositional proof is established.
+The preserved 42-vertex child now has two independent Lean colourings.
+One comes from eleven jointly filled fans, and the other from restoring
+the midpoint sphere and using the small coarse base. The literal native
+examples test availability of the operations on the stated auxiliary
+geometry. Whether those examples are reached by the original wheel
+entry remains open.
 
 Even a complete five/six theorem would leave higher-degree geometric
 coverage before the general planar endpoint. Any extension must preserve
@@ -1337,8 +1405,10 @@ Four-ear degree-eight continuation & Local cut/filling geometry, joint wheel and
 Spare-slot ear deletion and marker change & Actual additional native branches closed under strict induction \\
 Parallel-edge two-cap reduction & Exact face-side geometry, seam bounds and joint reconstruction proved \\
 Single-ear core-six/seven return & Actual smaller simple source or native cap continuation supplied \\
-Saturated frontier & $1\leq m\leq6$, odd count 12, core degree $2m+6$; induction inputs explicit \\
-Original sources of at most 72 vertices & Not independently closed by the current source argument \\
+Saturated frontier & $1\leq m\leq3$, odd count 12, core degree $2m+6$; chordless mixed rim after ear deletion \\
+Independent original base & At most 14 vertices, by actual capped antiprism recognition \\
+Midpoint coarsening & Fourfold actual dart decrease and complete shared lift \\
+Original terminal & 15--72 vertices after short cuts, the wheel alternatives and midpoint recognition \\
 Whole recursive five/six theorem & Open \\
 Whole-proof speedup or algorithmic runtime & Not established \\
 \bottomrule

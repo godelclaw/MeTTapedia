@@ -32,7 +32,8 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
   (different : R.edgeOf a ≠ R.edgeOf b)
 
 include source target geometry separates different in
-theorem seam_sum (degrees : ∀ v, degree R v = 5 ∨ degree R v = 6) :
+theorem seam_sum_of_interior (degrees : ∀ v ∈ NativeFaceShores.left R (boundary R a) side,
+    v ∉ boundary R a → degree R v = 5 ∨ degree R v = 6) :
     7 ≤ (triangles R side (R.vertOf a)).card +
       (triangles R side (R.vertOf (R.alpha a))).card := by
   obtain ⟨F⟩ := NativeParallelCapGeometry.form R a b source target geometry side separates different
@@ -58,7 +59,8 @@ theorem seam_sum (degrees : ∀ v, degree R v = 5 ∨ degree R v = 6) :
           (same.trans (label_tip R a b geometry side separates F).symm))
     rw [NativeParallelCapFrame.unchanged R a b source target geometry side separates
       different F point v away]
-    exact degrees (L v)
+    exact degrees (L v) (NativeFaceSideShore.member R (boundary R a) side
+      (rawLabels R a b geometry side separates F v)) away
   have bound := NativeFiveSixSeamSupply.degree_sum S
     (NativeTriangularRealization.geometry F.toForm point) c h profile
     (NativeParallelCapFrame.seam_edge R a b source target geometry side separates F point)
@@ -66,6 +68,13 @@ theorem seam_sum (degrees : ∀ v, degree R v = 5 ∨ degree R v = 6) :
     degree_count R a b geometry side separates different F point h,
     label_core,label_tip] at bound
   exact bound
+
+include source target geometry separates different in
+theorem seam_sum (degrees : ∀ v, degree R v = 5 ∨ degree R v = 6) :
+    7 ≤ (triangles R side (R.vertOf a)).card +
+      (triangles R side (R.vertOf (R.alpha a))).card :=
+  seam_sum_of_interior R a b source target geometry side separates different
+    (fun v _ _ => degrees v)
 
 omit a b source target side separates different in
 include geometry in

@@ -83,7 +83,7 @@ private def ChordTurns (a b : Fin 12) (d : G.Dart) (after : Bool) : Prop :=
 include noFour in
 private theorem with_contacts (a b : Fin 12) (i j : Fin 10) (atA : slot (kIndex N) a = .inl i)
     (atB : slot (kIndex N) b = .inl j) (opposite : j = i + 5)
-    (positive : 1 ≤ N.k) (proper : N.k ≤ 3) (rigidI : Rigid N.k i) (rigidJ : Rigid N.k j)
+    (rigidI : Rigid N.k i) (rigidJ : Rigid N.k j)
     (link : G.Adj (P a) (P b)) (sixA : G.degree (P a) = 6) (sixB : G.degree (P b) = 6)
     (after : Bool) (turns : ChordTurns N a b ⟨(P a, P b), link⟩ after) :
     TwoTipPentagonalContinuation.HasCut N := by
@@ -101,7 +101,7 @@ private theorem with_contacts (a b : Fin 12) (i j : Fin 10) (atA : slot (kIndex 
     pi qj pj pjNext qi qiNext pq qPrev qNext
   have aCut : C 2 = P a := c2.trans aHat.symm
   have bCut : C 3 = P b := c3.trans bHat.symm
-  have noFill := TwoTipHatChordSupply.unfilled N noFour positive proper i j rigidI rigidJ
+  have noFill := TwoTipHatChordSupply.unfilled_of_rigid N noFour i j rigidI rigidJ
     (fun eq => closing.ne (congrArg B eq)) C h c2 c3
   obtain ⟨side,cut,inside,outside,selected⟩ := BalancedFiveCycleSupply.oriented_cut
     N.rotation N.sphere C (fun v => (by decide : 3 ≤ 5).trans
@@ -170,7 +170,7 @@ private theorem with_contacts (a b : Fin 12) (i j : Fin 10) (atA : slot (kIndex 
         ⟨qNext,by rwa [add_sub_cancel_right]⟩
 
 include noFour distinct in
-theorem supplied (positive : 1 ≤ N.k) (proper : N.k ≤ 3) (i j : Fin 10)
+theorem supplied_of_rigid (i j : Fin 10)
     (rigidI : Rigid N.k i) (rigidJ : Rigid N.k j) (closing : G.Adj (B i) (B j)) :
     TwoTipPentagonalContinuation.HasCut N := by
   obtain ⟨a,atA⟩ := TwoTipOuterIncidence.slot_surjective (kIndex N) (.inl i)
@@ -202,14 +202,20 @@ theorem supplied (positive : 1 ≤ N.k) (proper : N.k ≤ 3) (i j : Fin 10)
     exact (G.degree_instance_independent (P b) _ _).trans count
   rcases DiskBoundaryShortChord.aligned D S (cap_lower N noFour distinct) a b q rfl rfl
       (far a b span) aLow bLow with first | last
-  · apply with_contacts N noFour a b i j atA atB opposite positive proper rigidI rigidJ link
+  · apply with_contacts N noFour a b i j atA atB opposite rigidI rigidJ link
       sixA sixB false
     exact ⟨TwoTipChordSectors.before_sector N noFour distinct a b link first.1,
       TwoTipChordSectors.before_sector N noFour distinct b a link.symm first.2⟩
-  · apply with_contacts N noFour a b i j atA atB opposite positive proper rigidI rigidJ link
+  · apply with_contacts N noFour a b i j atA atB opposite rigidI rigidJ link
       sixA sixB true
     exact ⟨TwoTipChordSectors.after_sector N noFour distinct a b link span last.1,
       TwoTipChordSectors.after_sector N noFour distinct b a link.symm backSpan last.2⟩
+
+include noFour distinct in
+theorem supplied (_positive : 1 ≤ N.k) (_proper : N.k ≤ 3) (i j : Fin 10)
+    (rigidI : Rigid N.k i) (rigidJ : Rigid N.k j) (closing : G.Adj (B i) (B j)) :
+    TwoTipPentagonalContinuation.HasCut N :=
+  supplied_of_rigid N noFour distinct i j rigidI rigidJ closing
 
 end
 end FourColor.TwoTipBalancedCut

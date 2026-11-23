@@ -1,5 +1,6 @@
 import MettapediaFourColor.CoreWheelSimpleAway
 import MettapediaFourColor.OriginalWheelNativeDomain
+import MettapediaFourColor.OriginalWheelConnectedFibres
 
 /-!
 # Original spheres enter the native induction domain with off-core simplicity
@@ -34,9 +35,13 @@ local instance (entry : Entry source) : Fintype (plain source entry).normal.Dart
 local instance (entry : Entry source) : DecidableEq (plain source entry).normal.Dart :=
   entry.normal.decEq
 
-theorem supplied (sphere : SphericalSixStarSupply.Sphere G source)
+abbrev marker (sphere : SphericalSixStarSupply.Sphere G source) (entry : Entry source) :=
+  OriginalWheelConnectedFibres.coreVertex source entry.geometry entry.point entry.six
+    entry.profile (by decide) entry.normal.toForm sphere
+
+theorem supplied_of_star (sphere : SphericalSixStarSupply.Sphere G source)
     (degrees : ∀ v, G.degree v = 5 ∨ G.degree v = 6)
-    (large : 72 < Fintype.card V) : G.Colorable 4 ∨
+    (star : SixStarCounting.AllSixStar G) : G.Colorable 4 ∨
       ∃ entry : Entry source, ∃ point : entry.normal.Dart,
         let R := rotation source entry
         let core := R.vertOf (R.alpha point)
@@ -47,8 +52,9 @@ theorem supplied (sphere : SphericalSixStarSupply.Sphere G source)
           (∀ v, v ≠ core → ¬ (rotationPrimalGraph R).Adj core v →
             5 ≤ EulerianSphere.degree R v) ∧
           (NativeCoreCurvature.remoteFive R core).card ≤ 12 ∧
-          (NativeCoreParity.oddOutside R core).card ≤ 12 ∧ NativeSimpleCore.Away R core := by
-  rcases original_alternative source sphere degrees large with solved | normalized
+          (NativeCoreParity.oddOutside R core).card ≤ 12 ∧ NativeSimpleCore.Away R core ∧
+          core = marker source sphere entry := by
+  rcases original_alternative_of_star source sphere degrees star with solved | normalized
   · exact Or.inl solved
   · obtain ⟨entry⟩ := normalized
     let P := CoreWheelEntry.occurrence source entry.geometry entry.point entry.six
@@ -93,7 +99,29 @@ theorem supplied (sphere : SphericalSixStarSupply.Sphere G source)
     exact ⟨OriginalWheelNativeSphere.geometry source (plain source entry),
       OriginalWheelNativeDomain.minimum source sphere degrees entry,
       OriginalWheelNativeSphere.strict_darts source (plain source entry),
-      lowBound,frame.1,frame.2.1,frame.2.2,odd,simple⟩
+      lowBound,frame.1,frame.2.1,frame.2.2,odd,simple,L.injective
+        (coreLabel.trans (L.apply_symm_apply _).symm)⟩
+
+theorem supplied (sphere : SphericalSixStarSupply.Sphere G source)
+    (degrees : ∀ v, G.degree v = 5 ∨ G.degree v = 6)
+    (large : 72 < Fintype.card V) : G.Colorable 4 ∨
+      ∃ entry : Entry source, ∃ point : entry.normal.Dart,
+        let R := rotation source entry
+        let core := R.vertOf (R.alpha point)
+        EulerianSphere.Geometry R ∧ (∀ v, 3 ≤ EulerianSphere.degree R v) ∧
+          Nat.card R.D < Nat.card G.Dart ∧
+          EulerianSphere.degree R (R.vertOf point) ≤ 4 ∧
+          (∀ v, v ≠ core → EulerianSphere.degree R v ≤ 6) ∧
+          (∀ v, v ≠ core → ¬ (rotationPrimalGraph R).Adj core v →
+            5 ≤ EulerianSphere.degree R v) ∧
+          (NativeCoreCurvature.remoteFive R core).card ≤ 12 ∧
+          (NativeCoreParity.oddOutside R core).card ≤ 12 ∧ NativeSimpleCore.Away R core := by
+  have star := SphericalSixStarSupply.supply_of_twelve G degrees
+    (SphericalSixStarSupply.defects_twelve G source sphere degrees) large
+  rcases supplied_of_star source sphere degrees star with solved | pending
+  · exact Or.inl solved
+  · obtain ⟨e,d,hg,hm,hs,hl,hu,hr,hf,ho,ha,_⟩ := pending
+    exact Or.inr ⟨e,d,hg,hm,hs,hl,hu,hr,hf,ho,ha⟩
 
 end
 end FourColor.OriginalWheelSimpleEntry

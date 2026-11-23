@@ -1,6 +1,7 @@
 import MettapediaFourColor.TwoTipBalancedCut
 import MettapediaFourColor.TwoTipIndependentWitness
 import MettapediaFourColor.TwoTipOuterSeparation
+import MettapediaFourColor.TwoTipRepeatedExtraContinuation
 import MettapediaFourColor.NativeSimpleNormalization
 
 /-!
@@ -8,9 +9,10 @@ import MettapediaFourColor.NativeSimpleNormalization
 
 A rigid chord supplies the balanced pentagonal cut. Independent hats
 supply the simultaneous cluster quotient, its entire native admission,
-and complete paired fan reconstruction. Distinct extras at separated
-tips force a simple outer boundary and exclude hub four-cycles. The parent
-native induction remains an explicit input to colour the smaller maps.
+and complete paired fan reconstruction. Distinct extras force a simple
+outer boundary and exclude hub four-cycles also for adjacent tips.
+Separated tips with a repeated extra use the two-shore continuation.
+Both strict parent induction hypotheses remain explicit.
 -/
 namespace FourColor.TwoTipSeparatedContinuation
 
@@ -36,10 +38,10 @@ variable {V W E : Type} [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
   (parent : RotationSystem.{0, 0, 0} W E) (size : Nat.card G.Dart ≤ Nat.card parent.D)
   (smaller : NativeTwoSeamContinuation.Smaller parent)
 
-include noFour distinct pos proper size smaller in
-theorem independent_colourable (independent : Independent N) : G.Colorable 4 := by
+include noFour distinct size smaller in
+theorem independent_colourable_of_distinct (independent : Independent N) : G.Colorable 4 := by
   rcases TwoTipIndependentNormalForm.supplied N noFour distinct independent with solved | ready
-  · exact TwoTipIndependentWitness.reconstruct N pos proper independent solved.some
+  · exact TwoTipIndependentWitness.reconstruct_of_independent N independent solved.some
   obtain ⟨F⟩ := ready
   let : Finite F.Dart := F.finite
   let : Fintype F.Dart := Fintype.ofFinite _
@@ -49,7 +51,7 @@ theorem independent_colourable (independent : Independent N) : G.Colorable 4 := 
   let c := core N noFour distinct independent F
   let palette : Fin 4 ≃ Color := (Fintype.equivFinOfCardEq (by decide)).symm
   have closed (C : (rotationPrimalGraph R).Coloring (Fin 4)) : G.Colorable 4 :=
-    TwoTipIndependentWitness.reconstruct N pos proper independent
+    TwoTipIndependentWitness.reconstruct_of_independent N independent
       (TwoTipIndependentNormalForm.quotient_colour N noFour distinct independent F root
         ((rotationPrimalGraph R).recolorOfEmbedding palette.toEmbedding C)).some
   rcases NativeSimpleNormalization.normalize R c
@@ -70,21 +72,37 @@ theorem independent_colourable (independent : Independent N) : G.Colorable 4 := 
   obtain ⟨whole,_⟩ := F'.reconstruct colour.some
   exact closed whole
 
-include noFour distinct pos proper size smaller in
+include noFour distinct size smaller in
 private theorem colourable_of_outer_disk : G.Colorable 4 := by
   by_cases independent : Independent N
-  · exact independent_colourable N noFour distinct pos proper parent size smaller independent
+  · exact independent_colourable_of_distinct N noFour distinct parent size smaller independent
   unfold Independent at independent
   push Not at independent
   obtain ⟨i,j,rigidI,rigidJ,edge⟩ := independent
   exact TwoTipPentagonalContinuation.colourable N
-    (TwoTipBalancedCut.supplied N noFour distinct pos proper i j rigidI rigidJ edge)
+    (TwoTipBalancedCut.supplied_of_rigid N noFour distinct i j rigidI rigidJ edge)
     parent size smaller
+
+include distinct size smaller in
+theorem colourable_of_distinct : G.Colorable 4 :=
+  colourable_of_outer_disk N (TwoTipOuterSeparation.no_four_of_distinct N distinct)
+    distinct parent size smaller
 
 include distinct pos proper size smaller in
 theorem colourable : G.Colorable 4 :=
   colourable_of_outer_disk N (TwoTipOuterSeparation.no_four N pos proper distinct)
-    distinct pos proper parent size smaller
+    distinct parent size smaller
+
+include N size smaller in
+theorem colourable_all (sources : NativeSourceReturnFrontier.SourceSmaller parent) :
+    G.Colorable 4 := by
+  by_cases adjacent : N.k = 0 ∨ N.k = 4
+  · exact colourable_of_distinct N (TwoTipOuterSeparation.distinct_of_adjacent N adjacent)
+      parent size smaller
+  by_cases shared : extraAt N 0 = extraAt N (tip N)
+  · exact TwoTipRepeatedExtraContinuation.colourable N shared (by omega)
+      (by have := N.bound; omega) parent size smaller sources
+  · exact colourable_of_distinct N shared parent size smaller
 
 end
 end FourColor.TwoTipSeparatedContinuation

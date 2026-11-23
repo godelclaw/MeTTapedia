@@ -99,9 +99,12 @@ theorem traverse (i : Fin 12) : (r ^ g i) (F i) = B i := by
       rw [pow_succ',Perm.mul_apply]
     _ = B i := by rw [after_rotation]; exact TwoTipOuterDisk.last_turn N i
 
+theorem turns (i : Fin 12) : Turn N.rotation (g i) (P i) (P (i + 1)) (P (i - 1)) :=
+  ⟨(F i).adj,(B i).adj,traverse N i⟩
+
 theorem ordinary_turn (i : Fin 12) (regular : ordinary N i) :
     Turn N.rotation 3 (P i) (P (i + 1)) (P (i - 1)) :=
-  ⟨(F i).adj,(B i).adj,(ordinary_iff N i).mp regular ▸ traverse N i⟩
+  (ordinary_iff N i).mp regular ▸ turns N i
 
 private theorem removed_between (i : Fin 12) (m : ℕ) (positive : 0 < m) (small : m < g i) :
     ((r ^ m) (F i)).snd ∉ K := by

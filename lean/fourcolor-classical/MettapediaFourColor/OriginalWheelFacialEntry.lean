@@ -50,14 +50,13 @@ local instance (entry : Entry source) : DecidableEq (plain source entry).normal.
 abbrev rotation (entry : Entry source) :=
   OriginalWheelNativeSphere.rotation source (plain source entry)
 
-theorem original_alternative (sphere : SphericalSixStarSupply.Sphere G source)
+theorem original_alternative_of_star (sphere : SphericalSixStarSupply.Sphere G source)
     (degrees : ∀ v, G.degree v = 5 ∨ G.degree v = 6)
-    (large : 72 < Fintype.card V) : G.Colorable 4 ∨ Nonempty (Entry source) := by
+    (star : SixStarCounting.AllSixStar G) : G.Colorable 4 ∨ Nonempty (Entry source) := by
   rcases NativeFiveSixColouringAlternative.colourable_or_filled source sphere degrees with
     solved | filled
   · exact Or.inl solved
-  · obtain ⟨hub,six,neighbours⟩ := SphericalSixStarSupply.supply_of_twelve G degrees
-      (SphericalSixStarSupply.defects_twelve G source sphere degrees) large
+  · obtain ⟨hub,six,neighbours⟩ := star
     obtain ⟨v,edge⟩ := (G.degree_pos_iff_exists_adj hub).mp (by omega)
     let point : G.Dart := ⟨(hub,v),edge⟩
     have degree : G.degree point.fst = 1 + 5 := six
@@ -76,6 +75,13 @@ theorem original_alternative (sphere : SphericalSixStarSupply.Sphere G source)
         (Fintype.equivFinOfCardEq (by decide : Fintype.card Color = 4)).toEmbedding full⟩
     · obtain ⟨normal⟩ := normalized
       exact Or.inr ⟨⟨geometry,point,degree,profile,normal⟩⟩
+
+theorem original_alternative (sphere : SphericalSixStarSupply.Sphere G source)
+    (degrees : ∀ v, G.degree v = 5 ∨ G.degree v = 6)
+    (large : 72 < Fintype.card V) : G.Colorable 4 ∨ Nonempty (Entry source) :=
+  original_alternative_of_star source sphere degrees
+    (SphericalSixStarSupply.supply_of_twelve G degrees
+      (SphericalSixStarSupply.defects_twelve G source sphere degrees) large)
 
 theorem supplied (sphere : SphericalSixStarSupply.Sphere G source)
     (degrees : ∀ v, G.degree v = 5 ∨ G.degree v = 6)

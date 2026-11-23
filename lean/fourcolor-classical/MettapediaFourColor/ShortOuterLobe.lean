@@ -95,8 +95,16 @@ theorem triangle {x a b : V} (atX : Turn R 1 x b a)
   omega
 
 include cyclic tri in
-theorem quadrilateral {x a b c hub : V} (atX : Turn R 1 x c a)
-    (atA : Turn R 3 a b x) (atB : Turn R 3 b c a) (atC : Turn R 3 c x b)
+theorem triangle_of_last {x a b : V} (atX : Turn R 1 x b a)
+    (atB : Turn R 3 b x a) (lower : 5 ≤ G.degree b) : False := by
+  have period := atB.trans R (atX.rotate R tri)
+  have := period.bound R cyclic (by decide)
+  omega
+
+include cyclic tri in
+theorem quadrilateral_of_middle {x a b c hub : V} {m : ℕ} (atX : Turn R 1 x c a)
+    (atA : Turn R 3 a b x) (atB : Turn R m b c a) (atC : Turn R 3 c x b)
+    (middle : m ≤ 3)
     (degrees : ∀ v, v ≠ hub → 5 ≤ G.degree v)
     (away : ∀ v, G.Adj a v → v ≠ hub)
     (aDeg : G.degree a = 5 ∨ G.degree a = 6)
@@ -108,12 +116,12 @@ theorem quadrilateral {x a b c hub : V} (atX : Turn R 1 x c a)
   rcases aDeg with aFive | aSix
   · have acb := aFour.complement R cyclic (show 1 + 4 = G.degree a by omega)
     have bac := acb.rotate R tri |>.rotate R tri
-    have := (atB.trans R bac).bound R cyclic (by decide)
+    have := (atB.trans R bac).bound R cyclic (by omega)
     omega
   · rcases cDeg with cFive | cSix
     · have cba := cFour.complement R cyclic (show 1 + 4 = G.degree c by omega)
       have bac := cba.rotate R tri
-      have := (atB.trans R bac).bound R cyclic (by decide)
+      have := (atB.trans R bac).bound R cyclic (by omega)
       omega
     · have acb := aFour.complement R cyclic (show 2 + 4 = G.degree a by omega)
       have cba := cFour.complement R cyclic (show 2 + 4 = G.degree c by omega)
@@ -129,6 +137,15 @@ theorem quadrilateral {x a b c hub : V} (atX : Turn R 1 x c a)
       obtain ⟨_,aw,_⟩ := acw
       have high := degrees w (away w aw)
       omega
+
+include cyclic tri in
+theorem quadrilateral {x a b c hub : V} (atX : Turn R 1 x c a)
+    (atA : Turn R 3 a b x) (atB : Turn R 3 b c a) (atC : Turn R 3 c x b)
+    (degrees : ∀ v, v ≠ hub → 5 ≤ G.degree v)
+    (away : ∀ v, G.Adj a v → v ≠ hub)
+    (aDeg : G.degree a = 5 ∨ G.degree a = 6)
+    (bLower : 5 ≤ G.degree b) (cDeg : G.degree c = 5 ∨ G.degree c = 6) : False :=
+  quadrilateral_of_middle R cyclic tri atX atA atB atC (by decide) degrees away aDeg bLower cDeg
 
 include cyclic tri in
 theorem pentagon {x a b c d hub : V}

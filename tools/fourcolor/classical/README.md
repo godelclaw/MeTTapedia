@@ -1,5 +1,35 @@
 # Classical Four Colour sources and compression baseline
 
+## Joint five/six induction and its geometric remainder
+
+[One strong induction on actual darts](../../../lean/fourcolor-classical/MettapediaFourColor/FiveSixJointInduction.lean)
+supplies both strict smaller-map interfaces from two named residual clauses.
+The native domain excludes parallel edges away from its marked core by a
+two-cap incidence count. The four-ear branch handles adjacent and separated
+tips with compatible complete witnesses.
+
+The [independent small base](../../../lean/fourcolor-classical/MettapediaFourColor/SmallFiveSixBase.lean)
+colours every original five/six sphere on at most fourteen vertices by
+recognizing a capped antiprism. The [midpoint recognition law](../../../lean/fourcolor-classical/MettapediaFourColor/MidpointRecognition.lean)
+determines the corner set from a degree-five vertex. An actual coarse sphere
+has one quarter of the darts, and one coarse field lifts across all retained
+and added corner-to-midpoint contacts. Joint native ear reconstruction uses
+that same field.
+
+The open domains are the one-to-three-ear chordless mixed native rims beyond
+midpoint restoration and the original 15–72-vertex cases beyond the proved
+entry operations. The 32-vertex native child in the replay has a vertex count
+incompatible with midpoint restoration. A mixed fan repair colours it and
+reconstructs the 33-vertex parent. A separate original 32-vertex terminal has
+a six-fan repair. The [receipt](five-six-joint-measurements.json) gives the
+formal results, fixed physical examples and classical baseline.
+
+```sh
+python3 tools/fourcolor/classical/check_five_six_joint_examples.py
+```
+
+## Earlier geometric receipts
+
 The [antipodal pentacap receipt](native-antipodal-pentacaps-measurements.json)
 strengthens the geometric branch. An unfilled original induced five-cycle
 supplies two actual degree-five centres with five degree-five neighbours
