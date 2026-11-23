@@ -6,7 +6,9 @@ All finer fields minimize the classical cost with the retained field fixed.
 In each rooted cell the exact connector links are identity. Paired charged
 colours are represented as one complex Hermitian matrix. The Fourier
 calculation follows the quadratic jet at the true moving minimum, using
-the coupled stationarity equations for its first derivative.
+the coupled stationarity equations for its first derivative. The complete
+order-one free-energy coefficient also includes the radial normalizers
+of the sixteen-path Haar kernels.
 
 Run with SciPy and NumPy for the signed traces and Schur split. The
 optional --certify mode uses python-flint to enclose the side-three
@@ -14,7 +16,7 @@ one-step answer. All calculations concern the classical limiting Hessian.
 """
 import argparse
 from collections import defaultdict
-from itertools import combinations, product
+from itertools import combinations, islice, product
 import json
 import math
 from pathlib import Path
@@ -47,6 +49,7 @@ def is_tree_edge(point, direction):
 
 class History:
     def __init__(self, depth):
+        self.depth = depth
         self.indices = {}
         for level in range(depth + 1):
             for x in sites(2**level):
@@ -94,6 +97,27 @@ class History:
             ]
             outer([*row, retained], ALPHA)
         return {key: [value] for key, value in stencil.items()}
+
+    def path_variance_by_level(self, amplitude, phase_at, side):
+        """Hessian of minus log path lengths along a real Fourier ray."""
+        def path_variance(paths):
+            phases = [
+                sum(sign * amplitude[i] * phase_at(shift[0])
+                    for i, shift, sign in path if i >= 0)
+                for path in paths
+            ]
+            mean = sum(phases) / len(phases)
+            deviations = [value - mean for value in phases]
+            return sum((value * value.conjugate()).real for value in deviations) / len(phases)
+
+        kernels = iter(self.kernels)
+        by_level = []
+        for level in range(self.depth):
+            count = DIM * (2**level)**DIM
+            variance = sum(path_variance(paths) for paths, _ in islice(kernels, count))
+            by_level.append(variance * side**DIM / 2)
+        assert next(kernels, None) is None
+        return by_level
 
     def jet_entries(self, amplitude, phase_at):
         """Store K(0), the zero harmonics of K'', and the +q harmonic of K'."""
@@ -202,7 +226,11 @@ def analyze(side, depth):
         forcing = flat_q[DIM:, :DIM] @ coefficients
         k = flat_q[DIM:, DIM:]
         stationary = cho_solve((cholesky(k, lower=True), True), -forcing)
-        entries = h.jet_entries(np.r_[coefficients, stationary], lambda x: np.exp(1j * frequency * x))
+        amplitude = np.r_[coefficients, stationary]
+        def phase_at(offset):
+            return np.exp(1j * frequency * offset)
+
+        entries = h.jet_entries(amplitude, phase_at)
         stencils[label] = Stencil(flat.dimension - DIM, entries)
         records[label] = {
             "stationarity_relative_residual": float(np.linalg.norm(k @ stationary + forcing)
@@ -210,6 +238,7 @@ def analyze(side, depth):
             "stationary_root_counting_mass": float(np.vdot(stationary, stationary).real * side**DIM / 2),
             "coarse_classical_hessian": float(
                 (flat_q[mu, mu] + np.vdot(forcing, stationary)).real * side**DIM / 2),
+            "kernel_path_variance_by_level": h.path_variance_by_level(amplitude, phase_at, side),
             "neutral_contacts": [],
             "charged_contacts_one_complex_copy": [],
             "charged_bubbles_plus_harmonic_one_complex_copy": [],
@@ -305,8 +334,11 @@ def analyze(side, depth):
         contact = neutral + 2 * charged  # Two real charged colours.
         bubble = 4 * plus  # Two conjugate harmonics and two real charged colours.
         signed = contact - bubble
+        radial = 1.5 * math.fsum(record["kernel_path_variance_by_level"])
         record.update(neutral_contact=neutral, two_colour_contact=2 * charged,
-                      contact=contact, bubble=bubble, signed_hessian=signed)
+                      contact=contact, bubble=bubble, signed_hessian=signed,
+                      kernel_normalizer_hessian=radial,
+                      free_energy_order_one_hessian=signed / 2 + radial)
         if depth == 2:
             split = {key: math.fsum(value) for key, value in split_traces[label].items()}
             old_signed = split["older_contact"] - split["older_bubble"]
@@ -317,11 +349,14 @@ def analyze(side, depth):
                           active_schur_signed=active_signed, schur_trace_residual=reconstruction)
         if label == "transverse_curvature":
             maxwell = side**DIM * (1 - math.cos(frequency))
-            record.update(retained_maxwell_mass=maxwell, signed_per_maxwell_mass=signed / maxwell)
+            record.update(retained_maxwell_mass=maxwell, signed_per_maxwell_mass=signed / maxwell,
+                          kernel_normalizer_per_maxwell_mass=radial / maxwell,
+                          free_energy_order_one_per_maxwell_mass=(signed / 2 + radial) / maxwell)
     assert errors["flat_reconstruction"] < 1e-10, errors
     assert errors["second_hermitian"] < 1e-10, errors
     assert max(r["stationarity_relative_residual"] for r in records.values()) < 1e-10, records
     assert abs(records["longitudinal_gauge"]["signed_hessian"]) < 1e-7, records
+    assert records["longitudinal_gauge"]["kernel_normalizer_hessian"] < 1e-18, records
     return dict(depth=depth, side=side, finest_side=side * 2**depth,
                 free_roots_per_retained_cell=flat.dimension - DIM, records=records, checks=errors)
 
@@ -360,7 +395,11 @@ def certify_first_depth_side_three():
         unit = [int(j == mu) for j in range(DIM)]
         forcing = acb_mat(dim, 1, [-full[i + DIM, mu] for i in range(dim)])
         displacement = (inverses[q] * forcing).entries()
-        jets = h.jet_entries(unit + displacement, lambda offset: powers[offset % 3])
+        def phase_at(offset):
+            return powers[offset % 3]
+
+        amplitude = unit + displacement
+        jets = h.jet_entries(amplitude, phase_at)
         neutral = arb(0)
         twice_charge = arb(0)
         bubble = arb(0)
@@ -372,16 +411,23 @@ def certify_first_depth_side_three():
             first = kernel(jets, shifted, p, 3, dim)
             bubble += 4 * (inverses[shifted] * first * kinv * first.conjugate().transpose()).trace().real
         signed = neutral + twice_charge - bubble
+        radial = 3 * sum(h.path_variance_by_level(amplitude, phase_at, 3)) / 2
+        complete = signed / 2 + radial
         if label == "longitudinal_gauge":
             assert signed.contains(0) and abs(signed) < arb("1e-20"), signed
+            assert complete.contains(0) and abs(complete) < arb("1e-20"), complete
         else:
             assert arb("-222.118") < signed < arb("-222.117"), signed
+            assert complete < 0, complete
         record = dict(neutral_contact=certificate_value(neutral),
                       two_colour_contact=certificate_value(twice_charge),
                       bubble=certificate_value(bubble),
-                      signed_hessian=certificate_value(signed))
+                      signed_hessian=certificate_value(signed),
+                      kernel_normalizer_hessian=certificate_value(radial),
+                      free_energy_order_one_hessian=certificate_value(complete))
         if label == "transverse_curvature":
             record["signed_per_maxwell_mass"] = certificate_value(2 * signed / 243)
+            record["free_energy_order_one_per_maxwell_mass"] = certificate_value(2 * complete / 243)
         records[label] = record
     return dict(precision_bits=ctx.prec, side=3, depth=1, records=records)
 
