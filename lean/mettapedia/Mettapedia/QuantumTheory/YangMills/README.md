@@ -7227,6 +7227,22 @@ in depth relative to the exact stationary energy on Cartan directions.
 The charged curvature term, growing-depth thermal errors and the
 signed estimate away from matching retention remain open.
 
+[SU2WilsonAveragedStationaryForce.lean](SU2WilsonAveragedStationaryForce.lean)
+verifies
+the exact connector split at the mean of the sixteen ordered paths,
+the quaternion residual comparison on the \(1/128\) path cap, and
+the force bounds from the two incidence arrays. In the paper these
+give pointwise contraction by \(1/3\) and counting-\(\ell^2\)
+contraction by \(5/6\) toward finer scales along a stationary
+classical history inside the cap. The original coarse spatial
+weight costs at most \(e^{3\eta}\) over the whole history. At flat
+alignment the linear factors are \(1/8\) and \(1/2\).
+The analytic finite-temperature identity uses the exact normalized
+kernel and the full pinned Haar law. Its signed differentiated
+version includes the coarse gauge variation of the pin values.
+The centered covariance and uniform cap for the nonlinear branch
+are still needed for the reserve.
+
 [WilsonHaarTraceMoments.lean](WilsonHaarTraceMoments.lean) removes colour
 independence from the full-Haar correction-moment identity. With
 `c_i=(C_k B)_i` and `m_ij=partial_(j,k)c_i`, it retains both

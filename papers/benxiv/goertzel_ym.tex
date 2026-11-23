@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{23 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a69a6c2843fc24cf61af1d56f0d1ad8ff324fd9d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cb800f47e20b7ab5a8ce925483cfd7b4cb997c71/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ea4bc7c4cdab4016c1d3db2f1284d876692b26dd/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
@@ -102,6 +102,10 @@ quartic at every depth.
 At identity retention the signed full-Haar Hessian has a
 volume-uniform first finite-temperature correction at each fixed
 depth, including the field-dependent kernel normalization.
+Stationary classical link forces contract geometrically toward
+finer scales on an explicit aligned path domain. An exact
+full-Haar connector identity retains the remaining pin and
+covariance terms.
 
 The repeatable weak-coupling step requires fresh sources from each
 generated form, depth-uniform signed reserves on the regular retained
@@ -17204,6 +17208,161 @@ classical jets at identity, with no assumption on how many pins
 are nonzero. The regular neighbourhood for the nonlinear minima
 is still the one at a fixed geometry.
 
+\paragraph{Centering the actual connector derivative.}
+Write $P_{\ell,\omega}$ for the quaternion of the ordered path
+with offset $\omega$ and $M_\ell=\overline{P_{\ell,\omega}}$ for
+the mean of all sixteen paths. We use the real quaternion
+pairing. Under an array $X$ of fine left Lie rotations, write
+$Y_{x,\omega}$ for the left infinitesimal rotation of the
+connector at coarse site $x$. This is the sum of the variations
+on its links conjugated by the corresponding path prefixes.
+For $\ell=(x,\mu)$ and $y=x+e_\mu$, the connector part of the
+variation of $P_{\ell,\omega}$ is
+$Y_{x,\omega}P_{\ell,\omega}-P_{\ell,\omega}Y_{y,\omega}$.
+The straight part is denoted by $J_{\ell,\omega}(X)$.
+Each of its two occurrences is an isometry on the Lie variation.
+The same $Y_{x,\omega}$ appears at each link incident to $x$.
+
+For pure imaginary $Y,Z$ and any scalar $c$, direct quaternion
+algebra gives
+\begin{equation}\label{eq:averaged-connector-center}
+ \langle cM-V,YM-MZ\rangle=\langle M,YV-VZ\rangle .
+\end{equation}
+Thus centering the connector derivative at $M_\ell$ produces the
+retained gauge derivative with opposite sign. The scalar $c$
+disappears even when it varies by link. The algebra for the actual
+ordered path sum is verified in
+\mbox{\ymlean{SU2WilsonAveragedStationaryForce}}
+by \path{sum_connector_eq_centered_add_gauge}.
+
+For the classical cost
+\[
+ C(U,V)=4\sum_\ell\bigl(\|M_\ell\|-\langle M_\ell,V_\ell\rangle\bigr)
+\]
+put $B_\ell=4(M_\ell/\|M_\ell\|-V_\ell)$ where the means are
+nonzero. If $B_\xi^V$ denotes the retained site-gauge generator
+with $\xi_x=\overline{Y_{x,\omega}}$, the exact split is
+\begin{equation}\label{eq:averaged-centered-force}
+ \begin{split}
+ D_U C[X]+B_\xi^V C&=\mathcal C_X,\\
+ \mathcal C_X&=\sum_\ell
+ \overline{\left\langle B_\ell,\,
+ J_{\ell,\omega}(X)
+ +Y_{x,\omega}(P_{\ell,\omega}-M_\ell)
+ -(P_{\ell,\omega}-M_\ell)Y_{y,\omega}\right\rangle}.
+ \end{split}
+\end{equation}
+The mean in the two centered factors is essential to retaining the
+exact unweighted gauge derivative.
+
+\paragraph{A nonlinear contraction for the classical stationary force.}
+For one step of an actual stationary history assume the path cap
+$\|P_{\ell,\omega}-V_\ell\|\leq1/128$ for all links and offsets.
+The coarse force in left coordinates is
+$F_\ell=-4\operatorname{Im}(M_\ell V_\ell^*)$.
+The actual mean has $\|M_\ell\|\leq1$ and
+$\operatorname{Re}(M_\ell V_\ell^*)\geq31/32$.
+For $q=M_\ell V_\ell^*/\|M_\ell\|$, the squared imaginary
+residual equals $\|q-1\|^2$ times
+$\|M_\ell\|^2(1+\operatorname{Re}q)/2\geq9/16$.
+Lean verifies $\|B_\ell\|\leq(4/3)\|F_\ell\|$ and
+$\|P_{\ell,\omega}-M_\ell\|\leq1/64$ on this cap.
+
+Let the finer classical value be the minimum over all its older
+variables and take a differentiable stationary minimizing branch.
+Its next value has force $F$ by the stationary value derivative.
+The fine force $G$ of the finer value satisfies $G=-D_U C$
+by stationarity. The equation extends from the rooted slice
+along the fixed-retained gauge orbit to all fine link variations.
+Acting simultaneously on $U,V$ is a symmetry of the finer
+value plus $C$. Its fine derivative vanishes by stationarity,
+so the retained derivative satisfies $B_\xi^V C=0$. This
+argument is applied to layers free of constrained pins.
+
+For the straight force matrix, each fine link occurs at most once
+as a first step and once as a second step across all coarse links
+and offsets. The absolute row bound is $1/8$ and its column bound
+is $2$. A connector lies within a single cell and each of its
+edges occurs at most once per offset. That cell has eight incident
+oriented coarse links. This gives the connector row bound
+$8/64=1/8$ after centering. Each coarse link uses at most eight
+connector edges per offset, so the column bound is also $1/8$.
+Counting measure on links and the verified finite-sum bounds give
+\begin{equation}\label{eq:averaged-stationary-force}
+ \|G\|_\infty\leq\tfrac13\|F\|_\infty,\qquad
+ \|G\|_2^2\leq\tfrac{25}{36}\|F\|_2^2 .
+\end{equation}
+The counting-measure norm of the straight contribution is at most
+$1/2$ and that of the centered connector contribution is at most
+$1/8$, both before the factor $4/3$.
+
+The bounds include spatial source localization. With terminal
+coarse side $L$, place a link of layer $r$ with base $a$ at
+$a/2^r$ in the sup metric on the circle of side $L$.
+Every fine derivative occurrence lies within $3\cdot 2^{-r}$
+of its coarse link. For the norm weighted by
+$e^{\eta d(o,\cdot)}$, the extra cost per step is at most
+$e^{3\eta 2^{-r}}$. Along any consecutive unpinned stationary
+history satisfying the cap, the force after $r$ finer steps obeys
+\[
+ \|F_r\|_{\eta,2}\leq e^{3\eta}(5/6)^r\|F_0\|_{\eta,2},
+ \qquad
+ \|F_r\|_{\eta,\infty}\leq e^{3\eta}3^{-r}\|F_0\|_{\eta,\infty}.
+\]
+The constants precede volume, depth, the base mark and the
+stationary history. At matching flat retention the derivative
+of the force has the sharper factors $1/2$ and $1/8$.
+In fact $P_{\ell,\omega}=M_\ell=V_\ell$ there and the force
+vanishes. The centered terms have zero first derivative, and
+the first derivative of $B_\ell$ has the same norm as that of
+$F_\ell$. This identifies the linear pullback with the adjoint
+of the straight block on the transverse load.
+Uniform membership of the nonlinear stationary branch in this
+path cap still needs a regular-domain estimate.
+
+\paragraph{The connector identity under the full pinned Haar law.}
+For finite $s$ replace $C$ by $C_s=\sum_\ell
+(\log Z_s(M_\ell)-s\langle M_\ell,V_\ell\rangle)$, with the exact
+normalized kernel. Rotational symmetry makes the gradient of
+$\log Z_s$ radial, including its zero gradient at zero mean.
+Equation~\eqref{eq:averaged-centered-force} therefore holds with the
+actual finite-$s$ radial residual and the resulting
+$\mathcal C_{s,X}$. In the rooted variables all connector links
+are identity. For a fixed test rotation array $X$, each $\xi_x$
+is then deterministic on the integrated fiber.
+
+Set $g=-\log W_i+C_s$, with $W_i$ the actual integrated prior.
+Let $G_S(a,V)$ be minus the log of the integral of $e^{-g}$
+over every complementary rooted link at fixed selected values
+$a$ and retained $V$, relative to selected Haar measure.
+Lifting a retained gauge transformation constantly over each
+fine cell preserves the rooted chart. Acting on $a$ by that
+lift and changing variables on its complement proves joint
+gauge invariance of $G_S$. Consequently
+$B_\xi^V G_S+B_\xi^a G_S=0$. Under its full conditional law,
+\begin{equation}\label{eq:averaged-pinned-connector-ward}
+ \mathbb E[D_U C_s[X]]
+ = \mathbb E[\mathcal C_{s,X}] + B_\xi^a G_S .
+\end{equation}
+There is no path cap in this identity. The last term vanishes
+for the unpinned law. Write $D$ for any fixed ordered parameter
+direction on $a,V$. Differentiating the exact expectation gives
+\[
+\begin{split}
+ \mathbb E[D(D_U C_s[X])]
+   -\operatorname{Cov}(D_U C_s[X],Dg)
+ ={}& \mathbb E[D\mathcal C_{s,X}]
+   -\operatorname{Cov}(\mathcal C_{s,X},Dg)\\
+ &+D(B_\xi^a G_S).
+\end{split}
+\]
+The smooth integrals here are on compact finite product groups.
+This formula keeps the derivative of the pin gauge variation
+and every contact it generates. In selected log coordinates
+one must also include the selected Haar and frame terms.
+An estimate for the centered covariance and pin response under
+this same full law is needed for the signed reserve.
+
 \paragraph{A local curvature and winding bound for the primitive determinant.}
 Take one primitive older layer of the actual Wilson history, at
 width four and identity retention. Let $K(V)$ be its Hessian at
@@ -21238,6 +21397,16 @@ Fourier tails on the covering lattice. The winding estimate
 each lifted walk, uniform absolute Fourier sums and a spectral
 contraction. These supply the cancellation and summability needed
 for the logarithm in the native metric.
+Morningstar and Peardon \cite[Section~IV]{morningstar-peardon}
+compute a reverse force recursion for differentiable actions
+of iterated $\mathrm{SU}(3)$ stout links, keeping the momenta
+and pseudofermion field fixed. Their recursion differentiates
+the deterministic exponential smearing. The stationary force
+bound \eqref{eq:averaged-stationary-force} uses the different
+incidence of the decimated path average and the centered connector
+identity. The pinned Haar identity
+\eqref{eq:averaged-pinned-connector-ward} also differentiates the
+random conditional law through its score covariance.
 L\"uscher and Weisz \cite[Sections 2--4]{luscher-weisz-locality}
 use exact conditional averages of link-pair products on time slabs of
 the pure four-dimensional periodic SU($3$) Wilson plaquette law with
@@ -21562,6 +21731,10 @@ Sections~2.6--2.9, Theorems~2.1--2.3 and Appendix~A.2.
 \emph{Exact Renormalization Group for Gauge Theories}, in
 \emph{Progress in Gauge Field Theory} (1984), 79--103, Sections~1--2.4.
 \url{https://uva.theopenscholar.com/files/john-imbrie/files/exactrg.pdf}.
+\bibitem{morningstar-peardon} C.~Morningstar and M.~Peardon,
+\emph{Analytic smearing of $\mathrm{SU}(3)$ link variables in lattice QCD},
+Physical Review D \textbf{69}, 054501 (2004), Section~IV.
+\url{https://doi.org/10.1103/PhysRevD.69.054501}.
 \bibitem{bco-graded} L.~Bertini, E.~N.~M.~Cirillo and E.~Olivieri,
 \emph{Graded cluster expansion for lattice systems}, Communications in
 Mathematical Physics \textbf{258} (2005), 405--443, Sections~2.2--2.6.
