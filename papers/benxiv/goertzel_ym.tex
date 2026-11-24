@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b0e426480da4f3d4438c935a68af8c8e44072735/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b0e426480da4f3d4438c935a68af8c8e44072735/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4ad7742dd1b2d1a9c28f1957e7afe4ddd619801f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4ad7742dd1b2d1a9c28f1957e7afe4ddd619801f/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -95,9 +95,12 @@ At Wilson entry an analytic two-seam estimate gives finite-temperature
 exponential suppression of the flat holonomy factor. A periodic thermal
 exterior makes the raw uncut reference ratio grow with volume on a
 one-root fiber, even after any bounded additive decrease in the reference
-coupling. The repeatable weak-coupling step requires fresh sources from each
-generated form, depth-uniform signed reserves on the regular retained
-domain and connected activities with their interface normalizers.
+coupling. A matched boundary comparison with the same positive source in
+both full Haar laws cancels their common stationary quadratic score. At
+entry its remaining cost per changed thermal root is below the bad-field
+budget at large inverse coupling. The repeatable weak-coupling step
+requires depth-uniform signed reserves, connected activities with their
+interface normalizers and fresh sources from each generated form.
 RG gain, original-observable decay through the certified chain,
 weak-to-strong entrance and continuum construction remain open.
 \end{abstract}
@@ -175,12 +178,16 @@ For the first generated Wilson prior, an analytic full-Haar estimate
 now controls the width-marked conditional peak at the complete positive
 winding source rate. It uses verified local source bounds, an exact
 logarithmic collar comparison, and a regular-chart Hessian with a
-full-law bound on local chart exits. The remaining comparison in this
-step is to the matched regional reference, with its interface responses.
-Equation~\eqref{eq:thermal-one-root-bulk-obstruction} shows that the raw
-uncut quotient cannot be charged to the varied roots alone. The
-common bulk interaction must be matched and its normalization retained
-in the full activity.
+full-law bound on local chart exits.
+Equation~\eqref{eq:thermal-one-root-bulk-obstruction} shows the extensive
+cost of the raw uncut quotient. The matched boundary comparison
+\eqref{eq:ym-matched-positive-boundary-increment} cancels the common
+quadratic score at any flat reference with thermal link displacements.
+Equation~\eqref{eq:ym-matched-local-gauge-increment} uses local plaquette
+regularity on sufficiently large tori. Both comparisons retain the same
+positive source in the two laws. The connected activity construction
+still requires differentiated interfaces and a budget for the reference
+source ratio.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -16306,6 +16313,506 @@ fixed coupling. At thermal displacements its cost is of order
 is of order \(p^2\). The local cancellation, spatial summation and
 differentiated bounds still have to improve this oscillation estimate.
 
+\paragraph{A matched boundary increment with a positive source.}
+\label{par:matched-positive-boundary}
+At Wilson entry one can cancel the leading boundary score in two
+different full Haar laws. Fix \(b,p\geq0\), \(\beta\geq\max(1,2b)\),
+\(\beta'\in[\beta-b,\beta]\), and \(\theta=p/\sqrt\beta\leq1\).
+Let \(B\) be any flat outer field and assume the left logarithms of
+\(V_eB_e^{-1}\) have norm at most \(\theta\) for all outer links.
+Use fixed Haar roots \(x,y\) relative to the lifts \(B_1=RB\),
+\(B_2=R^2B\), where \(R\) is \path{referenceLift}. Write \(U(x)\)
+and \(Y(y)\) for these two rooted fields. Pin an arbitrary set \(P\)
+of current roots, let \(D=P^c\), and take two pin configurations
+\(\xi,\widetilde\xi\) with logarithms of norm at most \(\theta\) on
+\(P\). They differ only on \(S\subseteq P\). The outer field and
+all current root frames are held fixed in the comparison.
+
+For \(0\leq t\leq\sigma_E\), an arbitrary reference index \(k\) and
+an arbitrary anchor set \(T\), put the same source \(t\beta'E_{k,T}(U)\)
+in the actual and reference integrals. Here \(E_0\) is the first complete
+winding quadratic reference as a nonlinear group energy. Write
+\(K_s^{\rm rel}(W\mid X)\) for the sum of relative negative log
+kernel factors, and set \(s=4\beta\). The actual and reference costs are
+\[
+\begin{aligned}
+ A_t(x,y)&=\beta S_W(Y(y))+K_s^{\rm rel}(U(x)\mid Y(y))
+                 +K_s^{\rm rel}(V\mid U(x))-t\beta'E_{k,T}(U(x)),\\
+ R_t(x)&=\beta'E_0(U(x))+K_s^{\rm rel}(V\mid U(x))
+                                      -t\beta'E_{k,T}(U(x)).
+\end{aligned}
+\]
+The partitions \(Z_{A,t}\) and \(Z_{R,t}\) integrate \(x_D\) over
+probability Haar, and \(Z_{A,t}\) also integrates every older root \(y\).
+Thus for \(\mathcal B_t=\log Z_{A,t}-\log Z_{R,t}\) the physical
+actual-to-reference log quotient with aligned vacuum equals
+\(\mathcal B_t+\log(v_{\rm old}/W_1(1))\), where \(v_{\rm old}\)
+is the aligned old-kernel factor. This constant is independent of the
+pins. The fixed-reference Haar identity is valid with arbitrary
+retained target, so these costs leave every physical fine and
+intermediate law intact.
+\ymlean{SU2WilsonAveragedMarginalCurvature}, \ymlean{WilsonGeneratedRegionalTail}
+
+There is an explicit \(C\) independent of volume, \(p,b,\beta\),
+\(B,V,P,S,k,T,t\) and the pin rotations such that
+\begin{equation}\label{eq:ym-matched-positive-boundary-increment}
+ |\mathcal B_t(\xi)-\mathcal B_t(\widetilde\xi)|
+ \leq C\,\frac{p}{\sqrt\beta}
+        \bigl[(1+p^2)(1+\log\beta)^4+b\bigr]\,|S|.
+\end{equation}
+In the frozen logarithmic window and for fixed \(b\) this is
+\(o(p^2)|S|\). The proof is analytic with the reference cutoff and
+stationary-score identities checked in Lean. The estimate is a
+paired order-zero price. The source modification
+\(\log(Z_{R,t}/Z_{R,0})\) is a separate exact factor whenever the
+required denominator is unsourced. Likewise an erased-source baseline
+contributes its actual scalar factor at each exterior.
+\ymlean{WilsonMatchedRegionalNormalization}
+
+\paragraph{Local moments in the two regional laws.}
+Put \(\psi(w)=1-\operatorname{Re}w\) for unit quaternions.
+The actual marked law in the fixed chart about \(V\) obeys
+\eqref{eq:ym-sourced-full-root-moment} at history index one.
+Indeed the retained plaquette chords are at most \(4\theta\), and
+changing the fixed reference from \(B\) to \(V\) right-translates
+each root by a deterministic unit quaternion with chord at most
+\(\theta\) from one. A pinned root then has chord at most \(2\theta\).
+Thus the two thermal budgets are \(8p^2\) and \(2p^2\). Since
+\(\psi(wz)\leq2\psi(w)+2\psi(z)\), in the coordinates about \(B\) every
+root under the actual law satisfies
+\[
+ \beta\mathbb E_{A,t}\psi(w_i)\leq M_A,\qquad
+ M_A=2H_g(8p^2,2p^2)/\sigma_g+p^2 ,
+\]
+with the constants of \eqref{eq:ym-sourced-full-root-moment}. All
+older and unpinned current coordinates remain integrated.
+
+For the reference law use the cutoff
+\(N=\texttt{cutoff}(\beta')\) of \ymlean{WilsonReferenceTruncation}.
+Truncate both \(E_0\) and \(E_{k,T}\) before squaring each row.
+\path{selectedTruncatedEnergy_upper} bounds the truncated source
+by \(C_E S_W\) for every cutoff and \(T\).
+The truncated baseline keeps \(\lambda_W S_W\). The verified
+\path{reference_source_half_reserve} gives
+\(\sigma_E C_E\leq\lambda_W/2\). Consequently the entire truncated
+marked cost about any retained \(W\) is at least
+\(\beta\,\texttt{lowerRate}\sum_i\psi(w_i^W)/4\) in its own rooted
+coordinates. Here \texttt{lowerRate} is \(\lambda_W/65544\).
+The outgoing kernel remains exact and its relative cost is nonnegative.
+All truncated factors have coarse root-origin diameter at most
+\(d_N=8N+16\), including repetitions from winding.
+Each reference factor groups both whole squared rows and the Wilson
+term at one anchor. In the signed source these factors carry a minus
+sign. Their individual expanded path pairs can have either sign.
+\ymlean{WilsonRegionalNormalization}, \ymlean{WilsonMatchedRegionalNormalization}
+
+For a set \(J\) of current roots let \(J^+\) be its \(d_N\)-neighborhood.
+In the truncated conditional cost keep only factors meeting \(J\).
+Those factors are unchanged on resetting the roots outside \(J^+\)
+to one and replacing \(V\) by \(B\) except at outgoing rows meeting
+\(J\). There are at most \(3|J|\) such rows, and each changed retained
+link occurs in the reference lift on at most eight roots. Put
+\(m=M_J=\sum_{i\in J}\psi(x_i)\) and
+\(m_{\rm ext}=M_{J^+\setminus J}\) for the exterior collar mass.
+The kept cost \(R_{t,N}^J\) satisfies
+\begin{equation}\label{eq:ym-matched-cutoff-shell-cost}
+\begin{gathered}
+ \beta c_R m-\beta C_R m_{\rm ext}-48p^2|J|
+ \leq R_{t,N}^J \leq
+ \beta C_R(m+m_{\rm ext})+48p^2|J|,\\
+ c_R=\texttt{lowerRate}/8,\qquad C_R=512C_E+2 .
+\end{gathered}
+\end{equation}
+For the lower bound apply the counting reserve to the cropped roots
+and cropped retained field. Conversion from its own lift to the
+original chart loses at most half the interior mass and
+\(4\theta^2\) per changed retained row. The excluded factors are
+bounded above by the positive truncated cost evaluated with the
+interior reset to one and the flat target \(B\). Every excluded
+outgoing row already has that target, and excluded source factors
+are nonpositive. The flat upper bound is at most \(\beta C_R m_{\rm ext}\).
+For the upper bound retain the full positive cropped cost and drop
+the nonpositive source. Its energy is bounded by
+\(512\beta C_E(m+m_{\rm ext})\), by the flat reference upper bound.
+The relative kernel sum is at most \(s/4\) times the mass in the
+cropped target's own coordinates. That mass is at most
+\(2(m+m_{\rm ext})+8\theta^2|J_{\rm out}|\), where \(J_{\rm out}\)
+is the set of changed retained rows. These bounds give
+\eqref{eq:ym-matched-cutoff-shell-cost}.
+
+Conditioning on the outside of \(J\) integrates just the free roots
+in \(J\), with the thermal pins at their fixed values. The full
+conditional likelihood relative to the truncated one is at most
+\(\exp((1+t)|J|)\) by \path{marked_reference_ratio_cutoff},
+applied on the physical free links. No global comparison to the
+truncated partition is needed. Set
+\[
+ \epsilon=\frac{c_R}{16 C_R},\qquad \ell=\log(1+\epsilon),\qquad
+ \sigma_R=c_R/8,\qquad
+ K_R=8\log(4 C_R/c_R)+(C_R/2+96)p^2+2.
+\]
+On an event with \(m\geq u\) and \(m_{\rm ext}\leq\epsilon m\), and
+for any marked root set \(S_0\subseteq J\), the conditional integral
+of its indicator times \(e^{\sigma_R\beta M_{S_0}}\) is at most
+\(\exp(K_R|J|-c_R\beta u/4)\).
+In fact the denominator uses the upper action bound throughout the
+fiber. The two collar charges and the mark spend at most
+\((2C_R\epsilon+\sigma_R)\beta m\leq c_R\beta m/4\).
+One quarter of \(c_R\beta m\) pays the tail and one quarter
+gives the ratio of product Haar Laplace integrals. Changing precision
+from \(c_R/4\) to \(C_R\) costs at most
+\((4C_R/c_R)^8\) per free root. Each Dirac pin costs at most
+\(e^{C_Rp^2/2}\), and the two retained-action debits and the
+conditional likelihood give the other terms in \(K_R\).
+
+For nonempty \(S_0\) take shells of radius \(d_N r\) about it.
+The root count at radius \(r\) is at most
+\(\Gamma |S_0|(1+\epsilon)^r\), where
+\[
+ \Gamma=49(1+2d_N)^4 \frac{24(1+\epsilon)}{\ell^4}.
+\]
+This follows from the four-dimensional box count and
+\((r+1)^4\leq24 e^{(r+1)\ell}/\ell^4\). If \(M_{S_0}\geq m_0\),
+the first quiet shell has mass at least \((1+\epsilon)^r m_0\).
+The finite torus terminates the search. Put
+\(H_R=1+K_R\Gamma+\epsilon^{-1}\) and
+\(m_0=8H_R|S_0|/(c_R\beta)\). The high-mass conditional integrals,
+summed over shells, cost at most
+\(\sum_{r\geq0}e^{-H_R |S_0|(1+\epsilon)^r}\leq1\).
+Below \(m_0\) the mark costs at most \(e^{H_R|S_0|}\).
+It follows that the full marked reference law satisfies
+\begin{equation}\label{eq:ym-matched-reference-root-moments}
+ \log\mathbb E_{R,t} e^{\sigma_R\beta M_{S_0}}
+ \leq (H_R+1)|S_0|,\qquad
+ \beta\mathbb E_{R,t}\psi(x_i)\leq M_R=(H_R+1)/\sigma_R .
+\end{equation}
+The empty mark has moment one. To bound the constants, use
+\(N+1\leq C_N(1+\log\beta)\) with
+\(C_N=2+[\log(1+\texttt{tailBudget})+1]/\texttt{tailRate}\).
+Then \(\Gamma\leq\bar\Gamma(1+\log\beta)^4\), with
+\(\bar\Gamma=49(33 C_N)^4\,24(1+\epsilon)/\ell^4\).
+Take \(C'_R=[2+\epsilon^{-1}+K_R|_{p=1}\bar\Gamma]/\sigma_R\).
+This gives \(M_R\leq C'_R(1+p^2)(1+\log\beta)^4\) under the
+exact reference with the full selected source.
+
+\paragraph{Cancellation of the two leading scores.}
+Let \(Q\) be the quadratic Taylor cost at the flat lifts, using the
+unscaled Wilson action, both classical soft penalties with mass four,
+and the negative source with coefficient \(t\beta'/\beta\).
+The outer displacement is included as a separate linear variable with
+fixed value in the pin comparison. On the root variables with zero
+outer displacement the Hessian is a symmetric matrix \(H_t\) of real
+three-dimensional blocks. Its lower bound is
+\(g=(15/16)\texttt{fixedNoiseRate}(4,1)>0\).
+Before differentiation the first classical kernel history controls
+\(\kappa S_W(U)\), with \(\kappa=\texttt{localHistoryCoercivity}(4)\),
+so \(\sigma_E C_E\leq\kappa/16\) leaves
+\(15/16\) of the full classical action. Taking the flat second
+derivative and using \path{fixed_noise_le_historyAction} yields the
+stated matrix bound. All signs of the source are kept.
+\ymlean{SU2WilsonAveragedLocalHistory}, \ymlean{SU2WilsonAveragedFixedRoot}
+
+Let \(\eta=\texttt{factorDecayRate}/128\),
+\(a_k=80000e^{-\texttt{factorDecayRate}|k|_1/8}\) and
+\(l_{kh}=8+2(|k|_1+|h|_1)\) for integer offsets \(k,h\).
+The coefficient moment
+\[
+ C_W=10^8 e^{4\pi}\Bigl(1+\sum_{k,h}
+                 a_k a_h\,l_{kh}^{6}e^{2\eta l_{kh}}\Bigr)
+\]
+is finite. It bounds the weighted row sum of the source Hessian with
+weight \(e^{\eta d}\). Each pair term uses at most \(l_{kh}\) ordered
+link occurrences with pair diameter at most \(2l_{kh}\).
+Each root is met by at most \(6l_{kh}\) translated anchors for each
+pair. Differentiating twice marks up to \(l_{kh}^2\) ordered slots,
+including doubles at a repeated slot, and the coefficient is
+bounded by \(a_k a_h\). This also bounds every selected subfamily.
+Write \(D_*=16e^\pi\). The primitive Hessian uses at most \(33\)
+roots per factor, \(67\) incidences per root and range four.
+The Wilson and classical annular kernel jets at the flat field
+therefore give the total weighted row bound
+\[
+ B_H=10^6(1+D_*)^4 e^{4\eta}+C_W .
+\]
+These calculations apply before volume, all rotations, flat \(B\),
+the pin set and source anchors.
+\ymlean{WilsonKineticWindingResponse}, \ymlean{WilsonKineticWindingLocality}
+
+For a prescribed pin velocity \(A\), minimize this quadratic over
+the free root velocities with that value on \(P\) and zero outer
+velocity. Its free part \(d_F=-H_{t,FF}^{-1}H_{t,FP}A\) includes
+both the current free roots and all older roots. Put
+\(\mu=\min(\eta/2,\eta g/(2B_H))>0\). Conjugating the restricted
+matrix by \(e^{\mu d(\cdot,i)}\) changes its operator norm by
+at most \((\mu/\eta)B_H\), using the row and column Schur bounds.
+It follows by the inverse identity that each inverse block is
+bounded by \(2e^{-\mu d}/g\). With \(\nu_1=49(1+16)\), the origin
+count gives
+\[
+ \|d\|_1\leq C_L\|A\|_1,\qquad
+ C_L=1+\frac{2B_H}{g}\nu_1\,\texttt{exponentialVolumeBound}(4,\mu).
+\]
+In particular the bound is valid for arbitrary restrictions to
+\(F\). Translating the free roots by \(\exp(a d_F)\) preserves their
+Haar measure. Differentiate the partitions in this translated chart.
+The derivative is minus the mean of the actual translated cost
+score. For the reference law use the current part of the same shift.
+
+For a group root \(w\) write its projected displacement as
+\(\operatorname{Im}w\) in the left chart. The quadratic score uses
+these displacements as its first argument and \(d\) as its second.
+Stationarity makes the actual quadratic score independent of every
+free projected displacement. On the reference side its leading
+quadratic has first energy equal to the Schur elimination of the
+older rows. This uses the flat identity
+\path{integerEnergy_hessian_eq_generated} at \(B_1\), including
+the winding terms. The outgoing quadratic and the source are common.
+\path{pinned_schur_score_eq} identifies the two pairings, with
+the fixed outer displacement and current pins as the shared data.
+It also shows why one cannot substitute separate estimates on the
+magnitudes of the two unshifted scores.
+\ymlean{WilsonKineticWindingFlat}, \ymlean{WilsonMatchedRegionalNormalization}
+
+\paragraph{The nonlinear score debits.}
+Here are bounds with explicit coefficients for the use of the
+stationary cancellation. Set \(d_*=(4D_*\sqrt{34})^{-1}\) and
+\[
+ C_*=\frac{10^6(1+\texttt{kernelFourthBudget})D_*^4}{1-\cos d_*}.
+\]
+For a primitive factor including a normalized kernel row the
+difference between its actual rotated score and the classical
+quadratic pairing is bounded in absolute value by
+\[
+ C_* \Bigl(1+\beta\sum_{i\ {\rm in\ factor}}\psi(w_i)\Bigr)
+                      \sum_{i\ {\rm in\ factor}}\|d_i\|.
+\]
+An outer factor entry in this sum is the deterministic relative
+link \(V_e B_e^{-1}\) with velocity zero. To see the bound, in
+the local logarithms \(h_i\) write the moving link as
+\(\exp(a d_i)\exp(h_i)B_i\), with all reference letters unit.
+All word derivatives through order three have bounds \(D_*^r\)
+after division by the corresponding argument norms. This follows
+by assigning each differentiated slot to a letter and using the
+quaternion exponential series on \(\|h_i\|\leq\pi\).
+When every local \(\|h_i\|\leq d_*\), the normalized mean is in
+the annulus of radius at least one half along the segment from
+zero logs. The mixed third derivative in \(a,h,h\) is then
+bounded by \(25\beta\,\texttt{kernelFourthBudget}\,D_*^3\) times
+the argument norms. Taylor expansion in \(h\) bounds the score
+remainder by its squared log mass. The radial correction to the
+Hessian at the aligned field is bounded by
+\(2\,\texttt{kernelFourthBudget}\,D_*^2\), by the same annular
+radial bounds on the normalizer. The value of the score at zero
+logs is zero. Replacing the logs by projected displacements costs
+another squared log mass, since
+\(\|h-\operatorname{Im}\exp h\|\leq\|h\|^2\) and
+\(\|h\|^2\leq(\pi^2/2)\psi(\exp h)\) on the principal ball.
+On its complement some local root contributes
+\(1-\cos d_*\) to the potential, and the global first kernel
+bound and the bounded quadratic pairing give the same estimate
+with the displayed \(C_*\). The finite words for the Wilson
+plaquette satisfy the same estimates without a radial term.
+\ymlean{WilsonCurrentScoreRemainder}, \ymlean{WilsonKernelGlobalJets}
+
+For the complete winding energy use the half inner product of the
+two transported plaquette chords in each pair. The third derivative
+bound for that word is at most \(4(2e^\pi l_{kh})^3\).
+There is no annulus condition on these words. The same expansion
+through the projected displacement gives an error bounded by
+\(10^5 e^{3\pi}l_{kh}^3\) times the sum of root potentials times
+the sum of velocity norms in its support. The coefficient product
+is \(a_k a_h\). One factor of \(l_{kh}\) counts the potentials in
+the support and one counts translated anchors per displaced link.
+Summing with those counts, including the Wilson reserve, pays
+each winding score remainder in mean by \(C_W M\|d\|_1\) if
+\(\beta\mathbb E\psi(w_i)\leq M\). The same coefficient moment
+bounds the unscaled first variation of the complete energy by
+\(C_W\|d\|_1\), so putting \(\beta'\) in the reference instead of
+\(\beta\) costs at most \(bC_W\|d\|_1\). All sums are absolutely
+convergent after differentiation, including on finite tori where
+individual paths revisit a link.
+
+Combining the cancellation, the local moments and the incidence
+bound gives the following explicit sufficient bound on the
+derivative of \(\mathcal B_t\) along the pin motion:
+\[
+ C_L \|A\|_1\!
+ \left[67 C_*\bigl(2+34(M_A+M_R+p^2)\bigr)
+                       +C_W(2M_A+2M_R+b)\right].
+\]
+Here \(t\leq\sigma_E\leq1\) and \(\beta'\leq\beta\).
+The score estimates use all group configurations. The Taylor
+charts only serve to estimate the scores on a local annulus.
+Smooth compact integration and the summable word derivatives
+justify using the exact full-law score expectations. Join the
+two pinned values at each changed root by going to one and then
+to the final value along its exponential rays. This motion
+keeps all thermal pin bounds and has total \(\ell^1\) speed
+integral at most \(2\theta |S|\). Integration proves
+\eqref{eq:ym-matched-positive-boundary-increment}.
+For example, put \(\bar M_A=M_A|_{p=1}\) and use
+\[
+ C=2 C_L\bigl[67C_*(2+34(\bar M_A+C'_R+1))
+                       +C_W(2\bar M_A+2C'_R+1)\bigr].
+\]
+For \(p=p_0(1+\log\beta)^2\) with \(p_0\geq1\), any desired
+budget \(\delta p^2|S|\) is met at
+\(\beta\geq(C(2p_0+b)24^6/\delta)^4\), in addition to the above
+parameter requirements. This follows from
+\(1+\log\beta\leq24\beta^{1/24}\).
+
+\paragraph{The quadratic part of the reference source ratio.}
+Keep the common flat chart and let \(q_t(z,v)\) be the minimum of
+the classical quadratic \(Q\) over the older and free current roots,
+at pinned tangent values \(z\) and outer tangent values \(v\).
+Use \(z=(\operatorname{Im}\xi_i)_{i\in P}\) and
+\(v=(\operatorname{Im}(V_eB_e^{-1}))_e\) for the actual evaluations.
+For \(\Delta f=f(\xi)-f(\widetilde\xi)\) one then has
+\begin{equation}\label{eq:ym-matched-reference-source-quadratic}
+\begin{split}
+ &\left|\Delta\log(Z_{R,t}/Z_{R,0})+\beta\Delta(q_t-q_0)\right|\\
+ &\qquad\leq (2C+4C_LB_H)\,\frac{p}{\sqrt\beta}
+             [(1+p^2)(1+\log\beta)^4+b],|S| .
+\end{split}
+\end{equation}
+Indeed the reference side of the stationary score comparison gives
+the derivative of \(q_t\) in the pin directions \(A\). The actual
+projected pin velocity is \(\operatorname{Im}(A_i\xi_i)\), whose
+difference from \(A_i\) has norm at most \(\theta\|A_i\|\).
+The stationary pairing can be evaluated with all free entries set
+to zero. Every remaining displacement has norm at most \(\theta\).
+The row budget including the outer columns and the \(\ell^1\) shift
+bound therefore charge the projection correction at most
+\(C_LB_H p^2\|A\|_1\) for each tilt. Integrate the two derivative
+bounds along the same pin paths to get
+\eqref{eq:ym-matched-reference-source-quadratic}.
+
+The full signed quadratic, before minimizing, stays between
+\(15/16\) and one times the unsourced quadratic by the classical
+source debit. Thus \((15/16)q_0\leq q_t\leq q_0\) pointwise on the
+pin and outer tangents. The leading increment in
+\eqref{eq:ym-matched-reference-source-quadratic} is retained as the
+actual sourced quadratic reference term. The argument gives an
+order-zero increment of the nonlinear remainder. The scalar ratio
+at the base exterior and the spatial and differentiated bounds for
+this factor still belong to the connected ledger.
+
+\paragraph{Using only local gauges on a large torus.}
+\label{par:matched-local-gauge}
+For sufficiently large side, the estimate needs only plaquette
+regularity of \(V\). Assume \(\|q(V_p)-1\|\leq\theta\) at every
+retained plaquette and pin the current roots within log radius
+\(\theta\) relative to the actual lift \(RV\).
+Keep the same couplings and source. Move each changed pin via one
+in its coordinates relative to \(RV\), preserving the thermal
+condition and total speed bound. There is an explicit radius
+\(R_\beta=O((1+\log\beta)^2)\) and a constant
+\(C_{\rm loc}\) preceding volume such that on outer side
+\(L\geq 2R_\beta+3\),
+\begin{equation}\label{eq:ym-matched-local-gauge-increment}
+ |\mathcal B_t(\xi)-\mathcal B_t(\widetilde\xi)|
+ \leq C_{\rm loc}\,\frac{p}{\sqrt\beta}
+       [(1+p^2)(1+\log\beta)^8+b]\,|S|.
+\end{equation}
+The estimate uses both exact Haar laws with the same source.
+
+Change the pins successively, so it suffices to follow a motion
+at a single root at coarse origin \(i_0\). Put \(\nu=\mu/2\).
+The same restricted inverse proof gives
+\[
+ \sum_i e^{\nu d(i,i_0)}\|d_i\|
+ \leq C_{L,w}\|A_{i_0}\|,\qquad
+ C_{L,w}=1+\frac{2B_H}{g}\nu_1
+                  \texttt{exponentialVolumeBound}(4,\mu-\nu).
+\]
+Indeed for every source column use the inverse block estimate,
+the triangle inequality for the weight, and the weighted column
+budget of \(H_t\). Set
+\(r_\beta=\lceil 8+\log\beta/\nu\rceil\).
+Velocity contributions at distance greater than \(r_\beta\)
+are bounded with the global group potentials, at cost
+\(O(\beta e^{-\nu r_\beta})\|A_{i_0}\|\). In the winding terms
+also remove lengths \(l_{kh}>r_\beta/2\) using the coefficient
+moment, at cost \(O(\beta e^{-\eta r_\beta})\|A_{i_0}\|\).
+The implied constants come from \(C_*,C_W,C_{L,w}\).
+Both tail costs are \(O(1)\|A_{i_0}\|\).
+Every remaining score factor lies within \(2r_\beta\) of the
+changed root. This localizes the error terms. The stationary
+equality still uses the full matrix and all winding rows.
+
+The moment \eqref{eq:ym-matched-reference-root-moments} for a
+single root also has a local version. For this purpose take
+\(d_N=8\texttt{cutoff}(\beta)+16\) as an upper bound on the
+truncated range. Define
+\[
+ \Gamma_{1/2}=49(1+2d_N)^4\,24e^{\ell/2}/(\ell/2)^4,\qquad
+ j_* = 1+\left\lceil 2\log(1+\beta\Gamma_{1/2})/\ell\right\rceil.
+\]
+The same box count gives \(|J_j|\leq\Gamma_{1/2}e^{j\ell/2}\)
+for the shells around the marked root. If all shells before
+\(j_*\) were loud above the mass threshold \(m_0\), the last
+shell would have mass at least \(m_0e^{j_*\ell}\).
+But its mass is at most \(2\Gamma_{1/2}e^{j_*\ell/2}\), since
+each potential is at most two. These inequalities conflict by
+the choice of \(j_*\) and \(m_0\geq8/(c_R\beta)\).
+Thus the local moment requires thermal chord bounds for pins
+and retained rows only out to radius \(d_N(j_*+1)+4\) from the
+marked root. Its proof conditions on the actual outside of these
+shells and keeps all reference tails. Take
+\(R_\beta=2r_\beta+d_N(j_*+2)+8\).
+
+In the translated cube of that radius about \(i_0\) use the
+ordered coordinate path from its lower corner as a gauge.
+For an edge in direction \(\mu\), move the appended \(\mu\)-edge
+past the later coordinate segments of that path. Each interchange
+changes the word by one parallel-transported plaquette and there
+are at most \(6R_\beta\) interchanges. By unitary multiplication
+and the triangle inequality the transformed link has chord at
+most \(6(R_\beta+1)\theta\) from one. The cube embeds in the
+torus under the side hypothesis, even when it crosses a periodic
+coordinate seam. Extend the gauge to all other vertices.
+The two actual lifts of this gauge are constant on the appropriate
+parity cells. The identities \path{referenceLift_gaugeAct} and
+\path{gauge_fixedRootMap_conjugate} and component Haar conjugation
+carry the same current and older partition integrals, including
+their pins and the source. The pin velocities are rotated
+isometrically. This is a change of variables on the whole group.
+\ymlean{WilsonBlockGauge}, \ymlean{SU2WilsonAveragedHaarFrames}
+
+Take the flat comparison field to be identity in this gauge. On
+the whole moment neighborhood the retained and pinned root chords
+are at most \(7(R_\beta+1)\theta\) in the fixed identity chart.
+The local reference shell proof uses this chord bound in place
+of the log bound in its potential budgets. The actual moments
+in the original reference about the physical \(V\) still use
+its plaquette bound and thermal pins. Their transformation into
+the identity chart costs at most \(2\) times the original moment
+and \(49(R_\beta+1)^2p^2\). The reference moment is bounded by
+\(C'_R(1+49(R_\beta+1)^2 p^2)(1+\log\beta)^4\)
+on each root in range of the remaining score factors. Use these
+bounds in the stationary score comparison and add the two tail
+costs. Write \(\bar\Gamma_{1/2}\) for \(\Gamma_{1/2}\) with
+\((1+2d_N)\) replaced by \(33 C_N\). From the formulas for
+\(r_\beta\) and \(j_*\),
+\[
+\begin{aligned}
+ R_\beta+1 &\le C_{\rm box}(1+\log\beta)^2,\\
+ C_{\rm box} &= 2(9+\nu^{-1})+
+ 16 C_N\bigl[4+2(\log(1+\bar\Gamma_{1/2})+5)/\ell\bigr]+9 .
+\end{aligned}
+\]
+Integration now gives \eqref{eq:ym-matched-local-gauge-increment},
+for example with
+\[
+ C_{\rm loc}=10^8 C_{L,w}(1+C_{\rm box})^2
+                     (1+C_*+C_W)(1+\bar M_A+C'_R).
+\]
+This price is \(o(p^2)|S|\) in the frozen logarithmic window.
+The small-side regime requires a different treatment of wrapping
+backgrounds. The connected activity reconstruction, differentiated
+interfaces, reference source budgets and depth-uniform preservation
+remain open.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -24098,7 +24605,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/b0e426480da4f3d4438c935a68af8c8e44072735/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{b0e426480d}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/4ad7742dd1b2d1a9c28f1957e7afe4ddd619801f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{4ad7742dd1}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -24189,6 +24696,17 @@ same-trial reference ratio, and a translated full-Haar Jensen bound.
 actual unsourced bad-mask integral with explicit regional oscillation.
 Equations \eqref{eq:ym-flat-thermal-holonomy} and
 \eqref{eq:thermal-one-root-bulk-obstruction} are analytic consequences.
+\ymlean{WilsonMatchedRegionalNormalization} proves the selected
+finite-path energy majorant and coercivity with the same positive source.
+Its exact regional likelihood bound compares the full and truncated
+references on the same pinned physical fiber, with both normalizers.
+The identity \path{pinned_schur_score_eq} eliminates the older rows and
+identifies the common pinned stationary score, including signed extra rows.
+The matched boundary increments
+\eqref{eq:ym-matched-positive-boundary-increment} and
+\eqref{eq:ym-matched-local-gauge-increment} and the quadratic source
+increment \eqref{eq:ym-matched-reference-source-quadratic} use these
+results analytically.
 \ymlean{WilsonFlatPriorResponse} proves
 \path{tendsto_retainedScore_moment}, \path{tendsto_retainedScore_variance},
 \path{tendsto_generatedCurvature} and \path{eventually_constantScore_variance_gt}.

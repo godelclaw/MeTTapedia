@@ -1555,8 +1555,13 @@ excess against the uncut reference. An analytic two-seam argument bounds
 the flat holonomy factor at finite temperature. A periodic thermal exterior
 makes the actual raw bad-insertion ratio diverge with volume on a one-root
 fiber, including any bounded additive decrease in the reference coupling.
-The matched bulk factor and its connected interface responses still have
-to be controlled in the full activity.
+The [matched comparison](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonMatchedRegionalNormalization.lean)
+checks the marked reference cutoff and the common pinned quadratic score.
+The analytic entry estimate charges a paired thermal boundary increment
+below the bad-field budget at large inverse coupling, with the same
+positive source in both normalized full Haar laws. Differentiated
+connected activities, the reference source ratio and the repeatable
+weak-coupling step remain open.
 
 ## Status discipline
 

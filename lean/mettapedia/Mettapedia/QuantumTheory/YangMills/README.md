@@ -4603,6 +4603,21 @@ including any bounded additive decrease in `beta'`. The connected
 regional estimate with common bulk and differentiated interfaces remains
 open.
 
+[WilsonMatchedRegionalNormalization.lean](WilsonMatchedRegionalNormalization.lean)
+truncates the positive reference and the selected source before squaring
+their rows. The cutoff keeps the same Wilson upper bound and at least
+half the bare Wilson reserve at the frozen source rate. For precision
+`beta' >= 0`, tilt `t >= 0` and any free link set `S`, the normalized
+full reference likelihood relative to the cutoff at `cutoff beta'` is
+bounded by `exp((1+t)*card S)`. The outgoing kernel and both conditional
+denominators are exact. The pinned Schur score identity allows signed
+extra rows and a common stationary shift. The manuscript uses these
+theorems analytically at Wilson entry to match the boundary increments
+with the same positive source in both full Haar laws. The estimate is
+uniform about flat references and extends to plaquette-regular retained
+fields on tori large enough for the specified local gauge cube. The
+differentiated connected activities and depth-uniform reserve remain open.
+
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any
 flat retained field, including flat holonomy. A configuration of large
