@@ -7173,6 +7173,17 @@ and thermal selected logs. Its threshold precedes volume, selected
 supports and frames at fixed `j`. The required depth-uniform sourced
 reserve remains open.
 
+[WilsonFlatPriorResponse.lean](WilsonFlatPriorResponse.lean)
+computes the full-Haar retained score variance and signed curvature
+asymptotics for the actual generated Wilson prior at any flat
+retention, including nontrivial holonomy. Fix volume and depth and
+write `Q` for the complete Gaussian Schur cost. The variance divided by
+`β` tends to `α‖A‖₂² - 2Q(A)`, and the generated curvature divided
+by `β` tends to `2Q(A)`. A constant non-gauge direction at the
+identity saturates the leading contact at `α = 4`, so the raw score
+variance can be of order `β`. The running sourced comparison requires
+a separate volume- and depth-uniform error bound.
+
 [WilsonCanonicalHistoryInstability.lean](WilsonCanonicalHistoryInstability.lean)
 gives a thermal curved background in every coarsest volume at each
 depth \(J\geq3\), with \(\beta=16^J\) and \(s=4\beta\). All its

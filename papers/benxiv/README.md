@@ -526,6 +526,13 @@ The threshold is uniform in spatial volume and bounded by a
 polynomial in the thermal budgets at each fixed depth. The running step still requires
 a depth-uniform reserve for its actual sourced generated states.
 
+The actual generated prior also has a full-Haar thermal response limit
+at every flat retained holonomy, with volume and depth fixed first.
+The contact and score variance divided by `β` have a signed difference
+equal in the limit to twice the complete Gaussian Schur cost. A
+constant non-gauge direction saturates the leading variance at the
+identity. The running step still needs uniform control of the signed error.
+
 The exact pinned first-generated regional law also has a joint tail
 for current roots about prescribed centers at curved retained fields.
 It integrates the older variables over full Haar and uses the actual

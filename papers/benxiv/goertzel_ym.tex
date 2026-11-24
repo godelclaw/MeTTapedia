@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/17cf937dab9f2c91792c3ee174b61a9146fa67dc/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/17cf937dab9f2c91792c3ee174b61a9146fa67dc/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/13ca998aeff94b716c3f015200d64c24661fc606/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/13ca998aeff94b716c3f015200d64c24661fc606/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -84,6 +84,8 @@ Haar contacts. Its coupling threshold is independent of spatial volume
 and bounded by a polynomial in the thermal budgets.
 At flat retention, the pinned minimum shift, two-layer source gradient,
 and spatial localization of identity-pin jets have depth-uniform bounds.
+At fixed volume and depth, the full-Haar signed response has the exact
+flat Gaussian Schur limit at every flat holonomy.
 Thermal-quiet examples refute log-coordinate convexity of the full
 forward prior.
 
@@ -20801,6 +20803,44 @@ the comparison to the canonical reference history depend on \(j\).
 The sourced reserve with constants uniform in depth is a separate
 running-step obligation.
 
+\paragraph{Full-Haar incoming response at flat retention.}
+Fix a finite volume, $j+1$ eliminations and $\alpha>0$. Let $V$ be flat
+with arbitrary holonomy. Along the retained rotation
+$x\mapsto\exp(xA)V$, keep the independent group history fixed in its
+rooted coordinates at $V$. Let $S_\beta$ and $C_\beta$ be the first
+and second derivatives of the history cost at $x=0$. The last kernel
+gives these marks. The posterior $\mu_{\beta,V}$ retains the original
+Wilson action and every normalized kernel in the history.
+For $\beta=t^{-2}$, all moments of $tS_\beta$ converge as $t\downarrow0$
+to those of the linear score of the complete flat Gaussian.
+Write $Q_{j,V,\alpha}$ for the generated quadratic energy after
+Gaussian elimination. The three limits are
+\begin{align*}
+ \lim_{\beta\to\infty}\frac{\operatorname{Var}_{\mu_{\beta,V}}(S_\beta)}{\beta}
+ &=\alpha\|A\|_2^2-2Q_{j,V,\alpha}(A),\\
+ \lim_{\beta\to\infty}\frac{\mathbb E_{\mu_{\beta,V}} C_\beta}{\beta}
+ &=\alpha\|A\|_2^2,\\
+ \lim_{\beta\to\infty}\frac{G''_\beta(0)}{\beta}
+ &=2Q_{j,V,\alpha}(A).
+\end{align*}
+Here $G_\beta$ is the actual generated free energy along that rotation.
+\mbox{\ymlean{WilsonFlatPriorResponse}} uses polynomial domination of
+the thermal marks, the aligned value of the contact, and the full
+Gaussian square completion. The winding dependence in
+$Q_{j,V,\alpha}$ is retained.
+
+For $V=1$, $\alpha=4$ and a constant nonzero $A$, the sum of a
+periodic gauge gradient along any fixed lattice direction is zero,
+so this $A$ is outside the gauge gradients. Its covariant curl and
+Schur cost vanish. The raw variance divided by $\beta$ tends to
+$4\|A\|_2^2$ and the divided signed curvature tends to zero.
+Every bound $\operatorname{Var}(S_\beta)\leq c\beta\|A\|_2^2$ with
+$c<4$ fails eventually along this direction. The comparison for
+the running step must preserve the contact--variance cancellation.
+The theorem fixes volume and depth before taking the limit. A
+depth- and volume-uniform error for the signed comparison under the
+actual running sourced law remains open.
+
 \paragraph{The signed current reserve at identity pins.}
 For \(4\leq\alpha\leq8\), keep the same fixed history depth and take the
 retained field and the selected current roots at the identity. Now
@@ -22783,7 +22823,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/17cf937dab9f2c91792c3ee174b61a9146fa67dc/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{17cf937dab}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/13ca998aeff94b716c3f015200d64c24661fc606/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{13ca998aef}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -22828,6 +22868,9 @@ mark variance. \ymlean{WilsonCollarNormalization} proves
 \path{factorGroupRay_remainder_bounds} and \path{sum_factorAffineScore}.
 \ymlean{WilsonSelectedHistoryReserve} proves
 \path{selectedLogCost_full_law_second} and \path{selectedLogCost_second_ge}.
+\ymlean{WilsonFlatPriorResponse} proves
+\path{tendsto_retainedScore_moment}, \path{tendsto_retainedScore_variance},
+\path{tendsto_generatedCurvature} and \path{eventually_constantScore_variance_gt}.
 \ymlean{WilsonGeneratedRegionalTail} identifies the exact pinned
 first-generated marginal and proves
 \path{currentLaw_centered_failure_pattern} at thermally curved retention
