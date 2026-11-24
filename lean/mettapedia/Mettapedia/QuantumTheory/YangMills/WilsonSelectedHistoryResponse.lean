@@ -275,7 +275,8 @@ section CurvedSchur
 
 variable {β α : ℝ} {V : Field n}
 
-private theorem coordinateMass_joinSelected (S : Finset (NoiseIndex n j))
+/-- The squared mass splits between selected and free coordinates. -/
+theorem coordinateMass_joinSelected (S : Finset (NoiseIndex n j))
     (A : S → Vector) (m : Complement n j S → Vector) :
     coordinateMass (joinSelectedLinear S (A,m)) = coordinateMass A + coordinateMass m := by
   let f (i : NoiseIndex n j) := ‖joinSelectedLinear S (A,m) i‖^2
@@ -824,11 +825,17 @@ private theorem contDiff_quaternion_pinnedRay {X : Type*}
       contDiff_quaternion_expChart.comp ((ht.div_const 2).smul contDiff_const)
     exact (hx.mul (hu ⟨i,hi⟩)).mul ((contDiff_const.mul hx).mul contDiff_const)
 
+/-- A factor on the translated ray based at a free group configuration. -/
+def factorGroupRay (β α : ℝ) (V : Field n) (a A : S → Vector)
+    (c : Complement n j S → SU2) (m : Complement n j S → Vector)
+    (f : FactorIndex n j) (u : Complement n j S → SU2) (t : ℝ) : ℝ :=
+  factorValue n j β α V f (pinnedRay a A c m t u)
+
 /-- The actual factors in the translated logarithmic cost. -/
 def rayFactor (β α : ℝ) (V : Field n) (a A : S → Vector)
     (c : Complement n j S → SU2) (m : Complement n j S → Vector)
     (f : FactorIndex n j) (p : ℝ × (Complement n j S → Vector)) : ℝ :=
-  factorValue n j β α V f (pinnedRay a A c m p.1 (centeredFreeField c p.2))
+  factorGroupRay β α V a A c m f (centeredFreeField c p.2) p.1
 
 theorem contDiff_rayFactor (β α : ℝ) (V : Field n) (a A : S → Vector)
     (c : Complement n j S → SU2) (m : Complement n j S → Vector) (f : FactorIndex n j) :
@@ -836,6 +843,78 @@ theorem contDiff_rayFactor (β α : ℝ) (V : Field n) (a A : S → Vector)
   contDiff_factorValue β α V _ (contDiff_quaternion_pinnedRay a A c m _ contDiff_fst _ (fun i => by
     simp only [centeredFreeField,quaternion_mul]
     exact (contDiff_quaternion_expChart.comp (by fun_prop)).mul contDiff_const)) f
+
+/-- The first two ray derivatives are continuous marks on the full
+free Haar space. Local quaternion charts about each free field suffice. -/
+theorem continuous_factorGroupRay_jets (β α : ℝ) (V : Field n) (a A : S → Vector)
+    (c : Complement n j S → SU2) (m : Complement n j S → Vector) (f : FactorIndex n j) :
+    Continuous (fun u => deriv (factorGroupRay β α V a A c m f u) 0) ∧
+      Continuous (fun u => deriv (deriv (factorGroupRay β α V a A c m f u)) 0) := by
+  let U := Complement n j S → SU2
+  let B := Complement n j S → Vector
+  let H := factorGroupRay β α V a A c m f
+  have heach (u : U) :
+      ContinuousAt (fun v => deriv (H v) 0) u ∧
+      ContinuousAt (fun v => deriv (deriv (H v)) 0) u := by
+    let x (b : B) : U := fun i => hemisphereChart (b i)*u i
+    let G (p : ℝ × B) := H (x p.2) p.1
+    have hG : ContDiff ℝ ω G :=
+      contDiff_factorValue β α V _
+        (contDiff_quaternion_pinnedRay a A c m _ contDiff_fst _ (fun i => by
+          simp only [x,quaternion_mul]
+          exact (contDiff_hemisphereChart.comp (by fun_prop)).mul contDiff_const)) f
+    let L (b : B) : ℝ × B := (0,b)
+    let d : ℝ × B := (1,0)
+    have hL : Continuous L := continuous_const.prodMk continuous_id
+    have hfirst : Continuous (fun b : B => deriv (H (x b)) 0) := by
+      have he (b : B) : fderiv ℝ G (L b) d = deriv (H (x b)) 0 := by
+        simpa only [G,L,d] using vertical_ray G (hG.differentiable (by simp)) b
+      simp_rw [← he]
+      exact ((hG.continuous_fderiv (by simp)).comp hL).clm_apply continuous_const
+    have hsecond : Continuous (fun b : B => deriv (deriv (H (x b))) 0) := by
+      have he (b : B) :
+          fderiv ℝ (fderiv ℝ G) (L b) d d = deriv (deriv (H (x b))) 0 := by
+        have hh := deriv2_ray_at (hG.contDiffAt (x := L b) |>.of_le (by simp)) d
+        simpa only [G,L,d,Prod.smul_mk,Prod.mk_add_mk,smul_eq_mul,mul_one,
+          smul_zero,zero_add,add_zero] using hh.symm
+      simp_rw [← he]
+      have hd := (hG.fderiv_right (m := ω) (by simp)).continuous_fderiv (by simp)
+      exact (((hd.comp hL).clm_apply continuous_const).clm_apply continuous_const)
+    let q (v : U) (i : Complement n j S) := quaternion (v i*(u i)⁻¹)
+    let b (v : U) : B := fun i => hemisphereCoordinate (q v i)
+    have hq (i : Complement n j S) : Continuous (fun v : U => q v i) :=
+      SU2WilsonCoordinates.continuous_quaternion.comp ((continuous_apply i).mul continuous_const)
+    have hq₀ (i : Complement n j S) : q u i = 1 := by
+      change quaternion (u i*(u i)⁻¹) = 1
+      rw [mul_inv_cancel,SU2WilsonCoordinates.quaternion_one]
+    have hb : ContinuousAt b u := by
+      apply continuousAt_pi.2
+      intro i
+      apply ContinuousAt.comp (f := fun v : U => q v i)
+        (g := hemisphereCoordinate) _ (hq i).continuousAt
+      apply (contDiffAt_hemisphereCoordinate _).continuousAt
+      rw [hq₀]
+      norm_num
+    have hp (i : Complement n j S) : ∀ᶠ v in 𝓝 u, 0 < (q v i).re := by
+      have h := (realCLM.continuous.comp (hq i)).continuousAt (x := u)
+      have h' : ∀ᶠ r : ℝ in 𝓝 (realCLM (q u i)), 0 < r := by
+        change Set.Ioi 0 ∈ 𝓝 (q u i).re
+        rw [hq₀,Quaternion.re_one]
+        exact Ioi_mem_nhds zero_lt_one
+      exact h.tendsto.eventually h'
+    have hEq : (fun v => x (b v)) =ᶠ[𝓝 u] id := by
+      filter_upwards [Filter.eventually_all.mpr hp] with v hv
+      funext i
+      change hemisphereChart (hemisphereCoordinate (quaternion (v i*(u i)⁻¹)))*u i = v i
+      rw [hemisphereChart_coordinate _ (hv i)]
+      group
+    constructor
+    · exact (hfirst.continuousAt.comp (f := b) hb).congr
+        (hEq.mono (fun v hv => congrArg (fun z => deriv (H z) 0) hv))
+    · exact (hsecond.continuousAt.comp (f := b) hb).congr
+        (hEq.mono (fun v hv => congrArg (fun z => deriv (deriv (H z)) 0) hv))
+  exact ⟨continuous_iff_continuousAt.mpr (fun u => (heach u).1),
+    continuous_iff_continuousAt.mpr (fun u => (heach u).2)⟩
 
 theorem rayCost_eq_sum_rayFactor (β α : ℝ) (V : Field n) (a A : S → Vector)
     (c : Complement n j S → SU2) (m : Complement n j S → Vector)

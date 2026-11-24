@@ -41,7 +41,7 @@ open WilsonCollarPartition (exteriorCost regionalLogPartition continuous_regiona
 open WilsonCollarSpatial (Chart HistoryBounds)
 open WilsonHistoryLocalConfinement (curvedHessianRate curvedRegularRadius)
 open WilsonWeightedHistoryHessian (rowBudget curvedRegularRadius_le)
-open WilsonHistoryCollarConcentration (pinnedLaw)
+open WilsonHistoryCollarConcentration (pinnedLaw curvedNoiseSourceRate)
 open CompactTransferGap.IntegralKernel (integrable_continuous_fun)
 open WilsonReplicaPartition
 open WilsonReplicaChart
@@ -1434,7 +1434,7 @@ theorem exteriorAmplitude_le_coupling_sq {α β rate r uV uP : ℝ} (j : ℕ)
     0 ≤ exteriorAmplitude α β j rate r uV uV uP ∧
       exteriorAmplitude α β j rate r uV uV uP ≤
         β^2*(4*volumeFactor (rate/256) j*
-          Real.exp (2*curvedShellBudget α j uV uP+1+5*(rate/32)) *
+          Real.exp (5*(rate/32)) *
           (meanSeriesBound α j rate (r^2/2) uV)^2) := by
   let η := rate/32
   let M := volumeFactor (η/8) j
@@ -1453,11 +1453,22 @@ theorem exteriorAmplitude_le_coupling_sq {α β rate r uV uP : ℝ} (j : ℕ)
     linarith only [h]
   have hd₀ : 0 < 1-ρ*(β^2*stepBudget η K j) := by linarith only [hd]
   have hρ₀ : 0 ≤ ρ := by dsimp only [ρ,chartTail]; positivity
-  have hρ : ρ ≤ 2*Real.exp H := by
-    apply mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by norm_num)
-    change H-β*WilsonHistoryCollarConcentration.curvedNoiseSourceRate α j*(1-Real.cos r) ≤ H
-    exact sub_le_self _ (mul_nonneg (mul_nonneg hβ₀ (curvedNoiseSourceRate_pos hα j).le)
-      (sub_nonneg.mpr (Real.cos_le_one _)))
+  have hρ : ρ ≤ 2 := by
+    let τ := curvedNoiseSourceRate α j*(1-Real.cos r)
+    have hτ : 0 < τ := mul_pos (curvedNoiseSourceRate_pos hα j)
+      (sub_pos.mpr (by simpa only [Real.cos_zero] using Real.cos_lt_cos_of_nonneg_of_le_pi le_rfl hrπ hr))
+    have ht : 2*(H + Real.log (1+32*stepBudget η K j/τ^2))/τ ≤ β :=
+      (le_max_right _ _).trans hthreshold
+    have hlog : 0 ≤ Real.log (1+32*stepBudget η K j/τ^2) :=
+      Real.log_nonneg (le_add_of_nonneg_right (by positivity [WilsonReplicaPaths.stepBudget_nonneg hη hK j]))
+    have h := (div_le_iff₀ hτ).mp ht
+    have he : H-β*τ ≤ 0 := by linarith only [h,hlog,mul_nonneg hβ₀ hτ.le]
+    have hcap : ρ ≤ 2*1 := by
+      apply mul_le_mul_of_nonneg_left (Real.exp_le_one_iff.mpr ?_) (by norm_num)
+      dsimp only [τ] at he
+      change H-β*curvedNoiseSourceRate α j*(1-Real.cos r) ≤ 0
+      simpa only [mul_assoc] using he
+    simpa only [mul_one] using hcap
   have hden : 0 < 1-Real.exp (-η/2) := sub_pos.mpr (Real.exp_lt_one_iff.mpr (by linarith))
   let a := 2*Real.exp (rate/2+η)*M/(1-Real.exp (-η/2))
   have ha : 0 ≤ a :=
@@ -1478,7 +1489,7 @@ theorem exteriorAmplitude_le_coupling_sq {α β rate r uV uP : ℝ} (j : ℕ)
   have hZ₀ : 0 ≤ Z := by
     unfold Z meanSeriesBound boundaryBudget
     positivity [upperCostFactor_pos hα.le]
-  have hfrac : M*ρ/(1-ρ*(β^2*stepBudget η K j)) ≤ 4*M*Real.exp H := by
+  have hfrac : M*ρ/(1-ρ*(β^2*stepBudget η K j)) ≤ 4*M := by
     calc
       _ ≤ M*ρ/(1/2) := div_le_div_of_nonneg_left (mul_nonneg hM hρ₀) (by norm_num) hd
       _ ≤ _ := by linarith only [mul_le_mul_of_nonneg_left hρ hM]
@@ -1488,10 +1499,9 @@ theorem exteriorAmplitude_le_coupling_sq {α β rate r uV uP : ℝ} (j : ℕ)
     (pow_le_pow_left₀ hZ₀ hZ 2) (sq_nonneg Z) (by positivity)
   refine hpay.trans_eq ?_
   calc
-    _ = (4*M)*(Real.exp H*Real.exp (5*η))*(β*Z₀)^2 := by ring
+    _ = (4*M)*Real.exp (5*η)*(β*Z₀)^2 := rfl
     _ = _ := by
-      rw [←Real.exp_add]
-      change 4*volumeFactor (η/8) j*Real.exp (H+5*η)*(β*Z₀)^2 = _
+      change 4*volumeFactor (η/8) j*Real.exp (5*η)*(β*Z₀)^2 = _
       rw [show η/8 = rate/256 by dsimp only [η]; ring]
       ring
 
@@ -1548,7 +1558,7 @@ theorem variance_pinnedLaw_factor_sum_le {α : ℝ} (j : ℕ) (hα : 0 < α) (h�
     let rate := curvedChartRate α j
     let η := rate/32
     let C := Real.exp (rate/2) + 2*volumeFactor (η/8) j*
-      Real.exp (2*curvedShellBudget α j uV uP+1+5*η) * (meanSeriesBound α j rate (r^2/2) uV)^2
+      Real.exp (5*η) * (meanSeriesBound α j rate (r^2/2) uV)^2
     variance (fun x => ∑ f, w f*F f x) (pinnedLaw n j β α V P ξ) ≤
       (67*volumeFactor (η/32) j*B^(7/8:ℝ)*(L^2*C)^(1/8:ℝ))*Real.sqrt β * ∑ f, (w f)^2 := by
   intro rate η C

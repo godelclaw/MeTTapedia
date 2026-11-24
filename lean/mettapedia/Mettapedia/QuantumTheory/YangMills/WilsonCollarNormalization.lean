@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oruzi
 -/
 import Mettapedia.QuantumTheory.YangMills.WilsonHistoryCollarConcentration
+import Mathlib.Analysis.Convex.Integral
+import Mathlib.Analysis.Convex.SpecificFunctions.Pow
 
 /-!
 # Root chart restrictions under the full Wilson regional law
@@ -168,6 +170,86 @@ theorem pinnedLaw_chordMass_moment (n j : ℕ) {α β uV uP : ℝ}
   rw [integral_const_mul]
   exact mul_le_mul_of_nonneg_left
     (regionLaw_local_exponential_moment n j hα hβ huV huP V hV D ξ hξ T) ha
+
+/-- Scaling the local exponential source by its entropy gives polynomial
+dependence on the thermal budgets in every fixed moment. -/
+theorem pinnedLaw_chordMass_scaled_moment (n j : ℕ) {α β uV uP : ℝ}
+    (hα : 0 < α) (hβ : 0 < β) (huV : 0 ≤ uV) (huP : 0 ≤ uP)
+    (V : Field n) (hV : ∀ p, β*SU2WilsonAssembly.ScaleTwo.plaquetteAction p V ≤ uV)
+    (P : Finset (NoiseIndex n j)) (ξ : NoiseConfig n j)
+    (hξ : ∀ i ∈ collar n j Pᶜ, i ∉ Pᶜ → β*potential (ξ i) ≤ uP)
+    (T : Finset (↑(Pᶜ) : Type _)) (k : ℕ) :
+    let H := (2*curvedShellBudget α j uV uP+1)*T.card
+    (∫ x, (∑ i ∈ T, ‖quaternion (x i)-1‖^2)^k
+      ∂pinnedLaw n j β α V P ξ) ≤
+      (k.factorial : ℝ)*(2*(1+|H|)/(β*curvedNoiseSourceRate α j))^k * Real.exp 1 := by
+  intro H
+  let μ := pinnedLaw n j β α V P ξ
+  let t := β*curvedNoiseSourceRate α j/2
+  let a := 1+|H|
+  let q := a⁻¹
+  let s (x : NoiseConfig n j) := ∑ i ∈ T, ‖quaternion (x i)-1‖^2
+  have ht : 0 < t := by dsimp only [t]; positivity [curvedNoiseSourceRate_pos hα j]
+  have ha : 1 ≤ a := le_add_of_nonneg_right (abs_nonneg _)
+  have ha' : 0 < a := zero_lt_one.trans_le ha
+  have hq : 0 ≤ q := inv_nonneg.mpr ha'.le
+  have hq1 : q ≤ 1 := inv_le_one_of_one_le₀ ha
+  have hqpos : 0 < q := inv_pos.mpr ha'
+  have hs : Continuous s := by dsimp only [s]; fun_prop
+  have hs0 (x : NoiseConfig n j) : 0 ≤ s x := sum_nonneg (fun _ _ => sq_nonneg _)
+  let Y (x : NoiseConfig n j) := Real.exp (t*s x)
+  have hY : Continuous Y := (hs.const_mul t).rexp
+  have he : (∫ x, Y x ∂μ) ≤ Real.exp H := by
+    let F (x : (Pᶜ : Finset (NoiseIndex n j)) → SU2) :=
+      Real.exp (β*curvedNoiseSourceRate α j*selectedPotential T x)
+    have hF : Continuous F := ((continuous_selectedPotential T).const_mul _).rexp
+    have ht' := integral_regionLaw_eq_pinnedLaw n j β α V Pᶜ ξ F hF.measurable
+    have hEq (x : NoiseConfig n j) : Y x = F (fun i => x i) := by
+      simp only [Y,F,s,selectedPotential,norm_quaternion_sub_one_sq,←Finset.mul_sum]
+      congr 1
+      dsimp only [t]
+      ring
+    simp_rw [hEq]
+    rw [compl_compl] at ht'
+    rw [←ht']
+    exact regionLaw_local_exponential_moment n j hα hβ huV huP V hV Pᶜ ξ hξ T
+  have hJ := (Real.concaveOn_rpow hq hq1).le_map_integral
+    (Real.continuous_rpow_const hq).continuousOn isClosed_Ici
+    (ae_of_all μ (fun x => show 0 ≤ Y x from Real.exp_nonneg _))
+    (CompactTransferGap.IntegralKernel.integrable_continuous_fun μ hY)
+    (CompactTransferGap.IntegralKernel.integrable_continuous_fun μ
+      ((Real.continuous_rpow_const hq).comp hY))
+  have hpow (x : NoiseConfig n j) : (Y x)^q = Real.exp ((t*q)*s x) := by
+    dsimp only [Y]
+    rw [←Real.exp_mul]
+    congr 1
+    ring
+  simp_rw [hpow] at hJ
+  have hroot : (Real.exp H)^q ≤ Real.exp 1 := by
+    rw [←Real.exp_mul]
+    apply Real.exp_le_exp.mpr
+    change H*a⁻¹ ≤ 1
+    rw [←div_eq_mul_inv]
+    exact (div_le_one ha').mpr (by dsimp only [a]; linarith only [le_abs_self H])
+  have hE := (hJ.trans (Real.rpow_le_rpow (integral_nonneg (fun x => Real.exp_nonneg _)) he hq)).trans hroot
+  let c := (k.factorial : ℝ)*(2*a/(β*curvedNoiseSourceRate α j))^k
+  have hc : 0 ≤ c := by dsimp only [c]; positivity [curvedNoiseSourceRate_pos hα j]
+  have htq : 0 < t*q := mul_pos ht hqpos
+  have hinv : (t*q)⁻¹ = 2*a/(β*curvedNoiseSourceRate α j) := by
+    dsimp only [t,q]
+    field_simp [ha'.ne', hβ.ne', (curvedNoiseSourceRate_pos hα j).ne']
+  have hp (x : NoiseConfig n j) : (s x)^k ≤ c*Real.exp ((t*q)*s x) := by
+    have hf : 0 < (k.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos k
+    have h := (div_le_iff₀ hf).mp (Real.pow_div_factorial_le_exp _ (mul_nonneg htq.le (hs0 x)) k)
+    have hh := mul_le_mul_of_nonneg_right h (pow_nonneg (inv_pos.mpr htq).le k)
+    rw [←mul_pow,mul_comm _ (t*q)⁻¹,←mul_assoc,inv_mul_cancel₀ htq.ne',one_mul] at hh
+    exact hh.trans_eq (by dsimp only [c]; rw [hinv]; ring)
+  calc
+    _ ≤ ∫ x, c*Real.exp ((t*q)*s x) ∂μ := integral_mono
+      (CompactTransferGap.IntegralKernel.integrable_continuous_fun μ (hs.pow k))
+      (CompactTransferGap.IntegralKernel.integrable_continuous_fun μ
+        ((hs.const_mul _).rexp.const_mul c)) hp
+    _ ≤ _ := by rw [integral_const_mul]; exact mul_le_mul_of_nonneg_left hE hc
 
 /-- A local mark with quadratic chord growth has a coupling-independent
 variance bound even when its pointwise coefficient is proportional to `β`. -/
