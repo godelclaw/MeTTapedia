@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4d02703d3abac2a5b97864a4723317ee051cd03a/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/290fae0a0bbda78540667884c5f199c97ad596a4/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ea4bc7c4cdab4016c1d3db2f1284d876692b26dd/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
@@ -97,8 +97,9 @@ bound intermediate-kernel contacts. Supported gauge motions have zero
 compensated older covariance. Relative paths expose the pin-frame
 contact. Haar crossing rotations bound the compensated incoming score
 and its diagonal contact by local squared chords under the joint pinned
-law. The older correction score is an adjacent-layer conditional mean.
-Its covariance retains a term between the conditional means.
+law. The two adjacent correction scores have zero joint mean in each
+conditional crossing row. The variance of the held pin-score mean has
+order \(s\) at identity pins, including for zero-mean directions.
 
 The repeatable weak-coupling step requires fresh sources from each
 generated form, depth-uniform signed reserves on the regular retained
@@ -19220,9 +19221,232 @@ lifted law. In the frozen window \(s\le 8\beta_i\), uniform bounds
 \(\mathbb E\delta^+_\ell\le c_+p^2/\beta_i\) and
 \(\mathbb E M_\ell^2\le c_-p^4/\beta_i^2\) would give a coefficient at
 most \(64\sqrt{2c_+c_-}\,p^3\sqrt{\beta_i}\) multiplying
-\(\|a\|_2^2\). Those moments and the signed covariance between the
-conditional means in \eqref{eq:crossing-older-conditional-covariance}
-still require uniform estimates on the admissible retained domain.
+\(\|a\|_2^2\). These two moment premises concern the full lifted law on
+the admissible retained domain.
+
+\paragraph{The two corrections cancel at fixed held fields.}
+Include the incoming correction
+\(I_\ell=D_C[-\log\rho_s(m_\ell(X),U(u)_\ell)]\), differentiating
+the row normalizer as well as the exponential. At fixed \(Z\), right
+translation of the eight crossing variables preserves product Haar.
+Let \(W_\ell\) be their product of preceding single-link densities and
+the incoming row density. Differentiating the integral of a smooth mark
+times \(W_\ell\) along the same row translations gives
+\[
+ \mathbb E[H(Q_\ell+I_\ell)\mid Z]=\mathbb E[D_C H\mid Z],
+ \qquad \mathbb E[Q_\ell+I_\ell\mid Z]=0 .
+\]
+The identity holds for every held configuration and real width. The
+row partition function divides both integrals. Lean checks the
+normalized row identity for smooth ambient marks, the equality of the
+row weights with the two physical kernels in rooted coordinates, the
+normalized product law, and the identification of the derivative along
+the commutator motion in \ymlean{WilsonCrossingRow}. The proof uses
+Haar covariance for the preceding factors and keeps the two endpoint
+gauges fixed.
+
+With \(I=\sum_\ell I_\ell\), the held term for \(Q+I\) in
+\eqref{eq:crossing-older-conditional-covariance} vanishes. With the raw
+pin score included, the covariance tower instead gives
+\begin{equation}
+ \operatorname{Cov}_{\widetilde\pi}(F,F+Q+I)
+ =\mathbb E_Z\!\left[\sum_\ell\operatorname{Var}(F_\ell\mid Z)
+                  +\mathbb E[D_C F\mid Z]\right]
+    +\operatorname{Var}_Z\!\bigl(\mathbb E[F\mid Z]\bigr).
+ \label{eq:crossing-row-held-variance}
+\end{equation}
+An outgoing score depending only on \(u\) is held in the conditional
+calculation. Each smooth row right translation gives a density correction
+with zero mean at fixed \(Z\). Such corrections leave the projection of
+the raw score onto functions of \(Z\) unchanged.
+
+\paragraph{A thermal-size held variance at identity pins.}
+The following finite-dimensional asymptotic calculation uses the actual
+two adjacent kernels with primitive Wilson prior \(A_0(Y)\). Take every
+current coordinate pinned at the identity and set the next retained field
+to the identity. For fixed side \(L\) of the current field, \(X\) and \(Y\)
+have sides \(2L\) and \(4L\). The law has weight
+\[
+ \exp\!\left(-\frac{s}{4} S(Y)\right)
+ K_s(X\mid Y)K_s(1\mid X)
+\]
+against product Haar. Here \(S=\sum_p(1-\operatorname{Re}P_p)\), so
+the calibration is \(s=4\beta_{\rm start}\). The outgoing kernel is a
+constant on this law. For an imaginary tangent field \(a\) on the current
+links the incoming score is
+\(F_s(a)=-s\sum_\ell\langle a_\ell,m_\ell(X)\rangle\).
+
+To take the limit, use a tree in each \(4^4\) cell of \(Y\), rooted
+at its current vertex. The ordered tree transports give independent
+Haar gauge variables by successive integration along the tree. At each
+fixed \(Y\) the induced gauge transformation of \(X\) preserves Haar and
+acts separately on the within-cell and crossing links. It is the identity
+at current vertices, so it leaves \(F_s\) and its conditional variance
+given \((Y,X_{\rm within})\) unchanged. In the resulting section write the
+negative log leading weight as \(s\) times
+\[
+ \frac14 S(Y)
+ +\sum_e\bigl(\|m_e(Y)\|-\langle X_e,m_e(Y)\rangle\bigr)
+ +\sum_\ell\bigl(\|m_\ell(X)\|-\langle 1,m_\ell(X)\rangle\bigr).
+\]
+Every term is nonnegative. If the sum vanishes, \(Y\) is flat and
+all paths of each row give the same unit transport. Then \(X\) is the
+traced flat connection on the intermediate lattice, and its trace at
+current vertices is the identity. Traversing each current coordinate
+cycle shows that the winding holonomies of \(Y\) are trivial. Indeed,
+in the periodic lift any two paths with the same endpoints give the same
+transport by elementary plaquette swaps. The tree gauge thus gives a
+unique zero, with both fields equal to the identity.
+
+Let \(\mathcal Q\) be the derivative of the ordered path mean at the
+identity. In the logarithms scaled by \(\sqrt{s}\), the quadratic
+limiting exponent is
+\begin{equation}
+ \frac18\|\mathrm d y\|_2^2+
+ \frac12\|x-\mathcal Qy\|_2^2+
+ \frac12\|\mathcal Q x\|_2^2 .
+ \label{eq:crossing-row-kinetic-limit}
+\end{equation}
+The coefficient \(1/8\) uses the quadratic plaquette term
+\(\|\mathrm d y\|^2/(2s)\). For a row of paths with first jets \(b_i\),
+the mean has imaginary jet \(\bar b\) and real second term
+\(-\overline{\|b_i\|^2}/(2s)\). Expanding its norm cancels that
+second term in the difference \(\|m\|-\langle v,m\rangle\), leaving
+\(\|\bar b-v_{\rm lin}\|^2/(2s)\). The quadratic form is positive on the
+tree section. A zero would have \(\mathrm d y=0\), \(x=\mathcal Q y\),
+and \(\mathcal Q^2 y=0\). A closed lattice one-form is a constant plus
+a gradient, by lifting to the periodic cover. The traced constant
+is four times the original constant, and the traced gradient is the
+gradient of the vertex potential on the current lattice, by path
+telescoping. Thus the constant is zero and the potential is constant
+at the current vertices. The fixed tree edges force the gradient to
+vanish as well.
+
+For the radial Haar normalizer, put
+\(D(t)=\frac{2}{\pi}\int_0^\pi e^{-t(1-\cos u)}\sin^2 u\,du\).
+Each kernel amplitude divided by its value at aligned unit mean is
+\(D(s)/D(s\|m\|)\), at most one by monotonicity.
+Since \(D(t)\sim\sqrt{2/\pi}\,t^{-3/2}\) by setting \(u=v/\sqrt t\),
+these ratios tend to one in the scaled chart. Compactness and the
+unique zero give an exponentially small integral outside a fixed
+neighborhood. Positivity of the quadratic form and the smooth Haar
+Jacobian give Gaussian domination inside it. This proves convergence
+of the rescaled joint densities in total variation at fixed \(L\), with
+bounded fourth moments for \(F_s/\sqrt{s}\), and convergence in mean
+square to the linear mark \(f(a)=-\langle a,\mathcal Q x\rangle\).
+To pass to the conditional second moment, truncate the marks at
+height \(M\). For a bounded mark \(f\) that moment is the supremum of
+\(\mathbb E[2f g-g^2]\) over \([-M,M]\)-valued functions \(g\) of the
+held coordinates. It is continuous under total variation uniformly
+over those functions. The fourth moments control removal of the
+truncation. The gauge change and separate coordinate logarithms
+preserve the conditioning used in this argument.
+
+In \eqref{eq:crossing-row-kinetic-limit}, conditional on
+\(z=(y,x_{\rm within})\), each linear row mean depends on the eight
+crossings through their average. The previous kernel gives conditional
+precision one in every crossing coordinate. The incoming kernel adds
+the outer product of the averaging vector \(\mathbf 1/8\).
+In each color this is \(I+\mathbf 1\mathbf 1^{\mathsf T}/64\).
+The conditional variance of the average is \(1/9\), hence
+\(\mathbb E\operatorname{Var}(f(a)\mid z)=\|a\|_2^2/9\).
+For \(a\) constant in one link direction, the unconditional variance
+is \(\|a\|_2^2\). To see this, divide the fine and intermediate
+fields into spatial means in each direction and their zero-mean parts.
+The row map doubles the means. Summing over row positions telescopes
+the connector terms and counts each direction-link twice in the
+two-link paths averaged over the offsets. The harmonic variables split
+from the zero-mean parts of the quadratic exponent. This can be read in
+the linear gauge orthogonal to gradients vanishing at current vertices,
+which has the same Haar tangent density up to a constant Jacobian.
+The linear change of gauge translates \(x\) using only \(y\), and
+preserves the conditional variance. Integrating the harmonic part of
+\(y\) gives a constant, so \(\overline{x_\mu}\) has precision
+\(4L^4\) per color from the final kernel and the mark is
+\(-2L^4\langle a_\mu,\overline{x_\mu}\rangle\).
+Consequently at every fixed volume
+\begin{equation}
+ \lim_{s\to\infty}\frac{1}{s}
+ \operatorname{Var}_{Z}\bigl(\mathbb E[F_s(a)\mid Z]\bigr)
+ =\frac89\|a\|_2^2
+ \quad\text{for a constant single-direction tangent \(a\).}
+ \label{eq:crossing-row-held-leading}
+\end{equation}
+
+There is a direction in the prescribed current rooted chart with the
+same order of held variance. Start with the constant-direction field
+\(\exp(t a_\mu)\) and put it in rooted tree gauge of the current cells.
+The finite transports commute and give \(\exp(2t a_\mu)\) on the
+direction-\(\mu\) crossings and the identity on all other links.
+This lies in the rooted section with the remaining root coordinates
+set by its links. The tangent \(a'\) has mean \(a\) and
+\(\|a'\|_2^2=2\|a\|_2^2\). A current translation by one site in direction
+\(\mu\) fixes the constant part and negates the oscillating part
+\(a'-a\). The joint law at identity pins and its held coordinate
+partition are invariant under that translation, so the conditional
+means of those two parts have zero covariance. Equation
+\eqref{eq:crossing-row-held-leading} yields a lower limit of
+\((4/9)\|a'\|_2^2\) for the scaled held variance.
+
+\paragraph{The held variance at nonzero momentum.}
+A zero-mean sequence gives a second test. Take even \(L\geq6\),
+directions \(\mu=0,\nu=1\), and a unit imaginary quaternion \(b\).
+On the finest lattice take the trial
+\(y_L(z,\mu)=b\cos(2\pi z_\nu/(4L))\), with other components zero.
+It is orthogonal to gradients since it is independent of \(z_\mu\).
+Use \(x_L=\mathcal Q y_L\) in the quadratic form and write
+\(h_L=\mathcal Q^2y_L\). On the current lattice choose the physical
+rooted pin direction \(a_L\) with
+\(a_L(w,\mu)=2b\cos(2\pi w_\nu/L)\) on the direction-\(\mu\)
+crossings and zero elsewhere. It has zero spatial mean and
+\(\|a_L\|_2^2=L^4\).
+
+Put \(p=2\pi/(4L)\), \(\zeta=e^{ip}\). On a wave in direction \(\nu\)
+with amplitudes in the two link directions, averaging the ordered
+connectors gives half the sum of the two amplitudes. The difference of
+the connectors contributes \(1-\zeta^2\) times this average in the
+\(\nu\) row. The two direct steps contribute the path average of the
+steps at offset \(\varepsilon\) and at \(\varepsilon+e_\nu\). The
+result on the two amplitudes is the matrix
+\[
+ \begin{pmatrix}1+\zeta&0\\(1-\zeta^2)/2&1+\zeta\end{pmatrix}.
+\]
+On the second step the phase is \(\zeta^2\). Thus the two amplitudes
+of \(h_L\) are \(H_\mu=(1+\zeta)(1+\zeta^2)\) and
+\(H_\nu=(1-\zeta^4)(2+\zeta)/2\). All other amplitudes vanish.
+Summing the squared waves gives
+\(\langle a_L,h_L\rangle/L^4=\operatorname{Re}(H_\mu)/2\) and
+\(\|h_L\|_2^2/L^4=(|H_\mu|^2+|H_\nu|^2)/2\). In the fine curvature
+norm only the \(\mu,\nu\) plane contributes, with
+\(\|\mathrm d y_L\|_2^2/L^4=128|\zeta-1|^2\).
+The Gaussian covariance is the inverse of the precision in
+\eqref{eq:crossing-row-kinetic-limit}. Its variational formula on
+the trial \((x_L,y_L)\) gives
+\[
+ \operatorname{Var}(f(a_L))
+ \ \geq\
+ \frac{\langle a_L,h_L\rangle^2}
+      {\|h_L\|_2^2+\|\mathrm d y_L\|_2^2/4}.
+\]
+It follows from the fixed-volume limit and the exact conditional
+variance \(\|a_L\|_2^2/9\) that
+\[
+ \lim_{s\to\infty}
+ \frac{\operatorname{Var}_Z(\mathbb E[F_s(a_L)\mid Z])}{s\|a_L\|_2^2}
+ \ \geq\
+ \frac{(2-7p^2/2)^2}{8+50p^2}-\frac19 .
+\]
+Here \(\operatorname{Re}(H_\mu)\geq4-7p^2\),
+\(|H_\mu|\leq4\), \(|H_\nu|\leq6p\), and \(|\zeta-1|\leq p\).
+The bound exceeds \(1/4\) for every even \(L\geq12\), since
+\(p^2\leq1/36\). Its lower limit as even \(L\to\infty\)
+is \(7/18\).
+These analytic comparisons obstruct a uniform subthermal estimate of
+the raw held term by crossing translations, even on zero-mean rooted
+directions. The comparison with the kinetic and holonomy reference
+must account for the leading held variance. Its signed remainder
+under the actual held-field law across volumes and backgrounds remains
+an obligation for the reserve.
 
 \paragraph{A local curvature and winding bound for the primitive determinant.}
 Take one primitive older layer of the actual Wilson history, at
@@ -23392,7 +23616,11 @@ positive compact integrand and continuous rates in the curve
 parameter. The older prior remains inside the conditional Haar
 weight. In \eqref{eq:crossing-older-conditional-covariance} the
 independence is conditional on the held coordinates. The covariance
-of their conditional means remains in the formula.
+of their conditional means remains in the formula. The two adjacent
+kernel corrections are handled row by row in
+\eqref{eq:crossing-row-held-variance} by Haar invariance of the
+complete conditional row weight. The surviving variance tests
+compare that held-field law to its kinetic limit at fixed volume.
 Ba{\l}aban \cite[eqs.~(7)--(8)]{balaban-icm} states the two-endpoint
 gauge action and product-Haar integral on a finite lattice with compact
 semisimple gauge group. The pinned response uses that change of
