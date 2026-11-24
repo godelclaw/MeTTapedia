@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/add25b2e0a04a35c000a3ea0294cf18cbb91365c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b2f0d3de45d96428661f328c23b35498e2785ebf/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ea4bc7c4cdab4016c1d3db2f1284d876692b26dd/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
@@ -96,6 +96,8 @@ conditional-mean predictor by local chords. The variance of the held
 pin-score mean has order \(s\) at identity pins, including for zero-mean
 directions. The two older layers admit a joint rooted translation whose
 aligned kinetic source removes exactly the within-row variance.
+The residual forces of both normalized kernels have thermal second-moment
+bounds under the full curved and pinned law, with constants at fixed depth.
 
 The repeatable weak-coupling step requires fresh sources from each
 generated form, depth-uniform signed reserves on the regular retained
@@ -19508,6 +19510,122 @@ covariance with the regular-retained budget remains open.
 When \(U\) varies under the next retained law, total variance
 also includes the variance of \(\mathbb E[L\mid U]\).
 
+\paragraph{The force remaining after finite-width kernel extraction.}
+Let \(v\) be an output quaternion and \(m\) the mean of the sixteen
+ordered paths. Take derivatives along the same right translations as in
+\eqref{eq:crossing-held-contact-ward}. Write \(c_s(r)\) for the radial
+Haar mean at radius \(r\) and put \(\lambda_s=s(1-c_s(1))\).
+The scalar cost of the actual normalized row, relative to the aligned
+row, splits as
+\[
+ \frac{s}{2}\|v-m\|^2+\frac{\lambda_s}{2}(1-\|m\|^2)
+                         +\mathcal R_s(m).
+\]
+In \ymlean{WilsonKernelForceRemainder}, Lean differentiates this identity:
+\begin{equation}
+ S_{\rm row}
+ =s\langle v-m,\dot v-\dot m\rangle
+                  -\lambda_s\langle m,\dot m\rangle+\dot{\mathcal R}_s.
+ \label{eq:crossing-held-force-split}
+\end{equation}
+On the held pair the full score is the derivative of
+\(-\log A_h(Y)\) plus the two sums of \eqref{eq:crossing-held-force-split}.
+When \(h>0\), the derivative of the prefix is obtained by integrating
+its actual earlier output score under the exact conditional law.
+For \(h=0\) it is the original Wilson action force.
+
+The matched shift also works with the finite-width quadratic
+normalizer included in the reference solve at the identity.
+Each of the sixteen ordered paths sees exactly one crossing of
+\(w\), with no motion on its within-cell leg. Their velocities
+are therefore all the same. The centered path-variance form has
+zero pairing with \(w\). The previous kernel's normalizer depends
+on \(Y\), which the correction \(\widehat w\) holds fixed. Thus the
+finite-width precision has the same row on \(\widehat w\) as \(K\).
+Equation \eqref{eq:crossing-held-contact-kinetic} applies with
+that complete precision and its corresponding raw solve.
+
+Put \(D=1-\|m\|^2\). This equals the average squared distance of the
+unit paths \(p_i\) from their own mean. Let \(J\) be the mean of the
+squares of their speed bounds. For every nonnegative \(s\) and every
+configuration,
+\begin{equation}
+       |\dot{\mathcal R}_s|^2\leq4(s+424)^2D^3 J.
+ \label{eq:crossing-held-force-global}
+\end{equation}
+At \(\|m\|=r>0\) the radial derivative of the extracted remainder is
+\(s(c_s(r)-r c_s(1))\). Its magnitude is at most \(s\) because both
+radial means belong to \([0,1]\). For \(r\geq1/2\) the matched
+finite-width derivative bound improves this to \((s+424)(1-r)\).
+Every tangent pairs to zero with its own path, so
+\(\langle m,\dot m\rangle=\overline{\langle m-p_i,\dot p_i\rangle}\).
+Cauchy--Schwarz then gives \(\dot r^2\leq DJ/r^2\leq4DJ\)
+when \(r\geq1/2\). In the smaller-radius case \(\dot r^2\leq J\)
+and \(4D^3\geq1\). At zero mean the remainder is an even smooth
+function of the quaternion, so its derivative vanishes.
+On a rooted field with zero tree velocities, the connectors are
+fixed. Here \(J_\ell\) is the average of
+\((\|b_f\|+\|b_g\|)^2\) along the two moving letters of each path,
+with the same convention for the older direction \(c\).
+
+The two-layer moment can be taken on the entire actual posterior.
+Fix the history with \(j+2\) kernels, retained field \(V\) and
+pinned roots \(P,z\). Its normalized law \(\mu\) is the exact
+\path{pinnedLaw} with Haar on the unprescribed coordinates. Assume
+\(\alpha,\beta>0\), \(\beta\psi(P_p(V))\leq u_V\) for each retained
+plaquette and \(\beta\psi(z_i)\leq u_P\) on the pinned roots,
+where \(u_V,u_P\geq0\). Set
+\[
+ \sigma=\operatorname{curvedNoiseSourceRate}(\alpha,j+1),\qquad
+ H=\max\{0,2\,\operatorname{curvedShellBudget}(\alpha,j+1,u_V,u_P)+1\}.
+\]
+The existing full-law source bound gives
+\(\mathbb E_\mu e^{\tau T_S}\leq e^{H|S|}\) for
+\(\tau=\beta\sigma\) and \(T_S\) the sum of the Wilson potentials
+on the selected relative rooted group coordinates. For each physical
+row at either adjacent level, an explicit \(S\) of at most 32 roots
+supports its path mean and satisfies \(D\leq T_S/2\). This uses both
+legs of every path, compared to their common reference output, and
+the factor \(1/4\) in the bound on the alignment deficit.
+The shifted exponential bound
+\[
+ (\tau T_S)^3\leq (64H)^3+48 e^{\tau T_S-32H}
+\]
+turns the local source estimate into a polynomial moment cost.
+In \path{pinned_curved_two_layer_force_mean_sq}, Lean applies this
+argument to both actual layers, under the same law \(\mu\), at
+\(s=\alpha\beta\). In each row it proves
+\begin{equation}
+ \mathbb E_\mu |\dot{\mathcal R}_{s,\ell}|^2\leq
+ B\,J_\ell,\qquad
+ B=\frac{(s+424)^2}{2(\beta\sigma)^3}\bigl((64H)^3+48\bigr).
+ \label{eq:crossing-held-force-moment}
+\end{equation}
+The law integrates all unpinned noise variables, including paths
+with arbitrarily small means. The constants are chosen before volume,
+all retained fields and pins with the displayed budgets, and the
+rotation directions. Both \(H\) and \(\sigma\) depend on depth.
+In the frozen calibration \(s=4\beta_{\rm start}\) this applies
+with \(\alpha=4,\ \beta=\beta_{\rm start}\). For \(\beta\geq1\)
+its \(B\) is at most \(428^2((64H)^3+48)/(2\beta\sigma^3)\).
+
+For these two levels Minkowski gives an analytic bound on the full
+sum of their residual forces. Lean counts each physical link twice
+in the complete path sum and proves
+\(\sum_\ell\sqrt{J_\ell}\leq\frac12\|b\|_1\), and the same for \(c\).
+Thus the sum has \(L^2(\mu)\) norm at most
+\(\sqrt B(\|b\|_1+\|c\|_1)/2\). For the fixed-pin affine predictor,
+\(\|L\|_\infty\leq(16s/9)\|a\|_1\) by the unit bounds on the
+two mean terms. When this predictor and the two residual forces
+are tested under the same law, their covariance is bounded by
+\((8s/9)\sqrt B\|a\|_1(\|b\|_1+\|c\|_1)\). This pays the
+extracted normalizer remainder for localized shifts in the indicated
+thermal budget. The mismatch force, finite-width retained force
+and earlier generated force in \eqref{eq:crossing-held-force-split}
+still require comparison with the complete kinetic reference.
+Spatial summation and uniformity over a growing depth range are
+separate estimates.
+
 \paragraph{A thermal-size held variance at identity pins.}
 The following finite-dimensional asymptotic calculation uses the actual
 two adjacent kernels with primitive Wilson prior \(A_0(Y)\). Take every
@@ -23890,6 +24008,15 @@ The normalized kernel densities and the prefix then stay in the
 rooted integral. The kinetic source identity
 \eqref{eq:crossing-held-contact-kinetic} also uses the specific paired
 path weights of the present block.
+For numerical checks of \eqref{eq:crossing-held-force-split},
+\cite[Eqs.~10.32.2 and 10.29.1]{dlmf-bessel} gives the integral at
+order one and the recurrence for its derivative at positive real
+argument \(t=sr\). With normalized \(S^3\) Haar these give
+\(Z_s(r)=2I_1(t)/t\) and \(c_s(r)=I_2(t)/I_1(t)\);
+the values at zero follow by continuity. The force bounds
+\eqref{eq:crossing-held-force-global} and
+\eqref{eq:crossing-held-force-moment} use Haar calculus and the
+actual selected-root source inequality.
 Borisenko, Voloshin and Faber~\cite[Section~2.1, eqs.~(20)--(24), (38)]{bvf-plaquette}
 use ordered conjugates of plaquette products in the cube constraints
 of the three-dimensional \(\mathrm{SU}(N)\) plaquette formulation.
@@ -24568,9 +24695,9 @@ gauge theory}, Physical Review D \textbf{21} (1980), 2308--2315.
 Phys. Rev. D \textbf{10} (1974), 2445.\\
 \href{https://doi.org/10.1103/PhysRevD.10.2445}{doi:10.1103/PhysRevD.10.2445}.
 \bibitem{dlmf-bessel} NIST Digital Library of Mathematical Functions,
-\emph{Modified Bessel functions: integral representations},
-\S10.32, equation 10.32.2.\\
-\href{https://dlmf.nist.gov/10.32.E2}{Official integral formula}.
+\emph{Modified Bessel functions}, equations 10.32.2 and 10.29.1.\\
+\href{https://dlmf.nist.gov/10.32.E2}{Integral formula}.
+\href{https://dlmf.nist.gov/10.29.E1}{Recurrence relations}.
 \bibitem{vandenberghe-boyd}
 L. Vandenberghe and S. Boyd,
 \emph{Semidefinite programming},
