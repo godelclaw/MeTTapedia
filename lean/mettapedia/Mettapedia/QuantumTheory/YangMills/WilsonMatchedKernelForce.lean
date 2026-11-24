@@ -423,7 +423,9 @@ open SU2WilsonBlockIntegration (potential potential_bounds)
 open WilsonHistoryCollarConcentration (selectedPotential selectedPotential_nonneg selectedPotential_le
   continuous_selectedPotential)
 
-private theorem sum_chord_sq_rootedSection_le {n : ℕ} (R : Field n) (u : RootConfig n)
+/-- The squared chords on selected physical links are paid by precisely
+the root coordinates on which those links depend. -/
+theorem sum_chord_sq_rootedSection_le {n : ℕ} (R : Field n) (u : RootConfig n)
     (E : Finset (Link 4 (doubleIndex n))) :
     (∑ e ∈ E,‖quaternion (rootedSection n R u e)-quaternion (referenceLift R e)‖^2) ≤
       2*selectedPotential (E.biUnion (rootSupport n)) u := by
@@ -449,13 +451,17 @@ private theorem sum_chord_sq_rootedSection_le {n : ℕ} (R : Field n) (u : RootC
         (by norm_num)
     _ = _ := by rw [SU2WilsonAveragedFixedRoot.fullDistance_rootedSection,hsum]
 
-private theorem selectedPotential_map {ι κ : Type*} (S : Finset ι) (e : ι ↪ κ) (u : κ → SU2) :
+/-- A marked root potential can be read at the same embedded coordinates
+of a longer history. -/
+theorem selectedPotential_map {ι κ : Type*} (S : Finset ι) (e : ι ↪ κ) (u : κ → SU2) :
     selectedPotential (S.map e) u=selectedPotential S (fun i => u (e i)) := by
   simp only [selectedPotential,sum_map]
 
 open MeasureTheory
 
-private theorem integral_sq_le_of_local_source {ι : Type*} [Fintype ι]
+/-- Convert a local potential source into a squared error bound with
+polynomial dependence on the source budget. -/
+theorem integral_sq_le_of_local_source {ι : Type*} [Fintype ι]
     (μ : Measure (ι → SU2)) [IsProbabilityMeasure μ] (S : Finset ι)
     {h τ K d : ℝ} (hh : 0 ≤ h) (hτ : 0 < τ) (hd : (S.card:ℝ) ≤ d)
     (f : (ι → SU2) → ℝ) (hf : Continuous f)
@@ -640,5 +646,200 @@ theorem pinned_curved_two_layer_forceCore_mean_sq (n j : ℕ) {α β uV uP : ℝ
     refine h.trans_eq ?_
     dsimp [C]
     ring
+
+
+/-- One raw pin score in the original incoming kernel. -/
+def pinForceRow {n : ℕ} (s : ℝ) (V : Field n) (X : Field (doubleIndex n))
+    (a : Link 4 n → Vector) (l : Link 4 n) : ℝ :=
+  -s*⟪quaternion (V l)*imaginary (a l),mean X l⟫_ℝ
+
+theorem incomingPinScore_eq_sum {n : ℕ} (s : ℝ) (V : Field n) (X : Field (doubleIndex n))
+    (a : Link 4 n → Vector) :
+    WilsonCrossingRotation.incomingPinScore s V a X = ∑ l,pinForceRow s V X a l := by
+  simp only [WilsonCrossingRotation.incomingPinScore,pinForceRow,mul_sum]
+
+private theorem inner_rightVelocity_self (v : SU2) (a : Vector) :
+    ⟪quaternion v*imaginary a,quaternion v⟫_ℝ=0 := by
+  have h : ⟪quaternion v*imaginary a,quaternion v⟫_ℝ =
+      -⟪quaternion v*imaginary a,quaternion v⟫_ℝ := by
+    nth_rw 2 [real_inner_comm]
+    simp only [Quaternion.inner_def,star_mul,SU2WilsonAveragedHessian.imaginary_star,
+      neg_mul,mul_neg,Quaternion.re_neg,neg_neg,mul_assoc]
+  linarith only [h]
+
+/-- The linear pin force is the output-slot pairing of the very same
+quadratic kernel used for the held force. -/
+theorem pinForceRow_error_le {n : ℕ} {s : ℝ} (hs : 0 ≤ s) (V : Field n)
+    (X : Field (doubleIndex n)) (hX : gaugeFix X = X)
+    (a : Link 4 n → Vector) (l : Link 4 n) :
+    |pinForceRow s V X a l-rootedKineticForce s V V X a 0 l| ≤
+      2*s*‖a l‖*∑ e ∈ meanEdges n l,
+        ‖quaternion (X e)-quaternion (referenceLift V e)‖^2 := by
+  let R := referenceLift V
+  let p (i : PathIndex) := quaternion (X (firstEdge l i)*X (secondEdge l i))
+  let t (i : PathIndex) := pathChord (X (firstEdge l i)) (X (secondEdge l i))
+    (R (firstEdge l i)) (R (secondEdge l i))
+  let u := quaternion (V l)*imaginary (a l)
+  let M := ∑ e ∈ meanEdges n l, ‖quaternion (X e)-quaternion (R e)‖^2
+  have hmean : mean X l = SU2WilsonAveragedCurvature.average p := by
+    simp only [mean,SU2WilsonAveragedCurvature.average,p,path_eq_gaugeFix_pair,hX,firstEdge,secondEdge]
+  have hnorm : ‖mean X l-quaternion (V l)-SU2WilsonAveragedCurvature.average t‖ ≤ 2*M := by
+    rw [hmean,←average_const (quaternion (V l)),←average_sub,←average_sub]
+    apply norm_average_le
+    intro i
+    have hp :
+        ‖p i-quaternion (V l)-t i‖ ≤ ‖quaternion (X (firstEdge l i))-quaternion (R (firstEdge l i))‖^2 +
+          ‖quaternion (X (secondEdge l i))-quaternion (R (secondEdge l i))‖^2 := by
+      rw [←referenceLift_pair V l.1 i l.2]
+      exact pathChord_error_le _ _ _ _
+    have hmass (e) (he : e ∈ meanEdges n l) :
+        ‖quaternion (X e)-quaternion (R e)‖^2 ≤ M :=
+      single_le_sum (f := fun k => ‖quaternion (X k)-quaternion (R k)‖^2)
+        (fun _ _ => sq_nonneg _) he
+    exact hp.trans (by linarith only [hmass _ (firstEdge_mem l i),hmass _ (secondEdge_mem l i)])
+  have hvel : rowRate R 0 l = 0 := by funext i; simp [rowRate,pathRate]
+  have htan : tangentChord (V l) (V l) = 0 := by
+    simp [tangentChord,relativeScore]
+  have hz : SU2WilsonAveragedCurvature.average (0 : PathIndex → ℍ) = 0 := average_const 0
+  have hkin : rootedKineticForce s V V X a 0 l = -s*⟪u,SU2WilsonAveragedCurvature.average t⟫_ℝ := by
+    change kineticRowForce s (tangentChord (V l) (V l)) u t (rowRate R 0 l) = _
+    simp only [kineticRowForce,hvel,htan,hz,zero_sub,sub_zero,inner_neg_left,Pi.zero_apply,
+      inner_zero_right,sum_const_zero,mul_zero,add_zero,neg_mul,mul_neg,
+      real_inner_comm (SU2WilsonAveragedCurvature.average t) u]
+  rw [hkin]
+  have he : pinForceRow s V X a l - -s*⟪u,SU2WilsonAveragedCurvature.average t⟫_ℝ =
+      -s*⟪u,mean X l-quaternion (V l)-SU2WilsonAveragedCurvature.average t⟫_ℝ := by
+    unfold pinForceRow
+    simp only [inner_sub_right,show ⟪u,quaternion (V l)⟫_ℝ=0 from inner_rightVelocity_self _ _,sub_zero]
+    ring
+  rw [he,abs_mul,abs_neg,abs_of_nonneg hs]
+  have hu : ‖u‖=‖a l‖ := by simp [u,norm_mul,norm_quaternion,norm_imaginary]
+  calc
+    _ ≤ s*(‖u‖*(2*M)) := by
+      gcongr
+      exact (abs_real_inner_le_norm _ _).trans
+        (mul_le_mul_of_nonneg_left hnorm (norm_nonneg _))
+    _ = _ := by rw [hu]; unfold M R; ring
+
+/-- The raw pin force and its common quadratic reference have a bounded
+row error at thermal scale under the full two-kernel history. -/
+theorem pinned_curved_pinForceRow_mean_sq (n : ℕ) {β uV uP : ℝ}
+    (hβ : 0 < β) (huV : 0 ≤ uV) (huP : 0 ≤ uP)
+    (V : Field n) (hV : ∀ p,β*SU2WilsonAssembly.ScaleTwo.plaquetteAction p V ≤ uV)
+    (P : Finset (NoiseIndex n 1)) (z : NoiseConfig n 1)
+    (hpin : ∀ i∈P,β*potential (z i) ≤ uP)
+    (a : Link 4 n → Vector) (l : Link 4 n) :
+    let s := 4*β
+    let τ := β*curvedNoiseSourceRate 4 1
+    let H := max 0 (2*curvedShellBudget 4 1 uV uP+1)
+    let μ := pinnedLaw n 1 β 4 V P z
+    let X (w : NoiseConfig n 1) := coarsestField n 1 (fixedRootMap n 1 V w)
+    (∫ w,(pinForceRow s V (X w) a l-rootedKineticForce s V V (X w) a 0 l)^2 ∂μ) ≤
+      (4*s*‖a l‖/τ)^2*((64*H)^2+8) := by
+  intro s τ H μ X
+  let e := coarsestRoots n 1
+  let S := (meanSupport n l).map e
+  let f (w : NoiseConfig n 1) := pinForceRow s V (X w) a l-rootedKineticForce s V V (X w) a 0 l
+  let : IsProbabilityMeasure μ := pinnedLaw_probability n 1 β 4 V P z
+  have hs : 0 ≤ s := mul_nonneg (by norm_num) hβ.le
+  have hτ : 0 < τ := mul_pos hβ (curvedNoiseSourceRate_pos (by norm_num : (0:ℝ)<4) 1)
+  have hH : 0 ≤ H := le_max_left _ _
+  have hsource : (∫ w,Real.exp (τ*selectedPotential S w) ∂μ) ≤ Real.exp (H*S.card) :=
+    (pinned_curved_local_exponential_moment (by norm_num : (0:ℝ)<4) 1 hβ huV huP n V hV P z hpin
+      S).trans (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)))
+  have hS : (S.card:ℝ) ≤ 32 := by
+    have h : S.card ≤ 32 := by simpa only [S,card_map] using card_meanSupport_le n l
+    exact_mod_cast h
+  have hX (w : NoiseConfig n 1) : X w = rootedSection n V (fun i => w (e i)) :=
+    coarsest_fixedRoot_eq n 1 V w
+  have hcoord : Continuous (fun w : NoiseConfig n 1 => fun i : RootIndex n => w (e i)) :=
+    continuous_pi fun i => continuous_apply (e i)
+  have hcont : Continuous X := by
+    rw [funext hX]
+    exact (continuous_rootedSection n V).comp hcoord
+  have hF : Continuous (fun U : Field (doubleIndex n) =>
+      pinForceRow s V U a l-rootedKineticForce s V V U a 0 l) := by
+    unfold pinForceRow rootedKineticForce kineticRowForce rowRate SU2WilsonAveragedCurvature.average
+      pathRate pathChord tangentChord relativeScore
+    fun_prop
+  have hf : Continuous f := by
+    have h := hF.comp hcont
+    simpa only [f,Function.comp_def] using h
+  have hlocal (w : NoiseConfig n 1) : |f w| ≤ (4*s*‖a l‖)*selectedPotential S w := by
+    have hm : (∑ k ∈ meanEdges n l,‖quaternion (X w k)-quaternion (referenceLift V k)‖^2) ≤
+        2*selectedPotential S w := by
+      rw [hX,selectedPotential_map]
+      exact sum_chord_sq_rootedSection_le V (fun i => w (e i)) (meanEdges n l)
+    have hg : gaugeFix (X w) = X w := by
+      rw [hX]
+      exact SU2WilsonAssembly.ScaleTwo.TreeGauge.gaugeFix_sectionField _ _ _
+    calc
+      _ ≤ 2*s*‖a l‖*∑ k ∈ meanEdges n l,
+          ‖quaternion (X w k)-quaternion (referenceLift V k)‖^2 :=
+        pinForceRow_error_le hs V (X w) hg a l
+      _ ≤ (2*s*‖a l‖)*(2*selectedPotential S w) := mul_le_mul_of_nonneg_left hm (by positivity)
+      _ = _ := by ring
+  have h := integral_sq_le_of_local_source μ S hH hτ hS f hf hlocal hsource
+  rwa [show 2*H*(32:ℝ)=64*H by ring] at h
+
+
+/-- The radial remainder force, written continuously in the rooted
+field and the ordered mean velocity. -/
+def rootedRadialForce {n : ℕ} (s : ℝ) (X : Field (doubleIndex n))
+    (b : Link 4 (doubleIndex n) → Vector) (l : Link 4 n) : ℝ :=
+  fderiv ℝ (remainder s) (mean X l) (SU2WilsonAveragedCurvature.average (rowRate X b l))
+
+@[fun_prop] theorem continuous_rootedRadialForce {n : ℕ} (s : ℝ)
+    (b : Link 4 (doubleIndex n) → Vector) (l : Link 4 n) :
+    Continuous (fun X : Field (doubleIndex n) => rootedRadialForce s X b l) := by
+  unfold rootedRadialForce
+  apply ((WilsonFiniteKernelExtraction.contDiff_remainder s 1).continuous_fderiv (by norm_num)).comp
+    (SU2WilsonAveragedPaths.continuous_mean l) |>.clm_apply
+  unfold SU2WilsonAveragedCurvature.average rowRate pathRate
+  fun_prop
+
+theorem rootedRadialForce_eq_deriv {n : ℕ} (s : ℝ) (X : Field (doubleIndex n))
+    (hX : gaugeFix X = X) (b : Link 4 (doubleIndex n) → Vector)
+    (hb : ∀ e,IsTree e → b e = 0) (l : Link 4 n) :
+    rootedRadialForce s X b l = deriv (fun t => remainder s (mean (translateField X b t) l)) 0 := by
+  let m := fun t => mean (translateField X b t) l
+  have hm : HasDerivAt m (SU2WilsonAveragedCurvature.average (rowRate X b l)) 0 :=
+    hasDerivAt_rowMean X hX b hb l
+  have hm0 : m 0=mean X l := by
+    have h0 : translateField X b 0=X := by
+      funext e
+      simp only [translateField,zero_smul,expChart_zero,mul_one]
+    simp only [m,h0]
+  have h := ((WilsonFiniteKernelExtraction.contDiff_remainder s 1).differentiable (by norm_num)
+    (m 0)).hasFDerivAt.comp_hasDerivAt 0 hm
+  rw [hm0] at h
+  exact h.deriv.symm
+
+/-- Exact force split in the absolute tree section for right motions in
+both fields. -/
+theorem rowForce_translate_eq {n : ℕ} (s : ℝ) (V : Field n) (X : Field (doubleIndex n))
+    (hX : gaugeFix X = X) (a : Link 4 n → Vector) (b : Link 4 (doubleIndex n) → Vector)
+    (hb : ∀ e,IsTree e → b e=0) (l : Link 4 n) :
+    WilsonKernelForceRemainder.rowForce s (fun t => translateField V a t l)
+      (fun t => mean (translateField X b t) l) 0 =
+        rootedForceCore s V X a b l + rootedRadialForce s X b l := by
+  let m := fun t => mean (translateField X b t) l
+  let v := fun t => translateField V a t l
+  have hm : HasDerivAt m (SU2WilsonAveragedCurvature.average (rowRate X b l)) 0 :=
+    hasDerivAt_rowMean X hX b hb l
+  have hv : HasDerivAt (fun t => quaternion (v t)) (quaternion (V l)*imaginary (a l)) 0 := by
+    simpa only [v,translateField,quaternion_mul] using
+      (SU2WilsonAveragedHessian.hasDerivAt_expChart (a l)).const_mul (quaternion (V l))
+  have hr : HasDerivAt (fun t => remainder s (m t)) (rootedRadialForce s X b l) 0 := by
+    have hd := ((WilsonFiniteKernelExtraction.contDiff_remainder s 1).differentiable (by norm_num)
+      (m 0)).hasFDerivAt.comp_hasDerivAt 0 hm
+    rw [rootedRadialForce_eq_deriv s X hX b hb l]
+    exact hd.differentiableAt.hasDerivAt
+  have h := (hasDerivAt_rootedForceCore s V X hX a b hb l).fun_add hr
+  have he (t : ℝ) : relativeKernelCost s (mean (translateField X b t) l) (translateField V a t l) -
+      remainder s (mean (translateField X b t) l)+remainder s (m t) =
+        relativeKernelCost s (m t) (v t) := sub_add_cancel _ _
+  rw [funext he] at h
+  exact (WilsonKernelForceRemainder.hasDerivAt_kernelScore s v m 0 hv.differentiableAt hm.differentiableAt).unique h
 
 end Mettapedia.QuantumTheory.YangMills.WilsonMatchedKernelForce
