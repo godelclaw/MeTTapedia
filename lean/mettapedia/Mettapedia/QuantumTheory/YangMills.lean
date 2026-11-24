@@ -320,3 +320,4 @@ import Mettapedia.QuantumTheory.YangMills.WilsonGaussianHistoryResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonFlatConditionalPeaks
 import Mettapedia.QuantumTheory.YangMills.WilsonMarkedConditionalPeaks
 import Mettapedia.QuantumTheory.YangMills.WilsonCollarWindingSource
+import Mettapedia.QuantumTheory.YangMills.WilsonFlatHolonomyEntropy
