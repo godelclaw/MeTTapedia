@@ -4645,6 +4645,19 @@ expectation of a local kernel insertion under the actual older law at
 the trial. A support estimate for that conditional expectation remains
 open.
 
+[WilsonIncomingMixedResponse.lean](WilsonIncomingMixedResponse.lean)
+differentiates the first averaged Wilson partition along two distinct
+retained-link rotations. The mixed output derivative is exactly the
+covariance of the two local kernel scores. The normalized rooted
+full-Haar posterior gives every even moment of the score divided by
+`alpha * sqrt beta` from its at-most-32-root support. At the explicit
+thermal and connection thresholds, the finite-patch log cross-ratio is
+bounded by the sum of `alpha^2 * beta * C * angle l * angle k * exp(-omega * dist l k)`
+over the two disjoint patches. The condition `theta0 + 12*c <= theta`
+keeps every intermediate retained field admissible when angles are at
+most `c`. The result controls thermal changes of any finite size. The
+supported expansion at unrestricted collar interiors remains open.
+
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any
 flat retained field, including flat holonomy. A configuration of large

@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ff06d098fcbe589ad726917f4ba60ca86566cc68/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ff06d098fcbe589ad726917f4ba60ca86566cc68/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/474757a4a2581cf66b43bd8a887027275d2843e3/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/474757a4a2581cf66b43bd8a887027275d2843e3/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -102,8 +102,8 @@ budget at large inverse coupling. At flat retention a fixed free collar
 also suppresses a single bad seed, including four local responses of its
 matched density. Its trial-relative reference correction has an
 absolutely summable expansion with weighted path supports.
-The incoming Wilson factor is an
-explicit conditional expectation in the older field.
+The incoming Wilson marginal has a volume-uniform mixed log-partition
+bound for disjoint thermal patches.
 The repeatable weak-coupling step
 requires depth-uniform signed reserves, connected activities with their
 interface normalizers and fresh sources from each generated form.
@@ -194,10 +194,10 @@ regularity on sufficiently large tori. Both comparisons retain the same
 positive source in the two laws. At flat retention a free collar now pays
 the single-seed estimate \eqref{eq:ym-matched-flat-collar-jets}, including
 derivatives of the regional reference partition and the common-trial
-factor. The trial-relative reference correction now has a weighted
-path expansion. The incoming factor still needs a support estimate
-under the older conditional law, and the construction for connected
-collections remains open.
+factor. The trial-relative reference correction has a weighted path
+expansion. Equation~\eqref{eq:ym-incoming-patch-bound} bounds the mixed
+incoming response for disjoint thermal patches. The connected support
+sum at unrestricted interior fields remains open.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -17203,11 +17203,146 @@ insertion is \(f_S f_T\), so analytically
  =1+\frac{\operatorname{Cov}_{\pi_*}(f_S,f_T)}
                {(\mathbb E_{\pi_*} f_S)(\mathbb E_{\pi_*} f_T)} .
 \end{equation}
-This identifies a test of exterior locality under one actual law,
-including the normalization of both insertions. Bounds for this
-ratio and a weighted support expansion of the incoming factor, as
-well as prices for curved retained centers and connected collections
-of seeds, remain open in the matched collar setting.
+This identifies the normalized response to two disjoint changes under
+one actual law. The logarithm of this quotient admits a spatial bound in
+the thermal retained-field window.
+
+\paragraph{Thermal two-patch response of the incoming Wilson weight.}
+Let \(W_1(V)\) be the actual averaged marginal of the original Wilson
+weight at \(s=\alpha\beta\), \(0<\alpha\leq8\). Take distinct retained
+links \(\ell,k\) and rotate them through independent nonnegative angles
+\(t,u\) in unit left frames \(a,b\). At any intermediate field \(V'\)
+the older probability is still the exact normalized full-Haar
+posterior \(\pi_{V'}\) from \eqref{eq:ym-incoming-trial-insertion}.
+The derivative of a single log kernel factor is
+\[
+ H_\ell(V';Y)=\alpha\beta
+       \big\langle \operatorname{quat}(aV'_\ell), M_\ell(Y)\big\rangle .
+\]
+Its normalizer depends on \(M_\ell(Y)\) alone. Thus
+\(\partial_t\log W_1(V')=\mathbb E_{\pi_{V'}}H_\ell\) and
+\(\partial_u\partial_t\log W_1(V')=
+  \operatorname{Cov}_{\pi_{V'}}(H_\ell,H_k)\).
+The two rotations are on distinct links, so the direct mixed kernel
+contact is zero. The score is invariant under the older gauge
+transformations fixing the retained sites. The exact Haar root
+reduction takes its covariance to the full rooted posterior at depth
+zero. In that law the score depends only on the corresponding
+rooted mean support, which has at most 32 coordinates.
+
+For a frame at \(\ell\) set \(T_\ell=H_\ell/(\alpha\sqrt\beta)\).
+At the canonical lift \(M_\ell=\operatorname{quat}(V'_\ell)\), the
+pairing is zero. On the whole rooted group a sum of squared local
+chords bounds the difference of the two path means. In particular
+\[
+ T_\ell^2\leq
+    4\beta\sum_{i\in\mathrm{meanSupport}(\ell)}
+                \|\operatorname{quat}(x_i)-1\|^2 .
+\]
+Write \(\sigma=\text{\path{curvedNoiseSourceRate}}(\alpha,0)\) and set
+\(D=1+32|2\,\text{\path{curvedShellBudget}}(\alpha,0,u_V,0)+1|\).
+If \(\beta\) times every retained plaquette action is at most \(u_V\),
+the full-root entropy-scaled moment bound gives
+\begin{equation}\label{eq:ym-incoming-score-moments}
+ \mathbb E_{\pi_{V'}}|T_\ell|^{2j}\leq e\,j!(8D/\sigma)^j
+ \qquad(j\geq0).
+\end{equation}
+The constants are independent of \(\beta\), volume and the frames
+at fixed \(u_V\).
+
+Take \(u_V\geq0\) and a positive radius \(r\) satisfying
+\(3r\leq\text{\path{curvedRegularRadius}}(\alpha,0)\). Set
+\[
+ \begin{gathered}
+ h=\text{\path{curvedHessianRate}}(\alpha,0),\qquad
+ q=\text{\path{curvedChartRate}}(\alpha,0),\\
+ K=\text{\path{pathFlagBudget}}(\alpha,0,q,r^2/2,u_V).
+ \end{gathered}
+\]
+The two coupling thresholds at depth zero with no pins are
+\[
+ \beta\geq 4(4194304+64e^2)/h,
+ \qquad
+ \beta\geq\text{\path{connectionThreshold}}(\alpha,q/32,K,u_V,0,r,0).
+\]
+Choose \(0\leq\theta\leq h/1728\) with
+\(\beta\theta^2/2\leq u_V\).
+The fourth moment \(M_4=2e(8D/\sigma)^2\) gives, with \(\omega=q/384\),
+\[
+\begin{aligned}
+  |\operatorname{Cov}_{\pi_{V'}}(H_\ell,H_k)|
+     &\leq\alpha^2\beta C_{\alpha,r,u_V}\,e^{-\omega d(\ell,k)},\\
+ C_{\alpha,r,u_V}&=\text{\path{thermalCovarianceAmplitude}}(\alpha,0,r,u_V)+2(1+M_4)
+\end{aligned}
+\]
+whenever all intermediate plaquette chords are at most \(\theta\).
+The bound therefore costs the product of the two rotation lengths
+in the mixed difference of the four log partitions.
+
+For any two disjoint finite patches \(S,T\), start from a field with
+plaquette chords at most \(\theta_0\). Prescribe independent unit frames
+and angles \(a_\ell\in[0,c]\) for their links. Every partial patch has
+plaquette chords at most \(\theta_0+4c\). An additional two-link
+rectangle increases this bound by at most \(8c\).
+If \(\theta_0+12c\leq\theta\), the same estimates therefore hold on
+all the rectangles used to telescope the two changes. With
+\(L_A=\log W_1(V^A)\) for the prescribed rotations in \(A\),
+\begin{equation}\label{eq:ym-incoming-patch-bound}
+ |L_{S\cup T}+L_\varnothing-L_S-L_T|
+ \leq \alpha^2\beta C_{\alpha,r,u_V}
+       \sum_{\ell\in S}\sum_{k\in T}
+          a_\ell a_k e^{-\omega d(\ell,k)} .
+\end{equation}
+This is the log of the exact ratio in \eqref{eq:ym-incoming-two-change-test}.
+The differentiated identities, moment bound and finite-patch estimate
+are Lean-checked in \ymlean{WilsonIncomingMixedResponse}.
+If every pair in the sum is separated by at least \(R\), the
+right-hand side is at most
+\[
+ \alpha^2\beta C_{\alpha,r,u_V}c^2 |S|
+   \text{\path{exponentialVolumeBound}}(4,\omega/2)e^{-\omega R/2}.
+\]
+This last bound uses the exponential-volume row and allows an
+arbitrary number of distant changed links. At
+\(c=b_0p/\sqrt\beta\) and \(\theta_0=b_1p/\sqrt\beta\), take
+\(u_V=(b_1+12b_0)^2p^2/2\). At fixed \(\alpha,b_0,b_1,r\),
+\(C_{\alpha,r,u_V}\) grows at most quadratically in \(u_V\).
+The thermal prefactor is then \(O(p^2(1+p^2)^2)\).
+The coupling, chord and angle requirements can be met before volume
+for the logarithmic thermal window above. The estimate concerns
+the first generated Wilson weight and regular retained changes.
+
+At the frozen width \(s=4\beta\), the explicit constants give
+\(\omega<10^{-156}\) and \(\eta>10^{-46}\).
+For the first bound use \(h<10^{-5}\) and the Hessian row budget
+greater than \(10^8\) in the definition of \(q\). For the second,
+the successive radii in the Gaussian reference give
+\(\eta_g>10^{-42}\), and the inverse-row formula gives
+\(\eta_{\rm inv}>10^{-37}\). Thus the envelope in
+\eqref{eq:ym-incoming-patch-bound} has too little spatial decay to absorb
+the frozen weight even on a two-link support. This is a comparison
+of certified bounds.
+
+\paragraph{A test of the support requirement.}
+Exponential mixed responses control a cutoff in distance. The
+number of links in the cutoff can grow like the fourth power of that
+distance. For a precise calibration, let \(B_R\) have \(R^4\) binary
+coordinates in a box of diameter at most \(R\). Use the positive
+weight with logarithm
+\(F_R(x)=e^{-\omega R}\prod_{i\in B_R}x_i\).
+A mixed difference between two distinct coordinates \(i,j\) has
+magnitude at most \(4e^{-\omega d(i,j)}\), and the weighted pair row
+at any rate less than \(\omega\) is uniformly bounded. The average of
+\(F_R(x)\prod_{i\in B_R}x_i\) over the signs equals \(e^{-\omega R}\).
+For any exact supported sum for \(F_R\), that average vanishes on
+each term whose support omits a coordinate of \(B_R\). Hence at a
+root in \(B_R\), the sum with cardinality weight \(e^{2\epsilon|X|}\)
+is at least \(\exp(2\epsilon R^4-\omega R)\) for each \(\epsilon>0\).
+This calibration concerns the inference from mixed-response estimates
+to a support norm. For the actual Wilson activity, the open estimates
+still include a connected expansion and its normalizers at unrestricted
+interior values, with enough response control for curved outer
+retention and connected collections of bad cells.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -25001,7 +25136,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/ff06d098fcbe589ad726917f4ba60ca86566cc68/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{ff06d098fc}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/474757a4a2581cf66b43bd8a887027275d2843e3/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{474757a4a2}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -25116,6 +25251,11 @@ bound and the exact matched-density factorization
 reference correction uses these results analytically.
 \path{coarseDensity_trial_ratio_eq} gives the exact incoming
 conditional insertion \eqref{eq:ym-incoming-trial-insertion}.
+\ymlean{WilsonIncomingMixedResponse} gives the two distinct-link
+output derivative as a covariance in the actual older posterior,
+transports it to the exact weighted law with product rooted Haar base
+measure, and bounds the even moments of the thermal score. Its two-patch log-partition estimate
+is \eqref{eq:ym-incoming-patch-bound}.
 \ymlean{WilsonFlatPriorResponse} proves
 \path{tendsto_retainedScore_moment}, \path{tendsto_retainedScore_variance},
 \path{tendsto_generatedCurvature} and \path{eventually_constantScore_variance_gt}.
@@ -27700,6 +27840,16 @@ finite-region conditional distributions for finite-valued random
 fields. In \eqref{eq:kernel-stack-regional-source} the joint law is
 already given on a finite compact-group history. The exact collar
 identity there follows directly from its factor supports.
+Dobrushin and Shlosman \cite{dobrushin-shlosman-ca}, Section~2, work
+with finite spins and finite-range translation-invariant interactions.
+Theorem~2.1 compares the open components containing the zero interaction.
+Condition~IIc imposes a tree bound for truncated correlations at all
+orders, uniform in finite regions and boundary conditions.
+Condition~IIIc bounds the variation of a marginal on any interior
+subset under a one-site change of exterior data. The two-patch bound
+\eqref{eq:ym-incoming-patch-bound} concerns log partitions at thermal
+retained fields for the compact Wilson kernel. It leaves the all-order
+connected and arbitrary-region control as separate inputs.
 Liu \cite{liu-large-field-observables} keeps an exact telescoping
 error for gauge-invariant observables under Ba{\l}aban's
 large-field replacements. His cutoff-uniform comparison uses
@@ -28281,6 +28431,11 @@ Conditional Probabilities and Conditions of Its Regularity},
 Theory of Probability and its Applications \textbf{13}(2)
 (1968), 197--224.
 \url{https://doi.org/10.1137/1113026}.
+\bibitem{dobrushin-shlosman-ca}
+R.~L.~Dobrushin and S.~B.~Shlosman, \emph{Completely Analytical
+Interactions: Constructive Description}, Journal of Statistical Physics
+\textbf{46} (1987), 983--1014.
+\url{https://doi.org/10.1007/BF01011153}.
 \bibitem{liu-large-field-observables}
 D.~Z.~Liu, \emph{Gauge-invariant observables and Ba{\l}aban's large
 field renormalization in four dimensions}, version~5.

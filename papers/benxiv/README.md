@@ -1572,8 +1572,11 @@ responses and the derivatives of both factors. The
 assigns the cutoff correction to weighted winding-path supports after
 cancelling the common trial. The incoming Wilson quotient is an exact
 conditional expectation of a local kernel insertion. Its exterior
-support estimate and the extension to curved retained centers remain
-open.
+response for disjoint thermal retained patches is
+[bounded in Lean](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonIncomingMixedResponse.lean)
+by a spatial sum of local score covariances under the original older
+Haar law. The connected support estimate for the full mask, including
+large interior fields, remains open.
 
 ## Status discipline
 
