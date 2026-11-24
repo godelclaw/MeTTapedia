@@ -1584,8 +1584,15 @@ At flat retention the first four normalized responses of one
 bad seed to held roots outside its support are spatially
 summable in total variation on the free current collar. The
 estimate keeps both common-trial normalizers and the ordered
-contacts. The cardinality-weighted connected activity estimate
-and its extension to several seeds remain open.
+contacts. For arbitrary unions of seed collars at flat retention,
+a separate analytic estimate bounds the normalized local responses
+through order four with a positive energy weight and exponential
+suppression per seed. The energy weight pays the path supports
+of direct winding terms across separated regions. For a thermal
+exterior, a separate two-sided bound compares the scalar reference
+partition to the product of the exact regional partitions.
+The connected support estimate for the older integral and the
+inverse reference normalization remains open.
 
 ## Status discipline
 

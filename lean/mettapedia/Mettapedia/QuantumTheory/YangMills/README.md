@@ -4689,8 +4689,21 @@ For one seed at flat retention, its first four normalized
 responses to held roots outside its support are summable at
 `2 * eta` in the free collar's total variation, including the
 ordered contacts and both trial-relative normalizers.
-The cardinality-weighted connected activity estimate and its
-extension to several seeds remain open.
+The joint estimate for arbitrary unions of flat-retention seed
+collars keeps the actual regional normalizers and exponentially
+suppresses each seed with an allowance for a positive quadratic
+energy weight. It bounds the four ordered responses on current
+links in that union and its fixed halo. The proof uses
+[capped partition ratios](../../ProbabilityTheory/BoundedTiltComparison.lean),
+[fractional sources with a rare mark](../../ProbabilityTheory/FiniteExponentialSources.lean)
+and the [exterior force estimate](WilsonMatchedCollar.lean).
+It also controls the spatial pair response of warm-cap
+normalizers and pays the actual path supports of the direct
+winding interactions across separated regions. The normalized
+reference partition for separated regions has an explicit scalar
+comparison with a product of the exact single-region partitions.
+The connected expansion with actual support cardinalities and
+all boundary words remains open.
 
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any

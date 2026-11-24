@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5b2cf879a5fc924e9214ce638907dfcc6d5f119c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5b2cf879a5fc924e9214ce638907dfcc6d5f119c/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3b864590d0aceeb4e57b9a4519ecb993ba66b565/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3b864590d0aceeb4e57b9a4519ecb993ba66b565/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -203,9 +203,11 @@ connected cumulant bounds through five marks. A branching winding
 factor is counted once, with all incident lengths retained. With
 the trial-relative scores and ordered contacts this bounds the
 first four normalized responses of one bad seed to held roots
-outside its support at flat retention. The activity sum weighted
-by support cardinality and the extension to several seeds remain
-open.
+outside its support at flat retention. For a union of seed collars,
+the same actual law gives an energy-weighted four-response bound
+with exponential suppression per seed. The direct winding factors
+and the scalar reference normalization can be controlled across
+separated collars. The connected activity expansion remains open.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -19117,8 +19119,539 @@ As for order two, a fixed sign test for each differentiated
 free-collar density yields the same total-variation row.
 This analytic estimate covers the literal one-seed law
 with held slots outside $X$. The connected activity sum
-with the additional support-cardinality weight and its
-extension to several seeds remain open.
+with the additional support-cardinality weight remains
+open.
+
+\paragraph{Joint seed suppression with the actual regional normalization.}
+\label{par:ym-sourced-many-seeds}
+Use flat retention, including arbitrary flat holonomies, the first
+generated Wilson prior and the sourced two-kernel law of
+\eqref{eq:ym-matched-flat-collar-jets}. Write $\eta$ for the frozen
+spatial rate, $\theta=p/\sqrt\beta$ for the thermal radius,
+$h=\text{\path{curvedHessianRate}}(4,1)$, and $g=3h/16$.
+For a finite nonempty set $X$ of fine seed cells let
+$\mathcal C_X$ be the union of the current-root balls of radius
+$R_{\rm c}+2$ about the projected seed cells. The fixed radius $R_{\rm c}$ is
+specified below. Pin all other current roots at log radius at
+most $2\theta$ in the aligned coordinates and integrate the
+entire older Haar layer. In the definitions of $A,R(u),Z_A,Z_R$
+and $\lambda_\xi=A(1)/R(1)$ from the one-seed comparison,
+replace the free collar by $\mathcal C_X$. The law $\nu$ has
+collar marginal $A\,dH_{\mathcal C_X}/Z_A$. Let
+\[
+ E_X=\bigcap_{x\in X}\{\text{some plaquette of }x
+                          \text{ has chord greater than }\theta/2\}.
+\]
+There is a constant $c_*>0$ with
+\begin{equation}\label{eq:ym-joint-seed-pattern}
+ \nu(E_X)\leq e^{-c_*p^2|X|}.
+\end{equation}
+This probability bound also holds with any larger free current set,
+including the full current Haar posterior, with thermal pins at the
+remaining roots.
+Moreover set
+$M_X=\prod_{x\in X}(1-\chi_{{\rm good},x})
+          \prod_{y\in F}\chi_{{\rm good},y}$ for any set $F$ of fine
+cells, and $a_X=M_X A/(\lambda_\xi Z_R)$.
+For ordered rotations on current links $\Lambda_X$ with
+projected distance at most $R_{\rm c}+4$ from $X$, in the physical
+extension convention of the one-seed bound, there is an explicit
+$s_*>0$ with
+\begin{equation}\label{eq:ym-joint-seed-weighted-jets}
+ \sum_{m=0}^4 \beta^{-m/2}\!
+    \sum_{\mathbf k\in\Lambda_X^m}
+      \sup_{\text{unit frames}}\int
+    \bigl|D_{\mathbf k}a_X(u)\bigr|
+       e^{s_*\sigma_g\beta M_{\mathcal C_X}(u)}
+       \,dH_{\mathcal C_X}(u)
+ \leq e^{-c_*p^2|X|/4}.
+\end{equation}
+Here $M_{\mathcal C_X}$ is the sum of the Wilson potentials of
+the rooted deviations on the current collar, and $\sigma_g$
+is the rate in \eqref{eq:ym-sourced-full-root-moment}.
+The radius and both positive constants precede volume, the seed
+set, the flat field, pins, source selection, frames and the
+thermal window parameters. The coupling threshold can depend on
+the latter parameters, as for one seed. The densities for
+different $X$ here are integrals on their specified collars.
+
+\emph{Moments after conditioning on warm caps.}
+The selected-set estimate \eqref{eq:ym-sourced-full-root-moment}
+holds with the same $H_g$ if any free roots are separately
+restricted to centered Haar angle caps of positive radii.
+In its proof the same cap restriction occurs in both
+conditional integrals at each free root. For $0<a\leq b$ the
+one-root ratio of the integrals of $e^{-a\psi}$ and
+$e^{-b\psi}$ over such a cap is at most the ratio on the
+whole group. Indeed $e^{(b-a)\psi}$ is at most its threshold
+value on the cap and at least that value on the complement.
+Multiply the two inequalities for the restricted integrals
+and add the common cap term. This is
+\path{energy_cap_partition_cross_le} in
+\ymprob{BoundedTiltComparison}. Cap and full denominators
+are positive. Thus the Laplace ratios in the shell proof
+are bounded by the previous unrestricted ratios, including
+when the shell includes both capped and uncapped roots.
+The actual product disintegration and the Dirac pin costs
+there are unchanged.
+
+In the flat-retention thermal window write $H_g=h_0+h_1p^2$
+with the explicit nonnegative coefficients from
+\eqref{eq:ym-sourced-full-root-moment} at $u_V=0$ and
+$u_P=2p^2$. Put $c_0=g/1024$ and take
+$K=\max(3,\pi\sqrt{(h_1+1+4c_0)/(2\sigma_g)})$. The probability
+that a free root has angle at least $K\theta$ is at most
+\[
+ q_K=e^{h_0-(1+4c_0)p^2}
+\]
+under every such cap conditioning. This uses
+$1-\cos a\geq2a^2/\pi^2$ for $0\leq a\leq\pi$.
+Successively impose the radius-$K\theta$ caps on the
+free current collar. Their joint warm event $W$ has
+$\nu(W)\geq(1-q_K)^{|\mathcal C_X|}$ for $q_K<1$.
+On $W$, the matched boundary increment
+\eqref{eq:ym-matched-positive-boundary-increment} gives
+$A(u)/R(u)\leq\lambda_\xi e^{d_\beta|\mathcal C_X|}$, with
+\[
+ d_\beta=C\,\frac{Kp}{\sqrt\beta}
+          \bigl[(1+K^2p^2)(1+\log\beta)^4+b\bigr].
+\]
+It applies to the whole changed set at once.
+By \path{partition_le_of_common_event} the exact ratio satisfies
+\begin{equation}\label{eq:ym-joint-seed-normalization}
+ \frac{Z_A}{\lambda_\xi Z_R}
+     \leq \exp\bigl[(d_\beta-\log(1-q_K))|\mathcal C_X|\bigr].
+\end{equation}
+The coefficient in brackets tends to zero for fixed window
+parameters.
+
+\emph{Spatial comparison of the warm normalizers.}
+For sets $S$ of free roots write
+$W_S=\bigcap_{i\in S}\{a_i<K\theta\}$ and
+$\mathcal L(S)=\log\nu(W_S)$. For distinct $i,k\notin S$,
+write $\Delta_i\mathcal L(S)=\mathcal L(S\cup\{i\})-\mathcal L(S)$.
+The two-root comparison obeys
+\begin{equation}\label{eq:ym-warm-normalizer-rectangle}
+ |\Delta_k\Delta_i\mathcal L(S)|
+     \leq C e^{-p^2/4}e^{-(9\eta/4)d(i,k)} .
+\end{equation}
+Indeed each normalized law $\nu(\cdot\mid W_S)$ has the
+same selected-set bound by the cap comparison. The
+two-replica proof of \eqref{eq:ym-sourced-five-cumulants}
+applies to this law. Both replicas use the same caps.
+They preserve the swaps, the source and all partition
+factors. The regular interior is still a product of balls,
+with each radius the smaller of the regular radius and
+the prescribed cap. The weighted Neumann bound uses
+the same constants for that product. The exterior arc
+comparisons preserve the caps by radial shortening.
+Every probability of a failure at the warm radius is at
+most $q_K$. Applying the two-mark bound to the two failure
+indicators, whose supports have one root each, costs
+$J_2\sqrt{q_K}+C_2\beta^2 b_2\leq C'e^{-p^2/4}$
+at large coupling. The log difference in
+\eqref{eq:ym-warm-normalizer-rectangle} is the log of the
+conditional joint warm probability divided by the product
+of the two conditional marginal probabilities. Each of
+these two numbers is at least $(1-q_K)^2$, using the
+sequential cap bound for the joint probability. Their
+difference is the covariance of the two failure indicators.
+This proves the displayed bound, uniformly in $S$.
+For disjoint sets $U,V$ outside $S$, telescope in both sets.
+The corresponding four-corner log difference is bounded by
+$C e^{-p^2/4}\sum_{i\in U,k\in V}e^{-(9\eta/4)d(i,k)}$.
+In particular the rooted two-slot row with weight
+$e^{2\eta d(i,k)}$ costs at most $C e^{-p^2/4}N(\eta/4)$.
+
+\emph{Several cavities and the exterior force.}
+Use the same projected history metric and let $N(\lambda)$
+bound the row $\sum_i e^{-\lambda d(o,i)}$. Let
+$Q(r)=N(\eta)e^{\eta r}$ bound the size of a history ball.
+There is a symmetric, nonnegative mixed-entry majorant
+$J(i,k)$ per unit $\beta$ with
+$\sup_i\sum_k e^{\eta d(i,k)}J(i,k)\leq L_*$.
+For the original factors use the regular mixed-entry bound
+$512$ per overlapping pair and at most $2212$ entries at
+distance at most four. For a sourced winding pair of cost $L$,
+both differentiated roots must be in its support. Ordered
+rotation derivatives cost at most $4\|c_k\|\|c_h\|L^2$.
+The radius is at most $L$ by the projected support diameter.
+The choice of the other root and the translated anchor give
+two further powers of $L$. One choice is
+\[
+ L_*=(512\cdot2212)e^{4\eta}
+   +\sigma_E\left(384\lambda_W e^{4\eta}
+               +24e^{\delta/2}4!(64/\delta)^4 B_\delta^2\right),
+\]
+with $B_\delta$ and $\delta$ from
+\eqref{eq:ym-sourced-wide-contact-row}. This follows by the
+same frequency absorption for $L^4e^{\eta L}$.
+The selected Wilson source uses six incident plaquettes
+and at most four choices of the second root on each. The
+bound for a frequency pair includes its two real components.
+
+Take a nonempty set $O$ of free marked roots mutually more
+than $2R_{\rm c}+8$ apart, with the full radius-$R_{\rm c}$ history balls
+about them free. The guards of radius $R_{\rm c}+4$ are disjoint.
+Split the guards into the good ones $O_+$, on which every
+angle is less than $K\theta$, and the rest $O_-$. At each
+fixed choice of $O_+$ let $D$ be the union of the radius-$R_{\rm c}$
+balls about $O_+$. Disintegrate over the full exterior of $D$.
+On the good exterior strips restrict the interior to the
+product of the radius-$K\theta$ log balls. This conditioning
+costs at most one in the upper bound for the guard event.
+All original factors touching $D$ have their roots inside
+these balls or the good strips. The winding source keeps
+its literal exterior. Its weighted mixed lower bound holds
+after freezing those exterior roots, as in
+\eqref{eq:ym-sourced-five-cumulants}.
+
+For $O_+\ne\varnothing$ take $w_i=e^{-\eta d(i,O_+)}$.
+If $f_i$ denotes the conditional force at the zero trial
+on $D$, and $a_k\in[0,\pi]$ the actual exterior angle,
+then
+\[
+ \|f_i\|\leq\beta\sum_{k\notin D}J(i,k)a_k.
+\]
+At the fully aligned configuration the force is zero, as
+each curvature square and aligned penalty is stationary and
+the Haar and normalized kernel radial factors have zero first
+variation. Vary the exterior roots from identity along
+rotation arcs of length $a_k$. For the original factors
+meeting $D$ the varying roots remain in the good strips.
+The source bound applies on the entire arcs. Weighted
+Cauchy--Schwarz in the row, the triangle inequality for
+$d(i,O_+)$ and symmetry of $J$ give
+\[
+ \frac{\sum_{i\in D} w_i^2\|f_i\|^2}{4\beta g}
+ \leq
+ \frac{\beta L_*^2}{4g}\sum_{k\notin D}
+             e^{-\eta d(k,O_+)}a_k^2
+ \leq \sigma_g\beta\sum_{k\notin D}v_k\psi(u_k^{\rm ext}),
+ \qquad
+ v_k=B e^{-\eta d(k,O_+)},\quad B=\frac{\pi^2 L_*^2}{8g\sigma_g}.
+\]
+Here $u_k^{\rm ext}$ is the group-valued exterior root.
+For the first inequality, the squared force costs
+$\beta^2 L_*\sum_k e^{-\eta d(i,k)}J(i,k)a_k^2$.
+One of the two copies of $e^{-\eta d(i,O_+)}$ and the
+factor $e^{-\eta d(i,k)}$ pay $e^{-\eta d(k,O_+)}$.
+The remaining column costs at most $L_*$.
+The squared-force inequality is checked in
+\path{exterior_force_square_le} of \ymlean{WilsonMatchedCollar}.
+
+Take
+\[
+ R_{\rm c}=8+\frac{2}{\eta}\log\left(1+2B+
+                   \frac{B N(\eta/2)(h_0+h_1)}{c_0}\right).
+\]
+Then $2Be^{-\eta R_{\rm c}}\leq1$ and
+$B N(\eta/2)(h_0+h_1)e^{-\eta R_{\rm c}/2}\leq c_0$.
+Since all exterior roots have distance at least $R_{\rm c}$ from
+$O_+$, this ensures $0\leq v_k\leq1/2$ and
+$H_g\sum_{k\notin D}v_k\leq c_0p^2|O_+|$.
+The last inequality follows by bounding
+$e^{-(\eta/2)d(k,O_+)}$ by the sum of the corresponding
+weights centered at the individual roots.
+
+On the product of regular balls the actual mixed Hessian
+retains the reserve $\beta g$ for weight $w$, and
+$\sum_{i\in D}w_i^2\leq N(2\eta)|O_+|$. Use
+\path{cavity_quadratic_moment} of \ymlean{WilsonMatchedCollar}
+with tilt $\beta g/4$. If all marked chords at the roots of
+$O_+$ exceed $\theta/8$, then the tilt marks at least
+$2c_0p^2|O_+|$. The conditional probability of this event
+on the interior balls is therefore bounded by
+\[
+ \exp\left((3N(2\eta)/4-2c_0p^2)|O_+|\right)
+ \exp\left(\sigma_g\beta\sum_{k\notin D}v_k\psi(u_k^{\rm ext})\right).
+\]
+The event that all guards in $O_-$ are bad is exterior
+measurable. Their witnessing roots are free, since the
+pins have angle at most $2\theta<K\theta$.
+The actual probability is at most
+$(Q(R_{\rm c}+4)\,q_K)^{|O_-|}$: choose a distinct witnessing
+root in each disjoint guard and use the joint selected-set
+bound. For the integral over the exterior use this event
+as the mark in \path{integral_mul_fractional_source_le}
+of \ymprob{FiniteExponentialSources}. The expected product
+with the fractional source is bounded by
+$(Q(R_{\rm c}+4)q_K)^{|O_-|/2}\exp(H_g\sum v_k)$.
+This uses the full actual probability law in both factors.
+The selected-set bound includes the deterministic coordinates
+with their thermal Dirac pin costs, so they may enter the force sum.
+The case $O_+=\varnothing$ uses the bad guard bound alone.
+Summing over all choices of $O_+$ proves the simultaneous
+chord bound $(C_0e^{-c_0p^2})^{|O|}$, where
+$C_0=e^{3N(2\eta)/4}+\sqrt{Q(R_{\rm c}+4)e^{h_0}}$.
+
+\emph{Seed packing and the residual energy price.}
+Greedily pack the projected seed cells at separation more
+than $2R_{\rm c}+12$. One choice removes at most
+$M_R=16(2\lceil2R_{\rm c}+12\rceil+1)^4$ fine cells, including the
+fiber multiplicity of the projection. Each selected cell
+with a chord above $\theta/2$ has, among at most twenty-four
+relative link checks, a current root with chord above
+$\theta/8$ and projected distance at most two from the cell.
+This uses the four-letter chord bound at the flat aligned
+reference. Every such root has the required free cavity,
+and the guards of distinct selected witnesses are disjoint.
+Sum over the witnesses. For $\beta$ large enough that
+$24 C_0\leq e^{c_0p^2/2}$ it gives
+\eqref{eq:ym-joint-seed-pattern} with $c_*=c_0/(2M_R)$.
+No volume-dependent lower bound on the number of regular
+guards was used.
+
+Use $N_{\mathcal C}=Q(R_{\rm c}+2)$, so
+$|\mathcal C_X|\leq N_{\mathcal C}|X|$. Take
+$s_*=\min(1/2,c_*/(8N_{\mathcal C}(h_0+h_1+1)))$.
+The fractional-source estimate with mark $1_{E_X}$ gives
+\[
+ \mathbb E_\nu[1_{E_X} e^{s_*\sigma_g\beta M_{\mathcal C_X}}]
+    \leq \sqrt{\nu(E_X)}\,e^{s_* H_g|\mathcal C_X|}
+    \leq e^{-3c_*p^2|X|/8}.
+\]
+The ordered product and reciprocal estimates for the
+positive factors $A,R(u),Z_R,A(1),R(1)$ are the ones of
+\eqref{eq:ym-matched-flat-collar-jets}. Their relative
+derivative bounds at each word of length $m\leq4$ are
+$(C_1\beta)^m$ after adjusting the fixed constant.
+Each slot can differentiate only the cutoff factors whose
+cell uses its link. The number of such factors is bounded
+independently of $X$ and $F$ by the plaquette incidence
+bound, with a factor two for a cell present in both.
+Thus the cutoff product's ordered derivative of order
+$m$ costs at most $(C_2/\theta)^m$. Every nonzero product-rule term
+requires all seed witnesses of $E_X$, since every order
+through four of a bad-cell factor vanishes on the closed
+half-threshold region. Repetitions among the slots are
+allowed. The number of links in $\Lambda_X$ is
+$O(|X|)$ with a fixed constant. Thus after thermal scaling
+and summation the entire polynomial charge is bounded by
+$C_3\beta^2(1+|X|)^4$. Multiplying this by
+\eqref{eq:ym-joint-seed-normalization} and by the last
+energy-weighted probability costs at most
+$e^{-c_*p^2|X|/4}$ for all sufficiently large $\beta$,
+because $|X|\geq1$ and $p^2$ dominates $\log\beta$.
+This proves \eqref{eq:ym-joint-seed-weighted-jets}.
+
+The resulting positive energy allowance can also pay a
+quadratic form on the current collar. For example, let
+$E_P(z)=\beta (z-m)^{\mathsf T}P(z-m)/2$ with
+$0\leq P\leq M\,{\rm Id}$ and
+$\sup_i\|m_i\|\leq C_m\theta$ in the same chart, where
+$z$ is a measurable log of the current roots with angle
+at most $\pi$. Then
+$E_P\leq(M\pi^2/2)\beta M_{\mathcal C_X}
+          +MC_m^2p^2|\mathcal C_X|$.
+A positive multiple of $E_P$ can replace the weight in
+\eqref{eq:ym-joint-seed-weighted-jets} if that multiple times
+$M\pi^2/2$ is at most $s_*\sigma_g$ and the multiple times
+$MC_m^2N_{\mathcal C}$ is at most $c_*/8$.
+The exponent in the conclusion is then $c_*/8$.
+This is an analytic joint activity bound for a specified union
+of collars and all its local ordered words. The boundary may
+affect the integrals through the entire prior and winding source.
+The decomposition into connected activities with genuinely
+declared supports, the spatial row for all their boundary
+words, and the extension across generated levels remain open.
+
+\emph{Paying the direct winding factors across separated regions.}
+Within the current collar take any disjoint regions $I_j$ at
+mutual projected distance at least $L_0$. Keep their common
+exterior and use the identity values for the rooted deviations
+in the regions as a trial. For a factor $P_f$ of either complete
+winding energy, form its interaction between the regions
+\[
+ \Delta_f=P_f(U^{\rm all})-P_f(U^0)
+                -\sum_j\bigl(P_f(U^j)-P_f(U^0)\bigr),
+\]
+where $U^j$ changes only region $I_j$ and $U^{\rm all}$ changes
+all of them. Include the selected bare Wilson factors in the
+same convention. Each interaction is supported on its actual
+factor support $S_f$ and vanishes unless that support meets
+at least two regions. For a winding pair of cost $L$,
+$|S_f|\leq L$ and $\tau_{\rm S}(S_f)\leq L$ by its projected
+path network. Put $\omega_f=e^{2\eta(|S_f|+\tau_{\rm S}(S_f))}$.
+Sum the direct log-energy contributions of strength at most
+$\beta$ for the reference energy and $\sigma_E\beta$ for the
+selected energy. Write $d_f$ for the signed contribution
+including its strength.
+
+Telescoping in the order of the regions and using a
+two-parameter rotation rectangle for each new region and
+the union of its predecessors proves
+\begin{equation}\label{eq:ym-direct-winding-interface}
+ \sum_f\omega_f |d_f|
+ \leq \frac{\pi^2 L_{\rm path}}4 e^{-\eta L_0}
+                               \beta M_{\mathcal C_X}.
+\end{equation}
+Indeed each pair of endpoints in different regions occurs
+once in the rectangle majorant, with factor $a_i a_k$ for
+their two angles. The other endpoint and the incident
+translate cost at most two powers of $L$ on top of the
+second derivative bound. The spatial row uses at most
+$e^{5\eta L}$. After charging $L^4$ by
+$4!(64/\delta)^4 e^{\delta L/64}$ this still fits the two
+coefficient rows at $\delta/8$. The bare plaquettes have
+four links, an edge network of length at most four, and
+endpoint distance at most four. Thus one may take
+\[
+ L_{\rm path}=(1+\sigma_E)\left(
+      384\lambda_W e^{20\eta}
+      +24e^{\delta/2}4!(64/\delta)^4 B_\delta^2\right).
+\]
+For each endpoint the restricted row across other regions
+is at most $L_{\rm path}e^{-\eta L_0}$. Use
+$2a_i a_k\leq a_i^2+a_k^2$ and
+$a_i^2\leq(\pi^2/2)\psi(u_i)$ to obtain
+\eqref{eq:ym-direct-winding-interface}.
+
+Choose $L_0>4$ and
+$L_0\geq \eta^{-1}\log(1+\pi^2 L_{\rm path}/(4s_*\sigma_g))$.
+The outgoing kernel contributes no such cross term since its
+factor supports have projected diameter at most four.
+The ordinary exponential series then
+expands $\exp(\sum_f d_f)$ into factors supported on
+unions of the declared paths. With $\prod_f\omega_f$
+charged for each list of factors, the sum of absolute terms
+is bounded pointwise by $\exp(s_*\sigma_g\beta M_{\mathcal C_X})$.
+It therefore fits the energy-weighted activity estimate.
+For an ordered derivative of order $m\leq4$, the factorwise
+derivative sum through its first slot has bound $B_m\beta$
+in the same path weight. The direct factor costs $L^m$;
+the nontrivial trial terms number at most $2(1+|S_f|)$ and
+the translated-anchor count adds a further $L$. The row fits
+the same absorption, now for $L^{m+2}e^{4\eta L}$.
+The derivative of an exponential list is a sum over partitions
+of the derivative slots, with each block assigned to one
+factor occurrence. Bounding every block by its absolute
+factorwise row gives at most a fixed polynomial in $\beta$
+times the same exponential price. Multiply by the activity
+and use its ordered product rule and
+\eqref{eq:ym-joint-seed-weighted-jets}. The polynomial is
+absorbed by reducing the per-seed rate from $c_*/4$ to
+$c_*/8$ at large coupling. This pays the path weights of
+these direct factors for the local words. It leaves the
+coupling through the older integral and the regional
+reference partitions in the connected expansion.
+
+\emph{The reference partition for separated regions.}
+The direct interface also controls the scalar normalization of
+the reference measure, with a fixed separation at large coupling.
+Keep the same flat retained field and let $D$ be any free set of
+current roots. Fix all exterior angles at most $2\theta$ and
+write $U(u,\xi)$ for the current field with the common exterior
+$\xi$. Set
+\[
+ \mathcal V(u,\xi)=
+ \beta'\bigl(E_0-tE_{k,T}\bigr)(U(u,\xi))
+       +K_s^{\rm rel}(V\mid U(u,\xi)).
+\]
+Let $M_D=\sum_{i\in D}\psi(u_i)$ and put $d_K=67$,
+$c_D=\text{\path{lowerRate}}/4$ from
+\ymlean{WilsonRegionalNormalization}, and
+\[
+ \begin{gathered}
+ L=2L_{\rm path}+12800d_K,\qquad
+ C_B=(12800+66)d_K,\qquad c_R^*=c_D/2,\\
+ C_R^*=512\,\text{\path{referenceUpper}}+1+c_D/2,\qquad
+ D_R^*=C_B+\pi^2 L^2/(4c_D).
+ \end{gathered}
+\]
+For $\beta\geq\max(1,2b)$ and $\theta\leq1/160$ the two-sided
+relative cost estimate is
+\begin{equation}\label{eq:ym-reference-uniform-region-cost}
+ \beta c_R^* M_D-D_R^*p^2|D|
+ \leq \mathcal V(u,\xi)-\mathcal V(1,\xi)
+ \leq \beta C_R^* M_D+D_R^*p^2|D|.
+\end{equation}
+The constants precede all region and exterior choices.
+
+For the winding energy use the mixed rectangle between $D$
+and its full complement. The row used in
+\eqref{eq:ym-direct-winding-interface}, with no separation
+required, bounds the kinetic change from resetting $\xi$
+to the aligned configuration by $2 L_{\rm path}\beta\theta
+\sum_{i\in D} a_i$, where $a_i$ is the angle of $u_i$.
+At the aligned exterior, the completed energy dominates
+$\lambda_W S_W$ and the whole selected source spends at most
+half of this Wilson reserve, by \path{reference_source_half_reserve}
+and the limit of \path{selectedTruncatedEnergy_upper}.
+In combination with the classical
+soft penalty $s\sum_\ell(\|M_\ell\|-\langle V_\ell,M_\ell\rangle)$,
+the rooted-distance estimate gives $\beta c_D M_D$,
+using $\beta'\geq\beta/2$. The aligned kinetic upper bound is
+$512\beta\,\text{\path{referenceUpper}}\,M_D$.
+
+Only kernel rows meeting $D$ contribute to the relative cost.
+Their supports have at most $33$ roots and each root is in at
+most $d_K$ rows. For one such row changing the exterior shifts
+its vector mean by at most $20\theta$ since its paths have at
+most ten letters. The classical penalty
+$m\mapsto\|m\|-\langle V_\ell,m\rangle$ is $2$-Lipschitz.
+If $A_\ell=\sum_{i\in D\cap S_\ell} a_i\leq1/80$, both
+means and their joining segment are within $10(A_\ell+2\theta)
+\leq1/4$ of the unit aligned mean $V_\ell$. The penalty
+gradient there has norm at most twice the distance to
+$V_\ell$, so the change costs at most
+$400\theta(A_\ell+2\theta)$. If $A_\ell>1/80$, the direct
+Lipschitz bound $40\theta$ is at most $3200\theta A_\ell$.
+Thus the classical penalty comparison at strength $s$ costs
+at most $12800d_K\beta\theta(\sum_{i\in D}a_i+\theta |D|)$.
+The exact relative kernel cost is nonnegative and dominates
+the classical penalty in each row. For its upper bound on the
+touched rows, reset exterior roots outside their union to
+identity. Those rows are unchanged. By
+\path{kernelCost_sum_upper} the touched cost is at most
+$\beta(M_D+66d_K\theta^2|D|)$, using $s=4\beta$ and at most
+$33d_K|D|$ exterior roots. The same bound at $u=1$ controls
+the subtracted trial kernel cost. Combining these estimates
+and $L\theta a_i\leq (c_D/2)\psi(u_i)+
+(\pi^2L^2/(4c_D))\theta^2$ proves
+\eqref{eq:ym-reference-uniform-region-cost}.
+
+Consequently the normalized, complete one-region reference
+law $\bar\nu_D$ has the mass moment at $\sigma_R^*=c_R^*/2$,
+\[
+ \log\mathbb E_{\bar\nu_D} e^{\sigma_R^*\beta M_D}
+     \leq H_R^* |D|,\qquad
+ H_R^*=2D_R^*p^2+8\log(2 C_R^*/c_R^*).
+\]
+This follows by integrating the two bounds in
+\eqref{eq:ym-reference-uniform-region-cost}
+with the Haar Laplace ratio at the two precisions
+$c_R^*/2,C_R^*$. The regional mass budget is proportional
+to $(1+p^2)|D|$ with a coefficient independent of coupling.
+
+Now take $D=\bigcup_j I_j$ as in the separated-region
+comparison, with the exterior to this union thermal. Write
+$r_j(u_j)=R(U^j)/R(U^0)$ and $z_j=\int r_j\,dH_{I_j}$.
+The complete reference weight and its partition give exactly
+\[
+ \frac{Z_R}{R(U^0)\prod_j z_j}
+  =\mathbb E_{\otimes_j\bar\nu_{I_j}}\exp\Bigl(\sum_f d_f\Bigr),
+ \qquad \bar\nu_{I_j}=r_j\,dH_{I_j}/z_j .
+\]
+Each regional law has the same literal common exterior, with
+the other regions set to the trial. With
+$\varepsilon_L=(\pi^2 L_{\rm path}/4)e^{-\eta L_0}$
+and $\varepsilon_L\leq\sigma_R^*$,
+\begin{equation}\label{eq:ym-reference-separated-normalization}
+ \left|\log\frac{Z_R}{R(U^0)\prod_j z_j}\right|
+ \leq \frac{\varepsilon_L}{\sigma_R^*}H_R^*
+                       \sum_j |I_j|.
+\end{equation}
+For the upper bound use $\sum_f |d_f|\leq
+\varepsilon_L\beta\sum_j M_{I_j}$ and the mass moment with
+power $\varepsilon_L/\sigma_R^*$. For the lower bound use
+Jensen's inequality and the first moment supplied by the
+same mass bound. Thus a fixed $L_0$ makes this scalar
+normalization cost as small as desired per thermal unit
+$p^2$ per regional root. This comparison retains each
+$z_j$ and all winding factors. A connected support expansion
+of the inverse normalization and control of its remote
+ordered words still require a separate estimate.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -26912,7 +27445,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/5b2cf879a5fc924e9214ce638907dfcc6d5f119c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{5b2cf879a5}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/3b864590d0aceeb4e57b9a4519ecb993ba66b565/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{3b864590d0}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -27014,6 +27547,10 @@ The matched boundary increments
 \eqref{eq:ym-matched-local-gauge-increment} and the quadratic source
 increment \eqref{eq:ym-matched-reference-source-quadratic} use these
 results analytically.
+The relative-cost and scalar reference partition estimates
+\eqref{eq:ym-reference-uniform-region-cost} and
+\eqref{eq:ym-reference-separated-normalization} are analytic
+applications of the same factorwise bounds and the Haar Laplace ratio.
 \ymlean{WilsonMatchedCollar} gives the exact sourced trial quotient,
 the density split and the overlap bound for its actual and reference
 partitions. Its normalized product-ball quadratic exponential moment
@@ -27048,6 +27585,14 @@ and several arms. The product-face covariance,
 full-Haar cumulants \eqref{eq:ym-sourced-five-cumulants}
 and normalized remote responses \eqref{eq:ym-sourced-full-four-response}
 are analytic applications of these results.
+\ymprob{BoundedTiltComparison} verifies the cap inequality for
+the two Laplace normalizers, and \ymprob{FiniteExponentialSources}
+bounds a rare mark with a fractional source under the same law.
+\ymlean{WilsonMatchedCollar} verifies the weighted squared force
+bound. The joint normalized seed estimate
+\eqref{eq:ym-joint-seed-weighted-jets} and the direct winding
+interface estimate \eqref{eq:ym-direct-winding-interface} use these
+results analytically.
 \ymlean{WilsonFlatPriorResponse} proves
 \path{tendsto_retainedScore_moment}, \path{tendsto_retainedScore_variance},
 \path{tendsto_generatedCurvature} and \path{eventually_constantScore_variance_gt}.
