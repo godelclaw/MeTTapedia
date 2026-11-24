@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b2f0d3de45d96428661f328c23b35498e2785ebf/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ddd93e6292ee2d2effb9244e72b0724aec7f609e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ea4bc7c4cdab4016c1d3db2f1284d876692b26dd/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
@@ -19626,6 +19626,83 @@ still require comparison with the complete kinetic reference.
 Spatial summation and uniformity over a growing depth range are
 separate estimates.
 
+\paragraph{The remaining kernel terms at a common reference.}
+The two nonradial terms of \eqref{eq:crossing-held-force-split}
+also admit a quadratic force comparison. Use the projection
+\(T(q,q_0)=(q-q_0)-\langle q-q_0,q_0\rangle q_0\)
+for unit quaternions. For a row with reference output \(v_0\)
+and reference paths \(x_{0i}y_{0i}=v_0\), put
+\[
+ t_v=T(v,v_0),\qquad
+ t_i=T(x_i,x_{0i})y_{0i}+x_{0i}T(y_i,y_{0i}).
+\]
+The quaternion of the ordered product minus \(v_0+t_i\) has
+norm at most \(\|x_i-x_{0i}\|^2+\|y_i-y_{0i}\|^2\).
+The velocity of each word is computed with both direction insertions
+in their original order. Write \(u_v,u_i\) for these velocities at
+the reference, with the given right-translation directions fixed.
+The comparison force is
+\[
+ s\langle t_v-\overline t,u_v-\overline u\rangle
+       +\lambda_s\overline{\langle t_i-\overline t,u_i\rangle}.
+\]
+In \ymlean{WilsonMatchedKernelForce}, Lean identifies this as the
+polarization of the mismatch and centered path-variance quadratic
+costs. The identity
+\(-\langle m,\dot m\rangle=\overline{\langle p_i-m,\dot p_i\rangle}\)
+uses tangency of every unit path and keeps the exact finite-width
+coefficient. Comparing these inner products gives a pointwise force
+error of at most
+\[
+ (9s+96) M_\ell\bigl(\|a_\ell\|+b_\ell^{\rm paths}\bigr),
+ \qquad
+ b_\ell^{\rm paths}=\sum_{i=1}^{16}
+           (\|b_{f_i}\|+\|b_{g_i}\|).
+\]
+Here \(M_\ell\) sums squared relative chords on the output and the
+distinct input links. The rooted specialization differentiates the
+actual kernel using the ordered paths and the literal reference lift.
+The estimate applies on the whole group.
+
+Use the same law and \(\tau,H\) as in
+\eqref{eq:crossing-held-force-moment}. For the first layer the
+output is fixed. In the next layer the output is integrated and
+is compared at the same reference lift used for its incoming-layer
+chord. Each \(M_\ell\) is bounded by four times the selected
+potential of at most 33 roots. In
+\path{pinned_curved_two_layer_forceCore_mean_sq}, Lean applies the
+shifted exponential estimate with power two to obtain
+\[
+ \mathbb E_\mu\left|S_{\rm core,\ell}-S_{\rm ref,\ell}\right|^2
+ \leq C\bigl(\|a_\ell\|+b_\ell^{\rm paths}\bigr)^2,qquad
+ C=\left(\frac{4(9s+96)}{\tau}\right)^2\bigl((66H)^2+8\bigr).
+\]
+The constants precede volume, retained fields, admissible pins and
+directions. At \(s=4\beta\), \(\beta\geq1\), the factor
+\(4(9s+96)/\tau\) is at most \(528/\sigma\). Both \(H\) and
+\(\sigma\) retain their fixed-depth dependence. Counting pair
+occurrences gives \(\sum_\ell b_\ell^{\rm paths}=2\|b\|_1\).
+Minkowski thus bounds the combined core error in the two layers
+by \(\sqrt C(3\|b\|_1+2\|c\|_1)\) in \(L^2(\mu)\).
+
+For the affine predictor \(L\) in the fixed retained calculation
+there is also a thermal-size estimate. Jensen's inequality on a
+single selected root gives \(\mathbb E_\mu T_S\leq H/\tau\)
+when \(|S|\leq1\). Each link relative chord therefore has
+\(L^2(\mu)\) norm at most \(d=\sqrt{2H/\tau}\). Differences
+of the older centers are bounded by \(2d\) using the two unit
+letters. The two within-cell leg differences contribute at most
+\(d\) after averaging. At the reference their sum and the center
+are proportional to the retained quaternion, which pairs to zero
+with its rotation velocity. With eight crossings per row this gives
+\(\|L\|_2\leq (8s/3)d\|a\|_1\).
+Cauchy--Schwarz and the core and radial moment estimates then pay
+their combined covariance expense at order \(\sqrt\beta\)
+for fixed depth, thermal budgets and uniformly localized directions.
+This last combination is an analytic consequence of the estimates.
+The comparison of the earlier Wilson prefix force, the outer
+conditional-mean variance and spatial summation are further obligations.
+
 \paragraph{A thermal-size held variance at identity pins.}
 The following finite-dimensional asymptotic calculation uses the actual
 two adjacent kernels with primitive Wilson prior \(A_0(Y)\). Take every
@@ -23802,6 +23879,24 @@ that domain. No global derivative majorant is inferred from a local one.
 The free-Maxwell consumer retains its existing public quadrature names
 and theorem statements through the consolidated definitions.
 
+The OpenAI construction and its validation
+\cite{openai-ym-construction,ym-working-group} give a comparison
+target for continuum observables. In the setting of a closed
+matrix subgroup of $\mathrm{U}(m)$ with simple real Lie algebra,
+the validation's Theorem~4.1 describes the fixed-physical-volume
+ultraviolet limit along the construction's chosen spacings and
+bare couplings. The insertions are cutoff-dependent linear
+combinations of local gauge-invariant polynomials. The convergence
+is tested on smooth joint test functions supported away from
+coincidences and inside the physical box. Theorem~5.1 takes the
+infinite-volume limit along a common subsequence for these
+correlations. The component construction in Theorem~6.1 gives
+Wightman theories. A comparison with the stopping-scale route
+would require matching the Wilson bare sequence and the
+renormalized insertions, including their mixing and spacetime
+normalizations. A positive mass gap and uniqueness across volume
+subsequences remain open in that construction.
+
 Goswami's classical background construction \cite{goswami-background}
 concerns two-dimensional SU($n$) site fields, hard logarithmic averaging
 and a fine/coarse regularity margin $B_3\varepsilon_1\leq\varepsilon_0$.
@@ -24285,6 +24380,14 @@ Goertzel's v14 remains the proposal audited in
 the appendices, with these new estimates located inside its Wilson/RG route.
 
 \begin{thebibliography}{99}
+\bibitem{openai-ym-construction}
+OpenAI, \emph{Construction of Pure Yang--Mills}, Lean submission,
+28 October 2026, publicly released 10 November 2026.
+\url{https://github.com/yang-mills-group/OpenAI-YM-20261028}.
+\bibitem{ym-working-group}
+Yang--Mills Working Group, \emph{Validation of the OpenAI
+Yang--Mills Construction}, 10 November 2026, Theorems~4.1, 5.1 and 6.1.
+\url{https://github.com/yang-mills-group/YM/blob/main/docs/assessment-1.pdf}.
 \bibitem{bco-block} L.~Bertini, E.~N.~M.~Cirillo and E.~Olivieri,
 \emph{Renormalization Group Transformations under Strong Mixing Conditions:
 Gibbsianness and Convergence of Renormalized Interactions} (1999),
