@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1e181ea0dde15b40fa05ce04aef41ce20c867252/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/06c227d3ca8b062f25c2ddd8d64d3bb26b6bcffb/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ea4bc7c4cdab4016c1d3db2f1284d876692b26dd/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
@@ -19754,6 +19754,51 @@ against the output-slot pairing of the same reference as the
 incoming kernel. Its per-row root-mean-square error is at most
 \((4s/\tau)\sqrt{(64H)^2+8}\,\|a_\ell\|\) under the same law.
 
+\paragraph{Mixed pin contact in counting \(\ell^2\).}
+For the actual incoming score \(F\), let \(D_bF\) be the derivative
+along right translations of the incoming physical links by \(b\).
+The shifts vanish on the fixed tree. The derivative is
+\(-s\) times the pairing of the retained velocity with the
+average of the sixteen ordered two-letter velocities.
+\ymlean{WilsonMatchedKernelForce} identifies this derivative in
+\path{hasDerivAt_incomingPinScore}. In each row the sum \(B_\ell\)
+of the 32 link speeds satisfies
+\(\sum_\ell B_\ell^2\leq64\sum_e\|b_e\|^2\).
+This follows from Cauchy--Schwarz within the row and the exact
+twofold incidence of every incoming physical link.
+
+Fix a history index \(j\) and take \(\alpha,\beta>0\). Use the parameters
+\[
+ \begin{aligned}
+ s&=\alpha\beta, &\tau&=\beta\operatorname{curvedNoiseSourceRate}(\alpha,j),\\
+ H&=\max\bigl(0,\,2\operatorname{curvedShellBudget}(\alpha,j,u_V,u_P)+1\bigr).
+ \end{aligned}
+\]
+In the exact pinned law with the retained plaquette and pin
+budgets \(u_V,u_P\geq0\) above, a singleton root tilt gives
+each physical chord second moment at most \(2H/\tau\).
+The theorem \path{pinned_curved_pinForceContact_sub_le} proves
+\[
+ \left|\mathbb E_\mu D_bF-D_bF(\operatorname{lift}V)\right|
+ \leq s\sqrt{2H/\tau}\,\|a\|_2\,\|b\|_2 .
+\]
+The estimate includes every row and every ordered slot. Its
+coefficients precede the volume, retention, thermal pins and
+both directions.
+
+At \(V=1\) with no pins, the theorem
+\path{fixed_identity_pinForceContact_sub_le} replaces \(s\sqrt{2H/\tau}\)
+by \(2sH/\tau\), independent of \(\beta\) at fixed \(\alpha,j\).
+The exact joint Haar law is invariant under simultaneous
+conjugation, including the Wilson weight and every kernel
+normalizer in the history. Averaging the identity and three
+quaternion half-turns projects the linear terms in the two
+chords onto their real parts. For a unit quaternion \(U\),
+\(\operatorname{Re}(U-1)=-\|U-1\|^2/2\). The ordered product
+remainder has one chord from each letter, so its expectation
+is controlled by the same two second moments. This cancellation
+holds for arbitrary Lie directions under the full identity-retained law.
+
 \paragraph{A fixed-identity two-layer nonlinear reserve.}
 The following analytic argument uses these moment bounds at
 \(V=1\) with the entire two-layer Haar fiber integrated. Use
@@ -19802,7 +19847,7 @@ bounded by the corresponding power of \(q\). There are at
 most \((2r+1)^4\) ancestors at distance \(r\).
 Using \((2r+1)^4\leq384\binom{r+4}{4}\) and summing gives
 \[
- \|m\|_1\leq C_m\|a\|_1,qquad
+ \|m\|_1\leq C_m\|a\|_1,\qquad
  C_m=\frac{8\cdot833\cdot384}{\gamma(1-e^{-\eta})^5}.
 \]
 The factor eight uses the normalized source \(-4Q^*a\),
@@ -19843,24 +19888,50 @@ the integral of \(F\) times the held density gives
 \]
 All derivatives here are of smooth finite-volume weights on compact
 spaces. The unit reference pairs to zero against the pin rotation,
-so \(\|F\|_2\leq 2s d\|a\|_1\). The ordered path velocity difference
-gives
+so \(\|F\|_{L^2(\mu)}\leq 2s d\|a\|_1\). At the reference the
+mixed contact is \(q_F(m)\). The bounds \(K/\beta\geq\gamma I\)
+and \(\|Q\|\leq1/2\) give \(\|m\|_2\leq 2\|a\|_2/\gamma\).
+The identity-retained contact estimate therefore gives
 \[
  \big|\mathbb E_\mu D_mF-q_F(m)\big|
- \leq \frac{sd}{4}\|a\|_1\|m\|_1.
+ \leq C_{\mathrm{mix}}\|a\|_2^2,\qquad
+ C_{\mathrm{mix}}=\frac{16H}{\gamma\sigma}.
 \]
-Indeed each two-letter velocity is Lipschitz in the sum of its
-two relative chords, with coefficient given by the two
-speed norms. Their expectations are at most \(d\) each
-and the complete row sum counts every speed twice.
 For the direct second derivative, the first-layer alignment
 estimate on at most 32 roots bounds
 \(\mathbb E_\mu[1-\langle1,\overline p_\ell\rangle]\leq8H/\tau\).
+The corresponding error is at most \((32H/\sigma)\|a\|_2^2\).
+Both contact errors thus have a coupling- and volume-independent
+bound in counting \(\ell^2\).
+
+Put \(u=\|a\|_2\) and \(r=\sqrt{\operatorname{Var}_\mu(F-S_m)}\).
+Since \(0\leq q_F(m)\leq s u^2\), Cauchy--Schwarz in the Ward
+identity gives
+\(\operatorname{Var}_\mu F\leq(s+C_{\mathrm{mix}})u^2+
+r\sqrt{\operatorname{Var}_\mu F}\).
+Solving the quadratic inequality and inserting the result back
+into the curvature comparison yields
+\[
+ \big|G''(0)-(s u^2-q_F(m))\big|
+ \leq (C_{\mathrm{mix}}+32H/\sigma)u^2
+       +\sqrt{s+C_{\mathrm{mix}}}\,u r+r^2 .
+\]
+This comparison isolates the centered residual under the same
+Haar law. On directions of arbitrary support with curl energy
+bounded below by a multiple of their counting mass, a
+volume-uniform bound \(r\leq C u\) would suffice for a positive
+reserve at large \(\beta\). Lowest transverse momenta require a
+further estimate relative to curl energy, with winding
+contributions carried separately.
+
+For localized directions the separate bounds on
+\(\|F\|_{L^2(\mu)}\) and \(\|F-S_m\|_{L^2(\mu)}\) control the
+covariance in the Ward identity.
 Consequently the exact curvature identity gives
 \begin{equation}
  \big|G''(0)-(s\|a\|_2^2-q_F(m))\big|
- \leq C_*\sqrt{\beta}\,\|a\|_1^2,qquad
- C_*=d_0(C_m+8C_E)+32H/\sigma .
+ \leq C_*\sqrt{\beta}\,\|a\|_1^2,\qquad
+ C_*=8d_0C_E+C_{\mathrm{mix}}+32H/\sigma .
  \label{eq:crossing-primitive-fixed-identity-reserve}
 \end{equation}
 
