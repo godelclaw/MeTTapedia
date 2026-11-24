@@ -496,16 +496,22 @@ ratios by thermal collar budgets and the selected chart loss, including
 curved retained fields. Lean identifies the normalized regular
 interpolation with the exact cap-conditioned Haar tilt, and proves
 the thermal envelopes for the flags and for the odd conditional-mean
-shells at fixed depth and flat retained field. Assembly into the full
-covariance and residual sums remains analytic.
+shells at fixed depth and flat retained field. The covariance is the
+exact sum over realized bad masks, with both chart masses, the exterior
+weight and the original squared normalizer. The exterior-only cost is
+invariant under witness-component swaps. Combining the flag, path and
+variance estimates into the stated decay and signed reserve remains
+analytic.
 
 The exact pinned first-generated regional law also has a joint tail
 for current roots about prescribed centers at curved retained fields.
 It integrates the older variables over full Haar and uses the actual
 generated density and next normalized kernel. The explicit bound
 requires a larger cap than the thermal cutoff of the proposed
-iteration. The full-law center estimate and depth-uniform curvature
-reserve remain open.
+iteration. On a smooth chart the centered tilt leaves the stationary
+equation unchanged and loses at most its amplitude times `exp(R)`
+against the selected coordinate mass at chart radius `R`. The full-law
+center estimate and depth-uniform curvature reserve remain open.
 
 The averaged-kernel response interface includes actual coherent-pattern
 exponential sources under the unrestricted original Wilson law and the

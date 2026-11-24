@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/39d6c8cbd6b7a7570bef35783c64035508aad736/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/39d6c8cbd6b7a7570bef35783c64035508aad736/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/23a430a2dea852cc441b950a059f542612f2c90e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/23a430a2dea852cc441b950a059f542612f2c90e/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -20104,23 +20104,30 @@ for an \(E\)-root does not change its component, and all \(E\)-roots met by
 a single factor have witnesses in the same component. These assertions
 follow by adding the two witness distances and the factor diameter.
 
-Split the duplicated integral by the exact set \(B\), then integrate \(D\)
-in each replica with its restricted Haar reference. All factors meeting
-\(D\) see only regular exterior roots or the original pins. Their one-copy
-partition is \(Z_D(b)\), where \(b\) is the exterior data, and their normalized
-law is the regular conditional chart law. The other factors depend only
-on \(E\) and the original pins. They cancel from the comparison of
-orientations that exchange the two samples on one component of \(E\).
-In detail, for each fixed \(B\) keep the product reference on the paired
-\(E\)-values and average over the orientations \(\omega\in\{0,1\}^{\mathrm{comp}(B)}\).
-Each orientation is a product-Haar-preserving permutation, and the exact
-\(B\)-indicator and paired exterior-only weight are invariant. The part
-of the weight depending on orientation is \(Z_D(b^\omega)Z_D(b^{\bar\omega})\).
-The reference volume of the two chart rectangles and the original squared
-history partition remain in this identity. This averaging can be done
-directly on ordered exterior pairs by \ymprob{ReplicaSwitching}, so it
-requires no choice of an unordered-pair representative. The averaged
-orientation integral gives back the original two-sample law.
+\ymlean{WilsonReplicaDisintegration} splits the original paired Haar
+integral by the exact set \(B\) and integrates the chosen \(D\) in each
+replica. All factors meeting \(D\) see regular exterior roots or the
+original pins. Let \(Z_D(b)\) be their interacting partition in the
+cap-conditioned Haar reference and \(C_{\rm out}(b)\) the sum of all other
+costs. The weight on each exact exterior pattern is
+\[
+ \frac{a_D^2}{Z^2}\,e^{-C_{\rm out}(b_1)-C_{\rm out}(b_2)}
+ Z_D(b_1) Z_D(b_2),
+\]
+where \(a_D\) is the Haar mass of the cap rectangle and \(Z\) is the original
+one-copy pinned partition over full Haar on the free roots. The conditional
+interior law is the product of the two normalized regular laws. The
+identity holds at any fixed retained field, including curved fields,
+whenever \(D\) is disjoint from the original pins and \(B\), and \(0<r_0'\leq\pi\).
+
+For the choice \(D=I\setminus E\), orient the paired exterior values by
+\(\omega\in\{0,1\}^{\mathrm{comp}(B)}\). The product Haar and Dirac
+reference, the exact \(B\)-indicator and the exterior-only cost sum are
+invariant. Each exterior factor lies in one witness component on its
+free roots, and the pinned values agree almost everywhere. The
+orientation-dependent weight is \(Z_D(b^\omega)Z_D(b^{\bar\omega})\).
+\ymprob{ReplicaSwitching} averages on ordered pairs and recovers the
+original paired integral.
 
 The logarithm of \(Z_D\) has a spatially localized exact decomposition.
 Order the regular exterior roots seen by \(D\), add them successively to
@@ -20167,7 +20174,9 @@ anchored at \(l,k\) with support radii four. The paired difference identity
 represents \(2\operatorname{Cov}_\mu(F,G)\) as the expectation of
 \((F(x)-F(y))(G(x)-G(y))\). After integrating the two regular interiors,
 this consists of the two regular covariances and the product of differences
-of the conditional means. The expected chart variances are at most their
+of the conditional means. The exact finite sum over patterns and this
+interior decomposition are proved in \ymlean{WilsonReplicaDisintegration}.
+The expected chart variances are at most their
 actual Haar variances by the variance tower. Cauchy--Schwarz therefore
 bounds the contribution of the regular covariances, after division by two,
 by \(e^{\lambda/2-\eta d(l,k)}\sqrt{\operatorname{Var}_\mu F\,\operatorname{Var}_\mu G}\).
@@ -20267,8 +20276,9 @@ root potential times \(\beta\) on the interacting collar to be at most
 arbitrarily many finite flag radii. Lean proves a row factor at most
 one half for \(\beta\geq\max\{1,2[H+\log(1+32D_{\exp}/\tau^2)]/\tau\}\).
 This row threshold depends on the fixed depth and precedes volume.
-The assembly over the exact bad masks in
-\eqref{eq:fixed-depth-full-haar-decay} remains analytic.
+The exact covariance sum over the bad masks is formalized. Combining its
+weights, the conditional flags and the marked path and variance bounds
+to obtain \eqref{eq:fixed-depth-full-haar-decay} remains analytic.
 
 \paragraph{Exact shell factors and thermal boundary increments.}
 \ymlean{WilsonCollarPartition} constructs the interacting regional
@@ -20351,8 +20361,10 @@ radius, the amplitude depends on \(P\) with no additional power of
 \(\beta\). Lean proves that the actual paired regular shell factor
 \(e^J\) has its exact split \(e^J q+e^{-2B_s}=e^J\) with
 \(q\in[0,1]\) and \(q\leq4B_s\). This bounds the flag of that
-regular factor. Assembly over the exact bad masks and a depth-uniform
-estimate for the current generated law remain separate obligations.
+regular factor. The paired orientation weights in the exact mask integral
+use those factors. The common flag law and weighted marked sum still have
+to be combined in Lean. The current generated law needs depth-uniform
+estimates of its own.
 
 \paragraph{Exact conditional means and their shells.}
 In the same \ymlean{WilsonReplicaChart} module, let \(F\) be a bounded
@@ -20382,10 +20394,9 @@ has absolute bound \(2M_F\). For \(t>4\) the term is bounded by
        \texttt{volumeFactor}(\eta/8,j)e^{-7\eta t/8}.
 \]
 Each term is measurable, odd under exchange of the two samples and
-depends on their exterior values only within its radius. This is the
-conditional-mean input to the path estimate. The switch and
-integration over the realized bad regions still have to be assembled
-with it in Lean.
+depends on their exterior values only within its radius. The difference
+appears in the exact pattern integral together with the two regular
+covariances.
 
 \paragraph{A centered tail under the full first generated law.}
 \ymlean{WilsonGeneratedRegionalTail} holds the coarse retained field
@@ -20423,6 +20434,16 @@ A sharper estimate near the actual conditional center is required
 at that scale. Center localization under the full generated law,
 the passage to the physical bad-cell cutoff, and the signed interface
 reserve remain open.
+
+In log coordinates, the actual centered source is
+\(S_T(x)=\sum_{i\in T}\mathrm{potential}(\exp(x_i)\exp(b_i)^{-1})\).
+The theorem \path{centeredTilt_reserve} proves that adding \(-\tau S_T\)
+to a smooth cost leaves its derivative at \(b\) unchanged. At a point with
+\(\|x_i\|\leq R\) on \(T\), the Hessian loss in a direction \(v\) is at most
+\(\tau e^R\sum_{i\in T}\|v_i\|^2\) for \(\tau\geq0\). Thus an existing gap
+\(\gamma\) against the total squared norm keeps at least half its value for
+\(\tau\leq\gamma/(2e^R)\). The estimate requires a chart with the original
+Hessian bound and leaves the complementary Haar contribution open.
 
 \paragraph{The signed current reserve at identity pins.}
 For \(4\leq\alpha\leq8\), keep the same fixed history depth and take the
@@ -22406,7 +22427,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/39d6c8cbd6b7a7570bef35783c64035508aad736/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{39d6c8cbd6}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/23a430a2dea852cc441b950a059f542612f2c90e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{23a430a2de}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -22434,9 +22455,14 @@ The following short map identifies the principal current claims.
 \path{abs_regionalLogPartition_mixed_decay} and
 \path{abs_regional_pairedMeanShell_le} for the regular interpolation at
 fixed depth with flat retained fields.
+\ymlean{WilsonReplicaDisintegration} proves \path{setIntegral_pinnedPair_badMask},
+\path{covariance_pinnedLaw_eq_sum} and
+\path{ae_goodInterior_exteriorCost_orient} for the actual pinned Haar pair
+with its exact normalized exterior weights.
 \ymlean{WilsonGeneratedRegionalTail} identifies the exact pinned
 first-generated marginal and proves
-\path{currentLaw_centered_failure_pattern} at thermally curved retention.
+\path{currentLaw_centered_failure_pattern} at thermally curved retention
+and \path{centeredTilt_reserve} on a smooth chart.
 
 \item[Cell sectors and thermal cutoff contacts.]
 \ymanalysis{PolynomialCutoff} proves \path{contDiff_cutoff},
