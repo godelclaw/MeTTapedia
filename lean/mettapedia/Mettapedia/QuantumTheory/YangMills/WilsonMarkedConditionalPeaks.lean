@@ -16,6 +16,10 @@ immediately older plaquettes together spend at most one eighth of the
 global nonlinear history action at the stated rates.
 In the Gaussian law, the older source partition and the remaining collar
 Schur determinant are both paid by the cardinalities of their own rows.
+The full Haar peak ratio reduces to integrated collar partitions at the
+same winding source, with logarithmic curvature coefficients on the
+two physical neighborhoods. Its exact action-minimum shift is shared
+by the joint density before the current collar is integrated.
 -/
 
 set_option autoImplicit false
@@ -345,6 +349,201 @@ theorem older_curvature_mean_le_log_peak_ratio (n h k : ℕ) (β β' t ε : ℝ)
   have hlog := Real.log_le_log (Real.exp_pos _) hle
   rw [Real.log_exp] at hlog
   exact hlog
+
+open WilsonKernelSourcedCore
+  (widthDefectCharge outgoingCurvature core_trial_le_log_curvature_partition
+    core_log_curvature_partition_le_peak)
+open WilsonBlockElimination (marginal marginal_pos)
+
+/-- The integrated collar law shares both kernels and the full Wilson
+prefix with the attained peak. The two insertions use the actual
+incoming and outgoing physical plaquette neighborhoods. -/
+def markedCollarWeight (n h k : ℕ) (β β' t b c : ℝ) (V : Field n)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (D : Finset (RootIndex n)) (ξ : RootConfig n) :
+    C(OldField n × (D→SU2),ℝ) := by
+  let F := coreFiber n D (jointSource n k (4*β) β' t V T)
+  let U (u : D→SU2) := rootedSection n V (Function.updateFinset ξ D u)
+  have hF : Continuous (fun p : OldField n × (D→SU2) => F (p.1,ξ) p.2) :=
+    continuous_eval.comp ((F.continuous.comp (continuous_fst.prodMk continuous_const)).prodMk continuous_snd)
+  have hU : Continuous U :=
+    (continuous_rootedSection n V).comp (WilsonPinnedIntegral.continuous_updateFinset ξ D)
+  refine ⟨fun p=>wilsonPrefix n h β p.1*F (p.1,ξ) p.2*
+    Real.exp (b*incomingCurvature n D p.1+c*outgoingCurvature n D (U p.2)),?_⟩
+  have hA : Continuous (fun p : OldField n × (D→SU2)=>wilsonPrefix n h β p.1) :=
+    (wilsonPrefix n h β).continuous.comp continuous_fst
+  fun_prop
+
+lemma markedCollarWeight_pos (n h k : ℕ) (β β' t b c : ℝ) (V : Field n)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (D : Finset (RootIndex n)) (ξ : RootConfig n)
+    (p : OldField n × (D→SU2)) :
+    0<markedCollarWeight n h k β β' t b c V T D ξ p :=
+  mul_pos (mul_pos (wilsonPrefix_pos n h β p.1)
+    (jointSource_pos n k (4*β) β' t V T _)) (Real.exp_pos _)
+
+def markedCollarPartition (n h k : ℕ) (β β' t b c : ℝ) (V : Field n)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (D : Finset (RootIndex n)) (ξ : RootConfig n) : ℝ :=
+  ∫ X,marginal volume (markedCollarWeight n h k β β' t b c V T D ξ) X
+
+lemma markedCollarPartition_pos (n h k : ℕ) (β β' t b c : ℝ) (V : Field n)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (D : Finset (RootIndex n)) (ξ : RootConfig n) :
+    0<markedCollarPartition n h k β β' t b c V T D ξ :=
+  partition_pos volume _ (marginal_pos volume _ (markedCollarWeight_pos n h k β β' t b c V T D ξ))
+
+private lemma markedCollarMarginal_apply (n h k : ℕ) (β β' t b c : ℝ) (V : Field n)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (D : Finset (RootIndex n)) (ξ : RootConfig n)
+    (X : OldField n) :
+    let F := coreFiber n D (jointSource n k (4*β) β' t V T) (X,ξ)
+    let U (u : D→SU2) := rootedSection n V (Function.updateFinset ξ D u)
+    marginal volume (markedCollarWeight n h k β β' t b c V T D ξ) X=
+      (wilsonPrefix n h β X*Real.exp (b*incomingCurvature n D X))*
+        ∫ u : D→SU2,F u*Real.exp (c*outgoingCurvature n D (U u)) := by
+  intro F U
+  change (∫u : D→SU2,wilsonPrefix n h β X*F u*
+    Real.exp (b*incomingCurvature n D X+c*outgoingCurvature n D (U u)))=_
+  rw [←integral_const_mul]
+  congr with u
+  rw [Real.exp_add]
+  ring
+
+/-- Eliminate the pointwise collar maximum from the finite-temperature
+comparison. Only logarithmic curvature coefficients are added to the
+adjacent plaquettes. The winding source is unchanged in both integrals. -/
+theorem marked_peak_ratio_le_collar_partitions (n h k : ℕ) {β β' t : ℝ}
+    (hβ : (2:ℝ)^26≤β) (hβ' : 0≤β') (hscale : β'≤β) (ht : 0≤t) (htmax : t≤sourceRate)
+    (V : Field n) (T : Finset (Plaquette 4 (doubleIndex n))) (D : Finset (RootIndex n))
+    (ξ : RootConfig n) (b : ℝ) :
+    let W := peakWeight n h k β β' t V T D ξ
+    let B := widthDefectCharge (4*β)
+    let Z (q r : ℝ) := markedCollarPartition n h k β β' t q r V T D ξ
+    (∫ X,W X*Real.exp (b*incomingCurvature n D X))/(∫ X,W X)≤
+      ((2:ℝ)^(808*D.card)*Real.exp (D.card:ℝ))*(Z b B/Z (-B) 0) := by
+  intro W B Z
+  let s := 4*β
+  let F := jointSource n k s β' t V T
+  let L := SU2WilsonBlockIntegration.Thermal.laplace (s/48)^D.card
+  let C := (2:ℝ)^(808*D.card)*Real.exp (D.card:ℝ)
+  have hs : (2:ℝ)^28≤s := by dsimp only [s]; norm_num at hβ ⊢; linarith only [hβ]
+  have hs₁ : (1:ℝ)≤s := (by norm_num : (1:ℝ)≤2^28).trans hs
+  have hwidth : 4*β'≤s := by dsimp only [s]; linarith only [hscale]
+  let G : C(OldField n,ℝ) :=
+    ⟨fun X=>W X*Real.exp (b*incomingCurvature n D X),by fun_prop⟩
+  let Y (q r : ℝ) := marginal volume (markedCollarWeight n h k β β' t q r V T D ξ)
+  have hG (X : OldField n) : G X*L≤C*Y b B X := by
+    obtain ⟨w,_,hpeak⟩ := WilsonSourceCoreEntropy.exists_peak D (F.curry X)
+      (fun _=>jointSource_pos n k s β' t V T _) ξ
+    change corePeak n D F (X,ξ)=coreFiber n D F (X,ξ) w at hpeak
+    have hb := core_trial_le_log_curvature_partition n k hs hβ' hwidth ht htmax V T D (X,ξ) w
+    rw [markedCollarMarginal_apply]
+    calc
+      _=(wilsonPrefix n h β X*Real.exp (b*incomingCurvature n D X))*
+          (coreFiber n D F (X,ξ) w*L) := by
+        change (wilsonPrefix n h β X*corePeak n D F (X,ξ)*Real.exp (b*incomingCurvature n D X))*L=_
+        rw [hpeak]
+        ring
+      _≤_ := (mul_le_mul_of_nonneg_left hb (mul_pos (wilsonPrefix_pos n h β X)
+        (Real.exp_pos _)).le).trans_eq (by dsimp only [C]; ring)
+  have hW (X : OldField n) : Y (-B) 0 X≤W X*L := by
+    have hb := core_log_curvature_partition_le_peak n k hs₁ hβ' hwidth ht htmax V T D (X,ξ)
+    change (∫u : D→SU2,coreFiber n D F (X,ξ) u*Real.exp (-(B*incomingCurvature n D X)))≤
+      corePeak n D F (X,ξ)*L at hb
+    rw [integral_mul_const] at hb
+    rw [markedCollarMarginal_apply]
+    simp only [zero_mul,Real.exp_zero,mul_one,neg_mul]
+    change _≤(wilsonPrefix n h β X*corePeak n D F (X,ξ))*L
+    calc
+      _=wilsonPrefix n h β X*((∫u : D→SU2,coreFiber n D F (X,ξ) u)*
+          Real.exp (-(B*incomingCurvature n D X))) := by ring
+      _≤_ := (mul_le_mul_of_nonneg_left hb (wilsonPrefix_pos n h β X).le).trans_eq (by ring)
+  have hu := integral_mono (integrable_continuous_fun volume (G.continuous.mul continuous_const))
+    (integrable_continuous_fun volume (continuous_const.mul (Y b B).continuous)) hG
+  have hl := integral_mono (integrable_continuous_fun volume (Y (-B) 0).continuous)
+    (integrable_continuous_fun volume (W.continuous.mul continuous_const)) hW
+  change (∫ X,G X*L)≤∫ X,C*Y b B X at hu
+  change (∫ X,Y (-B) 0 X)≤∫ X,W X*L at hl
+  rw [integral_mul_const,integral_const_mul] at hu
+  rw [integral_mul_const] at hl
+  change (∫ X,G X)*L≤C*Z b B at hu
+  change Z (-B) 0≤(∫ X,W X)*L at hl
+  have hG₀ : 0≤∫ X,G X := integral_nonneg (fun X=>mul_nonneg
+    (peakWeight_pos n h k β β' t V T D ξ X).le (Real.exp_pos _).le)
+  have hW₀ : 0<∫ X,W X := partition_pos volume W (peakWeight_pos n h k β β' t V T D ξ)
+  have hZ₀ : 0<Z (-B) 0 := markedCollarPartition_pos n h k β β' t (-B) 0 V T D ξ
+  rw [←mul_div_assoc]
+  apply (le_div_iff₀ hZ₀).mpr
+  calc
+    _≤((∫ X,G X)/(∫ X,W X))*((∫ X,W X)*L) :=
+      mul_le_mul_of_nonneg_left hl (div_nonneg hG₀ hW₀.le)
+    _=(∫ X,G X)*L := by rw [←mul_assoc,div_mul_cancel₀ _ hW₀.ne']
+    _≤_ := hu
+
+/-- The minimized older peak action and the joint action have the same
+minimum before integrating the current collar. -/
+theorem markedCollarWeight_norm_eq (n h k : ℕ) (β β' t b : ℝ) (V : Field n)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (D : Finset (RootIndex n)) (ξ : RootConfig n) :
+    let W := peakWeight n h k β β' t V T D ξ
+    let Q : C(OldField n,ℝ) := ⟨fun X=>W X*Real.exp (b*incomingCurvature n D X),by fun_prop⟩
+    ‖markedCollarWeight n h k β β' t b 0 V T D ξ‖=‖Q‖ := by
+  intro W Q
+  let F := jointSource n k (4*β) β' t V T
+  let H := markedCollarWeight n h k β β' t b 0 V T D ξ
+  have hH (X : OldField n) (u : D→SU2) :
+      H (X,u)=wilsonPrefix n h β X*coreFiber n D F (X,ξ) u*
+        Real.exp (b*incomingCurvature n D X) := by
+    change _*Real.exp (_+0*outgoingCurvature n D _)=_
+    rw [zero_mul,add_zero]
+  have hQ (X : OldField n) :
+      Q X=wilsonPrefix n h β X*corePeak n D F (X,ξ)*Real.exp (b*incomingCurvature n D X) := rfl
+  have hHpos := markedCollarWeight_pos n h k β β' t b 0 V T D ξ
+  apply le_antisymm
+  · apply (ContinuousMap.norm_le _ (norm_nonneg Q)).mpr
+    rintro ⟨X,u⟩
+    rw [Real.norm_eq_abs,abs_of_pos (hHpos _),hH]
+    have hc := ContinuousMap.norm_coe_le_norm (coreFiber n D F (X,ξ)) u
+    rw [Real.norm_eq_abs,abs_of_pos (show 0<coreFiber n D F (X,ξ) u from
+      jointSource_pos n k (4*β) β' t V T _)] at hc
+    have hh := mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left hc (wilsonPrefix_pos n h β X).le)
+      (Real.exp_pos (b*incomingCurvature n D X)).le
+    exact (hh.trans_eq (hQ X).symm).trans (le_abs_self _ |>.trans (by
+      simpa only [Real.norm_eq_abs] using ContinuousMap.norm_coe_le_norm Q X))
+  · apply (ContinuousMap.norm_le _ (norm_nonneg H)).mpr
+    intro X
+    obtain ⟨w,_,hpeak⟩ := WilsonSourceCoreEntropy.exists_peak D (F.curry X)
+      (fun _=>jointSource_pos n k (4*β) β' t V T _) ξ
+    change corePeak n D F (X,ξ)=coreFiber n D F (X,ξ) w at hpeak
+    rw [hQ,hpeak,←hH]
+    exact ContinuousMap.norm_coe_le_norm H (X,w)
+
+/-- Minimum-adjusted peak entropy reduces to ordinary joint Haar entropy
+and the two explicit logarithmic-width changes in the joint partition. -/
+theorem marked_peak_centered_le_collar_partitions (n h k : ℕ) {β β' t : ℝ}
+    (hβ : (2:ℝ)^26≤β) (hβ' : 0≤β') (hscale : β'≤β) (ht : 0≤t) (htmax : t≤sourceRate)
+    (V : Field n) (T : Finset (Plaquette 4 (doubleIndex n))) (D : Finset (RootIndex n))
+    (ξ : RootConfig n) (b : ℝ) :
+    let W := peakWeight n h k β β' t V T D ξ
+    let B := widthDefectCharge (4*β)
+    let Z (q r : ℝ) := markedCollarPartition n h k β β' t q r V T D ξ
+    let m := Real.log ‖markedCollarWeight n h k β β' t b 0 V T D ξ‖-
+      Real.log ‖markedCollarWeight n h k β β' t 0 0 V T D ξ‖
+    Real.log (∫ X,W X*Real.exp (b*incomingCurvature n D X))-Real.log (∫ X,W X)-m≤
+      (808*Real.log 2+1)*(D.card:ℝ)+(Real.log (Z b 0)-Real.log (Z 0 0)-m)+
+        (Real.log (Z b B)-Real.log (Z b 0))+(Real.log (Z 0 0)-Real.log (Z (-B) 0)) := by
+  intro W B Z m
+  have hW := peakWeight_pos n h k β β' t V T D ξ
+  have hW₀ := partition_pos volume W hW
+  let G : C(OldField n,ℝ) := ⟨fun X=>W X*Real.exp (b*incomingCurvature n D X),by fun_prop⟩
+  have hG₀ := partition_pos volume G (fun X=>mul_pos (hW X) (Real.exp_pos _))
+  have hZ q r := markedCollarPartition_pos n h k β β' t q r V T D ξ
+  have h := marked_peak_ratio_le_collar_partitions n h k hβ hβ' hscale ht htmax V T D ξ b
+  change (∫ X,G X)/(∫ X,W X)≤
+    ((2:ℝ)^(808*D.card)*Real.exp (D.card:ℝ))*(Z b B/Z (-B) 0) at h
+  have hlog := Real.log_le_log (div_pos hG₀ hW₀) h
+  rw [Real.log_div hG₀.ne' hW₀.ne',Real.log_mul (by positivity) (div_pos (hZ b B) (hZ (-B) 0)).ne',
+    Real.log_mul (by positivity) (Real.exp_ne_zero _),Real.log_exp,Real.log_pow,
+    Real.log_div (hZ b B).ne' (hZ (-B) 0).ne'] at hlog
+  push_cast at hlog
+  change Real.log (∫ X,G X)-Real.log (∫ X,W X)-m≤_
+  linarith only [hlog]
 
 end HaarPeak
 
