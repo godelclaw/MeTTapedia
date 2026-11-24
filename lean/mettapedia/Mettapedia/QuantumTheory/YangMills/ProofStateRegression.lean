@@ -106,6 +106,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCollarSpatial
 import Mettapedia.QuantumTheory.YangMills.WilsonReplicaPartition
 import Mettapedia.QuantumTheory.YangMills.WilsonReplicaPaths
 import Mettapedia.QuantumTheory.YangMills.WilsonReplicaChart
+import Mettapedia.QuantumTheory.YangMills.WilsonReplicaDisintegration
 import Mettapedia.ProbabilityTheory.ReplicaSwitching
 import Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure
@@ -1973,6 +1974,7 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedRegionalTail.measurePreserving_currentLaw
 #check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedRegionalTail.currentLaw_centered_exponential_moment
 #check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedRegionalTail.currentLaw_centered_failure_pattern
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedRegionalTail.centeredTilt_reserve
 
 #check Mettapedia.QuantumTheory.YangMills.MaxwellRootChartCalibration.fine_rooted
 #check Mettapedia.QuantumTheory.YangMills.MaxwellRootChartCalibration.conditional_minimum
@@ -2314,6 +2316,10 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonReplicaChart.pairedMean_eq_sum_shell
 #check Mettapedia.QuantumTheory.YangMills.WilsonReplicaChart.measurable_pairedMeanShell
 #check Mettapedia.QuantumTheory.YangMills.WilsonReplicaChart.abs_regional_pairedMeanShell_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonReplicaDisintegration.setIntegral_pinnedPair_badMask
+#check Mettapedia.QuantumTheory.YangMills.WilsonReplicaDisintegration.interiorMean_pairDifference
+#check Mettapedia.QuantumTheory.YangMills.WilsonReplicaDisintegration.covariance_pinnedLaw_eq_sum
+#check Mettapedia.QuantumTheory.YangMills.WilsonReplicaDisintegration.ae_goodInterior_exteriorCost_orient
 
 #check Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing.profile_step_bound
 #check Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing.background_regular

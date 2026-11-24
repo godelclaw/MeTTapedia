@@ -21,12 +21,15 @@ set_option backward.isDefEq.respectTransparency.types false
 set_option maxHeartbeats 1000000
 
 open Finset MeasureTheory
-open scoped Classical Topology Quaternion
+open scoped Classical Topology Quaternion ContDiff
 
 namespace Mettapedia.QuantumTheory.YangMills.WilsonGeneratedRegionalTail
 
 open SU2WilsonBlockPilot (SU2)
 open SU2WilsonBlockIntegration (potential potential_bounds)
+open SU2WilsonCoordinates (Vector expChart quaternion quaternion_one quaternion_mul quaternion_expChart
+  scalar_eq_quaternion_re imaginaryL norm_imaginaryL_le imaginaryL_apply orderedExpWord
+  contDiff_orderedExpWord norm_iteratedFDeriv_orderedExpWord realCLM realCLM_apply norm_realCLM_le)
 open StrongCouplingCrossing (Plaquette)
 open WilsonDyadicGeometry (doubleIndex gaugeAct)
 open WilsonBlockGauge (referenceLift potential_mul_le)
@@ -273,5 +276,125 @@ theorem currentLaw_centered_failure_pattern (n : ℕ) {α β uV uP uC : ℝ}
   rw [← Real.exp_add]
   congr 1
   ring
+
+private def rootPotential (c : SU2) (x : Vector) : ℝ := potential (expChart x * c⁻¹)
+
+private theorem rootPotential_eq_word (c : SU2) :
+    rootPotential c = (fun x => 1 - realCLM (orderedExpWord [(imaginaryL,c⁻¹)] x)) := by
+  funext x
+  simp only [rootPotential, SU2WilsonBlockIntegration.Thermal.potential_eq, scalar_eq_quaternion_re,
+    quaternion_mul, quaternion_expChart, realCLM_apply, orderedExpWord, List.map_cons, List.map_nil,
+    List.prod_cons, List.prod_nil, mul_one, imaginaryL_apply]
+
+private theorem contDiff_rootPotential (c : SU2) : ContDiff ℝ ω (rootPotential c) := by
+  rw [rootPotential_eq_word]
+  exact contDiff_const.sub (realCLM.contDiff.comp (contDiff_orderedExpWord _))
+
+private theorem norm_rootPotential_hessian (c : SU2) (x : Vector) :
+    ‖iteratedFDeriv ℝ 2 (rootPotential c) x‖ ≤ Real.exp ‖x‖ := by
+  let w : Vector → ℍ := orderedExpWord [(imaginaryL,c⁻¹)]
+  let g := realCLM ∘ w
+  have hw : ContDiff ℝ ω w := contDiff_orderedExpWord _
+  have hg : ContDiffAt ℝ 2 g x :=
+    ((realCLM.contDiff.comp hw).of_le (by simp)).contDiffAt
+  have hc : ContDiffAt ℝ 2 (fun _ : Vector => (1:ℝ)) x := contDiffAt_const
+  rw [rootPotential_eq_word, show (fun y => 1 - realCLM (orderedExpWord [(imaginaryL,c⁻¹)] y)) =
+    (fun _ : Vector => (1:ℝ)) - g from rfl, iteratedFDeriv_sub_apply hc hg,
+    iteratedFDeriv_const_of_ne (by norm_num : (2:ℕ) ≠ 0)]
+  simp only [Pi.zero_apply, zero_sub, norm_neg]
+  have hn : ‖iteratedFDeriv ℝ 2 w x‖ ≤ Real.exp ‖x‖ := by
+    have h := norm_iteratedFDeriv_orderedExpWord [(imaginaryL,c⁻¹)]
+      (fun l hl => by simpa only [List.mem_singleton.mp hl] using norm_imaginaryL_le) x 2
+    simpa only [w, List.length_singleton, Nat.cast_one, one_mul, one_pow] using h
+  exact (realCLM.norm_iteratedFDeriv_comp_left hw.contDiffAt (by simp : (2:ℕ∞ω)≤ω)).trans
+    ((mul_le_mul norm_realCLM_le hn (norm_nonneg _) zero_le_one).trans_eq (one_mul _))
+
+/-- The same centered root source in logarithmic coordinates. -/
+def centeredChartPotential {ι : Type*} [Fintype ι] (T : Finset ι) (b x : ι → Vector) : ℝ :=
+  ∑ i ∈ T, rootPotential (expChart (b i)) (x i)
+
+theorem contDiff_centeredChartPotential {ι : Type*} [Fintype ι] (T : Finset ι) (b : ι → Vector) :
+    ContDiff ℝ ω (centeredChartPotential T b) := by
+  unfold centeredChartPotential
+  exact ContDiff.sum (fun i _ => (contDiff_rootPotential (expChart (b i))).comp
+    (ContinuousLinearMap.proj i : (ι → Vector) →L[ℝ] Vector).contDiff)
+
+/-- Each centered potential vanishes at its reference field, so the
+source has zero first derivative there, for every selected set. -/
+theorem fderiv_centeredChartPotential_eq_zero {ι : Type*} [Fintype ι] (T : Finset ι) (b : ι → Vector) :
+    fderiv ℝ (centeredChartPotential T b) b = 0 := by
+  have h1 : potential (1:SU2) = 0 := by
+    rw [SU2WilsonBlockIntegration.Thermal.potential_eq, scalar_eq_quaternion_re, quaternion_one]
+    simp
+  have h : IsLocalMin (centeredChartPotential T b) b := Filter.Eventually.of_forall (fun x => by
+    unfold centeredChartPotential
+    apply sum_le_sum
+    intro i _
+    simp only [rootPotential, mul_inv_cancel, h1]
+    exact (potential_bounds _).1)
+  exact h.fderiv_eq_zero
+
+/-- The Hessian price uses only the mass on the selected coordinates. -/
+theorem abs_centeredChartPotential_hessian_le {ι : Type*} [Fintype ι] (T : Finset ι)
+    (b x v : ι → Vector) {R : ℝ} (hR : ∀ i ∈ T, ‖x i‖ ≤ R) :
+    |fderiv ℝ (fderiv ℝ (centeredChartPotential T b)) x v v| ≤
+      Real.exp R * ∑ i ∈ T, ‖v i‖^2 := by
+  let f (i : ι) := rootPotential (expChart (b i))
+  let L (i : ι) : (ι → Vector) →L[ℝ] Vector := ContinuousLinearMap.proj i
+  have hf (i : ι) : ContDiff ℝ 2 (f i) := (contDiff_rootPotential _).of_le (by simp)
+  have he : fderiv ℝ (fderiv ℝ (centeredChartPotential T b)) x v v =
+      ∑ i ∈ T, iteratedFDeriv ℝ 2 (f i ∘ L i) x ![v,v] := by
+    have h := iteratedFDeriv_fun_sum_apply (x := x)
+      (fun i (_ : i ∈ T) => ((hf i).comp (L i).contDiff).contDiffAt)
+    have h' := congrArg (fun U : (ι → Vector) [×2]→L[ℝ] ℝ => U ![v,v]) h
+    change fderiv ℝ (fderiv ℝ (fun y => ∑ i ∈ T, (f i ∘ L i) y)) x v v = _
+    simpa only [iteratedFDeriv_two_apply, Matrix.cons_val_zero, Matrix.cons_val_one, _root_.sum_apply] using h'
+  rw [he, mul_sum]
+  apply (Finset.abs_sum_le_sum_abs _ _).trans
+  apply sum_le_sum
+  intro i hi
+  rw [(L i).iteratedFDeriv_comp_right (hf i) x (by norm_num : (2:ℕ∞ω)≤2)]
+  change |iteratedFDeriv ℝ 2 (f i) (x i) (fun k => L i (![v,v] k))| ≤ _
+  have hv : (fun k : Fin 2 => L i (![v,v] k)) = fun _ => v i := by
+    funext k
+    fin_cases k <;> rfl
+  rw [hv, ← Real.norm_eq_abs]
+  refine ((iteratedFDeriv ℝ 2 (f i) (x i)).le_opNorm _).trans ?_
+  simp only [Fin.prod_univ_two, ← pow_two]
+  exact mul_le_mul_of_nonneg_right ((norm_rootPotential_hessian _ _).trans (Real.exp_le_exp.mpr (hR i hi)))
+    (sq_nonneg _)
+
+/-- A tilted smooth local law keeps the same stationary center. At each
+point a positive lower Hessian bound loses at most the local source price. -/
+theorem centeredTilt_reserve {ι : Type*} [Fintype ι] (T : Finset ι) (b x v : ι → Vector)
+    (H : (ι → Vector) → ℝ) (hb : DifferentiableAt ℝ H b)
+    (hH : ContDiffAt ℝ 2 H x) {τ γ R : ℝ} (hτ : 0 ≤ τ)
+    (hR : ∀ i ∈ T, ‖x i‖ ≤ R)
+    (hgap : γ * (∑ i, ‖v i‖^2) ≤ fderiv ℝ (fderiv ℝ H) x v v) :
+    let H' := H - τ • centeredChartPotential T b
+    fderiv ℝ H' b = fderiv ℝ H b ∧
+      (γ - τ * Real.exp R) * (∑ i, ‖v i‖^2) ≤ fderiv ℝ (fderiv ℝ H') x v v := by
+  intro H'
+  have hE := contDiff_centeredChartPotential T b
+  constructor
+  · dsimp only [H']
+    rw [fderiv_sub hb (hE.differentiable (by simp) |>.differentiableAt.const_smul τ),
+      fderiv_const_smul (hE.differentiable (by simp) |>.differentiableAt), fderiv_centeredChartPotential_eq_zero,
+      smul_zero, sub_zero]
+  · have hE₂ : ContDiffAt ℝ 2 (centeredChartPotential T b) x := (hE.of_le (by simp)).contDiffAt
+    have he : fderiv ℝ (fderiv ℝ H') x v v = fderiv ℝ (fderiv ℝ H) x v v -
+        τ * fderiv ℝ (fderiv ℝ (centeredChartPotential T b)) x v v := by
+      have h := iteratedFDeriv_sub_apply hH (hE₂.const_smul τ)
+      rw [iteratedFDeriv_const_smul_apply' (a := τ) hE₂] at h
+      have h' := congrArg (fun U : (ι → Vector) [×2]→L[ℝ] ℝ => U ![v,v]) h
+      change fderiv ℝ (fderiv ℝ (H - (fun y => τ * centeredChartPotential T b y))) x v v = _
+      simpa only [_root_.sub_apply, _root_.smul_apply, smul_eq_mul, iteratedFDeriv_two_apply,
+        Matrix.cons_val_zero, Matrix.cons_val_one] using h'
+    have h := (abs_le.mp (abs_centeredChartPotential_hessian_le T b x v hR)).2
+    have hs : (∑ i ∈ T, ‖v i‖^2) ≤ ∑ i, ‖v i‖^2 :=
+      sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun _ _ _ => sq_nonneg _)
+    have hl := mul_le_mul_of_nonneg_left (h.trans (mul_le_mul_of_nonneg_left hs (Real.exp_nonneg _))) hτ
+    rw [he]
+    linarith only [hgap, hl]
 
 end Mettapedia.QuantumTheory.YangMills.WilsonGeneratedRegionalTail
