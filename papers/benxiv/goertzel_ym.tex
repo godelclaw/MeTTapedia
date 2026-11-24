@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/06c227d3ca8b062f25c2ddd8d64d3bb26b6bcffb/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/25fb14310fa9efcd4fa06194a943267d29949b21/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ea4bc7c4cdab4016c1d3db2f1284d876692b26dd/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
@@ -19961,6 +19961,123 @@ retained backgrounds, the generated-prefix comparison, and the
 variance over the next fluctuating retained layer still require
 estimates.
 
+\paragraph{Normalized finite cavities.}
+Fix the width ratio \(\alpha>0\), rooted history depth \(j\), and
+inverse coupling \(\beta>0\).
+Let \(D\) be a set of free noise roots, and condition the other roots to
+an exterior \(\xi\). The regional law \(\mu_D^\xi\) integrates the full
+Wilson history weight against product Haar on \(D\). Only exterior
+roots in the interaction collar enter the normalized regional law.
+Suppose the retained plaquette actions multiplied by \(\beta\) are at
+most \(u_V\geq0\), and the exterior collar potentials multiplied by \(\beta\)
+are at most \(u_P\geq0\). Write \(\sigma=\texttt{curvedNoiseSourceRate}(\alpha,j)\),
+\(H=2\,\texttt{curvedShellBudget}(\alpha,j,u_V,u_P)+1\), and
+\(q(r)=\exp(H-\beta\sigma(1-\cos r))\) for \(0<r\leq\pi\).
+For any set \(T\subseteq D\), \ymlean{WilsonCollarNormalization} proves
+that simultaneous logarithmic chart failure on \(T\) has probability
+at most \(q(r)^{|T|}\). The partition \(Z_T\) with only \(T\) capped is
+exactly \(Z_\varnothing\) times the probability that all roots in \(T\)
+are in the chart. For disjoint caps \(A,B\), put \(a=|A|q(r)\) and
+\(b=|B|q(r)\). If \(a+b<1\), Lean proves
+\[
+ \left|\log\frac{Z_{A\cup B}Z_\varnothing}{Z_A Z_B}\right|
+ \leq\frac{ab}{1-a-b}.
+\]
+This is a comparison of chart restrictions at a fixed exterior. For
+four different exteriors with the same thermal bounds, the alternating
+sum of the full log partitions differs from the corresponding sum
+with the same cap \(T\) by at most \(2\delta/(1-\delta)\) when
+\(\delta=|T|q(r)<1\).
+
+For flat retained fields, take \(\beta\) above the fixed-depth Hessian
+threshold and \(3r\leq r_0\), with \(r_0\) the regular radius. In the
+chart the exterior logarithms have norm at most \(r_0\).
+With \(K=512+9\alpha/2\) and \(\gamma\) the fixed classical Hessian rate,
+\ymlean{WilsonCollarSpatial} bounds the exact log-Haar Hessian between
+\(\beta\gamma/2\) and \(\beta(K+\gamma/2)\) times counting mass. These
+bounds hold on the same chart for convex combinations of the log
+Hamiltonians of any finite collection of such exteriors. The spatial
+covariance bound uses
+\[
+ \lambda=\frac{1}{4096(5+4K/\gamma)^{12}},\qquad \eta=\lambda/32.
+\]
+For two continuous real marks anchored at links \(l,k\), each depending
+on roots within projected distance four, the chart bound is
+\(\sqrt{A_0B_0}\exp(\lambda/2-\eta d(l,k))\), where \(A_0,B_0\) bound
+the two chart variances. For a single exterior, the Lean theorem
+\path{regional_covariance_le} adds \(6AB|D|q(r)\) to this bound for
+the full Haar law, with \(A,B\) the global sup bounds of the marks and
+\(u_V=0\). The actual exterior needs to agree with the logarithmic
+representative only in the interaction collar, where the thermal
+bound is imposed. The constants are chosen before the torus, exterior
+values and marks, at fixed depth.
+
+For two exterior changes on disjoint patches separated by distance
+\(d_0>4\), no cost factor sees both patches. The four exact weights
+satisfy the multiplicative identity in
+\path{regionWeight_separated_patches}. To apply the chart estimate,
+take the four exteriors in the regular chart. Their log-Haar costs
+satisfy \(H_{11}=H_{10}+H_{01}-H_{00}\) because the exterior Haar term
+is also a sum over roots. Interpolate affinely in the two changes.
+Throughout the interpolation square this cost is the convex
+combination of the four costs with the bilinear weights. Differentiating
+the compact log partition twice makes its mixed variation the double
+integral of the covariance of \(H_{10}-H_{00}\) and \(H_{01}-H_{00}\).
+The exterior Haar constants vanish in the alternating sum and in this
+covariance. Each cost change is a sum over at most 67 factors per
+changed root. A factor increment has absolute value at most
+\(M=\beta\max(2,4\alpha)\). Indeed the Wilson potential lies in
+\([0,2]\) and the exact relative kernel cost lies in \([0,4\alpha\beta]\),
+using the pairing bound and \(e^{-2s}\leq L(s)\leq1\) for the unit
+kernel Laplace integral at \(s=\alpha\beta\). Factor anchors are within
+distance two of each root they see, so applying the proved covariance
+bound to every pair of changed factors bounds the mixed variation by
+\(67^2|A||B|M^2\exp(\lambda/2-\eta(d_0-4))\) for patch sizes \(|A|,|B|\).
+For the full Haar partition add \(2|D|q(r)/(1-|D|q(r))\) when
+\(|D|q(r)<1\), using the four-corner comparison with cap \(D\).
+These differentiation and summation deductions use the stated Lean
+estimates analytically.
+
+The cavity bounds can also be used under the unpinned full Haar
+history law, at flat retained field. Let \(D\) contain the roots whose
+ancestors are within distance \(R\geq4\) of \(l\), set
+\(C=\operatorname{collar}(D)\setminus D\), and take \(d(l,k)>R+4\).
+Write \(H(0,u_P)=H_0+H_1 u_P\) for the shell constant above, and choose
+\(0<r_e\leq r\) with \(H_1(1-\cos r_e)\leq\sigma(1-\cos r)/2\).
+For instance, one can take the minimum of \(r\) and
+\(\sqrt{\sigma(1-\cos r)/H_1}\). The collar exits this exterior chart
+with probability at most \(|C|e^{H_0-\beta\sigma(1-\cos r_e)}\),
+by the unpinned pattern bound. On its complement the conditional
+interior exit probability is at most \(|D|e^{H_0-\beta\sigma(1-\cos r)/2}\).
+Compare the conditional mean of the mark at \(l\) to its chart mean
+with identity exterior. Conditioning changes the mean by at most
+\(2A\) times the interior exit probability. Interpolating to the
+identity exterior changes the chart mean by at most
+\(67AM|C|e^{\lambda/2-\eta(R-2)}\). The derivative is a sum of
+covariances with the changed factors. Only factors touching both
+\(D\) and \(C\) contribute, and their anchors have distance at least
+\(R-2\) from \(l\). The mark at \(k\) is exterior-measurable, so
+conditioning on the actual exterior and testing against this mark
+minus its mean gives
+\[
+ |\operatorname{Cov}(F,G)|\leq 2AB\Bigl(
+  2|D|e^{H_0-\beta\sigma(1-\cos r)/2}
+  +67 M|C| e^{\lambda/2-\eta(R-2)}
+  +2|C|e^{H_0-\beta\sigma(1-\cos r_e)}\Bigr).
+\]
+This analytic consequence uses the exact conditional expectation
+identity in \ymlean{WilsonPinnedIntegral}. At fixed depth the cardinalities
+depend on the local radius uniformly in the ambient torus. At each
+ancestor site the number of potential free roots is at most
+\(4\sum_{a=1}^{j+1}16^a\), by the sequence of dyadic projections, and
+\(C\) lies within distance \(R+4\). If
+\(\eta R\leq\beta\sigma\min((1-\cos r)/2,1-\cos r_e)\), then all three
+terms decay as \(e^{-\eta R}\) up to the displayed prefactors. For
+larger separations the bound retains a distance-independent exit
+error, which prevents summing the covariance row uniformly in volume.
+Extending the bound requires comparison across connected bad interfaces
+under the full law, or a direct estimate of the signed active pairing.
+
 \paragraph{A thermal-size held variance at identity pins.}
 The following finite-dimensional asymptotic calculation uses the actual
 two adjacent kernels with primitive Wilson prior \(A_0(Y)\). Take every
@@ -24551,6 +24668,18 @@ requires finite $R$ and a power of $W^{-1}R$ of norm less than one.
 A volume-uniform influence bound here would require estimates for
 couplings of the actual normalized core laws, including their shared
 exterior mixture.
+Van den Berg and Maes \cite{vandenberg-maes}, Theorem~1 and
+Corollary~1, treat a Markov field with a finite state set on a finite
+or countably infinite locally finite graph. For a finite region and
+two boundary values of positive marginal probability, their coupling
+connects any disagreement to the boundary. Its disagreement set is
+dominated by independent site percolation with probabilities given by
+the single-site total variation diameters over admissible boundary
+values. Their construction bounds each disagreement probability even
+after the earlier coupling exposures. The full-Haar Wilson pattern
+tail bounds simultaneous chart failures under one law. A
+coupling or connected estimate for the normalized continuous kernels
+is a further input here.
 Bricmont and Kupiainen's resummed expansion \cite{bricmont-kupiainen},
 Section~2, treats real, translation-invariant lattice interactions: a
 finite-range completely analytic reference plus a sufficiently small
@@ -25014,6 +25143,12 @@ J.~van den Berg, \emph{A uniqueness condition for Gibbs measures, with
 application to the 2-dimensional Ising antiferromagnet},
 Communications in Mathematical Physics \textbf{152}, 161--166 (1993).
 \href{https://ir.cwi.nl/pub/2298/2298D.pdf}{Primary text}.
+
+\bibitem{vandenberg-maes}
+J.~van den Berg and C.~Maes,
+\emph{Disagreement percolation in the study of Markov fields},
+Annals of Probability \textbf{22}(2), 749--763 (1994).
+\href{https://ir.cwi.nl/pub/1472/1472D.pdf}{Primary text}.
 
 \bibitem{blp-bounded-spins}
 J.~Bricmont, J.~L.~Lebowitz and C.~E.~Pfister,

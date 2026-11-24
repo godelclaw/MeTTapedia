@@ -1,6 +1,6 @@
 # Ben Goertzel proof-attempt formalization index
 
-Yang–Mills entry updated: 2026-11-21. Four Colour entry updated: 2026-11-17.
+Yang–Mills entry updated: 2026-11-24. Four Colour entry updated: 2026-11-17.
 Navier–Stokes entry updated: 2026-10-14. The P-versus-NP entry retains its earlier status.
 
 The [Four Colour overview](goertzel_4cp.pdf) develops catalogue-independent
@@ -481,6 +481,13 @@ regime, transport the original observables, then construct the continuum
 quantum field theory. The [source](goertzel_ym.tex) links each current claim
 to its Lean statement. Earlier extraction audits and stopping-scale numerical
 diagnostics remain in appendices.
+
+At fixed depth, Lean bounds the exact normalization cost of imposing a
+regular chart on selected roots in an otherwise full-Haar cavity. At
+flat retained fields, the regional covariance bound combines spatial
+chart decay with a cavity exit term. The paper derives a spatial window
+for the unpinned law. The exit error beyond the window remains to be
+controlled for a volume-uniform covariance sum.
 
 The averaged-kernel response interface includes actual coherent-pattern
 exponential sources under the unrestricted original Wilson law and the
