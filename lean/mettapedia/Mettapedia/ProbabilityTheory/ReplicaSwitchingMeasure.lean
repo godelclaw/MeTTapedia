@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oruzi
 -/
 import Mettapedia.ProbabilityTheory.ActiveConnections
+import Mathlib.Analysis.SpecialFunctions.Log.Summable
 
 /-!
 # Replica switching under a reference measure
@@ -12,12 +13,127 @@ Switching bounds a weighted integral of two marks by a connection event
 in the original weighted law with conditional activation labels. The
 reference measure is invariant under the orientations. The physical
 weight can depend on the orientation through the exact bond factors.
+Summable logarithmic ratios allow an exact expansion over finite active
+sets even when the family of factors is infinite.
 -/
 
 noncomputable section
 set_option autoImplicit false
 open Finset MeasureTheory
 open scoped Classical BigOperators
+
+namespace Mettapedia.ProbabilityTheory.ReplicaSwitching
+
+section FiniteActiveSets
+
+open Filter Topology
+
+variable {I : Type*}
+
+/-- For nonnegative summable log ratios, the full product probability
+assigns this mass to each finite active set. -/
+def finiteActiveWeight (l : I → ℝ) (S : Finset I) : ℝ :=
+  Real.exp (-(∑' i, l i)) * ∏ i ∈ S, (Real.exp (l i) - 1)
+
+theorem finiteActiveWeight_nonneg (l : I → ℝ) (hl : ∀ i, 0 ≤ l i) (S : Finset I) :
+    0 ≤ finiteActiveWeight l S :=
+  mul_nonneg (Real.exp_nonneg _) (prod_nonneg fun i _ => sub_nonneg.mpr (Real.one_le_exp (hl i)))
+
+/-- The finite active sets have the exact finite-label marginals.
+In particular the case of an empty required set gives normalization. -/
+theorem hasSum_finiteActiveWeight_required (l : I → ℝ) (hl : ∀ i, 0 ≤ l i)
+    (hs : Summable l) (R : Finset I) :
+    HasSum (fun S : Finset I => if R ⊆ S then finiteActiveWeight l S else 0)
+      (∏ i ∈ R, (1 - Real.exp (-l i))) := by
+  let X (i : I) := Real.exp (l i) - 1
+  let L := ∑' i, l i
+  have hX (i : I) : 0 ≤ X i := sub_nonneg.mpr (Real.one_le_exp (hl i))
+  have hsumX : Summable (fun i => ‖X i‖) := by
+    apply (hs.mul_left (Real.exp L)).of_nonneg_of_le (fun i => norm_nonneg _)
+    intro i
+    have hle : l i ≤ L := by
+      simpa [L] using hs.sum_le_tsum {i} (fun j _ => hl j)
+    have he : 1 - Real.exp (-l i) ≤ l i := by linarith [Real.add_one_le_exp (-l i)]
+    have hh : X i = Real.exp (l i) * (1 - Real.exp (-l i)) := by
+      rw [mul_sub, mul_one, ← Real.exp_add, add_neg_cancel, Real.exp_zero]
+    rw [Real.norm_eq_abs, abs_of_nonneg (hX i), hh]
+    exact (mul_le_mul_of_nonneg_left he (Real.exp_nonneg _)).trans
+      (mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr hle) (hl i))
+  have hp := summable_finsetProd_of_summable_norm hsumX
+  have hall : Summable (finiteActiveWeight l) := hp.mul_left (Real.exp (-L))
+  let f (S : Finset I) := if R ⊆ S then finiteActiveWeight l S else 0
+  have hf : Summable f :=
+    hall.of_nonneg_of_le (fun S => by dsimp [f]; split_ifs <;> simp [finiteActiveWeight_nonneg l hl])
+      (fun S => by dsimp [f]; split_ifs <;> simp [finiteActiveWeight_nonneg l hl])
+  have hfinite (T : Finset I) (hRT : R ⊆ T) :
+      (∑ S ∈ T.powerset, f S) =
+        (∏ i ∈ R, X i) * Real.exp ((∑ i ∈ T, l i) - (∑ i ∈ R, l i) - L) := by
+    have hu : (T.powerset.filter fun S => R ⊆ S) = (T \ R).powerset.image (R ∪ ·) := by
+      ext S
+      simp only [mem_filter, mem_powerset, mem_image]
+      constructor
+      · rintro ⟨hST,hRS⟩
+        exact ⟨S \ R, sdiff_subset_sdiff_left R hST, by
+          rw [union_comm, sdiff_union_of_subset hRS]⟩
+      · rintro ⟨U,hU,rfl⟩
+        exact ⟨union_subset hRT (hU.trans sdiff_subset), subset_union_left⟩
+    have hd (S : Finset I) (hS : S ∈ (T \ R).powerset) : Disjoint R S :=
+      disjoint_sdiff_self_right.mono_right (mem_powerset.mp hS)
+    have hi : Set.InjOn (R ∪ ·) ↑((T \ R).powerset) := by
+      intro S hS U hU' he
+      have hset (A : Finset I) (hA : A ∈ (T \ R).powerset) :
+          (R ∪ A) \ R = A := by
+        rw [union_sdiff_distrib, sdiff_self]
+        change ∅ ∪ (A \ R) = A
+        rw [empty_union, sdiff_eq_left.mpr (hd A hA).symm]
+      simpa only [hset S hS, hset U hU'] using congrArg (fun A => A \ R) he
+    have hsprod : (∑ S ∈ (T \ R).powerset, ∏ i ∈ S, X i) =
+        Real.exp ((∑ i ∈ T, l i) - ∑ i ∈ R, l i) := by
+      have hs' : (∑ i ∈ T \ R, l i) = (∑ i ∈ T, l i) - ∑ i ∈ R, l i :=
+        eq_sub_iff_add_eq.mpr (sum_sdiff hRT)
+      rw [← Finset.prod_one_add, ← hs', Real.exp_sum]
+      simp only [X, add_sub_cancel]
+    change (∑ S ∈ T.powerset, if R ⊆ S then finiteActiveWeight l S else 0) = _
+    rw [← sum_filter, hu, sum_image hi]
+    calc
+      _ = ∑ S ∈ (T \ R).powerset,
+          (Real.exp (-L) * ∏ i ∈ R, X i) * ∏ i ∈ S, X i := by
+        apply sum_congr rfl
+        intro S hS
+        change Real.exp (-L) * (∏ i ∈ R ∪ S, X i) = _
+        rw [prod_union (hd S hS), mul_assoc]
+      _ = _ := by
+        rw [← mul_sum, hsprod, mul_comm (Real.exp (-L)), mul_assoc, ← Real.exp_add]
+        ring_nf
+  have ht₁ := hf.hasSum.comp tendsto_finset_powerset_atTop_atTop
+  have ht₂ : Tendsto (fun T : Finset I => ∑ S ∈ T.powerset, f S) atTop
+      (𝓝 ((∏ i ∈ R, X i) * Real.exp (-(∑ i ∈ R, l i)))) := by
+    have hsum : Tendsto (fun T : Finset I => (∑ i ∈ T, l i) - (∑ i ∈ R, l i) - L)
+        atTop (𝓝 (-(∑ i ∈ R, l i))) := by
+      have ht : Tendsto (fun T : Finset I => ∑ i ∈ T, l i) atTop (𝓝 L) := hs.hasSum
+      simpa only [sub_right_comm L (∑ i ∈ R, l i) L, sub_self, zero_sub] using
+        (ht.sub_const (∑ i ∈ R, l i)).sub_const L
+    refine ((Real.continuous_exp.continuousAt.tendsto.comp hsum).const_mul
+      (∏ i ∈ R, X i)).congr' ?_
+    filter_upwards [eventually_ge_atTop R] with T hRT using (hfinite T hRT).symm
+  have he := tendsto_nhds_unique ht₁ ht₂
+  have he' : (∏ i ∈ R, X i) * Real.exp (-(∑ i ∈ R, l i)) =
+      ∏ i ∈ R, (1 - Real.exp (-l i)) := by
+    rw [← sum_neg_distrib, Real.exp_sum, ← prod_mul_distrib]
+    apply prod_congr rfl
+    intro i _
+    change (Real.exp (l i) - 1) * Real.exp (-l i) = _
+    rw [sub_mul, one_mul, ← Real.exp_add, add_neg_cancel, Real.exp_zero]
+  exact (he.trans he') ▸ hf.hasSum
+
+theorem hasSum_finiteActiveWeight (l : I → ℝ) (hl : ∀ i, 0 ≤ l i) (hs : Summable l) :
+    HasSum (finiteActiveWeight l) 1 := by
+  simpa only [empty_subset, ite_true, prod_empty] using
+    hasSum_finiteActiveWeight_required l hl hs ∅
+
+end FiniteActiveSets
+
+end Mettapedia.ProbabilityTheory.ReplicaSwitching
 
 namespace Mettapedia.ProbabilityTheory.FiniteWitnesses
 

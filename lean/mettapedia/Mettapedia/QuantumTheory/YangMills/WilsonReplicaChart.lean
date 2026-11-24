@@ -53,7 +53,8 @@ open WilsonCollarPartition (interactingCostMap exteriorCost fixedCost_eq_interac
   interactingCost_rectangle regionalLogPartition)
 open WilsonReplicaPartition (abs_regionalLogPartition_mixed_le_of_covariance
   disjoint_touching_singletons_of_far patchedExterior patchedExterior_apply earlierBall earlierBall_mono
-  exteriorIncrement shellIncrement abs_regional_shellIncrement_le shellActivation shellActivation_spec)
+  exteriorIncrement shellIncrement abs_regional_shellIncrement_le shellActivation shellActivation_spec
+  abs_insertions_le)
 open WilsonReplicaPaths (volumeFactor volumeFactor_pos volumeFactor_nonneg flagBound
   rootBall mem_rootBall card_rootBall_le)
 open WilsonBlockElimination (normalizedLaw normalizedLaw_eq_tilted_log expectation
@@ -474,20 +475,6 @@ private theorem card_earlierBall (R : Chart κ) {m : ℕ} (e : Fin m ↪ NoiseIn
   rw [card_map] at hc
   exact (by exact_mod_cast hc : ((earlierBall e a s).card : ℝ) ≤ _).trans
     (card_rootBall_le I hε _ _)
-
-private theorem abs_insertions_le {X : Type*} [DecidableEq X] (J : Finset X → ℝ)
-    (S W : Finset X) (K : ℝ)
-    (hstep : ∀ T k, k ∈ W → |J (insert k T) - J T| ≤ K) :
-    |J (S ∪ W) - J S| ≤ (W.card : ℝ)*K := by
-  induction W using Finset.induction_on with
-  | empty => simp
-  | @insert k T hk ih =>
-    have h₁ := hstep (S ∪ T) k (mem_insert_self _ _)
-    have h₂ := ih (fun Z v hv => hstep Z v (mem_insert_of_mem hv))
-    rw [union_insert, card_insert_of_notMem hk, Nat.cast_add, Nat.cast_one, add_mul, one_mul]
-    calc
-      _ = |(J (insert k (S ∪ T)) - J (S ∪ T)) + (J (S ∪ T) - J S)| := by congr 1; ring
-      _ ≤ _ := (abs_add_le _ _).trans (by linarith only [h₁,h₂])
 
 private theorem shell_envelope {η rate A M : ℝ} (s : ℕ) :
     (M*Real.exp ((η/8)*((s+1:ℕ):ℝ)))*(A*Real.exp (rate/2)*Real.exp (-η*s)) =

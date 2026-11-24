@@ -27,11 +27,13 @@ namespace Mettapedia.QuantumTheory.YangMills.WilsonReplicaPartition
 
 open SU2WilsonAveragedRootedHistory (NoiseIndex NoiseConfig)
 open SU2WilsonAveragedResolvent (origin)
+open SU2WilsonAveragedEntropyLocality (sum_exp_origins)
+open SU2WilsonAveragedPressure (noiseMultiplicity)
 open SU2WilsonAveragedRegional (collar touching factorSupport)
 open SU2WilsonAveragedBlock (Field)
 open SU2WilsonBlockPilot (SU2)
 open SU2WilsonBlockIntegration (potential)
-open StrongCouplingCrossing (Plaquette)
+open StrongCouplingCrossing (Plaquette exponentialVolumeBound)
 open SU2WilsonAssembly.ScaleTwo (plaquetteAction)
 open WilsonHistoryLocalConfinement (upperCostFactor upperCostFactor_pos)
 open WilsonCurrentSourceGeometry (factorSupport_distance)
@@ -99,6 +101,82 @@ def shellIncrement (L : NoiseConfig n j → ℝ) (e : Fin k ↪ NoiseIndex n j)
   | 0 => exteriorIncrement L ξ x (e a) (earlierBall e a 0)
   | s+1 => exteriorIncrement L ξ x (e a) (earlierBall e a (s+1)) -
     exteriorIncrement L ξ x (e a) (earlierBall e a s)
+
+/-- Insert a finite set of coordinates while charging each coordinate its
+own bound. Only the intermediate sets in the prescribed union are used. -/
+theorem abs_insertions_le_sum {X : Type*} [DecidableEq X] (J : Finset X → ℝ)
+    (S W : Finset X) (cost : X → ℝ)
+    (hstep : ∀ T ⊆ S ∪ W, ∀ i ∈ W, |J (insert i T) - J T| ≤ cost i) :
+    |J (S ∪ W) - J S| ≤ ∑ i ∈ W, cost i := by
+  induction W using Finset.induction_on with
+  | empty => simp
+  | @insert i W hi ih =>
+    have hsub : S ∪ W ⊆ S ∪ insert i W :=
+      union_subset_union_right (subset_insert i W)
+    have h₁ := hstep (S ∪ W) hsub i (mem_insert_self _ _)
+    have h₂ := ih (fun T hT v hv => hstep T (hT.trans hsub) v (mem_insert_of_mem hv))
+    rw [union_insert, sum_insert hi]
+    calc
+      _ = |(J (insert i (S ∪ W)) - J (S ∪ W)) + (J (S ∪ W) - J S)| := by
+        congr 1
+        ring
+      _ ≤ _ := (abs_add_le _ _).trans (add_le_add h₁ h₂)
+
+theorem abs_insertions_le {X : Type*} [DecidableEq X] (J : Finset X → ℝ)
+    (S W : Finset X) (C : ℝ)
+    (hstep : ∀ T i, i ∈ W → |J (insert i T) - J T| ≤ C) :
+    |J (S ∪ W) - J S| ≤ (W.card : ℝ)*C := by
+  simpa only [sum_const, nsmul_eq_mul] using
+    abs_insertions_le_sum J S W (fun _ => C) (fun T _ i hi => hstep T i hi)
+
+/-- Mixed exterior increments of the original log partition pay the
+exact shells at rate u. The rate v pays the torus row sum. The bound is
+needed only on patched exteriors within the earlier part of the order. -/
+theorem abs_shellIncrement_succ_le_of_mixed (L : NoiseConfig n j → ℝ)
+    (e : Fin k ↪ NoiseIndex n j) (ξ x : NoiseConfig n j) (a : Fin k)
+    {B u v : ℝ} (hB : 0 ≤ B) (hu : 0 ≤ u) (hv : 0 < v)
+    (hmixed : ∀ T ⊆ exteriorPrefix e a.val, ∀ i ∈ exteriorPrefix e a.val,
+      |exteriorIncrement L ξ x (e a) (insert i T) - exteriorIncrement L ξ x (e a) T| ≤
+        B * Real.exp (-(u+v)*dist (origin n j (e a)) (origin n j i)))
+    (s : ℕ) :
+    |shellIncrement L e ξ x a (s+1)| ≤
+      B * ((noiseMultiplicity j : ℝ) * exponentialVolumeBound 4 v) *
+        Real.exp (-u*(s:ℝ)) := by
+  let S := earlierBall e a s
+  let U := earlierBall e a (s+1)
+  let W := U \ S
+  let J := exteriorIncrement L ξ x (e a)
+  let d (i : NoiseIndex n j) := dist (origin n j (e a)) (origin n j i)
+  have hU : S ∪ W = U := by
+    dsimp [W]
+    rw [union_comm, sdiff_union_of_subset (earlierBall_mono e a (Nat.le_succ s))]
+  have hUp : U ⊆ exteriorPrefix e a.val := filter_subset _ _
+  have hstep (T : Finset (NoiseIndex n j)) (hT : T ⊆ S ∪ W) (i : NoiseIndex n j)
+      (hi : i ∈ W) : |J (insert i T) - J T| ≤ B * Real.exp (-(u+v)*d i) := by
+    rw [hU] at hT
+    exact hmixed T (hT.trans hUp) i (hUp (mem_sdiff.mp hi).1)
+  have hshell := abs_insertions_le_sum J S W (fun i => B * Real.exp (-(u+v)*d i)) hstep
+  rw [hU] at hshell
+  change |J U - J S| ≤ _
+  refine hshell.trans ?_
+  calc
+    _ ≤ ∑ i ∈ W, (B * Real.exp (-u*(s:ℝ))) * Real.exp (-v*d i) := by
+      apply sum_le_sum
+      intro i hi
+      have hp := hUp (mem_sdiff.mp hi).1
+      have hd : (s:ℝ) < d i :=
+        lt_of_not_ge fun h => (mem_sdiff.mp hi).2 (mem_filter.mpr ⟨hp,h⟩)
+      rw [mul_assoc, ← Real.exp_add]
+      apply mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr _) hB
+      linarith only [mul_le_mul_of_nonneg_left hd.le hu]
+    _ = (B * Real.exp (-u*(s:ℝ))) * ∑ i ∈ W, Real.exp (-v*d i) := by
+      rw [mul_sum]
+    _ ≤ (B * Real.exp (-u*(s:ℝ))) *
+        ((noiseMultiplicity j : ℝ) * exponentialVolumeBound 4 v) := by
+      apply mul_le_mul_of_nonneg_left _ (mul_nonneg hB (Real.exp_nonneg _))
+      exact (sum_le_sum_of_subset_of_nonneg (subset_univ W)
+        (fun _ _ _ => Real.exp_nonneg _)).trans (sum_exp_origins hv n j (origin n j (e a)))
+    _ = _ := by ring
 
 private theorem sum_shellIncrement (L : NoiseConfig n j → ℝ) (e : Fin k ↪ NoiseIndex n j)
     (ξ x : NoiseConfig n j) (a : Fin k) (R : ℕ) :

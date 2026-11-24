@@ -362,8 +362,32 @@ private lemma curvedHessianRate_entry_lower (j : ℕ) (hj : j ≤ 1) :
   norm_num at hp
   nlinarith only [mul_le_mul hp hc hC.le (by norm_num : (0:ℝ)≤16)]
 
-/-- Four times the prescribed weight fits both one- and two-kernel histories.
+/-- Eight times the prescribed weight fits both one- and two-kernel histories.
 The sign can be reversed to estimate growth away from a mark. -/
+theorem fixedLogHamiltonian_at_eight_frozen_rates (n j : ℕ) (hj : j ≤ 1) {β : ℝ}
+    (hβ : 1 ≤ β)
+    (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate 4 j ≤ β)
+    (V : Field n) (B A : HistoryTangent n j)
+    (hB : ∀ i, ‖B i‖ ≤ curvedRegularRadius 4 j)
+    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤
+      curvedHessianRate 4 j/1728) (o : Link 4 n)
+    {a : ℝ} (ha : |a| ≤ 8*frozenSpatialRate) :
+    let w (i : NoiseIndex n j) := localWeight a o (origin n j i)
+    (β*curvedHessianRate 4 j/4)*mass (scale w A) ≤
+      fderiv ℝ (fderiv ℝ (fixedLogHamiltonian n j β 4 V)) B A (scale (fun i => (w i)^2) A) := by
+  have hs : |a| ≤ factorDecayRate/128 := by
+    have h := min_le_left factorDecayRate conditionalInverseRate
+    unfold frozenSpatialRate at ha
+    linarith only [h, ha]
+  have hsmall : |a| ≤ (1/(10:ℝ)^24)/128 :=
+    hs.trans (div_le_div_of_nonneg_right factorDecayRate_small (by norm_num))
+  apply fixedLogHamiltonian_weighted_gap (by norm_num) (by norm_num) n j hβ hthermal V B A hB hV o
+  · exact hsmall.trans (by norm_num)
+  · exact (show 32 * |a| * secondRowBudget ≤ 1/(10:ℝ)^13 by
+      unfold secondRowBudget
+      norm_num at hsmall ⊢
+      linarith only [hsmall]).trans (curvedHessianRate_entry_lower j hj)
+
 theorem fixedLogHamiltonian_at_four_frozen_rates (n j : ℕ) (hj : j ≤ 1) {β : ℝ}
     (hβ : 1 ≤ β)
     (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate 4 j ≤ β)
@@ -374,19 +398,9 @@ theorem fixedLogHamiltonian_at_four_frozen_rates (n j : ℕ) (hj : j ≤ 1) {β 
     {a : ℝ} (ha : |a| ≤ 4*frozenSpatialRate) :
     let w (i : NoiseIndex n j) := localWeight a o (origin n j i)
     (β*curvedHessianRate 4 j/4)*mass (scale w A) ≤
-      fderiv ℝ (fderiv ℝ (fixedLogHamiltonian n j β 4 V)) B A (scale (fun i => (w i)^2) A) := by
-  have hs : |a| ≤ factorDecayRate/256 := by
-    have h := min_le_left factorDecayRate conditionalInverseRate
-    unfold frozenSpatialRate at ha
-    linarith only [h, ha]
-  have hsmall : |a| ≤ (1/(10:ℝ)^24)/256 :=
-    hs.trans (div_le_div_of_nonneg_right factorDecayRate_small (by norm_num))
-  apply fixedLogHamiltonian_weighted_gap (by norm_num) (by norm_num) n j hβ hthermal V B A hB hV o
-  · exact hsmall.trans (by norm_num)
-  · exact (show 32 * |a| * secondRowBudget ≤ 1/(10:ℝ)^13 by
-      unfold secondRowBudget
-      norm_num at hsmall ⊢
-      linarith only [hsmall]).trans (curvedHessianRate_entry_lower j hj)
+      fderiv ℝ (fderiv ℝ (fixedLogHamiltonian n j β 4 V)) B A (scale (fun i => (w i)^2) A) :=
+  fixedLogHamiltonian_at_eight_frozen_rates n j hj hβ hthermal V B A hB hV o
+    (ha.trans (by linarith only [WilsonGaussianSourceLocality.frozenSpatialRate_pos]))
 
 end Spatial
 
