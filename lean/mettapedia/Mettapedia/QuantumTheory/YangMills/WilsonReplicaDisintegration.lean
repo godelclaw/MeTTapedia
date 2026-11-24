@@ -91,7 +91,7 @@ def exteriorFields (D : Finset (NoiseIndex n j)) (b : Exterior D) : NoiseConfig 
   (WilsonPinnedIntegral.fill D 1 (fun i => (b i).1),
    WilsonPinnedIntegral.fill D 1 (fun i => (b i).2))
 
-private theorem continuous_exteriorFields (D : Finset (NoiseIndex n j)) :
+theorem continuous_exteriorFields (D : Finset (NoiseIndex n j)) :
     Continuous (exteriorFields D) := by
   apply Continuous.prodMk
   all_goals
@@ -521,7 +521,9 @@ theorem collar_goodInterior_disjoint_bad (P B : Finset (NoiseIndex n j)) :
       mem_filter.mpr ⟨mem_univ _,⟨i,mem_inter.mpr ⟨hs,hb⟩⟩⟩
     exact Finset.disjoint_left.mp (touching_goodInterior_disjoint_bad P B) hf hB
 
-private theorem regularExterior_of_mask (P B : Finset (NoiseIndex n j)) (r : ℝ)
+/-- In a realized pattern, all exterior roots interacting with the good
+interior lie in the chart, including the originally pinned values. -/
+theorem regularExterior_of_mask (P B : Finset (NoiseIndex n j)) (r : ℝ)
     (ξ : NoiseConfig n j) (b : Exterior (goodInterior P B))
     (hmask : exteriorBadMask P (goodInterior P B) r b = B)
     (hvalues : ∀ i : {i // i ∉ goodInterior P B}, i.val ∈ P → b i = (ξ i.val,ξ i.val))
@@ -639,7 +641,8 @@ theorem exteriorBadMask_orient {C : Type*} (P D : Finset (NoiseIndex n j)) (r : 
   · cases h : σ (c ⟨i,hi⟩) <;>
       simp [exteriorBadMask, exteriorFields, WilsonPinnedIntegral.fill, hi, orient, h, or_comm]
 
-private theorem ae_exterior_pins (P D : Finset (NoiseIndex n j)) (ξ : NoiseConfig n j) :
+/-- The exterior reference retains the original pinned values in both copies. -/
+theorem ae_exterior_pins (P D : Finset (NoiseIndex n j)) (ξ : NoiseConfig n j) :
     ∀ᵐ b ∂exteriorReference P D ξ, ∀ i : {i : NoiseIndex n j // i ∉ D},
       i.val ∈ P → b i = (ξ i.val, ξ i.val) := by
   apply ae_all_iff.mpr

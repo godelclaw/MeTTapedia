@@ -1,0 +1,182 @@
+/-
+Copyright (c) 2026 Oruzi. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Oruzi
+-/
+import Mettapedia.ProbabilityTheory.ActiveConnections
+
+/-!
+# Replica switching under a reference measure
+
+Switching bounds a weighted integral of two marks by a connection event
+in the original weighted law with conditional activation labels. The
+reference measure is invariant under the orientations. The physical
+weight can depend on the orientation through the exact bond factors.
+-/
+
+noncomputable section
+set_option autoImplicit false
+open Finset MeasureTheory
+open scoped Classical BigOperators
+
+namespace Mettapedia.ProbabilityTheory.FiniteWitnesses
+
+variable {Ω E : Type*} [MeasurableSpace Ω] [Fintype E] [DecidableEq E]
+
+/-- The conditional probability of a joint event at a fixed physical configuration. -/
+def activationEventWeight (p : E → Ω → ℝ) (S : Set (Ω × (E → Bool))) (x : Ω) : ℝ :=
+  ∑ t : E → Bool, if (x,t) ∈ S then activationWeight (fun e => p e x) t else 0
+
+theorem measurable_activationEventWeight (p : E → Ω → ℝ) (hp : ∀ e, Measurable (p e))
+    {S : Set (Ω × (E → Bool))} (hS : MeasurableSet S) : Measurable (activationEventWeight p S) := by
+  apply Finset.measurable_sum
+  intro t _
+  exact (measurable_activationWeight p hp t).indicator
+    (hS.preimage (measurable_id.prodMk measurable_const))
+
+omit [MeasurableSpace Ω] in
+theorem activationEventWeight_mem_Icc (p : E → Ω → ℝ) (S : Set (Ω × (E → Bool)))
+    (x : Ω) (hp0 : ∀ e, 0 ≤ p e x) (hp1 : ∀ e, p e x ≤ 1) :
+    activationEventWeight p S x ∈ Set.Icc 0 1 := by
+  have ht (t : E → Bool) := activationWeight_nonneg hp0 hp1 t
+  constructor
+  · exact sum_nonneg (fun t _ => by split_ifs <;> first | exact ht t | exact le_rfl)
+  · rw [← sum_activationWeight (fun e => p e x)]
+    exact sum_le_sum (fun t _ => by split_ifs <;> first | exact ht t | exact le_rfl)
+
+theorem measureReal_activationLaw (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (p : E → Ω → ℝ) (hp : ∀ e, Measurable (p e)) (hp0 : ∀ e x, 0 ≤ p e x)
+    (hp1 : ∀ e x, p e x ≤ 1) {S : Set (Ω × (E → Bool))} (hS : MeasurableSet S) :
+    (activationLaw μ p).real S = ∫ x, activationEventWeight p S x ∂μ :=
+  ConditionalMoments.measureReal_finiteWeightedExtension μ _ (measurable_activationWeight p hp)
+    (fun x t => activationWeight_nonneg (fun e => hp0 e x) (fun e => hp1 e x) t)
+    (fun _ => sum_activationWeight _) S hS
+
+theorem measurableSet_activeWalkConnection {X : Type*} [Fintype X] (G : SimpleGraph X)
+    (active : Ω → X → Prop) (P Q : Finset X)
+    (hm : ∀ S : Finset X, MeasurableSet {z | ∀ i ∈ S, active z i}) :
+    MeasurableSet (activeWalkConnection G active P Q) := by
+  let I := Σ x : P, Σ y : Q, G.Path x y
+  let A (a : I) := {z | ∀ i ∈ a.2.2.val.support.toFinset, active z i}
+  have h : activeWalkConnection G active P Q = ⋃ a : I, A a := by
+    ext z
+    constructor
+    · rintro ⟨x,hx,y,hy,p,hp⟩
+      exact Set.mem_iUnion.mpr ⟨⟨⟨x,hx⟩,⟨y,hy⟩,p.toPath⟩,
+        fun i hi => hp i (p.support_toPath_subset_support (List.mem_toFinset.mp hi))⟩
+    · intro hz
+      obtain ⟨a,ha⟩ := Set.mem_iUnion.mp hz
+      exact ⟨a.1,a.1.property,a.2.1,a.2.1.property,a.2.2.val,
+        fun i hi => ha i (List.mem_toFinset.mpr hi)⟩
+  rw [h]
+  exact MeasurableSet.iUnion (fun a => hm a.2.2.val.support.toFinset)
+
+end Mettapedia.ProbabilityTheory.FiniteWitnesses
+
+namespace Mettapedia.ProbabilityTheory.ReplicaSwitching
+
+open FiniteWitnesses
+
+variable {Ω C E : Type*} [MeasurableSpace Ω] [Fintype C] [Fintype E]
+
+omit [Fintype C] in
+theorem bondWeight_eq_mul_activationWeight {w : E → (C → Bool) → ℝ} {b : E → ℝ}
+    (σ : C → Bool) (a : E → Bool) (p : E → ℝ) (hs : ∀ e, w e σ * p e + b e = w e σ) :
+    bondWeight w b σ a = (∏ e, w e σ) * activationWeight p a := by
+  rw [bondWeight, activationWeight, ← prod_mul_distrib]
+  apply prod_congr rfl
+  intro e _
+  cases he : a e
+  · simp only [Bool.false_eq_true, ite_false, mul_sub, mul_one]
+    linarith only [hs e]
+  · simp only [ite_true]
+    linarith only [hs e]
+
+private theorem integral_orientationAverage (ν : Measure Ω) (o : (C → Bool) → Ω → Ω)
+    (ho : ∀ σ, MeasurePreserving (o σ) ν ν) (f : Ω → ℝ) (hf : Integrable f ν) :
+    (∫ x, (∑ σ, f (o σ x)) / (Fintype.card (C → Bool) : ℝ) ∂ν) = ∫ x, f x ∂ν := by
+  have hEq (σ : C → Bool) : (∫ x, f (o σ x) ∂ν) = ∫ x, f x ∂ν := by
+    rw [← integral_map (ho σ).aemeasurable (by rw [(ho σ).map_eq]; exact hf.aestronglyMeasurable),
+      (ho σ).map_eq]
+  rw [integral_div, integral_finsetSum (f := fun σ x => f (o σ x)) _
+    (fun σ _ => (ho σ).integrable_comp_of_integrable hf)]
+  simp_rw [hEq]
+  rw [sum_const, card_univ, nsmul_eq_mul, mul_div_cancel_left₀]
+  exact_mod_cast Fintype.card_ne_zero
+
+/-- Integrated switching with the exact conditional flag probabilities.
+The unnormalized physical weight on both sides is `v * ∏ w`. All
+support and splitting hypotheses can hold on a full reference event. -/
+theorem abs_integral_mul_le_connected [DecidableEq E] (ν : Measure Ω)
+    (o : (C → Bool) → Ω → Ω) (ho : ∀ σ, MeasurePreserving (o σ) ν ν)
+    (v F G : Ω → ℝ) (w p : E → Ω → ℝ) (b : E → ℝ)
+    (support : E → Finset C) (P Q : Finset C) {A B : ℝ} (hA : 0 ≤ A) (hb : ∀ e, 0 ≤ b e)
+    (hv : ∀ᵐ x ∂ν, 0 ≤ v x ∧ ∀ σ, v (o σ x) = v x)
+    (hw : ∀ᵐ x ∂ν, ∀ e σ, b e ≤ w e (o σ x))
+    (hs : ∀ᵐ x ∂ν, ∀ e, w e x * p e x + b e = w e x)
+    (hdw : ∀ᵐ x ∂ν, ∀ e, DependsOn (fun σ => w e (o σ x)) (support e : Set C))
+    (hew : ∀ e x σ, w e (o (fun i => !(σ i)) x) = w e (o σ x))
+    (hdF : ∀ᵐ x ∂ν, DependsOn (fun σ => F (o σ x)) (P : Set C))
+    (hdG : ∀ᵐ x ∂ν, DependsOn (fun σ => G (o σ x)) (Q : Set C))
+    (hoF : ∀ x σ, F (o (fun i => !(σ i)) x) = -F (o σ x))
+    (hmarks : ∀ᵐ x ∂ν, ∀ σ, |F (o σ x)| ≤ A ∧ |G (o σ x)| ≤ B)
+    (hf : Integrable (fun x => (v x * ∏ e, w e x) * (F x * G x)) ν)
+    (hg : Integrable (fun x => (v x * ∏ e, w e x) *
+      activationEventWeight p {z | connects support z.2 P Q} x) ν) :
+    |∫ x, (v x * ∏ e, w e x) * (F x * G x) ∂ν| ≤
+      (A*B) * ∫ x, (v x * ∏ e, w e x) * activationEventWeight p {z | connects support z.2 P Q} x ∂ν := by
+  have he : activationEventWeight p {z | connects support z.2 P Q} =
+      @activationEventWeight Ω E _ (Classical.decEq E) p {z | connects support z.2 P Q} :=
+    congrArg (fun d => @activationEventWeight Ω E _ d p {z | connects support z.2 P Q}) (Subsingleton.elim _ _)
+  rw [he] at hg ⊢
+  let _ : DecidableEq E := Classical.decEq E
+  let f (x : Ω) := (v x * ∏ e, w e x) * (F x * G x)
+  let g (x : Ω) := (v x * ∏ e, w e x) * activationEventWeight p {z | connects support z.2 P Q} x
+  let N : ℝ := Fintype.card (C → Bool)
+  let avg (u : Ω → ℝ) (x : Ω) := (∑ σ, u (o σ x)) / N
+  have hN : 0 < N := Nat.cast_pos.mpr Fintype.card_pos
+  have hsa : ∀ᵐ x ∂ν, ∀ σ e, w e (o σ x) * p e (o σ x) + b e = w e (o σ x) :=
+    ae_all_iff.mpr (fun σ => (ho σ).quasiMeasurePreserving.ae hs)
+  have hpt : ∀ᵐ x ∂ν, |avg f x| ≤ (A*B)*avg g x := by
+    filter_upwards [hv, hw, hsa, hdw, hdF, hdG, hmarks] with x hx hwb hsplit hdep hF hG hm
+    let W (e : E) (σ : C → Bool) := w e (o σ x)
+    have h := abs_sum_mul_le_connected support W b hb hwb hdep (fun e σ => hew e x σ)
+      P Q (fun σ => F (o σ x)) (fun σ => G (o σ x)) hF hG (hoF x)
+      hA (fun σ => (hm σ).1) (fun σ => (hm σ).2)
+    have hfe (σ : C → Bool) : f (o σ x) = v x * ((∏ e, W e σ) * (F (o σ x) * G (o σ x))) := by
+      dsimp only [f, W]
+      rw [hx.2 σ, mul_assoc]
+    have hge (σ : C → Bool) : g (o σ x) =
+        v x * ∑ t : E → Bool, if connects support t P Q then bondWeight W b σ t else 0 := by
+      dsimp only [g]
+      rw [hx.2 σ, mul_assoc]
+      congr 1
+      unfold activationEventWeight
+      rw [mul_sum]
+      apply sum_congr rfl
+      intro t _
+      change (∏ e, W e σ) * (if connects support t P Q then activationWeight (fun e => p e (o σ x)) t else 0) = _
+      split_ifs
+      · exact (bondWeight_eq_mul_activationWeight σ t _ (hsplit σ)).symm
+      · rw [mul_zero]
+    have hgsum : (∑ σ, g (o σ x)) = v x * ∑ t : E → Bool,
+        if connects support t P Q then ∑ σ, bondWeight W b σ t else 0 := by
+      simp_rw [hge, ← mul_sum]
+      congr 1
+      rw [sum_comm]
+      apply sum_congr rfl
+      intro t _
+      split_ifs <;> simp
+    simp only [avg, abs_div, abs_of_pos hN, hfe, ← mul_sum, abs_mul, abs_of_nonneg hx.1, hgsum]
+    refine (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left h hx.1) hN.le).trans_eq ?_
+    rw [← mul_div_assoc, mul_left_comm]
+  have hInt (u : Ω → ℝ) (hu : Integrable u ν) : Integrable (avg u) ν :=
+    (integrable_finsetSum _ (fun σ _ => (ho σ).integrable_comp_of_integrable hu)).div_const N
+  change |∫ x, f x ∂ν| ≤ (A*B)*∫ x, g x ∂ν
+  rw [← integral_orientationAverage ν o ho f hf, ← integral_orientationAverage ν o ho g hg]
+  change |∫ x, avg f x ∂ν| ≤ (A*B)*∫ x, avg g x ∂ν
+  rw [← integral_const_mul]
+  exact abs_integral_le_integral_abs.trans
+    (integral_mono_ae (hInt f hf).abs ((hInt g hg).const_mul _) hpt)
+
+end Mettapedia.ProbabilityTheory.ReplicaSwitching
