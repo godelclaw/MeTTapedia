@@ -335,6 +335,32 @@ private lemma not_isCrossing_withinLink (l : Link 4 n) (ε : CrossingOffset l.2)
     ¬ isCrossing (withinLink l ε) := by
   simp [isCrossing, withinLink, parity_cell, withinOffset]
 
+/-- The eight offsets of a row enumerate exactly its crossing links. -/
+def crossingRowEquiv (l : Link 4 n) :
+    CrossingOffset l.2 ≃ {e : Link 4 (doubleIndex n) // parity e.1 e.2 = 1 ∧ halfLink e = l} := by
+  refine Equiv.ofBijective (fun ε => ⟨crossingLink l ε,
+    isCrossing_crossingLink l ε, SU2WilsonAveragedLines.half_crossing l ε⟩) ⟨?_,?_⟩
+  · intro ε ε' h
+    have hx : cellPoint l.1 ε.val = cellPoint l.1 ε'.val :=
+      congrArg (fun e : {e : Link 4 (doubleIndex n) //
+        parity e.1 e.2 = 1 ∧ halfLink e = l} => e.val.1) h
+    have hsite : (l.1,ε.val) = (l.1,ε'.val) := (cellPoint_bijective 4 n).1 hx
+    exact Subtype.ext (congrArg Prod.snd hsite)
+  · rintro ⟨e,he,hl⟩
+    obtain ⟨⟨x,ε⟩,hx⟩ := (cellEquiv 4 n).surjective e.1
+    change cellPoint x ε = e.1 at hx
+    have hε : ε e.2 = 1 := by rw [← parity_cell x ε e.2, hx]; exact he
+    have hxl : (x,e.2) = l := by
+      calc
+        _ = halfLink (cellPoint x ε,e.2) := (halfLink_cellPoint x ε e.2).symm
+        _ = l := by rw [hx]; exact hl
+    cases hxl
+    refine ⟨⟨ε,hε⟩, Subtype.ext ?_⟩
+    exact Prod.ext hx rfl
+
+@[simp] theorem crossingRowEquiv_apply_val (l : Link 4 n) (ε : CrossingOffset l.2) :
+    (crossingRowEquiv l ε).val = crossingLink l ε := rfl
+
 private lemma crossing_next (l : Link 4 n) (ε : CrossingOffset l.2) :
     ((crossingLink l ε).1+step l.2,l.2) = withinLink (l.1+step l.2,l.2) ε := by
   unfold crossingLink withinLink
@@ -415,7 +441,7 @@ private lemma gaugeFix_rotate_crossingLink (g : Field n) (U : Field (doubleIndex
     (coordinateGauge U e.1*U e*(coordinateGauge U x)⁻¹) * _
   group
 
-private lemma mean_gaugeFix (U : Field (doubleIndex n)) (l : Link 4 n) :
+theorem mean_gaugeFix (U : Field (doubleIndex n)) (l : Link 4 n) :
     mean (gaugeFix U) l = mean U l := by
   simp only [gaugeFix, mean_gauge, coordinateGauge_doubleSite, inv_one, quaternion_one, one_mul, mul_one]
 
@@ -601,10 +627,11 @@ private def crossingRightMulEquiv
   measurable_toFun := (measurePreserving_crossingRightMul r hm).measurable
   measurable_invFun := (measurePreserving_crossingRightMul _ (fun e => (hm e).inv)).measurable
 
-private def correctionMultiplier (B g : SU2) : SU2 :=
+/-- The right translation of a crossing in the frame of its held head leg. -/
+def correctionMultiplier (B g : SU2) : SU2 :=
   g⁻¹*halfRotation B*g*(halfRotation B)⁻¹
 
-@[simp] private lemma correctionMultiplier_one (B : SU2) : correctionMultiplier B 1 = 1 := by
+@[simp] theorem correctionMultiplier_one (B : SU2) : correctionMultiplier B 1 = 1 := by
   simp [correctionMultiplier]
 
 private lemma correctionMultiplier_chord_le (B g : SU2) :
@@ -656,7 +683,7 @@ theorem measurePreserving_correctCrossings (g : Field n) :
   change crossingRightMul (correctionFactor (1 : Field n)) U e = U e
   by_cases h : isCrossing e <;> simp [crossingRightMul, correctionFactor, h]
 
-private lemma coordinateGauge_correct (g : Field n) (U : Field (doubleIndex n)) :
+theorem coordinateGauge_correct (g : Field n) (U : Field (doubleIndex n)) :
     coordinateGauge (correctCrossings g U) = coordinateGauge U := by
   apply coordinateGauge_congr
   intro f hf
@@ -670,7 +697,7 @@ private lemma gaugeFix_correct_noncrossing (g : Field n) (U : Field (doubleIndex
   change _*crossingRightMul (correctionFactor g) U e*_ = _
   rw [crossingRightMul, ite_eq_right he]
 
-private lemma gaugeFix_correct_crossingLink (g : Field n) (U : Field (doubleIndex n))
+theorem gaugeFix_correct_crossingLink (g : Field n) (U : Field (doubleIndex n))
     (l : Link 4 n) (ε : CrossingOffset l.2) :
     gaugeFix (correctCrossings g U) (crossingLink l ε) =
       gaugeFix U (crossingLink l ε)*
@@ -691,6 +718,12 @@ private lemma gaugeFix_correct_crossingLink (g : Field n) (U : Field (doubleInde
     coordinateGauge_within, hf, hb, hl]
   dsimp only [x]
   group
+
+/-- The two held legs of a row are fixed by the crossing correction. -/
+theorem gaugeFix_correct_withinLink (g : Field n) (U : Field (doubleIndex n))
+    (l : Link 4 n) (ε : CrossingOffset l.2) :
+    gaugeFix (correctCrossings g U) (withinLink l ε) = gaugeFix U (withinLink l ε) :=
+  gaugeFix_correct_noncrossing g U _ (not_isCrossing_withinLink l ε)
 
 private lemma correctionMultiplier_jet (B : SU2) (a : Vector) :
     HasDerivAt (fun t : ℝ => quaternion (correctionMultiplier B (expChart (t • a))))
@@ -771,22 +804,26 @@ private lemma correctionCurve_quaternion (U : Field (doubleIndex n)) (a : Link 4
   congr 1
   group
 
+theorem contDiff_correctionMultiplier (B : SU2) (a : Vector) :
+    ContDiff ℝ 2 (fun t : ℝ => quaternion (correctionMultiplier B (expChart (t • a)))) := by
+  let b := halfRotation B
+  have hg := SU2WilsonAveragedHessian.contDiff_expChart a
+  have hgi : ContDiff ℝ 2 (fun t : ℝ => star (quaternion (expChart (t • a)))) :=
+    (starL' ℝ : ℍ ≃L[ℝ] ℍ).contDiff.comp hg
+  have hk := ((hgi.mul (contDiff_const (c := quaternion b))).mul hg).mul
+    (contDiff_const (c := quaternion b⁻¹))
+  simpa only [correctionMultiplier, quaternion_mul, quaternion_inv_star, b] using hk
+
 theorem contDiff_correctionCurve (U : Field (doubleIndex n)) (a : Link 4 n → Vector)
     (e : Link 4 (doubleIndex n)) :
     ContDiff ℝ 2 (fun t : ℝ => quaternion (correctionCurve U a t e)) := by
   by_cases h : isCrossing e
-  · let b := halfRotation (gaugeFix U (e.1+step e.2,e.2))
-    let c := coordinateGauge U (e.1+step e.2)
-    have hg := SU2WilsonAveragedHessian.contDiff_expChart (a (halfLink e))
-    have hgi : ContDiff ℝ 2 (fun t : ℝ => star (quaternion (expChart (t • a (halfLink e))))) :=
-      (starL' ℝ : ℍ ≃L[ℝ] ℍ).contDiff.comp hg
-    have hk := ((hgi.mul (contDiff_const (c := quaternion b))).mul hg).mul
-      (contDiff_const (c := quaternion b⁻¹))
+  · let c := coordinateGauge U (e.1+step e.2)
+    have hk := contDiff_correctionMultiplier (gaugeFix U (e.1+step e.2,e.2)) (a (halfLink e))
     rw [show (fun t : ℝ => quaternion (correctionCurve U a t e)) = _
       from funext (correctionCurve_quaternion U a e h)]
-    simpa only [correctionMultiplier, quaternion_mul, quaternion_inv_star, b, c] using
-      ((contDiff_const (c := quaternion (U e)*star (quaternion c))).mul hk).mul
-        (contDiff_const (c := quaternion c))
+    exact ((contDiff_const (c := quaternion (U e*c⁻¹))).mul hk).mul
+      (contDiff_const (c := quaternion c))
   · change ContDiff ℝ 2 (fun t : ℝ =>
       quaternion (crossingRightMul (correctionFactor (fun l => expChart (t • a l))) U e))
     simp only [crossingRightMul, ite_eq_right h]

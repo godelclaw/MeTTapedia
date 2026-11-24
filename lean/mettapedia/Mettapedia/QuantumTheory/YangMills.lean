@@ -270,6 +270,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonPinnedGaugeResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonRelativeMeanResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonCrossingRotation
 import Mettapedia.QuantumTheory.YangMills.WilsonCrossingPrior
+import Mettapedia.QuantumTheory.YangMills.WilsonCrossingRow
 import Mettapedia.QuantumTheory.YangMills.WilsonIncomingRelativeScore
 import Mettapedia.QuantumTheory.YangMills.WilsonIncomingGaugeMoments
 import Mettapedia.QuantumTheory.YangMills.WilsonIncomingSourceMinimum
