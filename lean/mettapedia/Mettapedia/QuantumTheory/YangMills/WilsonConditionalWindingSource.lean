@@ -59,35 +59,31 @@ lemma pairRootSupport_distance_le (n : ℕ) (p : Plaquette 4 (doubleIndex n))
     (integerPairEdges_distance p k h (rootLink n i) ((WilsonConditionalWinding.mem_pairRootSupport n p k h i).mp hi))
   exact hh.trans (by nlinarith only [(Nat.cast_nonneg (pairCost k h): (0:ℝ)≤pairCost k h)])
 
-lemma pairTerm_weighted_hessian_local (n j : ℕ) (V : Field n) (B A : Tangent n)
-    (hB : ∀i,‖B i‖≤1) (η : ℝ) (o : RootIndex n)
-    (p : Plaquette 4 (doubleIndex n)) (k h : Offset) :
-    |iteratedFDeriv ℝ 2 (pairTerm n j V p k h) B
-      ![A,scale (fun i=>(referenceWeight η n o i)^2) A]|≤
-      (9*(Real.exp (4*|η| *(pairCost k h:ℝ))*pairMajorant j p.2.1.1 p.2.1.2 k h 2))*
-        (∑i∈WilsonConditionalWinding.pairRootSupport n p k h,‖scale (referenceWeight η n o) A i‖^2) := by
+/-- Both physical free links lie in the same winding network.
+Projecting the network cannot increase their distance. -/
+lemma pairRootSupport_diameter_le (n : ℕ) (p : Plaquette 4 (doubleIndex n))
+    (k h : Offset) (i l : RootIndex n)
+    (hi : i ∈ WilsonConditionalWinding.pairRootSupport n p k h)
+    (hl : l ∈ WilsonConditionalWinding.pairRootSupport n p k h) :
+    dist (origin n 0 i) (origin n 0 l) ≤ (pairCost k h : ℝ) := by
+  obtain ⟨S,hS,_,hT⟩ := integerPairEdges_network p k h
+  change dist (projectLink n 1 (freeEdge n i)) (projectLink n 1 (freeEdge n l)) ≤ _
+  simp only [←rootLink_eq_freeEdge]
+  exact (projectLink_dist_le n 1 _ _).trans
+    (hT.dist_le (hS ((mem_pairRootSupport n p k h i).mp hi)) (hS ((mem_pairRootSupport n p k h l).mp hl)))
+
+private lemma pairTerm_weighted_hessian_local_range (n j : ℕ) (V : Field n) (B A : Tangent n)
+    (hB : ∀i,‖B i‖≤1) (w : RootIndex n → ℝ)
+    (p : Plaquette 4 (doubleIndex n)) (k h : Offset)
+    {m M : ℝ} (hm : 0 < m) (hM : 0 ≤ M)
+    (hs : ∀ i ∈ WilsonConditionalWinding.pairRootSupport n p k h,m≤w i ∧ w i≤M) :
+    |iteratedFDeriv ℝ 2 (pairTerm n j V p k h) B ![A,scale (fun i=>(w i)^2) A]|≤
+      (9*(M/m*pairMajorant j p.2.1.1 p.2.1.2 k h 2))*
+        (∑i∈WilsonConditionalWinding.pairRootSupport n p k h,‖scale w A i‖^2) := by
   let S:=WilsonConditionalWinding.pairRootSupport n p k h
   let P:=WilsonConditionalThird.projectSupport n S
   let F:=pairTerm n j V p k h
-  let w:=referenceWeight η n o
-  let L : ℝ:=pairCost k h
-  let b:=localWeight η (origin n 0 o) (projectLink n 1 (p.1,(0:Fin 4)))
-  let m:=Real.exp (-|η| *(2*L))*b
-  let M:=Real.exp (|η| *(2*L))*b
-  have hb : 0<b:=localWeight_pos _ _ _
-  have hm : 0<m:=mul_pos (Real.exp_pos _) hb
-  have hM : 0<M:=mul_pos (Real.exp_pos _) hb
-  have hs (i : RootIndex n) (hi : i∈S) : m≤w i ∧ w i≤M :=
-    localWeight_comparison _ _ _ (pairRootSupport_distance_le n p k h i hi)
-  have hratio : M/m=Real.exp (4*|η| *L) := by
-    have he : M/m=Real.exp (|η| *(2*L))/Real.exp (-|η| *(2*L)) := by
-      dsimp only [M,m]
-      field_simp [hb.ne',Real.exp_ne_zero]
-    rw [he,←Real.exp_sub]
-    congr 1
-    ring
-  have hprod:=project_weighted_norm_product n S A w hm hM.le hs
-  rw [hratio] at hprod
+  have hprod := project_weighted_norm_product n S A w hm hM hs
   have he : F=F ∘ P := by
     funext X
     apply pairTerm_depends
@@ -113,30 +109,86 @@ lemma pairTerm_weighted_hessian_local (n j : ℕ) (V : Field n) (B A : Tangent n
   simp only [Real.norm_eq_abs,Fin.prod_univ_two,Matrix.cons_val_zero,Matrix.cons_val_one] at hh
   have ht:=hh.trans (mul_le_mul hbound hprod (by positivity)
     (mul_nonneg (by norm_num) (pairMajorant_nonneg _ _ _ _ _ _)))
-  exact ht.trans_eq (by dsimp only [S,w,L];ring)
+  exact ht.trans_eq (by ring)
 
-lemma cutoffEnergy_weighted_hessian_bound (n j : ℕ) (K : Finset Offset) (V : Field n)
+lemma pairTerm_weighted_hessian_local (n j : ℕ) (V : Field n) (B A : Tangent n)
+    (hB : ∀i,‖B i‖≤1) (η : ℝ) (o : RootIndex n)
+    (p : Plaquette 4 (doubleIndex n)) (k h : Offset) :
+    |iteratedFDeriv ℝ 2 (pairTerm n j V p k h) B
+      ![A,scale (fun i=>(referenceWeight η n o i)^2) A]|≤
+      (9*(Real.exp (4*|η| *(pairCost k h:ℝ))*pairMajorant j p.2.1.1 p.2.1.2 k h 2))*
+        (∑i∈WilsonConditionalWinding.pairRootSupport n p k h,‖scale (referenceWeight η n o) A i‖^2) := by
+  let b:=localWeight η (origin n 0 o) (projectLink n 1 (p.1,(0:Fin 4)))
+  let m:=Real.exp (-|η| *(2*(pairCost k h:ℝ)))*b
+  let M:=Real.exp (|η| *(2*(pairCost k h:ℝ)))*b
+  have hb : 0<b:=localWeight_pos _ _ _
+  have hm : 0<m:=mul_pos (Real.exp_pos _) hb
+  have hM : 0<M:=mul_pos (Real.exp_pos _) hb
+  have hs (i) (hi : i∈WilsonConditionalWinding.pairRootSupport n p k h) :
+      m≤referenceWeight η n o i ∧ referenceWeight η n o i≤M :=
+    localWeight_comparison _ _ _ (pairRootSupport_distance_le n p k h i hi)
+  have hratio : M/m=Real.exp (4*|η| *(pairCost k h:ℝ)) := by
+    have he : M/m=Real.exp (|η| *(2*(pairCost k h:ℝ)))/
+        Real.exp (-|η| *(2*(pairCost k h:ℝ))) := by
+      dsimp only [M,m]
+      field_simp [hb.ne',Real.exp_ne_zero]
+    rw [he,←Real.exp_sub]
+    congr 1
+    ring
+  exact hratio ▸ pairTerm_weighted_hessian_local_range n j V B A hB
+    (referenceWeight η n o) p k h hm hM.le hs
+
+/-- A weight with a bounded ratio on a winding support is charged just
+one support diameter. The bound uses the actual minimum of the weights. -/
+lemma pairTerm_weighted_hessian_local_ratio (n j : ℕ) (V : Field n) (B A : Tangent n)
+    (hB : ∀ i,‖B i‖≤1) (w : RootIndex n → ℝ) (hw : ∀ i, 0 < w i)
+    (p : Plaquette 4 (doubleIndex n)) (k h : Offset) (a : ℝ)
+    (hweight : ∀ i l, w i ≤ Real.exp (a*dist (origin n 0 i) (origin n 0 l))*w l)
+    (ha : 0 ≤ a) :
+    |iteratedFDeriv ℝ 2 (pairTerm n j V p k h) B ![A,scale (fun i=>(w i)^2) A]|≤
+      (9*(Real.exp (a*(pairCost k h:ℝ))*pairMajorant j p.2.1.1 p.2.1.2 k h 2))*
+        (∑i∈WilsonConditionalWinding.pairRootSupport n p k h,‖scale w A i‖^2) := by
+  let S := WilsonConditionalWinding.pairRootSupport n p k h
+  let q := Real.exp (a*(pairCost k h:ℝ))
+  obtain ⟨m,hm,hS⟩ : ∃ m : ℝ, 0 < m ∧ ∀ i∈S, m ≤ w i ∧ w i ≤ q*m := by
+    by_cases hS : S.Nonempty
+    · obtain ⟨l,hl,hmin⟩ := S.exists_min_image w hS
+      refine ⟨w l,hw l,fun i hi => ⟨hmin i hi,(hweight i l).trans ?_⟩⟩
+      exact mul_le_mul_of_nonneg_right
+        (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left (pairRootSupport_diameter_le n p k h i l hi hl) ha))
+        (hw l).le
+    · exact ⟨1,one_pos,fun i hi => False.elim (hS ⟨i,hi⟩)⟩
+  have ht := pairTerm_weighted_hessian_local_range n j V B A hB w p k h hm
+    (mul_nonneg (Real.exp_nonneg _) hm.le) hS
+  simpa only [mul_div_cancel_right₀ _ hm.ne',q] using ht
+
+lemma cutoffEnergy_weighted_hessian_bound_ratio (n j : ℕ) (K : Finset Offset) (V : Field n)
     (T : Finset (Plaquette 4 (doubleIndex n))) (B A : Tangent n) (hB : ∀i,‖B i‖≤1)
-    {η : ℝ} (hηc : |η|≤centerRate) (hηg : |η|≤factorDecayRate/1024) (o : RootIndex n) :
+    (w : RootIndex n → ℝ) (hw : ∀ i, 0 < w i)
+    {a : ℝ} (ha : 0 ≤ a) (haw : a ≤ factorDecayRate/32)
+    (hweight : ∀ i l, w i ≤ Real.exp (a*dist (origin n 0 i) (origin n 0 l))*w l)
+    (hosc : ∀ i l,dist (origin n 0 i) (origin n 0 l) ≤ 4 → |w i-w l| ≤ (8*centerRate)*w l) :
     |fderiv ℝ (fderiv ℝ (cutoffEnergy n j K V T)) B A
-      (scale (fun i=>(referenceWeight η n o i)^2) A)|≤
-      referenceWeightedHessianBudget*mass (scale (referenceWeight η n o) A) := by
-  let w:=referenceWeight η n o
+      (scale (fun i=>(w i)^2) A)|≤
+      referenceWeightedHessianBudget*mass (scale w A) := by
   let C:=scale (fun i=>(w i)^2) A
-  have hw:=WilsonConditionalSources.selectedEnergy_weighted_hessian_bound n V T B A hB w
-    (fun i=>(localWeight_pos _ _ _).le) (referenceWeight_oscillation n hηc o)
+  have hWilson:=WilsonConditionalSources.selectedEnergy_weighted_hessian_bound n V T B A hB w
+    (fun i=>(hw i).le) hosc
   have hp : |∑p∈T,∑k∈K,∑h∈K,iteratedFDeriv ℝ 2 (pairTerm n j V p k h) B ![A,C]|≤
-      (54*WilsonKineticResponse.pairResponseBudget 3)*mass (scale w A) := by
+      (54*Real.exp (factorDecayRate/8)*WilsonKineticResponse.pairResponseBudget 3)*mass (scale w A) := by
     apply (abs_sum_le_sum_abs _ _).trans
     apply (sum_le_sum (fun p _=>(abs_sum_le_sum_abs _ _).trans
       (sum_le_sum (fun k _=>(abs_sum_le_sum_abs _ _).trans
-        (sum_le_sum (fun h _=>pairTerm_weighted_hessian_local n j V B A hB η o p k h)))))).trans
-    have hh:=selected_pair_mass n j K K T 2 (by norm_num) hηg
+        (sum_le_sum (fun h _=>pairTerm_weighted_hessian_local_ratio n j V B A hB w hw p k h a hweight ha)))))).trans
+    have hh:=selected_pair_mass_wide n j K K T 2 (by norm_num)
+      (η:=a/4) (by linarith only [haw])
       (fun i=>‖scale w A i‖^2) (fun _=>sq_nonneg _)
+    rw [show 4*(a/4)=a by ring] at hh
     have hh':=mul_le_mul_of_nonneg_left hh (by norm_num : (0:ℝ)≤9)
     simp_rw [mul_assoc,←mul_sum]
-    have heq : 9*(6*WilsonKineticResponse.pairResponseBudget (2+1)*(∑i,‖scale w A i‖^2))=
-        (54*WilsonKineticResponse.pairResponseBudget 3)*mass (scale w A) := by unfold mass;ring
+    have heq : 9*(6*Real.exp (factorDecayRate/8)*WilsonKineticResponse.pairResponseBudget (2+1)*
+        (∑i,‖scale w A i‖^2))=
+        (54*Real.exp (factorDecayRate/8)*WilsonKineticResponse.pairResponseBudget 3)*mass (scale w A) := by unfold mass;ring
     simpa only [mul_assoc] using hh'.trans_eq heq
   have he (f : Tangent n→ℝ) : iteratedFDeriv ℝ 2 f B ![A,C]=fderiv ℝ (fderiv ℝ f) B A C := by
     simp only [iteratedFDeriv_two_apply,Matrix.cons_val_zero,Matrix.cons_val_one]
@@ -146,17 +198,39 @@ lemma cutoffEnergy_weighted_hessian_bound (n j : ℕ) (K : Finset Offset) (V : F
   have hw' : |wilsonReserve*iteratedFDeriv ℝ 2 (WilsonConditionalSources.selectedEnergy n V T) B ![A,C]|≤
       wilsonReserve*(WilsonConditionalSources.sourceCurvatureBudget*mass (scale w A)) := by
     rw [abs_mul,abs_of_pos wilsonReserve_pos,he]
-    exact mul_le_mul_of_nonneg_left hw wilsonReserve_pos.le
+    exact mul_le_mul_of_nonneg_left hWilson wilsonReserve_pos.le
   have hh:=(abs_add_le _ _).trans (add_le_add hw' hp)
-  have hpair : 0≤WilsonKineticResponse.pairResponseBudget 3:=by
-    unfold WilsonKineticResponse.pairResponseBudget
-    positivity [WilsonKineticResponse.responseOrder_pos 3]
-  have hex : 1≤Real.exp (factorDecayRate/8):=Real.one_le_exp (by positivity [factorDecayRate_pos])
-  apply hh.trans
-  unfold referenceWeightedHessianBudget
-  have hm : 0≤mass (scale w A):=sum_nonneg (fun _ _=>sq_nonneg _)
-  nlinarith only [mul_nonneg (mul_nonneg (by norm_num : (0:ℝ)≤54) hpair) hm,
-    mul_le_mul_of_nonneg_right hex (mul_nonneg (mul_nonneg (by norm_num : (0:ℝ)≤54) hpair) hm)]
+  simpa only [referenceWeightedHessianBudget,add_mul,mul_assoc] using hh
+
+lemma cutoffEnergy_weighted_hessian_bound (n j : ℕ) (K : Finset Offset) (V : Field n)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (B A : Tangent n) (hB : ∀i,‖B i‖≤1)
+    {η : ℝ} (hηc : |η|≤centerRate) (hηg : |η|≤factorDecayRate/1024) (o : RootIndex n) :
+    |fderiv ℝ (fderiv ℝ (cutoffEnergy n j K V T)) B A
+      (scale (fun i=>(referenceWeight η n o i)^2) A)|≤
+      referenceWeightedHessianBudget*mass (scale (referenceWeight η n o) A) := by
+  apply cutoffEnergy_weighted_hessian_bound_ratio n j K V T B A hB
+    (referenceWeight η n o) (fun i => localWeight_pos _ _ _) (abs_nonneg η)
+    (hηg.trans (by linarith [factorDecayRate_pos])) _ (referenceWeight_oscillation n hηc o)
+  intro i l
+  exact (localWeight_comparison _ _ _ le_rfl).2
+
+lemma integerEnergy_weighted_hessian_bound_ratio (n j : ℕ) (V : Field n)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (B A : Tangent n) (hB : ‖B‖<1)
+    (w : RootIndex n → ℝ) (hw : ∀ i, 0 < w i)
+    {a : ℝ} (ha : 0 ≤ a) (haw : a ≤ factorDecayRate/32)
+    (hweight : ∀ i l, w i ≤ Real.exp (a*dist (origin n 0 i) (origin n 0 l))*w l)
+    (hosc : ∀ i l,dist (origin n 0 i) (origin n 0 l) ≤ 4 → |w i-w l| ≤ (8*centerRate)*w l) :
+    |fderiv ℝ (fderiv ℝ (fun X : Tangent n=>integerEnergy j T (rootedChart n V X))) B A
+      (scale (fun i=>(w i)^2) A)|≤
+      referenceWeightedHessianBudget*mass (scale w A) := by
+  have ht:=(continuous_eval_const ![A,scale (fun i=>(w i)^2) A]).tendsto _ |>.comp
+    (cutoffEnergy_responses_tendsto n j V T 2 B hB)
+  have hh:=ht.abs
+  simp only [Function.comp_def,iteratedFDeriv_two_apply,Matrix.cons_val_zero,Matrix.cons_val_one] at hh
+  exact le_of_tendsto hh (Filter.Eventually.of_forall (fun K=>
+    cutoffEnergy_weighted_hessian_bound_ratio n j K V T B A
+      (fun i=>(norm_le_pi_norm B i).trans hB.le) w hw ha haw hweight hosc))
+
 
 lemma integerEnergy_weighted_hessian_bound (n j : ℕ) (V : Field n)
     (T : Finset (Plaquette 4 (doubleIndex n))) (B A : Tangent n) (hB : ‖B‖<1)
@@ -164,14 +238,11 @@ lemma integerEnergy_weighted_hessian_bound (n j : ℕ) (V : Field n)
     |fderiv ℝ (fderiv ℝ (fun X : Tangent n=>integerEnergy j T (rootedChart n V X))) B A
       (scale (fun i=>(referenceWeight η n o i)^2) A)|≤
       referenceWeightedHessianBudget*mass (scale (referenceWeight η n o) A) := by
-  have ht:=(continuous_eval_const ![A,scale (fun i=>(referenceWeight η n o i)^2) A]).tendsto _ |>.comp
-    (cutoffEnergy_responses_tendsto n j V T 2 B hB)
-  have hh:=ht.abs
-  simp only [Function.comp_def,iteratedFDeriv_two_apply,Matrix.cons_val_zero,Matrix.cons_val_one] at hh
-  exact le_of_tendsto hh (Filter.Eventually.of_forall (fun K=>
-    cutoffEnergy_weighted_hessian_bound n j K V T B A
-      (fun i=>(norm_le_pi_norm B i).trans hB.le) hηc hηg o))
-
+  apply integerEnergy_weighted_hessian_bound_ratio n j V T B A hB
+    (referenceWeight η n o) (fun i => localWeight_pos _ _ _) (abs_nonneg η)
+    (hηg.trans (by linarith [factorDecayRate_pos])) _ (referenceWeight_oscillation n hηc o)
+  intro i l
+  exact (localWeight_comparison _ _ _ le_rfl).2
 
 /-- The complete positive reference remains an explicit interaction in the
 actual primitive conditional Hamiltonian. -/
@@ -284,7 +355,7 @@ lemma source_chart_partition_pos (n j : ℕ) (β α : ℝ) (V : Field n)
 
 open SU2WilsonAveragedGaussianAnalytic WilsonKineticCalibration
 
-private lemma centerRate_lower : (1:ℝ)/(10:ℝ)^30≤centerRate := by
+private lemma centerRate_lower : (1:ℝ)/(10:ℝ)^29≤centerRate := by
   have hv : exponentialVolumeBound 4 1≤(10:ℝ)^5 := by
     apply (exponentialVolumeBound_upper (by norm_num : (0:ℝ)<1) (le_refl (1:ℝ))).trans
     norm_num
@@ -341,17 +412,25 @@ private lemma factorDecayRate_upper : factorDecayRate≤(1:ℝ)/(10:ℝ)^28 := b
   apply (div_le_iff₀ (mul_pos (by norm_num) Real.pi_pos)).mpr
   nlinarith only [hf,Real.two_le_pi]
 
-/-- The prescribed frozen spatial rate already fits the primitive
-conditional localization range. It is not replaced by a smaller rate. -/
+/-- The support-diameter comparison permits wider logarithmic weights
+within the original source Hessian budget. -/
+lemma frozenSpatialRate_wide_admissible :
+    32*WilsonGaussianSourceLocality.frozenSpatialRate≤centerRate ∧
+      32*WilsonGaussianSourceLocality.frozenSpatialRate≤factorDecayRate/32 := by
+  have hg : 32*WilsonGaussianSourceLocality.frozenSpatialRate≤factorDecayRate/32 := by
+    unfold WilsonGaussianSourceLocality.frozenSpatialRate
+    have h := min_le_left factorDecayRate SU2WilsonAveragedConditionalLocality.conditionalInverseRate
+    linarith only [h]
+  refine ⟨?_,hg⟩
+  have hh:=div_le_div_of_nonneg_right factorDecayRate_upper (by norm_num : (0:ℝ)≤32)
+  exact (hg.trans hh).trans ((by norm_num : ((1:ℝ)/(10:ℝ)^28)/32≤1/(10:ℝ)^29).trans centerRate_lower)
+
 lemma frozenSpatialRate_admissible :
     |WilsonGaussianSourceLocality.frozenSpatialRate|≤centerRate ∧
       |WilsonGaussianSourceLocality.frozenSpatialRate|≤factorDecayRate/1024 := by
   rw [abs_of_pos WilsonGaussianSourceLocality.frozenSpatialRate_pos]
-  have hg : WilsonGaussianSourceLocality.frozenSpatialRate≤factorDecayRate/1024 :=
-    div_le_div_of_nonneg_right (min_le_left _ _) (by norm_num)
-  refine ⟨?_,hg⟩
-  have hh:=div_le_div_of_nonneg_right factorDecayRate_upper (by norm_num : (0:ℝ)≤1024)
-  exact (hg.trans hh).trans ((by norm_num : ((1:ℝ)/(10:ℝ)^28)/1024≤1/(10:ℝ)^30).trans centerRate_lower)
+  obtain ⟨hc,hf⟩ := frozenSpatialRate_wide_admissible
+  constructor <;> linarith only [hc,hf,WilsonGaussianSourceLocality.frozenSpatialRate_pos]
 
 /-- Both frozen parameters are unchanged: sourceRate and frozenSpatialRate. -/
 theorem fixed_source_weighted_hessian (n j : ℕ) {α β p t : ℝ}

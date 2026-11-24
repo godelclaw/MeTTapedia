@@ -5,6 +5,7 @@ Authors: Oruzi
 -/
 import Mettapedia.ProbabilityTheory.ActiveConnections
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
+import Mathlib.Data.Nat.Choose.Sum
 
 /-!
 # Replica switching under a reference measure
@@ -222,6 +223,65 @@ theorem integral_sum_mul_replicaCenter_eq_zero {Ω : Type*} [MeasurableSpace Ω]
   linarith only [hz]
 
 end ThreeReplicas
+
+section DisconnectedCuts
+
+private def matchingWeight (p r s : ℕ) : ℤ :=
+  (-1 : ℤ)^(p+s) * ((p+1).descFactorial r : ℤ) * ((p+s).factorial : ℤ)
+
+private lemma matchingWeight_pascal (p r s : ℕ) :
+    matchingWeight p r (s+1) + matchingWeight p (r+1) s =
+      -((r+s : ℕ) : ℤ) * matchingWeight p r s := by
+  have ha : matchingWeight p r (s+1) = -((p+s+1 : ℕ) : ℤ) * matchingWeight p r s := by
+    simp only [matchingWeight, ← Nat.add_assoc, pow_succ, Nat.factorial_succ, Nat.cast_mul, Nat.cast_add]
+    ring
+  have hb : matchingWeight p (r+1) s = (((p+1 : ℕ) : ℤ) - (r : ℤ)) * matchingWeight p r s := by
+    rw [matchingWeight, Nat.descFactorial_succ, Nat.cast_mul]
+    by_cases hr : r ≤ p+1
+    · rw [Nat.cast_sub hr]
+      unfold matchingWeight
+      ring
+    · have hz := Nat.descFactorial_of_lt (show p+1 < r by omega)
+      simp [matchingWeight, hz]
+  rw [ha,hb]
+  push_cast
+  ring
+
+private lemma sum_matchingWeight_recurrence (p q : ℕ) :
+    (∑ rs ∈ antidiagonal (q+1), ((q+1).choose rs.1 : ℤ) * matchingWeight p rs.1 rs.2) =
+      -(q : ℤ) * ∑ rs ∈ antidiagonal q, (q.choose rs.1 : ℤ) * matchingWeight p rs.1 rs.2 := by
+  rw [sum_antidiagonal_choose_succ_mul, ← sum_add_distrib, mul_sum]
+  apply sum_congr rfl
+  intro rs hrs
+  have hsum := mem_antidiagonal.mp hrs
+  have hs : q-rs.1 = rs.2 := by omega
+  have hc : q.choose rs.2 = q.choose rs.1 := by
+    rw [← hs, Nat.choose_symm (by omega)]
+  rw [hc, ← mul_add, matchingWeight_pascal, hsum]
+  ring
+
+/-- Pairing r of the p blocks on one side of a cut with r of the q
+blocks on the other induces the displayed matching multiplicity.
+The signed cumulant coefficients sum to zero for every nontrivial cut. -/
+theorem disconnected_cut_coefficient_zero {p q : ℕ} (hp : 0<p) (hq : 0<q) :
+    (∑ r ∈ range (q+1), (-1 : ℤ)^(p+q-r-1) * (p.choose r : ℤ) *
+      (q.choose r : ℤ) * (r.factorial : ℤ) * ((p+q-r-1).factorial : ℤ)) = 0 := by
+  obtain ⟨p,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hp.ne'
+  have hz : (∑ rs ∈ antidiagonal q, (q.choose rs.1 : ℤ) * matchingWeight p rs.1 rs.2) = 0 := by
+    induction q with
+    | zero => omega
+    | succ q ih =>
+      rw [sum_matchingWeight_recurrence]
+      by_cases hq' : q = 0
+      · simp [hq']
+      · rw [ih (by omega),mul_zero]
+  rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at hz
+  refine Eq.trans (sum_congr rfl (fun r hr => ?_)) hz
+  have he : p+1+q-r-1=p+(q-r) := by have := mem_range.mp hr; omega
+  simp only [matchingWeight, he, Nat.descFactorial_eq_factorial_mul_choose, Nat.cast_mul]
+  ring
+
+end DisconnectedCuts
 
 end Mettapedia.ProbabilityTheory.ReplicaSwitching
 

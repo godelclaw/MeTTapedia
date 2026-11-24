@@ -288,18 +288,18 @@ private lemma abs_fixedLogHamiltonian_localEntry_le {α β : ℝ} (hα : 0 < α)
     simpa only [entryMajorant, hf, hik, ite_false, sum_const_zero, add_zero, mul_zero, zero_mul,
       localEntry, hk] using hm
 
-/-- The same regular curved Hessian remains coercive under either sign of
-a spatial weight. Its sufficient rate is linear in the gap divided by
-the direct second-order row bound. -/
-theorem fixedLogHamiltonian_weighted_gap {α β : ℝ} (hα : 0 < α) (hα8 : α ≤ 8)
+/-- A log weight with projected oscillation at most the stated rate
+preserves the same mixed Hessian reserve. -/
+theorem fixedLogHamiltonian_weighted_gap_log {α β : ℝ} (hα : 0 < α) (hα8 : α ≤ 8)
     (n j : ℕ) (hβ : 1 ≤ β)
     (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate α j ≤ β)
     (V : Field n) (B A : HistoryTangent n j)
     (hB : ∀ i, ‖B i‖ ≤ curvedRegularRadius α j)
     (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤
-      curvedHessianRate α j/1728) (o : Link 4 n)
-    {a : ℝ} (ha : |a| ≤ 1/16) (hrow : 32 * |a| * secondRowBudget ≤ curvedHessianRate α j) :
-    let w (i : NoiseIndex n j) := localWeight a o (origin n j i)
+      curvedHessianRate α j/1728)
+    {a : ℝ} (ha0 : 0 ≤ a) (ha : a ≤ 1/16) (hrow : 32*a*secondRowBudget ≤ curvedHessianRate α j)
+    (f : Link 4 n → ℝ) (hf : ∀ i k, |f i-f k| ≤ a*dist i k) :
+    let w (i : NoiseIndex n j) := Real.exp (f (origin n j i))
     (β*curvedHessianRate α j/4)*mass (scale w A) ≤
       fderiv ℝ (fderiv ℝ (fixedLogHamiltonian n j β α V)) B A (scale (fun i => (w i)^2) A) := by
   intro w
@@ -314,14 +314,20 @@ theorem fixedLogHamiltonian_weighted_gap {α β : ℝ} (hα : 0 < α) (hα8 : α
   rw [deriv2_ray_at hH] at hgap
   have he (i : NoiseIndex n j) : (∑ k, e i k) ≤ β*secondRowBudget := by
     simpa only [e, ← mul_sum] using mul_le_mul_of_nonneg_left (localEntry_row n j i) hβ0
-  have hosc (i k : NoiseIndex n j) (hk : e i k ≠ 0) : |w i-w k| ≤ (8*|a|)*w k := by
-    have hd := localEntry_dist n j i k (fun h => hk (by simp [e, h]))
-    have hs : |-a| * (4:ℝ) ≤ 1 := by rw [abs_neg]; linarith only [ha]
-    have hh := exp_distance_oscillation hs o (origin n j i) (origin n j k) hd
-    simpa only [w, localWeight, abs_neg, show ∀ x : ℝ, 2*x*4=8*x by intro x; ring] using hh
+  have hosc (i k : NoiseIndex n j) (hk : e i k ≠ 0) : |w i-w k| ≤ (8*a)*w k := by
+    have hd := localEntry_dist n j i k (fun h => hk (by simp [e,h]))
+    have ht := (hf (origin n j i) (origin n j k)).trans (mul_le_mul_of_nonneg_left hd ha0)
+    have hh := Real.abs_exp_sub_one_le (ht.trans (by linarith : a*4 ≤ 1))
+    have he : w i-w k = w k*(Real.exp (f (origin n j i)-f (origin n j k))-1) := by
+      dsimp only [w]
+      rw [mul_sub,mul_one,← Real.exp_add,add_sub_cancel]
+    rw [he, abs_mul, abs_of_pos (Real.exp_pos _)]
+    simpa only [w, mul_assoc, mul_left_comm, mul_comm, show (2:ℝ)*4=8 by norm_num] using
+      (mul_le_mul_of_nonneg_left (hh.trans (mul_le_mul_of_nonneg_left ht (by norm_num : (0:ℝ)≤2)))
+        (Real.exp_nonneg (f (origin n j k))))
   have ht := weighted_coercivity (fderiv ℝ (fderiv ℝ H) B) e w A
-    (fun i k => mul_nonneg hβ0 (localEntry_nonneg n j i k)) (fun i => by dsimp only [w, localWeight]; positivity)
-    (by positivity : 0 ≤ 8*|a|) he
+    (fun i k => mul_nonneg hβ0 (localEntry_nonneg n j i k)) (fun i => by dsimp only [w]; positivity)
+    (by positivity : 0 ≤ 8*a) he
     (fun k => by simpa only [e, localEntry_comm n j _ k] using he k)
     (fun i k => abs_fixedLogHamiltonian_localEntry_le hα hα8 n j hβ hthermal V B hB hV i k (A i) (A k))
     hosc hgap
@@ -330,13 +336,33 @@ theorem fixedLogHamiltonian_weighted_gap {α β : ℝ} (hα : 0 < α) (hα8 : α
   apply mul_le_mul_of_nonneg_right _ (sum_nonneg (fun _ _ => sq_nonneg _))
   nlinarith only [mul_le_mul_of_nonneg_left hrow hβ0]
 
+/-- The same regular curved Hessian remains coercive under either sign of
+a spatial weight. Its sufficient rate is linear in the gap divided by
+the direct second-order row bound. -/
+theorem fixedLogHamiltonian_weighted_gap {α β : ℝ} (hα : 0 < α) (hα8 : α ≤ 8)
+    (n j : ℕ) (hβ : 1 ≤ β)
+    (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate α j ≤ β)
+    (V : Field n) (B A : HistoryTangent n j)
+    (hB : ∀ i, ‖B i‖ ≤ curvedRegularRadius α j)
+    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤
+      curvedHessianRate α j/1728) (o : Link 4 n)
+    {a : ℝ} (ha : |a| ≤ 1/16) (hrow : 32 * |a| * secondRowBudget ≤ curvedHessianRate α j) :
+    let w (i : NoiseIndex n j) := localWeight a o (origin n j i)
+    (β*curvedHessianRate α j/4)*mass (scale w A) ≤
+      fderiv ℝ (fderiv ℝ (fixedLogHamiltonian n j β α V)) B A (scale (fun i => (w i)^2) A) := by
+  exact fixedLogHamiltonian_weighted_gap_log hα hα8 n j hβ hthermal V B A hB hV
+    (abs_nonneg a) ha hrow (fun i => -a*dist o i) (fun i k => by
+      rw [← mul_sub, abs_mul, abs_neg]
+      exact mul_le_mul_of_nonneg_left (by simpa only [dist_comm] using abs_dist_sub_le i k o)
+        (abs_nonneg a))
+
 open WilsonKineticReference (factorDecayRate factorDecayRate_pos factorRadius wilsonReserve)
 open SU2WilsonAveragedGaussianAnalytic (precisionRadius referenceRadius referenceRadius_le_eighth
   gaugeMajorant regularMajorant regularMajorant_pos)
 open WilsonGaussianSourceLocality (frozenSpatialRate frozenSpatialRate_pos)
 open SU2WilsonAveragedConditionalLocality (conditionalInverseRate)
 
-private lemma factorDecayRate_small : factorDecayRate ≤ 1/(10:ℝ)^24 := by
+lemma factorDecayRate_small : factorDecayRate ≤ 1/(10:ℝ)^24 := by
   have hM : (65536:ℝ) ≤ gaugeMajorant := by unfold gaugeMajorant; nlinarith only [regularMajorant_pos]
   have hp : precisionRadius ≤ 1/(10:ℝ)^8 := by
     apply (show precisionRadius ≤ (1/132:ℝ)*referenceRadius/(8*gaugeMajorant) from min_le_right _ _).trans
@@ -361,6 +387,35 @@ private lemma curvedHessianRate_entry_lower (j : ℕ) (hj : j ≤ 1) :
   apply (le_div_iff₀ (by positivity)).mpr
   norm_num at hp
   nlinarith only [mul_le_mul hp hc hC.le (by norm_num : (0:ℝ)≤16)]
+
+/-- The projected log weights needed for cuts between sets of marks
+fit the original Hessian reserve up to thirty-two times the frozen rate
+at the first two levels. -/
+theorem fixedLogHamiltonian_at_thirtyTwo_frozen_rates_log (n j : ℕ) (hj : j ≤ 1) {β : ℝ}
+    (hβ : 1 ≤ β)
+    (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate 4 j ≤ β)
+    (V : Field n) (B A : HistoryTangent n j)
+    (hB : ∀ i, ‖B i‖ ≤ curvedRegularRadius 4 j)
+    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤
+      curvedHessianRate 4 j/1728)
+    (f : Link 4 n → ℝ) (hf : ∀ i k, |f i-f k| ≤ 32*frozenSpatialRate*dist i k) :
+    let w (i : NoiseIndex n j) := Real.exp (f (origin n j i))
+    (β*curvedHessianRate 4 j/4)*mass (scale w A) ≤
+      fderiv ℝ (fderiv ℝ (fixedLogHamiltonian n j β 4 V)) B A (scale (fun i => (w i)^2) A) := by
+  have hs : 32*frozenSpatialRate ≤ factorDecayRate/32 := by
+    have h := min_le_left factorDecayRate conditionalInverseRate
+    unfold frozenSpatialRate
+    linarith only [h]
+  have hsmall : 32*frozenSpatialRate ≤ (1/(10:ℝ)^24)/32 :=
+    hs.trans (div_le_div_of_nonneg_right factorDecayRate_small (by norm_num))
+  refine fixedLogHamiltonian_weighted_gap_log (a := 32*frozenSpatialRate) (by norm_num)
+    (by norm_num) n j hβ hthermal V B A hB hV
+    (by positivity [frozenSpatialRate_pos]) ?_ ?_ f hf
+  · exact hsmall.trans (by norm_num)
+  · exact (show 32*(32*frozenSpatialRate)*secondRowBudget ≤ 1/(10:ℝ)^13 by
+      unfold secondRowBudget
+      norm_num at hsmall ⊢
+      linarith only [hsmall]).trans (curvedHessianRate_entry_lower j hj)
 
 /-- Eight times the prescribed weight fits both one- and two-kernel histories.
 The sign can be reversed to estimate growth away from a mark. -/

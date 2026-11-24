@@ -5,7 +5,7 @@ Authors: Oruzi
 -/
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingEnergyAllocation
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalWindingSource
-import Mettapedia.QuantumTheory.YangMills.WilsonWeightedHistoryHessian
+import Mettapedia.QuantumTheory.YangMills.WilsonHistoryHessianUpper
 
 /-!
 # Regional curvature budgets for the complete winding source
@@ -236,10 +236,13 @@ open WilsonHistoryLocalConfinement
 open WilsonWeightedHistoryHessian (weightRate weightRate_pos curvedRegularRadius_le)
 open WilsonConditionalReference
   (referenceHessianBudget referenceWeightedHessianBudget referenceWeightedHessianBudget_le
-    referenceWeightedHessianBudget_pos referenceWeight)
-open WilsonConditionalWindingSource (integerEnergy_weighted_hessian_bound)
+    referenceWeightedHessianBudget_pos referenceWeight referenceWeight_oscillation localWeight_comparison)
+open WilsonConditionalWindingSource (integerEnergy_weighted_hessian_bound_ratio
+  frozenSpatialRate_wide_admissible)
 open WilsonConditionalCenter (centerRate centerRate_pos)
-open Mettapedia.ProbabilityTheory.LocalConvexity (localWeight mass scale)
+open WilsonGaussianSourceLocality (frozenSpatialRate frozenSpatialRate_pos)
+open WilsonHistoryHessianUpper (fixedLogHamiltonian_at_thirtyTwo_frozen_rates_log)
+open Mettapedia.ProbabilityTheory.LocalConvexity (localWeight localWeight_pos mass scale)
 open Mettapedia.ProbabilityTheory.LogConcave (hessian_comp_linear_apply_on_open)
 
 private lemma coercivity_upper_sharp : localHistoryCoercivity 4 ≤ (1:ℝ)/(10:ℝ)^135 := by
@@ -398,58 +401,58 @@ private lemma origin_blockRoot (n : ℕ) (o : Link 4 n) :
 
 private lemma source_weighted_hessian_le (n j k : ℕ) (V : Field n)
     (T : Finset (Plaquette 4 (doubleIndex n))) (B A : HistoryTangent n j)
-    (hB : ‖coarsestL n j B‖<1) (o : Link 4 n) :
+    (hB : ‖coarsestL n j B‖<1) (w : NoiseIndex n j → ℝ)
+    (hw : ∀ i, 0<w i) {a : ℝ} (ha : 0≤a) (haw : a≤factorDecayRate/32)
+    (hratio : ∀ i l : RootIndex n, w (coarsestIndex n j i) ≤
+      Real.exp (a*dist (origin n 0 i) (origin n 0 l))*w (coarsestIndex n j l))
+    (hosc : ∀ i l : RootIndex n, dist (origin n 0 i) (origin n 0 l)≤4 →
+      |w (coarsestIndex n j i)-w (coarsestIndex n j l)|≤
+        (8*centerRate)*w (coarsestIndex n j l)) :
     let F (X : HistoryTangent n j) := integerEnergy k T (rootedChart n V (coarsestL n j X))
-    let w (i : NoiseIndex n j) := localWeight (sourcedWeightRate j) o (origin n j i)
     |fderiv ℝ (fderiv ℝ F) B A (scale (fun i => (w i)^2) A)|≤
       referenceWeightedHessianBudget*mass (scale w A) := by
-  intro F w
+  intro F
   let L := coarsestL n j
-  let η := sourcedWeightRate j
   let E (C : Tangent n) := integerEnergy k T (rootedChart n V C)
-  let W := referenceWeight η n (.inl o)
-  have hη := sourcedWeightRate_pos j
-  have hη' : |η|≤min centerRate (factorDecayRate/1024) := by
-    rw [abs_of_nonneg hη.le]
-    exact min_le_right _ _
-  have hw (i : RootIndex n) : W i=w (coarsestIndex n j i) := by
-    simp only [W,referenceWeight,origin_blockRoot,w,origin_coarsest,η]
+  let W (i : RootIndex n) := w (coarsestIndex n j i)
   have hA : L (scale (fun i => (w i)^2) A)=scale (fun i => (W i)^2) (L A) := by
     ext i
-    simp only [L,coarsestL_apply,scale,hw]
+    rfl
   have hball : L B∈Metric.ball (0 : Tangent n) 1 := by
     simpa only [Metric.mem_ball,dist_zero_right] using hB
   have hE : ContDiffOn ℝ 2 E (Metric.ball 0 1) :=
     (integerEnergy_smooth n k V T).of_le (by norm_num : (2:ℕ∞ω)≤∞)
   rw [show F=(fun X => E (L X)) by rfl,hessian_comp_linear_apply_on_open E L
     Metric.isOpen_ball hE B A _ hball,hA]
-  have h := integerEnergy_weighted_hessian_bound n k V T (L B) (L A) hB
-    (hη'.trans (min_le_left _ _)) (hη'.trans (min_le_right _ _)) (.inl o)
+  have h := integerEnergy_weighted_hessian_bound_ratio n k V T (L B) (L A) hB
+    W (fun i=>hw _) ha haw hratio hosc
   refine h.trans (mul_le_mul_of_nonneg_left ?_ referenceWeightedHessianBudget_pos.le)
   change (∑ i : RootIndex n, ‖W i • A (coarsestIndex n j i)‖^2)≤
     ∑ i : NoiseIndex n j, ‖w i • A i‖^2
-  simp_rw [hw]
+  dsimp only [W]
   calc
     _ = ∑ i ∈ univ.map (coarsestRoots n j), ‖w i • A i‖^2 :=
       (sum_map univ (coarsestRoots n j) (fun i => ‖w i • A i‖^2)).symm
     _ ≤ _ := sum_le_sum_of_subset_of_nonneg (subset_univ _)
       (fun i _ _ => sq_nonneg ‖w i • A i‖)
 
-/-- The actual full-history joint law with a nonzero current winding
-source preserves a positive weighted regular-chart Hessian at Wilson
-entry. The older roots and their kernel remain in the same Hamiltonian. -/
-theorem sourcedLogHamiltonian_entry_weighted_gap (n k : ℕ) {β β' t : ℝ}
+private theorem sourcedLogHamiltonian_entry_weighted_gap_of_rows (n k : ℕ) {β β' t a : ℝ}
     (hβ : 1≤β) (hβ' : 0≤β') (hβscale : β'≤β) (ht : 0≤t) (ht' : t≤sourceRate)
-    (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate 4 1≤β)
     (V : Field n) (T : Finset (Plaquette 4 (doubleIndex n))) (B A : HistoryTangent n 1)
     (hB : ∀ i,‖B i‖≤curvedRegularRadius 4 1)
-    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i)))-1‖≤
-      curvedHessianRate 4 1/1728) (o : Link 4 n) :
-    let w (i : NoiseIndex n 1) := localWeight (sourcedWeightRate 1) o (origin n 1 i)
+    (w : NoiseIndex n 1 → ℝ) (hw : ∀ i, 0<w i)
+    (ha : 0≤a) (haw : a≤factorDecayRate/32)
+    (hratio : ∀ i l : RootIndex n, w (coarsestIndex n 1 i) ≤
+      Real.exp (a*dist (origin n 0 i) (origin n 0 l))*w (coarsestIndex n 1 l))
+    (hosc : ∀ i l : RootIndex n, dist (origin n 0 i) (origin n 0 l)≤4 →
+      |w (coarsestIndex n 1 i)-w (coarsestIndex n 1 l)|≤
+        (8*centerRate)*w (coarsestIndex n 1 l))
+    (hb : (β*curvedHessianRate 4 1/4)*mass (scale w A)≤
+      fderiv ℝ (fderiv ℝ (fixedLogHamiltonian n 1 β 4 V)) B A
+        (scale (fun i => (w i)^2) A)) :
     (3*β*curvedHessianRate 4 1/16)*mass (scale w A)≤
       fderiv ℝ (fderiv ℝ (sourcedLogHamiltonian n 1 k β β' t V T)) B A
         (scale (fun i => (w i)^2) A) := by
-  intro w
   let Y := scale (fun i => (w i)^2) A
   let H := fixedLogHamiltonian n 1 β 4 V
   let F (X : HistoryTangent n 1) := integerEnergy k T (rootedChart n V (coarsestL n 1 X))
@@ -472,10 +475,8 @@ theorem sourcedLogHamiltonian_entry_weighted_gap (n k : ℕ) {β β' t : ℝ}
     change fderiv ℝ (fderiv ℝ (H-fun X => (t*β') • F X)) B A Y=_
     simpa only [_root_.sub_apply,_root_.smul_apply,smul_eq_mul,
       iteratedFDeriv_two_apply,Matrix.cons_val_zero,Matrix.cons_val_one] using hh
-  have hb := WilsonWeightedHistoryHessian.fixedLogHamiltonian_weighted_curved_gap_at
-    (by norm_num : (0:ℝ)<4) (by norm_num) n 1 hβ hthermal V B A hB hV o
-    (sourcedWeightRate_pos 1).le (min_le_left _ _)
-  have hs := (abs_le.mp (source_weighted_hessian_le n 1 k V T B A hB1 o)).2
+  have hs := (abs_le.mp (source_weighted_hessian_le n 1 k V T B A hB1 w hw
+    ha haw hratio hosc)).2
   have hc := mul_le_mul_of_nonneg_right ht' referenceWeightedHessianBudget_pos.le
   have hc' := mul_le_mul_of_nonneg_right hβscale
     (mul_nonneg ht referenceWeightedHessianBudget_pos.le)
@@ -490,6 +491,81 @@ theorem sourcedLogHamiltonian_entry_weighted_gap (n k : ℕ) {β β' t : ℝ}
       (zero_le_one.trans hβ)).trans_eq (by ring)
   nlinarith only [hb,mul_le_mul_of_nonneg_left hs (mul_nonneg ht hβ'),
     mul_le_mul_of_nonneg_right hc' hm,mul_le_mul_of_nonneg_right hbudget hm]
+
+/-- The full sourced joint history preserves the original weighted
+regular-chart reserve for the radial weight. -/
+theorem sourcedLogHamiltonian_entry_weighted_gap (n k : ℕ) {β β' t : ℝ}
+    (hβ : 1≤β) (hβ' : 0≤β') (hβscale : β'≤β) (ht : 0≤t) (ht' : t≤sourceRate)
+    (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate 4 1≤β)
+    (V : Field n) (T : Finset (Plaquette 4 (doubleIndex n))) (B A : HistoryTangent n 1)
+    (hB : ∀ i,‖B i‖≤curvedRegularRadius 4 1)
+    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i)))-1‖≤
+      curvedHessianRate 4 1/1728) (o : Link 4 n) :
+    let w (i : NoiseIndex n 1) := localWeight (sourcedWeightRate 1) o (origin n 1 i)
+    (3*β*curvedHessianRate 4 1/16)*mass (scale w A)≤
+      fderiv ℝ (fderiv ℝ (sourcedLogHamiltonian n 1 k β β' t V T)) B A
+        (scale (fun i => (w i)^2) A) := by
+  intro w
+  let η := sourcedWeightRate 1
+  have hη := sourcedWeightRate_pos 1
+  have hη' : |η|≤min centerRate (factorDecayRate/1024) := by
+    rw [abs_of_pos hη]
+    exact min_le_right _ _
+  refine sourcedLogHamiltonian_entry_weighted_gap_of_rows n k hβ hβ' hβscale ht ht'
+    V T B A hB w (fun i=>localWeight_pos _ _ _) (a:=|η|) (abs_nonneg η)
+    ((hη'.trans (min_le_right _ _)).trans (by linarith [factorDecayRate_pos])) ?_ ?_ ?_
+  · intro i l
+    simpa only [w,origin_coarsest,η] using
+      (localWeight_comparison (η:=η) o (origin n 0 i) (origin n 0 l) le_rfl).2
+  · simpa only [referenceWeight,origin_blockRoot,w,origin_coarsest,η] using
+      referenceWeight_oscillation n (hη'.trans (min_le_left _ _)) (.inl o)
+  · exact WilsonWeightedHistoryHessian.fixedLogHamiltonian_weighted_curved_gap_at
+      (by norm_num : (0:ℝ)<4) (by norm_num) n 1 hβ hthermal V B A hB hV o
+      hη.le (min_le_left _ _)
+
+/-- The complete selected winding source fits the same reserve at the
+logarithmic weight needed to separate two sets of supported marks. -/
+theorem sourcedLogHamiltonian_entry_wide_weighted_gap (n k : ℕ) {β β' t : ℝ}
+    (hβ : 1≤β) (hβ' : 0≤β') (hβscale : β'≤β) (ht : 0≤t) (ht' : t≤sourceRate)
+    (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate 4 1≤β)
+    (V : Field n) (T : Finset (Plaquette 4 (doubleIndex n))) (B A : HistoryTangent n 1)
+    (hB : ∀ i,‖B i‖≤curvedRegularRadius 4 1)
+    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i)))-1‖≤
+      curvedHessianRate 4 1/1728)
+    (f : Link 4 n → ℝ) (hf : ∀ i l, |f i-f l|≤32*frozenSpatialRate*dist i l) :
+    let w (i : NoiseIndex n 1) := Real.exp (f (origin n 1 i))
+    (3*β*curvedHessianRate 4 1/16)*mass (scale w A)≤
+      fderiv ℝ (fderiv ℝ (sourcedLogHamiltonian n 1 k β β' t V T)) B A
+        (scale (fun i => (w i)^2) A) := by
+  intro w
+  let a := 32*frozenSpatialRate
+  have ha : 0≤a := mul_nonneg (by norm_num) frozenSpatialRate_pos.le
+  obtain ⟨hc,hg⟩ := frozenSpatialRate_wide_admissible
+  refine sourcedLogHamiltonian_entry_weighted_gap_of_rows n k hβ hβ' hβscale ht ht'
+    V T B A hB w (fun i=>Real.exp_pos _) ha hg ?_ ?_
+    (fixedLogHamiltonian_at_thirtyTwo_frozen_rates_log n 1 le_rfl hβ hthermal V B A hB hV f hf)
+  · intro i l
+    dsimp only [w]
+    rw [origin_coarsest,origin_coarsest,← Real.exp_add]
+    apply Real.exp_le_exp.mpr
+    have hh := (abs_le.mp (hf (origin n 0 i) (origin n 0 l))).2
+    linarith only [hh]
+  · intro i l hd
+    replace hd := mul_le_mul_of_nonneg_left hd ha
+    have hdiff := (hf (origin n 0 i) (origin n 0 l)).trans hd
+    have ha1 : a*4≤1 := by
+      have hs := WilsonHistoryHessianUpper.factorDecayRate_small
+      linarith only [hg, hs]
+    have he := (Real.abs_exp_sub_one_le (hdiff.trans ha1)).trans
+      (mul_le_mul_of_nonneg_left (hdiff.trans (by linarith only [hc] : a*4≤centerRate*4))
+        (by norm_num : (0:ℝ)≤2))
+    dsimp only [w]
+    rw [origin_coarsest,origin_coarsest,
+      show Real.exp (f (origin n 0 i))-Real.exp (f (origin n 0 l)) =
+        (Real.exp (f (origin n 0 i)-f (origin n 0 l))-1)*Real.exp (f (origin n 0 l)) by
+        rw [sub_mul,← Real.exp_add,sub_add_cancel,one_mul],
+      abs_mul,abs_of_pos (Real.exp_pos (f (origin n 0 l)))]
+    exact mul_le_mul_of_nonneg_right (he.trans_eq (by ring)) (Real.exp_nonneg _)
 
 end History
 
