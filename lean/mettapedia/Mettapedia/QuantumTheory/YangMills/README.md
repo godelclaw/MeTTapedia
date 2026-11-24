@@ -7138,6 +7138,9 @@ under the full pinned Haar law, for bounded continuous marks supported
 within radius four. The condition on the retained plaquette chord, the
 pin budget and the explicit coupling threshold precede spatial volume.
 The constants depend on history depth.
+`abs_covariance_curved_pinnedLaw_of_fourthMoment` clips marks under
+that same law to obtain exponential decay with a coupling-independent
+amplitude from local fourth moments.
 
 [WilsonSelectedHistoryResponse.lean](WilsonSelectedHistoryResponse.lean)
 uses two-sided Haar translations of the free roots to compute the
@@ -7170,8 +7173,14 @@ combines the factor bounds under the actual pinned Haar law.
 `selectedLogCost_second_ge` bounds the selected log density's cost
 Hessian below by `β γ_j ‖A‖₂²/4` for thermally curved retained fields
 and thermal selected logs. Its threshold precedes volume, selected
-supports and frames at fixed `j`. The required depth-uniform sourced
-reserve remains open.
+supports and frames at fixed `j`.
+`selectedLogCost_second_additive_error` bounds the signed loss
+independently of inverse coupling after retaining the mean affine
+contact. At identity retention and identity pins this mean vanishes.
+`selectedLogCost_identity_current_second_ge` then has leading
+coefficient `β currentRate` for selected roots in the coarsest noise
+layer. Its additive loss and both sufficient coupling thresholds
+still depend on depth. The depth-uniform sourced reserve remains open.
 
 [WilsonFlatPriorResponse.lean](WilsonFlatPriorResponse.lean)
 computes the full-Haar retained score variance and signed curvature

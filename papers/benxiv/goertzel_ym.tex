@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/13ca998aeff94b716c3f015200d64c24661fc606/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/13ca998aeff94b716c3f015200d64c24661fc606/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4c040c5f8cc8f6be0d0df75511e22448de3877a0/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4c040c5f8cc8f6be0d0df75511e22448de3877a0/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -80,8 +80,10 @@ centered tail at sufficiently large inverse coupling. Lean verifies
 two-replica covariance decay and a positive selected Hessian under the
 full pinned Haar law at fixed depth, including curved retention and
 thermal selected logs. The proof pays the full score variance and both
-Haar contacts. Its coupling threshold is independent of spatial volume
-and bounded by a polynomial in the thermal budgets.
+Haar contacts. At identity retention and pins the leading curvature
+coefficient is independent of depth, with an additive loss independent
+of inverse coupling and volume at fixed depth. The sufficient coupling
+threshold still grows with history depth.
 At flat retention, the pinned minimum shift, two-layer source gradient,
 and spatial localization of identity-pin jets have depth-uniform bounds.
 At fixed volume and depth, the full-Haar signed response has the exact
@@ -20803,6 +20805,56 @@ the comparison to the canonical reference history depend on \(j\).
 The sourced reserve with constants uniform in depth is a separate
 running-step obligation.
 
+\paragraph{Additive signed error at fixed depth.}
+At the same thermal and connection thresholds the exterior sector
+price bounds the covariance amplitude for bounded marks by
+\(C=e^{\lambda/2}+\tfrac12 e^{\lambda/64} Z_0^2\), with
+\(\lambda=\texttt{curvedChartRate}(\alpha,j)\) and \(Z_0\) as above.
+Clipping radius-four marks at \(e^{\lambda d/384}\), where \(d\) is
+the distance between their anchors, retains the full Haar law.
+If the two marks have fourth moments at most \(M_4\), the clipping errors and bounded
+covariance give \((C+2(1+M_4))e^{-\lambda d/384}\).
+The factor remainder divided by \(w_f\) has
+\(M_4=24e(2K_Ra_*/\sigma_j)^4\). Spatial summation thus pays the
+translated score variance with a coefficient independent of \(\beta\).
+
+The translated fourth derivative on the regular factor chart bounds
+the second contact after its affine term \(L_f(u)\) is subtracted.
+This term is the derivative of the contact at alignment applied to the
+imaginary free quaternion parts, with the selected variables fixed.
+On the full group the contact remainder obeys
+\[
+ |C_f(u)-C_f(1)-L_f(u)|
+ \leq (D_Q\beta s_f+D_T\beta^2s_f^2) w_f^2 ,
+ \quad
+ D_Q=2K_4+4K,\qquad D_T=(4\cdot324\cdot27^2+K)/\tau^2 ,
+\]
+where \(K_4=\texttt{fourthJetCoefficient}\).
+Integrating this bound and adding the score variance yields
+\[
+ \left|G''(a)[A,A]-
+ \left(\sum_f C_f(1)+\mathbb E_\mu\sum_f L_f+J_{\mathrm{Haar}}''\right)\right|
+ \leq \texttt{thermalResponseLoss}(\alpha,j,r,u_V,u_P)\|Y\|_2^2
+\]
+for the actual pinned law \(\mu\) and the selected log-Haar contact
+\(J_{\mathrm{Haar}}''\). At identity retention and identity pins the
+affine mean vanishes by colour symmetry. For pins in the coarsest
+noise layer and \(4\leq\alpha\leq8\), the stationary shift and aligned
+kinetic comparison in \ymlean{WilsonSelectedHistoryReserve} give
+\[
+ G''(0)[A,A]\geq
+ \bigl(\beta\,\texttt{currentRate}+2/3-
+        \texttt{identityCurrentLoss}(\alpha,j,r)\bigr)\|A\|_2^2 .
+\]
+Here \(\texttt{currentRate}=4\,\texttt{uniformConditionalRate}(4)>0\)
+is independent of depth and volume. The loss and the sufficient
+coupling threshold still depend on \(j\). For \(0<\alpha\leq8\),
+the confinement recurrence has initial value at least \(131080\)
+and multiplicative factor at least \(2507092\). Hence the thermal
+premise alone requires \(\beta\geq B_0(2507092)^j\), where
+\(B_0=131080\pi^2(4194304+64e^2)\). The certified depth therefore
+obeys \(j\leq\log(\beta/B_0)/\log(2507092)\).
+
 \paragraph{Full-Haar incoming response at flat retention.}
 Fix a finite volume, $j+1$ eliminations and $\alpha>0$. Let $V$ be flat
 with arbitrary holonomy. Along the retained rotation
@@ -22823,7 +22875,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/13ca998aeff94b716c3f015200d64c24661fc606/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{13ca998aef}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/4c040c5f8cc8f6be0d0df75511e22448de3877a0/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{4c040c5f8c}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -22856,18 +22908,21 @@ fixed depth with flat or curved retained fields.
 \path{abs_covariance_sub_exteriorMeans_le} for the actual pinned Haar pair.
 \ymprob{ReplicaSwitchingMeasure} and \ymlean{WilsonReplicaExterior} give
 \path{abs_sum_exteriorMeans_le} and \path{abs_covariance_curved_pinnedLaw_le}
-with the shell activations sampled from the same pair law, and
-\path{variance_pinnedLaw_factor_sum_le} combines the latter with local
-mark variance. \ymlean{WilsonCollarNormalization} proves
+with the shell activations sampled from the same pair law.
+\path{abs_covariance_curved_pinnedLaw_of_fourthMoment} gives a
+coupling-independent covariance bound from local fourth moments at
+fixed history depth. \ymlean{WilsonCollarNormalization} proves
 \path{pinnedLaw_chordMass_moment},
 \path{pinnedLaw_chordMass_scaled_moment} and \path{variance_pinnedLaw_le_of_chordMass}.
 \ymlean{WilsonSelectedHistoryResponse} gives
 \path{selectedLogCost_signed_second}, \path{translatedScore_free_first},
 \path{exists_cancelled_aligned_score} and \path{iteratedFDeriv_rayCost}.
 \ymlean{WilsonSelectedFactorResponse} proves
-\path{factorGroupRay_remainder_bounds} and \path{sum_factorAffineScore}.
+\path{factorGroupRay_full_remainder_bounds} and \path{sum_factorAffineScore}.
 \ymlean{WilsonSelectedHistoryReserve} proves
-\path{selectedLogCost_full_law_second} and \path{selectedLogCost_second_ge}.
+\path{selectedLogCost_full_law_second}, \path{selectedLogCost_second_ge},
+\path{selectedLogCost_second_additive_error} and
+\path{selectedLogCost_identity_current_second_ge}.
 \ymlean{WilsonFlatPriorResponse} proves
 \path{tendsto_retainedScore_moment}, \path{tendsto_retainedScore_variance},
 \path{tendsto_generatedCurvature} and \path{eventually_constantScore_variance_gt}.

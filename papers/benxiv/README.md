@@ -523,8 +523,14 @@ same moments pay the mean second contact, including at zero path mean.
 Lean proves a signed lower bound `β γ_j ‖A‖₂²/4` for thermally curved
 retention and thermal selected logs on the full pinned Haar law.
 The threshold is uniform in spatial volume and bounded by a
-polynomial in the thermal budgets at each fixed depth. The running step still requires
-a depth-uniform reserve for its actual sourced generated states.
+polynomial in the thermal budgets at each fixed depth.
+Fourth moments and a fourth factor derivative improve the signed loss
+to an additive bound after retaining the exact affine contact mean.
+That mean is zero at identity retention and identity pins. For pins in
+the coarsest noise layer the leading coefficient is then depth-uniform.
+The loss and the coupling threshold still depend on history depth.
+The running step requires a depth-uniform reserve for its actual sourced
+generated states.
 
 The actual generated prior also has a full-Haar thermal response limit
 at every flat retained holonomy, with volume and depth fixed first.
