@@ -4675,12 +4675,16 @@ The [activation law](../../ProbabilityTheory/ReplicaSwitchingMeasure.lean)
 normalizes finite active sets for summable nonnegative log ratios and
 gives their exact finite-label probabilities. The paper uses these
 identities with the full two-kernel sourced Haar law and its union
-of bad roots. At flat retention the normalized first response of
-one seed to held roots outside its support is spatially summable
-at twice the fixed rate,
-with both trial-relative scores and the exterior conditional means
-included. The higher spatial responses and connected activity norm
-remain open.
+of bad roots. The activation module also checks the three-replica
+cumulant identity and cyclic cancellation, and the
+[geometry](WilsonReplicaPaths.lean) checks the weighted row of
+a single shell with several arms. The analytic proof bounds the
+third cumulant of three supported marks with Steiner decay at
+`9 * eta / 4`. At flat retention this gives normalized first and
+second responses of one seed to held roots outside its support,
+summable with weight at `2 * eta` and with the ordered contacts
+and both trial-relative normalizers included. The higher spatial
+responses and connected activity norm remain open.
 
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any

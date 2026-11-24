@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1333776389e5bdcfe00118cf6ed603e785fe07f6/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1333776389e5bdcfe00118cf6ed603e785fe07f6/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d24c227c2873ac5ee9f44d8490a1d4e01183e159/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d24c227c2873ac5ee9f44d8490a1d4e01183e159/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -198,12 +198,14 @@ derivatives of the regional reference partition and the common-trial
 factor. The trial-relative reference correction has a weighted path
 expansion. Equation~\eqref{eq:ym-incoming-patch-bound} bounds the mixed
 incoming response for disjoint thermal patches.
-For the actual sourced two-kernel history, a pair of full Haar replicas
-controls the covariance of exterior means through a summable family of
-activated winding factors. With the trial-relative score estimates
-this gives \eqref{eq:ym-sourced-full-first-response}, a spatially
-summable normalized first response of one bad seed at flat retention.
-Higher spatial responses and the connected support sum remain open.
+For the actual sourced two-kernel history, two or three full Haar
+replicas control the exterior covariance and third cumulant. A
+branching winding factor is counted once, with its three geometric
+legs. With the trial-relative scores and contacts this gives
+\eqref{eq:ym-sourced-full-first-response} and
+\eqref{eq:ym-sourced-full-second-response}, the spatially summable
+normalized responses of one bad seed at flat retention. Further
+responses and the connected support sum remain open.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -18056,8 +18058,558 @@ $e^{-c p^2}$. The covariance costs are the interior and
 exterior estimates above. This is an analytic first
 response of the normalized one-seed activity with the
 regular Hessian, shell and flag identities checked in Lean.
-Higher spatial responses, connected support summability
-and the arbitrary-history signed reserve remain open.
+The next estimate treats the third cumulant needed for two
+held-root responses.
+
+\paragraph{Three supported marks under the full sourced law.}
+\label{par:ym-sourced-third-cumulant}
+Use the same normalized two-kernel history $\nu$, including the
+complete selected winding source. Take three bounded measurable
+marks $F_1,F_2,F_3$ with nonempty root supports $X_1,X_2,X_3$,
+pointwise bounds $A_1,A_2,A_3$ and projected enclosing balls
+of centers $o_i$ and radii $r_i$. Write $\mathcal T$ for the
+Steiner length of these three centers in the projected metric.
+Put $a=9\eta/4$, $\epsilon=\eta/32$,
+$Q_\epsilon(R)=N(\epsilon)e^{\epsilon R}$, and
+\[
+ b_3=3e^{H_g-\tau\beta},\qquad
+ \Lambda_3(\beta)=\tfrac32\Lambda(\beta).
+\]
+Here $\tau=\sigma_g(1-\cos r)$ is the fixed chart-exit cost,
+$\Lambda$ is the row in \eqref{eq:ym-sourced-exterior-connection},
+and the same thermal and regular hypotheses are used.
+There is an explicit $C_3$ depending on the fixed history and
+source budgets such that, before volume, fields and supports,
+\begin{equation}\label{eq:ym-sourced-third-cumulant}
+ \begin{split}
+ |\operatorname{Cum}_\nu(F_1,F_2,F_3)|
+ &\leq \sqrt{|X_1||X_2||X_3|}\,A_2 A_3 e^{8\eta(r_1+r_2+r_3)}
+ \bigl(4K \sqrt{\nu(F_1^2)}\,e^{-4\eta\mathcal T}\\[-1mm]
+ &\hspace{54mm}+C_3\beta^3 b_3 A_1\,e^{-a\mathcal T}\bigr).
+ \end{split}
+\end{equation}
+Any one mark may carry the second moment in the first term.
+If a support is empty its mark is constant on the rooted law
+and the cumulant vanishes. The estimate is analytic using the
+replica and flag identities described below.
+
+\emph{A common union mask and the exact third response.}
+Use three independent copies of $\nu$. Let $B$ be the union
+of their bad roots at radius $r$. The occupation bound for
+any fixed set $S$ is now $b_3^{|S|}$ by summing the $3^{|S|}$
+witness assignments. Given the mask and all three exteriors,
+use the common region $D=(P\cup\operatorname{collar}(B))^c$.
+The interiors are conditionally independent product-ball laws,
+with the exact source on each. For $i=1,2,3$, let $\mathbf m_i$
+be the column of the three conditional means of $F_i$, and
+let $\mathbf c_{ij}$ be the column of the three conditional
+covariances of $(F_i,F_j)$. Let $\mathbf t$ be the column of
+their conditional third cumulants. A subscript $\ell$ on a
+column specifies a replica. For a column $\mathbf x$ let
+$\bar x$ be its average and $x_\ell^0=x_\ell-\bar x$.
+The exact identity is
+\begin{equation}\label{eq:ym-sourced-third-replica-identity}
+ \begin{split}
+ \operatorname{Cum}_\nu(F_1,F_2,F_3)
+ =&\ \mathbb E\Big[
+      \bar t+\frac12\sum_{\{i,j\}\mid k}\sum_{\ell=1}^3
+          (c_{ij,\ell})^0(m_{k,\ell})^0\\
+ &\hspace{18mm}+\frac32\sum_{\ell=1}^3
+           (m_{1,\ell})^0(m_{2,\ell})^0(m_{3,\ell})^0
+          \Big].
+ \end{split}
+\end{equation}
+There are three choices of pair and singleton. To see the
+coefficients, expand the unconditional cumulant into moments.
+Average each term over replica labels, with all indices equal
+for the joint moment, exactly the indicated pair equal for
+each subtracted product, and all indices distinct for the
+last product. Their coefficients are $1/3,-1/6,1/3$ on the
+corresponding ordered assignments. Conditional independence
+allows each product to be expanded using the conditional
+means and covariances. The regrouping is
+\path{replicaThirdCumulant_decomposition} in
+\ymprob{ReplicaSwitchingMeasure}. Brillinger's partition
+formula \cite[Eq.~(4)]{brillinger-conditioning} gives the
+usual conditional cumulance identity for variables with
+finite moments of the stated order. Here the union mask
+is shared by the three copies and the centered columns in
+\eqref{eq:ym-sourced-third-replica-identity} retain their
+distinct conditional laws.
+
+\emph{The regular third cumulant and the covariance shells.}
+For two supports define $d'_{ij}=(d(o_i,o_j)-r_i-r_j)_+$.
+For any singleton cut $i\mid\{j,k\}$, use
+\[
+ \operatorname{Cum}(F_i,F_j,F_k)
+ =\operatorname{Cov}(F_i,F_jF_k)
+ -\mathbb E F_j\,\operatorname{Cov}(F_i,F_k)
+ -\mathbb E F_k\,\operatorname{Cov}(F_i,F_j).
+\]
+The weighted Neumann estimate gives the decay
+$e^{-8\eta\min(d'_{ij},d'_{ik})}$ on every patched interior,
+with the supports restricted to $D$. In the product term
+the square-root sum over the joined support is bounded
+by the sum of the square-root bounds of the two supports.
+At zero separation the ordinary Cauchy--Schwarz bound
+suffices. Thus the constant in this cut estimate is
+$4K\sqrt{|X_1||X_2||X_3|}$. Replace the bound of any one
+mark throughout by its conditional $L^2$ norm, using that
+norm as an upper bound on its mean and standard deviation.
+For example, if the mark is in the product in the first
+covariance, its $L^2$ norm times the bound of the other
+mark controls the product. Before subtracting the radii,
+one of the three cuts has separation at least $\mathcal T/2$,
+since the middle of the three pair distances is at least
+half the length of their shortest spanning tree.
+Subtracting radii costs at most $r_1+r_2+r_3$.
+Average the conditional $L^2$ norm of the chosen mark by
+Cauchy--Schwarz. This pays $\mathbb E\bar t$ by the first
+term of \eqref{eq:ym-sourced-third-cumulant}.
+
+For a finite shell of index $m$, patch both exterior
+balls around $X_i,X_j$, with radii $r_i+m,r_j+m$,
+by retaining their original exterior values and resetting
+all other free exterior values to identity. Telescope the
+conditional covariance from the two balls at $m=0$.
+Let $\mathbf c_{ij}^{(m)}$ be the resulting shell column.
+For $m\geq1$ every root inserted is outside both supports,
+so the derivative is the conditional third cumulant with
+the exterior score. For an inserted root $x$ set
+\[
+ D'=(d(o_i,o_j)-r_i-r_j)_+,\quad
+ p_x=\min\{(d(o_i,x)-r_i)_+,(d(o_j,x)-r_j)_+\}.
+\]
+For a score factor of support radius $R_f$ around $x$,
+the best adjusted cut separation of these three marks
+is at least $\max(D'/2,p_x)-R_f$. The singleton score
+cut gives $p_x-R_f$. Also $D'$ is at most the sum of
+the two adjusted distances to that score plus $2R_f$ by
+the triangle inequality, which gives the bound $D'/2-R_f$
+for the middle adjusted distance. With $u=5\eta/2$ and
+$v=11\eta/4$ use
+\[
+ u D'+(v+\eta/4)p_x \leq 8\eta\max(D'/2,p_x).
+\]
+The $R_f$ cost fits the complete score row at $8\eta$.
+Each shell insertion has $p_x>m-1$ and rotation length
+at most $\pi$. The sum of $e^{-\eta p_x/4}$ over roots
+is at most $N(\eta/4)(e^{\eta r_i/4}+e^{\eta r_j/4})$.
+The $m=0$ term uses the direct regular covariance.
+For all three replicas, this gives
+\begin{equation}\label{eq:ym-sourced-covariance-shell}
+ |c_{ij,\ell}^{(m)}|
+ \leq D_C \beta A_i A_j\sqrt{|X_i||X_j|}
+       e^{-uD'}e^{\eta(r_i+r_j)/4}e^{-v m},
+ \qquad D_C=K+8\pi K S_0N(\eta/4)e^v.
+\end{equation}
+All these estimates hold on the same fixed $D$ at every
+patched exterior. For a single-mean shell
+$\mathbf m_i^{(l)}$ the earlier interpolation gives a
+bound $D_M\beta A_i\sqrt{|X_i|}e^{\eta r_i-7\eta l}$ on
+each entry, including the base shell.
+
+\emph{Three-replica activations and branching.}
+At fixed mask $B$, keep the original exterior factors and
+Haar reference. The finite-range exterior factors over
+all three copies are invariant under cycling the labels
+on a short component. For each exterior-only winding
+factor or partition shell with log values $L_f(b_\ell)$
+and uniform bound $M_f$, its positive product is
+$g_f=\exp(\sum_\ell L_f(b_\ell))$ with vacuum
+$v_f=\exp(-3M_f)$. Its conditional activation probability
+is bounded by $6M_f$. The exact finite-active-set
+identity still applies, with nonnegative summable
+log ratios. For a fixed active set, the lifted density
+is invariant under a common cycle within any connected
+component of the graph of active signs. This follows
+by permuting the three terms of every active factor
+touching the switched component. Product Haar measure
+and the union-mask restriction are invariant
+under the same permutations.
+
+The mixed covariance term in
+\eqref{eq:ym-sourced-third-replica-identity} vanishes
+on disconnected shell supports. Cycle every active
+component touching the support of the mean shell.
+Its centered column averages to zero under the cycle,
+with the covariance column fixed. For the product of three
+mean shells, attach each of the three marks to all
+components touching its support. When the resulting
+three marks are disconnected, at least one mark is
+isolated from the other two. Cycling the labels in
+the components attached to that mark annihilates the
+centered product. An empty support of active signs
+gives a constant column. \path{integral_sum_mul_replicaCenter_eq_zero}
+checks the integrated cancellation with the invariant
+weights. A mark may itself join two components,
+so connection is tested with the three mark vertices
+included.
+
+Replace the active signs by their witnessed bad roots
+and take each flag as an incidence vertex as in
+\eqref{eq:ym-sourced-exterior-connection}. For two legs
+through a flag, use the direct distance between their
+bad roots. The row at rate $a\leq3\eta$ is at most
+$\Lambda_3(\beta)$ because the flag cap is three halves
+of the previous cap. Write $q=b_3\Lambda_3(\beta)$.
+At a branching flag, use the three incidence lengths
+to its center and count the flag only once. A volume-uniform
+bound on its weighted row for one incoming root and two
+outgoing roots is
+\[
+ \begin{aligned}
+ \Theta(\beta)={}&
+ \frac{6 C_L\beta^2 Q_\epsilon(4)^3 e^{12a}}%
+      {1-e^{-(7\eta-3a-3\epsilon)}}\\
+ &+\sigma_E\beta Q_\epsilon(4)^3
+    \bigl(1152\lambda_W e^{15a}
+       +36e^{12a+\delta/8}\text{\path{pairBudget}}(3)\bigr).
+ \end{aligned}
+\]
+For a radius-$m$ partition shell its center and both
+outgoing roots each cost at most $Q_\epsilon(m+4)$
+choices. The three lengths to the center are at most
+$3(m+4)$ and the activation cap is $6C_L\beta^2 e^{-7\eta m}$.
+The residual radius exponent is
+$7\eta-3a-3\epsilon=5\eta/32>0$.
+\path{flag_arms_row_le} in \ymlean{WilsonReplicaPaths}
+proves this geometric summation for the exact torus ball
+supports, including two outgoing arms.
+For a winding pair, an incoming witness chooses a support
+root within four, at most $L$ translated anchors on each
+plane, and at most $L Q_\epsilon(4)$ possibilities for
+each outgoing witness. Use the three powers of $L$ and
+the weight $e^{3a(2L+4)}$, which fits the same frequency
+sum as the score row. There are six planes, and the flag
+cap is six times the absolute one-replica source bound.
+A selected Wilson plaquette has at most six incident
+anchors at a specified support root, four choices of
+root per outgoing leg and one-replica absolute value
+at most $2\lambda_W$, with each incidence length at
+most five. These counts allow coincident roots and
+periodic winding. Both $\Lambda_3$ and $\Theta$ are
+$O(1+\beta^2)$ before volume. Require
+$q\leq1/2$, $b_3\leq1$, and $b_3^2\Theta(\beta)\leq1$,
+all of which hold eventually with $b_3\leq e^{-\tau\beta/2}$
+at the thermal budgets.
+
+For a connected triple of shell marks with attachment
+balls of radii $R_1,R_2,R_3$ around $o_1,o_2,o_3$,
+choose an inclusion-minimal witnessing tree spanning
+the three marks. Each required root and flag is distinct
+in this tree, and their simultaneous probability is
+bounded by $b_3$ per root and the conditional cap per
+flag. All other leaves can be deleted. With three leaves
+there is one branch vertex, either a bad root or a flag.
+Start at mark one with the $b_3 Q_\epsilon(R_1)$
+bound for its initial root. Each of the three sequences
+of ordinary steps has row $q$. A branching root has
+already paid for its occupation, while a branching flag
+adds at most $b_3^2\Theta(\beta)$ for its two new roots.
+With two leaves, the third mark is an internal vertex
+with two attachments. Choose its initial roots with
+$b_3^2Q_\epsilon(R_i)^2$ and sum two sequences with
+row $q$. A sequence of zero steps permits a shared
+bad root and still counts its occupation. After the
+probability bound on these distinct witnesses, relax
+distinctness in the nonnegative row sums.
+The sum of attachment lengths is at most
+$R_1+R_2+R_3$ in the three-leaf cases, and at most
+$R_1+R_2+R_3+R_i$ when mark $i$ is internal.
+The projected incidence tree spans the three centers,
+so $\mathcal T$ is at most its total length with
+these attachments. Projected vertices may coincide.
+The resulting connection bound is
+\[
+ \begin{split}
+ b_3 e^{-a\mathcal T}\Big[
+ &\frac{(1+b_3^2\Theta) Q_\epsilon(R_1)}{(1-q)^3}
+                           e^{a(R_1+R_2+R_3)}\\
+ &+\frac{b_3}{(1-q)^2}\sum_{i=1}^3
+          Q_\epsilon(R_i)^2 e^{a(R_1+R_2+R_3+R_i)}
+ \Big].
+ \end{split}
+\]
+For shell indices $m_i$ take $R_i=r_i+m_i+4$,
+including the witness collar. The bracket is at most
+$U_3 e^{(2a+2\epsilon)\sum_i(r_i+m_i)}$, with
+$U_3=(16N(\epsilon)+12N(\epsilon)^2)e^{24(a+\epsilon)}$.
+This covers a connection mediated by a mark even when
+neither branch reaches all three marks on its own.
+The centered shell columns cost at most twice their
+individual bounds, so the coefficient for the exterior
+third product is
+\[
+ C_{\rm mean}
+ =\frac{36D_M^3 U_3}{(1-e^{-(7\eta-2a-2\epsilon)})^3}.
+\]
+The radius weight $\eta+2a+2\epsilon$ is less than $8\eta$.
+
+For a covariance shell and a mean shell, sum the
+two-mark connection estimate at rate $a$ over the two
+balls of the covariance shell. A start in either ball
+has occupation factor $b_3$ and a volume factor
+$Q_\epsilon(r_i+m+4)$ or $Q_\epsilon(r_j+m+4)$.
+The target ball needs no initial volume factor.
+If the start is at center $o_P$ for $P=i$ or $j$,
+then $\mathcal T\leq d(o_i,o_j)+d(o_P,o_k)$.
+Use $u\geq a$ in \eqref{eq:ym-sourced-covariance-shell}.
+Its $e^{-uD'}$ and the connection factor at $a$ pay
+$e^{-a\mathcal T}$ at cost $e^{a(r_i+r_j)}$.
+The joint radius weight, including both shell prefactors,
+is at most $8\eta(r_1+r_2+r_3)$.
+The covariance and mean shell sums have positive rate
+slacks $v-a-\epsilon$ and $7\eta-a-\epsilon$.
+The three mixed columns, including the factor $1/2$
+in \eqref{eq:ym-sourced-third-replica-identity}, are
+therefore covered by
+\[
+ C_{\rm mixed}=
+  \frac{72D_C D_M N(\epsilon)e^{8(a+\epsilon)}}%
+       {(1-e^{-(v-a-\epsilon)})(1-e^{-(7\eta-a-\epsilon)})}.
+\]
+Together take $C_3=C_{\rm mean}+C_{\rm mixed}$ and use
+$\beta^2\leq\beta^3$. Every exterior term retains the
+occupation factor $b_3$ of the full three-replica law.
+This proves \eqref{eq:ym-sourced-third-cumulant}.
+
+\emph{The cumulant of one seed and two complete Wilson scores.}
+Let $F=M F_0$ be the original seed mark, with fixed $X$
+and center $o$, and let $H_k,H_l$ be the exact joint
+held-root scores at centers $k,l$. Sum
+\eqref{eq:ym-sourced-third-cumulant} over their supported
+factors using the row $S_0$ at $8\eta$ for each score.
+This is an absolutely convergent sum for the complete
+winding source. For $\mathcal T=\tau_{\rm S}(o,k,l)$,
+the Steiner length of the three centers, it yields
+\[
+ \begin{split}
+ |\operatorname{Cum}_\nu(F,H_k,H_l)|
+ \leq {}&S_0^2\beta^2\sqrt{|X|}e^{8\eta r_X}
+   \bigl(4K\sqrt{\nu(F^2)}e^{-4\eta\mathcal T}
+       +C_3\beta^3 b_3\|F_0\|_\infty e^{-a\mathcal T}\bigr).
+ \end{split}
+\]
+Multiply by $\beta^{-1}e^{2\eta\mathcal T}$ and sum
+over held roots, including coincident roots and the
+supremum over all unit frames. Since
+$\mathcal T\geq(d(o,k)+d(o,l))/2$, the residual spatial
+sum costs at most $N(\eta/8)^2$.
+At flat retention on the one-seed thermal exterior,
+$\sqrt{\nu(F^2)}\leq C_{\rm seed}^{1/2}\|F_0\|_\infty
+e^{-cp^2/2}$. Hence at large coupling the weighted row
+of the third cumulant, with the thermal two-response
+normalization, is bounded by $C\|F_0\|_\infty e^{-cp^2/4}$
+before volume and frames. This pays the three-mark
+term of the second held-root derivative.
+
+\emph{The normalized second held-root derivative.}
+Use fixed ordered left rotations, including two slots
+on the same root. Write $H_{kl}=D_l H_k$ and
+$H_{ikl}=D_i H_{kl}$ for the contacts in the joint log
+weight. A factor's contact vanishes when its support
+misses one of its slots. For both the actual and
+reference weights there is a common contact row
+\begin{equation}\label{eq:ym-sourced-contact-row-three}
+ \sum_{f:\ i\in S_f}\sqrt{|S_f|}e^{12\eta R_{i,f}}
+    \sup_{1\leq h\leq3,\ \mathbf w\in S_f^h}
+       \beta^{-h}\|D_{\mathbf w}\log W_f\|_\infty
+ \leq S_* .
+\end{equation}
+Here $S_f$ is the support of factor $W_f$, $R_{i,f}$
+its radius about $i$, and the supremum also runs over
+unit frames. One choice is
+\[
+ \begin{aligned}
+ S_*={}& 10^6\cdot67\sqrt{33}\, e^{48\eta}
+       +(1+\sigma_E)\bigl(768\lambda_W e^{12\eta}\\
+ &\hspace{35mm}
+       +24\cdot5!(64/\delta)^5 e^{\delta/2}
+           \text{\path{coefficientBudget}}^2\bigr).
+ \end{aligned}
+\]
+An original kernel factor uses the ten-letter path mean
+and the pairing with a single retained group element.
+Their order-$h$ derivatives cost at most $10^h$ and
+$11^h$ before multiplying by $4\beta$. The log Haar
+normalizer contributes the mean, covariance and third
+cumulant terms of the same inner scores. A covariance
+costs at most the product of the two mark bounds, and a
+centered third cumulant costs at most eight times their
+product. This gives $10^6\beta^h$ for $1\leq h\leq3$
+at $\beta\geq1$. The finite support counts are the ones
+used for $S_0$. The Wilson energy has order-$h$ cost at
+most $4^h$. For a winding pair use the derivative bound
+$4\|c_k\|\|c_h\|L^3$ together with $L^2$ for the translated
+anchors and support square root. The inequalities
+$L^5\leq5!(64/\delta)^5 e^{\delta L/64}$ and
+$48\eta L+\delta L/64\leq\delta L/16$ cost $\delta/8$
+per offset and leave $e^{\delta/2}$. This proves the
+row for the complete source and both reference energies.
+
+For a covariance involving $H_{kl}$ center its factor
+at $k$ and attach $l$ to $k$ at cost $e^{aR_{k,f}}$.
+For a third direct contact $H_{ikl}$ attach $k$ and $l$
+to $i$ at cost at most $e^{2aR_{i,f}}$.
+The first attachment fits alongside the supported
+covariance weight since $8\eta+a<12\eta$.
+The second fits in the direct contact row.
+These bounds include repeated roots.
+Put $C_2'=K+\overline C$ and $C_3'=4K+C_3$, where
+$\overline C$ is the coefficient of
+\eqref{eq:ym-sourced-exterior-means} at first radius zero.
+Require $\beta^3\widehat b_3\leq1$, using the enlarged
+thermal pin budget of the first response. At rate $a$,
+the covariance and third cumulant for bounded marks
+are then bounded with constants $C_2',C_3'$ and the
+displayed support square roots and $8\eta$ radius weights.
+This also holds for every intervening warm pin.
+
+Use the same warm event $W$ and $p_W=\nu(W)\geq1/2$ as in
+the first trial comparison. For $\nu_W=\nu(\cdot\mid W)$
+the exact change of covariance is
+\begin{equation}\label{eq:ym-sourced-warm-covariance-difference}
+ \operatorname{Cov}_{\nu_W}(G,H)-\operatorname{Cov}_\nu(G,H)
+ =\frac{\operatorname{Cum}_\nu(1_W,G,H)}{p_W}
+    -\frac{\operatorname{Cov}_\nu(1_W,G)
+            \operatorname{Cov}_\nu(1_W,H)}{p_W^2}.
+\end{equation}
+Expand the two conditional means and the conditional
+product mean to obtain this formula. The change of mean
+is $\operatorname{Cov}_\nu(1_W,G)/p_W$. In the case
+$G=H_k,H=H_l$, the third cumulant and the two pair
+connections have rate $a$ in the Steiner length
+$\mathcal T=\tau_{\rm S}(o_{\mathcal C},k,l)$.
+The change of mean for $H_{kl}$ uses the row with the
+extra contact leg.
+
+The law $\nu_W$ is the mixture of the actual pinned laws
+$\nu_v$ for $v\in W$. The covariance of their two means in
+this mixture is bounded by
+$M_*^2\beta^4 e^{-a\mathcal T}$, with
+\[
+ M_*=\pi Q(r_{\mathcal C})e^{a r_{\mathcal C}}
+             (S_*+C_2'S_*^2).
+\]
+Indeed, the adjacent pin derivative of $\nu_v H_k$ is the
+mean of the contact plus the covariance with the pin
+score. Integrating along warm radial arcs bounds its
+difference from $\nu_1 H_k$ by
+$M_*\beta^2e^{-a d(o_{\mathcal C},k)}$.
+Cauchy--Schwarz after subtracting the two trial means
+gives the asserted mixture cost.
+
+Write $T_\nu=\nu H_{kl}+\operatorname{Cov}_\nu(H_k,H_l)$
+for the second log-partition derivative and use the
+corresponding expression for $\nu_v$. Rotation of a
+warm pin $i$ gives
+\[
+ \begin{aligned}
+ D_i T_{\nu_v}={}&\nu_v H_{ikl}
+  +\operatorname{Cov}_{\nu_v}(H_{kl},H_i)
+  +\operatorname{Cov}_{\nu_v}(D_i H_k,H_l)\\
+ &+\operatorname{Cov}_{\nu_v}(H_k,D_i H_l)
+  +\operatorname{Cum}_{\nu_v}(H_i,H_k,H_l).
+ \end{aligned}
+\]
+The tree bounds give magnitude at most
+$\beta^3(S_*+3C_2' S_*^2+C_3' S_*^3)
+ e^{-a\tau_{\rm S}(i,k,l)}$.
+Adding the leg from $o_{\mathcal C}$ to $i$ costs at most
+$e^{a r_{\mathcal C}}$. Integrate along the warm arcs
+and average over the warm mixture. At identity pins on
+$\mathcal C$, $T_{\nu_1}=D_lD_k\log A(1)$ because the
+older roots are still integrated at the literal trial.
+
+In the reference difference
+$T_{\nu_R}-D_lD_k\log R(1)$ the direct contact subtraction
+retains only factors meeting $k,l$ and $\mathcal C$.
+In the reference covariance both score factors can be
+restricted to factors meeting $\mathcal C$, since the
+others are constant on the free collar.
+The direct term and covariance are bounded together by
+$\beta^2(2S_*e^{a r_{\mathcal C}}
+         +S_*^2e^{2a r_{\mathcal C}})e^{-a\mathcal T}$.
+This uses the exact complete reference weight.
+
+Put $u=Z_A/(\lambda_\xi Z_R)$ and
+$D_*=\sqrt{Q(r_{\mathcal C})}e^{8\eta r_{\mathcal C}}$.
+The first comparison gives
+$|D_k\log u|\leq C_*'\beta^2 e^{-a d(o_{\mathcal C},k)}$,
+where $C_*'=C_A+2S_R e^{8\eta r_{\mathcal C}}$ suffices.
+By $\lambda_\xi=A(1)/R(1)$, the second comparison gives
+$|D_lD_k\log u|\leq C_*''\beta^4e^{-a\mathcal T}$ with
+\[
+ \begin{aligned}
+ C_*''={}&2D_*C_2'S_*+2D_*C_3'S_*^2+4(D_*C_2'S_*)^2+M_*^2\\
+   &+\pi Q(r_{\mathcal C})e^{a r_{\mathcal C}}
+       (S_*+3C_2'S_*^2+C_3'S_*^3)
+       +2S_*e^{a r_{\mathcal C}}+S_*^2e^{2a r_{\mathcal C}} .
+ \end{aligned}
+\]
+The first line pays the warm mean, the two terms in
+\eqref{eq:ym-sourced-warm-covariance-difference}, and the
+mixture covariance. The arc integral and reference terms
+give the second line.
+
+For $a_F=u\,\nu F$, use $o_{\mathcal C}$ as the center
+of the support ball, enlarging its fixed radius if needed.
+When both held roots are outside the mark support,
+$D_lD_k(\nu F)=\operatorname{Cum}_\nu(F,H_k,H_l)+
+\operatorname{Cov}_\nu(F,H_{kl})$. Put
+\[
+ E_X=\sqrt{|X|}e^{8\eta r_X},\qquad
+ \gamma_F=\sqrt{\nu(F^2)}+\beta^3 b_3\|F\|_\infty .
+\]
+The bound on this second derivative is
+$E_X(C_2'S_*+C_3'S_*^2)\beta^2e^{-a\mathcal T}\gamma_F$.
+The bound on the first derivative is
+$E_X C_2'S_*\beta e^{-a d(o_{\mathcal C},k)}\gamma_F$.
+The derivative of $a_F$ keeps the second marked term,
+the two first-response products, the second log-normalizer
+derivative, and the product of its first derivatives.
+Using $|\nu F|\leq\gamma_F$ and
+$\mathcal T\leq d(o_{\mathcal C},k)+d(o_{\mathcal C},l)$
+gives
+\[
+ |D_lD_k a_F|\leq
+ u\beta^4 e^{-a\mathcal T}\gamma_F
+ \bigl(E_X(C_2'S_*+C_3'S_*^2+2C_*'C_2'S_*)
+       +C_*''+(C_*')^2\bigr).
+\]
+At flat retention on the admissible one-seed class use
+$u\leq2e$, the original seed probability, and
+$b_3\leq e^{-\tau\beta/2}$. With $\beta^{-1}$ thermal
+scaling, the remaining polynomial costs fit the seed
+bound at large $\beta$. Summing with the residual
+$N(\eta/8)^2$ cost gives
+\begin{equation}\label{eq:ym-sourced-full-second-response}
+ \sum_{k,l\ {\rm held},\ k,l\notin X}
+    \beta^{-1}e^{2\eta\tau_{\rm S}(o_{\mathcal C},k,l)}
+       \sup_{\text{unit frames}} |D_lD_k a_F|
+ \leq C\|F_0\|_\infty e^{-cp^2/4}.
+\end{equation}
+The constant precedes $p_0,b$, volume, flat holonomy,
+thermal pins, seed, source and frames, with fixed collar
+and support radii. The coupling threshold may depend on
+the fixed logarithmic-window parameters and radii.
+This is an analytic conclusion on the two-kernel law.
+It also gives the total-variation row for the one-seed
+density in the free current collar. Take $X$ to contain
+the entire collar and the mask support. For fixed
+boundary data, held slots and frames, choose $F_0$ to be
+the sign of the differentiated density as a function
+of the free collar variables. Hold this bounded test
+fixed when taking the derivative. Then
+$|D_lD_k a_F|=\int |D_lD_k a_M|\,dH_{\mathcal C}$.
+The pointwise estimate preceding the spatial sum was
+uniform in $F_0$, so each word and boundary value can
+use its own sign test. Hence the weighted row of these
+total variations obeys the same bound, with the
+supremum over the admissible thermal boundary values.
+Further responses and the cardinality-weighted connected
+activity estimate remain open.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -25851,7 +26403,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/1333776389e5bdcfe00118cf6ed603e785fe07f6/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{1333776389}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/d24c227c2873ac5ee9f44d8490a1d4e01183e159/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{d24c227c28}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -25978,10 +26530,14 @@ sourced interior estimate \eqref{eq:ym-sourced-interior-cov-weighted}
 are analytic. \ymlean{WilsonReplicaPartition} gives the quantitative
 mixed-increment shell estimate and \ymprob{ReplicaSwitchingMeasure}
 gives the exact finite-active-set probabilities for a summable family
-of positive activation factors. The sourced exterior covariance
-\eqref{eq:ym-sourced-exterior-means} and the normalized first-response
-bound \eqref{eq:ym-sourced-full-first-response} use these identities
-analytically.
+of positive activation factors. Its three-replica identity and cyclic
+cancellation give the terms of the conditioned third cumulant.
+\ymlean{WilsonReplicaPaths} checks the shell row with a single flag
+and multiple arms. The sourced covariance, third cumulant and
+normalized response bounds
+\eqref{eq:ym-sourced-exterior-means},
+\eqref{eq:ym-sourced-third-cumulant} and
+\eqref{eq:ym-sourced-full-second-response} are analytic applications.
 \ymlean{WilsonFlatPriorResponse} proves
 \path{tendsto_retainedScore_moment}, \path{tendsto_retainedScore_variance},
 \path{tendsto_generatedCurvature} and \path{eventually_constantScore_variance_gt}.
@@ -29219,6 +29775,12 @@ J.~van den Berg and C.~Maes,
 \emph{Disagreement percolation in the study of Markov fields},
 Annals of Probability \textbf{22}(2), 749--763 (1994).
 \href{https://ir.cwi.nl/pub/1472/1472D.pdf}{Primary text}.
+
+\bibitem{brillinger-conditioning}
+D.~R.~Brillinger, \emph{The calculation of cumulants via conditioning},
+Annals of the Institute of Statistical Mathematics \textbf{21},
+215--218 (1969).
+\href{https://www.ism.ac.jp/editsec/aism/pdf/021_1_0215.pdf}{Primary text}.
 
 \bibitem{chayes-machta-redner}
 L.~Chayes, J.~Machta and O.~Redner,

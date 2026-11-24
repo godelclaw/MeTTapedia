@@ -1579,11 +1579,15 @@ Haar law. The
 [second-order history Hessian bound](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonHistoryHessianUpper.lean)
 fits eight times the fixed spatial rate. The paper bounds the
 interior covariance by a product-face argument and the exterior
-means by exact activations of summable winding factors. It then
-bounds the spatially weighted first response of the normalized
-single-seed activity to held roots outside its support at flat
-retention. Both scores use the common trial. The higher spatial
-responses and connected support sum remain open.
+means by exact activations of summable winding factors. Three
+replicas give an analytic Steiner bound for the third cumulant
+under the complete sourced law. At flat retention this pays the
+normalized first and second responses of one bad seed to held
+roots outside its support at the fixed spatial weight. The
+second response holds in total variation on the free current
+collar and keeps both common-trial normalizers and the ordered
+contacts. Higher spatial responses and connected support
+summability remain open.
 
 ## Status discipline
 
