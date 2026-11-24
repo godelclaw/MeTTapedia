@@ -4535,6 +4535,23 @@ give a log ratio at least `eps*b^2/26^2` for each fixed amplitude `b>0` at
 sufficiently large inverse coupling. Thus the older mean must be included
 in the interface cost on a curved thermal boundary.
 
+The old width term itself needs only `B_s = 2^29*log(1+s)`, with
+`s=4*beta`. `wilson_regional_bad_source_le_log_peak_ratio` uses it in
+the original reference-normalized comparison for `s >= 1`. For
+`s >= 2^28`, `marked_peak_ratio_le_collar_partitions` bounds
+`a(b)/a(0)` by `2^(808*card D)*exp(card D)*Z(b,B_s)/Z(-B_s,0)`.
+The joint partition `Z` retains the prefix, both normalized kernels and
+the same current winding source. The two curvature coefficients refer to
+the actual incoming and outgoing neighborhoods. Both radii may vanish.
+The action minimum before integrating the collar is the
+same in the joint density and the older peak, as checked by
+`markedCollarWeight_norm_eq`. At fixed prefix length the manuscript
+bounds the logarithmic older width insertion under thermal retention and
+root pins with zero current source, uniformly in volume. At Wilson
+entry the centered current moment also bounds the width-marked peak
+against the actual current marginal maximum. The depth-uniform centered
+estimate with positive sources and the matched reference remain open.
+
 `first_wilson_regional_bad_ratio_of_strict_trial` gives the converse
 test for a fixed exterior. A strictly cheaper actual history with a
 positive physical witness in each selected cell makes the exact

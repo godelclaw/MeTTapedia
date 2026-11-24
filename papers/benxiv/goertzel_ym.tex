@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1f37702a57e11404041c542aa7ee5d2a949bd8a3/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1f37702a57e11404041c542aa7ee5d2a949bd8a3/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/38bdd762281ac61581118f7a252ef5a7088da3c8/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/38bdd762281ac61581118f7a252ef5a7088da3c8/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -15305,6 +15305,198 @@ The uniform bound on this centered difference, the price of its
 minimum shift, and the comparison to the regional reference
 partition remain open.
 
+\paragraph{Logarithmic width charges in the full collar law.}
+The older curvature insertion above has a fixed positive source rate.
+The width comparison itself can use the smaller coefficient
+\[
+ b_s=2^{29}\log(1+s),\qquad s=4\beta.
+\]
+On the incoming side, a missing one-root Haar width costs at most
+\(-\log\ell(s/48)\leq12\log(1+s)\) for \(s\geq1\).
+There are at most \(2^{20}A_I(X)\) defective roots. Thus the theorem
+\path{wilson_regional_bad_source_le_log_peak_ratio} retains the
+completed-reference comparison
+\eqref{eq:ym-sourced-regional-peak-comparison} with \(b_s A_I(X)\)
+in the old exponent. Its width assumption is \(s\geq1\).
+Both aligned vacuum factors and the outgoing reference charge
+are explicit.
+
+A comparison of full joint partitions removes the pointwise maximum
+from the moment estimate. Keep the exact Wilson prefix \(A_h\)
+and the same current source in both partitions. Let \(U(u)\) be the
+rooted current field at collar roots \(u\) and fixed exterior
+\(\xi\). Write \(A_C(U)\) for the Wilson curvature on the touched
+outgoing neighborhoods. For real coefficients \(q,r\), put
+\[
+\begin{aligned}
+ Z(q,r)&=\int A_h(X) P_t(X,u)
+       e^{qA_I(X)+rA_C(U(u))}\,dH(X)\,dH(u),\\
+ a(q)&=\int A_h(X)\max_u P_t(X,u)\,e^{qA_I(X)}\,dH(X).
+\end{aligned}
+\]
+Here \(Z(q,r)\) is \path{markedCollarPartition} and \(a(4\epsilon\beta)\)
+is the marked partition used above. The current winding term in
+\(P_t\) is \(t\beta' E_{k,T}(U(u))\).
+Choose \(s\geq2^{28}\), \(0\leq\beta'\leq\beta\) and
+\(0\leq t\leq\sigma_E\). These choices precede the volume, prefix
+length \(h\), fields, collar and source sets. Then
+\begin{equation}\label{eq:marked-collar-log-width}
+ \frac{a(q)}{a(0)}
+ \leq 2^{808|D|}e^{|D|}\,\frac{Z(q,b_s)}{Z(-b_s,0)} .
+\end{equation}
+The lower width inequality \(Z(-b_s,0)\leq a(0)\ell(s/48)^{|D|}\)
+uses the incoming defect count. For the upper inequality, reflect
+each current root about an arbitrary trial. The two normalized kernels
+and the current source admit the reflected lower bound on current
+Haar mass. The outgoing defect count is bounded by
+\(2^{26}A_C(U(u))+1024d(u,w)\) at a trial \(w\).
+At this width \(8192\log(1+s)\leq s\), so the distance term uses
+one more ordinary thermal precision and the curvature term costs
+\(b_s A_C\). The current source's symmetric chord remainder
+uses the existing source budget. Consequently
+\(a(q)\ell(s/48)^{|D|}\leq2^{808|D|}e^{|D|}Z(q,b_s)\).
+Both estimates include zero means. The reflected trial argument
+works pointwise in the older field and needs no measurable
+selection of a maximizing current configuration.
+\ymlean{WilsonKernelSourcedCore}, \ymlean{WilsonMarkedConditionalPeaks}
+
+The exact action minimum is shared by these two descriptions before
+integrating the collar. Indeed the maximum of the positive joint
+density over \((X,u)\) is the maximum over \(X\) of its attained
+current peak. Let \(\Delta(q)\) be the change in the log of that
+maximum from the unsourced older coefficient to \(q\).
+After subtracting \(\Delta(q)\), the partition factor in
+\eqref{eq:marked-collar-log-width} contributes three log terms
+alongside \((808\log 2+1)|D|\)
+\[
+ \log\frac{Z(q,0)}{Z(0,0)}-\Delta(q),\qquad
+ \log\frac{Z(q,b_s)}{Z(q,0)},\qquad
+ \log\frac{Z(0,0)}{Z(-b_s,0)}.
+\]
+The first is the centered entropy under the ordinary joint Haar law.
+The second and third are the explicit width corrections.
+The identities \path{markedCollarWeight_norm_eq} and
+\path{marked_peak_centered_le_collar_partitions} check this comparison
+with the common minimum on its exact domain. If there are older
+variables already integrated in \(A_h\), their generated density
+stays in that minimum.
+
+\paragraph{The width insertion on a thermally pinned full joint law.}
+Here is an analytic consequence at fixed prefix length \(h\) with
+current source \(t=0\). Let \(J=h+1\) be the history index,
+so the complete chain has \(J+1\) kernels. Take
+\(\sigma_h=\texttt{curvedNoiseSourceRate}(4,J)\), \(r_h=\sigma_h/96\)
+and \(\beta\geq\max(2^{26},(2^{31}/r_h)^2)\).
+This threshold implies \(b_s\leq r_h\beta\).
+Assume each retained plaquette has \(\beta\psi(V_p)\leq u_V\) and
+each exterior current root has \(\beta\psi(\xi_i)\leq u_P\),
+with \(u_V,u_P\geq0\) and \(\psi(g)=1-\operatorname{Re}g\).
+These are pin bounds in the fixed reference chart.
+The free current roots and all older fields still use the full
+Haar law.
+
+Let \(m=|I|+|C|\leq768|D|\) and \(S\) be the roots of the
+plaquettes in those two sets, counted in the corresponding layers.
+Root the entire history relative to the fixed lifts of \(V\).
+The older gauge transformations fix the anchors going into the
+current field. The incoming and outgoing plaquette marks are gauge
+invariant, so the law at \(Z(0,0)\) is exactly the pinned law on
+these roots. The aligned normalizer is a common scalar.
+Each physical link depends on at most one free or pinned root of
+its own layer. Expanding the ordered four-link product against its
+reference gives for every rooted configuration \(v\)
+\[
+ A_I+A_C\leq 2m u_V/\beta+48\sum_{i\in S}\psi(v_i),
+ \qquad |S|\leq4m .
+\]
+Indeed reference lifting bounds each reference plaquette by its
+ancestor potential. The squared four-link chord costs at most four
+times the sum of squared link chords and each link occurs in at most
+six plaquettes of its layer. The Wilson potential is half the
+squared chord.
+
+Set \(H_h=2\,\texttt{curvedShellBudget}(4,J,u_V,u_P)+1\).
+By \path{pinned_curved_local_exponential_moment} and Jensen's
+inequality on the normalized \(Z(0,0)\) law,
+\[
+ \log\mathbb E_{0,0}e^{r_h\beta(A_I+A_C)}
+ \leq2r_h u_V m+\tfrac12 H_h |S|.
+\]
+For \(q=r_h\beta\), this bounds \(\log(Z(q,b_s)/Z(0,0))\).
+Jensen also gives
+\(\log(Z(0,0)/Z(-b_s,0))\leq b_s\mathbb E_{0,0}A_I\),
+which is bounded by the same expression.
+Apply log convexity under the unmarked peak law from coefficient zero
+to \(q\) to obtain
+\begin{equation}\label{eq:marked-collar-thermal-width}
+ 0\leq\log\frac{a(b_s)}{a(0)}
+ \leq\frac{b_s}{r_h\beta}
+     \left[(808\log 2+1)|D|+(4r_hu_V+4H_h)m\right].
+\end{equation}
+In the thermal window \(u_V,u_P\leq p(\beta)^2\) with
+\(p(\beta)=p_0(1+\log\beta)^2\), this costs
+\(O_h((1+\log\beta)^5/\beta)\) per collar root, before volume.
+The bound uses the proved shell rate at depth \(J\).
+The comparison to the current marginal maximum has a further centered
+width term. At the Wilson entry it can be bounded as follows.
+\ymlean{WilsonHistoryCollarConcentration}
+
+
+\paragraph{The current marginal peak at Wilson entry.}
+Keep the preceding assumptions with \(h=0\) and \(t=0\).
+Use the chart and margin hypotheses of
+\path{exists_current_centered_moment_le} at \(\alpha=4\), with
+chord bound \(\theta_V\) for the retained plaquettes and
+logarithmic pin bound \(\theta_P\) on the current exterior.
+Set \(u_V=\beta\theta_V^2/2\), \(u_P=\beta\theta_P^2/2\).
+Take the displayed \path{centeredExitBudget} at tilt zero at most one.
+All these conditions concern the choice of \(\beta,\theta_V,\theta_P\)
+and chart radius before volume and pins.
+For each such field the theorem gives a center \(c\) on current roots.
+On the actual current Haar fiber let
+\(d_c(u)=\sum_{i\in D}\psi(u_i c_i^{-1})\).
+Writing \(F_0\) for the current marginal weight, let
+\(M_0=\max_u F_0(u)\), \(f=F_0/Z(0,0)\), and
+\(\nu=f\,dH\). This is the pinned first-generated law on
+the free current roots.
+The stated center and zero-tilt bound give
+\[
+ \mathbb E_\nu d_c\leq C_*|D|/\beta,\qquad
+ C_*=\texttt{cavityThermalBudget}(4,1)
+     +\texttt{cavityExteriorBudget}(4,1)+1 .
+\]
+Put \(L=\ell(s/48)^{|D|}\). By Haar translation
+\(\mathbb E_\nu[e^{-s d_c/48}/f]=L\).
+Jensen's inequality therefore gives
+\[
+ \log\frac{Z(0,0)}{M_0 L}\leq (s/48)\mathbb E_\nu d_c
+                              \leq C_*|D|/12.
+\]
+The proposal centered at \(c\) enters through its mean cost under
+the actual normalized current marginal.
+Combine this bound with the upper width estimate
+\(a(b_s)L\leq2^{808|D|}e^{|D|}Z(b_s,b_s)\).
+Scaling the shell moment by \(b_s/(r_0\beta)\) bounds
+\(\log(Z(b_s,b_s)/Z(0,0))\) and gives
+\begin{equation}\label{eq:entry-log-width-peak}
+ 0\leq\log\frac{a(b_s)}{M_0}
+ \leq (808\log 2+1+C_*/12)|D|
+     +\frac{b_s}{\beta}
+        \left(2u_V+\frac{192H_0}{\sigma_0}\right)m .
+\end{equation}
+The lower bound follows from \(a(b_s)\geq a(0)\geq M_0\).
+For fixed sufficiently small chart radius, thermal bounds of order
+\(p(\beta)/\sqrt\beta\) on \(\theta_V,\theta_P\) satisfy the margin
+and exit conditions at sufficiently large \(\beta\).
+The exit price there is a polynomial factor times
+\(\exp[-c\beta+O(p(\beta)^2)]\) for a fixed \(c>0\).
+Thus \eqref{eq:entry-log-width-peak} pays the actual peak ratio
+at the width coefficient, uniformly in volume in this two-kernel
+case. Positive current sources, extending the centered moment and
+width payment to a uniform depth range, and comparison with the
+matched regional reference remain open.
+\ymlean{WilsonCenteredHistoryMoment}
+
 \paragraph{A periodic fixed-exterior obstruction.}
 The order-zero quotient with this uncut integer-path denominator can
 grow exponentially on a fixed flat exterior, even with the entire
@@ -23201,7 +23393,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/1f37702a57e11404041c542aa7ee5d2a949bd8a3/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{1f37702a57}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/38bdd762281ac61581118f7a252ef5a7088da3c8/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{38bdd76228}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -23265,6 +23457,16 @@ insertion as well as the current winding source. Its
 minimum shift. \path{hasDerivAt_incoming_peak_logPartition} and
 \path{older_curvature_mean_le_log_peak_ratio} use the exact normalized
 older Haar law weighted by the conditional maximum.
+For the full joint law,
+\path{core_trial_le_log_curvature_partition} and
+\path{core_log_curvature_partition_le_peak} in
+\ymlean{WilsonKernelSourcedCore} give the two width comparisons.
+\ymlean{WilsonMarkedConditionalPeaks} gives
+\path{marked_peak_ratio_le_collar_partitions} in
+\eqref{eq:marked-collar-log-width} and
+\path{marked_peak_centered_le_collar_partitions} after the minimum
+adjustment. The analytic use of
+the curved shell moment is \eqref{eq:marked-collar-thermal-width}.
 \ymlean{WilsonFlatPriorResponse} proves
 \path{tendsto_retainedScore_moment}, \path{tendsto_retainedScore_variance},
 \path{tendsto_generatedCurvature} and \path{eventually_constantScore_variance_gt}.

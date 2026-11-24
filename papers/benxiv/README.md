@@ -586,6 +586,19 @@ can grow quadratically in the thermal amplitude. Lean checks the exact
 mean-curvature derivative and the Gaussian entropy bound after subtracting
 the full older-source minimum shift.
 
+The actual regional width comparison now uses the logarithmic curvature
+coefficient `2^29*log(1+4*beta)`. The peak can be bounded by ordinary joint
+Haar integrals with that coefficient on the adjacent plaquette neighborhoods
+and the same current winding source. Lean checks both width bounds and the
+shared exact action minimum. With zero current source and thermal root pins,
+the older width insertion costs `O_h((1+log beta)^5/beta)` per collar root
+at fixed prefix length, uniformly over volume. The proof retains both
+normalized kernels and uses the curved history shell moment. The
+same proof with the established centered current moment bounds the
+width-marked peak against the actual current marginal maximum at Wilson
+entry. Positive current sources, depth-uniformity and comparison with the
+regional reference remain open.
+
 The averaged-kernel response interface includes actual coherent-pattern
 exponential sources under the unrestricted original Wilson law and the
 once-generated prior. Their exact one-step transport has explicit rate and
