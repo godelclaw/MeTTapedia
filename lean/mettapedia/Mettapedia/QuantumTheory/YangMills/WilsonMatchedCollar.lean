@@ -118,6 +118,73 @@ open scoped ContDiff
 
 variable {ι δ : Type*} [Fintype ι] [Fintype δ]
 
+omit [Fintype ι] [Fintype δ] in
+/-- The square of a force from exterior coordinates pays their
+exponentially weighted mass. The distance to a set of cavity centers
+can be used for the Lipschitz function r. -/
+theorem exterior_force_square_le [PseudoMetricSpace ι] (D E : Finset ι)
+    (J : ι → ι → ℝ) (r z : ι → ℝ) {η L : ℝ} (hη : 0 ≤ η) (hL : 0 ≤ L)
+    (hJ : ∀ i k, 0 ≤ J i k) (hr : ∀ i, 0 ≤ r i)
+    (hd : ∀ i k, r k ≤ r i + dist i k)
+    (hrow : ∀ i ∈ D, ∑ k ∈ E, J i k * Real.exp (η*dist i k) ≤ L)
+    (hcol : ∀ k ∈ E, ∑ i ∈ D, J i k ≤ L) :
+    (∑ i ∈ D, Real.exp (-2*η*r i) * (∑ k ∈ E, J i k*z k)^2) ≤
+      L^2 * ∑ k ∈ E, Real.exp (-η*r k) * (z k)^2 := by
+  have hexp (a : ℝ) : Real.exp (a/2)^2 = Real.exp a := by
+    rw [pow_two, ← Real.exp_add, show a/2+a/2=a by ring]
+  have hsq (i : ι) (hi : i ∈ D) : (∑ k ∈ E, J i k*z k)^2 ≤
+      L * ∑ k ∈ E, J i k * Real.exp (-η*dist i k) * (z k)^2 := by
+    let u (k : ι) := Real.sqrt (J i k) * Real.exp ((η*dist i k)/2)
+    let v (k : ι) := Real.sqrt (J i k) * Real.exp ((-η*dist i k)/2) * z k
+    have huv (k : ι) : u k * v k = J i k*z k := by
+      dsimp only [u,v]
+      calc
+        _ = (Real.sqrt (J i k))^2 *
+            Real.exp ((η*dist i k)/2+(-η*dist i k)/2) * z k := by
+          rw [Real.exp_add]
+          ring
+        _ = _ := by
+          rw [Real.sq_sqrt (hJ i k), show (η*dist i k)/2+(-η*dist i k)/2=0 by ring,
+            Real.exp_zero, mul_one]
+    have hu (k : ι) : (u k)^2 = J i k * Real.exp (η*dist i k) := by
+      dsimp only [u]
+      rw [mul_pow, Real.sq_sqrt (hJ i k), hexp]
+    have hv (k : ι) : (v k)^2 = J i k * Real.exp (-η*dist i k) * (z k)^2 := by
+      dsimp only [v]
+      rw [mul_pow, mul_pow, Real.sq_sqrt (hJ i k), hexp]
+    have hh := Finset.sum_mul_sq_le_sq_mul_sq E u v
+    simp_rw [huv,hu,hv] at hh
+    refine hh.trans (mul_le_mul_of_nonneg_right (hrow i hi) ?_)
+    exact sum_nonneg (fun k _ => mul_nonneg
+      (mul_nonneg (hJ i k) (Real.exp_nonneg _)) (sq_nonneg _))
+  have hdec (i k : ι) :
+      Real.exp (-2*η*r i) * Real.exp (-η*dist i k) ≤ Real.exp (-η*r k) := by
+    rw [← Real.exp_add]
+    apply Real.exp_le_exp.mpr
+    linarith only [mul_le_mul_of_nonneg_left (hd i k) hη, mul_nonneg hη (hr i)]
+  calc
+    _ ≤ ∑ i ∈ D, Real.exp (-2*η*r i) *
+        (L * ∑ k ∈ E, J i k * Real.exp (-η*dist i k) * (z k)^2) :=
+      sum_le_sum (fun i hi => mul_le_mul_of_nonneg_left (hsq i hi) (Real.exp_nonneg _))
+    _ = L * ∑ k ∈ E, (∑ i ∈ D,
+        J i k * (Real.exp (-2*η*r i) * Real.exp (-η*dist i k))) * (z k)^2 := by
+      simp only [mul_sum, sum_mul]
+      rw [sum_comm]
+      exact sum_congr rfl (fun k _ => sum_congr rfl (fun i _ => by ring))
+    _ ≤ L * ∑ k ∈ E, (L * Real.exp (-η*r k)) * (z k)^2 := by
+      apply mul_le_mul_of_nonneg_left _ hL
+      apply sum_le_sum
+      intro k hk
+      apply mul_le_mul_of_nonneg_right _ (sq_nonneg _)
+      calc
+        _ ≤ ∑ i ∈ D, J i k * Real.exp (-η*r k) :=
+          sum_le_sum (fun i _ => mul_le_mul_of_nonneg_left (hdec i k) (hJ i k))
+        _ = (∑ i ∈ D, J i k) * Real.exp (-η*r k) := (sum_mul _ _ _).symm
+        _ ≤ _ := mul_le_mul_of_nonneg_right (hcol k hk) (Real.exp_nonneg _)
+    _ = _ := by
+      simp only [mul_assoc]
+      rw [← mul_sum, ← mul_assoc, ← pow_two]
+
 /-- Weighted quadratic exponential moment of the normalized product-ball
 law. An exterior force at the comparison point pays only its weighted
 square. The bound holds for signed mixed Hessians in the weighted pairing

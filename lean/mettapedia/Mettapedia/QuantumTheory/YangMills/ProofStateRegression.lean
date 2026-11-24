@@ -1334,6 +1334,7 @@ end Mettapedia
 #check Mettapedia.ProbabilityTheory.BoundedTiltComparison.abs_log_partition_le
 #check Mettapedia.ProbabilityTheory.BoundedTiltComparison.log_moment_tilted
 #check Mettapedia.ProbabilityTheory.BoundedTiltComparison.abs_log_moment_tilted_sub
+#check Mettapedia.ProbabilityTheory.BoundedTiltComparison.energy_cap_partition_cross_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonLocalInsertions.regularTerm_jets
 #check Mettapedia.QuantumTheory.YangMills.WilsonLocalInsertions.regularTerm_agrees
 #check Mettapedia.QuantumTheory.YangMills.WilsonLocalInsertions.fullTerm_sub_regularTerm
@@ -2438,6 +2439,7 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonMatchedCollar.matchedDensity_split
 #check Mettapedia.QuantumTheory.YangMills.WilsonMatchedCollar.partition_le_of_common_event
 #check Mettapedia.QuantumTheory.YangMills.WilsonMatchedCollar.cavity_quadratic_moment
+#check Mettapedia.QuantumTheory.YangMills.WilsonMatchedCollar.exterior_force_square_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonMatchedCollar.wilson_trial_ratio_eq
 #check Mettapedia.QuantumTheory.YangMills.WilsonMatchedCollar.integral_wilson_matchedDensity_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonReferenceCollarExpansion.selected_energy_trialTailPairs
@@ -2707,6 +2709,7 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedRegularNormalization.exists_frozen_collar_window
 #check Mettapedia.QuantumTheory.YangMills.WilsonKernelRemainderSeparation.complement_exponential_growth
 #check Mettapedia.ProbabilityTheory.FiniteExponentialSources.integral_weighted_affine_product_le
+#check Mettapedia.ProbabilityTheory.FiniteExponentialSources.integral_mul_fractional_source_le
 
 #check Mettapedia.QuantumTheory.YangMills.WilsonKernelCenterLocality.decayFactor_lt_one
 #check Mettapedia.QuantumTheory.YangMills.WilsonKernelCenterLocality.coreMaximum_stability

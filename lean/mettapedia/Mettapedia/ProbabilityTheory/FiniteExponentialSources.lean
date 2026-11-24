@@ -1,5 +1,6 @@
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
@@ -122,6 +123,58 @@ theorem fractional_source {ι Ω : Type*} [DecidableEq ι] [MeasurableSpace Ω]
 
 #print axioms fractional_source
 
+/-- A bounded nonnegative mark retains a square-root fraction of its
+unweighted rarity when charged a fractional exponential source. The
+selected-set source bound is under the same law as the mark. -/
+theorem integral_mul_fractional_source_le {ι Ω : Type*} [DecidableEq ι]
+    [MeasurableSpace Ω] (μ : Measure Ω) [IsFiniteMeasure μ]
+    (s : Finset ι) (f : ι → Ω → ℝ) (h w : ι → ℝ) (M : Ω → ℝ)
+    (hfm : ∀ i, Measurable (f i)) (hw0 : ∀ i, 0 ≤ w i) (hw1 : ∀ i, w i ≤ 1/2)
+    (hMm : Measurable M) (hM : ∀ x, M x ∈ Set.Icc (0 : ℝ) 1)
+    (hi : ∀ t ∈ s.powerset, Integrable (fun x => Real.exp (∑ i ∈ t, f i x)) μ)
+    (hb : ∀ t ∈ s.powerset, (∫ x, Real.exp (∑ i ∈ t, f i x) ∂μ) ≤
+      Real.exp (∑ i ∈ t, h i)) :
+    (∫ x, M x * Real.exp (∑ i ∈ s, w i * f i x) ∂μ) ≤
+      Real.sqrt (∫ x, M x ∂μ) * Real.exp (∑ i ∈ s, w i * h i) := by
+  let g (x : Ω) := Real.exp (∑ i ∈ s, w i * f i x)
+  let C := Real.exp (∑ i ∈ s, w i * h i)
+  have hI : Integrable M μ := (integrable_const (1 : ℝ)).mono'
+    hMm.aestronglyMeasurable (ae_of_all _ fun x => by
+      rw [Real.norm_of_nonneg (hM x).1]
+      exact (hM x).2)
+  have hsq (x : Ω) : (M x)^2 ≤ M x := by
+    simpa only [pow_two, one_mul] using
+      mul_le_mul_of_nonneg_right (hM x).2 (hM x).1
+  have hI2 : Integrable (fun x => (M x)^2) μ := hI.mono'
+    (hMm.pow_const 2).aestronglyMeasurable (ae_of_all _ fun x => by
+      rw [Real.norm_of_nonneg (sq_nonneg _)]
+      exact hsq x)
+  have he (v : ι → ℝ) : (∑ i ∈ s, (2*w i)*v i) = 2*(∑ i ∈ s, w i*v i) := by
+    rw [mul_sum]
+    simp_rw [mul_assoc]
+  have hexp (x : ℝ) : Real.exp (2*x) = (Real.exp x)^2 := by
+    rw [two_mul, Real.exp_add, pow_two]
+  obtain ⟨hg, hh⟩ := fractional_source μ s f h (fun i => 2*w i) hfm
+    (fun i => by linarith only [hw0 i]) (fun i => by linarith only [hw1 i]) hi hb
+  have hg2 : Integrable (fun x => (g x)^2) μ := by
+    simpa only [he, hexp, g] using hg
+  have hC2 : (∫ x, (g x)^2 ∂μ) ≤ C^2 := by
+    simpa only [he, hexp, g, C] using hh
+  have hgp : Measurable g := (Finset.measurable_sum _ (fun i _ => (hfm i).const_mul _)).exp
+  have hMp := (memLp_two_iff_integrable_sq hMm.aestronglyMeasurable).2 hI2
+  have hgp' := (memLp_two_iff_integrable_sq hgp.aestronglyMeasurable).2 hg2
+  have hconj : (2 : ℝ).HolderConjugate 2 := Real.holderConjugate_iff.mpr
+    ⟨by norm_num, by norm_num⟩
+  have hholder := integral_mul_le_Lp_mul_Lq_of_nonneg (μ:=μ) hconj
+    (ae_of_all _ fun x => (hM x).1) (ae_of_all _ fun x => Real.exp_nonneg _)
+    (by simpa using hMp) (by simpa using hgp')
+  change (∫ x, M x * g x ∂μ) ≤ _ * C
+  refine (by simpa only [Real.rpow_two, ← Real.sqrt_eq_rpow] using hholder :
+    (∫ x, M x * g x ∂μ) ≤ Real.sqrt (∫ x, (M x)^2 ∂μ) *
+      Real.sqrt (∫ x, (g x)^2 ∂μ)).trans ?_
+  refine mul_le_mul (Real.sqrt_le_sqrt (integral_mono hI2 hI hsq))
+    (Real.sqrt_le_sqrt hC2 |>.trans_eq (Real.sqrt_sq (Real.exp_nonneg _)))
+    (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
 
 /-- An order-explicit shifted exponential envelope for a nonnegative power. -/
 lemma power_le_shifted_exp {x h : ℝ} (hx : 0≤x) (hh : 0≤h) (k : ℕ) :

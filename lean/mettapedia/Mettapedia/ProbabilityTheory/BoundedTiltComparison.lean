@@ -88,4 +88,56 @@ theorem abs_log_moment_tilted_sub {F R : Ω → ℝ} {K : ℝ}
       Real.log (∫ x,Real.exp (R x) ∂μ) := by ring
   rw [heq]
   linarith only [h,h1,h2]
+
+omit [IsProbabilityMeasure μ] in
+/-- Restricting both partitions to an energy sublevel can only decrease
+the low-precision to high-precision ratio. The cross-multiplied form
+also covers a cap of measure zero. -/
+theorem energy_cap_partition_cross_le (E : Ω → ℝ) (hE : Measurable E)
+    {a b r : ℝ} (hab : a ≤ b)
+    (ha : Integrable (fun x => Real.exp (-a * E x)) μ)
+    (hb : Integrable (fun x => Real.exp (-b * E x)) μ) :
+    let S : Set Ω := {x | E x < r}
+    (∫ x in S, Real.exp (-a * E x) ∂μ) * (∫ x, Real.exp (-b * E x) ∂μ) ≤
+      (∫ x in S, Real.exp (-b * E x) ∂μ) * (∫ x, Real.exp (-a * E x) ∂μ) := by
+  intro S
+  let f (x : Ω) := Real.exp (-a * E x)
+  let g (x : Ω) := Real.exp (-b * E x)
+  let c := Real.exp ((b-a)*r)
+  have hS : MeasurableSet S := measurableSet_lt hE measurable_const
+  have hfg (x : Ω) : f x = Real.exp ((b-a)*E x) * g x := by
+    dsimp only [f,g]
+    rw [← Real.exp_add]
+    congr 1
+    ring
+  have hin : (∫ x in S, f x ∂μ) ≤ c * ∫ x in S, g x ∂μ := by
+    rw [← integral_const_mul]
+    apply setIntegral_mono_on ha.integrableOn (hb.integrableOn.const_mul c) hS
+    intro x hx
+    change f x ≤ c * g x
+    rw [hfg]
+    exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr
+      (mul_le_mul_of_nonneg_left (le_of_lt hx) (sub_nonneg.mpr hab))) (Real.exp_nonneg _)
+  have hout : c * (∫ x in Sᶜ, g x ∂μ) ≤ ∫ x in Sᶜ, f x ∂μ := by
+    rw [← integral_const_mul]
+    apply setIntegral_mono_on (hb.integrableOn.const_mul c) ha.integrableOn hS.compl
+    intro x hx
+    change c * g x ≤ f x
+    rw [hfg]
+    exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr
+      (mul_le_mul_of_nonneg_left (le_of_not_gt hx) (sub_nonneg.mpr hab))) (Real.exp_nonneg _)
+  have hp : (∫ x in S, f x ∂μ) * (∫ x in Sᶜ, g x ∂μ) ≤
+      (∫ x in S, g x ∂μ) * (∫ x in Sᶜ, f x ∂μ) := by
+    calc
+      _ ≤ (c * ∫ x in S, g x ∂μ) * (∫ x in Sᶜ, g x ∂μ) :=
+        mul_le_mul_of_nonneg_right hin (integral_nonneg (fun _ => Real.exp_nonneg _))
+      _ = (∫ x in S, g x ∂μ) * (c * ∫ x in Sᶜ, g x ∂μ) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left hout (integral_nonneg (fun _ => Real.exp_nonneg _))
+  change (∫ x in S, f x ∂μ) * (∫ x, g x ∂μ) ≤
+    (∫ x in S, g x ∂μ) * (∫ x, f x ∂μ)
+  rw [← integral_add_compl hS (show Integrable f μ from ha),
+    ← integral_add_compl hS (show Integrable g μ from hb)]
+  simpa only [mul_add, mul_comm (∫ x in S, g x ∂μ) (∫ x in S, f x ∂μ), add_le_add_iff_left]
+    using hp
+
 end Mettapedia.ProbabilityTheory.BoundedTiltComparison
