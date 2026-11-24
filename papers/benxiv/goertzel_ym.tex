@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ddd93e6292ee2d2effb9244e72b0724aec7f609e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1e181ea0dde15b40fa05ce04aef41ce20c867252/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ea4bc7c4cdab4016c1d3db2f1284d876692b26dd/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
@@ -96,8 +96,10 @@ conditional-mean predictor by local chords. The variance of the held
 pin-score mean has order \(s\) at identity pins, including for zero-mean
 directions. The two older layers admit a joint rooted translation whose
 aligned kinetic source removes exactly the within-row variance.
-The residual forces of both normalized kernels have thermal second-moment
-bounds under the full curved and pinned law, with constants at fixed depth.
+The kernels and the primitive Wilson force have local second-moment
+bounds under the full thermally pinned law. An analytic comparison gives
+a positive two-layer Hessian reserve at identity for a specified localized
+curvature class.
 
 The repeatable weak-coupling step requires fresh sources from each
 generated form, depth-uniform signed reserves on the regular retained
@@ -19702,6 +19704,191 @@ for fixed depth, thermal budgets and uniformly localized directions.
 This last combination is an analytic consequence of the estimates.
 The comparison of the earlier Wilson prefix force, the outer
 conditional-mean variance and spatial summation are further obligations.
+
+\paragraph{The ordered primitive force.}
+In \ymlean{WilsonPrimitiveForceComparison}, write the ordered
+holonomy as \(H=q_0q_1q_2q_3\), with the last two letters
+already reversed. A physical right direction inserts \(q_i z_i\)
+in a positive slot and \(-z_i q_i\) in a negative slot.
+The derivative of the rate keeps all ordered placements of the
+displacement, including its placement on the inserted letter.
+At a reference \(W\), let \(T\) denote the projected link chords,
+\(D H_W[T]\) the linear holonomy chord and
+\(J_W\) the holonomy velocity in the specified right direction.
+Lean proves that the linear force is
+\[
+ \langle D H_W[T],J_W\rangle
+   +\langle H(W)-1,D J_W[T]\rangle .
+\]
+The second term is the contact with the reference curvature.
+At the identity the first term is the pairing of two Maxwell curls
+with the original Wilson quadratic normalization.
+
+The primitive plaquette score differs from its reference value plus
+this linear force by at most
+\(2\beta(\sum_i\|b_i\|)(\sum_i\delta_i^2)\),
+where \(\delta_i\) are the actual relative link chords.
+For each insertion with nonzero speed, divide its axis by its
+norm to keep the four ordered factors unit. The ordered product
+Taylor error is at most three halves of the squared chord sum.
+Replacing ambient chords by projected chords adds one half.
+Restoring the four speed factors yields the stated bound, also
+including the case of a zero speed. The two-layer specialization
+uses the same normalized \(\mu\) as the kernels, with the primitive
+Wilson prefix and the reference \(\operatorname{lift}^2 V\).
+Only four roots are needed per plaquette. With \(s=4\beta\),
+\(\tau=\beta\sigma\) and the same \(H\) at history index one,
+the square-root second moment per plaquette is at most
+\((4/\sigma)\sqrt{(8H)^2+8}\) times its sum of speeds.
+Counting each slot with \path{sum_linkAt_weight_le} and
+using the triangle inequality in \(L^2\) gives the bound
+\[
+ P_0\|c\|_1,\qquad P_0=\frac{256}{\sigma}\sqrt{(8H)^2+8}
+\]
+for the error in the entire original score under the same law.
+This sum bound is kernel checked in
+\path{pinned_curved_primitive_sum_force_L2}.
+The exact held-score split includes the bare score and both
+radial and nonradial forces. The raw pin force is compared
+against the output-slot pairing of the same reference as the
+incoming kernel. Its per-row root-mean-square error is at most
+\((4s/\tau)\sqrt{(64H)^2+8}\,\|a_\ell\|\) under the same law.
+
+\paragraph{A fixed-identity two-layer nonlinear reserve.}
+The following analytic argument uses these moment bounds at
+\(V=1\) with the entire two-layer Haar fiber integrated. Use
+the primitive Wilson prefix and set \(u_V=u_P=0\) in the full
+two-kernel law. The normalized law at the identity equals the
+held Haar law since the aligned factors in the relative density
+are constants. The retained output variation is
+\(V(t)_\ell=\exp(t a_\ell)\). One may use the same fixed rooted
+sections for \(X,Y\) for every \(t\). These are changes of Haar
+variables independent of the varied output. Write \(G(t)\) for
+minus the logarithm of the exact resulting integral and \(F\)
+for the raw pin score at \(t=0\).
+
+Let \(Q,R\) be the two ordered mean derivatives at identity,
+and let \(K\) be the precision in
+\eqref{eq:crossing-held-contact-kinetic}, with
+\(B(y,c)=\beta\langle\mathrm d y,\mathrm d c\rangle\).
+Its diagonal divided by \(\beta\) is
+\[
+  \|\mathrm d y\|_2^2+4\|x-Ry\|_2^2+4\|Qx\|_2^2.
+\]
+The tree-zero variations are indexed by the independent roots.
+The identity first jets in
+\ymlean{SU2WilsonAveragedFixedRoot} and the lower bound
+\path{fixedTangentAction_lower} in \ymlean{SU2WilsonAveragedGaussian}
+give \(K/\beta\geq\gamma I\) on these variables, with
+\(\gamma=\min(1,4\operatorname{fixedNoiseRate}(4,1)/\pi^2)>0\).
+Averaging and counting each path letter twice give
+\(\|Q\|,\|R\|\leq1/2\) in counting \(\ell^2\).
+Four plaquette slots and the incidence bound 64 give
+\(\|\mathrm d\|\leq16\). These estimates give \(K/\beta\leq260 I\).
+
+To bound the solution of \(K(m,\cdot)=q_F\) in counting
+\(\ell^1\), assign each free link to its ancestor in the retained
+torus and use the integer periodic sup metric. The two row
+maps use two consecutive links of length one, and the curl
+uses four links of one plaquette. The precision therefore has
+range at most four in this metric. Each ancestor cell has at
+most \(49(1+16)=833\) free root coordinates, with vector color at
+each coordinate. Put \(q=1-\gamma/260\) and
+\(\eta=-\tfrac14\log q\). The Neumann series for \((K/\beta)^{-1}\)
+has block norm at most \(\gamma^{-1}e^{-\eta r}\) at ancestor
+distance \(r\). In fact, powers below \(\lceil r/4\rceil\) vanish
+there, and the operator norm of each successive power is
+bounded by the corresponding power of \(q\). There are at
+most \((2r+1)^4\) ancestors at distance \(r\).
+Using \((2r+1)^4\leq384\binom{r+4}{4}\) and summing gives
+\[
+ \|m\|_1\leq C_m\|a\|_1,qquad
+ C_m=\frac{8\cdot833\cdot384}{\gamma(1-e^{-\eta})^5}.
+\]
+The factor eight uses the normalized source \(-4Q^*a\),
+whose counting \(\ell^1\) norm is at most \(8\|a\|_1\).
+
+Define \(d_0=\sqrt{2H/\sigma}\) and
+\(d=d_0/\sqrt{\beta}\). The selected source bound gives
+each relative chord norm at most \(d\) in \(L^2(\mu)\), and
+each ordered mean differs from its reference by at most \(2d\)
+in that norm. The force matching uses the leading \(K\) above.
+The retained finite-width variance pairing is still present
+in each exact reference. Each path tangent has \(L^2\) norm at
+most \(2d\), so its centered tangent has norm at most \(4d\).
+The sum of the retained pairings in the two levels costs at
+most \((\lambda_s/2)d\|m\|_1\leq4d\|m\|_1\).
+The primitive and kernel estimates and the raw score estimate
+now give \(\|F-S_m\|_2\leq C_E\|a\|_1\) for \(\beta\geq1\), where
+\[
+\begin{split}
+ F_0&=\frac{16}{\sigma}\sqrt{(64H)^2+8},\\
+ K_0&=\frac{528}{\sigma}\sqrt{(66H)^2+8},\\
+ R_0&=\frac{214}{\sqrt 2\,\sigma^{3/2}}\sqrt{(64H)^3+48},\\
+ C_E&=F_0+C_m(P_0+3K_0+R_0+4d_0).
+\end{split}
+\]
+The quadratic comparators cancel pointwise on the same projected
+chords, since \(K(m,\cdot)=q_F\) and the primitive reference force
+at identity is zero. Here \(S_m\) is the full two-layer held score
+with both normalizers and the original Wilson action.
+
+Use the product-Haar Ward identity directly on the raw score
+\(F\) under this fixed retained law. The free directions of
+\(m\) act by constant right translations. Differentiation of
+the integral of \(F\) times the held density gives
+\[
+ \operatorname{Var}_\mu F-q_F(m)
+  =\mathbb E_\mu[D_mF-q_F(m)]+\operatorname{Cov}_\mu(F,F-S_m).
+\]
+All derivatives here are of smooth finite-volume weights on compact
+spaces. The unit reference pairs to zero against the pin rotation,
+so \(\|F\|_2\leq 2s d\|a\|_1\). The ordered path velocity difference
+gives
+\[
+ \big|\mathbb E_\mu D_mF-q_F(m)\big|
+ \leq \frac{sd}{4}\|a\|_1\|m\|_1.
+\]
+Indeed each two-letter velocity is Lipschitz in the sum of its
+two relative chords, with coefficient given by the two
+speed norms. Their expectations are at most \(d\) each
+and the complete row sum counts every speed twice.
+For the direct second derivative, the first-layer alignment
+estimate on at most 32 roots bounds
+\(\mathbb E_\mu[1-\langle1,\overline p_\ell\rangle]\leq8H/\tau\).
+Consequently the exact curvature identity gives
+\begin{equation}
+ \big|G''(0)-(s\|a\|_2^2-q_F(m))\big|
+ \leq C_*\sqrt{\beta}\,\|a\|_1^2,qquad
+ C_*=d_0(C_m+8C_E)+32H/\sigma .
+ \label{eq:crossing-primitive-fixed-identity-reserve}
+\end{equation}
+
+The leading Schur term on the left is the minimum over
+\(x,y\) of \(\beta(\|\mathrm d y\|_2^2+
+4\|x-Ry\|_2^2+4\|a-Qx\|_2^2)\).
+The real-coordinate curl contraction
+\path{energy_block_le} in \ymlean{MaxwellAveragedBlock} applies
+to each color. It gives
+\(\|\mathrm d a\|_2\leq16\|a-Qx\|_2+16\|x-Ry\|_2+
+\|\mathrm d y\|_2\). Thus the Schur term is at least
+\(\beta\|\mathrm d a\|_2^2/129\).
+For any prescribed \(\rho>0\), the all-volume condition
+\(\|\mathrm d a\|_2^2\geq\rho\|a\|_1^2\) gives
+\[
+ G''(0)\geq\frac{\beta}{258}\|\mathrm d a\|_2^2
+ \quad\text{for }\quad
+ \beta\geq\max\{1,(258 C_*/\rho)^2\}.
+\]
+This is a positive full-Haar estimate at the identity in the
+indicated direction class and with the primitive prefix.
+A direction supported on one link belongs to the class for
+\(\rho=1\). A lowest nonzero transverse cosine mode on side \(L\)
+has \(\|\mathrm d a\|_2^2/\|a\|_1^2\leq8\pi^2/L^6\).
+The signed reserve for delocalized directions and general regular
+retained backgrounds, the generated-prefix comparison, and the
+variance over the next fluctuating retained layer still require
+estimates.
 
 \paragraph{A thermal-size held variance at identity pins.}
 The following finite-dimensional asymptotic calculation uses the actual
