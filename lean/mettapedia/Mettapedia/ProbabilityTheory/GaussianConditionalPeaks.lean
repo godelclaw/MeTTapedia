@@ -1,0 +1,369 @@
+/-
+Copyright (c) 2026 Oruzi. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Oruzi
+-/
+import Mettapedia.ProbabilityTheory.GaussianRealRows
+
+/-!
+# Conditional peak moments of a real Gaussian
+
+For a joint quadratic form in an integrated block and a varied block,
+average the attained gain from optimizing the varied block under the
+Gaussian law with that block pinned at zero. The result is a square-root
+determinant ratio in the varied coordinates. In particular a uniform Schur
+lower bound and a direct counting upper bound pay only the cardinality
+of the varied block.
+-/
+
+set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1200000
+
+noncomputable section
+
+open Finset Matrix MeasureTheory
+open scoped Classical ComplexOrder Matrix
+
+namespace Mettapedia.ProbabilityTheory.GaussianConditionalPeaks
+
+open GaussianMatrixIntegral GaussianQuadraticElimination GaussianQuadraticMoments
+open GaussianQuadraticSources GaussianSchurComplement
+
+variable {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]
+
+/-- Log density at the optimized varied block, relative to the zero trial,
+at unit inverse temperature. -/
+def logPeakGain (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (D : Matrix κ κ ℂ)
+    (x : ι → ℝ) : ℝ :=
+  sSup (Set.range fun y : κ → ℝ =>
+    (quadratic A (realEmbed x) -
+      quadratic (Matrix.fromBlocks A B B.conjTranspose D) (realEmbed (Sum.elim x y)))/2)
+
+omit [DecidableEq ι] in
+lemma logPeakGain_eq (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (D : Matrix κ κ ℂ)
+    (hD : D.PosDef) (hB : ∀ i j, (B i j).im = 0) (hDr : ∀ i j, (D i j).im = 0)
+    (x : ι → ℝ) :
+    logPeakGain A B D x =
+      (quadratic A (realEmbed x) - quadratic (A-B*D⁻¹*B.conjTranspose) (realEmbed x))/2 := by
+  let z := D⁻¹ *ᵥ (B.conjTranspose *ᵥ realEmbed x)
+  have hz : ∀ i, (z i).im = 0 :=
+    mulVec_im_zero _ (real_entries_inv D hDr) _
+      (mulVec_im_zero _ (real_entries_conjTranspose B hB) _ (by simp [realEmbed]))
+  let y₀ : κ → ℝ := fun i => -(z i).re
+  have hy₀ : realEmbed y₀ = -z := by
+    funext i
+    apply Complex.ext
+    · simp [realEmbed, y₀]
+    · simp [realEmbed, hz]
+  have he (y : κ → ℝ) : realEmbed (Sum.elim x y) = Sum.elim (realEmbed x) (realEmbed y) := by
+    funext i
+    cases i <;> rfl
+  have hq (y : κ → ℝ) :=
+    quadratic_schur_split A B D hD (realEmbed x) (realEmbed y)
+  have hmax (y : κ → ℝ) :
+      (quadratic A (realEmbed x) -
+        quadratic (Matrix.fromBlocks A B B.conjTranspose D) (realEmbed (Sum.elim x y)))/2 ≤
+      (quadratic A (realEmbed x) - quadratic (A-B*D⁻¹*B.conjTranspose) (realEmbed x))/2 := by
+    rw [he, hq]
+    have hp := (Complex.nonneg_iff.mp (hD.posSemidef.dotProduct_mulVec_nonneg
+      (realEmbed y+z))).1
+    change 0 ≤ quadratic D (realEmbed y+z) at hp
+    change (_ - (_ + quadratic D (realEmbed y+z)))/2 ≤ _
+    linarith only [hp]
+  unfold logPeakGain
+  apply le_antisymm
+  · apply csSup_le (Set.range_nonempty _)
+    rintro _ ⟨y,rfl⟩
+    exact hmax y
+  · have heq :
+        (quadratic A (realEmbed x) -
+          quadratic (Matrix.fromBlocks A B B.conjTranspose D) (realEmbed (Sum.elim x y₀)))/2 =
+        (quadratic A (realEmbed x) - quadratic (A-B*D⁻¹*B.conjTranspose) (realEmbed x))/2 := by
+      rw [he, hq, hy₀]
+      change (_ - (_ + quadratic D (-z+z)))/2 = _
+      simp [quadratic]
+    have hb : BddAbove (Set.range fun y : κ → ℝ =>
+        (quadratic A (realEmbed x) -
+          quadratic (Matrix.fromBlocks A B B.conjTranspose D) (realEmbed (Sum.elim x y)))/2) := by
+      refine ⟨(quadratic A (realEmbed x) -
+        quadratic (A-B*D⁻¹*B.conjTranspose) (realEmbed x))/2, ?_⟩
+      rintro _ ⟨y,rfl⟩
+      exact hmax y
+    rw [←heq]
+    exact le_csSup hb ⟨y₀,rfl⟩
+
+omit [DecidableEq ι] [DecidableEq κ] in
+lemma swapped_quadratic (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (D : Matrix κ κ ℂ)
+    (x : ι → ℂ) (y : κ → ℂ) :
+    quadratic (Matrix.fromBlocks D B.conjTranspose B A) (Sum.elim y x) =
+      quadratic (Matrix.fromBlocks A B B.conjTranspose D) (Sum.elim x y) := by
+  have hs := quadratic_fromBlocks D B.conjTranspose A y x
+  rw [Matrix.conjTranspose_conjTranspose] at hs
+  rw [hs,quadratic_fromBlocks]
+  have h := congrArg Complex.re (adjoint_dot B y x)
+  rw [←h, real_dot_symm (B *ᵥ y) x]
+  ring
+
+omit [DecidableEq κ] in
+lemma currentSchur_lower (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (D : Matrix κ κ ℂ)
+    (hA : A.PosDef) {γ : ℝ}
+    (hlower : ∀ (x : ι → ℂ) (y : κ → ℂ),
+      γ*(∑ i, ‖y i‖^2) ≤ quadratic (Matrix.fromBlocks A B B.conjTranspose D) (Sum.elim x y))
+    (y : κ → ℂ) :
+    γ*(∑ i, ‖y i‖^2) ≤ quadratic (D-B.conjTranspose*A⁻¹*B) y := by
+  let x := -(A⁻¹ *ᵥ (B *ᵥ y))
+  refine (hlower x y).trans_eq ?_
+  rw [←swapped_quadratic]
+  have hs := quadratic_schur_split D B.conjTranspose A hA y x
+  rw [Matrix.conjTranspose_conjTranspose] at hs
+  rw [hs]
+  simp [x, quadratic]
+
+omit [DecidableEq ι] [DecidableEq κ] in
+lemma joint_posDef (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (D : Matrix κ κ ℂ)
+    (hA : A.PosDef) (hD : D.IsHermitian) {γ : ℝ} (hγ : 0 < γ)
+    (hlower : ∀ (x : ι → ℂ) (y : κ → ℂ),
+      γ*(∑ i, ‖y i‖^2) ≤ quadratic (Matrix.fromBlocks A B B.conjTranspose D) (Sum.elim x y)) :
+    (Matrix.fromBlocks A B B.conjTranspose D).PosDef := by
+  have hH := hA.isHermitian.fromBlocks (B:=B) rfl hD
+  apply Matrix.posDef_iff_dotProduct_mulVec.mpr
+  refine ⟨hH, fun v hv => ?_⟩
+  let x := v ∘ Sum.inl
+  let y := v ∘ Sum.inr
+  have hvxy : Sum.elim x y = v := by
+    funext i
+    cases i <;> rfl
+  have hq : 0 < quadratic (Matrix.fromBlocks A B B.conjTranspose D) v := by
+    by_cases hy : y = 0
+    · have hx : x ≠ 0 := fun h => hv (by rw [←hvxy,h,hy]; ext i; cases i <;> rfl)
+      have hax := (Complex.pos_iff.mp ((Matrix.posDef_iff_dotProduct_mulVec.mp hA).2 hx)).1
+      rw [←hvxy,hy,quadratic_fromBlocks]
+      simpa [quadratic] using hax
+    · have hyi : ∃ i, y i ≠ 0 := Function.ne_iff.mp hy
+      obtain ⟨i,hi⟩ := hyi
+      have hmass : 0 < ∑ i, ‖y i‖^2 := sum_pos' (fun _ _ => sq_nonneg _) ⟨i, mem_univ _, by positivity⟩
+      rw [←hvxy]
+      exact (mul_pos hγ hmass).trans_le (hlower x y)
+  exact Complex.pos_iff.mpr ⟨hq,(quadratic_im_zero _ hH v).symm⟩
+
+private lemma log_realPartition_ratio (A R : Matrix ι ι ℂ) (hA : A.PosDef) (hR : R.PosDef)
+    (hAr : ∀ i j, (A i j).im = 0) (hRr : ∀ i j, (R i j).im = 0) {β : ℝ} (hβ : 0 < β) :
+    2*Real.log (realPartition (β • R)/realPartition (β • A)) =
+      Real.log A.det.re-Real.log R.det.re := by
+  have hr := real_entries_real_smul R hRr β
+  have ha := real_entries_real_smul A hAr β
+  have hrp := realPartition_pos _ (hR.smul hβ) hr
+  have hap := realPartition_pos _ (hA.smul hβ) ha
+  have he := congrArg Real.log (partition_smul_ratio R A hR hA hβ)
+  rw [partition_real_split _ hr, partition_real_split _ ha,
+    Real.log_div (mul_ne_zero hrp.ne' hrp.ne') (mul_ne_zero hap.ne' hap.ne'),
+    Real.log_mul hrp.ne' hrp.ne', Real.log_mul hap.ne' hap.ne',
+    Real.log_div (Complex.pos_iff.mp hA.det_pos).1.ne'
+      (Complex.pos_iff.mp hR.det_pos).1.ne'] at he
+  rw [Real.log_div hrp.ne' hap.ne']
+  linarith only [he]
+
+/-- Averaging a conditional peak uses the exact determinant ratio on the
+varied block, with an upper bound paid per varied coordinate. The input
+lower estimate applies to the complete joint form before elimination. -/
+theorem log_average_peak_le (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (D : Matrix κ κ ℂ)
+    (hA : A.PosDef) (hD : D.PosDef)
+    (hAr : ∀ i j, (A i j).im = 0) (hB : ∀ i j, (B i j).im = 0)
+    (hDr : ∀ i j, (D i j).im = 0)
+    {γ C β : ℝ} (hγ : 0 < γ) (hC : 0 < C) (hβ : 0 < β)
+    (hlower : ∀ (x : ι → ℂ) (y : κ → ℂ),
+      γ*(∑ i, ‖y i‖^2) ≤ quadratic (Matrix.fromBlocks A B B.conjTranspose D) (Sum.elim x y))
+    (hupper : ∀ y : κ → ℂ, quadratic D y ≤ C*(∑i, ‖y i‖^2)) :
+    let I := ∫ x, Real.exp (β*logPeakGain A B D x) ∂realLaw (β • A)
+    0 < I ∧
+    2*Real.log I = Real.log D.det.re - Real.log (D-B.conjTranspose*A⁻¹*B).det.re ∧
+    Real.log I ≤ (Fintype.card κ:ℝ)/2*Real.log (C/γ) := by
+  let R := A-B*D⁻¹*B.conjTranspose
+  let S := D-B.conjTranspose*A⁻¹*B
+  have hM := joint_posDef A B D hA hD.isHermitian hγ hlower
+  have hR : R.PosDef := schur_posDef A B D hM hD
+  have hRr : ∀ i j, (R i j).im = 0 := by
+    intro i j
+    change ((A-B*D⁻¹*B.conjTranspose) i j).im = 0
+    simp only [Matrix.sub_apply, Complex.sub_im, hAr,
+      real_entries_mul _ _ (real_entries_mul B _ hB (real_entries_inv D hDr))
+        (real_entries_conjTranspose B hB), sub_zero]
+  have hSlo := currentSchur_lower A B D hA hlower
+  have hDl (y : κ → ℂ) : γ*(∑i, ‖y i‖^2) ≤ quadratic D y := by
+    have h := hlower 0 y
+    rw [quadratic_fromBlocks] at h
+    simpa [quadratic] using h
+  have hSu (y : κ → ℂ) : quadratic S y ≤ C*(∑i,‖y i‖^2) := by
+    have hn := sourceCovariance_nonneg A B.conjTranspose hA y
+    simp only [sourceCovariance,Matrix.conjTranspose_conjTranspose] at hn
+    change quadratic (D-B.conjTranspose*A⁻¹*B) y ≤ _
+    simp only [quadratic,Matrix.sub_mulVec,dotProduct_sub,Complex.sub_re] at hn ⊢
+    have hu := hupper y
+    unfold quadratic at hu
+    linarith only [hn,hu]
+  have hS : S.PosDef :=
+    posDef_of_lower _ (hD.isHermitian.sub (by
+      simpa [sourceCovariance] using sourceCovariance_isHermitian A B.conjTranspose hA.isHermitian))
+      hγ hSlo
+  have hdet : A.det.re*S.det.re = D.det.re*R.det.re := by
+    have ha : (Matrix.fromBlocks A B B.conjTranspose D).det = A.det*S.det := by
+      let _ := hA.isUnit.invertible
+      simpa only [S, Matrix.invOf_eq_nonsing_inv] using
+        (Matrix.det_fromBlocks₁₁ A B B.conjTranspose D)
+    have hd := det_fromBlocks_inv A B D hD
+    have he := congrArg Complex.re (ha.symm.trans hd)
+    simpa only [Complex.mul_re,(Complex.pos_iff.mp hA.det_pos).2.symm,
+      (Complex.pos_iff.mp hD.det_pos).2.symm,zero_mul,sub_zero,R] using he
+  have hlogs := congrArg Real.log hdet
+  rw [Real.log_mul (Complex.pos_iff.mp hA.det_pos).1.ne' (Complex.pos_iff.mp hS.det_pos).1.ne',
+    Real.log_mul (Complex.pos_iff.mp hD.det_pos).1.ne' (Complex.pos_iff.mp hR.det_pos).1.ne'] at hlogs
+  have hI :
+      (∫ x, Real.exp (β*logPeakGain A B D x) ∂realLaw (β • A)) =
+        realPartition (β • R)/realPartition (β • A) := by
+    rw [integral_realLaw _ (hA.smul hβ) (real_entries_real_smul A hAr β)]
+    unfold realPartition
+    congr 1
+    apply integral_congr_ae
+    filter_upwards with x
+    rw [logPeakGain_eq A B D hD hB hDr]
+    change Real.exp (-quadratic (β • A) (realEmbed x)/2) * _ =
+      Real.exp (-quadratic (β • R) (realEmbed x)/2)
+    rw [←Real.exp_add, quadratic_real_scale, quadratic_real_scale]
+    congr 1
+    change -(β*quadratic A (realEmbed x))/2 + β*((quadratic A (realEmbed x) -
+      quadratic R (realEmbed x))/2) = -(β*quadratic R (realEmbed x))/2
+    ring
+  dsimp only
+  rw [hI]
+  have he := log_realPartition_ratio A R hA hR hAr hRr hβ
+  refine ⟨div_pos (realPartition_pos _ (hR.smul hβ) (real_entries_real_smul R hRr β))
+    (realPartition_pos _ (hA.smul hβ) (real_entries_real_smul A hAr β)), ?_, ?_⟩
+  · linarith only [he,hlogs]
+  have hd := FiniteRangeLogDet.eigenvalues_bounds D hD.isHermitian hDl hupper
+  have hs := FiniteRangeLogDet.eigenvalues_bounds S hS.isHermitian hSlo hSu
+  have hdu : Real.log D.det.re ≤ (Fintype.card κ:ℝ)*Real.log C := by
+    rw [FiniteRangeLogDet.logdet_eq D hD]
+    calc
+      _ ≤ ∑ _i : κ, Real.log C := sum_le_sum
+        (fun i _ => Real.log_le_log (hD.eigenvalues_pos i) (hd i).2)
+      _ = _ := by simp
+  have hsl : (Fintype.card κ:ℝ)*Real.log γ ≤ Real.log S.det.re := by
+    rw [FiniteRangeLogDet.logdet_eq S hS]
+    calc
+      _ = ∑ _i : κ, Real.log γ := by simp
+      _ ≤ _ := sum_le_sum (fun i _ => Real.log_le_log hγ (hs i).1)
+  rw [Real.log_div hC.ne' hγ.ne']
+  linarith only [he,hlogs,hdu,hsl]
+
+section RowMaps
+
+open GaussianRealRows
+open scoped InnerProductSpace
+
+variable {F τ : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [Fintype τ]
+
+/-- The cross precision of two real row maps into the same Hilbert space. -/
+def mixedGram (N : (ι → ℝ) →ₗ[ℝ] F) (J : (κ → ℝ) →ₗ[ℝ] F) : Matrix ι κ ℂ :=
+  fun i j => (⟪N (Pi.single i 1), J (Pi.single j 1)⟫_ℝ : ℂ)
+
+omit [Fintype ι] [Fintype κ] in
+lemma mixedGram_real (N : (ι → ℝ) →ₗ[ℝ] F) (J : (κ → ℝ) →ₗ[ℝ] F) (i : ι) (j : κ) :
+    (mixedGram N J i j).im = 0 := rfl
+
+omit [Fintype ι] [Fintype κ] in
+lemma gram_joint (N : (ι → ℝ) →ₗ[ℝ] F) (J : (κ → ℝ) →ₗ[ℝ] F) :
+    gram ((N.comp (LinearMap.pi fun i => LinearMap.proj (Sum.inl i))) +
+      (J.comp (LinearMap.pi fun i => LinearMap.proj (Sum.inr i)))) =
+      Matrix.fromBlocks (gram N) (mixedGram N J) (mixedGram N J).conjTranspose (gram J) := by
+  have h₁ (i : ι) : (fun j : ι => (Pi.single (Sum.inl i) 1 : (ι ⊕ κ) → ℝ) (Sum.inl j)) =
+      Pi.single i 1 := by
+    funext j
+    simp [Pi.single_apply]
+  have h₂ (i : κ) : (fun j : κ => (Pi.single (Sum.inr i) 1 : (ι ⊕ κ) → ℝ) (Sum.inr j)) =
+      Pi.single i 1 := by
+    funext j
+    simp [Pi.single_apply]
+  have hleft (x : (ι ⊕ κ) → ℝ) :
+      (LinearMap.pi fun i : ι => LinearMap.proj (R:=ℝ) (Sum.inl i)) x = fun i => x (Sum.inl i) := rfl
+  have hright (x : (ι ⊕ κ) → ℝ) :
+      (LinearMap.pi fun i : κ => LinearMap.proj (R:=ℝ) (Sum.inr i)) x = fun i => x (Sum.inr i) := rfl
+  have hN₀ : N (fun _ => 0) = 0 := N.map_zero
+  have hJ₀ : J (fun _ => 0) = 0 := J.map_zero
+  ext (i|i) (j|j) <;>
+    simp [GaussianRealRows.gram, mixedGram, hleft, hright, h₁, h₂, hN₀, hJ₀, real_inner_comm]
+
+lemma quadratic_row_joint (N : (ι → ℝ) →ₗ[ℝ] F) (J : (κ → ℝ) →ₗ[ℝ] F)
+    (C : (κ → ℝ) →ₗ[ℝ] (τ → ℝ)) (t : ℝ) (x : ι → ℝ) (y : κ → ℝ) :
+    quadratic (Matrix.fromBlocks (gram N) (mixedGram N J) (mixedGram N J).conjTranspose
+      (tiltedPrecision (gram J) (rows C) t)) (Sum.elim (realEmbed x) (realEmbed y)) =
+      ‖N x + J y‖^2 - t*(∑ i, (C y i)^2) := by
+  let M := Matrix.fromBlocks (gram N) (mixedGram N J) (mixedGram N J).conjTranspose (gram J)
+  have hM : quadratic M (Sum.elim (realEmbed x) (realEmbed y)) = ‖N x+J y‖^2 := by
+    have he : (Sum.elim (realEmbed x) (realEmbed y)) = realEmbed (Sum.elim x y) := by
+      funext i
+      cases i <;> rfl
+    dsimp only [M]
+    rw [he, ←gram_joint, gram_real_quadratic]
+    rfl
+  rw [quadratic_fromBlocks] at hM
+  rw [quadratic_fromBlocks,tiltedPrecision_quadratic, rows_real_mass]
+  linarith only [hM]
+
+omit [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ] in
+lemma fromBlocks_real (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (D : Matrix κ κ ℂ)
+    (hAr : ∀ i j, (A i j).im = 0) (hB : ∀ i j, (B i j).im = 0)
+    (hDr : ∀ i j, (D i j).im = 0) (i j : ι ⊕ κ) :
+    ((Matrix.fromBlocks A B B.conjTranspose D) i j).im = 0 := by
+  cases i <;> cases j <;> simp [Matrix.fromBlocks, hAr, hB, hDr]
+
+/-- A joint tilt acting on the varied coordinates preserves the local
+entropy bound whenever its complete joint form retains the stated gap. -/
+theorem log_average_row_peak_le (N : (ι → ℝ) →ₗ[ℝ] F) (J : (κ → ℝ) →ₗ[ℝ] F)
+    (C : (κ → ℝ) →ₗ[ℝ] (τ → ℝ)) {t γ M β : ℝ}
+    (hγ : 0 < γ) (hM : 0 < M) (hβ : 0 < β) (ht : 0 ≤ t) (hN : (gram N).PosDef)
+    (hlo : ∀ (x : ι → ℝ) (y : κ → ℝ), γ*(∑ i, (y i)^2) ≤
+      ‖N x+J y‖^2-t*(∑ i,(C y i)^2))
+    (hhi : ∀ y : κ → ℝ, ‖J y‖^2 ≤ M*(∑ i,(y i)^2)) :
+    let A := gram N
+    let B := mixedGram N J
+    let D := tiltedPrecision (gram J) (rows C) t
+    let I := ∫ x, Real.exp (β*logPeakGain A B D x) ∂(GaussianRealRows.law N β)
+    0 < I ∧
+    2*Real.log I = Real.log D.det.re - Real.log (D-B.conjTranspose*A⁻¹*B).det.re ∧
+    Real.log I ≤ (Fintype.card κ:ℝ)/2*Real.log (M/γ) := by
+  intro A B D I
+  have hDreal : ∀ i j, (D i j).im = 0 := tiltedPrecision_real _ _ _ (gram_real J) (rows_real C)
+  have hDlo (y : κ → ℂ) : γ*(∑ i, ‖y i‖^2) ≤ quadratic D y := by
+    rw [GaussianRealRows.complex_mass,quadratic_real_split D hDreal,mul_add]
+    apply add_le_add
+    all_goals
+      rw [tiltedPrecision_quadratic,gram_real_quadratic,rows_real_mass]
+      simpa only [map_zero,zero_add] using hlo 0 _
+  have hd : D.PosDef := posDef_of_lower _ (tiltedPrecision_isHermitian _ _ _ (gram_isHermitian J))
+    hγ hDlo
+  have hjoint (x : ι → ℂ) (y : κ → ℂ) :
+      γ*(∑ i, ‖y i‖^2) ≤ quadratic (Matrix.fromBlocks A B B.conjTranspose D) (Sum.elim x y) := by
+    have hreal : (realEmbed fun i => ((Sum.elim x y) i).re) =
+        Sum.elim (realEmbed fun i => (x i).re) (realEmbed fun i => (y i).re) := by
+      funext i
+      cases i <;> rfl
+    have himag : (realEmbed fun i => ((Sum.elim x y) i).im) =
+        Sum.elim (realEmbed fun i => (x i).im) (realEmbed fun i => (y i).im) := by
+      funext i
+      cases i <;> rfl
+    rw [GaussianRealRows.complex_mass,quadratic_real_split _
+      (fromBlocks_real A B D (gram_real N) (mixedGram_real N J) hDreal),hreal,himag,mul_add]
+    apply add_le_add
+    all_goals
+      rw [quadratic_row_joint]
+      exact hlo _ _
+  have hDhi (y : κ → ℂ) : quadratic D y ≤ M*(∑ i, ‖y i‖^2) := by
+    rw [tiltedPrecision_quadratic,GaussianRealRows.gram_quadratic,GaussianRealRows.complex_mass y,mul_add]
+    exact (sub_le_self _ (mul_nonneg ht (sum_nonneg fun _ _ => sq_nonneg _))).trans
+      (add_le_add (hhi _) (hhi _))
+  exact log_average_peak_le A B D hN hd (gram_real N) (mixedGram_real N J) hDreal hγ hM hβ hjoint hDhi
+
+end RowMaps
+
+end Mettapedia.ProbabilityTheory.GaussianConditionalPeaks
