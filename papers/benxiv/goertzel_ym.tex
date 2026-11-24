@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/25fb14310fa9efcd4fa06194a943267d29949b21/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ea4bc7c4cdab4016c1d3db2f1284d876692b26dd/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/73fb4c5cf1102f0222f88a0e9b2d5e925fba1ec7/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/73fb4c5cf1102f0222f88a0e9b2d5e925fba1ec7/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -97,9 +97,12 @@ pin-score mean has order \(s\) at identity pins, including for zero-mean
 directions. The two older layers admit a joint rooted translation whose
 aligned kinetic source removes exactly the within-row variance.
 The kernels and the primitive Wilson force have local second-moment
-bounds under the full thermally pinned law. An analytic comparison gives
-a positive two-layer Hessian reserve at identity for a specified localized
-curvature class.
+bounds under the full thermally pinned law. At fixed history depth, an
+analytic two-replica argument gives full-Haar covariance decay at flat
+retained fields with thermal pins. It pays the signed current reserve
+at identity pins for directions of arbitrary support. Lean verifies
+the exact switching and affine partition-response identities used in
+the argument.
 
 The repeatable weak-coupling step requires fresh sources from each
 generated form, depth-uniform signed reserves on the regular retained
@@ -20075,8 +20078,261 @@ ancestor site the number of potential free roots is at most
 terms decay as \(e^{-\eta R}\) up to the displayed prefactors. For
 larger separations the bound retains a distance-independent exit
 error, which prevents summing the covariance row uniformly in volume.
-Extending the bound requires comparison across connected bad interfaces
-under the full law, or a direct estimate of the signed active pairing.
+
+\paragraph{Unconditioned decay at fixed history depth.}
+An analytic argument with two replicas removes the spatial window in the
+preceding bound. Fix \(\alpha>0\), depth \(j\), and a positive chart radius
+\(r_0'\) with \(3r_0'\leq r_0\). Let \(\mu\) be the full Haar history law at a
+flat retained field, with an arbitrary set of original pins. The pins have
+logarithms of norm at most \(r_0\) and satisfy the thermal budget \(u_P\).
+All other roots, indexed by \(I\), are free. Write \(H=H(0,u_P)\),
+\(\tau=\sigma(1-\cos r_0')\), and \(q=e^{H-\beta\tau}\).
+The following calculation retains \(\gamma,\lambda,\eta\) from the fixed-depth
+chart estimate. It applies also to bounded measurable marks whose restriction
+to every regular free chart with exterior fixed is continuous.
+
+Take two independent samples of \(\mu\) and let \(B\subset I\) be the union
+of their failed root caps of radius \(r_0'\). Each assignment of the witnesses
+in a prescribed set \(T\) to the two copies costs at most \(q^{|T|}\), by
+independence of the samples and the pattern bound in each. Hence
+\(\Pr(T\subset B)\leq(2q)^{|T|}\). Enlarge \(B\) to \(E\) by including the
+free support of every factor that meets \(B\), and put \(D=I\setminus E\).
+Every root in \(E\) has a witness in \(B\) at distance at most four. Join
+distinct roots of \(B\) at distance at most twelve. The choice of witness
+for an \(E\)-root does not change its component, and all \(E\)-roots met by
+a single factor have witnesses in the same component. These assertions
+follow by adding the two witness distances and the factor diameter.
+
+Split the duplicated integral by the exact set \(B\), then integrate \(D\)
+in each replica with its restricted Haar reference. All factors meeting
+\(D\) see only regular exterior roots or the original pins. Their one-copy
+partition is \(Z_D(b)\), where \(b\) is the exterior data, and their normalized
+law is the regular conditional chart law. The other factors depend only
+on \(E\) and the original pins. They cancel from the comparison of
+orientations that exchange the two samples on one component of \(E\).
+In detail, for each fixed \(B\) keep the product reference on the paired
+\(E\)-values and average over the orientations \(\omega\in\{0,1\}^{\mathrm{comp}(B)}\).
+Each orientation is a product-Haar-preserving permutation, and the exact
+\(B\)-indicator and paired exterior-only weight are invariant. The part
+of the weight depending on orientation is \(Z_D(b^\omega)Z_D(b^{\bar\omega})\).
+The reference volume of the two chart rectangles and the original squared
+history partition remain in this identity. This averaging can be done
+directly on ordered exterior pairs by \ymprob{ReplicaSwitching}, so it
+requires no choice of an unordered-pair representative. The averaged
+orientation integral gives back the original two-sample law.
+
+The logarithm of \(Z_D\) has a spatially localized exact decomposition.
+Order the regular exterior roots seen by \(D\), add them successively to
+an identity exterior, and write \(J_i\) for the increment at root \(i\).
+In each \(J_i\), let the earlier roots further than \(s\) from \(i\) have
+value one, and telescope in the integer radius \(s\). This gives
+\(\log Z_D(b)=\log Z_D(1)+\sum_{i,s}J_{i,s}(b)\) with \(J_{i,s}\) supported
+within \(s\) of \(i\). The original pins are held fixed, including in
+\(Z_D(1)\). Define
+\[
+ N(s)=4\sum_{a=1}^{j+1}16^a\,(2\lfloor s\rfloor+1)^4,
+ \qquad M_0=\max(2,4\alpha),
+ \qquad K_Z=e^{5\eta}\bigl(134 M_0+(67M_0)^2e^{\lambda/2}\bigr).
+\]
+For \(\beta\geq1\), every \(J_{i,s}\) has absolute value at most
+\(\beta^2 K_ZN(s)e^{-\eta s}\). Indeed, changing one earlier root is a mixed
+two-exterior increment. If its distance from \(i\) exceeds four, the
+mixed increment is bounded by the affine chart covariance estimate for
+two singleton patches above. For shorter distances its absolute value is at
+most \(134\beta M_0\), by the pointwise cost bound for changing root \(i\).
+Sum these bounds over the shell \((s-1,s]\). The innermost term is just a
+one-root increment and satisfies the same envelope. The Lean integral
+estimate \path{abs_affineLogPartition_mixed_le} obtains the mixed increment
+from the covariance along the exact affine rectangle.
+
+For every pair \((i,s)\), the sum
+\(J_{i,s}(b^\omega)+J_{i,s}(b^{\bar\omega})\) is an even function of its
+orientation signs. Its exponential is a positive factor of the paired
+partition. Split it into a constant baseline and a nonnegative remainder,
+choosing the baseline to be the exponential of minus the bound on the
+absolute paired potential. Introduce an active flag for the remainder.
+Conditional on the oriented fields, flags are independent and the
+probability of activating \((i,s)\) is at most
+\(w_s=4\beta^2K_Z N(s)e^{-\eta s}\), using \(1-e^{-u}\leq u\).
+Thus the exact joint weight pays for any specified set of flags by the
+product of its activation bounds. The finite expansion and the
+disconnected-component switching identity are proved in
+\ymprob{ReplicaSwitching}. In a fixed flagged graph, flipping all active
+components meeting one odd mark reverses its sign and leaves the other
+mark unchanged if their supports are disconnected.
+
+Let \(F,G\) be the two local marks, of global sup bounds \(A_\infty,B_\infty\),
+anchored at \(l,k\) with support radii four. The paired difference identity
+represents \(2\operatorname{Cov}_\mu(F,G)\) as the expectation of
+\((F(x)-F(y))(G(x)-G(y))\). After integrating the two regular interiors,
+this consists of the two regular covariances and the product of differences
+of the conditional means. The expected chart variances are at most their
+actual Haar variances by the variance tower. Cauchy--Schwarz therefore
+bounds the contribution of the regular covariances, after division by two,
+by \(e^{\lambda/2-\eta d(l,k)}\sqrt{\operatorname{Var}_\mu F\,\operatorname{Var}_\mu G}\).
+
+For the conditional-mean difference at \(l\), hold only the \(E\)-values
+within radius \(t\) of \(l\) at their given orientations and replace the
+others by one. Telescope from \(t=4\). The summand is an odd mark of signs
+within this radius and has absolute value at most \(A_\infty\beta v_t\),
+where \(v_4=2\) and, for \(t>4\),
+\(v_t=134M_0e^{\lambda/2+3\eta}N(t)e^{-\eta t}\).
+For the shell bound the mark is independent of the exterior root being
+changed. The chart mean derivative is a covariance against the sum of
+at most 67 changed factors, with anchors at distance at most two from
+that root. Use the same expansion at \(k\). Outside the chart boundary
+of \(D\), held values affect a conditional mean only through the local mark.
+
+After summing the weighted orientations, the two odd summands of radii
+\(t,u\) contribute only on flagged graphs that connect their supports.
+Enlarge that graph to bad roots and
+active-factor vertices. The bad-root edges have range twelve. The active
+vertex \((i,s)\) joins all bad roots within \(s+4\) of \(i\), which includes
+witnesses for every sign it sees. The endpoints of the enlarged path can be
+taken among the bad roots within \(t+4\) of \(l\) and \(u+4\) of \(k\).
+Take a simple path, so every bad root and every active vertex is charged
+only once. A specified path with \(m\) bad vertices has probability at most
+\((2q)^m\) times the product of its flag bounds. The flag bounds are
+uniform in the oriented fields, and the bad-set probability comes from
+the original two-sample law.
+
+Put \(\zeta=\eta/4\) and
+\begin{align*}
+ D_*={}&N(12)e^{12\zeta}
+       +4K_Z\sum_{s\geq0}N(s)N(s+4)^2 e^{2\zeta(s+4)-\eta s},\\
+ P_0={}&\sum_{t\geq4}v_t N(t+4)e^{\zeta t},\qquad
+ P_1=\sum_{u\geq4}v_u e^{\zeta u},\qquad C_{\mathrm{sp}}=2e^{8\zeta}P_0 P_1.
+\end{align*}
+All series are finite by exponential decay against a polynomial. Weight
+each step by the exponential of its possible displacement at rate \(\zeta\).
+A short edge has row cost \(N(12)e^{12\zeta}\). A step through an active
+vertex of radius \(s\) has row cost at most \(w_sN(s+4)^2e^{2\zeta(s+4)}\),
+counting its possible centers and its possible next bad roots. Total row
+cost is at most \(\beta^2D_*\). Dropping simplicity after charging the
+witness paths bounds the connection probability by
+\[
+ \frac{2q\,N(t+4)}{1-2q\beta^2 D_*}\,
+   e^{\zeta(t+u+8)-\zeta d(l,k)}.
+\]
+The initial bad vertex supplies the first \(2q\). Take \(\beta\) above the
+chart threshold, above one, and at least
+\(2[H+\log(32D_*/\tau^2)]/\tau\). Then \(2q\beta^2D_*\leq1/2\), by
+\(\beta^2e^{-\beta\tau/2}\leq8/\tau^2\). Summing the marked radii gives
+\begin{equation}
+ |\operatorname{Cov}_\mu(F,G)|\leq
+ e^{\lambda/2-\eta d(l,k)}\sqrt{\operatorname{Var}_\mu F\,\operatorname{Var}_\mu G}
+ + C_{\mathrm{sp}}A_\infty B_\infty\,\beta^2 q\,e^{-\zeta d(l,k)}.
+ \label{eq:fixed-depth-full-haar-decay}
+\end{equation}
+The constants and threshold precede volume, original pin set and values,
+flat retained fields including their holonomy, and the two marks. This is
+an analytic application of the formal identities and chart bounds. Its
+dependence on the fixed history depth is explicit.
+
+\paragraph{The signed current reserve at identity pins.}
+For \(4\leq\alpha\leq8\), keep the same fixed history depth and take the
+retained field and the selected current roots at the identity. Now
+\(u_P=0\). Write \(Y\) for the extension of the selected direction \(A\) by
+zero, \(m\) for the stationary complementary shift extended by zero,
+and \(x\) for the full logarithmic field with the selected roots zero.
+Let \(H_f(x)\) be an individual factor of the actual chart cost. The
+formulas below use the exact log-Haar correction of
+\ymlean{WilsonCurrentStationaryResponse}. Put \(a_i(x)=(\sin\|x_i\|/\|x_i\|)^2\),
+with its continuous value at zero, and put \((am)_i=a_i m_i\).
+The score \(F\) is the sum of \(F_f=D H_f(x)[Y]\). Its stationary
+residual is the sum of the marks
+\begin{align*}
+ R_f(x)&=D H_f(x)[Y+am]-D^2H_f(0)[x,Y+m],\\
+ R_i^{\mathrm H}(x)&=-2D a_i(x)[m_i]-(4/3)\langle x_i,m_i\rangle .
+\end{align*}
+Here the sums of all the subtracted linear terms vanish by the
+stationary equation. Both the compensated expression and its Haar
+term are retained. The residual has mean zero under the actual
+complementary law by the Ward identity and the identity-pin score
+symmetry. Thus the signed pairing is \(\operatorname{Cov}_\mu(F,R)\).
+
+For a nonempty factor support \(S_f\), let \(t_f=\max_{i\in S_f}\|x_i\|\),
+\(y_f=\sum_{i\in S_f}\|Y_i\|\), and
+\(z_f=y_f+\sum_{i\in S_f}\|m_i\|\); for the singleton Haar mark set
+\(z_i=\|m_i\|\). Each factor has zero first derivative at the identity
+because its nonnegative cost is zero there. Use the existing bounds
+\(c_2=2\,\texttt{factorFourthBudget}\),
+\(c_3=2\,\texttt{factorThirdBudget}+2r_0'\,\texttt{factorFourthBudget}\),
+and \(c_g=2\,\texttt{globalFactorBudget}\). Masking outside \(S_f\), the
+second and third derivatives on the radius-\(r_0'\) box are bounded by
+\(c_2\beta\) and \(c_3\beta\). The latter follows by varying the
+third derivative at zero with the proved fourth derivative bound.
+On the whole log-Haar cube the second derivative is bounded by
+\(c_g\beta^2\). Taylor's theorem and \(|a_i-1|\leq\|x_i\|^2/3\) give,
+when \(t_f\leq r_0'\),
+\[
+ |F_f|\leq c_2\beta y_f t_f,
+ \qquad |R_f|\leq (c_3/2+c_2r_0'/3)\beta z_f t_f^2.
+\]
+The global sup bounds are \(J_F\beta^2 y_f,J_R\beta^2 z_f\), where
+\(J_F=\pi c_g\) and \(J_R=\max\{\pi(c_g+c_2),2+4\pi/3\}\), with the
+latter also covering the Haar mark. For this singleton bound,
+\(\sin t/t=\int_0^1\cos(ut)\,du\) gives the derivative bound one for
+its square. The marks on the group are defined by the logarithm off
+its Haar-null cut. They are continuous in every regular free chart
+with exterior fixed.
+
+Set \(c_0=2\sigma/\pi^2\) and \(M_b=e^H b!/\tau^b\) for integers
+\(b\geq0\). The singleton source and
+\(1-\cos t\geq2t^2/\pi^2\) for \(0\leq t\leq\pi\) give second
+and fourth moments of \(t_f\) at most \(33 e^H/(\beta c_0)\) and
+\(66 e^H/(\beta^2 c_0^2)\), respectively.
+The bad part of this factor costs at most \(33q\), and
+\(\beta^b q\leq M_b\). Consequently the \(L^2\) bounds
+\(L_F \sqrt\beta\,y_f\) and \(L_R z_g\) hold for the score and every
+residual mark, respectively, with
+\begin{align*}
+ L_F^2={}&33(c_2^2 e^H/c_0+J_F^2 M_3),\\
+ L_R^2={}&33\bigl(2(c_3/2+c_2r_0'/3)^2 e^H/c_0^2+J_R^2 M_4\bigr)+J_R^2.
+\end{align*}
+Applying \eqref{eq:fixed-depth-full-haar-decay} to each pair of these
+marks gives an entry bound \(K_1\sqrt\beta\,y_f z_g e^{-\zeta d(f,g)}\),
+where \(K_1=e^{\lambda/2}L_F L_R+C_{\mathrm{sp}}J_F J_R M_6\) and
+the distance is between the factor anchors. The anchors have
+multiplicity at most \(68N(2)\) per coarse site: each nonempty support
+has a root within distance two and each root has at most 67 factors,
+with one extra singleton Haar mark. Therefore both rows and columns
+of \(e^{-\zeta d(f,g)}\) sum to at most
+\[
+ R_\zeta=68N(2)\sum_{b\geq0}(2b+1)^4 e^{-\zeta\max(b-1,0)}.
+\]
+The support and incidence bounds give
+\(\sum_f y_f^2\leq(33\cdot67)\|A\|_2^2\) and
+\(\sum_g z_g^2\leq(33\cdot67+1)(\|A\|_2^2+\|m\|_2^2)\).
+The known kinetic estimate on the stationary shift implies
+\(\|m\|_2^2\leq C_m\|A\|_2^2\), with
+\(C_m=134\,\texttt{factorFourthBudget}/\gamma\), by the fixed-depth
+classical gap. Weighted Cauchy--Schwarz then proves the signed
+pairing bound \(C_{\mathrm{pair}}\sqrt\beta\,\|A\|_2^2\) for
+\[
+ C_{\mathrm{pair}}=K_1 R_\zeta
+     \sqrt{(33\cdot67)(33\cdot67+1)(1+C_m)}.
+\]
+In addition to the preceding thresholds, take
+\(\beta\geq(2 C_{\mathrm{pair}}/\texttt{currentRate})^2\) and impose
+the normalizer and stationary contact thresholds of
+\path{active_reserve_of_signed_pair} in \ymlean{WilsonCurrentMarginalResponse}.
+The theorem applies analytically to the full law and yields
+\[
+ G''(0)\ \geq\ \bigl((3/8)\beta\,\texttt{currentRate}+2/3\bigr)\|A\|_2^2
+                  +(4/3)\|m\|_2^2 .
+\]
+In particular the estimate allows selected directions with arbitrary
+support and takes its coupling threshold before volume and direction.
+The specialization of the connected path estimate and the residual
+summation are analytic. The whole-history threshold
+\path{fixedSmallFieldBeta} already grows at least as
+\(2\pi^2(4194304+64e^2)(65536+32/\alpha)17^j\), by the definition of
+the fixed classical Hessian rate. A linear-depth result requires
+estimates on the current generated action with constants independent
+of history depth. The curved retained chart, source centers and
+discarded covariance of transported physical marks remain separate
+quantitative obligations.
 
 \paragraph{A thermal-size held variance at identity pins.}
 The following finite-dimensional asymptotic calculation uses the actual
@@ -24677,9 +24933,17 @@ dominated by independent site percolation with probabilities given by
 the single-site total variation diameters over admissible boundary
 values. Their construction bounds each disagreement probability even
 after the earlier coupling exposures. The full-Haar Wilson pattern
-tail bounds simultaneous chart failures under one law. A
-coupling or connected estimate for the normalized continuous kernels
-is a further input here.
+tail bounds simultaneous chart failures under one law. The construction
+above uses a joint exterior integral at fixed depth. A depth-uniform
+estimate for the actual running kernels remains a further input.
+Chayes, Machta and Redner \cite{chayes-machta-redner}, equations (13)--(14),
+start from two copies of a short-range ferromagnetic Ising model with
+finite external fields on a graph of bounded degree. They encode
+the two spins at a site as one four-state variable and obtain a
+positive graphical weight with cluster switches. The Wilson proof
+above uses component signs after integrating the continuous regular
+variables. Its bonds are supported on the resulting partition
+increments, and its path bound uses the full-Haar failed-root tail.
 Bricmont and Kupiainen's resummed expansion \cite{bricmont-kupiainen},
 Section~2, treats real, translation-invariant lattice interactions: a
 finite-range completely analytic reference plus a sufficiently small
@@ -25149,6 +25413,12 @@ J.~van den Berg and C.~Maes,
 \emph{Disagreement percolation in the study of Markov fields},
 Annals of Probability \textbf{22}(2), 749--763 (1994).
 \href{https://ir.cwi.nl/pub/1472/1472D.pdf}{Primary text}.
+
+\bibitem{chayes-machta-redner}
+L.~Chayes, J.~Machta and O.~Redner,
+\emph{Graphical representations for Ising systems in external fields},
+Journal of Statistical Physics \textbf{93}(1--2), 17--32 (1998).
+\href{https://arxiv.org/abs/cond-mat/9806312}{arXiv:cond-mat/9806312}.
 
 \bibitem{blp-bounded-spins}
 J.~Bricmont, J.~L.~Lebowitz and C.~E.~Pfister,
