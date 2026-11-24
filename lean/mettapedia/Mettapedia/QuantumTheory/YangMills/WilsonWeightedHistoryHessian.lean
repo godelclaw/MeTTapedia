@@ -224,6 +224,73 @@ theorem abs_fixedLogHamiltonian_entry_le (n j : ℕ) {β α : ℝ}
       change (∑ f, β*a f*‖u‖*‖v‖)+β*J*‖u‖*‖v‖ = β*((∑ f, a f)+J)*‖u‖*‖v‖
       simp only [mul_add, add_mul, Finset.mul_sum, Finset.sum_mul]))
 
+/-- A changed field at root `k` affects the force at `i` through the
+same mixed-entry majorant as the Hessian. -/
+theorem fixedLogHamiltonian_spike_force_difference_le (n j : ℕ) {α β : ℝ}
+    (hα : 0 ≤ α) (hα8 : α ≤ 8) (hβ : 1 ≤ β) (V : Field n)
+    (B C : HistoryTangent n j) (hB : ∀ i, ‖B i‖ ≤ (1/66:ℝ))
+    (hC : ∀ i, ‖C i‖ ≤ (1/66:ℝ))
+    (i : NoiseIndex n j) (u : Vector) :
+    |fderiv ℝ (fixedLogHamiltonian n j β α V) C (Pi.single i u) -
+      fderiv ℝ (fixedLogHamiltonian n j β α V) B (Pi.single i u)| ≤
+      β*(∑ k, entryMajorant n j k i*‖C k-B k‖)*‖u‖ := by
+  let H := fixedLogHamiltonian n j β α V
+  let A := C-B
+  let U : HistoryTangent n j := Pi.single i u
+  let f (t : ℝ) := fderiv ℝ H (B+t • A) U
+  have hX (t : ℝ) (ht : t ∈ Icc (0:ℝ) 1) (k : NoiseIndex n j) :
+      ‖(B+t • A) k‖ ≤ (1/66:ℝ) := by
+    exact Mettapedia.ProbabilityTheory.LogConcave.norm_affine_segment_le (hB k) (hC k) ht
+  have hd (t : ℝ) (ht : t ∈ Icc (0:ℝ) 1) :
+      HasDerivAt f (fderiv ℝ (fderiv ℝ H) (B+t • A) A U) t := by
+    have hH := contDiffAt_logHamiltonian n j β α V (B+t • A)
+      (by norm_num : 0 ≤ (1/66:ℝ)) le_rfl (hX t ht)
+    have hc : ContDiffAt ℝ 1 (fderiv ℝ H) (B+t • A) :=
+      hH.fderiv_right (by norm_num)
+    have h := (hc.differentiableAt (by norm_num)).hasFDerivAt.comp_hasDerivAt t
+      (((hasDerivAt_id t).smul_const A).const_add B)
+    simpa only [f, Function.comp_apply, id_eq, one_smul, ContinuousLinearMap.map_zero, add_zero] using
+      h.clm_apply (hasDerivAt_const t U)
+  have hb (t : ℝ) (ht : t ∈ Ico (0:ℝ) 1) :
+      ‖fderiv ℝ (fderiv ℝ H) (B+t • A) A U‖ ≤
+        β*(∑ k, entryMajorant n j k i*‖C k-B k‖)*‖u‖ := by
+    rw [Real.norm_eq_abs]
+    have he : fderiv ℝ (fderiv ℝ H) (B+t • A) A U =
+        ∑ k, fderiv ℝ (fderiv ℝ H) (B+t • A) (Pi.single k (A k)) U := by
+      have ha := congrArg (fun a : HistoryTangent n j =>
+        fderiv ℝ (fderiv ℝ H) (B+t • A) a U) (Finset.univ_sum_single A).symm
+      simpa only [map_sum, _root_.sum_apply] using ha
+    rw [he]
+    apply (abs_sum_le_sum_abs _ _).trans
+    simp only [Finset.sum_mul, Finset.mul_sum]
+    apply sum_le_sum
+    intro k _
+    exact (abs_fixedLogHamiltonian_entry_le n j hα hα8 hβ V (B+t • A)
+      (hX t (Ico_subset_Icc_self ht)) k i (A k) u).trans_eq (by
+        change β*entryMajorant n j k i*‖C k-B k‖*‖u‖ = _
+        ring)
+  have h := norm_image_sub_le_of_norm_deriv_le_segment_01'
+    (fun t ht => (hd t ht).hasDerivWithinAt) hb
+  simpa only [f, A, U, H, one_smul, zero_smul, add_zero, add_comm B (C-B), sub_add_cancel,
+    Real.norm_eq_abs] using h
+
+theorem fixedLogHamiltonian_spike_force_eq_of_local_agreement (n j : ℕ) {α β : ℝ}
+    (hα : 0 ≤ α) (hα8 : α ≤ 8) (hβ : 1 ≤ β) (V : Field n)
+    (B C : HistoryTangent n j) (hB : ∀ i, ‖B i‖ ≤ (1/66:ℝ))
+    (hC : ∀ i, ‖C i‖ ≤ (1/66:ℝ))
+    (i : NoiseIndex n j) (u : Vector)
+    (he : ∀ k, dist (origin n j k) (origin n j i) ≤ 4 → C k = B k) :
+    fderiv ℝ (fixedLogHamiltonian n j β α V) C (Pi.single i u) =
+      fderiv ℝ (fixedLogHamiltonian n j β α V) B (Pi.single i u) := by
+  have h := fixedLogHamiltonian_spike_force_difference_le n j hα hα8 hβ V B C hB hC i u
+  have hz (k : NoiseIndex n j) : entryMajorant n j k i*‖C k-B k‖ = 0 := by
+    by_cases hk : dist (origin n j k) (origin n j i) ≤ 4
+    · rw [he k hk, sub_self, norm_zero, mul_zero]
+    · rw [entryMajorant_eq_zero_of_far n j k i (lt_of_not_ge hk), zero_mul]
+  simp only [hz, sum_const_zero, mul_zero, zero_mul, abs_nonpos_iff, sub_eq_zero] at h
+  exact h
+
+
 /-- Fixed-depth localization rate. The factor row bound and the positive
 curved-history gap determine it before the volume and retained field. -/
 def weightRate (α : ℝ) (j : ℕ) : ℝ := min (1/16) (curvedHessianRate α j/(32*rowBudget))
