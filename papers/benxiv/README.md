@@ -510,8 +510,14 @@ generated density and next normalized kernel. The explicit bound
 requires a larger cap than the thermal cutoff of the proposed
 iteration. On a smooth chart the centered tilt leaves the stationary
 equation unchanged and loses at most its amplitude times `exp(R)`
-against the selected coordinate mass at chart radius `R`. The full-law
-center estimate and depth-uniform curvature reserve remain open.
+against the selected coordinate mass at chart radius `R`. Under the
+fully normalized centered tilt, each specified chart failure at either
+history level still costs one exponential tail factor. The cavity exit
+error scales with the cavity size and the bound of the mark, independent
+of how many current roots are tilted. This pays the complement at a
+fixed auxiliary radius and retains the exact conditional chart mass.
+The centered moment inside that cavity at the required thermal scale
+and the depth-uniform signed reserve remain open.
 
 The averaged-kernel response interface includes actual coherent-pattern
 exponential sources under the unrestricted original Wilson law and the

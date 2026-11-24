@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/23a430a2dea852cc441b950a059f542612f2c90e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/23a430a2dea852cc441b950a059f542612f2c90e/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cc8040f96314bb82ac6929a97bbe5dfac7dfe62d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cc8040f96314bb82ac6929a97bbe5dfac7dfe62d/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -20443,7 +20443,48 @@ to a smooth cost leaves its derivative at \(b\) unchanged. At a point with
 \(\tau e^R\sum_{i\in T}\|v_i\|^2\) for \(\tau\geq0\). Thus an existing gap
 \(\gamma\) against the total squared norm keeps at least half its value for
 \(\tau\leq\gamma/(2e^R)\). The estimate requires a chart with the original
-Hessian bound and leaves the complementary Haar contribution open.
+Hessian bound.
+
+\paragraph{Local chart exits under the normalized centered tilt.}
+In \ymlean{WilsonHistoryCollarConcentration}, keep a fixed finite history
+depth \(j\) and write \(\sigma_j=\texttt{curvedNoiseSourceRate}(\alpha,j)\)
+and \(C=48+5\alpha/2\). An additive source with continuous one-root terms
+\(0\leq Q_i(v)\leq(\beta\sigma_j/2)\,\mathrm{potential}(v)+e\), \(e\geq0\),
+tilts each original Haar or Dirac factor exactly. The normalized product
+reference and the original interacting weight recover the full tilted law.
+In each local Laplace ratio the tilt leaves at least half of the numerator's
+radial damping and increases the denominator before the common one-root
+normalizer. This adds \(8\log 2+e\) per root to the shell entropy. Its rate
+\(\sigma_j\) stays the same. The bound for a probe on a set \(S\) costs
+\(\exp(H|S|)\), where
+\[
+ U=u_P+\frac{8\log 2+e}{C},\qquad
+ H=2\,\texttt{curvedShellBudget}(\alpha,j,u_V,U)+1.
+\]
+The actual exterior pins still satisfy the original budget \(u_P\).
+
+For the first generated law take \(j=1\) and tilt the exact history only
+on current roots by \(t\beta\sum_{i\in T}\mathrm{potential}(u_i c_i^{-1})\),
+with \(0\leq t\leq\sigma_1/4\). The earlier center budget gives \(e=2tu_C\).
+The resulting history pushes forward to the literally tilted current law.
+Let \(\mu_t\) be the history law and let \(A_D\) require the roots in \(D\)
+to lie in the radius-\(r\) chart, \(0<r\leq\pi\). For every prescribed failure
+pattern \(S\) among current or older roots, the probability is at most
+\(q^{|S|}\), where \(q=\exp(H-\beta\sigma_1(1-\cos r))\). Thus
+\ymlean{WilsonGeneratedRegionalTail} gives
+\[
+ \left|\int F\,d\mu_t-\mu_t(A_D)\int F\,d\mu_t(\cdot\mid A_D)\right|
+ \leq \|F\|_\infty |D|q
+\]
+for bounded measurable marks. The support of the tilt can include
+every current root. Only the probe or cavity size enters the price.
+With a fixed auxiliary chart radius and budgets of order
+\(p^2\), \(p=p_0(1+\log\beta)^2\), the positive entropy in the exponent of
+\(q\) grows as \(O((1+\log\beta)^4)\). Even a logarithmic-radius cavity
+then has exponentially small exit error at large \(\beta\). The remaining
+centered-moment estimate concerns the actual regular cavity under the
+exterior distribution, and the nominal thermal cutoff still requires
+that sharper estimate.
 
 \paragraph{The signed current reserve at identity pins.}
 For \(4\leq\alpha\leq8\), keep the same fixed history depth and take the
@@ -22427,7 +22468,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/23a430a2dea852cc441b950a059f542612f2c90e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{23a430a2de}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/cc8040f96314bb82ac6929a97bbe5dfac7dfe62d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{cc8040f963}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -22462,7 +22503,9 @@ with its exact normalized exterior weights.
 \ymlean{WilsonGeneratedRegionalTail} identifies the exact pinned
 first-generated marginal and proves
 \path{currentLaw_centered_failure_pattern} at thermally curved retention
-and \path{centeredTilt_reserve} on a smooth chart.
+and \path{centeredTilt_reserve} on a smooth chart. The exact normalized
+tilted law also satisfies \path{pinnedHistory_chart_failure_pattern_under_currentTilt}
+and \path{pinnedHistory_integral_sub_chart_cond_le_under_currentTilt}.
 
 \item[Cell sectors and thermal cutoff contacts.]
 \ymanalysis{PolynomialCutoff} proves \path{contDiff_cutoff},
