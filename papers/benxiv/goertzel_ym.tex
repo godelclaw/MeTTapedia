@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ec8d0ce65cfc55edb19794056d32387fe4dd6792/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ec8d0ce65cfc55edb19794056d32387fe4dd6792/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5a6c8079fd8ff34a426ee8c65e6ea9c15625811d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5a6c8079fd8ff34a426ee8c65e6ea9c15625811d/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -20258,9 +20258,9 @@ root potential times \(\beta\) on the interacting collar to be at most
 arbitrarily many finite flag radii. Lean proves a row factor at most
 one half for \(\beta\geq\max\{1,2[H+\log(1+32D_{\exp}/\tau^2)]/\tau\}\).
 This row threshold depends on the fixed depth and precedes volume.
-The exact covariance sum over the bad masks is formalized. Combining its
-weights, the conditional flags and the marked path and variance bounds
-to obtain \eqref{eq:fixed-depth-full-haar-decay} remains analytic.
+The exact covariance sum over the bad masks is formalized. The regular
+interior part has the full-law bound below. The estimate on the remaining
+exterior mean products via the flags and marked paths is analytic.
 
 \paragraph{Exact shell factors and thermal boundary increments.}
 \ymlean{WilsonCollarPartition} constructs the interacting regional
@@ -20322,10 +20322,26 @@ interacting costs. For a flat retained field, use the chart threshold
 \(3r\leq\texttt{fixedSmallFieldRadius}(\alpha,j)\), and impose the
 regular logarithmic radius on the exterior roots. In each exterior
 configuration, the potential of each pinned root times \(\beta\) is at
-most \(P\), with \(P\geq\beta r^2/2\). Two singleton changes separated by \(d>4\)
-give an exact affine rectangle. For
-\(A=2212(48+5\alpha/2)P\), its mixed log-partition difference is
-bounded by \(A^2e^{\lambda/2-\eta d}\), with \(\lambda,\eta\) as above.
+most \(P\), with \(P\geq\beta r^2/2\). For a curved retained field,
+\ymlean{WilsonCollarSpatial} supplies the same chart construction with
+\(3r\leq\texttt{curvedRegularRadius}(\alpha,j)\).
+It uses \(0<\alpha\leq8\), the thermal threshold and chord bound of the
+curved log-Hamiltonian estimate, and the Hessian coefficients
+\(L=\gamma_j/2\), \(U=4422\,\texttt{factorFourthBudget}+64e^2\)
+after dividing by \(\beta\).
+The upper bound follows from the two sums of the symmetric mixed-entry
+majorant. In either chart, given lower and upper coefficients \(L,U\)
+and a retained plaquette budget \(u_V\) in units of \(\beta\) times potential,
+set
+\[
+ \lambda=\frac{1}{4096(3+2U/L)^{12}},\qquad \eta=\lambda/32,\qquad
+ A=2212\bigl((48+5\alpha/2)P+128u_V\bigr).
+\]
+For curved retained chords at most \(\theta\), the budget is
+\(u_V=\beta\theta^2/2\). Flat retention has \(u_V=0\) and recovers
+the flat chart constants. Two singleton changes separated by \(d>4\)
+give an exact affine rectangle with mixed log-partition difference
+bounded by \(A^2e^{\lambda/2-\eta d}\).
 
 Summing over the earlier roots added by each radius increment gives
 the following bound for every ordered shell, including radius zero,
@@ -20336,17 +20352,23 @@ coincident links and the near shells:
                   \texttt{volumeFactor}(\eta/8,j)\bigr]e^{-7\eta s/8}.
 \]
 Here \texttt{volumeFactor} is the exact root multiplicity times the
-uniform exponential torus count. At fixed \(\alpha,j,P\) all these
-constants precede volume, retained flat field, region, exterior
-values and ordering. For thermal exterior budgets and a thermal
-radius, the amplitude depends on \(P\) with no additional power of
-\(\beta\). Lean proves that the actual paired regular shell factor
+uniform exponential torus count. At fixed \(\alpha,j,P,u_V\) these
+constants precede volume, retained field, region, exterior values and
+ordering. For thermal budgets the amplitude uses \(P,u_V\) directly.
+Lean proves that the actual paired regular shell factor
 \(e^J\) has its exact split \(e^J q+e^{-2B_s}=e^J\) with
-\(q\in[0,1]\) and \(q\leq4B_s\). This bounds the flag of that
-regular factor. The paired orientation weights in the exact mask integral
-use those factors. The common flag law and weighted marked sum still have
-to be combined in Lean. The current generated law needs depth-uniform
-estimates of its own.
+\(q\in[0,1]\) and \(q\leq4B_s\).
+If \(P\leq\beta P_0\), \(u_V\leq\beta u_0\), and \(\beta\geq1\),
+\path{thermal_shellActivation_le_flagBound} gives the path envelope
+\(4\beta^2 K_{\rm path} M_\eta e^{-7\eta s/8}\), where
+\(M_\eta=\texttt{volumeFactor}(\eta/8,j)\) and
+\[
+ K_{\rm path}=2A_0 e^{4\eta}/M_\eta
+                 +A_0^2 e^{\lambda/2+\eta},\qquad
+ A_0=2212\bigl((48+5\alpha/2)P_0+128u_0\bigr).
+\]
+The common flag law and weighted marked sum still have to be combined
+in Lean.
 
 \paragraph{Exact conditional means and their shells.}
 In the same \ymlean{WilsonReplicaChart} module, let \(F\) be a bounded
@@ -20570,6 +20592,61 @@ The comparison center is stationary in the joint history. The iterative
 argument still needs a comparison between this root cutoff and the physical
 bad-cell predicate, and a depth-uniform signed reserve with its interface
 terms.
+
+\paragraph{The regular covariance contribution under the full pinned law.}
+Let \(\mu\) be the actual pinned history law, with original pins
+\(P\) in the radius-\(r\) chart. For the realized two-copy failure mask
+\(M\), take \(D_M=(P\cup\operatorname{collar}(M))^c\).
+The interacting collar of \(D_M\) misses \(M\), so its free exterior is
+regular in both copies. In \ymlean{WilsonReplicaDisintegration},
+\(\nu_M\) is the exterior image of \(\mu\otimes\mu\) restricted to mask
+\(M\). The integral formula retains both Haar chart masses, the two
+interacting partitions and the original squared normalizer. The total
+mass over all \(\nu_M\) is one.
+
+For bounded continuous \(F,G\) supported within radius four of \(l,k\),
+write \(A_F,A_G\) for their absolute bounds and \(\Delta_M F,\Delta_M G\)
+for the differences of their two normalized cap-Haar means. Under the
+regular chart hypotheses above, Lean proves
+\[
+ \left|\operatorname{Cov}_{\mu}(F,G)
+   -\tfrac12\sum_M\int(\Delta_M F)(\Delta_M G)\,d\nu_M\right|
+ \leq A_F A_G \exp\bigl(\lambda/2-\eta\,d(l,k)\bigr).
+\]
+The two interior covariances satisfy the chart estimate for almost every
+exterior in its actual sector. The mass identity sums the estimate
+without a factor counting all masks. The mean product still needs its
+separate bound by connected marked paths.
+
+\paragraph{Exact signed response at arbitrary retained fields.}
+In \ymlean{WilsonSelectedHistoryResponse}, fix the retained field \(V\)
+and selected logarithms \(a\), each of norm less than \(\pi\).
+Let \(Z(a)\) be the exact complementary Haar partition with these pins.
+The selected cost is \(G(a)=-\log Z(a)+\sum_i H_{\rm Haar}(a_i)\) up to
+the constant normalizer. For a direction \(A\) and any fixed free
+centers \(c_i\) and shifts \(m_i\), apply the two-sided translation
+\[
+ u_i\ \longmapsto\
+ L_i(t)u_i\bigl(c_i^{-1}L_i(t)c_i\bigr),\qquad
+ L_i(t)=\exp(t m_i/2).
+\]
+Both multiplications preserve product Haar, so the translated cost
+\(g_t\) gives the same partition at \(a+tA\) for every \(t\). With
+the actual pinned law in centered free logarithmic coordinates,
+Lean proves the identity
+\[
+ \left.\frac{d^2}{dt^2}G(a+tA)\right|_{0}
+ =\mathbb E[g_0'']-\operatorname{Var}(g_0')
+   +\left.\frac{d^2}{dt^2}\sum_i H_{\rm Haar}(a_i+tA_i)\right|_0 .
+\]
+The variance keeps the score's actual mean. At \(c_i=1\) and the aligned
+free field, \(L_i(t)^2=\exp(t m_i)\), so the contact is the raw joint
+chart Hessian on \((A,m)\). It is bounded below by
+\((\beta L-64e^2)(\|A\|_2^2+\|m\|_2^2)\) when the selected
+logs lie inside the certified joint chart. This comparison is
+pointwise at alignment. The signed estimate still needs the mean
+contact, the covariance of the translated score, and uniform control
+across the generated scales.
 
 \paragraph{The signed current reserve at identity pins.}
 For \(4\leq\alpha\leq8\), keep the same fixed history depth and take the
@@ -22553,7 +22630,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/ec8d0ce65cfc55edb19794056d32387fe4dd6792/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{ec8d0ce65c}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/5a6c8079fd8ff34a426ee8c65e6ea9c15625811d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{5a6c8079fd}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -22580,11 +22657,12 @@ The following short map identifies the principal current claims.
 \ymlean{WilsonReplicaChart} proves \path{measurePreserving_groupCost},
 \path{abs_regionalLogPartition_mixed_decay} and
 \path{abs_regional_pairedMeanShell_le} for the regular interpolation at
-fixed depth with flat retained fields.
+fixed depth with flat or curved retained fields.
 \ymlean{WilsonReplicaDisintegration} proves \path{setIntegral_pinnedPair_badMask},
-\path{covariance_pinnedLaw_eq_sum} and
-\path{ae_goodInterior_exteriorCost_orient} for the actual pinned Haar pair
-with its exact normalized exterior weights.
+\path{covariance_pinnedLaw_eq_sum}, \path{integral_exteriorLaw} and
+\path{abs_covariance_sub_exteriorMeans_le} for the actual pinned Haar pair.
+\ymlean{WilsonSelectedHistoryResponse} gives
+\path{selectedLogCost_signed_second} and \path{aligned_contact_lower}.
 \ymlean{WilsonGeneratedRegionalTail} identifies the exact pinned
 first-generated marginal and proves
 \path{currentLaw_centered_failure_pattern} at thermally curved retention

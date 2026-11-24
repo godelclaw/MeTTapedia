@@ -496,12 +496,21 @@ ratios by thermal collar budgets and the selected chart loss, including
 curved retained fields. Lean identifies the normalized regular
 interpolation with the exact cap-conditioned Haar tilt, and proves
 the thermal envelopes for the flags and for the odd conditional-mean
-shells at fixed depth and flat retained field. The covariance is the
-exact sum over realized bad masks, with both chart masses, the exterior
-weight and the original squared normalizer. The exterior-only cost is
-invariant under witness-component swaps. Combining the flag, path and
-variance estimates into the stated decay and signed reserve remains
-analytic.
+shells at fixed depth, including curved retained fields under the
+stated chord threshold. The exterior law of each realized mask keeps
+both chart masses, the two partition factors and the original squared
+normalizer. Lean sums the regular covariance bound against those
+sector weights, whose total mass is one. The remaining exterior
+mean product is subject to the connected marked-path estimate.
+
+The selected log density at arbitrary retained fields and selected
+logs obeys the exact signed second derivative identity on the full
+complementary Haar law. Two-sided translations about fixed free
+centers leave that partition unchanged and retain the full translated
+score variance and selected Haar contact. At aligned free fields
+the contact has the raw joint chart's lower curvature bound. The
+depth-uniform signed reserve requires control of the mean contact
+and score variance under the generated laws.
 
 The exact pinned first-generated regional law also has a joint tail
 for current roots about prescribed centers at curved retained fields.

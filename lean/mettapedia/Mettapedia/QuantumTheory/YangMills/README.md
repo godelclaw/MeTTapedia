@@ -7113,6 +7113,29 @@ root set \(T\) is at most
 The constants precede volume at the first generated scale.
 The signed response reserve in the frozen iteration remains open.
 
+[WilsonCollarSpatial.lean](WilsonCollarSpatial.lean) keeps the Hessian
+coefficients for the exact flat or curved log-history cost. At curved
+retention they are \(\gamma_j/2\) and \(K\) after division by \(\beta\),
+with the stated positive radius, chord bound and thermal threshold.
+[WilsonReplicaChart.lean](WilsonReplicaChart.lean) gives the normalized
+boundary response and shell bounds with the retained plaquette budget
+\(u_V\) included. The flag bound uses a coefficient fixed before
+volume once the cap and plaquette costs have fixed upper slopes in
+\(\beta\).
+[WilsonReplicaDisintegration.lean](WilsonReplicaDisintegration.lean)
+retains the exterior law of each realized mask and proves their
+total mass is one. Under the full pinned law the covariance minus
+one half of the weighted exterior mean product is bounded by the
+regular exponential estimate. The exterior product remains in the
+exact sector law.
+
+[WilsonSelectedHistoryResponse.lean](WilsonSelectedHistoryResponse.lean)
+uses two-sided Haar translations of the free roots to compute the
+signed Hessian at arbitrary retained fields and selected logs of norm
+less than \(\pi\). The full translated score variance and the selected
+Haar contact both appear. At aligned free fields the raw contact
+coefficient is at least \(\beta\gamma_j/2-64e^2\) in the curved chart.
+
 [WilsonCanonicalHistoryInstability.lean](WilsonCanonicalHistoryInstability.lean)
 gives a thermal curved background in every coarsest volume at each
 depth \(J\geq3\), with \(\beta=16^J\) and \(s=4\beta\). All its
