@@ -39,7 +39,10 @@ open SU2WilsonAveragedRelativeEntropy (pi_logHaar_ae_closedBall joinSelectedLine
 open SU2WilsonAveragedSmallFieldHessian (contDiff_quaternion_expChart deriv_ray deriv2_ray deriv2_ray_at fixedChartCost)
 open SU2WilsonAveragedHaarHistory (HistoryTangent)
 open WilsonCurrentScoreNormalForm (Complement)
-open WilsonHaarCompensation (contDiff_fixedReferenceCost_all contDiff_fixedChartCost law)
+open WilsonHaarCompensation (contDiff_fixedReferenceCost_all contDiff_fixedChartCost
+  contDiff_relativeKernelCost_all law)
+open SU2WilsonAveragedRegional (FactorIndex factorSupport factorValue
+  factorValue_depends fixedCost_eq_sum_factorValue)
 open WilsonBlockElimination (partition_pos)
 open WilsonPinnedIntegral (fill)
 open WilsonHistoryCollarConcentration (pinnedLaw integral_pinnedLaw)
@@ -126,13 +129,16 @@ theorem measurePreserving_centeredFreeField (c : Complement n j S → SU2) :
     MeasurePreserving (centeredFreeField c) (Measure.pi (fun _ => logHaar)) volume :=
   (measurePreserving_mul_right volume c).comp (measurePreserving_pi_expChart _)
 
-/-- The exact ray cost in a centered free logarithmic chart, relative to
-Haar in the free variables. -/
+/-- The selected ray with a two-sided translation of the free Haar coordinates. -/
+def pinnedRay (a A : S → Vector) (c : Complement n j S → SU2)
+    (m : Complement n j S → Vector) (t : ℝ) (u : Complement n j S → SU2) : NoiseConfig n j :=
+  fill S (selectedPins S (a+t • A)) (translate c m t u)
+
+/-- The exact ray cost in a centered free logarithmic chart, relative to Haar. -/
 def rayCost (β α : ℝ) (V : Field n) (a A : S → Vector)
     (c : Complement n j S → SU2) (m : Complement n j S → Vector)
     (p : ℝ × (Complement n j S → Vector)) : ℝ :=
-  fixedCost n j β α V (fill S (selectedPins S (a+p.1 • A))
-    (translate c m p.1 (centeredFreeField c p.2)))
+  fixedCost n j β α V (pinnedRay a A c m p.1 (centeredFreeField c p.2))
 
 theorem rayCost_aligned (β α : ℝ) (V : Field n) (a A : S → Vector)
     (m : Complement n j S → Vector) (t : ℝ) :
@@ -141,7 +147,7 @@ theorem rayCost_aligned (β α : ℝ) (V : Field n) (a A : S → Vector)
   have hc : centeredFreeField (1 : Complement n j S → SU2) 0 = 1 := by
     funext i
     simp [centeredFreeField]
-  unfold rayCost
+  unfold rayCost pinnedRay
   rw [hc, translate_center]
   change fixedCost n j β α V _ = fixedCost n j β α V
     (fun i => expChart ((joinSelectedLinear S (a,0)+t • joinSelectedLinear S (A,m)) i))
@@ -763,23 +769,111 @@ end WilsonMixedJet
 
 end ActualMixedResponse
 
+section FactorRays
+
+open StrongCouplingCrossing (holonomy linkAt)
+open SU2WilsonAveragedFixedRoot (fixedRootMap referenceFamily)
+open SU2WilsonAveragedLaplace (finestField)
+open SU2WilsonAveragedHaarHistory (contDiff_mean_section)
+open SU2WilsonAveragedRelativeEntropy (contDiff_finest_fixedReference)
+open SU2WilsonAveragedSmallFieldVariance (groupFinePlaquetteMark)
+open SU2WilsonBlockIntegration.Thermal (potential_eq)
+
+theorem contDiff_factorValue {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    (β α : ℝ) (V : Field n) (u : X → NoiseConfig n j)
+    (hu : ∀ i, ContDiff ℝ ω (fun x => quaternion (u x i))) (f : FactorIndex n j) :
+    ContDiff ℝ ω (fun x => factorValue n j β α V f (u x)) := by
+  cases f with
+  | inl p =>
+    let U (x : X) := finestField n j (fixedRootMap n j V (u x))
+    have h (i : Fin 4) := contDiff_finest_fixedReference n V j u hu (linkAt p i)
+    have h₂ := (starL' ℝ : ℍ ≃L[ℝ] ℍ).contDiff.comp (h 2)
+    have h₃ := (starL' ℝ : ℍ ≃L[ℝ] ℍ).contDiff.comp (h 3)
+    have hq : ContDiff ℝ ω (fun x => quaternion (holonomy (fun i => U x (linkAt p i)))) := by
+      simpa only [holonomy,quaternion_mul,U,SU2WilsonAveragedLinearization.quaternion_inv_star,
+        Function.comp_def,starL'_apply] using (((h 0).mul (h 1)).mul h₂).mul h₃
+    simp only [factorValue,groupFinePlaquetteMark,ContinuousMap.comp_apply,ContinuousMap.coe_mk,
+      SU2WilsonAssembly.ScaleTwo.plaquetteAction_apply,potential_eq,scalar_eq_quaternion_re]
+    exact contDiff_const.mul (contDiff_const.sub (realCLM.contDiff.comp hq))
+  | inr f =>
+    induction j with
+    | zero =>
+      exact contDiff_relativeKernelCost_all (α*β) _ _
+        (contDiff_mean_section (fun _ : X => V) u (fun _ => contDiff_const) hu f) contDiff_const
+    | succ j ih =>
+      cases f with
+      | inl k => exact ih (fun x i => u x (.inl i)) (fun i => hu (.inl i)) k
+      | inr l =>
+        exact contDiff_relativeKernelCost_all (α*β) _ _
+          (contDiff_mean_section (fun _ : X => referenceFamily n V (j+1))
+            (fun x i => u x (.inr i)) (fun _ => contDiff_const) (fun i => hu (.inr i)) l)
+          (contDiff_finest_fixedReference n V j
+            (fun x i => u x (.inl i)) (fun i => hu (.inl i)) l)
+
+private theorem contDiff_quaternion_pinnedRay {X : Type*}
+    [NormedAddCommGroup X] [NormedSpace ℝ X]
+    (a A : S → Vector) (c : Complement n j S → SU2) (m : Complement n j S → Vector)
+    (t : X → ℝ) (ht : ContDiff ℝ ω t) (u : X → (Complement n j S → SU2))
+    (hu : ∀ i, ContDiff ℝ ω (fun x => quaternion (u x i))) (i : NoiseIndex n j) :
+    ContDiff ℝ ω (fun x => quaternion (pinnedRay a A c m (t x) (u x) i)) := by
+  by_cases hi : i ∈ S
+  · simp only [pinnedRay,fill,dite_eq_left hi,selectedPins,Pi.add_apply,Pi.smul_apply]
+    exact contDiff_quaternion_expChart.comp (contDiff_const.add (ht.smul contDiff_const))
+  · simp only [pinnedRay,fill,dite_eq_right hi,translate,quaternion_mul]
+    have hx : ContDiff ℝ ω (fun x => quaternion (expChart ((t x/2) • m ⟨i,hi⟩))) :=
+      contDiff_quaternion_expChart.comp ((ht.div_const 2).smul contDiff_const)
+    exact (hx.mul (hu ⟨i,hi⟩)).mul ((contDiff_const.mul hx).mul contDiff_const)
+
+/-- The actual factors in the translated logarithmic cost. -/
+def rayFactor (β α : ℝ) (V : Field n) (a A : S → Vector)
+    (c : Complement n j S → SU2) (m : Complement n j S → Vector)
+    (f : FactorIndex n j) (p : ℝ × (Complement n j S → Vector)) : ℝ :=
+  factorValue n j β α V f (pinnedRay a A c m p.1 (centeredFreeField c p.2))
+
+theorem contDiff_rayFactor (β α : ℝ) (V : Field n) (a A : S → Vector)
+    (c : Complement n j S → SU2) (m : Complement n j S → Vector) (f : FactorIndex n j) :
+    ContDiff ℝ ω (rayFactor β α V a A c m f) :=
+  contDiff_factorValue β α V _ (contDiff_quaternion_pinnedRay a A c m _ contDiff_fst _ (fun i => by
+    simp only [centeredFreeField,quaternion_mul]
+    exact (contDiff_quaternion_expChart.comp (by fun_prop)).mul contDiff_const)) f
+
+theorem rayCost_eq_sum_rayFactor (β α : ℝ) (V : Field n) (a A : S → Vector)
+    (c : Complement n j S → SU2) (m : Complement n j S → Vector)
+    (p : ℝ × (Complement n j S → Vector)) :
+    rayCost β α V a A c m p = ∑ f, rayFactor β α V a A c m f p :=
+  fixedCost_eq_sum_factorValue _ _ _ _ _ _
+
+/-- A factor along the translated ray depends only on free fields in its support. -/
+theorem rayFactor_free_depends (β α : ℝ) (V : Field n) (a A : S → Vector)
+    (c : Complement n j S → SU2) (m : Complement n j S → Vector) (f : FactorIndex n j)
+    (B D : Complement n j S → Vector)
+    (h : ∀ i : Complement n j S, i.val ∈ factorSupport n j f → B i = D i) :
+    ∀ t, rayFactor β α V a A c m f (t,B) = rayFactor β α V a A c m f (t,D) := by
+  intro t
+  apply factorValue_depends
+  intro i hi
+  by_cases hs : i ∈ S
+  · simp only [pinnedRay,fill,dite_eq_left hs]
+  · simp only [pinnedRay,fill,dite_eq_right hs,translate,centeredFreeField,h ⟨i,hs⟩ hi]
+
+end FactorRays
+
 theorem contDiff_rayCost (β α : ℝ) (V : Field n) (a A : S → Vector)
     (c : Complement n j S → SU2) (m : Complement n j S → Vector) :
     ContDiff ℝ ω (rayCost β α V a A c m) := by
-  unfold rayCost
-  apply contDiff_fixedReferenceCost_all n β α V j (fun _ => V) _ (fun _ => contDiff_const)
-  intro i
-  by_cases hi : i ∈ S
-  · simp only [fill, dite_eq_left hi, selectedPins, Pi.add_apply, Pi.smul_apply]
-    exact contDiff_quaternion_expChart.comp (by fun_prop)
-  · simp only [fill, selectedPins, dite_eq_right hi, translate, centeredFreeField, quaternion_mul]
-    have hm : ContDiff ℝ ω (fun p : ℝ × (Complement n j S → Vector) =>
-        quaternion (expChart ((p.1/2) • m ⟨i,hi⟩))) :=
-      contDiff_quaternion_expChart.comp (by fun_prop)
-    have hB : ContDiff ℝ ω (fun p : ℝ × (Complement n j S → Vector) =>
-        quaternion (expChart (p.2 ⟨i,hi⟩))) :=
-      contDiff_quaternion_expChart.comp (by fun_prop)
-    exact (hm.mul (hB.mul contDiff_const)).mul ((contDiff_const.mul hm).mul contDiff_const)
+  rw [funext (rayCost_eq_sum_rayFactor β α V a A c m)]
+  exact ContDiff.sum (fun f _ => contDiff_rayFactor β α V a A c m f)
+
+/-- Every derivative of the actual translated cost is the sum of the
+derivatives of the original Wilson and normalized kernel factors. -/
+theorem iteratedFDeriv_rayCost (β α : ℝ) (V : Field n) (a A : S → Vector)
+    (c : Complement n j S → SU2) (m : Complement n j S → Vector)
+    (k : ℕ) (p : ℝ × (Complement n j S → Vector)) :
+    iteratedFDeriv ℝ k (rayCost β α V a A c m) p =
+      ∑ f, iteratedFDeriv ℝ k (rayFactor β α V a A c m f) p := by
+  rw [funext (rayCost_eq_sum_rayFactor β α V a A c m)]
+  exact iteratedFDeriv_fun_sum_apply (fun f _ =>
+    ((contDiff_rayFactor β α V a A c m f).of_le (by simp)).contDiffAt)
 
 theorem integral_exp_neg_rayCost (β α : ℝ) (V : Field n) (a A : S → Vector)
     (c : Complement n j S → SU2) (m : Complement n j S → Vector)
@@ -812,7 +906,7 @@ theorem integral_law_rayCost_zero (β α : ℝ) (V : Field n) (a A : S → Vecto
   change (∫ B, F (u (centeredFreeField c B)) ∂ν.tilted (fun B => -H B)) = _
   rw [integral_tilted_eq_ratio]
   have he (B : Complement n j S → Vector) : Real.exp (-H B) = W (u (centeredFreeField c B)) := by
-    simp only [H, rayCost, zero_smul, add_zero, translate_zero, W, u, fixedWeight, ContinuousMap.coe_mk]
+    simp only [H, rayCost, pinnedRay, zero_smul, add_zero, translate_zero, W, u, fixedWeight, ContinuousMap.coe_mk]
   simp_rw [he]
   have hu : Measurable u := (continuous_fill S a).measurable
   exact congrArg₂ (· / ·)

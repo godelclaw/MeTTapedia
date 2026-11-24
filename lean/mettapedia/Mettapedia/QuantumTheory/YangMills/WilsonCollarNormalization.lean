@@ -21,7 +21,7 @@ set_option backward.isDefEq.respectTransparency.types false
 set_option maxHeartbeats 1000000
 
 open Finset Set MeasureTheory
-open scoped Classical Topology
+open scoped Classical Topology Quaternion
 
 namespace Mettapedia.QuantumTheory.YangMills.WilsonCollarNormalization
 
@@ -29,7 +29,7 @@ open SU2WilsonBlockPilot (SU2 su2Haar)
 open SU2WilsonBlockIntegration (potential)
 open SU2WilsonBlockIntegration.Thermal (potential_eq scalar)
 open SU2WilsonCoordinates (Vector chartBall expChart expChart_logChart logChart norm_logChart scalar_expChart
-  measurableSet_chartBall smallHaar)
+  measurableSet_chartBall smallHaar quaternion norm_quaternion_sub_one_sq)
 open SU2WilsonAveragedBlock (Field)
 open SU2WilsonAveragedRootedHistory (NoiseConfig NoiseIndex)
 open SU2WilsonAveragedFixedRoot (fixedCost fixedWeight)
@@ -114,6 +114,96 @@ theorem regionLaw_local_exponential_moment (n j : ℕ) {α β uV uP : ℝ}
   rw [integral_regionLaw_eq_pinnedLaw n j β α V D ξ₀ _ (by fun_prop)]
   have h := pinned_curved_local_exponential_moment hα j hβ huV huP n V hV Dᶜ ξ₀ hpin T'
   simpa only [T',selectedPotential,sum_map,Function.Embedding.subtype_apply,card_map] using h
+
+/-- Local even moments of the total squared chord displacement on the
+physical pinned law. The roots in `T` are free and Haar-integrated. -/
+theorem pinnedLaw_chordMass_moment (n j : ℕ) {α β uV uP : ℝ}
+    (hα : 0 < α) (hβ : 0 < β) (huV : 0 ≤ uV) (huP : 0 ≤ uP)
+    (V : Field n) (hV : ∀ p, β*SU2WilsonAssembly.ScaleTwo.plaquetteAction p V ≤ uV)
+    (P : Finset (NoiseIndex n j)) (ξ : NoiseConfig n j)
+    (hξ : ∀ i ∈ collar n j Pᶜ, i ∉ Pᶜ → β*potential (ξ i) ≤ uP)
+    (T : Finset (↑(Pᶜ) : Type _)) (k : ℕ) :
+    (∫ x, (∑ i ∈ T, ‖quaternion (x i)-1‖^2)^k
+      ∂pinnedLaw n j β α V P ξ) ≤
+      (k.factorial : ℝ)*(2/(β*curvedNoiseSourceRate α j))^k *
+        Real.exp ((2*curvedShellBudget α j uV uP+1)*T.card) := by
+  let D := Pᶜ
+  let ν := regionLaw n j β α volume V D ξ
+  let _ : IsProbabilityMeasure ν := regionLaw_probability n j β α _ V D ξ
+  let t := β*curvedNoiseSourceRate α j
+  let s := fun x : D → SU2 => selectedPotential T x
+  let F (x : D → SU2) := (∑ i ∈ T, ‖quaternion (x i)-1‖^2)^k
+  let a := (k.factorial : ℝ)*(2/t)^k
+  have ht : 0 < t := mul_pos hβ (curvedNoiseSourceRate_pos hα j)
+  have ha : 0 ≤ a := by dsimp only [a]; positivity
+  have hs (x : D → SU2) : 0 ≤ s x :=
+    Finset.sum_nonneg fun i _ => (SU2WilsonBlockIntegration.potential_bounds (x i)).1
+  have hF : Continuous F := by
+    dsimp only [F]
+    fun_prop
+  have hW : Continuous (fun x => a*Real.exp (t*s x)) :=
+    ((continuous_selectedPotential T).const_mul t).rexp.const_mul a
+  have hp (x : D → SU2) : F x ≤ a*Real.exp (t*s x) := by
+    have h := Real.pow_div_factorial_le_exp (t*s x) (mul_nonneg ht.le (hs x)) k
+    have hk : 0 < (k.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos k
+    have hpow := (div_le_iff₀ hk).mp h
+    have htwice : (2/t)^k*(t*s x)^k = (2*s x)^k := by
+      rw [← mul_pow]
+      congr 1
+      field_simp
+    calc
+      F x = (2*s x)^k := by
+        simp only [F,norm_quaternion_sub_one_sq,s,selectedPotential,Finset.mul_sum]
+      _ ≤ a*Real.exp (t*s x) := by
+        have hscale := mul_le_mul_of_nonneg_left hpow (by positivity : 0 ≤ (2/t)^k)
+        rw [htwice] at hscale
+        exact hscale.trans_eq (by dsimp [a]; ring)
+  rw [show (∫ x, (∑ i ∈ T, ‖quaternion (x i)-1‖^2)^k
+      ∂pinnedLaw n j β α V P ξ) = ∫ x,F x ∂ν by
+    simpa only [D,ν,F,compl_compl] using
+      (integral_regionLaw_eq_pinnedLaw n j β α V D ξ F hF.measurable).symm]
+  apply (integral_mono
+    (CompactTransferGap.IntegralKernel.integrable_continuous_fun ν hF)
+    (CompactTransferGap.IntegralKernel.integrable_continuous_fun ν hW) hp).trans
+  rw [integral_const_mul]
+  exact mul_le_mul_of_nonneg_left
+    (regionLaw_local_exponential_moment n j hα hβ huV huP V hV D ξ hξ T) ha
+
+/-- A local mark with quadratic chord growth has a coupling-independent
+variance bound even when its pointwise coefficient is proportional to `β`. -/
+theorem variance_pinnedLaw_le_of_chordMass (n j : ℕ) {α β uV uP : ℝ}
+    (hα : 0 < α) (hβ : 0 < β) (huV : 0 ≤ uV) (huP : 0 ≤ uP)
+    (V : Field n) (hV : ∀ p, β*SU2WilsonAssembly.ScaleTwo.plaquetteAction p V ≤ uV)
+    (P : Finset (NoiseIndex n j)) (ξ : NoiseConfig n j)
+    (hξ : ∀ i ∈ collar n j Pᶜ, i ∉ Pᶜ → β*potential (ξ i) ≤ uP)
+    (T : Finset (↑(Pᶜ) : Type _)) (F : C(NoiseConfig n j,ℝ)) {L : ℝ}
+    (hF : ∀ x, |F x| ≤ β*L*(∑ i ∈ T, ‖quaternion (x i)-1‖^2)) :
+    _root_.ProbabilityTheory.variance F (pinnedLaw n j β α V P ξ) ≤
+      (8*L^2/(curvedNoiseSourceRate α j)^2) *
+        Real.exp ((2*curvedShellBudget α j uV uP+1)*T.card) := by
+  let μ := pinnedLaw n j β α V P ξ
+  let s (x : NoiseConfig n j) := ∑ i ∈ T, ‖quaternion (x i)-1‖^2
+  have hmem : MemLp F 2 μ :=
+    MemLp.of_bound F.continuous.aestronglyMeasurable ‖F‖ (ae_of_all _ F.norm_coe_le_norm)
+  rw [_root_.ProbabilityTheory.variance_eq_sub hmem]
+  apply (sub_le_self _ (sq_nonneg _)).trans
+  have hs : Continuous s := by dsimp only [s]; fun_prop
+  have hI := integral_mono
+    (CompactTransferGap.IntegralKernel.integrable_continuous_fun μ (F.continuous.pow 2))
+    (CompactTransferGap.IntegralKernel.integrable_continuous_fun μ ((hs.pow 2).const_mul ((β*L)^2)))
+    (fun x => by
+      rw [Pi.pow_apply,Pi.pow_apply,←mul_pow,←sq_abs (F x)]
+      exact pow_le_pow_left₀ (abs_nonneg (F x)) (hF x) 2)
+  simp only [Pi.pow_apply] at hI ⊢
+  rw [integral_const_mul] at hI
+  apply hI.trans
+  have h := pinnedLaw_chordMass_moment n j hα hβ huV huP V hV P ξ hξ T 2
+  change (∫ x, (s x)^2 ∂μ) ≤ _ at h
+  refine (mul_le_mul_of_nonneg_left h (sq_nonneg (β*L))).trans_eq ?_
+  norm_num only [Nat.factorial_succ,Nat.factorial_zero,Nat.cast_mul,Nat.cast_one,Nat.cast_ofNat,mul_one]
+  have hσ := curvedNoiseSourceRate_pos hα j
+  field_simp
+  ring
 
 /-- The price per marked root in the regional potential tail. Its
 parameters may depend on the fixed history depth and thermal budgets. -/

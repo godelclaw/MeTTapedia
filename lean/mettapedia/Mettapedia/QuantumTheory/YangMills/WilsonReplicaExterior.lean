@@ -1409,4 +1409,250 @@ theorem abs_covariance_curved_pinnedLaw_le {α : ℝ} (j : ℕ) (hα : 0 < α) (
     (by exact (one_mul uV).symm.le.trans (mul_le_mul_of_nonneg_right hβ huV)) hξ
     (hrow.trans_lt (by norm_num : (1:ℝ)/2 < 1)) l k F G hF hG hA hB
 
+section FactorVariance
+
+open SU2WilsonAveragedRegional (FactorIndex factorSupport factor_incidence_le)
+open SU2WilsonAveragedEntropyLocality (sum_exp_origins)
+open WilsonCurrentSourceGeometry (factorSupport_distance)
+open WilsonHistoryLocalConfinement (curvedHessianRate_pos upperCostFactor_pos)
+open WilsonWeightedHistoryHessian (rowBudget_pos)
+open WilsonHistoryCollarConcentration (curvedNoiseSourceRate_pos curvedShellBudget)
+open _root_.ProbabilityTheory
+  (variance variance_fun_sum covariance variance_nonneg covariance_const_mul_left
+    covariance_const_mul_right)
+open Mettapedia.ProbabilityTheory.ConditionalMoments (covariance_sq_le_variance_mul)
+open Mettapedia.ProbabilityTheory.LocalConvexity (row_column_bound)
+
+/-- The exterior coefficient has a quadratic envelope in the coupling.
+The base of the envelope precedes the coupling and volume. -/
+theorem exteriorAmplitude_le_coupling_sq {α β rate r uV uP : ℝ} (j : ℕ)
+    (hα : 0 < α) (hβ : 1 ≤ β) (hrate : 0 < rate) (hr : 0 < r)
+    (huV : 0 ≤ uV)
+    (hthreshold : connectionThreshold α (rate/32)
+      (pathFlagBudget α j rate (r^2/2) uV) uV uP r j ≤ β)
+    (hrπ : r ≤ Real.pi) :
+    0 ≤ exteriorAmplitude α β j rate r uV uV uP ∧
+      exteriorAmplitude α β j rate r uV uV uP ≤
+        β^2*(4*volumeFactor (rate/256) j*
+          Real.exp (2*curvedShellBudget α j uV uP+1+5*(rate/32)) *
+          (meanSeriesBound α j rate (r^2/2) uV)^2) := by
+  let η := rate/32
+  let M := volumeFactor (η/8) j
+  let K := pathFlagBudget α j rate (r^2/2) uV
+  let ρ := 2*chartTail α β j uV uP r
+  let H := 2*curvedShellBudget α j uV uP+1
+  let Z := meanSeriesBound α j rate (β*r^2/2) uV
+  let Z₀ := meanSeriesBound α j rate (r^2/2) uV
+  have hβ₀ : 0 ≤ β := by linarith only [hβ]
+  have hη : 0 < η := by dsimp only [η]; positivity
+  have hM := volumeFactor_nonneg (by positivity : 0 < η/8) j
+  have hK : 0 ≤ K := pathFlagBudget_nonneg j hα.le hrate (by positivity : 0 ≤ r^2/2) huV
+  have hd : 1/2 ≤ 1-ρ*(β^2*stepBudget η K j) := by
+    have h := chartTail_budget_le_half j hα hη hK hr hrπ hthreshold
+    change ρ*(β^2*stepBudget η K j) ≤ (1:ℝ)/2 at h
+    linarith only [h]
+  have hd₀ : 0 < 1-ρ*(β^2*stepBudget η K j) := by linarith only [hd]
+  have hρ₀ : 0 ≤ ρ := by dsimp only [ρ,chartTail]; positivity
+  have hρ : ρ ≤ 2*Real.exp H := by
+    apply mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by norm_num)
+    change H-β*WilsonHistoryCollarConcentration.curvedNoiseSourceRate α j*(1-Real.cos r) ≤ H
+    exact sub_le_self _ (mul_nonneg (mul_nonneg hβ₀ (curvedNoiseSourceRate_pos hα j).le)
+      (sub_nonneg.mpr (Real.cos_le_one _)))
+  have hden : 0 < 1-Real.exp (-η/2) := sub_pos.mpr (Real.exp_lt_one_iff.mpr (by linarith))
+  let a := 2*Real.exp (rate/2+η)*M/(1-Real.exp (-η/2))
+  have ha : 0 ≤ a :=
+    div_nonneg (by positivity) hden.le
+  have hb : boundaryBudget α (β*r^2/2) uV ≤ β*boundaryBudget α (r^2/2) uV := by
+    unfold boundaryBudget
+    nlinarith only [mul_nonneg (sub_nonneg.mpr hβ) huV]
+  have hZ : Z ≤ β*Z₀ := by
+    dsimp only [Z,Z₀,meanSeriesBound]
+    change 2+2*boundaryBudget α (β*r^2/2) uV*Real.exp (rate/2+η)*M/(1-Real.exp (-η/2)) ≤
+      β*(2+2*boundaryBudget α (r^2/2) uV*Real.exp (rate/2+η)*M/(1-Real.exp (-η/2)))
+    calc
+      _ = 2+boundaryBudget α (β*r^2/2) uV*a := by dsimp only [a]; ring
+      _ ≤ 2+(β*boundaryBudget α (r^2/2) uV)*a :=
+        add_le_add_right (mul_le_mul_of_nonneg_right hb ha) 2
+      _ ≤ β*(2+boundaryBudget α (r^2/2) uV*a) := by linarith only [hβ]
+      _ = _ := by dsimp only [a]; ring
+  have hZ₀ : 0 ≤ Z := by
+    unfold Z meanSeriesBound boundaryBudget
+    positivity [upperCostFactor_pos hα.le]
+  have hfrac : M*ρ/(1-ρ*(β^2*stepBudget η K j)) ≤ 4*M*Real.exp H := by
+    calc
+      _ ≤ M*ρ/(1/2) := div_le_div_of_nonneg_left (mul_nonneg hM hρ₀) (by norm_num) hd
+      _ ≤ _ := by linarith only [mul_le_mul_of_nonneg_left hρ hM]
+  change 0 ≤ M*ρ/(1-ρ*(β^2*stepBudget η K j))*Real.exp (5*η)*Z^2 ∧ _
+  refine ⟨by positivity,?_⟩
+  have hpay := mul_le_mul (mul_le_mul_of_nonneg_right hfrac (Real.exp_nonneg (5*η)))
+    (pow_le_pow_left₀ hZ₀ hZ 2) (sq_nonneg Z) (by positivity)
+  refine hpay.trans_eq ?_
+  calc
+    _ = (4*M)*(Real.exp H*Real.exp (5*η))*(β*Z₀)^2 := by ring
+    _ = _ := by
+      rw [←Real.exp_add]
+      change 4*volumeFactor (η/8) j*Real.exp (H+5*η)*(β*Z₀)^2 = _
+      rw [show η/8 = rate/256 by dsimp only [η]; ring]
+      ring
+
+private theorem sum_exp_factor_roots_le (J : Finset (FactorIndex n j))
+    (o : J → NoiseIndex n j) (ho : ∀ f : J, o f ∈ factorSupport n j f)
+    {s : ℝ} (hs : 0 < s) (l : Link 4 n) :
+    (∑ f : J, Real.exp (-s*dist l (origin n j (o f)))) ≤ 67*volumeFactor s j := by
+  rw [←Finset.sum_fiberwise (univ : Finset J) o (fun f => Real.exp (-s*dist l (origin n j (o f))))]
+  calc
+    _ ≤ ∑ i : NoiseIndex n j, 67*Real.exp (-s*dist l (origin n j i)) := by
+      apply sum_le_sum
+      intro i _
+      let Jᵢ : Finset J := univ.filter (fun f => o f = i)
+      have hsub : Jᵢ.map (Function.Embedding.subtype _) ⊆
+          (univ : Finset (FactorIndex n j)).filter (fun f => i ∈ factorSupport n j f) := by
+        intro f hf
+        obtain ⟨g,hg,rfl⟩ := mem_map.mp hf
+        rw [mem_filter] at hg ⊢
+        exact ⟨mem_univ _,hg.2 ▸ ho g⟩
+      have hN : Jᵢ.card ≤ 67 := by
+        rw [← card_map (f := Function.Embedding.subtype _) (s := Jᵢ)]
+        exact (card_le_card hsub).trans (factor_incidence_le n j i)
+      change (∑ f ∈ Jᵢ, Real.exp (-s*dist l (origin n j (o f)))) ≤ _
+      rw [show (∑ f ∈ Jᵢ, Real.exp (-s*dist l (origin n j (o f)))) =
+        ∑ _f ∈ Jᵢ, Real.exp (-s*dist l (origin n j i)) by
+          apply sum_congr rfl
+          intro f hf
+          rw [(mem_filter.mp hf).2]]
+      rw [sum_const,nsmul_eq_mul]
+      exact mul_le_mul_of_nonneg_right (by exact_mod_cast hN) (Real.exp_nonneg _)
+    _ ≤ _ := by
+      rw [←mul_sum]
+      exact mul_le_mul_of_nonneg_left (sum_exp_origins hs n j l) (by norm_num)
+
+/-- Local variances and the original-law spatial estimate control the
+variance of a weighted sum on actual Wilson factor supports. The
+coupling exponent comes from interpolating the two bounds. -/
+theorem variance_pinnedLaw_factor_sum_le {α : ℝ} (j : ℕ) (hα : 0 < α) (hα8 : α ≤ 8)
+    {β r uV uP : ℝ} (hr : 0 < r) (hrbound : 3*r ≤ curvedRegularRadius α j)
+    (huV : 0 ≤ uV) (huP : 0 ≤ uP)
+    (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate α j ≤ β)
+    (hthreshold : let rate := curvedChartRate α j
+      connectionThreshold α (rate/32) (pathFlagBudget α j rate (r^2/2) uV) uV uP r j ≤ β)
+    {n : ℕ} (V : Field n) {θ : ℝ} (hθ : 0 ≤ θ) (hθsmall : θ ≤ curvedHessianRate α j/1728)
+    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤ θ)
+    (hVbudget : β*θ^2/2 ≤ uV) (P : Finset (NoiseIndex n j)) (ξ : NoiseConfig n j)
+    (hpin : ∀ i ∈ P, ξ i ∈ chartBall r)
+    (hξ : ∀ i ∈ collar n j Pᶜ, i ∉ Pᶜ → β*potential (ξ i) ≤ uP)
+    (J : Finset (FactorIndex n j)) (hJ : ∀ f : J, (factorSupport n j f).Nonempty)
+    (F : J → C(NoiseConfig n j,ℝ)) (w : J → ℝ)
+    (hF : ∀ (f : J) x y, (∀ i ∈ factorSupport n j f, x i = y i) → F f x = F f y)
+    {B L : ℝ} (hB : 0 ≤ B) (hL : 0 ≤ L) (hsup : ∀ f x, |F f x| ≤ β*L)
+    (hvar : ∀ f, variance (F f) (pinnedLaw n j β α V P ξ) ≤ B) :
+    let rate := curvedChartRate α j
+    let η := rate/32
+    let C := Real.exp (rate/2) + 2*volumeFactor (η/8) j*
+      Real.exp (2*curvedShellBudget α j uV uP+1+5*η) * (meanSeriesBound α j rate (r^2/2) uV)^2
+    variance (fun x => ∑ f, w f*F f x) (pinnedLaw n j β α V P ξ) ≤
+      (67*volumeFactor (η/32) j*B^(7/8:ℝ)*(L^2*C)^(1/8:ℝ))*Real.sqrt β * ∑ f, (w f)^2 := by
+  intro rate η C
+  let μ := pinnedLaw n j β α V P ξ
+  let o (f : J) : NoiseIndex n j := (hJ f).choose
+  have ho (f : J) : o f ∈ factorSupport n j f := (hJ f).choose_spec
+  let l (f : J) : Link 4 n := origin n j (o f)
+  have hβ : 1 ≤ β := (one_le_connectionThreshold α η _ uV uP r j).trans hthreshold
+  have hβ₀ : 0 < β := zero_lt_one.trans_le hβ
+  have hrate : 0 < rate := by
+    dsimp only [rate,curvedChartRate]
+    positivity [curvedHessianRate_pos hα j,rowBudget_pos]
+  have hη : 0 < η := by dsimp only [η]; positivity
+  have hrπ : r ≤ Real.pi := by
+    have hd := hrbound.trans (curvedRegularRadius_le α j)
+    linarith only [hd,hr,Real.pi_gt_three]
+  have hE := exteriorAmplitude_le_coupling_sq j hα hβ hrate hr huV hthreshold hrπ
+  have hC : 0 ≤ C := by
+    dsimp only [C]
+    positivity [volumeFactor_nonneg (by positivity : 0 < η/8) j]
+  have hdep (f : J) (x y : NoiseConfig n j)
+      (h : ∀ i, dist (l f) (origin n j i) ≤ 4 → x i = y i) : F f x = F f y :=
+    hF f x y (fun i hi => h i (factorSupport_distance n j f _ _ (ho f) hi))
+  have hmem (f : J) : MemLp (F f) 2 μ :=
+    MemLp.of_bound (F f).continuous.aestronglyMeasurable ‖F f‖ (ae_of_all _ (F f).norm_coe_le_norm)
+  have hpair (f g : J) :
+      |covariance (F f) (F g) μ| ≤ B^(7/8:ℝ)*(L^2*C)^(1/8:ℝ)*Real.sqrt β *
+        Real.exp (-(η/32)*dist (l f) (l g)) := by
+    let d := dist (l f) (l g)
+    let x := |covariance (F f) (F g) μ|
+    have hx : 0 ≤ x := abs_nonneg _
+    have hnear : x ≤ B := by
+      apply (sq_le_sq₀ hx hB).mp
+      rw [sq_abs]
+      exact (covariance_sq_le_variance_mul (hmem f) (hmem g)).trans
+        (mul_le_mul (hvar f) (hvar g) (variance_nonneg _ _) hB) |>.trans_eq (by ring)
+    have hfar : x ≤ β^4*(L^2*C)*Real.exp (-(η/4)*d) := by
+      have h := abs_covariance_curved_pinnedLaw_le j hα hα8 hr hrbound huV huP hthermal hthreshold
+        V hθ hθsmall hV hVbudget P ξ hpin hξ (l f) (l g) (F f) (F g) (hdep f) (hdep g) (hsup f) (hsup g)
+      have hdist := Real.exp_le_exp.mpr (show -η*d ≤ -(η/4)*d by
+        nlinarith only [mul_nonneg hη.le (dist_nonneg (x := l f) (y := l g))])
+      have hC₁ : Real.exp (rate/2) + exteriorAmplitude α β j rate r uV uV uP / 2 ≤ β^2*C := by
+        have hE' := hE.2
+        rw [show rate/256 = η/8 by dsimp only [η]; ring] at hE'
+        have hβ₂ : 1 ≤ β^2 := by nlinarith only [hβ,sq_nonneg (β-1)]
+        have hh := mul_le_mul_of_nonneg_right hβ₂ (Real.exp_nonneg (rate/2))
+        dsimp only [C]
+        nlinarith only [hE',hh]
+      calc
+        x ≤ (β*L)*(β*L)*(Real.exp (rate/2)*Real.exp (-η*d) +
+            (exteriorAmplitude α β j rate r uV uV uP/2)*Real.exp (-(η/4)*d)) := h
+        _ ≤ (β*L)*(β*L)*((Real.exp (rate/2) +
+            exteriorAmplitude α β j rate r uV uV uP/2)*Real.exp (-(η/4)*d)) := by
+          rw [add_mul]
+          exact mul_le_mul_of_nonneg_left
+            (add_le_add_left (mul_le_mul_of_nonneg_left hdist (Real.exp_nonneg _)) _)
+            (mul_nonneg (mul_nonneg hβ₀.le hL) (mul_nonneg hβ₀.le hL))
+        _ ≤ _ := by
+          exact (mul_le_mul_of_nonneg_left
+            (mul_le_mul_of_nonneg_right hC₁ (Real.exp_nonneg _))
+            (mul_nonneg (mul_nonneg hβ₀.le hL) (mul_nonneg hβ₀.le hL))).trans_eq (by ring)
+    calc
+      x = x^(7/8:ℝ)*x^(1/8:ℝ) := by
+        rw [←Real.rpow_add' hx (by norm_num : (7/8:ℝ)+1/8 ≠ 0)]
+        norm_num
+      _ ≤ B^(7/8:ℝ)*(β^4*(L^2*C)*Real.exp (-(η/4)*d))^(1/8:ℝ) := by
+        exact mul_le_mul (Real.rpow_le_rpow hx hnear (by norm_num))
+          (Real.rpow_le_rpow hx hfar (by norm_num)) (Real.rpow_nonneg hx _) (Real.rpow_nonneg hB _)
+      _ = _ := by
+        have hβ₈ : (β^4)^(1/8:ℝ) = Real.sqrt β := by
+          rw [←Real.rpow_natCast,←Real.rpow_mul hβ₀.le,Real.sqrt_eq_rpow]
+          norm_num
+        rw [Real.mul_rpow (by positivity) (Real.exp_nonneg _),
+          Real.mul_rpow (by positivity) (mul_nonneg (sq_nonneg _) hC),hβ₈,←Real.exp_mul]
+        change B^(7/8:ℝ)*(Real.sqrt β*(L^2*C)^(1/8:ℝ)*Real.exp ((-(η/4)*d)*(1/8))) = _
+        rw [show (-(η/4)*d)*(1/8) = -(η/32)*d by ring]
+        ring
+  let a (f g : J) := (B^(7/8:ℝ)*(L^2*C)^(1/8:ℝ)*Real.sqrt β) *
+    Real.exp (-(η/32)*dist (l f) (l g))
+  let q := B^(7/8:ℝ)*(L^2*C)^(1/8:ℝ)*Real.sqrt β
+  have hq : 0 ≤ q := by dsimp only [q]; positivity
+  have hrow (f : J) : ∑ g, a f g ≤ q*(67*volumeFactor (η/32) j) := by
+    change (∑ g : J, q*Real.exp (-(η/32)*dist (l f) (l g))) ≤ _
+    rw [←mul_sum]
+    exact mul_le_mul_of_nonneg_left (sum_exp_factor_roots_le J o ho (by positivity) (l f)) hq
+  have hcol (g : J) : ∑ f, a f g ≤ q*(67*volumeFactor (η/32) j) := by
+    simpa only [a,dist_comm (l g)] using hrow g
+  rw [variance_fun_sum (fun f => (hmem f).const_mul (w f))]
+  calc
+    _ ≤ ∑ f, ∑ g, a f g * |w f| * |w g| := by
+      apply sum_le_sum
+      intro f _
+      apply sum_le_sum
+      intro g _
+      rw [covariance_const_mul_left,covariance_const_mul_right]
+      apply (le_abs_self _).trans
+      rw [abs_mul,abs_mul]
+      exact (mul_le_mul_of_nonneg_left
+        (mul_le_mul_of_nonneg_left (hpair f g) (abs_nonneg (w g))) (abs_nonneg (w f))).trans_eq
+        (by dsimp only [a]; ring)
+    _ ≤ _ := (row_column_bound a w (fun f g => mul_nonneg hq (Real.exp_nonneg _)) hrow hcol).trans_eq (by
+      dsimp only [q]
+      ring)
+
+end FactorVariance
+
 end Mettapedia.QuantumTheory.YangMills.WilsonReplicaExterior
