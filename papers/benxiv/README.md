@@ -516,8 +516,12 @@ history level still costs one exponential tail factor. The cavity exit
 error scales with the cavity size and the bound of the mark, independent
 of how many current roots are tilted. This pays the complement at a
 fixed auxiliary radius and retains the exact conditional chart mass.
-The centered moment inside that cavity at the required thermal scale
-and the depth-uniform signed reserve remain open.
+Inside a regular curved cavity the actual tilted Haar law has a
+weighted one-root bound with a thermal term of order `1/beta` at fixed
+depth and an explicit squared force term at the comparison center.
+Controlling that force across the actual exterior distribution is the
+remaining step for the first full-law centered moment. The
+depth-uniform signed reserve remains open.
 
 The averaged-kernel response interface includes actual coherent-pattern
 exponential sources under the unrestricted original Wilson law and the

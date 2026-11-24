@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cc8040f96314bb82ac6929a97bbe5dfac7dfe62d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cc8040f96314bb82ac6929a97bbe5dfac7dfe62d/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4e8f936d814019dc6c607283c731e52e9bd203b6/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4e8f936d814019dc6c607283c731e52e9bd203b6/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -20481,10 +20481,54 @@ every current root. Only the probe or cavity size enters the price.
 With a fixed auxiliary chart radius and budgets of order
 \(p^2\), \(p=p_0(1+\log\beta)^2\), the positive entropy in the exponent of
 \(q\) grows as \(O((1+\log\beta)^4)\). Even a logarithmic-radius cavity
-then has exponentially small exit error at large \(\beta\). The remaining
-centered-moment estimate concerns the actual regular cavity under the
-exterior distribution, and the nominal thermal cutoff still requires
-that sharper estimate.
+then has exponentially small exit error at large \(\beta\).
+
+\paragraph{Weighted response inside a regular curved cavity.}
+In \ymlean{WilsonWeightedHistoryHessian}, each mixed entry of the
+normalized log-history Hessian uses only factors containing both roots.
+The logarithmic Haar Jacobian contributes a diagonal entry. With
+\(F_4=\texttt{factorFourthBudget}\), the absolute entries divided by \(\beta\)
+are majorized by a symmetric nonnegative matrix of range four in the
+projected root metric. Its row sum is at most
+\(K=2\cdot67\cdot33F_4+64e^2\), independently of depth and volume.
+This uses \(0\leq\alpha\leq8\), \(\beta\geq1\), and root logs of norm
+at most \(1/66\).
+
+For \(0<\alpha\leq8\) and a fixed finite depth \(j\), write
+\(\gamma=\texttt{curvedHessianRate}(\alpha,j)\),
+\(r_*=\texttt{curvedRegularRadius}(\alpha,j)\), and
+\(\eta=\min(1/16,\gamma/(32K))\). Take
+\(\beta\geq\max(1,4(4194304+64e^2)/\gamma)\) and retained plaquette
+chords at most \(\gamma/1728\). On the radius-\(r_*\) chart about the
+aligned roots, let \(w_i=\exp(-\eta d(o,i))\) in the projected metric.
+The mixed Hessian on \((a,w^2 a)\) dominates
+\((\beta\gamma/4)\sum_i w_i^2\|a_i\|^2\). After the full centered
+source tilt at \(0\leq t\leq\gamma/(8e^{r_*})\) it still dominates
+\(\kappa\sum_i w_i^2\|a_i\|^2\), with \(\kappa=\beta\gamma/8\).
+The tilt price is diagonal and independent of the number of marked roots.
+
+For any free region \(D\) containing \(o\), take an interior cap
+\(0<r\leq r_*\) and keep the interacting exterior collar in the
+radius-\(r_*\) chart. \ymlean{WilsonWeightedHistoryCavity} identifies the
+exact tilted regional Haar law as the exponential pushforward of the
+normalized logarithmic law with its restricted Jacobian.
+Exterior changes beyond the collar contribute
+only constants to the local tilted log density. At a prescribed center
+\(b_D\) in the closed cap, let \(f_i\) bound the regional force in the sense
+\(\lvert D H_D(b_D)[w^2a]\rvert\leq\sum_{i\in D}w_i^2 f_i\|a_i\|\).
+The mean of \(\mathrm{potential}(u_o\exp(b_o)^{-1})\) under this local law
+is at most
+\[
+ \frac{3}{\kappa}\,m_j V_4(2\eta)
+ +\frac{1}{2\kappa^2}\sum_{i\in D}w_i^2 f_i^2,
+\]
+where \(m_j=\texttt{noiseMultiplicity}(j)\) and
+\(V_4(a)=4[2/(1-e^{-a/4})]^4\).
+The first term has order \(1/\beta\) at fixed depth. The remaining
+full-law moment step must bound the force at a single center across
+the actual exterior distribution and combine the regular estimate with
+the chart exit cost. The rates in the regular estimate retain their
+depth dependence.
 
 \paragraph{The signed current reserve at identity pins.}
 For \(4\leq\alpha\leq8\), keep the same fixed history depth and take the
@@ -22468,7 +22512,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/cc8040f96314bb82ac6929a97bbe5dfac7dfe62d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{cc8040f963}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/4e8f936d814019dc6c607283c731e52e9bd203b6/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{4e8f936d81}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -22506,6 +22550,10 @@ first-generated marginal and proves
 and \path{centeredTilt_reserve} on a smooth chart. The exact normalized
 tilted law also satisfies \path{pinnedHistory_chart_failure_pattern_under_currentTilt}
 and \path{pinnedHistory_integral_sub_chart_cond_le_under_currentTilt}.
+\ymlean{WilsonWeightedHistoryHessian} proves
+\path{tiltedLogHamiltonian_weighted_gap}.
+\ymlean{WilsonWeightedHistoryCavity} proves exact regional chart transport
+and \path{tiltedRegionLaw_root_moment_le} with an explicit local force term.
 
 \item[Cell sectors and thermal cutoff contacts.]
 \ymanalysis{PolynomialCutoff} proves \path{contDiff_cutoff},

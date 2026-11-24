@@ -7063,6 +7063,23 @@ least \(\beta\gamma_j/2\) times coordinate mass, with
 \(\gamma_j=4/(\pi^2 L_j)\) and the stated curvature, radius and
 inverse-coupling thresholds.
 
+[WilsonWeightedHistoryHessian.lean](WilsonWeightedHistoryHessian.lean)
+majorizes the mixed log-history Hessian entries divided by \(\beta\)
+with a range-four matrix in the projected root metric. Its row sum is
+at most \(K=2\cdot67\cdot33F_4+64e^2\), including the diagonal Haar
+term. For \(0<\alpha\leq8\) the curved regular gap localizes with
+\(\eta=\min(1/16,\gamma_j/(32K))\). The centered source retains weighted
+curvature \(\kappa=\beta\gamma_j/8\) for
+\(0\leq t\leq\gamma_j/(8e^{r_*})\) at chart radius \(r_*\).
+[WilsonWeightedHistoryCavity.lean](WilsonWeightedHistoryCavity.lean)
+uses this bound for the exact tilted regional Haar law, with only its
+interacting exterior collar required to be regular. The centered
+one-root potential has mean at most \(3m_jV_4(2\eta)/\kappa\) plus
+\(\sum_iw_i^2f_i^2/(2\kappa^2)\), where \(f_i\) bounds the force at the
+comparison center. The rates depend on finite depth. Applying this
+estimate to the full law requires control of the force under the
+actual exterior distribution.
+
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 uses this comparison in the actual normalized regional integrals.
 If \(\beta\phi(V_p)\leq u_V\) and \(\beta\phi(b_i)\leq u_P\) on the
