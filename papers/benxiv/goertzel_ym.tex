@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/44611898d259bb0fd8efe9e230a26e746c71753a/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/44611898d259bb0fd8efe9e230a26e746c71753a/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1333776389e5bdcfe00118cf6ed603e785fe07f6/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1333776389e5bdcfe00118cf6ed603e785fe07f6/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -198,10 +198,12 @@ derivatives of the regional reference partition and the common-trial
 factor. The trial-relative reference correction has a weighted path
 expansion. Equation~\eqref{eq:ym-incoming-patch-bound} bounds the mixed
 incoming response for disjoint thermal patches.
-Equation~\eqref{eq:ym-sourced-interior-cov-weighted} bounds the averaged
-interior covariance of the actual sourced history at a rate above the
-fixed spatial weight. The covariance of exterior conditional means and
-the connected support sum remain open.
+For the actual sourced two-kernel history, a pair of full Haar replicas
+controls the covariance of exterior means through a summable family of
+activated winding factors. With the trial-relative score estimates
+this gives \eqref{eq:ym-sourced-full-first-response}, a spatially
+summable normalized first response of one bad seed at flat retention.
+Higher spatial responses and the connected support sum remain open.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -17371,7 +17373,7 @@ meet at most $2212$ roots per row, at projected distance at most four.
 Polarization bounds a block entry by $512\beta$. The row estimate
 therefore gives mixed weighted coercivity at every $a$ with
 $|a|\leq1/16$ and $32|a|\cdot512\cdot2212\leq h$.
-In particular at $\alpha=4$, $j\leq1$ this holds for $|a|\leq4\eta$,
+In particular at $\alpha=4$, $j\leq1$ this holds for $|a|\leq8\eta$,
 where $\eta$ is the fixed spatial rate. The lower form at weights
 $w_i=\exp(-a d(o,\operatorname{origin} i))$ is
 \[
@@ -17493,9 +17495,9 @@ and the translation count. The coefficient row at $\delta/8$ pays
 the sum over both frequencies. The constant $e^{3\delta/8}$ is
 the product of $e^{\delta/4}$ from the pair budget and $e^{\delta/8}$
 already in \path{referenceWeightedHessianBudget}. Thus that budget
-covers $|a|\leq8\eta$. At this weight the unsourced mixed form also
-fits its row budget, since $\delta\leq10^{-24}$, $h\geq10^{-13}$ and
-$8\eta\leq\delta/128$. The source estimate holds first for finite frequency
+covers $|a|\leq8\eta$. At this weight the unsourced mixed form is
+verified by \path{fixedLogHamiltonian_at_eight_frozen_rates}.
+The source estimate holds first for finite frequency
 sets with a summable bound for the Hessian, then for the complete
 source by termwise differentiation. The source strength from
 \path{sourceRate_weightedHessian_le_entry} pays at most $\beta h/16$
@@ -17526,11 +17528,10 @@ For the one seed and thermal boundary of
 then supplies the factor $e^{-c p^2/2}$ up to its fixed prefactor,
 with $c$ the seed exponent in that estimate.
 This analytic estimate bounds the expectation of the absolute
-interior covariance for arbitrary supported $L^2$ marks. The covariance
-of the two conditional means under the actual exterior law remains
-in the exact covariance tower. It includes the effect of the nonlocal
-source on changes of exterior data and must be paid for the full
-normalized collar response.
+interior covariance for arbitrary supported $L^2$ marks. The exact
+covariance tower also includes the covariance of the conditional
+means. The exterior comparison below uses two replicas to bound
+the full covariance while keeping the nonlocal source.
 
 \emph{Interior term in the normalized collar derivative.}
 At a held current root $k_0$, let $b$ be the angle of a unit left
@@ -17597,9 +17598,466 @@ replaced by $e^{8\eta r_X}N_1(6\eta)$, where
 $N_1(a)$ is the rooted exponential volume bound.
 The remaining $\sqrt\beta e^{-c p^2/2}$ is at most $e^{-c p^2/4}$
 for sufficiently large $\beta$ in the logarithmic thermal window.
-The derivative still
-contains the exterior-means covariance and the difference of
-normalized scores in \eqref{eq:ym-sourced-collar-quotient-deriv}.
+The exterior part requires a disintegration of two replicas. The
+normalized score difference in \eqref{eq:ym-sourced-collar-quotient-deriv}
+uses both the actual and the reference law.
+
+\paragraph{Exterior switching for the complete source.}
+\label{par:ym-sourced-exterior-switch}
+Use the same actual two-kernel law $\nu$ and widths as above.
+Fix $r=\text{\path{curvedRegularRadius}}(4,1)/4$ and choose
+$\beta$ large enough for the weighted regular estimate before volume.
+Assume the pins are inside this chart and keep their original
+values. Use the nonnegative thermal budgets $u_V,u_P$ and $H_g$
+of \eqref{eq:ym-sourced-full-root-moment}, in the coordinates about
+the physical retained field. Let $d(i,k)$ denote the projected
+distance of roots and abbreviate $N_1(a)$ to $N(a)$. Set
+\[
+ \tau=\sigma_g(1-\cos r),\qquad b_\beta=2\exp(H_g-\tau\beta),
+ \qquad Q(R)=N(\eta/4)e^{\eta R/4}.
+\]
+The number of roots in a projected ball of radius $R\geq0$ is
+at most $Q(R)$, including all history indices in its fibers.
+Draw two independent replicas from $\nu$ and take $B$ to be the
+union of their bad roots at radius $r$. For each deterministic free
+root set $S$,
+\begin{equation}\label{eq:ym-sourced-union-occupation}
+ (\nu\otimes\nu)(S\subseteq B)\leq b_\beta^{|S|}.
+\end{equation}
+Indeed, the moment bound gives a single-replica occupation bound
+$e^{(H_g-\tau\beta)|S|}$. Sum over the two choices of a witnessing
+replica at each root of $S$ and use independence on each assignment.
+
+For fixed $B$ use $D=(P\cup\operatorname{collar}(B))^c$ in both
+replicas and write $b_1,b_2$ for their free exterior configurations.
+Conditional on these data the two interiors are independent on
+the same product of radius-$r$ log balls. This follows from product
+Haar disintegration, since the union constraint at roots of $D$
+requires both coordinates to be in the ball, and all other
+constraints depend only on $(b_1,b_2)$. Write $m_F(b)$ for the
+conditional mean of $F$ in one such interior. For any real bounded
+marks $F,G$ the exact pair identity is
+\begin{equation}\label{eq:ym-sourced-pair-covariance}
+ \begin{aligned}
+ 2\operatorname{Cov}_\nu(F,G)
+  &=\mathbb E\bigl[\operatorname{Cov}_{D,b_1}(F,G)
+                  +\operatorname{Cov}_{D,b_2}(F,G)\bigr]\\
+  &\quad+\mathbb E[(m_F(b_1)-m_F(b_2))(m_G(b_1)-m_G(b_2))].
+ \end{aligned}
+\end{equation}
+The interior bound \eqref{eq:ym-sourced-interior-cov-weighted}
+applies to half the first line. Each averaged conditional variance
+is bounded by the actual unconditional variance by conditioning
+that replica on the pair's exterior data.
+
+\emph{The exact conditional partition as shell factors.}
+In the log partition $\mathcal L(b)$ of the interior keep every
+factor touching $D$, including the terms of the complete source.
+The exterior-only factors are independent of the interior and
+are kept separately in the exterior weight. The set $D$ and this
+factor assignment stay fixed in all boundary comparisons below.
+The short graph joins bad roots at distance at most twelve.
+Every free exterior coordinate is within four of a bad root by
+the definition of the collar. All its witnesses lie in one short
+component. The support of any original exterior-only factor
+has diameter at most four, so its free exterior coordinates
+have witnesses in the same short component. The product of the
+two replicas' exterior-only original weights is invariant under
+swapping any one short component and all its attached coordinates.
+The shared pins and the Haar reference restricted to the union
+mask are invariant under the same swaps.
+
+For boundary comparisons, each free exterior value can be replaced
+by the identity. Interpolate along a left-rotation arc of length
+at most $\pi$. If a coordinate can touch $D$ in an original
+factor, it was regular and its radial arc stays within the chart.
+The original-factor Hessian on $D$ is therefore still bounded as
+in \eqref{eq:ym-sourced-interior-cov-weighted}. The complete
+source Hessian there also holds throughout, with the literal
+interpolating exterior. The same interior estimate thus applies
+to the normalized law at every point of every patched comparison.
+
+Put $K=4112/(3h)$, $S_0=B_{\rm score}$, and
+\[
+ J_0=K S_0^2+3000\cdot67\,e^{32\eta}
+       +\sigma_E\bigl(96\lambda_W e^{8\eta}
+                     +6 e^{\delta/8}\text{\path{pairBudget}}(3)\bigr).
+\]
+For unit left rotations of one or two distinct free exterior roots
+$i,k$, the exact derivatives at any such patched exterior satisfy
+\begin{equation}\label{eq:ym-sourced-exterior-log-derivs}
+ |\partial_i\mathcal L|\leq \beta S_0,\qquad
+ |\partial_i\partial_k\mathcal L|
+       \leq \beta^2 J_0 e^{-8\eta d(i,k)}.
+\end{equation}
+For the first bound use the preceding score row with the full
+factor support in the square root. This row applies to either
+history index. The source has a score only for current roots.
+Write $\ell_D$ for the logarithm of the unnormalized interior
+weight. The exact second derivative is
+$\mathbb E(\partial_i\partial_k\ell_D)
++\operatorname{Cov}(\partial_i\ell_D,\partial_k\ell_D)$
+under the patched normalized conditional law. The covariance costs
+$\beta^2 K S_0^2 e^{-8\eta d(i,k)}$ by the two score rows,
+the weighted Neumann bound and the triangle inequality for the
+distance between supports. For the direct term, each original
+kernel factor contributes at most $3000\beta^2$. The path mean
+has first and mixed second norms at most ten and one hundred.
+The retained argument is a unit quaternion with rotation
+derivatives of norm at most one. At $s=4\beta$ the numerator
+therefore costs at most $121s$. Differentiating the logarithm of
+its inner Haar normalization gives the mean of a mixed action
+derivative and a covariance of first derivatives. Their
+respective caps are $100s$ and $100s^2$, by the path bound and
+Cauchy--Schwarz. The Wilson four-letter derivative costs at most
+$16\beta$. At a root there are at most $67$ original factors of
+diameter at most four. For the source use $16$ times
+the selected Wilson prefactor, six incident plaquettes, and the
+winding-pair derivative bound $4\|c_k\|\|c_h\|L^2$ in the two
+left-rotation directions. The translation count adds one $L$.
+The weight at $8\eta$ and these three powers of $L$ use the same
+coefficient absorption as the interior estimate. The bounds are
+summable in each fixed finite volume, permitting differentiation
+of the full source. Normalized integration on each compact product
+of balls then gives \eqref{eq:ym-sourced-exterior-log-derivs}.
+
+Insert the free exterior roots in a fixed order, starting at the
+common identity exterior with the pins unchanged.
+At root $a$, take the increment of $\mathcal L$ from inserting
+$a$ with earlier roots present in the ball of radius $m$ about $a$.
+The difference from the increment at $m-1$ is $J_{a,m}$, with
+$J_{a,0}$ the radius-zero increment. The two-variable rectangle
+integral of \eqref{eq:ym-sourced-exterior-log-derivs} bounds the
+change from one other insertion by
+$\pi^2\beta^2J_0e^{-8\eta d(a,k)}$. Summing over inserted roots
+with $d(a,k)>m-1$ gives
+\[
+ \mathcal L(b)=\mathcal L(1)+\sum_{a,m} J_{a,m}(b),\qquad
+ |J_{a,m}|\leq C_L\beta^2 e^{-7\eta m},\qquad
+ C_L=\pi S_0+\pi^2J_0 N(\eta)e^{7\eta}.
+\]
+The radius-zero bound uses the first derivative in
+\eqref{eq:ym-sourced-exterior-log-derivs}. Each shell depends on
+exterior coordinates within $m$ of $a$. The sum terminates when
+the balls exhaust the torus. The passage from mixed insertion
+bounds to this exact shell and its support uses
+\path{abs_shellIncrement_succ_le_of_mixed} in
+\ymlean{WilsonReplicaPartition}.
+
+\emph{Exact positive activations on the pair law.}
+For an exterior-only source term $p_f$ of the current field use
+$g_f=\exp(t\beta'(p_f(b_1)+p_f(b_2)))$ and vacuum
+$e^{-2t\beta'\|p_f\|_\infty}$. For a shell use
+$g_f=\exp(J_{a,m}(b_1)+J_{a,m}(b_2))$ and vacuum
+$e^{-2C_L\beta^2e^{-7\eta m}}$. In both cases the vacuum $v_f$
+is constant for the fixed mask and $0<v_f\leq g_f$. Given
+the actual exterior pair, use independent flags of probabilities
+$q_f=1-v_f/g_f$. Their respective caps are
+\[
+ q_f\leq4t\beta'\|p_f\|_\infty,\qquad
+ q_{a,m}\leq4C_L\beta^2 e^{-7\eta m}.
+\]
+The full winding series has summable log ratios
+$\log(g_f/v_f)\geq0$ in each finite volume and the finite-family
+shell ratios are also nonnegative. The sum of flags is almost
+surely finite by the summable probabilities in each volume.
+Equivalently the conditional weight of a finite active set $A$ is
+\[
+ e^{-\sum_f\log(g_f/v_f)}
+      \prod_{f\in A}(g_f/v_f-1).
+\]
+\ymprob{ReplicaSwitchingMeasure} proves
+\path{hasSum_finiteActiveWeight_required}, which gives both
+normalization and the exact joint probability of any finite
+set of required flags. Thus all the estimates use the original
+exterior pair law, with both partitions and the complete source.
+Multiplying the conditional flag weight by the physical density
+leaves $\prod_f v_f\prod_{f\in A}(g_f/v_f-1)$ times the
+invariant reference part. At a fixed active set this weight
+is invariant under any switch constant on each connected
+component of the graph obtained by joining the signs belonging
+to the support of each active factor. Swapping all these signs
+for a factor interchanges its two replicas. This argument
+also applies to the Haar reference and union-mask restriction.
+
+\emph{A connection bound at rate $3\eta$.}
+Overestimate the sign support of a flag by all bad roots within
+four of its coordinate support. Use the short edges between
+bad roots and the active flag supports as hyperedges. A path
+in the sign graph lifts to this graph by paths in short
+components. A shortest path in its incidence graph uses
+distinct bad roots and distinct flag labels. Conditional flag
+probabilities are bounded by the caps above and
+\eqref{eq:ym-sourced-union-occupation} supplies $b_\beta$
+per distinct bad root, even though the union occupation is
+dependent. The path bound only needs geometric supersets of
+all supports. These may be chosen before the mask by taking
+the corresponding neighborhoods in the full root set.
+Use the same label set at every mask, with activation zero
+for factors absent there.
+
+For fixed bad root $i$, charge a step to root $k$ a factor
+$e^{3\eta d(i,k)}$ times one for a short edge and the flag
+cap for a step using an active support. Summing all candidate
+steps gives the row bound
+\[
+\begin{aligned}
+ \Lambda(\beta)={}&Q(12)e^{36\eta}\\
+ &+4C_L\beta^2 e^{24\eta}
+           \frac{Q(4)^2}{1-e^{-\eta/2}}\\
+ &+\sigma_E\beta Q(4)^2
+       \bigl(192\lambda_W e^{27\eta}
+              +24e^{24\eta+\delta/8}\text{\path{pairBudget}}(2)\bigr).
+\end{aligned}
+\]
+For a shell of radius $m$, its center and the next bad root
+each cost at most $Q(m+4)$ choices. The maximal step length
+is $2(m+4)$, so its cap leaves a geometric series with
+ratio $e^{-\eta/2}$. For an exterior-only winding pair,
+choose a root of its support within four of $i$. For fixed
+offsets and plane there are at most $L$ translated anchors
+at that root, and at most $LQ(4)$ choices of $k$. The step
+length is at most $4L+8$. The coefficient row at
+$\delta/8$ pays the two factors of $L$ and the spatial
+weight. For the selected bare Wilson term the corresponding
+counts are six plaquettes and four roots, the energy cap is
+$2\lambda_W$, and the step length is at most nine.
+These counts can overinclude flags absent from the fixed
+mask. They also allow winding in every volume.
+
+Require $b_\beta\Lambda(\beta)\leq1/2$. For start and target
+balls about $o_F,o_G$ of radii $R_F,R_G$, the probability of
+an active path between their witnessed bad roots is at most
+\begin{equation}\label{eq:ym-sourced-exterior-connection}
+ \frac{b_\beta Q(R_F+4)}{1-b_\beta\Lambda(\beta)}
+ e^{-3\eta(d(o_F,o_G)-R_F-R_G-8)} .
+\end{equation}
+Indeed the first occupied root is within $R_F+4$ of $o_F$.
+Each subsequent distinct root and choice of step costs
+$b_\beta\Lambda(\beta)$ in the spatially weighted row.
+Sum over the distinct paths with their flag caps, then
+drop distinctness for the deterministic positive row sum.
+The triangle inequality accounts for the endpoint separation.
+A single common bad root is the zero-step path and still
+costs the initial $b_\beta$. With thermal budgets
+$u_V,u_P=O(p^2)$ for each fixed $p_0$ and
+$p=p_0(1+\log\beta)^2$, these threshold conditions hold
+eventually with $b_\beta\leq e^{-\tau\beta/2}$.
+
+\emph{Exterior mean shells and the held-root response.}
+Let $F$ have nonempty support $X$ within radius $r_X$ of
+$o_F$, and put $A_F=\|F\|_\infty$, its pointwise uniform bound.
+For one copy form the
+mean at the patched exterior retaining everything within
+$r_X+m$ of $o_F$ and resetting the remaining free exterior
+to identity. Telescope the difference of the two copies'
+means with increasing integer $m$. Denote its terms by
+$f_m$, with $f_0$ the difference at radius $r_X$.
+The bound $|f_0|\leq2 A_F$ follows from normalization.
+For $m\geq1$ no changed root is in the mark support.
+The derivative of the conditional mean is then its covariance
+with the exterior score. The weighted Neumann estimate
+and the score row bound this derivative at $i$ by
+$K S_0\beta A_F\sqrt{|X|}\exp(8\eta(r_X-d(o_F,i)))$.
+Sum rotation lengths at most $\pi$ and split $8\eta$
+into $7\eta$ and the volume weight $\eta$. For all $m$,
+\[
+ |f_m|\leq D_M \beta A_F\sqrt{|X|}\,e^{\eta r_X-7\eta m},
+ \qquad D_M=2+2\pi K S_0 N(\eta)e^{7\eta}.
+\]
+Each term depends on the two exteriors within $r_X+m$
+and is odd under swapping all the signs it sees.
+Use the same construction for $G$ with support $Y$,
+radius $r_Y$, center $o_G$ and bound $A_G$.
+If there is no active connection between the two sign
+supports, switching the active components meeting the
+first mark reverses $f_m$ and leaves the second mark and
+the weight unchanged. An empty sign support gives zero
+for its odd mark. Thus the exterior expectation of each
+shell product is bounded by the two shell caps times
+\eqref{eq:ym-sourced-exterior-connection} at radii
+$r_X+m,r_Y+l$. This cancellation takes place at fixed
+$B$ and fixed active labels. The path bound is applied
+after averaging over the actual masks.
+
+In particular, half the second line of
+\eqref{eq:ym-sourced-pair-covariance} has absolute value at most
+\begin{equation}\label{eq:ym-sourced-exterior-means}
+ \begin{split}
+ C_X\,\beta^2\, b_\beta\, A_F A_G\sqrt{|X||Y|}
+  e^{4\eta(r_X+r_Y)}e^{-3\eta d(o_F,o_G)},\qquad
+ C_X=\frac{D_M^2 Q(r_X+4)e^{24\eta}}
+            {(1-e^{-15\eta/4})(1-e^{-4\eta})}.
+ \end{split}
+\end{equation}
+Here $b_\beta\Lambda(\beta)\leq1/2$ absorbs the half
+of the pair identity. The two shell sums converge
+by the displayed geometric factors. An empty support
+gives zero covariance. This bound is for the union-mask
+exterior decomposition of the pair. The two conditional
+means here use the same region, and each uses its own
+normalized conditional law.
+
+For \eqref{eq:ym-sourced-collar-quotient-deriv}, take
+$F=M F_0$ fixed in its support and use
+$G=H_{A,f}$ in \eqref{eq:ym-sourced-exterior-means}, centered
+at the held root $k_0$. Charge $e^{4\eta R_f}$ to the
+$e^{8\eta R_f}$ of the complete score row. The exterior part
+of the actual covariance term has bound
+\[
+ \frac{Z_A}{\lambda_\xi Z_R}
+ C_X\,\beta^3 b_\beta B_{\rm score}\sqrt{|X|}
+ \,\|F_0\|_\infty e^{4\eta r_X}
+ e^{-3\eta d(o_F,\operatorname{origin} k_0)} .
+\]
+At the admissible one-seed flat thermal exterior use
+$Z_A/(\lambda_\xi Z_R)\leq2e$. The
+$\beta^{-1/2}e^{2\eta d(o_F,\operatorname{origin} k_0)}$
+sum uses the finite row $N(\eta)$, and the factor
+$\beta^{5/2} b_\beta$ is bounded by $e^{-c p^2/4}$
+for all sufficiently large $\beta$ at any fixed $c>0$.
+The interior part retains the seed probability and its earlier
+bound. Together these pay the covariance in the first held-root
+derivative at the fixed spatial weight.
+
+\emph{Trial-relative scores in both normalized laws.}
+Let $\mathcal C$ be the original free current collar of the
+matched comparison, of projected radius $r_{\mathcal C}$ about
+$o_{\mathcal C}$. This region differs from the mask-dependent
+regular interior $D$ used in the replica calculation.
+The common trial sets precisely $\mathcal C$ to identity in
+the rooted variables and keeps the held fields. Differentiate
+at a held current root $k\notin\mathcal C$. The exact identity
+$\lambda_\xi=A(1)/R(1)$ splits the remaining term in
+\eqref{eq:ym-sourced-collar-quotient-deriv} into
+\begin{equation}\label{eq:ym-sourced-trial-relative-scores}
+ \begin{aligned}
+ &\mathbb E_\nu H_A-\mathbb E_{\nu_R}H_R-\partial_k\log\lambda_\xi\\
+ &= (\mathbb E_\nu H_A-\partial_k\log A(1))
+     -(\mathbb E_{\nu_R}H_R-\partial_k\log R(1)).
+ \end{aligned}
+\end{equation}
+On the actual side, use the complete joint score on old and
+current roots. Its expectation is the incoming Wilson score
+after integrating the old roots. At the trial it is the
+expectation of that same joint score with the free current
+collar pinned to identity. The latter normalized law is
+defined by product Haar integration with literal pins.
+
+The moment bound gives $\beta\mathbb E_\nu\psi(u_i)\leq H_g/\sigma_g$
+at each root. Fix
+$u_* = 2\max(1,Q(r_{\mathcal C}))H_g/\sigma_g$ and let $W$
+be the event $\beta\psi(u_i)\leq u_*$ for all $i\in\mathcal C$.
+By the union bound $\nu(W)\geq1/2$. Denote the score in the
+joint law at held root $k$ by $H_k$, using the full score row.
+Then
+\[
+ \left|\mathbb E_\nu H_k-\mathbb E_\nu[H_k\mid W]\right|
+ \leq 2\,|\operatorname{Cov}_\nu(1_W,H_k)|.
+\]
+In a law pinned at $v$ on $\mathcal C$ with $v\in W$, use
+the enlarged budget $\widehat u_P=\max(u_P,u_*)$.
+It is $O(p^2)$ uniformly before volume. With $\beta$ large,
+the pins in $W$ and their radial paths from identity lie
+within the fixed regular radius. The source and Haar
+factors remain on the normalized pinned full law $\nu_v$.
+In particular \eqref{eq:ym-sourced-interior-cov-weighted}
+and \eqref{eq:ym-sourced-exterior-means} apply with the
+enlarged budget, even when $v$ was selected by $W$.
+Write $\widehat b_\beta$ for its occupation cost and
+require $\beta^2\widehat b_\beta\leq1$.
+
+For two supported joint scores, summing
+\eqref{eq:ym-sourced-exterior-means} over their factors uses
+$Q(R+4)=Q(4)e^{\eta R/4}$. All support weights still fit the
+row at $8\eta$. Put $\overline C=C_X$ evaluated at $r_X=0$.
+For a unit rotation of a collar pin $i$ in $\nu_v$,
+compact differentiation gives
+\[
+ \partial_i\mathbb E_{\nu_v}H_k
+    =\mathbb E_{\nu_v}[\partial_i H_k]
+        +\operatorname{Cov}_{\nu_v}(H_k,H_i).
+\]
+The direct score contact is bounded by
+$\beta^2(J_0-KS_0^2)e^{-8\eta d(i,k)}$ from the same
+factor calculation, now for the full weight. The interior
+covariance costs $\beta^2KS_0^2e^{-8\eta d(i,k)}$.
+The exterior part costs at most
+$\overline C\beta^4\widehat b_\beta S_0^2e^{-3\eta d(i,k)}$.
+Hence the derivative is bounded by
+$\beta^2(J_0+\overline C S_0^2)e^{-3\eta d(i,k)}$.
+Interpolate one pin at a time from the trial to $v$.
+Each arc has length at most $\pi$, all intermediate pins
+meet the enlarged thermal budget, and
+$d(i,k)\geq d(o_{\mathcal C},k)-r_{\mathcal C}$.
+Average over $v$ conditioned on $W$ to compare its
+conditional score with the trial score. The event covariance
+uses the original full law and support $\mathcal C$.
+Together these give
+\[
+ \begin{aligned}
+ |\mathbb E_\nu H_A-\partial_k\log A(1)|
+   &\leq C_A\beta^2 e^{-3\eta d(o_{\mathcal C},k)},\\
+ C_A&=2S_0\sqrt{Q(r_{\mathcal C})}
+    \bigl(K e^{8\eta r_{\mathcal C}}+\overline C e^{17\eta r_{\mathcal C}/4}\bigr)\\
+    &\quad+\pi Q(r_{\mathcal C})(J_0+\overline C S_0^2)e^{3\eta r_{\mathcal C}} .
+ \end{aligned}
+\]
+For a zero-size collar the actual score already equals its
+trial value.
+
+On the reference side the subtraction is inside a single
+expectation, of
+$\partial_k\log R(U)-\partial_k\log R(U_*)$.
+Here $U_*$ has exactly the trial values on $\mathcal C$.
+The outgoing kernel is local. The complete two reference
+energies have the same winding-pair rows, each at strength
+at most $\beta$ and $\sigma_E\beta$, respectively.
+The rooted score row at $8\eta$ is bounded by $\beta S_R$,
+where
+\[
+ S_R=67\cdot80\sqrt{33}\,e^{32\eta}
+       +(1+\sigma_E)
+       \bigl(48\lambda_W e^{8\eta}+6e^{\delta/8}\text{\path{pairBudget}}(3)\bigr).
+\]
+A factor with support disjoint from $\mathcal C$ cancels
+even at unrestricted free fields. Any surviving factor
+has radius about $k$ at least $d(o_{\mathcal C},k)-r_{\mathcal C}$,
+and its score difference is at most twice its uniform
+bound. Thus
+\[
+ |\mathbb E_{\nu_R}H_R-\partial_k\log R(1)|
+ \leq 2\beta S_R e^{8\eta r_{\mathcal C}} e^{-8\eta d(o_{\mathcal C},k)}
+\]
+under the exact full sourced reference law. The bound follows
+from the explicit supports of the complete factors and
+positivity of the normalized reference law.
+
+In \eqref{eq:ym-sourced-trial-relative-scores} both parts
+now have rate at least $3\eta$. Use
+$|a_F|\leq2e C_{\rm seed}\|F_0\|_\infty e^{-c p^2}$ on the
+admissible one-seed flat thermal class. For fixed support
+and collar radii, summing the first held-root derivatives
+outside the mark's support gives
+\begin{equation}\label{eq:ym-sourced-full-first-response}
+ \sum_{k\ {\rm held},\, k\notin X}
+     \beta^{-1/2} e^{2\eta d(o_{\mathcal C},k)}
+       \sup_{\text{unit frames}}|\partial_k a_F|
+ \leq C\,\|F_0\|_\infty e^{-c p^2/4}.
+\end{equation}
+The constant precedes $p_0,b$, volume, flat retention,
+thermal pins, seed, source selection and frames. The
+coupling threshold may depend on $p_0,b$ and the fixed
+support and collar radii. A bounded distance between
+$o_F$ and $o_{\mathcal C}$ is included in $C$.
+The sum for the two normalized score parts costs $N(\eta)$,
+and the remaining $\beta^{3/2}$ is absorbed by
+$e^{-c p^2}$. The covariance costs are the interior and
+exterior estimates above. This is an analytic first
+response of the normalized one-seed activity with the
+regular Hessian, shell and flag identities checked in Lean.
+Higher spatial responses, connected support summability
+and the arbitrary-history signed reserve remain open.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -25393,7 +25851,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/44611898d259bb0fd8efe9e230a26e746c71753a/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{44611898d2}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/1333776389e5bdcfe00118cf6ed603e785fe07f6/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{1333776389}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -25514,10 +25972,16 @@ transports it to the exact weighted law with product rooted Haar base
 measure, and bounds the even moments of the thermal score. Its two-patch log-partition estimate
 is \eqref{eq:ym-incoming-patch-bound}.
 \ymlean{WilsonHistoryHessianUpper} gives the upper form
-\eqref{eq:ym-history-second-hessian-upper} and coercivity at four times
+\eqref{eq:ym-history-second-hessian-upper} and coercivity at eight times
 the fixed spatial rate. The product-face covariance proof and its
 sourced interior estimate \eqref{eq:ym-sourced-interior-cov-weighted}
-are analytic.
+are analytic. \ymlean{WilsonReplicaPartition} gives the quantitative
+mixed-increment shell estimate and \ymprob{ReplicaSwitchingMeasure}
+gives the exact finite-active-set probabilities for a summable family
+of positive activation factors. The sourced exterior covariance
+\eqref{eq:ym-sourced-exterior-means} and the normalized first-response
+bound \eqref{eq:ym-sourced-full-first-response} use these identities
+analytically.
 \ymlean{WilsonFlatPriorResponse} proves
 \path{tendsto_retainedScore_moment}, \path{tendsto_retainedScore_variance},
 \path{tendsto_generatedCurvature} and \path{eventually_constantScore_variance_gt}.
@@ -28266,7 +28730,16 @@ cost of the changed roots. The odd conditional-mean shells come from
 the same normalized regular Haar partition and retain the exterior
 values in the observables. The curved first-generated tail above
 controls a different root event and carries an explicit enlarged-cap
-debit.
+debit. For the complete winding source the exterior-switching
+argument above places exterior-only
+winding factors and regular partition shells in the same positive
+extension of the physical pair law. The countable-label
+normalization is exact. The connection estimate uses a
+simultaneous occupation bound for bad roots and the conditional
+probability of a finite required set of labels. The Ising
+ordering and percolation theorem uses ferromagnetism. The Wilson
+calculation bounds covariance through sign cancellation and a
+summable path estimate with the geometric costs given above.
 Bricmont and Kupiainen's resummed expansion \cite{bricmont-kupiainen},
 Section~2, treats real, translation-invariant lattice interactions: a
 finite-range completely analytic reference plus a sufficiently small

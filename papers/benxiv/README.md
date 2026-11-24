@@ -1577,10 +1577,13 @@ response for disjoint thermal retained patches is
 by a spatial sum of local score covariances under the original older
 Haar law. The
 [second-order history Hessian bound](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonHistoryHessianUpper.lean)
-fits four times the fixed spatial rate. A product-face argument
-in the paper uses it to bound the averaged interior covariance under
-the actual sourced law, with the seed probability retained. The
-exterior conditional means and the connected support sum remain open.
+fits eight times the fixed spatial rate. The paper bounds the
+interior covariance by a product-face argument and the exterior
+means by exact activations of summable winding factors. It then
+bounds the spatially weighted first response of the normalized
+single-seed activity to held roots outside its support at flat
+retention. Both scores use the common trial. The higher spatial
+responses and connected support sum remain open.
 
 ## Status discipline
 

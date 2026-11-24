@@ -4667,8 +4667,20 @@ curved retention the mixed-entry row budget is `512 * 2212` per unit
 coupling. At width `4 * beta`, on one- and two-kernel histories, the
 mixed weighted lower Hessian is at least
 `beta * curvedHessianRate 4 j / 4` times weighted mass at either sign
-of four times the frozen rate. The analytic sourced covariance
-estimate still separates the exterior conditional means.
+of eight times the frozen rate.
+
+The [replica partition](WilsonReplicaPartition.lean) turns mixed
+exterior log-partition increments into exact spatial shell bounds.
+The [activation law](../../ProbabilityTheory/ReplicaSwitchingMeasure.lean)
+normalizes finite active sets for summable nonnegative log ratios and
+gives their exact finite-label probabilities. The paper uses these
+identities with the full two-kernel sourced Haar law and its union
+of bad roots. At flat retention the normalized first response of
+one seed to held roots outside its support is spatially summable
+at twice the fixed rate,
+with both trial-relative scores and the exterior conditional means
+included. The higher spatial responses and connected activity norm
+remain open.
 
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any
