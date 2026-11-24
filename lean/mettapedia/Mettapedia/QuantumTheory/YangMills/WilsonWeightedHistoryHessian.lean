@@ -326,25 +326,24 @@ theorem curvedRegularRadius_le (α : ℝ) (j : ℕ) : curvedRegularRadius α j �
   (min_le_left (1/128:ℝ) _).trans (by norm_num)
 
 /-- The mixed weighted form of the actual normalized log Hamiltonian
-retains a positive reserve at curved retained fields. -/
-theorem fixedLogHamiltonian_weighted_curved_gap {α β : ℝ} (hα : 0 < α) (hα8 : α ≤ 8)
+retains a positive reserve at curved retained fields at every smaller nonnegative weight rate. -/
+theorem fixedLogHamiltonian_weighted_curved_gap_at {α β : ℝ} (hα : 0 < α) (hα8 : α ≤ 8)
     (n j : ℕ) (hβ : 1 ≤ β)
     (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate α j ≤ β)
     (V : Field n) (B A : HistoryTangent n j)
     (hB : ∀ i, ‖B i‖ ≤ curvedRegularRadius α j)
     (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤
-      curvedHessianRate α j/1728) (o : NoiseIndex n j) :
-    let w := rootWeight α n j o
+      curvedHessianRate α j/1728) (o : StrongCouplingCrossing.Link 4 n)
+    {η : ℝ} (hη : 0≤η) (hηrate : η≤weightRate α j) :
+    let w (i : NoiseIndex n j) := localWeight η o (origin n j i)
     (β*curvedHessianRate α j/4)*mass (scale w A) ≤
       fderiv ℝ (fderiv ℝ (fixedLogHamiltonian n j β α V)) B A (scale (fun i => (w i)^2) A) := by
   intro w
   let H := fixedLogHamiltonian n j β α V
   let γ := curvedHessianRate α j
-  let η := weightRate α j
   let a (i k : NoiseIndex n j) := β*entryMajorant n j i k
   have hβ0 : 0 ≤ β := by linarith
-  have hη := weightRate_pos hα j
-  have hηsmall : η ≤ 1/16 := min_le_left _ _
+  have hηsmall : η ≤ 1/16 := hηrate.trans (min_le_left _ _)
   have hR := curvedRegularRadius_le α j
   have hBsmall (i : NoiseIndex n j) : ‖B i‖ ≤ (1/66:ℝ) := (hB i).trans hR
   have hH : ContDiffAt ℝ 2 H B := contDiffAt_logHamiltonian n j β α V B
@@ -357,16 +356,16 @@ theorem fixedLogHamiltonian_weighted_curved_gap {α β : ℝ} (hα : 0 < α) (h�
     have hd : dist (origin n j i) (origin n j k) ≤ 4 := by
       by_contra! hd
       exact hk (by simp only [a, entryMajorant_eq_zero_of_far n j i k hd, mul_zero])
-    have h := localWeight_oscillation hη.le (show η*4 ≤ 1 by linarith only [hηsmall])
-      (origin n j o) (origin n j i) (origin n j k) hd
+    have h := localWeight_oscillation hη (show η*4 ≤ 1 by linarith only [hηsmall])
+      o (origin n j i) (origin n j k) hd
     change |w i-w k| ≤ (2*η*4)*w k at h
     exact h.trans_eq (by ring)
   have hbudget : 8*η*rowBudget ≤ γ/4 := by
-    have hr : η ≤ γ/(32*rowBudget) := min_le_right _ _
+    have hr : η ≤ γ/(32*rowBudget) := hηrate.trans (min_le_right _ _)
     have hm := (le_div_iff₀ (by positivity [rowBudget_pos] : 0 < 32*rowBudget)).mp hr
     linarith only [hm]
   have h := weighted_coercivity (fderiv ℝ (fderiv ℝ H) B) a w A
-    (fun i k => mul_nonneg hβ0 (entryMajorant_nonneg n j i k)) (fun i => (rootWeight_pos α n j o i).le)
+    (fun i k => mul_nonneg hβ0 (entryMajorant_nonneg n j i k)) (fun i => by dsimp only [w,localWeight]; positivity)
     (by positivity : 0 ≤ 8*η)
     (fun i => by simpa only [a, ← mul_sum] using
       mul_le_mul_of_nonneg_left (entryMajorant_row_le n j i) hβ0)
@@ -379,6 +378,21 @@ theorem fixedLogHamiltonian_weighted_curved_gap {α β : ℝ} (hα : 0 < α) (h�
   apply le_trans _ h
   apply mul_le_mul_of_nonneg_right _ (sum_nonneg (fun _ _ => sq_nonneg _))
   nlinarith only [mul_le_mul_of_nonneg_left hbudget hβ0]
+
+/-- The mixed weighted form of the actual normalized log Hamiltonian
+retains a positive reserve at curved retained fields. -/
+theorem fixedLogHamiltonian_weighted_curved_gap {α β : ℝ} (hα : 0 < α) (hα8 : α ≤ 8)
+    (n j : ℕ) (hβ : 1 ≤ β)
+    (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate α j ≤ β)
+    (V : Field n) (B A : HistoryTangent n j)
+    (hB : ∀ i, ‖B i‖ ≤ curvedRegularRadius α j)
+    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤
+      curvedHessianRate α j/1728) (o : NoiseIndex n j) :
+    let w := rootWeight α n j o
+    (β*curvedHessianRate α j/4)*mass (scale w A) ≤
+      fderiv ℝ (fderiv ℝ (fixedLogHamiltonian n j β α V)) B A (scale (fun i => (w i)^2) A) :=
+  fixedLogHamiltonian_weighted_curved_gap_at hα hα8 n j hβ hthermal V B A hB hV (origin n j o)
+    (weightRate_pos hα j).le le_rfl
 
 /-- A source tilted full history, in logarithmic coordinates with its
 product Haar Jacobian included. -/
