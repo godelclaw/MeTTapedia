@@ -1,0 +1,393 @@
+/-
+Copyright (c) 2026 Oruzi. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Oruzi
+-/
+import Mettapedia.QuantumTheory.YangMills.WilsonWeightedHistoryHessian
+import Mettapedia.QuantumTheory.YangMills.WilsonGaussianSourceLocality
+
+/-!
+# Upper curvature of the normalized Wilson history
+
+The Hessian on the regular chart has a direct second-order upper bound.
+The finest Wilson action uses its four-letter plaquette jets, and the
+classical penalty uses its quadratic bound at the aligned history. The
+temperature correction includes all kernel normalizers and the Haar
+Jacobian. The upper bound holds also at curved retained fields.
+-/
+
+noncomputable section
+set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1200000
+open Finset Filter
+open scoped Classical Quaternion InnerProductSpace Topology ContDiff
+
+namespace Mettapedia.QuantumTheory.YangMills.WilsonHistoryHessianUpper
+
+open StrongCouplingCrossing (Link Plaquette linkAt holonomy)
+open WilsonDyadicGeometry (scaleIndex)
+open SU2WilsonBlockIntegration (potential potential_bounds)
+open SU2WilsonCoordinates (quaternion Vector expChart scalar_eq_quaternion_re)
+open SU2WilsonAveragedBlock (Field)
+open SU2WilsonAveragedLaplace (finestField historyPenalty historyPenalty_nonneg historyAction)
+open SU2WilsonAveragedFixedRoot (fixedChart fixedChart_zero fixedRay aligned_fixedRay fixedChartAction)
+open SU2WilsonAveragedHaarHistory (HistoryTangent historyPenalty_one)
+open SU2HaarLaplace (coordinateMass)
+open SU2WilsonAveragedNormalizerHessian (deriv_deriv_add_of_contDiffAt)
+open SU2WilsonAveragedSmallFieldHessian
+open WilsonHistoryLocalConfinement (curvedHessianRate curvedHessianRate_pos
+  curvedRegularRadius curvedRegularRadius_pos confinementFactor)
+open WilsonWeightedHistoryHessian (curvedRegularRadius_le)
+
+private lemma wilson_ray_second_le (n j : ℕ) (V : Field n) (A : HistoryTangent n j) :
+    deriv (deriv (fun t : ℝ =>
+      SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n (j+1))
+        (finestField n j (fixedChart n j V (t • A))))) 0 ≤ 216*coordinateMass A := by
+  let U (t : ℝ) := finestField n j (fixedChart n j V (t • A))
+  let a := fixedAmplitudes n j (fun i => 3*‖A i‖)
+  let b := finestAmplitude n j a
+  have hj : RelativeHistoryJet n j (fun t => fixedChart n j V (t • A)) (fixedRay n j V A) a 0 := by
+    simpa only [zero_add, mul_zero] using
+      relative_fixedChart_ray n j V 0 A (le_refl (0 : ℝ)) (by norm_num) (fun _ => by simp)
+  let f (p : Plaquette 4 (scaleIndex n (j+1))) (t : ℝ) :=
+    potential (holonomy (fun i => U t (linkAt p i)))
+  have hJ (p : Plaquette 4 (scaleIndex n (j+1))) :=
+    relativeUnitCurveJet_holonomy U (fun t => finestField n j (fixedRay n j V A t)) b
+      (fun e => hj.finest e) p
+  have hF : (fun t : ℝ => SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n (j+1)) (U t)) =
+      fun t => ∑ p, f p t := funext (fun t => SU2WilsonAssembly.ScaleTwo.totalAction_apply _ (U t))
+  have hP (p : Plaquette 4 (scaleIndex n (j+1))) :
+      deriv (deriv (f p)) 0 ≤ (∑ i : Fin 4, b (linkAt p i))^2 := by
+    dsimp only [f]
+    simp_rw [SU2WilsonBlockIntegration.Thermal.potential_eq, scalar_eq_quaternion_re]
+    rw [deriv2_oneMinusReal (hJ p).left.smooth]
+    let q := deriv (deriv (fun t => quaternion (holonomy (fun i => U t (linkAt p i))))) 0
+    have hb : |q.re| ≤ ‖q‖ := by
+      simpa only [SU2WilsonAveragedHessian.inner_one, norm_one, one_mul] using
+        abs_real_inner_le_norm (1 : ℍ) q
+    exact ((neg_le_abs q.re).trans hb).trans (hJ p).left.acceleration
+  change deriv (deriv (fun t => SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n (j+1)) (U t))) 0 ≤ _
+  rw [hF, deriv2_sum f (fun p => (SU2WilsonAveragedHessian.contDiff_potential _ (hJ p).left.smooth).contDiffAt)]
+  calc
+    _ ≤ ∑ p, (∑ i : Fin 4, b (linkAt p i))^2 := sum_le_sum (fun p _ => hP p)
+    _ ≤ ∑ p, 4*∑ i : Fin 4, (b (linkAt p i))^2 := by
+      apply sum_le_sum
+      intro p _
+      simpa only [card_univ, Fintype.card_fin, Nat.cast_ofNat] using
+        sq_sum_le_card_mul_sum_sq (s := univ) (f := fun i : Fin 4 => b (linkAt p i))
+    _ = 24*MaxwellAveragedGap.mass b := by
+      rw [← mul_sum, SU2WilsonAveragedCurvature.sum_linkAt_total (fun e => (b e)^2)]
+      unfold MaxwellAveragedGap.mass
+      ring
+    _ ≤ 24*historyAmplitudeMass n j a :=
+      mul_le_mul_of_nonneg_left (finestAmplitude_mass_le n j a) (by norm_num)
+    _ = _ := by dsimp only [a]; rw [fixedAmplitudes_three_mass]; ring
+
+private lemma penalty_ray_second_le (n j : ℕ) (V : Field n) (A : HistoryTangent n j) :
+    deriv (deriv (fun t : ℝ => historyPenalty n j (V, fixedChart n j V (t • A)))) 0 ≤
+      (9/2)*coordinateMass A := by
+  let F (t : ℝ) := historyPenalty n j (V, fixedChart n j V (t • A))
+  let a := fixedAmplitudes n j (fun i => 3*‖A i‖)
+  have hj : RelativeHistoryJet n j (fun t => fixedChart n j V (t • A)) (fixedRay n j V A) a 0 := by
+    simpa only [zero_add, mul_zero] using
+      relative_fixedChart_ray n j V 0 A (le_refl (0 : ℝ)) (by norm_num) (fun _ => by simp)
+  have hreg : ContDiffAt ℝ 2 F 0 :=
+    (historyPenalty_pair_regular n j _ _ a (fun _ => V) (fun _ => V) (fun _ => 0)
+      le_rfl (by norm_num) hj (fun l => RelativeUnitCurveJet.const (V l) 0)
+      (aligned_fixedRay n j V A)).1
+  have h0 : F 0 = 0 := by
+    simp only [F, zero_smul, fixedChart_zero, historyPenalty_one]
+  have hmin : IsLocalMin F 0 := Filter.Eventually.of_forall (fun t => by
+    rw [h0]
+    exact historyPenalty_nonneg n j (V, fixedChart n j V (t • A)))
+  have hlim := SU2HaarLaplace.tendsto_div_sq_of_contDiffAt hreg h0 hmin.deriv_eq_zero
+  have hbound : ∀ᶠ t : ℝ in 𝓝[Set.Ioi (0 : ℝ)] 0,
+      (t^2)⁻¹ * F t ≤ (9/4)*coordinateMass A := by
+    filter_upwards [self_mem_nhdsWithin] with t ht
+    have ht' : 0 < t := ht
+    let u : SU2WilsonAveragedRootedHistory.NoiseConfig n j := fun i => expChart ((t • A) i)
+    have hp := SU2WilsonAveragedRegional.historyPenalty_flat_noise_upper n j V u
+    have hnon : 0 ≤ ∑ e : Link 4 (scaleIndex n (j+1)), potential
+        (finestField n j (SU2WilsonAveragedFixedRoot.fixedRootMap n j V u) e *
+          (SU2WilsonAveragedFixedRoot.referenceFamily n V (j+1) e)⁻¹) :=
+      sum_nonneg (fun _ _ => (potential_bounds _).1)
+    have he : F t ≤ (9/2)*SU2WilsonAveragedRootedHistory.noisePotential n j u := by
+      change F t+4*_≤_ at hp
+      linarith only [hp, hnon]
+    have hpot : SU2WilsonAveragedRootedHistory.noisePotential n j u ≤ (t^2/2)*coordinateMass A := by
+      unfold SU2WilsonAveragedRootedHistory.noisePotential coordinateMass
+      rw [mul_sum]
+      apply sum_le_sum
+      intro i _
+      simp only [u, Pi.smul_apply, SU2WilsonCoordinates.potential_expChart,
+        norm_smul, Real.norm_eq_abs, abs_of_pos ht']
+      linarith only [Real.one_sub_sq_div_two_le_cos (x := t*‖A i‖)]
+    calc
+      _ ≤ (t^2)⁻¹ * ((9/2)*((t^2/2)*coordinateMass A)) :=
+        mul_le_mul_of_nonneg_left (he.trans (mul_le_mul_of_nonneg_left hpot (by norm_num))) (by positivity)
+      _ = _ := by
+        field_simp [ht'.ne']
+        ring
+  have h := le_of_tendsto hlim hbound
+  change deriv (deriv F) 0 ≤ _
+  linarith only [h]
+
+theorem fixedChartAction_aligned_upper {α : ℝ} (hα : 0 ≤ α)
+    (n j : ℕ) (V : Field n) (A : HistoryTangent n j) :
+    deriv (deriv (fun t : ℝ => fixedChartAction n j α V (t • A))) 0 ≤
+      (216+(9/2)*α)*coordinateMass A := by
+  let U (t : ℝ) := finestField n j (fixedChart n j V (t • A))
+  let W (t : ℝ) := SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n (j+1)) (U t)
+  let P (t : ℝ) := historyPenalty n j (V, fixedChart n j V (t • A))
+  have hW : ContDiffAt ℝ 2 W 0 :=
+    (wilsonCurve_contDiff _ (fun e => SU2WilsonAveragedFixedRoot.contDiff_finest_fixedRay n j V A e)).contDiffAt
+  have hP : ContDiffAt ℝ 2 (fun t : ℝ => α*P t) 0 := by
+    have hf : ContDiffAt ℝ 2 (fun t : ℝ => fixedChartAction n j α V (t • A)) 0 := by
+      simpa only [zero_add] using
+        fixedChartAction_regular (α := α) n j V 0 A (le_refl (0 : ℝ)) (by norm_num) (fun _ => by simp)
+    exact (hf.sub hW).congr_of_eventuallyEq
+      (Filter.Eventually.of_forall (fun t => by change α*P t = W t+α*P t-W t; ring))
+  change deriv (deriv (fun t : ℝ => W t+α*P t)) 0 ≤ _
+  rw [deriv_deriv_add_of_contDiffAt hW hP, deriv2_const_mul]
+  have hw := wilson_ray_second_le n j V A
+  have hp := mul_le_mul_of_nonneg_left (penalty_ray_second_le n j V A) hα
+  change deriv (deriv W) 0 ≤ _ at hw
+  change α*deriv (deriv P) 0 ≤ _ at hp
+  nlinarith only [hw, hp]
+
+/-- The upper bound is uniform over the retained field, volume and history
+depth. Every derivative is of the literal normalized log Hamiltonian. -/
+theorem fixedLogHamiltonian_upper {α β : ℝ} (hα : 0 < α) (hα8 : α ≤ 8) (n j : ℕ)
+    (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate α j ≤ β)
+    (V : Field n) (B A : HistoryTangent n j) (hB : ∀ i, ‖B i‖ ≤ curvedRegularRadius α j) :
+    deriv (deriv (fun t : ℝ => fixedLogHamiltonian n j β α V (B+t • A))) 0 ≤
+      (256*β)*coordinateMass A := by
+  let γ := curvedHessianRate α j
+  let r := curvedRegularRadius α j
+  let M := coordinateMass A
+  have hM : 0 ≤ M := sum_nonneg (fun _ _ => sq_nonneg _)
+  have hγ : 0 < γ := curvedHessianRate_pos hα j
+  have hγle : γ ≤ 1 := by
+    dsimp only [γ, curvedHessianRate]
+    apply (div_le_one (by positivity [WilsonHistoryLocalConfinement.confinementFactor_pos hα j])).mpr
+    have hc := WilsonHistoryLocalConfinement.confinementFactor_one_le hα j
+    have hp : 4 ≤ Real.pi^2 := by nlinarith [Real.two_le_pi]
+    exact hp.trans (le_mul_of_one_le_right (sq_nonneg _) hc)
+  have hβ : 0 ≤ β := (div_nonneg (by positivity) hγ.le).trans hthermal
+  have hrad : 16777216*(1+α)*r ≤ γ/8 := by
+    have h := (le_div_iff₀ (show 0 < 8*16777216*(1+α) by positivity)).mp
+      (min_le_right (1/128:ℝ) (γ/(8*16777216*(1+α))))
+    change r*(8*16777216*(1+α)) ≤ γ at h
+    linarith only [h]
+  have hδ : 4194304+64*Real.exp 2 ≤ β*γ/4 := by
+    have h := (div_le_iff₀ hγ).mp hthermal
+    linarith only [h]
+  have hR0 := (curvedRegularRadius_pos hα j).le
+  have hR := curvedRegularRadius_le α j
+  let D := deriv (deriv (fun t : ℝ => fixedChartAction n j α V (B+t • A))) 0
+  have hD : D ≤ (216+(9/2)*α+γ/8)*M := by
+    have h := (abs_le.mp (fixedChartAction_hessian_variation hα.le n j V B A hR0 hR hB)).2
+    change D-deriv (deriv (fun t : ℝ => fixedChartAction n j α V (t • A))) 0 ≤ 16777216*(1+α)*r*M at h
+    linarith only [h, fixedChartAction_aligned_upper hα.le n j V A,
+      mul_le_mul_of_nonneg_right hrad hM]
+  have hH := (abs_le.mp (fixedLogHamiltonian_second_error n j
+    (mul_nonneg hα.le hβ) V B A hR0 hR hB)).2
+  change deriv (deriv (fun t : ℝ => fixedLogHamiltonian n j β α V (B+t • A))) 0-β*D ≤
+    (4194304+64*Real.exp 2)*M at hH
+  have hA : 216+(9/2)*α+γ/8+γ/4 ≤ 256 := by linarith only [hα8, hγle]
+  change _ ≤ 256*β*M
+  nlinarith only [hH, mul_le_mul_of_nonneg_left hD hβ, mul_le_mul_of_nonneg_right hδ hM,
+    mul_le_mul_of_nonneg_right hA (mul_nonneg hβ hM)]
+
+section Spatial
+
+open SU2WilsonAveragedRootedHistory (NoiseIndex)
+open SU2WilsonAveragedResolvent (origin)
+open SU2WilsonAveragedRegional (collar touching factorSupport card_collar_le)
+open WilsonCurrentSourceGeometry (factorSupport_distance)
+open SU2WilsonAveragedSmallFieldVariance (contDiffAt_logHamiltonian)
+open WilsonHistoryLocalConfinement (fixedLogHamiltonian_curved_gap)
+open WilsonWeightedHistoryHessian (entryMajorant abs_fixedLogHamiltonian_entry_le)
+open Mettapedia.ProbabilityTheory.LocalConvexity (mass scale localWeight bilinear_single_bound
+  exp_distance_oscillation weighted_coercivity)
+
+private lemma mem_singleton_collar_iff (n j : ℕ) (i k : NoiseIndex n j) :
+    k ∈ collar n j {i} ↔ k = i ∨ ∃ f, i ∈ factorSupport n j f ∧ k ∈ factorSupport n j f := by
+  simp only [collar, touching, mem_union, mem_singleton, mem_biUnion, mem_filter,
+    mem_univ, true_and, Finset.Nonempty, mem_inter]
+  simp only [exists_eq_right]
+
+private def localEntry (n j : ℕ) (i k : NoiseIndex n j) : ℝ :=
+  if k ∈ collar n j {i} then 512 else 0
+
+private lemma localEntry_nonneg (n j : ℕ) (i k : NoiseIndex n j) : 0 ≤ localEntry n j i k := by
+  unfold localEntry
+  positivity
+
+private lemma localEntry_comm (n j : ℕ) (i k : NoiseIndex n j) :
+    localEntry n j i k = localEntry n j k i := by
+  unfold localEntry
+  simp only [mem_singleton_collar_iff, eq_comm, and_comm]
+
+private lemma localEntry_dist (n j : ℕ) (i k : NoiseIndex n j)
+    (h : localEntry n j i k ≠ 0) : dist (origin n j i) (origin n j k) ≤ 4 := by
+  have hk : k ∈ collar n j {i} := by
+    by_contra hk
+    exact h (by simp [localEntry, hk])
+  rcases (mem_singleton_collar_iff n j i k).mp hk with rfl | ⟨f, hi, hk⟩
+  · simp
+  · exact factorSupport_distance n j f i k hi hk
+
+/-- A row meets at most 2212 roots and a mixed derivative costs at most 512. -/
+def secondRowBudget : ℝ := 512*2212
+
+private lemma localEntry_row (n j : ℕ) (i : NoiseIndex n j) :
+    (∑ k, localEntry n j i k) ≤ secondRowBudget := by
+  have hc : ((collar n j {i}).card : ℝ) ≤ 2212 := by
+    exact_mod_cast (by simpa only [card_singleton, mul_one] using card_collar_le n j {i})
+  unfold localEntry secondRowBudget
+  rw [← sum_filter, filter_mem_eq_inter, univ_inter, sum_const, nsmul_eq_mul]
+  nlinarith only [hc]
+
+/-- A regular curved history has the same mixed-entry locality as the
+exact Wilson and normalized-kernel factors. -/
+private lemma abs_fixedLogHamiltonian_localEntry_le {α β : ℝ} (hα : 0 < α) (hα8 : α ≤ 8)
+    (n j : ℕ) (hβ : 1 ≤ β)
+    (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate α j ≤ β)
+    (V : Field n) (B : HistoryTangent n j)
+    (hB : ∀ i, ‖B i‖ ≤ curvedRegularRadius α j)
+    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤
+      curvedHessianRate α j/1728) (i k : NoiseIndex n j) (u v : Vector) :
+    |fderiv ℝ (fderiv ℝ (fixedLogHamiltonian n j β α V)) B (Pi.single i u) (Pi.single k v)| ≤
+      β*localEntry n j i k*‖u‖*‖v‖ := by
+  let H := fixedLogHamiltonian n j β α V
+  have hR := curvedRegularRadius_le α j
+  by_cases hk : k ∈ collar n j {i}
+  · have hH : ContDiffAt ℝ 2 H B :=
+      contDiffAt_logHamiltonian n j β α V B (curvedRegularRadius_pos hα j).le hR hB
+    have hsym := hH.isSymmSndFDerivAt (by norm_num)
+    have hdiag (A : HistoryTangent n j) :
+        |fderiv ℝ (fderiv ℝ H) B A A| ≤ (256*β)*mass A := by
+      have hl := fixedLogHamiltonian_curved_gap hα j hthermal n V B A hB hV
+      have hu := fixedLogHamiltonian_upper hα hα8 n j hthermal V B A hB
+      rw [deriv2_ray_at hH A] at hl hu
+      have hM : 0 ≤ coordinateMass A := sum_nonneg (fun _ _ => sq_nonneg _)
+      rw [abs_of_nonneg ((mul_nonneg (by positivity [curvedHessianRate_pos hα j, show 0 ≤ β by linarith]) hM).trans hl)]
+      exact hu
+    have hm := bilinear_single_bound (fderiv ℝ (fderiv ℝ H) B)
+      (show 0 ≤ 256*β by linarith) hsym.eq hdiag i k u v
+    rw [localEntry, ite_eq_left hk]
+    exact hm.trans_eq (by ring)
+  · have hik : i ≠ k := fun h => hk ((mem_singleton_collar_iff n j i k).mpr (Or.inl h.symm))
+    have hf (f : SU2WilsonAveragedRegional.FactorIndex n j) :
+        ¬ (i ∈ factorSupport n j f ∧ k ∈ factorSupport n j f) :=
+      fun h => hk ((mem_singleton_collar_iff n j i k).mpr (Or.inr ⟨f, h⟩))
+    have hm := abs_fixedLogHamiltonian_entry_le n j hα.le hα8 hβ V B
+      (fun l => (hB l).trans hR) i k u v
+    simpa only [entryMajorant, hf, hik, ite_false, sum_const_zero, add_zero, mul_zero, zero_mul,
+      localEntry, hk] using hm
+
+/-- The same regular curved Hessian remains coercive under either sign of
+a spatial weight. Its sufficient rate is linear in the gap divided by
+the direct second-order row bound. -/
+theorem fixedLogHamiltonian_weighted_gap {α β : ℝ} (hα : 0 < α) (hα8 : α ≤ 8)
+    (n j : ℕ) (hβ : 1 ≤ β)
+    (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate α j ≤ β)
+    (V : Field n) (B A : HistoryTangent n j)
+    (hB : ∀ i, ‖B i‖ ≤ curvedRegularRadius α j)
+    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤
+      curvedHessianRate α j/1728) (o : Link 4 n)
+    {a : ℝ} (ha : |a| ≤ 1/16) (hrow : 32 * |a| * secondRowBudget ≤ curvedHessianRate α j) :
+    let w (i : NoiseIndex n j) := localWeight a o (origin n j i)
+    (β*curvedHessianRate α j/4)*mass (scale w A) ≤
+      fderiv ℝ (fderiv ℝ (fixedLogHamiltonian n j β α V)) B A (scale (fun i => (w i)^2) A) := by
+  intro w
+  let H := fixedLogHamiltonian n j β α V
+  let e (i k : NoiseIndex n j) := β*localEntry n j i k
+  have hβ0 : 0 ≤ β := by linarith
+  have hR := curvedRegularRadius_le α j
+  have hH : ContDiffAt ℝ 2 H B :=
+    contDiffAt_logHamiltonian n j β α V B (curvedRegularRadius_pos hα j).le hR hB
+  have hsym := hH.isSymmSndFDerivAt (by norm_num)
+  have hgap := fixedLogHamiltonian_curved_gap hα j hthermal n V B (scale w A) hB hV
+  rw [deriv2_ray_at hH] at hgap
+  have he (i : NoiseIndex n j) : (∑ k, e i k) ≤ β*secondRowBudget := by
+    simpa only [e, ← mul_sum] using mul_le_mul_of_nonneg_left (localEntry_row n j i) hβ0
+  have hosc (i k : NoiseIndex n j) (hk : e i k ≠ 0) : |w i-w k| ≤ (8*|a|)*w k := by
+    have hd := localEntry_dist n j i k (fun h => hk (by simp [e, h]))
+    have hs : |-a| * (4:ℝ) ≤ 1 := by rw [abs_neg]; linarith only [ha]
+    have hh := exp_distance_oscillation hs o (origin n j i) (origin n j k) hd
+    simpa only [w, localWeight, abs_neg, show ∀ x : ℝ, 2*x*4=8*x by intro x; ring] using hh
+  have ht := weighted_coercivity (fderiv ℝ (fderiv ℝ H) B) e w A
+    (fun i k => mul_nonneg hβ0 (localEntry_nonneg n j i k)) (fun i => by dsimp only [w, localWeight]; positivity)
+    (by positivity : 0 ≤ 8*|a|) he
+    (fun k => by simpa only [e, localEntry_comm n j _ k] using he k)
+    (fun i k => abs_fixedLogHamiltonian_localEntry_le hα hα8 n j hβ hthermal V B hB hV i k (A i) (A k))
+    hosc hgap
+  rw [hsym.eq (scale (fun i => (w i)^2) A) A] at ht
+  refine le_trans ?_ ht
+  apply mul_le_mul_of_nonneg_right _ (sum_nonneg (fun _ _ => sq_nonneg _))
+  nlinarith only [mul_le_mul_of_nonneg_left hrow hβ0]
+
+open WilsonKineticReference (factorDecayRate factorDecayRate_pos factorRadius wilsonReserve)
+open SU2WilsonAveragedGaussianAnalytic (precisionRadius referenceRadius referenceRadius_le_eighth
+  gaugeMajorant regularMajorant regularMajorant_pos)
+open WilsonGaussianSourceLocality (frozenSpatialRate frozenSpatialRate_pos)
+open SU2WilsonAveragedConditionalLocality (conditionalInverseRate)
+
+private lemma factorDecayRate_small : factorDecayRate ≤ 1/(10:ℝ)^24 := by
+  have hM : (65536:ℝ) ≤ gaugeMajorant := by unfold gaugeMajorant; nlinarith only [regularMajorant_pos]
+  have hp : precisionRadius ≤ 1/(10:ℝ)^8 := by
+    apply (show precisionRadius ≤ (1/132:ℝ)*referenceRadius/(8*gaugeMajorant) from min_le_right _ _).trans
+    apply (div_le_iff₀ (by linarith only [hM])).mpr
+    nlinarith only [hM, referenceRadius_le_eighth]
+  have hf : factorRadius ≤ 4/(10:ℝ)^24 := by
+    apply (show factorRadius ≤ wilsonReserve*precisionRadius/(8*1107296256) from min_le_right _ _).trans
+    apply (div_le_iff₀ (by norm_num : (0:ℝ)<8*1107296256)).mpr
+    unfold wilsonReserve
+    nlinarith only [hp]
+  unfold factorDecayRate
+  apply (div_le_iff₀ (by positivity [Real.pi_pos])).mpr
+  nlinarith only [hf, Real.two_le_pi]
+
+private lemma curvedHessianRate_entry_lower (j : ℕ) (hj : j ≤ 1) :
+    1/(10:ℝ)^13 ≤ curvedHessianRate 4 j := by
+  have hc : confinementFactor 4 j ≤ (10:ℝ)^12 := by
+    interval_cases j <;> norm_num [confinementFactor, WilsonHistoryLocalConfinement.parentCurvatureFactor]
+  have hp := pow_le_pow_left₀ Real.pi_pos.le Real.pi_le_four 2
+  have hC := WilsonHistoryLocalConfinement.confinementFactor_pos (by norm_num : (0:ℝ)<4) j
+  unfold curvedHessianRate
+  apply (le_div_iff₀ (by positivity)).mpr
+  norm_num at hp
+  nlinarith only [mul_le_mul hp hc hC.le (by norm_num : (0:ℝ)≤16)]
+
+/-- Four times the prescribed weight fits both one- and two-kernel histories.
+The sign can be reversed to estimate growth away from a mark. -/
+theorem fixedLogHamiltonian_at_four_frozen_rates (n j : ℕ) (hj : j ≤ 1) {β : ℝ}
+    (hβ : 1 ≤ β)
+    (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate 4 j ≤ β)
+    (V : Field n) (B A : HistoryTangent n j)
+    (hB : ∀ i, ‖B i‖ ≤ curvedRegularRadius 4 j)
+    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤
+      curvedHessianRate 4 j/1728) (o : Link 4 n)
+    {a : ℝ} (ha : |a| ≤ 4*frozenSpatialRate) :
+    let w (i : NoiseIndex n j) := localWeight a o (origin n j i)
+    (β*curvedHessianRate 4 j/4)*mass (scale w A) ≤
+      fderiv ℝ (fderiv ℝ (fixedLogHamiltonian n j β 4 V)) B A (scale (fun i => (w i)^2) A) := by
+  have hs : |a| ≤ factorDecayRate/256 := by
+    have h := min_le_left factorDecayRate conditionalInverseRate
+    unfold frozenSpatialRate at ha
+    linarith only [h, ha]
+  have hsmall : |a| ≤ (1/(10:ℝ)^24)/256 :=
+    hs.trans (div_le_div_of_nonneg_right factorDecayRate_small (by norm_num))
+  apply fixedLogHamiltonian_weighted_gap (by norm_num) (by norm_num) n j hβ hthermal V B A hB hV o
+  · exact hsmall.trans (by norm_num)
+  · exact (show 32 * |a| * secondRowBudget ≤ 1/(10:ℝ)^13 by
+      unfold secondRowBudget
+      norm_num at hsmall ⊢
+      linarith only [hsmall]).trans (curvedHessianRate_entry_lower j hj)
+
+end Spatial
+
+end Mettapedia.QuantumTheory.YangMills.WilsonHistoryHessianUpper
