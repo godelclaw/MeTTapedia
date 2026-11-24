@@ -246,6 +246,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonKernelJointComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonRootedCenterComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonFlatCurrentSources
 import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedSourceEntry
+import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedRegionalTail
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceScalar
 import Mettapedia.QuantumTheory.YangMills.MaxwellRootChartCalibration
 import Mettapedia.ProbabilityTheory.CompactGibbsPolynomialMoments

@@ -1,0 +1,277 @@
+/-
+Copyright (c) 2026 Oruzi. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Oruzi
+-/
+import Mettapedia.QuantumTheory.YangMills.WilsonKernelForceRemainder
+
+/-!
+# Selected-root sources under the first generated regional Wilson law
+
+Integrating the older Haar variables commutes with fixing current roots.
+The surviving weight is the actual first generated Wilson density times
+the next normalized kernel. The selected-root source retains the cost of
+the retained curvature, prescribed pins, and chosen centers.
+-/
+
+noncomputable section
+set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+set_option maxHeartbeats 1000000
+
+open Finset MeasureTheory
+open scoped Classical Topology Quaternion
+
+namespace Mettapedia.QuantumTheory.YangMills.WilsonGeneratedRegionalTail
+
+open SU2WilsonBlockPilot (SU2)
+open SU2WilsonBlockIntegration (potential potential_bounds)
+open StrongCouplingCrossing (Plaquette)
+open WilsonDyadicGeometry (doubleIndex gaugeAct)
+open WilsonBlockGauge (referenceLift potential_mul_le)
+open SU2WilsonAssembly.ScaleTwo (plaquetteAction)
+open SU2WilsonAssembly.ScaleTwo.TreeGauge.ReflectionSource (potential_inv)
+open SU2WilsonAveragedRooted (RootIndex RootConfig rootedSection)
+open SU2WilsonAveragedRootedHistory (NoiseIndex NoiseConfig coarseDensity_eq_noise_reference)
+open SU2WilsonAveragedBlock (Field wilsonDensity wilsonDensity_pos coarseDensity density)
+open SU2WilsonAveragedFixedRoot (fixedCost fixedWeight)
+open SU2WilsonAveragedLaplace (linkCount exp_neg_historyCost)
+open SU2WilsonAveragedFiniteEnergy (fixedWeight_pos)
+open SU2WilsonAveragedKernel (rho rho_pos)
+open WilsonRegionalMinimum (currentWeight currentWeight_pos)
+open WilsonKernelForceRemainder (coarsestRoots)
+open WilsonBlockElimination (normalizedLaw normalizedLaw_eq_tilted_log isProbabilityMeasure_normalizedLaw)
+open WilsonHistoryCollarConcentration (pinnedLaw pinnedLaw_probability selectedPotential
+  curvedNoiseSourceRate curvedNoiseSourceRate_pos curvedShellBudget pinned_curved_local_exponential_moment)
+open Mettapedia.ProbabilityTheory.ConditionalMoments (measurePreserving_tilted_measurable
+  fiberLogPartition fiberMarginal measurePreserving_fiberMarginal tilted_add_const)
+
+private def pinnedReference {ι : Type*} (P : Finset ι) (z : ι → SU2) (i : ι) : Measure SU2 :=
+  if i ∈ P then Measure.dirac (z i) else volume
+
+private instance pinnedReference_probability {ι : Type*} (P : Finset ι) (z : ι → SU2) (i : ι) :
+    IsProbabilityMeasure (pinnedReference P z i) := by
+  unfold pinnedReference
+  split_ifs <;> infer_instance
+
+/-- The first generated regional law on current roots, with the specified
+roots pinned and all other current roots integrated over Haar. -/
+def currentLaw (n : ℕ) (β α : ℝ) (V : Field n) (P : Finset (RootIndex n)) (z : RootConfig n) :
+    Measure (RootConfig n) :=
+  normalizedLaw (Measure.pi (pinnedReference P z))
+    (currentWeight n (α*β) (wilsonDensity (doubleIndex n) β) V)
+
+instance currentLaw_probability (n : ℕ) (β α : ℝ) (V : Field n)
+    (P : Finset (RootIndex n)) (z : RootConfig n) : IsProbabilityMeasure (currentLaw n β α V P z) :=
+  isProbabilityMeasure_normalizedLaw _ _ (currentWeight_pos n _ _ (wilsonDensity_pos _ _) V)
+
+private theorem integral_older_weight (n : ℕ) (β α : ℝ) (V : Field n) (u : RootConfig n) :
+    let A := wilsonDensity (doubleIndex n) β
+    let s := α*β
+    let K := (rho s (1:ℍ) 1)^linkCount n 1
+    (∫ v : RootConfig (doubleIndex n), fixedWeight n 1 β α V (Sum.elim u v)) =
+      currentWeight n s A V u / K := by
+  intro A s K
+  let U := rootedSection n V u
+  let X := rootedSection (doubleIndex n) (referenceLift V)
+  have hA : ∀ g Y, A (gaugeAct g Y) = A Y :=
+    fun g Y => SU2WilsonAssembly.ScaleTwo.fineDensity_gauge _ _ g Y
+  have h := coarseDensity_eq_noise_reference (doubleIndex n) s A hA U (referenceLift V)
+  change coarseDensity (doubleIndex n) s A U =
+    ∫ v, A (X v)*density (doubleIndex n) s (U,X v) at h
+  change _ = (coarseDensity (doubleIndex n) s A U*density n s (V,U))/K
+  rw [h, ← integral_mul_const, ← integral_div]
+  apply integral_congr_ae
+  refine ae_of_all _ (fun v => ?_)
+  dsimp only [fixedWeight, fixedCost, ContinuousMap.coe_mk, ContinuousMap.comp_apply]
+  rw [exp_neg_historyCost]
+  change A (X v)*(density (doubleIndex n) s (U,X v)*density n s (V,U))/K = _
+  ring
+
+/-- Integrating the older Haar variables with a fixed current exterior
+produces the exact pinned first-generated law. The complete aligned
+vacuum cancels as a constant of the normalized marginal. -/
+theorem measurePreserving_currentLaw (n : ℕ) (β α : ℝ) (V : Field n)
+    (P : Finset (RootIndex n)) (z : RootConfig n) :
+    MeasurePreserving (fun w : NoiseConfig n 1 => fun i => w (coarsestRoots n 1 i))
+      (pinnedLaw n 1 β α V (P.map (coarsestRoots n 1)) (Sum.elim z 1))
+      (currentLaw n β α V P z) := by
+  let A := wilsonDensity (doubleIndex n) β
+  let s := α*β
+  let K := (rho s (1:ℍ) 1)^linkCount n 1
+  let ν := Measure.pi (pinnedReference P z)
+  let μ := (volume : Measure (RootConfig (doubleIndex n)))
+  let ν' := Measure.pi (pinnedReference (P.map (coarsestRoots n 1)) (Sum.elim z 1))
+  let W := currentWeight n s A V
+  let Ψ := MeasurableEquiv.sumPiEquivProdPi (fun _ : RootIndex n ⊕ RootIndex (doubleIndex n) => SU2)
+  let H (p : RootConfig n × RootConfig (doubleIndex n)) :=
+    -fixedCost n 1 β α V (Sum.elim p.1 p.2)
+  have hk : 0 < K := pow_pos (rho_pos _ _ _) _
+  have hw := currentWeight_pos n s A (wilsonDensity_pos _ _) V
+  have hH : Continuous H := by
+    apply (fixedCost n 1 β α V).continuous.neg.comp
+    apply continuous_pi
+    intro i
+    cases i with
+    | inl i => exact (continuous_apply i).comp continuous_fst
+    | inr i => exact (continuous_apply i).comp continuous_snd
+  have hpinL (i : RootIndex n) :
+      pinnedReference (P.map (coarsestRoots n 1)) (Sum.elim z 1) (.inl i) = pinnedReference P z i := by
+    have hmem : (Sum.inl i : NoiseIndex n 1) ∈ P.map (coarsestRoots n 1) ↔ i ∈ P := by
+      change coarsestRoots n 1 i ∈ P.map (coarsestRoots n 1) ↔ i ∈ P
+      exact mem_map' (coarsestRoots n 1)
+    simp only [pinnedReference, hmem, Sum.elim_inl]
+    split_ifs <;> rfl
+  have hpinR (i : RootIndex (doubleIndex n)) :
+      pinnedReference (P.map (coarsestRoots n 1)) (Sum.elim z 1) (.inr i) = volume := by
+    have hmem : (Sum.inr i : NoiseIndex n 1) ∉ P.map (coarsestRoots n 1) := by
+      rintro h
+      obtain ⟨k,_,hk⟩ := mem_map.mp h
+      change (Sum.inl k : RootIndex n ⊕ RootIndex (doubleIndex n)) = Sum.inr i at hk
+      cases hk
+    simp only [pinnedReference, hmem, ite_false]
+  have hbase : MeasurePreserving Ψ ν' (ν.prod μ) := by
+    have h := measurePreserving_sumPiEquivProdPi
+      (X := fun _ : RootIndex n ⊕ RootIndex (doubleIndex n) => SU2)
+      (pinnedReference (P.map (coarsestRoots n 1)) (Sum.elim z 1))
+    simp_rw [hpinL, hpinR] at h
+    rw [← MeasureTheory.volume_pi] at h
+    exact h
+  have hsource : pinnedLaw n 1 β α V (P.map (coarsestRoots n 1)) (Sum.elim z 1) =
+      ν'.tilted (H ∘ Ψ) := by
+    change normalizedLaw ν' (fixedWeight n 1 β α V) = _
+    rw [normalizedLaw_eq_tilted_log ν' _ (fixedWeight_pos n 1 β α V)]
+    apply congrArg ν'.tilted
+    funext w
+    change Real.log (Real.exp (-fixedCost n 1 β α V w)) =
+      -fixedCost n 1 β α V (Sum.elim (fun i => w (.inl i)) (fun i => w (.inr i)))
+    rw [Real.log_exp]
+    congr 1
+  have htarget : fiberMarginal ν μ H = currentLaw n β α V P z := by
+    have hi (u : RootConfig n) : fiberLogPartition μ H u = Real.log (W u) + -Real.log K := by
+      unfold fiberLogPartition
+      change Real.log (∫ v : RootConfig (doubleIndex n), fixedWeight n 1 β α V (Sum.elim u v)) = _
+      rw [integral_older_weight, Real.log_div (hw u).ne' hk.ne', sub_eq_add_neg]
+    unfold fiberMarginal
+    change ν.tilted (fiberLogPartition μ H) = normalizedLaw ν W
+    rw [funext hi, tilted_add_const, normalizedLaw_eq_tilted_log ν W hw]
+  rw [hsource, ← htarget]
+  exact (measurePreserving_fiberMarginal ν μ H hH).comp
+    (measurePreserving_tilted_measurable hbase H hH.measurable)
+
+/-- The selected-root exponential source under the actual full law at
+fixed retained field and fixed current exterior. -/
+theorem currentLaw_exponential_moment (n : ℕ) {α β uV uP : ℝ}
+    (hα : 0 < α) (hβ : 0 < β) (huV : 0 ≤ uV) (huP : 0 ≤ uP)
+    (V : Field n) (hV : ∀ p : Plaquette 4 n, β*plaquetteAction p V ≤ uV)
+    (P : Finset (RootIndex n)) (z : RootConfig n) (hpin : ∀ i ∈ P, β*potential (z i) ≤ uP)
+    (T : Finset (RootIndex n)) :
+    (∫ u, Real.exp (β*curvedNoiseSourceRate α 1*selectedPotential T u) ∂currentLaw n β α V P z) ≤
+      Real.exp ((2*curvedShellBudget α 1 uV uP+1)*T.card) := by
+  let P' := P.map (coarsestRoots n 1)
+  let T' := T.map (coarsestRoots n 1)
+  let z' : NoiseConfig n 1 := Sum.elim z 1
+  have hz (i : NoiseIndex n 1) (hi : i ∈ P') : β*potential (z' i) ≤ uP := by
+    obtain ⟨v,hv,rfl⟩ := mem_map.mp hi
+    exact hpin v hv
+  have h := pinned_curved_local_exponential_moment hα 1 hβ huV huP n V hV P' z' hz T'
+  have hp := measurePreserving_currentLaw n β α V P z
+  rw [← hp.map_eq, integral_map hp.measurable.aemeasurable (by fun_prop)]
+  simpa only [P', T', selectedPotential, sum_map, card_map] using h
+
+/-- The sum of the selected potentials relative to specified group centers. -/
+def centeredPotential {n : ℕ} (T : Finset (RootIndex n)) (c u : RootConfig n) : ℝ :=
+  ∑ i ∈ T, potential (u i*(c i)⁻¹)
+
+private theorem continuous_centeredPotential {n : ℕ} (T : Finset (RootIndex n)) (c : RootConfig n) :
+    Continuous (centeredPotential T c) := by
+  unfold centeredPotential
+  fun_prop
+
+/-- Recentring the full-law source costs the chosen centers' local
+potential. This estimate has no regular-chart conditioning. -/
+theorem currentLaw_centered_exponential_moment (n : ℕ) {α β uV uP uC : ℝ}
+    (hα : 0 < α) (hβ : 0 < β) (huV : 0 ≤ uV) (huP : 0 ≤ uP)
+    (V : Field n) (hV : ∀ p : Plaquette 4 n, β*plaquetteAction p V ≤ uV)
+    (P : Finset (RootIndex n)) (z : RootConfig n) (hpin : ∀ i ∈ P, β*potential (z i) ≤ uP)
+    (T : Finset (RootIndex n)) (c : RootConfig n) (hc : ∀ i ∈ T, β*potential (c i) ≤ uC) :
+    let σ := curvedNoiseSourceRate α 1
+    let τ := β*σ/2
+    let H := 2*curvedShellBudget α 1 uV uP+1+σ*uC
+    (∫ u, Real.exp (τ*centeredPotential T c u) ∂currentLaw n β α V P z) ≤ Real.exp (H*T.card) := by
+  intro σ τ H
+  let μ := currentLaw n β α V P z
+  have hσ : 0 < σ := curvedNoiseSourceRate_pos hα 1
+  have hτ : 0 ≤ τ := by dsimp [τ]; positivity
+  have hpoint (u : RootConfig n) :
+      τ*centeredPotential T c u ≤ β*σ*selectedPotential T u+σ*uC*T.card := by
+    have ht : centeredPotential T c u ≤ 2*(selectedPotential T u+selectedPotential T c) := by
+      unfold centeredPotential selectedPotential
+      rw [← sum_add_distrib, mul_sum]
+      exact sum_le_sum (fun i _ => by
+        simpa only [potential_inv] using potential_mul_le (u i) (c i)⁻¹)
+    have hu : β*selectedPotential T c ≤ uC*T.card := by
+      unfold selectedPotential
+      rw [mul_sum]
+      simpa only [sum_const, nsmul_eq_mul, mul_comm uC] using sum_le_sum hc
+    have hl := mul_le_mul_of_nonneg_left ht hτ
+    have hh := mul_le_mul_of_nonneg_left hu hσ.le
+    dsimp only [τ] at hl ⊢
+    nlinarith only [hl, hh]
+  have hL : Continuous (fun u : RootConfig n => Real.exp (τ*centeredPotential T c u)) :=
+    (continuous_const.mul (continuous_centeredPotential T c)).rexp
+  have hR : Continuous (fun u : RootConfig n => Real.exp (β*σ*selectedPotential T u+σ*uC*T.card)) := by
+    fun_prop
+  have h := integral_mono
+    (CompactTransferGap.IntegralKernel.integrable_continuous_fun μ hL)
+    (CompactTransferGap.IntegralKernel.integrable_continuous_fun μ hR)
+    (fun u => Real.exp_le_exp.mpr (hpoint u))
+  simp_rw [Real.exp_add] at h
+  rw [integral_mul_const] at h
+  refine h.trans ((mul_le_mul_of_nonneg_right
+    (currentLaw_exponential_moment n hα hβ huV huP V hV P z hpin T) (Real.exp_nonneg _)).trans_eq ?_)
+  rw [← Real.exp_add]
+  congr 1
+  dsimp only [H]
+  ring
+
+/-- The joint price for a selected pattern under the exact normalized
+first-generated law. The threshold includes the curvature, pin and
+center debits of the full-Haar source bound. -/
+theorem currentLaw_centered_failure_pattern (n : ℕ) {α β uV uP uC : ℝ}
+    (hα : 0 < α) (hβ : 0 < β) (huV : 0 ≤ uV) (huP : 0 ≤ uP)
+    (V : Field n) (hV : ∀ p : Plaquette 4 n, β*plaquetteAction p V ≤ uV)
+    (P : Finset (RootIndex n)) (z : RootConfig n) (hpin : ∀ i ∈ P, β*potential (z i) ≤ uP)
+    (T : Finset (RootIndex n)) (c : RootConfig n) (hc : ∀ i ∈ T, β*potential (c i) ≤ uC)
+    (δ : ℝ) :
+    let σ := curvedNoiseSourceRate α 1
+    let τ := β*σ/2
+    let H := 2*curvedShellBudget α 1 uV uP+1+σ*uC
+    (currentLaw n β α V P z).real {u | ∀ i ∈ T, δ ≤ potential (u i*(c i)⁻¹)} ≤
+      Real.exp ((H-τ*δ)*T.card) := by
+  intro σ τ H
+  let μ := currentLaw n β α V P z
+  have hτ : 0 ≤ τ := by
+    dsimp only [τ, σ]
+    exact div_nonneg (mul_nonneg hβ.le (curvedNoiseSourceRate_pos hα 1).le) (by norm_num)
+  have hsub : {u : RootConfig n | ∀ i ∈ T, δ ≤ potential (u i*(c i)⁻¹)} ⊆
+      {u | δ*T.card ≤ centeredPotential T c u} := by
+    intro u hu
+    change ∀ i ∈ T, δ ≤ potential (u i*(c i)⁻¹) at hu
+    change δ*(T.card : ℝ) ≤ centeredPotential T c u
+    simpa only [centeredPotential, sum_const, nsmul_eq_mul, mul_comm δ] using sum_le_sum hu
+  apply (measureReal_mono (μ:=μ) hsub).trans
+  have hI : Integrable (fun u => Real.exp (τ*centeredPotential T c u)) μ :=
+    CompactTransferGap.IntegralKernel.integrable_continuous_fun μ
+      (continuous_const.mul (continuous_centeredPotential T c)).rexp
+  have h := _root_.ProbabilityTheory.measure_ge_le_exp_mul_mgf (δ*T.card) hτ hI
+  unfold _root_.ProbabilityTheory.mgf at h
+  refine h.trans ((mul_le_mul_of_nonneg_left
+    (currentLaw_centered_exponential_moment n hα hβ huV huP V hV P z hpin T c hc)
+    (Real.exp_nonneg _)).trans_eq ?_)
+  rw [← Real.exp_add]
+  congr 1
+  ring
+
+end Mettapedia.QuantumTheory.YangMills.WilsonGeneratedRegionalTail

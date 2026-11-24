@@ -87,6 +87,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonKernelJointComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonRootedCenterComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonFlatCurrentSources
 import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedSourceEntry
+import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedRegionalTail
 import Mettapedia.QuantumTheory.YangMills.MaxwellRootChartCalibration
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingHaarIncrement
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingRegionalPayment
@@ -1969,6 +1970,9 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedSourceEntry.marked_physical_bad
 #check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedSourceEntry.thermal_noise
 #check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedSourceEntry.thermal_physical_bad
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedRegionalTail.measurePreserving_currentLaw
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedRegionalTail.currentLaw_centered_exponential_moment
+#check Mettapedia.QuantumTheory.YangMills.WilsonGeneratedRegionalTail.currentLaw_centered_failure_pattern
 
 #check Mettapedia.QuantumTheory.YangMills.MaxwellRootChartCalibration.fine_rooted
 #check Mettapedia.QuantumTheory.YangMills.MaxwellRootChartCalibration.conditional_minimum
@@ -2306,6 +2310,10 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonReplicaChart.abs_regionalLogPartition_mixed_decay
 #check Mettapedia.QuantumTheory.YangMills.WilsonReplicaChart.abs_shellIncrement_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonReplicaChart.thermal_shellActivation_spec
+#check Mettapedia.QuantumTheory.YangMills.WilsonReplicaChart.abs_regionalMean_sub_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonReplicaChart.pairedMean_eq_sum_shell
+#check Mettapedia.QuantumTheory.YangMills.WilsonReplicaChart.measurable_pairedMeanShell
+#check Mettapedia.QuantumTheory.YangMills.WilsonReplicaChart.abs_regional_pairedMeanShell_le
 
 #check Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing.profile_step_bound
 #check Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing.background_regular

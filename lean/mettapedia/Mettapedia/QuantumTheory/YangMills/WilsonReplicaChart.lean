@@ -28,12 +28,13 @@ open scoped Classical Topology
 namespace Mettapedia.QuantumTheory.YangMills.WilsonReplicaChart
 
 open SU2WilsonBlockPilot (SU2)
-open SU2WilsonCoordinates (Vector expChart logDomain logHaar smallHaar smallHaar_probability
+open SU2WilsonCoordinates (Vector expChart logChart logChart_expChart logDomain logHaar smallHaar smallHaar_probability
   measurableSet_chartBall measurePreserving_smallHaar pi_cond_logHaar_ball_eq haarJacobian productJacobian productJacobian_pos
   potential_expChart)
 open SU2WilsonBlockIntegration (potential potential_bounds)
 open SU2WilsonAveragedRootedHistory (NoiseIndex NoiseConfig)
-open SU2WilsonAveragedRegional (collar touching)
+open SU2WilsonAveragedRegional (collar touching regionLaw regionLaw_collar regionLaw_probability
+  regionWeight regionWeight_pos)
 open SU2WilsonAveragedResolvent (origin)
 open WilsonCurrentSourceGeometry (factorSupport_distance)
 open StrongCouplingCrossing (Link Plaquette)
@@ -46,7 +47,7 @@ open SU2WilsonAveragedSmallFieldHessian (fixedLogHamiltonian fixedSmallFieldRadi
 open SU2WilsonAveragedSmallFieldVariance (exp_freeze)
 open Mettapedia.ProbabilityTheory.LogConcave (freezeCoordinates freezeCoordinates_apply closedBallPiInclusion)
 open Mettapedia.ProbabilityTheory.ConditionalMoments (measurePreserving_tilted_measurable tilted_add_const)
-open WilsonCollarSpatial (Chart affineWeight)
+open WilsonCollarSpatial (Chart affineWeight abs_affineExpectation_sub_le)
 open WilsonCollarNormalization (chartBall_eq_potential_lt)
 open WilsonCollarPartition (interactingCostMap exteriorCost fixedCost_eq_interacting_add_exterior
   exteriorCost_update_eq abs_interactingCost_sub_le interactingCostMap_sub_depends
@@ -55,7 +56,8 @@ open WilsonReplicaPartition (abs_regionalLogPartition_mixed_le_of_covariance
   disjoint_touching_singletons_of_far patchedExterior patchedExterior_apply earlierBall earlierBall_mono
   exteriorIncrement shellIncrement abs_regional_shellIncrement_le shellActivation shellActivation_spec)
 open WilsonReplicaPaths (volumeFactor volumeFactor_nonneg rootBall mem_rootBall card_rootBall_le)
-open WilsonBlockElimination (normalizedLaw normalizedLaw_eq_tilted_log covariance_normalizedLaw)
+open WilsonBlockElimination (normalizedLaw normalizedLaw_eq_tilted_log expectation
+  integral_normalizedLaw covariance_normalizedLaw)
 open _root_.ProbabilityTheory (variance covariance covariance_map variance_le_sq_of_bounded)
 open SU2WilsonSmallField.Spatial (FiniteRangeGibbs)
 open SU2WilsonSmallField (log_productJacobian_freeze)
@@ -166,11 +168,12 @@ theorem measurePreserving_groupCost (R : Chart κ) :
   rw [hmu] at h
   exact h.comp R.measurePreserving
 
-/-- The regular spatial estimate under the actual group tilt.
-The mark bounds are required only on the closed logarithmic chart. -/
-theorem covariance_groupCost_le (R : Chart κ) (l k : Link 4 R.n) (F G : C(R.region → SU2, ℝ))
-    (hF : WilsonLocalResponse.DependsOn (R.system.ball 4 l) F)
-    (hG : WilsonLocalResponse.DependsOn (R.system.ball 4 k) G)
+/-- Only the values and dependence of the marks on the closed logarithmic
+chart enter the covariance estimate. -/
+theorem covariance_groupCost_le_of_comp (R : Chart κ) (l k : Link 4 R.n)
+    (F G : C(R.region → SU2, ℝ))
+    (hF : WilsonLocalResponse.DependsOn (R.system.ball 4 l) (F.comp R.groupField))
+    (hG : WilsonLocalResponse.DependsOn (R.system.ball 4 k) (G.comp R.groupField))
     {A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B)
     (hFA : ∀ q : R.system.Field, |F (R.groupField q)| ≤ A)
     (hGB : ∀ q : R.system.Field, |G (R.groupField q)| ≤ B) :
@@ -181,14 +184,6 @@ theorem covariance_groupCost_le (R : Chart κ) (l k : Link 4 R.n) (F G : C(R.reg
   let _ := R.system.probability
   let f := F.comp R.groupField
   let g := G.comp R.groupField
-  have hf : WilsonLocalResponse.DependsOn (R.system.ball 4 l) f := by
-    intro x y h
-    exact hF (R.groupField x) (R.groupField y)
-      (fun i hi => congrArg (fun v : Metric.closedBall (0 : Vector) R.r => expChart v.val) (h i hi))
-  have hg : WilsonLocalResponse.DependsOn (R.system.ball 4 k) g := by
-    intro x y h
-    exact hG (R.groupField x) (R.groupField y)
-      (fun i hi => congrArg (fun v : Metric.closedBall (0 : Vector) R.r => expChart v.val) (h i hi))
   have hv (U : C(R.system.Field, ℝ)) {M : ℝ} (hM : ∀ q, |U q| ≤ M) :
       variance U R.system.law ≤ M^2 := by
     have hh := variance_le_sq_of_bounded (μ := R.system.law) (a := -M) (b := M)
@@ -199,8 +194,26 @@ theorem covariance_groupCost_le (R : Chart κ) (l k : Link 4 R.n) (F G : C(R.reg
     F.continuous.aestronglyMeasurable G.continuous.aestronglyMeasurable hmp.measurable.aemeasurable
   rw [hmp.map_eq] at hmap
   rw [hmap]
-  have h := R.covariance_decay l k f g hf hg (sq_nonneg A) (sq_nonneg B) (hv f hFA) (hv g hGB)
+  have h := R.covariance_decay l k f g hF hG (sq_nonneg A) (sq_nonneg B) (hv f hFA) (hv g hGB)
   rwa [← mul_pow, Real.sqrt_sq (mul_nonneg hA hB)] at h
+
+/-- The regular spatial estimate for local group observables. -/
+theorem covariance_groupCost_le (R : Chart κ) (l k : Link 4 R.n) (F G : C(R.region → SU2, ℝ))
+    (hF : WilsonLocalResponse.DependsOn (R.system.ball 4 l) F)
+    (hG : WilsonLocalResponse.DependsOn (R.system.ball 4 k) G)
+    {A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B)
+    (hFA : ∀ q : R.system.Field, |F (R.groupField q)| ≤ A)
+    (hGB : ∀ q : R.system.Field, |G (R.groupField q)| ≤ B) :
+    let rate := Chart.updateRate R.α R.j
+    |covariance F G ((groupReference R).tilted (fun u => -groupCost R u))| ≤
+      (A*B*Real.exp (rate/2))*Real.exp (-(rate/32)*dist l k) := by
+  apply covariance_groupCost_le_of_comp R l k F G _ _ hA hB hFA hGB
+  · intro x y h
+    exact hF (R.groupField x) (R.groupField y)
+      (fun i hi => congrArg (fun v : Metric.closedBall (0 : Vector) R.r => expChart v.val) (h i hi))
+  · intro x y h
+    exact hG (R.groupField x) (R.groupField y)
+      (fun i hi => congrArg (fun v : Metric.closedBall (0 : Vector) R.r => expChart v.val) (h i hi))
 
 private theorem collar_singleton_distance {n j : ℕ} (i k : NoiseIndex n j)
     (hk : k ∈ collar n j {i}) : dist (origin n j i) (origin n j k) ≤ 4 := by
@@ -362,8 +375,8 @@ private def cornerPatch {X : Type*} [DecidableEq X] (S : Finset X) (i k : X) (b 
     Finset X :=
   (if b.1 then insert i else id) ((if b.2 then insert k else id) S)
 
-private def patchedChart (R : Chart κ) (a b : κ) (S : Finset (NoiseIndex R.n R.j)) (i k : NoiseIndex R.n R.j) :
-    Chart (Bool × Bool) where
+private def maskedChart {ι : Type*} [Fintype ι] [Nonempty ι] (R : Chart κ) (a b : κ)
+    (mask : ι → Finset (NoiseIndex R.n R.j)) : Chart ι where
   n := R.n
   j := R.j
   α := R.α
@@ -376,24 +389,25 @@ private def patchedChart (R : Chart κ) (a b : κ) (S : Finset (NoiseIndex R.n R
   r := R.r
   radius_pos := R.radius_pos
   radius_le := R.radius_le
-  exterior := fun c v => if v ∈ cornerPatch S i k c then R.exterior b v else R.exterior a v
+  exterior := fun c v => if v ∈ mask c then R.exterior b v else R.exterior a v
   exterior_le := by
     intro c v hv
     split_ifs
     · exact R.exterior_le b v hv
     · exact R.exterior_le a v hv
-  coefficient := fun _ => 1/4
-  coefficient_nonneg := by intro _; norm_num
-  coefficient_sum := by simp only [Fintype.sum_prod_type, Fintype.sum_bool]; norm_num
+  coefficient := fun _ => (Fintype.card ι : ℝ)⁻¹
+  coefficient_nonneg := fun _ => inv_nonneg.mpr (Nat.cast_nonneg _)
+  coefficient_sum := by
+    have h : (Fintype.card ι : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
+    simp only [sum_const, card_univ, nsmul_eq_mul, mul_inv_cancel₀ h]
 
-private theorem exteriorGroup_patchedChart (R : Chart κ) (a b : κ)
-    (S : Finset (NoiseIndex R.n R.j))
-    (i k : NoiseIndex R.n R.j) (c : Bool × Bool) :
-    exteriorGroup (patchedChart R a b S i k) c =
-      patchedExterior (cornerPatch S i k c) (exteriorGroup R a) (exteriorGroup R b) := by
+private theorem exteriorGroup_maskedChart {ι : Type*} [Fintype ι] [Nonempty ι] (R : Chart κ) (a b : κ)
+    (mask : ι → Finset (NoiseIndex R.n R.j)) (c : ι) :
+    exteriorGroup (maskedChart R a b mask) c =
+      patchedExterior (mask c) (exteriorGroup R a) (exteriorGroup R b) := by
   funext v
   rw [patchedExterior_apply]
-  change expChart (if v ∈ cornerPatch S i k c then R.exterior b v else R.exterior a v) = _
+  change expChart (if v ∈ mask c then R.exterior b v else R.exterior a v) = _
   split_ifs <;> rfl
 
 /-- Within the ordered exterior expansion, adding one distant earlier
@@ -410,11 +424,11 @@ theorem abs_exteriorIncrement_change_le (R : Chart κ) (a b : κ)
       exteriorIncrement L (exteriorGroup R a) (exteriorGroup R b) i S| ≤
         (A^2 * Real.exp (rate/2))*Real.exp (-(rate/32)*dist (origin R.n R.j i) (origin R.n R.j k)) := by
   intro L A rate
-  let Q := patchedChart R a b S i k
+  let Q := maskedChart R a b (cornerPatch S i k)
   let X (W : Finset (NoiseIndex R.n R.j)) :=
     patchedExterior W (exteriorGroup R a) (exteriorGroup R b)
   have he (c : Bool × Bool) :
-      exteriorGroup Q c = X (cornerPatch S i k c) := exteriorGroup_patchedChart R a b S i k c
+      exteriorGroup Q c = X (cornerPatch S i k c) := exteriorGroup_maskedChart R a b _ c
   have hxy (v : NoiseIndex R.n R.j) (hv : v ∉ ({i} : Finset (NoiseIndex R.n R.j))) :
       exteriorGroup Q (false,false) v = exteriorGroup Q (true,false) v := by
     simp only [mem_singleton] at hv
@@ -466,6 +480,33 @@ private theorem card_earlierBall (R : Chart κ) {m : ℕ} (e : Fin m ↪ NoiseIn
   exact (by exact_mod_cast hc : ((earlierBall e a s).card : ℝ) ≤ _).trans
     (card_rootBall_le I hε _ _)
 
+private theorem abs_insertions_le {X : Type*} [DecidableEq X] (J : Finset X → ℝ)
+    (S W : Finset X) (K : ℝ)
+    (hstep : ∀ T k, k ∈ W → |J (insert k T) - J T| ≤ K) :
+    |J (S ∪ W) - J S| ≤ (W.card : ℝ)*K := by
+  induction W using Finset.induction_on with
+  | empty => simp
+  | @insert k T hk ih =>
+    have h₁ := hstep (S ∪ T) k (mem_insert_self _ _)
+    have h₂ := ih (fun Z v hv => hstep Z v (mem_insert_of_mem hv))
+    rw [union_insert, card_insert_of_notMem hk, Nat.cast_add, Nat.cast_one, add_mul, one_mul]
+    calc
+      _ = |(J (insert k (S ∪ T)) - J (S ∪ T)) + (J (S ∪ T) - J S)| := by congr 1; ring
+      _ ≤ _ := (abs_add_le _ _).trans (by linarith only [h₁,h₂])
+
+private theorem shell_envelope {η rate A M : ℝ} (s : ℕ) :
+    (M*Real.exp ((η/8)*((s+1:ℕ):ℝ)))*(A*Real.exp (rate/2)*Real.exp (-η*s)) =
+      A*Real.exp (rate/2+η)*M*Real.exp (-(7*η/8)*((s+1:ℕ):ℝ)) := by
+  have hex : Real.exp ((η/8)*((s+1:ℕ):ℝ)) * Real.exp (rate/2) * Real.exp (-η*s) =
+      Real.exp (rate/2+η) * Real.exp (-(7*η/8)*((s+1:ℕ):ℝ)) := by
+    rw [← Real.exp_add, ← Real.exp_add, ← Real.exp_add]
+    congr 1
+    push_cast
+    ring
+  calc
+    _ = A * M * (Real.exp ((η/8)*((s+1:ℕ):ℝ)) * Real.exp (rate/2) * Real.exp (-η*s)) := by ring
+    _ = _ := by rw [hex]; ring
+
 /-- Sum the mixed response over the actual newly inserted roots.
 The resulting far-shell bound has one spatial decay factor after
 the uniform volume count. -/
@@ -502,37 +543,15 @@ theorem abs_shellIncrement_far_le (R : Chart κ) (b₀ b₁ : κ) {m : ℕ} (e :
     apply h.trans
     apply mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr _) (by positivity)
     exact mul_le_mul_of_nonpos_left hd.le (neg_nonpos.mpr hη.le)
-  have htel (W : Finset (NoiseIndex R.n R.j)) (hW : W ⊆ Δ) :
-      |J (S ∪ W) - J S| ≤ (W.card : ℝ) * K := by
-    induction W using Finset.induction_on with
-    | empty => simp
-    | @insert k T hk ih =>
-      have h₁ := hstep (S ∪ T) k (hW (mem_insert_self _ _))
-      have h₂ := ih ((subset_insert _ _).trans hW)
-      rw [union_insert, card_insert_of_notMem hk, Nat.cast_add, Nat.cast_one, add_mul, one_mul]
-      calc
-        _ = |(J (insert k (S ∪ T)) - J (S ∪ T))+(J (S ∪ T) - J S)| := by congr 1; ring
-        _ ≤ _ := (abs_add_le _ _).trans (by linarith only [h₁,h₂])
   have he : S ∪ Δ = U := by rw [union_comm, sdiff_union_of_subset (earlierBall_mono e a (Nat.le_succ s))]
-  have hshell := htel Δ (Subset.refl _)
+  have hshell := abs_insertions_le J S Δ K hstep
   rw [he] at hshell
   have hc : (Δ.card : ℝ) ≤ volumeFactor (η/8) R.j * Real.exp ((η/8)*((s+1:ℕ):ℝ)) :=
     (by exact_mod_cast card_le_card sdiff_subset : (Δ.card : ℝ) ≤ (U.card : ℝ)).trans
       (card_earlierBall R e a (s+1) (div_pos hη (by norm_num)))
   apply hshell.trans
   apply (mul_le_mul_of_nonneg_right hc hK).trans
-  apply le_of_eq
-  dsimp only [K]
-  have hex : Real.exp ((η/8)*((s+1:ℕ):ℝ)) * Real.exp (rate/2) * Real.exp (-η*s) =
-      Real.exp (rate/2+η) * Real.exp (-(7*η/8)*((s+1:ℕ):ℝ)) := by
-    rw [← Real.exp_add, ← Real.exp_add, ← Real.exp_add]
-    congr 1
-    push_cast
-    ring
-  calc
-    _ = A^2 * volumeFactor (η/8) R.j *
-        (Real.exp ((η/8)*((s+1:ℕ):ℝ)) * Real.exp (rate/2) * Real.exp (-η*s)) := by ring
-    _ = _ := by rw [hex]; ring
+  exact le_of_eq (shell_envelope s)
 
 /-- The exact regular factor has this shell envelope at every radius.
 The first term pays the contact shells. The second term uses the spatial
@@ -620,5 +639,426 @@ theorem thermal_shellActivation_spec (R : Chart κ) (b₀ b₁ b₂ : κ) {m : �
   intro L X B q J
   exact shellActivation_spec L e (X b₀) a s B (X b₁, X b₂)
     (abs_shellIncrement_le R b₀ b₁ e a s hP hξ) (abs_shellIncrement_le R b₀ b₂ e a s hP hξ)
+
+private theorem groupField_closedEmbedding (R : Chart κ) :
+    Topology.IsClosedEmbedding R.groupField := by
+  apply R.groupField.continuous.isClosedEmbedding
+  intro x y h
+  funext i
+  apply Subtype.ext
+  have hr : R.r < Real.pi := by
+    have hb := R.radius_le.trans (fixedSmallFieldRadius_le _ _)
+    linarith only [hb, R.radius_pos, Real.pi_gt_three]
+  have hnorm (q : R.system.Field) : ‖(q i).val‖ < Real.pi := by
+    apply lt_of_le_of_lt _ hr
+    change ‖(q i).val‖ ≤ R.system.r
+    simpa only [Metric.mem_closedBall, dist_zero_right] using (q i).property
+  have he := congrArg logChart (congrFun h i)
+  change logChart (expChart (x i).val) = logChart (expChart (y i).val) at he
+  simpa only [logChart_expChart (hnorm x), logChart_expChart (hnorm y)] using he
+
+private def lineChart (R : Chart Bool) {t : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1) : Chart Bool :=
+  { R with
+    coefficient := fun b => if b then t else 1-t
+    coefficient_nonneg := fun b => by split_ifs; exacts [ht.1, sub_nonneg.mpr ht.2]
+    coefficient_sum := by simp }
+
+private theorem normalizedLaw_affine_eq (R : Chart Bool) {t : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1) :
+    let W b := interactingCostMap R.β R.α R.retained R.region (exteriorGroup R b)
+    normalizedLaw (groupReference R) (affineWeight (W false) (W true - W false) t) =
+      (groupReference (lineChart R ht)).tilted (fun u => -groupCost (lineChart R ht) u) := by
+  intro W
+  rw [normalizedLaw_eq_tilted_log _ _ (fun u => Real.exp_pos _)]
+  change (groupReference R).tilted _ = (groupReference R).tilted _
+  congr 1
+  funext u
+  change Real.log (Real.exp (-(W false u + t*(W true u-W false u)))) = _
+  rw [Real.log_exp]
+  simp only [groupCost, ContinuousMap.sum_apply, ContinuousMap.smul_apply, smul_eq_mul]
+  change -(W false u + t*(W true u-W false u)) =
+    -(∑ b, (lineChart R ht).coefficient b * W b u)
+  simp only [Fintype.sum_bool, lineChart, Bool.false_eq_true, ↓reduceIte]
+  ring
+
+private theorem regionLaw_eq_interactingTilt (R : Chart κ) (ξ : NoiseConfig R.n R.j) :
+    regionLaw R.n R.j R.β R.α (smallHaar R.r) R.retained R.region ξ =
+      (groupReference R).tilted
+        (fun u => -interactingCostMap R.β R.α R.retained R.region ξ u) := by
+  rw [regionLaw, normalizedLaw_eq_tilted_log _ _ (regionWeight_pos R.n R.j R.β R.α R.retained R.region ξ)]
+  change (groupReference R).tilted _ = _
+  have h : (fun u => Real.log (regionWeight R.n R.j R.β R.α R.retained R.region ξ u)) =
+      (fun u => -interactingCostMap R.β R.α R.retained R.region ξ u +
+        -exteriorCost R.β R.α R.retained R.region ξ) := by
+    funext u
+    change Real.log (Real.exp (-(fixedCost R.n R.j R.β R.α R.retained
+      (Function.updateFinset ξ R.region u)))) =
+      -interactingCostMap R.β R.α R.retained R.region ξ u -
+        exteriorCost R.β R.α R.retained R.region ξ
+    rw [Real.log_exp, fixedCost_eq_interacting_add_exterior R.β R.α R.retained R.region,
+      exteriorCost_update_eq]
+    unfold interactingCostMap
+    simp only [ContinuousMap.coe_mk]
+    ring
+  rw [h, tilted_add_const]
+
+/-- The actual regular conditional mean, retaining the exterior in the
+observable and conditioning the reference of the same regional law. -/
+def regionalMean (R : Chart κ) (F : NoiseConfig R.n R.j → ℝ) (ξ : NoiseConfig R.n R.j) : ℝ :=
+  ∫ u, F (Function.updateFinset ξ R.region u)
+    ∂regionLaw R.n R.j R.β R.α (smallHaar R.r) R.retained R.region ξ
+
+theorem abs_regionalMean_le (R : Chart κ) (F : NoiseConfig R.n R.j → ℝ) (ξ : NoiseConfig R.n R.j)
+    {M : ℝ} (hM : ∀ u, |F u| ≤ M) : |regionalMean R F ξ| ≤ M := by
+  let _ := smallHaar_probability R.radius_pos R.radius_le_pi
+  let _ := regionLaw_probability R.n R.j R.β R.α (smallHaar R.r) R.retained R.region ξ
+  have h := norm_integral_le_of_norm_le_const
+    (f := fun u => F (Function.updateFinset ξ R.region u))
+    (μ := regionLaw R.n R.j R.β R.α (smallHaar R.r) R.retained R.region ξ)
+    (ae_of_all _ (fun u => by simpa only [Real.norm_eq_abs] using hM (Function.updateFinset ξ R.region u)))
+  simpa [regionalMean, Real.norm_eq_abs, Measure.real] using h
+
+theorem measurable_regionalMean (R : Chart κ) (F : NoiseConfig R.n R.j → ℝ) (hF : Measurable F) :
+    Measurable (regionalMean R F) := by
+  let ν := groupReference R
+  let _ : IsProbabilityMeasure ν := groupReference_probability R
+  let fill (p : NoiseConfig R.n R.j × (R.region → SU2)) := Function.updateFinset p.1 R.region p.2
+  let W := fixedWeight R.n R.j R.β R.α R.retained
+  have hfill : Continuous fill := by
+    apply continuous_pi
+    intro i
+    dsimp only [fill, Function.updateFinset]
+    split_ifs
+    · exact (continuous_apply _).comp continuous_snd
+    · exact (continuous_apply _).comp continuous_fst
+  have hW : Continuous (fun p => W (fill p)) := W.continuous.comp hfill
+  have hN : Measurable (fun p => W (fill p)*F (fill p)) := hW.measurable.mul (hF.comp hfill.measurable)
+  have he (ξ : NoiseConfig R.n R.j) : regionalMean R F ξ =
+      (∫ u, W (fill (ξ,u))*F (fill (ξ,u)) ∂ν) / (∫ u, W (fill (ξ,u)) ∂ν) := by
+    unfold regionalMean regionLaw
+    rw [normalizedLaw_eq_tilted_log _ _ (regionWeight_pos R.n R.j R.β R.α R.retained R.region ξ),
+      integral_tilted]
+    simp only [Real.exp_log (regionWeight_pos R.n R.j R.β R.α R.retained R.region ξ _),
+      smul_eq_mul, div_mul_eq_mul_div, integral_div]
+    rfl
+  rw [show regionalMean R F =
+    (fun ξ => (∫ u, W (fill (ξ,u))*F (fill (ξ,u)) ∂ν) / (∫ u, W (fill (ξ,u)) ∂ν)) from funext he]
+  exact hN.stronglyMeasurable.integral_prod_right.measurable.div
+    hW.stronglyMeasurable.integral_prod_right.measurable
+
+/-- Changing a distant exterior root changes the normalized regular mean
+by the spatial covariance with its thermal cost. Logarithmic exterior
+representatives are needed only on the interacting collar. -/
+theorem abs_regionalMean_sub_le (R : Chart Bool) (l : Link 4 R.n) (i : NoiseIndex R.n R.j)
+    (hfar : 4 < dist l (origin R.n R.j i)) (ξ : Bool → NoiseConfig R.n R.j)
+    (hξ : ∀ c v, v ∈ collar R.n R.j R.region → v ∉ R.region → ξ c v = exteriorGroup R c v)
+    (hagree : ∀ v ∉ ({i} : Finset (NoiseIndex R.n R.j)), ξ false v = ξ true v)
+    (hrep : ∀ v ∉ ({i} : Finset (NoiseIndex R.n R.j)), exteriorGroup R false v = exteriorGroup R true v)
+    {P : ℝ} (hP : R.β * R.r^2/2 ≤ P)
+    (htherm : ∀ c v, v ∉ R.region → R.β * potential (exteriorGroup R c v) ≤ P)
+    (F : NoiseConfig R.n R.j → ℝ)
+    (hF : ∀ x y, (∀ v, dist l (origin R.n R.j v) ≤ 4 → x v = y v) → F x = F y)
+    (hcont : Continuous (fun q : R.system.Field => F (Function.updateFinset (ξ false) R.region (R.groupField q))))
+    {M : ℝ} (hM : ∀ x, |F x| ≤ M) :
+    let A := 2212 * upperCostFactor R.α * P
+    let rate := Chart.updateRate R.α R.j
+    |regionalMean R F (ξ true) - regionalMean R F (ξ false)| ≤
+      (M*A*Real.exp (rate/2))*Real.exp (-(rate/32)*dist l (origin R.n R.j i)) := by
+  intro A rate
+  let ν := groupReference R
+  let _ : IsProbabilityMeasure ν := groupReference_probability R
+  let W b := interactingCostMap R.β R.α R.retained R.region (exteriorGroup R b)
+  let S := W true - W false
+  let mark (b : Bool) (u : R.region → SU2) := F (Function.updateFinset (ξ b) R.region u)
+  obtain ⟨G,hG⟩ := (⟨fun q => mark false (R.groupField q), hcont⟩ : C(R.system.Field, ℝ)).exists_extension'
+    (groupField_closedEmbedding R)
+  have hGchart (q : R.system.Field) : G (R.groupField q) = mark false (R.groupField q) := congrFun hG q
+  have he (b : Bool) (u : R.region → SU2) : mark b u = mark false u := by
+    cases b
+    · rfl
+    · apply hF
+      intro v hv
+      have hne : v ∉ ({i} : Finset (NoiseIndex R.n R.j)) := by
+        rw [mem_singleton]
+        rintro rfl
+        exact (not_lt_of_ge hv) hfar
+      unfold Function.updateFinset
+      split_ifs
+      · rfl
+      · exact (hagree v hne).symm
+  have hmean (b : Bool) :
+      regionalMean R F (ξ b) = expectation ν (affineWeight (W false) S (if b then 1 else 0)) G := by
+    let t : ℝ := if b then 1 else 0
+    have ht : t ∈ Set.Icc (0:ℝ) 1 := by cases b <;> simp [t]
+    let Q := lineChart R ht
+    let H := affineWeight (W false) S t
+    have hlaw : regionLaw R.n R.j R.β R.α (smallHaar R.r) R.retained R.region (ξ b) =
+        normalizedLaw ν H := by
+      rw [regionLaw_collar R.n R.j R.β R.α (smallHaar R.r) R.retained R.region
+        (ξ b) (exteriorGroup R b) (hξ b), regionLaw_eq_interactingTilt R,
+        normalizedLaw_eq_tilted_log _ _ (fun u => Real.exp_pos _)]
+      apply congrArg ν.tilted
+      funext u
+      change -W b u = Real.log (Real.exp (-(W false u + t*(W true u-W false u))))
+      rw [Real.log_exp]
+      cases b <;> simp [t]
+    have hmap : MeasurePreserving R.groupField Q.system.law (normalizedLaw ν H) := by
+      change MeasurePreserving R.groupField Q.system.law
+        (normalizedLaw (groupReference R) (affineWeight (W false) (W true - W false) t))
+      rw [normalizedLaw_affine_eq R ht]
+      exact measurePreserving_groupCost Q
+    have hemb := (groupField_closedEmbedding R).measurableEmbedding
+    unfold regionalMean
+    rw [hlaw, ← integral_normalizedLaw ν H (fun u => Real.exp_pos _) G]
+    calc
+      _ = ∫ q, mark b (R.groupField q) ∂Q.system.law := (hmap.integral_comp hemb (mark b)).symm
+      _ = ∫ q, G (R.groupField q) ∂Q.system.law :=
+        integral_congr_ae (ae_of_all _ (fun q => (he b _).trans (hGchart q).symm))
+      _ = _ := hmap.integral_comp hemb G
+  rw [hmean true, hmean false]
+  change |expectation ν (affineWeight (W false) S 1) G -
+    expectation ν (affineWeight (W false) S 0) G| ≤ _
+  apply abs_affineExpectation_sub_le ν
+  intro t ht
+  let Q := lineChart R (t := t) ⟨ht.1.le, ht.2.le⟩
+  have hGlocal : WilsonLocalResponse.DependsOn (Q.system.ball 4 l) (G.comp Q.groupField) := by
+    intro x y h
+    change G (R.groupField x) = G (R.groupField y)
+    rw [hGchart, hGchart]
+    apply hF
+    intro v hv
+    unfold Function.updateFinset
+    split_ifs with hd
+    · exact congrArg (fun z : Metric.closedBall (0:Vector) R.r => expChart z.val)
+        (h ⟨v,hd⟩ ((FiniteRangeGibbs.mem_ball _ _ _ _).mpr hv))
+    · rfl
+  have hp : 0 ≤ P := (show 0 ≤ R.β * R.r^2/2 by
+    have hβ := (fixedSmallFieldBeta_pos R.width_pos R.j).trans_le R.coupling
+    positivity).trans hP
+  have hA : 0 ≤ A := mul_nonneg (mul_nonneg (by norm_num) (upperCostFactor_pos R.width_pos.le).le) hp
+  have hM₀ : 0 ≤ M := (abs_nonneg _).trans (hM 1)
+  have hS := boundaryMark_spec Q i false true hrep hP htherm
+  have hSlocal : WilsonLocalResponse.DependsOn (Q.system.ball 4 (origin R.n R.j i))
+      (S.comp Q.groupField) := by
+    intro x y h
+    exact hS.1 (Q.groupField x) (Q.groupField y)
+      (fun v hv => congrArg (fun z : Metric.closedBall (0:Vector) R.r => expChart z.val) (h v hv))
+  have hb := covariance_groupCost_le_of_comp Q l (origin R.n R.j i) G S hGlocal hSlocal hM₀ hA
+    (fun q => by change |G (R.groupField q)| ≤ M; rw [hGchart]; exact hM _) hS.2
+  have ht' : (groupReference Q).tilted (fun u => -groupCost Q u) =
+      normalizedLaw ν (affineWeight (W false) S t) :=
+    (normalizedLaw_affine_eq R ⟨ht.1.le, ht.2.le⟩).symm
+  change |covariance G S ((groupReference Q).tilted (fun u => -groupCost Q u))| ≤ _ at hb
+  rw [ht', covariance_normalizedLaw ν _ (fun u => Real.exp_pos _) G S] at hb
+  exact hb
+
+private theorem abs_regionalMean_insert_le (R : Chart κ) (l : Link 4 R.n) (i : NoiseIndex R.n R.j)
+    (hfar : 4 < dist l (origin R.n R.j i)) (a b : κ) (ξ : κ → NoiseConfig R.n R.j)
+    (hξ : ∀ c v, v ∈ collar R.n R.j R.region → v ∉ R.region → ξ c v = exteriorGroup R c v)
+    {P : ℝ} (hP : R.β * R.r^2/2 ≤ P)
+    (htherm : ∀ c v, v ∉ R.region → R.β * potential (exteriorGroup R c v) ≤ P)
+    (F : NoiseConfig R.n R.j → ℝ)
+    (hF : ∀ x y, (∀ v, dist l (origin R.n R.j v) ≤ 4 → x v = y v) → F x = F y)
+    (hcont : ∀ x, Continuous (fun q : R.system.Field => F (Function.updateFinset x R.region (R.groupField q))))
+    {M : ℝ} (hM : ∀ x, |F x| ≤ M) (S : Finset (NoiseIndex R.n R.j)) :
+    let J (T : Finset (NoiseIndex R.n R.j)) := regionalMean R F (patchedExterior T (ξ a) (ξ b))
+    let A := 2212 * upperCostFactor R.α * P
+    let rate := Chart.updateRate R.α R.j
+    |J (insert i S) - J S| ≤ (M*A*Real.exp (rate/2))*Real.exp (-(rate/32)*dist l (origin R.n R.j i)) := by
+  intro J A rate
+  let mask (c : Bool) := if c then insert i S else S
+  let Q := maskedChart R a b mask
+  let X := fun c => patchedExterior (mask c) (ξ a) (ξ b)
+  have he (c : Bool) : exteriorGroup Q c =
+      patchedExterior (mask c) (exteriorGroup R a) (exteriorGroup R b) :=
+    exteriorGroup_maskedChart R a b mask c
+  have hc (c : Bool) (v : NoiseIndex R.n R.j) (hv : v ∈ collar R.n R.j R.region) (hd : v ∉ R.region) :
+      X c v = exteriorGroup Q c v := by
+    simp only [X, he, patchedExterior_apply]
+    split_ifs <;> exact hξ _ _ hv hd
+  have hpatch (x y : NoiseConfig R.n R.j) (v : NoiseIndex R.n R.j) (hv : v ∉ ({i} : Finset (NoiseIndex R.n R.j))) :
+      patchedExterior (mask false) x y v = patchedExterior (mask true) x y v := by
+    simp only [mem_singleton] at hv
+    simp only [mask, Bool.false_eq_true, ↓reduceIte, patchedExterior_apply, mem_insert, hv, false_or]
+  have hchange (v : NoiseIndex R.n R.j) (hv : v ∉ ({i} : Finset (NoiseIndex R.n R.j))) :
+      X false v = X true v := hpatch _ _ _ hv
+  have hrep (v : NoiseIndex R.n R.j) (hv : v ∉ ({i} : Finset (NoiseIndex R.n R.j))) :
+      exteriorGroup Q false v = exteriorGroup Q true v := by
+    rw [he, he]
+    exact hpatch _ _ _ hv
+  have hthermal (c : Bool) (v : NoiseIndex R.n R.j) (hv : v ∉ R.region) :
+      R.β * potential (exteriorGroup Q c v) ≤ P := by
+    rw [he, patchedExterior_apply]
+    split_ifs <;> exact htherm _ _ hv
+  exact abs_regionalMean_sub_le Q l i hfar X hc hchange hrep hP hthermal F hF (hcont (X false)) hM
+
+variable {n j : ℕ}
+
+/-- Exterior roots of a prescribed subset that are within the given radius. -/
+def exteriorBall (E : Finset (NoiseIndex n j)) (l : Link 4 n) (s : ℕ) : Finset (NoiseIndex n j) :=
+  (rootBall E l s).map (Function.Embedding.subtype (· ∈ E))
+
+@[simp]
+theorem mem_exteriorBall {E : Finset (NoiseIndex n j)} {l : Link 4 n} {s : ℕ} {i : NoiseIndex n j} :
+    i ∈ exteriorBall E l s ↔ i ∈ E ∧ dist l (origin n j i) ≤ (s : ℝ) := by
+  constructor
+  · intro h
+    obtain ⟨v,hv,rfl⟩ := mem_map.mp h
+    exact ⟨v.property, (mem_rootBall E _ _ _).mp hv⟩
+  · rintro ⟨hi,hd⟩
+    exact mem_map.mpr ⟨⟨i,hi⟩, (mem_rootBall E _ _ _).mpr hd, rfl⟩
+
+theorem exteriorBall_mono (E : Finset (NoiseIndex n j)) (l : Link 4 n) :
+    Monotone (exteriorBall E l) := by
+  intro s t hst i hi
+  obtain ⟨hE,hd⟩ := mem_exteriorBall.mp hi
+  exact mem_exteriorBall.mpr ⟨hE,hd.trans (by exact_mod_cast hst)⟩
+
+variable (E : Finset (NoiseIndex n j)) (l : Link 4 n)
+variable (L : NoiseConfig n j → ℝ) (ξ : NoiseConfig n j)
+
+/-- Overlay the exterior values within the radius, holding all original
+pins outside the prescribed subset fixed. -/
+def maskedMean (x : NoiseConfig n j) (s : ℕ) : ℝ := L (patchedExterior (exteriorBall E l s) ξ x)
+
+/-- The first term is the difference of the means at radius four. Each
+successive term is the difference of their increments at the next radius. -/
+def pairedMeanShell (x y : NoiseConfig n j) : ℕ → ℝ
+  | 0 => maskedMean E l L ξ x 4 - maskedMean E l L ξ y 4
+  | s+1 => (maskedMean E l L ξ x (4+s+1) - maskedMean E l L ξ x (4+s)) -
+    (maskedMean E l L ξ y (4+s+1) - maskedMean E l L ξ y (4+s))
+
+theorem pairedMeanShell_swap (x y : NoiseConfig n j) (s : ℕ) :
+    pairedMeanShell E l L ξ y x s = -pairedMeanShell E l L ξ x y s := by
+  cases s <;> simp only [pairedMeanShell] <;> ring
+
+theorem measurable_pairedMeanShell (hL : Measurable L) (s : ℕ) :
+    Measurable (fun p : NoiseConfig n j × NoiseConfig n j => pairedMeanShell E l L ξ p.1 p.2 s) := by
+  have hm (t : ℕ) : Measurable (fun x => maskedMean E l L ξ x t) :=
+    hL.comp (WilsonReplicaPartition.continuous_patchedExterior _ _).measurable
+  cases s with
+  | zero => exact ((hm 4).comp measurable_fst).sub ((hm 4).comp measurable_snd)
+  | succ s =>
+    have h := (hm (4+s+1)).sub (hm (4+s))
+    exact (h.comp measurable_fst).sub (h.comp measurable_snd)
+
+theorem pairedMeanShell_congr (x y x' y' : NoiseConfig n j) (s : ℕ)
+    (hx : ∀ i ∈ exteriorBall E l (4+s), x i = x' i)
+    (hy : ∀ i ∈ exteriorBall E l (4+s), y i = y' i) :
+    pairedMeanShell E l L ξ x y s = pairedMeanShell E l L ξ x' y' s := by
+  have hm (u v : NoiseConfig n j) (h : ∀ i ∈ exteriorBall E l (4+s), u i = v i)
+      (t : ℕ) (ht : t ≤ 4+s) : maskedMean E l L ξ u t = maskedMean E l L ξ v t := by
+    apply congrArg L
+    funext i
+    simp only [patchedExterior_apply]
+    split_ifs with hi
+    · exact h i (exteriorBall_mono E l ht hi)
+    · rfl
+  cases s with
+  | zero => rw [pairedMeanShell, pairedMeanShell, hm x x' hx 4 le_rfl, hm y y' hy 4 le_rfl]
+  | succ s =>
+    rw [pairedMeanShell, pairedMeanShell, hm x x' hx (4+s+1) (by omega), hm y y' hy (4+s+1) (by omega),
+      hm x x' hx (4+s) (by omega), hm y y' hy (4+s) (by omega)]
+
+private theorem sum_pairedMeanShell (x y : NoiseConfig n j) (s : ℕ) :
+    (∑ t ∈ range (s+1), pairedMeanShell E l L ξ x y t) =
+      maskedMean E l L ξ x (4+s) - maskedMean E l L ξ y (4+s) := by
+  induction s with
+  | zero => simp [pairedMeanShell]
+  | succ s ih =>
+    rw [sum_range_succ, ih]
+    simp only [pairedMeanShell, Nat.add_succ]
+    ring
+
+/-- Reconstruct the exact paired conditional mean difference from a finite
+sum of local, odd shell terms. -/
+theorem pairedMean_eq_sum_shell (x y : NoiseConfig n j) (s : ℕ)
+    (hcover : ∀ i ∈ E, dist l (origin n j i) ≤ ((4+s : ℕ):ℝ)) :
+    (∑ t ∈ range (s+1), pairedMeanShell E l L ξ x y t) =
+      L (patchedExterior E ξ x) - L (patchedExterior E ξ y) := by
+  have he : exteriorBall E l (4+s) = E := by
+    ext i
+    exact mem_exteriorBall.trans ⟨And.left, fun h => ⟨h,hcover i h⟩⟩
+  rw [sum_pairedMeanShell]
+  simp only [maskedMean, he]
+
+private theorem abs_maskedMean_succ_sub_le (R : Chart κ) (a b : κ) (E : Finset (NoiseIndex R.n R.j))
+    (l : Link 4 R.n) (s : ℕ) (hs : 4 ≤ s) (ξ : κ → NoiseConfig R.n R.j)
+    (hξ : ∀ c v, v ∈ collar R.n R.j R.region → v ∉ R.region → ξ c v = exteriorGroup R c v)
+    {P : ℝ} (hP : R.β * R.r^2/2 ≤ P)
+    (htherm : ∀ c v, v ∉ R.region → R.β * potential (exteriorGroup R c v) ≤ P)
+    (F : NoiseConfig R.n R.j → ℝ)
+    (hF : ∀ x y, (∀ v, dist l (origin R.n R.j v) ≤ 4 → x v = y v) → F x = F y)
+    (hcont : ∀ x, Continuous (fun q : R.system.Field => F (Function.updateFinset x R.region (R.groupField q))))
+    {M : ℝ} (hM : ∀ x, |F x| ≤ M) :
+    let L := regionalMean R F
+    let A := 2212 * upperCostFactor R.α * P
+    let rate := Chart.updateRate R.α R.j
+    let η := rate/32
+    |maskedMean E l L (ξ a) (ξ b) (s+1) - maskedMean E l L (ξ a) (ξ b) s| ≤
+      M*A*Real.exp (rate/2+η)*volumeFactor (η/8) R.j*Real.exp (-(7*η/8)*((s+1:ℕ):ℝ)) := by
+  intro L A rate η
+  let S := exteriorBall E l s
+  let U := exteriorBall E l (s+1)
+  let Δ := U \ S
+  let J (T : Finset (NoiseIndex R.n R.j)) := L (patchedExterior T (ξ a) (ξ b))
+  let K := M*A*Real.exp (rate/2)*Real.exp (-η*s)
+  have hη : 0 < η := div_pos (Chart.updateRate_pos R.width_pos R.j) (by norm_num)
+  have hp : 0 ≤ P := (show 0 ≤ R.β * R.r^2/2 by
+    have hβ := (fixedSmallFieldBeta_pos R.width_pos R.j).trans_le R.coupling
+    positivity).trans hP
+  have hA : 0 ≤ A := mul_nonneg (mul_nonneg (by norm_num) (upperCostFactor_pos R.width_pos.le).le) hp
+  have hM₀ : 0 ≤ M := (abs_nonneg _).trans (hM 1)
+  have hK : 0 ≤ K := by dsimp only [K]; positivity
+  have hstep (T : Finset (NoiseIndex R.n R.j)) (i : NoiseIndex R.n R.j) (hi : i ∈ Δ) :
+      |J (insert i T) - J T| ≤ K := by
+    obtain ⟨hU,hS⟩ := mem_sdiff.mp hi
+    have hd : (s:ℝ) < dist l (origin R.n R.j i) := lt_of_not_ge (fun h =>
+      hS (mem_exteriorBall.mpr ⟨(mem_exteriorBall.mp hU).1,h⟩))
+    have hfar : 4 < dist l (origin R.n R.j i) := lt_of_le_of_lt (by exact_mod_cast hs) hd
+    have h := abs_regionalMean_insert_le R l i hfar a b ξ hξ hP htherm F hF hcont hM T
+    exact h.trans (mul_le_mul_of_nonneg_left
+      (Real.exp_le_exp.mpr (mul_le_mul_of_nonpos_left hd.le (neg_nonpos.mpr hη.le))) (by positivity))
+  have he : S ∪ Δ = U := by rw [union_comm, sdiff_union_of_subset (exteriorBall_mono E l (Nat.le_succ s))]
+  have h := abs_insertions_le J S Δ K hstep
+  rw [he] at h
+  have hc : (Δ.card : ℝ) ≤ volumeFactor (η/8) R.j * Real.exp ((η/8)*((s+1:ℕ):ℝ)) := by
+    apply (by exact_mod_cast card_le_card sdiff_subset : (Δ.card : ℝ) ≤ (U.card : ℝ)).trans
+    simp only [U, exteriorBall, card_map]
+    have hε : 0 < η/8 := div_pos hη (by norm_num)
+    exact card_rootBall_le E hε l ((s+1:ℕ):ℝ)
+  exact h.trans ((mul_le_mul_of_nonneg_right hc hK).trans_eq (shell_envelope s))
+
+/-- Uniform thermal envelope for the actual paired conditional-mean shells
+at every finite radius. The first shell pays the two bounded marks. -/
+theorem abs_regional_pairedMeanShell_le (R : Chart κ) (a b c : κ) (E : Finset (NoiseIndex R.n R.j))
+    (l : Link 4 R.n) (s : ℕ) (ξ : κ → NoiseConfig R.n R.j)
+    (hξ : ∀ u v, v ∈ collar R.n R.j R.region → v ∉ R.region → ξ u v = exteriorGroup R u v)
+    {P : ℝ} (hP : R.β * R.r^2/2 ≤ P)
+    (htherm : ∀ u v, v ∉ R.region → R.β * potential (exteriorGroup R u v) ≤ P)
+    (F : NoiseConfig R.n R.j → ℝ)
+    (hF : ∀ x y, (∀ v, dist l (origin R.n R.j v) ≤ 4 → x v = y v) → F x = F y)
+    (hcont : ∀ x, Continuous (fun q : R.system.Field => F (Function.updateFinset x R.region (R.groupField q))))
+    {M : ℝ} (hM : ∀ x, |F x| ≤ M) :
+    let L := regionalMean R F
+    let A := 2212 * upperCostFactor R.α * P
+    let rate := Chart.updateRate R.α R.j
+    let η := rate/32
+    |pairedMeanShell E l L (ξ a) (ξ b) (ξ c) s| ≤
+      if s = 0 then 2*M else 2*M*A*Real.exp (rate/2+η)*volumeFactor (η/8) R.j*
+        Real.exp (-(7*η/8)*((4+s:ℕ):ℝ)) := by
+  intro L A rate η
+  cases s with
+  | zero =>
+    simp only [pairedMeanShell, maskedMean]
+    change _ ≤ 2*M
+    apply (abs_sub _ _).trans
+    linarith only [abs_regionalMean_le R F (patchedExterior (exteriorBall E l 4) (ξ a) (ξ b)) hM,
+      abs_regionalMean_le R F (patchedExterior (exteriorBall E l 4) (ξ a) (ξ c)) hM]
+  | succ s =>
+    simp only [pairedMeanShell, Nat.succ_ne_zero, ite_false, Nat.add_succ]
+    apply (abs_sub _ _).trans
+    have hb := abs_maskedMean_succ_sub_le R a b E l (4+s) (by omega) ξ hξ hP htherm F hF hcont hM
+    have hc := abs_maskedMean_succ_sub_le R a c E l (4+s) (by omega) ξ hξ hP htherm F hF hcont hM
+    linarith only [hb,hc]
 
 end Mettapedia.QuantumTheory.YangMills.WilsonReplicaChart
