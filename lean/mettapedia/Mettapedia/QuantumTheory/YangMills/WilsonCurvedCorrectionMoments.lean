@@ -255,22 +255,8 @@ lemma factor_second_at_zero (n j : ℕ) {α β : ℝ}
     (hα0 : 0≤α) (hα8 : α≤8) (hβ : 1≤β) (V : Field n)
     (f : FactorIndex n j) (Y Z : HistoryTangent n j) :
     |hessianProbe (chartFactor n j β α V f) Y Z 0|≤
-      (2*β*factorFourthBudget)*‖mask (factorSupport n j f) Y‖*‖mask (factorSupport n j f) Z‖ :=by
-  let P:=mask (factorSupport n j f)
-  let F:=chartFactor n j β α V f
-  have hf:=analytic_chartFactor n j β α V f
-  have hd:=P.iteratedFDeriv_comp_right hf 0 (by simp : (2:ℕ∞ω)≤ω)
-  change iteratedFDeriv ℝ 2 (F ∘ P) 0=_ at hd
-  rw [←chartFactor_project n j β α V f,map_zero] at hd
-  have he : hessianProbe F Y Z 0=iteratedFDeriv ℝ 2 F 0 ![Y,Z]:=by
-    simp [hessianProbe,iteratedFDeriv_two_apply]
-  change |hessianProbe F Y Z 0|≤_
-  rw [he,hd,ContinuousMultilinearMap.compContinuousLinearMap_apply]
-  have hh:=(iteratedFDeriv ℝ 2 F 0).le_opNorm (fun i : Fin 2=>P (![Y,Z] i))
-  simp only [Real.norm_eq_abs,Fin.prod_univ_two,Matrix.cons_val_zero,Matrix.cons_val_one] at hh
-  have hb:=chartFactor_second_bound n hα0 hα8 hβ j V 0 (by simp) f
-  have hm:=mul_le_mul_of_nonneg_right hb (mul_nonneg (norm_nonneg (P Y)) (norm_nonneg (P Z)))
-  exact hh.trans (by nlinarith only [hm])
+      (2*β*factorFourthBudget)*‖mask (factorSupport n j f) Y‖*‖mask (factorSupport n j f) Z‖ :=
+  chartFactor_second_mixed n j hα0 hα8 hβ V f 0 Y Z (by simp)
 
 lemma factor_amplitude_at_zero (n j : ℕ) {α β r : ℝ}
     (hα0 : 0≤α) (hα8 : α≤8) (hβ : 1≤β) (V : Field n)

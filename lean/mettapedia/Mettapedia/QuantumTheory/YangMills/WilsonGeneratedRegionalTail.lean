@@ -493,35 +493,57 @@ theorem fderiv_centeredChartPotential_eq_zero {ι : Type*} [Fintype ι] (T : Fin
     exact (potential_bounds _).1)
   exact h.fderiv_eq_zero
 
-/-- The Hessian price uses only the mass on the selected coordinates. -/
-theorem abs_centeredChartPotential_hessian_le {ι : Type*} [Fintype ι] (T : Finset ι)
-    (b x v : ι → Vector) {R : ℝ} (hR : ∀ i ∈ T, ‖x i‖ ≤ R) :
-    |fderiv ℝ (fderiv ℝ (centeredChartPotential T b)) x v v| ≤
-      Real.exp R * ∑ i ∈ T, ‖v i‖^2 := by
+/-- The mixed Hessian of the source couples only the two directions at
+the same selected root. -/
+theorem abs_centeredChartPotential_mixed_hessian_le {ι : Type*} [Fintype ι] (T : Finset ι)
+    (b x v w : ι → Vector) {R : ℝ} (hR : ∀ i ∈ T, ‖x i‖ ≤ R) :
+    |fderiv ℝ (fderiv ℝ (centeredChartPotential T b)) x v w| ≤
+      Real.exp R * ∑ i ∈ T, ‖v i‖ * ‖w i‖ := by
   let f (i : ι) := rootPotential (expChart (b i))
   let L (i : ι) : (ι → Vector) →L[ℝ] Vector := ContinuousLinearMap.proj i
   have hf (i : ι) : ContDiff ℝ 2 (f i) := (contDiff_rootPotential _).of_le (by simp)
-  have he : fderiv ℝ (fderiv ℝ (centeredChartPotential T b)) x v v =
-      ∑ i ∈ T, iteratedFDeriv ℝ 2 (f i ∘ L i) x ![v,v] := by
+  have he : fderiv ℝ (fderiv ℝ (centeredChartPotential T b)) x v w =
+      ∑ i ∈ T, iteratedFDeriv ℝ 2 (f i ∘ L i) x ![v,w] := by
     have h := iteratedFDeriv_fun_sum_apply (x := x)
       (fun i (_ : i ∈ T) => ((hf i).comp (L i).contDiff).contDiffAt)
-    have h' := congrArg (fun U : (ι → Vector) [×2]→L[ℝ] ℝ => U ![v,v]) h
-    change fderiv ℝ (fderiv ℝ (fun y => ∑ i ∈ T, (f i ∘ L i) y)) x v v = _
+    have h' := congrArg (fun U : (ι → Vector) [×2]→L[ℝ] ℝ => U ![v,w]) h
+    change fderiv ℝ (fderiv ℝ (fun y => ∑ i ∈ T, (f i ∘ L i) y)) x v w = _
     simpa only [iteratedFDeriv_two_apply, Matrix.cons_val_zero, Matrix.cons_val_one, _root_.sum_apply] using h'
   rw [he, mul_sum]
   apply (Finset.abs_sum_le_sum_abs _ _).trans
   apply sum_le_sum
   intro i hi
   rw [(L i).iteratedFDeriv_comp_right (hf i) x (by norm_num : (2:ℕ∞ω)≤2)]
-  change |iteratedFDeriv ℝ 2 (f i) (x i) (fun k => L i (![v,v] k))| ≤ _
-  have hv : (fun k : Fin 2 => L i (![v,v] k)) = fun _ => v i := by
+  change |iteratedFDeriv ℝ 2 (f i) (x i) (fun k => L i (![v,w] k))| ≤ _
+  have hv : (fun k : Fin 2 => L i (![v,w] k)) = ![v i,w i] := by
     funext k
     fin_cases k <;> rfl
   rw [hv, ← Real.norm_eq_abs]
   refine ((iteratedFDeriv ℝ 2 (f i) (x i)).le_opNorm _).trans ?_
-  simp only [Fin.prod_univ_two, ← pow_two]
+  simp only [Fin.prod_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
   exact mul_le_mul_of_nonneg_right ((norm_rootPotential_hessian _ _).trans (Real.exp_le_exp.mpr (hR i hi)))
-    (sq_nonneg _)
+    (mul_nonneg (norm_nonneg _) (norm_nonneg _))
+
+/-- The diagonal price uses only the mass on the selected coordinates. -/
+theorem abs_centeredChartPotential_hessian_le {ι : Type*} [Fintype ι] (T : Finset ι)
+    (b x v : ι → Vector) {R : ℝ} (hR : ∀ i ∈ T, ‖x i‖ ≤ R) :
+    |fderiv ℝ (fderiv ℝ (centeredChartPotential T b)) x v v| ≤
+      Real.exp R * ∑ i ∈ T, ‖v i‖^2 := by
+  simpa only [pow_two] using abs_centeredChartPotential_mixed_hessian_le T b x v v hR
+
+theorem centeredTilt_hessian {ι : Type*} [Fintype ι] (T : Finset ι) (b x v w : ι → Vector)
+    (H : (ι → Vector) → ℝ) (hH : ContDiffAt ℝ 2 H x) (τ : ℝ) :
+    fderiv ℝ (fderiv ℝ (H - τ • centeredChartPotential T b)) x v w =
+      fderiv ℝ (fderiv ℝ H) x v w -
+        τ * fderiv ℝ (fderiv ℝ (centeredChartPotential T b)) x v w := by
+  have hE : ContDiffAt ℝ 2 (centeredChartPotential T b) x :=
+    ((contDiff_centeredChartPotential T b).of_le (by simp)).contDiffAt
+  have h := iteratedFDeriv_sub_apply hH (hE.const_smul τ)
+  rw [iteratedFDeriv_const_smul_apply' (a := τ) hE] at h
+  have h' := congrArg (fun U : (ι → Vector) [×2]→L[ℝ] ℝ => U ![v,w]) h
+  change fderiv ℝ (fderiv ℝ (H - (fun y => τ * centeredChartPotential T b y))) x v w = _
+  simpa only [_root_.sub_apply, _root_.smul_apply, smul_eq_mul, iteratedFDeriv_two_apply,
+    Matrix.cons_val_zero, Matrix.cons_val_one] using h'
 
 /-- A tilted smooth local law keeps the same stationary center. At each
 point a positive lower Hessian bound loses at most the local source price. -/
@@ -540,20 +562,12 @@ theorem centeredTilt_reserve {ι : Type*} [Fintype ι] (T : Finset ι) (b x v : 
     rw [fderiv_sub hb (hE.differentiable (by simp) |>.differentiableAt.const_smul τ),
       fderiv_const_smul (hE.differentiable (by simp) |>.differentiableAt), fderiv_centeredChartPotential_eq_zero,
       smul_zero, sub_zero]
-  · have hE₂ : ContDiffAt ℝ 2 (centeredChartPotential T b) x := (hE.of_le (by simp)).contDiffAt
-    have he : fderiv ℝ (fderiv ℝ H') x v v = fderiv ℝ (fderiv ℝ H) x v v -
-        τ * fderiv ℝ (fderiv ℝ (centeredChartPotential T b)) x v v := by
-      have h := iteratedFDeriv_sub_apply hH (hE₂.const_smul τ)
-      rw [iteratedFDeriv_const_smul_apply' (a := τ) hE₂] at h
-      have h' := congrArg (fun U : (ι → Vector) [×2]→L[ℝ] ℝ => U ![v,v]) h
-      change fderiv ℝ (fderiv ℝ (H - (fun y => τ * centeredChartPotential T b y))) x v v = _
-      simpa only [_root_.sub_apply, _root_.smul_apply, smul_eq_mul, iteratedFDeriv_two_apply,
-        Matrix.cons_val_zero, Matrix.cons_val_one] using h'
-    have h := (abs_le.mp (abs_centeredChartPotential_hessian_le T b x v hR)).2
+  · have h := (abs_le.mp (abs_centeredChartPotential_hessian_le T b x v hR)).2
     have hs : (∑ i ∈ T, ‖v i‖^2) ≤ ∑ i, ‖v i‖^2 :=
       sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun _ _ _ => sq_nonneg _)
     have hl := mul_le_mul_of_nonneg_left (h.trans (mul_le_mul_of_nonneg_left hs (Real.exp_nonneg _))) hτ
-    rw [he]
+    dsimp only [H']
+    rw [centeredTilt_hessian T b x v v H hH]
     linarith only [hgap, hl]
 
 end Mettapedia.QuantumTheory.YangMills.WilsonGeneratedRegionalTail

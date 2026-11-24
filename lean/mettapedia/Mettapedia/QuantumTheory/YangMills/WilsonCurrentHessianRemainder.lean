@@ -418,26 +418,36 @@ lemma chartFactor_second_bound (n : ℕ) {α β : ℝ}
           (new_kernel_second_bound _ hα0 hα8 hβ _ _ (proj_chart_small (lastPairL n j) (norm_lastPairL_le n j) X hX) l)
 
 
+/-- A factor's mixed Hessian only sees the chart point and directions
+on its actual support. This estimate permits curved retained fields. -/
+lemma chartFactor_second_mixed (n j : ℕ) {α β : ℝ}
+    (hα0 : 0≤α) (hα8 : α≤8) (hβ : 1≤β)
+    (V : Field n) (f : FactorIndex n j) (B Y Z : HistoryTangent n j)
+    (hB : ∀ i ∈ factorSupport n j f, ‖B i‖ ≤ (1/66:ℝ)) :
+    |hessianProbe (chartFactor n j β α V f) Y Z B|≤
+      (2*β*factorFourthBudget)*‖mask (factorSupport n j f) Y‖*‖mask (factorSupport n j f) Z‖ :=by
+  let P:=mask (factorSupport n j f)
+  let F:=chartFactor n j β α V f
+  have hf:=analytic_chartFactor n j β α V f
+  have hd:=P.iteratedFDeriv_comp_right hf B (by simp : (2:ℕ∞ω)≤ω)
+  change iteratedFDeriv ℝ 2 (F ∘ P) B=_ at hd
+  rw [←chartFactor_project n j β α V f] at hd
+  have he : hessianProbe F Y Z B=iteratedFDeriv ℝ 2 F B ![Y,Z]:=by
+    simp [hessianProbe,iteratedFDeriv_two_apply]
+  change |hessianProbe F Y Z B|≤_
+  rw [he,hd,ContinuousMultilinearMap.compContinuousLinearMap_apply]
+  have hh:=(iteratedFDeriv ℝ 2 F (P B)).le_opNorm (fun i : Fin 2=>P (![Y,Z] i))
+  simp only [Real.norm_eq_abs,Fin.prod_univ_two,Matrix.cons_val_zero,Matrix.cons_val_one] at hh
+  have hb:=chartFactor_second_bound n hα0 hα8 hβ j V (P B) (masked_chart_small n j _ B hB) f
+  have hm:=mul_le_mul_of_nonneg_right hb (mul_nonneg (norm_nonneg (P Y)) (norm_nonneg (P Z)))
+  exact hh.trans (by nlinarith only [hm])
+
 lemma factor_second_mixed (n j : ℕ) {α β : ℝ}
     (hα0 : 0≤α) (hα8 : α≤8) (hβ : 1≤β)
     (f : FactorIndex n j) (Y Z : HistoryTangent n j) :
     |hessianProbe (chartFactor n j β α 1 f) Y Z 0|≤
-      (2*β*factorFourthBudget)*‖mask (factorSupport n j f) Y‖*‖mask (factorSupport n j f) Z‖ :=by
-  let P:=mask (factorSupport n j f)
-  let F:=chartFactor n j β α 1 f
-  have hf:=analytic_chartFactor n j β α 1 f
-  have hd:=P.iteratedFDeriv_comp_right hf 0 (by simp : (2:ℕ∞ω)≤ω)
-  change iteratedFDeriv ℝ 2 (F ∘ P) 0=_ at hd
-  rw [←chartFactor_project n j β α 1 f,map_zero] at hd
-  have he : hessianProbe F Y Z 0=iteratedFDeriv ℝ 2 F 0 ![Y,Z]:=by
-    simp [hessianProbe,iteratedFDeriv_two_apply]
-  change |hessianProbe F Y Z 0|≤_
-  rw [he,hd,ContinuousMultilinearMap.compContinuousLinearMap_apply]
-  have hh:=(iteratedFDeriv ℝ 2 F 0).le_opNorm (fun i : Fin 2=>P (![Y,Z] i))
-  simp only [Real.norm_eq_abs,Fin.prod_univ_two,Matrix.cons_val_zero,Matrix.cons_val_one] at hh
-  have hb:=chartFactor_second_bound n hα0 hα8 hβ j 1 0 (by simp) f
-  have hm:=mul_le_mul_of_nonneg_right hb (mul_nonneg (norm_nonneg (P Y)) (norm_nonneg (P Z)))
-  exact hh.trans (by nlinarith only [hm])
+      (2*β*factorFourthBudget)*‖mask (factorSupport n j f) Y‖*‖mask (factorSupport n j f) Z‖ :=
+  chartFactor_second_mixed n j hα0 hα8 hβ 1 f 0 Y Z (by simp)
 
 lemma factor_amplitude_difference (n j : ℕ) {α β r : ℝ}
     (hα0 : 0≤α) (hα8 : α≤8) (hβ : 1≤β)

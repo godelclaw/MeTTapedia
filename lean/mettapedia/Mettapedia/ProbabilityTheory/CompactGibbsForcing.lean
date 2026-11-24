@@ -97,8 +97,33 @@ theorem block_radial_score_le {r R : ℝ} (hr : 0<r) (hrR : r<R)
   simpa only [sub_zero] using block_radial_score_at hr hrR H hH 0
     (by simpa only [norm_zero] using hr.le) w hw hw1
 
-/-- A nonzero reference force pays a quadratic cost. No stationary center
-or vanishing boundary flux is assumed. -/
+/-- The force at a reference point in the ball pays a quadratic cost. -/
+theorem radial_lower_with_force_at
+    (H : (ι→EuclideanSpace ℝ δ)→ℝ) (s f : ι→ℝ) (b A : ι→EuclideanSpace ℝ δ)
+    {κ : ℝ} (hκ : 0<κ)
+    (hgrad : κ*mass (scale s (A-b))≤fderiv ℝ H A (scale (fun i=>(s i)^2) (A-b))-
+      fderiv ℝ H b (scale (fun i=>(s i)^2) (A-b)))
+    (hforce : |fderiv ℝ H b (scale (fun i=>(s i)^2) (A-b))|≤∑i,(s i)^2*f i*‖(A-b) i‖) :
+    (κ/2)*mass (scale s (A-b))≤fderiv ℝ H A (scale (fun i=>(s i)^2) (A-b))+
+      (∑i,(s i)^2*(f i)^2)/(2*κ) := by
+  let v := A-b
+  have hy (i : ι) : 2*κ*((s i)^2*f i*‖v i‖)≤
+      κ^2*((s i)^2*‖v i‖^2)+(s i)^2*(f i)^2:=by
+    nlinarith only [sq_nonneg (κ*s i*‖v i‖-s i*f i)]
+  have hsum:=sum_le_sum (fun i (_ : i∈(univ : Finset ι))=>hy i)
+  simp only [sum_add_distrib,←mul_sum] at hsum
+  have hm : mass (scale s v)=∑i,(s i)^2*‖v i‖^2:=by
+    simp only [mass,scale,norm_smul,Real.norm_eq_abs,mul_pow,sq_abs]
+  rw [←hm] at hsum
+  have hg : κ*mass (scale s v)≤fderiv ℝ H A (scale (fun i=>(s i)^2) v)+
+      ∑i,(s i)^2*f i*‖v i‖:=by
+    linarith only [hgrad,hforce,neg_le_abs (fderiv ℝ H b (scale (fun i=>(s i)^2) v))]
+  have hh:=mul_le_mul_of_nonneg_left hg (show 0≤2*κ by positivity)
+  have hc : (2*κ)*((∑i,(s i)^2*(f i)^2)/(2*κ))=∑i,(s i)^2*(f i)^2:=by
+    field_simp
+  apply (mul_le_mul_iff_right₀ (show 0<2*κ by positivity)).mp
+  nlinarith only [hh,hsum,hc]
+
 theorem radial_lower_with_force
     (H : (ι→EuclideanSpace ℝ δ)→ℝ) (s f : ι→ℝ) (A : ι→EuclideanSpace ℝ δ)
     {κ : ℝ} (hκ : 0<κ)
@@ -107,32 +132,20 @@ theorem radial_lower_with_force
     (hforce : |fderiv ℝ H 0 (scale (fun i=>(s i)^2) A)|≤∑i,(s i)^2*f i*‖A i‖) :
     (κ/2)*mass (scale s A)≤fderiv ℝ H A (scale (fun i=>(s i)^2) A)+
       (∑i,(s i)^2*(f i)^2)/(2*κ) := by
-  have hy (i : ι) : 2*κ*((s i)^2*f i*‖A i‖)≤
-      κ^2*((s i)^2*‖A i‖^2)+(s i)^2*(f i)^2:=by
-    nlinarith only [sq_nonneg (κ*s i*‖A i‖-s i*f i)]
-  have hsum:=sum_le_sum (fun i (_ : i∈(univ : Finset ι))=>hy i)
-  simp only [sum_add_distrib,←mul_sum] at hsum
-  have hm : mass (scale s A)=∑i,(s i)^2*‖A i‖^2:=by
-    simp only [mass,scale,norm_smul,Real.norm_eq_abs,mul_pow,sq_abs]
-  rw [←hm] at hsum
-  have hg : κ*mass (scale s A)≤fderiv ℝ H A (scale (fun i=>(s i)^2) A)+
-      ∑i,(s i)^2*f i*‖A i‖:=by
-    linarith only [hgrad,hforce,neg_le_abs (fderiv ℝ H 0 (scale (fun i=>(s i)^2) A))]
-  have hh:=mul_le_mul_of_nonneg_left hg (show 0≤2*κ by positivity)
-  have hc : (2*κ)*((∑i,(s i)^2*(f i)^2)/(2*κ))=∑i,(s i)^2*(f i)^2:=by
-    field_simp
-  apply (mul_le_mul_iff_right₀ (show 0<2*κ by positivity)).mp
-  nlinarith only [hh,hsum,hc]
+  simpa only [sub_zero] using radial_lower_with_force_at H s f 0 A hκ
+    (by simpa only [sub_zero] using hgrad) (by simpa only [sub_zero] using hforce)
 
-/-- Weighted local second moments under the exact normalized product-ball law. -/
-theorem block_second_moment_with_force {r R κ : ℝ} (hr : 0<r) (hrR : r<R) (hκ : 0<κ)
+/-- Weighted second moments about any reference point in the actual
+normalized product-ball law. The force is evaluated at that point. -/
+theorem block_second_moment_with_force_at {r R κ : ℝ} (hr : 0<r) (hrR : r<R) (hκ : 0<κ)
     (H : (ι→EuclideanSpace ℝ δ)→ℝ)
     (hH : ∀A,‖A‖<R→ContDiffAt ℝ 2 H A)
+    (b : ι→EuclideanSpace ℝ δ) (hb : ‖b‖≤r)
     (s f : ι→ℝ) (hs : ∀i,0≤s i) (hs1 : ∀i,s i≤1)
     (hgap : ∀B,‖B‖≤r→∀A,κ*mass (scale s A)≤
       fderiv ℝ (fderiv ℝ H) B A (scale (fun i=>(s i)^2) A))
-    (hforce : ∀A,|fderiv ℝ H 0 (scale (fun i=>(s i)^2) A)|≤∑i,(s i)^2*f i*‖A i‖) :
-    (∫A,mass (scale s A) ∂((volume.restrict (Metric.closedBall 0 r)).tilted (fun A=>-H A)))≤
+    (hforce : ∀A,|fderiv ℝ H b (scale (fun i=>(s i)^2) A)|≤∑i,(s i)^2*f i*‖A i‖) :
+    (∫A,mass (scale s (A-b)) ∂((volume.restrict (Metric.closedBall 0 r)).tilted (fun A=>-H A)))≤
       (2*(Fintype.card δ:ℝ)/κ)*(∑i,(s i)^2)+(∑i,(s i)^2*(f i)^2)/κ^2 := by
   let K:=Metric.closedBall (0 : ι→EuclideanSpace ℝ δ) r
   have hK : IsCompact K:=isCompact_closedBall _ _
@@ -142,33 +155,31 @@ theorem block_second_moment_with_force {r R κ : ℝ} (hr : 0<r) (hrR : r<R) (h�
   have hd : ContinuousOn (fderiv ℝ H) K:=by
     intro A hA
     exact ((hH A ((by simpa only [K,Metric.mem_closedBall,dist_zero_right] using hA : ‖A‖≤r).trans_lt hrR)).fderiv_right (by norm_num : (1:ℕ∞ω)+1≤2)).continuousAt.continuousWithinAt
-  have hm : Continuous (fun A : ι→EuclideanSpace ℝ δ=>mass (scale s A)):=by
+  have hm : Continuous (fun A : ι→EuclideanSpace ℝ δ=>mass (scale s (A-b))):=by
     unfold mass scale
     fun_prop
   have hsmooth (A : ι→EuclideanSpace ℝ δ) (hA : ‖A‖≤r) :
-      (κ/2)*mass (scale s A)≤fderiv ℝ H A (scale (fun i=>(s i)^2) A)+
+      (κ/2)*mass (scale s (A-b))≤fderiv ℝ H A (scale (fun i=>(s i)^2) (A-b))+
         (∑i,(s i)^2*(f i)^2)/(2*κ):=by
-    apply radial_lower_with_force H s f A hκ _ (hforce A)
-    apply weighted_gradient_lower
-    · intro t ht
-      have hn : ‖t • A‖≤r:=by
-        rw [norm_smul,Real.norm_eq_abs,abs_of_nonneg ht.1]
-        exact (mul_le_of_le_one_left (norm_nonneg _) ht.2).trans hA
-      exact hH _ (hn.trans_lt hrR)
-    · intro t ht
-      apply hgap
-      rw [norm_smul,Real.norm_eq_abs,abs_of_nonneg ht.1]
-      exact (mul_le_of_le_one_left (norm_nonneg _) ht.2).trans hA
-  have hmass : IntegrableOn (fun A=>mass (scale s A)*Real.exp (-H A)) K:=
+    apply radial_lower_with_force_at H s f b A hκ _ (hforce (A-b))
+    have hn (t : ℝ) (ht : t ∈ Icc (0:ℝ) 1) : ‖b+t • (A-b)‖≤r := by
+      rw [show b+t • (A-b) = (1-t) • b+t • A by rw [sub_smul, one_smul, smul_sub]; abel]
+      apply (norm_add_le _ _).trans
+      simp only [norm_smul, Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr ht.2), abs_of_nonneg ht.1]
+      linarith only [mul_le_mul_of_nonneg_left hb (sub_nonneg.mpr ht.2), mul_le_mul_of_nonneg_left hA ht.1]
+    have hg := weighted_gradient_lower_from H s b (A-b)
+      (fun t ht => hH _ ((hn t ht).trans_lt hrR)) (fun t ht => hgap _ (hn t ht) _)
+    rwa [add_comm b (A-b), sub_add_cancel] at hg
+  have hmass : IntegrableOn (fun A=>mass (scale s (A-b))*Real.exp (-H A)) K:=
     (hm.continuousOn.mul hcont.neg.rexp).integrableOn_compact hK
-  have hrad : IntegrableOn (fun A=>fderiv ℝ H A (scale (fun i=>(s i)^2) A)*Real.exp (-H A)) K:=by
-    have hscont : Continuous (fun A : ι→EuclideanSpace ℝ δ=>scale (fun i=>(s i)^2) A):=by
+  have hrad : IntegrableOn (fun A=>fderiv ℝ H A (scale (fun i=>(s i)^2) (A-b))*Real.exp (-H A)) K:=by
+    have hscont : Continuous (fun A : ι→EuclideanSpace ℝ δ=>scale (fun i=>(s i)^2) (A-b)):=by
       unfold scale
       fun_prop
     exact ((hd.clm_apply hscont.continuousOn).mul hcont.neg.rexp).integrableOn_compact hK
   have hZint : IntegrableOn (fun A=>Real.exp (-H A)) K:=hcont.neg.rexp.integrableOn_compact hK
-  have hb : (κ/2)*(∫A in K,mass (scale s A)*Real.exp (-H A))≤
-      (∫A in K,fderiv ℝ H A (scale (fun i=>(s i)^2) A)*Real.exp (-H A))+
+  have hI : (κ/2)*(∫A in K,mass (scale s (A-b))*Real.exp (-H A))≤
+      (∫A in K,fderiv ℝ H A (scale (fun i=>(s i)^2) (A-b))*Real.exp (-H A))+
         ((∑i,(s i)^2*(f i)^2)/(2*κ))*(∫A in K,Real.exp (-H A)):=by
     rw [←integral_const_mul,←integral_const_mul,←integral_add hrad (hZint.const_mul _)]
     apply integral_mono_ae (hmass.const_mul _) (hrad.add (hZint.const_mul _))
@@ -176,7 +187,7 @@ theorem block_second_moment_with_force {r R κ : ℝ} (hr : 0<r) (hrR : r<R) (h�
     have h:=mul_le_mul_of_nonneg_right (hsmooth A (by simpa only [K,Metric.mem_closedBall,dist_zero_right] using hA)) (Real.exp_pos (-H A)).le
     dsimp only [Pi.add_apply]
     nlinarith only [h]
-  have hscore:=block_radial_score_le hr hrR H (fun A hA=>(hH A hA).of_le (by norm_num))
+  have hscore:=block_radial_score_at hr hrR H (fun A hA=>(hH A hA).of_le (by norm_num)) b hb
     (fun i=>(s i)^2) (fun i=>sq_nonneg _) (fun i=>by nlinarith only [hs i,hs1 i])
   have hprob : IsProbabilityMeasure ((volume.restrict K).tilted (fun A=>-H A)):=by
     dsimp only [K]
@@ -190,8 +201,21 @@ theorem block_second_moment_with_force {r R κ : ℝ} (hr : 0<r) (hrR : r<R) (h�
       (Fintype.card δ:ℝ)*(∑i,(s i)^2)+(∑i,(s i)^2*(f i)^2)/(2*κ):=by
     field_simp
   rw [←mul_assoc,hc]
-  change (κ/2)*(∫A in K,mass (scale s A)*Real.exp (-H A))≤_
-  exact hb.trans (by dsimp only [K] at *;nlinarith only [hscore])
+  change (κ/2)*(∫A in K,mass (scale s (A-b))*Real.exp (-H A))≤_
+  exact hI.trans (by dsimp only [K] at *;nlinarith only [hscore])
+
+/-- Weighted local second moments about zero. -/
+theorem block_second_moment_with_force {r R κ : ℝ} (hr : 0<r) (hrR : r<R) (hκ : 0<κ)
+    (H : (ι→EuclideanSpace ℝ δ)→ℝ)
+    (hH : ∀A,‖A‖<R→ContDiffAt ℝ 2 H A)
+    (s f : ι→ℝ) (hs : ∀i,0≤s i) (hs1 : ∀i,s i≤1)
+    (hgap : ∀B,‖B‖≤r→∀A,κ*mass (scale s A)≤
+      fderiv ℝ (fderiv ℝ H) B A (scale (fun i=>(s i)^2) A))
+    (hforce : ∀A,|fderiv ℝ H 0 (scale (fun i=>(s i)^2) A)|≤∑i,(s i)^2*f i*‖A i‖) :
+    (∫A,mass (scale s A) ∂((volume.restrict (Metric.closedBall 0 r)).tilted (fun A=>-H A)))≤
+      (2*(Fintype.card δ:ℝ)/κ)*(∑i,(s i)^2)+(∑i,(s i)^2*(f i)^2)/κ^2 := by
+  simpa only [sub_zero] using block_second_moment_with_force_at hr hrR hκ H hH 0
+    (by simpa only [norm_zero] using hr.le) s f hs hs1 hgap hforce
 
 
 /-- The actual blockwise derivative norm at the reference point. -/
@@ -209,6 +233,35 @@ lemma blockForce_bound [DecidableEq ι] (H : (ι→EuclideanSpace ℝ δ)→ℝ)
     (scale (fun i=>(s i)^2) A i)
   simpa only [Real.norm_eq_abs,scale,norm_smul,Real.norm_eq_abs,abs_of_nonneg (sq_nonneg (s i)),blockForce,mul_left_comm,mul_assoc,mul_comm] using h
 
+/-- One selected block is controlled by the weighted force at the
+comparison point. -/
+theorem block_coordinate_second_moment_with_force_at [DecidableEq ι]
+    {r R κ : ℝ} (hr : 0<r) (hrR : r<R) (hκ : 0<κ)
+    (H : (ι→EuclideanSpace ℝ δ)→ℝ)
+    (hH : ∀A,‖A‖<R→ContDiffAt ℝ 2 H A)
+    (b : ι→EuclideanSpace ℝ δ) (hb : ‖b‖≤r)
+    (s f : ι→ℝ) (hs : ∀i,0≤s i) (hs1 : ∀i,s i≤1)
+    (o : ι) (hself : s o=1)
+    (hgap : ∀B,‖B‖≤r→∀A,κ*mass (scale s A)≤
+      fderiv ℝ (fderiv ℝ H) B A (scale (fun i=>(s i)^2) A))
+    (hforce : ∀A,|fderiv ℝ H b (scale (fun i=>(s i)^2) A)|≤∑i,(s i)^2*f i*‖A i‖) :
+    (∫A,‖A o - b o‖^2 ∂((volume.restrict (Metric.closedBall 0 r)).tilted (fun A=>-H A)))≤
+      (2*(Fintype.card δ:ℝ)/κ)*(∑i,(s i)^2)+(∑i,(s i)^2*(f i)^2)/κ^2 := by
+  have h:=block_second_moment_with_force_at hr hrR hκ H hH b hb s f hs hs1 hgap hforce
+  apply le_trans _ h
+  let K:=Metric.closedBall (0 : ι→EuclideanSpace ℝ δ) r
+  have hK : IsCompact K:=isCompact_closedBall _ _
+  have hm : Continuous (fun A : ι→EuclideanSpace ℝ δ=>mass (scale s (A-b))):=by
+    unfold mass scale
+    fun_prop
+  apply integral_mono
+    ((LogConcave.memLp_tilted_compact volume (fun A=>-H A) _ (by fun_prop) hK 1).integrable le_rfl)
+    ((LogConcave.memLp_tilted_compact volume (fun A=>-H A) _ hm hK 1).integrable le_rfl)
+  intro A
+  have hh:=Finset.single_le_sum
+    (fun i (_ : i∈(univ : Finset ι))=>sq_nonneg ‖scale s (A-b) i‖) (mem_univ o)
+  simpa only [mass,scale,hself,one_smul,Pi.sub_apply] using hh
+
 /-- One selected block is controlled by a summable force profile. -/
 theorem block_coordinate_second_moment [DecidableEq ι]
     {r R κ : ℝ} (hr : 0<r) (hrR : r<R) (hκ : 0<κ)
@@ -220,19 +273,8 @@ theorem block_coordinate_second_moment [DecidableEq ι]
       fderiv ℝ (fderiv ℝ H) B A (scale (fun i=>(s i)^2) A)) :
     (∫A,‖A o‖^2 ∂((volume.restrict (Metric.closedBall 0 r)).tilted (fun A=>-H A)))≤
       (2*(Fintype.card δ:ℝ)/κ)*(∑i,(s i)^2)+(∑i,(s i)^2*(blockForce H i)^2)/κ^2 := by
-  have h:=block_second_moment_with_force hr hrR hκ H hH s (blockForce H) hs hs1 hgap
+  simpa only [Pi.zero_apply,sub_zero] using block_coordinate_second_moment_with_force_at
+    hr hrR hκ H hH 0 (by simpa only [norm_zero] using hr.le) s (blockForce H) hs hs1 o hself hgap
     (blockForce_bound H s)
-  apply le_trans _ h
-  let K:=Metric.closedBall (0 : ι→EuclideanSpace ℝ δ) r
-  have hK : IsCompact K:=isCompact_closedBall _ _
-  have hm : Continuous (fun A : ι→EuclideanSpace ℝ δ=>mass (scale s A)):=by
-    unfold mass scale
-    fun_prop
-  apply integral_mono
-    ((LogConcave.memLp_tilted_compact volume (fun A=>-H A) _ (by fun_prop) hK 1).integrable le_rfl)
-    ((LogConcave.memLp_tilted_compact volume (fun A=>-H A) _ hm hK 1).integrable le_rfl)
-  intro A
-  have hh:=Finset.single_le_sum (fun i (_ : i∈(univ : Finset ι))=>sq_nonneg ‖scale s A i‖) (mem_univ o)
-  simpa only [mass,scale,hself,one_smul] using hh
 
 end Mettapedia.ProbabilityTheory.CompactGibbsForcing
