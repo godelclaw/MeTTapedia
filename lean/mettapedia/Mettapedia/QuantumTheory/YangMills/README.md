@@ -7158,6 +7158,20 @@ moment of the summed squared free chords under the full pinned law.
 `WilsonReplicaExterior.variance_pinnedLaw_factor_sum_le` gives a
 volume-uniform bound proportional to `√β` for weighted local marks
 with bounded variances and suprema proportional to `β` at fixed depth.
+`pinnedLaw_chordMass_scaled_moment` rescales the exponential source
+to obtain polynomial dependence on the thermal budgets.
+
+[WilsonSelectedFactorResponse.lean](WilsonSelectedFactorResponse.lean)
+bounds the true translated Wilson score remainder quadratically in the
+free chords and proves a second-contact estimate covering zero path
+means. All ordered path products and kernel normalizers are retained.
+[WilsonSelectedHistoryReserve.lean](WilsonSelectedHistoryReserve.lean)
+combines the factor bounds under the actual pinned Haar law.
+`selectedLogCost_second_ge` bounds the selected log density's cost
+Hessian below by `β γ_j ‖A‖₂²/4` for thermally curved retained fields
+and thermal selected logs. Its threshold precedes volume, selected
+supports and frames at fixed `j`. The required depth-uniform sourced
+reserve remains open.
 
 [WilsonCanonicalHistoryInstability.lean](WilsonCanonicalHistoryInstability.lean)
 gives a thermal curved background in every coarsest volume at each

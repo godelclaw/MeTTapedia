@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/312cfcf30923ec6c0f609d8aef8abe33351cd564/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/312cfcf30923ec6c0f609d8aef8abe33351cd564/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/17cf937dab9f2c91792c3ee174b61a9146fa67dc/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/17cf937dab9f2c91792c3ee174b61a9146fa67dc/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -76,11 +76,12 @@ under the actual full-Haar law at curved retained fields and thermal
 pins, and proves a positive logarithmic Hessian on the regular chart at
 fixed history depth. At the first generated scale a common stationary
 center gives thermal-order moments under the full tilted law and a joint
-centered tail at sufficiently large inverse coupling. A two-replica
-argument gives analytic full-law covariance decay and positive selected
-curvature at fixed depth, including curved retention and thermal selected
-logs. The comparison retains the full score variance and Haar contacts.
-Lean verifies the switching and partition-response identities.
+centered tail at sufficiently large inverse coupling. Lean verifies
+two-replica covariance decay and a positive selected Hessian under the
+full pinned Haar law at fixed depth, including curved retention and
+thermal selected logs. The proof pays the full score variance and both
+Haar contacts. Its coupling threshold is independent of spatial volume
+and bounded by a polynomial in the thermal budgets.
 At flat retention, the pinned minimum shift, two-layer source gradient,
 and spatial localization of identity-pin jets have depth-uniform bounds.
 Thermal-quiet examples refute log-coordinate convexity of the full
@@ -20655,8 +20656,7 @@ It gives
 \]
 All constants precede the torus, pin set and admissible fields at the
 chosen depth. The measure integrates the free roots over full Haar.
-The signed reserve still requires an estimate of the mean second
-contact and the variance of the complete translated score.
+The contact and score variance for this law enter the signed bound below.
 
 \paragraph{Exact signed response at arbitrary retained fields.}
 In \ymlean{WilsonSelectedHistoryResponse}, fix the retained field \(V\)
@@ -20722,8 +20722,84 @@ at most \(\beta D\), the spatial covariance estimate gives
  \leq C_j B^{7/8} D^{1/4}\sqrt\beta\sum_f w_f^2 .
 \]
 The volume-independent \(C_j\) uses the thermal and connection
-parameters at the chosen depth. The actual translated marks still
-require their local remainder bounds and the mean contact estimate.
+parameters at the chosen depth.
+
+\paragraph{A signed reserve with curved retention and thermal pins.}
+\label{par:selected-curved-reserve}
+Fix the parameters of the full pinned covariance theorem above. Let
+\(Y=J(A,m)\) use the shift that cancels the linear free score. For an
+actual factor \(f\), use the squared chord sum \(s_f=\sum_{i\in S_f\setminus S}q_i^2\)
+and the direction weight \(w_f=\|\operatorname{mask}_{S_f}Y\|_\infty\).
+Each factor uses at most 33 roots and
+\(\sum_f w_f^2\leq67\|Y\|_2^2\). The continuous score remainder \(R_f\)
+subtracts the aligned value and the linear response evaluated on the
+imaginary quaternion parts. The linear subtractions sum to zero by
+the shift equation. Write \(C_f(u)\) for the actual factor contact.
+
+The ordered rooted path calculation in \ymlean{WilsonSelectedFactorResponse}
+gives these bounds on the entire free group space
+\begin{align*}
+ |R_f(u)|&\leq\beta K_R w_f s_f,\qquad |R_f(u)|\leq\beta D w_f,\\
+ |C_f(u)-C_f(1)|&\leq
+ \bigl(2\beta K\sqrt{s_f}+D_2\beta^2s_f^2\bigr)w_f^2.
+\end{align*}
+Here \(K=\texttt{jetCoefficient}\), \(D=864+K\),
+\(\tau=(1/132)^2\), \(K_R=\max(6K,D/\tau)\), and
+\(D_2=4\cdot324\cdot27^2/\tau^2\). The term with \(\beta^2\)
+covers the kernel contact when the path mean can vanish.
+
+Put \(H=2\,\texttt{curvedShellBudget}(\alpha,j,u_V,u_P)+1\) and
+\(a_*=1+33|H|\). Jensen's inequality rescales the exponential
+source at entropy \(H|T|\) by the power \(1/(1+|H|\,|T|)\).
+Thus for \(k\geq0\),
+\[
+ \mathbb E s_f^k\leq e\,k!\left(\frac{2a_*}{\beta\sigma_j}\right)^k.
+\]
+Using \(2\beta\sqrt{s_f}\leq\sqrt\beta(1+\beta s_f)\) pays the
+contact error with coefficient
+\[
+ K_C=K(1+2ea_*/\sigma_j)+8eD_2a_*^2/\sigma_j^2
+\]
+in units of \(\sqrt\beta\,w_f^2\). The local score variance for a unit
+masked direction is at most \(B=8e K_R^2 a_*^2/\sigma_j^2\).
+
+At the connection threshold the bad-root price \(\rho\) is at most
+two and \(1-\rho\beta^2 D_{\exp}\geq1/2\).
+With \(Z_0=\texttt{meanSeriesBound}(\alpha,j,\lambda,r^2/2,u_V)\),
+the covariance prefactor for interpolating with the local variance
+can therefore use
+\[
+ C=e^{\lambda/2}+2\texttt{volumeFactor}(\eta/8,j)e^{5\eta}Z_0^2.
+\]
+Write \(K_V=67\,\texttt{volumeFactor}(\eta/32,j)
+ B^{7/8}(D^2 C)^{1/8}\) and \(K_*=67(K_C+K_V)\).
+Lean transports the signed identity to the full pinned Haar law,
+replaces its score variance by \(\operatorname{Var}(\sum_f R_f)\)
+and keeps the selected Haar second derivative. The integrated
+contact and variance losses total at most
+\(K_*\sqrt\beta\,\|Y\|_2^2\). The raw aligned lower bound and the
+additional Haar contact cost together give
+\[
+ G''(a)[A,A]\ \geq\
+ \bigl(\beta\gamma_j/2-128e^2-K_*\sqrt\beta\bigr)\|Y\|_2^2 .
+\]
+In \ymlean{WilsonSelectedHistoryReserve}, the theorem
+\path{selectedLogCost_second_ge} gives
+\begin{equation}\label{eq:selected-curved-full-reserve}
+ G''(a)[A,A]\geq(\beta\gamma_j/4)\|A\|_2^2
+\end{equation}
+when \(\beta\) is at least the maximum of the thermal and connection
+thresholds, \(1024e^2/\gamma_j\), and \((8K_*/\gamma_j)^2\).
+The retained chord and pin hypotheses are
+those of the full pinned covariance theorem, with selected logs
+of norm less than \(r\). In particular, all constants are fixed
+before volume, selected sets and direction frames. The formulas
+grow at most as \((1+u_V+u_P)^4\) in the thermal budgets at fixed
+\(\alpha,j,r\), so logarithmically growing thermal budgets satisfy
+the threshold for sufficiently large \(\beta\). The rate and
+the comparison to the canonical reference history depend on \(j\).
+The sourced reserve with constants uniform in depth is a separate
+running-step obligation.
 
 \paragraph{The signed current reserve at identity pins.}
 For \(4\leq\alpha\leq8\), keep the same fixed history depth and take the
@@ -22707,7 +22783,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/312cfcf30923ec6c0f609d8aef8abe33351cd564/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{312cfcf309}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/17cf937dab9f2c91792c3ee174b61a9146fa67dc/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{17cf937dab}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -22743,10 +22819,15 @@ fixed depth with flat or curved retained fields.
 with the shell activations sampled from the same pair law, and
 \path{variance_pinnedLaw_factor_sum_le} combines the latter with local
 mark variance. \ymlean{WilsonCollarNormalization} proves
-\path{pinnedLaw_chordMass_moment} and \path{variance_pinnedLaw_le_of_chordMass}.
+\path{pinnedLaw_chordMass_moment},
+\path{pinnedLaw_chordMass_scaled_moment} and \path{variance_pinnedLaw_le_of_chordMass}.
 \ymlean{WilsonSelectedHistoryResponse} gives
 \path{selectedLogCost_signed_second}, \path{translatedScore_free_first},
 \path{exists_cancelled_aligned_score} and \path{iteratedFDeriv_rayCost}.
+\ymlean{WilsonSelectedFactorResponse} proves
+\path{factorGroupRay_remainder_bounds} and \path{sum_factorAffineScore}.
+\ymlean{WilsonSelectedHistoryReserve} proves
+\path{selectedLogCost_full_law_second} and \path{selectedLogCost_second_ge}.
 \ymlean{WilsonGeneratedRegionalTail} identifies the exact pinned
 first-generated marginal and proves
 \path{currentLaw_centered_failure_pattern} at thermally curved retention
