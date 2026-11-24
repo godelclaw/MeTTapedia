@@ -4481,6 +4481,27 @@ and the positive winding reference. Its common width needs annular
 means at the trial, and `outgoingAnnulus_of_local_trial_action`
 checks them from the touched plaquette action.
 
+[WilsonFlatConditionalPeaks.lean](WilsonFlatConditionalPeaks.lean) keeps
+all older Wilson Gaussian rows and varies a finite collar of current roots
+at a flat retained field with zero exterior variations. The expectation of
+the exponential peak gain under the older Gaussian law pinned at the
+aligned current trial is `sqrt(det H / det S)`, where `H` is the direct
+current precision and `S` its full Schur precision. With both penalty
+strengths four and `0 <= t <= sourceRate`, the log of this expectation
+is at most `(3*card D/2)*log(5/((7/4)*gamma4))`, with
+`gamma4 = 1/(589896*pi^2)`. The constant precedes volume, older depth,
+source sets, collar and flat holonomy. All selected completed source
+rows are kept.
+
+For the actual unsourced Haar law at identity retention,
+`wilson_peak_ratio_thermal_trial` gives a lower bound
+`exp(8*p^2/pi^2)` on the averaged conditional peak divided by the
+current marginal value at a single-site gauge trial of angle
+`p/sqrt(beta) <= pi`. Its collar has at most 128 roots.
+The trial is flat and every outgoing path mean has norm one. The
+quotient with an arbitrary trial therefore needs the actual trial
+excess. The centered, sourced Haar upper estimate remains open.
+
 `first_wilson_regional_bad_ratio_of_strict_trial` gives the converse
 test for a fixed exterior. A strictly cheaper actual history with a
 positive physical witness in each selected cell makes the exact

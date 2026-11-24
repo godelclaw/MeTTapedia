@@ -570,6 +570,13 @@ the partition along the positive interpolation with the completed
 kinetic reference. The upper sourced integral and moving-minimum
 comparison remain open.
 
+The full flat Wilson Gaussian tangent bounds the averaged conditional
+peak by a constant per varied root at every depth and flat holonomy,
+including the selected winding source. For the actual Haar law, a
+curvature-free one-site gauge trial makes the uncorrected peak ratio at
+least `exp(8*p^2/pi^2)` on a collar of at most 128 roots. The nonlinear
+comparison needs a centered trial or a bound for its excess cost.
+
 The averaged-kernel response interface includes actual coherent-pattern
 exponential sources under the unrestricted original Wilson law and the
 once-generated prior. Their exact one-step transport has explicit rate and

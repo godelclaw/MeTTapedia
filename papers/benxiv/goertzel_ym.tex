@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/15fca03f80b8eb58fbba9f1147b178e1bd198e57/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/15fca03f80b8eb58fbba9f1147b178e1bd198e57/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8f557b4aa68ae8d146e234e4f99acc43b6d6f664/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8f557b4aa68ae8d146e234e4f99acc43b6d6f664/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -15037,6 +15037,54 @@ An upper ratio proportional to the source size also requires local
 control of the sourced mass and the moving minimum. The signed
 curvature comparison remains open.
 
+\paragraph{A Gaussian peak bound and a Haar trial cost.}
+At a flat retained field, keep every older variable \(x\), vary only the
+current roots in \(D\), and put the exterior variations to zero. The
+quadratic cost with the selected reference source is
+\[
+ \mathcal H(x,y)=\tfrac12
+ \bigl(x^\top A x+2x^\top B y+y^\top H y\bigr),\qquad
+ S=H-B^\top A^{-1}B .
+\]
+The pinned law of \(x\) at \(y=0\) is the Gaussian of precision \(\beta A\).
+Completing the square first in \(y\) gives the gain
+\(\mathcal H(x,0)-\min_y\mathcal H(x,y)\). Computing the joint determinant
+in both orders gives
+\[
+ \log\mathbb E_{x\mid y=0}
+ \exp\!\bigl(\beta[\mathcal H(x,0)-\min_y\mathcal H(x,y)]\bigr)
+ =\tfrac12\log\frac{\det H}{\det S}
+ \leq \frac{3|D|}{2}
+       \log\frac{5}{(7/4)\gamma_4},
+ \qquad \gamma_4=\frac{1}{589896\pi^2}.
+\]
+Here \(H\leq 5I\) follows from the incoming penalty of strength four and
+the outgoing mean's squared counting bound \(1/4\). The normalized
+Wilson tangent has \(S\geq (7/4)\gamma_4 I\) for
+\(0\leq t\leq\sigma_E\), including the selected winding source rows.
+The same constants apply before volume, depth, collar, source set and
+flat holonomy. \ymprob{GaussianConditionalPeaks} proves the determinant
+identity and \ymlean{WilsonFlatConditionalPeaks} checks the Wilson rows.
+
+The exact Haar law shows why the trial must be paid. At identity retention
+rotate one retained site by angle \(p/\sqrt{\beta}\leq\pi\), lift the gauge
+transformation to its cell, and use the resulting current roots as \(w\).
+The collar \(D\) has at most \(128\) roots, the current plaquettes are flat,
+and every outgoing path mean has norm one. Let \(P_0(X,u)\) denote the
+product of the two unsourced kernels of width \(4\beta\), with old field
+\(X\). For every Wilson prefix \(A_h\), Lean proves
+\[
+ \frac{\int A_h(X)\sup_u P_0(X,u)\,dH(X)}{F_0(w)}
+ \ \geq\ e^{8p^2/\pi^2}.
+\]
+The supremum varies the collar with the exterior of \(w\) fixed and
+contains the aligned trial. Gauge covariance cancels the incoming
+generated density from the trial comparison. The outgoing kernel pays
+the squared gauge displacement exactly through its link potentials.
+Thus even thermal, annular trials require their excess over the actual
+marginal minimum. The centered upper bound under the sourced Haar law
+and the regular-interface comparison remain open.
+
 \paragraph{A periodic fixed-exterior obstruction.}
 The order-zero quotient with this uncut integer-path denominator can
 grow exponentially on a fixed flat exterior, even with the entire
@@ -22933,7 +22981,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/15fca03f80b8eb58fbba9f1147b178e1bd198e57/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{15fca03f80}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/8f557b4aa68ae8d146e234e4f99acc43b6d6f664/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{8f557b4aa6}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -22985,6 +23033,10 @@ fixed history depth. \ymlean{WilsonCollarNormalization} proves
 \path{wilson_current_trial_partition_lower} and
 \path{interpolated_current_trial_partition_lower} for the actual
 sourced denominator and its positive-reference interpolation.
+\ymprob{GaussianConditionalPeaks} gives the conditional determinant
+ratio. \ymlean{WilsonFlatConditionalPeaks} verifies the uniform
+flat Wilson tangent bound and the exact Haar trial obstruction in
+\path{log_average_peak_le} and \path{wilson_peak_ratio_thermal_trial}.
 \ymlean{WilsonFlatPriorResponse} proves
 \path{tendsto_retainedScore_moment}, \path{tendsto_retainedScore_variance},
 \path{tendsto_generatedCurvature} and \path{eventually_constantScore_variance_gt}.
