@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a7eda5e06ee529d48dbbcf5d4e419d00505cb836/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a7eda5e06ee529d48dbbcf5d4e419d00505cb836/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/87646e0abcbbb3302a61930bb7630c4a998e85d7/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/87646e0abcbbb3302a61930bb7630c4a998e85d7/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -20683,10 +20683,29 @@ The variance keeps the score's actual mean. At \(c_i=1\) and the aligned
 free field, \(L_i(t)^2=\exp(t m_i)\), so the contact is the raw joint
 chart Hessian on \((A,m)\). It is bounded below by
 \((\beta L-64e^2)(\|A\|_2^2+\|m\|_2^2)\) when the selected
-logs lie inside the certified joint chart. This comparison is
-pointwise at alignment. The signed estimate still needs the mean
-contact, the covariance of the translated score, and uniform control
-across the generated scales.
+logs lie inside the certified joint chart.
+
+Write \(J(A,m)\) for the joined selected and free directions and
+\(H\) for the raw cost Hessian at \(J(a,0)\). The mixed derivative of
+the symmetric quaternion translation at the free identity is
+\((I(B) I(m)+I(m) I(B))/2\), where \(I\) is the imaginary quaternion
+embedding. This agrees with the straight chart's mixed derivative.
+The local positive-scalar quaternion chart carries the equality
+through the actual cost, including the kernel normalizers. For
+\(\|a_i\|<\pi/2\), Lean gives
+\[
+ D_B g'_0(0)[B]=H\bigl(J(0,B),J(A,m)\bigr).
+\]
+With the selected logs in the certified joint chart and
+\(\kappa=\beta L-64e^2>0\), a positive-form solve gives one \(m\)
+whose score has zero linear free derivative and whose joint direction
+satisfies
+\[
+ \kappa(\|A\|_2^2+\|m\|_2^2)\leq(\beta U+64e^2)\|A\|_2^2.
+\]
+The same shift retains the aligned contact bound. The remaining signed
+estimate needs the average contact and the full-law variance of the
+score after its linear cancellation, with uniform control across scales.
 
 \paragraph{The signed current reserve at identity pins.}
 For \(4\leq\alpha\leq8\), keep the same fixed history depth and take the
@@ -22670,7 +22689,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/a7eda5e06ee529d48dbbcf5d4e419d00505cb836/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{a7eda5e06e}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/87646e0abcbbb3302a61930bb7630c4a998e85d7/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{87646e0abc}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -22705,7 +22724,8 @@ fixed depth with flat or curved retained fields.
 \path{abs_sum_exteriorMeans_le} and \path{abs_covariance_curved_pinnedLaw_le}
 with the shell activations sampled from the same pair law.
 \ymlean{WilsonSelectedHistoryResponse} gives
-\path{selectedLogCost_signed_second} and \path{aligned_contact_lower}.
+\path{selectedLogCost_signed_second}, \path{translatedScore_free_first}
+and \path{exists_cancelled_aligned_score}.
 \ymlean{WilsonGeneratedRegionalTail} identifies the exact pinned
 first-generated marginal and proves
 \path{currentLaw_centered_failure_pattern} at thermally curved retention

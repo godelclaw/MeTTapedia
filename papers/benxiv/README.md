@@ -511,9 +511,11 @@ logs obeys the exact signed second derivative identity on the full
 complementary Haar law. Two-sided translations about fixed free
 centers leave that partition unchanged and retain the full translated
 score variance and selected Haar contact. At aligned free fields
-the contact has the raw joint chart's lower curvature bound. The
-depth-uniform signed reserve requires control of the mean contact
-and score variance under the generated laws.
+the contact has the raw joint chart's lower curvature bound. A
+complementary Hessian solve cancels the linear free derivative of the
+actual translated score and controls the shift's squared mass. The
+depth-uniform signed reserve still requires control of the mean contact
+and full residual variance under the generated laws.
 
 The exact pinned first-generated regional law also has a joint tail
 for current roots about prescribed centers at curved retained fields.

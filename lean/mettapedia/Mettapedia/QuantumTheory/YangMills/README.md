@@ -7145,6 +7145,12 @@ signed Hessian at arbitrary retained fields and selected logs of norm
 less than \(\pi\). The full translated score variance and the selected
 Haar contact both appear. At aligned free fields the raw contact
 coefficient is at least \(\beta\gamma_j/2-64e^2\) in the curved chart.
+`translatedScore_free_first` matches the mixed free derivative of the
+actual translated score to the raw chart Hessian, for selected log
+norms below \(\pi/2\) and free centers at the identity.
+`exists_cancelled_aligned_score` solves for one complementary shift
+with zero linear free score derivative and a volume-independent mass
+bound at the certified depth. It retains the pointwise aligned contact.
 
 [WilsonCanonicalHistoryInstability.lean](WilsonCanonicalHistoryInstability.lean)
 gives a thermal curved background in every coarsest volume at each
