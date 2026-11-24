@@ -1327,7 +1327,9 @@ theorem regionLaw_pin_response (n j : ℕ) (β α : ℝ) (ν : Measure SU2)
     exact MemLp.of_bound hcont.measurable.aestronglyMeasurable M
       (ae_of_all _ (fun x => hM x (Set.mem_univ _)))
 
-private lemma abs_covariance_cond_difference {Ω : Type*} [MeasurableSpace Ω]
+/-- A bounded covariance changes by at most six times the product of the
+mark bounds and the probability of the removed event. -/
+lemma abs_covariance_cond_difference {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (A : Set Ω) (hA : MeasurableSet A)
     {B C : ℝ} (hB : 0 ≤ B) (hC : 0 ≤ C) (F G : Ω → ℝ)
     (hF : Measurable F) (hG : Measurable G)

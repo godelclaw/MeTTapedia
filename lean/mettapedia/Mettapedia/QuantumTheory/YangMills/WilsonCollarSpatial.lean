@@ -1,0 +1,544 @@
+/-
+Copyright (c) 2026 Oruzi. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Oruzi
+-/
+import Mettapedia.QuantumTheory.YangMills.WilsonCollarNormalization
+import Mettapedia.QuantumTheory.YangMills.WilsonCurrentMarginalResponse
+import Mettapedia.QuantumTheory.YangMills.WilsonRegularCovariance
+
+/-!
+# Regular chart estimates for the actual Wilson history
+
+Bound the full logarithmic Hamiltonian, with the exact Haar Jacobian,
+by counting mass on the same regular domain used for its positive gap.
+-/
+
+noncomputable section
+set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+set_option maxHeartbeats 1000000
+
+open Finset Set Filter MeasureTheory
+open scoped Classical Topology ContDiff
+
+namespace Mettapedia.QuantumTheory.YangMills.WilsonCollarSpatial
+
+open SU2WilsonAveragedBlock (Field)
+open SU2WilsonBlockPilot (SU2)
+open SU2WilsonCoordinates (Vector expChart continuous_expChart potential_expChart
+  haarPotential contDiffAt_haarPotential smallHaar)
+open SU2WilsonBlockIntegration (potential potential_bounds)
+open SU2WilsonAveragedRootedHistory (NoiseIndex NoiseConfig noisePotential)
+open SU2WilsonAveragedHaarHistory (HistoryTangent)
+open SU2WilsonAveragedPressure (vacuumCoefficient)
+open SU2WilsonAveragedFixedRoot (fixedChart fixedChartAction fixedTangentAction fixedCost
+  tendsto_fixedClassical_tangent)
+open SU2WilsonAveragedRegional (historyAction_flat_noise_upper FactorIndex factorSupport factorValue
+  factorValue_depends fixedCost_eq_sum_factorValue card_factorSupport_le factor_incidence_le
+  regionLaw regionLaw_collar regionLaw_probability regionLaw_smallHaar_eq collar)
+open SU2WilsonAveragedSmallFieldVariance (frozenLogSmallFieldLaw measurePreserving_frozenLogSmallFieldLaw)
+open WilsonCollarNormalization (chartEvent measurableSet_chartEvent cond_regionLaw_chartEvent
+  chartTail regionLaw_chart_compl_le)
+open SU2WilsonAveragedResolvent (origin)
+open WilsonCurrentSourceGeometry (factorSupport_distance)
+open StrongCouplingCrossing (Link)
+open SU2HaarLaplace (coordinateMass)
+open SU2WilsonAveragedSmallFieldHessian (fixedLogHamiltonian fixedSmallFieldBeta fixedSmallFieldBeta_pos
+  fixedSmallFieldRadius fixedSmallFieldRadius_pos fixedSmallFieldRadius_le
+  fixedClassicalHessianRate fixedClassicalHessianRate_pos fixedChartAction_hessian_variation
+  fixedLogHamiltonian_second_error fixedLogHamiltonian_hessian_gap fixedChartCost
+  deriv2_sum deriv2_const_mul deriv2_ray_at)
+open WilsonHaarCompensation (contDiff_fixedChartCost)
+open Mettapedia.ProbabilityTheory.LogConcave (freezeCoordinates freezeCoordinates_apply contDiff_freezeCoordinates
+  insertCoordinates insertCoordinates_apply sum_norm_sq_insertCoordinates euclideanBlock_variance_colours_le
+  closedBallPiInclusion continuous_closedBallPiInclusion measurableEmbedding_closedBallPiInclusion
+  measurePreserving_closedBallPiInclusion_tilted comap_closedBallPiInclusion_subtype)
+open Mettapedia.ProbabilityTheory.ConditionalMoments (variance_contract_pullback comap_subtype_restrict_congr
+  variance_averageCondExp_le_exp)
+open _root_.ProbabilityTheory (variance variance_congr covariance covariance_map)
+open SU2WilsonSmallField.Spatial (FiniteRangeGibbs)
+
+/-- The upper bound for the complete classical tangent is independent of
+volume, history depth and flat holonomy. -/
+theorem fixedTangentAction_upper {α : ℝ} (hα : 0 < α) (n j : ℕ) (V : Field n)
+    (hV : SU2WilsonAssembly.ScaleTwo.totalAction n V = 0) (A : HistoryTangent n j) :
+    fixedTangentAction n j α V A ≤ (vacuumCoefficient α/2)*coordinateMass A := by
+  apply le_of_tendsto (tendsto_fixedClassical_tangent hα n j V hV A)
+  filter_upwards [self_mem_nhdsWithin] with t ht
+  have ht' : 0 < t := ht
+  let u : NoiseConfig n j := fun i => expChart ((t • A) i)
+  have hcost : fixedChartAction n j α V (t • A) ≤ vacuumCoefficient α*noisePotential n j u :=
+    historyAction_flat_noise_upper hα.le n j V hV u
+  have hpot : noisePotential n j u ≤ (t^2/2)*coordinateMass A := by
+    unfold noisePotential coordinateMass
+    rw [mul_sum]
+    apply sum_le_sum
+    intro i _
+    simp only [u,Pi.smul_apply,potential_expChart,norm_smul,Real.norm_eq_abs,abs_of_pos ht']
+    linarith only [Real.one_sub_sq_div_two_le_cos (x:=t*‖A i‖)]
+  have hcoef : 0 ≤ vacuumCoefficient α := by unfold vacuumCoefficient; positivity
+  calc
+    _ ≤ (t^2)⁻¹*(vacuumCoefficient α*((t^2/2)*coordinateMass A)) :=
+      mul_le_mul_of_nonneg_left (hcost.trans (mul_le_mul_of_nonneg_left hpot hcoef)) (by positivity)
+    _ = _ := by field_simp
+
+/-- Volume-uniform upper curvature for the actual normalized history on
+the regular logarithmic chart, including the product Haar contacts. -/
+theorem fixedLogHamiltonian_hessian_upper {α : ℝ} (hα : 0 < α) (j : ℕ)
+    {β : ℝ} (hβ : fixedSmallFieldBeta α j ≤ β) (n : ℕ) (V : Field n)
+    (hV : SU2WilsonAssembly.ScaleTwo.totalAction n V = 0) (B A : HistoryTangent n j)
+    (hB : ∀ i,‖B i‖ ≤ fixedSmallFieldRadius α j) :
+    deriv (deriv (fun t : ℝ => fixedLogHamiltonian n j β α V (B+t • A))) 0 ≤
+      β*(vacuumCoefficient α+fixedClassicalHessianRate α j/2)*coordinateMass A := by
+  let γ := fixedClassicalHessianRate α j
+  let r := fixedSmallFieldRadius α j
+  let M := coordinateMass A
+  let D₀ := deriv (deriv (fun t : ℝ => fixedChartAction n j α V (t • A))) 0
+  let D₁ := deriv (deriv (fun t : ℝ => fixedChartAction n j α V (B+t • A))) 0
+  have hM : 0 ≤ M := sum_nonneg (fun _ _ => sq_nonneg _)
+  have hβ₀ : 0 ≤ β := (fixedSmallFieldBeta_pos hα j).le.trans hβ
+  have hγ := fixedClassicalHessianRate_pos hα j
+  have hr := (fixedSmallFieldRadius_pos hα j).le
+  have hrr := (fixedSmallFieldRadius_le α j).trans (by norm_num : (1/128:ℝ) ≤ 1/66)
+  have h₀ : D₀ ≤ vacuumCoefficient α*M := by
+    have ht := fixedTangentAction_upper hα n j V hV A
+    change D₀/2 ≤ (vacuumCoefficient α/2)*M at ht
+    linarith only [ht]
+  have hrad : 16777216*(1+α)*r ≤ γ/4 := by
+    have h := (le_div_iff₀ (by positivity : 0<4*(16777216*(1+α)))).mp
+      (min_le_right (1/128:ℝ) (γ/(4*(16777216*(1+α)))))
+    change r*(4*(16777216*(1+α))) ≤ γ at h
+    nlinarith only [h]
+  have h₁ : D₁ ≤ (vacuumCoefficient α+γ/4)*M := by
+    have h := (abs_le.mp (fixedChartAction_hessian_variation hα.le n j V B A hr hrr hB)).2
+    change D₁-D₀ ≤ 16777216*(1+α)*r*M at h
+    linarith only [h,h₀,mul_le_mul_of_nonneg_right hrad hM]
+  have hconst : 4194304+64*Real.exp 2 ≤ β*γ/4 := by
+    have h := (div_le_iff₀ hγ).mp hβ
+    linarith only [h]
+  have hfull := (abs_le.mp (fixedLogHamiltonian_second_error n j
+    (mul_nonneg hα.le hβ₀) V B A hr hrr hB)).2
+  change deriv (deriv (fun t : ℝ => fixedLogHamiltonian n j β α V (B+t • A))) 0-β*D₁ ≤
+    (4194304+64*Real.exp 2)*M at hfull
+  nlinarith only [hfull,mul_le_mul_of_nonneg_left h₁ hβ₀,mul_le_mul_of_nonneg_right hconst hM]
+
+/-- The same compact chart and free coordinates for finitely many
+regular exterior values. A convex combination interpolates their actual
+logarithmic costs, including the Haar term. -/
+structure Chart (κ : Type*) [Fintype κ] where
+  n : ℕ
+  j : ℕ
+  α : ℝ
+  width_pos : 0 < α
+  β : ℝ
+  coupling : fixedSmallFieldBeta α j ≤ β
+  retained : Field n
+  flat : SU2WilsonAssembly.ScaleTwo.totalAction n retained = 0
+  region : Finset (NoiseIndex n j)
+  r : ℝ
+  radius_pos : 0 < r
+  radius_le : 3*r ≤ fixedSmallFieldRadius α j
+  exterior : κ → HistoryTangent n j
+  exterior_le : ∀ k i,i ∉ region → ‖exterior k i‖ ≤ fixedSmallFieldRadius α j
+  coefficient : κ → ℝ
+  coefficient_nonneg : ∀ k,0 ≤ coefficient k
+  coefficient_sum : (∑ k,coefficient k)=1
+
+namespace Chart
+variable {κ : Type*} [Fintype κ] (R : Chart κ)
+
+def component (k : κ) (B : R.region → Vector) : ℝ :=
+  fixedLogHamiltonian R.n R.j R.β R.α R.retained (freezeCoordinates R.region (R.exterior k) B)
+
+def hamiltonian (B : R.region → Vector) : ℝ :=
+  ∑ k,R.coefficient k*R.component k B
+
+private theorem freeze_norm_le (k : κ) (B : R.region → Vector) (hB : ‖B‖ ≤ 3*R.r)
+    (i : NoiseIndex R.n R.j) :
+    ‖freezeCoordinates R.region (R.exterior k) B i‖ ≤ fixedSmallFieldRadius R.α R.j := by
+  by_cases hi : i∈R.region
+  · rw [freezeCoordinates_apply,dite_eq_left hi]
+    exact ((norm_le_pi_norm B ⟨i,hi⟩).trans hB).trans R.radius_le
+  · rw [freezeCoordinates_apply,dite_eq_right hi]
+    exact R.exterior_le k i hi
+
+private theorem contDiffAt_fixedLogHamiltonian {n j : ℕ} (α β : ℝ) (V : Field n)
+    (B : HistoryTangent n j) (hB : ∀ i,‖B i‖ < Real.pi) :
+    ContDiffAt ℝ ω (fixedLogHamiltonian n j β α V) B := by
+  unfold fixedLogHamiltonian
+  apply (contDiff_fixedChartCost n j β α V).contDiffAt.add
+  apply ContDiffAt.sum
+  intro i _
+  have ha : ContDiffAt ℝ ω (fun X : HistoryTangent n j => X i) B :=
+    (contDiff_apply ℝ SU2WilsonCoordinates.Vector i).contDiffAt
+  exact ContDiffAt.comp (g:=haarPotential) B (contDiffAt_haarPotential (hB i)) ha
+
+private theorem component_smooth (k : κ) (B : R.region → Vector) (hB : ‖B‖ ≤ 3*R.r) :
+    ContDiffAt ℝ ω (R.component k) B := by
+  unfold component
+  exact (contDiffAt_fixedLogHamiltonian R.α R.β R.retained _ (fun i =>
+    ((R.freeze_norm_le k B hB i).trans (fixedSmallFieldRadius_le R.α R.j)).trans_lt
+      (by linarith [Real.pi_gt_three]))).comp B (contDiff_freezeCoordinates _ _).contDiffAt
+
+theorem smooth (B : R.region → Vector) (hB : ‖B‖ ≤ 3*R.r) :
+    ContDiffAt ℝ ω R.hamiltonian B := by
+  unfold hamiltonian
+  exact ContDiffAt.sum fun k _ => contDiffAt_const.mul (R.component_smooth k B hB)
+
+private theorem component_ray (k : κ) (B A : R.region → Vector) (t : ℝ) :
+    R.component k (B+t • A) = fixedLogHamiltonian R.n R.j R.β R.α R.retained
+      (freezeCoordinates R.region (R.exterior k) B+t • insertCoordinates R.region A) := by
+  unfold component
+  congr 1
+  funext i
+  by_cases hi : i∈R.region <;>
+    simp only [freezeCoordinates_apply,insertCoordinates_apply,hi,dite_true,dite_false,
+      Pi.add_apply,Pi.smul_apply,smul_zero,add_zero]
+
+private theorem component_hessian_bounds (k : κ) (B A : R.region → Vector) (hB : ‖B‖ ≤ 3*R.r) :
+    let D := deriv (deriv (fun t : ℝ => R.component k (B+t • A))) 0
+    (R.β*fixedClassicalHessianRate R.α R.j/2)*(∑i,‖A i‖^2) ≤ D ∧
+      D ≤ R.β*(vacuumCoefficient R.α+fixedClassicalHessianRate R.α R.j/2)*(∑i,‖A i‖^2) := by
+  dsimp only
+  rw [funext (R.component_ray k B A)]
+  have hl := fixedLogHamiltonian_hessian_gap R.width_pos R.j R.coupling R.n R.retained R.flat
+    (freezeCoordinates R.region (R.exterior k) B) (insertCoordinates R.region A)
+    (R.freeze_norm_le k B hB)
+  have hu := fixedLogHamiltonian_hessian_upper R.width_pos R.j R.coupling R.n R.retained R.flat
+    (freezeCoordinates R.region (R.exterior k) B) (insertCoordinates R.region A)
+    (R.freeze_norm_le k B hB)
+  exact ⟨by simpa only [coordinateMass,sum_norm_sq_insertCoordinates] using hl,
+    by simpa only [coordinateMass,sum_norm_sq_insertCoordinates] using hu⟩
+
+theorem hessian_bounds (B A : R.region → Vector) (hB : ‖B‖ ≤ 3*R.r) :
+    let D := fderiv ℝ (fderiv ℝ R.hamiltonian) B A A
+    (R.β*fixedClassicalHessianRate R.α R.j/2)*(∑ i,‖A i‖^2) ≤ D ∧
+      D ≤ R.β*(vacuumCoefficient R.α+fixedClassicalHessianRate R.α R.j/2)*(∑ i,‖A i‖^2) := by
+  dsimp only
+  rw [←deriv2_ray_at ((R.smooth B hB).of_le (by norm_num)) A]
+  simp only [hamiltonian]
+  have hs (k : κ) : ContDiffAt ℝ 2 (fun t : ℝ => R.component k (B+t • A)) 0 := by
+    have h := (R.component_smooth k B hB).of_le (by norm_num : (2:ℕ∞ω)≤ω)
+    have hc : ContDiffAt ℝ 2 (fun t : ℝ => B+t • A) 0 := by fun_prop
+    rw [show B = B+(0:ℝ) • A by simp] at h
+    exact ContDiffAt.comp (g:=R.component k) (f:=fun t : ℝ => B+t • A) 0 h hc
+  have hd := deriv2_sum (fun k t => R.coefficient k * R.component k (B+t • A))
+    (fun k => contDiffAt_const.mul (hs k))
+  rw [hd]
+  simp_rw [deriv2_const_mul]
+  constructor
+  · rw [←one_mul ((R.β*fixedClassicalHessianRate R.α R.j/2)*(∑ i,‖A i‖^2)),
+      ←R.coefficient_sum,sum_mul]
+    exact sum_le_sum fun k _ => mul_le_mul_of_nonneg_left (R.component_hessian_bounds k B A hB).1
+      (R.coefficient_nonneg k)
+  · rw [←one_mul (R.β*(vacuumCoefficient R.α+fixedClassicalHessianRate R.α R.j/2)*(∑ i,‖A i‖^2)),
+      ←R.coefficient_sum,sum_mul]
+    exact sum_le_sum fun k _ => mul_le_mul_of_nonneg_left (R.component_hessian_bounds k B A hB).2
+      (R.coefficient_nonneg k)
+
+def tensorization (α : ℝ) (j : ℕ) : ℝ :=
+  (5+4*vacuumCoefficient α/fixedClassicalHessianRate α j)^12
+
+theorem tensorization_pos {α : ℝ} (hα : 0 < α) (j : ℕ) : 0 < tensorization α j := by
+  unfold tensorization vacuumCoefficient
+  positivity [fixedClassicalHessianRate_pos hα j]
+
+def updateRate (α : ℝ) (j : ℕ) : ℝ := 1/(4096*tensorization α j)
+
+theorem updateRate_pos {α : ℝ} (hα : 0 < α) (j : ℕ) : 0 < updateRate α j := by
+  unfold updateRate
+  positivity [tensorization_pos hα j]
+
+private theorem exists_colours (n j : ℕ) : ∃ c : NoiseIndex n j → Fin 4096,
+    ∀ f,∀ i∈factorSupport n j f,∀ k∈factorSupport n j f,c i=c k → i=k :=
+  Mettapedia.Combinatorics.FiniteSupportColoring.exists_colouring (factorSupport n j)
+    (card_factorSupport_le n j) (factor_incidence_le n j) (by norm_num)
+
+def colour (n j : ℕ) : NoiseIndex n j → Fin 4096 := (exists_colours n j).choose
+
+private theorem colour_separates (n j : ℕ) (f : FactorIndex n j) (i k : NoiseIndex n j)
+    (hi : i∈factorSupport n j f) (hk : k∈factorSupport n j f) (h : colour n j i=colour n j k) :
+    i=k := (exists_colours n j).choose_spec f i hi k hk h
+
+private abbrev TermIndex (n j : ℕ) := FactorIndex n j ⊕ NoiseIndex n j
+
+private def termSupport (n j : ℕ) : TermIndex n j → Finset (NoiseIndex n j)
+  | .inl f => factorSupport n j f
+  | .inr i => {i}
+
+private def termValue (f : TermIndex R.n R.j) (B : HistoryTangent R.n R.j) : ℝ :=
+  match f with
+  | .inl g => factorValue R.n R.j R.β R.α R.retained g (fun i => expChart (B i))
+  | .inr i => haarPotential (B i)
+
+private theorem termValue_depends (f : TermIndex R.n R.j) (B C : HistoryTangent R.n R.j)
+    (h : ∀ i∈termSupport R.n R.j f,B i=C i) : R.termValue f B=R.termValue f C := by
+  cases f with
+  | inl g =>
+      exact factorValue_depends R.n R.j R.β R.α R.retained g _ _
+        (fun i hi => congrArg expChart (h i hi))
+  | inr i => exact congrArg haarPotential (h i (Finset.mem_singleton_self _))
+
+private theorem component_eq_sum (k : κ) (B : R.region → Vector) :
+    R.component k B=∑ f,R.termValue f (freezeCoordinates R.region (R.exterior k) B) := by
+  rw [Fintype.sum_sum_type]
+  simp only [termValue,component,fixedLogHamiltonian]
+  rw [←fixedCost_eq_sum_factorValue]
+  rfl
+
+def law : Measure (R.region → Vector) :=
+  (volume.restrict (Metric.ball 0 R.r)).tilted (fun B => -R.hamiltonian B)
+
+def system : FiniteRangeGibbs R.region (Fin 4096) (Link 4 R.n) where
+  r := R.r
+  radius_pos := R.radius_pos
+  colour := fun i => colour R.n R.j i.val
+  position := fun i => origin R.n R.j i.val
+  range := 4
+  range_pos := by norm_num
+  logWeight := ⟨fun B => -R.hamiltonian (closedBallPiInclusion R.r B),by
+    have hc : ContinuousOn R.hamiltonian (Metric.closedBall 0 R.r) := by
+      intro B hB
+      have hb : ‖B‖ ≤ R.r := by simpa only [Metric.mem_closedBall,dist_zero_right] using hB
+      exact (R.smooth B (hb.trans (by linarith [R.radius_pos]))).continuousAt.continuousWithinAt
+    apply Continuous.neg
+    apply hc.comp_continuous (continuous_closedBallPiInclusion R.r)
+    intro B
+    change ‖closedBallPiInclusion R.r B-0‖ ≤ R.r
+    rw [sub_zero]
+    apply (pi_norm_le_iff_of_nonneg R.radius_pos.le).mpr
+    intro i
+    simpa only [Metric.mem_closedBall,dist_zero_right,closedBallPiInclusion] using (B i).property⟩
+
+theorem measurePreserving : MeasurePreserving (closedBallPiInclusion R.r) R.system.law R.law :=
+  measurePreserving_closedBallPiInclusion_tilted R.radius_pos R.hamiltonian
+
+abbrev outside (a : Fin 4096) : MeasurableSpace (R.region → Vector) :=
+  MeasurableSpace.comap (fun B (i : {i : R.region // colour R.n R.j i.val ≠ a}) => B i) inferInstance
+
+theorem outside_le (a : Fin 4096) : R.outside a ≤ (inferInstance : MeasurableSpace (R.region → Vector)) :=
+  (show Measurable (fun (B : R.region → Vector) (i : {i : R.region // colour R.n R.j i.val ≠ a}) => B i)
+    by fun_prop).comap_le
+
+theorem variance_contract (F : (R.region → Vector) → ℝ) (hF : MemLp F 2 R.law) :
+    variance F R.law ≤ tensorization R.α R.j * ∑a,variance (F-R.law[F | R.outside a]) R.law := by
+  let γ := fixedClassicalHessianRate R.α R.j
+  let K := vacuumCoefficient R.α
+  have hβ := (fixedSmallFieldBeta_pos R.width_pos R.j).trans_le R.coupling
+  have hγ : 0 < γ := fixedClassicalHessianRate_pos R.width_pos R.j
+  have hK : 0 < K := by unfold K vacuumCoefficient; positivity [R.width_pos]
+  have h := euclideanBlock_variance_colours_le R.radius_pos (by linarith [R.radius_pos] : 2*R.r<3*R.r)
+    R.hamiltonian (fun B hB => (R.smooth B hB.le).of_le (by norm_num))
+    (c:=R.β*γ/2) (C:=R.β*(K+γ/2)) (by positivity) (by positivity)
+    (fun B hB A => (R.hessian_bounds B A (hB.trans (by linarith [R.radius_pos]))).1)
+    (fun B hB A => (R.hessian_bounds B A (hB.trans (by linarith [R.radius_pos]))).2)
+    12 (by norm_num) (fun i : R.region => colour R.n R.j i.val) F hF
+  have hcoef : (3+2*(R.β*(K+γ/2))/(R.β*γ/2))^12=tensorization R.α R.j := by
+    unfold tensorization
+    change (3+2*(R.β*(K+γ/2))/(R.β*γ/2))^12=(5+4*K/γ)^12
+    congr 1
+    field_simp [hβ.ne',hγ.ne']
+    ring
+  dsimp only at h
+  rw [hcoef] at h
+  have he (a : Fin 4096) : MeasurableSpace.comap
+      (fun (B : R.region → Vector) (i : {i // i ∉ univ.filter
+        (fun i : R.region => colour R.n R.j i.val=a)}) => B i)
+      inferInstance = R.outside a :=
+    comap_subtype_restrict_congr (E:=Vector)
+      (fun i : R.region => i ∉ univ.filter (fun i : R.region => colour R.n R.j i.val=a))
+      (fun i => colour R.n R.j i.val≠a) (fun _ => by simp)
+  simp_rw [he] at h
+  exact h
+
+theorem variance_heatBath (F : C(R.system.Field,ℝ)) :
+    variance (R.system.heatBath F) R.system.law ≤
+      Real.exp (-updateRate R.α R.j)*variance F R.system.law := by
+  have := R.system.probability
+  have : IsProbabilityMeasure R.law := by
+    constructor
+    rw [←R.measurePreserving.map_eq,Measure.map_apply R.measurePreserving.measurable MeasurableSet.univ,
+      Set.preimage_univ]
+    exact R.system.probability.measure_univ
+  have hF := R.system.memLp F 2
+  have hAT := variance_contract_pullback R.measurePreserving
+    (measurableEmbedding_closedBallPiInclusion R.r) R.outside R.outside_le (tensorization R.α R.j)
+    R.variance_contract F F.continuous.measurable hF
+  have he (a : Fin 4096) : MeasurableSpace.comap (closedBallPiInclusion R.r) (R.outside a) =
+      R.system.outside a :=
+    comap_closedBallPiInclusion_subtype R.r (fun i : R.region => colour R.n R.j i.val≠a)
+  simp_rw [he] at hAT
+  rw [variance_congr (R.system.heatBath_condExp F)]
+  have h := variance_averageCondExp_le_exp R.system.outside R.system.outside_le F hF
+    (tensorization_pos R.width_pos R.j) hAT
+  simpa only [Fintype.card_fin,Nat.cast_ofNat,updateRate,neg_div] using h
+
+def interactions : R.system.Interactions (TermIndex R.n R.j) where
+  term := fun f B => -∑ k,R.coefficient k * R.termValue f
+    (freezeCoordinates R.region (R.exterior k) (closedBallPiInclusion R.r B))
+  support := fun f => univ.filter (fun i : R.region => i.val∈termSupport R.n R.j f)
+  sum_eq := by
+    intro B
+    change -R.hamiltonian (closedBallPiInclusion R.r B)=_
+    simp_rw [hamiltonian,component_eq_sum,mul_sum,sum_neg_distrib]
+    rw [Finset.sum_comm]
+  depends := by
+    intro f B C hBC
+    apply congrArg Neg.neg
+    apply sum_congr rfl
+    intro k _
+    apply congrArg (fun x => R.coefficient k*x)
+    apply R.termValue_depends
+    intro i hi
+    by_cases hD : i∈R.region
+    · simpa only [freezeCoordinates_apply,dite_eq_left hD,closedBallPiInclusion] using
+        congrArg Subtype.val (hBC ⟨i,hD⟩ (mem_filter.mpr ⟨mem_univ _,hi⟩))
+    · simp only [freezeCoordinates_apply,dite_eq_right hD]
+  colour := by
+    intro f i hi k hk he
+    have hi' := (mem_filter.mp hi).2
+    have hk' := (mem_filter.mp hk).2
+    apply Subtype.ext
+    cases f with
+    | inl f => exact colour_separates R.n R.j f i.val k.val hi' hk' he
+    | inr f => exact (Finset.mem_singleton.mp hi').trans (Finset.mem_singleton.mp hk').symm
+  spatial := by
+    intro f i hi k hk
+    have hi' := (mem_filter.mp hi).2
+    have hk' := (mem_filter.mp hk).2
+    cases f with
+    | inl f => exact factorSupport_distance R.n R.j f i.val k.val hi' hk'
+    | inr f =>
+        have he : i=k := Subtype.ext ((Finset.mem_singleton.mp hi').trans (Finset.mem_singleton.mp hk').symm)
+        rw [he,dist_self]
+        exact R.system.range_pos.le
+
+/-- Exponential covariance decay for the actual convex interpolation of
+regular Wilson history costs. The rate precedes the volume, retained
+flat field, exterior ensemble and region. -/
+theorem covariance_decay (l k : Link 4 R.n) (F G : C(R.system.Field,ℝ))
+    (hF : WilsonLocalResponse.DependsOn (R.system.ball 4 l) F)
+    (hG : WilsonLocalResponse.DependsOn (R.system.ball 4 k) G)
+    {A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B)
+    (hVF : variance F R.system.law ≤ A) (hVG : variance G R.system.law ≤ B) :
+    |covariance F G R.system.law| ≤
+      (Real.sqrt (A*B)*Real.exp (updateRate R.α R.j/2))*
+        Real.exp (-(updateRate R.α R.j/32)*dist l k) := by
+  have h := R.system.covariance_decay_two_budgets R.interactions.locality
+    (updateRate R.α R.j) (updateRate_pos R.width_pos R.j) R.variance_heatBath
+    l k F G hF hG hA hB hVF hVG
+  have he : 8*R.system.range=(32:ℝ) := by change (8:ℝ)*4=32; norm_num
+  rwa [he] at h
+
+def groupField : C(R.system.Field,R.region → SU2) :=
+  ⟨fun B i => expChart (B i).val,continuous_pi (fun i =>
+    continuous_expChart.comp (continuous_subtype_val.comp (continuous_apply i)))⟩
+
+lemma radius_le_pi : R.r ≤ Real.pi := by
+  have h := R.radius_le.trans (fixedSmallFieldRadius_le R.α R.j)
+  linarith only [h,R.radius_pos,Real.pi_gt_three]
+
+end Chart
+
+/-- For a single exterior, the log-chart law pushes to the actual
+regional kernel with its chart-conditioned Haar reference. -/
+theorem measurePreserving_groupField (R : Chart Unit) :
+    MeasurePreserving R.groupField R.system.law
+      (regionLaw R.n R.j R.β R.α (smallHaar R.r) R.retained R.region
+        (fun i => expChart (R.exterior () i))) := by
+  have hc : R.coefficient ()=1 := by
+    simpa only [Fintype.sum_unique] using R.coefficient_sum
+  have hlaw : R.law = frozenLogSmallFieldLaw R.n R.j R.β R.α R.r R.retained R.region (R.exterior ()) := by
+    simp only [Chart.law,Chart.hamiltonian,Fintype.sum_unique,hc,one_mul,Chart.component,frozenLogSmallFieldLaw]
+  have hb (i : NoiseIndex R.n R.j) (hi : i∉R.region) : ‖R.exterior () i‖ < Real.pi :=
+    ((R.exterior_le () i hi).trans (fixedSmallFieldRadius_le _ _)).trans_lt
+      (by linarith only [Real.pi_gt_three])
+  have h := measurePreserving_frozenLogSmallFieldLaw R.n R.j R.β R.α R.retained
+    R.radius_pos R.radius_le_pi R.region (R.exterior ()) hb
+  rw [←hlaw,←regionLaw_smallHaar_eq] at h
+  exact h.comp R.measurePreserving
+
+/-- Covariance in a full Haar cavity is bounded by regular spatial decay
+plus the probability of a chart exit in that cavity. The regular term
+uses the chart variances. Only the exit term uses global bounds on the
+marks. Both measures use the complete history weight. -/
+theorem regional_covariance_le (R : Chart Unit) (ξ : NoiseConfig R.n R.j)
+    (hξ : ∀ i∈collar R.n R.j R.region,i∉R.region → ξ i=expChart (R.exterior () i))
+    {uP : ℝ} (huP : 0 ≤ uP)
+    (hpin : ∀ i∈collar R.n R.j R.region,i∉R.region → R.β*potential (ξ i) ≤ uP)
+    (l k : Link 4 R.n) (F G : C(R.region → SU2,ℝ))
+    (hF : WilsonLocalResponse.DependsOn (R.system.ball 4 l) F)
+    (hG : WilsonLocalResponse.DependsOn (R.system.ball 4 k) G)
+    {A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B)
+    (hFb : ∀ x, |F x| ≤ A) (hGb : ∀ x, |G x| ≤ B)
+    {A₀ B₀ : ℝ} (hA₀ : 0 ≤ A₀) (hB₀ : 0 ≤ B₀)
+    (hVF : variance (F.comp R.groupField) R.system.law ≤ A₀)
+    (hVG : variance (G.comp R.groupField) R.system.law ≤ B₀) :
+    let μ := regionLaw R.n R.j R.β R.α volume R.retained R.region ξ
+    let r := Chart.updateRate R.α R.j
+    |covariance F G μ| ≤
+      (Real.sqrt (A₀*B₀)*Real.exp (r/2))*Real.exp (-(r/32)*dist l k)+
+        6*A*B*R.region.card*chartTail R.α R.β R.j 0 uP R.r := by
+  intro μ η
+  let H := chartEvent (univ : Finset R.region) R.r
+  let π := _root_.ProbabilityTheory.cond μ H
+  let fc := F.comp R.groupField
+  let gc := G.comp R.groupField
+  have : IsProbabilityMeasure μ := regionLaw_probability R.n R.j R.β R.α volume R.retained R.region ξ
+  have hβ := (fixedSmallFieldBeta_pos R.width_pos R.j).trans_le R.coupling
+  have hV (p : StrongCouplingCrossing.Plaquette 4 R.n) :
+      R.β*SU2WilsonAssembly.ScaleTwo.plaquetteAction p R.retained ≤ 0 := by
+    have hp := single_le_sum (f := fun p => SU2WilsonAssembly.ScaleTwo.plaquetteAction p R.retained)
+      (fun p _ => by
+        rw [SU2WilsonAssembly.ScaleTwo.plaquetteAction_apply]
+        exact (potential_bounds _).1) (Finset.mem_univ p)
+    have hsum : (∑ q, (SU2WilsonAssembly.ScaleTwo.plaquetteAction q) R.retained) = 0 := by
+      simpa only [SU2WilsonAssembly.ScaleTwo.totalAction_apply,
+        SU2WilsonAssembly.ScaleTwo.plaquetteAction_apply] using R.flat
+    rw [hsum] at hp
+    exact mul_nonpos_of_nonneg_of_nonpos hβ.le hp
+  have hH : MeasurableSet H := measurableSet_chartEvent univ R.radius_le_pi
+  have htail : μ.real Hᶜ ≤ R.region.card*chartTail R.α R.β R.j 0 uP R.r := by
+    simpa only [Fintype.card_coe,card_univ] using
+      regionLaw_chart_compl_le R.n R.j R.width_pos hβ le_rfl huP R.retained hV R.region ξ hpin
+        R.radius_pos R.radius_le_pi univ
+  have hπ : π=regionLaw R.n R.j R.β R.α (smallHaar R.r) R.retained R.region ξ := by
+    unfold π H
+    rw [cond_regionLaw_chartEvent _ _ _ _ _ _ _ univ R.radius_le_pi]
+    simp only [regionLaw,Finset.mem_univ,ite_true]
+  have hmp : MeasurePreserving R.groupField R.system.law π := by
+    rw [hπ,regionLaw_collar R.n R.j R.β R.α _ R.retained R.region ξ
+      (fun i => expChart (R.exterior () i)) hξ]
+    exact measurePreserving_groupField R
+  have hfc : WilsonLocalResponse.DependsOn (R.system.ball 4 l) fc := by
+    intro x y h
+    apply hF
+    intro i hi
+    exact congrArg (fun v : Metric.closedBall (0 : Vector) R.r => expChart v.val) (h i hi)
+  have hgc : WilsonLocalResponse.DependsOn (R.system.ball 4 k) gc := by
+    intro x y h
+    apply hG
+    intro i hi
+    exact congrArg (fun v : Metric.closedBall (0 : Vector) R.r => expChart v.val) (h i hi)
+  have hc := R.covariance_decay l k fc gc hfc hgc hA₀ hB₀ hVF hVG
+  have hex : covariance F G π=covariance fc gc R.system.law := by
+    have h := covariance_map (μ:=R.system.law) (Z:=R.groupField) F.continuous.aestronglyMeasurable
+      G.continuous.aestronglyMeasurable hmp.measurable.aemeasurable
+    rwa [hmp.map_eq] at h
+  have hd := WilsonCurrentMarginalResponse.abs_covariance_cond_difference μ H hH hA hB F G
+    F.continuous.measurable G.continuous.measurable hFb hGb
+  change |covariance F G μ-covariance F G π|≤_ at hd
+  rw [hex] at hd
+  calc
+    _ ≤ |covariance F G μ-covariance fc gc R.system.law|+|covariance fc gc R.system.law| := by
+      simpa only [sub_add_cancel] using abs_add_le
+        (covariance F G μ-covariance fc gc R.system.law) (covariance fc gc R.system.law)
+    _ ≤ 6*A*B*μ.real Hᶜ+(Real.sqrt (A₀*B₀)*Real.exp (η/2))*Real.exp (-(η/32)*dist l k) :=
+      add_le_add hd hc
+    _ ≤ _ := by
+      have h := mul_le_mul_of_nonneg_left htail (by positivity : 0 ≤ 6*A*B)
+      linarith only [h]
+
+end Mettapedia.QuantumTheory.YangMills.WilsonCollarSpatial
