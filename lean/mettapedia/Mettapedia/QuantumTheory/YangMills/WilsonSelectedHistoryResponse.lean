@@ -19,7 +19,7 @@ set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option maxHeartbeats 1400000
 
-open Finset MeasureTheory
+open Finset MeasureTheory Filter
 open scoped Classical ContDiff Topology Quaternion
 
 namespace Mettapedia.QuantumTheory.YangMills.WilsonSelectedHistoryResponse
@@ -27,14 +27,16 @@ namespace Mettapedia.QuantumTheory.YangMills.WilsonSelectedHistoryResponse
 open SU2WilsonBlockPilot (SU2)
 open SU2WilsonCoordinates (Vector expChart expChart_zero expChart_half_square continuous_expChart
   quaternion quaternion_expChart quaternion_mul imaginaryL imaginaryL_apply logHaar measurePreserving_pi_expChart haarPotential contDiffAt_haarPotential
-  productJacobian productJacobian_pos log_productJacobian logDomain)
+  productJacobian productJacobian_pos log_productJacobian logDomain imaginary_re imaginary_vectorL
+  norm_quaternion matrix matrix_mem matrix_injective matrix_quaternion realCLM vectorCLM
+  scalar_expChart scalar_eq_quaternion_re)
 open SU2WilsonAveragedBlock (Field)
 open SU2WilsonAveragedRootedHistory (NoiseIndex NoiseConfig)
 open SU2WilsonAveragedFixedRoot (fixedCost fixedWeight fixedChart)
 open SU2WilsonAveragedFiniteEnergy (fixedWeight_pos)
 open SU2WilsonAveragedLaplace (relativeDensity relativeDensity_pos)
 open SU2WilsonAveragedRelativeEntropy (pi_logHaar_ae_closedBall joinSelectedLinear)
-open SU2WilsonAveragedSmallFieldHessian (contDiff_quaternion_expChart deriv2_ray deriv2_ray_at fixedChartCost)
+open SU2WilsonAveragedSmallFieldHessian (contDiff_quaternion_expChart deriv_ray deriv2_ray deriv2_ray_at fixedChartCost)
 open SU2WilsonAveragedHaarHistory (HistoryTangent)
 open WilsonCurrentScoreNormalForm (Complement)
 open WilsonHaarCompensation (contDiff_fixedReferenceCost_all contDiff_fixedChartCost law)
@@ -350,6 +352,416 @@ theorem exists_curved_stationary_shift (R : HistoryBounds n j α β V)
   exact hx.trans ((le_add_of_nonneg_right hy).trans (he.symm.le.trans hU))
 
 end CurvedSchur
+
+section ActualMixedResponse
+
+private def hemisphereNumerator (b : Vector) : ℍ := 1 + imaginaryL b
+
+private theorem hemisphereNumerator_ne_zero (b : Vector) : hemisphereNumerator b ≠ 0 := by
+  intro h
+  have hr : (hemisphereNumerator b).re = (0:ℝ) := by simp [h]
+  have he : (hemisphereNumerator b).re = (1:ℝ) := by simp [hemisphereNumerator, imaginaryL_apply, imaginary_re]
+  rw [he] at hr
+  exact one_ne_zero hr
+
+private def hemisphereQuaternion (b : Vector) : ℍ :=
+  ‖hemisphereNumerator b‖⁻¹ • hemisphereNumerator b
+
+private theorem norm_hemisphereQuaternion (b : Vector) : ‖hemisphereQuaternion b‖ = 1 := by
+  rw [hemisphereQuaternion,norm_smul,Real.norm_eq_abs,abs_of_nonneg (inv_nonneg.mpr (norm_nonneg _))]
+  exact inv_mul_cancel₀ (norm_ne_zero_iff.mpr (hemisphereNumerator_ne_zero b))
+
+/-- The normalized affine quaternion chart of the hemisphere with positive scalar part. -/
+private def hemisphereChart (b : Vector) : SU2 :=
+  ⟨matrix (hemisphereQuaternion b),matrix_mem _ (norm_hemisphereQuaternion b)⟩
+
+private theorem quaternion_hemisphereChart (b : Vector) : quaternion (hemisphereChart b) = hemisphereQuaternion b :=
+  matrix_injective (matrix_quaternion (hemisphereChart b))
+
+private theorem contDiff_hemisphereChart : ContDiff ℝ ω (fun b => quaternion (hemisphereChart b)) := by
+  simp only [quaternion_hemisphereChart,hemisphereQuaternion]
+  have hc : ContDiff ℝ ω hemisphereNumerator := contDiff_const.add imaginaryL.contDiff
+  have hn : ContDiff ℝ ω (fun b => ‖hemisphereNumerator b‖) := contDiff_iff_contDiffAt.mpr
+    (fun b => hc.contDiffAt.norm ℝ (hemisphereNumerator_ne_zero b))
+  exact (hn.inv (fun b => norm_ne_zero_iff.mpr (hemisphereNumerator_ne_zero b))).smul hc
+
+private def hemisphereCoordinate (q : ℍ) : Vector := q.re⁻¹ • vectorCLM q
+
+private theorem hemisphereChart_coordinate (u : SU2) (hu : 0 < (quaternion u).re) :
+    hemisphereChart (hemisphereCoordinate (quaternion u)) = u := by
+  let q := quaternion u
+  let v := hemisphereCoordinate q
+  change 0 < q.re at hu
+  have hv : q.re • hemisphereNumerator v = q := by
+    simp only [hemisphereNumerator,hemisphereCoordinate,v,map_smul,smul_add,smul_smul,mul_inv_cancel₀ hu.ne',one_smul]
+    have he : imaginaryL (vectorCLM q) = q.im := imaginary_vectorL q
+    rw [he]
+    apply Quaternion.ext <;> simp
+  have hk : hemisphereNumerator v = q.re⁻¹ • q := by
+    calc
+      _ = q.re⁻¹ • (q.re • hemisphereNumerator v) := by rw [smul_smul,inv_mul_cancel₀ hu.ne',one_smul]
+      _ = _ := by rw [hv]
+  have hn : ‖hemisphereNumerator v‖ = q.re⁻¹ := by
+    rw [hk,norm_smul,Real.norm_eq_abs,abs_of_pos (inv_pos.mpr hu)]
+    simp only [q,norm_quaternion,mul_one]
+  have he : quaternion (hemisphereChart v) = q := by
+    rw [quaternion_hemisphereChart,hemisphereQuaternion,hn,inv_inv,hv]
+  apply Subtype.ext
+  simpa only [matrix_quaternion,q] using congrArg matrix he
+
+private theorem contDiffAt_hemisphereCoordinate {q : ℍ} (hq : q.re ≠ 0) :
+    ContDiffAt ℝ ω hemisphereCoordinate q := by
+  have hr : ContDiffAt ℝ ω (fun x : ℍ => x.re) q := realCLM.contDiff.contDiffAt
+  exact (hr.inv hq).smul vectorCLM.contDiff.contDiffAt
+
+
+section MixedChain
+
+variable {E D : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [NormedAddCommGroup D] [NormedSpace ℝ D]
+
+private theorem mixed_chain_eq (C : D → ℝ) (U W : ℝ × E → D)
+    (hC : ContDiffAt ℝ 2 C (U (0,0))) (hU : ContDiff ℝ 2 U) (hW : ContDiff ℝ 2 W)
+    (hbase : ∀ b, U (0,b) = W (0,b))
+    (hzero : fderiv ℝ U (0,0) (1,0) = fderiv ℝ W (0,0) (1,0))
+    (hD : HasFDerivAt (fun b : E => fderiv ℝ U (0,b) (1,0) - fderiv ℝ W (0,b) (1,0)) (0 : E →L[ℝ] D) 0) :
+    fderiv ℝ (fun b : E => fderiv ℝ (C ∘ U) (0,b) (1,0)) 0 =
+      fderiv ℝ (fun b : E => fderiv ℝ (C ∘ W) (0,b) (1,0)) 0 := by
+  let h (b : E) : ℝ × E := (0,b)
+  have hh : ContDiff ℝ 2 h := contDiff_const.prodMk contDiff_id
+  let g (b : E) := fderiv ℝ C (U (0,b))
+  let Δ (b : E) := fderiv ℝ U (0,b) (1,0) - fderiv ℝ W (0,b) (1,0)
+  have hg : ContDiffAt ℝ 1 g 0 := by
+    have hc' : ContDiffAt ℝ 1 (fderiv ℝ C) (U (0,0)) := hC.fderiv_right (by norm_num)
+    have hu : ContDiff ℝ 1 (fun b : E => U (0,b)) := (hU.comp hh).of_le (by norm_num)
+    exact hc'.comp (0:E) hu.contDiffAt
+  have hd : HasFDerivAt (fun b => g b (Δ b)) (0 : E →L[ℝ] ℝ) 0 := by
+    have h := (hg.differentiableAt (by norm_num)).hasFDerivAt.clm_apply hD
+    have hD0 : Δ 0 = 0 := sub_eq_zero.mpr hzero
+    change HasFDerivAt (fun b => g b (Δ b)) ((g 0).comp 0 + (fderiv ℝ g 0).flip (Δ 0)) 0 at h
+    simpa only [hD0, ContinuousLinearMap.comp_zero, map_zero, add_zero] using h
+  have hCev : ∀ᶠ b : E in 𝓝 0, DifferentiableAt ℝ C (U (0,b)) := by
+    have hc : Continuous (fun b : E => U (0,b)) := (hU.comp hh).continuous
+    apply hc.continuousAt.tendsto.eventually
+    exact (hC.eventually (by norm_num)).mono (fun _ hb => hb.differentiableAt (by norm_num))
+  have he : (fun b : E => fderiv ℝ (C ∘ U) (0,b) (1,0) - fderiv ℝ (C ∘ W) (0,b) (1,0)) =ᶠ[𝓝 0]
+      (fun b => g b (Δ b)) := by
+    filter_upwards [hCev] with b hb
+    have hb' : DifferentiableAt ℝ C (W (0,b)) := by rwa [← hbase]
+    rw [fderiv_comp (0,b) hb (hU.differentiable (by norm_num)).differentiableAt,
+      fderiv_comp (0,b) hb' (hW.differentiable (by norm_num)).differentiableAt]
+    simp only [g, Δ, ContinuousLinearMap.comp_apply, ← hbase, map_sub]
+  have hdu : DifferentiableAt ℝ (fun b : E => fderiv ℝ (C ∘ U) (0,b) (1,0)) 0 := by
+    have hu : ContDiffAt ℝ 2 (C ∘ U) (0,0) := hC.comp (0,0) hU.contDiffAt
+    have hv : ContDiffAt ℝ 1 (fun b : E => fderiv ℝ (C ∘ U) (0,b)) 0 :=
+      (hu.fderiv_right (by norm_num)).comp 0 (hh.of_le (by norm_num)).contDiffAt
+    exact (hv.differentiableAt (by norm_num)).clm_apply (differentiableAt_const (1,0))
+  have hdw : DifferentiableAt ℝ (fun b : E => fderiv ℝ (C ∘ W) (0,b) (1,0)) 0 := by
+    have hC' : ContDiffAt ℝ 2 C (W (0,0)) := by rwa [← hbase]
+    have hu : ContDiffAt ℝ 2 (C ∘ W) (0,0) := hC'.comp (0,0) hW.contDiffAt
+    have hv : ContDiffAt ℝ 1 (fun b : E => fderiv ℝ (C ∘ W) (0,b)) 0 :=
+      (hu.fderiv_right (by norm_num)).comp 0 (hh.of_le (by norm_num)).contDiffAt
+    exact (hv.differentiableAt (by norm_num)).clm_apply (differentiableAt_const (1,0))
+  have h := (hd.congr_of_eventuallyEq he).fderiv
+  change fderiv ℝ ((fun b : E => fderiv ℝ (C ∘ U) (0,b) (1,0)) -
+    (fun b : E => fderiv ℝ (C ∘ W) (0,b) (1,0))) 0 = 0 at h
+  rw [fderiv_sub hdu hdw] at h
+  exact sub_eq_zero.mp h
+
+end MixedChain
+
+section WilsonMixedJet
+
+private theorem vertical_ray {E D : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup D] [NormedSpace ℝ D] (f : ℝ × E → D) (hf : Differentiable ℝ f) (b : E) :
+    fderiv ℝ f (0,b) (1,0) = deriv (fun t : ℝ => f (t,b)) 0 := by
+  have h := deriv_ray hf (0,b) (1,0) 0
+  simpa only [zero_smul,add_zero, Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul,mul_one,smul_zero,zero_add] using h.symm
+
+private theorem vertical_differentiable {E D : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup D] [NormedSpace ℝ D] (f : ℝ × E → D) (hf : ContDiff ℝ 2 f) :
+    Differentiable ℝ (fun b : E => fderiv ℝ f (0,b) (1,0)) := by
+  intro b
+  have hf' : ContDiff ℝ 1 (fderiv ℝ f) := hf.fderiv_right (by norm_num)
+  have h := (hf'.differentiable (by norm_num)).differentiableAt (x := (0,b))
+  have hh : DifferentiableAt ℝ (fun z : E => ((0:ℝ),z)) b := by fun_prop
+  exact (h.comp b hh).clm_apply (differentiableAt_const (1,0))
+
+private theorem symmetric_quaternion_control (m : SU2WilsonCoordinates.Vector) :
+    ContDiff ℝ 2 (fun p : ℝ × SU2WilsonCoordinates.Vector => quaternion
+      (expChart ((p.1/2) • m) * expChart p.2 * expChart ((p.1/2) • m))) := by
+  simp only [quaternion_mul]
+  have hq := contDiff_quaternion_expChart.of_le (by simp : (2:ℕ∞ω) ≤ ω)
+  have h1 : ContDiff ℝ 2 (fun p : ℝ × SU2WilsonCoordinates.Vector => quaternion (expChart ((p.1/2) • m))) := hq.comp (by fun_prop)
+  exact (h1.mul (hq.comp contDiff_snd)).mul h1
+
+private theorem differentiable_symmetric_velocity (m : SU2WilsonCoordinates.Vector) :
+    Differentiable ℝ (fun b : SU2WilsonCoordinates.Vector => deriv (fun t : ℝ => quaternion
+      (expChart ((t/2) • m) * expChart b * expChart ((t/2) • m))) 0) := by
+  simp_rw [← vertical_ray _ ((symmetric_quaternion_control m).differentiable (by norm_num))]
+  exact vertical_differentiable _ (symmetric_quaternion_control m)
+
+private def ambientFixedCost (β α : ℝ) (V : Field n) (x : NoiseIndex n j → ℍ) : ℝ :=
+  fixedCost n j β α V (fun i => hemisphereChart (hemisphereCoordinate (x i)))
+
+private theorem fixedCost_eq_ambient_eventually {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (β α : ℝ) (V : Field n) (U : E → NoiseConfig n j) (z : E)
+    (hU : ∀ i, ContinuousAt (fun p => quaternion (U p i)) z)
+    (hreg : ∀ i, 0 < (quaternion (U z i)).re) :
+    (fun p => fixedCost n j β α V (U p)) =ᶠ[𝓝 z]
+      ambientFixedCost β α V ∘ (fun p i => quaternion (U p i)) := by
+  have h : ∀ᶠ p in 𝓝 z, ∀ i, 0 < (quaternion (U p i)).re := by
+    apply Filter.eventually_all.mpr
+    intro i
+    have hc : ContinuousAt (fun p => (quaternion (U p i)).re) z := realCLM.continuous.continuousAt.comp (hU i)
+    exact hc.eventually (Ioi_mem_nhds (hreg i))
+  filter_upwards [h] with p hp
+  change fixedCost n j β α V (U p) = fixedCost n j β α V _
+  congr 1
+  funext i
+  exact (hemisphereChart_coordinate (U p i) (hp i)).symm
+
+private theorem contDiffAt_ambientFixedCost (β α : ℝ) (V : Field n) (x : NoiseIndex n j → ℍ)
+    (hreg : ∀ i, 0 < (x i).re) :
+    ContDiffAt ℝ 2 (ambientFixedCost β α V) x := by
+  let F (v : HistoryTangent n j) := fixedCost n j β α V (fun i => hemisphereChart (v i))
+  have hF : ContDiff ℝ ω F := by
+    have hv (i : NoiseIndex n j) : ContDiff ℝ ω (fun v : HistoryTangent n j => quaternion (hemisphereChart (v i))) :=
+      contDiff_hemisphereChart.comp (contDiff_apply ℝ SU2WilsonCoordinates.Vector i)
+    exact contDiff_fixedReferenceCost_all (X := HistoryTangent n j) n β α V j
+      (fun _ => V) (fun v i => hemisphereChart (v i)) (fun _ => contDiff_const) hv
+  let Q (q : NoiseIndex n j → ℍ) (i : NoiseIndex n j) := hemisphereCoordinate (q i)
+  have hcoord : ContDiffAt ℝ 2 Q x := by
+    apply contDiffAt_pi.mpr
+    intro i
+    have hi : ContDiffAt ℝ 2 hemisphereCoordinate (x i) :=
+      (contDiffAt_hemisphereCoordinate (hreg i).ne').of_le (by simp)
+    have he : ContDiff ℝ 2 (fun q : NoiseIndex n j → ℍ => q i) := contDiff_apply ℝ ℍ i
+    change ContDiffAt ℝ 2 (hemisphereCoordinate ∘ (fun q : NoiseIndex n j → ℍ => q i)) x
+    exact hi.comp x he.contDiffAt
+  have hF2 : ContDiff ℝ 2 F := hF.of_le (by simp)
+  change ContDiffAt ℝ 2 (F ∘ Q) x
+  exact hF2.contDiffAt.comp x hcoord
+
+private theorem mixedFDerivEventuallyEq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f g : ℝ × E → ℝ} (he : f =ᶠ[𝓝 (0,0)] g) :
+    fderiv ℝ (fun b : E => fderiv ℝ f (0,b) (1,0)) 0 =
+      fderiv ℝ (fun b : E => fderiv ℝ g (0,b) (1,0)) 0 := by
+  have ht : Tendsto (fun b : E => ((0:ℝ),b)) (𝓝 0) (𝓝 (0,0)) := (by fun_prop : ContinuousAt (fun b : E => ((0:ℝ),b)) 0).tendsto
+  have hw : (fun b : E => fderiv ℝ f (0,b) (1,0)) =ᶠ[𝓝 0] (fun b : E => fderiv ℝ g (0,b) (1,0)) :=
+    ((he.fderiv (𝕜 := ℝ)).comp_tendsto ht).mono (fun _ h => congrArg (fun L : (ℝ × E) →L[ℝ] ℝ => L (1,0)) h)
+  exact hw.fderiv_eq
+
+/-- At the aligned free origin the actual translated score has the
+mixed free response of the raw Wilson history Hessian. -/
+theorem translatedScore_free_first (β α : ℝ) (V : Field n) (a A : S → SU2WilsonCoordinates.Vector)
+    (ha : ∀ i, ‖a i‖ < Real.pi/2) (m b : Complement n j S → Vector) :
+    fderiv ℝ (fun B => fderiv ℝ (rayCost β α V a A 1 m) (0,B) (1,0)) 0 b =
+      fderiv ℝ (fderiv ℝ (fixedChartCost n j β α V)) (joinSelectedLinear S (a,0))
+        (joinSelectedLinear S (0,b)) (joinSelectedLinear S (A,m)) := by
+  let E := Complement n j S → SU2WilsonCoordinates.Vector
+  let U (p : ℝ × E) : NoiseConfig n j := fill S (selectedPins S (a+p.1 • A))
+    (translate 1 m p.1 (centeredFreeField 1 p.2))
+  let W (p : ℝ × E) : NoiseConfig n j := fill S (selectedPins S (a+p.1 • A))
+    (fun i => expChart (p.2 i+p.1 • m i))
+  let q (x : NoiseConfig n j) (i : NoiseIndex n j) := quaternion (x i)
+  let X := q ∘ U
+  let Y := q ∘ W
+  let C := ambientFixedCost (j := j) β α V
+  let G (p : ℝ × E) := fixedCost n j β α V (W p)
+  have hQ := contDiff_quaternion_expChart.of_le (by simp : (2:ℕ∞ω) ≤ ω)
+  have hu_pin (p : ℝ × E) (i : NoiseIndex n j) (hi : i ∈ S) :
+      X p i = quaternion (expChart (a ⟨i,hi⟩ + p.1 • A ⟨i,hi⟩)) := by
+    simp only [X,q,U,Function.comp_apply,fill,dite_eq_left hi,selectedPins,Pi.add_apply,Pi.smul_apply]
+  have hw_pin (p : ℝ × E) (i : NoiseIndex n j) (hi : i ∈ S) :
+      Y p i = quaternion (expChart (a ⟨i,hi⟩ + p.1 • A ⟨i,hi⟩)) := by
+    simp only [Y,q,W,Function.comp_apply,fill,dite_eq_left hi,selectedPins,Pi.add_apply,Pi.smul_apply]
+  have hu_free (p : ℝ × E) (i : NoiseIndex n j) (hi : i ∉ S) :
+      X p i = quaternion (expChart ((p.1/2) • m ⟨i,hi⟩) * expChart (p.2 ⟨i,hi⟩) * expChart ((p.1/2) • m ⟨i,hi⟩)) := by
+    simp only [X,q,U,Function.comp_apply,fill,dite_eq_right hi,translate,centeredFreeField,Pi.one_apply,inv_one,one_mul,mul_one]
+  have hw_free (p : ℝ × E) (i : NoiseIndex n j) (hi : i ∉ S) :
+      Y p i = quaternion (expChart (p.2 ⟨i,hi⟩+p.1 • m ⟨i,hi⟩)) := by
+    simp only [Y,q,W,Function.comp_apply,fill,dite_eq_right hi]
+  have hX : ContDiff ℝ 2 X := by
+    apply contDiff_pi.mpr
+    intro i
+    by_cases hi : i ∈ S
+    · simp_rw [hu_pin _ i hi]
+      exact hQ.comp (by fun_prop)
+    · simp_rw [hu_free _ i hi]
+      have ha : ContDiff ℝ 2 (fun p : ℝ × E => (p.1,p.2 ⟨i,hi⟩)) := contDiff_fst.prodMk
+        ((contDiff_apply ℝ SU2WilsonCoordinates.Vector (⟨i,hi⟩ : Complement n j S)).comp contDiff_snd)
+      simpa only [Function.comp_def] using (symmetric_quaternion_control (m ⟨i,hi⟩)).comp ha
+  have hY : ContDiff ℝ 2 Y := by
+    apply contDiff_pi.mpr
+    intro i
+    by_cases hi : i ∈ S
+    · simp_rw [hw_pin _ i hi]
+      exact hQ.comp (by fun_prop)
+    · simp_rw [hw_free _ i hi]
+      exact hQ.comp (by fun_prop)
+  have hbase (B : E) : X (0,B) = Y (0,B) := by
+    funext i
+    by_cases hi : i ∈ S
+    · rw [hu_pin _ _ hi,hw_pin _ _ hi]
+    · rw [hu_free _ _ hi, hw_free _ _ hi]
+      simp
+  have hXreg (i : NoiseIndex n j) : 0 < (X (0,0) i).re := by
+    by_cases hi : i ∈ S
+    · rw [hu_pin _ _ hi, zero_smul,add_zero, ← scalar_eq_quaternion_re, scalar_expChart]
+      exact Real.cos_pos_of_mem_Ioo ⟨by linarith only [norm_nonneg (a ⟨i,hi⟩),Real.pi_pos], ha _⟩
+    · rw [hu_free _ _ hi]
+      change 0 < (quaternion (expChart (((0:ℝ)/2) • m ⟨i,hi⟩) * expChart ((0:E) ⟨i,hi⟩) *
+        expChart (((0:ℝ)/2) • m ⟨i,hi⟩))).re
+      rw [show (0:E) ⟨i,hi⟩ = 0 from rfl]
+      simp
+  have hC := contDiffAt_ambientFixedCost β α V (X (0,0)) hXreg
+  have hYreg (i : NoiseIndex n j) : 0 < (Y (0,0) i).re := by
+    rw [← hbase 0]
+    exact hXreg i
+  have hGev : G =ᶠ[𝓝 (0,0)] C ∘ Y :=
+    fixedCost_eq_ambient_eventually β α V W (0,0)
+      (fun i => ((contDiff_pi.mp hY) i).continuous.continuousAt) hYreg
+  have hUev : rayCost β α V a A 1 m =ᶠ[𝓝 (0,0)] C ∘ X :=
+    fixedCost_eq_ambient_eventually β α V U (0,0)
+      (fun i => ((contDiff_pi.mp hX) i).continuous.continuousAt) hXreg
+  let R (B : E) := fderiv ℝ X (0,B) (1,0)
+  let T (B : E) := fderiv ℝ Y (0,B) (1,0)
+  have hR := vertical_differentiable X hX
+  have hT := vertical_differentiable Y hY
+  have hv (Z : ℝ × E → NoiseIndex n j → ℍ) (hZ : ContDiff ℝ 2 Z) (B : E) (i : NoiseIndex n j) :
+      fderiv ℝ Z (0,B) (1,0) i = deriv (fun s : ℝ => Z (s,B) i) 0 := by
+    change (fderiv ℝ (fun p i => Z p i) (0,B) (1,0)) i = _
+    rw [fderiv_pi (fun i => ((contDiff_pi.mp hZ) i).differentiable (by norm_num) (0,B))]
+    exact vertical_ray _ (((contDiff_pi.mp hZ) i).differentiable (by norm_num)) B
+  have hRT0 : R 0 = T 0 := by
+    funext i
+    change fderiv ℝ X (0,0) (1,0) i = fderiv ℝ Y (0,0) (1,0) i
+    rw [hv X hX,hv Y hY]
+    congr 2
+    funext t
+    by_cases hi : i ∈ S
+    · rw [hu_pin _ _ hi,hw_pin _ _ hi]
+    · rw [hu_free _ _ hi, hw_free _ _ hi]
+      change quaternion (expChart ((t/2) • m ⟨i,hi⟩) * expChart ((0:E) ⟨i,hi⟩) *
+        expChart ((t/2) • m ⟨i,hi⟩)) = quaternion (expChart ((0:E) ⟨i,hi⟩ + t • m ⟨i,hi⟩))
+      rw [show (0:E) ⟨i,hi⟩ = 0 from rfl,zero_add,expChart_zero,mul_one]
+      rw [← pow_two, ← expChart_half_square (t • m ⟨i,hi⟩),smul_smul,show (1/2:ℝ)*t=t/2 by ring]
+  have hRTval (i : NoiseIndex n j) : fderiv ℝ (fun B => R B i) 0 = fderiv ℝ (fun B => T B i) 0 := by
+    simp_rw [R,T,hv X hX,hv Y hY]
+    by_cases hi : i ∈ S
+    · simp_rw [hu_pin _ i hi,hw_pin _ i hi]
+    · let l := m ⟨i,hi⟩
+      let p := ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Complement n j S => SU2WilsonCoordinates.Vector) ⟨i,hi⟩
+      let F (v : SU2WilsonCoordinates.Vector) := deriv (fun t : ℝ => quaternion
+        (expChart ((t/2) • l) * expChart v * expChart ((t/2) • l))) 0
+      let P (v : SU2WilsonCoordinates.Vector) := fderiv ℝ (fun x : SU2WilsonCoordinates.Vector => quaternion (expChart x)) v l
+      simp_rw [hu_free _ i hi,hw_free _ i hi,deriv_ray (hQ.differentiable (by norm_num))]
+      simp only [zero_smul,add_zero]
+      change fderiv ℝ (F ∘ p) 0 = fderiv ℝ (P ∘ p) 0
+      have hF : DifferentiableAt ℝ F (p 0) := (differentiable_symmetric_velocity l).differentiableAt
+      have hq1 : ContDiff ℝ 1 (fderiv ℝ (fun x : SU2WilsonCoordinates.Vector => quaternion (expChart x))) :=
+        hQ.fderiv_right (by norm_num)
+      have hP : DifferentiableAt ℝ P (p 0) :=
+        ((hq1.differentiable (by norm_num)).differentiableAt).clm_apply (differentiableAt_const l)
+      rw [fderiv_comp _ hF p.differentiableAt, fderiv_comp _ hP p.differentiableAt,p.fderiv]
+      simp only [map_zero]
+      congr 1
+      apply ContinuousLinearMap.ext
+      intro x
+      have hD := ((hq1.differentiable (by norm_num)).differentiableAt (x := (0:SU2WilsonCoordinates.Vector))).hasFDerivAt
+      have hh := hD.clm_apply (hasFDerivAt_const (x := (0:SU2WilsonCoordinates.Vector)) l)
+      change HasFDerivAt P _ 0 at hh
+      rw [hh.fderiv]
+      simp only [ContinuousLinearMap.comp_zero,zero_add,ContinuousLinearMap.flip_apply]
+      exact symmetricTranslation_mixedAtZero l x
+  have hd : HasFDerivAt (fun B : E => R B-T B) (0 : E →L[ℝ] (NoiseIndex n j → ℍ)) 0 := by
+    apply hasFDerivAt_pi''
+    intro i
+    let ev : (NoiseIndex n j → ℍ) →L[ℝ] ℍ := ContinuousLinearMap.proj i
+    have h₁ : DifferentiableAt ℝ (fun B : E => R B i) 0 := by
+      change DifferentiableAt ℝ (ev ∘ R) 0
+      exact ev.differentiableAt.comp (0:E) (hR 0)
+    have h₂ : DifferentiableAt ℝ (fun B : E => T B i) 0 := by
+      change DifferentiableAt ℝ (ev ∘ T) 0
+      exact ev.differentiableAt.comp (0:E) (hT 0)
+    have hi := h₁.hasFDerivAt.sub h₂.hasFDerivAt
+    change HasFDerivAt (fun B => R B i - T B i) _ 0 at hi
+    simpa only [hRTval i,sub_self,ContinuousLinearMap.comp_zero,Pi.sub_apply] using hi
+  have hcost := (mixedFDerivEventuallyEq hUev).trans
+    ((mixed_chain_eq C X Y hC hX hY hbase hRT0 hd).trans (mixedFDerivEventuallyEq hGev).symm)
+  rw [hcost]
+  let J := joinSelectedLinear S
+  let b₀ := J (a,0)
+  let h : E →L[ℝ] HistoryTangent n j := J.comp (ContinuousLinearMap.inr ℝ (S → SU2WilsonCoordinates.Vector) E)
+  let d := J (A,m)
+  let H := fixedChartCost n j β α V
+  have hf := (contDiff_fixedChartCost n j β α V).of_le (by simp : (2:ℕ∞ω) ≤ ω)
+  have hG (t : ℝ) (B : E) : G (t,B) = H (b₀+h B+t • d) := by
+    change fixedCost n j β α V _ = fixedCost n j β α V _
+    congr 1
+    funext i
+    by_cases hi : i ∈ S
+    · have h₁ : b₀ i = a ⟨i,hi⟩ := dite_eq_left hi
+      have h₂ : h B i = 0 := dite_eq_left hi
+      have h₃ : d i = A ⟨i,hi⟩ := dite_eq_left hi
+      simp only [W,fill,dite_eq_left hi,selectedPins,Pi.add_apply,Pi.smul_apply,h₁,h₂,h₃,add_zero]
+    · have h₁ : b₀ i = 0 := dite_eq_right hi
+      have h₂ : h B i = B ⟨i,hi⟩ := dite_eq_right hi
+      have h₃ : d i = m ⟨i,hi⟩ := dite_eq_right hi
+      simp only [W,fill,dite_eq_right hi,Pi.add_apply,Pi.smul_apply,h₁,h₂,h₃,zero_add]
+  have hgc : ContDiff ℝ 2 G := by
+    have hGe : G = fun p => H (b₀+h p.2+p.1 • d) := funext fun ⟨t,B⟩ => hG t B
+    rw [hGe]
+    exact hf.comp (by fun_prop)
+  have hg (B : E) : fderiv ℝ G (0,B) (1,0) = fderiv ℝ H (b₀+h B) d := by
+    rw [vertical_ray G (hgc.differentiable (by norm_num))]
+    simp_rw [hG _ B]
+    rw [deriv_ray (hf.differentiable (by norm_num)),zero_smul,add_zero]
+  rw [funext hg]
+  have h0 : HasFDerivAt (fun B => b₀+h B) h 0 := h.hasFDerivAt.const_add b₀
+  have hf1 : ContDiff ℝ 1 (fderiv ℝ H) := hf.fderiv_right (by norm_num)
+  have hF := (hf1.differentiable (by norm_num)).differentiableAt (x := b₀+(h (0:E)))
+  have h1 := (hF.hasFDerivAt.comp 0 h0).clm_apply (hasFDerivAt_const (x := (0:E)) d)
+  change HasFDerivAt (fun B : E => fderiv ℝ H (b₀+h B) d) _ 0 at h1
+  change fderiv ℝ (fun B : E => fderiv ℝ H (b₀+h B) d) 0 b = _
+  have he := h1.fderiv
+  rw [he]
+  simp only [ContinuousLinearMap.comp_zero,zero_add,ContinuousLinearMap.flip_apply,ContinuousLinearMap.comp_apply, map_zero, add_zero]
+  rfl
+
+/-- A single complementary shift cancels the linear free response of
+the actual score and preserves the aligned contact bound. -/
+theorem exists_cancelled_aligned_score {β α : ℝ} {V : Field n} (R : HistoryBounds n j α β V)
+    (a A : S → Vector) (ha : ∀ i, ‖a i‖ ≤ R.radius) (hκ : 0 < β*R.lowerRate-64*Real.exp 2) :
+    ∃ m : Complement n j S → Vector,
+      fderiv ℝ (fun B => fderiv ℝ (rayCost β α V a A 1 m) (0,B) (1,0)) 0 = 0 ∧
+      (β*R.lowerRate-64*Real.exp 2)*(coordinateMass A+coordinateMass m) ≤
+        deriv (deriv (fun t : ℝ => rayCost β α V a A 1 m (t,0))) 0 ∧
+      (β*R.lowerRate-64*Real.exp 2)*(coordinateMass A+coordinateMass m) ≤
+        (β*R.upperRate+64*Real.exp 2)*coordinateMass A := by
+  let b := joinSelectedLinear S (a,0)
+  have hb (i : NoiseIndex n j) : ‖b i‖ ≤ R.radius := by
+    by_cases hi : i ∈ S
+    · rw [show b i = a ⟨i,hi⟩ from dite_eq_left hi]
+      exact ha _
+    · rw [show b i = 0 from dite_eq_right hi,norm_zero]
+      exact R.radius_pos.le
+  have ha' (i : S) : ‖a i‖ < Real.pi/2 := by linarith only [ha i,R.radius_le,Real.two_le_pi]
+  obtain ⟨m, hm, hmass⟩ := exists_curved_stationary_shift R S b hb hκ A
+  refine ⟨m, ?_, ?_, hmass⟩
+  · apply ContinuousLinearMap.ext
+    intro Z
+    rw [translatedScore_free_first β α V a A ha',zero_apply]
+    have h := (contDiff_fixedChartCost n j β α V).contDiffAt (x := b)
+    rw [(h.isSymmSndFDerivAt (by simp)).eq]
+    exact hm Z
+  · rw [← coordinateMass_joinSelected S A m]
+    exact aligned_contact_lower R a A ha m
+
+end WilsonMixedJet
+
+end ActualMixedResponse
 
 theorem contDiff_rayCost (β α : ℝ) (V : Field n) (a A : S → Vector)
     (c : Complement n j S → SU2) (m : Complement n j S → Vector) :
