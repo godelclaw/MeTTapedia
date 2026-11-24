@@ -5,6 +5,7 @@ Authors: Oruzi
 -/
 import Mettapedia.QuantumTheory.YangMills.WilsonSelectedHistoryResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelCurvedComparison
+import Mettapedia.QuantumTheory.YangMills.WilsonCurrentScoreRemainder
 
 /-!
 # Jets of translated Wilson history factors
@@ -12,7 +13,9 @@ import Mettapedia.QuantumTheory.YangMills.WilsonKernelCurvedComparison
 Each fine link in a fixed rooted chart is constant or one root followed
 by a fixed reference link. Path means are taken in the rooted gauge.
 The retained field in an older layer contributes one more inverse link
-in the argument of the exact normalized kernel.
+in the argument of the exact normalized kernel. Fourth jets on the
+same regular support give an affine approximation of the contact
+with a quadratic chord error.
 -/
 
 noncomputable section
@@ -320,6 +323,61 @@ private theorem factor_jet {n j : ℕ} {α β : ℝ}
     unfold jetCoefficient
     nlinarith only [hp,hβ0]
 
+open WilsonCurrentScoreRemainder (kernel_fourth_budget kernelFourthBudget kernelFourthBudget_pos)
+
+/-- Regular fourth-order bound for the actual translated factor. -/
+def fourthJetCoefficient : ℝ := 36^4+216*27^4*kernelFourthBudget
+
+theorem fourthJetCoefficient_pos : 0<fourthJetCoefficient := by
+  unfold fourthJetCoefficient
+  positivity [kernelFourthBudget_pos]
+
+private theorem factor_fourth_jet {n j : ℕ} {α β : ℝ}
+    (hα : 0≤α) (hα8 : α≤8) (hβ : 1≤β)
+    (V : Field n) (u : X → NoiseConfig n j)
+    (hu : ∀ i, JetBoundAt (fun y => quaternion (u y i)) x 9)
+    (f : FactorIndex n j)
+    (hregular : ∃ B : NoiseIndex n j → Vector, (∀ i, ‖B i‖ ≤ (1/66:ℝ)) ∧
+      u x = fun i => expChart (B i)) :
+    ‖iteratedFDeriv ℝ 4 (fun y => factorValue n j β α V f (u y)) x‖ ≤
+      β*fourthJetCoefficient := by
+  have hβ0 := zero_le_one.trans hβ
+  cases f with
+  | inl p =>
+    refine (fineFactor_jet_le (by norm_num) hβ0 V u hu p 4 (by decide)).trans ?_
+    apply mul_le_mul_of_nonneg_left _ hβ0
+    unfold fourthJetCoefficient
+    have h : 0≤216*27^4*kernelFourthBudget := by positivity [kernelFourthBudget_pos]
+    norm_num at h ⊢
+    linarith only [h]
+  | inr f =>
+    let q (y : X) := retainedArgument n j V f (u y)
+    have hq : JetBoundAt q x 27 := by
+      simpa only [show (3*9:ℝ)=27 by norm_num] using
+        jet_retainedArgument n j (by norm_num : (0:ℝ) ≤ 9) V f u hu
+    have hqh : (1/2:ℝ) ≤ ‖q x‖ := by
+      obtain ⟨B,hB,he⟩ := hregular
+      dsimp only [q]
+      rw [he]
+      exact retainedArgument_ge_half n j V f B hB
+    have hqu : ‖q x‖ ≤ 1 := retainedArgument_le_one n j V f (u x)
+    have hb := norm_iteratedFDeriv_comp_le (analytic_relativeKernelCost (α*β) 1)
+      hq.1 (by simp : (4:ℕ∞ω) ≤ ω) x
+      (fun i hi => kernel_fourth_budget (mul_nonneg hα hβ0) 1 (q x) hqh hqu i hi)
+      (fun i _ _ => hq.2 i)
+    have he : (fun y => factorValue n j β α V (.inr f) (u y)) =
+        (fun q' : ℍ => relativeKernelCost (α*β) q' 1) ∘ q :=
+      funext (fun y => kernelFactor_retainedArgument n j (α*β) V f (u y))
+    rw [he]
+    apply hb.trans
+    have haβ : α*β+1 ≤ 9*β := by nlinarith only [hβ,mul_le_mul_of_nonneg_right hα8 hβ0]
+    have hp := mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_right haβ kernelFourthBudget_pos.le)
+      (show 0≤(24:ℝ)*27^4 by norm_num)
+    unfold fourthJetCoefficient
+    rw [show ((4:ℕ).factorial:ℝ)=24 by norm_num]
+    nlinarith only [hp,hβ0]
+
 private theorem factor_first_global {n j : ℕ} {α β : ℝ}
     (hα : 0 ≤ α) (hα8 : α ≤ 8) (hβ : 1 ≤ β)
     (V : Field n) (u : X → NoiseConfig n j)
@@ -487,15 +545,13 @@ private theorem shiftedFactor_project (β α : ℝ) (V : Field n) (a : S → Vec
     rw [mask_apply,ite_eq_left hi]
   simp only [shiftedNoise,h₁,h₂]
 
-/-- Uniform mixed derivatives of the actual score and contact on a
-regular local root set. The base constraints concern only this factor. -/
-theorem shiftedFactor_regular_jet {α β : ℝ} (hα : 0 ≤ α) (hα8 : α ≤ 8) (hβ : 1 ≤ β)
+private theorem shiftedFactor_regular_jet_up_to_four {α β : ℝ} (hα : 0 ≤ α) (hα8 : α ≤ 8) (hβ : 1 ≤ β)
     (V : Field n) (a : S → Vector) (ha : ∀ i, ‖a i‖ ≤ (1/66:ℝ))
     (f : FactorIndex n j) (B : HistoryTangent n j)
     (hB : ∀ i ∈ factorSupport n j f, ‖B i‖ ≤ (1/66:ℝ))
-    (k : ℕ) (hk : 1 ≤ k) (hk3 : k ≤ 3) (v : Fin k → HistoryTangent n j × HistoryTangent n j) :
+    (k : ℕ) (hk : 1 ≤ k) (hk4 : k ≤ 4) (v : Fin k → HistoryTangent n j × HistoryTangent n j) :
     |iteratedFDeriv ℝ k (shiftedFactor S β α V a 1 f) (B,0) v| ≤
-      β*jetCoefficient*∏ i, ‖pairedMask (factorSupport n j f) (v i)‖ := by
+      β*(if k≤3 then jetCoefficient else fourthJetCoefficient)*∏ i, ‖pairedMask (factorSupport n j f) (v i)‖ := by
   let P := pairedMask (factorSupport n j f)
   let B' := mask (factorSupport n j f) B
   let F := shiftedFactor S β α V a 1 f
@@ -523,16 +579,48 @@ theorem shiftedFactor_regular_jet {α β : ℝ} (hα : 0 ≤ α) (hα8 : α ≤ 
       by_cases hi : i ∈ S <;>
         simp only [shiftedNoise,hi,dite_true,dite_false,Pi.zero_apply,smul_zero,
           expChart_zero,Pi.one_apply,mul_one,one_mul,add_zero]
-  have hjet := factor_jet hα hα8 hβ V (shiftedNoise S a 1)
-    (x := (B',0)) (shiftedNoise_jet S a 1 B' (fun i => (ha i).trans (by norm_num))
-      (fun i => (hB' i).trans (by norm_num))) f k hk hk3 hreg
-  change ‖iteratedFDeriv ℝ k F (B',0)‖ ≤ _ at hjet
+  have hj := shiftedNoise_jet S a 1 B' (fun i => (ha i).trans (by norm_num))
+    (fun i => (hB' i).trans (by norm_num))
+  have hjet : ‖iteratedFDeriv ℝ k F (B',0)‖ ≤
+      β*(if k≤3 then jetCoefficient else fourthJetCoefficient) := by
+    by_cases hk3 : k≤3
+    · rw [ite_eq_left hk3]
+      exact factor_jet hα hα8 hβ V (shiftedNoise S a 1) hj f k hk hk3 hreg
+    · have he : k=4 := by omega
+      subst k
+      rw [ite_eq_right hk3]
+      exact factor_fourth_jet hα hα8 hβ V (shiftedNoise S a 1) hj f hreg
   change |iteratedFDeriv ℝ k F (B,0) v| ≤ _
   rw [h,ContinuousMultilinearMap.compContinuousLinearMap_apply]
   have hv := (iteratedFDeriv ℝ k F (B',0)).le_opNorm (fun i => P (v i))
   exact (by simpa only [Real.norm_eq_abs] using hv :
     |iteratedFDeriv ℝ k F (B',0) (fun i => P (v i))| ≤ _).trans
     (mul_le_mul_of_nonneg_right hjet (prod_nonneg (fun _ _ => norm_nonneg _)))
+
+/-- Uniform mixed derivatives of the actual score and contact on a
+regular local root set. The base constraints concern only this factor. -/
+theorem shiftedFactor_regular_jet {α β : ℝ} (hα : 0 ≤ α) (hα8 : α ≤ 8) (hβ : 1 ≤ β)
+    (V : Field n) (a : S → Vector) (ha : ∀ i, ‖a i‖ ≤ (1/66:ℝ))
+    (f : FactorIndex n j) (B : HistoryTangent n j)
+    (hB : ∀ i ∈ factorSupport n j f, ‖B i‖ ≤ (1/66:ℝ))
+    (k : ℕ) (hk : 1 ≤ k) (hk3 : k ≤ 3) (v : Fin k → HistoryTangent n j × HistoryTangent n j) :
+    |iteratedFDeriv ℝ k (shiftedFactor S β α V a 1 f) (B,0) v| ≤
+      β*jetCoefficient*∏ i, ‖pairedMask (factorSupport n j f) (v i)‖ := by
+  simpa only [ite_eq_left hk3] using
+    shiftedFactor_regular_jet_up_to_four S hα hα8 hβ V a ha f B hB k hk
+      (hk3.trans (by decide)) v
+
+/-- Fourth-order mixed derivatives of the translated contact on one
+regular support. The constant precedes both volume and history depth. -/
+theorem shiftedFactor_regular_fourth {α β : ℝ} (hα : 0≤α) (hα8 : α≤8) (hβ : 1≤β)
+    (V : Field n) (a : S → Vector) (ha : ∀ i, ‖a i‖≤(1/66:ℝ))
+    (f : FactorIndex n j) (B : HistoryTangent n j)
+    (hB : ∀ i ∈ factorSupport n j f, ‖B i‖≤(1/66:ℝ))
+    (v : Fin 4 → HistoryTangent n j × HistoryTangent n j) :
+    |iteratedFDeriv ℝ 4 (shiftedFactor S β α V a 1 f) (B,0) v| ≤
+      β*fourthJetCoefficient*∏ i, ‖pairedMask (factorSupport n j f) (v i)‖ := by
+  simpa only [ite_eq_right (by decide : ¬(4:ℕ)≤3)] using
+    shiftedFactor_regular_jet_up_to_four S hα hα8 hβ V a ha f B hB 4 (by decide) le_rfl v
 
 /-- Global domination of the first and second translated jets, including
 kernel factors with a zero path mean. -/
@@ -668,6 +756,64 @@ theorem shiftedFactor_taylor {α β : ℝ} (hα : 0 ≤ α) (hα8 : α ≤ 8) (h
     have h := norm_image_sub_le_of_norm_deriv_le_segment_01'
       (fun t _ => (hd t).hasDerivWithinAt) hnorm
     simpa only [Real.norm_eq_abs,one_smul,zero_smul] using h
+
+
+/-- Affine approximation of the contact in the free log coordinates. -/
+private theorem shiftedContact_taylor {α β : ℝ} (hα : 0≤α) (hα8 : α≤8) (hβ : 1≤β)
+    (V : Field n) (a : S → Vector) (ha : ∀ i, ‖a i‖≤(1/66:ℝ))
+    (f : FactorIndex n j) (B Y : HistoryTangent n j)
+    (hB : ∀ i ∈ factorSupport n j f, ‖B i‖≤(1/66:ℝ)) :
+    let F := shiftedFactor S β α V a 1 f
+    let D : HistoryTangent n j × HistoryTangent n j := (0,Y)
+    let H := hessianProbe F D D
+    let J := factorSupport n j f
+    |H (B,0)-H 0-fderiv ℝ H 0 (B,0)| ≤
+      β*fourthJetCoefficient/2*‖mask J B‖^2*‖mask J Y‖^2 := by
+  intro F D H J
+  let R : HistoryTangent n j × HistoryTangent n j := (B,0)
+  have hF : ContDiff ℝ ω F := contDiff_shiftedFactor S β α V a 1 f
+  have hH : ContDiff ℝ ω H := hessianProbe_smooth F hF D D
+  have h := quadratic_taylor_remainder_le H hH R
+    (K := β*fourthJetCoefficient*‖mask J B‖^2*‖mask J Y‖^2) (fun t ht => by
+      have e := hessianProbe_jet F hF D D (t • R) 2 (fun _ : Fin 2 => R)
+      change iteratedFDeriv ℝ 2 H (t • R) _ = _ at e
+      rw [e]
+      have hv : Fin.snoc (Fin.snoc (fun _ : Fin 2 => R) D) D = ![R,R,D,D] := by
+        funext i
+        fin_cases i <;> rfl
+      rw [hv,show t • R=(t • B,0) by simp only [R,Prod.smul_mk,smul_zero]]
+      have hb := shiftedFactor_regular_fourth S hα hα8 hβ V a ha f (t • B)
+        (regular_segment f B hB ht) ![R,R,D,D]
+      simp only [Fin.prod_univ_succ,Fin.prod_univ_zero,Matrix.cons_val_zero,Matrix.cons_val_succ,
+        R,D,norm_pairedMask_fst,norm_pairedMask_snd,mul_one] at hb
+      exact hb.trans_eq (by ring))
+  exact h.trans_eq (by ring)
+
+/-- The linear free displacement in a contact uses the third jet at
+the aligned field, with the original support. -/
+private theorem shiftedContact_linear_le {α β : ℝ} (hα : 0≤α) (hα8 : α≤8) (hβ : 1≤β)
+    (V : Field n) (a : S → Vector) (ha : ∀ i, ‖a i‖≤(1/66:ℝ))
+    (f : FactorIndex n j) (B Y : HistoryTangent n j) :
+    let F := shiftedFactor S β α V a 1 f
+    let D : HistoryTangent n j × HistoryTangent n j := (0,Y)
+    let H := hessianProbe F D D
+    let J := factorSupport n j f
+    |fderiv ℝ H 0 (B,0)| ≤ β*jetCoefficient*‖mask J B‖*‖mask J Y‖^2 := by
+  intro F D H J
+  let R : HistoryTangent n j × HistoryTangent n j := (B,0)
+  have hF : ContDiff ℝ ω F := contDiff_shiftedFactor S β α V a 1 f
+  have he := hessianProbe_jet F hF D D 0 1 (fun _ : Fin 1 => R)
+  have h := shiftedFactor_regular_jet S hα hα8 hβ V a ha f 0
+    (fun i _ => by simp) 3 (by decide) (by decide) ![R,D,D]
+  have hv : Fin.snoc (Fin.snoc (fun _ : Fin 1 => R) D) D = ![R,D,D] := by
+    funext i
+    fin_cases i <;> rfl
+  simp only [iteratedFDeriv_one_apply,hv] at he
+  change |fderiv ℝ H 0 R| ≤ _
+  rw [show fderiv ℝ H 0 R = _ from he]
+  simp only [Fin.prod_univ_three,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,
+    Matrix.head_cons,Matrix.tail_cons,R,D,norm_pairedMask_fst,norm_pairedMask_snd] at h
+  exact h.trans_eq (by ring)
 
 
 theorem factorGroupRay_eq_shiftedFactor (β α : ℝ) (V : Field n) (a A : S → Vector)
@@ -841,10 +987,26 @@ private theorem mixed_at_zero_sub (F : HistoryTangent n j × HistoryTangent n j 
   unfold hessianProbe
   rw [←_root_.sub_apply,←map_sub,Prod.mk_sub_mk,sub_zero]
 
-/-- The actual full-Haar score remainder has a quadratic chord envelope.
-The second contact varies linearly in the regular chord and has a
-quadratic-coupling envelope on the complementary region. -/
-theorem factorGroupRay_remainder_bounds {α β : ℝ} (hα : 0 ≤ α) (hα8 : α ≤ 8) (hβ : 1 ≤ β)
+/-- Linear part of a translated contact in the imaginary free
+quaternion coordinates of its actual noise. -/
+def factorContactLinear (β α : ℝ) (V : Field n) (a A : S → Vector)
+    (m : Complement n j S → Vector) (f : FactorIndex n j) (u : Complement n j S → SU2) : ℝ :=
+  let F := shiftedFactor S β α V a 1 f
+  let D : HistoryTangent n j × HistoryTangent n j := (0,joinSelectedLinear S (A,m))
+  let Z := joinSelectedLinear S (0,fun i => vectorCLM (quaternion (u i)))
+  fderiv ℝ (hessianProbe F D D) 0 (Z,0)
+
+/-- The quadratic contact error on a regular factor support. -/
+def contactQuadraticCoefficient : ℝ := 2*fourthJetCoefficient+4*jetCoefficient
+
+/-- The global contact and its linear subtraction, charged to a
+quadratic tail on the complement of the factor's regular region. -/
+def contactTailCoefficient : ℝ := (4*324*27^2+jetCoefficient)/regularChordMass^2
+
+/-- The full-Haar score remainder and the affine contact remainder
+have quadratic chord bounds. The second contact keeps a global
+envelope on the complement of its factor's regular region. -/
+theorem factorGroupRay_full_remainder_bounds {α β : ℝ} (hα : 0 ≤ α) (hα8 : α ≤ 8) (hβ : 1 ≤ β)
     (V : Field n) (a A : S → Vector) (ha : ∀ i, ‖a i‖ ≤ (1/66:ℝ))
     (m : Complement n j S → Vector) (f : FactorIndex n j)
     (u : Complement n j S → SU2) :
@@ -854,7 +1016,9 @@ theorem factorGroupRay_remainder_bounds {α β : ℝ} (hα : 0 ≤ α) (hα8 : �
     |factorScoreRemainder S β α V a A m f u| ≤ β*scoreRemainderCoefficient*w*s ∧
     |factorScoreRemainder S β α V a A m f u| ≤ β*(864+jetCoefficient)*w ∧
     |deriv (deriv (H u)) 0-deriv (deriv (H 1)) 0| ≤
-      (2*β*jetCoefficient*Real.sqrt s+(2*(2*324*27^2)/regularChordMass^2)*β^2*s^2)*w^2 := by
+      (2*β*jetCoefficient*Real.sqrt s+(2*(2*324*27^2)/regularChordMass^2)*β^2*s^2)*w^2 ∧
+    |deriv (deriv (H u)) 0-deriv (deriv (H 1)) 0-factorContactLinear S β α V a A m f u| ≤
+      (β*contactQuadraticCoefficient*s+β^2*contactTailCoefficient*s^2)*w^2 := by
   intro w s H
   let Y := joinSelectedLinear S (A,m)
   let B := joinSelectedLinear S (0,fun i => logChart (u i))
@@ -897,10 +1061,15 @@ theorem factorGroupRay_remainder_bounds {α β : ℝ} (hα : 0 ≤ α) (hα8 : �
         (abs_sub _ _).trans (add_le_add_left (abs_sub _ _) _)
       _ ≤ _ := (add_le_add (add_le_add hgu hg₀) hℓ).trans_eq (by ring)
   -- Both outputs use the same local chart test.
+  let P := hessianProbe F D D
+  let L := fderiv ℝ P 0
+  have hlin : factorContactLinear S β α V a A m f u = L (Z,0) := rfl
   have hpair :
       |R| ≤ β*scoreRemainderCoefficient*w*s ∧
       |deriv (deriv (H u)) 0-deriv (deriv (H 1)) 0| ≤
-        (2*β*jetCoefficient*Real.sqrt s+(2*(2*324*27^2)/regularChordMass^2)*β^2*s^2)*w^2 := by
+        (2*β*jetCoefficient*Real.sqrt s+(2*(2*324*27^2)/regularChordMass^2)*β^2*s^2)*w^2 ∧
+      |deriv (deriv (H u)) 0-deriv (deriv (H 1)) 0-L (Z,0)| ≤
+        (β*contactQuadraticCoefficient*s+β^2*contactTailCoefficient*s^2)*w^2 := by
     by_cases hgood : s ≤ regularChordMass
     · have hBsq (i : NoiseIndex n j) (hi : i ∈ J) : ‖B i‖^2 ≤ 4*s := by
         by_cases hp : i ∈ S
@@ -977,7 +1146,7 @@ theorem factorGroupRay_remainder_bounds {α β : ℝ} (hα : 0 ≤ α) (hα8 : �
         |hessianProbe F D D (B,0)-hessianProbe F D D 0| ≤ β*jetCoefficient*‖mask J B‖*w^2 at hTaylor
       have hcoef := mul_nonneg hβ0 jetCoefficient_pos.le
       have hw : 0 ≤ w := norm_nonneg _
-      constructor
+      refine ⟨?_,?_,?_⟩
       · rw [heR,hsu,hs₀]
         change |fderiv ℝ F (B,0) D-fderiv ℝ F 0 D-hessianProbe F (Z,0) D 0| ≤ _
         have hΔ := mixed_at_zero_le S hα hα8 hβ V a ha f (B-Z) Y
@@ -1003,11 +1172,31 @@ theorem factorGroupRay_remainder_bounds {α β : ℝ} (hα : 0 ≤ α) (hα8 : �
         refine h.trans ?_
         have hp : 0 ≤ (2*(2*324*27^2)/regularChordMass^2)*β^2*s^2*w^2 := by positivity
         nlinarith only [hp]
+      · rw [hcu',hc₀']
+        change |P (B,0)-P 0-L (Z,0)| ≤ _
+        have ht := shiftedContact_taylor S hα hα8 hβ V a ha f B Y hBsmall
+        change |P (B,0)-P 0-L (B,0)| ≤ β*fourthJetCoefficient/2*‖mask J B‖^2*w^2 at ht
+        have hd := shiftedContact_linear_le S hα hα8 hβ V a ha f (B-Z) Y
+        change |L (B-Z,0)| ≤ β*jetCoefficient*‖mask J (B-Z)‖*w^2 at hd
+        rw [show (B-Z,(0:HistoryTangent n j))=(B,0)-(Z,0) by simp, map_sub] at hd
+        rw [show P (B,0)-P 0-L (Z,0)=
+          (P (B,0)-P 0-L (B,0))+(L (B,0)-L (Z,0)) by ring]
+        apply (abs_add_le _ _).trans
+        have h₁ := mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_left hBmass2
+            (show 0≤β*fourthJetCoefficient/2 by positivity [fourthJetCoefficient_pos])) (sq_nonneg w)
+        have h₂ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hBZ hcoef) (sq_nonneg w)
+        apply (add_le_add (ht.trans h₁) (hd.trans h₂)).trans
+        have htail : 0≤β^2*contactTailCoefficient*s^2*w^2 := by
+          unfold contactTailCoefficient
+          positivity [jetCoefficient_pos]
+        unfold contactQuadraticCoefficient
+        nlinarith only [htail]
     · have ht : 0 < regularChordMass := by norm_num [regularChordMass]
       have hlarge := le_of_not_ge hgood
       have hw : 0 ≤ w := norm_nonneg _
       have hcoef : 0 ≤ 864+jetCoefficient := by positivity [jetCoefficient_pos]
-      constructor
+      refine ⟨?_,?_,?_⟩
       · apply hRglob.trans
         have hb : 864+jetCoefficient ≤ scoreRemainderCoefficient*s := by
           calc
@@ -1028,7 +1217,46 @@ theorem factorGroupRay_remainder_bounds {α β : ℝ} (hα : 0 ≤ α) (hα8 : �
           _ ≤ _ := h
           _ = (2*(2*324*27^2)/regularChordMass^2)*β^2*s^2*w^2 := by ring
           _ ≤ _ := by linarith only [hs']
-  exact ⟨hpair.1,hRglob,hpair.2⟩
+      · have hZc := shiftedContact_linear_le S hα hα8 hβ V a ha f Z Y
+        change |L (Z,0)| ≤ β*jetCoefficient*‖mask J Z‖*w^2 at hZc
+        have hZ' : |L (Z,0)| ≤ β^2*jetCoefficient*w^2 := by
+          refine hZc.trans ?_
+          have h₁ := mul_le_mul_of_nonneg_left hZm (mul_nonneg hβ0 jetCoefficient_pos.le)
+          have h₂ : β*jetCoefficient ≤ β^2*jetCoefficient := by
+            nlinarith only [mul_nonneg (mul_nonneg (sub_nonneg.mpr hβ) hβ0) jetCoefficient_pos.le]
+          exact mul_le_mul_of_nonneg_right ((h₁.trans_eq (mul_one _)).trans h₂) (sq_nonneg w)
+        apply (abs_sub _ _).trans
+        apply (add_le_add ((abs_sub _ _).trans (add_le_add hcu hc₀)) hZ').trans
+        have hquot : 1 ≤ s^2/regularChordMass^2 := (le_div_iff₀ (sq_pos_of_pos ht)).mpr
+          (by simpa only [one_mul] using pow_le_pow_left₀ ht.le hlarge 2)
+        have h := mul_le_mul_of_nonneg_left hquot
+          (show 0≤(4*324*27^2+jetCoefficient)*β^2*w^2 by positivity [jetCoefficient_pos])
+        have hGood : 0≤β*contactQuadraticCoefficient*s*w^2 := by
+          unfold contactQuadraticCoefficient
+          positivity [fourthJetCoefficient_pos,jetCoefficient_pos]
+        unfold contactTailCoefficient
+        calc
+          _ = ((4*324*27^2+jetCoefficient)*β^2*w^2)*1 := by ring
+          _ ≤ _ := h
+          _ = β^2*((4*324*27^2+jetCoefficient)/regularChordMass^2)*s^2*w^2 := by ring
+          _ ≤ _ := by linarith only [hGood]
+  exact ⟨hpair.1,hRglob,hpair.2.1,hlin.symm ▸ hpair.2.2⟩
+
+/-- The original absolute score and contact envelopes. -/
+theorem factorGroupRay_remainder_bounds {α β : ℝ} (hα : 0 ≤ α) (hα8 : α ≤ 8) (hβ : 1 ≤ β)
+    (V : Field n) (a A : S → Vector) (ha : ∀ i, ‖a i‖ ≤ (1/66:ℝ))
+    (m : Complement n j S → Vector) (f : FactorIndex n j)
+    (u : Complement n j S → SU2) :
+    let w := ‖mask (factorSupport n j f) (joinSelectedLinear S (A,m))‖
+    let s := factorChordMass S f u
+    let H := factorGroupRay β α V a A 1 m f
+    |factorScoreRemainder S β α V a A m f u| ≤ β*scoreRemainderCoefficient*w*s ∧
+    |factorScoreRemainder S β α V a A m f u| ≤ β*(864+jetCoefficient)*w ∧
+    |deriv (deriv (H u)) 0-deriv (deriv (H 1)) 0| ≤
+      (2*β*jetCoefficient*Real.sqrt s+(2*(2*324*27^2)/regularChordMass^2)*β^2*s^2)*w^2 := by
+  intro w s H
+  have h := factorGroupRay_full_remainder_bounds S hα hα8 hβ V a A ha m f u
+  exact ⟨h.1,h.2.1,h.2.2.1⟩
 
 end GroupRemainders
 

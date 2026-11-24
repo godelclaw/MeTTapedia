@@ -13,6 +13,12 @@ After integrating the good interior of a realized mask, the two
 regional partitions give the orientation-dependent factors. The
 exterior-only costs and the partition at the original pins give the
 invariant part of the reference weight.
+
+Above the connection threshold the same activation charge controls the
+product of the exterior tail and the quadratic thermal prefactor.
+Fourth moments and spatial covariance for bounded clipped marks then
+give a summable covariance bound for the original marks, at fixed
+history depth. Neither argument changes the pinned law.
 -/
 
 noncomputable section
@@ -22,6 +28,156 @@ set_option backward.isDefEq.respectTransparency.types false
 set_option maxHeartbeats 1400000
 open Finset MeasureTheory
 open scoped Classical Topology
+
+namespace Mettapedia.ProbabilityTheory
+
+open _root_.ProbabilityTheory
+  (covariance variance variance_nonneg variance_le_expectation_sq covariance_fun_sub_left
+    covariance_fun_sub_right)
+open ConditionalMoments (covariance_sq_le_variance_mul)
+open Mettapedia.QuantumTheory.YangMills.CompactTransferGap.IntegralKernel (integrable_continuous_fun)
+
+def clip (L x : ℝ) : ℝ := max (-L) (min L x)
+
+private theorem clip_properties {L : ℝ} (hL : 0 ≤ L) (x : ℝ) :
+    |clip L x| ≤ L ∧ |clip L x| ≤ |x| ∧ |x-clip L x| ≤ |x| := by
+  by_cases hl : x ≤ -L
+  · have hx : x ≤ 0 := hl.trans (neg_nonpos.mpr hL)
+    have he : clip L x = -L := by
+      unfold clip
+      rw [min_eq_right (hx.trans hL),max_eq_left hl]
+    rw [he,abs_neg,abs_of_nonneg hL,abs_of_nonpos hx,abs_of_nonpos (sub_nonpos.mpr hl)]
+    exact ⟨le_rfl,by linarith,by linarith⟩
+  · by_cases hu : L ≤ x
+    · have hx := hL.trans hu
+      have he : clip L x = L := by
+        unfold clip
+        rw [min_eq_left hu,max_eq_right ((neg_nonpos.mpr hL).trans hL)]
+      rw [he,abs_of_nonneg hL,abs_of_nonneg hx,abs_of_nonneg (sub_nonneg.mpr hu)]
+      exact ⟨le_rfl,hu,by linarith⟩
+    · have he : clip L x = x := by
+        unfold clip
+        rw [min_eq_right (le_of_not_ge hu),max_eq_right (le_of_not_ge hl)]
+      rw [he,sub_self,abs_zero]
+      exact ⟨abs_le.mpr ⟨le_of_not_ge hl,le_of_not_ge hu⟩,le_rfl,abs_nonneg _⟩
+
+private theorem clip_squared_tail {L : ℝ} (hL : 0<L) (x : ℝ) :
+    (x-clip L x)^2 ≤ x^4/L^2 := by
+  by_cases hx : |x|≤L
+  · have h := abs_le.mp hx
+    have he : clip L x=x := by rw [clip,min_eq_right h.2,max_eq_right h.1]
+    rw [he,sub_self,zero_pow (by decide : 2≠0)]
+    positivity
+  · have he := (clip_properties hL.le x).2.2
+    have h1 := pow_le_pow_left₀ (abs_nonneg _) he 2
+    have h2 := pow_le_pow_left₀ hL.le (le_of_not_ge hx) 2
+    rw [sq_abs,sq_abs] at h1
+    rw [sq_abs] at h2
+    apply h1.trans
+    apply (le_div_iff₀ (sq_pos_of_pos hL)).mpr
+    exact (mul_le_mul_of_nonneg_left h2 (sq_nonneg x)).trans_eq (by ring)
+
+variable {Ω : Type*} [TopologicalSpace Ω] [CompactSpace Ω]
+  [MeasurableSpace Ω] [BorelSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+
+private theorem memLp_two_continuous (F : C(Ω,ℝ)) : MemLp F 2 μ :=
+  MemLp.of_bound F.continuous.aestronglyMeasurable ‖F‖ (Filter.Eventually.of_forall F.norm_coe_le_norm)
+
+private theorem variance_le_fourthMoment_add_one (F : C(Ω,ℝ)) {M : ℝ}
+    (hM : (∫ x, (F x)^4 ∂μ) ≤ M) : variance F μ ≤ 1+M := by
+  refine (variance_le_expectation_sq F.continuous.aestronglyMeasurable).trans ?_
+  have hi := integral_mono (integrable_continuous_fun μ (F.continuous.pow 2))
+    (integrable_continuous_fun μ ((F.continuous.pow 4).const_add 1))
+    (fun x => show F x^2≤1+F x^4 by nlinarith only [sq_nonneg (F x^2-1/2)])
+  rw [integral_add (integrable_const _) (integrable_continuous_fun μ (F.continuous.pow 4))] at hi
+  simp only [Pi.pow_apply,integral_const,probReal_univ,smul_eq_mul,one_mul] at hi
+  exact hi.trans (by linarith only [hM])
+
+/-- Fourth moments let a bounded-mark spatial covariance estimate act on
+the original marks. Clipping needs only the same mark supports. -/
+theorem abs_covariance_le_of_fourthMoment (F G : C(Ω,ℝ)) {M C k d : ℝ}
+    (hM : 0≤M)
+    (hF : (∫ x, (F x)^4 ∂μ) ≤ M) (hG : (∫ x, (G x)^4 ∂μ) ≤ M)
+    (hclip : ∀ L : ℝ, 0<L →
+      |covariance (fun x => clip L (F x)) (fun x => clip L (G x)) μ| ≤
+        L^2*C*Real.exp (-k*d)) :
+    |covariance F G μ| ≤ (C+2*(1+M))*Real.exp (-(k/3)*d) := by
+  let L := Real.exp (k*d/3)
+  have hL : 0<L := Real.exp_pos _
+  let F' : C(Ω,ℝ) := ⟨fun x=>clip L (F x),
+    continuous_const.max (continuous_const.min F.continuous)⟩
+  let G' : C(Ω,ℝ) := ⟨fun x=>clip L (G x),
+    continuous_const.max (continuous_const.min G.continuous)⟩
+  let I : ℝ := 1+M
+  have hI : 0≤I := by dsimp [I]; positivity
+  have htail (U U' : C(Ω,ℝ)) (he : ∀x, U' x=clip L (U x))
+      (hU : (∫ x, (U x)^4 ∂μ) ≤ M) :
+      variance (fun x=>U x-U' x) μ ≤ M/L^2 := by
+    apply (variance_le_expectation_sq (U.continuous.sub U'.continuous).aestronglyMeasurable).trans
+    have hi := integral_mono (integrable_continuous_fun μ ((U.continuous.sub U'.continuous).pow 2))
+      (integrable_continuous_fun μ ((U.continuous.pow 4).div_const (L^2)))
+      (fun x=>by
+        change (U x-U' x)^2≤(U x)^4/L^2
+        rw [he]
+        exact clip_squared_tail hL (U x))
+    rw [integral_div] at hi
+    exact hi.trans (div_le_div_of_nonneg_right hU (sq_nonneg _))
+  have hF' : (∫ x, (F' x)^4 ∂μ) ≤ M := by
+    apply (integral_mono (integrable_continuous_fun μ (F'.continuous.pow 4))
+      (integrable_continuous_fun μ (F.continuous.pow 4)) (fun x => ?_)).trans hF
+    have hh := pow_le_pow_left₀ (abs_nonneg _) (clip_properties hL.le (F x)).2.1 4
+    change (clip L (F x))^4 ≤ (F x)^4
+    simpa only [show (4:ℕ)=2*2 by decide,pow_mul,sq_abs] using hh
+  have hbound {U V : Ω→ℝ} (hU : MemLp U 2 μ) (hV : MemLp V 2 μ)
+      (hUv : variance U μ ≤ M/L^2) (hVv : variance V μ ≤ I) :
+      |covariance U V μ| ≤ I/L := by
+    apply (sq_le_sq₀ (abs_nonneg _) (div_nonneg hI hL.le)).mp
+    rw [sq_abs]
+    have h := (covariance_sq_le_variance_mul hU hV).trans
+      (mul_le_mul hUv hVv (variance_nonneg _ _) (div_nonneg hM (sq_nonneg _)))
+    refine h.trans ?_
+    rw [div_mul_eq_mul_div,div_pow]
+    exact div_le_div_of_nonneg_right (by dsimp only [I]; nlinarith) (sq_nonneg _)
+  have hCov1 := hbound ((memLp_two_continuous μ F).sub (memLp_two_continuous μ F'))
+    (memLp_two_continuous μ G) (htail F F' (fun _=>rfl) hF)
+    (variance_le_fourthMoment_add_one μ G hG)
+  have hCov2 := hbound ((memLp_two_continuous μ G).sub (memLp_two_continuous μ G'))
+    (memLp_two_continuous μ F') (htail G G' (fun _=>rfl) hG)
+    (variance_le_fourthMoment_add_one μ F' hF')
+  have hc1 := covariance_fun_sub_left (memLp_two_continuous μ F) (memLp_two_continuous μ F')
+    (memLp_two_continuous μ G)
+  have hc2 := covariance_fun_sub_right (memLp_two_continuous μ F') (memLp_two_continuous μ G)
+    (memLp_two_continuous μ G')
+  change |covariance (fun x => F x-F' x) G μ| ≤ I/L at hCov1
+  change |covariance (fun x => G x-G' x) F' μ| ≤ I/L at hCov2
+  rw [hc1] at hCov1
+  rw [_root_.ProbabilityTheory.covariance_comm,hc2] at hCov2
+  calc
+    _ = |(covariance F G μ-covariance F' G μ)+(covariance F' G μ-covariance F' G' μ)+
+        covariance F' G' μ| := by ring_nf
+    _ ≤ |covariance F G μ-covariance F' G μ|+|covariance F' G μ-covariance F' G' μ|+
+        |covariance F' G' μ| :=
+          (abs_add_le _ _).trans (by gcongr; exact abs_add_le _ _)
+    _ ≤ I/L+I/L+L^2*C*Real.exp (-k*d) :=
+      add_le_add (add_le_add hCov1 hCov2) (hclip L hL)
+    _ = _ := by
+      have hi : 1/L = Real.exp (-(k/3)*d) := by
+        dsimp only [L]
+        rw [one_div,←Real.exp_neg]
+        congr 1
+        ring
+      have hh : L^2*Real.exp (-k*d)=Real.exp (-(k/3)*d) := by
+        dsimp only [L]
+        rw [←Real.exp_nat_mul,←Real.exp_add]
+        congr 1
+        push_cast
+        ring
+      rw [show L^2*C*Real.exp (-k*d)=C*(L^2*Real.exp (-k*d)) by ring,hh]
+      rw [show I/L=I*(1/L) by ring,hi]
+      dsimp [I]
+      ring
+
+end Mettapedia.ProbabilityTheory
 
 namespace Mettapedia.QuantumTheory.YangMills.WilsonReplicaExterior
 
@@ -46,7 +202,7 @@ open CompactTransferGap.IntegralKernel (integrable_continuous_fun)
 open WilsonReplicaPartition
 open WilsonReplicaChart
 open WilsonReplicaPaths (Flag shortGraph rootBall mem_rootBall flagSupport flagBound flagBound_nonneg
-  volumeFactor volumeFactor_nonneg failedUnion failedRoots mem_failedRoots measurable_failedUnion connectionEvent
+  volumeFactor volumeFactor_pos volumeFactor_nonneg failedUnion failedRoots mem_failedRoots measurable_failedUnion connectionEvent
   region_flag_connection_le stepBudget connectionThreshold chartTail_budget_le_half one_le_connectionThreshold)
 open WilsonReplicaDisintegration
 open Mettapedia.ProbabilityTheory.ReplicaSwitching (orient connects abs_integral_mul_le_connected)
@@ -1661,6 +1817,215 @@ theorem variance_pinnedLaw_factor_sum_le {α : ℝ} (j : ℕ) (hα : 0 < α) (h�
         (by dsimp only [a]; ring)
     _ ≤ _ := (row_column_bound a w (fun f g => mul_nonneg hq (Real.exp_nonneg _)) hrow hcol).trans_eq (by
       dsimp only [q]
+      ring)
+
+/-- At the same connection threshold the full exterior amplitude has a
+coupling-independent bound. The activation charge controls the product of
+the exterior tail and the quadratic thermal prefactor. -/
+theorem exteriorAmplitude_le_thermal {α β rate r uV uP : ℝ} (j : ℕ)
+    (hα : 0<α) (hβ : 1≤β) (hrate : 0<rate) (hr : 0<r)
+    (huV : 0≤uV)
+    (hthreshold : connectionThreshold α (rate/32)
+      (pathFlagBudget α j rate (r^2/2) uV) uV uP r j ≤ β)
+    (hrπ : r≤Real.pi) :
+    0≤exteriorAmplitude α β j rate r uV uV uP ∧
+      exteriorAmplitude α β j rate r uV uV uP ≤
+        Real.exp (rate/64)*(meanSeriesBound α j rate (r^2/2) uV)^2 := by
+  let η := rate/32
+  let M := volumeFactor (η/8) j
+  let K := pathFlagBudget α j rate (r^2/2) uV
+  let ρ := 2*chartTail α β j uV uP r
+  let Z := meanSeriesBound α j rate (β*r^2/2) uV
+  let Z₀ := meanSeriesBound α j rate (r^2/2) uV
+  let S := stepBudget η K j
+  have hβ₀ : 0≤β := zero_le_one.trans hβ
+  have hη : 0<η := by dsimp only [η]; positivity
+  have hM := volumeFactor_pos (by positivity : 0<η/8) j
+  have hK := pathFlagBudget_nonneg j hα.le hrate (by positivity : 0≤r^2/2) huV
+  have hrow : ρ*(β^2*S) ≤ (1:ℝ)/2 :=
+    chartTail_budget_le_half j hα hη hK hr hrπ hthreshold
+  have hden : 1/2≤1-ρ*(β^2*S) := by linarith only [hrow]
+  have hden' : 0<1-ρ*(β^2*S) := (by norm_num : (0:ℝ)<1/2).trans_le hden
+  have hρ : 0≤ρ := by dsimp only [ρ,chartTail]; positivity
+  have hstep : M*Real.exp (9*η/2) ≤ S := by
+    unfold S stepBudget
+    apply le_add_of_nonneg_right
+    have hd : 0<1-Real.exp (-η/8) := by
+      apply sub_pos.mpr
+      exact Real.exp_lt_one_iff.mpr (by linarith)
+    positivity
+  have he : ρ*β^2*(M*Real.exp (9*η/2)) ≤ 1-ρ*(β^2*S) := by
+    have h := mul_le_mul_of_nonneg_left hstep (mul_nonneg hρ (sq_nonneg β))
+    calc
+      _ ≤ ρ*β^2*S := h
+      _ = ρ*(β^2*S) := by ring
+      _ ≤ (1:ℝ)/2 := hrow
+      _ ≤ _ := hden
+  have hfrac : M*ρ*β^2/(1-ρ*(β^2*S))*Real.exp (9*η/2) ≤ 1 := by
+    rw [div_mul_eq_mul_div]
+    apply (div_le_iff₀ hden').mpr
+    rw [one_mul]
+    calc
+      _ = ρ*β^2*(M*Real.exp (9*η/2)) := by ring
+      _ ≤ _ := he
+  have hb : boundaryBudget α (β*r^2/2) uV ≤ β*boundaryBudget α (r^2/2) uV := by
+    unfold boundaryBudget
+    nlinarith only [mul_nonneg (sub_nonneg.mpr hβ) huV]
+  have hrden : 0<1-Real.exp (-η/2) := sub_pos.mpr (Real.exp_lt_one_iff.mpr (by linarith))
+  let a := 2*Real.exp (rate/2+η)*M/(1-Real.exp (-η/2))
+  have ha : 0≤a := div_nonneg (by positivity) hrden.le
+  have hZ : Z≤β*Z₀ := by
+    dsimp only [Z,Z₀,meanSeriesBound]
+    calc
+      _ = 2+boundaryBudget α (β*r^2/2) uV*a := by dsimp only [a,η]; ring
+      _ ≤ β*(2+boundaryBudget α (r^2/2) uV*a) := by
+        have hh := mul_le_mul_of_nonneg_right hb ha
+        linarith only [hh,hβ]
+      _ = _ := by dsimp only [a,η]; ring
+  have hZ' : 0≤Z := by
+    unfold Z meanSeriesBound boundaryBudget
+    positivity [upperCostFactor_pos hα.le]
+  change 0≤M*ρ/(1-ρ*(β^2*S))*Real.exp (5*η)*Z^2 ∧ _
+  refine ⟨by positivity,?_⟩
+  change M*ρ/(1-ρ*(β^2*S))*Real.exp (5*η)*Z^2 ≤ Real.exp (rate/64)*Z₀^2
+  calc
+    _ ≤ M*ρ/(1-ρ*(β^2*S))*Real.exp (5*η)*(β*Z₀)^2 := by
+      exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hZ' hZ 2) (by positivity)
+    _ = (M*ρ*β^2/(1-ρ*(β^2*S))*Real.exp (9*η/2))*
+        (Real.exp (rate/64)*Z₀^2) := by
+      rw [←show 9*η/2+rate/64 = 5*η by dsimp only [η]; ring,Real.exp_add]
+      ring
+    _ ≤ _ := mul_le_of_le_one_left (by positivity) hfrac
+
+/-- Prefactor for bounded marks at rate `curvedChartRate / 128`.
+The exterior activation threshold pays all powers of the coupling. -/
+def thermalCovarianceAmplitude (α : ℝ) (j : ℕ) (r uV : ℝ) : ℝ :=
+  let rate := curvedChartRate α j
+  Real.exp (rate/2)+(Real.exp (rate/64)/2)*(meanSeriesBound α j rate (r^2/2) uV)^2
+
+/-- A fourth-moment bound on each local mark gives a summable covariance
+estimate under the actual pinned Haar law, at rate `curvedChartRate / 384`. -/
+theorem abs_covariance_curved_pinnedLaw_of_fourthMoment {α : ℝ} (j : ℕ)
+    (hα : 0 < α) (hα8 : α ≤ 8) {β r uV uP : ℝ}
+    (hr : 0 < r) (hrbound : 3*r ≤ curvedRegularRadius α j)
+    (huV : 0 ≤ uV) (huP : 0 ≤ uP)
+    (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate α j ≤ β)
+    (hthreshold : let rate := curvedChartRate α j
+      connectionThreshold α (rate/32) (pathFlagBudget α j rate (r^2/2) uV) uV uP r j ≤ β)
+    {n : ℕ} (V : Field n) {θ : ℝ} (hθ : 0 ≤ θ) (hθsmall : θ ≤ curvedHessianRate α j/1728)
+    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤ θ)
+    (hVbudget : β*θ^2/2 ≤ uV) (P : Finset (NoiseIndex n j)) (ξ : NoiseConfig n j)
+    (hpin : ∀ i ∈ P, ξ i ∈ chartBall r)
+    (hξ : ∀ i ∈ collar n j Pᶜ, i ∉ Pᶜ → β*potential (ξ i) ≤ uP)
+    (l k : Link 4 n) (F G : C(NoiseConfig n j,ℝ))
+    (hF : ∀ x y, (∀ i, dist l (origin n j i) ≤ 4 → x i = y i) → F x = F y)
+    (hG : ∀ x y, (∀ i, dist k (origin n j i) ≤ 4 → x i = y i) → G x = G y)
+    {M : ℝ} (hM : 0 ≤ M)
+    (hFM : (∫ x, (F x)^4 ∂pinnedLaw n j β α V P ξ) ≤ M)
+    (hGM : (∫ x, (G x)^4 ∂pinnedLaw n j β α V P ξ) ≤ M) :
+    |covariance F G (pinnedLaw n j β α V P ξ)| ≤
+      (thermalCovarianceAmplitude α j r uV+2*(1+M))*
+        Real.exp (-(curvedChartRate α j/384)*dist l k) := by
+  let μ := pinnedLaw n j β α V P ξ
+  let rate := curvedChartRate α j
+  let η := rate/32
+  have hrate : 0<rate := by
+    dsimp only [rate,curvedChartRate]
+    positivity [curvedHessianRate_pos hα j,rowBudget_pos]
+  have hβ : 1≤β := (one_le_connectionThreshold α η _ uV uP r j).trans hthreshold
+  have hrπ : r≤Real.pi := by
+    have h := hrbound.trans (curvedRegularRadius_le α j)
+    linarith only [h,hr,Real.pi_gt_three]
+  have hE := exteriorAmplitude_le_thermal j hα hβ hrate hr huV hthreshold hrπ
+  have hrates : (η/4)/3=rate/384 := by dsimp only [η]; ring
+  rw [←show rate = curvedChartRate α j from rfl,←hrates]
+  apply Mettapedia.ProbabilityTheory.abs_covariance_le_of_fourthMoment μ F G hM hFM hGM
+  intro L hL
+  let F' : C(NoiseConfig n j,ℝ) := ⟨fun x => Mettapedia.ProbabilityTheory.clip L (F x),
+    continuous_const.max (continuous_const.min F.continuous)⟩
+  let G' : C(NoiseConfig n j,ℝ) := ⟨fun x => Mettapedia.ProbabilityTheory.clip L (G x),
+    continuous_const.max (continuous_const.min G.continuous)⟩
+  have h := abs_covariance_curved_pinnedLaw_le j hα hα8 hr hrbound huV huP hthermal hthreshold
+    V hθ hθsmall hV hVbudget P ξ hpin hξ l k F' G'
+    (fun x y h => congrArg (Mettapedia.ProbabilityTheory.clip L) (hF x y h))
+    (fun x y h => congrArg (Mettapedia.ProbabilityTheory.clip L) (hG x y h))
+    (fun x => (Mettapedia.ProbabilityTheory.clip_properties hL.le (F x)).1)
+    (fun x => (Mettapedia.ProbabilityTheory.clip_properties hL.le (G x)).1)
+  apply h.trans
+  change L*L*(Real.exp (rate/2)*Real.exp (-η*dist l k)+
+    (exteriorAmplitude α β j rate r uV uV uP/2)*Real.exp (-(η/4)*dist l k)) ≤ _
+  have he : Real.exp (-η*dist l k) ≤ Real.exp (-(η/4)*dist l k) := by
+    apply Real.exp_le_exp.mpr
+    nlinarith only [mul_nonneg (show 0≤η by positivity) (dist_nonneg (x:=l) (y:=k))]
+  have hb := mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right hE.2 (by norm_num : (0:ℝ)≤2))
+    (Real.exp_nonneg (-(η/4)*dist l k))
+  have ht := add_le_add (mul_le_mul_of_nonneg_left he (Real.exp_nonneg (rate/2))) hb
+  refine (mul_le_mul_of_nonneg_left ht (mul_nonneg hL.le hL.le)).trans_eq ?_
+  dsimp only [thermalCovarianceAmplitude,rate]
+  ring
+
+/-- The true score variance of a weighted sum of local factors, with
+no power of the coupling multiplying the fourth-moment budget. -/
+theorem variance_pinnedLaw_factor_sum_of_fourthMoment {α : ℝ} (j : ℕ)
+    (hα : 0 < α) (hα8 : α ≤ 8) {β r uV uP : ℝ}
+    (hr : 0 < r) (hrbound : 3*r ≤ curvedRegularRadius α j)
+    (huV : 0 ≤ uV) (huP : 0 ≤ uP)
+    (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate α j ≤ β)
+    (hthreshold : let rate := curvedChartRate α j
+      connectionThreshold α (rate/32) (pathFlagBudget α j rate (r^2/2) uV) uV uP r j ≤ β)
+    {n : ℕ} (V : Field n) {θ : ℝ} (hθ : 0 ≤ θ) (hθsmall : θ ≤ curvedHessianRate α j/1728)
+    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤ θ)
+    (hVbudget : β*θ^2/2 ≤ uV) (P : Finset (NoiseIndex n j)) (ξ : NoiseConfig n j)
+    (hpin : ∀ i ∈ P, ξ i ∈ chartBall r)
+    (hξ : ∀ i ∈ collar n j Pᶜ, i ∉ Pᶜ → β*potential (ξ i) ≤ uP)
+    (J : Finset (FactorIndex n j)) (hJ : ∀ f : J, (factorSupport n j f).Nonempty)
+    (F : J → C(NoiseConfig n j,ℝ)) (w : J → ℝ)
+    (hF : ∀ (f : J) x y, (∀ i ∈ factorSupport n j f, x i = y i) → F f x = F f y)
+    {M : ℝ} (hM : 0 ≤ M)
+    (h4 : ∀ f, (∫ x, (F f x)^4 ∂pinnedLaw n j β α V P ξ) ≤ M) :
+    variance (fun x => ∑ f, w f*F f x) (pinnedLaw n j β α V P ξ) ≤
+      (67*volumeFactor (curvedChartRate α j/384) j*
+        (thermalCovarianceAmplitude α j r uV+2*(1+M)))*∑ f, (w f)^2 := by
+  let μ := pinnedLaw n j β α V P ξ
+  let o (f : J) : NoiseIndex n j := (hJ f).choose
+  have ho (f : J) : o f ∈ factorSupport n j f := (hJ f).choose_spec
+  let l (f : J) : Link 4 n := origin n j (o f)
+  let η := curvedChartRate α j/384
+  have hη : 0<η := by
+    dsimp only [η,curvedChartRate]
+    positivity [curvedHessianRate_pos hα j,rowBudget_pos]
+  have hdep (f : J) (x y : NoiseConfig n j)
+      (h : ∀ i, dist (l f) (origin n j i) ≤ 4 → x i = y i) : F f x = F f y :=
+    hF f x y (fun i hi => h i (factorSupport_distance n j f _ _ (ho f) hi))
+  have hmem (f : J) : MemLp (F f) 2 μ :=
+    MemLp.of_bound (F f).continuous.aestronglyMeasurable ‖F f‖
+      (Filter.Eventually.of_forall (F f).norm_coe_le_norm)
+  let q := thermalCovarianceAmplitude α j r uV+2*(1+M)
+  let a (f g : J) := q*Real.exp (-η*dist (l f) (l g))
+  have hq : 0≤q := by unfold q thermalCovarianceAmplitude; positivity
+  have hpair (f g : J) : |covariance (F f) (F g) μ| ≤ a f g :=
+    abs_covariance_curved_pinnedLaw_of_fourthMoment j hα hα8 hr hrbound huV huP hthermal hthreshold
+      V hθ hθsmall hV hVbudget P ξ hpin hξ (l f) (l g) (F f) (F g) (hdep f) (hdep g) hM (h4 f) (h4 g)
+  have hrow (f : J) : ∑ g, a f g ≤ q*(67*volumeFactor η j) := by
+    change (∑ g : J, q*Real.exp (-η*dist (l f) (l g))) ≤ _
+    rw [←mul_sum]
+    exact mul_le_mul_of_nonneg_left (sum_exp_factor_roots_le J o ho hη (l f)) hq
+  have hcol (g : J) : ∑ f, a f g ≤ q*(67*volumeFactor η j) := by
+    simpa only [a,dist_comm (l g)] using hrow g
+  rw [variance_fun_sum (fun f => (hmem f).const_mul (w f))]
+  calc
+    _ ≤ ∑ f, ∑ g, a f g * |w f| * |w g| := by
+      apply sum_le_sum
+      intro f _
+      apply sum_le_sum
+      intro g _
+      rw [covariance_const_mul_left,covariance_const_mul_right]
+      apply (le_abs_self _).trans
+      rw [abs_mul,abs_mul]
+      exact (mul_le_mul_of_nonneg_left
+        (mul_le_mul_of_nonneg_left (hpair f g) (abs_nonneg (w g))) (abs_nonneg (w f))).trans_eq (by ring)
+    _ ≤ _ := (row_column_bound a w (fun f g => mul_nonneg hq (Real.exp_nonneg _)) hrow hcol).trans_eq (by
+      dsimp only [q,η]
       ring)
 
 end FactorVariance

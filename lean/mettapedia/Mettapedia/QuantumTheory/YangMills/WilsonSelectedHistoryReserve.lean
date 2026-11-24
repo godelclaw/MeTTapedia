@@ -5,6 +5,7 @@ Authors: Oruzi
 -/
 import Mettapedia.QuantumTheory.YangMills.WilsonSelectedFactorResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonReplicaExterior
+import Mettapedia.QuantumTheory.YangMills.WilsonHaarColor
 
 /-!
 # Signed response of selected Wilson history coordinates
@@ -12,7 +13,14 @@ import Mettapedia.QuantumTheory.YangMills.WilsonReplicaExterior
 Local Haar fluctuations enter the response through the contact and the
 variance of the translated score. The affine part of the complete score
 cancels at the aligned history. Quadratic chord moments and spatial
-covariance control pay the remaining terms on the full pinned Haar law.
+covariance control pay the remaining terms on the full pinned Haar law. Fourth chord moments and
+bounded-mark covariance imply a coupling-independent allowance for the
+translated score variance at each fixed depth. The contact retains
+its exact affine mean and has an additive remainder. Colour symmetry
+cancels the affine mean at identity retention and identity pins.
+For selected current roots there the leading kinetic coefficient is
+uniform in depth, while the additive loss and threshold retain their
+history-depth dependence.
 -/
 
 noncomputable section
@@ -43,7 +51,8 @@ open WilsonHistoryCollarConcentration (pinnedLaw curvedNoiseSourceRate curvedNoi
 open WilsonCollarNormalization (pinnedLaw_chordMass_scaled_moment)
 open WilsonReplicaPaths (volumeFactor volumeFactor_nonneg connectionThreshold one_le_connectionThreshold)
 open WilsonReplicaChart (pathFlagBudget)
-open WilsonReplicaExterior (curvedChartRate meanSeriesBound variance_pinnedLaw_factor_sum_le)
+open WilsonReplicaExterior (curvedChartRate meanSeriesBound variance_pinnedLaw_factor_sum_le
+  thermalCovarianceAmplitude variance_pinnedLaw_factor_sum_of_fourthMoment)
 open WilsonHistoryLocalConfinement (curvedHessianRate curvedHessianRate_pos curvedRegularRadius)
 open WilsonWeightedHistoryHessian (curvedRegularRadius_le rowBudget_pos)
 open WilsonCollarSpatial (HistoryBounds)
@@ -238,9 +247,18 @@ private theorem mask_empty_support (f : FactorIndex n j)
   funext i
   rw [mask_apply,ite_eq_right (fun hi => hf ⟨i,hi⟩),Pi.zero_apply]
 
-/-- Fluctuations of the entire nonlinear score remainder cost at most
-`sqrt β` times the mass of its translated direction. -/
-theorem variance_sum_factorScoreRemainder {α β r uV uP : ℝ} (hα : 0 < α) (hα8 : α ≤ 8)
+/-- The fourth moment allowance of one score factor divided by its
+direction weight, using the exact full pinned law. -/
+def scoreFourthMoment (α : ℝ) (j : ℕ) (uV uP : ℝ) : ℝ :=
+  24*(2*scoreRemainderCoefficient*factorChordScale α j uV uP/
+    curvedNoiseSourceRate α j)^4*Real.exp 1
+
+/-- The signed reserve's variance allowance at fixed depth. -/
+def thermalScoreVariance (α : ℝ) (j : ℕ) (r uV uP : ℝ) : ℝ :=
+  67*volumeFactor (curvedChartRate α j/384) j*
+    (thermalCovarianceAmplitude α j r uV+2*(1+scoreFourthMoment α j uV uP))
+
+private theorem variance_sum_factorScoreRemainder_estimates {α β r uV uP : ℝ} (hα : 0 < α) (hα8 : α ≤ 8)
     (hr : 0 < r) (hrbound : 3*r ≤ curvedRegularRadius α j)
     (huV : 0 ≤ uV) (huP : 0 ≤ uP)
     (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate α j ≤ β)
@@ -255,7 +273,9 @@ theorem variance_sum_factorScoreRemainder {α β r uV uP : ℝ} (hα : 0 < α) (
     let μ := pinnedLaw n j β α V S (selectedPins S a)
     let Y := joinSelectedLinear S (A,m)
     variance (fun x => ∑ f, factorScoreRemainder S β α V a A m f (fun i => x i)) μ ≤
-      (67*scoreVarianceLoss α j r uV uP)*Real.sqrt β*coordinateMass Y := by
+      (67*scoreVarianceLoss α j r uV uP)*Real.sqrt β*coordinateMass Y ∧
+    variance (fun x => ∑ f, factorScoreRemainder S β α V a A m f (fun i => x i)) μ ≤
+      (67*thermalScoreVariance α j r uV uP)*coordinateMass Y := by
   intro μ Y
   let rate := curvedChartRate α j
   let η := rate/32
@@ -332,6 +352,33 @@ theorem variance_sum_factorScoreRemainder {α β r uV uP : ℝ} (hα : 0 < α) (
     V hθ hθsmall hV hVbudget S _ hp hξ J hJ F (fun f => w f) hdep hB hL hsup hvar
   change variance (fun x => ∑ f : J, w f*F f x) μ ≤
     scoreVarianceLoss α j r uV uP*Real.sqrt β*∑ f : J, (w f)^2 at h
+  let M := scoreFourthMoment α j uV uP
+  let D := thermalScoreVariance α j r uV uP
+  have hM : 0 ≤ M := by unfold M scoreFourthMoment; positivity
+  have hcoeff : 0 ≤ scoreRemainderCoefficient :=
+    (mul_nonneg (by norm_num) jetCoefficient_pos.le).trans (le_max_left _ _)
+  have h4 (f : J) : (∫ x, (F f x)^4 ∂μ) ≤ M := by
+    have h := integral_mono (integrable_continuous_fun μ ((F f).continuous.pow 4))
+      (integrable_continuous_fun μ
+        (((continuous_factorChord S f.val).pow 4).const_mul ((β*scoreRemainderCoefficient)^4)))
+      (fun x => by
+        change (F f x)^4 ≤ (β*scoreRemainderCoefficient)^4*
+          (factorChordMass S f.val (fun i => x i))^4
+        rw [←mul_pow]
+        have h := pow_le_pow_left₀ (abs_nonneg _) (hR f x) 4
+        simpa only [show (4:ℕ)=2*2 by decide,pow_mul,sq_abs] using h)
+    simp only [Pi.pow_apply] at h
+    rw [integral_const_mul] at h
+    apply h.trans
+    have hm := factorChord_moment hα hβ0 huV huP V hVaction _ hξ f.val 4
+    refine (mul_le_mul_of_nonneg_left hm (pow_nonneg (mul_nonneg hβ0.le hcoeff) _)).trans_eq ?_
+    dsimp only [M,scoreFourthMoment]
+    have hb := ne_of_gt hβ0
+    rw [show ((4:ℕ).factorial:ℝ)=24 by norm_num]
+    field_simp [hb]
+  have hthermalVariance := variance_pinnedLaw_factor_sum_of_fourthMoment j hα hα8 hr hrbound huV huP
+    hthermal hthreshold V hθ hθsmall hV hVbudget S _ hp hξ J hJ F (fun f => w f) hdep hM h4
+  change variance (fun x => ∑ f : J, w f*F f x) μ ≤ D*∑ f : J, (w f)^2 at hthermalVariance
   have hzero {f : FactorIndex n j} {x : NoiseConfig n j} (he : w f = 0) : R f x = 0 := by
     have hx := (hpoint f x).2.1
     change |R f x| ≤ β*L*w f at hx
@@ -354,7 +401,7 @@ theorem variance_sum_factorScoreRemainder {α β r uV uP : ℝ} (hα : 0 < α) (
         · rw [ite_eq_left hf]
         · rw [ite_eq_right hf]
           exact (hzero (by dsimp only [w]; rw [mask_empty_support f hf,norm_zero])).symm
-  rw [funext hS] at h
+  rw [funext hS] at h hthermalVariance
   have hmass : (∑ f : J, (w f)^2) ≤ 67*coordinateMass Y := by
     rw [show (∑ f : J, (w f.val)^2) = ∑ f ∈ J, (w f)^2 from
       sum_attach J (fun f => (w f)^2)]
@@ -367,8 +414,217 @@ theorem variance_sum_factorScoreRemainder {α β r uV uP : ℝ} (hα : 0 < α) (
     have hC : 0 ≤ C := by dsimp only [C]; positivity [volumeFactor_nonneg (by positivity : 0 < η/8) j]
     change 0 ≤ 67*volumeFactor (η/32) j*B^(7/8:ℝ)*(L^2*C)^(1/8:ℝ)
     positivity [volumeFactor_nonneg (by positivity : 0 < η/32) j]
-  refine h.trans ((mul_le_mul_of_nonneg_left hmass (mul_nonneg hcoef (Real.sqrt_nonneg _))).trans_eq ?_)
-  ring
+  have hD : 0 ≤ D := by
+    dsimp only [D,thermalScoreVariance,thermalCovarianceAmplitude]
+    have hrate : 0 < curvedChartRate α j := by
+      unfold curvedChartRate
+      positivity [curvedHessianRate_pos hα j,rowBudget_pos]
+    positivity [volumeFactor_nonneg (by positivity : 0 < curvedChartRate α j/384) j]
+
+  constructor
+  · refine h.trans ((mul_le_mul_of_nonneg_left hmass
+      (mul_nonneg hcoef (Real.sqrt_nonneg _))).trans_eq ?_)
+    ring
+  · exact hthermalVariance.trans ((mul_le_mul_of_nonneg_left hmass hD).trans_eq
+      (by dsimp only [D]; ring))
+
+/-- Fluctuations of the entire nonlinear score remainder cost at most
+`sqrt β` times the mass of its translated direction. -/
+theorem variance_sum_factorScoreRemainder {α β r uV uP : ℝ} (hα : 0 < α) (hα8 : α ≤ 8)
+    (hr : 0 < r) (hrbound : 3*r ≤ curvedRegularRadius α j)
+    (huV : 0 ≤ uV) (huP : 0 ≤ uP)
+    (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate α j ≤ β)
+    (hthreshold : let rate := curvedChartRate α j
+      connectionThreshold α (rate/32) (pathFlagBudget α j rate (r^2/2) uV) uV uP r j ≤ β)
+    (V : Field n) {θ : ℝ} (hθ : 0 ≤ θ) (hθsmall : θ ≤ curvedHessianRate α j/1728)
+    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i)))-1‖ ≤ θ)
+    (hVbudget : β*θ^2/2 ≤ uV)
+    (a A : S → Vector) (ha : ∀ i, ‖a i‖ < r)
+    (hξ : ∀ i ∈ collar n j Sᶜ, i ∉ Sᶜ → β*potential (selectedPins S a i) ≤ uP)
+    (m : Complement n j S → Vector) :
+    let μ := pinnedLaw n j β α V S (selectedPins S a)
+    let Y := joinSelectedLinear S (A,m)
+    variance (fun x => ∑ f, factorScoreRemainder S β α V a A m f (fun i => x i)) μ ≤
+      (67*scoreVarianceLoss α j r uV uP)*Real.sqrt β*coordinateMass Y := by
+  exact (variance_sum_factorScoreRemainder_estimates hα hα8 hr hrbound huV huP hthermal
+    hthreshold V hθ hθsmall hV hVbudget a A ha hξ m).1
+
+/-- After the complete affine response is subtracted, the variance of
+the actual score has a coupling-independent bound per unit direction
+mass. The depth, geometry and thermal budgets are explicit. -/
+theorem variance_sum_factorScoreRemainder_thermal {α β r uV uP : ℝ} (hα : 0 < α) (hα8 : α ≤ 8)
+    (hr : 0 < r) (hrbound : 3*r ≤ curvedRegularRadius α j)
+    (huV : 0 ≤ uV) (huP : 0 ≤ uP)
+    (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate α j ≤ β)
+    (hthreshold : let rate := curvedChartRate α j
+      connectionThreshold α (rate/32) (pathFlagBudget α j rate (r^2/2) uV) uV uP r j ≤ β)
+    (V : Field n) {θ : ℝ} (hθ : 0 ≤ θ) (hθsmall : θ ≤ curvedHessianRate α j/1728)
+    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i)))-1‖ ≤ θ)
+    (hVbudget : β*θ^2/2 ≤ uV)
+    (a A : S → Vector) (ha : ∀ i, ‖a i‖ < r)
+    (hξ : ∀ i ∈ collar n j Sᶜ, i ∉ Sᶜ → β*potential (selectedPins S a i) ≤ uP)
+    (m : Complement n j S → Vector) :
+    let μ := pinnedLaw n j β α V S (selectedPins S a)
+    let Y := joinSelectedLinear S (A,m)
+    variance (fun x => ∑ f, factorScoreRemainder S β α V a A m f (fun i => x i)) μ ≤
+      (67*thermalScoreVariance α j r uV uP)*coordinateMass Y := by
+  exact (variance_sum_factorScoreRemainder_estimates hα hα8 hr hrbound huV huP hthermal
+    hthreshold V hθ hθsmall hV hVbudget a A ha hξ m).2
+
+open SU2WilsonAveragedHaarHistory (HistoryTangent)
+open SU2WilsonAveragedFixedRoot (fixedWeight fixedCost)
+open SU2WilsonAveragedSmallFieldHessian (fixedChartCost)
+open SU2WilsonCoordinates (continuous_quaternion vector continuous_vector vectorCLM_apply)
+open WilsonSelectedFactorResponse (factorContactLinear shiftedFactor contactQuadraticCoefficient
+  contactTailCoefficient fourthJetCoefficient_pos factorGroupRay_full_remainder_bounds)
+open Mettapedia.Analysis.DirectionalTaylor (hessianProbe)
+open WilsonHistoryCollarConcentration (integral_pinnedLaw)
+open WilsonBlockElimination (expectation)
+
+private theorem continuous_factorContactLinear (β α : ℝ) (V : Field n) (a A : S → Vector)
+    (m : Complement n j S → Vector) (f : FactorIndex n j) :
+    Continuous (factorContactLinear S β α V a A m f) := by
+  let F := shiftedFactor S β α V a 1 f
+  let D : HistoryTangent n j × HistoryTangent n j := (0,joinSelectedLinear S (A,m))
+  have h : Continuous (fun u : Complement n j S → SU2 => fun i => vectorCLM (quaternion (u i))) :=
+    continuous_pi fun i => vectorCLM.continuous.comp (continuous_quaternion.comp (continuous_apply i))
+  exact (fderiv ℝ (hessianProbe F D D) 0).continuous.comp
+    (((joinSelectedLinear S).continuous.comp (continuous_const.prodMk h)).prodMk continuous_const)
+
+/-- The thermal contact error after its exact affine mean is retained. -/
+def thermalContactLoss (α : ℝ) (j : ℕ) (uV uP : ℝ) : ℝ :=
+  let σ := curvedNoiseSourceRate α j
+  let a := factorChordScale α j uV uP
+  contactQuadraticCoefficient*(2*a*Real.exp 1/σ)+contactTailCoefficient*(8*a^2*Real.exp 1/σ^2)
+
+private theorem factorContact_error_with_mean {α β uV uP : ℝ}
+    (hα : 0 < α) (hα8 : α ≤ 8) (hβ : 1 ≤ β)
+    (huV : 0 ≤ uV) (huP : 0 ≤ uP) (V : Field n)
+    (hV : ∀ p, β*SU2WilsonAssembly.ScaleTwo.plaquetteAction p V ≤ uV)
+    (a A : S → Vector) (ha : ∀ i, ‖a i‖ ≤ (1/66:ℝ))
+    (hξ : ∀ i ∈ collar n j Sᶜ, i ∉ Sᶜ → β*potential (selectedPins S a i) ≤ uP)
+    (m : Complement n j S → Vector) (f : FactorIndex n j) :
+    let μ := pinnedLaw n j β α V S (selectedPins S a)
+    let w := ‖mask (factorSupport n j f) (joinSelectedLinear S (A,m))‖
+    let H (u : Complement n j S → SU2) := deriv (deriv (factorGroupRay β α V a A 1 m f u)) 0
+    let L := factorContactLinear S β α V a A m f
+    |(∫ x, H (fun i => x i) ∂μ)-H 1-(∫ x, L (fun i => x i) ∂μ)| ≤
+      thermalContactLoss α j uV uP*w^2 := by
+  intro μ w H L
+  let s (x : NoiseConfig n j) := factorChordMass S f (fun i => x i)
+  let σ := curvedNoiseSourceRate α j
+  let K := factorChordScale α j uV uP
+  let D (x : NoiseConfig n j) := H (fun i=>x i)-H 1-L (fun i=>x i)
+  let E (x : NoiseConfig n j) :=
+    (β*contactQuadraticCoefficient*s x+β^2*contactTailCoefficient*(s x)^2)*w^2
+  have hβ0 := zero_lt_one.trans_le hβ
+  have hσ := curvedNoiseSourceRate_pos hα j
+  have hs := continuous_factorChord S f
+  have hH : Continuous (fun x : NoiseConfig n j => H (fun i=>x i)) :=
+    (continuous_factorGroupRay_jets β α V a A 1 m f).2.comp
+      (continuous_pi (fun i=>continuous_apply i.val))
+  have hL : Continuous (fun x : NoiseConfig n j=>L (fun i=>x i)) :=
+    (continuous_factorContactLinear β α V a A m f).comp
+      (continuous_pi (fun i=>continuous_apply i.val))
+  have hD : Continuous D := (hH.sub continuous_const).sub hL
+  have hE : Continuous E := by dsimp only [E]; fun_prop
+  have hp (x : NoiseConfig n j) : |D x| ≤ E x :=
+    (factorGroupRay_full_remainder_bounds S hα.le hα8 hβ V a A ha m f
+      (fun i=>x i)).2.2.2
+  have h1 := factorChord_moment hα hβ0 huV huP V hV _ hξ f 1
+  have h2 := factorChord_moment hα hβ0 huV huP V hV _ hξ f 2
+  have h1' : β*(∫ x,s x ∂μ) ≤ 2*K*Real.exp 1/σ := by
+    simp only [pow_one,Nat.factorial_one,Nat.cast_one,one_mul] at h1
+    refine (mul_le_mul_of_nonneg_left h1 hβ0.le).trans_eq ?_
+    change β*(2*K/(β*σ)*Real.exp 1) = _
+    field_simp
+  have h2' : β^2*(∫ x,(s x)^2 ∂μ) ≤ 8*K^2*Real.exp 1/σ^2 := by
+    refine (mul_le_mul_of_nonneg_left h2 (sq_nonneg β)).trans_eq ?_
+    change β^2*(2*(2*K/(β*σ))^2*Real.exp 1) = _
+    field_simp
+    ring
+  have hQ : 0 ≤ contactQuadraticCoefficient := by
+    unfold contactQuadraticCoefficient
+    positivity [fourthJetCoefficient_pos,jetCoefficient_pos]
+  have hT : 0 ≤ contactTailCoefficient := by unfold contactTailCoefficient; positivity [jetCoefficient_pos]
+  calc
+    _ = |∫ x,D x ∂μ| := by
+      have he : (∫ x,D x ∂μ) = (∫ x,H (fun i=>x i) ∂μ)-H 1-
+          (∫ x,L (fun i=>x i) ∂μ) := by
+        have h₁ : Integrable (fun x : NoiseConfig n j=>H (fun i=>x i)-H 1) μ :=
+          integrable_continuous_fun μ (hH.sub continuous_const)
+        have h₂ : Integrable (fun x : NoiseConfig n j=>L (fun i=>x i)) μ :=
+          integrable_continuous_fun μ hL
+        unfold D
+        rw [integral_sub h₁ h₂,
+          integral_sub (integrable_continuous_fun μ hH) (integrable_const (H 1))]
+        simp
+      rw [he]
+    _ ≤ ∫ x,|D x| ∂μ := abs_integral_le_integral_abs
+    _ ≤ ∫ x,E x ∂μ :=
+      integral_mono (integrable_continuous_fun μ hD.abs) (integrable_continuous_fun μ hE) hp
+    _ = (contactQuadraticCoefficient*(β*(∫ x,s x ∂μ))+
+          contactTailCoefficient*(β^2*(∫ x,(s x)^2 ∂μ)))*w^2 := by
+      have h₁ : Integrable (fun x => β*contactQuadraticCoefficient*s x) μ :=
+        integrable_continuous_fun μ (hs.const_mul _)
+      have h₂ : Integrable (fun x => β^2*contactTailCoefficient*(s x)^2) μ :=
+        integrable_continuous_fun μ ((hs.pow 2).const_mul _)
+      unfold E
+      rw [integral_mul_const,integral_add h₁ h₂,integral_const_mul,integral_const_mul]
+      ring
+    _ ≤ _ := mul_le_mul_of_nonneg_right
+      (add_le_add (mul_le_mul_of_nonneg_left h1' hQ) (mul_le_mul_of_nonneg_left h2' hT))
+      (sq_nonneg w)
+
+private theorem integral_pinned_first_color_zero (β α : ℝ) (i : Complement n j S) (k : Fin 3) :
+    (∫ x : NoiseConfig n j, vector (x i.val) k ∂pinnedLaw n j β α 1 S (selectedPins S 0)) = 0 := by
+  let F := fun x : NoiseConfig n j=>vector (x i.val) k
+  have hF : Continuous F :=
+    (EuclideanSpace.proj k).continuous.comp (continuous_vector.comp (continuous_apply i.val))
+  rw [integral_pinnedLaw n j β α 1 S (selectedPins S 0) F hF.measurable]
+  have h (u : Complement n j S → SU2) :
+      fixedWeight n j β α 1 (fill S (selectedPins S 0) u)=WilsonHaarColor.fiberWeight n j β α S u := by
+    rw [WilsonHaarColor.freeFiberWeight_apply,WilsonCurrentWard.freeHistory_one_eq_fixedRootMap]
+    have he : fill S (selectedPins S 0) u=WilsonHaarColor.fillComplement S u := by
+      funext l
+      by_cases hl : l∈S <;> simp only [fill,selectedPins,Pi.zero_apply,expChart_zero,
+        WilsonHaarColor.fillComplement,hl,dite_true,dite_false]
+    rw [he]
+    rfl
+  have he (u : Complement n j S → SU2) :
+      F (fill S (selectedPins S 0) u)=WilsonHaarColor.colorMark i k u := by
+    simp only [F,fill,dite_eq_right i.property,WilsonHaarColor.colorMark,ContinuousMap.coe_mk]
+  dsimp only
+  simp_rw [h,he]
+  rw [←MeasureTheory.volume_pi]
+  exact WilsonHaarColor.fiber_first_color_zero n j β α S i k
+
+private theorem integral_identity_factorContactLinear_zero (β α : ℝ) (A : S → Vector)
+    (m : Complement n j S → Vector) (f : FactorIndex n j) :
+    (∫ x : NoiseConfig n j, factorContactLinear S β α 1 0 A m f (fun i=>x i)
+      ∂pinnedLaw n j β α 1 S (selectedPins S 0))=0 := by
+  let μ := pinnedLaw n j β α 1 S (selectedPins S 0)
+  let b (x : NoiseConfig n j) : Complement n j S → Vector := fun i=>vector (x i.val)
+  have hc : Continuous b := continuous_pi (fun i=>continuous_vector.comp (continuous_apply i.val))
+  have hI : Integrable b μ :=
+    hc.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  have hb : (∫ x,b x ∂μ)=0 := by
+    funext i
+    ext k
+    let L := (EuclideanSpace.proj k).comp
+      (ContinuousLinearMap.proj (R:=ℝ) (φ:=fun _ : Complement n j S => Vector) i)
+    change L (∫ x,b x ∂μ)=0
+    rw [←L.integral_comp_comm hI]
+    exact integral_pinned_first_color_zero β α i k
+  let H := HistoryTangent n j
+  let D : H × H := (0,joinSelectedLinear S (A,m))
+  let F := shiftedFactor S β α 1 0 1 f
+  let J : (Complement n j S → Vector) →L[ℝ] H × H :=
+    (ContinuousLinearMap.inl ℝ H H).comp
+      ((joinSelectedLinear S).comp (ContinuousLinearMap.inr ℝ (S → Vector) (Complement n j S → Vector)))
+  let L := (fderiv ℝ (hessianProbe F D D) 0).comp J
+  change (∫ x,L (b x) ∂μ)=0
+  rw [L.integral_comp_comm hI,hb,map_zero]
 
 /-- The two derivatives of the genuine ray on a free group field. -/
 private theorem rayCost_jets_eq_factor_sums (β α : ℝ) (V : Field n) (a A : S → Vector)
@@ -491,6 +747,91 @@ theorem selectedLogCost_full_law_second (β α : ℝ) (V : Field n) (a A : S →
     _ = _ := by
       rw [funext hcontact,hI,funext hscore,variance_add_const hRT.aestronglyMeasurable,
         variance_pinnedLaw_eq_ray β α V a A m Rsum hR.measurable]
+
+/-- Additive error after retaining the mean affine contact of the
+translated score. The coefficients are chosen before `β` and volume
+at each fixed history depth. -/
+def thermalResponseLoss (α : ℝ) (j : ℕ) (r uV uP : ℝ) : ℝ :=
+  67*(thermalContactLoss α j uV uP+thermalScoreVariance α j r uV uP)
+
+private theorem thermalContactLoss_nonneg {α : ℝ} (hα : 0<α) (j : ℕ) (uV uP : ℝ) :
+    0≤thermalContactLoss α j uV uP := by
+  unfold thermalContactLoss contactQuadraticCoefficient contactTailCoefficient
+  positivity [jetCoefficient_pos,fourthJetCoefficient_pos,curvedNoiseSourceRate_pos hα j,
+    factorChordScale_nonneg α j uV uP]
+
+private theorem thermalResponseLoss_nonneg {α : ℝ} (hα : 0<α) (j : ℕ) (r uV uP : ℝ) :
+    0≤thermalResponseLoss α j r uV uP := by
+  have hrate : 0<curvedChartRate α j := by
+    unfold curvedChartRate
+    positivity [curvedHessianRate_pos hα j,rowBudget_pos]
+  unfold thermalResponseLoss thermalScoreVariance thermalCovarianceAmplitude scoreFourthMoment
+  positivity [thermalContactLoss_nonneg hα j uV uP,
+    volumeFactor_nonneg (by positivity : 0<curvedChartRate α j/384) j]
+
+/-- Under the full pinned law the signed curvature differs from the
+aligned contact, its exact affine mean and the selected Haar contact,
+by an additive thermal allowance. -/
+theorem selectedLogCost_second_additive_error {α β r uV uP : ℝ}
+    (hα : 0<α) (hα8 : α≤8) (hr : 0<r) (hrbound : 3*r≤curvedRegularRadius α j)
+    (huV : 0≤uV) (huP : 0≤uP)
+    (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate α j≤β)
+    (hconn : let rate := curvedChartRate α j
+      connectionThreshold α (rate/32) (pathFlagBudget α j rate (r^2/2) uV) uV uP r j≤β)
+    (V : Field n) {θ : ℝ} (hθ : 0≤θ) (hθsmall : θ≤curvedHessianRate α j/1728)
+    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i)))-1‖≤θ)
+    (hVbudget : β*θ^2/2≤uV)
+    (a A : S → Vector) (ha : ∀ i, ‖a i‖<r)
+    (hξ : ∀ i ∈ collar n j Sᶜ, i ∉ Sᶜ → β*potential (selectedPins S a i)≤uP)
+    (m : Complement n j S → Vector)
+    (hcancel : fderiv ℝ (fun B => fderiv ℝ (rayCost β α V a A 1 m) (0,B) (1,0)) 0=0) :
+    let μ := pinnedLaw n j β α V S (selectedPins S a)
+    let C (f : FactorIndex n j) (u : Complement n j S → SU2) :=
+      deriv (deriv (factorGroupRay β α V a A 1 m f u)) 0
+    let L (f : FactorIndex n j) := factorContactLinear S β α V a A m f
+    let J := deriv (deriv (fun t : ℝ => ∑ i, haarPotential (a i+t • A i))) 0
+    |deriv (deriv (fun t : ℝ => selectedLogCost S β α V (a+t • A))) 0-
+      ((∑ f,C f 1)+(∑ f, ∫ x,L f (fun i=>x i) ∂μ)+J)| ≤
+        thermalResponseLoss α j r uV uP*coordinateMass (joinSelectedLinear S (A,m)) := by
+  intro μ C L J
+  let Y := joinSelectedLinear S (A,m)
+  let w (f : FactorIndex n j) := ‖mask (factorSupport n j f) Y‖
+  let B := thermalContactLoss α j uV uP
+  let D := thermalScoreVariance α j r uV uP
+  let v := variance (fun x=>∑ f,factorScoreRemainder S β α V a A m f (fun i=>x i)) μ
+  have hβ : 1≤β := (one_le_connectionThreshold _ _ _ _ _ _ _).trans hconn
+  have hsmall (i : S) : ‖a i‖≤(1/66:ℝ) := by
+    have h := hrbound.trans (curvedRegularRadius_le α j)
+    linarith only [ha i,hr,h]
+  have hpi (i : S) : ‖a i‖<Real.pi := by linarith only [hsmall i,Real.two_le_pi]
+  have hVact (p : Plaquette 4 n) : β*SU2WilsonAssembly.ScaleTwo.plaquetteAction p V≤uV :=
+    ((HistoryBounds.curved hα hα8 hβ hthermal V hθ hθsmall hV).plaquette_le p).trans hVbudget
+  let e (f : FactorIndex n j) := (∫ x,C f (fun i=>x i) ∂μ)-C f 1-
+    (∫ x,L f (fun i=>x i) ∂μ)
+  have he (f : FactorIndex n j) : |e f|≤B*(w f)^2 :=
+    factorContact_error_with_mean hα hα8 hβ huV huP V hVact a A hsmall hξ m f
+  have hcontact : |∑ f,e f|≤67*B*coordinateMass Y := by
+    calc
+      _ ≤ ∑ f,|e f| := abs_sum_le_sum_abs _ _
+      _ ≤ ∑ f,B*(w f)^2 := sum_le_sum fun f _=>he f
+      _ = B*∑ f,(w f)^2 := (mul_sum ..).symm
+      _ ≤ B*(67*coordinateMass Y) :=
+        mul_le_mul_of_nonneg_left (sum_mask_square n j Y) (thermalContactLoss_nonneg hα j uV uP)
+      _ = _ := by ring
+  have hv : v≤67*D*coordinateMass Y :=
+    variance_sum_factorScoreRemainder_thermal hα hα8 hr hrbound huV huP hthermal hconn V
+      hθ hθsmall hV hVbudget a A ha hξ m
+  have hv0 : 0≤v := _root_.ProbabilityTheory.variance_nonneg _ _
+  rw [selectedLogCost_full_law_second β α V a A hpi m hcancel]
+  change |(∑ f,∫ x,C f (fun i=>x i) ∂μ)-v+J-
+    ((∑ f,C f 1)+(∑ f,∫ x,L f (fun i=>x i) ∂μ)+J)| ≤ _
+  rw [show (∑ f,∫ x,C f (fun i=>x i) ∂μ)-v+J-
+      ((∑ f,C f 1)+(∑ f,∫ x,L f (fun i=>x i) ∂μ)+J) = (∑ f,e f)-v by
+    simp only [e,sum_sub_distrib]
+    ring]
+  refine (abs_sub _ _).trans ?_
+  rw [abs_of_nonneg hv0]
+  exact (add_le_add hcontact hv).trans_eq (by dsimp only [B,D,thermalResponseLoss]; ring)
 
 /-- The two integrated errors in the signed response, per unit mass of
 the complete translated direction and per `sqrt β`. -/
@@ -624,5 +965,149 @@ theorem selectedLogCost_second_ge (j : ℕ) {α r uV uP : ℝ} (hα : 0 < α) (h
         variance (fun x => ∑ f, factorScoreRemainder S β α V a A m f (fun i => x i)) μ +
         deriv (deriv (fun t : ℝ => ∑ i, haarPotential (a i+t • A i))) 0
       linarith only [hcenter,hsum,hvar,hhaar,hp,show L = contactLoss α j uV uP from rfl]
+
+open WilsonBoundaryScoreForcing (coarsestIndex coarsestL coarsestL_apply coarsest_kinetic_gap
+  currentRate)
+open WilsonCurrentScoreForcing (IsCurrent)
+open WilsonCurrentScoreEnergy (identity_flat)
+open WilsonHaarCompensation (contDiff_fixedChartCost fixedChartCost_hessian_lower)
+open WilsonWeightedHistoryHessian (rowBudget)
+open WilsonSelectedHistoryResponse (rayCost_aligned)
+
+private theorem current_coordinateMass_le (hS : IsCurrent S) (A : S → Vector)
+    (m : Complement n j S → Vector) :
+    coordinateMass A ≤ coordinateMass (coarsestL n j (joinSelectedLinear S (A,m))) := by
+  let D := coarsestL n j (joinSelectedLinear S (A,m))
+  choose u hu using (fun i : S => hS i.val i.property)
+  have hinj : Function.Injective u := by
+    intro i l h
+    apply Subtype.ext
+    rw [←hu i,←hu l,h]
+  have hD (i : S) : D (u i)=A i := by
+    dsimp only [D,coarsestL_apply]
+    rw [hu i]
+    change (if h : i.val∈S then A ⟨i.val,h⟩ else m ⟨i.val,h⟩)=A i
+    rw [dite_eq_left i.property]
+  change (∑ i,‖A i‖^2) ≤ ∑ k,‖D k‖^2
+  calc
+    _ = ∑ i : S,‖D (u i)‖^2 := by simp only [hD]
+    _ = ∑k ∈ univ.image u,‖D k‖^2 := by
+      rw [sum_image (fun i _ l _ h => hinj h)]
+    _ ≤ _ := sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun _ _ _ => sq_nonneg _)
+
+private theorem identity_aligned_contact_lower {α β : ℝ} (hα : 4≤α) (hβ : 0≤β)
+    (hS : IsCurrent S) (A : S → Vector) (m : Complement n j S → Vector) :
+    β*currentRate*coordinateMass A ≤
+      ∑ f, deriv (deriv (factorGroupRay β α 1 0 A 1 m f 1)) 0 := by
+  let Y := joinSelectedLinear S (A,m)
+  let H := rayCost β α 1 0 A 1 m
+  let d : ℝ × (Complement n j S → Vector) := (1,0)
+  have h := (rayCost_jets_eq_factor_sums β α (1:Field n) 0 A m 0).2
+  have hu : centeredFreeField (1 : Complement n j S → SU2) 0 = 1 := by
+    funext i
+    simp only [centeredFreeField,Pi.zero_apply,Pi.one_apply,expChart_zero,mul_one]
+  rw [hu] at h
+  have hh := deriv2_ray_at ((contDiff_rayCost β α (1:Field n) 0 A 1 m).contDiffAt
+    (x := (0,0)) |>.of_le (by simp)) d
+  have hr : deriv (deriv (fun t : ℝ => H (t,0))) 0 =
+      ∑ f, deriv (deriv (factorGroupRay β α 1 0 A 1 m f 1)) 0 := by
+    simpa only [d,Prod.smul_mk,Prod.mk_add_mk,smul_eq_mul,mul_one,smul_zero,zero_add,add_zero]
+      using hh.trans h
+  rw [←hr]
+  have hz : joinSelectedLinear S ((0 : S→Vector), (0 : Complement n j S → Vector))=0 :=
+    (joinSelectedLinear S).map_zero
+  have he (t : ℝ) : H (t,0) = fixedChartCost n j β α 1 (t • Y) := by
+    simpa only [hz,zero_add,Y] using rayCost_aligned β α (1:Field n) 0 A m t
+  rw [funext he]
+  have hderiv := deriv2_ray_at ((contDiff_fixedChartCost n j β α (1:Field n)).contDiffAt
+    (x := (0 : HistoryTangent n j)) |>.of_le (by simp)) Y
+  simp only [zero_add] at hderiv
+  rw [hderiv]
+  have ha := current_coordinateMass_le hS A m
+  have hkin := coarsest_kinetic_gap hα n j 1 (identity_flat n) Y
+  have hm := fixedChartCost_hessian_lower (show 0≤α by linarith) hβ n j 1 (identity_flat n) Y
+  calc
+    _ = β*(currentRate*coordinateMass A) := by ring
+    _ ≤ β*(currentRate*coordinateMass (coarsestL n j Y)) :=
+      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ha WilsonBoundaryScoreForcing.currentRate_pos.le) hβ
+    _ ≤ _ := (mul_le_mul_of_nonneg_left hkin hβ).trans hm
+
+/-- The full translated direction may be larger than its selected part.
+This is the explicit, history-depth-dependent counting allowance. -/
+def translatedMassBudget (α : ℝ) (j : ℕ) : ℝ :=
+  4*(rowBudget+64*Real.exp 2)/curvedHessianRate α j
+
+/-- Additive contact and variance allowance at identity pins and retention. -/
+def identityCurrentLoss (α : ℝ) (j : ℕ) (r : ℝ) : ℝ :=
+  thermalResponseLoss α j r 0 0*translatedMassBudget α j
+
+/-- The actual selected current marginal at identity pins has the
+depth-uniform leading kinetic coefficient with an additive error.
+The error and the coupling threshold still depend on history depth. -/
+theorem selectedLogCost_identity_current_second_ge (j : ℕ) {α r : ℝ} (hα : 4≤α) (hα8 : α≤8)
+    (hr : 0<r) (hrbound : 3*r≤curvedRegularRadius α j)
+    {β : ℝ} (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate α j ≤ β)
+    (hconn : let rate := curvedChartRate α j
+      connectionThreshold α (rate/32) (pathFlagBudget α j rate (r^2/2) 0) 0 0 r j ≤ β)
+    {n : ℕ} (S : Finset (NoiseIndex n j)) (hS : IsCurrent S) (A : S → Vector) :
+    (β*currentRate+2/3-identityCurrentLoss α j r)*coordinateMass A ≤
+      deriv (deriv (fun t : ℝ => selectedLogCost S β α (1:Field n) (t • A))) 0 := by
+  have hα0 : 0<α := by linarith
+  have hβ : 1≤β := (one_le_connectionThreshold _ _ _ _ _ _ _).trans hconn
+  have hβ0 : 0<β := zero_lt_one.trans_le hβ
+  let γ := curvedHessianRate α j
+  have hγ : 0<γ := curvedHessianRate_pos hα0 j
+  have hV (p : Plaquette 4 n) :
+      ‖quaternion (holonomy (fun i => (1:Field n) (linkAt p i)))-1‖≤0 := by
+    simp [holonomy,SU2WilsonCoordinates.quaternion_one]
+  let R : HistoryBounds n j α β (1:Field n) :=
+    HistoryBounds.curved hα0 hα8 hβ hthermal 1 (le_refl 0) (by positivity) hV
+  have hlow : β*γ/4 ≤ β*R.lowerRate-64*Real.exp 2 := by
+    change β*γ/4 ≤ β*(γ/2)-64*Real.exp 2
+    have h := (div_le_iff₀ hγ).mp hthermal
+    linarith only [h]
+  have hκ : 0<β*R.lowerRate-64*Real.exp 2 :=
+    (show 0<β*γ/4 by positivity).trans_le hlow
+  have ha (i : S) : ‖(0 : S → Vector) i‖≤R.radius := by
+    simpa only [Pi.zero_apply,norm_zero] using R.radius_pos.le
+  obtain ⟨m,hcancel,_,hm⟩ := exists_cancelled_aligned_score R 0 A ha hκ
+  let Y := joinSelectedLinear S (A,m)
+  have hmass : 0≤coordinateMass Y := sum_nonneg (fun _ _ => sq_nonneg _)
+  have hstep : (β*γ/4)*coordinateMass Y ≤
+      β*(rowBudget+64*Real.exp 2)*coordinateMass A := by
+    rw [←coordinateMass_joinSelected S A m] at hm
+    have h := (mul_le_mul_of_nonneg_right hlow hmass).trans hm
+    have he : β*R.upperRate+64*Real.exp 2 ≤ β*(rowBudget+64*Real.exp 2) := by
+      change β*rowBudget+64*Real.exp 2 ≤ β*(rowBudget+64*Real.exp 2)
+      nlinarith only [mul_nonneg (sub_nonneg.mpr hβ) (Real.exp_nonneg 2)]
+    exact h.trans (mul_le_mul_of_nonneg_right he (sum_nonneg (fun _ _ => sq_nonneg _)))
+  have hY : coordinateMass Y ≤ translatedMassBudget α j*coordinateMass A := by
+    apply le_of_mul_le_mul_left _ (show 0<β*γ/4 by positivity)
+    refine hstep.trans_eq ?_
+    unfold translatedMassBudget
+    change β*(rowBudget+64*Real.exp 2)*coordinateMass A =
+      (β*γ/4)*(4*(rowBudget+64*Real.exp 2)/γ*coordinateMass A)
+    field_simp
+  have hξ : ∀ i ∈ collar n j Sᶜ, i ∉ Sᶜ → β*potential (selectedPins S (0:S→Vector) i) ≤ 0 := by
+    intro i _ hi
+    have hmem : i∈S := by simpa only [mem_compl,not_not] using hi
+    simp [selectedPins,hmem,SU2WilsonBlockIntegration.Thermal.potential_eq,
+      SU2WilsonCoordinates.scalar_eq_quaternion_re,SU2WilsonCoordinates.quaternion_one]
+  have h := selectedLogCost_second_additive_error hα0 hα8 hr hrbound le_rfl le_rfl hthermal hconn
+    (1:Field n) (θ:=0) le_rfl (by positivity) hV (by simp) 0 A
+    (by simpa only [Pi.zero_apply,norm_zero] using fun _ : S=>hr) hξ m hcancel
+  simp only [Pi.zero_apply,zero_add,integral_identity_factorContactLinear_zero,sum_const_zero,
+    add_zero,WilsonCurrentWard.selectedHaar_ray_second] at h
+  have hl := (abs_le.mp h).1
+  have haligned := identity_aligned_contact_lower hα hβ0.le hS A m
+  have hpay := mul_le_mul_of_nonneg_left hY (thermalResponseLoss_nonneg hα0 j r 0 0)
+  let H := ∑ f, deriv (deriv (factorGroupRay β α 1 0 A 1 m f 1)) 0
+  let G := deriv (deriv (fun t : ℝ => selectedLogCost S β α (1:Field n) (t • A))) 0
+  change -(thermalResponseLoss α j r 0 0*coordinateMass Y) ≤
+    G-(H+(2/3)*coordinateMass A) at hl
+  change β*currentRate*coordinateMass A≤H at haligned
+  change (β*currentRate+2/3-thermalResponseLoss α j r 0 0*translatedMassBudget α j)*
+    coordinateMass A ≤ G
+  linarith only [hl,haligned,hpay]
 
 end Mettapedia.QuantumTheory.YangMills.WilsonSelectedHistoryReserve
