@@ -168,6 +168,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonReplicaExterior
 import Mettapedia.QuantumTheory.YangMills.WilsonSelectedHistoryResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonSelectedFactorResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonSelectedHistoryReserve
+import Mettapedia.QuantumTheory.YangMills.WilsonFlatPriorResponse
 import Mettapedia.ProbabilityTheory.ReplicaSwitching
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalCenter
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalFluctuations
