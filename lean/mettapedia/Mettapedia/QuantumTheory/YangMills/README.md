@@ -4658,6 +4658,18 @@ keeps every intermediate retained field admissible when angles are at
 most `c`. The result controls thermal changes of any finite size. The
 supported expansion at unrestricted collar interiors remains open.
 
+[WilsonHistoryHessianUpper.lean](WilsonHistoryHessianUpper.lean)
+bounds the actual normalized log-history Hessian above by
+`256 * beta` times counting mass on the regular chart, with its
+depth-dependent coupling threshold. The bound uses the aligned Wilson
+and penalty responses and retains the Haar and normalizer terms. At
+curved retention the mixed-entry row budget is `512 * 2212` per unit
+coupling. At width `4 * beta`, on one- and two-kernel histories, the
+mixed weighted lower Hessian is at least
+`beta * curvedHessianRate 4 j / 4` times weighted mass at either sign
+of four times the frozen rate. The analytic sourced covariance
+estimate still separates the exterior conditional means.
+
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any
 flat retained field, including flat holonomy. A configuration of large

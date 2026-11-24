@@ -1575,8 +1575,12 @@ conditional expectation of a local kernel insertion. Its exterior
 response for disjoint thermal retained patches is
 [bounded in Lean](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonIncomingMixedResponse.lean)
 by a spatial sum of local score covariances under the original older
-Haar law. The connected support estimate for the full mask, including
-large interior fields, remains open.
+Haar law. The
+[second-order history Hessian bound](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonHistoryHessianUpper.lean)
+fits four times the fixed spatial rate. A product-face argument
+in the paper uses it to bound the averaged interior covariance under
+the actual sourced law, with the seed probability retained. The
+exterior conditional means and the connected support sum remain open.
 
 ## Status discipline
 

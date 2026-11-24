@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/474757a4a2581cf66b43bd8a887027275d2843e3/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/474757a4a2581cf66b43bd8a887027275d2843e3/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/44611898d259bb0fd8efe9e230a26e746c71753a/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/44611898d259bb0fd8efe9e230a26e746c71753a/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -103,7 +103,8 @@ also suppresses a single bad seed, including four local responses of its
 matched density. Its trial-relative reference correction has an
 absolutely summable expansion with weighted path supports.
 The incoming Wilson marginal has a volume-uniform mixed log-partition
-bound for disjoint thermal patches.
+bound for disjoint thermal patches. The averaged regular interior
+covariance of the sourced two-kernel law admits a stronger decay rate.
 The repeatable weak-coupling step
 requires depth-uniform signed reserves, connected activities with their
 interface normalizers and fresh sources from each generated form.
@@ -196,8 +197,11 @@ the single-seed estimate \eqref{eq:ym-matched-flat-collar-jets}, including
 derivatives of the regional reference partition and the common-trial
 factor. The trial-relative reference correction has a weighted path
 expansion. Equation~\eqref{eq:ym-incoming-patch-bound} bounds the mixed
-incoming response for disjoint thermal patches. The connected support
-sum at unrestricted interior fields remains open.
+incoming response for disjoint thermal patches.
+Equation~\eqref{eq:ym-sourced-interior-cov-weighted} bounds the averaged
+interior covariance of the actual sourced history at a rate above the
+fixed spatial weight. The covariance of exterior conditional means and
+the connected support sum remain open.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -17344,6 +17348,259 @@ still include a connected expansion and its normalizers at unrestricted
 interior values, with enough response control for curved outer
 retention and connected collections of bad cells.
 
+\paragraph{Spatial covariance inside regular components of the full law.}
+The logarithmic Hamiltonian $H_0$ of the actual normalized Wilson history
+has a stronger regular-chart upper Hessian than the earlier fourth-jet
+envelope. At the reference history the Wilson term is bounded by
+$216$ times the rooted counting mass. This uses its ordered four-letter
+derivatives and the six plaquettes incident on a physical link.
+The soft penalty vanishes at the aligned history for every retained
+field. Its quadratic bound gives an aligned second derivative at most
+$9\alpha/2$ times counting mass. Variation on the chart costs at most
+$h/8$ per unit mass, where $h=\text{\path{curvedHessianRate}}(\alpha,j)$.
+The kernel normalizers and the Haar Jacobian cost at most $\beta h/4$
+at the same thermal threshold as the lower Hessian. Therefore
+\begin{equation}\label{eq:ym-history-second-hessian-upper}
+ H_0''(z)[A,A]\leq256\beta\sum_i\|A_i\|^2
+ \qquad (0<\alpha\leq8).
+\end{equation}
+This bound is uniform in volume, depth and the retained field on the
+stated chart, with the coupling threshold depending on depth.
+On the curved retained class the Hessian is positive. Its mixed entries
+meet at most $2212$ roots per row, at projected distance at most four.
+Polarization bounds a block entry by $512\beta$. The row estimate
+therefore gives mixed weighted coercivity at every $a$ with
+$|a|\leq1/16$ and $32|a|\cdot512\cdot2212\leq h$.
+In particular at $\alpha=4$, $j\leq1$ this holds for $|a|\leq4\eta$,
+where $\eta$ is the fixed spatial rate. The lower form at weights
+$w_i=\exp(-a d(o,\operatorname{origin} i))$ is
+\[
+ H_0''(z)[A,w^2 A]\geq(\beta h/4)\sum_i w_i^2\|A_i\|^2 .
+\]
+These statements are Lean-checked in \ymlean{WilsonHistoryHessianUpper}.
+
+Here is an analytic estimate on a product of balls that uses that
+mixed weighted form directly. Let $d\mu=Z^{-1}e^{-H}dz$ on a finite
+product of Euclidean balls, with $H$ of class $C^2$ on a neighborhood
+of its closure. Let the positive $w_i$ be constant in the integration
+variables. Assume
+\[
+ H''[A,w^2A]\geq c\sum_i w_i^2\|A_i\|^2,\qquad
+ H''_{ii}[u,u]\leq C\|u\|^2,\qquad 0<c\leq C .
+\]
+Write $L_i=-\Delta_i+\nabla_i H\cdot\nabla_i$ and $L=\sum_i L_i$
+with Neumann faces. On a smooth tensor core with these boundary
+conditions, integration by parts gives
+\[
+ \begin{aligned}
+ \sum_i w_i^2\langle L_i u,L u\rangle_\mu
+   &=\sum_{i,k}w_i^2\int\|D_{ki}u\|^2\,d\mu
+       +\int H''[\nabla u,w^2\nabla u]\,d\mu
+       +\sum_i w_i^2 B_i(u),\\
+ \sum_i w_i^2\|L_i u\|_{2,\mu}^2
+   &=\sum_i w_i^2\int
+       \bigl(\|D_{ii}u\|^2+H''_{ii}[\nabla_i u,\nabla_i u]\bigr)\,d\mu
+       +\sum_i w_i^2 B_i(u).
+ \end{aligned}
+\]
+The face term $B_i$ integrates the second fundamental form of the
+$i$-th sphere on the tangential gradient, with its normalized density.
+It is nonnegative. Derivatives of $\partial_{\nu_k}u$ along block $i$
+vanish on face $k$ when $k\ne i$, since the normal is independent of
+block $i$. Differentiation along the $i$-th face gives precisely
+$B_i$ in both identities. Thus, writing
+$D_w^2=\sum_i w_i^2\|L_i u\|_{2,\mu}^2$ and $K=C/c$,
+\[
+ D_w^2\leq K\sum_i w_i^2\langle L_i u,L u\rangle_\mu .
+\]
+For completeness, the tensor products of the smooth Neumann
+Laplacian eigenfunctions on the balls form a graph core for the
+unweighted product Laplacian $L_0$. The bounded drift is
+$L_0^{1/2}$-bounded with norm at most $\sup\|\nabla H\|$.
+The norm of the drift times $(L_0+b)^{-1}$ is at most
+$\sup\|\nabla H\|/(2\sqrt b)$. For sufficiently large $b$ it is
+less than one, so $L+b$ on the same domain is bijective. The weighted
+and unweighted $L^2$ norms are equivalent on each fixed product.
+Integration by parts on the core gives a
+symmetric nonnegative $L$ in the weighted norm, and the bijective
+resolvent gives self-adjointness. Its resolvent is compact, and its
+kernel consists of the constants by the Dirichlet form. Hence
+$Lu=F-\mathbb E_\mu F$ is solvable for every $F\in L^2(\mu)$.
+The displayed inequality extends by graph convergence, since each
+$L_i$ is bounded in the graph norm of $L_0$. The constants of core
+and resolvent existence do not enter the displayed inequality.
+
+If $F$ depends on $X$ and $G$ on $Y$, integration in block $i$
+gives $\langle L_i u,F\rangle_\mu=0$ for $i\notin X$, including
+for $L^2$ marks by Fubini and graph convergence. Consequently
+$D_w^2\leq K D_w (\sum_{i\in X}w_i^2)^{1/2}\sqrt{\operatorname{Var}_\mu F}$.
+Use $\operatorname{Cov}_\mu(F,G)=\sum_{i\in Y}\langle L_i u,G\rangle_\mu$
+and the zero mean of each $L_i u$. This proves
+\begin{equation}\label{eq:ym-regular-weighted-neumann-cov}
+ |\operatorname{Cov}_\mu(F,G)|\leq
+ \frac{C}{c}
+ \left(\sum_{i\in X}w_i^2\right)^{1/2}
+ \left(\sum_{i\in Y}w_i^{-2}\right)^{1/2}
+ \sqrt{\operatorname{Var}_\mu F\,\operatorname{Var}_\mu G}.
+\end{equation}
+For a partition into update blocks the same unweighted argument gives
+variance tensorization with constant $C/c$. Use
+$\|F-\mathbb E F\|_2^2=\sum_i\langle
+L_i u,F-\mathbb E[F\mid z_{-i}]\rangle_\mu$ and Cauchy--Schwarz.
+Ascolani, Lavenant and Zanella \cite{alz} give a linear condition-number
+bound via entropy on Euclidean space. The product-face proof here
+also retains the spatial weights and supports of the marks.
+
+\emph{The actual two-history conditional.}
+Fix $j=1$, $s=4\beta$, a retained field with plaquette chords at most
+$h/1728$, and $\beta\geq1$ at the stated thermal threshold. Allow the full positive
+source $t\beta'E$ of \eqref{eq:ym-matched-flat-collar-jets}, with
+$0\leq\beta'\leq\beta$ and $0\leq t\leq\text{\path{sourceRate}}$, and
+keep any pinned roots. For the exact normalized full Haar law $\nu$
+with this source, pick $0<r\leq\text{\path{curvedRegularRadius}}(4,1)$.
+Let $B$ be the actual set of roots outside the radius-$r$ log chart.
+Condition on $B$ and on the values outside its free interior
+$D=(P\cup\operatorname{collar}(B))^c$, where $P$ is the pinned set.
+This is a finite partition by $B$ followed by product disintegration.
+The law on $D$ has precisely its product log balls as domain, with
+the original conditional density and its Haar Jacobian.
+Every finite-range factor touching $D$ misses $B$. For that part
+of the Hessian one can set the bad exterior roots to identity,
+since the terms affected by this replacement are constant on $D$.
+The complete winding source still uses the actual exterior.
+
+The weighted bound on the source applies also with these arbitrary
+frozen exterior values. To see this, differentiate only on $D$.
+Every variable link is a unit quaternion exponential times a fixed
+unit quaternion, and all other letters have norm one. The first
+and second derivatives of the exponential on imaginary quaternions
+have norms at most one. The simplex formula for the derivatives
+writes each term as a product of unit forward exponentials and the
+inserted directions, with total simplex mass one after summing over
+orders. Thus the product-rule bounds of
+\path{pairTerm_weighted_hessian_local} hold with the same constants.
+For the Wilson part of the source, the four-letter bound and
+the six plaquettes per link give $24e^{4|a|}$ times weighted mass,
+which fits \path{sourceCurvatureBudget}. For each winding pair of
+cost $L=2(|k|_1+|h|_1)+8$ the weight loss is $e^{4|a|L}$.
+Put $\delta=\text{\path{factorDecayRate}}$. At $|a|\leq\delta/128$ one has
+\[
+ 4|a|L+\delta L/64
+     \leq 3\delta/8+\delta(|k|_1+|h|_1)/8 .
+\]
+The term $\delta L/64$ pays the third power of $L$ from two responses
+and the translation count. The coefficient row at $\delta/8$ pays
+the sum over both frequencies. The constant $e^{3\delta/8}$ is
+the product of $e^{\delta/4}$ from the pair budget and $e^{\delta/8}$
+already in \path{referenceWeightedHessianBudget}. Thus that budget
+covers $|a|\leq8\eta$. At this weight the unsourced mixed form also
+fits its row budget, since $\delta\leq10^{-24}$, $h\geq10^{-13}$ and
+$8\eta\leq\delta/128$. The source estimate holds first for finite frequency
+sets with a summable bound for the Hessian, then for the complete
+source by termwise differentiation. The source strength from
+\path{sourceRate_weightedHessian_le_entry} pays at most $\beta h/16$
+of weighted mass. Hence the actual conditional satisfies the
+hypotheses of \eqref{eq:ym-regular-weighted-neumann-cov} with
+$c=3\beta h/16$ and $C=257\beta$. Both the positive source and
+the exact exterior normalization are present.
+
+Choose $w_i=e^{8\eta d(o,\operatorname{origin} i)}$.
+Suppose roots in $X$ are at distance at most $r_X$ from $o$
+and roots in $Y$ are at distance at least $r_Y$. Under the above
+conditioning $\mathcal E$, the marks depend on $X\cap D$ and $Y\cap D$.
+By \eqref{eq:ym-regular-weighted-neumann-cov}, Cauchy--Schwarz in the
+actual exterior law and the variance decomposition give
+\begin{equation}\label{eq:ym-sourced-interior-cov-weighted}
+ \begin{split}
+ \mathbb E_\nu\!
+ \left|\operatorname{Cov}_\nu(F,G\mid\mathcal E)\right|
+ &\leq \frac{4112}{3h}\sqrt{|X||Y|}\,
+     e^{-8\eta(r_Y-r_X)}
+      \sqrt{\operatorname{Var}_\nu F\,\operatorname{Var}_\nu G}.
+ \end{split}
+\end{equation}
+If $F=M F_0$ with $0\leq M\leq1$ and $F_0$ bounded, its standard
+deviation is at most $\|F_0\|_\infty\sqrt{\nu(M\ne0)}$.
+For the one seed and thermal boundary of
+\eqref{eq:ym-matched-flat-collar-jets}, the paid full-law seed estimate
+then supplies the factor $e^{-c p^2/2}$ up to its fixed prefactor,
+with $c$ the seed exponent in that estimate.
+This analytic estimate bounds the expectation of the absolute
+interior covariance for arbitrary supported $L^2$ marks. The covariance
+of the two conditional means under the actual exterior law remains
+in the exact covariance tower. It includes the effect of the nonlocal
+source on changes of exterior data and must be paid for the full
+normalized collar response.
+
+\emph{Interior term in the normalized collar derivative.}
+At a held current root $k_0$, let $b$ be the angle of a unit left
+rotation and let $H_A,H_R$ be the logarithmic derivatives of the
+actual and reference joint weights. Keep $Z_A,Z_R$ as their exact
+regional partitions and $\lambda_\xi$ as the common-trial ratio.
+For a local mark $F=M F_0$ independent of this rotation, put
+$a_F=Z_A\mathbb E_\nu F/(\lambda_\xi Z_R)$ and let $\nu_R$ be the
+normalized reference. Direct differentiation gives
+\begin{equation}\label{eq:ym-sourced-collar-quotient-deriv}
+ \partial_b a_F=
+ \frac{Z_A}{\lambda_\xi Z_R}\operatorname{Cov}_\nu(F,H_A)
+ +a_F\bigl(\mathbb E_\nu H_A-\mathbb E_{\nu_R}H_R
+          -\partial_b\log\lambda_\xi\bigr).
+\end{equation}
+For a varying mark add $Z_A\mathbb E_\nu(\partial_b F)/(\lambda_\xi Z_R)$.
+
+The complete $H_A$ has a summable decomposition into supported scores
+$H_{A,f}$. Write $Y_f$ for their free-root supports and $R_f$ for
+their projected radii about $\operatorname{origin} k_0$.
+A local kernel score has absolute value at most $80\beta$.
+Each path has at most ten letters, and differentiating its Haar
+normalizer is a normalized expectation of the same mean derivative.
+There are at most $67$ incident original factors with at most $33$
+roots and radius at most four. The selected plaquette part has at most
+six factors with four roots, radius at most one, and unit-rotation
+derivative at most four. Its weight is
+$t\beta'\lambda_W$, where $\lambda_W=\text{\path{wilsonReserve}}$.
+For a winding pair of cost $L$, the first derivative in the held
+link has bound $4\|c_k\|\|c_h\|L$, support size at most $L$ and
+radius at most $4L$. There are at most $L$ translated anchors in
+each of the six planes. The factors from the response, anchor count
+and square root of support size cost at most $L^3$.
+Use the same coefficient row and exponential inequality as above.
+This gives
+\[
+ \begin{aligned}
+ \sum_f \sqrt{|Y_f|}\,\|H_{A,f}\|_\infty e^{8\eta R_f}
+ &\leq \beta\,B_{\rm score},\\
+ B_{\rm score}
+ &=67\cdot80\sqrt{33}\,e^{32\eta}
+    +\sigma_E\bigl(48\lambda_W e^{8\eta}
+         +6e^{\delta/8}\text{\path{pairBudget}}(3)\bigr).
+ \end{aligned}
+\]
+Here $\sigma_E$ is the frozen source bound. Additive constants in
+the score have zero covariance. Apply
+\eqref{eq:ym-sourced-interior-cov-weighted} to each term.
+The interior contribution to \eqref{eq:ym-sourced-collar-quotient-deriv}
+has absolute value at most
+\[
+ \frac{Z_A}{\lambda_\xi Z_R}
+ \frac{4112}{3h}\,\beta B_{\rm score}\sqrt{|X|}
+ \,\|F_0\|_\infty\sqrt{\nu(M\ne0)}\,
+ e^{-8\eta(d(o,\operatorname{origin} k_0)-r_X)} .
+\]
+The earlier single-seed comparison gives
+$Z_A/(\lambda_\xi Z_R)\leq2e$ and the required seed probability
+on its flat-retention thermal boundary class. Multiply the interior
+derivative by $\beta^{-1/2}e^{2\eta d(o,\operatorname{origin} k_0)}$
+and sum over held current roots outside the mark's support.
+The row is bounded by the same prefactor with the spatial factor
+replaced by $e^{8\eta r_X}N_1(6\eta)$, where
+$N_1(a)$ is the rooted exponential volume bound.
+The remaining $\sqrt\beta e^{-c p^2/2}$ is at most $e^{-c p^2/4}$
+for sufficiently large $\beta$ in the logarithmic thermal window.
+The derivative still
+contains the exterior-means covariance and the difference of
+normalized scores in \eqref{eq:ym-sourced-collar-quotient-deriv}.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -25136,7 +25393,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/474757a4a2581cf66b43bd8a887027275d2843e3/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{474757a4a2}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/44611898d259bb0fd8efe9e230a26e746c71753a/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{44611898d2}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -25256,6 +25513,11 @@ output derivative as a covariance in the actual older posterior,
 transports it to the exact weighted law with product rooted Haar base
 measure, and bounds the even moments of the thermal score. Its two-patch log-partition estimate
 is \eqref{eq:ym-incoming-patch-bound}.
+\ymlean{WilsonHistoryHessianUpper} gives the upper form
+\eqref{eq:ym-history-second-hessian-upper} and coercivity at four times
+the fixed spatial rate. The product-face covariance proof and its
+sourced interior estimate \eqref{eq:ym-sourced-interior-cov-weighted}
+are analytic.
 \ymlean{WilsonFlatPriorResponse} proves
 \path{tendsto_retainedScore_moment}, \path{tendsto_retainedScore_variance},
 \path{tendsto_generatedCurvature} and \path{eventually_constantScore_variance_gt}.
