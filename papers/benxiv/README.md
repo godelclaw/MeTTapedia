@@ -1563,6 +1563,14 @@ positive source in both normalized full Haar laws. Differentiated
 connected activities, the reference source ratio and the repeatable
 weak-coupling step remain open.
 
+The [matched collar normalization](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonMatchedCollar.lean)
+keeps the sourced regional reference partition and the actual trial
+quotient in the density identity. At flat retention a fixed free collar
+analytically suppresses a single bad seed, including four ordered local
+responses and the derivatives of both factors. The first generated
+prior keeps its exterior dependence. Weighted support allocation and
+the extension to curved retained centers remain open.
+
 ## Status discipline
 
 - “Proved” means a theorem about the stated object was checked in the relevant

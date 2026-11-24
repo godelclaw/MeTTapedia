@@ -4618,6 +4618,21 @@ uniform about flat references and extends to plaquette-regular retained
 fields on tori large enough for the specified local gauge cube. The
 differentiated connected activities and depth-uniform reserve remain open.
 
+[WilsonMatchedCollar.lean](WilsonMatchedCollar.lean) preserves the exact
+completed reference partition and common-trial quotient in a regional
+density split. The quotient keeps the incoming Wilson-generated prior.
+The outgoing normalized kernel and the common selected source cancel in
+the quotient at the trial. A thermal set of actual probability at least
+c with pointwise relative bound C gives the full matched normalization
+bound C/c. The normalized product-ball estimate controls a weighted
+quadratic exponential moment by the Hessian lower bound and the weighted
+squared external force. At Wilson entry the manuscript combines these
+theorems analytically with a thermal guard to bound one seed under the
+full integrated collar, with four ordered current-link responses.
+This application assumes flat retention and thermal exterior root logs.
+The remaining exterior dependence of the weights requires an expansion
+with the actual weighted supports.
+
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any
 flat retained field, including flat holonomy. A configuration of large

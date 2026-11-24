@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4ad7742dd1b2d1a9c28f1957e7afe4ddd619801f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4ad7742dd1b2d1a9c28f1957e7afe4ddd619801f/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/894056e1656adad13d78d6e1d5b55d603bdbc693/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/894056e1656adad13d78d6e1d5b55d603bdbc693/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -98,7 +98,9 @@ one-root fiber, even after any bounded additive decrease in the reference
 coupling. A matched boundary comparison with the same positive source in
 both full Haar laws cancels their common stationary quadratic score. At
 entry its remaining cost per changed thermal root is below the bad-field
-budget at large inverse coupling. The repeatable weak-coupling step
+budget at large inverse coupling. At flat retention a fixed free collar
+also suppresses a single bad seed, including four local responses of its
+matched density. The repeatable weak-coupling step
 requires depth-uniform signed reserves, connected activities with their
 interface normalizers and fresh sources from each generated form.
 RG gain, original-observable decay through the certified chain,
@@ -185,9 +187,11 @@ cost of the raw uncut quotient. The matched boundary comparison
 quadratic score at any flat reference with thermal link displacements.
 Equation~\eqref{eq:ym-matched-local-gauge-increment} uses local plaquette
 regularity on sufficiently large tori. Both comparisons retain the same
-positive source in the two laws. The connected activity construction
-still requires differentiated interfaces and a budget for the reference
-source ratio.
+positive source in the two laws. At flat retention a free collar now pays
+the single-seed estimate \eqref{eq:ym-matched-flat-collar-jets}, including
+derivatives of the regional reference partition and the common-trial
+factor. Allocation of its exterior dependence to weighted supports and
+the construction for connected collections remain open.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -16813,6 +16817,242 @@ backgrounds. The connected activity reconstruction, differentiated
 interfaces, reference source budgets and depth-uniform preservation
 remain open.
 
+\paragraph{One seed with an integrated collar at flat retention.}
+\label{par:matched-flat-collar}
+At Wilson entry fix a flat retained \(V\), allowing all flat holonomies.
+Keep \(s=4\beta\), \(\beta'\in[\beta-b,\beta]\), \(0\leq t\leq\sigma_E\)
+and the complete selected source \(t\beta'E_{k,T}\), with \(b\geq0\) fixed.
+Put \(p=p_0(1+\log\beta)^2\), \(p_0\geq1\), \(\theta=p/\sqrt\beta\).
+For a current cell \(x\), let \(x_c\) be its projected coarse site.
+Free the current roots \(D\) within projected distance \(R_c+2\) of
+\(x_c\) and fix the other current roots \(\xi\) within log radius
+\(2\theta\) relative to \(RV\). The fixed radius \(R_c\) below
+precedes \(\beta\) and volume. Every older root is still integrated
+against its whole Haar measure.
+
+Write \(U_\xi(u)\) for the current field with those free roots.
+On their common probability Haar space use the two weights
+\[
+\begin{aligned}
+ A(u)&=W_1(U_\xi(u))K_s(V\mid U_\xi(u))e^{t\beta'E_{k,T}(U_\xi(u))},\\
+ R(u)&=e^{-\beta'E_0(U_\xi(u))}K_s(V\mid U_\xi(u))
+                                    e^{t\beta'E_{k,T}(U_\xi(u))}.
+\end{aligned}
+\]
+Here \(W_1\) is the actual first generated Wilson prior. Define
+\(\lambda_\xi=A(1)/R(1)=W_1(U_\xi(1))e^{\beta'E_0(U_\xi(1))}\),
+\(Z_A=\int A\,dH_D\), \(Z_R=\int R\,dH_D\). For the one-seed mask
+\(M=(1-\chi_{\mathrm{good},x})\prod_{y\in F}\chi_{\mathrm{good},y}\)
+take \(F\) to be any set of other cells with projected distance at
+most \(R_c+3\) from \(x_c\). Set \(a_M=MA/(\lambda_\xi Z_R)\).
+The entire density is
+\(A=\lambda_\xi Z_R(a_M+a_{1-M})\), with the bulk factor and reference
+partition explicit. In particular \(\lambda_\xi\) is the actual
+common-trial factor, including its extensive part. In the
+identity-normalized density the corresponding factor is
+\(\lambda_\xi/W_1(1)\). The normalized outgoing kernel and the
+selected source cancel at the common trial, so \(\lambda_\xi\) is
+independent of \(t\).
+\ymlean{WilsonMatchedCollar}
+
+Choose \(C,c_0>0\) before volume, \(p_0,b\), the flat field, the
+cell, the pins, the source, \(F\) and the rotation directions.
+For each fixed \(p_0,b\), all sufficiently large \(\beta\), with
+\(\beta\geq\max(1,2b)\), satisfy
+\begin{equation}\label{eq:ym-matched-flat-collar-jets}
+ \sum_{j=0}^4\beta^{-j/2}\sum_{\mathbf w\in\Lambda^j}
+        \sup_{\text{unit frames}}\int |D_{\mathbf w}a_M|\,dH_D
+ \leq C e^{-c_0p^2}.
+\end{equation}
+Here \(\Lambda\) consists of the current physical links with
+projected origin at distance at most \(R_c+4\) from \(x_c\).
+The \(D_{\mathbf w}\) are ordered left rotations of current links.
+Use the physical extension obtained by varying the held links and
+continuing to replace the same free links at the trial.
+The derivatives of both \(\lambda_\xi\) and \(Z_R\) are included.
+The bound is analytic with the matched normalization and cutoff
+identities checked in Lean.
+
+\emph{Screening within the free collar.}
+Use \(g=3\,\texttt{curvedHessianRate}(4,1)/16\),
+\(\eta=\texttt{sourcedWeightRate}(1)\) and the weighted row budget
+\(L_\eta\) from the sourced chart estimate. Let \(N_\eta=N_1(2\eta)\),
+\(\nu_1=\texttt{noiseMultiplicity}(1)\), and \(c=g/1024\).
+The exact pinned, marked history law \(\mu\) from \(A\) and the
+integrated older variables satisfies \eqref{eq:ym-sourced-full-root-moment},
+with \(u_V=0,\ u_P=2p^2\). Write \(H_g=h_0+h_1p^2\), where \(h_0,h_1\)
+are fixed. Take \(K\geq2\) with
+\(2\sigma_g K^2/\pi^2\geq h_1+2+c\). For any one root,
+\[
+ \mu\{\|\log w_i\|>K\theta\}\leq e^{h_0-(2+c)p^2}.
+\]
+The log radius at the antipode is \(\pi\).
+The inequality uses \(\psi(e^z)\geq2\|z\|^2/\pi^2\).
+For fixed \(K\), \(K\theta\) is strictly inside the proved regular
+chart at sufficiently large \(\beta\).
+
+Take \(M_\eta=81\nu_1 e^\eta 24/\eta^4\) and
+\[
+ R_c=4+\eta^{-1}\log(1+256K^2 L_\eta^2 M_\eta/g^2).
+\]
+Any history ball of radius \(R_c\) has at most
+\(N_c=81\nu_1(1+R_c)^4\) roots, so
+\(K^2 L_\eta^2 N_c e^{-2\eta R_c}\leq g^2/256\).
+For a root \(o\) used by a plaquette of \(x\), take the cavity of both
+history levels at projected distance \(d_i<R_c\) from \(o\).
+Its current roots lie inside \(D\), since \(o\) projects within two of
+\(x_c\). The guard about \(o\) has radius \(R_c+8+2\log\beta/\eta\).
+With probability at least \(1-e^{-c p^2}\), all its logs are bounded
+by \(K\theta\), by the preceding root bound and the four-dimensional
+box count. The guard count is \(O((1+\log\beta)^4)\) with a constant
+before volume. This estimate also applies when a ball wraps or fills
+the torus.
+
+On the thermal guard condition on the actual exterior of the cavity.
+Restrict the cavity to the product of radius \(K\theta\) log balls
+and replace the exterior beyond the guard by the aligned roots.
+The finite-range factors agree up to a constant. The change in the
+complete source increment between any two cavity trials is bounded,
+after multiplying by \(t\beta'\), by
+\(24\sigma_E P_1 N_c/\beta\).
+This is \path{mixed_source_delta_le_of_separated_exterior}, since
+\(\eta\leq\texttt{factorDecayRate}/1024\) and physical distance
+dominates projected distance. The normalized actual conditional
+is therefore dominated by \(e\) times the completed one when
+\(\beta\geq24\sigma_E P_1 N_c\).
+\ymlean{WilsonCollarWindingSource}
+
+Let \(\widehat G\) be the completed log cost with its Haar Jacobian.
+Its force \(f_i\) at the zero cavity trial obeys
+\[
+ \|f_i\|\leq\beta L_\eta K\theta e^{-\eta(R_c-d_i)}.
+\]
+The force at the globally aligned trial vanishes by flatness.
+The weighted Hessian row bound along the segment from that trial
+pays each shifted exterior coordinate at distance at least
+\(R_c-d_i\), including the inserted winding rows.
+Write \(w_i=e^{-\eta d_i}\) and \(Q_w(z)=\frac12\sum_i w_i^2\|z_i\|^2\).
+For \(0\leq v\leq g/4\) integrate the divergence of
+\((w_i^2 z_i)_i\) against \(e^{-\widehat G+v\beta Q_w}\) over the
+product of balls. Its boundary flux is nonnegative. The weighted
+Hessian and Young's inequality give
+\[
+ \begin{aligned}
+ (w^2 z)\cdot\nabla(\widehat G-v\beta Q_w)
+     &\geq \beta g Q_w-\frac{\|w f\|^2}{\beta g},\\
+ \beta\mathbb E_v Q_w
+     &\leq \frac{3N_\eta}{g}+\frac{\|w f\|^2}{\beta g^2}.
+ \end{aligned}
+\]
+The first inequality uses \(\sum w_i^4\|z_i\|^2\leq 2 Q_w\).
+Integrate the second inequality as the derivative of the tilt log
+partition. The general normalized product-ball estimate is
+\path{cavity_quadratic_moment}. At the completed conditional,
+\[
+ \log\mathbb E_0 e^{(g/4)\beta Q_w}
+ \leq 3N_\eta/4+\|w f\|^2/(4\beta g)
+ \leq 3N_\eta/4+g p^2/1024 .
+\]
+A chord exceeding \(\theta/8\) at \(o\) contributes at least
+\(g p^2/512\) to that exponential mark. Disintegrating and adding the
+guard complement gives the unconditional estimate under the actual
+sourced regional law
+\[
+ \mu\{\|q(w_o)-1\|>\theta/8\}
+ \leq (1+e^{1+3N_\eta/4})e^{-c p^2}.
+\]
+A plaquette of the seed differs in chord from its flat reference
+by at most the sum of its four relative link chords. The seed
+witness above \(\theta/2\) therefore has probability at most
+\(24(1+e^{1+3N_\eta/4})e^{-c p^2}\), with the whole good collar
+and older Haar layer integrated. The Cartan boundary profile of
+\ymlean{WilsonActivityBoundary} has log radius at most \(2\theta\).
+The estimate applies to its exterior restricted to the complement
+of this free collar, including periodic repetitions on larger tori.
+
+\emph{Matched normalization and ordered derivatives.}
+Under the same actual law the set where every free current log has
+radius at most \(K\theta\) has probability at least \(1/2\) for large
+\(\beta\). This follows from the singleton bound and the fixed collar
+count \( |D|\leq49(2R_c+7)^4\).
+On that set compare the current configuration pointwise to \(U_\xi(1)\).
+Apply \eqref{eq:ym-matched-positive-boundary-increment} with all
+current roots pinned, the changed set \(D\) and window \(Kp\).
+The incoming ratio satisfies \(A(u)/R(u)\leq e^{\delta_\beta}\lambda_\xi\),
+where
+\[
+ \delta_\beta=C\,\frac{Kp}{\sqrt\beta}
+       [(1+K^2p^2)(1+\log\beta)^4+b]\,|D|.
+\]
+Here \(C\) is the constant of that comparison. For fixed \(p_0,b\) this
+tends to zero uniformly in the stated data.
+Integrating on the comparison set gives
+\(Z_A/(\lambda_\xi Z_R)\leq 2e^{\delta_\beta}\leq2e\).
+The exact identity and this comparison are \path{matchedDensity_split}
+and \path{integral_wilson_matchedDensity_le}.
+
+For the derivatives, use distinct rotation parameters in the order
+realizing the word. The relative derivatives of both positive weights
+\(A,R\) through order four have bounds \((C_1\beta)^j\) for each ordered
+word of length \(j\). For the outgoing kernel write it as
+\(e^{B_V(U)}/\int e^{B_W(U)}dH(W)\) with
+\(B_W=s\sum_\ell\langle W_\ell,M_\ell(U)\rangle\).
+The paths have at most ten letters and a link meets at most
+\(4\cdot25^4\) rows by their radius-six support.
+Consequently a nonempty mixed derivative of \(B_W\) through order
+four has magnitude at most \(B_K\beta\), \(B_K=160000\cdot25^4\).
+For the complete energies use the coefficient moment \(C_W\) above.
+Four differentiated slots and the translated-anchor count contribute
+at most the fifth power of the word length. The outgoing exponential,
+its output integral, and the kinetic/source exponentials have relative
+bounds \((C_2\beta)^j\), with \(C_2=15(1+B_K+2C_W)\), from the at most
+fifteen set partitions of four derivative slots.
+Reciprocals of positive factors with relative bounds \(m^j\) have
+relative bounds \((16m)^j\). Differentiate the product with the
+reciprocal and use \((1+1/16)^j-1\leq1\) for \(1\leq j\leq4\).
+The actual incoming prior has relative bound \((20\beta)^j\) by
+\path{chain_response_bound}. The product rule gives \(C_1=20C_2\)
+for both \(A,R\). Compact integration gives the same bounds for
+the reference partition in the held links.
+\ymlean{WilsonGeneratedRegionalJets}, \ymlean{WilsonKernelCompletion}
+
+Apply the product and reciprocal bounds to \(A(u)R(1)/(A(1)Z_R)\).
+Its relative bounds are \((34C_1\beta)^j\).
+The ordered cutoff jets have bounds \((C_M/\theta)^j\) with
+\(C_M=6(1+|F|)\cdot1152000000\cdot80\).
+A plaquette word through these orders has at most twenty letters
+including the inserted rotations. Apply \path{orderedWord_cutoff_jet_bound}
+to it and the product rule to the six plaquettes in a cell.
+The value and all derivatives through order four of the bad-cell
+factor vanish when the six seed chords are at most \(\theta/2\).
+The flat joins of the same cutoff give this property for ordered
+words with repeated rotations as well.
+\ymlean{WilsonFieldPartition}
+
+Every term in the derivative of \(a_M\) therefore carries the same
+seed witness. After thermal scaling the absolute integral is
+bounded for each word by \((34C_1+C_M)^j\beta^{j/2}\) times \(2e\)
+times the seed probability bound, using \(1/\theta\leq\sqrt\beta\).
+The sets \(F,\Lambda\) have fixed cardinality bounds before volume.
+Sum over the indicated words and increase the coupling threshold
+until \(\beta^2\leq e^{c p^2/2}\). This gives
+\eqref{eq:ym-matched-flat-collar-jets} with \(c_0=c/2\).
+For example take \(N_\Lambda=64(2R_c+11)^4\) and
+\(\bar C_M=6(1+N_\Lambda)\cdot1152000000\cdot80\), and use
+\[
+ C=48e(1+e^{1+3N_\eta/4})
+       \sum_{j=0}^4 [N_\Lambda(34C_1+\bar C_M)]^j .
+\]
+All thresholds follow from the sourced chart, guard estimates
+and displayed logarithmic-window inequalities, before the torus
+and exterior.
+
+The incoming partition and the winding paths can still depend on
+links beyond \(\Lambda\). The connected expansion needs a decomposition
+allocating those dependencies to their weighted supports. It also
+needs a price for curved retained centers and for collections of
+connected seeds under a changing conditional law.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -24605,7 +24845,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/4ad7742dd1b2d1a9c28f1957e7afe4ddd619801f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{4ad7742dd1}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/894056e1656adad13d78d6e1d5b55d603bdbc693/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{894056e165}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -24707,6 +24947,12 @@ The matched boundary increments
 \eqref{eq:ym-matched-local-gauge-increment} and the quadratic source
 increment \eqref{eq:ym-matched-reference-source-quadratic} use these
 results analytically.
+\ymlean{WilsonMatchedCollar} gives the exact sourced trial quotient,
+the density split and the overlap bound for its actual and reference
+partitions. Its normalized product-ball quadratic exponential moment
+pays a weighted square of the exterior force. The single-seed
+screening and ordered-contact bound \eqref{eq:ym-matched-flat-collar-jets}
+use these estimates analytically.
 \ymlean{WilsonFlatPriorResponse} proves
 \path{tendsto_retainedScore_moment}, \path{tendsto_retainedScore_variance},
 \path{tendsto_generatedCurvature} and \path{eventually_constantScore_variance_gt}.
