@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c73cbf578f628b7ecb446e5a47c864b95c5c55c6/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c73cbf578f628b7ecb446e5a47c864b95c5c55c6/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/39d6c8cbd6b7a7570bef35783c64035508aad736/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/39d6c8cbd6b7a7570bef35783c64035508aad736/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -20267,8 +20267,8 @@ root potential times \(\beta\) on the interacting collar to be at most
 arbitrarily many finite flag radii. Lean proves a row factor at most
 one half for \(\beta\geq\max\{1,2[H+\log(1+32D_{\exp}/\tau^2)]/\tau\}\).
 This row threshold depends on the fixed depth and precedes volume.
-The conditional-mean increments and their assembly in
-\eqref{eq:fixed-depth-full-haar-decay} remain analytic.
+The assembly over the exact bad masks in
+\eqref{eq:fixed-depth-full-haar-decay} remains analytic.
 
 \paragraph{Exact shell factors and thermal boundary increments.}
 \ymlean{WilsonCollarPartition} constructs the interacting regional
@@ -20351,9 +20351,78 @@ radius, the amplitude depends on \(P\) with no additional power of
 \(\beta\). Lean proves that the actual paired regular shell factor
 \(e^J\) has its exact split \(e^J q+e^{-2B_s}=e^J\) with
 \(q\in[0,1]\) and \(q\leq4B_s\). This bounds the flag of that
-regular factor. The conditional means, assembly over the exact bad
-masks and a depth-uniform estimate for the current generated law
-remain separate obligations.
+regular factor. Assembly over the exact bad masks and a depth-uniform
+estimate for the current generated law remain separate obligations.
+
+\paragraph{Exact conditional means and their shells.}
+In the same \ymlean{WilsonReplicaChart} module, let \(F\) be a bounded
+measurable mark of absolute bound \(M_F\) supported in the radius-four
+ball about a link \(l\). Require continuity on the closed regular
+free chart at each fixed exterior, allowing arbitrary values elsewhere.
+For an exterior change at one root \(i\) with \(d(l,i)>4\), the
+restriction of \(F\) to the free variables is the same at both
+endpoints. The actual normalized conditional-mean difference satisfies
+\[
+ |\mathbb E_{\zeta}F-\mathbb E_{\xi}F|
+     \leq M_F A e^{\lambda/2-\eta d(l,i)} .
+\]
+Only the interacting collar needs regular logarithmic representatives.
+The exterior still enters the observable in the integral.
+Use the single affine cost change and its exact Haar law to integrate
+the covariance with the changed cost. For that differentiation, a
+continuous extension of the free mark agrees on the compact chart,
+where the measure and spatial covariance estimate both apply.
+
+Keeping the original pins outside the chosen exterior subset, the
+paired conditional-mean difference is the exact sum of its shell
+terms once the last radius covers that subset. The radius-four term
+has absolute bound \(2M_F\). For \(t>4\) the term is bounded by
+\[
+ 2 M_F A e^{\lambda/2+\eta}
+       \texttt{volumeFactor}(\eta/8,j)e^{-7\eta t/8}.
+\]
+Each term is measurable, odd under exchange of the two samples and
+depends on their exterior values only within its radius. This is the
+conditional-mean input to the path estimate. The switch and
+integration over the realized bad regions still have to be assembled
+with it in Lean.
+
+\paragraph{A centered tail under the full first generated law.}
+\ymlean{WilsonGeneratedRegionalTail} holds the coarse retained field
+\(V\) and any set of current roots fixed. Its current weight is the
+first generated Wilson density times the next normalized kernel at
+\(V\), with the prescribed current coordinates kept as Dirac factors.
+The older roots integrate over all of Haar. Their marginal exactly
+reproduces this pinned law, with the common aligned vacuum canceling
+in the normalization. The result applies at curved retained fields
+with \(\beta\) times every retained plaquette potential at most \(u_V\)
+and \(\beta\) times every pinned root potential at most \(u_P\).
+
+Let \(T\) be selected current roots, let \(c_i\) be specified group
+centers with \(\beta\,\mathrm{potential}(c_i)\leq u_C\) on \(T\), and put
+\[
+ \sigma=\texttt{curvedNoiseSourceRate}(\alpha,1),\qquad
+ H=2\,\texttt{curvedShellBudget}(\alpha,1,u_V,u_P)+1+\sigma u_C.
+\]
+At widths \(s=\alpha\beta\) in the two integrations, Lean bounds the
+normalized exponential moment of
+\((\beta\sigma/2)\sum_{i\in T}\mathrm{potential}(u_i c_i^{-1})\)
+by \(e^{H|T|}\). The probability that each marked potential is at least
+\(\delta\) is therefore at most \(e^{(H-\beta\sigma\delta/2)|T|}\).
+The constants precede volume and all retained and pinned values once the
+curvature, pin and center budgets are fixed. The estimate uses the
+actual full first generated law at the specified retained field.
+
+Choosing \(\beta\delta=2(H+p^2)/\sigma\) pays \(e^{-p^2|T|}\).
+This requires an enlarged cap. At the working width \(\alpha=4\),
+\(\sigma=1/1314706196544\). With \(u_V=p^2/2\) and nonnegative
+\(u_P,u_C\), the shell budget gives \(H\geq3+283136p^2\).
+At a nominal centered root cap \(\beta\delta=p^2/8\), the resulting
+exponential bound is greater than one for nonempty \(T\).
+A sharper estimate near the actual conditional center is required
+at that scale. Center localization under the full generated law,
+the passage to the physical bad-cell cutoff, and the signed interface
+reserve remain open.
 
 \paragraph{The signed current reserve at identity pins.}
 For \(4\leq\alpha\leq8\), keep the same fixed history depth and take the
@@ -22337,7 +22406,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/c73cbf578f628b7ecb446e5a47c864b95c5c55c6/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{c73cbf578f}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/39d6c8cbd6b7a7570bef35783c64035508aad736/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{39d6c8cbd6}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -22363,8 +22432,11 @@ The following short map identifies the principal current claims.
 \ymlean{MarginalBlindness} contains the discarded-covariance obstruction.
 \ymlean{WilsonReplicaChart} proves \path{measurePreserving_groupCost},
 \path{abs_regionalLogPartition_mixed_decay} and
-\path{thermal_shellActivation_spec} for the regular interpolation at
+\path{abs_regional_pairedMeanShell_le} for the regular interpolation at
 fixed depth with flat retained fields.
+\ymlean{WilsonGeneratedRegionalTail} identifies the exact pinned
+first-generated marginal and proves
+\path{currentLaw_centered_failure_pattern} at thermally curved retention.
 
 \item[Cell sectors and thermal cutoff contacts.]
 \ymanalysis{PolynomialCutoff} proves \path{contDiff_cutoff},
@@ -25080,7 +25152,11 @@ Haar reference mass and the untouched exterior weight explicit in
 those flag factors. The normalized interpolation then gives a
 volume-uniform bound for the flags of the actual regular shell
 factors at fixed depth and flat retained field, using the thermal
-cost of the changed roots.
+cost of the changed roots. The odd conditional-mean shells come from
+the same normalized regular Haar partition and retain the exterior
+values in the observables. The curved first-generated tail above
+controls a different root event and carries an explicit enlarged-cap
+debit.
 Bricmont and Kupiainen's resummed expansion \cite{bricmont-kupiainen},
 Section~2, treats real, translation-invariant lattice interactions: a
 finite-range completely analytic reference plus a sufficiently small

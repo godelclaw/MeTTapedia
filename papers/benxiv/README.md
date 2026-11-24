@@ -495,10 +495,17 @@ flags. A local comparison controls the full-Haar interacting partition
 ratios by thermal collar budgets and the selected chart loss, including
 curved retained fields. Lean identifies the normalized regular
 interpolation with the exact cap-conditioned Haar tilt, and proves
-the thermal flag envelope at every shell radius for flat retained
-fields. The conditional means and assembly into the full covariance
-and residual sums are analytic. The depth-uniform reserve on curved
-retained fields remains open.
+the thermal envelopes for the flags and for the odd conditional-mean
+shells at fixed depth and flat retained field. Assembly into the full
+covariance and residual sums remains analytic.
+
+The exact pinned first-generated regional law also has a joint tail
+for current roots about prescribed centers at curved retained fields.
+It integrates the older variables over full Haar and uses the actual
+generated density and next normalized kernel. The explicit bound
+requires a larger cap than the thermal cutoff of the proposed
+iteration. The full-law center estimate and depth-uniform curvature
+reserve remain open.
 
 The averaged-kernel response interface includes actual coherent-pattern
 exponential sources under the unrestricted original Wilson law and the
