@@ -493,9 +493,12 @@ partitions, the lift of sign connections to paths, and the weighted path
 probability under the original Haar pair law with bounded conditional
 flags. A local comparison controls the full-Haar interacting partition
 ratios by thermal collar budgets and the selected chart loss, including
-curved retained fields. The far-shell envelope, conditional means,
-and covariance and residual sums are analytic. The depth-uniform
-reserve on curved retained fields remains open.
+curved retained fields. Lean identifies the normalized regular
+interpolation with the exact cap-conditioned Haar tilt, and proves
+the thermal flag envelope at every shell radius for flat retained
+fields. The conditional means and assembly into the full covariance
+and residual sums are analytic. The depth-uniform reserve on curved
+retained fields remains open.
 
 The averaged-kernel response interface includes actual coherent-pattern
 exponential sources under the unrestricted original Wilson law and the

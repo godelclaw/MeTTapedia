@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4c2b03b12419ecc00e9d6286f0c8b74aa2bd7ea8/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4c2b03b12419ecc00e9d6286f0c8b74aa2bd7ea8/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c73cbf578f628b7ecb446e5a47c864b95c5c55c6/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c73cbf578f628b7ecb446e5a47c864b95c5c55c6/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -20038,8 +20038,9 @@ bound to every pair of changed factors bounds the mixed variation by
 \(67^2|A||B|M^2\exp(\lambda/2-\eta(d_0-4))\) for patch sizes \(|A|,|B|\).
 For the full Haar partition add \(2|D|q(r)/(1-|D|q(r))\) when
 \(|D|q(r)<1\), using the four-corner comparison with cap \(D\).
-These differentiation and summation deductions use the stated Lean
-estimates analytically.
+This explicit general-patch estimate follows analytically from the Lean
+bounds. The singleton thermal estimate below uses the actual
+cap-conditioned Haar product in the formal proof.
 
 The cavity bounds can also be used under the unpinned full Haar
 history law, at flat retained field. Let \(D\) contain the roots whose
@@ -20266,8 +20267,8 @@ root potential times \(\beta\) on the interacting collar to be at most
 arbitrarily many finite flag radii. Lean proves a row factor at most
 one half for \(\beta\geq\max\{1,2[H+\log(1+32D_{\exp}/\tau^2)]/\tau\}\).
 This row threshold depends on the fixed depth and precedes volume.
-The far-shell envelope, the conditional-mean increments, and their use
-in \eqref{eq:fixed-depth-full-haar-decay} remain analytic.
+The conditional-mean increments and their assembly in
+\eqref{eq:fixed-depth-full-haar-decay} remain analytic.
 
 \paragraph{Exact shell factors and thermal boundary increments.}
 \ymlean{WilsonCollarPartition} constructs the interacting regional
@@ -20316,11 +20317,43 @@ the measurable flag split of the exact paired product.
 For changes of one exterior root the thermal log-partition bound pays
 the radius-zero increment, and twice the bound pays the difference
 between two successive radii. At \(r=p/\sqrt{\beta}\) the chart input
-\(\beta r^2/2\) is \(p^2/2\). Separated changed roots have an exact
-affine rectangle of interacting costs. The checked mixed increment
-estimate requires the covariance bound on that precise tilted law.
-To obtain the spatial flag envelope in Lean, it remains to identify
-this interpolation with the regular chart covariance estimate.
+\(\beta r^2/2\) is \(p^2/2\).
+
+\ymlean{WilsonReplicaChart} identifies the normalized regular
+interpolation with a tilt of the product of cap-conditioned Haar
+measures. The free-root Haar Jacobian is the exact reference
+pushforward. Each endpoint's exterior-only action and pinned-root Haar
+Jacobian give a constant in the log density, which cancels on
+normalization. Thus the interpolated group law uses the literal
+interacting costs. For a flat retained field, use the chart threshold
+\(\beta\geq\texttt{fixedSmallFieldBeta}(\alpha,j)\), take
+\(3r\leq\texttt{fixedSmallFieldRadius}(\alpha,j)\), and impose the
+regular logarithmic radius on the exterior roots. In each exterior
+configuration, the potential of each pinned root times \(\beta\) is at
+most \(P\), with \(P\geq\beta r^2/2\). Two singleton changes separated by \(d>4\)
+give an exact affine rectangle. For
+\(A=2212(48+5\alpha/2)P\), its mixed log-partition difference is
+bounded by \(A^2e^{\lambda/2-\eta d}\), with \(\lambda,\eta\) as above.
+
+Summing over the earlier roots added by each radius increment gives
+the following bound for every ordered shell, including radius zero,
+coincident links and the near shells:
+\[
+ |J_{a,s}|\leq B_s
+  =\bigl[2A e^{4\eta}+ A^2e^{\lambda/2+\eta}
+                  \texttt{volumeFactor}(\eta/8,j)\bigr]e^{-7\eta s/8}.
+\]
+Here \texttt{volumeFactor} is the exact root multiplicity times the
+uniform exponential torus count. At fixed \(\alpha,j,P\) all these
+constants precede volume, retained flat field, region, exterior
+values and ordering. For thermal exterior budgets and a thermal
+radius, the amplitude depends on \(P\) with no additional power of
+\(\beta\). Lean proves that the actual paired regular shell factor
+\(e^J\) has its exact split \(e^J q+e^{-2B_s}=e^J\) with
+\(q\in[0,1]\) and \(q\leq4B_s\). This bounds the flag of that
+regular factor. The conditional means, assembly over the exact bad
+masks and a depth-uniform estimate for the current generated law
+remain separate obligations.
 
 \paragraph{The signed current reserve at identity pins.}
 For \(4\leq\alpha\leq8\), keep the same fixed history depth and take the
@@ -22304,7 +22337,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/51d0e9b97e50619b9d34fe274873c1eeb560ebba/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{51d0e9b97e}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/c73cbf578f628b7ecb446e5a47c864b95c5c55c6/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{c73cbf578f}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -22328,6 +22361,10 @@ The following short map identifies the principal current claims.
 \ymlean{WilsonProjectionComposition} and
 \ymlean{SU2WilsonAssemblyLocality};
 \ymlean{MarginalBlindness} contains the discarded-covariance obstruction.
+\ymlean{WilsonReplicaChart} proves \path{measurePreserving_groupCost},
+\path{abs_regionalLogPartition_mixed_decay} and
+\path{thermal_shellActivation_spec} for the regular interpolation at
+fixed depth with flat retained fields.
 
 \item[Cell sectors and thermal cutoff contacts.]
 \ymanalysis{PolynomialCutoff} proves \path{contDiff_cutoff},
@@ -25040,7 +25077,10 @@ increments. The verified incidence-graph estimate uses a full-Haar
 failed-root tail and conditional flag probabilities, so the root
 failures may be dependent. The Wilson partition identity makes the
 Haar reference mass and the untouched exterior weight explicit in
-those flag factors.
+those flag factors. The normalized interpolation then gives a
+volume-uniform bound for the flags of the actual regular shell
+factors at fixed depth and flat retained field, using the thermal
+cost of the changed roots.
 Bricmont and Kupiainen's resummed expansion \cite{bricmont-kupiainen},
 Section~2, treats real, translation-invariant lattice interactions: a
 finite-range completely analytic reference plus a sufficiently small
