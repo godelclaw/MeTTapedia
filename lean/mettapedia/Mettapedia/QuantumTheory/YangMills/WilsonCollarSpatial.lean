@@ -233,13 +233,15 @@ def curved {n j : ℕ} {α β θ : ℝ} (hα : 0 < α) (hα8 : α ≤ 8) (hβ : 
     rw [plaquetteAction_apply]
     linarith only [h]
 
-/-- Removing the logarithmic Haar density costs only its diagonal
-second derivative. The normalized block kernels stay in the cost. -/
-theorem raw_second_lower {n j : ℕ} {α β : ℝ} {V : Field n}
+/-- Removing the logarithmic Haar density changes the two Hessian bounds
+by its diagonal second derivative. The normalized block kernels stay in the cost. -/
+theorem raw_second_bounds {n j : ℕ} {α β : ℝ} {V : Field n}
     (R : HistoryBounds n j α β V) (B A : HistoryTangent n j)
     (hB : ∀ i, ‖B i‖ ≤ R.radius) :
-    (β*R.lowerRate-64*Real.exp 2)*coordinateMass A ≤
-      deriv (deriv (fun t : ℝ => fixedChartCost n j β α V (B+t • A))) 0 := by
+    let D := deriv (deriv (fun t : ℝ => fixedChartCost n j β α V (B+t • A))) 0
+    (β*R.lowerRate-64*Real.exp 2)*coordinateMass A ≤ D ∧
+      D ≤ (β*R.upperRate+64*Real.exp 2)*coordinateMass A := by
+  intro D
   let F (t : ℝ) := fixedChartCost n j β α V (B+t • A)
   let J (t : ℝ) := ∑ i, haarPotential (B i+t • A i)
   have hsmall (i : NoiseIndex n j) : ‖B i‖ ≤ 1 :=
@@ -253,16 +255,25 @@ theorem raw_second_lower {n j : ℕ} {α β : ℝ} {V : Field n}
     exact ContDiffAt.comp (g := haarPotential) 0 (by simpa only [zero_smul,add_zero] using h)
       (by fun_prop : ContDiffAt ℝ 2 (fun t : ℝ => B i+t • A i) 0)
   have hJ : ContDiffAt ℝ 2 J 0 := ContDiffAt.sum (fun i _ => hj i)
-  have hJ2 : deriv (deriv J) 0 ≤ (64*Real.exp 2)*coordinateMass A := by
+  have hJ2 : |deriv (deriv J) 0| ≤ (64*Real.exp 2)*coordinateMass A := by
     unfold J coordinateMass
     rw [deriv2_sum _ hj, Finset.mul_sum]
-    exact sum_le_sum (fun i _ =>
-      (le_abs_self _).trans (haarPotential_ray_second_bound (hsmall i) (A i)))
-  have hL := (R.hessian B A hB).1
-  change (β*R.lowerRate)*coordinateMass A ≤ deriv (deriv (fun t => F t+J t)) 0 at hL
-  rw [deriv_deriv_add_of_contDiffAt hF hJ] at hL
-  change _ ≤ deriv (deriv F) 0
-  nlinarith only [hL,hJ2]
+    exact (abs_sum_le_sum_abs _ _).trans
+      (sum_le_sum fun i _ => haarPotential_ray_second_bound (hsmall i) (A i))
+  have h := R.hessian B A hB
+  change (β*R.lowerRate)*coordinateMass A ≤ deriv (deriv (fun t => F t+J t)) 0 ∧
+    deriv (deriv (fun t => F t+J t)) 0 ≤ (β*R.upperRate)*coordinateMass A at h
+  rw [deriv_deriv_add_of_contDiffAt hF hJ] at h
+  change _ ≤ deriv (deriv F) 0 ∧ deriv (deriv F) 0 ≤ _
+  exact ⟨by nlinarith only [h.1,(abs_le.mp hJ2).2], by nlinarith only [h.2,(abs_le.mp hJ2).1]⟩
+
+/-- The lower diagonal bound for the actual cost relative to Haar. -/
+theorem raw_second_lower {n j : ℕ} {α β : ℝ} {V : Field n}
+    (R : HistoryBounds n j α β V) (B A : HistoryTangent n j)
+    (hB : ∀ i, ‖B i‖ ≤ R.radius) :
+    (β*R.lowerRate-64*Real.exp 2)*coordinateMass A ≤
+      deriv (deriv (fun t : ℝ => fixedChartCost n j β α V (B+t • A))) 0 :=
+  (R.raw_second_bounds B A hB).1
 
 end HistoryBounds
 

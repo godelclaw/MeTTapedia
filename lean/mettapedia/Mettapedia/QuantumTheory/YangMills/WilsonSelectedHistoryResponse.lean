@@ -20,13 +20,13 @@ set_option backward.isDefEq.respectTransparency.types false
 set_option maxHeartbeats 1400000
 
 open Finset MeasureTheory
-open scoped Classical ContDiff Topology
+open scoped Classical ContDiff Topology Quaternion
 
 namespace Mettapedia.QuantumTheory.YangMills.WilsonSelectedHistoryResponse
 
 open SU2WilsonBlockPilot (SU2)
 open SU2WilsonCoordinates (Vector expChart expChart_zero expChart_half_square continuous_expChart
-  quaternion quaternion_mul logHaar measurePreserving_pi_expChart haarPotential contDiffAt_haarPotential
+  quaternion quaternion_expChart quaternion_mul imaginaryL imaginaryL_apply logHaar measurePreserving_pi_expChart haarPotential contDiffAt_haarPotential
   productJacobian productJacobian_pos log_productJacobian logDomain)
 open SU2WilsonAveragedBlock (Field)
 open SU2WilsonAveragedRootedHistory (NoiseIndex NoiseConfig)
@@ -34,9 +34,10 @@ open SU2WilsonAveragedFixedRoot (fixedCost fixedWeight fixedChart)
 open SU2WilsonAveragedFiniteEnergy (fixedWeight_pos)
 open SU2WilsonAveragedLaplace (relativeDensity relativeDensity_pos)
 open SU2WilsonAveragedRelativeEntropy (pi_logHaar_ae_closedBall joinSelectedLinear)
-open SU2WilsonAveragedSmallFieldHessian (contDiff_quaternion_expChart deriv2_ray_at fixedChartCost)
+open SU2WilsonAveragedSmallFieldHessian (contDiff_quaternion_expChart deriv2_ray deriv2_ray_at fixedChartCost)
+open SU2WilsonAveragedHaarHistory (HistoryTangent)
 open WilsonCurrentScoreNormalForm (Complement)
-open WilsonHaarCompensation (contDiff_fixedReferenceCost_all law)
+open WilsonHaarCompensation (contDiff_fixedReferenceCost_all contDiff_fixedChartCost law)
 open WilsonBlockElimination (partition_pos)
 open WilsonPinnedIntegral (fill)
 open WilsonHistoryCollarConcentration (pinnedLaw integral_pinnedLaw)
@@ -45,6 +46,7 @@ open Mettapedia.ProbabilityTheory.LogConcave (covariance_score_eq_hessian_sub_ma
 open _root_.ProbabilityTheory (covariance variance covariance_self)
 open WilsonCollarSpatial (HistoryBounds)
 open SU2HaarLaplace (coordinateMass)
+open Mettapedia.ProbabilityTheory.LocalConvexity (exists_bilinear_solve)
 
 variable {n j : ℕ} (S : Finset (NoiseIndex n j))
 
@@ -168,6 +170,186 @@ theorem aligned_contact_lower {β α : ℝ} {V : Field n}
   · change ‖(if h : i ∈ S then a ⟨i,h⟩ else (0 : Complement n j S → Vector) ⟨i,h⟩)‖ ≤ R.radius
     rw [dite_eq_right hi, Pi.zero_apply, norm_zero]
     exact R.radius_pos.le
+
+section MixedJet
+
+open NormedSpace
+
+private theorem quaternionChart_deriv_smul (v : Vector) (t : ℝ) :
+    HasDerivAt (fun s : ℝ => quaternion (expChart (s • v)))
+      (quaternion (expChart (t • v)) * imaginaryL v) t := by
+  simpa only [quaternion_expChart, ← imaginaryL_apply, map_smul] using
+    (hasDerivAt_exp_smul_const (imaginaryL v) t)
+
+private theorem quaternionChart_deriv_zero (v : Vector) :
+    HasDerivAt (fun t : ℝ => quaternion (expChart (t • v))) (imaginaryL v) 0 := by
+  simpa only [zero_smul, quaternion_expChart, ← imaginaryL_apply,
+    map_zero, NormedSpace.exp_zero, one_mul] using quaternionChart_deriv_smul v 0
+
+private theorem quaternionChart_ray_second_zero (v : Vector) :
+    deriv (deriv (fun t : ℝ => quaternion (expChart (t • v)))) 0 = imaginaryL v * imaginaryL v := by
+  rw [show deriv (fun t : ℝ => quaternion (expChart (t • v))) =
+    (fun t : ℝ => quaternion (expChart (t • v)) * imaginaryL v) from
+      funext (fun t => (quaternionChart_deriv_smul v t).deriv)]
+  exact ((quaternionChart_deriv_zero v).mul_const (imaginaryL v)).deriv
+
+private theorem quaternionChart_hasFDerivAt_zero :
+    HasFDerivAt (fun x : Vector => quaternion (expChart x)) imaginaryL 0 := by
+  have h := hasFDerivAt_exp_zero (𝕂 := ℝ) (𝔸 := ℍ)
+  have hh : HasFDerivAt NormedSpace.exp (1 : ℍ →L[ℝ] ℍ) (imaginaryL 0) := by
+    simpa only [map_zero] using h
+  have he : (1 : ℍ →L[ℝ] ℍ).comp imaginaryL = imaginaryL := by ext <;> rfl
+  have hf := hh.comp (0 : Vector) imaginaryL.hasFDerivAt
+  rw [he] at hf
+  change HasFDerivAt (fun x => NormedSpace.exp (imaginaryL x)) imaginaryL 0 at hf
+  simpa only [quaternion_expChart, ← imaginaryL_apply] using hf
+
+private theorem quaternionChart_hessian_zero (v w : Vector) :
+    fderiv ℝ (fderiv ℝ (fun x : Vector => quaternion (expChart x))) 0 v w =
+      (1/2:ℝ) • (imaginaryL v * imaginaryL w + imaginaryL w * imaginaryL v) := by
+  let q := fun x : Vector => quaternion (expChart x)
+  let H := fderiv ℝ (fderiv ℝ q) 0
+  have hd : ContDiff ℝ 2 q := contDiff_quaternion_expChart.of_le (by simp)
+  have hdiag (x : Vector) : H x x = imaginaryL x * imaginaryL x := by
+    have h := deriv2_ray hd (0 : Vector) x 0
+    simp only [zero_smul, add_zero, zero_add] at h
+    exact h.symm.trans (quaternionChart_ray_second_zero x)
+  have hsymm : H w v = H v w := (hd.contDiffAt.isSymmSndFDerivAt (by norm_num)).eq _ _
+  have h' : H v w + H v w = imaginaryL v * imaginaryL w + imaginaryL w * imaginaryL v := by
+    apply add_right_cancel (b := imaginaryL v * imaginaryL v + imaginaryL w * imaginaryL w)
+    calc
+      _ = H (v+w) (v+w) := by
+        simp only [map_add, add_apply, hdiag, hsymm]
+        abel
+      _ = _ := by rw [hdiag, map_add]; noncomm_ring
+  change H v w = _
+  rw [← h', ← two_smul ℝ, smul_smul]
+  norm_num
+
+/-- The symmetric group translation has the mixed free and translated
+second derivative of the straight logarithmic ray at the identity. -/
+theorem symmetricTranslation_mixedAtZero (m b : Vector) :
+    fderiv ℝ (fun B : Vector => deriv (fun t : ℝ => quaternion
+      (expChart ((t/2) • m) * expChart B * expChart ((t/2) • m))) 0) 0 b =
+    fderiv ℝ (fderiv ℝ (fun x : Vector => quaternion (expChart x))) 0 b m := by
+  let q := fun x : Vector => quaternion (expChart x)
+  let h := (1/2:ℝ) • m
+  have ht (t : ℝ) : (t/2) • m = t • h := by
+    rw [smul_smul]
+    congr 1
+    ring
+  have hl : HasDerivAt (fun t : ℝ => q ((t/2) • m)) (imaginaryL h) 0 := by
+    simpa only [ht] using quaternionChart_deriv_zero h
+  have h0 : q (((0:ℝ)/2) • m) = 1 := by
+    simp only [q, zero_div, zero_smul, quaternion_expChart, ← imaginaryL_apply,
+      map_zero, NormedSpace.exp_zero]
+  have hs (B : Vector) : deriv (fun t : ℝ => quaternion
+      (expChart ((t/2) • m) * expChart B * expChart ((t/2) • m))) 0 =
+      imaginaryL h*q B+q B*imaginaryL h := by
+    simp only [quaternion_mul]
+    have hm := ((hl.mul_const (q B)).mul hl).deriv
+    change deriv (fun t : ℝ => q ((t/2) • m)*q B*q ((t/2) • m)) 0 = _
+    change deriv (fun t : ℝ => q ((t/2) • m)*q B*q ((t/2) • m)) 0 =
+      _ * q ((0/2:ℝ) • m) + q ((0/2:ℝ) • m)*q B*imaginaryL h at hm
+    simpa only [h0,mul_one,one_mul] using hm
+  rw [funext hs, quaternionChart_hessian_zero]
+  have hd := (quaternionChart_hasFDerivAt_zero.const_mul (imaginaryL h)).add
+    (quaternionChart_hasFDerivAt_zero.mul_const' (imaginaryL h))
+  change HasFDerivAt (fun x => imaginaryL h*q x+q x*imaginaryL h) _ 0 at hd
+  rw [hd.fderiv]
+  simp only [add_apply]
+  change imaginaryL h*imaginaryL b+imaginaryL b*imaginaryL h = _
+  simp only [h, map_smul, smul_mul_assoc, mul_smul_comm, ← smul_add, add_comm]
+
+end MixedJet
+
+section CurvedSchur
+
+variable {β α : ℝ} {V : Field n}
+
+private theorem coordinateMass_joinSelected (S : Finset (NoiseIndex n j))
+    (A : S → Vector) (m : Complement n j S → Vector) :
+    coordinateMass (joinSelectedLinear S (A,m)) = coordinateMass A + coordinateMass m := by
+  let f (i : NoiseIndex n j) := ‖joinSelectedLinear S (A,m) i‖^2
+  change (∑ i,f i) = _
+  rw [← Fintype.sum_subtype_add_sum_subtype (fun i => i ∈ S) f]
+  have hs (i : S) : joinSelectedLinear S (A,m) i.val = A i := dite_eq_left i.property
+  have hm (i : Complement n j S) : joinSelectedLinear S (A,m) i.val = m i := dite_eq_right i.property
+  simp only [f,hs,hm,coordinateMass]
+  congr 1
+  apply sum_congr
+  · ext i
+    simp
+  · intro i _
+    rfl
+
+private theorem coordinateMass_pos {ι : Type*} [Fintype ι] {x : ι → Vector} (hx : x ≠ 0) : 0 < coordinateMass x := by
+  have h : ∃ i, x i ≠ 0 := by
+    by_contra! h
+    exact hx (funext h)
+  obtain ⟨i,hi⟩ := h
+  exact (sq_pos_of_pos (norm_pos_iff.mpr hi)).trans_le (single_le_sum (fun i _ => sq_nonneg ‖x i‖) (mem_univ i))
+
+/-- The free block of the actual raw curved Wilson Hessian has an
+orthogonal lift. The joint squared mass is controlled by the ratio of
+its certified upper and lower diagonal bounds. -/
+theorem exists_curved_stationary_shift (R : HistoryBounds n j α β V)
+    (S : Finset (NoiseIndex n j)) (b : HistoryTangent n j) (hb : ∀ i, ‖b i‖ ≤ R.radius)
+    (hκ : 0 < β*R.lowerRate-64*Real.exp 2) (A : S → Vector) :
+    let H := fderiv ℝ (fderiv ℝ (fixedChartCost n j β α V)) b
+    ∃ m : Complement n j S → Vector,
+      (∀ Z : Complement n j S → Vector, H (joinSelectedLinear S (A,m)) (joinSelectedLinear S (0,Z)) = 0) ∧
+      (β*R.lowerRate-64*Real.exp 2)*(coordinateMass A+coordinateMass m) ≤
+        (β*R.upperRate+64*Real.exp 2)*coordinateMass A := by
+  intro H
+  let κ := β*R.lowerRate-64*Real.exp 2
+  let J := joinSelectedLinear S
+  let E := Complement n j S → Vector
+  let L : E →L[ℝ] HistoryTangent n j := J.comp (ContinuousLinearMap.inr ℝ (S → Vector) E)
+  let K := H.bilinearComp L L
+  have hF := (contDiff_fixedChartCost n j β α V).of_le (by simp : (2:ℕ∞ω) ≤ ω)
+  have hLower (W : HistoryTangent n j) : κ*coordinateMass W ≤ H W W := by
+    change _ ≤ fderiv ℝ (fderiv ℝ (fixedChartCost n j β α V)) b W W
+    rw [← deriv2_ray_at hF.contDiffAt]
+    exact R.raw_second_lower b W hb
+  have hm₀ : coordinateMass (0 : S → Vector) = 0 := by simp [coordinateMass]
+  have hpos (x : E) (hx : x ≠ 0) : 0 < K x x := by
+    have h := hLower (L x)
+    change κ*coordinateMass (J (0,x)) ≤ K x x at h
+    rw [coordinateMass_joinSelected S,hm₀,zero_add] at h
+    exact (mul_pos hκ (coordinateMass_pos hx)).trans_le h
+  obtain ⟨m,hm⟩ := exists_bilinear_solve K hpos (-((H (J (A,0))).comp L))
+  have hj : J (A,0) + L m = J (A,m) := by
+    change J (A,0) + J (0,m) = _
+    rw [← map_add]
+    simp
+  have hstat (Z : E) : H (J (A,m)) (L Z) = 0 := by
+    rw [← hj, map_add, add_apply]
+    have h := hm Z
+    change H (L m) (L Z) = -(H (J (A,0)) (L Z)) at h
+    rw [h,add_neg_cancel]
+  refine ⟨m,hstat,?_⟩
+  let x := J (A,m)
+  let y := L m
+  have hstat' : H x y = 0 := hstat m
+  have hsym : H y x = H x y := (hF.contDiffAt.isSymmSndFDerivAt (by norm_num)).eq _ _
+  have he : H (J (A,0)) (J (A,0)) = H x x + H y y := by
+    have hd : J (A,0) = x-y := eq_sub_of_add_eq hj
+    rw [hd]
+    simp only [map_sub, sub_apply, hsym, hstat', sub_zero, zero_sub, sub_neg_eq_add]
+  have hy : 0 ≤ H y y := (mul_nonneg hκ.le (sum_nonneg (fun i _ => sq_nonneg ‖y i‖))).trans (hLower y)
+  have hU : H (J (A,0)) (J (A,0)) ≤ (β*R.upperRate+64*Real.exp 2)*coordinateMass (J (A,0)) :=
+    by
+      change fderiv ℝ (fderiv ℝ (fixedChartCost n j β α V)) b (J (A,0)) (J (A,0)) ≤ _
+      rw [← deriv2_ray_at hF.contDiffAt]
+      exact (R.raw_second_bounds b (J (A,0)) hb).2
+  rw [coordinateMass_joinSelected S,show coordinateMass (0 : E)=0 by simp [coordinateMass,E],add_zero] at hU
+  have hx := hLower x
+  change κ*coordinateMass (J (A,m)) ≤ H x x at hx
+  rw [coordinateMass_joinSelected S] at hx
+  exact hx.trans ((le_add_of_nonneg_right hy).trans (he.symm.le.trans hU))
+
+end CurvedSchur
 
 theorem contDiff_rayCost (β α : ℝ) (V : Field n) (a A : S → Vector)
     (c : Complement n j S → SU2) (m : Complement n j S → Vector) :
