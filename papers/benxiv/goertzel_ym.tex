@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/290fae0a0bbda78540667884c5f199c97ad596a4/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cae589e9930b27b3c8eb0f5612b978893edec806/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ea4bc7c4cdab4016c1d3db2f1284d876692b26dd/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
@@ -100,6 +100,8 @@ and its diagonal contact by local squared chords under the joint pinned
 law. The two adjacent correction scores have zero joint mean in each
 conditional crossing row. The variance of the held pin-score mean has
 order \(s\) at identity pins, including for zero-mean directions.
+Its local affine approximation has a squared-chord error under the
+complete row law.
 
 The repeatable weak-coupling step requires fresh sources from each
 generated form, depth-uniform signed reserves on the regular retained
@@ -19260,6 +19262,132 @@ calculation. Each smooth row right translation gives a density correction
 with zero mean at fixed \(Z\). Such corrections leave the projection of
 the raw score onto functions of \(Z\) unchanged.
 
+\paragraph{The affine predictor of a conditional Wilson pin score.}
+Fix \(Z\) and one row, and use the rooted quaternion coordinates.
+Write \(x_i\) for the eight crossings, \(A_i,B_i\) for the held legs,
+\(M_i\) for the previous centers in those endpoint frames, and \(v\)
+for the current retained link of the row. For an imaginary quaternion
+\(z\), put \(m=m(x)=\frac1{16}\sum_i(A_i x_i+x_i B_i)\) and
+\(F=-s\langle vz,m\rangle\). Denote the same ordered mean evaluated
+at \(x_i=v\) by \(m_v\). Define the held predictor
+\begin{equation}
+ L=-\frac{s}{9}\left(\sum_i\langle vz,M_i\rangle
+                         +8\langle vz,m_v\rangle\right).
+ \label{eq:crossing-row-affine-predictor}
+\end{equation}
+Let \(\nu\) be the normalized full Haar row law with the product
+of the previous single-link densities and the incoming density.
+For every \(s\geq0\), both held legs, every pin and every preceding
+center, Lean gives
+\begin{align}
+ \big|\mathbb E_\nu F-L\big|
+ &\leq \frac{s\|z\|}{9}\mathbb E_\nu D, \notag\\
+ (\mathbb E_\nu F-L)^2
+ &\leq \frac{s^2\|z\|^2}{81}\mathbb E_\nu D^2, \label{eq:crossing-row-affine-chords}\\
+ D&=\sum_i\left(2\|x_i-v\|^2+\|M_i-x_i\|^2
+                         +\|A_i-1\|^2+\|B_i-1\|^2\right).
+ \notag
+\end{align}
+
+For the proof, take the auxiliary row motion
+\(x_i(t)=x_i\exp(t(z+h_i))\), with \(h_i=(B_i z-z B_i)/2\).
+These are right Haar translations at fixed \(Z\). The order of
+multiplication gives
+\[
+ m'=mz+E,\qquad
+ E=\frac1{16}\sum_i\bigl((A_i-1)x_i h_i+x_i h_i(B_i-1)\bigr).
+\]
+The derivative of \(\log Z_s(m)\) along \(mz\) vanishes by unitary
+invariance. Its derivative on \(E\) has magnitude at most \(s\|E\|\)
+by the normalized Haar expectation formula, valid also at \(m=0\).
+The previous log density contributes the pairing of
+\(x_i(z+h_i)\) with \(M_i\). Right multiplication by \(z\) is skew
+for the real inner product and
+\(\langle x_i h_i,x_i\rangle=0\). Also
+\[
+ m-m_v=\frac18\sum_i(x_i-v)+
+ \frac1{16}\sum_i\bigl((A_i-1)(x_i-v)+(x_i-v)(B_i-1)\bigr).
+\]
+These identities give the combined negative log score of the row as
+\(9(L-F)+sR\). Write \(p_i=\|x_i-v\|\), \(u_i=\|M_i-x_i\|\),
+\(l_i=\|A_i-1\|\), \(b_i=\|B_i-1\|\).
+The bound \(\|h_i\|\leq b_i\|z\|\) gives
+\[
+ |R|\leq\|z\|\sum_i\left[
+ p_i(p_i+u_i)+b_i u_i+\frac{p_i(l_i+b_i)}2
+                  +\frac{(l_i+b_i)b_i}8\right]\leq\|z\|D .
+\]
+The combined score has zero row mean by Haar invariance. This proves
+the first inequality of \eqref{eq:crossing-row-affine-chords}, and
+the second follows by Jensen. At the aligned kinetic reference
+the Gaussian row precision is \(I+\mathbf1\mathbf1^{\mathsf T}/64\).
+Its sum mode gives weight \(8/9\) to the average of the preceding
+centers in the conditional average crossing. Linearizing
+\eqref{eq:crossing-row-affine-predictor} gives exactly the resulting
+Gaussian pin-score predictor, with both held legs included.
+
+In the actual row, the previous means have norm at most one and
+\(D\) is bounded by the following Wilson potential budget:
+\[
+ B_{\rm row}=\sum_i\bigl[
+ 6\big(\psi(A_i)+\psi(B_i)\big)
+ +4\big(\psi(A_i x_i v^{-1})+\psi(x_i B_i v^{-1})\big)
+ +2(1-\langle x_i,M_i\rangle)\bigr].
+\]
+For the first term in \(D\), compare \(x_i-v\) with both ordered
+path chords and average the two triangle bounds after squaring.
+For the previous mismatch, expand \(\|M_i-x_i\|^2\) using
+\(\|M_i\|\leq1\). In the earlier defect notation the budget is
+\(96D_\ell(X)+64\delta^+_\ell+2\sum_{e\text{ crossing in }\ell}\delta^-_e\).
+The exact Wilson score decomposition and this
+physical squared-error estimate are in \ymlean{WilsonCrossingRow}.
+The row law has full Haar support.
+
+Under the full lifted law write \(\bar F_\ell=L_\ell+r_\ell\).
+Integrating the row estimate over the actual held-field law yields
+\[
+ \mathbb E_Z r_\ell^2\leq
+ (s^2\|z_\ell\|^2/81)\mathbb E_{\widetilde\pi}B_{{\rm row},\ell}^2 .
+\]
+The same rotation also compares the conditional variance to its
+kinetic value. Let \(T\) be the combined row score plus \(9(F-L)\),
+so \(|T|\leq s\|z\|D\). The row Ward identity tested against \(F\)
+gives \(9\operatorname{Var}_\nu F=\operatorname{Cov}_\nu(F,T)-
+\mathbb E_\nu[D_r F]\). Here
+\(-D_r F=s\|z\|^2\langle v,m\rangle+s\langle vz,E\rangle\).
+The center error has \(\|E\|\leq(3/32)\|z\|D\) by
+\((l_i+b_i)b_i\leq l_i^2/2+3b_i^2/2\). Cauchy--Schwarz and the
+exact row factorization give the analytic bound
+\[
+ \left|\mathbb E_Z\sum_\ell\operatorname{Var}(F_\ell\mid Z)
+                  -\frac{s}{9}\sum_\ell\|z_\ell\|^2\right|
+ \leq\frac{s}{9}
+ \left(m_+ +\frac{3}{32}\sqrt{m_B}+s\sqrt{2m_+m_B}\right)
+ \sum_\ell\|z_\ell\|^2 ,
+\]
+where \(m_+,m_B\) bound the actual expectations of
+\(\delta^+_\ell,B_{{\rm row},\ell}^2\) across the marked rows.
+This comparison uses the conditional variance term in
+\eqref{eq:crossing-row-held-variance}.
+
+The difference between the held covariances of \(\bar F\) and \(L\)
+is bounded entrywise by
+\[
+ s^2\|z_\ell\|\|z_k\|
+ \left(\frac{2\sqrt{2m_+m_B}}9+\frac{m_B}{81}\right).
+\]
+Here the earlier pin-score norm bound and conditional Jensen
+control \(\bar F_\ell\). With \(s\leq8\beta_i\), \(m_+\leq
+c_+ p^2/\beta_i\) and \(m_B\leq c_B p^4/\beta_i^2\), the entry cost
+has coefficient
+\((128/9)\sqrt{2c_+c_B}\,p^3\sqrt{\beta_i}+(64/81)c_B p^4\).
+The moment premises must be established under the actual lifted law.
+A bounded-distance row sum then costs this coefficient times the
+number of nearby links. The far comparison needs spatial control
+of the residual covariance. The leading predictors also need a
+comparison of their covariance under the actual held law to the
+matched kinetic and holonomy reference.
+
 \paragraph{A thermal-size held variance at identity pins.}
 The following finite-dimensional asymptotic calculation uses the actual
 two adjacent kernels with primitive Wilson prior \(A_0(Y)\). Take every
@@ -23621,6 +23749,14 @@ kernel corrections are handled row by row in
 \eqref{eq:crossing-row-held-variance} by Haar invariance of the
 complete conditional row weight. The surviving variance tests
 compare that held-field law to its kinetic limit at fixed volume.
+Abdelghani and Nissim \cite[Lemma~2.1 and Appendix~A.1]{abdelghani-nissim}
+use integration by parts for the Haar volume of a compact Lie group,
+with a bi-invariant metric and smooth marks in the Laplacian identity.
+The conditional predictor \eqref{eq:crossing-row-affine-predictor}
+uses first derivatives of right translations on the finite product
+row at fixed held legs. The commutator correction and the ordered
+path mean determine its error and retain the normalized Wilson
+kernel factors.
 Ba{\l}aban \cite[eqs.~(7)--(8)]{balaban-icm} states the two-endpoint
 gauge action and product-Haar integral on a finite lattice with compact
 semisimple gauge group. The pinned response uses that change of
@@ -24230,6 +24366,11 @@ field renormalization in four dimensions}, version~5.
 A.~Pr\'ekopa, \emph{On logarithmic concave measures and functions},
 Acta Scientiarum Mathematicarum (Szeged) \textbf{34} (1973), 335--343.
 \url{https://acta.bibl.u-szeged.hu/14411/}.
+\bibitem{abdelghani-nissim}
+O.~Abdelghani and R.~Nissim,
+\emph{Geometric derivation of the finite \(N\) master loop equation},
+\href{https://arxiv.org/abs/2309.07399}{arXiv:2309.07399}.
+
 \bibitem{louis-information}
 T.~A.~Louis, \emph{Finding the observed information matrix when using
 the EM algorithm}, Journal of the Royal Statistical Society Series B
