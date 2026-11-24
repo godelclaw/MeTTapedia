@@ -304,6 +304,38 @@ theorem sum_rowSpeed {n : ℕ} (b : Link 4 (doubleIndex n) → Vector) :
     (∑ l : Link 4 n,rowSpeed b l) = 2*∑ e,‖b e‖ :=
   SU2WilsonAveragedRooted.sum_cells_pair n (fun e => ‖b e‖)
 
+theorem sum_rowSpeed_sq_le {n : ℕ} (b : Link 4 (doubleIndex n) → Vector) :
+    (∑ l : Link 4 n,(rowSpeed b l)^2) ≤ 64*∑ e,‖b e‖^2 := by
+  calc
+    _ ≤ ∑ l : Link 4 n,32*∑ i : PathIndex, (‖b (firstEdge l i)‖^2+‖b (secondEdge l i)‖^2) := by
+      apply sum_le_sum
+      intro l _
+      have h := sum_mul_sq_le_sq_mul_sq (univ : Finset PathIndex) (fun _ => (1:ℝ))
+        (fun i => ‖b (firstEdge l i)‖+‖b (secondEdge l i)‖)
+      norm_num [PathIndex,MaxwellAveragedBlock.Cell,Fintype.card_fun,Fintype.card_fin] at h
+      have hpoint : (∑ i : PathIndex,(‖b (firstEdge l i)‖+‖b (secondEdge l i)‖)^2) ≤
+          2*∑ i : PathIndex,(‖b (firstEdge l i)‖^2+‖b (secondEdge l i)‖^2) := by
+        rw [mul_sum]
+        exact sum_le_sum fun i _ => by nlinarith only [sq_nonneg (‖b (firstEdge l i)‖-‖b (secondEdge l i)‖)]
+      exact h.trans ((mul_le_mul_of_nonneg_left hpoint (by norm_num : (0:ℝ) ≤ 16)).trans_eq
+        (by rw [←mul_assoc]; norm_num))
+    _ = _ := by
+      rw [←mul_sum]
+      simp only [firstEdge,secondEdge,SU2WilsonAveragedRooted.sum_cells_pair n (fun e => ‖b e‖^2)]
+      ring
+
+private theorem sum_norm_mul_rowSpeed_le {n : ℕ} (a : Link 4 n → Vector)
+    (b : Link 4 (doubleIndex n) → Vector) :
+    (∑ l,‖a l‖*rowSpeed b l) ≤
+      8*Real.sqrt (∑ l,‖a l‖^2)*Real.sqrt (∑ e,‖b e‖^2) := by
+  refine (Real.sum_mul_le_sqrt_mul_sqrt univ (fun l => ‖a l‖) (rowSpeed b)).trans ?_
+  have h := Real.sqrt_le_sqrt (sum_rowSpeed_sq_le b)
+  rw [Real.sqrt_mul (by norm_num : (0:ℝ) ≤ 64),show Real.sqrt 64 = 8 by
+    rw [show (64:ℝ)=8^2 by norm_num,Real.sqrt_sq (by norm_num)]] at h
+  rw [show (8:ℝ)*Real.sqrt (∑ l,‖a l‖^2)*Real.sqrt (∑ e,‖b e‖^2) =
+    Real.sqrt (∑ l,‖a l‖^2)*(8*Real.sqrt (∑ e,‖b e‖^2)) by ring]
+  exact mul_le_mul_of_nonneg_left h (Real.sqrt_nonneg _)
+
 /-- The two nonradial terms on the absolute rooted section. -/
 def rootedForceCore {n : ℕ} (s : ℝ) (V : Field n) (X : Field (doubleIndex n))
     (a : Link 4 n → Vector) (b : Link 4 (doubleIndex n) → Vector) (l : Link 4 n) : ℝ :=
@@ -658,6 +690,34 @@ theorem incomingPinScore_eq_sum {n : ℕ} (s : ℝ) (V : Field n) (X : Field (do
     WilsonCrossingRotation.incomingPinScore s V a X = ∑ l,pinForceRow s V X a l := by
   simp only [WilsonCrossingRotation.incomingPinScore,pinForceRow,mul_sum]
 
+/-- Variation of a raw pin score along the incoming physical links. -/
+def pinForceContact {n : ℕ} (s : ℝ) (V : Field n) (X : Field (doubleIndex n))
+    (a : Link 4 n → Vector) (b : Link 4 (doubleIndex n) → Vector) (l : Link 4 n) : ℝ :=
+  -s*⟪quaternion (V l)*imaginary (a l),average (rowRate X b l)⟫_ℝ
+
+theorem hasDerivAt_pinForceRow {n : ℕ} (s : ℝ) (V : Field n) (X : Field (doubleIndex n))
+    (hX : gaugeFix X = X) (a : Link 4 n → Vector) (b : Link 4 (doubleIndex n) → Vector)
+    (hb : ∀ e,IsTree e → b e = 0) (l : Link 4 n) :
+    HasDerivAt (fun t => pinForceRow s V (translateField X b t) a l)
+      (pinForceContact s V X a b l) 0 := by
+  have h := (hasDerivAt_const (0:ℝ) (quaternion (V l)*imaginary (a l))).inner ℝ
+    (hasDerivAt_rowMean X hX b hb l)
+  simpa only [pinForceRow,pinForceContact,inner_zero_left,add_zero] using h.const_mul (-s)
+
+theorem hasDerivAt_incomingPinScore {n : ℕ} (s : ℝ) (V : Field n) (X : Field (doubleIndex n))
+    (hX : gaugeFix X = X) (a : Link 4 n → Vector) (b : Link 4 (doubleIndex n) → Vector)
+    (hb : ∀ e,IsTree e → b e = 0) :
+    HasDerivAt (fun t => WilsonCrossingRotation.incomingPinScore s V a (translateField X b t))
+      (∑ l,pinForceContact s V X a b l) 0 := by
+  simp_rw [incomingPinScore_eq_sum]
+  exact HasDerivAt.fun_sum fun l _ => hasDerivAt_pinForceRow s V X hX a b hb l
+
+@[fun_prop] theorem continuous_pinForceContact {n : ℕ} (s : ℝ) (V : Field n)
+    (a : Link 4 n → Vector) (b : Link 4 (doubleIndex n) → Vector) (l : Link 4 n) :
+    Continuous (fun X : Field (doubleIndex n) => pinForceContact s V X a b l) := by
+  unfold pinForceContact rowRate SU2WilsonAveragedCurvature.average pathRate
+  fun_prop
+
 private theorem inner_rightVelocity_self (v : SU2) (a : Vector) :
     ⟪quaternion v*imaginary a,quaternion v⟫_ℝ=0 := by
   have h : ⟪quaternion v*imaginary a,quaternion v⟫_ℝ =
@@ -782,6 +842,443 @@ theorem pinned_curved_pinForceRow_mean_sq (n : ℕ) {β uV uP : ℝ}
   have h := integral_sq_le_of_local_source μ S hH hτ hS f hf hlocal hsource
   rwa [show 2*H*(32:ℝ)=64*H by ring] at h
 
+private theorem rootedSection_chord_moments {n : ℕ} {ι : Type*} [Fintype ι]
+    (μ : Measure (ι → SU2)) [IsProbabilityMeasure μ] (e : RootIndex n ↪ ι) (R : Field n)
+    {τ h : ℝ} (hτ : 0 < τ) (hh : 0 ≤ h)
+    (hsource : ∀ S : Finset ι,
+      (∫ w,Real.exp (τ*selectedPotential S w) ∂μ) ≤ Real.exp (h*S.card))
+    (k : Link 4 (doubleIndex n)) :
+    let δ (w : ι → SU2) := ‖quaternion (rootedSection n R (fun i => w (e i)) k) -
+      quaternion (referenceLift R k)‖
+    (∫ w,(δ w)^2 ∂μ) ≤ 2*h/τ ∧ (∫ w,δ w ∂μ) ≤ Real.sqrt (2*h/τ) := by
+  intro δ
+  let S := (rootSupport n k).map e
+  have hc : Continuous δ := by
+    have hcoord : Continuous (fun w : ι → SU2 => fun i : RootIndex n => w (e i)) :=
+      continuous_pi fun i => continuous_apply (e i)
+    have hfield : Continuous (fun w : ι → SU2 => rootedSection n R (fun i => w (e i))) :=
+      (continuous_rootedSection n R).comp hcoord
+    exact ((SU2WilsonCoordinates.continuous_quaternion.comp
+      ((continuous_apply k).comp hfield)).sub continuous_const).norm
+  have hcard : (S.card:ℝ) ≤ 1 := by
+    exact_mod_cast (show S.card ≤ 1 by simpa only [S,card_map] using card_rootSupport_le n k)
+  have hlocal (w : ι → SU2) : (δ w)^2 ≤ 2*selectedPotential S w := by
+    change (δ w)^2 ≤ 2*selectedPotential ((rootSupport n k).map e) w
+    rw [selectedPotential_map]
+    simpa only [singleton_biUnion,sum_singleton,δ] using
+      sum_chord_sq_rootedSection_le R (fun i => w (e i)) {k}
+  have hΦ := continuous_selectedPotential S
+  have hex : Continuous (fun w => τ*selectedPotential S w) := continuous_const.mul hΦ
+  have hi {f : (ι → SU2) → ℝ} (hf : Continuous f) : Integrable f μ :=
+    CompactTransferGap.IntegralKernel.integrable_continuous_fun μ hf
+  have hlog := Real.log_le_log (Real.exp_pos _) ((convexOn_exp.map_integral_le
+    Real.continuous_exp.continuousOn isClosed_univ
+    (Filter.Eventually.of_forall fun _ => Set.mem_univ _) (hi hex) (hi hex.rexp)).trans (hsource S))
+  rw [Real.log_exp,Real.log_exp,integral_const_mul] at hlog
+  have hm : (∫ w,selectedPotential S w ∂μ) ≤ h/τ :=
+    (le_div_iff₀ hτ).mpr (by linarith only [hlog,mul_le_mul_of_nonneg_left hcard hh])
+  have hsq : (∫ w,(δ w)^2 ∂μ) ≤ 2*h/τ := by
+    have hmono := integral_mono (hi (hc.pow 2)) (hi (continuous_const.mul hΦ)) hlocal
+    change (∫ w,(δ w)^2 ∂μ) ≤ ∫ w,2*selectedPotential S w ∂μ at hmono
+    rw [integral_const_mul] at hmono
+    exact hmono.trans ((mul_le_mul_of_nonneg_left hm (by norm_num : (0:ℝ) ≤ 2)).trans_eq
+      (by ring))
+  refine ⟨hsq,Real.le_sqrt_of_sq_le ?_⟩
+  have hj := (convexOn_pow (𝕜 := ℝ) 2).map_integral_le (continuous_pow 2).continuousOn
+    isClosed_Ici (Filter.Eventually.of_forall fun w => Set.mem_Ici.mpr (norm_nonneg _))
+    (hi hc) (hi (hc.pow 2))
+  exact hj.trans hsq
+
+private theorem integral_pinForceContact_sub_le_of_path {n : ℕ} {Ω : Type*}
+    [TopologicalSpace Ω] [CompactSpace Ω] [MeasurableSpace Ω] [BorelSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] {s A : ℝ} (hs : 0 ≤ s) (hA : 0 ≤ A)
+    (V : Field n) (R : Field (doubleIndex n)) (X : Ω → Field (doubleIndex n)) (hX : Continuous X)
+    (a : Link 4 n → Vector) (b : Link 4 (doubleIndex n) → Vector)
+    (hpath : ∀ l i, |∫ w,⟪quaternion (V l)*imaginary (a l),rowRate (X w) b l i-rowRate R b l i⟫_ℝ ∂μ| ≤
+      A*‖a l‖*(‖b (firstEdge l i)‖+‖b (secondEdge l i)‖)) :
+    |(∫ w,∑ l,pinForceContact s V (X w) a b l ∂μ) -
+      ∑ l,pinForceContact s V R a b l| ≤
+      (s*A/2)*Real.sqrt (∑ l,‖a l‖^2)*Real.sqrt (∑ e,‖b e‖^2) := by
+  let C (l : Link 4 n) (w : Ω) := pinForceContact s V (X w) a b l-pinForceContact s V R a b l
+  let G (l : Link 4 n) (i : PathIndex) (w : Ω) :=
+    ⟪quaternion (V l)*imaginary (a l),rowRate (X w) b l i-rowRate R b l i⟫_ℝ
+  have hi {f : Ω → ℝ} (hf : Continuous f) : Integrable f μ :=
+    CompactTransferGap.IntegralKernel.integrable_continuous_fun μ hf
+  have hC (l : Link 4 n) : Integrable (C l) μ :=
+    hi (((continuous_pinForceContact s V a b l).comp hX).sub continuous_const)
+  have hG (l : Link 4 n) (i : PathIndex) : Integrable (G l i) μ := by
+    apply hi
+    have hf := (continuous_apply (firstEdge l i)).comp hX
+    have hg := (continuous_apply (secondEdge l i)).comp hX
+    unfold G rowRate pathRate
+    fun_prop
+  have hrow (l : Link 4 n) : |∫ w,C l w ∂μ| ≤ (s*A/16)*‖a l‖*rowSpeed b l := by
+    have he (w : Ω) : C l w = (-s/16)*∑ i,G l i w := by
+      unfold C pinForceContact
+      rw [←mul_sub,←inner_sub_right,←average_sub]
+      simp only [SU2WilsonAveragedCurvature.average,real_inner_smul_right,inner_sum,G]
+      ring
+    simp_rw [he]
+    rw [integral_const_mul,integral_finsetSum univ (f := G l) (fun i _ => hG l i),abs_mul,abs_div,
+      abs_neg,abs_of_nonneg hs,abs_of_pos (by norm_num : (0:ℝ) < 16)]
+    calc
+      _ ≤ (s/16)*∑ i,|∫ w,G l i w ∂μ| :=
+        mul_le_mul_of_nonneg_left (abs_sum_le_sum_abs _ _) (by positivity)
+      _ ≤ (s/16)*∑ i, A*‖a l‖*(‖b (firstEdge l i)‖+‖b (secondEdge l i)‖) :=
+        mul_le_mul_of_nonneg_left (sum_le_sum fun i _ => hpath l i) (by positivity)
+      _ = _ := by rw [←mul_sum]; unfold rowSpeed; ring
+  have he : (∫ w,∑ l,pinForceContact s V (X w) a b l ∂μ) - ∑ l,pinForceContact s V R a b l =
+      ∑ l,∫ w,C l w ∂μ := by
+    have hsum : Integrable (fun w => ∑ l,pinForceContact s V (X w) a b l) μ := by
+      apply hi
+      exact continuous_finsetSum univ (fun l _ => (continuous_pinForceContact s V a b l).comp hX)
+    rw [←integral_finsetSum univ (f := C) (fun l _ => hC l)]
+    simp only [C,sum_sub_distrib]
+    rw [integral_sub hsum (integrable_const _),integral_const,probReal_univ,one_smul]
+  rw [he]
+  calc
+    _ ≤ ∑ l,|∫ w,C l w ∂μ| := abs_sum_le_sum_abs _ _
+    _ ≤ ∑ l,(s*A/16)*‖a l‖*rowSpeed b l := sum_le_sum fun l _ => hrow l
+    _ = (s*A/16)*(∑ l,‖a l‖*rowSpeed b l) := by simp_rw [mul_assoc]; rw [mul_sum]
+    _ ≤ _ := (mul_le_mul_of_nonneg_left (sum_norm_mul_rowSpeed_le a b) (by positivity)).trans_eq (by ring)
+
+private theorem abs_integral_inner_pathRate_sub_le {Ω : Type*} [TopologicalSpace Ω] [CompactSpace Ω]
+    [MeasurableSpace Ω] [BorelSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (x y : Ω → SU2) (hx : Continuous x) (hy : Continuous y) (x₀ y₀ : SU2)
+    (u : ℍ) (b c : Vector) {d : ℝ}
+    (hdx : (∫ w,‖quaternion (x w)-quaternion x₀‖ ∂μ) ≤ d)
+    (hdy : (∫ w,‖quaternion (y w)-quaternion y₀‖ ∂μ) ≤ d) :
+    |∫ w,⟪u,pathRate (x w) (y w) b c-pathRate x₀ y₀ b c⟫_ℝ ∂μ| ≤ 2*d*‖u‖*(‖b‖+‖c‖) := by
+  let F (w : Ω) := ⟪u,pathRate (x w) (y w) b c-pathRate x₀ y₀ b c⟫_ℝ
+  let X (w : Ω) := ‖quaternion (x w)-quaternion x₀‖
+  let Y (w : Ω) := ‖quaternion (y w)-quaternion y₀‖
+  let B := ‖u‖*(‖b‖+‖c‖)
+  have hF : Continuous F := by unfold F pathRate; fun_prop
+  have hX : Continuous X := by unfold X; fun_prop
+  have hY : Continuous Y := by unfold Y; fun_prop
+  have hi {f : Ω → ℝ} (hf : Continuous f) : Integrable f μ :=
+    CompactTransferGap.IntegralKernel.integrable_continuous_fun μ hf
+  have hp (w : Ω) : |F w| ≤ B*(X w+Y w) := by
+    unfold F B X Y
+    rw [mul_assoc]
+    exact (abs_real_inner_le_norm _ _).trans
+      (mul_le_mul_of_nonneg_left (norm_pathRate_sub_le _ _ _ _ _ _) (norm_nonneg _))
+  calc
+    _ ≤ ∫ w,|F w| ∂μ := abs_integral_le_integral_abs
+    _ ≤ ∫ w,B*(X w+Y w) ∂μ := integral_mono (hi hF.abs) (hi (continuous_const.mul (hX.add hY))) hp
+    _ = B*((∫ w,X w ∂μ)+(∫ w,Y w ∂μ)) := by rw [integral_const_mul,integral_add (hi hX) (hi hY)]
+    _ ≤ B*(2*d) := mul_le_mul_of_nonneg_left (by linarith only [hdx,hdy]) (by positivity)
+    _ = _ := by unfold B; ring
+
+/-- The exact incoming mixed pin contact has a volume-uniform square-summed
+comparison under the full pinned law. No support-size restriction on
+either of the two directions is needed. -/
+theorem pinned_curved_pinForceContact_sub_le (n j : ℕ) {α β uV uP : ℝ}
+    (hα : 0 < α) (hβ : 0 < β) (huV : 0 ≤ uV) (huP : 0 ≤ uP)
+    (V : Field n) (hV : ∀ p,β*SU2WilsonAssembly.ScaleTwo.plaquetteAction p V ≤ uV)
+    (P : Finset (NoiseIndex n j)) (z : NoiseConfig n j)
+    (hpin : ∀ i∈P,β*potential (z i) ≤ uP)
+    (a : Link 4 n → Vector) (b : Link 4 (doubleIndex n) → Vector) :
+    let s := α*β
+    let τ := β*curvedNoiseSourceRate α j
+    let H := max 0 (2*curvedShellBudget α j uV uP+1)
+    let μ := pinnedLaw n j β α V P z
+    let X (w : NoiseConfig n j) := coarsestField n j (fixedRootMap n j V w)
+    |(∫ w,∑ l,pinForceContact s V (X w) a b l ∂μ) -
+      ∑ l,pinForceContact s V (referenceLift V) a b l| ≤
+      s*Real.sqrt (2*H/τ)*Real.sqrt (∑ l,‖a l‖^2)*Real.sqrt (∑ e,‖b e‖^2) := by
+  intro s τ H μ X
+  let : IsProbabilityMeasure μ := pinnedLaw_probability n j β α V P z
+  let e := coarsestRoots n j
+  have hτ : 0 < τ := mul_pos hβ (curvedNoiseSourceRate_pos hα _)
+  have hH : 0 ≤ H := le_max_left _ _
+  have hsource (S : Finset (NoiseIndex n j)) :
+      (∫ w,Real.exp (τ*selectedPotential S w) ∂μ) ≤ Real.exp (H*S.card) :=
+    (pinned_curved_local_exponential_moment hα j hβ huV huP n V hV P z hpin S).trans
+      (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)))
+  have hX (w : NoiseConfig n j) : X w = rootedSection n V (fun i => w (e i)) :=
+    coarsest_fixedRoot_eq n j V w
+  have hc : Continuous X := by
+    rw [funext hX]
+    exact (continuous_rootedSection n V).comp (continuous_pi fun i => continuous_apply (e i))
+  let d := Real.sqrt (2*H/τ)
+  have hmom (k : Link 4 (doubleIndex n)) :
+      (∫ w,‖quaternion (X w k)-quaternion (referenceLift V k)‖ ∂μ) ≤ d := by
+    simp_rw [hX]
+    exact (rootedSection_chord_moments μ e V hτ hH hsource k).2
+  have hp := integral_pinForceContact_sub_le_of_path μ (mul_nonneg hα.le hβ.le)
+    (show 0 ≤ 2*d by positivity) V (referenceLift V) X hc a b (fun l i => by
+      have h := abs_integral_inner_pathRate_sub_le μ
+        (fun w => X w (firstEdge l i)) (fun w => X w (secondEdge l i))
+        ((continuous_apply _).comp hc) ((continuous_apply _).comp hc)
+        (referenceLift V (firstEdge l i)) (referenceLift V (secondEdge l i))
+        (quaternion (V l)*imaginary (a l)) (b (firstEdge l i)) (b (secondEdge l i))
+        (hmom _) (hmom _)
+      simpa only [rowRate,norm_mul,norm_quaternion,one_mul,norm_imaginary] using h)
+  refine hp.trans_eq ?_
+  rw [show s*(2*d)/2 = s*d by ring]
+
+private def pathRateLinear (b c : Vector) : ℍ × ℍ →ₗ[ℝ] ℍ where
+  toFun p := p.1*(imaginary b+imaginary c)+imaginary b*p.2+p.2*imaginary c
+  map_add' p q := by
+    simp only [Prod.fst_add,Prod.snd_add,add_mul,mul_add]
+    abel
+  map_smul' r p := by
+    simp only [RingHom.id_apply,Prod.smul_fst,Prod.smul_snd,smul_mul_assoc,mul_smul_comm,smul_add]
+
+private theorem norm_pathRateLinear_le (b c : Vector) (p q : ℍ) :
+    ‖pathRateLinear b c (p,q)‖ ≤ (‖b‖+‖c‖)*(‖p‖+‖q‖) := by
+  change ‖p*(imaginary b+imaginary c)+imaginary b*q+q*imaginary c‖ ≤ _
+  refine ((norm_add_le _ _).trans (add_le_add (norm_add_le _ _) (le_refl _))).trans ?_
+  simp only [norm_mul,norm_imaginary]
+  have h := mul_le_mul_of_nonneg_left (norm_add_le (imaginary b) (imaginary c)) (norm_nonneg p)
+  simp only [norm_imaginary] at h
+  linarith only [h]
+
+private theorem norm_pathRate_sub_linear_le (x y : SU2) (b c : Vector) :
+    let d := quaternion x-1
+    let e := quaternion y-1
+    ‖pathRate x y b c-pathRate 1 1 b c-pathRateLinear b c (d,e)‖ ≤
+      (‖b‖+‖c‖)*((‖d‖^2+‖e‖^2)/2) := by
+  intro d e
+  have h : pathRate x y b c-pathRate 1 1 b c-pathRateLinear b c (d,e) =
+      d*imaginary b*e+d*e*imaginary c := by
+    change pathRate x y b c-pathRate 1 1 b c-(d*(imaginary b+imaginary c)+imaginary b*e+e*imaginary c) = _
+    simp only [pathRate,SU2WilsonCoordinates.quaternion_one]
+    dsimp [d,e]
+    noncomm_ring
+  rw [h]
+  refine (norm_add_le _ _).trans ?_
+  simp only [norm_mul,norm_imaginary]
+  calc
+    _ = (‖b‖+‖c‖)*(‖d‖*‖e‖) := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left (by nlinarith only [sq_nonneg (‖d‖-‖e‖)]) (by positivity)
+
+private def realPart (q : ℍ) : ℍ := q.re • (1:ℍ)
+
+private theorem norm_realPart_chord (x : SU2) :
+    ‖realPart (quaternion x-1)‖ = ‖quaternion x-1‖^2/2 := by
+  rw [realPart,norm_smul,norm_one,mul_one,Real.norm_eq_abs,Quaternion.re_sub,Quaternion.re_one,
+    SU2WilsonCoordinates.norm_quaternion_sub_one_sq]
+  have h : (quaternion x).re-1 = -potential x := by
+    rw [SU2WilsonBlockIntegration.Thermal.potential_eq,SU2WilsonCoordinates.scalar_eq_quaternion_re]
+    ring
+  rw [h,abs_neg,abs_of_nonneg (potential_bounds x).1]
+  ring
+
+open SU2WilsonAveragedFixedRoot (fixedCost fixedWeight)
+open SU2WilsonAveragedFiniteEnergy (fixedLaw fixedWeight_pos)
+open SU2WilsonAveragedRegionalResponse.Conjugation
+  (gaugeAct_constant_one historyCost_conjugate rootedSection_conjugate)
+open SU2WilsonCoordinates (quaternionHalfTurn)
+open WilsonCycleResponse (axisGroup)
+
+/-- Simultaneous conjugation preserves the entire rooted posterior at
+identity retention. The numerator and the normalizing partition refer
+to the same Wilson history. -/
+private theorem integral_fixedLaw_identity_conjugate (n j : ℕ) (β α : ℝ) (g : SU2)
+    (F : C(NoiseConfig n j,ℝ)) :
+    (∫ w,F (fun i => g*w i*g⁻¹) ∂fixedLaw n j β α 1) =
+      ∫ w,F w ∂fixedLaw n j β α 1 := by
+  let T : C(NoiseConfig n j,NoiseConfig n j) := ⟨fun w i => g*w i*g⁻¹,by fun_prop⟩
+  let W := fixedWeight n j β α 1
+  have hW (w : NoiseConfig n j) : W (T w) = W w := by
+    change Real.exp (-fixedCost n j β α 1 (fun i => g*w i*g⁻¹)) =
+      Real.exp (-fixedCost n j β α 1 w)
+    have h := historyCost_conjugate n j β α g⁻¹ 1 w
+    rw [gaugeAct_constant_one] at h
+    simpa only [fixedCost,inv_inv,ContinuousMap.comp_apply,ContinuousMap.coe_mk] using
+      congrArg (fun t : ℝ => Real.exp (-t)) h
+  change (∫ w,(F.comp T) w ∂WilsonBlockElimination.normalizedLaw volume W) =
+    ∫ w,F w ∂WilsonBlockElimination.normalizedLaw volume W
+  rw [WilsonBlockElimination.integral_normalizedLaw volume W (fixedWeight_pos n j β α 1),
+    WilsonBlockElimination.integral_normalizedLaw volume W (fixedWeight_pos n j β α 1)]
+  unfold WilsonBlockElimination.expectation
+  have h := SU2WilsonAveragedHaarFrames.integral_conjugatePi
+    (fun _ : NoiseIndex n j => g⁻¹) (fun w => W w*F w)
+  have hw (w : NoiseConfig n j) : W (fun i => g*w i*g⁻¹) = W w := hW w
+  simp only [inv_inv,hw] at h
+  change (∫ w,W w*(F.comp T) w) = ∫ w,W w*F w at h
+  rw [h]
+
+private theorem quaternion_halfTurn_sum (q : ℍ) :
+    q+(∑ i : Fin 3,quaternionHalfTurn i q)=(4:ℝ) • realPart q := by
+  rw [Fin.sum_univ_three]
+  apply Quaternion.ext <;>
+    norm_num [realPart,Quaternion.re_add,Quaternion.imI_add,Quaternion.imJ_add,Quaternion.imK_add,
+      Quaternion.re_smul,Quaternion.imI_smul,Quaternion.imJ_smul,Quaternion.imK_smul,
+      WilsonCycleResponse.quaternionHalfTurn_imI,WilsonCycleResponse.quaternionHalfTurn_imJ,
+      WilsonCycleResponse.quaternionHalfTurn_imK,SU2WilsonCoordinates.axisSign,Fin.ext_iff]
+  ring
+
+private theorem integral_identity_pathRateLinear (n j : ℕ) (β α : ℝ)
+    (f g : Link 4 (doubleIndex n)) (u : ℍ) (b c : Vector) :
+    let μ := fixedLaw n j β α 1
+    let X (w : NoiseConfig n j) := coarsestField n j (fixedRootMap n j 1 w)
+    let d (k : Link 4 (doubleIndex n)) (w : NoiseConfig n j) := quaternion (X w k)-1
+    (∫ w,⟪u,pathRateLinear b c (d f w,d g w)⟫_ℝ ∂μ) =
+      ∫ w,⟪u,pathRateLinear b c (realPart (d f w),realPart (d g w))⟫_ℝ ∂μ := by
+  intro μ X d
+  let L := pathRateLinear b c
+  let F (w : NoiseConfig n j) := ⟪u,L (d f w,d g w)⟫_ℝ
+  let T (i : Fin 3) (w : NoiseConfig n j) := fun k => axisGroup i*w k*(axisGroup i)⁻¹
+  let R (w : NoiseConfig n j) := ⟪u,L (realPart (d f w),realPart (d g w))⟫_ℝ
+  have hX (w : NoiseConfig n j) : X w = rootedSection n 1 (fun i=>w (coarsestRoots n j i)) :=
+    coarsest_fixedRoot_eq n j 1 w
+  have hc : Continuous X := by
+    rw [funext hX]
+    exact (continuous_rootedSection n 1).comp (continuous_pi fun i => continuous_apply _)
+  have hd (k : Link 4 (doubleIndex n)) : Continuous (d k) :=
+    (SU2WilsonCoordinates.continuous_quaternion.comp ((continuous_apply k).comp hc)).sub continuous_const
+  have hF : Continuous F := continuous_const.inner
+    (L.continuous_of_finiteDimensional.comp ((hd f).prodMk (hd g)))
+  have hT (i : Fin 3) : Continuous (T i) := by unfold T; fun_prop
+  have hsym (i : Fin 3) : (∫ w,F (T i w) ∂μ) = ∫ w,F w ∂μ :=
+    integral_fixedLaw_identity_conjugate n j β α (axisGroup i) ⟨F,hF⟩
+  have hrot (i : Fin 3) (w : NoiseConfig n j) (k : Link 4 (doubleIndex n)) :
+      d k (T i w) = quaternionHalfTurn i (d k w) := by
+    let a := axisGroup i
+    have h := congrFun (rootedSection_conjugate n a (fun p => a*w (coarsestRoots n j p)*a⁻¹)) k
+    have he : (fun p : RootIndex n => a⁻¹*(a*w (coarsestRoots n j p)*a⁻¹)*a) =
+        fun p => w (coarsestRoots n j p) := funext fun _ => by group
+    change a*rootedSection n 1 (fun p => a⁻¹*(a*w (coarsestRoots n j p)*a⁻¹)*a) k*a⁻¹ =
+      rootedSection n 1 (fun p => a*w (coarsestRoots n j p)*a⁻¹) k at h
+    rw [he] at h
+    have h' : X (T i w) k = a*X w k*a⁻¹ := by
+      rw [hX,hX]
+      exact h.symm
+    dsimp only [d]
+    rw [h',quaternion_mul,quaternion_mul,SU2WilsonAveragedLinearization.quaternion_inv_star,
+      show quaternion a = WilsonCycleResponse.axisQuaternion i from WilsonCycleResponse.quaternion_axisGroup i,
+      WilsonCycleResponse.axisQuaternion_halfTurn,map_sub,map_one]
+  have hav (w : NoiseConfig n j) : F w+(∑ i : Fin 3,F (T i w))=4*R w := by
+    simp_rw [F,hrot]
+    rw [←inner_sum,←inner_add_right,←map_sum,←map_add]
+    have hp : (d f w,d g w)+(∑ i : Fin 3,(quaternionHalfTurn i (d f w),quaternionHalfTurn i (d g w))) =
+        (4:ℝ) • (realPart (d f w),realPart (d g w)) := by
+      apply Prod.ext
+      · simp only [Prod.fst_add,Prod.fst_sum,Prod.smul_fst,quaternion_halfTurn_sum]
+      · simp only [Prod.snd_add,Prod.snd_sum,Prod.smul_snd,quaternion_halfTurn_sum]
+    rw [hp,map_smul,real_inner_smul_right]
+  have hi {v : NoiseConfig n j → ℝ} (hv : Continuous v) : Integrable v μ :=
+    CompactTransferGap.IntegralKernel.integrable_continuous_fun μ hv
+  have hsum : Integrable (fun w => ∑ i : Fin 3,F (T i w)) μ :=
+    hi (continuous_finsetSum univ fun i _ => hF.comp (hT i))
+  have hh : (∫ w,F w+(∑ i : Fin 3,F (T i w)) ∂μ) = ∫ w,4*R w ∂μ := by simp_rw [hav]
+  rw [integral_add (hi hF) hsum,
+    integral_finsetSum univ (f := fun i w => F (T i w)) (fun i _ => hi (hF.comp (hT i))),
+    integral_const_mul] at hh
+  simp_rw [hsym] at hh
+  norm_num at hh
+  change (∫ w,F w ∂μ) = ∫ w,R w ∂μ
+  linarith only [hh]
+
+private theorem abs_integral_inner_pathRate_identity_le {Ω : Type*} [TopologicalSpace Ω]
+    [CompactSpace Ω] [MeasurableSpace Ω] [BorelSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (x y : Ω → SU2) (hx : Continuous x) (hy : Continuous y)
+    (u : ℍ) (b c : Vector) {M : ℝ}
+    (hx₂ : (∫ w,‖quaternion (x w)-1‖^2 ∂μ) ≤ M)
+    (hy₂ : (∫ w,‖quaternion (y w)-1‖^2 ∂μ) ≤ M)
+    (hmean : (∫ w,⟪u,pathRateLinear b c (quaternion (x w)-1,quaternion (y w)-1)⟫_ℝ ∂μ) =
+      ∫ w,⟪u,pathRateLinear b c (realPart (quaternion (x w)-1),
+        realPart (quaternion (y w)-1))⟫_ℝ ∂μ) :
+    |∫ w,⟪u,pathRate (x w) (y w) b c-pathRate 1 1 b c⟫_ℝ ∂μ| ≤ 2*M*‖u‖*(‖b‖+‖c‖) := by
+  let d (w : Ω) := quaternion (x w)-1
+  let e (w : Ω) := quaternion (y w)-1
+  let F (w : Ω) := pathRate (x w) (y w) b c-pathRate 1 1 b c
+  let L (w : Ω) := pathRateLinear b c (d w,e w)
+  let R (w : Ω) := pathRateLinear b c (realPart (d w),realPart (e w))
+  let B := ‖b‖+‖c‖
+  have hF : Continuous F := by unfold F pathRate; fun_prop
+  have hd : Continuous d := by unfold d; fun_prop
+  have he : Continuous e := by unfold e; fun_prop
+  have hL : Continuous L := (pathRateLinear b c).continuous_of_finiteDimensional.comp (hd.prodMk he)
+  have hR : Continuous R := by
+    apply (pathRateLinear b c).continuous_of_finiteDimensional.comp
+    have h₁ : Continuous (fun w => realPart (d w)) :=
+      (Quaternion.continuous_re.comp hd).smul continuous_const
+    have h₂ : Continuous (fun w => realPart (e w)) :=
+      (Quaternion.continuous_re.comp he).smul continuous_const
+    exact h₁.prodMk h₂
+  have hi {v : Ω → ℝ} (hv : Continuous v) : Integrable v μ :=
+    CompactTransferGap.IntegralKernel.integrable_continuous_fun μ hv
+  have hI : (∫ w,⟪u,F w⟫_ℝ ∂μ) = ∫ w,⟪u,F w-L w+R w⟫_ℝ ∂μ := by
+    change (∫ w,⟪u,L w⟫_ℝ ∂μ) = ∫ w,⟪u,R w⟫_ℝ ∂μ at hmean
+    have hFL : Integrable (fun w => ⟪u,F w⟫_ℝ-⟪u,L w⟫_ℝ) μ :=
+      hi ((continuous_const.inner hF).sub (continuous_const.inner hL))
+    simp_rw [inner_add_right,inner_sub_right]
+    rw [integral_add hFL (hi (continuous_const.inner hR)),
+      integral_sub (hi (continuous_const.inner hF)) (hi (continuous_const.inner hL)),hmean,sub_add_cancel]
+  have hpoint (w : Ω) : |⟪u,F w-L w+R w⟫_ℝ| ≤ (‖u‖*B)*(‖d w‖^2+‖e w‖^2) := by
+    have hr := norm_pathRateLinear_le b c (realPart (d w)) (realPart (e w))
+    rw [show ‖realPart (d w)‖ = ‖d w‖^2/2 from norm_realPart_chord (x w),
+      show ‖realPart (e w)‖ = ‖e w‖^2/2 from norm_realPart_chord (y w)] at hr
+    have hf := norm_pathRate_sub_linear_le (x w) (y w) b c
+    have hb : ‖F w-L w+R w‖ ≤ B*(‖d w‖^2+‖e w‖^2) :=
+      ((norm_add_le _ _).trans (add_le_add hf hr)).trans_eq (by unfold B; ring)
+    rw [mul_assoc]
+    exact (abs_real_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left hb (norm_nonneg _))
+  have hdp : Continuous (fun w => ‖d w‖^2) := hd.norm.pow 2
+  have hep : Continuous (fun w => ‖e w‖^2) := he.norm.pow 2
+  change |∫ w,⟪u,F w⟫_ℝ ∂μ| ≤ _
+  rw [hI]
+  calc
+    _ ≤ ∫ w,|⟪u,F w-L w+R w⟫_ℝ| ∂μ := abs_integral_le_integral_abs
+    _ ≤ ∫ w,(‖u‖*B)*(‖d w‖^2+‖e w‖^2) ∂μ := integral_mono
+      (hi (continuous_const.inner ((hF.sub hL).add hR)).abs)
+      (hi (continuous_const.mul (hdp.add hep))) hpoint
+    _ = (‖u‖*B)*((∫ w,‖d w‖^2 ∂μ)+(∫ w,‖e w‖^2 ∂μ)) := by
+      rw [integral_const_mul,integral_add (hi hdp) (hi hep)]
+    _ ≤ (‖u‖*B)*(2*M) := mul_le_mul_of_nonneg_left (by linarith only [hx₂,hy₂]) (by positivity)
+    _ = _ := by unfold B; ring
+
+/-- At identity retention the exact joint Haar symmetry cancels the
+imaginary linear chord. The remaining mixed pin contact error is
+bounded in square sums independently of the coupling and volume at
+each fixed depth. -/
+theorem fixed_identity_pinForceContact_sub_le (n j : ℕ) {α β : ℝ}
+    (hα : 0 < α) (hβ : 0 < β)
+    (a : Link 4 n → Vector) (b : Link 4 (doubleIndex n) → Vector) :
+    let s := α*β
+    let τ := β*curvedNoiseSourceRate α j
+    let H := max 0 (2*curvedShellBudget α j 0 0+1)
+    let μ := fixedLaw n j β α 1
+    let X (w : NoiseConfig n j) := coarsestField n j (fixedRootMap n j 1 w)
+    |(∫ w,∑ l,pinForceContact s 1 (X w) a b l ∂μ)-∑ l,pinForceContact s 1 1 a b l| ≤
+      (2*s*H/τ)*Real.sqrt (∑ l,‖a l‖^2)*Real.sqrt (∑ e,‖b e‖^2) := by
+  intro s τ H μ X
+  let e := coarsestRoots n j
+  have hτ : 0 < τ := mul_pos hβ (curvedNoiseSourceRate_pos hα _)
+  have hH : 0 ≤ H := le_max_left _ _
+  have hsource (S : Finset (NoiseIndex n j)) :
+      (∫ w,Real.exp (τ*selectedPotential S w) ∂μ) ≤ Real.exp (H*S.card) := by
+    have hV (p) : β*SU2WilsonAssembly.ScaleTwo.plaquetteAction p (1:Field n) ≤ 0 := by
+      change β*(SU2BoundaryResponse.plaquetteTrace p (fun _ => 1)+1) ≤ 0
+      rw [SU2BoundaryResponse.plaquetteTrace_one]
+      norm_num
+    have h := pinned_curved_local_exponential_moment hα j hβ le_rfl le_rfl n 1 hV ∅ 1
+      (fun _ hi => False.elim (notMem_empty _ hi)) S
+    rw [WilsonHistoryCollarConcentration.pinnedLaw_empty] at h
+    exact h.trans (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)))
+  have hX (w : NoiseConfig n j) : X w = rootedSection n 1 (fun i => w (e i)) :=
+    coarsest_fixedRoot_eq n j 1 w
+  have hc : Continuous X := by
+    rw [funext hX]
+    exact (continuous_rootedSection n 1).comp (continuous_pi fun i => continuous_apply (e i))
+  have hmom (k : Link 4 (doubleIndex n)) : (∫ w,‖quaternion (X w k)-1‖^2 ∂μ) ≤ 2*H/τ := by
+    simp_rw [hX]
+    simpa only [WilsonBlockGauge.referenceLift_one,Pi.one_apply,SU2WilsonCoordinates.quaternion_one] using
+      (rootedSection_chord_moments μ e 1 hτ hH hsource k).1
+  have hp := integral_pinForceContact_sub_le_of_path μ (mul_nonneg hα.le hβ.le)
+    (show 0 ≤ 2*(2*H/τ) by positivity) 1 1 X hc a b (fun l i => by
+      have h := abs_integral_inner_pathRate_identity_le μ
+        (fun w => X w (firstEdge l i)) (fun w => X w (secondEdge l i))
+        ((continuous_apply _).comp hc) ((continuous_apply _).comp hc)
+        (imaginary (a l)) (b (firstEdge l i)) (b (secondEdge l i)) (hmom _) (hmom _)
+        (integral_identity_pathRateLinear n j β α _ _ _ _ _)
+      simpa only [rowRate,Pi.one_apply,SU2WilsonCoordinates.quaternion_one,one_mul,norm_imaginary] using h)
+  refine hp.trans_eq ?_
+  rw [show s*(2*(2*H/τ))/2 = 2*s*H/τ by ring]
 
 /-- The radial remainder force, written continuously in the rooted
 field and the ordered mean velocity. -/
