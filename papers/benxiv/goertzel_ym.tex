@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8f557b4aa68ae8d146e234e4f99acc43b6d6f664/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8f557b4aa68ae8d146e234e4f99acc43b6d6f664/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e9171e41a325cd1f12af203eed48631e5be26b59/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e9171e41a325cd1f12af203eed48631e5be26b59/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -15082,8 +15082,112 @@ contains the aligned trial. Gauge covariance cancels the incoming
 generated density from the trial comparison. The outgoing kernel pays
 the squared gauge displacement exactly through its link potentials.
 Thus even thermal, annular trials require their excess over the actual
-marginal minimum. The centered upper bound under the sourced Haar law
-and the regular-interface comparison remain open.
+marginal minimum.
+
+\paragraph{The older curvature insertion.}
+Let \(I=I(D)\) be the incoming plaquette set, with \(|I|\leq256|D|\),
+and let \(A_I(X)\) sum the Wilson action over \(I\) at the immediately
+older field \(X\). Write \(\kappa=\operatorname{localHistoryCoercivity}(4)\).
+With \(0\leq\beta'\leq\beta\), \(0\leq t\leq\sigma_E\) and
+\[
+ 0\leq\epsilon\leq\min\{1/576,\min(1,\kappa)/64\},
+\]
+the exact history cost \(C_\beta\) relative to the aligned kernels obeys
+\[
+ C_\beta-t\beta' E_{k,T}(U)-4\epsilon\beta A_I(X)
+ \ \geq\ \tfrac78\beta H_4 .
+\]
+Here \(H_4\) is the finest Wilson action plus all classical soft
+penalties of strength four, \(U\) is the current field, and \(E_{k,T}\)
+is the complete selected winding source. The history below \(U\)
+pays the current mark by the extensive coercivity at \(U\). The history
+below \(X\) pays the older mark, using the bare action at \(X\) when it
+is the finest field. Each costs at most \(\beta H_4/16\). The rates
+and coefficients are fixed before volume, fields and depth.
+\ymlean{WilsonMarkedConditionalPeaks}
+
+In the flat Gaussian comparison let \(R\) be the selected older curl
+rows divided by three. Their squared mass is bounded by the joint
+unmarked form, for all current as well as older displacements. The
+older mark replaces \(A\) by \(A'=A-36\epsilon R^\top R\). For the
+rest of this paragraph \(t\) in \(H\) denotes the effective Gaussian
+source coefficient \(t\beta'/\beta\). The joint current source spends
+at most \(9/16\) of the unmarked form and the older source at most
+\(1/16\). Thus \(S'=H-B^\top(A')^{-1}B\geq (3/2)\gamma_4 I\).
+Relative to the unmarked older Gaussian law at the aligned trial, the
+logarithm of the averaged marked peak gain is
+\begin{equation}
+ \tfrac12\log\frac{\det A}{\det A'}
+  +\tfrac12\log\frac{\det H}{\det S'}
+ \ \leq\
+ \frac{3|D|}{2}\log\frac{5}{(3/2)\gamma_4}
+      +384|D|\log(16/15).
+ \label{eq:older-marked-peak}
+\end{equation}
+The first term counts at most \(3|I|\) old-source directions. The
+second counts the three real directions per varied root. The coefficient
+of \(|D|\) on the right is approximately \(49.9545\).
+\ymprob{GaussianConditionalPeaks}, \ymlean{WilsonMarkedConditionalPeaks}
+
+\paragraph{The centered full-Haar limit at fixed geometry.}
+The log-determinant expression in \eqref{eq:older-marked-peak} is also
+the limit of the logarithm of the corresponding nonlinear peak
+quotient, by the following analytic argument.
+Fix volume, depth, \(D,T\), flat retention and its reference exterior
+before sending \(\beta\) to infinity, with a fixed ratio
+\(\beta'/\beta\in[0,1]\). Let \(P_t(X,u)\) be the two actual adjacent
+kernels with the current source and let \(F_t(u)=\int A_h P_t\,dH\).
+Use the numerator \(\int A_h e^{4\epsilon\beta A_I}\max_u P_t\,dH\)
+and the denominator \(\max_u F_t(u)\), where \(u\) varies the same
+collar in both. All maxima are attained on the finite product group.
+
+The older integration may be rooted about the aligned flat family.
+On \(X\), the changes of gauge are the identity on current anchor
+sites, so the two-kernel factor is invariant for every \(u\).
+The older mark and prior are invariant there as well. Expand the prior
+in the remaining older histories using fixed reference sections at
+every level. This is the arbitrary-reference Haar reduction in
+\ymlean{SU2WilsonAveragedMarginalCurvature}. Fubini applies since the
+factors are continuous on compact products. The maximum can be taken
+inside the expanded older integral since its additional factors are
+positive and independent of \(u\). Thus the numerator has the
+form \(\int\max_b W_\beta(a,b)\,da\) in product Haar roots, with
+\(a\) all older roots and \(b\) the varied roots. The denominator is
+\(\max_b\int W_\beta^0(a,b)\,da\), where the superscript drops only
+the older mark. Both have the same omitted scalar from the aligned
+kernel normalization.
+
+The proved marked cost bound and independent-root confinement give the
+global envelope \(e^{-c\beta(\sum_i\psi(a_i)+\sum_i\psi(b_i))}\) with
+\(c>0\) at this depth and \(\psi(g)=1-\operatorname{Re}g\).
+In exponential coordinates scaled by \(\beta^{-1/2}\), the classical
+part of the exponent has its \(C^2\) Taylor limit uniformly on bounded
+sets. At the reference, all mean radii are one. For nearby scaled
+coordinates the exact radial cost correction is bounded by
+\(16(1-\|M\|)\) on each row, hence tends to zero locally uniformly.
+The older source uses
+\(\psi(g)=\|g-1\|^2/2\) and the ordered Wilson curl derivative.
+The current mark uses the full winding-source tangent. Thus the
+limiting marked cost is \(\mathcal H\) with \(A'\) in place of \(A\).
+
+For each fixed scaled older vector \(x\), evaluation at \(b=1\) has a
+strictly positive limiting weight. The envelope therefore confines any
+maximizing \(b\) to a bounded ball in the scaled current coordinates.
+The compact-set Taylor limit gives the optimized Gaussian weight there,
+and the envelope gives an integrable Gaussian dominator for the remaining
+older integral. For the denominator, the same envelope gives a bound of
+the form \(C\beta^{-r/2}e^{-c\beta\sum_i\psi(b_i)}\), where \(r\) is
+the number of real older coordinates. The aligned current trial is
+asymptotic to a positive constant times \(\beta^{-r/2}\). Consequently
+the maximizing \(b\) again has bounded scaled coordinates. On these
+balls integration over the older variables converges uniformly by
+compact-set Taylor expansion and the common Gaussian tail bound. The
+Gaussian marginal has its maximum at zero by the positive Schur
+precision. The two identical older Haar Jacobian factors cancel, leaving
+the determinant ratio in \eqref{eq:older-marked-peak}. This argument
+chooses the threshold after the finite geometry. A bound at finite
+temperature uniform in volume and depth on the regular interfaces
+remains open.
 
 \paragraph{A periodic fixed-exterior obstruction.}
 The order-zero quotient with this uncut integer-path denominator can
@@ -22981,7 +23085,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/8f557b4aa68ae8d146e234e4f99acc43b6d6f664/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{8f557b4aa6}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/e9171e41a325cd1f12af203eed48631e5be26b59/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{e9171e41a3}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -23037,6 +23141,10 @@ sourced denominator and its positive-reference interpolation.
 ratio. \ymlean{WilsonFlatConditionalPeaks} verifies the uniform
 flat Wilson tangent bound and the exact Haar trial obstruction in
 \path{log_average_peak_le} and \path{wilson_peak_ratio_thermal_trial}.
+\ymlean{WilsonMarkedConditionalPeaks} proves
+\path{historyCost_marked_lower}, \path{fixedMarkedWeight_potential_bound}
+and \path{log_average_marked_peak_le}, retaining the older local curvature
+insertion as well as the current winding source.
 \ymlean{WilsonFlatPriorResponse} proves
 \path{tendsto_retainedScore_moment}, \path{tendsto_retainedScore_variance},
 \path{tendsto_generatedCurvature} and \path{eventually_constantScore_variance_gt}.

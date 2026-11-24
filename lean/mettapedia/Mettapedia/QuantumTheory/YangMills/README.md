@@ -4500,7 +4500,24 @@ current marginal value at a single-site gauge trial of angle
 `p/sqrt(beta) <= pi`. Its collar has at most 128 roots.
 The trial is flat and every outgoing path mean has norm one. The
 quotient with an arbitrary trial therefore needs the actual trial
-excess. The centered, sourced Haar upper estimate remains open.
+excess.
+
+[WilsonMarkedConditionalPeaks.lean](WilsonMarkedConditionalPeaks.lean)
+adds the physical Wilson curvature insertion on the immediately older
+plaquettes selected by the collar. At
+`0 <= eps <= min(1/576, min(1, kappa)/64)`, where `kappa` is
+`localHistoryCoercivity 4`, it spends at most one sixteenth of the exact
+history action. The current completed winding source at `sourceRate`
+spends at most another sixteenth for any current inverse coupling
+between zero and the starting coupling. This comparison uses the exact
+kernel-normalized weight relative to the aligned baseline.
+The marked Gaussian peak uses one determinant ratio for the older
+source rows and one for the Schur precision of the collar. Its log is
+at most `(3*card D/2)*log(5/((3/2)*gamma4)) + 384*card D*log(16/15)`.
+The manuscript derives this as the limit of the centered full-Haar log
+quotient at fixed volume, depth, flat retained field and reference exterior.
+The finite-temperature bound on regular interfaces remains open with
+the threshold chosen before volume and depth.
 
 `first_wilson_regional_bad_ratio_of_strict_trial` gives the converse
 test for a fixed exterior. A strictly cheaper actual history with a
