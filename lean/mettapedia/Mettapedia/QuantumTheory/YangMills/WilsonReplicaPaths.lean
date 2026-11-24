@@ -29,7 +29,7 @@ open Mettapedia.ProbabilityTheory.FiniteWitnesses
 open StrongCouplingCrossing (Link Plaquette exponentialVolumeBound)
 open SU2WilsonAveragedRootedHistory (NoiseIndex NoiseConfig)
 open SU2WilsonAveragedBlock (Field)
-open SU2WilsonAveragedPressure (noiseMultiplicity)
+open SU2WilsonAveragedPressure (noiseMultiplicity noiseMultiplicity_pos)
 open SU2WilsonAveragedEntropyLocality (sum_exp_origins volumeBound_pos)
 open SU2WilsonAveragedResolvent (origin)
 open SU2WilsonAveragedRegional (regionLaw regionLaw_probability collar)
@@ -54,8 +54,11 @@ def rootBall (l : Link 4 n) (s : ℝ) : Finset I :=
 bound. This is independent of the torus side and the free set. -/
 def volumeFactor (ε : ℝ) (j : ℕ) : ℝ := (noiseMultiplicity j : ℝ)*exponentialVolumeBound 4 ε
 
+theorem volumeFactor_pos {ε : ℝ} (hε : 0 < ε) (j : ℕ) : 0 < volumeFactor ε j :=
+  mul_pos (by exact_mod_cast noiseMultiplicity_pos j) (volumeBound_pos hε)
+
 theorem volumeFactor_nonneg {ε : ℝ} (hε : 0 < ε) (j : ℕ) : 0 ≤ volumeFactor ε j :=
-  mul_nonneg (Nat.cast_nonneg _) (volumeBound_pos hε).le
+  (volumeFactor_pos hε j).le
 
 theorem sum_exp_rootBall_le {ε δ : ℝ} (hε : 0 < ε) (hδ : 0 ≤ δ) (l : Link 4 n) (s : ℝ) :
     (∑ i ∈ rootBall I l s, Real.exp (δ*dist l (origin n j i.val))) ≤

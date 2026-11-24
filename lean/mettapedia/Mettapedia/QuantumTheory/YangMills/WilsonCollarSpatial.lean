@@ -6,6 +6,7 @@ Authors: Oruzi
 import Mettapedia.QuantumTheory.YangMills.WilsonCollarNormalization
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentMarginalResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularCovariance
+import Mettapedia.QuantumTheory.YangMills.WilsonWeightedHistoryHessian
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
 /-!
@@ -29,7 +30,7 @@ namespace Mettapedia.QuantumTheory.YangMills.WilsonCollarSpatial
 open SU2WilsonAveragedBlock (Field)
 open SU2WilsonBlockPilot (SU2)
 open SU2WilsonCoordinates (Vector expChart continuous_expChart potential_expChart
-  haarPotential contDiffAt_haarPotential smallHaar)
+  haarPotential contDiffAt_haarPotential smallHaar quaternion norm_quaternion_sub_one_sq)
 open SU2WilsonBlockIntegration (potential potential_bounds)
 open SU2WilsonAveragedRootedHistory (NoiseIndex NoiseConfig noisePotential)
 open SU2WilsonAveragedHaarHistory (HistoryTangent)
@@ -39,18 +40,21 @@ open SU2WilsonAveragedFixedRoot (fixedChart fixedChartAction fixedTangentAction 
 open SU2WilsonAveragedRegional (historyAction_flat_noise_upper FactorIndex factorSupport factorValue
   factorValue_depends fixedCost_eq_sum_factorValue card_factorSupport_le factor_incidence_le
   regionLaw regionLaw_collar regionLaw_probability regionLaw_smallHaar_eq collar)
-open SU2WilsonAveragedSmallFieldVariance (frozenLogSmallFieldLaw measurePreserving_frozenLogSmallFieldLaw)
+open SU2WilsonAveragedSmallFieldVariance (frozenLogSmallFieldLaw measurePreserving_frozenLogSmallFieldLaw
+  contDiffAt_logHamiltonian)
 open WilsonCollarNormalization (chartEvent measurableSet_chartEvent cond_regionLaw_chartEvent
   chartTail regionLaw_chart_compl_le)
 open SU2WilsonAveragedResolvent (origin)
 open WilsonCurrentSourceGeometry (factorSupport_distance)
-open StrongCouplingCrossing (Link)
+open StrongCouplingCrossing (Link Plaquette holonomy linkAt)
+open SU2WilsonAssembly.ScaleTwo (plaquetteAction plaquetteAction_apply totalAction totalAction_apply)
 open SU2HaarLaplace (coordinateMass)
 open SU2WilsonAveragedSmallFieldHessian (fixedLogHamiltonian fixedSmallFieldBeta fixedSmallFieldBeta_pos
   fixedSmallFieldRadius fixedSmallFieldRadius_pos fixedSmallFieldRadius_le
   fixedClassicalHessianRate fixedClassicalHessianRate_pos fixedChartAction_hessian_variation
   fixedLogHamiltonian_second_error fixedLogHamiltonian_hessian_gap fixedChartCost
-  deriv2_sum deriv2_const_mul deriv2_ray_at)
+  deriv2_sum deriv2_const_mul deriv2_ray_at haarPotential_ray_second_bound)
+open SU2WilsonAveragedNormalizerHessian (deriv_deriv_add_of_contDiffAt)
 open WilsonHaarCompensation (contDiff_fixedChartCost)
 open Mettapedia.ProbabilityTheory.LogConcave (freezeCoordinates freezeCoordinates_apply contDiff_freezeCoordinates
   insertCoordinates insertCoordinates_apply sum_norm_sq_insertCoordinates euclideanBlock_variance_colours_le
@@ -60,6 +64,11 @@ open Mettapedia.ProbabilityTheory.ConditionalMoments (variance_contract_pullback
   variance_averageCondExp_le_exp)
 open _root_.ProbabilityTheory (variance variance_congr covariance covariance_map)
 open SU2WilsonSmallField.Spatial (FiniteRangeGibbs)
+open WilsonHistoryLocalConfinement (curvedHessianRate curvedHessianRate_pos curvedRegularRadius
+  curvedRegularRadius_pos fixedLogHamiltonian_curved_gap)
+open WilsonWeightedHistoryHessian (abs_fixedLogHamiltonian_entry_le entryMajorant entryMajorant_nonneg
+  entryMajorant_row_le entryMajorant_column_le rowBudget rowBudget_pos curvedRegularRadius_le)
+open Mettapedia.ProbabilityTheory.LocalConvexity (bilinear_sum row_column_bound)
 
 /-- The upper bound for the complete classical tangent is independent of
 volume, history depth and flat holonomy. -/
@@ -125,6 +134,138 @@ theorem fixedLogHamiltonian_hessian_upper {α : ℝ} (hα : 0 < α) (j : ℕ)
     (4194304+64*Real.exp 2)*M at hfull
   nlinarith only [hfull,mul_le_mul_of_nonneg_left h₁ hβ₀,mul_le_mul_of_nonneg_right hconst hM]
 
+theorem fixedLogHamiltonian_curved_upper (n j : ℕ) {α β : ℝ}
+    (hα : 0 < α) (hα8 : α ≤ 8) (hβ : 1 ≤ β) (V : Field n) (B A : HistoryTangent n j)
+    (hB : ∀ i, ‖B i‖ ≤ curvedRegularRadius α j) :
+    deriv (deriv (fun t : ℝ => fixedLogHamiltonian n j β α V (B+t • A))) 0 ≤
+      (β*rowBudget)*coordinateMass A := by
+  let H := fixedLogHamiltonian n j β α V
+  let a := entryMajorant n j
+  have hρ := curvedRegularRadius_le α j
+  have hH : ContDiffAt ℝ 2 H B := contDiffAt_logHamiltonian n j β α V B
+    (curvedRegularRadius_pos hα j).le hρ hB
+  rw [deriv2_ray_at hH, bilinear_sum]
+  calc
+    _ ≤ ∑ i, ∑ k, β*(a i k*‖A i‖*‖A k‖) := by
+      apply sum_le_sum
+      intro i _
+      apply sum_le_sum
+      intro k _
+      exact (le_abs_self _).trans ((abs_fixedLogHamiltonian_entry_le n j hα.le hα8 hβ V B
+        (fun l => (hB l).trans hρ) i k (A i) (A k)).trans_eq (by dsimp only [a]; ring))
+    _ ≤ _ := by
+      simp only [← mul_sum]
+      rw [mul_assoc]
+      apply mul_le_mul_of_nonneg_left _ (by linarith)
+      simpa only [abs_of_nonneg (norm_nonneg _), coordinateMass] using
+        row_column_bound a (fun i => ‖A i‖) (entryMajorant_nonneg n j)
+          (entryMajorant_row_le n j) (entryMajorant_column_le n j)
+
+/-- Volume-independent parameters for the actual log-history Hessian.
+The retained plaquette budget also controls finite changes at the chart
+boundary. -/
+structure HistoryBounds (n j : ℕ) (α β : ℝ) (V : Field n) where
+  coupling_pos : 0 < β
+  radius : ℝ
+  radius_pos : 0 < radius
+  radius_le : radius ≤ 1/66
+  lowerRate : ℝ
+  upperRate : ℝ
+  lowerRate_pos : 0 < lowerRate
+  upperRate_pos : 0 < upperRate
+  hessian : ∀ B A : HistoryTangent n j, (∀ i, ‖B i‖ ≤ radius) →
+    let D := deriv (deriv (fun t : ℝ => fixedLogHamiltonian n j β α V (B+t • A))) 0
+    (β*lowerRate)*coordinateMass A ≤ D ∧ D ≤ (β*upperRate)*coordinateMass A
+  retainedBudget : ℝ
+  retainedBudget_nonneg : 0 ≤ retainedBudget
+  plaquette_le : ∀ p : Plaquette 4 n, β * plaquetteAction p V ≤ retainedBudget
+
+namespace HistoryBounds
+
+def flat {n j : ℕ} {α β : ℝ} (hα : 0 < α) (hβ : fixedSmallFieldBeta α j ≤ β)
+    (V : Field n) (hV : totalAction n V = 0) : HistoryBounds n j α β V where
+  coupling_pos := (fixedSmallFieldBeta_pos hα j).trans_le hβ
+  radius := fixedSmallFieldRadius α j
+  radius_pos := fixedSmallFieldRadius_pos hα j
+  radius_le := (fixedSmallFieldRadius_le α j).trans (by norm_num)
+  lowerRate := fixedClassicalHessianRate α j/2
+  upperRate := vacuumCoefficient α+fixedClassicalHessianRate α j/2
+  lowerRate_pos := by positivity [fixedClassicalHessianRate_pos hα j]
+  upperRate_pos := by unfold vacuumCoefficient; positivity [fixedClassicalHessianRate_pos hα j]
+  hessian B A hB :=
+    ⟨(by
+        simpa only [mul_div_assoc] using fixedLogHamiltonian_hessian_gap hα j hβ n V hV B A hB),
+      fixedLogHamiltonian_hessian_upper hα j hβ n V hV B A hB⟩
+  retainedBudget := 0
+  retainedBudget_nonneg := le_rfl
+  plaquette_le p := by
+    have hp := single_le_sum (f := fun p => plaquetteAction p V)
+      (fun p _ => by rw [plaquetteAction_apply]; exact (potential_bounds _).1) (mem_univ p)
+    have hs : (∑ q, plaquetteAction q V) = 0 := by
+      simpa only [totalAction_apply, plaquetteAction_apply] using hV
+    rw [hs] at hp
+    exact mul_nonpos_of_nonneg_of_nonpos ((fixedSmallFieldBeta_pos hα j).trans_le hβ).le hp
+
+def curved {n j : ℕ} {α β θ : ℝ} (hα : 0 < α) (hα8 : α ≤ 8) (hβ : 1 ≤ β)
+    (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate α j ≤ β) (V : Field n)
+    (hθ : 0 ≤ θ) (hθsmall : θ ≤ curvedHessianRate α j/1728)
+    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤ θ) :
+    HistoryBounds n j α β V where
+  coupling_pos := by linarith
+  radius := curvedRegularRadius α j
+  radius_pos := curvedRegularRadius_pos hα j
+  radius_le := curvedRegularRadius_le α j
+  lowerRate := curvedHessianRate α j/2
+  upperRate := rowBudget
+  lowerRate_pos := by positivity [curvedHessianRate_pos hα j]
+  upperRate_pos := rowBudget_pos
+  hessian B A hB :=
+    ⟨(by
+        simpa only [mul_div_assoc] using
+          fixedLogHamiltonian_curved_gap hα j hthermal n V B A hB (fun p => (hV p).trans hθsmall)),
+      fixedLogHamiltonian_curved_upper n j hα hα8 hβ V B A hB⟩
+  retainedBudget := β*θ^2/2
+  retainedBudget_nonneg := by positivity
+  plaquette_le p := by
+    have hs := (sq_le_sq₀ (norm_nonneg _) hθ).mpr (hV p)
+    rw [norm_quaternion_sub_one_sq] at hs
+    have h := mul_le_mul_of_nonneg_left hs (show 0 ≤ β by linarith)
+    rw [plaquetteAction_apply]
+    linarith only [h]
+
+/-- Removing the logarithmic Haar density costs only its diagonal
+second derivative. The normalized block kernels stay in the cost. -/
+theorem raw_second_lower {n j : ℕ} {α β : ℝ} {V : Field n}
+    (R : HistoryBounds n j α β V) (B A : HistoryTangent n j)
+    (hB : ∀ i, ‖B i‖ ≤ R.radius) :
+    (β*R.lowerRate-64*Real.exp 2)*coordinateMass A ≤
+      deriv (deriv (fun t : ℝ => fixedChartCost n j β α V (B+t • A))) 0 := by
+  let F (t : ℝ) := fixedChartCost n j β α V (B+t • A)
+  let J (t : ℝ) := ∑ i, haarPotential (B i+t • A i)
+  have hsmall (i : NoiseIndex n j) : ‖B i‖ ≤ 1 :=
+    (hB i).trans (R.radius_le.trans (by norm_num))
+  have hF : ContDiffAt ℝ 2 F 0 :=
+    (((contDiff_fixedChartCost n j β α V).of_le (by simp)).comp (by fun_prop)).contDiffAt
+  have hj (i : NoiseIndex n j) :
+      ContDiffAt ℝ 2 (fun t : ℝ => haarPotential (B i+t • A i)) 0 := by
+    have h := (contDiffAt_haarPotential ((hsmall i).trans_lt (by linarith [Real.two_le_pi]))).of_le
+      (by norm_num : (2:ℕ∞ω) ≤ ω)
+    exact ContDiffAt.comp (g := haarPotential) 0 (by simpa only [zero_smul,add_zero] using h)
+      (by fun_prop : ContDiffAt ℝ 2 (fun t : ℝ => B i+t • A i) 0)
+  have hJ : ContDiffAt ℝ 2 J 0 := ContDiffAt.sum (fun i _ => hj i)
+  have hJ2 : deriv (deriv J) 0 ≤ (64*Real.exp 2)*coordinateMass A := by
+    unfold J coordinateMass
+    rw [deriv2_sum _ hj, Finset.mul_sum]
+    exact sum_le_sum (fun i _ =>
+      (le_abs_self _).trans (haarPotential_ray_second_bound (hsmall i) (A i)))
+  have hL := (R.hessian B A hB).1
+  change (β*R.lowerRate)*coordinateMass A ≤ deriv (deriv (fun t => F t+J t)) 0 at hL
+  rw [deriv_deriv_add_of_contDiffAt hF hJ] at hL
+  change _ ≤ deriv (deriv F) 0
+  nlinarith only [hL,hJ2]
+
+end HistoryBounds
+
 /-- The same compact chart and free coordinates for finitely many
 regular exterior values. A convex combination interpolates their actual
 logarithmic costs, including the Haar term. -/
@@ -134,15 +275,14 @@ structure Chart (κ : Type*) [Fintype κ] where
   α : ℝ
   width_pos : 0 < α
   β : ℝ
-  coupling : fixedSmallFieldBeta α j ≤ β
   retained : Field n
-  flat : SU2WilsonAssembly.ScaleTwo.totalAction n retained = 0
+  bounds : HistoryBounds n j α β retained
   region : Finset (NoiseIndex n j)
   r : ℝ
   radius_pos : 0 < r
-  radius_le : 3*r ≤ fixedSmallFieldRadius α j
+  radius_le : 3*r ≤ bounds.radius
   exterior : κ → HistoryTangent n j
-  exterior_le : ∀ k i,i ∉ region → ‖exterior k i‖ ≤ fixedSmallFieldRadius α j
+  exterior_le : ∀ k i,i ∉ region → ‖exterior k i‖ ≤ bounds.radius
   coefficient : κ → ℝ
   coefficient_nonneg : ∀ k,0 ≤ coefficient k
   coefficient_sum : (∑ k,coefficient k)=1
@@ -158,7 +298,7 @@ def hamiltonian (B : R.region → Vector) : ℝ :=
 
 private theorem freeze_norm_le (k : κ) (B : R.region → Vector) (hB : ‖B‖ ≤ 3*R.r)
     (i : NoiseIndex R.n R.j) :
-    ‖freezeCoordinates R.region (R.exterior k) B i‖ ≤ fixedSmallFieldRadius R.α R.j := by
+    ‖freezeCoordinates R.region (R.exterior k) B i‖ ≤ R.bounds.radius := by
   by_cases hi : i∈R.region
   · rw [freezeCoordinates_apply,dite_eq_left hi]
     exact ((norm_le_pi_norm B ⟨i,hi⟩).trans hB).trans R.radius_le
@@ -180,7 +320,7 @@ private theorem component_smooth (k : κ) (B : R.region → Vector) (hB : ‖B�
     ContDiffAt ℝ ω (R.component k) B := by
   unfold component
   exact (contDiffAt_fixedLogHamiltonian R.α R.β R.retained _ (fun i =>
-    ((R.freeze_norm_le k B hB i).trans (fixedSmallFieldRadius_le R.α R.j)).trans_lt
+    ((R.freeze_norm_le k B hB i).trans R.bounds.radius_le).trans_lt
       (by linarith [Real.pi_gt_three]))).comp B (contDiff_freezeCoordinates _ _).contDiffAt
 
 theorem smooth (B : R.region → Vector) (hB : ‖B‖ ≤ 3*R.r) :
@@ -200,23 +340,19 @@ private theorem component_ray (k : κ) (B A : R.region → Vector) (t : ℝ) :
 
 private theorem component_hessian_bounds (k : κ) (B A : R.region → Vector) (hB : ‖B‖ ≤ 3*R.r) :
     let D := deriv (deriv (fun t : ℝ => R.component k (B+t • A))) 0
-    (R.β*fixedClassicalHessianRate R.α R.j/2)*(∑i,‖A i‖^2) ≤ D ∧
-      D ≤ R.β*(vacuumCoefficient R.α+fixedClassicalHessianRate R.α R.j/2)*(∑i,‖A i‖^2) := by
+    (R.β*R.bounds.lowerRate)*(∑ i,‖A i‖^2) ≤ D ∧
+      D ≤ (R.β*R.bounds.upperRate)*(∑ i,‖A i‖^2) := by
   dsimp only
   rw [funext (R.component_ray k B A)]
-  have hl := fixedLogHamiltonian_hessian_gap R.width_pos R.j R.coupling R.n R.retained R.flat
+  have h := R.bounds.hessian
     (freezeCoordinates R.region (R.exterior k) B) (insertCoordinates R.region A)
     (R.freeze_norm_le k B hB)
-  have hu := fixedLogHamiltonian_hessian_upper R.width_pos R.j R.coupling R.n R.retained R.flat
-    (freezeCoordinates R.region (R.exterior k) B) (insertCoordinates R.region A)
-    (R.freeze_norm_le k B hB)
-  exact ⟨by simpa only [coordinateMass,sum_norm_sq_insertCoordinates] using hl,
-    by simpa only [coordinateMass,sum_norm_sq_insertCoordinates] using hu⟩
+  simpa only [coordinateMass,sum_norm_sq_insertCoordinates] using h
 
 theorem hessian_bounds (B A : R.region → Vector) (hB : ‖B‖ ≤ 3*R.r) :
     let D := fderiv ℝ (fderiv ℝ R.hamiltonian) B A A
-    (R.β*fixedClassicalHessianRate R.α R.j/2)*(∑ i,‖A i‖^2) ≤ D ∧
-      D ≤ R.β*(vacuumCoefficient R.α+fixedClassicalHessianRate R.α R.j/2)*(∑ i,‖A i‖^2) := by
+    (R.β*R.bounds.lowerRate)*(∑ i,‖A i‖^2) ≤ D ∧
+      D ≤ (R.β*R.bounds.upperRate)*(∑ i,‖A i‖^2) := by
   dsimp only
   rw [←deriv2_ray_at ((R.smooth B hB).of_le (by norm_num)) A]
   simp only [hamiltonian]
@@ -230,27 +366,27 @@ theorem hessian_bounds (B A : R.region → Vector) (hB : ‖B‖ ≤ 3*R.r) :
   rw [hd]
   simp_rw [deriv2_const_mul]
   constructor
-  · rw [←one_mul ((R.β*fixedClassicalHessianRate R.α R.j/2)*(∑ i,‖A i‖^2)),
+  · rw [←one_mul ((R.β*R.bounds.lowerRate)*(∑ i,‖A i‖^2)),
       ←R.coefficient_sum,sum_mul]
     exact sum_le_sum fun k _ => mul_le_mul_of_nonneg_left (R.component_hessian_bounds k B A hB).1
       (R.coefficient_nonneg k)
-  · rw [←one_mul (R.β*(vacuumCoefficient R.α+fixedClassicalHessianRate R.α R.j/2)*(∑ i,‖A i‖^2)),
+  · rw [←one_mul ((R.β*R.bounds.upperRate)*(∑ i,‖A i‖^2)),
       ←R.coefficient_sum,sum_mul]
     exact sum_le_sum fun k _ => mul_le_mul_of_nonneg_left (R.component_hessian_bounds k B A hB).2
       (R.coefficient_nonneg k)
 
-def tensorization (α : ℝ) (j : ℕ) : ℝ :=
-  (5+4*vacuumCoefficient α/fixedClassicalHessianRate α j)^12
+def tensorization : ℝ :=
+  (3+2*R.bounds.upperRate/R.bounds.lowerRate)^12
 
-theorem tensorization_pos {α : ℝ} (hα : 0 < α) (j : ℕ) : 0 < tensorization α j := by
-  unfold tensorization vacuumCoefficient
-  positivity [fixedClassicalHessianRate_pos hα j]
+theorem tensorization_pos : 0 < R.tensorization := by
+  unfold tensorization
+  positivity [R.bounds.lowerRate_pos, R.bounds.upperRate_pos]
 
-def updateRate (α : ℝ) (j : ℕ) : ℝ := 1/(4096*tensorization α j)
+def updateRate : ℝ := 1/(4096*R.tensorization)
 
-theorem updateRate_pos {α : ℝ} (hα : 0 < α) (j : ℕ) : 0 < updateRate α j := by
+theorem updateRate_pos : 0 < R.updateRate := by
   unfold updateRate
-  positivity [tensorization_pos hα j]
+  positivity [R.tensorization_pos]
 
 private theorem exists_colours (n j : ℕ) : ∃ c : NoiseIndex n j → Fin 4096,
     ∀ f,∀ i∈factorSupport n j f,∀ k∈factorSupport n j f,c i=c k → i=k :=
@@ -324,24 +460,22 @@ theorem outside_le (a : Fin 4096) : R.outside a ≤ (inferInstance : MeasurableS
     by fun_prop).comap_le
 
 theorem variance_contract (F : (R.region → Vector) → ℝ) (hF : MemLp F 2 R.law) :
-    variance F R.law ≤ tensorization R.α R.j * ∑a,variance (F-R.law[F | R.outside a]) R.law := by
-  let γ := fixedClassicalHessianRate R.α R.j
-  let K := vacuumCoefficient R.α
-  have hβ := (fixedSmallFieldBeta_pos R.width_pos R.j).trans_le R.coupling
-  have hγ : 0 < γ := fixedClassicalHessianRate_pos R.width_pos R.j
-  have hK : 0 < K := by unfold K vacuumCoefficient; positivity [R.width_pos]
+    variance F R.law ≤ R.tensorization * ∑ a,variance (F-R.law[F | R.outside a]) R.law := by
+  let c := R.β*R.bounds.lowerRate
+  let C := R.β*R.bounds.upperRate
   have h := euclideanBlock_variance_colours_le R.radius_pos (by linarith [R.radius_pos] : 2*R.r<3*R.r)
     R.hamiltonian (fun B hB => (R.smooth B hB.le).of_le (by norm_num))
-    (c:=R.β*γ/2) (C:=R.β*(K+γ/2)) (by positivity) (by positivity)
+    (c:=c) (C:=C) (mul_pos R.bounds.coupling_pos R.bounds.lowerRate_pos) (by
+      dsimp only [C]
+      positivity [R.bounds.coupling_pos, R.bounds.upperRate_pos])
     (fun B hB A => (R.hessian_bounds B A (hB.trans (by linarith [R.radius_pos]))).1)
     (fun B hB A => (R.hessian_bounds B A (hB.trans (by linarith [R.radius_pos]))).2)
     12 (by norm_num) (fun i : R.region => colour R.n R.j i.val) F hF
-  have hcoef : (3+2*(R.β*(K+γ/2))/(R.β*γ/2))^12=tensorization R.α R.j := by
+  have hcoef : (3+2*C/c)^12=R.tensorization := by
     unfold tensorization
-    change (3+2*(R.β*(K+γ/2))/(R.β*γ/2))^12=(5+4*K/γ)^12
     congr 1
-    field_simp [hβ.ne',hγ.ne']
-    ring
+    dsimp only [c,C]
+    field_simp [R.bounds.coupling_pos.ne', R.bounds.lowerRate_pos.ne']
   dsimp only at h
   rw [hcoef] at h
   have he (a : Fin 4096) : MeasurableSpace.comap
@@ -356,7 +490,7 @@ theorem variance_contract (F : (R.region → Vector) → ℝ) (hF : MemLp F 2 R.
 
 theorem variance_heatBath (F : C(R.system.Field,ℝ)) :
     variance (R.system.heatBath F) R.system.law ≤
-      Real.exp (-updateRate R.α R.j)*variance F R.system.law := by
+      Real.exp (-R.updateRate)*variance F R.system.law := by
   have := R.system.probability
   have : IsProbabilityMeasure R.law := by
     constructor
@@ -365,7 +499,7 @@ theorem variance_heatBath (F : C(R.system.Field,ℝ)) :
     exact R.system.probability.measure_univ
   have hF := R.system.memLp F 2
   have hAT := variance_contract_pullback R.measurePreserving
-    (measurableEmbedding_closedBallPiInclusion R.r) R.outside R.outside_le (tensorization R.α R.j)
+    (measurableEmbedding_closedBallPiInclusion R.r) R.outside R.outside_le R.tensorization
     R.variance_contract F F.continuous.measurable hF
   have he (a : Fin 4096) : MeasurableSpace.comap (closedBallPiInclusion R.r) (R.outside a) =
       R.system.outside a :=
@@ -373,7 +507,7 @@ theorem variance_heatBath (F : C(R.system.Field,ℝ)) :
   simp_rw [he] at hAT
   rw [variance_congr (R.system.heatBath_condExp F)]
   have h := variance_averageCondExp_le_exp R.system.outside R.system.outside_le F hF
-    (tensorization_pos R.width_pos R.j) hAT
+    R.tensorization_pos hAT
   simpa only [Fintype.card_fin,Nat.cast_ofNat,updateRate,neg_div] using h
 
 def interactions : R.system.Interactions (TermIndex R.n R.j) where
@@ -417,18 +551,18 @@ def interactions : R.system.Interactions (TermIndex R.n R.j) where
         exact R.system.range_pos.le
 
 /-- Exponential covariance decay for the actual convex interpolation of
-regular Wilson history costs. The rate precedes the volume, retained
-flat field, exterior ensemble and region. -/
+regular Wilson history costs. The rate depends on the two certified
+Hessian bounds. -/
 theorem covariance_decay (l k : Link 4 R.n) (F G : C(R.system.Field,ℝ))
     (hF : WilsonLocalResponse.DependsOn (R.system.ball 4 l) F)
     (hG : WilsonLocalResponse.DependsOn (R.system.ball 4 k) G)
     {A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B)
     (hVF : variance F R.system.law ≤ A) (hVG : variance G R.system.law ≤ B) :
     |covariance F G R.system.law| ≤
-      (Real.sqrt (A*B)*Real.exp (updateRate R.α R.j/2))*
-        Real.exp (-(updateRate R.α R.j/32)*dist l k) := by
+      (Real.sqrt (A*B)*Real.exp (R.updateRate/2))*
+        Real.exp (-(R.updateRate/32)*dist l k) := by
   have h := R.system.covariance_decay_two_budgets R.interactions.locality
-    (updateRate R.α R.j) (updateRate_pos R.width_pos R.j) R.variance_heatBath
+    R.updateRate R.updateRate_pos R.variance_heatBath
     l k F G hF hG hA hB hVF hVG
   have he : 8*R.system.range=(32:ℝ) := by change (8:ℝ)*4=32; norm_num
   rwa [he] at h
@@ -438,7 +572,7 @@ def groupField : C(R.system.Field,R.region → SU2) :=
     continuous_expChart.comp (continuous_subtype_val.comp (continuous_apply i)))⟩
 
 lemma radius_le_pi : R.r ≤ Real.pi := by
-  have h := R.radius_le.trans (fixedSmallFieldRadius_le R.α R.j)
+  have h := R.radius_le.trans R.bounds.radius_le
   linarith only [h,R.radius_pos,Real.pi_gt_three]
 
 end Chart
@@ -454,7 +588,7 @@ theorem measurePreserving_groupField (R : Chart Unit) :
   have hlaw : R.law = frozenLogSmallFieldLaw R.n R.j R.β R.α R.r R.retained R.region (R.exterior ()) := by
     simp only [Chart.law,Chart.hamiltonian,Fintype.sum_unique,hc,one_mul,Chart.component,frozenLogSmallFieldLaw]
   have hb (i : NoiseIndex R.n R.j) (hi : i∉R.region) : ‖R.exterior () i‖ < Real.pi :=
-    ((R.exterior_le () i hi).trans (fixedSmallFieldRadius_le _ _)).trans_lt
+    ((R.exterior_le () i hi).trans R.bounds.radius_le).trans_lt
       (by linarith only [Real.pi_gt_three])
   have h := measurePreserving_frozenLogSmallFieldLaw R.n R.j R.β R.α R.retained
     R.radius_pos R.radius_le_pi R.region (R.exterior ()) hb
@@ -478,33 +612,22 @@ theorem regional_covariance_le (R : Chart Unit) (ξ : NoiseConfig R.n R.j)
     (hVF : variance (F.comp R.groupField) R.system.law ≤ A₀)
     (hVG : variance (G.comp R.groupField) R.system.law ≤ B₀) :
     let μ := regionLaw R.n R.j R.β R.α volume R.retained R.region ξ
-    let r := Chart.updateRate R.α R.j
+    let r := R.updateRate
     |covariance F G μ| ≤
       (Real.sqrt (A₀*B₀)*Real.exp (r/2))*Real.exp (-(r/32)*dist l k)+
-        6*A*B*R.region.card*chartTail R.α R.β R.j 0 uP R.r := by
+        6*A*B*R.region.card*chartTail R.α R.β R.j R.bounds.retainedBudget uP R.r := by
   intro μ η
   let H := chartEvent (univ : Finset R.region) R.r
   let π := _root_.ProbabilityTheory.cond μ H
   let fc := F.comp R.groupField
   let gc := G.comp R.groupField
   have : IsProbabilityMeasure μ := regionLaw_probability R.n R.j R.β R.α volume R.retained R.region ξ
-  have hβ := (fixedSmallFieldBeta_pos R.width_pos R.j).trans_le R.coupling
-  have hV (p : StrongCouplingCrossing.Plaquette 4 R.n) :
-      R.β*SU2WilsonAssembly.ScaleTwo.plaquetteAction p R.retained ≤ 0 := by
-    have hp := single_le_sum (f := fun p => SU2WilsonAssembly.ScaleTwo.plaquetteAction p R.retained)
-      (fun p _ => by
-        rw [SU2WilsonAssembly.ScaleTwo.plaquetteAction_apply]
-        exact (potential_bounds _).1) (Finset.mem_univ p)
-    have hsum : (∑ q, (SU2WilsonAssembly.ScaleTwo.plaquetteAction q) R.retained) = 0 := by
-      simpa only [SU2WilsonAssembly.ScaleTwo.totalAction_apply,
-        SU2WilsonAssembly.ScaleTwo.plaquetteAction_apply] using R.flat
-    rw [hsum] at hp
-    exact mul_nonpos_of_nonneg_of_nonpos hβ.le hp
+  have hβ := R.bounds.coupling_pos
   have hH : MeasurableSet H := measurableSet_chartEvent univ R.radius_le_pi
-  have htail : μ.real Hᶜ ≤ R.region.card*chartTail R.α R.β R.j 0 uP R.r := by
+  have htail : μ.real Hᶜ ≤ R.region.card*chartTail R.α R.β R.j R.bounds.retainedBudget uP R.r := by
     simpa only [Fintype.card_coe,card_univ] using
-      regionLaw_chart_compl_le R.n R.j R.width_pos hβ le_rfl huP R.retained hV R.region ξ hpin
-        R.radius_pos R.radius_le_pi univ
+      regionLaw_chart_compl_le R.n R.j R.width_pos hβ R.bounds.retainedBudget_nonneg huP
+        R.retained R.bounds.plaquette_le R.region ξ hpin R.radius_pos R.radius_le_pi univ
   have hπ : π=regionLaw R.n R.j R.β R.α (smallHaar R.r) R.retained R.region ξ := by
     unfold π H
     rw [cond_regionLaw_chartEvent _ _ _ _ _ _ _ univ R.radius_le_pi]

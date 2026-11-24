@@ -108,6 +108,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonReplicaPartition
 import Mettapedia.QuantumTheory.YangMills.WilsonReplicaPaths
 import Mettapedia.QuantumTheory.YangMills.WilsonReplicaChart
 import Mettapedia.QuantumTheory.YangMills.WilsonReplicaDisintegration
+import Mettapedia.QuantumTheory.YangMills.WilsonSelectedHistoryResponse
 import Mettapedia.ProbabilityTheory.ReplicaSwitching
 import Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure
@@ -2307,6 +2308,8 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonCollarNormalization.region_chartPartition_boundary_comparison
 #check Mettapedia.QuantumTheory.YangMills.WilsonCollarNormalization.regionWeight_separated_patches
 #check Mettapedia.QuantumTheory.YangMills.WilsonCollarSpatial.fixedLogHamiltonian_hessian_upper
+#check Mettapedia.QuantumTheory.YangMills.WilsonCollarSpatial.HistoryBounds.curved
+#check Mettapedia.QuantumTheory.YangMills.WilsonCollarSpatial.HistoryBounds.raw_second_lower
 #check Mettapedia.QuantumTheory.YangMills.WilsonCollarSpatial.Chart.covariance_decay
 #check Mettapedia.QuantumTheory.YangMills.WilsonCollarSpatial.regional_covariance_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonCollarSpatial.abs_affineExpectation_sub_le
@@ -2329,6 +2332,7 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonReplicaChart.abs_regionalLogPartition_mixed_decay
 #check Mettapedia.QuantumTheory.YangMills.WilsonReplicaChart.abs_shellIncrement_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonReplicaChart.thermal_shellActivation_spec
+#check Mettapedia.QuantumTheory.YangMills.WilsonReplicaChart.thermal_shellActivation_le_flagBound
 #check Mettapedia.QuantumTheory.YangMills.WilsonReplicaChart.abs_regionalMean_sub_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonReplicaChart.pairedMean_eq_sum_shell
 #check Mettapedia.QuantumTheory.YangMills.WilsonReplicaChart.measurable_pairedMeanShell
@@ -2337,6 +2341,11 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonReplicaDisintegration.interiorMean_pairDifference
 #check Mettapedia.QuantumTheory.YangMills.WilsonReplicaDisintegration.covariance_pinnedLaw_eq_sum
 #check Mettapedia.QuantumTheory.YangMills.WilsonReplicaDisintegration.ae_goodInterior_exteriorCost_orient
+#check Mettapedia.QuantumTheory.YangMills.WilsonReplicaDisintegration.integral_exteriorLaw
+#check Mettapedia.QuantumTheory.YangMills.WilsonReplicaDisintegration.abs_covariance_sub_exteriorMeans_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonSelectedHistoryResponse.integral_law_rayCost_zero
+#check Mettapedia.QuantumTheory.YangMills.WilsonSelectedHistoryResponse.aligned_contact_lower
+#check Mettapedia.QuantumTheory.YangMills.WilsonSelectedHistoryResponse.selectedLogCost_signed_second
 
 #check Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing.profile_step_bound
 #check Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing.background_regular

@@ -28,6 +28,7 @@ open scoped Classical Topology
 namespace Mettapedia.QuantumTheory.YangMills.WilsonReplicaChart
 
 open SU2WilsonBlockPilot (SU2)
+open SU2WilsonAveragedBlock (Field)
 open SU2WilsonCoordinates (Vector expChart logChart logChart_expChart logDomain logHaar smallHaar smallHaar_probability
   measurableSet_chartBall measurePreserving_smallHaar pi_cond_logHaar_ball_eq haarJacobian productJacobian productJacobian_pos
   potential_expChart)
@@ -37,13 +38,11 @@ open SU2WilsonAveragedRegional (collar touching regionLaw regionLaw_collar regio
   regionWeight regionWeight_pos)
 open SU2WilsonAveragedResolvent (origin)
 open WilsonCurrentSourceGeometry (factorSupport_distance)
-open StrongCouplingCrossing (Link Plaquette)
-open SU2WilsonAssembly.ScaleTwo (plaquetteAction plaquetteAction_apply totalAction_apply)
+open StrongCouplingCrossing (Link)
 open WilsonHistoryLocalConfinement (upperCostFactor upperCostFactor_pos)
 open SU2WilsonAveragedFixedRoot (fixedCost fixedWeight)
 open SU2WilsonAveragedFiniteEnergy (fixedWeight_pos)
-open SU2WilsonAveragedSmallFieldHessian (fixedLogHamiltonian fixedSmallFieldRadius_le
-  exp_neg_fixedLogHamiltonian fixedSmallFieldBeta_pos)
+open SU2WilsonAveragedSmallFieldHessian (fixedLogHamiltonian exp_neg_fixedLogHamiltonian)
 open SU2WilsonAveragedSmallFieldVariance (exp_freeze)
 open Mettapedia.ProbabilityTheory.LogConcave (freezeCoordinates freezeCoordinates_apply closedBallPiInclusion)
 open Mettapedia.ProbabilityTheory.ConditionalMoments (measurePreserving_tilted_measurable tilted_add_const)
@@ -55,7 +54,8 @@ open WilsonCollarPartition (interactingCostMap exteriorCost fixedCost_eq_interac
 open WilsonReplicaPartition (abs_regionalLogPartition_mixed_le_of_covariance
   disjoint_touching_singletons_of_far patchedExterior patchedExterior_apply earlierBall earlierBall_mono
   exteriorIncrement shellIncrement abs_regional_shellIncrement_le shellActivation shellActivation_spec)
-open WilsonReplicaPaths (volumeFactor volumeFactor_nonneg rootBall mem_rootBall card_rootBall_le)
+open WilsonReplicaPaths (volumeFactor volumeFactor_pos volumeFactor_nonneg flagBound
+  rootBall mem_rootBall card_rootBall_le)
 open WilsonBlockElimination (normalizedLaw normalizedLaw_eq_tilted_log expectation
   integral_normalizedLaw covariance_normalizedLaw)
 open _root_.ProbabilityTheory (variance covariance covariance_map variance_le_sq_of_bounded)
@@ -90,7 +90,7 @@ private theorem component_eq_on_chart (R : Chart κ) (k : κ) (A : R.region → 
   let b := R.exterior k
   let D := R.region
   have hb (i : NoiseIndex R.n R.j) (hi : i ∉ D) : ‖b i‖ < Real.pi :=
-    ((R.exterior_le k i hi).trans (fixedSmallFieldRadius_le _ _)).trans_lt
+    ((R.exterior_le k i hi).trans R.bounds.radius_le).trans_lt
       (by linarith only [Real.pi_gt_three])
   have hfull : freezeCoordinates D b A ∈ logDomain (NoiseIndex R.n R.j) := by
     intro i _
@@ -177,7 +177,7 @@ theorem covariance_groupCost_le_of_comp (R : Chart κ) (l k : Link 4 R.n)
     {A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B)
     (hFA : ∀ q : R.system.Field, |F (R.groupField q)| ≤ A)
     (hGB : ∀ q : R.system.Field, |G (R.groupField q)| ≤ B) :
-    let rate := Chart.updateRate R.α R.j
+    let rate := R.updateRate
     |covariance F G ((groupReference R).tilted (fun u => -groupCost R u))| ≤
       (A*B*Real.exp (rate/2))*Real.exp (-(rate/32)*dist l k) := by
   intro rate
@@ -204,7 +204,7 @@ theorem covariance_groupCost_le (R : Chart κ) (l k : Link 4 R.n) (F G : C(R.reg
     {A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B)
     (hFA : ∀ q : R.system.Field, |F (R.groupField q)| ≤ A)
     (hGB : ∀ q : R.system.Field, |G (R.groupField q)| ≤ B) :
-    let rate := Chart.updateRate R.α R.j
+    let rate := R.updateRate
     |covariance F G ((groupReference R).tilted (fun u => -groupCost R u))| ≤
       (A*B*Real.exp (rate/2))*Real.exp (-(rate/32)*dist l k) := by
   apply covariance_groupCost_le_of_comp R l k F G _ _ hA hB hFA hGB
@@ -226,15 +226,12 @@ private theorem collar_singleton_distance {n j : ℕ} (i k : NoiseIndex n j)
       simpa only [mem_singleton.mp (mem_inter.mp hv).2] using (mem_inter.mp hv).1
     exact factorSupport_distance n j p i k hi hkp
 
-private theorem scaled_plaquette_le_zero (R : Chart κ) (p : Plaquette 4 R.n) :
-    R.β * plaquetteAction p R.retained ≤ 0 := by
-  have hβ := (fixedSmallFieldBeta_pos R.width_pos R.j).trans_le R.coupling
-  have hp := single_le_sum (f := fun p => plaquetteAction p R.retained)
-    (fun p _ => by rw [plaquetteAction_apply]; exact (potential_bounds _).1) (mem_univ p)
-  have hsum : (∑ p, plaquetteAction p R.retained) = 0 := by
-    simpa only [totalAction_apply, plaquetteAction_apply] using R.flat
-  rw [hsum] at hp
-  exact mul_nonpos_of_nonneg_of_nonpos hβ.le hp
+def boundaryBudget (α P uV : ℝ) : ℝ := 2212*(upperCostFactor α*P+128*uV)
+
+private theorem boundaryBudget_nonneg {α P uV : ℝ} (hα : 0 ≤ α) (hP : 0 ≤ P)
+    (huV : 0 ≤ uV) : 0 ≤ boundaryBudget α P uV := by
+  unfold boundaryBudget
+  positivity [upperCostFactor_pos hα]
 
 private theorem boundaryMark_spec (R : Chart κ) (i : NoiseIndex R.n R.j) (a b : κ)
     (hagree : ∀ q ∉ ({i} : Finset (NoiseIndex R.n R.j)), exteriorGroup R a q = exteriorGroup R b q)
@@ -243,7 +240,7 @@ private theorem boundaryMark_spec (R : Chart κ) (i : NoiseIndex R.n R.j) (a b :
     let S := interactingCostMap R.β R.α R.retained R.region (exteriorGroup R b) -
       interactingCostMap R.β R.α R.retained R.region (exteriorGroup R a)
     WilsonLocalResponse.DependsOn (R.system.ball 4 (origin R.n R.j i)) S ∧
-      ∀ q : R.system.Field, |S (R.groupField q)| ≤ 2212 * upperCostFactor R.α * P := by
+      ∀ q : R.system.Field, |S (R.groupField q)| ≤ boundaryBudget R.α P R.bounds.retainedBudget := by
   intro S
   constructor
   · intro x y h
@@ -251,7 +248,7 @@ private theorem boundaryMark_spec (R : Chart κ) (i : NoiseIndex R.n R.j) (a b :
     intro k hk
     exact h k ((FiniteRangeGibbs.mem_ball _ _ _ _).mpr (collar_singleton_distance i k hk))
   · intro q
-    have hβ := (fixedSmallFieldBeta_pos R.width_pos R.j).trans_le R.coupling
+    have hβ := R.bounds.coupling_pos
     have hfield (c : κ) (v : NoiseIndex R.n R.j) :
         R.β * potential (Function.updateFinset (exteriorGroup R c) R.region (R.groupField q) v) ≤ P := by
       unfold Function.updateFinset
@@ -276,10 +273,10 @@ private theorem boundaryMark_spec (R : Chart κ) (i : NoiseIndex R.n R.j) (a b :
       · rfl
       · exact (hagree v hv).symm
     have hp : 0 ≤ P := (show 0 ≤ R.β * R.r^2/2 by positivity).trans hP
-    have h := abs_interactingCost_sub_le hβ R.width_pos.le hp le_rfl R.retained (scaled_plaquette_le_zero R) R.region {i}
+    have h := abs_interactingCost_sub_le hβ R.width_pos.le hp R.bounds.retainedBudget_nonneg R.retained R.bounds.plaquette_le R.region {i}
       _ _ he (fun v _ => hfield b v) (fun v _ => hfield a v)
     simpa only [S, ContinuousMap.sub_apply, interactingCostMap, ContinuousMap.coe_mk,
-      card_singleton, Nat.cast_one, mul_one, mul_zero, add_zero, mul_assoc] using h
+      card_singleton, Nat.cast_one, mul_one, boundaryBudget] using h
 
 def rectangleChart (R : Chart (Bool × Bool)) {s t : ℝ}
     (hs : s ∈ Set.Icc (0:ℝ) 1) (ht : t ∈ Set.Icc (0:ℝ) 1) : Chart (Bool × Bool) :=
@@ -307,8 +304,8 @@ theorem abs_regionalLogPartition_mixed_decay (R : Chart (Bool × Bool)) (i k : N
     {P : ℝ} (hP : R.β * R.r^2/2 ≤ P)
     (hξ : ∀ c v, v ∉ R.region → R.β * potential (exteriorGroup R c v) ≤ P) :
     let L := regionalLogPartition R.β R.α R.retained R.region (groupReference R)
-    let A := 2212 * upperCostFactor R.α * P
-    let rate := Chart.updateRate R.α R.j
+    let A := boundaryBudget R.α P R.bounds.retainedBudget
+    let rate := R.updateRate
     |L (exteriorGroup R (true,true)) + L (exteriorGroup R (false,false)) -
       L (exteriorGroup R (true,false)) - L (exteriorGroup R (false,true))| ≤
         (A^2 * Real.exp (rate/2))*Real.exp (-(rate/32)*dist (origin R.n R.j i) (origin R.n R.j k)) := by
@@ -319,10 +316,9 @@ theorem abs_regionalLogPartition_mixed_decay (R : Chart (Bool × Bool)) (i k : N
   let S := W (true,false) - W (false,false)
   let T := W (false,true) - W (false,false)
   have hn : 0 ≤ A := by
-    have hβ := (fixedSmallFieldBeta_pos R.width_pos R.j).trans_le R.coupling
+    have hβ := R.bounds.coupling_pos
     have hp : 0 ≤ P := (show 0 ≤ R.β * R.r^2/2 by positivity).trans hP
-    dsimp only [A]
-    positivity [upperCostFactor_pos R.width_pos.le]
+    exact boundaryBudget_nonneg R.width_pos.le hp R.bounds.retainedBudget_nonneg
   have hsep := disjoint_touching_singletons_of_far i k hfar
   have hrec (u : R.region → SU2) : W (true,true) u + W (false,false) u =
       W (true,false) u + W (false,true) u := by
@@ -382,9 +378,8 @@ private def maskedChart {ι : Type*} [Fintype ι] [Nonempty ι] (R : Chart κ) (
   α := R.α
   width_pos := R.width_pos
   β := R.β
-  coupling := R.coupling
   retained := R.retained
-  flat := R.flat
+  bounds := R.bounds
   region := R.region
   r := R.r
   radius_pos := R.radius_pos
@@ -418,8 +413,8 @@ theorem abs_exteriorIncrement_change_le (R : Chart κ) (a b : κ)
     (hξ : ∀ c v, v ∉ R.region → R.β * potential (exteriorGroup R c v) ≤ P)
     (S : Finset (NoiseIndex R.n R.j)) :
     let L := regionalLogPartition R.β R.α R.retained R.region (groupReference R)
-    let A := 2212 * upperCostFactor R.α * P
-    let rate := Chart.updateRate R.α R.j
+    let A := boundaryBudget R.α P R.bounds.retainedBudget
+    let rate := R.updateRate
     |exteriorIncrement L (exteriorGroup R a) (exteriorGroup R b) i (insert k S) -
       exteriorIncrement L (exteriorGroup R a) (exteriorGroup R b) i S| ≤
         (A^2 * Real.exp (rate/2))*Real.exp (-(rate/32)*dist (origin R.n R.j i) (origin R.n R.j k)) := by
@@ -515,8 +510,8 @@ theorem abs_shellIncrement_far_le (R : Chart κ) (b₀ b₁ : κ) {m : ℕ} (e :
     {P : ℝ} (hP : R.β * R.r^2/2 ≤ P)
     (hξ : ∀ c v, v ∉ R.region → R.β * potential (exteriorGroup R c v) ≤ P) :
     let L := regionalLogPartition R.β R.α R.retained R.region (groupReference R)
-    let A := 2212 * upperCostFactor R.α * P
-    let rate := Chart.updateRate R.α R.j
+    let A := boundaryBudget R.α P R.bounds.retainedBudget
+    let rate := R.updateRate
     let η := rate/32
     |shellIncrement L e (exteriorGroup R b₀) (exteriorGroup R b₁) a (s+1)| ≤
       A^2 * Real.exp (rate/2+η) * volumeFactor (η/8) R.j *
@@ -528,7 +523,7 @@ theorem abs_shellIncrement_far_le (R : Chart κ) (b₀ b₁ : κ) {m : ℕ} (e :
   let J (T : Finset (NoiseIndex R.n R.j)) :=
     exteriorIncrement L (exteriorGroup R b₀) (exteriorGroup R b₁) (e a) T
   let K := A^2 * Real.exp (rate/2) * Real.exp (-η*s)
-  have hη : 0 < η := div_pos (Chart.updateRate_pos R.width_pos R.j) (by norm_num)
+  have hη : 0 < η := div_pos (R.updateRate_pos) (by norm_num)
   have hK : 0 ≤ K := by dsimp [K]; positivity
   have hdist (i : NoiseIndex R.n R.j) (hi : i ∈ Δ) :
       (s:ℝ) < dist (origin R.n R.j (e a)) (origin R.n R.j i) := by
@@ -557,10 +552,9 @@ theorem abs_shellIncrement_far_le (R : Chart κ) (b₀ b₁ : κ) {m : ℕ} (e :
 The first term pays the contact shells. The second term uses the spatial
 covariance and the torus shell count. For a thermal cap, the amplitude
 has no explicit power of the inverse coupling. -/
-def thermalShellBound (α : ℝ) (j : ℕ) (P : ℝ) (s : ℕ) : ℝ :=
-  let rate := Chart.updateRate α j
+def thermalShellBound (α : ℝ) (j : ℕ) (rate P uV : ℝ) (s : ℕ) : ℝ :=
   let η := rate/32
-  let A := 2212 * upperCostFactor α * P
+  let A := boundaryBudget α P uV
   (2*A*Real.exp (4*η) + A^2*Real.exp (rate/2+η)*volumeFactor (η/8) j) *
     Real.exp (-(7*η/8)*s)
 
@@ -569,16 +563,16 @@ theorem abs_shellIncrement_le (R : Chart κ) (b₀ b₁ : κ) {m : ℕ}
     {P : ℝ} (hP : R.β * R.r^2/2 ≤ P)
     (hξ : ∀ c v, v ∉ R.region → R.β * potential (exteriorGroup R c v) ≤ P) :
     |shellIncrement (regionalLogPartition R.β R.α R.retained R.region (groupReference R))
-      e (exteriorGroup R b₀) (exteriorGroup R b₁) a s| ≤ thermalShellBound R.α R.j P s := by
-  let rate := Chart.updateRate R.α R.j
+      e (exteriorGroup R b₀) (exteriorGroup R b₁) a s| ≤ thermalShellBound R.α R.j R.updateRate P R.bounds.retainedBudget s := by
+  let rate := R.updateRate
   let η := rate/32
-  let A := 2212 * upperCostFactor R.α * P
+  let A := boundaryBudget R.α P R.bounds.retainedBudget
   let B := A^2*Real.exp (rate/2+η)*volumeFactor (η/8) R.j
-  have hβ := (fixedSmallFieldBeta_pos R.width_pos R.j).trans_le R.coupling
-  have hη : 0 < η := div_pos (Chart.updateRate_pos R.width_pos R.j) (by norm_num)
+  have hβ := R.bounds.coupling_pos
+  have hη : 0 < η := div_pos (R.updateRate_pos) (by norm_num)
   have hp : 0 ≤ P := (show 0 ≤ R.β * R.r^2/2 by positivity).trans hP
-  have hA : 0 ≤ A := mul_nonneg
-    (mul_nonneg (by norm_num) (upperCostFactor_pos R.width_pos.le).le) hp
+  have hA : 0 ≤ A :=
+    boundaryBudget_nonneg R.width_pos.le hp R.bounds.retainedBudget_nonneg
   have hB : 0 ≤ B := by
     dsimp only [B]
     exact mul_nonneg (by positivity) (volumeFactor_nonneg (div_pos hη (by norm_num)) R.j)
@@ -603,13 +597,14 @@ theorem abs_shellIncrement_le (R : Chart κ) (b₀ b₁ : κ) {m : ℕ}
       filter_upwards [(measurePreserving_eval (fun _ : R.region => smallHaar R.r) i).quasiMeasurePreserving.ae hv]
         with u hu _
       exact hu
-    have h := abs_regional_shellIncrement_le hβ R.width_pos.le hp (uV := 0) le_rfl
-      R.retained (scaled_plaquette_le_zero R) R.region ν e (exteriorGroup R b₀) (exteriorGroup R b₁) a
+    have h := abs_regional_shellIncrement_le hβ R.width_pos.le hp R.bounds.retainedBudget_nonneg
+      R.retained R.bounds.plaquette_le R.region ν e (exteriorGroup R b₀) (exteriorGroup R b₁) a
       (fun i _ hi => hξ b₀ i hi) (fun i _ hi => hξ b₁ i hi) hν s
-    have hn : (if s = 0 then (2212 : ℝ) else 4424) * (upperCostFactor R.α * P + 128 * 0) ≤ 2*A := by
-      dsimp only [A]
-      split_ifs <;> nlinarith only [(upperCostFactor_pos R.width_pos.le).le, hp,
-        mul_nonneg (upperCostFactor_pos R.width_pos.le).le hp]
+    have hn : (if s = 0 then (2212 : ℝ) else 4424) * (upperCostFactor R.α * P + 128 * R.bounds.retainedBudget) ≤ 2*A := by
+      dsimp only [A, boundaryBudget]
+      have hcost : 0 ≤ upperCostFactor R.α * P + 128 * R.bounds.retainedBudget := by
+        positivity [upperCostFactor_pos R.width_pos.le, R.bounds.retainedBudget_nonneg]
+      split_ifs <;> linarith only [hcost]
     apply (h.trans hn).trans
     have hs' : (s:ℝ) ≤ 4 := by exact_mod_cast hs
     have he : 1 ≤ Real.exp (4*η + (-(7*η/8)*s)) :=
@@ -632,13 +627,73 @@ theorem thermal_shellActivation_spec (R : Chart κ) (b₀ b₁ b₂ : κ) {m : �
     (hξ : ∀ c v, v ∉ R.region → R.β * potential (exteriorGroup R c v) ≤ P) :
     let L := regionalLogPartition R.β R.α R.retained R.region (groupReference R)
     let X := exteriorGroup R
-    let B := thermalShellBound R.α R.j P s
+    let B := thermalShellBound R.α R.j R.updateRate P R.bounds.retainedBudget s
     let q := shellActivation L e (X b₀) a s B (X b₁, X b₂)
     let J := shellIncrement L e (X b₀) (X b₁) a s + shellIncrement L e (X b₀) (X b₂) a s
     q ∈ Set.Icc 0 1 ∧ q ≤ 4*B ∧ Real.exp J * q + Real.exp (-(2*B)) = Real.exp J := by
   intro L X B q J
   exact shellActivation_spec L e (X b₀) a s B (X b₁, X b₂)
     (abs_shellIncrement_le R b₀ b₁ e a s hP hξ) (abs_shellIncrement_le R b₀ b₂ e a s hP hξ)
+
+/-- Coefficient of the path activation envelope when the cap and
+retention costs are bounded by `β * P₀` and `β * u₀`. -/
+def pathFlagBudget (α : ℝ) (j : ℕ) (rate P₀ u₀ : ℝ) : ℝ :=
+  let η := rate/32
+  let A := boundaryBudget α P₀ u₀
+  2*A*Real.exp (4*η)/volumeFactor (η/8) j + A^2*Real.exp (rate/2+η)
+
+theorem pathFlagBudget_nonneg {α rate P₀ u₀ : ℝ} (j : ℕ) (hα : 0 ≤ α)
+    (hrate : 0 < rate) (hP₀ : 0 ≤ P₀) (hu₀ : 0 ≤ u₀) :
+    0 ≤ pathFlagBudget α j rate P₀ u₀ := by
+  unfold pathFlagBudget
+  positivity [boundaryBudget_nonneg hα hP₀ hu₀, volumeFactor_pos (by positivity : 0 < rate/32/8) j]
+
+theorem thermal_shellActivation_le_flagBound (R : Chart κ) (b₀ b₁ b₂ : κ) {m : ℕ}
+    (e : Fin m ↪ NoiseIndex R.n R.j) (a : Fin m) (s : ℕ)
+    {P P₀ u₀ : ℝ} (hβ : 1 ≤ R.β) (hP : R.β * R.r^2/2 ≤ P)
+    (hP₀ : 0 ≤ P₀) (hu₀ : 0 ≤ u₀) (hPscale : P ≤ R.β*P₀)
+    (huVscale : R.bounds.retainedBudget ≤ R.β*u₀)
+    (hξ : ∀ c v, v ∉ R.region → R.β * potential (exteriorGroup R c v) ≤ P) :
+    let L := regionalLogPartition R.β R.α R.retained R.region (groupReference R)
+    let X := exteriorGroup R
+    let B := thermalShellBound R.α R.j R.updateRate P R.bounds.retainedBudget s
+    let K := pathFlagBudget R.α R.j R.updateRate P₀ u₀
+    shellActivation L e (X b₀) a s B (X b₁, X b₂) ≤
+      flagBound (R.updateRate/32) R.β K R.j s := by
+  intro L X B K
+  refine (thermal_shellActivation_spec R b₀ b₁ b₂ e a s hP hξ).2.1.trans ?_
+  let η := R.updateRate/32
+  let M := volumeFactor (η/8) R.j
+  let A := boundaryBudget R.α P R.bounds.retainedBudget
+  let A₀ := boundaryBudget R.α P₀ u₀
+  have hβ0 := R.bounds.coupling_pos
+  have hη : 0 < η := div_pos R.updateRate_pos (by norm_num)
+  have hM : 0 < M := volumeFactor_pos (div_pos hη (by norm_num)) R.j
+  have hp : 0 ≤ P := (show 0 ≤ R.β*R.r^2/2 by positivity).trans hP
+  have hA : 0 ≤ A := boundaryBudget_nonneg R.width_pos.le hp R.bounds.retainedBudget_nonneg
+  have hA₀ : 0 ≤ A₀ := boundaryBudget_nonneg R.width_pos.le hP₀ hu₀
+  have ha : A ≤ R.β*A₀ := by
+    dsimp only [A,A₀,boundaryBudget]
+    have h := mul_le_mul_of_nonneg_left hPscale (upperCostFactor_pos R.width_pos.le).le
+    linarith only [h,huVscale]
+  have hβ2 : R.β ≤ R.β^2 := by
+    simpa only [pow_two,one_mul] using mul_le_mul_of_nonneg_right hβ hβ0.le
+  have ha' : A ≤ R.β^2*A₀ := ha.trans (mul_le_mul_of_nonneg_right hβ2 hA₀)
+  have hsq := pow_le_pow_left₀ hA ha 2
+  have hK : K*M = 2*A₀*Real.exp (4*η) + A₀^2*Real.exp (R.updateRate/2+η)*M := by
+    change (2*A₀*Real.exp (4*η)/M + A₀^2*Real.exp (R.updateRate/2+η))*M = _
+    rw [add_mul, div_mul_cancel₀ _ hM.ne']
+  change 4*((2*A*Real.exp (4*η) + A^2*Real.exp (R.updateRate/2+η)*M)*
+      Real.exp (-(7*η/8)*s)) ≤ 4*R.β^2*K*M*Real.exp (-(7*η/8)*s)
+  have he : 4*R.β^2*K*M = 4*(R.β^2*(K*M)) := by ring
+  rw [he,hK]
+  rw [← mul_assoc (4:ℝ) (2*A*Real.exp (4*η) + A^2*Real.exp (R.updateRate/2+η)*M)
+    (Real.exp (-(7*η/8)*s))]
+  apply mul_le_mul_of_nonneg_right _ (Real.exp_nonneg _)
+  have hlin := mul_le_mul_of_nonneg_right ha' (Real.exp_nonneg (4*η))
+  have hquad := mul_le_mul_of_nonneg_right hsq
+    (mul_nonneg (Real.exp_nonneg (R.updateRate/2+η)) hM.le)
+  nlinarith only [hlin,hquad]
 
 private theorem groupField_closedEmbedding (R : Chart κ) :
     Topology.IsClosedEmbedding R.groupField := by
@@ -647,7 +702,7 @@ private theorem groupField_closedEmbedding (R : Chart κ) :
   funext i
   apply Subtype.ext
   have hr : R.r < Real.pi := by
-    have hb := R.radius_le.trans (fixedSmallFieldRadius_le _ _)
+    have hb := R.radius_le.trans R.bounds.radius_le
     linarith only [hb, R.radius_pos, Real.pi_gt_three]
   have hnorm (q : R.system.Field) : ‖(q i).val‖ < Real.pi := by
     apply lt_of_le_of_lt _ hr
@@ -717,12 +772,13 @@ theorem abs_regionalMean_le (R : Chart κ) (F : NoiseConfig R.n R.j → ℝ) (ξ
     (ae_of_all _ (fun u => by simpa only [Real.norm_eq_abs] using hM (Function.updateFinset ξ R.region u)))
   simpa [regionalMean, Real.norm_eq_abs, Measure.real] using h
 
-theorem measurable_regionalMean (R : Chart κ) (F : NoiseConfig R.n R.j → ℝ) (hF : Measurable F) :
-    Measurable (regionalMean R F) := by
-  let ν := groupReference R
-  let _ : IsProbabilityMeasure ν := groupReference_probability R
-  let fill (p : NoiseConfig R.n R.j × (R.region → SU2)) := Function.updateFinset p.1 R.region p.2
-  let W := fixedWeight R.n R.j R.β R.α R.retained
+theorem measurable_regionLaw_updateMean {n j : ℕ} (β α : ℝ) (V : Field n)
+    (D : Finset (NoiseIndex n j)) (ν₀ : Measure SU2) [IsProbabilityMeasure ν₀]
+    (F : NoiseConfig n j → ℝ) (hF : Measurable F) :
+    Measurable (fun ξ => ∫ u, F (Function.updateFinset ξ D u) ∂regionLaw n j β α ν₀ V D ξ) := by
+  let ν := Measure.pi (fun _ : D => ν₀)
+  let fill (p : NoiseConfig n j × (D → SU2)) := Function.updateFinset p.1 D p.2
+  let W := fixedWeight n j β α V
   have hfill : Continuous fill := by
     apply continuous_pi
     intro i
@@ -732,18 +788,23 @@ theorem measurable_regionalMean (R : Chart κ) (F : NoiseConfig R.n R.j → ℝ)
     · exact (continuous_apply _).comp continuous_fst
   have hW : Continuous (fun p => W (fill p)) := W.continuous.comp hfill
   have hN : Measurable (fun p => W (fill p)*F (fill p)) := hW.measurable.mul (hF.comp hfill.measurable)
-  have he (ξ : NoiseConfig R.n R.j) : regionalMean R F ξ =
+  have he (ξ : NoiseConfig n j) :
+      (∫ u, F (fill (ξ,u)) ∂regionLaw n j β α ν₀ V D ξ) =
       (∫ u, W (fill (ξ,u))*F (fill (ξ,u)) ∂ν) / (∫ u, W (fill (ξ,u)) ∂ν) := by
-    unfold regionalMean regionLaw
-    rw [normalizedLaw_eq_tilted_log _ _ (regionWeight_pos R.n R.j R.β R.α R.retained R.region ξ),
-      integral_tilted]
-    simp only [Real.exp_log (regionWeight_pos R.n R.j R.β R.α R.retained R.region ξ _),
+    unfold regionLaw
+    rw [normalizedLaw_eq_tilted_log _ _ (regionWeight_pos n j β α V D ξ), integral_tilted]
+    simp only [Real.exp_log (regionWeight_pos n j β α V D ξ _),
       smul_eq_mul, div_mul_eq_mul_div, integral_div]
     rfl
-  rw [show regionalMean R F =
+  simp_rw [show (fun ξ => ∫ u, F (Function.updateFinset ξ D u) ∂regionLaw n j β α ν₀ V D ξ) =
     (fun ξ => (∫ u, W (fill (ξ,u))*F (fill (ξ,u)) ∂ν) / (∫ u, W (fill (ξ,u)) ∂ν)) from funext he]
   exact hN.stronglyMeasurable.integral_prod_right.measurable.div
     hW.stronglyMeasurable.integral_prod_right.measurable
+
+theorem measurable_regionalMean (R : Chart κ) (F : NoiseConfig R.n R.j → ℝ) (hF : Measurable F) :
+    Measurable (regionalMean R F) := by
+  let _ := smallHaar_probability R.radius_pos R.radius_le_pi
+  exact measurable_regionLaw_updateMean R.β R.α R.retained R.region (smallHaar R.r) F hF
 
 /-- Changing a distant exterior root changes the normalized regular mean
 by the spatial covariance with its thermal cost. Logarithmic exterior
@@ -759,8 +820,8 @@ theorem abs_regionalMean_sub_le (R : Chart Bool) (l : Link 4 R.n) (i : NoiseInde
     (hF : ∀ x y, (∀ v, dist l (origin R.n R.j v) ≤ 4 → x v = y v) → F x = F y)
     (hcont : Continuous (fun q : R.system.Field => F (Function.updateFinset (ξ false) R.region (R.groupField q))))
     {M : ℝ} (hM : ∀ x, |F x| ≤ M) :
-    let A := 2212 * upperCostFactor R.α * P
-    let rate := Chart.updateRate R.α R.j
+    let A := boundaryBudget R.α P R.bounds.retainedBudget
+    let rate := R.updateRate
     |regionalMean R F (ξ true) - regionalMean R F (ξ false)| ≤
       (M*A*Real.exp (rate/2))*Real.exp (-(rate/32)*dist l (origin R.n R.j i)) := by
   intro A rate
@@ -832,9 +893,9 @@ theorem abs_regionalMean_sub_le (R : Chart Bool) (l : Link 4 R.n) (i : NoiseInde
         (h ⟨v,hd⟩ ((FiniteRangeGibbs.mem_ball _ _ _ _).mpr hv))
     · rfl
   have hp : 0 ≤ P := (show 0 ≤ R.β * R.r^2/2 by
-    have hβ := (fixedSmallFieldBeta_pos R.width_pos R.j).trans_le R.coupling
+    have hβ := R.bounds.coupling_pos
     positivity).trans hP
-  have hA : 0 ≤ A := mul_nonneg (mul_nonneg (by norm_num) (upperCostFactor_pos R.width_pos.le).le) hp
+  have hA : 0 ≤ A := boundaryBudget_nonneg R.width_pos.le hp R.bounds.retainedBudget_nonneg
   have hM₀ : 0 ≤ M := (abs_nonneg _).trans (hM 1)
   have hS := boundaryMark_spec Q i false true hrep hP htherm
   have hSlocal : WilsonLocalResponse.DependsOn (Q.system.ball 4 (origin R.n R.j i))
@@ -861,8 +922,8 @@ private theorem abs_regionalMean_insert_le (R : Chart κ) (l : Link 4 R.n) (i : 
     (hcont : ∀ x, Continuous (fun q : R.system.Field => F (Function.updateFinset x R.region (R.groupField q))))
     {M : ℝ} (hM : ∀ x, |F x| ≤ M) (S : Finset (NoiseIndex R.n R.j)) :
     let J (T : Finset (NoiseIndex R.n R.j)) := regionalMean R F (patchedExterior T (ξ a) (ξ b))
-    let A := 2212 * upperCostFactor R.α * P
-    let rate := Chart.updateRate R.α R.j
+    let A := boundaryBudget R.α P R.bounds.retainedBudget
+    let rate := R.updateRate
     |J (insert i S) - J S| ≤ (M*A*Real.exp (rate/2))*Real.exp (-(rate/32)*dist l (origin R.n R.j i)) := by
   intro J A rate
   let mask (c : Bool) := if c then insert i S else S
@@ -991,8 +1052,8 @@ private theorem abs_maskedMean_succ_sub_le (R : Chart κ) (a b : κ) (E : Finset
     (hcont : ∀ x, Continuous (fun q : R.system.Field => F (Function.updateFinset x R.region (R.groupField q))))
     {M : ℝ} (hM : ∀ x, |F x| ≤ M) :
     let L := regionalMean R F
-    let A := 2212 * upperCostFactor R.α * P
-    let rate := Chart.updateRate R.α R.j
+    let A := boundaryBudget R.α P R.bounds.retainedBudget
+    let rate := R.updateRate
     let η := rate/32
     |maskedMean E l L (ξ a) (ξ b) (s+1) - maskedMean E l L (ξ a) (ξ b) s| ≤
       M*A*Real.exp (rate/2+η)*volumeFactor (η/8) R.j*Real.exp (-(7*η/8)*((s+1:ℕ):ℝ)) := by
@@ -1002,11 +1063,11 @@ private theorem abs_maskedMean_succ_sub_le (R : Chart κ) (a b : κ) (E : Finset
   let Δ := U \ S
   let J (T : Finset (NoiseIndex R.n R.j)) := L (patchedExterior T (ξ a) (ξ b))
   let K := M*A*Real.exp (rate/2)*Real.exp (-η*s)
-  have hη : 0 < η := div_pos (Chart.updateRate_pos R.width_pos R.j) (by norm_num)
+  have hη : 0 < η := div_pos (R.updateRate_pos) (by norm_num)
   have hp : 0 ≤ P := (show 0 ≤ R.β * R.r^2/2 by
-    have hβ := (fixedSmallFieldBeta_pos R.width_pos R.j).trans_le R.coupling
+    have hβ := R.bounds.coupling_pos
     positivity).trans hP
-  have hA : 0 ≤ A := mul_nonneg (mul_nonneg (by norm_num) (upperCostFactor_pos R.width_pos.le).le) hp
+  have hA : 0 ≤ A := boundaryBudget_nonneg R.width_pos.le hp R.bounds.retainedBudget_nonneg
   have hM₀ : 0 ≤ M := (abs_nonneg _).trans (hM 1)
   have hK : 0 ≤ K := by dsimp only [K]; positivity
   have hstep (T : Finset (NoiseIndex R.n R.j)) (i : NoiseIndex R.n R.j) (hi : i ∈ Δ) :
@@ -1040,8 +1101,8 @@ theorem abs_regional_pairedMeanShell_le (R : Chart κ) (a b c : κ) (E : Finset 
     (hcont : ∀ x, Continuous (fun q : R.system.Field => F (Function.updateFinset x R.region (R.groupField q))))
     {M : ℝ} (hM : ∀ x, |F x| ≤ M) :
     let L := regionalMean R F
-    let A := 2212 * upperCostFactor R.α * P
-    let rate := Chart.updateRate R.α R.j
+    let A := boundaryBudget R.α P R.bounds.retainedBudget
+    let rate := R.updateRate
     let η := rate/32
     |pairedMeanShell E l L (ξ a) (ξ b) (ξ c) s| ≤
       if s = 0 then 2*M else 2*M*A*Real.exp (rate/2+η)*volumeFactor (η/8) R.j*
