@@ -4585,6 +4585,24 @@ uniform smallness of the standalone fixed-exterior quotient. The
 relative kernel mismatch, reference/interface factors and integrated
 good collar must be priced in the full activity.
 
+[WilsonFlatHolonomyEntropy.lean](WilsonFlatHolonomyEntropy.lean) checks
+the exact two-seam gauge, the local retained-factor support and the zero
+mixed contact for separated seams. Under the actual first full Haar law
+at any flat retained field, local cost marks bounded by inverse coupling
+times their root potentials have a volume-uniform exponential covariance
+bound above the stated entry threshold. The manuscript derives an analytic
+`O(L^6 exp(-eta L/2))` bound on the finite-temperature flat free energy.
+At a common trial, the two outgoing kernels cancel and the exact
+reference excess is `beta' * E - G`, with the source added if present.
+The translated Jensen bound uses the whole older Haar law. The unsourced
+bad-mask integral ratio is bounded below by the exponential of the
+same-trial excess minus `(12*beta + 2*beta'/sourceRate)*card D`, times the
+Haar integral of the bad mask. The manuscript's analytic periodic thermal
+fixture makes this ratio grow with volume for `card D = card B = 1`,
+including any bounded additive decrease in `beta'`. The connected
+regional estimate with common bulk and differentiated interfaces remains
+open.
+
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any
 flat retained field, including flat holonomy. A configuration of large

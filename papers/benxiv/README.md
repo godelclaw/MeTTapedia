@@ -1549,6 +1549,15 @@ independent rooted solves, including charged and resonant sectors.
 Its finite floating-point results remain separate from the unproved
 uniform nonlinear center and collar/reference estimates.
 
+The [common-trial comparison](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonFlatHolonomyEntropy.lean)
+keeps both Wilson kernel normalizers and isolates the generated free-energy
+excess against the uncut reference. An analytic two-seam argument bounds
+the flat holonomy factor at finite temperature. A periodic thermal exterior
+makes the actual raw bad-insertion ratio diverge with volume on a one-root
+fiber, including any bounded additive decrease in the reference coupling.
+The matched bulk factor and its connected interface responses still have
+to be controlled in the full activity.
+
 ## Status discipline
 
 - “Proved” means a theorem about the stated object was checked in the relevant

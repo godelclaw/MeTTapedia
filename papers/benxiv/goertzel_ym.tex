@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/34b72926ab53a1d1a1ae6a338e517eda6510ab94/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/34b72926ab53a1d1a1ae6a338e517eda6510ab94/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b0e426480da4f3d4438c935a68af8c8e44072735/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b0e426480da4f3d4438c935a68af8c8e44072735/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -91,7 +91,11 @@ flat Gaussian Schur limit at every flat holonomy.
 Thermal-quiet examples refute log-coordinate convexity of the full
 forward prior.
 
-The repeatable weak-coupling step requires fresh sources from each
+At Wilson entry an analytic two-seam estimate gives finite-temperature
+exponential suppression of the flat holonomy factor. A periodic thermal
+exterior makes the raw uncut reference ratio grow with volume on a
+one-root fiber, even after any bounded additive decrease in the reference
+coupling. The repeatable weak-coupling step requires fresh sources from each
 generated form, depth-uniform signed reserves on the regular retained
 domain and connected activities with their interface normalizers.
 RG gain, original-observable decay through the certified chain,
@@ -173,6 +177,10 @@ winding source rate. It uses verified local source bounds, an exact
 logarithmic collar comparison, and a regular-chart Hessian with a
 full-law bound on local chart exits. The remaining comparison in this
 step is to the matched regional reference, with its interface responses.
+Equation~\eqref{eq:thermal-one-root-bulk-obstruction} shows that the raw
+uncut quotient cannot be charged to the varied roots alone. The
+common bulk interaction must be matched and its normalization retained
+in the full activity.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -15784,6 +15792,200 @@ comparison to the matched regional reference, differentiated interfaces
 and the depth-uniform full-Haar signed reserve remain open.
 \ymprob{CompactGibbsForcing}, \ymlean{WilsonCollarWindingSource}
 
+\paragraph{The reference comparison at one common trial.}
+At Wilson entry set \(s=4\beta\), and let \(U\) be the actual trial
+field in the rooted current fiber at \(V,D,\xi\). Let \(W_1\) be the
+once-generated Wilson density, \(G_\beta(U)=-\log[W_1(U)/W_1(1)]\),
+and \(E_k\) the complete integer-path reference with every anchor.
+The actual current weight with the selected source is \(F_t(u)\).
+The reference on the same trial is \(F_{\rm ref}(u)\), with the
+boundary partition convention above. The vacuum \(v\) is \(W_1(1)\)
+times the aligned outgoing kernel. Lean proves
+\begin{equation}\label{eq:ym-same-trial-baseline}
+ \frac{F_t(u)}{v F_{\rm ref}(u)}
+   =\exp\!\left[-G_\beta(U)+\beta' E_k(U)
+                         +t\beta' E_{j,T}(U)\right].
+\end{equation}
+Both outgoing kernels are the same function at \(U\), including their
+normalizers. They cancel exactly, without optimizing either weight.
+The theorem allows arbitrary trial fields and root exteriors. At every
+flat physical trial both curvature energies vanish. The remaining
+comparison is then precisely the generated flat holonomy factor
+\(e^{-G_\beta(U)}\).
+\ymlean{WilsonFlatHolonomyEntropy}
+
+\paragraph{Finite-temperature flat holonomy factor at entry.}
+Here is an analytic bound on that factor, using the complete normalized
+one-step Haar law. Write \(K\geq3\) for the side of the torus on which
+\(U\) lives, so the underlying Wilson law has side \(2K\).
+For any flat \(U\) a periodic gauge brings it to constant Cartan links
+with holonomy angles in \([-\pi,\pi]\). For one of the four axes, place
+the varying angle on two parallel coordinate seams a distance
+\(R=\lfloor K/2\rfloor\) apart. Put the other three holonomies on
+fixed seams. If the variable angles are \(a,b\), their product
+has total angle \(a+b\). The theorem \path{gauge_two_seams} checks
+this product and the periodic gauge, and \path{relativeDensity_two_seams}
+retains the exact normalization. All retained fields in the comparison
+are flat. With the other three angles fixed, write the resulting
+free energy as \(F(a+b)\).
+\ymlean{SU2FlatGauge}, \ymlean{WilsonFlatHolonomyEntropy}
+
+In the fixed-reference roots, the one-step Hamiltonian is the sum of
+the original Wilson plaquette factors and relative normalized outgoing
+kernel factors. A factor depends on retained links within distance two
+of its anchor, even with an arbitrary group-valued root configuration.
+When \(R>4\) no factor meets both variable seams.
+\path{entry_fixedCost_mixed_eq_zero} verifies the exact rectangle
+identity before integration. Let \(S_a,S_b\) be the first derivatives
+of the Hamiltonian in the two seam angles. Differentiation of the
+positive compact Haar partition gives
+\[
+ F''(a+b)
+   =-\operatorname{Cov}_{a,b}(S_a,S_b).
+\]
+The covariance is under the actual full conditional law at those
+angles. Smoothness for this differentiation follows from the analytic
+finite words and the smooth positive quaternion Haar normalizer,
+including at zero mean. The mixed contact is zero by the rectangle
+identity. The rooted product Haar measure is independent of the
+parameters by exact right-translation invariance.
+
+The seam scores have a quadratic small-noise bound on the whole group.
+For a factor with root support \(S\), put
+\(c=\sum_{i\in S}\|q(u_i)-1\|\), where \(q\) is the unit quaternion
+of a group element. An actual fine link in the chart is its root
+multiplied by a reference link. That reference is either \(1\) or one
+retained link. Its angular speed is at most one. A Wilson word has
+four entries. A path relative to its target has three after the rooted
+gauge removes the tree connectors. The derivative of each entry and
+of its inverse has norm at most one. The difference between the entry
+and its aligned value, or between their derivatives, is bounded by
+the associated root chord. Telescoping the products, then
+differentiating the telescoping identity, gives chord at most \(4c\)
+and derivative norm at most \(16c\) for either word relative to its
+aligned value \(1\). This argument preserves the order in every word.
+For a unit word \(q\), \(1-\operatorname{Re}q=\|q-1\|^2/2\).
+Thus the Wilson factor score is at most \(64\beta c^2\).
+
+For a kernel row let \(m\) be the mean of the sixteen path words
+relative to their target. Right invariance puts the same normalized
+kernel at target \(1\). The bounds are \(\|m-1\|\leq4c\),
+\(\|m'\|\leq16c\), and
+\(|\langle1,m'\rangle|\leq64c^2\). The last uses the squared chord
+identity for each unit word before averaging.
+\path{normalized_kernel_angular_score_le} proves the exact kernel
+derivative bound \(320s c^2\) from these three inequalities.
+For \(\|m\|\geq1/2\) the radial normalizer derivative is bounded by
+\(2s|\langle m,m'\rangle|\). For a smaller radius use its global
+score bound and \(4c\geq1/2\). This keeps all mean radii.
+Since \(s=4\beta\), \(|S|\leq33\) and
+\(c^2\leq2|S|\sum_{i\in S}\psi(u_i)\), every factor score \(S_f\)
+therefore satisfies
+\begin{equation}\label{eq:ym-flat-seam-score-mass}
+  |S_f|\leq84480\,\beta\sum_{i\in S}\psi(u_i).
+\end{equation}
+It depends only on that same support. In particular temperature
+normalization can use the actual local root moment.
+\ymlean{WilsonFlatHolonomyEntropy}
+
+Fix \(0<r\) with \(3r\leq\texttt{curvedRegularRadius}(4,0)\).
+Use \(\beta\geq1\) and the two entry thresholds of
+\path{entry_flat_factor_covariance}, with retained and pin budgets
+zero. Define
+\[
+\begin{aligned}
+ M&=\texttt{entryFourthMoment}(84480),&
+ \eta&=\texttt{curvedChartRate}(4,0)/384,\\
+ A&=\texttt{thermalCovarianceAmplitude}(4,0,r,0)+2(1+M).
+\end{aligned}
+\]
+The theorem gives fourth moment at most \(M\) and absolute covariance
+at most \(A e^{-\eta d}\) for two factor scores at anchor distance \(d\).
+The constants precede volume, temperature above the threshold, and
+every flat background. There is no restriction on the integrated roots.
+Every seam has at most \(500K^3\) responding factors, since the
+radius-two base neighborhood has at most five transverse positions
+and each coarse site is the anchor of \(96\) fine plaquettes and four
+kernel factors. The two sets of anchors are separated by at least
+\(R-4\). Therefore for \(K\geq10\),
+\[
+ |F''|\leq 250000 A K^6 e^{5\eta-\eta K/2}.
+\]
+The angle has period \(2\pi\). By Rolle's theorem and integration,
+the change over any angle of magnitude at most \(\pi\) is at
+most \(2\pi^2\sup|F''|\). Telescope over the four axes. For \(3\leq K<10\)
+use \(|F'|\leq100K^4 M^{1/4}\), from the first moment of the same
+one-seam factors. Both cases give
+\begin{equation}\label{eq:ym-flat-thermal-holonomy}
+ |G_\beta(U)|\leq e^{5\eta}
+    (2000000\pi^2 A+400\pi M^{1/4})\,K^6 e^{-\eta K/2}.
+\end{equation}
+Equations \eqref{eq:ym-flat-seam-score-mass} and
+\eqref{eq:ym-flat-thermal-holonomy} are analytic consequences of the
+verified kernel, geometry and covariance lemmas.
+The flat reference ratio in \eqref{eq:ym-same-trial-baseline} is
+therefore bounded in both directions at finite temperature uniformly
+in volume, with the actual holonomy factor retained.
+
+The same argument bounds the first left response on a flat background.
+At a constant Cartan field, global Cartan conjugation fixes the field
+and a half-turn reverses the charged tangent components. The first
+response vanishes on those components. Translation invariance makes
+the response to one neutral link rotation constant within each
+direction. Rotating every link of that direction by \(\varepsilon\)
+changes its holonomy angle by \(K\varepsilon\); the single-link
+coefficient is therefore \(K^{-3}F'\). The bounds on \(F'\) above
+give, for every full physical tangent \(X\) and flat \(U\),
+\[
+ |D G_\beta(U)[X]|
+ \leq e^{5\eta}(500000\pi A+100M^{1/4})\,
+          K^3 e^{-\eta K/2}\sum_e\|X_e\|.
+\]
+The periodic gauge reduction transports \(X\) by isometric adjoint
+rotations. This is an analytic bound at the flat field. The
+curvature-bearing thermal comparison still requires the local
+matched response beyond the flat first derivative.
+
+\paragraph{The matched thermal tangent of that baseline.}
+Fix a volume, a flat \(U_0\), and a full link tangent \(A_0\).
+Put \(U_\beta=(\exp(A_0/\sqrt\beta))U_0\).
+The complete winding energy at reference index zero has second
+derivative \(2Q_{U_0}(A_0)\), where \(Q\) is the actual first-step
+Gaussian Schur cost, with its Wilson factor \(1/2\).
+It has zero value and first derivative at \(U_0\). Hence
+\(\beta E_0(U_\beta)\to Q_{U_0}(A_0)\).
+\ymlean{WilsonKineticWindingFlat}
+
+For the actual older integral write the independent root fluctuations
+as \(\exp(B/\sqrt\beta)\). The classical joint cost has scaled limit
+\(\|\mathcal L_{U_0}(A_0,B)\|^2/2\), the verified full joint Hessian.
+The positive kernel normalizer correction tends to zero by the
+curvature error bound, since the fields on this ray tend to the flat
+reference history. For domination, the full curved confinement
+bound with all roots selected gives
+\(\beta c_0\sum_i\psi(w_i)-\beta D(U_\beta)\), with
+\(c_0=\texttt{confinementFactor}(4,0)^{-1}\).
+The reference debit \(D(U_\beta)\) is bounded by a fixed-volume
+multiple of the maximal retained plaquette potential, which is
+\(O(1/\beta)\) on the specified ray. The cost at the aligned roots
+is nonnegative. The scaled full Haar integrals are therefore dominated
+by a fixed Gaussian times a constant in the principal charts, with
+their Haar Jacobians bounded. Their pointwise limits retain the
+same Haar Jacobian at zero. Integrating the literal squared rows
+gives the same \(U_0\)-dependent Gaussian partition as at zero \(A_0\),
+times \(e^{-Q_{U_0}(A_0)}\). Thus the finite-volume thermal limit is
+\[
+ \lim_{\beta\to\infty}
+       [G_\beta(U_\beta)-\beta E_0(U_\beta)]
+   =\lim_{\beta\to\infty}G_\beta(U_0).
+\]
+This analytic calculation uses the actual matched index and retains
+the whole flat entropy. It fixes the displacement and volume before
+taking the limit. Uniform estimates for the curvature-dependent
+remainder, the minimum comparison, and the differentiated interfaces
+are still required.
+\ymlean{WilsonFlatKineticElimination}, \ymlean{WilsonHistoryLocalConfinement}
+
 \paragraph{A periodic fixed-exterior obstruction.}
 The order-zero quotient with this uncut integer-path denominator can
 grow exponentially on a fixed flat exterior, even with the entire
@@ -15887,6 +16089,222 @@ The same Haar comparison bounds the interface-weighted quotient by
 $e^{-\beta m/2}$ for sufficiently large $\beta$ at fixed geometry.
 The actual collar average, uniform interface prices and their ordered
 derivatives remain required for the signed reserve.
+
+\paragraph{A one-root obstruction on a thermal exterior.}
+\label{par:thermal-bulk-obstruction}
+There is a volume obstruction even when the frozen current exterior is
+inside the regular thermal window. Fix \(p_0>0\) and an additive
+coupling budget \(b\geq0\). For sufficiently large \(\beta\), chosen
+before the side \(L\geq3\), put
+\[
+ \theta=p_0(1+\log\beta)^2/\sqrt\beta,\qquad r=\theta/100.
+\]
+Take outer retention \(V=1\) on side \(L\), and on side \(2L\) let
+\(U_r\) be the periodic field in the preceding calculation. Only the link
+\((2x+e_0,0)\) in each outer cell is \(e^{Ir}\). Every current root log
+and plaquette chord is at most \(r\), since the two direction-zero
+links of an affected plaquette have transverse parities that differ.
+Use the first completed reference \(E_0\), both widths \(4\beta\), and
+any reference inverse coupling \(\beta'\in[\beta-b,\beta]\).
+
+Let \(X_r\) be the period-four older Cartan lift computed above, and
+\(C(r)\) the full one-step classical cost per outer cell at the pair
+\((U_r,X_r)\). The previous rational calculation gives
+\begin{equation}
+ E_0(U_r)/L^4-C(r)\geq\delta r^4,\qquad \delta=1/100,
+ \label{eq:thermal-periodic-classical-gap}
+\end{equation}
+for \(|r|\leq r_*\) with \(r_*>0\) independent of \(L\).
+The actual path words in the older tree gauge have at most two free
+link factors, and their end connectors are tree links. Both classical
+costs per outer cell are independent of \(L\). In the reference,
+every winding transport commutes with every plaquette, so the parity
+coefficients are the absolutely convergent integer sums evaluated at
+the sixteen sign frequencies. The older classical summands just repeat
+with period four. The difference is even, with zero value and
+quadratic coefficient at zero and positive fourth coefficient
+\(\Delta=2371807965111115631/71576752330104840000\). For example,
+on any fixed interval \([-d,d]\) where the means have radius at least
+one half, let \(C_6\geq1\) bound the sixth derivative of that difference.
+One can take \(r_*=\min(d,\sqrt{720(\Delta-\delta)/C_6})\).
+
+To obtain a finite-\(\beta\) estimate before volume, let \(w\) be
+the free older roots in the tree gauge for coarse target identity.
+Write \(Y_a(w)\) for the field with each free link right-multiplied by
+its entry in \(X_a\), and all tree entries fixed at one.
+Let \(g_a(w)\) be the exact old Wilson and incoming normalized-kernel
+cost with arguments \((U_a,Y_a(w))\), relative to the identity
+kernel vacuum. For each \(a\), the coordinates relative to the
+reference lift of \(U_a\) differ from \(w\) by a fixed right Haar
+translation. If \(\mu_0\) is the actual normalized full older Haar
+law at retained identity, this gives
+\[
+ e^{-G_\beta(U_a)}=\mathbb E_{\mu_0}e^{-(g_a-g_0)},\qquad
+ G_\beta(U_a)\leq\mathbb E_{\mu_0}(g_a-g_0).
+\]
+The second comparison is \path{generatedFreeEnergy_sub_le_shiftedMean},
+which works on the whole product Haar reference at every finite history
+length. Here only one older integration is used.
+\ymlean{WilsonFlatHolonomyEntropy}
+
+Conjugation by the quaternion \(J\) preserves \(\mu_0\) and gives
+\(g_a(JwJ^{-1})=g_{-a}(w)\).
+Thus \(\mathbb E_{\mu_0}g_a-g_a(1)\) is even. Its second derivative
+is bounded by a constant per cost factor. The following estimates
+justify that assertion under the full law, including zero-length
+kernel means outside the local chart.
+
+Let \(H_0\) be the maximum of one and the absolute older slopes in the
+period-four lift, and set \(D_0=8e^\pi H_0\) and
+\(d=1/(4D_0\sqrt{34})\). Each factor uses at most 33 free roots.
+Write \(B_i=\log w_i\) in the principal chart, choosing zero at the
+single omitted group point. That point has zero marginal mass by
+absolute continuity, and the choice preserves conjugation covariance.
+Every log has norm at most \(\pi\). The plaquette and target-relative
+mean words use at most eight exponentials of the angles and root logs,
+including those in inverse links. From the power series of the
+quaternion exponential, its positive-order derivatives on
+\(\|B_i\|\leq\pi\) have operator norm at most \(e^\pi\).
+Product differentiation then bounds the derivative of order \(k\geq1\)
+of a word or the averaged word by \(D_0^k\). In particular for
+\(|a|,\|B_i\|\leq d\) the mean has distance at most \(1/4\) from one,
+throughout the line from zero to \(B\). The global second bound below
+uses unit group variables \(w_i\) directly.
+
+For an explicit classical radius in
+\eqref{eq:thermal-periodic-classical-gap}, the finite phase formulas
+extend holomorphically to a neighborhood of \(|z|\leq 2d\).
+For each target-relative mean its modulus continues as the branch of
+\(\sqrt{M(z)M(-z)}\) through one. Each of \(M(z)\) and \(M(-z)\)
+is within \(e^{6H_0d}-1<1/4\) of one. The 1536 classical Wilson
+summands per cell have absolute value at most four, and the 64 kernel
+summands at most sixteen. The explicit reference expression has
+absolute value at most 24 there. Thus the per-cell difference is
+bounded by \(10^4\) on the disk. A Cauchy bound gives
+\(C_6=720\cdot10^4/d^6\).
+
+Denote the local cost factor by \(g_{a,f}\), and put
+\(K_4=\max(1,\texttt{kernelFourthBudget})\). For \(\beta\geq1\) the annular
+fourth kernel bound and the product and composition rules bound the
+first four positive-order derivatives of the cost by \(C_4\beta\),
+where \(C_4=75K_4D_0^4\). The coefficient uses the at most 15 partitions
+of four derivative slots and \(4\beta+1\leq5\beta\). The bound holds
+in the joint variables \((a,B)\) on the given local chart. Globally,
+the first two mean derivatives and \path{kernel_jet_global} imply
+\(|\partial_a^2 g_{a,f}(w)|\leq C_2\beta^2\) with \(C_2=200 D_0^2\).
+The Wilson plaquette bounds are smaller than both envelopes.
+\ymlean{WilsonCurrentScoreRemainder}, \ymlean{WilsonKernelGlobalJets}
+
+Set \(\sigma=\texttt{curvedNoiseSourceRate}(4,0)\) and
+\(H=2|\texttt{curvedShellBudget}(4,0,0,0)|+1\).
+For the support \(S_f\) of any factor, the actual law gives
+\(\mathbb E_{\mu_0}\exp(\sigma\beta\sum_{i\in S_f}\psi(w_i))
+ \leq e^{33H}\). In particular
+\(\beta\mathbb E_{\mu_0}\sum_{S_f}\psi(w_i)\leq33H/\sigma\).
+Each \(\mathbb E_{\mu_0} B_i=0\) by conjugation invariance.
+Subtract the value and linear root-log Taylor term of
+\(\partial_a^2g_{a,f}\) at zero root log. On the local chart the
+remainder is at most \(C_4\beta\pi^2\sum_{S_f}\psi(w_i)/4\), using
+\(\|B_i\|^2\leq(\pi^2/2)\psi(w_i)\).
+Off the local chart its absolute value is at most
+\((2C_2+C_4\pi\sqrt{33})\beta^2\). The complement probability is
+at most \(e^{33H-c\beta}\), where \(c=\sigma(1-\cos d)>0\). Hence
+\[
+ \left|\mathbb E_{\mu_0}\partial_a^2g_{a,f}
+             -\partial_a^2g_{a,f}(1)\right|\leq C_f,
+ \qquad
+ C_f=\frac{33H C_4\pi^2}{4\sigma}
+       +\frac{4e^{33H}}{c^2}(2C_2+C_4\pi\sqrt{33}).
+\]
+This estimate uses the local chart only for Taylor expansion.
+\ymlean{WilsonHistoryCollarConcentration}
+
+There are \(1600L^4\) factors, including \(64L^4\) older kernel
+factors. Integrating the second-derivative bound twice and using
+evenness costs \(800C_f a^2 L^4\) against the exact action at the
+translated trial. At \(w=1\), every individual mean word has chord
+at most \(D_0 |a|\) from the identity. Thus its mean has
+\(1-|M|\leq D_0^2 a^2/2\), and the full radial correction is at most
+\(16(1-|M|)\) on the chosen interval, uniformly in the width.
+With \(C_\mathrm{ent}=800C_f+512D_0^2\) this proves
+\[
+ G_\beta(U_r)\leq [\beta C(r)+C_\mathrm{ent}r^2]L^4.
+\]
+There are six affected plaquettes per outer cell. By the complete
+reference upper comparison,
+\(E_0(U_r)\leq 6C_E(1-\cos r)L^4\leq 3C_E r^2 L^4\), with
+\(C_E=\texttt{energyUpper}\). Choose the inverse temperature threshold
+before volume so that for all larger \(\beta\), \(\beta\geq\max(1,b)\),
+\(r\leq r_*\), \(0<\theta\leq1/512\), and
+\(\beta r^2\geq 2(C_\mathrm{ent}+3b C_E)/\delta\).
+For example, with \(\tau=\min(100r_*,1/512)\) and
+\(A_b=20000(C_\mathrm{ent}+3b C_E)/(\delta p_0^2)\), take
+\(\beta\geq\max(1,b,(64p_0/\tau)^4,\exp(A_b^{1/4}))\).
+This uses \(1+\log\beta\leq8\beta^{1/8}\) for \(\beta\geq1\). By
+\eqref{eq:thermal-periodic-classical-gap}, the exact same-trial
+log quotient of \path{entry_reference_trial_ratio} at zero source is
+at least \(\delta\beta r^4 L^4/2\).
+
+For the integral obstruction, vary just the root of a single link
+\((2x+e_0,0)\), with all other roots frozen at \(U_r\). Let \(B\)
+be the singleton site at its base and use the physical bad mask.
+Setting that link to \(e^{2I\theta}\) makes the \((0,1)\) plaquette
+chord \(2\sin\theta>5\theta/4\). On the group chord ball of radius
+\(\theta/4\) there, the mask is one. Its Haar mass \(m_\theta>0\)
+depends only on \(\theta\). For any two trials of the varied root the
+current weight has log modulus at most \(10\beta\), by
+\path{currentWeight_log_modulus}. The completed reference weight has
+log modulus at most \((2+2/\sigma_E)\beta\), using
+\path{kernel_input_modulus} and \path{source_chord_modulus}. All
+other current link values and the outgoing target are fixed. The
+one-root numerator is therefore at least \(m_\theta e^{-10\beta}\)
+times the current weight at \(U_r\), while the reference partition is
+at most \(e^{(2+2/\sigma_E)\beta}\) times its weight there. If \(Z_B\)
+is the actual bad-mask integral and \(Z_{\rm ref}\) the uncut regional
+reference integral, with the aligned factor \(v\) as in the trial
+identity, we conclude
+\begin{equation}
+ \frac{Z_B}{v Z_{\rm ref}}\geq
+ m_\theta\exp\!\left(\frac{\delta}{2}\beta r^4 L^4
+                       -(12+2/\sigma_E)\beta\right).
+ \label{eq:thermal-one-root-bulk-obstruction}
+\end{equation}
+At each fixed \(\beta\) above the threshold this diverges with
+\(L\), with both the changed root count and the selected bad site
+count equal to one. The range of \(\beta'\) includes every fixed additive
+decrease in the reference inverse coupling. Every frozen root and frozen plaquette is
+thermally small. Any uniform price for the raw quotient requires
+charge for the bulk normalization difference.
+
+Equation \eqref{eq:thermal-one-root-bulk-obstruction} is an analytic
+consequence of the rational fixture and the stated Lean estimates.
+It applies to the uncut reference and the aligned identity vacuum
+before a shared bulk factor is removed. The frozen sector programme
+retains the bulk/activity normalizers and can use a quotient with the
+common bulk matched. One still needs to construct that matching for
+the actual generated interaction and bound its connected interfaces
+and ordered responses under the fluctuating collar law.
+\ymlean{WilsonRegionalMinimum}, \ymlean{WilsonFlatHolonomyEntropy}
+
+At zero source the exact subtraction can be tested directly. With
+\(Z_{\rm act}\) the same current fiber integral with the bad mask
+replaced by one, write
+\(\mathcal B(\xi)=\log[Z_{\rm act}(\xi)/(v Z_{\rm ref}(\xi))]\).
+Removing this factor gives the bad-mask expectation under the actual
+current Haar law at \(V,D,\xi\). At fixed \(V,D\) a paired change of
+exteriors obeys
+\[
+ |\mathcal B(\xi)-\mathcal B(\widetilde\xi)|
+ \leq \left(3s/2+\beta'/\sigma_E\right)
+          \sum_{i\notin D}\|q(\xi_i)-q(\widetilde\xi_i)\|.
+\]
+Indeed the pointwise two-sided weight ratios given by the current,
+kernel and completed-energy log moduli carry through the positive Haar
+integrals over the same roots. This bound is independent of volume at
+fixed coupling. At thermal displacements its cost is of order
+\(p\sqrt\beta\) per changed root, whereas the bad exponent per witness
+is of order \(p^2\). The local cancellation, spatial summation and
+differentiated bounds still have to improve this oscillation estimate.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -23680,7 +24098,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/34b72926ab53a1d1a1ae6a338e517eda6510ab94/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{34b72926ab}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/b0e426480da4f3d4438c935a68af8c8e44072735/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{b0e426480d}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -23762,6 +24180,15 @@ The theorem \path{sourcedLogHamiltonian_entry_weighted_gap} verifies
 the two-kernel regular chart gap for the exact source. The full
 normalized law estimates \eqref{eq:ym-sourced-full-root-moment}
 and \eqref{eq:ym-sourced-centered-peak} use these lemmas analytically.
+\ymlean{WilsonFlatHolonomyEntropy} checks the two-seam gauge identity,
+locality of the retained factors and their exact separated contact
+cancellation. It proves volume-uniform covariance for cost marks
+bounded by the local root potential times inverse coupling, the exact
+same-trial reference ratio, and a translated full-Haar Jensen bound.
+\path{entry_bad_ratio_ge_of_trial} passes the same-trial excess to the
+actual unsourced bad-mask integral with explicit regional oscillation.
+Equations \eqref{eq:ym-flat-thermal-holonomy} and
+\eqref{eq:thermal-one-root-bulk-obstruction} are analytic consequences.
 \ymlean{WilsonFlatPriorResponse} proves
 \path{tendsto_retainedScore_moment}, \path{tendsto_retainedScore_variance},
 \path{tendsto_generatedCurvature} and \path{eventually_constantScore_variance_gt}.
