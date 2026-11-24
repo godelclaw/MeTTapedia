@@ -488,12 +488,14 @@ uses exact component swaps and the regular conditional partition to
 charge paths of chart failures. The resulting signed reserve at
 identity pins covers directions of arbitrary support with the coupling
 threshold chosen before volume. Lean verifies the switching and affine
-partition-response estimates, the lift of sign connections to paths,
-and the weighted path probability under the original Haar pair law
-with bounded conditional flags. The construction of those flags from
-the regular partitions and their use in the covariance and residual
-estimates are analytic. The depth-uniform reserve on curved retained
-fields remains open.
+partition-response estimates, the exact shell factors of the regional
+partitions, the lift of sign connections to paths, and the weighted path
+probability under the original Haar pair law with bounded conditional
+flags. A local comparison controls the full-Haar interacting partition
+ratios by thermal collar budgets and the selected chart loss, including
+curved retained fields. The far-shell envelope, conditional means,
+and covariance and residual sums are analytic. The depth-uniform
+reserve on curved retained fields remains open.
 
 The averaged-kernel response interface includes actual coherent-pattern
 exponential sources under the unrestricted original Wilson law and the

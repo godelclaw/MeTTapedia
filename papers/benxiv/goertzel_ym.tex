@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/72119c4ca67e4fdb62c52b27e172ea393b28076d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/72119c4ca67e4fdb62c52b27e172ea393b28076d/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4c2b03b12419ecc00e9d6286f0c8b74aa2bd7ea8/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4c2b03b12419ecc00e9d6286f0c8b74aa2bd7ea8/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -20266,9 +20266,61 @@ root potential times \(\beta\) on the interacting collar to be at most
 arbitrarily many finite flag radii. Lean proves a row factor at most
 one half for \(\beta\geq\max\{1,2[H+\log(1+32D_{\exp}/\tau^2)]/\tau\}\).
 This row threshold depends on the fixed depth and precedes volume.
-The construction of the flag and mark increments from the integrated
-regular partitions and their use in \eqref{eq:fixed-depth-full-haar-decay}
-remain analytic.
+The far-shell envelope, the conditional-mean increments, and their use
+in \eqref{eq:fixed-depth-full-haar-decay} remain analytic.
+
+\paragraph{Exact shell factors and thermal boundary increments.}
+\ymlean{WilsonCollarPartition} constructs the interacting regional
+partition by retaining every factor that touches the free roots \(D\).
+The full partition with a selected chart on \(T\subseteq D\) is its
+product with the exterior-only weight and the Haar reference mass of
+the chart on \(T\). This identity includes both normalization factors.
+For \(\alpha,\beta>0\), compare two exteriors \(\xi,\zeta\) that agree
+off a root patch \(A\). Assume that each retained plaquette costs at most
+\(u_V\) after multiplication by \(\beta\), and that each pinned root
+potential on the interacting collar of \(D\) costs at most \(u_P\).
+Choose \(T\) to contain the free roots in the collar of \(A\), and take
+\(0<r\leq\pi\) and \(P\geq\max\{u_P,\beta r^2/2\}\). With
+\(\delta=|T|\texttt{chartTail}(\alpha,\beta,j,u_V,u_P,r)<1\), the
+interacting partitions with full Haar reference satisfy
+\[
+ \left|\log Z_D(\xi)-\log Z_D(\zeta)\right|
+ \leq 2212|A|\big[(48+5\alpha/2)P+128u_V\big]
+      +\frac{\delta}{1-\delta}.
+\]
+The two chart losses belong to the same interval
+\([0,\delta/(1-\delta)]\), and the common Haar chart mass cancels in the
+difference. With the selected chart imposed, the bound needs only the
+thermal budgets in the changed collar and the additive \(\delta\)-term
+is absent. The coefficient of \(P\) follows by masking the changed
+factors to the actual collar of \(A\), which has at most \(2212|A|\)
+roots. It is independent of depth and volume. The full-Haar price
+still uses the depth-dependent chart tail. Curved retained fields
+enter via the displayed \(u_V\) debit.
+
+The tail's thermal calibration is a separate issue. Write
+\(C=48+5\alpha/2\) and \(\sigma=\texttt{curvedNoiseSourceRate}(\alpha,j)\).
+The formula for \texttt{curvedShellBudget} has nonnegative terms
+and its shell-volume factor is at least one, so the budget is at
+least \(1+C u_P\). Since \(\sigma\leq C\), taking the pin budget
+\(u_P\geq\beta(1-\cos r)\) makes \texttt{chartTail} at least \(e^3\).
+Thus the displayed loss estimate with this tail needs a smaller
+pin budget or a new tail estimate to compare equal-radius thermal
+exteriors and interiors. This conclusion concerns the explicit bound
+on the tail. The actual failure probability remains a property of the
+normalized law.
+
+\ymlean{WilsonReplicaPartition} verifies the ordered expansion in
+exterior roots, its radius telescope, the support of each shell and
+the measurable flag split of the exact paired product.
+For changes of one exterior root the thermal log-partition bound pays
+the radius-zero increment, and twice the bound pays the difference
+between two successive radii. At \(r=p/\sqrt{\beta}\) the chart input
+\(\beta r^2/2\) is \(p^2/2\). Separated changed roots have an exact
+affine rectangle of interacting costs. The checked mixed increment
+estimate requires the covariance bound on that precise tilted law.
+To obtain the spatial flag envelope in Lean, it remains to identify
+this interpolation with the regular chart covariance estimate.
 
 \paragraph{The signed current reserve at identity pins.}
 For \(4\leq\alpha\leq8\), keep the same fixed history depth and take the
@@ -24986,7 +25038,9 @@ above uses component signs after integrating the continuous regular
 variables. Its bonds are supported on the resulting partition
 increments. The verified incidence-graph estimate uses a full-Haar
 failed-root tail and conditional flag probabilities, so the root
-failures may be dependent.
+failures may be dependent. The Wilson partition identity makes the
+Haar reference mass and the untouched exterior weight explicit in
+those flag factors.
 Bricmont and Kupiainen's resummed expansion \cite{bricmont-kupiainen},
 Section~2, treats real, translation-invariant lattice interactions: a
 finite-range completely analytic reference plus a sufficiently small
