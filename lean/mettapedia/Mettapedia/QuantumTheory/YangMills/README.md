@@ -4549,8 +4549,25 @@ same in the joint density and the older peak, as checked by
 bounds the logarithmic older width insertion under thermal retention and
 root pins with zero current source, uniformly in volume. At Wilson
 entry the centered current moment also bounds the width-marked peak
-against the actual current marginal maximum. The depth-uniform centered
-estimate with positive sources and the matched reference remain open.
+against the actual current marginal maximum.
+
+[WilsonCollarWindingSource.lean](WilsonCollarWindingSource.lean)
+bounds the complete source increment by `3*kappa*(A+B)/16` at the frozen
+source rate when the two fields have curvature growth budgets `A,B`
+at rate `factorDecayRate/32` around the changed links. The shell debit
+fits one sixteenth of the curved counting reserve for history index
+`J <= 18`. A mixed change on two full-group regions separated by
+`R > 2` costs at most
+`24*pairResponseBudget(1)*card S*exp(-factorDecayRate*R/1024)`
+for a varied set `S` and an arbitrary distant exterior. The two-kernel
+regular chart Hamiltonian with the same source and Haar Jacobian has
+weighted curvature at least `3*beta*curvedHessianRate(4,1)/16`
+under the displayed chart and retained-field hypotheses.
+The manuscript uses these Lean bounds analytically to pay the
+curvature width moment at positive source through `J <= 18`, and the
+centered current moment and peak comparison at `J = 1`. The matched
+regional reference, differentiated interfaces and depth-uniform signed
+reserve remain open.
 
 `first_wilson_regional_bad_ratio_of_strict_trial` gives the converse
 test for a fixed exterior. A strictly cheaper actual history with a

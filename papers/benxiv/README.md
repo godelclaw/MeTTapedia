@@ -596,8 +596,18 @@ at fixed prefix length, uniformly over volume. The proof retains both
 normalized kernels and uses the curved history shell moment. The
 same proof with the established centered current moment bounds the
 width-marked peak against the actual current marginal maximum at Wilson
-entry. Positive current sources, depth-uniformity and comparison with the
-regional reference remain open.
+entry.
+
+The complete positive current winding source has Lean-verified regional
+growth and distant-exterior bounds, with every integer connector kept.
+An analytic shell argument gives the logarithmic width moment under the
+same normalized full Haar law for history indices through 18. At Wilson
+entry a verified weighted chart Hessian and an analytic guarded-cavity
+argument give a centered current moment of order `1/beta` per free root,
+including chart exits. This pays the width-marked peak against its
+actual current marginal maximum also at positive source. The matched
+regional reference comparison, differentiated interfaces and
+depth-uniform signed reserve remain open.
 
 The averaged-kernel response interface includes actual coherent-pattern
 exponential sources under the unrestricted original Wilson law and the

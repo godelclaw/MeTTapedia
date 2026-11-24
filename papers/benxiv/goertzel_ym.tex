@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/38bdd762281ac61581118f7a252ef5a7088da3c8/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/38bdd762281ac61581118f7a252ef5a7088da3c8/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/34b72926ab53a1d1a1ae6a338e517eda6510ab94/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/34b72926ab53a1d1a1ae6a338e517eda6510ab94/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -166,6 +166,13 @@ retained with an explicit extensive bound. The next estimates concern its
 actual conditional fluctuations and nonlinear stability at arbitrary depth.
 The covariance tower, including its additional noise, is exact; the
 nonspatial variance budget supplies no spatial decay.
+
+For the first generated Wilson prior, an analytic full-Haar estimate
+now controls the width-marked conditional peak at the complete positive
+winding source rate. It uses verified local source bounds, an exact
+logarithmic collar comparison, and a regular-chart Hessian with a
+full-law bound on local chart exits. The remaining comparison in this
+step is to the matched regional reference, with its interface responses.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -15492,10 +15499,290 @@ The exit price there is a polynomial factor times
 \(\exp[-c\beta+O(p(\beta)^2)]\) for a fixed \(c>0\).
 Thus \eqref{eq:entry-log-width-peak} pays the actual peak ratio
 at the width coefficient, uniformly in volume in this two-kernel
-case. Positive current sources, extending the centered moment and
-width payment to a uniform depth range, and comparison with the
-matched regional reference remain open.
+case.
 \ymlean{WilsonCenteredHistoryMoment}
+
+\paragraph{Curvature moments with the complete current source.}
+In the law of \(Z(0,0)\) keep \(0\leq t\leq\sigma_E\) and
+\(0\leq\beta'\leq\beta\). Let \(\mu_t\) denote this normalized law and
+\(\nu_t\) its current marginal. For \(J=h+1\), use the independent
+fixed-reference roots of the entire \(J+1\)-kernel history.
+The original exterior fixes only the corresponding current roots.
+Rooting each older field at fixed current roots preserves its Wilson
+curvature, all adjacent kernels and the current field. Thus the law
+on these coordinates has the exact density proportional to
+\[
+ e^{-G_0(w)+Q_t(w)},\qquad
+ G_0=\texttt{fixedCost},\qquad Q_t(w)=t\beta' E_{k,T}(U(w)),
+\]
+against the product of Haar measures and the original pin masses.
+The aligned normalizer cancels in this normalized law.
+
+Write \(\delta=\texttt{factorDecayRate}\), \(\eta_g=\delta/32\),
+\(\mathcal V(a)=\texttt{exponentialVolumeBound}(4,a)\) and
+\(N_J(a)=\texttt{noiseMultiplicity}(J)\mathcal V(a)\).
+For a changed link set \(A\), let \(\mathcal A_\rho(U)\) be the
+sum of Wilson plaquette potentials whose bases lie within distance
+\(\rho\) of \(A\) on the current torus. If \(U,W\) agree off \(A\)
+and \(\mathcal A_\rho(X)\leq B_X e^{\eta_g\rho}\) for \(X=U,W\),
+all \(\rho\geq0\) and nonnegative \(B_X\), Lean verifies
+\begin{equation}\label{eq:ym-sourced-curvature-growth}
+ \sigma_E |E_{k,T}(U)-E_{k,T}(W)|\leq k_0(B_U+B_W),
+ \qquad k_0=3\,\texttt{localHistoryCoercivity}(4)/16 .
+\end{equation}
+For each integer pair of offsets, a touched pair's two plaquettes lie
+within twice its path cost of the changed set. Translation counts each
+endpoint once per plane and offset. The curvature growth factor uses
+only the existing exponential coefficient moment. This includes winding
+paths at every volume and arbitrary group-valued exteriors.
+\ymlean{WilsonCollarWindingSource}
+
+Here is the analytic full-Haar estimate obtained from
+\eqref{eq:ym-sourced-curvature-growth}. Fix \(J\leq18\) and set
+\[
+\begin{gathered}
+ c=\texttt{confinementFactor}(4,J)^{-1},\quad
+ C=58,\quad a=512k_0,\quad \sigma_g=c/16,\quad
+ \epsilon=c/(16C),\\
+ l=\max(8,1/\eta_g),\qquad \lambda=1+\epsilon,\qquad
+ \Gamma=N_J(\log\lambda/l).
+\end{gathered}
+\]
+The theorem \path{shell_source_debit_le} verifies \(12800 k_0\leq c/16\)
+on this range. Assume \(\beta>0\),
+\(\beta\psi(V_p)\leq u_V\) for every retained plaquette and
+\(\beta\psi(\xi_i)\leq u_P\) for the pinned roots, with both budgets
+nonnegative. For a root set \(S\) put \(M_S(w)=\sum_{i\in S}\psi(w_i)\).
+With
+\[
+\begin{aligned}
+ K &=8\log\big((C+a)/(c/4)\big)+(C+a)u_P\\
+   &\quad +(283136+72 k_0\mathcal V(\eta_g))u_V,\\
+ H_g &=2+K\Gamma+\epsilon^{-1},
+\end{aligned}
+\]
+we obtain
+\begin{equation}\label{eq:ym-sourced-full-root-moment}
+ \log\mathbb E_{\mu_t}\exp(\sigma_g\beta M_S)\leq H_g|S|.
+\end{equation}
+All constants precede the torus, retained field, pins, reference index
+\(k\), selected source anchors and set \(S\).
+
+For the proof, let \(B_r\) contain the history roots at projected
+distance at most \(lr\) from a nonempty \(S\), for integers \(r\geq0\).
+If \(M_S\geq m_0>0\), maximize \(\lambda^{-r}M_{B_r}\) over \(r\).
+The shells eventually exhaust the finite lattice, so the maximum is
+attained and the index can be bounded in each volume. The maximizing
+shell has
+\[
+ M_{B_r}\geq\lambda^r m_0,\qquad
+ M_{B_{r+j}}\leq\lambda^j M_{B_r}\quad(j\geq0).
+\]
+The unsourced interacting collar is within \(B_{r+1}\) because its
+factor range is four. Its exterior root mass is at most
+\(\epsilon M_{B_r}\). The last inequality also controls all radii
+needed for the winding source.
+
+Condition on the actual exterior of \(B=B_r\). Erase its interior roots
+to the identity and let \(B_{\rm ext}\) be the supremum of
+\(e^{-\eta_g\rho}\mathcal A_\rho(U_{\rm erased})\) over \(\rho\geq0\),
+using the physical current links belonging to \(B\) as the changed set.
+This depends only on the exterior. A current plaquette within distance
+\(\rho\) uses only roots of \(B_{r+\lceil(\rho+1)/l\rceil}\), by
+nonexpansiveness of the projection and the unit plaquette radius.
+There are at most \(6\mathcal V(\eta_g)|B|e^{\eta_g\rho}\) such
+plaquettes. The four-link chord estimate gives twice the reference
+potential plus eight times the sum of the four changed link potentials.
+Each current link lies in at most 64 plaquettes. Thus on the
+maximal-shell event,
+\[
+ B_{\rm ext}\leq12\mathcal V(\eta_g)u_V |B|/\beta+2048 M_B .
+\]
+Here \(\lambda^{\lceil(\rho+1)/l\rceil}\leq4e^{\eta_g\rho}\).
+For every trial \(v\) of the roots in \(B\), the same chord estimate
+with the erased field as reference gives the budget
+\(2B_{\rm ext}+512M_B(v)\). By
+\eqref{eq:ym-sourced-curvature-growth} the change in \(Q_t\) from the
+erased trial costs at most \(\beta(aM_B(v)+3k_0 B_{\rm ext})\).
+All these comparisons use full group elements.
+
+The unsourced conditional action bounds, up to a common constant,
+are \(c\beta M_B(v)-d\) and
+\(C\beta(M_B(v)+M_{\rm ext})+d\), with \(d=141568u_V|B|\) and
+\(M_{\rm ext}\) the mass of its interacting exterior collar.
+Use the upper action bound with the source debit on the whole
+conditional denominator, and the lower one in the numerator on the
+shell event. The source at the erased trial cancels exactly.
+In the numerator the mass debits from the mark, shell collar and
+winding terms sum to at most
+\((\sigma_g+C\epsilon+12800k_0)\beta M_B(v)\).
+This leaves at least \(c\beta M_B(v)/2\) in the exponent, so a quarter of
+\(c\beta M_B(v)\) pays the tail and the other quarter gives a product
+Laplace ratio against the precision \((C+a)\beta\). The one-root Haar
+ratio is at most \(((C+a)/(c/4))^8\). A Dirac pin costs at most
+\(\exp((C+a)u_P)\). Together with \(2d\) and the reference part of
+\(6k_0\beta B_{\rm ext}\), these are \(K|B|\).
+The normalized conditional shell integral is consequently at most
+\(\exp(K|B|-\beta c\lambda^r m_0/4)\) for every exterior. Product
+disintegration gives this bound in the full law.
+
+The root count gives \(|B_r|\leq\Gamma|S|\lambda^r\).
+Take \(E=H_g-1\) and \(m_0=8E|S|/(c\beta)\). The high-mass
+contributions sum to at most \(\sum_{r\geq0} e^{-E|S|\lambda^r}\leq1\),
+using \(\lambda^r\geq1+r\epsilon\) and \(E\epsilon|S|\geq1\).
+The low-mass contribution is at most \(e^{E|S|/2}\).
+This proves \eqref{eq:ym-sourced-full-root-moment}, including the
+empty-set case. Taking \(S\) to be the roots of the incoming and outgoing
+plaquettes gives \(|S|\leq4m\) and
+\(A_I+A_C\leq2m u_V/\beta+512 M_S\).
+For \(\beta\geq\max(2^{26},(2^{31}\cdot512/\sigma_g)^2)\),
+\(512b_s\leq\sigma_g\beta\), hence
+\begin{equation}\label{eq:ym-sourced-width-payment}
+ \log\mathbb E_{\mu_t}e^{b_s(A_I+A_C)}
+ \leq \frac{b_s}{\beta}\left(2u_V+\frac{2048 H_g}{\sigma_g}\right)m .
+\end{equation}
+The loss is \(O_J((1+\log\beta)^5/\beta)\) per collar root in the
+thermal window of the preceding comparison.
+
+\paragraph{A centered current moment at positive source.}
+At \(J=1\) put \(\gamma=\texttt{curvedHessianRate}(4,1)\),
+\(\eta=\texttt{sourcedWeightRate}(1)>0\) and \(g=3\gamma/16\).
+On the regular chart the log density including the Haar Jacobian
+has weighted Hessian at least \(\beta g\). This follows in Lean
+from the unsourced bound \(\beta\gamma/4\) and the complete
+winding Hessian debit \(\beta\gamma/16\).
+The hypotheses are \(\beta\geq1\),
+\(\beta\geq4(4194304+64e^2)/\gamma\), root logs in the
+\(\texttt{curvedRegularRadius}(4,1)\) ball, and retained plaquette
+chords at most \(\gamma/1728\). Keep the same \(t,\beta'\) as above.
+The source depends on the current projection of the log history.
+The same joint density includes the older variables, Wilson action
+and both kernel normalizers.
+\ymlean{WilsonCollarWindingSource}
+
+The following analytic use of that estimate employs a logarithmic
+cavity and a larger guard. Set \(P_b=\texttt{pairResponseBudget}(b)\)
+and \(\omega_W=\texttt{wilsonReserve}\). Let \(K_h,K_p\) be
+\path{WilsonWeightedHistoryHessian.rowBudget} and
+\path{WilsonConditionalCenter.rowBudget}, respectively, and let
+\(F_{\rm ref}=\texttt{referenceForceBudget}\). Define
+\[
+\begin{aligned}
+ L_0&=K_h+\sigma_E\omega_W K_p+54\sigma_E P_3,\\
+ L_\eta&=e^{4\eta}(K_h+\sigma_E\omega_W K_p)+54\sigma_E P_3,\\
+ F_0&=(18+\sigma_E F_{\rm ref})\theta_V+L_0\theta_P .
+\end{aligned}
+\]
+The nonnegative parameters \(\theta_V,\theta_P\) bound every retained
+chord and every pinned root log. Fix
+\(0<r\leq\texttt{curvedRegularRadius}(4,1)\).
+Take \(\theta_V\leq\gamma/1728,\ \theta_P\leq r/2\) and
+\(F_0\sqrt{N_1(2\eta)}/g\leq r/2\). Use
+\(u_V=\beta\theta_V^2/2,\ u_P=\beta\theta_P^2/2\) above.
+
+Minimize the sourced log Hamiltonian on the product of radius \(r\)
+closed balls with the pins held fixed. The free force at the aligned
+trial is bounded coordinatewise by \(\beta F_0\). Its estimate uses the
+Wilson force \(18\beta\theta_V\), the complete source force at zero
+and the integrated local Hessian bounds from zero to the pinned trial.
+For a root coordinate the local Wilson part has range four and
+column bound \(K_p\). For a winding pair the size of the Hessian on the
+support is at most \(9\) times its order-two majorant. Summing those
+pairs incident to the coordinate uses the order-three budget
+\(54P_3\), with the root projection retaining the same source support.
+For any distinguished free root, integrate the weighted Hessian
+along the segment from the aligned free trial to the minimizer.
+The derivative from the minimizer in the weighted inward direction
+is nonnegative. Cauchy--Schwarz and the weighted root count give
+\(\|b_i\|\leq F_0\sqrt{N_1(2\eta)}/g\) for every free minimizing
+coordinate \(b_i\). The stipulated margin puts all of them in the
+interior. Thus \(b\) is stationary in all free directions of the same
+actual sourced log density. The group center is \(e^{b_i}\).
+\ymlean{WilsonWeightedHistoryCenter}, \ymlean{WilsonConditionalWindingSource}
+
+For a free root \(o\), denote the projected distances from it by \(d_i\).
+Take the cavity \(D_R=\{i\text{ free}: d_i<R\}\) and guard
+\(L_{2R}=\{i:d_i<2R\}\), with \(R=4+2\log(\beta)/\eta\).
+On the event that all guard roots lie in the radius \(r\) chart,
+condition on the exterior of \(D_R\) and restrict its interior to the
+chart. Complete the exterior beyond the guard by \(b\).
+The unsourced conditional density is unchanged up to a scalar, by range
+four. The mixed difference of the complete source for any two cavity
+trials and the two exteriors satisfies
+\[
+ |\Delta_{\rm cavity}\Delta_{\rm far} E_{k,T}|
+ \leq24 P_1\,|D_R|e^{-\delta R/1024}.
+\]
+Indeed a winding pair contributes only if it touches both changes,
+and then its combined length pays their separation. The Wilson
+plaquette part cancels. The physical distance is at least the projected
+distance and the number of varied physical links is at most \(|D_R|\).
+\path{mixed_source_delta_le_of_separated_exterior} proves the estimate
+for arbitrary full-group fields.
+
+Put \(W_0=e^\eta N_1(\eta/4)\), \(W_G=e^{2\eta}N_1(\eta/4)\).
+The root counts give \(|D_R|\leq W_0\sqrt\beta\) and
+\(|L_{2R}|\leq W_G\beta\).
+Assume \(24\sigma_E P_1 W_0/\sqrt\beta\leq1\).
+Comparing both densities to the same cavity trial and then their
+normalizers gives domination of the actual regular conditional
+by \(e^2\) times the completed regular conditional. The latter has the
+weighted Hessian bound on the product balls. At the trial \(b\) in
+the cavity, the force at \(i\) is at most
+\(f_i=2r\beta L_\eta e^{-\eta(R-d_i)}\).
+For finite-range terms use that the exterior agreed with \(b\)
+inside radius \(R\). For winding terms, a pair meeting \(i\) and a
+changed exterior root has \(4\texttt{pairCost}\geq R-d_i\).
+The same per-pair Hessian bound with the weighted incidence estimate
+pays the exponential. Both regular configurations have root logs
+bounded by \(r\), so the difference of their logs on a pair support
+is at most \(2r\) in the supremum norm.
+
+Use the weighted integration-by-parts moment bound on this completed
+conditional with \(w_i=e^{-\eta d_i}\) and gap \(\beta g\).
+Since the group chord is at most the log distance, the one-root
+centered Wilson potential has mean at most
+\[
+ \frac{3N_1(2\eta)}{\beta g}
+ +\frac{\sum_{i\in D_R} w_i^2 f_i^2}{2(\beta g)^2}
+ \leq \frac{C_r}{\beta},\qquad
+ C_r=\frac{3N_1(2\eta)}g+\frac{2r^2L_\eta^2 W_0}{g^2}.
+\]
+Here \(\sum w_i^2 f_i^2\leq(2r\beta L_\eta)^2 |D_R|e^{-2\eta R}\).
+The complementary guard event is charged by
+\eqref{eq:ym-sourced-full-root-moment} with singleton roots, and
+the centered potential is at most two. It costs at most \(1/\beta\)
+if \(2 W_G\beta^2 e^{H_g-\sigma_g\beta(1-\cos r)}\leq1\).
+For fixed \(r\) and \(\theta_V,\theta_P\) bounded by
+\(\sqrt{2}p_0(1+\log\beta)^2/\sqrt\beta\) with \(p_0\geq0\), all the
+displayed margins hold for sufficiently large \(\beta\) before volume.
+An explicit threshold follows from
+\((1+\log\beta)^2\leq81\beta^{1/4}\) for \(\beta\geq1\).
+In particular if \(H_g=H_{g,0}+h_V u_V+h_P u_P\), the guard
+exit inequality holds for
+\[
+ \sqrt\beta\ \geq\
+ \frac{H_{g,0}+9^4(h_V+h_P)p_0^2+16+\max(0,\log(2W_G))}
+      {\sigma_g(1-\cos r)} .
+\]
+Disintegration and summation over the free current roots therefore
+give
+\begin{equation}\label{eq:ym-sourced-centered-peak}
+ \beta\,\mathbb E_{\nu_t}d_c\leq (e^2 C_r+1)|D|,
+ \qquad
+ \log\frac{a(b_s)}{M_t}\leq
+ \left(808\log2+1+\frac{e^2 C_r+1}{12}\right)|D|
+ +\frac{b_s}{\beta}\left(2u_V+\frac{2048H_g}{\sigma_g}\right)m .
+\end{equation}
+Here \(M_t\) is the attained current-marginal maximum, \(d_c\) is
+centered at the current projection of \(e^b\), and the last inequality
+uses the same Haar translation and Jensen step as at zero source.
+The fixed-depth moment and peak consequences in
+\eqref{eq:ym-sourced-full-root-moment}--\eqref{eq:ym-sourced-centered-peak}
+are analytic arguments using the verified local bounds. The peak
+comparison to the matched regional reference, differentiated interfaces
+and the depth-uniform full-Haar signed reserve remain open.
+\ymprob{CompactGibbsForcing}, \ymlean{WilsonCollarWindingSource}
 
 \paragraph{A periodic fixed-exterior obstruction.}
 The order-zero quotient with this uncut integer-path denominator can
@@ -23393,7 +23680,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/38bdd762281ac61581118f7a252ef5a7088da3c8/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{38bdd76228}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/34b72926ab53a1d1a1ae6a338e517eda6510ab94/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{34b72926ab}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -23467,6 +23754,14 @@ For the full joint law,
 \path{marked_peak_centered_le_collar_partitions} after the minimum
 adjustment. The analytic use of
 the curved shell moment is \eqref{eq:marked-collar-thermal-width}.
+\ymlean{WilsonCollarWindingSource} bounds the full source increment
+from curvature growth by \path{source_delta_le_growth}, pays the
+fixed-range shell debit by \path{shell_source_debit_le}, and controls
+distant exterior changes by \path{mixed_source_delta_le_of_separated_exterior}.
+The theorem \path{sourcedLogHamiltonian_entry_weighted_gap} verifies
+the two-kernel regular chart gap for the exact source. The full
+normalized law estimates \eqref{eq:ym-sourced-full-root-moment}
+and \eqref{eq:ym-sourced-centered-peak} use these lemmas analytically.
 \ymlean{WilsonFlatPriorResponse} proves
 \path{tendsto_retainedScore_moment}, \path{tendsto_retainedScore_variance},
 \path{tendsto_generatedCurvature} and \path{eventually_constantScore_variance_gt}.
