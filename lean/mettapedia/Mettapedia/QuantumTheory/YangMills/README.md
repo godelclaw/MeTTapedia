@@ -4666,8 +4666,13 @@ and penalty responses and retains the Haar and normalizer terms. At
 curved retention the mixed-entry row budget is `512 * 2212` per unit
 coupling. At width `4 * beta`, on one- and two-kernel histories, the
 mixed weighted lower Hessian is at least
-`beta * curvedHessianRate 4 j / 4` times weighted mass at either sign
-of eight times the frozen rate.
+`beta * curvedHessianRate 4 j / 4` times weighted mass for projected
+log weights with Lipschitz constant `32 * eta`. The
+[sourced history](WilsonCollarWindingSource.lean) retains
+`3 * beta * curvedHessianRate 4 1 / 16` in the two-kernel case
+at the same weight and the original source strength. It uses the
+[support-diameter comparison](WilsonConditionalWindingSource.lean)
+for each full winding pair.
 
 The [replica partition](WilsonReplicaPartition.lean) turns mixed
 exterior log-partition increments into exact spatial shell bounds.
@@ -4675,16 +4680,17 @@ The [activation law](../../ProbabilityTheory/ReplicaSwitchingMeasure.lean)
 normalizes finite active sets for summable nonnegative log ratios and
 gives their exact finite-label probabilities. The paper uses these
 identities with the full two-kernel sourced Haar law and its union
-of bad roots. The activation module also checks the three-replica
-cumulant identity and cyclic cancellation, and the
-[geometry](WilsonReplicaPaths.lean) checks the weighted row of
-a single shell with several arms. The analytic proof bounds the
-third cumulant of three supported marks with Steiner decay at
-`9 * eta / 4`. At flat retention this gives normalized first and
-second responses of one seed to held roots outside its support,
-summable with weight at `2 * eta` and with the ordered contacts
-and both trial-relative normalizers included. The higher spatial
-responses and connected activity norm remain open.
+of bad roots. The activation module checks the signed cumulant
+coefficient for any disconnected cut, including a split into two
+pairs. The [geometry](WilsonReplicaPaths.lean) checks the weighted
+row of a single shell with several arms. The analytic proof gives
+Steiner decay at `9 * eta / 4` for cumulants through five marks.
+For one seed at flat retention, its first four normalized
+responses to held roots outside its support are summable at
+`2 * eta` in the free collar's total variation, including the
+ordered contacts and both trial-relative normalizers.
+The cardinality-weighted connected activity estimate and its
+extension to several seeds remain open.
 
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any

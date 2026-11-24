@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d24c227c2873ac5ee9f44d8490a1d4e01183e159/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d24c227c2873ac5ee9f44d8490a1d4e01183e159/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5b2cf879a5fc924e9214ce638907dfcc6d5f119c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5b2cf879a5fc924e9214ce638907dfcc6d5f119c/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -198,14 +198,14 @@ derivatives of the regional reference partition and the common-trial
 factor. The trial-relative reference correction has a weighted path
 expansion. Equation~\eqref{eq:ym-incoming-patch-bound} bounds the mixed
 incoming response for disjoint thermal patches.
-For the actual sourced two-kernel history, two or three full Haar
-replicas control the exterior covariance and third cumulant. A
-branching winding factor is counted once, with its three geometric
-legs. With the trial-relative scores and contacts this gives
-\eqref{eq:ym-sourced-full-first-response} and
-\eqref{eq:ym-sourced-full-second-response}, the spatially summable
-normalized responses of one bad seed at flat retention. Further
-responses and the connected support sum remain open.
+For the actual sourced two-kernel history, full Haar replicas give
+connected cumulant bounds through five marks. A branching winding
+factor is counted once, with all incident lengths retained. With
+the trial-relative scores and ordered contacts this bounds the
+first four normalized responses of one bad seed to held roots
+outside its support at flat retention. The activity sum weighted
+by support cardinality and the extension to several seeds remain
+open.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -17346,8 +17346,13 @@ For any exact supported sum for \(F_R\), that average vanishes on
 each term whose support omits a coordinate of \(B_R\). Hence at a
 root in \(B_R\), the sum with cardinality weight \(e^{2\epsilon|X|}\)
 is at least \(\exp(2\epsilon R^4-\omega R)\) for each \(\epsilon>0\).
-This calibration concerns the inference from mixed-response estimates
-to a support norm. For the actual Wilson activity, the open estimates
+The same example tests any finite maximum response order \(m\).
+An order-\(k\) mixed difference is bounded by \(2^k e^{-\omega R}\).
+Its weighted row at rate \(\xi\) has at most \(R^{4(k-1)}\)
+tuples and tree length at most \((k-1)R\).
+Choosing \(\xi(m-1)<\omega\) bounds all these rows uniformly in
+\(R\), while the cardinality lower bound still diverges.
+For the actual Wilson activity, the open estimates
 still include a connected expansion and its normalizers at unrestricted
 interior values, with enough response control for curved outer
 retention and connected collections of bad cells.
@@ -18608,8 +18613,512 @@ uniform in $F_0$, so each word and boundary value can
 use its own sign test. Hence the weighted row of these
 total variations obeys the same bound, with the
 supremum over the admissible thermal boundary values.
-Further responses and the cardinality-weighted connected
-activity estimate remain open.
+
+\paragraph{Four and five supported marks under the full sourced law.}
+\label{par:ym-sourced-five-marks}
+Keep the two kernels, the complete selected winding source, the
+fixed regular radius and the thermal hypotheses of the preceding
+three-mark estimate. Take $\eta=\text{\path{frozenSpatialRate}}$
+and write $w=32\eta$, $a=9\eta/4$,
+$\epsilon=\eta/32$, $\theta=\eta/4$, and $K=4112/(3h)$.
+For $2\leq n\leq5$, let $F_i$ be bounded measurable real marks
+with bound $A_i$ and nonempty support $X_i$ within projected
+radius $r_i$ of $o_i$.
+Set $\mathcal T=\tau_{\rm S}(o_1,\ldots,o_n)$ and
+$b_n=n e^{H_g-\tau\beta}$. For $s\geq1$ write
+$\mathcal P_s$ for the partitions of $[s]$ and
+$M_s=\sum_{\pi\in\mathcal P_s}(|\pi|-1)!$.
+With $J_n=K n^2 M_n$ and a constant $C_n$ specified below,
+\begin{equation}\label{eq:ym-sourced-five-cumulants}
+\begin{aligned}
+ |\kappa_\nu(F_1,\ldots,F_n)|
+ \leq{}& \sqrt{\prod_{i=1}^n |X_i|}\,
+ e^{w\sum_i r_i}\prod_{i=2}^n A_i\\
+ &{}\times\left[J_n\sqrt{\nu(F_1^2)}e^{-w\mathcal T/(n-1)}
+       +C_n\beta^n b_n A_1 e^{-a\mathcal T}\right].
+\end{aligned}
+\end{equation}
+The constants precede volume, admissible fields and pins, source
+selection, supports and rotation frames. The coupling threshold
+can depend on the thermal window parameters as before.
+
+\emph{Wider regular weights and supported scores.}
+For any $f$ on the projected link space with
+$|f(i)-f(k)|\leq w d(i,k)$, use weights
+$w_i=\exp(f(\operatorname{origin}i))$. A winding pair of cost
+$L=2(|k|_1+|h|_1)+8$ has projected support diameter at most $L$.
+Its physical support lies in the connected path network of at
+most $L$ edges, and projection does not increase distance.
+The mixed second-form bound uses the ratio of the maximum to
+the minimum of $w_i$ on this support, at most $e^{wL}$.
+In particular
+\[
+ wL+\delta L/64\leq 3\delta/8+
+                     (\delta/8)(|k|_1+|h|_1)
+ \qquad(\delta=\text{\path{factorDecayRate}}).
+\]
+This is the absorption used for the original weighted source
+budget. The sum of the selected Wilson plaquettes fits its original
+short-step bound. In \ymlean{WilsonConditionalWindingSource},
+\path{pairRootSupport_diameter_le} and
+\path{integerEnergy_weighted_hessian_bound_ratio} verify the
+comparison on the logarithmic chart. Together with the
+unsourced comparison they give
+\path{sourcedLogHamiltonian_entry_wide_weighted_gap}
+in \ymlean{WilsonCollarWindingSource}, with the same reserve
+$3\beta h/16$ and the same allowed source strength.
+As in the radial comparison, the proof on the free regular
+interior $D$ restricts the differentiated directions to $D$.
+The original factors meeting $D$ stay regular on each patch.
+Frozen letters in a winding pair contribute unit factors to the
+product estimates, so the diameter and coefficient bounds there
+also hold with the literal exterior values. Thus
+\eqref{eq:ym-regular-weighted-neumann-cov} on every patched
+interior has $C/c=K$ for these weights. Taking $f$ equal to
+$w$ times the distance to the projected support of the first
+mark gives a covariance bound at rate $w$ in the separation
+between the two supports.
+
+For later differentiation use ordered unit rotations labelled
+by a nonempty slot set $I$ of size $m\leq5$. Denote the joint
+log-weight contacts by $H_I=\sum_f H_{I,f}$. The subword on
+the slots of $I$ keeps their original order, even at coincident
+roots. Each contact factor vanishes unless all its slots
+belong to its declared support $Y_f$. For terms with a specified
+first slot at $x$, take $R_f$ to enclose $Y_f$ about $x$.
+Use the full support, including the held roots. There is a
+common finite row $S\geq1$ such that
+\begin{equation}\label{eq:ym-sourced-wide-contact-row}
+ \sum_f \sqrt{|Y_f|}\,e^{(w+4a)R_f}\,
+                \|H_{I,f}\|_\infty \leq S\beta^{m}.
+\end{equation}
+The bound covers the actual joint and reference weights and the
+contacts of the log weight in the patched interior. To see this,
+a path with ten quaternion letters has mixed derivative bound
+$10^m$ by assigning each derivative to a letter. Include the
+unit retained argument with the bound $11^m$. The derivative
+of its Haar log normalizer is a sum over partitions of the
+slots of cumulants of the action contacts, by differentiating
+the log of the integral. The partition $\pi$ costs at most
+$M_{|\pi|} (4\beta)^{|\pi|} 11^m$. For an original Wilson
+factor the bound $4^m\beta$ suffices. The original factors
+therefore fit the row
+\[
+ 67\sqrt{33}e^{4(w+4a)}
+ \left(4^m+44^m\bigl(1+\textstyle\sum_{\pi\in\mathcal P_m}
+ M_{|\pi|}\bigr)\right).
+\]
+On the reference side each complete square is at strength at
+most $\beta$ or $\sigma_E\beta$, and the remaining kernel is
+one of the types just counted. For the selected Wilson part
+take $12\lambda_W 4^m e^{4(w+4a)}$ per unit strength.
+For a winding pair an ordered derivative is bounded by
+$4\|c_k\|\|c_h\|L^m$. Its support and incidence cost together
+use at most two further powers of $L$. Since
+\[
+ L^{m+2}\leq (m+2)!(64/\delta)^{m+2}e^{\delta L/64},
+ \qquad
+ w+4a+\delta/64\leq57\delta/1024<\delta/16 ,
+\]
+its row per unit strength is bounded by
+$24 e^{\delta/2}(m+2)!(64/\delta)^{m+2}B_\delta^2$,
+where $B_\delta=\text{\path{coefficientBudget}}$ is the
+one-frequency row at $\delta/8$. These formulas give $S$ by
+adding the original row and $1+\sigma_E$ times the two source
+rows and taking the maximum, with $1$, over $m\leq5$.
+The uniform bounds also justify differentiating every complete
+series at fixed volume. The order of the quaternion letters
+and of the ordered slot subwords is unchanged.
+
+\emph{Regular cut and exterior cumulant shells.}
+Let $d'_{ij}=(d(o_i,o_j)-r_i-r_j)_+$. For any nontrivial
+cut of the indices, compare the regular cumulant to the
+cumulant for the product of the two marginal laws. The
+latter is zero by the logarithm of the moment generating
+function. Use the partition formula with coefficient
+$\mu(\pi)=(-1)^{|\pi|-1}(|\pi|-1)!$ and telescope the
+product of block moments. Each changed block moment differs
+from its product-law value by one covariance of products.
+The separation of the two product supports is at least
+the minimum of $d'_{ij}$ across the cut. The product of
+their square-root support counts is bounded by
+$n\sqrt{\prod_i |X_i|}$. There are at most $n$ changed
+blocks in a product. One mark can use its conditional
+$L^2$ norm throughout the estimate, in the product or
+moment that contains it. The best unadjusted cut
+separation is the largest edge length of a minimum
+spanning tree. It is at least $\mathcal T/(n-1)$.
+Adjusting the distances costs at most $\sum_i r_i$.
+After averaging the conditional $L^2$ norm this proves
+the regular term of \eqref{eq:ym-sourced-five-cumulants}.
+
+For a column indexed by a block $I$ of $s\leq4$ marks,
+telescope their conditional cumulant by keeping exterior
+coordinates in the union of the balls of radii $r_i+l$
+about $o_i$ for $i\in I$ and resetting the rest to identity.
+Write $T_I$ and $T_I'$ for the minimum spanning tree
+lengths of its centers in the ordinary and adjusted
+edge lengths, respectively. They are zero for $s=1$.
+At $l\geq1$ each
+new exterior root $x$ is outside the mark supports and
+satisfies $p_x=\min_{i\in I}(d(o_i,x)-r_i)_+>l-1$.
+The derivative of the conditional cumulant is its joint
+cumulant with the exterior score, by differentiating its
+log generating function. If the inserted score factor
+has radius $R_f$, the best adjusted cut separation $L'$
+of these $s+1$ marks satisfies
+\[
+ p_x\leq L'+R_f,\qquad
+ T_I'\leq 2(s-1)(L'+R_f).
+\]
+The first inequality uses the singleton score cut.
+For the second, join the vertices at all adjusted
+distances at most $L'$. The resulting graph is connected.
+If a path uses the score vertex, connect two successive
+neighbors of that vertex by an edge. The triangle
+inequality bounds its adjusted length by $2(L'+R_f)$.
+Thus $wL'\geq aT_I'+(w-2(s-1)a)p_x-wR_f$.
+Use $T_I\leq T_I'+(s-1)\sum_{i\in I}r_i$.
+Summation over $x$ costs
+$\sum_x e^{-\theta p_x}\leq N(\theta)\sum_{i\in I}e^{\theta r_i}$.
+The arc length is at most $\pi$. Write
+$\gamma_s=w-2(s-1)a-\theta$.
+The base shell uses the regular cut bound with cost
+$e^{-aT_I'}$, or normalization for a single mean.
+Each column of shell index $l$ has absolute bound
+\begin{equation}\label{eq:ym-sourced-block-cumulant-shell}
+ C_{\mathrm{sh}}\beta\,\sqrt{\prod_{i\in I}|X_i|}\prod_{i\in I}A_i\,
+ e^{(a(s-1)+\theta)\sum_{i\in I}r_i}
+ e^{-a T_I-\gamma_s l},
+\end{equation}
+where $C_{\mathrm{sh}}=1+\max_{2\leq t\leq5}J_t
+       (1+4\pi S N(\theta)e^w)$ suffices. For the base
+shell the best adjusted cut of the $s$ marks has
+length at least $T_I'/(s-1)$ when $s\geq2$. All estimates hold on
+the same set of free interior roots during each patch
+comparison.
+
+\emph{Exact replica identity and cut cancellation.}
+Take $n$ independent replicas of $\nu$ and use the union
+bad mask. For each deterministic set $U$ its occupation
+probability is at most $b_n^{|U|}$ by the sum over the
+$n^{|U|}$ choices of witnessing replicas. At fixed mask
+and exterior, the interiors are independent regular
+product-chart laws. Given $k\leq n$ columns $C_j$, indexed
+by the replica labels $1,\ldots,n$, put
+\[
+ U_k(C)=\sum_{\pi\in\mathcal P_k}
+       \frac{\mu(\pi)}{(n)_{|\pi|}}
+       \sum_{i:\pi\hookrightarrow[n]}
+              \prod_{B\in\pi}\prod_{j\in B} C_j(i(B)),
+ \qquad (n)_h=n(n-1)\cdots(n-h+1).
+\]
+Then $\kappa_\nu(F_1,\ldots,F_n)$ is the expectation of
+$\sum_{\rho\in\mathcal P_n} U_{|\rho|}(C_I:I\in\rho)$,
+with column $C_I$ the conditional cumulant of the marks
+in $I$ within one replica. Indeed, for each block of
+the unconditioned moment partition, assign a distinct
+replica label. Its conditional moment expands into
+cumulants over refinements of that block. Group by the
+resulting finer partition $\rho$. The remaining sum is
+the injection formula for the columns of $\rho$. The
+single-column term is the regular cumulant just bounded.
+
+For each term with several columns use the exact shell
+expansions. Keep the short components and the exterior-only
+factors as in the two-replica proof. Use the positive
+activation for each long factor over all $n$ replicas.
+For a bound $M_f$ on its absolute single-replica
+log weight the vacuum is $e^{-n M_f}$ and the activation
+cap is $2n M_f$. The finite-active-set identity and
+summable log ratios give the actual law with these
+activation labels. At fixed mask and active set, any
+permutation of the $n$ labels on one component preserves
+the weight, Haar measure and union mask.
+
+Suppose the shell supports of the $k$ columns split into
+two nonempty groups with no common activated component.
+Apply a common uniformly averaged permutation on all
+components seen by the first group. For a moment
+partition $\pi$, the injection average after that
+permutation is the product of the two injection averages
+on its restrictions to the two groups. The labels on
+the first restriction become uniform distinct labels
+independently of the labels on the second restriction.
+Fix the two restrictions, with $p$ and $q$ blocks.
+A partition with those restrictions matches $r$ disjoint
+pairs of restrictions across the cut, of which there are
+$\binom pr\binom qr r!$. Their summed coefficient is
+\[
+ \sum_{r=0}^{q}(-1)^{p+q-r-1}
+              \binom pr\binom qr r!(p+q-r-1)!=0 .
+\]
+This identity is checked in
+\path{disconnected_cut_coefficient_zero} of
+\ymprob{ReplicaSwitchingMeasure} for all positive $p,q$.
+It follows from the signed Pascal recurrence in $q$,
+which multiplies the preceding signed sum by $-q$ at
+the step from $q$ to $q+1$. Consequently every disconnected
+shell term cancels. This includes a split into two pairs
+of columns. For example, with four replicas take the
+columns $e_0,e_1,e_0,e_1$, where $e_j$ is the indicator of
+replica $j$. Averaging a cyclic shift of the first pair
+in $U_4$ gives $-1/24$. Averaging all permutations gives zero.
+
+\emph{All branching degrees needed here.}
+The partition shells from the mixed derivative of
+$\mathcal L$ now have bound $C_L'\beta^2 e^{-(w-\eta)l}$,
+by the same rectangle integral and the $N(\eta)$ row.
+For example, take $C_L'=\pi S+\pi^2(K S^2+S)N(\eta)e^{w-\eta}$
+from \eqref{eq:ym-sourced-wide-contact-row} and the new
+regular covariance estimate. A shell flag with $d$
+incident legs in a witnessing tree has a deterministic
+row from one fixed incoming bad root, summed over the
+flag center and $d-1$ outgoing bad roots, with the weight
+$e^{a\sum_{\ell=1}^d {\rm length}_\ell}$. For $2\leq d\leq5$
+the row is bounded by
+\[
+ \frac{2n C_L'\beta^2 Q_\epsilon(4)^d e^{4ad}}
+      {1-e^{-(w-\eta-d(a+\epsilon))}} .
+\]
+Here each leg has length at most $l+4$ and
+$Q_\epsilon(R)=N(\epsilon)e^{\epsilon R}$ counts roots.
+The short edges have row $Q_\epsilon(12)e^{12a}$.
+For winding flags, the incoming witness has at most
+$Q_\epsilon(4)$ choices of support root and there are at
+most $L$ anchor translates per plane for that root.
+Each remaining leg has at most $L Q_\epsilon(4)$
+choices. The lengths to the projected flag center are
+at most $2L+4$. Summing over offsets and the six planes
+therefore gives the row
+\[
+ 48 n\,\sigma_E\beta\,Q_\epsilon(4)^d e^{4ad+\delta/2}
+              d!(64/\delta)^d B_\delta^2 .
+\]
+Indeed $2ad\leq w$ and the $d$ powers of $L$ use the same
+exponential absorption as in the contact row. The selected
+Wilson flag row is at most
+$24 n\,\sigma_E\beta\lambda_W\,4^{d-1}Q_\epsilon(4)^d e^{5ad}$
+from the six incident plaquettes, their four links and
+the bound $2\lambda_W$ on one energy term.
+Denote the sum of the three flag rows by $\Theta_d$.
+Use
+$q_*=b_n(Q_\epsilon(12)e^{12a}+\Theta_2)\leq1/2$ and
+$b_n^{d-1}\Theta_d\leq1$ for $3\leq d\leq5$, with
+$b_n\leq1$. These conditions follow at a volume-independent
+threshold because the rows are $O(1+\beta^2)$, while
+$b_n\leq e^{-\tau\beta/2}$ eventually in the given window.
+
+An inclusion-minimal incidence tree joining the $k$
+shell columns has only marked leaves. Each required
+bad root is distinct and has occupation cost $b_n$.
+Each required flag, also distinct, pays its cap by the
+exact conditional activation probabilities. Suppress
+degree-two paths of short edges and two-leg flags,
+retaining the marked vertices and the at most $k-2$
+branch vertices. Each of the resulting at most $2k-3$
+chains has total weighted cost at most $(1-q_*)^{-1}$,
+including chains of zero steps at a shared root.
+At a branch root its incoming path has paid for the
+root. A degree-$d$ branch flag pays
+$b_n^{d-1}\Theta_d$ by choosing its outgoing roots.
+Orient the tree from the first column. An outgoing
+attachment at column $I$ chooses an occupied root
+within $r_i+l+4$ of some $o_i$ for $i\in I$.
+An incoming attachment can use its already reached
+root. In both cases the weighted row per attachment
+is covered by
+$A_*e^{(a+\epsilon)(\max_{i\in I} r_i+l)}$ with
+$A_*=5N(\epsilon)e^{4(a+\epsilon)}$.
+Keep the first attachment's cost $b_n$. Relax
+distinctness only after bounding each true witness
+by these occupation and flag costs.
+The projected network of branches, chains and
+attachments joins the centers using also the
+internal trees of lengths $T_I$. Paying the internal
+lengths from \eqref{eq:ym-sourced-block-cumulant-shell}
+and the remaining lengths from these spatial weights
+gives $e^{-a\mathcal T}$. This also covers a marked
+column that is an internal vertex, with distinct
+attachments to different balls.
+
+For explicit summation, there are at most $(2n)^{4n+2}$
+labelled tree shapes: there are at most $2n-2$ retained
+vertices, with parent labels and root or flag types for
+unmarked vertices. The chain factors are at most $2^{2n}$.
+The attachment constants cost at most $A_*^{4n}$. A
+column of size $s$ has degree at most $k-1\leq n-s$.
+Its radius cost per mark is bounded by
+$a(s-1)+\theta+(n-s)(a+\epsilon)<w$. The residual
+shell rate is bounded below by
+$g=w-6a-\theta-4(a+\epsilon)>0$. The absolute sum
+of the coefficients of each outer injection formula
+is at most $M_k$. It follows that one can take
+\[
+ C_n=(2n)^{4n+2}2^{2n}A_*^{4n}
+             \frac{C_{\mathrm{sh}}^n}{(1-e^{-g})^n}
+             \sum_{\rho\in\mathcal P_n:\,|\rho|\geq2} M_{|\rho|}.
+\]
+Use $\beta^{|\rho|}\leq\beta^n$. Together with the
+regular term, this proves \eqref{eq:ym-sourced-five-cumulants}
+under the normalized sourced full-Haar law.
+
+\paragraph{Up to four normalized remote responses of one seed.}
+\label{par:ym-sourced-four-responses}
+Keep the admissible flat-retention one-seed class of
+\eqref{eq:ym-sourced-full-second-response}. Let $F=M F_0$
+have fixed support $X$ containing the free collar
+$\mathcal C$ and the mask support. Enclose $X$ about
+$o_{\mathcal C}$ at a fixed radius $r_X$. Let $I$ be an
+ordered word of $m\leq4$ held-root slots outside $X$.
+Each slot is a separate parameter of a unit left
+rotation. Evaluate derivatives at zero, using the
+induced order of the slots in every contact. Set
+$a_F=u\,\nu F$ and
+$u=Z_A R(1)/(A(1)Z_R)$ with the literal actual and
+reference factors. Then for $1\leq m\leq4$,
+\begin{equation}\label{eq:ym-sourced-full-four-response}
+ \sum_{\mathbf k\ {\rm held},\;k_i\notin X}
+   \beta^{-m/2}e^{2\eta\tau_{\rm S}(o_{\mathcal C},\mathbf k)}
+   \sup_{\text{unit frames}}|D_{\mathbf k} a_F|
+ \leq C\|F_0\|_\infty e^{-cp^2/4}.
+\end{equation}
+Here the sum is over all ordered tuples including
+repeated roots. The constant precedes thermal window
+parameters, volume, flat retention, boundary data,
+seed, source and frames. The coupling threshold can
+depend on the fixed collar and support radii and the
+window parameters.
+
+\emph{Ordered contacts and connected derivatives.}
+For any nonempty set of slots $J$ the log partition
+derivative is the sum over partitions $\pi$ of $J$ of
+$\kappa(H_B:B\in\pi)$. The derivative of the expectation
+of a fixed mark $G$ uses $\kappa(G,H_B:B\in\pi)$.
+Both formulas follow by taking the indicated mixed
+derivatives of $\log\int e^{tG}e^{\ell(\mathbf z)}$,
+where $\ell(\mathbf z)$ is the exact rotated log
+weight. In the marked formula the derivative in $t$
+is taken once. These formulas also give the contact
+terms when two slots coincide. For the actual law use
+\eqref{eq:ym-sourced-five-cumulants} and
+\eqref{eq:ym-sourced-wide-contact-row}. A factor $H_{B,f}$
+centered at its first slot joins each remaining slot
+to that center with length at most $R_f$. The cost
+of these legs at rate $a$ fits $4a R_f$ for all orders
+used here. The resulting network spans all slots and
+the mark's center when present, so its length is at
+least their Steiner length. The same bound covers a
+single direct contact. For instance put
+\[
+ B_*=\max\bigl(1,\max_{2\leq n\leq5}(J_n+C_n)\bigr)
+              \max_{1\leq m\leq5}
+                   \left(1+\sum_{\pi\in\mathcal P_m}S^{|\pi|}\right).
+\]
+Require $\beta^5\widehat b_5\leq1$ at the enlarged
+warm-pin budget. Then for actual and warm-pinned
+normalizers the unmarked bound at orders $1$ to $5$
+is $B_*\beta^{|J|}e^{-a\tau_{\rm S}(\mathbf k_J)}$.
+For the actual marked law and $0\leq |J|\leq4$ the bound is
+\[
+ B_*\beta^{|J|}\sqrt{|X_G|}\,e^{w r_G}
+ e^{-a\tau_{\rm S}(o_G,\mathbf k_J)}
+ \bigl[\sqrt{\nu(G^2)}+\beta^5 b_5\|G\|_\infty\bigr],
+\]
+where $X_G$ is a nonempty support enclosed about
+$o_G$ with radius $r_G$. Order zero follows
+from Cauchy--Schwarz. The bound includes the exact
+thermal weights on both kernels.
+
+\emph{Full trial normalization.}
+For a fixed set $W$ of warm collar values as in the
+first-response comparison, keep that set fixed in the
+rotations. It has $\nu(W)\geq1/2$ at the base point.
+Write $Z_A^W$ for the restricted integral, so
+$\log Z_A^W-\log Z_A=\log \nu(W)$ as functions of the
+rotation parameters. Apply the marked bound with $1_W$
+and differentiate this logarithm. Its coefficient for
+a partition with $k$ blocks has absolute value at most
+$2^k(k-1)!$ at the base point. Every factor is anchored
+at $o_{\mathcal C}$. The union of those trees spans all
+the slots and the collar center.
+
+For $v\in W$ write $Z_v$ for the actual partition with
+the collar pinned at $v$, and $Z_1=A(1)$. For each
+nonempty set $J$ of orders one to four, compare
+$D_J(\log Z_v-\log Z_1)$ along warm one-root arcs.
+The arc derivative is an additional slot at the
+collar root. All intervening pins meet the enlarged
+budget. Joining that slot to $o_{\mathcal C}$ costs
+at most $e^{a r_{\mathcal C}}$ and the total lengths
+are at most $\pi Q_\epsilon(r_{\mathcal C})$. Thus
+\[
+ |D_J(\log Z_v-\log Z_1)|
+ \leq \pi Q_\epsilon(r_{\mathcal C})B_*e^{a r_{\mathcal C}}
+     \beta^{|J|+1}e^{-a\tau_{\rm S}(o_{\mathcal C},\mathbf k_J)} .
+\]
+In the difference $\log Z_A^W-\log Z_1$, the
+rotation-dependent part is the logarithm of the
+$\nu(\cdot\mid W)$-expectation of
+$\exp(\Delta_v(\mathbf z)-\Delta_v(0))$ with
+$\Delta_v=\log Z_v-\log Z_1$.
+The expectation here uses the base-point warm law.
+Applying the partition formula to this logarithm
+sums cumulants of the displayed differences,
+including their dependence on $v$. Each block
+brings its own anchored tree.
+
+For $\log Z_R-\log R(1)$ use the same log-exponential
+identity with the exact base-point reference on
+the free collar. The derivatives of the difference
+$\log R(v)-\log R(1)$ retain only factors meeting
+$\mathcal C$. The leg to the first such collar root
+and the legs to the other slots use at most
+$|J|R_f$, at rate $a$, in addition to
+$a r_{\mathcal C}$. The contact row gives the bound
+$2S e^{a r_{\mathcal C}}\beta^{|J|}
+ e^{-a\tau_{\rm S}(o_{\mathcal C},\mathbf k_J)}$.
+This retains both complete reference energies.
+Combining the three comparisons gives
+\[
+ |D_J\log u|\leq R_*\beta^{2|J|}
+                      e^{-a\tau_{\rm S}(o_{\mathcal C},\mathbf k_J)} .
+\]
+One choice of $R_*$ is
+$3\max_{1\leq m\leq4}\sum_{\pi\in\mathcal P_m}M_{|\pi|}L_*^{|\pi|}$,
+where $L_*$ is the maximum of $1$,
+$4B_*\sqrt{Q_\epsilon(r_{\mathcal C})}e^{w r_{\mathcal C}}$,
+$\pi Q_\epsilon(r_{\mathcal C})B_*e^{a r_{\mathcal C}}$,
+and $2S e^{a r_{\mathcal C}}$.
+Here $\beta^{|J|+|\pi|}\leq\beta^{2|J|}$ and
+$(k-1)!\leq M_k$. The reference and warm comparisons
+use positive normalized measures throughout.
+
+Finally expand $D_I(u\nu F)$ by the ordered subset
+product rule, and expand each derivative of $u$
+using the partitions of the differentiated slots
+in $e^{\log u}$. Every tree remains anchored at
+$o_{\mathcal C}$. The resulting bound is a constant
+times
+\[
+ u\beta^{2m}e^{-a\tau_{\rm S}(o_{\mathcal C},\mathbf k)}
+          \bigl(\sqrt{\nu(F^2)}+\beta^5 b_5\|F\|_\infty\bigr).
+\]
+Use $u\leq2e$, the seed bound on $\nu(M\ne0)$, and
+$b_5\leq e^{-\tau\beta/2}$ at sufficiently large coupling.
+The fixed powers of $\beta$ fit the loss from
+$e^{-cp^2/2}$ to $e^{-cp^2/4}$. For the spatial row use
+$a-2\eta=\eta/4$ and
+$\tau_{\rm S}(o_{\mathcal C},\mathbf k)
+ \geq m^{-1}\sum_{i=1}^m d(o_{\mathcal C},k_i)$.
+The remaining sum costs at most $N(\eta/16)^m$.
+This proves \eqref{eq:ym-sourced-full-four-response}.
+As for order two, a fixed sign test for each differentiated
+free-collar density yields the same total-variation row.
+This analytic estimate covers the literal one-seed law
+with held slots outside $X$. The connected activity sum
+with the additional support-cardinality weight and its
+extension to several seeds remain open.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -26403,7 +26912,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/d24c227c2873ac5ee9f44d8490a1d4e01183e159/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{d24c227c28}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/5b2cf879a5fc924e9214ce638907dfcc6d5f119c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{5b2cf879a5}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -26524,20 +27033,21 @@ transports it to the exact weighted law with product rooted Haar base
 measure, and bounds the even moments of the thermal score. Its two-patch log-partition estimate
 is \eqref{eq:ym-incoming-patch-bound}.
 \ymlean{WilsonHistoryHessianUpper} gives the upper form
-\eqref{eq:ym-history-second-hessian-upper} and coercivity at eight times
-the fixed spatial rate. The product-face covariance proof and its
-sourced interior estimate \eqref{eq:ym-sourced-interior-cov-weighted}
-are analytic. \ymlean{WilsonReplicaPartition} gives the quantitative
-mixed-increment shell estimate and \ymprob{ReplicaSwitchingMeasure}
-gives the exact finite-active-set probabilities for a summable family
-of positive activation factors. Its three-replica identity and cyclic
-cancellation give the terms of the conditioned third cumulant.
+\eqref{eq:ym-history-second-hessian-upper}.
+\ymlean{WilsonConditionalWindingSource} bounds the projected diameter
+of each winding pair's support by its path cost.
+\ymlean{WilsonCollarWindingSource} verifies the full sourced regular
+Hessian bound for log weights with Lipschitz rate $32\eta$.
+\ymlean{WilsonReplicaPartition} gives the mixed-increment shell
+estimate and \ymprob{ReplicaSwitchingMeasure} gives the exact
+finite-active-set probabilities for summable positive activations.
+It also verifies the signed coefficient cancellation for cuts
+with any positive block counts on both sides.
 \ymlean{WilsonReplicaPaths} checks the shell row with a single flag
-and multiple arms. The sourced covariance, third cumulant and
-normalized response bounds
-\eqref{eq:ym-sourced-exterior-means},
-\eqref{eq:ym-sourced-third-cumulant} and
-\eqref{eq:ym-sourced-full-second-response} are analytic applications.
+and several arms. The product-face covariance,
+full-Haar cumulants \eqref{eq:ym-sourced-five-cumulants}
+and normalized remote responses \eqref{eq:ym-sourced-full-four-response}
+are analytic applications of these results.
 \ymlean{WilsonFlatPriorResponse} proves
 \path{tendsto_retainedScore_moment}, \path{tendsto_retainedScore_variance},
 \path{tendsto_generatedCurvature} and \path{eventually_constantScore_variance_gt}.

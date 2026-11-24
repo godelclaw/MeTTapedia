@@ -1576,18 +1576,16 @@ response for disjoint thermal retained patches is
 [bounded in Lean](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonIncomingMixedResponse.lean)
 by a spatial sum of local score covariances under the original older
 Haar law. The
-[second-order history Hessian bound](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonHistoryHessianUpper.lean)
-fits eight times the fixed spatial rate. The paper bounds the
-interior covariance by a product-face argument and the exterior
-means by exact activations of summable winding factors. Three
-replicas give an analytic Steiner bound for the third cumulant
-under the complete sourced law. At flat retention this pays the
-normalized first and second responses of one bad seed to held
-roots outside its support at the fixed spatial weight. The
-second response holds in total variation on the free current
-collar and keeps both common-trial normalizers and the ordered
-contacts. Higher spatial responses and connected support
-summability remain open.
+[sourced regular Hessian bound](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonCollarWindingSource.lean)
+fits logarithmic weights at thirty-two times the fixed spatial
+rate. The paper uses this bound and exact Haar replica activations
+to prove analytic Steiner decay for cumulants through five marks.
+At flat retention the first four normalized responses of one
+bad seed to held roots outside its support are spatially
+summable in total variation on the free current collar. The
+estimate keeps both common-trial normalizers and the ordered
+contacts. The cardinality-weighted connected activity estimate
+and its extension to several seeds remain open.
 
 ## Status discipline
 
