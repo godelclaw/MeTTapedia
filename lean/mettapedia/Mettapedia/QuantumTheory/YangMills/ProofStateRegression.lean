@@ -2357,6 +2357,7 @@ end Mettapedia
 #check Mettapedia.ProbabilityTheory.FiniteWitnesses.activeWalkConnection_of_sign_connection
 #check Mettapedia.ProbabilityTheory.FiniteWitnesses.incidence_connection_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonReplicaPaths.step_row_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonReplicaPaths.flag_arms_row_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonReplicaPaths.chartTail_budget_le_half
 #check Mettapedia.QuantumTheory.YangMills.WilsonReplicaPaths.region_flag_connection_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonCollarPartition.chartPartition_full_eq
@@ -2461,6 +2462,8 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonHistoryHessianUpper.fixedLogHamiltonian_at_eight_frozen_rates
 #check Mettapedia.QuantumTheory.YangMills.WilsonReplicaPartition.abs_shellIncrement_succ_le_of_mixed
 #check Mettapedia.ProbabilityTheory.ReplicaSwitching.hasSum_finiteActiveWeight_required
+#check Mettapedia.ProbabilityTheory.ReplicaSwitching.replicaThirdCumulant_decomposition
+#check Mettapedia.ProbabilityTheory.ReplicaSwitching.integral_sum_mul_replicaCenter_eq_zero
 
 #check Mettapedia.QuantumTheory.YangMills.WilsonFlatPriorResponse.tendsto_retainedScore_moment
 #check Mettapedia.QuantumTheory.YangMills.WilsonFlatPriorResponse.tendsto_retainedScore_variance

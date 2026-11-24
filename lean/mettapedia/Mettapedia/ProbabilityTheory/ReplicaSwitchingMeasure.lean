@@ -133,6 +133,96 @@ theorem hasSum_finiteActiveWeight (l : I → ℝ) (hl : ∀ i, 0 ≤ l i) (hs : 
 
 end FiniteActiveSets
 
+section ThreeReplicas
+
+/-- Mean of a column indexed by three replicas. -/
+def replicaMean (F : Fin 3 → ℝ) : ℝ := (∑ i, F i) / 3
+
+def replicaCenter (F : Fin 3 → ℝ) (i : Fin 3) : ℝ := F i - replicaMean F
+
+/-- The usual unbiased sample covariance with three observations. -/
+def replicaCovariance (F G : Fin 3 → ℝ) : ℝ :=
+  (∑ i, replicaCenter F i * replicaCenter G i) / 2
+
+/-- The unbiased third joint cumulant with three observations. -/
+def replicaThirdCumulant (F G H : Fin 3 → ℝ) : ℝ :=
+  3 / 2 * ∑ i, replicaCenter F i * replicaCenter G i * replicaCenter H i
+
+/-- For independent conditional replicas, the coincidences of replica
+indices split the third response into conditional third cumulants, three
+conditional covariance terms, and the centered product of the means.
+`T` gives the conditional third cumulants, `C₁₂,C₁₃,C₂₃` the conditional
+covariances, and `F,G,H` the conditional means of the three marks. -/
+theorem replicaThirdCumulant_decomposition (T C₁₂ C₁₃ C₂₃ F G H : Fin 3 → ℝ) :
+    (∑ i, (T i + C₁₂ i * H i + C₁₃ i * G i + C₂₃ i * F i + F i * G i * H i)) / 3 -
+    (∑ i, ∑ j, if i = j then 0 else
+      (C₁₂ i + F i * G i) * H j + (C₁₃ i + F i * H i) * G j +
+        (C₂₃ i + G i * H i) * F j) / 6 +
+    (∑ i, ∑ j, ∑ k, if i ≠ j ∧ i ≠ k ∧ j ≠ k then F i * G j * H k else 0) / 3 =
+    replicaMean T + replicaCovariance C₁₂ H + replicaCovariance C₁₃ G +
+      replicaCovariance C₂₃ F + replicaThirdCumulant F G H := by
+  have h₀₂ : (0 : Fin 3) ≠ 2 := by decide
+  have h₂₀ : (2 : Fin 3) ≠ 0 := h₀₂.symm
+  have h₁₂ : (1 : Fin 3) ≠ 2 := by decide
+  have h₂₁ : (2 : Fin 3) ≠ 1 := h₁₂.symm
+  norm_num [replicaMean, replicaCovariance, replicaThirdCumulant, replicaCenter,
+    Fin.sum_univ_three, h₀₂, h₂₀, h₁₂, h₂₁] <;> ring
+
+private lemma replicaCenter_cyclic (F : Fin 3 → ℝ) (i : Fin 3) :
+    replicaCenter (fun j => F (j + 1)) i = replicaCenter F (i + 1) := by
+  have h₀ : (0 : Fin 3) + 1 = 1 := by decide
+  have h₁ : (1 : Fin 3) + 1 = 2 := by decide
+  have h₂ : (2 : Fin 3) + 1 = 0 := by decide
+  simp only [replicaCenter, replicaMean, Fin.sum_univ_three, h₀, h₁, h₂]
+  ring
+
+private lemma replicaCenter_sum_cyclic (F : Fin 3 → ℝ) (i : Fin 3) :
+    replicaCenter F i + replicaCenter F (i + 1) + replicaCenter F (i + 1 + 1) = 0 := by
+  have h₀ : (0 : Fin 3) + 1 = 1 := by decide
+  have h₁ : (1 : Fin 3) + 1 = 2 := by decide
+  have h₂ : (2 : Fin 3) + 1 = 0 := by decide
+  have hi : i.val = 0 ∨ i.val = 1 ∨ i.val = 2 := by omega
+  have hi' : i = 0 ∨ i = 1 ∨ i = 2 := by
+    rcases hi with h | h | h
+    · exact Or.inl (Fin.ext h)
+    · exact Or.inr (Or.inl (Fin.ext h))
+    · exact Or.inr (Or.inr (Fin.ext h))
+  rcases hi' with rfl | rfl | rfl <;>
+    simp only [replicaCenter, replicaMean, Fin.sum_univ_three, h₀, h₁, h₂] <;> ring
+
+/-- Cycling the three labels of one isolated mark annihilates its
+centered pairing against any invariant vector. The vector can include
+the other centered columns and the weight of the active factors. -/
+theorem integral_sum_mul_replicaCenter_eq_zero {Ω : Type*} [MeasurableSpace Ω]
+    (ν : Measure Ω) (switch : Ω → Ω) (hs : MeasurePreserving switch ν ν)
+    (F A : Ω → Fin 3 → ℝ) (hF : ∀ x i, F (switch x) i = F x (i + 1))
+    (hA : ∀ x i, A (switch x) i = A x i)
+    (hI : Integrable (fun x => ∑ i, replicaCenter (F x) i * A x i) ν) :
+    (∫ x, ∑ i, replicaCenter (F x) i * A x i ∂ν) = 0 := by
+  let p (x : Ω) := ∑ i, replicaCenter (F x) i * A x i
+  have hc (x : Ω) (i : Fin 3) : replicaCenter (F (switch x)) i = replicaCenter (F x) (i + 1) := by
+    rw [show F (switch x) = (fun j => F x (j + 1)) from funext (hF x)]
+    exact replicaCenter_cyclic _ _
+  have hsum (x : Ω) : p x + p (switch x) + p (switch (switch x)) = 0 := by
+    simp only [p, hc, hA, ← sum_add_distrib, ← add_mul, replicaCenter_sum_cyclic, zero_mul, sum_const_zero]
+  have hm (f : Ω → ℝ) (hf : Integrable f ν) : (∫ x, f (switch x) ∂ν) = ∫ x, f x ∂ν := by
+    rw [← integral_map hs.aemeasurable (by rw [hs.map_eq]; exact hf.aestronglyMeasurable), hs.map_eq]
+  let p₁ (x : Ω) := p (switch x)
+  let p₂ (x : Ω) := p₁ (switch x)
+  have hp : Integrable p ν := hI
+  have h₁ : Integrable p₁ ν := hs.integrable_comp_of_integrable hp
+  have h₂ : Integrable p₂ ν := hs.integrable_comp_of_integrable h₁
+  have hz : (∫ x, ((p + p₁) + p₂) x ∂ν) = 0 := by
+    change (∫ x, (p x + p (switch x)) + p (switch (switch x)) ∂ν) = 0
+    simp [hsum]
+  have h₁p : (∫ x, p₁ x ∂ν) = ∫ x, p x ∂ν := hm p hp
+  have h₂p : (∫ x, p₂ x ∂ν) = ∫ x, p₁ x ∂ν := hm p₁ h₁
+  rw [integral_add' (hp.add h₁) h₂, integral_add' hp h₁, h₂p, h₁p] at hz
+  change (∫ x, p x ∂ν) = 0
+  linarith only [hz]
+
+end ThreeReplicas
+
 end Mettapedia.ProbabilityTheory.ReplicaSwitching
 
 namespace Mettapedia.ProbabilityTheory.FiniteWitnesses

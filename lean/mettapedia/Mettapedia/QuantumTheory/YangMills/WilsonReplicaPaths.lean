@@ -126,16 +126,88 @@ theorem stepBudget_nonneg {η K : ℝ} (hη : 0 < η) (hK : 0 ≤ K) (j : ℕ) :
   positivity
 
 private theorem sum_exp_radii_le {η : ℝ} (hη : 0 < η) (R : ℕ) :
-    (∑ s : Fin R, Real.exp ((-η/8)*(s.val : ℝ))) ≤ 1/(1-Real.exp (-η/8)) := by
-  let q := Real.exp (-η/8)
+    (∑ s : Fin R, Real.exp (-η*(s.val : ℝ))) ≤ 1/(1-Real.exp (-η)) := by
+  let q := Real.exp (-η)
   have hq : q < 1 := Real.exp_lt_one_iff.mpr (by linarith)
-  have he (s : Fin R) : Real.exp ((-η/8)*(s.val : ℝ)) = q^s.val := by
+  have he (s : Fin R) : Real.exp (-η*(s.val : ℝ)) = q^s.val := by
     rw [mul_comm, Real.exp_nat_mul]
   simp_rw [he]
   rw [Fin.sum_univ_eq_sum_range]
   apply (le_div_iff₀ (sub_pos.mpr hq)).mpr
   have h := geom_sum_mul q R
-  nlinarith only [h, pow_nonneg (Real.exp_nonneg (-η/8)) R]
+  nlinarith only [h, pow_nonneg (Real.exp_nonneg (-η)) R]
+
+/-- Enter a shell flag at one root and leave it along the given number
+of arms. Charge the shell only once, including at a branching flag.
+The excess of the shell exponent over all incidences gives the
+geometric radius sum. -/
+theorem flag_arms_row_le (R : ℕ) (x : I) (arms : ℕ)
+    {ε δ ρ A : ℝ} (hε : 0 < ε) (hδ : 0 ≤ δ) (hA : 0 ≤ A)
+    (hgap : 0 < ρ - ((arms+1 : ℕ) : ℝ)*(ε+δ)) :
+    (∑ a : Flag I R, if x ∈ flagSupport I a then
+      Real.exp (δ*dist (origin n j x.val) (origin n j a.1.val)) *
+        (A*Real.exp (-ρ*(a.2.val : ℝ))) *
+        (∑ y ∈ flagSupport I a, Real.exp (δ*dist (origin n j a.1.val) (origin n j y.val)))^arms
+        else 0) ≤
+    A*(volumeFactor ε j)^(arms+1)*Real.exp (4*((arms+1 : ℕ) : ℝ)*(ε+δ)) /
+      (1-Real.exp (-(ρ-((arms+1 : ℕ) : ℝ)*(ε+δ)))) := by
+  let M := volumeFactor ε j
+  let gap := ρ - ((arms+1 : ℕ) : ℝ)*(ε+δ)
+  let U (s : Fin R) := M*Real.exp ((ε+δ)*((s.val : ℝ)+4))
+  let W := A*M^(arms+1)*Real.exp (4*((arms+1 : ℕ) : ℝ)*(ε+δ))
+  have hM := volumeFactor_nonneg hε j
+  have hU (s : Fin R) : 0 ≤ U s := mul_nonneg hM (Real.exp_nonneg _)
+  have hW : 0 ≤ W := by dsimp [W]; positivity
+  have hs (s : Fin R) :
+      (∑ i : I, if x ∈ flagSupport I (i,s) then
+        Real.exp (δ*dist (origin n j x.val) (origin n j i.val)) *
+          (A*Real.exp (-ρ*(s.val : ℝ))) *
+          (∑ y ∈ flagSupport I (i,s), Real.exp (δ*dist (origin n j i.val) (origin n j y.val)))^arms
+          else 0) ≤ W*Real.exp (-gap*(s.val : ℝ)) := by
+    let B := A*Real.exp (-ρ*(s.val : ℝ))
+    have hB : 0 ≤ B := by dsimp [B]; positivity
+    have he (i : I) : x ∈ flagSupport I (i,s) ↔
+        i ∈ rootBall I (origin n j x.val) ((s.val : ℝ)+4) := by
+      simp only [flagSupport, mem_rootBall]
+      rw [dist_comm]
+    simp_rw [he, ← Finset.sum_filter]
+    rw [filter_mem_eq_inter, univ_inter]
+    calc
+      _ ≤ ∑ i ∈ rootBall I (origin n j x.val) ((s.val : ℝ)+4),
+          Real.exp (δ*dist (origin n j x.val) (origin n j i.val))*B*(U s)^arms := by
+        apply sum_le_sum
+        intro i _
+        apply mul_le_mul_of_nonneg_left _ (mul_nonneg (Real.exp_nonneg _) hB)
+        apply pow_le_pow_left₀ (sum_nonneg fun _ _ => Real.exp_nonneg _)
+        exact sum_exp_rootBall_le I hε hδ _ _
+      _ ≤ U s*B*(U s)^arms := by
+        rw [← sum_mul, ← sum_mul]
+        exact mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_right (sum_exp_rootBall_le I hε hδ _ _) hB) (pow_nonneg (hU s) _)
+      _ = W*Real.exp (-gap*(s.val : ℝ)) := by
+        calc
+          _ = B*(U s)^(arms+1) := by rw [pow_succ]; ring
+          _ = _ := by
+            have he :
+                Real.exp (-ρ*(s.val : ℝ)) *
+                    Real.exp (((arms+1 : ℕ) : ℝ)*((ε+δ)*((s.val : ℝ)+4))) =
+                  Real.exp (4*((arms+1 : ℕ) : ℝ)*(ε+δ))*Real.exp (-gap*(s.val : ℝ)) := by
+              rw [← Real.exp_add, ← Real.exp_add]
+              congr 1
+              dsimp only [gap]
+              ring
+            calc
+              _ = A*M^(arms+1)*(Real.exp (-ρ*(s.val : ℝ)) *
+                  Real.exp (((arms+1 : ℕ) : ℝ)*((ε+δ)*((s.val : ℝ)+4)))) := by
+                dsimp only [B, U]
+                rw [mul_pow, ← Real.exp_nat_mul]
+                ring
+              _ = _ := by rw [he]; dsimp [W]; ring
+  rw [Fintype.sum_prod_type, Finset.sum_comm (s := (univ : Finset I))]
+  refine (sum_le_sum fun s _ => hs s).trans ?_
+  rw [← mul_sum]
+  exact (mul_le_mul_of_nonneg_left (sum_exp_radii_le hgap R) hW).trans_eq (by
+    rw [div_eq_mul_one_div W])
 
 /-- The weighted transition sum is uniform in the torus, free subset,
 and the number of radii used by the finite telescoping expansion. -/
@@ -150,10 +222,8 @@ theorem step_row_le {η β K : ℝ} (hη : 0 < η) (hβ : 1 ≤ β) (hK : 0 ≤ 
   let ε := η/8
   let δ := η/4
   let M := volumeFactor ε j
-  let U (s : ℕ) := M*Real.exp ((ε+δ)*((s:ℝ)+4))
   have hε : 0 < ε := by dsimp [ε]; positivity
   have hδ : 0 ≤ δ := by dsimp [δ]; positivity
-  have hU (s : ℕ) : 0 ≤ U s := mul_nonneg (volumeFactor_nonneg hε j) (Real.exp_nonneg _)
   have hshort : (∑ y : (shortGraph I).neighborSet x,
       Real.exp (δ*dist (origin n j x.val) (origin n j y.val.val))) ≤ M*Real.exp (9*η/2) := by
     rw [sum_neighborSet (shortGraph I) x
@@ -165,46 +235,24 @@ theorem step_row_le {η β K : ℝ} (hη : 0 < η) (hβ : 1 ≤ β) (hK : 0 ≤ 
     have he := sum_exp_rootBall_le I hε hδ (origin n j x.val) 12
     have hx : (ε+δ)*12 = 9*η/2 := by dsimp [ε,δ]; ring
     rwa [hx] at he
-  have hflag (s : Fin R) :
-      (∑ i : I, if x ∈ flagSupport I (i,s) then
-        Real.exp (δ*dist (origin n j x.val) (origin n j i.val))*flagBound η β K j s.val*
-          (∑ y ∈ flagSupport I (i,s), Real.exp (δ*dist (origin n j i.val) (origin n j y.val))) else 0) ≤
-      4*β^2*K*M^3*Real.exp (3*η)*Real.exp ((-η/8)*(s.val : ℝ)) := by
-    let B := flagBound η β K j s.val
-    have hB : 0 ≤ B := flagBound_nonneg hη hK _ _
-    have he (i : I) : x ∈ flagSupport I (i,s) ↔
-        i ∈ rootBall I (origin n j x.val) ((s.val:ℝ)+4) := by
-      simp only [flagSupport, mem_rootBall]
-      rw [dist_comm]
-    simp_rw [he, ← Finset.sum_filter]
-    rw [filter_mem_eq_inter, univ_inter]
-    calc
-      _ ≤ ∑ i ∈ rootBall I (origin n j x.val) ((s.val:ℝ)+4),
-          Real.exp (δ*dist (origin n j x.val) (origin n j i.val))*B*U s.val := by
-        apply sum_le_sum
-        intro i _
-        exact mul_le_mul_of_nonneg_left (sum_exp_rootBall_le I hε hδ _ _)
-          (mul_nonneg (Real.exp_nonneg _) hB)
-      _ ≤ B*U s.val*U s.val := by
-        rw [←Finset.sum_mul, ←Finset.sum_mul]
-        exact mul_le_mul_of_nonneg_right
-          (mul_le_mul_of_nonneg_right (sum_exp_rootBall_le I hε hδ _ _) hB) (hU _)
-          |>.trans_eq (by ring)
-      _ = _ := by
-        dsimp only [B, flagBound, U, M, ε, δ]
-        have hx : -(7*η/8)*(s.val:ℝ) + (η/8+η/4)*((s.val:ℝ)+4) +
-            (η/8+η/4)*((s.val:ℝ)+4) = 3*η+(-η/8)*(s.val:ℝ) := by ring
-        calc
-          _ = (4*β^2*K*(volumeFactor (η/8) j)^3) *
-              (Real.exp (-(7*η/8)*(s.val:ℝ)) * Real.exp ((η/8+η/4)*((s.val:ℝ)+4)) *
-                Real.exp ((η/8+η/4)*((s.val:ℝ)+4))) := by ring
-          _ = _ := by rw [←Real.exp_add, ←Real.exp_add, hx, Real.exp_add]; ring
-  rw [Fintype.sum_prod_type, Finset.sum_comm (s := (univ : Finset I))]
-  have hseries : (∑ s : Fin R, 4*β^2*K*M^3*Real.exp (3*η)*Real.exp ((-η/8)*(s.val : ℝ))) ≤
-      4*β^2*K*M^3*Real.exp (3*η)/(1-Real.exp (-η/8)) := by
-    rw [←Finset.mul_sum, div_eq_mul_one_div (4*β^2*K*M^3*Real.exp (3*η))]
-    exact mul_le_mul_of_nonneg_left (sum_exp_radii_le hη R) (by positivity [volumeFactor_nonneg hε j])
-  have hlong := (sum_le_sum (fun s _ => hflag s)).trans hseries
+  have hrate : 7*η/8 - 2*(ε+δ) = η/8 := by dsimp [ε, δ]; ring
+  have hsize : 4*2*(ε+δ) = 3*η := by dsimp [ε, δ]; ring
+  have hgap : 0 < 7*η/8 - (((1+1 : ℕ) : ℝ))*(ε+δ) := by
+    norm_num only [Nat.reduceAdd, Nat.cast_ofNat]
+    rw [hrate]
+    positivity
+  have hrow := flag_arms_row_le I R x 1 hε hδ
+    (show 0 ≤ 4*β^2*K*M by positivity [volumeFactor_nonneg hε j]) hgap
+  simp only [pow_one, Nat.reduceAdd, Nat.cast_ofNat, hsize, hrate] at hrow
+  have hlong :
+      (∑ a : Flag I R, if x ∈ flagSupport I a then
+        Real.exp (δ*dist (origin n j x.val) (origin n j a.1.val))*flagBound η β K j a.2.val *
+          (∑ y ∈ flagSupport I a, Real.exp (δ*dist (origin n j a.1.val) (origin n j y.val)))
+          else 0) ≤ 4*β^2*K*M^3*Real.exp (3*η)/(1-Real.exp (-η/8)) := by
+    convert hrow using 1
+    · simp only [M, ε, flagBound]
+    · dsimp only [M]
+      ring
   apply (add_le_add hshort hlong).trans
   unfold stepBudget
   rw [mul_add]
