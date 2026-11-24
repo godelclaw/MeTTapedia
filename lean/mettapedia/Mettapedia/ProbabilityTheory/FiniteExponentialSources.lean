@@ -194,6 +194,41 @@ lemma power_le_shifted_exp {x h : ℝ} (hx : 0≤x) (hh : 0≤h) (k : ℕ) :
     _≤(2*h)^k+(2^k*(k.factorial:ℝ))*Real.exp (x-h):=
       le_add_of_nonneg_left (by positivity)
 
+/-- One selected-set exponential moment bounds all mixed powers on that
+set with a separate factorial for each coordinate. The positive orders
+allow the entropy of the set to be bounded by the total order. -/
+theorem integral_prod_pow_le_of_exp_sum_le {ι Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) (s : Finset ι) (X : ι → Ω → ℝ) (k : ι → ℕ) {H : ℝ}
+    (hH : 0 ≤ H) (hX : ∀ i ∈ s, ∀ x, 0 ≤ X i x)
+    (hk : ∀ i ∈ s, 0 < k i)
+    (hi : Integrable (fun x => Real.exp (∑ i ∈ s, X i x)) μ)
+    (hm : (∫ x, Real.exp (∑ i ∈ s, X i x) ∂μ) ≤ Real.exp (H*s.card)) :
+    (∫ x, ∏ i ∈ s, (X i x)^(k i) ∂μ) ≤
+      (∏ i ∈ s, ((k i).factorial:ℝ)) * Real.exp (H*∑ i ∈ s, (k i:ℝ)) := by
+  let C : ℝ := ∏ i ∈ s, ((k i).factorial:ℝ)
+  have hC : 0 ≤ C := Finset.prod_nonneg (fun _ _ => Nat.cast_nonneg _)
+  have hprod (x : Ω) : (∏ i ∈ s, (X i x)^(k i)) ≤ C * Real.exp (∑ i ∈ s, X i x) := by
+    calc
+      _ ≤ ∏ i ∈ s, ((k i).factorial:ℝ) * Real.exp (X i x) :=
+        Finset.prod_le_prod (fun i hi => pow_nonneg (hX i hi x) _)
+          (fun i hi => by
+            simpa only [mul_comm] using
+              (div_le_iff₀ (by positivity : (0:ℝ) < ((k i).factorial:ℝ))).mp
+                (Real.pow_div_factorial_le_exp (X i x) (hX i hi x) (k i)))
+      _ = _ := by rw [Finset.prod_mul_distrib, Real.exp_sum]
+  have hn : (s.card:ℝ) ≤ ∑ i ∈ s, (k i:ℝ) := by
+    calc
+      (s.card:ℝ) = ∑ _ ∈ s, (1:ℝ) := by simp
+      _ ≤ _ := Finset.sum_le_sum (fun i hi => by exact_mod_cast (Nat.succ_le_of_lt (hk i hi)))
+  calc
+    _ ≤ ∫ x, C * Real.exp (∑ i ∈ s, X i x) ∂μ :=
+      integral_mono_of_nonneg (ae_of_all _ fun x =>
+        Finset.prod_nonneg (fun i hi => pow_nonneg (hX i hi x) _)) (hi.const_mul C)
+          (ae_of_all _ hprod)
+    _ = C * (∫ x, Real.exp (∑ i ∈ s, X i x) ∂μ) := integral_const_mul ..
+    _ ≤ C * Real.exp (H*s.card) := mul_le_mul_of_nonneg_left hm hC
+    _ ≤ _ := mul_le_mul_of_nonneg_left
+      (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hn hH)) hC
 
 /-- A common external mark retains the selected-set expectation budget. -/
 lemma integral_weighted_mixture_le {ι Ω : Type*} [DecidableEq ι] [MeasurableSpace Ω]
