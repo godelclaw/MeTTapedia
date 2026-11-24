@@ -7129,6 +7129,16 @@ one half of the weighted exterior mean product is bounded by the
 regular exponential estimate. The exterior product remains in the
 exact sector law.
 
+[WilsonReplicaExterior.lean](WilsonReplicaExterior.lean) bounds this
+product by switching the actual shell weights under the exterior Haar
+and Dirac reference. The flags are sampled conditionally on the original
+pair. A single path event pays the sum over the realized sectors.
+`abs_covariance_curved_pinnedLaw_le` gives exponential covariance decay
+under the full pinned Haar law, for bounded continuous marks supported
+within radius four. The condition on the retained plaquette chord, the
+pin budget and the explicit coupling threshold precede spatial volume.
+The constants depend on history depth.
+
 [WilsonSelectedHistoryResponse.lean](WilsonSelectedHistoryResponse.lean)
 uses two-sided Haar translations of the free roots to compute the
 signed Hessian at arbitrary retained fields and selected logs of norm

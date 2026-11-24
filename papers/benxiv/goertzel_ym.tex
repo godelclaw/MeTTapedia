@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5a6c8079fd8ff34a426ee8c65e6ea9c15625811d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5a6c8079fd8ff34a426ee8c65e6ea9c15625811d/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a7eda5e06ee529d48dbbcf5d4e419d00505cb836/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a7eda5e06ee529d48dbbcf5d4e419d00505cb836/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -20258,9 +20258,13 @@ root potential times \(\beta\) on the interacting collar to be at most
 arbitrarily many finite flag radii. Lean proves a row factor at most
 one half for \(\beta\geq\max\{1,2[H+\log(1+32D_{\exp}/\tau^2)]/\tau\}\).
 This row threshold depends on the fixed depth and precedes volume.
-The exact covariance sum over the bad masks is formalized. The regular
-interior part has the full-law bound below. The estimate on the remaining
-exterior mean products via the flags and marked paths is analytic.
+\ymprob{ReplicaSwitchingMeasure} proves the integrated switching inequality
+with the exact conditional label probabilities. In \ymlean{WilsonReplicaExterior}
+the exterior-only cost and the partition at the original pins form the
+invariant weight. The two regional shell products give the remaining
+weight. Every realized mask uses the same flag index, with zero
+activation probability for unused flags. The sum of the sector connection masses
+is bounded by one connection event under the original Haar pair.
 
 \paragraph{Exact shell factors and thermal boundary increments.}
 \ymlean{WilsonCollarPartition} constructs the interacting regional
@@ -20615,8 +20619,44 @@ regular chart hypotheses above, Lean proves
 \]
 The two interior covariances satisfy the chart estimate for almost every
 exterior in its actual sector. The mass identity sums the estimate
-without a factor counting all masks. The mean product still needs its
-separate bound by connected marked paths.
+without a factor counting all masks.
+
+\paragraph{Full pinned covariance at curved retained fields.}
+\ymlean{WilsonReplicaExterior} bounds the exterior term in this identity.
+Fix \(0<\alpha\leq8\) and history depth \(j\). Write \(\lambda\) for the
+certified heat-bath rate with Hessian coefficients
+\(\gamma_j/2\) and \path{rowBudget} in units of \(\beta\), and put
+\(\eta=\lambda/32\). Choose a positive radius \(r\) with \(3r\) at most the
+curved chart radius and fix thermal budgets \(u_V,u_P\geq0\). The retained
+plaquette chord bound \(\theta\) satisfies
+\(0\leq\theta\leq\gamma_j/1728\) and \(\beta\theta^2/2\leq u_V\).
+The original pins are in the open radius-\(r\) chart, with potential
+times \(\beta\) at most \(u_P\) on the collar of the full free set.
+
+Use \(K=\texttt{pathFlagBudget}(\alpha,j,\lambda,r^2/2,u_V)\),
+\(M=\texttt{volumeFactor}(\eta/8,j)\), and the preceding \(\rho,D_{\exp}\)
+with these budgets. Set
+\begin{align*}
+ A_{\partial}&=2212\bigl[(48+5\alpha/2)\beta r^2/2+128u_V\bigr],\\
+ Z_{\partial}&=2+\frac{2A_{\partial}e^{\lambda/2+\eta}M}{1-e^{-\eta/2}},\\
+ C_{\partial}&=\frac{M\rho}{1-\rho\beta^2D_{\exp}}\,e^{5\eta}Z_{\partial}^2.
+\end{align*}
+The two sums of mean shells carry spatial weights at rates
+\(3\eta/8\) and \(\eta/4\). Each is bounded in units of the mark's
+supremum by \(Z_{\partial}\). The exterior mean product, before the
+factor \(1/2\), is at most \(A_F A_G C_{\partial}e^{-\eta d(l,k)/4}\)
+in absolute value.
+The theorem \path{abs_covariance_curved_pinnedLaw_le} requires
+\(\beta\geq4(4194304+64e^2)/\gamma_j\) and the connection threshold above.
+It gives
+\[
+ |\operatorname{Cov}_{\mu}(F,G)|\leq A_F A_G
+ \left[e^{\lambda/2-\eta d(l,k)}+\tfrac12 C_{\partial}e^{-\eta d(l,k)/4}\right].
+\]
+All constants precede the torus, pin set and admissible fields at the
+chosen depth. The measure integrates the free roots over full Haar.
+The signed reserve still requires an estimate of the mean second
+contact and the variance of the complete translated score.
 
 \paragraph{Exact signed response at arbitrary retained fields.}
 In \ymlean{WilsonSelectedHistoryResponse}, fix the retained field \(V\)
@@ -22630,7 +22670,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/5a6c8079fd8ff34a426ee8c65e6ea9c15625811d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{5a6c8079fd}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/a7eda5e06ee529d48dbbcf5d4e419d00505cb836/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{a7eda5e06e}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -22661,6 +22701,9 @@ fixed depth with flat or curved retained fields.
 \ymlean{WilsonReplicaDisintegration} proves \path{setIntegral_pinnedPair_badMask},
 \path{covariance_pinnedLaw_eq_sum}, \path{integral_exteriorLaw} and
 \path{abs_covariance_sub_exteriorMeans_le} for the actual pinned Haar pair.
+\ymprob{ReplicaSwitchingMeasure} and \ymlean{WilsonReplicaExterior} give
+\path{abs_sum_exteriorMeans_le} and \path{abs_covariance_curved_pinnedLaw_le}
+with the shell activations sampled from the same pair law.
 \ymlean{WilsonSelectedHistoryResponse} gives
 \path{selectedLogCost_signed_second} and \path{aligned_contact_lower}.
 \ymlean{WilsonGeneratedRegionalTail} identifies the exact pinned

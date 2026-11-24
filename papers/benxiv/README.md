@@ -500,8 +500,11 @@ shells at fixed depth, including curved retained fields under the
 stated chord threshold. The exterior law of each realized mask keeps
 both chart masses, the two partition factors and the original squared
 normalizer. Lean sums the regular covariance bound against those
-sector weights, whose total mass is one. The remaining exterior
-mean product is subject to the connected marked-path estimate.
+sector weights, whose total mass is one. The exterior shell means also
+obey a connected-path bound in Lean. The full pinned Haar law therefore
+has exponential covariance decay for bounded continuous radius-four
+marks at admissible curved retained fields. The chart, thermal and
+connection thresholds precede volume at each fixed depth.
 
 The selected log density at arbitrary retained fields and selected
 logs obeys the exact signed second derivative identity on the full
