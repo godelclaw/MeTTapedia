@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cae589e9930b27b3c8eb0f5612b978893edec806/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/add25b2e0a04a35c000a3ea0294cf18cbb91365c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ea4bc7c4cdab4016c1d3db2f1284d876692b26dd/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
@@ -90,18 +90,12 @@ curvature bound. At fixed depth the full-Haar source ratio retains an
 older determinant term and the identity signed Hessian has a volume-uniform
 first thermal correction. The leading homogeneous non-Abelian quartic agrees
 with the Wilson quartic at every depth. Stationary classical forces contract
-on the aligned path domain. Local defect estimates match the mean current
-response to its stationary quadratic under the exact older posterior.
-Regional Haar sources retain the exterior cost. Local alignment moments
-bound intermediate-kernel contacts. Supported gauge motions have zero
-compensated older covariance. Relative paths expose the pin-frame
-contact. Haar crossing rotations bound the compensated incoming score
-and its diagonal contact by local squared chords under the joint pinned
-law. The two adjacent correction scores have zero joint mean in each
-conditional crossing row. The variance of the held pin-score mean has
-order \(s\) at identity pins, including for zero-mean directions.
-Its local affine approximation has a squared-chord error under the
-complete row law.
+on aligned paths. Under the full pinned law, crossing rotations bound the
+compensated score, its diagonal contact and the error of its affine
+conditional-mean predictor by local chords. The variance of the held
+pin-score mean has order \(s\) at identity pins, including for zero-mean
+directions. The two older layers admit a joint rooted translation whose
+aligned kinetic source removes exactly the within-row variance.
 
 The repeatable weak-coupling step requires fresh sources from each
 generated form, depth-uniform signed reserves on the regular retained
@@ -19388,6 +19382,132 @@ of the residual covariance. The leading predictors also need a
 comparison of their covariance under the actual held law to the
 matched kinetic and holonomy reference.
 
+\paragraph{Matching the translation of the held predictor.}
+Fix the entire current field \(U\), including its unselected
+coordinates \(u\). Write \(X,Y\) for the next two older fields.
+At any preceding depth \(h\) their normalized law \(\nu_U\)
+has product-Haar weight
+\begin{equation}
+ A_h(Y)K_s(X\mid Y)K_s(U\mid X),\qquad s=4\beta_{\rm start}.
+ \label{eq:crossing-held-contact-law}
+\end{equation}
+The outgoing likelihood is constant at fixed \(U\).
+The predictor \(L=\sum_\ell L_\ell\) of
+\eqref{eq:crossing-row-affine-predictor} is independent of the
+crossings of \(X\) in its rooted coordinates. Its integral against
+\eqref{eq:crossing-held-contact-law} is therefore its integral
+against the held marginal at fixed \(U\).
+
+Root \(X\) and transform \(Y\) by the same gauge lifted to its
+cells. Gauge covariance of the ordered means rotates the older
+centers into the rooted frames of \(X\). Root \(Y\) at the
+vertices of \(X\) afterwards. In \ymlean{WilsonCrossingContact},
+\path{integral_wilsonPrefix_affinePinScore_rooted} proves equality
+of the two normalized integrals for every continuous real function
+of \(L\). Both normalizers follow from the same product-Haar
+change of variables. This leaves the actual \(A_h\) and both
+normalized likelihoods under the integral.
+
+Write \(a_\ell\) for the pin direction and \(w\) for its lift to
+the eight crossings of each row of \(X\), with zero on within-cell
+links. Use counting inner products on the free Lie directions.
+At the identity let \(Q\) and \(R\) be the ordered path derivatives
+from \(X\) to \(U\) and from \(Y\) to \(X\). Then \(Qw=a\) and
+\(\|w\|_2^2=8\|a\|_2^2\).
+In \path{affinePinContact_one}, the derivative of \(L\) along
+the rooted directions \(p=(b,c)\) is the source
+\[
+ q_L(p)=-\frac{s}{9}
+    \left(8\langle a,Qb\rangle-\langle w,b\rangle+
+                  \langle w,Rc\rangle\right).
+\]
+The first two terms keep the within-cell legs of \(X\).
+Each older center contributes the derivative of its own sixteen
+ordered paths. Let \(K\) be the leading kinetic bilinear form
+\[
+ K((x,y),(b,c))=B(y,c)+s\langle x-Ry,b-Rc\rangle+
+                                      s\langle Qx,Qb\rangle .
+\]
+The preceding quadratic interaction \(B\) is retained in this
+identity. For the primitive prior at the identity it is the
+polarization of \((s/4)\|\mathrm d y\|_2^2\).
+The finite-width kernel normalizer corrections are part of the
+actual law and its score. The raw pin source is
+\(q_F(b,c)=-s\langle a,Qb\rangle\).
+With \(\widehat w=(w,0)\), Lean proves
+\begin{equation}
+ q_L=q_F+\tfrac19 K(\widehat w,\cdot),\qquad
+ q_L(m_L)=q_F(m_F)-\tfrac{s}{9}\|a\|_2^2,\qquad
+ m_L=m_F+\tfrac19\widehat w
+ \label{eq:crossing-held-contact-kinetic}
+\end{equation}
+whenever \(K(m_F,\cdot)=q_F\). Thus a raw kinetic solve
+also solves the held problem with this local correction. For a
+positive precision, the subtracted term is exactly the Gaussian
+within-row variance. The abstract identities apply to any
+bilinear \(B\) with the stated right-inverse and mass relations.
+In these same equations an older-only shift \((0,c)\) cannot
+match \(q_L\) if the older diagonal block is positive definite
+and \(R\) sees \(w\). Testing against \((w,0)\) forces
+\(\langle w,Rc\rangle=0\), then testing against \((0,c)\) forces
+\(c=0\). The required older source has nonzero pairing with
+some \((0,c')\). For the actual identity derivative, a second
+crossing lift has \(Rc'=w\) whenever \(a\ne0\).
+
+For the full-law comparison, right-translate both older fields
+in their absolute rooted coordinates along \((b,c)\), with zero
+directions on the fixed tree edges. Lean differentiates \(L\)
+at every field in this section. Each ordered product \(xy\) has
+derivative \((xz_b)y+(xy)z_c\), where \(z_b,z_c\) are imaginary.
+Its change from the same derivative at \(x_0,y_0\) is bounded
+by \((\|b\|+\|c\|)(\|x-x_0\|+\|y-y_0\|)\). The theorem
+\path{affinePinContact_abs_sub_le} gives the resulting pointwise
+sum for \(C_{b,c}=D_{b,c}L\) against any two reference fields.
+For a fixed reference, let \(\epsilon_X,\epsilon_Y\) bound the
+actual mean chords to it on the respective marked links. There
+are sixteen within-leg occurrences per current row and
+256 older path-letter occurrences. Each link of its level
+occurs at most twice in the respective sum, by pairing the
+offsets in the link direction. Triangle and Cauchy--Schwarz give
+the analytic consequence
+\begin{equation}
+ \big|\mathbb E_{\nu_U}C_{b,c}-C_{b,c}^{\,\mathrm{ref}}\big|
+ \leq\frac{2\sqrt2}{9}s\|a\|_2
+              \big(\epsilon_X\|b\|_2+\epsilon_Y\|c\|_2\big).
+ \label{eq:crossing-held-contact-chords}
+\end{equation}
+This count includes coincident links. The \(\epsilon\)'s refer
+to the full law in \eqref{eq:crossing-held-contact-law}.
+For example, at a matched reference with
+\(K\geq\lambda\beta_i I\) and
+\(\epsilon_X,\epsilon_Y\leq M p/\sqrt{\beta_i}\),
+the bare derivative norm is at most
+\((\sqrt{10}/9)s\|a\|_2\) by the same count with no chords.
+For \(s\leq8\beta_i\), \eqref{eq:crossing-held-contact-chords}
+on the matched shift gives a contact error at most
+\((256\sqrt{10}/(81\lambda))M p\sqrt{\beta_i}\|a\|_2^2\).
+This implication requires the actual mean-chord bounds.
+
+Write \(S_m\) for the derivative of the negative log of the
+full weight \eqref{eq:crossing-held-contact-law} along a
+constant rooted translation \(m\). The free coordinates have
+right-invariant Haar references. Testing their Ward identity
+against \(L\) gives
+\begin{equation}
+ \operatorname{Var}_{\nu_U} L-q_L(m_L)
+ =\mathbb E_{\nu_U}\big(C_{m_L}-C_{m_L}^{\,\mathrm{ref}}\big)
+      +\operatorname{Cov}_{\nu_U}(L,L-S_{m_L})
+ \label{eq:crossing-held-contact-ward}
+\end{equation}
+at a reference with \(C_{m_L}^{\,\mathrm{ref}}=q_L(m_L)\).
+At finite volume the Wilson prefix is differentiable along
+these translations by differentiating its compact positive Haar
+integral. The exact density score includes the older action and
+both radial normalizers. The signed comparison of the last
+covariance with the regular-retained budget remains open.
+When \(U\) varies under the next retained law, total variance
+also includes the variance of \(\mathbb E[L\mid U]\).
+
 \paragraph{A thermal-size held variance at identity pins.}
 The following finite-dimensional asymptotic calculation uses the actual
 two adjacent kernels with primitive Wilson prior \(A_0(Y)\). Take every
@@ -23764,6 +23884,12 @@ variables on the unselected factors of the actual $\mathrm{SU}(2)$
 soft-kernel chain. The move to $V^{g^{-1}}$ follows from the endpoint
 covariance of the ordered means. The independent support premise in
 \eqref{eq:pinned-gauge-response} makes the changed score deterministic.
+In \eqref{eq:crossing-held-contact-law} the same two-endpoint action
+roots the intermediate field and carries the older field along with it.
+The normalized kernel densities and the prefix then stay in the
+rooted integral. The kinetic source identity
+\eqref{eq:crossing-held-contact-kinetic} also uses the specific paired
+path weights of the present block.
 Borisenko, Voloshin and Faber~\cite[Section~2.1, eqs.~(20)--(24), (38)]{bvf-plaquette}
 use ordered conjugates of plaquette products in the cube constraints
 of the three-dimensional \(\mathrm{SU}(N)\) plaquette formulation.
