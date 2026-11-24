@@ -161,7 +161,7 @@ theorem pinned_density (n j : ℕ) (V : Field n)
   congr 1
   ring
 
-private lemma older_gram_posDef (n j : ℕ) (V : Field n)
+lemma older_gram_posDef (n j : ℕ) (V : Field n)
     (hV : SU2WilsonAssembly.ScaleTwo.totalAction n V = 0) : (gram (olderRows n j V)).PosDef := by
   have hflat : SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) (referenceLift V) = 0 :=
     referenceFamily_flat n V hV 1
@@ -176,6 +176,33 @@ private lemma older_gram_posDef (n j : ℕ) (V : Field n)
   calc
     _ = 2*((2*fixedNoiseRate 4 j/Real.pi^2)*(∑ i,(x i)^2)) := by dsimp only [c]; ring
     _ ≤ _ := mul_le_mul_of_nonneg_left hr (by norm_num)
+
+/-- The same collar after minimizing all older quadratic displacements. -/
+lemma schurRows_le_joint (n j : ℕ) (V : Field n) (D : Finset (RootIndex n))
+    (x : OlderIndex n j → ℝ) (y : CollarIndex D → ℝ) :
+    ‖rawRows n j 4 4 V (collarExtension D y)‖^2 ≤
+      ‖olderRows n j V x + variedRows n j V D y‖^2 := by
+  let a := coordinates n (collarExtension D y)
+  change ‖currentRows n j 4 4 V a‖^2 ≤ _
+  rw [currentRows_norm (by norm_num),joint_rows_mass]
+  have he := eliminated_le (noiseRows (doubleIndex n) j 4 (referenceLift V))
+    (retainedRows (doubleIndex n) j 4 (referenceLift V) (rootVectorL n a)) (olderCoordinates n j x)
+  change 2*(_/2)+4*countingMass (rootBlockL n V a) ≤
+    ‖noiseRows (doubleIndex n) j 4 (referenceLift V) (olderCoordinates n j x)+
+      retainedRows (doubleIndex n) j 4 (referenceLift V) (rootVectorL n a)‖^2+
+      4*countingMass (rootBlockL n V a)
+  linarith only [he]
+
+/-- The direct current cost precedes the older elimination and any source subtraction. -/
+lemma variedRows_upper (n j : ℕ) (V : Field n) (D : Finset (RootIndex n))
+    (y : CollarIndex D → ℝ) : ‖variedRows n j V D y‖^2 ≤ 5*(∑ i,(y i)^2) := by
+  have h := joint_rows_mass n j V D 0 y
+  dsimp only at h
+  simp only [map_zero,zero_add] at h
+  rw [h,retainedRows_norm_sq (by norm_num),rootVectorL_mass]
+  have hu := rootBlockL_mass_le n V (coordinates n (collarExtension D y))
+  rw [coordinate_mass,collarExtension_mass] at hu ⊢
+  linarith only [hu]
 
 /-- The bound is uniform in volume, older history length and flat
 holonomy. It applies for every retained reference source in the prescribed
@@ -200,31 +227,13 @@ theorem log_average_peak_le {β t : ℝ} (hβ : 0 < β) (ht₀ : 0 ≤ t) (ht : 
   have hlo (x : OlderIndex n j → ℝ) (y : CollarIndex D → ℝ) :
       (7/4:ℝ)*γ*(∑ i, (y i)^2) ≤ ‖olderRows n j V x + variedRows n j V D y‖^2 -
         t*(∑ i, (collarSource n k V D T y i)^2) := by
-    rw [joint_rows_mass,collarSource_mass]
-    let a := coordinates n (collarExtension D y)
-    have he := eliminated_le (noiseRows (doubleIndex n) j 4 (referenceLift V))
-      (retainedRows (doubleIndex n) j 4 (referenceLift V) (rootVectorL n a)) (olderCoordinates n j x)
     have hg := reference_tilt_gap (le_refl (4:ℝ)) (le_refl (4:ℝ)) ht₀ ht n j k V hV T
       (collarExtension D y)
-    rw [collarExtension_mass,show ‖rawRows n j 4 4 V (collarExtension D y)‖^2 = ‖currentRows n j 4 4 V a‖^2 from rfl,
-      currentRows_norm (by norm_num)] at hg
-    change _ ≤ 2*(_/2)+_ - _ at hg
-    change _ ≤ ‖noiseRows (doubleIndex n) j 4 (referenceLift V) (olderCoordinates n j x)+
-        retainedRows (doubleIndex n) j 4 (referenceLift V) (rootVectorL n a)‖^2+
-        4*countingMass (rootBlockL n V a) -
-        t*referenceMass k (referenceLift V) T (rootJet n a)
-    dsimp only [γ] at *
-    linarith only [hg,he]
-  have hhi (y : CollarIndex D → ℝ) : ‖variedRows n j V D y‖^2 ≤ 5*(∑ i,(y i)^2) := by
-    have h := joint_rows_mass n j V D 0 y
-    dsimp only at h
-    simp only [map_zero,zero_add] at h
-    rw [h,retainedRows_norm_sq (by norm_num),rootVectorL_mass]
-    have hu := rootBlockL_mass_le n V (coordinates n (collarExtension D y))
-    rw [coordinate_mass,collarExtension_mass] at hu ⊢
-    linarith only [hu]
+    rw [collarExtension_mass,←collarSource_mass] at hg
+    exact hg.trans (sub_le_sub_right (schurRows_le_joint n j V D x y) _)
   have h := log_average_row_peak_le (olderRows n j V) (variedRows n j V D)
-    (collarSource n k V D T) hγ (by norm_num : (0:ℝ)<5) hβ ht₀ (older_gram_posDef n j V hV) hlo hhi
+    (collarSource n k V D T) hγ (by norm_num : (0:ℝ)<5) hβ ht₀ (older_gram_posDef n j V hV)
+    hlo (variedRows_upper n j V D)
   have hcard : (Fintype.card (CollarIndex D):ℝ) = 3*D.card := by
     simp only [CollarIndex,Fintype.card_prod,Fintype.card_coe,Fintype.card_fin,Nat.cast_mul,Nat.cast_ofNat]
     ring
