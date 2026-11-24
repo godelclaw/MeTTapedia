@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/894056e1656adad13d78d6e1d5b55d603bdbc693/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/894056e1656adad13d78d6e1d5b55d603bdbc693/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ff06d098fcbe589ad726917f4ba60ca86566cc68/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ff06d098fcbe589ad726917f4ba60ca86566cc68/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -100,7 +100,11 @@ both full Haar laws cancels their common stationary quadratic score. At
 entry its remaining cost per changed thermal root is below the bad-field
 budget at large inverse coupling. At flat retention a fixed free collar
 also suppresses a single bad seed, including four local responses of its
-matched density. The repeatable weak-coupling step
+matched density. Its trial-relative reference correction has an
+absolutely summable expansion with weighted path supports.
+The incoming Wilson factor is an
+explicit conditional expectation in the older field.
+The repeatable weak-coupling step
 requires depth-uniform signed reserves, connected activities with their
 interface normalizers and fresh sources from each generated form.
 RG gain, original-observable decay through the certified chain,
@@ -190,8 +194,10 @@ regularity on sufficiently large tori. Both comparisons retain the same
 positive source in the two laws. At flat retention a free collar now pays
 the single-seed estimate \eqref{eq:ym-matched-flat-collar-jets}, including
 derivatives of the regional reference partition and the common-trial
-factor. Allocation of its exterior dependence to weighted supports and
-the construction for connected collections remain open.
+factor. The trial-relative reference correction now has a weighted
+path expansion. The incoming factor still needs a support estimate
+under the older conditional law, and the construction for connected
+collections remains open.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -17047,11 +17053,161 @@ All thresholds follow from the sourced chart, guard estimates
 and displayed logarithmic-window inequalities, before the torus
 and exterior.
 
-The incoming partition and the winding paths can still depend on
-links beyond \(\Lambda\). The connected expansion needs a decomposition
-allocating those dependencies to their weighted supports. It also
-needs a price for curved retained centers and for collections of
-connected seeds under a changing conditional law.
+\paragraph{Spatial expansion of the matched reference denominator.}
+Keep the same regional Haar variables and trial \(u_*\). Write \(R_N\)
+for \(R\) with both reference energies cut at the frequency cube
+\(K_N=[-N,N]^4\) before squaring the rows. Put \(H=\log(R/R_N)\),
+\(Q=H-H(u_*)\), \(Z_N=\int R_N\,dH_{\rm Haar}\) and
+\(\nu_N=R_N\,dH_{\rm Haar}/Z_N\). The outgoing kernel is identical in
+the two weights. Exact normalization gives
+\begin{equation}\label{eq:ym-reference-tail-ratio}
+ \frac{R(u_*)}{Z_R}
+   =\frac{R_N(u_*)}{Z_N}\,(1+h_N)^{-1},
+ \qquad h_N=\mathbb E_{\nu_N}\big[e^Q-1\big].
+\end{equation}
+In the absolute partition \(Z_R\), the factor \(e^{H(u_*)}\) is still
+present. Let \(A_N\) have the actual incoming Wilson factor, the
+unchanged outgoing kernel, and the truncated selected source. With
+\(J=\log(A/A_N)\) and \(Q_A=J-J(u_*)\), the exact matched density is
+\begin{equation}\label{eq:ym-reference-tail-activity}
+ a_M=\frac{M A_N}{(A_N(u_*)/R_N(u_*))Z_N}\,
+        e^{Q_A}(1+h_N)^{-1}.
+\end{equation}
+These identities use physical free links \(S\) and the product
+Haar law on them. In the flat collar one uses the same Haar measure
+after the rooted-to-physical change of variables.
+
+Let \(\delta\) be \path{factorDecayRate}, \(C_{\rm coef}\) be
+\path{coefficientBudget}, and \(I_r\) be \path{integerResponseOrder}.
+Use \(w(P)=\exp(2\epsilon(|P|+\tau(P)))\) for
+\(0\leq\epsilon\leq\delta/1024\), which includes the frozen rate.
+Both \(Q\) and \(Q_A\) are sums of complete tail-pair differences
+between a configuration and that configuration with its links in
+\(S\) set to the trial. The baseline has coefficient \(-\beta'\)
+and the selected source has coefficient \(t\beta'\). Each pair
+is assigned the union \(P\) of its two winding path supports.
+A pair difference vanishes if \(P\cap S=\varnothing\) or both
+frequencies are in \(K_N\). These identities apply even to a source
+whose anchor lies outside the region.
+
+For an ordered response word \(w'\), write \(D_{w'}\) for its successive
+left derivatives with unit frames, including repeated links. Use
+\[
+ \|f\|_{4,\beta;P}=
+   \sum_{r=0}^4 \frac{\beta^{-r/2}}{r!}
+   \sum_{w'\in P^r}\sup_{U,\mathrm{frames}}|D_{w'} f(U)|.
+\]
+The ordered product rule assigns each slot to one factor in its original
+order. With the factorials above this norm is submultiplicative on
+unions of supports. For a pair with path cost
+\(L=2|k|_1+2|h|_1+16\), its order-\(r\) mass is bounded by
+\(4\|c_k\|\|c_h\|L^{2r}\) before the support weight.
+The \(L^r\) response bound counts path occurrences and the other
+\(L^r\) counts ordered link words. A free link meets at most \(L\)
+translations of the pair on a fixed plane. For \(\beta\geq1\),
+\(0\leq\beta'\leq\beta\) and \(0\leq t\leq1\), the sum of the
+weighted pair norms for \(Q\), and separately for \(Q_A\), is at most
+\begin{equation}\label{eq:ym-reference-tail-charge}
+ q_N=2\beta B\,|S|\,e^{-\delta N/16},\qquad
+ B=48C_{\rm coef}^2 e^{3\delta/16}\sum_{r=0}^4 I_{2r+1}/r!.
+\end{equation}
+The factor twelve in \(B\) covers the six planes and the two real
+components of the row. The bounds also give absolute convergence of
+the differentiated sums. The pair differences, word bound, translated
+anchor sum, partition identities and geometric-series identity are
+Lean-checked in \ymlean{WilsonReferenceCollarExpansion}.
+
+The following support estimates for the resulting series are analytic.
+Suppose \(S\) and the mask lie within a fixed current-lattice radius
+\(r_c\) and \(|S|\leq m_0\).
+The short reference ratio \(R_N(u)/R_N(u_*)\) and the normalized
+density of \(\nu_N\) depend only on a common core \(\Sigma_N\).
+Include \(S\), the mask, the supports of short energy terms touching
+\(S\), and the outgoing kernel rows touching \(S\). All other terms
+cancel in the short ratio. By \path{truncatedSupport_radius} and
+\path{pathSupport_anchor_dist_le}, a valid core is the image of the
+integer box of radius \(r=\lceil r_c+8N+24\rceil\) about the collar.
+It has at most \(4(2r+1)^4\) links and Steiner length at most
+\((2r+1)^4\). Project a nearest-neighbor spanning tree of the integer
+box to the torus and attach the other directions at each base point
+at zero pseudometric cost. The projection also works when the box
+wraps. Thus \(w(\Sigma_N)\leq \exp(10\epsilon(2r+1)^4)\).
+
+The relative derivative bound for the finite reference is the same as
+for \(R\) through order four because the finite coefficient moments
+are bounded by the complete ones. For the density of \(\nu_N\) its
+relative bound is \((17 C_1\beta)^r\) for an order-\(r\) word in the
+held links, from the product and reciprocal rules for \(R_N/Z_N\).
+Consequently integration against \(\nu_N\) extends each term's support
+by the core and costs at most
+\[
+ P_N=\sum_{r=0}^4(17 C_1\sqrt{\beta}\,|\Sigma_N|)^r/r!
+\]
+in the response norm. Expand \(e^Q-1\) in nonempty ordered lists of
+pair labels with the exponential factorial. Every label meets the
+core. Joining their supports costs at most the product of their
+weights times \(w(\Sigma_N)\), by \path{joined_support_weight_le}.
+With the common core counted once, the sum of the weighted response
+norms for \(h_N\) is at most \(P_N(e^{q_N}-1)\).
+
+Choose \(N=N_\beta\) as the ceiling of
+\((16/\delta)[20\log(2+\beta)+\log(1+2 B m_0)]\). Then
+\(q_N\leq(2+\beta)^{-19}\) and
+\(P_N=O(\beta^2(1+\log\beta)^{16})\). For an explicit threshold,
+write \(x=2+\beta\), \(A_0=16/\delta\), and set
+\[
+ D_r=r_c+33+8A_0\big(20+\log(1+2Bm_0)\big),
+ \qquad D_\Sigma=4(2D_r+1)^4.
+\]
+Then \(r\leq D_r(1+\log x)\) and
+\(|\Sigma_N|\leq9^4 D_\Sigma x^{1/2}\), using
+\(\log x\leq 8x^{1/8}\) for \(x\geq1\).
+Hence \(P_N\leq D_P x^4\) with
+\(D_P=(1+17 C_1\,9^4D_\Sigma)^4\).
+Take \(\beta\geq\max\{1,(4D_P)^{1/15}\}\), before volume and fields.
+Since \(e^{q_N}-1\leq2q_N\), this gives \(P_N(e^{q_N}-1)\leq1/2\).
+The power series \(\sum_{m\geq0}(-h_N)^m\), with the support unions
+of its factors, is then absolutely convergent in the charged norm.
+The same exponential expansion for \(e^{Q_A}\) gives
+a bound \(2e^{q_N}\,w(\Sigma_N)\) for the sum of weighted
+four-response norms of the combined correction in
+\eqref{eq:ym-reference-tail-activity}. The short reference ratio
+remains exact. Its core costs at most \(\exp(C(1+\log\beta)^4)\),
+with \(C\) independent of volume and frames. A sufficiently large
+\(p_0\) pays this spatial cost out of the one-seed bound if the
+incoming support is also paid.
+
+The incoming factor can be written using a local insertion. Let
+\(W_1(U)=\int W_0(Y)K_s(U\mid Y)\,dH(Y)\), where \(W_0\) is the
+actual older Wilson density, and let \(U_*\) agree with \(U\) off
+\(S\). At every older field, the normalized one-link kernels have
+the same normalizers for \(U\) and \(U_*\). Thus
+\begin{equation}\label{eq:ym-incoming-trial-insertion}
+ \frac{W_1(U)}{W_1(U_*)}
+ =\mathbb E_{Y\mid U_*}
+   \exp\!\left(s\sum_{\ell\in S}
+           \langle U_\ell-U_{*,\ell},M_\ell(Y)\rangle\right),
+\end{equation}
+with the pairing in quaternion coordinates. The expectation uses the
+normalized actual older law with density \(W_0(Y)K_s(U_*\mid Y)/W_1(U_*)\).
+Lean verifies the identity for any positive continuous older weight and
+the dependence of the insertion on the union of the implementing paths
+for \(S\). The conditional expectation still depends on the held
+current links through this older law. For disjoint changes on \(S,T\)
+from one trial, let \(f_S,f_T\) be the two positive insertions in
+\eqref{eq:ym-incoming-trial-insertion}, let \(\pi_*\) be that trial law,
+and use superscripts to denote which changes were made. Their combined
+insertion is \(f_S f_T\), so analytically
+\begin{equation}\label{eq:ym-incoming-two-change-test}
+ \frac{W_1(U^{S\cup T}) W_1(U_*)}{W_1(U^S)W_1(U^T)}
+ =1+\frac{\operatorname{Cov}_{\pi_*}(f_S,f_T)}
+               {(\mathbb E_{\pi_*} f_S)(\mathbb E_{\pi_*} f_T)} .
+\end{equation}
+This identifies a test of exterior locality under one actual law,
+including the normalization of both insertions. Bounds for this
+ratio and a weighted support expansion of the incoming factor, as
+well as prices for curved retained centers and connected collections
+of seeds, remain open in the matched collar setting.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -24845,7 +25001,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/894056e1656adad13d78d6e1d5b55d603bdbc693/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{894056e165}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/ff06d098fcbe589ad726917f4ba60ca86566cc68/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{ff06d098fc}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -24953,6 +25109,13 @@ partitions. Its normalized product-ball quadratic exponential moment
 pays a weighted square of the exterior force. The single-seed
 screening and ordered-contact bound \eqref{eq:ym-matched-flat-collar-jets}
 use these estimates analytically.
+\ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
+winding-pair support and response sums, the common-core product
+bound and the exact matched-density factorization
+\eqref{eq:ym-reference-tail-activity}. The spatial series for the
+reference correction uses these results analytically.
+\path{coarseDensity_trial_ratio_eq} gives the exact incoming
+conditional insertion \eqref{eq:ym-incoming-trial-insertion}.
 \ymlean{WilsonFlatPriorResponse} proves
 \path{tendsto_retainedScore_moment}, \path{tendsto_retainedScore_variance},
 \path{tendsto_generatedCurvature} and \path{eventually_constantScore_variance_gt}.
@@ -27703,13 +27866,18 @@ cancellation identities are proved for the Wilson fiber itself. Exponential
 mixing in that source is distinct from all-order analyticity.
 Bertini, Cirillo and Olivieri's graded expansion \cite{bco-graded} assumes
 uniformly bounded finite spin spaces and finite-range interactions.
-Condition~2.1 requires an exact, consistent good-region log-partition
-expansion with a uniform exponentially tree-weighted norm. Theorem~2.5 adds
-quantitative separation and gentle-disintegration hypotheses; Theorem~2.6
-also separates observable supports and excludes a shared enlarged bad atom.
-Our compact Haar reconstruction is independently proved. Its fixed two-step
-shell and joint-tail estimates do not establish those all-order or arbitrary-depth
-hypotheses.
+Condition~2.1 requires an exact good-region log-partition expansion.
+Its terms depend on the unintegrated coordinates of their support,
+are consistent under restrictions with the same support intersection,
+and obey a uniform exponentially tree-weighted norm. Theorem~2.5 adds
+quantitative separation and gentle-disintegration hypotheses.
+Theorem~2.6 also separates observable supports and excludes a shared
+enlarged bad atom.
+The Wilson reference series \eqref{eq:ym-reference-tail-ratio} supplies
+supported terms for a relative reciprocal around one free region. A
+corresponding expansion of the actual good-region integrated Wilson
+weight, with consistency across regions and the required cardinality
+and response weights, remains to be proved.
 Bertini, Cirillo and Olivieri's block-averaging theorem \cite{bco-block}
 treats finite-range binary lattice gases. Theorem~2.2 requires GMUSM,
 mixing uniform over blockwise activities, volumes and boundary conditions,

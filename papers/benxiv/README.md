@@ -1567,9 +1567,13 @@ The [matched collar normalization](../../lean/mettapedia/Mettapedia/QuantumTheor
 keeps the sourced regional reference partition and the actual trial
 quotient in the density identity. At flat retention a fixed free collar
 analytically suppresses a single bad seed, including four ordered local
-responses and the derivatives of both factors. The first generated
-prior keeps its exterior dependence. Weighted support allocation and
-the extension to curved retained centers remain open.
+responses and the derivatives of both factors. The
+[reference expansion](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonReferenceCollarExpansion.lean)
+assigns the cutoff correction to weighted winding-path supports after
+cancelling the common trial. The incoming Wilson quotient is an exact
+conditional expectation of a local kernel insertion. Its exterior
+support estimate and the extension to curved retained centers remain
+open.
 
 ## Status discipline
 

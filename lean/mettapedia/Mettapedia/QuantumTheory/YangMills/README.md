@@ -4630,8 +4630,20 @@ squared external force. At Wilson entry the manuscript combines these
 theorems analytically with a thermal guard to bound one seed under the
 full integrated collar, with four ordered current-link responses.
 This application assumes flat retention and thermal exterior root logs.
-The remaining exterior dependence of the weights requires an expansion
-with the actual weighted supports.
+
+[WilsonReferenceCollarExpansion.lean](WilsonReferenceCollarExpansion.lean)
+subtracts the same trial in the full and frequency-truncated reference
+energies. Pairs disjoint from the free region cancel. In each plane the
+remaining ordered word mass at order `r` has a summable majorant with
+weight `exp(2*epsilon*(card + treeLength))`, proportional to
+`card S * exp(-factorDecayRate*N/16)` for
+`0 <= epsilon <= factorDecayRate/1024`. The exact reference ratio and
+matched density retain both partitions. The manuscript obtains the
+weighted expansion of the reciprocal correction analytically, with a
+single charge for the common core. The incoming density quotient is the
+expectation of a local kernel insertion under the actual older law at
+the trial. A support estimate for that conditional expectation remains
+open.
 
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any
