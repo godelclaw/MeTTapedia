@@ -708,6 +708,158 @@ private lemma correctionMultiplier_jet (B : SU2) (a : Vector) :
   rw [he] at hh
   simpa only [correctionMultiplier, quaternion_mul, quaternion_inv_star] using hh
 
+/-- The same Haar correction used as a curve of older fields. -/
+def correctionCurve (U : Field (doubleIndex n)) (a : Link 4 n → Vector)
+    (t : ℝ) : Field (doubleIndex n) :=
+  correctCrossings (fun l => expChart (t • a l)) U
+
+@[simp] theorem correctionCurve_zero (U : Field (doubleIndex n)) (a : Link 4 n → Vector) :
+    correctionCurve U a 0 = U := by
+  have h : (fun l => expChart ((0:ℝ) • a l)) = (1 : Field n) := by funext l; simp
+  rw [correctionCurve, h, correctCrossings_one]
+
+private lemma crossing_head_noncrossing (e : Link 4 (doubleIndex n)) (he : isCrossing e) :
+    ¬ isCrossing (e.1+step e.2,e.2) := by
+  obtain ⟨⟨x,ε⟩,hx⟩ := (cellEquiv 4 n).surjective e.1
+  change cellPoint x ε = e.1 at hx
+  have hε : ε e.2 = 1 := by rw [← parity_cell x ε e.2, hx]; exact he
+  let l : Link 4 n := (x,e.2)
+  let i : CrossingOffset l.2 := ⟨ε,hε⟩
+  have hh : crossingLink l i = e := Prod.ext hx rfl
+  rw [← hh]
+  change ¬ isCrossing ((crossingLink l i).1+step l.2,l.2)
+  rw [crossing_next]
+  exact not_isCrossing_withinLink _ _
+
+/-- The Wilson potential of the held head leg of a crossing. -/
+def correctionLegPotential (U : Field (doubleIndex n)) (e : Link 4 (doubleIndex n)) : ℝ :=
+  if isCrossing e then potential (gaugeFix U (e.1+step e.2,e.2)) else 0
+
+theorem correctionLegPotential_nonneg (U : Field (doubleIndex n)) (e : Link 4 (doubleIndex n)) :
+    0 ≤ correctionLegPotential U e := by
+  by_cases h : isCrossing e
+  · simp only [correctionLegPotential, ite_eq_left h]
+    exact (potential_bounds _).1
+  · simp [correctionLegPotential, h]
+
+theorem correctionLegPotential_le_two (U : Field (doubleIndex n)) (e : Link 4 (doubleIndex n)) :
+    correctionLegPotential U e ≤ 2 := by
+  by_cases h : isCrossing e
+  · simp only [correctionLegPotential, ite_eq_left h]
+    exact (potential_bounds _).2
+  · simp [correctionLegPotential, h]
+
+theorem correctionLegPotential_le_plaquettes (U : Field (doubleIndex n))
+    (e : Link 4 (doubleIndex n)) :
+    correctionLegPotential U e ≤ 64*∑ p ∈ linkNeighborhood (e.1+step e.2,e.2),
+      potential (holonomy (fun j => U (linkAt p j))) := by
+  by_cases h : isCrossing e
+  · simpa only [correctionLegPotential, ite_eq_left h] using
+      withinPotential_le U (e.1+step e.2,e.2) (crossing_head_noncrossing e h)
+  · rw [correctionLegPotential, ite_eq_right h]
+    exact mul_nonneg (by norm_num) (sum_nonneg fun _ _ => (potential_bounds _).1)
+
+private lemma correctionCurve_quaternion (U : Field (doubleIndex n)) (a : Link 4 n → Vector)
+    (e : Link 4 (doubleIndex n)) (he : isCrossing e) (t : ℝ) :
+    quaternion (correctionCurve U a t e) =
+      quaternion (U e*(coordinateGauge U (e.1+step e.2))⁻¹)*
+      quaternion (correctionMultiplier (gaugeFix U (e.1+step e.2,e.2))
+        (expChart (t • a (halfLink e))))*quaternion (coordinateGauge U (e.1+step e.2)) := by
+  change quaternion (crossingRightMul (correctionFactor (fun l => expChart (t • a l))) U e) = _
+  rw [crossingRightMul, ite_eq_left he, correctionFactor, coordinateGauge_within,
+    gaugeFix_within U _ (crossing_head_noncrossing e he), ← quaternion_mul, ← quaternion_mul]
+  congr 1
+  group
+
+theorem contDiff_correctionCurve (U : Field (doubleIndex n)) (a : Link 4 n → Vector)
+    (e : Link 4 (doubleIndex n)) :
+    ContDiff ℝ 2 (fun t : ℝ => quaternion (correctionCurve U a t e)) := by
+  by_cases h : isCrossing e
+  · let b := halfRotation (gaugeFix U (e.1+step e.2,e.2))
+    let c := coordinateGauge U (e.1+step e.2)
+    have hg := SU2WilsonAveragedHessian.contDiff_expChart (a (halfLink e))
+    have hgi : ContDiff ℝ 2 (fun t : ℝ => star (quaternion (expChart (t • a (halfLink e))))) :=
+      (starL' ℝ : ℍ ≃L[ℝ] ℍ).contDiff.comp hg
+    have hk := ((hgi.mul (contDiff_const (c := quaternion b))).mul hg).mul
+      (contDiff_const (c := quaternion b⁻¹))
+    rw [show (fun t : ℝ => quaternion (correctionCurve U a t e)) = _
+      from funext (correctionCurve_quaternion U a e h)]
+    simpa only [correctionMultiplier, quaternion_mul, quaternion_inv_star, b, c] using
+      ((contDiff_const (c := quaternion (U e)*star (quaternion c))).mul hk).mul
+        (contDiff_const (c := quaternion c))
+  · change ContDiff ℝ 2 (fun t : ℝ =>
+      quaternion (crossingRightMul (correctionFactor (fun l => expChart (t • a l))) U e))
+    simp only [crossingRightMul, ite_eq_right h]
+    exact contDiff_const
+
+/-- The ambient quaternion tangent of the older physical field. -/
+def correctionTangent (U : Field (doubleIndex n)) (a : Link 4 n → Vector)
+    (e : Link 4 (doubleIndex n)) : ℍ :=
+  deriv (fun t : ℝ => quaternion (correctionCurve U a t e)) 0
+
+private lemma correctionTangent_crossing (U : Field (doubleIndex n)) (a : Link 4 n → Vector)
+    (e : Link 4 (doubleIndex n)) (he : isCrossing e) :
+    correctionTangent U a e =
+      quaternion (U e*(coordinateGauge U (e.1+step e.2))⁻¹)*
+      correctionJet (gaugeFix U (e.1+step e.2,e.2)) (imaginary (a (halfLink e)))*
+        quaternion (coordinateGauge U (e.1+step e.2)) := by
+  rw [correctionTangent, funext (correctionCurve_quaternion U a e he)]
+  exact (((correctionMultiplier_jet (gaugeFix U (e.1+step e.2,e.2)) (a (halfLink e))).const_mul
+    (quaternion (U e*(coordinateGauge U (e.1+step e.2))⁻¹))).mul_const
+      (quaternion (coordinateGauge U (e.1+step e.2)))).deriv
+
+theorem correctionTangent_norm_le (U : Field (doubleIndex n)) (a : Link 4 n → Vector)
+    (e : Link 4 (doubleIndex n)) :
+    ‖correctionTangent U a e‖ ≤ 2*Real.sqrt (correctionLegPotential U e)*
+      SU2WilsonAveragedLines.crossingLift (fun l => ‖a l‖) e := by
+  by_cases he : isCrossing e
+  · rw [correctionTangent_crossing U a e he, norm_mul, norm_mul, norm_quaternion,
+      norm_quaternion, one_mul, mul_one, correctionLegPotential, ite_eq_left he,
+      SU2WilsonAveragedLines.crossingLift, ite_eq_left (show parity e.1 e.2 = 1 from he)]
+    refine (correctionJet_norm_le _ _).trans ?_
+    rw [norm_imaginary]
+    refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ?_ (by norm_num)) (norm_nonneg _)
+    exact Real.le_sqrt_of_sq_le (halfRotation_chord_sq _)
+  · simp only [correctionTangent, correctionCurve, correctCrossings, crossingRightMulEquiv,
+      crossingRightMul, MeasurableEquiv.coe_mk, Equiv.coe_fn_mk, ite_eq_right he,
+      deriv_const, norm_zero, correctionLegPotential, Real.sqrt_zero, mul_zero, zero_mul, le_refl]
+
+theorem correctionTangent_inner_zero (U : Field (doubleIndex n)) (a : Link 4 n → Vector)
+    (e : Link 4 (doubleIndex n)) :
+    ⟪correctionTangent U a e,quaternion (U e)⟫_ℝ = 0 := by
+  let f (t : ℝ) := quaternion (correctionCurve U a t e)
+  have h : HasDerivAt f (correctionTangent U a e) 0 :=
+    ((contDiff_correctionCurve U a e).differentiable (by norm_num) 0).hasDerivAt
+  have he : (fun t => ⟪f t,f t⟫_ℝ) = fun _ => (1:ℝ) := by
+    funext t
+    simp only [real_inner_self_eq_norm_sq, f, norm_quaternion, one_pow]
+  have hd := h.inner ℝ h
+  rw [he] at hd
+  have hzero := hd.unique (hasDerivAt_const (0:ℝ) (1:ℝ))
+  simp only [f, correctionCurve_zero] at hzero
+  linarith only [hzero, real_inner_comm (correctionTangent U a e) (quaternion (U e))]
+
+theorem measurable_correctionTangent (a : Link 4 n → Vector) (e : Link 4 (doubleIndex n)) :
+    Measurable (fun U : Field (doubleIndex n) => correctionTangent U a e) := by
+  by_cases he : isCrossing e
+  · let x := e.1+step e.2
+    have hc : Measurable (fun U : Field (doubleIndex n) => coordinateGauge U x) :=
+      (WilsonBlockGauge.continuous_coordinateGauge x).measurable
+    have hb := continuous_quaternion.measurable.comp
+      (measurable_halfRotation.comp
+        (((continuous_apply (x,e.2)).comp WilsonBlockGauge.continuous_gaugeFix).measurable))
+    have hb' := continuous_quaternion.measurable.comp
+      ((measurable_halfRotation.comp (((continuous_apply (x,e.2)).comp
+        WilsonBlockGauge.continuous_gaugeFix).measurable)).inv)
+    have hU := continuous_quaternion.measurable.comp ((measurable_pi_apply e).mul hc.inv)
+    have hz : Measurable (fun _ : Field (doubleIndex n) => imaginary (a (halfLink e))) :=
+      measurable_const
+    simp only [correctionTangent_crossing _ _ _ he, correctionJet]
+    exact (hU.mul (((hb.mul hz).mul hb').sub hz)).mul (continuous_quaternion.measurable.comp hc)
+  · simp only [correctionTangent, correctionCurve, correctCrossings, crossingRightMulEquiv,
+      crossingRightMul, MeasurableEquiv.coe_mk, Equiv.coe_fn_mk, ite_eq_right he, deriv_const]
+    exact measurable_const
+
 private lemma mean_correctCrossings (g : Field n) (U : Field (doubleIndex n))
     (l : Link 4 n) :
     mean (correctCrossings g U) l = (1/16 : ℝ) • ∑ ε : CrossingOffset l.2,
@@ -725,6 +877,68 @@ private lemma mean_correctCrossings (g : Field n) (U : Field (doubleIndex n))
   rw [gaugeFix_correct_noncrossing g U _ (not_isCrossing_withinLink l ε),
     gaugeFix_correct_noncrossing g U _ (not_isCrossing_withinLink (l.1+step l.2,l.2) ε),
     gaugeFix_correct_crossingLink]
+
+/-- Retain the within-cell links and the crossings of one coarse row. -/
+def crossingRowField (U : Field (doubleIndex n)) (l : Link 4 n) : Field (doubleIndex n) :=
+  fun e => if isCrossing e ∧ halfLink e ≠ l then 1 else U e
+
+theorem mean_crossingRowField (U : Field (doubleIndex n)) (l : Link 4 n) :
+    mean (crossingRowField U l) l = mean U l := by
+  have hn (e : Link 4 (doubleIndex n)) (he : ¬ isCrossing e) : crossingRowField U l e = U e := by
+    simp [crossingRowField, he]
+  have hc : coordinateGauge (crossingRowField U l) = coordinateGauge U := by
+    apply coordinateGauge_congr
+    intro e he
+    exact hn e (by simp [isCrossing, he.1])
+  have hg (e : Link 4 (doubleIndex n)) (he : crossingRowField U l e = U e) :
+      gaugeFix (crossingRowField U l) e = gaugeFix U e := by
+    simp only [gaugeFix, gaugeAct, hc, he]
+  rw [← mean_gaugeFix (crossingRowField U l) l, ← mean_gaugeFix U l,
+    rooted_mean_eq_crossing_sum _ (gaugeFix_idempotent _),
+    rooted_mean_eq_crossing_sum _ (gaugeFix_idempotent _)]
+  apply congrArg (fun q : ℍ => (1/16:ℝ) • q)
+  apply sum_congr rfl
+  intro ε _
+  rw [hg _ (hn _ (not_isCrossing_withinLink l ε)),
+    hg _ (hn _ (not_isCrossing_withinLink (l.1+step l.2,l.2) ε)), hg]
+  simp only [crossingRowField, SU2WilsonAveragedLines.half_crossing, ne_self_iff_false, and_false, ite_false]
+
+/-- At fixed within-cell links the two adjacent normalized kernels
+factor over individual crossing rows. Each row factor retains its
+field-dependent kernel normalizer. -/
+theorem density_factor_crossingRows (s : ℝ) (U : Field n) (X : Field (doubleIndex n))
+    (Y : Field (doubleIndex (doubleIndex n))) :
+    density (doubleIndex n) s (X,Y)*density n s (U,X) =
+      (∏ e ∈ univ.filter (fun e : Link 4 (doubleIndex n) => parity e.1 e.2 ≠ 1),
+        rho s (mean Y e) (X e)) *
+      ∏ l : Link 4 n,
+        (∏ e ∈ univ.filter (fun e : Link 4 (doubleIndex n) => parity e.1 e.2 = 1 ∧ halfLink e = l),
+          rho s (mean Y e) (X e)) * rho s (mean (crossingRowField X l) l) (U l) := by
+  let E := Link 4 (doubleIndex n)
+  let F (e : E) := rho s (mean Y e) (X e)
+  let C : Finset E := univ.filter (fun e => parity e.1 e.2 = 1)
+  let D : Finset E := univ.filter (fun e => parity e.1 e.2 ≠ 1)
+  have hprod : (∏ e : E, F e) = (∏ e ∈ D,F e)*(∏ e ∈ C,F e) := by
+    simpa only [D, C, not_not] using
+      (prod_filter_mul_prod_filter_not (univ : Finset E) (fun e => parity e.1 e.2 ≠ 1) F).symm
+  have hrows : (∏ e ∈ C,F e) =
+      ∏ l : Link 4 n,∏ e ∈ C.filter (fun e => halfLink e = l),F e := by
+    symm
+    exact prod_fiberwise_of_maps_to (fun _ _ => mem_univ _) F
+  have hrows' : (∏ e ∈ C,F e) = ∏ l : Link 4 n,
+      ∏ e ∈ univ.filter (fun e : E => parity e.1 e.2 = 1 ∧ halfLink e = l),F e := by
+    refine hrows.trans (prod_congr rfl fun l _ => ?_)
+    apply prod_congr
+    · ext e
+      simp [C]
+    · intro e _
+      rfl
+  change (∏ e : E,F e)*(∏ l : Link 4 n,rho s (mean X l) (U l)) =
+    (∏ e ∈ D,F e)*∏ l : Link 4 n,
+      (∏ e ∈ univ.filter (fun e : E => parity e.1 e.2 = 1 ∧ halfLink e = l),F e)*
+        rho s (mean (crossingRowField X l) l) (U l)
+  rw [hprod, hrows', mul_assoc, prod_mul_distrib]
+  simp only [mean_crossingRowField]
 
 /-- The rowwise pin error, including dispersion of the sixteen paths
 as well as mismatch of the retained link to their mean. -/
@@ -910,29 +1124,39 @@ theorem incomingPinScore_correctCrossings_sub_le (s : ℝ) (V : Field n)
 open SU2WilsonAveragedFiniteEnergy (logRho_difference_le log_density_eq_sum)
 open SU2WilsonAveragedBlock (density_pos)
 
+/-- The output derivative of the actual normalized kernel. Its
+normalizer depends only on the input field. -/
+theorem hasDerivAt_negLogDensity_output (s : ℝ) (U : Field (doubleIndex n))
+    (V : ℝ → Field n) (J : Link 4 n → ℍ) (t : ℝ)
+    (hV : ∀ l, HasDerivAt (fun r => quaternion (V r l)) (J l) t) :
+    HasDerivAt (fun r : ℝ => -Real.log (density n s (V r,U)))
+      (-s*∑ l : Link 4 n, ⟪J l,mean U l⟫_ℝ) t := by
+  let Z := SU2WilsonAveragedKernel.Z s
+  have hf (r : ℝ) : -Real.log (density n s (V r,U)) =
+      ∑ l : Link 4 n, (Real.log (Z (mean U l))-
+        s*⟪quaternion (V r l),mean U l⟫_ℝ) := by
+    rw [log_density_eq_sum, ← sum_neg_distrib]
+    apply sum_congr rfl
+    intro l _
+    rw [SU2WilsonAveragedHessian.negLogRho_eq]
+    simp only [Z, neg_mul]
+    ring
+  have h (l : Link 4 n) :=
+    (hasDerivAt_const t (Real.log (Z (mean U l)))).fun_sub
+      (((hV l).inner ℝ (hasDerivAt_const t (mean U l))).const_mul s)
+  simp only [inner_zero_right, zero_add] at h
+  have hd := HasDerivAt.fun_sum (u := (univ : Finset (Link 4 n))) (fun l _ => h l)
+  simp_rw [hf]
+  simpa only [zero_sub, sum_neg_distrib, ← mul_sum, neg_mul] using hd
+
 theorem hasDerivAt_negLogDensity_pin (s : ℝ) (V : Field n)
     (a : Link 4 n → Vector) (U : Field (doubleIndex n)) :
     HasDerivAt (fun t : ℝ => -Real.log (density n s
       (V*(fun l => expChart (t • a l)),U))) (incomingPinScore s V a U) 0 := by
-  let Z := SU2WilsonAveragedKernel.Z s
-  have hf (t : ℝ) : -Real.log (density n s (V*(fun l => expChart (t • a l)),U)) =
-      ∑ l : Link 4 n, (Real.log (Z (mean U l))-
-        s*⟪quaternion (V l)*quaternion (expChart (t • a l)),mean U l⟫_ℝ) := by
-    rw [log_density_eq_sum, ← sum_neg_distrib]
-    apply sum_congr rfl
-    intro l _
-    simp only [Pi.mul_apply]
-    rw [SU2WilsonAveragedHessian.negLogRho_eq, quaternion_mul]
-    simp only [Z, neg_mul]
-    ring
-  have h (l : Link 4 n) :=
-    (hasDerivAt_const (0:ℝ) (Real.log (Z (mean U l)))).fun_sub
-      ((((SU2WilsonAveragedHessian.hasDerivAt_expChart (a l)).const_mul (quaternion (V l))).inner ℝ
-        (hasDerivAt_const (0:ℝ) (mean U l))).const_mul s)
-  simp only [inner_zero_right, zero_add] at h
-  have hd := HasDerivAt.fun_sum (u := (univ : Finset (Link 4 n))) (fun l _ => h l)
-  simp_rw [hf]
-  simpa only [incomingPinScore, zero_sub, sum_neg_distrib, ← mul_sum, neg_mul] using hd
+  apply hasDerivAt_negLogDensity_output
+  intro l
+  simpa only [Pi.mul_apply, quaternion_mul] using
+    (SU2WilsonAveragedHessian.hasDerivAt_expChart (a l)).const_mul (quaternion (V l))
 
 /-- The full normalized row after coherent crossing motion, viewed in the
 original output frame. The estimate includes the field-dependent normalizer. -/
