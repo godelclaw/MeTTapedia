@@ -104,6 +104,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCurrentMarginalResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonCollarSpatial
 import Mettapedia.QuantumTheory.YangMills.WilsonReplicaPartition
 import Mettapedia.QuantumTheory.YangMills.WilsonReplicaPaths
+import Mettapedia.QuantumTheory.YangMills.WilsonReplicaChart
 import Mettapedia.ProbabilityTheory.ReplicaSwitching
 import Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure
@@ -2301,6 +2302,10 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonReplicaPartition.abs_regional_shellIncrement_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonReplicaPartition.shellActivation_spec
 #check Mettapedia.QuantumTheory.YangMills.WilsonReplicaPartition.abs_regionalLogPartition_mixed_le_of_covariance
+#check Mettapedia.QuantumTheory.YangMills.WilsonReplicaChart.measurePreserving_groupCost
+#check Mettapedia.QuantumTheory.YangMills.WilsonReplicaChart.abs_regionalLogPartition_mixed_decay
+#check Mettapedia.QuantumTheory.YangMills.WilsonReplicaChart.abs_shellIncrement_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonReplicaChart.thermal_shellActivation_spec
 
 #check Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing.profile_step_bound
 #check Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing.background_regular
