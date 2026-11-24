@@ -42,9 +42,9 @@
 \title{Exact Wilson Blocking and the Yang--Mills Route\\
 Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
-\date{23 November 2026}
+\date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8f22ef73ee099641ef82262d263e34fafc44f079/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4d02703d3abac2a5b97864a4723317ee051cd03a/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ea4bc7c4cdab4016c1d3db2f1284d876692b26dd/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
@@ -97,7 +97,8 @@ bound intermediate-kernel contacts. Supported gauge motions have zero
 compensated older covariance. Relative paths expose the pin-frame
 contact. Haar crossing rotations bound the compensated incoming score
 and its diagonal contact by local squared chords under the joint pinned
-law. A finest-field covariance remains in the Schur comparison.
+law. The older correction score is an adjacent-layer conditional mean.
+Its covariance retains a term between the conditional means.
 
 The repeatable weak-coupling step requires fresh sources from each
 generated form, depth-uniform signed reserves on the regular retained
@@ -19120,6 +19121,109 @@ marginal introduces the conditional covariance over the free current
 coordinates. The stationary shift and the physical older score
 also require their signed comparison at that same reserve scale.
 
+\paragraph{The older correction score and its conditional covariance.}
+Let \(J_e\) be the ambient quaternion tangent of the older link \(X_e\)
+under \(C_t\) at zero. On a crossing in row \(\ell\), write \(c_e=\|a_\ell\|\)
+and \(d_e=\psi(B_e)\) for the potential of its rooted held head leg.
+On the held links set both to zero. The change of physical frame
+preserves the chord. The tangent therefore satisfies
+\[
+ \langle J_e,X_e\rangle=0,\qquad \|J_e\|\le 2c_e\sqrt{d_e}.
+\]
+The held head potential is bounded by \(64\) times the fine Wilson
+plaquette budget of its local neighborhood. For the primitive older
+Wilson density, the derivative of a plaquette with product \(P_p\) is
+\(\langle P_p-1,P'_p\rangle\). The ordered product derivative has norm
+at most the sum of the four link tangent norms, with both inverse
+positions included. Applying \(2xy\le x^2+y^2\) yields the bound
+\[
+ |D_C(-\log A_0)(X)|
+ \le \beta_{\rm start}\sum_p\sum_{e\text{ on }p}
+         c_e\bigl(d_e+2\psi(P_p)\bigr).
+\]
+
+For the prefix \(A_{h+1}\), expose its preceding Wilson field \(Y\)
+with density \(A_h(Y)\). This is the same prefix on the twice finer
+lattice. The older link \(X_e\) is now the output of its adjacent
+kernel. Put \(\delta^-_e=1-\langle X_e,m_e(Y)\rangle\) and
+\[
+ Q(X,Y)=-s\sum_e\langle J_e,m_e(Y)\rangle .
+\]
+This is the derivative of the actual adjacent negative log kernel
+with respect to \(X\) along \(C_t\). Each row normalizer depends on
+\(Y\). By tangency one may subtract \(X_e\) in the pairing.
+The estimate \(\|m_e(Y)-X_e\|^2\le 2\delta^-_e\) gives
+\begin{equation}
+  |Q(X,Y)|\le s\sum_e c_e(d_e+2\delta^-_e),\qquad
+  D_C(-\log A_{h+1})(X)=
+       \int Q(X,Y)\,\frac{A_h(Y)K_s(X\mid Y)\,dH(Y)}{A_{h+1}(X)} .
+ \label{eq:crossing-older-score}
+\end{equation}
+The constants hold before volume, prefix depth and retained fields.
+At positive depth the local score bound integrates against exactly
+the reverse law in \eqref{eq:crossing-older-score}.
+
+Extend the pinned law to \(\widetilde\pi\) on \((u,X,Y)\) with
+unnormalized weight
+\[
+  A_h(Y)K_s(X\mid Y)K_s(U(u)\mid X)K_s(V\mid U(u)).
+\]
+It has the original pinned law \(\pi\) as its \((u,X)\) marginal.
+Testing the older score with a continuous pinned mark \(F(u,X)\)
+is equivalent to testing \(Q(X,Y)\) with the same mark under
+\(\widetilde\pi\). This applies to the centered mark
+\(F-\mathbb E_\pi F\), so the older signed covariance is
+\(\operatorname{Cov}_{\widetilde\pi}(F,Q)\).
+Lean checks the primitive estimate, the conditional derivative
+and this testing identity in \ymlean{WilsonCrossingPrior}.
+
+For the incoming pin score \(F\) of
+\eqref{eq:crossing-diagonal-contact} plus an outgoing term depending
+only on \(u\), the following conditioning separates the local part
+of this covariance. Fix \(Z=(u,Y,X_{\rm within})\), where
+\(X_{\rm within}\) contains every held within-cell link of \(X\).
+At fixed \(Z\) the rows of crossing links are independent.
+Indeed \(K_s(X\mid Y)\) is a product of single-link weights, and each
+factor of \(K_s(U(u)\mid X)\) depends only on the crossings of its row
+once the within-cell links are fixed. The factorization of the
+density is in \ymlean{WilsonCrossingRotation}.
+Product Haar integration on the eight crossings of each row
+normalizes that row by its own integral of the two kernel factors.
+The law of \(Z\) retains the product of these row partition
+functions, the \(K_s(X\mid Y)\) weights on held links, the older
+Wilson density and the outgoing factor.
+
+Write \(F_\ell\) and \(Q_\ell\) for the two scores of row \(\ell\).
+The covariance tower gives the exact analytic split
+\begin{equation}
+ \operatorname{Cov}_{\widetilde\pi}(F,Q)
+   =\mathbb E_Z\sum_\ell\operatorname{Cov}(F_\ell,Q_\ell\mid Z)
+     +\operatorname{Cov}_Z(\mathbb E[F\mid Z],\mathbb E[Q\mid Z]).
+ \label{eq:crossing-older-conditional-covariance}
+\end{equation}
+Put \(M_\ell=\sum_{e\text{ crossing in }\ell}(d_e+2\delta^-_e)\)
+and \(\delta^+_\ell=1-\langle U(u)_\ell,m_\ell(X)\rangle\).
+The incoming pin score obeys
+\(|F_\ell|\le s\|a_\ell\|\sqrt{2\delta^+_\ell}\) by the same tangent
+subtraction. The older score obeys
+\(|Q_\ell|\le s\|a_\ell\|M_\ell\).
+Two applications of Cauchy--Schwarz, first conditionally
+and then over \(Z\), give
+\[
+ \left|\mathbb E_Z\sum_\ell\operatorname{Cov}(F_\ell,Q_\ell\mid Z)\right|
+ \le s^2\sum_\ell\|a_\ell\|^2
+       \sqrt{2\,\mathbb E_{\widetilde\pi}\delta^+_\ell\,
+                    \mathbb E_{\widetilde\pi} M_\ell^2}.
+\]
+This reduces the conditional part to local moments under the full
+lifted law. In the frozen window \(s\le 8\beta_i\), uniform bounds
+\(\mathbb E\delta^+_\ell\le c_+p^2/\beta_i\) and
+\(\mathbb E M_\ell^2\le c_-p^4/\beta_i^2\) would give a coefficient at
+most \(64\sqrt{2c_+c_-}\,p^3\sqrt{\beta_i}\) multiplying
+\(\|a\|_2^2\). Those moments and the signed covariance between the
+conditional means in \eqref{eq:crossing-older-conditional-covariance}
+still require uniform estimates on the admissible retained domain.
+
 \paragraph{A local curvature and winding bound for the primitive determinant.}
 Take one primitive older layer of the actual Wilson history, at
 width four and identity retention. Let $K(V)$ be its Hessian at
@@ -23281,6 +23385,14 @@ joint chart costs and a compact product Haar support to justify that
 differentiation. The vanishing older-coordinate contacts additionally
 use the Haar integration-by-parts identity. The conditional covariance
 in that signed identity is evaluated at the specified observation.
+The adjacent conditional mean in \eqref{eq:crossing-older-score}
+uses the same first-score identity of Louis's equation (3.1).
+The derivative is along a physical Wilson output curve, with a
+positive compact integrand and continuous rates in the curve
+parameter. The older prior remains inside the conditional Haar
+weight. In \eqref{eq:crossing-older-conditional-covariance} the
+independence is conditional on the held coordinates. The covariance
+of their conditional means remains in the formula.
 Ba{\l}aban \cite[eqs.~(7)--(8)]{balaban-icm} states the two-endpoint
 gauge action and product-Haar integral on a finite lattice with compact
 semisimple gauge group. The pinned response uses that change of
