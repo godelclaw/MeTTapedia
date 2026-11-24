@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/73fb4c5cf1102f0222f88a0e9b2d5e925fba1ec7/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/73fb4c5cf1102f0222f88a0e9b2d5e925fba1ec7/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/72119c4ca67e4fdb62c52b27e172ea393b28076d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/72119c4ca67e4fdb62c52b27e172ea393b28076d/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -20229,6 +20229,47 @@ flat retained fields including their holonomy, and the two marks. This is
 an analytic application of the formal identities and chart bounds. Its
 dependence on the fixed history depth is explicit.
 
+\paragraph{The weighted connection bound in Lean.}
+The sign-to-path lemma in \ymprob{ActiveConnections} requires each sign
+in a mark or active flag support to have a failed-root witness in the
+corresponding patch. Witnesses of the same sign must be joined by short
+walks of failed roots. Each sign edge then lifts through a flag vertex,
+and the resulting walk can be shortened to a simple path before
+applying joint tails. The finite path sum uses a positive supersolution
+with terminal value zero at the flags. The flag contribution to a root
+row contains both incident steps.
+
+In \ymlean{WilsonReplicaPaths}, let \(m_j\) be the exact history-root
+multiplicity per coarse site and \(M=m_j B_4(\eta/8)\), where \(B_4\)
+is the uniform weighted link count. Fix \(\alpha,\eta>0\) and
+\(K,u_V,u_P\geq0\). For \(\beta\geq1\), a bound
+\(4\beta^2 K M e^{-7\eta s/8}\) on the measurable conditional activation
+probability at radius \(s\) gives the row bound \(\beta^2 D_{\exp}\), with
+\[
+ D_{\exp}=M e^{9\eta/2}
+       +\frac{4K M^3e^{3\eta}}{1-e^{-\eta/8}} .
+\]
+Take \(\rho=2\exp(H-\beta\tau)\), with \(H=2\,\texttt{curvedShellBudget}
+(\alpha,j,u_V,u_P)+1\) and
+\(\tau=\texttt{curvedNoiseSourceRate}(\alpha,j)(1-\cos r)\).
+Here the chart radius satisfies \(0<r\leq\pi\).
+If \(\rho\beta^2D_{\exp}<1\), the connection probability is at most
+\[
+ e^{-\zeta(d(l,k)-t-u-8)}
+       \frac{M e^{\eta(t+4)/8}\rho}{1-\rho\beta^2D_{\exp}} .
+\]
+The measure is the original regional Haar pair law with the finite
+product activation kernel. The regional tail requires each retained
+plaquette action times \(\beta\) to be at most \(u_V\), and each pinned
+root potential times \(\beta\) on the interacting collar to be at most
+\(u_P\). The estimate includes intersecting patches and
+arbitrarily many finite flag radii. Lean proves a row factor at most
+one half for \(\beta\geq\max\{1,2[H+\log(1+32D_{\exp}/\tau^2)]/\tau\}\).
+This row threshold depends on the fixed depth and precedes volume.
+The construction of the flag and mark increments from the integrated
+regular partitions and their use in \eqref{eq:fixed-depth-full-haar-decay}
+remain analytic.
+
 \paragraph{The signed current reserve at identity pins.}
 For \(4\leq\alpha\leq8\), keep the same fixed history depth and take the
 retained field and the selected current roots at the identity. Now
@@ -24943,7 +24984,9 @@ the two spins at a site as one four-state variable and obtain a
 positive graphical weight with cluster switches. The Wilson proof
 above uses component signs after integrating the continuous regular
 variables. Its bonds are supported on the resulting partition
-increments, and its path bound uses the full-Haar failed-root tail.
+increments. The verified incidence-graph estimate uses a full-Haar
+failed-root tail and conditional flag probabilities, so the root
+failures may be dependent.
 Bricmont and Kupiainen's resummed expansion \cite{bricmont-kupiainen},
 Section~2, treats real, translation-invariant lattice interactions: a
 finite-range completely analytic reference plus a sufficiently small
