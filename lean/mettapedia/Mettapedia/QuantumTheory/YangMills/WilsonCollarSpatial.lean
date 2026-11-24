@@ -6,6 +6,7 @@ Authors: Oruzi
 import Mettapedia.QuantumTheory.YangMills.WilsonCollarNormalization
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentMarginalResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonRegularCovariance
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
 /-!
 # Regular chart estimates for the actual Wilson history
@@ -540,5 +541,97 @@ theorem regional_covariance_le (R : Chart Unit) (ξ : NoiseConfig R.n R.j)
     _ ≤ _ := by
       have h := mul_le_mul_of_nonneg_left htail (by positivity : 0 ≤ 6*A*B)
       linarith only [h]
+
+section AffineResponse
+
+open WilsonBlockElimination (expectation)
+open WilsonBoundaryResponse (logPartition hasDerivAt_logPartition hasDerivAt_expectation)
+
+variable {X : Type*} [TopologicalSpace X]
+
+def affineWeight (H A : C(X, ℝ)) (t : ℝ) : C(X, ℝ) :=
+  ⟨fun x => Real.exp (-(H x + t * A x)), by fun_prop⟩
+
+private theorem continuous_affineWeight (H A : C(X, ℝ)) :
+    Continuous (fun p : ℝ × X => affineWeight H A p.1 p.2) := by
+  change Continuous (fun p : ℝ × X => Real.exp (-(H p.2 + p.1 * A p.2)))
+  fun_prop
+
+private theorem hasDerivAt_affineWeight (H A : C(X, ℝ)) (t : ℝ) (x : X) :
+    HasDerivAt (fun s => affineWeight H A s x) (-1 * (affineWeight H A t x * A x)) t := by
+  have h : HasDerivAt (fun s : ℝ => Real.exp (-(H x + s * A x)))
+      (Real.exp (-(H x + t * A x)) * (-(0 + 1 * A x))) t :=
+    ((hasDerivAt_const t (H x)).add ((hasDerivAt_id t).mul_const (A x))).neg.exp
+  simpa only [affineWeight,ContinuousMap.coe_mk,zero_add,one_mul,neg_mul,mul_neg] using h
+
+variable [CompactSpace X] [Nonempty X] [MeasurableSpace X] [BorelSpace X]
+variable (ν : Measure X) [IsProbabilityMeasure ν]
+
+theorem hasDerivAt_affineLogPartition (H A : C(X, ℝ)) (t : ℝ) :
+    HasDerivAt (fun s => logPartition ν (affineWeight H A s))
+      (-expectation ν (affineWeight H A t) A) t := by
+  simpa only [neg_mul, one_mul] using hasDerivAt_logPartition ν 1 (affineWeight H A) (fun _ => A)
+    (continuous_affineWeight H A) (A.continuous.comp continuous_snd)
+    (hasDerivAt_affineWeight H A) t (fun _ => Real.exp_pos _)
+
+theorem hasDerivAt_affineExpectation (H A F : C(X, ℝ)) (t : ℝ) :
+    HasDerivAt (fun s => expectation ν (affineWeight H A s) F)
+      (-WilsonBlockElimination.covariance ν (affineWeight H A t) F A) t := by
+  have h := hasDerivAt_expectation ν 1 (affineWeight H A) (fun _ => A) (fun _ => F) (fun _ => 0)
+    (continuous_affineWeight H A) (A.continuous.comp continuous_snd) (F.continuous.comp continuous_snd)
+    (show Continuous (fun _ : ℝ × X => (0:ℝ)) from continuous_const)
+    (hasDerivAt_affineWeight H A) (fun r x => by simpa using hasDerivAt_const r (F x))
+    t (fun _ => Real.exp_pos _)
+  simpa [expectation] using h
+
+private theorem abs_sub_at_one_le {f g : ℝ → ℝ} (h : ∀ t, HasDerivAt f (g t) t)
+    {C : ℝ} (hC : ∀ t ∈ Set.Ioo (0 : ℝ) 1, |g t| ≤ C) : |f 1 - f 0| ≤ C := by
+  obtain ⟨t, ht, he⟩ := exists_deriv_eq_slope f (by norm_num : (0:ℝ) < 1)
+    (fun t _ => (h t).continuousAt.continuousWithinAt) (fun t _ => (h t).differentiableAt.differentiableWithinAt)
+  rw [(h t).deriv, sub_zero, div_one] at he
+  rw [← he]
+  exact hC t ht
+
+/-- Integrating a uniform covariance bound along a linear cost change
+controls the change of the normalized expectation. -/
+theorem abs_affineExpectation_sub_le (H A F : C(X, ℝ)) {C : ℝ}
+    (hC : ∀ t ∈ Set.Ioo (0 : ℝ) 1,
+      |WilsonBlockElimination.covariance ν (affineWeight H A t) F A| ≤ C) :
+    |expectation ν (affineWeight H A 1) F - expectation ν (affineWeight H A 0) F| ≤ C :=
+  abs_sub_at_one_le (hasDerivAt_affineExpectation ν H A F) (fun t ht => by simpa using hC t ht)
+
+/-- A uniform covariance estimate on the affine rectangle controls the
+mixed logarithmic response of the four exact partition functions. -/
+theorem abs_affineLogPartition_mixed_le (H A B : C(X, ℝ)) {C : ℝ}
+    (hC : ∀ t ∈ Set.Ioo (0 : ℝ) 1, ∀ u ∈ Set.Ioo (0 : ℝ) 1,
+      |WilsonBlockElimination.covariance ν (affineWeight (H + u • B) A t) B A| ≤ C) :
+    let L (t u : ℝ) := logPartition ν (affineWeight (H + u • B) A t)
+    |L 1 1 + L 0 0 - L 1 0 - L 0 1| ≤ C := by
+  intro L
+  have hswap (t u : ℝ) : affineWeight (H + u • B) A t = affineWeight (H + t • A) B u := by
+    ext x
+    change Real.exp (-((H x + u * B x) + t * A x)) = Real.exp (-((H x + t * A x) + u * B x))
+    congr 1
+    ring
+  let f (u : ℝ) := L 1 u - L 0 u
+  let g (u : ℝ) := expectation ν (affineWeight (H + u • B) A 0) B -
+    expectation ν (affineWeight (H + u • B) A 1) B
+  have hd (u : ℝ) : HasDerivAt f (g u) u := by
+    have he (t : ℝ) : (fun s => logPartition ν (affineWeight (H + t • A) B s)) = L t :=
+      funext fun s => congrArg (logPartition ν) (hswap t s).symm
+    have h := (hasDerivAt_affineLogPartition ν (H + (1:ℝ) • A) B u).sub
+      (hasDerivAt_affineLogPartition ν (H + (0:ℝ) • A) B u)
+    rw [he 1, he 0, ← hswap 1 u, ← hswap 0 u, neg_sub_neg] at h
+    exact h
+  have hh := abs_sub_at_one_le hd (fun u hu => by
+    dsimp only [g]
+    rw [abs_sub_comm]
+    exact abs_affineExpectation_sub_le ν (H + u • B) A B (fun t ht => hC t ht u hu))
+  have he : f 1 - f 0 = L 1 1 + L 0 0 - L 1 0 - L 0 1 := by
+    dsimp only [f]
+    ring
+  rwa [he] at hh
+
+end AffineResponse
 
 end Mettapedia.QuantumTheory.YangMills.WilsonCollarSpatial

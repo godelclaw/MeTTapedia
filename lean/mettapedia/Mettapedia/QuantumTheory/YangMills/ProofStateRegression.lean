@@ -102,6 +102,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonKernelBadPatterns
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelSourcedCore
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentMarginalResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonCollarSpatial
+import Mettapedia.ProbabilityTheory.ReplicaSwitching
 import Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalSourceErasure
 import Mettapedia.QuantumTheory.YangMills.WilsonLocalTempering
@@ -2282,6 +2283,11 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonCollarSpatial.fixedLogHamiltonian_hessian_upper
 #check Mettapedia.QuantumTheory.YangMills.WilsonCollarSpatial.Chart.covariance_decay
 #check Mettapedia.QuantumTheory.YangMills.WilsonCollarSpatial.regional_covariance_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonCollarSpatial.abs_affineExpectation_sub_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonCollarSpatial.abs_affineLogPartition_mixed_le
+#check Mettapedia.ProbabilityTheory.ReplicaSwitching.integral_orient_average
+#check Mettapedia.ProbabilityTheory.ReplicaSwitching.sum_bondWeight_required_le
+#check Mettapedia.ProbabilityTheory.ReplicaSwitching.abs_sum_mul_le_connected
 
 #check Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing.profile_step_bound
 #check Mettapedia.QuantumTheory.YangMills.WilsonBoundaryForcing.background_regular
