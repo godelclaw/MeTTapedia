@@ -473,14 +473,15 @@ theorem rooted_remainder_force_mean_sq_of_source {n : ℕ} {ι : Type*} [Fintype
       (add_le_add (le_refl ((64*h)^3)) (mul_le_mul_of_nonneg_left hE (by norm_num : (0:ℝ) ≤ 48))) hK
     _ = _ := by unfold K J; ring
 
-private def coarsestRoots (n j : ℕ) : RootIndex n ↪ NoiseIndex n j where
+/-- Embed the coarsest eliminated root coordinates in the full history. -/
+def coarsestRoots (n j : ℕ) : RootIndex n ↪ NoiseIndex n j where
   toFun := coarsestIndex n j
   inj' := by
     induction j with
     | zero => exact Function.injective_id
     | succ j ih => exact fun _ _ h => ih (Sum.inl.inj h)
 
-private theorem coarsest_fixedRoot_eq (n j : ℕ) (U : Field n) (w : NoiseConfig n j) :
+theorem coarsest_fixedRoot_eq (n j : ℕ) (U : Field n) (w : NoiseConfig n j) :
     coarsestField n j (fixedRootMap n j U w) =
       rootedSection n U (fun i => w (coarsestRoots n j i)) := by
   induction j with
