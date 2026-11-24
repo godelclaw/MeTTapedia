@@ -164,6 +164,47 @@ private lemma log_realPartition_ratio (A R : Matrix ι ι ℂ) (hA : A.PosDef) (
   rw [Real.log_div hrp.ne' hap.ne']
   linarith only [he]
 
+omit [Fintype ι] [DecidableEq ι] in
+private lemma olderSchur_real (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (D : Matrix κ κ ℂ)
+    (hAr : ∀ i j, (A i j).im = 0) (hB : ∀ i j, (B i j).im = 0)
+    (hDr : ∀ i j, (D i j).im = 0) :
+    ∀ i j, ((A-B*D⁻¹*B.conjTranspose) i j).im = 0 := by
+  intro i j
+  simp only [Matrix.sub_apply, Complex.sub_im, hAr,
+    real_entries_mul _ _ (real_entries_mul B _ hB (real_entries_inv D hDr))
+      (real_entries_conjTranspose B hB), sub_zero]
+
+/-- The attained conditional gain changes the older precision to its Schur precision. -/
+lemma integral_realLaw_peak_gain (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (D : Matrix κ κ ℂ)
+    (hA : A.PosDef) (hD : D.PosDef) (hAr : ∀ i j, (A i j).im = 0)
+    (hB : ∀ i j, (B i j).im = 0) (hDr : ∀ i j, (D i j).im = 0)
+    (hP : (A-B*D⁻¹*B.conjTranspose).PosDef) {β : ℝ} (hβ : 0 < β) (f : (ι → ℝ) → ℝ) :
+    let P := A-B*D⁻¹*B.conjTranspose
+    (∫ x, Real.exp (β*logPeakGain A B D x)*f x ∂realLaw (β • A)) =
+      (realPartition (β • P)/realPartition (β • A))*(∫ x, f x ∂realLaw (β • P)) := by
+  intro P
+  have hPβ := hP.smul hβ
+  have hPβr := real_entries_real_smul P (olderSchur_real A B D hAr hB hDr) β
+  rw [integral_realLaw _ (hA.smul hβ) (real_entries_real_smul A hAr β),
+    integral_realLaw _ hPβ hPβr]
+  have hweight (x : ι → ℝ) :
+      realDensity (β • A) x*(Real.exp (β*logPeakGain A B D x)*f x) =
+        realDensity (β • P) x*f x := by
+    rw [←mul_assoc]
+    congr 1
+    rw [logPeakGain_eq A B D hD hB hDr]
+    change Real.exp (-quadratic (β • A) (realEmbed x)/2)*_ =
+      Real.exp (-quadratic (β • P) (realEmbed x)/2)
+    rw [←Real.exp_add, quadratic_real_scale, quadratic_real_scale]
+    congr 1
+    change -(β*quadratic A (realEmbed x))/2+β*((quadratic A (realEmbed x)-
+      quadratic P (realEmbed x))/2)=-(β*quadratic P (realEmbed x))/2
+    ring
+  simp only [hweight]
+  have hp : 0 < realPartition (β • P) := realPartition_pos _ hPβ hPβr
+  dsimp only [P] at hp ⊢
+  field_simp [hp.ne']
+
 /-- Averaging a conditional peak uses the exact determinant ratio on the
 varied block, with an upper bound paid per varied coordinate. The input
 lower estimate applies to the complete joint form before elimination. -/
@@ -183,12 +224,7 @@ theorem log_average_peak_le (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (D : M
   let S := D-B.conjTranspose*A⁻¹*B
   have hM := joint_posDef A B D hA hD.isHermitian hγ hlower
   have hR : R.PosDef := schur_posDef A B D hM hD
-  have hRr : ∀ i j, (R i j).im = 0 := by
-    intro i j
-    change ((A-B*D⁻¹*B.conjTranspose) i j).im = 0
-    simp only [Matrix.sub_apply, Complex.sub_im, hAr,
-      real_entries_mul _ _ (real_entries_mul B _ hB (real_entries_inv D hDr))
-        (real_entries_conjTranspose B hB), sub_zero]
+  have hRr : ∀ i j, (R i j).im = 0 := olderSchur_real A B D hAr hB hDr
   have hSlo := currentSchur_lower A B D hA hlower
   have hDl (y : κ → ℂ) : γ*(∑i, ‖y i‖^2) ≤ quadratic D y := by
     have h := hlower 0 y
@@ -221,19 +257,15 @@ theorem log_average_peak_le (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (D : M
   have hI :
       (∫ x, Real.exp (β*logPeakGain A B D x) ∂realLaw (β • A)) =
         realPartition (β • R)/realPartition (β • A) := by
-    rw [integral_realLaw _ (hA.smul hβ) (real_entries_real_smul A hAr β)]
-    unfold realPartition
-    congr 1
-    apply integral_congr_ae
-    filter_upwards with x
-    rw [logPeakGain_eq A B D hD hB hDr]
-    change Real.exp (-quadratic (β • A) (realEmbed x)/2) * _ =
-      Real.exp (-quadratic (β • R) (realEmbed x)/2)
-    rw [←Real.exp_add, quadratic_real_scale, quadratic_real_scale]
-    congr 1
-    change -(β*quadratic A (realEmbed x))/2 + β*((quadratic A (realEmbed x) -
-      quadratic R (realEmbed x))/2) = -(β*quadratic R (realEmbed x))/2
-    ring
+    have hreal := real_entries_real_smul R hRr β
+    have hOne : (∫ _ : ι → ℝ, (1:ℝ) ∂realLaw (β • R))=1 := by
+      rw [integral_realLaw _ (hR.smul hβ) hreal]
+      simp only [mul_one]
+      exact div_self (realPartition_pos _ (hR.smul hβ) hreal).ne'
+    have he := integral_realLaw_peak_gain A B D hA hD hAr hB hDr hR hβ (fun _ => 1)
+    change (∫ x, Real.exp (β*logPeakGain A B D x)*1 ∂realLaw (β • A)) =
+      (realPartition (β • R)/realPartition (β • A))*(∫ _ : ι → ℝ, (1:ℝ) ∂realLaw (β • R)) at he
+    simpa only [mul_one,hOne] using he
   dsimp only
   rw [hI]
   have he := log_realPartition_ratio A R hA hR hAr hRr hβ
@@ -354,6 +386,97 @@ theorem log_average_marked_peak_le (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ)
     simp only [one_smul] at he
     dsimp only [Z]
     linarith only [hent.2, hJ.2.2, hratio, he]
+
+omit [DecidableEq ρ] in
+/-- Translating to the actual unmarked minimum leaves an affine older
+mark. Its required classical debit is the minimum shift in the *optimized*
+older precision. Subtracting it leaves exactly the centered determinant cost. -/
+theorem log_average_shifted_marked_peak_le (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ)
+    (D : Matrix κ κ ℂ) (R : Matrix ρ ι ℂ) (hA : A.PosDef) (hD : D.PosDef)
+    (hAr : ∀ i j, (A i j).im = 0) (hB : ∀ i j, (B i j).im = 0)
+    (hDr : ∀ i j, (D i j).im = 0) (hRr : ∀ i j, (R i j).im = 0)
+    (hR : ∀ x : ι → ℂ, (∑ i, ‖(R *ᵥ x) i‖^2) ≤ quadratic A x)
+    {γ C β r : ℝ} (hγ : 0 < γ) (hC : 0 < C) (hβ : 0 < β) (hr : 0 ≤ r) (hr₁ : r < 1)
+    (hlower : ∀ (x : ι → ℂ) (y : κ → ℂ), γ*(∑ i, ‖y i‖^2) ≤
+      quadratic (Matrix.fromBlocks (tiltedPrecision A R r) B B.conjTranspose D) (Sum.elim x y))
+    (hupper : ∀ y : κ → ℂ, quadratic D y ≤ C*(∑ i, ‖y i‖^2))
+    (m : ι → ℝ) :
+    let A' := tiltedPrecision A R r
+    let P := A-B*D⁻¹*B.conjTranspose
+    let I := ∫ x, Real.exp (β*logPeakGain A B D x+r*β*sourceEnergy R (realEmbed m) (realEmbed x))
+      ∂realLaw (β • A)
+    let debit := β*minimumShift P R r (realEmbed m)
+    0 < I ∧
+    r*β*sourceEnergy R (realEmbed m) 0 ≤ debit ∧
+    2*(Real.log I-debit) = Real.log A.det.re - Real.log A'.det.re +
+      (Real.log D.det.re - Real.log (D-B.conjTranspose*A'⁻¹*B).det.re) ∧
+    Real.log I-debit ≤ (Fintype.card κ:ℝ)/2*Real.log (C/γ) -
+      (Fintype.card ρ:ℝ)/2*Real.log (1-r) := by
+  intro A' P I debit
+  have hA' : A'.PosDef := tiltedPrecision_posDef A R hA hR hr hr₁
+  have hM' := joint_posDef A' B D hA' hD.isHermitian hγ hlower
+  have hT : (tiltedPrecision P R r).PosDef := by
+    have he : tiltedPrecision P R r = A'-B*D⁻¹*B.conjTranspose := by
+      dsimp only [P, A', tiltedPrecision]
+      abel
+    rw [he]
+    exact schur_posDef A' B D hM' hD
+  have hlo x y :
+      γ*(∑ i, ‖y i‖^2) ≤ quadratic (Matrix.fromBlocks A B B.conjTranspose D) (Sum.elim x y) := by
+    have h := hlower x y
+    rw [quadratic_fromBlocks,tiltedPrecision_quadratic] at h
+    rw [quadratic_fromBlocks]
+    linarith only [h,mul_nonneg hr (show 0 ≤ ∑ i, ‖(R *ᵥ x) i‖^2 by positivity)]
+  have hP : P.PosDef := schur_posDef A B D (joint_posDef A B D hA hD.isHermitian hγ hlo) hD
+  have hPr := olderSchur_real A B D hAr hB hDr
+  have hTβ : (tiltedPrecision (β • P) (Real.sqrt β • R) r).PosDef := by
+    rw [tiltedPrecision_scaled P R r hβ.le]
+    exact hT.smul hβ
+  have hmoment (b : ι → ℝ) :
+      (∫ x, Real.exp (r*β*sourceEnergy R (realEmbed b) (realEmbed x)) ∂realLaw (β • P)) =
+        Real.exp (β*minimumShift P R r (realEmbed b))*
+          (realPartition (β • tiltedPrecision P R r)/realPartition (β • P)) := by
+    have h := sourceEnergy_real_moment (β • P) (Real.sqrt β • R) (hP.smul hβ)
+      (real_entries_real_smul P hPr β) (real_entries_real_smul R hRr (Real.sqrt β)) r b hTβ
+    simpa only [sourceEnergy_scaled R hβ.le,minimumShift_scaled P R r hβ (realEmbed b) hT,
+      tiltedPrecision_scaled P R r hβ.le,mul_assoc] using h
+  let I₀ := ∫ x, Real.exp (β*logPeakGain A B D x+(β*r/2)*(∑ i, ‖(R *ᵥ realEmbed x) i‖^2))
+    ∂realLaw (β • A)
+  have hI₀ := log_average_marked_peak_le A B D R hA hD hAr hB hDr hRr hR
+    hγ hC hβ hr hr₁ hlower hupper
+  change 0 < I₀ ∧ _ at hI₀
+  have he₀ : realEmbed (0 : ι → ℝ) = 0 := by funext i; simp [realEmbed]
+  have hzero : (fun x : ι → ℝ => r*β*sourceEnergy R (realEmbed 0) (realEmbed x)) =
+      (fun x => (β*r/2)*(∑ i, ‖(R *ᵥ realEmbed x) i‖^2)) := by
+    funext x
+    simp only [sourceEnergy,he₀,add_zero]
+    ring
+  have hZ := integral_realLaw_peak_gain A B D hA hD hAr hB hDr hP hβ
+  have hI₀eq : I₀ = (realPartition (β • P)/realPartition (β • A))*
+      (realPartition (β • tiltedPrecision P R r)/realPartition (β • P)) := by
+    dsimp only [I₀]
+    simp_rw [←congrFun hzero,Real.exp_add]
+    rw [hZ,hmoment 0]
+    have hmin : minimumShift P R r (realEmbed 0) = 0 := by
+      simp [he₀,minimumShift,sourceVector,quadratic]
+    rw [hmin,mul_zero,Real.exp_zero,one_mul]
+  have hI : I = Real.exp debit * I₀ := by
+    dsimp only [I,debit]
+    simp_rw [Real.exp_add]
+    rw [hZ,hmoment m,hI₀eq]
+    ring
+  have hdebit : r*β*sourceEnergy R (realEmbed m) 0 ≤ debit := by
+    have h := source_potential_lower P R r (realEmbed m) 0 hT
+    simp only [quadratic, Matrix.mulVec_zero,dotProduct_zero,Complex.zero_re,zero_div,zero_sub]
+      at h
+    have hp := mul_le_mul_of_nonneg_left (neg_le_neg h) hβ.le
+    dsimp only [debit]
+    linarith only [hp]
+  have hlog : Real.log I-debit=Real.log I₀ := by
+    rw [hI,Real.log_mul (Real.exp_pos _).ne' hI₀.1.ne',Real.log_exp,add_sub_cancel_left]
+  refine ⟨hI ▸ mul_pos (Real.exp_pos _) hI₀.1,hdebit,?_⟩
+  rw [hlog]
+  exact hI₀.2
 
 end OlderSource
 
@@ -480,8 +603,66 @@ theorem log_average_row_peak_le (N : (ι → ℝ) →ₗ[ℝ] F) (J : (κ → �
 
 variable {ρ : Type*} [Fintype ρ]
 
-/-- Vary the collar after inserting a finite-row mark in the older field.
-The two row ranks contribute separately to the normalized cost. -/
+/-- The finite-row bound retains the older mean at the unmarked optimum. -/
+theorem log_average_shifted_marked_row_peak_le (N : (ι → ℝ) →ₗ[ℝ] F) (J : (κ → ℝ) →ₗ[ℝ] F)
+    (C : (κ → ℝ) →ₗ[ℝ] (τ → ℝ)) (R : (ι → ℝ) →ₗ[ℝ] (ρ → ℝ))
+    {r t γ M β : ℝ} (hγ : 0 < γ) (hM : 0 < M) (hβ : 0 < β)
+    (ht : 0 ≤ t) (hr : 0 ≤ r) (hr₁ : r < 1) (hN : (gram N).PosDef)
+    (hR : ∀ x : ι → ℝ, (∑ i,(R x i)^2) ≤ ‖N x‖^2)
+    (hlo : ∀ (x : ι → ℝ) (y : κ → ℝ), γ*(∑ i, (y i)^2) ≤
+      ‖N x+J y‖^2-t*(∑ i,(C y i)^2)-r*(∑ i,(R x i)^2))
+    (hhi : ∀ y : κ → ℝ, ‖J y‖^2 ≤ M*(∑ i,(y i)^2)) (m : ι → ℝ) :
+    let A := gram N
+    let A' := tiltedPrecision A (rows R) r
+    let B := mixedGram N J
+    let D := tiltedPrecision (gram J) (rows C) t
+    let P := A-B*D⁻¹*B.conjTranspose
+    let I := ∫ x, Real.exp (β*logPeakGain A B D x + (β*r/2)*(∑ i,(R (x+m) i)^2))
+      ∂(GaussianRealRows.law N β)
+    let debit := β*minimumShift P (rows R) r (realEmbed m)
+    0 < I ∧
+    (β*r/2)*(∑ i,(R m i)^2) ≤ debit ∧
+    2*(Real.log I-debit) = Real.log A.det.re - Real.log A'.det.re +
+      (Real.log D.det.re - Real.log (D-B.conjTranspose*A'⁻¹*B).det.re) ∧
+    Real.log I-debit ≤ (Fintype.card κ:ℝ)/2*Real.log (M/γ) -
+      (Fintype.card ρ:ℝ)/2*Real.log (1-r) := by
+  intro A A' B D P I debit
+  have hDreal : ∀ i j, (D i j).im = 0 := tiltedPrecision_real _ _ _ (gram_real J) (rows_real C)
+  have hA'real : ∀ i j, (A' i j).im = 0 := tiltedPrecision_real _ _ _ (gram_real N) (rows_real R)
+  have hDlo (y : κ → ℂ) : γ*(∑ i, ‖y i‖^2) ≤ quadratic D y := by
+    rw [GaussianRealRows.complex_mass, quadratic_real_split D hDreal, mul_add]
+    apply add_le_add
+    all_goals
+      rw [tiltedPrecision_quadratic, gram_real_quadratic, rows_real_mass]
+      simpa only [map_zero, zero_add, Pi.zero_apply, zero_pow (by decide : 2 ≠ 0), sum_const_zero,
+        mul_zero, sub_zero] using hlo 0 _
+  have hd : D.PosDef := posDef_of_lower _ (tiltedPrecision_isHermitian _ _ _ (gram_isHermitian J))
+    hγ hDlo
+  have hJ := log_average_shifted_marked_peak_le A B D (rows R) hN hd
+    (gram_real N) (mixedGram_real N J) hDreal (rows_real R) (rows_domination N R hR)
+    hγ hM hβ hr hr₁
+    (joint_lower_of_real A' B D hA'real (mixedGram_real N J) hDreal (by
+      intro x y
+      have h := quadratic_row_joint N J C t x y
+      rw [quadratic_fromBlocks] at h
+      rw [quadratic_fromBlocks, tiltedPrecision_quadratic, rows_real_mass]
+      exact (hlo x y).trans_eq (by linarith only [h])))
+    (tilted_gram_upper J C ht hhi) m
+  have he (x : ι → ℝ) :
+      r*β*sourceEnergy (rows R) (realEmbed m) (realEmbed x)=
+        (β*r/2)*(∑ i,(R (x+m) i)^2) := by
+    have hadd : realEmbed x+realEmbed m=realEmbed (x+m) := by
+      funext i
+      simp [realEmbed]
+    rw [sourceEnergy,hadd,rows_real_mass]
+    ring
+  have hbase : r*β*sourceEnergy (rows R) (realEmbed m) 0=(β*r/2)*(∑ i,(R m i)^2) := by
+    rw [sourceEnergy,zero_add,rows_real_mass]
+    ring
+  dsimp only at hJ ⊢
+  simpa only [I,A',P,debit,GaussianRealRows.law,he,hbase] using hJ
+
+/-- Vary the collar after inserting a finite-row mark centered in the older field. -/
 theorem log_average_marked_row_peak_le (N : (ι → ℝ) →ₗ[ℝ] F) (J : (κ → ℝ) →ₗ[ℝ] F)
     (C : (κ → ℝ) →ₗ[ℝ] (τ → ℝ)) (R : (ι → ℝ) →ₗ[ℝ] (ρ → ℝ))
     {r t γ M β : ℝ} (hγ : 0 < γ) (hM : 0 < M) (hβ : 0 < β)
@@ -501,30 +682,11 @@ theorem log_average_marked_row_peak_le (N : (ι → ℝ) →ₗ[ℝ] F) (J : (κ
       (Real.log D.det.re - Real.log (D-B.conjTranspose*A'⁻¹*B).det.re) ∧
     Real.log I ≤ (Fintype.card κ:ℝ)/2*Real.log (M/γ) -
       (Fintype.card ρ:ℝ)/2*Real.log (1-r) := by
-  intro A A' B D I
-  have hDreal : ∀ i j, (D i j).im = 0 := tiltedPrecision_real _ _ _ (gram_real J) (rows_real C)
-  have hA'real : ∀ i j, (A' i j).im = 0 := tiltedPrecision_real _ _ _ (gram_real N) (rows_real R)
-  have hDlo (y : κ → ℂ) : γ*(∑ i, ‖y i‖^2) ≤ quadratic D y := by
-    rw [GaussianRealRows.complex_mass, quadratic_real_split D hDreal, mul_add]
-    apply add_le_add
-    all_goals
-      rw [tiltedPrecision_quadratic, gram_real_quadratic, rows_real_mass]
-      simpa only [map_zero, zero_add, Pi.zero_apply, zero_pow (by decide : 2 ≠ 0), sum_const_zero,
-        mul_zero, sub_zero] using hlo 0 _
-  have hd : D.PosDef := posDef_of_lower _ (tiltedPrecision_isHermitian _ _ _ (gram_isHermitian J))
-    hγ hDlo
-  have hJ := log_average_marked_peak_le A B D (rows R) hN hd
-    (gram_real N) (mixedGram_real N J) hDreal (rows_real R) (rows_domination N R hR)
-    hγ hM hβ hr hr₁
-    (joint_lower_of_real A' B D hA'real (mixedGram_real N J) hDreal (by
-      intro x y
-      have h := quadratic_row_joint N J C t x y
-      rw [quadratic_fromBlocks] at h
-      rw [quadratic_fromBlocks, tiltedPrecision_quadratic, rows_real_mass]
-      exact (hlo x y).trans_eq (by linarith only [h])))
-    (tilted_gram_upper J C ht hhi)
-  dsimp only at hJ ⊢
-  simpa only [I,A',GaussianRealRows.law,rows_real_mass] using hJ
+  have h := log_average_shifted_marked_row_peak_le N J C R hγ hM hβ ht hr hr₁ hN hR hlo hhi 0
+  dsimp only at h ⊢
+  have he₀ : realEmbed (0 : ι → ℝ) = 0 := by funext i; simp [realEmbed]
+  simp [he₀,minimumShift,sourceVector,quadratic] at h
+  exact h
 
 end RowMaps
 

@@ -37,7 +37,10 @@ open WilsonBoundaryScoreForcing (coarsestL coarsest_rebaseJets)
 open WilsonKineticResponse (sourceRate energyUpper energyUpper_pos)
 open WilsonKernelSourcedCore (incomingPlaquettes incomingPlaquettes_card)
 open Mettapedia.ProbabilityTheory.GaussianConditionalPeaks
-open Mettapedia.ProbabilityTheory.GaussianQuadraticSources (tiltedPrecision)
+open Mettapedia.ProbabilityTheory.GaussianQuadraticMoments (realEmbed)
+open Mettapedia.ProbabilityTheory.GaussianQuadraticSources
+  (tiltedPrecision minimumShift sourceVector)
+open Mettapedia.ProbabilityTheory.GaussianQuadraticElimination (quadratic)
 open Mettapedia.ProbabilityTheory.GaussianRealRows (gram rows)
 
 abbrev OlderSourceIndex {n : ℕ} (I : Finset (Plaquette 4 (doubleIndex (doubleIndex n)))) :=
@@ -120,13 +123,12 @@ private lemma current_source_le_joint {t : ℝ} (ht₀ : 0 ≤ t) (ht : t ≤ so
   exact hsrc.trans ((mul_le_mul_of_nonneg_right (sourceParameter_le ht) (sq_nonneg _)).trans
     (mul_le_mul_of_nonneg_left (schurRows_le_joint n j V D x y) (by norm_num)))
 
-/-- With the current complete source and the actual incoming curvature
-mark, the old determinant uses its selected plaquette count and the
-conditional determinant uses its varied root count. -/
-theorem log_average_marked_peak_le {β t ε : ℝ}
+/-- The finite-rank Gaussian bound with its affine older mean retained.
+The debit comes from the older precision after optimizing the collar. -/
+theorem log_average_shifted_marked_peak_le {β t ε : ℝ}
     (hβ : 0 < β) (ht₀ : 0 ≤ t) (ht : t ≤ sourceRate) (hε₀ : 0 ≤ ε) (hε : ε ≤ 1/576)
     (n j k : ℕ) (V : Field n) (hV : SU2WilsonAssembly.ScaleTwo.totalAction n V = 0)
-    (D : Finset (RootIndex n)) (T : Finset (Plaquette 4 (doubleIndex n))) :
+    (D : Finset (RootIndex n)) (T : Finset (Plaquette 4 (doubleIndex n))) (m : OlderIndex n j → ℝ) :
     let N := olderRows n j V
     let J := variedRows n j V D
     let R := olderSourceRows n j V (incomingPlaquettes n D)
@@ -134,14 +136,17 @@ theorem log_average_marked_peak_le {β t ε : ℝ}
     let A' := tiltedPrecision A (rows R) (36*ε)
     let B := mixedGram N J
     let H := tiltedPrecision (gram J) (rows (collarSource n k V D T)) t
-    let I := ∫ x, Real.exp (β*logPeakGain A B H x+(β*(36*ε)/2)*(∑ i,(R x i)^2))
+    let P := A-B*H⁻¹*B.conjTranspose
+    let I := ∫ x, Real.exp (β*logPeakGain A B H x+(β*(36*ε)/2)*(∑ i,(R (x+m) i)^2))
       ∂(Mettapedia.ProbabilityTheory.GaussianRealRows.law N β)
+    let debit := β*minimumShift P (rows R) (36*ε) (realEmbed m)
     0 < I ∧
-    2*Real.log I = Real.log A.det.re - Real.log A'.det.re +
+    (β*(36*ε)/2)*(∑ i,(R m i)^2) ≤ debit ∧
+    2*(Real.log I-debit) = Real.log A.det.re - Real.log A'.det.re +
       (Real.log H.det.re - Real.log (H-B.conjTranspose*A'⁻¹*B).det.re) ∧
-    Real.log I ≤ (3*D.card:ℝ)/2*Real.log (5/((3/2)*SU2WilsonAveragedStiffness.uniformConditionalRate 4)) +
+    Real.log I-debit ≤ (3*D.card:ℝ)/2*Real.log (5/((3/2)*SU2WilsonAveragedStiffness.uniformConditionalRate 4)) +
       384*D.card*Real.log (16/15) := by
-  intro N J R A A' B H I
+  intro N J R A A' B H P I debit
   let γ := SU2WilsonAveragedStiffness.uniformConditionalRate 4
   have hg : 0 < (3/2:ℝ)*γ := mul_pos (by norm_num)
     (SU2WilsonAveragedStiffness.uniformConditionalRate_pos (by norm_num))
@@ -162,11 +167,11 @@ theorem log_average_marked_peak_le {β t ε : ℝ}
     change _ ≤ ‖N x+J y‖^2 at hj
     change _ ≤ (9/16:ℝ)*‖N x+J y‖^2 at hc
     linarith only [hj,hc,hrr]
-  have hres := log_average_marked_row_peak_le N J (collarSource n k V D T) R
+  have hres := log_average_shifted_marked_row_peak_le N J (collarSource n k V D T) R
     hg (by norm_num : (0:ℝ)<5) hβ ht₀ hr₀ (hr.trans_lt (by norm_num)) (older_gram_posDef n j V hV)
-    hR hlo (variedRows_upper n j V D)
-  change 0 < I ∧ 2*Real.log I = _ ∧ _ at hres
-  refine ⟨hres.1,hres.2.1,hres.2.2.trans ?_⟩
+    hR hlo (variedRows_upper n j V D) m
+  change 0 < I ∧ _ ∧ 2*(Real.log I-debit) = _ ∧ _ at hres
+  refine ⟨hres.1,hres.2.1,hres.2.2.1,hres.2.2.2.trans ?_⟩
   have hd : (Fintype.card (CollarIndex D):ℝ) = 3*D.card := by
     simp only [CollarIndex,Fintype.card_prod,Fintype.card_coe,Fintype.card_fin,Nat.cast_mul,Nat.cast_ofNat]
     ring
@@ -184,6 +189,164 @@ theorem log_average_marked_peak_le {β t ε : ℝ}
   rw [hd]
   dsimp only [γ] at *
   linarith only [hu]
+
+/-- The older mean vanishes at the aligned flat trial. -/
+theorem log_average_marked_peak_le {β t ε : ℝ}
+    (hβ : 0 < β) (ht₀ : 0 ≤ t) (ht : t ≤ sourceRate) (hε₀ : 0 ≤ ε) (hε : ε ≤ 1/576)
+    (n j k : ℕ) (V : Field n) (hV : SU2WilsonAssembly.ScaleTwo.totalAction n V = 0)
+    (D : Finset (RootIndex n)) (T : Finset (Plaquette 4 (doubleIndex n))) :
+    let N := olderRows n j V
+    let J := variedRows n j V D
+    let R := olderSourceRows n j V (incomingPlaquettes n D)
+    let A := gram N
+    let A' := tiltedPrecision A (rows R) (36*ε)
+    let B := mixedGram N J
+    let H := tiltedPrecision (gram J) (rows (collarSource n k V D T)) t
+    let I := ∫ x, Real.exp (β*logPeakGain A B H x+(β*(36*ε)/2)*(∑ i,(R x i)^2))
+      ∂(Mettapedia.ProbabilityTheory.GaussianRealRows.law N β)
+    0 < I ∧
+    2*Real.log I = Real.log A.det.re - Real.log A'.det.re +
+      (Real.log H.det.re - Real.log (H-B.conjTranspose*A'⁻¹*B).det.re) ∧
+    Real.log I ≤ (3*D.card:ℝ)/2*Real.log (5/((3/2)*SU2WilsonAveragedStiffness.uniformConditionalRate 4)) +
+      384*D.card*Real.log (16/15) := by
+  have h := log_average_shifted_marked_peak_le hβ ht₀ ht hε₀ hε n j k V hV D T 0
+  dsimp only at h ⊢
+  have he₀ : realEmbed (0 : OlderIndex n j → ℝ) = 0 := by funext i; simp [realEmbed]
+  simp [he₀,minimumShift,sourceVector,quadratic] at h
+  exact h
+
+open SU2WilsonAveragedRegional (rootLink)
+open SU2WilsonAveragedFiniteEnergy (meanCurvatureNeighborhood)
+open SU2WilsonAveragedFourier (cellPoint_eq_embed)
+open WilsonMaxwellBlock (embed embed_corner_lowerSite embed_corner_parity)
+
+/-- One physical older plaquette in the actual incoming mask of the
+direction-one anchored root at the origin. -/
+theorem transverse_plaquette_mem_incoming (n : ℕ) :
+    let i : RootIndex n := .inl (0,1)
+    let p : Plaquette 4 (doubleIndex (doubleIndex n)) :=
+      (doubleSite (step (n:=doubleIndex n) 1),⟨(0,1),by decide⟩)
+    p ∈ incomingPlaquettes n {i} := by
+  intro i p
+  let y : Site 4 (doubleIndex n) := step 1
+  let b : MaxwellAveragedBlock.Cell 4 := ![1,1,0,0]
+  show p ∈ (Finset.image (rootLink n) {i}).biUnion meanCurvatureNeighborhood
+  refine mem_biUnion.mpr ⟨rootLink n i, mem_image_of_mem _ (mem_singleton_self _), ?_⟩
+  have hz : doubleSite (0 : Site 4 n) = 0 := by
+    funext k
+    exact map_zero (doubleCoordinate n)
+  have hi : rootLink n i = (y,1) := by
+    simp [i, y, rootLink, hz]
+  rw [hi]
+  apply mem_biUnion.mpr
+  refine ⟨b,mem_univ _,mem_union_left _ ?_⟩
+  rw [cellPoint_eq_embed]
+  change p ∈ linkNeighborhood (embed y (WilsonMaxwellBlock.Cell.corner b),1)
+  rw [linkNeighborhood,embed_corner_lowerSite,embed_corner_parity]
+  refine mem_biUnion.mpr ⟨(0,0),mem_univ _,?_⟩
+  change p ∈ (faceSlot y b 1 0 0).toFinset
+  have hbase : embed y (WilsonMaxwellBlock.Cell.shiftedPrefix b 0 1 0) =
+      doubleSite y := by
+    funext k
+    fin_cases k <;> simp [embed,doubleSite,WilsonMaxwellBlock.Cell.shiftedPrefix,
+      WilsonMaxwellBlock.Cell.pathPrefix]
+  have hp : faceSlot y b 1 0 0 = some p := by
+    unfold faceSlot
+    rw [ite_eq_right (show b 0 ≠ 0 by decide),dite_eq_right (by decide : ¬ (1:Fin 4)<0),
+      dite_eq_left (show (0:Fin 4)<1 ∧ b 1=1 by decide),hbase]
+  simp [hp]
+
+section HaarPeak
+
+open SU2WilsonBlockPilot (SU2)
+open WilsonKernelSourcedCore (OldField jointSource jointSource_pos incomingCurvature continuous_incomingCurvature)
+open WilsonKernelSourceComparison (coreFiber corePeak corePeak_pos)
+open WilsonRegionalMinimum (wilsonPrefix wilsonPrefix_pos)
+open WilsonBlockElimination (normalizedLaw isProbabilityMeasure_normalizedLaw integral_normalizedLaw
+  partition_pos)
+open WilsonCoherentConcentration (tiltWeight tiltWeight_pos tiltLogMoment hasDerivAt_tiltLogMoment)
+open WilsonBoundaryResponse (logPartition)
+open CompactTransferGap.IntegralKernel (integrable_continuous_fun)
+
+/-- The actual older prior weighted by the attained current profile peak. -/
+def peakWeight (n h k : ℕ) (β β' t : ℝ) (V : Field n)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (D : Finset (RootIndex n)) (ξ : RootConfig n) :
+    C(OldField n,ℝ) :=
+  wilsonPrefix n h β *
+    (corePeak n D (jointSource n k (4*β) β' t V T)).comp ⟨fun X => (X,ξ),by fun_prop⟩
+
+lemma peakWeight_pos (n h k : ℕ) (β β' t : ℝ) (V : Field n)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (D : Finset (RootIndex n)) (ξ : RootConfig n)
+    (X : OldField n) : 0 < peakWeight n h k β β' t V T D ξ X :=
+  mul_pos (wilsonPrefix_pos n h β X)
+    (corePeak_pos n D _ (jointSource_pos n k (4*β) β' t V T) X ξ)
+
+/-- The older tilt is differentiated under the law weighted by the attained
+peak. The peak function is independent of the older tilt parameter. -/
+theorem hasDerivAt_incoming_peak_logPartition (n h k : ℕ) (β β' t ε : ℝ) (V : Field n)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (D : Finset (RootIndex n)) (ξ : RootConfig n) :
+    let W := peakWeight n h k β β' t V T D ξ
+    let Q : C(OldField n,ℝ) := ⟨fun X => (4*β)*incomingCurvature n D X,by fun_prop⟩
+    HasDerivAt (fun a : ℝ => Real.log (∫ X,W X*Real.exp (a*(4*β)*incomingCurvature n D X)))
+      ((4*β)*(∫ X,incomingCurvature n D X ∂normalizedLaw volume (tiltWeight W Q ε))) ε := by
+  intro W Q
+  have hW := peakWeight_pos n h k β β' t V T D ξ
+  have hQ := tiltWeight_pos W Q hW ε
+  have hderiv := (hasDerivAt_tiltLogMoment volume W Q hW ε).add_const (logPartition volume W)
+  rw [←integral_normalizedLaw volume (tiltWeight W Q ε) hQ Q] at hderiv
+  change HasDerivAt _ (∫ X,(4*β)*incomingCurvature n D X ∂
+    normalizedLaw volume (tiltWeight W Q ε)) ε at hderiv
+  rw [integral_const_mul] at hderiv
+  simpa only [tiltLogMoment,sub_add_cancel,logPartition,tiltWeight,
+    ContinuousMap.coe_mk,Q,mul_assoc] using hderiv
+
+/-- Jensen's inequality under the exact unmarked peak law forces the
+older mean curvature into the log ratio for every current marginal trial.
+The older history, both kernels and the current winding source are shared. -/
+theorem older_curvature_mean_le_log_peak_ratio (n h k : ℕ) (β β' t ε : ℝ) (V : Field n)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (D : Finset (RootIndex n)) (ξ : RootConfig n)
+    (u : D → SU2) :
+    let W := peakWeight n h k β β' t V T D ξ
+    let F := coreFiber n D (jointSource n k (4*β) β' t V T)
+    ε*(4*β)*(∫ X, incomingCurvature n D X ∂normalizedLaw volume W) ≤
+      Real.log ((∫ X, W X*Real.exp (ε*(4*β)*incomingCurvature n D X))/
+        (∫ X, wilsonPrefix n h β X*F (X,ξ) u)) := by
+  intro W F
+  let L := ε*(4*β)
+  let φ : C(OldField n,ℝ) := ⟨incomingCurvature n D,continuous_incomingCurvature n D⟩
+  let mark : C(OldField n,ℝ) := ⟨fun X => Real.exp (L*φ X),by fun_prop⟩
+  let prior := wilsonPrefix n h β
+  let base : C(OldField n,ℝ) := ⟨fun X => prior X*F (X,ξ) u, by fun_prop⟩
+  let μ := normalizedLaw volume W
+  have hW := peakWeight_pos n h k β β' t V T D ξ
+  let _ : IsProbabilityMeasure μ := isProbabilityMeasure_normalizedLaw volume W hW
+  have hb (X : OldField n) : 0 < base X := by
+    change 0 < prior X*jointSource n k (4*β) β' t V T (X,Function.updateFinset ξ D u)
+    exact mul_pos (wilsonPrefix_pos n h β X) (jointSource_pos n k (4*β) β' t V T _)
+  have hmass : (∫ X, base X) ≤ ∫ X, W X := by
+    apply integral_mono (integrable_continuous_fun _ base.continuous)
+      (integrable_continuous_fun _ W.continuous)
+    intro X
+    have hsup := ContinuousMap.norm_coe_le_norm (F (X,ξ)) u
+    rw [Real.norm_eq_abs] at hsup
+    have hm : F (X,ξ) u ≤ corePeak n D (jointSource n k (4*β) β' t V T) (X,ξ) :=
+      (le_abs_self _).trans hsup
+    exact mul_le_mul_of_nonneg_left hm (wilsonPrefix_pos n h β X).le
+  have hL : Continuous (fun X => L*φ X) := continuous_const.mul φ.continuous
+  have hj := convexOn_exp.map_integral_le Real.continuous_exp.continuousOn isClosed_univ
+    (Filter.Eventually.of_forall (fun _ => Set.mem_univ _))
+    (integrable_continuous_fun μ hL) (integrable_continuous_fun μ hL.rexp)
+  change Real.exp (∫ X,L*φ X ∂μ) ≤ ∫ X,mark X ∂μ at hj
+  rw [integral_const_mul,integral_normalizedLaw volume W hW mark] at hj
+  change Real.exp (L*(∫ X,φ X ∂μ)) ≤ (∫ X,W X*mark X)/(∫ X,W X) at hj
+  have hpos : 0 < ∫ X,W X*mark X :=
+    partition_pos volume (W*mark) (fun X => mul_pos (hW X) (Real.exp_pos _))
+  have hle := hj.trans (div_le_div_of_nonneg_left hpos.le (partition_pos volume base hb) hmass)
+  have hlog := Real.log_le_log (Real.exp_pos _) hle
+  rw [Real.log_exp] at hlog
+  exact hlog
+
+end HaarPeak
 
 section Nonlinear
 
