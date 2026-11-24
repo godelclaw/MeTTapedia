@@ -232,7 +232,8 @@ theorem integral_wilsonPrefix_affinePinScore_rooted (h : ℕ) (β : ℝ) (U : Fi
 def translateField (X : Field n) (b : Link 4 n → Vector) (t : ℝ) : Field n :=
   fun e => X e * expChart (t • b e)
 
-private theorem translateField_rooted (X : Field (doubleIndex n)) (hX : gaugeFix X = X)
+/-- Right translations with zero velocity on the tree stay in the rooted section. -/
+theorem translateField_rooted (X : Field (doubleIndex n)) (hX : gaugeFix X = X)
     (b : Link 4 (doubleIndex n) → Vector) (hb : ∀ e,IsTree e → b e = 0) (t : ℝ) :
     gaugeFix (translateField X b t) = translateField X b t := by
   have hg : coordinateGauge (translateField X b t) = 1 := by
@@ -291,7 +292,8 @@ def rootedMeanRate (Y : Field (doubleIndex n)) (c : Link 4 (doubleIndex n) → V
     let g := withinLink (l.1 + step l.2,l.2) ε
     pathRate (Y f) (Y e) (c f) (c e) + pathRate (Y e) (Y g) (c e) (c g)
 
-private theorem hasDerivAt_mean (Y : Field (doubleIndex n)) (hY : gaugeFix Y = Y)
+/-- Differentiation of the actual ordered mean in the rooted section. -/
+theorem hasDerivAt_rootedMeanRate (Y : Field (doubleIndex n)) (hY : gaugeFix Y = Y)
     (c : Link 4 (doubleIndex n) → Vector) (hc : ∀ e,IsTree e → c e = 0) (l : Link 4 n) :
     HasDerivAt (fun t => mean (translateField Y c t) l) (rootedMeanRate Y c l) 0 := by
   have he (t : ℝ) := rooted_mean_eq_crossing_sum (translateField Y c t)
@@ -337,7 +339,7 @@ theorem hasDerivAt_affinePinScore (s : ℝ) (U : Field n) (a : Link 4 n → Vect
     intro ε _
     simpa only [inner_zero_left, add_zero] using
       (hasDerivAt_const (0 : ℝ) (quaternion (U l) * imaginary (a l))).inner ℝ
-        (hasDerivAt_mean Y hY c hc (crossingLink l ε))
+        (hasDerivAt_rootedMeanRate Y hY c hc (crossingLink l ε))
   · apply HasDerivAt.const_mul
     apply HasDerivAt.fun_sum
     intro ε _
@@ -358,7 +360,7 @@ private theorem gaugeFix_one (n : ℕ) : gaugeFix (1 : Field (doubleIndex n)) = 
 private theorem rootedMeanRate_one (b : Link 4 (doubleIndex n) → Vector)
     (hb : ∀ e,IsTree e → b e = 0) (l : Link 4 n) :
     rootedMeanRate 1 b l = imaginary (colorBlock b l) := by
-  have h := hasDerivAt_mean (1 : Field (doubleIndex n)) (gaugeFix_one n) b hb l
+  have h := hasDerivAt_rootedMeanRate (1 : Field (doubleIndex n)) (gaugeFix_one n) b hb l
   have he (t : ℝ) : translateField (1 : Field (doubleIndex n)) b t = fun e => expChart (t • b e) := by
     funext e
     simp only [translateField, Pi.one_apply, one_mul]
