@@ -7151,6 +7151,13 @@ norms below \(\pi/2\) and free centers at the identity.
 `exists_cancelled_aligned_score` solves for one complementary shift
 with zero linear free score derivative and a volume-independent mass
 bound at the certified depth. It retains the pointwise aligned contact.
+`iteratedFDeriv_rayCost` decomposes every translated derivative into
+the actual plaquette and normalized-kernel derivatives.
+`WilsonCollarNormalization.pinnedLaw_chordMass_moment` bounds any
+moment of the summed squared free chords under the full pinned law.
+`WilsonReplicaExterior.variance_pinnedLaw_factor_sum_le` gives a
+volume-uniform bound proportional to `√β` for weighted local marks
+with bounded variances and suprema proportional to `β` at fixed depth.
 
 [WilsonCanonicalHistoryInstability.lean](WilsonCanonicalHistoryInstability.lean)
 gives a thermal curved background in every coarsest volume at each

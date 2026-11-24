@@ -514,8 +514,12 @@ score variance and selected Haar contact. At aligned free fields
 the contact has the raw joint chart's lower curvature bound. A
 complementary Hessian solve cancels the linear free derivative of the
 actual translated score and controls the shift's squared mass. The
-depth-uniform signed reserve still requires control of the mean contact
-and full residual variance under the generated laws.
+full pinned law supplies local chord moments. Spatial covariance and a
+uniform local variance bound give a volume-independent
+`O(√β)` estimate for a weighted sum of factor-supported marks with
+suprema `O(β)` at fixed history depth. The actual ray derivatives split
+into the normalized local factors. The signed reserve still requires
+their remainder estimates and the mean contact.
 
 The exact pinned first-generated regional law also has a joint tail
 for current roots about prescribed centers at curved retained fields.
