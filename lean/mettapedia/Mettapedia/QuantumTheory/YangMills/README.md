@@ -4519,6 +4519,22 @@ quotient at fixed volume, depth, flat retained field and reference exterior.
 The finite-temperature bound on regular interfaces remains open with
 the threshold chosen before volume and depth.
 
+The shifted version `log_average_shifted_marked_peak_le` retains the
+older mean in the mark, with the same determinant cost after subtracting
+the attained Gaussian minimum shift. The relevant precision is the older
+Schur complement after optimizing the current collar. For the exact Haar
+law, `hasDerivAt_incoming_peak_logPartition` differentiates the marked
+partition under the probability weighted by the attained conditional peak.
+`older_curvature_mean_le_log_peak_ratio` bounds the raw log ratio below by
+the old curvature mean at zero tilt times `4*eps*beta`, even when the
+current denominator uses its own maximum. The manuscript's thermal
+one-root example uses the actual incoming mask checked by
+`transverse_plaquette_mem_incoming`. The analytic Haar limit and
+[exact rational stationarity check](../../../../../tools/yang-mills/thermal_mark_stationarity.py)
+give a log ratio at least `eps*b^2/26^2` for each fixed amplitude `b>0` at
+sufficiently large inverse coupling. Thus the older mean must be included
+in the interface cost on a curved thermal boundary.
+
 `first_wilson_regional_bad_ratio_of_strict_trial` gives the converse
 test for a fixed exterior. A strictly cheaper actual history with a
 positive physical witness in each selected cell makes the exact

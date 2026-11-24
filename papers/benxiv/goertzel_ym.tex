@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e9171e41a325cd1f12af203eed48631e5be26b59/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e9171e41a325cd1f12af203eed48631e5be26b59/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1f37702a57e11404041c542aa7ee5d2a949bd8a3/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1f37702a57e11404041c542aa7ee5d2a949bd8a3/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -15189,6 +15189,122 @@ chooses the threshold after the finite geometry. A bound at finite
 temperature uniform in volume and depth on the regular interfaces
 remains open.
 
+\paragraph{The forced older mean at thermal curvature.}
+Let \(w(X)=A_h(X)\max_u P_t(X,u)\),
+\(a_\epsilon=\int w e^{4\epsilon\beta A_I}\,dH\), and
+\(M_t=\max_u F_t(u)\). The exact older probability \(\widehat\mu_\epsilon\)
+has density \(w e^{4\epsilon\beta A_I}/a_\epsilon\). Lean proves
+\begin{equation}
+ \frac{d}{d\epsilon}\log a_\epsilon
+    =4\beta\,\mathbb E_{\widehat\mu_\epsilon} A_I,\qquad
+ \log(a_\epsilon/M_t)\geq
+    4\epsilon\beta\,\mathbb E_{\widehat\mu_0} A_I .
+ \label{eq:older-marked-mean}
+\end{equation}
+The tilt leaves the conditional maximum function fixed. The lower
+bound follows from Jensen's inequality and \(M_t\leq a_0\).
+\ymlean{WilsonMarkedConditionalPeaks}
+
+In the affine Gaussian problem translate the current and older
+variables to the unmarked joint minimum. The older curl mark becomes
+\(r\beta\|R(x+m)\|^2/2\), where \(r=36\epsilon\) and \(m\) is the
+older component of that minimum in absolute root coordinates.
+Write \(P=A-BH^{-1}B^\top\) for the unmarked precision after
+optimizing the varied current variables. The classical shift is
+\[
+ \Delta(m)=\frac{r}{2}\|Rm\|^2+
+   \frac{r^2}{2}
+     \left\langle R^\top Rm,(P-rR^\top R)^{-1}R^\top Rm\right\rangle .
+\]
+Indeed the conditional peak times the old pinned density gives the
+Gaussian with precision \(\beta P\) and its exact partition ratio.
+Completing the older square with the affine source gives
+\(\log I_m-\beta\Delta(m)\) equal to the log-determinant expression
+in \eqref{eq:older-marked-peak}. The same bound
+of approximately \(49.9545|D|\) holds after this subtraction for
+every older mean \(m\). The correction uses the optimized precision
+and includes the displacement of the marked optimum.
+\ymprob{GaussianConditionalPeaks}, \ymlean{WilsonMarkedConditionalPeaks}
+
+There is an analytic full-Haar obstruction to bounding the raw
+\(\log(a_\epsilon/M_t)\) by a constant per marked cell on the entire
+thermal retained domain. Use \(h=0,\ t=0\), one Lie direction, torus
+sides \(4,8,16\) from retained to older, and the following tangent
+fields \(v,u,x\). Each displayed list has common denominator \(104\)
+and repeats in coordinate zero. The fields are constant in the other
+site coordinates and their components two and three vanish.
+\[
+\begin{array}{c|c|c}
+ & \text{direction }0 & \text{direction }1\\ \hline
+ v & (0,0) & (104,-104)\\
+ u & (0,-20,0,20) & (20,20,-20,-20)\\
+ x & (0,0,0,-26,0,0,0,26) & (4,8,8,4,-4,-8,-8,-4)
+\end{array}
+\]
+For the actual polar block derivative \(Q\) at identity, the quadratic
+action is \(\|{\rm curl}\,x\|^2/2+2\|Qx-u\|^2+2\|Qu-v\|^2\).
+The longitudinal components in the table compensate the ordered
+endpoint connector differences. Its two discrepancies are supported
+in direction one, with unscaled values \((-8,-8,8,8)\) and
+\((-64,64)\) respectively. The divergence of either discrepancy
+is zero, so the connector-gradient part of the adjoint vanishes.
+On these profiles the adjoint of the raw two-link average gives
+one eighth times the parent discrepancy. The curl force in direction
+one on the older lattice is \(4/104\) on the first four positions and
+\(-4/104\) on the next four. Hence the two full stationarity equations
+hold, and the positive quadratic action attains its minimum there.
+The four-dimensional ordered-stencil calculation is also checked
+by exact rational arithmetic on the periodic quotient.
+\href{https://github.com/godelclaw/MeTTapedia/blob/1f37702a57e11404041c542aa7ee5d2a949bd8a3/tools/yang-mills/thermal_mark_stationarity.py}{Stationarity check}
+
+Vary just the root of the direction-one anchored link at the origin.
+The older positive \((0,1)\) plaquette at \(2e_1\) belongs to its
+incoming mask, using the corner \((1,1,0,0)\) and its first exchange
+slot. The curl there is \(1/26\) in the table's normalization.
+Exponentiate the retained profile at amplitude \(b/\sqrt{\beta}\).
+Use the rooted coordinates of the correspondingly exponentiated
+current profile to fix the exterior of the single varied root.
+Rooting with the retained anchors fixed, and transporting the
+older gauge at the intermediate anchors, preserves both kernels
+and the older curvature. The tangent of this restricted fiber
+therefore has the same minimizing physical curl. The independent-root
+confinement gives a positive homogeneous quadratic in the free
+coordinates, hence a unique minimum on this affine fiber. For every
+fixed \(b>0\) these retained and exterior fields lie inside the
+thermal window for all sufficiently large \(\beta\).
+
+The global rooted weight envelope also holds for these moving
+retained fields and pins. In the rescaled coordinates about the
+moving reference, Taylor expansion gives the affine quadratic action
+above, with the pinned coordinates held at their prescribed
+tangents. The radial corrections again vanish on bounded scaled sets.
+The maximum and the thermally scaled Haar integral converge as in the
+flat case.
+For the curvature moment, telescoping the four holonomy factors
+bounds the scaled insertion by a constant times \(1+\|x\|^2\)
+in the rescaled older coordinates. The constant may depend on the
+fixed amplitude and geometry. The same Gaussian envelope controls
+this moment. Under the optimized unmarked Gaussian the old curl at
+the chosen plaquette has mean \(b/26\). Its squared moment is at
+least \(b^2/26^2\), so
+\(\lim_{\beta\to\infty}\beta\,\mathbb E_{\widehat\mu_0} A_I
+\geq b^2/(2\cdot26^2)\). For every fixed positive admissible
+\(\epsilon\) and fixed \(b>0\), \eqref{eq:older-marked-mean} thus gives
+\[
+ \log(a_\epsilon/M_0)\geq \epsilon b^2/26^2
+ \quad\text{for all sufficiently large }\beta .
+\]
+The amplitude \(b\) is arbitrarily large within this order of
+quantifiers. The bound rules out a uniform constant per root on the
+unadjusted comparison. The Gaussian minimum shift identifies the
+coherent charge that must enter the regular-interface comparison.
+One finite-temperature test is to subtract
+\(\min G_0-\min G_\epsilon\) from \(\log(a_\epsilon/a_0)\), using the
+actual older action \(G_\lambda=-\log w-4\lambda\beta A_I\).
+The uniform bound on this centered difference, the price of its
+minimum shift, and the comparison to the regional reference
+partition remain open.
+
 \paragraph{A periodic fixed-exterior obstruction.}
 The order-zero quotient with this uncut integer-path denominator can
 grow exponentially on a fixed flat exterior, even with the entire
@@ -23085,7 +23201,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/e9171e41a325cd1f12af203eed48631e5be26b59/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{e9171e41a3}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/1f37702a57e11404041c542aa7ee5d2a949bd8a3/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{1f37702a57}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -23144,7 +23260,11 @@ flat Wilson tangent bound and the exact Haar trial obstruction in
 \ymlean{WilsonMarkedConditionalPeaks} proves
 \path{historyCost_marked_lower}, \path{fixedMarkedWeight_potential_bound}
 and \path{log_average_marked_peak_le}, retaining the older local curvature
-insertion as well as the current winding source.
+insertion as well as the current winding source. Its
+\path{log_average_shifted_marked_peak_le} retains the full Gaussian
+minimum shift. \path{hasDerivAt_incoming_peak_logPartition} and
+\path{older_curvature_mean_le_log_peak_ratio} use the exact normalized
+older Haar law weighted by the conditional maximum.
 \ymlean{WilsonFlatPriorResponse} proves
 \path{tendsto_retainedScore_moment}, \path{tendsto_retainedScore_variance},
 \path{tendsto_generatedCurvature} and \path{eventually_constantScore_variance_gt}.

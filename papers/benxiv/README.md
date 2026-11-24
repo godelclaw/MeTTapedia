@@ -580,6 +580,11 @@ fixed geometry and reference exterior. A curvature-free one-site gauge
 trial makes the uncorrected Haar peak ratio at least `exp(8*p^2/pi^2)` on
 a collar of at most 128 roots. The finite-temperature centered comparison
 on regular interfaces still needs a threshold uniform in volume and depth.
+At thermally curved retention, a one-root collar already forces a nonzero
+older mean curl under the peak-weighted Haar law. The raw marked log ratio
+can grow quadratically in the thermal amplitude. Lean checks the exact
+mean-curvature derivative and the Gaussian entropy bound after subtracting
+the full older-source minimum shift.
 
 The averaged-kernel response interface includes actual coherent-pattern
 exponential sources under the unrestricted original Wilson law and the
