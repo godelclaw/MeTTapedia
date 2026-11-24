@@ -201,6 +201,46 @@ private theorem chartEvent_compl_eq_iUnion {ι : Type*} (T : Finset ι) (r : ℝ
   · rintro ⟨i,hi⟩
     exact ⟨i,i.property,hi⟩
 
+/-- A selected potential moment pays each distinct root of a chart-failure
+pattern under the same normalized law. -/
+theorem chart_failure_pattern_of_exponential_moment {ι : Type*} [Fintype ι]
+    (μ : Measure (ι → SU2)) [IsProbabilityMeasure μ] (T : Finset ι) {a H r : ℝ}
+    (ha : 0 ≤ a) (hr : 0 < r) (hrπ : r ≤ Real.pi)
+    (hM : (∫ u, Real.exp (a*selectedPotential T u) ∂μ) ≤ Real.exp (H*T.card)) :
+    μ.real {u | ∀ i ∈ T, u i ∉ chartBall r} ≤ (Real.exp (H-a*(1-Real.cos r)))^T.card := by
+  let θ := 1-Real.cos r
+  have hset : {u : ι → SU2 | ∀ i ∈ T, u i ∉ chartBall r} ⊆
+      {u : ι → SU2 | θ*T.card ≤ selectedPotential T u} := by
+    intro u hu
+    change ∀ i ∈ T, u i ∉ chartBall r at hu
+    have hp (i) (hi : i ∈ T) : θ ≤ potential (u i) := by
+      have h := hu i hi
+      rw [chartBall_eq_potential_lt hr hrπ] at h
+      exact le_of_not_gt h
+    change θ*T.card ≤ selectedPotential T u
+    simpa only [sum_const, nsmul_eq_mul, mul_comm, selectedPotential] using sum_le_sum hp
+  refine (measureReal_mono (μ:=μ) hset).trans ?_
+  have hI : Integrable (fun u => Real.exp (a*selectedPotential T u)) μ :=
+    CompactTransferGap.IntegralKernel.integrable_continuous_fun μ (by fun_prop)
+  have h := _root_.ProbabilityTheory.measure_ge_le_exp_mul_mgf (θ*T.card) ha hI
+  unfold _root_.ProbabilityTheory.mgf at h
+  refine h.trans ((mul_le_mul_of_nonneg_left hM (Real.exp_pos _).le).trans_eq ?_)
+  rw [←Real.exp_add, ←Real.exp_nat_mul]
+  congr 1
+  dsimp only [θ]
+  ring
+
+/-- The complement of the local chart uses only the selected singleton
+failure probabilities. -/
+theorem chart_compl_le_of_singletons {ι : Type*} (μ : Measure (ι → SU2)) [IsFiniteMeasure μ]
+    (T : Finset ι) (r q : ℝ) (h : ∀ i ∈ T, μ.real {u | u i ∉ chartBall r} ≤ q) :
+    μ.real (chartEvent T r)ᶜ ≤ T.card*q := by
+  rw [chartEvent_compl_eq_iUnion]
+  calc
+    _ ≤ ∑ i : T, μ.real {u | u i ∉ chartBall r} := measureReal_iUnion_fintype_le _
+    _ ≤ ∑ _ : T, q := sum_le_sum (fun i _ => h i.val i.property)
+    _ = _ := by simp [nsmul_eq_mul]
+
 /-- The regional partition restricted at the chart coordinates. The
 restricted reference is the original Haar measure on that event. -/
 def chartPartition {ι : Type*} [Fintype ι] (W : C(ι → SU2,ℝ)) (T : Finset ι) (r : ℝ) : ℝ :=
@@ -297,46 +337,20 @@ theorem regionLaw_chart_failure_pattern (T : Finset D) :
     (regionLaw n j β α volume V D ξ).real {u | ∀ i∈T,u i ∉ chartBall r} ≤
       (chartTail α β j uV uP r)^T.card := by
   let μ := regionLaw n j β α volume V D ξ
-  let τ := β*curvedNoiseSourceRate α j
-  let θ := 1-Real.cos r
   let : IsProbabilityMeasure μ := regionLaw_probability n j β α volume V D ξ
-  have hset : {u : D → SU2 | ∀ i∈T,u i ∉ chartBall r} ⊆
-      {u : D → SU2 | θ*T.card ≤ selectedPotential T u} := by
-    intro u hu
-    change ∀ i∈T,u i ∉ chartBall r at hu
-    have hp (i) (hi : i∈T) : θ ≤ potential (u i) := by
-      have h := hu i hi
-      rw [chartBall_eq_potential_lt hr hrπ] at h
-      exact le_of_not_gt h
-    have h := sum_le_sum hp
-    change θ*T.card ≤ selectedPotential T u
-    simpa only [sum_const,nsmul_eq_mul,mul_comm,selectedPotential] using h
-  refine (measureReal_mono (μ:=μ) hset).trans ?_
-  have hτ : 0 ≤ τ := mul_nonneg hβ.le (curvedNoiseSourceRate_pos hα j).le
-  have hI : Integrable (fun u => Real.exp (τ*selectedPotential T u)) μ :=
-    CompactTransferGap.IntegralKernel.integrable_continuous_fun μ (by fun_prop)
-  have h := _root_.ProbabilityTheory.measure_ge_le_exp_mul_mgf (θ*T.card) hτ hI
-  unfold _root_.ProbabilityTheory.mgf at h
-  refine h.trans ((mul_le_mul_of_nonneg_left
+  exact chart_failure_pattern_of_exponential_moment μ T
+    (mul_nonneg hβ.le (curvedNoiseSourceRate_pos hα j).le) hr hrπ
     (regionLaw_local_exponential_moment n j hα hβ huV huP V hV D ξ hξ T)
-      (Real.exp_pos _).le).trans_eq ?_)
-  unfold chartTail
-  rw [←Real.exp_add,←Real.exp_nat_mul]
-  congr 1
-  dsimp [τ,θ]
-  ring
 
 theorem regionLaw_chart_compl_le (T : Finset D) :
     (regionLaw n j β α volume V D ξ).real (chartEvent T r)ᶜ ≤
       T.card*chartTail α β j uV uP r := by
   let μ := regionLaw n j β α volume V D ξ
   let : IsProbabilityMeasure μ := regionLaw_probability n j β α volume V D ξ
-  have h (i : T) : μ.real {u | u i.val ∉ chartBall r} ≤ chartTail α β j uV uP r := by
-    simpa only [Finset.mem_singleton,forall_eq,Finset.card_singleton,pow_one] using
-      regionLaw_chart_failure_pattern n j hα hβ huV huP V hV D ξ hξ hr hrπ {i.val}
-  rw [chartEvent_compl_eq_iUnion]
-  exact (measureReal_iUnion_fintype_le _).trans ((sum_le_sum fun i _ => h i).trans_eq
-    (by simp [nsmul_eq_mul]))
+  apply chart_compl_le_of_singletons μ T r
+  intro i _
+  simpa only [Finset.mem_singleton,forall_eq,Finset.card_singleton,pow_one] using
+    regionLaw_chart_failure_pattern n j hα hβ huV huP V hV D ξ hξ hr hrπ {i}
 
 /-- Under one full regional law, failure of two disjoint local chart
 requirements needs two distinct large roots. -/

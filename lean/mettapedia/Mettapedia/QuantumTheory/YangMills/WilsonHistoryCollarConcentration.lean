@@ -1357,13 +1357,15 @@ def curvedShellBudget (α : ℝ) (j : ℕ) (uV uP : ℝ) : ℝ :=
   1+curvedShellEntropy α j uV uP*curvedShellVolume α j+(curvedShellFraction α j)⁻¹
 
 private lemma integrated_curved_quiet_shell_mark_le {α β uV uP : ℝ}
-    (hα : 0<α) (hβ : 0<β) (huV : 0≤uV) (huP : 0≤uP)
+    (hα : 0<α) (hβ : 0<β) (huV : 0≤uV)
     (n j : ℕ) (V : Field n) (hV : ∀p,β*plaquetteAction p V≤uV)
-    (P : Finset (NoiseIndex n j)) (b : NoiseConfig n j)
-    (hpin : ∀i∈P,β*potential (b i)≤uP)
+    (ν : NoiseIndex n j → Measure SU2) [∀i, IsProbabilityMeasure (ν i)]
+    (hRatio : ∀i, (∫v,Real.exp (-(β*curvedNoiseSourceRate α j)*potential v) ∂ν i) ≤
+      Real.exp (8*Real.log (upperCostFactor α/curvedNoiseSourceRate α j)+upperCostFactor α*uP)*
+        (∫v,Real.exp (-(β*upperCostFactor α)*potential v) ∂ν i))
     (D : Finset (NoiseIndex n j)) (m : ℝ) (L : C(NoiseConfig n j,ℝ))
     (hL : ∀w,L w≤β*curvedNoiseSourceRate α j*selectedPotential D w) :
-    (∫w,fieldShellMark n j (curvedShellFraction α j) m D L w ∂pinnedLaw n j β α V P b)≤
+    (∫w,fieldShellMark n j (curvedShellFraction α j) m D L w ∂productLaw n j β α V ν)≤
       Real.exp (curvedShellEntropy α j uV uP*D.card-β*curvedNoiseSourceRate α j*m) := by
   let c := β*(confinementFactor α j)⁻¹
   let C := β*upperCostFactor α
@@ -1384,8 +1386,6 @@ private lemma integrated_curved_quiet_shell_mark_le {α β uV uP : ℝ}
       _≤β*(64*(uV/β)*((collar n j D).card:ℝ)) := mul_le_mul_of_nonneg_left h hβ.le
       _=64*uV*((collar n j D).card:ℝ) := by field_simp
       _≤debit := by dsimp only [debit];nlinarith only [mul_le_mul_of_nonneg_left h' huV]
-  change (∫w,fieldShellMark n j (curvedShellFraction α j) m D L w
-    ∂productLaw n j β α V (pinnedReference P b))≤_
   apply fieldShellMark_le_of_region
   intro ξ
   let ζ := collarExterior n j D ξ
@@ -1409,34 +1409,32 @@ private lemma integrated_curved_quiet_shell_mark_le {α β uV uP : ℝ}
       β*referenceDebit n j V (collar n j D) at h
     linarith only [h,hb,mul_le_mul_of_nonneg_left hm hC.le]
   have hK (i : NoiseIndex n j) (_ : i∈D) :
-      (∫v,Real.exp (-(c/4)*potential v) ∂pinnedReference P b i) ≤
-      Real.exp K*(∫v,Real.exp (-C*potential v) ∂pinnedReference P b i) := by
+      (∫v,Real.exp (-(c/4)*potential v) ∂ν i) ≤
+      Real.exp K*(∫v,Real.exp (-C*potential v) ∂ν i) := by
     rw [hc']
-    exact pinned_root_laplace_ratio (curvedNoiseSourceRate_pos hα j)
-      (curvedNoiseSourceRate_le_upper hα j) hβ n j P b huP i (hpin i)
+    exact hRatio i
   rw [←hf, show curvedShellEntropy α j uV uP*D.card-β*curvedNoiseSourceRate α j*m =
     K*D.card+2*debit-c*m/4 by rw [←hc'];unfold curvedShellEntropy K debit;ring]
   apply quiet_shell_mark_le_of_cost_bounds n j β α V c C base debit hc.le hC
-    (pinnedReference P b) K D hK ξ m _ hLower hUpper
+    ν K D hK ξ m _ hLower hUpper
   intro u
   have h := hL (Function.updateFinset ξ D u)
   rw [selectedPotential_update,←hc'] at h
   change L (Function.updateFinset ξ D u)≤_
   linarith only [h,hLower u]
 
-/-- Under the normalized full-Haar history with thermally bounded curvature
-and pins, the cost of a selected potential tilt grows only with the number
-of marked roots. The coefficient is chosen before volume and both fields;
-it retains the actual history depth. -/
-theorem pinned_curved_local_exponential_moment {α β uV uP : ℝ} (hα : 0<α) (j : ℕ)
+private theorem curved_product_local_exponential_moment {α β uV uP : ℝ} (hα : 0<α) (j : ℕ)
     (hβ : 0<β) (huV : 0≤uV) (huP : 0≤uP) (n : ℕ) (V : Field n)
     (hV : ∀p,β*plaquetteAction p V≤uV)
-    (P : Finset (NoiseIndex n j)) (b : NoiseConfig n j) (hpin : ∀i∈P,β*potential (b i)≤uP)
+    (ν : NoiseIndex n j → Measure SU2) [∀i, IsProbabilityMeasure (ν i)]
+    (hRatio : ∀i, (∫v,Real.exp (-(β*curvedNoiseSourceRate α j)*potential v) ∂ν i) ≤
+      Real.exp (8*Real.log (upperCostFactor α/curvedNoiseSourceRate α j)+upperCostFactor α*uP)*
+        (∫v,Real.exp (-(β*upperCostFactor α)*potential v) ∂ν i))
     (S : Finset (NoiseIndex n j)) :
-    (∫w,Real.exp (β*curvedNoiseSourceRate α j*selectedPotential S w) ∂pinnedLaw n j β α V P b)≤
+    (∫w,Real.exp (β*curvedNoiseSourceRate α j*selectedPotential S w) ∂productLaw n j β α V ν)≤
       Real.exp ((2*curvedShellBudget α j uV uP+1)*S.card) := by
   by_cases hS : S.Nonempty
-  · let μ := pinnedLaw n j β α V P b
+  · let μ := productLaw n j β α V ν
     let a := β*curvedNoiseSourceRate α j
     let ε := curvedShellFraction α j
     let K := curvedShellEntropy α j uV uP
@@ -1465,7 +1463,7 @@ theorem pinned_curved_local_exponential_moment {α β uV uP : ℝ} (hα : 0<α) 
     have hShell (r : ℕ) (_ : r∈range (R+1)) :
         (∫w,fieldShellMark n j ε ((1+ε)^r*m) (shellSet n j S r) L w ∂μ)≤
           Real.exp (-v*(1+ε)^r) := by
-      apply (integrated_curved_quiet_shell_mark_le hα hβ huV huP n j V hV P b hpin
+      apply (integrated_curved_quiet_shell_mark_le hα hβ huV n j V hV ν hRatio
         (shellSet n j S r) ((1+ε)^r*m) L (fun w=>
           mul_le_mul_of_nonneg_left (selectedPotential_le (subset_shellSet n j S r) w) ha.le)).trans
       apply Real.exp_le_exp.mpr
@@ -1486,6 +1484,98 @@ theorem pinned_curved_local_exponential_moment {α β uV uP : ℝ} (hα : 0<α) 
     dsimp only [v]
     nlinarith only [hCard]
   · simp [Finset.not_nonempty_iff_eq_empty.mp hS,selectedPotential]
+
+/-- Under the full-Haar history with thermally bounded curvature and pins,
+the exponential moment costs only the number of marked roots. -/
+theorem pinned_curved_local_exponential_moment {α β uV uP : ℝ} (hα : 0<α) (j : ℕ)
+    (hβ : 0<β) (huV : 0≤uV) (huP : 0≤uP) (n : ℕ) (V : Field n)
+    (hV : ∀p,β*plaquetteAction p V≤uV)
+    (P : Finset (NoiseIndex n j)) (b : NoiseConfig n j) (hpin : ∀i∈P,β*potential (b i)≤uP)
+    (S : Finset (NoiseIndex n j)) :
+    (∫w,Real.exp (β*curvedNoiseSourceRate α j*selectedPotential S w) ∂pinnedLaw n j β α V P b)≤
+      Real.exp ((2*curvedShellBudget α j uV uP+1)*S.card) :=
+  curved_product_local_exponential_moment hα j hβ huV huP n V hV (pinnedReference P b)
+    (fun i => pinned_root_laplace_ratio (curvedNoiseSourceRate_pos hα j)
+      (curvedNoiseSourceRate_le_upper hα j) hβ n j P b huP i (hpin i)) S
+
+/-- A distributed one-root source can be absorbed into the product
+reference. The shell bound spends a local entropy debit and keeps its
+original exponential rate, even if every root carries a source. -/
+theorem pinned_curved_local_exponential_moment_under_site_tilt {α β uV uP e : ℝ}
+    (hα : 0 < α) (j : ℕ) (hβ : 0 < β) (huV : 0 ≤ uV) (huP : 0 ≤ uP) (he : 0 ≤ e)
+    (n : ℕ) (V : Field n) (hV : ∀ p, β*plaquetteAction p V ≤ uV)
+    (P : Finset (NoiseIndex n j)) (b : NoiseConfig n j) (hpin : ∀ i ∈ P, β*potential (b i) ≤ uP)
+    (Q : NoiseIndex n j → C(SU2, ℝ)) (hQ : ∀ i v, 0 ≤ Q i v)
+    (hQ' : ∀ i v, Q i v ≤ (β*curvedNoiseSourceRate α j/2)*potential v+e)
+    (S : Finset (NoiseIndex n j)) :
+    let μ := (pinnedLaw n j β α V P b).tilted (fun w => ∑ i, Q i (w i))
+    let U := uP+(8*Real.log 2+e)/upperCostFactor α
+    (∫ w, Real.exp (β*curvedNoiseSourceRate α j*selectedPotential S w) ∂μ) ≤
+      Real.exp ((2*curvedShellBudget α j uV U+1)*S.card) := by
+  intro μ U
+  let σ := curvedNoiseSourceRate α j
+  let C := upperCostFactor α
+  let H (w : NoiseConfig n j) : ℝ := ∑ i, Q i (w i)
+  let ν₀ := pinnedReference P b
+  let ν i := (ν₀ i).tilted (Q i)
+  have hσ : 0 < σ := curvedNoiseSourceRate_pos hα j
+  have hC : 0 < C := upperCostFactor_pos hα.le
+  have hσC : σ/2 ≤ C := (div_le_self hσ.le (by norm_num)).trans (curvedNoiseSourceRate_le_upper hα j)
+  have hU : 0 ≤ U := add_nonneg huP (div_nonneg
+    (add_nonneg (mul_nonneg (by norm_num) (Real.log_nonneg (by norm_num))) he) hC.le)
+  have hInt (i : NoiseIndex n j) : Integrable (fun v => Real.exp (Q i v)) (ν₀ i) :=
+    ci _ (Q i).continuous.rexp
+  let _ : ∀ i, IsProbabilityMeasure (ν i) := fun i => isProbabilityMeasure_tilted (hInt i)
+  have hRatio (i : NoiseIndex n j) :
+      (∫ v, Real.exp (-(β*σ)*potential v) ∂ν i) ≤
+        Real.exp (8*Real.log (C/σ)+C*U)*(∫ v, Real.exp (-(β*C)*potential v) ∂ν i) := by
+    change (∫ v, Real.exp (-(β*σ)*potential v) ∂(ν₀ i).tilted (Q i)) ≤ _
+    dsimp only [ν]
+    rw [integral_exp_tilted, integral_exp_tilted, ← mul_div_assoc]
+    apply div_le_div_of_nonneg_right _ (integral_exp_pos (hInt i)).le
+    have hn : (∫ v, Real.exp (Q i v + -(β*σ)*potential v) ∂ν₀ i) ≤
+        Real.exp e*(∫ v, Real.exp (-(β*(σ/2))*potential v) ∂ν₀ i) := by
+      rw [← integral_const_mul]
+      apply integral_mono (ci _ (by fun_prop)) (ci _ (by fun_prop))
+      intro v
+      dsimp only
+      rw [← Real.exp_add]
+      exact Real.exp_le_exp.mpr (by linarith only [hQ' i v])
+    have hd : (∫ v, Real.exp (-(β*C)*potential v) ∂ν₀ i) ≤
+        (∫ v, Real.exp (Q i v + -(β*C)*potential v) ∂ν₀ i) := by
+      apply integral_mono (ci _ (by fun_prop)) (ci _ (by fun_prop))
+      intro v
+      exact Real.exp_le_exp.mpr (le_add_of_nonneg_left (hQ i v))
+    have hr := pinned_root_laplace_ratio (half_pos hσ) hσC hβ n j P b huP i (hpin i)
+    have hlog : Real.log (C/(σ/2)) = Real.log (C/σ)+Real.log 2 := by
+      rw [show C/(σ/2) = C/σ*2 by field_simp [hσ.ne'],
+        Real.log_mul (div_ne_zero hC.ne' hσ.ne') (by norm_num)]
+    have hU' : C*U = C*uP+8*Real.log 2+e := by
+      change C*(uP+(8*Real.log 2+e)/C) = _
+      field_simp [hC.ne']
+      ring
+    calc
+      _ ≤ Real.exp e*(∫ v, Real.exp (-(β*(σ/2))*potential v) ∂ν₀ i) := hn
+      _ ≤ Real.exp e*(Real.exp (8*Real.log (C/(σ/2))+C*uP)*
+          (∫ v, Real.exp (-(β*C)*potential v) ∂ν₀ i)) :=
+        mul_le_mul_of_nonneg_left hr (Real.exp_nonneg _)
+      _ = Real.exp (8*Real.log (C/σ)+C*U)*(∫ v, Real.exp (-(β*C)*potential v) ∂ν₀ i) := by
+        rw [← mul_assoc, ← Real.exp_add, hlog, hU']
+        congr 2
+        ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left hd (Real.exp_nonneg _)
+  have hH : Continuous H := continuous_finsetSum _ (fun i _ => (Q i).continuous.comp (continuous_apply i))
+  let W := fixedWeight n j β α V
+  have hW (w : NoiseConfig n j) : 0 < W w := fixedWeight_pos n j β α V w
+  have hWI : Integrable (fun w => Real.exp (Real.log (W w))) (Measure.pi ν₀) := by
+    simp only [Real.exp_log (hW _)]
+    exact ci _ W.continuous
+  have hm : productLaw n j β α V ν = μ := by
+    change normalizedLaw (Measure.pi ν) W = (normalizedLaw (Measure.pi ν₀) W).tilted H
+    rw [normalizedLaw_eq_tilted_log _ _ hW, normalizedLaw_eq_tilted_log _ _ hW,
+      ← tilted_sum_pi ν₀ (fun i => ⇑(Q i)), tilted_tilted (ci _ hH.rexp), tilted_tilted hWI, add_comm]
+  rw [← hm]
+  exact curved_product_local_exponential_moment hα j hβ huV hU n V hV ν hRatio S
 
 /-- A specified large-potential pattern has a probability exponentially
 small in the number of prescribed roots once its potential threshold pays

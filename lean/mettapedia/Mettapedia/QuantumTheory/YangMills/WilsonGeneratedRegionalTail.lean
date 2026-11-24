@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oruzi
 -/
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelForceRemainder
+import Mettapedia.QuantumTheory.YangMills.WilsonCollarNormalization
 
 /-!
 # Selected-root sources under the first generated regional Wilson law
@@ -29,7 +30,7 @@ open SU2WilsonBlockPilot (SU2)
 open SU2WilsonBlockIntegration (potential potential_bounds)
 open SU2WilsonCoordinates (Vector expChart quaternion quaternion_one quaternion_mul quaternion_expChart
   scalar_eq_quaternion_re imaginaryL norm_imaginaryL_le imaginaryL_apply orderedExpWord
-  contDiff_orderedExpWord norm_iteratedFDeriv_orderedExpWord realCLM realCLM_apply norm_realCLM_le)
+  contDiff_orderedExpWord norm_iteratedFDeriv_orderedExpWord realCLM realCLM_apply norm_realCLM_le chartBall)
 open StrongCouplingCrossing (Plaquette)
 open WilsonDyadicGeometry (doubleIndex gaugeAct)
 open WilsonBlockGauge (referenceLift potential_mul_le)
@@ -46,9 +47,13 @@ open WilsonRegionalMinimum (currentWeight currentWeight_pos)
 open WilsonKernelForceRemainder (coarsestRoots)
 open WilsonBlockElimination (normalizedLaw normalizedLaw_eq_tilted_log isProbabilityMeasure_normalizedLaw)
 open WilsonHistoryCollarConcentration (pinnedLaw pinnedLaw_probability selectedPotential
-  curvedNoiseSourceRate curvedNoiseSourceRate_pos curvedShellBudget pinned_curved_local_exponential_moment)
+  continuous_selectedPotential curvedNoiseSourceRate curvedNoiseSourceRate_pos curvedShellBudget
+  pinned_curved_local_exponential_moment pinned_curved_local_exponential_moment_under_site_tilt)
+open WilsonHistoryLocalConfinement (upperCostFactor)
+open WilsonCollarNormalization (chartEvent chartTail measurableSet_chartEvent
+  chart_failure_pattern_of_exponential_moment chart_compl_le_of_singletons)
 open Mettapedia.ProbabilityTheory.ConditionalMoments (measurePreserving_tilted_measurable
-  fiberLogPartition fiberMarginal measurePreserving_fiberMarginal tilted_add_const)
+  fiberLogPartition fiberMarginal measurePreserving_fiberMarginal tilted_add_const integral_cond_mul)
 
 private def pinnedReference {ι : Type*} (P : Finset ι) (z : ι → SU2) (i : ι) : Measure SU2 :=
   if i ∈ P then Measure.dirac (z i) else volume
@@ -276,6 +281,160 @@ theorem currentLaw_centered_failure_pattern (n : ℕ) {α β uV uP uC : ℝ}
   rw [← Real.exp_add]
   congr 1
   ring
+
+/-- The actual normalized full history tilted only on the selected
+current roots. Older coordinates still use their full Haar integrals. -/
+def currentTiltedHistory (n : ℕ) (β α t : ℝ) (V : Field n)
+    (P : Finset (RootIndex n)) (z : RootConfig n) (T : Finset (RootIndex n)) (c : RootConfig n) :
+    Measure (NoiseConfig n 1) :=
+  (pinnedLaw n 1 β α V (P.map (coarsestRoots n 1)) (Sum.elim z 1)).tilted
+    (fun w => β*t*centeredPotential T c (fun i => w (coarsestRoots n 1 i)))
+
+instance currentTiltedHistory_probability (n : ℕ) (β α t : ℝ) (V : Field n)
+    (P : Finset (RootIndex n)) (z : RootConfig n) (T : Finset (RootIndex n)) (c : RootConfig n) :
+    IsProbabilityMeasure (currentTiltedHistory n β α t V P z T c) := by
+  have h : Continuous (fun w : NoiseConfig n 1 => β*t*centeredPotential T c
+      (fun i => w (coarsestRoots n 1 i))) :=
+    continuous_const.mul ((continuous_centeredPotential T c).comp (continuous_pi fun _ => continuous_apply _))
+  exact isProbabilityMeasure_tilted (CompactTransferGap.IntegralKernel.integrable_continuous_fun _ h.rexp)
+
+/-- The full history, with a centered source on any set of current roots,
+retains a selected-root moment for both current and older roots. All
+normalization is under the tilted law with the actual pinned exterior. -/
+theorem pinnedHistory_exponential_moment_under_currentTilt (n : ℕ) {α β uV uP uC t : ℝ}
+    (hα : 0 < α) (hβ : 0 < β) (huV : 0 ≤ uV) (huP : 0 ≤ uP) (huC : 0 ≤ uC)
+    (ht : 0 ≤ t) (htσ : t ≤ curvedNoiseSourceRate α 1/4)
+    (V : Field n) (hV : ∀ p : Plaquette 4 n, β*plaquetteAction p V ≤ uV)
+    (P : Finset (RootIndex n)) (z : RootConfig n) (hpin : ∀ i ∈ P, β*potential (z i) ≤ uP)
+    (T : Finset (RootIndex n)) (c : RootConfig n) (hc : ∀ i ∈ T, β*potential (c i) ≤ uC)
+    (S : Finset (NoiseIndex n 1)) :
+    let U := uP+(8*Real.log 2+2*t*uC)/upperCostFactor α
+    (∫ w, Real.exp (β*curvedNoiseSourceRate α 1*selectedPotential S w)
+      ∂currentTiltedHistory n β α t V P z T c) ≤
+      Real.exp ((2*curvedShellBudget α 1 uV U+1)*S.card) := by
+  intro U
+  let k := coarsestRoots n 1
+  let T' := T.map k
+  let c' : NoiseConfig n 1 := Sum.elim c 1
+  let Q (i : NoiseIndex n 1) : C(SU2, ℝ) :=
+    if i ∈ T' then ⟨fun v => β*t*potential (v*(c' i)⁻¹), by fun_prop⟩ else 0
+  have hσ := curvedNoiseSourceRate_pos hα 1
+  have hc' (i : NoiseIndex n 1) (hi : i ∈ T') : β*potential (c' i) ≤ uC := by
+    obtain ⟨o,ho,rfl⟩ := mem_map.mp hi
+    exact hc o ho
+  have hQ (i : NoiseIndex n 1) (v : SU2) : 0 ≤ Q i v := by
+    by_cases hi : i ∈ T'
+    · simpa only [Q, ite_eq_left hi, ContinuousMap.coe_mk] using
+        mul_nonneg (mul_nonneg hβ.le ht) (potential_bounds (v*(c' i)⁻¹)).1
+    · simp [Q,hi]
+  have hQ' (i : NoiseIndex n 1) (v : SU2) :
+      Q i v ≤ (β*curvedNoiseSourceRate α 1/2)*potential v+2*t*uC := by
+    by_cases hi : i ∈ T'
+    · have hp : potential (v*(c' i)⁻¹) ≤ 2*(potential v+potential (c' i)) := by
+        simpa only [potential_inv] using potential_mul_le v (c' i)⁻¹
+      have h1 := mul_le_mul_of_nonneg_left hp (mul_nonneg hβ.le ht)
+      have h2 := mul_le_mul_of_nonneg_right (show 2*t ≤ curvedNoiseSourceRate α 1/2 by linarith)
+        (mul_nonneg hβ.le (potential_bounds v).1)
+      have h3 := mul_le_mul_of_nonneg_left (hc' i hi) (show 0 ≤ 2*t by positivity)
+      simp only [Q, ite_eq_left hi, ContinuousMap.coe_mk]
+      linarith only [h1,h2,h3]
+    · simp only [Q, ite_eq_right hi, ContinuousMap.zero_apply]
+      exact add_nonneg (mul_nonneg (by positivity) (potential_bounds v).1) (by positivity)
+  have hpin' (i : NoiseIndex n 1) (hi : i ∈ P.map k) : β*potential (Sum.elim z 1 i) ≤ uP := by
+    obtain ⟨o,ho,rfl⟩ := mem_map.mp hi
+    exact hpin o ho
+  have hsource : (fun w : NoiseConfig n 1 => ∑ i, Q i (w i)) =
+      fun w => β*t*centeredPotential T c (fun i => w (coarsestRoots n 1 i)) := by
+    funext w
+    have hq (i : NoiseIndex n 1) :
+        Q i (w i) = if i ∈ T' then β*t*potential (w i*(c' i)⁻¹) else 0 := by
+      by_cases hi : i ∈ T' <;> simp [Q,hi]
+    simp_rw [hq]
+    rw [← sum_filter, show univ.filter (· ∈ T') = T' by ext i; simp, show T' = T.map k by rfl,
+      sum_map, centeredPotential, mul_sum]
+    rfl
+  have h := pinned_curved_local_exponential_moment_under_site_tilt hα 1 hβ huV huP
+    (show 0 ≤ 2*t*uC by positivity) n V hV (P.map k) (Sum.elim z 1) hpin' Q hQ hQ' S
+  dsimp only at h
+  rw [hsource] at h
+  exact h
+
+/-- The same bound on the actual first-generated marginal retains the
+complete normalization of its centered source. -/
+theorem currentLaw_exponential_moment_under_centeredTilt (n : ℕ) {α β uV uP uC t : ℝ}
+    (hα : 0 < α) (hβ : 0 < β) (huV : 0 ≤ uV) (huP : 0 ≤ uP) (huC : 0 ≤ uC)
+    (ht : 0 ≤ t) (htσ : t ≤ curvedNoiseSourceRate α 1/4)
+    (V : Field n) (hV : ∀ p : Plaquette 4 n, β*plaquetteAction p V ≤ uV)
+    (P : Finset (RootIndex n)) (z : RootConfig n) (hpin : ∀ i ∈ P, β*potential (z i) ≤ uP)
+    (T : Finset (RootIndex n)) (c : RootConfig n) (hc : ∀ i ∈ T, β*potential (c i) ≤ uC)
+    (S : Finset (RootIndex n)) :
+    let μ := (currentLaw n β α V P z).tilted (fun u => β*t*centeredPotential T c u)
+    let U := uP+(8*Real.log 2+2*t*uC)/upperCostFactor α
+    (∫ u, Real.exp (β*curvedNoiseSourceRate α 1*selectedPotential S u) ∂μ) ≤
+      Real.exp ((2*curvedShellBudget α 1 uV U+1)*S.card) := by
+  intro μ U
+  let Ψ (u : RootConfig n) := β*t*centeredPotential T c u
+  have hΨ : Continuous Ψ := continuous_const.mul (continuous_centeredPotential T c)
+  have h := pinnedHistory_exponential_moment_under_currentTilt n hα hβ huV huP huC ht htσ
+    V hV P z hpin T c hc (S.map (coarsestRoots n 1))
+  have hp := measurePreserving_tilted_measurable (measurePreserving_currentLaw n β α V P z) Ψ hΨ.measurable
+  change (∫ u, Real.exp (β*curvedNoiseSourceRate α 1*selectedPotential S u) ∂(currentLaw n β α V P z).tilted Ψ) ≤ _
+  rw [← hp.map_eq, integral_map hp.measurable.aemeasurable (by fun_prop)]
+  simpa only [currentTiltedHistory, selectedPotential, sum_map, card_map, U, Ψ, Function.comp_def] using h
+
+section TiltedChart
+
+variable (n : ℕ) {α β uV uP uC t : ℝ}
+variable (hα : 0 < α) (hβ : 0 < β) (huV : 0 ≤ uV) (huP : 0 ≤ uP) (huC : 0 ≤ uC)
+variable (ht : 0 ≤ t) (htσ : t ≤ curvedNoiseSourceRate α 1/4)
+variable (V : Field n) (hV : ∀ p : Plaquette 4 n, β*plaquetteAction p V ≤ uV)
+variable (P : Finset (RootIndex n)) (z : RootConfig n) (hpin : ∀ i ∈ P, β*potential (z i) ≤ uP)
+variable (T : Finset (RootIndex n)) (c : RootConfig n) (hc : ∀ i ∈ T, β*potential (c i) ≤ uC)
+variable {r : ℝ} (hr : 0 < r) (hrπ : r ≤ Real.pi)
+
+include hα hβ huV huP huC ht htσ hV hpin hc hr hrπ
+
+/-- A specified chart-failure pattern in either level of the history
+costs one tail factor per root under the same full centered source tilt. -/
+theorem pinnedHistory_chart_failure_pattern_under_currentTilt (S : Finset (NoiseIndex n 1)) :
+    let U := uP+(8*Real.log 2+2*t*uC)/upperCostFactor α
+    (currentTiltedHistory n β α t V P z T c).real {w | ∀ i ∈ S, w i ∉ chartBall r} ≤
+      (chartTail α β 1 uV U r)^S.card := by
+  intro U
+  exact chart_failure_pattern_of_exponential_moment _ S
+    (mul_nonneg hβ.le (curvedNoiseSourceRate_pos hα 1).le) hr hrπ
+    (pinnedHistory_exponential_moment_under_currentTilt n hα hβ huV huP huC ht htσ V hV P z hpin T c hc S)
+
+/-- A finite cavity and its collar can be put in the chart with a cost
+proportional to the selected set, independent of the tilt support size. -/
+theorem pinnedHistory_chart_compl_le_under_currentTilt (D : Finset (NoiseIndex n 1)) :
+    let U := uP+(8*Real.log 2+2*t*uC)/upperCostFactor α
+    (currentTiltedHistory n β α t V P z T c).real (chartEvent D r)ᶜ ≤ D.card*chartTail α β 1 uV U r := by
+  intro U
+  apply chart_compl_le_of_singletons (currentTiltedHistory n β α t V P z T c) D r
+  intro i _
+  simpa only [mem_singleton, forall_eq, card_singleton, pow_one] using
+    pinnedHistory_chart_failure_pattern_under_currentTilt n hα hβ huV huP huC ht htσ V hV P z hpin T c hc hr hrπ {i}
+
+/-- The discarded local chart complement has a quantitative cost for any
+bounded measurable mark. The regular term uses its actual probability. -/
+theorem pinnedHistory_integral_sub_chart_cond_le_under_currentTilt (D : Finset (NoiseIndex n 1))
+    (F : NoiseConfig n 1 → ℝ) (hF : Measurable F) {M : ℝ} (hM : ∀ w, ‖F w‖ ≤ M) :
+    let μ := currentTiltedHistory n β α t V P z T c
+    let U := uP+(8*Real.log 2+2*t*uC)/upperCostFactor α
+    let A := chartEvent D r
+    |(∫ w, F w ∂μ)-μ.real A*(∫ w, F w ∂_root_.ProbabilityTheory.cond μ A)| ≤
+      D.card*chartTail α β 1 uV U r*M := by
+  intro μ U A
+  have hA : MeasurableSet A := measurableSet_chartEvent D hrπ
+  have hFI : Integrable F μ := (integrable_const M).mono' hF.aestronglyMeasurable (ae_of_all _ hM)
+  have hM0 : 0 ≤ M := (norm_nonneg (F 1)).trans (hM 1)
+  rw [integral_cond_mul hA F, ← Real.norm_eq_abs]
+  exact (norm_integral_sub_setIntegral_le (ae_of_all _ hM) hA hFI).trans
+    (mul_le_mul_of_nonneg_right
+      (pinnedHistory_chart_compl_le_under_currentTilt n hα hβ huV huP huC ht htσ V hV P z hpin T c hc hr hrπ D) hM0)
+
+end TiltedChart
 
 private def rootPotential (c : SU2) (x : Vector) : ℝ := potential (expChart x * c⁻¹)
 
