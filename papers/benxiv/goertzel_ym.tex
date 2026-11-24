@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4c040c5f8cc8f6be0d0df75511e22448de3877a0/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4c040c5f8cc8f6be0d0df75511e22448de3877a0/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/15fca03f80b8eb58fbba9f1147b178e1bd198e57/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/15fca03f80b8eb58fbba9f1147b178e1bd198e57/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -14979,6 +14979,64 @@ Controlling this factor on regular interfaces, its ordered derivatives,
 and the activity resummation are separate estimates. Further generated
 winding terms belong to the comparison of actual and reference peaks.
 
+\paragraph{A denominator estimate at a current trial field.}
+Let \(D\) be the varied current roots, \(\xi\) the frozen exterior, and
+\(U(u)\) the rooted field at retained \(V\). Write
+\[
+ F_t(u)=W_i(U(u))K_s(V\mid U(u))e^{t\beta E_{j,T}(U(u))},
+ \qquad Z_t=\int F_t(u)\,dH(u),\qquad
+ a(u)=A_C(U(u)).
+\]
+Here \(W_i\) is obtained by at least one actual normalized integration
+and its last incoming width is \(s\). For \(s\geq\max(1,(2^{30}/\epsilon)^2)\), \(0<\epsilon\leq1\),
+\(0\leq4\beta\leq s\), and \(0\leq t\leq\sigma_E\), every trial \(w\)
+satisfies the two bounds
+\begin{align*}
+ F_t(w)\ell(s/48)^{|D|}&\leq
+       2^{808|D|}e^{|D|+\epsilon s a(w)}Z_t,\\
+ F_t(w)\ell(s/48)^{|D|}&\leq
+       2^{808|D|}e^{|D|}
+       \int F_t(u)e^{\epsilon s a(u)}\,dH(u).
+\end{align*}
+The constants precede the volume, prefix depth, reference index,
+retained field, exterior and trial. Reflect each integrated link
+by \(u_i\mapsto w_i u_i^{-1}w_i\). The even log bound controls the
+geometric mean of the two values and Haar invariance identifies the
+integral of their arithmetic mean. Outgoing means of norm below
+\(3/4\) change the width only on the roots that meet those rows.
+Their width cost is
+charged to \(a(w)\) in the first bound and to the curvature of the
+two reflected fields in the second bound. The complete source is
+retained in both integrals, including its winding rows.
+
+For a Wilson prefix with \(s=4\beta_0\), \(1\leq\beta\) and
+\(\beta_0/2\leq\beta\leq\beta_0\), suppose the trial's touched
+plaquettes satisfy \(\beta\psi(U(w)_q)\leq p^2/2\).
+The first bound has price
+\(\exp((808\log 2+1+2048\epsilon p^2)|D|)\)
+and one-link width \(\ell(\beta_0/12)\).
+
+There is also a common width on the path between the positive
+integer-path reference and \(W_i\). For \(0\leq\tau\leq1\) their
+interpolation on the same current fiber has weight
+\[
+ I_{\tau,t}(u)=K_s(V\mid U(u))
+ e^{-(1-\tau)\beta E_{k,\mathrm{all}}(U(u))}
+ W_i(U(u))^\tau\,e^{t\beta E_{j,T}(U(u))}.
+\]
+If the touched path means at \(w\) have norm at least \(3/4\), then
+\[
+ I_{\tau,t}(w)\ell((2^{94}+5H_{\rm ref}+1)s)^{|D|}
+       \leq\int I_{\tau,t}(u)\,dH(u).
+\]
+For this width bound the size premise on \(s\) is \(s\geq1\).
+The annulus follows from a trial action at most \(1/262144\) per
+plaquette on the touched neighborhoods. All fluctuating means,
+including zero, are integrated. The price counts the varied roots.
+An upper ratio proportional to the source size also requires local
+control of the sourced mass and the moving minimum. The signed
+curvature comparison remains open.
+
 \paragraph{A periodic fixed-exterior obstruction.}
 The order-zero quotient with this uncut integer-path denominator can
 grow exponentially on a fixed flat exterior, even with the entire
@@ -22875,7 +22933,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/4c040c5f8cc8f6be0d0df75511e22448de3877a0/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{4c040c5f8c}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/15fca03f80b8eb58fbba9f1147b178e1bd198e57/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{15fca03f80}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -22923,6 +22981,10 @@ fixed history depth. \ymlean{WilsonCollarNormalization} proves
 \path{selectedLogCost_full_law_second}, \path{selectedLogCost_second_ge},
 \path{selectedLogCost_second_additive_error} and
 \path{selectedLogCost_identity_current_second_ge}.
+\ymlean{WilsonKernelSourcedCore} gives
+\path{wilson_current_trial_partition_lower} and
+\path{interpolated_current_trial_partition_lower} for the actual
+sourced denominator and its positive-reference interpolation.
 \ymlean{WilsonFlatPriorResponse} proves
 \path{tendsto_retainedScore_moment}, \path{tendsto_retainedScore_variance},
 \path{tendsto_generatedCurvature} and \path{eventually_constantScore_variance_gt}.

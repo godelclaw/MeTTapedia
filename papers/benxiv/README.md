@@ -562,6 +562,14 @@ local chart exit term. When the exit term is at most `1/beta`, a
 joint exponential moment gives a simultaneous centered tail for
 any free current root set. The depth-uniform signed reserve remains open.
 
+For the actual sourced adjacent-scale law, a Haar reflection bound
+controls the partition from below at every trial. Its thermal width and
+local curvature price are independent of prefix depth and spatial
+volume. At a trial with annular touched means, the same method bounds
+the partition along the positive interpolation with the completed
+kinetic reference. The upper sourced integral and moving-minimum
+comparison remain open.
+
 The averaged-kernel response interface includes actual coherent-pattern
 exponential sources under the unrestricted original Wilson law and the
 once-generated prior. Their exact one-step transport has explicit rate and

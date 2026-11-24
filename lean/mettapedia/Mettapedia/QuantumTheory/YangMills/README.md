@@ -4468,6 +4468,19 @@ The older-curvature-weighted integral of the actual sourced peaks over the
 reference peak remains explicit. Its uniform price on regular interfaces,
 the differentiated activity estimates and the signed reserve are open.
 
+`current_sourced_trial_le_unmarked_partition` bounds the actual
+sourced Haar denominator from any trial with width `laplace(s/48)` per
+varied root and a local curvature charge at the trial.
+`current_sourced_trial_le_curvature_marked_partition` places that
+charge inside the same sourced law. The constants precede prefix depth,
+volume and fields. `wilson_current_trial_partition_lower` makes the
+thermal trial cost `2048*eps*p^2` per root in the comparable-coupling
+window. `interpolated_current_trial_partition_lower` keeps the exact
+outgoing kernel while interpolating between the full generated prior
+and the positive winding reference. Its common width needs annular
+means at the trial, and `outgoingAnnulus_of_local_trial_action`
+checks them from the touched plaquette action.
+
 `first_wilson_regional_bad_ratio_of_strict_trial` gives the converse
 test for a fixed exterior. A strictly cheaper actual history with a
 positive physical witness in each selected cell makes the exact
