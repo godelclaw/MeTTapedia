@@ -7076,12 +7076,18 @@ uses this bound for the exact tilted regional Haar law, with only its
 interacting exterior collar required to be regular. The centered
 one-root potential has mean at most \(3m_jV_4(2\eta)/\kappa\) plus
 \(\sum_iw_i^2f_i^2/(2\kappa^2)\), where \(f_i\) bounds the force at the
-comparison center. The rates depend on finite depth. Applying this
-estimate to the full law requires control of the force under the
-actual exterior distribution.
+comparison center.
+[WilsonWeightedHistoryCenter.lean](WilsonWeightedHistoryCenter.lean)
+constructs a pinned stationary center for the full log history.
+Its distance from the aligned roots is bounded using only the
+retained plaquette chords, pinned logs and fixed-depth constants.
+The mixed Hessian majorant controls changes in the force from a
+regular exterior collar. At radius \(4+\eta^{-1}\log\beta\) the
+cavity moment about this common center is at most
+\((C_{\rm th}+C_{\rm ext})/\beta\).
 
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
-uses this comparison in the actual normalized regional integrals.
+pays chart exits in the actual normalized integrals.
 If \(\beta\phi(V_p)\leq u_V\) and \(\beta\phi(b_i)\leq u_P\) on the
 retained plaquettes and pins, its full-Haar exponential moment
 and tail have entropy per marked root \(2B+1\), with
@@ -7092,6 +7098,20 @@ positive signed selected curvature at those curved backgrounds
 for sufficiently large \(\beta\), using paired sectors and the
 color-coupled stationary correction. The depth dependence in
 \(L_j\) remains an obligation for the running step.
+
+[WilsonCenteredHistoryMoment.lean](WilsonCenteredHistoryMoment.lean)
+combines the cavity estimate and the chart exit bound in the full
+pinned first-generated law. It integrates the older roots over
+all of Haar and uses one center for every allowed tilt and free
+current root. The mean is bounded by
+\((C_{\rm th}+C_{\rm ext})/\beta+2\beta V_*q_t\), where \(q_t\)
+is the one-root exit bound under the actual normalized tilt.
+When \(2\beta^2 V_*q_\tau\leq1\), the exponential moment of
+\(\tau\beta\) times the centered potential summed over any free
+root set \(T\) is at most
+\(\exp(\tau(C_{\rm th}+C_{\rm ext}+1)|T|)\).
+The constants precede volume at the first generated scale.
+The signed response reserve in the frozen iteration remains open.
 
 [WilsonCanonicalHistoryInstability.lean](WilsonCanonicalHistoryInstability.lean)
 gives a thermal curved background in every coarsest volume at each

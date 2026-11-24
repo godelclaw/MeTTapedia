@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{24 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4e8f936d814019dc6c607283c731e52e9bd203b6/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4e8f936d814019dc6c607283c731e52e9bd203b6/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ec8d0ce65cfc55edb19794056d32387fe4dd6792/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ec8d0ce65cfc55edb19794056d32387fe4dd6792/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -73,36 +73,18 @@ in depth and volume with winding holonomies retained.
 
 For the averaged block, Lean bounds local root-potential sources
 under the actual full-Haar law at curved retained fields and thermal
-pins. It also proves a positive logarithmic Hessian on the regular chart.
-Both estimates precede volume at each fixed history depth. Pairing two
-independent histories gives analytic full-law spatial decay and a
-positive selected Hessian after subtracting the full score variance,
-including curved retention and thermal selected logs. Separately, a
-finite buffer gives root-potential control at flat retention with
-arbitrary distant pins. The ordered-path reference retains the winding
-responses, and thermal-quiet examples refute full-forward
-log-coordinate convexity. Exact integration of an older site gauge
-isolates the directional score variance. At flat retention the pinned
-minimum shift, two-layer source gradient and classical winding estimates
-are uniform in depth. Identity pin jets have depth-uniform spatial
-localization. The aligned neutral determinant has a depth-linear Cartan
-curvature bound. At fixed depth the full-Haar source ratio retains an
-older determinant term and the identity signed Hessian has a volume-uniform
-first thermal correction. The leading homogeneous non-Abelian quartic agrees
-with the Wilson quartic at every depth. Stationary classical forces contract
-on aligned paths. Under the full pinned law, crossing rotations bound the
-compensated score, its diagonal contact and the error of its affine
-conditional-mean predictor by local chords. The variance of the held
-pin-score mean has order \(s\) at identity pins, including for zero-mean
-directions. The two older layers admit a joint rooted translation whose
-aligned kinetic source removes exactly the within-row variance.
-The kernels and the primitive Wilson force have local second-moment
-bounds under the full thermally pinned law. At fixed history depth, an
-analytic two-replica argument gives full-Haar covariance decay at flat
-retained fields with thermal pins. It pays the signed current reserve
-at identity pins for directions of arbitrary support. Lean verifies
-the exact switching and affine partition-response identities used in
-the argument.
+pins, and proves a positive logarithmic Hessian on the regular chart at
+fixed history depth. At the first generated scale a common stationary
+center gives thermal-order moments under the full tilted law and a joint
+centered tail at sufficiently large inverse coupling. A two-replica
+argument gives analytic full-law covariance decay and positive selected
+curvature at fixed depth, including curved retention and thermal selected
+logs. The comparison retains the full score variance and Haar contacts.
+Lean verifies the switching and partition-response identities.
+At flat retention, the pinned minimum shift, two-layer source gradient,
+and spatial localization of identity-pin jets have depth-uniform bounds.
+Thermal-quiet examples refute log-coordinate convexity of the full
+forward prior.
 
 The repeatable weak-coupling step requires fresh sources from each
 generated form, depth-uniform signed reserves on the regular retained
@@ -20430,10 +20412,8 @@ This requires an enlarged cap. At the working width \(\alpha=4\),
 \(u_P,u_C\), the shell budget gives \(H\geq3+283136p^2\).
 At a nominal centered root cap \(\beta\delta=p^2/8\), the resulting
 exponential bound is greater than one for nonempty \(T\).
-A sharper estimate near the actual conditional center is required
-at that scale. Center localization under the full generated law,
-the passage to the physical bad-cell cutoff, and the signed interface
-reserve remain open.
+The weighted cavity estimate below reaches this centered root cap
+at sufficiently large \(\beta\).
 
 In log coordinates, the actual centered source is
 \(S_T(x)=\sum_{i\in T}\mathrm{potential}(\exp(x_i)\exp(b_i)^{-1})\).
@@ -20524,11 +20504,72 @@ is at most
 \]
 where \(m_j=\texttt{noiseMultiplicity}(j)\) and
 \(V_4(a)=4[2/(1-e^{-a/4})]^4\).
-The first term has order \(1/\beta\) at fixed depth. The remaining
-full-law moment step must bound the force at a single center across
-the actual exterior distribution and combine the regular estimate with
-the chart exit cost. The rates in the regular estimate retain their
-depth dependence.
+The first term has order \(1/\beta\) at fixed depth.
+
+\paragraph{One comparison center for the full first generated law.}
+At the aligned history the normalized kernel costs and the log-Haar
+term have zero derivative. \ymlean{WilsonWeightedHistoryCenter} bounds
+the remaining force from the finest Wilson plaquettes. With retained
+chords bounded by \(\theta_V\leq\gamma/1728\) and pinned logs bounded
+by \(\theta_P\leq r\), set
+\[
+ D_b=\frac{8(18\theta_V+K\theta_P)}{\gamma}
+      \sqrt{m_j V_4(2\eta)} .
+\]
+For \(D_b\leq r/2\), Lean constructs a center \(b\) that agrees with the
+pins, is stationary in the free coordinates, and has free logs bounded
+by \(D_b\). The center is chosen before the cavity, its random exterior,
+and the source. Take the cavity to contain every free root at distance
+less than \(R\) from the marked root. On a regular collar the exterior
+can change the force only through coordinates at distance at least \(R\).
+By range four the force vanishes on roots at distance less than \(R-4\).
+The cap moment is therefore at most
+\[
+ \frac{C_{\rm th}}{\beta}+C_{\rm ext}e^{-\eta(R-4)},\qquad
+ C_{\rm th}=\frac{24m_j V_4(2\eta)}{\gamma},\quad
+ C_{\rm ext}=\frac{128(r_*K)^2m_j V_4(\eta)}{\gamma^2}.
+\]
+
+Take \(R=4+\eta^{-1}\log\beta\). The cavity and its collar have at
+most \(\beta V_*\) roots, with
+\(V_*=2212e^{4\eta}m_j V_4(\eta)\).
+\ymlean{WilsonCenteredHistoryMoment} disintegrates the pinned tilted
+Haar integral. The regular contribution carries the chart event's
+probability under the original tilted law. On the complement the one-root
+mark is bounded by \(2\). For \(j=1\), let \(c_i=\exp(b_i)\) on the
+current roots and \(u_C=\beta\max(\theta_P,D_b)^2/2\).
+For every free current root \(o\) and
+\(0\leq t\leq\min(\sigma_1/4,\gamma/(8e^{r_*}))\), the full first-generated
+law with the centered source has
+\[
+ \mathbb E_t\,\mathrm{potential}(u_o c_o^{-1})
+ \leq \frac{C_{\rm th}+C_{\rm ext}}{\beta}+2\beta V_*q_t .
+\]
+Here \(q_t=\texttt{chartTail}(\alpha,\beta,1,u_V,U,r)\) uses the preceding
+exit estimate with \(u_V=\beta\theta_V^2/2\), \(u_P=\beta\theta_P^2/2\)
+and \(e=2tu_C\). The older roots are integrated over all of Haar.
+
+If \(2\beta^2 V_*q_\tau\leq1\) at an allowed \(\tau>0\), integrating
+the tilted mean over \(0\leq t\leq\tau\) proves
+\[
+ \mathbb E_0 \exp\Bigl(\tau\beta\sum_{i\in T}
+       \mathrm{potential}(u_i c_i^{-1})\Bigr)
+ \leq e^{\tau C_*|T|},\qquad C_*=C_{\rm th}+C_{\rm ext}+1 .
+\]
+This holds for all sets \(T\) of free current roots with the same center.
+The joint event \(\beta\,\mathrm{potential}(u_i c_i^{-1})\geq\delta\)
+for all \(i\in T\) has probability at most \(e^{\tau(C_*-\delta)|T|}\).
+At fixed \(\alpha,r,\tau\) in the allowed ranges and \(p_0>0\), take
+\(\theta_V=\theta_P=p/\sqrt\beta\), \(p=p_0(1+\log\beta)^2\).
+Then \(D_b\) is a fixed multiple of \(\theta_P\) and
+\(\log q_\tau\) is a constant plus a constant times \(p^2\) minus
+\(\beta\sigma_1(1-\cos r)\). The preceding inequalities thus
+give \(e^{-\tau p^2|T|/16}\) at \(\delta=p^2/8\) for all sufficiently
+large \(\beta\), uniformly in volume.
+The comparison center is stationary in the joint history. The iterative
+argument still needs a comparison between this root cutoff and the physical
+bad-cell predicate, and a depth-uniform signed reserve with its interface
+terms.
 
 \paragraph{The signed current reserve at identity pins.}
 For \(4\leq\alpha\leq8\), keep the same fixed history depth and take the
@@ -22512,7 +22553,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/4e8f936d814019dc6c607283c731e52e9bd203b6/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{4e8f936d81}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/ec8d0ce65cfc55edb19794056d32387fe4dd6792/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{ec8d0ce65c}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -22551,9 +22592,15 @@ and \path{centeredTilt_reserve} on a smooth chart. The exact normalized
 tilted law also satisfies \path{pinnedHistory_chart_failure_pattern_under_currentTilt}
 and \path{pinnedHistory_integral_sub_chart_cond_le_under_currentTilt}.
 \ymlean{WilsonWeightedHistoryHessian} proves
-\path{tiltedLogHamiltonian_weighted_gap}.
+\path{tiltedLogHamiltonian_weighted_gap} and
+\path{fixedLogHamiltonian_spike_force_difference_le}.
 \ymlean{WilsonWeightedHistoryCavity} proves exact regional chart transport
-and \path{tiltedRegionLaw_root_moment_le} with an explicit local force term.
+and \path{tiltedRegionLaw_root_moment_le_of_exterior_agreement}.
+\ymlean{WilsonWeightedHistoryCenter} proves \path{exists_pinned_stationary_center}.
+\ymlean{WilsonCenteredHistoryMoment} proves
+\path{setIntegral_centeredRootMark_le}, \path{exists_current_centered_moment_le}
+and \path{exists_current_centered_source_le} for the normalized first-generated
+law and its local chart comparison.
 
 \item[Cell sectors and thermal cutoff contacts.]
 \ymanalysis{PolynomialCutoff} proves \path{contDiff_cutoff},

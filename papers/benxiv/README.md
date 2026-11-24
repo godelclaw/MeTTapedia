@@ -519,9 +519,12 @@ fixed auxiliary radius and retains the exact conditional chart mass.
 Inside a regular curved cavity the actual tilted Haar law has a
 weighted one-root bound with a thermal term of order `1/beta` at fixed
 depth and an explicit squared force term at the comparison center.
-Controlling that force across the actual exterior distribution is the
-remaining step for the first full-law centered moment. The
-depth-uniform signed reserve remains open.
+One pinned stationary center works across cavities and exteriors.
+With the logarithmic cavity radius, its centered root moment under
+the full first-generated tilted law has order `1/beta` plus the explicit
+local chart exit term. When the exit term is at most `1/beta`, a
+joint exponential moment gives a simultaneous centered tail for
+any free current root set. The depth-uniform signed reserve remains open.
 
 The averaged-kernel response interface includes actual coherent-pattern
 exponential sources under the unrestricted original Wilson law and the
