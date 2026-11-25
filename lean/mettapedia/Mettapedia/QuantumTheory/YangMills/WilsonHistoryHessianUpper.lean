@@ -28,10 +28,12 @@ namespace Mettapedia.QuantumTheory.YangMills.WilsonHistoryHessianUpper
 open StrongCouplingCrossing (Link Plaquette linkAt holonomy)
 open WilsonDyadicGeometry (scaleIndex)
 open SU2WilsonBlockIntegration (potential potential_bounds)
-open SU2WilsonCoordinates (quaternion Vector expChart scalar_eq_quaternion_re)
+open SU2WilsonCoordinates (quaternion Vector expChart scalar_eq_quaternion_re
+  haarPotential contDiffAt_haarPotential)
 open SU2WilsonAveragedBlock (Field)
 open SU2WilsonAveragedLaplace (finestField historyPenalty historyPenalty_nonneg historyAction)
-open SU2WilsonAveragedFixedRoot (fixedChart fixedChart_zero fixedRay aligned_fixedRay fixedChartAction)
+open SU2WilsonAveragedFixedRoot (fixedChart fixedChart_zero fixedRay aligned_fixedRay fixedChartAction
+  referenceFamily)
 open SU2WilsonAveragedHaarHistory (HistoryTangent historyPenalty_one)
 open SU2HaarLaplace (coordinateMass)
 open SU2WilsonAveragedNormalizerHessian (deriv_deriv_add_of_contDiffAt)
@@ -204,13 +206,81 @@ section Spatial
 
 open SU2WilsonAveragedRootedHistory (NoiseIndex)
 open SU2WilsonAveragedResolvent (origin)
-open SU2WilsonAveragedRegional (collar touching factorSupport card_collar_le)
+open SU2WilsonAveragedRegional (collar touching factorSupport card_collar_le
+  subset_collar fixedCost_update_difference fineSupport)
 open WilsonCurrentSourceGeometry (factorSupport_distance)
 open SU2WilsonAveragedSmallFieldVariance (contDiffAt_logHamiltonian)
-open WilsonHistoryLocalConfinement (fixedLogHamiltonian_curved_gap)
+open WilsonHistoryLocalConfinement (fixedLogHamiltonian_curved_gap_on_support
+  fluctuationPlaquettes referenceFamily_chord_le)
+open WilsonCurrentScoreForcing (mask mask_apply)
 open WilsonWeightedHistoryHessian (entryMajorant abs_fixedLogHamiltonian_entry_le)
 open Mettapedia.ProbabilityTheory.LocalConvexity (mass scale localWeight bilinear_single_bound
   exp_distance_oscillation weighted_coercivity)
+open Mettapedia.ProbabilityTheory.LogConcave (hessian_comp_affine_apply_on_open)
+
+private lemma mask_eq_of_support (n j : ℕ) (S : Finset (NoiseIndex n j))
+    (X : HistoryTangent n j) (hX : ∀ i ∉ S, X i = 0) : mask S X = X := by
+  funext i
+  by_cases hi : i ∈ S <;> simp [mask_apply, hi, hX]
+
+/-- The compressed log Hessian depends on the roots in the actual factor
+collar. Agreement of the exterior there suffices for exact equality. -/
+theorem fixedLogHamiltonian_hessian_eq_of_collar (n j : ℕ) (β α : ℝ) (V : Field n)
+    (S : Finset (NoiseIndex n j)) (B C A D : HistoryTangent n j)
+    (hB : ∀ i, ‖B i‖ < Real.pi) (hC : ∀ i, ‖C i‖ < Real.pi)
+    (hBC : ∀ i ∈ collar n j S, B i = C i)
+    (hA : ∀ i ∉ S, A i = 0) (hD : ∀ i ∉ S, D i = 0) :
+    fderiv ℝ (fderiv ℝ (fixedLogHamiltonian n j β α V)) B A D =
+      fderiv ℝ (fderiv ℝ (fixedLogHamiltonian n j β α V)) C A D := by
+  let H := fixedLogHamiltonian n j β α V
+  let P := mask S
+  let group (X : HistoryTangent n j) := fun i => expChart (X i)
+  have hup (E X : HistoryTangent n j) :
+      Function.updateFinset (group E) S (fun i : S => group (P X + E) i) = group (P X + E) := by
+    funext i
+    by_cases hi : i ∈ S <;> simp [Function.updateFinset, hi, P, group, mask_apply]
+  have hfull (X : HistoryTangent n j) : H (P X + B) - H (P X + C) = H B - H C := by
+    have hal (X : HistoryTangent n j) (i : S) : group (P X + B) i = group (P X + C) i := by
+      simp only [group, Pi.add_apply, hBC i (subset_collar n j S i.property)]
+    have h := fixedCost_update_difference n j β α V S (group B) (group C)
+      (fun i hi _ => congrArg expChart (hBC i hi))
+      (fun i => group (P X + B) i) (fun i => group (P 0 + B) i)
+    rw [hup, funext (hal X), hup, hup, funext (hal 0), hup, map_zero, zero_add, zero_add] at h
+    have hj : (∑ i, haarPotential ((P X + B) i)) - ∑ i, haarPotential ((P X + C) i) =
+        (∑ i, haarPotential (B i)) - ∑ i, haarPotential (C i) := by
+      rw [← sum_sub_distrib, ← sum_sub_distrib]
+      apply sum_congr rfl
+      intro i _
+      by_cases hi : i ∈ S
+      · simp [Pi.add_apply, hBC i (subset_collar n j S hi)]
+      · simp [P, mask_apply, hi, Pi.add_apply]
+    change fixedChartCost n j β α V (P X + B) - fixedChartCost n j β α V (P X + C) =
+      fixedChartCost n j β α V B - fixedChartCost n j β α V C at h
+    dsimp only [H, fixedLogHamiltonian]
+    linarith only [h, hj]
+  have hF : ContDiffOn ℝ 2 H (Metric.ball (0 : HistoryTangent n j) Real.pi) := by
+    intro X hX
+    have hx : ‖X‖ < Real.pi := by simpa only [Metric.mem_ball, dist_zero_right] using hX
+    have hJ : ContDiffAt ℝ 2 (fun Y : HistoryTangent n j => ∑ i, haarPotential (Y i)) X :=
+      ContDiffAt.sum (fun i _ => ContDiffAt.comp (g := haarPotential) X
+        ((contDiffAt_haarPotential ((norm_le_pi_norm X i).trans_lt hx)).of_le (by simp))
+        (contDiff_apply ℝ Vector i).contDiffAt)
+    exact (((WilsonHaarCompensation.contDiff_fixedChartCost n j β α V).of_le
+      (by simp)).contDiffAt.add hJ).contDiffWithinAt
+  have hball (E : HistoryTangent n j) (hE : ∀ i, ‖E i‖ < Real.pi) :
+      P 0 + E ∈ Metric.ball 0 Real.pi := by
+    simp only [map_zero, zero_add, Metric.mem_ball, dist_zero_right]
+    exact (pi_norm_lt_iff Real.pi_pos).mpr hE
+  have hb := hessian_comp_affine_apply_on_open H P B Metric.isOpen_ball hF 0 A D (hball B hB)
+  have hc := hessian_comp_affine_apply_on_open H P C Metric.isOpen_ball hF 0 A D (hball C hC)
+  rw [map_zero, zero_add, show P A = A from mask_eq_of_support n j S A hA,
+    show P D = D from mask_eq_of_support n j S D hD] at hb hc
+  have he : (fun X => H (P X + B)) = fun X => H (P X + C) + (H B - H C) :=
+    funext (fun X => by linarith only [hfull X])
+  have hd : fderiv ℝ (fun X => H (P X + C) + (H B - H C)) =
+      fderiv ℝ (fun X => H (P X + C)) := funext (fun _ => fderiv_add_const _)
+  rw [he, hd] at hb
+  exact hb.symm.trans hc
 
 private lemma mem_singleton_collar_iff (n j : ℕ) (i k : NoiseIndex n j) :
     k ∈ collar n j {i} ↔ k = i ∨ ∃ f, i ∈ factorSupport n j f ∧ k ∈ factorSupport n j f := by
@@ -254,11 +324,12 @@ private lemma localEntry_row (n j : ℕ) (i : NoiseIndex n j) :
 exact Wilson and normalized-kernel factors. -/
 private lemma abs_fixedLogHamiltonian_localEntry_le {α β : ℝ} (hα : 0 < α) (hα8 : α ≤ 8)
     (n j : ℕ) (hβ : 1 ≤ β)
-    (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate α j ≤ β)
     (V : Field n) (B : HistoryTangent n j)
     (hB : ∀ i, ‖B i‖ ≤ curvedRegularRadius α j)
-    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤
-      curvedHessianRate α j/1728) (i k : NoiseIndex n j) (u v : Vector) :
+    (S : Finset (NoiseIndex n j))
+    (hdiag : ∀ A : HistoryTangent n j, (∀ i ∉ S, A i = 0) →
+      |fderiv ℝ (fderiv ℝ (fixedLogHamiltonian n j β α V)) B A A| ≤ (256*β)*mass A)
+    (i k : NoiseIndex n j) (hi : i ∈ S) (hkS : k ∈ S) (u v : Vector) :
     |fderiv ℝ (fderiv ℝ (fixedLogHamiltonian n j β α V)) B (Pi.single i u) (Pi.single k v)| ≤
       β*localEntry n j i k*‖u‖*‖v‖ := by
   let H := fixedLogHamiltonian n j β α V
@@ -267,16 +338,25 @@ private lemma abs_fixedLogHamiltonian_localEntry_le {α β : ℝ} (hα : 0 < α)
   · have hH : ContDiffAt ℝ 2 H B :=
       contDiffAt_logHamiltonian n j β α V B (curvedRegularRadius_pos hα j).le hR hB
     have hsym := hH.isSymmSndFDerivAt (by norm_num)
-    have hdiag (A : HistoryTangent n j) :
-        |fderiv ℝ (fderiv ℝ H) B A A| ≤ (256*β)*mass A := by
-      have hl := fixedLogHamiltonian_curved_gap hα j hthermal n V B A hB hV
-      have hu := fixedLogHamiltonian_upper hα hα8 n j hthermal V B A hB
-      rw [deriv2_ray_at hH A] at hl hu
-      have hM : 0 ≤ coordinateMass A := sum_nonneg (fun _ _ => sq_nonneg _)
-      rw [abs_of_nonneg ((mul_nonneg (by positivity [curvedHessianRate_pos hα j, show 0 ≤ β by linarith]) hM).trans hl)]
-      exact hu
-    have hm := bilinear_single_bound (fderiv ℝ (fderiv ℝ H) B)
-      (show 0 ≤ 256*β by linarith) hsym.eq hdiag i k u v
+    let P := mask S
+    let K := (fderiv ℝ (fderiv ℝ H) B).bilinearComp P P
+    have hM : 0 ≤ 256*β := by linarith
+    have hd (A : HistoryTangent n j) : |K A A| ≤ (256*β)*mass A := by
+      change |fderiv ℝ (fderiv ℝ H) B (P A) (P A)| ≤ _
+      apply (hdiag (P A) (fun l hl => by simp [P, mask_apply, hl])).trans
+      apply mul_le_mul_of_nonneg_left _ hM
+      apply sum_le_sum
+      intro l _
+      by_cases hl : l ∈ S <;> simp [P, mask_apply, hl]
+    have hm := bilinear_single_bound K hM (fun X Y => hsym.eq (P X) (P Y)) hd i k u v
+    have hp (l : NoiseIndex n j) (hl : l ∈ S) (x : Vector) :
+        P (Pi.single l x) = Pi.single l x := by
+      apply mask_eq_of_support n j S
+      intro z hz
+      have hne : z ≠ l := fun h => hz (h.symm ▸ hl)
+      rw [Pi.single_eq_of_ne hne]
+    change |fderiv ℝ (fderiv ℝ H) B (P (Pi.single i u)) (P (Pi.single k v))| ≤ _ at hm
+    rw [hp i hi, hp k hkS] at hm
     rw [localEntry, ite_eq_left hk]
     exact hm.trans_eq (by ring)
   · have hik : i ≠ k := fun h => hk ((mem_singleton_collar_iff n j i k).mpr (Or.inl h.symm))
@@ -290,13 +370,17 @@ private lemma abs_fixedLogHamiltonian_localEntry_le {α β : ℝ} (hα : 0 < α)
 
 /-- A log weight with projected oscillation at most the stated rate
 preserves the same mixed Hessian reserve. -/
-theorem fixedLogHamiltonian_weighted_gap_log {α β : ℝ} (hα : 0 < α) (hα8 : α ≤ 8)
+private theorem fixedLogHamiltonian_weighted_gap_log_on_support {α β : ℝ}
+    (hα : 0 < α) (hα8 : α ≤ 8)
     (n j : ℕ) (hβ : 1 ≤ β)
     (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate α j ≤ β)
-    (V : Field n) (B A : HistoryTangent n j)
+    (V : Field n) (S : Finset (NoiseIndex n j)) (B A : HistoryTangent n j)
+    (hA : ∀ i ∉ S, A i = 0)
     (hB : ∀ i, ‖B i‖ ≤ curvedRegularRadius α j)
-    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤
-      curvedHessianRate α j/1728)
+    (hV : ∀ p : Plaquette 4 (scaleIndex n (j + 1)), p ∉ fluctuationPlaquettes n j →
+      (∃ i ∈ S, i ∈ fineSupport n j p) →
+        ‖quaternion (holonomy (fun i => referenceFamily n V (j + 1) (linkAt p i))) - 1‖ ≤
+          curvedHessianRate α j/1728)
     {a : ℝ} (ha0 : 0 ≤ a) (ha : a ≤ 1/16) (hrow : 32*a*secondRowBudget ≤ curvedHessianRate α j)
     (f : Link 4 n → ℝ) (hf : ∀ i k, |f i-f k| ≤ a*dist i k) :
     let w (i : NoiseIndex n j) := Real.exp (f (origin n j i))
@@ -310,7 +394,16 @@ theorem fixedLogHamiltonian_weighted_gap_log {α β : ℝ} (hα : 0 < α) (hα8 
   have hH : ContDiffAt ℝ 2 H B :=
     contDiffAt_logHamiltonian n j β α V B (curvedRegularRadius_pos hα j).le hR hB
   have hsym := hH.isSymmSndFDerivAt (by norm_num)
-  have hgap := fixedLogHamiltonian_curved_gap hα j hthermal n V B (scale w A) hB hV
+  have hdiag (X : HistoryTangent n j) (hX : ∀ i ∉ S, X i = 0) :
+      |fderiv ℝ (fderiv ℝ H) B X X| ≤ (256*β)*mass X := by
+    have hl := fixedLogHamiltonian_curved_gap_on_support hα j hthermal n V S B X hX hB hV
+    have hu := fixedLogHamiltonian_upper hα hα8 n j hthermal V B X hB
+    rw [deriv2_ray_at hH X] at hl hu
+    have hM : 0 ≤ coordinateMass X := sum_nonneg (fun _ _ => sq_nonneg _)
+    rw [abs_of_nonneg ((mul_nonneg (by positivity [curvedHessianRate_pos hα j]) hM).trans hl)]
+    exact hu
+  have hgap := fixedLogHamiltonian_curved_gap_on_support hα j hthermal n V S B (scale w A)
+    (fun i hi => by simp [scale, hA i hi]) hB hV
   rw [deriv2_ray_at hH] at hgap
   have he (i : NoiseIndex n j) : (∑ k, e i k) ≤ β*secondRowBudget := by
     simpa only [e, ← mul_sum] using mul_le_mul_of_nonneg_left (localEntry_row n j i) hβ0
@@ -325,16 +418,41 @@ theorem fixedLogHamiltonian_weighted_gap_log {α β : ℝ} (hα : 0 < α) (hα8 
     simpa only [w, mul_assoc, mul_left_comm, mul_comm, show (2:ℝ)*4=8 by norm_num] using
       (mul_le_mul_of_nonneg_left (hh.trans (mul_le_mul_of_nonneg_left ht (by norm_num : (0:ℝ)≤2)))
         (Real.exp_nonneg (f (origin n j k))))
+  have hentry (i k : NoiseIndex n j) :
+      |fderiv ℝ (fderiv ℝ H) B (Pi.single i (A i)) (Pi.single k (A k))| ≤
+        e i k*‖A i‖*‖A k‖ := by
+    by_cases hi : i ∈ S
+    · by_cases hk : k ∈ S
+      · exact abs_fixedLogHamiltonian_localEntry_le hα hα8 n j hβ V B hB S hdiag i k hi hk _ _
+      · simp [hA k hk]
+    · simp [hA i hi]
   have ht := weighted_coercivity (fderiv ℝ (fderiv ℝ H) B) e w A
     (fun i k => mul_nonneg hβ0 (localEntry_nonneg n j i k)) (fun i => by dsimp only [w]; positivity)
     (by positivity : 0 ≤ 8*a) he
     (fun k => by simpa only [e, localEntry_comm n j _ k] using he k)
-    (fun i k => abs_fixedLogHamiltonian_localEntry_le hα hα8 n j hβ hthermal V B hB hV i k (A i) (A k))
-    hosc hgap
+    hentry hosc hgap
   rw [hsym.eq (scale (fun i => (w i)^2) A) A] at ht
   refine le_trans ?_ ht
   apply mul_le_mul_of_nonneg_right _ (sum_nonneg (fun _ _ => sq_nonneg _))
   nlinarith only [mul_le_mul_of_nonneg_left hrow hβ0]
+
+/-- A log weight with bounded projected oscillation preserves the
+mixed Hessian reserve at uniformly bounded retained curvature. -/
+theorem fixedLogHamiltonian_weighted_gap_log {α β : ℝ} (hα : 0 < α) (hα8 : α ≤ 8)
+    (n j : ℕ) (hβ : 1 ≤ β)
+    (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate α j ≤ β)
+    (V : Field n) (B A : HistoryTangent n j)
+    (hB : ∀ i, ‖B i‖ ≤ curvedRegularRadius α j)
+    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤
+      curvedHessianRate α j/1728)
+    {a : ℝ} (ha0 : 0 ≤ a) (ha : a ≤ 1/16) (hrow : 32*a*secondRowBudget ≤ curvedHessianRate α j)
+    (f : Link 4 n → ℝ) (hf : ∀ i k, |f i-f k| ≤ a*dist i k) :
+    let w (i : NoiseIndex n j) := Real.exp (f (origin n j i))
+    (β*curvedHessianRate α j/4)*mass (scale w A) ≤
+      fderiv ℝ (fderiv ℝ (fixedLogHamiltonian n j β α V)) B A (scale (fun i => (w i)^2) A) :=
+  fixedLogHamiltonian_weighted_gap_log_on_support hα hα8 n j hβ hthermal V univ B A (by simp) hB
+    (fun p _ _ => referenceFamily_chord_le n V
+      (div_nonneg (curvedHessianRate_pos hα j).le (by norm_num)) hV (j + 1) p) ha0 ha hrow f hf
 
 /-- The same regular curved Hessian remains coercive under either sign of
 a spatial weight. Its sufficient rate is linear in the gap divided by
@@ -388,9 +506,53 @@ private lemma curvedHessianRate_entry_lower (j : ℕ) (hj : j ≤ 1) :
   norm_num at hp
   nlinarith only [mul_le_mul hp hc hC.le (by norm_num : (0:ℝ)≤16)]
 
-/-- The projected log weights needed for cuts between sets of marks
-fit the original Hessian reserve up to thirty-two times the frozen rate
-at the first two levels. -/
+/-- The compressed Hessian of the normalized history at the first two
+levels has the same weighted reserve with a guard on the actual collar. -/
+theorem fixedLogHamiltonian_at_thirtyTwo_frozen_rates_on_support (n j : ℕ) (hj : j ≤ 1) {β : ℝ}
+    (hβ : 1 ≤ β)
+    (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate 4 j ≤ β)
+    (V : Field n) (S : Finset (NoiseIndex n j)) (B A : HistoryTangent n j)
+    (hA : ∀ i ∉ S, A i = 0)
+    (hB : ∀ i, ‖B i‖ < Real.pi)
+    (hguard : ∀ i ∈ collar n j S, ‖B i‖ ≤ curvedRegularRadius 4 j)
+    (hV : ∀ p : Plaquette 4 (scaleIndex n (j + 1)), p ∉ fluctuationPlaquettes n j →
+      (∃ i ∈ S, i ∈ fineSupport n j p) →
+        ‖quaternion (holonomy (fun i => referenceFamily n V (j + 1) (linkAt p i))) - 1‖ ≤
+          curvedHessianRate 4 j/1728)
+    (f : Link 4 n → ℝ) (hf : ∀ i k, |f i-f k| ≤ 32*frozenSpatialRate*dist i k) :
+    let w (i : NoiseIndex n j) := Real.exp (f (origin n j i))
+    (β*curvedHessianRate 4 j/4)*mass (scale w A) ≤
+      fderiv ℝ (fderiv ℝ (fixedLogHamiltonian n j β 4 V)) B A (scale (fun i => (w i)^2) A) := by
+  intro w
+  let C := mask (collar n j S) B
+  have hC (i : NoiseIndex n j) : ‖C i‖ ≤ curvedRegularRadius 4 j := by
+    by_cases hi : i ∈ collar n j S
+    · simpa only [C, mask_apply, hi, ite_true] using hguard i hi
+    · simp only [C, mask_apply, hi, ite_false, norm_zero]
+      exact (curvedRegularRadius_pos (by norm_num) j).le
+  have hc (i : NoiseIndex n j) : ‖C i‖ < Real.pi :=
+    (hC i).trans_lt ((curvedRegularRadius_le 4 j).trans_lt (by linarith [Real.two_le_pi]))
+  have he := fixedLogHamiltonian_hessian_eq_of_collar n j β 4 V S B C A
+    (scale (fun i => (w i)^2) A) hB hc
+    (fun i hi => by simp [C, mask_apply, hi]) hA (fun i hi => by simp [scale, hA i hi])
+  rw [he]
+  have hs : 32*frozenSpatialRate ≤ factorDecayRate/32 := by
+    have h := min_le_left factorDecayRate conditionalInverseRate
+    unfold frozenSpatialRate
+    linarith only [h]
+  have hsmall : 32*frozenSpatialRate ≤ (1/(10:ℝ)^24)/32 :=
+    hs.trans (div_le_div_of_nonneg_right factorDecayRate_small (by norm_num))
+  refine fixedLogHamiltonian_weighted_gap_log_on_support (a := 32*frozenSpatialRate) (by norm_num)
+    (by norm_num) n j hβ hthermal V S C A hA hC hV
+    (by positivity [frozenSpatialRate_pos]) ?_ ?_ f hf
+  · exact hsmall.trans (by norm_num)
+  · exact (show 32*(32*frozenSpatialRate)*secondRowBudget ≤ 1/(10:ℝ)^13 by
+      unfold secondRowBudget
+      norm_num at hsmall ⊢
+      linarith only [hsmall]).trans (curvedHessianRate_entry_lower j hj)
+
+/-- Log weights at thirty-two times the frozen rate on the full regular
+chart of a one- or two-kernel history. -/
 theorem fixedLogHamiltonian_at_thirtyTwo_frozen_rates_log (n j : ℕ) (hj : j ≤ 1) {β : ℝ}
     (hβ : 1 ≤ β)
     (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate 4 j ≤ β)
@@ -401,21 +563,11 @@ theorem fixedLogHamiltonian_at_thirtyTwo_frozen_rates_log (n j : ℕ) (hj : j �
     (f : Link 4 n → ℝ) (hf : ∀ i k, |f i-f k| ≤ 32*frozenSpatialRate*dist i k) :
     let w (i : NoiseIndex n j) := Real.exp (f (origin n j i))
     (β*curvedHessianRate 4 j/4)*mass (scale w A) ≤
-      fderiv ℝ (fderiv ℝ (fixedLogHamiltonian n j β 4 V)) B A (scale (fun i => (w i)^2) A) := by
-  have hs : 32*frozenSpatialRate ≤ factorDecayRate/32 := by
-    have h := min_le_left factorDecayRate conditionalInverseRate
-    unfold frozenSpatialRate
-    linarith only [h]
-  have hsmall : 32*frozenSpatialRate ≤ (1/(10:ℝ)^24)/32 :=
-    hs.trans (div_le_div_of_nonneg_right factorDecayRate_small (by norm_num))
-  refine fixedLogHamiltonian_weighted_gap_log (a := 32*frozenSpatialRate) (by norm_num)
-    (by norm_num) n j hβ hthermal V B A hB hV
-    (by positivity [frozenSpatialRate_pos]) ?_ ?_ f hf
-  · exact hsmall.trans (by norm_num)
-  · exact (show 32*(32*frozenSpatialRate)*secondRowBudget ≤ 1/(10:ℝ)^13 by
-      unfold secondRowBudget
-      norm_num at hsmall ⊢
-      linarith only [hsmall]).trans (curvedHessianRate_entry_lower j hj)
+      fderiv ℝ (fderiv ℝ (fixedLogHamiltonian n j β 4 V)) B A (scale (fun i => (w i)^2) A) :=
+  fixedLogHamiltonian_at_thirtyTwo_frozen_rates_on_support n j hj hβ hthermal V univ B A (by simp)
+    (fun i => (hB i).trans_lt ((curvedRegularRadius_le 4 j).trans_lt (by linarith [Real.two_le_pi])))
+    (fun i _ => hB i) (fun p _ _ => referenceFamily_chord_le n V
+      (div_nonneg (curvedHessianRate_pos (by norm_num) j).le (by norm_num)) hV (j + 1) p) f hf
 
 /-- Eight times the prescribed weight fits both one- and two-kernel histories.
 The sign can be reversed to estimate growth away from a mark. -/

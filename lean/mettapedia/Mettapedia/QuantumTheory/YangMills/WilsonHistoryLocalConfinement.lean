@@ -541,7 +541,7 @@ private lemma fluctuationAction_one (n j : ℕ) (α : ℝ) (V : Field n) :
   rw [plaquetteAction_apply, fluctuationPlaquettes_reference_flat n V j p hp,
     SU2WilsonAssembly.Periodic.potential_one]
 
-private lemma referenceFamily_chord_le (n : ℕ) (V : Field n) {θ : ℝ} (hθ : 0 ≤ θ)
+lemma referenceFamily_chord_le (n : ℕ) (V : Field n) {θ : ℝ} (hθ : 0 ≤ θ)
     (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤ θ) :
     ∀ j (p : Plaquette 4 (scaleIndex n j)),
       ‖quaternion (holonomy (fun i => referenceFamily n V j (linkAt p i))) - 1‖ ≤ θ := by
@@ -708,21 +708,36 @@ theorem fixedChartAction_curved_second_lower {α : ℝ} (hα : 0 < α) (n j : �
   fixedChartAction_curved_second_lower_on_support hα n j V univ A (by simp) hθ
     (fun p _ _ => referenceFamily_chord_le n V hθ hV (j+1) p)
 
-/-- The actual logarithmic Hamiltonian with its kernel normalizers and
-the logarithmic Haar Jacobian, at a curved retained field. -/
+/-- The logarithmic Hamiltonian on a supported direction requires the
+inherited curvature guard only on the plaquettes read by that direction. -/
+theorem fixedLogHamiltonian_curved_second_lower_on_support {α β : ℝ} (hα : 0 < α) (hβ : 0 ≤ β)
+    (n j : ℕ) (V : Field n) (S : Finset (NoiseIndex n j)) (B A : HistoryTangent n j)
+    (hA : ∀ i ∉ S, A i = 0) {θ r : ℝ}
+    (hθ : 0 ≤ θ) (hr : 0 ≤ r) (hrsmall : r ≤ 1/66) (hB : ∀ i, ‖B i‖ ≤ r)
+    (hV : ∀ p : Plaquette 4 (scaleIndex n (j + 1)), p ∉ fluctuationPlaquettes n j →
+      (∃ i ∈ S, i ∈ fineSupport n j p) →
+        ‖quaternion (holonomy (fun i => referenceFamily n V (j + 1) (linkAt p i))) - 1‖ ≤ θ) :
+    (β*(curvedHessianRate α j - 216*θ - 16777216*(1+α)*r) - (4194304+64*Real.exp 2)) *
+      SU2HaarLaplace.coordinateMass A ≤
+      deriv (deriv (fun t : ℝ => fixedLogHamiltonian n j β α V (B+t • A))) 0 := by
+  have hc := fixedChartAction_curved_second_lower_on_support hα n j V S A hA hθ hV
+  have hv := abs_le.mp (fixedChartAction_hessian_variation hα.le n j V B A hr hrsmall hB)
+  have he := abs_le.mp (fixedLogHamiltonian_second_error n j (mul_nonneg hα.le hβ) V B A hr hrsmall hB)
+  have hm := mul_le_mul_of_nonneg_left hc hβ
+  have hvar := mul_le_mul_of_nonneg_left hv.1 hβ
+  nlinarith only [hm, hvar, he.1]
+
+/-- The logarithmic Hamiltonian with its kernel normalizers and Haar
+Jacobian, at a field with uniformly bounded retained curvature. -/
 theorem fixedLogHamiltonian_curved_second_lower {α β : ℝ} (hα : 0 < α) (hβ : 0 ≤ β)
     (n j : ℕ) (V : Field n) (B A : HistoryTangent n j) {θ r : ℝ}
     (hθ : 0 ≤ θ) (hr : 0 ≤ r) (hrsmall : r ≤ 1/66) (hB : ∀ i, ‖B i‖ ≤ r)
     (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤ θ) :
     (β*(curvedHessianRate α j - 216*θ - 16777216*(1+α)*r) - (4194304+64*Real.exp 2)) *
       SU2HaarLaplace.coordinateMass A ≤
-      deriv (deriv (fun t : ℝ => fixedLogHamiltonian n j β α V (B+t • A))) 0 := by
-  have hc := fixedChartAction_curved_second_lower hα n j V A hθ hV
-  have hv := abs_le.mp (fixedChartAction_hessian_variation hα.le n j V B A hr hrsmall hB)
-  have he := abs_le.mp (fixedLogHamiltonian_second_error n j (mul_nonneg hα.le hβ) V B A hr hrsmall hB)
-  have hm := mul_le_mul_of_nonneg_left hc hβ
-  have hvar := mul_le_mul_of_nonneg_left hv.1 hβ
-  nlinarith only [hm, hvar, he.1]
+      deriv (deriv (fun t : ℝ => fixedLogHamiltonian n j β α V (B+t • A))) 0 :=
+  fixedLogHamiltonian_curved_second_lower_on_support hα hβ n j V univ B A (by simp)
+    hθ hr hrsmall hB (fun p _ _ => referenceFamily_chord_le n V hθ hV (j + 1) p)
 
 def curvedRegularRadius (α : ℝ) (j : ℕ) : ℝ :=
   min (1/128) (curvedHessianRate α j/(8*16777216*(1+α)))
@@ -732,14 +747,17 @@ lemma curvedRegularRadius_pos {α : ℝ} (hα : 0 < α) (j : ℕ) :
   unfold curvedRegularRadius
   exact lt_min (by norm_num) (div_pos (curvedHessianRate_pos hα j) (by positivity))
 
-/-- An explicit positively curved log chart before volume and retained
-field, with depth dependence retained in the radius and rate. -/
-theorem fixedLogHamiltonian_curved_gap {α β : ℝ} (hα : 0 < α) (j : ℕ)
+/-- The positive log-chart gap on a given root support, with the same
+depth-dependent radius and rate. -/
+theorem fixedLogHamiltonian_curved_gap_on_support {α β : ℝ} (hα : 0 < α) (j : ℕ)
     (hβ : 4*(4194304+64*Real.exp 2)/curvedHessianRate α j ≤ β)
-    (n : ℕ) (V : Field n) (B A : HistoryTangent n j)
+    (n : ℕ) (V : Field n) (S : Finset (NoiseIndex n j)) (B A : HistoryTangent n j)
+    (hA : ∀ i ∉ S, A i = 0)
     (hB : ∀ i, ‖B i‖ ≤ curvedRegularRadius α j)
-    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤
-      curvedHessianRate α j/1728) :
+    (hV : ∀ p : Plaquette 4 (scaleIndex n (j + 1)), p ∉ fluctuationPlaquettes n j →
+      (∃ i ∈ S, i ∈ fineSupport n j p) →
+        ‖quaternion (holonomy (fun i => referenceFamily n V (j + 1) (linkAt p i))) - 1‖ ≤
+          curvedHessianRate α j/1728) :
     (β*curvedHessianRate α j/2)*SU2HaarLaplace.coordinateMass A ≤
       deriv (deriv (fun t : ℝ => fixedLogHamiltonian n j β α V (B+t • A))) 0 := by
   have hγ := curvedHessianRate_pos hα j
@@ -751,10 +769,23 @@ theorem fixedLogHamiltonian_curved_gap {α β : ℝ} (hα : 0 < α) (j : ℕ)
     (min_le_right (1/128:ℝ) (curvedHessianRate α j/(8*16777216*(1+α))))
   change curvedRegularRadius α j*(8*16777216*(1+α)) ≤ curvedHessianRate α j at hρ2
   have ht := (div_le_iff₀ hγ).mp hβ
-  apply le_trans _ (fixedLogHamiltonian_curved_second_lower hα hβ0 n j V B A
+  apply le_trans _ (fixedLogHamiltonian_curved_second_lower_on_support hα hβ0 n j V S B A hA
     (div_nonneg hγ.le (by norm_num)) hρ.le hρ1 hB hV)
   apply mul_le_mul_of_nonneg_right _ (sum_nonneg (fun _ _ => sq_nonneg _))
   nlinarith only [ht, mul_le_mul_of_nonneg_left hρ2 hβ0]
+
+/-- The positive log-chart gap at uniformly bounded retained curvature. -/
+theorem fixedLogHamiltonian_curved_gap {α β : ℝ} (hα : 0 < α) (j : ℕ)
+    (hβ : 4*(4194304+64*Real.exp 2)/curvedHessianRate α j ≤ β)
+    (n : ℕ) (V : Field n) (B A : HistoryTangent n j)
+    (hB : ∀ i, ‖B i‖ ≤ curvedRegularRadius α j)
+    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤
+      curvedHessianRate α j/1728) :
+    (β*curvedHessianRate α j/2)*SU2HaarLaplace.coordinateMass A ≤
+      deriv (deriv (fun t : ℝ => fixedLogHamiltonian n j β α V (B+t • A))) 0 :=
+  fixedLogHamiltonian_curved_gap_on_support hα j hβ n V univ B A (by simp) hB
+    (fun p _ _ => referenceFamily_chord_le n V
+      (div_nonneg (curvedHessianRate_pos hα j).le (by norm_num)) hV (j + 1) p)
 
 end LogHessian
 
