@@ -1565,9 +1565,10 @@ weak-coupling step remain open.
 
 The [matched collar normalization](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonMatchedCollar.lean)
 keeps the sourced regional reference partition and the actual trial
-quotient in the density identity. At flat retention a fixed free collar
-analytically suppresses a single bad seed, including four ordered local
-responses and the derivatives of both factors. The
+quotient in the density identity, including when the trial and its
+reference factor depend on the integrated collar. At flat retention a
+fixed free collar analytically suppresses a single bad seed, including
+four ordered local responses and the derivatives of both factors. The
 [reference expansion](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonReferenceCollarExpansion.lean)
 assigns the cutoff correction to weighted winding-path supports after
 cancelling the common trial. The incoming Wilson quotient is an exact
@@ -1660,8 +1661,14 @@ Hessian reads only the factor collar of the supported directions.
 For the actual full conditional the analytic source estimate uses
 thermal reference chords and pins only within a logarithmic distance
 of the source. It retains the cross-boundary force from the full
-winding series. The rough-region reference comparison, physical
-mask normalization and running-step estimates remain open.
+winding series. At Wilson entry, a local incoming
+response comparison allows arbitrary distant retained fields and
+pins. With a full logarithmic collar free and thermal curvature on
+the retained halo, the unresummed physical insertion and four local
+ordered contacts have a thermal price with an explicit retained
+curvature debit. The same-variable reference partition fluctuates
+with the collar inside the exact comparison integral. The full
+connected sector expansion and running-step estimates remain open.
 
 ## Status discipline
 

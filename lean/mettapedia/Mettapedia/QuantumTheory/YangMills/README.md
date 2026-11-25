@@ -4627,7 +4627,10 @@ density split. The quotient keeps the incoming Wilson-generated prior.
 The outgoing normalized kernel and the common selected source cancel in
 the quotient at the trial. A thermal set of actual probability at least
 c with pointwise relative bound C gives the full matched normalization
-bound C/c. The normalized product-ball estimate controls a weighted
+bound C/c. The trial can depend on the collar, in which case the full
+comparison partition integrates the actual trial weight times the
+uncut reference partition divided by the reference value at the same
+trial. The normalized product-ball estimate controls a weighted
 quadratic exponential moment by the Hessian lower bound and the weighted
 squared external force. At Wilson entry the manuscript combines these
 theorems analytically with a thermal guard to bound one seed under the
@@ -4822,9 +4825,19 @@ the global minimum and the full root moment. In the actual law the
 source entropy bound only needs thermal reference chords and pin angles
 within a projected radius `8*(R0 + Lguard*(1 + log beta))` of each
 positive source face. The full winding terms enter the cross-boundary
-force and the signed first moment in the source core. These full-Haar
-applications are analytic. The rough-region reference comparison,
-physical bad-region normalization and running step remain open.
+force and the signed first moment in the source core.
+
+At entry the analytic local incoming score comparison and the
+fiberwise reference identity give a physical cutoff estimate with
+the entire logarithmic collar integrated. The actual reference
+partition stays at each collar value. Retained curvature is thermal
+on the halo of the seed set, with arbitrary farther retained fields
+and current pins. The matched insertion, including four local
+ordered cutoff and weight contacts, costs at most
+`exp(-c * p^2 * card X + C * beta * B_X)`. Here `B_X` is the
+exponentially weighted retained plaquette curvature squared.
+Spatially supported connected activities, their sector-dependent
+normalizers and the running step remain open.
 
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any

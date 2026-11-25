@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1213a3fbaf7d19e1a1bf8048dd70d6869e0fecff/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1213a3fbaf7d19e1a1bf8048dd70d6869e0fecff/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1213a3fbaf7d19e1a1bf8048dd70d6869e0fecff/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1213a3fbaf7d19e1a1bf8048dd70d6869e0fecff/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/901a4e90967c4e2bbf827f56bda26398994e45e4/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/901a4e90967c4e2bbf827f56bda26398994e45e4/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/901a4e90967c4e2bbf827f56bda26398994e45e4/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/901a4e90967c4e2bbf827f56bda26398994e45e4/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -247,8 +247,11 @@ allows arbitrary distant fields when the reference curvature and pins
 are thermal within a logarithmic distance of each source face.
 On thermal collars the source change of the completed-reference
 quotient has the same bound after retaining both minimum shifts.
-The connected physical bad-region normalization and iteration
-remain open.
+An unresummed physical insertion now has a bound with the
+whole logarithmic collar integrated at Wilson entry, allowing
+arbitrary distant data and a local retained-curvature debit.
+The reference partition varies with the collar inside the integral.
+Connected normalization and iteration remain open.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -25253,6 +25256,408 @@ with a source-local physical guard. The rough-region
 reference minimum, its entropy and the physical cutoff
 activity require further comparison estimates.
 
+\paragraph{Local comparison of the incoming Wilson response.}
+\label{par:ym-local-incoming-comparison}
+Let \(H(U)=-\log W_1(U)-\beta' E^\natural(U)\), with first
+kernel width \(4\beta\) and \(\beta-b\leq\beta'\leq\beta\)
+as in \eqref{eq:ym-curved-older-first-row}.
+Put \(p=p_0(1+\log\beta)^2\), \(\theta=p/\sqrt\beta\).
+For a fixed multiple \(L_1\theta\) of the thermal radius,
+the first response at a current link \(\ell\) satisfies
+\begin{equation}\label{eq:ym-local-incoming-score}
+ |D_\ell H(U)|\leq C_{L_1}
+ \bigl(1+b+\beta[(1+R)\theta]^{11/10}
+                  +\beta e^{-a_1 R}\bigr)
+\end{equation}
+if the plaquette chords of \(U\) are at most \(L_1\theta\)
+at current-lattice distance \(8R\) from \(\ell\).
+Here \(a_1>0\) is fixed, and
+\(R=R_0+L_{\rm guard}(1+\log\beta)\).
+Take \(R_0\) at least 32 and large enough for the short
+factor supports, and \(L_{\rm guard}\) large enough to
+make every exponential error below \(\beta^{-2}\).
+The constants precede volume, fields and the unit
+rotation. The coupling floor can depend on
+\(p_0,b,L_1\). The field is arbitrary beyond the
+indicated ball.
+
+For a large torus, use the coordinate-path gauge in
+the current cube of radius \(3R+2\) about \(\ell\).
+Moving a link past the coordinate segments costs at
+most \(C(1+R)\) plaquettes within that cube. Every
+transformed link there is within chord
+\(C(1+R)L_1\theta\) of one. Form \(\widehat U\) by
+keeping these gauge-transformed links within the
+radius-\(3R\) cube and using ones elsewhere. A plaquette
+crossing the cube boundary has at most four of the
+bounded links. Thus the completed field has global
+chord bound \(C(1+R)L_1\theta\). If the side is at most
+\(8R+4\), the local hypothesis already implies the
+global bound and no completion is needed. In the
+large case the cube embeds even across a coordinate
+seam. Gauge changes preserve both energies and the
+unit norm of the marked frame.
+
+For the actual incoming derivative, hold the older
+field fixed in its Haar integral before taking the
+outer derivative. The normalized kernel denominator
+depends only on that older field. The derivative of
+\(\log W_1\) is therefore the old conditional expectation
+of \(4\beta\langle vU_\ell,M_\ell(Y)\rangle\), for unit
+left generator \(v\) and the actual ordered mean
+\(M_\ell\). This formula can then be written in rooted
+old coordinates at the fixed retained argument, with
+its exact Haar law.
+
+At either argument take a global group minimum of its
+primitive older cost. The pointwise erasure estimate
+\eqref{eq:ym-full-domain-local-minimum} applies with
+one kernel and zero source. Indeed its short comparison
+uses the same relative cost with history index zero
+and the source contribution to that proof vanishes.
+Its label set consists of the inherited plaquettes,
+with no old-root pins. The local moment and signed
+mean proof of \eqref{eq:ym-local-source-full-second}
+and \eqref{eq:ym-local-source-mean-block} uses the
+index-zero compressed gap and the same one-root Haar
+score identity. With no source there are only
+bounded-range score factors. On the roots read by
+the marked mean it gives second moments and signed
+first moments of displacement from the older minimum
+bounded by \(C/\beta\). In particular, Taylor
+expansion of the ordered mean replaces its full-law
+expectation by its value at that minimum at a cost
+\(C/\beta\). The mean has bounded first and second
+rows on all principal log segments.
+
+Compare the two minima in the respective rooted
+coordinates, using principal group logarithms of
+norm at most \(\pi\). All short factors through
+the roots within current distance \(R\) of \(\ell\)
+use identical retained links in the two old costs.
+This follows from the second-link formula for the
+reference lift and the bounded supports of the
+normalized kernel and Wilson factors. Both minima
+have small coordinates on this set and its factor
+collar by the pointwise erasure bound. Subtract
+their stationary equations there. For the difference
+\(u\) of their log coordinates, with \(I\) the set
+of roots in the radius-\(R\) compared region, the
+equation is
+\[
+ P_{II}u_I=-P_{I I^c}u_{I^c},\qquad
+ P=\beta^{-1}\int_0^1 D^2G(b'+r(b-b'))\,dr ,
+\]
+where \(G\) is the actual primitive group cost and
+\(b,b'\) are the two minima in these coordinates.
+Only rows in \(I\) are used in this integral. Their
+short collars are regular along the segment, and
+their Hessian is the group part of the compressed
+log-Haar estimate. The boundary block has a bounded
+row and bounded range. Test the equation with
+\(w_i^2 u_i\), where \(w_i=e^{-\eta d(i,o)}\)
+and \(o\) is a root read by \(M_\ell\).
+Using the uniform exponential volume sum on the
+boundary block and \(\|u\|_\infty\leq2\pi\) gives
+\(\|u_o\|\leq C e^{-a_1 R}\), with a fixed
+\(a_1>0\) that can be decreased. This pays the
+difference of the two stationary partial responses
+by \(C\beta e^{-a_1 R}\).
+In the reference derivative, a winding term through
+\(\ell\) can detect the completion only if its path
+cost exceeds \(R\) up to a fixed offset. The complete
+coefficient moment bounds that derivative tail by
+\(C e^{-a_1 R}\). Use the global matched first
+response at \(\widehat U\) and add the two stationary
+and fluctuation errors. This proves
+\eqref{eq:ym-local-incoming-score}.
+
+\paragraph{One integrated collar with a varying reference factor.}
+\label{par:ym-varying-trial-collar}
+At Wilson entry keep both widths \(4\beta\), the full
+first generated law, the same \(\beta'\) and
+\(0\leq t\leq\sigma_E\). Take any nonempty current
+seed set \(X\). Let \(D\) consist of the rooted current
+links read by the six positive plaquettes of its
+cells, so \(|D|\leq24|X|\). For the projected
+metric \(d_0\) at the retained scale take a free
+current set \(\Gamma\) containing every current
+root within \(24R\) of the projected bases of
+\(X\). Require retained chords at most \(2\theta\)
+within that same distance of the bases. All farther
+retained links and all held current roots are
+arbitrary. The complete older Haar layer is integrated.
+
+Write \(u\) for the \(D\) variables and \(y\) for
+\(\Gamma\setminus D\). Write \(U(u,y)\) for the
+current rooted field at the given exterior. The
+trial \(U(1,y)\) resets only \(D\) and fixes the
+actual collar variables. In the following weights
+the outgoing kernel is normalized and
+\(E_{k,T}\) is the complete selected source at an
+arbitrary index and selected set:
+\[
+ \begin{aligned}
+ A(y,u)&=W_1(U(u,y))K_{4\beta}(V\mid U(u,y))
+                   e^{t\beta' E_{k,T}(U(u,y))},\\
+ R_f(y,u)&=e^{-\beta' E^\natural(U(u,y))}
+          K_{4\beta}(V\mid U(u,y))e^{t\beta' E_{k,T}(U(u,y))}.
+ \end{aligned}
+\]
+All integrations in \(u,y\) use probability Haar.
+The exact uncut reference fiber partition is
+\(Z_f(y)=\int R_f(y,u)\,du\).
+Put \(\lambda(y)=A(y,1)/R_f(y,1)\). The density
+used for the comparison is \(\lambda(y)R_f(y,u)\).
+Its full partition is
+\begin{equation}\label{eq:ym-varying-trial-normalizer}
+ Z_* = \int A(y,1)\,\frac{Z_f(y)}{R_f(y,1)}\,dy .
+\end{equation}
+Here the actual trial distribution carries the generated
+prior, its vacuum and the selected source at the trial.
+Let \(M_X\) be the product of the physical bad cutoffs
+at \(X\), with any additional product of good cutoffs.
+For \(J_f(y)=Z_f(y)/R_f(y,1)\), let \(\mu_{\rm trial}\) be the
+normalized measure proportional to \(A(y,1)\,dy\).
+The integrated masked quotient is exactly
+\[
+ \frac{\mathbb E_{\mu_{\rm trial}}
+    [J_f(y)\int M_X(y,u)A(y,u)/(\lambda(y)Z_f(y))\,du]}
+      {\mathbb E_{\mu_{\rm trial}}J_f}.
+\]
+Both occurrences of the reference ratio use the actual \(y\).
+Pointwise the exact sector identity is obtained by
+multiplying \(M_X A/(\lambda Z_f)\) and its
+complement \((1-M_X)A/(\lambda Z_f)\) by
+\(\lambda Z_f\) and adding. The scalar test upon
+integration of this factor over the collar uses
+\eqref{eq:ym-varying-trial-normalizer}.
+The identity and common-event comparison with varying
+trial factor are checked in \ymlean{WilsonMatchedCollar}
+as \path{integral_trialMatchedWeight_fiber} and
+\path{integral_mask_div_trialMatchedWeight_le}.
+
+Write
+\[
+ B_X(V)=\sum_{x\in X}\sum_{q\ {\rm retained}}
+          e^{-\eta d_0(x,q)}
+          \|\operatorname{hol}_q(V)-1\|^2 .
+\]
+Then for fixed \(p_0\geq1,b\geq0\), at a coupling
+floor before the fields, volume, sets and source,
+there are constants \(c,C>0\) with
+\begin{equation}\label{eq:ym-varying-trial-activity}
+ \frac{\int M_X(y,u) A(y,u)\,du\,dy}{Z_*}
+       \leq \exp(-c p^2 |X|+C\beta B_X(V)).
+\end{equation}
+The constants \(c,C\) can be chosen before \(p_0,b\)
+as well. In particular flat retention on the declared
+halo gives \(C\beta B_X(V)\leq C'|X|/\beta\)
+by the exponential tail. The two coupled Haar
+integrations can be performed without otherwise
+restricting the collar law. The comparison of
+normalizers, which does not require a physical mask,
+is
+\begin{equation}\label{eq:ym-varying-trial-common-event}
+ \frac{\int A(y,u)\,du\,dy}{Z_*}
+       \leq \exp(o(1)|X|).
+\end{equation}
+The \(o(1)\) is uniform before the same geometric
+and field choices.
+
+\emph{Comparison on a common event under the actual law.}
+Let \(\nu\) be the full law with density proportional
+to \(A\). Give every current root within \(8R\) of
+\(X\) a radius-\(K\theta\) cap about one in the
+rooted chart, where \(K\) is fixed below. The caps
+are a test event for \(\nu\). In
+\eqref{eq:ym-full-domain-local-root-moment} every
+marked root of this test sees current pins only
+at distance at least \(16R\). Both reference-lift
+curvature label arrays have local potential
+\(O(\theta^2)\). Distant labels pay at most
+\(C e^{-a_0 R}\) by the uniform exponential
+volume sums. The local moment proof continues
+to hold after imposing any preceding centered
+angle caps. Its conditional shell integral
+uses the two precisions on the same cap and the
+one-root cap ratio is bounded by the uncut
+Laplace ratio, as in the proof of
+\eqref{eq:ym-joint-seed-pattern}.
+Thus the log moment of a single root is at most
+\(C_1(1+p^2)\) at the fixed source rate \(\sigma_g\).
+Choose \(K\) with
+\(2\sigma_g K^2/\pi^2\geq C_1+2\).
+The failure probability of the next cap is at most
+\(q_\beta=e^{C_1-2p^2}\), even after the
+preceding caps. The common event \(\mathcal W\)
+therefore has mass at least
+\((1-q_\beta)^{C_2(1+R)^4|X|}\).
+
+On this event connect the current field to the
+trial by the arcs in \(D\) only. Their total speed
+integral is at most \(K\theta |D|\). The physical
+chords are \(O_K(\theta)\) on every radius-\(8R\)
+current ball of a changed link throughout these
+arcs. Indeed the reference-lift plaquettes inherit
+their chords in the retained guard and every link
+deviation in the current ball is at most \(K\theta\).
+The projection increases the base distance by at
+most one beyond half the current distance. This
+follows by writing each current coordinate as twice
+its projected coordinate plus its parity. The
+radius-\(8R\) projected cap event includes these
+current balls and the short plaquette shifts.
+Apply \eqref{eq:ym-local-incoming-score}, noting the
+shared kernel and source at each trial:
+\[
+ \left|\log\frac{A(y,u)}{\lambda(y)R_f(y,u)}\right|
+ \leq d_\beta |D|,qquad
+ d_\beta=C_K\theta\bigl(1+b+
+             \beta[(1+R)\theta]^{11/10}+\beta e^{-a_1R}\bigr).
+\]
+Integrate this bound on \(\mathcal W\) and pay
+its actual probability. The coefficient in
+\eqref{eq:ym-varying-trial-common-event} is
+\(24d_\beta-C_2(1+R)^4\log(1-q_\beta)\), which
+tends to zero in the frozen thermal window. In
+particular no partition over the older roots has
+been approximated by its total dimension.
+
+\emph{Witness mass in the full collar.}
+Take any true global group minimum \(b\) of the
+actual sourced two-kernel cost with the literal
+exterior. Its logs on radius-\(6R\) balls about
+the seeds have norm \(O(\theta)\) by the pointwise
+erasure estimate. There the kernel and plaquette
+collars fit the compressed group gap. For a root
+\(o\) read by a seed, use free roots within \(R\)
+of \(o\) in the weighted stationary equation.
+The partial force at the all-aligned root trial,
+divided by \(\beta\), is bounded by
+\(C\sum_q e^{-8\eta d_0(i,q)}c_q(V)\), with
+\(c_q(V)=\|\operatorname{hol}_q(V)-1\|\).
+The short force uses the inherited Wilson chords
+and the kernel first response vanishes at alignment.
+The ordered source force uses its bounded long row.
+These bounds hold at arbitrary distant retention.
+First move the roots in the radius-\(R\) ball
+from zero to \(b\) with the other roots aligned.
+The supported gap applies along this segment.
+Moving all outside roots, including the held
+ones, to their actual values adds a mixed force
+with weighted norm \(C\beta e^{-\eta R/4}\)
+by \eqref{eq:ym-local-source-cross-row}. This is
+a comparison of partial derivatives of the cost
+at two exteriors. The partition always retains
+its original exterior. Testing against
+\(e^{-2\eta d_0(o,i)}b_i\) and convolving the
+force rows gives
+\[
+ \|b_o\|^2\leq C\sum_q e^{-\eta d_0(o,q)}c_q(V)^2
+                    +C\beta^{-2}.
+\]
+
+For centered moments use the group center
+\(w_i^*=\exp b_i\). Tilt the full law by
+\(s_0\beta\sum_{i\in D}\psi(w_i(w_i^*)^{-1})\)
+for \(0\leq s_0\leq s_*\) with \(s_*>0\) small
+and fixed. This term has zero first derivative
+at \(b\). Its change under erasing a shell \(B\)
+costs at most \(s_0\beta(2M_B+3\sum_{i\in B\cap D}
+\psi(w_i^*))\), by the chord square inequality.
+The first term fits the shell reserve for small
+\(s_*\). The second gives a new thermal label
+budget \(O(\theta^2)\) at the selected roots, by
+local smallness of the original center. The
+denominator precision is increased by at most
+\(2s_*\beta\). Thus the tilted local angle exit
+probability at each used root is still at most
+\(\exp(C(1+p^2)-c_1\beta)\). In the radius-\(R\)
+cavity about each \(o\in D\), the supported group
+gap and its Haar-diagonal correction survive
+the tilt after decreasing \(s_*\). Use the radial
+score argument of
+\eqref{eq:ym-local-source-full-second} about \(b\).
+Its weighted trial force has only the actual
+exterior increment and bounded Haar force.
+The cavity and its short collar are regular outside
+an event of probability at most
+\(C(1+R)^4 e^{C(1+p^2)-c_1\beta}\).
+The cavity second moment is at most \(C/\beta\)
+after paying this event by the bounded chord.
+This holds for each marked root under every
+intermediate tilt. Integration of the log
+partition derivative gives
+\[
+ \log \mathbb E_\nu
+       e^{s_*\beta\sum_{i\in D}\psi(w_i(w_i^*)^{-1})}
+       \leq C s_* |D|.
+\]
+
+Every nonzero seed cutoff has a plaquette chord
+greater than \(\theta/2\). Compare the chosen
+plaquette to its aligned retained lift and its
+four link deviations. Bound each deviation by
+\(\|b_i\|+\sqrt{2\psi(w_i(w_i^*)^{-1})}\),
+with zero rooted deviation on a fixed link.
+The squared center bound and the bounded
+plaquette incidence give fixed \(a_2,C_3>0\)
+such that
+\[
+ \sum_{i\in D}\psi(w_i(w_i^*)^{-1})
+     \ge a_2\theta^2|X|-C_3 B_X(V)-C_3\beta^{-2}|X|
+\]
+on the seed witness event. This is the same
+counting as in \eqref{eq:ym-inherited-mask-payment},
+with the exterior charge replaced by the cavity
+tail. Markov's inequality for the centered mass,
+followed by \eqref{eq:ym-varying-trial-common-event},
+proves \eqref{eq:ym-varying-trial-activity}.
+
+The same estimate, with a smaller \(c>0\), also
+holds for the sum of thermally scaled integrals of
+the absolute ordered derivatives through four of
+\(M_X A/Z_*\), on any declared set of current
+root links of cardinality at most
+\(C_4(1+R)^4|X|\) for fixed \(C_4\).
+Fixed held links are varied in the same physical
+extension of the trial. The radial kernel
+normalizers, generated prior and both complete
+energies have the global relative derivative
+bounds of \eqref{eq:ym-matched-flat-collar-jets}.
+Product and reciprocal rules bound the
+derivatives of \(\lambda R_f\) by
+\((C\beta)^m\) times that weight. For held
+rotations this bound integrates to the same
+relative bound on \(Z_*\); for free rotations
+\(Z_*\) is constant. Every cutoff derivative
+still requires a witness at each seed by the
+flat joins of the physical \(C^4\) cutoff.
+A current link intersects only a bounded
+number of cutoff plaquettes, so the product
+rule through four costs \((C/\theta)^m\)
+independently of the number of additional
+good cutoffs. After thermal scaling and the
+sum over slots the remaining polynomial
+\(C(1+R)^{16}(1+|X|)^4\beta^2\) fits the
+positive seed rate at a volume-independent
+floor. The proof uses the witness probability
+under the exact uncut collar.
+
+This gives a priced unresummed insertion with
+an integrated collar and a locally regular
+retained halo. The normalizer in
+\eqref{eq:ym-varying-trial-normalizer}
+is the reference factor at the actual varying
+collar. The estimate keeps the curvature bulk
+debit \(B_X(V)\). A sum of connected activities
+in the spatial norm must still account for
+reference interface interactions, the
+supported expansion of the varying factor,
+and changes of normalization under other
+physical sectors.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -33045,7 +33450,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/1213a3fbaf7d19e1a1bf8048dd70d6869e0fecff/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{1213a3fbaf}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/901a4e90967c4e2bbf827f56bda26398994e45e4/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{901a4e9096}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -33157,6 +33562,12 @@ partitions. Its normalized product-ball quadratic exponential moment
 pays a weighted square of the exterior force. The single-seed
 screening and ordered-contact bound \eqref{eq:ym-matched-flat-collar-jets}
 use these estimates analytically.
+The fiber identity \eqref{eq:ym-varying-trial-normalizer}
+keeps the actual trial and comparison partition under the
+collar integral. The local incoming score and physical
+insertion estimates \eqref{eq:ym-local-incoming-score} and
+\eqref{eq:ym-varying-trial-activity} use the full actual and
+reference weights analytically.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
