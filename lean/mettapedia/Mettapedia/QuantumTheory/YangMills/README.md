@@ -4744,12 +4744,19 @@ variation is a flat curve. `centralSeam_hessian_fderiv_eq_zero`
 uses this for the third derivative of any smooth difference
 whose Hessian vanishes on the flat locus. The resulting analytic
 first-response bound is `C*(beta*theta^(11/10)+1+b)`.
-It gives an `exp(o(1)*card(D))` upper bound on the normalized
-full-Haar reference quotient at every free collar `D` with
-the stated thermal pins. For bounded interfaces the same
-quotient has `o(beta)` signed second response, including
-the covariance and the trial contact. Connected support
-bounds and the reserve for the full running step remain open.
+With thermal pins the analytic full-Haar scalar comparison
+at a common trial costs `o(1)*card(D)` in either direction.
+It uses the curved reference's centered whole-group barrier
+and a selected-set mass moment on the complete winding law.
+`hasDerivAt_signedInterpolationHessian` checks the affine
+exponential interpolation with all three covariance terms and
+the third cumulant. The analytic spatial estimate gives an
+`o(beta)` weighted signed response at rate `eta/32` with
+both actual and reference collars integrated over full Haar,
+uniformly in the free and held sets at thermal pins. It uses
+localized derivatives of the cap probabilities under both
+exact measures. Connected physical bad-field activities and
+the reserve for the full running step remain open.
 
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any

@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2774d3d201b3163ed0d68ecdd08a6c3be37f4d5e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2774d3d201b3163ed0d68ecdd08a6c3be37f4d5e/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3cf9e87d9f097de436e478fc1a3094e09070bf83/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3cf9e87d9f097de436e478fc1a3094e09070bf83/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -223,11 +223,11 @@ a second-response bound \(o(\beta)\) throughout the thermal
 small-plaquette sector, including periodic seams.
 A cancellation at central seam holonomies makes the associated
 first response small along thermal motions. This gives a full-Haar
-collar normalization estimate and pays the signed response of its
-matched quotient on bounded interfaces.
-Connected coefficients of the older integral and regions of
-unrestricted size still require support estimates.
-The full activity expansion remains open.
+two-sided scalar normalization bound for arbitrary collars.
+Spatial interpolation and localized cap responses bound the signed
+full-Haar quotient at all interface sizes. The resulting interface
+estimate concerns thermally pinned collars. The connected physical
+bad-field activities remain open.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -22399,9 +22399,612 @@ one and its reference contribution remains in the cost.
 Since \(p^2d_\beta\to0\) in the frozen window, this
 debit is at most \(\beta'\gamma/8\) times the squared
 speed at large enough \(\beta\) for this fixed \(N\).
-The spatial sum over connected interfaces of unrestricted
-size and the differentiated physical bad masks still
-require bounds.
+The next estimates remove the size restriction by controlling
+the separate cap responses of both conditional laws.
+
+\paragraph{Local signed comparison on arbitrary warm collars.}
+\label{par:ym-local-signed-collar}
+Keep the weights, pin class, thermal window and trial of
+\hyperref[par:ym-curved-normalized-collar]{the curved collar comparison}.
+Use \(\beta\) above a threshold independent of the region and
+volume. Take \(K\) fixed and large enough for the actual cap
+estimate, and write \(Z_A^W,Z_R^W\) for the integrals on
+\(W=W_D(K)\), with all older Haar in \(A\).
+Write \(d_0\) for distance between projected current links on
+the retained torus. Define
+\[
+ \zeta=\eta/32,\qquad
+ s_1=\beta\theta^{11/10}+1+b,\qquad
+ s_2=\beta\theta^{1/4}+1+b .
+\]
+There is a finite \(C\), chosen with \(K\) before volume,
+the free set \(D\), the held links, sources and frames, such that
+\begin{equation}\label{eq:ym-local-signed-collar}
+ \sup_{\ell\ {\rm held}}\sum_{k\ {\rm held}}
+     e^{\zeta d_0(\ell,k)}\!
+     \sup_{\rm unit\ frames}
+     \left|D_{\ell k}\log\frac{Z_A^W}{\lambda_\xi Z_R^W}\right|
+ \leq C\beta\left[\frac{s_2}{\beta}
+                 +\theta^2s_2+(1+p^2)\theta s_1\right].
+\end{equation}
+Here and below the held links are disjoint from the free
+links, and the caps use fixed free coordinates in the
+physical extension used for the ordered derivatives.
+The bracket tends to zero for fixed \(p_0,b\) as
+\(\beta\) tends to infinity. The first derivative per slot
+is bounded by \(C(\theta s_2+\beta\theta^2s_1)\).
+
+\emph{Weighted gap after stationary elimination.}
+Use current logarithms relative to the actual lift and the older
+chart relative to the twice lifted retained field. At every
+current configuration in \(W\), the current plaquette chords
+are at most \((2+12K)\theta\). In the chart relative to this
+current configuration the actual older stationary group
+minimum has logarithms of size \(O_K(\theta)\) by
+\path{exists_centered_cost_bounds}. The exact rebase
+\path{rootedSection_rebase} moves it to the fixed older chart
+by group multiplication. The rebase chord is \(O_K(\theta)\),
+so the two layers at the minimum fit the regular joint
+logarithmic radius for large \(\beta\).
+
+Use the joint gap
+\path{sourcedLogHamiltonian_entry_wide_weighted_gap}
+of \ymlean{WilsonCollarWindingSource} with
+\(h_*=\text{\path{curvedHessianRate}}(4,1)\).
+Remove the older logarithmic Haar Hessian, which is a
+diagonal form of size at most \(64e^2\) times the weighted
+mass. This leaves at least \(\beta h_*/8\) at large
+\(\beta\). Keep the current log Haar factor, both
+normalized kernels and the complete source.
+For the stationary Hessian, let \(P,Q,B\) be the
+older--older, older--current and current--current blocks
+of this joint Hessian. For a current variation \(v\)
+supported on \(D\), take the older variation
+\(y=-P^{-1}Qv\). The joint Hessian applied to
+\((y,v)\) has zero older component. Its pairing with
+\((w_{\rm old}^2y,w_{\rm cur}^2v)\) is precisely the
+mixed weighted pairing of \(B-Q^*P^{-1}Q\) on \(v\).
+The remaining weighted current mass is at most the joint
+mass. Thus the Schur form retains \(\beta h_*/8\) for
+the same weights. Its diagonal upper bound follows from
+\(B-Q^*P^{-1}Q\leq B\),
+\eqref{eq:ym-history-second-hessian-upper} and the
+weighted source bound.
+
+The actual warm current cost \(a=-\log A-\log J\), with
+the free log Haar density \(J\), adds the older fluctuation
+cost to that Schur construction. The first two fluctuation
+rows of \hyperref[par:ym-curved-older-response]{the curved older
+comparison} cost \(O(1)\) at \(2\eta\). Projection does
+not increase distance, and passing to independent
+current logarithms adds only the bounded single-link
+conversion and its diagonal first-derivative contact.
+The reference cost \(r=-\log R-\log J\) differs by
+\(h=a-r\) with second row \(O(s_2)\) at that rate by
+\eqref{eq:ym-curved-older-hessian-row}. Its first row is
+\(O(s_1)\) by \eqref{eq:ym-curved-older-first-row}.
+For a symmetric entry majorant \(m_{ij}\) and weights
+\(w_i=\exp(f(i))\) with \(f\) \(2\eta\)-Lipschitz,
+a Hessian row bound controls the mixed form by
+\[
+ \sum_{i,k} e^{2\eta d_0(i,k)}m_{ik}\,
+                  |w_i v_i|\,|w_k v_k|.
+\]
+Young's inequality bounds this by the row bound times
+the weighted mass. In particular, the fluctuation and
+the difference cost each debit at most \(\beta h_*/32\)
+at sufficiently large \(\beta\). Thus all the costs
+\(g_\lambda=r+\lambda H\), \(H=h-h(1)\),
+\(0\leq\lambda\leq1\), have mixed lower Hessian
+\(\beta h_*/16\) and diagonal upper Hessian \(C\beta\).
+This also holds when \(D\) is replaced by any subset or
+its product balls have smaller positive radii. The trial
+subtraction is constant in the integrated variables.
+
+\emph{Signed interpolation and spatial sums.}
+Write \(Q_\lambda=-\log\int_W e^{-g_\lambda}\,dz\)
+and use its exact normalized law for expectations and
+cumulants. Then
+\(\log(Z_A^W/(\lambda_\xi Z_R^W))=Q_0-Q_1\).
+Use subscripts for the ordered held derivatives and
+differentiate at fixed \(W\):
+\[
+ \partial_\lambda D_{\ell k}Q_\lambda
+  = \mathbb E H_{\ell k}
+    -\operatorname{Cov}(H_\ell,g_k)
+    -\operatorname{Cov}(g_\ell,H_k)
+    -\operatorname{Cov}(g_{\ell k},H)
+    +\kappa_3(g_\ell,g_k,H).
+\]
+The identity for the affine interpolation is checked by
+\path{hasDerivAt_signedInterpolationHessian} in
+\ymlean{WilsonIncomingMixedResponse}. The first derivative
+identity has terms \(\mathbb E H_\ell-\operatorname{Cov}(g_\ell,H)\).
+The common trial contributes to \(H_\ell,H_{\ell k}\).
+
+The second and third ordinary response rows of \(g_\lambda\)
+cost \(C\beta\) with tree weight \(2\eta\): for the older
+part use the stationary and fluctuation rows of
+\hyperref[par:ym-curved-older-response]{the curved comparison},
+for the outgoing kernel use the regular annular jets,
+and for the winding energies the ordered coefficient
+moment in \eqref{eq:ym-sourced-wide-contact-row}.
+The free-log conversion in these mixed rows uses the
+independent coordinate maps, with the same-link
+contacts bounded by the lower-order rows. The estimate
+for \(H_{\ell k}\) directly costs \(2Cs_2\) in the
+weighted row. In cumulants subtract the trial value of
+each score or contact. To treat the extensive \(H\)
+itself, enumerate \(D\) and telescope
+\(H(x)=\sum_{i\in D}H^{(i)}(x)\) by moving one
+root from zero to its actual log, with all later roots
+at zero. Each \(H^{(i)}\) is bounded by \(C\theta s_1\).
+The variation in an earlier coordinate \(j\)
+costs \(C\theta\) times the mixed \(ij\) derivative
+bound of \(h\), by integrating the \(i\)-motion.
+
+For each mark centered at a given root or held link,
+use the exact shell decomposition obtained by setting all
+free coordinates outside projected radius \(r\) to zero
+and differencing successive integer radii \(r\geq0\).
+Every segment stays in \(W\). The radius-\(r\) bounds,
+up to a common constant, are
+\[
+\begin{array}{c|c|c}
+\text{mark} & \text{center} & \text{shell bound}\\ \hline
+ H^{(i)} & i & \theta s_1 e^{-2\eta(r-1)_+}\\
+ H_\ell & \ell & \theta s_2 e^{-2\eta(r-1)_+}\\
+ g_\ell-g_\ell(1) & \ell & \beta\theta e^{-2\eta(r-1)_+}\\
+ g_{\ell k}-g_{\ell k}(1) & \ell &
+      \beta\theta e^{-\eta d_0(\ell,k)-\eta(r-1)_+}
+\end{array}
+\]
+The first radius-zero term uses the first derivative
+bound. Its outer shells use \(\theta^2s_2\leq\theta s_1\)
+for \(\theta\leq1\). For the last row the tree through
+\(\ell,k,j\) is at least
+\((d_0(\ell,k)+d_0(\ell,j))/2\), paying both the
+contact distance and the shell decay. Supremum over
+fields along the segments is inside each summed response row.
+
+Apply \eqref{eq:ym-regular-weighted-neumann-cov}
+at rate \(\omega=\eta/4\) in the projected metric.
+For two shell marks the covariance bound costs the
+square roots of their support counts and
+\(e^{\omega(r_1+r_2)-\omega d_0(o_1,o_2)}\)
+times their product of bounds. For three marks isolate
+the singleton on the cut of the longest edge of their
+minimum spanning tree. The covariance of this mark
+with the product of the two centered marks is their
+third cumulant. The cut separation of the supports
+is at least half the tree length minus the sum of
+the radii. The support counts grow polynomially
+in the radii, with a fixed number of roots per projected
+site. Thus all shell radii sum against the displayed
+decays. To sum the centers in the third-cumulant term,
+its tree length is at least
+\((d_0(\ell,k)+d_0(\ell,i))/2\).
+The unused rate \(\eta/32\) after the row weight
+sums each center against a volume-independent
+exponential-volume bound. Empty supports give zero
+in the connected terms. The resulting total sizes of
+the three covariance contributions are
+\(C\beta\theta^2s_2\), \(C\beta\theta^2s_2\) and
+\(C\beta\theta^2s_1\). The cumulant contributes
+\(C(\beta\theta)^2\theta s_1\).
+Together with the direct row and \(\beta\theta^2=p^2\),
+integrating over \(0\leq\lambda\leq1\) proves
+\eqref{eq:ym-local-signed-collar}. The corresponding
+two-mark sum gives the stated first derivative.
+
+\emph{Removal of the actual warm caps.}
+The same bound, with an additional error tending
+to zero, holds with \(Z_A\) in place of \(Z_A^W\)
+and the reference \(Z_R^W\) as before.
+For an enumeration of the free current roots let
+\(\nu_i\) be the full actual joint law before imposing
+the \(i\)-th cap, with all preceding caps imposed.
+Let \(q_i=\nu_i(\chi_i)\) for its cap-failure indicator.
+The full-root moment gives \(q_i\leq q_A\) as above.
+The exact ratio is \(Z_A/Z_A^W=\prod_i(1-q_i)^{-1}\).
+The caps are fixed when differentiating the joint law.
+For its negative log-weight \( g \) in group
+coordinates the two derivatives are
+\[
+ D_\ell q_i=-\operatorname{Cov}_{\nu_i}(\chi_i,g_\ell),
+ \qquad
+ D_{\ell k}q_i=-\operatorname{Cov}_{\nu_i}(\chi_i,g_{\ell k})
+            +\kappa_{\nu_i}(\chi_i,g_\ell,g_k).
+\]
+The positive smooth integrand on compact Haar products
+and the uniform contact series bounds justify both
+derivatives for these bounded indicators.
+
+Use \eqref{eq:ym-sourced-five-cumulants} for two and
+three supported marks of this exact joint law.
+The two-replica cap argument of
+\eqref{eq:ym-warm-normalizer-rectangle} extends to
+these cumulants: every independent replica uses the same
+prescribed caps, each swap preserves all their indicators,
+and shortening a free root radially towards the trial
+stays in its cap. The regular conditional domains remain
+products with radii equal to the minimum of the cap
+and the regular radius. The selected-set moment under
+caps has the same bound, so the occupation cost is
+again \(b_n=n e^{H_g-\tau\beta}\).
+These arguments hold at the stated curved retention,
+using the curved regular gap and the two-kernel moment.
+Use the first mark's \(L^2\) bound \(\sqrt{q_A}\).
+Use the short joint factors and each literal winding
+term for the other marks, applying their global contact
+rows in \eqref{eq:ym-sourced-wide-contact-row}.
+A contact centered at \(\ell\) containing \(k\) pays
+the extra attachment \(d_0(\ell,k)\) from the radius
+weight; a contact independent of free coordinates is
+constant inside its cumulant. This gives, for example,
+\[
+ \begin{split}
+ |D_\ell q_i| &\le C\beta\, e_\beta
+                  e^{-\eta d_0(i,\ell)},\\
+ |D_{\ell k}q_i| &\le C\beta^2 e_\beta
+                   e^{-\eta\tau_{\rm S}(i,\ell,k)},\qquad
+ e_\beta=\sqrt{q_A}+\beta^3 b_3 .
+ \end{split}
+\]
+To combine the contact and support radii, use
+\(\tau_{\rm S}\) no larger than the sum of the
+cumulant tree length and the radii needed to attach
+the slots. The available \(w=32\eta\) and \(a=9\eta/4\)
+in the cumulant bound and the additional \(4a\) in
+the contact row pay these weights at rate \(\eta\).
+The possible cap contacts on the diagonal are included.
+The differentiated log ratio adds the two contributions
+\(D_{\ell k}q_i/(1-q_i)\) and
+\(D_\ell q_i D_k q_i/(1-q_i)^2\).
+Since \(q_A\leq1/2\) at large \(\beta\),
+the joined-tree bound sums them over \(i,k\) at
+weight \(e^{\zeta d_0(\ell,k)}\) with total
+\(C\beta^2(e_\beta+e_\beta^2)\), uniformly in \(D\).
+This is \(o(\beta)\), since \(q_A=e^{h_0-p^2}\) and
+\(H_g=O(1+p^2)\). The first derivative costs \(C\beta e_\beta\)
+per held slot. As \(\beta'\geq\beta/2\), the total
+weighted row for \(\log(Z_A/(\lambda_\xi Z_R^W))\)
+is at most \(\beta'\gamma/8\) at a large enough coupling
+threshold for any fixed \(\gamma>0\).
+For simultaneous held rotations with speeds \(v_\ell\),
+the row and its transpose bound the quadratic pairing
+by \((\beta'\gamma/8)\sum_\ell\|v_\ell\|^2\),
+with no restriction on the size of the held set.
+This comparison uses the warm reference.
+
+\paragraph{Center and scalar normalization of the curved full reference.}
+\label{par:ym-curved-reference-center}
+At the same curved retention and pins, the reference cost
+\(\mathcal R=-\log R\) has a group stationary center \(m\)
+on every free set \(D\). Its angles are at most
+\(C_{\rm ctr}\theta\) relative to the trial, with
+\(C_{\rm ctr}\) before \(D\). With \(u_i m_i\) as the
+free roots and \(M=\sum_{i\in D}\psi(u_i)\), the entire
+Haar product obeys
+\begin{equation}\label{eq:ym-curved-reference-centered-cost}
+ c_R\beta M\ \leq\
+ \mathcal R(um)-\mathcal R(m)\ \leq\ C_R\beta M,
+ \qquad c_R=\lambda_W/2^{23}.
+\end{equation}
+The coefficient \(c_R\) uses the Wilson reserve
+\(\lambda_W=\text{\path{wilsonReserve}}\) of the complete
+kinetic reference. The threshold and \(C_R\) precede
+volume, retention, pins, source selection and \(D\).
+
+To find the center, remove the free Haar log Hessian
+from \(r\) on a product chart of radius
+\(K_*\theta\), with \(K_*\) fixed below. This debit is
+bounded by \(64e^2\) times weighted mass. The regular
+reference estimate of
+\hyperref[par:ym-local-signed-collar]{the warm comparison}
+then gives mixed lower form \(g\beta\) with
+\(g=h_*/32\) at all weights allowed there. The group
+force at the trial has norm at most \(C_F\beta\theta\)
+per root, with \(C_F\) independent of \(K_*\).
+Every winding square has a based curvature chord
+of size \(O(\theta)\) in its first derivative.
+The outgoing paths differ from their target by
+\(O(\theta)\), so the first variation of their classical
+penalty is \(O(\beta\theta)\); the regular radial
+first derivative is bounded. These are the two
+force estimates on the trial needed here.
+
+Minimize the group cost over the closed product chart.
+For each free root \(o\) take
+\(w_i=e^{-\eta d_0(o,i)}\). The variation
+\((-w_i^2 z_i)_i\) is inward at any chart minimizer
+\(z\). Integrate the mixed Hessian gap from zero to
+\(z\) in the weighted radial direction. First-order
+minimality and the force estimate give
+\(\bigl(\sum_i w_i^2\|z_i\|^2\bigr)^{1/2}
+\leq (C_F/g)\theta\bigl(\sum_i w_i^2\bigr)^{1/2}\).
+This is the argument of
+\path{weighted_gradient_lower} and
+\path{mass_le_of_weighted_stationary} in
+\ymprob{LocalConvexity}. Set
+\(C_{\rm ctr}=1+(C_F/g)\sqrt{N(2\eta)}\), where
+\(N(2\eta)\) bounds the current root row of
+\(e^{-2\eta d_0}\). With \(K_*\geq2C_{\rm ctr}\), the
+minimizer is interior for every \(D\). Choose the
+thermal threshold for this fixed chart. Its group first
+response on the free roots is zero.
+
+For the whole-group comparison, let \(W\) be the field
+at \(m\), \(U\) the field at \(um\), and \(S_{\rm rel}\)
+the relative plaquette mass of \(U,W\).
+The plaquette chords of \(W\) and its outgoing
+path chords relative to the retained targets are
+\(O(\theta)\). Subtract each term's first group response
+in the same fine-link imaginary relative scores
+\(b_e=\operatorname{Im}(U_eW_e^{-1})\), which vanish on
+the pins. For a based curvature row \(G\), put
+\(\Delta G=G(U)-G(W)\). Its square after subtraction is
+\[
+ \|\Delta G\|^2+
+ 2\langle G(W),\Delta G-DG(W)[b]\rangle .
+\]
+The sum of the absolute errors is \(O(\theta M)\).
+Indeed the undifferentiated row has sup norm
+\(O(\theta)\). For a word with \(L\) letters the
+first-order remainder is bounded by a constant
+times the square of the sum of relative angles in
+its letters. This follows by the product rule along
+the individual group rays, with the difference
+between a relative angle \(a\) and \(\sin a\) bounded
+by a constant times \(a^2\) for \(0\leq a\leq\pi\).
+The sum over translations costs at most another
+factor \(L\) after Cauchy--Schwarz and incidence.
+The fixed exponential coefficient moment sums the
+resulting \(L^2\) cost even for winding terms.
+The angle squares sum to at most \(\pi^2M/2\).
+The same bound for the real Wilson plaquette term is
+\path{action_curved_comparison}.
+
+The reference squared row differences are nonnegative.
+For the subtracted source rows, the relative square
+bound of \hyperref[par:ym-curved-normalized-collar]{the curved
+collar comparison} costs at most
+\(t(4C_E S_{\rm rel}+C\theta^2M)\) per unit \(\beta'\).
+At least \(\beta'\lambda_W S_{\rm rel}/2\) remains.
+For the outgoing cost use
+\path{lattice_curved_comparison} at the actual \(W\).
+Its exact first response uses the same \(b_e\) by
+\path{hasDerivAt_cellFirstResponse}. All the subtracted
+first responses sum to zero by the stationarity of
+\(m\); the width and radial normalizers are unchanged.
+The remaining sum of the relative outgoing cost
+and the Wilson reserve is bounded below by
+\(\beta\lambda_W M/2^{22}\) by
+\path{rooted_relative_coercivity}, applied with Wilson
+coefficient \(\beta'\lambda_W/2\) and width \(4\beta\).
+Its reference chord hypothesis holds at the small
+thermal threshold since \(W\) is \(O(\theta)\) from the
+retained lift. The error is bounded by \(C\beta\theta M\).
+Taking this below half the reserve gives the stated
+\(c_R\). The upper bound follows from the relative
+chord square estimates and the normalizer comparison,
+using \(O(\beta M)\) for the relative outgoing cost.
+This proves \eqref{eq:ym-curved-reference-centered-cost}
+with no restriction on the relative angles.
+
+The mixed rectangle about \(m\) between disjoint root
+sets has the same exponential \(O(\beta)\) row as in
+\hyperref[par:ym-centered-full-reference]{the centered
+reference at flat retention}. The ordered winding
+factors have global second jets. A short kernel row
+with both angle sums within \(1/8\) uses the regular
+annulus since its initial mean is \(O(\theta)\) from
+unit norm. If one of the sums is larger, global
+Lipschitz continuity of the two exact kernel differences
+in the other set pays their product. Thus the
+selected-set shell argument of
+\eqref{eq:ym-centered-actual-reference-moment} applies
+with the two precisions in
+\eqref{eq:ym-curved-reference-centered-cost}. It gives
+\[
+ \log\mathbb E_R \exp\!\left(
+       \sigma_R\beta\sum_{i\in S}\psi(u_i)\right)
+ \leq H_R|S|,\qquad \sigma_R=c_R/16 .
+\]
+The same proof works under any previous warm caps at
+the trial, for fixed \(K>C_{\rm ctr}+1\).
+The shell denominator can restrict each capped root to
+the centered ball of radius \((K-C_{\rm ctr})\theta\)
+by the triangle inequality for group angles. At the
+upper precision \((C_R+c_R/8)\beta\), this ball carries
+at least half the whole one-root Laplace integral for
+sufficiently large \(p\), by the Haar precision comparison
+and \(1-\cos a\geq2a^2/\pi^2\). The shell proof
+therefore only adds \(\log 2\) per root to its entropy
+constant \(K_0'\), giving \(H_R\) before volume, \(S,D\)
+and the cap subset.
+
+Fix \(K\) also so that
+\(2\sigma_R(K-C_{\rm ctr})^2/\pi^2\geq1\).
+Then under any preceding caps each new reference cap
+fails with probability at most \(q_R=e^{H_R-p^2}\).
+Sequential conditioning and the pointwise warm ratio
+give the two-sided, uncut scalar comparison
+\begin{equation}\label{eq:ym-curved-uncut-normalization}
+ e^{-[d_\beta-\log(1-q_R)]|D|}
+ \ \leq\ \frac{Z_A}{\lambda_\xi Z_R}\
+ \leq\ e^{[d_\beta-\log(1-q_A)]|D|}.
+\end{equation}
+Both rates tend to zero before the choices of region and
+volume.
+
+\paragraph{Signed comparison of the two uncut collars.}
+\label{par:ym-uncut-signed-collar}
+For the exact reference, the two- and three-mark replica
+estimate can use the centered mass moment just proved.
+It needs a separate check of the reference Hessian
+on regular interiors with a literal, possibly large
+exterior. Use a fixed chart radius \(r_0>0\) about the
+original trial. In the weighted-gap proof of
+\hyperref[par:ym-local-signed-collar]{the warm comparison},
+replace \(K\theta\) in the current logarithms by \(r_0\).
+The older minimum in the fixed chart then has size
+\(O(r_0+\theta)\). The incoming mismatch debit in
+that proof is bounded by \(C[\beta(r_0+\theta)^{1/4}
++1+b]\). Choose \(r_0\) small and then \(\beta\) large.
+The proof gives the same mixed lower form
+\(\beta h_*/16\) and upper diagonal \(C\beta\) for
+the complete reference on the product of these
+fixed-radius balls at all log weights of rate \(2\eta\).
+
+Declare a free root bad if its trial angle exceeds
+\(r_0\). Since the center lies within \(C_{\rm ctr}\theta
+\leq r_0/2\), the centered moment under any prefix
+of warm caps gives the occupation bound
+\[
+ b_{R,n}^{\,|S|},\qquad
+ b_{R,n}=n e^{H_R-\tau_R\beta},\qquad
+ \tau_R=\sigma_R(1-\cos(r_0/2)),
+\]
+for the event that \(S\) lies in the union of the
+bad sets of \(n\) independent reference replicas.
+For the union \(B\), freeze the exterior of the
+region of free roots at distance greater than \(L_0\)
+from \(B\), where \(L_0\geq4\) is a fixed integer.
+At a patched exterior the values in a radius \(L_0\)
+of an interior root are regular or are the original
+thermal pins. Complete the field by replacing all
+large exterior roots by the trial. The short
+kernel factors and the winding factors of declared
+length \(L\leq L_0\) through an interior root have
+exactly the same values and derivatives there.
+For all remaining winding factors the global ordered
+second row of the two kinetic terms has weighted
+tail at most \(\beta C_{\rm tail}e^{-\delta L_0/128}\)
+at rate \(2\eta\), with
+\(\delta=\text{\path{factorDecayRate}}\).
+Insert \(e^{\delta L/128}\) in the coefficient
+moment of \eqref{eq:ym-sourced-wide-contact-row};
+\(2\eta+\delta/64+\delta/128<\delta/16\) pays the
+length and incidence powers at this rate.
+Use this bound on both fields and choose \(L_0\)
+so twice this error is at most \(\beta h_*/32\).
+This proves the mixed lower form \(\beta h_*/32\)
+and upper diagonal \(C\beta\) on every regular
+interior, including all patched exterior rotations.
+Only the Hessian estimate uses the completed field.
+The reference partition retains the actual exterior.
+The interior is a product of balls, shortened where
+necessary by prescribed warm caps.
+
+Here are the remaining inputs to the replica proof
+for \(n=2,3\). Use \(\eta_R=\eta/16\), so the
+regular rate \(w_R=32\eta_R=2\eta\) fits the mixed
+form. Keep all winding terms, with short factors
+of diameter at most \(L_0\). Free exterior roots
+have witnesses in \(B\) within \(L_0\), and
+the short graph joins witnesses within \(3L_0\).
+Every exterior-only short factor is invariant under
+permuting the replica labels on the component of
+its witnesses. For the exterior-only long factors,
+the log weights have the winding coefficient row
+of \eqref{eq:ym-sourced-wide-contact-row}, with
+strength at most \((1+\sigma_E)\beta\).
+The log partition of the exact regular interior
+has the first and mixed second exterior jets of
+\eqref{eq:ym-sourced-exterior-log-derivs}
+at rate \(w_R\), with constants given by its
+Neumann ratio and the global contact row.
+Indeed the contact and covariance use this ratio
+on every patched exterior just checked. Its
+successive exterior insertion shells therefore cost
+\(C_R'\beta^2e^{-(w_R-\eta_R)m}\).
+When assigning signs to these shells and to long
+factor flags, enlarge each coordinate support by
+\(L_0\) for the bad witnesses. The short edge
+row is then bounded by
+\(Q_\epsilon(3L_0)e^{3aL_0}\), and in the two-
+and three-leg flag rows the support-count factor
+uses \(Q_\epsilon(L_0)\), as does the extra
+witness length. Here
+\(a=9\eta_R/4\), \(\epsilon=\eta_R/32\)
+and \(Q_\epsilon(R)=N(\epsilon)e^{\epsilon R}\).
+The enlarged rows are still \(O(1+\beta^2)\):
+the shell slack \(w_R-\eta_R-d(a+\epsilon)>0\)
+for \(2\leq d\leq3\) and the winding length
+moment are unchanged. Their geometric sums, with
+one \(b_{R,n}\) for each distinct occupied root,
+satisfy the same path and branching thresholds
+at a volume-independent coupling floor.
+Exterior replacements use arcs towards the
+trial, so all warm caps survive the replacements,
+and all replicas use the same caps.
+
+These checks give \eqref{eq:ym-sourced-five-cumulants}
+for \(n=2,3\) on the partially capped reference,
+with \(w_R,a,b_{R,n}\) and finite constants in
+place of the actual-law parameters. In the regular
+part use the reference Neumann bound. In the
+exterior part the conditional log partition shells,
+short symmetries and long activation caps just
+checked are the inputs to the same injection and
+connected incidence-tree calculation. The
+marks and all normalizations in that calculation
+are for the exact reference law.
+
+In the derivative of each reference cap failure
+probability use its \(L^2\) size at most
+\(\sqrt{q_R}\) in the regular term and its
+unit supremum in the exterior term. The other
+marks are the actual reference contacts, with
+the same ordered support row. This gives the
+first and second derivative bounds of the
+actual cap calculation with
+\(e_{R,\beta}=\sqrt{q_R}+\beta^3b_{R,3}\)
+and rate \(a/2=9\eta/128>2\zeta\) in place
+of \(\eta\). A two-slot contact uses part of
+its row weight to attach both slots. The product
+of first derivatives in the differentiated
+normalizer joins the two paths at the cap root.
+The reference cap response therefore costs
+\(C\beta^2(e_{R,\beta}+e_{R,\beta}^2)\) in the
+second row, and \(C\beta e_{R,\beta}\) per first
+slot. All costs include the same cap-specific
+normalized partitions.
+
+Combining both cap comparisons with
+\eqref{eq:ym-local-signed-collar} gives
+\begin{equation}\label{eq:ym-uncut-signed-collar}
+ \sup_{\ell\ {\rm held}}\sum_{k\ {\rm held}}
+   e^{\zeta d_0(\ell,k)}
+   \sup_{\rm unit\ frames}
+   \left|D_{\ell k}\log\frac{Z_A}{\lambda_\xi Z_R}\right|
+ \leq \beta\,\varepsilon_\beta ,
+\end{equation}
+where one may take
+\[
+\varepsilon_\beta=C\left[
+ \frac{s_2}{\beta}+\theta^2s_2+(1+p^2)\theta s_1
+       +\beta(e_\beta+e_{R,\beta})\right]
+\]
+for sufficiently large \(\beta\). The rates and
+constants precede the region, volume, thermal
+retention, pins, source selection and frames.
+The first row costs
+\(C[\theta s_2+\beta\theta^2s_1+
+\beta(e_\beta+e_{R,\beta})]\) per slot, which also
+pays the log-frame acceleration contact.
+Both partitions now integrate full Haar on the
+current collar, with all older Haar retained in
+\(A\). Since \(\varepsilon_\beta\to0\), the
+second response fits \(\beta'\gamma/8\) times
+squared held speed at a coupling floor
+independent of the free and held sets.
+This is an analytic bound on the matched
+interface quotient at the stated thermal pins.
+The physical bad-mask activities, their
+boundary interactions and the induced-prior
+estimate for iteration remain separate obligations.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -30195,7 +30798,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/2774d3d201b3163ed0d68ecdd08a6c3be37f4d5e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{2774d3d201}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/3cf9e87d9f097de436e478fc1a3094e09070bf83/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{3cf9e87d9f}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -30337,6 +30940,16 @@ The analytic normalization and signed comparisons using
 the actual sourced full collar are
 \eqref{eq:ym-curved-full-collar-normalization} and
 \eqref{eq:ym-curved-normalized-interface-second}.
+\path{hasDerivAt_signedInterpolationHessian} in
+\ymlean{WilsonIncomingMixedResponse} checks the signed
+interpolation identity used in the analytic spatial row
+\eqref{eq:ym-local-signed-collar}. The whole-group centered
+bound and two-sided scalar comparison of the curved reference,
+\eqref{eq:ym-curved-reference-centered-cost} and
+\eqref{eq:ym-curved-uncut-normalization}, use the group cost
+comparison and stationary force estimate described there.
+The cap normalization derivatives give the analytic uncut
+row \eqref{eq:ym-uncut-signed-collar} at arbitrary interface size.
 \ymlean{WilsonHistoryHessianUpper} gives the upper form
 \eqref{eq:ym-history-second-hessian-upper}.
 \ymlean{WilsonConditionalWindingSource} bounds the projected diameter

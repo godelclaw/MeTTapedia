@@ -1616,11 +1616,15 @@ in `[beta-b,beta]`. The proof is analytic and uses the Lean-checked
 two-sided full-group cost barrier. The central-seam cancellation
 improves the first response to `C*(beta*theta^(11/10)+1+b)`.
 With thermal pins, a full-Haar comparison at the common trial
-has upper cost `o(1)*card(D)` in the log partition ratio for
-arbitrary free collars `D`. Its signed second response is
-`o(beta)` on bounded interfaces with the actual source and
-both normalizers present. The unrestricted connected support
-expansion and signed reserve of the full running step remain open.
+has two-sided log cost `o(1)*card(D)` for arbitrary free
+collars `D`, using a centered mass bound on the exact curved
+reference. Signed interpolation and spatial cap response
+bounds give an analytic `o(beta)` weighted second-response
+row at rate `eta/32` for the two uncut collars at every
+interface size in the thermal pin class. Lean checks the
+interpolation derivative, including all contact and covariance
+terms. The connected physical bad-field activities and induced
+interaction estimates for the running step remain open.
 
 ## Status discipline
 
