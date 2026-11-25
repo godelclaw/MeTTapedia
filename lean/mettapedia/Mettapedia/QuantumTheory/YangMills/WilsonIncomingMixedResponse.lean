@@ -217,6 +217,49 @@ open WilsonCollarNormalization (pinnedLaw_chordMass_scaled_moment)
 
 variable {n : ℕ}
 
+open SU2WilsonAssembly.ScaleTwo.TreeGauge (referenceField)
+
+/-- Coordinatewise right translation from the rooted reference at
+the held field to the rooted reference at the current field. -/
+def rootedRebase (B V : Field n) : RootConfig n :=
+  Sum.elim (fun l => B l * (V l)⁻¹)
+    (fun i => referenceField n B i * (referenceField n V i)⁻¹)
+
+theorem rootedSection_rebase (B V : Field n) (u : RootConfig n) :
+    rootedSection n V (u * rootedRebase B V) = rootedSection n B u := by
+  unfold rootedSection
+  congr 1
+  · ext l : 1
+    simp [rootedRebase, Pi.mul_apply, mul_assoc]
+  · ext i : 1
+    simp [rootedRebase, Pi.mul_apply, mul_assoc]
+
+theorem measurePreserving_rootedRebase (B V : Field n) :
+    MeasurePreserving (fun u : RootConfig n => u * rootedRebase B V) volume volume :=
+  measurePreserving_pi (fun _ => (volume : Measure SU2)) (fun _ => volume)
+    (fun i => measurePreserving_mul_right volume (rootedRebase B V i))
+
+private lemma quaternion_relative_norm (b v : SU2) :
+    ‖quaternion (b * v⁻¹) - 1‖ = ‖quaternion b - quaternion v‖ := by
+  rw [show quaternion (b * v⁻¹) - 1 =
+    (quaternion b - quaternion v) * quaternion v⁻¹ by
+      rw [sub_mul, ← SU2WilsonCoordinates.quaternion_mul,
+        ← SU2WilsonCoordinates.quaternion_mul, mul_inv_cancel, SU2WilsonCoordinates.quaternion_one],
+    norm_mul, norm_quaternion, mul_one]
+
+/-- The older chart translation is bounded by the largest actual
+retained-link chord. The estimate holds across the periodic seam. -/
+theorem rootedRebase_chord_le (B V : Field n) {r : ℝ} (hr : 0 ≤ r)
+    (h : ∀ l, ‖quaternion (B l) - quaternion (V l)‖ ≤ r)
+    (a : SU2WilsonAveragedRooted.RootIndex n) :
+    ‖quaternion (rootedRebase B V a) - 1‖ ≤ r := by
+  rcases a with l | j
+  · simpa only [rootedRebase, Sum.elim_inl, quaternion_relative_norm] using h l
+  · simp only [rootedRebase, Sum.elim_inr, quaternion_relative_norm, referenceField, referenceLift]
+    split_ifs
+    · exact h _
+    · simpa only [sub_self, norm_zero] using hr
+
 private def rootedMap (V : Field n) : C(RootConfig n, Field (doubleIndex n)) :=
   ⟨rootedSection n V, continuous_rootedSection n V⟩
 
