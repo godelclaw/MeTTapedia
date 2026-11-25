@@ -441,7 +441,8 @@ open WilsonKineticReference (wilsonReserve wilsonReserve_pos)
 open WilsonKineticWinding (integerEnergyUpper integerEnergy_nonneg integerEnergy_mono
   integerEnergy_lower integerEnergy_upper integerEnergyUpper_pos)
 
-private lemma integer_energy_eq_zero_of_flat {n : ℕ} (j : ℕ) (T : Finset (Plaquette 4 n))
+/-- A flat physical field has zero complete winding energy on each face selection. -/
+theorem integer_energy_eq_zero_of_flat {n : ℕ} (j : ℕ) (T : Finset (Plaquette 4 n))
     (W : Field n) (hW : ∀ p : Plaquette 4 n, holonomy (fun i ↦ W (linkAt p i)) = 1) :
     integerEnergy j T W = 0 := by
   have hflat : SU2WilsonAssembly.ScaleTwo.totalAction n W = 0 := by
