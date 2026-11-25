@@ -3,7 +3,8 @@ Copyright (c) 2026 Oruzi. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oruzi
 -/
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Topology.ContinuousMap.Algebra
@@ -106,6 +107,41 @@ private lemma cutoffIntegral_nonneg {g : ι → C(X, ℝ)}
   integral_nonneg fun x ↦ mul_nonneg (hM x) (Finset.prod_nonneg fun i _ ↦ (hg i x).1)
 
 variable [DecidableEq ι]
+
+/-- Mass carried by a set on which each selected cut is at most `b` costs
+at most `(√b)^|S|` times the partition with those cuts square-rooted. -/
+theorem setIntegral_le_sqrt_pow_mul_softened
+    (g : ι → C(X, ℝ)) (hg : ∀ i x, 0 ≤ g i x)
+    {S T : Finset ι} (hST : S ⊆ T) {E : Set X} (hE : MeasurableSet E)
+    {b : ℝ} (hcut : ∀ x ∈ E, ∀ i ∈ S, g i x ≤ b) :
+    (∫ x in E, ∏ i ∈ T, g i x ∂μ) ≤
+      (Real.sqrt b) ^ S.card *
+        ∫ x, (∏ i ∈ T \ S, g i x) * (∏ i ∈ S, Real.sqrt (g i x)) ∂μ := by
+  have hT : Integrable (fun x ↦ ∏ i ∈ T, g i x) μ :=
+    (continuous_finsetProd _ fun i _ ↦ (g i).continuous).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  have hsoft : Integrable (fun x ↦ (∏ i ∈ T \ S, g i x) *
+      (∏ i ∈ S, Real.sqrt (g i x))) μ :=
+    ((continuous_finsetProd _ fun i _ ↦ (g i).continuous).mul
+      (continuous_finsetProd _ fun i _ ↦ (g i).continuous.sqrt)).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  rw [← integral_const_mul]
+  have hnonneg (x : X) : 0 ≤ (Real.sqrt b) ^ S.card *
+      ((∏ i ∈ T \ S, g i x) * (∏ i ∈ S, Real.sqrt (g i x))) :=
+    mul_nonneg (pow_nonneg (Real.sqrt_nonneg _) _)
+      (mul_nonneg (Finset.prod_nonneg fun i _ ↦ hg i x)
+        (Finset.prod_nonneg fun _ _ ↦ Real.sqrt_nonneg _))
+  refine (setIntegral_mono_on hT.integrableOn (hsoft.const_mul _).integrableOn hE ?_).trans
+    (setIntegral_le_integral (hsoft.const_mul _) (Filter.Eventually.of_forall hnonneg))
+  intro x hx
+  rw [← Finset.prod_sdiff hST, mul_left_comm ((Real.sqrt b) ^ S.card)]
+  apply mul_le_mul_of_nonneg_left _ (Finset.prod_nonneg fun i _ ↦ hg i x)
+  rw [← Finset.prod_const, ← Finset.prod_mul_distrib]
+  refine Finset.prod_le_prod (fun i _ ↦ hg i x) (fun i hi ↦ ?_)
+  calc
+    g i x = Real.sqrt (g i x) * Real.sqrt (g i x) := (Real.mul_self_sqrt (hg _ _)).symm
+    _ ≤ Real.sqrt b * Real.sqrt (g i x) :=
+      mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt (hcut x hx i hi)) (Real.sqrt_nonneg _)
 
 private lemma cutoffIntegral_insert_add (g : ι → C(X, ℝ)) {S : Finset ι} {i : ι}
     (hi : i ∉ S) :

@@ -83,6 +83,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonReferenceTruncation
 import Mettapedia.QuantumTheory.YangMills.WilsonCurvedActionTaylor
 import Mettapedia.QuantumTheory.YangMills.WilsonWordTaylor
 import Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy
+import Mettapedia.QuantumTheory.YangMills.WilsonCutoffFlux
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingPeriodic
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelCurvedComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelJointComparison
@@ -2490,6 +2491,10 @@ end Mettapedia
 #check Mettapedia.ProbabilityTheory.CutoffAvoidance.sum_shared_marked_mass_le
 #check Mettapedia.ProbabilityTheory.CutoffAvoidance.below_threshold_iff_of_margin
 #check Mettapedia.ProbabilityTheory.CutoffAvoidance.volume_half_le_away_from_thresholds
+#check Mettapedia.ProbabilityTheory.CutoffAvoidance.setIntegral_le_sqrt_pow_mul_softened
+#check Mettapedia.QuantumTheory.YangMills.WilsonCutoffFlux.real_bianchi
+#check Mettapedia.QuantumTheory.YangMills.WilsonCutoffFlux.planeFlux_eq_integer
+#check Mettapedia.QuantumTheory.YangMills.WilsonCutoffFlux.planeFlux_next_transverse
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.abs_loop_chord_sub_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.rectangle_chord_le_sum_faces
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.loop_chord_ge_of_strip
