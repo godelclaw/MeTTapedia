@@ -2483,6 +2483,8 @@ end Mettapedia
 #check Mettapedia.ProbabilityTheory.CutoffAvoidance.marked_le_scaled_partition
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.abs_loop_chord_sub_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.loop_chord_ge_of_strip
+#check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.holonomy_solvePivot
+#check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.integral_solvePivots
 #check Mettapedia.QuantumTheory.YangMills.WilsonReferenceCenteredCoercivity.radialRemainder_centered_lower
 #check Mettapedia.QuantumTheory.YangMills.WilsonReferenceCenteredCoercivity.radialRemainder_centered_ray_lower
 #check Mettapedia.QuantumTheory.YangMills.WilsonCenterSupport.dist_fineLink_le

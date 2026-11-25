@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oruzi
 -/
 import Mettapedia.QuantumTheory.YangMills.WilsonWordTaylor
+import Mathlib.MeasureTheory.Group.Measure
+import Mathlib.MeasureTheory.Constructions.Pi
 
 /-!
 # Holonomy along a strip of good plaquettes
@@ -12,6 +14,8 @@ Each side plaquette bounds the change of one ordered edge after transport
 to its upper copy. Along a closed rim the endpoint connectors coincide.
 The resulting bound on the rim chord accumulates linearly with the number
 of layers of good side plaquettes.
+When distinct plaquettes each have a private pivot link, their
+holonomies are also exact product-Haar coordinates on that fiber.
 -/
 
 noncomputable section
@@ -21,6 +25,56 @@ open scoped Quaternion
 namespace Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy
 
 open Finset SU2WilsonBlockPilot SU2WilsonCoordinates
+
+section PivotCoordinates
+
+variable {G : Type*} [Group G]
+
+private def oriented (reverse : Bool) (u : G) : G :=
+  if reverse then u⁻¹ else u
+
+/-- Solve the ordered holonomy `a * u^±1 * b` for the pivot `u`. -/
+def solvePivot (a b : G) (reverse : Bool) (h : G) : G :=
+  oriented reverse (a⁻¹ * h * b⁻¹)
+
+theorem holonomy_solvePivot (a b : G) (reverse : Bool) (h : G) :
+    a * (if reverse then (solvePivot a b reverse h)⁻¹ else solvePivot a b reverse h) * b = h := by
+  cases reverse <;> simp [solvePivot, oriented] <;> group
+
+open MeasureTheory MeasureTheory.Measure
+
+variable [MeasurableSpace G] [MeasurableMul G] [MeasurableInv G]
+  (μ : Measure G) [IsMulLeftInvariant μ] [IsMulRightInvariant μ] [IsInvInvariant μ]
+
+/-- With the other links fixed, solve all private pivots using their
+ordered holonomies. Both orientations preserve the Haar coordinate. -/
+theorem measurePreserving_solvePivots {ι : Type*} [Fintype ι] [SigmaFinite μ]
+    (a b : ι → G) (reverse : ι → Bool) :
+    MeasurePreserving (fun h i => solvePivot (a i) (b i) (reverse i) (h i))
+      (Measure.pi fun _ : ι => μ) (Measure.pi fun _ : ι => μ) := by
+  apply measurePreserving_pi
+  intro i
+  have hm : MeasurePreserving (fun h => (a i)⁻¹ * h * (b i)⁻¹) μ μ :=
+    (measurePreserving_mul_right μ (b i)⁻¹).comp
+      (measurePreserving_mul_left μ (a i)⁻¹)
+  cases hr : reverse i
+  · exact hm
+  · exact (measurePreserving_inv μ).comp hm
+
+/-- In the private-pivot chart the entire weight is pulled back with
+the same product measure, including cutoff factors and normalizers. -/
+theorem integral_solvePivots {ι : Type*} [Fintype ι] [SigmaFinite μ]
+    (a b : ι → G) (reverse : ι → Bool) (F : (ι → G) → ℝ)
+    (hF : AEStronglyMeasurable F (Measure.pi fun _ : ι => μ)) :
+    (∫ h, F (fun i => solvePivot (a i) (b i) (reverse i) (h i)) ∂(Measure.pi fun _ : ι => μ)) =
+      ∫ u, F u ∂(Measure.pi fun _ : ι => μ) := by
+  have hm := measurePreserving_solvePivots μ a b reverse
+  have hmap := integral_map hm.measurable.aemeasurable
+    (show AEStronglyMeasurable F _ from hm.map_eq.symm ▸ hF)
+  rw [hm.map_eq] at hmap
+  exact hmap.symm
+
+end PivotCoordinates
 
 private theorem prod_transport {G : Type*} [Group G] {n : ℕ} (w : Fin n → G)
     (c : ℕ → G) :
