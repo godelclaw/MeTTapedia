@@ -4802,8 +4802,21 @@ and the supported sum comparison in
 [SupportIncidence.lean](../../Combinatorics/PolymerGas/SupportIncidence.lean).
 [WilsonHistoryLocalConfinement.lean](WilsonHistoryLocalConfinement.lean)
 checks the aligned curvature guard restricted to inherited plaquettes
-touching a free-root mask. Physical bad-region normalization and the
-running step remain open.
+touching a free-root mask.
+
+[CoordinateTaylorExpectation.lean](../../ProbabilityTheory/CoordinateTaylorExpectation.lean)
+checks the expected Taylor increment using signed first moments and a
+supported coordinatewise quadratic remainder. The paper uses this with
+an exact local score identity under the full two-kernel Haar law.
+Sufficiently small fixed retained chords and pin angles give a centered
+source entropy bounded by `C*sum(q in T, xi_q)` on the full common domain,
+using the exact group-cost or log-Haar minimum. On thermal pins the
+matched completed-reference quotient has the same source-local entropy
+after both minimum shifts are retained. For arbitrary exterior data the
+shell argument gives a spatially weighted curvature and pin debit for
+the global minimum and the full root moment. These applications are
+analytic. Physical bad-region normalization and the running step remain
+open.
 
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any

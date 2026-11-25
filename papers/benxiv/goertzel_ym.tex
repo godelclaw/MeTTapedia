@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5a1003cee7e2f9349106867051f08b3d4d2a033c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5a1003cee7e2f9349106867051f08b3d4d2a033c/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5a1003cee7e2f9349106867051f08b3d4d2a033c/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5a1003cee7e2f9349106867051f08b3d4d2a033c/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cc77b4f035fba806046b98d0692656e29685b134/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cc77b4f035fba806046b98d0692656e29685b134/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cc77b4f035fba806046b98d0692656e29685b134/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cc77b4f035fba806046b98d0692656e29685b134/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -241,6 +241,10 @@ law. A supported Gaussian forest expansion controls the warm
 fluctuation normalizer as the regular exterior varies, with four
 thermally scaled ordered responses. A local source changes its
 centered log normalization by a constant per selected face.
+The full two-kernel conditional also has this source bound, with
+the exact moving minimum on the entire Haar domain. The source
+change of the completed-reference quotient has the same
+bound after retaining both minimum shifts.
 The connected physical bad-region normalization and iteration
 remain open.
 
@@ -24501,9 +24505,8 @@ In particular, for
 This comparison includes all retained radial
 normalizers and the exact stationary shift.
 Each integral has its own centered caps.
-The corresponding fixed-domain full Haar
-source ratio requires the complementary
-sectors and their regional normalizers.
+The fixed-domain full Haar source comparison is given in
+\hyperref[par:ym-full-domain-source-entropy]{the full conditional estimate}.
 
 \emph{Curvature guards on a local mask.}
 \path{fixedChartAction_curved_second_lower_on_support}
@@ -24591,6 +24594,396 @@ plaquettes alone fails for this boundary. The
 physical mask price also contains the retained
 action and the completed-reference partition;
 this example leaves their comparison open.
+
+\paragraph{Source entropy on the full conditional domain.}
+\label{par:ym-full-domain-source-entropy}
+Use the actual first generated collar with both widths
+\(4\beta\), \(p=p_0(1+\log\beta)^2\) and
+\(\theta=p/\sqrt\beta\). For the actual estimate let
+\(a\) bound the retained plaquette chords and current pin
+angles, with \(a\leq a_*\) for a fixed positive \(a_*\)
+chosen below. This includes the thermal class \(a\leq2\theta\)
+above a fixed coupling floor. Every older root and an arbitrary
+set of current roots are integrated
+against product probability Haar. Let \(U(w)\) be the
+current field in these fixed rooted coordinates. For any
+selected plaquette set \(T\), reference index \(k\) and
+\(0\leq\xi_q\leq\sigma_E\) supported on \(T\), write
+\[
+ \begin{aligned}
+ \mathcal E(w)&=\sum_{q\in T}\xi_q E_{k,\{q\}}(U(w)), &
+ G_t(w)&=G_0(w)-\beta t\mathcal E(w),\\
+ Z_A(t)&=\int e^{-G_t(w)}\,dH(w), & & 0\leq t\leq1.
+ \end{aligned}
+\]
+Here \(\nu_t=e^{-G_t}dH/Z_A(t)\) is the actual full conditional
+probability and \(G_0\) is the joint negative log-weight, with
+both radial kernel normalizers. The fixed alignment
+constant, if used, is identical at all \(t\). Let \(z\)
+be the principal free root logarithms and put
+\(H_t(z)=G_t(\exp z)+\sum_i J(z_i)\), with \(J\) the
+negative log of the probability Haar chart density.
+Write \(m_A(t)=\min_w G_t(w)\) and
+\(m_H(t)=\min_z H_t(z)\) on the full log chart.
+The following analytic bound holds for either choice
+\(m=m_A\) or \(m_H\):
+\begin{equation}\label{eq:ym-full-domain-source-entropy}
+ \left|\log\frac{Z_A(1)}{Z_A(0)} + m(1)-m(0)\right|
+ \leq C\sum_{q\in T}\xi_q.
+\end{equation}
+Here \(C\), \(a_*\) and the coupling floor are chosen before volume,
+free and held sets, retained field, pins, reference index
+and source. The thermal specialization has a floor depending
+on fixed \(p_0\).
+Both integrals use the same entire domain. In particular,
+this comparison uses the exact source strength and exact
+minimum shift of the two-kernel conditional.
+
+\emph{Global identification of the thermal minimum.}
+Write \(M_B=\sum_{i\in B}\psi(w_i)\) for a set of free
+roots. Use \(c,C_0,\epsilon,\lambda,l,\Gamma\) from the
+full-root moment argument, with \(C_0=58\) denoting its
+upper action coefficient. Fix a free root \(o\) and let
+\(B_r\) be the free roots within projected distance \(lr\)
+of \(o\). Choose a maximizing \(r\) for
+\(\lambda^{-r}M_{B_r}\). Such an index exists since the
+finite set of roots is eventually exhausted. Then
+\(M_{B_r}\geq\lambda^r\psi(w_o)\),
+\(M_{B_{r+j}}\leq\lambda^j M_{B_r}\) and
+\(|B_r|\leq\Gamma\lambda^r\).
+Put \(B=B_r\), and denote by \(w^{\rm e}\) the field with
+its roots in \(B\) set to identity and the other roots
+unchanged. The exterior free-root mass of the short
+interacting collar is at most \(\epsilon M_B\). The
+pins there cost at most \(2212u_P|B|/\beta\), where
+\(\beta\psi(\xi_i^{\rm pin})\leq u_P\), and the retained
+potential budget is \(\beta\psi(V_q)\leq u_V\).
+In \path{fixedCost_update_difference} the remote factors
+cancel. Apply \path{fixedCost_sub_reference_lower} and
+\path{fixedCost_sub_reference_upper} after replacing the
+roots outside this short collar by identity. The common
+baseline is the same, so
+\[
+ G_0(w)-G_0(w^{\rm e})\geq
+ \beta(c-C_0\epsilon)M_B
+       -(283136u_V+2212C_0u_P)|B|.
+\]
+The two cost inequalities and the collar geometry are in
+\ymlean{WilsonHistoryLocalConfinement},
+\ymlean{SU2WilsonAveragedRegional} and
+\ymlean{WilsonCurrentSourceGeometry}.
+
+For the long source the erased curvature growth constant
+in \eqref{eq:ym-sourced-curvature-growth} is at most
+\[
+ B_{\rm ext}\leq
+  \mathcal V(\eta_g)(12u_V+192u_P)|B|/\beta+2048M_B.
+\]
+The term in \(M_B\) is the free-root shell estimate of that argument.
+The additional pin term follows because the four-link
+chord comparison charges at most eight times each of
+four pinned potentials per plaquette. There are at most
+\(6\mathcal V(\eta_g)|B|e^{\eta_g\rho}\) plaquettes
+at radius \(\rho\) from the changed links, with the
+six planes counted. Thus the source difference costs
+at most \(\beta(512 k_0 M_B+3k_0 B_{\rm ext})\). The bounds
+for the pointwise source differences and Hessians at a
+uniform selected strength extend to separate strengths
+by integrating their superlevel sets on \([0,\sigma_E]\).
+The full-root moment proof uses those pointwise estimates
+with the same constants.
+
+Set
+\[
+ L_*=(283136+36k_0\mathcal V(\eta_g))u_V
+       +(2212C_0+576k_0\mathcal V(\eta_g))u_P.
+\]
+Since \(C_0\epsilon=c/16\) and \(12800k_0\leq c/16\),
+\[
+ G_t(w)-G_t(w^{\rm e})\geq \tfrac12\beta c M_B-L_*|B|.
+\]
+The same inequality holds for \(H_t\), since each erased
+Haar chart term decreases to \(J(0)\). In the principal
+chart \(J(z)=J(0)-2\log(\sin\|z\|/\|z\|)\).
+The group minimum
+exists by compactness. The log-density minimum exists
+in the open principal chart since its Jacobian term
+diverges at the antipodal boundary and the group cost
+is bounded at fixed volume. At either minimum, the
+erasure inequality and the maximizing-shell bounds give
+\(\psi(w_o)\leq 2\Gamma L_* /(c\beta)\).
+Since \(u_P,u_V\leq\beta a^2/2\), all minimizing logs are
+at most \(C_b a\) for a fixed \(C_b\). For example take
+\(C_b=1+\pi\sqrt{\Gamma L_*(1,1)/(2c)}\), where
+\(L_*(1,1)\) uses both budget arguments equal to one.
+The sourced mixed Hessian gap on the regular chart
+from \ymlean{WilsonCollarWindingSource} gives uniqueness
+there, for \(H_t\) and for the group cost after discarding
+the bounded one-root Jacobian Hessian. The coupling floor
+puts all the global minima in that chart. Thus the
+stationary log-Haar field is the actual global minimum.
+The two minimizers are interior and differentiable in
+\(t\) by their invertible Hessians.
+
+\emph{Locality of the minimum at rough exterior data.}
+There is a pointwise variant of the erasure argument
+valid for arbitrary retained fields and current pins.
+Label by \(Y\) the actual reference-lift plaquettes at
+the two history scales and the pinned current roots.
+For each label \(y\), let \(d_0(i,y)\) use the projected
+bases and let \(b_y\) be its Wilson potential. All these
+data are fixed in the integration. Write
+\(a_0=\min(\eta_g/2,\log\lambda/l)>0\).
+Every global minimum of either cost obeys
+\begin{equation}\label{eq:ym-full-domain-local-minimum}
+ \psi(w_o)\leq C_L\sum_{y\in Y}e^{-a_0d_0(o,y)} b_y
+ \quad(o\text{ a free root}).
+\end{equation}
+Indeed, keep the actual \(\operatorname{referenceDebit}\)
+in the short-cost comparison. Each of its plaquettes and
+each interacting pin has projected distance at most a
+fixed \(R_0\) from \(B\). This follows from the local
+factor supports and the projected unit plaquette radius
+at the two fixed depths. Their sum is bounded by a constant
+times \(\sum_{i\in B,y\in Y} e^{-\eta_g d_0(i,y)} b_y\).
+In the source growth estimate retain the actual reference
+potentials and pins in each radius-\(\rho\) sum. Each such
+label lies within projected distance \(\rho+R_0\) of \(B\),
+and each pin occurs in at most 64 physical plaquettes.
+Multiplication by \(e^{-\eta_g\rho}\) pays these terms
+by the same incidence sum, with a fixed factor
+\(e^{\eta_g R_0}\). For the exterior free roots the original
+\(2048M_B\) bound still follows from the maximizing-shell
+inequality. The source strength and the retained mass
+fraction are unchanged. At a minimum this gives
+\[
+ \tfrac12 c M_B\leq C_D\sum_{i\in B,\,y\in Y}
+                 e^{-\eta_g d_0(i,y)} b_y
+\]
+with a fixed \(C_D\). Each \(i\in B=B_r\) is within \(lr\)
+of \(o\). Therefore
+\[
+ \lambda^{-r}\sum_{i\in B} e^{-\eta_g d_0(i,y)}
+ \leq e^{-a_0 d_0(o,y)}\lambda^{-r}e^{a_0lr}
+          \sum_i e^{-(\eta_g-a_0)d_0(i,y)}
+ \leq N_1(\eta_g/2)e^{-a_0d_0(o,y)} .
+\]
+Using \(M_B\geq\lambda^r\psi(w_o)\) proves
+\eqref{eq:ym-full-domain-local-minimum} with
+\(C_L=2 C_D N_1(\eta_g/2)/c\), before volume, the fields,
+\(\beta>0\), source selection and mask. In particular,
+data of potential at most \(a^2\) within distance \(R\)
+of \(o\) give a bound \(C(a^2+e^{-a_0 R/2})\) at that
+root even with arbitrary data farther away. The two
+lift scales and pin projections have fixed multiplicities
+over the retained sites. This gives the exponential tail
+by the same projected volume bound on the labels \(Y\).
+
+The full-law moment has the corresponding local debit.
+For any set \(S\) of free roots put
+\(B_r=\{i\text{ free}:d_0(i,S)\leq lr\}\) and maximize
+\(\lambda^{-r}M_{B_r}\). Write \(b(S)=\sum_{o\in S,y\in Y}
+e^{-a_0d_0(o,y)}b_y\). There is a fixed \(C_M\) such that
+\begin{equation}\label{eq:ym-full-domain-local-root-moment}
+ \log\mathbb E_{\nu_t} e^{\sigma_g\beta M_S}
+ \leq C_M(|S|+\beta b(S)).
+\end{equation}
+To obtain this, in the conditional shell comparison
+of \eqref{eq:ym-sourced-full-root-moment} keep the
+actual short collar and long curvature debits above.
+At each fixed exterior the denominator uses all Haar
+on \(B_r\), the upper precision \((C_0+512k_0)\beta\)
+and the identical erased source baseline. In the
+numerator on the maximizing-shell event the free
+collar and source slopes are at most \(c/16\) each,
+as before, and the mark costs \(\sigma_g=c/16\).
+Let \(K_0=8\log((C_0+512k_0)/(c/4))\) be the one-root
+log ratio of precision integrals in this comparison.
+Accounting for both uses of the exterior curvature
+debit, some fixed \(C_D'\) gives the shell upper bound
+\[
+ \exp\left(K_0|B_r|+C_D'\beta\sum_{i\in B_r,y\in Y}
+ e^{-\eta_gd_0(i,y)}b_y-\tfrac14 c\beta\lambda^r m_0\right)
+ \qquad (M_S\geq m_0).
+\]
+This bounds the normalized conditional integral with
+the actual exterior still present. The geometry gives
+\(|B_r|\leq\Gamma|S|\lambda^r\); apply the preceding
+convolution bound with \(d_0(i,S)\leq lr\), charging
+each root to one nearest point of \(S\). The two positive
+terms are then at most \(\lambda^r K_S\), where
+\(K_S=K_0\Gamma|S|+C_D'N_1(\eta_g/2)\beta b(S)\).
+Take \(m_0=8(K_S+(1+\epsilon^{-1})|S|)/(c\beta)\).
+For \(S\ne\varnothing\) the high-mass shell sum is at
+most one by \(\lambda^r\geq1+r\epsilon\). The low-mass
+part is at most \(e^{\sigma_g\beta m_0}\). This proves
+\eqref{eq:ym-full-domain-local-root-moment}; the empty
+set has moment one. The auxiliary rate \(a_0\) in
+these locality estimates is used for the size of a
+regularity guard. The spatial weight of the running
+contract still uses the original \(\eta\).
+
+\emph{Signed mean at the minimum.}
+Let \(b_t\) be the log-Haar minimizer. Choose a fixed
+small \(r>0\) with \(2r\) inside the regular chart.
+Choose \(a_*\) within the retained curvature hypothesis
+of the mixed gap. Require \(C_b a_*\leq r/2\). If the
+root moment entropy is bounded by \(h_0+h_1\beta a^2\),
+also require \(h_1 a_*^2\leq\sigma_g(1-\cos r)/2\).
+These choices are positive before the volume and coupling.
+The full-root moment gives a bound
+\(q_\beta=e^{H_g-\sigma_g\beta(1-\cos r)}\) for the event
+\(\|z_i\|\geq r\) at any free root. In particular
+\(q_\beta\leq e^{h_0-\sigma_g\beta(1-\cos r)/2}\).
+The centered moment estimate of
+\eqref{eq:ym-sourced-centered-moment} gives
+\begin{equation}\label{eq:ym-full-domain-second-moment}
+ \sup_i\mathbb E_{\nu_t}\|z_i-b_{t,i}\|^2\leq C_2/\beta.
+\end{equation}
+To see why the estimate works on any free set here,
+intersect the logarithmic cavity and its guard in that
+proof with the free roots. Every missing free coordinate
+is one of the prescribed thermal pins. Its value stays
+fixed in the force comparison. For a cavity of projected
+radius \(R\), the probability of a nonregular free
+coordinate in it or its guard is \(O((1+R)^4q_\beta)\).
+On the regular conditional cavity the force at \(b_t\)
+with the literal outside substituted has weighted square
+row at most \(C\beta^2 e^{-\eta R}\), by the mixed
+contact row, with weights centered at the marked root.
+The weighted gap and the nonnegative boundary term
+for the outward radial vector based at \(b_t\) give
+\(C/\beta+Ce^{-\eta R}\) for its conditional squared
+log displacement. Take \(R\) of order \(1+\log\beta\).
+On the exceptional event use the principal log bound
+\(\pi\). This yields \eqref{eq:ym-full-domain-second-moment}
+with a fixed \(C_2\) uniformly in the cavity, the free
+mask and the source. The law on the left is full Haar.
+
+Use a smooth one-coordinate cutoff \(\chi\) equal to one
+on the radius-\(r\) log ball and supported inside the
+radius-\(2r\) ball. For a scalar coordinate \(a\) of root
+\(i\), changing coordinates only at \(i\) and integrating
+\(\partial_{i,a}(\chi(z_i)e^{-H_t})\) gives
+\begin{equation}\label{eq:ym-full-domain-score-zero}
+ \mathbb E_{\nu_t}\bigl[\chi(z_i)\partial_{i,a}H_t(z)
+                              -\partial_a\chi(z_i)\bigr]=0 .
+\end{equation}
+The other roots can be arbitrary group elements. In this
+single-root change of variables their Jacobians are constants
+in the derivative. The cutoff removes the antipodal chart
+boundary, and all exact normalized kernel factors remain
+in the differentiable density.
+
+Expand each factor's part of the coordinate score about
+\(b_t\). On its support where all free logs have norm at
+most \(r\), the Taylor error after the linear term is a sum
+of \(\|z_j-b_{t,j}\|\|z_k-b_{t,k}\|\) with coefficients
+from the third contact of that factor. Their sum through
+\(i\) is at most \(C_3\beta\). The short factors use the
+unit-mean radial annulus on this support, as in the
+analytic coefficient bounds for \eqref{eq:ym-sourced-curved-center}.
+The winding factors use the exponential word-length moment.
+On a factor's complementary event the cutoff score and the
+constant and linear Taylor terms have a supremum bound.
+The first coordinate score there has a global \(O(\beta)\)
+row, including the cutoff chart term, by the first contact
+bound of \eqref{eq:ym-sourced-wide-contact-row}. The linear
+terms at \(b_t\) use the thermal second-contact row and
+\(\|z_j-b_{t,j}\|\leq2\pi\). Multiplying these bounds by
+the number of roots of the factor is summable through \(i\):
+short factors have bounded size and the winding coefficients
+pay this extra power of the path length. The union bound
+therefore gives a total expectation cost \(C_4\beta q_\beta\).
+The derivative of the cutoff has expectation \(O(q_\beta)\).
+The quadratic Taylor terms cost at most \(C_3 C_2\) by
+\eqref{eq:ym-full-domain-second-moment} and
+\(2ab\leq a^2+b^2\). The corresponding expectation inequality
+is checked in \ymprob{CoordinateTaylorExpectation}.
+All these estimates sum over actual factors, including ones
+meeting held roots. No global chart event is inserted into
+\eqref{eq:ym-full-domain-score-zero}.
+
+The constant scores sum to zero at the minimum. Therefore
+with \(P_t=\beta^{-1}H_t''(b_t)\) and
+\(\overline z=\mathbb E_{\nu_t}(z-b_t)\),
+\(\|\beta P_t\overline z\|_\infty\leq C_5(1+\beta q_\beta)\).
+For a marked root \(o\), use weights
+\(w_i=e^{-\eta d_0(o,i)}\) in the mixed form. Its lower
+bound \(g\|w\overline z\|_2^2\), tested against
+\(w^2\overline z\), bounds \(\|\overline z_o\|\) by
+\(g^{-1}\sqrt{N_1(2\eta)}\|P_t\overline z\|_\infty\).
+Thus
+\begin{equation}\label{eq:ym-full-domain-signed-mean}
+ \sup_i\|\mathbb E_{\nu_t}(z_i-b_{t,i})\|\leq C_6/\beta .
+\end{equation}
+The same argument about the group minimum uses \(G_t''\)
+and carries \(\chi(z_i)\partial_{i,a}J(z_i)\) in the zero-score
+identity. This is bounded uniformly on the cutoff support.
+The cavity proof of \eqref{eq:ym-full-domain-second-moment}
+then has the additional bounded Jacobian force at its
+trial. Its weighted square row is bounded by a fixed
+constant, so it fits the same second-moment estimate.
+
+\emph{Normalized source comparison.}
+For one source plaquette \(q\), the linear and quadratic
+Taylor rows of \(E_{k,\{q\}}\) in the free log variables
+have bounded sums before volume and \(k\). This uses the
+full integer pair rows and the bounded derivatives of
+real group words, with all fixed letters unitary. The
+quadratic bound is valid along the whole real principal
+log segment, including fields outside the regular chart.
+Equations~\eqref{eq:ym-full-domain-second-moment}
+and \eqref{eq:ym-full-domain-signed-mean} give
+\[
+ \beta\left|\mathbb E_{\nu_t} E_{k,\{q\}}(U)
+                - E_{k,\{q\}}(U(b_t))\right|\leq C_7.
+\]
+This estimate also holds with the group minimizer.
+Finite volume, bounded group variables and convergent
+source rows justify differentiation of the full partition
+under the integral. The exact derivative of \(\log Z_A(t)\)
+is \(\beta\mathbb E_{\nu_t}\mathcal E\). For the minimum
+convention used in the comparison, \(m'(t)=-\beta\mathcal
+E(b_t)\), by stationarity. Integrating the difference for
+\(0\leq t\leq1\) proves \eqref{eq:ym-full-domain-source-entropy}.
+
+\emph{The same-variable reference quotient.}
+Use the completed reference of
+\hyperref[par:ym-curved-normalized-collar]{the curved collar comparison},
+with \(\beta'=\beta\) and \(a\leq2\theta\), the same retained links and pins, and
+the same source \(\beta t\sum_q\xi_q E_{k,\{q\}}\). Its
+partition \(Z_R(t)\) uses the same free current Haar
+variables as \(Z_A(t)\) after the older integration.
+Let \(m_R(t)\) be its full group cost minimum.
+Equation~\eqref{eq:ym-curved-reference-centered-cost}
+identifies a thermal minimizer with the positive
+centered cost. Its selected-set full moment gives
+\(C/\beta\) second log moments by the centered group
+comparison and the fixed radius tail, now of size
+\(e^{H_R-c'\beta}\). The weighted reference form gives
+the same inverse-row argument. Its short normalized
+kernel and its literal positive reference and source
+words have the same first and regular third row bounds
+needed in \eqref{eq:ym-full-domain-score-zero}.
+Use the group minimum convention, retaining the chart
+term in that identity. This proves
+\(|\log(Z_R(1)/Z_R(0))+m_R(1)-m_R(0)|\leq C_R\sum_q\xi_q\).
+Consequently
+\begin{equation}\label{eq:ym-full-domain-reference-source}
+ \left|\log\frac{Z_A(1)Z_R(0)}{Z_A(0)Z_R(1)}
+ +(m_A(1)-m_A(0))-(m_R(1)-m_R(0))\right|
+ \leq (C+C_R)\sum_{q\in T}\xi_q .
+\end{equation}
+The actual minimum here is the joint minimum with
+older roots included, even though the older Haar
+integral may be performed first. The reference
+minimum is the one at the actual pins and boundary.
+This pays the source-dependent entropy of the
+completed-reference quotient on thermal pins.
+The remaining physical bad-region comparison includes
+its source-adjusted minimum and boundary bulk cost,
+nonthermal sectors and differentiated physical cutoffs.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -32384,7 +32777,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/5a1003cee7e2f9349106867051f08b3d4d2a033c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{5a1003cee7}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/cc77b4f035fba806046b98d0692656e29685b134/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{cc77b4f035}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -32578,6 +32971,13 @@ are analytic applications in the translated warm caps.
 \ymlean{WilsonHistoryLocalConfinement} restricts the
 aligned inherited curvature guard to contacts meeting
 the chosen free-root support.
+\ymprob{CoordinateTaylorExpectation} checks the bound
+on an expected increment from its supported quadratic
+remainder and signed coordinate means. Equations
+\eqref{eq:ym-full-domain-source-entropy} and
+\eqref{eq:ym-full-domain-reference-source} are the
+analytic full-Haar applications, with exact global
+minimum shifts and both regional normalizations.
 \ymlean{WilsonHistoryHessianUpper} gives the upper form
 \eqref{eq:ym-history-second-hessian-upper}.
 \ymlean{WilsonConditionalWindingSource} bounds the projected diameter

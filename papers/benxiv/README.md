@@ -1648,8 +1648,15 @@ costs at most a constant per source face after the exact stationary
 cost change is subtracted. Lean localizes the aligned Hessian
 guard to inherited contacts meeting the free mask. A noncommuting
 boundary holonomy can force a bad face even with flat exterior
-plaquettes. The physical mask normalization and running-step
-estimates remain open.
+plaquettes. For sufficiently small fixed retained chords and
+pin angles, the actual full two-kernel source entropy is at
+most a constant per selected plaquette after subtracting the
+exact global minimum shift. The thermal same-variable quotient
+with the completed reference pays the entropy of its source
+change after retaining both minima. Arbitrary exterior data
+enter the pointwise minimum and root moment through exponentially
+weighted local curvature and pin debits. The physical mask
+normalization and running-step estimates remain open.
 
 ## Status discipline
 
