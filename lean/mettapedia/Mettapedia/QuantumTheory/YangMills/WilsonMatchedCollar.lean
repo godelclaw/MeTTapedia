@@ -58,6 +58,22 @@ theorem matchedDensity_split (A R : C(X, ℝ)) (hA : ∀ x, 0 < A x)
   field_simp [hz]
   ring
 
+private theorem partition_le_of_weight_le_on (A R : C(X, ℝ)) (hR : ∀ x, 0 ≤ R x)
+    (E : Set X) (hE : MeasurableSet E)
+    {c C : ℝ} (hc : 0 < c) (hC : 0 ≤ C)
+    (hprob : c * (∫ x, A x ∂μ) ≤ ∫ x in E, A x ∂μ)
+    (hweight : ∀ x ∈ E, A x ≤ C * R x) :
+    (∫ x, A x ∂μ) ≤ (C / c) * (∫ x, R x ∂μ) := by
+  have hIA := CompactTransferGap.IntegralKernel.integrable_continuous_fun μ A.continuous
+  have hIR := CompactTransferGap.IntegralKernel.integrable_continuous_fun μ
+    (R.continuous.const_mul C)
+  have h := hprob.trans ((setIntegral_mono_on hIA.integrableOn hIR.integrableOn hE hweight).trans
+    (setIntegral_le_integral hIR (Filter.Eventually.of_forall (fun x => mul_nonneg hC (hR x)))))
+  rw [integral_const_mul] at h
+  rw [div_mul_eq_mul_div]
+  apply (le_div_iff₀ hc).mpr
+  rwa [mul_comm]
+
 /-- Positive actual mass on a common comparison set bounds the full
 partition ratio, with an explicit charge of the reciprocal of that mass. -/
 theorem partition_le_of_common_event (A R : C(X, ℝ)) (hA : ∀ x, 0 < A x)
@@ -66,20 +82,11 @@ theorem partition_le_of_common_event (A R : C(X, ℝ)) (hA : ∀ x, 0 < A x)
     (hprob : c * (∫ x, A x ∂μ) ≤ ∫ x in E, A x ∂μ)
     (hweight : ∀ x ∈ E, A x ≤ C * (A u₀ / R u₀) * R x) :
     (∫ x, A x ∂μ) ≤ (C / c) * matchedPartition μ A R u₀ := by
-  let b := C * (A u₀ / R u₀)
-  have hb : 0 ≤ b := mul_nonneg hC (div_pos (hA u₀) (hR u₀)).le
-  have hIA := CompactTransferGap.IntegralKernel.integrable_continuous_fun μ A.continuous
-  have hIR := CompactTransferGap.IntegralKernel.integrable_continuous_fun μ
-    (R.continuous.const_mul b)
-  have h := hprob.trans ((setIntegral_mono_on hIA.integrableOn hIR.integrableOn hE hweight).trans
-    (setIntegral_le_integral hIR (Filter.Eventually.of_forall (fun x => mul_nonneg hb (hR x).le))))
-  rw [integral_const_mul] at h
-  have hr : C / c * matchedPartition μ A R u₀ = (b * (∫ x, R x ∂μ)) / c := by
-    unfold matchedPartition b
-    ring
-  rw [hr]
-  apply (le_div_iff₀ hc).mpr
-  rwa [mul_comm]
+  have h := partition_le_of_weight_le_on μ A R (fun x => (hR x).le) E hE hc
+    (mul_nonneg hC (div_pos (hA u₀) (hR u₀)).le) hprob hweight
+  convert h using 1
+  unfold matchedPartition
+  ring
 
 theorem integral_matchedDensity_eq (A R : C(X, ℝ)) (hA : ∀ x, 0 < A x)
     (u₀ : X) (B : C(X, ℝ)) :
@@ -108,7 +115,73 @@ theorem integral_matchedDensity_le (A R : C(X, ℝ)) (hA : ∀ x, 0 < A x)
   exact mul_le_mul_of_nonneg_right ((div_le_iff₀
     (matchedPartition_pos μ A R hA hR u₀)).mpr h) hBμ
 
+/-- The reference when a trial replaces some coordinates and leaves the
+others as arguments. The matching factor varies with those arguments. -/
+def trialMatchedWeight (A R : C(X, ℝ)) (hR : ∀ x, 0 < R x) (trial : C(X, X)) :
+    C(X, ℝ) :=
+  ⟨fun x => (A (trial x) / R (trial x)) * R x,
+    (((A.continuous.comp trial.continuous).div (R.continuous.comp trial.continuous)
+      (fun x => (hR (trial x)).ne')).mul R.continuous)⟩
+
+omit [CompactSpace X] [MeasurableSpace X] [BorelSpace X] in
+lemma trialMatchedWeight_pos (A R : C(X, ℝ)) (hA : ∀ x, 0 < A x)
+    (hR : ∀ x, 0 < R x) (trial : C(X, X)) (x : X) :
+    0 < trialMatchedWeight A R hR trial x :=
+  mul_pos (div_pos (hA (trial x)) (hR (trial x))) (hR x)
+
+/-- The common event can depend on both the varied coordinates and the
+collar variables. Its probability is measured under the full actual law. -/
+theorem integral_mask_div_trialMatchedWeight_le (A R : C(X, ℝ)) (hA : ∀ x, 0 < A x)
+    (hR : ∀ x, 0 < R x) (trial : C(X, X)) (B : C(X, ℝ)) (hB : ∀ x, 0 ≤ B x)
+    (E : Set X) (hE : MeasurableSet E) {c C : ℝ} (hc : 0 < c) (hC : 0 ≤ C)
+    (hprob : c * (∫ x, A x ∂μ) ≤ ∫ x in E, A x ∂μ)
+    (hweight : ∀ x ∈ E, A x ≤ C * trialMatchedWeight A R hR trial x) :
+    (∫ x, A x * B x ∂μ) / (∫ x, trialMatchedWeight A R hR trial x ∂μ) ≤
+      (C / c) * expectation μ A B := by
+  let P := trialMatchedWeight A R hR trial
+  have hP := trialMatchedWeight_pos A R hA hR trial
+  have hZ := partition_pos μ P hP
+  have h := partition_le_of_weight_le_on μ A P (fun x => (hP x).le) E hE hc hC hprob hweight
+  have hBμ : 0 ≤ expectation μ A B := by
+    unfold expectation
+    exact div_nonneg (integral_nonneg (fun x => mul_nonneg (hA x).le (hB x)))
+      (partition_pos μ A hA).le
+  change (∫ x, A x * B x ∂μ) / (∫ x, P x ∂μ) ≤ _
+  calc
+    _ = ((∫ x, A x ∂μ) / (∫ x, P x ∂μ)) * expectation μ A B := by
+      unfold expectation
+      field_simp [(partition_pos μ A hA).ne', hZ.ne']
+    _ ≤ _ := mul_le_mul_of_nonneg_right ((div_le_iff₀ hZ).mpr h) hBμ
+
 end Comparison
+
+section Fiber
+
+variable {Y X : Type*} [TopologicalSpace Y] [CompactSpace Y] [SecondCountableTopology Y]
+    [MeasurableSpace Y] [BorelSpace Y]
+    [TopologicalSpace X] [CompactSpace X] [SecondCountableTopology X]
+    [MeasurableSpace X] [BorelSpace X]
+    (ν : Measure Y) (μ : Measure X) [IsProbabilityMeasure ν] [IsProbabilityMeasure μ]
+
+/-- Integrating the matched weight gives the actual trial weight times
+the reference fiber partition divided by its value at that same trial. -/
+theorem integral_trialMatchedWeight_fiber (A R : C(Y × X, ℝ))
+    (hR : ∀ x, 0 < R x) (u₀ : X) :
+    (∫ z, trialMatchedWeight A R hR
+      ⟨fun z => (z.1, u₀), continuous_fst.prodMk continuous_const⟩ z ∂(ν.prod μ)) =
+      ∫ y, A (y,u₀) * ((∫ x, R (y,x) ∂μ) / R (y,u₀)) ∂ν := by
+  let P := trialMatchedWeight A R hR
+    ⟨fun z => (z.1, u₀), continuous_fst.prodMk continuous_const⟩
+  have hi := CompactTransferGap.IntegralKernel.integrable_continuous_fun (ν.prod μ) P.continuous
+  change (∫ z, P z ∂(ν.prod μ)) = _
+  rw [integral_prod _ hi]
+  congr 1
+  funext y
+  change (∫ x, (A (y,u₀) / R (y,u₀)) * R (y,x) ∂μ) = _
+  rw [integral_const_mul]
+  ring
+
+end Fiber
 
 section Cavity
 
