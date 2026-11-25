@@ -2483,8 +2483,12 @@ end Mettapedia
 #check Mettapedia.Combinatorics.PolymerGas.sum_excursionSectorWeight
 #check Mettapedia.Combinatorics.PolymerGas.familyWeightSum_union_le
 #check Mettapedia.ProbabilityTheory.CutoffAvoidance.marked_le_scaled_partition
+#check Mettapedia.ProbabilityTheory.CutoffAvoidance.sum_shared_cutoff_products_eq
+#check Mettapedia.ProbabilityTheory.CutoffAvoidance.sum_shared_marked_mass_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.abs_loop_chord_sub_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.rectangle_chord_le_sum_faces
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.loop_chord_ge_of_strip
+#check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.loop_chord_le_of_filled_layer
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.sum_sq_strip_loss_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.holonomy_solvePivot
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.integral_solvePivots

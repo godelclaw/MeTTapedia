@@ -6,6 +6,7 @@ Authors: Oruzi
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.Topology.ContinuousMap.Algebra
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -15,6 +16,8 @@ A one-mark estimate under arbitrary cutoffs outside its neighborhood
 controls the normalization when nearby cutoffs are imposed as well.
 The proof is the finite avoidance induction for the lopsided local lemma,
 applied directly to continuous cutoff weights taking values in [0,1].
+The two-copy expansion also permits summing shared cutoff labels before
+normalization.
 -/
 
 open MeasureTheory
@@ -175,5 +178,36 @@ theorem marked_ratio_le {g : ι → C(X, ℝ)}
   have hp : 0 < r ^ (T.card - F.card) := pow_pos hr _
   have hz := (mul_pos hp hF).trans_le hT
   exact (div_le_iff₀ hz).mpr (marked_le_scaled_partition μ hg hM hFT hr hK hT hmark)
+
+/-- Summing the same binary cutoff labels on two fields retains one local
+agreement factor per cutoff site. -/
+theorem sum_shared_cutoff_products_eq (s : Finset ι) (g h : ι → ℝ) :
+    (∑ t ∈ s.powerset,
+      ((∏ i ∈ t, g i) * ∏ i ∈ s \ t, (1 - g i)) *
+        ((∏ i ∈ t, h i) * ∏ i ∈ s \ t, (1 - h i))) =
+      ∏ i ∈ s, (g i * h i + (1 - g i) * (1 - h i)) := by
+  rw [Finset.prod_add]
+  apply Finset.sum_congr rfl
+  intro t _
+  simp only [Finset.prod_mul_distrib]
+  ring
+
+/-- Independent positive masses with a shared label restriction can be
+bounded using the product of the unlabelled sums and the common partition.
+The sector contributions on the left remain defined at zero sector mass. -/
+theorem sum_shared_marked_mass_le {κ : Type*} (s : Finset κ)
+    {a b : κ → ℝ} {Z N p : ℝ} (hZ : 0 < Z)
+    (ha : ∀ i ∈ s, 0 ≤ a i) (hb : ∀ i ∈ s, 0 ≤ b i)
+    (hN : (∑ i ∈ s, a i) ≤ N) (hp : (∑ i ∈ s, b i) ≤ Z * p) :
+    (∑ i ∈ s, a i * b i) / Z ^ 2 ≤ (N / Z) * p := by
+  have hNp : 0 ≤ N := (Finset.sum_nonneg ha).trans hN
+  have hprod : (∑ i ∈ s, a i * b i) ≤ N * (Z * p) := calc
+    _ ≤ ∑ i ∈ s, a i * (∑ j ∈ s, b j) :=
+      Finset.sum_le_sum fun i hi => mul_le_mul_of_nonneg_left (Finset.single_le_sum hb hi) (ha i hi)
+    _ = (∑ i ∈ s, a i) * (∑ j ∈ s, b j) := (Finset.sum_mul _ _ _).symm
+    _ ≤ N * (∑ j ∈ s, b j) := mul_le_mul_of_nonneg_right hN (Finset.sum_nonneg hb)
+    _ ≤ N * (Z * p) := mul_le_mul_of_nonneg_left hp hNp
+  refine (div_le_div_of_nonneg_right hprod (sq_nonneg Z)).trans_eq ?_
+  field_simp
 
 end Mettapedia.ProbabilityTheory.CutoffAvoidance
