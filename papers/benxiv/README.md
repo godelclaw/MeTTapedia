@@ -1718,6 +1718,18 @@ class. The ratio to the literal matched denominator retains that
 denominator explicitly. Its full multi-region response estimate and
 the larger retained-debit class remain open.
 
+At every flat holonomy the completed reference and incoming quadratic
+are matched by translating the older variables. Lean checks both the
+Gaussian fiber identity and the translation of the literal rooted Haar
+fiber. The analytic supported mismatch bound integrates all older Haar
+on a thermal current chart, uniformly over erasure masks and through
+four current-link responses. The auxiliary matched comparison has
+another regime. A periodic strict trial gives a positive density of
+rough current roots even with common good cuts, uniformly over the
+repeated tori. An exterior cavity estimate still prices angular
+failures away from the erased cores. Controlling the rough bulk
+interfaces is the remaining matched normalization problem here.
+
 ## Status discipline
 
 - “Proved” means a theorem about the stated object was checked in the relevant

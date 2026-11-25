@@ -4907,6 +4907,21 @@ regular partition. The multi-region differentiated ratio to the
 frozen matched reference and the larger retained-debit class remain
 open.
 
+[WilsonMatchedCollar.lean](WilsonMatchedCollar.lean) identifies the
+completed reference Hessian at every flat current holonomy. One older
+translation matches the two incoming Gaussian fibers for every
+erasure and every common current factor. The lower bound on current
+mass survives with rate `4 * uniformConditionalRate 4`. The exact
+rooted Haar translation also keeps the nonlinear trial partition and
+its common source. The analytic sector calculation gives a supported
+four-response mismatch bound after integrating the entire older layer,
+on a thermal current chart about an arbitrary flat field. An exact
+periodic trial and Haar-tube estimate show that the auxiliary matched
+law can instead have a positive density of rough current roots.
+Outside a protected core, the conditional occupation estimate survives
+when the good cuts are in the fixed exterior. The matched rough bulk
+and its supported interface remain part of the running estimate.
+
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any
 flat retained field, including flat holonomy. A configuration of large

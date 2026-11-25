@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9f118518d11de8ce151bdd40515bbd74be013411/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9f118518d11de8ce151bdd40515bbd74be013411/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9f118518d11de8ce151bdd40515bbd74be013411/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9f118518d11de8ce151bdd40515bbd74be013411/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0037a816822afe34757e63b1c4697f24fc739403/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0037a816822afe34757e63b1c4697f24fc739403/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0037a816822afe34757e63b1c4697f24fc739403/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0037a816822afe34757e63b1c4697f24fc739403/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -28234,6 +28234,388 @@ collections of matched regions, and the
 larger retained-debit case, remain obligations
 of the running contract.
 
+\paragraph{An exact older shift at a flat holonomy.}
+\label{par:ym-matched-older-shift}
+For a flat current background \(B\), let
+\(Q_B(A,x)=\|\mathtt{rowL}(B;A,x)\|^2/2\) be the
+incoming quadratic, with the unit Wilson coefficient
+and width coefficient four. The older coordinates
+\(x\) are independent rooted directions. Write
+\(q_B(A)=\min_x Q_B(A,x)\). The complete integer-path
+reference has quadratic part \(q_B\) at every flat
+\(B\), with all three colors and winding holonomies
+included. For every pair \(A,A_0\) there is one
+older translation \(\delta\) such that, for every \(x\),
+\begin{equation}\label{eq:ym-matched-older-quadratic-shift}
+ Q_B(A_0,x+\delta)+q_B(A)-q_B(A_0)=Q_B(A,x).
+\end{equation}
+Use the difference of the two minimizing older
+shifts. The older Gaussian integrals are therefore
+equal with any common factor at \(A\), including
+the outgoing weight, source and current cutoff.
+For a rooted current tangent at \(\operatorname{referenceLift}V\)
+and flat \(V\), the sum with the next soft quadratic
+retains the Hessian lower bound \(4\gamma\) on
+current coordinate mass, uniformly in the trial.
+\ymlean{WilsonMatchedCollar} checks the translation,
+the fiber identity and this lower bound, with
+arbitrary finite older depth in the quadratic statements.
+
+The same type of translation is available in the
+literal first incoming Haar integral. At fixed
+current \(U\) and trial \(U^\circ\), multiply the
+older root variables by any group field chosen
+at this pair. Product probability Haar is unchanged.
+\path{integral_translated_matchedFiber_eq} gives the
+actual older weight at \(U^\circ\) times the
+reference difference factor
+\(\exp[-\beta'(E^\natural(U)-E^\natural(U^\circ))]\).
+The outgoing weight, source and cutoffs at \(U\)
+remain common. The identity includes zero means and
+uses the same older Haar reference before and after
+the translation.
+
+\paragraph{The full older mismatch on a thermal current chart.}
+\label{par:ym-matched-older-supported}
+Let \(B\) be any flat field on the current torus,
+\(U_z=e^z B\) with independent current link logarithms,
+and \(h=Kp/\sqrt\beta\) for fixed \(K,p_0\geq1\)
+and \(p=p_0(1+\log\beta)^2\).
+Use the actual first incoming Haar marginal \(W_1\)
+at width \(4\beta\) and \(E^\natural=\mathtt{integerEnergy}(0,\mathrm{univ})\).
+Fix \(b\geq0\), and let \(0\leq\beta'\leq\beta\) with
+\(\beta-\beta'\leq b\). For \(\|z\|_\infty\leq h\)
+there is an exact supported expansion
+\begin{equation}\label{eq:ym-matched-older-supported}
+ -\log\frac{W_1(U_z)}{W_1(B)}-\beta' E^\natural(U_z)
+       =\sum_\Gamma r_\Gamma(z).
+\end{equation}
+Keep the declared physical supports of the older
+integration, with the current arguments marked at
+their fine representatives. Use \(W_2\) of
+\hyperref[par:ym-guarded-fixed-caps]{the supported fixed-cap expansion}.
+The absolute incidence row of the coefficients,
+with the first four thermally scaled ordered
+current-link responses, is at most
+\begin{equation}\label{eq:ym-matched-older-err}
+ \epsilon_\beta=C\left[
+   \beta h^3+(1+b)h^2+h+
+   D_{\bar p}^{\,3}\bar p^3/\sqrt\beta+
+   D_{\bar p}e^{-c\bar p^2}\right],
+ \qquad
+ D_{\bar p}=\exp\!\big(C_0(1+\log(2+\bar p))^4\big).
+\end{equation}
+Here \(\bar p=\Lambda p\), with \(\Lambda\) fixed
+before the coupling, the current and older volumes,
+\(B\), link choices and unit frames. The ordered
+word norm uses the factors \(\beta^{-k/2}/k!\)
+of \hyperref[par:ym-smooth-angular-activities]{the smooth sector expansion}.
+Suprema over \(z\) and the frames are taken before
+the incidence sum. The cut scale \(\bar p/\sqrt\beta\)
+is used only to integrate the older angular sectors.
+In the stated window, \(\epsilon_\beta\) tends to
+zero. The flat normalization \(W_1(B)\) is exact
+and retains its holonomy dependence.
+
+\emph{Fixed older coordinates and the common quadratic.}
+Use the older rooted reference at \(B\), held fixed
+while \(z\) varies. Denote the exact log cost there by
+\(\mathcal H_\beta(x,z)\), including the older Haar
+log density relative to its value at zero. Put
+\[
+ f(z)=\beta^{-1}D_x\mathcal H_\beta(0,z),\quad
+ P(z)=\beta^{-1}D_x^2\mathcal H_\beta(0,z),\quad
+ q_\beta(z)=\mathcal H_\beta(0,z)
+       -\tfrac{\beta}{2} f(z)^{\mathsf T}P(z)^{-1} f(z).
+\]
+The aligned classical older precision has lower rate
+\(\mathtt{kineticRate}(4)\) by \path{root_classical_gap},
+and upper rate \(234\) by
+\path{fixedChartAction_aligned_upper}. Its range and
+retained reads fit the finite stencil bounds of
+\hyperref[par:ym-sourced-supported-inverse]{the aligned inverse}.
+The mask-free inverse and all its identity-padded
+restrictions thus have the same supported series
+construction, using the weaker spectral interval
+there. The normalized radial and Haar corrections
+cost \(O(\beta^{-1})\) in the scaled precision.
+The one-layer analytic rows of
+\hyperref[par:ym-older-centered-responses]{the older comparison}
+give \(O(h)\) for the \(z\)-dependent perturbation,
+uniformly also on a fixed multiple of the chart
+radius used for the ordered probes. Inverting by the
+supported Neumann series gives the quadratic trial
+\(-P(z)^{-1}f(z)\) with row \(O(h)\).
+
+Let \(P_{\rm cl}\) be the aligned classical precision
+and \(K_{\rm cl}\) its mixed block. The first term
+of \(f(z)\) is \(K_{\rm cl}z\), with weighted
+coefficient remainder \(O(h^2+\beta^{-1}h)\).
+The zeroth old-slot term
+\(\mathcal H_\beta(0,z)\) keeps the actual normalized
+kernel. By these analytic rows, the degree-two
+classical part of \(q_\beta(z)-q_\beta(0)\) is
+\(\beta q_B(z)\), with remainder \(O(\beta h^3+h^2)\).
+The latter includes the radial and Haar effects on
+the minimizing lift. The completed reference has
+the same quadratic part by
+\eqref{eq:ym-matched-older-quadratic-shift}.
+Thus \(q_\beta(z)-q_\beta(0)-\beta'E^\natural(U_z)\)
+has supported row \(O(\beta h^3+(1+b)h^2)\).
+All coefficient substitutions attach a labeled
+argument series at a link of the primitive factor.
+The union bound for the Steiner length pays the
+resulting supports. This is the product principle
+for weighted field-map norms in
+\cite[Corollary~3.3 and Proposition~4.1]{balaban-field-map-fixed-point}.
+In that result the nonlinear part has degree at
+least two in the unknowns, the field radii bound
+the map, and the primed coefficient norm bounds
+its contraction. Here the inverse and the actual
+kernel rows establish the bounds on the Wilson
+polydiscs. A scalar field-map theorem alone gives
+no Haar-sector estimate.
+
+The determinant difference uses
+\(F=P(0)^{-1}(P(z)-P(0))\) and the absolutely
+convergent trace series of \(\log(1+F)\).
+The coefficient incidence inequality for products
+costs at most \(m\|F\|_{\#,6}^{m-1}
+\|F\|_{\mathrm{inc},6}\) in the \(m\)-th power.
+Both norms are \(O(h)\), so the determinant
+difference has row \(O(h)\). At \(z=0\) the
+determinant is kept in the reference value.
+
+\emph{All older angular sectors.}
+Use \(\bar\theta=\bar p/\sqrt\beta\) in the older
+root classification, whose variables are relative
+to the fixed aligned origin. The inherited plaquette
+chords are at most \(4h\). The full group minimum
+from \hyperref[par:ym-older-centered-responses]{the older comparison}
+and the quadratic trial both have log norms at
+most \(C_B h\), with \(C_B\) uniform over flat
+holonomy. Choose \(\Lambda\) so that \(4h\) and
+\(C_B h\) fit the inherited-curvature and pin margins
+of \eqref{eq:ym-sector-centered-barrier} and
+\eqref{eq:ym-angular-sector-bulk} at \(\bar\theta\).
+The older centered group cost lower bound there
+uses the one-kernel \(c_D\) and \(C_{\rm cl}\) of
+the older comparison. The log-Haar score at the
+quadratic trial is \(O(\beta h^2+h)\) per row by the
+third contact bound. No other layer, source, or
+physical good cutoff occurs inside this older integral.
+
+Apply the common quadratic and smooth angular
+construction to this one-layer law. Its finite-range
+rows use at most \(33\) rooted arguments per factor.
+The proof of \eqref{eq:ym-mask-pressure-row} applies
+with the same precision interval and coefficient
+row bounds just checked. Using \(q_\beta\) in the
+exponent, the smooth-cap pressure has \(W_2\)
+row at most
+\(C[D_{\bar p}^3\bar p^3/\sqrt\beta+
+D_{\bar p}e^{-c\bar p^2}]\).
+The correction using the exact cost at the trial
+would differ by \(O(\beta h^3)\).
+The older cube counts and fixed-origin mass
+comparison are bounded by the corresponding
+two-layer counts at the same guard. The sole
+uncut restoration costs are the original short
+factors and the supported terms induced by the
+masked regular normalization. The crossing terms
+of the original source are absent.
+The construction of
+\eqref{eq:ym-angular-connected-gas}--\eqref{eq:ym-angular-connected-row}
+therefore gives a supported log correction of
+row \(C e^{-c\bar p^2}\), with no physical seed
+markers needed. This sums all the older group
+coordinates. The original Haar charge
+\(h_\beta^{|I|}\) and the aligned kernel scalar
+are the same at \(z\) and \(0\).
+Subtracting the two log expansions term by term
+gives \eqref{eq:ym-matched-older-supported}.
+The coefficient estimates on padded probe
+windows give the stated four ordered responses.
+They differentiate the current links with the
+flat reference fixed.
+
+For the current core erasure \(U^\circ=e^{Mz}B\),
+\(M\) setting the coordinates in \(D\) to zero,
+fold the older integration in the matched law.
+With the outgoing, source and cut factors kept
+at \(U\), the resulting weights \(A_*,A\) satisfy
+\begin{equation}\label{eq:ym-matched-older-erasure}
+ \log(A_*/A)=
+   \sum_{\Gamma:\,\Sigma_\Gamma\cap D\ne\varnothing}
+       [r_\Gamma(z)-r_\Gamma(Mz)]
+\end{equation}
+before multiplying by any common vanishing cutoff.
+This follows from the exact incoming fold and
+the cancellation of the reference difference.
+Every summand still declares its original physical
+support. Its four-response row is at most twice
+the corresponding original row. In particular
+the log ratio in absolute value is at most
+\(2\epsilon_\beta |D|\) on the thermal current chart
+for every mask, with the whole older layer integrated.
+The analytic expansion and its bound are independent
+of the size and arrangement of the erased core.
+They leave the region with rough current variables
+in the literal denominator.
+
+\paragraph{A positive density of rough roots in the matched law.}
+\label{par:ym-matched-rough-density}
+Consider the periodic strict trial with the flat
+exterior plaquettes from
+\hyperref[par:ym-collar-reverse-obstruction]{the reverse comparison}.
+Keep the actual common good cuts \(G\) of that
+example, \(V=1\), two widths \(4\beta\), and zero
+source. One can use a single coupling threshold
+for every repeated torus \(L\geq3\). Indeed the
+full Haar tube in the rooted charts with each angle
+at most \(\beta^{-1}\) from its trial coordinate
+has measure at least
+\((c_{\rm H}\beta^{-3})^{833L^4}\), with fixed
+\(0<c_{\rm H}\leq1\). There are \(49\) current
+and \(16\cdot49\) older roots per retained cell.
+The ordered shortest factors and the complete
+absolute winding response row give a global
+classical cost change at most \(C_\star L^4/\beta\)
+on that tube. For the reference, change one link
+at a time along geodesics and use its uniform
+first contact bound. Erasing the trial targets
+fixes the corresponding identity links throughout.
+The exterior good cuts and all the strict seed
+cutoffs equal one there for large \(\beta\).
+
+The exact normalized radial corrections cost
+at most \(68L^4\operatorname{kernelCorrection}(4\beta)\),
+counting the two sets of rows. A decrement of
+\(\beta'\) from \(\beta\) by at most \(b\) adds a
+bound \(C_bL^4\) from the uniform reference row.
+All these costs and
+\(833(3\log\beta-\log c_{\rm H})L^4\) together
+are below \((3/20)\beta L^4\) at a threshold
+independent of \(L\). The strict rational trial
+has cost below \(-(3/10)L^4\). The exact actual
+partition is at most one in the shared aligned
+units. Thus \(Z_{*,D}(G)\ge e^{(3/20)\beta L^4}Z_A(G)\)
+uniformly over these volumes.
+
+Choose a fixed angle \(h_*>0\) within the
+first incoming response chart of
+\eqref{eq:ym-older-centered-response-row}.
+Let \(N_{h_*}(U)\) count the current roots of
+angle greater than \(h_*\). Set just these
+roots to one to obtain \(U^{\rm sm}\).
+Changing \(m\) links changes \(\log W_1\) by at
+most \(8\beta m\), using the actual normalized
+incoming insertion in
+\eqref{eq:ym-incoming-trial-insertion}. Write
+\(C_D=8+\pi C_E\), where \(C_E\) is the uniform
+unit-link first derivative bound for \(E^\natural\)
+from its complete word moment. The full matched
+log ratio at \(U\) differs from that at
+\(U^{\rm sm}\) by at most \(2 C_D\beta N_{h_*}(U)\).
+The repair of the erased field changes at most
+the same number of links. Connect \(U^{\rm sm}\)
+to its erased field by the arcs of length at most
+\(h_*\) at the roots of \(D\).
+The first response of the complete incoming
+mismatch in \eqref{eq:ym-older-centered-response-row}
+costs \(C_{\rm in}(\beta h_*^3+(1+b)h_*)|D|\)
+on these arcs. Since \(|D|\leq24L^4\), choose
+\(24 C_{\rm in}h_*^3\leq3/160\) and
+\(24 C_{\rm in}(1+b) h_*\leq(3/160)\beta\)
+at the uniform floor. Fix \(\zeta=3/(160 C_D)>0\).
+The ratio on the event \(N_{h_*}(U)\leq\zeta L^4\)
+is at most \(e^{(3/40)\beta L^4}\).
+Integration with the common good cuts and division
+by the literal matched partition give
+\begin{equation}\label{eq:ym-matched-rough-density}
+ \mathbb P_{*,D,G}\{N_{h_*}(U)\leq\zeta L^4\}
+             \leq e^{-(3/40)\beta L^4}.
+\end{equation}
+This is an analytic consequence of the exact
+periodic arithmetic trial and the full older
+first response. The angle, density and coupling
+threshold precede volume.
+The matched law can therefore have a macroscopic
+rough current region despite its flat quadratic
+gap. Treating that region as a dilute correction
+under the matched measure cannot justify
+reconstructing the physical activity. The
+one-sided bound for the actual marked numerator
+is consistent with this concentration. The
+remaining supported comparison needs to retain
+the rough current bulk integral and bound its
+interfaces to the thermal exterior.
+
+\paragraph{Angular occupation outside a matched core.}
+\label{par:ym-matched-cavity-occupation}
+Use the actual first-entry joint Haar law \(A^\#\)
+on the smaller thermal class of
+\hyperref[par:ym-separated-good-cuts]{the common-cut comparison},
+with both kernels, the complete selected source and
+thermal original pins. Use the literal exponent
+\(\Delta_D\) of \eqref{eq:ym-cut-collar-lift}.
+Allow any erasure set \(D\). For \(0\leq u\leq1\)
+consider the normalized law with weight
+\(A^\#e^{u\Delta_D}J_G\).
+For a finite set \(T\) of free roots of either
+layer take the free cavity \(P=N_R(T)\) in projected
+distance. Require \(d_0(T,D)>3R+4\) and each
+common good cut to miss \(P\). The family \(G\)
+can be arbitrary in the conditioned exterior.
+Use \(R=\lceil C_R(1+\log\beta)\rceil\) with
+\(C_R\) large and fixed.
+
+At every fixed exterior, changing the variables
+of \(P\) leaves all short increments of \(\Delta_D\)
+constant. The only variable terms are completed
+integer-path reference terms touching both \(P\)
+and \(D\). Each such term has word cost at least
+\(2R\) by the projected support bound. Count the
+term at one root of \(P\) and use the same
+\(32\eta\) tail as in the two-core comparison.
+This bounds the conditional oscillation of
+\(u\Delta_D\) by
+\(C\beta |P| e^{-64\eta R}\).
+The constant portion cancels from the exact
+conditional probability. Hence the Radon--Nikodym
+ratio to the actual \(A^\#\) cavity law is bounded
+above by \(\exp(C\beta Q(R)e^{-64\eta R}|T|)\),
+where \(|P|\le Q(R)|T|\). The bound precedes
+the geometry of \(D\), including its cardinality.
+
+Take \(\rho=\theta/16\) as in
+\eqref{eq:ym-shared-cuts-angular}.
+The old and current new pins at distance at
+least \(R\) from \(T\) contribute at most
+\(C e^{-a_0R/2}|T|\) to the local label sum in
+\eqref{eq:ym-full-domain-local-root-moment}.
+The original labels satisfy the same small
+thermal bound as in the common-cut comparison.
+With \(k_0=2\sigma_g/(16^2\pi^2)\) from that
+comparison, the angular failure pattern in the
+actual cavity thus has mass at most
+\(e^{-k_0p^2|T|/2}\). At the uniform floor take
+\(C\beta Q(R)e^{-64\eta R}\le k_0p^2/4\).
+The bounded conditional ratio and then integration
+of the literal exterior law give
+\begin{equation}\label{eq:ym-matched-cavity-occupation}
+ \mathbb P_{u,D,G}\{\|\log w_i\|>\rho
+                    \text{ for every }i\in T\}
+       \le e^{-k_0p^2|T|/4}.
+\end{equation}
+Exterior values where \(J_G=0\) have zero mass.
+This allows a protected rough region in the
+matched law while pricing new angular failures
+away from it. The connected interface expansion
+for the actual bulk law of the protected regions
+and the good cuts that meet these cavities still
+requires an estimate.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -36026,7 +36408,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/9f118518d11de8ce151bdd40515bbd74be013411/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{9f118518d1}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/0037a816822afe34757e63b1c4697f24fc739403/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{0037a81682}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -36212,6 +36594,19 @@ apply these identities and the checked weighted
 connected-set majorant analytically. The literal
 matched quotient remains in
 \eqref{eq:ym-angular-matched-insertion}.
+\ymlean{WilsonMatchedCollar} proves
+\path{integral_translated_matchedFiber_eq},
+\path{matchedQuadratic_eq_completedReference_jet},
+\path{integral_matchedGaussian_eq} and
+\path{matchedFlat_current_gap}.
+The supported full older mismatch
+\eqref{eq:ym-matched-older-supported}--\eqref{eq:ym-matched-older-erasure}
+uses the common quadratic and the angular expansion analytically.
+The periodic trial implies extensive rough current occupation
+in the exact matched law by \eqref{eq:ym-matched-rough-density}.
+Equation~\eqref{eq:ym-matched-cavity-occupation} gives the
+local occupation bound under that law outside a guarded erasure set,
+with the common cuts in the conditioned exterior.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
@@ -39441,7 +39836,7 @@ and Gaussian fields}, Probability Theory and Related Fields
 T.~Balaban, J.~Feldman, H.~Kn\"orrer and E.~Trubowitz,
 \emph{Power Series Representations for Complex Bosonic Effective Actions.
 III. Substitution and Fixed Point Equations},
-Definition~2.3 and Proposition~4.1.
+Definition~2.3, Corollary~3.3 and Proposition~4.1.
 \url{https://arxiv.org/abs/1609.00961v1}.
 \bibitem{bbs-angular} A.~S. Bandeira, N.~Boumal and A.~Singer,
 \emph{Tightness of the maximum likelihood semidefinite relaxation
