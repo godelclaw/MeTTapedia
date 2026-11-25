@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ad690775a2566c12a2c581b4b66711ebbaa53e64/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ad690775a2566c12a2c581b4b66711ebbaa53e64/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ad690775a2566c12a2c581b4b66711ebbaa53e64/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ad690775a2566c12a2c581b4b66711ebbaa53e64/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/223f6dfd88f9fd1355ca1db2584379d240826d6c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/223f6dfd88f9fd1355ca1db2584379d240826d6c/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/223f6dfd88f9fd1355ca1db2584379d240826d6c/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/223f6dfd88f9fd1355ca1db2584379d240826d6c/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -33713,6 +33713,193 @@ the support norm. The exact current reference partition,
 its inverse with jets, and the reconstruction across
 mixed physical sectors still enter the signed reserve.
 
+\paragraph{Outgoing cost on the uncut even-seed fiber.}
+\label{par:ym-detour-outgoing-cost}
+Take a subset \(S\) of the positive faces based at even
+corners. In the ordered rooted chart, a face with directions
+\(\mu<\nu\) has three tree links and one root link
+\((x+e_\nu,\mu)\), in its inverse slot. These root links are
+distinct. Let \(D\) be their set. Fix the root exterior
+and the outgoing target \(V\). Write \(U(u)\) for the field
+on this fiber and \(W=U(w)\) for the trial, which can be
+the ordered exterior detour.
+For \(s=4\beta\), set \(M_D(u,w)=\sum_{i\in D}\psi(u_iw_i^{-1})\).
+Let \(\mathcal O_D(W)\) sum the exact relative kernel costs
+\(\mathcal K_s(M_\ell(W),V_\ell)\) over the outgoing rows
+whose mean reads a coordinate in \(D\).
+Use the complete reference \(E^\natural\), the selected
+complete winding energy \(E_{k,T}\), and the exact kernel
+in \(R_f\) of \eqref{eq:ym-detour-fiber-normalizer}, with
+\(\beta/2\leq\beta'\leq\beta\) and \(0\leq t\leq\sigma_E\).
+Write \(B_D=\int R_f(u)\,dH_D(u)/R_f(w)\).
+
+There are explicit constants \(\epsilon_0>0\) and \(C<\infty\),
+fixed before the torus, the masks, \(V\) and the exterior,
+with the following consequence for \(\beta\geq1\).
+If all physical plaquette chords at \(W\) are at most
+\(\epsilon\leq\epsilon_0\), then, with
+\(\lambda=1/557568\), \(\xi=\lambda/128\) and
+\(L(a)=\int e^{-a\psi(z)}\,dH(z)\),
+\begin{equation}\label{eq:ym-detour-outgoing-fiber}
+ B_D \leq
+ L(\lambda\beta/8)^{|D|}
+ \exp\bigl((1-\xi)\mathcal O_D(W)+C\beta\epsilon^2|D|\bigr).
+\end{equation}
+Thus the uncut integral of \(R_f\) retains the penalty
+\(\xi\mathcal O_D(W)\) from the trial. The rest of its trial
+weight, including the untouched outgoing rows and the kinetic
+vacuum, remains explicit. Any cutoff multiplier taking
+values in \([0,1]\) can be kept in the numerator with the
+same trial weight in the denominator. On the dense regular
+support above with trial bound \(13\theta\), the curvature
+charge is at most \(169Cp^2|D|\) once
+\(13\theta\leq\epsilon_0\).
+
+\emph{Exact kernel comparison.}
+For \(q\) in the unit ball and a unit quaternion \(v\),
+put \(a_v(q)=\|q\|-\langle v,q\rangle\).
+The identity
+\(\|q-\|q\|v\|^2=2\|q\|a_v(q)\) and the triangle inequality
+give \(a_v(q_*)\leq4a_v(q)+8\|q-q_*\|^2\) when
+\(\|q_*\|\geq1/2\). This allows a zero sample center.
+The exact radial remainder is nonnegative and is at most
+\(16(1-\|q_*\|)\) at the trial. Each rooted mean averages
+sixteen ordered two-link products. The chord bound for a
+product, Cauchy--Schwarz and exact pair incidence give
+\(\sum_\ell\|M_\ell(U)-M_\ell(W)\|^2\leq M_D/2\).
+There are at most \(2|D|\) touched outgoing rows. The
+256-face local curvature budget gives
+\(1-\|M_\ell(W)\|\leq32768\epsilon^2\) in every such row.
+For \(\epsilon\leq1/256\) the annulus condition then holds
+and the sum of the radial charges is at most
+\(2^{20}\epsilon^2|D|\). In particular,
+\[
+ \mathcal O_D(W)\leq4\mathcal O_D(U)+16\beta M_D
+                             +2^{20}\epsilon^2|D|.
+\]
+All untouched rows cancel in the log of \(R_f(u)/R_f(w)\).
+
+\emph{Kinetic increment.}
+Let \(d_e=\|q(U_e)-q(W_e)\|\) and
+\(c_p=\|q(U_p)-q(W_p)\|\), where \(q\) is the quaternion
+coordinate and \(U_p,W_p\) are plaquette holonomies.
+There is one changed physical link per rooted coordinate and
+\(\sum_e d_e^2=2M_D\). The distinct even faces give
+\(2M_D\leq\sum_p c_p^2\). Four oriented links per face and
+six faces per link give
+\(\sum_p c_p\leq6\sum_e d_e\) and
+\(\sum_p c_p^2\leq24\sum_e d_e^2\).
+
+Use \(B=\texttt{coefficientBudget}\),
+\(\delta_f=\texttt{factorDecayRate}\), and \(B_1=8B/\delta_f\).
+The weighted coefficient sum bounds the absolute coefficient row
+by \(B\) and its first length moment by \(B_1\), using
+\(x\leq e^x\) for \(x\geq0\). An integer winding connector
+of length \(|k|_1\) has chord difference bounded by the sum of
+the \(d_e\)'s along its ordered occurrences. For a chord
+transported from \(p+k\), first change the chord at its own
+base and then change the two unit transporters. The
+resulting difference is at most \(c_{p+k}\) plus \(2\epsilon\)
+times that occurrence sum. Each occurrence index is a site
+translation as \(p\) ranges over one plane. For either
+real coefficient row and for \(r=1,2\), the counting
+\(\ell^r\) norm of the row difference on that plane is at
+most \(B\|c\|_{\ell^r(\text{plane})}
++2\epsilon B_1\|d\|_{\ell^r}\).
+Repeated links and all windings remain in the occurrence sums.
+The trial row norm is at most \(B\epsilon\).
+
+Expand the squared chord and the two squared winding rows
+in each term of the complete energy around \(W\).
+The difference is the sum of the squared increments, with
+the original coefficients, and the cross term.
+For all faces the squared increments are at least
+\(\lambda M_D\), by the even-face witnesses. For every
+selected \(T\) and reference index they are at most
+\((24\lambda+96B^2+96\epsilon^2 B_1^2)M_D\).
+Indeed the two row squares come with a factor \(1/2\) per
+row, there are six planes, and
+\((x+y)^2\leq2x^2+2y^2\). The absolute cross term is at most
+\(F\epsilon\sum_e d_e\) with
+\(F=6\lambda+12B^2+24BB_1\) for \(\epsilon\leq1\), by the
+counting norm estimates. Put
+\[
+ \epsilon_0=\min\!\left(\frac{1}{256},
+              \sqrt{\frac{\lambda}{768(1+B_1^2)}}\right),
+ \qquad K=\frac{8F^2}{\lambda}.
+\]
+With \(\Lambda=\lambda+2B^2\) the frozen source rate
+satisfies \(96\sigma_E\Lambda\leq\lambda/8\).
+The choice of \(\epsilon_0\) pays the remaining
+\(96t\epsilon^2B_1^2 M_D\) by \(\lambda M_D/8\).
+Consequently the increment of the sourced kinetic energy,
+before multiplying by \(\beta'\), is at least
+\(3\lambda M_D/4-2F\epsilon\sum_e d_e\).
+Apply \(2F\epsilon d_e\leq(\lambda/8)d_e^2
++K\epsilon^2\) only to the changed links. After multiplying
+by \(\beta'\), the lower bound is
+\((\lambda/4)\beta M_D-K\beta\epsilon^2|D|\).
+
+Use \(4\xi\leq1\) and \(16\xi=\lambda/8\) to absorb
+\(\xi\mathcal O_D(W)\) in the sample cost and half of
+that kinetic lower bound. The radial charge contributes at
+most \(2^{20}\xi\beta\epsilon^2|D|\), so one can take
+\(C=K+2^{20}\xi\). The remaining displacement term
+integrates exactly to the product of \(L(\lambda\beta/8)\)
+by one-link Haar translation. This proves
+\eqref{eq:ym-detour-outgoing-fiber}.
+At a flat physical trial \ymlean{WilsonErasureReference}
+checks the complete estimate with zero curvature charge,
+all windings and the literal positive source. It also checks
+the exact comparison from a given kinetic increment,
+the annular bound, even-face witnesses, incidence estimates
+and source coefficient. The translated winding-row estimate
+above gives the analytic extension to nonflat trials.
+
+\paragraph{Curvature alone cannot bound the uncut trial ratio.}
+\label{par:ym-detour-outgoing-phase}
+Take one even root \(e=(e_1,0)\) in the cell of the origin
+and hold the outgoing field at the identity. In the trial
+take the flat pure gauge field induced by a coarse gauge
+equal to \(i\) at the coarse neighbor \(e_0\) and to \(1\)
+elsewhere. Here \(i\) is a fixed unit imaginary quaternion.
+The gauge is constant within each cell, so all tree links
+are the identity. The detour reproduces this trial from
+its exterior, since a flat field obeys every detour relation.
+Change only \(e\) to \(z\in SU(2)\). Its six incident faces
+have plaquette action \(\psi(z)\).
+Only two outgoing rows change, the direction-zero links
+from \(0\) and \(-e_0\) on the coarse torus. In each row one
+of the sixteen ordered pair words reads \(e\).
+The means are \((15+z)(-i)/16\) and \((15+z)/16\),
+with trial means \(-i\) and \(1\), respectively.
+
+At a flat trial the exact radial normalizer can only improve
+the log ratio from the change in pairing, since each trial
+center has unit norm and the radial log partition increases
+with radius. The nonnegative selected source also improves
+that ratio. The kinetic upper bound is
+\(\beta'E^\natural(U)\leq6\Lambda\beta\psi(z)\).
+\path{flat_trial_log_reference_lower} checks this inference
+from the pairing change and the action. In the two rows the
+pairing change is
+\((\operatorname{Im}_i z+\operatorname{Re} z-1)/16\).
+It follows that the log ratio is at least
+\(\beta(\operatorname{Im}_i z/4-(6\Lambda+1/4)\psi(z))\).
+Set \(a=[32(6\Lambda+1/4+1)]^{-1}\). On the
+chord cap of radius \(a/8\) about \(e^{ia}\),
+\(\operatorname{Im}_i z\geq3a/8\) and \(\psi(z)\leq a^2\).
+The cap has Haar mass \(m(a)>0\), independent of the torus.
+Hence \(B_{\{e\}}\geq m(a)e^{\beta a/16}\), although every
+physical plaquette of the detour trial is flat. This rules
+out an upper bound \(L(c\beta)\exp(Cp^2)\) with fixed
+\(c>0\) and finite \(C\) from small trial curvature alone
+at \(p=p_0(1+\log\beta)^2\). The example concerns the
+uncut reference and permits mismatch with the held field.
+The cut may remove the displayed cap. A spatial connected
+bound on the normalized reference and its reciprocal still
+requires localization of the retained angular mismatch.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -41505,7 +41692,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/ad690775a2566c12a2c581b4b66711ebbaa53e64/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{ad690775a2}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/223f6dfd88f9fd1355ca1db2584379d240826d6c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{223f6dfd88}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -41860,6 +42047,15 @@ enlarged supports are Lean-checked. The full older
 pressure and the short/long factorization
 \eqref{eq:ym-detour-supported-prior}--\eqref{eq:ym-detour-supported-interface}
 use the analytic angular expansion and trace identities.
+\ymlean{WilsonErasureReference} controls the exact uncut reference
+fiber on every even-seed submask with a flat physical trial.
+The bound includes a fixed fraction of the outgoing kernel cost
+and the product Haar thermal factor. The analytic winding-row
+argument extends it to \eqref{eq:ym-detour-outgoing-fiber}.
+The single-root example of
+\hyperref[par:ym-detour-outgoing-phase]{the outgoing mismatch test}
+shows why physical curvature alone cannot upper bound the
+uncut trial-relative normalization.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

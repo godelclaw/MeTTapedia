@@ -5049,6 +5049,17 @@ this enlargement in its coefficient norm. In the dense parity
 sector it gives an exact incoming ratio with local short factors and
 summable long factors, including the four ordered jets. The current
 reference denominator retains its own interface obligations.
+[WilsonErasureReference.lean](WilsonErasureReference.lean) bounds the
+full sourced reference Haar fiber on any submask of even seed roots
+at a flat physical trial. `even_root_chord_budget` uses the distinct
+single-root witness faces on the full group. With the frozen source rate
+and width `4 * beta`, `even_root_flat_reference_fiber_le` retains the
+fraction `wilsonReserve / 128` of the trial's outgoing cost in the
+unnormalized integral and keeps the exact product Haar thermal factor.
+The manuscript extends this bound analytically to small trial curvature.
+Its one-root example shows that flat trial curvature allows the uncut
+trial ratio to grow exponentially in `beta` if the outgoing fields are
+misaligned.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

@@ -1812,6 +1812,12 @@ at flat retention and first Wilson entry. Lean checks the exact reads
 and size and tree-length costs of the enlarged support. The analytic
 full older marginal then gives short detour factors paid by the seed
 price and long factors with a vanishing weighted incidence row.
+For even seed roots, Lean bounds the uncut reference fiber at flat
+physical trials, retaining a fixed fraction of the exact outgoing
+kernel penalty and the product Haar thermal factor. The manuscript
+extends the estimate to small trial curvature and gives a single-root
+example with exponential growth of the trial ratio at zero curvature.
+The example holds the outgoing target fixed and misaligned.
 Current reference normalization across mixed sectors and the running
 signed reserve remain open.
 
