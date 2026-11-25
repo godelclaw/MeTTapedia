@@ -476,12 +476,14 @@ end Wilson
 section ReverseComparison
 
 open StrongCouplingCrossing WilsonDyadicGeometry SU2WilsonAveragedBlock
-open SU2WilsonAveragedKernel (rho)
+open SU2WilsonBlockPilot (SU2)
+open SU2WilsonAveragedKernel (Z pairing rho weight weight_pos Z_pos)
 open SU2WilsonAveragedPaths (mean norm_mean_le)
 open SU2WilsonAveragedClassical (softPenalty softPenalty_nonneg continuous_softPenalty
   relativeKernelCost relativeKernelCost_ge relativeKernelCost_le
   sum_relativeKernelCost_eq_log_density kernelCorrection kernelCorrection_le_of_threshold)
 open SU2WilsonAveragedLaplace (History historyMeasure historyCost historyAction historyCost_bounds
+  historyCost_zero
   linkCount relativeDensity relativeDensity_le_one relativeDensity_pos integral_exp_neg_historyCost)
 open Finset
 open scoped Quaternion
@@ -539,6 +541,64 @@ private lemma outgoingCost_bounds (n : ℕ) {s : ℝ} (hs : 0 ≤ s) (V : Field 
   rw [← mul_sum] at lo
   rw [sum_add_distrib, ← mul_sum, sum_const, nsmul_eq_mul, card_univ] at hi
   exact ⟨lo, hi⟩
+
+/-- Changing the incoming targets changes just these linear kernel
+rows. The rows keep their actual path means, including a zero mean. -/
+def incomingPatch {n : ℕ} (s : ℝ) (D : Finset (Link 4 n)) (U U₀ : Field n)
+    (Y : Field (doubleIndex n)) : ℝ :=
+  s * ∑ l ∈ D, (pairing (U₀ l) (mean Y l) - pairing (U l) (mean Y l))
+
+private theorem relativeKernelCost_sub_target (s : ℝ) (q : ℍ) (v w : SU2) :
+    relativeKernelCost s q v - relativeKernelCost s q w =
+      s * (pairing w q - pairing v q) := by
+  unfold relativeKernelCost rho
+  rw [Real.log_div (weight_pos s q v).ne' (Z_pos s q).ne',
+    Real.log_div (weight_pos s q w).ne' (Z_pos s q).ne']
+  simp only [weight, ContinuousMap.coe_mk, Real.log_exp]
+  ring
+
+theorem historyCost_zero_sub_eq_incomingPatch {n : ℕ} (β α : ℝ)
+    (D : Finset (Link 4 n)) (U U₀ : Field n) (Y : Field (doubleIndex n))
+    (hD : ∀ l ∉ D, U₀ l = U l) :
+    historyCost n 0 β α (U,Y) - historyCost n 0 β α (U₀,Y) =
+      incomingPatch (α * β) D U U₀ Y := by
+  rw [historyCost_zero, historyCost_zero]
+  unfold SU2WilsonAveragedClassical.jointCost incomingPatch
+  rw [add_sub_add_left_eq_sub, ← Finset.sum_sub_distrib]
+  simp_rw [relativeKernelCost_sub_target]
+  rw [← Finset.mul_sum]
+  congr 1
+  exact (Finset.sum_subset (Finset.subset_univ D) (fun l _ hl => by rw [hD l hl, sub_self])).symm
+
+/-- Restore the literal older Haar field in the matched comparison.
+The common factors can contain the whole outgoing kernel, source and
+cutoffs. Only the positive factor at the trial is used in cancellation. -/
+theorem integral_incomingPatch_weight_eq {n : ℕ}
+    (β α β' : ℝ) (D : Finset (Link 4 n)) (U U₀ : Field n)
+    (hD : ∀ l ∉ D, U₀ l = U l) (E : Field n → ℝ) (a a₀ : ℝ) (ha₀ : a₀ ≠ 0) :
+    (∫ Y : History n 0, (Real.exp (-historyCost n 0 β α (U,Y)) * a) *
+      Real.exp (incomingPatch (α * β) D U U₀ Y - β' * (E U - E U₀))
+        ∂historyMeasure n 0) =
+      (relativeDensity n 0 β α U₀ * a₀ / (Real.exp (-β' * E U₀) * a₀)) *
+        (Real.exp (-β' * E U) * a) := by
+  have hsplit (Y : History n 0) :
+      (Real.exp (-historyCost n 0 β α (U,Y)) * a) *
+        Real.exp (incomingPatch (α * β) D U U₀ Y - β' * (E U - E U₀)) =
+      (Real.exp (-β' * (E U - E U₀)) * a) *
+        Real.exp (-historyCost n 0 β α (U₀,Y)) := by
+    rw [← historyCost_zero_sub_eq_incomingPatch β α D U U₀ Y hD]
+    rw [mul_right_comm, ← Real.exp_add, mul_right_comm _ a, ← Real.exp_add]
+    congr 2
+    ring
+  simp_rw [hsplit]
+  rw [integral_const_mul, integral_exp_neg_historyCost, mul_div_mul_right _ _ ha₀]
+  have hE : Real.exp (-β' * (E U - E U₀)) =
+      Real.exp (-β' * E U) / Real.exp (-β' * E U₀) := by
+    rw [← Real.exp_sub]
+    congr 1
+    ring
+  rw [hE]
+  ring
 
 variable {X : Type*} [TopologicalSpace X]
 
@@ -650,28 +710,27 @@ theorem reverse_trial_partition_ge_of_negative_cost
     change (∫ p : X × Y, Real.exp (-G β p) ∂(μ.prod olderHaar)) = _
     rw [integral_prod _ hi]
     apply integral_congr_ae (ae_of_all _ (fun x => ?_))
-    have hsplit (y : Y) : Real.exp (-G β (x,y)) =
-        Real.exp (-outgoingCost n (4*β) V (U x) -
-          β*(E (U x) - E (U (trial x)))) *
-          Real.exp (-historyCost (doubleIndex n) 0 β 4 (U (trial x),y)) := by
-      rw [← Real.exp_add]
-      congr 1
-      change -(historyCost (doubleIndex n) 0 β 4 (U (trial x),y) +
-        outgoingCost n (4*β) V (U x) + β*(E (U x)-E (U (trial x)))) = _
-      ring
-    simp_rw [hsplit]
-    rw [integral_const_mul, integral_exp_neg_historyCost]
-    change _ = (relativeDensity (doubleIndex n) 0 β 4 (U (trial x)) *
-      Real.exp (-outgoingCost n (4*β) V (U (trial x))) /
-      Real.exp (-β * E (U (trial x)) - outgoingCost n (4*β) V (U (trial x)))) *
-      Real.exp (-β * E (U x) - outgoingCost n (4*β) V (U x))
-    have he :
-        -outgoingCost n (4*β) V (U (trial x)) -
-          (-β * E (U (trial x)) - outgoingCost n (4*β) V (U (trial x))) +
-          (-β * E (U x) - outgoingCost n (4*β) V (U x)) =
-        -outgoingCost n (4*β) V (U x) - β*(E (U x) - E (U (trial x))) := by ring
-    rw [mul_div_assoc, ← Real.exp_sub, mul_assoc, ← Real.exp_add, he]
-    exact mul_comm _ _
+    let a (z : X) := Real.exp (-outgoingCost n (4*β) V (U z))
+    have hD : ∀ l ∉ (univ : Finset (Link 4 (doubleIndex n))), U (trial x) l = U x l :=
+      fun l hl => (hl (mem_univ l)).elim
+    calc
+      _ = ∫ y : Y, (Real.exp (-historyCost (doubleIndex n) 0 β 4 (U x,y)) * a x) *
+          Real.exp (incomingPatch (4*β) univ (U x) (U (trial x)) y -
+            β * (E (U x) - E (U (trial x)))) ∂olderHaar := by
+        apply integral_congr_ae (ae_of_all _ (fun y => ?_))
+        rw [← historyCost_zero_sub_eq_incomingPatch β 4 univ (U x) (U (trial x)) y hD]
+        dsimp only [a]
+        rw [← Real.exp_add, ← Real.exp_add]
+        congr 1
+        change -(historyCost (doubleIndex n) 0 β 4 (U (trial x),y) +
+          outgoingCost n (4*β) V (U x) + β * (E (U x) - E (U (trial x)))) = _
+        ring
+      _ = P x := by
+        rw [integral_incomingPatch_weight_eq β 4 β univ (U x) (U (trial x)) hD E
+          (a x) (a (trial x)) (Real.exp_ne_zero _)]
+        dsimp only [a]
+        rw [← Real.exp_add, ← Real.exp_add]
+        rfl
   change _ ≤ (∫ x, P x ∂μ) / ∫ x, A x ∂μ
   apply (le_div_iff₀ hZ).mpr
   rw [← hfold]

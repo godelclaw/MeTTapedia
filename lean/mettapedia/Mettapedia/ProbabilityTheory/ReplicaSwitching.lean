@@ -227,6 +227,43 @@ theorem abs_sum_mul_le_connected [Fintype V] [Fintype E]
   · rw [ite_eq_right ht, mul_zero, sum_bondWeight_mul_eq_zero support w b hw heven P Q F G hF hG hodd t ht,
       abs_zero]
 
+/-- A nonnegative localized weight on the second support stays in the
+connected sum. This applies to distinct local density factors in the two
+replicas, even when their ratio has no uniform bound. -/
+theorem abs_sum_mul_le_connected_weighted [Fintype V] [Fintype E]
+    (support : E → Finset V) (w : E → (V → Bool) → ℝ) (b : E → ℝ)
+    (hb : ∀ e, 0 ≤ b e) (hwb : ∀ e σ, b e ≤ w e σ)
+    (hw : ∀ e, DependsOn (w e) (support e : Set V))
+    (heven : ∀ e σ, w e (fun i => !(σ i)) = w e σ)
+    (P Q : Finset V) (F G : (V → Bool) → ℝ)
+    (hF : DependsOn F (P : Set V)) (hG : DependsOn G (Q : Set V))
+    (hodd : ∀ σ, F (fun i => !(σ i)) = -F σ)
+    {A : ℝ} (hFb : ∀ σ, |F σ| ≤ A) (hG₀ : ∀ σ, 0 ≤ G σ) :
+    |∑ σ : V → Bool, (∏ e, w e σ) * (F σ * G σ)| ≤
+      A * ∑ t : E → Bool, if connects support t P Q then
+        ∑ σ, bondWeight w b σ t * G σ else 0 := by
+  have hex : (∑ σ : V → Bool, (∏ e, w e σ) * (F σ * G σ)) =
+      ∑ t : E → Bool, ∑ σ, bondWeight w b σ t * (F σ * G σ) := by
+    simp_rw [← sum_bondWeight w b, sum_mul]
+    exact sum_comm
+  rw [hex, mul_sum]
+  apply (Finset.abs_sum_le_sum_abs _ _).trans
+  apply sum_le_sum
+  intro t _
+  by_cases ht : connects support t P Q
+  · simp only [ite_eq_left ht, mul_sum]
+    apply (Finset.abs_sum_le_sum_abs _ _).trans
+    apply sum_le_sum
+    intro σ _
+    have hweight := bondWeight_nonneg w b hb hwb σ t
+    rw [abs_mul, abs_mul, abs_of_nonneg hweight, abs_of_nonneg (hG₀ σ)]
+    calc
+      _ ≤ bondWeight w b σ t * (A * G σ) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (hFb σ) (hG₀ σ)) hweight
+      _ = _ := by ring
+  · rw [ite_eq_right ht, mul_zero,
+      sum_bondWeight_mul_eq_zero support w b hw heven P Q F G hF hG hodd t ht, abs_zero]
+
 section ProductReference
 
 variable {X C : Type*} [MeasurableSpace X] [Fintype V]
