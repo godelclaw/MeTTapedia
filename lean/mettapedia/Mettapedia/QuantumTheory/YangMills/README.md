@@ -4719,9 +4719,15 @@ support. The analytic stationary-center expansion and the exact
 vacuum ratio use these bounds on physical link supports. On
 bounded regions a separate analytic expansion controls the scalar
 reference normalization with four ordered boundary derivatives,
-including the full real Haar tail at zero kernel means. Marked
-regional expectations, general regions and the older Haar integral
-still require connected bounds.
+including the full real Haar tail at zero kernel means.
+[Separate factorials for shared exponential costs](../../ProbabilityTheory/FiniteExponentialSources.lean)
+pay arbitrary insertion multiplicity on the contour faces and
+Haar complement. The paper uses this bound analytically to
+expand the exact direct winding inverse in the physical support
+norm through four exterior derivatives. It applies to any
+number of separated bounded regions at flat retention. Regions
+of unrestricted size and the older Haar integral still require
+connected bounds.
 
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any

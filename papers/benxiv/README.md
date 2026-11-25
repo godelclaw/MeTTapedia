@@ -1602,8 +1602,12 @@ analytic expansions use them for the exact stationary shift and
 vacuum at flat retention. A separate bounded-region argument
 expands the exterior dependence of the scalar reference
 normalization, with the real Haar complement kept in the integral.
-Marked regional factors, general regions and the older Haar
-integral still require connected support bounds.
+The marked expansion uses the exact regional denominators and
+gives a connected physical support bound on the direct winding
+inverse through four ordered exterior derivatives. It covers
+arbitrary insertion orders at any number of separated bounded
+regions. General regions and the older Haar integral still
+require connected support bounds.
 
 ## Status discipline
 

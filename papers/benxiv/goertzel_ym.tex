@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8735379cc51198ba519fc6ec85aaf606c5945e43/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8735379cc51198ba519fc6ec85aaf606c5945e43/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a78d7641ccded0534bfdfe9bb0c5f71e8b172d18/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a78d7641ccded0534bfdfe9bb0c5f71e8b172d18/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -91,17 +91,17 @@ flat Gaussian Schur limit at every flat holonomy.
 Thermal-quiet examples refute log-coordinate convexity of the full
 forward prior.
 
-At Wilson entry an analytic two-seam estimate gives finite-temperature
-exponential suppression of the flat holonomy factor. A periodic thermal
-exterior makes the raw uncut reference ratio grow with volume on a
-one-root fiber, even after any bounded additive decrease in the reference
-coupling. A matched boundary comparison with the same positive source in
-both full Haar laws cancels their common stationary quadratic score. At
-entry its remaining cost per changed thermal root is below the bad-field
-budget at large inverse coupling. At flat retention a fixed free collar
-also suppresses a single bad seed, including four local responses of its
-matched density. Its trial-relative reference correction has an
-absolutely summable expansion with weighted path supports.
+At Wilson entry a two-seam estimate suppresses the flat holonomy
+factor exponentially. A periodic thermal exterior makes the uncut
+reference ratio grow with volume on a one-root fiber even after
+any bounded additive coupling decrease. With the same positive
+source in both full Haar laws, a matched boundary comparison
+cancels their common stationary quadratic score and pays the
+thermal boundary cost from the bad-field budget. A fixed collar
+at flat retention suppresses a single bad seed with four local
+responses. The direct winding inverse on separated bounded
+regions has a weighted support expansion through four ordered
+boundary derivatives with exact regional Haar normalizers.
 The incoming Wilson marginal has a volume-uniform mixed log-partition
 bound for disjoint thermal patches. The averaged regular interior
 covariance of the sourced two-kernel law admits a stronger decay rate.
@@ -212,8 +212,10 @@ At the same flat retention, the exact stationary shift and its
 vacuum ratio now have expansions in physical link supports. An
 expansion of the scalar reference normalization on bounded regions
 keeps the full Haar complement and supplies four ordered boundary
-responses. Marked regional expectations and the older integral
-still require connected support estimates.
+responses. The normalized marked expansion gives the same spatial
+support control for the direct winding inverse through arbitrary
+insertion order. The older Haar integral and regions of unrestricted
+size still require connected support estimates.
 The full activity expansion remains open.
 
 In the v14 factor ledger, the new estimates address fluctuation control
@@ -21021,10 +21023,340 @@ the far radius, their supported substitution uses
 \eqref{eq:ym-supported-reference-center}
 at a smaller input radius. The
 absolute bounds here permit a fixed
-bound on regional size. They leave the
-marked regional expectations in the
-direct winding profiles and the
-older Haar integral to be controlled.
+bound on regional size. The marked
+winding profiles require an estimate
+uniform in their insertion order.
+
+\paragraph{Ordered boundary responses of the connected winding inverse.}
+\label{par:ym-supported-marked-inverse}
+Keep the completed first reference, the flat retained field
+with its holonomies, and the actual source and width of
+\eqref{eq:ym-centered-actual-reference-moment}. Let $D$ be the
+union of nonempty regions $I_j$ of size at most $D_0$. Each
+has a declared covering support of size plus Steiner length
+at most $K_0$. The regions are mutually separated by $L_0$,
+chosen below. Use the exact common stationary field for $D$
+with exterior pin logs $z$. The factors $z_j^m$,
+$\bar\nu_j^m$ and $\Gamma^m$ are those of the full Haar
+identity for the
+\hyperref[par:ym-centered-reference-inverse]{direct winding inverse}.
+
+For a term $F_S$ supported on physical links $S$, let
+\[
+ \mathfrak d_\beta(F_S)=\sum_{r=0}^4\frac{\beta^{-r/2}}{r!}
+         \sum_{\mathbf w\in(S\setminus D)^r}
+                       \sup_{z,\text{frames}} |D_{\mathbf w}F_S|.
+\]
+Here the slots are ordered unit rotations of the exterior
+links on the stated pin window. Define
+$W_v(S)=e^{v\eta(|S|+\tau_{\rm S}(S))}$. For each
+$0<u\leq\eta$ there are a separation $L_0$, pin radius and
+coupling threshold before volume, source, flat data, frames
+and the number and placement of the regions, for which
+\begin{equation}\label{eq:ym-marked-inverse-ordered-row}
+ -\log\Gamma^m(z)=\sum_S F_S(z),\qquad
+ \sup_k\sum_{S\ni k}W_2(S)\mathfrak d_\beta(F_S)
+                      \leq N_{\rm phys}(\eta)u .
+\end{equation}
+This concerns the exact direct winding inverse at flat
+retention. Each coefficient declares the winding paths,
+regional cores, and exterior supports used to construct it.
+The regional sizes and the covering cost enter the threshold.
+
+\emph{A common real norm for all regional factors.}
+For an explicitly supported sum use the sum of the
+$W_4(S)\mathfrak d_\beta(F_S)$ masses as its norm. When the
+supports meet, assign the product to their union. The
+Steiner join and the support cardinality bound give
+$W_4(S\cup T)\leq W_4(S)W_4(T)$. The product rule
+splits an ordered word into two ordered subwords without
+permuting either subword. Summing over slot subsets and
+using $1/r!$ bounds the jet norm of the product by the
+product of jet norms. This includes coincident links.
+
+Use $W_6$ for the analytic estimates of
+\eqref{eq:ym-supported-reference-center} and the
+\hyperref[par:ym-supported-regional-normalizer]{scalar normalization}.
+In the inverse row take
+$A_6=\max(1,(6/g)e^{18\eta}N(20\eta))$ by the same
+physical inverse-bond estimate. In the primitive rows
+replace $8\eta$ in the winding exponent by $12\eta$
+and $1320\eta$ in the short row by $1980\eta$. The
+exponent $12\eta+3R_{\rm a}+12q_{\rm a}+\delta/64$
+still lies below $\delta/16$. The fixed point and
+contour estimates therefore hold with their constants
+computed at this weight. Denote the resulting center
+constant by $K_6$ and use a fixed exterior analytic radius
+$H$ with $K_6H\leq r_1/4$. Short rows touching $I_j$
+have no argument in any other free region if
+$L_0>K_0+10$. Their real near variables on the Haar
+complement are actual exterior variables.
+
+For an analytic supported term at radius $H$, evaluate on
+real logs of norm at most $H/4$ using independent rotation
+parameters of modulus $H/64$. By
+\path{support_weight_word_le} in \ymlean{WilsonCenterSupport},
+$W_4(S)|S|^r\leq (r!/\eta^r)W_6(S)$.
+Consequently the analytic coefficient mass at $W_6$
+bounds the real $W_4$ norm with multiplier
+$\sum_{r=0}^4(64/(H\eta\sqrt\beta))^r\leq2$ when
+$\sqrt\beta\geq128/(H\eta)$. Use the bounds on this
+window and take derivatives inside the smaller real
+window of log norms at most $H/8$. This conversion
+uses every exterior slot, including slots introduced
+by a different region's stationary shift. Each real
+Haar factor on a short support uses its actual four
+real derivatives there. Thus products use the same
+ordered norm throughout.
+
+\emph{Regional integrals with an arbitrary number of insertions.}
+Let $C_j$ contain the covering support and the short
+outgoing rows meeting $I_j$, and put
+$W_*=\exp(6\eta(K_0+330d_KD_0))$, an upper
+bound on $W_6(C_j)$. The regular-cube contour displacement
+and face and complement integrations follow the
+\hyperref[par:ym-supported-regional-normalizer]{scalar argument}.
+Use the common center for all roots, including the roots
+of other regions held at it. The linear deviation terms
+cancel on $I_j$ by the common stationary equation.
+On the face and complement the center value subtracted
+from the cost remains analytic at the aligned mean.
+Only the short rows of the real unrestricted integrand
+need their real near-variable treatment.
+
+Divide the signed branch densities by the aligned scalar
+$z_j^0$, retaining $z_j^m(z)/z_j^0$ as the remaining
+normalizer. Every support in this representation contains
+$C_j$. Choose $H$ so that the regular weighted coefficient
+change uses at most $B_6 H\leq\sigma_{\rm r}/2$ of the
+centered energy moment. Here $B_6$ is the $B_0$ of the
+preceding contour estimate with the wider weight and
+its constants. Choose $H$ smaller and then $\beta$ larger
+as in that estimate so the supported real norm of
+$E_j=z_j^m(z)/z_j^0-1$ is at most $1/4$. Indeed the
+regular difference costs at most
+$2W_*(e^{B_6 H H_{\rm r}D_0/\sigma_{\rm r}}-1)$ by the
+ordered conversion. The faces and complement use the
+same exponentially small bound below, applied to their
+differences from the aligned branches. Then
+$(1+E_j)^{-1}$ has a supported expansion with norm at
+most $W_*+1/3$ by the convergent geometric series.
+
+In a regular branch use $X_i=(\pi^2/2)\beta\psi(e^{a_i})$,
+where $a_i$ is the real deviation log under the displaced
+cube. In either other branch put $X_i=\beta A_{\rm t}$,
+$A_{\rm t}=(\pi+3R)^2$, $R=R_{\rm a}/4$. The real
+ordered norm of the regular branch density before this
+last scalar inversion is bounded pointwise by
+$2W_*e^{B_6H\beta M_{I_j}}$ times the aligned centered
+probability on that cube. Its integral against
+$\prod_{i\in I_j}X_i^{k_i}$ is bounded by
+\[
+ 2W_*e^{H_{\rm r}D_0}
+       \prod_{i\in I_j} k_i!\,(\pi^2/\sigma_{\rm r})^{k_i},
+\]
+using the other half of $\sigma_{\rm r}$ and the
+coordinate factorials of the exponential series.
+All orders $k_i\in\mathbb N$ are allowed. On the signed
+faces and real complement the integrated norm has
+bound $C_0(1+\beta)^P e^{-d_{\rm t}\beta}$,
+$P=3D_0/2+4$ and
+$d_{\rm t}=\min(c,\sigma_{\rm r})\psi(\ell)/2$.
+This is the preceding exact contour bound with its
+real short-row derivatives and analytic exterior
+conversion. Use half the exponent for the insertions.
+The Lean inequality
+\path{prod_pow_mul_exp_neg_le_of_sum_mul_le} in
+\ymprob{FiniteExponentialSources}, with
+$x_i=\beta A_{\rm t}$ and $t_i=d_{\rm t}/(2D_0A_{\rm t})$,
+gives
+\begin{equation}\label{eq:ym-marked-reference-tail-budget}
+ e^{-d_{\rm t}\beta/2}\prod_{i\in I_j} X_i^{k_i}
+               \leq \prod_{i\in I_j}k_i!
+                                      (2D_0A_{\rm t}/d_{\rm t})^{k_i}.
+\end{equation}
+The other half pays the fixed polynomial, with bound
+$2^p p!(2/d_{\rm t})^p$ for $p=\lceil P\rceil$ and
+$\beta\geq1$. Thus the sum of the branch norm integrals
+including the exact regional scalar inverse has the
+common bound $C_*\prod_i k_i!M_*^{k_i}$, where
+\begin{align*}
+ M_*&=\max(1,\pi^2/\sigma_{\rm r},2D_0A_{\rm t}/d_{\rm t}),\\
+ C_*&=\max\bigl(1,(W_*+1/3)
+       (2W_*e^{H_{\rm r}D_0}+C_0 2^p p!(2/d_{\rm t})^p)\bigr).
+\end{align*}
+Both constants precede the number and separation of the
+regions and the coupling. The inverse is multiplied once
+per touched region, with all its actual exterior labels.
+
+\emph{A winding insertion on every integration branch.}
+For a winding term $f$ let $n_i(f)$ count the occurrences
+of physical link $i$ in its ordered matrix letters, with
+$\sum_i n_i(f)\leq L_f$. Keep every support $S_f$.
+On a regional path of parameter $t\in[0,1]$, change
+a letter at a free link by using
+$e^{t a_i}e^{t\omega_i b_i}e^{b_i}$, where $b_i$
+is the complete center log. Take $\omega_i=0$ on
+the shifted regular cube, $\omega_i=v-1$ on a face
+at the contour parameter $v$, and $\omega_i=-1$ on
+the real Haar complement. Thus the endpoint always
+gives the exact branch argument. For an unchanged
+link use its center value. On the complex center
+polydisc of radius $R$, each letter or inverse has
+norm at most $e^{6R}$ since $e^{t a_i}$ is unitary.
+One region derivative on a letter costs
+$D_i=|a_i|+3R|\omega_i|$. Two different region
+derivatives hit distinct letters. Telescope the
+mixed increment by adding the changed regions in
+order and integrate the two derivatives for each
+unordered pair of regions once. With the amplitude
+$A_f=16(1+\sigma_{\rm E})\|c_k\|\|c_h\|$ as an
+upper bound on the normalized winding coefficient,
+its mixed increment is bounded on that polydisc by
+\[
+ \beta A_f e^{6RL_f}
+        \sum_{\substack{i<i'\\\text{different regions}}}
+            n_i(f)n_{i'}(f)D_iD_{i'}
+ \leq \beta A_f e^{6RL_f}\frac{L_f}{2}
+                                \sum_i n_i(f)D_i^2 .
+\]
+Here the ordering in the pair sum only enumerates
+pairs. The original matrix multiplication order is
+preserved. In particular both the adjugate pairing and
+repeated path letters use their true order.
+
+Apply Cauchy in the three center coordinates per link
+at coefficient radius $q_{\rm a}R=r_1$. This costs
+$e^{6q_{\rm a}L_f}$. Substitute the supported common
+center, attaching its labels to their argument links.
+The physical primitive support costs $e^{12\eta L_f}$.
+The multiplier from the real ordered conversion is
+at most two, and $\beta D_i^2\leq X_i$ with the
+branch masses just defined. It follows that the
+weighted real norm of a single mixed mark on
+these branches is at most $\sum_i b_{fi}X_i$ with
+\begin{equation}\label{eq:ym-marked-reference-branch-row}
+ b_{fi}=A_f L_f n_i(f)
+                  e^{(12\eta+6R+6q_{\rm a})L_f}.
+\end{equation}
+The estimates apply to each winding monomial before
+grouping coefficients.
+
+\emph{Summing the supported profiles.}
+For a profile $\gamma=(n_f)_f$, the full marked product
+can be integrated by applying the exact contour identity
+in each touched region. The winding marks are holomorphic
+in those group arguments on the displaced chart. The
+short normalized factors on the real complement stay
+real in that region. The regional bound and
+\eqref{eq:ym-marked-reference-branch-row} therefore apply
+jointly. For a connected profile all products of supports
+can be joined along the incidence graph between path
+factors and cores. Every attached center label intersects
+its argument support. The norm of the coefficient
+$A_\gamma(z)$ is bounded by
+\begin{equation}\label{eq:ym-marked-reference-profile-majorant}
+ C_*^{|J(\gamma)|}
+ \sum_{\substack{n_{fi}\geq0\\\sum_i n_{fi}=n_f}}
+       \prod_{f,i}\frac{(M_*b_{fi})^{n_{fi}}}{n_{fi}!}
+       \prod_i \Bigl(\sum_f n_{fi}\Bigr)! .
+\end{equation}
+In this estimate the finite profile uses the exact
+normalized product of regional laws, including the
+denominators. The sign of the original face integrals
+is retained in the coefficient itself.
+
+For $|J_f|\geq2$ a traversal of its path network
+visits the regions with $|J_f|L_0\leq4L_f$ and
+$L_f\geq L_0$. Enforce
+$L_0\geq4(\log C_*+2\eta)/\eta$ to absorb
+$C_*^{|J_f|}e^{2u|J_f|}$ within $e^{\eta L_f}$.
+The sum through any physical link $k$ satisfies
+\begin{equation}\label{eq:ym-marked-reference-incidence}
+ \sup_k \sum_{f:k\in S_f}
+       C_*^{|J_f|}e^{2u|J_f|}\sum_i M_* b_{fi}
+                  \leq B_* e^{-\eta L_0}.
+\end{equation}
+For instance the frequency row as in
+\eqref{eq:ym-centered-reference-incidence} permits
+$B_*=96(1+\sigma_{\rm E})e^{\delta/2}
+6!(64/\delta)^6 B_\delta^2 M_*$. Indeed the root
+sum of $L_f n_i(f)$ costs at most $L_f^2$, with
+one more power for the translated anchor. The
+exponent $14\eta+6R+6q_{\rm a}+\delta/64$
+is below $\delta/16$, including extraction of
+$e^{-\eta L_0}$ and the polynomial allowance.
+
+Choose $L_0$ also so
+$q=B_*e^{-\eta L_0}\leq\min(1/2,u/(8D_0))$.
+Since $C_*^{|J(\gamma)|}\leq
+\prod_f(C_*^{|J_f|})^{n_f}$, the factorial in
+\eqref{eq:ym-marked-reference-profile-majorant}
+again counts an ordered list of assigned insertions
+at each root. The list sum through region $j$,
+inflated by $e^{2u|J_{\rm list}|}$, is bounded
+by $D_0q/(1-q)^2\leq u/2$. The rooted tree
+sum of these lists from
+\eqref{eq:ym-centered-reference-profile-budget}
+then gives connected profile mass at most $u/2$
+through any region, with inflation $e^{u|J(\gamma)|}$.
+
+At fixed exterior, profiles on disjoint region labels
+factor under the exact product of regional laws.
+Apply \cite[Theorem~1 and inequality~(5)]{ueltschi-cluster-expansions}
+with hard-core incompatibility on region labels.
+The coefficients are absolutely bounded by their
+nonnegative $W_4$ ordered norm masses. For these
+masses the criterion with $a(\gamma)=u|J(\gamma)|$
+holds by the preceding profile row. The total
+inflated mass is finite because the number of
+regions is finite. Applying the scalar theorem to
+these masses bounds the norm sums of the cluster
+products, whose supports join at a shared region.
+A zero-activity probe through one region bounds
+the rooted cluster norm by $u$. The exact positive
+$\Gamma^m$ has the same logarithm given by
+the cluster formula for the real signed coefficients.
+Absolute convergence in the ordered norm permits
+the four derivatives on the smaller pin window.
+
+Fix a representative root $i_j\in I_j$ for each
+region and assign each cluster to one of its incident
+regions. The norm sum assigned to any one representative
+is at most $u$. Every term of that cluster has a
+support $S$ containing $i_j$, so for each $k\in S$ one
+has $W_2(S)/W_4(S)\leq e^{-\eta d(k,i_j)}$. Representatives
+of different regions are distinct. Summing their spatial
+row gives \eqref{eq:ym-marked-inverse-ordered-row}.
+The convention without $1/r!$ costs at most $4!$ in
+the full derivative norm.
+In particular the absolute second derivative along
+simultaneous exterior rotations with generators
+$a_k$ is at most
+\[
+  2\beta N_{\rm phys}(\eta)u\sum_k |a_k|^2 .
+\]
+Indeed a pair of slots in one support costs at most
+half the sum of their squared speeds, and the norm
+counts the ordered second derivatives with weight
+$1/(2\beta)$. For example, taking
+$u\leq\gamma/(32N_{\rm phys}(\eta))$ makes this
+direct reference interface debit at most
+$\beta'\gamma/8$ for $\beta'\geq\beta/2$.
+This is a bound in exterior rotation frames.
+The coherent trial weight and
+each exact scalar reference normalization remain
+in the full partition factorization. The older
+actual Haar integration, unrestricted region sizes
+and curved retention require further estimates.
+In particular any representation assigning every
+term of a normalized regional measure to a support
+containing $I_j$ costs at least $e^{4\eta|I_j|}$ in the
+$W_4$ norm. The absolute masses dominate their signed
+sum, which is one. Extension to unrestricted regions
+requires canceling this unmarked normalization cost
+and localizing the marked marginal at its actual
+insertion links.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -28818,7 +29150,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/8735379cc51198ba519fc6ec85aaf606c5945e43/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{8735379cc5}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/a78d7641ccded0534bfdfe9bb0c5f71e8b172d18/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{a78d7641cc}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -28986,6 +29318,13 @@ The stationary and vacuum expansions
 and the bounded-region scalar normalization
 \eqref{eq:ym-supported-centered-normalizer}, are analytic
 applications with the full Haar complement retained.
+\ymprob{FiniteExponentialSources} also verifies
+\path{prod_pow_mul_exp_neg_le_of_sum_mul_le}, which pays
+arbitrary insertion powers on the signed faces and real
+complement by a shared exponential cost.
+The supported four-response bound for the direct winding
+inverse \eqref{eq:ym-marked-inverse-ordered-row} uses this
+inequality and the exact regional denominators analytically.
 \ymlean{WilsonFlatPriorResponse} proves
 \path{tendsto_retainedScore_moment}, \path{tendsto_retainedScore_variance},
 \path{tendsto_generatedCurvature} and \path{eventually_constantScore_variance_gt}.
