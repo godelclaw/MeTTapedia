@@ -761,4 +761,75 @@ theorem mixed_source_delta_le_of_separated_exterior (n j : ℕ)
 
 end Exterior
 
+section SectorEnergy
+
+open WilsonDyadicGeometry
+open SU2WilsonAveragedClassical (softPenalty softPenalty_nonneg)
+open SU2WilsonAveragedFixedRoot (fixedCost fixedRootMap)
+open SU2WilsonAveragedLaplace (History historyAction historyCost_bounds)
+open SU2WilsonAveragedRootedHistory (NoiseConfig noisePotential)
+open SU2WilsonAveragedStability (historyAction_extensive_lower)
+open WilsonHistoryLocalConfinement (confinementFactor confinementFactor_pos fluctuationAction
+  fluctuationPlaquettes noise_le_fluctuationAction)
+
+/-- The selected complete winding source spends at most one sixteenth of the
+classical cost at first Wilson entry. The remaining cost controls both layers
+of rooted Haar noise. Costs are relative to the aligned kernel scalar. -/
+theorem sourced_fixedCost_noise_lower (n k : ℕ) {β β' t : ℝ}
+    (hβ' : 0 ≤ β') (hβ'β : β' ≤ β) (ht : 0 ≤ t) (htσ : t ≤ sourceRate)
+    (V : Field n) (u : NoiseConfig n 1) (T : Finset (Plaquette 4 (doubleIndex n))) :
+    (15/16 : ℝ) * β / confinementFactor 4 1 * noisePotential n 1 u ≤
+      fixedCost n 1 β 4 V u - t * β' * integerEnergy k T (fixedRootMap n 1 V u).2 := by
+  let h : History n 1 := fixedRootMap n 1 V u
+  let A := historyAction n 1 4 (V, h)
+  let S := SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) h.2
+  have hβ : 0 ≤ β := hβ'.trans hβ'β
+  have hS : 0 ≤ S := SU2WilsonAssembly.ScaleTwo.totalAction_nonneg _ _
+  have hU : localHistoryCoercivity 4 * S ≤ A := by
+    apply (historyAction_extensive_lower (by norm_num) (doubleIndex n) 0 (h.2, h.1)).trans
+    change SU2WilsonAssembly.ScaleTwo.totalAction _ h.1 + 4 * softPenalty h.2 h.1 ≤
+      SU2WilsonAssembly.ScaleTwo.totalAction _ h.1 +
+        4 * (softPenalty h.2 h.1 + softPenalty V h.2)
+    linarith only [softPenalty_nonneg V h.2]
+  have hE : integerEnergy k T h.2 ≤ energyUpper * S := by
+    apply (WilsonKineticWindingSources.energy_le_sourceLoad k T h.2).trans
+    dsimp only [S]
+    rw [SU2WilsonAssembly.ScaleTwo.totalAction_apply, Finset.mul_sum]
+    apply sum_le_sum
+    intro p _
+    simpa only [action, SU2WilsonAssembly.ScaleTwo.plaquetteAction_apply] using
+      (mul_le_mul_of_nonneg_right (WilsonKineticWindingSources.sourceLoad_le T p)
+        (action_nonneg h.2 p))
+  have hsource : t * β' * integerEnergy k T h.2 ≤ β * A / 16 := by
+    calc
+      _ ≤ t * β' * (energyUpper * S) := mul_le_mul_of_nonneg_left hE (mul_nonneg ht hβ')
+      _ ≤ sourceRate * β * (energyUpper * S) := by
+        exact mul_le_mul_of_nonneg_right (mul_le_mul htσ hβ'β hβ' sourceRate_pos.le)
+          (mul_nonneg WilsonKineticResponse.energyUpper_pos.le hS)
+      _ = β * ((sourceRate * energyUpper) * S) := by ring
+      _ ≤ β * (A / 16) := by
+        apply mul_le_mul_of_nonneg_left _ hβ
+        have hb := mul_le_mul_of_nonneg_right sourceRate_mul_upper hS
+        linarith only [hb, hU]
+      _ = _ := by ring
+  have hmass : noisePotential n 1 u / confinementFactor 4 1 ≤ A := by
+    have hF : noisePotential n 1 u / confinementFactor 4 1 ≤ fluctuationAction n 1 4 V u :=
+      (div_le_iff₀ (confinementFactor_pos (by norm_num) 1)).mpr (by
+        simpa only [mul_comm] using noise_le_fluctuationAction (by norm_num : (0 : ℝ) < 4) n 1 V u)
+    apply hF.trans
+    have hs := sum_le_sum_of_subset_of_nonneg (subset_univ (fluctuationPlaquettes n 1))
+      (fun p _ _ => action_nonneg h.1 p)
+    simpa only [fluctuationAction, A, historyAction, ContinuousMap.coe_mk, h,
+      SU2WilsonAveragedLaplace.finestField, SU2WilsonAssembly.ScaleTwo.totalAction_apply,
+      SU2WilsonAssembly.ScaleTwo.plaquetteAction_apply, action] using
+      (add_le_add_left hs (4 * SU2WilsonAveragedLaplace.historyPenalty n 1 (V, h)))
+  have hcost : β * A ≤ fixedCost n 1 β 4 V u :=
+    (historyCost_bounds n hβ (by norm_num) 1 V h).1
+  calc
+    _ = (15/16 : ℝ) * β * (noisePotential n 1 u / confinementFactor 4 1) := by ring
+    _ ≤ (15/16 : ℝ) * β * A := mul_le_mul_of_nonneg_left hmass (by positivity)
+    _ ≤ _ := by linarith only [hsource, hcost]
+
+end SectorEnergy
+
 end Mettapedia.QuantumTheory.YangMills.WilsonCollarWindingSource
