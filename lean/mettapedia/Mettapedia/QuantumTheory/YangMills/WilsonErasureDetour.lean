@@ -25,6 +25,8 @@ namespace Mettapedia.QuantumTheory.YangMills.WilsonErasureDetour
 
 open StrongCouplingCrossing WilsonDyadicGeometry
 open SU2WilsonBlockPilot SU2WilsonCoordinates WilsonCutoffHolonomy
+open Finset
+open Mettapedia.Combinatorics.PolymerGas
 
 abbrev Parity := Fin 4 → ZMod 2
 abbrev CurrentSite (n : ℕ) := Site 4 (doubleIndex n)
@@ -160,6 +162,144 @@ theorem detourPath_length_le {n : ℕ} (seed : Parity) (l : CurrentLink n)
   unfold detourDirections
   cases (directionChoice seed l h).2 <;> simp
 
+private lemma dist_sub_step_le {n : ℕ} (x : CurrentSite n) (μ ν κ : Fin 4) :
+    dist ((x, μ) : CurrentLink n) (x - step ν, κ) ≤ 1 := by
+  rw [dist_link_eq]
+  apply (dist_pi_le_iff (by norm_num : (0 : ℝ) ≤ 1)).mpr
+  intro i
+  simp only [position]
+  by_cases hi : i = ν
+  · simpa [step, hi] using (dist_coordinateCircle_le_one
+      (n := doubleIndex n) (x := x i - 1) (a := x i) (b := x i - 1)
+      (Or.inr (by simp)) (Or.inl rfl))
+  · simp [step, hi]
+
+private lemma dist_sub_add_step_le {n : ℕ} (x : CurrentSite n) (μ ν κ : Fin 4) :
+    dist ((x, μ) : CurrentLink n) (x - step ν + step μ, κ) ≤ 1 := by
+  rw [dist_link_eq]
+  apply (dist_pi_le_iff (by norm_num : (0 : ℝ) ≤ 1)).mpr
+  intro i
+  simp only [position]
+  by_cases hν : i = ν <;> by_cases hμ : i = μ
+  · simp only [Pi.add_apply, Pi.sub_apply, step, if_pos hν, if_pos hμ, sub_add_cancel,
+      dist_self, zero_le_one]
+  · simpa only [Pi.add_apply, Pi.sub_apply, step, if_pos hν, if_neg hμ, add_zero] using
+      (dist_coordinateCircle_le_one
+      (n := doubleIndex n) (x := x i - 1) (a := x i) (b := x i - 1)
+      (Or.inr (by simp)) (Or.inl rfl))
+  · simpa only [Pi.add_apply, Pi.sub_apply, step, if_neg hν, if_pos hμ, sub_zero] using
+      (dist_coordinateCircle_le_one
+      (n := doubleIndex n) (x := x i) (a := x i) (b := x i + 1)
+      (Or.inl rfl) (Or.inr rfl))
+  · simp only [Pi.add_apply, Pi.sub_apply, step, if_neg hν, if_neg hμ, sub_zero,
+      add_zero, dist_self, zero_le_one]
+
+private lemma dist_path_le {n : ℕ} (x : CurrentSite n) (μ : Fin 4)
+    (dirs : List (Fin 4)) {q : OrientedLink (CurrentSite n)}
+    (hq : q ∈ path step x μ dirs) :
+    dist ((x, μ) : CurrentLink n) q.1 ≤ (dirs.length : ℝ) := by
+  induction dirs generalizing x with
+  | nil =>
+    simp only [path, List.mem_singleton] at hq
+    subst q
+    simp
+  | cons ν rest ih =>
+    simp only [path, List.mem_cons, List.mem_append, List.not_mem_nil, or_false] at hq
+    have hlen : (1 : ℝ) + rest.length = ((ν :: rest).length : ℝ) := by simp [add_comm]
+    rcases hq with rfl | hq | rfl
+    · rw [← hlen]
+      exact (dist_sub_step_le x μ ν ν).trans (le_add_of_nonneg_right (Nat.cast_nonneg _))
+    · calc
+        _ ≤ dist ((x, μ) : CurrentLink n) (x - step ν, μ) +
+            dist ((x - step ν, μ) : CurrentLink n) q.1 := dist_triangle _ _ _
+        _ ≤ 1 + rest.length := add_le_add (dist_sub_step_le x μ ν μ) (ih _ hq)
+        _ = _ := hlen
+    · rw [← hlen]
+      exact (dist_sub_add_step_le x μ ν ν).trans (le_add_of_nonneg_right (Nat.cast_nonneg _))
+
+theorem detourPath_radius_le {n : ℕ} (seed : Parity) (l : CurrentLink n)
+    (h : seedMask seed l) {q : OrientedLink (CurrentSite n)}
+    (hq : q ∈ detourPath seed l h) : dist l q.1 ≤ 2 := by
+  refine (dist_path_le l.1 l.2 _ hq).trans ?_
+  unfold detourDirections
+  cases (directionChoice seed l h).2 <;> simp
+
+/-- All external inputs of a possible detour at `l`. -/
+def detourReads {n : ℕ} (seed : Parity) (l : CurrentLink n) : Finset (CurrentLink n) := by
+  classical
+  exact if h : seedMask seed l then ((detourPath seed l h).map Prod.fst).toFinset else ∅
+
+theorem card_detourReads_le {n : ℕ} (seed : Parity) (l : CurrentLink n) :
+    (detourReads seed l).card ≤ 5 := by
+  classical
+  unfold detourReads
+  split_ifs with h
+  · exact (List.toFinset_card_le _).trans (by simpa using detourPath_length_le seed l h)
+  · simp
+
+theorem dist_detourReads_le {n : ℕ} (seed : Parity) {l k : CurrentLink n}
+    (hk : k ∈ detourReads seed l) : dist l k ≤ 2 := by
+  classical
+  unfold detourReads at hk
+  split_ifs at hk with h
+  · obtain ⟨q, hq, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hk)
+    exact detourPath_radius_le seed l h hq
+  · simp at hk
+
+/-- The inputs sufficient to recover the completed field on `S`,
+independently of the particular subset of the seed mask used. -/
+def readClosure {n : ℕ} (seed : Parity) (S : Finset (CurrentLink n)) :
+    Finset (CurrentLink n) := S ∪ S.biUnion (detourReads seed)
+
+theorem card_readClosure_le {n : ℕ} (seed : Parity) (S : Finset (CurrentLink n)) :
+    (readClosure seed S).card ≤ 6 * S.card := by
+  have h := card_biUnion_le_card_mul S (detourReads seed) 5
+    (fun l _ ↦ card_detourReads_le seed l)
+  exact (card_union_le _ _).trans (by omega)
+
+theorem exists_mem_dist_le_of_mem_readClosure {n : ℕ} (seed : Parity)
+    {S : Finset (CurrentLink n)} {k : CurrentLink n} (hk : k ∈ readClosure seed S) :
+    ∃ l ∈ S, dist l k ≤ 2 := by
+  rcases mem_union.mp hk with hk | hk
+  · exact ⟨k, hk, by simp⟩
+  · obtain ⟨l, hl, hk⟩ := mem_biUnion.mp hk
+    exact ⟨l, hl, dist_detourReads_le seed hk⟩
+
+private lemma treeLength_union_detourReads_le {n : ℕ} (seed : Parity)
+    (S T : Finset (CurrentLink n)) (hTS : T ⊆ S) :
+    treeLength (S ∪ T.biUnion (detourReads seed)) ≤ treeLength S + 10 * T.card := by
+  induction T using Finset.induction_on with
+  | empty => simp
+  | @insert l T hl ih =>
+    have hT := ih ((subset_insert l T).trans hTS)
+    have h₁ : l ∈ S ∪ T.biUnion (detourReads seed) :=
+      mem_union_left _ (hTS (mem_insert_self _ _))
+    have h₂ : l ∈ insert l (detourReads seed l) := mem_insert_self _ _
+    have hjoin := treeLength_union_le (not_disjoint_iff.mpr ⟨l, h₁, h₂⟩)
+    have hsub : S ∪ (insert l T).biUnion (detourReads seed) ⊆
+        (S ∪ T.biUnion (detourReads seed)) ∪ insert l (detourReads seed l) := by
+      intro q hq
+      simp only [biUnion_insert, mem_union, mem_insert] at hq ⊢
+      tauto
+    have hstar : treeLength (insert l (detourReads seed l)) ≤ 10 := by
+      calc
+        _ ≤ ∑ q ∈ detourReads seed l, dist l q :=
+          treeLength_le_of_network (Subset.rfl) (TreeNetwork.star _ _)
+        _ ≤ ∑ _q ∈ detourReads seed l, (2 : ℝ) :=
+          sum_le_sum (fun _ hq ↦ dist_detourReads_le seed hq)
+        _ ≤ 10 := by
+          have hcard : ((detourReads seed l).card : ℝ) ≤ 5 := by
+            exact_mod_cast card_detourReads_le seed l
+          simpa only [sum_const, nsmul_eq_mul] using (by linarith :
+            ((detourReads seed l).card : ℝ) * 2 ≤ 10)
+    have hlen := (treeLength_mono hsub).trans hjoin
+    rw [card_insert_of_notMem hl, Nat.cast_add, Nat.cast_one]
+    linarith
+
+theorem treeLength_readClosure_le {n : ℕ} (seed : Parity) (S : Finset (CurrentLink n)) :
+    treeLength (readClosure seed S) ≤ treeLength S + 10 * S.card :=
+  treeLength_union_detourReads_le seed S S (Subset.rfl)
+
 private def transport {A E : Type*} [Group E] (U : A × Fin 4 → E)
     (w : List (OrientedLink A)) : E :=
   (w.map fun q ↦ if q.2 then (U q.1)⁻¹ else U q.1).prod
@@ -184,6 +324,26 @@ def complete {n : ℕ} {E : Type*} [Group E] (seed : Parity)
     (D : Finset (CurrentLink n)) (hD : ∀ l ∈ D, seedMask seed l)
     (U : CurrentLink n → E) (l : CurrentLink n) : E :=
   if hl : l ∈ D then transport U (detourPath seed l (hD l hl)) else U l
+
+theorem complete_agreeOn_readClosure {n : ℕ} {E : Type*} [Group E] (seed : Parity)
+    {D D' S : Finset (CurrentLink n)} (hD : ∀ l ∈ D, seedMask seed l)
+    (hD' : ∀ l ∈ D', seedMask seed l) {U V : CurrentLink n → E}
+    (hMasks : ∀ l ∈ S, l ∈ D ↔ l ∈ D')
+    (hFields : ∀ l ∈ readClosure seed S, U l = V l) :
+    ∀ l ∈ S, complete seed D hD U l = complete seed D' hD' V l := by
+  classical
+  intro l hl
+  by_cases he : l ∈ D
+  · have he' := (hMasks l hl).mp he
+    simp only [complete, dite_eq_left he, dite_eq_left he']
+    apply transport_agree
+    intro q hq
+    apply hFields q.1 (mem_union_right _ (mem_biUnion.mpr ⟨l, hl, ?_⟩))
+    rw [detourReads, dite_eq_left (hD l he), List.mem_toFinset]
+    exact List.mem_map.mpr ⟨q, hq, rfl⟩
+  · have he' : l ∉ D' := fun h ↦ he ((hMasks l hl).mpr h)
+    simpa only [complete, dite_eq_right he, dite_eq_right he'] using
+      hFields l (mem_union_left _ hl)
 
 theorem complete_eq_of_agree_off {n : ℕ} {E : Type*} [Group E] (seed : Parity)
     (D : Finset (CurrentLink n)) (hD : ∀ l ∈ D, seedMask seed l)

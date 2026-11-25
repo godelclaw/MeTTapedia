@@ -2480,6 +2480,13 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonErasureDetour.seedMask_linkAt
 #check Mettapedia.QuantumTheory.YangMills.WilsonErasureDetour.detourPath_avoids_seedMask
 #check Mettapedia.QuantumTheory.YangMills.WilsonErasureDetour.detourPath_length_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonErasureDetour.detourPath_radius_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonErasureDetour.card_detourReads_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonErasureDetour.dist_detourReads_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonErasureDetour.card_readClosure_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonErasureDetour.exists_mem_dist_le_of_mem_readClosure
+#check Mettapedia.QuantumTheory.YangMills.WilsonErasureDetour.treeLength_readClosure_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonErasureDetour.complete_agreeOn_readClosure
 #check Mettapedia.QuantumTheory.YangMills.WilsonErasureDetour.complete_eq_of_agree_off
 #check Mettapedia.QuantumTheory.YangMills.WilsonErasureDetour.continuous_complete
 #check Mettapedia.QuantumTheory.YangMills.WilsonErasureDetour.complete_gaugeAct
