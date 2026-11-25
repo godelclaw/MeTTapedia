@@ -1679,9 +1679,15 @@ partitions are kept. With globally thermal retained chords and held
 current roots, the joint older-field representation supports an
 analytic spatial bound through four ordered core and held rotations
 of the cut insertion, including mixed cutoff contacts. It applies to
-one merged region of logarithmic radius. Connected sector
-reconstruction, larger retained debits and the running step remain
-open.
+one merged region of logarithmic radius. On a smaller thermal class,
+the actual cut law has volume-uniform spatial covariance with arbitrary
+common exterior good cuts. For two guarded seed cores, the difference
+between the combined matched insertion and the product of separate
+insertions decays at rate `4 eta` and retains an exponential seed
+price. Lean checks the mixed incoming exponent and the partition
+algebra. The occupation and spatial estimates use the full Haar law
+analytically. The frozen supported connected expansion, larger
+retained debits and the running step remain open.
 
 ## Status discipline
 

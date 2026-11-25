@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/48321cb391835b3623f52a2ab9504aeac99219df/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/48321cb391835b3623f52a2ab9504aeac99219df/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/48321cb391835b3623f52a2ab9504aeac99219df/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/48321cb391835b3623f52a2ab9504aeac99219df/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/78f1d5d370e6964bd606f8a72fb5a132cf9ee024/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/78f1d5d370e6964bd606f8a72fb5a132cf9ee024/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/78f1d5d370e6964bd606f8a72fb5a132cf9ee024/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/78f1d5d370e6964bd606f8a72fb5a132cf9ee024/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -26536,6 +26536,355 @@ activity sum and the estimate at larger
 retained curvature remain open in the running
 contract.
 
+\paragraph{Separated regions with common good cutoffs.}
+\label{par:ym-separated-good-cuts}
+Use the same first-entry joint law \(A^\#\), projected
+distance \(d_0\) and small retained debit as above.
+In addition, require every reference lift plaquette and
+original held root to have potential \(b_y\leq
+\varepsilon_*^2\theta^2\), with \(\varepsilon_*>0\) chosen
+below. Require the aligned current plaquette chords to be
+at most \(\theta/8\). This includes flat retention and
+identity relative pins. Keep the free halos about all
+physical cutoff cells from \eqref{eq:ym-collar-cutoff-avoidance}.
+Let \(Y_z\) be the free current root support of a cell's
+cutoff and \(Y_Z=\bigcup_{z\in Z}Y_z\).
+Its diameter is at most four for a single cell.
+All constants and coupling floors below precede volume,
+pin masks, sets, retained fields and source choices.
+
+\emph{Joint angular occupation with the cuts imposed.}
+Set \(\rho=\theta/16\), and let \(Q(m)\) be a uniform
+polynomial bound for the number of roots or cutoff cell
+bases in a projected \(m\)-ball, so \(Q(m)=O((1+m)^4)\).
+Take \(R\) at least the free-halo parameter used above
+and at least \(\lceil 4a_0^{-1}\log(2+\beta)\rceil\).
+Here and below take \(R=O(1+\log\beta)\). For a set \(T\)
+of free roots condition on all roots farther than \(R\)
+from \(T\). The weighted count of these new pins in
+\eqref{eq:ym-full-domain-local-root-moment} is bounded
+by \(C_Y e^{-a_0 R/2}|T|\), using their bounded group
+potentials. The other labels contribute at most
+\(C_Y\varepsilon_*^2\theta^2|T|\).
+Since \(\rho\leq\pi\), write
+\(k_0=2\sigma_g/(16^2\pi^2)\) and use
+\(\sigma_g\beta(1-\cos\rho)\geq k_0p^2\).
+Choose \(C_M C_Y\varepsilon_*^2\leq k_0/4\)
+and \(C_M(1+C_Y)\leq k_0p^2/4\) at the coupling
+floor. Uniformly over the new pins, the probability
+that all angles in \(T\) exceed \(\rho\) is then at
+most \(\epsilon_q^{|T|}\), \(\epsilon_q=e^{-k_0p^2/2}\).
+The same bound holds when the free region includes
+the entire \(R\)-neighborhood of \(T\). Added pins
+may lie in either history layer as in the proof of
+\eqref{eq:ym-local-modifier-mixing}.
+
+On a plaquette whose four roots are within \(\rho\)
+of their aligned values, the chord is bounded by
+\(\theta/8+4\rho<\theta/2\). Thus \(g_z=1\) when
+every root it reads is regular at radius \(\rho\).
+Condition on the exterior of the \(R\)-neighborhood
+of \(Y_z\). Failure mass \(1-g_z\) is at most
+\(24\epsilon_q\) by the singleton bound for each
+root in \(Y_z\). Any other cut whose support misses
+this neighborhood stays in the conditioned exterior.
+The same argument holds with a nonnegative local
+modifier \(h\) of positive finite partition in the
+base law if every imposed good cut's \(Y_z\) has
+distance greater than \(R\) from the support of \(h\).
+
+Take \(D_R=24Q(R+4)\) as the neighborhood count,
+and \(r_{\rm av}=1-48\epsilon_q\).
+At a uniform floor \(r_{\rm av}>0\) and
+\(r_{\rm av}^{D_R}\geq1/2\). The cutoff avoidance
+inequality applies under \(A^\#\) or the guarded
+base \(A^\#h\). For any \(T\) at distance greater
+than \(R\) from the support of \(h\), remove the cuts
+whose supports meet the \(R\)-neighborhood of \(T\).
+There are at most \(D_R|T|\) of them. The remaining
+cuts and \(h\) stay in the exterior. Use the joint
+angular estimate at every value of that exterior,
+and pay for restoring the actual cut partition
+with \(r_{\rm av}^{-D_R|T|}\).
+Under the fully cut normalized law this gives
+\begin{equation}\label{eq:ym-shared-cuts-angular}
+ \Pr\bigl(\|z_i\|>\rho\text{ for every }i\in T\bigr)
+ \leq (\epsilon_q r_{\rm av}^{-D_R})^{|T|}
+ \leq (2\epsilon_q)^{|T|}.
+\end{equation}
+With \(h=1\) there is no guard around a modifier.
+This instance applies separately to the two laws
+with any two families of physical good cutoffs.
+
+\emph{Switching with common cutoffs.}
+For two independent replicas choose two nonempty
+specified support regions \(S_L,S_R\). Force these
+regions into the union angular failure mask. For
+guarded modifiers reading these regions, force
+their \(R\)-neighborhoods \(C_L,C_R\) instead.
+Under the respective normalized laws in the pair
+the remaining union mask has occupation cost
+\(b_\beta^{|T|}\), \(b_\beta=4\epsilon_q\), for
+distinct specified roots. This follows by assigning
+each of those roots to a failing replica and using
+\eqref{eq:ym-shared-cuts-angular} in both laws.
+
+Disintegrate on the mask and the exterior within
+four of it, as in the preceding local modifier
+argument. The regular interior is a product of
+logarithmic balls of radius \(\rho\). A common good
+factor either has all its roots outside the mask
+and equals one, or reads a mask root and has its
+whole support in the exterior. In the second case
+it belongs to one short component of the mask.
+Its product in the two copies is invariant under
+a switch of that component, including when the
+cutoff vanishes. These assertions use the same
+cutoff in both copies. All factors reading the
+regular interior are therefore those of the base
+joint Hamiltonian. Its short terms touching the
+interior see only regular roots or the original
+small held values. The long winding terms keep
+their original frozen letters. This also holds at
+the patched exteriors used to form the partition
+shells. The logarithmic Hessian and exterior score
+bounds apply on the smaller product balls, with
+the same constants and fixed free mask. In
+particular the partition shell and source flags
+have the same conditional caps and row
+\(\Lambda_{14\eta}(\beta)\leq C(1+\beta^2)\) as in
+\eqref{eq:ym-local-modifier-mixing}. The common
+good factors require only the short edges already
+counted in that row.
+
+One may put the unequal factors on \(S_L\) and a
+bounded test \(F\) and a common local factor on
+\(S_R\). In the guarded case both modifiers are
+arbitrary nonnegative local factors with positive
+finite partitions before imposing the cuts.
+The guard is needed for their use of
+\eqref{eq:ym-shared-cuts-angular}. In the unguarded
+case the unequal factors may themselves be products
+of additional good cuts, using the two respective
+families in that estimate. For a covariance in the
+common actual cut law, put one bounded test on
+each region and apply the two-copy identity with
+the product of test differences. No interior
+mean approximation is needed for these tests
+because their supports are exterior by construction.
+
+At fixed mask and active flags, components meeting
+the test on the right can be switched if there is
+no connection to the left. The sign of its test
+difference changes. The left factors stay fixed,
+and any common right factor has the same product
+in the two replicas. For covariance the left test
+difference also stays fixed. Thus the integral
+uses only the active connection event. In the
+disjoint case a shortest connection starts at
+\(C_L\) and stops on first reaching \(C_R\), with
+no forced roots in between. A path with \(k\)
+steps has \(k-1\) ordinary failing roots; its
+distinct flags retain their activation caps.
+For \(b_\beta\Lambda_{14\eta}(\beta)\leq1/2\) the
+connection probability is bounded by
+\[
+ \frac{|C_L|\Lambda_{14\eta}(\beta)}
+      {1-b_\beta\Lambda_{14\eta}(\beta)}
+     e^{-14\eta d_0(C_L,C_R)} .
+\]
+The row counts the last step without a failure
+charge at its forced endpoint. Overlapping forced
+sets use the probability bound one. The distance
+between nonempty sets here is their minimum
+separation. This proof leaves the physical good
+factors in the exterior pair weight. For comparison,
+the coupling of van den Berg and Maes
+\cite[Theorem~1]{vandenberg-maes} uses a common
+finite-state Markov specification and the
+single-site total variation diameters of its
+conditional laws. Here the replicas start
+independently, and the angular mask and
+partition flags construct the relevant graph.
+
+For example, under the normalized actual law
+\(\nu_G\) with all good cuts in \(G\), two bounded
+marks \(F_1,F_2\) on \(S_L,S_R\) satisfy
+\begin{equation}\label{eq:ym-shared-cuts-covariance}
+ |\operatorname{Cov}_{\nu_G}(F_1,F_2)|
+ \leq C(1+\beta^2)|S_L|\|F_1\|_\infty\|F_2\|_\infty
+              e^{-14\eta d_0(S_L,S_R)}.
+\end{equation}
+For disjoint sets \(Z,W,G\) of good cells with
+nonempty changed supports, compare insertion
+of one \(w\in W\) under \(G\cup Z\) and \(G\),
+also imposing the preceding cells of \(W\)
+in both laws. The insertion ratios lie in
+\([r_{\rm av},1]\) by avoidance, and their
+difference is a test expectation difference
+as above. Telescope over \(W\), using the
+\(r_{\rm av}^{-1}\) Lipschitz bound for the log.
+In particular,
+\begin{equation}\label{eq:ym-shared-cuts-odds}
+ \left|\log\frac{Z_A(G\cup Z\cup W)Z_A(G)}
+                  {Z_A(G\cup Z)Z_A(G\cup W)}\right|
+ \leq C(1+\beta^2)|Y_Z|\sum_{w\in W}
+                     e^{-14\eta d_0(Y_Z,Y_w)} .
+\end{equation}
+Constant cuts with empty support can be omitted.
+There is no bound on the extent or number of
+the common exterior cuts in these two estimates.
+
+\emph{The mixed matched partition with two guarded cores.}
+Let the nonempty seed cores \(D_1,D_2\) be disjoint,
+with separation \(d=d_0(D_1,D_2)\geq8(R+4)\).
+Put \(l=\lfloor d/8\rfloor\), and require each
+common \(Y_z\) in \(G\) to be at distance greater
+than \(R+4+l\) from \(D_1\cup D_2\).
+The scalar comparison assumptions about free
+halos and retained debit apply to both cores
+and their union. Write \(Z_i\) and \(Z_{12}\)
+for the matched cut partitions of the respective
+erasures with this same \(G\), and \(Z=Z_A(G)\).
+Use the identical older variable in all the comparisons.
+The incoming rows add by
+\path{incomingPatch_union}. The difference
+\(\Delta_{12}-\Delta_1-\Delta_2\) is
+\(\beta'\) times the mixed difference of the completed
+reference energy across the two erasures, by
+\path{mixed_incomingPatch_exponent_eq} in
+\ymlean{WilsonMatchedCollar}. Only terms whose
+declared supports meet both cores contribute,
+since resetting either set fixes all other roots.
+The word moment at \(32\eta\), with the short terms
+counted at their fixed range, gives
+\[
+ \|\Delta_{12}-\Delta_1-\Delta_2\|_\infty
+ \leq C\beta (|D_1|+|D_2|)e^{-32\eta d}.
+\]
+
+In the log partitions truncate \(\Delta_i\) to
+\(\Delta_{i,\leq l}\) of support \(S_i\) within
+\(l+4\) of \(D_i\). For any two bounded real
+tilts the absolute change of the log partition
+is at most their sup distance, by pointwise
+comparison inside the integral. The error from
+these replacements and the mixed reference
+difference costs at most
+\(C\beta(|D_1|+|D_2|)e^{-32\eta l}\).
+For the truncated four partitions integrate the
+log derivative in \(u\in[0,1]\) of the two
+weights \(A^\# J_G e^{u\Delta_{1,\leq l}}\)
+and \(A^\# J_G e^{u\Delta_{1,\leq l}+\Delta_{2,\leq l}}\).
+The resulting difference compares their means
+of \(\Delta_{1,\leq l}\). All these are the
+guarded normalized laws of the switching proof.
+The unequal factor lies on \(S_2\), the common
+factor and the test on \(S_1\). The sup test
+bound is \(C\beta |D_1|\), the source count
+is at most \(|D_2|Q(l+4)Q(R)\), and the
+forced separation is at least
+\(3d/4-8-2R\).
+Absorb \(Q(l+4)\) by \(C e^{\eta d}\) and use
+\(e^{-32\eta l}\leq e^{32\eta}e^{-4\eta d}\).
+This proves
+\begin{equation}\label{eq:ym-shared-cuts-matched}
+ \begin{aligned}
+ \left|\log\frac{Z_{12}Z}{Z_1Z_2}\right|
+ &\leq C\beta\bigl[|D_1|+|D_2|+
+     (1+\beta^2)Q(R)e^{28\eta R}|D_1||D_2|\bigr]e^{-4\eta d}.
+ \end{aligned}
+\end{equation}
+The logarithms on the left include the full
+reference, outgoing kernel and source. Positivity
+follows from the actual cut partition and the
+strictly positive exponential tilts.
+
+Let \(a_i=\int A J_G M_{X_i}/Z_i\) and define
+\(a_{12}\) with the two seed sets together and
+the combined matched partition. The covariance
+in \eqref{eq:ym-shared-cuts-covariance} for
+the two seed marks is also bounded by twice
+their joint seed price \(e^{-c_1p^2(|X_1|+|X_2|)}\)
+from the actual marked avoidance bound, for a
+fixed \(c_1>0\) at the same floor. Use the
+geometric mean of these two bounds.
+The common cap comparison bounds \(Z/Z_{12}\)
+and \((Z/Z_1)(Z/Z_2)\) by
+\(e^{o(1)(|X_1|+|X_2|)}\).
+\path{abs_matchedInsertion_sub_mul_le} in
+\ymlean{WilsonMatchedCollar} gives the sum
+of that covariance times \(Z/Z_{12}\) and
+the mixed log partition bound times
+the product of seed means and the larger
+of the two partition prefactors. This keeps
+the exact normalization of each insertion.
+The polynomial factors, including
+\(Q(R)e^{28\eta R}\), fit the positive seed
+price after increasing the floor. Thus for
+some fixed \(c_2>0\),
+\begin{equation}\label{eq:ym-shared-cuts-insertion}
+ |a_{12}-a_1a_2|
+ \leq e^{-c_2p^2(|X_1|+|X_2|)}e^{-4\eta d}.
+\end{equation}
+This scalar statement allows a nonzero joint
+seed event. At flat retention and with no
+original pins, put two separated translates
+of the earlier single \(-1\) nontree link on a
+sufficiently large torus, with the seed cells
+at those links. Take the translations by even
+current lattice spacings to preserve the rooted
+labels. All good cells outside the guards are
+flat there. The strict bad witnesses and good
+plateaus persist on an open Haar neighborhood.
+The spatial estimates in this paragraph are
+analytic, with the mixed weight and normalization
+identities checked in Lean.
+
+\emph{Distance and declared support.}
+The compulsory radius-\(R+4\) neighborhoods
+of angular failures can each be charged to
+their own failure. For the guard \(B_i\)
+about a root \(i\), include the local lattice
+links of a projected cube of side \(O(R+1)\)
+and its fixed geometric lift. The cube grid
+gives a connecting tree of length at most
+\(C_{\rm g}(1+R)^4\), with the same bound on
+the number of links after increasing \(C_{\rm g}\).
+The weight \(e^{2a|B_i|+2\eta\tau_{\rm S}(B_i)}\)
+is therefore at most \(e^{2(a+\eta)C_{\rm g}(1+R)^4}\).
+Since \(1+R\leq C_R(1+\log\beta)\), choose
+\(p_0^2\geq 8(a+\eta)C_{\rm g} C_R^4/k_0\).
+Then the joint occupation bound times the
+product of these weights is at most
+\((4e^{-k_0p^2/4})^{|T|}\) for guard centers
+\(T\) outside the forced regions. This pays
+these fixed logarithmic neighborhoods.
+
+The exterior graph supplies a connection bound.
+A partition shell of radius \(m\) can still read
+the whole \(m\)-ball. Its envelope \(C\beta^2
+e^{-31\eta m}\) cannot by itself yield the
+frozen support-cardinality estimate. Indeed,
+take \(N_m\) lattice links in such a ball with
+\(N_m\geq(\lfloor m/4\rfloor+1)^4\) at large
+volume. The function \(e^{-31\eta m}\prod_{i=1}^{N_m}
+\sigma_i\) on binary coordinates obeys the same
+sup envelope. Averaging any representation
+against \(\prod_i\sigma_i\) under uniform signs
+annihilates each term that misses any of those
+links. The sum of the suprema of the remaining
+terms is therefore at least \(e^{-31\eta m}\).
+Their anchored cardinality-weighted sum is at
+least \(e^{2a N_m-31\eta m}\), even before
+including the Steiner weight. This tests the
+inference from an envelope alone. A literal
+supported expansion of the actual Wilson
+normalizer needs information on individual
+connecting factors beyond the shell envelope.
+Removing the matched guard and charging the
+larger retained debit also remain obligations.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -34328,7 +34677,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/48321cb391835b3623f52a2ab9504aeac99219df/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{48321cb391}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/78f1d5d370e6964bd606f8a72fb5a132cf9ee024/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{78f1d5d370}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -34467,6 +34816,16 @@ spatial response calculation
 identities and the actual wide contact rows
 analytically. It includes mixed core and held
 derivatives with the literal good-cut normalization.
+The shared-cut estimate \eqref{eq:ym-shared-cuts-covariance}
+pays joint angular occupation after arbitrary
+common physical good cuts, then uses their constant
+plateau to retain them in the exterior pair law.
+For separated guarded cores
+\eqref{eq:ym-shared-cuts-insertion} uses
+\path{mixed_incomingPatch_exponent_eq} and
+\path{abs_matchedInsertion_sub_mul_le} for the
+mixed reference exponent and the exact
+normalization of the two insertions.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

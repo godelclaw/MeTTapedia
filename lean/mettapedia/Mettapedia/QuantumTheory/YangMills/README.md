@@ -4857,8 +4857,15 @@ cut weights in the normalized replica measure. For a bounded merged
 halo with the small retained debit and thermal held data, it gives
 summable spatial responses through order four for the exact cut
 insertion. Both core and held slots and all their mixed contacts are
-included. The supported connected activity sum across regions, the
-larger retained-debit class and the running step remain open.
+included. The good-cut plateau and a joint angular bound give
+analytic covariance decay for the full actual law with arbitrary
+common exterior good cuts on a smaller thermal class. For separated
+guarded cores, `mixed_incomingPatch_exponent_eq` isolates the mixed
+reference energy and `abs_matchedInsertion_sub_mul_le` retains the
+three matched partitions in the connected insertion bound. The
+analytic estimate pays exponential decay in the seed count and
+separation. The supported connected activity sum, larger retained
+debits and the running step remain open.
 
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any
