@@ -17,11 +17,13 @@ of layers of good side plaquettes.
 When distinct plaquettes each have a private pivot link, their
 holonomies are also exact product-Haar coordinates on that fiber.
 A rectangular filling bounds the rim chord by its interior faces.
+Scaling the logarithms in an ordered word has a quadratic error
+relative to affine interpolation of its two endpoints.
 -/
 
 noncomputable section
 set_option autoImplicit false
-open scoped Quaternion
+open scoped Quaternion ContDiff
 
 namespace Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy
 
@@ -109,6 +111,161 @@ theorem measurePreserving_solvePivotLayers {ι κ : Type*} [Fintype ι] [Fintype
       (measurePreserving_solvePivots μ (c (first h)) (d (first h)) reverse₂).map_eq
 
 end PivotCoordinates
+
+section RadialWords
+
+private def radialFactor (a : Vector × SU2) : ℝ → ℍ :=
+  fun t => quaternion (expChart (t • a.1)) * quaternion a.2
+
+/-- Scale the logarithms in an ordered word with fixed unitary factors. -/
+def radialWord (xs : List (Vector × SU2)) : ℝ → ℍ :=
+  fun t => (xs.map (fun a => radialFactor a t)).prod
+
+/-- The total angular speed of the moving factors, counted in word order. -/
+def radialLength (xs : List (Vector × SU2)) : ℝ :=
+  (xs.map (fun a => ‖a.1‖)).sum
+
+private lemma radialLength_nonneg (xs : List (Vector × SU2)) : 0 ≤ radialLength xs := by
+  apply List.sum_nonneg
+  intro c hc
+  obtain ⟨a, _, rfl⟩ := List.mem_map.mp hc
+  exact norm_nonneg a.1
+
+private lemma contDiff_radialFactor (a : Vector × SU2) : ContDiff ℝ ω (radialFactor a) := by
+  have hline : ContDiff ℝ ω (fun t : ℝ => t • imaginary a.1) :=
+    contDiff_id.smul contDiff_const
+  change ContDiff ℝ ω (fun t : ℝ => quaternion (expChart (t • a.1)) * quaternion a.2)
+  simpa only [quaternion_expChart, map_smul, Function.comp_apply] using
+    (contDiff_quaternion_exp.comp hline).mul
+      (contDiff_const (c := quaternion a.2))
+
+private lemma hasDerivAt_radialFactor (a : Vector × SU2) (t : ℝ) :
+    HasDerivAt (radialFactor a) (imaginary a.1 * radialFactor a t) t := by
+  change HasDerivAt (fun t : ℝ => quaternion (expChart (t • a.1)) * quaternion a.2) _ t
+  simpa only [radialFactor, quaternion_expChart, map_smul, mul_assoc] using
+    (hasDerivAt_exp_smul_const' (imaginary a.1) t).mul_const (quaternion a.2)
+
+private lemma iteratedDeriv_radialFactor (a : Vector × SU2) (k : ℕ) :
+    iteratedDeriv k (radialFactor a) = fun t => (imaginary a.1)^k * radialFactor a t := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [iteratedDeriv_succ, ih]
+    funext t
+    simpa only [pow_succ, mul_assoc] using
+      ((hasDerivAt_radialFactor a t).const_mul ((imaginary a.1)^k)).deriv
+
+private lemma contDiff_radialWord (xs : List (Vector × SU2)) :
+    ContDiff ℝ ω (radialWord xs) := by
+  induction xs with
+  | nil => exact contDiff_const
+  | cons a xs ih => exact (contDiff_radialFactor a).mul ih
+
+private lemma norm_iteratedFDeriv_radialWord_le (xs : List (Vector × SU2))
+    (t : ℝ) (k : ℕ) : ‖iteratedFDeriv ℝ k (radialWord xs) t‖ ≤ (radialLength xs)^k := by
+  induction xs generalizing k with
+  | nil =>
+    cases k with
+    | zero => simp [radialWord]
+    | succ k =>
+      rw [show radialWord [] = (fun _ : ℝ => (1 : ℍ)) from rfl]
+      simp [radialLength, iteratedFDeriv_const_of_ne (Nat.succ_ne_zero k)]
+  | cons a xs ih =>
+    have ha (j : ℕ) : ‖iteratedFDeriv ℝ j (radialFactor a) t‖ ≤ ‖a.1‖^j * 1 := by
+      rw [norm_iteratedFDeriv_eq_norm_iteratedDeriv, iteratedDeriv_radialFactor]
+      simp [radialFactor, norm_mul, norm_pow, norm_imaginary, norm_quaternion]
+    change ‖iteratedFDeriv ℝ k (fun t => radialFactor a t * radialWord xs t) t‖ ≤
+      (‖a.1‖ + radialLength xs)^k
+    simpa only [mul_one] using norm_iteratedFDeriv_mul_envelope
+      (contDiff_radialFactor a) (contDiff_radialWord xs) (norm_nonneg a.1)
+      (radialLength_nonneg xs) (show (0 : ℝ) ≤ 1 by norm_num) (show (0 : ℝ) ≤ 1 by norm_num)
+      t ha (fun j => by simpa only [mul_one] using ih j) k
+
+/-- Every derivative along simultaneous radial motion is bounded by the
+total angular speed raised to its order. Inverse links use negative
+logarithms in the same ordered word. -/
+theorem norm_iteratedDeriv_radialWord_le (xs : List (Vector × SU2))
+    (t : ℝ) (k : ℕ) : ‖iteratedDeriv k (radialWord xs) t‖ ≤ (radialLength xs)^k := by
+  rw [← norm_iteratedFDeriv_eq_norm_iteratedDeriv]
+  exact norm_iteratedFDeriv_radialWord_le xs t k
+
+/-- Along an ordered radial word, the error relative to its endpoints
+is quadratic in total angular speed and vanishes at the upper endpoint. -/
+theorem norm_radialWord_interpolation_error (xs : List (Vector × SU2))
+    {r : ℝ} (hr : r ∈ Set.Icc (0 : ℝ) 1) :
+    ‖radialWord xs r - ((1-r) • radialWord xs 0 + r • radialWord xs 1)‖ ≤
+      (1-r) * (radialLength xs)^2 := by
+  let f := radialWord xs
+  let B := (radialLength xs)^2
+  have hf (u : ℝ) : HasDerivAt f (deriv f u) u :=
+    ((contDiff_radialWord xs).differentiable (by simp) u).hasDerivAt
+  have hf' : Differentiable ℝ (deriv f) :=
+    (((contDiff_radialWord xs).of_le (by norm_num : (1 + 1 : ℕ∞ω) ≤ ω)).deriv')
+      |>.differentiable (by norm_num)
+  have heq : iteratedDeriv 2 f = deriv (deriv f) := by
+    rw [show (2 : ℕ) = 1+1 by rfl, iteratedDeriv_succ, iteratedDeriv_one]
+  have hd2 (u : ℝ) : ‖deriv (deriv f) u‖ ≤ B := by
+    have h := norm_iteratedDeriv_radialWord_le xs u 2
+    change ‖iteratedDeriv 2 f u‖ ≤ B at h
+    rwa [heq] at h
+  have hosc (u v : ℝ) (hu : u ∈ Set.Icc (0 : ℝ) 1) (hv : v ∈ Set.Icc (0 : ℝ) 1) :
+      ‖deriv f v - deriv f u‖ ≤ B := by
+    refine (Convex.norm_image_sub_le_of_norm_deriv_le (fun x _ => hf' x)
+      (fun x _ => hd2 x) (convex_Icc 0 1) hu hv).trans ?_
+    rw [Real.norm_eq_abs]
+    exact mul_le_of_le_one_right (sq_nonneg _) (abs_le.mpr ⟨by linarith [hu.2,hv.1],
+      by linarith [hv.2,hu.1]⟩)
+  have hsub (q : ℍ) (t : ℝ) :
+      HasDerivWithinAt (fun y => f y - y • q) (deriv f t - q) (Set.Icc (0 : ℝ) 1) t := by
+    have hscale : HasDerivAt (fun y : ℝ => y • q) q t := by
+      simpa only [id_eq, one_smul] using (hasDerivAt_id t).smul_const q
+    exact ((hf t).fun_sub hscale).hasDerivWithinAt
+  have hsecant (u : ℝ) (hu : u ∈ Set.Icc (0 : ℝ) 1) :
+      ‖f 1 - f 0 - deriv f u‖ ≤ B := by
+    simpa only [one_smul, zero_smul, sub_zero, sub_right_comm] using
+      norm_image_sub_le_of_norm_deriv_le_segment_01' (fun t _ => hsub (deriv f u) t)
+        (fun t ht => hosc u t hu ⟨ht.1,ht.2.le⟩)
+  have hbound (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1) :
+      ‖deriv f t - (f 1 - f 0)‖ ≤ B := by
+    rw [norm_sub_rev]
+    exact hsecant t ht
+  have h := (convex_Icc (0 : ℝ) 1).norm_image_sub_le_of_norm_hasDerivWithin_le
+    (fun t _ => hsub (f 1 - f 0) t) hbound
+    (show (1 : ℝ) ∈ Set.Icc 0 1 from ⟨zero_le_one,le_rfl⟩) hr
+  rw [Real.norm_eq_abs, abs_of_nonpos (sub_nonpos.mpr hr.2)] at h
+  have he : (f r - r • (f 1 - f 0)) - (f 1 - (1 : ℝ) • (f 1 - f 0)) =
+      f r - ((1-r) • f 0 + r • f 1) := by
+    simp only [one_smul, smul_sub, sub_smul]
+    abel
+  change ‖f r - ((1-r) • f 0 + r • f 1)‖ ≤ (1-r) * B
+  calc
+    _ = ‖(f r - r • (f 1 - f 0)) - (f 1 - (1 : ℝ) • (f 1 - f 0))‖ := congrArg norm he.symm
+    _ ≤ B * -(r - 1) := h
+    _ = (1-r) * B := by ring
+
+/-- Simultaneous radial motion bounds the physical chord by its endpoint
+chords and the same quadratic error. -/
+theorem norm_radialWord_sub_one_le (xs : List (Vector × SU2))
+    {r : ℝ} (hr : r ∈ Set.Icc (0 : ℝ) 1) :
+    ‖radialWord xs r - 1‖ ≤
+      r * ‖radialWord xs 1 - 1‖ +
+        (1-r) * (‖radialWord xs 0 - 1‖ + (radialLength xs)^2) := by
+  let f := radialWord xs
+  have he : f r - 1 =
+      (f r - ((1-r) • f 0 + r • f 1)) + ((1-r) • (f 0 - 1) + r • (f 1 - 1)) := by
+    simp only [sub_smul, smul_sub, one_smul]
+    abel
+  change ‖f r - 1‖ ≤ _
+  rw [he]
+  have hI := norm_radialWord_interpolation_error xs hr
+  have hT := norm_add_le ((1-r) • (f 0 - 1)) (r • (f 1 - 1))
+  simp only [norm_smul, Real.norm_eq_abs, abs_of_nonneg hr.1,
+    abs_of_nonneg (sub_nonneg.mpr hr.2)] at hT
+  have h := norm_add_le (f r - ((1-r) • f 0 + r • f 1)) ((1-r) • (f 0 - 1) + r • (f 1 - 1))
+  dsimp only [f] at h hT
+  linarith only [h, hT, hI, mul_add (1-r) ‖radialWord xs 0 - 1‖ ((radialLength xs)^2)]
+
+end RadialWords
 
 private theorem prod_transport {G : Type*} [Group G] {n : ℕ} (w : Fin n → G)
     (c : ℕ → G) :

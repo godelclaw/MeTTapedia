@@ -2496,6 +2496,8 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.holonomy_solvePivot
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.integral_solvePivots
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.measurePreserving_solvePivotLayers
+#check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.norm_iteratedDeriv_radialWord_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.norm_radialWord_sub_one_le
 #check Mettapedia.Analysis.PolynomialCutoff.abs_iteratedDeriv_le_cutoff_rpow
 #check Mettapedia.Analysis.PolynomialCutoff.cutoff_comp_jet_le_slack
 #check Mettapedia.Analysis.PolynomialCutoff.cutoff_rpow_le_of_restore
