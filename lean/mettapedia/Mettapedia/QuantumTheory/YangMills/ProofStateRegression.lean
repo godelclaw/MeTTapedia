@@ -1903,6 +1903,8 @@ end Mettapedia
 
 -- Normalized conditional responses include all denominator corrections.
 #check Mettapedia.QuantumTheory.YangMills.WilsonNormalizedResponse.quotient_response4
+#check Mettapedia.QuantumTheory.YangMills.WilsonNormalizedResponse.quotient_restriction_response_bound
+#check Mettapedia.QuantumTheory.YangMills.WilsonNormalizedResponse.neg_log_restriction_response2_bound
 #check Mettapedia.QuantumTheory.YangMills.WilsonNormalizedResponse.conditionalDensity_response_bound
 #check Mettapedia.QuantumTheory.YangMills.WilsonNormalizedResponse.conditionalDensity_response_L1
 #check Mettapedia.QuantumTheory.YangMills.WilsonNormalizedResponse.conditionalDensity_mark_response

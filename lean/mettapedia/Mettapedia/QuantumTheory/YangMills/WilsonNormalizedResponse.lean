@@ -186,6 +186,277 @@ theorem quotient_response_bound (F Z : (ι→SU2)→ℝ)
   · simp only [List.length_cons] at hw
     omega
 
+section Restriction
+
+private def responseSplits {α : Type*} (w : List α) : List (List α × List α) :=
+  w.foldl (fun ps r => ps.flatMap fun p => [(p.1 ++ [r], p.2), (p.1, p.2 ++ [r])]) [([], [])]
+
+private theorem responseSplits_append {α : Type*} (w : List α) (r : α) :
+    responseSplits (w ++ [r]) =
+      (responseSplits w).flatMap (fun p => [(p.1 ++ [r], p.2), (p.1, p.2 ++ [r])]) := by
+  simp [responseSplits, List.foldl_append]
+
+private theorem length_responseSplits {α : Type*} (w : List α) :
+    (responseSplits w).length = 2 ^ w.length := by
+  induction w using List.reverseRecOn with
+  | nil => rfl
+  | append_singleton w r ih =>
+    rw [responseSplits_append, List.length_flatMap]
+    change ((responseSplits w).map (Function.const _ 2)).sum = _
+    rw [List.map_const, List.sum_replicate, nsmul_eq_mul, ih, List.length_append,
+      List.length_singleton, pow_succ]
+    rfl
+
+private theorem split_length {α : Type*} {w : List α} {p : List α × List α}
+    (hp : p ∈ responseSplits w) : p.1.length + p.2.length = w.length := by
+  induction w using List.reverseRecOn generalizing p with
+  | nil =>
+    simp only [responseSplits, List.foldl_nil, List.mem_singleton] at hp
+    subst p
+    rfl
+  | append_singleton w r ih =>
+    rw [responseSplits_append, List.mem_flatMap] at hp
+    obtain ⟨q, hq, h⟩ := hp
+    have hlen := ih hq
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at h
+    rcases h with rfl | rfl <;> simp only [List.length_append, List.length_singleton] <;> omega
+
+private theorem sum_split_terms {α β : Type*} (l : List α) (left right : α → β) (f : β → ℝ) :
+    ((l.flatMap fun p => [left p, right p]).map f).sum =
+      (l.map fun p => f (left p) + f (right p)).sum := by
+  induction l with
+  | nil => rfl
+  | cons p l ih => simp [List.flatMap_cons, ih, add_assoc]
+
+private theorem hasDerivAt_list_sum {α : Type*} (l : List α) (f : α → ℝ → ℝ) (d : α → ℝ)
+    (h : ∀ p ∈ l, HasDerivAt (f p) (d p) 0) :
+    HasDerivAt (fun t => (l.map fun p => f p t).sum) (l.map d).sum 0 := by
+  induction l with
+  | nil => simpa using hasDerivAt_const (0 : ℝ) (0 : ℝ)
+  | cons p l ih =>
+    change HasDerivAt (f p + fun t => (l.map fun q => f q t).sum)
+      (d p + (l.map d).sum) 0
+    exact (h p (by simp)).add (ih fun q hq => h q (List.mem_cons_of_mem _ hq))
+
+private theorem abs_sum_map_le {α : Type*} (l : List α) (f : α → ℝ) (M : ℝ)
+    (h : ∀ p ∈ l, |f p| ≤ M) : |(l.map f).sum| ≤ (l.length : ℝ) * M := by
+  induction l with
+  | nil => simp
+  | cons p l ih =>
+    simp only [List.map_cons, List.sum_cons, List.length_cons, Nat.cast_succ]
+    refine (abs_add_le _ _).trans ((add_le_add (h p (by simp))
+      (ih fun q hq => h q (List.mem_cons_of_mem _ hq))).trans_eq ?_)
+    ring
+
+private theorem split_sum_hasDerivAt (F G : (ι → SU2) → ℝ)
+    (hF : WordDifferentiable F) (hG : WordDifferentiable G)
+    (w : List (ι × Frame)) (hw : w.length < 4) (r : ι × Frame) (V : ι → SU2) :
+    HasDerivAt
+      (fun t : ℝ => ((responseSplits w).map fun p =>
+        realResponse F p.1 (rotateLink r.1 r.2 t V) *
+        realResponse G p.2 (rotateLink r.1 r.2 t V)).sum)
+      (((responseSplits (w ++ [r])).map fun p => realResponse F p.1 V * realResponse G p.2 V).sum) 0 := by
+  rw [responseSplits_append, sum_split_terms]
+  apply hasDerivAt_list_sum
+  intro p hp
+  have hlen := split_length hp
+  change HasDerivAt
+    ((fun t : ℝ => realResponse F p.1 (rotateLink r.1 r.2 t V)) *
+      (fun t : ℝ => realResponse G p.2 (rotateLink r.1 r.2 t V))) _ 0
+  simpa only [rotateLink_zero] using
+    (hF p.1 (by omega) r V).mul (hG p.2 (by omega) r V)
+
+private theorem realResponse_mul_eq_sum (F G : (ι → SU2) → ℝ)
+    (hF : WordDifferentiable F) (hG : WordDifferentiable G)
+    (w : List (ι × Frame)) (hw : w.length ≤ 4) :
+    realResponse (fun U => F U * G U) w =
+      fun V => ((responseSplits w).map fun p => realResponse F p.1 V * realResponse G p.2 V).sum := by
+  induction w using List.reverseRecOn with
+  | nil => simp [responseSplits, realResponse]
+  | append_singleton w r ih =>
+    have hw' : w.length < 4 := by simp at hw; omega
+    rw [realResponse_append, ih hw'.le]
+    funext V
+    exact (split_sum_hasDerivAt F G hF hG w hw' r V).deriv
+
+private theorem mul_wordDifferentiable (F G : (ι → SU2) → ℝ)
+    (hF : WordDifferentiable F) (hG : WordDifferentiable G) :
+    WordDifferentiable (fun U => F U * G U) := by
+  intro w hw r V
+  rw [realResponse_mul_eq_sum F G hF hG w hw.le,
+    realResponse_mul_eq_sum F G hF hG (w ++ [r]) (by simp; omega)]
+  exact split_sum_hasDerivAt F G hF hG w hw r V
+
+private theorem realResponse_mul_bound (F G : (ι → SU2) → ℝ)
+    (hF : WordDifferentiable F) (hG : WordDifferentiable G)
+    {C A B : ℝ} (hC : 0 ≤ C) (hA : 0 ≤ A) (V : ι → SU2)
+    (hFA : ∀ w : List (ι × Frame), w.length ≤ 4 → |realResponse F w V| ≤ C ^ w.length * A)
+    (hGB : ∀ w : List (ι × Frame), w.length ≤ 4 → |realResponse G w V| ≤ C ^ w.length * B)
+    (w : List (ι × Frame)) (hw : w.length ≤ 4) :
+    |realResponse (fun U => F U * G U) w V| ≤ (2 * C) ^ w.length * (A * B) := by
+  rw [realResponse_mul_eq_sum F G hF hG w hw]
+  refine (abs_sum_map_le (responseSplits w) _ (C ^ w.length * (A * B)) ?_).trans_eq ?_
+  · intro p hp
+    have hlen := split_length hp
+    rw [abs_mul]
+    calc
+      _ ≤ (C ^ p.1.length * A) * (C ^ p.2.length * B) :=
+        mul_le_mul (hFA _ (by omega)) (hGB _ (by omega)) (abs_nonneg _)
+          (mul_nonneg (pow_nonneg hC _) hA)
+      _ = C ^ w.length * (A * B) := by rw [← hlen, pow_add]; ring
+  · rw [length_responseSplits, Nat.cast_pow, Nat.cast_ofNat, mul_pow, mul_assoc]
+
+/-- Restrict a partition after summing the unheld labels. Bounds for the
+ordered derivatives of the removed mass give the same marked smallness
+for the difference of the two normalized responses. Both partitions in
+the quotient are the literal full and restricted integrals. -/
+theorem quotient_restriction_response_bound (F Z E B : (ι → SU2) → ℝ)
+    (hF : WordDifferentiable F) (hZ : WordDifferentiable Z)
+    (hE : WordDifferentiable E) (hB : WordDifferentiable B)
+    (hZpos : ∀ V, 0 < Z V) (hEpos : ∀ V, 0 < E V) (hsplit : ∀ V, Z V = E V + B V)
+    {C A ε : ℝ} (hC : 0 ≤ C) (hA : 0 ≤ A) (hε : 0 ≤ ε)
+    (V : ι → SU2) (hhalf : Z V ≤ 2 * E V)
+    (hFn : ∀ w : List (ι × Frame), w.length ≤ 4 → |realResponse F w V| ≤ C ^ w.length * A)
+    (hZn : ∀ w : List (ι × Frame), w.length ≤ 4 → |realResponse Z w V| ≤ C ^ w.length * Z V)
+    (hEn : ∀ w : List (ι × Frame), w.length ≤ 4 → |realResponse E w V| ≤ C ^ w.length * Z V)
+    (hBn : ∀ w : List (ι × Frame), w.length ≤ 4 → |realResponse B w V| ≤ C ^ w.length * (Z V * ε))
+    (w : List (ι × Frame)) (hw : w.length ≤ 4) :
+    |realResponse (fun U => F U / E U - F U / Z U) w V| ≤
+      quotientCoefficient w.length * (4 * C) ^ w.length * (A * ε / E V) := by
+  have he : (fun U => F U / E U - F U / Z U) = fun U => (F U * B U) / (Z U * E U) := by
+    funext U
+    field_simp [(hZpos U).ne', (hEpos U).ne']
+    rw [hsplit U]
+    ring
+  rw [he]
+  have hz : ∀ v : List (ι × Frame), v.length ≤ 4 →
+      |realResponse (fun U => Z U * E U) v V| ≤ (4 * C) ^ v.length * (Z V * E V) := by
+    intro v hv
+    cases v with
+    | nil => simp [realResponse, abs_of_pos (mul_pos (hZpos V) (hEpos V))]
+    | cons r v =>
+      have hp := realResponse_mul_bound Z E hZ hE hC (hZpos V).le V
+        hZn hEn (r :: v) hv
+      have hpow : (2 : ℝ) ≤ 2 ^ (r :: v).length := by
+        simp only [List.length_cons, pow_succ]
+        nlinarith [one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2) (n := v.length)]
+      refine hp.trans ?_
+      have hfactor : (4 * C) ^ (r :: v).length = (2 : ℝ) ^ (r :: v).length * (2 * C) ^ (r :: v).length := by
+        rw [← mul_pow]
+        congr 1
+        ring
+      have hy := mul_le_mul_of_nonneg_left hhalf (hZpos V).le
+      have hzE : Z V * Z V ≤ 2 * (Z V * E V) := by nlinarith only [hy]
+      have hnonneg : 0 ≤ (2 * C) ^ (r :: v).length := by positivity
+      calc
+        _ ≤ (2 * C) ^ (r :: v).length * (2 * (Z V * E V)) :=
+          mul_le_mul_of_nonneg_left hzE hnonneg
+        _ = 2 * ((2 * C) ^ (r :: v).length * (Z V * E V)) := by ring
+        _ ≤ _ := by
+          rw [hfactor, mul_assoc]
+          exact mul_le_mul_of_nonneg_right hpow
+            (mul_nonneg hnonneg (mul_nonneg (hZpos V).le (hEpos V).le))
+  have hf : ∀ v : List (ι × Frame), v.length ≤ 4 →
+      |realResponse (fun U => F U * B U) v V| ≤ (4 * C) ^ v.length * (A * (Z V * ε)) := by
+    intro v hv
+    exact (realResponse_mul_bound F B hF hB hC hA V
+      hFn hBn v hv).trans (mul_le_mul_of_nonneg_right
+        (pow_le_pow_left₀ (by positivity) (by linarith) _) (mul_nonneg hA (mul_nonneg (hZpos V).le hε)))
+  have h := quotient_response_bound (fun U => F U * B U) (fun U => Z U * E U)
+    (mul_wordDifferentiable F B hF hB) (mul_wordDifferentiable Z E hZ hE)
+    (fun U => mul_pos (hZpos U) (hEpos U)) (by positivity)
+    (mul_nonneg hA (mul_nonneg (hZpos V).le hε)) V hf hz w hw
+  refine h.trans_eq ?_
+  field_simp [(hZpos V).ne', (hEpos V).ne']
+
+/-- The mixed response of the cost retains the positive product of first
+partition responses and the negative second partition response. -/
+theorem neg_log_response2 (Z : (ι → SU2) → ℝ) (hZ : WordDifferentiable Z)
+    (hpos : ∀ V, 0 < Z V) (a b : ι × Frame) (V : ι → SU2) :
+    realResponse (fun U => -Real.log (Z U)) [a, b] V =
+      normalizedResponse Z Z [a] V * normalizedResponse Z Z [b] V - normalizedResponse Z Z [a, b] V := by
+  have he : realResponse (fun U => -Real.log (Z U)) [a] =
+      fun U => -normalizedResponse Z Z [a] U := by
+    funext U
+    have h0 : Z (rotateLink a.1 a.2 0 U) ≠ 0 := by simpa only [rotateLink_zero] using (hpos U).ne'
+    have h := ((hZ [] (by simp) a U).log h0).neg
+    change deriv (-(fun t : ℝ => Real.log (Z (rotateLink a.1 a.2 t U)))) 0 = _
+    simpa only [realResponse, List.nil_append, normalizedResponse, rotateLink_zero] using h.deriv
+  rw [show [a, b] = [a] ++ [b] by rfl, realResponse_append, he]
+  have h := (normalizedResponse_hasDerivAt Z Z hZ hZ hpos [a] (by simp) b V).neg
+  change deriv (-(fun t : ℝ => normalizedResponse Z Z [a] (rotateLink b.1 b.2 t V))) 0 = _
+  simpa only [neg_sub] using h.deriv
+
+private theorem abs_normalized_sub_le {x y Z E A ε : ℝ} (hZ : 0 < Z) (hE : 0 < E)
+    (hA : 0 ≤ A) (hε : 0 ≤ ε) (hhalf : Z ≤ 2 * E)
+    (hmass : |Z - E| ≤ Z * ε) (hy : |y| ≤ A * Z) (hxy : |x - y| ≤ A * (Z * ε)) :
+    |x / Z - y / E| ≤ 3 * A * ε := by
+  have h1 : |(x - y) / Z| ≤ A * ε := by
+    rw [abs_div, abs_of_pos hZ, div_le_iff₀ hZ]
+    linarith only [hxy]
+  have h2 : |y / Z| ≤ A := by
+    rwa [abs_div, abs_of_pos hZ, div_le_iff₀ hZ]
+  have h3 : |(E - Z) / E| ≤ 2 * ε := by
+    rw [abs_div, abs_of_pos hE, abs_sub_comm, div_le_iff₀ hE]
+    exact hmass.trans ((mul_le_mul_of_nonneg_right hhalf hε).trans_eq (by ring))
+  have he : x / Z - y / E = (x - y) / Z + (y / Z) * ((E - Z) / E) := by
+    field_simp [hZ.ne', hE.ne']
+    ring
+  rw [he]
+  calc
+    _ ≤ |(x - y) / Z| + |y / Z| * |(E - Z) / E| := by
+      simpa only [abs_mul] using abs_add_le ((x - y) / Z) ((y / Z) * ((E - Z) / E))
+    _ ≤ A * ε + A * (2 * ε) := add_le_add h1 (mul_le_mul h2 h3 (abs_nonneg _) hA)
+    _ = _ := by ring
+
+/-- If a restriction removes a small partition mass and small ordered
+contacts, the signed second response changes by at most `12*C^2*ε`.
+The ordered mixed response includes both normalization corrections. -/
+theorem neg_log_restriction_response2_bound (Z E : (ι → SU2) → ℝ)
+    (hZ : WordDifferentiable Z) (hE : WordDifferentiable E)
+    (hZpos : ∀ V, 0 < Z V) (hEpos : ∀ V, 0 < E V)
+    {C ε : ℝ} (hC : 0 ≤ C) (hε : 0 ≤ ε) (V : ι → SU2) (hhalf : Z V ≤ 2 * E V)
+    (hZn : ∀ w : List (ι × Frame), w.length ≤ 2 → |realResponse Z w V| ≤ C ^ w.length * Z V)
+    (hEn : ∀ w : List (ι × Frame), w.length ≤ 2 → |realResponse E w V| ≤ C ^ w.length * Z V)
+    (hdn : ∀ w : List (ι × Frame), w.length ≤ 2 →
+      |realResponse Z w V - realResponse E w V| ≤ C ^ w.length * (Z V * ε))
+    (a b : ι × Frame) :
+    |realResponse (fun U => -Real.log (Z U)) [a, b] V -
+      realResponse (fun U => -Real.log (E U)) [a, b] V| ≤ 12 * C ^ 2 * ε := by
+  have hmass : |Z V - E V| ≤ Z V * ε := by simpa [realResponse] using hdn [] (by simp)
+  have hdiff (w : List (ι × Frame)) (hw : w.length ≤ 2) :
+      |normalizedResponse Z Z w V - normalizedResponse E E w V| ≤ 3 * C ^ w.length * ε :=
+    abs_normalized_sub_le (hZpos V) (hEpos V) (pow_nonneg hC _) hε hhalf hmass (hEn w hw) (hdn w hw)
+  have hza : |normalizedResponse Z Z [a] V| ≤ C := by
+    rw [normalizedResponse, abs_div, abs_of_pos (hZpos V), div_le_iff₀ (hZpos V)]
+    simpa using hZn [a] (by simp)
+  have heb : |normalizedResponse E E [b] V| ≤ 2 * C := by
+    rw [normalizedResponse, abs_div, abs_of_pos (hEpos V), div_le_iff₀ (hEpos V)]
+    have h1 : |realResponse E [b] V| ≤ C * Z V := by simpa using hEn [b] (by simp)
+    exact h1.trans ((mul_le_mul_of_nonneg_left hhalf hC).trans_eq (by ring))
+  rw [neg_log_response2 Z hZ hZpos, neg_log_response2 E hE hEpos]
+  let z := fun w => normalizedResponse Z Z w V
+  let e := fun w => normalizedResponse E E w V
+  change |z [a] * z [b] - z [a, b] - (e [a] * e [b] - e [a, b])| ≤ _
+  rw [show z [a] * z [b] - z [a, b] - (e [a] * e [b] - e [a, b]) =
+    z [a] * (z [b] - e [b]) + (z [a] - e [a]) * e [b] + -(z [a, b] - e [a, b]) by ring]
+  have hda : |z [a] - e [a]| ≤ 3 * C * ε := by simpa [z, e] using hdiff [a] (by simp)
+  have hdb : |z [b] - e [b]| ≤ 3 * C * ε := by simpa [z, e] using hdiff [b] (by simp)
+  have hdab : |z [a, b] - e [a, b]| ≤ 3 * C ^ 2 * ε := by simpa [z, e] using hdiff [a, b] (by simp)
+  calc
+    _ ≤ |z [a] * (z [b] - e [b]) + (z [a] - e [a]) * e [b]| + |-(z [a, b] - e [a, b])| :=
+      abs_add_le _ _
+    _ ≤ |z [a]| * |z [b] - e [b]| + |z [a] - e [a]| * |e [b]| + |z [a, b] - e [a, b]| := by
+      simpa only [abs_mul, abs_neg] using
+        add_le_add (abs_add_le (z [a] * (z [b] - e [b])) ((z [a] - e [a]) * e [b]))
+          (le_refl |-(z [a, b] - e [a, b])|)
+    _ ≤ C * (3 * C * ε) + (3 * C * ε) * (2 * C) + 3 * C ^ 2 * ε :=
+      add_le_add (add_le_add (mul_le_mul hza hdb (abs_nonneg _) hC)
+        (mul_le_mul hda heb (abs_nonneg _) (by positivity))) hdab
+    _ = _ := by ring
+
+end Restriction
+
 
 section Mixture
 variable [Fintype ι]
