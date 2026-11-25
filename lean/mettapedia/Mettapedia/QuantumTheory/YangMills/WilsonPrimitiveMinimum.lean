@@ -33,6 +33,8 @@ all fine group fields U, satisfying
 
 There is no chart restriction on U. This is a true global minimum of the
 primitive conditional cost, unique after the fixed internal gauge reduction.
+On the rooted product group the cost increment lies between
+`beta * 2^(-21)` and `28 * beta` times the sum of the centered link potentials.
 All original normalizers and flat retained holonomies remain. In the frozen
 coupling window alpha=4*betaStart/beta lies in [4,8].
 
@@ -403,34 +405,179 @@ def globalMinimumThreshold (p : ℝ) : ℝ:=max (primitiveCenterThreshold p)
 lemma globalMinimumThreshold_ge_one (p : ℝ) : 1≤globalMinimumThreshold p :=
   (le_max_left 1 _).trans (le_max_left _ _)
 
-/-- The primitive minimum is chosen before all group fluctuations. -/
-theorem exists_global_minimum (p : ℝ) (hp : 0≤p) {β α : ℝ}
-    (hβ : globalMinimumThreshold p≤β) (hα4 : 4≤α) (hα8 : α≤8)
+section CenteredCost
+
+open SU2WilsonAveragedCurvature (PathIndex average norm_average_le_one sum_linkAt_total)
+open SU2WilsonAveragedFiniteEnergy (norm_holonomy_difference_le norm_quaternion_mul_difference_le)
+open SU2WilsonAveragedKernel (pairing)
+open SU2WilsonAveragedHessian (radialZ hasDerivAt_log_radialZ)
+open SU2WilsonAveragedNormalizer (radialRemainder relativeKernelCost_eq)
+open SU2WilsonAveragedThermalResponse (radialMean_nonneg)
+open WilsonKernelCompletion (quaternion_chord_sq)
+open WilsonRootedCenterComparison (primitive_thermal_comparison relativePrimitiveCost)
+
+private lemma kernelCost_average_le {s : ℝ} (hs : 0 ≤ s) (P : PathIndex → SU2) :
+    relativeKernelCost s (average (fun i => quaternion (P i))) 1 ≤
+      (s / 16) * ∑ i, potential (P i) := by
+  let q := average (fun i => quaternion (P i))
+  have hq : ‖q‖ ≤ 1 := norm_average_le_one _ (fun _ => (norm_quaternion _).le)
+  have hd (r : ℝ) := hasDerivAt_log_radialZ s r
+  have hm : MonotoneOn (fun r => Real.log (radialZ s r)) (Icc 0 1) := by
+    refine monotoneOn_of_deriv_nonneg (convex_Icc _ _)
+      (continuous_iff_continuousAt.mpr (fun r => (hd r).continuousAt)).continuousOn
+      (fun r _ => (hd r).differentiableAt.differentiableWithinAt) ?_
+    intro r hr
+    rw [(hd r).deriv]
+    exact mul_nonneg hs (radialMean_nonneg hs (interior_subset hr).1)
+  have hz := hm ⟨norm_nonneg q, hq⟩ (by simp) hq
+  have hgap : 1 - pairing 1 q = (1 / 16 : ℝ) * ∑ i, potential (P i) := by
+    simp only [q, average, pairing, inner_smul_right, inner_sum]
+    change 1 - (1 / 16 : ℝ) * (∑ i, pairing 1 (quaternion (P i))) = _
+    simp only [pairing_quaternion, inv_one, mul_one, sum_sub_distrib, sum_const,
+      card_univ, PathIndex, MaxwellAveragedBlock.Cell, Fintype.card_fun, Fintype.card_fin,
+      nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat]
+    ring
+  change relativeKernelCost s q 1 ≤ _
+  rw [relativeKernelCost_eq, radialRemainder, show (s / 16) * (∑ i, potential (P i)) =
+    s * (1 - pairing 1 q) by rw [hgap]; ring]
+  linarith only [hz]
+
+private lemma relative_cost_upper (n : ℕ) (V : Field n) (u w : RootConfig n)
+    {β α : ℝ} (hβ : 0 ≤ β) (hα : 0 ≤ α) (hα8 : α ≤ 8) :
+    relativePrimitiveCost β (α * β) (rootedSection n V u) (rootedSection n V w) ≤
+      13 * β * ∑ e : Link 4 (doubleIndex n),
+        ‖quaternion (rootedSection n V u e) - quaternion (rootedSection n V w e)‖ ^ 2 := by
+  let U := rootedSection n V u
+  let W := rootedSection n V w
+  let a (e : Link 4 (doubleIndex n)) := ‖quaternion (U e) - quaternion (W e)‖
+  have hplaquette (p : Plaquette 4 (doubleIndex n)) :
+      potential (holonomy (fun i => U (linkAt p i)) *
+        (holonomy (fun i => W (linkAt p i)))⁻¹) ≤ 2 * ∑ i : Fin 4, a (linkAt p i) ^ 2 := by
+    have h := norm_holonomy_difference_le (fun i => U (linkAt p i)) (fun i => W (linkAt p i))
+    change _ ≤ ∑ i : Fin 4, a (linkAt p i) at h
+    have hsq := (sq_le_sq₀ (norm_nonneg _) (sum_nonneg (fun _ _ => norm_nonneg _))).mpr h
+    rw [quaternion_chord_sq] at hsq
+    have hc := sq_sum_le_card_mul_sum_sq (s := univ) (f := fun i : Fin 4 => a (linkAt p i))
+    norm_num only [card_univ, Fintype.card_fin, Nat.cast_ofNat] at hc
+    linarith only [hsq, hc]
+  have hP := sum_le_sum (s := univ) (fun p _ => hplaquette p)
+  rw [← mul_sum, sum_linkAt_total (fun e => a e ^ 2)] at hP
+  have hU : gaugeFix U = U := SU2WilsonAssembly.ScaleTwo.TreeGauge.gaugeFix_sectionField _ _ _
+  have hW : gaugeFix W = W := SU2WilsonAssembly.ScaleTwo.TreeGauge.gaugeFix_sectionField _ _ _
+  have hpath (l : Link 4 n) (i : PathIndex) :
+      potential (path U l i * (path W l i)⁻¹) ≤
+        a (MaxwellAveragedBlock.cellPoint l.1 i, l.2) ^ 2 +
+        a (MaxwellAveragedBlock.cellPoint l.1 i + step l.2, l.2) ^ 2 := by
+    let e : Link 4 (doubleIndex n) := (MaxwellAveragedBlock.cellPoint l.1 i, l.2)
+    let f : Link 4 (doubleIndex n) := (MaxwellAveragedBlock.cellPoint l.1 i + step l.2, l.2)
+    have h : ‖quaternion (path U l i) - quaternion (path W l i)‖ ≤ a e + a f := by
+      rw [path_eq_gaugeFix_pair, path_eq_gaugeFix_pair, hU, hW]
+      exact norm_quaternion_mul_difference_le (U e) (U f) (W e) (W f)
+    have hsq := (sq_le_sq₀ (norm_nonneg _) (add_nonneg (norm_nonneg _) (norm_nonneg _))).mpr h
+    rw [quaternion_chord_sq] at hsq
+    change _ ≤ a e ^ 2 + a f ^ 2
+    nlinarith only [hsq, sq_nonneg (a e - a f)]
+  have hK := sum_le_sum (s := (univ : Finset (Link 4 n))) (fun l _ =>
+    (kernelCost_average_le (mul_nonneg hα hβ) (fun i => path U l i * (path W l i)⁻¹)).trans
+      (mul_le_mul_of_nonneg_left (sum_le_sum (fun i _ => hpath l i)) (by positivity)))
+  rw [← mul_sum, sum_cells_pair n (fun e => a e ^ 2)] at hK
+  have hzero : relativeKernelCost (α * β) 1 1 = 0 := by
+    unfold relativeKernelCost
+    ring
+  change relativePrimitiveCost β (α * β) U W ≤ 13 * β * ∑ e, (a e) ^ 2
+  simp only [relativePrimitiveCost, hzero, sub_zero]
+  have hP' := mul_le_mul_of_nonneg_left hP hβ
+  have hK' := mul_le_mul_of_nonneg_right (show α * β ≤ 8 * β from
+    mul_le_mul_of_nonneg_right hα8 hβ) (sum_nonneg (s := Finset.univ) (fun e _ => sq_nonneg (a e)))
+  nlinarith only [hP', hK, hK']
+
+/-- The same center gives both quadratic barriers for the exact normalized
+cost on the entire older rooted product group. -/
+theorem exists_centered_cost_bounds (p : ℝ) (hp : 0 ≤ p) {β α : ℝ}
+    (hβ : globalMinimumThreshold p ≤ β) (hα4 : 4 ≤ α) (hα8 : α ≤ 8)
     (n : ℕ) (V : Field n)
-    (hV : WilsonCovariantCommutator.Regular V (p/Real.sqrt β)) :
-    ∃b : Tangent n,
-      (∀i,‖b i‖≤primitiveCenterConstant*(p/Real.sqrt β)) ∧
-      ‖b‖<calibratedRadius ∧
-      ∀u : RootConfig n,
-        (β/(2:ℝ)^22)*(∑e : Link 4 (doubleIndex n),‖quaternion (rootedSection n V u e)-
-          quaternion (rootedChart n V b e)‖^2)≤
-          jointCost β α V (rootedSection n V u)-jointCost β α V (rootedChart n V b) := by
-  have hβp : primitiveCenterThreshold p≤β:=(le_max_left _ _).trans hβ
-  have hβ1 : 1≤β:=(le_max_left _ _).trans hβp
-  have hlarge : ((2:ℝ)^115*(1+primitiveCenterConstant)*p)^2≤β:=
+    (hV : WilsonCovariantCommutator.Regular V (p / Real.sqrt β)) :
+    ∃ b : Tangent n, (∀ i, ‖b i‖ ≤ primitiveCenterConstant * (p / Real.sqrt β)) ∧
+      ‖b‖ < calibratedRadius ∧ ∀ u : RootConfig n,
+        let m := ∑ i, potential (u i * (expChart (b i))⁻¹)
+        let c := jointCost β α V (rootedSection n V u) - jointCost β α V (rootedChart n V b)
+        (β / (2 : ℝ) ^ 21) * m ≤ c ∧ c ≤ 28 * β * m := by
+  have hβp : primitiveCenterThreshold p ≤ β := (le_max_left _ _).trans hβ
+  have hβ1 := (globalMinimumThreshold_ge_one p).trans hβ
+  have hβ0 : 0 ≤ β := by linarith only [hβ1]
+  have hα0 : 0 ≤ α := by linarith only [hα4]
+  have hC := primitiveCenterConstant_pos.le
+  have hlarge : ((2 : ℝ) ^ 115 * (1 + primitiveCenterConstant) * p) ^ 2 ≤ β :=
     (le_max_right _ _).trans hβ
-  obtain ⟨b,hbound,hbin,hstat,hmin⟩:=exists_chart_center p hp hβp hα4 hα8 n V (fun q=>hV q.1 q.2.1.1 q.2.1.2)
-  have hb : ‖b‖≤primitiveCenterConstant*(p/Real.sqrt β):=
-    (pi_norm_le_iff_of_nonneg (mul_nonneg primitiveCenterConstant_pos.le
-      (div_nonneg hp (Real.sqrt_nonneg _)))).mpr hbound
-  refine ⟨b,hbound,hbin,?_⟩
+  obtain ⟨b, hbound, hbin, _, hmin⟩ := exists_chart_center p hp hβp hα4 hα8 n V
+    (fun q => hV q.1 q.2.1.1 q.2.1.2)
+  have hb : ‖b‖ ≤ primitiveCenterConstant * (p / Real.sqrt β) :=
+    (pi_norm_le_iff_of_nonneg (mul_nonneg hC (div_nonneg hp (Real.sqrt_nonneg _)))).mpr hbound
+  refine ⟨b, hbound, hbin, ?_⟩
   intro u
-  have hh:=WilsonRelativeCoercivity.primitive_thermal_lower hβ1 hα4 hα8 hp
-    primitiveCenterConstant_pos.le hlarge V hV b hb u
-  have hz:=firstResponse_zero_of_chart_minimum n β α V calibratedRadius_pos
-    ((min_le_left _ _).trans_lt (by linarith only [Real.two_le_pi] : (1/66:ℝ)<Real.pi)) b hbin hmin u
-  rw [hz,sub_zero] at hh
-  exact hh
+  let U := rootedSection n V u
+  let w : RootConfig n := fun i => expChart (b i)
+  let W := rootedSection n V w
+  let D := ∑ e : Link 4 (doubleIndex n), ‖quaternion (U e) - quaternion (W e)‖ ^ 2
+  have hD : 0 ≤ D := sum_nonneg (fun _ _ => sq_nonneg _)
+  have hmass : D = 2 * ∑ i, potential (u i * (w i)⁻¹) := by
+    change (∑ e : Link 4 (doubleIndex n),
+      ‖quaternion (rootedSection n V u e) - quaternion (rootedSection n V w e)‖ ^ 2) = _
+    rw [WilsonRelativeCoercivity.rooted_relative_mass, rootedDistance_rootedSection]
+    simp only [Pi.mul_apply, Pi.inv_apply]
+  have hz := firstResponse_zero_of_chart_minimum n β α V calibratedRadius_pos
+    ((min_le_left _ _).trans_lt (by linarith only [Real.two_le_pi] : (1 / 66 : ℝ) < Real.pi))
+    b hbin hmin u
+  have hlo := WilsonRelativeCoercivity.primitive_thermal_lower hβ1 hα4 hα8 hp hC hlarge V hV b hb u
+  rw [hz, sub_zero] at hlo
+  change (β / (2 : ℝ) ^ 22) * D ≤ jointCost β α V U - jointCost β α V W at hlo
+  have hsqrt : 0 < Real.sqrt β := Real.sqrt_pos.mpr (by linarith only [hβ1])
+  have hsize : (2 : ℝ) ^ 115 * (1 + primitiveCenterConstant) * p ≤ Real.sqrt β := by
+    exact (sq_le_sq₀ (by positivity) hsqrt.le).mp (by rwa [Real.sq_sqrt hβ0])
+  have h32 : (32 * primitiveCenterConstant * p) ^ 2 ≤ β := by
+    rw [← Real.sq_sqrt hβ0]
+    apply (sq_le_sq₀ (by positivity) hsqrt.le).mpr
+    exact (show 32 * primitiveCenterConstant * p ≤ (2 : ℝ) ^ 115 * (1 + primitiveCenterConstant) * p
+      by nlinarith only [mul_nonneg hC hp, hp]).trans hsize
+  have hratio : (2 : ℝ) ^ 92 * (1 + primitiveCenterConstant) * p / Real.sqrt β ≤ 1 := by
+    apply (div_le_iff₀ hsqrt).mpr
+    nlinarith only [hsize, mul_nonneg (show 0 ≤ 1 + primitiveCenterConstant by positivity) hp]
+  have herr := primitive_thermal_comparison hβ1 hα0 hα8 hp hC h32 U V hV b hb
+  rw [hz, sub_zero, ← mul_sum] at herr
+  change |jointCost β α V U - jointCost β α V W - relativePrimitiveCost β (α * β) U W| ≤
+    ((2 : ℝ) ^ 92 * (1 + primitiveCenterConstant) * p / Real.sqrt β) * (β * D) at herr
+  have herr' := (abs_le.mp herr).2.trans (mul_le_of_le_one_left (mul_nonneg hβ0 hD) hratio)
+  have hrel := relative_cost_upper n V u w hβ0 hα0 hα8
+  change relativePrimitiveCost β (α * β) U W ≤ 13 * β * D at hrel
+  change (β / (2 : ℝ) ^ 21) * (∑ i, potential (u i * (w i)⁻¹)) ≤
+    jointCost β α V U - jointCost β α V W ∧
+    jointCost β α V U - jointCost β α V W ≤ 28 * β * ∑ i, potential (u i * (w i)⁻¹)
+  rw [hmass] at hlo herr' hrel
+  constructor <;> nlinarith only [hlo, herr', hrel]
+
+end CenteredCost
+
+/-- The primitive minimum is chosen before all group fluctuations. -/
+theorem exists_global_minimum (p : ℝ) (hp : 0 ≤ p) {β α : ℝ}
+    (hβ : globalMinimumThreshold p ≤ β) (hα4 : 4 ≤ α) (hα8 : α ≤ 8)
+    (n : ℕ) (V : Field n)
+    (hV : WilsonCovariantCommutator.Regular V (p / Real.sqrt β)) :
+    ∃ b : Tangent n,
+      (∀ i, ‖b i‖ ≤ primitiveCenterConstant * (p / Real.sqrt β)) ∧
+      ‖b‖ < calibratedRadius ∧ ∀ u : RootConfig n,
+        (β / (2 : ℝ) ^ 22) * (∑ e : Link 4 (doubleIndex n),
+          ‖quaternion (rootedSection n V u e) - quaternion (rootedChart n V b e)‖ ^ 2) ≤
+          jointCost β α V (rootedSection n V u) - jointCost β α V (rootedChart n V b) := by
+  obtain ⟨b, hbound, hbin, hcost⟩ := exists_centered_cost_bounds p hp hβ hα4 hα8 n V hV
+  refine ⟨b, hbound, hbin, fun u => ?_⟩
+  let w : RootConfig n := fun i => expChart (b i)
+  change (β / (2 : ℝ) ^ 22) * (∑ e : Link 4 (doubleIndex n),
+    ‖quaternion (rootedSection n V u e) - quaternion (rootedSection n V w e)‖ ^ 2) ≤ _
+  rw [WilsonRelativeCoercivity.rooted_relative_mass, rootedDistance_rootedSection]
+  simp only [Pi.mul_apply, Pi.inv_apply]
+  have h := (hcost u).1
+  change (β / (2 : ℝ) ^ 21) * (∑ i, potential (u i * (w i)⁻¹)) ≤ _ at h
+  nlinarith only [h]
 
 def rootCoordinates {n : ℕ} (V : Field n) (U : Field (doubleIndex n)) : RootConfig n
   | .inl l=>blockField (gaugeFix U) l*(V l)⁻¹
