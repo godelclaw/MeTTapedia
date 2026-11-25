@@ -144,6 +144,24 @@ theorem partition_ge_of_exterior_bounds (g : ι → C(X, ℝ))
     linarith
 
 omit [DecidableEq ι] in
+/-- A marked mass bound transfers across cutoff restoration before any
+division by a partition. This also applies at zero-mass exterior data. -/
+theorem marked_le_scaled_partition {g : ι → C(X, ℝ)}
+    (hg : ∀ i x, g i x ∈ Set.Icc (0 : ℝ) 1)
+    {M : C(X, ℝ)} (hM : ∀ x, 0 ≤ M x)
+    {F T : Finset ι} (hFT : F ⊆ T) {r K : ℝ} (hr : 0 < r) (hK : 0 ≤ K)
+    (hT : r ^ (T.card - F.card) * cutoffIntegral μ g 1 F ≤ cutoffIntegral μ g 1 T)
+    (hmark : cutoffIntegral μ g M F ≤ K * cutoffIntegral μ g 1 F) :
+    cutoffIntegral μ g M T ≤ (K / r ^ (T.card - F.card)) * cutoffIntegral μ g 1 T := by
+  have hp : 0 < r ^ (T.card - F.card) := pow_pos hr _
+  calc
+    _ ≤ K * cutoffIntegral μ g 1 F :=
+      (cutoffIntegral_antitone μ hg hM hFT).trans hmark
+    _ = (K / r ^ (T.card - F.card)) *
+        (r ^ (T.card - F.card) * cutoffIntegral μ g 1 F) := by field_simp
+    _ ≤ _ := mul_le_mul_of_nonneg_left hT (div_nonneg hK hp.le)
+
+omit [DecidableEq ι] in
 /-- A bound for a nonnegative mark with exterior cutoffs survives imposing
 the remaining cutoffs. The denominator is the actual fully cut partition. -/
 theorem marked_ratio_le {g : ι → C(X, ℝ)}
@@ -156,12 +174,6 @@ theorem marked_ratio_le {g : ι → C(X, ℝ)}
     cutoffIntegral μ g M T / cutoffIntegral μ g 1 T ≤ K / r ^ (T.card - F.card) := by
   have hp : 0 < r ^ (T.card - F.card) := pow_pos hr _
   have hz := (mul_pos hp hF).trans_le hT
-  apply (div_le_iff₀ hz).mpr
-  calc
-    _ ≤ K * cutoffIntegral μ g 1 F :=
-      (cutoffIntegral_antitone μ hg hM hFT).trans hmark
-    _ = (K / r ^ (T.card - F.card)) *
-        (r ^ (T.card - F.card) * cutoffIntegral μ g 1 F) := by field_simp
-    _ ≤ _ := mul_le_mul_of_nonneg_left hT (div_nonneg hK hp.le)
+  exact (div_le_iff₀ hz).mpr (marked_le_scaled_partition μ hg hM hFT hr hK hT hmark)
 
 end Mettapedia.ProbabilityTheory.CutoffAvoidance

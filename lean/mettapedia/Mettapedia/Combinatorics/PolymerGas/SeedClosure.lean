@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oruzi
 -/
 import Mettapedia.Combinatorics.PolymerGas.ConnectedDecomposition
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.FinCases
 
@@ -468,5 +469,49 @@ theorem excursionSectorWeight_factor (a s : V → ℝ) (C : Finset V) :
     simp only [mass, ready, B]
   rw [hf, ht]
   exact (mul_assoc _ _ _).symm
+
+section FamilyInsertion
+
+variable {ι : Type*} [DecidableEq ι]
+
+/-- Sum of the exact masses of the subfamilies of a catalogue. A mass
+can contain interactions between all members and can vanish for an
+inadmissible family. -/
+def familyWeightSum (mass : Finset ι → ℝ) (S : Finset ι) : ℝ :=
+  ∑ F ∈ S.powerset, mass F
+
+/-- A bound on adding one label to each fixed family bounds the
+partition when that label becomes optional. -/
+theorem familyWeightSum_insert_le (mass : Finset ι → ℝ)
+    {S : Finset ι} {p : ι} (hp : p ∉ S) (a : ℝ)
+    (hcost : ∀ F ⊆ S, mass (insert p F) ≤ a * mass F) :
+    familyWeightSum mass (insert p S) ≤ (1 + a) * familyWeightSum mass S := by
+  unfold familyWeightSum
+  rw [Finset.sum_powerset_insert hp, add_mul, one_mul, Finset.mul_sum]
+  exact add_le_add le_rfl (Finset.sum_le_sum fun F hF ↦ hcost F (Finset.mem_powerset.mp hF))
+
+/-- Restoring a disjoint catalogue of optional labels costs the product
+of their insertion bounds. The exact mass of every other subfamily is
+kept in the base partition. -/
+theorem familyWeightSum_union_le (mass : Finset ι → ℝ)
+    (B S : Finset ι) (hdisj : Disjoint B S) (a : ι → ℝ)
+    (ha : ∀ p ∈ S, 0 ≤ a p)
+    (hcost : ∀ p ∈ S, ∀ F, p ∉ F → mass (insert p F) ≤ a p * mass F) :
+    familyWeightSum mass (B ∪ S) ≤
+      (∏ p ∈ S, (1 + a p)) * familyWeightSum mass B := by
+  induction S using Finset.induction_on with
+  | empty => simp [familyWeightSum]
+  | insert p S hp ih =>
+    have hpB : p ∉ B := fun h ↦ Finset.disjoint_left.mp hdisj h (Finset.mem_insert_self p S)
+    have hpBS : p ∉ B ∪ S := by simp [hpB, hp]
+    have hsub : S ⊆ insert p S := Finset.subset_insert p S
+    have hS := ih (hdisj.mono_right hsub)
+      (fun q hq ↦ ha q (hsub hq)) (fun q hq ↦ hcost q (hsub hq))
+    have hstep := familyWeightSum_insert_le mass hpBS (a p)
+      (fun F hF ↦ hcost p (Finset.mem_insert_self p S) F (fun h ↦ hpBS (hF h)))
+    rw [Finset.union_insert, Finset.prod_insert hp, mul_assoc]
+    exact hstep.trans (mul_le_mul_of_nonneg_left hS (by linarith [ha p (Finset.mem_insert_self p S)]))
+
+end FamilyInsertion
 
 end Mettapedia.Combinatorics.PolymerGas

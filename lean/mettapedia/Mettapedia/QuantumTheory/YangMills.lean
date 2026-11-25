@@ -331,6 +331,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonReferenceCenteredCoercivity
 import Mettapedia.QuantumTheory.YangMills.WilsonCenterSupport
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingSupportBudget
 import Mettapedia.Combinatorics.PolymerGas.SeedClosure
+import Mettapedia.ProbabilityTheory.CutoffAvoidance
 import Mettapedia.ProbabilityTheory.MaskedPrecision
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceCollarExpansion
 import Mettapedia.QuantumTheory.YangMills.WilsonIncomingMixedResponse

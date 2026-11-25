@@ -113,6 +113,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonReferenceCenteredCoercivity
 import Mettapedia.QuantumTheory.YangMills.WilsonCenterSupport
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingSupportBudget
 import Mettapedia.Combinatorics.PolymerGas.SeedClosure
+import Mettapedia.ProbabilityTheory.CutoffAvoidance
 import Mettapedia.ProbabilityTheory.MaskedPrecision
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceCollarExpansion
 import Mettapedia.QuantumTheory.YangMills.WilsonIncomingMixedResponse
@@ -2470,6 +2471,8 @@ end Mettapedia
 #check Mettapedia.Combinatorics.PolymerGas.seedClosure_thresholds_eq_iff
 #check Mettapedia.Combinatorics.PolymerGas.excursionSectorWeight_factor
 #check Mettapedia.Combinatorics.PolymerGas.sum_excursionSectorWeight
+#check Mettapedia.Combinatorics.PolymerGas.familyWeightSum_union_le
+#check Mettapedia.ProbabilityTheory.CutoffAvoidance.marked_le_scaled_partition
 #check Mettapedia.QuantumTheory.YangMills.WilsonReferenceCenteredCoercivity.radialRemainder_centered_lower
 #check Mettapedia.QuantumTheory.YangMills.WilsonReferenceCenteredCoercivity.radialRemainder_centered_ray_lower
 #check Mettapedia.QuantumTheory.YangMills.WilsonCenterSupport.dist_fineLink_le
