@@ -4670,7 +4670,11 @@ curved retention the mixed-entry row budget is `512 * 2212` per unit
 coupling. At width `4 * beta`, on one- and two-kernel histories, the
 mixed weighted lower Hessian is at least
 `beta * curvedHessianRate 4 j / 4` times weighted mass for projected
-log weights with Lipschitz constant `32 * eta`. The
+log weights with Lipschitz constant `32 * eta`. On directions supported
+in a free-root mask the compressed Hessian is unchanged by variations
+outside the actual factor collar on the principal log chart. The same
+lower bound uses regular root logs on the collar and inherited curvature
+bounds on plaquettes that touch the mask. The
 [sourced history](WilsonCollarWindingSource.lean) retains
 `3 * beta * curvedHessianRate 4 1 / 16` in the two-kernel case
 at the same weight and the original source strength. It uses the
@@ -4814,9 +4818,13 @@ using the exact group-cost or log-Haar minimum. On thermal pins the
 matched completed-reference quotient has the same source-local entropy
 after both minimum shifts are retained. For arbitrary exterior data the
 shell argument gives a spatially weighted curvature and pin debit for
-the global minimum and the full root moment. These applications are
-analytic. Physical bad-region normalization and the running step remain
-open.
+the global minimum and the full root moment. In the actual law the
+source entropy bound only needs thermal reference chords and pin angles
+within a projected radius `8*(R0 + Lguard*(1 + log beta))` of each
+positive source face. The full winding terms enter the cross-boundary
+force and the signed first moment in the source core. These full-Haar
+applications are analytic. The rough-region reference comparison,
+physical bad-region normalization and running step remain open.
 
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any

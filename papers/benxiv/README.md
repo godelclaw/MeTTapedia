@@ -1655,8 +1655,13 @@ exact global minimum shift. The thermal same-variable quotient
 with the completed reference pays the entropy of its source
 change after retaining both minima. Arbitrary exterior data
 enter the pointwise minimum and root moment through exponentially
-weighted local curvature and pin debits. The physical mask
-normalization and running-step estimates remain open.
+weighted local curvature and pin debits. The checked compressed
+Hessian reads only the factor collar of the supported directions.
+For the actual full conditional the analytic source estimate uses
+thermal reference chords and pins only within a logarithmic distance
+of the source. It retains the cross-boundary force from the full
+winding series. The rough-region reference comparison, physical
+mask normalization and running-step estimates remain open.
 
 ## Status discipline
 

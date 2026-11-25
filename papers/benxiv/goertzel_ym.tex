@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cc77b4f035fba806046b98d0692656e29685b134/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cc77b4f035fba806046b98d0692656e29685b134/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cc77b4f035fba806046b98d0692656e29685b134/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cc77b4f035fba806046b98d0692656e29685b134/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1213a3fbaf7d19e1a1bf8048dd70d6869e0fecff/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1213a3fbaf7d19e1a1bf8048dd70d6869e0fecff/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1213a3fbaf7d19e1a1bf8048dd70d6869e0fecff/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1213a3fbaf7d19e1a1bf8048dd70d6869e0fecff/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -242,9 +242,11 @@ fluctuation normalizer as the regular exterior varies, with four
 thermally scaled ordered responses. A local source changes its
 centered log normalization by a constant per selected face.
 The full two-kernel conditional also has this source bound, with
-the exact moving minimum on the entire Haar domain. The source
-change of the completed-reference quotient has the same
-bound after retaining both minimum shifts.
+the exact moving minimum on the entire Haar domain. This estimate
+allows arbitrary distant fields when the reference curvature and pins
+are thermal within a logarithmic distance of each source face.
+On thermal collars the source change of the completed-reference
+quotient has the same bound after retaining both minimum shifts.
 The connected physical bad-region normalization and iteration
 remain open.
 
@@ -24985,6 +24987,272 @@ The remaining physical bad-region comparison includes
 its source-adjusted minimum and boundary bulk cost,
 nonthermal sectors and differentiated physical cutoffs.
 
+\paragraph{Full source entropy with a rough distant exterior.}
+\label{par:ym-local-source-rough-exterior}
+Keep the two-kernel law, \(G_t,H_t,Z_A(t),\nu_t\),
+source strengths \(\xi_q\), projected metric \(d_0\)
+and exterior labels \(Y\) of the full-domain comparison.
+Let \(o_q\) be the projected base of a selected
+current plaquette \(q\). The two reference-lift
+plaquette arrays and the actual pinned current roots
+are still part of the fixed boundary data. Write
+\(\theta=p/\sqrt\beta\), \(p=p_0(1+\log\beta)^2\).
+Take a radius \(R=R_0+L_{\rm guard}(1+\log\beta)\) with
+fixed positive \(R_0,L_{\rm guard}\). Require
+\begin{equation}\label{eq:ym-local-source-guard}
+ b_y\leq\theta^2 \quad\text{when}
+ d_0(o_q,y)\leq8R\ \text{for some }q\text{ with }\xi_q>0.
+\end{equation}
+All other exterior group data are unrestricted.
+Then the entire Haar integral satisfies
+\begin{equation}\label{eq:ym-local-full-domain-source}
+ \left|\log\frac{Z_A(1)}{Z_A(0)}+m(1)-m(0)\right|
+       \leq C\sum_q\xi_q.
+\end{equation}
+Here \(m(t)\) is the exact global minimum, either of
+\(G_t\) or of \(H_t\). The constants precede volume,
+all fields and pins, the free set, reference index and
+source selection. For fixed \(p_0\) the coupling floor
+also precedes all these choices.
+
+\emph{The exact compressed Hessian.}
+Take a set \(I\) on which the two free directions
+are supported. Every unsourced Wilson or normalized
+kernel factor that reads one of these directions reads
+root variables only in the factor collar of \(I\).
+Each active Haar term reads its one root. Replacing
+logarithms outside the collar by zero leaves the two
+compressed derivatives unchanged. In Lean,
+\path{fixedLogHamiltonian_hessian_eq_of_collar} in
+\ymlean{WilsonHistoryHessianUpper} proves this equality
+on the open principal log chart. It uses equality of
+the affine restricted costs up to a constant.
+\path{fixedLogHamiltonian_at_thirtyTwo_frozen_rates_on_support}
+then proves the mixed gap \(\beta h/4\), where
+\(h=\text{\path{curvedHessianRate}}(4,1)\), for log weights
+of Lipschitz constant at most \(32\eta\). It requires
+logs in the fixed regular radius just on the collar,
+and chord bounds \(h/1728\) on the inherited finest
+plaquettes reading the support. Its normalizer and Haar
+terms are those of the actual short factors. For an
+antipodal held root outside the collar, only constants
+in the short conditional cost are affected. The
+conditional log-Haar term includes only free variables,
+and the same compressed short Hessian is obtained by
+continuity of the group factors. For the group cost,
+removing the active Haar Hessian costs a fixed multiple
+of the weighted coordinate mass, which fits \(\beta h/16\)
+at a fixed coupling floor.
+
+The literal source is estimated at the actual exterior.
+For a winding pair of cost \(b=2(|k|_1+|l|_1)+8\),
+consider two unit root directions at \(i,j\in I\).
+Its second derivative vanishes unless both roots occur
+in the word pair. In each derivative term only the
+letters hit by slots use exponential derivatives.
+Those letters have small logs in \(I\) and each
+nonzero derivative has norm at most three for unit
+slots. All other letters have norm one. An undifferentiated
+curvature chord has norm at most two. The product
+rule thus has the same bound \(36|c_k c_l|b^2\) as at
+uniformly small logs. This estimate also applies to
+coincident slots. The projected diameter of the two-root
+support is at most \(b\). For the weight ratio use
+\[
+ e^{32\eta b}\leq 3e^{\delta(|k|_1+|l|_1)/8},\qquad
+ \eta\leq\delta/1024,
+\]
+where \(\delta=\text{\path{factorDecayRate}}\).
+At a fixed row root the placements and the number of
+column roots each cost at most \(b\). The six planes,
+pair coefficient bound and the scaled fourth moment
+\path{scaled_pair_moment_le} of \ymlean{WilsonWindingSupportBudget}
+give a row at most \(648\cdot10^{-104}\) for the
+complete weighted winding Hessian divided by \(\beta\).
+For the short part of the source there are at most
+64 incident plaquettes per root, at most eight column
+roots per plaquette and a derivative bound of 144.
+The weight ratio is at most three and the source rate
+is at most \(10^{-130}\). The row is below \(10^{-123}\).
+The symmetric majorants give the same column bounds.
+The bound \(2xy\leq x^2+y^2\) applied to the weighted
+root directions pays the whole source mixed form by
+\(\beta 10^{-100}\) times weighted mass. This is at most
+\(\beta h/16\). Thus a common compressed gap \(g\beta\)
+with \(g=h/8\) works for either cost including the source.
+The source Hessian extension to these exterior data is
+an analytic use of the checked coefficient moment.
+
+There is also a bound on the full second contact row
+with one root in \(I\), allowing the other root anywhere.
+For short factors through the row root use their regular
+collar. For winding terms the derivatives on arbitrary
+principal logs have fixed bounds per differentiated
+letter, for instance \(e^4\) from the exponential series.
+If a column root has an antipodal held group value, its
+letter is kept fixed. Summation of the polynomial slot
+and placement factors against the exponential coefficient
+moment yields
+\begin{equation}\label{eq:ym-local-source-cross-row}
+ \sum_j e^{2\eta d_0(i,j)}\|D^2_{ij}H_t\|\leq C_8\beta
+ \qquad (i\in I).
+\end{equation}
+The same bound holds along any log segment on which the
+short factors through the row root stay in the regular
+collar. For a fixed order through three, the portion of
+the winding row with word cost greater than \(s\) is at
+most \(C_9\beta e^{-\delta s/128}\). In the slot bound at
+fixed \(i\) one sums at most a fixed power of \(b\) after
+accounting for every column and translation. Both
+\(2\eta b+\delta b/128\) and that power fit the moment at
+\(\delta(|k|_1+|l|_1)/8\). This also gives the tail
+bound on the individual source-face Taylor rows.
+
+\emph{Local moments of the full law.}
+Fix a source \(q\), use its anchor as the projected
+origin, and take any global log-Haar minimizer \(b\) at
+that source strength. For the group cost one can also
+choose any global group minimizer and choose logarithms
+of its exterior values with norms at most \(\pi\).
+Equations~\eqref{eq:ym-full-domain-local-minimum}
+and \eqref{eq:ym-full-domain-local-root-moment}
+apply with the literal exterior. For every free root
+within \(6R\) of the anchor, the local debit is at most
+\(C_{10}(\theta^2+e^{-a_0R})\). The first term comes from
+\eqref{eq:ym-local-source-guard} and the second from
+summing the bounded potentials outside it at distances
+at least \(2R\). Choose \(R_0\geq16\) to contain every
+fixed short-factor guard and choose \(L_{\rm guard}\) sufficiently
+large that the exponentials at rates \(a_0\), \(\eta/4\)
+and \(\delta/256\) at distance \(R\) are at most
+\(\beta^{-2}\). At these roots the minimum has angle
+at most \(C_{11}\theta\). For any fixed small radius
+\(r>0\) with \(2r\) in the regular chart, the one-root
+probability of an angle exceeding \(r\) is bounded by
+\[
+ q_*=\exp\bigl(C_{12}(1+p^2)-\sigma_g\beta(1-\cos r)\bigr).
+\]
+Take the coupling floor so \(C_{11}\theta\leq r/2\)
+and inherited chords on the guard fit \(h/1728\).
+
+For a free root \(o\) within \(4R\), take the free
+cavity \(D=\{i:d_0(i,o)\leq R\}\) intersected with the
+free set. Condition on the actual exterior and on the
+cavity logs having norms at most \(r\). Require the
+same radius on the free part of the short factor guard
+outside \(D\). The failure of either event costs at most
+\(C(1+R)^4 q_*\) in the original probability, using only
+roots within \(6R\). Every pinned log seen by a short
+factor here is thermal. The Haar chart on the cavity is
+a product of radius-\(r\) log balls and the conditional
+Hessian has the gap just proved. To use the global
+minimum as a trial in this cavity, keep \(b\) on \(D\)
+and insert the actual exterior. The force \(g_i\) on
+\(D\) is the mixed increment from its stationary value
+at \(b\). Use \eqref{eq:ym-local-source-cross-row} on the
+outside segment, where every short factor through
+\(D\) stays in its fixed annulus. Then
+\[
+ \|g_i\|\leq C\beta e^{-2\eta d_0(i,D^c)},
+ \qquad
+ \sum_{i\in D} e^{-2\eta d_0(o,i)}\|g_i\|^2
+              \leq C\beta^2 e^{-\eta R/2}.
+\]
+Here \(D^c\) in the first bound denotes changing free
+exterior roots only, at distance at least \(R\) from
+\(o\). The second bound splits the sum at distance
+\(R/2\) from \(o\), using the uniform exponential volume
+sum for the rest. For the group minimum add the active
+Haar force at the trial, with a bounded weighted square
+row.
+Integrate the divergence of
+\((e^{-2\eta d_0(o,i)}(z_i-b_i))_{i\in D}\) on the
+cavity balls. The boundary term is nonnegative since
+\(\|b_i\|\leq r/2\), and the compressed weighted gap
+and Young's inequality give a conditional second moment
+at \(o\) of at most \(C(\beta^{-1}+e^{-\eta R/2})\).
+On the exceptional event the norm displacement is at
+most \(2\pi\). The exponential failure probability pays
+this part in the full law. Thus before volume and the
+chosen global minimizer,
+\begin{equation}\label{eq:ym-local-source-full-second}
+ \mathbb E_{\nu_t}\|z_i-b_i\|^2\leq C_{13}/\beta
+          \qquad(d_0(i,o_q)\leq4R).
+\end{equation}
+
+\emph{The cross block in the signed mean equation.}
+Let \(A\) be the free roots within \(2R\) of \(o_q\).
+Use the same one-coordinate score integration by parts
+\eqref{eq:ym-full-domain-score-zero}, at each \(i\in A\),
+on the entire law. Every short factor of that score
+reads roots within \(4R\), so its Taylor remainder is
+paid by \eqref{eq:ym-local-source-full-second} and the
+regular third-contact row. The complement of the
+fixed-radius event on its support costs \(O(\beta q_*)\)
+with the global first-contact bounds. The same argument
+works for the winding terms with supports in the
+\(4R\) ball, using their absolute third row. A winding
+term through \(A\) that reads a root outside \(4R\)
+has cost greater than \(2R\). For these terms the
+exact score and its linear approximation are both
+bounded by the first and second tail rows and the
+log displacement bound \(2\pi\). This pays their
+remainder by \(C\beta e^{-\delta R/128}\) per row.
+The source coefficients, even on such paths, are the
+original ones. The one-root Haar cutoff term is bounded.
+
+With \(P=\beta^{-1}H_t''(b)\) and
+\(v_i=\mathbb E_{\nu_t}(z_i-b_i)\), the signed equation
+is therefore
+\begin{equation}\label{eq:ym-local-source-mean-block}
+ \beta P_{AA}v_A=r_A-\beta P_{A,A^c}v_{A^c},
+ \qquad \|r_A\|_\infty\leq C_{14}.
+\end{equation}
+The force at the minimum vanishes, and the cross block
+is the literal full Hessian interaction. For a group
+minimum use \(\beta^{-1}G_t''(b)\) and keep the bounded
+active chart score in \(r_A\).
+Fix a free root \(o\) in the radius-\(R\) core and test
+\eqref{eq:ym-local-source-mean-block} against
+\(w^2v_A\) with \(w_i=e^{-\eta d_0(o,i)}\).
+The mixed gap controls \(\|w v_A\|_2\).
+For \(d_0(o,i)\leq R/2\) the changing external roots
+are at distance at least \(R/2\) from \(i\).
+Use \eqref{eq:ym-local-source-cross-row} and
+\(\|v\|_\infty\leq2\pi\). For the other roots the
+weight sum pays the row bound with a tail. Hence
+\(\|w P_{A,A^c}v_{A^c}\|_2\leq C e^{-\eta R/4}\).
+This proves \(\|v_o\|\leq C_{15}/\beta\) on the core.
+All computations involve actual prior expectations,
+with neither a domain restriction nor a factorization
+across the core boundary.
+
+The short part of the source-face energy reads the core.
+In the complete integer series, each pair of cost
+\(b\leq R/2\) also reads only that core by its projected
+path bound. The remaining pairs have a summable
+amplitude tail at rate \(\delta/256\). The full second
+and signed first moments on the core therefore give
+\[
+ \beta\left|\mathbb E_{\nu_t} E_{k,\{q\}}(U)
+              -E_{k,\{q\}}(U(b))\right|\leq C_{16}.
+\]
+This is uniform over every global minimizer at the
+literal exterior. At finite volume the global minimum
+value \(m(t)\) is concave and Lipschitz, since the
+action is affine in \(t\) with uniformly bounded slope.
+At a differentiability point, using any minimizer as a
+trial at \(t+u\) for both signs of \(u\) gives
+\(m'(t)=-\beta\sum_q\xi_q E_{k,\{q\}}(U(b))\).
+Thus differentiability of a selected minimizing field
+is unnecessary. Integrating the exact full-law source
+response against this derivative proves
+\eqref{eq:ym-local-full-domain-source}.
+This controls the entropy of the actual full conditional
+with a source-local physical guard. The rough-region
+reference minimum, its entropy and the physical cutoff
+activity require further comparison estimates.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -32777,7 +33045,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/cc77b4f035fba806046b98d0692656e29685b134/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{cc77b4f035}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/1213a3fbaf7d19e1a1bf8048dd70d6869e0fecff/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{1213a3fbaf}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -32979,7 +33247,11 @@ remainder and signed coordinate means. Equations
 analytic full-Haar applications, with exact global
 minimum shifts and both regional normalizations.
 \ymlean{WilsonHistoryHessianUpper} gives the upper form
-\eqref{eq:ym-history-second-hessian-upper}.
+\eqref{eq:ym-history-second-hessian-upper} and the exact compression
+to a factor collar with its supported weighted lower bound. The
+localized source estimate \eqref{eq:ym-local-full-domain-source}
+uses that lower bound and the mixed contact rows analytically in the
+full Haar law.
 \ymlean{WilsonConditionalWindingSource} bounds the projected diameter
 of each winding pair's support by its path cost.
 \ymlean{WilsonCollarWindingSource} verifies the full sourced regular
