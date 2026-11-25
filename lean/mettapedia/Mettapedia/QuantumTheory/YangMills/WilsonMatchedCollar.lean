@@ -473,4 +473,211 @@ theorem integral_wilson_matchedDensity_le (n h j k : ℕ) (β₀ β' t : ℝ) (V
 
 end Wilson
 
+section ReverseComparison
+
+open StrongCouplingCrossing WilsonDyadicGeometry SU2WilsonAveragedBlock
+open SU2WilsonAveragedKernel (rho)
+open SU2WilsonAveragedPaths (mean norm_mean_le)
+open SU2WilsonAveragedClassical (softPenalty softPenalty_nonneg continuous_softPenalty
+  relativeKernelCost relativeKernelCost_ge relativeKernelCost_le
+  sum_relativeKernelCost_eq_log_density kernelCorrection kernelCorrection_le_of_threshold)
+open SU2WilsonAveragedLaplace (History historyMeasure historyCost historyAction historyCost_bounds
+  linkCount relativeDensity relativeDensity_le_one relativeDensity_pos integral_exp_neg_historyCost)
+open Finset
+open scoped Quaternion
+
+private theorem large_partition_of_negative_trial
+    {X : Type*} [TopologicalSpace X] [CompactSpace X] [MeasurableSpace X] [BorelSpace X]
+    (μ : Measure X) [IsProbabilityMeasure μ] [μ.IsOpenPosMeasure]
+    (L : C(X, ℝ)) (G : ℝ → C(X, ℝ)) (x : X) {δ B : ℝ}
+    (hδ : 0 < δ) (hx : L x ≤ -δ)
+    (hG : ∀ β ≥ B, ∀ y, G β y ≤ β * L y + β * δ / 8) :
+    ∃ B₀ > 0, ∀ β ≥ B₀, Real.exp (β * δ / 2) ≤ ∫ y, Real.exp (-G β y) ∂μ := by
+  let O := {y | L y < -3 * δ / 4}
+  have hO : IsOpen O := isOpen_lt L.continuous continuous_const
+  have hxO : x ∈ O := by change L x < -3 * δ / 4; linarith
+  let c := μ.real O
+  have hc : 0 < c := ENNReal.toReal_pos (hO.measure_pos μ ⟨x, hxO⟩).ne' (measure_ne_top μ O)
+  refine ⟨max (max B 1) (|Real.log c| / (δ / 8)), by positivity, ?_⟩
+  intro β hβ
+  have hβ0 : 0 ≤ β := (zero_le_one.trans (le_max_right B 1)).trans
+    ((le_max_left _ _).trans hβ)
+  have hB : B ≤ β := (le_max_left B 1).trans ((le_max_left _ _).trans hβ)
+  have hl := (div_le_iff₀ (show 0 < δ / 8 by positivity)).mp ((le_max_right _ _).trans hβ)
+  have hi := CompactTransferGap.IntegralKernel.integrable_continuous_fun μ (G β).continuous.neg.rexp
+  have hs := setIntegral_mono_on (integrable_const (Real.exp (β * (5 * δ / 8)))).integrableOn
+    hi.integrableOn hO.measurableSet (fun y hy => by
+      apply Real.exp_le_exp.mpr
+      change β * (5 * δ / 8) ≤ -G β y
+      have hy' : β * L y ≤ β * (-3 * δ / 4) := mul_le_mul_of_nonneg_left hy.le hβ0
+      linarith only [hG β hB y, hy'])
+  rw [setIntegral_const, smul_eq_mul] at hs
+  calc
+    _ ≤ c * Real.exp (β * (5 * δ / 8)) := by
+      rw [← Real.exp_log hc, ← Real.exp_add]
+      exact Real.exp_le_exp.mpr (by linarith only [hl, neg_le_abs (Real.log c)])
+    _ ≤ _ := hs.trans (setIntegral_le_integral hi (ae_of_all _ (fun y => (Real.exp_pos _).le)))
+
+private def outgoingCost (n : ℕ) (s : ℝ) (V : Field n) : C(Field (doubleIndex n), ℝ) :=
+  ⟨fun U => -Real.log (density n s (V,U)) +
+      (Fintype.card (Link 4 n) : ℝ) * Real.log (rho s (1 : ℍ) 1),
+    ((((density n s).continuous.comp (continuous_const.prodMk continuous_id)).log
+      (fun U => (density_pos n s (V,U)).ne')).neg.add continuous_const)⟩
+
+private lemma outgoingCost_bounds (n : ℕ) {s : ℝ} (hs : 0 ≤ s) (V : Field n)
+    (U : Field (doubleIndex n)) :
+    s * softPenalty V U ≤ outgoingCost n s V U ∧
+      outgoingCost n s V U ≤ s * softPenalty V U +
+        (Fintype.card (Link 4 n) : ℝ) * kernelCorrection s := by
+  have he : outgoingCost n s V U = ∑ l : Link 4 n, relativeKernelCost s (mean U l) (V l) :=
+    (sum_relativeKernelCost_eq_log_density s V U).symm
+  rw [he]
+  have lo := sum_le_sum (s := (univ : Finset (Link 4 n))) (fun l _ =>
+    relativeKernelCost_ge hs (norm_mean_le U l) (V l))
+  have hi := sum_le_sum (s := (univ : Finset (Link 4 n))) (fun l _ =>
+    relativeKernelCost_le hs (mean U l) (V l))
+  rw [← mul_sum] at lo
+  rw [sum_add_distrib, ← mul_sum, sum_const, nsmul_eq_mul, card_univ] at hi
+  exact ⟨lo, hi⟩
+
+variable {X : Type*} [TopologicalSpace X]
+
+/-- The actual first generated Wilson density times the next normalized
+kernel, with the two aligned vacuum constants divided out. -/
+def firstCollarActual (n : ℕ) (β : ℝ) (V : Field n)
+    (U : C(X, Field (doubleIndex n))) : C(X, ℝ) :=
+  (relativeDensity (doubleIndex n) 0 β 4).comp U *
+    ⟨fun x => Real.exp (-outgoingCost n (4*β) V (U x)),
+      ((outgoingCost n (4*β) V).continuous.comp U.continuous).neg.rexp⟩
+
+/-- The completed first reference times the same outgoing kernel. -/
+def firstCollarReference (n : ℕ) (β : ℝ) (V : Field n)
+    (U : C(X, Field (doubleIndex n))) (E : C(Field (doubleIndex n), ℝ)) : C(X, ℝ) :=
+  ⟨fun x => Real.exp (-β * E (U x) - outgoingCost n (4*β) V (U x)),
+    (((E.continuous.comp U.continuous).const_mul (-β)).sub
+      ((outgoingCost n (4*β) V).continuous.comp U.continuous)).rexp⟩
+
+lemma firstCollarReference_pos (n : ℕ) (β : ℝ) (V : Field n)
+    (U : C(X, Field (doubleIndex n))) (E : C(Field (doubleIndex n), ℝ)) (x : X) :
+    0 < firstCollarReference n β V U E x := Real.exp_pos _
+
+/-- The leading cost of the exact varying-trial comparison, including the
+reference difference between the physical field and the core trial. -/
+def firstCollarClassicalTrial (n : ℕ) (V : Field n) (U : C(X, Field (doubleIndex n)))
+    (E : C(Field (doubleIndex n), ℝ)) (trial : C(X, X)) :
+    C(X × History (doubleIndex n) 0, ℝ) :=
+  ⟨fun p => historyAction (doubleIndex n) 0 4 (U (trial p.1),p.2) +
+      4 * softPenalty V (U p.1) + (E (U p.1) - E (U (trial p.1))), by
+    have hu := U.continuous.comp (trial.continuous.comp
+      (continuous_fst : Continuous (Prod.fst : X × History (doubleIndex n) 0 → X)))
+    have hv := U.continuous.comp
+      (continuous_fst : Continuous (Prod.fst : X × History (doubleIndex n) 0 → X))
+    exact (((historyAction (doubleIndex n) 0 4).continuous.comp
+      (hu.prodMk continuous_snd)).add
+      ((continuous_softPenalty.comp (continuous_const.prodMk hv)).const_mul 4)).add
+      ((E.continuous.comp hv).sub (E.continuous.comp hu))⟩
+
+/-- With a strictly negative trial, the reverse comparison for the
+first matched entry law grows exponentially at fixed geometry. -/
+theorem reverse_trial_partition_ge_of_negative_cost
+    [CompactSpace X] [SecondCountableTopology X] [MeasurableSpace X] [BorelSpace X]
+    (μ : Measure X) [IsProbabilityMeasure μ] [μ.IsOpenPosMeasure]
+    (n : ℕ) (V : Field n) (U : C(X, Field (doubleIndex n)))
+    (E : C(Field (doubleIndex n), ℝ)) (trial : C(X, X))
+    (w : X × History (doubleIndex n) 0) {δ : ℝ} (hδ : 0 < δ)
+    (hw : firstCollarClassicalTrial n V U E trial w ≤ -δ) :
+    ∃ B₀ > 0, ∀ β ≥ B₀,
+      let A := firstCollarActual n β V U
+      let R := firstCollarReference n β V U E
+      Real.exp (β * δ / 2) ≤
+        (∫ x, trialMatchedWeight A R (firstCollarReference_pos n β V U E) trial x ∂μ) /
+          (∫ x, A x ∂μ) := by
+  let Y := History (doubleIndex n) 0
+  let olderHaar := historyMeasure (doubleIndex n) 0
+  let ν := μ.prod olderHaar
+  let L := firstCollarClassicalTrial n V U E trial
+  let G (β : ℝ) : C(X × Y, ℝ) :=
+    (historyCost (doubleIndex n) 0 β 4).comp
+      ((U.comp trial).comp ContinuousMap.fst |>.prodMk ContinuousMap.snd) +
+      ((outgoingCost n (4*β) V).comp U).comp ContinuousMap.fst +
+      (β • (E.comp U - (E.comp U).comp trial)).comp ContinuousMap.fst
+  let N : ℝ := (linkCount (doubleIndex n) 0 : ℝ) + Fintype.card (Link 4 n)
+  let ε := δ / (8 * (N + 1))
+  have hN : 0 ≤ N := by dsimp only [N]; positivity
+  have hε : 0 < ε := by dsimp only [ε]; positivity
+  let B := SU2WilsonAveragedClassical.correctionThreshold 4 ε
+  have hB : 0 < B := zero_lt_one.trans_le (le_max_left _ _)
+  have hG : ∀ β ≥ B, ∀ p, G β p ≤ β * L p + β * δ / 8 := by
+    intro β hβ p
+    have hb := (hB.trans_le hβ).le
+    have hi := (historyCost_bounds (doubleIndex n) hb (by norm_num : 0 ≤ (4 : ℝ)) 0
+      (U (trial p.1)) p.2).2
+    have ho := (outgoingCost_bounds n (show 0 ≤ 4*β by positivity) V (U p.1)).2
+    have he := (kernelCorrection_le_of_threshold (by norm_num : 0 ≤ (4 : ℝ)) hε hβ).2
+    have hc := mul_le_mul_of_nonneg_left he hN
+    have heq : 8 * (N + 1) * ε = δ := by dsimp only [ε]; field_simp
+    have hδε := congrArg (fun v : ℝ => β * v / 8) heq
+    change historyCost (doubleIndex n) 0 β 4 (U (trial p.1), p.2) +
+      outgoingCost n (4*β) V (U p.1) +
+      β*(E (U p.1) - E (U (trial p.1))) ≤
+        β * (historyAction (doubleIndex n) 0 4 (U (trial p.1),p.2) +
+          4 * softPenalty V (U p.1) + (E (U p.1) - E (U (trial p.1)))) + β*δ/8
+    dsimp only [N] at hc hδε
+    nlinarith only [hi, ho, hc, hδε, mul_nonneg hb hε.le]
+  obtain ⟨B₀, hB₀, hlarge⟩ := large_partition_of_negative_trial ν L G w hδ hw hG
+  refine ⟨B₀,hB₀,?_⟩
+  intro β hβ A R
+  let P := trialMatchedWeight A R (firstCollarReference_pos n β V U E) trial
+  have hb := (hB₀.trans_le hβ).le
+  have ho (x : X) : 0 ≤ outgoingCost n (4*β) V (U x) :=
+    (mul_nonneg (by positivity) (softPenalty_nonneg V (U x))).trans
+      (outgoingCost_bounds n (by positivity) V (U x)).1
+  have hA (x : X) : 0 < A x :=
+    mul_pos (relativeDensity_pos _ _ _ _ (U x)) (Real.exp_pos _)
+  have hZ := partition_pos μ A hA
+  have hZa : (∫ x, A x ∂μ) ≤ 1 := by
+    have hle (x : X) : A x ≤ 1 := by
+      change relativeDensity (doubleIndex n) 0 β 4 (U x) *
+          Real.exp (-outgoingCost n (4*β) V (U x)) ≤ 1
+      exact (mul_le_mul (relativeDensity_le_one _ _ hb (by norm_num) _)
+        (Real.exp_le_one_iff.mpr (neg_nonpos.mpr (ho x))) (Real.exp_pos _).le zero_le_one).trans_eq
+        (mul_one 1)
+    simpa using integral_mono (CompactTransferGap.IntegralKernel.integrable_continuous_fun μ
+      A.continuous) (integrable_const (1 : ℝ)) hle
+  have hi : Integrable (fun p : X × Y => Real.exp (-G β p)) (μ.prod olderHaar) :=
+    CompactTransferGap.IntegralKernel.integrable_continuous_fun ν (G β).continuous.neg.rexp
+  have hfold : (∫ p, Real.exp (-G β p) ∂ν) = ∫ x, P x ∂μ := by
+    change (∫ p : X × Y, Real.exp (-G β p) ∂(μ.prod olderHaar)) = _
+    rw [integral_prod _ hi]
+    apply integral_congr_ae (ae_of_all _ (fun x => ?_))
+    have hsplit (y : Y) : Real.exp (-G β (x,y)) =
+        Real.exp (-outgoingCost n (4*β) V (U x) -
+          β*(E (U x) - E (U (trial x)))) *
+          Real.exp (-historyCost (doubleIndex n) 0 β 4 (U (trial x),y)) := by
+      rw [← Real.exp_add]
+      congr 1
+      change -(historyCost (doubleIndex n) 0 β 4 (U (trial x),y) +
+        outgoingCost n (4*β) V (U x) + β*(E (U x)-E (U (trial x)))) = _
+      ring
+    simp_rw [hsplit]
+    rw [integral_const_mul, integral_exp_neg_historyCost]
+    change _ = (relativeDensity (doubleIndex n) 0 β 4 (U (trial x)) *
+      Real.exp (-outgoingCost n (4*β) V (U (trial x))) /
+      Real.exp (-β * E (U (trial x)) - outgoingCost n (4*β) V (U (trial x)))) *
+      Real.exp (-β * E (U x) - outgoingCost n (4*β) V (U x))
+    have he :
+        -outgoingCost n (4*β) V (U (trial x)) -
+          (-β * E (U (trial x)) - outgoingCost n (4*β) V (U (trial x))) +
+          (-β * E (U x) - outgoingCost n (4*β) V (U x)) =
+        -outgoingCost n (4*β) V (U x) - β*(E (U x) - E (U (trial x))) := by ring
+    rw [mul_div_assoc, ← Real.exp_sub, mul_assoc, ← Real.exp_add, he]
+    exact mul_comm _ _
+  change _ ≤ (∫ x, P x ∂μ) / ∫ x, A x ∂μ
+  apply (le_div_iff₀ hZ).mpr
+  rw [← hfold]
+  exact (mul_le_mul_of_nonneg_left hZa (Real.exp_pos _).le).trans
+    (by simpa only [mul_one] using hlarge β hβ)
+
+end ReverseComparison
+
 end Mettapedia.QuantumTheory.YangMills.WilsonMatchedCollar
