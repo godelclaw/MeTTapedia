@@ -1818,6 +1818,13 @@ kernel penalty and the product Haar thermal factor. The manuscript
 extends the estimate to small trial curvature and gives a single-root
 example with exponential growth of the trial ratio at zero curvature.
 The example holds the outgoing target fixed and misaligned.
+On even seed masks the centered outgoing cost keeps the actual tangent
+force and admits two-sided full-group bounds. The analytic nonlinear
+stationary reference fields vary exponentially little with distant
+changes of the mask and pins. Under thermal-order mismatch, one actual
+first generated fiber has a physical cut with exponentially small mass
+relative to its uncut law. The physical cutoff factors split into
+groups of at most three varied roots at a base site.
 Current reference normalization across mixed sectors and the running
 signed reserve remain open.
 

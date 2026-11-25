@@ -5060,6 +5060,17 @@ The manuscript extends this bound analytically to small trial curvature.
 Its one-root example shows that flat trial curvature allows the uncut
 trial ratio to grow exponentially in `beta` if the outgoing fields are
 misaligned.
+[WilsonErasureCenter.lean](WilsonErasureCenter.lean) verifies that each
+ordered two-link average reads at most one varied even seed root per
+word. The normalized outgoing kernel has a two-sided centered cost
+bound with the actual alignment and tangent force. The complete sourced
+reference has two-sided full-group growth at flat trials and exact
+product Haar bounds at flat stationary trials. The analytic extension
+constructs localized stationary reference fields for arbitrary masks
+in a common curved pool and gives selected-root moments. A one-root
+example in the actual first generated law shows that the physical cut
+can retain exponentially little of the uncut fiber. The cutoff factors
+are local to at most three varied roots at each base site in this mask.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

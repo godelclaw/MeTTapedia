@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/223f6dfd88f9fd1355ca1db2584379d240826d6c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/223f6dfd88f9fd1355ca1db2584379d240826d6c/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/223f6dfd88f9fd1355ca1db2584379d240826d6c/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/223f6dfd88f9fd1355ca1db2584379d240826d6c/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fb6576f9cb69a0c6b5eafe59c78ce9772ce867c3/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fb6576f9cb69a0c6b5eafe59c78ce9772ce867c3/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fb6576f9cb69a0c6b5eafe59c78ce9772ce867c3/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fb6576f9cb69a0c6b5eafe59c78ce9772ce867c3/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -33900,6 +33900,342 @@ The cut may remove the displayed cap. A spatial connected
 bound on the normalized reference and its reciprocal still
 requires localization of the retained angular mismatch.
 
+\paragraph{Centered Haar bounds on a common even-seed pool.}
+\label{par:ym-detour-center}
+Use the same complete sourced reference and even-seed masks.
+Let \(\mathcal V=-\log R_f\), \(\lambda=1/557568\) and
+\(c=\lambda/8\). At a trial \(W\) write
+\(a_i=\operatorname{Im}q(u_iw_i^{-1})\) for the left
+tangent on a varied root. In every ordered two-link word,
+the two links have opposite parities in their own direction.
+Every varied even seed root has even own parity. The
+quaternion mean is therefore affine in the varied ambient
+quaternions. \ymlean{WilsonErasureCenter} checks this
+for each mask, including the periodic seams.
+
+For an outgoing row put \(r=\|q_*\|\) at the trial.
+The full cost \(\mathcal K_s(q,v)\) is convex in \(q\).
+Its gradient at \(q_*\) is
+\(s\,m_s(r)q_*/r-sq(v)\), where \(m_s\) is the exact
+Haar radial mean. For \(r\geq1/2\),
+\(0\leq s(1-m_s(r))\leq16\).
+On the touched rows assume the alignment chord
+\(\|q_*/r-q(v)\|\leq a\). Subtracting the linear
+response to \(a_i\) leaves the normal quaternion increment
+\(-\psi(u_iw_i^{-1})q(W_e)\) on each varied link \(e\).
+The summed mean increments from this term have norm at
+most \(M_D/8\) by exact pair incidence. Thus the centered
+outgoing cost is at least \(-(sa+16)M_D/8\).
+If \(r\geq3/4\) at the trial, the full unit-ball Taylor
+remainder \path{relative_kernel_annular_remainder} and
+the squared chord budget also bound it above by
+\([2^{59}(s+1)+(sa+16)/8]M_D\). Both inequalities are
+Lean-checked in \path{even_root_outgoing_centered_bounds}.
+The lower bound uses the convex support at the trial for
+all sample means, including zero.
+
+Here is a full-group kinetic estimate with the same
+subtraction. Write \(h_f=\delta_f/8\) and keep \(B,B_1\)
+of \eqref{eq:ym-detour-outgoing-fiber}. Take
+\[
+ B_2=B(4/h_f^2+9/h_f+10),\qquad
+ D_2=(\pi^2/2)(15\lambda+12 B B_2).
+\]
+Choose a principal relative log \(b_i\) of length \(r_i\leq\pi\),
+so \(r_i^2\leq(\pi^2/2)\psi(u_iw_i^{-1})\) and
+\(\|b_i-a_i\|=r_i-\sin r_i\leq r_i^2/2\).
+For a word of length \(m\), differentiate the ordered
+word along the ray \(e^{t b_i}w_i\), also differentiating
+every inverse occurrence. The second derivative has norm
+at most \((\sum_o r_o)^2\) by the unit product bounds.
+Consequently its difference minus its tangent on \(a\)
+has norm at most \((m+1)\sum_o r_o^2/2\).
+Each occurrence translates injectively over the anchors
+in a plane. The coefficient sum with weight
+\((2|k|_1+4)(2|k|_1+5)/2\) is at most \(B_2\), by
+\(x^r\leq r! e^x\) for \(x\geq0\).
+The centered cross terms in the kinetic square expansion
+therefore cost at most \(D_2\epsilon M_D\) for each
+selected reference energy. The Wilson term uses the
+six-face incidence, and the two winding rows use
+\(B\epsilon\) at the trial and the \(B_2\) difference bound
+on each of the six planes. The squared increments are
+the ones in \eqref{eq:ym-detour-outgoing-fiber}.
+
+Put \(\epsilon_*=\min(\epsilon_0,1/512,\lambda/(8D_2))\).
+For \(\epsilon\leq\epsilon_*\) the sourced kinetic
+centered increment is at least \((\lambda/2)M_D\)
+before multiplication by \(\beta'\).
+In fact the frozen source spends at most
+\(\lambda M_D/4\) of squared increments and both cross
+terms spend at most \(2D_2\epsilon M_D\).
+The outgoing trial annulus follows from
+\(\epsilon\leq1/512\). For \(a\leq\lambda/8\) and
+\(\beta\geq\max(1,32/\lambda)\), the outgoing loss
+is at most \(\lambda\beta M_D/8\).
+We have obtained
+\begin{equation}\label{eq:ym-detour-centered-cost}
+ \beta c M_D \ \leq\
+ \mathcal V(U)-\mathcal V(W)-D\mathcal V(W)[a_i]
+ \ \leq\ \beta C M_D,\qquad
+ C=24\lambda+96B^2+96B_1^2+2D_2+2^{62}.
+\end{equation}
+All sample values are whole-group values. The upper bound
+uses the complete squared increment and absolute first-order
+remainders. The \(2^{62}\) budget pays the outgoing upper.
+At a flat trial the sharper kinetic upper is \(24\Lambda\).
+Lean checks this flat specialization with the exact sourced
+weight in \path{even_root_flat_reference_centered}. At a
+flat stationary trial
+\path{even_root_flat_reference_partition} integrates both
+bounds with the actual one-link \(L\) and the exact trial
+weight. Exact unit alignment gives stationarity of the
+outgoing part in \path{aligned_response_eq_zero}.
+
+\emph{Locality of the actual stationary reference fields.}
+Fix a common trial \(W_*\) and a pool of even seed roots.
+Exterior links outside the pool stay fixed. In the pool
+use left logarithms from \(W_*\). Use \(d\) on projected
+root origins, and put \(\eta_0=\min(1,\delta_f/128)\).
+The following explicit row constants suffice for
+\(\mathcal V/\beta\) as long as the log radius is at most one
+and the touched means have length at least \(1/2\):
+\[
+\begin{split}
+ J_K={}&27 e^{32\eta_0}
+ \bigl[6\lambda\,4^3+24B^2(192(16/\delta_f)^3+2048)\bigr],\\
+ J_O={}&2^{61}\cdot25\cdot6^3\cdot32^2\,e^{8\eta_0},
+ \qquad J=1+2J_K+J_O.
+\end{split}
+\]
+For derivative order \(k=2,3\), fix one root and sum
+the norms of the remaining derivative entries with the
+weight \(\exp(\eta_0\sum_{j=2}^k d(i_1,i_j))\).
+For a unit word of length \(m\), the ordered occurrence
+bound on this row is \(3^k m^k e^{4\eta_0 m}\)
+over one plane. Derivatives of each quaternion exponential
+through order three have norm at most \(e\) on this log ball.
+One counts at most \(m\) translations for the fixed occurrence
+and \(m^{k-1}\) choices for the others. Two winding paths
+give \(m\leq2(|k_1|_1+|k_2|_1)+8\).
+The unused exponential moment absorbs \(m^3\) by
+\((2u+8)^3\leq32u^3+2048\) and
+\(u^3e^{-\delta_fu/16}\leq 6(16/\delta_f)^3\).
+The two real rows, the factor \(1/2\), four words in
+the product of chord differences, and six planes give
+the factor \(24\). The selected source adds at most
+another \(J_K\). The local kernel follows from the
+two-row incidence, 32 slots, at most five chain-rule
+partitions, and \path{relativeKernelCost_high_jet}
+at \(s=4\beta\). The first derivative at \(W_*\) obeys
+\[
+ \|\nabla(\mathcal V/\beta)(0)\|_\infty
+ \leq F_1\epsilon+a/2+2/\beta,\qquad
+ F_1=2[6\lambda+12B(2B_1+4B)].
+\]
+This counts the undifferentiated trial chord in every
+kinetic row and the \(1/8\) absolute row of the mean
+differential for a single root.
+
+At the origin the Hessian of \(\mathcal V/\beta\)
+is at least \(c I\), by taking the second-order limit of
+\eqref{eq:ym-detour-centered-cost}. The imaginary tangent
+of a relative rotation differs from the infinitesimal
+angle times its tangent by \(O(\text{angle}^3)\).
+Set \(\omega=\min(\eta_0/2,c\eta_0/(8J))\).
+For any real symmetric matrix \(H\) with exponential row
+at most \(J\) and lower bound \(c/2\), let \(D_\omega\)
+multiply by \(\exp(\omega d(i,i_0))\). Then
+\(\|D_\omega H D_\omega^{-1}-H\|\leq2\omega J/\eta_0\).
+This follows by
+the row and column bounds and
+\(d e^{-(\eta_0-\omega)d}\leq2/\eta_0\).
+The conjugated inverse has norm at most \(4/c\).
+For every principal mask this gives an inverse row
+at rate \(\omega/2\) bounded by
+\[
+ A=(4/c)N(\omega/2),\qquad
+ N(v)=49\left(\frac{1+e^{-v/4}}{1-e^{-v/4}}\right)^4 .
+\]
+The root volume bound uses multiplicity 49 per coarse site
+and shortest coordinate representatives of the torus.
+
+Set \(K=2A(F_1+3+J)+2\). Choose \(r_*>0\) no larger than
+\(\min(1/4,\epsilon_*/8,\lambda/128,c/(2J),1/(2AJ))\).
+Assume the trial curvature chords, the touched alignment
+chords, \(\beta^{-1}\), and the prescribed pin logs in
+the pool are all at most \(h\), with
+\(h\leq\min(\epsilon_*/2,\lambda/16,r_*/K)\).
+The preceding annulus persists throughout the \(r_*\) box.
+A plaquette changes by at most \(4r_*\) and a normalized
+mean direction by at most \(8r_*\). With prescribed pins,
+the normalized force at zero free logs is at most
+\((F_1+3+J)h\). Freeze the full-pool Hessian at the origin
+and invert its principal restriction on each free mask.
+The corresponding fixed-point map on free log radius \(Kh\)
+has initial displacement at most \(Kh/2\) and contraction
+constant at most \(AJr_*\leq1/2\), using the third row
+bound. It yields a stationary field for the actual uncut
+reference. The growth bound \eqref{eq:ym-detour-centered-cost}
+at that center identifies it as the unique full-group
+minimum on its fiber.
+
+For two masks and pin choices in this common chart, let
+\(I\) be the intersection of their free sets and \(E\)
+the set of differences in the completed log vectors
+outside \(I\). Subtract their stationary equations and
+average the Hessian on the joining segment. The common
+free difference solves
+\(H_{II}\Delta_I=-H_{I,E}\Delta_E\).
+This Hessian has the same row bound and is at least \(c/2\).
+The inverse row and the triangle inequality give
+\begin{equation}\label{eq:ym-detour-mixed-center}
+ \|\Delta_i\|\leq 2Kh\,AJ\exp[-(\omega/2)d(i,E)]
+ \qquad(i\in I).
+\end{equation}
+If there is no exterior difference the two completions
+agree on \(I\). This proof uses the actual force and
+the actual Hessian along the segment. Its conditions
+allow nonflat \(W_*\) and arbitrary exterior link phases
+with the stated curvature and touched alignment bounds.
+
+\emph{Selected-root moments on the uncut reference.}
+The argument of \eqref{eq:ym-centered-actual-reference-moment}
+also applies at these centers. The whole-group mixed
+rectangle estimate on disjoint root sets uses the same
+weighted row budget \(J\) for the complete action.
+For each outgoing row let \(d_1,d_2\) be the sums of
+its rotated lengths divided by sixteen in the two sets.
+The mean rectangle has zero mixed derivative by the
+even-root geometry. If \(d_1+d_2\leq1/4\) the kernel
+second derivative stays annular and costs at most
+\(2^{60}(s+1)d_1d_2\). Otherwise its global \(2s\)
+Lipschitz bound costs at most \(4s\min(d_1,d_2)\leq
+32s d_1d_2\). Counting translated word occurrences gives
+the kinetic rectangle bound also for full rotations.
+The resulting nonnegative symmetric pair coefficients
+have exponential rows at most \(J\).
+
+Disintegrate a ball \(B_r\) about a selected set \(S\) in
+the free mask. Young's inequality gives the same upper
+and lower centered bounds with an interior debit \(cM_{B_r}/8\)
+and an exterior debit \(C_X Y\), where
+\[
+ v=c/(4\pi^2 J),\quad C_X=\pi^2 J/(8v),\quad
+ Y=\sum_{i\in D\setminus B_r} e^{-\eta_0 d(i,B_r)}\psi(u_i m_i^{-1}).
+\]
+Choose \(\delta_s=\min((1-e^{-\eta_0})/2,
+c(1-e^{-\eta_0})^2/[64(C_X+1)])\) and \(q_s=1+\delta_s\).
+At the radius maximizing \(q_s^{-r} M_{B_r}\), the exterior
+shell debit is at most \(c M_{B_r}/16\), by the geometric
+sum in the uncut shell argument. Set
+\(H=2+8\log(4(C+c/8)/c) N(\log q_s)+\delta_s^{-1}\).
+For \(M_S\geq 8(H-1)|S|/(c\beta)\), spend \(c/4\)
+of the conditional precision on this event and \(c/4\)
+on the product Haar integral, summing the maximizing
+radii using \(q_s^r\geq1+r\delta_s\).
+The high-mass integral is at most one.
+The other configurations contribute at most
+\(e^{(H-1)|S|/2}\). This proves
+\(\log\mathbb E_{\rm ref}\exp[(c/16)\beta M_S]\leq H|S|\)
+for every \(S\) in the free mask. The sphere deviations
+and every normalizer in this probability are literal.
+
+\paragraph{A physical cutoff can exclude the uncut center.}
+\label{par:ym-detour-center-cut-obstruction}
+Take current exterior and trial equal to the identity.
+Vary only \(e=(e_1,0)\) and take the flat retained field
+given by a coarse gauge \(e^{-iA_0\theta}\) at the neighbor
+\(e_0\) and identity elsewhere. Put \(A_0=64J\).
+Here \(i\) is a unit imaginary quaternion. With
+\(\theta=p/\sqrt\beta\), alignment error is of order
+\(\theta\) with a fixed coefficient, and trial curvature
+is zero. Take \(\beta'=\beta\) and source \(t=0\).
+The two changed means are both \((15+z)/16\),
+where \(z\) is the varied root. The first retained target
+is \(e^{iA_0\theta}\) and the other is identity.
+In the chart \(z=e^x\) the derivative of the normalized
+reference cost at zero in direction \(i\) is
+\(-\sin(A_0\theta)/4\). The flat kinetic derivative vanishes,
+and the two radial derivatives vanish in this imaginary
+direction. For large \(\beta\) the derivative is at most
+\(-8J\theta\). The Hessian row above changes this component
+by at most \(3J\theta\) throughout \(\|x\|\leq3\theta\).
+
+The imposed good face at base \(e_1\) in directions
+\(0,2\) has chord \(\|q(z)-1\|\), so the support of the
+original dense good cut \(J_G\) is within \(\|x\|\leq2\theta\).
+The support has positive Haar measure near \(z=1\).
+For the actual first generated prior \(W_1\),
+\eqref{eq:ym-curved-older-first-row} bounds the extra
+normalized force of \(-\log W_1-\beta E^\natural\) by
+\(o(\theta)\) throughout the same \(3\theta\) chart.
+Indeed the current physical plaquette chords there
+are at most \(3\theta\), and the rotation path used for
+the coordinate derivative has uniformly bounded speed.
+It follows for each of the reference and actual costs
+that the translation \(x\mapsto x+\theta i\) on the cut
+support decreases the cost by at least \(J\beta\theta^2\).
+Its translated log Haar density is at least half the
+original log-coordinate Haar density for sufficiently
+small \(\theta\). Integrating over the translated support
+inside the uncut integral gives, in either law,
+\begin{equation}\label{eq:ym-detour-cut-normalization-obstruction}
+       0<Z_{J_G}/Z_{\rm uncut}\leq 2 e^{-J p^2}.
+\end{equation}
+Both integrals use the same one-root fiber, exterior
+and held target. Thus small trial
+curvature and thermal-order alignment alone do not make
+the physical cutoff a small correction at a fixed exterior.
+A direct comparison on the retained cut or an additional
+localized margin and its activity cost are required for
+that use of the stationary normalization.
+
+\emph{The cutoff factors on each varied base site.}
+An even seed root at parity \(e_\kappa\) has direction
+\(\mu<\kappa\). For a face with directions \(\mu<\nu\),
+both base links can be varied only at parity \(e_\kappa\)
+with \(\kappa>\nu\). If the link at \(x+e_\mu\) is
+varied, the base parity is \(e_\mu+e_\kappa\) for
+\(\kappa>\nu\), and this excludes all three other
+links. If the link at \(x+e_\nu\) is varied, the
+base parity is zero or \(e_\nu+e_\kappa\) with
+\(\kappa>\mu\) and \(\kappa\ne\nu\). In either case
+it excludes the other links. Thus all varied links
+in any one plaquette share a base site, including across
+periodic seams. At most three even roots have any given
+base. Every physical cutoff reading free roots can be
+assigned to the group \(D_x\) of roots at that site.
+
+Writing \(J_x\) for the product of the assigned cutoffs,
+one has \(J_G=J_{\rm ext}\prod_x J_x(u_{D_x})\).
+At an exterior with positive cut support choose any
+fixed trial \(W\) and put \(r(u)=R_f(u)/R_f(W)\).
+For the nonempty groups set
+\[
+ z_x=\int r(u_{D_x},W_{D\setminus D_x})J_x\,dH_{D_x},
+ \qquad
+ d\nu_x=z_x^{-1}r(u_{D_x},W_{D\setminus D_x})J_x\,dH_{D_x}.
+\]
+Every \(z_x\) is positive by continuity and positive support.
+The cut integral is exactly
+\[
+ R_f(W)J_{\rm ext}\Bigl(\prod_x z_x\Bigr)
+ \int\frac{r(u)}{\prod_x r(u_{D_x},W_{D\setminus D_x})}
+       \,d\bigotimes_x\nu_x .
+\]
+The same identity uses the actual generated density in
+place of \(R_f\). Each group partition retains its own
+cut and force, including the effect in
+\eqref{eq:ym-detour-cut-normalization-obstruction}.
+The remaining interaction consists of terms meeting
+distinct groups. This factorization isolates the local
+cutoff normalization and leaves the connected comparison
+between groups as an explicit estimate. In the scalar model,
+Dimock's expansion of a restricted action about the earlier
+minimum also retains a mismatch term and a boundary term
+\cite[Lemma 2.4]{dimock-large-fields}.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -41692,7 +42028,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/223f6dfd88f9fd1355ca1db2584379d240826d6c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{223f6dfd88}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/fb6576f9cb69a0c6b5eafe59c78ce9772ce867c3/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{fb6576f9cb}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -42056,6 +42392,18 @@ The single-root example of
 \hyperref[par:ym-detour-outgoing-phase]{the outgoing mismatch test}
 shows why physical curvature alone cannot upper bound the
 uncut trial-relative normalization.
+\ymlean{WilsonErasureCenter} proves exact affineness of the
+outgoing quaternion means on even-seed fibers and the
+two-sided centered normalized kernel bound. It checks
+the resulting sourced full-group estimate at flat trials
+and the exact Haar partition bounds at stationary flat
+trials. The kinetic argument in
+\eqref{eq:ym-detour-centered-cost} extends the centered
+comparison analytically to small curvature. The analytic
+stationary localization \eqref{eq:ym-detour-mixed-center}
+and the same-fiber estimate
+\eqref{eq:ym-detour-cut-normalization-obstruction}
+describe distinct properties of the uncut and cut integrals.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
