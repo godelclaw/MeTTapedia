@@ -4919,8 +4919,14 @@ on a thermal current chart about an arbitrary flat field. An exact
 periodic trial and Haar-tube estimate show that the auxiliary matched
 law can instead have a positive density of rough current roots.
 Outside a protected core, the conditional occupation estimate survives
-when the good cuts are in the fixed exterior. The matched rough bulk
-and its supported interface remain part of the running estimate.
+when the good cuts are in the fixed exterior. For a detached angular
+group, the exact small-angle shell gives the plateau of crossing good
+cutoffs on the absent-sector cavity. The conditional insertion has an
+analytic supported four-response bound with exponential cost per root.
+`familyWeightSum_union_le` bounds the cost of restoring any catalogue
+of detached groups with their actual interacting sector masses.
+The comparisons for groups attached to the erased core and their bulk
+normalizers remain part of the running estimate.
 
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any

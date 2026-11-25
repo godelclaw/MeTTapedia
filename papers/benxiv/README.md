@@ -1727,8 +1727,14 @@ four current-link responses. The auxiliary matched comparison has
 another regime. A periodic strict trial gives a positive density of
 rough current roots even with common good cuts, uniformly over the
 repeated tori. An exterior cavity estimate still prices angular
-failures away from the erased cores. Controlling the rough bulk
-interfaces is the remaining matched normalization problem here.
+failures away from the erased cores. For a detached excursion its
+small-angle shell ensures that physical good cuts crossing the cavity
+are one on the absent-sector caps. With the cuts kept in the inserted
+sector, the analytic conditional density has a supported
+four-response norm with exponential price per excursion root. The
+partition comparison for any catalogue of these optional groups uses
+their exact interacting masses. Groups attached to the erased core
+still require control of their bulk interfaces.
 
 ## Status discipline
 

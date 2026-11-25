@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0037a816822afe34757e63b1c4697f24fc739403/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0037a816822afe34757e63b1c4697f24fc739403/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0037a816822afe34757e63b1c4697f24fc739403/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0037a816822afe34757e63b1c4697f24fc739403/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4c6031e3a91e73ccfdea812e24111cdf6a85f68f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4c6031e3a91e73ccfdea812e24111cdf6a85f68f/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4c6031e3a91e73ccfdea812e24111cdf6a85f68f/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4c6031e3a91e73ccfdea812e24111cdf6a85f68f/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -28616,6 +28616,394 @@ for the actual bulk law of the protected regions
 and the good cuts that meet these cavities still
 requires an estimate.
 
+\paragraph{A detached angular group with crossing good cutoffs.}
+\label{par:ym-detached-angular-group}
+Keep the actual weight \(A^\#e^{u\Delta_D}J_G\)
+from \eqref{eq:ym-matched-cavity-occupation},
+with \(0\leq u\leq1\), both widths \(4\beta\)
+and the complete source. Use the same small
+original thermal class with its fraction chosen
+below. Write \(I\) for the two layers of free
+roots. Use the smooth weights \(a_i,s_i\) of
+\eqref{eq:ym-smooth-angular-partition}, with
+\(2\nu\theta<\theta/32\). Take
+\(g=3R+8\) in the initial angular graph and
+group its selected components at distance
+\(3g\) as before. The graph radius is an
+auxiliary integration parameter. The physical
+plaquette thresholds are the same.
+
+Let \(C\ne\varnothing\) be one \(3g\)-connected
+group with \(d_0(C,D)>3R+8\). If \(D\) is empty,
+the separation condition is automatic. The other
+selected groups, \(\mathcal B\), have distance
+greater than \(3g\) from \(C\). They can include
+the rough erased core. Set \(\Omega=N_R(C)\cap I\)
+and \(H=(N_g(C)\cap I)\setminus\Omega\). Here
+the neighborhoods refer to the projected metric.
+At a fixed exterior \(\xi\), put
+\(\phi_H(\xi)=\prod_{i\in H}(1-a_i(\xi_i))\).
+On its support, and that of its first four
+derivatives, the angle of every root in \(H\)
+is at most \(2\nu\theta\).
+This condition follows from the selected
+angular group and imposes no constraint on
+the unmarked part of the exterior.
+
+Let \(G_\Omega\) consist of the physical
+good cuts that read \(\Omega\), and write
+\(B_\Omega(x,\xi)\) for \(A^\#e^{u\Delta_D}\)
+restricted to factors whose declared supports
+meet \(\Omega\). The other factors are the
+same in the two integrals. Use product Haar
+in \(\Omega\), and put
+\[
+ Z_{\Omega,\mathrm{cap}}^G(\xi)=
+   \int B_\Omega(x,\xi)J_{G_\Omega}(x,\xi)
+          \prod_{i\in\Omega}(1-s_i(x_i))\,dH_\Omega(x).
+\]
+This is the cavity factor of the sector with
+\(C\) absent. The absent angular weights on
+\(H\) are \(1-s_i\), and
+\((1-s_i)(1-a_i)=1-a_i\) by the plateau choice.
+For the sector with \(C\) present, write
+\[
+ M_C^\Omega(x)=
+ \prod_{K\in\operatorname{Comp}_g(C)}
+   \left[\prod_{i\in K}a_i(x_i)
+                \left(1-\prod_{i\in K}(1-s_i(x_i))\right)\right]
+   \prod_{i\in\Omega\setminus C}(1-a_i(x_i)).
+\]
+The full density inserted at this exterior is
+\begin{equation}\label{eq:ym-detached-insertion-density}
+ b_C(x;\xi)=
+ \frac{\phi_H(\xi)B_\Omega(x,\xi)J_{G_\Omega}(x,\xi)
+                      M_C^\Omega(x)}
+      {Z_{\Omega,\mathrm{cap}}^G(\xi)}.
+\end{equation}
+Define it to be zero off the outer halo gate
+where the numerator vanishes. The proof below
+gives positivity of the denominator on a
+neighborhood of the gate's support.
+All the good cuts, including those crossing
+\(\Omega\)'s boundary, occur in this definition.
+
+\emph{Restoring the exact cavity normalization.}
+Put \(r=\theta/16\). On the supports of the
+absent cap factors in \(\Omega\) each angle is
+at most \(r\). Every exterior root read by a
+cut from \(G_\Omega\) is in \(H\) or is an
+original small pin. The reference chord
+\(\leq\theta/8\) and the sum of at most four
+link displacements give a chord at most
+\(\theta/8+4r<\theta/2\). Hence all
+\(G_\Omega\) factors are one on the absent
+cavity. The same holds on a neighborhood of
+the exterior gate support. The numerator
+retains \(J_{G_\Omega}\) at its actual values.
+
+For the cap comparison choose \(\nu>0\) small
+and then the original thermal fraction
+\(\varepsilon_*>0\) small compared to \(\nu\).
+Define \(k_\nu=2\sigma_g\nu^2/\pi^2\) and
+\(k_{\rm cap}=2\sigma_g/(32^2\pi^2)\). For
+the uncut \(B_\Omega\) law the localized moment
+of the full \(A^\#\) cavity gives the probability
+price \(\exp(-k_\nu p^2|C|/2)\) before the tilt.
+Indeed all newly fixed roots are at distance
+greater than \(R\) from \(C\). In
+\eqref{eq:ym-full-domain-local-root-moment},
+their total weighted pin contribution is at
+most \(C_Y e^{-a_0R/2}|C|\). The original
+small labels cost at most
+\(C_Y\varepsilon_*^2\theta^2|C|\).
+Choose \(C_M C_Y\varepsilon_*^2\leq k_\nu/4\)
+and the coupling floor to pay the finite
+entropy and the distant-pin term by
+\((k_\nu/4)p^2|C|\).
+The mark \(\|\log w_i\|\geq\nu\theta\) for
+all \(i\in C\) costs \(k_\nu p^2|C|\) before
+these debits. The conditional oscillation of
+the matched tilt in \(\Omega\) costs at most
+\(\delta_\beta|C|\), where
+\(\delta_\beta=C_1\beta Q(R)e^{-64\eta R}\).
+Take \(\delta_\beta\leq (k_\nu/4)p^2\).
+This proves a bound \(\exp(-k_\nu p^2|C|/4)\)
+under the uncut \(B_\Omega\) law.
+
+For one cap \(1-s_i\), now integrate only
+\(P_i=N_R(\{i\})\cap\Omega\).
+Pins from within \(\Omega\setminus P_i\)
+are far from \(i\). Every new external pin
+within \(R\) of \(i\) is in \(H\), since
+\(d_0(i,C)\leq R\) and \(g>2R\).
+Its potential is at most \(2\nu^2\theta^2\).
+Thus the local moment gives
+\(\exp(-k_{\rm cap}p^2/2)\) for angle at
+least \(\theta/32\) before the tilt. It suffices
+to take \(C_M C_Y(\varepsilon_*^2+4\nu^2)
+\leq k_{\rm cap}/4\) and pay the far pins and
+finite entropy as above. The conditional tilt
+oscillation is at most \(\delta_\beta\), as
+\(|P_i|\leq Q(R)\) and \(P_i\subseteq\Omega\)
+is at distance greater than \(2R\) from \(D\).
+Take the uniform floor with
+\(\delta_\beta\leq(k_{\rm cap}/4)p^2\).
+The conditional expected deficit \(s_i\)
+is then at most
+\(\epsilon=e^{-k_{\rm cap}p^2/4}\).
+Each other cap outside \(P_i\) is held in
+this calculation. Apply
+\path{partition_ge_of_exterior_bounds} in
+\ymprob{CutoffAvoidance}, with neighborhoods
+of size at most \(Q(R)\) and \(v=1-2\epsilon\).
+The conditions \(v>0\) and \(v^{Q(R)}\geq1/2\)
+hold at a uniform floor. Since the good
+cuts equal one on the restored caps, this
+gives \(Z_{\Omega,\mathrm{cap}}^G\geq
+v^{|\Omega|}\int B_\Omega\,dH_\Omega\).
+The same proof applies to slightly enlarged
+exterior angle bounds such as \(3\nu\theta\)
+if \(\nu\) is chosen with that margin.
+
+The marked numerator is bounded above by the
+moderate-event integral in the uncut cavity.
+Every \(M_C^\Omega\) factor is in \([0,1]\)
+and its support requires the moderate event.
+For the denominator restore every absent
+cap as above. Require
+\(-Q(R)\log v\leq (k_\nu/8)p^2\).
+The normalization cost in that comparison
+is then at most \(\exp((k_\nu/8)p^2|C|)\).
+It follows that
+\begin{equation}\label{eq:ym-detached-price}
+ \int b_C(x;\xi)\,dH_\Omega(x)
+    \leq e^{-k_\nu p^2 |C|/8}.
+\end{equation}
+All thresholds precede the volume, the sets,
+the fixed rough exterior, the matching
+parameter and the source selection. In
+particular no bound on the mass of the
+other selected groups has been used.
+
+\emph{Supported coefficients of the normalized density.}
+Take the declared support \(\Sigma_C\) to
+include the \(g+4\) halo and its physical
+root and retained marks on the finest torus.
+It has \(|\Sigma_C|+\tau_{\rm S}(\Sigma_C)
+\leq C_\Sigma(1+g)^4|C|\) by the connected
+cube construction. Let \(H_\Omega=-\log B_\Omega\).
+On the gate write the exponential part of
+\eqref{eq:ym-detached-insertion-density} as
+\[
+ \exp\!\big[-(H_\Omega(x,\xi)-H_\Omega(0,\xi))
+       -(\log Z_{\Omega,\mathrm{cap}}^G(\xi)
+                                   +H_\Omega(0,\xi))\big].
+\]
+The zero in a group log chart denotes the
+aligned field. Only primitive terms touching
+\(\Omega\) occur in the first difference.
+For the second term, erase the exterior roots
+at distance greater than \(R\) from \(\Omega\)
+in the comparison for the cap pressure.
+The remaining pins lie in the small halo.
+Choose \(\nu,\varepsilon_*\) small enough for
+the stationary and quadratic center margins
+of \eqref{eq:ym-rough-fixed-cap-ratio}.
+This comparison leaves the complete free-zero
+cost outside the log pressures. The short
+part of the matched deformation is constant
+on \(\Omega\). Its remaining crossing terms,
+after subtracting their free-zero values,
+read a free slot and a core slot at distance
+greater than \(2R\). Their \(W_4\) analytic
+coefficient row, including exterior probes,
+is at most \(C\beta e^{-4\chi R}\) by the
+complete word tail of
+\eqref{eq:ym-guarded-literal-word-tail}.
+They can be added to the original crossing
+factors in the common Gaussian normalization
+proof. The smooth local cap deficits have
+the same support as in the angular expansion.
+The \(W_3\) small input row of that proof
+pays the logarithm at \(W_{5/2}\), allocating
+\((\eta/4)|\Sigma|\) to the logarithmic
+criterion. This preserves the support
+margin used in \eqref{eq:ym-angular-raw-label-row}.
+
+Consequently the displayed exponent has
+common labeled coefficients \(L_\Gamma\) with
+absolute \(W_{5/2}\) incidence row through
+four thermally scaled ordered rotations
+bounded by \(C(1+\beta)^4\). These rotations
+are in the rooted variables at fixed retained
+field, including held exterior roots.
+Every label meets \(\Omega\).
+For the cap contribution, the determinant
+trace is rooted in \(\Omega\), the vacuum
+term \( -\log h_\beta\) is charged per free
+root, and the stationary value and pressure
+terms retain the free slots. Identity
+extension, centered trial subtraction and
+long-word gates keep common labels as in
+\eqref{eq:ym-mask-normalization}. Free and
+held masks are read at the corresponding
+marked roots of a label. The supremum of
+each coefficient over these masks and the
+gate's data can be taken before summing.
+
+Take as short the coefficients of
+\(|\Sigma_\Gamma|+\tau_{\rm S}(\Sigma_\Gamma)
+\leq R/4\). Their supports lie in \(\Sigma_C\),
+since they meet \(\Omega\).
+Keep this short part of the exponential,
+together with all the explicit cutoff
+factors of \eqref{eq:ym-detached-insertion-density},
+as one density on \(\Sigma_C\).
+For the other coefficients use
+\(1+f_\Gamma=e^{L_\Gamma}\).
+Their absolute \(W_2\) row through four
+derivatives is bounded by
+\(r_\beta=C(1+\beta)^4e^{-\eta R/16}\).
+This follows from the margin between \(W_{5/2}\)
+and \(W_2\) and
+\(\|e^{L_\Gamma}-1\|\leq
+e^{\|L_\Gamma\|}\|L_\Gamma\|\)
+in the factorial derivative norm. Use the
+same tail bound for the suprema of the
+omitted exponent. Their total cost on
+\(\Omega\) is at most \(r_\beta|\Omega|\).
+
+For clarity, the total variation bound for
+the short density uses the same uncut
+cavity event as the scalar price. Removing
+the tail changes the exponential by at most
+\(e^{r_\beta|\Omega|}\). Derivatives of
+the short exponential cost a polynomial in
+\(1+\beta\) and \(1+|\Omega|\), by the
+coefficient row and the ordered product
+rule. Derivatives of the angular factor
+still require angles at least \(\nu\theta\)
+at every root in \(C\). Derivatives of the
+outer gate stay on its small-angle support.
+Derivatives of the physical good cuts
+cost at most \(C_m\theta^{-m}\) for order
+\(m\leq4\), with the bounded number of
+plaquette reads per slot. Bound the
+remaining cut factors by one. Thus the
+short density's integrated factorial
+four-response norm, summed over words
+on \(\Sigma_C\), is at most
+\begin{equation}\label{eq:ym-detached-short-jet}
+ C(1+\beta)^{32}(1+Q(g+4)|C|)^8
+     \exp(r_\beta|\Omega|-k_\nu p^2 |C|/8),
+\end{equation}
+using \(\theta^{-1}\leq\sqrt\beta\).
+The flat joins extend each product with
+\(\phi_H\) by zero, with its first four
+responses at the joins.
+
+Expand the long product into finite
+selected label sets \(J\).
+Use the actual support
+\(\Sigma_{C,J}=\Sigma_C\cup
+\bigcup_{\Gamma\in J}\Sigma_\Gamma\).
+Every added support meets the cavity
+and hence joins \(\Sigma_C\).
+The union and Steiner bounds, ordered
+Leibniz rule and absolute exponential sum
+cost at most \(W_2(\Sigma_C)e^{r_\beta|\Omega|}\)
+times \eqref{eq:ym-detached-short-jet}.
+Choose the fixed \(p_0\) large enough
+that the halo weight costs at most
+\((k_\nu/32)p^2|C|\) in the exponent.
+At a uniform coupling floor the polynomial
+and both tail charges fit another
+\((k_\nu/32)p^2|C|\).
+Writing \(b_{C,J}\) for the supported
+density coefficients and \(\|\cdot\|_{1,4}\)
+for their integrated ordered response norm,
+we obtain
+\begin{equation}\label{eq:ym-detached-supported-row}
+ b_C=\sum_J b_{C,J},\qquad
+ \sum_J W_2(\Sigma_{C,J})\|b_{C,J}\|_{1,4}
+                       \leq e^{-k_\nu p^2|C|/16}.
+\end{equation}
+The sum uses suprema over exterior data
+and frames for each coefficient before
+summing. In an incidence sum through
+a physical mark \(\ell\), if \(\ell\)
+is in the core halo, count the possible
+centers in that halo. If it occurs only
+in a long label, count that label first.
+It can read a cavity only through one
+of its \(|\Sigma_\Gamma|\) roots within
+\(R\) of the group. The spare support
+weight pays \(|\Sigma_\Gamma|\). The
+remaining shape count is bounded by
+\(Q(g+4)\sum_{m\geq1}Q(3g)^{2(m-1)}
+e^{-k_\nu p^2m/16}\) times a fixed polynomial
+in \(1+\beta\). This uses the rooted
+connected-set count in
+\ymcomb{PolymerGas/ConnectedWeight}.
+Thus the anchored row is at most
+\(Ce^{-k_\nu p^2/32}\) at a uniform floor.
+These conditional coefficients retain
+the exact common exterior measure.
+
+\emph{Deleting a family of optional excursions.}
+Let \(Z(\mathcal B)\) be the exact mass of
+the smooth angular sector with groups
+\(\mathcal B\) and the original \(G,D,u\).
+For the comparison adding \(C\), hold
+the outside of \(\Omega\) and integrate it
+against its common exterior factors,
+including the absent cap mass
+\(Z_{\Omega,\mathrm{cap}}^G\).
+The identity \( (1-a_i)(1-s_i)=1-a_i\)
+on \(H\) gives precisely
+\eqref{eq:ym-detached-insertion-density}
+as the inserted conditional density.
+Hence \(Z(\mathcal B\cup\{C\})\leq
+e^{-k_\nu p^2|C|/8}Z(\mathcal B)\).
+Zero sector masses are allowed.
+Assign zero to incompatible families.
+Deleting a label from a compatible family
+preserves compatibility, so the same
+inequality holds in the finite catalogue.
+
+For any catalogue of allowed groups,
+let \(\mathcal P\) be its subset of
+detached groups to be forbidden. Summing
+the exact masses with and without these
+choices gives
+\begin{equation}\label{eq:ym-detached-catalogue}
+ Z_{\rm all}\leq
+  \prod_{C\in\mathcal P}(1+e^{-k_\nu p^2|C|/8})\,
+  Z_{\rm forbid}.
+\end{equation}
+Here \(Z_{\rm all}\) sums the allowed
+catalogue, and \(Z_{\rm forbid}\) sums the
+same catalogue with \(\mathcal P\) removed.
+\path{familyWeightSum_union_le} in
+\ymcomb{PolymerGas/SeedClosure} verifies
+this implication for interacting masses,
+and \path{marked_le_scaled_partition}
+in \ymprob{CutoffAvoidance} verifies the
+marked cutoff comparison without division
+at zero exterior masses.
+For a family of forbidden groups whose
+halos meet a specified finite set, the
+increase in log partition is bounded by
+the anchored shape sum times the size of
+that set whenever the partition is positive.
+This controls the detached corrections
+conditional on the same rough bulk.
+The next comparison concerns groups meeting
+the protected vicinity of the erased core
+and the interactions of their integrated
+bulk normalizers.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -36408,7 +36796,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/0037a816822afe34757e63b1c4697f24fc739403/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{0037a81682}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/4c6031e3a91e73ccfdea812e24111cdf6a85f68f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{4c6031e3a9}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -36607,6 +36995,13 @@ in the exact matched law by \eqref{eq:ym-matched-rough-density}.
 Equation~\eqref{eq:ym-matched-cavity-occupation} gives the
 local occupation bound under that law outside a guarded erasure set,
 with the common cuts in the conditioned exterior.
+For a detached group with its exact small-angle shell,
+\eqref{eq:ym-detached-insertion-density}--\eqref{eq:ym-detached-catalogue}
+keep crossing good cuts in the numerator and use their plateau
+in the literal absent-sector cavity. The conditional coefficient
+row is analytic. The finite cutoff restoration and the summation
+of interacting sector masses use \path{marked_le_scaled_partition}
+and \path{familyWeightSum_union_le} in the corresponding modules.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
@@ -39338,6 +39733,13 @@ identity there follows directly from its factor supports.
 Dobrushin and Shlosman \cite{dobrushin-shlosman-ca}, Section~2, work
 with finite spins and finite-range translation-invariant interactions.
 Theorem~2.1 compares the open components containing the zero interaction.
+Condition~Ib requires a uniform zero-free neighborhood for complex
+perturbations in the same finite support family, including
+nontranslation-invariant changes. It also bounds the log ratio by the
+size of the changed support seen by the finite region, for every
+exterior condition. The real cutoff restoration in
+\eqref{eq:ym-detached-price} concerns compact-group measures with
+an explicit small-angle shell and complete winding tails.
 Condition~IIc imposes a tree bound for truncated correlations at all
 orders, uniform in finite regions and boundary conditions.
 Condition~IIIc bounds the variation of a marginal on any interior
@@ -39974,6 +40376,7 @@ Theory of Probability and its Applications \textbf{13}(2)
 R.~L.~Dobrushin and S.~B.~Shlosman, \emph{Completely Analytical
 Interactions: Constructive Description}, Journal of Statistical Physics
 \textbf{46} (1987), 983--1014.
+Theorem~2.1 and Conditions~Ib, IIc and IIIc.
 \url{https://doi.org/10.1007/BF01011153}.
 \bibitem{liu-large-field-observables}
 D.~Z.~Liu, \emph{Gauge-invariant observables and Ba{\l}aban's large
