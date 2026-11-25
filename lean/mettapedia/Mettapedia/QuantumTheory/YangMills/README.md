@@ -4878,9 +4878,11 @@ slack moment of order `9/2` suffices for the same normalized comparison
 in dense families. Its isolated-face part is bounded in the manuscript
 by a one-link change of variables. A larger collective Haar move and
 disjoint shell comparison control the same tails for a free box with
-boundary slack and for many isolated near-boundary faces. The
-mutually constrained shell tail, supported connected activity sum,
-larger retained debits and running step remain open.
+boundary slack and for many isolated near-boundary faces. A radial
+move preserving the near-cut component labels also pays bounded
+components under the actual law. The remaining dense tail requires
+a connected path leaving the box. Its normalized probability, supported
+connected activity sum, larger retained debits and running step remain open.
 
 `has_full_guardedPairIncidence_budget` in
 [WilsonWindingSupportBudget.lean](WilsonWindingSupportBudget.lean)
@@ -4982,6 +4984,12 @@ the derivative bound `norm_iteratedDeriv_radialWord_le` with the sum
 of the angular speeds as its base. The manuscript applies it in
 a local tree chart to restore slack on overlapping interior faces
 while charging every changed boundary cutoff and the Haar Jacobian.
+`norm_square_paths_corner_eq` checks the plaquette chord in each
+orientation of a tree-path swap.
+[CutoffAvoidance.lean](../../ProbabilityTheory/CutoffAvoidance.lean)
+checks the measure of thresholds with slack to finitely many cutoffs
+and the stability of each label. These are used in the analytic
+same-partition bound for a recovered component.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

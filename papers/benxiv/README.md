@@ -1783,8 +1783,11 @@ overlapping cutoffs close to saturation. A simultaneous radial
 move in a free box restores its interior slacks when the boundary
 cuts have slack. Independent Haar coordinates at disjoint shells
 also control widely separated isolated near-saturations in the
-interacting law. The tail with many mutually constrained shells
-and the remaining regional normalizers need further estimates.
+interacting law. A threshold-preserving radial move also pays bounded
+components of nearly saturated faces without summing over shapes.
+The remaining dense tail requires a link-connected near-saturation
+path leaving the box. Its normalized probability and the regional
+normalizers still enter the signed reserve.
 
 ## Status discipline
 
