@@ -5006,7 +5006,17 @@ checks the corresponding scalar derivative cancellation and relative
 response estimate. In the analytic Haar integral both original
 two-face partitions have the same twelfth-power factor. The resulting
 ratio has a bounded second response along a physical cycle variation.
-Many-face boundary averages under the actual law remain open.
+[QuadraticInterpolation.lean](../../Analysis/QuadraticInterpolation.lean)
+checks the stationary-endpoint estimate used to restore all imposed
+faces at once on periodic tori with dense cuts and small
+`L^8 * theta`. The manuscript uses a commuting reference away from
+central holonomies and retains the near-central commutators, with
+all current Haar variables and old fields integrated. The original
+slack tail has power five and the
+same-support square-root partition costs only a polynomial in the
+coupling for any fixed number of marked faces.
+`prod_softened_le_of_inward` checks the factor comparison.
+Large-volume boundary averages remain open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

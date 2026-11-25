@@ -1796,8 +1796,12 @@ gauge translation puts derivatives on the smooth weight for
 compatible pin rotations and gauge-invariant restrictions.
 For a two-face cycle probe, the exact Haar slice gives the same
 twelfth-power factor in both original partitions. Its cancellation
-bounds the signed physical response near tangency. The integrated
-boundary cost for a path of many cut faces remains open.
+bounds the signed physical response near tangency. On dense periodic
+tori with `L^8 * theta <= 2^(-72)`, the analytic whole-torus Haar
+move bounds the softened partition and inverse slack moments in the
+actual matched law. Scaling the winding logs and local deviations at
+different rates covers central holonomies. The integrated large-volume
+path estimate remains open.
 
 ## Status discipline
 

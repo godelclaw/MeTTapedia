@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/dbd175434f7c510f18f6916815937af0a8123505/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/dbd175434f7c510f18f6916815937af0a8123505/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/dbd175434f7c510f18f6916815937af0a8123505/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/dbd175434f7c510f18f6916815937af0a8123505/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/edc6e756f357cf06a626179624afc33403ee958b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/edc6e756f357cf06a626179624afc33403ee958b/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/edc6e756f357cf06a626179624afc33403ee958b/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/edc6e756f357cf06a626179624afc33403ee958b/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -321,6 +321,11 @@ For a physical cycle in the two-face tangency example, both matched
 partitions contain the same twelfth power of the collapsing width.
 Removing it before differentiation bounds the signed ratio through
 second order \eqref{eq:ym-cutoff-lens-factor}--\eqref{eq:ym-cutoff-lens-signed}.
+On fully integrated periodic tori with \(L^8\theta\) sufficiently
+small, a single inward move on each holonomy branch restores
+all the original cutoffs at once. This bounds the softened path
+partition and the inverse slack moment on a growing range of
+wrapping volumes \eqref{eq:ym-periodic-slack-bound}.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -32777,6 +32782,200 @@ The estimate uses the original normalized partition. With
 of \(B\) and the same-support cutoff-power ratios for an integrated
 path of many faces require additional estimates.
 
+\paragraph{Simultaneous cutoff restoration on a short periodic torus.}
+\label{par:ym-periodic-cutoff}
+Use the fully integrated current torus of even side \(L\geq6\)
+with the dense mask of \eqref{eq:ym-connected-slack-residual}.
+The only fixed current link coordinates lie on the within-cell
+trees. Hold the actual retained field, source, two erasures and
+interpolation parameters of the matched law fixed. All older
+variables and the literal smooth weight \(w\), including every
+normalizer, are kept. Its one-link angular log slope is at most
+\(C\beta\) as in \eqref{eq:ym-pivot-erasure-cut-power}.
+Assume \(\beta\geq1\) and \(\beta^{-1/2}\leq\theta\) with
+\(L^8\theta\leq2^{-72}\). The dense mask bounds every plaquette
+chord by \(5\theta\) on the positive support. We keep the cutoffs
+on all imposed faces, including any further rows of physical
+cutoffs at this same radius.
+
+Connect the within-cell trees by the coordinate-ordered tree
+of cell roots, using two fine links for each coarse step.
+Choose the overall root at the origin. The resulting tree path
+to \(x\in\{0,\ldots,L-1\}^4\) uses the coordinate-ordered even
+part of \(x\) and then the coordinate-ordered parity steps.
+With path products \(H_x\), use \(u_\ell=H_x U_\ell H_y^{-1}\)
+for each cotree link \(x\to y\). Conditionally on the tree this
+is a product of Haar translations. Tree values, older variables
+and every argument of \(w\) are carried through the inverse
+translation.
+
+Let \(T_\mu\) be the based winding holonomy along direction
+\(\mu\) at the origin. It is exactly the transformed seam
+link based at \((L-1)e_\mu\). For a nonseam link, compare the
+paths to \(x\) followed by the link and to \(y\) directly.
+For a seam link, compare to a full winding from the origin
+in its direction followed by the path to \(y\). In either
+case the two positive words have the same multisets of
+steps, of length at most \(4L\). Sorting the two words uses
+at most \(16L^2\) adjacent swaps. By the ordered chord
+comparison each swap costs at most \(5\theta\). Thus \(u_\ell\)
+is within chord \(80L^2\theta\) of \(1\) or of \(T_\mu\),
+respectively. Interchanging two full windings costs
+\(L^2\) swaps, so
+\(\|T_\mu T_\nu-T_\nu T_\mu\|\leq E=5L^2\theta\)
+in quaternion norm.
+
+Put \(h_*=128L^2\sqrt{\theta}\) and \(A=160L^2\theta\).
+If some \(\|\operatorname{Im}T_i\|\geq h_*\), hold that \(T_i\)
+and use its imaginary unit direction \(I\). If more than one
+choice is possible, use the first such \(i\). The norm of
+the commutator of two unit quaternions, written as a
+difference of ordered products, is twice the magnitude of
+the cross product of their imaginary parts. It follows that
+the imaginary part of \(T_j\) perpendicular to \(I\) has
+norm at most \(E/(2h_*)\). Let \(C_j\) be the normalized
+projection of \(T_j\) to \(\operatorname{span}(1,I)\), so
+\(\|T_j-C_j\|\leq E/h_*\).
+The field with links \(1\) away from the seams and \(C_j\)
+on the direction-\(j\) seam is flat. In the logarithmic
+coordinates from this field each cotree link has norm at most
+\[
+ A+2E/h_*\leq\sqrt{\theta}/8.
+\]
+Scale these logarithms by \(s\in[0,1]\). In particular a
+winding link has the form
+\(T_j=\cos(a_j) C_j+\sin(a_j)J_j C_j\), with \(J_j\) a
+unit imaginary perpendicular to \(I\), and \(a_j\in[0,\pi/2)\).
+Its normal coordinate \(a_jJ_j\) scales by \(s\), preserving
+its projected \(C_j\). The chosen \(T_i\) is unchanged.
+The \(S^3\) surface element in these variables is proportional
+to \(\sin(a_j)\cos(a_j)\,da_j\,d\arg C_j\,d\arg J_j\).
+In the two-dimensional normal coordinate its density is
+proportional to \(\operatorname{sinc}(2a_j)\), which increases
+under the contraction. The Haar Jacobian for such a winding
+link is at least \(s^2\). For every other moving link it is
+at least \(s^3\) by the usual logarithmic density. The
+projections remain fixed, so the coordinates recover the
+original configuration on this branch.
+Every face word has flat baseline and total angular log
+length at most \(4\sqrt{\theta}/8\). Inverse links conjugate the
+negative logarithm by their fixed unitary.
+By \eqref{eq:ym-radial-cavity-chord} each imposed chord
+with initial value \(c_f\) becomes at most
+\(s c_f+(1-s)\theta/4\).
+
+In the other branch, every winding has
+\(T_i=\epsilon_i\exp(b_i)\) with \(\epsilon_i\in\{1,-1\}\)
+and \(\|b_i\|\leq b=2h_*\).
+The distinction between commuting holonomies and the
+quartic behavior of constant modes at the center is also
+present in the small-volume Hamiltonian analysis of
+\cite[Section~2]{vanbaal-koller}.
+Here use the actual winding coordinates together with
+the remaining cotree logs \(a_\ell\) relative to \(1\) or
+to \(T_\mu\) on its seam. The latter are conditional Haar
+translations, and all \(\|a_\ell\|\leq A\).
+Send \(b_i\) to \(s b_i\) and \(a_\ell\) to \(s^2 a_\ell\)
+in these same coordinates. In particular a seam link
+becomes \(\exp(s^2 a_\ell)\epsilon_\mu\exp(s b_\mu)\).
+The signs and all tree values are recovered unchanged.
+An inverse link has the exact reversed factor order.
+The Jacobian is at least \(s^{6N}\) for \(N=4L^4\), using
+the monotone logarithmic Haar density in both sets of
+coordinates and the conditional Haar translations.
+
+In a face word \(F(s)\) the central signs cancel.
+It contains at most four factors with exponent \(s b_i\)
+or its negative, and at most four short factors with
+exponent \(s^2 a_\ell\) or its negative. Opposite seam
+occurrences pair at \(s=0\), whence \(F(0)=1\) and
+\(F'(0)=0\). Write \(W(s)\) for the same product with
+the short factors removed. It is the identity unless
+the face crosses both seams, in which case it is
+\(\exp(su)\exp(sv)\exp(-su)\exp(-sv)\) for the
+two winding logarithms in the plaquette order.
+For \(f_u(s)=\sin(s\|u\|)/\|u\|\) with value \(s\) at \(u=0\),
+the exact difference \(W(s)-1\) is
+\[
+ f_u(s) f_v(s) (uv-vu)\exp(-su)\exp(-sv).
+\]
+The bound on the winding commutator and
+\(f_u(1),f_v(1)\geq1/2\) give \(\|uv-vu\|\leq4E\).
+On \([0,1]\) the first two scalar terms
+\(|f_u|,|f'_u|\) are at most one and
+\(|f''_u|,|f'''_u|\leq b^2\), with the same bounds for \(v\).
+The ordered product rule then gives
+\(\|W'''\|\leq256 b E\), using \(b\leq1\).
+
+For the difference \(F-W\), telescope the at most four
+short factors one at a time. In each term the difference
+\(\exp(s^2 a)-1\) has bounds \(A,2A,6A,20A^2\)
+through orders zero to three. For the other factors put
+\(V=4b+8A\), \(D=8A\). Their product bounds at orders
+one through three are \(V,V^2+D,V^3+3VD\) by the
+ordered Leibniz rule. The same bounds apply to the
+derivatives allotted to the prefix and suffix combined.
+Since \(A+b\leq1\), these are at most
+\(8(A+b),72(A+b),704(A+b)\), respectively.
+One telescoping term has third derivative norm at most
+\(1300 A(A+b)\). In total
+\[
+ B=\sup_{0\leq s\leq1}\|F'''(s)\|
+   \leq 2^{14}A(A+b)
+   \leq 2^{31} L^4\theta^{3/2}.
+\]
+In particular \(3B\leq\theta/4\).
+\mbox{\ymanalysis{QuadraticInterpolation}} gives the
+stationary-endpoint bound
+\(\|F(s)-1-s^2(F(1)-1)\|\leq3B(1-s)\).
+Thus the new chord is at most \(s^2c_f+(1-s)\theta/4\)
+also for faces crossing the seams.
+
+In both branches choose
+\(\delta=[(64+4C)\beta^{5/4}]^{-1}\) and \(s=1-\delta\).
+A cutoff on its plateau stays there and every other imposed
+cutoff increases or stays equal. The new chord is at most
+\((1-3\delta/4)\theta\), and hence the new slack is at least
+\(\delta\). Each physical link moves by angle at most
+\(\delta\), since \(2A+b\leq1\), and
+\(N\leq4\theta^{-1/2}\leq4\beta^{1/4}\).
+The total smooth log loss is at most \(C\beta N\delta\leq1\),
+and the Haar Jacobian is at least \(s^{6N}\geq e^{-1}\)
+on both branches. All images stay in the original support.
+For each of the four possible held-winding charts the map
+is injective, and the central branch is injective with
+its signs preserved. Summing comparisons over these at
+most five domains bounds image multiplicity by five.
+
+On the common positive support an old cutoff \(g_f\) and
+its new value \(g'_f\) obey
+\(\sqrt{g_f}\leq\delta^{-5/2}g'_f\), since
+\(g'_f\geq\max(g_f,\delta^5)\). The finite product inequality
+is checked in \mbox{\path{prod_softened_le_of_inward}}
+of \ymprob{CutoffAvoidance}. For any set \(S_0\) of
+imposed faces, including a wrapping path of eighteen, the
+actual ratio with square roots just on \(S_0\), and the
+single-face slack tail in the original law, satisfy
+\begin{equation}\label{eq:ym-periodic-slack-bound}
+ \frac{Z_{S_0,1/2}}{Z}\leq 5e^2\delta^{-5|S_0|/2},
+ \qquad
+ \nu\{s_f\leq t\}\leq630 e^2(t/\delta)^5,\qquad 0<t\leq1 .
+\end{equation}
+For the tail use the old factor at most \(126t^5\) on
+the marked event. All other old factors are bounded by
+their new values. Both estimates integrate the windings
+and tree coordinates against the original measure.
+The cutoff contacts consequently have the inverse slack
+budget \(1+5670e^2\delta^{-5}\) at power \(9/2\).
+The side range grows on the thermal schedule
+\(\theta=p/\sqrt\beta\), so it includes \(L=O(1+\log\beta)\)
+at a uniform floor on the specified logarithmic schedule for \(p\).
+At larger volumes the same move
+would depend on the outer volume and on winding curvature
+across the full torus. The integrated large-volume path
+and the other denominators in \eqref{eq:ym-angular-matched-insertion}
+remain obligations.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -40569,7 +40768,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/dbd175434f7c510f18f6916815937af0a8123505/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{dbd175434f}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/edc6e756f357cf06a626179624afc33403ee958b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{edc6e756f3}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -40898,6 +41097,12 @@ derivative, the cubic cancellation and the relative derivative
 estimate. The Haar slicing and matched-weight differentiation
 in \eqref{eq:ym-cutoff-lens-factor}--\eqref{eq:ym-cutoff-lens-restriction}
 are analytic and use these ingredients.
+\ymanalysis{QuadraticInterpolation} verifies the quadratic
+endpoint estimate when the initial face velocity vanishes.
+\mbox{\path{prod_softened_le_of_inward}} in \ymprob{CutoffAvoidance}
+checks the finite product comparison with the restored factors.
+The global torus coordinates and Haar changes of variables in
+\eqref{eq:ym-periodic-slack-bound} are analytic.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
