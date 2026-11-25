@@ -4891,8 +4891,21 @@ The analytic changing-mask expansion keeps the quadratic trial,
 determinant and Haar factors explicit. On the smaller thermal class, a
 centered full-group bound pays each scalar angular-sector mass against
 the original matched denominator, including all exterior cutoff factors.
-The supported, differentiated activity sum and larger retained-debit
-class remain open.
+
+`excursionSectorWeight_factor` and `sum_excursionSectorWeight` in
+[SeedClosure.lean](../../Combinatorics/PolymerGas/SeedClosure.lean)
+give an exact smooth angular partition using three labels per root.
+The padded score identity for the displacement between quadratic trials
+lets the analytic argument keep one fixed chart origin. A connected
+incidence graph places each long interaction label with every group
+it reads. The actual first-entry Haar integral with physical cutoffs
+and markers then has an analytic absolute activity row at the frozen
+spatial weight, through four ordered rotations on the smaller thermal
+class. The proof keeps the component bulk measures and delivers an
+exponentially small logarithmic Hessian correction to the smooth
+regular partition. The multi-region differentiated ratio to the
+frozen matched reference and the larger retained-debit class remain
+open.
 
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any

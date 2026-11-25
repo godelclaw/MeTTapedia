@@ -1706,8 +1706,17 @@ aligned kernel scalar. The analytic centered cost and sparse difference
 of the regular partitions pay the scalar mass of each exact angular
 sector against the original matched partition at smaller thermal data.
 The Haar volume of its guard cancels the missing free integrations.
-The connected activity norm, its ordered derivatives and the larger
-retained-debit class remain open.
+
+The exact smooth sector weights factor on the selected angular
+components. The supported long factors join all the occupied halos
+they read. Their incidence components give an analytic exact
+activity expansion of the actual first-entry integral with physical
+good cutoffs and marked insertions. The integrated row through four
+ordered derivatives includes an exponential birth price and gives
+an exponentially small Hessian correction on the smaller thermal
+class. The ratio to the literal matched denominator retains that
+denominator explicitly. Its full multi-region response estimate and
+the larger retained-debit class remain open.
 
 ## Status discipline
 

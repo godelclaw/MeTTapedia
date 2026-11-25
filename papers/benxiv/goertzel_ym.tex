@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3dd0908e4c0e76ba40807e67ff39d7a77918bdd1/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3dd0908e4c0e76ba40807e67ff39d7a77918bdd1/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3dd0908e4c0e76ba40807e67ff39d7a77918bdd1/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3dd0908e4c0e76ba40807e67ff39d7a77918bdd1/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9f118518d11de8ce151bdd40515bbd74be013411/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9f118518d11de8ce151bdd40515bbd74be013411/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9f118518d11de8ce151bdd40515bbd74be013411/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9f118518d11de8ce151bdd40515bbd74be013411/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -27683,14 +27683,556 @@ Consequently, at a uniform floor,
 All constants precede torus size, the sector, the source index
 and the fields. This pays the scalar mass of each exact angular
 sector against the original matched denominator on the smaller
-thermal class. The connected activity estimate still requires
-physical interface supports after substituting the realized bits
-and the corresponding ordered derivative bounds. The physical
-integral has fixed angular caps, so its derivatives can be tested
-in a chart whose origin is frozen at the base field. A supported
-witness expressed using a moving origin would also need its
-dependence on the exterior.
-The larger retained-debit class remains open.
+thermal class. The physical integral has fixed angular caps, so
+its derivatives can be tested in a chart whose origin is frozen
+at the base field. A supported witness expressed using a moving
+origin would also need its dependence on the exterior.
+
+\paragraph{Smooth angular weights with fixed integration coordinates.}
+\label{par:ym-smooth-angular-sectors}
+Use the same first-entry law and the smaller original thermal
+class. Put \(r=\theta/16\). At a root \(i\) let \(a_i(w_i)\)
+increase from zero to one on the angular interval
+\([\nu\theta,2\nu\theta]\), and let \(s_i(w_i)\) increase
+from zero to one on \([r/2,r]\). Use the fixed \(C^4\)
+transition in the squared chord, with the two endpoint
+values and zero derivatives through order four at the
+joins. Choose \(2\nu\theta<r/2\), so \(a_i s_i=s_i\).
+In the finite sums give the three labels at \(i\) weights
+\(1-a_i,a_i(1-s_i),a_i s_i\). A moderate label is either
+of the last two and a severe label is the last one.
+Apply the same seed closure as before to these labels.
+
+For a selected union \(C\) in the distance-\(g\) graph,
+\(g=R+4\), write \(N(C)\) for its small halo and \(D\)
+for the complement of that halo. The summed sector weight is
+\begin{equation}\label{eq:ym-smooth-angular-partition}
+ \prod_{K\in\operatorname{Comp}_g(C)}
+   \left[\prod_{i\in K}a_i
+          \left(1-\prod_{i\in K}(1-s_i)\right)\right]
+ \prod_{i\in N(C)\setminus C}(1-a_i)
+ \prod_{i\in D}(1-s_i).
+\end{equation}
+The first factors enforce a moderate label at each selected
+root and at least one severe label per selected component.
+Each halo root is nonmoderate, and each other root is
+nonsevere. These conditions characterize the fiber by
+\path{excursionClosure_eq_iff}. In
+\ymcomb{PolymerGas/SeedClosure},
+\path{excursionSectorWeight_factor} verifies the product
+with last factor \(1-a_i s_i\), and
+\path{sum_excursionSectorWeight} verifies its sum is one.
+This is an exact partition before the Haar integrals.
+All the derivatives of order at most four of an exterior
+sector factor are supported with angles at least
+\(\nu\theta\) on \(C\) and at most \(2\nu\theta\) on
+\(N(C)\setminus C\). This follows from the plateaus and
+their vanishing derivatives. The free factors are fixed
+smooth cap weights on the Haar integration variables.
+
+\emph{Cancellation against the full quadratic trial.}
+Use the fixed origin at the relative identities, for
+every retained field and every mask. Let \(x_*\) be
+the solution of \(P x_*=-f\) on \(I\), using the
+actual log-Haar Taylor polynomial in
+\eqref{eq:ym-mask-schur}. In the erased sector
+write \(x_m=z+y_m\). Put \(u_i=\log w_i\) on the
+thermal halo and \(u_i=0\) everywhere else.
+Both trials have uniformly small coordinates
+by the supported inverse and the thermal bounds.
+The projected score of \(x_m-x_*\) is zero on
+the free set. If \(t_N=(1-M)(z-x_*)\),
+\begin{equation}\label{eq:ym-angular-trial-displacement}
+  x_m-x_* = P_m^{-1}(t_N-MP t_N).
+\end{equation}
+\path{pad_mulVec_of_active_score_zero} in
+\ymprob{MaskedPrecision} gives the corresponding padded
+matrix equation. Because \(P_m^{-1}\) and \(P\) have
+bounded absolute column rows, this implies
+\(\sum_i\|(x_m-x_*)_i\|\leq C a |N(C)|\), with
+\(a\leq\varepsilon\theta\) bounding the thermal
+data of the comparison.
+
+Use the group-ray argument of
+\eqref{eq:ym-sector-centered-barrier} with the
+trial \(e^{x_*}\) and retain its linear score.
+That proof before stationarity gives a lower bound
+\(c_*\beta\sum_i\psi(w_i e^{-x_{*,i}})\) after
+subtracting the linear score in the relative
+logarithms about \(e^{x_*}\). At \(x_*\),
+the Taylor equation and the local third-contact
+row bound the true group score at each root by
+\(C(\beta a^2+a)\). The \(a\) term is the Haar
+chart score. The bounded change from the local
+log frame to the left frame costs a fixed factor.
+Restore the rough variables of \(C\) to the
+trial \(x_m\), keeping the other variables there.
+Off \(C\) the total norm of its relative logs
+from \(e^{x_*}\) is at most \(C a|N(C)|\) by
+\eqref{eq:ym-angular-trial-displacement} and the
+bounded group exponential derivative. The score
+there costs \(C(\beta a^3+a^2)|N(C)|\).
+On \(C\) use Young's inequality to absorb
+the score in half the centered barrier, with
+loss \(C(\beta a^4+a^2/\beta)|C|\).
+Both losses divided by \(|N(C)|\) tend to zero.
+The ratio of the free chart Jacobians in the two
+trials costs \(C a^2|N(C)|\), using the same
+\(\ell^1\) displacement and the local bound
+on the derivative of \(\log j\).
+
+Write \(Z_{\rm reg}\) for the actual integral
+with all smooth caps \(1-s_i\). For an angular
+configuration with its exterior fixed, let \(Z(C)\)
+integrate the free roots with those caps, keeping
+the full rough exterior and all exact kernels and
+source. Leave the angular exterior factors and
+physical cutoffs outside \(Z(C)\).
+The fixed-ball expansion applies to the smooth
+weights since the difference of a free weight
+from one starts at \(r/2\). Shrink the fixed
+thermal pin fraction so the near mean is bounded
+by \(p/128\). The same Gaussian comparison then
+pays that cap deficit at rate \(e^{-c p^2}\).
+The masked determinant, nonlinear pressure, rough
+free-zero cost, and rough winding correction are
+as in \eqref{eq:ym-angular-sector-bulk}, with
+the fixed origin and the displacement comparison
+above. They give the pointwise bound
+\begin{equation}\label{eq:ym-smooth-sector-density}
+ \frac{Z(C)}{Z_{\rm reg}}
+ \leq h_\beta^{-|N(C)|}
+     \exp\!\left[
+        C_0|N(C)|-\frac{c_*\beta}{2}
+        \sum_{i\in N(C)}\psi(w_i e^{-x_{*,i}})\right]
+\end{equation}
+on the support of the angular exterior weights
+and their derivatives. The two trials refer to
+one fixed origin even as the retained field varies.
+The cost of changed Haar factors and the score
+uses only the actual changed halo size.
+Take the original field fraction small enough
+that \(\|x_{*,i}\|\leq\nu\theta/4\).
+Half the barrier in \eqref{eq:ym-smooth-sector-density}
+pays the one-root Haar integrals, each at most
+\(h_\beta(\pi^2/c_*)^{3/2}\).
+The other half pays \(e^{-k_0 p^2}\) per root
+of \(C\), with \(k_0=c_*\nu^2/(8\pi^2)\).
+These estimates also hold when several of the
+thermal halo neighborhoods are present.
+
+\paragraph{Connected activities of the actual smooth angular sectors.}
+\label{par:ym-smooth-angular-activities}
+Group the selected roots \(C\) further by the graph
+of projected distance at most \(3g\). Call its
+components \(C_\alpha\), and retain
+\(N_\alpha=N(C_\alpha)\) from the original
+distance-\(g\) graph. Distinct \(N_\alpha\) have
+distance greater than \(g\). Conversely any family
+of such \(3g\)-connected cores separated by more
+than \(3g\) gives exactly these components of
+its union. The exterior factors of
+\eqref{eq:ym-smooth-angular-partition} split over
+the disjoint \(N_\alpha\). Denote the exterior
+factor of one group by \(J_\alpha^{\rm ang}\).
+For its declared support \(\Sigma_\alpha\),
+take the physical and retained labels in the
+projected \(4g\) neighborhoods of the core roots.
+This carries every halo root and its retained
+incidence mark. The graph connectivity of the
+core gives a connected network for these
+neighborhoods. For a fixed \(C_g\),
+\[
+ |\Sigma_\alpha|+\tau_{\rm S}(\Sigma_\alpha)
+       \leq C_g(1+R)^4 |C_\alpha|.
+\]
+Indeed each projected cube has bounded root
+multiplicity and admits a spanning walk of
+length bounded by a constant per site. Adjacent
+core roots give overlapping cubes. All counts
+hold after projection to the periodic torus.
+
+\emph{The actual normalization with arbitrary compatible groups.}
+For a family \(A\) of occupied groups, remove the explicit
+factor \(h_\beta^{-|N(C)|}\) from the quotient
+\(Z(C)/Z_{\rm reg}\) of the raw integrals. Write the
+remaining logarithm as \(\sum_\Gamma L_\Gamma(A)\),
+retaining the labels of
+\eqref{eq:ym-mask-normalization} and
+\eqref{eq:ym-rough-fixed-cap-ratio}. More explicitly,
+compare the pinned Haar factors, the quadratic and
+determinant, and the two regular pressures at the same
+ambient Taylor polynomial, subtracting at the empty
+family term by term. Keep the full free-zero cost change
+of each factor when the rough roots are restored.
+It reads only that factor's actual inputs. The rest
+of the change comes from the exact crossing increment.
+For every compatible \(A\), a crossing term reads a
+rough and a free root across the guard, so only the
+original winding terms of length at least \(R\) are
+needed for the crossing expansion. Use these same
+possible factor labels for every \(A\). Set a coefficient
+to zero when its gate fails. Its core variables enter
+the word in the original order. The Gaussian density
+expansion and the summed Taylor coefficients are
+uniform in the bits and the retained arguments as in
+\hyperref[par:ym-mask-normalizer]{the common quadratic}.
+
+All \(L_\Gamma(\varnothing)=0\). A group can affect a
+label only if \(\Sigma_\Gamma\) contains an actual root
+or retained incidence mark of that group's halo. Use
+this as the incidence relation between groups and
+labels, also for projected bits in a polynomial block.
+For any family \(A\), \(L_\Gamma(A)\) depends on the
+configuration of just its incident groups and on its
+literal fixed exterior arguments. The physical
+arguments within the occupied halos are integrated
+against their original Haar measures.
+
+The regular-pressure proof works at \(W_{5/2}\)
+using the \(W_3\) small row before taking its logarithm.
+Use a size penalty \((\eta/4)|\Sigma|\) in the
+cluster criterion and leave the remaining margin.
+The cap deficit in that proof is now \(-s_i\).
+Since its support lies above \(r/2\), the same
+Gaussian moment argument gives a bound
+\(C e^{-c p^2}\) for each such deficit.
+The supported trial, determinant and pinned
+remainder have the \(W_4\) rows in
+\hyperref[par:ym-mask-normalizer]{the mask comparison}.
+For the literal free-zero change of the short
+log weights use the uniform whole-group kernel
+derivative bounds. Up to order four these cost
+at most \(C(1+\beta)^4\) per short factor.
+For example the derivatives of the log of the
+normalized kernel use bounded moments of the
+unit Haar target with the same positive normalization
+and scale at most \(C_k(1+\beta)^k\).
+The complete winding tail uses the original
+length moments for the extra rotation slots.
+Thus, with \(B_\Gamma\) the absolute coefficient
+majorant including the first four thermally
+scaled ordered rotations, there is a uniform row
+\begin{equation}\label{eq:ym-angular-raw-label-row}
+ \sup_\ell\sum_{\Gamma:\ell\in\Sigma_\Gamma}
+           W_{5/2}(\Sigma_\Gamma) B_\Gamma
+       \leq C(1+\beta)^4 .
+\end{equation}
+Here the supremum of each coefficient is over
+compatible mask and held data choices, including
+all rough group values at the rough labels.
+The fixed original data must be in the smaller
+thermal class. The probes are on the rooted and
+retained arguments, at fixed labels and caps.
+
+Split labels at
+\(|\Sigma_\Gamma|+\tau_{\rm S}(\Sigma_\Gamma)=R/4\).
+A label up to this threshold can be incident to
+at most one occupied group, by the separation
+of their halos and the bounded projection error.
+It lies inside that group's declared \(4g\)
+neighborhood if it reads the group. Thus all
+these logarithms add into local vertex factors.
+For one group let \(z_\alpha\) be the density
+\[
+ h_\beta^{-|N_\alpha|} J_\alpha^{\rm ang}
+       \exp\!\left(\sum_{\Gamma\ {\rm short}}
+                            L_\Gamma(\{\alpha\})\right)
+\]
+on the Haar variables of \(N_\alpha\).
+The halo log variables may be extended smoothly
+within the angular chart with a cutoff equal to
+one on the halo weights' support, so their
+values outside that support are immaterial.
+Each long label has the exact multiplicative
+factor \(1+f_\Gamma(A)\), where
+\(f_\Gamma(A)=e^{L_\Gamma(A)}-1\).
+For a single group the discarded long
+logarithms have supremum at most
+\(C(1+\beta)^4 e^{-\eta R/16}|N_\alpha|\),
+by \eqref{eq:ym-angular-raw-label-row} and
+the incidence marks of \(N_\alpha\).
+This factor therefore fits in \(C_0|N_\alpha|\)
+in \eqref{eq:ym-smooth-sector-density}, after
+choosing \(R=\lceil C_R(1+\log\beta)\rceil\)
+with fixed \(C_R\) sufficiently large.
+The local vertex factor has the same integrated
+birth price with the original Haar normalization.
+
+\emph{Physical cutoffs and their ordered rotations.}
+For disjoint sets of physical cells \(G,Y\) insert
+\(J_G\prod_{z\in Y}(1+t_z(1-g_z))\) in the
+literal joint law, where \(t_z\) are indeterminates.
+At each angular sector a cell outside the interaction
+supports of all the rough cores has its good cutoff
+on the plateau. A cell whose cutoff touches a rough
+core reads only that halo, together with its
+fixed exterior data. Each such cell is allocated to
+that group, at most \(64|C_\alpha|\) per group
+by the current root incidence bound.
+Carry the allocated good factors and marker
+polynomials in \(z_\alpha\).
+The coefficient of \(\prod_{z\in X}t_z\), \(X\subseteq Y\),
+then gives exactly the original physical insertion
+with \(J_G M_X\).
+
+To bound all four derivatives of the vertex
+density, use \eqref{eq:ym-smooth-sector-density}
+on the support of the differentiated angular
+weights. Derivatives of its truncated logarithm
+cost powers of \(C(1+\beta)^4|\Sigma_\alpha|\).
+At most four cutoff factors are differentiated,
+with all other factors bounded by one, apart
+from the marker weights. The \(C^4\) chord
+transition and the compact group rotations cost
+fixed powers of \(1+\beta\) for those slots.
+The sum of the ordered words costs at most
+\((1+|\Sigma_\alpha|)^4\). Thus all these
+polynomial costs fit a fixed fraction of
+\(k_0p^2|C_\alpha|\). Take absolute polynomial
+coefficients with radius
+\(T_\beta=\exp(k_0p^2/512)\) in each marker.
+The marker factors cost at most
+\((1+T_\beta)^{64|C_\alpha|}\) before the same
+polynomial derivative factors. This keeps a
+positive angular birth price even for marked
+activities. All Haar norms here integrate
+the assembled density on \(N_\alpha\), using
+suprema only in the fixed exterior arguments.
+The estimates include the factors whose
+derivative touches an integrated rough variable.
+
+\emph{Exact regrouping by the incidence graph.}
+For each compatible occupied family \(A\),
+expand the product \(\prod_{\Gamma\ {\rm long}}
+(1+f_\Gamma(A))\) by selecting labels.
+A selected label has weight zero if it reads
+no occupied group. Make the bipartite graph
+between the selected labels and the occupied
+groups, with the incidence relation above.
+For each connected component \(\mathcal P\),
+take the product of its \(z_\alpha\)'s and
+its \(f_\Gamma\)'s as a density on
+\(\prod_{\alpha\in\mathcal P}dH_{N_\alpha}\).
+The label coefficients in \(\mathcal P\)
+depend only on its incident groups.
+Its Haar variables are disjoint from those
+of the other components. Use as declared
+support \(\Sigma_\mathcal P\) the union
+of the vertex and label supports in the
+component.
+
+Two such components are compatible when
+the union of their groups is compatible,
+their labels are distinct, and there is no
+incidence across the two components.
+These tests are necessary and sufficient
+for them to be distinct components of
+the selected bipartite graph. They imply
+that incompatibility requires intersecting
+declared supports. For incompatible
+groups the enlarged halo supports intersect.
+A repeated label gives its own intersection,
+and a cross incidence uses a common mark.
+This gives the exact gas identity
+\begin{equation}\label{eq:ym-angular-connected-gas}
+ Z_A(G;\mathbf t)
+   =Z_{\rm reg}\,\Xi_G(\mathbf t),\qquad
+ \Xi_G(\mathbf t)=
+ \sum_{\mathcal F\ {\rm compatible}}
+       \prod_{\mathcal P\in\mathcal F}
+            \int dH_{\mathcal P}\,z_\mathcal P(\mathbf t).
+\end{equation}
+Here \(Z_A(G;\mathbf t)\) denotes the full
+actual marked joint integral, and \(z_\mathcal P\)
+is the component density just defined.
+The subscript \(A\) on the integral denotes the
+actual weight. The occupied families are summed
+inside that integral. For a finite catalogue of
+long labels the identity is finite product
+expansion followed by the unique decomposition
+into induced connected components. Selecting a
+label joins \emph{all} occupied groups it reads.
+The compatibility test is what keeps that
+label's full field dependence after regrouping.
+
+\emph{Absolute sums through a marked physical link.}
+Use the sum over ordered jets through order four
+with factors \(\beta^{-k/2}/k!\), and the absolute
+polynomial coefficient sum with radius \(T_\beta\).
+The jet product inequality follows by sorting
+the positions of each ordered word into those
+on each factor, keeping the order within each
+subword. The factorial costs cancel the
+binomial count. For the Haar norms, integrate
+each vertex density on its own halo and use the
+pointwise bounds of the long factors. Thus the
+component norm is bounded by the product of
+the individual majorants, with independent
+Haar integrations. Passing from the factorial
+jet norm to the corresponding ordered sum costs
+at most \(4!\).
+
+Put \(b_0=\eta/16\).
+For an angular vertex \(\alpha\) let \(w_\alpha\)
+be its Haar jet majorant, including the physical
+cutoffs and polynomial marker norm, inflated by
+\(W_2(\Sigma_\alpha)e^{b_0|\Sigma_\alpha|}\)
+and \(e^{k_0p^2|C_\alpha|/8}\).
+For a long label let \(w_\Gamma\) be the uniform
+jet majorant of \(f_\Gamma\) times
+\(W_2(\Sigma_\Gamma)e^{b_0|\Sigma_\Gamma|}\).
+By \eqref{eq:ym-angular-raw-label-row}, each
+long \(B_\Gamma\) is small at the coupling floor.
+The product inequality gives
+\(\|e^{L_\Gamma}-1\|\leq e^{B_\Gamma}B_\Gamma\)
+in the absolute jet majorant. Consequently
+\[
+ r_L=\sup_\ell\sum_{\Gamma\ {\rm long}:\ell\in\Sigma_\Gamma}
+       w_\Gamma e^{2b_0|\Sigma_\Gamma|}
+       \leq C(1+\beta)^4 e^{-\eta R/16}.
+\]
+The difference between \(W_{5/2}\) and the
+inflation by \(W_2 e^{3b_0|\Sigma|}\) pays the
+long threshold. Take \(C_R\) large enough so
+\(r_L\leq b_0/4\) at a uniform floor.
+
+The Haar phase-space cost in
+\eqref{eq:ym-smooth-sector-density}, the
+single-group short truncation, and the three
+size weights cost at most \(C'(1+R)^4\)
+in the logarithm per core root, with \(C'\)
+fixed before \(p_0\) and the volume.
+Choose \(p_0^2\) so
+\(C'(C_R+2)^4\leq k_0 p_0^2/8\).
+At a larger coupling floor the polynomial
+derivative costs and the constant \(64\log 2\)
+fit another \(k_0p^2/8\) per root.
+The marker radius and the angular inflation
+each use at most \(k_0p^2/8\) per root.
+Thus \(w_\alpha e^{2b_0|\Sigma_\alpha|}
+\leq e^{-k_0p^2|C_\alpha|/2}\).
+For any \(\ell\) there are at most \(Q(4g)\)
+possible core roots in a group whose enlarged
+support contains \(\ell\).
+The rooted count of \(3g\)-connected core
+sets of size \(m\) is at most \(Q(3g)^{2(m-1)}\).
+Therefore, at a uniform floor,
+\[
+ r_A=\sup_\ell\sum_{\alpha:\ell\in\Sigma_\alpha}
+       w_\alpha e^{2b_0|\Sigma_\alpha|}
+       \leq e^{-k_0p^2/4}\leq b_0/4 .
+\]
+
+Consider the graph of all candidate angular
+vertices and long labels, using just the
+bipartite incidence. For the connected-family
+majorant we may drop the compatibility
+restriction on the angular vertices.
+An edge needs an intersection of supports,
+so the weighted neighbor sum at vertex \(v\)
+with penalty \(b_0|\Sigma_v|\) is at most
+\(|\Sigma_v|\) times the opposite type's
+row. Apply
+\path{connectedWeight_le_of_neighbor_sum} in
+\ymcomb{PolymerGas/ConnectedWeight}
+to this finite graph before taking a label
+cutoff to infinity. The weight of a connected
+union is bounded by the product of weights
+since the incidence joins supports at common
+marks. For a root of angular type, summing
+connected sets costs at most
+\(w_v e^{b_0|\Sigma_v|}\).
+For a root of long type singleton components
+have zero activity. The root-deletion bound
+\path{connectedWeight_le_exp_neighbors},
+after removing the singleton contribution,
+gives the refined bound
+\[
+ w_v\bigl(e^{|\Sigma_v|r_A}-1\bigr)
+   \leq (r_A/b_0)w_v e^{2b_0|\Sigma_v|}.
+\]
+Thus the anchored sum over actual connected
+components, including those marked only at
+a long label, is bounded by \(r_A(1+r_L/b_0)\).
+In particular, writing \(\|\cdot\|_{1,4,T_\beta}\)
+for the integrated ordered norm with marker
+coefficients described above,
+\begin{equation}\label{eq:ym-angular-connected-row}
+ \sup_\ell\sum_{\mathcal P:\ell\in\Sigma_\mathcal P}
+   W_2(\Sigma_\mathcal P)e^{b_0|\Sigma_\mathcal P|}
+   e^{(k_0p^2/8)\sum_{\alpha\in\mathcal P}|C_\alpha|}
+   \|z_\mathcal P\|_{1,4,T_\beta}
+ \ \leq\ C e^{-k_0 p^2/4}.
+\end{equation}
+All constants are uniform before volume,
+rotation frames and the physical cell sets.
+The long-label limits follow by the absolute
+majorants. On a fixed finite torus the
+product expansion of the actual integrals
+also converges by the uniform logarithmic
+row. The two limits give the same identity.
+
+Equation~\eqref{eq:ym-angular-connected-row}
+with penalty \(b_0|\Sigma_\mathcal P|\)
+implies the rooted logarithmic criterion of
+\cite[Theorem~1 and (5)]{ueltschi-cluster-expansions}.
+Use a zero-activity probe at the marked link
+with penalty equal to the anchored input row,
+and take absolute coefficient norms.
+It follows that
+\(\log Z_A(G;\mathbf t)-\log Z_{\rm reg}\)
+has a supported \(W_2\) row through order four
+bounded by \(C e^{-k_0 p^2/4}\), with the
+same marker radius and the real logarithm
+at \(\mathbf t=\mathbf 0\). The terms include the
+normalized contribution of the angular
+component boundaries. A coefficient with
+physical seed set \(X\) spends
+\(T_\beta^{-|X|}\). Angular regions with
+no physical mark can occur in this expansion
+and have their own angular price.
+
+In particular, in the smaller thermal class
+the full Haar complement changes the regular
+logarithmic Hessian by at most
+\begin{equation}\label{eq:ym-angular-complement-hessian}
+ \sup_i\sum_j e^{2\eta d(i,j)}
+  \left|\mathcal D_i\mathcal D_j
+    \big(\log Z_A(G)-\log Z_{\rm reg}\big)\right|
+ \leq C\beta e^{-k_0p^2/4}.
+\end{equation}
+Here \(\mathcal D_i,\mathcal D_j\) are the ordered
+unit rotations of the fixed external root and
+retained arguments, and the row uses suprema
+over their directions. Every term in the
+ordered derivative has both inputs in its
+declared support, so its tree length pays
+the distance in the row. The local conversion
+to the fixed log coordinates uses this bound
+and the corresponding first-order row for
+the frame acceleration. This is a bound on
+the difference of the exact logarithms after
+the other fields are integrated.
+
+For the frozen matched quotient with \(X\)
+and \(G\) as above the exact comparison is
+\begin{equation}\label{eq:ym-angular-matched-insertion}
+ \frac{\int A J_G M_X}{Z_{*,X}(G)}
+   = \frac{Z_A(G)}{Z_{*,X}(G)}
+       [\mathbf t^X]\exp\bigl(
+              \log\Xi_G(\mathbf t)-\log\Xi_G(\mathbf 0)\bigr).
+\end{equation}
+Here \(Z_A(G)=Z_A(G;\mathbf0)\) and
+\([\mathbf t^X]\) extracts the square-free
+monomial on those cells. The previously
+proved one-sided bound on the first quotient
+applies under its small-debit and free-halo
+conditions. The full supported differentiated
+bound for that quotient in arbitrary
+collections of matched regions, and the
+larger retained-debit case, remain obligations
+of the running contract.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -35484,7 +36026,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/3dd0908e4c0e76ba40807e67ff39d7a77918bdd1/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{3dd0908e4c}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/9f118518d11de8ce151bdd40515bbd74be013411/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{9f118518d1}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -35658,6 +36200,18 @@ group bound \eqref{eq:ym-sector-centered-barrier}
 and the scalar sector comparison
 \eqref{eq:ym-angular-sector-bulk} use these
 ingredients analytically.
+\path{excursionSectorWeight_factor} and
+\path{sum_excursionSectorWeight} in
+\ymcomb{PolymerGas/SeedClosure} check the
+smooth angular partition's exact weight and normalization.
+\path{pad_mulVec_of_active_score_zero} gives the
+fixed-origin trial displacement. The incidence
+regrouping and signed integral estimate
+\eqref{eq:ym-angular-connected-gas}--\eqref{eq:ym-angular-complement-hessian}
+apply these identities and the checked weighted
+connected-set majorant analytically. The literal
+matched quotient remains in
+\eqref{eq:ym-angular-matched-insertion}.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
