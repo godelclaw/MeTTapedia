@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oruzi
 -/
 import Mettapedia.ProbabilityTheory.BoundedTiltComparison
+import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.Topology.Order.IntermediateValue
 
 /-!
@@ -13,6 +14,8 @@ Bounds on unnormalized mass in an event give pressure control at the
 parameter where the event has a prescribed normalized mass. A finite
 convex combination of logarithmic moment bounds keeps their exact
 linear cost.
+A square-integrable bound after a conditional integration also controls
+the mass of an event in the normalized tilt.
 -/
 
 noncomputable section
@@ -159,5 +162,34 @@ theorem integral_exp_convexCombination_le {ι : Type*}
   simp_rw [hsplit]
   rw [integral_const_mul]
   simpa only [mul_one] using mul_le_mul_of_nonneg_left hfl (Real.exp_nonneg C)
+
+/-- A nonnegative `L²` envelope for a restricted tilted integral gives
+a square-root event bound with the original full normalizer. The envelope
+can be obtained after integrating variables invisible to `B`. -/
+theorem tilted_inter_real_le_of_restricted_integral_le [IsProbabilityMeasure μ]
+    {R g : Ω → ℝ} {B Q : Set Ω} (hB : MeasurableSet B) (hQ : MeasurableSet Q)
+    (he : Integrable (fun x => Real.exp (R x)) μ)
+    (hg : MemLp g 2 μ) (hg₀ : 0 ≤ᵐ[μ] g)
+    (hdom : (∫ x in B ∩ Q, Real.exp (R x) ∂μ) ≤ ∫ x in B, g x ∂μ) :
+    (μ.tilted R).real (B ∩ Q) ≤
+      Real.sqrt (μ.real B) * Real.sqrt (∫ x, g x ^ 2 ∂μ) / ∫ x, Real.exp (R x) ∂μ := by
+  have hz := integral_exp_pos he
+  have hsq : Integrable (fun x => g x ^ 2) μ :=
+    (memLp_two_iff_integrable_sq hg.aestronglyMeasurable).mp hg
+  have hholder := integral_mul_le_Lp_mul_Lq_of_nonneg (μ := μ.restrict B)
+    Real.HolderConjugate.two_two (f := fun _ => 1) (g := g)
+    (ae_of_all _ fun _ => zero_le_one) (ae_mono Measure.restrict_le_self hg₀)
+    (memLp_const (1 : ℝ)) (by simpa using hg.mono_measure (Measure.restrict_le_self (s := B)))
+  have hcs : (∫ x in B, g x ∂μ) ≤
+      Real.sqrt (μ.real B) * Real.sqrt (∫ x in B, g x ^ 2 ∂μ) := by
+    simpa [Real.rpow_two, Real.sqrt_eq_rpow, one_div, Measure.real, Measure.restrict_apply_univ]
+      using hholder
+  have hnum := hdom.trans <| hcs.trans <|
+    mul_le_mul_of_nonneg_left
+      (Real.sqrt_le_sqrt (setIntegral_le_integral hsq (ae_of_all _ fun _ => sq_nonneg _)))
+      (Real.sqrt_nonneg _)
+  rw [Measure.real, tilted_apply_eq_ofReal_integral' _ (hB.inter hQ), integral_div,
+    ENNReal.toReal_ofReal (div_nonneg (integral_nonneg (fun _ => Real.exp_nonneg _)) hz.le)]
+  exact div_le_div_of_nonneg_right hnum hz.le
 
 end Mettapedia.ProbabilityTheory.ExponentialTiltTransition
