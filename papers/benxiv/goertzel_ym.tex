@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ec463f701aaee2d44e4fca9eeb888fbdd3786baa/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ec463f701aaee2d44e4fca9eeb888fbdd3786baa/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ec463f701aaee2d44e4fca9eeb888fbdd3786baa/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ec463f701aaee2d44e4fca9eeb888fbdd3786baa/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6d771937042ec5a519c6f707273c4d8ea2e5a049/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6d771937042ec5a519c6f707273c4d8ea2e5a049/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6d771937042ec5a519c6f707273c4d8ea2e5a049/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6d771937042ec5a519c6f707273c4d8ea2e5a049/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -262,9 +262,13 @@ moments \eqref{eq:ym-cut-weighted-root-moment} bound this escape on a
 fixed initial interval of the matched interpolation. A localized trial
 also shows that bounded log partition change can coexist with half
 the mass outside a fixed small-angle chart
-\eqref{eq:ym-localized-rough-equal-mass}. The spatial bound for
-general attached shapes, including their cutoff rotations, remains
-part of the signed reserve.
+\eqref{eq:ym-localized-rough-equal-mass}. Conditioning on older
+fields near the erasures then gives a comparison that requires only
+a logarithmic small-angle neighborhood \eqref{eq:ym-local-chart-escape}.
+It pays the escape on that local chart even at the matched endpoint
+and removes the upper volume constraint from the rough-core trial.
+The attached shapes outside this local chart and the physical
+cutoff rotations remain part of the signed reserve.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -29820,6 +29824,340 @@ The propagation of that mass when good-cut supports
 extend through a general attached region remains
 a separate estimate.
 
+\paragraph{A local small-angle comparison with arbitrary distant fields.}
+\label{par:ym-local-erasure-rim}
+Let \(V\) be flat and \(B=\operatorname{referenceLift}V\)
+on the current lattice. Keep the common good cuts and complete
+source of \hyperref[par:ym-separated-good-cuts]{the smaller thermal class},
+both widths \(4\beta\), and \(\beta-b\leq\beta'\leq\beta\),
+\(\beta\geq 2b\), with \(b\) fixed. The original current pins
+have relative potential bounded by \(\varepsilon_*^2\theta^2\).
+For a finite set \(D\) of free current roots use the erasure to
+\(B\) on \(D\). At a sufficiently small fixed \(h>0\) and a
+radius \(R=O(1+\log\beta)\), require angle at most \(h\)
+relative to \(B\) only at the current links in \(N_R(D)\).
+Write \(\mathcal Q_D\) for this event. Distant fields are integrated
+on their full Haar domains. The bound below uses the exact
+common-cut partitions along the entire matched interpolation.
+
+\emph{Conditioning the older field at arbitrary exterior values.}
+First consider one older kernel with a target \(T\) whose
+plaquette chords are bounded by \(4h\). Use the logarithms
+of its older roots relative to \(\operatorname{referenceLift}T\).
+Let \(P\) be any set of free older roots, and fix arbitrary
+values for the complement. The full-Haar conditional in \(P\)
+has the bare Wilson action and the exact incoming normalizers.
+For a subset \(I\subseteq P\) let \(K\) be its collar of roots
+outside \(I\) read by factors touching \(I\), of fixed radius
+\(r_0\). Let \(H_I(v,\xi)\) be the regional cost on those
+factors, including the constants for the aligned normalizers.
+Write \(M_I=\sum_{i\in I}\psi(v_i)\), and similarly \(M_K\)
+for the relative collar values. For fixed constants \(c>0\)
+and \(C\), the cost relative to the aligned region satisfies
+\begin{equation}\label{eq:ym-local-older-erasure-sandwich}
+ \begin{split}
+ \beta[cM_I-C(M_K+h^2|I|)]
+ &\leq H_I(v,\xi)-H_I(1,1)\\
+ &\leq C\beta(M_I+M_K+h^2|I|).
+ \end{split}
+\end{equation}
+To see the localization, place \(v,\xi_K\) on \(I\cup K\) in
+an otherwise aligned field. The two inequalities
+\path{fixedCost_sub_reference_lower} and
+\path{fixedCost_sub_reference_upper} at \(j=0\) bound
+its cost change above and below. The terms missing \(I\)
+have the same value when \(v\) is set to one. Their change
+is bounded above by the upper bound on the full change for
+\(K\), plus the aligned cost on \(I\)'s factors.
+Their lower bound is minus the aligned cost they change.
+The relative normalized kernel factors are nonnegative and
+zero at alignment. The reference plaquette debit in each
+of these bounds costs at most \(C h^2(|I|+|K|)\) by
+\path{referenceDebit_le}. The fixed stencil gives
+\(|K|\leq C|I|\). Subtraction gives the displayed inequalities.
+The factors outside the region cancel in its actual conditional
+law, even when the fixed field outside \(K\) is rough.
+
+Choose \(0<r\) below the one-layer regular log radius
+and \(h\) below one quarter of its target curvature threshold.
+Use the constants from
+\mbox{\path{fixedLogHamiltonian_at_thirtyTwo_frozen_rates_log}}. There are \(m_0,c_e,C_e>0\) with
+\(\Pr(\angle_i>r)\leq C_e e^{-c_e\beta}\) at every free root
+\(i\) whose distance to the pinned set is at least \(m_0\),
+uniformly over the pinned values. For the proof choose an
+integer \(l\geq r_0+1\), \(0<\epsilon\leq c/(4C)\), and
+\(\Lambda=1+\epsilon\). For the free shells \(I_j\) of radii
+\(lj\) about \(i\), use a maximizing index of
+\(\Lambda^{-j}M_{I_j}\). On the event of this index and
+\(\angle_i>r\), \(M_{I_j}\geq\Lambda^j(1-\cos r)\) and
+the free collar mass is at most \(\epsilon M_{I_j}\).
+The pinned collar mass is at most \(2C|I_j|\) and vanishes
+until \(lj+r_0\geq m_0\). Polynomial volume gives a fixed
+\(\Gamma\) with \(|I_j|\leq\Gamma\Lambda^{j/2}\), hence
+pinned mass at most
+\(2C\Gamma\Lambda^j\exp[-(\log\Lambda)(m_0-r_0)/(2l)]\).
+At each fixed exterior use the upper bound of
+\eqref{eq:ym-local-older-erasure-sandwich} in the full
+Haar denominator and the lower bound on the selected shell.
+The collar of free variables spends at most \(c M_{I_j}/2\)
+in the exponent divided by \(\beta\). The ratio of product
+Haar precision integrals contributes at most
+\(8|I_j|\log(4C/c)\), as in the full-root moment calculation.
+The remaining debit is bounded by
+\[
+ C'\Lambda^j\left[1+\beta h^2+
+                    \beta e^{-(\log\Lambda)(m_0-r_0)/(2l)}\right]
+\]
+for a constant \(C'\). A negative term of size
+\((c/4)\beta\Lambda^j(1-\cos r)\) remains.
+First make \(h\) small and \(m_0\) large, then raise the
+coupling floor. Summing \(e^{-c_e'\beta\Lambda^j}\) gives
+the claimed probability uniformly over the original free mask
+and its exterior values. This argument uses ordinary probability
+Haar on every free root, including when a maximizing shell
+exhausts the entire free set.
+
+\emph{Local comparison of the incoming scores.}
+For a current field \(U\) in \(\mathcal Q_D\), form
+\(U^c\) by setting its links outside \(N_R(D)\) to \(B\).
+Its relative angles are globally at most \(h\). Use this
+operation at each point of the radial erasure of any subset
+of \(D\). We compare the score at \(\ell\in D\) in the
+actual older law, including the version conditioned on all old
+roots outside \(N_{R/2}(D)\), to its mean under the full older
+law at \(U^c\). Regions here are in projected distance and
+refer to a fixed set of root indices. Differentiation for each
+score is at fixed physical older field. We then use the same
+relative Haar chart at \(U^c\) for comparing the two laws.
+It changes each free coordinate by multiplication by a fixed
+unit group value, as in \path{rootedSection_rebase}.
+
+Condition on the exterior of the older radius-\(R/3\) ball at
+\(\ell\), inside the unpinned old region. Up to the fixed
+stencil margin, every factor touching this ball reads identical
+target inputs at \(U\) and \(U^c\). Thus both laws have inside
+the ball the conditional weight at \(U^c\), with their respective
+arbitrary older exteriors. By the preceding tail bound, the
+radius-\(R/4\) ball is within the regular log balls of radius
+\(r\) except for mass at most \(C Q(R)e^{-c_e\beta}\)
+under either law. Here and below \(Q\) is the fixed polynomial
+root count, which can include the constant stencil margins.
+For this estimate take \(R\) larger than a fixed multiple of
+\(m_0+r_0\).
+
+On the regular event now fix the exterior of the radius-\(R/8\)
+ball and integrate its product of log balls. The collar of
+factors reading this inner ball is in the regular radius-\(R/4\)
+ball. All other exterior factors cancel. Compare the conditional
+mean of the score at any two such regular collars by varying
+their log coordinates successively. Along each change, all
+variables read by the inner cost stay in the regular chart.
+The arbitrary values outside it do not affect its Hessian.
+The weighted mixed lower bound from
+\path{fixedLogHamiltonian_at_thirtyTwo_frozen_rates_log}
+at \(j=0\), and the diagonal upper bound, apply to the
+principal restriction in these variables. The derivative of the
+normalized mean is a covariance with the changed collar score.
+The collar score is a sum of bounded short factors, with
+supremum \(C\beta\) after subtracting its exterior constant.
+The tested score is
+\(4\beta\langle XU_\ell,M_\ell(Y)\rangle\) for a unit frame
+\(X\), so it also has supremum at most \(4\beta\).
+Both supports have bounded size. Equation
+\eqref{eq:ym-regular-weighted-neumann-cov} bounds the
+covariance by \(C\beta^2 e^{-a R}\) for some fixed \(a>0\),
+using a weight increasing with distance from the tested support.
+The fixed ratios between the projected lattice metrics are
+absorbed by reducing \(a\). Sum over the regular collar and
+average its exact conditional law. Restoring the outside-chart
+mass gives the comparison of incoming score means
+\begin{equation}\label{eq:ym-local-older-score-screen}
+       C Q(R)\big[\beta^2 e^{-a R}+\beta e^{-c_e\beta}\big].
+\end{equation}
+The bound holds uniformly in the fixed old exterior and permits
+all old variables outside \(N_{R/2}(D)\) to be left as
+arguments. If a comparison ball fills the torus it is read as
+that entire ball. An empty collar contributes zero to the conditional-mean
+difference. When the target cap covers the torus, \(U=U^c\).
+
+Use the complete word moment for the reference energy. Its
+score difference between \(U\) and \(U^c\) comes only from
+words reaching outside \(N_R(D)\), bounded in summation at
+\(\ell\) by \(C e^{-a'R}\). Integrate the incoming and reference
+scores along the literal radial erasure. For any subset \(D'\)
+of \(D\), write \(U^{D'}\) for that erasure, \(W_{1,\xi}\)
+for the older integral with the old distant exterior \(\xi\)
+fixed, and \(R_{\beta,\beta'}\) for the full older mismatch in
+\eqref{eq:ym-older-centered-response-row}. This proves
+\begin{equation}\label{eq:ym-local-erased-ratio}
+ \left|\log\frac{W_{1,\xi}(U^{D'})}{W_{1,\xi}(U)}
+        -\beta'[E^\natural(U)-E^\natural(U^{D'})]
+        -R_{\beta,\beta'}(U^c)+R_{\beta,\beta'}((U^c)^{D'})\right|
+ \leq \varepsilon_\beta |D'|.
+\end{equation}
+Both older integrals in this ratio use the same product Haar
+region and the same physical pinned older values. All unaffected
+exterior constants cancel. Choose
+\(R=\lceil C_R(1+\log(2+\beta))\rceil\) with fixed \(C_R\)
+large enough and then the floor so the error
+\(\varepsilon_\beta\) is at most \(\beta^{-2}\).
+The error depends only on \(|D'|\) and the guard radius,
+uniformly over the number of changed exterior target values.
+
+\emph{An exact conditional tilt bound on the local chart.}
+Let \(D\) be the union of disjoint erasures \(D_j\), and use the
+multiaffine exponent \(\sum_A\omega_A\Delta_{D_A}\), where
+\(D_A=\bigcup_{j\in A}D_j\) and
+\(\omega_A=\prod_{j\in A}\lambda_j\prod_{j\notin A}(1-\lambda_j)\).
+The case of one erasure is included. Put
+\(m_{\lambda}=\sum_A\omega_A|D_A|=\sum_j\lambda_j|D_j|\).
+At fixed \(U,\xi\), the old weights combine geometrically
+before integration. H\"older in the free older Haar variables
+bounds their integral by the geometric interpolation of the
+literal old integrals. This keeps the
+common outgoing weight, source and good cut product.
+For the resulting ratios apply \eqref{eq:ym-local-erased-ratio}.
+
+On the small chart containing \(U^c\) the ordered second row
+in \eqref{eq:ym-older-centered-response-row} is at most
+\(C_2(\beta h+1+b)\). Its first row at the flat field is at
+most \(C_1(1+b)\), zero there when \(B=1\) by conjugation.
+The two radial integrals give for each \(D_A\) the upper
+bound for the mismatch increment
+\[
+ C_1(1+b)h|D_A|+s_{\beta,h}\beta\sum_i d_{A,i}\psi_i,
+ \quad s_{\beta,h}=\tfrac{\pi^2}{4}C_2(h+(1+b)/\beta),
+ \quad d_{A,i}\leq 2,\quad\sum_i d_{A,i}\leq 2|D_A|.
+\]
+Here the weights are nonnegative and independent of the fields,
+using the sum of absolute second contacts before choosing frames.
+Restrict them to the current cap since other capped potentials
+are zero. Use \(u_i=\sum_A\omega_A d_{A,i}\), so
+\(u_i\leq2\) and \(\sum_i u_i\leq2m_\lambda\).
+Choose \(h\) smaller and the coupling floor larger so that
+\(4s_{\beta,h}\leq\sigma_g\). Equation
+\eqref{eq:ym-cut-weighted-root-moment} with the original
+thermal label debit has \(H_\beta=C_M[1+C_Y(1+\varepsilon_*^2p^2)]+1\)
+in place of \(H_0\). Indeed the added pin potentials cost
+\(C_Y\varepsilon_*^2\theta^2\) per tested root, the remote new
+pins contribute at most \(C_Y/\beta\), and restoring the
+cut partition costs at most one in the logarithm per tested
+root. This applies to fractional weights by the same convex
+moment bound. Fixed current pins in the mismatch row
+contribute at most \(2s_{\beta,h}\varepsilon_*^2p^2m_\lambda\).
+Set
+\[
+ B_\beta=\varepsilon_\beta+C_1(1+b)h+
+     2s_{\beta,h}\varepsilon_*^2 p^2+2H_\beta s_{\beta,h}/\sigma_g .
+\]
+Let \(Z_\lambda\) be the full interpolated partition and
+\(S_\lambda=\log(Z_\lambda/Z_0)\). All the good cuts in the
+original \(G\) remain in these two partitions. For any event
+\(A\) reading current fields and only old roots outside
+\(N_{R/2}(D)\), also allowing their sitewise angular labels, we obtain
+\begin{equation}\label{eq:ym-local-chart-escape}
+ \nu_\lambda(A\cap\mathcal Q_D)
+      \leq e^{-S_\lambda+B_\beta m_\lambda}\sqrt{\nu_0(A)},
+ \qquad
+ Z_\lambda(\mathcal Q_D)/Z_0\leq e^{B_\beta m_\lambda} .
+\end{equation}
+The labels on the visible variables have the same conditional
+law throughout. To prove the first inequality, the above
+conditional integration gives an envelope
+\(e^{(B_\beta-2H_\beta s_{\beta,h}/\sigma_g)m_\lambda}
+   e^{s_{\beta,h}\beta\sum_{i\ {\rm free}}u_i\psi_i}\)
+for the intermediate unnormalized density with \(\mathcal Q_D\)
+inserted, relative to the original visible-variable law.
+Its squared integral is at most \(e^{2B_\beta m_\lambda}\)
+by the fractional moment bound. The restricted Cauchy--Schwarz
+inequality \mbox{\path{tilted_inter_real_le_of_restricted_integral_le}}
+in \mbox{\ymprob{ExponentialTiltTransition}} keeps the exact factor
+\(e^{-S_\lambda}\). The second inequality uses the first
+moment of that envelope. This argument squares an integrated
+old likelihood envelope, with the original interpolation parameter
+in \([0,1]\).
+
+For a prescribed moderate path \(T\) in the visible variables,
+the first bound spends \(-k_\nu p^2|T|/8\) in the exponent.
+With a nonnegative physical mark \(M\) weighted as in
+\eqref{eq:ym-protected-weighted-escape}, its upper bound is
+\(\mathbb E_0 M\exp(-2S_\lambda+B_\beta m_\lambda
+                        -k_\nu p^2|T|/8)\).
+The full-group quadratic bound of
+\eqref{eq:ym-matched-tilt-noise-budget} also holds relative to
+the aligned flat lift \(B\). At the older aligned field its mean
+at \(\ell\) is \(B_\ell\), so the same squared chord inequality
+and path counts bound the incoming target change. The reference
+curvature chords vanish at \(B\), and \(\beta'\leq\beta\) pays
+its response. Averaging that bound over the free and fixed roots
+and using Jensen yields
+\[
+ S_\lambda\geq -A_0(H_\beta/\sigma_g+\varepsilon_*^2p^2)m_\lambda.
+\]
+Thus for any fixed \(c_{\rm bd}>0\), first take the original
+thermal fraction \(\varepsilon_*\) small and then raise the
+coupling floor so that
+\(B_\beta+2A_0(H_\beta/\sigma_g+\varepsilon_*^2p^2)
+\leq c_{\rm bd}p^2\). The weight on the visible moderate
+path is at most
+\begin{equation}\label{eq:ym-local-chart-marked-escape}
+ \mathbb E_0 M\exp\big(c_{\rm bd}p^2m_\lambda
+                                -k_\nu p^2|T|/8\big).
+\end{equation}
+These choices precede volume, masks, flat retained holonomies,
+source anchors and path. This covers paths crossing common
+good-cut supports and stays localized to the erased neighborhood
+of size at most \(Q(R)|D|\). The missing contribution is the
+part of the escape where \(\mathcal Q_D\) fails. The exact
+ratio for that part must still average over its rough interior.
+
+\emph{The localized crossing at arbitrary volume.}
+Return to the identity-retained, source-free trial of
+\hyperref[par:ym-localized-rough-transition]{the localized rough core},
+with \(\beta'=\beta\) and its fixed cube and cutoff set.
+Now the chart \(\mathcal Q_D\) uses only \(N_R(D)\).
+Equation \eqref{eq:ym-cut-weighted-root-moment} gives
+\(\nu_0(\mathcal Q_D^c)\leq |D|Q(R)e^{H_0-s_h\beta}\).
+Equation \eqref{eq:ym-localized-rough-pressure} holds for
+all torus sides at least the fixed geometric floor. The chart
+cap in \eqref{eq:ym-local-chart-escape} is uniform on exactly
+this size range. Continuity therefore gives a crossing for every
+\(L\geq L_{\min}\) at a coupling floor before volume:
+\begin{equation}\label{eq:ym-localized-crossing-all-volume}
+ \nu_{\lambda_*}(\mathcal Q_D)=\tfrac12,
+ \qquad -C_0|D|\leq S_{\lambda_*}\leq \log2+B_\beta|D| .
+\end{equation}
+Use \(H_\beta=H_0\) and omit the first-response and fixed-pin
+debits here. The bounds on \(\lambda_*\) away from zero and
+one are as before, since \(|D|Q(R)e^{H_0-s_h\beta}\) tends
+to zero and the full endpoint pressure is unchanged. The far
+cavity comparison after \eqref{eq:ym-localized-rough-equal-mass}
+locates the rough mass near the fixed cube up to an error at
+most \(|D|Q(R)e^{C_M-s_h\beta/2}\), by a union bound only
+in \(N_R(D)\). This uniform bound allows arbitrarily many
+thermal failures elsewhere.
+
+In addition the curvature in the erasure parameter at this
+crossing is at least \(s_h^2\beta^2/64\) at a uniform floor.
+Indeed write \(f_-\) and \(f_+\) for the logs of the two
+restricted positive partitions, divided by \(Z_0\), on
+\(\mathcal Q_D\) and its complement. They are convex.
+At \(\lambda_*\) both equal \(S_{\lambda_*}-\log2\).
+The secant to \(1\), the chart cap and the fixed distance
+from \(1\) bound \(f_-'(\lambda_*)\) above by a constant
+for this fixed cube. The secant from \(0\) and the original
+small complement mass give \(f_+'(\lambda_*)\geq s_h\beta/2\)
+at a uniform floor. Their difference is at least
+\(s_h\beta/4\) after raising it. The full normalized variance
+of \(\Delta_D\) is \(S''\), so the variance of its two
+conditional means yields
+\begin{equation}\label{eq:ym-localized-crossing-variance}
+                  S''(\lambda_*)\geq s_h^2\beta^2/64 .
+\end{equation}
+This concerns the matched erasure parameter. In particular,
+normalizing a small change of the complete partition can still
+leave a large fluctuation of the corresponding score.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -37612,7 +37950,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/ec463f701aaee2d44e4fca9eeb888fbdd3786baa/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{ec463f701a}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/6d771937042ec5a519c6f707273c4d8ea2e5a049/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{6d77193704}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -37838,6 +38176,14 @@ root moment, small-tilt estimate and localized rough trial in
 are analytic applications to the actual two-kernel law at identity
 retention and zero source. The localization uses the exact periodic
 arithmetic trial above and the complete winding coefficient moment.
+The local-chart estimate \eqref{eq:ym-local-chart-escape} uses the
+checked one-layer cost and weighted-Hessian bounds, with an analytic
+conditioning and finite-window comparison of the older score.
+\path{tilted_inter_real_le_of_restricted_integral_le} checks the
+restricted square-root event bound with its full normalizer.
+Equations~\eqref{eq:ym-localized-crossing-all-volume} and
+\eqref{eq:ym-localized-crossing-variance} apply the local bound to
+arbitrary volumes above the fixed floor of the localized trial.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
@@ -40804,8 +41150,12 @@ and sufficiently large blocks. It proves decay of the long-range interaction
 norm; short-range Gaussian convergence requires a growing field cutoff.
 The implication from ordinary to multigrandcanonical uniform mixing is
 proved in dimension two and has a counterexample in dimension three.
-Our averaged covariance row does not supply these hypotheses for compact
-$\mathrm{SU}(2)$ or for the ordered-path block.
+The older-kernel comparison \eqref{eq:ym-local-older-score-screen}
+uses arbitrary older exterior values but requires a small-angle target
+buffer. It comes from a full-Haar shell estimate and the regular
+conditional Hessian. The activity-uniform mixing required by GMUSM
+would also have to control rough targets and the subsequent generated
+laws.
 Balaban, Imbrie and Jaffe's exact RG overview \cite{bij-exact} develops
 periodic compact Abelian Higgs theory in dimensions two and three, with
 small couplings. Its gauge block averages parallel-transported paths,

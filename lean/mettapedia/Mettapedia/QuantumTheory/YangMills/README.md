@@ -4937,15 +4937,18 @@ bounded by a weighted root potential with a uniform row sum per
 erased link. Selected exponential moments with every common good cut
 then transfer escape estimates through a fixed positive fraction of
 the actual interpolation at a cost independent of coupling per erased
-link. Localizing the strict periodic trial yields an interior parameter
-where half the mass lies outside a fixed small-angle chart at bounded
-log partition change. The rough mass is detected in a fixed neighborhood
-of the erased cube up to an exponentially small error on the stated
-volume range. The Wilson proof is analytic. The finite convex moment
-bound and the equal-mass pressure interval are checked in
+link. The analytic older-score comparison uses a logarithmic neighborhood
+of the erased links and arbitrary older exterior values. It gives the
+escape bound through the matched endpoint on this local small-angle
+chart, with all common good cuts kept. The localized strict trial then
+has an equal-mass crossing at bounded log partition change uniformly
+for all torus sizes above the fixed geometric floor. The erasure-score
+variance at the crossing is bounded below by a positive multiple of
+`beta^2`. The finite convex moment, normalized equal-mass and restricted
+tilt estimates are checked in
 [ExponentialTiltTransition.lean](../../ProbabilityTheory/ExponentialTiltTransition.lean).
-The general thermal-size escape estimate and the physical cutoff
-contacts remain part of the running estimate.
+Thermal-size escape from the locally rough branch and the physical
+cutoff contacts remain part of the running estimate.
 
 [WilsonCutoffHolonomy.lean](WilsonCutoffHolonomy.lean) verifies the change
 of an ordered loop chord across good side plaquettes, keeping the

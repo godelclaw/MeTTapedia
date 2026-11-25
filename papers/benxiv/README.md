@@ -1744,13 +1744,16 @@ matched partition enhancement in the periodic rough example also pays
 the weighted escape term for a physical insertion. At identity retention
 and zero source, selected root moments under all common good cuts give
 an escape comparison on a fixed initial interpolation interval with a
-cost independent of inverse coupling per erased link. A localized strict
-trial gives half the mass outside a fixed small-angle chart at bounded
-log partition change, on a coupling-dependent range of torus sizes.
-Almost all of that rough mass is detected near the fixed core. Lean
-checks the finite convex moment bound and the normalized equal-mass
-pressure lemma. The Wilson localization is analytic. The general
-thermal-size escape estimate at the logarithmic halo scale remains open.
+cost independent of inverse coupling per erased link. A comparison of
+the older score at arbitrary older exterior values extends the escape
+bound to the full interpolation when only a logarithmic neighborhood
+of the erased links is small. It retains arbitrary distant current
+fields and all common good cuts. A localized strict trial gives half
+its mass outside the local small-angle chart at bounded log partition
+change for every torus above a fixed side length. The erasure-score
+variance there grows at least quadratically with inverse coupling. Lean
+checks the probability estimates and the Wilson comparison is analytic.
+Thermal-size escape from the locally rough branch remains open.
 
 ## Status discipline
 
