@@ -1630,8 +1630,15 @@ The trial-force row in Lean and the analytic sourced
 center estimate give a retained-curvature charge plus a
 centered fluctuation cost. Exact bulk averaging pays the
 charge for unresummed masks with up to four ordered contacts
-under the sourced two-step marginal. Connected reconstruction
-and induced interaction estimates for the running step remain open.
+under the sourced two-step marginal. At this fixed depth the
+paper obtains the full signed sourced reserve on arbitrary
+selected current roots by a local Gram comparison and symmetric
+Haar translation. Lean checks the squared-cover bound, flat
+Gram rate and aligned transfer to the literal sourced group cost.
+The exact warm fluctuation normalizer admits a connected
+expansion on its live supports at fixed exterior. The exterior
+dependence, physical bad sectors and running-step estimates
+still require reconstruction.
 
 ## Status discipline
 

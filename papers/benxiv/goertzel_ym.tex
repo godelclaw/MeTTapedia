@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b008938a50c2d7fb6ffa1c081c0e1125b6fef213/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b008938a50c2d7fb6ffa1c081c0e1125b6fef213/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5f1f4ea5e9d6e1c07469ac53040eb677bcdb9656/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5f1f4ea5e9d6e1c07469ac53040eb677bcdb9656/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -226,13 +226,20 @@ first response small along thermal motions. This gives a full-Haar
 two-sided scalar normalization bound for arbitrary collars.
 Spatial interpolation and localized cap responses bound the signed
 full-Haar quotient at all interface sizes. The resulting interface
-estimate concerns thermally pinned collars. A finite curved example
+estimate concerns thermally pinned collars.
+
+A finite curved example
 forces a physical cutoff in the enlarged retained class. A spatial
 bound on the actual sourced center assigns this inherited curvature
 to the retained field. Averaging its charge under the actual
 two-step law gives thermal suppression for the unresummed seed
-masks and their four ordered contacts. The connected activity
-expansion and iteration of the charge remain open.
+masks and their four ordered contacts. A local gauge comparison
+and a symmetric Haar translation give a positive signed reserve
+for arbitrary selected current roots under the full two-kernel
+law. A Gaussian forest expansion controls the warm fluctuation
+normalizer on connected live supports at fixed exterior.
+The full exterior dependence, the connected physical bad sectors
+and iteration remain open.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -23411,6 +23418,408 @@ interaction and of the interior normalization,
 and preservation by the running step,
 still require estimates.
 
+\paragraph{A signed reserve for selected current roots.}
+\label{par:ym-localized-current-reserve}
+Keep the actual two kernels of width \(4\beta\), the complete
+current source \(t\beta' E_{k,Q}\) with \(0\leq t\leq\sigma_E\)
+and \(0\leq\beta'\leq\beta\), and the thermal window above.
+Let \(S\) be any subset of the current roots. Fix the selected
+logs \(a_i\) and any further pinned roots at norm at most
+\(2\theta\), with retained plaquette chords at most \(2\theta\).
+Integrate all remaining current and older Haar variables and
+let \(G(a)\) be the negative log density of the selected
+logs, including their Haar Jacobian. With
+\(\gamma=\text{\path{uniformConditionalRate}}(4)\) and
+\(h=\text{\path{curvedHessianRate}}(4,1)\), a coupling floor
+before volume, pin choices, retained holonomies, source and
+directions gives
+\begin{equation}\label{eq:ym-sharp-sourced-current-reserve}
+ D^2G(a)[A,A]\ \geq\ 2\beta\gamma\sum_{i\in S}\|A_i\|^2 .
+\end{equation}
+This analytic estimate concerns the first generated Wilson
+prior with the entire complementary law.
+
+\emph{Box comparison of the aligned Gram.}
+At identity retention the full classical Gram
+\(\mathcal Q_1\) is at least \(4\gamma\) times current
+counting mass, by \path{currentRate_mass_le_flat_gram}
+of \ymlean{WilsonCurvedCurrentKinetic}. That theorem
+also applies at every flat background. Each Gram summand
+is the squared response of a plaquette or an adjacent
+mean and target mismatch. The paths have at most ten
+letters. Including the target gives a bound \(11\)
+on the response of a unit root spike. Each factor
+uses at most 33 roots, a root is in at most 67 factors,
+and interacting roots have projected distance at most
+four. Thus the absolute block row and column bounds
+for \(\mathcal Q_V\) are at most \(K=4\cdot11^2\cdot33\cdot67\).
+
+For an integer side \(R\geq5\), use all translated
+projected \(R\)-boxes, taking the weight \(R^{-2}\) on each
+box. The squared weights sum to one. Between two roots
+at projected distance at most four the overlap deficit
+is at most \(16/R\). A unit coordinate shift removes
+at most one wall of \(R^3\) box centers from their common
+set, and sixteen shifts suffice. The normalized cover
+and quadratic error are checked by
+\path{uniform_cover_identity} and \path{lower_of_square_partition}
+in \ymprob{LocalConvexityPartition}.
+The comparison costs \((16K/R)\|Y\|_2^2\) in the full
+root direction \(Y\).
+
+On the halo of sixteen sites at each face of a box,
+use the ordered coordinate path gauge from its corner.
+Appending an edge and putting it in order costs at most
+\(4(R+32)\) plaquette swaps. Thus each required retained
+link has chord at most \(\varepsilon_{\rm box}=4(R+32)\Theta\) from identity
+if the plaquette chord bound is \(\Theta\). Every retained
+link read by a factor that meets the box lies in this
+halo by the path length bound and projection of the
+dyadic lifts. Lift the gauge through every reference
+field by \path{referenceLift_gaugeAct}. The exact history
+chart identity \path{gauge_fixedRootMap_conjugate}
+conjugates each free direction in its own source frame,
+preserving its box membership and norm. A derivative
+term inserts a direction in a word of at most eleven
+letters. Telescoping the unit background letters bounds
+the change of each response spike by \(11^2\varepsilon_{\rm box}\) times
+its speed. In each Gram entry this costs \(22\varepsilon_{\rm box}\) times
+the corresponding per-factor majorant. The local
+comparison to the identity form therefore costs
+\(88 K(R+32)\Theta\) times localized full mass.
+When the side is less than \(R+33\), repeat the retained
+field and the direction periodically to a multiple
+of the side of at least \(R+33\). Parity, the coordinate
+tree and all reference lifts commute with this covering
+map at each dyadic level. Each finite-range Gram term
+and each mass term occur with the same covering
+multiplicity. Dividing by it gives the same estimate
+on the original torus. The argument covers the
+primitive Gram, with the complete source evaluated
+on the original torus.
+
+In total
+\[
+ \mathcal Q_V[Y,Y]\ge
+ 4\gamma\|Y_{\mathrm{cur}}\|_2^2
+ - \bigl[16K/R+88K(R+32)\Theta\bigr]\|Y\|_2^2 .
+\]
+Choose \(R\geq\max(5,\lceil2048K/h\rceil)\) and
+\(\Theta\leq h/[128(216+88K(R+32))]\). The Gram
+debit and the bare curvature contact then each cost
+at most \(h/64\) per mass after division by \(\beta\).
+The exact aligned kernel normalization contributes
+with nonnegative sign. The tilted Hessian subtracts
+at most \(\beta h/16\) per mass, by
+\path{sourceRate_weightedHessian_le_entry}.
+Meanwhile the actual joint log density has Hessian
+at least \(3\beta h/16\) in the constant weight
+case of \path{sourcedLogHamiltonian_entry_wide_weighted_gap}.
+Removing the chart Haar cost from this latter form
+costs at most \(64e^2\) per mass.
+At \(\beta h\geq16\cdot64e^2\),
+averaging these lower bounds proves the
+group-cost lower form \(2\beta\gamma\|Y_{\mathrm{cur}}\|_2^2
++(\beta h/64)\|Y\|_2^2\). Lean checks this combination
+given the Gram comparison in
+\path{sourcedChartCost_hessian_lower_of_gram}.
+The regular third derivative row, \(O(\beta)\) for
+the normalized short factors and the complete source
+path terms, bounds the change when moving the fixed
+logs to \((a,\xi)\) by \(C\beta\theta\) per mass.
+At a large enough floor, the remaining full mass
+reserve is at least \(\beta h/128\).
+
+\emph{Cancellation and the full-law debit.}
+For selected motion \(a+sA\) use on each free variable
+the symmetric translation
+\(u_i\mapsto e^{s m_i/2}u_i e^{s m_i/2}\).
+It preserves its Haar integral. The mixed derivative
+of its first score at free alignment agrees with
+the mixed log Hessian in direction \(Y=(A,m)\),
+including at nonzero trial force. The second-order
+mixed term is the same as for \(e^{s m_i+\log u_i}\)
+by \path{symmetricTranslation_mixedAtZero} in
+\ymlean{WilsonSelectedHistoryResponse}. The chain rule
+applies to each smooth source term, and the absolute
+winding derivative row justifies summing them.
+Solve the free linear equation
+\(H''[Y,Z]=0\) for every free \(Z\), at the fixed
+logs \((a,\xi)\) and aligned free logs. The free
+block is invertible by the full mass reserve. The
+aligned contact is \(H''[Y,Y]\). The signed second
+response is the actual mean of the translated
+contacts minus the actual variance of the translated
+score, plus the selected Haar contact.
+
+For each factor subtract from its translated first
+score its aligned value and its linear free jet
+evaluated on the imaginary parts of the free unit
+quaternions. The linear terms cancel in the sum.
+If \(v_f\) is the maximum of the direction norms
+on the factor support, the resulting remainder
+\(R_f\) satisfies
+\[
+ \|R_f\|_2\leq C(1+p^2)a_f v_f,\qquad
+ \|R_f\|_\infty\leq C\beta a_f v_f .
+\]
+Here \(a_f=1\) for the short factors. For a winding
+factor include its absolute coefficient times a
+fixed power of its path length in \(a_f\). Indeed
+the local first-score remainder is bounded by
+\(C\beta a_f v_f\) times the sum of squared log
+radii on the regular factor support. Off the
+regular support the short score has the displayed
+global bound, and the single-site fixed-chart
+exit rate from \eqref{eq:ym-sourced-full-root-moment}
+pays it. Winding bounds hold by insertion of unit
+letters along the whole principal chart. In the
+same way the contact error sums to at most
+\(C\sqrt\beta(1+p)\|Y\|_2^2\), using first root
+moments on the regular supports and the global
+second contact \(O(\beta^2)\) on their complement.
+Support incidences and fourth root moments from
+\eqref{eq:ym-sourced-full-root-moment} give constants
+before the sets of free and selected roots.
+
+Apply the exact pair decomposition
+\eqref{eq:ym-sourced-pair-covariance} and its
+interior and exterior bounds to a pair of
+remainders. Enlarge each \(a_f\) by
+\(\sqrt{|S_f|}\,e^{32\eta r_f}\), where \(S_f\)
+is its support and \(r_f\) its radius about a
+chosen anchor in the support. The enlarged rows
+through an anchor and through any incident root
+are finite by the same winding length budgets.
+For projected anchor distance at most
+\((16/\eta)\log(2\beta)\) use the \(L^2\) bound.
+This costs \(O((1+\log\beta)^4)\) per anchor.
+For greater distances use the exponential full
+covariance bound at rate \(9\eta/4\). Half of the
+rate pays the factor \(\beta^2\) from the suprema,
+and the scaled union-mask term is bounded by
+the fixed-chart occupation estimate. The two
+row bounds and \(2v_fv_g\le v_f^2+v_g^2\) give
+\[
+ \operatorname{Var}\Big(\sum_f R_f\Big)
+ \le C(1+p^2)^2(1+\log\beta)^4\|Y\|_2^2.
+\]
+The near estimate includes coincident supports and
+all coordinates of the cross matrix. For the
+selected Haar contribution one may charge
+\(64e^2\|A\|_2^2\). Together the debits are
+\(o(\beta)\|Y\|_2^2\) and fit \(\beta h/128\) at a
+coupling floor preceding all fields and volumes.
+This proves \eqref{eq:ym-sharp-sourced-current-reserve}.
+It leaves the connected regional reconstruction
+and the uniform-in-depth running hypothesis to
+be established.
+
+\paragraph{Connected expansion of the warm fluctuation normalization.}
+\label{par:ym-warm-gaussian-forest}
+For the same two-kernel law, fix a free rooted
+set \(D\), the retained field and thermal pins.
+Let \(b\) be its interior log-Haar center from
+\eqref{eq:ym-inherited-center-row}. The force and
+weighted Hessian argument there applies to any
+free set, since the pin and retained rows have
+bounded sum. Put \(H\) equal to the actual log
+cost on these free coordinates, with the complete
+source and free Haar factors, and put
+\(P=\beta^{-1}H''(b)\), \(C=P^{-1}\).
+For a fixed \(p_0\), choose the coupling floor
+before volume, free set, retained field, pins
+and source. Then \(mI\preceq C\preceq MI\),
+where \(m=1/257\) and \(M=16/(3h)\). The mixed
+coercivity at \(32\eta\) gives
+\(\|C_{ik}\|\leq M e^{-32\eta d_0(i,k)}\)
+by applying it to the solution of \(P x=e_k v\)
+with weight \(e^{32\eta d_0(i,k)}\).
+
+Write the exact warm integral on
+\(\|\sqrt\beta(z_i-b_i)\|\leq p\) as
+\begin{equation}\label{eq:ym-warm-forest-normalization}
+ Z_{\mathrm{warm}}=
+ e^{-H(b)}(2\pi/\beta)^{3|D|/2}
+          (\det P)^{-1/2}\,\Xi_{\mathrm{warm}},
+ \qquad
+ \Xi_{\mathrm{warm}}=\mathbb E_C\prod_f(1+u_f).
+\end{equation}
+One factor \(1+u_f\) per free root is its cap indicator.
+Every other \(1+u_f\) is the exponential of the
+negative Taylor remainder of one actual
+normalized kernel, Wilson, Haar or source term
+after its constant, linear and quadratic terms.
+Take the remainder zero if that factor's
+support exits its warm caps. All caps together
+make this an exact product identity, and the
+linear terms sum to zero at \(b\). A term independent
+of the free roots enters the scalar \(H(b)\). Write
+\(S_f\) for the free rooted support of a factor.
+Use the finest lattice metric \(d\), identifying
+the current roots with the corresponding first
+links on the finer lattice. These links are
+tree links disjoint from the older free links.
+Then \(d\leq4d_0+3\). Source paths pay the
+lengths of their projected networks in this
+metric. Put \(W(S)=e^{2\eta(|S|+\tau_{\rm S}(S))}\).
+
+We prove an absolute expansion
+\begin{equation}\label{eq:ym-warm-forest-connected-row}
+ \log\Xi_{\mathrm{warm}}=\sum_\Gamma b_\Gamma,\qquad
+ \sup_i\sum_{\Gamma:\ i\in\Sigma_\Gamma}
+      W(\Sigma_\Gamma)|b_\Gamma|
+ \leq C(p^3/\sqrt\beta+e^{-c p^2}) .
+\end{equation}
+The support \(\Sigma_\Gamma\) is the union of live
+supports in the connected diagram.
+The coefficients here are evaluated at the
+fixed exterior. Reconstructing their full exterior
+dependencies, as well as the physical bad sectors,
+is a separate step.
+
+\emph{Gaussian derivatives with a rank bound.}
+The short factor overlap graph is colorable with
+\(D_*=1+33\cdot69\) colors, counting the Haar
+and cap factors in the incidence bound. Let
+\(\pi_M\) be the product Gaussian of variance
+\(M\) per real coordinate. For short factors
+use \(v_f=(M/m)^{3|S_f|/4}
+\|u_f\|_{L^{2D_*}(\pi_M)}\). Put all source
+factors, including their short Wilson terms,
+in the class using \(v_f=\|u_f\|_\infty\).
+At any covariance between \(mI\) and \(MI\),
+the \(L^2\) norm of \(\prod_f u_f\) is at
+most \(\prod_f v_f\). First use the long suprema,
+then dominate the real Gaussian marginal on
+the union of the short supports by its product
+variance-\(M\) density times
+\((M/m)^{3|\cup S_f|/2}\).
+Hölder over colors and disjointness within each
+color give the claimed bound.
+
+Expand the product in \eqref{eq:ym-warm-forest-normalization}
+over finite factor subsets and group each subset
+into its overlap components. These components have
+disjoint supports. Weakening the covariance across
+components by the forest formula of Abdesselam and
+Rivasseau \cite[Theorems III.1 and IV.5]{abdesselam-rivasseau-forest}
+preserves the two covariance bounds at every
+evaluation point. Indeed the weakening is a Schur
+product with a positive path-minimum matrix of unit
+diagonal, which preserves both inequalities. The
+covariance integral is smooth on a neighborhood of
+the compact forest evaluation set at each finite
+volume. A smooth extension to the parameter cube
+justifies the formula.
+
+For a tree of components, expand its mixed
+derivative into choices of one pair of physical
+endpoints \(i,k\) per covariance edge. Let
+\(d_i\) count the resulting edge incidences at
+root \(i\). For a nonzero pair use a complex
+Cauchy radius
+\(\delta_C/(\max(d_i,d_k)\|C_{ik}\|)\),
+where \(\delta_C=m/4\). The sum \(E\) of the
+chosen off-diagonal perturbations has norm at
+most \(\delta_C\) by the row and column bound.
+Its rank is at most six times the number of
+edges. At the real forest covariance \(C_0\)
+whiten by \(F=C_0^{-1/2}EC_0^{-1/2}\). Then
+\(\|F\|\leq1/4\) and
+\(\|(1+F)^{-1}-1\|\leq1/3\).
+If the rank of \(F\) is \(r\), the Gaussian
+density ratio after whitening has \(L^2\) norm
+at most \(2^r\). Its squared norm is
+\[
+ |\det(1+F)|^{-1}
+ \det\bigl(1+2\operatorname{Re}[(1+F)^{-1}-1]\bigr)^{-1/2}
+ \leq (4/3)^r 3^r .
+\]
+For the second determinant the real perturbation
+has rank at most \(2r\). The analytic branch
+passes through the original positive density.
+Thus Cauchy's formula and the real \(L^2\) bound
+give a derivative majorant with
+\(\prod_f v_f\), a factor \(\prod_i d_i!\),
+and one factor \(64 e^2\|C_{ik}\|/\delta_C\)
+per edge. Here \(d_i^{d_i}\le e^{d_i}d_i!\)
+and the sum of degrees is twice the number of
+edges. This cost depends on the selected
+covariance edges and avoids a density-comparison
+loss proportional to the support of a long path.
+The derivatives act on the Gaussian integral
+through its covariance, so the cap indicators
+require no differentiability.
+
+\emph{The connected sum.}
+Put \(K_C=\max(1,\sup_i\sum_k
+64e^2\|C_{ik}\|e^{2\eta d(i,k)}/\delta_C)\),
+which is finite uniformly by \(d\le4d_0+3\).
+Let
+\(\epsilon=\sup_i\sum_{f:S_f\ni i}
+ W(S_f)e^{3\eta|S_f|}v_f\).
+At the thermal floor we can ensure
+\(\epsilon\leq\min(\eta/2,1/(2K_C),\eta/(4K_C))\).
+For a short factor the uniform local third jets
+give \(O(p^3/\sqrt\beta)\) on its caps.
+For a cap factor the product Gaussian tail
+in \(L^{2D_*}\) gives \(Ce^{-c p^2}\).
+For a winding factor the same Taylor bound is
+multiplied by its absolute coefficient and a
+fixed power of path length. The path-length
+row absorbs \(W(S_f)e^{3\eta|S_f|}\).
+Consequently \(\epsilon\leq
+C(p^3/\sqrt\beta+e^{-c p^2})\).
+
+An overlap component \(P_0\) has weight
+\(\prod_{f\in P_0}W(S_f)v_f\) and support
+\(U_{P_0}=\cup_{f\in P_0}S_f\).
+The sum of these weights through any root,
+with an extra \(e^{2\eta|U_{P_0}|}\), is at
+most \(\epsilon\). Root a spanning tree at a
+factor through that root and attach each child
+at a chosen shared root. The child sums cost
+at most \(e^{\epsilon|S_f|}\) by induction
+on tree height and division by child-order
+factorials. The assumed \(3\eta\) margin
+closes the induction.
+
+Next take the covariance tree between these
+components and mark a root to count its anchored
+sum. At a component of support \(U\), group
+children by their physical attaching root \(i\).
+After ordering them the symmetry denominator at
+that root is \(k_i!\) for \(k_i\) children.
+It cancels the Cauchy factor \(d_i!\), apart
+from the factor \(k_i+1\) at the incoming
+root. Using the marked root for this bound
+also covers the first component. If each
+child subtree has row at most \(\epsilon\)
+through its incoming root, the edge row makes
+the child sum at most \(K_C\epsilon\).
+The sum over all child counts is therefore at
+most \((1-K_C\epsilon)^{-|U|-1}
+\le e^{\eta|U|}\). The overlap bound just
+proved absorbs this factor and the additional
+\(e^{\eta|U|}\) for the polymer size, closing
+the height induction. The covariance edges
+pay \(e^{2\eta d(i,k)}\) for the Steiner
+joins. The exact forest expansion factors
+over its components, giving a hard-core
+partition on these decorated unions with
+overlap incompatibility. Its absolute
+weighted row with the extra size weight is
+at most \(\epsilon\). Ueltschi's cluster
+bound \cite[Theorem 1]{ueltschi-cluster-expansions}
+therefore gives the asserted connected log
+row through every live root. Frequency
+truncation followed by the absolute winding
+rows justifies the infinite source sum.
+All vacuum, determinant and phase-space
+factors in \eqref{eq:ym-warm-forest-normalization}
+remain explicit.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -31203,7 +31612,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/b008938a50c2d7fb6ffa1c081c0e1125b6fef213/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{b008938a50}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/5f1f4ea5e9d6e1c07469ac53040eb677bcdb9656/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{5f1f4ea5e9}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -31366,6 +31775,18 @@ four-response bound with its retained-curvature charge.
 The finite calculation and analytic fixed-volume lift of
 the half-radius obstruction are in
 \hyperref[par:ym-curved-half-obstruction]{the curved-retention calibration}.
+\ymprob{LocalConvexityPartition} proves the squared cover
+comparison used in the analytic
+\hyperref[par:ym-localized-current-reserve]{selected current reserve}.
+\ymlean{WilsonCurvedCurrentKinetic} identifies the flat Gram
+reserve and transfers the curved Gram comparison to the actual
+sourced group Hessian at alignment. The geometric comparison
+and the full-Haar signed reserve \eqref{eq:ym-sharp-sourced-current-reserve}
+are analytic. The Gaussian forest calculation
+\eqref{eq:ym-warm-forest-normalization}--\eqref{eq:ym-warm-forest-connected-row}
+retains the stationary cost and determinant and uses fixed exterior
+data. It supplies the analytic live-support count for the warm
+fluctuation term.
 \ymlean{WilsonHistoryHessianUpper} gives the upper form
 \eqref{eq:ym-history-second-hessian-upper}.
 \ymlean{WilsonConditionalWindingSource} bounds the projected diameter
@@ -34479,6 +34900,10 @@ Propositions~6.1 and 6.2. \url{https://doi.org/10.1007/s00220-019-03474-9}.
 \emph{Cluster expansions and correlation functions},
 Moscow Mathematical Journal \textbf{4} (2004), 511--522.
 \url{https://arxiv.org/abs/math-ph/0304003v3}.
+\bibitem{abdesselam-rivasseau-forest} A.~Abdesselam and V.~Rivasseau,
+\emph{Trees, forests and jungles: a botanical garden for cluster expansions},
+Theorems~III.1 and IV.5 and Section~V.A.
+\url{https://arxiv.org/abs/hep-th/9409094v1}.
 \bibitem{balaban-field-map-fixed-point}
 T.~Balaban, J.~Feldman, H.~Kn\"orrer and E.~Trubowitz,
 \emph{Power Series Representations for Complex Bosonic Effective Actions.

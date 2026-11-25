@@ -4769,7 +4769,19 @@ fluctuations and a spatially weighted retained-curvature charge
 to bound four ordered responses of the unresummed masks.
 The charge is integrable under the actual sourced two-step
 law using the selected-set sources at those two fixed levels.
-The connected support norm and running-step reserve remain open.
+
+[WilsonCurvedCurrentKinetic.lean](WilsonCurvedCurrentKinetic.lean)
+checks the leading `4*gamma` current-mass reserve of the exact
+Gram at every flat retained background. Given the localized
+curved Gram bound, it gives `2*beta*gamma` current mass plus
+the complementary mass reserve for the actual aligned sourced
+group cost. The paper obtains the curved Gram bound in local
+gauges with a squared box cover and proves the selected reserve
+under the full Haar complement by symmetric translation and a
+spatial variance bound. A Gaussian forest expansion of the
+exact warm fluctuation normalizer pays connected live supports
+at fixed exterior. The boundary-support and physical bad-region
+reconstruction and the running step remain open.
 
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any
