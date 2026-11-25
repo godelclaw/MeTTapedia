@@ -1675,8 +1675,13 @@ uses rational arithmetic. At flat retention or with a sufficiently
 small local retained-curvature debit, a weighted cutoff induction
 gives the one-sided scalar bound after imposing any number of
 physical good cuts in the enlarged free halo. Both exact cut
-partitions are kept. The full connected sector expansion and
-running-step estimates remain open.
+partitions are kept. With globally thermal retained chords and held
+current roots, the joint older-field representation supports an
+analytic spatial bound through four ordered core and held rotations
+of the cut insertion, including mixed cutoff contacts. It applies to
+one merged region of logarithmic radius. Connected sector
+reconstruction, larger retained debits and the running step remain
+open.
 
 ## Status discipline
 

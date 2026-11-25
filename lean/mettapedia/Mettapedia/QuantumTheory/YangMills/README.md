@@ -4849,8 +4849,16 @@ halo around each tested cell, the analytic Wilson application
 preserves the one-sided scalar insertion price with arbitrary
 finite physical good cuts. The exactly cut reference partition
 remains in the quotient.
-Spatially supported connected activities, their sector-dependent
-normalizers and the running step remain open.
+`integral_incomingPatch_weight_eq` in
+[WilsonMatchedCollar.lean](WilsonMatchedCollar.lean) reinstates the full
+older field and identifies the changed incoming kernel rows exactly.
+The analytic local-modifier comparison keeps both possibly vanishing
+cut weights in the normalized replica measure. For a bounded merged
+halo with the small retained debit and thermal held data, it gives
+summable spatial responses through order four for the exact cut
+insertion. Both core and held slots and all their mixed contacts are
+included. The supported connected activity sum across regions, the
+larger retained-debit class and the running step remain open.
 
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any

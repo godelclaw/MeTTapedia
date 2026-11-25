@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/bf8291c98151bb6663376c8d027777e665fcbec1/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/bf8291c98151bb6663376c8d027777e665fcbec1/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/bf8291c98151bb6663376c8d027777e665fcbec1/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/bf8291c98151bb6663376c8d027777e665fcbec1/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/48321cb391835b3623f52a2ab9504aeac99219df/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/48321cb391835b3623f52a2ab9504aeac99219df/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/48321cb391835b3623f52a2ab9504aeac99219df/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/48321cb391835b3623f52a2ab9504aeac99219df/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -252,9 +252,11 @@ physical insertion bound with a local retained-curvature debit
 and arbitrary distant data. Its reference partition varies with
 the collar. A periodic trial at flat retention makes the reverse
 ratio grow exponentially. When the retained debit is small,
-an induction on the good cutoffs gives a one-sided bound
-with the exact cut partitions.
-Connected normalization and iteration remain open.
+the exact cut partitions have a one-sided insertion bound.
+Restoring the older field localizes the logarithmic difference
+at the seed links. This gives spatially summable responses through
+order four for one merged region with its good cuts present.
+Connected sector reconstruction and iteration remain open.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -25985,6 +25987,555 @@ cut partition's supported responses, the
 connected interface factors and a treatment of
 larger retained curvature in the frozen ledger.
 
+\paragraph{Spatial responses with the physical good cuts present.}
+\label{par:ym-cut-collar-response}
+Keep the two widths \(4\beta\), the source and the
+small-debit assumptions of
+\eqref{eq:ym-collar-cutoff-avoidance}. Here take every
+held current log to have radius at most \(2\theta\)
+and every retained chord to have size at most \(2\theta\).
+Flat retention with arbitrary flat holonomies is included.
+Let \(o\) be a projected origin and let \(R_c\) enclose
+the erased links and the full supports of the seed
+and good cutoffs. These supports use only free
+current roots by the free-halo condition. They can
+overlap. In particular this allows two nearby seeds
+and all the good cuts in their merged halo.
+For a nonzero example at \(V=1\), take all current
+links equal to one except the nontree direction-zero
+link at \(x=(1,0,0,0)\), which is \(-1\). The seed
+cells at \(x\) and \(x-e_1\) both read that link.
+The good cell at \(x+e_2\) shares the direction-zero
+link at its base with the seed at \(x\), and all
+its faces are flat. The cutoff product is one on
+an open Haar neighborhood for \(0<\theta<1\).
+For a held current root \(q\),
+write \(D_q\) for any unit left rotation.
+For a set \(H\) of the good cuts and another such cut
+at \(z\), with both supports in this ball, there is a
+bound
+\begin{equation}\label{eq:ym-cut-collar-log-response}
+ \left|D_q\left(\log\frac{Z_A(H\cup\{z\})}{Z_A(H)}
+                  -\log\frac{Z_*(H\cup\{z\})}{Z_*(H)}\right)\right|
+ \leq C(1+|D|)\beta^2 e^{13\eta R_c/4-5\eta d_0(o,q)/2}.
+\end{equation}
+Here \(D\) is the erased core. With \(G\) a set of
+good cuts, define \(a_{X,G}\) by integrating
+\(A J_G M_X/Z_*(G)\) over the free collar outside \(D\).
+The complete older Haar integral is in \(A\).
+The exact density on the core satisfies
+\begin{equation}\label{eq:ym-cut-collar-marked-response}
+ \int |D_q a_{X,G}|\,dH_D
+ \leq C(1+|D|)\beta^2 e^{13\eta R_c/4-5\eta d_0(o,q)/2}
+             \int a_{X,G}\,dH_D.
+\end{equation}
+The constant precedes \(R_c\), volume, pin mask,
+fields, sets, source and frames. The coupling floor
+for fixed \(p_0,b\) also precedes these choices.
+
+\emph{Arbitrary local changes of weight.}
+Let \(A^\#\) be the actual joint weight with the
+older links reinstated and expressed in the two-layer
+rooted Haar coordinates. Allow two different
+nonnegative factors \(h_i\) supported on a finite set
+\(S\) of free roots.
+Require positive finite partitions and sample the two
+replicas independently from \(A^\# h_i/\int A^\# h_i\).
+The factors can vanish on part of the domain.
+
+The localized selected-root moment
+\eqref{eq:ym-full-domain-local-root-moment} can be used
+after conditioning on arbitrary values of the roots read
+by \(h_i\). This can pin older as well as current roots.
+In the short part of the shell comparison the mass of
+any added pin enters the actual collar debit, at either
+history index. Keep a label with that potential at its
+projected base. The source depends on the current field,
+so only current pins enter the winding debit. This gives
+the same localized moment with the enlarged label set
+and a fixed \(C_M\). For roots farther than \(M\) from
+\(S\), the labels added by the conditioning contribute
+at most \(C e^{-a_0M/2}\) per root, by the exponential
+root count. The original pins and retained chords
+contribute \(C\theta^2\) per root.
+
+Use the fixed regular radius \(r\) from
+\hyperref[par:ym-sourced-exterior-switch]{the exterior switching
+calculation} and \(\tau=\sigma_g(1-\cos r)>0\).
+Choose \(M\) once so that the added-pin entropy
+coefficient of \(\beta\) is at most \(\tau/4\).
+For large enough \(\beta\), the terms \(C(1+p^2)\)
+are at most \(\tau\beta/4\). Thus each conditioned
+replica has joint angle-failure probability at most
+\(\exp(-\tau\beta |T|/2)\) on any fixed set \(T\)
+outside that neighborhood. Integrating the added pins
+in the two laws preserves this bound. If \(C_S\) is the
+set of free roots within \(M\) of \(S\), the union
+failure cost outside \(C_S\) is therefore
+\(b_\beta^{|T|}\), \(b_\beta=2e^{-\tau\beta/2}\).
+
+Adjoin \(C_S\) to the union failure mask in both
+replicas, and integrate the regular interior outside
+the collar of that mask. At each pair of exteriors the
+interior laws are precisely the base conditional laws
+of \(A^\#\) on product log balls. Both \(h_i\) are
+exterior factors. Even at a patched exterior where a
+modifier vanishes, use the base conditional mean in the
+shell decomposition. The original short factors meeting
+the regular interior only read regular roots or the
+original thermal pins. The complete winding source has
+the same mixed Hessian and score bounds with the literal
+exterior. The shell and flag construction is the one
+in \eqref{eq:ym-sourced-exterior-means}.
+Use the mixed regular gap at \(w=32\eta\)
+and the corresponding score row
+\eqref{eq:ym-sourced-wide-contact-row}. The mixed
+partition derivative at exterior roots \(i,k\)
+then has bound \(C\beta^2 e^{-w d_0(i,k)}\).
+Summing the changes outside successive integer
+radii as in \eqref{eq:ym-sourced-exterior-log-derivs}
+costs the volume rate \(\eta\), so the partition
+activation at radius \(m\) has cap
+\(C\beta^2 e^{-31\eta m}\).
+
+For a bounded mark \(F\) on nonempty free support \(T\), the
+difference of expectations is the expectation of the
+odd difference of its two conditional means. Telescope
+by keeping the exterior within successive integer
+distances \(m\) of \(T\). For a changed exterior root
+\(i\) outside \(T\), the normalized mean derivative
+is its covariance with the exterior score. Apply
+\eqref{eq:ym-regular-weighted-neumann-cov} with
+log weight \(w d_0(\cdot,T)\) and sum the supported
+score row. This costs at most
+\(C\beta\|F\|_\infty\sqrt{|T|}e^{-w d_0(i,T)}\).
+Summing the changed roots uses one factor
+\(|T|N_1(\eta)\) and leaves the mean shell bound
+\(C\beta\|F\|_\infty |T|^{3/2}e^{-31\eta m}\),
+also valid for the radius-zero difference by
+normalization. On each mean shell switch the
+active components that meet that shell and miss
+\(C_S\). If no active component joins its support to
+\(C_S\), the sign changes and all weights,
+including \(h_1(b_1)h_2(b_2)\), stay fixed. The
+finite signed-sum bound with this nonnegative weight
+inside the connected sum is checked by
+\path{abs_sum_mul_le_connected_weighted} in
+\ymprob{ReplicaSwitching}. This uses the same
+independent-replica principle as van den Berg's
+disagreement argument \cite{van-den-berg-disagreement}.
+Here the product-ball integration and the activation
+of winding terms give the graph for the compact-group
+law.
+
+For the surviving shell of radius \(m\) about \(T\),
+a shortest incidence path starts at \(C_S\), then
+avoids \(C_S\) thereafter. Each new root costs
+\(b_\beta\), and the distinct flags retain their
+conditional activation caps. In the row calculation
+of \eqref{eq:ym-sourced-exterior-connection} one
+can now use rate \(a=14\eta\). A radius-\(m\) flag
+has two incidences, each from a radius-\((m+4)\)
+ball. With the counting rate \(\eta/4\) their total
+exponent in \(m\) is \(2(a+\eta/4)<31\eta\).
+Short edges have fixed range and the winding flags
+use \(e^{a(L+8)}\) by
+\path{pairRootSupport_diameter_le}. Their row is
+finite by the same exponential coefficient moment.
+The resulting row \(\Lambda_a(\beta)\) is bounded
+by a fixed quadratic polynomial in \(\beta\).
+The initial root costs one. The path
+sum, including length zero, is at most
+\[
+ \frac{|C_S|\,e^{-a[d_0(S,T)-M-m-4]}}
+      {1-b_\beta\Lambda_a(\beta)}.
+\]
+If the support reaches \(C_S\), the zero-length
+contribution has this bound as well. If the
+modifier has empty free support the two laws coincide.
+The inequality \(b_\beta\Lambda_a(\beta)\leq1/2\)
+holds at a fixed coupling floor. Multiply by the
+mean shell bound and sum at rate \(31\eta-a\).
+Using \(|C_S|\leq |S|Q(M)\) gives
+\begin{equation}\label{eq:ym-local-modifier-mixing}
+ \left|\mathbb E_{A^\# h_1}F-\mathbb E_{A^\# h_2}F\right|
+ \leq C\beta \|F\|_\infty |S|\,|T|^{3/2}
+              e^{-14\eta d_0(S,T)} .
+\end{equation}
+The distance is the minimum between the two free
+supports. Both expectations denote the normalized laws.
+This argument keeps the modifiers in their respective
+normalizations, even if one partition is very small.
+
+\emph{Restore the exact matched weight.}
+At fixed physical \(U\) let \(U^\circ\) erase \(D\).
+The joint comparison weight is \(P^\#=A^\#e^\Delta\), where
+\begin{equation}\label{eq:ym-cut-collar-lift}
+ \Delta=4\beta\sum_{\ell\in D}
+       \langle U^\circ_\ell-U_\ell,M_\ell(Y)\rangle
+           -\beta'\bigl(E^\natural(U)-E^\natural(U^\circ)\bigr).
+\end{equation}
+The \(Y\) in this formula is the same physical older
+field in both factors. Its Haar coordinates can be
+those of the actual history at \(U\). The incoming
+radial normalizers depend on \(Y\) alone, so the
+changed targets give just the displayed linear sum.
+The outgoing kernel and source at \(U\) are untouched.
+\path{integral_incomingPatch_weight_eq} in
+\ymlean{WilsonMatchedCollar} checks the exact folding
+with an arbitrary common factor, including the
+incoming normalization.
+
+The short part of \(\Delta\) has support within four
+of the changed roots. In the reference difference
+only winding terms meeting \(D\) survive. Each pair
+with word cost \(L\) has projected root diameter at
+most \(L\), by \path{pairRootSupport_diameter_le}.
+With the original bare-plaquette term kept short,
+let \(\Delta_{\leq l}\) keep all winding terms of
+cost at most \(l\). Its support is in the
+radius-\((R_c+4+l)\) ball about \(o\).
+The moment at \(32\eta\) in
+\hyperref[par:ym-sourced-five-marks]{the wide weighted estimate}
+pays the logarithmic tail and the score of the
+difference:
+\[
+ \|\Delta-\Delta_{\leq l}\|_\infty
+       \leq C\beta |D| e^{-32\eta l},\qquad
+ \|D_q\Delta\|_\infty
+       \leq C\beta |D| e^{-32\eta(d_0(o,q)-R_c)}.
+\]
+For the first bound count each term at one changed
+root. For the second it must read a changed root
+and \(q\). The coefficient sum absorbs the extra
+word and translation factors of the derivative.
+The fixed short range costs only a constant in the
+second bound. This comparison is uniform on full
+Haar and retains all winding terms in \(P^\#\).
+
+For any normalized law and bounded mark, a tilt by
+\(e^u\) with \(|u|\leq\delta\) changes its expectation
+by at most \(C\delta\|F\|_\infty\). The normalized
+Radon--Nikodym derivative lies between
+\(e^{-2\delta}\) and \(e^{2\delta}\). For
+\(0\leq\delta\leq1\) use convexity of the exponential
+on this interval, and for \(\delta\geq1\) use the
+bound \(2\|F\|_\infty\).
+Apply this to the tail from \(A^\#e^{\Delta_{\leq l}}J_H\)
+to \(P^\#J_H\). There is no bound on the local
+modified weight in \eqref{eq:ym-local-modifier-mixing}.
+Thus that estimate compares its normalized score
+to the corresponding score with any other local
+cut or mark. Use rate \(3\eta\) in
+\eqref{eq:ym-local-modifier-mixing}. The local
+modifiers have support of size at most
+\(Q(R_c+4+l)\). For \(H_q=D_q\log A^\#\), sum
+\eqref{eq:ym-local-modifier-mixing} over its supported
+factor decomposition. A score factor on radius
+\(r_F\) about \(q\) loses \(e^{3\eta r_F}\)
+and the indicated polynomial of its support count.
+These fit the wide coefficient moment, with one
+extra power of word length compared to the
+square-root count in
+\eqref{eq:ym-sourced-wide-contact-row}.
+This gives the factor \(\beta^2\).
+Take \(l=d_0(o,q)/8\). The tail then
+decays at rate \(4\eta\), while the localized
+comparison has rate \(3\eta-13\eta/32=83\eta/32\).
+Both dominate \(5\eta/2\). If \(d_0(o,q)>R_c\),
+the score \(D_q\Delta\) has the same final bound.
+For \(d_0(o,q)\leq R_c\) the uniform joint score
+bound suffices, since \(13R_c/4-5d_0(o,q)/2\geq0\).
+
+Differentiation of the exact cut partitions at
+\(q\) inserts \(H_q\) in \(A^\#\) and
+\(H_q+D_q\Delta\) in \(P^\#\).
+All cutoffs in the ball are fixed in this rotation.
+This proves \eqref{eq:ym-cut-collar-log-response}.
+For the normalized insertion add any fixed
+nonnegative core test \(F_0\leq1\) to \(J_G M_X\).
+Its logarithmic derivative is a score difference
+of the same two kinds. If its numerator is zero
+at the base point, the positive joint weight and
+fixed local mask imply it stays zero under the
+rotation. Apply the estimate to the positive and
+negative parts of any test with \(|F_0|\leq1\).
+The supremum over these tests is the total
+variation in \eqref{eq:ym-cut-collar-marked-response}.
+Differentiating under the integral is justified
+by the compact Haar domains and the summable
+derivative rows for the winding terms.
+
+\emph{Four ordered held-root responses.}
+Let \(I\) be \(m\) ordered held-root slots,
+with \(1\leq m\leq4\).
+Write \(\mathcal T=\tau_{\rm S}(o,\mathbf q_I)\).
+All cuts and core tests are fixed in these rotations.
+We will use the following consequence of
+\eqref{eq:ym-local-modifier-mixing}. For a normalized
+law proportional to \(A^\#h\) with \(h\) carried by
+\(S\), let \(F_L,F_R\) be bounded marks on \(S,T\).
+For each part \(F_L^\pm\) with positive mass, use
+the two local modifiers \(h F_L^\pm\) and \(h\).
+Their expectation difference for \(F_R\), multiplied
+by the corresponding mass, gives the covariance.
+Thus
+\[
+ |\operatorname{Cov}_{A^\#h}(F_L,F_R)|
+ \leq C\beta |S|\,|T|^{3/2}
+   \|F_L\|_\infty\|F_R\|_\infty e^{-14\eta d_0(S,T)}.
+\]
+Zero-mass parts contribute zero. This uses positive
+normalizations even for tests with zeros.
+
+The ordered log partition derivative is a sum over
+partitions of the slots \(I\). A block \(B\) gives
+the contact of \(\log A^\#\), or of \(\log A^\#+\Delta\)
+in the comparison law, with the order inherited
+from \(I\). Each term is the joint cumulant of
+those contacts. Keep the complete series of supported
+factors for each contact. Replace the comparison
+law only in the expectations by
+\(A^\#J_H e^{\Delta_{\leq l}}\) at
+\(l=\mathcal T/12\). The tilt bound above applies
+to each block moment of a cumulant. Its error costs
+\(C_m\beta |D|e^{-32\eta l}\) times the product
+of the contact suprema. The contacts themselves
+still use the original weights.
+
+Fix the individual factors in one cumulant.
+For a factor of a block \(B\) from \(\log A^\#\),
+use the first slot as center and a support radius
+\(r_B\) enclosing every slot and free root read by
+the factor. For a factor of \(\Delta\), choose
+\(r_B\) to bound the diameter of its support.
+This support meets the core \(D\), and thus has
+an attachment within \(R_c\) of \(o\).
+Let \(j\) be the number of factors of the first
+kind. If \(j\geq1\), take a minimum spanning
+tree on their centers and \(o\).
+Its longest edge gives a cut with cross distances
+at least
+\[
+ \frac{\mathcal T
+   -\sum_{B\ \mathrm{from}\ \log A^\#} (|B|-1)r_B
+   -\sum_{B\ \mathrm{from}\ \Delta}(R_c+|B|r_B)}{j}.
+\]
+Indeed, a shorter cross edge would improve the
+tree, and adding the slot attachments bounds the
+Steiner length of all marks. Repeated centers are
+allowed.
+
+Assign all factors of \(\Delta\) to the side of
+\(o\). The normalized local weights are supported
+within \(R_c+4+l\) of \(o\). Take \(S\) to be this
+set of free roots together with the supports of
+the marks on the same side, and take \(T\) as the
+union of the opposite supports. In taking the
+distance of \(S,T\) from the displayed cut bound
+subtract at most \(R_c+4+l+\sum_B r_B\).
+If there are marks on both sides, compare each
+cumulant to the product of its two marginal laws,
+whose cumulant is zero. In the partition formula
+the change in a block moment is the covariance
+of the two products across the cut, so the preceding
+estimate pays it. If the side of \(o\) has no marks,
+all contacts come from \(\log A^\#\).
+Compare their two cumulants by using
+\eqref{eq:ym-local-modifier-mixing} for each
+changed moment. If \(j=0\), attach each factor
+directly to the core and use the bounded moment
+formula. Constants in a mixed cumulant of order at
+least two give zero. These cases also cover
+factors with empty free support.
+
+Use the mixing rate \((7/2)j\eta\leq14\eta\)
+in the cut estimate. The radius loss per factor
+from \(\log A^\#\) has coefficient at most
+\((7/2)\eta(|B|-1+j)\leq14\eta\).
+For a factor from \(\Delta\) the coefficient is
+at most \((7/2)\eta(|B|+j)\leq14\eta\).
+There are at most four slots in total.
+The count \(|S|\,|T|^{3/2}\) costs at most a
+fixed factor times \(Q(R_c+4+l)\) and a product
+of polynomial support counts of the factors.
+The extra \(l\) weight of \(Q\) is \(\eta/4\).
+Thus the worst length exponent before weakening
+is \(-[(7/2)-(14+1/4)/12]\eta\mathcal T
+=-(37/16)\eta\mathcal T\). The tail exponent
+is \(-(8/3)\eta\mathcal T\).
+The core radius losses cost at most
+\(e^{57\eta R_c/4}\).
+
+The contact sums are finite with these weights.
+For short factors the support counts and radii
+are bounded. For each winding term the support
+count is at most its word cost and every ordered
+slot lies in that connected path support. The
+factor \(e^{14\eta r_B}\) and the fixed powers
+of word length fit the moment used in
+\eqref{eq:ym-sourced-wide-contact-row}.
+A reference difference uses two such terms,
+with the changed roots set to their trial
+values in one part.
+Only terms with support meeting \(D\) contribute.
+The finite incoming patch has the same short
+support as the corresponding exact kernel row.
+Across each log-derivative term the \(\beta\)
+powers of the contacts cost at most \(\beta^m\).
+The mixing comparison adds one factor \(\beta\),
+and so does the omitted-tail estimate. Summing
+the finite partition coefficients proves a bound
+\[
+ C_m(1+|D|)\beta^{m+1}
+      e^{57\eta R_c/4-(9\eta/4)\mathcal T}
+\]
+for the difference of log derivatives, for
+either pair in \eqref{eq:ym-cut-collar-log-response}
+or for a positive marked numerator and
+its matched denominator. This argument bounds
+the literal normalized derivatives.
+
+Expand the ordinary derivative of the marked
+quotient from its log derivatives. The trees of
+the blocks of a slot partition all share \(o\),
+so their lengths sum to at least \(\mathcal T\).
+Apply the same fixed core tests as in the
+first-response estimate. This gives
+\begin{equation}\label{eq:ym-cut-collar-four-response}
+ \int |D_I a_{X,G}|\,dH_D
+ \leq C_m (1+|D|)^m\beta^{2m}
+ e^{57m\eta R_c/4-(9\eta/4)\mathcal T}
+ \int a_{X,G}\,dH_D
+ \qquad (1\leq m\leq4).
+\end{equation}
+Here \(C_m\) precedes the geometric and field
+choices, including the frames and tuple.
+If \(R_c\leq C_0(1+\log\beta)\) for fixed \(C_0\),
+sum the left side with
+\(\beta^{-m/2}e^{2\eta\mathcal T}\) over
+all held tuples. The remaining
+tree weight uses
+\(\mathcal T\geq m^{-1}\sum_{i\in I}d_0(o,q_i)\),
+so the volume sum has rate at least \(\eta/16\).
+All prefactors are absorbed by
+\eqref{eq:ym-collar-cutoff-avoidance}, using
+\(|D|\leq24|X|\). For each \(m\leq4\) this gives a
+row bounded by \(e^{-c p^2|X|/4}\) at a uniform
+coupling floor. The estimate is analytic beyond
+the checked folding and switching identities.
+
+\emph{Core and held rotations together.}
+Now allow slots in \(D\) as well as the held slots.
+A rotation in \(D\) differentiates
+the density in its remaining core variable. Its
+normalizer is the integral over all those variables,
+with its own dummy integration coordinates, and
+is constant in the core argument. Use the
+ordered product rule for the core slots in
+\(A^\# J_G M_X\) before integrating the collar.
+Each term consists of the original joint weight,
+a modified cutoff factor, and products of
+supported log-weight contacts.
+
+Each differentiated good cutoff is removed from
+the undifferentiated product and its derivative
+is bounded by \(C_m\theta^{-k}\) at order \(k\).
+Each root belongs to a bounded number of cutoff
+supports, so a fixed slot has a bounded number
+of choices of a cutoff factor. Through order
+four the flat joins of the bad cutoffs ensure
+the seed witness at every \(x\in X\) on the
+support of each term. Thus the modified cutoff
+factor in absolute value is at most
+a power of \(C_m/\theta\) times
+\(1_{E_X}J_{G\setminus H}\), where \(H\) is the
+set of differentiated good cuts and
+\(|H|\leq m\). Under the actual law, removing
+these cuts costs at most \(r^{-|H|}\) in partition
+mass by the avoidance inequality. The joint
+witness estimate with \(G\setminus H\), followed
+by \(Z_A(G)/Z_*(G)\) from the common cap
+comparison, therefore costs
+\[
+ r^{-|H|}\exp\bigl((-c p^2/2+o(1))|X|\bigr).
+\]
+The denominator here is the original
+\(Z_*(G)\) with all good cuts.
+
+For the remaining held derivatives, apply the
+ordered product rule with independent rotation
+parameters. Some slots differentiate already
+present log-weight factors. Every such slot
+belongs to that factor's original declared
+support, and it raises its ordered contact order.
+The held slots leave all cutoff factors fixed.
+In a term with \(k\) other held slots, freeze the
+resulting product of contact factors and the
+modified cutoff at the base point. They form
+one fixed signed test weight on the actual
+numerator. Decompose it into its positive and
+negative parts. For each part the preceding
+logarithmic derivative argument applies to
+these \(k\) slots and the original comparison
+denominator. Indeed the proof uses only a
+positive mass and a support bound for the
+fixed numerator factor. Its normalization
+and the cut normalization of \(P^\#\) remain
+exact. In this use a held root's projection
+may fall in the enlarged ball, since the
+fixed test contributes no derivative there.
+
+If \(L_*\) is the largest radius of an explicit
+contact centered at a core slot, the fixed
+test is supported within \(R_c+L_*\) of \(o\).
+Use \(L_*=0\) when there are no such factors.
+For the \(k\) held slots that differentiate the
+normalized integral, the factor in
+\eqref{eq:ym-cut-collar-four-response} then has
+radius \(R_c+L_*\). For each of the \(j\) held
+slots already attached to an explicit contact,
+add a leg of length at most \(R_c+L_*\)
+from \(o\). Each core slot adds at most \(R_c\).
+The resulting tree covers all slots.
+The loss at \(L_*\) is at most
+\((57k/4+9j/4)\eta L_*\leq(171/4)\eta L_*\),
+since the presence of a core slot leaves
+\(k+j\leq3\). This exponent fits the winding
+coefficient moment with all contact and support
+powers: \((171/4)\eta+\delta/64<\delta/16\).
+Use the product of the corresponding factors
+for the individual radii to pay the maximum.
+For \(k=0\) the normalized integral is bounded
+by the displayed scalar mass and the contact
+suprema alone. The cutoff prefactors fit the
+power of \(\beta\) for the core slots.
+
+This proves, for every ordered word \(I\) of
+\(1\leq m\leq4\) such slots, the volume-uniform bound
+\begin{equation}\label{eq:ym-cut-collar-core-response}
+ \begin{aligned}
+ \int |D_I a_{X,G}|\,dH_D
+ &\leq C_m(1+|D|)^m\beta^{2m}
+       e^{57m\eta R_c/4-(9\eta/4)\tau_{\rm S}(o,\mathbf q_I)}\\
+ &\quad{}\times\exp\bigl((-c p^2/2+o(1))|X|\bigr).
+ \end{aligned}
+\end{equation}
+The fixed core test used for total variation is
+chosen after the derivatives and held fixed in
+the estimates. Repeated slots and the ordered
+same-link contacts are included. The core choices
+in the weighted sum cost at most \(|D|^m\). As
+before, the tuple sum at rate \(2\eta\), with
+thermal normalization and \(R_c\leq C_0(1+\log\beta)\),
+fits \(e^{-c p^2|X|/4}\). This pays the core
+and held rotations of the bounded
+merged region, including their mixed derivatives.
+The construction of the supported connected
+activity sum and the estimate at larger
+retained curvature remain open in the running
+contract.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -33777,7 +34328,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/bf8291c98151bb6663376c8d027777e665fcbec1/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{bf8291c981}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/48321cb391835b3623f52a2ab9504aeac99219df/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{48321cb391}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -33905,6 +34456,17 @@ partition. The entry calculation
 \eqref{eq:ym-collar-cutoff-avoidance} applies those
 inequalities analytically to the actual normalized
 Wilson law.
+\path{integral_incomingPatch_weight_eq} in
+\ymlean{WilsonMatchedCollar} reinstates the older
+Haar field with a change of precisely the affected
+incoming targets. \ymprob{ReplicaSwitching} checks
+component cancellation with a localized nonnegative
+weight retained inside the connected sum. The
+spatial response calculation
+\eqref{eq:ym-cut-collar-core-response} uses these
+identities and the actual wide contact rows
+analytically. It includes mixed core and held
+derivatives with the literal good-cut normalization.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
@@ -36767,6 +37329,16 @@ requires finite $R$ and a power of $W^{-1}R$ of norm less than one.
 A volume-uniform influence bound here would require estimates for
 couplings of the actual normalized core laws, including their shared
 exterior mixture.
+Van den Berg \cite{van-den-berg-disagreement}, Theorem~1, uses two
+independent Markov fields with a common specification on a countable,
+locally finite connected graph and a finite or countable spin set.
+The absence of an infinite path of disagreements makes the two laws
+equal by switching finite components. The compact Wilson
+comparison \eqref{eq:ym-local-modifier-mixing} constructs its
+components from the exact product-ball interior, a chart-failure
+mask and conditional winding activations. The two densities may differ by
+arbitrary nonnegative local factors. Both factors stay in the
+paired weight and are fixed by switches away from their support.
 Van den Berg and Maes \cite{vandenberg-maes}, Theorem~1 and
 Corollary~1, treat a Markov field with a finite state set on a finite
 or countably infinite locally finite graph. For a finite region and
