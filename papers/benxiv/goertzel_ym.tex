@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a78d7641ccded0534bfdfe9bb0c5f71e8b172d18/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a78d7641ccded0534bfdfe9bb0c5f71e8b172d18/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fa8ef698b37b2e26aea3729b8bdfe05cc9452851/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fa8ef698b37b2e26aea3729b8bdfe05cc9452851/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -102,9 +102,9 @@ at flat retention suppresses a single bad seed with four local
 responses. The direct winding inverse on separated bounded
 regions has a weighted support expansion through four ordered
 boundary derivatives with exact regional Haar normalizers.
-The incoming Wilson marginal has a volume-uniform mixed log-partition
-bound for disjoint thermal patches. The averaged regular interior
-covariance of the sourced two-kernel law admits a stronger decay rate.
+The older Wilson marginal, matched to its full flat kinetic tangent,
+has four thermally small response rows at the frozen spatial weight
+on a near-flat pin window.
 The repeatable weak-coupling step
 requires depth-uniform signed reserves, connected activities with their
 interface normalizers and fresh sources from each generated form.
@@ -214,8 +214,12 @@ expansion of the scalar reference normalization on bounded regions
 keeps the full Haar complement and supplies four ordered boundary
 responses. The normalized marked expansion gives the same spatial
 support control for the direct winding inverse through arbitrary
-insertion order. The older Haar integral and regions of unrestricted
-size still require connected support estimates.
+insertion order. For the full older Haar integral, the exact moving
+stationary center cancels the linear fluctuation score. The matched
+response rows through order four then have the frozen tree weight and
+thermal size $O((1+p^2)/\sqrt\beta)$ near any flat retained field.
+Connected coefficients of the older integral and regions of
+unrestricted size still require support estimates.
 The full activity expansion remains open.
 
 In the v14 factor ledger, the new estimates address fluctuation control
@@ -21358,6 +21362,480 @@ requires canceling this unmarked normalization cost
 and localizing the marked marginal at its actual
 insertion links.
 
+\paragraph{Matched responses of the full older Haar integral.}
+\label{par:ym-older-centered-responses}
+Consider one older integration of the actual Wilson action,
+with $s=4\beta$. On the current lattice fix any flat field
+$B$, with all its holonomies. Let $U_z=e^zB$ for independent
+left logarithms on its links and $\sup_\ell|z_\ell|\leq h$.
+Write $E^\natural=\sum_p\text{\path{integerEnergyTerm}}(0,U,p)$
+for the complete first generated kinetic reference, including
+its winding term, in the Wilson normalization. Define
+\[
+ R_{\beta,\beta'}(U)=-\log W_1(U)-\beta' E^\natural(U),
+ \qquad \beta-b\leq\beta'\leq\beta,\quad \beta\geq2b,\quad b\geq0 .
+\]
+Here $W_1$ is the actual older marginal in
+\eqref{eq:ym-incoming-trial-insertion}. For some fixed
+$h_0>0$, coupling threshold and $C_r<\infty$, chosen
+before coupling, $b$, volume, flat data, rotation frames
+and $h$, one has,
+for $0\leq h\leq h_0$ and $1\leq r\leq4$,
+\begin{equation}\label{eq:ym-older-centered-response-row}
+ \begin{split}
+ \sup_{\ell_1}\sum_{\ell_2,\ldots,\ell_r}
+  e^{2\eta\tau_{\rm S}(\{\ell_1,\ldots,\ell_r\})}
+       \sup_{z,\mathrm{frames}}
+       |D_{\ell_1\cdots\ell_r}R_{\beta,\beta'}(U_z)|
+ \leq C_r\bigl(\beta h^{(3-r)_+}+1+b\bigr) .
+ \end{split}
+\end{equation}
+The convention for the zero exponent is $h^0=1$.
+The estimate includes contacts. In the thermal window
+$h=2p/\sqrt\beta$, the rows with their factors
+$\beta^{-r/2}$ are at most $C(1+b)(1+p^2)/\sqrt\beta$.
+This is an analytic response estimate of the actual full
+older integral. Its stationary term also has a
+support-cardinality expansion. The response estimate for
+the fluctuating term is an endpoint and tree bound.
+
+\emph{Fixed reference, exact group translation.}
+Use the independent older rooted variables relative to $B$,
+with the original fine Haar integral given by
+\path{integral_rootedSection} of \ymlean{SU2WilsonAveragedRooted}.
+When $U_z$ varies, keep this coordinate system fixed.
+The cost relative to the aligned scalar is
+$\mathcal V_\beta(x,z)=\beta F(x,z)+N_\beta(x,z)$, with
+$x$ the older logarithms. Here $F$ is the bare Wilson
+action and the soft penalty of strength four, and
+$N_\beta$ is the sum of exact radial normalizations
+$\varphi_s(|M_\ell|)$. This decomposition is valid in
+values on the full group, including zero means. All
+differentiations of the kernel off the regular chart
+use its smooth unsplit cost. The aligned normalization
+scalar is independent of $z$. Use the same symbols for
+the cost in group rather than logarithmic coordinates
+when taking a full Haar integral.
+
+The rooted chart relative to $U_z$ describes the same
+configuration by right translation of each older
+coordinate by the corresponding reference ratio. The
+first link in each anchored pair is fixed by the tree gauge. On each free
+anchored or co-tree coordinate the ratio is $B_\ell
+U_{z,\ell}^{-1}$ for the indicated retained link, or
+one. The translation fixes the set of coordinates that
+any primitive factor reads, preserves product Haar and
+has chord at most $\sup_\ell\|B_\ell-U_{z,\ell}\|$.
+These facts are checked by \path{rootedSection_rebase},
+\path{measurePreserving_rootedRebase} and
+\path{rootedRebase_chord_le} of
+\ymlean{WilsonIncomingMixedResponse}. We use the
+translation for estimates at a fixed $z$ only.
+
+\emph{The actual stationary part.}
+At $(0,0)$ the normalized cost and its first variation
+vanish factor by factor. The classical value satisfies
+$c_D\sum_i\psi(u_i)\leq F(u,0)\leq C_{\rm cl}\sum_i\psi(u_i)$
+on the older group with constants before volume. The
+lower bound is \path{fixed_noise_le_historyAction} for
+one kernel at flat retention, with
+$c_D=\text{\path{fixedNoiseRate}}(4,0)$. The upper
+bound follows with $C_{\rm cl}=\pi^2\,11^2\,33d_K$
+by the ordered chord bound as in the two-kernel estimate.
+Let $P=F_{xx}(0,0)$. Project the older root index to the
+current lattice by its origin at history index zero.
+Write $g_0=\text{\path{curvedHessianRate}}(4,0)/4$.
+At the aligned field,
+\path{fixedLogHamiltonian_at_thirtyTwo_frozen_rates_log}
+of \ymlean{WilsonHistoryHessianUpper} at one kernel,
+divided by $\beta$ and then taken to its classical
+limit, gives the weighted reserve $g_0$ of $P$.
+The radial and logarithmic Haar Hessians are uniformly
+bounded there and disappear only in this limiting
+identification. The conjugated inverse bound gives
+entries of $P^{-1}$ at most $g_0^{-1}e^{-32\eta d(i,k)}$
+in their projected distances.
+
+Repeat the supported stationary equation of
+\eqref{eq:ym-supported-reference-center}, now for
+the actual $F,N_\beta$ and the single older layer.
+Declare both the retained links and the projected
+older supports on the current lattice. Use $W_8$
+on these supports. Attaching an inverse bond now
+costs at most $e^{8\eta(2+d(i,k))}$, so the supported
+row is bounded by
+$A_8=\max(1,3g_0^{-1}e^{16\eta}N_0(24\eta))$.
+Here $N_0$ is the current exponential-volume row
+with the bounded one-layer root multiplicity.
+The primitive old terms are all short. They use at
+most eleven letters, $33$ argument roots including
+the target, and projected diameter at most four.
+Use $R_{\rm a},q_{\rm a},r=q_{\rm a}R_{\rm a}$
+as in \eqref{eq:ym-reference-analytic-coefficient-row}.
+The mean-radius branch and Cauchy coefficient estimate
+there apply to each of these literal factors. For
+example a uniform bound $M_8$ on both factor rows and
+each scalar gradient row at radius $r$ is
+\[
+ M_8=(4/R_{\rm a})\,32\cdot 2^{15}\,
+             e^{2640\eta}(1-q_{\rm a})^{-99}.
+\]
+There are at most $49$ older roots at a projected
+site and at most $67$ old terms through any root,
+in addition to at most one direct target factor
+per current link. The constant $2^{15}$ bounds
+these incidences; it also bounds the number of
+factors assigned to any one projected anchor.
+The radial term is bounded uniformly in $\beta$
+on this regular complex radius as before.
+
+The same degree and Lipschitz estimates give a
+contraction on supported series for the exact
+stationary logs $x_\beta(z)$ with row bound $K_8 H$
+per scalar component at radius $H$ below the fixed threshold, where
+$K_8=4e^{8\eta}(A_8 M_8/r+1)$. Set the radial
+coefficient to zero to obtain the classical branch
+$x_{\rm cl}(z)$. Subtracting the fixed points gives
+the same row for their difference bounded by
+$2A_8M_8K_8H/(\beta r)$, since the classical map
+contracts there and the radial gradient starts in
+degree one. Use $\beta$ and $H$ satisfying the
+contraction thresholds in the center argument
+with these new rows.
+
+The centered real group cost
+\[
+ C_z(u)=\mathcal V_\beta(u e^{x_\beta(z)},z)
+                  -\mathcal V_\beta(e^{x_\beta(z)},z)
+\]
+has uniform lower and upper bounds $c\beta\sum_i\psi(u_i)$
+and $C\beta\sum_i\psi(u_i)$ at sufficiently small $H$
+and large $\beta$, including all unrestricted older
+values $u$. Indeed the centered classical comparison
+\eqref{eq:ym-centered-actual-reference-cost} uses just
+the aligned mass bound, its short action rows and the
+small shift of their arguments. The retained target
+variation in the soft pairing is a shift slot in
+the same eleven-letter row. For large deviation sum
+the bound uses the global endpoint norm inequality
+and the derivative at the regular center. The exact
+radial comparison \path{radialRemainder_centered_ray_lower}
+has its first endpoint at that center and permits zero
+second endpoints. The sum of initial first variations
+is zero by stationarity, since the logarithmic chart
+has invertible differential at the center. The constants of
+the two-kernel bound after
+\eqref{eq:ym-centered-reference-wide-boundary} suffice
+with the one-kernel $c_D,C_{\rm cl}$ above and with the
+maximum of the retained and older shifts in the
+smallness restriction. The mixed rectangle bound
+uses just the original short factors, with the same
+$192\beta A_I A_K$ bound when the deviation sum in
+one slot is large. This allows the centered shell
+proof of \eqref{eq:ym-centered-actual-reference-moment}
+with fixed $\sigma_{\rm r},H_{\rm r}$, under the exact
+normalized law $\nu_z$ of $C_z$ on the older group.
+These constants can be chosen on the entire fixed
+real pin window. In particular, the actual stationary
+point minimizes the old cost on the whole group.
+
+Let $V_\beta(z)=\mathcal V_\beta(e^{x_\beta(z)},z)$.
+The difference between $V_\beta$ and its classical
+value $\beta F(e^{x_{\rm cl}(z)},z)$ has supported
+row $O(H^2)$ at radius $H$: in the classical
+factor difference one slot of a term of degree at
+least two uses $x_\beta-x_{\rm cl}$, and the exact
+radial value starts in degree two. All factors are
+assigned to a root of their declared support.
+The degree-two part of the classical reduced
+value is the attained soft Schur form, by solving
+the linear stationary equations. It equals the
+quadratic part of $E^\natural(U_z)$ at every flat
+$B$ by \path{integerEnergy_hessian_eq_generated}
+in \ymlean{WilsonKineticWindingFlat}, including
+its factor two in the Hessian convention.
+Subtract the degree-two terms after grouping the
+two rows. Their sum cancels identically. The
+complete winding coefficient row also fits $W_8$,
+since $16\eta+3R_{\rm a}+6q_{\rm a}+\delta/64<\delta/16$.
+Degree filtering therefore bounds the matched
+stationary value by a sum of supported terms with
+row $C[\beta H^3+(1+b)H^2]$ at every sufficiently
+small radius $H$. Here $(\beta-\beta')E^\natural$
+retains its exact contribution of size $bH^2$.
+For the first and second ordered derivatives,
+use the independent rotation-parameter Cauchy
+bound at radius proportional to $h$, and the
+support-word estimate of
+\eqref{eq:ym-supported-reference-vacuum-words}
+to sum through a prescribed link. The third and
+fourth derivatives can use the fixed analytic
+radius. This proves the claimed row for
+$V_\beta-\beta'E^\natural$.
+
+\emph{Uniform moments of the actual compensated contacts.}
+After the fixed-$z$ Haar translation,
+$-\log W_1(U_z)$ is the common constant plus
+$V_\beta(z)-\log\int e^{-C_z(u)}\,dH(u)$.
+For each primitive row $f$ subtract its value
+and its first older rotation response at the
+center before differentiating in $z$. The
+linear subtractions sum to zero by the exact
+stationary equation for every $z$. To make this
+precise choose a measurable log $a_i$ of each
+$u_i$ with $|a_i|\leq\pi$ and subtract the
+derivative along $e^{t a_i}e^{x_{\beta,i}(z)}$
+at zero. Each resulting contact remains a
+function of $u$ on the older support of that
+primitive row. The chosen logs are fixed during
+all exterior rotations.
+
+Let $\mathbf w$ have $1\leq r\leq4$ ordered
+exterior slots. The $f$-term $T_{f,\mathbf w}$ in
+$D_{\mathbf w}C_z$ admits a nonnegative
+coefficient majorant $\lambda_{f,\mathbf w}$
+independent of the field and frames, with
+\begin{equation}\label{eq:ym-older-centered-contact-majorant}
+ \begin{split}
+ \sum_{\mathbf w:\,|\mathbf w|=r}
+     e^{4\eta\tau_{\rm S}(o_f,\mathbf w)}\lambda_{f,\mathbf w}
+       &\leq L_r,\\
+ \|T_{f,\mathbf w}\|_{L^8(\nu_z)}
+       &\leq C_8\lambda_{f,\mathbf w},\qquad
+ \|T_{f,\mathbf w}\|_\infty\leq C_\infty\beta^4\lambda_{f,\mathbf w}.
+ \end{split}
+\end{equation}
+Here $o_f$ is any declared projected anchor in
+the row. To obtain $\lambda_{f,\mathbf w}$, apply
+the chain rule by partitions of the ordered
+slots for derivatives of the exact center logs
+and of the retained logs. For each used scalar
+argument, Cauchy's formula for its supported
+expansion at the fixed radius pays the ordered
+slot derivatives. A term of support $S$ pays
+$|S|^r$ choices by $r!\eta^{-r}e^{\eta|S|}$.
+Join its argument root to the primitive row
+and use the Steiner union bound. The initial
+$W_8$ pays this count and the displayed tree
+weight, including when an argument is the
+retained link itself. The primitive row has a
+fixed number of scalar arguments and there
+are only partitions of at most four slots,
+which gives $L_r$ independent of volume.
+
+For the contact bounds, in the regular event
+on that row, take second-order Taylor in its
+older deviations after the value and linear
+subtractions. If all the angles on the row
+are at most a fixed small $r_0>0$, the uniform
+analytic branch at the aligned mean bounds
+the required mixed derivatives, up to two
+deviation slots and four other slots, by
+$C_{\rm a}\beta$. The bound on the contact is
+thus $C_{\rm a}\lambda_{f,\mathbf w}\beta
+\sum_{i\in S_f}\psi(u_i)$, increasing the
+constant with the finite row size. On its
+complement differentiate the unsplit normalized
+kernel. It costs $O(\beta^4)$ for the four
+or fewer external derivatives. The log
+normalizer derivative is the finite sum of
+cumulants of its bounded ordered mean jets.
+The subtracted center jets are regular, so
+their values and the terms linear in the
+bounded angles fit the same bound. The
+complement probability is at most
+$33e^{H_{\rm r}-\sigma_{\rm r}\beta(1-\cos r_0)}$.
+The selected-set moment bounds the eighth
+power of the regular quadratic mark, and
+the exponential pays the eighth power of
+the complementary polynomial. This proves
+\eqref{eq:ym-older-centered-contact-majorant}.
+The same argument works with any fixed
+finite moment order by increasing its
+constant.
+
+\emph{Full-law spatial sums.}
+To estimate the normalized cumulants of
+these marks at fixed $z$, rebase to the
+actual $U_z$ reference. Each old variable
+is individually right translated. The
+marks keep their older supports. The
+mask is used after differentiation to
+bound these cumulants at fixed $z$.
+The plaquette chord of $U_z$ is at most $4h$.
+Choose $h_0$ so this fits the one-kernel
+weighted Hessian hypothesis. Use the
+regular mask of the existing replica
+argument at a fixed radius $r_{\mathrm{reg}}$
+inside that logarithmic chart. The translation
+from the stationary field to this reference
+has angle at most $(2K_8+\pi/2)h$ per root.
+For $h_0$ smaller, a chart exit requires a
+centered deviation of angle at least
+$r_{\mathrm{reg}}/2$. Thus the probability
+of any selected exit pattern in $m$ replicas
+is bounded by $b_m$ to its number of roots,
+where $b_m=m\exp(H_{\rm r}-\tau_0\beta)$
+and $\tau_0=\sigma_{\rm r}(1-\cos(r_{\mathrm{reg}}/2))$.
+
+The proof of \eqref{eq:ym-sourced-five-cumulants}
+applies to this one-layer law as follows. The
+patch interiors are the product log balls
+in the rebased chart. Every original row
+touching the free interior misses the bad
+roots. The mixed lower form with $w=32\eta$
+and the diagonal upper bound $256\beta$ are
+\path{fixedLogHamiltonian_at_thirtyTwo_frozen_rates_log}
+and \eqref{eq:ym-history-second-hessian-upper}
+at $j=0$. Their ratio is at most $256/g_0$.
+A source on the fixed current field is constant
+on this fiber and cancels in its normalized law.
+The short rows of the conditional force
+fit the short part of
+\eqref{eq:ym-sourced-wide-contact-row}; the
+same bound follows for patched exterior
+values by the compact normalized-kernel
+score formula. The mean and conditional
+partition shells use this force row. In the
+exterior flags there are no winding or
+selected Wilson source flags, and the short
+edge estimate and the conditional partition
+flags are unchanged with the one-layer root
+count $N_0$. The same inequalities with
+$a=9\eta/4$ and $w=32\eta$ then bound the
+exterior term by a constant times
+$\beta^m b_m e^{-a\mathcal T}\prod_i\|T_i\|_\infty$
+for $2\leq m\leq4$. The occupation threshold
+uses the $b_m$ just proved. Thus the polynomial
+in this bound, including the supremum norms
+of the compensated marks, is absorbed by
+$e^{-\tau_0\beta}$. This use of the replica
+bound includes the complement and the
+covariances of the exterior conditional
+means.
+
+In the single-column regular term one can
+use the $L^{2m}$ moment of every mark.
+Indeed, for the cut between two groups of
+marks and the moment-partition telescope,
+apply the Neumann covariance estimate to
+each product, bounding its conditional
+$L^2$ norm by the product of the conditional
+$L^{2m}$ norms by H\"older. Every mark
+occurs once in a term. H\"older in the
+exterior law bounds the expectation of
+this product by the product of the full-law
+$L^{2m}$ norms. The largest adjusted cut
+gives the rate $w/(m-1)$ in the length
+$\mathcal T$ joining the projected anchors.
+All primitive supports have fixed size and
+radius, so their radius factors are constants.
+Together with
+\eqref{eq:ym-older-centered-contact-majorant}
+this proves a bound
+\[
+ |\kappa_{\nu_z}(T_1,\ldots,T_m)|
+          \leq C_m e^{-(9\eta/4)\mathcal T}
+                     \prod_i\lambda_i .
+\]
+For $m=1$ use the expectation and its
+moment bound.
+
+The ordered derivative of
+$-\log\int e^{-C_z(u)}\,dH(u)$ is the
+sum over partitions of its slots of the
+cumulants of the contact subwords, with
+sign $(-1)^{|\pi|+1}$ for a partition $\pi$.
+It follows by assigning separate rotation
+parameters, taking the multiaffine
+coefficient in the log generating function,
+and keeping the original order within
+each subword. Compact full Haar integration
+justifies the differentiation. The formula
+retains every partition term and same-link contact.
+
+For each term, join the tree of its primitive
+anchors with the subword trees in
+\eqref{eq:ym-older-centered-contact-majorant}.
+The weight $2\eta$ is paid by the product
+of these tree weights. The spare $\eta/4$
+in the cumulant decay sums the other
+primitive anchors around the anchor of the
+subword containing $\ell_1$. Indeed the
+sum of their distances to this anchor
+is at most $(m-1)\mathcal T$. The spare
+$2\eta$ in the subword bound sums that
+first anchor at $\ell_1$, since its
+subword tree contains both endpoints.
+There is a fixed occurrence bound per
+anchor and the exponential-volume sums are
+finite before volume. This gives an
+$O(1)$ row for the normalized fluctuating
+term for all four orders at weight $2\eta$.
+Adding the stationary term proves
+\eqref{eq:ym-older-centered-response-row}.
+In particular, by the squared-speed
+bound for an ordered pair of slots, the
+absolute diagonal Hessian of the matched
+older response at thermal pins is at
+most $C(1+b)(1+p)\sqrt\beta$ times
+retained squared counting mass. This
+controls the difference from the
+complete leading kinetic Hessian at
+the actual regular retained fields
+in this window. It fits the
+$\beta'\gamma/8$ scale when
+$(1+p)/\sqrt\beta\leq\gamma/(16C(1+b))$
+and $\beta'\geq\beta/2$.
+
+An exact supported expansion of the
+fluctuating term for arbitrary insertions
+still needs localization of the joint
+old integrals in their actual supports.
+The response comparison uses a flat reference
+with small logarithms on all current
+links. General curved references and
+unrestricted retained regions require
+the corresponding comparison in the
+full generated bound.
+
+\emph{A geometric test of the pin window.}
+Plaquette regularity alone does not give link logs
+of the same order about a single flat field. For an
+integer $R\geq2$ take $L=2R$ and let
+$q=\exp(I\pi/R^2)$ in a Cartan circle of $\mathrm{SU}(2)$.
+Writing $x_\mu$ for integer representatives in
+$\{0,\ldots,L-1\}$, take $U_1(x)=q^{x_0}$,
+$U_0(x)=1$ except at $x_0=L-1$ where
+$U_0(x)=q^{-Lx_1}$, and $U_2=U_3=1$.
+At the periodic seam $q^{L^2}=1$, so every
+$(0,1)$ plaquette is $q$ and the other plaquettes
+are identity. The square from $(0,0)$ to $(R,R)$
+has holonomy $q^{R^2}=-1$. Every flat field has
+identity holonomy on this contractible square,
+by removing its elementary faces.
+
+The chord of the difference of two ordered
+products of unit quaternions is at most the sum
+of the chord differences of corresponding letters,
+including inverse letters. The square has $4R$
+letters. Its two holonomies therefore give
+\begin{equation}\label{eq:ym-global-flat-pin-obstruction}
+ \inf_{B\ {\rm flat}}\sup_\ell\|U_\ell-B_\ell\|
+       \ \geq\ \frac{1}{2R},
+ \qquad
+ \sup_p\|\operatorname{hol}_p(U)-1\|
+       \ \leq\ \frac{\pi}{R^2}.
+\end{equation}
+The infimum includes every flat holonomy and every
+gauge representative. Taking $\beta=R^4$ puts
+these fields inside the frozen thermal plaquette
+window at large $R$. For any fixed $C$ they
+remain outside a global flat pin window of
+radius $C p/\sqrt\beta$. This identifies the
+need for local or curved reference charts in
+extending \eqref{eq:ym-older-centered-response-row}.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -29150,7 +29628,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/a78d7641ccded0534bfdfe9bb0c5f71e8b172d18/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{a78d7641cc}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/fa8ef698b37b2e26aea3729b8bdfe05cc9452851/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{fa8ef698b3}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -29274,6 +29752,12 @@ output derivative as a covariance in the actual older posterior,
 transports it to the exact weighted law with product rooted Haar base
 measure, and bounds the even moments of the thermal score. Its two-patch log-partition estimate
 is \eqref{eq:ym-incoming-patch-bound}.
+Its rooted rebasing lemmas keep the same older configuration
+and Haar variables when the retained reference changes.
+They enter the analytic full older response row
+\eqref{eq:ym-older-centered-response-row}, which retains
+the complete stationary kinetic match and the four ordered
+fluctuation responses.
 \ymlean{WilsonHistoryHessianUpper} gives the upper form
 \eqref{eq:ym-history-second-hessian-upper}.
 \ymlean{WilsonConditionalWindingSource} bounds the projected diameter

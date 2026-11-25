@@ -1606,8 +1606,11 @@ The marked expansion uses the exact regional denominators and
 gives a connected physical support bound on the direct winding
 inverse through four ordered exterior derivatives. It covers
 arbitrary insertion orders at any number of separated bounded
-regions. General regions and the older Haar integral still
-require connected support bounds.
+regions. For the actual older Haar integral, the moving stationary
+center and the full flat kinetic match give four thermally small
+ordered response rows with the frozen spatial weight near flat
+retained fields. General regions and the connected support
+expansion of the older fluctuation term remain open.
 
 ## Status discipline
 

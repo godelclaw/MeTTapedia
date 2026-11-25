@@ -4725,9 +4725,14 @@ pay arbitrary insertion multiplicity on the contour faces and
 Haar complement. The paper uses this bound analytically to
 expand the exact direct winding inverse in the physical support
 norm through four exterior derivatives. It applies to any
-number of separated bounded regions at flat retention. Regions
-of unrestricted size and the older Haar integral still require
-connected bounds.
+number of separated bounded regions at flat retention.
+[Exact Haar rebasing](WilsonIncomingMixedResponse.lean) identifies
+the physical older field in two rooted reference charts. The
+analytic full older response estimate uses the exact moving
+stationary center and the complete flat kinetic match to give
+four thermally small, spatially summable ordered rows near any
+flat retained background. Connected support bounds for its
+fluctuating term and regions of unrestricted size remain open.
 
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any
