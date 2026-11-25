@@ -1623,8 +1623,15 @@ bounds give an analytic `o(beta)` weighted second-response
 row at rate `eta/32` for the two uncut collars at every
 interface size in the thermal pin class. Lean checks the
 interpolation derivative, including all contact and covariance
-terms. The connected physical bad-field activities and induced
-interaction estimates for the running step remain open.
+terms. An interval-checked Gaussian witness and an analytic
+finite-volume limit show that the actual two-kernel law can
+force the half-radius physical cutoff at curved retention.
+The trial-force row in Lean and the analytic sourced
+center estimate give a retained-curvature charge plus a
+centered fluctuation cost. Exact bulk averaging pays the
+charge for unresummed masks with up to four ordered contacts
+under the sourced two-step marginal. Connected reconstruction
+and induced interaction estimates for the running step remain open.
 
 ## Status discipline
 

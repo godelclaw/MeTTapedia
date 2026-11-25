@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3cf9e87d9f097de436e478fc1a3094e09070bf83/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3cf9e87d9f097de436e478fc1a3094e09070bf83/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b008938a50c2d7fb6ffa1c081c0e1125b6fef213/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b008938a50c2d7fb6ffa1c081c0e1125b6fef213/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -226,8 +226,13 @@ first response small along thermal motions. This gives a full-Haar
 two-sided scalar normalization bound for arbitrary collars.
 Spatial interpolation and localized cap responses bound the signed
 full-Haar quotient at all interface sizes. The resulting interface
-estimate concerns thermally pinned collars. The connected physical
-bad-field activities remain open.
+estimate concerns thermally pinned collars. A finite curved example
+forces a physical cutoff in the enlarged retained class. A spatial
+bound on the actual sourced center assigns this inherited curvature
+to the retained field. Averaging its charge under the actual
+two-step law gives thermal suppression for the unresummed seed
+masks and their four ordered contacts. The connected activity
+expansion and iteration of the charge remain open.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -23002,9 +23007,409 @@ squared held speed at a coupling floor
 independent of the free and held sets.
 This is an analytic bound on the matched
 interface quotient at the stated thermal pins.
-The physical bad-mask activities, their
-boundary interactions and the induced-prior
-estimate for iteration remain separate obligations.
+The physical masks require a further estimate on
+curvature inherited from the retained field.
+
+\paragraph{A half-radius obstruction at curved retention.}
+\label{par:ym-curved-half-obstruction}
+Use two actual kernels of width \(4\beta\), no source
+and all current and older roots free. On retained side
+five, the rational link potential in the
+\href{https://github.com/godelclaw/MeTTapedia/blob/b008938a50c2d7fb6ffa1c081c0e1125b6fef213/tools/yang-mills/curved_center_witness.json}{curvature witness}
+has \(\|\operatorname{curl} C\|_\infty=1\).
+For retained input \(C\), the Gaussian conditional mean
+of the current \(01\)-plaquette at \((1,0,1,0)\) is in
+\((0.35553573561634,0.35553573561635)\).
+The
+\href{https://github.com/godelclaw/MeTTapedia/blob/b008938a50c2d7fb6ffa1c081c0e1125b6fef213/tools/yang-mills/curved_center_witness.py}{interval checker}
+verifies the curl by integer arithmetic and uses
+outward evaluation on algebraic twentieth roots.
+
+The path first jet is the sum of the two translated
+link amplitudes plus the difference of the two
+endpoint connector amplitudes. The connector thus
+adds a coarse gradient. In unitary Fourier
+coordinates, the raw average has diagonal
+multiplier \(b_\mu(q)/4\) over each alias \(q\) of
+\(p\), where
+\[
+ b_\mu(q)=(1+e^{iq_\mu})\prod_\nu(1+e^{iq_\nu})/16 .
+\]
+The identity
+\((1+e^{iq_\mu})(e^{iq_\mu}-1)=e^{ip_\mu}-1\)
+makes this average send fine gradients to coarse
+gradients. The fixed rooted chart removes the gauge
+directions with zero anchor values. Varying the
+remaining relative gauge directions spans the coarse
+gradient of the mismatch, which is minimized out.
+Hence the curl of the center uses the projected
+average of \eqref{eq:averaged-diagonal-propagator}.
+Use the first updated diagonal \(D(q)\) and the
+next \(D'(p)\) from that recursion. At \(p\ne0\)
+the current alias amplitude is
+\[
+ \operatorname{diag}(D(q))\operatorname{diag}(\overline{b(q)})
+     K(D'(p),d(p))\widehat C(p)/4 .
+\]
+The pullback of \(K(D',d)\widehat C\) is transverse at
+each alias, so multiplication by \(D(q)\) solves the
+prior precision equation. The block images of these
+amplitudes give projected mismatch
+\(-K(D',d)\widehat C/4\) by the added variance \(1/4\).
+This solves the stationary equation for strength four.
+At zero coarse momentum the nonconstant aliases
+vanish and the harmonic field has zero curl.
+Inversion at a current link gives the second factor
+\(1/4\) and its cell parity phase. For retained input
+\(1.41 C\), the interval for the mean curl is
+\((0.50130,0.50131)\). An independent numerical solve
+with all forty-nine free rooted links per cell at
+both steps agrees to \(2\cdot10^{-12}\). These
+computations are outside Lean.
+
+For the nonlinear law take a unit imaginary
+quaternion \(H\), and set
+\(V_\beta(\ell)=\exp(1.41\theta C_\ell H)\).
+All links commute, and their exact plaquette chords
+are bounded by \(1.41\theta<\sqrt 2\theta\).
+Set the actual joint rooted logarithms to \(\theta x\).
+At this fixed volume, subtract the aligned scalar
+from the log cost and divide by \(p^2=\beta\theta^2\).
+Uniformly on every bounded product of \(x\)'s this
+converges to
+\[
+ \tfrac12\bigl(\|\operatorname{curl} A\|_2^2+
+     4\|QA-B\|_2^2+4\|QB-1.41CH\|_2^2\bigr),
+\]
+with \(A,B\) the physical first jets of the
+older and current fields. For first path-mean
+and target jets \(v,u\), the soft difference has
+coefficient \(\|v-u\|^2/2\). The real second
+derivative of the path mean cancels between
+its norm and its pairing. The exact radial
+normalizer changes by \(O(\theta^2)\) by the
+annular radial derivative, and the log Haar
+Jacobian contributes \(O(1)\) after the common
+Lebesgue rescaling factor cancels.
+These are the jets of
+\path{historyAction_hessian_of_alignedCurve}
+in \ymlean{SU2WilsonAveragedHaarQuadratic}.
+The identity joint gap gives a unique minimum
+in the rooted variables, with the physical curl
+calculated above. The full-root moment
+\eqref{eq:ym-sourced-full-root-moment}
+at zero tilt bounds the probability that any
+of the finitely many roots exits radius \(K\theta\)
+by \(N e^{h_0+h_1p^2-2\sigma_g K^2p^2/\pi^2}\).
+Fix \(K\) to contain the quadratic minimum and
+make this bound vanish. Inside this product of balls,
+any smaller neighborhood of the minimum with
+positive Lebesgue measure pays its complement by
+the strict quadratic cost difference at speed \(p^2\).
+Thus the marked current chord divided by \(\theta\)
+converges in probability to its value at the
+minimum, above \(0.50130\). Its half-radius event
+has probability tending to one.
+
+The scalar input of the polynomial cutoff tends
+to \((4(0.501305\ldots)^2-1)/3\), in
+\((0.0017,0.002)\). By the transition derivative
+\(-630 u^4(1-u)^4\), its complementary plaquette
+factor has limit larger than \(10^{-12}\), and
+the cell bad factor dominates it.
+With one seed and no other good factors, the
+full-current-fiber ratio
+\eqref{eq:ym-curved-uncut-normalization} tends to
+one at this fixed volume. The normalized one-cell
+activity has positive limiting lower bound. This
+defeats \(\exp(-c p^2)\) for every \(c>0\) as a
+uniform fixed-retained extension of the flat
+half-radius bound to the enlarged thermal class.
+The obstruction leaves a possible bulk charge
+under the actual retained law.
+
+\paragraph{A retained-curvature charge for physical masks.}
+\label{par:ym-retained-curvature-charge}
+Keep the two exact weights of
+\hyperref[par:ym-curved-normalized-collar]{the curved collar comparison},
+with both widths \(4\beta\), retained chords at most
+\(2\theta\), current pins at log radius \(2\theta\),
+and complete source \(t\beta'E_{k,Q}\),
+\(0\leq t\leq\sigma_E\), \(\beta-b\leq\beta'\leq\beta\).
+Use fixed \(b\geq0,p_0\geq1\),
+\(p=p_0(1+\log\beta)^2\), and \(\theta=p/\sqrt{\beta}\).
+For a nonempty current seed set \(X\) use the free
+current collar \(D_X=\mathcal C_X\) of fixed radius
+\(R_c+2\) about its projected sites, with all older roots
+free. Choose \(R_c\) before fields and volumes.
+Let
+\[
+ B_X(V)=\sum_{x\in X}\sum_{q\ {\rm retained}}
+ e^{-\eta d_0(x,q)} c_q(V)^2,\qquad
+ c_q(V)=\|\operatorname{hol}_q(V)-1\|.
+\]
+Distances use the projected bases, and \(\eta\) is the
+fixed spatial rate. There are positive \(c,L,\lambda,\nu\)
+for which, at large enough \(\beta\),
+\begin{equation}\label{eq:ym-inherited-mask-payment}
+ \sum_{m=0}^4 \beta^{-m/2}\sum_{\mathbf w\in\Lambda_X^m}
+ \sup_{\rm unit\ frames}\int
+ \left|D_{\mathbf w}\frac{M_X A_t}{\lambda_\xi Z_{R,t}}\right|
+ e^{\nu\beta M_{D_X}(u)}\,dH_{D_X}(u)
+\le e^{-c p^2|X|+\lambda L\beta B_X(V)} .
+\end{equation}
+Here \(M_X,\Lambda_X\) use the masks and local
+ordered words of \eqref{eq:ym-joint-seed-weighted-jets}.
+The mark \(M_{D_X}\) is the uncentered rooted potential
+sum. Rates, collar radius, constants and coupling floor
+precede volume, \(X\), fields, sources and frames.
+
+\emph{The sourced center retains the local force.}
+Use the coupled two-kernel logarithmic Hamiltonian,
+including the log Haar terms. At zero free logs and
+the original pins, let \(F_i\) be its free block
+force norm. With a fixed \(C_F\),
+\[
+ F_i/\beta\le C_F\left[
+ \sum_q e^{-8\eta d_0(i,q)}c_q(V)
+ +\sum_{k\ {\rm pinned}}e^{-8\eta d_0(i,k)}
+                                      \|\xi_k^{\log}\|\right].
+\]
+At the aligned field, the normalized kernel
+and Haar forces vanish by
+\path{fixedLogHamiltonian_zero_force_eq}.
+The old bare Wilson force has bounded incidence in
+the projected metric. Each incident plaquette
+derivative costs at most three times its chord
+per unit rooted speed. Under the two exact reference
+lifts the chord is zero or its retained ancestor's
+chord by \path{holonomy_referenceLift}.
+Each winding square in the source has a first
+variation with one undifferentiated curvature
+row and one differentiated row. The undifferentiated
+row is bounded by the coefficient-weighted sum
+of its ancestor chords. The ordered word length
+moment in \eqref{eq:ym-sourced-wide-contact-row}
+pays the differentiated row and the distance from
+its marked slot to those ancestors. The sum includes
+every selected source anchor. Moving the pins from
+zero along their thermal segments adds the displayed
+pin sum using the mixed second row. The short
+kernel jets on these segments are on the regular
+annulus, and the long winding jets use the global
+coefficient budget.
+
+At a minimum on a fixed small product of free
+log balls, the direction \(-w^2 z\), with
+\(w_i=e^{-\eta d_0(o,i)}\), is inward. The joint
+weighted gap of
+\path{sourcedLogHamiltonian_entry_wide_weighted_gap}
+is \(3\beta h_*/16\),
+\(h_*=\text{\path{curvedHessianRate}}(4,1)\).
+Integrating this mixed form and using weighted
+Cauchy--Schwarz bounds \(\|z_o\|^2\) by
+\((16/(3\beta h_*))^2\sum_i w_i^2F_i^2\).
+The force row is \(O(\beta\theta)\), so the minimum
+is interior at the thermal floor. Write \(b\) for
+its logs and \(c_i=\exp(b_i)\).
+The force-row estimate at a stationary point
+of the exact unsourced pinned Hamiltonian is
+Lean-checked by
+\path{stationaryCenter_trial_force_row_le}
+in \ymlean{WilsonCenteredHistoryMoment}.
+Squaring the force bound and convolving its
+weights gives
+\begin{equation}\label{eq:ym-inherited-center-row}
+ \|b_o\|^2\le C\left[
+ \sum_q e^{-\eta d_0(o,q)} c_q(V)^2
+ +\sum_{k\ {\rm pinned}} e^{-\eta d_0(o,k)}
+                                       \|\xi_k^{\log}\|^2\right].
+\end{equation}
+These convolutions only cost fixed exponential
+volume sums. The pin contribution near a seed is
+bounded by \(C\theta^2 e^{-\eta R_c/2}\).
+
+\emph{Centered fluctuation cost under the full source.}
+Under the exact full joint rooted law \(\mu_t\),
+add a tilt \(\tau\beta\sum_{i\in I}\psi(u_i c_i^{-1})\)
+on any set \(I\) of free roots. This keeps the
+fixed-chart exit probability at most
+\(e^{-c_1\beta+C_1(1+p^2)}\) per root. In the
+maximal-shell proof of \eqref{eq:ym-sourced-full-root-moment},
+erasing the roots of a shell \(B\) to one changes
+this additional exponent by at most
+\(\tau\beta(2M_B(u)+3\sum_{i\in B}\psi(c_i))\).
+The slope \(2\tau\) fits the existing reserve
+for \(\tau\leq\text{\path{confinementFactor}}(4,1)^{-1}/64\).
+The center term costs \(C\tau p^2\) per shell root.
+The Haar denominator uses the upper precision
+enlarged by \(2\tau\), so its extra ratio is fixed.
+This proves the same positive exit rate with
+entropy \(O(1+p^2)\), uniformly in \(I\).
+
+Choose a fixed small log radius \(r_0\), and
+take \(R=\eta^{-1}\log\beta\). Condition on the
+exterior of the free cavity of projected radius
+\(R\) about \(o\), with the cavity logs in their
+radius-\(r_0\) balls and their radius-\(L_0\) guard
+regular. The probability of the exceptional event
+is bounded by \(C(1+\log\beta)^4
+e^{-c_1\beta+C_1(1+p^2)}\). Short factors meeting
+the cavity read regular roots or the original pins.
+In the Hessian comparison large far exterior roots
+can be completed by the trial values. The changed
+long winding terms cost at most \(\beta h_*/32\)
+for a fixed large \(L_0\), by their absolute
+weighted second tail as in the uncut signed
+comparison. The additional root tilt is diagonal
+and has zero first derivative at \(b\). Reduce
+the fixed \(\tau_*>0\) so it costs at most
+another \(\beta h_*/32\). The mixed cavity
+lower form is then \(g\beta\), \(g=h_*/8\),
+with the literal conditional exterior.
+
+Let \(G_i\) be the force at the cavity trial
+with logs \(b\) inside. Its difference from
+the zero full-center force is bounded by
+\(C\beta\sum_{k:\ d_0(o,k)>R}e^{-4\eta d_0(i,k)}\).
+Indeed exterior arcs have bounded lengths,
+the short factors touching the cavity stay
+regular on the guard log segments, and the
+remaining mixed row is global. The two exponential sums give
+\(\sum_i w_i^2\|G_i\|^2\leq C\beta^2e^{-\eta R}
+\leq C\beta\). Integrating the divergence of
+\(w_i^2(z_i-b_i)\) against the exact cavity
+density gives a nonnegative outward boundary
+term on the balls. The mixed form along the
+segment from \(b\) and Young's inequality give
+\[
+ \mathbb E\sum_i w_i^2\|z_i-b_i\|^2
+ \le \frac{6\sum_i w_i^2}{g\beta}
+       +\frac{\sum_iw_i^2\|G_i\|^2}{g^2\beta^2}.
+\]
+The weight at \(o\) is one. Passing to the
+center-relative potential uses the Lipschitz
+exponential chart, and the exceptional
+event uses the potential bound two.
+Thus its full-law mean is at most \(C/\beta\),
+uniformly in \(I\) and the extra tilt.
+Integrate the logarithmic derivative of this
+tilt's partition function to obtain
+\begin{equation}\label{eq:ym-sourced-centered-moment}
+ \log\mathbb E_{\mu_t}
+ e^{\,\tau\beta\sum_{i\in I}\psi(u_i c_i^{-1})}
+ \le C\tau|I|,\qquad 0\leq\tau\leq\tau_* .
+\end{equation}
+The center precedes \(I,\tau\). Both kernel
+normalizers, all older Haar and the complement
+of the local log balls remain in the estimate.
+
+\emph{Witnesses and bulk averaging.}
+The chord of a current plaquette is bounded
+by its aligned ancestor chord plus the four
+deviations of its links. Each deviation costs
+\(\|b_i\|+\sqrt{2\psi(u_i c_i^{-1})}\)
+on its actual root \(i\), with zero on fixed
+tree links. Squaring uses coefficients 16
+and 32 for the sum of center squares and the
+sum of relative potentials, respectively.
+Use \eqref{eq:ym-inherited-center-row} and
+choose \(R_c\) so that the pinned term costs
+at most \(\theta^2/8\) per witness. Summing
+one witness per seed, with incidence at most
+64, gives on the half-radius event
+\[
+ \sum_{i\in D_X}\psi(u_i c_i^{-1})
+ \geq a_0\theta^2|X|-A_0 B_X(V),\qquad a_0=1/16384.
+\]
+Also \(\sum_{i\in D_X}\psi(c_i)
+\le C_D(B_X(V)+\theta^2|X|)\),
+by counting roots in the fixed seed collars
+and attaching their exponential rows to their
+seeds. The energy mark costs twice the
+relative mass and twice this center sum.
+With \(\nu=\lambda\min(1/8,a_0/(16(1+C_D)))\)
+and \(\lambda+2\nu\le\tau_*\), Markov's
+inequality and \eqref{eq:ym-sourced-centered-moment}
+give energy-weighted witness mass at most
+\(\exp[-(3\lambda a_0/4)p^2|X|
++\lambda L\beta B_X(V)+C'\lambda|X|]\).
+
+The scalar factor \(Z_{A,t}/(\lambda_\xi Z_{R,t})\)
+costs \(o(1)|D_X|\) in the log by
+\eqref{eq:ym-curved-uncut-normalization}.
+The product-rule bounds from
+\eqref{eq:ym-joint-seed-weighted-jets}
+hold through order four. Every term requires
+a half-radius witness in every seed. The
+jets of the positive weights and their
+normalizers cost at most \((C\beta)^m\)
+per word, and each slot hits only boundedly
+many cutoffs. The thermally scaled words
+together cost at most \(C\beta^2(1+|X|)^4\).
+Since \(|D_X|\le C|X|\), the thermal window
+pays both factors and proves
+\eqref{eq:ym-inherited-mask-payment}
+with \(c=\lambda a_0/2\).
+
+For a bulk bound use the actual two-step
+retained marginal \(\mu_{2,t,Q}\) with
+the same current source \(t\beta'E_{k,Q}\).
+Any conditional pins from its joint law
+can be averaged on their thermal event
+because the right side is independent of
+the pin values. Write \(B_X=\sum_q w_{Xq}c_q^2\).
+The rows satisfy \(\sup_q w_{Xq}\le C_L\)
+and \(\sum_q w_{Xq}\le C_A|X|\).
+The entry source of \ymlean{WilsonGeneratedSourceEntry}
+pays \(2\sigma_E\beta E_{k,Q}\) under the full
+first marginal with entropy \(H_1|Q|\).
+The exact transport
+\eqref{eq:coherent-source-transport} used
+twice gives a positive bare-curvature
+source rate \(\sigma_2\) and finite
+entropy \(H_2\) for the unsourced \(\mu_2\).
+The same source bound for weights in \([0,1]\)
+has entropy \(H_2\) times their sum by
+decomposing into finite superlevel sets
+and using convexity of log expectation.
+Since \(c_q^2=2\psi_q\), choose
+\(4\lambda L C_L\le\sigma_2\).
+Cauchy--Schwarz under the exact unsourced
+joint law gives
+\(\mathbb E_{\mu_{2,t,Q}} e^{\lambda L\beta B_X}
+\le e^{H_1|Q|/2+C'\lambda|X|}\).
+The tilt denominator is the exact partition
+ratio, at least one by positivity.
+The averaged left side of
+\eqref{eq:ym-inherited-mask-payment}
+over thermal retention and pins is
+therefore at most
+\(e^{-c p^2|X|/2+H_1|Q|/2}\) at a
+volume-independent floor. This pays literal
+unresummed products at the first generated
+collar, including their four ordered contacts.
+
+The direct winding-interface expansion also
+fits this moment at curved retention. For
+regions separated by \(L_0\), the global
+ordered rectangles of \eqref{eq:ym-direct-winding-interface}
+bound the path-weighted direct contributions
+by \((\pi^2 L_{\rm path}/4)e^{-\eta L_0}\beta M_{D_X}\).
+Choose \(L_0>4\) so the coefficient is at
+most \(\nu\). The exponential series then
+uses at most the energy mark in
+\eqref{eq:ym-inherited-mask-payment}, with
+its factors supported on their actual paths.
+Through four contacts the termwise derivative
+rows there cost a fixed polynomial in \(\beta\)
+and \(|X|\), paid by reducing the positive
+thermal rate. This addresses the direct
+reference and source winding factors.
+The connected reconstruction of the induced
+interaction and of the interior normalization,
+and preservation by the running step,
+still require estimates.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -30798,7 +31203,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/3cf9e87d9f097de436e478fc1a3094e09070bf83/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{3cf9e87d9f}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/b008938a50c2d7fb6ffa1c081c0e1125b6fef213/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{b008938a50}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -30950,6 +31355,17 @@ bound and two-sided scalar comparison of the curved reference,
 comparison and stationary force estimate described there.
 The cap normalization derivatives give the analytic uncut
 row \eqref{eq:ym-uncut-signed-collar} at arbitrary interface size.
+\path{stationaryCenter_trial_force_row_le} in
+\ymlean{WilsonCenteredHistoryMoment} keeps the squared
+spatial row of actual unsourced trial forces. The analytic
+source and retained-field bounds in
+\eqref{eq:ym-inherited-center-row}--\eqref{eq:ym-sourced-centered-moment}
+use the complete sourced gap and the actual Haar complement.
+Equation~\eqref{eq:ym-inherited-mask-payment} gives the
+four-response bound with its retained-curvature charge.
+The finite calculation and analytic fixed-volume lift of
+the half-radius obstruction are in
+\hyperref[par:ym-curved-half-obstruction]{the curved-retention calibration}.
 \ymlean{WilsonHistoryHessianUpper} gives the upper form
 \eqref{eq:ym-history-second-hessian-upper}.
 \ymlean{WilsonConditionalWindingSource} bounds the projected diameter

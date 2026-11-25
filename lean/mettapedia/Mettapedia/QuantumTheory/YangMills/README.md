@@ -4755,8 +4755,21 @@ the third cumulant. The analytic spatial estimate gives an
 both actual and reference collars integrated over full Haar,
 uniformly in the free and held sets at thermal pins. It uses
 localized derivatives of the cap probabilities under both
-exact measures. Connected physical bad-field activities and
-the reserve for the full running step remain open.
+exact measures.
+
+[WilsonCenteredHistoryMoment.lean](WilsonCenteredHistoryMoment.lean)
+keeps a stationary root's squared displacement bounded by the
+exponentially weighted squared trial-force row of the actual
+unsourced pinned Hamiltonian. A reproducible side-five interval
+calculation and an analytic finite-volume limit show that the
+actual two-kernel law can force a one-cell half-radius mask
+when the retained curvature is allowed up to `sqrt(2)*theta`.
+The paper uses the complete sourced gap, local centered
+fluctuations and a spatially weighted retained-curvature charge
+to bound four ordered responses of the unresummed masks.
+The charge is integrable under the actual sourced two-step
+law using the selected-set sources at those two fixed levels.
+The connected support norm and running-step reserve remain open.
 
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any
