@@ -83,6 +83,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonReferenceTruncation
 import Mettapedia.QuantumTheory.YangMills.WilsonCurvedActionTaylor
 import Mettapedia.QuantumTheory.YangMills.WilsonWordTaylor
 import Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy
+import Mettapedia.QuantumTheory.YangMills.WilsonWindingPeriodic
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelCurvedComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelJointComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonRootedCenterComparison
@@ -2485,6 +2486,7 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.loop_chord_ge_of_strip
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.holonomy_solvePivot
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.integral_solvePivots
+#check Mettapedia.QuantumTheory.YangMills.WilsonWindingPeriodic.hasSum_shiftedAlias
 #check Mettapedia.QuantumTheory.YangMills.WilsonReferenceCenteredCoercivity.radialRemainder_centered_lower
 #check Mettapedia.QuantumTheory.YangMills.WilsonReferenceCenteredCoercivity.radialRemainder_centered_ray_lower
 #check Mettapedia.QuantumTheory.YangMills.WilsonCenterSupport.dist_fineLink_le
