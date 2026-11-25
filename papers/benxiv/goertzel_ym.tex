@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9e9972164636dd64d3ac34e036d735a03e0897bb/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9e9972164636dd64d3ac34e036d735a03e0897bb/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9e9972164636dd64d3ac34e036d735a03e0897bb/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9e9972164636dd64d3ac34e036d735a03e0897bb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/957216f90c1f6799f76f8ce42aca58d322ffe75a/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/957216f90c1f6799f76f8ce42aca58d322ffe75a/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/957216f90c1f6799f76f8ce42aca58d322ffe75a/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/957216f90c1f6799f76f8ce42aca58d322ffe75a/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -278,8 +278,13 @@ larger physical force on the trial field. A marked good-cut tube
 pays a cubic charge in the transmitted rim chord
 \eqref{eq:ym-strip-paid-amplitude}. An auxiliary compact-group law
 has a long moderate path at bounded pressure
-\eqref{eq:ym-rough-rotor-marked}. The smaller-amplitude Wilson
-paths and their cutoff rotations remain part of the signed reserve.
+\eqref{eq:ym-rough-rotor-marked}. Complete planar fills limit the
+chords that a Wilson tube can transmit \eqref{eq:ym-filled-rim-bound}.
+Summing unheld cutoff labels in
+the actual two-copy integral gives an escape bound with the common
+squared partition, including cutoff contacts through order four
+\eqref{eq:ym-summed-cutoff-escape}. Individual regional quotients
+with fixed cuts still enter the signed reserve.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -30930,6 +30935,188 @@ is the unrestricted partition at the prescribed rim
 with its literal cuts. Its response in the small-amplitude,
 low-pressure regime remains open.
 
+\paragraph{Filled slices limit the transmitting rim.}
+\label{par:ym-filled-rim}
+On a physical rectangle in the \(01\) plane, compare the bottom
+path followed by the right edge path with the left edge path
+followed by the top path. Transport one horizontal row to the
+preceding row with the actual vertical links. The norm of their
+ordered difference is at most the sum of the intervening plaquette
+chords. The end links multiply the two boundary paths on the
+appropriate sides and preserve this norm. Summing the row bounds
+gives the chord of the ordered boundary at most the sum of all
+filling-face chords. Lean proves this in
+\mbox{\path{rectangle_chord_le_sum_faces}} of \ymlean{WilsonCutoffHolonomy}.
+
+Use the sixteen-edge square tube from
+\hyperref[par:ym-good-cut-tube]{the fixed-profile test}. A slice
+with positive good cut weight at all sixteen filling bases has
+rim chord at most \(16\theta\). If at most \(q\leq m\) of the
+\(m+1\) slices have any uncut filling base, some complete slice
+is reached in at most \(q\) steps. The actual side cuts and
+\mbox{\path{loop_chord_le_of_filled_layer}} then give
+\begin{equation}\label{eq:ym-filled-rim-bound}
+             \|\operatorname{quat}(H_0)-1\|\leq16(q+1)\theta .
+\end{equation}
+Conversely, if the first chord is at least \(a>32\theta\), each
+of the first \(\min(m+1,\lfloor a/(32\theta)\rfloor+1)\) slices
+needs an uncut filling base. In each such slice at least one
+\(01\) plaquette exceeds the good threshold, so a full good--bad
+assignment must use a bad label there. The locations are distinct
+in the nonwrapping tube. In the band field of
+\hyperref[par:ym-rough-rotor-ramp]{the ramp example}, the filling
+reads \(z_t^{-1}\) at \((1,1,t,0)\) and identity at all other
+\(01\) filling bases. The remaining faces there are flat or
+read \(z_tz_{t+1}^{-1}\). Thus a ramp with small successive
+differences can use a single missing filling base per slice.
+The geometric restriction controls tubes with a bounded number of
+missing slices under every normalized law with those fixed cuts.
+
+\emph{An actual force on the open band.}
+Take identity retention, zero source, \(\beta'=\beta\),
+and both widths \(4\beta\). In the band field put
+\(z_t=\exp(a(1-t/m)I)\), where \(I\) is a unit imaginary quaternion,
+\(m\geq1\), and all unlisted current links are one. Keep the older
+field at identity except for the direction-zero root at
+\((3,4,0,2)\), set to \(I\). Of the moved incoming targets, only
+the direction-zero link at \((1,2,0,1)\) sees this old root. Its
+mean is \((7+I)/8\), with two of the sixteen paths reading it.
+The current link is in the erased plaquette support of the seed
+at \((1,1,0,1)\). Erase this seed support. The normalized incoming
+radial factors are independent of their targets, the outgoing
+cost has zero first response at identity, and both complete
+reference energies are stationary there.
+For the negative log of the actual matched joint weight at this
+older field, the opening derivative on the good-cut plateau is
+\begin{equation}\label{eq:ym-open-band-force}
+                         \partial_a G_\lambda(0;Y)
+                                =-\tfrac12\beta(1-\lambda).
+\end{equation}
+The outgoing means stay above \(1/2\) for sufficiently small
+\(a\), uniformly in \(m\). The scaled second response of the
+finite stencil and the absolute second winding row give
+\(G_\lambda(a;Y)-G_\lambda(0;Y)\leq-\beta(1-\lambda)a/2+
+C\beta(m+1)a^2\). Here each of the \(8(m+1)\) varied current
+links has unit speed or less. The radial remainder contributes to
+the same constant by the bounds for a mean of radius at least
+\(1/2\). For any fixed \(\lambda_{\max}<1\), choose a sufficiently
+small fixed \(c>0\), set \(a=c\sqrt\theta\) and then fix
+\(m=\lceil4a/\theta\rceil\) for this comparison. The literal side
+cuts and the added filling cuts outside the holes stay on the
+plateau along the opening. At a uniform floor the change is at
+most \(-\beta(1-\lambda_{\max})a/4\) for
+\(0\leq\lambda\leq\lambda_{\max}\). At the specified zero-band
+current field, a neighborhood of the isolated older root is
+exponentially rare under its full conditional law. The older
+target is identity throughout the interpolation there. The
+one-layer moment bound \eqref{eq:curved-shell-tail} applies with
+a positive fixed potential on that neighborhood. The force
+calculation gives a physical test direction. Its normalized mass
+on a competing rough current branch needs a separate comparison.
+
+\paragraph{Summing unheld cutoff labels in the two-copy comparison.}
+\label{par:ym-summed-cutoff-escape}
+Keep the actual two-kernel law and all hypotheses of
+\eqref{eq:ym-matched-cavity-occupation}. Thus \(T\) is a finite
+set of free roots with \(d_0(T,D)>3R+4\), \(P=N_R(T)\), and
+\(R=\lceil C_R(1+\log\beta)\rceil\). The fixed good cuts \(G_0\)
+miss \(P\). Take a finite set \(C\) disjoint from \(G_0\) of
+other physical cells whose labels are to be summed. Write
+\(w_\lambda=A^\# e^{\lambda\Delta_D}J_{G_0}\) and
+\(Z_\lambda=\int w_\lambda\,dH\). For \(e\subseteq C\), put
+\(q_e=\prod_{z\in e}g_z\prod_{z\in C\setminus e}(1-g_z)\)
+and \(Z_{\lambda,e}=\int w_\lambda q_e\,dH\). Here \(g_z\) is
+the original physical good weight. The erased set, source and
+retention are the same across these label choices. They remain
+in the weights and partitions. The lift by finite conditional
+labels uses the same marginal principle as the continuous
+auxiliary variables in \cite[(4)--(5)]{edwards-sokal-joint},
+with both of the literal cutoff weights used here.
+
+Let \(A_T\) be the prescribed angular failure pattern at
+\(\rho=\theta/16\), let \(B_e\subseteq A_T\), and let the bounded
+nonnegative marks satisfy \(M_e\leq M\) for a common mark \(M\).
+Use the original two-copy integral with its common squared denominator
+and restrict to the same label on the two copies. For
+\(Z_{\lambda,e}>0\), its contribution is the product of normalized
+mark and probability in that sector multiplied by
+\((Z_{\lambda,e}/Z_\lambda)^2\). At a zero-mass label use its
+undivided product, which is zero. Since \(\sum_e q_e=1\),
+positivity and the two full cavity estimates give
+\begin{equation}\label{eq:ym-summed-cutoff-escape}
+ \frac{\sum_{e\subseteq C}(\int w_0 M_e q_e\,dH)
+             (\int_{B_e} w_\lambda q_e\,dH)}{Z_\lambda^2}
+ \leq \mathbb E_0 M\,
+       \exp\bigl(c_\partial p^2|D|-k_0p^2|T|/4\bigr).
+\end{equation}
+Indeed the numerator is at most the product of the two sums,
+which are bounded by \(Z_0\mathbb E_0M\) and
+\(Z_\lambda\nu_\lambda(A_T)\). For any fixed
+\(c_\partial>0\), the Jensen bound before
+\eqref{eq:ym-local-chart-marked-escape} gives
+\(\log(Z_0/Z_\lambda)\leq c_\partial p^2|D|\)
+on the smaller original thermal class. Take its pin fraction
+small and then raise the coupling floor. Use the far cavity
+occupation bound for \(\nu_\lambda(A_T)\). All choices precede
+volume, \(D,G_0,C,T\), original pins and common source data.
+The scalar inequality with the common squared partition is
+\mbox{\path{sum_shared_marked_mass_le}} in \ymprob{CutoffAvoidance}.
+
+\emph{Ordered cutoff contacts in the same sum.}
+For two fields \(x,y\), the identity
+\begin{equation}\label{eq:ym-shared-cutoff-product}
+ \sum_{e\subseteq C}q_e(x)q_e(y)=
+    \prod_{z\in C}\bigl[g_z(x)g_z(y)+(1-g_z(x))(1-g_z(y))\bigr]
+\end{equation}
+is \mbox{\path{sum_shared_cutoff_products_eq}} in
+\ymprob{CutoffAvoidance}. Every factor lies in \([0,1]\).
+For ordered unit link rotations \(\mathcal D_x^w,\mathcal D_y^{w'}\)
+on the actual positive current links, let \(k=|w|+|w'|\leq4\).
+The \(C^4\) cutoff on squared chords and the bounded
+plaquette contacts give \(C_1^j\theta^{-2j}\) for each positive-order
+contact of \(g_z\) of order \(j\leq4\), with \(C_1=288\cdot1360801\).
+Indeed, the normalized squared-chord argument has order-\(j\)
+response at most \(3\cdot4^j\theta^{-2}\) by ordered word
+differentiation. The cutoff polynomial derivatives on its
+transition interval are bounded by \(1360800\).
+The ordered chain rule has at most \(4^j\) partitions of its slots
+for \(j\leq4\), and the six face factors add at most \(6^j\)
+assignments. This uses \(\theta\leq1\). In the Leibniz expansion
+of the cutoff weights each slot can act at no more than six
+cells, since its link reads at most six plaquettes. For a
+cell hit on one copy, the absolute cutoff derivative for
+each label is the same and the sum of the weights on the
+other copy is one. A cell hit on both copies costs at most
+twice the product of their derivative bounds. Untouched
+cells sum to their factor in \eqref{eq:ym-shared-cutoff-product}.
+Therefore, uniformly in \(C\) and the unit frames,
+\[
+ \sum_{e\subseteq C}|\mathcal D_x^w q_e(x)|\,
+                    |\mathcal D_y^{w'}q_e(y)|
+                 \leq (12C_1)^k\theta^{-2k} .
+\]
+This gives \eqref{eq:ym-summed-cutoff-escape} for the absolute
+products of these cutoff-only contacts, with the last factor
+on the right multiplied by \((12C_1)^k\theta^{-2k}\).
+For nonempty \(T\) that prefactor fits \(k_0p^2|T|/8\) in the
+exponent when \(4\log(12C_1)+4\log\beta\leq k_0p^2/8\),
+which is a uniform floor. The literal density and mark
+responses still enter the signed comparison.
+
+The squared weights in \eqref{eq:ym-summed-cutoff-escape} come
+from the common two-copy partition. A bound under linear
+weights does not follow. For instance take partition fractions
+\(\epsilon,1-\epsilon\), split the base mark mass in proportions
+\(1-\epsilon,\epsilon\), and let escape hold in the first label.
+The weighted sum with one power of the partition fractions is
+\(1-\epsilon\) at unit total mass, whereas the full escape
+probability is \(\epsilon\). Regional quotients with their own
+individual sector denominators still require an argument. The
+remaining task is to identify where the exact signed pairing
+permits the common denominator and which fixed physical labels
+the regional activity has to keep.
+
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -38722,7 +38909,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/9e9972164636dd64d3ac34e036d735a03e0897bb/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{9e99721646}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/957216f90c1f6799f76f8ce42aca58d322ffe75a/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{957216f90c}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -38981,6 +39168,17 @@ to the exact matched law. The separate full-Haar chain comparison
 in \eqref{eq:ym-rough-rotor-ramp} and
 \eqref{eq:ym-rough-rotor-marked} gives a test of the base
 moment and low-pressure hypotheses.
+\mbox{\path{rectangle_chord_le_sum_faces}} and
+\mbox{\path{loop_chord_le_of_filled_layer}} in \ymlean{WilsonCutoffHolonomy}
+verify the geometric bounds for \eqref{eq:ym-filled-rim-bound}.
+The opened-band force \eqref{eq:ym-open-band-force} uses the actual
+short paths and exact normalized kernel factors analytically.
+\mbox{\path{sum_shared_cutoff_products_eq}} and
+\mbox{\path{sum_shared_marked_mass_le}} in \ymprob{CutoffAvoidance}
+verify the label algebra and the common normalization.
+Equation~\eqref{eq:ym-summed-cutoff-escape} applies the earlier
+full cavity law analytically. The ordered cutoff contact estimate
+uses the finite Leibniz expansion with the same normalization.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
@@ -42438,6 +42636,13 @@ J.~van den Berg and C.~Maes,
 \emph{Disagreement percolation in the study of Markov fields},
 Annals of Probability \textbf{22}(2), 749--763 (1994).
 \href{https://ir.cwi.nl/pub/1472/1472D.pdf}{Primary text}.
+
+\bibitem{edwards-sokal-joint}
+R.~G.~Edwards and A.~D.~Sokal,
+\emph{Generalization of the Fortuin--Kasteleyn--Swendsen--Wang
+representation and Monte Carlo algorithm},
+Physical Review D \textbf{38}(6), 2009--2012 (1988).
+\href{https://doi.org/10.1103/PhysRevD.38.2009}{Publisher page}.
 
 \bibitem{brillinger-conditioning}
 D.~R.~Brillinger, \emph{The calculation of cumulants via conditioning},

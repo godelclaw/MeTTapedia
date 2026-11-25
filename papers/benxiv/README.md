@@ -1766,8 +1766,10 @@ sum of squared relative chords pays for rim transmission.
 Combining that sum with the full-law moments bounds the marked
 escape for larger amplitudes. A separate compact Haar chain at
 bounded pressure exhibits a growing moderate path sustained by a
-linear force. Thermal-size escape for the actual Wilson rough
-core remains open.
+linear force. A filled planar slice limits the transmitted rim.
+Summing unheld cutoff labels with the common squared partition
+pays escape and four cutoff contacts in the two-copy law.
+The fixed-sector normalizers still require an interface estimate.
 
 ## Status discipline
 

@@ -4971,6 +4971,12 @@ tilt bound, this pays large amplitudes in the normalized Wilson
 comparison. The auxiliary compact Haar chain in the paper
 has long moderate paths at bounded pressure from a linear
 boundary force.
+A rectangular filling gives the sum of its ordered face chords,
+and a complete planar slice within `q` steps bounds the initial
+square rim by `16*(q+1)*theta`. `CutoffAvoidance` checks the
+shared-label sum and the marked bound with the common squared
+partition. The full-law application sums the unheld cutoff labels
+and their first four ordered cutoff contacts.
 
 [WilsonWindingPeriodic.lean](WilsonWindingPeriodic.lean) selects
 any residue class of the complete winding Fourier coefficients on a
