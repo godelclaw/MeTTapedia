@@ -332,6 +332,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonFlatHolonomyEntropy
 import Mettapedia.QuantumTheory.YangMills.WilsonMatchedRegionalNormalization
 import Mettapedia.QuantumTheory.YangMills.WilsonMatchedCollar
 import Mettapedia.QuantumTheory.YangMills.WilsonErasureDetour
+import Mettapedia.QuantumTheory.YangMills.WilsonErasureReference
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceCenteredCoercivity
 import Mettapedia.QuantumTheory.YangMills.WilsonCenterSupport
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingSupportBudget
