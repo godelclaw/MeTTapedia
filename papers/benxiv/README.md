@@ -1779,8 +1779,12 @@ a positive cutoff power controls four ordered contacts with the
 original cuts kept in the partition. The inverse slack moment pays
 the signed Hessian change for any fixed discarded event of small
 mass. In dense families the unresolved slack tail is confined to
-overlapping cutoffs close to saturation. The remaining regional
-normalizers require their own interface estimates.
+overlapping cutoffs close to saturation. A simultaneous radial
+move in a free box restores its interior slacks when the boundary
+cuts have slack. Independent Haar coordinates at disjoint shells
+also control widely separated isolated near-saturations in the
+interacting law. The tail with many mutually constrained shells
+and the remaining regional normalizers need further estimates.
 
 ## Status discipline
 

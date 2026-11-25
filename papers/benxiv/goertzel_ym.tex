@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cba699887e51fd6a8530a403c9431cf710c59537/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cba699887e51fd6a8530a403c9431cf710c59537/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cba699887e51fd6a8530a403c9431cf710c59537/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cba699887e51fd6a8530a403c9431cf710c59537/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2a5c169a44e03824640484fee5eb0d04deaf2ba1/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2a5c169a44e03824640484fee5eb0d04deaf2ba1/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2a5c169a44e03824640484fee5eb0d04deaf2ba1/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2a5c169a44e03824640484fee5eb0d04deaf2ba1/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -298,8 +298,13 @@ gives an inverse slack moment for the actual law, so the discarded
 test can depend on the changed links \eqref{eq:ym-pivot-erasure-slack}.
 In dense families the local comparison reduces the slack tail
 to simultaneous near-saturation across the available links
-\eqref{eq:ym-crossing-slack-isolated}. That joint tail and the
-individual regional quotients still enter the signed reserve.
+\eqref{eq:ym-crossing-slack-isolated}. A local Haar tree chart
+now also controls the tail when the overlapping cutoffs lie
+inside a free box with slack on its boundary. Disjoint shell
+moves reduce the remaining event to near-saturation across
+many shells with shared link constraints
+\eqref{eq:ym-radial-cavity-residual}. That event and the individual
+regional quotients still enter the signed reserve.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -32006,6 +32011,245 @@ subexponential growth of the ratio. The volume-uniform
 comparison for dense cut families still enters the interface
 estimate of \eqref{eq:ym-angular-matched-insertion}.
 
+\paragraph{Cutoff slack in a free box with a buffered boundary.}
+\label{par:ym-radial-cavity-slack}
+Keep the literal two-kernel law \(\nu\) of
+\hyperref[par:ym-erasure-pivot-power]{the preceding comparison}.
+In a nonwrapping box \(Q\) of \(m^4\) whole dyadic cells, let
+\(\mathcal C_Q\) be the event that every interior plaquette
+has chord at most \(5\theta\). This includes faces without
+a cutoff. The dense periodic cuts just considered imply
+\(\mathcal C_Q\) by the five-face cube comparison.
+Assume all current links internal to \(Q\) are freely integrated
+apart from the existing within-cell tree links. Other pins,
+older histories and the full sourced weight keep their actual
+values and domains. Let \(\partial Q\) denote the imposed faces
+reading both an internal and a noninternal link.
+
+\emph{A local tree change of coordinates.}
+Include the within-cell trees in a spanning tree of \(Q\).
+Connect cell roots along the coordinate-ordered coarse tree,
+using the two positive links on each coarse step.
+The first link of each step is already an edge of its cell tree.
+The second connects two distinct cells, and the coarse trees
+have no cycles after contracting each cell. This gives the
+claimed spanning tree. The path from the box root to a vertex
+first uses its coarse coordinate steps and then the at most four
+fine parity steps in coordinate order. The coordinate-path
+construction has a real Abelian analogue in
+\cite[Section~2.1]{dimock}.
+
+For a link \(x\to y=x+e_\mu\) in \(Q\), compare the root path
+to \(x\) followed by \(\mu\) with the root path to \(y\).
+Both have the same sorted step sequence. Sorting each tree
+path requires at most \(12(m-1)\) swaps, since its parity
+suffix contributes at most \(2(m-1)(0+1+2+3)\) inversions.
+The additional step contributes at most \(3(2m-1)\) inversions.
+Every swap stays in the box and crosses one elementary face.
+With \(h_x\) the actual tree product, this bounds the chord of
+\(h_x U_\ell h_y^{-1}\) by \(30m\cdot5\theta\). Hence the principal
+logarithm of each such link in \(\mathcal C_Q\) has norm at most
+\(A=300m\theta\), using angle at most twice chord.
+In the new coordinates the tree edges have value one. Hold
+their original Haar variables and all exterior links fixed
+during the change of variables. The remaining coordinates
+\(h_x U_\ell h_y^{-1}\) are left and right translations with
+prefixes and suffixes depending only on the held tree.
+The product Haar identity in \ymlean{WilsonCutoffHolonomy}
+therefore applies to the full pulled-back weight.
+Additional pins on the chosen tree itself are allowed because
+those coordinates are held throughout the map.
+
+\emph{Inward motion on all interior faces.}
+For an ordered product \(F(r)\) of logarithmic rotations and
+fixed unitary factors, put \(D=\sum_i\|a_i\|\) for its moving
+logarithms in word order. Lean checks
+\(\|F^{(k)}(r)\|\leq D^k\) for every \(k\), using the exact
+unitary rotation derivative for each occurrence and the
+noncommutative product rule. In particular the second derivative
+is bounded by \(D^2\). Every first derivative on \([0,1]\)
+differs from the endpoint secant by at most \(D^2\), by the
+mean value bound on the derivative and a second mean value bound
+after subtracting its linear part. The derivative of
+\(F(r)-(1-r)F(0)-r F(1)\) is therefore bounded by \(D^2\).
+Exploiting its vanishing at \(r=1\) gives
+\begin{equation}\label{eq:ym-radial-cavity-chord}
+ \|F(r)-1\|\leq
+    r\|F(1)-1\|+(1-r)(\|F(0)-1\|+D^2),
+       \qquad 0\leq r\leq1 .
+\end{equation}
+This is \mbox{\path{norm_radialWord_sub_one_le}} in
+\ymlean{WilsonCutoffHolonomy}. Reversed links use negative
+logarithms in their original slots.
+
+Take \((4A)^2\leq\theta/4\) and \(0<\theta\leq1\).
+Multiply every cotree logarithm in \(Q\) by \(r=1-\delta\).
+For each interior face, \(F(0)=1\) and \(D\leq4A\).
+Its chord after the move is at most
+\((1-\delta)\|F(1)-1\|+\delta\theta/4\).
+A chord in the plateau stays there, and one above the plateau
+decreases. Every imposed interior face now has chord at most
+\(\theta(1-3\delta/4)\) and slack at least \(\delta\).
+This simultaneous comparison applies to many overlapping
+interior cuts.
+
+\emph{The cost of the crossing cutoffs.}
+Write \(N=64m^4\) to bound the number of internal links. There
+are at most \(6N\) imposed faces in \(\partial Q\), since each
+link belongs to at most six plaquettes. Let \(C\beta\) be the
+one-link angular log Lipschitz bound for the actual smooth
+weight, as in \eqref{eq:ym-pivot-erasure-cut-power}.
+For \(0<b\leq1\), start on \(s_q\geq b\) for every \(q\in\partial Q\)
+and take
+\[
+ \begin{aligned}
+ \delta&=\min\!\left\{\frac1{6(1+N)},\frac1{1+C\beta A N},
+                   \frac{b\theta}{20160 A(1+6N)}\right\},\\
+ K_{\beta,m}&=6(1+N)+1+C\beta A N+20160(1+6N)A/\theta .
+ \end{aligned}
+\]
+Then \(\delta^{-1}\leq K_{\beta,m}/b\).
+Each crossing face moves by angular distance at most \(4A\delta\)
+and its chord stays below \(2\theta\) during the move.
+Its squared-chord argument changes by at most \(16 A\delta/\theta\),
+so its slack stays at least \(b/2\). In the positive region
+\(|(\log P)'(x)|\leq630/s(x)\), since
+\(P'=-630x^4(1-x)^4\) on the transition and the plateau is flat.
+The log cost summed over every crossing cutoff is at most
+\(6N\cdot20160 A\delta/(b\theta)\leq1\).
+The smooth weight has log cost at most \(C\beta A N\delta\leq1\).
+The radial Haar Jacobian is at least \((1-\delta)^{3N}\geq e^{-1}\).
+Indeed the single-link density in its principal log is proportional
+to \((\sin\|a\|/\|a\|)^2\), which increases under radial contraction
+on this ball. The original coordinates are recovered by the same
+tree translations and no exterior link changes.
+
+For any nonempty set \(F_*\) of imposed interior faces and
+\(0<t_f\leq1\), this gives the bound under the original normalized
+law
+\begin{equation}\label{eq:ym-radial-cavity-joint}
+ \nu\{\mathcal C_Q,\ \min_{q\in\partial Q}s_q\geq b,\
+                     s_f\leq t_f\ (f\in F_*)\}
+ \leq e^3 \prod_{f\in F_*}
+              126\bigl(K_{\beta,m} t_f/b\bigr)^5 .
+\end{equation}
+The empty-boundary minimum condition is automatic. To prove the
+bound, the map on the event is injective with \(r=1-\delta>0\).
+Its image stays in the original kept-cut support. Each marked
+factor goes from at most \(126t_f^5\) to at least \(\delta^5\).
+The unmarked interior factors do not decrease, and all other
+costs were included above. Integrate over the image in the
+same partition and then integrate out the unchanged variables.
+Uniformity holds in exterior and older variables while performing
+the change of variables, with the original boundary still
+integrated in \eqref{eq:ym-radial-cavity-joint}.
+
+\emph{The remaining event requires many small slacks.}
+Use concentric dyadic boxes \(Q_r\), \(1\leq r\leq R\), centered
+on the cell of an imposed face \(p\), with \(m=2r+1\) cells
+per axis. Take the largest box free as above, and impose
+\((4A)^2\leq\theta/4\) at \(m=2R+1\) before volume.
+Every \(Q_r\) contains the four links of \(p\).
+Faces in \(\partial Q_r\) are interior at the next radius.
+In the dense geometry \(\mathcal C_{Q_R}\) holds on the kept
+support. On \(s_p\leq t\), if any shell has all cutoff slacks
+at least \(b=t^{1/20}\), sum \eqref{eq:ym-radial-cavity-joint}
+over the \(R\) choices. Its contribution to the slack tail is
+at most \(126e^3 R K_{\beta,2R+1}^5 t^{19/4}\).
+
+A shell with a near-boundary face may also be charged
+individually. At an even radius \(r<R\), look for an imposed
+\(q\in\partial Q_r\) with \(s_q<t^{1/20}\) having a free pivot
+whose other incident cutoff slacks are at least \(t^{1/400}\).
+The whole set of faces read by that pivot lies in
+\(Q_{r+1}\setminus Q_{r-1}\): a crossing face has a vertex
+outside \(Q_r\), and a face sharing its link reaches at most
+one further step in either direction. In the crossing axis all
+vertices of those faces are still outside \(Q_{r-1}\).
+These sets are disjoint at even radii. For a specified family
+of twenty such faces and pivots, apply the one-link comparison
+\eqref{eq:ym-crossing-slack-isolated} simultaneously.
+Each pivot has its own Haar coordinate, disjoint sets of
+changed cutoffs and the same local bound on the smooth weight.
+The total smooth log cost is at most the sum of the twenty
+individual costs. Thus the product of their \(D_\beta\)
+bounds at threshold \(t^{1/20}\) gives
+\(D_\beta^{20}t^{19/4}\), without any independence of the
+physical law. The number of choices is at most
+\((24 R N_R)^{20}\) with \(N_R=64(2R+1)^4\), allowing
+four pivots per face and \(6N_R\) faces per shell.
+
+Let \(E_{p,R}(t)\) be the event \(s_p\leq t\) where every shell
+has a face below slack \(t^{1/20}\) and fewer than twenty even
+shells below radius \(R\) admit the indicated pivot choice.
+With \(R\geq41\), in the dense geometry and free box just stated,
+\begin{equation}\label{eq:ym-radial-cavity-residual}
+ \begin{split}
+ \nu\{s_p\leq t\}&\leq C_{\beta,R}t^{19/4}
+                                     +\nu(E_{p,R}(t)),\\
+ C_{\beta,R}&=126e^3R K_{\beta,2R+1}^5+
+                                   (24R N_R D_\beta)^{20}.
+ \end{split}
+\end{equation}
+For \(R=O(1+\log\beta)\) the coupling floor permits the
+above smallness condition and \(C_{\beta,R}\) is polynomially
+bounded, independently of the outer volume. The first term
+pays at most \(18 C_{\beta,R}\) in the layer-cake integral at
+order \(9/2\). On the remaining event all but nineteen of
+the even shells have a near-boundary face, and every available
+pivot for their near-boundary faces meets another small slack
+cutoff. The needed integral is now
+\((9/2)\int_0^1 t^{-11/2}\nu(E_{p,R}(t))\,dt\), with the
+boundary under its actual law. Boxes meeting additional pins,
+small wrapping volumes and the separate regional normalizers
+of \eqref{eq:ym-angular-matched-insertion} also need estimates.
+
+The box comparison treats a configuration missed by the
+isolated one-link bound. On side twelve prescribe a common
+Cartan angle \(\phi<r_\theta\) on a \(3\)-by-\(3\) patch of
+\((0,1)\) faces in every transverse slice, and the compensating
+angle \(-\phi/15\) elsewhere in those slices. Use the periodic
+zero-sum construction above. At the central face in an odd
+\(x_2\) slice, the opposite face across every free link has the
+same slack. All crossing cutoffs of the enclosing three-cell
+box are on their plateaus, since any nonflat crossing face has
+angle at most \(\phi/15\). As \(\phi\) approaches \(r_\theta\)
+this gives simultaneous small slacks across the target links,
+with the box boundary still available for the collective move.
+
+The uniform periodic Cartan flux is covered by the disjoint
+shell comparison once its boundary is integrated. Write \(a\)
+for the central cell's even anchor. At radius \(r<R\) take
+the \((0,1)\) face based at \(a+e_0+(2r+1)e_1\). It crosses
+the upper direction-one boundary, and its lower direction-zero
+edge is a free link. The face on the other side of that link
+in the same plane has parity \((1,0,0,0)\), hence has no cut.
+All the other faces reading the link are flat. The common
+nonzero slack at the target thus supplies an isolated witness
+at each even radius. The argument uses movement outside any
+previously fixed flux rectangle, within the free larger box.
+
+The remaining event can have positive mass. Superpose the six
+commuting periodic flux fields to give every face the same
+angle \(\phi=2\pi j/L_c^2<r_\theta\). The direction-\(\mu\)
+link angle before tree gauge is
+\(\phi\sum_{\rho<\mu}x_\rho\), with the extra seam term
+\(-L_c\phi\sum_{\nu>\mu}x_\nu\) on \(x_\mu=L_c-1\).
+The ordered curl in each coordinate plane is \(\phi\) modulo
+\(2\pi\), as each other plane contribution cancels. The dense
+cut pattern leaves at least three imposed faces at every link:
+there are three faces based at the link and three at its
+distinct negative transverse neighbors, and the missing parity
+occurs at no more than three of these bases. All imposed faces
+have the same slack, so no near-boundary face has an isolated
+pivot when the slack is sufficiently small. For fixed \(\theta\)
+one can take \(\phi\) arbitrarily close to \(r_\theta\) from below
+on growing even tori. The strict inequalities for a given
+\(t\in(0,1)\) then hold on open Haar neighborhoods in the
+unpinned law. The missing bound is on their normalized mass
+and on the mass of the general event in
+\eqref{eq:ym-radial-cavity-residual}.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -39798,7 +40042,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/cba699887e51fd6a8530a403c9431cf710c59537/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{cba699887e}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/2a5c169a44e03824640484fee5eb0d04deaf2ba1/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{2a5c169a44}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -40092,6 +40336,14 @@ through \eqref{eq:ym-crossing-slack-isolated},
 and the fixed-pin and dense flux examples use these results
 analytically. The eight crossing patterns and dense incidence
 failure use a finite exact count of ordered face slots.
+\mbox{\path{norm_iteratedDeriv_radialWord_le}} and
+\mbox{\path{norm_radialWord_sub_one_le}} in \ymlean{WilsonCutoffHolonomy}
+verify the derivative bound and the ordered noncommutative chord
+comparison \eqref{eq:ym-radial-cavity-chord}. The finite box
+tree gauge, its radial Haar change of variables and the disjoint
+shell estimates give \eqref{eq:ym-radial-cavity-joint} through
+\eqref{eq:ym-radial-cavity-residual} analytically. The localized
+Cartan example uses a periodic curl with zero total flux.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

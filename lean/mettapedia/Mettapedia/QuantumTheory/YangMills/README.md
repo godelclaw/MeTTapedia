@@ -4876,9 +4876,11 @@ coordinates, the analytic power comparison keeps the original cutoff
 support and bounds contacts through order four. A single-face inverse
 slack moment of order `9/2` suffices for the same normalized comparison
 in dense families. Its isolated-face part is bounded in the manuscript
-by a one-link change of variables. The joint small-slack tail, supported
-connected activity sum, larger retained debits and running step remain
-open.
+by a one-link change of variables. A larger collective Haar move and
+disjoint shell comparison control the same tails for a free box with
+boundary slack and for many isolated near-boundary faces. The
+mutually constrained shell tail, supported connected activity sum,
+larger retained debits and running step remain open.
 
 `has_full_guardedPairIncidence_budget` in
 [WilsonWindingSupportBudget.lean](WilsonWindingSupportBudget.lean)
@@ -4974,6 +4976,12 @@ second set of pivots to depend on the solved first layer through
 measurable prefixes and suffixes. The scalar slack and derivative
 power bounds are in
 [PolynomialCutoff.lean](../../Analysis/PolynomialCutoff.lean).
+`norm_radialWord_sub_one_le` bounds the chord along a radial scaling
+of an actual ordered word with fixed unitary interleaves. It uses
+the derivative bound `norm_iteratedDeriv_radialWord_le` with the sum
+of the angular speeds as its base. The manuscript applies it in
+a local tree chart to restore slack on overlapping interior faces
+while charging every changed boundary cutoff and the Haar Jacobian.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group
