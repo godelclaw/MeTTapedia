@@ -1,0 +1,167 @@
+/-
+Copyright (c) 2026 Oruzi. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Oruzi
+-/
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.MeasureTheory.Function.LocallyIntegrable
+import Mathlib.Topology.ContinuousMap.Algebra
+import Mathlib.Tactic.Linarith
+
+/-!
+# Normalization with local good cutoffs
+
+A one-mark estimate under arbitrary cutoffs outside its neighborhood
+controls the normalization when nearby cutoffs are imposed as well.
+The proof is the finite avoidance induction for the lopsided local lemma,
+applied directly to continuous cutoff weights taking values in [0,1].
+-/
+
+open MeasureTheory
+open scoped BigOperators
+
+set_option autoImplicit false
+
+namespace Mettapedia.ProbabilityTheory.CutoffAvoidance
+
+variable {ι X : Type*}
+variable [TopologicalSpace X] [CompactSpace X] [MeasurableSpace X] [BorelSpace X]
+variable (μ : Measure X) [IsFiniteMeasure μ]
+
+/-- The full integral of a mark times the chosen good cutoffs. The
+normalization for the cutoffs alone is obtained with mark 1. -/
+noncomputable def cutoffIntegral (g : ι → C(X, ℝ)) (M : C(X, ℝ)) (S : Finset ι) : ℝ :=
+  ∫ x, M x * ∏ i ∈ S, g i x ∂μ
+
+private lemma integrable_cutoff (g : ι → C(X, ℝ)) (M : C(X, ℝ)) (S : Finset ι) :
+    Integrable (fun x ↦ M x * ∏ i ∈ S, g i x) μ := by
+  apply Continuous.integrable_of_hasCompactSupport ?_ (HasCompactSupport.of_compactSpace _)
+  exact M.continuous.mul (continuous_finsetProd _ fun i _ ↦ (g i).continuous)
+
+private lemma cutoffIntegral_antitone {g : ι → C(X, ℝ)}
+    (hg : ∀ i x, g i x ∈ Set.Icc (0 : ℝ) 1)
+    {M : C(X, ℝ)} (hM : ∀ x, 0 ≤ M x) :
+    Antitone (cutoffIntegral μ g M) := by
+  intro S T hST
+  apply integral_mono (integrable_cutoff μ g M T) (integrable_cutoff μ g M S)
+  intro x
+  apply mul_le_mul_of_nonneg_left _ (hM x)
+  exact Finset.prod_le_prod_of_subset_of_le_one hST
+    (fun i _ ↦ (hg i x).1) (fun i _ _ ↦ (hg i x).2)
+
+omit [CompactSpace X] [BorelSpace X] [IsFiniteMeasure μ] in
+private lemma cutoffIntegral_nonneg {g : ι → C(X, ℝ)}
+    (hg : ∀ i x, g i x ∈ Set.Icc (0 : ℝ) 1)
+    {M : C(X, ℝ)} (hM : ∀ x, 0 ≤ M x) (S : Finset ι) :
+    0 ≤ cutoffIntegral μ g M S :=
+  integral_nonneg fun x ↦ mul_nonneg (hM x) (Finset.prod_nonneg fun i _ ↦ (hg i x).1)
+
+variable [DecidableEq ι]
+
+private lemma cutoffIntegral_insert_add (g : ι → C(X, ℝ)) {S : Finset ι} {i : ι}
+    (hi : i ∉ S) :
+    cutoffIntegral μ g 1 (insert i S) + cutoffIntegral μ g (1 - g i) S =
+      cutoffIntegral μ g 1 S := by
+  unfold cutoffIntegral
+  rw [← integral_add (integrable_cutoff μ g 1 (insert i S))
+    (integrable_cutoff μ g (1 - g i) S)]
+  apply integral_congr_ae
+  exact Filter.Eventually.of_forall fun x ↦ by
+    simp only [ContinuousMap.one_apply, ContinuousMap.sub_apply, Finset.prod_insert hi]
+    ring
+
+private lemma le_of_insert_steps (Z : Finset ι → ℝ) {r : ℝ} (hr : 0 ≤ r) (T : Finset ι) :
+    (∀ S ⊂ T, ∀ i ∉ S, r * Z S ≤ Z (insert i S)) →
+      ∀ S ⊆ T, r ^ (T.card - S.card) * Z S ≤ Z T := by
+  induction T using Finset.strongInductionOn
+  case _ T ih =>
+    intro hstep S hST
+    by_cases hEq : S = T
+    · subst S
+      simp
+    obtain ⟨i, hi, hSi⟩ := Finset.ssubset_iff_exists_subset_erase.mp
+      (Finset.ssubset_iff_subset_ne.mpr ⟨hST, hEq⟩)
+    have hErase := Finset.erase_ssubset hi
+    have hExp : T.card - S.card = ((T.erase i).card - S.card) + 1 := by
+      have hCard := Finset.card_le_card hSi
+      rw [Finset.card_erase_of_mem hi] at *
+      have hT : 0 < T.card := Finset.card_pos.mpr ⟨i, hi⟩
+      omega
+    rw [hExp, pow_succ, mul_comm (r ^ _) r, mul_assoc]
+    calc
+      _ ≤ r * Z (T.erase i) := mul_le_mul_of_nonneg_left
+        (ih _ hErase (fun U hU ↦ hstep U (hU.trans hErase)) S hSi) hr
+      _ ≤ Z T := by
+        simpa only [Finset.insert_erase hi] using
+          hstep _ hErase i (Finset.notMem_erase i T)
+
+/-- Adding any finite family of good cutoffs costs at most one factor r
+per cutoff, provided the bad mass at one site is at most ε times the
+partition with exterior cutoffs and ε ≤ (1-r) r^D. The neighborhoods
+may be directed and can depend on the parameters of the original law. -/
+theorem partition_ge_of_exterior_bounds (g : ι → C(X, ℝ))
+    (hg : ∀ i x, g i x ∈ Set.Icc (0 : ℝ) 1)
+    (N : ι → Finset ι) (D : ℕ) (hD : ∀ i, (N i).card ≤ D)
+    {r ε : ℝ} (hr : 0 ≤ r) (hr₁ : r ≤ 1) (hε : ε ≤ (1 - r) * r ^ D)
+    (hfar : ∀ i S, i ∉ S → Disjoint S (N i) →
+      cutoffIntegral μ g (1 - g i) S ≤ ε * cutoffIntegral μ g 1 S)
+    {S T : Finset ι} (hST : S ⊆ T) :
+    r ^ (T.card - S.card) * cutoffIntegral μ g 1 S ≤ cutoffIntegral μ g 1 T := by
+  let Z := cutoffIntegral μ g 1
+  suffices hstep : ∀ T i, i ∉ T → r * Z T ≤ Z (insert i T) by
+    exact le_of_insert_steps Z hr T (fun U _ ↦ hstep U) S hST
+  intro U
+  induction U using Finset.strongInductionOn
+  case _ U ih =>
+    intro i hi
+    let F := U \ N i
+    have hFU : F ⊆ U := Finset.sdiff_subset
+    have hDisj : Disjoint F (N i) := Finset.disjoint_sdiff.symm
+    have hF : r ^ (U.card - F.card) * Z F ≤ Z U :=
+      le_of_insert_steps Z hr U (fun T hT ↦ ih T hT) F hFU
+    have hCards : U.card - F.card ≤ D := by
+      have hCard := Finset.card_sdiff_add_card_eq_card hFU
+      have hNear : (U \ F).card ≤ (N i).card := Finset.card_le_card (by
+        intro j hj
+        by_contra h
+        exact (Finset.mem_sdiff.mp hj).2
+          (Finset.mem_sdiff.mpr ⟨(Finset.mem_sdiff.mp hj).1, h⟩))
+      have hBound := hNear.trans (hD i)
+      omega
+    have hZF : 0 ≤ Z F := cutoffIntegral_nonneg μ hg (fun _ ↦ zero_le_one) F
+    have hpow := pow_le_pow_of_le_one hr hr₁ hCards
+    have hSmall : ε * Z F ≤ (1 - r) * Z U := calc
+      _ ≤ ((1 - r) * r ^ D) * Z F := mul_le_mul_of_nonneg_right hε hZF
+      _ ≤ (1 - r) * Z U := by
+        rw [mul_assoc]
+        apply mul_le_mul_of_nonneg_left _ (sub_nonneg.mpr hr₁)
+        exact (mul_le_mul_of_nonneg_right hpow hZF).trans hF
+    have hBad : cutoffIntegral μ g (1 - g i) U ≤ (1 - r) * Z U :=
+      (cutoffIntegral_antitone μ hg (fun x ↦ sub_nonneg.mpr (hg i x).2) hFU).trans
+        ((hfar i F (fun h ↦ hi (hFU h)) hDisj).trans hSmall)
+    have hJoin := cutoffIntegral_insert_add μ g hi
+    change Z (insert i U) + cutoffIntegral μ g (1 - g i) U = Z U at hJoin
+    linarith
+
+omit [DecidableEq ι] in
+/-- A bound for a nonnegative mark with exterior cutoffs survives imposing
+the remaining cutoffs. The denominator is the actual fully cut partition. -/
+theorem marked_ratio_le {g : ι → C(X, ℝ)}
+    (hg : ∀ i x, g i x ∈ Set.Icc (0 : ℝ) 1)
+    {M : C(X, ℝ)} (hM : ∀ x, 0 ≤ M x)
+    {F T : Finset ι} (hFT : F ⊆ T) {r K : ℝ} (hr : 0 < r) (hK : 0 ≤ K)
+    (hF : 0 < cutoffIntegral μ g 1 F)
+    (hT : r ^ (T.card - F.card) * cutoffIntegral μ g 1 F ≤ cutoffIntegral μ g 1 T)
+    (hmark : cutoffIntegral μ g M F ≤ K * cutoffIntegral μ g 1 F) :
+    cutoffIntegral μ g M T / cutoffIntegral μ g 1 T ≤ K / r ^ (T.card - F.card) := by
+  have hp : 0 < r ^ (T.card - F.card) := pow_pos hr _
+  have hz := (mul_pos hp hF).trans_le hT
+  apply (div_le_iff₀ hz).mpr
+  calc
+    _ ≤ K * cutoffIntegral μ g 1 F :=
+      (cutoffIntegral_antitone μ hg hM hFT).trans hmark
+    _ = (K / r ^ (T.card - F.card)) *
+        (r ^ (T.card - F.card) * cutoffIntegral μ g 1 F) := by field_simp
+    _ ≤ _ := mul_le_mul_of_nonneg_left hT (div_nonneg hK hp.le)
+
+end Mettapedia.ProbabilityTheory.CutoffAvoidance
