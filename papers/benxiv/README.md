@@ -1753,7 +1753,11 @@ its mass outside the local small-angle chart at bounded log partition
 change for every torus above a fixed side length. The erasure-score
 variance there grows at least quadratically with inverse coupling. Lean
 checks the probability estimates and the Wilson comparison is analytic.
-Thermal-size escape from the locally rough branch remains open.
+A rational periodic trial has a nonzero force when one physical face is
+opened. Exact Haar pivot coordinates permit integration over two
+conjugate rough neighborhoods and give a linear log-weight gain on that
+part of the fiber. The full response still depends on its normalized
+mass. Thermal-size escape from the locally rough branch remains open.
 
 ## Status discipline
 

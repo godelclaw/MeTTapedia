@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6d771937042ec5a519c6f707273c4d8ea2e5a049/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6d771937042ec5a519c6f707273c4d8ea2e5a049/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6d771937042ec5a519c6f707273c4d8ea2e5a049/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6d771937042ec5a519c6f707273c4d8ea2e5a049/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2809ad6fa9a0bed127e752be79c21d9ec5a864b7/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2809ad6fa9a0bed127e752be79c21d9ec5a864b7/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2809ad6fa9a0bed127e752be79c21d9ec5a864b7/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2809ad6fa9a0bed127e752be79c21d9ec5a864b7/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -267,8 +267,11 @@ fields near the erasures then gives a comparison that requires only
 a logarithmic small-angle neighborhood \eqref{eq:ym-local-chart-escape}.
 It pays the escape on that local chart even at the matched endpoint
 and removes the upper volume constraint from the rough-core trial.
-The attached shapes outside this local chart and the physical
-cutoff rotations remain part of the signed reserve.
+A physical face variation then exhibits a linear response on
+integrated conjugate rough neighborhoods. Its unrestricted effect
+is controlled by their normalized mass in the full face fiber
+\eqref{eq:ym-rough-face-integrated-cusp}. The general attached
+shapes and their cutoff rotations remain part of the signed reserve.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -30158,6 +30161,266 @@ This concerns the matched erasure parameter. In particular,
 normalizing a small change of the complete partition can still
 leave a large fluctuation of the corresponding score.
 
+\paragraph{A physical face response after integrating two rough profiles.}
+\label{par:ym-rough-face-force}
+Use identity retention, zero source, \(\beta'=\beta\) and
+both widths \(4\beta\). Fix the erasure parameter
+\(\lambda=987/1000\). In the matched law its classical
+cost in aligned units is
+\[
+ C_\lambda(Y,U)=S_W(Y)+4(1-\lambda)g(U\mid Y)
+       +4\lambda g(U^\circ\mid Y)+4g(1\mid U)
+       +\lambda[E^\natural(U)-E^\natural(U^\circ)] .
+\]
+Here \(g\) is the unsplit classical soft penalty in
+\eqref{eq:ym-collar-reverse-trial-cost}. At finite
+\(\beta\), the negative log of the exact weight is
+\(\beta C_\lambda\) plus the radial normalizer corrections
+of both kernels. The incoming correction is independent
+of the current targets. Every term of the completed
+winding reference enters the last difference.
+
+\emph{A face holonomy as an exact Haar coordinate.}
+At the cell of parity \((0,0,1,1)\), each of its six
+positive plaquettes has a distinct non-tree pivot link.
+Each pivot occurs once in its assigned face and misses the
+other five selected face words. The exact arithmetic below
+checks these incidences. For an ordered face
+\(a v^{\pm1} b\) the constant prefix and suffix use only
+nonpivot variables, once those other variables are fixed.
+To give the face value \(H\), solve
+\(v=(a^{-1}H b^{-1})^{\pm1}\) using its orientation.
+Left and right translation and inversion preserve Haar.
+The product formula for these six faces is checked by
+\path{holonomy_solvePivot} and \path{integral_solvePivots}
+in \ymlean{WilsonCutoffHolonomy}. Thus the partition in
+the remaining variables is the actual density relative to
+product Haar on the six face holonomies. Its value at
+identity holonomies uses the continuous version prescribed
+by this chart.
+
+Open only the \((0,2)\) face, with group value
+\(e^{h I}\) in a fixed Cartan direction \(I\), keeping
+the other five identities. Its pivot is the positive
+link \(((1,0,1,1),2)\). It is outside the erased set,
+which is the union of the rooted supports of the six
+faces at the seed of parity \((1,0,0,0)\) and its
+retained-cell translates. The good cutoff at the chosen
+cell is one along the segment \(|h|\leq\theta/4\).
+All the nonpivot variables in this face fiber can still
+be integrated over their product Haar measure.
+
+\emph{An exact nonzero force for the Wilson weights.}
+The
+\href{https://github.com/godelclaw/MeTTapedia/blob/2809ad6fa9a0bed127e752be79c21d9ec5a864b7/tools/yang-mills/matched_collar_face_force.json}{rational field values}
+use periods two and four for the current and older
+fields. The
+\href{https://github.com/godelclaw/MeTTapedia/blob/2809ad6fa9a0bed127e752be79c21d9ec5a864b7/tools/yang-mills/matched_collar_face_force.py}{force certificate}
+checks them in one Cartan circle, including the exact
+ordered face pivots and the sixteen-path means with
+their rooted tree connectors. The norm of every path
+mean at this field is greater than \(4/5\). A seed
+plaquette has squared chord greater than \(9/25\).
+Opening the same face in each repeated cell varies its
+pivot by left multiplication by \(e^{h I}\) in these
+Cartan fields. The per-cell derivative uses the exact
+incoming pairing, the outgoing norm and pairing, and
+both winding energies before subtraction. To compute
+the winding derivative, differentiate its sign-frequency
+trace, replacing \(|\widehat c|^2\) by
+\(2\operatorname{Re}\langle\widehat c,\widehat c'\rangle\).
+The norm derivative for each affected mean uses
+\(\operatorname{Re}\langle M,M'\rangle/\|M\|\).
+Its denominator is enclosed by integer square root
+rounding. The Fourier coefficients, pairings
+and all other products are rational.
+
+In units of \(2^{-64}\) the derivative interval is
+\( [3560616580295915186,3560616580295915187] \).
+In the same units the classical cost at \(h=0\) is
+in \([ -32668429883254783,-32668429883252512 ]\).
+In particular,
+\begin{equation}\label{eq:ym-rough-face-force-certificate}
+ C_\lambda(0) < -1/1000,\qquad
+        19/100 < \partial_h C_\lambda(0) < 1/5
+        \qquad\text{per retained cell.}
+\end{equation}
+Numerical optimization in the same periodic Cartan
+family found this direction after reoptimizing the
+other coordinates. The certificate uses the stored
+field and these strict bounds independently of any
+assumption about an optimizer elsewhere in the Haar
+domain.
+
+\emph{Localization and both conjugate profiles.}
+At the exact periodic field, translation invariance
+of the full cost makes its single-pivot derivative
+in any cell equal to the per-cell derivative above.
+Choose one such cell inside a fixed large cube of
+retained cells and keep the erasures only at the
+seed sites of that cube. The current and older field
+in a neighborhood of the pivot use the same trial.
+Every short factor read by the derivative lies in that
+neighborhood. With the neighborhood sufficiently large,
+the complete absolute derivative row for winding words
+leaving it is as small as desired, uniformly over
+exterior fields and volumes. This follows by counting
+such words at the pivot and spending their exponential
+word moment, for both \(U\) and \(U^\circ\).
+The same choice puts every erased link read by the
+remaining word templates inside the cube, with exactly
+the repeated erasure pattern. It is enough to impose
+one good cell at the tested parity. Additional good
+cut factors that miss all six pivots can be used if
+they leave positive weight in the specified profiles.
+
+Allow a fixed small open neighborhood \(B_+\) of
+the trial for the free roots in the neighborhood of
+the pivot. Reconstruct the six pivots from the face
+values, leaving the distant free fields arbitrary.
+The finite short and truncated winding factors now
+vary continuously, including in non-Cartan directions.
+The uniform tail and the margin in
+\eqref{eq:ym-rough-face-force-certificate} give a
+positive radius \(h_0\) such that
+\(\partial_h C_\lambda\geq1/6\) on \(B_+\) for
+\(|h|\leq h_0\), with every changed mean of radius
+at least \(1/2\). The actual pivot curve
+\(a^{-1}e^{hI}b^{-1}\) has a fixed unit left frame
+at each choice of the other variables. Its frame
+is the conjugate of \(I\) by \(a^{-1}\).
+The bounds were taken before the volume, the coupling
+and the arbitrary distant values. The tested
+seed remains rough on \(B_+\).
+
+Conjugation by a unit imaginary quaternion orthogonal
+to \(I\) sends \(I\) to \(-I\). Let \(B_-\) be the
+conjugate of \(B_+\) in the free variables. Choose the
+neighborhoods disjoint. At \(h=0\) conjugation preserves
+all six fixed face values, normalized kernels, winding
+energy, erasures to identity and good cutoffs. It
+matches their two exact Haar masses. Along \(h\) it
+reverses the sign of the force. Since only finitely
+many outgoing kernel rows read the pivot, the bounds
+\path{radialRemainder_deriv_abs_le} and
+\path{radialRemainder_curve_second_bound} give a
+uniform \(O(1)\) bound on the first and second
+normalizer responses there. The classical second
+response is uniformly bounded by the word moment
+and the same short-factor regularity. If \(H_\beta\)
+is the exact negative log weight in aligned units,
+then above a fixed coupling floor
+\(\partial_h H_\beta\geq\beta/8\) on \(B_+\),
+\(\partial_h H_\beta\leq-\beta/8\) on \(B_-\),
+and \(|\partial_h^2 H_\beta|\leq C\beta\) on their
+union. These claims include the actual radial
+normalizers. The cutoff at the opened face stays on
+its plateau, and the other good factors are fixed
+functions of the integrated variables.
+
+Write \(B=B_+\cup B_-\), let \(Z_B(h)\) integrate
+the exact weight over this union, and let \(Z(h)\)
+integrate the full face fiber. Both integrals retain
+all common good cuts. Set \(b_\beta=Z_B(0)/Z(0)\).
+For \(|h|\leq\min(h_0,\theta/4)\), integrating the
+one-sided force on the favored branch gives
+\begin{equation}\label{eq:ym-rough-face-integrated-cusp}
+ \frac{Z_B(h)}{Z_B(0)}\geq\tfrac12 e^{\beta|h|/8},
+   \qquad
+ \frac{Z(h)}{Z(0)}\geq\tfrac12 b_\beta e^{\beta|h|/8}.
+\end{equation}
+These are comparisons of integrals over open full-group
+neighborhoods of rough configurations, including the
+unrestricted older and current exterior. At zero face
+angle, the mean score under the normalized union law
+vanishes by the exact conjugation symmetry. Its squared
+score is at least \(\beta^2/64\). The signed response
+identity therefore gives, after raising the floor,
+\begin{equation}\label{eq:ym-rough-face-variance}
+ \left.\frac{d^2}{dh^2}\log Z_B(h)\right|_{h=0}
+   =\operatorname{Var}_{B,0}(H_\beta')
+        -\mathbb E_{B,0} H_\beta''\geq\beta^2/128 .
+\end{equation}
+Smoothness and differentiated integration on the union
+follow from the one-pivot contact bounds at every point
+in it. The derivative is a physical face variation,
+with the exact root coordinate solved by Haar transport.
+
+\emph{The mass comparison required for unrestricted escape.}
+At \(h=\theta/4\), a quadratic upper bound on
+\(\log[Z(h)/Z(0)]\) with debit \(O(p^2|D|+1)\) would
+force \(b_\beta\leq e^{-p\sqrt\beta/64}\) eventually
+for the fixed erasure cube. This follows directly from
+\eqref{eq:ym-rough-face-integrated-cusp}, since
+\(\beta|h|/8=p\sqrt\beta/32\) and the proposed debit
+is \(O(p^2|D|)\). With the single good cell, the
+negative classical trial also gives an exponentially
+large branch weight relative to the unmodified face
+partition \(Z_{\lambda=0}(0)\). Use the same field in
+a fixed cube of side \(b\) in the construction of
+\eqref{eq:ym-localized-rough-pressure}, with the local
+profile in \(B_+\) and all six face coordinates at
+identity. Take \(b\) so that the surface error is at
+most \(b^4/2000\). The fixed-region Haar tube and
+radial corrections then give
+\(Z_B(0)/Z_{\lambda=0}(0)\geq e^{\beta b^4/4000}\)
+at a uniform floor. The mass \(b_\beta\) uses the
+full matched partition and depends on the other
+competing profiles.
+
+If a classical minimum
+of the full zero-face fiber is in \(B\) with the
+other imposed good faces flat, its contribution gives
+\(b_\beta\geq c\beta^{-N}\) at fixed finite geometry.
+To see this, take the radius-\(\beta^{-1}\) Haar tube
+about the minimum. The bare, soft and winding
+classical costs are Lipschitz there and the good cuts
+are on their plateaus. Each radial correction in
+aligned units lies between zero and \(O(1+\log\beta)\),
+using the Haar cap of width \(O(\beta^{-1/2})\) at the
+aligned target in its normalization. The denominator
+is at most the exponential of minus \(\beta\) times
+the attained minimum. The tube and the finite set of
+radial factors therefore give the polynomial mass.
+
+There is also a zero-temperature test at fixed geometry.
+With only the six specified face coordinates fixed, let
+\(m(h)=\min C_\lambda(h,\cdot)\), and let \(\mathcal M\)
+be its set of minimizing profiles at \(h=0\). Suppose
+the changed path means have positive radii on \(\mathcal M\).
+Compactness puts the small-\(h\) minimizers in a
+neighborhood of \(\mathcal M\) with uniformly regular
+first derivatives. Testing at any profile in \(\mathcal M\)
+gives the upper difference quotient for \(m\). Testing
+at a minimizing profile for each positive \(h\) gives
+the lower difference quotient, since its cost at zero
+is at least \(m(0)\). Passing to a convergent subsequence
+and using the joint continuity of the derivative gives
+\[
+ m'(0+) = \min_{x\in\mathcal M}\partial_h C_\lambda(0,x)
+         = -\max_{x\in\mathcal M}|\partial_h C_\lambda(0,x)| .
+\]
+The last equality uses conjugation. The compact
+maximization theorem of Danskin recalled in
+\cite[Theorem~1]{bernhard-rapaport-danskin} assumes
+joint continuity and continuous parameter derivatives
+on a compact profile space. The proof just given
+uses those derivatives near the minimizing set.
+With just the single good cell, the finite-volume
+Haar tube estimate also gives
+\[
+ -\lim_{\beta\to\infty}\beta^{-1}\log b_\beta
+     =\inf_{x\in B} C_\lambda(0,x)-m(0).
+\]
+For the upper and lower exponential rates use the
+global radial bound and a Haar neighborhood of any
+profile within an arbitrarily small cost of the
+infimum. Thus the numerical optimization must be
+compared with the unrestricted minimum even at one
+fixed geometry. The full good-tube escape estimate
+requires that comparison with the physical cuts
+along the tube as well.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -37950,7 +38213,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/6d771937042ec5a519c6f707273c4d8ea2e5a049/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{6d77193704}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/2809ad6fa9a0bed127e752be79c21d9ec5a864b7/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{2809ad6fa9}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -38184,6 +38447,13 @@ restricted square-root event bound with its full normalizer.
 Equations~\eqref{eq:ym-localized-crossing-all-volume} and
 \eqref{eq:ym-localized-crossing-variance} apply the local bound to
 arbitrary volumes above the fixed floor of the localized trial.
+The pivot-coordinate theorems of \ymlean{WilsonCutoffHolonomy}
+allow the physical holonomy to be used as an exact Haar coordinate.
+The force certificate \eqref{eq:ym-rough-face-force-certificate}
+is rational arithmetic on a periodic Cartan field. Localization and
+conjugation give \eqref{eq:ym-rough-face-integrated-cusp} and
+\eqref{eq:ym-rough-face-variance} analytically on open full-group
+neighborhoods. The unrestricted response retains their normalized mass.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
@@ -41432,6 +41702,10 @@ Moscow Mathematical Journal \textbf{4} (2004), 511--522.
 \emph{A rigorous theory of finite-size scaling at first-order phase transitions},
 Journal of Statistical Physics \textbf{61} (1990), 79--119.
 \url{https://doi.org/10.1007/BF01013955}.
+\bibitem{bernhard-rapaport-danskin} P.~Bernhard and A.~Rapaport,
+\emph{On a theorem of Danskin with an application to a theorem of Von Neumann--Sion},
+Nonlinear Analysis \textbf{24} (1995), 1163--1181.
+\url{https://doi.org/10.1016/0362-546X(94)00186-L}.
 \bibitem{abdesselam-rivasseau-forest} A.~Abdesselam and V.~Rivasseau,
 \emph{Trees, forests and jungles: a botanical garden for cluster expansions},
 Theorems~III.1 and IV.5 and Section~V.A.
