@@ -6,6 +6,7 @@ Authors: Oruzi
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceCollarExpansion
 import Mettapedia.QuantumTheory.YangMills.WilsonReplicaExterior
 import Mettapedia.QuantumTheory.YangMills.WilsonMatchedKernelForce
+import Mettapedia.QuantumTheory.YangMills.WilsonGibbsCumulants
 
 /-!
 # Mixed response of the incoming Wilson law
@@ -15,6 +16,10 @@ actual normalized kernel. The mixed logarithmic response therefore uses
 only the covariance of the two local scores under the same full-Haar
 posterior. Short rotation rectangles stay in the regular retained-field
 class without changing the conditional measure.
+
+The normalized response along an affine comparison of collar costs keeps
+the trial-subtracted contact, all three covariance terms and the third
+cumulant.
 -/
 
 noncomputable section
@@ -861,5 +866,52 @@ theorem centralSeam_hessian_fderiv_eq_zero {n : ℕ} (u : Fin 4 → SU2)
   exact Finset.sum_eq_zero (fun μ _ => hsingle μ)
 
 end CentralSeam
+
+section SignedInterpolation
+
+open WilsonBlockElimination (thirdCumulant interpolationWeight interpolationWeight_pos)
+
+variable {X : Type*} [TopologicalSpace X] [CompactSpace X]
+  [MeasurableSpace X] [BorelSpace X] (μ : Measure X) [IsProbabilityMeasure μ]
+
+/-- Signed change of the second free-energy response along the exponential
+interpolation of two costs. The response marks of the cost difference may
+include the exact common-trial subtraction. -/
+theorem hasDerivAt_signedInterpolationHessian
+    (R H F G J B D L : C(X, ℝ)) (t : ℝ) :
+    HasDerivAt (fun s => expectation μ (interpolationWeight R H s) (J + s • L) -
+        covariance μ (interpolationWeight R H s) (F + s • B) (G + s • D))
+      (expectation μ (interpolationWeight R H t) L -
+        covariance μ (interpolationWeight R H t) B (G + t • D) -
+        covariance μ (interpolationWeight R H t) (F + t • B) D -
+        covariance μ (interpolationWeight R H t) (J + t • L) H +
+        thirdCumulant μ (interpolationWeight R H t) (F + t • B) (G + t • D) H) t := by
+  have := nonempty_of_isProbabilityMeasure μ
+  have hWeight : Continuous (fun z : ℝ × X => interpolationWeight R H z.1 z.2) := by
+    simp only [interpolationWeight, ContinuousMap.coe_mk]
+    fun_prop
+  have hAffine (A C : C(X, ℝ)) : Continuous (fun z : ℝ × X => (A + z.1 • C) z.2) := by
+    simp only [ContinuousMap.add_apply, ContinuousMap.smul_apply, smul_eq_mul]
+    fun_prop
+  have hdWeight (s : ℝ) (x : X) : HasDerivAt (fun u => interpolationWeight R H u x)
+      (-(1 : ℝ) * (interpolationWeight R H s x * H x)) s := by
+    convert (((hasDerivAt_const s (R x)).add ((hasDerivAt_id s).mul_const (H x))).neg.exp)
+      using 1 <;> simp [interpolationWeight]
+  have hdAffine (A C : C(X, ℝ)) (s : ℝ) (x : X) :
+      HasDerivAt (fun u : ℝ => (A + u • C) x) (C x) s := by
+    simpa only [ContinuousMap.add_apply, ContinuousMap.smul_apply, smul_eq_mul, id_eq, one_mul,
+      Pi.add_apply, zero_add] using! ((hasDerivAt_id s).mul_const (C x)).const_add (A x)
+  have h := WilsonBoundaryResponse.hasDerivAt_logPartitionHessian μ 1
+    (interpolationWeight R H) (fun _ => H) (fun s => F + s • B) (fun s => G + s • D)
+    (fun s => J + s • L) (fun _ => B) (fun _ => D) (fun _ => L)
+    hWeight (H.continuous.comp continuous_snd) (hAffine F B) (hAffine G D) (hAffine J L)
+    (B.continuous.comp continuous_snd) (D.continuous.comp continuous_snd)
+    (L.continuous.comp continuous_snd) hdWeight (hdAffine F B) (hdAffine G D) (hdAffine J L)
+    t (interpolationWeight_pos R H t)
+  simp only [one_pow, one_mul] at h
+  refine (h.neg.congr_deriv (by ring)).congr_of_eventuallyEq ?_
+  exact Filter.Eventually.of_forall (fun s => by simp only [Pi.neg_apply]; ring)
+
+end SignedInterpolation
 
 end Mettapedia.QuantumTheory.YangMills.WilsonIncomingMixedResponse
