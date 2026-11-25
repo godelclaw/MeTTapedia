@@ -4702,6 +4702,16 @@ normalizers and pays the actual path supports of the direct
 winding interactions across separated regions. The normalized
 reference partition for separated regions has an explicit scalar
 comparison with a product of the exact single-region partitions.
+The [centered radial bound](WilsonReferenceCenteredCoercivity.lean)
+pays the exact kernel correction even when a final mean is zero.
+At flat retention, centering gives an analytic selected-set mass
+moment for the full reference and actual two-kernel laws, uniform
+in region and thermal window size. For the reference on bounded
+separated regions it gives a connected inverse for the direct
+winding interface at each fixed exterior.
+The exact flat Schur form also gives a first exterior comparison
+of the centered reference partitions and probabilities at eight
+times the frozen rate.
 The connected expansion with actual support cardinalities and
 all boundary words remains open.
 

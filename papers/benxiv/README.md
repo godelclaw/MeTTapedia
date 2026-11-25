@@ -1591,8 +1591,15 @@ suppression per seed. The energy weight pays the path supports
 of direct winding terms across separated regions. For a thermal
 exterior, a separate two-sided bound compares the scalar reference
 partition to the product of the exact regional partitions.
+A common stationary trial gives a volume-uniform centered
+selected-set moment under the complete reference and actual
+two-kernel laws, each at its own center. The reference also gives
+a connected expansion for the inverse of the direct winding
+interface of bounded separated collars at fixed exterior.
+The center and the single-region partitions remain explicit.
 The connected support estimate for the older integral and the
-inverse reference normalization remains open.
+exterior dependence of the inverse reference normalization
+remains open.
 
 ## Status discipline
 

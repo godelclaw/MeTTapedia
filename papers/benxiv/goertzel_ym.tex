@@ -42,10 +42,10 @@
 \title{Exact Wilson Blocking and the Yang--Mills Route\\
 Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
-\date{24 November 2026}
+\date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3b864590d0aceeb4e57b9a4519ecb993ba66b565/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3b864590d0aceeb4e57b9a4519ecb993ba66b565/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/02c785537816e04413dcea71ca0bf6136f91ffda/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/02c785537816e04413dcea71ca0bf6136f91ffda/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -205,9 +205,10 @@ the trial-relative scores and ordered contacts this bounds the
 first four normalized responses of one bad seed to held roots
 outside its support at flat retention. For a union of seed collars,
 the same actual law gives an energy-weighted four-response bound
-with exponential suppression per seed. The direct winding factors
-and the scalar reference normalization can be controlled across
-separated collars. The connected activity expansion remains open.
+with exponential suppression per seed. A centered reference
+comparison gives a connected inverse for direct winding insertions
+across bounded separated collars at fixed exterior.
+The full activity expansion remains open.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -19653,6 +19654,708 @@ $z_j$ and all winding factors. A connected support expansion
 of the inverse normalization and control of its remote
 ordered words still require a separate estimate.
 
+\paragraph{The exact centered reference law on an arbitrary region.}
+\label{par:ym-centered-full-reference}
+Keep the complete marked cost $\mathcal V$ of
+\eqref{eq:ym-reference-uniform-region-cost}, with every
+outgoing kernel normalizer included, at flat retention.
+Let $D$ be the free current roots and hold the other roots
+at angles at most $h_{\rm pin}$ from the aligned lift. There are
+constants $C_{\rm ctr},\sigma_{\rm r},H_{\rm r}>0$, a fixed allowed pin
+radius and a lower coupling threshold, all before volume,
+$D$, fields, $\beta'\in[\beta-b,\beta]$ with $\beta\geq2b$,
+and source selection. There is an actual stationary field
+$m$ with the prescribed pins and $\|\log m_i\|\leq C_{\rm ctr}h_{\rm pin}$
+on $D$. Write the current free roots as $u_i m_i$. Then
+under the exact probability law with density proportional
+to $e^{-\mathcal V}$ on $D$,
+\begin{equation}\label{eq:ym-centered-actual-reference-moment}
+ \log \mathbb E_{\rm ref}\exp\!\left(\sigma_{\rm r}\beta
+              \sum_{i\in S}\psi(u_i)\right)
+       \leq H_{\rm r}|S| \qquad(S\subseteq D).
+\end{equation}
+The constant $H_{\rm r}$ is independent of the pin radius.
+In particular the thermal pins $h_{\rm pin}=2p/\sqrt\beta$ are
+allowed for sufficiently large $\beta$ at fixed $p_0$.
+This is a full group integral. The center is used in the
+observable and the Haar translation.
+
+\emph{Existence of the common center.}
+Write $\mathcal V=\beta F+\mathcal N$, where $F$ uses
+$(\beta'/\beta)(E_0-tE_{k,T})$ and the classical soft
+penalties of strength $4$. The exact radial correction is
+$\mathcal N=\sum_\ell\varphi_s(\|M_\ell\|)$ with
+$\varphi_s(r)=\text{\path{radialRemainder}}(s,r)$, by
+\path{relativeKernelCost_eq} of \ymlean{SU2WilsonAveragedNormalizer}.
+At the fully aligned reference $F=0$ and the first
+variations of $F$ and $\mathcal N$ vanish. In fact
+\[
+ c_D\sum_i\psi(u_i)\leq F(u)\leq C_{\rm cl}\sum_i\psi(u_i),
+ \qquad C_{\rm cl}=512\,\text{\path{referenceUpper}}+1,
+\]
+with $c_D$ from \eqref{eq:ym-reference-uniform-region-cost}.
+The bounds use the exact complete reference floor, its
+selected source reserve and the soft penalty, with the
+entire exterior set to the aligned reference in this
+display. In particular the simultaneous logarithmic
+Hessian $P=F''(0)$ obeys $P\geq c_D\,{\rm Id}$.
+
+Use the fixed rate $\eta$ in the root metric.
+The normalized kinetic contacts through degree three
+have a common row budget
+\[
+ B_E=e^3(1+\sigma_E)\left(12\lambda_W 4^6 e^{4\eta}
+             +24e^{\delta/2}6!(64/\delta)^6 B_\delta^2\right).
+\]
+Here a row fixes one derivative slot, sums the other
+slots and weights each term by the exponential of
+$\eta$ times its support diameter. This also bounds the
+corresponding mixed rotation contacts at arbitrary roots.
+For a winding pair the three derivative slots cost $L^3$,
+the two additional root sums cost $L^2$, and incident
+translated anchors cost $L$. The coefficient and
+frequency sum are those of
+\eqref{eq:ym-sourced-wide-contact-row}. In logarithmic
+coordinates, differentiated letters of orders totaling
+at most three add at most $e^3$ by the exponential
+series. The short Wilson term has the indicated row
+bound with six incident plaquettes. These counts use
+all selected factors, with their literal ordered paths.
+
+On the logarithmic ball $\sup_i\|z_i\|\leq1/80$, all means
+are within $1/8$ of the aligned unit mean, by the
+ten-letter bound. On $\|q\|\geq1/2$ the norm has first,
+second and third derivative bounds $1,4,24$, respectively.
+The same last two bounds hold for
+$q\mapsto\|q\|-\langle V_\ell,q\rangle$, with first bound $2$.
+The radial remainder has $|\varphi_s'|\leq16$ and
+$|\varphi_s''|\leq416$ there, by
+\ymlean{SU2WilsonAveragedNormalizerHessian}.
+With $d_K=67$, one may consequently take
+\[
+ J=B_E+2^{25}d_K\,33^2 e^{4\eta}
+\]
+as both a weighted Hessian row for $F$ and $\mathcal N$,
+and the coefficient in the weighted row comparison
+$\|F''(z)-P\|_{\mathrm{row},\eta}\leq J\|z\|_\infty$.
+The row norm here sums the norms of the real
+three-dimensional matrix blocks, with weight
+$e^{\eta d(i,k)}$. For the comparison the third
+chain derivative of a soft row costs at most
+$4(24+3\cdot4+2)e^3 10^3$ before the two slot sums.
+For the radial row the second chain derivative costs at
+most $(416+16(4+1))e^2 10^2$. There are at most $33$
+roots per support and $d_K$ incident rows per root.
+
+The principal matrix $P_{DD}$ has uniform inverse
+supremum norm. Set
+\[
+ a=\min(\eta/2,\eta c_D/(4J)),\qquad
+ A_{\rm inv}=2N(a)/c_D .
+\]
+Conjugation by $e^{a d(i,o)}$ changes the matrix in
+counting norm by at most $aJ/\eta$, by the Schur test
+on rows and columns and
+$e^{a d}-1\leq(a/\eta)(e^{\eta d}-1)$.
+The inverse block is therefore bounded by
+$2 e^{-a d(i,k)}/c_D$. Its supremum operator norm on
+the product of the free vector spaces is at most
+$A_{\rm inv}$, uniformly also under restriction of $D$.
+
+With $C_{\rm ctr}=4A_{\rm inv}J+2$, solve the pinned stationary
+equation in the ball of radius $C_{\rm ctr} h_{\rm pin}$ by the map
+$x\mapsto x-P_{DD}^{-1}\nabla_D(\mathcal V/\beta)(x,z_P)$,
+where $z_P$ are the pinned logarithms. Its value at
+zero has norm at most $2 A_{\rm inv}J h_{\rm pin}$ since the
+all-aligned force vanishes and $\beta\geq1$. Its
+Lipschitz constant is at most
+$A_{\rm inv}J(C_{\rm ctr} h_{\rm pin}+\beta^{-1})$. Thus it maps the
+closed ball into itself with constant at most $1/2$
+when $C_{\rm ctr} h_{\rm pin}\leq\min(1/80,1/(4 A_{\rm inv}J))$ and
+$\beta\geq\max(1,4 A_{\rm inv}J)$. This gives the exact
+stationary center. For any subset of the free roots
+the same center is stationary after fixing all other
+roots at their values in $m$.
+
+For two admissible pin choices write $z,z'$ for their
+logarithms and $m(z),m(z')$ for the centers in the same
+rooted chart. Average the normalized full Hessian on
+the logarithmic segment between the two complete fields.
+Its $DD$ block differs from $P_{DD}$ by at most
+$1/(2A_{\rm inv})\leq c_D/4$ in counting norm, and
+its exponential row is at most $2J$. The same
+conjugation at rate $a$ gives an inverse entry bound
+$4e^{-a d(i,k)}/c_D$. Subtracting the two stationary
+equations gives the $DD$ inverse applied to the mixed
+$DP$ block times $z-z'$. Consequently
+\begin{equation}\label{eq:ym-reference-center-boundary}
+ \|\log m_i(z)-\log m_i(z')\|
+ \leq \frac{8J N(a/2)}{c_D}
+     \sum_{k\notin D} e^{-(a/2)d(i,k)}\|z_k-z'_k\|
+                       \qquad (i\in D).
+\end{equation}
+Here the triangle inequality extracts the displayed
+weight from the two matrix rows. This gives uniform
+first-order boundary locality at the stated rate.
+
+\emph{A full-group centered cost comparison.}
+Let $a_i$ be imaginary logarithms of the deviations $u_i$
+with lengths at most $\pi$, and use $a_i=0$ at the pins.
+For each kernel row put
+$A_\ell=10\sum_{i\in D\cap S_\ell}\|a_i\|$.
+On the rotation ray from the center the quaternion
+mean has speed at most $A_\ell$ and acceleration at
+most $A_\ell^2$. If $q_0,q_1$ are its endpoints and
+$v$ its initial velocity, the exact radial correction
+satisfies
+\[
+ \varphi_s(\|q_1\|)-\varphi_s(\|q_0\|)
+ -\varphi_s'(\|q_0\|)\frac{\langle q_0,v\rangle}{\|q_0\|}
+           \geq -24 A_\ell^2 .
+\]
+The endpoint $q_1$ may be zero. The radial function is
+convex on $\mathbb R$ since its second derivative is
+$s^2$ times a variance. Its supporting line at $\|q_0\|$
+has slope in $[-16,0]$. The norm difference above its
+tangent is bounded by $\|q_1-q_0\|^2/(2\|q_0\|)$, and
+$\|q_1-q_0-v\|\leq A_\ell^2/2$. This proves the lower
+bound, checked by \path{radialRemainder_centered_ray_lower}
+in \ymlean{WilsonReferenceCenteredCoercivity}.
+For an upper bound, if $A_\ell\leq1/8$ the entire ray
+has norm of the mean at least $3/4$ and the radial
+second derivative along it is bounded by $496 A_\ell^2$.
+Otherwise use $0\leq\varphi_s(r)\leq s(1-r)$ for
+$0\leq r\leq1$, and $|\varphi'_s(\|q_0\|)|\leq16$.
+The upper centered error is at most $4\beta+16 A_\ell
+\leq384\beta A_\ell^2$. The bound on the radial value
+follows from \path{relativeCost_upper_linear} at
+$q=r$, $V=1$.
+
+To compare the centered classical part to its all-aligned
+counterpart, interpolate the small shift $m$ along
+$\exp(h\log m)$, retaining the whole group ray
+$\exp(t a_i)\exp(h\log m_i)$ in each root. Write
+$r_0=\sup_i\|\log m_i\|\leq1/80$. The mixed
+$(1,2)$ derivative of the kinetic terms gives a
+difference of their values after subtracting their
+initial linear terms of size at most
+$\beta B_E r_0\sum_i\|a_i\|^2$. The count is the
+same third row, with the shift slot bounded by
+$r_0$ and the other two slots summed using
+$2\|a_i\|\|a_k\|\leq\|a_i\|^2+\|a_k\|^2$.
+For a soft row with $A_\ell\leq1/8$, the mixed
+$(1,2)$ derivative of the unscaled penalty has
+bound $38(10r_0)A_\ell^2$. Each differentiated
+letter contributes its own speed, and the norm
+derivative bounds give $24+3\cdot4+2=38$.
+If $A_\ell>1/8$, the two endpoint differences in
+the shift cost at most $4(10r_0)$ by the global
+$2$-Lipschitz bound. Its change in the initial
+linear term costs at most $6(10r_0)A_\ell$, since
+all means at $t=0$ stay regular across the shift.
+Both cases give $3040 r_0 A_\ell^2$ for the
+unscaled centered shift comparison. The total
+classical debit is at most
+$\beta C_m r_0\sum_i\|a_i\|^2$, with
+\[
+ C_{\rm row}=100\cdot33d_K,\qquad C_m=B_E+12160 C_{\rm row},
+ \quad C_-=24 C_{\rm row},\quad C_+=384 C_{\rm row}.
+\]
+Here $\sum_\ell A_\ell^2\leq C_{\rm row}\sum_i\|a_i\|^2$.
+The sum of the initial linear responses at $m$
+vanishes by stationarity of the complete cost,
+including its radial correction. At the aligned origin
+the classical cost has no linear response. With
+$\|a_i\|^2\leq(\pi^2/2)\psi(u_i)$, take
+$C_{\rm ctr} h_{\rm pin}\leq c_D/(2\pi^2(1+C_m))$ and
+$\beta\geq 2\pi^2 C_-/c_D$ as additional thresholds.
+Then for $M_D=\sum_{i\in D}\psi(u_i)$,
+\begin{equation}\label{eq:ym-centered-actual-reference-cost}
+ \beta c M_D\leq \mathcal V(um)-\mathcal V(m)
+                   \leq\beta C M_D,\qquad
+ c=c_D/2,\quad C=C_{\rm cl}+c_D/4+\pi^2 C_+/2 .
+\end{equation}
+The same bounds hold when only a subset of $D$
+is translated and the rest remain at the center.
+The lower bound identifies the center as the unique minimum
+in these rooted coordinates. The proof includes unrestricted
+relative angles in $D$.
+
+\emph{Mixed cost with unrestricted neighboring roots.}
+A rectangle between disjoint free sets $I,K$ based at $m$
+has an absolute bound
+$\beta\sum_{i\in I,k\in K}J_{ik}\|a_i\|\|a_k\|$
+with a nonnegative symmetric matrix whose exponential
+row is at most $J$. For the winding and Wilson energies
+use the contact sums above. For an outgoing kernel row
+write $A_I,A_K$ for the two sums of angles, with the
+factor ten as in $A_\ell$. When both are at most
+$1/8$, every rectangle point has mean norm at least
+$5/8$, and its mixed derivative costs at most
+$[4\beta(4+2)+496]A_I A_K\leq520\beta A_I A_K$.
+If one sum exceeds $1/8$, take the two differences
+in the other set. The exact normalized negative log
+kernel is $2s$-Lipschitz in its vector mean, by
+comparing the positive integrands of the two
+normalizers. The two differences cost at most
+$128\beta A_I A_K$. Thus $52000$ per pair in a
+kernel support suffices. Its row fits the short
+part of $J$, since the support diameter is at most four.
+This is a comparison of the literal normalized
+kernel, including zero means anywhere away from
+the trial.
+
+\emph{A selected-set moment with centered Haar variables.}
+For disintegration on $B\subseteq D$, subtract the
+trial with those roots equal to $m$ and the same full
+exterior. Write $Y=\sum_{k\in D\setminus B}
+e^{-\eta d(k,B)}\psi(u_k)$ and
+$v=c/(2\pi^2 J)$, $C_X=\pi^2 J/(4v)$. The mixed
+rectangle and Young's inequality perturb the aligned
+centered comparison for the interior by at most
+$\beta[(c/8)M_B+C_XY]$. The factor $Y$ comes from
+the exponential column row from $k$ into $B$.
+
+For nonempty $S$, let $B_j=\{i\in D:d(i,S)\leq j\}$.
+On $M_S\geq m_0>0$, choose $r$ maximizing
+$\lambda^{-j}M_{B_j}$ with $\lambda=1+\epsilon$,
+where
+\[
+ \epsilon=\min\!\left(\frac{1-e^{-\eta}}2,
+        \frac{c(1-e^{-\eta})^2}{64(C_X+1)}\right).
+\]
+Then $M_{B_r}\geq\lambda^r m_0$ and
+$M_{B_{r+j}}-M_{B_r}\leq(\lambda^j-1)M_{B_r}$.
+The exterior shells give
+\[
+ Y\leq M_{B_r}\sum_{j\geq1}e^{-\eta(j-1)}(\lambda^j-1)
+ = M_{B_r}\frac{\epsilon}
+      {(1-e^{-\eta})(1-\lambda e^{-\eta})}.
+\]
+In particular $C_XY\leq c M_{B_r}/16$ at the
+maximizing shell. The denominator of the conditional
+expectation at a fixed exterior is bounded below by
+$e^{-\beta C_X Y}$ times the product Haar integral
+at precision $(C+c/8)\beta$. On the shell event the
+numerator with $\sigma_{\rm r}=c/16$ spends at most
+$c/8+\sigma_{\rm r}+c/8$ of its precision relative
+to this denominator, including the two copies of
+$C_X Y$. Thus $c/4$ pays the tail and $c/4$
+pays the product Haar comparison. The conditional
+contribution is at most
+\[
+ \exp(K_0' |B_r|-c\beta\lambda^r m_0/4),\qquad
+ K_0'=8\log\bigl(4(C+c/8)/c\bigr).
+\]
+Now $|B_r|\leq N(\log\lambda)\lambda^r|S|$.
+Choose $H_{\rm r}=2+K_0'N(\log\lambda)+\epsilon^{-1}$
+and $m_0=8(H_{\rm r}-1)|S|/(c\beta)$.
+The high-mass contributions over $r$ sum to at most one
+by $\lambda^r\geq1+r\epsilon$. The low-mass mark has
+bound $e^{(H_{\rm r}-1)|S|/2}$. This proves
+\eqref{eq:ym-centered-actual-reference-moment}, with
+the empty case immediate. The proof applies on every
+subregion with the other free roots fixed at this same
+center. It only uses its stationarity and radius after
+construction. It also permits
+prescribed positive-radius caps on the centered free
+variables by \path{energy_cap_partition_cross_le}.
+
+\emph{Boundary changes of the centered one-region normalizers.}
+Use the two centers from \eqref{eq:ym-reference-center-boundary}
+with the same coupling, retention and source. Write $b,b'$
+for their complete logarithm vectors, including the
+prescribed pins $z,z'$, and put $C_b(u)=\mathcal V(u e^b)
+-\mathcal V(e^b)$, and similarly for $C_{b'}$. The
+deviations can be in any subset $I\subseteq D$.
+There is a nonnegative matrix $J_{\rm d}(i,k)$ with
+exponential row at most
+\[
+ B_{\rm d}=B_E+2^{20}10^3 e\,33^2 d_K e^{4\eta}
+\]
+such that, with $X_i=\beta\psi(u_i)$,
+\begin{equation}\label{eq:ym-centered-reference-boundary-cost}
+ |C_b(u)-C_{b'}(u)|\leq\sum_{i\in I}\omega_i X_i,
+ \qquad
+ \omega_i=(\pi^2/2)\sum_k J_{\rm d}(i,k)\|b_k-b'_k\|.
+\end{equation}
+Each matrix contribution only uses pairs of roots in
+one declared factor support.
+
+For this comparison interpolate the vector logarithm
+$b'+h(b-b')$ and use the same rotation rays of the
+deviations. Subtract the initial linear term of each
+factor at each center. Their sum is zero at both
+centers. In a kinetic factor the mixed $(1,2)$
+derivative is bounded with three slots as above.
+Bound the squared sum of the rotation angles by
+the cardinality of the support times their squared
+sum, and keep the shift slot at its actual root $k$.
+This costs at most $B_E$ in the row, including the
+sum over $k$.
+
+For an outgoing kernel factor, one more radial
+derivative is bounded uniformly on $r\geq1/2$.
+With $\lambda=sr$, compact Haar differentiation
+gives $\varphi_s'''(r)=s^3$ times the third centered
+moment of the real coordinate under the radial tilt.
+Its absolute value is at most $8s^3\mathbb E_\lambda
+\psi^3$. The inequality $x^3\leq 2^3\,3!\,e^{x/2}$
+and the Haar precision ratio at $\lambda/2,\lambda$
+give $\lambda^3\mathbb E_\lambda\psi^3\leq
+2^3\,3!\,2^8$. Hence $|\varphi_s'''(r)|\leq786432$
+on that radius interval. The case $s=0$ is immediate.
+On the arcs with $A_\ell\leq1/8$ the means stay in this
+regular interval. The third derivative of the complete
+normalized log kernel along the mixed $(1,2)$ slots
+is bounded by $2^{20}\beta A_\ell^2 V_\ell'$,
+where $V_\ell'=10e\sum_{k\in S_\ell}\|b_k-b'_k\|$
+bounds the mean speed in the center interpolation.
+Indeed the first three derivatives with respect to
+the quaternion mean cost at most
+$24\beta,496\beta,(786432+5472)\beta$. Their
+composition costs at most the third constant plus
+three times the second plus the first.
+If $A_\ell>1/8$, the global exact log-kernel Lipschitz
+bound gives a total endpoint cost at most
+$16\beta V_\ell'$. The changed initial linear
+term costs at most $520\beta V_\ell' A_\ell$ on the
+regular center path. This also fits
+$2^{20}\beta A_\ell^2 V_\ell'$.
+Sum using the $33$ support size and the $d_K$ incidents
+per root, and then $\|a_i\|^2\leq(\pi^2/2)\psi(u_i)$.
+This proves \eqref{eq:ym-centered-reference-boundary-cost}.
+
+Let $Z_b^{\rm c}$ be the Haar integral of $e^{-C_b}$
+over $I$ and $\mu_b^{\rm c}$ the associated probability.
+If $h_{\rm pin}\leq \sigma_{\rm r}/(\pi^2 B_{\rm d}C_{\rm ctr})$,
+then $\omega_i\leq\sigma_{\rm r}$. Both centered laws
+obey \eqref{eq:ym-centered-actual-reference-moment} on
+$I$. Its fractional form applied to the two exact
+likelihood ratios yields
+\begin{equation}\label{eq:ym-centered-reference-boundary-normalization}
+ \left|\log\frac{Z_b^{\rm c}}{Z_{b'}^{\rm c}}\right|\leq T,\qquad
+ \|\mu_b^{\rm c}-\mu_{b'}^{\rm c}\|_{\rm TV}\leq
+ 2 e^T(e^T-1),\qquad T=\frac{H_{\rm r}}{\sigma_{\rm r}}
+                                      \sum_{i\in I}\omega_i .
+\end{equation}
+Here total variation is the integral of the absolute
+density difference. For the latter bound integrate
+$|e^{-(C_b-C_{b'})}-1|\leq e^{|C_b-C_{b'}|}-1$
+in one law and include the exact partition ratio.
+By \eqref{eq:ym-reference-center-boundary} one may
+bound $\omega_i$ by
+\[
+ \frac{\pi^2}2 B_{\rm d}
+       \left(1+\frac{8J N(a/2)}{c_D}\right)
+       \sum_{k\notin D} e^{-(a/4)d(i,k)}\|z_k-z'_k\|.
+\]
+The triangle inequality and the row of $J_{\rm d}$
+absorb the sum over the center shifts. This controls
+the exterior change of the centered regional
+probabilities and partitions, with the vacuum value
+$\mathcal V(e^b)$ retained separately.
+
+\emph{Wider spatial rate from the exact flat Schur form.}
+For the completed reference the bound can use the
+kinetic identity at every flat holonomy. Put $w=32\eta$,
+$g=3\,\text{\path{curvedHessianRate}}(4,1)/16$ and
+$\lambda_*=\beta'/\beta$. The joint classical two-history
+Hessian at the aligned lifts, with source strength
+$t\lambda_*$, has weighted reserve $g$ at logarithmic
+Lipschitz rate $w$. To obtain this statement apply
+\path{sourcedLogHamiltonian_entry_wide_weighted_gap}
+in \ymlean{WilsonCollarWindingSource} with kinetic
+parameter tending to infinity and its primed parameter
+equal to $\lambda_*$ times it. Divide the Hessian by
+that kinetic parameter. At these fixed flat lifts and
+finite volume the radial Hessians and log-Haar Hessian
+are bounded along the limit, so only the classical
+Hessian and the same selected source remain. The
+weighted reserve has a constant independent of that
+volume.
+
+Multiply the whole older Wilson and incoming classical
+kernel quadratic by $\lambda_*$, including its current
+target slots. Keep the outgoing and source blocks fixed.
+The old quadratic has a
+weighted row bound $B_{\rm old}=2^{25} d_K\,33^2e^{4w}$
+by its primitive contacts. The weighted quadratic error
+is at most $(1-\lambda_*)B_{\rm old}$ times the weighted
+counting mass, by the Schur bound in rows and columns.
+Hence $\beta\geq 2b B_{\rm old}/g$ leaves reserve $g/2$.
+The Schur form on current roots after eliminating the
+older block is exactly $P$. Indeed its older minimum
+scales by $\lambda_*$, and
+\path{integerEnergy_hessian_eq_generated} in
+\ymlean{WilsonKineticWindingFlat} identifies that
+minimum, in Hessian convention, with the complete
+integer-path Hessian on the actual flat lift. The source
+and outgoing blocks act only on the current roots.
+For a current variation supported in $D$, take the
+older variation that attains the quadratic minimum.
+The old component of the joint Hessian applied to this
+vector is zero. The weighted pairing on the left of
+the joint estimate is then exactly the $P_{DD}$
+pairing with the current weights. Its mass is bounded
+below by the current weighted mass. Thus $P_{DD}$
+retains reserve $g/2$ for all the same weights.
+
+Write $J_w,B_{{\rm d},w}$ for $J,B_{\rm d}$ with the
+exponents in their coefficient rows taken at rate $w$.
+The frequency constant still applies by
+$w+\delta/64<\delta/16$. The finite-size kernel rows
+have their indicated factor $e^{4w}$. With the further
+thermal condition
+$J_w(C_{\rm ctr}h_{\rm pin}+\beta^{-1})\leq g/4$,
+the averaged full Hessian of two centered fields
+retains weighted reserve $g/4$. Conjugation by the
+root weights gives inverse norm at most $4/g$ and
+inverse entries at most $(4/g)e^{-w d(i,k)}$.
+The proof of \eqref{eq:ym-reference-center-boundary}
+now gives the rate $w/2$ and constant $8J_w N(w/2)/g$.
+In \eqref{eq:ym-centered-reference-boundary-normalization}
+one can accordingly use
+\begin{equation}\label{eq:ym-centered-reference-wide-boundary}
+ \omega_i\leq
+ \frac{\pi^2}2 B_{{\rm d},w}
+       \left(1+\frac{8J_wN(w/2)}g\right)
+       \sum_{k\notin D}e^{-8\eta d(i,k)}\|z_k-z'_k\|,
+\end{equation}
+with $\omega_i\leq\sigma_{\rm r}$ ensured by shrinking
+the fixed pin radius using $B_{{\rm d},w}$. This rate
+absorbs the frozen spatial weight in the first exterior
+increment. An expansion of the exterior dependence by
+actual support cardinality and higher ordered words
+still needs further estimates.
+
+\emph{Centered mass under the actual two-kernel law.}
+The same argument applies to the literal joint cost $A_t$
+of the older and current roots at flat retention. Keep
+both exact normalizers and the complete current source.
+Use the free current and older root indices of that joint
+law, and arbitrary pins in the stated small logarithmic
+radius. In the application all older roots are free.
+In the constants above take the replacements
+\[
+ \begin{gathered}
+ c_D=(15/16)\,\text{\path{fixedNoiseRate}}(4,1),\qquad
+ C_{\rm cl}=\pi^2\,11^2\,33d_K,\qquad
+ B_E^{\rm joint}=B_E+12e^3\,4^6e^{4\eta},\\
+ J=B_E^{\rm joint}+2^{26}d_K\,33^2e^{4\eta},\qquad
+ C_{\rm row}=11^2\,33d_K,\qquad
+ C_m=B_E^{\rm joint}+13376 C_{\rm row}.
+ \end{gathered}
+\]
+The classical floor uses \path{fixed_noise_le_historyAction}
+and its $15/16$ reserve after the selected source, as in
+the proof of \eqref{eq:ym-matched-positive-boundary-increment}.
+For the upper classical bound discard the nonpositive
+source. Each unscaled soft row is at most its average
+one-path defect relative to the retained target.
+That defect is one half of the squared quaternion chord.
+The target and every path agree at the aligned lifts.
+The eleven-letter chord estimate and the two-level
+incidence bound give the stated $C_{\rm cl}$, including
+the Wilson plaquettes. The extra term in $B_E^{\rm joint}$
+pays the bare older Wilson action.
+
+In an incoming kernel row also differentiate its unit
+current target. The pairing with the mean is a sum of
+words of length at most eleven, whereas the mean norm
+and the radial function are unchanged. Use
+$A_\ell=11\sum_{i\in D\cap S_\ell}\|a_i\|$ and a
+shift speed at most $11r_0$. For small $A_\ell$ the
+same $38$ chain coefficient bounds the classical
+mixed $(1,2)$ response. For large $A_\ell$ the
+endpoint and initial derivative costs are bounded by
+$(4+6A_\ell)11r_0$, using the global Lipschitz bound
+of the norm and the ordered pairing. Multiplication
+by $4\beta$ gives the new coefficient in $C_m$.
+The exact joint log kernel is Lipschitz by $2s$
+in the mean and by $s$ in its unit target. Thus in
+the large-sum case of the mixed rectangle one can
+use $192\beta A_I A_K$, which still fits $520\beta$
+with the two sums. The small-sum derivative uses the
+ordered pairing bound through two slots and the same
+radial Hessian. All projected incidences remain within
+the original support size $33$, multiplicity $d_K$ and
+diameter four of the two-level history. These estimates
+verify the centered cost and mixed rectangle used by
+the shell proof.
+In particular under the actual normalized joint law
+one obtains \eqref{eq:ym-centered-actual-reference-moment}
+with these replacements, for every selected set of
+free history roots. The center belongs to that joint
+law. This supplies the centered moment before the older
+integration, with all source factors retained. The
+supported expansion of the older integral and the
+signed retained Hessian estimate remain open.
+
+\paragraph{Connected inverse for direct winding insertions at fixed exterior.}
+\label{par:ym-centered-reference-inverse}
+For disjoint regions $I_j$ at mutual distance at least $L_0$
+use the stationary field of their union as the common trial
+$U^m$. Hold the exterior fixed. Let $D_0$ bound the
+number of roots per region, and let each $I_j$ be
+contained in a connected declared support $B_j$ with
+$|B_j|+\tau_{\rm S}(B_j)\leq K_{\rm reg}$. These two
+bounds precede volume and coupling. Translate each
+region by the same center. The original scalar reference
+partition keeps the exact identity
+\[
+ Z_R=R(U^m)\prod_j z_j^m\,\Gamma^m,\qquad
+ \Gamma^m=\mathbb E_{\otimes_j\bar\nu_j^m}
+       \exp\Bigl(\sum_f d_f^m\Bigr).
+\]
+Here $z_j^m$ and $\bar\nu_j^m$ are the exact single-region
+partition and probability relative to $R(U^m)$ with
+the other regions at the common center. The interface
+in the identity-trial convention of
+\eqref{eq:ym-reference-separated-normalization} is therefore
+$(R(U^m)/R(U^0))\prod_j(z_j^m/z_j)\Gamma^m$.
+Each explicit coherent or regional factor in this
+formula remains part of the reference. Each $d_f^m$ is a
+direct winding rectangle with trial $m$. For $L_0>4$
+the outgoing kernel and short Wilson factors have no
+cross-region increment. Every regional law has
+\eqref{eq:ym-centered-actual-reference-moment}, because
+the common center is stationary for its free roots.
+In particular
+\[
+ |\log\Gamma^m|\leq
+  \frac{\pi^2 L_{\rm path}}{4\sigma_{\rm r}}\,
+       e^{-\eta L_0} H_{\rm r}\sum_j|I_j|
+\]
+when $(\pi^2 L_{\rm path}/4)e^{-\eta L_0}\leq\sigma_{\rm r}$.
+Unlike the comparison at the identity trial, this coefficient
+does not grow with $p^2$.
+
+\emph{Absolute bounds for connected insertion profiles.}
+Let $J_f$ be the region labels met by the actual path
+support $S_f$ and use only $|J_f|\geq2$. The mixed
+rectangle bound gives nonnegative coefficients $b_{fi}$
+supported on $S_f\cap\bigcup_j I_j$ with
+$|d_f^m|\leq\sum_i b_{fi} X_i$, where
+$X_i=\beta\psi(u_i)$.
+If the normalized factor contact has magnitude
+at most $A_f L_f^2$ per pair, use
+$b_{fi}=(\pi^2/4)A_f L_f^2 |S_f|$ on that support.
+Write $\omega_f=e^{2\eta(|S_f|+\tau_{\rm S}(S_f))}$
+and $w_f=\omega_f e^{2\eta K_{\rm reg}|J_f|}$.
+A traversal of the declared path network has length
+at most $2L_f$ and visits one point in each region,
+so $|J_f|L_0\leq2 L_f$. For
+$L_0\geq4(K_{\rm reg}+1)$, the weights
+$w_f e^{2\eta|J_f|}$ fit $e^{5\eta L_f}$.
+For any current root $k$,
+\begin{equation}\label{eq:ym-centered-reference-incidence}
+ \sum_{f:k\in S_f} w_f e^{2\eta|J_f|}
+                     \sum_i b_{fi}\leq B_{\rm int}e^{-\eta L_0},
+ \qquad
+ B_{\rm int}=\frac{\pi^2}{4}(1+\sigma_E)
+           24 e^{\delta/2} 6!(64/\delta)^6 B_\delta^2 .
+\end{equation}
+Indeed $L_f\geq L_0$, two root counts and the
+derivative bound cost $L_f^4$, and the translated
+anchors cost another $L_f$. The same frequency
+absorption applies even with $e^{6\eta L_f}$.
+The sum through a fixed $i$ of
+$w_f e^{2\eta|J_f|} b_{fi}$ obeys the same bound.
+
+Expand the exponential in multiplicities $n_f$ of winding
+factors. For each connected, nonempty profile $\gamma=(n_f)_f$
+write $J(\gamma)=\bigcup_{f:n_f>0}J_f$ and
+$A_\gamma=\mathbb E\prod_f(d_f^m)^{n_f}/n_f!$
+under the exact regional product law. Connectedness
+means that supports of successive factors intersect
+in their region labels. The mass moments of
+\eqref{eq:ym-centered-actual-reference-moment} give
+$\mathbb E\prod_i X_i^{k_i}\leq\prod_i k_i! M^{k_i}$
+for $M=e^{H_{\rm r}}/\sigma_{\rm r}$, by applying
+the exponential moment on $\{i:k_i>0\}$. The
+factorial bound is
+\path{integral_prod_pow_le_of_exp_sum_le} in
+\ymprob{FiniteExponentialSources}.
+
+In the product of powers of $\sum_i b_{fi}X_i$ assign
+each occurrence of $f$ to one root $i$. The multinomial
+denominator is the product of the factorials of the
+multiplicities at each $(f,i)$. With the moment bound
+the $k_i!$ then orders the occurrences assigned to $i$.
+Thus the absolute sum is bounded by a sum over nonempty
+ordered lists $(f_1,\ldots,f_k)$ at distinct roots $i$,
+of weight $\prod_{l=1}^k M w_{f_l}b_{f_l i}$.
+The list carries the union of the $J_{f_l}$, all of
+which meet the region of $i$. Grouping the lists
+therefore preserves connectedness between the regions.
+
+Put $q=M B_{\rm int}e^{-\eta L_0}$, and choose $L_0$
+so that $q\leq\min(1/2,\eta/(8D_0))$.
+The sum of list weights through a specified region
+$j$, multiplied by $e^{2\eta}$ to the power of its
+number of declared region labels, is at most
+$q |I_j|\sum_{k\geq1} kq^{k-1}\leq\eta/2$.
+For this bound mark one occurrence whose support
+meets $j$, sum its coefficient with
+\eqref{eq:ym-centered-reference-incidence} through
+the roots in $I_j$, and sum the remaining list slots
+at the same root.
+To sum connected collections of lists, root a spanning
+tree at a list meeting $j$. Each child attaches at a
+chosen common region label. Allow every tree of lists
+and divide by the factorial of the number of children
+at each vertex. This dominates the sum over connected
+collections, since distinct sibling lists admit all
+their orderings. If the sums of trees of height below a
+given height through each label are bounded by $\eta$,
+the child sums cost at most $e^{\eta|J_{\rm list}|}$
+at the parent. The other weight
+$e^{\eta|J_{\rm list}|}$ pays
+$e^{\eta|J(\gamma)|}$ for the whole connected collection.
+The list bound closes this induction starting with
+the empty children. Hence
+\begin{equation}\label{eq:ym-centered-reference-profile-budget}
+ \sup_j\sum_{\gamma:j\in J(\gamma)}
+     |A_\gamma|\,e^{\eta |J(\gamma)|}
+                                  \prod_f w_f^{n_f}
+ \leq \eta/2 .
+\end{equation}
+
+\emph{Connected logarithm and the scope of its supports.}
+The exact exponential series converges absolutely under
+the product law by the centered selected-set bound and
+the small row of its direct factors. Different connected
+profiles of a term with disjoint region labels factor
+under that law. Thus $\Gamma^m$ is exactly the hard-core
+partition of these connected profiles, with incompatibility
+given by intersection of $J(\gamma)$.
+Apply the hard-core case of Ueltschi's cluster theorem
+\cite[Theorem~1]{ueltschi-cluster-expansions} to the activities
+$A_\gamma$ with absolute inflation $\prod_f w_f^{n_f}$
+and size $\eta|J(\gamma)|$. The incompatibility sum is
+at most $(\eta/2)|J(\gamma)|$ by
+\eqref{eq:ym-centered-reference-profile-budget}, and the
+weighted total mass is finite by summing over the
+finitely many regions. A zero-activity probe supported
+on $\{j\}$ gives the absolute anchored cluster bound
+at most $\eta$, by inequality~(5) in its proof.
+This proves a connected expansion for $-\log\Gamma^m$
+with the same bound. The sign simply inverts the
+positive reference factor. An insertion cluster pays
+the actual paths $S_f$ and the connecting supports
+$B_j$: their union has cardinality and tree length
+bounded by the sum of the corresponding declared
+costs, because the connectedness is through the
+regions. Constants precede the number of regions,
+volume, fields and source. The dependence of $m$ and
+of the exact single-region expectations on the held
+exterior remains in these coefficients. The expansion
+here controls the connected insertions at each fixed
+exterior. To obtain the activity norm with its boundary
+words one still needs a supported expansion of that
+exterior dependence and the older Haar integral.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -27445,7 +28148,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/3b864590d0aceeb4e57b9a4519ecb993ba66b565/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{3b864590d0}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/02c785537816e04413dcea71ca0bf6136f91ffda/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{02c7855378}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -27593,6 +28296,17 @@ bound. The joint normalized seed estimate
 \eqref{eq:ym-joint-seed-weighted-jets} and the direct winding
 interface estimate \eqref{eq:ym-direct-winding-interface} use these
 results analytically.
+\ymlean{WilsonReferenceCenteredCoercivity} bounds the exact radial
+Haar correction after subtraction of the linear response at a regular
+mean, including an endpoint of mean zero.
+\ymprob{FiniteExponentialSources} gives the coordinate factorials
+for joint powers from a selected-set exponential moment.
+The centered full-reference estimate
+\eqref{eq:ym-centered-actual-reference-moment} and the connected
+profile bound \eqref{eq:ym-centered-reference-profile-budget}
+apply these results analytically. The connected logarithm uses
+\cite[Theorem~1]{ueltschi-cluster-expansions} with the exact
+regional product and weighted winding activities.
 \ymlean{WilsonFlatPriorResponse} proves
 \path{tendsto_retainedScore_moment}, \path{tendsto_retainedScore_variance},
 \path{tendsto_generatedCurvature} and \path{eventually_constantScore_variance_gt}.
@@ -30651,6 +31365,10 @@ Journal of Computational Physics \textbf{230} (2011),
 \emph{Loop Correlations in Random Wire Models},
 Communications in Mathematical Physics \textbf{374} (2020), 525--547,
 Propositions~6.1 and 6.2. \url{https://doi.org/10.1007/s00220-019-03474-9}.
+\bibitem{ueltschi-cluster-expansions} D.~Ueltschi,
+\emph{Cluster expansions and correlation functions},
+Moscow Mathematical Journal \textbf{4} (2004), 511--522.
+\url{https://arxiv.org/abs/math-ph/0304003v3}.
 \bibitem{bbs-angular} A.~S. Bandeira, N.~Boumal and A.~Singer,
 \emph{Tightness of the maximum likelihood semidefinite relaxation
 for angular synchronization}, Mathematical Programming
