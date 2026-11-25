@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6edcb5495643ebab7a3551b507f7fa197ea58971/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6edcb5495643ebab7a3551b507f7fa197ea58971/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6edcb5495643ebab7a3551b507f7fa197ea58971/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6edcb5495643ebab7a3551b507f7fa197ea58971/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9e9972164636dd64d3ac34e036d735a03e0897bb/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9e9972164636dd64d3ac34e036d735a03e0897bb/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9e9972164636dd64d3ac34e036d735a03e0897bb/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9e9972164636dd64d3ac34e036d735a03e0897bb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -274,8 +274,12 @@ is controlled by their normalized mass in the full face fiber
 A noncommuting competitor lowers the matched window cost and yields
 an exponentially small Cartan window probability
 \eqref{eq:ym-cartan-window-suppression}. The competitor carries a
-larger physical force on the trial field. The general attached
-shapes and their cutoff rotations remain part of the signed reserve.
+larger physical force on the trial field. A marked good-cut tube
+pays a cubic charge in the transmitted rim chord
+\eqref{eq:ym-strip-paid-amplitude}. An auxiliary compact-group law
+has a long moderate path at bounded pressure
+\eqref{eq:ym-rough-rotor-marked}. The smaller-amplitude Wilson
+paths and their cutoff rotations remain part of the signed reserve.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -30643,6 +30647,289 @@ nonzero force. Its normalized mass and that of the entire
 large-force sector are still needed for the unrestricted
 attached-path estimate.
 
+\paragraph{The cost of a transmitted rim holonomy.}
+\label{par:ym-cubic-strip-payment}
+Use the full normalized matched law with both width-\(4\beta\)
+kernels and the same physical good cuts as in
+\eqref{eq:ym-local-chart-escape}. Keep the smaller original thermal
+class, the allowed source and the declared original pins, with
+reference \(B\) at flat retention. Take a tube of \(m+1\) ordered
+\(n\)-edge rims, \(n\geq1\), with disjoint edge sets and no repeated
+edge inside a rim. Every side face is read by the common good
+factors. Assume that each reference rim has holonomy one,
+as for the contractible rims of
+\hyperref[par:ym-good-cut-tube]{the square tube}.
+Let \(B_a\) be the event that the first rim has chord at least \(a>0\).
+
+Write \(w_{ti}\) and \(b_{ti}\) for the actual and reference oriented
+edges in layer \(t\). The difference between the two ordered rim
+products is bounded by the sum of the relative edge chords.
+Squaring by Cauchy--Schwarz and applying the side-face estimate
+gives
+\begin{equation}\label{eq:ym-strip-relative-mass}
+ \sum_{t=0}^m (a-tn\theta)_+^2
+   \leq n\sum_{t=0}^m\sum_{i=1}^n
+           \|\operatorname{quat}(w_{ti})-
+                     \operatorname{quat}(b_{ti})\|^2
+         \qquad\text{on }B_a .
+\end{equation}
+The reversal of an edge preserves its relative chord.
+Lean checks this accumulation in \mbox{\path{sum_sq_strip_loss_le}}
+of \ymlean{WilsonCutoffHolonomy}. Let
+\[
+              q=\min\!\left(m+1,\left\lfloor
+                         \frac{a}{2n\theta}\right\rfloor+1\right).
+\]
+For \(0\leq t<q\) the left summand is at least \(a^2/4\).
+The root potential is half the squared relative chord. Tree
+edges contribute zero and fixed root pins contribute at most
+\(\varepsilon_*^2\theta^2\) each. Thus for the free rim roots
+\(R_q\) in the first \(q\) layers,
+\[
+             \sum_{i\in R_q}\psi_i
+                \geq q a^2/(8n)-nq\varepsilon_*^2\theta^2
+                      \qquad\text{on }B_a .
+\]
+In particular the estimate uses all the edges. It incurs no
+multiplicity of choices of a large edge on each rim.
+
+Let \(A_T\) require the prescribed distinct unforced roots
+of a marked path \(T\) to have principal angle at least
+\(\nu\theta\) from the reference. Use
+\(k_\nu=2\sigma_g\nu^2/\pi^2\). On this event
+\(\sigma_g\beta\sum_{i\in T}\psi_i\geq k_\nu p^2|T|\).
+Use the score
+\[
+ F=\tfrac12\sigma_g\beta
+       \left(\sum_{i\in R_q}\psi_i+\sum_{i\in T}\psi_i\right).
+\]
+Every coefficient is in \([0,1]\) after taking out
+\(\sigma_g\beta\), including when the rim and path overlap.
+The fractional form of \eqref{eq:ym-cut-weighted-root-moment}
+with \(H_\beta\) from \eqref{eq:ym-local-chart-escape} gives
+\(\mathbb E_0 e^F\leq
+       \exp[\tfrac12 H_\beta(nq+|T|)]\).
+The base law still includes the common cuts. The marked
+event bound for a normalized tilt follows by bounding its
+exponential weight by \(e^{F-L}\) on the event whenever
+\(L\leq F-\mathcal L_\lambda\) there. This is
+\mbox{\path{tilted_real_le_of_score_gap}} of
+\ymprob{ExponentialTiltTransition}.
+
+For
+\[
+ H_\beta+\sigma_g\varepsilon_*^2p^2
+     \leq \sigma_g\beta a^2/(16 n^2),
+ \qquad  H_\beta\leq k_\nu p^2/2 ,
+\]
+use \(\mathcal L_\lambda\leq C_\Delta\beta M_D\) and the exact
+normalizations of \eqref{eq:ym-protected-weighted-escape}.
+For every nonnegative bounded physical mark \(M\) this yields
+\begin{equation}\label{eq:ym-strip-marked-escape}
+ a_\lambda(M)\nu_\lambda(B_a\cap A_T)
+ \leq \mathbb E_0M\,
+   \exp\!\left[C_\Delta\beta M_D-2S_\lambda
+          -\frac{\sigma_g\beta q a^2}{32n}
+          -\frac{k_\nu p^2|T|}{4}\right].
+\end{equation}
+The smaller thermal class and a coupling floor ensure the second
+displayed moment requirement. The first is an amplitude threshold.
+If the tube contains at least \(\lfloor a/(2n\theta)\rfloor+1\)
+layers, the third term in the exponent is at most
+\(-\sigma_g\beta a^3/(64n^2\theta)\).
+The lower bound on \(S_\lambda\) used in
+\eqref{eq:ym-local-chart-marked-escape} ensures
+\(-2S_\lambda\leq\beta M_D\) at a uniform floor.
+In particular, if \(a^3\geq 128n^2\theta(C_\Delta+1)M_D/\sigma_g\),
+\begin{equation}\label{eq:ym-strip-paid-amplitude}
+ a_\lambda(M)\nu_\lambda(B_a\cap A_T)
+   \leq \mathbb E_0M
+       \exp\!\left[-\frac{\sigma_g\beta a^3}{128n^2\theta}
+                    -\frac{k_\nu p^2|T|}{4}\right].
+\end{equation}
+All constants in these estimates precede the volume, the marked
+sets and the rim geometry. The threshold can decrease with
+\(\theta\) for bounded \(n\) and \(M_D\).
+The smaller-amplitude part of the marked escape still needs the
+dependence of the integrated rough core on its rim.
+
+\paragraph{A compact-group cutoff example at bounded pressure.}
+\label{par:ym-rough-rotor-ramp}
+The selected root moments, the bounded local tilt and the
+unchanged regular chart can all hold at a low-pressure transition
+with long moderate paths. The following auxiliary measure uses
+full \(\mathrm{SU}(2)\) Haar variables and the same shape of good
+cutoff.
+
+Let \(\psi(z)=1-\operatorname{Re}\operatorname{quat}(z)\), and let
+\(z_0,\ldots,z_m\) have a base weight proportional to
+\(\exp(-\beta\sum_{j=0}^m\psi(z_j))\) against product Haar.
+Multiply by any chosen subset of the nearest-neighbor cuts
+\[
+ \chi_\theta\big(\|\operatorname{quat}(z_{j+1}z_j^{-1})-1\|\big).
+\]
+Use the physical cutoff with plateau through \(\theta/2\) and
+support up to \(\theta\). Impose all the cuts in the path example.
+Its cap geometry occurs in the square tube of
+\hyperref[par:ym-good-cut-tube]{the closed rim example}.
+Put the direction-zero links at \(x_0=1,\ 2\leq x_1\leq5,\ x_2=j\)
+and \(x_3=0,1\) equal to \(z_j\), with other links equal to one.
+The side face at the nontrivial edge of the upper side of the
+square is \(z_j z_{j+1}^{-1}\) up to inversion. At every cut base,
+the \(01\) face sees the same direction-zero value on its two
+parallel edges, and the two \(x_3\) copies cancel in the \(03\)
+face. The other faces are flat. Thus the actual plaquette cutoff
+product on this trial is exactly the displayed chain cutoff
+product. The chain measure is specified independently on its
+\(m+1\) Haar spins.
+
+\emph{Uniform base moments.}
+The one-spin normalization at \(\beta\) is bounded above and below
+by positive constant multiples of \(\beta^{-3/2}\) for \(\beta\geq1\).
+In radial Haar coordinates the measure has density proportional
+to \(\sin^2 r\) and \(\psi=1-\cos r\) for \(0\leq r\leq\pi\).
+The Gaussian upper integral uses \(1-\cos r\geq 2r^2/\pi^2\).
+The cap \(r\leq\beta^{-1/2}\) gives the lower bound.
+Hence \(\exp((\beta/4)\psi)\) has expectation at most \(e^{H}\)
+with fixed \(H\) under the independent normalized spins. Put
+\(q_\beta=e^{H-p^2/128}\).
+The deficit of one edge cutoff is at most the sum of the
+indicators that one of its endpoints has chord greater than
+\(\theta/4\), with total mean at most \(2q_\beta\).
+Cuts disjoint from these endpoints leave that expectation
+unchanged. There are at most two other cuts meeting the
+endpoints. The finite cutoff-avoidance bound therefore restores
+deleted cuts at cost \(r_\beta^{-\#}\), where \(r_\beta=1-4q_\beta\)
+and \(r_\beta^2\geq1/2\) above a fixed floor. For a source on \(T\)
+remove only the at most \(2|T|\) cuts hitting \(T\).
+Independence on that cavity and subsequent restoration give
+an exponential moment with log budget
+\((H-2\log r_\beta)|T|\) at rate \(1/4\).
+Fractional budgets follow by the same convex combination as
+in \eqref{eq:ym-cut-weighted-root-moment}. The constants are
+uniform in the length and the set of cuts. This is a bound
+on integrated moments. Uniform single-site conditional
+variation can be one with the cuts present. Two distinct
+neighbor values of separation greater than \(2\theta\) give
+disjoint possible single-site values. In the finite-state
+setting of \cite[Theorem~1 and Corollary~1]{vandenberg-maes}
+the percolation bound uses such conditional variation diameters.
+
+Add one Haar core spin \(R\). Choose nonnegative,
+conjugation-invariant normalized densities \(w_{0,\beta}\) and
+\(w_1\) on disjoint bands. The first is a smooth fixed cutoff
+near \(1\) times \(e^{-\beta\psi(R)}\), divided by its integral.
+Its cutoff is one on a fixed neighborhood of \(1\). The second
+is a fixed smooth density supported away from the two central
+points. Use the strictly positive core weight
+\(w_{0,\beta}+e^{-\beta}w_1+e^{-10\beta}\).
+The same radial cap argument gives a uniform selected moment
+at rate \(1/4\) for the first component. The second and third
+components pay this moment using \(0\leq\psi\leq2\).
+Keep the common core weights explicit in the normalization.
+
+Choose a smooth conjugation-invariant activation \(\sigma(R)\)
+with values in \([0,1]\), zero near the first band and the
+central points and one on the second band. Where \(\sigma>0\)
+write \(v(R)=\operatorname{Im}\operatorname{quat}(R)/
+               \|\operatorname{Im}\operatorname{quat}(R)\|\).
+Define the local erasure exponent
+\[
+ \Delta=\beta\,\sigma(R)
+               (2+v(R)\cdot\operatorname{Im}\operatorname{quat}(z_0)),
+\]
+extended by zero on the zero band of \(\sigma\).
+It preserves simultaneous conjugation, has absolute bound
+\(3\beta\), and vanishes on the fixed small-angle core chart.
+Thus on that chart the restricted integrated likelihood is
+exactly the base one. The tilted law \(\nu_\lambda\) uses
+\(e^{\lambda\Delta}\) with its full partition.
+
+\emph{Equal mass and a path outside the logarithmic guard.}
+Set \(h=\sqrt{\theta}/16\) and \(m=\lceil4h/\theta\rceil\)
+before choosing the interpolation parameter.
+Divide the unnormalized partition by the unmodified chain
+partition. The contribution from \(w_{0,\beta}\) is one.
+The one from \(w_1\) is \(e^{(2\lambda-1)\beta}\) times the
+expectation of
+\(\exp[\lambda\beta v\cdot\operatorname{Im}\operatorname{quat}(z_0)]\)
+under the normalized cut chain. By conjugation the expectation
+is independent of the unit vector \(v\) and equals its even
+part, which is at least one. It is at most \(e^{\lambda\beta}\).
+Continuity supplies \(\lambda_*\in[1/3,1/2]\) where the two
+contributions both equal one. The constant core component
+costs at most \(e^{-7\beta}\) there. Thus \(S_{\lambda_*}\leq\log 3\)
+and the \(w_1\) component has normalized mass at least \(1/3\).
+All core values are integrated.
+
+For \(v\) in this component take the trial angles
+\(t_j=(h-j\theta/4)_+\), \(z_j=\exp(t_j v)\).
+All cut factors are on the plateau. For \(\theta\leq1\),
+\[
+ \sum_j \psi(z_j)
+     \leq \tfrac12(4h/\theta+1)h^2\leq h/16,
+ \qquad \lambda_*\sin h\geq h/4 .
+\]
+The exact classical chain cost after the \(w_1\) tilt is at
+most \(-3h/16\) at the trial. On the event that the first
+chord is at most \(h/8\), it is at least \(-h/16\).
+A product Haar ball of chord radius \(\beta^{-1}\)
+about the trial retains the plateau above a fixed floor.
+The cost including the force changes there by at most
+\((m+2)/\beta\). The Haar mass is at least
+\((c_{\rm H}\beta^{-3})^{m+1}\) with \(c_{\rm H}=1/64\)
+by translation of the one-spin ball and the radial Haar formula.
+The energy and volume costs together are
+at most \(\beta h/16\) in the exponent above a uniform
+floor, since \(m=O(h/\theta+1)\) and
+\(\log\beta/(\beta\theta)\to0\).
+Hence the conditional chain partition is at least
+\(e^{\beta h/8}\), while the restricted low-chord integral
+is at most \(e^{\beta h/16}\). This proves
+\begin{equation}\label{eq:ym-rough-rotor-ramp}
+ \Pr_{\lambda_*}(\text{first chord}\leq h/8
+                                   \mid w_1)
+            \leq e^{-\beta h/16}.
+\end{equation}
+Here conditioning on \(w_1\) denotes its normalized component
+of the positive mixture.
+
+On the complementary event, positivity of every side cut
+keeps the chord of spin \(z_j\) at least \(h/16\)
+for \(j\leq h/(16\theta)\).
+For any fixed \(C_R>0\), take the consecutive indices from
+\(\lceil C_R(1+\log\beta)\rceil\) through
+\(\lfloor h/(16\theta)\rfloor\). This path has length
+of order \(\theta^{-1/2}\) at the thermal schedule.
+All these chords exceed any fixed multiple of \(\theta\)
+above a floor depending on that multiple. Thus for this
+marked path and every nonnegative bounded mark \(M\) of
+positive base mean,
+\begin{equation}\label{eq:ym-rough-rotor-marked}
+ \frac{a_{\lambda_*}(M)\nu_{\lambda_*}(A_T)}{\mathbb E_0 M}
+       =e^{-S_{\lambda_*}}\nu_{\lambda_*}(A_T)
+       \geq 1/18
+\end{equation}
+above a fixed floor. The local tilt reads only the core and
+the first spin. No bound of the form
+\(\exp(c_{\partial}p^2|D|-c_Tp^2|T|)\), with fixed
+\(c_\partial,c_T>0\) and bounded erasure support \(D\),
+can follow just from these moment, pressure and local-chart
+inputs.
+
+The example identifies the scale of the remaining Wilson test.
+A linear response of an integrated core can supply order
+\(\beta a\) in the exponent, while the strip costs
+order \(\beta a^3/\theta\). Their competition permits
+\(a\) of order \(\sqrt\theta\) in the auxiliary law.
+A quadratic core response of order \(\beta a^2\), with
+a thermal boundary debit, would put the balance at order
+\(\theta\) for a bounded core in this strip calculation.
+For the actual Wilson measure the core in that comparison
+is the unrestricted partition at the prescribed rim
+with its literal cuts. Its response in the small-amplitude,
+low-pressure regime remains open.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -38435,7 +38722,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/6edcb5495643ebab7a3551b507f7fa197ea58971/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{6edcb54956}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/9e9972164636dd64d3ac34e036d735a03e0897bb/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{9e99721646}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -38684,6 +38971,16 @@ competitor comparison are analytic and computational.
 Equations~\eqref{eq:ym-cartan-window-suppression} and
 \eqref{eq:ym-noncommuting-window-pressure} retain the actual
 cut weight and common exterior.
+\mbox{\path{sum_sq_strip_loss_le}} in \ymlean{WilsonCutoffHolonomy}
+checks the squared cost of all the edges of the successive rims.
+\mbox{\path{tilted_real_le_of_score_gap}} in \ymprob{ExponentialTiltTransition}
+uses the full tilted partition in the marked exponential bound.
+The weighted tube estimates \eqref{eq:ym-strip-marked-escape} and
+\eqref{eq:ym-strip-paid-amplitude} apply these lemmas analytically
+to the exact matched law. The separate full-Haar chain comparison
+in \eqref{eq:ym-rough-rotor-ramp} and
+\eqref{eq:ym-rough-rotor-marked} gives a test of the base
+moment and low-pressure hypotheses.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

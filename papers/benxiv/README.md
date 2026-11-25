@@ -1761,8 +1761,13 @@ mass. The shifted Fourier identity permits a full ordered winding
 comparison with a noncommuting profile. Interval evaluation certifies
 its lower cost and nonzero physical force. The analytic substitution
 gives a uniform exponential bound on the specified Cartan windows
-under the exact normalized law. Thermal-size escape from the locally
-rough branch remains open.
+under the exact normalized law. In a physical good-cut strip the
+sum of squared relative chords pays for rim transmission.
+Combining that sum with the full-law moments bounds the marked
+escape for larger amplitudes. A separate compact Haar chain at
+bounded pressure exhibits a growing moderate path sustained by a
+linear force. Thermal-size escape for the actual Wilson rough
+core remains open.
 
 ## Status discipline
 

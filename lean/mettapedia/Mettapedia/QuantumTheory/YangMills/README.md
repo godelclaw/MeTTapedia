@@ -4963,6 +4963,14 @@ localization integrates both conjugate neighborhoods over full group
 variables and gives a log response at least `beta*abs(h)/8 - log 2`
 on that part of the face fiber. The estimate for the unrestricted
 fiber retains the normalized mass of the two neighborhoods.
+Summing the squared relative edge distance over the strip also
+gives a cubic holonomy cost for the actual cut law. A rim of chord
+`a` persists for order `a/(n*theta)` layers, where `n` is its edge
+count. With the simultaneous exponential moments and the marked
+tilt bound, this pays large amplitudes in the normalized Wilson
+comparison. The auxiliary compact Haar chain in the paper
+has long moderate paths at bounded pressure from a linear
+boundary force.
 
 [WilsonWindingPeriodic.lean](WilsonWindingPeriodic.lean) selects
 any residue class of the complete winding Fourier coefficients on a
