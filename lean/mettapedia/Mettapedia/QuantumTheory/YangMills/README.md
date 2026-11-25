@@ -4999,8 +4999,14 @@ source gives a superpolynomial ratio at a flux-sector pressure
 crossing. The manuscript also uses exact Haar translations to
 bound the signed response of gauge-invariant restrictions along
 compatible cell gauge pin rotations in the actual SU(2) law.
-Physical cycle variations and their normalized boundary costs
-remain open.
+[WilsonCutoffLens.lean](WilsonCutoffLens.lean) checks the cap width,
+face slacks and transverse radius where two SU(2) cuts meet at
+tangency. [EvenSquareResponse.lean](../../Analysis/EvenSquareResponse.lean)
+checks the corresponding scalar derivative cancellation and relative
+response estimate. In the analytic Haar integral both original
+two-face partitions have the same twelfth-power factor. The resulting
+ratio has a bounded second response along a physical cycle variation.
+Many-face boundary averages under the actual law remain open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b157147d08627aaaa01c24b3a4aa2e8e30926b2c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b157147d08627aaaa01c24b3a4aa2e8e30926b2c/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b157147d08627aaaa01c24b3a4aa2e8e30926b2c/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b157147d08627aaaa01c24b3a4aa2e8e30926b2c/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/dbd175434f7c510f18f6916815937af0a8123505/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/dbd175434f7c510f18f6916815937af0a8123505/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/dbd175434f7c510f18f6916815937af0a8123505/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/dbd175434f7c510f18f6916815937af0a8123505/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -317,6 +317,10 @@ than its volume-uniform one-link log slope. Along a cell gauge orbit,
 the signed response of a gauge-invariant cut restriction costs only
 its actual normalized mass times the smooth derivative budget
 \eqref{eq:ym-cutoff-gauge-probe}.
+For a physical cycle in the two-face tangency example, both matched
+partitions contain the same twelfth power of the collapsing width.
+Removing it before differentiation bounds the signed ratio through
+second order \eqref{eq:ym-cutoff-lens-factor}--\eqref{eq:ym-cutoff-lens-signed}.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -32629,6 +32633,150 @@ estimate on the actual signed response along the stated
 gauge orbit. Cycle-changing probes and nongauge-invariant
 angular events still require separate estimates.
 
+\paragraph{Signed response of a cycle at two-face tangency.}
+\label{par:ym-cutoff-lens}
+Use the two-cell fiber of \hyperref[par:ym-erasure-pivot-power]{the
+new-pin example}, with its two varying cutoffs and \(a=\exp(tI)\),
+\(b=\exp(-tI)\). The rim has holonomy \(ab^{-1}=\exp(2tI)\).
+The retained background, source parameters and erased support
+are fixed as in \hyperref[par:ym-restricted-ordered-response]{the
+matched comparison}. Let \(w_0,w_1\) be its positive smooth
+weights, including the kernel normalizers and complete winding
+terms, on the same fiber. The other cutoff factors are fixed in
+the remaining variables \(\omega\), with a finite nonzero common
+measure \(d\mu(\omega)\) incorporating them. Thus only the
+free link \(v\) and the four pins in the two-cell example move.
+The two-cut partition is \(Z_i(t)=\int w_i g_+g_-\,dH(v)\,d\mu\).
+
+Put \(r=r_\theta\in(0,1]\), \(d=r-t\in(0,r/64)\),
+\(z=\sqrt{d/r}\), \(m=\sin d\), and
+\((c,C,S)=(\cos r,\cos t,\sin t)\). Write the first two real
+coordinates of \(v\) in the quaternion frame \((1,I,J,IJ)\)
+as \((x,u)\). Positive support is \(Cx\pm Su>c\).
+At fixed \(u\), the interval of \(x\) runs from
+\(b_0=(c+S|u|)/C\) to \(a_0=\sqrt{1-u^2}\).
+Rationalizing \(a_0-b_0\) gives numerator
+\((\sin(r-t)-|u|)(\sin(r+t)+|u|)\) and positive denominator
+\(C(Ca_0+c+S|u|)\). Thus \(|u|<m\). With \(u=mh\) and
+\(x=b_0+\rho\Delta\), \(|h|<1\) and \(0<\rho<1\), set
+\[
+ \Delta=a_0-b_0=mr(1-|h|)k,\qquad
+ k=\frac{m|h|+\sin(r+t)}{rC(Ca_0+c+Sm|h|)},\qquad
+ R^2=(1-\rho)\Delta(a_0+x).
+\]
+The last two coordinates are \(R(\cos\gamma,\sin\gamma)\).
+In \((x,u,\gamma)\) the two-dimensional metric block is
+\(I+(x,u)^\intercal(x,u)/R^2\), with determinant \(1/R^2\).
+The angular coefficient is \(R^2\) and the mixed terms vanish.
+Normalized Haar is \(dx\,du\,d\gamma/(2\pi^2)\) off the
+measure-zero axis, using \ymlean{SU2WilsonCoordinates}.
+The slice Jacobian is \(m^2r(1-|h|)k\).
+
+The slacks are \(s_\pm=8mrB_\pm/(3\theta^2)\), where
+\[
+ B_\pm=C\rho(1-|h|)k+(S/r)(|h|\pm h).
+\]
+They are at most \(16(C-c)/(3\theta^2)\leq 1/3\), since
+\(C-c\leq rd\) and \(\theta=2\sin(r/2)\geq r/2\).
+All other faces of the two cells are flat or on their
+plateaus, as \(2(1-x)\leq2(C-c)/C\leq4rd\leq\theta^2/4\).
+Put \(P_*(x)=1+5x+15x^2+35x^3+70x^4\). The active cutoff is
+\(g_\pm=s_\pm^5P_*(1-s_\pm)\). Its two powers and the
+Jacobian give the exact identity
+\begin{equation}\label{eq:ym-cutoff-lens-factor}
+ \begin{aligned}
+ Z_i(t)&=\frac{r^{11}}{2\pi^2}
+         \left(\frac{8}{3\theta^2}\right)^{10}m^{12} F_i(z),\\
+ F_i(z)&=\int w_i(a,b,v,\omega)\mathcal A_r(z,h,\rho)
+                  \,dh\,d\rho\,d\gamma\,d\mu(\omega),\\
+ \mathcal A_r&=(1-|h|)k B_+^5B_-^5P_*(1-s_+)P_*(1-s_-).
+ \end{aligned}
+\end{equation}
+The cap factorization, excess and transverse radius identities
+are checked in \ymlean{WilsonCutoffLens}.
+
+For a signed \(z\), take
+\(R=rz\sqrt{\operatorname{sinc}(rz^2)(1-\rho)(1-|h|)k(a_0+x)}\),
+where \(\operatorname{sinc}(s)=\sin(s)/s\) with value one at zero.
+All coordinates are smooth in \(z\) on the fixed integration
+domain. Changing \(z\) to \(-z\) shifts \(\gamma\) by \(\pi\).
+Hence \(F_i\) is even and \(F_i(0)>0\). The last assertion
+uses positivity of \(\mathcal A_r\) for \(|h|<1\), \(\rho>0\).
+
+An explicit constant \(M\geq1\) is the maximum of one and the
+following bounds over \(0\leq r\leq1\), \(|z|\leq 1/8\),
+\(|h|\leq1\), \(0\leq\rho\leq1\), \(0\leq\gamma\leq2\pi\).
+Take the absolute \(z\)-derivatives of orders one through four
+of \(k,Ck,S/r,P_*(1-s_\pm)\), divided by the same factors,
+and the norms of those derivatives of \(a,b,v\).
+These functions extend continuously at \(r=0\) by the sinc
+formula. There \(k=(2-z^2+z^2|h|)/2\). Each division has a
+strictly positive denominator on the compact set. The roots of
+\((1-\rho)(1-|h|)\) are independent of \(z\).
+For each \(B_\pm\) the two coefficients of \(Ck,S/r\) are
+nonnegative and constant in \(z\). The product rule therefore
+gives \(|\partial_z^j\mathcal A_r|\leq(13M)^j\mathcal A_r\)
+for \(1\leq j\leq4\), including where it vanishes.
+
+For each moving link \(q_\ell\) the left-rotation velocity
+\(q_\ell'\overline{q_\ell}\) and its first three derivatives are
+bounded by \(8M^2\) by the product rule. The sum over the five
+links is at most \(40M^2\). At order \(j\) the ordered chain rule
+for \(\log w_i\) has at most \(j!\) terms of size at most
+\(K_\beta(40M^2)^j\), using the ordered log bound of
+\hyperref[par:ym-restricted-ordered-response]{the matched comparison}.
+The exponential chain rule costs at most another \(4^j\), so
+\(|\partial_z^j w_i|\leq(640M^2 K_\beta)^j w_i\).
+The compact finite-volume integrals allow differentiation through
+order four, and \(|F_i^{(j)}|\leq Q_\beta^j F_i\) for
+\(Q_\beta=13M+640M^2K_\beta\). These constants precede volume
+and the choice of the fixed exterior and matched weights.
+
+For \(A_i(u)=F_i(\sqrt u)\), the first derivative at \(u=z^2>0\)
+is \(F_i'(z)/(2z)\), and the second is
+\((zF_i''(z)-F_i'(z))/(4z^3)\). When \(Q_\beta z\leq1\),
+\(F_i(s)\leq eF_i(z)\) on \(0\leq s\leq z\).
+Evenness gives \(F_i'(0)=F_i'''(0)=0\). The signed numerator
+has derivative \(zF_i'''(z)\), so integrating twice bounds its
+absolute value by \(e z^3 Q_\beta^4 F_i(z)/3\).
+When \(Q_\beta z\geq1\) the relative derivative bounds apply
+directly. The result is \(|A_i'|\leq3Q_\beta^2 A_i/2\) and
+\(|A_i''|\leq Q_\beta^4 A_i/2\)
+(\ymanalysis{EvenSquareResponse}). The even \(C^4\) functions
+give \(C^2\) extensions in \(u\) across zero \cite[Theorem~1]{whitney-even}.
+Since \(u=(r-t)/r\), cancel \(m^{12}\) in the ratio to obtain
+\begin{equation}\label{eq:ym-cutoff-lens-signed}
+ \left|\partial_t\log(Z_1/Z_0)\right|\leq 3Q_\beta^2/r,\qquad
+ \left|\partial_t^2\log(Z_1/Z_0)\right|\leq 6Q_\beta^4/r^2 .
+\end{equation}
+The logarithmic ratio has a finite \(C^2\) extension at tangency.
+The individual \((-\log Z_i)''\) each contain the common
+term \(12\csc^2 d\). Replacing one cutoff by its square
+root removes \(5/2\) from the exponent of \(m\), and the
+remaining integral has a positive finite limit. The
+fixed-exterior half-power ratio therefore grows as \(m^{-5/2}\).
+
+If a fixed measurable test \(B\) in the slice coordinates is
+invariant under \(\gamma\mapsto\gamma+\pi\), both sectors of a
+single \(Z\) have the same relative derivative bounds after the
+factor is removed. For \(Z_{B^c}>0\), write
+\(\epsilon=Z_B/Z\). The changes of the normalized first and
+second raw derivatives of the reduced integral are at most
+\(3Q_\beta^2\epsilon/r\) and \(Q_\beta^4\epsilon/r^2\).
+The first derivative square costs at most
+\(9Q_\beta^4\epsilon/r^2\). If \(Z_B=0\), its raw derivative
+bounds give zero contribution. Therefore
+\begin{equation}\label{eq:ym-cutoff-lens-restriction}
+ \left|(-\log Z)''-(-\log Z_{B^c})''\right|
+       \leq (10Q_\beta^4/r^2)\, Z_B/Z .
+\end{equation}
+Tests of the unchanged exterior variables satisfy these hypotheses.
+The estimate uses the original normalized partition. With
+\(\theta=p/\sqrt\beta\), the bound \(r\geq\theta\) gives
+\(10Q_\beta^4/r^2\leq 10Q_\beta^4\beta/p^2\). The probability
+of \(B\) and the same-support cutoff-power ratios for an integrated
+path of many faces require additional estimates.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -40421,7 +40569,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/b157147d08627aaaa01c24b3a4aa2e8e30926b2c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{b157147d08}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/dbd175434f7c510f18f6916815937af0a8123505/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{dbd175434f}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -40743,6 +40891,13 @@ product Haar translation and plaquette conjugation identities in
 \ymlean{WilsonCutoffHolonomy} and \ymlean{WilsonBlockGauge}.
 The signed response bound follows analytically from the two
 sector moment estimates in the actual matched law.
+\ymlean{WilsonCutoffLens} checks the rationalized width, both
+face excesses and the transverse square at two-face tangency.
+\ymanalysis{EvenSquareResponse} checks the square-root second
+derivative, the cubic cancellation and the relative derivative
+estimate. The Haar slicing and matched-weight differentiation
+in \eqref{eq:ym-cutoff-lens-factor}--\eqref{eq:ym-cutoff-lens-restriction}
+are analytic and use these ingredients.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
@@ -43856,6 +44011,11 @@ M.~Vettorazzo and P.~de~Forcrand,
 \emph{Electromagnetic fluxes, monopoles, and the order of the 4d compact
 U(1) phase transition}, Nuclear Physics B \textbf{686} (2004), 85--118.
 \href{https://arxiv.org/abs/hep-lat/0311006v2}{arXiv:hep-lat/0311006v2}.
+
+\bibitem{whitney-even}
+H.~Whitney, \emph{Differentiable even functions},
+Duke Mathematical Journal \textbf{10} (1943), 159--160.
+\href{https://doi.org/10.1215/S0012-7094-43-01015-4}{doi:10.1215/S0012-7094-43-01015-4}.
 
 \bibitem{cella-u1}
 G.~Cella, U.~M.~Heller, V.~K.~Mitrjushkin and A.~Vicer\'e,

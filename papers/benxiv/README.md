@@ -1793,8 +1793,11 @@ With a real sine source it gives superpolynomial growth of the
 same-support half-power ratio for a fixed path at a flux-sector
 pressure crossing. In the actual matched SU(2) law, an exact cell
 gauge translation puts derivatives on the smooth weight for
-compatible pin rotations and gauge-invariant restrictions. The
-remaining mixed physical cutoff estimate needs its own normalization.
+compatible pin rotations and gauge-invariant restrictions.
+For a two-face cycle probe, the exact Haar slice gives the same
+twelfth-power factor in both original partitions. Its cancellation
+bounds the signed physical response near tangency. The integrated
+boundary cost for a path of many cut faces remains open.
 
 ## Status discipline
 
