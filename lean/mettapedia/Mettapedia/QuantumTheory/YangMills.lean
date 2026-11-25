@@ -336,6 +336,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCenterSupport
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingSupportBudget
 import Mettapedia.Combinatorics.PolymerGas.SeedClosure
 import Mettapedia.Analysis.EvenSquareResponse
+import Mettapedia.Analysis.LocalizedQuadraticBound
 import Mettapedia.Analysis.QuadraticInterpolation
 import Mettapedia.ProbabilityTheory.CutoffAvoidance
 import Mettapedia.ProbabilityTheory.BoundedTiltComparison

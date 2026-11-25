@@ -324,4 +324,25 @@ theorem prod_softened_le_of_inward {κ : Type*} [DecidableEq κ]
     _ = _ := by
       rw [Finset.prod_mul_distrib, Finset.prod_const, mul_left_comm, Finset.prod_sdiff hST]
 
+/-- Restoring the deleted factors also pays the partition with only those
+factors softened. The measure is the same in both integrals. -/
+theorem softened_le_of_cutoffIntegral_ge
+    (g : ι → C(X, ℝ)) (hg : ∀ i x, g i x ∈ Set.Icc (0 : ℝ) 1)
+    (S T : Finset ι) {r : ℝ} (hr : 0 ≤ r)
+    (hrestore : r ^ S.card * cutoffIntegral μ g 1 (T \ S) ≤ cutoffIntegral μ g 1 T) :
+    r ^ S.card * (∫ x, (∏ i ∈ T \ S, g i x) * (∏ i ∈ S, Real.sqrt (g i x)) ∂μ) ≤
+      cutoffIntegral μ g 1 T := by
+  have hI : Integrable (fun x ↦
+      (∏ i ∈ T \ S, g i x) * (∏ i ∈ S, Real.sqrt (g i x))) μ :=
+    ((continuous_finsetProd _ fun i _ ↦ (g i).continuous).mul
+      (continuous_finsetProd _ fun i _ ↦ (g i).continuous.sqrt)).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  have hJ := integrable_cutoff μ g 1 (T \ S)
+  apply (mul_le_mul_of_nonneg_left (integral_mono hI hJ ?_) (pow_nonneg hr _)).trans hrestore
+  intro x
+  have hs : (∏ i ∈ S, Real.sqrt (g i x)) ≤ 1 := Finset.prod_le_one
+    (fun _ _ ↦ Real.sqrt_nonneg _) (fun i _ ↦ by simpa using Real.sqrt_le_sqrt (hg i x).2)
+  simpa only [ContinuousMap.one_apply, one_mul] using
+    mul_le_of_le_one_right (Finset.prod_nonneg fun i _ ↦ (hg i x).1) hs
+
 end Mettapedia.ProbabilityTheory.CutoffAvoidance

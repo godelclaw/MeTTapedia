@@ -118,6 +118,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCenterSupport
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingSupportBudget
 import Mettapedia.Combinatorics.PolymerGas.SeedClosure
 import Mettapedia.Analysis.EvenSquareResponse
+import Mettapedia.Analysis.LocalizedQuadraticBound
 import Mettapedia.Analysis.QuadraticInterpolation
 import Mettapedia.ProbabilityTheory.CutoffAvoidance
 import Mettapedia.ProbabilityTheory.BoundedTiltComparison
@@ -2496,6 +2497,7 @@ end Mettapedia
 #check Mettapedia.ProbabilityTheory.CutoffAvoidance.volume_half_le_away_from_thresholds
 #check Mettapedia.ProbabilityTheory.CutoffAvoidance.setIntegral_le_sqrt_pow_mul_softened
 #check Mettapedia.ProbabilityTheory.CutoffAvoidance.prod_softened_le_of_inward
+#check Mettapedia.ProbabilityTheory.CutoffAvoidance.softened_le_of_cutoffIntegral_ge
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffFlux.real_bianchi
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffFlux.planeFlux_eq_integer
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffFlux.planeFlux_next_transverse
@@ -2505,6 +2507,7 @@ end Mettapedia
 #check Mettapedia.Analysis.EvenSquareResponse.deriv_deriv_comp_sqrt
 #check Mettapedia.Analysis.EvenSquareResponse.abs_mul_second_sub_first_le
 #check Mettapedia.Analysis.EvenSquareResponse.relative_response
+#check Mettapedia.Analysis.LocalizedQuadraticBound.sum_mul_le_mass_add_exterior
 #check Mettapedia.Analysis.QuadraticInterpolation.norm_sub_quadratic_interpolant_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.abs_loop_chord_sub_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.rectangle_chord_le_sum_faces
