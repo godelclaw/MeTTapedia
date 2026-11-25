@@ -1774,8 +1774,13 @@ physical birth price through order four, and the signed Hessian
 changes by at most the proved small escape error. The four-corner
 factorization and a local reference moment also bound the cost of
 restoring good cuts with cavities wholly inside a matched erasure.
-Cutoffs across an erasure boundary and the remaining regional
-normalizers still require interface estimates.
+In crossing families with one or two layers of Haar face coordinates,
+a positive cutoff power controls four ordered contacts with the
+original cuts kept in the partition. The inverse slack moment pays
+the signed Hessian change for any fixed discarded event of small
+mass. In dense families the unresolved slack tail is confined to
+overlapping cutoffs close to saturation. The remaining regional
+normalizers require their own interface estimates.
 
 ## Status discipline
 

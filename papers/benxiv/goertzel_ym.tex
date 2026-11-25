@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/650ed1d76f0d0fa16a80a79b59775173d4e0b944/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/650ed1d76f0d0fa16a80a79b59775173d4e0b944/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/650ed1d76f0d0fa16a80a79b59775173d4e0b944/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/650ed1d76f0d0fa16a80a79b59775173d4e0b944/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cba699887e51fd6a8530a403c9431cf710c59537/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cba699887e51fd6a8530a403c9431cf710c59537/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cba699887e51fd6a8530a403c9431cf710c59537/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cba699887e51fd6a8530a403c9431cf710c59537/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -291,8 +291,15 @@ Under the actual matched law a local reference-mass estimate now
 pays the normalization of overlapping good cuts with cavities
 wholly inside the erasure and retains their derivatives in the signed
 escape comparison \eqref{eq:ym-erased-interior-restoration}--\eqref{eq:ym-restored-cut-signed}.
-The cuts crossing from erased to unerased roots and the individual
-regional quotients still enter the signed reserve.
+For certain crossing cut families, two successive Haar face
+coordinates now bound four ordered contacts in the kept-cut
+partition \eqref{eq:ym-pivot-erasure-cut-power}. The same argument
+gives an inverse slack moment for the actual law, so the discarded
+test can depend on the changed links \eqref{eq:ym-pivot-erasure-slack}.
+In dense families the local comparison reduces the slack tail
+to simultaneous near-saturation across the available links
+\eqref{eq:ym-crossing-slack-isolated}. That joint tail and the
+individual regional quotients still enter the signed reserve.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -31628,8 +31635,376 @@ one. The kept-cut restricted partition retains at least
 the scalar cut-contact ratios for the indicated cavities.
 For a cavity crossing the erasure boundary the older trial
 still reads some of its free roots at the matched edge. Its
-normalization and the supported physical contact comparison
-in \eqref{eq:ym-angular-matched-insertion} remain open.
+physical contacts can instead be compared with a positive power
+of the original cut, for the families below.
+
+\paragraph{Cutoff contacts in Haar face coordinates across an erasure.}
+\label{par:ym-erasure-pivot-power}
+In the literal kept-cut partition \(Z_\lambda(G)>0\) of
+\eqref{eq:ym-erased-interior-restoration}, a cutoff can read both
+erased and unerased links. We keep the same two-kernel law with its
+source and both interpolation parameters in \([0,1]\).
+Every contact through fourth order vanishes where the cutoff
+vanishes. For a face holonomy \(h\) put
+\[
+ x_\theta(h)=\frac{4\|h-1\|^2-\theta^2}{3\theta^2},\qquad
+ g(h)=P(x_\theta(h)),\qquad
+ s(x)=\min(1,\max(0,1-x)).
+\]
+Here \(P\) is the fixed scalar cutoff with the constant extensions.
+The factorization
+\(P(x)=(1-x)^5(1+5x+15x^2+35x^3+70x^4)\) on \([0,1]\)
+gives \(s(x)^5\leq P(x)\leq126s(x)^5\).
+For orders \(m=1,\ldots,4\), the \(m\)-th polynomial derivative
+has the factor \((1-x)^{5-m}\) and its quotient has absolute
+coefficient sum at most \(2000000\). The same bound at the joins
+follows from the actual four continuous derivatives. Lean checks
+the resulting bound \(|P^{(m)}(x)|\leq2000000 P(x)^{1-m/5}\)
+in \mbox{\path{abs_iteratedDeriv_le_cutoff_rpow}} and its
+composition ingredients in \ymanalysis{PolynomialCutoff}.
+With \(0<\theta\leq1\), each ordered argument derivative of order
+\(j\leq4\) along unit physical link rotations costs at most
+\(3\cdot4^j\theta^{-2}\), as in
+\eqref{eq:ym-raw-restricted-contact-bound}. The ordered chain rule
+therefore bounds the order-\(m\) face contact by
+\((A\theta^{-2})^m g(h)^{1-m/5}\), with \(A=96000000\).
+In this count the chain formula has at most \(4^m\) partitions,
+and every outer contact of order \(j\leq m\) is bounded by the
+weaker power with exponent \(1-m/5\). For literal cells retain
+the six face factors and apply this bound to the differentiated
+faces. This assigns the total derivative order to the factors
+actually read by the probes.
+
+\emph{One normalized contact by radial contraction.}
+Suppose a free Haar coordinate is this exact face holonomy
+and all other imposed cutoffs are fixed while changing it.
+Let \(w(h)>0\) be the remaining smooth joint weight, with
+\(\log w\) having angular Lipschitz bound \(B\) in this
+coordinate. Use the same exterior values in both partitions.
+Set \(\delta=(2+2B\theta)^{-1}\), and for \(h=\exp(v)\) in
+the chord cap \(\|h-1\|<\theta\) put
+\(h_\delta=\exp((1-\delta)v)\). Its angle is at most
+\((1-\delta)r_\theta\) for \(r_\theta=2\arcsin(\theta/2)\leq\pi/3\).
+Since \(r_\theta\geq\theta\) and \(\cos(r_\theta/2)\geq1/2\),
+the chord after contraction is at most \((1-\delta/2)\theta\).
+Thus \(s(x_\theta(h_\delta))\) dominates both \(s(x_\theta(h))\)
+and \(\delta\). Indeed \(4[1-(1-\delta/2)^2]/3\geq\delta\).
+The comparison
+\(\delta^m g(h)^{1-m/5}\leq126 g(h_\delta)\) follows from
+\mbox{\path{cutoff_rpow_le_of_restore}} in
+\ymanalysis{PolynomialCutoff}.
+
+On the logarithmic cap the Haar density is proportional to
+\((\sin\|v\|/\|v\|)^2\). This density factor lies in \([1/4,1]\)
+there, so the contraction has Haar Jacobian at least \(1/32\).
+The actual displacement has angle at most \(\delta r_\theta\leq
+2\delta\theta\). Therefore \(w(h)\leq e\,w(h_\delta)\).
+Changing variables to the smaller cap gives the actual
+single-coordinate comparison
+\begin{equation}\label{eq:ym-pivot-erasure-cut-power}
+  \int w\,g^{1-m/5}\,dH\leq
+                  C_H\delta^{-m}\int w\,g\,dH,
+  \qquad C_H=4032 e,\quad 1\leq m\leq4.
+\end{equation}
+The integrals retain product Haar and the current factor
+\(g\) in the denominator. Any nonnegative exterior factor
+depending only on unchanged coordinates can multiply both sides.
+For zero exterior mass both integrals are zero.
+
+\emph{Two layers of face coordinates in the matched law.}
+Select a family of imposed faces that includes the differentiated
+ones. Assign each face a distinct free pivot, occurring once
+in its word. No remaining cut factor may read these pivots.
+In the first solve layer the other letters are exterior values.
+In the second layer they read exterior values and the solved
+first layer. Lean's
+\mbox{\path{measurePreserving_solvePivotLayers}} in
+\ymlean{WilsonCutoffHolonomy} uses the conditional left and right
+translations and inversion to preserve the product Haar law.
+All selected cutoff factors are now functions of their own
+face coordinates. One face change in the first solve layer
+changes only its pivot and second-layer pivots whose faces read
+it. Each change has angular size at most that of the face
+coordinate, by the multiplication and inversion identities for
+the bi-invariant angular distance. The entire change has sum of
+pivot angles at most seven times the face change, since a
+positive link has at most six face incidences. A second-layer
+face change moves just its own pivot.
+
+The actual smooth log weight has a uniform one-link angular
+Lipschitz bound \(C\beta\) at \(\beta\geq1\), with the complete
+winding rows, fixed-source rate and both normalized kernels.
+An incoming target contact is a pairing with its mean, of size
+at most \(4\beta\) per unit speed. An outgoing normalized contact
+is the target pairing derivative minus its Haar mean under the
+literal kernel on its target. Each term costs at most \(4\beta\)
+times the speed of the path mean, giving at most \(8\beta\) times
+that speed for their difference. The path and incidence
+counts bound these derivatives, including at zero mean. Each
+corner in \path{matchedIncoming_corners_factor} uses either
+the same root or its fixed erasure, so the bound holds for
+both interpolation parameters in \([0,1]\). The smooth energy
+and source contacts use their full first word rows. Thus one
+can take \(B=7C\beta\) in \eqref{eq:ym-pivot-erasure-cut-power}.
+All constants precede volume, exterior, erasures and probes.
+
+Apply \eqref{eq:ym-pivot-erasure-cut-power} one contacted face
+at a time, with the other group cutoff powers still present.
+Among \(m\leq4\) ordered slots, the \(h\) cutoff slots have at most
+\(6^h\) choices of face. The sum of their derivative orders equals
+\(h\), so the replacement of their weakened cutoffs spends at
+most \(C_H^h\delta^{-h}\). The other slots use the raw positive
+weight bound \((4K_\beta)^{m-h}\). The exact kept-cut partition
+\(Z\) thus pays the integrated absolute contacts through order
+four by \(Z L^m\), where
+\begin{equation}\label{eq:ym-pivot-erasure-contact-envelope}
+             L=4K_\beta+6A C_H\theta^{-2}\delta^{-1}.
+\end{equation}
+The bound is independent of the number of imposed faces.
+This permits a cut at an erasure boundary with arbitrary
+older field, including interpolation parameters away from the
+edges. For any fixed discarded test depending only on the
+unchanged coordinates, the same contact bound for its part of
+the integral is \(Z L^m\epsilon\), with \(\epsilon\) its mass
+under the actual kept-cut law. When \(\epsilon\leq1/2\),
+\eqref{eq:ym-signed-restriction-contact} gives \(12L^2\epsilon\)
+for the change of the signed Hessian. The probability bound on
+the discarded test remains a separate input.
+
+The radial map also bounds a single slack tail under the full
+kept-cut law \(\nu\). On \(0<s(x_\theta(h))\leq t\leq1\) the
+original factor is at most \(126t^5\), and its contracted value
+is at least \(\delta^5\). The same change of variables, with the
+rest of the cut law held in the face coordinates, gives
+\begin{equation}\label{eq:ym-pivot-erasure-slack}
+     \nu\{s_p\leq t\}\leq C_H\delta^{-5}t^5,\qquad
+     \mathbb E_\nu s_p^{-9/2}\leq M=1+9C_H\delta^{-5}.
+\end{equation}
+Here \(s_p=s(x_\theta(H_p))>0\) almost surely for an imposed face.
+The moment follows by integrating the tail with
+\((9/2)t^{-11/2}\,dt\). Thus arbitrary fixed discarded tests can
+also be used. A term with contact orders \(m_p\) on the faces
+and total \(h\leq4\) has relative cutoff factor bounded by
+\(\prod_p s_p^{-m_p}\). The derivative terms vanish off the
+original cutoff support. Hölder's inequality at exponents
+\((9/2)/m_p\) and the remaining indicator exponent bounds its
+average on an event of actual probability \(\epsilon\) by
+\(M^{2h/9}\epsilon^{1-2h/9}\leq M^{2h/9}\epsilon^{1/9}\).
+With \(L_\sharp=4K_\beta+6A\theta^{-2}M^{2/9}\), the signed transfer
+for every fixed test of mass \(\epsilon\leq1/2\) therefore costs
+\(12L_\sharp^2\epsilon^{1/9}\). A uniform single-face moment of
+order \(9/2\) in the kept-cut law is sufficient for the same
+contact argument even when a face chart is unavailable.
+
+\emph{An isolated near-boundary face in an arbitrary cut family.}
+Let \(p\) have a free link \(\ell\) occurring once in its word.
+Use \(H_p\) as a one-link Haar coordinate. The other imposed
+faces reading \(\ell\) form a set \(N_\ell(p)\) of size at most
+five. On \(s_p\leq t\) and \(s_q\geq b\) for every \(q\in
+N_\ell(p)\), where \(0<t,b\leq1\), contract the log of \(H_p\)
+with
+\[
+ \delta_b=\min\{b/16,(2+2C\beta\theta)^{-1}\}.
+\]
+Every neighboring holonomy moves by angular distance at most
+\(2\theta\delta_b\), since its word uses the changed link once.
+Its chord starts below \(\theta\) and ends below \(2\theta\),
+so its squared chord changes by at most \(6\theta^2\delta_b\).
+The reduction of its slack is at most \(8\delta_b\leq b/2\).
+The new cutoff of each such neighbor is at least
+\(s_q^5/32\geq g_q/4032\). All other cutoffs are unchanged.
+The target cutoff rises from at most \(126t^5\) to at least
+\(\delta_b^5\). The one-link Haar Jacobian is at least \(1/32\)
+and the log change in the smooth weight is at most one. Changing
+variables on just this event in the literal full partition gives
+\begin{equation}\label{eq:ym-crossing-slack-isolated}
+ \nu\{s_p\leq t,\ s_q\geq b\ \text{for all }q\in N_\ell(p)\}
+             \leq 4032^6 e\,\delta_b^{-5}t^5 .
+\end{equation}
+This uses the original cutoff support on every affected face.
+
+With \(b=t^{1/20}\), the bound is \(D_\beta t^{19/4}\) for
+\(D_\beta=4032^6 e[16(2+2C\beta\theta)]^5\).
+Sum over the at most four free links of \(p\). The part of
+\(\nu\{s_p\leq t\}\) where at least one free link avoids other
+near-boundary cutoffs contributes at most \(4D_\beta t^{19/4}\).
+Its contribution to the layer-cake integral for the inverse
+moment of order \(9/2\) is at most \(72D_\beta\).
+The remaining event consists of \(s_p\leq t\) and, for every
+free link \(\ell\) of \(p\), some \(q\in N_\ell(p)\) with
+\(s_q<t^{1/20}\). The dense moment problem is reduced to this
+joint near-boundary event for faces with a free link.
+
+\emph{Crossing patterns and a constraint on further localization.}
+For the periodic erasure supported by the seed parity \((1,0,0,0)\)
+in \hyperref[par:ym-collar-reverse-obstruction]{the strict trial},
+keep good parity \((0,0,1,1)\) and add any one of the eight
+parities of cuts reading both erased and unerased roots.
+Count each non-tree link occurrence in all imposed face types.
+Remove each face with an available once-occurring link, recording
+one such pivot per face. On the remaining faces repeat the count.
+The counts of removed faces per retained cell are
+\[
+\begin{array}{c|c@{\qquad}c|c}
+ (0,0,0,1)&11,1 &(0,0,1,0)&9,3\\
+ (1,0,0,1)&11,1 &(1,0,1,0)&10,2\\
+ (1,0,1,1)&12  &(1,1,0,0)&12\\
+ (1,1,0,1)&12  &(1,1,1,0)&12
+\end{array}
+\]
+These finite incidence counts use the four oriented slots of
+each positive face. An edge of parity \(b\) in direction \(\mu\)
+is in the rooted tree when \(b_\mu=\cdots=b_3=0\). Each
+occurrence of a link type in a face type reads each translate
+of that link exactly once, so the multiplicities hold on every
+admissible periodic torus. Solving in reverse removal order
+gives the two layers. If all fifteen non-seed cell parities
+are kept, the same incidence check has no first pivot among
+its 90 face types. Such dense families need a further argument.
+In the dense periodic example the five other faces of an
+adjacent cube control each omitted seed face. For a seed face
+\((x,\mu,\nu)\) choose \(\rho\) distinct from \(\mu,\nu\)
+and start the cube at \(x-e_\rho\). The two paths with words
+\(\rho\mu\nu\) and \(\rho\nu\mu\) differ by the seed chord.
+Connect them by the other five edges of the permutation
+hexagon, through \(\mu\rho\nu,\mu\nu\rho,\nu\mu\rho,\nu\rho\mu\).
+Successive path differences give the five good face chords,
+using unit multiplication on the common prefixes and suffixes.
+Each of these faces is based at a non-seed parity. Hence on
+the kept-cut support every physical plaquette chord is at most
+\(5\theta\), including the omitted seed faces.
+
+This small curvature still permits configurations with no
+first-order inward direction for every active cut. On the
+even current torus of side \(L_c\), put \(\phi=2\pi/L_c^2\),
+\(U_1(x)=\exp(\phi x_0 I)\), \(U_2=U_3=1\), and let \(U_0\)
+be one off its last direction-zero slice and
+\(\exp(-L_c\phi x_1 I)\) on that slice. Every \((0,1)\) face
+has holonomy \(\exp(\phi I)\), including at both seams,
+and all other faces are flat. The tree gauge is Cartan and
+preserves these face values. Choose \(L_c,\beta\) with the common
+nonzero chord strictly in \((\theta/2,\theta)\). A transverse slice
+with odd \(x_2\) has no omitted seed faces. At this field, for
+arbitrary left link velocities, the \(I\) component of the
+left face velocity is the ordinary curl of the \(I\) components
+of the four link velocities. This holds because Cartan
+conjugation preserves that component. The derivative of the
+squared chord is \(2\sin\phi\) times this curl. Its sum on the
+slice vanishes by periodic cancellation. Each cell cutoff on
+that slice has one active face. Consequently a direction
+infinitesimally increasing one of these cutoffs must decrease
+another. The statement allows non-Cartan tangent directions
+and concerns first-order motion at the displayed field.
+There is also a finite version for local changes. Take a
+nonwrapping rectangle in this fully cut slice with boundary
+links fixed and with \(k\phi<\pi\) for its \(k\) faces. The
+unchanged boundary holonomy has principal angle \(k\phi\).
+For arbitrary filling, exchanging horizontal and vertical
+steps between the two corner paths bounds the boundary angle
+by the sum of the \(k\) principal face angles. The swaps use
+each square once, and unit multiplication preserves the
+angular distance for their common prefixes and suffixes.
+If every cell cutoff in the rectangle is kept or increased,
+each of these face angles is at most \(\phi\), since the
+other five initial factors equal one. A strict increase
+of even one cell cutoff would make the sum less than
+\(k\phi\), a contradiction. This applies to a change supported
+inside a logarithmic cavity at \(\phi\) on the cutoff scale,
+since its size permits a rectangle of area \(O((1+\log\beta)^2)\).
+The finite-lattice Wilson flow decreases the total action as
+in \cite[(4.30)]{luscher-trivializing}. That sum is the quantity
+controlled by its action identity. Here each active face supplies
+its own inequality.
+
+Fixed boundary flux can also force small slack while the entire
+rectangle interior is integrated. Choose \(L_c^2\geq 3k\) and
+\(k r_\theta<\pi\). Prescribe Cartan face angles \(f(i,j)=\phi\)
+on the rectangle and \(-k\phi/(L_c^2-k)\) on its complement,
+independent of both transverse coordinates. Now \(0<\phi<r_\theta\)
+can vary at fixed coupling. This array has real sum zero.
+Use the direction-one link angle \(\sum_{h<i} f(h,j)\) at
+\((i,j)\), and the direction-zero link angle
+\(-\sum_{q<j}\sum_h f(h,q)\) on the last direction-zero slice,
+zero elsewhere. Its periodic curl is \(f\); the sum-zero condition
+closes the second seam. All transverse faces are flat. After
+rooted tree gauge, hold the boundary links of the rectangle at
+this field. The complete literal cut partition is positive
+because the Cartan filling gives an open positive support in
+all the remaining Haar coordinates.
+
+Write \(a_p\) for the principal angle of a rectangle face.
+For every allowed filling, \(\sum_p a_p\geq k\phi\) by the same
+path comparison and \(a_p<r_\theta\) on the cut support. Since
+the squared chord at angle \(a\) is \(2(1-\cos a)\), putting
+\(C_\theta=8\sin r_\theta/(3\theta^2)\) gives
+\[
+ s_p\leq C_\theta(r_\theta-a_p),\qquad
+ \frac1k\sum_p s_p\leq C_\theta(r_\theta-\phi).
+\]
+Jensen's inequality thus gives
+\(\frac1k\sum_p\mathbb E s_p^{-9/2}
+  \geq [C_\theta(r_\theta-\phi)]^{-9/2}\) in the actual normalized
+law with those boundary values. This diverges as \(\phi\uparrow
+r_\theta\) even with arbitrary positive smooth weights inside
+the rectangle and with exterior and older variables integrated
+subject to the fixed boundary. Uniform estimates over those
+additional boundary conditions therefore fail for an entire
+free cavity, as well as for a one-link fiber.
+In the law with the boundary integrated, the same comparison
+makes a negative moment of \(r_\theta-\operatorname{ang}
+(H_{\partial R})/k\) a necessary condition for the uniform face
+moment. Here \(\operatorname{ang}\) denotes the principal angle.
+
+There is an obstruction to holding arbitrary newly fixed
+neighbors in a one-link proof. In a current torus of side at
+least six place two good cells at \(x=(1,0,1,0)\) and
+\(y=x+e_1\). The positive link \(v=U_0(y)\) is outside the
+rooted tree and belongs to the erasure of the seed \(y-e_2\).
+Set direction-one through direction-three links to identity.
+Use \(U_0(x)=U_0(x+e_2)=U_0(x+e_3)=a\),
+\(U_0(y+e_1)=b\), and all remaining direction-zero links
+other than \(v\) at identity. The facing holonomies are
+\(a v^{-1}\) and \(v b^{-1}\). The other two possibly varying
+faces at \(y\) have holonomy \(v\); all remaining faces of the
+two cells are flat.
+
+Take \(a=\exp(t I)\) and \(b=\exp(-t I)\) for a unit Cartan
+direction, with \(t\uparrow r_\theta\). Write
+\(e_t=\cos t-\cos r_\theta>0\). On the intersection of the
+two chord caps the unit quaternion \(v\) satisfies
+\(\langle v,a\rangle,\langle v,b\rangle>\cos r_\theta\).
+Adding yields \(\operatorname{Re}v>\cos r_\theta/\cos t\),
+so the faces with holonomy \(v\) are on their plateaus for
+sufficiently small \(e_t\). Also
+\(\langle v,a\rangle-\cos r_\theta\leq2e_t\), since their
+sum is at most \(2\cos t\). The slack of the first cut is
+at most \(16e_t/(3\theta^2)\). This lens is nonempty and open
+since it contains identity when \(t<r_\theta\). For any
+positive actual smooth weight in the fixed-exterior fiber,
+the partition with the first cell cutoff to power \(1-m/5\)
+divided by the partition with that cutoff to power one is at least
+\(126^{-m/5}(16e_t/(3\theta^2))^{-m}\), by the pointwise
+bound on the common support. Thus this conditional ratio
+diverges even at fixed coupling as the two held neighbors
+approach tangency. These are new pins from conditioning.
+The desired interface estimate averages them under the actual
+remaining law. In particular the two-layer comparison handles
+overlap by solving both cutoffs with their movable variables,
+and the general supported comparison still requires control
+of families without such a chart.
+At fixed finite geometry and fixed matching and source parameters,
+with the exterior integrated, the positive powers have the same
+leading low-temperature exponent.
+The upper bound uses the minimum classical cost over all
+chords at most \(\theta\), which converges by compactness to the
+minimum with the imposed faces flat. A Haar tube of radius
+\(\beta^{-1}\) about a constrained minimizer gives the lower
+bound, since all good factors there are on the plateau for
+\(\theta=p/\sqrt\beta\). The uniform radial corrections are
+\(o(\beta)\) at fixed geometry. This leaves room for
+subexponential growth of the ratio. The volume-uniform
+comparison for dense cut families still enters the interface
+estimate of \eqref{eq:ym-angular-matched-insertion}.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -39423,7 +39798,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/650ed1d76f0d0fa16a80a79b59775173d4e0b944/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{650ed1d76f}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/cba699887e51fd6a8530a403c9431cf710c59537/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{cba699887e}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -39708,6 +40083,15 @@ weight and the full Haar precision ratio. The cutoff induction gives
 \eqref{eq:ym-erased-interior-restoration} for the stated cavities.
 The ordered cutoff expansion then gives the signed escape error
 \eqref{eq:ym-restored-cut-signed} analytically.
+The slack and derivative power bounds in \ymanalysis{PolynomialCutoff}
+use the actual degree-nine cutoff. The two-layer change of coordinates
+in \ymlean{WilsonCutoffHolonomy} preserves full product Haar for its
+measurable triangular pivot map. The normalized comparison
+\eqref{eq:ym-pivot-erasure-cut-power}, the contact and slack estimates
+through \eqref{eq:ym-crossing-slack-isolated},
+and the fixed-pin and dense flux examples use these results
+analytically. The eight crossing patterns and dense incidence
+failure use a finite exact count of ordered face slots.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

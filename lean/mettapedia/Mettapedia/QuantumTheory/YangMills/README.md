@@ -4871,9 +4871,14 @@ contained in the erasure sees the completed reference with its exact
 outgoing kernel and source. A local moment bound in the manuscript
 pays restoration of interacting good cuts with these cavities even
 with arbitrary far pins. It also gives a thermal-width interval next
-to the edge. Cavities crossing the erasure boundary, the supported
-connected activity sum, larger retained debits and the running step
-remain open.
+to the edge. For crossing patterns admitting two layers of Haar face
+coordinates, the analytic power comparison keeps the original cutoff
+support and bounds contacts through order four. A single-face inverse
+slack moment of order `9/2` suffices for the same normalized comparison
+in dense families. Its isolated-face part is bounded in the manuscript
+by a one-link change of variables. The joint small-slack tail, supported
+connected activity sum, larger retained debits and running step remain
+open.
 
 `has_full_guardedPairIncidence_budget` in
 [WilsonWindingSupportBudget.lean](WilsonWindingSupportBudget.lean)
@@ -4963,8 +4968,13 @@ noncommuting connectors. The chord can lose at most `m*n*theta` across `m`
 layers of an `n`-edge rim. A physical tube with `n=16` gives the
 fixed-profile obstruction, while the analytic joint moment bound pays
 the mass of the transmitting profiles for bounded erasure cores.
-The private-pivot coordinate lemmas also identify the exact Haar fiber
-for an opened physical face. A rational Cartan trial has force in
+The pivot coordinate lemmas also identify the exact Haar fiber for an
+opened physical face. `measurePreserving_solvePivotLayers` allows a
+second set of pivots to depend on the solved first layer through
+measurable prefixes and suffixes. The scalar slack and derivative
+power bounds are in
+[PolynomialCutoff.lean](../../Analysis/PolynomialCutoff.lean).
+A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group
 variables and gives a log response at least `beta*abs(h)/8 - log 2`
