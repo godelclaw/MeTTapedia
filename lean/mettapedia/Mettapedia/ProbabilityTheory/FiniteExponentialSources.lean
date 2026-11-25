@@ -194,6 +194,48 @@ lemma power_le_shifted_exp {x h : ℝ} (hx : 0≤x) (hh : 0≤h) (k : ℕ) :
     _≤(2*h)^k+(2^k*(k.factorial:ℝ))*Real.exp (x-h):=
       le_add_of_nonneg_left (by positivity)
 
+/-- The exponential series gives a separate factorial for each coordinate. -/
+theorem prod_pow_le_factorial_mul_exp_sum {ι : Type*} (s : Finset ι)
+    (x : ι → ℝ) (k : ι → ℕ) (hx : ∀ i ∈ s, 0 ≤ x i) :
+    (∏ i ∈ s, (x i) ^ (k i)) ≤
+      (∏ i ∈ s, ((k i).factorial : ℝ)) * Real.exp (∑ i ∈ s, x i) := by
+  calc
+    _ ≤ ∏ i ∈ s, ((k i).factorial : ℝ) * Real.exp (x i) :=
+      Finset.prod_le_prod (fun i hi => pow_nonneg (hx i hi) _)
+        (fun i hi => by
+          simpa only [mul_comm] using
+            (div_le_iff₀ (by positivity : (0 : ℝ) < ((k i).factorial : ℝ))).mp
+              (Real.pow_div_factorial_le_exp (x i) (hx i hi) (k i)))
+    _ = _ := by rw [Finset.prod_mul_distrib, Real.exp_sum]
+
+/-- A shared exponential cost pays arbitrary mixed powers with one
+factorial per coordinate. The positive rates allocate the cost. -/
+theorem prod_pow_mul_exp_neg_le_of_sum_mul_le {ι : Type*} (s : Finset ι)
+    (x t : ι → ℝ) (k : ι → ℕ) {B : ℝ} (hx : ∀ i ∈ s, 0 ≤ x i)
+    (ht : ∀ i ∈ s, 0 < t i) (hB : (∑ i ∈ s, t i * x i) ≤ B) :
+    (∏ i ∈ s, (x i) ^ (k i)) * Real.exp (-B) ≤
+      ∏ i ∈ s, ((k i).factorial : ℝ) / (t i) ^ (k i) := by
+  have hpow := prod_pow_le_factorial_mul_exp_sum s (fun i => t i * x i) k
+    (fun i hi => mul_nonneg (ht i hi).le (hx i hi))
+  have hpos : 0 < ∏ i ∈ s, (t i) ^ (k i) :=
+    Finset.prod_pos (fun i hi => pow_pos (ht i hi) _)
+  simp only [mul_pow, Finset.prod_mul_distrib] at hpow
+  calc
+    _ ≤ ((∏ i ∈ s, ((k i).factorial : ℝ)) *
+          Real.exp (∑ i ∈ s, t i * x i) / (∏ i ∈ s, (t i) ^ (k i))) *
+          Real.exp (-B) :=
+      mul_le_mul_of_nonneg_right
+        ((le_div_iff₀ hpos).mpr (by simpa only [mul_comm] using hpow))
+        (Real.exp_nonneg _)
+    _ = ((∏ i ∈ s, ((k i).factorial : ℝ)) / (∏ i ∈ s, (t i) ^ (k i))) *
+          Real.exp ((∑ i ∈ s, t i * x i) - B) := by
+      rw [sub_eq_add_neg, Real.exp_add]
+      ring
+    _ ≤ ((∏ i ∈ s, ((k i).factorial : ℝ)) / (∏ i ∈ s, (t i) ^ (k i))) * 1 :=
+      mul_le_mul_of_nonneg_left (Real.exp_le_one_iff.mpr (sub_nonpos.mpr hB))
+        (div_nonneg (Finset.prod_nonneg (fun _ _ => Nat.cast_nonneg _)) hpos.le)
+    _ = _ := by rw [mul_one, Finset.prod_div_distrib]
+
 /-- One selected-set exponential moment bounds all mixed powers on that
 set with a separate factorial for each coordinate. The positive orders
 allow the entropy of the set to be bounded by the total order. -/
@@ -207,15 +249,8 @@ theorem integral_prod_pow_le_of_exp_sum_le {ι Ω : Type*} [MeasurableSpace Ω]
       (∏ i ∈ s, ((k i).factorial:ℝ)) * Real.exp (H*∑ i ∈ s, (k i:ℝ)) := by
   let C : ℝ := ∏ i ∈ s, ((k i).factorial:ℝ)
   have hC : 0 ≤ C := Finset.prod_nonneg (fun _ _ => Nat.cast_nonneg _)
-  have hprod (x : Ω) : (∏ i ∈ s, (X i x)^(k i)) ≤ C * Real.exp (∑ i ∈ s, X i x) := by
-    calc
-      _ ≤ ∏ i ∈ s, ((k i).factorial:ℝ) * Real.exp (X i x) :=
-        Finset.prod_le_prod (fun i hi => pow_nonneg (hX i hi x) _)
-          (fun i hi => by
-            simpa only [mul_comm] using
-              (div_le_iff₀ (by positivity : (0:ℝ) < ((k i).factorial:ℝ))).mp
-                (Real.pow_div_factorial_le_exp (X i x) (hX i hi x) (k i)))
-      _ = _ := by rw [Finset.prod_mul_distrib, Real.exp_sum]
+  have hprod (x : Ω) : (∏ i ∈ s, (X i x)^(k i)) ≤ C * Real.exp (∑ i ∈ s, X i x) :=
+    prod_pow_le_factorial_mul_exp_sum s (fun i => X i x) k (fun i hi => hX i hi x)
   have hn : (s.card:ℝ) ≤ ∑ i ∈ s, (k i:ℝ) := by
     calc
       (s.card:ℝ) = ∑ _ ∈ s, (1:ℝ) := by simp
