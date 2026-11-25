@@ -251,6 +251,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCurvedActionTaylor
 import Mettapedia.QuantumTheory.YangMills.WilsonWordTaylor
 import Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy
 import Mettapedia.QuantumTheory.YangMills.WilsonCutoffFlux
+import Mettapedia.QuantumTheory.YangMills.WilsonCutoffLens
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingPeriodic
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelCurvedComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelJointComparison
@@ -334,6 +335,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonReferenceCenteredCoercivity
 import Mettapedia.QuantumTheory.YangMills.WilsonCenterSupport
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingSupportBudget
 import Mettapedia.Combinatorics.PolymerGas.SeedClosure
+import Mettapedia.Analysis.EvenSquareResponse
 import Mettapedia.ProbabilityTheory.CutoffAvoidance
 import Mettapedia.ProbabilityTheory.BoundedTiltComparison
 import Mettapedia.ProbabilityTheory.ExponentialTiltTransition

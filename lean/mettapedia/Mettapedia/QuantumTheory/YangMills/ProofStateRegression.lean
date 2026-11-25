@@ -84,6 +84,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCurvedActionTaylor
 import Mettapedia.QuantumTheory.YangMills.WilsonWordTaylor
 import Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy
 import Mettapedia.QuantumTheory.YangMills.WilsonCutoffFlux
+import Mettapedia.QuantumTheory.YangMills.WilsonCutoffLens
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingPeriodic
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelCurvedComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelJointComparison
@@ -116,6 +117,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonReferenceCenteredCoercivity
 import Mettapedia.QuantumTheory.YangMills.WilsonCenterSupport
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingSupportBudget
 import Mettapedia.Combinatorics.PolymerGas.SeedClosure
+import Mettapedia.Analysis.EvenSquareResponse
 import Mettapedia.ProbabilityTheory.CutoffAvoidance
 import Mettapedia.ProbabilityTheory.BoundedTiltComparison
 import Mettapedia.ProbabilityTheory.ExponentialTiltTransition
@@ -2495,6 +2497,12 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffFlux.real_bianchi
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffFlux.planeFlux_eq_integer
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffFlux.planeFlux_next_transverse
+#check Mettapedia.QuantumTheory.YangMills.WilsonCutoffLens.cap_width_mul
+#check Mettapedia.QuantumTheory.YangMills.WilsonCutoffLens.slice_excesses
+#check Mettapedia.QuantumTheory.YangMills.WilsonCutoffLens.transverse_radius_sq
+#check Mettapedia.Analysis.EvenSquareResponse.deriv_deriv_comp_sqrt
+#check Mettapedia.Analysis.EvenSquareResponse.abs_mul_second_sub_first_le
+#check Mettapedia.Analysis.EvenSquareResponse.relative_response
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.abs_loop_chord_sub_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.rectangle_chord_le_sum_faces
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.loop_chord_ge_of_strip
