@@ -116,6 +116,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonWindingSupportBudget
 import Mettapedia.Combinatorics.PolymerGas.SeedClosure
 import Mettapedia.ProbabilityTheory.CutoffAvoidance
 import Mettapedia.ProbabilityTheory.BoundedTiltComparison
+import Mettapedia.ProbabilityTheory.ExponentialTiltTransition
 import Mettapedia.ProbabilityTheory.MaskedPrecision
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceCollarExpansion
 import Mettapedia.QuantumTheory.YangMills.WilsonIncomingMixedResponse
@@ -1349,6 +1350,8 @@ end Mettapedia
 #check Mettapedia.ProbabilityTheory.BoundedTiltComparison.abs_log_moment_tilted_sub
 #check Mettapedia.ProbabilityTheory.BoundedTiltComparison.abs_integral_tilted_sub_le
 #check Mettapedia.ProbabilityTheory.BoundedTiltComparison.abs_covariance_prod_tilted_le
+#check Mettapedia.ProbabilityTheory.ExponentialTiltTransition.exists_tilt_mass_eq_pressure_between
+#check Mettapedia.ProbabilityTheory.ExponentialTiltTransition.integral_exp_convexCombination_le
 #check Mettapedia.ProbabilityTheory.BoundedTiltComparison.energy_cap_partition_cross_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonLocalInsertions.regularTerm_jets
 #check Mettapedia.QuantumTheory.YangMills.WilsonLocalInsertions.regularTerm_agrees
