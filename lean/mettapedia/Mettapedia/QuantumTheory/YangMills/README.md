@@ -4932,8 +4932,20 @@ residual log interaction has rate `2*eta` in their separation, and the
 full-law covariance retains the probability of a protected group's escape
 from its window. A large matched partition enhancement gives an escape
 bound weighted by the physical insertion, including the periodic rough
-trial. The general escape estimate at the logarithmic halo scale remains
-part of the running estimate.
+trial. At identity retention and zero source, the matched exponent is
+bounded by a weighted root potential with a uniform row sum per
+erased link. Selected exponential moments with every common good cut
+then transfer escape estimates through a fixed positive fraction of
+the actual interpolation at a cost independent of coupling per erased
+link. Localizing the strict periodic trial yields an interior parameter
+where half the mass lies outside a fixed small-angle chart at bounded
+log partition change. The rough mass is detected in a fixed neighborhood
+of the erased cube up to an exponentially small error on the stated
+volume range. The Wilson proof is analytic. The finite convex moment
+bound and the equal-mass pressure interval are checked in
+[ExponentialTiltTransition.lean](../../ProbabilityTheory/ExponentialTiltTransition.lean).
+The general thermal-size escape estimate and the physical cutoff
+contacts remain part of the running estimate.
 
 [WilsonCutoffHolonomy.lean](WilsonCutoffHolonomy.lean) verifies the change
 of an ordered loop chord across good side plaquettes, keeping the

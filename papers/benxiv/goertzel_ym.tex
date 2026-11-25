@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b0850ec7606b45a12ecd9dd8bb9c21dde74ccc71/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b0850ec7606b45a12ecd9dd8bb9c21dde74ccc71/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b0850ec7606b45a12ecd9dd8bb9c21dde74ccc71/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b0850ec7606b45a12ecd9dd8bb9c21dde74ccc71/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ec463f701aaee2d44e4fca9eeb888fbdd3786baa/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ec463f701aaee2d44e4fca9eeb888fbdd3786baa/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ec463f701aaee2d44e4fca9eeb888fbdd3786baa/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ec463f701aaee2d44e4fca9eeb888fbdd3786baa/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -256,7 +256,15 @@ the exact cut partitions have a one-sided insertion bound.
 Restoring the older field localizes the logarithmic difference
 at the seed links. This gives spatially summable responses through
 order four for one merged region with its good cuts present.
-Connected sector reconstruction and iteration remain open.
+For two separated rough regions, the integrated comparison isolates
+an escape probability. At identity retention and zero source, selected
+moments \eqref{eq:ym-cut-weighted-root-moment} bound this escape on a
+fixed initial interval of the matched interpolation. A localized trial
+also shows that bounded log partition change can coexist with half
+the mass outside a fixed small-angle chart
+\eqref{eq:ym-localized-rough-equal-mass}. The spatial bound for
+general attached shapes, including their cutoff rotations, remains
+part of the signed reserve.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -29448,6 +29456,370 @@ path bound thus transfers to the weighted escape term in that
 regime. This leaves the small-enhancement regime and the
 supported physical rotation estimates to be controlled.
 
+\paragraph{A bounded pressure change can accompany rough core mass.}
+\label{par:ym-localized-rough-transition}
+Use \(V=1\), zero source, \(\beta'=\beta\) and both
+widths \(4\beta\). We localize the strict periodic trial
+of \eqref{eq:ym-collar-reverse-trial-cost} to one fixed cube
+of retained cells. With its erasure set \(D\) and common
+good cuts \(G\), write
+\[
+ Z_\lambda=\int A^\#J_G e^{\lambda\Delta_D}\,dH,\qquad
+ \nu_\lambda= A^\# J_G e^{\lambda\Delta_D}\,dH/Z_\lambda,
+ \qquad 0\leq\lambda\leq1.
+\]
+The integral is over the full older and current Haar
+variables. The cube and its guard have sizes independent of
+\(\beta\) and the torus. For a fixed small angle \(h>0\)
+and all sufficiently large \(\beta\), there is an interior
+parameter with half the mass outside the current angle-\(h\)
+chart and pressure change bounded by a constant times
+\(|D|\). Almost all of that outside-chart mass has a
+rough root in a fixed neighborhood of the cube. We give
+the range of torus sizes and the pressure bounds below.
+
+\emph{Selected exponential moments with the common cuts.}
+Write \(w_i\) for the rooted variables at both layers.
+On the unmodified joint weight, choose any finite tested
+set \(T\) and take the free cavity \(P=N_R(T)\cap I\)
+as in \eqref{eq:ym-shared-cuts-angular}. First remove
+only the cuts reading \(P\). The other cuts are held
+in the exterior. At each fixed exterior the original
+pins contribute zero and the new pins in
+\eqref{eq:ym-full-domain-local-root-moment} cost at most
+\(C_Y e^{-a_0R/2}|T|\). Take
+\(\beta e^{-a_0R/2}\leq1\). The conditional exponential
+moment is bounded by \(\exp(C_M(1+C_Y)|T|)\) before
+restoring the cuts. The number removed is at most
+\(D_R |T|\). Their partition restoration costs at
+most \(r_{\rm av}^{-D_R|T|}\leq e^{|T|}\) at the
+uniform coupling floor. Integrating the exact
+conditional inequality, with the same exterior
+factors, therefore gives
+\begin{equation}\label{eq:ym-cut-weighted-root-moment}
+ \mathbb E_{\nu_0}\exp\!\left(\sigma_g\beta
+                       \sum_i u_i\psi(w_i)\right)
+       \leq \exp\!\left(H_0\sum_i u_i\right)
+ \qquad(0\leq u_i\leq1),\qquad H_0=C_M(1+C_Y)+1 .
+\end{equation}
+For indicator weights this is the cavity comparison
+just given. For arbitrary weights, slice the finite
+vector \(u\) at its distinct levels to write it as a
+convex combination \(\sum_j c_j\mathbf1_{T_j}\),
+including the empty set if needed. Subtract
+\(H_0|T_j|\) from each corresponding source and
+apply pointwise exponential convexity. The integrated
+normalized bounds are each at most one, so their convex
+combination costs at most one. This yields the exact
+linear budget in \eqref{eq:ym-cut-weighted-root-moment}.
+The finite convex-moment implication is checked by
+\path{integral_exp_convexCombination_le} in
+\ymprob{ExponentialTiltTransition}. Positivity and
+normalization in this step are those of the original
+cut law. Jensen also gives
+\(\beta\mathbb E_{\nu_0}\psi(w_i)\leq H_0/\sigma_g\).
+
+\emph{A fixed initial interval of the true interpolation.}
+The literal exponent \(\Delta_D\) is a sum over the
+changed incoming targets and the complete reference
+difference. For a changed current link \(\ell\),
+\[
+ 4\big|\langle 1-U_\ell,M_\ell(Y)\rangle\big|
+     \leq 8\psi(U_\ell)+2\|M_\ell(Y)-1\|^2 .
+\]
+The original ordered paths have length at most \(L_p=10\)
+including endpoint connectors. Convexity of the squared
+norm, the ordered word difference inequality, and
+Cauchy--Schwarz give
+\(\|M_\ell(Y)-1\|^2\leq2L_p\sum_i b_{\ell i}\psi(w_i)\),
+where \(b_{\ell i}\) averages the root-occurrence counts
+in the sixteen words. The count has row \(L_p\)
+and a finite column bound \(B_p\) from the fixed
+two-kernel geometry. The rooted tree factors are
+identities at this retention. All other physical
+link values at each layer are its independent
+root variables in the fixed chart.
+
+Let \(K_E\) be an absolute row bound for the full
+second ordered response of \(E^\natural\) on the
+group, using the complete word moment. The same column
+bound holds by commutation at distinct links. The first
+response vanishes at the aligned field, since each
+curvature chord in its squared factors is zero. Integrate the second contacts along the
+radial path from identity to a configuration and then
+integrate the first contacts along the erasure path
+in the links of \(D\). Writing \(z_i\) for shortest
+group logs and \(k_{ij}\geq0\) for the second contact
+majorants, this bounds the reference difference by
+\[
+ \sum_{i\in D,j}k_{ij}\|z_i\|\|z_j\|
+ \leq \tfrac12\sum_{i\in D,j}k_{ij}
+                        (\|z_i\|^2+\|z_j\|^2).
+\]
+The contact estimates apply along these group rotations
+even at an antipodal endpoint. Use
+\(\|z_i\|^2\leq(\pi^2/2)\psi(w_i)\). Together these
+bounds give nonnegative weights \(a_i\), independent
+of the fields, satisfying
+\begin{equation}\label{eq:ym-matched-tilt-noise-budget}
+ |\Delta_D|\leq\beta\sum_i a_i\psi(w_i),\qquad
+ \sum_i a_i\leq A_0|D|,\qquad \sup_i a_i\leq A_\infty ,
+\end{equation}
+where
+\[
+ A_0=8+4L_p^2+\tfrac{\pi^2}{2}K_E,\qquad
+ A_\infty=8+4L_p B_p+\tfrac{\pi^2}{2}K_E.
+\]
+In particular, with \(C_0=H_0 A_0/\sigma_g\),
+\[
+ \log(Z_\lambda/Z_0)\geq
+       \lambda\,\mathbb E_{\nu_0}\Delta_D\geq-\lambda C_0 |D|.
+\]
+Set \(\lambda_0=\min(1/2,\sigma_g/(2A_\infty))>0\).
+By \eqref{eq:ym-cut-weighted-root-moment} the
+second moment of \(e^{\lambda\Delta_D}\) under the
+base law is at most \(e^{2\lambda C_0|D|}\) when
+\(0\leq\lambda\leq\lambda_0\).
+Cauchy--Schwarz in the exact tilt then gives
+\begin{equation}\label{eq:ym-matched-small-tilt-escape}
+ \nu_\lambda(B)
+      \leq e^{2\lambda C_0|D|}\nu_0(B)^{1/2}.
+\end{equation}
+This holds for arbitrary measurable events \(B\), also
+after adjoining the common auxiliary angular labels.
+For an occupied path on a prescribed set \(T\) of
+unforced roots, the base moderate-root estimate preceding
+\eqref{eq:ym-protected-window-bulk-cost} thus bounds
+its probability by \(\exp(2\lambda C_0|D|-k_\nu p^2|T|/8)\).
+The cost per erased link is independent of the coupling
+on this fixed interval, including with crossing good cuts.
+The endpoint \(\lambda=1\) requires a further comparison.
+
+\emph{A localized strict trial.}
+Let \(Q\) be a cube of \(b^4\) retained cells,
+with \(b\geq3\). Use the second strict trial of
+\hyperref[par:ym-collar-reverse-obstruction]{the periodic calculation}.
+Repeat its period-two current and period-four older
+values inside the cells of \(Q\), setting both layers
+to identity outside \(Q\) within a fixed padded cube
+\(\Omega\). The rooted tree links are already identities
+in both layers. Use the current seed at parity
+\((1,0,0,0)\) in each cell of \(Q\), and let \(D\)
+be the union of their actual free plaquette-link
+supports. Thus \(|D|\leq24 b^4\). In the interior
+cells of \(Q\) use the flat cut at parity \((0,0,1,1)\).
+Each such cut has its complete plaquette support inside
+\(Q\). Take \(G\) to be this family.
+Choose the fixed padding so that \(\Omega\) includes
+\(D\) and these cut supports. For each exterior
+value on the other roots, use the stated trial
+in \(\Omega\) and keep that exterior value fixed.
+
+Assign to the regional actual weight every short
+factor that reads \(\Omega\), and cancel the remaining
+factors in the conditional comparison. They include
+all outgoing and incoming rows at their declared
+supports. In the matched weight these rows use
+\(U^\circ\) where appropriate, and the full reference
+difference is included. Each term of that difference
+touches \(D\). At a base cell of \(Q\) farther from
+its boundary than a term's support radius and the
+padding margin, the short and reference costs agree
+with the periodic trial at that cell. A term
+anchored outside \(Q\) at a distance greater than
+that enlarged radius contributes zero to the
+regional comparison. This uses the literal short
+stencils and the original winding word supports.
+
+For a primitive term template with projected support
+radius \(r\) enlarged by the fixed padding margin,
+the potentially different anchors are in a strip
+whose size is at most
+\[
+ (b+2r)^4-(b-2r)_+^4\leq 256(1+r)^4 b^3 .
+\]
+Use a lift of the cube, then project the strip to
+the torus. Projection can only decrease the count.
+If the torus is shorter than the outer strip, the
+same lifted strip still covers its relevant anchors.
+Take \(A_f\) to bound the absolute classical term
+at any group values for template \(f\).
+For the reference use its amplitude before taking
+the difference of the two fields. Four times \(A_f\)
+bounds the alteration under patching and subtraction.
+The short templates have a finite row and the winding
+ones satisfy \(\sum_f A_f(1+r_f)^4<\infty\) by their
+complete word moment. Hence the cost difference
+from the periodic cell sum over \(Q\) is at most
+\(C_{\partial}b^3\), for
+\(C_{\partial}=1024\sum_f A_f(1+r_f)^4\).
+This bound is independent of the exterior values.
+The Fourier evaluation of the periodic trial gives
+cost strictly below \(-3b^4/10\) on this cell sum.
+Choose \(b\) with \(C_\partial/b\leq3/20\), before
+volume and coupling. The localized regional
+classical trial then costs at most \(-3b^4/20\)
+at every exterior.
+
+Use the tube of radius \(\beta^{-1}\) about the
+candidate in the finitely many Haar coordinates of
+\(\Omega\). Every imposed good cut equals one there
+at a uniform floor. The cost change on the tube
+uses the uniform first-response word moment and the
+global Lipschitz bound for the normalized soft cost.
+The change of the classical cost is
+\(O(|\Omega|/\beta)\), giving an \(O(|\Omega|)\)
+exponent debit. The exact radial corrections cost at
+most the number of regional kernel rows times
+\(\operatorname{kernelCorrection}(4\beta)=o(\beta)\),
+with every zero-mean row included.
+The tube has mass at least
+\((c_{\rm H}\beta^{-3})^{N_\Omega}\),
+where \(N_\Omega\) is the number of its free roots,
+fixed before the torus. The cost error and logarithmic
+Haar-volume charge each fit \((3/80)\beta b^4\).
+The base regional integral is at most one in its aligned
+units since its short normalized costs are nonnegative.
+Comparison in the same conditional Haar domain
+and integration of the common exterior weight give
+\begin{equation}\label{eq:ym-localized-rough-pressure}
+             \log(Z_1/Z_0)\geq (3/40)\beta b^4 .
+\end{equation}
+The side of the torus is at least a fixed constant
+to accommodate the padded cube. The exact Fourier
+trial and cutoff geometry are the only period
+calculations in this lower bound.
+
+\emph{Upper pressure on the fixed small-angle chart.}
+Let \(\mathcal C_h\) require every current root to
+have angle at most \(h\), for fixed \(h>0\) within
+the chart of \eqref{eq:ym-older-centered-response-row}.
+At fixed current \(U\) integrate the older field.
+At each older field, the incoming weights at \(U\)
+and \(U^\circ\) combine geometrically in
+\(A^\# e^{\lambda\Delta_D}\). The common outgoing
+weight and the exponential of the reference
+difference factor out of the older integral.
+Hölder bounds the remaining integral by the
+geometric interpolation of the two older marginals.
+The resulting upper ratio to the actual marginal is
+\(\exp\{\lambda[R_{\beta,\beta}(U)-R_{\beta,\beta}(U^\circ)]\}\),
+using the exact \(R_{\beta,\beta}\) above.
+All older Haar is included also for intermediate \(\lambda\).
+
+The mismatch \(R_{\beta,\beta}\) has zero first
+response at identity. Conjugation by a common unit
+quaternion fixes the aligned field and rotates each
+Lie direction, so a conjugation-invariant first
+derivative on any root vanishes there. This applies
+to \(W_1\) and to the complete reference. Its second
+row on \(\mathcal C_h\) is at most
+\(K_{\beta,h}=C_2(\beta h+1)\).
+Use the same two radial integrations as in
+\eqref{eq:ym-matched-tilt-noise-budget}, now staying
+in \(\mathcal C_h\). This gives
+\[
+ |R_{\beta,\beta}(U)-R_{\beta,\beta}(U^\circ)|
+       \leq s_{\beta,h}\beta\sum_i d_i\psi(w_i),
+ \quad s_{\beta,h}=(\pi^2/4) C_2(h+\beta^{-1}),
+ \quad 0\leq d_i\leq2,\quad\sum_i d_i\leq2|D|.
+\]
+Here \(d_i\) is the indicator of \(D\) plus the
+second-contact column sum over \(D\) divided by
+\(K_{\beta,h}\). Choose \(h\) small and the coupling
+floor large so \(2s_{\beta,h}\leq\sigma_g\).
+The upper ratio and \eqref{eq:ym-cut-weighted-root-moment}
+then give
+\begin{equation}\label{eq:ym-localized-rough-cap}
+    Z_\lambda(\mathcal C_h)/Z_0
+          \leq \exp(2H_0 s_{\beta,h}|D|/\sigma_g)
+               \qquad(0\leq\lambda\leq1).
+\end{equation}
+The reduction to an erasure-sized budget uses the
+column weights and the normalized selected moments.
+
+\emph{Equal masses and their location.}
+Set \(s_h=\sigma_g(1-\cos h)>0\).
+The original law satisfies
+\(\nu_0(\mathcal C_h^c)\leq49L^4e^{H_0-s_h\beta}\).
+Use admissible torus sides \(L_{\min}\leq L\leq
+e^{s_h\beta/16}\), with fixed \(L_{\min}\) chosen
+below. At a uniform floor this mass is below \(1/2\).
+At \(\lambda=1\), \eqref{eq:ym-localized-rough-pressure}
+and \eqref{eq:ym-localized-rough-cap} give
+\(\nu_1(\mathcal C_h)<1/2\).
+Use continuity of the restricted and full
+integrals, with the bounded exponent \(\Delta_D\)
+at each finite torus, to choose an interior crossing
+\(\lambda_*\) where \(\nu_{\lambda_*}(\mathcal C_h)=1/2\).
+The exact identity \(Z_{\lambda_*}=2 Z_{\lambda_*}(\mathcal C_h)\)
+and the lower mean bound give
+\begin{equation}\label{eq:ym-localized-rough-equal-mass}
+ -C_0|D|\ \leq\ \log(Z_{\lambda_*}/Z_0)
+       \ \leq\ \log2+2H_0s_{\beta,h}|D|/\sigma_g .
+\end{equation}
+The crossing with its pressure interval is checked in
+\path{exists_tilt_mass_eq_pressure_between} of
+\ymprob{ExponentialTiltTransition}.
+By \eqref{eq:ym-matched-small-tilt-escape} the crossing
+is above \(\lambda_0\) for large \(\beta\).
+The bound \(\|\Delta_D\|_\infty\leq C_\Delta\beta|D|\)
+and \eqref{eq:ym-localized-rough-pressure} keep the
+crossing below \(1-\min(1/4,3/(1920 C_\Delta))\)
+after increasing the floor. Indeed in this terminal
+interval the pressure remains at least
+\((3/80)\beta b^4\).
+
+The pressure derivative at this crossing also has a lower
+bound. Write \(S=\log(Z_\lambda/Z_0)\) and
+\(q_0=\nu_0(\mathcal C_h^c)\). For each of the two
+complementary events, the derivative of its log restricted
+partition at \(\lambda_*\) bounds the secant from zero by
+convexity. Both events have mass one half at \(\lambda_*\),
+so the average of their log derivatives is \(S'(\lambda_*)\).
+The two secants therefore give
+\[
+ \lambda_* S'(\lambda_*)\geq S(\lambda_*)-\log2
+                   -\tfrac12\log[q_0(1-q_0)]
+   \geq \tfrac38s_h\beta-C_0|D|-\log2-\tfrac12(H_0+\log49).
+\]
+Thus at the crossing the log partition ratio is bounded
+and its derivative in the erasure parameter grows at least
+linearly in inverse coupling. This is a parameter response
+for the matched law.
+
+To locate the rough mass, use the conditional
+moment argument of \eqref{eq:ym-matched-cavity-occupation}
+with a constant cavity radius \(r_h\).
+For each current root \(i\) farther than \(3r_h+8\)
+from \(\Omega\), its cavity meets neither \(D\) nor
+the supports of the chosen \(G\). Its unmodified
+conditional entropy from exterior pins costs at most
+\(C_M+C_M C_Y\beta e^{-a_0 r_h/2}\).
+The conditional matched tilt oscillation costs
+\(C_1\beta Q(r_h)e^{-64\eta r_h}\).
+Take the fixed \(r_h\) so that each proportional
+debit is at most \(s_h\beta/4\).
+This gives \(\nu_\lambda\{\angle(w_i)>h\}
+\leq e^{C_M-s_h\beta/2}\) for every \(\lambda\).
+Choose \(L_{\min}\) to accommodate this enlarged
+cube. At the crossing,
+\begin{equation}\label{eq:ym-localized-rough-near-core}
+ \nu_{\lambda_*}\{\text{some current root in }
+     N_{3r_h+8}(\Omega)\text{ has angle greater than }h\}
+       \geq \tfrac12-49e^{C_M-s_h\beta/4}.
+\end{equation}
+The cube, angle, radii, \(\lambda_0\) and all
+thresholds precede coupling and torus size. The
+pressure change can therefore stay bounded for a
+fixed erasure core even though its normalized
+rough mass remains of order one on growing tori.
+This excludes using small pressure change alone
+to replace the rough profile by an aligned one.
+The propagation of that mass when good-cut supports
+extend through a general attached region remains
+a separate estimate.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -37240,7 +37612,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/b0850ec7606b45a12ecd9dd8bb9c21dde74ccc71/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{b0850ec760}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/ec463f701aaee2d44e4fca9eeb888fbdd3786baa/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{ec463f701a}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -37458,6 +37830,14 @@ analytically pays the mass of its transmitting profiles.
 Equation~\eqref{eq:ym-protected-weighted-escape} retains the
 pressure enhancement when an escape probability multiplies
 an actual marked insertion.
+\ymprob{ExponentialTiltTransition} checks the finite convex
+combination of normalized moment bounds and the equal-mass
+pressure interval of a bounded exponential tilt. The selected
+root moment, small-tilt estimate and localized rough trial in
+\eqref{eq:ym-cut-weighted-root-moment}--\eqref{eq:ym-localized-rough-near-core}
+are analytic applications to the actual two-kernel law at identity
+retention and zero source. The localization uses the exact periodic
+arithmetic trial above and the complete winding coefficient moment.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
@@ -40212,6 +40592,14 @@ comparison the root test uses the supported connected activities
 of the detached groups at fixed protected profiles. The two
 large profile measures enter the later exact average
 \eqref{eq:ym-protected-window-partition}.
+Borgs and Koteck\'y \cite[Sections~2--3 and Theorem~3.2]{borgs-kotecky-finite-scaling}
+derive finite-size coexistence estimates from a periodic contour
+representation with two ground state labels, exponential decay of the
+activities and their derivatives, and transverse ground state energies.
+The equal-mass result \eqref{eq:ym-localized-rough-equal-mass} uses
+a local erasure and continuity of one exact finite-volume tilt.
+Its parameter may depend on both coupling and volume, and its
+angle event only diagnoses rough mass near a fixed core.
 Liu \cite{liu-large-field-observables} keeps an exact telescoping
 error for gauge-invariant observables under Ba{\l}aban's
 large-field replacements. His cutoff-uniform comparison uses
@@ -40690,6 +41078,10 @@ Propositions~6.1 and 6.2. \url{https://doi.org/10.1007/s00220-019-03474-9}.
 \emph{Cluster expansions and correlation functions},
 Moscow Mathematical Journal \textbf{4} (2004), 511--522.
 \url{https://arxiv.org/abs/math-ph/0304003v3}.
+\bibitem{borgs-kotecky-finite-scaling} C.~Borgs and R.~Koteck\'y,
+\emph{A rigorous theory of finite-size scaling at first-order phase transitions},
+Journal of Statistical Physics \textbf{61} (1990), 79--119.
+\url{https://doi.org/10.1007/BF01013955}.
 \bibitem{abdesselam-rivasseau-forest} A.~Abdesselam and V.~Rivasseau,
 \emph{Trees, forests and jungles: a botanical garden for cluster expansions},
 Theorems~III.1 and IV.5 and Section~V.A.

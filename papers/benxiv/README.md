@@ -1741,8 +1741,16 @@ escape probability. A tube of good plaquettes gives order-one response
 at distant fixed rough pins. The same tube's transmitting profiles have
 an exponentially small integrated mass for bounded erasure cores. The
 matched partition enhancement in the periodic rough example also pays
-the weighted escape term for a physical insertion. The general escape
-estimate at the logarithmic halo scale remains open.
+the weighted escape term for a physical insertion. At identity retention
+and zero source, selected root moments under all common good cuts give
+an escape comparison on a fixed initial interpolation interval with a
+cost independent of inverse coupling per erased link. A localized strict
+trial gives half the mass outside a fixed small-angle chart at bounded
+log partition change, on a coupling-dependent range of torus sizes.
+Almost all of that rough mass is detected near the fixed core. Lean
+checks the finite convex moment bound and the normalized equal-mass
+pressure lemma. The Wilson localization is analytic. The general
+thermal-size escape estimate at the logarithmic halo scale remains open.
 
 ## Status discipline
 
