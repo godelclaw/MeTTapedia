@@ -1596,10 +1596,14 @@ selected-set moment under the complete reference and actual
 two-kernel laws, each at its own center. The reference also gives
 a connected expansion for the inverse of the direct winding
 interface of bounded separated collars at fixed exterior.
-The center and the single-region partitions remain explicit.
-The connected support estimate for the older integral and the
-exterior dependence of the inverse reference normalization
-remains open.
+The [physical support bounds](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonCenterSupport.lean)
+charge actual inverse bonds and ordered rotation words. The
+analytic expansions use them for the exact stationary shift and
+vacuum at flat retention. A separate bounded-region argument
+expands the exterior dependence of the scalar reference
+normalization, with the real Haar complement kept in the integral.
+Marked regional factors, general regions and the older Haar
+integral still require connected support bounds.
 
 ## Status discipline
 

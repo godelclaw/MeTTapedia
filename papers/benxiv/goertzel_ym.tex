@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/02c785537816e04413dcea71ca0bf6136f91ffda/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/02c785537816e04413dcea71ca0bf6136f91ffda/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8735379cc51198ba519fc6ec85aaf606c5945e43/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8735379cc51198ba519fc6ec85aaf606c5945e43/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -208,6 +208,12 @@ the same actual law gives an energy-weighted four-response bound
 with exponential suppression per seed. A centered reference
 comparison gives a connected inverse for direct winding insertions
 across bounded separated collars at fixed exterior.
+At the same flat retention, the exact stationary shift and its
+vacuum ratio now have expansions in physical link supports. An
+expansion of the scalar reference normalization on bounded regions
+keeps the full Haar complement and supplies four ordered boundary
+responses. Marked regional expectations and the older integral
+still require connected support estimates.
 The full activity expansion remains open.
 
 In the v14 factor ledger, the new estimates address fluctuation control
@@ -20356,6 +20362,670 @@ exterior. To obtain the activity norm with its boundary
 words one still needs a supported expansion of that
 exterior dependence and the older Haar integral.
 
+\paragraph{Physical support expansion of the stationary reference and its vacuum.}
+\label{par:ym-supported-reference-center}
+Keep the complete reference and selected source of
+\eqref{eq:ym-centered-actual-reference-moment}. Fix the
+outer flat field, including its holonomies, and work
+in the same rooted chart. Let $D$ be any set of free
+current roots and let $z$ be the logarithms of the
+held roots. Each root is identified with its actual
+current link. Write $d$ for the metric on these links
+and $d_0$ for their projected distance one level up.
+Use the weight
+\[
+ {\mathsf W}(S)=\exp\{4\eta(|S|+\tau_{\rm S}(S))\}
+\]
+on physical current-link supports. The expansion
+below chooses a radius before volume, $D$, flat
+data, source and the coupling. It represents the
+exact stationary field $m(z)$ at sufficiently small
+pins and large coupling, with all kernel normalizers
+retained.
+
+For a scalar component at a root $i$, use a sum of
+monomials in the held coordinates, each labeled by
+a finite support $S$ containing $i$ and every held
+variable used by the monomial. The absolute norm
+at radius $h$ is $\sum_{S,\alpha}{\mathsf W}(S)
+|c_{S,\alpha}|h^{|\alpha|}$, where $\alpha$ records
+the nonnegative exponents of the scalar coordinates.
+A coefficient can include fixed parameters such as
+the matched flat kinetic tensor. A held coordinate
+has singleton support and norm $e^{4\eta}h$.
+Use the largest component norm for a field. This
+is a complete absolutely summable coefficient
+space at fixed volume. The supports can include
+links used in a bounding diagram along with the
+actual arguments of the function.
+
+\emph{Passage from projected to physical supports.}
+Attaching a term rooted at $k$ to $i$ through an
+inverse matrix entry uses the bond $\{i,k\}$.
+The circle-sup geometry gives $d(i,k)\leq
+2d_0(i,k)+1$, including the periodic seams.
+Consequently the union with the bond costs at most
+$e^{4\eta(3+2d_0(i,k))}$ times the original
+weight. These statements are checked by
+\path{dist_fineLink_le} and
+\path{inverse_bond_support_weight_le} of
+\ymlean{WilsonCenterSupport}. The bond declares
+its two actual endpoint links and has length
+$d(i,k)$. An ordered winding factor declares
+every link of its actual paths and uses
+their existing network bounds.
+
+In the thermal range of
+\eqref{eq:ym-centered-reference-wide-boundary},
+$P_{DD}^{-1}$ has block entries at most
+$(2/g)e^{-32\eta d_0(i,k)}$, by its weighted flat
+reserve $g/2$. The bond bound gives the row
+constant
+\[
+ A=\max(1,(6/g)e^{12\eta}N(24\eta))
+\]
+for the inverse on supported series, with the
+factor three for the input components. A product
+with a primitive support $S_f$ containing the
+argument links attaches the series for each
+argument at that link. The resulting support
+weight is at most $\mathsf W(S_f)$ times the
+product of their weights, by
+\path{joined_support_weight_le} in
+\ymlean{WilsonReferenceCollarExpansion}. The
+union pays the actual support cardinality and
+Steiner length through every substitution.
+
+\emph{Analytic coefficient rows of the literal factors.}
+In $\mathcal V/\beta=F+\beta^{-1}\mathcal N$,
+expand both sets of factors in the boundary and
+free logarithmic coordinates about the aligned
+field. The function $F$ is the classical cost
+with the actual coupling ratio and selected
+source, and $\mathcal N$ is the exact sum of
+radial corrections. Put $\delta=\text{\path{factorDecayRate}}$,
+$R_{\rm a}=\min(\delta/2048,2^{-22})$,
+$q_{\rm a}=\min(\delta/2048,1/4)$,
+and $r=q_{\rm a}R_{\rm a}$. Use the polydisc of radius
+$R_{\rm a}$ in the three scalar coordinates at each root.
+Complexify the quaternions as two by two matrices
+with operator norm. A real unit quaternion then
+has norm one. A complex logarithm with coordinate
+bound $R_{\rm a}$ has norm at most $3R_{\rm a}$ and
+the associated group letter or its inverse has
+norm at most $e^{3R_{\rm a}}$. The bilinear quaternion
+pairing complexifies by quaternion conjugation
+(matrix adjugation) and scalar part. In two by
+two matrices the adjugate preserves operator norm.
+Thus a winding factor of cost $L$ is bounded on
+this polydisc by
+$16\|c_k\|\|c_h\|e^{3R_{\rm a} L}$, allowing the
+two real components at each pair. Real flat
+parallel transports have unit norm along the paths.
+
+For an outgoing kernel mean $M_\ell$ the
+ten-letter estimate implies
+$\|M_\ell-M_\ell(0)\|\leq60R_{\rm a}$ and
+$|\det M_\ell-1|\leq180R_{\rm a}$. Use the
+square root branch $r_\ell=\sqrt{\det M_\ell}$
+through the aligned unit value. Then
+$|r_\ell-1|\leq360R_{\rm a}\leq2^{-12}$.
+On real data this is the mean length.
+For complex $x$ with $|x|\leq2^{-12}$ the
+exact radial branch is
+\[
+ \varphi_s(1+x)=
+ \log\!\left(\mathbb E_{\nu_s}e^{-x s\psi}\right),
+ \qquad
+ d\nu_s=\frac{e^{-s\psi}\,dH}{\int e^{-s\psi}\,dH}.
+\]
+The Haar precision ratio gives
+$\mathbb E_{\nu_s}e^{s\psi/2}\leq2^8$.
+Since $u e^{|x|u}\leq4e^{u/2}$ for $u\geq0$,
+the argument of the logarithm differs from one
+by at most $2^{10}|x|\leq1/4$. This makes the
+branch and its bound by one uniform in $s$.
+The classical soft cost of strength four is
+bounded by $16$ on the same polydisc. The
+outgoing factors have at most $33$ argument
+links, projected diameter at most four and
+physical diameter at most nine. The star
+bound gives $|S_f|+\tau_{\rm S}(S_f)\leq330$.
+Their fixed chart keeps the literal link
+arguments. These branches agree with the
+original normalized factors on real fields.
+
+For a factor with amplitude $A_f$ on the
+$R_{\rm a}$-polydisc, its Taylor coefficient
+mass at $r$ is at most
+$A_f(1-q_{\rm a})^{-3|S_f|}$ by Cauchy's formula
+in each scalar variable. The derivative with
+respect to one scalar coordinate has the same
+bound times $(R_{\rm a}(1-q_{\rm a}))^{-1}$.
+The factor $(1-q_{\rm a})^{-3|S_f|}$ is at most
+$e^{6q_{\rm a}|S_f|}$. For winding factors,
+both $|S_f|$ and $\tau_{\rm S}(S_f)$ are bounded
+by the physical path cost $L$, by
+\path{integerPairEdges_card} and
+\path{integerPairEdges_network} before projection.
+Thus their total exponent is
+$(8\eta+3R_{\rm a}+6q_{\rm a})L$. After the
+translated anchor cost $L$ use
+$L\leq(64/\delta)e^{\delta L/64}$ and
+$8\eta+3R_{\rm a}+6q_{\rm a}+\delta/64<\delta/16$.
+The two coefficient sums at rate $\delta/8$
+then apply. The short Wilson plaquettes have
+path cost four and at most six incidences per
+link.
+
+For example, with $\nu=8\eta+3R_{\rm a}+6q_{\rm a}$
+the following constant bounds both the factor rows
+and each scalar gradient row at radius $r$,
+separately for $F$ and $\mathcal N$:
+\begin{equation}\label{eq:ym-reference-analytic-coefficient-row}
+ M=\frac{4}{R_{\rm a}}\left[
+  16d_K e^{1320\eta+198q_{\rm a}}+
+  (1+\sigma_E)\left(12\lambda_W e^{4\nu}
+        +96e^{\delta/2}(64/\delta)B_\delta^2\right)\right].
+\end{equation}
+Each row sums the weighted absolute coefficient
+masses over primitive factors containing the
+marked link. For a gradient the mark is its
+derivative slot. In the row for the factor itself
+the mark selects incident supports. The frequency
+sum is that of \eqref{eq:ym-sourced-wide-contact-row}.
+All factors have vanishing first derivative at
+the aligned field. For a winding pair each
+based curvature chord vanishes there. For a
+soft or radial term the first mean-length
+variation is zero, since the aligned unit mean
+is extremal among the real path means, and the
+first pairing with its unit target is zero as well.
+
+\emph{A fixed point with actual labeled supports.}
+Let $x$ denote the unknown free log field and
+write $b=(x,z)$. Its stationary equation is the
+following fixed point for the supported series:
+\[
+ x=-P_{DD}^{-1}\Big\{
+ P_{DP}z+(\nabla F(b)-P b)_D+
+                        \beta^{-1}\nabla_D\mathcal N(b)\Big\}.
+\]
+Here $P$ is the complete classical flat Hessian,
+including the selected source at its stated
+strength. Each term in the first summand is
+taken from the same degree-one factor expansion
+of $\nabla F$. The nonlinear classical remainder
+has degree at least two. The exact radial
+gradient has degree at least one.
+This retains every outgoing normalizer.
+
+Put $K=4e^{4\eta}(AM/r+1)$. Use the ball of
+radius $K h$ for each field norm. Fix $h_*>0$
+with
+\[
+ K h_*\leq\min(r/2,r^2/(8AM))
+\]
+and take $\beta\geq8AM/r$, in addition to the
+previous flat gap thresholds. To identify the
+center on real fields, further require
+$\max(2K,C_{\rm ctr})h_*\leq\min(1/80,g/(8J_w))$
+and $\beta\geq8J_w/g$.
+The linear forcing has norm at most $K h/4$.
+The classical and radial remainders on the
+ball give at most $AM(Kh/r)^2$ and
+$AM(Kh/r)/\beta$, respectively, after the
+inverse. Each is at most $K h/8$.
+For the Lipschitz norm on the same ball use
+the product difference term by term. If the
+mass at radius $r$ is at most $M$ and the
+minimum degree is two, the resulting factor
+is at most $2MKh/r^2$ for $Kh\leq r/2$.
+With minimum degree one it is at most $2M/r$.
+These follow by bounding
+$j q^{j-2}$ for $j\geq2$ and
+$j q^{j-1}$ for $j\geq1$ at $q=Kh/r\leq1/2$.
+After the inverse the two Lipschitz charges
+sum to at most $1/2$.
+The fixed point therefore gives an exact
+labeled expansion with
+\begin{equation}\label{eq:ym-supported-reference-center}
+ \sup_{i\in D,\,c}\sum_{S,\alpha}
+             {\mathsf W}(S)|x_{i,c;S,\alpha}|h^{|\alpha|}
+       \leq K h\qquad (0<h\leq h_*).
+\end{equation}
+Iterating at $h_*$ and restricting the same coefficients
+to any smaller radius gives the same labeled limit,
+and the estimates on the smaller ball give the stated
+bound. Evaluation solves the original stationary
+equation. On real pins the unique stationary point in
+the small convex log chart is the center used in
+\eqref{eq:ym-centered-actual-reference-cost}, since the
+reference Hessian is strictly positive there. This
+substitution argument keeps the labeled supports at
+fixed flat data. For the related field-map method see
+\cite[Definition~2.3 and Proposition~4.1]{balaban-field-map-fixed-point}.
+
+\emph{The coherent vacuum as a sum of supported terms.}
+Write $b^0=(0,z)$. The log reference ratio from
+the change of trial is
+$-\mathcal V(e^b)+\mathcal V(e^{b^0})$.
+For its negative, expand each literal factor
+at $b$ and subtract its value at $b^0$ before
+substitution. Only terms using a free coordinate
+survive. Assign each factor with a surviving
+term to one fixed free link in its support.
+Since both original actions start in degree two,
+the difference has a representation
+$\sum_{i\in D}\sum_S V_{i,S}(z)$ with
+\begin{equation}\label{eq:ym-supported-reference-vacuum}
+ \sup_{i\in D}\sum_S {\mathsf W}(S)
+           \sum_\alpha |V_{i,S,\alpha}|h^{|\alpha|}
+       \leq C_{\rm v}\beta h^2,\qquad
+ C_{\rm v}=2 M K^2/r^2 .
+\end{equation}
+Every support $S$ contains its free anchor
+and the held inputs of the monomial. A factor
+with any winding part keeps its declared
+ordered paths. The degree-two part summed over
+all supports is exactly
+\[
+ -\frac{\beta}{2}
+ \left\langle z,\;P_{\beta,PD}
+          P_{\beta,DD}^{-1} P_{\beta,DP}z\right\rangle,
+ \qquad P_\beta=P+\beta^{-1}\mathcal N''(0).
+\]
+This follows by differentiating the full
+stationary equation at zero and evaluating
+the resulting quadratic minimum. In
+particular the exact radial Hessian remains
+in the matched quadratic. Delete only the
+degree-two terms to form the higher-degree
+remainder with the same supports. At radius
+$h\leq h_*$ its coefficient mass is bounded
+by $C_{\rm v}\beta h^3/h_*$, by applying the
+degree filter at $h_*$. Under thermal scaling
+the full coherent cost is of order $p^2$ per
+anchor and the higher part is of order
+$p^3/\sqrt\beta$. Both are retained in the
+exact vacuum ratio.
+
+\emph{Ordered rotations and the row through any link.}
+Take real pin log radii $h\leq1/16$ and
+$2h\leq h_*$. For an ordered word of
+$m\leq4$ unit rotations, give each occurrence
+a distinct complex parameter of modulus
+at most $h/64$. At a held link with
+logarithm $z_k$, the rotated group value is
+the ordered product of its specified matrix
+exponentials and $e^{z_k}$. This preserves the
+order even on coincident links. Its difference
+from $e^{z_k}$ has norm at most
+$e^h(e^{mh/64}-1)\leq h/8$.
+All the matrix logarithms exist about the
+identity ball of radius $1/2$. The power
+series for the logarithm there changes by at
+most twice the norm of the matrix change,
+by the telescoped powers. The product has
+determinant one, so the near-identity logarithm
+has trace zero by continuity and has three
+quaternion coordinates. Each coordinate is
+bounded by the operator norm using its trace
+pairing. Thus the complex
+pin coordinates remain in the $2h$-polydisc.
+Cauchy in the distinct rotation parameters
+bounds the derivative of a term by $(64/h)^m$
+times its supremum at radius $2h$.
+It vanishes for a slot outside the declared
+support.
+
+There are at most $|S|^m$ ordered words at
+a support $S$. For a term anchored at $i$
+and a marked link $k\in S$,
+\path{support_weight_word_le} in
+\ymlean{WilsonCenterSupport} checks
+\[
+ e^{2\eta(|S|+\tau_{\rm S}(S))}|S|^m
+ \leq \frac{m!}{\eta^m}\,{\mathsf W}(S)
+                     e^{-\eta d(i,k)} .
+\]
+This uses the real exponential bound for the
+power of the support cardinality and
+$d(i,k)\leq\tau_{\rm S}(S)$.
+Let $N_{\rm phys}(\eta)$ be the volume-uniform
+bound for the physical distance row summed
+over $i$. Consequently at each $k$, the
+order-$m$ word sum through supports containing
+$k$, with the frozen weight and thermal factor
+$\beta^{-m/2}$, has bound
+\begin{equation}\label{eq:ym-supported-reference-vacuum-words}
+ N_{\rm phys}(\eta)\frac{m!}{\eta^m}
+   \left(\frac{64}{h\sqrt\beta}\right)^m
+                             C_{\rm v}\beta(2h)^2 .
+\end{equation}
+For the higher-degree part replace $(2h)^2$
+by $(2h)^3/h_*$. The same argument applies
+to a scalar component of the center using its
+own bound in \eqref{eq:ym-supported-reference-center}.
+The support rows are in the physical metric.
+The sum uses actual ordered rotations with
+their contacts, and constants precede volume
+and region. The regional scalar normalization
+requires a further estimate under the full
+Haar law.
+
+\paragraph{Exterior support of the exact scalar normalization on bounded regions.}
+\label{par:ym-supported-regional-normalizer}
+For the completed reference at the same fixed flat
+retention, let $I$ be a region of at most $D_0$
+free roots with a declared covering support of
+cardinality plus Steiner length at most $K_0$.
+Enlarge this support to a core $C$ by including
+the held arguments of every outgoing kernel row
+touching $I$. A row can be joined to one of its
+links in $I$ at physical diameter at most nine
+and has at most $33$ arguments. Thus one can take
+$W_0=e^{4\eta(K_0+330d_K D_0)}$ as an upper bound
+on $\mathsf W(C)$. Write $z_N$ for the held root
+data in $C$ and $z_F$ for the other held data.
+The short kernel factors touching $I$ depend on
+$z_N$ and the free roots. Every other primitive
+factor has the ordered polynomial continuation
+in the logarithms of its held arguments, even
+with unrestricted real Haar values in $I$.
+
+Let $Z^{\rm c}_I(z)=Z_R(z)/R(U^m(z))$ be the
+exact centered scalar normalization. Choose
+a radius $H>0$ and a lower coupling threshold
+before volume and the thermal pins, allowing
+dependence on $D_0,K_0$ and the fixed analytic
+constants. The following expansion holds for
+real near logs of norm at most $H/4$ and far
+logs of coordinate modulus at most $H/4$.
+Use coefficients that are functions of $z_N$
+and power series in $z_F$, with each declared
+support containing $C$ and the far variables
+it uses. The norm sums absolute coefficient
+bounds weighted by $\mathsf W(S)H^{|\alpha_F|}$.
+In the coefficient bound include the sum of
+the near ordered derivatives through degree
+four, with weight $\beta^{-j/2}/j!$ and
+the supremum on the real near window and over
+unit frames. Then
+\begin{equation}\label{eq:ym-supported-centered-normalizer}
+ Z^{\rm c}_I(z)/Z^{\rm c}_I(0)=1+E_I(z),\qquad
+ \|E_I\|\leq1/4 .
+\end{equation}
+In particular both the log of this ratio and
+its reciprocal minus one have supported norm
+at most $1/3$. Fixed flat parameters and all
+exact reference constants remain in these
+coefficients.
+
+\emph{Coefficient bounds with restricted complexification.}
+The norm just described is submultiplicative
+for terms whose supports contain $C$. Join
+their supports at a common link in $C$ and
+use the product rule over subsets of an ordered
+word. The factors $1/j!$ absorb the binomial
+coefficients. An analytic coefficient row
+at radius $H$ in all the held scalar variables
+gives this near-derivative norm with at most
+a factor two for sufficiently large $\beta$.
+Indeed with real near logs of norm at most
+$H/4$, use independent complex rotation
+parameters of modulus $H/64$ as in the proof
+of \eqref{eq:ym-supported-reference-vacuum-words}.
+The logarithms stay in the $H$-polydisc.
+There are at most $|C|^j$ near words.
+For fixed $D_0,K_0,H$, the sum of the
+near derivative multipliers is bounded by
+two once $64|C|/(H\sqrt\beta)\leq1/2$.
+
+For the regular integrand use a deviation log
+$x_i$ at each free root with field
+$e^{x_i}e^{b_i}$, where $b=(m(z),z)$ denotes
+the complete center log field. Each primitive
+factor has a coefficient bound in the joint
+variables $(x,b)$ by the same proof as for
+\eqref{eq:ym-reference-analytic-coefficient-row}.
+Use polydisc radius $R_{\rm a}/4$ in both sets
+and put $r_1=q_{\rm a}R_{\rm a}/4$.
+There are at most six scalar variables per
+link rather than three, so use $12q_{\rm a}$
+in the path exponent where that proof uses
+$6q_{\rm a}$. The estimate
+$8\eta+3R_{\rm a}+12q_{\rm a}+\delta/64<\delta/16$
+still holds. Let $M_1$ be the right side of
+\eqref{eq:ym-reference-analytic-coefficient-row}
+with prefactor $16/R_{\rm a}$, exponent
+$1320\eta+396q_{\rm a}$ in the kernel row,
+and $\nu=8\eta+3R_{\rm a}+12q_{\rm a}$.
+It bounds these masses and the corresponding
+rows for a fixed unrestricted real Haar
+input in $I$ in the winding factors. Restricting
+to factors touching $I$ costs at most $D_0$
+times the row. Adding $C$ costs at most $W_0$
+since every such factor has a link in $I$.
+The composed center uses the already supported
+field of \eqref{eq:ym-supported-reference-center}.
+
+Set $\ell=r_1/4$ and take the real log cube
+$B=[-\ell,\ell]^{3|I|}$. Use a master boundary
+radius $H$ with $KH\leq r_1/4$. Over this
+cube let $C_z(x)=\mathcal V(e^x e^b)-
+\mathcal V(e^b)$ with deviations only in $I$.
+All factors outside $I$ cancel. In each
+remaining factor subtract the linear
+response to $x$ at zero as well as its
+constant term. The sum of the linear
+responses vanishes by stationarity, also in
+the analytic continuation. Each remainder
+starts at degree two in $x$. Its difference
+from the all-aligned centered cost contains
+at least one power of $b$. By coefficient
+substitution, for $u=e^x$ in the cube this
+gives
+\[
+  \|C_z(x)-C_0(x)\|_{\rm an}
+       \leq \beta B_0 H M_I(u).
+\]
+Here $\|\cdot\|_{\rm an}$ is the weighted
+coefficient mass at $H$ in all the held logs
+and $B_0$ can be taken as
+$16W_0 M_1 D_0 K(1+\pi^2/r_1^2)/r_1+
+256d_K D_0$. Indeed the degree factors are
+$(\|x\|_\infty/r_1)^2(KH/r_1)$ and
+$\|x\|_\infty^2\leq(\pi^2/2)M_I(e^x)$.
+The same $B_0$ bounds the coefficient change
+of the whole uncentered integrand cost on
+the regular box and its translated faces
+by $\beta B_0 H$, when only a factor of
+degree one in $b$ is used.
+
+\emph{Exact contour displacement with finite faces and full Haar tail.}
+Work on the complexification of the group in a
+neighborhood of the cube. Extend the Haar volume
+form there by the holomorphic invariant top
+form, normalized to the real Haar volume.
+Right invariance follows from determinant one
+of the adjoint action of the complex special
+linear group. The cost integrand on the
+regular neighborhood is holomorphic, including
+each normalized short kernel by the uniform
+radial branch above. The integral on
+$\exp B$ equals the integral on
+$(\exp B)e^{m(z)}$ plus signed face integrals
+on its boundary homotopy. This is Stokes'
+formula for the closed holomorphic top
+form, with the homotopy
+$e^x e^{t m(z)}$, $0\leq t\leq1$. Right invariance
+makes the integrand in the translated cube
+exactly $e^{-C_z(x)}\,dH(e^x)$.
+The cube complement of the original full
+Haar integral stays on the real group.
+
+Divide the regular integral difference by
+$Z^{\rm c}_I(0)$. The exponential of its
+coefficient change is bounded by the ordinary
+majorant $e^{B_0H\beta M_I}$, with deviation
+from one bounded by $e^{B_0H\beta M_I}-1$.
+For a constant base factor add $C$ once;
+every nonconstant term is already joined
+there. Integrate against the exact aligned
+centered reference. The moment
+\eqref{eq:ym-centered-actual-reference-moment}
+at all of $I$, with fractional exponent
+$B_0H/\sigma_{\rm r}\leq1$, bounds this
+part in the near and far coefficient norm
+by
+\[
+ 2W_0\left(e^{B_0H H_{\rm r}D_0/\sigma_{\rm r}}-1\right).
+\]
+The factor two includes the near ordered
+rows. This estimate integrates the
+regular difference over the cube using
+the full aligned normalization.
+
+On the original cube complement at least
+one real free angle is at least $\ell$.
+The aligned full probability of this
+event is at most
+$e^{H_{\rm r}D_0-\sigma_{\rm r}\beta\psi(\ell)}$.
+In its exact cost, the factors that can
+have zero kernel means depend only on
+$z_N$ and the unrestricted real variables
+in $I$. Keep these factors as functions
+of the real near variables on $C$. The
+logarithm of a normalized kernel is
+$2s$-Lipschitz in the full real mean, so
+their cost change is bounded by
+$160\beta d_K D_0H$. Their ordered
+exponential derivatives through order four
+have relative bounds $(C_1\beta)^j$ by
+the bounded kernel score formulas used in
+\eqref{eq:ym-matched-flat-collar-jets}.
+The other changes are holomorphic in the
+held logs, even at these unrestricted real
+Haar values. The coefficient estimates
+above cover their cost and the analytic
+subtraction of the center value, with the
+total exponential allowance $e^{\beta B_0H}$.
+For the mixed near and far rows, apply
+the ordered product rule to the fixed-core
+real kernel factor and the analytic
+expansion. This gives a polynomial in
+$1+\beta$ of degree at most four in addition
+to this allowance.
+
+A uniform complex mean ball at a zero mean
+would fail for the normalized kernel. For
+the scalar part $T$ of Haar $\mathrm{SU}(2)$
+the density on $[-1,1]$ is
+$(2/\pi)\sqrt{1-T^2}$, and its even moments
+are $(2m)!/(4^m m!(m+1)!)$ by the beta
+integral. Thus its characteristic function
+$\chi(y)=\mathbb E e^{iyT}$ satisfies
+\[
+ \chi(0)=1,\qquad
+ \chi(4)=\sum_{m\geq0}\frac{(-1)^m4^m}{m!(m+1)!}
+                  \leq-\frac1{45}.
+\]
+The bound is the degree-four partial sum in
+$m$ with an alternating decreasing tail.
+A zero $y_*\in(0,4)$ gives a vanishing
+normalizer at the complex scalar mean
+$iy_*/s$ for $s>0$. The exponential numerator
+there is nonzero. This rules out a complex
+mean radius independent of $s$ about zero and
+explains the restriction to real near
+variables in the Haar complement.
+
+On each face homotopy the aligned real
+configuration has one coordinate at
+angle at least $\ell$. Its cost is at least
+$c\beta\psi(\ell)$ by
+\eqref{eq:ym-centered-actual-reference-cost}.
+All path points of the homotopy are in the
+regular complex neighborhood, and the
+same coefficient change costs at most
+$\beta B_0 H$. The pullback of the
+holomorphic volume form is analytic in
+the center logs there, with a uniform
+coefficient bound depending on $D_0,\ell$.
+For example in the chart its entries
+are derivatives of the finite product
+of exponentials and the invariant
+top form. Cauchy's formula on the
+fixed regular polydisc and the bound
+$|I|\leq D_0$ give this finite constant.
+These face terms use precisely $I$ and
+the same center and action supports.
+The aligned scalar normalization is at
+least $(c_1(1+\beta)^{-3/2})^{|I|}$ for
+some $c_1>0$, by restricting each root
+to an angle ball of radius
+$(1+\beta)^{-1/2}$ in the upper centered
+cost estimate. Hence after normalization
+the tails and faces have weighted
+coefficient bound at most
+\[
+ C_0(1+\beta)^{3D_0/2+4}
+       \exp[-\beta\,\min(c,\sigma_{\rm r})
+                                      \psi(\ell)/2]
+\]
+provided $B_0H\leq\min(c,\sigma_{\rm r})
+\psi(\ell)/2$. All near derivatives of
+the face terms can use their analytic
+radius, and those of the full Haar tail
+use the exact real kernel derivatives.
+The constant $C_0$ depends only on the
+fixed bounds and the chosen radii, before
+volume and fields. Taking differences at
+$z=0$ adds at most twice the same tail
+bound. This pays the complement and
+faces in the exact normalization identity.
+
+Choose $H$ so that the regular bound
+is at most $1/8$, and then $\beta$ large
+enough that the remaining bound is at
+most $1/8$. This proves
+\eqref{eq:ym-supported-centered-normalizer}.
+The logarithm and reciprocal follow by
+the absolute power series in $E_I$.
+The far ordered rotations through degree
+four can use the remaining far analytic
+radius as in
+\eqref{eq:ym-supported-reference-vacuum-words}.
+Together with the near norm and the
+support count, they give the corresponding
+frozen weighted word bounds. The full
+regional ratio keeps the exact factors
+\[
+ \frac{Z_R(z)}{Z_R(0)}
+ =\frac{R(U^0(z))}{R(U^0(0))}
+   e^{-\sum_{i,S}V_{i,S}(z)}
+   \frac{Z^{\rm c}_I(z)}{Z^{\rm c}_I(0)}.
+\]
+The first trial ratio here is the literal
+reference evaluated at the specified
+trial, with its original factors.
+The other ratios have the supported
+expansions above. For separated bounded
+regions at a common center with the separation
+of \eqref{eq:ym-centered-reference-profile-budget},
+the other region centers occur only in far slots
+of each normalized region. For thermal pins
+small enough that the common center satisfies
+the far radius, their supported substitution uses
+\eqref{eq:ym-supported-reference-center}
+at a smaller input radius. The
+absolute bounds here permit a fixed
+bound on regional size. They leave the
+marked regional expectations in the
+direct winding profiles and the
+older Haar integral to be controlled.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -28148,7 +28818,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/02c785537816e04413dcea71ca0bf6136f91ffda/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{02c7855378}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/8735379cc51198ba519fc6ec85aaf606c5945e43/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{8735379cc5}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -28307,6 +28977,15 @@ profile bound \eqref{eq:ym-centered-reference-profile-budget}
 apply these results analytically. The connected logarithm uses
 \cite[Theorem~1]{ueltschi-cluster-expansions} with the exact
 regional product and weighted winding activities.
+\ymlean{WilsonCenterSupport} verifies the metric conversion
+\path{dist_fineLink_le}, the physical bond charge
+\path{inverse_bond_support_weight_le} and the support-size
+moment bound \path{support_weight_word_le}.
+The stationary and vacuum expansions
+\eqref{eq:ym-supported-reference-center}--\eqref{eq:ym-supported-reference-vacuum-words},
+and the bounded-region scalar normalization
+\eqref{eq:ym-supported-centered-normalizer}, are analytic
+applications with the full Haar complement retained.
 \ymlean{WilsonFlatPriorResponse} proves
 \path{tendsto_retainedScore_moment}, \path{tendsto_retainedScore_variance},
 \path{tendsto_generatedCurvature} and \path{eventually_constantScore_variance_gt}.
@@ -31369,6 +32048,12 @@ Propositions~6.1 and 6.2. \url{https://doi.org/10.1007/s00220-019-03474-9}.
 \emph{Cluster expansions and correlation functions},
 Moscow Mathematical Journal \textbf{4} (2004), 511--522.
 \url{https://arxiv.org/abs/math-ph/0304003v3}.
+\bibitem{balaban-field-map-fixed-point}
+T.~Balaban, J.~Feldman, H.~Kn\"orrer and E.~Trubowitz,
+\emph{Power Series Representations for Complex Bosonic Effective Actions.
+III. Substitution and Fixed Point Equations},
+Definition~2.3 and Proposition~4.1.
+\url{https://arxiv.org/abs/1609.00961v1}.
 \bibitem{bbs-angular} A.~S. Bandeira, N.~Boumal and A.~Singer,
 \emph{Tightness of the maximum likelihood semidefinite relaxation
 for angular synchronization}, Mathematical Programming

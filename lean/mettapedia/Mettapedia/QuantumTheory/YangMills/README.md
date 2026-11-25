@@ -4712,8 +4712,16 @@ winding interface at each fixed exterior.
 The exact flat Schur form also gives a first exterior comparison
 of the centered reference partitions and probabilities at eight
 times the frozen rate.
-The connected expansion with actual support cardinalities and
-all boundary words remains open.
+[WilsonCenterSupport.lean](WilsonCenterSupport.lean) verifies the
+parent-to-current distance comparison, the weighted inverse bond
+cost and a bound for counting ordered rotation words through a
+support. The analytic stationary-center expansion and the exact
+vacuum ratio use these bounds on physical link supports. On
+bounded regions a separate analytic expansion controls the scalar
+reference normalization with four ordered boundary derivatives,
+including the full real Haar tail at zero kernel means. Marked
+regional expectations, general regions and the older Haar integral
+still require connected bounds.
 
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any
