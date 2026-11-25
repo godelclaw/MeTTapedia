@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oruzi
 -/
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum
+import Mettapedia.QuantumTheory.YangMills.WilsonKineticWindingFlat
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedMarginalCurvature
 import Mettapedia.ProbabilityTheory.CompactGibbsPolynomialMoments
 import Mettapedia.ProbabilityTheory.ConditionalMoments
 
@@ -684,6 +686,24 @@ theorem integral_incomingPatch_weight_eq {n : ℕ}
   rw [hE]
   ring
 
+open SU2WilsonAveragedRootedHistory (NoiseConfig)
+open SU2WilsonAveragedFixedRoot (fixedRootMap)
+
+/-- A translation of the older rooted Haar variables can be chosen
+separately for each current field and its trial. The exact matched fiber
+keeps the reference difference and the common factor at the current field. -/
+theorem integral_translated_matchedFiber_eq {n : ℕ}
+    (β α β' : ℝ) (B U U₀ : Field n) (E : Field n → ℝ)
+    (a : ℝ) (g : NoiseConfig n 0) :
+    (∫ u : NoiseConfig n 0, Real.exp (-historyCost n 0 β α
+      (U₀, fixedRootMap n 0 B (g * u))) * (Real.exp (-β' * (E U - E U₀)) * a)) =
+      relativeDensity n 0 β α U₀ * (Real.exp (-β' * (E U - E U₀)) * a) := by
+  let f (u : NoiseConfig n 0) := Real.exp (-historyCost n 0 β α (U₀, fixedRootMap n 0 B u))
+  change (∫ u, f (g * u) * (Real.exp (-β' * (E U - E U₀)) * a)) = _
+  rw [integral_mul_const, integral_mul_left_eq_self f g]
+  exact congrArg (fun r => r * (Real.exp (-β' * (E U - E U₀)) * a))
+    (SU2WilsonAveragedMarginalCurvature.relativeDensity_eq_referenceIntegral n 0 β α U₀ B).symm
+
 variable {X : Type*} [TopologicalSpace X]
 
 /-- The actual first generated Wilson density times the next normalized
@@ -822,5 +842,87 @@ theorem reverse_trial_partition_ge_of_negative_cost
     (by simpa only [mul_one] using hlarge β hβ)
 
 end ReverseComparison
+
+section FlatComparison
+
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonBlockGauge SU2WilsonAveragedBlock
+open SU2WilsonAveragedHaarHistory (HistoryTangent)
+open SU2WilsonCoordinates (Vector vectorL)
+open WilsonFlatKineticElimination
+open WilsonKineticWinding (integerEnergy)
+open Mettapedia.Analysis.HilbertQuadraticElimination (exists_shift cost_split eliminated_le)
+open scoped Classical
+
+/-- The matched incoming quadratic keeps the actual completed reference
+difference between the current tangent and the trial tangent. -/
+def matchedQuadratic {n : ℕ} (j : ℕ) (B : Field n)
+    (A A₀ : Link 4 n → Vector) (x : HistoryTangent n j) : ℝ :=
+  ‖rowL n j 4 B (A₀, x)‖ ^ 2 / 2 +
+    (generatedQuadratic n j 4 B A - generatedQuadratic n j 4 B A₀)
+
+/-- The full winding reference realizes the matching term at every flat
+holonomy, in the same half-Hessian convention as the Wilson rows. -/
+theorem matchedQuadratic_eq_completedReference_jet {n : ℕ} (j : ℕ) (B : Field n)
+    (hB : SU2WilsonAssembly.ScaleTwo.totalAction n B = 0)
+    (A A₀ : Link 4 n → Vector) (x : HistoryTangent n j) :
+    matchedQuadratic j B A A₀ x = (‖rowL n j 4 B (A₀, x)‖ ^ 2 +
+      deriv (deriv (fun t : ℝ =>
+        integerEnergy j Finset.univ (WilsonKineticResponse.rotate B (t • A)))) 0 -
+      deriv (deriv (fun t : ℝ =>
+        integerEnergy j Finset.univ (WilsonKineticResponse.rotate B (t • A₀)))) 0) / 2 := by
+  have h (D : Link 4 n → Vector) : deriv (deriv (fun t : ℝ =>
+        integerEnergy j Finset.univ (WilsonKineticResponse.rotate B (t • D)))) 0 =
+      2 * generatedQuadratic n j 4 B D := by
+    simpa only [integerEnergy] using
+      (WilsonKineticWinding.integerEnergy_hessian_eq_generated j B hB D).deriv
+  rw [h A, h A₀, matchedQuadratic]
+  ring
+
+/-- The same shift of the older Gaussian variables matches the costs for
+every older fluctuation and for an arbitrary pair of current tangents. -/
+theorem exists_matchedGaussianTranslation {n : ℕ} (j : ℕ) (B : Field n)
+    (A A₀ : Link 4 n → Vector) :
+    ∃ Δ : HistoryTangent n j, ∀ x : HistoryTangent n j,
+      matchedQuadratic j B A A₀ (x + Δ) = ‖rowL n j 4 B (A, x)‖ ^ 2 / 2 := by
+  obtain ⟨m, hm⟩ := exists_shift (noiseRows n j 4 B) (retainedRows n j 4 B A)
+  obtain ⟨m₀, hm₀⟩ := exists_shift (noiseRows n j 4 B) (retainedRows n j 4 B A₀)
+  refine ⟨m₀ - m, fun x => ?_⟩
+  rw [matchedQuadratic, rowL_split, cost_split _ _ m₀ hm₀, rowL_split, cost_split _ _ m hm,
+    show x + (m₀ - m) - m₀ = x - m by abel]
+  unfold generatedQuadratic
+  ring
+
+/-- Integrate the older Gaussian first. Every common current factor
+remains in the fiber identity, including a cutoff on the current field. -/
+theorem integral_matchedGaussian_eq {n : ℕ} (j : ℕ) (B : Field n)
+    (A A₀ : Link 4 n → Vector) (β K : ℝ) :
+    (∫ x : HistoryTangent n j, K * Real.exp (-β * matchedQuadratic j B A A₀ x)) =
+      ∫ x : HistoryTangent n j, K * Real.exp (-β * (‖rowL n j 4 B (A, x)‖ ^ 2 / 2)) := by
+  obtain ⟨Δ, hΔ⟩ := exists_matchedGaussianTranslation j B A A₀
+  let f (x : HistoryTangent n j) := K * Real.exp (-β * matchedQuadratic j B A A₀ x)
+  change (∫ x, f x) = _
+  rw [← integral_add_right_eq_self f Δ]
+  simp only [f, hΔ]
+
+/-- The full matched quadratic has the same lower bound on current
+coordinate mass as the original quadratic, for every older fluctuation. -/
+theorem matchedFlat_current_gap (n j : ℕ) (V : Field n)
+    (hV : SU2WilsonAssembly.ScaleTwo.totalAction n V = 0)
+    (a : SU2WilsonAveragedRooted.Tangent n) (A₀ : Link 4 (doubleIndex n) → Vector)
+    (x : HistoryTangent (doubleIndex n) j) :
+    4 * SU2WilsonAveragedStiffness.uniformConditionalRate 4 * SU2HaarLaplace.coordinateMass a ≤
+      2 * matchedQuadratic j (referenceLift V) (fun e => vectorL (rootJet n a e)) A₀ x +
+        4 * WilsonFlatKineticComparison.countingMass (rootBlockL n V a) := by
+  have h₀ : 2 * generatedQuadratic (doubleIndex n) j 4 (referenceLift V) A₀ ≤
+      ‖rowL (doubleIndex n) j 4 (referenceLift V) (A₀, x)‖ ^ 2 := by
+    rw [rowL_split]
+    unfold generatedQuadratic
+    linarith only [eliminated_le (noiseRows _ j 4 (referenceLift V))
+      (retainedRows _ j 4 (referenceLift V) A₀) x]
+  unfold matchedQuadratic
+  linarith only [h₀, generated_conditional_coercivity (α := 4) (δ := 4)
+    (by norm_num) (by norm_num) n j V hV a]
+
+end FlatComparison
 
 end Mettapedia.QuantumTheory.YangMills.WilsonMatchedCollar
