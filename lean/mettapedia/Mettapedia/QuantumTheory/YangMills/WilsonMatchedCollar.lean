@@ -656,6 +656,32 @@ theorem mixed_incomingPatch_exponent_eq {n : ℕ} (s β' : ℝ)
   rw [incomingPatch_union s hD U U₁ U₂ U₁₂ Y h₁ h₂]
   ring
 
+/-- The two-erasure interpolation separates the completed current energy
+and common factors from the four older costs. At `t₁ = 1` the older factor
+depends only on the two trials with the first region erased. -/
+theorem matchedIncoming_corners_factor {n : ℕ} (β α β' t₁ t₂ : ℝ)
+    (D₁ D₂ D₁₂ : Finset (Link 4 n)) (U U₁ U₂ U₁₂ : Field n)
+    (Y : Field (doubleIndex n))
+    (h₁ : ∀ l ∉ D₁, U₁ l = U l) (h₂ : ∀ l ∉ D₂, U₂ l = U l)
+    (h₁₂ : ∀ l ∉ D₁₂, U₁₂ l = U l)
+    (E : Field n → ℝ) (a : ℝ) :
+    let Δ₁ := incomingPatch (α * β) D₁ U U₁ Y - β' * (E U - E U₁)
+    let Δ₂ := incomingPatch (α * β) D₂ U U₂ Y - β' * (E U - E U₂)
+    let Δ₁₂ := incomingPatch (α * β) D₁₂ U U₁₂ Y - β' * (E U - E U₁₂)
+    let F (W : Field n) := β' * E W - historyCost n 0 β α (W,Y)
+    (Real.exp (-historyCost n 0 β α (U,Y)) *
+      Real.exp (t₁ * Δ₁ + t₂ * Δ₂ + t₁ * t₂ * (Δ₁₂ - Δ₁ - Δ₂))) * a =
+      Real.exp ((1 - t₁) * ((1 - t₂) * F U + t₂ * F U₂) +
+        t₁ * ((1 - t₂) * F U₁ + t₂ * F U₁₂)) *
+        (Real.exp (-β' * E U) * a) := by
+  dsimp only
+  rw [← historyCost_zero_sub_eq_incomingPatch β α D₁ U U₁ Y h₁,
+    ← historyCost_zero_sub_eq_incomingPatch β α D₂ U U₂ Y h₂,
+    ← historyCost_zero_sub_eq_incomingPatch β α D₁₂ U U₁₂ Y h₁₂]
+  simp only [← mul_assoc, ← Real.exp_add]
+  congr 2
+  ring
+
 /-- Restore the literal older Haar field in the matched comparison.
 The common factors can contain the whole outgoing kernel, source and
 cutoffs. Only the positive factor at the trial is used in cancellation. -/
