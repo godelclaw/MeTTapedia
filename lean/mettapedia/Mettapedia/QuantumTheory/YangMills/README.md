@@ -4865,8 +4865,15 @@ guarded cores, `mixed_incomingPatch_exponent_eq` isolates the mixed
 reference energy and `abs_matchedInsertion_sub_mul_le` retains the
 three matched partitions in the connected insertion bound. The
 analytic estimate pays exponential decay in the seed count and
-separation. The supported connected activity sum, larger retained
-debits and the running step remain open.
+separation. `matchedIncoming_corners_factor` gives the exact older
+factor at all interpolation parameters. At a matched edge a cavity
+contained in the erasure sees the completed reference with its exact
+outgoing kernel and source. A local moment bound in the manuscript
+pays restoration of interacting good cuts with these cavities even
+with arbitrary far pins. It also gives a thermal-width interval next
+to the edge. Cavities crossing the erasure boundary, the supported
+connected activity sum, larger retained debits and the running step
+remain open.
 
 `has_full_guardedPairIncidence_budget` in
 [WilsonWindingSupportBudget.lean](WilsonWindingSupportBudget.lean)

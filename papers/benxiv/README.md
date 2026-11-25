@@ -1771,8 +1771,11 @@ Summing unheld cutoff labels with the common squared partition
 pays escape and four cutoff contacts in the two-copy law.
 At that normalization the ordered quotient change retains the
 physical birth price through order four, and the signed Hessian
-changes by at most the proved small escape error. The fixed-sector
-normalizers still require an interface estimate.
+changes by at most the proved small escape error. The four-corner
+factorization and a local reference moment also bound the cost of
+restoring good cuts with cavities wholly inside a matched erasure.
+Cutoffs across an erasure boundary and the remaining regional
+normalizers still require interface estimates.
 
 ## Status discipline
 

@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c0a394a4187b10f8b547e72c5045b01a7ccaa2aa/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c0a394a4187b10f8b547e72c5045b01a7ccaa2aa/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c0a394a4187b10f8b547e72c5045b01a7ccaa2aa/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c0a394a4187b10f8b547e72c5045b01a7ccaa2aa/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/650ed1d76f0d0fa16a80a79b59775173d4e0b944/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/650ed1d76f0d0fa16a80a79b59775173d4e0b944/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/650ed1d76f0d0fa16a80a79b59775173d4e0b944/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/650ed1d76f0d0fa16a80a79b59775173d4e0b944/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -287,8 +287,12 @@ squared partition, including cutoff contacts through order four
 fourth-order marked quotient estimate and a signed Hessian error
 \eqref{eq:ym-marked-restricted-four}--\eqref{eq:ym-signed-restriction-contact}.
 These retain the physical birth weight and the score covariance.
-Individual regional quotients with fixed cuts still enter the
-signed reserve.
+Under the actual matched law a local reference-mass estimate now
+pays the normalization of overlapping good cuts with cavities
+wholly inside the erasure and retains their derivatives in the signed
+escape comparison \eqref{eq:ym-erased-interior-restoration}--\eqref{eq:ym-restored-cut-signed}.
+The cuts crossing from erased to unerased roots and the individual
+regional quotients still enter the signed reserve.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -31356,6 +31360,277 @@ regional terms of \eqref{eq:ym-angular-matched-insertion},
 the held cutoff responses and the retained-field extension
 still enter the signed reserve.
 
+\paragraph{Restoring good cuts inside a matched erasure.}
+\label{par:ym-interior-erasure-cut-restore}
+Keep flat retention, the smaller original thermal class,
+the complete reference and source, and both kernel widths
+\(4\beta\) as in \eqref{eq:ym-protected-window-partition}.
+Take \(\beta'\in[\beta-b_*,\beta]\) with fixed \(b_*\geq0\) and
+\(\beta\geq\max(1,2b_*)\).
+Use the common rooted Haar coordinates for the physical older
+field \(Y\). Write \(U^i\) and \(U^{12}\) for the trial fields
+erasing \(D_i\) and \(D_1\cup D_2\) to the aligned lift.
+Let \(H(U,Y)\) be the incoming history cost, and set
+\(F(U)=\beta'E^\natural(U)-H(U,Y)\). At a fixed older field,
+the exact uncut two-erasure weight in aligned kernel units is
+\[
+ e^{F_\lambda}\,e^{-H_{\rm ref}(U)},\qquad
+ F_\lambda=(1-\lambda_1)[(1-\lambda_2)F(U)+\lambda_2 F(U^2)]
+       +\lambda_1[(1-\lambda_2)F(U^1)+\lambda_2 F(U^{12})].
+\]
+Here \(H_{\rm ref}=\beta'(E^\natural-tE_{k,T})+K^{\rm rel}_{4\beta}\)
+uses the complete current reference, \(0\leq t\leq\sigma_E\), and
+the literal normalized outgoing kernel at \(U\). Lean proves the exact
+factorization, with any common multiplicative factor, in
+\mbox{\path{matchedIncoming_corners_factor}} of \ymlean{WilsonMatchedCollar}.
+In particular \(F_\lambda\) is constant in any current cavity
+contained in \(D_i\) at \(\lambda_i=1\). At such a cavity the
+older field can be held arbitrarily throughout the comparison.
+All Haar integrations and the actual exterior weight are retained.
+
+\emph{A local moment for the completed reference.}
+In the flat lift write \(w_j\) for the relative group roots and
+\(M_B=\sum_{j\in B}\psi(w_j)\), with \(\psi(w)=1-\operatorname{Re} w\).
+At all aligned exterior roots the full reference comparison before
+\eqref{eq:ym-reference-uniform-region-cost} gives
+\(c M\leq [H_{\rm ref}(w)-H_{\rm ref}(1)]/\beta\leq C M\)
+on the whole group product with constants \(0<c\leq C\).
+The normalized kernel has finite-range support of diameter at most
+\(r_s\) in the projected metric. The smooth kinetic and source
+part divided by \(\beta\) has absolute mixed rotation row at
+rate \(a>0\) bounded by \(J\), by the same complete word moment
+as in \eqref{eq:ym-direct-winding-interface}. Write
+\(N(v)=\sup_j\sum_k e^{-v d_0(j,k)}\), bounded uniformly by the
+projected volume count. Choose \(a\) within that word moment.
+
+For a free set \(P\subseteq D_i\), hold the remaining roots
+and \(Y\). For \(B\subseteq P\) let \(w^B\) be the configuration
+erased just on \(B\), and set
+\(L_B=\sum_{j\in B,k\notin B}e^{-a d_0(j,k)}\psi(w_k)\).
+Crop the exterior for the cost difference to the \(r_s\) halo
+of \(B\). All altered short terms still have exactly their
+original difference. The group comparison gives the lower
+bound \(cM_B-CM_{\rm halo}\) and upper bound \(CM_B+CM_{\rm halo}\)
+in the cropped difference divided by \(\beta\).
+The missing mixed rectangle in the smooth part is bounded by
+\(\sum_{j\in B,k\notin B}J_{jk}|z_j||z_k|\), where \(z\) are
+shortest group logarithms, \(\sum_k e^{a d_0(j,k)}J_{jk}\leq J\)
+and \(J_{jk}\geq0\). The bound follows by rotating the erased and
+cropped entries along their two group rays. It permits zero
+kernel means because the normalized kernel was kept short.
+With \(\delta=c/(2\pi^2\max(1,J))\), use
+\(|z_j||z_k|\leq\delta|z_j|^2+|z_k|^2/(4\delta)\) and
+\(|z_j|^2\leq(\pi^2/2)\psi(w_j)\). The error is at most
+\(cM_B/4+\pi^2 J L_B/(8\delta)\). Also
+\(M_{\rm halo}\leq e^{a r_s}L_B\).
+
+Let \(G_{\rm cav}=H_{\rm ref}-F_\lambda\) on this cavity. If \(s=1-\lambda_i\),
+only corners with total coefficient \(s\) change when erasing \(B\).
+The exact incoming target difference has size at most
+\(4\beta\sum_{j\in B}|z_j|\). The full reference has a global
+first rotation row \(C_E\), so the full change of \(F_\lambda\)
+is at most \(\beta s(4+C_E)\sum_{j\in B}|z_j|\).
+This uses \(0\leq\lambda_1,\lambda_2\leq1\),
+\(\beta'\leq\beta\) and the fixed other corner erasures.
+Spend a further \(cM_B/4\) by Young's inequality. Put
+\[
+ c_e=c/2,\quad C_e=C+c/2,\quad
+ B_e=1+C e^{a r_s}+\pi^2 J/(8\delta),\quad
+ D_e=\pi^2(4+C_E)^2/(2c).
+\]
+With \(\mathcal B_B=B_e L_B+D_e s^2|B|\), this gives
+\begin{equation}\label{eq:ym-erased-interior-cost}
+ c_e M_B-\mathcal B_B\ \leq\
+    [G_{\rm cav}(w)-G_{\rm cav}(w^B)]/\beta\ \leq\ C_e M_B+\mathcal B_B.
+\end{equation}
+The same estimates apply to the pure reference on an arbitrary
+region, taking \(s=0\). Both conclusions allow arbitrary far pins.
+
+For a nonempty set \(S\subseteq P\), let \(B_r\) contain the
+free roots at distance at most the integer \(r\) from \(S\).
+Choose the first index maximizing \(q^{-r}M_{B_r}\), with
+\(q=1+\epsilon\) set below. A maximizer occurs by the time the
+finite shells exhaust the free set. Write \(b=e^{-a/2}\).
+The contribution of free roots
+outside the maximizing \(B_r\) to \(L_{B_r}\) is bounded by
+\[
+ N(a/2) M_{B_r}\sum_{k\geq1}b^{k-1}(q^k-1)
+ =N(a/2) M_{B_r}\frac{q-1}{(1-bq)(1-b)}.
+\]
+The mass in the \(k\)-th exterior shell is at most
+\((q^k-1)M_{B_r}\). Each root there is at distance greater than
+\(k-1\) from \(B_r\), which pays the geometric weight.
+Take \(\epsilon=\min\{(1-b)/2,c_e(1-b)^2/(8B_e N(a/2))\}\).
+The free exterior debit in \eqref{eq:ym-erased-interior-cost}
+is then at most \(c_e M_{B_r}/4\).
+Put \(a_0=\min(a/2,\log q)\) and
+\(b_S=\sum_{i\in S,k\notin P}e^{-a_0 d_0(i,k)}\psi(w_k)\).
+Assign each root of \(B_r\) to a nearest point of \(S\).
+The pinned contribution to \(L_{B_r}\) is at most
+\(q^r N(a/2)b_S\) by the triangle inequality. If the
+polynomial projected ball bound is \(A(1+r)^4\), then
+\(|B_r|\leq\Gamma q^r|S|\) with \(\Gamma=24Aq/(\log q)^4\).
+
+Take \(\sigma=c_e/8\) and \(K_H=8\log(4 C_e/c_e)\).
+In the conditional Haar integral on \(B_r\), the numerator
+of the moment on the maximizing-shell event spends a factor
+\(e^{\sigma\beta M_{B_r}}\). The denominator uses the upper
+cost in \eqref{eq:ym-erased-interior-cost} over all Haar, with
+the same exterior and erased baseline. The two free exterior
+debits on the shell event cost at most \(c_e M_{B_r}/2\) in
+the exponent divided by \(\beta\). The remaining lower precision
+\(3c_e/8\) leaves \(c_e/4\) for the Haar integral and \(c_e/8\)
+for the tail. The precision ratio costs at most \(e^{K_H}\) per
+root by \path{laplace_le_ratio_pow_mul} in
+\ymlean{SU2WilsonBlockIntegration}.
+For \(M_S\geq m_0\), maximality gives \(M_{B_r}\geq q^r m_0\).
+Thus the normalized shell term is bounded by
+\(\exp(q^r[A_S-(c_e/8)\beta m_0])\), where
+\[
+ A_S=\Gamma(K_H+2\beta D_e s^2)|S|
+               + 2\beta B_e N(a/2)b_S.
+\]
+Set \(\sigma\beta m_0=A_S+(1+\epsilon^{-1})|S|\).
+The sum over the maximizing shells is at most one, using
+\(q^r\geq1+r\epsilon\). The complementary event costs at most
+\(e^{\sigma\beta m_0}\). This proves, under the actual density
+on \(P\) at the literal exterior,
+\begin{equation}\label{eq:ym-erased-interior-moment}
+ \log\mathbb E\,e^{\sigma\beta M_S}
+ \leq \bigl[\Gamma(K_H+2\beta D_e s^2)+2+\epsilon^{-1}\bigr]|S|
+                 +2\beta B_e N(a/2)b_S.
+\end{equation}
+It is an estimate on arbitrary Haar cavities with their own
+positive partition. The result at an empty test set is zero.
+
+\emph{Restoring an interacting family.}
+Let \(Y_z\) be the actual free root reads of a tested physical
+cut. In the interior case the current cavity \(P_z\), consisting
+of the free current roots within distance \(R\) of \(Y_z\),
+is in \(D_i\), and the original pins in
+the guard have angle at most \(\varepsilon_*\theta\).
+Hold any further factors whose free reads miss the cavity.
+The new pins are at distance at least \(R\) from the tested
+roots. In \eqref{eq:ym-erased-interior-moment} their contribution
+to \(b_S\) is at most \(2 N(a_0/2)e^{-a_0R/2}|S|\);
+the original pins contribute at most
+\(N(a_0)\varepsilon_*^2\theta^2|S|/2\).
+Set \(k_{\rm in}=2\sigma/(16^2\pi^2)\). At
+\(1-\lambda_i\leq\varepsilon_1\theta\), choose
+\(2\Gamma D_e\varepsilon_1^2\leq k_{\rm in}/4\) and
+\(B_e N(a/2)N(a_0)\varepsilon_*^2\leq k_{\rm in}/4\).
+Take \(\varepsilon_*\leq1/16\).
+Choose the fixed coefficient of \(R=O(1+\log\beta)\) and
+then the coupling floor so the remaining constant and far-pin
+debit costs at most \(k_{\rm in}p^2/4\). The probability that a
+tested root exceeds \(\theta/16\) is at most
+\(e^{-k_{\rm in}p^2/4}\), since
+\(\sigma\beta\psi(w_j)\geq k_{\rm in}p^2\) there.
+The angle tests are relative to the same aligned lift.
+The cut is on its plateau when all of its at most 24 free
+roots pass these tests. Thus the conditional deficit of \(g_z\)
+is at most \(24e^{-k_{\rm in}p^2/4}\).
+
+For a cut whose free reads satisfy \(d_0(Y_z,D_1\cup D_2)>3R+4\),
+the same deficit estimate
+holds with \(k_0\) in place of \(k_{\rm in}\), using the joint
+two-layer cavity as in \eqref{eq:ym-matched-cavity-occupation}.
+Its short tilt is constant and its two-erasure long tail has the
+same bounded oscillation. Use either type of
+cavity for each cut in a finite restoration family \(G\).
+The additional fixed factors \(J_{G_0}\) must miss each cavity.
+Nearby cuts within \(G\) can read each other's cavities. They
+are the finite neighborhoods in \path{partition_ge_of_exterior_bounds}
+of \ymprob{CutoffAvoidance}; their cardinality is at most
+\(D_R=24Q(R+4)\). The conditional deficit bounds apply with
+every cutoff outside the corresponding neighborhood still
+present, by integration over the actual exterior measure.
+Write \(d_\beta=24e^{-\min(k_{\rm in},k_0)p^2/4}\) and
+\(r_\beta=1-2d_\beta\). At a uniform floor \(r_\beta>0\) and
+\(r_\beta^{D_R}\geq1/2\). Denoting by \(Z_\lambda(G)\) the
+literal full matched partition with the fixed factors still
+in place, restoration gives
+\begin{equation}\label{eq:ym-erased-interior-restoration}
+        Z_\lambda(G\setminus H)\leq r_\beta^{-|H|}Z_\lambda(G)
+                    \qquad(H\subseteq G).
+\end{equation}
+The bounds precede volume, the erasures, cutoff families,
+admitted fields and both parameter choices in the stated range.
+In particular the inverse normalization cost for omitting at most
+four physical cut contacts is bounded even inside the erasure,
+when the whole cavity is erased.
+
+At identity retention the same local moment argument also gives
+restoration at the beginning of the interpolation with no erasure
+guard. Let \(c_A>0\) be the aligned mass floor of the sourced
+two-kernel actual cost in units of \(\beta\). On the parameter
+square \(0\leq\lambda_1,\lambda_2\leq
+\min(1/2,c_A/(4A_\infty))\),
+\eqref{eq:ym-matched-tilt-noise-budget} bounds the total tilt
+by \(2\max_i\lambda_i\,A_\infty\beta M\). In the full joint
+root product the tilted cost therefore keeps mass floor \(c_A/2\),
+a finite aligned upper mass bound, the same short support range
+and a bounded smooth long mixed row. Erasing specified roots
+can only delete rotation slots from that row. Use the proof of
+\eqref{eq:ym-erased-interior-moment} with these joint constants and
+no residual \(s^2\) term. Every tested cut may use its joint
+two-layer cavity with the original small thermal pins. The same
+avoidance proof yields \eqref{eq:ym-erased-interior-restoration}
+with this regime's fixed constants, independently of either
+erasure's size. This strengthens the near-zero parameter use of
+\eqref{eq:ym-matched-small-tilt-escape} for physical cutoff deficits.
+
+\emph{The physical cutoff contacts in the normalized response.}
+Keep \(J_{G_0}\) fixed in the probes. In a rotation word of length
+\(m\leq4\), let \(h\) slots differentiate \(J_G\). There are at
+most \(6^h\) choices of the cut factors read by these slots. Each
+term costs \((C_1\theta^{-2})^h\) and leaves the other cut factors
+intact. The resulting partition with the differentiated factors
+omitted is bounded by \(r_\beta^{-h}Z_\lambda(G)\) by
+\eqref{eq:ym-erased-interior-restoration}. Combining this with
+the earlier raw bound \((4K_\beta)^{m-h}\) on the positive weight
+gives a normalized integral absolute contact bound \(L^m\), with
+\(L=4K_\beta+6C_1\theta^{-2}/r_\beta\). This bound includes
+repeated links and multiple derivatives of one cutoff.
+
+Let \(T\) be a nonempty absolute angle test as in
+\eqref{eq:ym-matched-cavity-occupation}. Require its free cavity
+to be outside the erasure guard and to miss \(J_{G_0}\). In each
+law with touched cuts removed, remove also the at most \(D_R|T|\)
+remaining cuts that read this test cavity. Apply the conditional
+angle bound and restore the literal partition using
+\eqref{eq:ym-erased-interior-restoration}. Thus each omitted-cut
+law has test mass at most
+\(\epsilon_T=r_\beta^{-D_R|T|}\exp(-k_0p^2|T|/4)\).
+Let \(Z\) be the kept-cut partition and \(Z_+\) its restriction
+away from any fixed subevent of that angle test. In the above
+contact proof, restricting the integrals to the discarded event
+then supplies \(Z\epsilon_T L^m\). With \(\epsilon_T\leq1/2\),
+the local positive-partition comparison of
+\eqref{eq:ym-signed-restriction-contact} gives
+\begin{equation}\label{eq:ym-restored-cut-signed}
+       |D_bD_a(-\log Z)-D_bD_a(-\log Z_+)|
+                          \leq 12 L^2\epsilon_T .
+\end{equation}
+This removes a distant escape event with the physical good-cut
+derivatives still present, in the stated restoration regimes.
+
+For a protected profile in \eqref{eq:ym-protected-window-partition},
+if such a touched cut always belongs to that profile, deletion
+changes only its allocated cut product. The one-profile
+partition ratio is bounded by
+\(e^{2K_\beta(d)}r_\beta^{-|H|}/(1-\epsilon_{\rm esc})\)
+when the full matched escape bound is \(\epsilon_{\rm esc}<1\).
+Indeed bound both tilted factors by \(e^{\pm K_\beta(d)}\), and
+upper bound the removed-cut restricted integral by its full
+one. The kept-cut restricted partition retains at least
+\(1-\epsilon_{\rm esc}\) of the full mass. These bounds pay
+the scalar cut-contact ratios for the indicated cavities.
+For a cavity crossing the erasure boundary the older trial
+still reads some of its free roots at the matched edge. Its
+normalization and the supported physical contact comparison
+in \eqref{eq:ym-angular-matched-insertion} remain open.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -39148,7 +39423,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/c0a394a4187b10f8b547e72c5045b01a7ccaa2aa/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{c0a394a418}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/650ed1d76f0d0fa16a80a79b59775173d4e0b944/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{650ed1d76f}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -39426,6 +39701,13 @@ quotient and signed second response comparisons. Their applications
 \eqref{eq:ym-signed-restriction-contact} use the actual marked
 contact, the earlier cavity moment and the selected chart
 correction analytically.
+\mbox{\path{matchedIncoming_corners_factor}} in \ymlean{WilsonMatchedCollar}
+checks the exact four-corner factorization. The analytic reference
+moment \eqref{eq:ym-erased-interior-moment} uses the literal outgoing
+weight and the full Haar precision ratio. The cutoff induction gives
+\eqref{eq:ym-erased-interior-restoration} for the stated cavities.
+The ordered cutoff expansion then gives the signed escape error
+\eqref{eq:ym-restored-cut-signed} analytically.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
