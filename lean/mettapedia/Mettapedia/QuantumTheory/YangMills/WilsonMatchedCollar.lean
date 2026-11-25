@@ -155,6 +155,59 @@ theorem integral_mask_div_trialMatchedWeight_le (A R : C(X, ℝ)) (hA : ∀ x, 0
 
 end Comparison
 
+section SeparatedInsertions
+
+private theorem sub_le_mul_log_sub {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
+    x - y ≤ x * (Real.log x - Real.log y) := by
+  have h := Real.log_le_sub_one_of_pos (div_pos hy hx)
+  rw [Real.log_div hy.ne' hx.ne'] at h
+  have h' := mul_le_mul_of_nonneg_left h hx.le
+  have hxy : x * (y / x - 1) = y - x := by field_simp [hx.ne']
+  rw [hxy] at h'
+  linarith
+
+private theorem abs_sub_le_max_mul_abs_log_sub {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
+    |x - y| ≤ max x y * |Real.log x - Real.log y| := by
+  rcases le_total y x with h | h
+  · rw [max_eq_left h, abs_of_nonneg (sub_nonneg.mpr h),
+      abs_of_nonneg (sub_nonneg.mpr (Real.log_le_log hy h))]
+    exact sub_le_mul_log_sub hx hy
+  · rw [max_eq_right h, abs_of_nonpos (sub_nonpos.mpr h),
+      abs_of_nonpos (sub_nonpos.mpr (Real.log_le_log hx h)), neg_sub, neg_sub]
+    exact sub_le_mul_log_sub hy hx
+
+/-- The interaction of two matched insertions splits into the actual
+covariance and the mixed change of the same cut reference partition.
+Here `Z` is the actual cut partition and `Z₁`, `Z₂`, `Z₁₂` are its
+three matched comparisons. The marks are moments under the actual cut law. -/
+theorem abs_matchedInsertion_sub_mul_le
+    {Z Z₁ Z₂ Z₁₂ m₁ m₂ m₁₂ : ℝ}
+    (hZ : 0 < Z) (hZ₁ : 0 < Z₁) (hZ₂ : 0 < Z₂) (hZ₁₂ : 0 < Z₁₂) :
+    |(Z / Z₁₂) * m₁₂ - ((Z / Z₁) * m₁) * ((Z / Z₂) * m₂)| ≤
+      (Z / Z₁₂) * |m₁₂ - m₁ * m₂| +
+      max (Z / Z₁₂) ((Z / Z₁) * (Z / Z₂)) *
+        |Real.log Z₁₂ + Real.log Z - (Real.log Z₁ + Real.log Z₂)| * |m₁ * m₂| := by
+  have h₁ := div_pos hZ hZ₁
+  have h₂ := div_pos hZ hZ₂
+  have h₁₂ := div_pos hZ hZ₁₂
+  have hlog : Real.log (Z / Z₁₂) - Real.log ((Z / Z₁) * (Z / Z₂)) =
+      -(Real.log Z₁₂ + Real.log Z - (Real.log Z₁ + Real.log Z₂)) := by
+    rw [Real.log_mul h₁.ne' h₂.ne', Real.log_div hZ.ne' hZ₁₂.ne',
+      Real.log_div hZ.ne' hZ₁.ne', Real.log_div hZ.ne' hZ₂.ne']
+    ring
+  have hnorm := abs_sub_le_max_mul_abs_log_sub h₁₂ (mul_pos h₁ h₂)
+  rw [hlog, abs_neg] at hnorm
+  calc
+    _ = |(Z / Z₁₂) * (m₁₂ - m₁ * m₂) +
+        ((Z / Z₁₂) - (Z / Z₁) * (Z / Z₂)) * (m₁ * m₂)| := by ring_nf
+    _ ≤ |(Z / Z₁₂) * (m₁₂ - m₁ * m₂)| +
+        |((Z / Z₁₂) - (Z / Z₁) * (Z / Z₂)) * (m₁ * m₂)| := abs_add_le _ _
+    _ ≤ _ := by
+      rw [abs_mul, abs_of_nonneg h₁₂.le, abs_mul]
+      exact add_le_add (le_refl _) (mul_le_mul_of_nonneg_right hnorm (abs_nonneg _))
+
+end SeparatedInsertions
+
 section Fiber
 
 variable {Y X : Type*} [TopologicalSpace Y] [CompactSpace Y] [SecondCountableTopology Y]
@@ -569,6 +622,37 @@ theorem historyCost_zero_sub_eq_incomingPatch {n : ℕ} (β α : ℝ)
   rw [← Finset.mul_sum]
   congr 1
   exact (Finset.sum_subset (Finset.subset_univ D) (fun l _ hl => by rw [hD l hl, sub_self])).symm
+
+/-- Two disjoint edits of the incoming targets are additive in their
+literal common older field, including the normalized radial factors. -/
+theorem incomingPatch_union {n : ℕ} (s : ℝ)
+    {D₁ D₂ : Finset (Link 4 n)} (hD : Disjoint D₁ D₂)
+    (U U₁ U₂ U₁₂ : Field n) (Y : Field (doubleIndex n))
+    (h₁ : ∀ l ∈ D₁, U₁₂ l = U₁ l) (h₂ : ∀ l ∈ D₂, U₁₂ l = U₂ l) :
+    incomingPatch s (D₁ ∪ D₂) U U₁₂ Y =
+      incomingPatch s D₁ U U₁ Y + incomingPatch s D₂ U U₂ Y := by
+  classical
+  unfold incomingPatch
+  rw [Finset.sum_union hD, mul_add]
+  congr 1
+  · congr 1
+    exact Finset.sum_congr rfl fun l hl => by rw [h₁ l hl]
+  · congr 1
+    exact Finset.sum_congr rfl fun l hl => by rw [h₂ l hl]
+
+/-- The mixed log change of the lifted matched comparisons contains only
+the mixed completed-reference energy. The incoming terms use the same
+physical older field and the outgoing and source factors are common. -/
+theorem mixed_incomingPatch_exponent_eq {n : ℕ} (s β' : ℝ)
+    {D₁ D₂ : Finset (Link 4 n)} (hD : Disjoint D₁ D₂)
+    (U U₁ U₂ U₁₂ : Field n) (Y : Field (doubleIndex n)) (E : Field n → ℝ)
+    (h₁ : ∀ l ∈ D₁, U₁₂ l = U₁ l) (h₂ : ∀ l ∈ D₂, U₁₂ l = U₂ l) :
+    (incomingPatch s (D₁ ∪ D₂) U U₁₂ Y - β' * (E U - E U₁₂)) -
+        (incomingPatch s D₁ U U₁ Y - β' * (E U - E U₁)) -
+        (incomingPatch s D₂ U U₂ Y - β' * (E U - E U₂)) =
+      β' * (E U₁₂ + E U - E U₁ - E U₂) := by
+  rw [incomingPatch_union s hD U U₁ U₂ U₁₂ Y h₁ h₂]
+  ring
 
 /-- Restore the literal older Haar field in the matched comparison.
 The common factors can contain the whole outgoing kernel, source and
