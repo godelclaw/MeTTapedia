@@ -229,6 +229,153 @@ lemma iteratedDeriv_bound (k : ℕ) (hk : k≤4) (x : ℝ) :
   · simp only [jet,paste,ite_eq_right h0,ite_eq_right h1]
     norm_num
 
+/-- The distance from the vanishing endpoint, capped on the plateau. -/
+def cutoffSlack (x : ℝ) : ℝ := min 1 (max 0 (1 - x))
+
+lemma cutoffSlack_bounds (x : ℝ) : 0 ≤ cutoffSlack x ∧ cutoffSlack x ≤ 1 :=
+  ⟨le_min zero_le_one (le_max_left _ _), min_le_left _ _⟩
+
+/-- The cutoff has a fifth-order zero with bounded positive coefficient. -/
+theorem cutoff_slack_bounds (x : ℝ) :
+    cutoffSlack x ^ 5 ≤ cutoff x ∧ cutoff x ≤ 126 * cutoffSlack x ^ 5 := by
+  by_cases h0 : x ≤ 0
+  · have h : 1 ≤ 1 - x := by linarith
+    norm_num [cutoffSlack, max_eq_right (zero_le_one.trans h), min_eq_left h,
+      cutoff_of_nonpos h0]
+  by_cases h1 : 1 ≤ x
+  · norm_num [cutoffSlack, max_eq_left (sub_nonpos.mpr h1), cutoff_of_one_le h1]
+  have hx : x ∈ Icc (0 : ℝ) 1 := ⟨le_of_not_ge h0, le_of_not_ge h1⟩
+  rw [cutoff_of_mem_Icc hx, transition_factor]
+  simp only [cutoffSlack, max_eq_right (sub_nonneg.mpr hx.2),
+    min_eq_right (sub_le_self _ hx.1)]
+  have hp : 0 ≤ (1 - x) ^ 5 := pow_nonneg (sub_nonneg.mpr hx.2) _
+  have hu (j : ℕ) : x ^ j ≤ 1 := by
+    simpa using pow_le_pow_left₀ hx.1 hx.2 j
+  constructor
+  · conv_lhs => rw [← mul_one ((1 - x) ^ 5)]
+    apply mul_le_mul_of_nonneg_left _ hp
+    linarith only [hx.1, pow_nonneg hx.1 2, pow_nonneg hx.1 3, pow_nonneg hx.1 4]
+  · rw [mul_comm (126 : ℝ)]
+    apply mul_le_mul_of_nonneg_left _ hp
+    linarith only [hx.2, hu 2, hu 3, hu 4]
+
+private lemma abs_jetPolynomial_le_slack {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1)
+    (k : ℕ) (hk0 : 1 ≤ k) (hk : k ≤ 4) :
+    |(jetPolynomial k).eval x| ≤ 2000000 * (1 - x) ^ (5 - k) := by
+  have hu (j : ℕ) : x ^ j ≤ 1 := by
+    simpa using pow_le_pow_left₀ hx.1 hx.2 j
+  have hb (m : ℕ) (q : ℝ) (hq : |q| ≤ 2000000) :
+      |(1 - x) ^ m * q| ≤ 2000000 * (1 - x) ^ m := by
+    have hp : 0 ≤ (1 - x) ^ m := pow_nonneg (sub_nonneg.mpr hx.2) _
+    rw [abs_mul, abs_of_nonneg hp, mul_comm (2000000 : ℝ)]
+    exact mul_le_mul_of_nonneg_left hq hp
+  interval_cases k
+  · have he : (jetPolynomial 1).eval x = (1 - x) ^ 4 * (-630 * x ^ 4) := by
+      norm_num [jetPolynomial, transition, Function.iterate_succ_apply', Polynomial.derivative_pow]; ring
+    rw [he]
+    exact hb 4 _ (abs_le.mpr ⟨by linarith only [hu 4], by linarith only [pow_nonneg hx.1 4]⟩)
+  · have he : (jetPolynomial 2).eval x = (1 - x) ^ 3 * (5040 * x ^ 4 - 2520 * x ^ 3) := by
+      norm_num [jetPolynomial, transition, Function.iterate_succ_apply', Polynomial.derivative_pow]; ring
+    rw [he]
+    exact hb 3 _ (abs_le.mpr ⟨by linarith only [hu 3, pow_nonneg hx.1 4],
+      by linarith only [hu 4, pow_nonneg hx.1 3]⟩)
+  · have he : (jetPolynomial 3).eval x =
+        (1 - x) ^ 2 * (-35280 * x ^ 4 + 35280 * x ^ 3 - 7560 * x ^ 2) := by
+      norm_num [jetPolynomial, transition, Function.iterate_succ_apply', Polynomial.derivative_pow]; ring
+    rw [he]
+    exact hb 2 _ (abs_le.mpr ⟨by linarith only [hu 4, pow_nonneg hx.1 3, hu 2],
+      by linarith only [pow_nonneg hx.1 4, hu 3, pow_nonneg hx.1 2]⟩)
+  · have he : (jetPolynomial 4).eval x = (1 - x) ^ 1 *
+        (211680 * x ^ 4 - 317520 * x ^ 3 + 136080 * x ^ 2 - 15120 * x) := by
+      norm_num [jetPolynomial, transition, Function.iterate_succ_apply', Polynomial.derivative_pow]; ring
+    rw [he]
+    exact hb 1 _ (abs_le.mpr ⟨by linarith only [pow_nonneg hx.1 4, hu 3, pow_nonneg hx.1 2, hx.2],
+      by linarith only [hu 4, pow_nonneg hx.1 3, hu 2, hx.1]⟩)
+
+/-- Each derivative loses at most one power of the endpoint slack. -/
+theorem abs_iteratedDeriv_le_slack_pow (k : ℕ) (hk : k ≤ 4) (x : ℝ) :
+    |iteratedDeriv k cutoff x| ≤ 2000000 * cutoffSlack x ^ (5 - k) := by
+  by_cases hz : k = 0
+  · subst k
+    rw [iteratedDeriv_zero, abs_of_nonneg (cutoff_bounds x).1]
+    exact (cutoff_slack_bounds x).2.trans
+      (mul_le_mul_of_nonneg_right (by norm_num) (pow_nonneg (cutoffSlack_bounds x).1 _))
+  rw [iteratedDeriv_cutoff k hk]
+  by_cases h0 : x ≤ 0
+  · simp only [jet, paste, ite_eq_left h0, ite_eq_right hz, abs_zero]
+    positivity [(cutoffSlack_bounds x).1]
+  by_cases h1 : x ≤ 1
+  · have hx : x ∈ Icc (0 : ℝ) 1 := ⟨le_of_not_ge h0, h1⟩
+    simpa only [jet, paste, ite_eq_right h0, ite_eq_left h1, cutoffSlack,
+      max_eq_right (sub_nonneg.mpr h1), min_eq_right (sub_le_self _ hx.1)] using
+      abs_jetPolynomial_le_slack hx k (by omega) hk
+  · simp only [jet, paste, ite_eq_right h0, ite_eq_right h1, abs_zero]
+    positivity [(cutoffSlack_bounds x).1]
+
+private lemma slack_rpow_eq (k : ℕ) (x : ℝ) :
+    (cutoffSlack x ^ (5 : ℕ)) ^ ((↑(5 - k : ℕ) : ℝ) / 5) = cutoffSlack x ^ (5 - k) := by
+  rw [← Real.rpow_natCast_mul (cutoffSlack_bounds x).1]
+  have he : (5 : ℝ) * ((↑(5 - k : ℕ) : ℝ) / 5) = (↑(5 - k : ℕ) : ℝ) := by ring
+  simp only [Nat.cast_ofNat, he, Real.rpow_natCast]
+
+/-- A weakened cutoff can pay for a contact while keeping its support. -/
+theorem abs_iteratedDeriv_le_cutoff_rpow (k : ℕ) (hk : k ≤ 4) (x : ℝ) :
+    |iteratedDeriv k cutoff x| ≤ 2000000 * cutoff x ^ ((↑(5 - k : ℕ) : ℝ) / 5) := by
+  apply (abs_iteratedDeriv_le_slack_pow k hk x).trans
+  apply mul_le_mul_of_nonneg_left _ (by norm_num)
+  rw [← slack_rpow_eq k x]
+  exact Real.rpow_le_rpow (pow_nonneg (cutoffSlack_bounds x).1 _) (cutoff_slack_bounds x).1
+    (by positivity)
+
+/-- Composition retains the endpoint slack determined by the base input. -/
+theorem cutoff_comp_jet_le_slack {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    (f : X → ℝ) (hf : ContDiff ℝ 4 f) (x : X) (k : ℕ) (hk : k ≤ 4) {D : ℝ}
+    (hD : ∀ i, 1 ≤ i → i ≤ k → ‖iteratedFDeriv ℝ i f x‖ ≤ D ^ i) :
+    ‖iteratedFDeriv ℝ k (cutoff ∘ f) x‖ ≤
+      (k.factorial : ℝ) * (2000000 * cutoffSlack (f x) ^ (5 - k)) * D ^ k := by
+  apply norm_iteratedFDeriv_comp_le contDiff_cutoff hf (by exact_mod_cast hk) x _ hD
+  intro i hi
+  rw [norm_iteratedFDeriv_eq_norm_iteratedDeriv, Real.norm_eq_abs]
+  have hs := cutoffSlack_bounds (f x)
+  exact (abs_iteratedDeriv_le_slack_pow i (hi.trans hk) _).trans
+    (mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hs.1 hs.2 (by omega)) (by norm_num))
+
+/-- Restoring a positive slack after a change of variables bounds the
+weakened weight by the original cutoff at the changed input. -/
+theorem slack_pow_le_of_restore (k : ℕ) (hk : k ≤ 4) {x y δ : ℝ} (hδ : 0 < δ)
+    (hstep : cutoffSlack x ≤ cutoffSlack y) (hroom : δ ≤ cutoffSlack y) :
+    δ ^ k * cutoffSlack x ^ (5 - k) ≤ cutoff y := by
+  have hs := cutoffSlack_bounds x
+  have hs' := cutoffSlack_bounds y
+  have h := mul_le_mul (pow_le_pow_left₀ hδ.le hroom k)
+    (pow_le_pow_left₀ hs.1 hstep (5 - k)) (pow_nonneg hs.1 _) (pow_nonneg hs'.1 _)
+  rw [← pow_add, show k + (5 - k) = 5 by omega] at h
+  exact h.trans (cutoff_slack_bounds y).1
+
+/-- Quantitative comparison of the weakened and restored cutoff factors. -/
+theorem cutoff_rpow_le_of_restore (k : ℕ) (hk : k ≤ 4) {x y δ : ℝ} (hδ : 0 < δ)
+    (hstep : cutoffSlack x ≤ cutoffSlack y) (hroom : δ ≤ cutoffSlack y) :
+    δ ^ k * cutoff x ^ ((↑(5 - k : ℕ) : ℝ) / 5) ≤ 126 * cutoff y := by
+  let t : ℝ := (↑(5 - k : ℕ) : ℝ) / 5
+  have ht₀ : 0 ≤ t := by dsimp [t]; positivity
+  have ht₁ : t ≤ 1 := by
+    dsimp [t]
+    apply (div_le_iff₀ (by norm_num : (0 : ℝ) < 5)).mpr
+    norm_num
+  have hcoeff : (126 : ℝ) ^ t ≤ 126 := by
+    simpa only [Real.rpow_one] using Real.rpow_le_rpow_of_exponent_le (by norm_num : (1 : ℝ) ≤ 126) ht₁
+  have ht := Real.rpow_le_rpow (cutoff_bounds x).1 (cutoff_slack_bounds x).2 ht₀
+  change δ ^ k * cutoff x ^ t ≤ _
+  calc
+    _ ≤ δ ^ k * (126 * cutoffSlack x ^ 5) ^ t := mul_le_mul_of_nonneg_left ht (pow_nonneg hδ.le _)
+    _ = (126 : ℝ) ^ t * (δ ^ k * cutoffSlack x ^ (5 - k)) := by
+      rw [Real.mul_rpow (by norm_num) (pow_nonneg (cutoffSlack_bounds x).1 _)]
+      dsimp only [t]
+      rw [slack_rpow_eq]
+      ring
+    _ ≤ _ := mul_le_mul hcoeff (slack_pow_le_of_restore k hk hδ hstep hroom)
+      (mul_nonneg (pow_nonneg hδ.le _) (pow_nonneg (cutoffSlack_bounds x).1 _)) (by norm_num)
+
 /-- Every contact of the complementary scalar cutoff vanishes on the
 closed plateau, including the joining point. -/
 lemma bad_cutoff_jet_zero {x : ℝ} (hx : x≤0) (k : ℕ) (hk : k≤4) :

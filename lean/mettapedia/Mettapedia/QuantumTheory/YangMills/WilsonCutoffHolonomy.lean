@@ -75,6 +75,39 @@ theorem integral_solvePivots {ι : Type*} [Fintype ι] [SigmaFinite μ]
   rw [hm.map_eq] at hmap
   exact hmap.symm
 
+/-- Two successive pivot layers preserve product Haar when the prefixes
+and suffixes in the second layer read only the solved first layer. -/
+theorem measurePreserving_solvePivotLayers {ι κ : Type*} [Fintype ι] [Fintype κ]
+    [SigmaFinite μ] [MeasurableMul₂ G] (a b : ι → G) (reverse : ι → Bool)
+    (c d : (ι → G) → κ → G) (reverse₂ : κ → Bool)
+    (hc : ∀ j, Measurable (fun u => c u j)) (hd : ∀ j, Measurable (fun u => d u j)) :
+    MeasurePreserving (fun h : (ι → G) × (κ → G) =>
+      let u := fun i => solvePivot (a i) (b i) (reverse i) (h.1 i)
+      (u, fun j => solvePivot (c u j) (d u j) (reverse₂ j) (h.2 j)))
+      ((Measure.pi fun _ : ι => μ).prod (Measure.pi fun _ : κ => μ))
+      ((Measure.pi fun _ : ι => μ).prod (Measure.pi fun _ : κ => μ)) := by
+  let first (h : ι → G) (i : ι) := solvePivot (a i) (b i) (reverse i) (h i)
+  let second (h : ι → G) (v : κ → G) (j : κ) :=
+    solvePivot (c (first h) j) (d (first h) j) (reverse₂ j) (v j)
+  have hfirst : MeasurePreserving first (Measure.pi fun _ : ι => μ) (Measure.pi fun _ : ι => μ) :=
+    measurePreserving_solvePivots μ a b reverse
+  refine hfirst.skew_product (g := second) ?_ ?_
+  · apply measurable_pi_lambda
+    intro j
+    have hbase : Measurable (fun h : (ι → G) × (κ → G) => first h.1) :=
+      hfirst.measurable.comp measurable_fst
+    have hv : Measurable (fun h : (ι → G) × (κ → G) => h.2 j) :=
+      (measurable_pi_apply j).comp measurable_snd
+    have hm : Measurable (fun h : (ι → G) × (κ → G) =>
+        (c (first h.1) j)⁻¹ * h.2 j * (d (first h.1) j)⁻¹) :=
+      (((hc j).comp hbase).inv.mul hv).mul ((hd j).comp hbase).inv
+    cases hx : reverse₂ j <;> simp only [Function.uncurry, second, solvePivot, oriented, hx,
+      Bool.false_eq_true, ite_false, ite_true]
+    · exact hm
+    · exact hm.inv
+  · exact ae_of_all _ fun h =>
+      (measurePreserving_solvePivots μ (c (first h)) (d (first h)) reverse₂).map_eq
+
 end PivotCoordinates
 
 private theorem prod_transport {G : Type*} [Group G] {n : ℕ} (w : Fin n → G)
