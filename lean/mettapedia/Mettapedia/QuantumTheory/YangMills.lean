@@ -326,6 +326,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonMatchedRegionalNormalization
 import Mettapedia.QuantumTheory.YangMills.WilsonMatchedCollar
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceCenteredCoercivity
 import Mettapedia.QuantumTheory.YangMills.WilsonCenterSupport
+import Mettapedia.QuantumTheory.YangMills.WilsonWindingSupportBudget
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceCollarExpansion
 import Mettapedia.QuantumTheory.YangMills.WilsonIncomingMixedResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonHistoryHessianUpper

@@ -229,6 +229,8 @@ or vorticity-gradient supremum is introduced.
 | `EuclideanCrossProduct.lean` | Cross-product bilinearity, cyclic triple product, Lagrange identity, and sharp norm bound | Real three-dimensional Euclidean space, transporting mathlib's coordinate cross product into the L2 norm |
 | `EuclideanCrossProductCalculus.lean` | Joint smoothness of the cross product in both inputs | Real three-dimensional Euclidean space; includes varying coherent directions |
 | `UnitTorusFourierEnergy.lean` | Parseval, finite-set Bessel bounds, and character coefficient orthogonality for actual measurable functions | Any finite-dimensional unit torus with normalized Haar measure; `MemLp` rather than continuity suffices for the energy bounds |
+| `UnitTorusFourierMoments.lean` | Polynomial and exponential Fourier square moments by finite differences and Parseval | Continuous torus functions with uniformly bounded smooth coordinate slices |
+| `ExponentialLatticeMoments.lean` | Fourth length moment of coefficient pairs from an exponentially weighted square row | Four-dimensional integer offsets with decay radius at most one |
 | `UnitTorusFourierApproximation.lean` | Finite Fourier projections and vanishing total physical L² error for finite families | Continuous complex fields on any finite-dimensional unit torus; neither uniform convergence nor absolute coefficient summability is assumed |
 | `UnitTorusFourierUniqueness.lean` | Banach-valued continuous fields are determined by their Fourier coefficients; finite coefficient support gives exact pointwise reconstruction | Derived from scalar L² completeness, full support of Haar measure, and separating continuous linear functionals; no pointwise convergence assumption |
 
