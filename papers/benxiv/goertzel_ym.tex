@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5f1f4ea5e9d6e1c07469ac53040eb677bcdb9656/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5f1f4ea5e9d6e1c07469ac53040eb677bcdb9656/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e6e979c85a3df7373e3858cf8913546015951da0/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e6e979c85a3df7373e3858cf8913546015951da0/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e6e979c85a3df7373e3858cf8913546015951da0/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -23820,6 +23820,340 @@ All vacuum, determinant and phase-space
 factors in \eqref{eq:ym-warm-forest-normalization}
 remain explicit.
 
+\paragraph{The sourced inverse with retained-link supports.}
+\label{par:ym-sourced-supported-inverse}
+In the two-kernel problem of
+\eqref{eq:ym-warm-forest-normalization}, all the free roots
+remain arbitrary. We first form the aligned precision at
+zero root logarithms, with the actual curved retained
+field \(V\). For each matrix block, keep a sum of
+coefficients labeled by physical link sets \(S\)
+containing both endpoints and every retained argument.
+The norm \(\|A\|_{\#,a}\) is the larger of the absolute
+row and column sums of these coefficients with weight
+\[
+ W_a(S)=\exp\{a\eta(|S|+\tau_{\rm S}(S))\}.
+\]
+Take the supremum of each coefficient over the admissible
+retained fields before summing. Products join the supports
+at each intermediate endpoint, so this norm is
+submultiplicative by the Steiner length inequality.
+
+Let \(P_0(V)\) be the compressed classical unsourced
+precision. With retained plaquette chords at most
+\(h/1728\), where \(h=\mathtt{curvedHessianRate}(4,1)\),
+the lower bound \path{fixedChartAction_curved_second_lower}
+and the upper bound \path{fixedChartAction_aligned_upper}
+give \(gI\preceq P_0\preceq256I\) for \(g=7h/8\).
+The same interval contains
+\(P_{0,\lambda}=(1-\lambda)I+\lambda P_0\) for
+\(0\leq\lambda\leq1\). On this interval use the
+polynomials
+\[
+ R_N(x)=
+ \frac{T_N((256+g-2x)/(256-g))}{T_N((256+g)/(256-g))},
+ \qquad L_{N-1}(x)=\frac{1-R_N(x)}{x},
+ \qquad N=10^9 ,
+\]
+where \(T_N\) is the Chebyshev polynomial. Because
+\(R_N(0)=1\), the quotient defines a polynomial.
+The spectral bound is
+\(|R_N|\leq2\exp(-128)\), using
+\(\sqrt{g/256}\geq64/10^9\). Also
+\(|L_{N-1}|\leq (1+2e^{-128})/g\).
+
+A precision block has projected range four and reads
+retained links in its radius-sixteen halo. Group each
+polynomial block on the radius-\(4N+16\) halo of its
+row endpoint, with both matrix endpoints included.
+There are at most \(833(8N+1)^4\) nonzero blocks per
+row or column. The projected sites of one halo are
+the image of a connected cube with at most
+\(J=(8N+33)^4\) sites, even when the cube wraps.
+Their spanning tree costs at most \(4(J-1)\) in the
+finest metric, and each endpoint is at distance at
+most three from its projected site. The four retained
+directions at each site therefore give
+\(|S|+\tau_{\rm S}(S)\leq8J+16\).
+The frozen constants satisfy \(\eta<1.4\cdot10^{-40}\),
+\(6\eta(8J+16)<27.6\) and
+\(2\cdot833(8N+1)^4<e^{99}\).
+These numerical inequalities follow by rational
+arithmetic with \(3.14<\pi<22/7\) and the exponential
+series. In particular
+\[
+ \|R_N(P_{0,\lambda})\|_{\#,6}<1/4,\qquad
+ P_{0,\lambda}^{-1}
+ =L_{N-1}(P_{0,\lambda})\sum_{a\geq0}R_N(P_{0,\lambda})^a,
+ \qquad \|P_{0,\lambda}^{-1}\|_{\#,6}<10^{69}.
+\]
+All terms are functions of the actual retained links
+in their declared sets. The projection to the free
+roots is taken in the precision before forming powers.
+
+The full integer source also fits this norm at the
+original rate. Write \(\delta=\mathtt{factorDecayRate}\)
+and \(c_k=\mathtt{factorCoefficient}(j,\mu,\nu,k)\) on
+one plane. The Lean module \ymlean{WilsonWindingSupportBudget}
+proves for every pair of finite frequency sets \(K,L\)
+\begin{align}
+ \sum_{k\in K}e^{\delta|k|_1}|c_k|^2
+ &\leq72\cdot40000^2, \label{eq:ym-winding-square-row}\\
+ \sum_{k\in K,\,l\in L} |c_kc_l|
+ e^{\delta(|k|_1+|l|_1)/8}\bigl(2(|k|_1+|l|_1)+8\bigr)^4
+ &\leq10^{26}\delta^{-8}. \label{eq:ym-winding-fourth-length}
+\end{align}
+For \eqref{eq:ym-winding-square-row},
+\ymanalysis{UnitTorusFourierMoments} applies Parseval
+to repeated finite differences of the real torus
+function. Dividing by the corresponding powers of
+the step and taking the limit gives each squared
+directional derivative moment. The even exponential
+series and \(2^m(m!)^2\leq(2m)!\) then sum the moments
+at directional exponent \(4\delta\).
+For \eqref{eq:ym-winding-fourth-length},
+\ymanalysis{ExponentialLatticeMoments} applies
+Cauchy--Schwarz before summing the two offsets and
+uses the explicit geometric lattice kernel.
+
+For a pair of length cost \(b=2(|k|_1+|l|_1)+8\),
+declare the current words and the first-link images
+of the retained inputs of the rooted chart. The
+current words use at most \(b\) links and their network
+costs at most \(2b\) in the finest metric. There is
+one possible retained input per letter and it attaches
+at distance at most two. Thus the declared support
+has cardinality plus Steiner length at most \(6b\).
+Lean checks both this geometry and exact dependence
+on the retained inputs. For each fixed row root the
+number of placements is at most \(b\), and each
+placement has at most \(b\) column roots. If both
+roots occur, the Hessian entry in unit directions
+is at most \(36|c_kc_l|b^2\). It vanishes outside
+the declared root support. The exponential weight
+is at most \(3e^{\delta(|k|_1+|l|_1)/8}\).
+These bounds explain the fourth moment, including
+coincident indices, and apply independently to both
+orders of the endpoint indices.
+
+Put \(t_{\rm eff}=t\beta'/\beta\). The actual
+source coefficients obey \(0\leq t_{\rm eff}\leq
+\sigma_E\). Lean proves
+\(\sigma_E\delta^{-8}\leq\mathtt{localHistoryCoercivity}(4)\)
+and the bound
+\begin{equation}\label{eq:ym-winding-supported-hessian-row}
+ \left\|t_{\rm eff}
+     \sum_{p\in T}\sum_{k,l}D^2\mathtt{pairTerm}_{p,k,l}
+ \right\|_{\#,6}\leq 10^{-101}.
+\end{equation}
+Here the norm uses the supported summands before
+cancellation and the exact convergent integer series.
+The bound precedes torus size, reference depth,
+retained field, free restriction and unit directions
+on the unit rooted chart. The short Wilson part of
+the source has six plane sums, at most eight placements
+and eight endpoints per placement, weight less than
+three, and Hessian bound \(144\) per block. It therefore
+costs less than \(10^{-123}\) at this rate. Older free
+roots give zero entries for the current source.
+
+Write \(P^0=P_0+E\) for the exact aligned log-Haar
+precision divided by \(\beta\), with the source
+and all radial and free Haar terms. The latter
+Hessians have fixed local supports and uniformly bounded
+blocks before division by \(\beta\). The radial
+branch used in
+\hyperref[par:ym-supported-reference-center]{the stationary expansion}
+is uniform in \(s\) and applies here because each aligned
+path mean equals its unit retained link. For large enough
+\(\beta\), these local terms cost at most \(10^{-101}\)
+in \(\|\cdot\|_{\#,6}\). With
+\(P^0_\lambda=P_{0,\lambda}+\lambda E\), the exact
+supported inverse is
+\begin{equation}\label{eq:ym-aligned-sourced-inverse}
+ (P^0_\lambda)^{-1}=
+ \sum_{m\geq0}(-\lambda P_{0,\lambda}^{-1}E)^m
+                  P_{0,\lambda}^{-1}.
+\end{equation}
+The repeated factor has norm less than \(10^{-31}\).
+This is an analytic application of the coefficient
+and Hessian bounds. The supports follow the same
+finite-propagation principle as the polynomial
+construction for finite-range positive operators in
+\cite[Theorem~1.2]{bauerschmidt-finite-range}, with the
+complete long source treated by the explicit
+perturbation bound here.
+
+\paragraph{Supported stationary costs at curved retention.}
+\label{par:ym-supported-curved-stationary}
+To control a mark at a retained link inside a support,
+also use the incidence norm of a matrix. It sums
+over all matrix entries whose declared support contains
+the mark and takes the supremum over marks. For two
+products the mark can be in either factor. In the
+notation of the preceding paragraph this gives
+\[
+ \|AB\|_{\mathrm{inc},a}
+ \leq \|A\|_{\mathrm{inc},a}\|B\|_{\#,a}
+      +\|A\|_{\#,a}\|B\|_{\mathrm{inc},a}.
+\]
+The grouped finite stencils have finite incidence
+bounds, since a marked link restricts the row
+anchor to a fixed halo. A winding mark on a
+retained label has at most sixteen preimages in
+the current lattice. A mark on a current label
+has at most one. Translation counting and the
+pointwise exponential coefficient bound therefore
+give finite incidence bounds for the source
+with either mark. The repeated factors in the
+inverse contribute at most \(m q^{m-1}\) times
+their incidence bound in a product of length \(m\)
+when their \(\#\)-norm is at most \(q<1\).
+Consequently \eqref{eq:ym-aligned-sourced-inverse}
+has a volume-uniform incidence bound for all
+\(\lambda\). The aligned determinant is exactly
+\[
+ \log\det P^0=\int_0^1
+        \operatorname{tr}\bigl((P^0_\lambda)^{-1}(P^0-I)\bigr)
+        \,d\lambda .
+\]
+Each trace summand carries its cyclic support.
+Subtraction of the identity-retained vacuum
+can be made on the same support coefficients.
+
+Let \(z\) be the held root logarithms and \(x\) the free
+ones. Let \(F(x,z;V)\) be the exact log-Haar cost
+divided by \(\beta\). Fix a radius \(a>0\) bounding
+the retained chords and the held scalar logarithms.
+Expand the literal factors about \((0,0;V)\), with
+the retained inputs kept as supported coefficient
+functions. Use \(W_4\) for this expansion.
+For a field series define its incidence norm by
+summing coefficients of all outputs with support
+containing the mark. Multiply the absolute coefficients
+by \(a^{|\alpha|}\) for a held-log monomial of degree
+\(|\alpha|\). Each output is in its support, so the
+incident sum bounds its own anchored row. The held
+coordinate field has norm at most \(A_0a\) with
+\(A_0=3e^{4\eta}\), allowing all three components.
+The two root levels have disjoint labels in the
+finest metric.
+
+Uniform Taylor coefficient bounds follow on the
+polydisc of angular radius
+\(R=\min(\delta/2048,2^{-22})\).
+The unit retained letters keep operator norm one
+in the complex matrix realization. Each root log
+letter on this polydisc costs at most \(e^{3R}\).
+The normalized kernels have the same radial
+analytic branch as at flat retention, and the
+free Haar chart factor is analytic and positive at
+zero. For the winding terms use the radius
+\(r=R\min(\delta/2^{14},2^{-24})\).
+At twice this radius the four contributions from
+the two paths, \(W_4\), the Taylor sum, and the
+coefficient decay are summable, since
+\[
+ 24\eta+3R+12r/R < \delta/32 .
+\]
+The placement count for a marked physical input
+is at most \(17b\). The sums over derivative
+slots for the first and second derivatives cost
+at most fixed powers of \(b\) and \(R^{-1}\).
+Thus all gradient and Hessian coefficient
+incidence rows are bounded at radius \(r\),
+including a factor \((m+1)^2\) for a term of
+degree \(m\). One can obtain a common finite
+constant \(M\geq1\) by summing these
+nonnegative majorants on \(\mathbb Z^4\times\mathbb Z^4\)
+and adding the finitely many local templates.
+It is independent of \(\beta\) above the aligned
+floor, the free set and volume.
+
+At alignment the force of each normalized
+kernel and of the free Haar factor vanishes.
+For a Wilson plaquette the unvaried curvature chord
+is at most \(a\) by the reference lift, and for a
+winding pair the undifferentiated based chord has
+the same bound by unitary conjugation. Thus
+\(\|D_x F(0,0;V)\|_{\mathrm{inc},4}\leq Ma\)
+after enlarging the same constant \(M\).
+Keep this aligned force in the stationary equation.
+Subtract the constant and linear terms of \(D_x F\)
+to obtain the remainder \(\mathcal R\). The exact
+equation for the stationary field is
+\begin{equation}\label{eq:ym-sourced-curved-center}
+ x=-(P^0)^{-1}
+       \bigl[D_xF(0,0;V)+D_xD_zF(0,0;V)z+\mathcal R(x,z;V)\bigr].
+\end{equation}
+The inverse acts on the incidence norm with bound
+\(A=\max(1,\|(P^0)^{-1}\|_{\#,4}+
+                 \|(P^0)^{-1}\|_{\mathrm{inc},4})\),
+where uniform upper bounds can be used for the
+two terms.
+
+For substitution into a degree-\(m\) coefficient,
+the support of the product joins each input field at
+its own root. A mark can be in the primitive factor
+or in one of its \(m\) input factors. For the
+difference of two substitutions, telescope over the
+changed input and place the mark in the primitive,
+the changed input, or one of the other inputs.
+The \((m+1)^2\) in \(M\) pays this count.
+When \(\|(x,z)\|_{\mathrm{inc},4}\leq r q\)
+and the same holds for a second field, \(q\leq1\),
+this gives
+\[
+ \|\mathcal R(x,z)\|_{\mathrm{inc},4}\leq M q^2,
+ \qquad
+ \|\mathcal R(x,z)-\mathcal R(y,z)\|_{\mathrm{inc},4}
+       \leq (M q/r)\|x-y\|_{\mathrm{inc},4}.
+\]
+The spaces of absolutely summable supported
+coefficient families are complete. Choose
+\(K\geq A_0+4AM(1+A_0/r)\) and then \(a_*>0\) so
+that \(q_*=(K+A_0)a_*/r\leq1/2\)
+and \(AM q_*/r\leq1/4\).
+For \(a\leq a_*\), the fixed point
+\eqref{eq:ym-sourced-curved-center} acts on
+\(\|x\|_{\mathrm{inc},4}\leq Ka\) with
+contraction at most \(1/4\). The force and the
+held linear term cost at most \(Ka/4\) there,
+while the nonlinear term costs at most
+\((K+A_0)a/4\). Evaluation gives the actual
+stationary field. The Hessian stays positive on
+this small chart, so the stationary point is the
+center of the warm integral with the stated
+thermal pins. The same argument covers \(a=0\)
+by evaluating the aligned flat field.
+
+For \(P^b=D_x^2 F(x(z),z;V)\), subtraction of the
+zero-degree term in its supported coefficient
+series gives
+\(\|P^b-P^0\|_{\#,4}+\|P^b-P^0\|_{\mathrm{inc},4}
+\leq C a\).
+Shrinking \(a_*\) by a fixed amount gives a
+supported Neumann expansion of \((P^b)^{-1}\)
+and a trace integral for \(\log\det P^b\).
+The determinant increment has incidence bound
+\(C'a\), using the segment from \(P^0\) to \(P^b\).
+The cost increment
+\(H(x(z),z;V)-H(0,z;V)\) has a scalar
+support series with incidence bound \(C''\beta a^2\).
+The degree-one term uses the aligned force bound
+and one stationary coordinate. Every remaining
+term in the difference has degree at least two.
+The scalar term \(H(0,z;V)\) keeps its actual
+retained interaction. These analytic
+representations apply at globally regular curved
+retention and fixed first generated depth.
+The remaining exterior calculation concerns the
+fluctuation factor \(\Xi_{\mathrm{warm}}\) when its
+Gaussian law and its factors both vary with the
+exterior. The physical bad-region weights and their
+normalization require a separate estimate for the
+running step.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -31612,7 +31946,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/5f1f4ea5e9d6e1c07469ac53040eb677bcdb9656/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{5f1f4ea5e9}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/e6e979c85a3df7373e3858cf8913546015951da0/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{e6e979c85a}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -31787,6 +32121,15 @@ are analytic. The Gaussian forest calculation
 retains the stationary cost and determinant and uses fixed exterior
 data. It supplies the analytic live-support count for the warm
 fluctuation term.
+\ymlean{WilsonWindingSupportBudget} proves the square
+row \eqref{eq:ym-winding-square-row}, its fourth length
+moment and the supported Hessian budget at the frozen
+rate \eqref{eq:ym-winding-supported-hessian-row}. The
+aligned inverse and the supported stationary cost and
+determinant at curved retention are analytic consequences
+in the fixed two-kernel geometry, using
+\eqref{eq:ym-aligned-sourced-inverse} and
+\eqref{eq:ym-sourced-curved-center}.
 \ymlean{WilsonHistoryHessianUpper} gives the upper form
 \eqref{eq:ym-history-second-hessian-upper}.
 \ymlean{WilsonConditionalWindingSource} bounds the projected diameter
@@ -34904,6 +35247,11 @@ Moscow Mathematical Journal \textbf{4} (2004), 511--522.
 \emph{Trees, forests and jungles: a botanical garden for cluster expansions},
 Theorems~III.1 and IV.5 and Section~V.A.
 \url{https://arxiv.org/abs/hep-th/9409094v1}.
+\bibitem{bauerschmidt-finite-range} R.~Bauerschmidt,
+\emph{A simple method for finite range decomposition of quadratic forms
+and Gaussian fields}, Probability Theory and Related Fields
+\textbf{157} (2013), 817--845, Theorem~1.2.
+\url{https://arxiv.org/abs/1206.2212v3}.
 \bibitem{balaban-field-map-fixed-point}
 T.~Balaban, J.~Feldman, H.~Kn\"orrer and E.~Trubowitz,
 \emph{Power Series Representations for Complex Bosonic Effective Actions.

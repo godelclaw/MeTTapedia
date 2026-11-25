@@ -1636,9 +1636,13 @@ selected current roots by a local Gram comparison and symmetric
 Haar translation. Lean checks the squared-cover bound, flat
 Gram rate and aligned transfer to the literal sourced group cost.
 The exact warm fluctuation normalizer admits a connected
-expansion on its live supports at fixed exterior. The exterior
-dependence, physical bad sectors and running-step estimates
-still require reconstruction.
+expansion on its live supports at fixed exterior. Lean bounds the
+complete integer winding Hessian in physical supports at the frozen
+source rate, including retained-link dependence. The analytic
+supported inverse and stationary expansion give the corresponding
+two-kernel cost and determinant at globally regular curved retention.
+The varying-exterior fluctuation series, physical bad sectors and
+running-step estimates remain open.
 
 ## Status discipline
 

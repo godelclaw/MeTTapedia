@@ -4780,8 +4780,20 @@ gauges with a squared box cover and proves the selected reserve
 under the full Haar complement by symmetric translation and a
 spatial variance bound. A Gaussian forest expansion of the
 exact warm fluctuation normalizer pays connected live supports
-at fixed exterior. The boundary-support and physical bad-region
-reconstruction and the running step remain open.
+at fixed exterior.
+
+[WilsonWindingSupportBudget.lean](WilsonWindingSupportBudget.lean)
+proves the exponentially weighted square row of the actual integer
+Wilson coefficients and its fourth length moment. The Hessian bound
+sums the entire winding source at the frozen strength with weight
+`exp(6*eta*(card + Steiner length))` on physical supports, including
+the retained links read by the rooted coordinates. The absolute row
+is at most `10^(-101)` before torus size, retained field and unit
+directions. The paper combines this with a finite-propagation
+polynomial expansion to represent the two-kernel stationary cost,
+inverse and determinant on retained-link supports at globally regular
+curved fields. The varying-exterior fluctuation term, physical bad regions
+and the running step remain open.
 
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any
