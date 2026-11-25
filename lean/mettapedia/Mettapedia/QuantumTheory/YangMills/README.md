@@ -4169,7 +4169,10 @@ For `p>=0`, `beta>=globalMinimumThreshold(p)`, `4<=alpha<=8` and retained
 plaquette chords at most `p/sqrt(beta)`, a center is chosen before all fine
 fields `U`. The full-group cost gap is at least
 `beta*2^-22*sum chord(gaugeFix(U),W)^2`. It is the unique minimizing
-field after the fixed internal gauge reduction. Every actual normalized
+field after the fixed internal gauge reduction.
+`exists_centered_cost_bounds` gives the two-sided bound in centered
+root variables, with lower coefficient `beta*2^-21` and upper coefficient
+`28*beta` against the same sum of potentials. Every actual normalized
 kernel is retained, and flat retained holonomies are allowed. The minimum
 value remains explicit. This does not locate arbitrary generated-law or
 frozen-exterior minima, prove a half-cutoff physical curvature margin, or
@@ -4731,8 +4734,13 @@ the physical older field in two rooted reference charts. The
 analytic full older response estimate uses the exact moving
 stationary center and the complete flat kinetic match to give
 four thermally small, spatially summable ordered rows near any
-flat retained background. Connected support bounds for its
-fluctuating term and regions of unrestricted size remain open.
+flat retained background. On the full small-plaquette domain the
+analytic second-response row of the matched older cost is bounded
+by `C*(beta*theta^(1/4)+1+b)` at weight `2*eta`, with all torus
+sizes and winding terms retained. Here `theta` is the maximum
+plaquette chord and `beta-b<=beta'<=beta` is the reference
+coefficient. Connected support bounds for the fluctuating term
+and the signed reserve for the full running step remain open.
 
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any

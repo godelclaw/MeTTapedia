@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fa8ef698b37b2e26aea3729b8bdfe05cc9452851/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fa8ef698b37b2e26aea3729b8bdfe05cc9452851/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0f250c2bd76d814fb8939dde1dfb3c3af03eee7d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0f250c2bd76d814fb8939dde1dfb3c3af03eee7d/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -218,6 +218,9 @@ insertion order. For the full older Haar integral, the exact moving
 stationary center cancels the linear fluctuation score. The matched
 response rows through order four then have the frozen tree weight and
 thermal size $O((1+p^2)/\sqrt\beta)$ near any flat retained field.
+Local gauge comparison of the complete stationary Schur form gives
+a second-response bound \(o(\beta)\) throughout the thermal
+small-plaquette sector, including periodic seams.
 Connected coefficients of the older integral and regions of
 unrestricted size still require support estimates.
 The full activity expansion remains open.
@@ -21792,12 +21795,8 @@ An exact supported expansion of the
 fluctuating term for arbitrary insertions
 still needs localization of the joint
 old integrals in their actual supports.
-The response comparison uses a flat reference
-with small logarithms on all current
-links. General curved references and
-unrestricted retained regions require
-the corresponding comparison in the
-full generated bound.
+The following comparison extends the second response
+to the small-plaquette domain.
 
 \emph{A geometric test of the pin window.}
 Plaquette regularity alone does not give link logs
@@ -21835,6 +21834,278 @@ remain outside a global flat pin window of
 radius $C p/\sqrt\beta$. This identifies the
 need for local or curved reference charts in
 extending \eqref{eq:ym-older-centered-response-row}.
+
+\paragraph{Matched second response on the curved plaquette domain.}
+\label{par:ym-curved-older-response}
+Keep the same one-step density \(W_1\), width \(4\beta\)
+and complete reference \(E^\natural\).
+There are \(\theta_*>0\), \(\beta_*>0\) and \(C<\infty\)
+chosen before the torus, \(\beta,b,\theta\), the held
+field and the frames. For \(0\leq\theta\leq\theta_*\),
+\(\beta\geq\max(\beta_*,2b)\), \(b\geq0\) and
+\(\beta-b\leq\beta'\leq\beta\), they give
+\begin{equation}\label{eq:ym-curved-older-hessian-row}
+ \sup_\ell\sum_k e^{2\eta d(\ell,k)}
+   \sup_{\substack{\max_p\|\operatorname{hol}_p(V)-1\|\leq\theta\\
+                    \mathrm{unit\ frames}}}
+   \left|D_{\ell k}\bigl(-\log W_1-\beta' E^\natural\bigr)(V)\right|
+ \leq C\bigl(\beta\theta^{1/4}+1+b\bigr).
+\end{equation}
+Here \(D_{\ell k}\) uses the ordered left rotations, also when
+\(\ell=k\). This is an analytic comparison of the actual older
+integral. Its proof uses the following Lean-checked group estimate.
+
+\emph{Centered cost over the full group.}
+Write \(C_V\) for the primitive normalized joint cost at
+retention \(V\) and \(w(V)=e^{b_V}\) for a rooted minimum.
+For \(p\geq0\), \(4\leq\alpha\leq8\),
+\(\beta\geq\text{\path{globalMinimumThreshold}}(p)\) and
+retained plaquette chords at most \(p/\sqrt\beta\),
+\path{exists_centered_cost_bounds} in \ymlean{WilsonPrimitiveMinimum}
+chooses \(b_V\) within the stated calibrated radius with
+\(\max_i|b_{V,i}|\leq C_*p/\sqrt\beta\), where
+\(C_*=\text{\path{primitiveCenterConstant}}\).
+To state the two barriers, use \(u_i w_i(V)\) as the rooted
+variables and \(M(u)=\sum_i\psi(u_i)\). Then
+\begin{equation}\label{eq:ym-curved-older-centered-barrier}
+ 2^{-21}\beta M(u)\leq
+    C_V(u w(V))-C_V(w(V))\leq 28\beta M(u)
+ \qquad\text{for every rooted group field }u .
+\end{equation}
+The new upper bound uses the relative cost after subtracting
+the vanishing first response at the chart minimum.
+Writing \(D\) for squared fine-link chord mass, the relative
+plaquette terms cost at most \(12\beta D\) by the ordered
+four-letter chord bound, Cauchy--Schwarz and the six plaquette
+slots per link.
+The log Haar normalizer is nondecreasing along radial lengths
+in \([0,1]\). Each relative path row therefore costs at most
+\(s/16\) times the sum of its sixteen relative path potentials.
+In the rooted gauge these paths read two fine links. The squared
+chord bound and the exact two-per-link incidence give at most
+\((s/8)D\) for the kernel sum. The thermal comparison pays
+at most \(\beta D\), and \(D=2M(u)\).
+The lower bound is the existing primitive comparison at the same
+minimum. All normalizers and the zero-mean values are included.
+
+For the remainder of the proof take \(\alpha=4\) and set
+\(p=\theta\sqrt\beta\). Each \(p\)-dependent term in the
+threshold of \eqref{eq:ym-curved-older-centered-barrier} is
+a fixed constant times \(p^2\).
+Thus a fixed small enough \(\theta_*\) and fixed large enough
+\(\beta_*\) suffice. In addition require \(C_*\theta_*\)
+to be within half the regular log radius for
+\path{fixedLogHamiltonian_at_thirtyTwo_frozen_rates_log} and
+within a quarter of the fixed replica chart radius, and take
+\(\theta_*\) within half that theorem's retained plaquette radius.
+Take \(\beta_*\) at least its thermal threshold and
+\(512 e^2/\text{\path{curvedHessianRate}}(4,0)\)
+to pay the diagonal Haar Hessian.
+The smallness conditions can have strict slack.
+
+\emph{Moving center and fluctuating term.}
+Hold the chart relative to \(V\) fixed while varying \(V_z=e^z V\).
+At \(z=0\) take the normalized group cost divided by \(\beta\)
+in logs \(b_V+x\). The weighted lower form of its \(xx\)
+Hessian at \(x=z=0\) has constant
+\(g=\text{\path{curvedHessianRate}}(4,0)/8\) at log-weight
+rate \(32\eta\). Indeed the quoted history theorem has constant
+\(2g\), and the diagonal log Haar Hessian costs at most
+\(64e^2/\beta\). The subtraction is exactly the one in
+\path{groupCost_eq} of \ymlean{WilsonPrimitiveMinimum}.
+Testing the inverse on a coordinate impulse with
+\(w_i=e^{32\eta d(i,k)}\) gives block bounds
+\(g^{-1}e^{-32\eta d(i,k)}\) in projected root distances.
+
+The primitive rows around \(b_V+x\) have the same bounded
+supports as at the aligned chart. For \(\theta_*\) smaller,
+the additional real shift \(C_*\theta_*\) uses at most half
+the mean-radius margin of \eqref{eq:ym-reference-analytic-coefficient-row}.
+Use a smaller fixed complex radius for \(x,z\). All letters
+at the real center are unitary. The radial branch and the
+Cauchy coefficient bounds there apply uniformly, since the
+mean at the aligned lift is \(V_\ell\) for every \(V\).
+The local first response in the old variables sums to zero
+at \(b_V\). If \(P\) and \(Q\) are the \(xx\) and \(xz\) blocks
+of the normalized cost there, the supported stationary
+equation is
+\[
+ x=-P^{-1}(Qz+N(x,z)),\qquad N\text{ of degree at least two}.
+\]
+Use \(W_8\) and the bond bound of
+\eqref{eq:ym-supported-reference-center}. A bound for the
+inverse row is \(A=\max(1,3g^{-1}e^{16\eta}N_0(24\eta))\).
+If the short gradient row at radius \(r\) costs at most \(M\),
+take \(K=4e^{8\eta}(AM/r+1)\) and choose \(H>0\) with
+\(KH\leq\min(r/2,r^2/(8AM))\).
+Then the forcing costs at most \(KH/4\), and the nonlinear
+row and its Lipschitz constant on the \(KH\) ball cost at
+most \(KH/8\) and \(1/4\), respectively. This yields a
+supported series for the center variation at \(z=0\).
+For its coefficient majorants one may replace every inverse
+entry by the displayed nonnegative distance envelope and every
+primitive coefficient by its Cauchy bound on its declared
+support. The fixed-point iteration with these replacements
+has the same absolute row bounds. In particular the
+majorants for the variations are uniform in \(V\).
+The unique global rooted minimum is continuous at \(V\),
+by compactness of the finite product group and continuity
+of its cost. The exact rebasing and the local inverse of the
+log chart at \(b_V\) put it in the stationary branch near \(z=0\).
+
+For the centered fluctuations use
+\eqref{eq:ym-curved-older-centered-barrier} with
+\(c=2^{-21}\), \(C=28\) in the selected-set shell bound
+\eqref{eq:ym-centered-actual-reference-moment}.
+Here the mixed rectangle for disjoint sets of roots has a
+finite-range row of order \(\beta\).
+For deviations of small summed angle on a primitive factor
+the mixed bound follows from its regular second derivative.
+If one of the two angle sums is larger than a fixed small
+radius, the global Lipschitz bound of the unsplit normalized
+factor gives order \(\beta\) times the other angle sum, which
+is also bounded by a constant times \(\beta\) times their
+product. This pays the exterior rectangle even at vanishing
+path means. After centering and differentiating, the
+subtracted old linear responses sum to zero for every \(z\).
+The argument of \eqref{eq:ym-older-centered-contact-majorant}
+now gives the same uniform \(L^8\) and polynomial supremum
+bounds for its contacts, at the supported majorants of this
+center. A chart exit at the actual retention requires a
+centered angle at least half the replica chart radius.
+The original one-layer Hamiltonian has the same \(32\eta\)
+mixed lower and \(256\beta\) upper Hessian bounds on this
+chart for curved retention. The short force rows and
+selected-root mask bound give the same one-layer specialization
+of \eqref{eq:ym-sourced-five-cumulants}, increasing \(\beta_*\)
+to put \(m\exp(H_{\rm r}-\tau_0\beta_*)\) below its occupation
+threshold for \(2\leq m\leq4\). Thus the fluctuation
+log partition contributes \(O(1)\) to the \(2\eta\) response
+rows of orders one through four. In particular the second
+row includes the covariance subtraction from the full
+normalized older law.
+
+\emph{Local matching of the stationary Schur form.}
+In independent external exponential logs at a field \(V\),
+the normalized stationary Hessian has the exact form
+\(A-Q^*P^{-1}Q\), where \(A,Q,P\) are the \(zz,xz,xx\)
+blocks at the true center. At a flat field \(B\) the
+classical version gives \(D^2 E^\natural(B)\) by
+\path{integerEnergy_hessian_eq_generated}. The flat
+comparison uses every winding contribution.
+
+Fix a retained link \(\ell\) and an integer \(R\geq8\).
+In a box of radius \(R+1\) that embeds in the torus, gauge by
+ordered coordinate paths from its corner. Moving the last
+step of a link path to its ordered position uses at most
+\(6(R+1)\) plaquette swaps. The gauged field is within chord
+\(6(R+1)\theta\) of identity on the required link box.
+This is the coordinate-path argument of
+\cite[Lemma 10.2]{chatterjee-free-energy}, with each swapped
+plaquette paid by the maximum chord.
+
+For a torus with side \(L\leq4(R+1)\), use coordinate paths
+on representatives \(0,\ldots,L-1\) and keep the four
+based cycle holonomies \(h_\mu\). For an interior link the
+same swaps cost at most \(3L\theta\). For a seam link in
+direction \(\mu\), put its appended step in order, then
+move its full \(\mu\)-cycle to the beginning of the path.
+This uses at most \(3L^2+3L\) swaps and compares its
+gauged value to \(h_\mu\). Exchanging two based cycles
+uses \(L^2\) swaps and gives
+\(\|h_\mu h_\nu-h_\nu h_\mu\|\leq L^2\theta\).
+Set \(d_*=L^2\theta\) and let \(t\) be the largest norm of
+the imaginary parts of the \(h_\mu\).
+If \(t\leq\sqrt{d_*}\), round each to its nearest sign,
+with chord at most \(\sqrt{2d_*}\). Otherwise choose the
+imaginary axis of a holonomy realizing \(t\).
+The quaternion commutator is twice the imaginary
+cross product, so the parts perpendicular to this axis
+have size at most \(d_*/(2t)\). Project into the common
+real--axis plane and normalize, with chord at most
+\(\sqrt2 d_*/(2t)\). In this case the projection is nonzero
+since \(d_*<t^2\leq1\). Both constructions give commuting
+unit quaternions. Put them on their respective seams and
+put identity on other links to obtain a flat field.
+These two cases yield a flat comparator on the same torus
+whose distance to the gauged \(V\) on the link box is at
+most \(\Delta_R=100(R+1)^2\sqrt\theta\) for \(\theta\leq1\).
+For \(L>4(R+1)\) the first case applies. The gauge
+conjugates the frames isometrically and transports the
+rooted chart by the lifted coarse gauge
+(\path{rootedChart_gauge_ray} of \ymlean{SU2FlatGaugeTransport}).
+
+Use the matrix row norm with weights \(e^{a d}\) at
+\(a=2\eta,8\eta\), also on matrices between the current
+and projected old roots. Choose \(M_0\geq1\) to bound the
+\(8\eta\) rows of the short blocks in both orientations
+and their inverse \(P^{-1}\), at both backgrounds.
+This uses the short third-derivative budget on a regular
+chart and the displayed inverse envelope. On a row
+whose location is within \(R-4\) of \(\ell\), the short
+blocks differ from their flat classical counterparts
+by at most \(M_0(\Delta_R+C_*\theta+\beta^{-1})\) in
+their \(2\eta\) row, increasing \(M_0\) to sum the local
+third-derivative bounds. This pays the change of unit
+link letters, the shift from the aligned lift and the
+radial Hessian. Outside that box use the global \(2M_0\) row.
+The resolvent identity \(P^{-1}-P_B^{-1}
+=P^{-1}(P_B-P)P_B^{-1}\) expands the Schur difference
+into products of at most five matrices with one
+short difference. For a long jump to the row of this
+difference the \(8\eta\) row on the preceding product
+leaves a factor \(e^{-6\eta(R-4)}\).
+The resulting row at \(\ell\) costs at most
+\(10 M_0^5(\Delta_R+C_*\theta+\beta^{-1}
++e^{-6\eta(R-4)})\).
+All these products may use entrywise majorants: the short
+matrices have fixed supports, and the inverse rows
+use the distance envelope. Thus the comparison remains
+valid with the field and frame supremum inside the sum.
+
+For \(E^\natural\), truncate the actual ordered path rows
+at declared length \(R/4\). Each remaining term through
+\(\ell\) reads only inside the link box. One further
+derivative bounds its change by a constant times
+\(\Delta_R\), using the group angle at most \(\pi/2\)
+times chord for the differing letters.
+The coefficient budget in
+\eqref{eq:ym-sourced-wide-contact-row} pays the missing
+long rows with \(O(e^{-\eta R})\) in weight \(2\eta\):
+the \(8\eta\) spatial weight and an extra \(4\eta\) of
+path length fit its \(\delta/16\) margin.
+This gives the same comparison from \(D^2 E^\natural(V)\)
+to \(D^2 E^\natural(B)\) with the two holonomy sectors
+retained. The first response of the stationary cost
+divided by \(\beta\) is \(O(\theta)\), since the
+retained pairing has zero first response at the
+aligned mean and the shift is bounded by \(C_*\theta\).
+The first response of \(E^\natural\) is \(O(\theta)\).
+Each squared row has one undifferentiated based curvature
+chord, bounded by \(\theta\) even after its unitary transport,
+and one differentiated row, summed by the same coefficient
+budget. The Wilson summand has first response bounded by
+the plaquette chord times its ordered-word derivative.
+These bounds pay
+the Lie bracket contact on the diagonal when converting
+from the symmetric exponential-coordinate Hessian to
+ordered rotations.
+
+For \(0<\theta\leq\theta_*\leq1\) take
+\(R=8+\lceil \log(1/\theta)/(4\eta)\rceil\).
+Both \((R+1)^2\sqrt\theta\) and \(e^{-\eta R}\)
+are bounded by a fixed constant times \(\theta^{1/4}\).
+At \(\theta=0\) use the complete flat identity directly
+with its \(O(\beta^{-1})\) radial Hessian comparison.
+Adding the old fluctuating row and the \(O(b)\) coefficient
+difference proves \eqref{eq:ym-curved-older-hessian-row}.
+For \(\theta=p/\sqrt\beta\) the second row divided by
+\(\beta\) is \(O(p^{1/4}\beta^{-1/8}+(1+b)/\beta)\),
+which tends to zero for the frozen logarithmically growing
+\(p\) and fixed \(b\). This pays the comparison to the
+first generated kinetic reference on the curved regular
+sector. The full current integral still needs its bad-region
+interface bounds and the signed variance comparison.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -29628,7 +29899,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/fa8ef698b37b2e26aea3729b8bdfe05cc9452851/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{fa8ef698b3}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/0f250c2bd76d814fb8939dde1dfb3c3af03eee7d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{0f250c2bd7}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -29758,6 +30029,11 @@ They enter the analytic full older response row
 \eqref{eq:ym-older-centered-response-row}, which retains
 the complete stationary kinetic match and the four ordered
 fluctuation responses.
+\path{exists_centered_cost_bounds} of \ymlean{WilsonPrimitiveMinimum}
+gives the two full-group barriers in
+\eqref{eq:ym-curved-older-centered-barrier}. The analytic argument
+uses them with the local Schur match to obtain
+\eqref{eq:ym-curved-older-hessian-row} for curved retention.
 \ymlean{WilsonHistoryHessianUpper} gives the upper form
 \eqref{eq:ym-history-second-hessian-upper}.
 \ymlean{WilsonConditionalWindingSource} bounds the projected diameter

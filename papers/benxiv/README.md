@@ -1609,8 +1609,12 @@ arbitrary insertion orders at any number of separated bounded
 regions. For the actual older Haar integral, the moving stationary
 center and the full flat kinetic match give four thermally small
 ordered response rows with the frozen spatial weight near flat
-retained fields. General regions and the connected support
-expansion of the older fluctuation term remain open.
+retained fields. The curved extension bounds the spatial second
+response by `C*(beta*theta^(1/4)+1+b)`, where `theta` is a
+uniform plaquette chord bound and the reference coefficient lies
+in `[beta-b,beta]`. The proof is analytic and uses the Lean-checked
+two-sided full-group cost barrier. The connected support expansion
+and signed reserve of the full running step remain open.
 
 ## Status discipline
 
