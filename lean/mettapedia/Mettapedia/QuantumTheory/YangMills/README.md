@@ -5027,7 +5027,20 @@ holds on the whole square by comparing the un-erased and fully erased
 endpoint costs. `softened_le_of_cutoffIntegral_ge` in
 [CutoffAvoidance.lean](../../ProbabilityTheory/CutoffAvoidance.lean)
 checks the final implication from the deletion ratio. The mixed-guard
-large-volume estimate at general interpolation remains open.
+large-volume estimate at general interpolation with the aligned
+trial remains open.
+[WilsonErasureDetour.lean](WilsonErasureDetour.lean) proves that
+every erased edge of a single parity mask admits an exterior path
+of at most five links. The simultaneous completion is continuous,
+gauge equivariant, and within two good plaquette chords on every
+edge. It reproduces flat fields including their holonomies.
+`integral_trialMatchedWeight_varyingFiber` in
+[WilsonMatchedCollar.lean](WilsonMatchedCollar.lean) retains the
+literal reference conditional integral with this exterior-dependent
+trial. For the first two-kernel law at flat retention the manuscript
+bounds the resulting dense-cut bad-seed activity through four ordered
+current-link contacts. The comparison keeps the full conditional
+reference, its vacuum and both kernel normalizations.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group
