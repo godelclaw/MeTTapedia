@@ -467,4 +467,188 @@ theorem has_full_pairHessian_row_budget (n j : ℕ) (i : RootIndex n)
     exact sum_pairHessian_rows_le n j i K H ht ht'
   exact ⟨summable_of_sum_le hpos hbound, Real.tsum_le_of_sum_le hpos hbound⟩
 
+private theorem card_halfLink_fiber_le {n : ℕ} (e : Link 4 n) :
+    (univ.filter (fun l : Link 4 (doubleIndex n) => halfLink l = e)).card ≤ 16 := by
+  classical
+  let parity (l : Link 4 (doubleIndex n)) (i : Fin 4) : Fin 2 :=
+    ⟨(l.1 i).val % 2, Nat.mod_lt _ (by decide)⟩
+  calc
+    _ ≤ (univ : Finset (Fin 4 → Fin 2)).card := by
+      apply card_le_card_of_injOn parity (fun _ _ => mem_univ _)
+      intro l hl k hk h
+      have he := (mem_filter.mp hl).2.trans ((mem_filter.mp hk).2).symm
+      apply Prod.ext
+      · funext i
+        apply ZMod.val_injective
+        have hdiv := congrArg (fun u : Link 4 n => (u.1 i).val) he
+        simp only [halfLink, val_halfCoordinate] at hdiv
+        have hmod := congrArg (fun u : Fin 4 → Fin 2 => (u i).val) h
+        change (l.1 i).val % 2 = (k.1 i).val % 2 at hmod
+        omega
+      · exact congrArg (fun u : Link 4 n => u.2) he
+    _ = 16 := by simp
+
+/-- An incidence mark in the actual finest support pays for both the
+current letter and all fine preimages of its retained label. -/
+theorem physicalPairSupport_translation_count {n : ℕ} (pl : Plane 4) (k l : Offset)
+    (v : Link 4 (doubleIndex (doubleIndex n))) :
+    (∑ x : Site 4 (doubleIndex n),
+      if v ∈ physicalPairSupport (x, pl) k l then (1 : ℝ) else 0) ≤ 17 * pairCost k l := by
+  classical
+  let F := univ.filter
+    (fun e : Link 4 (doubleIndex n) => halfLink e = halfLink (halfLink v))
+  let readAt (x : Site 4 (doubleIndex n)) (e : Link 4 (doubleIndex n)) : ℝ :=
+    if e ∈ integerPairEdges (x, pl) k l then 1 else 0
+  have hr (x e) : 0 ≤ readAt x e := by unfold readAt; split_ifs <;> norm_num
+  have hrow (e) : (∑ x, readAt x e) ≤ (pairCost k l : ℝ) :=
+    integerPair_translation_count pl k l e
+  have hterm (x : Site 4 (doubleIndex n)) :
+      (if v ∈ physicalPairSupport (x, pl) k l then (1 : ℝ) else 0) ≤
+        readAt x (halfLink v) + ∑ e ∈ F, readAt x e := by
+    split_ifs with hx
+    · rcases mem_union.mp hx with hx | hx
+      · obtain ⟨e, he, rfl⟩ := mem_image.mp hx
+        have hc : readAt x (halfLink (currentLabel e)) = 1 := by
+          rw [show halfLink (currentLabel e) = e from halfLink_blockEdge e 0]
+          exact ite_eq_left he
+        rw [hc]
+        exact le_add_of_nonneg_right (sum_nonneg fun e _ => hr x e)
+      · obtain ⟨e, he, hlabel⟩ := mem_image.mp hx
+        have heF : e ∈ F := by
+          change e ∈ univ.filter (fun e => halfLink e = halfLink (halfLink v))
+          rw [← hlabel]
+          refine mem_filter.mpr ⟨mem_univ _, ?_⟩
+          change halfLink e = halfLink (halfLink (blockEdge (blockEdge (halfLink e) 0) 0))
+          rw [halfLink_blockEdge, halfLink_blockEdge]
+        have he' : readAt x e = 1 := ite_eq_left he
+        rw [← he']
+        exact (single_le_sum (fun f _ => hr x f) heF).trans
+          (le_add_of_nonneg_left (hr x _))
+    · exact add_nonneg (hr x _) (sum_nonneg fun e _ => hr x e)
+  have hcard : (F.card : ℝ) ≤ 16 := by
+    exact_mod_cast card_halfLink_fiber_le (halfLink (halfLink v))
+  calc
+    _ ≤ ∑ x, (readAt x (halfLink v) + ∑ e ∈ F, readAt x e) :=
+      sum_le_sum (fun x _ => hterm x)
+    _ = (∑ x, readAt x (halfLink v)) + ∑ e ∈ F, ∑ x, readAt x e := by
+      rw [sum_add_distrib, sum_comm]
+    _ ≤ (pairCost k l : ℝ) + ∑ _e ∈ F, (pairCost k l : ℝ) :=
+      add_le_add (hrow _) (sum_le_sum fun e _ => hrow e)
+    _ ≤ _ := by
+      simp only [sum_const, nsmul_eq_mul]
+      nlinarith [mul_le_mul_of_nonneg_right hcard (Nat.cast_nonneg (pairCost k l))]
+
+/-- The fourth-weight absolute row for winding words of cost at least
+`R`, with the mark in the actual current or retained support. -/
+def guardedPairIncidence (n j : ℕ) (v : Link 4 (doubleIndex (doubleIndex n)))
+    (r : ℕ) (R : ℝ) (k l : Offset) : ℝ :=
+  ∑ p : Plaquette 4 (doubleIndex n),
+    if v ∈ physicalPairSupport p k l ∧ R ≤ (pairCost k l : ℝ) then
+      Real.exp (4 * η * ((physicalPairSupport p k l).card +
+        treeLength (physicalPairSupport p k l))) * pairMajorant j p.2.1.1 p.2.1.2 k l r
+    else 0
+
+private theorem guardedPairIncidence_nonneg (n j : ℕ)
+    (v : Link 4 (doubleIndex (doubleIndex n))) (r : ℕ) (R : ℝ) (k l : Offset) :
+    0 ≤ guardedPairIncidence n j v r R k l := by
+  unfold guardedPairIncidence
+  apply sum_nonneg
+  intro p _
+  split_ifs <;> positivity [pairMajorant_nonneg j p.2.1.1 p.2.1.2 k l r]
+
+theorem sum_guardedPairIncidence_le (n j : ℕ)
+    (v : Link 4 (doubleIndex (doubleIndex n))) (r : ℕ) (R : ℝ) (K H : Finset Offset) :
+    (∑ k ∈ K, ∑ l ∈ H, guardedPairIncidence n j v r R k l) ≤
+      (102 * Real.exp (δ / 8) * pairBudget (r+1)) * Real.exp (-(δ/128) * R) := by
+  let c := Real.exp (-(δ/128)*R)
+  have hη : η ≤ δ/1024 := by
+    unfold frozenSpatialRate
+    exact div_le_div_of_nonneg_right (min_le_left _ _) (by norm_num)
+  have hterm (pl : Plane 4) (k l : Offset) :
+      (∑ x : Site 4 (doubleIndex n),
+        if v ∈ physicalPairSupport (x, pl) k l ∧ R ≤ (pairCost k l : ℝ) then
+          Real.exp (4*η*((physicalPairSupport (x, pl) k l).card +
+            treeLength (physicalPairSupport (x, pl) k l))) *
+            pairMajorant j pl.1.1 pl.1.2 k l r else 0) ≤
+      17*c*(Real.exp (δ/32 * (pairCost k l : ℝ)) *
+        pairMajorant j pl.1.1 pl.1.2 k l (r+1)) := by
+    let w := Real.exp (δ/32 * (pairCost k l : ℝ)) * pairMajorant j pl.1.1 pl.1.2 k l r
+    have hw : 0 ≤ w :=
+      mul_nonneg (Real.exp_nonneg _) (pairMajorant_nonneg j pl.1.1 pl.1.2 k l r)
+    have hpoint (x : Site 4 (doubleIndex n)) :
+        (if v ∈ physicalPairSupport (x, pl) k l ∧ R ≤ (pairCost k l : ℝ) then
+          Real.exp (4*η*((physicalPairSupport (x, pl) k l).card +
+            treeLength (physicalPairSupport (x, pl) k l))) *
+            pairMajorant j pl.1.1 pl.1.2 k l r else 0) ≤
+        (c*w) * (if v ∈ physicalPairSupport (x, pl) k l then 1 else 0) := by
+      split_ifs with h hv
+      · rw [mul_one]
+        have hS := physicalPairSupport_cost_le (x, pl) k l
+        have hW :
+            4*η*((physicalPairSupport (x, pl) k l).card +
+              treeLength (physicalPairSupport (x, pl) k l)) ≤
+              -(δ/128)*R + δ/32 * (pairCost k l : ℝ) := by
+          have hcost := mul_le_mul_of_nonneg_left hS
+            (by positivity [frozenSpatialRate_pos] : 0 ≤ 4*η)
+          nlinarith only [hcost,
+            mul_le_mul_of_nonneg_right hη (Nat.cast_nonneg (pairCost k l)),
+            mul_le_mul_of_nonneg_left h.2 (by positivity [factorDecayRate_pos] : 0 ≤ δ/128)]
+        dsimp only [c,w]
+        rw [← mul_assoc, ← Real.exp_add]
+        exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr hW) (pairMajorant_nonneg ..)
+      · exact (hv h.1).elim
+      · simpa using mul_nonneg (show 0 ≤ c from Real.exp_nonneg _) hw
+      · simp
+    calc
+      _ ≤ ∑ x : Site 4 (doubleIndex n),
+          (c*w) * (if v ∈ physicalPairSupport (x, pl) k l then 1 else 0) :=
+        sum_le_sum fun x _ => hpoint x
+      _ ≤ (c*w) * (17 * pairCost k l) := by
+        rw [← mul_sum]
+        exact mul_le_mul_of_nonneg_left (physicalPairSupport_translation_count pl k l v)
+          (mul_nonneg (Real.exp_nonneg _) hw)
+      _ = _ := by simp only [w, pairMajorant, pow_succ]; ring
+  have hplane (pl : Plane 4) :
+      (∑ k ∈ K, ∑ l ∈ H, 17*c*(Real.exp (δ/32 * (pairCost k l : ℝ)) *
+        pairMajorant j pl.1.1 pl.1.2 k l (r+1))) ≤
+      17*c*(Real.exp (δ/8)*pairBudget (r+1)) := by
+    simp only [← mul_sum]
+    apply mul_le_mul_of_nonneg_left _ (by dsimp [c]; positivity)
+    simpa only [show 4*(δ/128) = δ/32 by ring] using
+      @pairMajorant_weighted_wide j pl.1.1 pl.1.2 K H (r+1) (δ/128) le_rfl
+  unfold guardedPairIncidence
+  simp_rw [Fintype.sum_prod_type, sum_comm (s := (univ : Finset (Site 4 (doubleIndex n))))]
+  simp_rw [sum_comm (s := H) (t := (univ : Finset (Plane 4)))]
+  rw [sum_comm (s := K) (t := (univ : Finset (Plane 4)))]
+  calc
+    _ ≤ ∑ _pl : Plane 4, 17*c*(Real.exp (δ/8)*pairBudget (r+1)) := by
+      exact sum_le_sum (fun pl _ =>
+        (sum_le_sum (fun k _ => sum_le_sum (fun l _ => hterm pl k l))).trans (hplane pl))
+    _ = _ := by
+      simp only [sum_const, card_univ, show Fintype.card (Plane 4) = 6 by decide,
+        nsmul_eq_mul]
+      dsimp [c]
+      ring
+
+/-- The complete integer series has the same far-support estimate, with
+the supremum over field values already taken in each word majorant. -/
+theorem has_full_guardedPairIncidence_budget (n j : ℕ)
+    (v : Link 4 (doubleIndex (doubleIndex n))) (r : ℕ) (R : ℝ) :
+    Summable (fun q : Offset × Offset => guardedPairIncidence n j v r R q.1 q.2) ∧
+    (∑' q : Offset × Offset, guardedPairIncidence n j v r R q.1 q.2) ≤
+      (102 * Real.exp (δ / 8) * pairBudget (r+1)) * Real.exp (-(δ/128) * R) := by
+  let f (q : Offset × Offset) := guardedPairIncidence n j v r R q.1 q.2
+  have hpos (q : Offset × Offset) : 0 ≤ f q := guardedPairIncidence_nonneg n j v r R q.1 q.2
+  have hbound (P : Finset (Offset × Offset)) :
+      (∑ q ∈ P, f q) ≤ (102 * Real.exp (δ / 8) * pairBudget (r+1)) * Real.exp (-(δ/128) * R) := by
+    let K := P.image Prod.fst
+    let H := P.image Prod.snd
+    have hsub : P ⊆ K ×ˢ H := fun q hq =>
+      mem_product.mpr ⟨mem_image_of_mem Prod.fst hq, mem_image_of_mem Prod.snd hq⟩
+    refine (sum_le_sum_of_subset_of_nonneg hsub (fun q _ _ => hpos q)).trans ?_
+    unfold f
+    rw [sum_product]
+    exact sum_guardedPairIncidence_le n j v r R K H
+  exact ⟨summable_of_sum_le hpos hbound, Real.tsum_le_of_sum_le hpos hbound⟩
+
 end Mettapedia.QuantumTheory.YangMills.WilsonWindingSupportBudget
