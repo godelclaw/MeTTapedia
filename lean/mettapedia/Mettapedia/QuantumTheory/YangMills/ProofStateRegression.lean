@@ -2488,6 +2488,8 @@ end Mettapedia
 #check Mettapedia.ProbabilityTheory.CutoffAvoidance.marked_le_scaled_partition
 #check Mettapedia.ProbabilityTheory.CutoffAvoidance.sum_shared_cutoff_products_eq
 #check Mettapedia.ProbabilityTheory.CutoffAvoidance.sum_shared_marked_mass_le
+#check Mettapedia.ProbabilityTheory.CutoffAvoidance.below_threshold_iff_of_margin
+#check Mettapedia.ProbabilityTheory.CutoffAvoidance.volume_half_le_away_from_thresholds
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.abs_loop_chord_sub_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.rectangle_chord_le_sum_faces
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.loop_chord_ge_of_strip
@@ -2498,6 +2500,7 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.measurePreserving_solvePivotLayers
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.norm_iteratedDeriv_radialWord_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.norm_radialWord_sub_one_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.norm_square_paths_corner_eq
 #check Mettapedia.Analysis.PolynomialCutoff.abs_iteratedDeriv_le_cutoff_rpow
 #check Mettapedia.Analysis.PolynomialCutoff.cutoff_comp_jet_le_slack
 #check Mettapedia.Analysis.PolynomialCutoff.cutoff_rpow_le_of_restore

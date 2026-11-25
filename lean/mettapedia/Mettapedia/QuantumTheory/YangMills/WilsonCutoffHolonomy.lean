@@ -322,9 +322,37 @@ theorem abs_loop_chord_sub_le {n : ℕ} (a b : Fin n → SU2) (c : ℕ → SU2)
   refine (abs_norm_sub_norm_le _ _).trans ?_
   simpa only [sub_sub_sub_cancel_right] using hword
 
-private theorem norm_quaternion_mul_sub_mul (c a b d : SU2) :
+/-- Common prefixes and suffixes preserve the chord difference of two
+ordered path products. -/
+theorem norm_quaternion_mul_sub_mul (c a b d : SU2) :
     ‖quaternion (c * a * d) - quaternion (c * b * d)‖ = ‖quaternion a - quaternion b‖ := by
   simp only [quaternion_mul, ← sub_mul, ← mul_sub, norm_mul, norm_quaternion, one_mul, mul_one]
+
+/-- Swapping two distinct axis steps has exactly the plaquette chord as
+its cost, including when either or both axes are followed backwards.
+The positive sides are a then b and c then d. -/
+theorem norm_square_paths_corner_eq (a b c d : SU2) :
+    let h := ‖quaternion (a * b * d⁻¹ * c⁻¹) - 1‖
+    ‖quaternion (a * b) - quaternion (c * d)‖ = h ∧
+    ‖quaternion (a⁻¹ * c) - quaternion (b * d⁻¹)‖ = h ∧
+    ‖quaternion (c⁻¹ * a) - quaternion (d * b⁻¹)‖ = h ∧
+    ‖quaternion (b⁻¹ * a⁻¹) - quaternion (d⁻¹ * c⁻¹)‖ = h := by
+  dsimp only
+  have hbase : ‖quaternion (a * b) - quaternion (c * d)‖ =
+      ‖quaternion (a * b * d⁻¹ * c⁻¹) - 1‖ := by
+    rw [norm_relative_chord]
+    congr 2
+    group
+  have hright := norm_quaternion_mul_sub_mul a (a⁻¹ * c) (b * d⁻¹) d
+  rw [show a * (a⁻¹ * c) * d = c * d by group,
+    show a * (b * d⁻¹) * d = a * b by group, norm_sub_rev] at hright
+  have hleft := norm_quaternion_mul_sub_mul c (c⁻¹ * a) (d * b⁻¹) b
+  rw [show c * (c⁻¹ * a) * b = a * b by group,
+    show c * (d * b⁻¹) * b = c * d by group] at hleft
+  have htop := norm_quaternion_mul_sub_mul (a * b) (b⁻¹ * a⁻¹) (d⁻¹ * c⁻¹) (c * d)
+  rw [show (a * b) * (b⁻¹ * a⁻¹) * (c * d) = c * d by group,
+    show (a * b) * (d⁻¹ * c⁻¹) * (c * d) = a * b by group, norm_sub_rev] at htop
+  exact ⟨hbase, hright.symm.trans hbase, hleft.symm.trans hbase, htop.symm.trans hbase⟩
 
 private def verticalProduct (v : ℕ → ℕ → SU2) (m i : ℕ) : SU2 :=
   (List.ofFn (fun t : Fin m => v t.val i)).prod

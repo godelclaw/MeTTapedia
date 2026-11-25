@@ -5,6 +5,7 @@ Authors: Oruzi
 -/
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Function.LocallyIntegrable
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Topology.ContinuousMap.Algebra
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.Linarith
@@ -26,6 +27,51 @@ open scoped BigOperators
 set_option autoImplicit false
 
 namespace Mettapedia.ProbabilityTheory.CutoffAvoidance
+
+/-- A change no larger than the margin to the threshold preserves the
+strict lower label. -/
+theorem below_threshold_iff_of_margin {x y b η : ℝ}
+    (hmargin : η < |x - b|) (hmove : |x - y| ≤ η) :
+    x < b ↔ y < b := by
+  rw [abs_le] at hmove
+  rcases lt_or_ge x b with hx | hx
+  · rw [abs_of_neg (sub_neg.mpr hx)] at hmargin
+    constructor <;> intro h <;> linarith [hmove.1, hmove.2]
+  · rw [abs_of_nonneg (sub_nonneg.mpr hx)] at hmargin
+    constructor <;> intro h <;> linarith [hmove.1, hmove.2]
+
+/-- At least half of an interval remains available after excluding a
+margin around each of finitely many cutoff values. -/
+theorem volume_half_le_away_from_thresholds {ι : Type*}
+    (S : Finset ι) (s : ι → ℝ) {a b η : ℝ} (hab : a ≤ b) (hη : 0 ≤ η)
+    (hsize : 2 * η * (S.card : ℝ) ≤ (b - a) / 2) :
+    ENNReal.ofReal ((b - a) / 2) ≤
+      volume (Set.Icc a b \ ⋃ i ∈ S, Set.Icc (s i - η) (s i + η)) := by
+  let B : Set ℝ := ⋃ i ∈ S, Set.Icc (s i - η) (s i + η)
+  let L := ENNReal.ofReal ((b - a) / 2)
+  have hB : volume B ≤ L := by
+    calc
+      _ ≤ ∑ i ∈ S, volume (Set.Icc (s i - η) (s i + η)) :=
+        measure_biUnion_finset_le S _
+      _ = ENNReal.ofReal (2 * η * (S.card : ℝ)) := by
+        have hlen (i : ι) : s i + η - (s i - η) = 2 * η := by ring
+        simp only [Real.volume_Icc, hlen, Finset.sum_const, nsmul_eq_mul]
+        rw [ENNReal.ofReal_mul (by positivity : 0 ≤ 2 * η), ENNReal.ofReal_natCast, mul_comm]
+      _ ≤ L := ENNReal.ofReal_le_ofReal hsize
+  have hcover : Set.Icc a b ⊆ (Set.Icc a b \ B) ∪ B := by
+    intro x hx
+    by_cases h : x ∈ B
+    · exact Or.inr h
+    · exact Or.inl ⟨hx, h⟩
+  have hL : L + L = volume (Set.Icc a b) := by
+    dsimp only [L]
+    rw [← ENNReal.ofReal_add (by linarith) (by linarith), Real.volume_Icc]
+    congr 1
+    ring
+  apply (ENNReal.add_le_add_iff_right (by exact ENNReal.ofReal_ne_top : L ≠ ⊤)).mp
+  rw [hL]
+  exact (measure_mono hcover).trans
+    ((measure_union_le _ _).trans (add_le_add_right hB _))
 
 variable {ι X : Type*}
 variable [TopologicalSpace X] [CompactSpace X] [MeasurableSpace X] [BorelSpace X]
