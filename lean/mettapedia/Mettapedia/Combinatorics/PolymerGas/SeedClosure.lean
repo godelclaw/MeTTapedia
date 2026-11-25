@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oruzi
 -/
 import Mettapedia.Combinatorics.PolymerGas.ConnectedDecomposition
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Tactic.FinCases
 
 /-!
 # Components selected by a seed set
@@ -158,5 +160,313 @@ theorem seedClosure_thresholds_eq_iff {lo hi : ℝ} (hlohi : lo ≤ hi)
     · intro K h
       obtain ⟨v, hv, ha⟩ := hK K h
       exact ⟨v, mem_inter.mpr ⟨hv, mem_filter.mpr ⟨mem_univ _, ha⟩⟩⟩
+
+/-! ## A partition with weighted excursion labels -/
+
+/-- The labels 0, 1 and 2 represent no excursion, a moderate excursion,
+and a severe excursion. The severe weight is conditional on a moderate label. -/
+def excursionLabelWeight (a s : ℝ) (label : Fin 3) : ℝ :=
+  if label = 0 then 1 - a else if label = 1 then a * (1 - s) else a * s
+
+@[simp] private theorem labelWeight_zero (a s : ℝ) :
+    excursionLabelWeight a s 0 = 1 - a := by simp [excursionLabelWeight]
+
+@[simp] private theorem labelWeight_one (a s : ℝ) :
+    excursionLabelWeight a s 1 = a * (1 - s) := by
+  simp [excursionLabelWeight, show (1 : Fin 3) ≠ 0 by decide]
+
+@[simp] private theorem labelWeight_two (a s : ℝ) :
+    excursionLabelWeight a s 2 = a * s := by
+  simp [excursionLabelWeight, show (2 : Fin 3) ≠ 0 by decide, show (2 : Fin 3) ≠ 1 by decide]
+
+theorem sum_excursionLabelWeight (a s : ℝ) :
+    ∑ label : Fin 3, excursionLabelWeight a s label = 1 := by
+  rw [Fin.sum_univ_three]
+  simp only [labelWeight_zero, labelWeight_one, labelWeight_two]
+  ring
+
+theorem excursionLabelWeight_nonneg {a s : ℝ} (ha : 0 ≤ a) (ha' : a ≤ 1)
+    (hs : 0 ≤ s) (hs' : s ≤ 1) (label : Fin 3) :
+    0 ≤ excursionLabelWeight a s label := by
+  unfold excursionLabelWeight
+  split_ifs <;> positivity
+
+def excursionClosure (labels : V → Fin 3) : Finset V :=
+  seedClosure G (univ.filter (fun i => labels i ≠ 0)) (univ.filter (fun i => labels i = 2))
+
+/-- A label fiber puts the larger cap only on the free complement of the
+halo. Each selected component has a severe label. -/
+theorem excursionClosure_eq_iff (labels : V → Fin 3) (C : Finset V) :
+    excursionClosure G labels = C ↔
+      (∀ v ∈ C, labels v ≠ 0) ∧
+      (∀ K ∈ componentFamily G C, ∃ v ∈ K, labels v = 2) ∧
+      (∀ v ∈ componentHalo G C \ C, labels v = 0) ∧
+      (∀ v ∉ componentHalo G C, labels v ≠ 2) := by
+  have hmod (i : V) : (0 : ℝ) < (labels i).val ↔ labels i ≠ 0 := by
+    generalize labels i = l
+    fin_cases l <;> norm_num [Fin.ext_iff]
+  have hsev (i : V) : (1 : ℝ) < (labels i).val ↔ labels i = 2 := by
+    generalize labels i = l
+    fin_cases l <;> norm_num [Fin.ext_iff]
+  simpa only [excursionClosure, hmod, hsev, ← not_lt, not_not] using
+    (seedClosure_thresholds_eq_iff G (zero_le_one : (0 : ℝ) ≤ 1)
+      (fun i => (labels i).val) C)
+
+/-- The exact weight of a sector under independent three-way labels.
+Weights can be evaluated pointwise on a group field before integration. -/
+def excursionSectorWeight (a s : V → ℝ) (C : Finset V) : ℝ :=
+  ∑ labels ∈ univ.filter (fun labels : V → Fin 3 => excursionClosure G labels = C),
+    ∏ i, excursionLabelWeight (a i) (s i) (labels i)
+
+theorem sum_excursionSectorWeight (a s : V → ℝ) :
+    ∑ C : Finset V, excursionSectorWeight G a s C = 1 := by
+  unfold excursionSectorWeight
+  rw [sum_fiberwise_of_maps_to (g := excursionClosure G) (fun _ _ => mem_univ _)]
+  rw [← Fintype.prod_sum]
+  simp only [sum_excursionLabelWeight, prod_const_one]
+
+theorem excursionSectorWeight_nonneg {a s : V → ℝ}
+    (ha : ∀ i, 0 ≤ a i) (ha' : ∀ i, a i ≤ 1)
+    (hs : ∀ i, 0 ≤ s i) (hs' : ∀ i, s i ≤ 1) (C : Finset V) :
+    0 ≤ excursionSectorWeight G a s C :=
+  sum_nonneg fun labels _ => prod_nonneg fun i _ =>
+    excursionLabelWeight_nonneg (ha i) (ha' i) (hs i) (hs' i) (labels i)
+
+private theorem sum_labelBox {I : Type*} [Fintype I] [DecidableEq I]
+    (w : I → Fin 3 → ℝ) (p : I → Fin 3 → Prop) [∀ i, DecidablePred (p i)] :
+    (∑ m : I → Fin 3, if ∀ i, p i (m i) then ∏ i, w i (m i) else 0) =
+      ∏ i, ∑ l : Fin 3, if p i l then w i l else 0 := by
+  classical
+  rw [Fintype.prod_sum]
+  apply sum_congr rfl
+  intro m _
+  by_cases hm : ∀ i, p i (m i)
+  · rw [ite_eq_left hm]
+    exact prod_congr rfl fun i _ => (ite_eq_left (hm i)).symm
+  · rw [ite_eq_right hm]
+    obtain ⟨i, hi⟩ := not_forall.mp hm
+    exact (prod_eq_zero (mem_univ i) (ite_eq_right hi)).symm
+
+private theorem sum_labelBlocks {J : Type*} [Fintype J] [DecidableEq J]
+    (B : J → Finset V) (hcover : ∀ v, ∃ j, v ∈ B j)
+    (hdisj : ∀ {j k}, j ≠ k → Disjoint (B j) (B k))
+    (w : V → Fin 3 → ℝ) (p : ∀ j, (B j → Fin 3) → Prop) :
+    (∑ m : V → Fin 3, if ∀ j, p j (fun i => m i) then ∏ i, w i (m i) else 0) =
+      ∏ j, ∑ m : B j → Fin 3, if p j m then ∏ i : B j, w i (m i) else 0 := by
+  classical
+  let site (x : Σ j : J, B j) : V := x.2.1
+  have hbij : Function.Bijective site := by
+    constructor
+    · rintro ⟨j, v⟩ ⟨k, u⟩ he
+      change v.val = u.val at he
+      have hjk : j = k := by
+        by_contra h
+        exact disjoint_left.mp (hdisj h) v.prop (he.symm ▸ u.prop)
+      subst k
+      congr 1
+      exact Subtype.ext he
+    · intro i
+      obtain ⟨j, hj⟩ := hcover i
+      exact ⟨⟨j, ⟨i, hj⟩⟩, rfl⟩
+  let e : (Σ j : J, B j) ≃ V := Equiv.ofBijective site hbij
+  let g : (V → Fin 3) ≃ (∀ j, B j → Fin 3) :=
+    (Equiv.arrowCongr e.symm (Equiv.refl _)).trans (Equiv.piCurry (fun _ _ => Fin 3))
+  rw [Fintype.prod_sum]
+  apply Fintype.sum_equiv g
+  intro m
+  have hg (j : J) : g m j = fun i : B j => m i := by
+    funext i
+    simp [g, e, site, Sigma.curry]
+  simp only [hg]
+  by_cases hm : ∀ j, p j (fun i => m i)
+  · rw [ite_eq_left hm]
+    calc
+      _ = ∏ x : (Σ j : J, B j), w x.2.1 (m x.2.1) :=
+        (Fintype.prod_equiv e _ _ (fun _ => rfl)).symm
+      _ = _ := by
+        rw [Fintype.prod_sigma]
+        exact prod_congr rfl fun j _ => (ite_eq_left (hm j)).symm
+  · rw [ite_eq_right hm]
+    obtain ⟨j, hj⟩ := not_forall.mp hm
+    exact (prod_eq_zero (mem_univ j) (ite_eq_right hj)).symm
+
+private theorem sum_labelComponent {I : Type*} [Fintype I] [DecidableEq I]
+    (a s : I → ℝ) :
+    (∑ m : I → Fin 3, if (∀ i, m i ≠ 0) ∧ (∃ i, m i = 2)
+      then ∏ i, excursionLabelWeight (a i) (s i) (m i) else 0) =
+      (∏ i, a i) * (1 - ∏ i, (1 - s i)) := by
+  classical
+  let w (m : I → Fin 3) := ∏ i, excursionLabelWeight (a i) (s i) (m i)
+  have hsub (m : I → Fin 3) :
+      (if (∀ i, m i ≠ 0) ∧ (∃ i, m i = 2) then w m else 0) =
+        (if ∀ i, m i ≠ 0 then w m else 0) - (if ∀ i, m i = 1 then w m else 0) := by
+    have he : (∀ i, m i = 1) ↔ (∀ i, m i ≠ 0) ∧ ¬ (∃ i, m i = 2) := by
+      constructor
+      · intro h
+        exact ⟨fun i => h i ▸ (by decide), fun ⟨i, hi⟩ => by
+          rw [h i] at hi
+          exact (by decide : (1 : Fin 3) ≠ 2) hi⟩
+      · rintro ⟨hn, hs⟩ i
+        have hni := hn i
+        have hsi : m i ≠ 2 := fun hi => hs ⟨i, hi⟩
+        generalize m i = l at hni hsi ⊢
+        fin_cases l <;> simp_all +decide
+    by_cases hm : ∀ i, m i ≠ 0 <;> by_cases hmv : ∃ i, m i = 2 <;> simp [he, hm, hmv]
+  have hne (i : I) : (∑ l : Fin 3, if l ≠ 0 then excursionLabelWeight (a i) (s i) l else 0) = a i := by
+    rw [Fin.sum_univ_three]
+    simp [show (1 : Fin 3) ≠ 0 by decide, show (2 : Fin 3) ≠ 0 by decide]
+    ring
+  have heq (i : I) : (∑ l : Fin 3, if l = 1 then excursionLabelWeight (a i) (s i) l else 0) =
+      a i * (1 - s i) := by
+    rw [Fin.sum_univ_three]
+    simp [show (0 : Fin 3) ≠ 1 by decide, show (2 : Fin 3) ≠ 1 by decide]
+  calc
+    _ = (∑ m : I → Fin 3, if ∀ i, m i ≠ 0 then w m else 0) -
+        ∑ m : I → Fin 3, if ∀ i, m i = 1 then w m else 0 := by
+      rw [← sum_sub_distrib]
+      exact sum_congr rfl fun m _ => hsub m
+    _ = _ := by
+      dsimp only [w]
+      rw [sum_labelBox _ (fun _ l => l ≠ 0), sum_labelBox _ (fun _ l => l = 1)]
+      simp_rw [hne, heq, prod_mul_distrib]
+      ring
+
+private theorem sum_noModerateLabels {I : Type*} [Fintype I] [DecidableEq I]
+    (a s : I → ℝ) :
+    (∑ m : I → Fin 3, if ∀ i, m i = 0 then ∏ i, excursionLabelWeight (a i) (s i) (m i) else 0) =
+      ∏ i, (1 - a i) := by
+  rw [sum_labelBox _ (fun _ l => l = 0)]
+  apply prod_congr rfl
+  intro i _
+  rw [Fin.sum_univ_three]
+  simp [show (1 : Fin 3) ≠ 0 by decide, show (2 : Fin 3) ≠ 0 by decide]
+
+private theorem sum_noSevereLabels {I : Type*} [Fintype I] [DecidableEq I]
+    (a s : I → ℝ) :
+    (∑ m : I → Fin 3, if ∀ i, m i ≠ 2 then ∏ i, excursionLabelWeight (a i) (s i) (m i) else 0) =
+      ∏ i, (1 - a i * s i) := by
+  rw [sum_labelBox _ (fun _ l => l ≠ 2)]
+  apply prod_congr rfl
+  intro i _
+  rw [Fin.sum_univ_three]
+  simp [show (0 : Fin 3) ≠ 2 by decide, show (1 : Fin 3) ≠ 2 by decide]
+  ring
+
+set_option maxHeartbeats 850000 in
+/-- The exact three-way sector factors over selected components, the
+moderate halo, and the free complement, in the original coordinates. -/
+theorem excursionSectorWeight_factor (a s : V → ℝ) (C : Finset V) :
+    excursionSectorWeight G a s C =
+      (∏ K ∈ componentFamily G C,
+        (∏ i ∈ K, a i) * (1 - ∏ i ∈ K, (1 - s i))) *
+      (∏ i ∈ componentHalo G C \ C, (1 - a i)) *
+      (∏ i ∈ (componentHalo G C)ᶜ, (1 - a i * s i)) := by
+  classical
+  let H := componentHalo G C
+  let parts := componentFamily G C
+  let J := parts ⊕ Bool
+  let B : J → Finset V
+    | .inl K => K.val
+    | .inr false => H \ C
+    | .inr true => Hᶜ
+  let ready : ∀ j : J, (B j → Fin 3) → Prop
+    | .inl _, m => (∀ i, m i ≠ 0) ∧ (∃ i, m i = 2)
+    | .inr false, m => ∀ i, m i = 0
+    | .inr true, m => ∀ i, m i ≠ 2
+  have hCH : C ⊆ H := subset_union_left
+  have hKC (K : parts) : K.val ⊆ C := component_subset G K.prop
+  have hcover (i : V) : ∃ j, i ∈ B j := by
+    by_cases hi : i ∈ C
+    · rw [← biUnion_componentFamily G C] at hi
+      obtain ⟨K, hK, hiK⟩ := mem_biUnion.mp hi
+      exact ⟨.inl ⟨K, hK⟩, hiK⟩
+    · by_cases hH : i ∈ H
+      · exact ⟨.inr false, mem_sdiff.mpr ⟨hH, hi⟩⟩
+      · exact ⟨.inr true, mem_compl.mpr hH⟩
+  have hdisj {j k : J} (h : j ≠ k) : Disjoint (B j) (B k) := by
+    have hside (K : parts) (v : Bool) : Disjoint (B (.inl K)) (B (.inr v)) := by
+      refine disjoint_left.mpr fun i hi hg => ?_
+      have hiC := hKC K hi
+      cases v
+      · exact (mem_sdiff.mp hg).2 hiC
+      · exact (mem_compl.mp hg) (hCH hiC)
+    cases j with
+    | inl K =>
+      cases k with
+      | inl L =>
+        exact (isComponentFamily_componentFamily G C).2.1 K.prop L.prop
+          (fun he => h (congrArg Sum.inl (Subtype.ext he)))
+      | inr v => exact hside K v
+    | inr u =>
+      cases k with
+      | inl L => exact (hside L u).symm
+      | inr v =>
+        have huv : u ≠ v := fun he => h (congrArg Sum.inr he)
+        have hh : Disjoint (H \ C) Hᶜ :=
+          disjoint_left.mpr fun i hi hi' => (mem_compl.mp hi') (mem_sdiff.mp hi).1
+        cases u <;> cases v <;> first | exact (huv rfl).elim | exact hh | exact hh.symm
+  have hready (m : V → Fin 3) :
+      excursionClosure G m = C ↔ ∀ j, ready j (fun i => m i) := by
+    rw [excursionClosure_eq_iff]
+    constructor
+    · rintro ⟨hC, hp, hH, hD⟩ (K | v)
+      · refine ⟨fun i => hC i (hKC K i.prop), ?_⟩
+        obtain ⟨i, hi, hs⟩ := hp K K.prop
+        exact ⟨⟨i, hi⟩, hs⟩
+      · cases v
+        · exact fun i => hH i i.prop
+        · exact fun i => hD i (mem_compl.mp i.prop)
+    · intro h
+      refine ⟨?_, ?_, ?_, ?_⟩
+      · intro i hi
+        rw [← biUnion_componentFamily G C] at hi
+        obtain ⟨K, hK, hiK⟩ := mem_biUnion.mp hi
+        exact (h (.inl ⟨K, hK⟩)).1 ⟨i, hiK⟩
+      · intro K hK
+        obtain ⟨i, hi⟩ := (h (.inl ⟨K, hK⟩)).2
+        exact ⟨i, i.prop, hi⟩
+      · exact fun i hi => h (.inr false) ⟨i, hi⟩
+      · exact fun i hi => h (.inr true) ⟨i, mem_compl.mpr hi⟩
+  unfold excursionSectorWeight
+  rw [sum_filter]
+  simp_rw [hready]
+  rw [sum_labelBlocks B hcover hdisj _ ready, Fintype.prod_sum_type]
+  let mass (j : J) (m : B j → Fin 3) : ℝ :=
+    @ite ℝ (ready j m) (Classical.propDecidable (ready j m))
+      (∏ i : B j, excursionLabelWeight (a i) (s i) (m i)) 0
+  change (∏ K : parts, ∑ m, mass (.inl K) m) *
+    (∏ b : Bool, ∑ m, mass (.inr b) m) = _
+  have hCore (K : parts) :
+      (∑ m, mass (.inl K) m) =
+        (∏ i ∈ K.val, a i) * (1 - ∏ i ∈ K.val, (1 - s i)) := by
+    have he := sum_labelComponent (fun i : K.val => a i) (fun i : K.val => s i)
+    rw [Finset.prod_coe_sort K.val a, Finset.prod_coe_sort K.val (fun i => 1 - s i)] at he
+    refine Eq.trans ?_ he
+    apply sum_congr rfl
+    intro m _
+    simp only [mass, ready, B]
+  have hCoreProd :
+      (∏ K : parts, ∑ m, mass (.inl K) m) =
+        ∏ K ∈ parts, (∏ i ∈ K, a i) * (1 - ∏ i ∈ K, (1 - s i)) := by
+    rw [← Finset.prod_coe_sort parts (fun K => (∏ i ∈ K, a i) * (1 - ∏ i ∈ K, (1 - s i)))]
+    exact prod_congr rfl fun K _ => hCore K
+  rw [hCoreProd]
+  rw [show (univ : Finset Bool) = {false, true} by decide, prod_insert (by decide), prod_singleton]
+  have hf : (∑ m, mass (.inr false) m) = ∏ i ∈ H \ C, (1 - a i) := by
+    rw [← Finset.prod_coe_sort (H \ C) (fun i => 1 - a i)]
+    refine Eq.trans ?_ (sum_noModerateLabels (I := ↥(H \ C : Finset V))
+      (fun i => a i) (fun i => s i))
+    apply sum_congr rfl
+    intro m _
+    simp only [mass, ready, B]
+  have ht : (∑ m, mass (.inr true) m) = ∏ i ∈ Hᶜ, (1 - a i * s i) := by
+    rw [← Finset.prod_coe_sort Hᶜ (fun i => 1 - a i * s i)]
+    refine Eq.trans ?_ (sum_noSevereLabels (I := ↥(Hᶜ : Finset V))
+      (fun i => a i) (fun i => s i))
+    apply sum_congr rfl
+    intro m _
+    simp only [mass, ready, B]
+  rw [hf, ht]
+  exact (mul_assoc _ _ _).symm
 
 end Mettapedia.Combinatorics.PolymerGas

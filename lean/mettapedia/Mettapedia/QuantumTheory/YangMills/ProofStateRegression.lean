@@ -960,6 +960,7 @@ theorem small_field_node_checked_regression :
 #check Mettapedia.ProbabilityTheory.FiniteRangeLogDet.log_entry_exponential
 #check Mettapedia.ProbabilityTheory.FiniteRangeLogDet.local_diagonal_conj_trace_pow
 #check Mettapedia.ProbabilityTheory.MaskedPrecision.pad_bounds
+#check Mettapedia.ProbabilityTheory.MaskedPrecision.pad_mulVec_of_active_score_zero
 #check Mettapedia.ProbabilityTheory.MaskedPrecision.log_det_principal_eq_sum
 #check Mettapedia.ProbabilityTheory.MaskedPrecision.norm_log_pad_diagonal_sub_le
 #check SU2WilsonAveragedEntropyLocality.gram_log_exponential
@@ -2462,6 +2463,8 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonWindingSupportBudget.has_full_guardedPairIncidence_budget
 #check Mettapedia.QuantumTheory.YangMills.WilsonCollarWindingSource.sourced_fixedCost_noise_lower
 #check Mettapedia.Combinatorics.PolymerGas.seedClosure_thresholds_eq_iff
+#check Mettapedia.Combinatorics.PolymerGas.excursionSectorWeight_factor
+#check Mettapedia.Combinatorics.PolymerGas.sum_excursionSectorWeight
 #check Mettapedia.QuantumTheory.YangMills.WilsonReferenceCenteredCoercivity.radialRemainder_centered_lower
 #check Mettapedia.QuantumTheory.YangMills.WilsonReferenceCenteredCoercivity.radialRemainder_centered_ray_lower
 #check Mettapedia.QuantumTheory.YangMills.WilsonCenterSupport.dist_fineLink_le

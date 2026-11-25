@@ -85,6 +85,27 @@ theorem pad_mulVec (s : Finset ι) (H : Matrix ι ι ℂ) (v : ι → ℂ) :
       congrArg (fun a => a ⬝ᵥ v) hrow
     simpa [project, hi] using hv
 
+/-- The displacement between a full quadratic trial and a constrained trial
+has zero full score on the active set. Its padded score is determined by
+the displacement on the complement. -/
+theorem pad_mulVec_of_active_score_zero (s : Finset ι) (H : Matrix ι ι ℂ) (v : ι → ℂ)
+    (hscore : project s (H *ᵥ v) = 0) :
+    (pad s H) *ᵥ v = project sᶜ v - project s (H *ᵥ project sᶜ v) := by
+  have hv : project s v + project sᶜ v = v := by
+    funext i
+    by_cases hi : i ∈ s <;> simp [project, hi]
+  have ha : project s (H *ᵥ v) =
+      project s (H *ᵥ project s v) + project s (H *ᵥ project sᶜ v) := by
+    calc
+      _ = project s (H *ᵥ (project s v + project sᶜ v)) := by rw [hv]
+      _ = _ := by
+        rw [mulVec_add]
+        funext i
+        by_cases hi : i ∈ s <;> simp [project, hi]
+  rw [hscore] at ha
+  rw [pad_mulVec, eq_neg_of_add_eq_zero_left ha.symm]
+  abel
+
 private theorem dot_project (s : Finset ι) (u v : ι → ℂ) :
     star u ⬝ᵥ project s v = star (project s u) ⬝ᵥ v := by
   unfold dotProduct
