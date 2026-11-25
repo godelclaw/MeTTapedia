@@ -640,4 +640,107 @@ theorem exists_current_centered_source_le (n : ℕ) {α β θV θP r τ : ℝ}
   congr 1
   ring
 
+section TrialForces
+
+open Mettapedia.ProbabilityTheory.LocalConvexity (mass scale weighted_gradient_lower)
+open Mettapedia.ProbabilityTheory.LogConcave (freezeCoordinates)
+open WilsonWeightedHistoryHessian (rootWeight rootWeight_self rootWeight_pos)
+open WilsonWeightedHistoryCavity (frozenTiltedLogHamiltonian frozenTiltedLogHamiltonian_zero
+  contDiffAt_frozenTiltedLogHamiltonian frozenTiltedLogHamiltonian_weighted_gap)
+
+/-- Retain the squared local forces before summing the spatial weights. -/
+theorem weighted_mass_le_force_row {ι E : Type*} [Fintype ι] [DecidableEq ι]
+    [NormedAddCommGroup E] [NormedSpace ℝ E] (H : (ι → E) → ℝ) (w : ι → ℝ)
+    (A : ι → E) {γ : ℝ} (hγ : 0 < γ) (hw : ∀ i, 0 ≤ w i)
+    (hgradient : γ * mass (scale w A) ≤ fderiv ℝ H A (scale (fun i => (w i)^2) A) -
+      fderiv ℝ H 0 (scale (fun i => (w i)^2) A))
+    (hstat : fderiv ℝ H A = 0) :
+    γ^2 * mass (scale w A) ≤
+      ∑ i, (w i)^2 * ‖(fderiv ℝ H 0).comp
+        (ContinuousLinearMap.single ℝ (fun _ : ι => E) i)‖^2 := by
+  let F (i : ι) := (fderiv ℝ H 0).comp (ContinuousLinearMap.single ℝ (fun _ : ι => E) i)
+  let B := scale (fun i => (w i)^2) A
+  have hB : B = ∑ i : ι, Pi.single i (B i) := by
+    ext k
+    rw [Finset.sum_apply, Finset.sum_eq_single k]
+    · simp
+    · intro i _ hi
+      simp [Pi.single_eq_of_ne hi.symm]
+    · simp
+  have hsum : |fderiv ℝ H 0 B| ≤ ∑ i, (w i)^2 * ‖F i‖ * ‖A i‖ := by
+    conv_lhs => rw [hB]
+    rw [map_sum]
+    apply (abs_sum_le_sum_abs _ _).trans
+    apply sum_le_sum
+    intro i _
+    calc
+      |fderiv ℝ H 0 (Pi.single i (B i))| = ‖F i (B i)‖ := by
+        simp only [F, ContinuousLinearMap.comp_apply, ContinuousLinearMap.single_apply,
+          Real.norm_eq_abs]
+      _ ≤ ‖F i‖ * ‖B i‖ := (F i).le_opNorm (B i)
+      _ = (w i)^2 * ‖F i‖ * ‖A i‖ := by
+        simp only [B, scale, norm_smul, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg (w i))]
+        ring
+  have hbound : γ * mass (scale w A) ≤ ∑ i, (w i)^2 * ‖F i‖ * ‖A i‖ := by
+    change γ * mass (scale w A) ≤ fderiv ℝ H A B - fderiv ℝ H 0 B at hgradient
+    rw [hstat, zero_apply, zero_sub] at hgradient
+    exact hgradient.trans ((neg_le_abs _).trans hsum)
+  have hyoung (i : ι) :
+      (2 * γ) * ((w i)^2 * ‖F i‖ * ‖A i‖) ≤
+        γ^2 * (w i * ‖A i‖)^2 + (w i)^2 * ‖F i‖^2 := by
+    nlinarith only [sq_nonneg (γ * w i * ‖A i‖ - w i * ‖F i‖)]
+  have hs := sum_le_sum (fun i (_ : i ∈ (univ : Finset ι)) => hyoung i)
+  simp only [sum_add_distrib, ← mul_sum] at hs
+  have hm : mass (scale w A) = ∑ i, (w i * ‖A i‖)^2 := by
+    simp only [mass, scale, norm_smul, Real.norm_eq_abs, abs_of_nonneg (hw _)]
+  rw [← hm] at hs
+  nlinarith only [mul_le_mul_of_nonneg_left hbound (show 0 ≤ 2*γ by positivity), hs]
+
+/-- The squared displacement of a stationary root is paid by the actual
+trial forces with their spatial weights. The force is the derivative of
+the pinned normalized-kernel Hamiltonian at zero free logarithms. -/
+theorem stationaryCenter_trial_force_row_le (n j : ℕ) {α β r θV : ℝ}
+    (hα : 0 < α) (hα8 : α ≤ 8) (hβ : 1 ≤ β)
+    (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate α j ≤ β)
+    (hr : r ≤ curvedRegularRadius α j) (V : Field n)
+    (hV : ∀ p : Plaquette 4 n,
+      ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤ θV)
+    (hθV : θV ≤ curvedHessianRate α j/1728)
+    (S : Finset (NoiseIndex n j)) (z : HistoryTangent n j)
+    (hz : ∀ i ∉ S, ‖z i‖ ≤ r) (B : S → Vector) (hB : ‖B‖ ≤ r)
+    (hstat : fderiv ℝ (fixedLogHamiltonian n j β α V ∘ freezeCoordinates S z) B = 0)
+    (o : S) :
+    let H := fixedLogHamiltonian n j β α V ∘ freezeCoordinates S z
+    let w (i : S) := rootWeight α n j o i
+    (β*curvedHessianRate α j/8)^2 * ‖B o‖^2 ≤
+      ∑ i : S, (w i)^2 * ‖(fderiv ℝ H 0).comp
+        (ContinuousLinearMap.single ℝ (fun _ : S => Vector) i)‖^2 := by
+  intro H w
+  let γ := β*curvedHessianRate α j/8
+  let H' := frozenTiltedLogHamiltonian β α 0 V ∅ (0 : HistoryTangent n j) S z
+  have heq : H' = H := frozenTiltedLogHamiltonian_zero β α V ∅ 0 S z
+  have hγ : 0 < γ := by
+    dsimp [γ]
+    positivity [curvedHessianRate_pos hα j]
+  have hw (i : S) : 0 ≤ w i := (rootWeight_pos α n j o i).le
+  have hsmall : r ≤ (1/66 : ℝ) := hr.trans (WilsonWeightedHistoryHessian.curvedRegularRadius_le α j)
+  have hseg (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) : ‖t • B‖ ≤ r := by
+    rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg ht.1]
+    exact (mul_le_of_le_one_left (norm_nonneg _) ht.2).trans hB
+  have hgradient := weighted_gradient_lower H' w B
+    (fun t ht => contDiffAt_frozenTiltedLogHamiltonian β α 0 V ∅ 0 S z (t • B)
+      ((hseg t ht).trans hsmall) (fun i hi => (hz i hi).trans hsmall))
+    (fun t ht => frozenTiltedLogHamiltonian_weighted_gap hα hα8 hβ hthermal V
+      (fun p => (hV p).trans hθV) ∅ 0 S z (fun i hi => (hz i hi).trans hr)
+      le_rfl (by positivity [curvedHessianRate_pos hα j]) o (t • B) B ((hseg t ht).trans hr))
+  rw [heq] at hgradient
+  have hmass := weighted_mass_le_force_row H w B hγ hw hgradient hstat
+  have hsingle : ‖B o‖^2 ≤ mass (scale w B) := by
+    have h := single_le_sum
+      (fun i (_ : i ∈ (univ : Finset S)) => sq_nonneg ‖scale w B i‖) (mem_univ o)
+    simpa only [mass, scale, w, rootWeight_self, one_smul] using h
+  exact (mul_le_mul_of_nonneg_left hsingle (sq_nonneg γ)).trans hmass
+
+end TrialForces
+
 end Mettapedia.QuantumTheory.YangMills.WilsonCenteredHistoryMoment

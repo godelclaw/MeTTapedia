@@ -2009,6 +2009,7 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonCenteredHistoryMoment.setIntegral_centeredRootMark_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonCenteredHistoryMoment.exists_current_centered_moment_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonCenteredHistoryMoment.exists_current_centered_source_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonCenteredHistoryMoment.stationaryCenter_trial_force_row_le
 
 #check Mettapedia.QuantumTheory.YangMills.MaxwellRootChartCalibration.fine_rooted
 #check Mettapedia.QuantumTheory.YangMills.MaxwellRootChartCalibration.conditional_minimum
