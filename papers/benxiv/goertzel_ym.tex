@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c762eee788ac6b13325692616db9d382692014a2/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c762eee788ac6b13325692616db9d382692014a2/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c762eee788ac6b13325692616db9d382692014a2/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c762eee788ac6b13325692616db9d382692014a2/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ad690775a2566c12a2c581b4b66711ebbaa53e64/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ad690775a2566c12a2c581b4b66711ebbaa53e64/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ad690775a2566c12a2c581b4b66711ebbaa53e64/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ad690775a2566c12a2c581b4b66711ebbaa53e64/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -334,7 +334,10 @@ For the dense parity family a gauge-covariant trial now fills each
 erased link from the exterior by at most five ordered links. The
 actual/reference quotient with that trial admits a local bad-seed
 bound with the good cuts present, including four ordered contacts
-\eqref{eq:ym-detour-bad-activity}.
+\eqref{eq:ym-detour-bad-activity}. The incoming detour ratio
+has a supported factorization, with a small long-bond row and
+a local cost for each short group
+\eqref{eq:ym-detour-supported-interface}.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -33412,11 +33415,303 @@ fiber partition. The factor \(e^{-H(U^\dagger)}\) uses a
 different trial from an aligned reset. The quotient of the
 aligned and detour partitions is the expectation of
 \(\exp(H(U^\dagger)-H(U^{\rm aligned}))\) under the normalized
-detour law. Estimating that factor for the aligned construction,
-or controlling the support of the detour comparison in a
-connected sector reconstruction, remains necessary. Equation
+detour law. Equation
 \eqref{eq:ym-detour-bad-activity} handles one dense parity
 family at the first incoming integration.
+
+
+\paragraph{Supported detour factors for the full older marginal.}
+\label{par:ym-detour-supported}
+Keep the first incoming width \(4\beta\),
+\(H=-\log W_1-\beta'E^\natural\) and \(0\leq\beta-\beta'\leq b\).
+Use the frozen \(\eta,p,\theta\), and fix \(K\geq21\).
+We first express \(H\) on the domain with all current
+plaquette chords at most \(K\theta\). This includes
+curved fields and all flat holonomies.
+
+For a current support \(S\), let \(\widehat S\) consist of \(S\)
+and every link read by a possible detour of a link in \(S\).
+Use this same enlarged support for every mask of the given parity.
+In \ymlean{WilsonErasureDetour}, \path{card_readClosure_le} and
+\path{treeLength_readClosure_le} verify
+\[
+ |\widehat S|\leq6|S|,\qquad
+ \tau_{\rm S}(\widehat S)\leq\tau_{\rm S}(S)+10|S|.
+\]
+Each added link is within two of a member of \(S\), and
+\path{complete_agreeOn_readClosure} verifies that the completed
+field on \(S\) reads just \(\widehat S\) and the bits of \(D\) on \(S\).
+Enlargement commutes with union and keeps intersections.
+Write \(W_t(Q)=e^{t\eta(|Q|+\tau_{\rm S}(Q))}\).
+For labels with older links, project them to the current lattice
+by the parent cell of the link base, retaining the current inputs
+themselves. Projection is nonexpanding in the circle-sup metric
+on lattice bases, and there are at most sixteen older links
+of a given direction over a current link. The projected
+older labels can be kept as connectors.
+
+For each coefficient with declared support \(Q\), use
+\[
+ {\cal J}_{4,\beta}(h;Q)=
+ \sum_{m=0}^4\frac{\beta^{-m/2}}{m!}
+ \sum_{\mathbf w\in Q^m}
+ \sup_{\text{admissible fields and unit frames}}|D_{\mathbf w}h|.
+\]
+The rotations are ordered and include repeated links.
+There is a common list of coefficients \(h_\lambda\),
+each reading only its declared support \(S_\lambda\), and
+a field-independent scalar \(c_{\beta,L}\) such that
+\begin{equation}\label{eq:ym-detour-supported-prior}
+ H(U)=c_{\beta,L}+\sum_\lambda h_\lambda(U),\qquad
+ \sup_\ell\sum_{\lambda:\ell\in\widehat S_\lambda}
+   W_{5/2}(\widehat S_\lambda)
+   {\cal J}_{4,\beta}(h_\lambda;S_\lambda)\leq C(1+p)^2 .
+\end{equation}
+After fixing \(K,b,p_0\), the constants and coupling floor
+precede volume, fields, masks, parity and frames.
+
+\emph{The one-kernel inverse.}
+For each \(U\) use the fixed relative older group coordinates
+at \(\operatorname{referenceLift}U\). The relative coordinates,
+angular caps and Haar measures stay fixed in the \(U\) probes.
+This is a separate Haar translation in each integrated coordinate.
+At alignment the averaged mean is the unit current link and
+the kernel scalar is independent of \(U\). By
+\path{holonomy_referenceLift}, each aligned fine plaquette is
+trivial or carries one actual current plaquette, including at seams.
+
+Let \(\mathcal H_\beta(x;U)\) be the exact log-Haar cost for
+regular older logs \(x\). In its quadratic at zero put
+\(f=\beta^{-1}D_x\mathcal H_\beta(0;U)\) and
+\(P=\beta^{-1}D_x^2\mathcal H_\beta(0;U)\).
+The first responses of the aligned normalized kernels and the
+Haar log density vanish. The Wilson first response contains
+an inherited curvature chord, and its value is half that
+chord squared. Thus \(f\) has supported row \(O(\theta)\) and
+the field-dependent part of \(\mathcal H_\beta(0;U)\) has row
+\(O(\beta\theta^2)\). These are also absolute Taylor row bounds
+in ordered probes of radius \(c\theta\) for fixed \(c>0\).
+Use the regular analytic branch at the unit means, as in
+\hyperref[par:ym-supported-curved-stationary]{the curved
+stationary expansion}. The primitive stencils have bounded
+supports, so the constants for these probes precede volume.
+
+Use the one-layer classical lower bound at alignment and
+the upper bound \(256\). If \(216K\theta\leq h/8\) with
+\(h=\mathtt{curvedHessianRate}(4,0)\), the interval is
+\([g,256]\), \(g=7h/8\). It contains \(1\), hence also
+covers identity-padded free masks and their segments to identity.
+Apply the polynomial inverse of
+\hyperref[par:ym-sourced-supported-inverse]{the supported
+inverse construction} with \(N=10^6\).
+Since \(\mathtt{confinementFactor}(4,0)=131088\) and
+\(\pi<22/7\), \(\sqrt{g/256}\geq64/N\).
+The residual has operator norm at most \(2e^{-128}\).
+Group each polynomial block on its radius-\((4N+16)\) halo.
+For \(J=(8N+33)^4\) its original cost is at most \(8J+16\),
+and there are at most \(833(8N+1)^4\) blocks per row or column.
+Projection and detours give a cost at most \(16(8J+16)\).
+The frozen bounds give
+\[
+ 6\eta\cdot16(8J+16)<1,\qquad
+ 2\cdot833(8N+1)^4<e^{99}.
+\]
+Thus the residual row and column at enlarged weight \(W_6\)
+are less than \(1/4\). The incidence row of the grouped
+polynomial is finite since the halo is fixed. In a product
+of \(j\) residual blocks it costs at most \(j(1/4)^{j-1}\)
+times the single-block incidence row. The resulting supported
+inverse stays bounded after the local \(O(\beta^{-1})\)
+radial and Haar terms, and the \(O(\theta)\) probe perturbation,
+by the supported Neumann identity. All mask bits keep the
+same support labels. The trace integral along the segment
+from identity gives \(\log\det P_m\) with its full
+retained-field dependence.
+
+\emph{The exact older angular complement.}
+Use the common quadratic \eqref{eq:ym-mask-schur}.
+The all-free trial \(x_*=-P^{-1}f\) has row \(O(\theta)\),
+and its quadratic cost is
+\(\mathcal H_\beta(0;U)-\beta f^{\mathsf T}P^{-1}f/2\).
+The latter has field-dependent row \(O(\beta\theta^2)\).
+For the older smooth caps take \(\bar p=\Lambda p\),
+\(\bar\theta=\Lambda\theta\), with fixed \(\Lambda\)
+large enough for the trial, inherited chords and probe radius
+to fit the smaller thermal class. There are no external
+older pins or sources in the full \(W_1\)-integral.
+In an angular sector the original halo placeholders obey
+the two-threshold rule of \eqref{eq:ym-smooth-angular-partition}.
+
+The masked pressure construction
+\eqref{eq:ym-mask-normalization}--\eqref{eq:ym-mask-pressure-row}
+uses the actual Gaussian marginal on the live roots.
+Use enlarged supports for the coefficients multiplying
+that marginal. They preserve each support union in
+the determinant, covariance and Taylor products.
+The near covariance truncation by enlarged support cost
+still has range at most its threshold. At threshold
+\(O(\log(2+\bar p))\) the halo has at most
+\(C(1+\log(2+\bar p))^4\) links per activated root.
+The enlarged labels leave the integrated marginal
+dimensions and forest endpoint counts unchanged.
+Use weights \(W_{9/2},W_{7/2},W_3\) in place of
+\(W_4,W_3,W_{5/2}\) in the masked regular-pressure
+and raw angular-label estimates. This keeps all of their
+successive weight margins. The regular pressure has
+enlarged \(W_3\) row bounded by
+\[
+ C\left(D_{\bar p}^{\,3}(1+\bar p)^3/\sqrt\beta+
+               D_{\bar p}e^{-c\bar p^2}\right),\qquad
+ D_{\bar p}=\exp\big(C'(1+\log(2+\bar p))^4\big).
+\]
+The cubic remainder and the one-root cap deficit give
+the two terms in this bound. Probes of radius proportional
+to \(\theta\) have \(\beta^{-1/2}/\theta=1/p\leq1\).
+The padded probe budget pays the four ordered jets,
+with the spare support moment absorbing finite powers
+of support counts.
+
+The smooth angular decomposition keeps the full Haar
+complement. No original primitive factor crosses from a
+rough core to the free set across its guard. The rough free-zero
+terms are literal finite-stencil functions of the rough group
+letters, with the four real kernel contact bounds valid also
+at zero means. For the full-group estimate use the ray proof
+of \eqref{eq:ym-smooth-sector-density} at the aligned curved
+field. The inherited plaquettes pay \(K\theta\) and the trial
+shift costs \(O(\theta)\) in the relative centered bound.
+The normalized radial estimate is unchanged.
+The score at \(x_*\) costs \(O(\beta\theta^2+\theta)\),
+and \eqref{eq:ym-angular-trial-displacement} charges its
+integrated cost to the changed halo. This is the one-layer
+specialization of the smooth angular bound with the same
+Haar factors and a positive exponent in \(\bar p^2\).
+Using angular guard \(R=\lceil C_R(1+\log\beta)\rceil\),
+the \(W_3\) raw-label row \(C(1+\beta)^4\) gives the small
+long row at \(W_{5/2}\) with the same size penalty.
+The vertex support cost is \(O((1+R)^4)\) per core root.
+Choose \(\Lambda\) large enough to pay it from the
+\(\bar p^2\) birth exponent. The cap ratios and all support
+constants are fixed before this choice.
+The connected count of \eqref{eq:ym-angular-connected-row}
+and the hard-core specialization of
+\cite[Theorem~1 and (5)]{ueltschi-cluster-expansions}
+give the full angular log correction with enlarged
+\(W_{5/2}\) jet row \(Ce^{-c'\bar p^2}\).
+No physical good-cut factor enters this older integral.
+All terms in the determinant and pressures retain their
+actual field dependence, including on flat holonomies.
+Together with the quadratic this gives the asserted
+row for \(-\log W_1\).
+
+For \(E^\natural\) keep the short Wilson term and every
+integer pair. A pair of cost \(q=2(|k|_1+|h|_1)+8\)
+has current support \path{integerPairEdges}, with cardinality
+and Steiner length at most \(q\) by the results in
+\ymlean{WilsonConditionalWinding}. The enlarged cost
+is at most \(17q\) and the \(W_{5/2}\) exponent is at
+most \(85\delta q/2048<\delta q/16\) for
+\(\delta=\mathtt{factorDecayRate}\).
+The slack pays all finite powers of \(q\) in the placement
+and jet sums using \eqref{eq:ym-winding-fourth-length}.
+A new incidence mark gains only a fixed radius-two count.
+The two undifferentiated transported curvature chords
+are bounded by \(K\theta\). The jets per unit coefficient
+cost \(O(\theta^2)\) at order zero, \(O(q\theta)\) at
+order one and \(O(q^m)\) at orders \(2\leq m\leq4\).
+With \(\beta'\leq\beta\) this gives the \(O((1+p)^2)\)
+thermal row and completes \eqref{eq:ym-detour-supported-prior}.
+
+\paragraph{Short and long factors of the dense detour ratio.}
+Return to \(J_G>0\) and the flat outgoing retention of
+\hyperref[par:ym-dense-detour]{the dense comparison}.
+The detour fields all lie in the domain just proved.
+Put \(j_\lambda(D)=h_\lambda(U)-h_\lambda(T_DU)\).
+It vanishes unless \(S_\lambda\) meets \(D\) and reads
+only \(\widehat S_\lambda\) and \(D\cap S_\lambda\).
+The detour chain rule sums over the original slots
+and the local slots of words of length at most five.
+A slot derivative on a completed link reads at most six
+input links. For each partition of up to four ordered
+slots the induced frame coefficients are bounded uniformly.
+Summing over the new slots therefore costs a fixed factor
+per old word, and extra slots have thermal factors at
+most one. The enlarged jet row of \(j_\lambda(D)\)
+is at most \(C(1+p)^2\) at \(W_{5/2}\), also at
+coincident links.
+
+Set \(b_0=\eta/8\) and
+\(R_\beta=\lceil16\eta^{-1}\log(2+p)\rceil\).
+A label is long if
+\(|\widehat S_\lambda|+\tau_{\rm S}(\widehat S_\lambda)|>R_\beta\).
+Its total row satisfies
+\begin{equation}\label{eq:ym-detour-long-row}
+ \sup_\ell\sum_{\lambda\ {\rm long}:\ell\in\widehat S_\lambda}
+     W_2(\widehat S_\lambda)e^{2b_0|\widehat S_\lambda|}
+     {\cal J}_{4,\beta}(e^{j_\lambda(D)}-1;\widehat S_\lambda)
+     \leq C(2+p)^{-2}.
+\end{equation}
+The exponent margin \(\eta/4\) gives
+\(C(1+p)^2e^{-\eta R_\beta/4}\) for the logarithm row.
+It also bounds each logarithm's jet majorant \(B_\lambda\).
+The ordered product rule with factorial weights then
+gives \(e^{B_\lambda}B_\lambda\) for its Mayer difference.
+
+Join links of \(D\) at distances at most \(2R_\beta\)
+and write \(D_\alpha\) for the components. A short
+label meets at most one component. Let \(L_\alpha\)
+sum its short \(j_\lambda(D_\alpha)\) factors and put
+\(N_\alpha=N_{R_\beta}(D_\alpha)\) for the union of the
+balls of that radius. This carries their whole support.
+The scalar detour comparison and the long tail give
+\[
+ \sup |L_\alpha|\leq
+   \bigl(\epsilon_\beta+C(1+p)^2e^{-\eta R_\beta/4}\bigr)|D_\alpha|.
+\]
+The sum of the positive-order jet bounds is at most
+\(C(1+p)^2|D_\alpha|\). For \(e^{L_\alpha}\) the product
+rule costs \(e^{\sup L_\alpha}\) times a degree-four
+polynomial in that sum. The cost of the support is
+\(O((1+R_\beta)^4)|D_\alpha|\), by spanning each
+box locally and joining the bases of the component.
+Since \((1+R_\beta)^4=o(p^2)\), every fixed
+\(\varepsilon>0\) has a uniform coupling floor with
+\begin{equation}\label{eq:ym-detour-short-price}
+ W_2(N_\alpha)\,{\cal J}_{4,\beta}(e^{L_\alpha};N_\alpha)
+       \leq e^{\varepsilon p^2|D_\alpha|}.
+\end{equation}
+In particular the polynomial cost of the jets is
+charged to the group once, after taking the scalar
+bound on the actual short sum.
+
+The exact factorization on the common cut support is
+\begin{equation}\label{eq:ym-detour-supported-interface}
+ \frac{P_D^\dagger}{A}
+    =\prod_\alpha e^{L_\alpha}
+       \prod_{\lambda\ {\rm long}}
+          \bigl(1+(e^{j_\lambda(D)}-1)\bigr).
+\end{equation}
+A selected long label joins all components it reads in
+the mask, keeping its other physical inputs.
+The same estimates hold with \(-L_\alpha,-j_\lambda\),
+giving the reverse ratio on the same support.
+If \(D\) consists of links of the marked seeds \(X\),
+then \(|D|\leq16|X|\) by counting the four base links
+and the twelve links one step away for each seed.
+For held probes in the union of the declared short-group
+supports the size bound in \eqref{eq:ym-detour-bad-activity}
+holds after enlarging the fixed constant. Its integrated
+jet bound therefore pays the short factors, with
+their product of support weights, by spending at most
+\(16\varepsilon p^2|X|\) of the exponent.
+The factorial norms account for the product rule, and
+the same kept or uncut denominator is used.
+Absolute convergence on the finite torus gives this
+identity under the literal Haar integrals with their
+common cuts. This prices the incoming interface in
+the support norm. The exact current reference partition,
+its inverse with jets, and the reconstruction across
+mixed physical sectors still enter the signed reserve.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -41210,7 +41505,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/c762eee788ac6b13325692616db9d382692014a2/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{c762eee788}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/ad690775a2566c12a2c581b4b66711ebbaa53e64/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{ad690775a2}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -41560,6 +41855,11 @@ in \ymlean{WilsonMatchedCollar} verifies the exact comparison
 integral \eqref{eq:ym-detour-fiber-normalizer}. The normalized
 bad-seed estimate \eqref{eq:ym-detour-bad-activity} uses these
 ingredients analytically under the dense cuts.
+The cardinality, Steiner cost and exact reads of the
+enlarged supports are Lean-checked. The full older
+pressure and the short/long factorization
+\eqref{eq:ym-detour-supported-prior}--\eqref{eq:ym-detour-supported-interface}
+use the analytic angular expansion and trace identities.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
@@ -44015,6 +44315,30 @@ would require matching the Wilson bare sequence and the
 renormalized insertions, including their mixing and spacetime
 normalizations. A positive mass gap and uniqueness across volume
 subsequences remain open in that construction.
+The November assessment \cite{ym-working-group-november}
+checks a stronger perturbative comparison on a common
+Wilson construction, field frame and measured coupling.
+It bounds each finite-order remainder on compact separated
+sets of configurations. Identification of the submitted
+reference with conventional perturbation theory is still
+under review. This comparison leaves the same infrared
+questions open.
+
+The October Lean source gives a local normalization comparison
+target of direct relevance to the supported detour argument.
+Its \path{YM/RG/Activities.lean} keeps the flag inventory and
+the full reads of an activity, with disjoint exact covering
+in the gas. Its \path{YM/SectorNext/GAUSSIAN_SECTOR_CHANGE/Windows.lean}
+approximates an inverse by taking a principal inverse column
+on each local window and symmetrizing. The window theorem
+requires a symmetric precision with a uniform gap and
+weighted absolute rows and columns, a uniform counting row,
+and windows containing the prescribed metric balls.
+It gives a volume-uniform exponentially small inverse error
+and a positive gap for the symmetrized approximation at
+sufficient radius. For the present route the analogous
+reference windows must still price the exact nonlinear
+fiber and its normalized cut factors.
 
 Goswami's classical background construction \cite{goswami-background}
 concerns two-dimensional SU($n$) site fields, hard logarithmic averaging
@@ -44600,6 +44924,11 @@ OpenAI, \emph{Construction of Pure Yang--Mills}, Lean submission,
 Yang--Mills Working Group, \emph{Validation of the OpenAI
 Yang--Mills Construction}, 10 November 2026, Theorems~4.1, 5.1 and 6.1.
 \url{https://github.com/yang-mills-group/YM/blob/main/docs/assessment-1.pdf}.
+\bibitem{ym-working-group-november}
+Yang--Mills Group, \emph{OpenAI Yang--Mills: November assessment},
+25 November 2026, Sections~1--3.
+\href{https://github.com/yang-mills-group/submissions/blob/main/docs/assessments/november-4-assessment.pdf}
+ {Assessment of the 4 November submission}.
 \bibitem{bco-block} L.~Bertini, E.~N.~M.~Cirillo and E.~Olivieri,
 \emph{Renormalization Group Transformations under Strong Mixing Conditions:
 Gibbsianness and Convergence of Renormalized Interactions} (1999),

@@ -1808,9 +1808,12 @@ In the dense parity family an exterior path of at most five links
 completes any erased link with chord error at most `2 * theta`.
 The original normalized reference integral with this trial has an
 analytic volume-uniform bad-seed bound through four ordered contacts
-at flat retention and first Wilson entry. The running signed reserve,
-connected sector reconstruction and general aligned-trial path ratio
-remain open.
+at flat retention and first Wilson entry. Lean checks the exact reads
+and size and tree-length costs of the enlarged support. The analytic
+full older marginal then gives short detour factors paid by the seed
+price and long factors with a vanishing weighted incidence row.
+Current reference normalization across mixed sectors and the running
+signed reserve remain open.
 
 ## Status discipline
 

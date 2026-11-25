@@ -5041,6 +5041,14 @@ trial. For the first two-kernel law at flat retention the manuscript
 bounds the resulting dense-cut bad-seed activity through four ordered
 current-link contacts. The comparison keeps the full conditional
 reference, its vacuum and both kernel normalizations.
+`complete_agreeOn_readClosure` identifies the detour's physical
+reads and mask bits. The enlarged support of `S` has at most
+`6 * S.card` links and tree length at most
+`treeLength S + 10 * S.card`. The analytic older pressure uses
+this enlargement in its coefficient norm. In the dense parity
+sector it gives an exact incoming ratio with local short factors and
+summable long factors, including the four ordered jets. The current
+reference denominator retains its own interface obligations.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group
