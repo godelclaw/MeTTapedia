@@ -4836,6 +4836,19 @@ and current pins. The matched insertion, including four local
 ordered cutoff and weight contacts, costs at most
 `exp(-c * p^2 * card X + C * beta * B_X)`. Here `B_X` is the
 exponentially weighted retained plaquette curvature squared.
+The reverse ratio for this particular uncut comparison grows at
+least as `exp(9 * beta * L^4 / 40)` on a flat retained field of
+side `L >= 3` at large coupling. Lean verifies the strict-trial
+implication from the literal first-entry cost. The periodic input
+uses rational group values and exact interval arithmetic. A second
+trial shows exponential growth with an exterior good cutoff.
+The [weighted cutoff induction](../../ProbabilityTheory/CutoffAvoidance.lean)
+compares the actual good-cut partitions using uniform exterior
+one-mark bounds. With a small retained-curvature debit and a free
+halo around each tested cell, the analytic Wilson application
+preserves the one-sided scalar insertion price with arbitrary
+finite physical good cuts. The exactly cut reference partition
+remains in the quotient.
 Spatially supported connected activities, their sector-dependent
 normalizers and the running step remain open.
 

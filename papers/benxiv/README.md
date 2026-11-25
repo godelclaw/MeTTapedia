@@ -1667,8 +1667,16 @@ pins. With a full logarithmic collar free and thermal curvature on
 the retained halo, the unresummed physical insertion and four local
 ordered contacts have a thermal price with an explicit retained
 curvature debit. The same-variable reference partition fluctuates
-with the collar inside the exact comparison integral. The full
-connected sector expansion and running-step estimates remain open.
+with the collar inside the exact comparison integral. An exact
+periodic trial rules out the reverse normalization for this
+comparison, including with a physical exterior good cutoff. The
+variational implication is Lean-checked and the finite witness
+uses rational arithmetic. At flat retention or with a sufficiently
+small local retained-curvature debit, a weighted cutoff induction
+gives the one-sided scalar bound after imposing any number of
+physical good cuts in the enlarged free halo. Both exact cut
+partitions are kept. The full connected sector expansion and
+running-step estimates remain open.
 
 ## Status discipline
 

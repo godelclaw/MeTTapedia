@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/901a4e90967c4e2bbf827f56bda26398994e45e4/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/901a4e90967c4e2bbf827f56bda26398994e45e4/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/901a4e90967c4e2bbf827f56bda26398994e45e4/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/901a4e90967c4e2bbf827f56bda26398994e45e4/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/bf8291c98151bb6663376c8d027777e665fcbec1/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/bf8291c98151bb6663376c8d027777e665fcbec1/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/bf8291c98151bb6663376c8d027777e665fcbec1/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/bf8291c98151bb6663376c8d027777e665fcbec1/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -247,10 +247,13 @@ allows arbitrary distant fields when the reference curvature and pins
 are thermal within a logarithmic distance of each source face.
 On thermal collars the source change of the completed-reference
 quotient has the same bound after retaining both minimum shifts.
-An unresummed physical insertion now has a bound with the
-whole logarithmic collar integrated at Wilson entry, allowing
-arbitrary distant data and a local retained-curvature debit.
-The reference partition varies with the collar inside the integral.
+At Wilson entry, integrating the logarithmic collar gives a
+physical insertion bound with a local retained-curvature debit
+and arbitrary distant data. Its reference partition varies with
+the collar. A periodic trial at flat retention makes the reverse
+ratio grow exponentially. When the retained debit is small,
+an induction on the good cutoffs gives a one-sided bound
+with the exact cut partitions.
 Connected normalization and iteration remain open.
 
 In the v14 factor ledger, the new estimates address fluctuation control
@@ -25658,6 +25661,330 @@ supported expansion of the varying factor,
 and changes of normalization under other
 physical sectors.
 
+\paragraph{A periodic obstruction to the reverse collar bound.}
+\label{par:ym-collar-reverse-obstruction}
+Use the actual matched partition
+\eqref{eq:ym-varying-trial-normalizer}, flat retained
+field \(V=1\), all current roots free, and no source.
+Take the retained side \(L\geq3\), the current side
+\(2L\) and the older side \(4L\). The set \(X\) of
+physical seeds consists of the current cells of parity
+\((1,0,0,0)\). The core \(D\) is precisely the union of
+the rooted supports of their six plaquettes, as
+before. For \(U^\circ\) erase just these roots. Use
+both widths \(4\beta\) and first take \(\beta'=\beta\).
+For \(W,U\) on adjacent scales write
+\[
+ g(W\mid U)=\sum_l
+  \bigl(\|M_l(U)\|-\langle W_l,M_l(U)\rangle\bigr).
+\]
+Here \(M_l\) is the actual mean of the sixteen ordered
+paths, including at zero mean. After reinstating
+the older Haar variable \(Y\), the comparison has
+classical cost
+\begin{equation}\label{eq:ym-collar-reverse-trial-cost}
+ C_*(Y,U)=S_W(Y)+4g(U^\circ\mid Y)
+             +E^\natural(U)-E^\natural(U^\circ)+4g(1\mid U).
+\end{equation}
+Indeed it uses the old weight at the core trial and
+the ratio of the actual reference weights at \(U\)
+and \(U^\circ\). The outgoing kernel at the trial
+cancels and the outgoing kernel at \(U\) remains.
+This is the full comparison with its fluctuating
+collar factor. The classical actual cost instead has
+the old kernel at \(U\) and the outgoing kernel
+at \(U\). Its terms are nonnegative.
+
+\emph{Strict trials with exact group values.}
+The first trial is periodic with sides two and four
+on the current and older lattices, respectively. A
+second trial uses the same periods and has every
+plaquette exactly flat at the additional current
+cell parity \((0,0,1,1)\). Its plaquette root support
+is disjoint from \(D\). Tree links are one on both
+scales. The remaining links take values in one
+Cartan circle. The tabulated values are unit complex rationals
+\[
+  \pm\frac{1024^2-k^2+2\mathrm i\,1024 k}{1024^2+k^2},
+       \qquad k\in\mathbb Z,\quad |k|\leq1024 .
+\]
+For the second trial one upper-face edge per plane
+of the good cell is set to the exact group product
+that closes the face. The six chosen edges enter
+distinct face equations. The
+\href{https://github.com/godelclaw/MeTTapedia/blob/ea95a3acc2eddd1d108f5edb2f57c213363a15b5/tools/yang-mills/matched_collar_reverse_trial.json}{trial data}
+lists the roots in lexicographic site and direction
+order. An integer \(k+3072\) denotes the negative
+sign. The
+\href{https://github.com/godelclaw/MeTTapedia/blob/ea95a3acc2eddd1d108f5edb2f57c213363a15b5/tools/yang-mills/matched_collar_reverse_trial.py}{arithmetic certificate}
+checks the root supports, ordered endpoints, unit
+norms and the exact flat faces. In both trials each
+seed has a plaquette with squared chord greater
+than \(1/4\).
+
+To evaluate the incoming and outgoing terms in
+\eqref{eq:ym-collar-reverse-trial-cost}, the two
+connector products of each path are exactly one
+in these tree coordinates. The certificate
+multiplies the remaining ordered links and sums
+the sixteen words. It uses rational arithmetic
+for the real pairings and an integer square root
+of the scaled squared norm to enclose the norm.
+It sums the old Wilson plaquettes in the full
+period-four pattern.
+
+For the reference, Cartan conjugation leaves both
+coordinates of the translated curvature chord
+unchanged. The absolutely convergent integer
+Fourier series can be evaluated on the sixteen
+sign characters. On frequency \(f\in\{0,1\}^4\)
+its squared factor plus the Wilson reserve is
+\(C_{\mu\nu}(0)=1\) at zero. For \(k=\sum f_\mu>0\)
+the width-four covariance diagonal is
+\(v_\mu=1/4+1/[8k(1+f_\mu)]\), giving
+\[
+ C_{\mu\nu}(f)=\frac{v_\mu^{-1}v_\nu^{-1}}
+                         {4\sum_a f_a v_a^{-1}} .
+\]
+These are the same coefficients as in the periodic
+incoming trial. If \(c_p\) denotes the current
+quaternion chord, the trace in a plane is
+\(\sum_f C_{\mu\nu}(f)|\sum_x(-1)^{f\cdot x}c_{x,\mu\nu}|^2/32\),
+by Parseval on the sixteen sites. Both real
+coordinates of the Cartan chord are included.
+This evaluates the complete winding reference.
+
+In units of \(2^{-64}\) the certified upper bounds
+for \(C_*\) per retained cell are
+\[
+ \begin{array}{lr}
+  \text{first trial} & -8732482014464967368\\
+  \text{trial with exterior flat plaquettes} & -5658785193789088418 .
+ \end{array}
+\]
+They are strictly below \(-9/20\) and \(-3/10\)
+per retained cell, respectively. The period
+patterns repeat on the stated physical tori, so
+every cost is multiplied by \(L^4\).
+The interval endpoints are obtained by outward
+rounding the rational sums and norm bounds.
+The finite arithmetic and the period-to-torus
+dictionary here are outside Lean.
+
+\emph{Partition implication.}
+Divide both partitions by their common aligned
+kernel factors. The exact actual cost is
+nonnegative by the relative normalized kernel
+lower bound, hence \(Z_A\leq1\) in these units.
+For the comparison the exact cost is at most
+\(\beta C_*+N\operatorname{kernelCorrection}(4\beta)\),
+where \(N\) is the number of kernel rows in
+the two fixed layers. The correction is
+\(o(\beta)\) uniformly in the field at fixed geometry.
+A fixed open Haar neighborhood of the first
+trial has positive mass and still has
+\(C_*<-3\delta/4\), where \(\delta=(9/20)L^4\).
+For large enough \(\beta\) on this neighborhood
+the exact cost is below \(-5\beta\delta/8\).
+The neighborhood mass is eventually at least
+\(e^{-\beta\delta/8}\). Thus
+\begin{equation}\label{eq:ym-collar-reverse-divergence}
+ Z_*/Z_A\geq \exp((9/40)\beta L^4).
+\end{equation}
+Lean checks the partition implication for the
+literal continuous first-entry weights in
+\path{reverse_trial_partition_ge_of_negative_cost}
+of \ymlean{WilsonMatchedCollar}, taking the finite
+geometry and a strict classical trial as inputs.
+
+For the second trial, impose the good cutoffs on
+all cells of parity \((0,0,1,1)\). Their product
+\(J_\theta\) depends only on the collar and can
+multiply both exact weights. Take a product of
+Haar balls of radius \(\beta^{-1}\) about the
+second trial on the older and current coordinates.
+At fixed geometry its mass is bounded below by
+a positive constant times \(\beta^{-d}\) for
+the finite real coordinate dimension \(d\),
+using the bounded positive Haar chart density
+near a center. On the balls the good cutoffs
+are one for large \(\beta\), since the six
+chords at each good cell are \(O(\beta^{-1})\)
+and \(\theta=p/\sqrt\beta\).
+The bad cutoff is also one at every seed
+there by the strict witness. Thus the same
+proof at \(\delta=(3/10)L^4\) gives a lower
+bound \(\exp((3/20)\beta L^4)\) for
+\[
+ \frac{\int J_\theta M_X \lambda(y)R_f(y,u)\,du\,dy}
+      {\int J_\theta A(y,u)\,du\,dy}.
+\]
+The true denominator is positive by the Haar
+neighborhood and bounded above by one in the
+same vacuum units. Both strict trials also
+give exponential growth at a bounded
+additive decrement of \(\beta'\) from \(\beta\),
+since the added cost is uniformly bounded
+at fixed geometry. This last statement and
+the cutoff extension use the full Haar costs
+analytically.
+
+The obstruction applies to reverse normalization of
+the auxiliary comparison with the specified core
+trial and collar. The one-sided physical insertion
+bound \eqref{eq:ym-varying-trial-activity} uses the
+opposite direction. Connected reconstruction
+requires control of the actual sector weights and
+their interfaces, including the effect of the
+cutoff domains.
+
+For a cutoff on held variables there is an exact
+one-sided consequence of \eqref{eq:ym-varying-trial-activity}.
+At a fixed retained field, write \(\xi\) for the
+roots outside the free set \(\Gamma\), and set
+\(I_X(\xi)=\int M_X(y,u)A(y,u)\,du\,dy\).
+The bound on \(I_X(\xi)/Z_*(\xi)\) is uniform in
+\(\xi\). Thus any nonnegative weight \(J(\xi)\)
+with positive finite reference integral satisfies
+\[
+ \frac{\int J(\xi) I_X(\xi)\,d\xi}
+      {\int J(\xi) Z_*(\xi)\,d\xi}
+ \leq \exp(-c p^2|X|+C\beta B_X(V)).
+\]
+Both integrals keep the same exterior weight.
+A cutoff reading a free root must remain inside
+the integrals, with its effect on the corresponding
+sector normalization accounted for.
+
+\paragraph{Good cutoffs under the actual collar law.}
+\label{par:ym-collar-cutoff-avoidance}
+There is a one-sided bound even when the good
+cutoffs read free roots. Use the preceding
+sourced entry weight \(A\) at fixed retained field
+and fixed exterior. Let \(X,G\) be disjoint finite
+sets of bad seeds and good cells with \(X\) nonempty. Take the free
+current and retained regular halos to have
+projected radius \(34R+2\) about \(X\cup G\).
+As before the older Haar layer is complete.
+Require for every \(z\in X\cup G\) that
+\begin{equation}\label{eq:ym-collar-cutoff-small-debit}
+ C\beta B_{\{z\}}(V)\leq c p^2/2 .
+\end{equation}
+Here \(c,C\) are the constants from the centered
+witness estimate before comparison with \(Z_*\).
+The condition holds at all flat retained fields.
+It also holds when every retained chord is at most
+\(\varepsilon_0\theta\) for a fixed sufficiently
+small \(\varepsilon_0>0\), by the uniform
+exponential volume sum.
+
+Write \(g_z=\chi_{{\rm good},z}\) and
+\(J_H=\prod_{z\in H}g_z\). The cut actual and matched
+partitions are \(Z_A(H)=\int A J_H\) and
+\(Z_*(H)=\int \lambda R_f J_H\). They use the same
+cutoff, and the matching factor and reference
+weight are the ones in
+\eqref{eq:ym-varying-trial-normalizer}.
+The following argument bounds the ratio with these
+literal partitions.
+
+For a probability space and a finite family
+\(0\leq g_z\leq1\), put \(Z(H)=\mathbb E J_H\).
+Suppose that for each \(z\), any \(F\) outside \(z\)
+and its neighborhood \(N_z\) satisfies
+\(\mathbb E[(1-g_z)J_F]\leq\epsilon Z(F)\).
+If \(|N_z|\leq D\) and \(0<r\leq1\) satisfies
+\(\epsilon\leq(1-r)r^D\), then
+\[
+ Z(H)\geq r^{|H\setminus F|} Z(F)
+ \qquad(F\subseteq H).
+\]
+To prove this, induct on \(|H|\) for the insertion
+of a single \(z\notin H\). For \(F=H\setminus N_z\)
+the preceding insertion bounds give
+\(Z(H)\geq r^D Z(F)\). Since \(J_H\leq J_F\),
+the mass removed by inserting \(z\) is at most
+\(\epsilon Z(F)\leq(1-r)Z(H)\).
+Telescoping gives the displayed inequality.
+This is the avoidance induction of the
+lopsided local lemma \cite{erdos-spencer-lopsided}
+applied directly to soft cutoffs. The integral
+bound and its marked ratio are checked in
+\ymprob{CutoffAvoidance}.
+
+For the Wilson application, a cell cutoff reads
+only the rooted links of its six plaquettes.
+Let the neighborhood include all marks whose
+supports meet the projected \(24R\) free halo
+of the tested mark. A cutoff outside that
+neighborhood is a multiplier in the held
+coordinates. Condition on those coordinates,
+use the centered witness estimate and
+\eqref{eq:ym-collar-cutoff-small-debit}, then
+integrate the held variables with the same
+multiplier in both integrals. This gives the
+one-cell input with failure mass at most
+\(e^{-c p^2/2}\). The same argument applies to
+a test cap on one current root, equal to one inside
+angle \(K\theta/2\) and zero past \(K\theta\).
+Indeed the one-root moment in the common event
+proof holds at every fixed exterior outside that
+root's free halo. Choose \(K\) large enough that
+the mass removed by a cap is at most \(e^{-p^2}\).
+The caps used are within \(8R\) of \(X\), so
+their free and curvature halos fit the enlarged
+domain. Include the cap marks as additional
+indices in the same finite family. Each projected
+site has sixteen current cell bases and at most
+sixty-four current roots. Thus one may take
+\[
+ D_R=80(2\lceil24R+2\rceil+1)^4,\qquad
+ \epsilon=e^{-\min(c/2,1)p^2},\qquad r=1-2\epsilon .
+\]
+At a floor independent of volume and the sets,
+\(0<r<1\), \(r^{D_R}\geq1/2\), and
+\(-D_R\log r\leq4D_R\epsilon=o(1)\).
+This proves positivity of every \(Z_A(H)\) for
+\(H\subseteq G\), with the full Haar normalization.
+
+Put \(F=G\setminus\bigcup_{z\in X}N_z\), so at most
+\(D_R|X|\) good cutoffs are omitted. The joint
+witness is the event that every seed has a
+chord greater than \(\theta/2\).
+Its actual mass with \(J_F\) is at most
+\(e^{-cp^2|X|/2} Z_A(F)\) by the same exterior
+conditioning and the additive debit bound.
+The continuous product \(M_X=\prod_{z\in X}(1-g_z)\)
+is bounded by the indicator of this event.
+The marked ratio estimate therefore gives
+\(\int A J_G M_X/Z_A(G)
+ \leq e^{-cp^2|X|/2}r^{-D_R|X|}\).
+
+For the matched comparison add the one-root caps
+used in its common event. There are at most
+\(C_2(1+R)^4|X|\) such caps. They restrict to
+the event on which
+\(\lambda R_f\geq e^{-24d_\beta|X|}A\).
+Consequently \(Z_*(G)\) is at least
+\(e^{-24d_\beta|X|} r^{C_2(1+R)^4|X|}Z_A(G)\).
+Increasing the same uniform floor if needed gives
+\begin{equation}\label{eq:ym-collar-cutoff-avoidance}
+ \frac{\int A J_G M_X}{Z_*(G)}
+ \leq \exp\bigl((-c p^2/2+o(1))|X|\bigr).
+\end{equation}
+The error is bounded by
+\(24d_\beta-[D_R+C_2(1+R)^4]\log r\).
+With \(p_0,b\) fixed, all constants and the floor
+precede volume, the sets, the exterior and source
+choices.
+This is a scalar insertion estimate on the
+retained fields satisfying
+\eqref{eq:ym-collar-cutoff-small-debit}.
+The complete spatial norm still requires the
+cut partition's supported responses, the
+connected interface factors and a treatment of
+larger retained curvature in the frozen ledger.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -33450,7 +33777,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/901a4e90967c4e2bbf827f56bda26398994e45e4/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{901a4e9096}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/bf8291c98151bb6663376c8d027777e665fcbec1/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{bf8291c981}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -33567,7 +33894,17 @@ keeps the actual trial and comparison partition under the
 collar integral. The local incoming score and physical
 insertion estimates \eqref{eq:ym-local-incoming-score} and
 \eqref{eq:ym-varying-trial-activity} use the full actual and
-reference weights analytically.
+reference weights analytically. The same module checks that
+a strictly negative classical trial forces exponential growth
+of the exact reverse quotient. The periodic trial in
+\eqref{eq:ym-collar-reverse-divergence} uses rational arithmetic
+and the winding evaluation described in the text.
+\ymprob{CutoffAvoidance} checks the insertion induction
+and the bound for a marked ratio with the exact cut
+partition. The entry calculation
+\eqref{eq:ym-collar-cutoff-avoidance} applies those
+inequalities analytically to the actual normalized
+Wilson law.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
@@ -36903,6 +37240,12 @@ C.~J.~Oates, M.~Girolami and N.~Chopin,
 Journal of the Royal Statistical Society Series B \textbf{79}(3),
 695--718 (2017).
 \href{https://doi.org/10.1111/rssb.12185}{Primary text}.
+
+\bibitem{erdos-spencer-lopsided}
+P.~Erd\H{o}s and J.~Spencer,
+\emph{Lopsided Lov\'asz local lemma and Latin transversals},
+Discrete Applied Mathematics \textbf{30} (1991), 151--154.
+\href{https://doi.org/10.1016/0166-218X(91)90040-4}{Primary text}.
 
 \bibitem{dobrushin-nonstationary}
 R.~L.~Dobrushin, \emph{Central limit theorem for nonstationary
