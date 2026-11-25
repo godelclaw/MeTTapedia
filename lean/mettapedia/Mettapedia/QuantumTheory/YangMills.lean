@@ -249,6 +249,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCurrentScore
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceTruncation
 import Mettapedia.QuantumTheory.YangMills.WilsonCurvedActionTaylor
 import Mettapedia.QuantumTheory.YangMills.WilsonWordTaylor
+import Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelCurvedComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelJointComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonRootedCenterComparison
@@ -332,6 +333,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCenterSupport
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingSupportBudget
 import Mettapedia.Combinatorics.PolymerGas.SeedClosure
 import Mettapedia.ProbabilityTheory.CutoffAvoidance
+import Mettapedia.ProbabilityTheory.BoundedTiltComparison
 import Mettapedia.ProbabilityTheory.MaskedPrecision
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceCollarExpansion
 import Mettapedia.QuantumTheory.YangMills.WilsonIncomingMixedResponse

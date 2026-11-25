@@ -82,6 +82,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonRegionalLocalCost
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceTruncation
 import Mettapedia.QuantumTheory.YangMills.WilsonCurvedActionTaylor
 import Mettapedia.QuantumTheory.YangMills.WilsonWordTaylor
+import Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelCurvedComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelJointComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonRootedCenterComparison
@@ -114,6 +115,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCenterSupport
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingSupportBudget
 import Mettapedia.Combinatorics.PolymerGas.SeedClosure
 import Mettapedia.ProbabilityTheory.CutoffAvoidance
+import Mettapedia.ProbabilityTheory.BoundedTiltComparison
 import Mettapedia.ProbabilityTheory.MaskedPrecision
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceCollarExpansion
 import Mettapedia.QuantumTheory.YangMills.WilsonIncomingMixedResponse
@@ -1345,6 +1347,8 @@ end Mettapedia
 #check Mettapedia.ProbabilityTheory.BoundedTiltComparison.abs_log_partition_le
 #check Mettapedia.ProbabilityTheory.BoundedTiltComparison.log_moment_tilted
 #check Mettapedia.ProbabilityTheory.BoundedTiltComparison.abs_log_moment_tilted_sub
+#check Mettapedia.ProbabilityTheory.BoundedTiltComparison.abs_integral_tilted_sub_le
+#check Mettapedia.ProbabilityTheory.BoundedTiltComparison.abs_covariance_prod_tilted_le
 #check Mettapedia.ProbabilityTheory.BoundedTiltComparison.energy_cap_partition_cross_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonLocalInsertions.regularTerm_jets
 #check Mettapedia.QuantumTheory.YangMills.WilsonLocalInsertions.regularTerm_agrees
@@ -2473,6 +2477,8 @@ end Mettapedia
 #check Mettapedia.Combinatorics.PolymerGas.sum_excursionSectorWeight
 #check Mettapedia.Combinatorics.PolymerGas.familyWeightSum_union_le
 #check Mettapedia.ProbabilityTheory.CutoffAvoidance.marked_le_scaled_partition
+#check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.abs_loop_chord_sub_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.loop_chord_ge_of_strip
 #check Mettapedia.QuantumTheory.YangMills.WilsonReferenceCenteredCoercivity.radialRemainder_centered_lower
 #check Mettapedia.QuantumTheory.YangMills.WilsonReferenceCenteredCoercivity.radialRemainder_centered_ray_lower
 #check Mettapedia.QuantumTheory.YangMills.WilsonCenterSupport.dist_fineLink_le
