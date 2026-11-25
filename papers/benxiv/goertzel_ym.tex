@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fb6576f9cb69a0c6b5eafe59c78ce9772ce867c3/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fb6576f9cb69a0c6b5eafe59c78ce9772ce867c3/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fb6576f9cb69a0c6b5eafe59c78ce9772ce867c3/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fb6576f9cb69a0c6b5eafe59c78ce9772ce867c3/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/349fbb7a70dd8867a01e2b9587b083f135c28c2f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/349fbb7a70dd8867a01e2b9587b083f135c28c2f/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/349fbb7a70dd8867a01e2b9587b083f135c28c2f/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/349fbb7a70dd8867a01e2b9587b083f135c28c2f/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -34206,6 +34206,15 @@ in any one plaquette share a base site, including across
 periodic seams. At most three even roots have any given
 base. Every physical cutoff reading free roots can be
 assigned to the group \(D_x\) of roots at that site.
+\ymlean{WilsonErasureCut} verifies this assignment, the
+cut product and the Haar reindexing. The seed in
+directions \(\mu<\nu\) has a guard given by translation
+by \(e_\nu\). It is off the seed parity and reads only
+that root. Between two samples on the same exterior its
+holonomy difference has exactly the root chord. If all
+guards are kept, each projected root support has diameter
+less than \(2\theta\), even at arbitrarily small positive
+normalizers.
 
 Writing \(J_x\) for the product of the assigned cutoffs,
 one has \(J_G=J_{\rm ext}\prod_x J_x(u_{D_x})\).
@@ -34235,6 +34244,111 @@ between groups as an explicit estimate. In the scalar model,
 Dimock's expansion of a restricted action about the earlier
 minimum also retains a mismatch term and a boundary term
 \cite[Lemma 2.4]{dimock-large-fields}.
+
+\emph{Comparison on the shared cut.}
+In \path{actual_cut_integral_bounds}, let \(A\) be the actual
+sourced Wilson prefix weight, \(R\) the complete sourced
+reference, and \(q=A(w)/R(w)\). If \(\left|\log(A/R)-\log q\right|
+\leq a\) on \(J_G>0\), then for every common continuous
+nonnegative mark \(B\),
+\[
+ e^{-a}q\int R J_G B\ \leq\ \int A J_G B
+ \ \leq\ e^a q\int R J_G B .
+\]
+At a positive partition, division by the comparison with
+\(B=1\) gives factors \(e^{\pm2a}\) for normalized moments.
+Taking the infimum over \(B=(F-c)^2\), \(c\in\mathbb R\),
+gives the same factors for the variance of any continuous
+real mark \(F\). This uses a comparison hypothesis on the
+actual incoming weight and keeps the common cutoff.
+
+\paragraph{The outgoing normalizer couples distinct cutoff groups.}
+\label{par:ym-cut-group-interaction}
+Consider the primitive Wilson joint weight with width \(4\beta\)
+at \(V=1\) and zero source. At the even origin select seed
+faces \(01\) and \(02\). Their free roots are \((e_1,0)\)
+and \((e_2,0)\). Set the other roots to \(1\) and take
+each selected root to be \(1\) or \(v_t=\cos t+I\sin t\)
+in the four samples indexed by \(a,b\in\{0,1\}\),
+with \(t=\theta/4\). Assume
+\(\beta\geq8\) and \(0<\theta=p/\sqrt\beta\leq1\).
+Each plaquette sees at most one varied root, so its chord
+is at most \(t\) and every kept cutoff is on its plateau.
+The bare Wilson action has zero mixed increment between
+the groups by \path{action_replace_two_groups}.
+
+For a direction-zero row, reading either root forces the
+transverse coarse coordinates to vanish and the transverse
+offset to be \(e_1\) or \(e_2\). Reading its first link
+requires coarse coordinate zero and offset zero in
+direction zero. Reading its second requires coarse
+coordinate minus one and offset one. Thus two distinct
+rows change, including the row across the periodic seam.
+Each contains one path per root, with the within-cell tree
+links fixed. In either row the mean is
+\(q_m=(1-m/16)1+(m/16)v_t\), \(m=a+b\).
+The angular log numerator is affine. For \(s\geq32\) and
+unit \(q\) with \(0\leq\operatorname{Re}q\leq1\),
+\path{two_path_mixed_cost} proves a lower bound
+\(s(1-\operatorname{Re}q)/512\) for the mixed normalized
+kernel cost with these three means formed from \(q\).
+Using \(1-\cos t\geq\sin^2 t/2\geq t^2/8\), the negative
+log of the actual cut joint weight obeys
+\begin{equation}\label{eq:ym-cut-group-mixed-cost}
+ C_{11}+C_{00}-C_{10}-C_{01}\ \geq\ p^2/8192 .
+\end{equation}
+This lattice specialization uses the analytic stencil
+calculation above. The conditional normalizer cancels in
+the mixed increment. Every sum of one-group functions
+has zero mixed increment, so its uniform error in
+approximating this log weight is at least \(p^2/32768\).
+An expansion with a vanishing remainder must carry such
+outgoing interactions in the reference.
+
+\paragraph{Convex coordinates for compatible cutoff transports.}
+\label{par:ym-cut-group-convex}
+A face reading two varied roots uses
+\(\|u_i A_{ij}-u_j\|\), where \(A_{ij}\) is the fixed
+ordered two-link middle word. Suppose these kept pairs
+form a forest or their transports multiply to \(1\)
+around every cycle. For a profile \(w\) of positive
+cut support, propagate poles \(b_j=b_i A_{ij}\) along
+each tree, starting at \(b_i=w_i\) at its root.
+There are at most three roots, so
+\(\|w_i-b_i\|\leq2\theta\). With all guards kept,
+every cut-supported sample has \(\|u_i-b_i\|<4\theta\).
+Every fixed one-root cap target lies within \(3\theta\)
+of \(b_i\). For \(\theta\leq1/8\) use
+\(u_i=(g(x_i),x_i)b_i\), where
+\(g(x)=\sqrt{1-|x|^2}\) and \(|x_i|\leq1/2\).
+The pair transports cancel in these coordinates.
+
+Half the pair chord squared is \(1-x\cdot y-g(x)g(y)\).
+Writing \(d=g(y)/g(x)>0\), its second derivative along
+\((h,k)\) is the sum of squares
+\[
+ \left|\sqrt d\,h-k/\sqrt d\right|^2+
+ \left(\sqrt d\,\frac{x\cdot h}{g(x)}
+       -\frac{y\cdot k}{\sqrt d\,g(y)}\right)^2 .
+\]
+A one-root half-squared chord has the convex form
+\(1-b_0g(x)-b'\cdot x\), with \(b_0>0\) its target
+real coordinate. The cutoff polynomial satisfies
+\(P'(z)=-630 f(z)\), \(f(z)=z^4(1-z)^4\) for \(0<z<1\).
+The hazard \(f(z)/\int_z^1 f\) is nondecreasing. If
+\((\log f)'(z)<0\), the log-concave tangent gives
+\(\int_z^1 f\leq f(z)/[-(\log f)'(z)]\); at the other
+points the hazard derivative is directly nonnegative.
+Hence \(-\log P\), extended by zero on the plateau and
+\(+\infty\) past positive support, is convex and
+nondecreasing. Its compositions above give a convex cut
+potential, with no lower bound on the group partition.
+The Haar coordinate cost has Hessian at least \(-3I\)
+on this ball, from the density proportional to \(1/g\).
+This analytic result concerns the cut portion of the
+conditional precision. The intergroup interaction,
+nontrivial pair transport around a triangle and the
+contacts under exterior variation remain in the comparison.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -42028,7 +42142,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/fb6576f9cb69a0c6b5eafe59c78ce9772ce867c3/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{fb6576f9cb}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/349fbb7a70dd8867a01e2b9587b083f135c28c2f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{349fbb7a70}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -42404,6 +42518,11 @@ stationary localization \eqref{eq:ym-detour-mixed-center}
 and the same-fiber estimate
 \eqref{eq:ym-detour-cut-normalization-obstruction}
 describe distinct properties of the uncut and cut integrals.
+\ymlean{WilsonErasureCut} checks the exact factorization
+by base, the support diameter with translated guards and
+the same-cut comparison for marked actual and reference
+integrals. Its normalized two-path cost bound pays the
+scalar part of \eqref{eq:ym-cut-group-mixed-cost}.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

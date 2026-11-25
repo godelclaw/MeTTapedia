@@ -5071,6 +5071,14 @@ in a common curved pool and gives selected-root moments. A one-root
 example in the actual first generated law shows that the physical cut
 can retain exponentially little of the uncut fiber. The cutoff factors
 are local to at most three varied roots at each base site in this mask.
+[WilsonErasureCut.lean](WilsonErasureCut.lean) proves exact Haar
+regrouping and cutoff factorization by base. Keeping a translated guard
+for each seed bounds each root's support diameter by 2θ.
+The same-cut marked comparison keeps the actual normalizers. Its
+two-path Haar calculation is the scalar input for the manuscript's
+mixed-cost lower bound p²/8192 at primitive Wilson entry.
+The analytic convex-coordinate result covers compatible cutoff
+transports within a group.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

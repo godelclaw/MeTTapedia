@@ -1824,7 +1824,13 @@ stationary reference fields vary exponentially little with distant
 changes of the mask and pins. Under thermal-order mismatch, one actual
 first generated fiber has a physical cut with exponentially small mass
 relative to its uncut law. The physical cutoff factors split into
-groups of at most three varied roots at a base site.
+groups of at most three varied roots at a base site. Lean checks
+this factorization, the Haar measure reindexing and a direct
+comparison on the shared cutoff. At primitive Wilson entry the
+analytic two-root calculation shows that the normalized kernel
+still couples these groups even on the cutoff plateau. The
+analytic convexity calculation covers compatible transports
+within a cutoff group.
 Current reference normalization across mixed sectors and the running
 signed reserve remain open.
 
