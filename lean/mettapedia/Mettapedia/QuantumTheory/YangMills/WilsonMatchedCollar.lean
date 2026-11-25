@@ -218,23 +218,34 @@ variable {Y X : Type*} [TopologicalSpace Y] [CompactSpace Y] [SecondCountableTop
     [MeasurableSpace X] [BorelSpace X]
     (ν : Measure Y) (μ : Measure X) [IsProbabilityMeasure ν] [IsProbabilityMeasure μ]
 
-/-- Integrating the matched weight gives the actual trial weight times
-the reference fiber partition divided by its value at that same trial. -/
+/-- The trial may depend continuously on the held variables. The actual
+trial weight and reference value are evaluated at the same fiber point. -/
+theorem integral_trialMatchedWeight_varyingFiber (A R M : C(Y × X, ℝ))
+    (hR : ∀ x, 0 < R x) (u₀ : C(Y, X)) :
+    (∫ z, trialMatchedWeight A R hR
+      ⟨fun z => (z.1, u₀ z.1), continuous_fst.prodMk (u₀.continuous.comp continuous_fst)⟩ z *
+        M z ∂(ν.prod μ)) =
+      ∫ y, A (y, u₀ y) * ((∫ x, R (y, x) * M (y, x) ∂μ) / R (y, u₀ y)) ∂ν := by
+  let P := trialMatchedWeight A R hR
+    ⟨fun z => (z.1, u₀ z.1), continuous_fst.prodMk (u₀.continuous.comp continuous_fst)⟩
+  have hi : Integrable (fun z : Y × X ↦ P z * M z) (ν.prod μ) :=
+    CompactTransferGap.IntegralKernel.integrable_continuous_fun (ν.prod μ)
+      (P.continuous.mul M.continuous)
+  change (∫ z, P z * M z ∂(ν.prod μ)) = _
+  rw [integral_prod _ hi]
+  congr 1
+  funext y
+  simp only [show ∀ x, P (y, x) = (A (y, u₀ y) / R (y, u₀ y)) * R (y, x) from fun _ => rfl,
+    mul_assoc, integral_const_mul]
+  ring
+
+/-- The constant-trial specialization of the reference fiber identity. -/
 theorem integral_trialMatchedWeight_fiber (A R : C(Y × X, ℝ))
     (hR : ∀ x, 0 < R x) (u₀ : X) :
     (∫ z, trialMatchedWeight A R hR
       ⟨fun z => (z.1, u₀), continuous_fst.prodMk continuous_const⟩ z ∂(ν.prod μ)) =
       ∫ y, A (y,u₀) * ((∫ x, R (y,x) ∂μ) / R (y,u₀)) ∂ν := by
-  let P := trialMatchedWeight A R hR
-    ⟨fun z => (z.1, u₀), continuous_fst.prodMk continuous_const⟩
-  have hi := CompactTransferGap.IntegralKernel.integrable_continuous_fun (ν.prod μ) P.continuous
-  change (∫ z, P z ∂(ν.prod μ)) = _
-  rw [integral_prod _ hi]
-  congr 1
-  funext y
-  change (∫ x, (A (y,u₀) / R (y,u₀)) * R (y,x) ∂μ) = _
-  rw [integral_const_mul]
-  ring
+  simpa using integral_trialMatchedWeight_varyingFiber ν μ A R 1 hR (ContinuousMap.const Y u₀)
 
 end Fiber
 
