@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4c6031e3a91e73ccfdea812e24111cdf6a85f68f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4c6031e3a91e73ccfdea812e24111cdf6a85f68f/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4c6031e3a91e73ccfdea812e24111cdf6a85f68f/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4c6031e3a91e73ccfdea812e24111cdf6a85f68f/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b0850ec7606b45a12ecd9dd8bb9c21dde74ccc71/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b0850ec7606b45a12ecd9dd8bb9c21dde74ccc71/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b0850ec7606b45a12ecd9dd8bb9c21dde74ccc71/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b0850ec7606b45a12ecd9dd8bb9c21dde74ccc71/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -28999,10 +28999,454 @@ the anchored shape sum times the size of
 that set whenever the partition is positive.
 This controls the detached corrections
 conditional on the same rough bulk.
-The next comparison concerns groups meeting
-the protected vicinity of the erased core
-and the interactions of their integrated
-bulk normalizers.
+
+\paragraph{Two separated windows with the rough bulk integrated.}
+\label{par:ym-protected-window-response}
+Use the two-kernel first-entry law with both widths \(4\beta\),
+the smaller original thermal class, the free halos for imposed good
+cells and the complete selected source. Keep \(R,g,p\)
+as in \hyperref[par:ym-detached-angular-group]{the detached-group comparison}.
+Let \(D_1,D_2\) be disjoint current erasure sets. Write
+\(\Delta_j=\Delta_{D_j}\) as in \eqref{eq:ym-cut-collar-lift}
+and \(B_{12}=\Delta_{D_1\cup D_2}-\Delta_1-\Delta_2\).
+Use the literal common cuts \(G\) and the exponent
+\[
+ L_\lambda=\log A^\#+\lambda_1\Delta_1+\lambda_2\Delta_2
+                  +\lambda_1\lambda_2 B_{12},
+ \qquad 0\leq\lambda_1,\lambda_2\leq1.
+\]
+At the four corners these are the actual and three matched
+weights. The incoming patch terms cancel in \(B_{12}\).
+Each term of the remaining reference difference reads both
+erasures, by \path{mixed_incomingPatch_exponent_eq}
+in \ymlean{WilsonMatchedCollar}.
+
+Choose nonempty sets \(F_j\) of initially free roots containing
+\(D_j\) and any rooted probe supports on side \(j\).
+In the auxiliary angular partition set \(a_i=s_i=1\) at
+\(i\in F_1\cup F_2\). All other angular weights and all
+physical cuts stay as before. The three weights at each root sum
+to one, so the augmented law projects exactly to the original
+Haar law. Use the same closure by the \(g\)-graph and grouping
+by the \(3g\)-graph. Call a group protected if it meets a
+forced root. Fix root windows \(E_j\supseteq F_j\) with
+\(d_0(E_1,E_2)>8g+16\). The sector event \(\mathcal E\)
+keeps every protected group meeting \(F_j\) wholly in \(E_j\).
+Allow any compatible number and shapes of detached groups.
+The mass of \(\mathcal E\)
+is positive at each \(\lambda\). At aligned free roots the
+only selected roots are the forced ones, the caps and good
+cuts are on their plateaus, and the positive density persists
+on an open Haar neighborhood.
+
+A profile \(\zeta_j\) consists of a compatible family of
+protected groups in \(E_j\) covering \(F_j\), together with
+all field values in their halos \(N_g(C)\cap I\).
+Take \(dH_j\) to be counting over those finite families and
+product Haar in the respective halos. Let \(J_j(\zeta_j)\)
+be the product of the sector angular factors and the good
+cuts reading a selected root of any of those groups.
+For each such cut all its free roots lie in that group's
+halo. If a cut misses all selected groups, even including
+the detached ones, each root it reads is held small, in an
+angular shell, or in an absent cap. It equals one there
+by the chord margin \(\theta/8+4(\theta/16)<\theta/2\).
+Each remaining cut is assigned to its own detached group.
+Thus \(J_1J_2\) stays outside the free-cap pressures and is
+the same function of the profiles for every \(\lambda\).
+The same allocation works for multiple protected groups
+within one window. They are integrated together.
+
+\emph{Exact pressure at fixed protected profiles.}
+For any compatible detached family fix its halo variables
+as well and integrate the remaining roots with their smooth
+absent caps. The cap integral has the common labels of
+\eqref{eq:ym-mask-normalization}, with one free-vacuum label
+\(\log h_\beta\) per integrated root. Short factors reading
+a free root see only the original thermal data and small
+halo pins. For the cap pressure erase the rough selected
+roots, which are at distance greater than \(g\) from the
+free ones. The free-zero term retains the exact whole-group
+cost, with both normalized kernels. After subtracting this
+free-zero term, restoring rough pins only changes winding
+words crossing the guard, as in
+\eqref{eq:ym-rough-fixed-cap-ratio}. The short terms of the
+matched deformation also miss the free roots. Each of its
+remaining free-zero-subtracted terms reads a free slot and
+an erasure root. Its literal \(W_4\) analytic row is bounded
+by \(C\beta e^{-4\chi R}\) using
+\eqref{eq:ym-guarded-literal-word-tail}, with both parameters
+in a fixed complex neighborhood of \([0,1]\). The mixed
+deformation uses the union of the two erasure read sets
+within each word. The uniform absolute coefficient bound
+is taken before the masks and the unit group values are chosen.
+
+Add these crossing terms in the same fixed-cap expansion.
+The pressure, stationary, trace and primitive cost terms
+have the \(W_{5/2}\) incidence row \(C(1+\beta)^4\)
+from \eqref{eq:ym-angular-raw-label-row} and the cap
+comparison following \eqref{eq:ym-detached-price}.
+This also bounds the absolute row through four parameter
+derivatives in \(\lambda\), using the fixed probe radii.
+Each mask, group value and parameter is read only at its
+declared marks. For \(\lambda_j\), retain the actual affected
+erasure links in that term's support. Shape changes read the
+mask and placeholder marks just as in the trace and pressure
+expansion. In particular a term missing a profile's halo
+and erasure marks is independent of it and of that
+profile's parameter.
+
+To sum the detached families at fixed \((\zeta_1,\zeta_2)\),
+subtract the cap logarithm for the empty detached family
+label by label. Changing the detached bits affects only
+labels reading their neighborhoods. Keep the explicit
+\(h_\beta^{-|N_g(C)\cap I|}\) per added group. A short
+label of cardinality plus tree length at most \(R/4\)
+touching an added halo misses all other halos and both
+erasures. Its increment is exactly the short coefficient
+for that one group in the original unmodified law.
+Therefore the integrated short vertex factor has the
+positive birth price from \eqref{eq:ym-smooth-sector-density},
+with the actual angular and allocated good factors.
+This uses the common fixed origin of that comparison and
+the \(O(Q(g+4)|C|)\) size of the halo. The costing per
+root is unchanged in form when its fixed radius multiple
+is increased.
+
+Assign a detached candidate a gate for its distance
+greater than \(3g\) from each protected group. This gate
+reads only shape bits in the \(3g\)-neighborhood of the
+candidate. Include all of those physical incidence marks
+in its declared \(4g+4\) halo. That adds a cost of at most
+\(C(1+g)^4|C|\) in the logarithmic support weight.
+Take the fixed \(p_0\) large enough for that cost in the
+positive price \(c p^2|C|\). The gate has absolute value
+at most one, independent of \(\lambda\).
+This makes the catalogue filter itself a supported
+operation, even when the protected shapes vary.
+
+Use \(1+f_\Gamma=e^{L_\Gamma^{\rm diff}}\) for the
+remaining long increments. Their \(W_2\) row, with the
+size slack of \eqref{eq:ym-angular-connected-row}, is
+at most \(C(1+\beta)^4 e^{-\eta R/16}\).
+The two pressure summands only double the absolute
+coefficient majorant. In the incidence graph join each
+selected long label to every detached vertex it reads,
+with the protected profiles fixed as arguments.
+The exact detached Haar integrations of each component
+are disjoint. Thus \eqref{eq:ym-angular-connected-gas}
+applies with these modified activities. The short vertex
+row is \(C e^{-c p^2}\) after the connected-shape count
+and halo weight, for some fixed \(c>0\). The long row
+can be made at most \(b_0/4\) by the uniform choice of
+\(R\), where \(b_0=\eta/16\).
+The connected-family estimate and the rooted logarithmic
+criterion of \cite[Theorem~1 and (5)]{ueltschi-cluster-expansions}
+give an absolute \(W_2\) row \(C e^{-c' p^2}\) for the
+logarithm of the detached sum relative to its empty term.
+The hypotheses are the hard-core pair factors, exponential
+size-weighted absolute integrability and the incidence
+criterion. The gate and fixed profiles enter the
+activities. The use of the criterion is uniform in them.
+The label of a logarithm term is the union of its incident
+physical supports, including the shape bits read by gates.
+The factorial product rule gives the same estimate through
+four parameter derivatives. The empty detached sector
+has positive free-cap mass on the shell domain. Terms
+with a vanishing \(J_j\) are integrated with zero weight.
+
+\emph{Average over the entire two profiles.}
+Let \(\Sigma_j\) contain the physical and retained
+incidence marks of \(N_{g+4}(E_j)\). Put
+\(d=d_{\mathrm{phys}}(\Sigma_1,\Sigma_2)\), measured on
+the common finest lattice of the support weight.
+The exact outer log weight after summing detached
+groups is a sum of the common raw and connected labels.
+Group the terms by which \(\Sigma_j\) they meet.
+This gives a scalar \(C_0\), two supported single-profile
+log weights \(L_j(\zeta_j,\lambda_j)\) and an interaction
+\(I_{12}(\zeta_1,\zeta_2,\lambda)\).
+Each mixed label has tree length at least \(d\).
+For \(A_\beta=C(1+\beta)^4\) the mixed term and every
+parameter derivative through order four are bounded by
+\begin{equation}\label{eq:ym-protected-window-interaction}
+ K_\beta(d)=A_\beta\min(|\Sigma_1|,|\Sigma_2|)e^{-2\eta d}.
+\end{equation}
+Indeed sum the absolute \(W_2\) row over the smaller
+window's incidence marks, spending the tree weight.
+Each single-profile log and its parameter derivatives
+are bounded by \(A_\beta|\Sigma_j|\).
+Define \(Z_j=\int J_j e^{L_j}\,dH_j\) and
+\(\mu_j=J_j e^{L_j}dH_j/Z_j\). These integrals are
+positive by the aligned profile and its plateau.
+With \(Z_{\lambda,\mathcal E}\) the exact restricted
+partition, disintegration gives
+\begin{equation}\label{eq:ym-protected-window-partition}
+ Z_{\lambda,\mathcal E}
+   = e^{C_0} Z_1 Z_2\,
+       \mathbb E_{\mu_1\otimes\mu_2}e^{I_{12}},
+ \qquad
+ \nu_{\lambda,\mathcal E}^{\rm profiles}
+   =(\mu_1\otimes\mu_2)^{I_{12}} .
+\end{equation}
+The superscript on the measure means normalized exponential
+tilting. Each \(\mu_j\) carries its exact rough core
+weights, angular factors and physical cuts, with the
+full integration and sum over its shapes.
+In particular, the four-corner mixed log difference
+of \(Z_{\lambda,\mathcal E}\) is bounded by \(4K_\beta(d)\),
+since the single-profile partitions cancel.
+The bound integrates individual core fields and holds for
+every value of \(K_\beta(d)\).
+
+For bounded marks \(F_i\) of a single profile each, the
+normalized tilt changes the mean of their product by
+at most \(4K_\beta(d)\prod_i\|F_i\|_\infty\), by
+\path{abs_integral_tilted_sub_le} in
+\mbox{\ymprob{BoundedTiltComparison}}. This follows by bounding
+the log Radon--Nikodym difference by \(2K_\beta(d)\)
+and using \(|e^x-1|\leq |x|(1+e^x)\), with the two
+densities integrating to one. Mixed cumulants under
+\(\mu_1\otimes\mu_2\) vanish by independence.
+For each partition of the mark indices, telescope the
+product of its block moments. This bounds a mixed
+cumulant with \(k\) marks under the tilted law by
+\begin{equation}\label{eq:ym-protected-window-cumulants}
+ c_k K_\beta(d)\prod_{i=1}^k\|F_i\|_\infty,
+ \qquad c_k=4\sum_{\pi\in\operatorname{Part}(k)}|\pi|!,
+ \qquad (c_2,c_3,c_4)=(12,52,300).
+\end{equation}
+The covariance statement is checked in Lean by
+\path{abs_covariance_prod_tilted_le}. Its use here includes
+the covariance of means over the varying core profiles.
+
+For a \(\lambda\)-derivative of \(\log Z_{\lambda,\mathcal E}\)
+with both parameter indices and total order \(m\leq4\),
+the ordered partition formula uses cumulants of the
+derivatives of \(L_1+L_2+I_{12}\). The cutoff factors
+are fixed in these parameter derivatives. Every contact
+from \(I_{12}\) costs \(K_\beta(d)\). Terms using only
+single-profile contacts contain both profiles, so they
+cost the same factor by \eqref{eq:ym-protected-window-cumulants}.
+The complete mixed response is at most
+\[
+ C_m K_\beta(d)\big[1+A_\beta(|\Sigma_1|+|\Sigma_2|)\big]^m .
+\]
+The constants precede the coupling floor, volume, windows,
+erasures, profiles, original thermal fields and source.
+This estimate concerns the two erasure parameters and
+bounded marks. Physical rotations of the allocated good
+cutoffs have their own contacts.
+
+For bounded physical marks on the two forced supports,
+write \(p_\lambda(\mathcal E^c)\) for the probability of
+a protected group leaving its window in the augmented
+full matched law. The full-law covariance is bounded by
+\begin{equation}\label{eq:ym-protected-window-escape}
+ \big[12K_\beta(d)+6p_\lambda(\mathcal E^c)\big]
+                    \|F_1\|_\infty\|F_2\|_\infty .
+\end{equation}
+Each mean differs between the full and restricted laws
+by at most twice its supremum times \(p_\lambda(\mathcal E^c)\).
+Apply this to both single marks and their product.
+For each matched log partition the exact restriction cost
+is \(-\log(1-p_\lambda(\mathcal E^c))\).
+Thus one analytic question remains for extending this comparison
+to arbitrary attached shapes. It is the escape probability
+under the actual integrated bulk law with every good cut present.
+
+\emph{An unconditioned escape bound with a bulk cost.}
+Put \(M_D=|D_1|+|D_2|\) and \(C_\Delta=8+\pi C_E\),
+where \(C_E\) bounds the one-link first response of the
+full reference. For an erasure \(D\) the incoming term
+costs at most \(8\beta |D|\). The reference difference
+costs at most \(\pi C_E\beta |D|\) by changing those
+links along geodesics, with the other links fixed.
+The two-parameter deformation is a convex combination
+of the four corner deformations, so its absolute value
+is at most \(C_\Delta\beta M_D\). Comparing both
+normalizations gives the exact-law probability estimate
+\[
+ \Pr_{\lambda,G}(B)\le
+     e^{2C_\Delta\beta M_D}\Pr_{0,G}(B)
+\]
+for every event \(B\), including the auxiliary labels.
+Those labels have the same conditional law given the
+fields in both weights.
+
+For the base law with cuts, use the localized moment on
+an \(R\)-cavity around any tested set \(T\) of unforced
+roots. The smaller thermal class, with its fraction
+small compared to \(\nu\), gives the moderate angular
+event mass at most \(e^{-k_\nu p^2|T|/2}\) before
+restoring the intersecting good cuts. The same
+restoration as in \eqref{eq:ym-shared-cuts-angular}
+costs at most \(r_{\rm av}^{-D_R|T|}\), which fits
+\(e^{k_\nu p^2|T|/4}\) at a uniform floor.
+A selected unforced root must be moderate.
+
+Take \(E_j=N_\ell(F_j)\cap I\) with separation as above
+and \(\ell\geq3g\). If a group leaves a window,
+a shortest \(3g\)-path up to its first exit contains,
+after its last forced root, at least
+\(q=\lfloor\ell/(3g)\rfloor\) distinct unforced selected
+roots. A forced root in the other window cannot be the
+first exit, by the separation. There are at most
+\((|F_1|+|F_2|)Q(3g)^q\) prefixes of this length.
+The stated base-law occupation bound gives
+\begin{equation}\label{eq:ym-protected-window-bulk-cost}
+ p_\lambda(\mathcal E^c)\le
+ \min\!\left\{1,\,
+ e^{2C_\Delta\beta M_D}(|F_1|+|F_2|)
+       \big[Q(3g)e^{-k_\nu p^2/4}\big]^q\right\}.
+\end{equation}
+This pays sufficiently long paths under the integrated
+law. For example, write \(d_*=d_0(F_1,F_2)\) and take
+\(\ell=\lfloor d_*/4\rfloor\). For \(d_*\geq64(g+4)\)
+the windows satisfy the separation condition and
+\(q\geq d_* /(24g)\). At a floor with
+\(\log Q(3g)\leq k_\nu p^2/8\), the further condition
+\(d_*\geq768 C_\Delta\beta M_Dg/(k_\nu p^2)\) bounds
+the escape probability by
+\((|F_1|+|F_2|)e^{-k_\nu p^2d_* /(384g)}\).
+The bound leaves the
+bulk prefactor \(e^{2C_\Delta\beta M_D}\) at the
+frozen logarithmic halo scale. The \(p^2\) seed price
+cannot absorb this prefactor as \(\beta\) grows.
+
+\paragraph{A good-cut tube carrying a fixed rough holonomy.}
+\label{par:ym-good-cut-tube}
+The escape cost requires averaging over the protected profiles.
+A pinwise replacement fails even at \(V=1\), zero source and
+with both normalized kernels. Work on a current torus of even
+side \(2L>2m+8\). Let \(R_t\) be the closed boundary of the
+\(4\)-by-\(4\) square in directions zero and one at
+\(x_2=t,\ x_3=0\), with the lower corner at \(x_0=x_1=0\).
+For each \(0\leq t<m\) impose the good cell at the
+positive-link base of every edge of \(R_t\).
+Each side plaquette of the resulting tube is then read
+by one of these literal good cutoffs.
+
+Write \(H_t\) for the ordered sixteen-link holonomy of
+\(R_t\) and \(c_i\) for the upward link at its \(i\)-th
+vertex. The side face for lower and upper edges \(a_i,b_i\)
+is \(a_i c_{i+1} b_i^{-1} c_i^{-1}\). For a reversed edge
+this is a conjugate of an inverse of the positive face and
+has the same chord. The ordered product of
+\(c_i b_i c_{i+1}^{-1}\) telescopes to the conjugate of
+\(H_{t+1}\) by \(c_0\). Along a positive cutoff profile
+the side face chords are less than \(\theta\).
+The word difference bound followed by the triangle
+inequality on the absolute chord gives
+\begin{equation}\label{eq:ym-good-cut-tube-chord}
+ \left|\,\|\operatorname{quat}(H_0)-1\|
+          -\|\operatorname{quat}(H_m)-1\|\,\right|
+      \leq16m\theta .
+\end{equation}
+\ymlean{WilsonCutoffHolonomy} checks the one-layer
+absolute difference and the strip lower bound using
+the ordered SU(2) words.
+
+To realize a rough pinned boundary, take every current
+positive link equal to \(1\) except direction-zero links
+at \(x_0=1,\ 2\leq x_1\leq5\), which are \(-1\),
+independent of \(x_2,x_3\). These links are outside the
+rooted tree at identity retention. The only nontrivial
+plaquettes are in plane \(01\) at \(x_0=1,\ x_1=1\)
+or \(5\), both off the good cells. Every imposed good
+cut is thus on its plateau. The upper horizontal side
+of each rim contains one minus sign and the lower side
+contains none, so \(H_t=-1\). Pin just the non-tree
+roots of \(R_0\) at their values in this field. They
+form a bounded-size, bounded-diameter protected input
+set. Only one pin differs from the identity profile.
+With these fixed values the cut joint integral in
+all other rooted coordinates has positive mass, by the
+plateaus, full support of Haar and the strict positivity
+of the kernels and exponential factors. The identity
+profile on the same input set also has positive mass
+by the aligned trial.
+
+Take \(m=\lfloor(32\theta)^{-1}\rfloor\).
+For the rough pins, every configuration of positive
+cut weight has \(\|\operatorname{quat}(H_m)-1\|\geq3/2\).
+For the identity pins the same upper-rim chord is at
+most \(1/2\). Thus the two literal fixed-profile
+expectations of the chord differ by at least one.
+The bounds persist with a positive separation on
+small open neighborhoods of the two pin profiles.
+The unmodified Haar weight and either matched kernel
+tilt may be used in this comparison. This conclusion
+uses the support of the cut law and is independent of
+the normalized bulk cost of either profile.
+
+For the rough profile every intermediate rim contains a
+non-tree root of chord at least \(3/32\), by the ordered
+product bound. Such roots are severe at sufficiently
+small \(\theta\). They connect to the protected rim
+by the \(3g\)-graph, since consecutive rims have bounded
+diameter in projected distance. Their distance along
+the tube grows as \(\theta^{-1}\), which exceeds any
+fixed multiple of \(1+\log\beta\) on the thermal
+schedule. Hence a pinwise exponential bound with any
+fixed positive spatial rate and polynomial coupling
+prefactor is impossible for arbitrary crossing good cuts.
+This obstruction concerns the all-profile comparison.
+Equation~\eqref{eq:ym-protected-window-escape} still
+requires the integrated probability of such boundary
+profiles and their attached regions.
+
+One can also bound the mass of the transmitting profiles
+in the same example. With \(H_0\) of chord at least \(3/2\),
+every rim \(R_t\), \(0\leq t\leq m\), has chord at least
+one. Choose one non-tree root with chord at least \(1/16\)
+on each rim. The choices are distinct across rims and
+there are at most \(16^{m+1}\) lists. In the base law,
+repeat the \(R\)-cavity moment and cutoff restoration for
+these roots with the fixed chord \(h=1/16\).
+The root potential is at least \(h^2/2\).
+The entropy and restoration cost fit
+\(\sigma_g\beta h^2/4\) per root at a uniform floor,
+so a fixed list has probability at most
+\(e^{-c_h\beta(m+1)}\), where \(c_h=\sigma_g/1024\).
+The matched comparison therefore gives
+\begin{equation}\label{eq:ym-good-cut-tube-mass}
+ \Pr_{\lambda,G}\{\|\operatorname{quat}(H_0)-1\|\geq3/2\}
+ \leq e^{2C_\Delta\beta M_D}
+         \big[16e^{-c_h\beta}\big]^{m+1}.
+\end{equation}
+The rim remains free in this probability. For a fixed
+bounded erasure core the right side is eventually at most
+\(e^{-c_h\beta(m+1)/4}\) on the tube schedule.
+Thus the particular long-distance pinning effect is fully
+priced after averaging. The remaining escape estimate
+has to handle general connected configurations, including
+ones whose excursions are only thermal in size.
+
+\emph{The escape probability weighted by the physical insertion.}
+Let \(M\) be a nonnegative bounded mark in the original
+law and set \(a_\lambda(M)=\int A^\#J_G M\,dH/Z_{\lambda,G}\).
+Put \(S_\lambda=\log(Z_{\lambda,G}/Z_{0,G})\). For any event
+\(B\) of the fields and angular labels, its unnormalized
+matched mass is bounded by both \(Z_{\lambda,G}\) and
+\(e^{C_\Delta\beta M_D}Z_{0,G}\Pr_{0,G}(B)\).
+The minimum of two nonnegative bounds is at most their
+weighted geometric mean. Thus for \(0<\xi\leq1\),
+\begin{equation}\label{eq:ym-protected-weighted-escape}
+ a_\lambda(M)\Pr_{\lambda,G}(B)
+ \leq \mathbb E_{0,G}M\,\Pr_{0,G}(B)^\xi
+       e^{\xi C_\Delta\beta M_D-(1+\xi)S_\lambda}.
+\end{equation}
+If \(S_\lambda\geq\delta\beta M_D\) for a fixed \(\delta>0\),
+choose \(\xi=\min(1,\delta/(2C_\Delta))\). The exponential
+factor then contributes at most \(e^{-\delta\beta M_D/2}\).
+The periodic rough trial of
+\hyperref[par:ym-matched-rough-density]{the matched-law density bound}
+has this enhancement at the matched corner with \(\delta=1/160\),
+since \(M_D\leq24L^4\). For \(B=\mathcal E^c\) the base-law
+path bound thus transfers to the weighted escape term in that
+regime. This leaves the small-enhancement regime and the
+supported physical rotation estimates to be controlled.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -36796,7 +37240,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/4c6031e3a91e73ccfdea812e24111cdf6a85f68f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{4c6031e3a9}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/b0850ec7606b45a12ecd9dd8bb9c21dde74ccc71/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{b0850ec760}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -37002,6 +37446,18 @@ in the literal absent-sector cavity. The conditional coefficient
 row is analytic. The finite cutoff restoration and the summation
 of interacting sector masses use \path{marked_le_scaled_partition}
 and \path{familyWeightSum_union_le} in the corresponding modules.
+Equations~\eqref{eq:ym-protected-window-interaction}--\eqref{eq:ym-protected-window-bulk-cost}
+integrate both protected profiles within prescribed separated
+windows and retain the full-law escape term.
+\ymprob{BoundedTiltComparison} checks the normalized mean and
+covariance estimates used in that analytic argument.
+\ymlean{WilsonCutoffHolonomy} checks the ordered strip inequality
+behind the fixed-profile counterexample
+\eqref{eq:ym-good-cut-tube-chord}. Equation~\eqref{eq:ym-good-cut-tube-mass}
+analytically pays the mass of its transmitting profiles.
+Equation~\eqref{eq:ym-protected-weighted-escape} retains the
+pressure enhancement when an escape probability multiplies
+an actual marked insertion.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
@@ -39747,6 +40203,15 @@ subset under a one-site change of exterior data. The two-patch bound
 \eqref{eq:ym-incoming-patch-bound} concerns log partitions at thermal
 retained fields for the compact Wilson kernel. It leaves the all-order
 connected and arbitrary-region control as separate inputs.
+Ueltschi \cite[Theorem~1 and (5)]{ueltschi-cluster-expansions}
+allows a complex activity measure, pair factors satisfying
+\(|1+\zeta|\leq1\), and a nonnegative penalty \(a\) with
+\(\int |\zeta(A,A')|e^{a(A')}\,d|\mu|(A')\leq a(A)\)
+and finite exponential activity mass. In the two-window
+comparison the root test uses the supported connected activities
+of the detached groups at fixed protected profiles. The two
+large profile measures enter the later exact average
+\eqref{eq:ym-protected-window-partition}.
 Liu \cite{liu-large-field-observables} keeps an exact telescoping
 error for gauge-invariant observables under Ba{\l}aban's
 large-field replacements. His cutoff-uniform comparison uses

@@ -1733,8 +1733,16 @@ are one on the absent-sector caps. With the cuts kept in the inserted
 sector, the analytic conditional density has a supported
 four-response norm with exponential price per excursion root. The
 partition comparison for any catalogue of these optional groups uses
-their exact interacting masses. Groups attached to the erased core
-still require control of their bulk interfaces.
+their exact interacting masses. The two-window comparison then sums
+the rough profiles and their angular shapes inside prescribed separated
+windows. Its residual log interaction is exponentially small in the
+window separation, and the full-law covariance carries an explicit
+escape probability. A tube of good plaquettes gives order-one response
+at distant fixed rough pins. The same tube's transmitting profiles have
+an exponentially small integrated mass for bounded erasure cores. The
+matched partition enhancement in the periodic rough example also pays
+the weighted escape term for a physical insertion. The general escape
+estimate at the logarithmic halo scale remains open.
 
 ## Status discipline
 

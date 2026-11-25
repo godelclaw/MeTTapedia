@@ -2992,11 +2992,12 @@ remaining outside-chart term explicit. The full-Haar inserted law is
 normalized exactly by `conditionalLaw_tilted` and
 `conditional_inserted_probability`.
 [BoundedTiltComparison.lean](../../ProbabilityTheory/BoundedTiltComparison.lean)
-supplies the reusable probability-law comparison. This does not bound
-the unmodified source moment, generated-prior remainder, retained-field
-derivatives, connected bad regions or spatial correlations. Applying the
-comparison to all factors incurs volume cost; the full signed reserve
-remains open.
+supplies the reusable normalized probability-law comparison. For a log
+tilt bounded by `K`, the bounded mean changes by at most `4*K*M` at
+amplitude `M`. Tilting two probability factors by a log interaction of
+that size costs at most `12*K*M*N` in the covariance of marks from the
+two factors. The spatial application supplies the bound on the local
+log interaction. The full signed reserve remains open.
 
 [WilsonRegularCovariance.lean](WilsonRegularCovariance.lean) proves spatial
 covariance decay for the completed primitive conditional reference.
@@ -4925,8 +4926,21 @@ cutoffs on the absent-sector cavity. The conditional insertion has an
 analytic supported four-response bound with exponential cost per root.
 `familyWeightSum_union_le` bounds the cost of restoring any catalogue
 of detached groups with their actual interacting sector masses.
-The comparisons for groups attached to the erased core and their bulk
-normalizers remain part of the running estimate.
+The analytic two-window comparison sums all detached groups and integrates
+the rough profiles and their shapes inside the prescribed windows. The
+residual log interaction has rate `2*eta` in their separation, and the
+full-law covariance retains the probability of a protected group's escape
+from its window. A large matched partition enhancement gives an escape
+bound weighted by the physical insertion, including the periodic rough
+trial. The general escape estimate at the logarithmic halo scale remains
+part of the running estimate.
+
+[WilsonCutoffHolonomy.lean](WilsonCutoffHolonomy.lean) verifies the change
+of an ordered loop chord across good side plaquettes, keeping the
+noncommuting connectors. The chord can lose at most `m*n*theta` across `m`
+layers of an `n`-edge rim. A physical tube with `n=16` gives the
+fixed-profile obstruction, while the analytic joint moment bound pays
+the mass of the transmitting profiles for bounded erasure cores.
 
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any
