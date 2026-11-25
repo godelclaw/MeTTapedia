@@ -1697,9 +1697,17 @@ equal pin and integration thresholds cannot give a Gaussian cap
 margin. The exact two-threshold sector decomposition uses smaller
 logs only at the collar, and the actual normalized law pays the
 weighted count of its connected components. The analytic pressure
-coefficients include four ordered exterior rotations. The erased
-regular partition under changes of the mask and the matched activity
-sum are further steps.
+coefficients include four ordered exterior rotations.
+
+The changing-mask normalization uses a common quadratic on the same
+root space. Lean checks its principal determinant and local diagonal
+log comparison, and bounds the sourced two-layer cost relative to its
+aligned kernel scalar. The analytic centered cost and sparse difference
+of the regular partitions pay the scalar mass of each exact angular
+sector against the original matched partition at smaller thermal data.
+The Haar volume of its guard cancels the missing free integrations.
+The connected activity norm, its ordered derivatives and the larger
+retained-debit class remain open.
 
 ## Status discipline
 

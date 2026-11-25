@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/840f1ff973985d36a35feb75fc154f9988abc29b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/840f1ff973985d36a35feb75fc154f9988abc29b/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/840f1ff973985d36a35feb75fc154f9988abc29b/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/840f1ff973985d36a35feb75fc154f9988abc29b/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3dd0908e4c0e76ba40807e67ff39d7a77918bdd1/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3dd0908e4c0e76ba40807e67ff39d7a77918bdd1/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3dd0908e4c0e76ba40807e67ff39d7a77918bdd1/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3dd0908e4c0e76ba40807e67ff39d7a77918bdd1/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -27381,18 +27381,316 @@ uniform floor.
 
 This supplies fixed regular balls with the
 smaller adjacent pins even for realized
-rough sectors of the first-entry law. The
-exact physical-sector activity construction
-still needs the change of the erased regular
-partition when the free mask changes, all
-exterior good factors, and the matched bulk
-normalization of the original bad marks.
-The component probability in
-\eqref{eq:ym-two-threshold-component-charge}
-uses the actual normalized law. A bound
-for the activity divided by its stated
-regional reference partition is a further
-estimate.
+rough sectors of the first-entry law. The component probability
+in \eqref{eq:ym-two-threshold-component-charge} uses the actual
+normalized law. To compare with the matched partition, we first
+compare the erased partitions across regular integration sets.
+
+\paragraph{A common quadratic on changing regular integration sets.}
+\label{par:ym-mask-normalizer}
+Let \(I\) be the initially free older and current root labels in the
+first-entry law, with any original pins held. Write \(\mathcal H\)
+for its exact negative log density relative to product Haar.
+Both kernel widths are \(4\beta\) and the complete source is
+\(t\beta' E_{k,T}\), with \(0\leq t\leq\sigma_E\) and
+\(0\leq\beta'\leq\beta\). Keep \(\beta-\beta'\) bounded by a
+fixed constant for the matched comparison below.
+Allow a common fixed regular origin \(w_i^0=e^{b_i}\).
+Use \(x_i\mapsto e^{x_i}w_i^0\) and let \(j(x)\) be the one-root
+probability Haar density in these coordinates. Put
+\[
+ F(x)=\mathcal H(e^x w^0)-\sum_{i\in I}\log[j(x_i)/j(0)],
+ \qquad f=F'(0)/\beta,\qquad P=F''(0)/\beta .
+\]
+Assume the retained lift chords, original pin logs and \(b_i\)
+are bounded by \(a\leq\varepsilon\theta\), with fixed small
+\(\varepsilon\). At each \(i\in I\) declare a placeholder
+\(u_i\) of norm at most \(a\). For a free set \(D\subseteq I\)
+let \(M\) be multiplication by its mask bits \(m_i=\mathbf 1_{i\in D}\)
+and set \(z=(1-M)u\). The new pins are \(e^{z_i}w_i^0\).
+
+Write \(F_2(x)=F(0)+\beta f^{\mathsf T}x+\beta x^{\mathsf T}Px/2\).
+Completion of the exact Taylor quadratic on the common space gives
+\begin{equation}\label{eq:ym-mask-schur}
+ P_m=MPM+1-M,\quad
+ y_m=-P_m^{-1}M(f+Pz),\quad Q_m=F_2(z+y_m).
+\end{equation}
+The dummy precision is \(1\) and the dummy mean is \(0\).
+\ymprob{MaskedPrecision} verifies the determinant and quadratic form
+of the identity extension and preservation of any spectral interval
+containing \(1\). For a finite-range precision, the order-\(N\)
+logarithm polynomial reads mask bits only within \((N+1)\) times
+that range. The difference of true diagonal logs for bits agreeing
+there is bounded by \(2q^{N+1}/(1-q)\), where \(q=1-\gamma/K_P\)
+for the precision interval \([\gamma,K_P]\), \(0<\gamma<K_P\).
+
+Keep the original caps \(\|\log w_i\|\leq\theta/16\) on free roots,
+also at the shifted origin. Set \(h_\beta=j(0)(2\pi/\beta)^{3/2}\).
+The erased regular integral \(Z_m^0\) without exterior cut factors is
+\begin{equation}\label{eq:ym-mask-normalization}
+ Z_m^0=h_\beta^{|D|}
+   \prod_{i\notin D}\frac{j(0)}{j(u_i)}
+    (\det P_m)^{-1/2}\exp[-F(z+y_m)+\mathcal E_m].
+\end{equation}
+With \(-Q_m\) in the exponent the correction is the log expectation
+of the product of the cap factors \(1+m_i(\mathbf 1_{\rm cap}-1)\)
+and \(e^{-(F-F_2)}\) at \(z+MY/\sqrt\beta\) on the cap event.
+Here \(Y\) is Gaussian with mean \(\sqrt\beta\,y_m\) and
+covariance \(P_m^{-1}\). The dummy Gaussians integrate to one.
+In \eqref{eq:ym-mask-normalization} the correction \(\mathcal E_m\)
+also contains \(F(z+y_m)-Q_m\). The pinned Haar factors in front
+correct the ambient chart to the actual free Haar measure.
+
+\emph{Support and sparse changes of the regular terms.}
+Use the grouped Chebyshev inverse of
+\hyperref[par:ym-sourced-supported-inverse]{the aligned precision}
+on the masked classical precision with identity extension.
+The interval \([7h/8,256]\) stays valid and the initial finite-range
+blocks are gated at their endpoints. The perturbation by the radial
+terms, Haar terms and winding source in
+\eqref{eq:ym-aligned-sourced-inverse} keeps its absolute coefficient
+bound after masking. Expansion before masking in the small
+original pins and origin gives the additional \(O(a)\) perturbation.
+The force has row \(O(a)\), using its zero at flat alignment and the
+bounded local chord and pin rows. With the same product estimates
+as for \eqref{eq:ym-aligned-sourced-inverse}, this gives a supported
+\(W_4\) row \(O(a)\) for \(y_m\) and \(O(\beta a^2)\) for \(Q_m-F(0)\).
+The trace integral against \(P_m-1\) along
+\((1-\lambda)1+\lambda P_m\) gives the exact \(\log\det P_m\)
+with \(W_4\) incidence row \(O(1)\).
+
+The coefficients use common labels for all masks. Matrix paths
+inside a grouped polynomial block read bits whose projected sites
+are in its declared retained halo. For changes of these bits,
+use the retained link already present at each such site as an
+incidence mark. A bit read directly at a primitive root can instead
+be marked at its actual link. The grouped polynomial's support
+budget of \(8J+16\) for cardinality plus tree length therefore
+stays valid. The discrete read set is kept separately from the
+physical arguments of a coefficient at a fixed mask. The spectral
+bound holds for the supremum of each block over real masks before
+the sum over blocks. Products and traces use the union of their
+labels. A changed bit or placeholder can affect only terms counted
+at its actual link or its retained incidence mark.
+
+For \(\mathcal E_m\), use the fixed-ball expansion of
+\eqref{eq:ym-rough-fixed-cap-ratio} on \eqref{eq:ym-mask-schur}.
+Split each Taylor remainder at \(z\), keeping the value at \(z\)
+as an explicit pinned scalar. Each term of the difference has at
+least one live slot and at least three slots in all. Clip the live
+arguments to radius \(\theta/8\) for this expansion outside the
+caps. The cap event already puts the translated arguments in that
+radius. Choose the live and held slots in each monomial before
+evaluating its mask bits. Each monomial keeps the roots of its
+chosen live slots, with coefficient zero if a bit disables it.
+Keep the full original factor support as a physical label.
+The Gaussian density charge uses only the chosen live slots,
+also for long words. Overlap of live roots and exclusivity of
+the original factor labels are the same tests across masks.
+
+Truncate the near covariance and mean by common support-label
+cutoffs. The Gaussian has the fixed upper and lower covariance
+bounds also on dummy entries. Choose the margin so that the real
+near mean has norm at most \(p/64\) and \(\sqrt\beta\,\|b_i\|\leq
+p/128\). A failed cap requires displacement at least \(p/32\)
+from the near mean. The covariance and mean tails keep their
+labels in the Gaussian density ratio, so the bits they read have
+the same incidence marks. Their near halos and all incidence
+counts are paid by \(D_p=\exp(C(1+L_p)^4)\) per activated slot,
+with \(L_p=\lceil(2/\eta)\log(2+p)\rceil\), as in the fixed-ball
+expansion. Three slots or one failed cap give the absolute \(W_3\)
+atom row \(C(D_p^3 p^3/\sqrt\beta+D_p e^{-c p^2})\).
+The forest endpoint and overlap counts and
+\cite[Theorem~1]{ueltschi-cluster-expansions} then pay the rooted
+logarithmic series at \(W_2\). The pinned remainder and
+\(F(z+y_m)-Q_m\) each have row \(O(\beta a^3)\).
+In particular the \(W_2\) incidence row of \(\mathcal E_m\) is at most
+\begin{equation}\label{eq:ym-mask-pressure-row}
+ \epsilon_\beta=C(D_p^3p^3/\sqrt\beta+D_p e^{-cp^2})
+   \ \longrightarrow\ 0 .
+\end{equation}
+The same bound holds for the first four ordered exterior
+thermal responses with fixed origin and mask, using the fixed
+cap proof's probe radius \(c_{\rm pr}/\sqrt\beta\).
+
+Editing bits and placeholders on a set \(B\) changes only terms
+with a read there. The absolute changes of \(\log\det P_m\) and
+\(\mathcal E_m\) are at most \(C|B|\) and
+\(C\epsilon_\beta |B|\), respectively. A mixed difference for
+two disjoint edits uses terms with a read in each. Their
+incidence marks are within bounded projection error of the two
+sets. Spending one \(W_1\) factor bounds the \(W_1\) incidence
+rows of these mixed differences by
+\(C e^{-\eta d_0(B_1,B_2)}\) and
+\(C\epsilon_\beta e^{-\eta d_0(B_1,B_2)}\), respectively.
+
+\paragraph{The full-group cost and mass of an angular sector.}
+\label{par:ym-angular-sector-mass}
+At flat retention and identity original pins the aligned trial has
+zero relative cost. The incoming classical term controls the current
+Wilson action by \(\mathtt{localHistoryCoercivity}(4)\). The complete
+selected winding source spends at most one sixteenth of that cost,
+and the exact normalized radial correction is nonnegative.
+In \ymlean{WilsonCollarWindingSource},
+\path{sourced_fixedCost_noise_lower} gives the lower bound
+\((15/16)\beta\sum_i\psi(w_i)/\mathtt{confinementFactor}(4,1)\)
+relative to the aligned kernel scalar. This pointwise bound allows
+arbitrary retention.
+
+For small curved original data let \(w^0\) be a full group minimum
+with the original pins held. By \eqref{eq:ym-full-domain-local-minimum},
+its free log norms are at most \(C_L'a_{\rm o}\) if the original
+retained chords and pin logs are bounded by \(a_{\rm o}\).
+At a uniform coupling floor it is stationary in the regular chart.
+For the original smaller thermal class, the common fixed origin
+can be this \(w^0\). The full-group centered bound is
+\begin{equation}\label{eq:ym-sector-centered-barrier}
+ \mathcal H(w)-\mathcal H(w^0)
+       \ \geq\ c_* \beta\sum_{i\in I}
+                  \psi(w_i(w_i^0)^{-1}),\qquad
+ c_*=\frac{2}{\pi^2\,\mathtt{confinementFactor}(4,1)}.
+\end{equation}
+
+To see this, write \(w_i=e^{v_i}w_i^0\) with \(\|v_i\|\leq\pi\),
+and use \(v_i=0\) at the original pins. For a short factor \(f\)
+let \(A_f=\sum_i n_{fi}\|v_i\|\), where \(n_{fi}\) counts root
+letters in its ordered words, including the relative kernel target.
+Their row and column sums have fixed bounds \(L,B\) from the
+two-layer templates. Each word has bounded length and each root
+sees short-factor bases only within a fixed projected radius.
+Thus \(\sum_f A_f^2\leq LB\sum_i\|v_i\|^2\).
+Use the ray \(e^{tv_i}e^{h b_i}\), with \(h=1\) at the
+original pins for the actual comparison. For the auxiliary shift
+\(0\leq h\leq1\) include their logs among the \(b_i\),
+and put \(b_*=\sup_i\|b_i\|\). The unit-letter product rule bounds
+word derivatives of orders \((r,s)\) in \(t,h\) by
+\(A_f^r(Lb_*)^s\) for \(r+s\leq3\).
+Subtract each factor's value and linear response at \(t=0,h=1\).
+The linear responses sum to zero by full free-root stationarity.
+
+Compare the centered fluctuation plaquettes and classical kernel
+penalties with those at \(h=0\) and the same retention.
+Their linear terms there vanish. The mixed derivative bounds
+the plaquette shift error by \(Lb_* A_f^2\).
+For a classical kernel the relative mean \(q\) has penalty
+\(\|q\|-\operatorname{Re}q\). When \(A_f\leq1/8\) and
+\(Lb_*\leq1/8\), the mean norms on the two rays stay at least
+\(3/4\). The first three derivatives of the norm on \(\|q\|\geq
+1/2\) bound the mixed derivative of the penalty by
+\(32 Lb_* A_f^2\). When \(A_f>1/8\), the two values change
+by at most \(4Lb_*\) by the global Lipschitz bound and the
+initial derivative changes by at most \(4Lb_* A_f\) at the
+regular starting means. Both cases cost at most
+\(512 Lb_* A_f^2\) before the width \(4\beta\).
+The unshifted fluctuation terms control
+\(\sum_i\psi(e^{v_i})/\mathtt{confinementFactor}(4,1)\).
+
+For an inherited plaquette write its ray as \(g(t)P_0\), with
+\(g(0)=1\). Its centered cost is
+\(\psi(g(1))+\operatorname{Re}[(1-g(1)+g'(0))(P_0-1)]\).
+The second term is at least \(-\|P_0-1\|A_f^2/2\), using
+the second word derivative and \(\|P_0-1\|\leq a_{\rm o}+Lb_*\).
+The radial correction of each exact normalized kernel contributes
+at least \(-24 A_f^2\) by \path{radialRemainder_centered_ray_lower}
+in \ymlean{WilsonReferenceCenteredCoercivity}, including endpoints
+where the final mean vanishes.
+
+For the complete source the second-contact counts and fourth
+word-length moment of \eqref{eq:ym-winding-supported-hessian-row}
+apply along the whole group ray. The two derivatives insert
+two tangent letters and all remaining matrices stay unit.
+Using both endpoint sums gives an absolute quadratic remainder
+at most \(10^{-100}\beta\sum_i\|v_i\|^2\), including the
+short source. The other errors sum to at most
+\((C\beta(a_{\rm o}+b_*)+24 LB)\sum_i\|v_i\|^2\),
+with \(C=LB(2049L+1)\). The fluctuation cost pays
+\(c_*\beta\sum_i\|v_i\|^2\) by
+\(\psi(e^v)\geq 2\|v\|^2/\pi^2\). At the uniform coupling
+floor require \(C(a_{\rm o}+b_*)\leq c_*/8\) and
+\(\beta\geq192 LB/c_*\). Since
+\(\mathtt{confinementFactor}(4,1)\leq2^{40}\),
+the source debit is at most \(c_*/8\). The total
+consumes less than half the fluctuation cost. The bound
+\(\psi(e^v)\leq\|v\|^2/2\) gives
+\eqref{eq:ym-sector-centered-barrier}.
+
+\emph{Cancellation of the regular bulk.}
+Use the exact two-threshold sector with selected union \(C\),
+\(N=N(C)\), and \(D=I\setminus N\). Take the original data
+small enough that \(\|b_i\|\leq\nu\theta/4\) in addition to
+the previous origin margin. Erase only \(C\) to \(w^0\).
+The other held roots in \(N\setminus C\) have angles at most
+\(\nu\theta\) from the relative identities, so their placeholders
+in the common chart have norm at most \(5\nu\theta/4\).
+Use zero placeholders on \(C\) and off \(N\), with \(\nu\)
+small enough for \eqref{eq:ym-mask-normalization}.
+Let \(Z_\varnothing\) be the all-regular integral with the
+original pins and no extra good factors. Its mask is \(M=1\),
+and \(y_1=0\) since \(F'(0)=0\).
+Use the same placeholder array in its regular expansion.
+The differences of log determinant and \(\mathcal E\) cost
+at most \(C_1|N|\).
+
+For fixed exterior values in the sector, restoring \(C\)
+changes the free-zero cost by a literal increment, which
+is kept. The proof of \eqref{eq:ym-rough-fixed-cap-ratio}
+applies at this translated origin. The same source words cross
+the guard and the cap factors are the fixed single-root
+indicators above. Only factors touching \(C\) and \(D\)
+survive the free-zero subtraction. They change the pressure
+by at most \(C e^{-\chi R}|C|\), and the cost at \(y_m\) after
+the same subtraction by at most \(C\beta e^{-4\chi R}|C|\).
+Thus \(F(z+y_m)\) plus the free-zero increment is the actual
+cost at the trial with rough pins restored, up to this last
+error and the chart terms. The pinned Haar terms cancel the
+pinned factors in \eqref{eq:ym-mask-normalization}. The free
+ratios \(j(y_{m,i})/j(0)\) are bounded by one.
+
+Let \(Z_C(G;M_X)\) be the actual angular-sector mass with its
+original good and seed cutoffs. The good factors reading \(D\)
+are one and a bad factor reading \(D\) vanishes. The other cut
+and seed tests stay literal exterior factors bounded by one. With
+\eqref{eq:ym-sector-centered-barrier} and the above comparison,
+\begin{equation}\label{eq:ym-angular-sector-bulk}
+ \frac{Z_C(G;M_X)}{Z_\varnothing}
+  \leq e^{C_2|N|+o(1)|C|}\,h_\beta^{-|N|}
+    \int_{\{\|\log w_i\|>\nu\theta:\ i\in C\}}
+          e^{-c_*\beta\sum_{i\in N}\psi(w_i(w_i^0)^{-1})}\,dH_N(w).
+\end{equation}
+Every root in \(C\) has an angle of at least \(3\nu\theta/4\)
+from its common origin. Reserve half its cost for a factor
+\(e^{-k_* p^2}\), with \(k_*=c_*\nu^2/(4\pi^2)\).
+Each Haar integral with half the cost, divided by \(h_\beta\),
+is at most \((\pi^2/(2c_*))^{3/2}\) by the Gaussian integral and
+\(j(v)\leq j(0)\). The loss of free integration and the thermal
+volume of the pinned region thus cancel at order
+\(\beta^{3|N|/2}\). Since \(|N|\leq Q(R+4)|C|\) for
+\(R=O(1+\log\beta)\), the \(O(|N|)\) cost is at most
+\(k_*p^2|C|/2\) with \(p_0\) fixed sufficiently large before volume.
+
+Under the free-halo and retained-debit hypotheses of
+\eqref{eq:ym-collar-cutoff-avoidance}, \(Z_\varnothing\leq
+Z_A(G)\) by the plateau, and
+\(Z_A(G)/Z_{*,X}(G)\leq\exp(o(1)|X|)\) by the one-sided matched
+comparison. If \(M_X\) is nonzero every seed reads a current
+root outside the severe cap, since the aligned chord and four
+regular shifts fit the plateau. Each current root belongs to
+the support of at most \(64\) seed cells, so \(|X|\leq64|C|\).
+Consequently, at a uniform floor,
+\[
+ Z_C(G;M_X)/Z_{*,X}(G)\leq e^{-k_*p^2|C|/4}.
+\]
+All constants precede torus size, the sector, the source index
+and the fields. This pays the scalar mass of each exact angular
+sector against the original matched denominator on the smaller
+thermal class. The connected activity estimate still requires
+physical interface supports after substituting the realized bits
+and the corresponding ordered derivative bounds. The physical
+integral has fixed angular caps, so its derivatives can be tested
+in a chart whose origin is frozen at the base field. A supported
+witness expressed using a moving origin would also need its
+dependence on the exterior.
+The larger retained-debit class remains open.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -35186,7 +35484,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/840f1ff973985d36a35feb75fc154f9988abc29b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{840f1ff973}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/3dd0908e4c0e76ba40807e67ff39d7a77918bdd1/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{3dd0908e4c}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -35348,6 +35646,18 @@ angular thresholds of each sector. The
 component probability bound
 \eqref{eq:ym-two-threshold-component-charge}
 uses the full actual cut law analytically.
+\ymprob{MaskedPrecision} verifies the common-space
+principal determinant, spectral bounds and local
+diagonal log comparison used in the analytic
+changing-mask formula \eqref{eq:ym-mask-normalization}.
+\path{sourced_fixedCost_noise_lower} in
+\ymlean{WilsonCollarWindingSource} controls both
+layers of noise with the normalized kernel cost
+and the complete source. The curved centered
+group bound \eqref{eq:ym-sector-centered-barrier}
+and the scalar sector comparison
+\eqref{eq:ym-angular-sector-bulk} use these
+ingredients analytically.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

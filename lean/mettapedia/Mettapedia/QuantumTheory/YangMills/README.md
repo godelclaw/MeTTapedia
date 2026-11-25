@@ -4880,8 +4880,19 @@ from the same threshold on both sides. The
 gives an exact decomposition using two angular thresholds, with the
 smaller pin bound on the collar and the larger fixed cap throughout
 the interior. The actual law pays a weighted rooted component count.
-The mask-dependent erased regular partition and physical matched
-activity ledger remain open.
+
+[MaskedPrecision.lean](../../ProbabilityTheory/MaskedPrecision.lean)
+checks principal determinants and spectral bounds on a common coordinate
+space, with a dimension-independent local diagonal log comparison under
+mask changes. `sourced_fixedCost_noise_lower` in
+[WilsonCollarWindingSource.lean](WilsonCollarWindingSource.lean) controls
+the full two-layer rooted noise in the sourced normalized-kernel cost.
+The analytic changing-mask expansion keeps the quadratic trial,
+determinant and Haar factors explicit. On the smaller thermal class, a
+centered full-group bound pays each scalar angular-sector mass against
+the original matched denominator, including all exterior cutoff factors.
+The supported, differentiated activity sum and larger retained-debit
+class remain open.
 
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any
