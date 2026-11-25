@@ -1800,8 +1800,12 @@ bounds the signed physical response near tangency. On dense periodic
 tori with `L^8 * theta <= 2^(-72)`, the analytic whole-torus Haar
 move bounds the softened partition and inverse slack moments in the
 actual matched law. Scaling the winding logs and local deviations at
-different rates covers central holonomies. The integrated large-volume
-path estimate remains open.
+different rates covers central holonomies. At flat retention the
+local shell comparison restores all imposed faces on arbitrary tori
+for a fixed small interpolation square. It works at every interpolation
+strength when every tested cavity has a homogeneous erasure guard.
+Large-volume paths crossing mixed erasure guards at general interpolation
+and the signed reserve remain open.
 
 ## Status discipline
 

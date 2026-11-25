@@ -5016,7 +5016,18 @@ slack tail has power five and the
 same-support square-root partition costs only a polynomial in the
 coupling for any fixed number of marked faces.
 `prod_softened_le_of_inward` checks the factor comparison.
-Large-volume boundary averages remain open.
+[LocalizedQuadraticBound.lean](../../Analysis/LocalizedQuadraticBound.lean)
+bounds an absolute quadratic row by the mass inside a set and an
+explicit weighted exterior. The analytic joint-shell comparison uses
+it with the exact incoming normalization cancellation. At flat
+retention it pays the softened cutoff partition independently of volume
+and erasure size on a fixed small interpolation square. For families
+whose free cavities have homogeneous erasure guards, the same bound
+holds on the whole square by comparing the un-erased and fully erased
+endpoint costs. `softened_le_of_cutoffIntegral_ge` in
+[CutoffAvoidance.lean](../../ProbabilityTheory/CutoffAvoidance.lean)
+checks the final implication from the deletion ratio. The mixed-guard
+large-volume estimate at general interpolation remains open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

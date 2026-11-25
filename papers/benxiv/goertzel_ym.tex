@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/edc6e756f357cf06a626179624afc33403ee958b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/edc6e756f357cf06a626179624afc33403ee958b/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/edc6e756f357cf06a626179624afc33403ee958b/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/edc6e756f357cf06a626179624afc33403ee958b/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c000ad8f9da3f1117042e71b1557022a32f03955/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c000ad8f9da3f1117042e71b1557022a32f03955/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c000ad8f9da3f1117042e71b1557022a32f03955/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c000ad8f9da3f1117042e71b1557022a32f03955/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -326,6 +326,10 @@ small, a single inward move on each holonomy branch restores
 all the original cutoffs at once. This bounds the softened path
 partition and the inverse slack moment on a growing range of
 wrapping volumes \eqref{eq:ym-periodic-slack-bound}.
+At flat retention a local cost comparison also restores cutoffs
+at arbitrary volume and erasure size on a fixed small interpolation
+square. It covers the entire interpolation for families with
+homogeneous erasure guards \eqref{eq:ym-local-erasure-softening}.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -31593,25 +31597,172 @@ In particular the inverse normalization cost for omitting at most
 four physical cut contacts is bounded even inside the erasure,
 when the whole cavity is erased.
 
-At identity retention the same local moment argument also gives
-restoration at the beginning of the interpolation with no erasure
-guard. Let \(c_A>0\) be the aligned mass floor of the sourced
-two-kernel actual cost in units of \(\beta\). On the parameter
-square \(0\leq\lambda_1,\lambda_2\leq
-\min(1/2,c_A/(4A_\infty))\),
-\eqref{eq:ym-matched-tilt-noise-budget} bounds the total tilt
-by \(2\max_i\lambda_i\,A_\infty\beta M\). In the full joint
-root product the tilted cost therefore keeps mass floor \(c_A/2\),
-a finite aligned upper mass bound, the same short support range
-and a bounded smooth long mixed row. Erasing specified roots
-can only delete rotation slots from that row. Use the proof of
-\eqref{eq:ym-erased-interior-moment} with these joint constants and
-no residual \(s^2\) term. Every tested cut may use its joint
-two-layer cavity with the original small thermal pins. The same
-avoidance proof yields \eqref{eq:ym-erased-interior-restoration}
-with this regime's fixed constants, independently of either
-erasure's size. This strengthens the near-zero parameter use of
-\eqref{eq:ym-matched-small-tilt-escape} for physical cutoff deficits.
+\emph{Joint cavities and erasure size.}
+The full aligned reference at flat \(V\) gives independent
+root coordinates \(w=(Y,U)\) for the two layers, relative to
+the respective lifts of \(V\). All resets below set designated
+coordinates to this same reference. Let \(G_0=-\log A^\#\) in
+\eqref{eq:ym-cut-collar-lift}, with the physical cuts kept
+outside the smooth weight. In each corner the smooth cost is
+\(G_0-\Delta_D\). In the interpolation,
+\(G_\lambda=G_0-\sum_{j=1,2,12}\alpha_j\Delta_{D_j}\),
+where \(D_{12}=D_1\cup D_2\) and the coefficients
+\(\lambda_1(1-\lambda_2),(1-\lambda_1)\lambda_2,\lambda_1\lambda_2\)
+have total mass
+\(\tau=1-(1-\lambda_1)(1-\lambda_2)\).
+
+At the aligned field all incoming paths equal their targets and all
+reference plaquette chords vanish, including at flat holonomy.
+The first rotation of each incoming pairing and each reference
+energy is zero there. In \(\Delta_D/\beta\) the incoming
+normalizer cancels identically, as in
+\eqref{eq:ym-cut-collar-lift}. Use the finite incoming path
+row and the complete ordered word moment of
+\eqref{eq:ym-direct-winding-interface} for the reference.
+They give a field-independent nonnegative symmetric envelope
+\(K_{ij}\) for the absolute second rotation contacts of
+\(\Delta_D/\beta\), with
+\(\sum_j e^{a d_0(i,j)}K_{ij}\leq J_\Delta\) at fixed \(a>0\).
+One may add eight times an envelope for the sum of unscaled
+incoming pairings and twice the envelope for the reference
+energy. Resetting coordinates retains or deletes their
+rotation slots, so this choice works for every \(D\).
+Distinct-slot derivatives commute and the diagonal includes
+two contacts on the same slot. Integrate first along the
+rays from alignment and then along the resetting rays
+on \(B\) in the joint root product. If \(z_i\) are shortest
+logs of \(w_i\), this gives
+\[
+ \bigl|\Delta_D(w)-\Delta_D(w^B)\bigr|/\beta
+ \leq \sum_{i\in B,j}K_{ij}\|z_i\|\|z_j\|
+ \leq K(M_B+L_B),\qquad K=\pi^2 J_\Delta/2.
+\]
+Here \(M_B,L_B\) are the same mass and exterior term as above,
+now on both layers. The last step uses
+\(\|z_i\|^2\leq(\pi^2/2)\psi(w_i)\) and
+\mbox{\path{sum_mul_le_mass_add_exterior}} in
+\ymanalysis{LocalizedQuadraticBound}.
+
+Let \(\mathcal U\) be the full set of current root slots, and
+use \(G_* = G_0-\Delta_{\mathcal U}\) for comparison on
+the full group product before restricting any pins.
+The fully reset incoming targets are flat. This cost is exactly
+the sum of the older one-kernel cost with that flat target and
+the complete current cost \(H_{\rm ref}(U)\) above, up to a
+common scalar. For \(G_0\), use the full-group cost bounds
+in \ymlean{WilsonHistoryLocalConfinement} and the
+\(15/16\) classical reserve after the source described in
+\hyperref[par:ym-angular-sector-mass]{the angular sector estimate}.
+For \(G_*\), use the same one-kernel cost bounds on the older
+part and the aligned comparison for \(H_{\rm ref}\).
+Hence for \(G_e=G_0,G_*\),
+\(c_0M\leq [G_e(w)-G_e(1)]/\beta\leq C_0M\) with
+\(0<c_0\leq C_0\) independent of volume and flat holonomy.
+
+Both endpoint costs keep their normalized kernels in the
+short part of diameter \(r_s\). The kinetic and source
+long part has a bounded weighted mixed row. As in the
+reference argument for \eqref{eq:ym-erased-interior-cost},
+crop the exterior to the \(r_s\) halo of \(B\) and apply the
+aligned comparison there. Cropping leaves the short relative
+cost unchanged. If \(J_{\rm long}\) bounds the weighted mixed
+row, spend \(c_0M_B/4\) and \(\pi^2 J_{\rm long}L_B/(8\delta)\)
+for the missing rotation rectangle, with
+\(\delta=c_0/(2\pi^2\max(1,J_{\rm long}))\).
+The cropped halo costs at most \(C_0e^{a r_s}L_B\).
+Thus for either endpoint and their convex combinations,
+\[
+ cM_B-JL_B\leq [G_e(w)-G_e(w^B)]/\beta\leq CM_B+JL_B
+\]
+with, for example, \(c=c_0/2,\ C=C_0+c_0/2,\
+J=1+C_0e^{a r_s}+\pi^2 J_{\rm long}/(8\delta)\).
+On \(0\leq\lambda_i\leq\tau_*/2\) for
+\(\tau_*=\min(1,c/(2\max(1,K)))\), use the local tilt bound
+to obtain the same sandwich for \(G_\lambda\) with
+\((c/2,C+K,J+K)\). This comparison uses one set of constants
+for arbitrary erasure sizes and masks.
+
+For a tested face with free current reads \(T\), take the
+joint cavity of free roots \(P=N_R(T)\cap I_{\rm free}\)
+in the projected root metric.
+There is a full-square comparison for a homogeneous guard.
+Require all current roots in \(N_{2R+r_s}(T)\) to be free
+and each \(D_i\) to contain all or none of these current
+roots. Then each corner \(j\) has a corresponding
+\(\chi_j\in\{0,1\}\). With \(D=D_j\) and \(\chi=\chi_j\),
+the short factors of \(\Delta_D-\chi\Delta_{\mathcal U}\)
+are constant on the cavity at any exterior. When \(\chi=1\),
+the remaining reference
+difference compares two fields both reset on the current
+cavity, and is constant there as well. When \(\chi=0\),
+a varying long term must read both a root in \(P\) and a
+reset root beyond the guard. Summing the complete first
+word row at rate \(a\) bounds the oscillation by
+\(C'\beta |P|e^{-aR}\). The actual conditional is thus a
+tilt of the convex endpoint cost \(G_0-
+(\sum_j\alpha_j\chi_j)\Delta_{\mathcal U}\) of log-weight
+oscillation at most one, for \(R=\lceil C_R(1+\log\beta)\rceil\)
+with a fixed sufficiently large \(C_R\). A normalized
+nonnegative moment in the conditional increases by at most
+a factor \(e\).
+
+For either regime apply the shell proof of
+\eqref{eq:ym-erased-interior-moment} to the corresponding
+sandwich with \(D_e=0\), decreasing \(\sigma>0\) and increasing
+the constants to common values if needed. It gives a moment
+\(\log\mathbb E_P e^{\sigma\beta M_S}
+\leq H_0 |S|+H_1\beta b_S\) for \(S\subseteq P\), with the
+same exponentially weighted original exterior term \(b_S\).
+The full-square comparison adds at most one to \(H_0\).
+With the original pin angles at most \(\varepsilon_*\theta\)
+in each tested guard, and arbitrary new pins at distance
+at least \(R\), the bound on \(b_S\) preceding
+\eqref{eq:ym-erased-interior-restoration} applies. Enlarge
+\(C_R\) if needed and choose
+\(\varepsilon_*\leq1/16\) with
+\(H_1 N(a_0)\varepsilon_*^2/2\leq k/4\), where
+\(k=2\sigma/(16^2\pi^2)\).
+On the frozen logarithmic schedule for \(p=\sqrt\beta\theta\),
+the fixed terms cost at most \(kp^2/4\) at a fixed coupling
+floor. The single-root tail at angle \(\theta/16\) is at most
+\(e^{-kp^2/2}\) by the moment and Markov's inequality.
+The tested cutoff equals one when its reads pass these angle
+tests, and a face without free reads equals one on the
+admitted pins.
+
+For an imposed family \(G\) use these cavities for every
+tested cutoff. Fixed additional factors must have support
+disjoint from every free cavity and a positive common partition.
+Impose all other
+cutoffs whose reads miss a given cavity inside its exterior
+integral. The deficit of that cutoff is at most
+\(d_\beta=24e^{-kp^2/2}\) times the exterior-cut integral.
+The same degree bound \(D_R=24Q(R+4)\) applies, so
+\(r_\beta=1-2d_\beta\geq1/2\) and \(r_\beta^{D_R}\geq1/2\)
+at a fixed floor. Weighted avoidance gives
+\eqref{eq:ym-erased-interior-restoration}. For an individual
+face \(f\) let \(s_f\) be its slack as below and \(\nu_\lambda\)
+the normalized fully cut law. For any
+\(S_0\subseteq G\) of individual faces, including a supported
+path of eighteen, the actual softened partition and the
+original-law tail obey
+\begin{equation}\label{eq:ym-local-erasure-softening}
+ \frac{Z_{\lambda,S_0,1/2}}{Z_\lambda(G)}
+       \leq r_\beta^{-|S_0|},\qquad
+ \nu_\lambda(s_f\leq u)\leq126r_\beta^{-1} u^5
+       \quad (f\in G,\ 0<u\leq1).
+\end{equation}
+For the first inequality each softened factor is at most one.
+Lean checks this step with the restoration premise in
+\mbox{\path{softened_le_of_cutoffIntegral_ge}} of
+\ymprob{CutoffAvoidance}. For the second, omit \(f\) and use
+its original bound \(126 u^5\) on the marked event.
+Integrating gives the inverse moment
+\(\mathbb E_{\nu_\lambda}s_f^{-9/2}\leq1+1134r_\beta^{-1}\).
+After fixing the coupling tolerance and thermal schedule,
+the constants precede \(\beta\), volume, masks, admitted
+fields and the interpolation parameters. Mixed guards at
+unrestricted interpolation still need an estimate.
 
 \emph{The physical cutoff contacts in the normalized response.}
 Keep \(J_{G_0}\) fixed in the probes. In a rotation word of length
@@ -32970,10 +33121,12 @@ budget \(1+5670e^2\delta^{-5}\) at power \(9/2\).
 The side range grows on the thermal schedule
 \(\theta=p/\sqrt\beta\), so it includes \(L=O(1+\log\beta)\)
 at a uniform floor on the specified logarithmic schedule for \(p\).
-At larger volumes the same move
-would depend on the outer volume and on winding curvature
-across the full torus. The integrated large-volume path
-and the other denominators in \eqref{eq:ym-angular-matched-insertion}
+At larger volumes this move depends on the outer volume and
+on winding curvature across the full torus. The local
+comparison \eqref{eq:ym-local-erasure-softening} covers
+unrestricted volume in its interpolation and guard regimes.
+The mixed-interface path at general interpolation and the
+other denominators in \eqref{eq:ym-angular-matched-insertion}
 remain obligations.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
@@ -40768,7 +40921,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/edc6e756f357cf06a626179624afc33403ee958b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{edc6e756f3}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/c000ad8f9da3f1117042e71b1557022a32f03955/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{c000ad8f9d}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -41103,6 +41256,13 @@ endpoint estimate when the initial face velocity vanishes.
 checks the finite product comparison with the restored factors.
 The global torus coordinates and Haar changes of variables in
 \eqref{eq:ym-periodic-slack-bound} are analytic.
+\ymanalysis{LocalizedQuadraticBound} checks the local quadratic
+row estimate with a weighted exterior. The shell and
+homogeneous-guard comparisons of the actual two-kernel weights
+in \eqref{eq:ym-local-erasure-softening} are analytic.
+\mbox{\path{softened_le_of_cutoffIntegral_ge}} in
+\ymprob{CutoffAvoidance} checks the transfer from a deletion
+comparison to the same-support softened partition.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
