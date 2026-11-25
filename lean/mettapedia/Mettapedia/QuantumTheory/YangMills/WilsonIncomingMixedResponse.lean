@@ -768,4 +768,98 @@ theorem abs_wilson_log_patches_le {α β r uV : ℝ} (hα : 0 < α) (hα8 : α �
 
 end SpatialResponse
 
+section CentralSeam
+
+open scoped ContDiff
+open SU2WilsonCoordinates (Vector expChart expChart_zero)
+open WilsonFlatGauge (holonomySeam holonomySeam_flat)
+open WilsonKineticResponse (Tangent rotate)
+
+/-- Left log directions that vary only the four based seam holonomies. -/
+def seamTangent (n : ℕ) : (Fin 4 → Vector) →ₗ[ℝ] Tangent n where
+  toFun a e := if (e.1 e.2).val + 1 = n + 3 then a e.2 else 0
+  map_add' a b := by
+    funext e
+    simp only [Pi.add_apply]
+    split_ifs <;> simp
+  map_smul' t a := by
+    funext e
+    simp only [Pi.smul_apply, RingHom.id_apply]
+    split_ifs <;> simp
+
+lemma rotate_holonomySeam {n : ℕ} (u : Fin 4 → SU2) (a : Fin 4 → Vector) :
+    rotate (holonomySeam u : Field n) (seamTangent n a) =
+      holonomySeam (fun μ => expChart (a μ) * u μ) := by
+  funext e
+  simp only [rotate, holonomySeam, seamTangent, LinearMap.coe_mk, AddHom.coe_mk]
+  split_ifs <;> simp
+
+/-- At central holonomies, rotating one seam in any Lie direction is an
+exact flat curve. Several such directions need not commute. -/
+theorem centralSeam_single_flat {n : ℕ} (u : Fin 4 → SU2)
+    (hu : ∀ μ q, Commute (u μ) q) (μ : Fin 4) (v : Vector) (t : ℝ)
+    (p : Plaquette 4 n) :
+    holonomy (fun i => rotate (holonomySeam u : Field n)
+      (t • seamTangent n (Pi.single μ v)) (linkAt p i)) = 1 := by
+  rw [← map_smul, rotate_holonomySeam]
+  apply holonomySeam_flat
+  intro i j
+  by_cases hi : i = μ
+  · by_cases hj : j = μ
+    · subst i j
+      exact Commute.refl _
+    · simp only [Pi.smul_apply, Pi.single_eq_of_ne hj, smul_zero, expChart_zero, one_mul]
+      exact (hu j _).symm
+  · simp only [Pi.smul_apply, Pi.single_eq_of_ne hi, smul_zero, expChart_zero, one_mul]
+    exact hu i _
+
+/-- Matching the full Hessian along every flat field kills its first
+variation in every seam direction at central holonomies. Linearity in the
+differentiating slot is what allows noncommuting seam directions to be added. -/
+theorem centralSeam_hessian_fderiv_eq_zero {n : ℕ} (u : Fin 4 → SU2)
+    (hu : ∀ μ q, Commute (u μ) q) (F : Tangent n → ℝ)
+    (hF : ContDiffAt ℝ 3 F 0)
+    (hflat : ∀ a : Tangent n,
+      (∀ p : Plaquette 4 n, holonomy (fun i => rotate (holonomySeam u : Field n) a
+        (linkAt p i)) = 1) → fderiv ℝ (fderiv ℝ F) a = 0)
+    (a : Fin 4 → Vector) :
+    fderiv ℝ (fderiv ℝ (fderiv ℝ F)) 0 (seamTangent n a) = 0 := by
+  let H := fderiv ℝ (fderiv ℝ F)
+  have hH : DifferentiableAt ℝ H 0 :=
+    ((hF.fderiv_right (m := 2) (by norm_num)).fderiv_right (m := 1)
+      (by norm_num)).differentiableAt (by norm_num)
+  have hsingle (μ : Fin 4) :
+      fderiv ℝ H 0 (seamTangent n (Pi.single μ (a μ))) = 0 := by
+    let A := seamTangent n (Pi.single μ (a μ))
+    ext B C
+    change fderiv ℝ H 0 A B C = 0
+    have hline : HasDerivAt (fun t : ℝ => t • A) A 0 := by
+      simpa only [id_eq, one_smul] using (hasDerivAt_id (0 : ℝ)).smul_const A
+    have heval := (hH.hasFDerivAt.clm_apply (hasFDerivAt_const B (0 : Tangent n))).clm_apply
+      (hasFDerivAt_const C (0 : Tangent n))
+    have hh := heval.comp_hasDerivAt_of_eq (f := fun t : ℝ => t • A) 0 hline
+      (zero_smul ℝ A).symm
+    have hd : HasDerivAt (fun t : ℝ => H (t • A) B C) (fderiv ℝ H 0 A B C) 0 := by
+      simpa only [Function.comp_def, _root_.add_apply, ContinuousLinearMap.comp_apply,
+        ContinuousLinearMap.flip_apply, _root_.zero_apply, map_zero, add_zero, zero_add] using hh
+    have he : (fun t : ℝ => H (t • A) B C) = fun _ => 0 := by
+      funext t
+      have hz : H (t • A) = 0 := hflat _ (centralSeam_single_flat u hu μ (a μ) t)
+      simp only [hz, _root_.zero_apply]
+    rw [he] at hd
+    simpa only [deriv_const] using hd.deriv.symm
+  have ha : a = ∑ μ : Fin 4, Pi.single μ (a μ) := by
+    funext μ
+    rw [Finset.sum_apply, Finset.sum_eq_single μ]
+    · simp
+    · intro j _ hj
+      simp [Pi.single_eq_of_ne hj.symm]
+    · simp
+  change fderiv ℝ H 0 (seamTangent n a) = 0
+  conv_lhs => rw [ha]
+  rw [map_sum, map_sum]
+  exact Finset.sum_eq_zero (fun μ _ => hsingle μ)
+
+end CentralSeam
+
 end Mettapedia.QuantumTheory.YangMills.WilsonIncomingMixedResponse
