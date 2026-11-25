@@ -192,4 +192,30 @@ theorem tilted_inter_real_le_of_restricted_integral_le [IsProbabilityMeasure μ]
     ENNReal.toReal_ofReal (div_nonneg (integral_nonneg (fun _ => Real.exp_nonneg _)) hz.le)]
   exact div_le_div_of_nonneg_right hnum hz.le
 
+/-- An exponential moment bounds a marked event whenever the score
+dominates the tilted exponent on that event. The denominator is the
+unrestricted tilted partition. -/
+theorem tilted_real_le_of_score_gap [IsProbabilityMeasure μ]
+    {R F : Ω → ℝ} {B : Set Ω} (hB : MeasurableSet B) {L K : ℝ}
+    (hR : Integrable (fun x => Real.exp (R x)) μ)
+    (hF : Integrable (fun x => Real.exp (F x)) μ)
+    (hgap : ∀ᵐ x ∂μ.restrict B, R x + L ≤ F x)
+    (hmoment : (∫ x, Real.exp (F x) ∂μ) ≤ Real.exp K) :
+    (μ.tilted R).real B ≤ Real.exp (K - L) / ∫ x, Real.exp (R x) ∂μ := by
+  have hZ := integral_exp_pos hR
+  have hnum : (∫ x in B, Real.exp (R x) ∂μ) ≤ Real.exp (K - L) := calc
+    _ ≤ ∫ x in B, Real.exp (F x) / Real.exp L ∂μ := by
+      apply integral_mono_ae hR.integrableOn (hF.integrableOn.div_const _)
+      filter_upwards [hgap] with x hx
+      rw [← Real.exp_sub, Real.exp_le_exp]
+      linarith only [hx]
+    _ ≤ Real.exp (K - L) := by
+      rw [integral_div, Real.exp_sub]
+      exact div_le_div_of_nonneg_right
+        ((setIntegral_le_integral hF (ae_of_all _ fun _ => Real.exp_nonneg _)).trans hmoment)
+        (Real.exp_nonneg _)
+  rw [Measure.real, tilted_apply_eq_ofReal_integral' _ hB, integral_div,
+    ENNReal.toReal_ofReal (div_nonneg (integral_nonneg (fun _ => Real.exp_nonneg _)) hZ.le)]
+  exact div_le_div_of_nonneg_right hnum hZ.le
+
 end Mettapedia.ProbabilityTheory.ExponentialTiltTransition

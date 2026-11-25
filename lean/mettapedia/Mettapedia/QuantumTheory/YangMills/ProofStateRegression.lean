@@ -1354,6 +1354,7 @@ end Mettapedia
 #check Mettapedia.ProbabilityTheory.ExponentialTiltTransition.exists_tilt_mass_eq_pressure_between
 #check Mettapedia.ProbabilityTheory.ExponentialTiltTransition.integral_exp_convexCombination_le
 #check Mettapedia.ProbabilityTheory.ExponentialTiltTransition.tilted_inter_real_le_of_restricted_integral_le
+#check Mettapedia.ProbabilityTheory.ExponentialTiltTransition.tilted_real_le_of_score_gap
 #check Mettapedia.ProbabilityTheory.BoundedTiltComparison.energy_cap_partition_cross_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonLocalInsertions.regularTerm_jets
 #check Mettapedia.QuantumTheory.YangMills.WilsonLocalInsertions.regularTerm_agrees
@@ -2484,6 +2485,7 @@ end Mettapedia
 #check Mettapedia.ProbabilityTheory.CutoffAvoidance.marked_le_scaled_partition
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.abs_loop_chord_sub_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.loop_chord_ge_of_strip
+#check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.sum_sq_strip_loss_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.holonomy_solvePivot
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.integral_solvePivots
 #check Mettapedia.QuantumTheory.YangMills.WilsonWindingPeriodic.hasSum_shiftedAlias

@@ -145,4 +145,40 @@ theorem loop_chord_ge_of_strip {n : ℕ} (w : ℕ → Fin n → SU2) (c : ℕ �
     rw [Nat.cast_succ]
     nlinarith only [hprev, (abs_le.mp hstep).2]
 
+/-- A rim with trivial reference holonomy pays its squared chord using the
+sum of the squared relative chords of its ordered edges. -/
+theorem sq_loop_chord_le_sum_sq {n : ℕ} (w b : Fin n → SU2)
+    (hb : (List.ofFn b).prod = 1) :
+    ‖quaternion (List.ofFn w).prod - 1‖ ^ 2 ≤
+      (n : ℝ) * ∑ i, ‖quaternion (w i) - quaternion (b i)‖ ^ 2 := by
+  have h := WilsonActionTaylor.norm_word_difference (List.ofFn (fun i => (w i, b i)))
+  simp only [List.map_ofFn, Function.comp_def, List.sum_ofFn] at h
+  rw [hb, quaternion_one] at h
+  have hcs := sq_sum_le_card_mul_sum_sq (s := (univ : Finset (Fin n)))
+    (f := fun i => ‖quaternion (w i) - quaternion (b i)‖)
+  apply (pow_le_pow_left₀ (norm_nonneg _) h 2).trans
+  simpa only [card_univ, Fintype.card_fin] using hcs
+
+/-- Every layer contributes the square of the chord still required by the
+side faces. The estimate uses all edges of each rim. -/
+theorem sum_sq_strip_loss_le {n m : ℕ}
+    (w b : ℕ → Fin n → SU2) (c : ℕ → ℕ → SU2) {a θ : ℝ}
+    (ha : a ≤ ‖quaternion (List.ofFn (w 0)).prod - 1‖)
+    (hb : ∀ t ≤ m, (List.ofFn (b t)).prod = 1)
+    (hclosed : ∀ t < m, c t n = c t 0)
+    (hside : ∀ t < m, ∀ i : Fin n,
+      ‖quaternion (w t i * c t (i.val + 1) * (w (t + 1) i)⁻¹ * (c t i.val)⁻¹) - 1‖ ≤ θ) :
+    ∑ t ∈ range (m + 1), (max 0 (a - (t : ℝ) * n * θ)) ^ 2 ≤
+      (n : ℝ) * ∑ t ∈ range (m + 1), ∑ i, ‖quaternion (w t i) - quaternion (b t i)‖ ^ 2 := by
+  rw [mul_sum]
+  apply sum_le_sum
+  intro t ht
+  have htm : t ≤ m := Nat.le_of_lt_succ (mem_range.mp ht)
+  have hstep := loop_chord_ge_of_strip w c
+    (fun s hs => hclosed s (hs.trans_le htm)) (fun s hs => hside s (hs.trans_le htm))
+  have hremaining : max 0 (a - (t : ℝ) * n * θ) ≤ ‖quaternion (List.ofFn (w t)).prod - 1‖ :=
+    max_le (norm_nonneg _) ((sub_le_sub_right ha _).trans hstep)
+  exact (pow_le_pow_left₀ (le_max_left _ _) hremaining 2).trans
+    (sq_loop_chord_le_sum_sq (w t) (b t) (hb t htm))
+
 end Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy
