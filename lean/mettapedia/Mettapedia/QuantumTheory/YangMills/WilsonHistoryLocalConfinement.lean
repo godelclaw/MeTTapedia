@@ -599,12 +599,14 @@ lemma curvedHessianRate_pos {α : ℝ} (hα : 0 < α) (j : ℕ) :
   unfold curvedHessianRate
   positivity [Real.pi_pos, confinementFactor_pos hα j]
 
-/-- At the reference lift, the positive fluctuation action pays the
-Hessian. The inherited plaquette contacts cost at most a constant
-times the retained curvature chord. -/
-theorem fixedChartAction_curved_second_lower {α : ℝ} (hα : 0 < α) (n j : ℕ)
-    (V : Field n) (A : HistoryTangent n j) {θ : ℝ} (hθ : 0 ≤ θ)
-    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤ θ) :
+/-- The aligned classical Hessian on a root mask uses curvature bounds
+on the inherited plaquettes touched by that mask. -/
+theorem fixedChartAction_curved_second_lower_on_support {α : ℝ} (hα : 0 < α) (n j : ℕ)
+    (V : Field n) (S : Finset (NoiseIndex n j)) (A : HistoryTangent n j)
+    (hA : ∀ i ∉ S, A i = 0) {θ : ℝ} (hθ : 0 ≤ θ)
+    (hV : ∀ p : Plaquette 4 (scaleIndex n (j + 1)), p ∉ fluctuationPlaquettes n j →
+      (∃ i ∈ S, i ∈ fineSupport n j p) →
+        ‖quaternion (holonomy (fun i => referenceFamily n V (j + 1) (linkAt p i))) - 1‖ ≤ θ) :
     (curvedHessianRate α j - 216*θ)*SU2HaarLaplace.coordinateMass A ≤
       deriv (deriv (fun t : ℝ => fixedChartAction n j α V (t • A))) 0 := by
   let k (t : ℝ) := fixedChart n j V (t • A)
@@ -630,13 +632,25 @@ theorem fixedChartAction_curved_second_lower {α : ℝ} (hα : 0 < α) (n j : �
   have hC (p : Plaquette 4 (scaleIndex n (j+1))) :
       -θ*(∑ i : Fin 4, a (linkAt p i))^2 ≤ deriv (deriv (f p)) 0 := by
     dsimp only [f]
-    split_ifs
+    split_ifs with hp
     · simp only [deriv_const', deriv_const]
       simpa only [neg_mul] using neg_nonpos.mpr (mul_nonneg hθ
         (sq_nonneg (∑ i : Fin 4, a (linkAt p i))))
-    · apply potential_second_lower (hJ p).left
-      rw [hU0]
-      exact referenceFamily_chord_le n V hθ hV (j+1) p
+    · by_cases ht : p ∈ touchedPlaquettes n j S
+      · apply potential_second_lower (hJ p).left
+        rw [hU0]
+        exact hV p hp (mem_filter.mp ht).2
+      · have he : (fun t : ℝ => potential (holonomy (fun i => U t (linkAt p i)))) =
+            fun _ => potential (holonomy (fun i => referenceFamily n V (j+1) (linkAt p i))) := by
+          funext t
+          have hu : ∀ i ∉ S, expChart ((t • A) i) = 1 := by
+            intro i hi
+            simp only [Pi.smul_apply, hA i hi, smul_zero, expChart_zero]
+          simpa only [plaquetteAction_apply, U, k, fixedChart] using
+            untouched_action_eq n j V S (fun i => expChart ((t • A) i)) hu p ht
+        rw [he, deriv_const', deriv_const]
+        simpa only [neg_mul] using neg_nonpos.mpr (mul_nonneg hθ
+          (sq_nonneg (∑ i : Fin 4, a (linkAt p i))))
   have ha : (∑ p : Plaquette 4 (scaleIndex n (j+1)), (∑ i : Fin 4, a (linkAt p i))^2) ≤
       216*SU2HaarLaplace.coordinateMass A := by
     calc
@@ -683,6 +697,16 @@ theorem fixedChartAction_curved_second_lower {α : ℝ} (hα : 0 < α) (n j : �
   change curvedHessianRate α j*SU2HaarLaplace.coordinateMass A ≤ deriv (deriv E) 0 at hFluct
   rw [funext hsplit, deriv_deriv_add_of_contDiffAt hE hf']
   linarith only [hFluct, hContact]
+
+/-- Uniform retained curvature gives the aligned classical Hessian reserve
+on the full root set. -/
+theorem fixedChartAction_curved_second_lower {α : ℝ} (hα : 0 < α) (n j : ℕ)
+    (V : Field n) (A : HistoryTangent n j) {θ : ℝ} (hθ : 0 ≤ θ)
+    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤ θ) :
+    (curvedHessianRate α j - 216*θ)*SU2HaarLaplace.coordinateMass A ≤
+      deriv (deriv (fun t : ℝ => fixedChartAction n j α V (t • A))) 0 :=
+  fixedChartAction_curved_second_lower_on_support hα n j V univ A (by simp) hθ
+    (fun p _ _ => referenceFamily_chord_le n V hθ hV (j+1) p)
 
 /-- The actual logarithmic Hamiltonian with its kernel normalizers and
 the logarithmic Haar Jacobian, at a curved retained field. -/
